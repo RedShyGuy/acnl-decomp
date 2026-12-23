@@ -8,6 +8,7 @@
 #include "g3d/g3d_System.h"
 #include "math/dAngle16.h"
 #include "nn/gr/CTR/CTR_Api.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_Shader.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
 #include "nn/gx/gx_Api.h"
@@ -31,7 +32,6 @@
 #include "stage/stage_Extern.h"
 #include "weather/weather_Api.h"
 
-using nn::gr::CTR::detail::CommandHeader;
 
 // 0x00951830
 s32 BsWeatherPaper::s_PieceCount = 0;
@@ -355,9 +355,9 @@ void BsWeatherPaper::DrawPieces(nw::gfx::MeshRenderer* /*renderer*/)
             ssys::ma::RotateZ(&mtx, {static_cast<u16>(piece->m_Rotation[2])});
             sead::Matrix34CalcCtr<f32>::scaleBases(mtx, PIECE_SCALE, PIECE_SCALE, PIECE_SCALE);
             *command++ = m_World.m_Start | 0x80000000;
-            *command++ = CommandHeader(REG_VSH_FLOATUNIFORM_INDEX);
+            *command++ = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);
             nn::gr::CTR::CopyMtx34WithHeader(reinterpret_cast<f32*>(command), &mtx,
-                                             CommandHeader(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
+                                             PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
             command += 14;
             command = m_Vertex.MakeDrawCommand(command, m_Quads[piece->m_Quad]);
         }

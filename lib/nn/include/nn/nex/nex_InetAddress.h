@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "byteswap.h"
 #include "nn/nex/nex_RootObject.h"
 #include "nn/nex/nex_String.h"
 
@@ -13,6 +14,10 @@ namespace nex {
 class InetAddress : public ::nn::nex::RootObject
 {
 public:
+    // the sizes of the text forms of an address
+    static const u32 ADDRESS_LENGTH = 20;
+    static const u32 ADDRESS_WIDE_LENGTH = 128;
+
     // the socket address (like sockaddr_in, with more room behind it)
     struct SockAddr
     {
@@ -32,7 +37,7 @@ public:
         m_SockAddr.m_Address = 0;
         m_SockAddr.m_Family = 2;
         SetAddress(pAddress);
-        m_SockAddr.m_Port = __builtin_bswap16(port);
+        m_SockAddr.m_Port = ByteSwap16(port);
     }
     InetAddress(const nn::nex::InetAddress& other); // 0x0035787C | mk7dlp:bytes [tier A]
     virtual ~InetAddress(); // 0x00357908 slot 0x00

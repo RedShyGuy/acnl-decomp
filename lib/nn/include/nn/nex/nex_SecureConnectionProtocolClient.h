@@ -39,10 +39,14 @@ public:
 
     // id: the protocol id (0: the responder, not registered)
     explicit SecureConnectionProtocolClient(unsigned short id); // 0x003C42BC
-    virtual ~SecureConnectionProtocolClient(); // 0x003C4338 slot 0x00
+    // 0x003C4338 slot 0x00
     // 0x003C4328 (deleting dtor)
+    virtual ~SecureConnectionProtocolClient()
+    {
+        // nothing to do
+    }
     virtual void ExtractCallSpecificResults(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext); // 0x003C3C20 slot 0x50 | fefates:bytes
-    virtual nn::nex::ClientProtocol* CreateResponder() const; // 0x0072DEB0 slot 0x54
+    virtual nn::nex::ClientProtocol* CreateResponder() const { return new SecureConnectionProtocolClient(0); } // 0x0072DEB0 slot 0x54
 
     bool CallRegister(nn::nex::ProtocolCallContext* pContext, nn::nex::qResult* pResult, const nn::nex::qList<nn::nex::StationURL>& urls, unsigned int* pConnectionId,
                       nn::nex::StationURL* pPublicURL); // 0x003C3188

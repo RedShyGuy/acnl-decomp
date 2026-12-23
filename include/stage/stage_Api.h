@@ -18,7 +18,7 @@ class Process;
 namespace stage {
 // The stages of the game (names after the stage name table 0x009585F8 of the binary, written like libgarden's
 // stage::Name; the comments give the room names of the room ID list https://redshyguy.github.io/ACNL_ID_Lists/).
-enum Name : u8
+enum Name
 {
     NAME_VILLAGE = 0, // "Village": Town
     NAME_DOWNTOWN = 1, // "Downtown": Main Street
@@ -191,7 +191,7 @@ enum Name : u8
 };
 
 // the kinds of a stage, bits of the kind table (names after libgarden, except where noted)
-enum Kind : u32
+enum Kind
 {
     KIND_DEBUG = 1 << 0,
     KIND_WORLD_CURVE = 1 << 1, // the field is drawn curved (name is ours; libgarden: OUTDOOR_2)
@@ -232,7 +232,7 @@ using ::FieldName;
 // (the following types and names are ours)
 
 // the command functions (the data of each command)
-enum CommandId : u16
+enum CommandId
 {
     COMMAND_PROCESS_ENTRY = 0,  // ProcessEntry
     COMMAND_ACTOR_ENTRY = 1,    // ActorEntry
@@ -293,7 +293,7 @@ struct alignas(4) NpcInfo
     }
 
     // kind: how the NPC is identified (AcNpc keeps its info at 0x9A8; BsNpcMgr finds NPCs by it)
-    enum Kind : u8
+    enum Kind
     {
         KIND_ID = 0,    // a villager by its id (the low 16 bits of value)
         KIND_MODEL = 1, // a special character by its model (all stage NPCs)
@@ -346,7 +346,7 @@ struct Entrance
 ASSERT_SIZE(Entrance, 0x24);
 
 // Entrance::targets: the special targets
-enum EntranceTarget : u8
+enum EntranceTarget
 {
     TARGET_EXIT = 166,              // out of the building in front of its structure (TransitionFromStructure)
     TARGET_STRUCTURE = 168,         // out of the building, the entrance position relative to its structure
@@ -361,7 +361,7 @@ enum EntranceTarget : u8
 };
 
 // Entrance::type: where the way leads (names are ours, after the entrances that use each value)
-enum EntranceType : u8
+enum EntranceType
 {
     ENTRANCE_TYPE_NONE = 0,
     ENTRANCE_TYPE_FLOOR_UP = 1,         // to the floor above (arrival: EXIT_CONNECTION_STAIR_DOWN)
@@ -435,11 +435,11 @@ extern const u32 s_Kinds[NAME_MAX];
 
 // libgarden (the functions in the shared area are inline copies; NOIPA: the original calls them every time, GCC would treat
 // them as pure and merge the calls)
-DECOMP_EMIT_COPY DECOMP_NOINLINE DECOMP_NOIPA inline Name GetCurrent() // 0x002F7384 | libgarden [tier A]
+inline Name GetCurrent() // 0x002F7384 | libgarden [tier A]
 {
     return s_Current;
 }
-DECOMP_EMIT_COPY DECOMP_NOINLINE DECOMP_NOIPA inline bool IsKind(u32 kind, Name name) // 0x002F7414 | libgarden [tier A]
+inline bool IsKind(u32 kind, Name name) // 0x002F7414 | libgarden [tier A]
 {
     if (name != NAME_NONE && (kind & ~detail::s_Kinds[name]) == 0) {
         return true;
@@ -447,7 +447,7 @@ DECOMP_EMIT_COPY DECOMP_NOINLINE DECOMP_NOIPA inline bool IsKind(u32 kind, Name 
     return false;
 }
 // the field of the field table
-DECOMP_EMIT_COPY DECOMP_NOINLINE inline Field* GetField(FieldName name) // 0x002FE95C | libgarden [tier A]
+inline Field* GetField(FieldName name) // 0x002FE95C | libgarden [tier A]
 {
     return Field::s_pFields[name];
 }
@@ -458,7 +458,7 @@ Name GetNext(); // 0x005B4C08 | libgarden [tier A]
 ScStage* GetScene(); // 0x005B49AC
 void ClearCurrent(); // 0x005B49BC
 // runs the commands of the stage definition with the command functions (pRan: whether one ran); false when one failed
-DECOMP_NOINLINE bool RunCommands(const Info* info, const CommandFunc* functions, bool* pRan); // 0x005B49DC
+bool RunCommands(const Info* info, const CommandFunc* functions, bool* pRan); // 0x005B49DC
 // the lighting kinds of the stages (GetLightKind; names after the Japanese names of the table 0x0095063C of BsLightMgr)
 enum LightKind
 {
@@ -556,12 +556,12 @@ u32 GetFurnitureCapacity(Name name); // 0x005B74E0
 bool IsOwnHouseRoom(Name name); // 0x005B74F8
 
 // (inline; copies of the original)
-DECOMP_EMIT_COPY inline Name GetPrevious() // 0x0030426C
+inline Name GetPrevious() // 0x0030426C
 {
     return s_Previous;
 }
 // sets the offsets that are not zero
-DECOMP_EMIT_COPY inline void SetOffset(s8 x, s8 z) // 0x0030048C
+inline void SetOffset(s8 x, s8 z) // 0x0030048C
 {
     if (x != 0) {
         s_OffsetX = x;
@@ -571,7 +571,7 @@ DECOMP_EMIT_COPY inline void SetOffset(s8 x, s8 z) // 0x0030048C
     }
 }
 // the position of the NPC house among the NPC houses; -1 for another stage
-DECOMP_EMIT_COPY inline s32 GetNpcHouseIndex(Name name) // 0x0031336C
+inline s32 GetNpcHouseIndex(Name name) // 0x0031336C
 {
     if (!IsKind(KIND_NPC_HOUSE, name)) {
         return -1;

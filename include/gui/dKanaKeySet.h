@@ -18,17 +18,17 @@ public:
     static const s32 KANA_LABEL_NUM = 2;
 
     explicit KanaKeySet(ssys::ma::lyt::ArcResAccReader* arcReader); // 0x004F6CFC
-    ~KanaKeySet() override; // 0x004F6E68 slot 0x00
+    ~KanaKeySet(); // 0x004F6E68 slot 0x00
     // 0x004F6DA8 slot 0x04 (deleting dtor)
-    bool Initialize(s32 label) override; // 0x004F5B08 slot 0x08
+    bool Initialize(s32 label); // 0x004F5B08 slot 0x08
     // (the conversion keys follow the kana before the cursor; the enter key as in GridKeySet::Update)
-    void Update() override; // 0x004F67DC slot 0x0C
-    void OnEvent(Widget* sender, s32 event) override; // 0x004F6A3C slot 0x10
-    void SetVisible(bool visible) override; // 0x004F56FC slot 0x14
-    bool IsVisible() override; // 0x004F6A2C slot 0x18
+    void Update(); // 0x004F67DC slot 0x0C
+    void OnEvent(Widget* sender, s32 event); // 0x004F6A3C slot 0x10
+    void SetVisible(bool visible); // 0x004F56FC slot 0x14
+    bool IsVisible(); // 0x004F6A2C slot 0x18
     // (the label is kept in the keyboard setting; the radio key of the key set is selected)
-    void SetLabel(s32 label) override; // 0x004F6914 slot 0x1C
-    lyt::ObjectEx* GetLayout() override; // 0x004F6A24 slot 0x20
+    void SetLabel(s32 label); // 0x004F6914 slot 0x1C
+    lyt::ObjectEx* GetLayout(); // 0x004F6A24 slot 0x20
 
     // the dakuten, handakuten and small kana keys are enabled or disabled
     void UpdateConvertKeys(bool isDakuten, bool isHandakuten, bool isSmall); // 0x004F57CC

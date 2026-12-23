@@ -123,13 +123,13 @@ struct ResFrustumProjectionUpdaterData : public ResRectProjectionUpdaterData
 struct ResCameraData : public ResTransformNodeData
 {
     // the kinds of updaters (names are ours)
-    enum ViewType : u8
+    enum ViewType
     {
         VIEW_TYPE_AIM = 0,
         VIEW_TYPE_LOOK_AT = 1,
         VIEW_TYPE_ROTATE = 2,
     };
-    enum ProjectionType : u8
+    enum ProjectionType
     {
         PROJECTION_TYPE_PERSPECTIVE = 0,
         PROJECTION_TYPE_FRUSTUM = 1,
@@ -153,10 +153,10 @@ ASSERT_SIZE(ResCameraData, 0xC8);
     class name                                                                                                     \
     {                                                                                                              \
     public:                                                                                                        \
-        explicit name(const void* pData = nullptr) : m_pData(static_cast<const name##Data*>(pData)) {}            \
+        explicit name(const void* pData = NULL) : m_pData(static_cast<const name##Data*>(pData)) {}            \
         const name##Data* ptr() const { return m_pData; }                                                          \
         name##Data* ptr() { return const_cast<name##Data*>(m_pData); }                                             \
-        bool IsValid() const { return m_pData != nullptr; }                                                        \
+        bool IsValid() const { return m_pData != NULL; }                                                        \
                                                                                                                    \
         const name##Data* m_pData;                                                                                 \
     };                                                                                                             \

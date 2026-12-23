@@ -30,15 +30,14 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalEventCheckBackgroundJob::Wat
     nn::Handle handle = m_pEvent->GetHandle();
     if (handle.IsValid()) {
         nn::Result result = nn::svc::WaitSynchronization1(handle, 0);
-        if (result.IsFailure()) {
+        if (IsFailure(result)) {
             nn::os::CTR::detail::HandleInternalError(result);
         }
         if (result.GetDescription() != DESCRIPTION_TIMEOUT) {
             common::CriticalSection& criticalSection = LocalNetwork::s_pInstance->m_pNetworkManager->m_EventCriticalSection;
-            criticalSection.Lock();
+            common::CriticalSection::ScopedLock lock(criticalSection);
             LocalNetwork::s_pInstance->m_pNetworkManager->UpdateConnectionStatus();
             LocalNetwork::s_pInstance->m_pNetworkManager->m_IsEventSignaled = true;
-            criticalSection.Unlock();
         }
     }
     return common::ExecuteResult(common::ExecuteResult::STATE_WAIT, POLL_INTERVAL_MSEC);
@@ -47,7 +46,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalEventCheckBackgroundJob::Wat
 // 0x00422F94 (name is ours)
 void nn::pia::local::LocalEventCheckBackgroundJob::Cleanup()
 {
-    m_pEvent = nullptr;
+    m_pEvent = NULL;
 }
 
 // 0x00422FA0 (name is ours)
@@ -60,19 +59,13 @@ nn::Result nn::pia::local::LocalEventCheckBackgroundJob::Startup(nn::os::Event* 
 }
 
 // 0x00423018
-nn::pia::local::LocalEventCheckBackgroundJob::LocalEventCheckBackgroundJob() : m_pEvent(nullptr)
+nn::pia::local::LocalEventCheckBackgroundJob::LocalEventCheckBackgroundJob() : m_pEvent(NULL)
 {
 }
 
 // 0x00423048
 // 0x00423038 (deleting dtor)
 nn::pia::local::LocalEventCheckBackgroundJob::~LocalEventCheckBackgroundJob()
-{
-    // empty (in the original too)
-}
-
-// 0x007316C8
-void nn::pia::local::LocalEventCheckBackgroundJob::Trace(u64) const
 {
     // empty (in the original too)
 }

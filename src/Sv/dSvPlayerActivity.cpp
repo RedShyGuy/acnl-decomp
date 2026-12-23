@@ -8,7 +8,7 @@
 
 namespace {
 // (inline in the original) a counter of one byte goes up, at most to 255
-DECOMP_ALWAYS_INLINE void AddU8(u8* value, u32 count)
+inline void AddU8(u8* value, u32 count)
 {
     u32 sum = *value + count;
     if (sum > 0xFF) {
@@ -18,7 +18,7 @@ DECOMP_ALWAYS_INLINE void AddU8(u8* value, u32 count)
 }
 
 // (inline in the original) a counter of three big-endian bytes goes up; from 0x1000000 on all bytes are 0xFF
-DECOMP_ALWAYS_INLINE void AddU24(u8* value, u32 count)
+inline void AddU24(u8* value, u32 count)
 {
     const u32 sum = count + ((value[0] << 16) + (value[1] << 8) + value[2]);
     if (count >= 0x1000000 || sum >= 0x1000000) {
@@ -33,7 +33,7 @@ DECOMP_ALWAYS_INLINE void AddU24(u8* value, u32 count)
 }
 
 // (inline in the original) a counter of two big-endian bytes goes up; from 0x10000 on both bytes are 0xFF
-DECOMP_ALWAYS_INLINE void AddU16(u8* value, u32 count)
+inline void AddU16(u8* value, u32 count)
 {
     const u32 sum = count + ((value[0] << 8) + value[1]);
     if (sum >= 0x10000) {
@@ -45,12 +45,12 @@ DECOMP_ALWAYS_INLINE void AddU16(u8* value, u32 count)
     }
 }
 
-DECOMP_ALWAYS_INLINE u32 GetU24(const u8* value)
+inline u32 GetU24(const u8* value)
 {
     return (value[0] << 16) + (value[1] << 8) + value[2];
 }
 
-DECOMP_ALWAYS_INLINE u32 GetU16(const u8* value)
+inline u32 GetU16(const u8* value)
 {
     return value[1] + (value[0] << 8);
 }

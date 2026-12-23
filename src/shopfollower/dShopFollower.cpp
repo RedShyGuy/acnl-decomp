@@ -6,7 +6,7 @@
 #include "Ac/dAcNpc.h"
 #include "Bs/dBsNpcMgr.h"
 #include "field/dFdInfo.h"
-#include <cmath>
+#include <math.h>
 
 namespace {
 inline f32 LengthXZ(const nn::math::VEC3& v)

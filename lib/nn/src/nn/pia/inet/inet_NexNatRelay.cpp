@@ -50,7 +50,7 @@ inline void SetStationUrl(nex::StationURL* pUrl, nex::InetAddress* pNexAddress, 
 // 0x003E3B3C | slot vf_0x18 of nn::pia::inet::NexNatRelay
 void nn::pia::inet::NexNatRelay::SetLocalCID(unsigned int cid)
 {
-    if (m_pProtocol != nullptr) {
+    if (m_pProtocol != NULL) {
         m_pProtocol->SetLocalCid(cid);
     }
 }
@@ -58,7 +58,7 @@ void nn::pia::inet::NexNatRelay::SetLocalCID(unsigned int cid)
 // 0x003E3B50 | slot vf_0x08 of nn::pia::inet::NexNatRelay
 void nn::pia::inet::NexNatRelay::RequestProbe(const nn::pia::transport::StationLocation& location)
 {
-    if (m_pProtocol != nullptr) {
+    if (m_pProtocol != NULL) {
         m_pProtocol->StartProbe(location);
     }
 }
@@ -82,7 +82,7 @@ void nn::pia::inet::NexNatRelay::RelayProbeRequest(const nn::pia::transport::Sta
     // the traversal to the target begins
     NatTraversalTimeList& times = NexFacade::s_pInstance->m_pNatTraverser->m_pProtocol->m_TraversalTimeList;
     NatTraversalTime* pTime = times.Find(target);
-    if (pTime != nullptr) {
+    if (pTime != NULL) {
         pTime->m_Unknown0x30.SetNow();
         pTime->m_Unknown0x38 = 0;
     } else {
@@ -143,27 +143,27 @@ nn::pia::inet::NexNatRelay::NexNatRelay()
 // 0x003E4144 (deleting dtor)
 nn::pia::inet::NexNatRelay::~NexNatRelay()
 {
-    m_RelayInterface.m_pNatRelay = nullptr;
-    m_RelayInterface.m_pCallContext = nullptr;
-    if (m_pTargetUrls != nullptr) {
+    m_RelayInterface.m_pNatRelay = NULL;
+    m_RelayInterface.m_pCallContext = NULL;
+    if (m_pTargetUrls != NULL) {
         m_pTargetUrls->~qList();
         pead::FreeMemory(m_pTargetUrls);
-        m_pTargetUrls = nullptr;
+        m_pTargetUrls = NULL;
     }
-    if (m_pSourceUrl != nullptr) {
+    if (m_pSourceUrl != NULL) {
         m_pSourceUrl->~StationURL();
         pead::FreeMemory(m_pSourceUrl);
-        m_pSourceUrl = nullptr;
+        m_pSourceUrl = NULL;
     }
-    if (m_pNexAddress != nullptr) {
+    if (m_pNexAddress != NULL) {
         m_pNexAddress->~InetAddress();
         pead::FreeMemory(m_pNexAddress);
-        m_pNexAddress = nullptr;
+        m_pNexAddress = NULL;
     }
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         m_pCallContext->~ProtocolCallContext();
         pead::FreeMemory(m_pCallContext);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
 }
 

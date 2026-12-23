@@ -75,10 +75,10 @@ public:
 
     SoundEnvMgr(); // 0x00128868
     virtual ~SoundEnvMgr();
-    virtual void calc() override; // 0x001D9548 slot 0x1C
+    virtual void calc(); // 0x001D9548 slot 0x1C
 
     // it rains (the state, not the weather)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsRaining() const // 0x0070F628
+    bool IsRaining() const // 0x0070F628
     {
         return m_RainState == RAIN_START || m_RainState == RAIN_RAIN || m_RainState == RAIN_HEAVY;
     }

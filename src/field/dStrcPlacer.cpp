@@ -15,7 +15,7 @@
 #include "stage/stage_Extern.h"
 #include "strcbld/dChecker.h"
 #include "strcbld/dStrcbld.h"
-#include <cstring>
+#include <string.h>
 #include "field/dStrcMap.h"
 
 // 0x00958236 (name is ours)
@@ -27,7 +27,7 @@ dLoadSplit g_StrcData;
 namespace {
 // (inline) the first object of [first, last) that the predicate accepts (like std::find_if)
 template <typename T>
-DECOMP_ALWAYS_INLINE AddressBook::Iterator FindObject(AddressBook::Iterator first, AddressBook::Iterator last, T predicate)
+inline AddressBook::Iterator FindObject(AddressBook::Iterator first, AddressBook::Iterator last, T predicate)
 {
     for (; first != last; ++first) {
         if (predicate(*first)) {
@@ -73,7 +73,7 @@ struct PlayerHouseInBlock {
 };
 
 // (inline) an object of the list in the block
-DECOMP_ALWAYS_INLINE bool HasObjectInBlock(AddressBook* list, const Vector2i& block)
+inline bool HasObjectInBlock(AddressBook* list, const Vector2i& block)
 {
     const AddressBook::Iterator first(list);
     const AddressBook::Iterator last = GetAddressBookEnd(list);
@@ -81,7 +81,7 @@ DECOMP_ALWAYS_INLINE bool HasObjectInBlock(AddressBook* list, const Vector2i& bl
 }
 
 // (inline) the blocks of rect with a villager house and those without one
-DECOMP_ALWAYS_INLINE void SplitByVillagerHouse(sead::FixedObjArray<Vector2i, 20>* with,
+inline void SplitByVillagerHouse(sead::FixedObjArray<Vector2i, 20>* with,
                                                sead::FixedObjArray<Vector2i, 20>* without, const FieldRect& rect)
 {
     const FieldRect::iterator end = rect.end();

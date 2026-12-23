@@ -13,11 +13,11 @@ public:
     CommonScrollBarWidth(void* container); // 0x0031DBC0
     virtual ~CommonScrollBarWidth(); // 0x0031DC48 slot 0x00
     // 0x0031DBD8 slot 0x04 (deleting dtor)
-    void OnTouchTrack(const nn::math::VEC2& pos) override; // 0x0031D7D0 slot 0x08
-    void UpdateTouch() override; // 0x0031D4DC slot 0x0C
-    void OnDragMove(const nn::math::VEC2& pos) override; // 0x0031DB6C slot 0x10
-    void MoveThumb(f32 dx) override; // 0x0031D5E8 slot 0x14
-    void UpdateContents() override; // 0x0031D470 slot 0x18
+    void OnTouchTrack(const nn::math::VEC2& pos); // 0x0031D7D0 slot 0x08
+    void UpdateTouch(); // 0x0031D4DC slot 0x0C
+    void OnDragMove(const nn::math::VEC2& pos); // 0x0031DB6C slot 0x10
+    void MoveThumb(f32 dx); // 0x0031D5E8 slot 0x14
+    void UpdateContents(); // 0x0031D470 slot 0x18
 
     // like CommonScrollBar::Initialize with the horizontal layout (isBoard: the one of the bulletin board); the
     // font GARDEN_MSG_16 is registered for the texts of the layout
@@ -26,5 +26,5 @@ public:
     void UpdateButtons(); // 0x0031D5F8
 
 private:
-    DECOMP_NOINLINE void InitializeButtons(); // 0x0031D634
+    void InitializeButtons(); // 0x0031D634
 };

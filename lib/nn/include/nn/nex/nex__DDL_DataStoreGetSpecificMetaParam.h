@@ -14,11 +14,11 @@ class _DDL_DataStoreGetSpecificMetaParam : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_DataStoreGetSpecificMetaParam() : m_StructureVersion(0), m_DataIds(0) {}
-    virtual ~_DDL_DataStoreGetSpecificMetaParam(); // 0x003CB908 slot 0x00
-    // 0x003CB8E8 slot 0x04 (deleting dtor)
+    // 0x003CB8E8 (deleting dtor)
+    virtual ~_DDL_DataStoreGetSpecificMetaParam() {} // 0x003CB908 slot 0x00
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreGetSpecificMetaParam& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreGetSpecificMetaParam& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
@@ -31,7 +31,7 @@ public:
         }
     }
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreGetSpecificMetaParam* pData)
+    static inline void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreGetSpecificMetaParam* pData)
     {
         pData->m_StructureVersion = 0;
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;

@@ -16,6 +16,9 @@ class JobResolveRelayInfo;
 class JobStartNATSession : public ::nn::nex::StepSequenceJob
 {
 public:
+    // the time between the tests of a waiting step (ms)
+    static const int WAIT_TIME = 10;
+
     // waits for the end of the call of the session
     void WaitForSession(); // 0x0038BEF8 (name is ours)
     // the relay server of the relay information is resolved (if it is given by name)

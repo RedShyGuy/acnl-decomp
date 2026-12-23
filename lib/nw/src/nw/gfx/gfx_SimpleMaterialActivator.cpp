@@ -35,7 +35,7 @@ void nw::gfx::SimpleMaterialActivator::Activate(RenderContext* pRenderContext, c
     const bool isLightDirty = environment.m_IsFragmentLightDirty || environment.m_IsAmbientLightDirty;
     const bool isHemiSphereLightDirty = environment.m_IsHemiSphereLightDirty;
     const Material* pActive = pRenderContext->m_pActiveMaterial;
-    if (pActive != nullptr && pActive->m_Buffers.size() == 0 && pActive->GetResSceneObject().ptr() == pMaterial->GetResSceneObject().ptr() &&
+    if (pActive != NULL && pActive->m_Buffers.size() == 0 && pActive->GetResSceneObject().ptr() == pMaterial->GetResSceneObject().ptr() &&
         !isLightDirty && !isHemiSphereLightDirty) {
         return;
     }
@@ -46,8 +46,8 @@ void nw::gfx::SimpleMaterialActivator::Activate(RenderContext* pRenderContext, c
 nw::gfx::SimpleMaterialActivator* nw::gfx::SimpleMaterialActivator::Create(os::IAllocator* pAllocator)
 {
     void* pMemory = pAllocator->Alloc(sizeof(SimpleMaterialActivator), 4);
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     return new (pMemory) SimpleMaterialActivator(pAllocator);
 }

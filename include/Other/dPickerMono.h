@@ -13,9 +13,9 @@ public:
     // (inline in the constructor of Palette)
     PickerMono() {}
 
-    void Setup(const SetupArg& arg) override; // 0x001AF560 slot 0x00
-    u8 Pick() override; // 0x001AF450 slot 0x04
-    void SetCursor(u32 index) override; // 0x001AF724 slot 0x08
+    void Setup(const SetupArg& arg); // 0x001AF560 slot 0x00
+    u8 Pick(); // 0x001AF450 slot 0x04
+    void SetCursor(u32 index); // 0x001AF724 slot 0x08
 
     u8 m_Colors[15]; // 0x20
 };

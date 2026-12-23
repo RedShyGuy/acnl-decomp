@@ -59,9 +59,9 @@ nn::Result nn::pia::transport::StationProtocol::ParseHelper(const nn::pia::trans
             break;
         }
         Station* pStation = pManager->GetStation(accessor.m_SourceStationIndex);
-        if (pStation == nullptr) {
+        if (pStation == NULL) {
             pStation = StationManager::s_pInstance->GetStation(accessor.m_SourceAddress);
-            if (pStation == nullptr) {
+            if (pStation == NULL) {
                 break;
             }
         }
@@ -128,9 +128,9 @@ void nn::pia::transport::StationProtocol::ParseDisconnectionRequest(const nn::pi
         return;
     }
     Station* pStation = pManager->GetStation(accessor.m_SourceStationIndex);
-    if (pStation == nullptr) {
+    if (pStation == NULL) {
         pStation = StationManager::s_pInstance->GetStation(accessor.m_SourceAddress);
-        if (pStation == nullptr) {
+        if (pStation == NULL) {
             // an unknown station: answer anyway
             if (accessor.m_SourceAddress.IsValid()) {
                 ProtocolMessageWriter* pWriter = m_pPacketHandler->AssignByStationAddress(m_ProtocolId, accessor.m_SourceAddress, 1, false);
@@ -164,7 +164,7 @@ void nn::pia::transport::StationProtocol::ParseDisconnectionRequest(const nn::pi
         }
     }
     RelayRouteManager* pRelayRouteManager = Transport::s_pInstance->m_pRelayRouteManager;
-    if (pRelayRouteManager != nullptr && pStation->m_StationIndex <= STATION_INDEX_MAX) {
+    if (pRelayRouteManager != NULL && pStation->m_StationIndex <= STATION_INDEX_MAX) {
         pRelayRouteManager->SearchRefugeRelayRoute(pStation->m_StationIndex);
     }
     pStation->m_State = Station::STATION_STATE_DISCONNECTED;
@@ -192,21 +192,21 @@ void nn::pia::transport::StationProtocol::ParseConnectionRequest(const nn::pia::
     info.Deserialize(pData + 4);
 
     Station* pStation = StationConnectionInfoTable::s_pInstance->GetStation(info);
-    if (pStation == nullptr && !isRelay) {
+    if (pStation == NULL && !isRelay) {
         pStation = StationManager::s_pInstance->GetStation(accessor.m_SourceAddress);
         // a station behind the same NAT with only a public address is known by its address alone
         if (info.m_PublicLocation.m_StationAddress.GetInetAddress().IsValid() &&
             !info.m_PrivateLocation.m_StationAddress.GetInetAddress().IsValid() &&
-            StationConnectionInfoTable::s_pInstance->GetStationPartialMatch(info.m_PublicLocation, StationConnectionInfoTable::PartialMatchMode(1)) != nullptr &&
-            StationConnectionInfoTable::s_pInstance->GetStationPartialMatch(info.m_PublicLocation, StationConnectionInfoTable::PartialMatchMode(0)) == nullptr) {
+            StationConnectionInfoTable::s_pInstance->GetStationPartialMatch(info.m_PublicLocation, StationConnectionInfoTable::PartialMatchMode(1)) != NULL &&
+            StationConnectionInfoTable::s_pInstance->GetStationPartialMatch(info.m_PublicLocation, StationConnectionInfoTable::PartialMatchMode(0)) == NULL) {
             info.m_PublicLocation.Trace(TRACE_FLAG);
             SendDenyingConnectionResponse(accessor.m_SourceAddress, DENY_REASON_REFUSED);
             return;
         }
-        if (info.m_PublicLocation.m_StationAddress.IsValid() && pStation == nullptr) {
+        if (info.m_PublicLocation.m_StationAddress.IsValid() && pStation == NULL) {
             // the station may come back with another address
             pStation = StationConnectionInfoTable::s_pInstance->GetStationPartialMatch(info.m_PublicLocation, StationConnectionInfoTable::PartialMatchMode(0));
-            if (pStation != nullptr) {
+            if (pStation != NULL) {
                 pStation->Trace(TRACE_FLAG_STATION_CONNECTION);
                 if (!isInverseConnection) {
                     pStation->m_State = Station::STATION_STATE_DISCONNECTED;
@@ -220,7 +220,7 @@ void nn::pia::transport::StationProtocol::ParseConnectionRequest(const nn::pia::
         }
     }
 
-    if (pStation != nullptr) {
+    if (pStation != NULL) {
         // a known station: a new connection id starts a new connection
         if (!isInverseConnection) {
             pStation->Trace(TRACE_FLAG_STATION_CONNECTION);
@@ -277,13 +277,13 @@ void nn::pia::transport::StationProtocol::ParseConnectionRequest(const nn::pia::
             principalId = info.m_PrivateLocation.m_PrincipalId;
         }
         if (pTransport->m_IsUsingStationIdTable) {
-            StationIdTable::Entry* pEntry = nullptr;
+            StationIdTable::Entry* pEntry = NULL;
             if (principalId != 0) {
                 pEntry = pTransport->m_pStationIdTable->FindCore(principalId);
             }
             if (!(static_cast<u32>(pTransport->m_pStationIdTable->GetEntryNum()) < pTransport->m_StationNum &&
                   static_cast<u32>(pTransport->m_pStationIdTable->GetEntryNum()) < pTransport->m_pStationIdTable->m_EntryNumMax) &&
-                pEntry == nullptr) {
+                pEntry == NULL) {
                 if (!isRelay) {
                     SendDenyingConnectionResponse(accessor.m_SourceAddress, DENY_REASON_REFUSED);
                 }
@@ -364,12 +364,12 @@ void nn::pia::transport::StationProtocol::ParseConnectionResponseCommon(const nn
     }
     u32 ackId = ResendingMessageManager::s_pInstance->ExtractAckIdFromMessage(accessor.m_pData, accessor.m_Size);
     Station* pStation = StationManager::s_pInstance->GetStation(accessor.m_SourceAddress);
-    if (pStation == nullptr) {
+    if (pStation == NULL) {
         if (!isRelay) {
             return;
         }
         pStation = StationManager::s_pInstance->GetStation(accessor.m_SourceStationIndex);
-        if (pStation == nullptr) {
+        if (pStation == NULL) {
             return;
         }
     }
@@ -433,7 +433,7 @@ void nn::pia::transport::StationProtocol::SendAck(unsigned int ackId, nn::pia::S
 {
     ProtocolMessageWriter* pWriter = m_pPacketHandler->AssignByStationIndex(m_ProtocolId, stationIndex, sizeof(AckMessage), false);
     if (common::IsValidPointer(pWriter)) {
-        AckMessage message = {};
+        AckMessage message = {0};
         message.m_Type = MESSAGE_TYPE_ACK;
         common::serializeU32(message.m_AckId, ackId);
         pWriter->SetPayload(&message);
@@ -446,7 +446,7 @@ void nn::pia::transport::StationProtocol::SendAck(unsigned int ackId, const nn::
 {
     ProtocolMessageWriter* pWriter = m_pPacketHandler->AssignByStationAddress(m_ProtocolId, address, sizeof(AckMessage), false);
     if (common::IsValidPointer(pWriter)) {
-        AckMessage message = {};
+        AckMessage message = {0};
         message.m_Type = MESSAGE_TYPE_ACK;
         common::serializeU32(message.m_AckId, ackId);
         pWriter->SetPayload(&message);
@@ -488,11 +488,11 @@ nn::Result nn::pia::transport::StationProtocol::Dispatch()
     reliableAccessor.m_pData = buffer;
     for (u32 i = 0; i <= STATION_INDEX_MAX; i++) {
         for (;;) {
-            StationProtocolReliable* pReliable = nullptr;
+            StationProtocolReliable* pReliable = NULL;
             if (common::IsValidPointer(StationProtocolManager::s_pInstance)) {
                 pReliable = StationProtocolManager::s_pInstance->GetStationProtocolReliable();
                 if (!common::IsValidPointer(pReliable)) {
-                    pReliable = nullptr;
+                    pReliable = NULL;
                 }
             }
             if (pReliable->Receive(static_cast<StationIndex>(i), RELIABLE_MESSAGE_SIZE_MAX, buffer, &reliableAccessor.m_Size,
@@ -519,18 +519,6 @@ nn::pia::transport::StationProtocol::StationProtocol() : m_ProcessTimeoutMSec(15
 nn::pia::transport::StationProtocol::~StationProtocol()
 {
     // empty (in the original too)
-}
-
-// 0x0073551C
-u16 nn::pia::transport::StationProtocol::GetProtocolType() const
-{
-    return PROTOCOL_TYPE_STATION;
-}
-
-// 0x00735524
-bool nn::pia::transport::StationProtocol::IsEnableProtocolFiltering() const
-{
-    return false;
 }
 
 // 0x0073552C | fefates:bytes [tier B]
@@ -567,12 +555,6 @@ void nn::pia::transport::StationProtocol::MakeConnectionResponseData(unsigned ch
 u32 nn::pia::transport::StationProtocol::GetConnectionRequestDataSize() const
 {
     return StationConnectionInfoTable::s_pInstance->m_LocalInfo.GetSerializedSize() + 4;
-}
-
-// 0x00735664
-void nn::pia::transport::StationProtocol::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace transport

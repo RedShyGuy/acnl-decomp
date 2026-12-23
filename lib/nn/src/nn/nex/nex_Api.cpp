@@ -38,7 +38,7 @@ void InsertToHistoryPacketQueue(nn::nex::qChain<nn::nex::Packet*, nn::nex::Chain
         }
         pPacket->m_Unknown0x140 = SystemClock::GetTime() + g_BundlingRetransmissionDelay;
         pPacket->AcquireRef();
-        if (pPacket->m_pHistoryPrev != nullptr || pPacket->m_pHistoryNext != nullptr || pHistory->m_pFirst == pPacket) {
+        if (pPacket->m_pHistoryPrev != NULL || pPacket->m_pHistoryNext != NULL || pHistory->m_pFirst == pPacket) {
             PacketHistoryChainDequeue(pHistory, pPacket);
         }
         pHistory->push_front(pPacket);
@@ -52,7 +52,7 @@ void InsertToHistoryPacketQueue(nn::nex::qChain<nn::nex::Packet*, nn::nex::Chain
 
 // 0x007E4774 | fefates:bytes [tier B]
 template <>
-DECOMP_NOINLINE qChain<Packet*, ChainPolicyHistoryPacket<Packet*> >::iterator qChain<Packet*, ChainPolicyHistoryPacket<Packet*> >::erase(iterator it)
+qChain<Packet*, ChainPolicyHistoryPacket<Packet*> >::iterator qChain<Packet*, ChainPolicyHistoryPacket<Packet*> >::erase(iterator it)
 {
     return EraseInline(it);
 }
@@ -67,7 +67,7 @@ void InvokeCallbackOnCompletion(nn::nex::CallContext* pContext, const nn::nex::U
     // the user context is the callback to make
     CallbackRoot* pCallback = static_cast<CallbackRoot*>(pUserContext->m_pPointer);
     pCallback->Invoke();
-    if (pCallback != nullptr) {
+    if (pCallback != NULL) {
         delete pCallback;
     }
 }
@@ -173,7 +173,7 @@ u32 CreateBunldingStreamFromHistoryPacketQueue(nn::nex::qChain<nn::nex::Packet*,
         Buffer* pData = pPacketStream->m_pBuffer;
         pStream->m_pBuffer->AppendData(pData->m_pData + pData->m_HeaderSize, pData->m_ContentSize, static_cast<unsigned>(-1));
     }
-    if (pPacketStream != nullptr) {
+    if (pPacketStream != NULL) {
         delete pPacketStream;
     }
     return count;

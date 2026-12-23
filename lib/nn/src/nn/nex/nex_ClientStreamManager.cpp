@@ -16,11 +16,11 @@ void nn::nex::ClientStreamManager::FaultDetection(nn::nex::EndPoint* pEndPoint, 
 // 0x003929EC slot 0x14 | fefates:bytes
 void nn::nex::ClientStreamManager::SetCredentials(nn::nex::Credentials* pCredentials)
 {
-    if (m_pCredentials != nullptr) {
+    if (m_pCredentials != NULL) {
         m_pCredentials->ReleaseRef();
-        m_pCredentials = nullptr;
+        m_pCredentials = NULL;
     }
-    if (pCredentials != nullptr) {
+    if (pCredentials != NULL) {
         m_pCredentials = pCredentials;
         pCredentials->AcquireRef();
     }
@@ -36,9 +36,9 @@ void nn::nex::ClientStreamManager::PeerDisconnected(nn::nex::EndPoint* pEndPoint
 // 0x00392A88 (deleting dtor)
 nn::nex::ClientStreamManager::~ClientStreamManager()
 {
-    if (m_pCredentials != nullptr) {
+    if (m_pCredentials != NULL) {
         m_pCredentials->ReleaseRef();
-        m_pCredentials = nullptr;
+        m_pCredentials = NULL;
     }
 }
 
@@ -47,7 +47,7 @@ void nn::nex::ClientStreamManager::Receive(nn::nex::EndPoint* pEndPoint, nn::nex
 {
     JobProcessProtocolMessage* pJob = new JobProcessProtocolMessage(m_pBroker, pEndPoint, pData);
     Core* pCore = Core::GetInstance();
-    (pCore != nullptr ? pCore->m_pScheduler : nullptr)->Queue(pJob, false);
+    (pCore != NULL ? pCore->m_pScheduler : NULL)->Queue(pJob, false);
 }
 
 } // namespace nex

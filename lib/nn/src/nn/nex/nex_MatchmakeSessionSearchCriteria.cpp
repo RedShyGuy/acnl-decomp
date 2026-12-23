@@ -3,12 +3,6 @@
 
 namespace nn {
 namespace nex {
-// 0x003C3034 slot 0x00 | fefates:callseq
-// 0x003C2FC0 (deleting dtor)
-nn::nex::MatchmakeSessionSearchCriteria::~MatchmakeSessionSearchCriteria()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
 
 // 0x003C2B8C | fefates:bytes [tier B]
 void nn::nex::MatchmakeSessionSearchCriteria::SetMaxParticipants(u16 value1, u16 value2)
@@ -82,7 +76,7 @@ void nn::nex::MatchmakeSessionSearchCriteria::Reset()
 {
     String empty(L"");
     m_Attributes.clear();
-    m_Attributes.ResizeInline(DEFAULT_ATTRIBUTE_COUNT, empty);
+    m_Attributes.resize(DEFAULT_ATTRIBUTE_COUNT, empty);
     m_GameMode = L"";
     m_MinParticipants = L"";
     m_MaxParticipants = L"";
@@ -103,35 +97,6 @@ nn::nex::MatchmakeSessionSearchCriteria::MatchmakeSessionSearchCriteria()
     Reset();
 }
 
-// 0x003CF818 (name is ours)
-template <>
-DECOMP_NOINLINE qList<MatchmakeSessionSearchCriteria>::qList()
-{
-    // nothing to do: std::list makes the head node
-}
-
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// 0x0082FDB0 (name is ours)
-template <>
-DECOMP_NOINLINE void list<nn::nex::MatchmakeSessionSearchCriteria, nn::nex::MemAllocator<nn::nex::MatchmakeSessionSearchCriteria> >::clear()
-{
-    ClearInline();
-}
-
-// 0x0082FE24 (name is ours)
-template <>
-DECOMP_NOINLINE list<nn::nex::MatchmakeSessionSearchCriteria, nn::nex::MemAllocator<nn::nex::MatchmakeSessionSearchCriteria> >::~list()
-{
-    DestroyInline();
-}
-
-// 0x0082FEF8 (name is ours)
-template <>
-DECOMP_NOINLINE list<nn::nex::MatchmakeSessionSearchCriteria, nn::nex::MemAllocator<nn::nex::MatchmakeSessionSearchCriteria> >& list<nn::nex::MatchmakeSessionSearchCriteria, nn::nex::MemAllocator<nn::nex::MatchmakeSessionSearchCriteria> >::operator=(const list<nn::nex::MatchmakeSessionSearchCriteria, nn::nex::MemAllocator<nn::nex::MatchmakeSessionSearchCriteria> >& other)
-{
-    return AssignInline(other);
-}
-} // namespace std

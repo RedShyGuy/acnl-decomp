@@ -11,11 +11,11 @@ const u32 BLOCK_HEADER_SIZE = 8;
 // 0x0013F310 | nintendogs:callseq-callee [tier A]
 const void* nw::snd::internal::WaveArchiveFileReader::SetWaveFile(u32 waveIndex, const void* pWaveFile)
 {
-    if (!m_IsInitialized || m_pLoadTable == nullptr) {
-        return nullptr;
+    if (!m_IsInitialized || m_pLoadTable == NULL) {
+        return NULL;
     }
     if (waveIndex >= m_pInfoBlockBody->count) {
-        return nullptr;
+        return NULL;
     }
     const void* pOld = m_pLoadTable[waveIndex];
     m_pLoadTable[waveIndex] = pWaveFile;
@@ -24,7 +24,7 @@ const void* nw::snd::internal::WaveArchiveFileReader::SetWaveFile(u32 waveIndex,
 
 // 0x0013F344 | fefates:bytes [tier B]
 nw::snd::internal::WaveArchiveFileReader::WaveArchiveFileReader(const void* pWaveArchiveFile, bool isIndividual)
-    : m_pHeader(nullptr), m_pInfoBlockBody(nullptr), m_pLoadTable(nullptr), m_IsInitialized(false)
+    : m_pHeader(NULL), m_pInfoBlockBody(NULL), m_pLoadTable(NULL), m_IsInitialized(false)
 {
     Initialize(pWaveArchiveFile, isIndividual);
 }
@@ -33,9 +33,9 @@ nw::snd::internal::WaveArchiveFileReader::WaveArchiveFileReader(const void* pWav
 const void* nw::snd::internal::WaveArchiveFileReader::GetWaveFile(u32 waveIndex) const
 {
     if (!m_IsInitialized || waveIndex >= m_pInfoBlockBody->count) {
-        return nullptr;
+        return NULL;
     }
-    if (m_pLoadTable != nullptr) {
+    if (m_pLoadTable != NULL) {
         return m_pLoadTable[waveIndex];
     }
     return static_cast<const u8*>(m_pHeader->GetFileBlock()) + BLOCK_HEADER_SIZE + m_pInfoBlockBody->items[waveIndex].offset;
@@ -55,7 +55,7 @@ bool nw::snd::internal::WaveArchiveFileReader::HasIndividualLoadTable() const
 void nw::snd::internal::WaveArchiveFileReader::InitializeFileTable()
 {
     for (u32 i = 0; i < (m_IsInitialized ? m_pInfoBlockBody->count : 0); ++i) {
-        m_pLoadTable[i] = nullptr;
+        m_pLoadTable[i] = NULL;
     }
 }
 
@@ -80,7 +80,7 @@ u32 nw::snd::internal::WaveArchiveFileReader::GetWaveFileOffsetFromFileHead(u32 
 // 0x004C980C | fefates:bytes [tier B]
 void nw::snd::internal::WaveArchiveFileReader::Initialize(const void* pWaveArchiveFile, bool isIndividual)
 {
-    if (pWaveArchiveFile == nullptr) {
+    if (pWaveArchiveFile == NULL) {
         return;
     }
     const WaveArchiveFile::FileHeader* pHeader = static_cast<const WaveArchiveFile::FileHeader*>(pWaveArchiveFile);
@@ -90,7 +90,7 @@ void nw::snd::internal::WaveArchiveFileReader::Initialize(const void* pWaveArchi
     m_pHeader = pHeader;
     m_pInfoBlockBody = reinterpret_cast<const WaveArchiveFile::InfoBlockBody*>(static_cast<const u8*>(pHeader->GetInfoBlock()) + BLOCK_HEADER_SIZE);
     m_IsInitialized = true;
-    m_pLoadTable = nullptr;
+    m_pLoadTable = NULL;
     // the table of the loaded waves after the signature at the start of the file block
     if (isIndividual && m_IsInitialized) {
         if (*reinterpret_cast<const u32*>(reinterpret_cast<const u8*>(m_pHeader) + m_pHeader->GetFileBlockOffset()) ==
@@ -107,15 +107,15 @@ void nw::snd::internal::WaveArchiveFileReader::Finalize()
     if (!m_IsInitialized) {
         return;
     }
-    m_pHeader = nullptr;
-    m_pInfoBlockBody = nullptr;
-    m_pLoadTable = nullptr;
+    m_pHeader = NULL;
+    m_pInfoBlockBody = NULL;
+    m_pLoadTable = NULL;
     m_IsInitialized = false;
 }
 
 // 0x004C98D8 (name after the other constructor)
 nw::snd::internal::WaveArchiveFileReader::WaveArchiveFileReader()
-    : m_pHeader(nullptr), m_pInfoBlockBody(nullptr), m_pLoadTable(nullptr), m_IsInitialized(false)
+    : m_pHeader(NULL), m_pInfoBlockBody(NULL), m_pLoadTable(NULL), m_IsInitialized(false)
 {
 }
 

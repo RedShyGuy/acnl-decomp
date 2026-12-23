@@ -1,7 +1,7 @@
 #include "Sv/dSvBbsNotice.h"
 
-#include <cstddef>
-#include <cstring>
+#include <stddef.h>
+#include <string.h>
 
 #include "Ac/dAcNpcNml_TalkRcptExtern.h"
 #include "Bs/dBsNpcMgrExtern.h"
@@ -47,7 +47,7 @@
 
 namespace {
 // (inline) a notice is written from BBS_Event and posted
-DECOMP_ALWAYS_INLINE void PostEventMessage(SvBulletinBoard* board, SvBulletinBoardMessage* message, s32 label,
+inline void PostEventMessage(SvBulletinBoard* board, SvBulletinBoardMessage* message, s32 label,
                                            const nn::fnd::DateTimeParameters* date,
                                            sead::IDelegate1<script::Phrase*>* callback)
 {
@@ -56,7 +56,7 @@ DECOMP_ALWAYS_INLINE void PostEventMessage(SvBulletinBoard* board, SvBulletinBoa
 }
 
 // (inline) the date of a month day in the year, at 6:00
-DECOMP_ALWAYS_INLINE nn::fnd::DateTimeParameters MakeDay(s32 year, s32 month, s32 day)
+inline nn::fnd::DateTimeParameters MakeDay(s32 year, s32 month, s32 day)
 {
     return event::MakeDateTime(year, month, day, 6, 0, 0, 0);
 }
@@ -740,7 +740,7 @@ SvBulletinBoard::SvBulletinBoard()
 }
 
 // 0x003011F4 (name is ours)
-DECOMP_NOINLINE SvBulletinBoardMessage::SvBulletinBoardMessage() : playerName(), townName(), message(), messageDate(), usedFlag(0)
+SvBulletinBoardMessage::SvBulletinBoardMessage() : playerName(), townName(), message(), messageDate(), usedFlag(0)
 {
 }
 
@@ -748,7 +748,7 @@ DECOMP_NOINLINE SvBulletinBoardMessage::SvBulletinBoardMessage() : playerName(),
 // the callback gets the phrase first to set its words; a and b are the name and the town of the writer, see
 // NoticeLoadAdapt::Load)
 // 0x003020CC
-DECOMP_NOINLINE bool SvBulletinBoardMessage::Func3020CC(const char* file, s32 label, const nn::fnd::DateTimeParameters* date, const script::IWord* a, const script::IWord* b, sead::IDelegate1<script::Phrase*>* callback)
+bool SvBulletinBoardMessage::Func3020CC(const char* file, s32 label, const nn::fnd::DateTimeParameters* date, const script::IWord* a, const script::IWord* b, sead::IDelegate1<script::Phrase*>* callback)
 {
     NoticeLoadAdapt adapt;
     adapt.Begin();
@@ -762,7 +762,7 @@ DECOMP_NOINLINE bool SvBulletinBoardMessage::Func3020CC(const char* file, s32 la
 
 // (the message goes into the first unused place; when all are used, the oldest one is dropped and the others move up)
 // 0x00302120 (name is ours)
-DECOMP_NOINLINE void SvBulletinBoard::Func302120(const SvBulletinBoardMessage* message)
+void SvBulletinBoard::Func302120(const SvBulletinBoardMessage* message)
 {
     s32 i = 0;
     do {

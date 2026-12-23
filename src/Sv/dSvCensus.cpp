@@ -3,7 +3,7 @@
 
 #include "Sv/dSvCensus.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
@@ -12,7 +12,7 @@
 
 namespace {
 // (inline) value + add, kept in [0, max] (the stored value counts as signed)
-DECOMP_ALWAYS_INLINE u32 AddCapped(u32 value, s32 add, u32 max)
+inline u32 AddCapped(u32 value, s32 add, u32 max)
 {
     const s64 sum = static_cast<s64>(static_cast<s32>(value)) + add;
     if (sum < 0) {
@@ -25,7 +25,7 @@ DECOMP_ALWAYS_INLINE u32 AddCapped(u32 value, s32 add, u32 max)
 }
 
 // (inline) a value kept in [0, max]
-DECOMP_ALWAYS_INLINE u32 Clamp(s32 value, u32 max)
+inline u32 Clamp(s32 value, u32 max)
 {
     if (value < 0) {
         return 0;

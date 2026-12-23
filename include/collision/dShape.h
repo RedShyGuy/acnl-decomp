@@ -21,7 +21,7 @@ class Shape
 {
 public:
     // m_Kind (after the constructors of the shapes); the index into the table of the tests (dCollide.cpp)
-    enum Kind : u8
+    enum Kind
     {
         KIND_SPHERE = 0,
         KIND_AABB = 1,

@@ -17,7 +17,7 @@ const u32 VILLAGER_NUM = 10;
 const u32 SHUFFLE_NUM = 20;
 
 // (inline, a copy SvGetSantaBagItem 0x0070CB28) the item of a slot when it is a usual item or Func769190, else the empty item
-DECOMP_ALWAYS_INLINE const SvFgName* GetSantaBagItem(const SvFgName* bag, u32 index)
+inline const SvFgName* GetSantaBagItem(const SvFgName* bag, u32 index)
 {
     if (index < SANTA_BAG_NUM && (bag[index].Func769190() || bag[index].IsUsual())) {
         return &bag[index];

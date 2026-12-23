@@ -82,7 +82,7 @@ TelopNode s_TelopNode;
 namespace {
 
 // a telop may replace the requested and the shown one (a lower group is more important)
-DECOMP_ALWAYS_INLINE bool CanReplace(u32 telop)
+inline bool CanReplace(u32 telop)
 {
     if (s_TelopState.next != BsTelop::TELOP_NONE && BsTelop::GetGroup(telop) > BsTelop::GetGroup(s_TelopState.next)) {
         return false;
@@ -90,7 +90,7 @@ DECOMP_ALWAYS_INLINE bool CanReplace(u32 telop)
     return BsTelop::GetGroup(telop) <= BsTelop::GetGroup(s_TelopState.current);
 }
 
-DECOMP_ALWAYS_INLINE void SetEndDate()
+inline void SetEndDate()
 {
     s_TelopEndDate = *time::GetCurrentDate();
     time::AddSeconds(&s_TelopEndDate, REQUEST_SECONDS);

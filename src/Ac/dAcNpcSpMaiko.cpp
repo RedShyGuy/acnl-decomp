@@ -2,7 +2,7 @@
 #include "Ac/dAcPlayer.h"
 #include "Ac/dAcNpcSpMaiko.h"
 #include "Player/dPlayerApi.h"
-#include <cmath>
+#include <math.h>
 #include "Ac/dAcNpcSpMaikoExtern.h"
 #include "Ac/dAcRobjTrain.h"
 #include "Bs/dBsGeneralObj.h"

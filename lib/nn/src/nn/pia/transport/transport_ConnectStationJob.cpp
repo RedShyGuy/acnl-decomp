@@ -23,7 +23,7 @@ const u32 REQUEST_BUFFER_SIZE = 116;
 
 inline void nn::pia::transport::ConnectStationJob::GiveUpStation()
 {
-    if (m_pStation != nullptr && m_pStation->m_State == Station::STATION_STATE_CONNECTING) {
+    if (m_pStation != NULL && m_pStation->m_State == Station::STATION_STATE_CONNECTING) {
         m_pStation->m_State = Station::STATION_STATE_DISCONNECTED;
     }
 }
@@ -48,7 +48,7 @@ nn::Result nn::pia::transport::ConnectStationJob::StartupImpl(nn::pia::common::C
         Trace(TRACE_FLAG);
         return common::RESULT_INVALID_STATE;
     }
-    if (pCallContext == nullptr) {
+    if (pCallContext == NULL) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     m_pCallContext = pCallContext;
@@ -73,22 +73,22 @@ nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::WaitReques
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     common::CallContext* pCallContext = m_pCallContext;
-    if (pCallContext != nullptr && pCallContext->IsCancelRequested()) {
+    if (pCallContext != NULL && pCallContext->IsCancelRequested()) {
         if (!pCallContext->IsFinished()) {
             pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         pManager->StopResending(m_AckId);
         m_AckId = 0;
         GiveUpStation();
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (common::Scheduler::s_pInstance->m_DispatchTime >= m_Deadline) {
-        if (pCallContext != nullptr) {
+        if (pCallContext != NULL) {
             if (!pCallContext->IsFinished()) {
                 pCallContext->SignalFailure(common::RESULT_TIMEOUT);
             }
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
         }
         pManager->StopResending(m_AckId);
         m_AckId = 0;
@@ -105,7 +105,7 @@ nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::WaitReques
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
     // denied
-    if (pCallContext != nullptr) {
+    if (pCallContext != NULL) {
         if (!pCallContext->IsFinished()) {
             nn::Result result;
             if (m_DenyReason == StationProtocol::DENY_REASON_REFUSED) {
@@ -117,7 +117,7 @@ nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::WaitReques
             }
             pCallContext->SignalFailure(result);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     pManager->StopResending(m_AckId);
     m_AckId = 0;
@@ -129,10 +129,10 @@ nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::WaitReques
 nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::ConnectionFailed()
 {
     GiveUpStation();
-    if (m_pCallContext != nullptr && !m_pCallContext->IsFinished()) {
+    if (m_pCallContext != NULL && !m_pCallContext->IsFinished()) {
         m_pCallContext->SignalFailure(common::RESULT_INVALID_STATE);
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
@@ -144,20 +144,20 @@ nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::WaitForCon
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     common::CallContext* pCallContext = m_pCallContext;
-    if (pCallContext != nullptr && pCallContext->IsCancelRequested()) {
+    if (pCallContext != NULL && pCallContext->IsCancelRequested()) {
         if (!pCallContext->IsFinished()) {
             pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         GiveUpStation();
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (common::Scheduler::s_pInstance->m_DispatchTime >= m_Deadline) {
-        if (pCallContext != nullptr) {
+        if (pCallContext != NULL) {
             if (!pCallContext->IsFinished()) {
                 pCallContext->SignalFailure(common::RESULT_TIMEOUT);
             }
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
         }
         GiveUpStation();
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
@@ -169,20 +169,20 @@ nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::WaitForCon
 nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::ConnectionSucceeded()
 {
     common::CallContext* pCallContext = m_pCallContext;
-    if (pCallContext != nullptr && pCallContext->IsCancelRequested()) {
+    if (pCallContext != NULL && pCallContext->IsCancelRequested()) {
         if (!pCallContext->IsFinished()) {
             pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (m_pStation->m_StationIndex <= STATION_INDEX_MAX) {
         Transport::s_pInstance->OutputStreamUpdateEvent();
     }
-    if (m_pCallContext != nullptr && !m_pCallContext->IsFinished()) {
-        m_pCallContext->SignalSuccess(nn::Result());
+    if (m_pCallContext != NULL && !m_pCallContext->IsFinished()) {
+        m_pCallContext->SignalSuccess(nn::SuccessResult());
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
@@ -190,11 +190,11 @@ nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::Connection
 nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::SendConnectionRequest()
 {
     common::CallContext* pCallContext = m_pCallContext;
-    if (pCallContext != nullptr && pCallContext->IsCancelRequested()) {
+    if (pCallContext != NULL && pCallContext->IsCancelRequested()) {
         if (!pCallContext->IsFinished()) {
             pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         GiveUpStation();
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
@@ -234,20 +234,20 @@ nn::Result nn::pia::transport::ConnectStationJob::StartupRelayConnection(nn::pia
 nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::SendRelayConnectionRequest()
 {
     common::CallContext* pCallContext = m_pCallContext;
-    if (pCallContext != nullptr && pCallContext->IsCancelRequested()) {
+    if (pCallContext != NULL && pCallContext->IsCancelRequested()) {
         if (!pCallContext->IsFinished()) {
             pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         GiveUpStation();
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     Station* pStation = m_pStation;
     StationProtocol* pProtocol = pStation->m_pStationProtocol;
-    if (pProtocol == nullptr || pStation->m_StationIndex > STATION_INDEX_MAX) {
+    if (pProtocol == NULL || pStation->m_StationIndex > STATION_INDEX_MAX) {
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
-    u8 buffer[REQUEST_BUFFER_SIZE] = {};
+    u8 buffer[REQUEST_BUFFER_SIZE] = {0};
     pProtocol->MakeConnectionRequestData(buffer, pStation->m_LocalConnectionId, true, m_IsInverseConnection);
     u32 size = pProtocol->GetConnectionRequestDataSize();
     if (ResendingMessageManager::s_pInstance
@@ -266,10 +266,10 @@ bool nn::pia::transport::ConnectStationJob::SendConnectionRequestMessage()
 {
     Station* pStation = m_pStation;
     StationProtocol* pProtocol = pStation->m_pStationProtocol;
-    if (pProtocol == nullptr) {
+    if (pProtocol == NULL) {
         return false;
     }
-    u8 buffer[REQUEST_BUFFER_SIZE] = {};
+    u8 buffer[REQUEST_BUFFER_SIZE] = {0};
     pProtocol->MakeConnectionRequestData(buffer, pStation->m_LocalConnectionId, false, m_IsInverseConnection);
     // with a relay route manager to an indexed station by its index, else by its address
     StationIndex stationIndex = STATION_INDEX_UNIDENTIFIED;
@@ -289,19 +289,19 @@ bool nn::pia::transport::ConnectStationJob::SendConnectionRequestMessage()
 void nn::pia::transport::ConnectStationJob::Cleanup()
 {
     CleanupImpl();
-    m_pStation = nullptr;
+    m_pStation = NULL;
     if (m_AckId != 0) {
-        if (ResendingMessageManager::s_pInstance != nullptr) {
+        if (ResendingMessageManager::s_pInstance != NULL) {
             ResendingMessageManager::s_pInstance->StopResending(m_AckId);
         }
         m_AckId = 0;
     }
     m_Deadline = common::Time();
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     if (IsRunning()) {
         Reset(false);
@@ -317,19 +317,13 @@ nn::Result nn::pia::transport::ConnectStationJob::Startup(nn::pia::common::CallC
 
 // 0x004540F4 | fefates:bytes [tier B]
 nn::pia::transport::ConnectStationJob::ConnectStationJob()
-    : m_TimeoutMSec(15000), m_AckId(0), m_pCallContext(nullptr), m_pStation(nullptr), m_DenyReason(0)
+    : m_TimeoutMSec(15000), m_AckId(0), m_pCallContext(NULL), m_pStation(NULL), m_DenyReason(0)
 {
 }
 
 // 0x0045414C
 // 0x0045413C (deleting dtor)
 nn::pia::transport::ConnectStationJob::~ConnectStationJob()
-{
-    // empty (in the original too)
-}
-
-// 0x007356D4 slot 0x14
-void nn::pia::transport::ConnectStationJob::Trace(unsigned long long) const
 {
     // empty (in the original too)
 }

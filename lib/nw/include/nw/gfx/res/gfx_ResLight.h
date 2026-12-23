@@ -119,9 +119,9 @@ public:
     };
 
     // (inline)
-    explicit ResLight(const void* pData = nullptr) : m_pData(static_cast<const ResLightData*>(pData)) {}
+    explicit ResLight(const void* pData = NULL) : m_pData(static_cast<const ResLightData*>(pData)) {}
     const ResLightData* ptr() const { return m_pData; }
-    bool IsValid() const { return m_pData != nullptr; }
+    bool IsValid() const { return m_pData != NULL; }
 
     void Cleanup(); // 0x001376F4 | nintendogs:bytes [tier A]
     // the lookup tables of a fragment light
@@ -136,7 +136,7 @@ class ResFragmentLight : public ResLight
 {
 public:
     // (inline)
-    explicit ResFragmentLight(const void* pData = nullptr) : ResLight(pData) {}
+    explicit ResFragmentLight(const void* pData = NULL) : ResLight(pData) {}
     const ResFragmentLightData* ptr() const { return static_cast<const ResFragmentLightData*>(m_pData); }
     ResFragmentLightData* ptr() { return const_cast<ResFragmentLightData*>(static_cast<const ResFragmentLightData*>(m_pData)); }
     ResLookupTable GetDistanceSampler() const { return ResLookupTable(ptr()->distanceSampler.ToPtr()); }
@@ -151,7 +151,7 @@ class ResAmbientLight : public ResLight
 {
 public:
     // (inline)
-    explicit ResAmbientLight(const void* pData = nullptr) : ResLight(pData) {}
+    explicit ResAmbientLight(const void* pData = NULL) : ResLight(pData) {}
     const ResAmbientLightData* ptr() const { return static_cast<const ResAmbientLightData*>(m_pData); }
     ResAmbientLightData* ptr() { return const_cast<ResAmbientLightData*>(static_cast<const ResAmbientLightData*>(m_pData)); }
 };
@@ -161,7 +161,7 @@ class ResHemiSphereLight : public ResLight
 {
 public:
     // (inline)
-    explicit ResHemiSphereLight(const void* pData = nullptr) : ResLight(pData) {}
+    explicit ResHemiSphereLight(const void* pData = NULL) : ResLight(pData) {}
     const ResHemiSphereLightData* ptr() const { return static_cast<const ResHemiSphereLightData*>(m_pData); }
     ResHemiSphereLightData* ptr() { return const_cast<ResHemiSphereLightData*>(static_cast<const ResHemiSphereLightData*>(m_pData)); }
 };

@@ -1,6 +1,6 @@
 #include "nw/snd/internal/driver/snd_SoundThread.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "nn/snd/CTR/CTR_Api.h"
 #include "nw/snd/internal/Util/Util_Api.h"
@@ -132,7 +132,7 @@ void nw::snd::internal::driver::SoundThread::CalcProcessCost(const nn::os::Tick&
     ++m_LoadStat.frameCount;
     m_LoadStat.totalLoad += load;
 
-    if (m_pLoadProfiles != nullptr && m_LoadProfileCount > m_LoadProfileIndex) {
+    if (m_pLoadProfiles != NULL && m_LoadProfileCount > m_LoadProfileIndex) {
         LoadProfile& profile = m_pLoadProfiles[m_LoadProfileIndex];
         profile.voiceCount = VoiceManager::GetInstance().GetVoiceCount();
         profile.noteOnCount = m_NoteOnCount;
@@ -146,7 +146,7 @@ void nw::snd::internal::driver::SoundThread::CalcProcessCost(const nn::os::Tick&
 void nw::snd::internal::driver::SoundThread::SetProfileBuffer(SoundThreadProfile* pProfiles, int count)
 {
     nn::os::CriticalSection::ScopedLock lock(m_CriticalSection);
-    if (!m_IsEnableGetTick || pProfiles == nullptr) {
+    if (!m_IsEnableGetTick || pProfiles == NULL) {
         return;
     }
     m_ProfileIndex = 0;
@@ -174,7 +174,7 @@ bool nw::snd::internal::driver::SoundThread::CreateSoundThread(uptr stackBuffer,
     userParameter.m_StackSize = userStackSize;
     userParameter.m_Priority = userPriority;
 
-    const nn::snd::CTR::ThreadParameter* pUserParameter = nullptr;
+    const nn::snd::CTR::ThreadParameter* pUserParameter = NULL;
     if (coreNo == USER_THREAD_CORE_NO && userStackBuffer != 0) {
         pUserParameter = &userParameter;
     }
@@ -188,7 +188,7 @@ bool nw::snd::internal::driver::SoundThread::CreateSoundThread(uptr stackBuffer,
 void nw::snd::internal::driver::SoundThread::ClearProfileBuffer()
 {
     nn::os::CriticalSection::ScopedLock lock(m_CriticalSection);
-    m_pProfiles = nullptr;
+    m_pProfiles = NULL;
     m_ProfileCount = 0;
     m_ProfileIndex = 0;
 }
@@ -197,7 +197,7 @@ void nw::snd::internal::driver::SoundThread::ClearProfileBuffer()
 void nw::snd::internal::driver::SoundThread::UserThreadCallback(uptr arg)
 {
     SoundThread* pThread = reinterpret_cast<SoundThread*>(arg);
-    if (pThread->m_pUserCallback != nullptr) {
+    if (pThread->m_pUserCallback != NULL) {
         pThread->m_pUserCallback(pThread->m_UserCallbackArg);
     }
 }
@@ -247,9 +247,9 @@ void nw::snd::internal::driver::SoundThread::Finalize()
 
 // 0x004CBB44 | nintendogs:bytes [tier A]
 nw::snd::internal::driver::SoundThread::SoundThread()
-    : m_ProcessTick(0), m_ProcessCount(0), m_DspCycles(0), m_IsLoadStatEnabled(false), m_pProfiles(nullptr), m_ProfileCount(0), m_ProfileIndex(0),
-      m_pUserCallback(nullptr), m_UserCallbackArg(0), m_CoreNo(0), m_IsCreated(false), m_Unknown0x1F5(false), m_IsEnableGetTick(false),
-      m_IsFinalizing(false), m_pLoadProfiles(nullptr), m_NoteOnCount(0), m_LoadProfileCount(0), m_LoadProfileIndex(0)
+    : m_ProcessTick(0), m_ProcessCount(0), m_DspCycles(0), m_IsLoadStatEnabled(false), m_pProfiles(NULL), m_ProfileCount(0), m_ProfileIndex(0),
+      m_pUserCallback(NULL), m_UserCallbackArg(0), m_CoreNo(0), m_IsCreated(false), m_Unknown0x1F5(false), m_IsEnableGetTick(false),
+      m_IsFinalizing(false), m_pLoadProfiles(NULL), m_NoteOnCount(0), m_LoadProfileCount(0), m_LoadProfileIndex(0)
 {
     m_LoadStat.totalLoad = 0.0f;
     m_LoadStat.maxLoad = 0.0f;

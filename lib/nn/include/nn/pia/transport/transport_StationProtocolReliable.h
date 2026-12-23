@@ -24,8 +24,12 @@ public:
     StationProtocolReliable(); // 0x0045D388 | fefates:bytes [tier B]
     virtual ~StationProtocolReliable(); // 0x0045D454 slot 0x00
     // 0x0045D444 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x00736778 slot 0x08
-    virtual u16 GetProtocolType() const; // 0x00736770 slot 0x0C
+    // 0x00736778 slot 0x08
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
+    virtual u16 GetProtocolType() const { return PROTOCOL_TYPE_STATION; } // 0x00736770 slot 0x0C
     virtual nn::Result Startup(nn::pia::StationIndex localStationIndex); // 0x0045D2DC slot 0x10 | fefates:bytes
     virtual void Cleanup(); // 0x0045D1A0 slot 0x14
     virtual nn::Result Dispatch(); // 0x0045D2F4 slot 0x18 | fefates:bytes

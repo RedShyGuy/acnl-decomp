@@ -20,7 +20,7 @@ public:
 
     // a formatter without format for output (inline in StringFormatter; name is ours)
     explicit PrintFormatter(PrintOutput* output)
-        : mFormat(nullptr), mOutput(output), mPosition(0), mFormatLength(0), mIsPlain(false)
+        : mFormat(NULL), mOutput(output), mPosition(0), mFormatLength(0), mIsPlain(false)
     {
     }
 

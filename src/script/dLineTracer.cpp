@@ -1,5 +1,5 @@
 #include "script/dLineTracer.h"
-#include <cstring>
+#include <string.h>
 
 namespace script {
 // 0x005D61B4 slot 0x14

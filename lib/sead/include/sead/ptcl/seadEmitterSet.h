@@ -88,7 +88,7 @@ ASSERT_SIZE(EmitterSet, 0x1D0);
 // A handle to a creation of an emitter set (member names are ours).
 struct Handle
 {
-    bool isValid() const { return mEmitterSet != nullptr && mEmitterSet->mCreateID == mCreateID; }
+    bool isValid() const { return mEmitterSet != NULL && mEmitterSet->mCreateID == mCreateID; }
 
     EmitterSet* mEmitterSet; // 0x0
     u32 mCreateID;           // 0x4

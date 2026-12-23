@@ -18,7 +18,11 @@ public:
 
     // (inline in DestroyInstance)
     ~WatermarkManager() {}
-    virtual void Trace(u64 flag) const; // 0x00731AFC slot 0x00 (name after StepSequenceJob::Trace)
+    // 0x00731AFC slot 0x00 (name after StepSequenceJob::Trace)
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     static void DestroyInstance(); // 0x00427F84 | fefates:bytes [tier B]
     // null for an index out of range

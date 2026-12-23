@@ -24,11 +24,11 @@ public:
     virtual ~MailLoadAdapt(); // 0x0022E6F4 slot 0x00
     // 0x0022E6C0 slot 0x04 (deleting dtor)
     // (the bodies of the first three lie elsewhere in the program)
-    s32 GetValue88(u8 gender) override; // 0x00632518 slot 0x88
-    s32 GetSex() override; // 0x00714330 slot 0x8C
-    s32 GetSpeakerSex() override; // 0x00714404 slot 0x90
-    void GetTag5_0(script::IWord* word) override; // 0x0022DE58 slot 0x94
-    void GetTag5_1(script::IWord* word) override; // 0x0022E0B4 slot 0x98
+    s32 GetValue88(u8 gender); // 0x00632518 slot 0x88
+    s32 GetSex(); // 0x00714330 slot 0x8C
+    s32 GetSpeakerSex(); // 0x00714404 slot 0x90
+    void GetTag5_0(script::IWord* word); // 0x0022DE58 slot 0x94
+    void GetTag5_1(script::IWord* word); // 0x0022E0B4 slot 0x98
 
     // the mail system works with this receiver / ends / its phrase (the words of the tags)
     void Begin(); // 0x0022E618

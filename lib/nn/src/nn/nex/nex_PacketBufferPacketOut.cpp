@@ -8,10 +8,10 @@ namespace nex {
 // 0x0039A6E4 (name is ours)
 nn::nex::PacketBufferPacketOut::PacketBufferPacketOut(nn::nex::PRUDPEndPoint* pEndPoint, nn::nex::PacketType type, unsigned short flags, nn::nex::Buffer* pPayload, unsigned int value)
 {
-    Timeout* pTimeout = nullptr;
+    Timeout* pTimeout = NULL;
     if ((flags & FLAG_NEED_ACK) != 0) {
         void* pMemory = PacketBufferManager::AllocateObject(sizeof(Timeout), false);
-        if (pMemory != nullptr) {
+        if (pMemory != NULL) {
             pTimeout = ::new (pMemory) Timeout();
         }
     }

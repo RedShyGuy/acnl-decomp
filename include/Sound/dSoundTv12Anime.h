@@ -14,8 +14,8 @@ public:
     // 0x002796EC
     // 0x002796DC (deleting dtor)
     virtual ~SoundTv12Anime();
-    virtual void Start() override; // 0x00279328 slot 0x08
-    virtual void UpdateProgram(s32 frame) override; // 0x002793A8 slot 0x10
+    virtual void Start(); // 0x00279328 slot 0x08
+    virtual void UpdateProgram(s32 frame); // 0x002793A8 slot 0x10
 
     u8 m_Phase;      // 0xE1 0 run, 1 jump, 2 crash
     u8 m_MuteFrames; // 0xE2 the track 6 of the music fades out over them

@@ -6,43 +6,32 @@
 #include "nn/nex/nex_CriticalSection.h"
 #include "nn/nex/nex_HttpEventListener.h"
 #include "nn/nex/nex_Scheduler.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
 // 0x0096C9F8 (name is ours)
-u32 JobHttp::s_ConnectionCount;
+u32 JobHttp::s_ConnectionCount = 0;
 // 0x0096C9FC (name is ours)
-CriticalSection* JobHttp::s_pConnectionLock;
+CriticalSection* JobHttp::s_pConnectionLock = NULL;
 
 namespace {
-// the results (the names are ours)
-const int RESULT_NO_CALL_CONTEXT = static_cast<int>(0x80010004);
-const int RESULT_NOT_YET = static_cast<int>(0x80010001);
-const int RESULT_CONNECTION_FAILED = static_cast<int>(0x80050002);
-const int RESULT_NO_STATUS = static_cast<int>(0x8005000B);
-// the listener did not take the data yet
-const int RESULT_WAITING = static_cast<int>(0x80050016);
 // the post data parts of one step
 const int MAX_POST_PARTS = 100;
 
-// the call context of the job
-inline CallContext* GetCallContext(u32 id)
-{
-    return Core::GetInstance()->m_pCallContextRegister->GetCallContext(id);
-}
 } // namespace
 
 // 0x003D227C slot 0x00 | fefates:bytes-fuzzy
 // 0x003D224C (deleting dtor)
 nn::nex::JobHttp::~JobHttp()
 {
-    if (m_pConnection != nullptr) {
+    if (m_pConnection != NULL) {
         delete m_pConnection;
         s_ConnectionCount--;
-        if (s_pConnectionLock != nullptr) {
+        if (s_pConnectionLock != NULL) {
             s_pConnectionLock->Leave();
         }
-        m_pConnection = nullptr;
+        m_pConnection = NULL;
     }
 }
 
@@ -63,17 +52,17 @@ nn::nex::qResult nn::nex::JobHttp::Initialize(unsigned int callContextId, const 
 // 0x003D1930 | fefates:bytes-fuzzy [tier B]
 void nn::nex::JobHttp::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = GetCallContext(m_CallContextId);
-    if (pContext != nullptr) {
+    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    if (pContext != NULL) {
         pContext->SetStateImpl(result.m_Code >= 0 ? CallContext::STATE_SUCCESS : CallContext::STATE_FAILURE, result, true);
     }
-    if (m_pConnection != nullptr) {
+    if (m_pConnection != NULL) {
         delete m_pConnection;
         s_ConnectionCount--;
-        if (s_pConnectionLock != nullptr) {
+        if (s_pConnectionLock != NULL) {
             s_pConnectionLock->Leave();
         }
-        m_pConnection = nullptr;
+        m_pConnection = NULL;
     }
     SetState(STATE_COMPLETED);
 }
@@ -81,7 +70,7 @@ void nn::nex::JobHttp::CompleteJob(const nn::nex::qResult& result)
 // 0x003D19E0 (name is ours)
 nn::nex::qResult nn::nex::JobHttp::StartConnection()
 {
-    if (s_pConnectionLock != nullptr) {
+    if (s_pConnectionLock != NULL) {
         s_pConnectionLock->Enter();
     }
     s_ConnectionCount++;
@@ -94,8 +83,8 @@ nn::nex::qResult nn::nex::JobHttp::StartConnection()
         return result;
     }
     m_pListener->PrepareRequest(m_pConnection);
-    if (GetCallContext(m_CallContextId) == nullptr) {
-        return qResult(RESULT_NO_CALL_CONTEXT);
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+        return qResult(RESULT_CANCELLED);
     }
     result = m_pConnection->Start();
     if (result.m_Code >= 0) {
@@ -107,8 +96,8 @@ nn::nex::qResult nn::nex::JobHttp::StartConnection()
 // 0x003D1B68 (name is ours)
 void nn::nex::JobHttp::StepTransfer()
 {
-    if (GetCallContext(m_CallContextId) == nullptr) {
-        CompleteJob(qResult(RESULT_NO_CALL_CONTEXT));
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+        CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
     // the chunked post data
@@ -128,11 +117,11 @@ void nn::nex::JobHttp::StepTransfer()
         bool isLast = false;
         u32 written = m_pListener->PostChunkedBuffer(m_pConnection, buffer.begin(), buffer.size(), &isLast);
         if (written > size) {
-            CompleteJob(qResult(RESULT_NO_CALL_CONTEXT));
+            CompleteJob(qResult(RESULT_CANCELLED));
             return;
         }
-        if (GetCallContext(m_CallContextId) == nullptr) {
-            CompleteJob(qResult(RESULT_NO_CALL_CONTEXT));
+        if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+            CompleteJob(qResult(RESULT_CANCELLED));
             return;
         }
         buffer.resize(written, 0);
@@ -155,13 +144,13 @@ void nn::nex::JobHttp::StepTransfer()
     if (!m_HasStatus) {
         qResult result = m_pConnection->GetStatus();
         if (!(result.m_Code >= 0)) {
-            if (result.m_Code == RESULT_NOT_YET) {
+            if (result.m_Code == RESULT_FAILURE) {
                 SetState(STATE_WAITING);
                 m_WaitTime = m_PollTime;
                 return;
             }
-            if (result.m_Code == RESULT_CONNECTION_FAILED) {
-                CompleteJob(qResult(RESULT_CONNECTION_FAILED));
+            if (result.m_Code == RESULT_TRANSPORT_CLOSED) {
+                CompleteJob(qResult(RESULT_TRANSPORT_CLOSED));
             } else {
                 CompleteJob(result);
             }
@@ -171,12 +160,12 @@ void nn::nex::JobHttp::StepTransfer()
         int statusCode;
         bool hasStatusCode = m_pConnection->GetStatusCode(&statusCode);
         if (!hasStatusCode || statusCode == 0) {
-            CompleteJob(qResult(RESULT_NO_STATUS));
+            CompleteJob(qResult(RESULT_REQUEST_ERROR));
             return;
         }
         m_pListener->ProcessResponseHeader(m_pConnection, statusCode);
-        if (GetCallContext(m_CallContextId) == nullptr) {
-            CompleteJob(qResult(RESULT_NO_CALL_CONTEXT));
+        if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+            CompleteJob(qResult(RESULT_CANCELLED));
             return;
         }
         m_pConnection->SetUnknown0x10CE();
@@ -197,8 +186,8 @@ nn::nex::qResult nn::nex::JobHttp::ReceiveBody()
     if (m_Buffer.begin() != m_Buffer.end()) {
         // the rest of the last part
         bool isTaken = m_pListener->ProcessResponse(m_Buffer.begin(), m_Buffer.size());
-        if (GetCallContext(m_CallContextId) == nullptr) {
-            return qResult(RESULT_NO_CALL_CONTEXT);
+        if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+            return qResult(RESULT_CANCELLED);
         }
         if (!isTaken) {
             return qResult(RESULT_WAITING);
@@ -220,8 +209,8 @@ nn::nex::qResult nn::nex::JobHttp::ReceiveBody()
             return qResult(RESULT_WAITING);
         }
         bool isTaken = m_pListener->ProcessResponse(m_Buffer.begin(), m_Buffer.size());
-        if (GetCallContext(m_CallContextId) == nullptr) {
-            return qResult(RESULT_NO_CALL_CONTEXT);
+        if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+            return qResult(RESULT_CANCELLED);
         }
         if (!isTaken) {
             return qResult(RESULT_WAITING);
@@ -233,8 +222,8 @@ nn::nex::qResult nn::nex::JobHttp::ReceiveBody()
 // 0x003D217C (name is ours)
 void nn::nex::JobHttp::StepStart()
 {
-    if (GetCallContext(m_CallContextId) == nullptr) {
-        CompleteJob(qResult(RESULT_NO_CALL_CONTEXT));
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+        CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
     qResult result = StartConnection();

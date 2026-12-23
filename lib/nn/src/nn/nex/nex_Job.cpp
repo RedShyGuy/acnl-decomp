@@ -2,12 +2,10 @@
 #include "nn/nex/nex_UserContext.h"
 #include "nn/nex/nex_Scheduler.h"
 #include "nn/nex/nex_SpinTest.h"
+#include "nn/nex/nex_SourceFile.h"
 
 namespace nn {
 namespace nex {
-namespace {
-const wchar_t* const FILE_NAME = L"D:/home/jenkins/workspace/Manual-Pack/5129d543/OnlineCore/src/Core/Job.cpp";
-} // namespace
 
 // 0x0017F290 (name is ours)
 bool nn::nex::Job::WaitForCompletionCallback(nn::nex::RootObject* pObject, unsigned int timeout)
@@ -86,7 +84,7 @@ bool nn::nex::Job::WaitForCompletion(unsigned int timeout)
     SpinTest spinTest(10, timeout);
     spinTest.m_Mode = SpinTest::MODE_STOP;
     while (m_State != STATE_COMPLETED) {
-        if (!spinTest.SpinOnce(const_cast<wchar_t*>(FILE_NAME), 208, const_cast<wchar_t*>(L"GetState()!=Complete"))) {
+        if (!spinTest.SpinOnce(const_cast<wchar_t*>(NEX_SOURCE_FILE("Core/Job.cpp")), 208, const_cast<wchar_t*>(L"GetState()!=Complete"))) {
             break;
         }
     }
@@ -121,7 +119,7 @@ void nn::nex::Job::SetDefaultPostExecutionState()
 void nn::nex::Job::SetState(nn::nex::Job::State state)
 {
     m_State = state;
-    if (state == STATE_COMPLETED && m_pCompletionCallback != nullptr) {
+    if (state == STATE_COMPLETED && m_pCompletionCallback != NULL) {
         m_pCompletionCallback(this, &m_CompletionContext);
     }
 }
@@ -134,7 +132,7 @@ void nn::nex::Job::CancelJob()
 
 // 0x003CC778 | fefates:callgraph [tier C]
 nn::nex::Job::Job(nn::nex::Job::JobType type, const nn::nex::DebugString& debugString)
-    : m_pChainNext(nullptr), m_pChainPrev(nullptr), m_Unknown0x14(0), m_pCompletionCallback(nullptr), m_CompletionContext(0), m_Type(type),
+    : m_pChainNext(NULL), m_pChainPrev(NULL), m_Unknown0x14(0), m_pCompletionCallback(NULL), m_CompletionContext(0), m_Type(type),
       m_DebugString(debugString), m_State(STATE_INITIAL), m_WaitTime(0), m_ExecutionCount(0), m_DispatchDeadline(0), m_UsesGlobalLock(false), m_Unknown0x39(0)
 {
 }
@@ -144,12 +142,6 @@ nn::nex::Job::Job(nn::nex::Job::JobType type, const nn::nex::DebugString& debugS
 nn::nex::Job::~Job()
 {
     // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
-// 0x0072DF28
-nn::nex::String nn::nex::Job::GetTraceString() const
-{
-    return String("");
 }
 
 } // namespace nex

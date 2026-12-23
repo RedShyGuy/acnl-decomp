@@ -71,8 +71,8 @@ public:
     T* next(T* obj) const { return listNodeToObj(objToListNode(obj)->mNext); }
     T* prev(T* obj) const { return listNodeToObj(objToListNode(obj)->mPrev); }
     // the first / last object, NULL if the list is empty
-    T* frontOrNull() const { return mCount <= 0 ? nullptr : listNodeToObj(mStartEnd.mNext); }
-    T* backOrNull() const { return mCount <= 0 ? nullptr : listNodeToObj(mStartEnd.mPrev); }
+    T* frontOrNull() const { return mCount <= 0 ? NULL : listNodeToObj(mStartEnd.mNext); }
+    T* backOrNull() const { return mCount <= 0 ? NULL : listNodeToObj(mStartEnd.mPrev); }
     void sort(s32 (*cmp)(const void* a, const void* b)) { ListImpl::sort(mOffset, cmp); }
 
     s32 mOffset; // 0xC

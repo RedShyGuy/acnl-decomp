@@ -83,9 +83,9 @@ bool nn::pia::inet::NatPropertyDetecter::HandleResult()
         }
     }
     nex::RootTransport::GetInstance()->SetNATProperties(properties);
-    if (NexFacade::s_pInstance != nullptr) {
+    if (NexFacade::s_pInstance != NULL) {
         NexNatTraversalProtocol* pProtocol = NexFacade::s_pInstance->m_pNatTraverser->m_pProtocol;
-        if (pProtocol != nullptr) {
+        if (pProtocol != NULL) {
             u32 filtering = properties.GetNATFiltering();
             u32 mapping = properties.GetNATMapping();
             pProtocol->ReportNatProperties(mapping, filtering, m_Rtt);
@@ -167,10 +167,10 @@ nn::pia::inet::NatPropertyDetecter::NatPropertyDetecter() : m_StartTime()
 // 0x003F9248 (deleting dtor)
 nn::pia::inet::NatPropertyDetecter::~NatPropertyDetecter()
 {
-    if (m_pNexAddress != nullptr) {
+    if (m_pNexAddress != NULL) {
         m_pNexAddress->~InetAddress();
         pead::FreeMemory(m_pNexAddress);
-        m_pNexAddress = nullptr;
+        m_pNexAddress = NULL;
     }
 }
 

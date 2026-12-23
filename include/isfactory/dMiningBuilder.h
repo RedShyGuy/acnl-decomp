@@ -12,9 +12,9 @@ public:
     MiningBuilder(Field* field, sead::Random* random, TourData* tourData) : PeninsulaBuilder(field, random, tourData)
     {
     }
-    ~MiningBuilder() override;
-    void SetupItems() override;
-    void Setup1C() override;
+    ~MiningBuilder();
+    void SetupItems();
+    void Setup1C();
 };
 ASSERT_SIZE(MiningBuilder, 0x10);
 } // namespace isfactory

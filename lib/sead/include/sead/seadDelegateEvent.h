@@ -24,7 +24,7 @@ public:
     public:
         // a slot that calls method of obj (inline)
         template <typename T>
-        Slot(T* obj, void (T::*method)(T0)) : IDisposer(), mNode(this), mDelegate(nullptr), mIsConnected(false)
+        Slot(T* obj, void (T::*method)(T0)) : IDisposer(), mNode(this), mDelegate(NULL), mIsConnected(false)
         {
             mDelegate = new (mDelegateHolder) Delegate1<T, T0>(obj, method);
         }
@@ -34,7 +34,7 @@ public:
         void release()
         {
             if (mIsConnected) {
-                if (mNode.mList != nullptr) {
+                if (mNode.mList != NULL) {
                     mNode.mList->erase(&mNode);
                 }
                 mIsConnected = false;
@@ -72,7 +72,7 @@ public:
         while (node != &mSlotList.mStartEnd) {
             ListNode* next = node->mNext;
             Slot* slot = static_cast<TListNode<Slot*>*>(node)->mData;
-            if (slot->mDelegate != nullptr) {
+            if (slot->mDelegate != NULL) {
                 slot->mDelegate->invoke(arg);
             }
             node = next;

@@ -1,10 +1,11 @@
 #include "nn/pia/local/local_LocalMigrationManager.h"
+#include "nn/nstd/nstd_String.h"
 #include "nn/pia/common/common_NewArray.h"
 #include "nn/pia/common/common_Result.h"
 #include "nn/pia/local/local_LocalHostMigrationJob.h"
 #include "nn/pia/local/local_LocalNetwork.h"
 #include "nn/pia/local/local_LocalNetworkManager.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace pia {
@@ -13,19 +14,19 @@ namespace local {
 nn::Result nn::pia::local::LocalMigrationManager::Initialize()
 {
     SetupParams();
-    if (m_pBeacon == nullptr) {
+    if (m_pBeacon == NULL) {
         m_pBeacon = common::NewArray<u8>(m_SystemDataSize + m_ApplicationDataSizeMax);
     }
-    if (m_pPassphrase == nullptr) {
+    if (m_pPassphrase == NULL) {
         m_pPassphrase = common::NewArray<u8>(m_PassphraseSizeMax);
     }
-    if (m_pHostMigrationJob == nullptr) {
+    if (m_pHostMigrationJob == NULL) {
         m_pHostMigrationJob = common::NewObject<LocalHostMigrationJob>();
     }
-    if (m_pNodeInfos == nullptr) {
+    if (m_pNodeInfos == NULL) {
         m_pNodeInfos = common::NewArray<NodeInfo>(NODE_NUM_MAX);
     }
-    if (m_pNodeIds == nullptr) {
+    if (m_pNodeIds == NULL) {
         m_pNodeIds = common::NewArray<u16>(NODE_NUM_MAX);
     }
     return nn::Result();
@@ -161,35 +162,35 @@ nn::Result nn::pia::local::LocalMigrationManager::Startup()
 // 0x0041D3A0 | fefates:bytes [tier B]
 void nn::pia::local::LocalMigrationManager::Finalize()
 {
-    if (m_pBeacon != nullptr) {
+    if (m_pBeacon != NULL) {
         common::DeleteArray(m_pBeacon);
-        m_pBeacon = nullptr;
+        m_pBeacon = NULL;
     }
-    if (m_pPassphrase != nullptr) {
+    if (m_pPassphrase != NULL) {
         common::DeleteArray(m_pPassphrase);
-        m_pPassphrase = nullptr;
+        m_pPassphrase = NULL;
     }
     if (common::IsValidPointer(m_pHostMigrationJob)) {
-        if (m_pHostMigrationJob != nullptr) {
+        if (m_pHostMigrationJob != NULL) {
             common::DeleteObject(m_pHostMigrationJob);
         }
-        m_pHostMigrationJob = nullptr;
+        m_pHostMigrationJob = NULL;
     }
-    if (m_pNodeInfos != nullptr) {
+    if (m_pNodeInfos != NULL) {
         common::DeleteArray(m_pNodeInfos);
-        m_pNodeInfos = nullptr;
+        m_pNodeInfos = NULL;
     }
-    if (m_pNodeIds != nullptr) {
+    if (m_pNodeIds != NULL) {
         common::DeleteArray(m_pNodeIds);
-        m_pNodeIds = nullptr;
+        m_pNodeIds = NULL;
     }
 }
 
 // 0x0041D478 | fefates:bytes [tier B]
 nn::pia::local::LocalMigrationManager::LocalMigrationManager()
-    : m_pNodeInfos(nullptr), m_pNodeIds(nullptr), m_pHostMigrationJob(nullptr), m_State(MIGRATION_STATE_NONE), m_MigrationResult(MIGRATION_RESULT_NONE),
-      m_pNextNetworkDescription(nullptr), m_pBeacon(nullptr), m_ApplicationDataSize(0), m_pPassphrase(nullptr), m_PassphraseSize(0), m_pCreateNetworkSetting(nullptr),
-      m_pConnectNetworkSetting(nullptr), m_IsHostLeaving(false)
+    : m_pNodeInfos(NULL), m_pNodeIds(NULL), m_pHostMigrationJob(NULL), m_State(MIGRATION_STATE_NONE), m_MigrationResult(MIGRATION_RESULT_NONE),
+      m_pNextNetworkDescription(NULL), m_pBeacon(NULL), m_ApplicationDataSize(0), m_pPassphrase(NULL), m_PassphraseSize(0), m_pCreateNetworkSetting(NULL),
+      m_pConnectNetworkSetting(NULL), m_IsHostLeaving(false)
 {
     m_pCallContext = common::NewObject<common::CallContext>();
 }
@@ -198,7 +199,7 @@ nn::pia::local::LocalMigrationManager::LocalMigrationManager()
 // 0x0041D4E8 (deleting dtor)
 nn::pia::local::LocalMigrationManager::~LocalMigrationManager()
 {
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         common::DeleteObject(m_pCallContext);
     }
 }
@@ -226,7 +227,7 @@ bool nn::pia::local::LocalMigrationManager::IsExistStateMigrating() const
 // 0x007312A8 | fefates:bytes [tier B]
 void nn::pia::local::LocalMigrationManager::RemoveBeaconSystemData(void* pBuffer, const void* pBeacon, u32 size) const
 {
-    std::memcpy(pBuffer, static_cast<const u8*>(pBeacon) + m_SystemDataSize, size);
+    nnnstdMemCpy(pBuffer, static_cast<const u8*>(pBeacon) + m_SystemDataSize, size);
 }
 
 // 0x007312C0 (name is ours)

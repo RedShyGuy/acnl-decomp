@@ -44,9 +44,9 @@ public:
     };
 
     // (inline)
-    explicit ResLookupTable(const void* pData = nullptr) : m_pData(static_cast<const ResLookupTableData*>(pData)) {}
+    explicit ResLookupTable(const void* pData = NULL) : m_pData(static_cast<const ResLookupTableData*>(pData)) {}
     const ResLookupTableData* ptr() const { return m_pData; }
-    bool IsValid() const { return m_pData != nullptr; }
+    bool IsValid() const { return m_pData != NULL; }
 
     void Cleanup(); // 0x0013F108 | nintendogs:callgraph [tier A]
     u32 Setup(); // 0x004A6B98 | nintendogs:bytes [tier A]
@@ -61,7 +61,7 @@ class ResImageLookupTable : public ResLookupTable
 {
 public:
     // (inline)
-    explicit ResImageLookupTable(const void* pData = nullptr) : ResLookupTable(pData) {}
+    explicit ResImageLookupTable(const void* pData = NULL) : ResLookupTable(pData) {}
     const ResImageLookupTableData* ptr() const { return static_cast<const ResImageLookupTableData*>(m_pData); }
 };
 
@@ -69,7 +69,7 @@ class ResReferenceLookupTable : public ResLookupTable
 {
 public:
     // (inline)
-    explicit ResReferenceLookupTable(const void* pData = nullptr) : ResLookupTable(pData) {}
+    explicit ResReferenceLookupTable(const void* pData = NULL) : ResLookupTable(pData) {}
     const ResReferenceLookupTableData* ptr() const { return static_cast<const ResReferenceLookupTableData*>(m_pData); }
     ResReferenceLookupTableData* ptr() { return const_cast<ResReferenceLookupTableData*>(static_cast<const ResReferenceLookupTableData*>(m_pData)); }
 };
@@ -88,12 +88,12 @@ class ResLightingLookupTable
 {
 public:
     // (inline)
-    explicit ResLightingLookupTable(const void* pData = nullptr)
+    explicit ResLightingLookupTable(const void* pData = NULL)
         : m_pData(static_cast<const ResLightingLookupTableData*>(pData))
     {
     }
     const ResLightingLookupTableData* ptr() const { return m_pData; }
-    bool IsValid() const { return m_pData != nullptr; }
+    bool IsValid() const { return m_pData != NULL; }
     ResLookupTable GetSampler() const { return ResLookupTable(m_pData->sampler.ToPtr()); }
 
     const ResLightingLookupTableData* m_pData; // 0x0

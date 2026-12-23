@@ -5,8 +5,8 @@ namespace nex {
 // 0x00382F20 | mk7dlp:bytes [tier A]
 void nn::nex::OperationManager::OperationEnds(nn::nex::Operation* pOperation)
 {
-    for (qList<OperationCallback*>::Node* pNode = m_Callbacks.GetFirst(); !m_Callbacks.IsEnd(pNode); pNode = pNode->m_pNext) {
-        OperationCallback* pCallback = pNode->m_Value;
+    for (qList<OperationCallback*>::iterator it = m_Callbacks.begin(); it != m_Callbacks.end(); ++it) {
+        OperationCallback* pCallback = *it;
         if (pCallback->m_Priority < PRIORITY_END_FIRST) {
             continue;
         }
@@ -22,8 +22,8 @@ void nn::nex::OperationManager::OperationEnds(nn::nex::Operation* pOperation)
 void nn::nex::OperationManager::OperationBegins(nn::nex::Operation* pOperation)
 {
     m_Operations.push_back(pOperation);
-    for (qList<OperationCallback*>::Node* pNode = m_Callbacks.GetFirst(); !m_Callbacks.IsEnd(pNode); pNode = pNode->m_pNext) {
-        OperationCallback* pCallback = pNode->m_Value;
+    for (qList<OperationCallback*>::iterator it = m_Callbacks.begin(); it != m_Callbacks.end(); ++it) {
+        OperationCallback* pCallback = *it;
         if (pCallback->m_Priority < PRIORITY_BEGIN_FIRST) {
             continue;
         }
@@ -50,8 +50,8 @@ nn::nex::OperationManager::~OperationManager()
 // 0x0072B75C | mk7dlp:bytes [tier A]
 nn::nex::Operation* nn::nex::OperationManager::GetCurrentOperation() const
 {
-    if (m_Operations.GetSize() == 0) {
-        return nullptr;
+    if (m_Operations.size() == 0) {
+        return NULL;
     }
     return m_Operations.back();
 }

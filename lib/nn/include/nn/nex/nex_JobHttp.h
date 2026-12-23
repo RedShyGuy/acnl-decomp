@@ -23,7 +23,7 @@ class JobHttp : public ::nn::nex::StepSequenceJob, public ::nn::nex::NonCopyable
 public:
     // (inline in HttpClient::Start)
     JobHttp()
-        : StepSequenceJob(static_cast<JobType>(0), DebugString()), m_CallContextId(0), m_pConnection(nullptr), m_URL(), m_Method(0), m_HasStatus(false), m_pListener(nullptr), m_ChunkSize(0)
+        : StepSequenceJob(static_cast<JobType>(0), DebugString()), m_CallContextId(0), m_pConnection(NULL), m_URL(), m_Method(0), m_HasStatus(false), m_pListener(NULL), m_ChunkSize(0)
     {
         m_PollTime = Core::s_IsSchedulerThreaded ? 10 : 5;
     }

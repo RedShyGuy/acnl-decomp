@@ -13,7 +13,7 @@ namespace res {
 struct ResAnimData
 {
     // how the frame goes on at the end (name is ours)
-    enum LoopMode : u8
+    enum LoopMode
     {
         LOOP_MODE_ONETIME = 0,
         LOOP_MODE_LOOP = 1,
@@ -40,9 +40,9 @@ class ResAnim
 {
 public:
     // (inline)
-    explicit ResAnim(const void* pData = nullptr) : m_pData(static_cast<const ResAnimData*>(pData)) {}
+    explicit ResAnim(const void* pData = NULL) : m_pData(static_cast<const ResAnimData*>(pData)) {}
     const ResAnimData* ptr() const { return m_pData; }
-    bool IsValid() const { return m_pData != nullptr; }
+    bool IsValid() const { return m_pData != NULL; }
     u8 GetLoopMode() const { return m_pData->loopMode; }
     f32 GetFrameSize() const { return m_pData->frameSize; }
     s32 GetMemberAnimCount() const { return m_pData->memberAnimCount; }

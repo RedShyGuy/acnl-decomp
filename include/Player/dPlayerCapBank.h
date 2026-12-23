@@ -20,10 +20,10 @@ public:
     PlayerCapBank(); // 0x0023D7F0
     virtual ~PlayerCapBank(); // 0x0023DB40 slot 0x00
 
-    virtual bool LoadResource(const Keyword& keyword, u32 slot) override; // 0x0023D1C8 slot 0x10
-    virtual s32 LoadResourceSplit(const Keyword& keyword, u32 slot) override; // 0x0023D60C slot 0x14
-    virtual bool Initialize(const Keyword& keyword, u32 slot, bool isReady) override; // 0x0023D370 slot 0x18
-    virtual bool Finalize(const Keyword& keyword, u32 slot) override; // 0x0023D5B0 slot 0x1C
+    virtual bool LoadResource(const Keyword& keyword, u32 slot); // 0x0023D1C8 slot 0x10
+    virtual s32 LoadResourceSplit(const Keyword& keyword, u32 slot); // 0x0023D60C slot 0x14
+    virtual bool Initialize(const Keyword& keyword, u32 slot, bool isReady); // 0x0023D370 slot 0x18
+    virtual bool Finalize(const Keyword& keyword, u32 slot); // 0x0023D5B0 slot 0x1C
     // the shown model is drawn this frame (BsPlayerMgr::MODEL_LIST_CAP)
     void RequestDraw(u32 sceneIdx); // (sceneIdx: not read, PlayerModel passes 0) 0x0023D0B4
     // the colors of the shown model: hair (the keyword), eyes (m_pAppearance) and skin (false: no appearance or no model)

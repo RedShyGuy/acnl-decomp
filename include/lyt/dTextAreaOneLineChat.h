@@ -14,6 +14,6 @@ public:
     TextAreaOneLineChat(u32 unknown, s32 priority, sead::Heap* heap) : TextAreaOneLine(unknown, priority, heap) {}
     virtual ~TextAreaOneLineChat(); // 0x00507C50 slot 0x00 (falls into ~TextAreaOneLine)
     // 0x00507C58 slot 0x04 (deleting dtor)
-    const char* GetLayoutName() override { return "key16_chat"; } // 0x007478FC slot 0x1C
+    const char* GetLayoutName() { return "key16_chat"; } // 0x007478FC slot 0x1C
 };
 } // namespace lyt

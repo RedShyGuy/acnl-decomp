@@ -22,7 +22,7 @@
 #include "Sv/dSvFgName.h"
 #include "Sv/dSvMail.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace {
 // the input that chooses the button (BsMenuMgr::Input)

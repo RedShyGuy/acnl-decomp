@@ -45,7 +45,7 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveMeshJob::SendLeaveRequest(
 nn::pia::common::ExecuteResult nn::pia::session::LeaveMeshJob::WaitLeaveResponse()
 {
     if (m_IsWaitingResponse) {
-        if (common::Scheduler::s_pInstance->m_DispatchTime < m_Deadline && transport::StationManager::s_pInstance->m_pLocalStation != nullptr) {
+        if (common::Scheduler::s_pInstance->m_DispatchTime < m_Deadline && transport::StationManager::s_pInstance->m_pLocalStation != NULL) {
             return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
         }
         // no response: leave anyway
@@ -76,7 +76,7 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveMeshJob::WaitLeavingProces
 // 0x0042C744 | fefates:bytes [tier B]
 bool nn::pia::session::LeaveMeshJob::RegisterExtraCallback(nn::pia::common::CallContext* pCallContext)
 {
-    if (m_pExtraCallContext != nullptr) {
+    if (m_pExtraCallContext != NULL) {
         return false;
     }
     m_pExtraCallContext = pCallContext;
@@ -88,7 +88,7 @@ bool nn::pia::session::LeaveMeshJob::RegisterExtraCallback(nn::pia::common::Call
 nn::pia::common::ExecuteResult nn::pia::session::LeaveMeshJob::StartDisconnectStations()
 {
     transport::Station* pLocalStation = transport::StationManager::s_pInstance->m_pLocalStation;
-    if (pLocalStation == nullptr) {
+    if (pLocalStation == NULL) {
         SetStep(&LeaveMeshJob::LeaveSuccess, "LeaveMeshJob::LeaveSuccess");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
@@ -101,7 +101,7 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveMeshJob::StartDisconnectSt
             Mesh::s_pInstance->UnfixDisconnectedId((*it)->m_StationIndex);
         }
         transport::DisconnectStationJob* pJob = (*it)->m_pDisconnectStationJob;
-        if (pJob != nullptr && pJob->Startup(*it).IsSuccess()) {
+        if (pJob != NULL && pJob->Startup(*it).IsSuccess()) {
             pJob->Ready(false);
         } else {
             (*it)->Trace(TRACE_FLAG);
@@ -125,7 +125,7 @@ bool nn::pia::session::LeaveMeshJob::Startup(nn::pia::common::CallContext* pCall
     if (GetState() == EXECUTE_STATE_RUNNING || GetState() == EXECUTE_STATE_WAITING || GetState() == EXECUTE_STATE_READY) {
         return false;
     }
-    if (pCallContext != nullptr) {
+    if (pCallContext != NULL) {
         m_pCallContext = pCallContext;
         pCallContext->InitiateCall();
     }
@@ -142,7 +142,7 @@ bool nn::pia::session::LeaveMeshJob::Startup(nn::pia::common::CallContext* pCall
         pUpdateJob->m_IsCancelRequested = true;
     }
     ProcessHostMigrationJob* pMigrationJob = Mesh::s_pInstance->m_pProcessHostMigrationJob;
-    if (pMigrationJob != nullptr && pMigrationJob->m_IsRunning) {
+    if (pMigrationJob != NULL && pMigrationJob->m_IsRunning) {
         pMigrationJob->Cleanup();
         pMigrationJob->m_IsCancelRequested = true;
     }
@@ -151,19 +151,13 @@ bool nn::pia::session::LeaveMeshJob::Startup(nn::pia::common::CallContext* pCall
 
 // 0x0042CAA8 | fefates:bytes [tier B]
 nn::pia::session::LeaveMeshJob::LeaveMeshJob()
-    : m_Deadline(), m_TimeoutMSec(5000), m_pCallContext(nullptr), m_pExtraCallContext(nullptr), m_IsWaitingResponse(false)
+    : m_Deadline(), m_TimeoutMSec(5000), m_pCallContext(NULL), m_pExtraCallContext(NULL), m_IsWaitingResponse(false)
 {
 }
 
 // 0x0042CAFC
 // 0x0042CAEC (deleting dtor)
 nn::pia::session::LeaveMeshJob::~LeaveMeshJob()
-{
-    // empty (in the original too)
-}
-
-// 0x00733838 slot 0x14
-void nn::pia::session::LeaveMeshJob::Trace(unsigned long long) const
 {
     // empty (in the original too)
 }

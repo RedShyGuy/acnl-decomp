@@ -26,10 +26,10 @@ public:
         // (inline)
         VertexAttribute()
         {
-            pBuffers[0] = nullptr;
-            pCommandValues[0] = nullptr;
-            pBuffers[1] = nullptr;
-            pCommandValues[1] = nullptr;
+            pBuffers[0] = NULL;
+            pCommandValues[0] = NULL;
+            pBuffers[1] = NULL;
+            pCommandValues[1] = NULL;
         }
 
         s32 usage;               // 0x00 the input register of the vertex shader
@@ -46,17 +46,17 @@ public:
         : SceneObject(pAllocator, resObject), m_MaxParticles(maxParticles), m_IsBufferSwapped(false), m_AttributeCount(0),
           m_pDeviceAllocator(pDeviceAllocator), m_pDeviceMemory(pDeviceMemory)
     {
-        m_pIndexBuffers[0] = nullptr;
-        m_pIndexBuffers[1] = nullptr;
+        m_pIndexBuffers[0] = NULL;
+        m_pIndexBuffers[1] = NULL;
         m_IndexBufferOffsets[0] = 0;
         m_IndexBufferOffsets[1] = 0;
-        m_pActivateCommands[0] = nullptr;
+        m_pActivateCommands[0] = NULL;
         m_ActivateCommandSizes[0] = 0;
-        m_pActivateCommands[1] = nullptr;
+        m_pActivateCommands[1] = NULL;
         m_ActivateCommandSizes[1] = 0;
-        m_pDeactivateCommand = nullptr;
+        m_pDeactivateCommand = NULL;
         m_DeactivateCommandSize = 0;
-        m_pPrimitiveCommand = nullptr;
+        m_pPrimitiveCommand = NULL;
         m_PrimitiveCommandSize = 0;
     }
     virtual ~ParticleShape(); // 0x00495A88 slot 0x00 | nintendogs:bytes
@@ -86,12 +86,12 @@ public:
     void* GetStreamBuffer(int index, u8 side) const
     {
         if (!m_Attributes[index].isStream) {
-            return nullptr;
+            return NULL;
         }
         return m_Attributes[index].pBuffers[m_IsBufferSwapped ? static_cast<u8>(1 - side) : side];
     }
     // (inline) the value of a constant attribute (NULL: a stream)
-    void* GetConstantBuffer(int index) const { return m_Attributes[index].isStream ? nullptr : m_Attributes[index].pBuffers[0]; }
+    void* GetConstantBuffer(int index) const { return m_Attributes[index].isStream ? NULL : m_Attributes[index].pBuffers[0]; }
 
     static const TypeInfo s_TypeInfo;
 

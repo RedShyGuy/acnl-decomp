@@ -7,7 +7,7 @@ sead::FileDeviceMgr::SingletonDisposer_::~SingletonDisposer_()
     if (this != FileDeviceMgr::s_pSingletonDisposer) {
         return;
     }
-    FileDeviceMgr::s_pSingletonDisposer = nullptr;
+    FileDeviceMgr::s_pSingletonDisposer = NULL;
     FileDeviceMgr::s_pInstance->~FileDeviceMgr();
-    FileDeviceMgr::s_pInstance = nullptr;
+    FileDeviceMgr::s_pInstance = NULL;
 }

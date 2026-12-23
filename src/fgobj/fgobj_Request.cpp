@@ -976,7 +976,7 @@ void SwingTree(s32 x, s32 z)
         return;
     }
     SvFgName tree(*fg);
-    PlaceParam placeParam = {};
+    PlaceParam placeParam = {0};
     AddPlaceAction(PLACE_TYPE_UNKNOWN_23, netgame::PLAYER_NO_HOST, tree, tree, tree, x, z, stage, placeParam, NULL);
     PlaceSwing(tree, SvFgName::s_Empty, x, z, NULL, ObjectSwing::KIND_SHAKE_L, false);
 }
@@ -1116,7 +1116,7 @@ void PlantDirect(const SvFgName* item, s32 x, s32 z)
     SvFgName replace(*GetFieldOfStage(stage)->GetFg(x, z, 0));
     SvFgName planted;
     Func768A60(item, &planted);
-    PlaceParam param = {};
+    PlaceParam param = {0};
     AddPlaceAction(PLACE_TYPE_UNKNOWN_23, netgame::PLAYER_NO_HOST, replace, planted, replace, x, z, stage, param, NULL);
     PlacePlant(planted, x, z, true);
 }

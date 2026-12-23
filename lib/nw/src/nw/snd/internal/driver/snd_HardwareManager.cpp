@@ -88,10 +88,10 @@ void nw::snd::internal::driver::HardwareManager::Initialize()
     for (int i = 0; i < AUX_BUS_COUNT; ++i) {
         const nn::snd::CTR::AuxBusId bus = static_cast<nn::snd::CTR::AuxBusId>(i);
         nn::snd::CTR::GetAuxCallback(bus, &m_OldAuxCallbacks[i], &m_OldAuxCallbackArgs[i]);
-        nn::snd::CTR::RegisterAuxCallback(bus, nullptr, 0);
+        nn::snd::CTR::RegisterAuxCallback(bus, NULL, 0);
     }
     for (int i = 0; i < BIQUAD_FILTER_TYPE_COUNT; ++i) {
-        m_BiquadFilterCallbacks[i] = nullptr;
+        m_BiquadFilterCallbacks[i] = NULL;
     }
     m_BiquadFilterCallbacks[1] = &s_BiquadFilterLpf;
     m_BiquadFilterCallbacks[2] = &s_BiquadFilterHpf;
@@ -345,7 +345,7 @@ void nw::snd::internal::driver::HardwareManager::Update()
         // the DSP effects that finished
         for (int j = 0; j < DSP_EFFECT_TYPE_COUNT; ++j) {
             DspEffect& effect = m_DspEffects[i][j];
-            if (effect.pEffect == nullptr || effect.state != DspEffect::STATE_FINALIZING) {
+            if (effect.pEffect == NULL || effect.state != DspEffect::STATE_FINALIZING) {
                 continue;
             }
             bool isInUse;
@@ -360,7 +360,7 @@ void nw::snd::internal::driver::HardwareManager::Update()
                 continue;
             }
             if (!isInUse) {
-                effect.pEffect = nullptr;
+                effect.pEffect = NULL;
                 effect.state = DspEffect::STATE_NONE;
             }
         }
@@ -381,7 +381,7 @@ void nw::snd::internal::driver::HardwareManager::Finalize()
     for (int i = 0; i < AUX_BUS_COUNT; ++i) {
         FinalizeEffect(static_cast<AuxBus>(i));
         nn::snd::CTR::RegisterAuxCallback(static_cast<nn::snd::CTR::AuxBusId>(i), m_OldAuxCallbacks[i], m_OldAuxCallbackArgs[i]);
-        m_OldAuxCallbacks[i] = nullptr;
+        m_OldAuxCallbacks[i] = NULL;
         m_OldAuxCallbackArgs[i] = 0;
     }
     m_IsInitialized = false;
@@ -394,7 +394,7 @@ nw::snd::internal::driver::HardwareManager::HardwareManager() : m_IsInitialized(
     for (int i = 0; i < AUX_BUS_COUNT; ++i) {
         m_AuxFadeVolumes[i].InitValue(1.0f);
         m_AuxUserVolumes[i].InitValue(1.0f);
-        m_OldAuxCallbacks[i] = nullptr;
+        m_OldAuxCallbacks[i] = NULL;
         m_OldAuxCallbackArgs[i] = 0;
         m_AuxCallbackTicks[i] = nn::os::Tick(0);
     }

@@ -1,11 +1,6 @@
 #pragma once
 
 // Basic integer types, named like the game itself (u8, s32, f32, bit32, ...).
-//
-// They are spelled out instead of using <stdint.h>: devkitARM's uint32_t is
-// "unsigned long", ARMCC's is "unsigned int". The game's mangled names use
-// "unsigned int" (j) / "int" (i), so these typedefs keep the symbols identical
-// with both compilers.
 
 #include <stddef.h>
 
@@ -36,7 +31,7 @@ typedef u32 uptr;
 typedef s32 sptr;
 
 #ifdef __cplusplus
-typedef char16_t char16;
+typedef wchar_t char16;
 #else
 typedef u16 char16;
 #endif

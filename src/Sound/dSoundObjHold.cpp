@@ -1,6 +1,6 @@
 #include "Sound/dSoundObjHold.h"
 #include "Sound/dSoundMgr.h"
-#include <cmath>
+#include <math.h>
 
 // 0x0020B83C
 SoundObjHold::SoundObjHold() : m_SoundId(0xFFFFFFFF), m_IsFrozen(false), m_FrozenPos(2000.0f, 2000.0f, 2000.0f)

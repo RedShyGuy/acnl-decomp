@@ -6,519 +6,513 @@
 #include "nn/nstd/nstd_String.h"
 
 // 0x0012EC68 | nintendogs:bytes [tier A]
-extern "C" __attribute__((naked)) void* nnnstdMemCpy(void* destination, const void* source, size_t size)
+extern "C" __asm void* nnnstdMemCpy(void* destination, const void* source, size_t size)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "cmp r2, #8\n"
-        "bhi .L12ed30\n"
-        "beq .L12ed1c\n"
-        "cmp r2, #4\n"
-        "bhi .L12ecb4\n"
-        "beq .L12ece8\n"
-        "cmp r2, #2\n"
-        "bcc .L12eca0\n"
-        "beq .L12ecdc\n"
-        "ldrh r2, [r1], #2\n"
-        "ldrb r3, [r1], #1\n"
-        "strh r2, [r0], #2\n"
-        "strb r3, [r0], #1\n"
-        "bx lr\n"
-        ".L12eca0:\n"
-        "cmp r2, #1\n"
-        "bcc .L12ecb0\n"
-        "ldrb r3, [r1], #1\n"
-        "strb r3, [r0], #1\n"
-        ".L12ecb0:\n"
-        "bx lr\n"
-        ".L12ecb4:\n"
-        "cmp r2, #6\n"
-        "beq .L12ed08\n"
-        "bcc .L12ecf4\n"
-        "ldr r2, [r1], #4\n"
-        "ldrh r3, [r1], #2\n"
-        "str r2, [r0], #4\n"
-        "ldrb ip, [r1], #1\n"
-        "strh r3, [r0], #2\n"
-        "strb ip, [r0], #1\n"
-        "bx lr\n"
-        ".L12ecdc:\n"
-        "ldrh r3, [r1], #2\n"
-        "strh r3, [r0], #2\n"
-        "bx lr\n"
-        ".L12ece8:\n"
-        "ldr r3, [r1], #4\n"
-        "str r3, [r0], #4\n"
-        "bx lr\n"
-        ".L12ecf4:\n"
-        "ldr r2, [r1], #4\n"
-        "ldrb r3, [r1], #1\n"
-        "str r2, [r0], #4\n"
-        "strb r3, [r0], #1\n"
-        "bx lr\n"
-        ".L12ed08:\n"
-        "ldr r2, [r1], #4\n"
-        "ldrh r3, [r1], #2\n"
-        "str r2, [r0], #4\n"
-        "strh r3, [r0], #2\n"
-        "bx lr\n"
-        ".L12ed1c:\n"
-        "ldr r2, [r1], #4\n"
-        "ldr r3, [r1], #4\n"
-        "str r2, [r0], #4\n"
-        "str r3, [r0], #4\n"
-        "bx lr\n"
-        ".L12ed30:\n"
-        "tst r1, #1\n"
-        "subne r2, r2, #1\n"
-        "ldrbne r3, [r1], #1\n"
-        "strbne r3, [r0], #1\n"
-        "tst r1, #2\n"
-        "subne r2, r2, #2\n"
-        "ldrbne r3, [r1], #1\n"
-        "ldrbne ip, [r1], #1\n"
-        "strbne r3, [r0], #1\n"
-        "strbne ip, [r0], #1\n"
-        "ands r3, r0, #3\n"
-        "bne .L12edc8\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "subs r2, r2, #32\n"
-        "bcc .L12ed88\n"
-        ".L12ed6c:\n"
-        "ldm r1!, {r4, r5, r6, r7}\n"
-        "ldm r1!, {r8, r9, sl, lr}\n"
-        "pld [r1, #64]\n"
-        "subs r2, r2, #32\n"
-        "stmia r0!, {r4, r5, r6, r7}\n"
-        "stmia r0!, {r8, r9, sl, lr}\n"
-        "bcs .L12ed6c\n"
-        ".L12ed88:\n"
-        "lsls ip, r2, #28\n"
-        "ldmcs r1!, {r3, r4, ip, lr}\n"
-        "stmiacs r0!, {r3, r4, ip, lr}\n"
-        "ldmmi r1!, {r3, r4}\n"
-        "stmiami r0!, {r3, r4}\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "lsls ip, r2, #30\n"
-        "ldrcs r3, [r1], #4\n"
-        "strcs r3, [r0], #4\n"
-        "bxeq lr\n"
-        "lsls r2, r2, #31\n"
-        "ldrhcs r3, [r1], #2\n"
-        "ldrbmi r2, [r1], #1\n"
-        "strhcs r3, [r0], #2\n"
-        "strbmi r2, [r0], #1\n"
-        "bx lr\n"
-        ".L12edc8:\n"
-        "bic r0, r0, #3\n"
-        "cmp r3, #2\n"
-        "beq .L12ee74\n"
-        "bhi .L12ef10\n"
-        "ldr ip, [r0]\n"
-        "lsl ip, ip, #24\n"
-        "lsr ip, ip, #24\n"
-        "subs r2, r2, #32\n"
-        "blt .L12ee44\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        ".L12edf0:\n"
-        "ldmge r1!, {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "lsrge r3, r4, #24\n"
-        "orrge r4, ip, r4, lsl #8\n"
-        "lsrge ip, r5, #24\n"
-        "orrge r5, r3, r5, lsl #8\n"
-        "lsrge r3, r6, #24\n"
-        "orrge r6, ip, r6, lsl #8\n"
-        "lsrge ip, r7, #24\n"
-        "orrge r7, r3, r7, lsl #8\n"
-        "lsrge r3, r8, #24\n"
-        "orrge r8, ip, r8, lsl #8\n"
-        "lsrge ip, r9, #24\n"
-        "orrge r9, r3, r9, lsl #8\n"
-        "lsrge r3, sl, #24\n"
-        "orrge sl, ip, sl, lsl #8\n"
-        "lsrge ip, lr, #24\n"
-        "orrge lr, r3, lr, lsl #8\n"
-        "stmiage r0!, {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "subsge r2, r2, #32\n"
-        "bge .L12edf0\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        ".L12ee44:\n"
-        "add r2, r2, #32\n"
-        "subs r2, r2, #4\n"
-        ".L12ee4c:\n"
-        "ldrge r3, [r1], #4\n"
-        "orrge ip, ip, r3, lsl #8\n"
-        "strge ip, [r0], #4\n"
-        "lsrge ip, r3, #24\n"
-        "subsge r2, r2, #4\n"
-        "bge .L12ee4c\n"
-        "add r2, r2, #4\n"
-        "sub r1, r1, #1\n"
-        "add r2, r2, #1\n"
-        "b .L12efa8\n"
-        ".L12ee74:\n"
-        "ldr ip, [r0]\n"
-        "lsl ip, ip, #16\n"
-        "lsr ip, ip, #16\n"
-        "subs r2, r2, #32\n"
-        "blt .L12eee0\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        ".L12ee8c:\n"
-        "ldmge r1!, {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "lsrge r3, r4, #16\n"
-        "orrge r4, ip, r4, lsl #16\n"
-        "lsrge ip, r5, #16\n"
-        "orrge r5, r3, r5, lsl #16\n"
-        "lsrge r3, r6, #16\n"
-        "orrge r6, ip, r6, lsl #16\n"
-        "lsrge ip, r7, #16\n"
-        "orrge r7, r3, r7, lsl #16\n"
-        "lsrge r3, r8, #16\n"
-        "orrge r8, ip, r8, lsl #16\n"
-        "lsrge ip, r9, #16\n"
-        "orrge r9, r3, r9, lsl #16\n"
-        "lsrge r3, sl, #16\n"
-        "orrge sl, ip, sl, lsl #16\n"
-        "lsrge ip, lr, #16\n"
-        "orrge lr, r3, lr, lsl #16\n"
-        "stmiage r0!, {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "subsge r2, r2, #32\n"
-        "bge .L12ee8c\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        ".L12eee0:\n"
-        "add r2, r2, #32\n"
-        "subs r2, r2, #4\n"
-        ".L12eee8:\n"
-        "ldrge r3, [r1], #4\n"
-        "orrge ip, ip, r3, lsl #16\n"
-        "strge ip, [r0], #4\n"
-        "lsrge ip, r3, #16\n"
-        "subsge r2, r2, #4\n"
-        "bge .L12eee8\n"
-        "add r2, r2, #4\n"
-        "sub r1, r1, #2\n"
-        "add r2, r2, #2\n"
-        "b .L12efa8\n"
-        ".L12ef10:\n"
-        "ldr ip, [r0]\n"
-        "lsl ip, ip, #8\n"
-        "lsr ip, ip, #8\n"
-        "subs r2, r2, #32\n"
-        "blt .L12ef7c\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        ".L12ef28:\n"
-        "ldmge r1!, {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "lsrge r3, r4, #8\n"
-        "orrge r4, ip, r4, lsl #24\n"
-        "lsrge ip, r5, #8\n"
-        "orrge r5, r3, r5, lsl #24\n"
-        "lsrge r3, r6, #8\n"
-        "orrge r6, ip, r6, lsl #24\n"
-        "lsrge ip, r7, #8\n"
-        "orrge r7, r3, r7, lsl #24\n"
-        "lsrge r3, r8, #8\n"
-        "orrge r8, ip, r8, lsl #24\n"
-        "lsrge ip, r9, #8\n"
-        "orrge r9, r3, r9, lsl #24\n"
-        "lsrge r3, sl, #8\n"
-        "orrge sl, ip, sl, lsl #24\n"
-        "lsrge ip, lr, #8\n"
-        "orrge lr, r3, lr, lsl #24\n"
-        "stmiage r0!, {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "subsge r2, r2, #32\n"
-        "bge .L12ef28\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        ".L12ef7c:\n"
-        "add r2, r2, #32\n"
-        "subs r2, r2, #4\n"
-        ".L12ef84:\n"
-        "ldrge r3, [r1], #4\n"
-        "orrge ip, ip, r3, lsl #24\n"
-        "strge ip, [r0], #4\n"
-        "lsrge ip, r3, #8\n"
-        "subsge r2, r2, #4\n"
-        "bge .L12ef84\n"
-        "add r2, r2, #4\n"
-        "sub r1, r1, #3\n"
-        "add r2, r2, #3\n"
-        ".L12efa8:\n"
-        "tst r2, #4\n"
-        "ldrbne r3, [r1], #1\n"
-        "ldrbne ip, [r1], #1\n"
-        "strbne r3, [r0], #1\n"
-        "strbne ip, [r0], #1\n"
-        "ldrbne r3, [r1], #1\n"
-        "ldrbne ip, [r1], #1\n"
-        "strbne r3, [r0], #1\n"
-        "strbne ip, [r0], #1\n"
-        "tst r2, #2\n"
-        "ldrbne r3, [r1], #1\n"
-        "ldrbne ip, [r1], #1\n"
-        "strbne r3, [r0], #1\n"
-        "strbne ip, [r0], #1\n"
-        "tst r2, #1\n"
-        "ldrbne r3, [r1], #1\n"
-        "strbne r3, [r0], #1\n"
-        "bx lr\n"
-    );
+    cmp r2, #8
+    bhi L_12ed30
+    beq L_12ed1c
+    cmp r2, #4
+    bhi L_12ecb4
+    beq L_12ece8
+    cmp r2, #2
+    bcc L_12eca0
+    beq L_12ecdc
+    ldrh r2, [r1], #2
+    ldrb r3, [r1], #1
+    strh r2, [r0], #2
+    strb r3, [r0], #1
+    bx lr
+L_12eca0
+    cmp r2, #1
+    bcc L_12ecb0
+    ldrb r3, [r1], #1
+    strb r3, [r0], #1
+L_12ecb0
+    bx lr
+L_12ecb4
+    cmp r2, #6
+    beq L_12ed08
+    bcc L_12ecf4
+    ldr r2, [r1], #4
+    ldrh r3, [r1], #2
+    str r2, [r0], #4
+    ldrb ip, [r1], #1
+    strh r3, [r0], #2
+    strb ip, [r0], #1
+    bx lr
+L_12ecdc
+    ldrh r3, [r1], #2
+    strh r3, [r0], #2
+    bx lr
+L_12ece8
+    ldr r3, [r1], #4
+    str r3, [r0], #4
+    bx lr
+L_12ecf4
+    ldr r2, [r1], #4
+    ldrb r3, [r1], #1
+    str r2, [r0], #4
+    strb r3, [r0], #1
+    bx lr
+L_12ed08
+    ldr r2, [r1], #4
+    ldrh r3, [r1], #2
+    str r2, [r0], #4
+    strh r3, [r0], #2
+    bx lr
+L_12ed1c
+    ldr r2, [r1], #4
+    ldr r3, [r1], #4
+    str r2, [r0], #4
+    str r3, [r0], #4
+    bx lr
+L_12ed30
+    tst r1, #1
+    subne r2, r2, #1
+    ldrbne r3, [r1], #1
+    strbne r3, [r0], #1
+    tst r1, #2
+    subne r2, r2, #2
+    ldrbne r3, [r1], #1
+    ldrbne ip, [r1], #1
+    strbne r3, [r0], #1
+    strbne ip, [r0], #1
+    ands r3, r0, #3
+    bne L_12edc8
+    push {r4, r5, r6, r7, r8, r9, sl, lr}
+    subs r2, r2, #32
+    bcc L_12ed88
+L_12ed6c
+    ldm r1!, {r4, r5, r6, r7}
+    ldm r1!, {r8, r9, sl, lr}
+    pld [r1, #64]
+    subs r2, r2, #32
+    stmia r0!, {r4, r5, r6, r7}
+    stmia r0!, {r8, r9, sl, lr}
+    bcs L_12ed6c
+L_12ed88
+    lsls ip, r2, #28
+    ldmcs r1!, {r3, r4, ip, lr}
+    stmiacs r0!, {r3, r4, ip, lr}
+    ldmmi r1!, {r3, r4}
+    stmiami r0!, {r3, r4}
+    pop {r4, r5, r6, r7, r8, r9, sl, lr}
+    lsls ip, r2, #30
+    ldrcs r3, [r1], #4
+    strcs r3, [r0], #4
+    bxeq lr
+    lsls r2, r2, #31
+    ldrhcs r3, [r1], #2
+    ldrbmi r2, [r1], #1
+    strhcs r3, [r0], #2
+    strbmi r2, [r0], #1
+    bx lr
+L_12edc8
+    bic r0, r0, #3
+    cmp r3, #2
+    beq L_12ee74
+    bhi L_12ef10
+    ldr ip, [r0]
+    lsl ip, ip, #24
+    lsr ip, ip, #24
+    subs r2, r2, #32
+    blt L_12ee44
+    push {r4, r5, r6, r7, r8, r9, sl, lr}
+L_12edf0
+    ldmge r1!, {r4, r5, r6, r7, r8, r9, sl, lr}
+    lsrge r3, r4, #24
+    orrge r4, ip, r4, lsl #8
+    lsrge ip, r5, #24
+    orrge r5, r3, r5, lsl #8
+    lsrge r3, r6, #24
+    orrge r6, ip, r6, lsl #8
+    lsrge ip, r7, #24
+    orrge r7, r3, r7, lsl #8
+    lsrge r3, r8, #24
+    orrge r8, ip, r8, lsl #8
+    lsrge ip, r9, #24
+    orrge r9, r3, r9, lsl #8
+    lsrge r3, sl, #24
+    orrge sl, ip, sl, lsl #8
+    lsrge ip, lr, #24
+    orrge lr, r3, lr, lsl #8
+    stmiage r0!, {r4, r5, r6, r7, r8, r9, sl, lr}
+    subsge r2, r2, #32
+    bge L_12edf0
+    pop {r4, r5, r6, r7, r8, r9, sl, lr}
+L_12ee44
+    add r2, r2, #32
+    subs r2, r2, #4
+L_12ee4c
+    ldrge r3, [r1], #4
+    orrge ip, ip, r3, lsl #8
+    strge ip, [r0], #4
+    lsrge ip, r3, #24
+    subsge r2, r2, #4
+    bge L_12ee4c
+    add r2, r2, #4
+    sub r1, r1, #1
+    add r2, r2, #1
+    b L_12efa8
+L_12ee74
+    ldr ip, [r0]
+    lsl ip, ip, #16
+    lsr ip, ip, #16
+    subs r2, r2, #32
+    blt L_12eee0
+    push {r4, r5, r6, r7, r8, r9, sl, lr}
+L_12ee8c
+    ldmge r1!, {r4, r5, r6, r7, r8, r9, sl, lr}
+    lsrge r3, r4, #16
+    orrge r4, ip, r4, lsl #16
+    lsrge ip, r5, #16
+    orrge r5, r3, r5, lsl #16
+    lsrge r3, r6, #16
+    orrge r6, ip, r6, lsl #16
+    lsrge ip, r7, #16
+    orrge r7, r3, r7, lsl #16
+    lsrge r3, r8, #16
+    orrge r8, ip, r8, lsl #16
+    lsrge ip, r9, #16
+    orrge r9, r3, r9, lsl #16
+    lsrge r3, sl, #16
+    orrge sl, ip, sl, lsl #16
+    lsrge ip, lr, #16
+    orrge lr, r3, lr, lsl #16
+    stmiage r0!, {r4, r5, r6, r7, r8, r9, sl, lr}
+    subsge r2, r2, #32
+    bge L_12ee8c
+    pop {r4, r5, r6, r7, r8, r9, sl, lr}
+L_12eee0
+    add r2, r2, #32
+    subs r2, r2, #4
+L_12eee8
+    ldrge r3, [r1], #4
+    orrge ip, ip, r3, lsl #16
+    strge ip, [r0], #4
+    lsrge ip, r3, #16
+    subsge r2, r2, #4
+    bge L_12eee8
+    add r2, r2, #4
+    sub r1, r1, #2
+    add r2, r2, #2
+    b L_12efa8
+L_12ef10
+    ldr ip, [r0]
+    lsl ip, ip, #8
+    lsr ip, ip, #8
+    subs r2, r2, #32
+    blt L_12ef7c
+    push {r4, r5, r6, r7, r8, r9, sl, lr}
+L_12ef28
+    ldmge r1!, {r4, r5, r6, r7, r8, r9, sl, lr}
+    lsrge r3, r4, #8
+    orrge r4, ip, r4, lsl #24
+    lsrge ip, r5, #8
+    orrge r5, r3, r5, lsl #24
+    lsrge r3, r6, #8
+    orrge r6, ip, r6, lsl #24
+    lsrge ip, r7, #8
+    orrge r7, r3, r7, lsl #24
+    lsrge r3, r8, #8
+    orrge r8, ip, r8, lsl #24
+    lsrge ip, r9, #8
+    orrge r9, r3, r9, lsl #24
+    lsrge r3, sl, #8
+    orrge sl, ip, sl, lsl #24
+    lsrge ip, lr, #8
+    orrge lr, r3, lr, lsl #24
+    stmiage r0!, {r4, r5, r6, r7, r8, r9, sl, lr}
+    subsge r2, r2, #32
+    bge L_12ef28
+    pop {r4, r5, r6, r7, r8, r9, sl, lr}
+L_12ef7c
+    add r2, r2, #32
+    subs r2, r2, #4
+L_12ef84
+    ldrge r3, [r1], #4
+    orrge ip, ip, r3, lsl #24
+    strge ip, [r0], #4
+    lsrge ip, r3, #8
+    subsge r2, r2, #4
+    bge L_12ef84
+    add r2, r2, #4
+    sub r1, r1, #3
+    add r2, r2, #3
+L_12efa8
+    tst r2, #4
+    ldrbne r3, [r1], #1
+    ldrbne ip, [r1], #1
+    strbne r3, [r0], #1
+    strbne ip, [r0], #1
+    ldrbne r3, [r1], #1
+    ldrbne ip, [r1], #1
+    strbne r3, [r0], #1
+    strbne ip, [r0], #1
+    tst r2, #2
+    ldrbne r3, [r1], #1
+    ldrbne ip, [r1], #1
+    strbne r3, [r0], #1
+    strbne ip, [r0], #1
+    tst r2, #1
+    ldrbne r3, [r1], #1
+    strbne r3, [r0], #1
+    bx lr
 }
 
 // 0x0012EFF0 | nintendogs:bytes [tier A]
-extern "C" __attribute__((naked)) void* nnnstdMemMove(void* destination, const void* source, size_t size)
+extern "C" __asm void* nnnstdMemMove(void* destination, const void* source, size_t size)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "subs r3, r0, r1\n"
-        "cmpcs r2, r3\n"
-        "bls nnnstdMemCpy\n"
-        "add r0, r0, r2\n"
-        "add r1, r1, r2\n"
-        "cmp r2, #8\n"
-        "bhi .L12f0cc\n"
-        "beq .L12f0b8\n"
-        "cmp r2, #4\n"
-        "bhi .L12f050\n"
-        "beq .L12f084\n"
-        "cmp r2, #2\n"
-        "bcc .L12f03c\n"
-        "beq .L12f078\n"
-        "ldrh r2, [r1, #-2]!\n"
-        "ldrb r3, [r1, #-1]!\n"
-        "strh r2, [r0, #-2]!\n"
-        "strb r3, [r0, #-1]!\n"
-        "bx lr\n"
-        ".L12f03c:\n"
-        "cmp r2, #1\n"
-        "bcc .L12f04c\n"
-        "ldrb r3, [r1, #-1]!\n"
-        "strb r3, [r0, #-1]!\n"
-        ".L12f04c:\n"
-        "bx lr\n"
-        ".L12f050:\n"
-        "cmp r2, #6\n"
-        "beq .L12f0a4\n"
-        "bcc .L12f090\n"
-        "ldr r2, [r1, #-4]!\n"
-        "ldrh r3, [r1, #-2]!\n"
-        "str r2, [r0, #-4]!\n"
-        "ldrb ip, [r1, #-1]!\n"
-        "strh r3, [r0, #-2]!\n"
-        "strb ip, [r0, #-1]!\n"
-        "bx lr\n"
-        ".L12f078:\n"
-        "ldrh r3, [r1, #-2]!\n"
-        "strh r3, [r0, #-2]!\n"
-        "bx lr\n"
-        ".L12f084:\n"
-        "ldr r3, [r1, #-4]!\n"
-        "str r3, [r0, #-4]!\n"
-        "bx lr\n"
-        ".L12f090:\n"
-        "ldr r2, [r1, #-4]!\n"
-        "ldrb r3, [r1, #-1]!\n"
-        "str r2, [r0, #-4]!\n"
-        "strb r3, [r0, #-1]!\n"
-        "bx lr\n"
-        ".L12f0a4:\n"
-        "ldr r2, [r1, #-4]!\n"
-        "ldrh r3, [r1, #-2]!\n"
-        "str r2, [r0, #-4]!\n"
-        "strh r3, [r0, #-2]!\n"
-        "bx lr\n"
-        ".L12f0b8:\n"
-        "ldr r2, [r1, #-4]!\n"
-        "ldr r3, [r1, #-4]!\n"
-        "str r2, [r0, #-4]!\n"
-        "str r3, [r0, #-4]!\n"
-        "bx lr\n"
-        ".L12f0cc:\n"
-        "tst r1, #2\n"
-        "subne r2, r2, #2\n"
-        "ldrbne r3, [r1, #-1]!\n"
-        "ldrbne ip, [r1, #-1]!\n"
-        "strbne r3, [r0, #-1]!\n"
-        "strbne ip, [r0, #-1]!\n"
-        "tst r1, #1\n"
-        "subne r2, r2, #1\n"
-        "ldrbne r3, [r1, #-1]!\n"
-        "strbne r3, [r0, #-1]!\n"
-        "ands r3, r0, #3\n"
-        "bne .L12f164\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "subs r2, r2, #32\n"
-        "bcc .L12f124\n"
-        ".L12f108:\n"
-        "ldmdb r1!, {r4, r5, r6, r7}\n"
-        "ldmdb r1!, {r8, r9, sl, lr}\n"
-        "pld [r1, #-64]\n"
-        "subs r2, r2, #32\n"
-        "stmdb r0!, {r4, r5, r6, r7}\n"
-        "stmdb r0!, {r8, r9, sl, lr}\n"
-        "bcs .L12f108\n"
-        ".L12f124:\n"
-        "lsls ip, r2, #28\n"
-        "ldmdbcs r1!, {r3, r4, ip, lr}\n"
-        "stmdbcs r0!, {r3, r4, ip, lr}\n"
-        "ldmdbmi r1!, {r3, r4}\n"
-        "stmdbmi r0!, {r3, r4}\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "lsls ip, r2, #30\n"
-        "ldrcs r3, [r1, #-4]!\n"
-        "strcs r3, [r0, #-4]!\n"
-        "bxeq lr\n"
-        "lsls r2, r2, #31\n"
-        "ldrhcs r3, [r1, #-2]!\n"
-        "ldrbmi r2, [r1, #-1]\n"
-        "strhcs r3, [r0, #-2]!\n"
-        "strbmi r2, [r0, #-1]\n"
-        "bx lr\n"
-        ".L12f164:\n"
-        "bic r0, r0, #3\n"
-        "cmp r3, #2\n"
-        "beq .L12f210\n"
-        "bhi .L12f2ac\n"
-        "ldr ip, [r0]\n"
-        "lsr ip, ip, #8\n"
-        "lsl ip, ip, #8\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "subs r2, r2, #32\n"
-        ".L12f188:\n"
-        "ldmdbge r1!, {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "lslge r3, lr, #8\n"
-        "orrge lr, ip, lr, lsr #24\n"
-        "lslge ip, sl, #8\n"
-        "orrge sl, r3, sl, lsr #24\n"
-        "lslge r3, r9, #8\n"
-        "orrge r9, ip, r9, lsr #24\n"
-        "lslge ip, r8, #8\n"
-        "orrge r8, r3, r8, lsr #24\n"
-        "lslge r3, r7, #8\n"
-        "orrge r7, ip, r7, lsr #24\n"
-        "lslge ip, r6, #8\n"
-        "orrge r6, r3, r6, lsr #24\n"
-        "lslge r3, r5, #8\n"
-        "orrge r5, ip, r5, lsr #24\n"
-        "lslge ip, r4, #8\n"
-        "orrge r4, r3, r4, lsr #24\n"
-        "stmdage r0!, {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "subsge r2, r2, #32\n"
-        "bge .L12f188\n"
-        "add r2, r2, #32\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "subs r2, r2, #4\n"
-        ".L12f1e4:\n"
-        "ldrge r3, [r1, #-4]!\n"
-        "orrge ip, ip, r3, lsr #24\n"
-        "strge ip, [r0], #-4\n"
-        "lslge ip, r3, #8\n"
-        "subsge r2, r2, #4\n"
-        "bge .L12f1e4\n"
-        "add r2, r2, #4\n"
-        "add r0, r0, #4\n"
-        "add r1, r1, #3\n"
-        "add r2, r2, #3\n"
-        "b .L12f344\n"
-        ".L12f210:\n"
-        "ldr ip, [r0]\n"
-        "lsr ip, ip, #16\n"
-        "lsl ip, ip, #16\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "subs r2, r2, #32\n"
-        ".L12f224:\n"
-        "ldmdbge r1!, {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "lslge r3, lr, #16\n"
-        "orrge lr, ip, lr, lsr #16\n"
-        "lslge ip, sl, #16\n"
-        "orrge sl, r3, sl, lsr #16\n"
-        "lslge r3, r9, #16\n"
-        "orrge r9, ip, r9, lsr #16\n"
-        "lslge ip, r8, #16\n"
-        "orrge r8, r3, r8, lsr #16\n"
-        "lslge r3, r7, #16\n"
-        "orrge r7, ip, r7, lsr #16\n"
-        "lslge ip, r6, #16\n"
-        "orrge r6, r3, r6, lsr #16\n"
-        "lslge r3, r5, #16\n"
-        "orrge r5, ip, r5, lsr #16\n"
-        "lslge ip, r4, #16\n"
-        "orrge r4, r3, r4, lsr #16\n"
-        "stmdage r0!, {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "subsge r2, r2, #32\n"
-        "bge .L12f224\n"
-        "add r2, r2, #32\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "subs r2, r2, #4\n"
-        ".L12f280:\n"
-        "ldrge r3, [r1, #-4]!\n"
-        "orrge ip, ip, r3, lsr #16\n"
-        "strge ip, [r0], #-4\n"
-        "lslge ip, r3, #16\n"
-        "subsge r2, r2, #4\n"
-        "bge .L12f280\n"
-        "add r2, r2, #4\n"
-        "add r0, r0, #4\n"
-        "add r1, r1, #2\n"
-        "add r2, r2, #2\n"
-        "b .L12f344\n"
-        ".L12f2ac:\n"
-        "ldr ip, [r0]\n"
-        "lsr ip, ip, #24\n"
-        "lsl ip, ip, #24\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "subs r2, r2, #32\n"
-        ".L12f2c0:\n"
-        "ldmdbge r1!, {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "lslge r3, lr, #24\n"
-        "orrge lr, ip, lr, lsr #8\n"
-        "lslge ip, sl, #24\n"
-        "orrge sl, r3, sl, lsr #8\n"
-        "lslge r3, r9, #24\n"
-        "orrge r9, ip, r9, lsr #8\n"
-        "lslge ip, r8, #24\n"
-        "orrge r8, r3, r8, lsr #8\n"
-        "lslge r3, r7, #24\n"
-        "orrge r7, ip, r7, lsr #8\n"
-        "lslge ip, r6, #24\n"
-        "orrge r6, r3, r6, lsr #8\n"
-        "lslge r3, r5, #24\n"
-        "orrge r5, ip, r5, lsr #8\n"
-        "lslge ip, r4, #24\n"
-        "orrge r4, r3, r4, lsr #8\n"
-        "stmdage r0!, {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "subsge r2, r2, #32\n"
-        "bge .L12f2c0\n"
-        "add r2, r2, #32\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "subs r2, r2, #4\n"
-        ".L12f31c:\n"
-        "ldrge r3, [r1, #-4]!\n"
-        "orrge ip, ip, r3, lsr #8\n"
-        "strge ip, [r0], #-4\n"
-        "lslge ip, r3, #24\n"
-        "subsge r2, r2, #4\n"
-        "bge .L12f31c\n"
-        "add r2, r2, #4\n"
-        "add r0, r0, #4\n"
-        "add r1, r1, #1\n"
-        "add r2, r2, #1\n"
-        ".L12f344:\n"
-        "tst r2, #4\n"
-        "ldrbne r3, [r1, #-1]!\n"
-        "ldrbne ip, [r1, #-1]!\n"
-        "strbne r3, [r0, #-1]!\n"
-        "strbne ip, [r0, #-1]!\n"
-        "ldrbne r3, [r1, #-1]!\n"
-        "ldrbne ip, [r1, #-1]!\n"
-        "strbne r3, [r0, #-1]!\n"
-        "strbne ip, [r0, #-1]!\n"
-        "tst r2, #2\n"
-        "ldrbne r3, [r1, #-1]!\n"
-        "ldrbne ip, [r1, #-1]!\n"
-        "strbne r3, [r0, #-1]!\n"
-        "strbne ip, [r0, #-1]!\n"
-        "tst r2, #1\n"
-        "ldrbne r3, [r1, #-1]!\n"
-        "strbne r3, [r0, #-1]!\n"
-        "bx lr\n"
-    );
+    subs r3, r0, r1
+    cmpcs r2, r3
+    bls __cpp(nnnstdMemCpy)
+    add r0, r0, r2
+    add r1, r1, r2
+    cmp r2, #8
+    bhi L_12f0cc
+    beq L_12f0b8
+    cmp r2, #4
+    bhi L_12f050
+    beq L_12f084
+    cmp r2, #2
+    bcc L_12f03c
+    beq L_12f078
+    ldrh r2, [r1, #-2]!
+    ldrb r3, [r1, #-1]!
+    strh r2, [r0, #-2]!
+    strb r3, [r0, #-1]!
+    bx lr
+L_12f03c
+    cmp r2, #1
+    bcc L_12f04c
+    ldrb r3, [r1, #-1]!
+    strb r3, [r0, #-1]!
+L_12f04c
+    bx lr
+L_12f050
+    cmp r2, #6
+    beq L_12f0a4
+    bcc L_12f090
+    ldr r2, [r1, #-4]!
+    ldrh r3, [r1, #-2]!
+    str r2, [r0, #-4]!
+    ldrb ip, [r1, #-1]!
+    strh r3, [r0, #-2]!
+    strb ip, [r0, #-1]!
+    bx lr
+L_12f078
+    ldrh r3, [r1, #-2]!
+    strh r3, [r0, #-2]!
+    bx lr
+L_12f084
+    ldr r3, [r1, #-4]!
+    str r3, [r0, #-4]!
+    bx lr
+L_12f090
+    ldr r2, [r1, #-4]!
+    ldrb r3, [r1, #-1]!
+    str r2, [r0, #-4]!
+    strb r3, [r0, #-1]!
+    bx lr
+L_12f0a4
+    ldr r2, [r1, #-4]!
+    ldrh r3, [r1, #-2]!
+    str r2, [r0, #-4]!
+    strh r3, [r0, #-2]!
+    bx lr
+L_12f0b8
+    ldr r2, [r1, #-4]!
+    ldr r3, [r1, #-4]!
+    str r2, [r0, #-4]!
+    str r3, [r0, #-4]!
+    bx lr
+L_12f0cc
+    tst r1, #2
+    subne r2, r2, #2
+    ldrbne r3, [r1, #-1]!
+    ldrbne ip, [r1, #-1]!
+    strbne r3, [r0, #-1]!
+    strbne ip, [r0, #-1]!
+    tst r1, #1
+    subne r2, r2, #1
+    ldrbne r3, [r1, #-1]!
+    strbne r3, [r0, #-1]!
+    ands r3, r0, #3
+    bne L_12f164
+    push {r4, r5, r6, r7, r8, r9, sl, lr}
+    subs r2, r2, #32
+    bcc L_12f124
+L_12f108
+    ldmdb r1!, {r4, r5, r6, r7}
+    ldmdb r1!, {r8, r9, sl, lr}
+    pld [r1, #-64]
+    subs r2, r2, #32
+    stmdb r0!, {r4, r5, r6, r7}
+    stmdb r0!, {r8, r9, sl, lr}
+    bcs L_12f108
+L_12f124
+    lsls ip, r2, #28
+    ldmdbcs r1!, {r3, r4, ip, lr}
+    stmdbcs r0!, {r3, r4, ip, lr}
+    ldmdbmi r1!, {r3, r4}
+    stmdbmi r0!, {r3, r4}
+    pop {r4, r5, r6, r7, r8, r9, sl, lr}
+    lsls ip, r2, #30
+    ldrcs r3, [r1, #-4]!
+    strcs r3, [r0, #-4]!
+    bxeq lr
+    lsls r2, r2, #31
+    ldrhcs r3, [r1, #-2]!
+    ldrbmi r2, [r1, #-1]
+    strhcs r3, [r0, #-2]!
+    strbmi r2, [r0, #-1]
+    bx lr
+L_12f164
+    bic r0, r0, #3
+    cmp r3, #2
+    beq L_12f210
+    bhi L_12f2ac
+    ldr ip, [r0]
+    lsr ip, ip, #8
+    lsl ip, ip, #8
+    push {r4, r5, r6, r7, r8, r9, sl, lr}
+    subs r2, r2, #32
+L_12f188
+    ldmdbge r1!, {r4, r5, r6, r7, r8, r9, sl, lr}
+    lslge r3, lr, #8
+    orrge lr, ip, lr, lsr #24
+    lslge ip, sl, #8
+    orrge sl, r3, sl, lsr #24
+    lslge r3, r9, #8
+    orrge r9, ip, r9, lsr #24
+    lslge ip, r8, #8
+    orrge r8, r3, r8, lsr #24
+    lslge r3, r7, #8
+    orrge r7, ip, r7, lsr #24
+    lslge ip, r6, #8
+    orrge r6, r3, r6, lsr #24
+    lslge r3, r5, #8
+    orrge r5, ip, r5, lsr #24
+    lslge ip, r4, #8
+    orrge r4, r3, r4, lsr #24
+    stmdage r0!, {r4, r5, r6, r7, r8, r9, sl, lr}
+    subsge r2, r2, #32
+    bge L_12f188
+    add r2, r2, #32
+    pop {r4, r5, r6, r7, r8, r9, sl, lr}
+    subs r2, r2, #4
+L_12f1e4
+    ldrge r3, [r1, #-4]!
+    orrge ip, ip, r3, lsr #24
+    strge ip, [r0], #-4
+    lslge ip, r3, #8
+    subsge r2, r2, #4
+    bge L_12f1e4
+    add r2, r2, #4
+    add r0, r0, #4
+    add r1, r1, #3
+    add r2, r2, #3
+    b L_12f344
+L_12f210
+    ldr ip, [r0]
+    lsr ip, ip, #16
+    lsl ip, ip, #16
+    push {r4, r5, r6, r7, r8, r9, sl, lr}
+    subs r2, r2, #32
+L_12f224
+    ldmdbge r1!, {r4, r5, r6, r7, r8, r9, sl, lr}
+    lslge r3, lr, #16
+    orrge lr, ip, lr, lsr #16
+    lslge ip, sl, #16
+    orrge sl, r3, sl, lsr #16
+    lslge r3, r9, #16
+    orrge r9, ip, r9, lsr #16
+    lslge ip, r8, #16
+    orrge r8, r3, r8, lsr #16
+    lslge r3, r7, #16
+    orrge r7, ip, r7, lsr #16
+    lslge ip, r6, #16
+    orrge r6, r3, r6, lsr #16
+    lslge r3, r5, #16
+    orrge r5, ip, r5, lsr #16
+    lslge ip, r4, #16
+    orrge r4, r3, r4, lsr #16
+    stmdage r0!, {r4, r5, r6, r7, r8, r9, sl, lr}
+    subsge r2, r2, #32
+    bge L_12f224
+    add r2, r2, #32
+    pop {r4, r5, r6, r7, r8, r9, sl, lr}
+    subs r2, r2, #4
+L_12f280
+    ldrge r3, [r1, #-4]!
+    orrge ip, ip, r3, lsr #16
+    strge ip, [r0], #-4
+    lslge ip, r3, #16
+    subsge r2, r2, #4
+    bge L_12f280
+    add r2, r2, #4
+    add r0, r0, #4
+    add r1, r1, #2
+    add r2, r2, #2
+    b L_12f344
+L_12f2ac
+    ldr ip, [r0]
+    lsr ip, ip, #24
+    lsl ip, ip, #24
+    push {r4, r5, r6, r7, r8, r9, sl, lr}
+    subs r2, r2, #32
+L_12f2c0
+    ldmdbge r1!, {r4, r5, r6, r7, r8, r9, sl, lr}
+    lslge r3, lr, #24
+    orrge lr, ip, lr, lsr #8
+    lslge ip, sl, #24
+    orrge sl, r3, sl, lsr #8
+    lslge r3, r9, #24
+    orrge r9, ip, r9, lsr #8
+    lslge ip, r8, #24
+    orrge r8, r3, r8, lsr #8
+    lslge r3, r7, #24
+    orrge r7, ip, r7, lsr #8
+    lslge ip, r6, #24
+    orrge r6, r3, r6, lsr #8
+    lslge r3, r5, #24
+    orrge r5, ip, r5, lsr #8
+    lslge ip, r4, #24
+    orrge r4, r3, r4, lsr #8
+    stmdage r0!, {r4, r5, r6, r7, r8, r9, sl, lr}
+    subsge r2, r2, #32
+    bge L_12f2c0
+    add r2, r2, #32
+    pop {r4, r5, r6, r7, r8, r9, sl, lr}
+    subs r2, r2, #4
+L_12f31c
+    ldrge r3, [r1, #-4]!
+    orrge ip, ip, r3, lsr #8
+    strge ip, [r0], #-4
+    lslge ip, r3, #24
+    subsge r2, r2, #4
+    bge L_12f31c
+    add r2, r2, #4
+    add r0, r0, #4
+    add r1, r1, #1
+    add r2, r2, #1
+L_12f344
+    tst r2, #4
+    ldrbne r3, [r1, #-1]!
+    ldrbne ip, [r1, #-1]!
+    strbne r3, [r0, #-1]!
+    strbne ip, [r0, #-1]!
+    ldrbne r3, [r1, #-1]!
+    ldrbne ip, [r1, #-1]!
+    strbne r3, [r0, #-1]!
+    strbne ip, [r0, #-1]!
+    tst r2, #2
+    ldrbne r3, [r1, #-1]!
+    ldrbne ip, [r1, #-1]!
+    strbne r3, [r0, #-1]!
+    strbne ip, [r0, #-1]!
+    tst r2, #1
+    ldrbne r3, [r1, #-1]!
+    strbne r3, [r0, #-1]!
+    bx lr
 }

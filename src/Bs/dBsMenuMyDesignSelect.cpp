@@ -39,7 +39,7 @@ const u32 ICON_HEAP_SIZE = 0x6400;
 const s32 ICON_TEXTURE_SIZE = 32;
 
 // the designs of the current player
-DECOMP_ALWAYS_INLINE SvPlayerDesigns* GetDesigns()
+inline SvPlayerDesigns* GetDesigns()
 {
     return &g_PlayerWork.own.pPlayer->designs;
 }

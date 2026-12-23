@@ -29,14 +29,14 @@ public:
     // 0x001F7A78 slot 0x04 (deleting dtor)
     // 0x00778B0C (thunk)
     // 0x00778AF4 (deleting thunk)
-    oml::framework::Result Initialize() override; // 0x001F778C slot 0x0C
-    oml::framework::Result Finalize() override; // 0x001F790C slot 0x18
-    oml::framework::Result Calc() override; // 0x001F7820 slot 0x24
-    oml::framework::Result Draw() override; // 0x001F7638 slot 0x30
+    oml::framework::Result Initialize(); // 0x001F778C slot 0x0C
+    oml::framework::Result Finalize(); // 0x001F790C slot 0x18
+    oml::framework::Result Calc(); // 0x001F7820 slot 0x24
+    oml::framework::Result Draw(); // 0x001F7638 slot 0x30
     // (the override of ObjectResource) the graphics file into m_ResourceLoader on the heap of the resource
-    bool LoadFile(const char* path) override; // 0x001F6494 slot 0x44
+    bool LoadFile(const char* path); // 0x001F6494 slot 0x44
     // (the override of ObjectResource) the model is destroyed and the file unloaded
-    void Destroy() override; // 0x002F71F4 slot 0x48
+    void Destroy(); // 0x002F71F4 slot 0x48
     // 0x00778ADC (thunk)
 
     // (BsShowMgr) the caught item (a fish or an insect) appears at position (the float of the rod; m_StartPosition) and
@@ -72,12 +72,12 @@ public:
     // the model of item (it becomes m_NextItem; the same item keeps a loaded model): false while something is drawn
     // this frame, or while the model of the last item is still drawn (its insect is stopped); the second argument is
     // not used (ShowInBook passes false, PlaceModel true)
-    DECOMP_NOINLINE bool SetupModel(const SvFgName* item, bool unused); // 0x001F6514
+    bool SetupModel(const SvFgName* item, bool unused); // 0x001F6514
     // the shadow of the fish (Fish/sdw_fish.bcres, scaled by its shadow size) on the water in front of m_ShownPosition;
     // m_NextItem becomes NAME_EMPTY_CAN and m_ShowItem empty (true: nothing to show or done)
-    DECOMP_NOINLINE bool ShowShadow(); // 0x001F66F4
+    bool ShowShadow(); // 0x001F66F4
     // (STATE_IN_HAND) m_ShowItem at the left hand of the player
-    DECOMP_NOINLINE void ShowInHand(); // 0x001F6F1C
+    void ShowInHand(); // 0x001F6F1C
     // (an insect) the insect actor of m_Id at m_CreatePosition, turned like the player, on the heap of the resource;
     // it gets the unique of m_NextItem and m_ResourceLoader (AcInsectFieldBase::vf_0xA4) and is linked to m_Link
     void CreateInsect(); // 0x001F6FD0 (name is ours)
@@ -92,7 +92,7 @@ public:
     void StartSplash(const nn::math::VEC3* position); // 0x001F736C (name is ours)
     // (ReleaseInsect) m_NextItem becomes item (a new model: the old one is destroyed); the model is loaded and the
     // insect created now, or by Calc when the old model is still drawn (m_IsInsectPending)
-    DECOMP_NOINLINE bool SetupInsect(const SvFgName* item); // 0x001F74BC (name is ours)
+    bool SetupInsect(const SvFgName* item); // 0x001F74BC (name is ours)
     // the particle callback of StartSplash: SeadParticle::LandCallback with PARTICLE_CG_WATER in the water
     static void SplashLandCallback(sead::ptcl::EmitterInstance* emitter,
                                    sead::ptcl::PtclInstance* ptcl); // 0x001F7628 (name is ours)
@@ -102,7 +102,7 @@ public:
 
     // m_DrawKind
     // m_State (names are ours)
-    enum State : u8
+    enum State
     {
         STATE_NONE = 0,
         STATE_REEL_IN = 1,     // from the float of the rod to the left hand on an arc
@@ -112,7 +112,7 @@ public:
         STATE_SHADOW = 5,      // the shadow of the fish fades out (ShowShadow)
     };
 
-    enum DrawKind : u8
+    enum DrawKind
     {
         DRAW_NONE = 0,
         DRAW_SCENE = 1,     // the model in the scene (ResourceGetSkeletal::AddToScene)

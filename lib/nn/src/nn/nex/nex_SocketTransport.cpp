@@ -1,4 +1,5 @@
 #include "nn/nex/nex_SocketTransport.h"
+#include "byteswap.h"
 #include "nn/nex/nex_Api.h"
 #include "nn/nex/nex_BerkeleySocketDriver.h"
 #include "nn/nex/nex_Core.h"
@@ -20,28 +21,17 @@
 #include "nn/nex/nex_TransportBufferMultiThread.h"
 #include "nn/nex/nex_TransportBufferThread.h"
 #include "nn/nex/nex_VirtualFilterDevice.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 #include <new>
 
 namespace nn {
 namespace nex {
 namespace {
-const int RESULT_SUCCESS = qResult::SUCCESS;
-const int RESULT_INVALID_ARGUMENT = static_cast<int>(0x8001000A);
-const int RESULT_TRANSPORT_CLOSED = static_cast<int>(0x80050002);
-const int RESULT_INVALID_URL = static_cast<int>(0x80050003);
-const int RESULT_OUT_OF_MEMORY = static_cast<int>(0x8005001F);
 // the type of a packet that is only its payload
 const PacketType PACKET_TYPE_RAW = static_cast<PacketType>(Packet::TYPE_RAW);
 // the type of a routed packet
 const unsigned int ROUTING_PACKET_TYPE = 6;
-
-// the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
-}
 
 // slot 0x08 of the object that may take a sent packet: true if it took it
 typedef bool (*HandlePacketFunction)(void* pHandler, StationURL& url, unsigned short port);
@@ -55,11 +45,11 @@ inline void RemoveStationURL(Network* pNetwork, const StationURL& url)
 {
     ScopedCS lock(pNetwork->m_StationUrls.m_Lock);
     qList<StationURL>& urls = pNetwork->m_StationUrls.m_List;
-    qList<StationURL>::Node* pNode = urls.GetFirst();
-    for (; !urls.IsEnd(pNode); pNode = pNode->m_pNext) {
+    qList<StationURL>::iterator it = urls.begin();
+    for (; it != urls.end(); ++it) {
         bool isSame;
-        if (String::IsEqual(pNode->m_Value.GetAddress().m_pString, url.GetAddress().m_pString)) {
-            isSame = pNode->m_Value.GetPortNumberInline() == url.GetPortNumberInline();
+        if (String::IsEqual(it->GetAddress().m_pString, url.GetAddress().m_pString)) {
+            isSame = it->GetPortNumber() == url.GetPortNumber();
         } else {
             isSame = false;
         }
@@ -67,14 +57,14 @@ inline void RemoveStationURL(Network* pNetwork, const StationURL& url)
             break;
         }
     }
-    urls.erase(pNode);
+    urls.erase(it);
 }
 
 // (inline) the socket of the driver is closed and the socket is deleted
 inline void DeleteSocket(QueuingSocket* pSocket)
 {
-    pSocket->CloseInline();
-    if (pSocket != nullptr) {
+    pSocket->Close();
+    if (pSocket != NULL) {
         delete pSocket;
     }
 }
@@ -91,7 +81,7 @@ bool nn::nex::SocketTransport::CreateSocket(unsigned short port, unsigned short*
         pSocket = new QueuingSocket(context, this, m_MaxPacketSize, m_pTransportBuffer);
     }
     if (!pSocket->Open(true)) {
-        if (pSocket != nullptr) {
+        if (pSocket != NULL) {
             delete pSocket;
         }
         return false;
@@ -103,9 +93,9 @@ bool nn::nex::SocketTransport::CreateSocket(unsigned short port, unsigned short*
         *pPort = 0;
         return false;
     }
-    *pPort = __builtin_bswap16(address.m_SockAddr.m_Port);
+    *pPort = ByteSwap16(address.m_SockAddr.m_Port);
     m_Sockets.insert(std::pair<u16, QueuingSocket*>(*pPort, pSocket));
-    if (Core::s_IsTransportThreaded && m_pBufferThread != nullptr && !m_pBufferThread->InsertSocketPort(*pPort, pSocket)) {
+    if (Core::s_IsTransportThreaded && m_pBufferThread != NULL && !m_pBufferThread->InsertSocketPort(*pPort, pSocket)) {
         m_Sockets.erase(*pPort);
         DeleteSocket(pSocket);
         *pPort = 0;
@@ -124,32 +114,32 @@ nn::nex::qResult nn::nex::SocketTransport::Start()
 // 0x0037B3A0 slot 0x14
 bool nn::nex::SocketTransport::StopListen(unsigned short port)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     QueuingSocket* pSocket = GetSocket(port);
-    if (pSocket == nullptr) {
+    if (pSocket == NULL) {
         return false;
     }
     if (pSocket->m_UseCount != 1) {
         pSocket->m_UseCount--;
         return true;
     }
-    if (m_pBufferThread != nullptr) {
+    if (m_pBufferThread != NULL) {
         m_pBufferThread->EraseSocketPort(port);
     }
     m_Sockets.erase(port);
-    pSocket->CloseInline();
+    pSocket->Close();
     delete pSocket;
-    if (Network::GetInstance() != nullptr && TransportAdapter::s_pInstance != nullptr) {
+    if (Network::GetInstance() != NULL && TransportAdapter::s_pInstance != NULL) {
         // the URLs of the port leave the network
         qList<StationURL> urls;
         TransportAdapter::s_pInstance->GetLocalURLs(&urls);
-        while (urls.GetSize() != 0) {
+        while (urls.size() != 0) {
             StationURL& url = urls.front();
             url.ValidateData();
-            url.m_pAddress->m_SockAddr.m_Port = __builtin_bswap16(port);
+            url.m_pAddress->m_SockAddr.m_Port = ByteSwap16(port);
             url.m_IsFormatted = false;
             RemoveStationURL(Network::GetInstance(), url);
-            urls.erase(urls.GetFirst());
+            urls.erase(urls.begin());
         }
     }
     return true;
@@ -158,7 +148,7 @@ bool nn::nex::SocketTransport::StopListen(unsigned short port)
 // 0x0037B7D8 slot 0x18
 bool nn::nex::SocketTransport::StopListenAll()
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     while (m_Sockets.size() != 0) {
         if (!StopListen(m_Sockets.begin()->first)) {
             return false;
@@ -176,16 +166,16 @@ bool nn::nex::SocketTransport::StartListen(unsigned short port, unsigned short* 
 // 0x0037B8C8 | fefates:callgraph
 bool nn::nex::SocketTransport::StartListenImpl(unsigned short port, unsigned short* pPort, bool isNew, unsigned int context, bool usesPacketBuffers, bool unknown)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     bool isPortChanged = false;
     u16 actualPort = 0;
     if (port == 0 && m_Sockets.size() != 0 && m_Sockets.begin()->second->m_Context == context) {
         port = m_Sockets.begin()->first;
     }
     QueuingSocket* pSocket = GetSocket(port);
-    if (pSocket != nullptr) {
+    if (pSocket != NULL) {
         pSocket->m_UseCount++;
-        actualPort = __builtin_bswap16(pSocket->m_Address.m_SockAddr.m_Port);
+        actualPort = ByteSwap16(pSocket->m_Address.m_SockAddr.m_Port);
     }
     if (actualPort == 0) {
         if (!CreateSocket(port, &actualPort, context, usesPacketBuffers, unknown)) {
@@ -199,18 +189,18 @@ bool nn::nex::SocketTransport::StartListenImpl(unsigned short port, unsigned sho
             isPortChanged = true;
             qList<StationURL> urls;
             TransportAdapter::s_pInstance->GetLocalURLs(&urls);
-            while (urls.GetSize() != 0) {
+            while (urls.size() != 0) {
                 StationURL& url = urls.front();
                 url.ValidateData();
-                url.m_pAddress->m_SockAddr.m_Port = __builtin_bswap16(actualPort);
+                url.m_pAddress->m_SockAddr.m_Port = ByteSwap16(actualPort);
                 url.m_IsFormatted = false;
                 TransportAdapter::s_pInstance->SetPortNumber(actualPort);
                 Network::GetInstance()->AddStationURL(url);
-                urls.erase(urls.GetFirst());
+                urls.erase(urls.begin());
             }
         }
     }
-    if (pPort != nullptr) {
+    if (pPort != NULL) {
         *pPort = actualPort;
     }
     if (isPortChanged) {
@@ -228,33 +218,33 @@ bool nn::nex::SocketTransport::StartListenUnknown(unsigned short port, unsigned 
 // 0x0037BB94 (name is ours)
 void nn::nex::SocketTransport::StartThreads()
 {
-    if (m_pJob == nullptr) {
+    if (m_pJob == NULL) {
         Core* pCore = Core::GetInstance();
-        if (pCore != nullptr && pCore->m_pScheduler != nullptr) {
+        if (pCore != NULL && pCore->m_pScheduler != NULL) {
             m_pJob = new TransportJob(this);
             m_pJob->AcquireRef();
             pCore = Core::GetInstance();
-            (pCore != nullptr ? pCore->m_pScheduler : nullptr)->RegisterRegularJob(m_pJob, false);
+            (pCore != NULL ? pCore->m_pScheduler : NULL)->RegisterRegularJob(m_pJob, false);
         }
     }
     if (!Core::s_IsTransportThreaded) {
         return;
     }
-    if (m_pBufferThread != nullptr) {
+    if (m_pBufferThread != NULL) {
         m_pBufferThread->Stop();
-        if (m_pBufferThread != nullptr) {
+        if (m_pBufferThread != NULL) {
             delete m_pBufferThread;
         }
-        m_pBufferThread = nullptr;
-        if (m_pTransportBuffer != nullptr) {
+        m_pBufferThread = NULL;
+        if (m_pTransportBuffer != NULL) {
             delete m_pTransportBuffer;
-            m_pTransportBuffer = nullptr;
+            m_pTransportBuffer = NULL;
         }
     }
     if (g_UsesTransportBuffer) {
         m_pTransportBuffer = new TransportBuffer(g_TransportBufferCount, m_MaxPacketSize);
     } else {
-        m_pTransportBuffer = nullptr;
+        m_pTransportBuffer = NULL;
     }
     if (g_TransportBufferThreadMode == 1) {
         m_pBufferThread = new TransportBufferMultiThread();
@@ -281,7 +271,7 @@ void nn::nex::SocketTransport::DoWork()
         it = m_ReceivedPackets.Dequeue(it);
     }
     if (Core::s_IsThreadSafe) {
-        ScopedCS lock(GetSchedulerLock());
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
         for (TransportStreamManager::Entry* pEntry = m_StreamManager.m_Streams.begin(); pEntry != m_StreamManager.m_Streams.end(); pEntry++) {
             pEntry->m_pStream->DoWork();
         }
@@ -291,7 +281,7 @@ void nn::nex::SocketTransport::DoWork()
         }
     }
     CriticalSection* pLock = m_pBundleQueue->GetLock();
-    if (pLock != nullptr) {
+    if (pLock != NULL) {
         pLock->Enter();
         SendQueuedPackets();
         pLock->Leave();
@@ -314,7 +304,7 @@ void nn::nex::SocketTransport::SendQueuedPackets()
         Packet* pFirst = m_pBundleQueue->m_Packets.m_pFirst;
         u16 port = pFirst->m_Unknown0x86;
         QueuingSocket* pSocket = GetSocket(port);
-        if (pSocket == nullptr) {
+        if (pSocket == NULL) {
             m_pBundleQueue->Dequeue(PacketQueue::PacketChain::iterator(pFirst));
             continue;
         }
@@ -327,11 +317,11 @@ void nn::nex::SocketTransport::SendQueuedPackets()
             maxSize -= ROUTING_HEADER_SIZE;
         }
         Buffer* pBundle = pSocket->CreateBundle(m_pBundleQueue, &m_History, maxSize);
-        if (pBundle == nullptr) {
+        if (pBundle == NULL) {
             break;
         }
         bool isHandled;
-        if (__builtin_bswap16(address.m_SockAddr.m_Port) == 0) {
+        if (ByteSwap16(address.m_SockAddr.m_Port) == 0) {
             isHandled = SendMulti(pBundle, port);
         } else if (m_Relay.ShouldRelay(&address)) {
             m_Relay.Send(pBundle, &address, port);
@@ -340,7 +330,7 @@ void nn::nex::SocketTransport::SendQueuedPackets()
             m_Router.Route(pBundle, &address, port);
             isHandled = true;
         } else {
-            isHandled = m_pFilterDevice != nullptr && m_pFilterDevice->Match(address);
+            isHandled = m_pFilterDevice != NULL && m_pFilterDevice->Match(address);
         }
         if (!isHandled) {
             m_SentCount++;
@@ -368,7 +358,7 @@ void nn::nex::SocketTransport::SendQueuedPackets()
 // 0x0037C498 slot 0x1C
 u32 nn::nex::SocketTransport::GetPortCount()
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     return m_Sockets.size();
 }
 
@@ -389,14 +379,14 @@ void nn::nex::SocketTransport::ReceivePackets()
         s32 result = Socket::RESULT_SUCCESS;
         while (pSocket->CanReceive() && result == Socket::RESULT_SUCCESS) {
             void* pMemory = PacketBufferManager::AllocateObject(sizeof(PacketBuffer), false);
-            if (pMemory == nullptr) {
+            if (pMemory == NULL) {
                 break;
             }
             PacketBuffer* pBuffer = ::new (pMemory) PacketBuffer(bufferSize);
-            if (pBuffer == nullptr) {
+            if (pBuffer == NULL) {
                 break;
             }
-            if (pBuffer->m_pData == nullptr) {
+            if (pBuffer->m_pData == NULL) {
                 delete pBuffer;
                 break;
             }
@@ -440,11 +430,11 @@ bool nn::nex::SocketTransport::FillPacketQueueFromBuffer(nn::nex::QueuingSocket*
     count = 0;
     do {
         PacketIn* pPacket = pSocket->ReadPacket(&m_StreamManager, const_cast<InetAddress*>(pAddress), pBuffer, &isOutOfMemory);
-        if (pPacket == nullptr) {
+        if (pPacket == NULL) {
             break;
         }
         count++;
-        pPacket->m_Unknown0x86 = __builtin_bswap16(pSocket->m_Address.m_SockAddr.m_Port);
+        pPacket->m_Unknown0x86 = ByteSwap16(pSocket->m_Address.m_SockAddr.m_Port);
         m_ReceivedPackets.Queue(pPacket, true);
     } while (pBuffer->m_ContentSize != 0);
 unhandled:
@@ -478,10 +468,10 @@ bool nn::nex::SocketTransport::SendMulti(nn::nex::Buffer* pBuffer, unsigned shor
         InetAddress via;
         m_Router.m_pStream->m_RoutingTable.Find(*pAddress, via);
         PacketOut* pPacket = RoutingStream::CreatePacket(pBuffer, ROUTING_PACKET_TYPE, pAddress);
-        if (pPacket == nullptr) {
+        if (pPacket == NULL) {
             continue;
         }
-        if ((pPacket->m_TypeFlags & PacketOut::FLAG_NEED_ACK) && pPacket->m_pTimeout == nullptr) {
+        if ((pPacket->m_TypeFlags & PacketOut::FLAG_NEED_ACK) && pPacket->m_pTimeout == NULL) {
             delete pPacket;
             continue;
         }
@@ -498,7 +488,7 @@ void nn::nex::SocketTransport::DropPoolPackets()
 {
     Packet* pPacket = m_pBundleQueue->m_Packets.m_pFirst;
     while (pPacket != m_pBundleQueue->m_Packets.m_pEnd) {
-        if (pPacket->m_pPayload != nullptr && (pPacket->m_pPayload->m_Flags & Buffer::FLAG_USE_POOL)) {
+        if (pPacket->m_pPayload != NULL && (pPacket->m_pPayload->m_Flags & Buffer::FLAG_USE_POOL)) {
             pPacket = *m_pBundleQueue->Dequeue(PacketQueue::PacketChain::iterator(pPacket));
         } else {
             pPacket = pPacket->m_pChainNext;
@@ -506,16 +496,16 @@ void nn::nex::SocketTransport::DropPoolPackets()
     }
     pPacket = m_History.m_pFirst;
     while (pPacket != m_History.m_pEnd) {
-        if (pPacket->m_pPayload != nullptr && (pPacket->m_pPayload->m_Flags & Buffer::FLAG_USE_POOL)) {
+        if (pPacket->m_pPayload != NULL && (pPacket->m_pPayload->m_Flags & Buffer::FLAG_USE_POOL)) {
             pPacket->ReleaseRef();
-            pPacket = *m_History.EraseInline(QueuingSocket::HistoryChain::iterator(pPacket));
+            pPacket = *m_History.erase(QueuingSocket::HistoryChain::iterator(pPacket));
         } else {
             pPacket = pPacket->m_pHistoryNext;
         }
     }
     pPacket = m_ReceivedPackets.m_Packets.m_pFirst;
     while (pPacket != m_ReceivedPackets.m_Packets.m_pEnd) {
-        if (pPacket->m_pPayload != nullptr && (pPacket->m_pPayload->m_Flags & Buffer::FLAG_USE_POOL)) {
+        if (pPacket->m_pPayload != NULL && (pPacket->m_pPayload->m_Flags & Buffer::FLAG_USE_POOL)) {
             pPacket->ReleaseRef();
             pPacket = *m_ReceivedPackets.Dequeue(PacketQueue::PacketChain::iterator(pPacket));
         } else {
@@ -538,25 +528,25 @@ nn::nex::qResult nn::nex::SocketTransport::SendRaw(nn::nex::StationURL* pURL, nn
     if (m_Unknown0xFE) {
         return qResult(RESULT_TRANSPORT_CLOSED);
     }
-    if (pBuffer == nullptr) {
+    if (pBuffer == NULL) {
         return qResult(RESULT_INVALID_ARGUMENT);
     }
     PacketOut* pPacket;
     if (pBuffer->m_Flags & Buffer::FLAG_USE_POOL) {
         void* pMemory = PacketBufferManager::AllocateObject(sizeof(PacketBufferPacketOut), false);
-        if (pMemory == nullptr) {
+        if (pMemory == NULL) {
             return qResult(RESULT_OUT_OF_MEMORY);
         }
-        pPacket = ::new (pMemory) PacketBufferPacketOut(nullptr, PACKET_TYPE_RAW, 0, pBuffer, 0);
-        if (pPacket == nullptr) {
+        pPacket = ::new (pMemory) PacketBufferPacketOut(NULL, PACKET_TYPE_RAW, 0, pBuffer, 0);
+        if (pPacket == NULL) {
             return qResult(RESULT_OUT_OF_MEMORY);
         }
-        if ((pPacket->m_TypeFlags & PacketOut::FLAG_NEED_ACK) && pPacket->m_pTimeout == nullptr) {
+        if ((pPacket->m_TypeFlags & PacketOut::FLAG_NEED_ACK) && pPacket->m_pTimeout == NULL) {
             delete pPacket;
             return qResult(RESULT_OUT_OF_MEMORY);
         }
     } else {
-        pPacket = new PacketOut(nullptr, PACKET_TYPE_RAW, 0, pBuffer, 0);
+        pPacket = new PacketOut(NULL, PACKET_TYPE_RAW, 0, pBuffer, 0);
     }
     pURL->ValidateData();
     pPacket->m_Address.m_SockAddr = pURL->m_pAddress->m_SockAddr;
@@ -575,14 +565,14 @@ bool nn::nex::SocketTransport::SendPacket(unsigned short port, unsigned char str
         return false;
     }
     u8 key = sourcePort | (streamType << 4);
-    if (m_StreamManager.FindStream(key) == nullptr) {
+    if (m_StreamManager.FindStream(key) == NULL) {
         return false;
     }
-    ScopedCS lock(GetSchedulerLock());
-    if (GetSocket(port) == nullptr) {
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    if (GetSocket(port) == NULL) {
         return false;
     }
-    if (m_pUnknown0xAC != nullptr) {
+    if (m_pUnknown0xAC != NULL) {
         StationURL url;
         url.SetInetAddress(&pPacket->m_Address);
         bool isHandled = GetHandlePacketFunction(m_pUnknown0xAC)(m_pUnknown0xAC, url, port);
@@ -605,7 +595,7 @@ bool nn::nex::SocketTransport::Receive(unsigned short port, nn::nex::Buffer* pDa
 {
     bool result = false;
     QueuingSocket* pSocket = GetSocket(port);
-    if (pSocket != nullptr) {
+    if (pSocket != NULL) {
         result = FillPacketQueueFromBuffer(pSocket, pData, pAddress);
     }
     return result;
@@ -627,15 +617,15 @@ nn::nex::Router* nn::nex::SocketTransport::GetRouter()
 nn::nex::QueuingSocket* nn::nex::SocketTransport::GetSocket(unsigned short port)
 {
     if (Core::s_IsThreadSafe) {
-        ScopedCS lock(GetSchedulerLock());
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
         qSortedVector<u16, QueuingSocket*>::iterator it = m_Sockets.find(port);
         if (it == m_Sockets.end()) {
-            return nullptr;
+            return NULL;
         }
         return it->second;
     }
     qSortedVector<u16, QueuingSocket*>::iterator it = m_Sockets.find(port);
-    return it != m_Sockets.end() ? it->second : nullptr;
+    return it != m_Sockets.end() ? it->second : NULL;
 }
 
 // 0x0037D124
@@ -643,15 +633,15 @@ nn::nex::SocketTransport::SocketTransport() : m_ProfilingUnit(L"Transport Job", 
 {
     Core::AcquireInstance();
     if (Core::s_IsThreadSafe) {
-        m_pBundleQueue = new ProtectedPacketQueue(&GetSchedulerLock());
+        m_pBundleQueue = new ProtectedPacketQueue(&Scheduler::GetInstance()->m_Lock);
     } else {
         m_pBundleQueue = new PacketQueue();
     }
     m_IsStopping = false;
-    m_pBufferThread = nullptr;
-    m_pJob = nullptr;
+    m_pBufferThread = NULL;
+    m_pJob = NULL;
     m_Context = PseudoSingleton::GetCurrentContext();
-    m_pTransportBuffer = nullptr;
+    m_pTransportBuffer = NULL;
     m_Router.SetTransport(this);
     m_Relay.SetTransport(this);
     m_SentCount = 0;
@@ -667,40 +657,40 @@ nn::nex::SocketTransport::SocketTransport() : m_ProfilingUnit(L"Transport Job", 
 nn::nex::SocketTransport::~SocketTransport()
 {
     m_IsStopping = true;
-    if (Core::s_IsTransportThreaded && m_pBufferThread != nullptr) {
+    if (Core::s_IsTransportThreaded && m_pBufferThread != NULL) {
         m_pBufferThread->Stop();
-        if (m_pBufferThread != nullptr) {
+        if (m_pBufferThread != NULL) {
             delete m_pBufferThread;
         }
-        m_pBufferThread = nullptr;
+        m_pBufferThread = NULL;
     }
-    if (m_pJob != nullptr) {
+    if (m_pJob != NULL) {
         Core* pCore = Core::GetInstance();
-        if (pCore != nullptr && pCore->m_pScheduler != nullptr) {
+        if (pCore != NULL && pCore->m_pScheduler != NULL) {
             pCore = Core::GetInstance();
-            (pCore != nullptr ? pCore->m_pScheduler : nullptr)->UnregisterRegularJob(m_pJob);
+            (pCore != NULL ? pCore->m_pScheduler : NULL)->UnregisterRegularJob(m_pJob);
             m_pJob->ReleaseRef();
-            m_pJob = nullptr;
+            m_pJob = NULL;
         }
     }
-    if (m_pUnknown0xAC != nullptr) {
-        ScopedCS lock(GetSchedulerLock());
-        m_pUnknown0xAC = nullptr;
+    if (m_pUnknown0xAC != NULL) {
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        m_pUnknown0xAC = NULL;
     }
     {
-        ScopedCS lock(GetSchedulerLock());
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
         while (m_Sockets.size() != 0) {
             if (!StopListen(m_Sockets.begin()->first)) {
                 break;
             }
         }
     }
-    if (m_pTransportBuffer != nullptr) {
+    if (m_pTransportBuffer != NULL) {
         delete m_pTransportBuffer;
-        m_pTransportBuffer = nullptr;
+        m_pTransportBuffer = NULL;
     }
     m_pBundleQueue->Purge();
-    if (m_pBundleQueue != nullptr) {
+    if (m_pBundleQueue != NULL) {
         delete m_pBundleQueue;
     }
     while (m_History.m_pFirst != m_History.m_pEnd) {
@@ -710,33 +700,9 @@ nn::nex::SocketTransport::~SocketTransport()
     Core::ReleaseInstance();
 }
 
-// 0x0072B6D0 slot 0x30
-void* nn::nex::SocketTransport::vf_0x30()
-{
-    return nullptr;
-}
-
-// 0x0072B6D8 slot 0x34
-void* nn::nex::SocketTransport::vf_0x34()
-{
-    return nullptr;
-}
-
 // 0x007D5BFC
 template bool qSortedVector<u16, QueuingSocket*>::erase(const u16& key);
 
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// 0x00834C68 | fefates:bytes [tier B]
-template <>
-DECOMP_NOINLINE void vector<std::pair<u16, nn::nex::QueuingSocket*>, nn::nex::MemAllocator<std::pair<u16, nn::nex::QueuingSocket*> > >::_C_insert_aux(
-    std::pair<u16, nn::nex::QueuingSocket*>* pos, const std::pair<u16, nn::nex::QueuingSocket*>& value)
-{
-    InsertAuxInline(pos, value);
-}
-
-// 0x00834E68 | fefates:bytes [tier B]
-template void vector<std::pair<u16, nn::nex::QueuingSocket*>, nn::nex::MemAllocator<std::pair<u16, nn::nex::QueuingSocket*> > >::reserve(u32 num);
-} // namespace std

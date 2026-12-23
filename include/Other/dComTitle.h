@@ -51,7 +51,7 @@ public:
     void StartIn(); // 0x006A47D8
     void StartOut(); // 0x006A4BA0
     // the window is coming in or going out (copy in the common area)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsBusy() const // 0x0076718C (name is ours)
+    bool IsBusy() const // 0x0076718C (name is ours)
     {
         return GetState() == &ComTitle::State_Out || GetState() == &ComTitle::State_In;
     }

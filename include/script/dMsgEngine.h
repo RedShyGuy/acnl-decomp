@@ -26,7 +26,7 @@ struct Tag
     // the first byte of the arguments (name is ours)
     // (game code, not decompiled yet; name is ours) the first byte of the arguments and num u16 values behind it
     void GetArgs(u8* first, u16* values, u32 num) const; // 0x0075B5E4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void GetArg(u8* value) const // 0x0075B938
+    void GetArg(u8* value) const // 0x0075B938
     {
         *value = *reinterpret_cast<const u8*>(args);
     }
@@ -51,13 +51,13 @@ public:
     // a part of a text (name is ours)
     struct Range
     {
-        DECOMP_NOINLINE Range(); // 0x0060230C
+        Range(); // 0x0060230C
 
         const char16* pCur;  // 0x0
         const char16* pEnd;  // 0x4
     };
 
-    DECOMP_NOINLINE MsgEngine(); // 0x006024F0
+    MsgEngine(); // 0x006024F0
     virtual ~MsgEngine(); // 0x00602558 slot 0x00
     // 0x00602548 slot 0x04 (deleting dtor)
     virtual void Begin(); // 0x006024E4 slot 0x08
@@ -108,7 +108,7 @@ ASSERT_SIZE(MsgEngine, 0x60);
 // a pointer into a text (the element of the arrays of texts in tag parameters; name is ours)
 struct TextPtr
 {
-    DECOMP_EMIT_COPY TextPtr() : pText(NULL) {} // 0x005EA928 (name is ours)
+    TextPtr() : pText(NULL) {} // 0x005EA928 (name is ours)
 
     const char16* pText; // 0x0
 };

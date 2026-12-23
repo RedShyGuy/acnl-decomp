@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/err/CTR/CTR_Api.h"
 #include "nn/fs/detail/fs_FileBase.h"
 #include "nn/fs/fs_IStream.h"
 #include "nn/util/ADLFireWall/util_NonCopyable.h"
@@ -21,12 +22,25 @@ public:
     virtual ~FileStream(); // 0x00346004 slot 0x00 (calls 0x0011F63C)
     virtual nn::Result TrySeek(s64 offset, PositionBase base); // 0x00345FC0 slot 0x08
     virtual void Seek(s64 offset, PositionBase base); // 0x00345F10 slot 0x0C
-    virtual nn::Result TryGetPosition(s64* position) const; // 0x00726850 slot 0x10
-    virtual s64 GetPosition() const; // 0x00726848 slot 0x14
+    virtual nn::Result TryGetPosition(s64* position) const { return FileBase::TryGetPosition(position); } // 0x00726850 slot 0x10
+    // 0x00726848 slot 0x14
+    virtual s64 GetPosition() const
+    {
+        // (TryGetPosition cannot fail, so there is no check as in GetSize)
+        s64 position;
+        FileBase::TryGetPosition(&position);
+        return position;
+    }
     virtual nn::Result TrySetPosition(s64 position); // 0x00349764 slot 0x18
     virtual void SetPosition(s64 position); // 0x00345EC0 slot 0x1C
     virtual nn::Result TryGetSize(s64* size) const; // 0x0013F9B0 slot 0x20
-    virtual s64 GetSize() const; // 0x00726864 slot 0x24
+    // 0x00726864 slot 0x24
+    virtual s64 GetSize() const
+    {
+        s64 size;
+        nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TryGetSize(&size));
+        return size;
+    }
     virtual nn::Result TryRead(s32* readSize, void* buffer, size_t size); // 0x0013E6D8 slot 0x28
     virtual s32 Read(void* buffer, size_t size); // 0x00345EE4 slot 0x2C | fefates:bytes
     virtual s32 Write(const void* buffer, size_t size, bool flush); // 0x00345F60 slot 0x30

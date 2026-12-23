@@ -26,7 +26,7 @@ namespace {
 
 // (inline in the original) the last talk topic of the personality of the last approach is no candidate, unless it is
 // the only one
-DECOMP_ALWAYS_INLINE void RemoveLastTalkTopic(SearchCandCore* cand)
+inline void RemoveLastTalkTopic(SearchCandCore* cand)
 {
     if (g_NpcNmlMessage.personality >= 8) {
         return;
@@ -43,7 +43,7 @@ DECOMP_ALWAYS_INLINE void RemoveLastTalkTopic(SearchCandCore* cand)
 
 // (inline in the original) the size of the house of a player as the room talk counts it (SvPlayerHouse::GetLevel: 0..9) for the
 // texts first (size 0 and 1) .. first + 6 (size 9)
-DECOMP_ALWAYS_INLINE void AddHouseSizeText(SearchCandCore* cand, const SvPlayerHouse* house, s32 first)
+inline void AddHouseSizeText(SearchCandCore* cand, const SvPlayerHouse* house, s32 first)
 {
     switch (house->GetLevel()) {
     case 2:
@@ -556,7 +556,7 @@ const u8* s_MonsterWords[RACE_NUM] = {
 
 namespace {
 // (inline in GetMonsterMaskOf)
-DECOMP_ALWAYS_INLINE u32 GetMonsterWordInline(const SvNpc* npc)
+inline u32 GetMonsterWordInline(const SvNpc* npc)
 {
     const u32 personality = Func2FE510(npc);
     const u32 race = GetRaceOfEntry(event::g_UnknownA84AEC.GetEntry(npc->npc.villagerId)) & 0xFF;
@@ -577,7 +577,7 @@ namespace {
 // the price the fallback items of PickInteriorItemForHistory have at least
 const u32 INTERIOR_ITEM_MIN_PRICE = 2000;
 
-DECOMP_ALWAYS_INLINE void AddInteriorItems(SvFgNameSet* set)
+inline void AddInteriorItems(SvFgNameSet* set)
 {
     set->AddInteriorOfPick(8, false, true, true, true);
     set->Func2FC32C();

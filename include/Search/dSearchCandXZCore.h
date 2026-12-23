@@ -16,7 +16,7 @@ public:
     }
     SearchCandXZCore(); // (placeholder for the derived classes that are not decompiled yet)
 
-    bool IsCandidate(s32 index) override; // 0x002BCEC0 slot 0x00
+    bool IsCandidate(s32 index); // 0x002BCEC0 slot 0x00
     virtual bool IsCandidateXZ(s32 x, s32 z) = 0; // slot 0x04
 
     // the candidates on the edges of the rectangle are removed

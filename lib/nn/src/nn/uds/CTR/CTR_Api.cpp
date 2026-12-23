@@ -1,49 +1,44 @@
 #include "nn/uds/CTR/CTR_Api.h"
+#include "byteswap.h"
 #include "nn/applet/CTR/CTR_Api.h"
 #include "nn/cfg/CTR/CTR_Api.h"
 #include "nn/ndm/CTR/detail/ndm_Interface.h"
 #include "nn/ndm/ndm_Api.h"
 #include "nn/svc/svc_Api.h"
 #include "nn/uds/CTR/detail/detail_Api.h"
-
 #include <string.h>
+#include "nn/nwm/CTR/CTR_Api.h"
+#include "nn/os/os_Api.h"
+#include "nn/srv/srv_Api.h"
 
 namespace nn {
 namespace uds {
 namespace CTR {
-
 using namespace nn::uds::CTR::detail;
 
 namespace {
-
 // the vendor tag of the probe response: Nintendo's OUI
 const u8 PROBE_RESPONSE_OUI[3] = { 0x00, 0x1F, 0x32 }; // 0x008B46E0
 // any access point
 const nn::nwm::Mac BSSID_BROADCAST = { { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF } }; // 0x008B46EC
-
 // applet sleep notification states in which uds cannot start (meaning ours: going to sleep)
 const u8 SLEEP_NOTIFICATION_STATE_2 = 2;
 const u8 SLEEP_NOTIFICATION_STATE_4 = 4;
-
 // the exclusive state of ndm that uds needs (value from the binary, name ours)
 const s32 NDM_EXCLUSIVE_STATE_LOCAL_COMMUNICATIONS = 2;
-
 // NetworkDescriptionElement::attribute (host byte order): bit 0 refuses spectators; the
 // bits of UpdateNetworkAttribute refuse new clients (2) and spectators (4)
 const u16 ATTRIBUTE_NO_SPECTATOR = 1;
 const u16 ATTRIBUTE_BITS_CLIENTS = 2;
 const u16 ATTRIBUTE_BITS_CLIENTS_AND_SPECTATORS = 6;
-
 const u16 CHANNEL_MASK_DEFAULT = 0x421;     // channels 1, 6 and 11
 const u8 CHANNEL_MAX = 13;
 const u16 SCAN_TIME_DEFAULT = 110;
 const u16 SCAN_TIME_PASSIVE = 20;
 const u16 SCAN_TYPE_SCAN = 2;
 const u16 SCAN_TYPE_ON_CONNECTION = 3;
-
 const size_t APPLICATION_DATA_SIZE_MAX = 200;
 const u32 ENDPOINT_ID_MAX = 0x0FFFFFFF;
-
 // configuration memory, 3dbrew "Configuration Memory": ENVINFO, bit 0 set on retail units
 const uptr CONFIG_MEMORY_ENVINFO = 0x1FF80014;
 
@@ -61,8 +56,55 @@ inline nn::Result ConvertSessionClosed(nn::Result result)
     }
     return result;
 }
-
 } // namespace
+
+namespace detail {
+namespace {
+const char SERVICE_NAME[] = "nwm::UDS";
+// what the transfer memory allows the service (read and write)
+const u32 TRANSFER_MEMORY_PERMISSION_OTHER = 3;
+} // namespace
+} // namespace detail
+} // namespace CTR
+} // namespace uds
+} // namespace nn
+
+// ARMCC's static initializer of the file: the constructors of the globals above
+// 0x007858B0 (static initializer)
+
+namespace nn {
+namespace uds {
+namespace CTR {
+namespace detail {
+// 0x0097F090
+u8 s_ChannelForCreateNetwork;
+// 0x0097F091
+u8 s_ChannelForStartScan;
+// 0x0097F092
+bool s_IsInitialized;
+// 0x0097F094
+u32 s_LastEndpointId;
+// 0x0097F098
+nn::os::ipc::Session s_ReceiveSession;
+// 0x0097F09C
+nn::os::ipc::Session s_Session;
+// 0x0097F0A0
+nn::os::Event* s_pStatusEvent;
+// 0x00AEEA74
+NetworkDescription s_NetworkDescription;
+// 0x00AEEB7C
+nn::os::CriticalSection s_CriticalSection((nn::os::CriticalSection::InitializeTag()));
+// 0x00AEEB88
+EndpointEntry s_Endpoints[ENDPOINT_MAX];
+// 0x00AEEC48
+nn::os::TransferMemoryBlock s_TransferMemory;
+// 0x00AEEC68
+NodeInformationList s_NodeInformationList;
+// 0x00AEEEE8
+NetworkDescription s_ReaderNetworkDescription;
+// 0x00AEEFF0
+NodeInformationElement s_ReaderNodeInformationElements[2];
+} // namespace detail
 
 // 0x00467BF8 (name is ours)
 nn::Result GetChannel(u8* channel)
@@ -103,17 +145,6 @@ nn::Result Initialize(nn::os::Event* statusEvent, void* buffer, size_t bufferSiz
     s_ChannelForCreateNetwork = 0;
     s_ChannelForStartScan = 0;
     return result;
-}
-
-// 0x00469F3C (name is ours)
-void Finalize()
-{
-    if (!s_IsInitialized) {
-        return;
-    }
-    FinalizeCore();
-    nn::ndm::CTR::detail::Interface::LeaveExclusiveStateEntry();
-    nn::ndm::Finalize();
 }
 
 // 0x00467D38 | tier C
@@ -209,11 +240,11 @@ nn::Result CreateNetwork(u8 subId, u8 nodeCountMax, u32 localCommunicationId, co
 
     nn::Result result = s_NetworkDescription.Initialize(localCommunicationId, subId, nodeCountMax, channel,
                                                         applicationData, applicationDataSize);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     result = GetUds().SetProbeResponseParam(PROBE_RESPONSE_OUI, probeResponse);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     result = GetUds().CreateNetwork2(s_NetworkDescription, passphrase, passphraseSize);
@@ -242,19 +273,6 @@ nn::Result AllowToConnect()
     return result;
 }
 
-// 0x004685DC | tier C
-nn::Result DisallowToConnect(bool spectatorsToo)
-{
-    nn::os::CriticalSection::ScopedLock lock(s_CriticalSection);
-    if (!s_IsInitialized) {
-        return nn::Result(RESULT_NOT_INITIALIZED);
-    }
-    nn::Result result = GetUds().UpdateNetworkAttribute(
-        spectatorsToo ? ATTRIBUTE_BITS_CLIENTS_AND_SPECTATORS : ATTRIBUTE_BITS_CLIENTS, true);
-    ThrowIfSessionClosed(result);
-    return result;
-}
-
 // 0x00468198 | fefates:bytes-fuzzy [tier B]
 nn::Result ConnectNetwork(const NetworkDescription& network, ConnectType type, const char* passphrase,
                           size_t passphraseSize)
@@ -266,7 +284,7 @@ nn::Result ConnectNetwork(const NetworkDescription& network, ConnectType type, c
     nn::cfg::CTR::Initialize();
     nn::cfg::CTR::Finalize();
     if (type == CONNECT_TYPE_SPECTATOR) {
-        if (!network.m_IsInitialized || (__builtin_bswap16(network.m_Element.attribute) & ATTRIBUTE_NO_SPECTATOR)) {
+        if (!network.m_IsInitialized || (ByteSwap16(network.m_Element.attribute) & ATTRIBUTE_NO_SPECTATOR)) {
             return nn::Result(RESULT_NOT_AUTHORIZED);
         }
     }
@@ -360,6 +378,109 @@ nn::Result ScanOnConnection(void* buffer, size_t bufferSize, u8 subId, u32 local
     return ScanOnConnection(buffer, bufferSize, subId, localCommunicationId, channel, false, scanTime);
 }
 
+// 0x004685DC | tier C
+nn::Result DisallowToConnect(bool spectatorsToo)
+{
+    nn::os::CriticalSection::ScopedLock lock(s_CriticalSection);
+    if (!s_IsInitialized) {
+        return nn::Result(RESULT_NOT_INITIALIZED);
+    }
+    u16 bits = ATTRIBUTE_BITS_CLIENTS;
+    if (spectatorsToo) {
+        bits = ATTRIBUTE_BITS_CLIENTS_AND_SPECTATORS;
+    }
+    nn::Result result = GetUds().UpdateNetworkAttribute(bits, true);
+    ThrowIfSessionClosed(result);
+    return result;
+}
+
+// 0x00468660 | tier C
+nn::Result DisconnectNetwork()
+{
+    nn::os::CriticalSection::ScopedLock lock(s_CriticalSection);
+    if (!s_IsInitialized) {
+        return nn::Result(RESULT_NOT_INITIALIZED);
+    }
+    nn::Result result = GetUds().DisconnectNetwork();
+    ThrowIfSessionClosed(result);
+    return result;
+}
+
+// 0x004686D0 | fefates:bytes-fuzzy [tier B]
+nn::Result GetNodeInformation(NodeInformation* node, u16 nodeId)
+{
+    nn::os::CriticalSection::ScopedLock lock(s_CriticalSection);
+    if (!s_IsInitialized) {
+        return nn::Result(RESULT_NOT_INITIALIZED);
+    }
+    const NodeInformation empty = {0};
+    *node = empty;
+
+    NodeInformationRaw raw;
+    nn::Result result;
+    {
+        nn::os::CriticalSection::ScopedLock innerLock(s_CriticalSection);
+        result = GetUds().GetNodeInformation(&raw, nodeId);
+        ThrowIfSessionClosed(result);
+    }
+    if (result.IsFailure()) {
+        return result;
+    }
+    node->userName = raw.userName;
+    node->nodeId = raw.nodeId;
+    ScrambleLocalFriendCode(&node->scrambledLocalFriendCode, raw.localFriendCodeSeed, raw.nodeId);
+    return result;
+}
+
+// 0x00468940 (name is ours)
+nn::Result GetConnectionStatus(ConnectionStatus* status)
+{
+    if (!s_IsInitialized) {
+        return nn::Result(RESULT_NOT_INITIALIZED);
+    }
+    return ConvertSessionClosed(GetUds().GetConnectionStatus(status));
+}
+
+// 0x00468B10 | fefates:bytes [tier B]
+u32 CreateLocalCommunicationId(u32 uniqueId, bool isDemo)
+{
+    u32 flags = 0x10;
+    if (!(*reinterpret_cast<const u8*>(CONFIG_MEMORY_ENVINFO) & 1)) {
+        flags = 0x90;
+    }
+    if (isDemo) {
+        flags |= 1;
+    }
+    return flags | ((uniqueId & ~0xF00000) << 8);
+}
+
+// 0x00468B3C (name is ours)
+nn::Result SetApplicationData(const void* data, size_t size)
+{
+    if (!s_IsInitialized) {
+        return nn::Result(RESULT_NOT_INITIALIZED);
+    }
+    if (size > APPLICATION_DATA_SIZE_MAX) {
+        return nn::Result(RESULT_TOO_LARGE);
+    }
+    return ConvertSessionClosed(GetUds().SetApplicationData(data, size));
+}
+
+// 0x00468B9C (name is ours)
+nn::Result GetApplicationData(u8* buffer, size_t* actualSize, size_t size)
+{
+    if (!s_IsInitialized) {
+        return nn::Result(RESULT_NOT_INITIALIZED);
+    }
+    return ConvertSessionClosed(GetUds().GetApplicationData(buffer, actualSize, size));
+}
+
+// 0x00468E98 (name is ours)
+nn::Result StartScan(void* buffer, size_t bufferSize, u8 subId, u32 localCommunicationId)
+{
+    return StartScan(buffer, bufferSize, subId, localCommunicationId, 0, 0);
+}
+
 // 0x00468EB8 (name is ours)
 nn::Result StartScan(void* buffer, size_t bufferSize, u8 subId, u32 localCommunicationId, u8 channel,
                      u16 scanTime)
@@ -403,12 +524,6 @@ nn::Result StartScan(void* buffer, size_t bufferSize, u8 subId, u32 localCommuni
     event.Close();
     ThrowIfSessionClosed(result);
     return result;
-}
-
-// 0x00468E98 (name is ours)
-nn::Result StartScan(void* buffer, size_t bufferSize, u8 subId, u32 localCommunicationId)
-{
-    return StartScan(buffer, bufferSize, subId, localCommunicationId, 0, 0);
 }
 
 // 0x00469080 | fefates:bytes-fuzzy [tier B]
@@ -468,84 +583,173 @@ nn::Result SendTo(const EndpointDescriptor& endpoint, const void* data, size_t s
                                                 (size + 3) / sizeof(bit32), size, option));
 }
 
-// 0x00468660 | tier C
-nn::Result DisconnectNetwork()
+// 0x00469F3C (name is ours)
+void Finalize()
 {
-    nn::os::CriticalSection::ScopedLock lock(s_CriticalSection);
     if (!s_IsInitialized) {
-        return nn::Result(RESULT_NOT_INITIALIZED);
+        return;
     }
-    nn::Result result = GetUds().DisconnectNetwork();
-    ThrowIfSessionClosed(result);
-    return result;
+    FinalizeCore();
+    nn::ndm::CTR::detail::Interface::LeaveExclusiveStateEntry();
+    nn::ndm::Finalize();
 }
 
-// 0x004686D0 | fefates:bytes-fuzzy [tier B]
-nn::Result GetNodeInformation(NodeInformation* node, u16 nodeId)
+namespace detail {
+// 0x004692A8 | tier C
+void FinalizeCore()
 {
     nn::os::CriticalSection::ScopedLock lock(s_CriticalSection);
     if (!s_IsInitialized) {
-        return nn::Result(RESULT_NOT_INITIALIZED);
+        return;
     }
-    const NodeInformation empty = {};
-    *node = empty;
+    s_IsInitialized = false;
 
-    NodeInformationRaw raw;
-    nn::Result result;
-    {
-        nn::os::CriticalSection::ScopedLock innerLock(s_CriticalSection);
-        result = GetUds().GetNodeInformation(&raw, nodeId);
-        ThrowIfSessionClosed(result);
+    for (s32 i = 0; i < ENDPOINT_MAX; i++) {
+        EndpointEntry& entry = s_Endpoints[i];
+        entry.isAttached = false;
+        entry.id = 0;
+        if (entry.event.IsValid()) {
+            nn::svc::CloseHandle(entry.event);
+            entry.event = nn::Handle();
+        }
     }
-    if (result.IsFailure()) {
+    s_LastEndpointId = 0;
+    s_pStatusEvent->Close();
+
+    GetUds().Finalize();
+    s_ReceiveSession.Close();
+    s_Session.Close();
+    s_TransferMemory.Finalize();
+    nn::srv::Finalize();
+}
+
+// 0x004693A8 | fefates:bytes [tier B]
+nn::Result GetMacAddress(u8* mac)
+{
+    nn::nwm::Mac address = {0};
+    if (nn::nwm::CTR::GetMacAddress(address).IsFailure()) {
+        return nn::Result(RESULT_NOT_AUTHORIZED);
+    }
+    memcpy(mac, &address, sizeof(address));
+    return nn::Result();
+}
+
+// 0x004693F0 | mk7dlp:callseq [tier A]
+nn::Result InitializeCore(nn::os::Event* statusEvent, void* buffer, size_t bufferSize,
+                          const nn::cfg::CTR::UserName* userName)
+{
+    nn::os::CriticalSection::ScopedLock lock(s_CriticalSection);
+    if (s_IsInitialized) {
+        return nn::Result(RESULT_ALREADY_INITIALIZED);
+    }
+
+    s_TransferMemory.Initialize(buffer, bufferSize, 0, TRANSFER_MEMORY_PERMISSION_OTHER);
+    nn::Result result = nn::Result(RESULT_OUT_OF_MEMORY);
+    if (nn::srv::Initialize().IsFailure()) {
         return result;
     }
-    node->userName = raw.userName;
-    node->nodeId = raw.nodeId;
-    ScrambleLocalFriendCode(&node->scrambledLocalFriendCode, raw.localFriendCodeSeed, raw.nodeId);
+    // every failure below goes back through the same steps
+    if (nn::srv::GetServiceHandle(&s_Session, SERVICE_NAME).IsSuccess()) {
+        if (nn::srv::GetServiceHandle(&s_ReceiveSession, SERVICE_NAME).IsSuccess()) {
+            nn::Handle event;
+            NodeInformationRaw node;
+            nn::cfg::CTR::Initialize();
+            if (userName != NULL) {
+                node.userName = *userName;
+            } else {
+                nn::cfg::CTR::UserName systemUserName = {0};
+                nn::cfg::CTR::GetUserName(&systemUserName);
+                node.userName = systemUserName;
+            }
+            node.localFriendCodeSeed = nn::cfg::CTR::GetLocalFriendCodeSeed();
+            nn::cfg::CTR::Finalize();
+
+            result = GetUds().InitializeWithVersion(&event, s_TransferMemory.GetHandle(), bufferSize, &node,
+                                                    UDS_VERSION);
+            if (result.IsSuccess()) {
+                // the handle is stored without closing the event's old one
+                *reinterpret_cast<nn::Handle*>(statusEvent) = event;
+                s_pStatusEvent = statusEvent;
+                s_IsInitialized = true;
+                s_LastEndpointId = 0;
+                for (s32 i = 0; i < ENDPOINT_MAX; i++) {
+                    s_Endpoints[i].isAttached = false;
+                    s_Endpoints[i].id = 0;
+                }
+                return result;
+            }
+            s_ReceiveSession.Close();
+        }
+        s_Session.Close();
+    }
+    s_TransferMemory.Finalize();
+    nn::srv::Finalize();
     return result;
 }
 
-// 0x00468940 (name is ours)
-nn::Result GetConnectionStatus(ConnectionStatus* status)
+// 0x0046962C | tier C
+nn::Result DestroyEndpoint(EndpointDescriptor* endpoint, ReceiveReport* report)
 {
+    nn::os::CriticalSection::ScopedLock lock(s_CriticalSection);
     if (!s_IsInitialized) {
         return nn::Result(RESULT_NOT_INITIALIZED);
     }
-    return ConvertSessionClosed(GetUds().GetConnectionStatus(status));
+    if (endpoint->id == 0) {
+        return nn::Result(RESULT_NOT_AUTHORIZED);
+    }
+    s32 i;
+    for (i = 0; i < ENDPOINT_MAX; i++) {
+        if (s_Endpoints[i].id == endpoint->id) {
+            break;
+        }
+    }
+    if (i >= ENDPOINT_MAX) {
+        return nn::Result(RESULT_NOT_AUTHORIZED);
+    }
+
+    nn::Result result = GetUds().Unbind(*endpoint, report);
+    if (result.IsSuccess()) {
+        EndpointEntry& entry = s_Endpoints[i];
+        entry.isAttached = false;
+        entry.id = 0;
+        if (entry.event.IsValid()) {
+            nn::svc::CloseHandle(entry.event);
+            entry.event = nn::Handle();
+        }
+        endpoint->id = 0;
+    } else {
+        ThrowIfSessionClosed(result);
+    }
+    return result;
 }
 
-// 0x00468B3C (name is ours)
-nn::Result SetApplicationData(const void* data, size_t size)
+// 0x00469764 | fefates:bytes [tier B]
+void ScrambleLocalFriendCode(ScrambledLocalFriendCode* scrambled, u64 localFriendCodeSeed, u16 nodeId)
 {
-    if (!s_IsInitialized) {
-        return nn::Result(RESULT_NOT_INITIALIZED);
+    u32 key = static_cast<u32>(static_cast<s64>(nn::os::GetCreationTime()));
+    memcpy(scrambled, &localFriendCodeSeed, sizeof(localFriendCodeSeed));
+    scrambled->nodeId = nodeId ^ key;
+    scrambled->key = key;
+    for (s32 i = 0; i < 4; i++) {
+        scrambled->code[i] ^= key;
     }
-    if (size > APPLICATION_DATA_SIZE_MAX) {
-        return nn::Result(RESULT_TOO_LARGE);
-    }
-    return ConvertSessionClosed(GetUds().SetApplicationData(data, size));
 }
 
-// 0x00468B9C (name is ours)
-nn::Result GetApplicationData(u8* buffer, size_t* actualSize, size_t size)
+// 0x00469EA0
+nn::uds::CTR::detail::EndpointEntry::EndpointEntry()
 {
-    if (!s_IsInitialized) {
-        return nn::Result(RESULT_NOT_INITIALIZED);
-    }
-    return ConvertSessionClosed(GetUds().GetApplicationData(buffer, actualSize, size));
+    event = nn::Handle();
 }
 
-// 0x00468B10 | fefates:bytes [tier B]
-u32 CreateLocalCommunicationId(u32 uniqueId, bool isDemo)
+// 0x00469EAC
+nn::uds::CTR::detail::EndpointEntry::~EndpointEntry()
 {
-    u32 flags = (*reinterpret_cast<const u8*>(CONFIG_MEMORY_ENVINFO) & 1) ? 0x10 : 0x90;
-    if (isDemo) {
-        flags |= 1;
+    if (event.IsValid()) {
+        nn::svc::CloseHandle(event);
+        event = nn::Handle();
     }
-    return flags | ((uniqueId & ~0xF00000) << 8);
 }
-
+} // namespace detail
 } // namespace CTR
 } // namespace uds
 } // namespace nn

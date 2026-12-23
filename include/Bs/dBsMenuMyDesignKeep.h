@@ -35,14 +35,14 @@ public:
     BsMenuMyDesignKeep(); // 0x002DCD84 (name after the RTTI)
     // 0x002DCEC8 (deleting dtor)
     virtual ~BsMenuMyDesignKeep(); // 0x002DCED8 slot 0x00
-    oml::framework::Result Initialize() override; // 0x002DC520 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002DCB40 slot 0x18
-    oml::framework::Result Calc() override; // 0x002DC950 slot 0x24
-    oml::framework::Result Draw() override; // 0x002DC4CC slot 0x30
-    void OnClose() override; // 0x002DB2D8 slot 0x44
+    oml::framework::Result Initialize(); // 0x002DC520 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002DCB40 slot 0x18
+    oml::framework::Result Calc(); // 0x002DC950 slot 0x24
+    oml::framework::Result Draw(); // 0x002DC4CC slot 0x30
+    void OnClose(); // 0x002DB2D8 slot 0x44
 
     // (inline copy) the design at a node index: a stored design, a design of the player or an empty design
-    DECOMP_EMIT_COPY DECOMP_NOINLINE SvMyDesign* GetDesign(s32 index); // 0x00721100
+    SvMyDesign* GetDesign(s32 index); // 0x00721100
 
 private:
     // (inline) the node index is one of the designs of the player

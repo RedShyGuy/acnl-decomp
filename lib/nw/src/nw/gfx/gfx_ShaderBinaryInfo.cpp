@@ -1,6 +1,7 @@
-#include <cstring>
+#include <string.h>
 
 #include "nn/gr/CTR/gr_Registers.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gx/detail/gx_Shader.h"
 #include "nw/gfx/gfx_ShaderBinaryInfo.h"
 #include "nw/gfx/gfx_ShaderBinaryInfo_SafeBuffer.h"
@@ -14,13 +15,6 @@ using nn::gx::detail::DvleHeader;
 using nn::gx::detail::DvleOutput;
 using nn::gx::detail::DvleUniform;
 using nn::gx::detail::DvlpHeader;
-
-// a PICA command header (3dbrew "GPU/Internal Registers"): register, byte mask, extra parameters,
-// consecutive registers (name is ours)
-constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0, bool isConsecutive = false)
-{
-    return reg | (mask << 16) | (extraCount << 20) | (isConsecutive ? 0x80000000 : 0);
-}
 
 // the registers (names are ours, after 3dbrew)
 // the integer uniforms are 15 registers below the float uniform index
@@ -88,10 +82,10 @@ inline void GetOutputRegisters(const DvleHeader* pShader, int* pCount, u32* pMas
             ++count;
         }
     }
-    if (pCount != nullptr) {
+    if (pCount != NULL) {
         *pCount = count;
     }
-    if (pMask != nullptr) {
+    if (pMask != NULL) {
         *pMask = mask;
     }
 }
@@ -168,7 +162,7 @@ void nw::gfx::ShaderBinaryInfo::PutLoadCommand(SafeBuffer& buffer, u32 reg, cons
         const u32 n = count > LOAD_COMMAND_MAX ? LOAD_COMMAND_MAX : count;
 
         // the first word goes with the header, the others follow
-        const u32 command[] = { pData[i], Header(static_cast<u16>(reg), 0xF, (n - 1) & 0xFF) };
+        const u32 command[] = { pData[i], PICA_COMMAND_HEADER_BURST(static_cast<u16>(reg), 0xF, (n - 1) & 0xFF) };
         buffer.Write(command, sizeof(command));
         buffer.Write(&pData[i + 1], (n - 1) * sizeof(u32));
         if ((n & 1) == 0) {
@@ -187,15 +181,15 @@ u32 nw::gfx::ShaderBinaryInfo::BuildCommonCommand(u32* pBuffer, u32 bufferSize) 
 {
     SafeBuffer buffer(pBuffer, bufferSize);
 
-    const u32 modeCommand[] = { m_GeometryShaderCount > 0 ? 1u : 0u, Header(REG_VSH_COM_MODE, 0x1) };
+    const u32 modeCommand[] = { m_GeometryShaderCount > 0 ? 1u : 0u, PICA_COMMAND_HEADER_MASK(REG_VSH_COM_MODE, 0x1) };
     buffer.Write(modeCommand, sizeof(modeCommand));
 
-    const u32 vertexSwizzleCommand[] = { 0, Header(REG_VSH_OPDESCS_INDEX) };
+    const u32 vertexSwizzleCommand[] = { 0, PICA_COMMAND_HEADER(REG_VSH_OPDESCS_INDEX) };
     buffer.Write(vertexSwizzleCommand, sizeof(vertexSwizzleCommand));
     PutLoadCommand(buffer, REG_VSH_OPDESCS_DATA, m_Swizzles, m_SwizzleCount);
 
     if (m_GeometryShaderCount > 0) {
-        const u32 geometrySwizzleCommand[] = { 0, Header(REG_GSH_OPDESCS_INDEX) };
+        const u32 geometrySwizzleCommand[] = { 0, PICA_COMMAND_HEADER(REG_GSH_OPDESCS_INDEX) };
         buffer.Write(geometrySwizzleCommand, sizeof(geometrySwizzleCommand));
         PutLoadCommand(buffer, REG_GSH_OPDESCS_DATA, m_Swizzles, m_SwizzleCount);
     }
@@ -314,10 +308,10 @@ void nw::gfx::ShaderBinaryInfo::BuildOutAttrCommand(SafeBuffer& buffer, int vert
 
     // the geometry stage (without a geometry shader: the first three commands, all off)
     u32 geometryCommand[] = {
-        0, Header(REG_GSH_MISC0),
-        0, Header(REG_GSH_MISC1, 0x1),
-        0, Header(REG_GEOSTAGE_CONFIG, 0x8),
-        0, Header(REG_GSH_INPUTBUFFER_CONFIG, 0x2),
+        0, PICA_COMMAND_HEADER(REG_GSH_MISC0),
+        0, PICA_COMMAND_HEADER_MASK(REG_GSH_MISC1, 0x1),
+        0, PICA_COMMAND_HEADER_MASK(REG_GEOSTAGE_CONFIG, 0x8),
+        0, PICA_COMMAND_HEADER_MASK(REG_GSH_INPUTBUFFER_CONFIG, 0x2),
     };
     const u32 vertexMain = static_cast<const DvleHeader*>(m_pShaders[vertexShaderIdx])->m_MainOffset;
     int geometryInputCount;
@@ -345,25 +339,25 @@ void nw::gfx::ShaderBinaryInfo::BuildOutAttrCommand(SafeBuffer& buffer, int vert
     }
 
     const u32 outputCommand[] = {
-        vertexOutputMask, Header(REG_VSH_OUTMAP_MASK),
-        static_cast<u32>(vertexOutputCount - 1), Header(REG_VSH_OUTMAP_TOTAL2),
-        static_cast<u32>(vertexOutputCount - 1), Header(REG_VSH_OUTMAP_TOTAL1),
-        static_cast<u32>(outputCount - 1), Header(REG_PRIMITIVE_CONFIG, 0x1),
-        static_cast<u32>(outputCount), Header(REG_SH_OUTMAP_TOTAL),
-        outmaps[0], Header(REG_SH_OUTMAP_O0, 0xF, 6, true),
+        vertexOutputMask, PICA_COMMAND_HEADER(REG_VSH_OUTMAP_MASK),
+        static_cast<u32>(vertexOutputCount - 1), PICA_COMMAND_HEADER(REG_VSH_OUTMAP_TOTAL2),
+        static_cast<u32>(vertexOutputCount - 1), PICA_COMMAND_HEADER(REG_VSH_OUTMAP_TOTAL1),
+        static_cast<u32>(outputCount - 1), PICA_COMMAND_HEADER_MASK(REG_PRIMITIVE_CONFIG, 0x1),
+        static_cast<u32>(outputCount), PICA_COMMAND_HEADER(REG_SH_OUTMAP_TOTAL),
+        outmaps[0], PICA_COMMAND_HEADER_SEQUENCE(REG_SH_OUTMAP_O0, 0xF, 6),
         outmaps[1], outmaps[2], outmaps[3], outmaps[4], outmaps[5], outmaps[6],
-        1, Header(REG_SH_OUTATTR_MODE),
-        outAttrClock, Header(REG_SH_OUTATTR_CLOCK),
-        vertexMain | 0x7FFF0000, Header(REG_VSH_ENTRYPOINT),
+        1, PICA_COMMAND_HEADER(REG_SH_OUTATTR_MODE),
+        outAttrClock, PICA_COMMAND_HEADER(REG_SH_OUTATTR_CLOCK),
+        vertexMain | 0x7FFF0000, PICA_COMMAND_HEADER(REG_VSH_ENTRYPOINT),
     };
 
     buffer.Write(geometryCommand, hasGeometry ? sizeof(geometryCommand) : sizeof(geometryCommand) - 2 * sizeof(u32));
     buffer.Write(outputCommand, sizeof(outputCommand));
     if (hasGeometry) {
         const u32 geometryShaderCommand[] = {
-            outputMask, Header(REG_GSH_OUTMAP_MASK),
-            static_cast<u32>(geometryInputCount - 1) | 0x08000000, Header(REG_GSH_INPUTBUFFER_CONFIG, 0x9),
-            geometryMain | 0x7FFF0000, Header(REG_GSH_ENTRYPOINT),
+            outputMask, PICA_COMMAND_HEADER(REG_GSH_OUTMAP_MASK),
+            static_cast<u32>(geometryInputCount - 1) | 0x08000000, PICA_COMMAND_HEADER_MASK(REG_GSH_INPUTBUFFER_CONFIG, 0x9),
+            geometryMain | 0x7FFF0000, PICA_COMMAND_HEADER(REG_GSH_ENTRYPOINT),
         };
         buffer.Write(geometryShaderCommand, sizeof(geometryShaderCommand));
     }
@@ -372,18 +366,18 @@ void nw::gfx::ShaderBinaryInfo::BuildOutAttrCommand(SafeBuffer& buffer, int vert
 // 0x0073A2E8 | nintendogs:bytes [tier A]
 void nw::gfx::ShaderBinaryInfo::BuildProgramCommand(SafeBuffer& buffer) const
 {
-    const u32 vertexStartCommand[] = { 0, Header(REG_VSH_CODETRANSFER_INDEX) };
+    const u32 vertexStartCommand[] = { 0, PICA_COMMAND_HEADER(REG_VSH_CODETRANSFER_INDEX) };
     buffer.Write(vertexStartCommand, sizeof(vertexStartCommand));
     PutLoadCommand(buffer, REG_VSH_CODETRANSFER_DATA, m_pProgramCode,
                    m_ProgramSize > VERTEX_PROGRAM_MAX ? VERTEX_PROGRAM_MAX : m_ProgramSize);
-    const u32 vertexEndCommand[] = { 1, Header(REG_VSH_CODETRANSFER_END) };
+    const u32 vertexEndCommand[] = { 1, PICA_COMMAND_HEADER(REG_VSH_CODETRANSFER_END) };
     buffer.Write(vertexEndCommand, sizeof(vertexEndCommand));
 
     if (m_GeometryShaderCount > 0) {
-        const u32 geometryStartCommand[] = { 0, Header(REG_GSH_CODETRANSFER_INDEX) };
+        const u32 geometryStartCommand[] = { 0, PICA_COMMAND_HEADER(REG_GSH_CODETRANSFER_INDEX) };
         buffer.Write(geometryStartCommand, sizeof(geometryStartCommand));
         PutLoadCommand(buffer, REG_GSH_CODETRANSFER_DATA, m_pProgramCode, m_ProgramSize);
-        const u32 geometryEndCommand[] = { 1, Header(REG_GSH_CODETRANSFER_END) };
+        const u32 geometryEndCommand[] = { 1, PICA_COMMAND_HEADER(REG_GSH_CODETRANSFER_END) };
         buffer.Write(geometryEndCommand, sizeof(geometryEndCommand));
     }
 }
@@ -399,16 +393,16 @@ void nw::gfx::ShaderBinaryInfo::BuildConstRegCommand(SafeBuffer& buffer, int sha
         const DvleConstant& constant = pConstants[i];
         switch (constant.m_Type) {
         case CONSTANT_INTEGER: {
-            const u32 command[] = { constant.m_Values[0], Header(static_cast<u16>(constant.m_Id + intReg)) };
+            const u32 command[] = { constant.m_Values[0], PICA_COMMAND_HEADER(static_cast<u16>(constant.m_Id + intReg)) };
             buffer.Write(command, sizeof(command));
             break;
         }
         case CONSTANT_FLOAT: {
             // the index (float24 mode), then the four float24 values packed into three words
             const u32* pValues = constant.m_Values;
-            u32 command[6] = {};
+            u32 command[6] = {0};
             command[0] = constant.m_Id;
-            command[1] = Header(static_cast<u16>(floatIndexReg), 0xF, 3, true);
+            command[1] = PICA_COMMAND_HEADER_SEQUENCE(static_cast<u16>(floatIndexReg), 0xF, 3);
             command[2] = ((pValues[2] << 8) >> 24) | (pValues[3] << 8);
             command[3] = ((pValues[1] >> 8) & 0xFFFF) | (pValues[2] << 16);
             command[4] = (pValues[0] & 0x00FFFFFF) | (pValues[1] << 24);
@@ -441,7 +435,7 @@ u32 nw::gfx::ShaderBinaryInfo::GetCommonCommandSize() const
 u32 nw::gfx::ShaderBinaryInfo::BuildShaderProgramCommand(int vertexShaderIdx, int geometryShaderIdx, u32* pBuffer, u32 bufferSize) const
 {
     SafeBuffer buffer(pBuffer, bufferSize);
-    const u32 modeCommand[] = { geometryShaderIdx >= 0 ? 1u : 0u, Header(REG_VSH_COM_MODE, 0x1) };
+    const u32 modeCommand[] = { geometryShaderIdx >= 0 ? 1u : 0u, PICA_COMMAND_HEADER_MASK(REG_VSH_COM_MODE, 0x1) };
     buffer.Write(modeCommand, sizeof(modeCommand));
     BuildConstRegCommand(buffer, vertexShaderIdx);
     if (geometryShaderIdx >= 0) {

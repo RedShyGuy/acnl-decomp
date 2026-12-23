@@ -19,7 +19,7 @@ class BsReturnSaveMgr : public ::Base, public ::script::ITalkRecept
 {
 public:
     // the states (m_State; s_StateFuncs)
-    enum State : u8
+    enum State
     {
         STATE_KEEP = 0,       // the part of the storage data is kept
         STATE_LOAD = 1,       // the own save data is loaded, the kept parts are put back, it is saved (m_SaveStep)
@@ -34,9 +34,9 @@ public:
 
     BsReturnSaveMgr(); // 0x0028E850
     virtual ~BsReturnSaveMgr(); // slot 0x00 (deleting: slot 0x04)
-    oml::framework::Result Initialize() override; // 0x0028E6E8 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0028E7DC slot 0x18
-    oml::framework::Result Calc() override; // 0x0028E798 slot 0x24
+    oml::framework::Result Initialize(); // 0x0028E6E8 slot 0x0C
+    oml::framework::Result Finalize(); // 0x0028E7DC slot 0x18
+    oml::framework::Result Calc(); // 0x0028E798 slot 0x24
 
     void UpdateError(); // 0x0028E1EC
     void UpdateTransition(); // 0x0028E230

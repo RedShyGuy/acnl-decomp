@@ -19,8 +19,8 @@ public:
     // 0x002E9694
     // 0x002E9640 (deleting dtor)
     virtual ~SoundObjSymbolTree();
-    virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative) override; // 0x002E93C8 slot 0x08
-    virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative) override; // 0x002E93F0 slot 0x10
+    virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x002E93C8 slot 0x08
+    virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x002E93F0 slot 0x10
 
     void SetSize(u32 size, u32 level); // 0x002E9578
 

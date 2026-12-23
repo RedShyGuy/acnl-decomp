@@ -14,8 +14,8 @@ public:
     // 0x0024928C
     // 0x0024927C (deleting dtor)
     virtual ~SoundTv11Talk();
-    virtual void Start() override; // 0x00248748 slot 0x08
-    virtual void UpdateProgram(s32 frame) override; // 0x002487C8 slot 0x10
+    virtual void Start(); // 0x00248748 slot 0x08
+    virtual void UpdateProgram(s32 frame); // 0x002487C8 slot 0x10
     void SetScene(s8 scene, s8 variant); // 0x002491E4
 
     f32 m_Volume; // 0xE4 of the music

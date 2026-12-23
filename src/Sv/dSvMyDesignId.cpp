@@ -1,7 +1,7 @@
 #include "Sv/dSvMyDesign.h"
 #include "ftr/dFtrApi.h"
 
-#include <cstring>
+#include <string.h>
 #include "Ac/dAcFtrMannequin.h"
 #include "Item/dResLoader.h"
 #include "Other/dTextureImage.h"

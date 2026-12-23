@@ -16,7 +16,7 @@ public:
     virtual ~VersatileFlowTalkRecept(); // 0x00335E58 slot 0x00
     // 0x00335E34 slot 0x04 (deleting dtor)
     // the flow m_FlowName (file and label), if it is set
-    void SetupTalk() override; // 0x00335D68 slot 0x104
+    void SetupTalk(); // 0x00335D68 slot 0x104
 
     sead::FixedSafeString<32> m_FlowName; // 0x104
 };

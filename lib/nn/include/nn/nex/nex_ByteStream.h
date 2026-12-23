@@ -32,6 +32,16 @@ public:
     bool Append(const nn::nex::Time* pTime); // 0x00354D20 | fefates:bytes [tier B]
     // sets the size of the content (at most the room of the buffer)
     bool SetLength(unsigned int length); // 0x00354DA0 | fefates:bytes [tier B]
+    // (inline) skips size bytes; false if there are not that many
+    bool Skip(u32 size)
+    {
+        u32 position = m_Position + size;
+        if (position > m_pBuffer->m_ContentSize) {
+            return false;
+        }
+        m_Position = position;
+        return true;
+    }
     // (only a nop in the original that falls into Buffer::AppendData)
     bool AppendRaw(const unsigned char* pData, unsigned size); // 0x003CF8EC | mk7dlp:callgraph [tier A]
     nn::nex::ByteStream& operator<<(const bool& value); // 0x00354E58 | mk7dlp:bytes [tier A]
@@ -40,7 +50,7 @@ public:
     // (out of line per type; inline in some blobs: ExtractPrimitiveInline)
     // (noipa: GCC would clone it per caller)
     template <typename T>
-    DECOMP_NOIPA bool ExtractPrimitive(T* pValue)
+    bool ExtractPrimitive(T* pValue)
     {
         return ExtractPrimitiveInline(pValue);
     }

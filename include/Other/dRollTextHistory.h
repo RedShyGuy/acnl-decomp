@@ -13,5 +13,5 @@ public:
     static const u32 TEXT_LENGTH = 60;
 
     RollTextHistory(); // 0x002A27BC (name after the RTTI)
-    ~RollTextHistory() override; // 0x002A2868
+    ~RollTextHistory(); // 0x002A2868
 };

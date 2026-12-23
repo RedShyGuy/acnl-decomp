@@ -15,9 +15,9 @@ public:
     AcNpcBoardingDemoDollPlayer() : AcNpcDemoDollBase(&m_Model, &m_Recept), m_Recept(this) {}
     virtual ~AcNpcBoardingDemoDollPlayer(); // 0x00342ED0 slot 0x00
     // 0x00342E74 slot 0x04 (deleting dtor)
-    bool EndInitialize() override; // 0x00342CE4 slot 0x80
-    bool LoadModel() override; // 0x00342DAC slot 0x164
-    bool UnloadModel() override; // 0x00342E1C slot 0x168
+    bool EndInitialize(); // 0x00342CE4 slot 0x80
+    bool LoadModel(); // 0x00342DAC slot 0x164
+    bool UnloadModel(); // 0x00342E1C slot 0x168
 
     // the doll sits (at once when it is initialized already; ModuleEventDemo calls it)
     void Sit(); // 0x00342E28

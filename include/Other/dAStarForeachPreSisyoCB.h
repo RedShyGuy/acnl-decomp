@@ -14,7 +14,7 @@ class AStarForeachPreSisyoCB : public ::RoadSearchForeachNodeCB
 public:
     // (inline)
     explicit AStarForeachPreSisyoCB(RoadSearch<IRootLocateRelative>* search) : m_pSearch(search) {}
-    void Call(RoadSearchNode* node) override; // 0x0032D524 slot 0x00
+    void Call(RoadSearchNode* node); // 0x0032D524 slot 0x00
 
     RoadSearch<IRootLocateRelative>* m_pSearch; // 0x4
 };

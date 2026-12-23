@@ -57,7 +57,7 @@ bool AcNpcSpHonma::vf_0x4C(DemoActor* actor)
         return false;
     }
     // (in front of his desk)
-    if (__builtin_fabsf(other->x - self->x) > FdInfo::UNIT_WORLD_SIZE_ZF * 1.5f) {
+    if (__fabsf(other->x - self->x) > FdInfo::UNIT_WORLD_SIZE_ZF * 1.5f) {
         return false;
     }
     const f32 dz = other->z - self->z;

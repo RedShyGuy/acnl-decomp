@@ -11,8 +11,8 @@ template <typename T>
 class Vector3
 {
 public:
-    Vector3() = default;
-    constexpr Vector3(T x_, T y_, T z_) : x(x_), y(y_), z(z_) {}
+    Vector3() {}
+    Vector3(T x_, T y_, T z_) : x(x_), y(y_), z(z_) {}
 
     // the point at t between a (0) and b (1)
     template <typename T1>

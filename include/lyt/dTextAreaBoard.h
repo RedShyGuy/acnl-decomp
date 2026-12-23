@@ -25,7 +25,7 @@ public:
     ~BoardMessageText(); // 0x001AF198
     void Format(void* message, nw::lyt::TextBox** textBoxes, s32 lineNum, s32 lineNum2, bool isEditing); // 0x001AECF4
     // the word of a line (index beyond LINE_NUM: the first line)
-    DECOMP_NOINLINE script::IWord* GetLine(s32 index); // 0x0070BCF4
+    script::IWord* GetLine(s32 index); // 0x0070BCF4
 
     // the six text lines, the footer, the date and the two page numbers (as in TextAreaBoard::m_Lines; the constructor
     // points each word at its buffer)
@@ -58,22 +58,22 @@ public:
     }
     virtual ~TextAreaBoard(); // 0x00506BCC slot 0x00
     // 0x00506B48 slot 0x04 (deleting dtor)
-    void Calc(bool isAnimate) override; // 0x00505D50 slot 0x08
-    void Setup(ssys::ma::lyt::ArcResAccReader* arcReader, ssys::ma::lyt::ArcResAccReader* decorArcReader) override; // 0x005059B0 slot 0x10
-    bool GetIndexAtPosition(s32* index, const nn::math::VEC2* pos) override; // 0x0050569C slot 0x14
-    const char* GetLayoutName() override { return "board_paper_B"; } // 0x007478B8 slot 0x1C
+    void Calc(bool isAnimate); // 0x00505D50 slot 0x08
+    void Setup(ssys::ma::lyt::ArcResAccReader* arcReader, ssys::ma::lyt::ArcResAccReader* decorArcReader); // 0x005059B0 slot 0x10
+    bool GetIndexAtPosition(s32* index, const nn::math::VEC2* pos); // 0x0050569C slot 0x14
+    const char* GetLayoutName() { return "board_paper_B"; } // 0x007478B8 slot 0x1C
     // the first line at the top / at most the fifth
-    void vf_0x44() override; // 0x0050526C slot 0x44
-    void vf_0x48() override; // 0x0050554C slot 0x48
+    void vf_0x44(); // 0x0050526C slot 0x44
+    void vf_0x48(); // 0x0050554C slot 0x48
     // isShown: the text is stored in the message and the lines are formatted again; the line boxes are shown or not
-    void vf_0x58(bool isShown, bool isEditing) override; // 0x005055BC slot 0x58
+    void vf_0x58(bool isShown, bool isEditing); // 0x005055BC slot 0x58
 
     // the line boxes of the layout
-    DECOMP_NOINLINE void SetupTextBoxes(); // 0x005050BC
+    void SetupTextBoxes(); // 0x005050BC
     // the message into the lines of the boxes
-    DECOMP_NOINLINE void FormatLines(bool isEditing); // 0x005052DC
+    void FormatLines(bool isEditing); // 0x005052DC
     // the first line follows the cursor and the page follows the first line
-    DECOMP_NOINLINE void ScrollToCursorPage(); // 0x00505894
+    void ScrollToCursorPage(); // 0x00505894
     // the typed text into the message
     void StoreText(); // 0x00506AA8
     // (inline) line feeds are allowed until the last line is reached

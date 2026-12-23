@@ -354,7 +354,7 @@ const SoundDJPlayer::StartPosition* SoundDJPlayer::CalcStartPosition(u32 milliSe
 namespace {
 // the next song is taken from the queue
 template <typename T>
-DECOMP_ALWAYS_INLINE void NextSong(T* player, nw::snd::SequenceUserprocCallbackParam* param, u32 tick)
+inline void NextSong(T* player, nw::snd::SequenceUserprocCallbackParam* param, u32 tick)
 {
     player->m_BaseTick = tick;
     player->ResetTiming();
@@ -366,7 +366,7 @@ DECOMP_ALWAYS_INLINE void NextSong(T* player, nw::snd::SequenceUserprocCallbackP
 }
 
 template <typename T>
-DECOMP_ALWAYS_INLINE void TakeNextSong(T* player)
+inline void TakeNextSong(T* player)
 {
     player->m_Song = player->m_NextSong;
     player->m_Queue.m_Index++;
@@ -386,7 +386,7 @@ DECOMP_ALWAYS_INLINE void TakeNextSong(T* player)
 }
 
 template <typename T>
-DECOMP_ALWAYS_INLINE u32 NextHandleTick(T* player)
+inline u32 NextHandleTick(T* player)
 {
     player->m_HandleIndex = player->m_HandleIndex + 1;
     if (player->m_HandleIndex >= 2) {
@@ -951,7 +951,7 @@ f32 SoundDJPlayer::GetTempo()
 }
 
 // 0x001668A0 (name is ours)
-DECOMP_NOINLINE s32 GetClubLolDayKind()
+s32 GetClubLolDayKind()
 {
     const nn::fnd::DateTimeParameters date = time::GetSavedTime();
     if (date.dayOfWeek == nn::fnd::DAY_OF_WEEK_SUNDAY || date.dayOfWeek == nn::fnd::DAY_OF_WEEK_TUESDAY ||

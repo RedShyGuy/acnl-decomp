@@ -1,6 +1,6 @@
 #include "nw/gfx/gfx_Model.h"
 
-#include <cstring>
+#include <string.h>
 #include <new>
 
 #include "nw/gfx/gfx_AnimBinding.h"
@@ -62,7 +62,7 @@ u32 nw::gfx::Model::Initialize(os::IAllocator* pAllocator)
         } else {
             pActivator = MaterialActivator::Create(pAllocator);
         }
-        if (pActivator == nullptr) {
+        if (pActivator == NULL) {
             activatorResult |= RESULT_FAILURE_MASK;
         } else {
             m_MaterialActivator = GfxPtr<IMaterialActivator>(pActivator);
@@ -89,7 +89,7 @@ u32 nw::gfx::Model::CreateCallbacks(os::IAllocator* pAllocator)
         RenderCallbackList::Create(pAllocator, m_pDescription->isFixedSizeMemory, m_pDescription->maxCallbacks);
     m_pPostRenderCallbacks =
         RenderCallbackList::Create(pAllocator, m_pDescription->isFixedSizeMemory, m_pDescription->maxCallbacks);
-    if (m_pPreRenderCallbacks == nullptr || m_pPostRenderCallbacks == nullptr) {
+    if (m_pPreRenderCallbacks == NULL || m_pPostRenderCallbacks == NULL) {
         result |= RESULT_FAILURE_MASK;
     }
     return result;
@@ -106,7 +106,7 @@ u32 nw::gfx::Model::CreateMaterials(os::IAllocator* pAllocator)
             return result;
         }
         void* pBuffer = pAllocator->Alloc(count * sizeof(Material*), 4);
-        if (pBuffer == nullptr) {
+        if (pBuffer == NULL) {
             result |= RESULT_FAILURE_MASK;
         }
         if (result & RESULT_FAILURE_MASK) {
@@ -119,7 +119,7 @@ u32 nw::gfx::Model::CreateMaterials(os::IAllocator* pAllocator)
         const int bufferCount = m_BufferOption != 0 ? 1 : 0;
         for (int i = 0; i < count; ++i) {
             Material* pMaterial = Material::Create(resource.GetMaterial(i), bufferCount, this, pAllocator);
-            if (pMaterial == nullptr) {
+            if (pMaterial == NULL) {
                 result |= RESULT_FAILURE_MASK;
             }
             if (result & RESULT_FAILURE_MASK) {
@@ -132,7 +132,7 @@ u32 nw::gfx::Model::CreateMaterials(os::IAllocator* pAllocator)
         m_BufferOption = m_pDescription->pSharedMaterialModel->m_BufferOption;
         const int count = m_pDescription->pSharedMaterialModel->m_Materials.size();
         void* pBuffer = pAllocator->Alloc(count * sizeof(Material*), 4);
-        if (pBuffer == nullptr) {
+        if (pBuffer == NULL) {
             result |= RESULT_FAILURE_MASK;
         }
         if (result & RESULT_FAILURE_MASK) {
@@ -161,16 +161,16 @@ u32 nw::gfx::Model::CreateResMeshes(os::IAllocator* pAllocator)
 
     // the offsets to the copies, and the copies in one block
     ut::Offset* pMeshes = static_cast<ut::Offset*>(pAllocator->Alloc(count * sizeof(ut::Offset), 4));
-    if (pMeshes != nullptr) {
+    if (pMeshes != NULL) {
         for (int i = 0; i < count; ++i) {
-            pMeshes[i].Set(nullptr);
+            pMeshes[i].Set(NULL);
         }
     }
     res::ResMeshData* pCopies = static_cast<res::ResMeshData*>(pAllocator->Alloc(count * sizeof(res::ResMeshData), 4));
-    if (pMeshes == nullptr || pCopies == nullptr) {
-        if (pMeshes != nullptr) {
+    if (pMeshes == NULL || pCopies == NULL) {
+        if (pMeshes != NULL) {
             pAllocator->Free(pMeshes);
-        } else if (pCopies != nullptr) {
+        } else if (pCopies != NULL) {
             pAllocator->Free(pCopies);
         }
         result |= RESULT_FAILURE_MASK;
@@ -184,7 +184,7 @@ u32 nw::gfx::Model::CreateResMeshes(os::IAllocator* pAllocator)
         std::memcpy(pCopy, pOriginal, offsetof(res::ResMeshData, m_Unknown0x84));
         pCopy->owner.Set(GetResModel().ptr());
         pCopy->userDataCount = 0;
-        pCopy->userDataDic.Set(nullptr);
+        pCopy->userDataDic.Set(NULL);
         pCopy->name = static_cast<const res::ResMeshData*>(GetResModel().GetMesh(i))->name;
         pCopy->m_Unknown0x70 = static_cast<const res::ResMeshData*>(GetResModel().GetMesh(i))->m_Unknown0x70;
         pMeshes[i].Set(pCopy);
@@ -194,7 +194,7 @@ u32 nw::gfx::Model::CreateResMeshes(os::IAllocator* pAllocator)
 
     // the visibility of each mesh
     void* pBuffer = pAllocator->Alloc(count * sizeof(bool), 4);
-    if (pBuffer == nullptr) {
+    if (pBuffer == NULL) {
         result |= RESULT_FAILURE_MASK;
     }
     if (result & RESULT_FAILURE_MASK) {
@@ -259,7 +259,7 @@ u32 nw::gfx::Model::CreateAnimGroups(os::IAllocator* pAllocator)
 {
     u32 result = RESULT_SUCCESS;
     AnimBinding* pBinding = m_AnimBinding.Get();
-    if (pBinding == nullptr) {
+    if (pBinding == NULL) {
         return result;
     }
     res::ResModel resource = GetResModel();
@@ -277,18 +277,18 @@ u32 nw::gfx::Model::CreateAnimGroups(os::IAllocator* pAllocator)
         }
 
         void* pMemory = pAllocator->Alloc(sizeof(AnimGroup), 4);
-        AnimGroup* pAnimGroup = nullptr;
-        if (pMemory != nullptr) {
+        AnimGroup* pAnimGroup = NULL;
+        if (pMemory != NULL) {
             pAnimGroup = new (pMemory) AnimGroup(resAnimGroup, this, pAllocator);
             if (pAnimGroup->Initialize(true) & RESULT_FAILURE_MASK) {
-                if (pAnimGroup != nullptr) {
+                if (pAnimGroup != NULL) {
                     pAnimGroup->~AnimGroup();
                     pAnimGroup->GetAllocator()->Free(pAnimGroup);
                 }
-                pAnimGroup = nullptr;
+                pAnimGroup = NULL;
             }
         }
-        if (pAnimGroup == nullptr) {
+        if (pAnimGroup == NULL) {
             result |= RESULT_FAILURE_MASK;
         }
         if (result & RESULT_FAILURE_MASK) {
@@ -332,7 +332,7 @@ void nw::gfx::Model::BindVisibilityAnim(AnimGroup* pAnimGroup)
         switch (pMember->memberType) {
         case anim::res::ResAnimGroupMemberData::MEMBER_TYPE_MODEL: {
             // field 0: the visibility of the branch, 1: the one of the model
-            void* pValue = nullptr;
+            void* pValue = NULL;
             if (pMember->field == 1) {
                 pValue = &m_IsVisible;
             } else if (pMember->field == 0) {
@@ -384,7 +384,7 @@ void* nw::gfx::Model::GetAnimTargetObject(const anim::res::ResAnimGroupMember& m
         return GetMeshNodeVisibility(GetResModel().ptr()->meshNodeVisibilities.GetDic().GetIndex(name));
     }
     default:
-        return nullptr;
+        return NULL;
     }
 }
 
@@ -403,7 +403,7 @@ void nw::gfx::Model::GetMemorySizeForInitialize(os::MemorySizeCalculator* pSize,
     pSize->Add(meshNodeCount * sizeof(bool));
 
     // the materials
-    if (description.pSharedMaterialModel != nullptr) {
+    if (description.pSharedMaterialModel != NULL) {
         pSize->Add(description.pSharedMaterialModel->m_Materials.size() * sizeof(Material*));
     } else {
         const int bufferCount = description.bufferOption != 0 ? 1 : 0;
@@ -439,7 +439,7 @@ void nw::gfx::Model::GetMemorySizeForInitialize(os::MemorySizeCalculator* pSize,
     }
 
     // the material activator
-    if (description.pSharedMaterialModel == nullptr) {
+    if (description.pSharedMaterialModel == NULL) {
         pSize->Add(sizeof(MaterialActivator));
     }
 }
@@ -456,7 +456,7 @@ u32 nw::gfx::Model::CreateResMeshNodeVisibilities(os::IAllocator* pAllocator)
             return result;
         }
         void* pBuffer = pAllocator->Alloc(count * sizeof(res::ResMeshNodeVisibilityData), 4);
-        if (pBuffer == nullptr) {
+        if (pBuffer == NULL) {
             result |= RESULT_FAILURE_MASK;
         }
         if (result & RESULT_FAILURE_MASK) {
@@ -476,7 +476,7 @@ u32 nw::gfx::Model::CreateResMeshNodeVisibilities(os::IAllocator* pAllocator)
         res::ResMeshNodeVisibilityData* pShared = shared.begin();
         count = shared.size();
         {
-            ut::MoveArray<res::ResMeshNodeVisibilityData> visibilities(pShared, count, nullptr);
+            ut::MoveArray<res::ResMeshNodeVisibilityData> visibilities(pShared, count, NULL);
             m_MeshNodeVisibilities = visibilities;
         }
         m_MeshNodeVisibilities.m_pEnd = m_MeshNodeVisibilities.m_pBegin + count;
@@ -487,7 +487,7 @@ u32 nw::gfx::Model::CreateResMeshNodeVisibilities(os::IAllocator* pAllocator)
         return result;
     }
     void* pBuffer = pAllocator->Alloc(count * sizeof(bool), 4);
-    if (pBuffer == nullptr) {
+    if (pBuffer == NULL) {
         result |= RESULT_FAILURE_MASK;
     }
     if (result & RESULT_FAILURE_MASK) {
@@ -518,12 +518,12 @@ nw::gfx::Model* nw::gfx::Model::Create(SceneNode* pParent, res::ResSceneObject r
 {
     const res::ResModelData* pResource = res::DynamicCastData<res::ResModelData>(resource.ptr(), res::ResModelData::TYPE);
     void* pMemory = pAllocator->Alloc(sizeof(Model), 4);
-    Model* pModel = nullptr;
-    if (pMemory != nullptr) {
+    Model* pModel = NULL;
+    if (pMemory != NULL) {
         pModel = new (pMemory) Model(pAllocator, res::ResModel(pResource), description);
     }
     pModel->Initialize(pAllocator);
-    if (pParent != nullptr) {
+    if (pParent != NULL) {
         pParent->AttachChild(pModel);
     }
     return pModel;
@@ -535,38 +535,38 @@ nw::gfx::Model::~Model()
 {
     if (m_SharingFlags & SHARING_MESH_NODE_VISIBILITIES) {
         // the visibilities belong to the other model
-        m_MeshNodeVisibilities.m_pBegin = nullptr;
-        m_MeshNodeVisibilities.m_pEnd = nullptr;
+        m_MeshNodeVisibilities.m_pBegin = NULL;
+        m_MeshNodeVisibilities.m_pEnd = NULL;
         m_MeshNodeVisibilities.m_Capacity &= ut::MoveArray<res::ResMeshNodeVisibilityData>::KIND_MASK;
     }
     DestroyResMeshes(GetAllocator(), m_ResMeshes);
-    if (m_pPreRenderCallbacks != nullptr) {
+    if (m_pPreRenderCallbacks != NULL) {
         m_pPreRenderCallbacks->Destroy();
-        m_pPreRenderCallbacks = nullptr;
+        m_pPreRenderCallbacks = NULL;
     }
-    if (m_pPostRenderCallbacks != nullptr) {
+    if (m_pPostRenderCallbacks != NULL) {
         m_pPostRenderCallbacks->Destroy();
-        m_pPostRenderCallbacks = nullptr;
+        m_pPostRenderCallbacks = NULL;
     }
     if (!(m_SharingFlags & SHARING_MATERIALS)) {
         for (Material** ppMaterial = m_Materials.begin(); ppMaterial != m_Materials.end(); ++ppMaterial) {
-            if (*ppMaterial != nullptr) {
+            if (*ppMaterial != NULL) {
                 (*ppMaterial)->~Material();
                 (*ppMaterial)->GetAllocator()->Free(*ppMaterial);
-                *ppMaterial = nullptr;
+                *ppMaterial = NULL;
             }
         }
         m_Materials.clear();
     }
-    if (m_pMaterialAnimGroup != nullptr) {
+    if (m_pMaterialAnimGroup != NULL) {
         m_pMaterialAnimGroup->~AnimGroup();
         m_pMaterialAnimGroup->GetAllocator()->Free(m_pMaterialAnimGroup);
-        m_pMaterialAnimGroup = nullptr;
+        m_pMaterialAnimGroup = NULL;
     }
-    if (m_pVisibilityAnimGroup != nullptr) {
+    if (m_pVisibilityAnimGroup != NULL) {
         m_pVisibilityAnimGroup->~AnimGroup();
         m_pVisibilityAnimGroup->GetAllocator()->Free(m_pVisibilityAnimGroup);
-        m_pVisibilityAnimGroup = nullptr;
+        m_pVisibilityAnimGroup = NULL;
     }
 }
 

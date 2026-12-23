@@ -90,8 +90,8 @@ public:
     // three more models of a slot (the slingshot; a struct of its own: ARMCC builds the array with its constructor)
     struct SubModels
     {
-        DECOMP_EMIT_COPY SubModels() {} // 0x006C2190
-        DECOMP_EMIT_COPY ~SubModels() {} // 0x006C21A4
+        SubModels() {} // 0x006C2190
+        ~SubModels() {} // 0x006C21A4
 
         g3d::SkeletalModel m_Models[3]; // 0x0
     };
@@ -99,7 +99,7 @@ public:
     // the state of the sound of a slot (a struct of its own: ARMCC builds it with a constructor copy)
     struct SoundState
     {
-        DECOMP_EMIT_COPY SoundState() { m_Raw = 0; } // 0x00151B64
+        SoundState() { m_Raw = 0; } // 0x00151B64
 
         union {
             u8 m_Raw;
@@ -114,11 +114,11 @@ public:
     ToolBank(); // 0x006C3E48
     virtual ~ToolBank(); // 0x006C43A8 slot 0x00
 
-    virtual void OnRequest(const Keyword& keyword, u32 slot) override; // 0x006C1CB4 slot 0x0C
-    virtual bool LoadResource(const Keyword& keyword, u32 slot) override; // 0x006BF4A0 slot 0x10
-    virtual s32 LoadResourceSplit(const Keyword& keyword, u32 slot) override; // 0x006C1A08 slot 0x14
-    virtual bool Initialize(const Keyword& keyword, u32 slot, bool isReady) override; // 0x006BFD24 slot 0x18
-    virtual bool Finalize(const Keyword& keyword, u32 slot) override; // 0x006C0D04 slot 0x1C
+    virtual void OnRequest(const Keyword& keyword, u32 slot); // 0x006C1CB4 slot 0x0C
+    virtual bool LoadResource(const Keyword& keyword, u32 slot); // 0x006BF4A0 slot 0x10
+    virtual s32 LoadResourceSplit(const Keyword& keyword, u32 slot); // 0x006C1A08 slot 0x14
+    virtual bool Initialize(const Keyword& keyword, u32 slot, bool isReady); // 0x006BFD24 slot 0x18
+    virtual bool Finalize(const Keyword& keyword, u32 slot); // 0x006C0D04 slot 0x1C
 
     // the speed of the animations of the shown slot (morph and material animation)
     void SetAnimSpeed(f32 speed); // 0x006BEF04
@@ -250,7 +250,7 @@ public:
     // the world position of bone of the shown model (isCurved: in the curved world; false: no bone or model)
     bool GetBonePosition(nn::math::VEC3* out, s32 bone, bool isCurved) const; // 0x0076F254
     // the world matrix of bone of the shown model (false: no bone or model)
-    DECOMP_NOINLINE bool GetBoneMatrix(nn::math::MTX34* out, s32 bone) const; // 0x0076F218
+    bool GetBoneMatrix(nn::math::MTX34* out, s32 bone) const; // 0x0076F218
     // position in the space of the shown model (isCurved: in the curved world; false: no model)
     bool TransformByModel(nn::math::VEC3* out, const nn::math::VEC3* position, bool isCurved) const; // 0x0076F2F4
     // position in the space of the bone named bone of the shown model (isCurved: in the curved world; false: no model or

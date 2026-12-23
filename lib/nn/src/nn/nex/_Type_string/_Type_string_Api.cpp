@@ -14,7 +14,7 @@ u32 _Type_string::s_ExtractMode = 2;
 void nn::nex::_Type_string::Add(nn::nex::Message* pMessage, const nn::nex::String& string)
 {
     const wchar_t* pString = string.m_pString;
-    if (pString == nullptr) {
+    if (pString == NULL) {
         u16 size = 0;
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&size), sizeof(size));
         return;

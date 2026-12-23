@@ -1,6 +1,6 @@
 #include "Other/dMapIcon.h"
 
-#include <cstdio>
+#include <stdio.h>
 
 #include "demo/demo_Api.h"
 #include "nw/lyt/lyt_Pane.h"

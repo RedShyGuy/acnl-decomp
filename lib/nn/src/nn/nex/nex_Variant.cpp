@@ -116,7 +116,7 @@ s64 nn::nex::Variant::GetInt64Value() const
 // 0x0072E540 | fefates:bytes [tier B]
 double nn::nex::Variant::GetDoubleValue() const
 {
-    return m_Type == TYPE_DOUBLE ? m_Double : 0.0;
+    return m_Type != TYPE_DOUBLE ? 0.0 : m_Double;
 }
 
 // 0x0072E560 | fefates:bytes [tier B]

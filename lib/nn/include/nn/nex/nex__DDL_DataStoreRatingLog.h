@@ -15,11 +15,11 @@ class _DDL_DataStoreRatingLog : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_DataStoreRatingLog() : m_StructureVersion(0) {}
-    virtual ~_DDL_DataStoreRatingLog(); // 0x003B1BCC slot 0x00
-    // 0x003B1BBC slot 0x04 (deleting dtor)
+    // 0x003B1BBC (deleting dtor)
+    virtual ~_DDL_DataStoreRatingLog() {} // 0x003B1BCC slot 0x00
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreRatingLog& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreRatingLog& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
@@ -35,7 +35,7 @@ public:
         }
     }
     // (inline)
-    static DECOMP_NOINLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreRatingLog* pData); // 0x003B1A68
+    static void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreRatingLog* pData); // 0x003B1A68
 
     u8 m_StructureVersion; // 0x04
     bool m_IsRated; // 0x05

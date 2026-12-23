@@ -29,13 +29,13 @@ namespace {
 const s32 TIME_WARNING_SECONDS = 30;
 
 // the hide-and-seek tour (ModuleTour)
-DECOMP_ALWAYS_INLINE bool IsHideAndSeek(const TourData* data)
+inline bool IsHideAndSeek(const TourData* data)
 {
     return GetTourType(data->m_Tour) == isfactory::TOUR_TYPE_HIDE_AND_SEEK;
 }
 
 // the timer of the tour runs
-DECOMP_ALWAYS_INLINE bool IsTourTimerRunning()
+inline bool IsTourTimerRunning()
 {
     return BsTimeBelWindow::s_State.mode == BsTimeBelWindow::MODE_TOUR && !BsTimeBelWindow::s_State.isEnded;
 }

@@ -15,7 +15,7 @@ nn::Result nn::pia::common::SignatureSetting::Set(nn::pia::common::SignatureSett
     switch (mode) {
     case MODE_NONE:
         m_Mode = mode;
-        m_pKey = nullptr;
+        m_pKey = NULL;
         m_KeySize = 0;
         return nn::Result();
     case MODE_HMAC_MD5:
@@ -36,15 +36,9 @@ nn::pia::common::SignatureSetting::SignatureSetting(Mode mode, const void* pKey,
 {
     if (Set(mode, pKey, keySize).IsFailure()) {
         m_Mode = MODE_NONE;
-        m_pKey = nullptr;
+        m_pKey = NULL;
         m_KeySize = 0;
     }
-}
-
-// 0x00731AF8 (name after StepSequenceJob::Trace)
-void nn::pia::common::SignatureSetting::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace common

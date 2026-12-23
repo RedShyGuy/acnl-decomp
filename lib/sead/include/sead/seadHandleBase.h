@@ -11,7 +11,7 @@ class FileDevice;
 class HandleBase
 {
 public:
-    HandleBase() : mDevice(nullptr), mOriginalDevice(nullptr)
+    HandleBase() : mDevice(NULL), mOriginalDevice(NULL)
     {
         for (s32 i = 0; i < 8; i++) {
             mHandleBuffer[i] = 0;

@@ -14,7 +14,7 @@
 #include "field/field_Extern.h"
 #include "stage/stage_Extern.h"
 #include "weather/weather_Api.h"
-#include <cstring>
+#include <string.h>
 
 // The tables of the structures (STRUCTURE_NUM entries each)
 
@@ -162,7 +162,7 @@ const u8 g_TownHallStructures[4] = {
 namespace {
 
 // (inline) the first of the structures that the village book has (STRUCTURE_EMPTY_SPACE: none)
-DECOMP_ALWAYS_INLINE u8 FindVillageStructure(const u8* structures)
+inline u8 FindVillageStructure(const u8* structures)
 {
     AddressBook* book = GetAddressBook(ADDRESS_BOOK_VILLAGE);
     for (u32 i = 0; i < 4; i++) {
@@ -202,7 +202,7 @@ bool IsStructurePlaced(u8 structure)
 }
 
 // 0x00527BD4
-DECOMP_NOINLINE bool FindStructureUnit(s32* x, s32* z, u8 structure)
+bool FindStructureUnit(s32* x, s32* z, u8 structure)
 {
     for (u32 i = 0; i < ADDRESS_BOOK_NUM; i++) {
         AddressBook* book = GetAddressBook(static_cast<u8>(i));
@@ -287,14 +287,14 @@ bool IsBridgeStructure(u32 structure)
 }
 
 // 0x006CD4A8
-DECOMP_NOINLINE bool IsTownHallStructure(u8 structure)
+bool IsTownHallStructure(u8 structure)
 {
     return structure == STRUCTURE_TOWN_HALL_CLASSIC || structure == STRUCTURE_TOWN_HALL_ZEN ||
            structure == STRUCTURE_TOWN_HALL_FAIRY_TALE || structure == STRUCTURE_TOWN_HALL_MODERN;
 }
 
 // 0x006CD4CC
-DECOMP_NOINLINE bool IsStationStructure(u8 structure)
+bool IsStationStructure(u8 structure)
 {
     return structure == STRUCTURE_STATION_CLASSIC || structure == STRUCTURE_STATION_ZEN ||
            structure == STRUCTURE_STATION_FAIRY_TALE || structure == STRUCTURE_STATION_MODERN;

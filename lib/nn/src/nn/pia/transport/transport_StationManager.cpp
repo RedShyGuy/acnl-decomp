@@ -29,7 +29,7 @@ nn::pia::transport::Station* nn::pia::transport::StationManager::GetStation(nn::
             }
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x0044F6E4 | fefates:bytes [tier B]
@@ -46,7 +46,7 @@ nn::pia::transport::Station* nn::pia::transport::StationManager::GetStation(cons
             return *it;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x0044F7BC | fefates:bytes [tier B]
@@ -57,7 +57,7 @@ nn::Result nn::pia::transport::StationManager::Initialize(nn::pia::transport::Ne
     }
     u32 size = stationNum * sizeof(common::ObjList<Station>::Node);
     u8* pBuffer = static_cast<u8*>(pead::AllocMemory(size, common::HeapManager::GetHeap()));
-    if (pBuffer != nullptr) {
+    if (pBuffer != NULL) {
         for (u32 i = 0; i < size; i++) {
             ::new (&pBuffer[i]) u8();
         }
@@ -70,8 +70,8 @@ nn::Result nn::pia::transport::StationManager::Initialize(nn::pia::transport::Ne
     for (u32 i = 0; i < stationNum; i++) {
         m_StationList.PushBackNew()->Initialize(pFactory);
     }
-    for (common::ObjList<Station>::Node* node = m_StationList.Begin(); node != m_StationList.End(); node = m_StationList.Advance(node)) {
-        m_FreeStations.PushBack(&node->m_Value);
+    for (common::ObjList<Station>::Iterator it = m_StationList.Begin(); it != m_StationList.End(); ++it) {
+        m_FreeStations.PushBack(&*it);
     }
     return nn::Result();
 }
@@ -79,8 +79,8 @@ nn::Result nn::pia::transport::StationManager::Initialize(nn::pia::transport::Ne
 // 0x0044F980 | fefates:bytes [tier B]
 nn::pia::transport::Station* nn::pia::transport::StationManager::CreateStation()
 {
-    if (m_StationList.m_pBuffer == nullptr || m_FreeStations.GetNum() == 0 || m_ActiveStations.IsFull()) {
-        return nullptr;
+    if (m_StationList.m_pBuffer == NULL || m_FreeStations.GetNum() == 0 || m_ActiveStations.IsFull()) {
+        return NULL;
     }
     Station** it = &m_FreeStations.Back();
     Station* pStation = *it;
@@ -98,7 +98,7 @@ nn::Result nn::pia::transport::StationManager::CreateInstance()
     if (!IsInSetupMode()) {
         return common::RESULT_INVALID_STATE;
     }
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return common::RESULT_ALREADY_EXISTS;
     }
     s_pInstance = new StationManager();
@@ -124,24 +124,24 @@ void nn::pia::transport::StationManager::DestroyStation(nn::pia::transport::Stat
     m_ActiveStations.Erase(it);
     m_FreeStations.PushBack(pStation);
     if (m_pLocalStation == pStation) {
-        m_pLocalStation = nullptr;
+        m_pLocalStation = NULL;
     }
 }
 
 // 0x0044FBD4 | fefates:bytes [tier B]
 void nn::pia::transport::StationManager::DestroyInstance()
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         delete s_pInstance;
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
 }
 
 // 0x0044FC28 | fefates:bytes [tier B]
 nn::pia::transport::Station* nn::pia::transport::StationManager::CreateLocalStation()
 {
-    if (m_pLocalStation != nullptr) {
-        return nullptr;
+    if (m_pLocalStation != NULL) {
+        return NULL;
     }
     m_pLocalStation = CreateStation();
     return m_pLocalStation;
@@ -150,24 +150,24 @@ nn::pia::transport::Station* nn::pia::transport::StationManager::CreateLocalStat
 // 0x0044FCE4 | fefates:bytes [tier B]
 void nn::pia::transport::StationManager::Finalize()
 {
-    if (m_StationList.m_pBuffer != nullptr) {
-        for (common::ObjList<Station>::Node* node = m_StationList.Begin(); node != m_StationList.End(); node = m_StationList.Advance(node)) {
-            node->m_Value.Finalize();
+    if (m_StationList.m_pBuffer != NULL) {
+        for (common::ObjList<Station>::Iterator it = m_StationList.Begin(); it != m_StationList.End(); ++it) {
+            it->Finalize();
         }
         while (Station* pStation = m_StationList.Back()) {
             pStation->~Station();
             m_StationList.Erase(pStation);
         }
     }
-    if (m_pBuffer != nullptr) {
+    if (m_pBuffer != NULL) {
         pead::GetMemoryBlockInfo(m_pBuffer);
         pead::FreeMemory(m_pBuffer);
-        m_pBuffer = nullptr;
+        m_pBuffer = NULL;
     }
 }
 
 // 0x0044FDAC | fefates:bytes [tier B]
-nn::pia::transport::StationManager::StationManager() : m_pBuffer(nullptr), m_pLocalStation(nullptr), m_Unknown0xA8(STATION_INDEX_UNIDENTIFIED)
+nn::pia::transport::StationManager::StationManager() : m_pBuffer(NULL), m_pLocalStation(NULL), m_Unknown0xA8(STATION_INDEX_UNIDENTIFIED)
 {
 }
 
@@ -181,13 +181,7 @@ nn::pia::transport::Station* nn::pia::transport::StationManager::GetStation(nn::
             }
         }
     }
-    return nullptr;
-}
-
-// 0x00735194 | libgarden [tier A]
-nn::Result nn::pia::transport::StationManager::GetStationAddress(nn::pia::common::StationAddress* pAddress, nn::pia::StationId stationId) const
-{
-    return GetStationAddress(pAddress, Conv2StationIndex(stationId));
+    return NULL;
 }
 
 // 0x007351C0 | fefates:bytes [tier B]
@@ -197,7 +191,7 @@ nn::Result nn::pia::transport::StationManager::GetStationAddress(nn::pia::common
         return common::RESULT_INVALID_ARGUMENT;
     }
     const Station* pStation = GetStation(stationIndex);
-    if (pStation == nullptr) {
+    if (pStation == NULL) {
         return common::RESULT_NOT_FOUND;
     }
     *pAddress = pStation->m_StationAddress;
@@ -214,16 +208,10 @@ u32 nn::pia::transport::StationManager::GetParticipatingStationBitmap(bool inclu
             bitmap |= 1 << pStation->m_StationIndex;
         }
     }
-    if (!includeLocal && m_pLocalStation != nullptr && m_pLocalStation->m_StationIndex <= STATION_INDEX_MAX) {
+    if (!includeLocal && m_pLocalStation != NULL && m_pLocalStation->m_StationIndex <= STATION_INDEX_MAX) {
         bitmap &= ~(1 << m_pLocalStation->m_StationIndex);
     }
     return bitmap;
-}
-
-// 0x007352E4
-void nn::pia::transport::StationManager::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace transport

@@ -79,20 +79,20 @@ public:
     Passport(); // 0x006B12FC (name after the RTTI)
     // 0x006B1634 (deleting dtor)
     // 0x006B1644 (thunk)
-    ~Passport() override; // 0x006B164C slot 0x00
+    ~Passport(); // 0x006B164C slot 0x00
 
-    void StartIn() override; // 0x006B068C slot 0x0C
+    void StartIn(); // 0x006B068C slot 0x0C
     // 0x00776CA0 (thunk)
-    bool IsInDone() const override; // 0x00767CB0 slot 0x10
-    void StartOut() override; // 0x006B06C4 slot 0x14
+    bool IsInDone() const; // 0x00767CB0 slot 0x10
+    void StartOut(); // 0x006B06C4 slot 0x14
     // 0x00776D28 (thunk)
-    bool IsOutDone() const override; // 0x00767D34 slot 0x18
+    bool IsOutDone() const; // 0x00767D34 slot 0x18
     // 0x006B06DC (thunk)
-    bool Setup() override; // 0x006B06E4 slot 0x1C
-    void Update() override; // 0x006B1030 slot 0x20
-    void Draw() override; // 0x006B05F0 slot 0x24
+    bool Setup(); // 0x006B06E4 slot 0x1C
+    void Update(); // 0x006B1030 slot 0x20
+    void Draw(); // 0x006B05F0 slot 0x24
     // 0x006B111C (thunk)
-    bool Finalize() override; // 0x006B1124 slot 0x28
+    bool Finalize(); // 0x006B1124 slot 0x28
 
     // the archives are read (true: both)
     bool ReadArchive(); // 0x006B0FC8
@@ -102,7 +102,7 @@ public:
     // ButtonActionControl::ResetSelectAll and falls into it)
     void ResetCommentControl(); // 0x002F7304
     // (copy for the variants of the menu) a badge is under the cursor
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsBadgeSelected() const { return m_BadgeCursor != BADGE_NUM + 1; } // 0x00767C94
+    bool IsBadgeSelected() const { return m_BadgeCursor != BADGE_NUM + 1; } // 0x00767C94
     // the profile side for the photo of the passport (smaller, other layer)
     void SetPhotoMode(); // 0x006B12B0
 

@@ -40,20 +40,3 @@ ASSERT_SIZE(BandwidthCounterMap, 0x28);
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// (operator[] has the insert of this instance inline)
-template <>
-inline nn::nex::BandwidthCounterMap::IOBandwidthCounter*& map<u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*, less<u32>, nn::nex::MemAllocator<pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*> > >::operator[](const u32& key)
-{
-    return IndexInline(key);
-}
-} // namespace std
-
-namespace __rw {
-// (the original calls erase(first, last) of this instance out of line; defined in nex_BandwidthCounterMap.cpp)
-template <>
-DECOMP_NOINLINE __rb_tree<u32, std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*>, __select1st<std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*>, u32>,
-                          std::less<u32>, nn::nex::MemAllocator<std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*> > >::iterator
-__rb_tree<u32, std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*>, __select1st<std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*>, u32>,
-          std::less<u32>, nn::nex::MemAllocator<std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*> > >::erase(iterator first, iterator last);
-} // namespace __rw

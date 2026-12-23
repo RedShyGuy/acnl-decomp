@@ -20,8 +20,8 @@ public:
     virtual ~ObjectScale(); // 0x00593138 slot 0x00
     // 0x005930F4 (deleting dtor)
     // the cylinder of a hole leaves the collision world, then ObjectBase::Finalize
-    void Finalize() override; // 0x00591594 slot 0x14
-    s32 Execute() override; // 0x0059302C slot 0x20
+    void Finalize(); // 0x00591594 slot 0x14
+    s32 Execute(); // 0x0059302C slot 0x20
 
     bgcheck::DynamicCylinder m_Cylinder;    // 0x124 (holes)
     u8 m_Frame;                             // 0x150

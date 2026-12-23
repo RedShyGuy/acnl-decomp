@@ -24,8 +24,8 @@ nw::gfx::res::ResCameraViewUpdater nw::gfx::RotateViewUpdater::GetResource()
 nw::gfx::RotateViewUpdater* nw::gfx::RotateViewUpdater::Create(os::IAllocator* pAllocator, res::ResRotateViewUpdater resource)
 {
     void* pMemory = pAllocator->Alloc(sizeof(RotateViewUpdater), 4);
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     return new (pMemory) RotateViewUpdater(pAllocator, false, resource.ptr());
 }
@@ -85,7 +85,7 @@ void nw::gfx::RotateViewUpdater::Update(nn::math::MTX34* pView, const nn::math::
 // 0x0049E964 (deleting dtor)
 nw::gfx::RotateViewUpdater::~RotateViewUpdater()
 {
-    if (m_IsResourceOwner && m_pResource != nullptr) {
+    if (m_IsResourceOwner && m_pResource != NULL) {
         GetAllocator()->Free(m_pResource);
     }
 }

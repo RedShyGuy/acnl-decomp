@@ -14,12 +14,7 @@ struct MakeUnsigned<char>
 template <>
 struct MakeUnsigned<wchar_t>
 {
-    typedef unsigned int Type;
-};
-template <>
-struct MakeUnsigned<char16_t>
-{
-    typedef char16_t Type;
+    typedef unsigned short Type;
 };
 // Instantiations found in the binary:
 //   sead::SafeStringBase<char>  typeinfo 0x008D1758  vtable 0x0090591C
@@ -127,7 +122,7 @@ public:
     }
     // < 0, 0 or > 0 as the string comes before, equals or comes after str (out-of-line copy 0x008283DC, called by Lyle's
     // talk; inline in demo::Order::IsBefore; name is ours)
-    DECOMP_NOINLINE s32 compare(const SafeStringBase& str) const
+    s32 compare(const SafeStringBase& str) const
     {
         const T* a = getCString();
         const T* b = str.getCString();
@@ -155,7 +150,7 @@ public:
         return 0;
     }
     // like compare, but only the first n characters at most (out-of-line copy 0x008285E4; name is ours)
-    DECOMP_NOINLINE s32 compare(const SafeStringBase& str, s32 n) const
+    s32 compare(const SafeStringBase& str, s32 n) const
     {
         const T* a = getCString();
         const T* b = str.getCString();
@@ -207,7 +202,7 @@ public:
         return true;
     }
     // the string from index on (the empty string if index lies outside)
-    DECOMP_NOINLINE SafeStringBase getPart(s32 index) const
+    SafeStringBase getPart(s32 index) const
     {
         s32 length = getLength();
         if (index < 0 || index > length) {
@@ -216,7 +211,7 @@ public:
         return SafeStringBase(mStringTop + index);
     }
     // the position of the first occurrence of str, -1 if there is none
-    DECOMP_NOINLINE s32 findIndex(const SafeStringBase& str) const
+    s32 findIndex(const SafeStringBase& str) const
     {
         s32 length = getLength();
         s32 strLength = str.getLength();
@@ -228,7 +223,7 @@ public:
         return -1;
     }
     // whether str occurs in the string (out-of-line copy 0x008284C8, called by the talk of the villagers; name is ours)
-    DECOMP_NOINLINE bool include(const SafeStringBase& str) const
+    bool include(const SafeStringBase& str) const
     {
         s32 length = getLength();
         s32 strLength = str.getLength();

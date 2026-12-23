@@ -94,7 +94,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::JoinJointS
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     session::Session* pSession = session::Session::s_pInstance;
@@ -113,7 +113,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::WaitNotifi
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (IsCancelRequested()) {
@@ -147,11 +147,11 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::WaitJoinMa
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     session::Session* pSession = session::Session::s_pInstance;
-    if (pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex]->IsJoinCompleted(&m_JointSessionId, nullptr, nullptr)) {
+    if (pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex]->IsJoinCompleted(&m_JointSessionId, NULL, NULL)) {
         if (m_CallContext.m_State == common::CallContext::STATE_CALL_FAILURE) {
             m_Result = m_CallContext.m_Result;
             SetStep(&NexMatchJoinSessionJob::LeaveMatchmakeSession, "NexMatchJoinSessionJob::LeaveMatchmakeSession");
@@ -175,7 +175,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::WaitStartN
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (IsCancelRequested()) {
@@ -200,7 +200,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::WaitStartN
         if (result == common::RESULT_NOT_IN_SESSION) {
             SetSessionDisconnectState(3);
             m_Result = common::RESULT_NOT_IN_SESSION;
-            SetStep(&JoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
+            SetStep(&NexMatchJoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
             return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
         }
         m_Result = result;
@@ -215,12 +215,12 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::JoinMatchm
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (IsCancelRequested()) {
         m_Result = common::RESULT_CANCELED;
-        SetStep(&JoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
+        SetStep(&NexMatchJoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
     m_OwnerPrincipalId = 0;
@@ -243,12 +243,12 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::WaitJoinJo
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     session::Session* pSession = session::Session::s_pInstance;
     u32 jointSessionId;
-    if (pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex == 0 ? 1 : 0]->IsJoinCompleted(&jointSessionId, nullptr, nullptr)) {
+    if (pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex == 0 ? 1 : 0]->IsJoinCompleted(&jointSessionId, NULL, NULL)) {
         if (m_CallContext.m_State == common::CallContext::STATE_CALL_FAILURE) {
             if (m_CallContext.m_Result == common::RESULT_MATCHMAKE_SESSION_GONE) {
                 // only the session itself
@@ -283,7 +283,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::LeaveMatch
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     // the other (buffer) matchmake session first
@@ -305,7 +305,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::LeaveMatch
     }
     // the sessions that the notifications still know
     NexMatchMeshLayerController* pController = GetController();
-    if (pController != nullptr) {
+    if (pController != NULL) {
         for (u32 i = 0; i < pController->GetSessionEntryNum(); i++) {
             u32 sessionId = pController->GetSessionId(i);
             if (sessionId == 0) {
@@ -347,7 +347,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::LeaveMatch
         pSession = session::Session::s_pInstance;
         pSession->m_SessionIds[pSession->m_CurrentIndex] = 0;
     }
-    SetStep(&JoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
+    SetStep(&NexMatchJoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
@@ -462,7 +462,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::GetStation
     if (result.IsFailure()) {
         if (result == common::RESULT_NOT_IN_SESSION || result == common::RESULT_UNREGISTER_FAILED) {
             m_pCallContext->SignalFailure(result);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
             SetJoinTimeToMonitoringContent();
             return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
         }
@@ -477,7 +477,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::GetStation
 // 0x00402F6C
 nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::vf_0x40()
 {
-    SetStep(&JoinSessionJob::CompleteFailure, "NexMatchJoinSessionJob::CompleteFailure");
+    SetStep(&NexMatchJoinSessionJob::CompleteFailure, "NexMatchJoinSessionJob::CompleteFailure");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
@@ -493,7 +493,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::LeaveJoine
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (m_JoinedSessionNum == 0) {
@@ -508,7 +508,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::LeaveJoine
     if (result.IsFailure()) {
         if (result == common::RESULT_UNREGISTER_FAILED) {
             m_Result = result;
-            SetStep(&JoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
+            SetStep(&NexMatchJoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
             return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
         }
         // the next one
@@ -579,7 +579,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::WaitGetSta
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     session::Session* pSession = session::Session::s_pInstance;
@@ -613,7 +613,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::WaitGetJoi
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     session::Session* pSession = session::Session::s_pInstance;
@@ -621,7 +621,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::WaitGetJoi
     if (pMatchmakeSession->IsGetJoinedSessionsCompleted(JOINED_SESSION_NUM_MAX, m_JoinedSessionIds, &m_JoinedSessionNum)) {
         if (m_CallContext.m_State == common::CallContext::STATE_CALL_FAILURE) {
             m_Result = m_CallContext.m_Result;
-            SetStep(&JoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
+            SetStep(&NexMatchJoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
             return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
         }
         if (m_CallContext.m_State == common::CallContext::STATE_CALL_SUCCESS) {
@@ -638,7 +638,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::WaitLeaveB
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     session::Session* pSession = session::Session::s_pInstance;
@@ -662,7 +662,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::WaitLeaveJ
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     session::Session* pSession = session::Session::s_pInstance;
@@ -688,7 +688,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::WaitLeaveC
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     session::Session* pSession = session::Session::s_pInstance;
@@ -712,7 +712,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::WaitChange
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (m_pCallContext->m_State == common::CallContext::STATE_CALL_CANCEL) {
@@ -758,12 +758,6 @@ nn::pia::inet::NexMatchJoinSessionJob::NexMatchJoinSessionJob() : m_OwnerChangeD
 // 0x004320C8
 // 0x00403E08 (deleting dtor)
 nn::pia::inet::NexMatchJoinSessionJob::~NexMatchJoinSessionJob()
-{
-    // empty (in the original too)
-}
-
-// 0x0072F1D4
-void nn::pia::inet::NexMatchJoinSessionJob::Trace(u64) const
 {
     // empty (in the original too)
 }

@@ -31,9 +31,9 @@ struct VEC3 : public VEC3_
     }
 
     // (the copies in the shared area are called by the collision code of the game)
-    DECOMP_EMIT_COPY VEC3 operator+(const VEC3& v) const { VEC3 r = { x + v.x, y + v.y, z + v.z }; return r; } // 0x00750ECC
-    DECOMP_EMIT_COPY VEC3 operator-(const VEC3& v) const { VEC3 r = { x - v.x, y - v.y, z - v.z }; return r; } // 0x00750E74
-    DECOMP_EMIT_COPY VEC3 operator*(f32 f) const { VEC3 r = { x * f, y * f, z * f }; return r; } // 0x00750EA4
+    VEC3 operator+(const VEC3& v) const { return VEC3(x + v.x, y + v.y, z + v.z); } // 0x00750ECC
+    VEC3 operator-(const VEC3& v) const { return VEC3(x - v.x, y - v.y, z - v.z); } // 0x00750E74
+    VEC3 operator*(f32 f) const { return VEC3(x * f, y * f, z * f); } // 0x00750EA4
     // (inline: the components are added one after the other, e.g. AcInsectFieldSwim::CanSwim)
     VEC3& operator+=(const VEC3_& v)
     {

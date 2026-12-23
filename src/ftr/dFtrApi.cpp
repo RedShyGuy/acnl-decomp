@@ -1,7 +1,7 @@
 #include "ftr/dFtrApi.h"
 
-#include <cmath>
-#include <cstring>
+#include <math.h>
+#include <string.h>
 #include "Ac/dAcFtr.h"
 #include "Ac/dAcFtrAudio.h"
 #include "Ac/dAcFtrBed.h"
@@ -119,7 +119,7 @@ const s32 s_Neighbours[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
 // the stages whose furniture the player can touch and move: the houses, the own showroom, the train station and the
 // Museum shop (not as a screen), the fossil dig huts and the Scavenger huts of the tours, the camping car
-DECOMP_ALWAYS_INLINE bool IsFtrStage()
+inline bool IsFtrStage()
 {
     stage::Name stage = stage::GetCurrent();
     if (stage::IsKind(stage::KIND_PLAYER_HOUSE, stage) || stage::IsKind(stage::KIND_NPC_HOUSE, stage) ||
@@ -144,7 +144,7 @@ DECOMP_ALWAYS_INLINE bool IsFtrStage()
 }
 
 // the furniture actor can be switched from the entry (not one of AcFtr::IsRoomParamFlag3 from a side)
-DECOMP_ALWAYS_INLINE bool CanSwitchFrom(AcFtr* ftr, const Touch::Entry* entry)
+inline bool CanSwitchFrom(AcFtr* ftr, const Touch::Entry* entry)
 {
     return !(ftr->IsRoomParamFlag3() && entry->side != Touch::SIDE_FRONT);
 }
@@ -269,7 +269,7 @@ u16* GetUnknown9539E8()
 namespace {
 
 // (inline) SetAllFtrLightsOn (SetClubHaniwaLightsOn has it inlined)
-DECOMP_ALWAYS_INLINE void SetFtrLightsOn(bool isOn, bool (*filter)(AcFtr*), bool keepPrevious)
+inline void SetFtrLightsOn(bool isOn, bool (*filter)(AcFtr*), bool keepPrevious)
 {
     u32 num = stage::GetMaxFurniture(stage::GetCurrent());
     for (u32 i = 0; i < num; i++) {
@@ -550,7 +550,7 @@ bool Touch::CanPlaceAt(const math::Angle16* angle)
 namespace {
 
 // (inline) SellFtr (SellFtrAt has it inlined)
-DECOMP_ALWAYS_INLINE bool SellFtrImpl(s32 index, u32 arg, bool isIgnoreMaster)
+inline bool SellFtrImpl(s32 index, u32 arg, bool isIgnoreMaster)
 {
     if (index < 0 || static_cast<u32>(index) > stage::GetMaxFurniture(stage::GetCurrent())) {
         return false;
@@ -617,7 +617,7 @@ void LoadRemakeParam()
 namespace {
 
 // the number of songs the player owns (the bits of SvPlayer::addedSongs)
-DECOMP_ALWAYS_INLINE u32 CountOwnedSongs(const u32* songs)
+inline u32 CountOwnedSongs(const u32* songs)
 {
     u32 count = 0;
     u32 n = 0;
@@ -634,13 +634,13 @@ DECOMP_ALWAYS_INLINE u32 CountOwnedSongs(const u32* songs)
     }
     return count;
 }
-DECOMP_ALWAYS_INLINE bool HasSong(const u32* songs, u32 song)
+inline bool HasSong(const u32* songs, u32 song)
 {
     return song <= AcFtrAudio::SONG_NUM - 1 && ((songs[song >> 5] >> (song & 31)) & 1);
 }
 
 // the room music of the stage plays song (if it is in the playlist) with nextSong next (false: no room music / room)
-DECOMP_ALWAYS_INLINE bool SetRoomSongs(stage::Name stage, s32 song, s32 nextSong)
+inline bool SetRoomSongs(stage::Name stage, s32 song, s32 nextSong)
 {
     netgame::RoomMusic* music = GetRoomMusicBody(stage);
     if (music == NULL) {
@@ -935,7 +935,7 @@ bool StopStereoMusic()
 namespace {
 
 // the Magic Lamp at the unit of position on layer (NULL: none)
-DECOMP_ALWAYS_INLINE AcFtr* FindMagicLampAt(const nn::math::VEC3* position, u8 layer)
+inline AcFtr* FindMagicLampAt(const nn::math::VEC3* position, u8 layer)
 {
     s32 x;
     s32 z;
@@ -1220,7 +1220,7 @@ bool CanPlaceInNpcHouse(const SvFgName* item, s32 x, s32 z, u32 rotation)
 namespace {
 
 // the bed at position (NULL: none)
-DECOMP_ALWAYS_INLINE AcFtrBed* FindBedAt(const nn::math::VEC3* position)
+inline AcFtrBed* FindBedAt(const nn::math::VEC3* position)
 {
     s32 x;
     s32 z;
@@ -1395,7 +1395,7 @@ bool IsFtrSameAsPreviousStage(stage::Name stage)
 namespace {
 
 // the room plays song alone (no next song of a playlist)
-DECOMP_ALWAYS_INLINE bool PlaysOnlySong(const SvRoom* room, const SvFgName* song)
+inline bool PlaysOnlySong(const SvRoom* room, const SvFgName* song)
 {
     if (room->HasNextSong()) {
         return false;
@@ -1513,7 +1513,7 @@ const u32 HOUSE_ROOM_NUM = 6;
 const u32 MUSEUM_SHOWROOM_NUM = 4;
 
 // the design objects of the designs in indices are removed from the units of the room (x 3..11, z 4..12, both layers)
-DECOMP_ALWAYS_INLINE void RemoveDesignObjectsOfField(Field* field, const s32* indices, u32 num)
+inline void RemoveDesignObjectsOfField(Field* field, const s32* indices, u32 num)
 {
     for (u32 layer = 0; layer < 2; layer++) {
         for (s32 z = 4; z < 13; z++) {
@@ -1536,7 +1536,7 @@ DECOMP_ALWAYS_INLINE void RemoveDesignObjectsOfField(Field* field, const s32* in
 }
 
 // the position one unit in front of position (turned by angle)
-DECOMP_ALWAYS_INLINE void GetUnitInFront(s32* x, s32* z, const nn::math::VEC3* position, math::Angle16 angle)
+inline void GetUnitInFront(s32* x, s32* z, const nn::math::VEC3* position, math::Angle16 angle)
 {
     nn::math::VEC3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF);
     ssys::ma::RotateY(&offset, angle);
@@ -1546,7 +1546,7 @@ DECOMP_ALWAYS_INLINE void GetUnitInFront(s32* x, s32* z, const nn::math::VEC3* p
 
 // the seat of a shape of two units (AcFtr::SHAPE 1) that the player sits on at position: the player must sit away from
 // its center (farther than g_Unknown953A08), and the unit in front (turned by angle) must not be the seat itself
-DECOMP_ALWAYS_INLINE bool CanLeaveLongSeat(AcFtr* ftr, const nn::math::VEC3* position, math::Angle16 angle)
+inline bool CanLeaveLongSeat(AcFtr* ftr, const nn::math::VEC3* position, math::Angle16 angle)
 {
     nn::math::VEC3 center;
     ftr->GetDrawTranslation(&center);
@@ -1562,7 +1562,7 @@ DECOMP_ALWAYS_INLINE bool CanLeaveLongSeat(AcFtr* ftr, const nn::math::VEC3* pos
 }
 
 // the place at the side (angle) is free to stand up to
-DECOMP_ALWAYS_INLINE s32 CheckStandupPlace(const nn::math::VEC3* position, math::Angle16 angle, bool isCentered)
+inline s32 CheckStandupPlace(const nn::math::VEC3* position, math::Angle16 angle, bool isCentered)
 {
     bool checkNpcs = true;
     if (stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent())) {
@@ -1910,7 +1910,7 @@ namespace {
 
 // the design objects of the design index are removed from the units of the room (x 3..11, z 4..12, both layers): in
 // the room of the stage (isCurrent) their furniture actors are sold, elsewhere the items are removed from the field
-DECOMP_ALWAYS_INLINE void RemoveDesignObjectsOfRoom(Field* field, bool isCurrent, u32 index, bool isIgnoreMaster)
+inline void RemoveDesignObjectsOfRoom(Field* field, bool isCurrent, u32 index, bool isIgnoreMaster)
 {
     for (u32 layer = 0; layer < 2; layer++) {
         for (s32 z = 4; z < 13; z++) {
@@ -1943,7 +1943,7 @@ DECOMP_ALWAYS_INLINE void RemoveDesignObjectsOfRoom(Field* field, bool isCurrent
 }
 
 // the design objects of the design index are removed from the room of the field name (the current field: isCurrent)
-DECOMP_ALWAYS_INLINE void RemoveDesignObjectsOfFieldName(FieldName name, FieldName current, u32 index, bool isIgnoreMaster)
+inline void RemoveDesignObjectsOfFieldName(FieldName name, FieldName current, u32 index, bool isIgnoreMaster)
 {
     Field* field = stage::GetField(name);
     if (field == NULL) {
@@ -1996,7 +1996,7 @@ SvFgName GetVillageFtrItemAt(const nn::math::VEC3* position)
 namespace {
 
 // the song of the index (the empty item for SONG_NUM or more)
-DECOMP_ALWAYS_INLINE SvFgName MakeSong(u32 index)
+inline SvFgName MakeSong(u32 index)
 {
     SvFgName song(SvFgName::s_Empty);
     if (index < AcFtrAudio::SONG_NUM) {
@@ -2041,7 +2041,7 @@ void ReceiveOrgelSpot(const OrgelSpotPacket* packet)
 namespace {
 
 // the room plays a playlist or song (the receiver of PACKET_SONG_STOP; StopSong tests the other way round)
-DECOMP_ALWAYS_INLINE bool PlaysPlaylistOrSong(const SvRoom* room, const SvFgName* song)
+inline bool PlaysPlaylistOrSong(const SvRoom* room, const SvFgName* song)
 {
     if (room->HasNextSong()) {
         return true;
@@ -2135,7 +2135,7 @@ namespace {
 
 // the music state of the furniture actor at the unit (only in the room of the stage and if the actor is initialized),
 // else the unit of the room is switched by isOn
-DECOMP_ALWAYS_INLINE void ApplyFtrMusicState(stage::Name stage, s32 x, s32 z, u8 layer, bool isOn, u32 state,
+inline void ApplyFtrMusicState(stage::Name stage, s32 x, s32 z, u8 layer, bool isOn, u32 state,
                                              u64 startTime)
 {
     if (stage::GetCurrent() == stage && stage::IsKind(stage::KIND_INDOOR, stage)) {
@@ -2220,7 +2220,7 @@ void ReceiveFtrRemove(stage::Name stage, const FtrRemovePacket* packet)
 namespace {
 
 // the field of stage (indoors): the field of the room of the current stage, or of another one (NULL: none)
-DECOMP_ALWAYS_INLINE Field* GetIndoorField(stage::Name stage, stage::Name current)
+inline Field* GetIndoorField(stage::Name stage, stage::Name current)
 {
     if (stage::IsKind(stage::KIND_INDOOR, current) && stage == current) {
         return FdInfo::GetCurrentField();
@@ -2855,7 +2855,7 @@ namespace {
 
 // the music state of the furniture actor at the unit is sent (only in a game with others and not for a preview;
 // false: no actor): from a guest to the host (isToHost) or from the host to all
-DECOMP_ALWAYS_INLINE bool SendFtrMusicState(s32 x, s32 z, u8 layer, u32 state, u64 startTime, u16 id, bool isToHost)
+inline bool SendFtrMusicState(s32 x, s32 z, u8 layer, u32 state, u64 startTime, u16 id, bool isToHost)
 {
     AcFtr* ftr = g_UnitMap.GetActor(x, z, layer);
     if (ftr == NULL) {
@@ -2998,7 +2998,7 @@ void SetOrgelMusicState(AcFtr* ftr, u32 state, u64 startTime)
 namespace {
 
 // the songs (8 indices) become the playlist or the next playlist of the room music
-DECOMP_ALWAYS_INLINE void CopyPlaylist(netgame::RoomMusic* music, const s32* songs, bool isPlaylist)
+inline void CopyPlaylist(netgame::RoomMusic* music, const s32* songs, bool isPlaylist)
 {
     s8 list[netgame::RoomMusic::PLAYLIST_NUM];
     for (u32 i = 0; i < netgame::RoomMusic::PLAYLIST_NUM; i++) {
@@ -3094,14 +3094,14 @@ bool SetFtrMusicStateAt(s32 x, s32 z, u8 layer, u32 state, u32 sendState, u64 st
 namespace {
 
 // the index of a song item for a packet (-1: no song)
-DECOMP_ALWAYS_INLINE u32 GetSongIndexOf(const SvFgName* song)
+inline u32 GetSongIndexOf(const SvFgName* song)
 {
     return song->GetKind() == item::KIND_MUSIC ? item::GetIndex(*song) : -1;
 }
 
 // the start of the room music is sent (only in a game with others): from the host to all or from a guest to the host
 // (isToHost)
-DECOMP_ALWAYS_INLINE void SendRoomMusicStart(stage::Name stage, s32 x, s32 z, u8 layer, u32 state, u64 startTime,
+inline void SendRoomMusicStart(stage::Name stage, s32 x, s32 z, u8 layer, u32 state, u64 startTime,
                                              const SvFgName* song, const SvFgName* nextSong, netgame::PlayerNo target,
                                              bool isToHost)
 {
@@ -3331,7 +3331,7 @@ namespace {
 
 // the furniture actor ftr takes the unit x, z on layer (index) or leaves it (-1) (false: no field, a layer the stage has
 // not, outside the field, an unknown actor or outside the map)
-DECOMP_ALWAYS_INLINE bool SetUnitIndex(UnitMap* map, AcFtr* ftr, s32 x, s32 z, u8 layer, bool isTaken)
+inline bool SetUnitIndex(UnitMap* map, AcFtr* ftr, s32 x, s32 z, u8 layer, bool isTaken)
 {
     Field* field = FdInfo::GetCurrentField();
     const u8 lightingType = stage::GetLightingType(stage::GetCurrent());
@@ -3361,7 +3361,7 @@ DECOMP_ALWAYS_INLINE bool SetUnitIndex(UnitMap* map, AcFtr* ftr, s32 x, s32 z, u
 
 // the height at the unit x, z: of the furniture actor on the floor there (its position for one of
 // AcFtr::IsRoomParamFlag2, else its top), else of the unit
-DECOMP_ALWAYS_INLINE f32 GetTopHeightAtImpl(s32 x, s32 z)
+inline f32 GetTopHeightAtImpl(s32 x, s32 z)
 {
     AcFtr* ftr = g_UnitMap.GetActor(x, z, 0);
     if (ftr == NULL) {

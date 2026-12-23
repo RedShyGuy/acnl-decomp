@@ -71,18 +71,18 @@ sead::FileDevice* sead::CtrFileStreamFileDevice::doOpen_(FileHandle* handle, con
     }
     bool isExist = false;
     if (!doIsExistFile_(&isExist, path)) {
-        return nullptr;
+        return NULL;
     }
     // flag 3 creates a new file
     if (flag == 3 && isExist) {
-        return nullptr;
+        return NULL;
     }
     FileHandleInner* inner = getInner(handle);
     new (&inner->stream) nn::fs::FileStream();
     inner->openFlag = 0;
     mLastRawError = tryOpenFile_(&inner->stream, SafeStringBase<char>(getMountName()), path, mode);
     if (mLastRawError.IsFailure()) {
-        return nullptr;
+        return NULL;
     }
     inner->openFlag = flag;
     return this;
@@ -115,7 +115,7 @@ bool sead::CtrFileStreamFileDevice::doRead_(u32* readSize, FileHandle* handle, u
     if (read < 0) {
         return false;
     }
-    if (readSize != nullptr) {
+    if (readSize != NULL) {
         *readSize = read;
     }
     return mLastRawError.IsSuccess();
@@ -133,7 +133,7 @@ bool sead::CtrFileStreamFileDevice::doWrite_(u32* writtenSize, FileHandle* handl
     if (written < 0) {
         return false;
     }
-    if (writtenSize != nullptr) {
+    if (writtenSize != NULL) {
         *writtenSize = written;
     }
     return mLastRawError.IsSuccess();
@@ -248,7 +248,7 @@ sead::FileDevice* sead::CtrFileStreamFileDevice::doOpenDirectory_(HandleBase* ha
     nn::fs::Directory* directory = new (getDirectory(handle)) nn::fs::Directory();
     mLastRawError = tryOpenDirectory_(directory, SafeStringBase<char>(getMountName()), path);
     if (mLastRawError.IsFailure()) {
-        return nullptr;
+        return NULL;
     }
     return this;
 }
@@ -272,13 +272,13 @@ bool sead::CtrFileStreamFileDevice::doReadDirectory_(u32* readNum, HandleBase* h
         s32 read = 0;
         mLastRawError = directory->TryRead(&read, &entry, 1);
         if (mLastRawError.IsFailure()) {
-            if (readNum != nullptr) {
+            if (readNum != NULL) {
                 *readNum = read;
             }
             return false;
         }
         if (read == 0) {
-            if (readNum != nullptr) {
+            if (readNum != NULL) {
                 *readNum = i;
             }
             return true;
@@ -298,7 +298,7 @@ bool sead::CtrFileStreamFileDevice::doReadDirectory_(u32* readNum, HandleBase* h
         dst[length] = SafeStringBase<char>::s_NullChar;
         out.isDirectory = entry.attributes.isDirectory;
     }
-    if (readNum != nullptr) {
+    if (readNum != NULL) {
         *readNum = num;
     }
     return true;

@@ -3,35 +3,16 @@
 
 namespace nn {
 namespace nex {
-// 0x00375F64 slot 0x00
-// 0x00375F44 (deleting dtor)
-nn::nex::_DDL_Gathering::~_DDL_Gathering()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 // 0x0072B42C slot 0x08 | fefates:bytes
 nn::nex::Gathering* nn::nex::_DDL_Gathering::Clone() const
 {
     return new Gathering();
 }
 
-// 0x0072B3EC slot 0x0C | mk7dlp:bytes
-nn::nex::String nn::nex::_DDL_Gathering::GetGatheringType() const
-{
-    return String(L"Gathering");
-}
-
-// 0x0072B408 slot 0x10
-bool nn::nex::_DDL_Gathering::IsA(const nn::nex::String& typeName) const
-{
-    return String::IsEqual(typeName.m_pString, L"Gathering");
-}
-
 // 0x0072B44C slot 0x14
 bool nn::nex::_DDL_Gathering::IsAKindOf(const nn::nex::String& typeName) const
 {
-    return String::IsEqual(typeName.m_pString, L"Gathering");
+    return typeName.IsEqual(L"Gathering");
 }
 
 // 0x00375F80 (name is ours)

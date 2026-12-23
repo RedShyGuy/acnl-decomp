@@ -18,6 +18,8 @@ class String;
 class DataStoreFileServerClient : public ::nn::nex::RootObject, public ::nn::nex::NonCopyable
 {
 public:
+    static const u32 NO_TIMEOUT = 0x7FFFFFFF;
+
     // (inline)
     DataStoreFileServerClient() {}
     virtual ~DataStoreFileServerClient(); // 0x003B6188 slot 0x00

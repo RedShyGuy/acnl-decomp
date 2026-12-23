@@ -8,10 +8,10 @@
 #include "decomp.h"
 
 namespace item {
-enum Kind : u8;
-enum ModelID : u8;
-enum ParamKind : u8;
-enum ClothesPart : u8;
+enum Kind;
+enum ModelID;
+enum ParamKind;
+enum ClothesPart;
 } // namespace item
 namespace script {
 template <u32 N>
@@ -29,7 +29,7 @@ public:
     };
 
     // an item ID as the game passes it to the constructor (bit 15 is dropped)
-    enum ID : u16 {};
+    enum ID {};
 
     // the usual items: GetIndex counts from USUAL_BEGIN (names are ours)
     static const u16 USUAL_BEGIN = 0x2000;
@@ -72,7 +72,7 @@ public:
     };
 
     // the empty item (inline after libgarden's SvFgName header)
-    DECOMP_EMIT_COPY constexpr SvFgName() : id(NAME_EMPTY), flags(0) {} // 0x002FC18C
+    SvFgName() : id(NAME_EMPTY), flags(0) {} // 0x002FC18C
     explicit SvFgName(SvFgName::ID); // 0x002FCC14 | libgarden [tier A]
     SvFgName(const SvFgName& other); // 0x002FC9C4
     SvFgName& operator=(const SvFgName& other); // 0x002FC978
@@ -81,10 +81,10 @@ public:
     u32 GetWord() const
     {
         u32 word;
-        __builtin_memcpy(&word, this, sizeof(word));
+        memcpy(&word, this, sizeof(word));
         return word;
     }
-    void SetWord(u32 word) { __builtin_memcpy(static_cast<void*>(this), &word, sizeof(word)); }
+    void SetWord(u32 word) { memcpy(static_cast<void*>(this), &word, sizeof(word)); }
 
     // the item (without the flag 0x8000) is NAME_DIVING_MASK or NAME_SPACE_HELMET (name is ours)
     bool IsDivingMaskOrSpaceHelmet() const; // 0x0076A5CC
@@ -123,7 +123,7 @@ public:
     // the name of the item of a kind at an index (the empty name if the index is too large) (name is ours)
     static u16 GetNameOfKind(u8 kind, u32 index); // 0x006BA680
     // the item of a kind gets the name of another kind at the same index (true if it was of the kind) (name is ours)
-    DECOMP_NOINLINE bool ChangeKind(u8 from, u8 to); // 0x006BA3A8
+    bool ChangeKind(u8 from, u8 to); // 0x006BA3A8
     // the flag bits of the item / the common flag bits are cleared / the item bits get a value (names are ours, after
     // libgarden's Flags::unique and Flags::common)
     void ClearUnique(); // 0x006BA454
@@ -143,7 +143,7 @@ public:
     bool BreedFlower(const SvFgName& a, const SvFgName& b); // 0x006BA4D8
     // the item of a flower field object (the flowers 159.. of FgKind 11..17 and 20, and the lucky clover, become the
     // items of KIND_FLOWER with the same flags), the other field objects give the empty item, the others themselves
-    DECOMP_NOINLINE SvFgName GetPickedItem() const; // 0x006BA584
+    SvFgName GetPickedItem() const; // 0x006BA584
     // bit 15 of the flags is cleared
     void ClearBuried(); // 0x006BA6AC
     // a turnip of KIND_KABU (not the first) becomes the turnip before it; true if it changed
@@ -172,13 +172,13 @@ public:
     void Func6BAC58(); // 0x006BAC58
     // an index of the design of the item (KIND_TOPS: index + 8, KIND_ONE_PIECE_OUTFIT: index + 701, KIND_MY_DESIGN_TEXTURE
     // by its bits; -1: none)
-    DECOMP_NOINLINE s32 Func6BADE4() const; // 0x006BADE4
+    s32 Func6BADE4() const; // 0x006BADE4
     // a giant clam shell and a song become the music box of the song; true if they did
     bool MakeMusicBox(const SvFgName& shell, const SvFgName& song); // 0x006BAF54
     // the reverse of ConvertFromWallKind, and four clocks / TVs become the next name; true if the item changed
     bool ConvertToWall(); // 0x006BB018
     // ConvertFromWallKind, and the four clocks / TVs become the name before; true if the item changed
-    DECOMP_NOINLINE bool Func6BB17C(); // 0x006BB17C
+    bool Func6BB17C(); // 0x006BB17C
     // the item of KIND_REMAKE_FOSSIL whose parameter byte 0x12 is value; true if found
     bool Func6BB2C8(u32 value); // 0x006BB2C8
     // KIND_GOOD_FRUIT becomes KIND_BAD_FRUIT / the five fruits 0x2001..0x2005 become KIND_BAD_FRUIT / KIND_GOOD_FRUIT /
@@ -251,8 +251,8 @@ public:
 
     // (copies of inline functions of the item code; names are ours) the fruit trees (incl. palms and the money tree) /
     // the apple, orange, pear, peach and cherry trees / further tests and values of the parameters
-    DECOMP_NOINLINE bool IsFruitTree() const; // 0x0076B388
-    DECOMP_NOINLINE bool Func76BFA4() const; // 0x0076BFA4
+    bool IsFruitTree() const; // 0x0076B388
+    bool Func76BFA4() const; // 0x0076BFA4
     // the perfect fruits of a fruit tree: 3 with all perfect (flag bit 3), 1 with a place of a perfect fruit (bits 7..9),
     // else 0; 0 for trees without fruit (Func76BFA4)
     s32 GetPerfectFruitCount() const; // 0x002FE724
@@ -315,10 +315,10 @@ public:
     // (names are ours) the FgKind is a flower (as IsFlowerFgKind) / a fruit tree with ripe fruit (fruit growth 0) / the fruit
     // of a fruit tree (false for other items or a fruit that is not a usual item) / an apple, orange, pear, peach or cherry
     // tree with a perfect fruit at the place index (0..2) or a perfect tree / bit 15 of the flags is set (buried outside)
-    DECOMP_NOINLINE bool IsFlower() const; // 0x00769BC4
+    bool IsFlower() const; // 0x00769BC4
     bool IsFruitRipe() const; // 0x002FF060
     bool GetFruit(SvFgName* out) const; // 0x002FE670
-    DECOMP_NOINLINE bool HasPerfectFruitAt(u32 index) const; // 0x0076BB98
+    bool HasPerfectFruitAt(u32 index) const; // 0x0076BB98
     void SetBuried(); // 0x002FF668
     // the icon of the item (ParamItemEntry::iconID below the 507 icons; 0: none)
     u16 GetIconId() const; // 0x007692A8

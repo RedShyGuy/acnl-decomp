@@ -14,7 +14,7 @@
 #include "ssys/ma/ma_Math.h"
 #include "stage/stage_Api.h"
 #include "stage/stage_Extern.h"
-#include <cmath>
+#include <math.h>
 
 namespace {
 // the bits of the part words of EffectInfo
@@ -443,7 +443,7 @@ void EmoticonAction::Effect::Fade(const nn::math::MTX34* head)
 }
 
 // 0x00269FA8 (name is ours)
-DECOMP_NOINLINE DECOMP_NOIPA EmoticonAction::Effect::Effect()
+EmoticonAction::Effect::Effect()
     : m_Unknown0(0), m_pPositions(m_Positions), m_pNextPosition(m_Positions), m_PositionNum(3), m_Id(0),
       m_pStateFuncs(NULL), m_State(STATE_NONE), m_Unknown240(0), m_RotationY(0), m_pEffects(NULL)
 {
@@ -723,7 +723,7 @@ void EmoticonAction::Effects::FadeAll()
 }
 
 // 0x0026AC28 (name is ours)
-DECOMP_NOINLINE DECOMP_NOIPA EmoticonAction::Effects::Effects() : m_IsActive(false)
+EmoticonAction::Effects::Effects() : m_IsActive(false)
 {
 }
 

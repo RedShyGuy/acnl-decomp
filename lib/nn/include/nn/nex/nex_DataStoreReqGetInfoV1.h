@@ -11,8 +11,12 @@ class DataStoreReqGetInfoV1 : public ::nn::nex::_DDL_DataStoreReqGetInfoV1
 {
 public:
     DataStoreReqGetInfoV1(); // 0x00398430
-    virtual ~DataStoreReqGetInfoV1(); // 0x003984B0 slot 0x00
+    // 0x003984B0 slot 0x00
     // 0x00398478 slot 0x04 (deleting dtor)
+    virtual ~DataStoreReqGetInfoV1()
+    {
+        // nothing to do: the members and bases are destroyed / constructed by the compiler
+    }
 };
 ASSERT_SIZE(DataStoreReqGetInfoV1, 0x2C);
 } // namespace nex

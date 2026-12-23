@@ -22,7 +22,7 @@ class AcFishFieldBase : public ::AcFishCommon, public ::ResourceGetSkeletal
 public:
     // the row of s_RodParams: the rod of the player (NAME_FISHING_ROD and other items, NAME_SILVER_ROD,
     // NAME_GOLDEN_ROD)
-    enum RodKind : u8
+    enum RodKind
     {
         ROD_KIND_FISHING_ROD = 0,
         ROD_KIND_SILVER_ROD = 1,
@@ -47,15 +47,15 @@ public:
     // the own fish shares its net state
     virtual void HandleCalcResult(oml::framework::Result result); // 0x0027DCB0 slot 0x28
     // (no model path: the model is the shadow resource that LoadFile sets)
-    const char* GetModelPath() const override; // 0x0071B52C slot 0x68
+    const char* GetModelPath() const; // 0x0071B52C slot 0x68
     // the model scaled by the shadow scale of the fish
-    void OnModelCreated() override; // 0x0027E0DC slot 0x6C
-    void UpdateVisibility() override; // 0x0027DCF4 slot 0x7C
+    void OnModelCreated(); // 0x0027E0DC slot 0x6C
+    void UpdateVisibility(); // 0x0027DCF4 slot 0x7C
     // the swimming height, the positions, the item size, the argument (serial, net index), the view radius and the
     // sound
-    void SetupFish() override; // 0x0027DA98 slot 0x94
+    void SetupFish(); // 0x0027DA98 slot 0x94
     // slot 0xC0, the float of the holder released, the sound stopped and the fish removed from BsFishFieldMgr
-    void CleanupFish() override; // 0x0027DC30 slot 0x98
+    void CleanupFish(); // 0x0027DC30 slot 0x98
     // (the slots below are named after AcFsFdShadow, which implements them; names are ours)
     // the player pulls the rod while the fish bites (AcPlayer::TryHookFish, ROD_WAIT → ROD_FALL): true when the fish is
     // hooked
@@ -74,7 +74,7 @@ public:
     virtual u32 GetInitialState(); // 0x0027DE5C slot 0xB4
     // (the override of ObjectResource; the path is not used) the graphics file of the model: the shadow resource of
     // BsFishFieldMgr for FishParam::shadowResource (the virtual thunk 0x0077A2FC has a copy of the body)
-    bool LoadFile(const char* path) override; // 0x0027DF1C slot 0xB8
+    bool LoadFile(const char* path); // 0x0027DF1C slot 0xB8
     // the setup and cleanup of the derived fish (called by SetupFish / CleanupFish)
     virtual void SetupShadow(); // 0x0027DC2C slot 0xBC
     virtual void CleanupShadow(); // 0x0027DCAC slot 0xC0

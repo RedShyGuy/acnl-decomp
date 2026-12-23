@@ -9,7 +9,7 @@ namespace {
 template <typename T>
 inline void SetFixedSize(ut::MoveArray<T>& array, s32 count, os::IAllocator* pAllocator)
 {
-    void* pBuffer = count != 0 ? pAllocator->Alloc(count * sizeof(T), 32) : nullptr;
+    void* pBuffer = count != 0 ? pAllocator->Alloc(count * sizeof(T), 32) : NULL;
     ut::MoveArray<T> fixed(pBuffer, count, pAllocator);
     array = fixed;
 }
@@ -51,8 +51,8 @@ nw::gfx::SceneContext* nw::gfx::SceneContext::Builder::Create(os::IAllocator* pA
         SetFixedSize(animatableNodes, m_MaxAnimatableNodes, pAllocator);
     }
     void* pMemory = pAllocator->Alloc(sizeof(SceneContext), 4);
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     return new (pMemory) SceneContext(pAllocator, sceneNodes, unknown0x18Nodes, models, skeletalModels, cameras, fogs, lights,
                                       fragmentLights, vertexLights, hemiSphereLights, ambientLights, particleSets, particleEmitters,

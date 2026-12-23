@@ -14,8 +14,12 @@ class NintendoNotificationEvent : public ::nn::nex::_DDL_NintendoNotificationEve
 public:
     // (inline)
     NintendoNotificationEvent() {}
-    virtual ~NintendoNotificationEvent(); // 0x003B84EC slot 0x00
+    // 0x003B84EC slot 0x00
     // 0x003B84B4 slot 0x04 (deleting dtor)
+    virtual ~NintendoNotificationEvent()
+    {
+        // nothing to do: the members and bases are destroyed / constructed by the compiler
+    }
 };
 ASSERT_SIZE(NintendoNotificationEvent, 0x18);
 } // namespace nex

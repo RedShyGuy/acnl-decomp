@@ -37,7 +37,7 @@ struct TourStatus
     // the choice ends (state, tour, chooser and returnChoice)
     void ClearChoice(); // 0x00283124
     // the bit of player in talkRequests (an inline function of the original; the Thumb code calls its copy)
-    DECOMP_NOINLINE DECOMP_NOIPA bool IsTalkRequested(u32 player) const // 0x0071B5D8
+    bool IsTalkRequested(u32 player) const // 0x0071B5D8
     {
         return (talkRequests & (1 << player)) != 0;
     }
@@ -75,12 +75,12 @@ struct RoomMusic
     void SetSong(u64 time, const SvFgName* song); // 0x004EA588
     // (inline copies of the original)
     // the playlist / the next playlist has no song
-    DECOMP_NOINLINE bool IsPlaylistEmpty() const; // 0x00746548
-    DECOMP_NOINLINE bool IsNextPlaylistEmpty() const; // 0x00746580
+    bool IsPlaylistEmpty() const; // 0x00746548
+    bool IsNextPlaylistEmpty() const; // 0x00746580
     // the index of song in the playlist (-1: the song of the record; result -1: none)
-    DECOMP_NOINLINE s32 FindSong(s32 song) const; // 0x007465B8
+    s32 FindSong(s32 song) const; // 0x007465B8
     // a song of the playlist (isPlaylist) or of the next playlist (-1: none)
-    DECOMP_NOINLINE s32 GetSong(u32 index, bool isPlaylist) const; // 0x00746600
+    s32 GetSong(u32 index, bool isPlaylist) const; // 0x00746600
 
     u64 startTime __attribute__((packed, aligned(4))); // 0x00 the session time the song started at
     s8 song;                      // 0x08
@@ -114,7 +114,7 @@ struct Unknown954238
         // (a copy in the collection area; name is ours) the item of the shop of the tour desk at the sales place index
         // (index >= 4: the empty item); the place 3 shows NAME_CLUB_TORTIMER_FORM_SPRITE when there is no random match
         // and only one player
-        DECOMP_NOINLINE SvFgName GetIslandShopItem(u32 index) const; // 0x00713910
+        SvFgName GetIslandShopItem(u32 index) const; // 0x00713910
 
         u32 words[4]; // SvFgName (the words are copied as a whole)
     };

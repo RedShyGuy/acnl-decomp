@@ -18,5 +18,5 @@ public:
     {
     }
     virtual ~Thread(); // 0x00567D08 slot 0x00
-    void calc_(sead::MessageQueue::Element message) override; // 0x00567BB4 slot 0x40 (name after sead::Thread)
+    void calc_(sead::MessageQueue::Element message); // 0x00567BB4 slot 0x40 (name after sead::Thread)
 };

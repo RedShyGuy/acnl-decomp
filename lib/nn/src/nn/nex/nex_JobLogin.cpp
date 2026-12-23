@@ -12,7 +12,7 @@ AnyObjectHolder<Data, String> g_LoginCustomData;
 // 0x003D50F4 (deleting dtor)
 nn::nex::JobLogin::~JobLogin()
 {
-    g_LoginCustomData.Reset(nullptr);
+    g_LoginCustomData.Reset(NULL);
 }
 
 // 0x003D5064 | mk7dlp:callseq [tier A]
@@ -20,7 +20,7 @@ void nn::nex::JobLogin::Complete(const nn::nex::qResult& result)
 {
     CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
     m_pBackEndServices->m_LoginResult = result;
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         if (result) {
             pContext->SignalSuccess(result);
         } else {

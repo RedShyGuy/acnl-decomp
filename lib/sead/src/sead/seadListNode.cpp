@@ -8,7 +8,7 @@ void sead::ListNode::insertFront_(ListNode* node)
     mPrev = node;
     node->mNext = this;
     node->mPrev = prev;
-    if (prev != nullptr) {
+    if (prev != NULL) {
         prev->mNext = node;
     }
 }
@@ -16,14 +16,14 @@ void sead::ListNode::insertFront_(ListNode* node)
 // 0x0013C908 | nintendogs:callseq-callee [tier A]
 void sead::ListNode::erase_()
 {
-    if (mPrev != nullptr) {
+    if (mPrev != NULL) {
         mPrev->mNext = mNext;
     }
-    if (mNext != nullptr) {
+    if (mNext != NULL) {
         mNext->mPrev = mPrev;
     }
-    mNext = nullptr;
-    mPrev = nullptr;
+    mNext = NULL;
+    mPrev = NULL;
 }
 
 // 0x00561170 | nintendogs:bytes [tier B]
@@ -33,7 +33,7 @@ void sead::ListNode::insertBack_(ListNode* node)
     mNext = node;
     node->mPrev = this;
     node->mNext = next;
-    if (next != nullptr) {
+    if (next != NULL) {
         next->mPrev = node;
     }
 }

@@ -18,7 +18,7 @@ void nn::pia::common::CallContext::SignalCancel()
 {
     m_Result = RESULT_CANCELED;
     m_State = STATE_CALL_CANCEL;
-    if (m_Callback != nullptr) {
+    if (m_Callback != NULL) {
         m_Callback(RESULT_CANCELED, m_pCallbackArg);
     }
 }
@@ -31,7 +31,7 @@ void nn::pia::common::CallContext::SignalFailure(nn::Result result)
     }
     m_Result = result;
     m_State = STATE_CALL_FAILURE;
-    if (m_Callback != nullptr) {
+    if (m_Callback != NULL) {
         m_Callback(result, m_pCallbackArg);
     }
 }
@@ -44,7 +44,7 @@ void nn::pia::common::CallContext::SignalSuccess(nn::Result result)
     }
     m_Result = result;
     m_State = STATE_CALL_SUCCESS;
-    if (m_Callback != nullptr) {
+    if (m_Callback != NULL) {
         m_Callback(result, m_pCallbackArg);
     }
 }
@@ -60,8 +60,8 @@ void nn::pia::common::CallContext::RegisterCallback(Callback callback, void* pAr
 void nn::pia::common::CallContext::Reset()
 {
     m_State = STATE_NOT_CALLED;
-    m_Callback = nullptr;
-    m_pCallbackArg = nullptr;
+    m_Callback = NULL;
+    m_pCallbackArg = NULL;
     m_Result = nn::Result();
     m_IsCancelRequested = false;
 }
@@ -76,6 +76,11 @@ void nn::pia::common::CallContext::Cancel()
 nn::pia::common::CallContext::CallContext()
 {
     Reset();
+}
+
+// (empty: armlink replaced the calls by a nop, the body is not in the binary)
+nn::pia::common::CallContext::~CallContext()
+{
 }
 
 } // namespace common

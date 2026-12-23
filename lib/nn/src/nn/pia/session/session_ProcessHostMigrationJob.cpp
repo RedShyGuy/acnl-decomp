@@ -51,10 +51,10 @@ const u8 HOST_MIGRATION_MODE_MULTI = 2;
 } // namespace
 
 // (inline; name is ours)
-DECOMP_ALWAYS_INLINE void nn::pia::session::ProcessHostMigrationJob::StartMonitoring()
+inline void nn::pia::session::ProcessHostMigrationJob::StartMonitoring()
 {
     transport::RelayRouteManager* pRelayRouteManager = transport::Transport::s_pInstance->m_pRelayRouteManager;
-    if (pRelayRouteManager != nullptr && Mesh::s_pInstance->m_HostStationIndex <= STATION_INDEX_MAX) {
+    if (pRelayRouteManager != NULL && Mesh::s_pInstance->m_HostStationIndex <= STATION_INDEX_MAX) {
         pRelayRouteManager->SearchRefugeRelayRoute(Mesh::s_pInstance->m_HostStationIndex);
     }
     common::Time now;
@@ -85,7 +85,7 @@ bool nn::pia::session::ProcessHostMigrationJob::StartupMulti(bool isFromMessage,
     }
     if (Mesh::s_pInstance->m_pJoinMeshJob->IsRunning() && Mesh::s_pInstance->GetJoinMeshJobPhase() < 3) {
         // the join cannot go on
-        if (Mesh::s_pInstance->m_pEventListener != nullptr) {
+        if (Mesh::s_pInstance->m_pEventListener != NULL) {
             Mesh::Event event;
             event.m_Type = Mesh::EVENT_TYPE_19;
             event.m_StationIndex = STATION_INDEX_UNIDENTIFIED;
@@ -117,7 +117,7 @@ bool nn::pia::session::ProcessHostMigrationJob::StartupMulti(bool isFromMessage,
         (*it)->m_State = transport::Station::STATION_STATE_DISCONNECTED;
     }
     ClearGreetingStatus();
-    if (pRanking == nullptr) {
+    if (pRanking == NULL) {
         m_MeshVersion = 0;
         m_DirectionsVersion = 0;
     } else {
@@ -178,7 +178,7 @@ void nn::pia::session::ProcessHostMigrationJob::DisconnectStation(nn::pia::Stati
     }
     Mesh::s_pInstance->UnfixDisconnectedId(stationIndex);
     transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(stationIndex);
-    if (pStation != nullptr) {
+    if (pStation != NULL) {
         pStation->m_State = transport::Station::STATION_STATE_DISCONNECTED;
         pStation->m_StationIndex = STATION_INDEX_UNIDENTIFIED;
     }
@@ -209,7 +209,7 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessHostMigrationJob::SendGr
 {
     StationIndex localStationIndex = Mesh::s_pInstance->m_LocalStationIndex;
     transport::Station* pLocalStation = transport::StationManager::s_pInstance->m_pLocalStation;
-    if (pLocalStation != nullptr) {
+    if (pLocalStation != NULL) {
         transport::StationConnectionInfoTable* pTable = transport::StationConnectionInfoTable::s_pInstance;
         transport::StationConnectionInfo info;
         if (pTable->GetStationConnectionInfo(pLocalStation, &info).IsFailure()) {
@@ -219,7 +219,7 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessHostMigrationJob::SendGr
             pTable->m_HostInfo = info;
             pTable->m_HostAddress = pLocalStation->m_StationAddress;
             transport::Station* pOldHostStation = transport::StationManager::s_pInstance->GetStation(m_OldHostStationIndex);
-            if (pOldHostStation != nullptr) {
+            if (pOldHostStation != NULL) {
                 if (!Mesh::s_pInstance->CheckStationIndexIsValid(m_OldHostStationIndex)) {
                     pOldHostStation->m_State = transport::Station::STATION_STATE_DISCONNECTED;
                 } else {
@@ -229,7 +229,7 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessHostMigrationJob::SendGr
             Mesh::s_pInstance->NoticeMeshEvent(Mesh::EVENT_TYPE_HOST_CHANGED, localStationIndex);
 
             // greet all stations
-            StationIndex lostStationIndices[STATION_INDEX_MAX + 1] = {};
+            StationIndex lostStationIndices[STATION_INDEX_MAX + 1] = {static_cast<StationIndex>(0)};
             int lostStationNum = 0;
             for (int i = 0; i <= STATION_INDEX_MAX; i++) {
                 StationIndex stationIndex = static_cast<StationIndex>(i);
@@ -239,7 +239,7 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessHostMigrationJob::SendGr
                 }
                 bool isSent = Mesh::s_pInstance->m_pMeshProtocol->SendGreeting(stationIndex);
                 m_IsGreetingSent[i] = true;
-                if (!isSent && transport::StationManager::s_pInstance->GetStation(stationIndex) == nullptr) {
+                if (!isSent && transport::StationManager::s_pInstance->GetStation(stationIndex) == NULL) {
                     lostStationIndices[lostStationNum++] = stationIndex;
                     m_IsGreetingSent[i] = false;
                 }
@@ -250,7 +250,7 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessHostMigrationJob::SendGr
                     Mesh::s_pInstance->m_StationNum--;
                 }
                 transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(lostStationIndices[i]);
-                if (pStation != nullptr) {
+                if (pStation != NULL) {
                     pStation->m_pDisconnectStationJob->OnDisconnected(pStation);
                     transport::StationConnectionInfoTable::s_pInstance->EraseFromTable(pStation);
                     transport::IdentificationInfoTable::s_pInstance->EraseFromTable(pStation);
@@ -334,7 +334,7 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessHostMigrationJob::WaitNe
     Mesh::s_pInstance->m_HostStationIndex = m_NewHostStationIndex;
     transport::StationManager::s_pInstance->m_Unknown0xA8 = m_NewHostStationIndex;
     transport::Station* pHostStation = transport::StationManager::s_pInstance->GetStation(m_NewHostStationIndex);
-    if (pHostStation == nullptr) {
+    if (pHostStation == NULL) {
         SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "ProcessHostMigrationJob::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
@@ -350,7 +350,7 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessHostMigrationJob::WaitNe
         pTable->m_HostAddress = pHostStation->m_StationAddress;
     }
     if (m_OldHostStationIndex != m_NewHostStationIndex) {
-        if (transport::StationManager::s_pInstance->GetStation(m_OldHostStationIndex) != nullptr) {
+        if (transport::StationManager::s_pInstance->GetStation(m_OldHostStationIndex) != NULL) {
             DisconnectStation(m_OldHostStationIndex);
         }
         Mesh::s_pInstance->NoticeMeshEvent(Mesh::EVENT_TYPE_HOST_CHANGED, m_NewHostStationIndex);
@@ -412,7 +412,7 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessHostMigrationJob::WaitGr
                     continue;
                 }
                 if (Mesh::s_pInstance->CheckStationIndexIsValid(stationIndex)) {
-                    if (transport::StationManager::s_pInstance->GetStation(stationIndex) != nullptr) {
+                    if (transport::StationManager::s_pInstance->GetStation(stationIndex) != NULL) {
                         continue;
                     }
                     Mesh::s_pInstance->UnfixDisconnectedId(stationIndex);
@@ -484,7 +484,7 @@ nn::Result nn::pia::session::ProcessHostMigrationJob::MakeHostCandidateRanking(n
 {
     transport::RelayRouteManager* pRelayRouteManager = transport::Transport::s_pInstance->m_pRelayRouteManager;
     Mesh* pMesh = Mesh::s_pInstance;
-    u32 ranks[STATION_INDEX_MAX + 1] = {};
+    u32 ranks[STATION_INDEX_MAX + 1] = {static_cast<StationIndex>(0)};
     if (isFromConnectionInfo) {
         transport::StationConnectionInfoTable* pTable = transport::StationConnectionInfoTable::s_pInstance;
         transport::StationConnectionInfo info;
@@ -495,7 +495,7 @@ nn::Result nn::pia::session::ProcessHostMigrationJob::MakeHostCandidateRanking(n
                 continue;
             }
             transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(candidate);
-            if (pStation == nullptr || pTable->GetStationConnectionInfo(pStation, &info).IsFailure()) {
+            if (pStation == NULL || pTable->GetStationConnectionInfo(pStation, &info).IsFailure()) {
                 continue;
             }
             u32 directNum = 0;
@@ -519,7 +519,7 @@ nn::Result nn::pia::session::ProcessHostMigrationJob::MakeHostCandidateRanking(n
                 }
             }
             u32 applicationRank = 0;
-            if (pMesh->m_HostCandidateCallback != nullptr) {
+            if (pMesh->m_HostCandidateCallback != NULL) {
                 applicationRank = pMesh->m_HostCandidateCallback(candidate, true);
             }
             ranks[i] = (info.m_PublicLocation.m_NatMapping == NAT_MAPPING_EDM ? RANK_EDM : 0) + (isRelayedByTarget ? 0 : RANK_NOT_RELAYED_BY_TARGET) +
@@ -553,7 +553,7 @@ nn::Result nn::pia::session::ProcessHostMigrationJob::MakeHostCandidateRanking(n
                 }
             }
             u32 applicationRank = 0;
-            if (pMesh->m_HostCandidateCallback != nullptr) {
+            if (pMesh->m_HostCandidateCallback != NULL) {
                 applicationRank = pMesh->m_HostCandidateCallback(candidate, false);
             }
             bool isEdm = pMesh->m_pProcessUpdateMeshJob->CheckEdmByStationIndex(candidate);
@@ -668,7 +668,7 @@ bool nn::pia::session::ProcessHostMigrationJob::PrepareForBecomingHostCommonProc
         }
         (*it)->m_State = transport::Station::STATION_STATE_DISCONNECTED;
     }
-    if (Mesh::s_pInstance->m_pRelayRouteManageJob != nullptr) {
+    if (Mesh::s_pInstance->m_pRelayRouteManageJob != NULL) {
         Mesh::s_pInstance->m_pRelayRouteManageJob->PrepareForBecomingNewHost();
     }
     return true;
@@ -766,12 +766,6 @@ nn::Result nn::pia::session::ProcessHostMigrationJob::CompareRank(nn::pia::Stati
     *pValue1 = m_MeshVersion;
     *pValue2 = m_DirectionsVersion;
     return nn::Result();
-}
-
-// 0x00734154 slot 0x14
-void nn::pia::session::ProcessHostMigrationJob::Trace(unsigned long long) const
-{
-    // empty (in the original too)
 }
 
 } // namespace session

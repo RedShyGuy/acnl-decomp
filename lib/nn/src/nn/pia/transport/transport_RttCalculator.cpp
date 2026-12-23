@@ -53,24 +53,6 @@ nn::pia::transport::RttCalculator::~RttCalculator()
     // empty (in the original too)
 }
 
-// 0x00734D58 | fefates:bytes [tier B]
-int nn::pia::transport::RttCalculator::GetRtt(unsigned int num) const
-{
-    if (!m_IsActive || m_Rtts.GetCount() == 0) {
-        return -1;
-    }
-    return m_Rtts.GetMedian(num);
-}
-
-// 0x00734D80 | fefates:bytes [tier B]
-int nn::pia::transport::RttCalculator::GetRtt() const
-{
-    if (!m_IsActive || m_Rtts.GetCount() == 0) {
-        return -1;
-    }
-    return m_Rtts.GetMedian(16);
-}
-
 // 0x00734DAC | fefates:bytes [tier B]
 bool nn::pia::transport::RttCalculator::IsTimeOut() const
 {

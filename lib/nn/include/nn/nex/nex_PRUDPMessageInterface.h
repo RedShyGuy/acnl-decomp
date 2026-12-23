@@ -21,7 +21,7 @@ class PRUDPMessageInterface
 {
 public:
     // the data of the signature (the names are ours, after what CalcSignatureHelper of V0 signs)
-    enum SignatureMethod : u32
+    enum SignatureMethod
     {
         SIGNATURE_METHOD_ADDRESS = 1,              // the address and port of the peer
         SIGNATURE_METHOD_PAYLOAD = 2,              // the payload

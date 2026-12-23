@@ -5,6 +5,7 @@
 #include "nn/pia/common/common_StepSequenceJob.h"
 #include "nn/pia/common/common_Time.h"
 #include "nn/pia/pia_Types.h"
+#include "nn/pia/session/session_Mesh.h"
 #include <string.h>
 
 namespace nn {
@@ -26,7 +27,11 @@ public:
     ProcessHostMigrationJob(); // 0x00442A04
     virtual ~ProcessHostMigrationJob(); // 0x00442AF0 slot 0x00
     // 0x00442ADC slot 0x04 (deleting dtor)
-    virtual void Trace(unsigned long long flag) const; // 0x00734154 slot 0x14
+    // 0x00734154 slot 0x14
+    virtual void Trace(unsigned long long flag) const
+    {
+        // empty (in the original too)
+    }
     virtual bool CleanupOldHostInfoCommonProc(); // 0x00442668 slot 0x18
     virtual bool IsFatalErrorOccur(); // 0x00441430 slot 0x1C
     virtual void vf_0x20(); // 0x00442664 slot 0x20

@@ -15,13 +15,13 @@ public:
     OutfitAccessor(SvPlayerOutfit* outfit); // 0x001AD89C
 
     // (inline, copies in the shared area; the original calls them)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline const SvFgName* GetBottom() const; // 0x0070BAD8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline const SvFgName* GetHat() const; // 0x0070BB3C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline const SvFgName* GetAccessory() const; // 0x0070BB94
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline const SvFgName* GetHeldItem() const; // 0x0070BBD8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline const SvFgName* GetTops() const; // 0x0070BC08
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline const SvFgName* GetShoes() const; // 0x0070BC4C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline const SvFgName* GetSocks() const; // 0x0070BC90
+    inline const SvFgName* GetBottom() const; // 0x0070BAD8
+    inline const SvFgName* GetHat() const; // 0x0070BB3C
+    inline const SvFgName* GetAccessory() const; // 0x0070BB94
+    inline const SvFgName* GetHeldItem() const; // 0x0070BBD8
+    inline const SvFgName* GetTops() const; // 0x0070BC08
+    inline const SvFgName* GetShoes() const; // 0x0070BC4C
+    inline const SvFgName* GetSocks() const; // 0x0070BC90
 
     void SetBottom(const SvFgName& item); // 0x001AD788
     void SetHat(const SvFgName& item); // 0x001AD7B4

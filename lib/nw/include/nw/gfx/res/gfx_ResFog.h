@@ -13,7 +13,7 @@ namespace res {
 // How the fog grows with the depth (names are ours).
 struct ResFogUpdaterData
 {
-    enum FogType : u8
+    enum FogType
     {
         FOG_TYPE_NONE = 0,
         FOG_TYPE_LINEAR = 1,
@@ -54,7 +54,7 @@ class ResFogUpdater
 {
 public:
     // (inline)
-    explicit ResFogUpdater(const void* pData = nullptr) : m_pData(static_cast<const ResFogUpdaterData*>(pData)) {}
+    explicit ResFogUpdater(const void* pData = NULL) : m_pData(static_cast<const ResFogUpdaterData*>(pData)) {}
     const ResFogUpdaterData* ptr() const { return m_pData; }
 
     const ResFogUpdaterData* m_pData; // 0x0
@@ -66,9 +66,9 @@ class ResFog : public ResTransformNode
 {
 public:
     // (inline)
-    explicit ResFog(const void* pData = nullptr) : ResTransformNode(pData) {}
+    explicit ResFog(const void* pData = NULL) : ResTransformNode(pData) {}
     const ResFogData* ptr() const { return static_cast<const ResFogData*>(m_pData); }
-    bool IsValid() const { return m_pData != nullptr; }
+    bool IsValid() const { return m_pData != NULL; }
     ResLookupTable GetSampler() const { return ResLookupTable(ptr()->sampler.ToPtr()); }
 
     void Cleanup(); // 0x001376C8 | nintendogs:bytes [tier A]

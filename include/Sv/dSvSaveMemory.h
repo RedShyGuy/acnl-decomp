@@ -24,9 +24,9 @@ void SvCreateSaveCopy(); // 0x005CB1D8
 void SvDestroySaveCopy(); // 0x005CB238
 // the CRC-32C of the block from data up to base + size is the one in *checksum (which counts as 0 for it; isLogged:
 // passed, not used)
-DECOMP_NOINLINE bool SvIsCrcValid(const void* base, const void* data, u32* checksum, u32 size, bool isLogged); // 0x005CB0A8
+bool SvIsCrcValid(const void* base, const void* data, u32* checksum, u32 size, bool isLogged); // 0x005CB0A8
 // ... is written into *checksum
-DECOMP_NOINLINE void SvUpdateCrc(const void* base, const void* data, u32* checksum, u32 size); // 0x005CB9C4
+void SvUpdateCrc(const void* base, const void* data, u32* checksum, u32 size); // 0x005CB9C4
 // the save data is cleared
 void SvClearSaveData(SvGardenPlus* data); // 0x005CB7EC
 // (game code of this file, not decompiled yet; called with the save data)

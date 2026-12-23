@@ -3,13 +3,6 @@
 
 namespace nn {
 namespace nex {
-// 0x003C6DE4 slot 0x00
-// 0x003C6DE0 (deleting dtor)
-nn::nex::_DDL_DataStorePersistenceTarget::~_DDL_DataStorePersistenceTarget()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 // 0x003C6DE8
 nn::nex::_DDL_DataStorePersistenceTarget& nn::nex::_DDL_DataStorePersistenceTarget::operator=(const nn::nex::_DDL_DataStorePersistenceTarget& other)
 {

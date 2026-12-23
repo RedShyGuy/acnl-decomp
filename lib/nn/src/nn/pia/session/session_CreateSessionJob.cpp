@@ -30,7 +30,7 @@ nn::pia::common::ExecuteResult nn::pia::session::CreateSessionJob::MeshStartup()
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     Session* pSession = Session::s_pInstance;
@@ -54,7 +54,7 @@ nn::pia::common::ExecuteResult nn::pia::session::CreateSessionJob::WaitCreateMes
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (!m_CallContext.IsFinished()) {
@@ -91,7 +91,7 @@ nn::pia::common::ExecuteResult nn::pia::session::CreateSessionJob::CompleteFailu
     } else {
         m_pCallContext->SignalFailure(m_Result);
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     Mesh::s_pInstance->m_IsMonitoringDataSent = false;
     Mesh::s_pInstance->SendMonitoringData(false);
     common::g_SessionBeginMonitoringContent.Cleanup();
@@ -103,8 +103,8 @@ nn::pia::common::ExecuteResult nn::pia::session::CreateSessionJob::CompleteFailu
 // 0x004380D0
 nn::pia::common::ExecuteResult nn::pia::session::CreateSessionJob::CompleteProcess()
 {
-    m_pCallContext->SignalSuccess(nn::Result());
-    m_pCallContext = nullptr;
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
+    m_pCallContext = NULL;
     Mesh::s_pInstance->m_IsMonitoringDataSent = false;
     Mesh::s_pInstance->SendMonitoringData(false);
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
@@ -125,11 +125,11 @@ void nn::pia::session::CreateSessionJob::SetSessionDisconnectState(u8 state)
 // 0x00438148 (name is ours)
 void nn::pia::session::CreateSessionJob::Cleanup()
 {
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
         m_CallContext.SignalCancel();
@@ -160,19 +160,13 @@ nn::Result nn::pia::session::CreateSessionJob::Startup(nn::pia::common::CallCont
 }
 
 // 0x00438248
-nn::pia::session::CreateSessionJob::CreateSessionJob() : m_pCallContext(nullptr), m_Result(common::RESULT_NOT_SET)
+nn::pia::session::CreateSessionJob::CreateSessionJob() : m_pCallContext(NULL), m_Result(common::RESULT_NOT_SET)
 {
 }
 
 // 0x004382A4
 // 0x0043827C (deleting dtor)
 nn::pia::session::CreateSessionJob::~CreateSessionJob()
-{
-    // empty (in the original too)
-}
-
-// 0x007338F4
-void nn::pia::session::CreateSessionJob::Trace(u64) const
 {
     // empty (in the original too)
 }

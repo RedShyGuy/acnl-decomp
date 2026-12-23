@@ -1,6 +1,6 @@
 #include "Sv/dSvTown.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Ac/dAcNpcNml_TalkRcptExtern.h"
 #include "fgobj/fgobj_Api.h"

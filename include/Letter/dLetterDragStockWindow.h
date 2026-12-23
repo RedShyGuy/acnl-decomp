@@ -20,9 +20,9 @@ public:
         m_FirstSlot = 0;
     }
     // (all letters accept drops)
-    bool Setup(ssys::ma::lyt::ArcResAccReader* reader) override; // 0x00328C7C slot 0x04
-    void Update() override; // 0x00328DE4 slot 0x08
-    void Draw() override; // 0x00328C5C slot 0x0C
+    bool Setup(ssys::ma::lyt::ArcResAccReader* reader); // 0x00328C7C slot 0x04
+    void Update(); // 0x00328DE4 slot 0x08
+    void Draw(); // 0x00328C5C slot 0x0C
     // 0x00328E80 (deleting dtor)
     virtual ~LetterDragStockWindow(); // 0x00328E90 slot 0x14
 

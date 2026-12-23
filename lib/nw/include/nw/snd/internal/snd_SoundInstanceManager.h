@@ -19,7 +19,7 @@ public:
     static const int PRIORITY_MAX = 127;
 
     // (inline)
-    SoundInstanceManager() : m_pBuffer(nullptr), m_BufferSize(0) {}
+    SoundInstanceManager() : m_pBuffer(NULL), m_BufferSize(0) {}
 
     // (inline) the sounds in the buffer; their count
     u32 Create(void* pBuffer, u32 size)
@@ -27,7 +27,7 @@ public:
         const u32 count = size / sizeof(TSound);
         u8* p = static_cast<u8*>(pBuffer);
         for (u32 i = 0; i < count; i++) {
-            TSound* pSound = p != nullptr ? new (p) TSound(*this) : nullptr;
+            TSound* pSound = p != NULL ? new (p) TSound(*this) : NULL;
             m_FreeList.PushBack(pSound);
             p += sizeof(TSound);
         }
@@ -57,18 +57,18 @@ public:
         } else if (allocPriority < 0) {
             allocPriority = 0;
         }
-        TSound* pSound = nullptr;
-        while (pSound == nullptr) {
+        TSound* pSound = NULL;
+        while (pSound == NULL) {
             if (!m_FreeList.empty()) {
                 pSound = SoundList::GetPointerFromNode(m_FreeList.begin().GetNode());
                 m_FreeList.erase(m_FreeList.begin());
             } else {
                 if (m_PriorityList.empty()) {
-                    return nullptr;
+                    return NULL;
                 }
                 TSound* pLowest = SoundList::GetPointerFromNode(m_PriorityList.begin().GetNode());
-                if (pLowest == nullptr || pLowest->CalcCurrentPlayerPriority() > allocPriority) {
-                    return nullptr;
+                if (pLowest == NULL || pLowest->CalcCurrentPlayerPriority() > allocPriority) {
+                    return NULL;
                 }
                 pLowest->Stop(0);
             }
@@ -90,7 +90,7 @@ public:
         m_PriorityList.insert(it, SoundList::GetNodeFromPointer(pSound));
     }
     // (inline) the priority list sorted again (the priorities of the players change)
-    DECOMP_ALWAYS_INLINE void SortPriorityList()
+    inline void SortPriorityList()
     {
         if (m_PriorityList.size() < 2) {
             return;

@@ -11,7 +11,7 @@ class TexResource
 {
 public:
     // (inline)
-    TexResource() : m_pData(nullptr), m_pImage(nullptr), m_pFileSize(nullptr) {}
+    TexResource() : m_pData(NULL), m_pImage(NULL), m_pFileSize(NULL) {}
 
     // the image of size bytes; false (all NULL) if it is no valid BCLIM
     bool Set(void* pData, u32 size); // 0x004B4EA4 | nintendogs:bytes [tier B]

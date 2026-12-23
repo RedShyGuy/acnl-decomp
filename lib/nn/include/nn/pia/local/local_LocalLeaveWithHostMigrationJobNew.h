@@ -17,7 +17,11 @@ public:
     LocalLeaveWithHostMigrationJobNew(); // 0x00425628
     virtual ~LocalLeaveWithHostMigrationJobNew(); // 0x00425650 slot 0x00
     // 0x00425640 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007317F8 slot 0x14
+    // 0x007317F8 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual nn::pia::StationIndex DecideNextHost(); // 0x0042554C slot 0x18
 };
 } // namespace local

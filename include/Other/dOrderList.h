@@ -48,14 +48,14 @@ public:
     OrderList() { m_TextLength = 21; }
     virtual ~OrderList(); // 0x006EF658 slot 0x00
     // 0x006EF5FC slot 0x04 (deleting dtor)
-    void Finalize() override; // 0x006EF3E4 slot 0x0C
+    void Finalize(); // 0x006EF3E4 slot 0x0C
     // (the index of the selected item, not its ID)
-    s32 GetSelectedId() const override { return m_Selected; } // 0x00770C6C slot 0x20
-    bool vf_0x28() override; // 0x00770C20 slot 0x28
-    u32 vf_0x2C() override; // 0x00770C8C slot 0x2C
-    bool SetupItems() override; // 0x006EF410 slot 0x34
-    void UpdateWait() override; // 0x006EF590 slot 0x60
-    script::IWord* GetItemWord(s32 index) override { return &m_Names[index]; } // 0x00770C74 slot 0x64
+    s32 GetSelectedId() const { return m_Selected; } // 0x00770C6C slot 0x20
+    bool vf_0x28(); // 0x00770C20 slot 0x28
+    u32 vf_0x2C(); // 0x00770C8C slot 0x2C
+    bool SetupItems(); // 0x006EF410 slot 0x34
+    void UpdateWait(); // 0x006EF590 slot 0x60
+    script::IWord* GetItemWord(s32 index) { return &m_Names[index]; } // 0x00770C74 slot 0x64
 
     script::WordFix<33> m_Names[ITEM_MAX];  // 0x12CC
     SvFgName m_Items[ITEM_MAX];             // 0x40CC

@@ -19,113 +19,149 @@ namespace nn {
 namespace os {
 namespace detail {
 
-
 inline s32 LoadExclusive(volatile s32* p)
 {
-    s32 value;
-    __asm__ __volatile__("ldrex %0, [%1]" : "=r"(value) : "r"(p) : "memory");
-    return value;
+    return __ldrex(p);
 }
 
 inline bool StoreExclusive(volatile s32* p, s32 value)
 {
-    u32 failed;
-    __asm__ __volatile__("strex %0, %2, [%1]" : "=&r"(failed) : "r"(p), "r"(value) : "memory");
-    return failed != 0;
+    return __strex(value, p) != 0;
 }
 
-inline void ClearExclusive() { __asm__ __volatile__("clrex" ::: "memory"); }
+inline void ClearExclusive() { __clrex(); }
 
 // waits until the writes before it are done (mcr p15, 0, rX, c7, c10, 4; e.g. before a request in
 // the shared memory of a module is marked as valid; the name is ours)
-inline void DataSynchronizationBarrier() { __asm__ __volatile__("mcr p15, 0, %0, c7, c10, 4" : : "r"(0) : "memory"); }
+inline void DataSynchronizationBarrier()
+{
+    const u32 zero = 0;
+    __asm { mcr p15, 0, zero, c7, c10, 4 }
+}
 
 // orders the memory accesses before it against those after it (mcr p15, 0, rX, c7, c10, 5; the
 // name is ours)
-inline void DataMemoryBarrier() { __asm__ __volatile__("mcr p15, 0, %0, c7, c10, 5" : : "r"(0) : "memory"); }
+inline void DataMemoryBarrier()
+{
+    const u32 zero = 0;
+    __asm { mcr p15, 0, zero, c7, c10, 5 }
+}
 
 
 // 16 bit variants (ldrexh / strexh)
 inline s16 LoadExclusive(volatile s16* p)
 {
-    s16 value;
-    __asm__ __volatile__("ldrexh %0, [%1]" : "=r"(value) : "r"(p) : "memory");
-    return value;
+    return __ldrex(p);
 }
 
 inline bool StoreExclusive(volatile s16* p, s16 value)
 {
-    u32 failed;
-    __asm__ __volatile__("strexh %0, %2, [%1]" : "=&r"(failed) : "r"(p), "r"(value) : "memory");
-    return failed != 0;
+    return __strex(value, p) != 0;
 }
 
-// Atomically adds delta, returns the new value.
-inline s16 AtomicAdd(volatile s16* p, s16 delta)
+// One exclusive access to *p: Load, then Store, which fails if another core or thread was faster.
+template <typename T>
+class ExclusiveAccess
 {
-    s16 value;
-    do {
-        value = static_cast<s16>(LoadExclusive(p) + delta);
-    } while (StoreExclusive(p, value));
-    return value;
-}
+public:
+    explicit ExclusiveAccess(volatile T* p) : m_p(p) {}
 
-// Atomically stores value (16 bit).
-inline void AtomicStore(volatile s16* p, s16 value)
-{
-    do {
-        LoadExclusive(p);
-    } while (StoreExclusive(p, value));
-}
+    T Load() { return __ldrex(m_p); }
+    bool Store(T value)
+    {
+        if (__strex(value, m_p)) {
+            return false;
+        }
+        return true;
+    }
+    // gives the access up without a Store
+    void Clear() { __clrex(); }
+
+private:
+    volatile T* m_p;
+};
 
 // Atomically adds delta, returns the new value.
 inline s32 AtomicAdd(volatile s32* p, s32 delta)
 {
-    s32 value;
+    s32 newValue;
     do {
-        value = LoadExclusive(p) + delta;
-    } while (StoreExclusive(p, value));
-    return value;
+        newValue = __ldrex(p) + delta;
+    } while (__strex(newValue, p) != 0);
+    return newValue;
+}
+
+inline s16 AtomicAdd(volatile s16* p, s16 delta)
+{
+    s16 newValue;
+    do {
+        newValue = __ldrex(p) + delta;
+    } while (__strex(newValue, p) != 0);
+    return newValue;
 }
 
 // If *p == compare, atomically sets it to value. Returns the old contents either way.
 inline s32 AtomicCompareAndSwap(volatile s32* p, s32 compare, s32 value)
 {
+    ExclusiveAccess<s32> access(p);
     s32 old;
     do {
-        old = LoadExclusive(p);
+        old = access.Load();
         if (old != compare) {
-            ClearExclusive();
+            access.Clear();
             break;
         }
-    } while (StoreExclusive(p, value));
+    } while (!access.Store(value));
     return old;
 }
 
-// Atomically stores value (a plain store would not cancel another core's exclusive access).
-inline void AtomicStore(volatile s32* p, s32 value)
-{
-    do {
-        LoadExclusive(p);
-    } while (StoreExclusive(p, value));
-}
-
 // Atomically replaces *p by an updated value if the update object agrees.
-// Update: bool operator()(s32& value) - returns false to leave *p unchanged, otherwise
-// changes value to the new contents of *p.
+// Update: bool operator()(s32& newValue, const s32& value) const - returns false to leave *p unchanged, otherwise
+// newValue is stored.
 // Returns whether *p was updated.
 template <typename Update>
-inline bool AtomicUpdateConditional(volatile s32* p, Update update)
+inline bool AtomicUpdateConditional(volatile s32* p, const Update& update)
 {
+    ExclusiveAccess<s32> access(p);
     s32 value;
-    do {
-        value = LoadExclusive(p);
-        if (!update(value)) {
-            ClearExclusive();
+    s32 newValue;
+    for (;;) {
+        value = access.Load();
+        if (!update(newValue, value)) {
+            access.Clear();
             return false;
         }
-    } while (StoreExclusive(p, value));
-    return true;
+        if (access.Store(newValue)) {
+            return true;
+        }
+    }
+}
+
+// Atomically stores value (a plain store would not cancel another core's exclusive access).
+template <typename T>
+struct StoreValue
+{
+    explicit StoreValue(T value) : m_Value(value) {}
+    bool operator()(T& newValue, const T&) const
+    {
+        newValue = m_Value;
+        return true;
+    }
+
+    T m_Value;
+};
+
+inline void AtomicStore(volatile s32* p, s32 value)
+{
+    AtomicUpdateConditional(p, StoreValue<s32>(value));
+}
+
+inline void AtomicStore(volatile s16* p, s16 value)
+{
+    ExclusiveAccess<s16> access(p);
+    do {
+        access.Load();
+    } while (!access.Store(value));
 }
 
 } // namespace detail

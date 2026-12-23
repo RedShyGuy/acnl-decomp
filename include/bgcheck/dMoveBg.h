@@ -35,9 +35,9 @@ public:
     // from the last one by 90 or 270 degrees) and scaled; the body stays in the world
     void UpdateBox(const nn::math::VEC3& base, const math::Angle16& angle, f32 scale); // 0x006F8814
     // (inline; the copies lie in the shared code)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline bool IsActive() const { return m_IsActive; } // 0x002F7364
+    inline bool IsActive() const { return m_IsActive; } // 0x002F7364
     // leaves the world
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline void Remove(); // 0x002F736C
+    inline void Remove(); // 0x002F736C
 
     bool m_IsActive;                   // 0x10
     collision::AABB m_Box;             // 0x14
@@ -52,7 +52,7 @@ extern collision::World g_MoveBgWorld;
 // the body joins / leaves the world of the boxes (NULL: nothing; RemoveMoveBg is inline, the copy lies in the shared
 // code)
 void AddMoveBg(collision::World::Body* body); // 0x0061550C
-DECOMP_EMIT_COPY DECOMP_NOINLINE inline void RemoveMoveBg(collision::World::Body* body); // 0x00134064
+inline void RemoveMoveBg(collision::World::Body* body); // 0x00134064
 
 inline void RemoveMoveBg(collision::World::Body* body)
 {

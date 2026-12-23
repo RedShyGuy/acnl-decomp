@@ -135,10 +135,10 @@ public:
     // the areas of units around the point of the camera (indoors the whole field): m_Areas[0] where the field objects are
     // shown, [1] where they are created, [2] = [0] one unit smaller; by the stage (Downtown, the exhibition, the town with
     // the ground kinds 11..13/16/17 of the block of the camera: larger); false without the camera (name is ours)
-    DECOMP_NOINLINE bool UpdateAreas(); // 0x0059C730
+    bool UpdateAreas(); // 0x0059C730
     // the heap "BsFgObject" in m_Allocator3 with the pool heaps of the objects: small FrameHeaps (s_SmallHeaps) and large
     // ExpHeaps (s_LargeHeaps); their number and size by the stage (auto camp, outdoors, indoors); once (name is ours)
-    DECOMP_NOINLINE void CreateHeaps(); // 0x0059CC8C
+    void CreateHeaps(); // 0x0059CC8C
     // the heaps of the Proc on the stage heap: "BsFgProc::Setup" (m_Allocator), "BsFgProc::Resource" (m_Allocator2) and
     // outdoors "BsFgProc::MyDsnMgr" for the design textures; then LoadSeasonResources starts (name is ours)
     void CreateResourceHeaps(); // 0x0059D2C8
@@ -156,7 +156,7 @@ public:
     // removeFromList) and the draw lists, then it is finalized
     void RemoveObject(ObjectBase* object, bool isFieldObject, bool removeFromList); // 0x0059F240
     // the field objects at the unit x, z (by mode) are removed and the field bit of the unit is reset
-    DECOMP_NOINLINE void RemoveObjectsAt(s32 x, s32 z, u32 mode); // 0x005A3158
+    void RemoveObjectsAt(s32 x, s32 z, u32 mode); // 0x005A3158
     // the table of the models (the buffer of m_FgModelLoad, FG_MODEL_NUM entries; NULL before it is loaded)
     FgModel* GetFgModels() const
     {

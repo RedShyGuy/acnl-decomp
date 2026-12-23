@@ -20,7 +20,7 @@
 #include "Sv/dSvNpc.h"
 #include "Sv/dSvStrc.h"
 #include "Sv/dSvTown.h"
-#include <cstring>
+#include <string.h>
 
 namespace strcdata {
 namespace {
@@ -71,14 +71,14 @@ const char* s_DobjFiles[27] = {
 namespace {
 
 // the path of a file (a FixedSafeString<64> on the stack)
-DECOMP_ALWAYS_INLINE void FormatPath(sead::BufferedSafeStringBase<char>* path, const char* format, s32 index)
+inline void FormatPath(sead::BufferedSafeStringBase<char>* path, const char* format, s32 index)
 {
     sead::StringFormatter formatter(path);
     formatter.append(format).appendValue(index).flush();
 }
 
 // the key of a file: the CRC-32C of its path
-DECOMP_ALWAYS_INLINE mutil::ResourceKey MakeKey(const char* path)
+inline mutil::ResourceKey MakeKey(const char* path)
 {
     const u32 hash = SvCalcCrc32C(path, std::strlen(path), 0xFFFFFFFF, 0xFFFFFFFF);
     mutil::ResourceKey key;
@@ -88,7 +88,7 @@ DECOMP_ALWAYS_INLINE mutil::ResourceKey MakeKey(const char* path)
 
 // the data of a loaded file (NULL: not loaded)
 template <u32 N>
-DECOMP_ALWAYS_INLINE u8* GetFileData(mutil::BaseResourceMgr<mutil::LoaderWrapper, N>* mgr, const char* path)
+inline u8* GetFileData(mutil::BaseResourceMgr<mutil::LoaderWrapper, N>* mgr, const char* path)
 {
     const mutil::ResourceKey key = MakeKey(path);
     mutil::LoaderWrapper* resource = mgr->Get(key);
@@ -100,7 +100,7 @@ DECOMP_ALWAYS_INLINE u8* GetFileData(mutil::BaseResourceMgr<mutil::LoaderWrapper
 
 // the same, but the key is looked up in the loaded files first
 template <u32 N>
-DECOMP_ALWAYS_INLINE u8* GetLoadedFileData(mutil::BaseResourceMgr<mutil::LoaderWrapper, N>* mgr, const char* path)
+inline u8* GetLoadedFileData(mutil::BaseResourceMgr<mutil::LoaderWrapper, N>* mgr, const char* path)
 {
     const mutil::ResourceKey key = MakeKey(path);
     if (mgr->IsLoaded(key)) {
@@ -113,13 +113,13 @@ DECOMP_ALWAYS_INLINE u8* GetLoadedFileData(mutil::BaseResourceMgr<mutil::LoaderW
 }
 
 // only the tent 1 has a file
-DECOMP_ALWAYS_INLINE bool HasTentFile(u8 kind)
+inline bool HasTentFile(u8 kind)
 {
     return kind == 1;
 }
 
 // the data of the house of a player by its exterior: the tent, the house by its size or the largest house by its style
-DECOMP_ALWAYS_INLINE u8* GetHouseData(SvPlayerHouse* house)
+inline u8* GetHouseData(SvPlayerHouse* house)
 {
     if (house->exterior1.houseSize == 0) {
         return s_HobjMgr.GetTent(1);

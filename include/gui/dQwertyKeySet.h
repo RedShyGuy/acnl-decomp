@@ -39,16 +39,16 @@ public:
     static const s32 ENTER_KEY = 47;
 
     explicit QwertyKeySet(ssys::ma::lyt::ArcResAccReader* arcReader); // 0x004F9CD8
-    ~QwertyKeySet() override; // 0x004F9E5C slot 0x00
+    ~QwertyKeySet(); // 0x004F9E5C slot 0x00
     // 0x004F9D9C slot 0x04 (deleting dtor)
-    bool Initialize(s32 label) override; // 0x004F8238 slot 0x08
-    void Update() override; // 0x004F93D4 slot 0x0C
-    void OnEvent(Widget* sender, s32 event) override; // 0x004F9700 slot 0x10
-    void SetVisible(bool visible) override; // 0x004F8004 slot 0x14
-    bool IsVisible() override; // 0x004F96F0 slot 0x18
+    bool Initialize(s32 label); // 0x004F8238 slot 0x08
+    void Update(); // 0x004F93D4 slot 0x0C
+    void OnEvent(Widget* sender, s32 event); // 0x004F9700 slot 0x10
+    void SetVisible(bool visible); // 0x004F8004 slot 0x14
+    bool IsVisible(); // 0x004F96F0 slot 0x18
     // (the caps and shift keys follow; the romaji mode follows the Japanese key sets)
-    void SetLabel(s32 label) override; // 0x004F9520 slot 0x1C
-    lyt::ObjectEx* GetLayout() override; // 0x004F96E8 slot 0x20
+    void SetLabel(s32 label); // 0x004F9520 slot 0x1C
+    lyt::ObjectEx* GetLayout(); // 0x004F96E8 slot 0x20
     // the first key set of a language (true: Japanese)
     virtual s32 GetFirstLabel(bool isJapanese); // 0x004F80D4 slot 0x24
 

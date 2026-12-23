@@ -10,17 +10,17 @@ namespace nn {
 namespace fs {
 
 // the first parameter of the file / directory commands of FS:USER (3dbrew: "usually 0")
-enum Transaction : u8 {
+enum Transaction {
     TRANSACTION_NONE = 0,
 };
 
-enum MediaType : u8 {
+enum MediaType {
     MEDIA_TYPE_NAND = 0,
     MEDIA_TYPE_SDMC = 1,
     MEDIA_TYPE_GAME_CARD = 2,
 };
 
-enum SystemMediaType : u8 {
+enum SystemMediaType {
     SYSTEM_MEDIA_TYPE_CTR_NAND = 0,
     SYSTEM_MEDIA_TYPE_TWL_NAND = 1,
     SYSTEM_MEDIA_TYPE_SDMC = 2,
@@ -68,7 +68,7 @@ struct ArchiveResource {
 ASSERT_SIZE(ArchiveResource, 0x10);
 
 // what a seek counts from (FileBase::TrySeek; the names are ours)
-enum PositionBase : u8 {
+enum PositionBase {
     POSITION_BASE_BEGIN = 0,
     POSITION_BASE_CURRENT = 1,
     POSITION_BASE_END = 2,

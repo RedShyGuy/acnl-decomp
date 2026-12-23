@@ -47,19 +47,19 @@ public:
     CatalogList(); // 0x001C6ACC
     virtual ~CatalogList(); // 0x001C6D04 slot 0x00
     // 0x001C6CF4 slot 0x04 (deleting dtor)
-    void Finalize() override; // 0x001C6228 slot 0x0C
-    void Update() override; // 0x001C6300 slot 0x10
-    void Draw() override; // 0x001C594C slot 0x14 (falls into CatalogBase::Draw)
-    bool IsDecided() const override { return m_Tab.m_Control.m_pCurrent != NULL; } // 0x0070E53C slot 0x18
-    bool IsDeciding() override { return m_Tab.IsBusy(); } // 0x0070E554 slot 0x1C
-    void InitializeContents(ssys::ma::lyt::ArcResAccReader* arcReader) override; // 0x001C5D94 slot 0x30
-    bool SetupItems() override; // 0x001C6784 slot 0x34
-    void InitializeScroll() override; // 0x001C6208 slot 0x38
-    void OnScroll() override; // 0x001C6040 slot 0x3C
-    void UpdateItemNum() override; // 0x001C61D8 slot 0x44
-    void OnEnterIn() override; // 0x001C64E4 slot 0x4C
-    void OnEnterOut() override; // 0x001C650C slot 0x54
-    void UpdateWait() override; // 0x001C6A84 slot 0x60
+    void Finalize(); // 0x001C6228 slot 0x0C
+    void Update(); // 0x001C6300 slot 0x10
+    void Draw(); // 0x001C594C slot 0x14 (falls into CatalogBase::Draw)
+    bool IsDecided() const { return m_Tab.m_Control.m_pCurrent != NULL; } // 0x0070E53C slot 0x18
+    bool IsDeciding() { return m_Tab.IsBusy(); } // 0x0070E554 slot 0x1C
+    void InitializeContents(ssys::ma::lyt::ArcResAccReader* arcReader); // 0x001C5D94 slot 0x30
+    bool SetupItems(); // 0x001C6784 slot 0x34
+    void InitializeScroll(); // 0x001C6208 slot 0x38
+    void OnScroll(); // 0x001C6040 slot 0x3C
+    void UpdateItemNum(); // 0x001C61D8 slot 0x44
+    void OnEnterIn(); // 0x001C64E4 slot 0x4C
+    void OnEnterOut(); // 0x001C650C slot 0x54
+    void UpdateWait(); // 0x001C6A84 slot 0x60
 
     // the items of a kind that the museum has, into a part (names, items, donors); returns the number
     s32 CollectPart(s32 part, u8 kind); // 0x001C6528

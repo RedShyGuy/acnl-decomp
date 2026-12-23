@@ -11,7 +11,7 @@ class ForeachOnPlayerEndEmoticon : public ::BsNpcMgr::NpcForeachFunction
 public:
     // (inline)
     explicit ForeachOnPlayerEndEmoticon(u8 emoticon) : m_Emoticon(emoticon) {}
-    void Invoke(AcNpc* npc) override; // 0x00342B50 slot 0x00
+    void Invoke(AcNpc* npc); // 0x00342B50 slot 0x00
 
     u8 m_Emoticon; // 0x4
 };

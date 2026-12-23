@@ -12,13 +12,13 @@ class ItemMultiDragIconNode : public ::ItemDragIconNode
 public:
     ItemMultiDragIconNode(); // 0x003289D0
     // 0x00328A58 (deleting dtor)
-    ~ItemMultiDragIconNode() override; // 0x00328AC4 slot 0x00
-    void FUN_002b72e0() override; // 0x00328948 slot 0x10 (name after libgarden)
-    void SetMarker(bool show) override; // 0x00328994 slot 0x48
-    void Release() override; // 0x003288F8 slot 0x54
-    void OnDropTargetEnter() override; // 0x0032883C slot 0x64
-    void OnDropTargetLeave() override; // 0x00328858 slot 0x68
-    void Setup(s32 index, ssys::ma::lyt::ArcResAccReader* reader) override; // 0x00328874 slot 0x74
+    ~ItemMultiDragIconNode(); // 0x00328AC4 slot 0x00
+    void FUN_002b72e0(); // 0x00328948 slot 0x10 (name after libgarden)
+    void SetMarker(bool show); // 0x00328994 slot 0x48
+    void Release(); // 0x003288F8 slot 0x54
+    void OnDropTargetEnter(); // 0x0032883C slot 0x64
+    void OnDropTargetLeave(); // 0x00328858 slot 0x68
+    void Setup(s32 index, ssys::ma::lyt::ArcResAccReader* reader); // 0x00328874 slot 0x74
 
     ssys::ma::lyt::Animation m_SelectAnim; // 0x36C item_icon_in_Select
 };

@@ -29,14 +29,14 @@ public:
     BsGrRenderer(); // 0x001F9C88
     virtual ~BsGrRenderer(); // 0x001F9D24 slot 0x00
     // 0x001F9CF8 slot 0x04 (deleting dtor)
-    oml::framework::Result Calc() override; // 0x001F9C80 slot 0x24
-    oml::framework::Result Draw() override; // 0x001F9C68 slot 0x30
-    bool StartInitialize() override; // 0x001F9B68 slot 0x40
-    oml::framework::Result UpdateInitialize() override; // 0x001F9B60 slot 0x44
-    bool EndInitialize() override; // 0x001F9B10 slot 0x48
-    bool StartFinalize() override; // 0x001F9C58 slot 0x4C
-    oml::framework::Result UpdateFinalize() override; // 0x001F9C50 slot 0x50
-    bool EndFinalize() override; // 0x001F9BC8 slot 0x54
+    oml::framework::Result Calc(); // 0x001F9C80 slot 0x24
+    oml::framework::Result Draw(); // 0x001F9C68 slot 0x30
+    bool StartInitialize(); // 0x001F9B68 slot 0x40
+    oml::framework::Result UpdateInitialize(); // 0x001F9B60 slot 0x44
+    bool EndInitialize(); // 0x001F9B10 slot 0x48
+    bool StartFinalize(); // 0x001F9C58 slot 0x4C
+    oml::framework::Result UpdateFinalize(); // 0x001F9C50 slot 0x50
+    bool EndFinalize(); // 0x001F9BC8 slot 0x54
 
     // the instance (NULL: none)
     static BsGrRenderer* GetInstance(); // 0x001F9C40

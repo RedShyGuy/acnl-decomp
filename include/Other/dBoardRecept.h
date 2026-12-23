@@ -13,6 +13,6 @@ class BoardRecept : public ::ObjTalkRecept
 public:
     explicit BoardRecept(DemoActor* actor) : ObjTalkRecept(actor) {}
 
-    void SetupTalk() override; // ModuleOutdoor.cro +0x00CCA8 slot 0x104
+    void SetupTalk(); // ModuleOutdoor.cro +0x00CCA8 slot 0x104
 };
 ASSERT_SIZE(BoardRecept, 0x104);

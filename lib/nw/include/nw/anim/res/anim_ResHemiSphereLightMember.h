@@ -11,7 +11,7 @@ class ResHemiSphereLightMember : public ResAnimGroupMember
 {
 public:
     // (inline)
-    explicit ResHemiSphereLightMember(const void* pData = nullptr) : ResAnimGroupMember(pData) {}
+    explicit ResHemiSphereLightMember(const void* pData = NULL) : ResAnimGroupMember(pData) {}
 
     // the value of the field of the member written to the target object
     void SetValue(void* pTarget, const void* pValue) const; // 0x00744BE0 | nintendogs:bytes [tier A]

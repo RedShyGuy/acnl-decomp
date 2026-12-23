@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 
 #include "imgdb/JpegMpBaseDecoder.h"
 #include "imgdb/SysMakerNote.h"

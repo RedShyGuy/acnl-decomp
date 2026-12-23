@@ -4,6 +4,7 @@
 #include "nn/Result.h"
 #include "nn/pia/common/common_RootObject.h"
 #include "nn/pia/common/common_StationAddress.h"
+#include "nn/pia/common/common_Api.h"
 
 namespace nn {
 namespace pia {
@@ -26,12 +27,23 @@ public:
     virtual u32 GetSerializedSize() const; // 0x007352F0 slot 0x08 | fefates:bytes
     virtual nn::Result Serialize(unsigned char* pBuffer, unsigned int* pSize, unsigned int bufferSize) const; // 0x00735308 slot 0x0C | fefates:bytes
     virtual nn::Result Deserialize(const unsigned char* pBuffer); // 0x00451138 slot 0x10 | fefates:bytes
-    virtual void Trace(unsigned long long flag) const; // 0x00735304 slot 0x14
+    // 0x00735304 slot 0x14
+    virtual void Trace(unsigned long long flag) const
+    {
+        // empty (in the original too)
+    }
 
     void SetStationLocation(const nn::pia::transport::StationLocation& rhs); // 0x0045125C | fefates:bytes [tier B]
     void SetStationAddress(const common::StationAddress& address); // 0x0045122C (name is ours)
     StationLocation& operator=(const nn::pia::transport::StationLocation& rhs); // 0x004513E0 | fefates:bytes [tier B]
-    bool operator==(const nn::pia::transport::StationLocation& rhs) const; // 0x00735450 | fefates:bytes [tier B]
+    // 0x00735450 | fefates:bytes [tier B]
+    bool operator==(const nn::pia::transport::StationLocation& rhs) const
+    {
+        return m_StationAddress == rhs.m_StationAddress && m_PrincipalId == rhs.m_PrincipalId && m_ConnectionId == rhs.m_ConnectionId &&
+               m_StationKey == rhs.m_StationKey && m_Type == rhs.m_Type && m_UrlType == rhs.m_UrlType &&
+               m_StreamId == rhs.m_StreamId && m_StreamType == rhs.m_StreamType && m_NatMapping == rhs.m_NatMapping &&
+               m_NatFiltering == rhs.m_NatFiltering && m_ProbeRequestInitiation == rhs.m_ProbeRequestInitiation;
+    }
 
     common::StationAddress m_StationAddress; // 0x04
     u32 m_PrincipalId;                       // 0x14

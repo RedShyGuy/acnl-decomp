@@ -32,8 +32,8 @@ public:
     struct HeadMii
     {
         // (copies for the arrays of the bank)
-        DECOMP_EMIT_COPY HeadMii() {} // 0x002723C4
-        DECOMP_EMIT_COPY ~HeadMii() {} // 0x002723D8
+        HeadMii() {} // 0x002723C4
+        ~HeadMii() {} // 0x002723D8
 
         bool m_IsUsed;                // 0x0 the slot shows the Mii
         cfl::MiiModelSimple m_Model;  // 0x4
@@ -57,10 +57,10 @@ public:
     PlayerHeadBank(); // 0x00272404
     virtual ~PlayerHeadBank(); // 0x00272798 slot 0x00
 
-    virtual bool LoadResource(const Keyword& keyword, u32 slot) override; // 0x002718F8 slot 0x10
-    virtual s32 LoadResourceSplit(const Keyword& keyword, u32 slot) override; // 0x00271D84 slot 0x14
-    virtual bool Initialize(const Keyword& keyword, u32 slot, bool isReady) override; // 0x002719F4 slot 0x18
-    virtual bool Finalize(const Keyword& keyword, u32 slot) override; // 0x00271D04 slot 0x1C
+    virtual bool LoadResource(const Keyword& keyword, u32 slot); // 0x002718F8 slot 0x10
+    virtual s32 LoadResourceSplit(const Keyword& keyword, u32 slot); // 0x00271D84 slot 0x14
+    virtual bool Initialize(const Keyword& keyword, u32 slot, bool isReady); // 0x002719F4 slot 0x18
+    virtual bool Finalize(const Keyword& keyword, u32 slot); // 0x00271D04 slot 0x1C
 
     // the shown slot is drawn (the Mii; the model goes into the model list of the object 0x00951378)
     void RequestDraw(u32 sceneIdx); // (sceneIdx: not read, PlayerModel passes 0) 0x00271584
@@ -83,7 +83,7 @@ public:
                   HumanResTextureAnimBank* textureAnimBankA0, HumanResTextureAnimBank* textureAnimBankA1,
                   HumanResTextureAnimBank* textureAnimBankB0, HumanResTextureAnimBank* textureAnimBankB1); // 0x002723EC
     // (inline, copy emitted with the face control) the fallback animation of the face of the shown slot ends
-    DECOMP_EMIT_COPY void EndFaceFallback(bool force) // 0x0031DEC0
+    void EndFaceFallback(bool force) // 0x0031DEC0
     {
         m_FaceAnimControls[GetCurrentSlot()].EndFallbackB(true, force);
     }

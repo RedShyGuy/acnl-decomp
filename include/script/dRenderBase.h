@@ -21,8 +21,8 @@ public:
     // a position in the text; the first one is where the text is written (name is ours)
     struct Position
     {
-        DECOMP_EMIT_COPY Position() : pText(NULL) {} // 0x005EA81C (name is ours)
-        DECOMP_EMIT_COPY ~Position() {} // 0x005EA828 (name is ours)
+        Position() : pText(NULL) {} // 0x005EA81C (name is ours)
+        ~Position() {} // 0x005EA828 (name is ours)
 
         char16* pText; // 0x0
     };

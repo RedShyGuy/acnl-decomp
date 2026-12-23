@@ -14,7 +14,7 @@ class MapIcon : public ::IconBase
 {
 public:
     // the layouts
-    enum LayoutKind : u8
+    enum LayoutKind
     {
         LAYOUT_ICON_00 = 0,     // map_icon_00
         LAYOUT_EXB = 1,         // map_icon_exb_00 (with the size animation)
@@ -27,9 +27,9 @@ public:
     MapIcon(); // 0x0060F098 (name after the RTTI)
     // 0x0060F160 slot 0x04 (deleting dtor)
     virtual ~MapIcon(); // 0x0060F1DC slot 0x00
-    void Animate() override; // 0x0060EC68 slot 0x0C
-    void Draw() override; // 0x0060EF54 slot 0x10
-    void Update() override; // 0x0060EF94 slot 0x14
+    void Animate(); // 0x0060EC68 slot 0x0C
+    void Draw(); // 0x0060EF54 slot 0x10
+    void Update(); // 0x0060EF94 slot 0x14
     // the layout of the kind is built with its animations
     virtual void Setup(ssys::ma::lyt::ArcResAccReader* reader, u8 kind, u8 isUpperScreen); // 0x0060EC8C slot 0x18
 

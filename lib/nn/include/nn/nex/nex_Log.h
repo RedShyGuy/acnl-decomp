@@ -4,7 +4,7 @@
 #include "nn/nex/nex_LogDevice.h"
 #include "nn/nex/nex_OutputFormat.h"
 #include "nn/nex/nex_RootObject.h"
-#include <cstdarg>
+#include <stdarg.h>
 
 namespace nn {
 namespace nex {

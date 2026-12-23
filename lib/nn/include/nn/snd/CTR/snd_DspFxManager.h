@@ -10,7 +10,7 @@ namespace CTR {
 class DspFxManager
 {
 public:
-    enum DspEffectType : u8
+    enum DspEffectType
     {
         DSP_EFFECT_TYPE_DELAY = 0,
         DSP_EFFECT_TYPE_REVERB = 1,

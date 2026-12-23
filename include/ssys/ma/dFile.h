@@ -17,12 +17,12 @@ namespace ma {
 class File
 {
 public:
-    DECOMP_EMIT_COPY DECOMP_NOINLINE File() : m_pDevice(NULL) {} // 0x00133A88
-    DECOMP_EMIT_COPY DECOMP_NOINLINE ~File() {} // 0x0013C9D8
+    File() : m_pDevice(NULL) {} // 0x00133A88
+    ~File() {} // 0x0013C9D8
 
     // opens path for reading (false if a file is open already or it fails)
     bool Open(const sead::SafeStringBase<char>& path); // 0x0056B074
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool Close() // 0x0013C990
+    bool Close() // 0x0013C990
     {
         if (m_pDevice == NULL) {
             return false;

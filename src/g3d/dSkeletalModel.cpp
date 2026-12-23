@@ -1,5 +1,5 @@
 #include "g3d/dSkeletalModel.h"
-#include <cstring>
+#include <string.h>
 #include "g3d/dBaseAnim.h"
 #include "g3d/dGroupSkeletalAnim.h"
 #include "g3d/dGroupTransformAnim.h"

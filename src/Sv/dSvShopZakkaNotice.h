@@ -15,7 +15,7 @@ namespace {
 class NoticeRenewal : public NoticeLoadAdapt
 {
 public:
-    ~NoticeRenewal() override;
+    ~NoticeRenewal();
 
     // the message is written with this receiver (Begin, the words, Load, End); true: written
     bool Write(SvBulletinBoardMessage* message, const char* file, s32 label, const nn::fnd::DateTimeParameters* date,
@@ -28,7 +28,7 @@ public:
 class NoticeTimeService : public NoticeLoadAdapt
 {
 public:
-    ~NoticeTimeService() override;
+    ~NoticeTimeService();
 
     bool Write(SvBulletinBoardMessage* message, const char* file, s32 label, const nn::fnd::DateTimeParameters* date,
                const script::IWord* name, const script::IWord* town); // 0x0010BF44 (Thumb)
@@ -39,7 +39,7 @@ public:
 class NoticeEyecatcher : public NoticeLoadAdapt
 {
 public:
-    ~NoticeEyecatcher() override;
+    ~NoticeEyecatcher();
 };
 
 } // namespace

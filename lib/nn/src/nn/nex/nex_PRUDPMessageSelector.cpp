@@ -21,11 +21,11 @@ nn::nex::PRUDPMessageSelector::PRUDPMessageSelector() : m_Messages(2)
 nn::nex::PRUDPMessageSelector::~PRUDPMessageSelector()
 {
     for (u32 i = 0; i < m_Messages.size(); i++) {
-        if (m_Messages[i] != nullptr) {
+        if (m_Messages[i] != NULL) {
             delete m_Messages[i];
         }
     }
-    if (m_pRelayMessage != nullptr) {
+    if (m_pRelayMessage != NULL) {
         delete m_pRelayMessage;
     }
 }
@@ -57,7 +57,7 @@ int nn::nex::PRUDPMessageSelector::CalcExpectedSignature(const nn::nex::Packet* 
 // 0x0039760C slot 0x18 | fefates:bytes
 bool nn::nex::PRUDPMessageSelector::Unpack(nn::nex::ByteStream* pStream, nn::nex::PacketIn* pPacket, unsigned int* pSize)
 {
-    if (pSize != nullptr) {
+    if (pSize != NULL) {
         *pSize = 0;
     }
     Buffer* pBuffer = pStream->m_pBuffer;
@@ -82,7 +82,7 @@ bool nn::nex::PRUDPMessageSelector::Unpack(nn::nex::ByteStream* pStream, nn::nex
 // 0x00397478 slot 0x1C | fefates:bytes
 bool nn::nex::PRUDPMessageSelector::FastUnpack(nn::nex::ByteStream* pStream, nn::nex::PacketIn* pPacket, unsigned int* pSize)
 {
-    if (pSize != nullptr) {
+    if (pSize != NULL) {
         *pSize = 0;
     }
     Buffer* pBuffer = pStream->m_pBuffer;

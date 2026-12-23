@@ -7,7 +7,7 @@
 #include "nn/uds/CTR/CTR_Api.h"
 #include "nn/uds/CTR/uds_NetworkDescriptionReader.h"
 #include "nn/uds/CTR/uds_ScanResultReader.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace pia {
@@ -16,27 +16,23 @@ namespace local {
 nn::Result nn::pia::local::UdsAroundNetworkSearchBackgroundJob::ScanNetwork()
 {
     common::CriticalSection& networkCriticalSection = LocalNetwork::s_pInstance->m_CriticalSection;
-    networkCriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(networkCriticalSection);
     LocalNetwork* pNetwork = LocalNetwork::s_pInstance;
     if ((!pNetwork->IsHost() && !pNetwork->IsClient()) || LocalNetwork::s_pInstance->IsDuringHostMigration()) {
-        networkCriticalSection.Unlock();
         return common::RESULT_INVALID_STATE;
     }
     nn::Result result = nn::uds::CTR::ScanOnConnection(LocalNetwork::s_pInstance->m_pScanBuffer, LocalNetwork::s_pInstance->m_ScanBufferSize, m_Setting.m_SubId,
                                                        m_Setting.m_LocalCommunicationId, 0, m_Setting.m_ScanTime);
     if (result.IsFailure()) {
         result = static_cast<UdsNetworkManager*>(LocalNetwork::s_pInstance->m_pNetworkManager)->ConvertUdsResult(result);
-        networkCriticalSection.Unlock();
         return result;
     }
     nn::uds::CTR::ScanResultReader reader(LocalNetwork::s_pInstance->m_pScanBuffer);
     u32 count = reader.GetCount();
     LocalAroundNetworkSearchManager* pManager = LocalNetwork::s_pInstance->m_pAroundNetworkSearchManager;
     common::CriticalSection& criticalSection = pManager->m_CriticalSection;
-    criticalSection.Lock();
+    common::CriticalSection::ScopedLock lock2(criticalSection);
     if (!LocalNetwork::s_pInstance->m_pAroundNetworkSearchManager->m_IsSearching) {
-        criticalSection.Unlock();
-        networkCriticalSection.Unlock();
         return common::RESULT_INVALID_STATE;
     }
     for (u32 n = 0; n < count; n++) {
@@ -88,8 +84,6 @@ nn::Result nn::pia::local::UdsAroundNetworkSearchBackgroundJob::ScanNetwork()
         pStatus->m_Version = ++LocalNetwork::s_pInstance->m_pAroundNetworkSearchManager->m_StatusVersion;
         pStatus->m_Key = sessionId;
     }
-    criticalSection.Unlock();
-    networkCriticalSection.Unlock();
     return nn::Result();
 }
 
@@ -102,12 +96,6 @@ nn::pia::local::UdsAroundNetworkSearchBackgroundJob::UdsAroundNetworkSearchBackg
 // 0x00425DD0
 // 0x00425C20 (deleting dtor)
 nn::pia::local::UdsAroundNetworkSearchBackgroundJob::~UdsAroundNetworkSearchBackgroundJob()
-{
-    // empty (in the original too)
-}
-
-// 0x00731804
-void nn::pia::local::UdsAroundNetworkSearchBackgroundJob::Trace(u64) const
 {
     // empty (in the original too)
 }

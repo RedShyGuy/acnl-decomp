@@ -12,14 +12,14 @@ namespace {
 const u64 SEED_DATA[3] = {0x024F8D827839D088ULL, 0x0F831237889EF409ULL, 0xAB37798789797343ULL};
 } // namespace
 
-// 0x00ADDE54 (name is ours)
-RandomNumberGenerator Platform::s_RandomNumberGenerator;
 // 0x0096C913 (name is ours)
-bool Platform::s_IsRandomNumberGeneratorSeeded;
-// 0x0096CAD0 (name is ours)
-u64 Platform::s_TransferableId;
+bool Platform::s_IsRandomNumberGeneratorSeeded = false;
 // 0x0096C938 (name is ours)
 bool Platform::s_IsTransferableIdRead;
+// 0x0096CAD0 (name is ours)
+u64 Platform::s_TransferableId;
+// 0x00ADDE54 (name is ours)
+RandomNumberGenerator Platform::s_RandomNumberGenerator;
 
 // 0x003D5830 | fefates:callseq [tier C]
 u32 nn::nex::Platform::GetRandomSeed()

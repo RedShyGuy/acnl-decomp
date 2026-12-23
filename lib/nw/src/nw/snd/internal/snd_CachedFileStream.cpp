@@ -1,6 +1,6 @@
 #include "nw/snd/internal/snd_CachedFileStream.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace nw {
 namespace snd {
@@ -91,7 +91,7 @@ void nw::snd::internal::CachedFileStream::vf_0x44()
 
 // 0x004C84C8 | fefates:bytes [tier B]
 nw::snd::internal::CachedFileStream::CachedFileStream(nw::io::FileStream& stream)
-    : m_pStream(&stream), m_pCacheBuffer(nullptr), m_CacheSize(0), m_CachePosition(-1), m_Position(-1)
+    : m_pStream(&stream), m_pCacheBuffer(NULL), m_CacheSize(0), m_CachePosition(-1), m_Position(-1)
 {
     m_IsAvailable = true;
 }

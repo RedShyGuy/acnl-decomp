@@ -39,7 +39,7 @@ const u32 PETITION_KIND_NUM = 8;
 const u32 PERSONALITY_TOWN_TITLE = 7;
 
 // (inline) the petition of a villager of the current player
-DECOMP_ALWAYS_INLINE SvPlayerUnk8E08* GetPetition()
+inline SvPlayerUnk8E08* GetPetition()
 {
     return &g_PlayerWork.own.pPlayer->unk_0x8E08;
 }

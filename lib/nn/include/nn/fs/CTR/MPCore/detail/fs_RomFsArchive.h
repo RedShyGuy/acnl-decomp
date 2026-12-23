@@ -82,7 +82,16 @@ public:
     virtual nn::Result GetPriority(s32* priority); // 0x00346F24 slot 0x28
     virtual nn::Result GetFreeBytes(s64* freeBytes); // 0x00348C24 slot 0x2C
     virtual void DeleteObject() = 0;
-    virtual ~RomFsArchive(); // 0x003479BC slot 0x34, 0x00347934 slot 0x38 (deleting)
+    // 0x003479BC slot 0x34, 0x00347934 slot 0x38 (deleting)
+    virtual ~RomFsArchive()
+    {
+        mFile = 0;
+        for (s32 i = 0; i < PRIORITY_GROUP_COUNT; i++) {
+            if (mFiles[i] != 0) {
+                mFiles[i]->Close();
+            }
+        }
+    }
     // a file of the image as an IFile of its own (the handle is from OpenLinkHandle)
     virtual nn::Result OpenDirect(nn::fs::CTR::MPCore::detail::IFile** file, nn::Handle handle) = 0; // slot 0x3C
     // a handle of a part of the image (slot name is ours)
@@ -171,7 +180,6 @@ ASSERT_SIZE(RomFsArchive, 0x130);
 } // namespace fs
 } // namespace nn
 
-
 // RTTI N2nn2fs3CTR6MPCore6detail12RomFsArchive9DirectoryE @ 0x008CDC84
 // vtable 0x008FBE60 (vptr 0x008FBE68), offset_to_top 0, 6 entries
 // An open directory of a RomFsArchive (allocated from its mDirectoryHeap). Member names are ours.
@@ -187,7 +195,7 @@ public:
     virtual nn::Result TryRead(s32* readCount, nn::fs::DirectoryEntry* entries, s32 count); // 0x00347618 slot 0x00 | fefates:bytes
     virtual void Close(); // 0x003475C8 slot 0x04 | fefates:bytes
     virtual nn::Result TrySetPriority(s32 priority); // 0x003475BC slot 0x08
-    virtual nn::Result TryGetPriority(s32* priority) const; // 0x0072696C slot 0x0C
+    virtual nn::Result TryGetPriority(s32* priority) const { return nn::Result(RESULT_UNSUPPORTED_OPERATION); } // 0x0072696C slot 0x0C
     virtual ~Directory(); // 0x00347930 slot 0x10, 0x0034792C slot 0x14 (deleting)
 
 private:
@@ -214,11 +222,23 @@ public:
     virtual nn::Result TryRead(s32* readSize, s64 offset, void* buffer, size_t size); // 0x00347230 slot 0x00 | fefates:bytes
     virtual nn::Result TryWrite(s32* writtenSize, s64 offset, const void* buffer, size_t size, bool flush); // 0x003472D4 slot 0x04
     virtual nn::Result TryGetAvailable(s64* available, s64 offset, s64 size); // 0x00348C18 slot 0x08
-    virtual nn::Result TryGetSize(s64* size) const; // 0x00726930 slot 0x0C | fefates:bytes
+    // 0x00726930 slot 0x0C | fefates:bytes
+    virtual nn::Result TryGetSize(s64* size) const
+    {
+        *size = mEnd - mBegin;
+        return nn::Result();
+    }
     virtual nn::Result TrySetSize(s64 size); // 0x00347064 slot 0x10
     virtual nn::Result TryFlush(); // 0x003472C8 slot 0x14
     virtual nn::Result TrySetPriority(s32 priority); // 0x00347080 slot 0x18 | fefates:bytes
-    virtual nn::Result TryGetPriority(s32* priority) const; // 0x00726958 slot 0x1C
+    // 0x00726958 slot 0x1C
+    virtual nn::Result TryGetPriority(s32* priority) const
+    {
+        if (priority != 0) {
+            *priority = mPriority;
+        }
+        return nn::Result();
+    }
     virtual nn::Result OpenSubFile(nn::Handle* file, s64 offset, s64 size); // 0x003471A8 slot 0x20
     virtual nn::Result OpenLinkHandle(nn::Handle* handle); // 0x00347070 slot 0x24
     virtual nn::Handle GetFileHandle(); // 0x00348C0C slot 0x28

@@ -39,7 +39,7 @@ class DelegateBase : public T2
 public:
     typedef T1 MethodType;
 
-    DelegateBase() : mObject(nullptr), mMethod(nullptr) {}
+    DelegateBase() : mObject(NULL), mMethod(NULL) {}
     DelegateBase(T0* object, T1 method) : mObject(object), mMethod(method) {}
 
     T0* mObject; // 0x04

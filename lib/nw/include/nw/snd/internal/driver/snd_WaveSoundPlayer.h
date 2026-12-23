@@ -28,7 +28,7 @@ class WaveSoundPlayer : public ::nw::snd::internal::driver::BasicSoundPlayer,
 {
 public:
     // where the data comes from (names are ours)
-    enum ResState : u8
+    enum ResState
     {
         RES_STATE_NONE = 0,
         RES_STATE_LOAD_REQUESTED = 1,
@@ -36,7 +36,7 @@ public:
         RES_STATE_PREPARED = 3,
     };
     // the unit of StartInfo::startOffset (names are ours)
-    enum StartOffsetType : u8
+    enum StartOffsetType
     {
         START_OFFSET_TYPE_SAMPLE = 0,
         START_OFFSET_TYPE_MILLISEC = 1,

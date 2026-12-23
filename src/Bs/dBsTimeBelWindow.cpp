@@ -105,13 +105,13 @@ const BsTimeBelWindow::MoneyProc::Info BsTimeBelWindow::MoneyProc::s_StateInfos[
 
 namespace {
 // a guest that is not applying a change of the host only sends requests
-DECOMP_ALWAYS_INLINE bool IsRemote()
+inline bool IsRemote()
 {
     return !BsTimeBelWindow::s_State.isReceiving && netgame::IsMultiPlayer() && !netgame::IsHost();
 }
 
 // the host sends the mode of the packet
-DECOMP_ALWAYS_INLINE void SendMode(u32 mode)
+inline void SendMode(u32 mode)
 {
     BsTimeBelWindow::Packet packet;
     packet.Load(netgame::GetState(BsTimeBelWindow::STATE_ID));
@@ -119,7 +119,7 @@ DECOMP_ALWAYS_INLINE void SendMode(u32 mode)
     netgame::UpdateState(BsTimeBelWindow::STATE_ID, &packet, true);
 }
 
-DECOMP_ALWAYS_INLINE void StopInline()
+inline void StopInline()
 {
     BsTimeBelWindow::State& state = BsTimeBelWindow::s_State;
     if (netgame::IsMultiPlayer()) {
@@ -139,14 +139,14 @@ DECOMP_ALWAYS_INLINE void StopInline()
     }
 }
 
-DECOMP_ALWAYS_INLINE void CancelInline()
+inline void CancelInline()
 {
     if (!IsRemote()) {
         BsTimeBelWindow::s_State.nextMode = BsTimeBelWindow::MODE_NONE;
     }
 }
 
-DECOMP_ALWAYS_INLINE void StartTourInline(s8 minutes)
+inline void StartTourInline(s8 minutes)
 {
     BsTimeBelWindow::State& state = BsTimeBelWindow::s_State;
     if (IsRemote()) {
@@ -166,7 +166,7 @@ DECOMP_ALWAYS_INLINE void StartTourInline(s8 minutes)
     time::SetMinute(&BsTimeBelWindow::s_StartDate, minutes);
 }
 
-DECOMP_ALWAYS_INLINE void FinishTourInline()
+inline void FinishTourInline()
 {
     if (IsRemote()) {
         return;
@@ -179,7 +179,7 @@ DECOMP_ALWAYS_INLINE void FinishTourInline()
 }
 
 // the counts of the timer go into the chat log of BsBalloonChat
-DECOMP_ALWAYS_INLINE void ShowTimerResult()
+inline void ShowTimerResult()
 {
     if (BsBalloonChat::s_pInstance == NULL) {
         return;
@@ -199,7 +199,7 @@ DECOMP_ALWAYS_INLINE void ShowTimerResult()
 }
 
 // the money of a kind of the player (the frame of the color animation in frame)
-DECOMP_ALWAYS_INLINE s32 GetMoneyOfKind(SvPlayer* player, u8 kind, s32 value)
+inline s32 GetMoneyOfKind(SvPlayer* player, u8 kind, s32 value)
 {
     switch (kind) {
     case BsTimeBelWindow::MONEY_KIND_POCKET:

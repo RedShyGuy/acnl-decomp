@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 
 #include "nw/ut/ut_HeapBase.h"
 
@@ -15,7 +15,7 @@ HeapBase::HeapList* FindListContainHeap(HeapBase* pHeap)
 {
     HeapBase::HeapList* pList = &s_RootList;
     HeapBase* pContainHeap = HeapBase::FindContainHeap(&s_RootList, pHeap);
-    if (pContainHeap != nullptr) {
+    if (pContainHeap != NULL) {
         pList = &pContainHeap->m_ChildList;
     }
     return pList;
@@ -70,19 +70,19 @@ void nw::ut::HeapBase::FillAllocMemory(void* pAddress, u32 size)
 }
 
 // 0x0014387C | nintendogs:bytes [tier A]
-DECOMP_NOINLINE nw::ut::HeapBase* nw::ut::HeapBase::FindContainHeap(nw::ut::LinkList<nw::ut::HeapBase, (long)4>* pList, const void* pMemory)
+nw::ut::HeapBase* nw::ut::HeapBase::FindContainHeap(nw::ut::LinkList<nw::ut::HeapBase, (long)4>* pList, const void* pMemory)
 {
     for (HeapList::iterator it = pList->begin(); it != pList->end(); ++it) {
         HeapBase* pHeap = HeapList::GetPointerFromNode(it.GetNode());
         if (pHeap->m_pHeapStart <= pMemory && pMemory < pHeap->m_pHeapEnd) {
             HeapBase* pChild = FindContainHeap(&pHeap->m_ChildList, pMemory);
-            if (pChild != nullptr) {
+            if (pChild != NULL) {
                 return pChild;
             }
             return pHeap;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x001438D4 | nintendogs:bytes [tier A]

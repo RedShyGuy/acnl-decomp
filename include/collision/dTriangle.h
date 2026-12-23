@@ -13,7 +13,7 @@ public:
     Triangle(); // 0x006F9030
     virtual ~Triangle(); // 0x006F904C slot 0x00
     // 0x006F9048 (deleting dtor)
-    void Translate(const nn::math::VEC3& offset) override; // 0x006F8F98 slot 0x08
+    void Translate(const nn::math::VEC3& offset); // 0x006F8F98 slot 0x08
 
     nn::math::VEC3 m_Vertices[3]; // 0x08
     nn::math::VEC3 m_Normal;      // 0x2C

@@ -6,7 +6,7 @@
 
 namespace {
 // the kind of a structure (KIND_NUM: none)
-DECOMP_ALWAYS_INLINE s8 GetKindOfStructure(u32 structure)
+inline s8 GetKindOfStructure(u32 structure)
 {
     for (u32 i = 0; i < SvTownHistory::STRUCTURE_KIND_NUM; i++) {
         if (SvTownHistory::s_StructureKinds[i].structure == structure) {
@@ -17,7 +17,7 @@ DECOMP_ALWAYS_INLINE s8 GetKindOfStructure(u32 structure)
 }
 
 // an entry is copied (the date through SetSvDate)
-DECOMP_ALWAYS_INLINE void CopyEntry(SvTownHistory::Entry* dst, const SvTownHistory::Entry* src)
+inline void CopyEntry(SvTownHistory::Entry* dst, const SvTownHistory::Entry* src)
 {
     event::SetSvDate(&dst->date, src->date.year, src->date.month, src->date.day);
     dst->kind = src->kind;
@@ -26,7 +26,7 @@ DECOMP_ALWAYS_INLINE void CopyEntry(SvTownHistory::Entry* dst, const SvTownHisto
 
 // the first entry that matches is removed (the later ones move down; the last place is cleared)
 template <typename TMatch>
-DECOMP_ALWAYS_INLINE void RemoveEntry(SvTownHistory* history, TMatch match)
+inline void RemoveEntry(SvTownHistory* history, TMatch match)
 {
     bool isFound = false;
     for (s32 i = 0; i < history->count; i++) {

@@ -51,11 +51,11 @@ TSound* AllocSound(internal::SoundInstanceManager<TSound>* pManager, u32 soundId
                    internal::BasicSound::AmbientInfo* pAmbientInfo)
 {
     TSound* pSound = pManager->Alloc(priority, ambientPriority);
-    if (pSound == nullptr) {
-        return nullptr;
+    if (pSound == NULL) {
+        return NULL;
     }
     pSound->m_Id = soundId;
-    if (pAmbientInfo != nullptr) {
+    if (pAmbientInfo != NULL) {
         pSound->SetAmbientInfo(*pAmbientInfo);
     }
     return pSound;
@@ -100,7 +100,7 @@ bool nw::snd::SoundArchivePlayer::Initialize(const InitializeParam& param)
     }
 
     // the stream caches of the stream sounds
-    if (param.streamCacheBuffer != nullptr) {
+    if (param.streamCacheBuffer != NULL) {
         SoundArchive::SoundArchivePlayerInfo info;
         if (!param.soundArchive->ReadSoundArchivePlayerInfo(&info)) {
             return false;
@@ -174,7 +174,7 @@ bool nw::snd::SoundArchivePlayer::SetupSoundPlayer(const SoundArchive* pArchive,
     m_pSoundPlayers = reinterpret_cast<SoundPlayer*>(pPlayerBuffer);
 
     for (u32 i = 0; i < playerCount; i++) {
-        SoundPlayer* pPlayer = pPlayerBuffer != nullptr ? new (pPlayerBuffer) SoundPlayer() : nullptr;
+        SoundPlayer* pPlayer = pPlayerBuffer != NULL ? new (pPlayerBuffer) SoundPlayer() : NULL;
         SoundArchive::PlayerInfo info;
         info.playableSoundMax = 0;
         info.playerHeapSize = 0;
@@ -191,7 +191,7 @@ bool nw::snd::SoundArchivePlayer::SetupSoundPlayer(const SoundArchive* pArchive,
                     if (IsOverBuffer(pHeapBuffer, pEnd)) {
                         return false;
                     }
-                    internal::PlayerHeap* pHeap = pHeapMemory != nullptr ? new (pHeapMemory) internal::PlayerHeap() : nullptr;
+                    internal::PlayerHeap* pHeap = pHeapMemory != NULL ? new (pHeapMemory) internal::PlayerHeap() : NULL;
                     *ppBuffer = pHeapBuffer;
                     pHeapBuffer = ut::RoundUp(*ppBuffer, BUFFER_ALIGNMENT);
                     pNext = ut::RoundUp(static_cast<u8*>(pHeapBuffer) + info.playerHeapSize, BUFFER_ALIGNMENT);
@@ -203,7 +203,7 @@ bool nw::snd::SoundArchivePlayer::SetupSoundPlayer(const SoundArchive* pArchive,
                     if (!pHeap->Create(pHeapBuffer, info.playerHeapSize)) {
                         return false;
                     }
-                    if (pHeap == nullptr) {
+                    if (pHeap == NULL) {
                         return false;
                     }
                     pPlayer->detail_AppendPlayerHeap(pHeap);
@@ -221,7 +221,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
                                                                                     bool isHold,
                                                                                     const StartInfo* pStartInfo)
 {
-    return detail_SetupSoundImpl(pHandle, soundId, nullptr, nullptr, isHold, pStartInfo);
+    return detail_SetupSoundImpl(pHandle, soundId, NULL, NULL, isHold, pStartInfo);
 }
 
 // 0x004C1068 | fefates:bytes [tier B]
@@ -265,19 +265,19 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::PrepareWaveSou
     internal::LoadItemInfo loadInfoWsd;
 
     // the files of the files hook
-    const void* pWaveSoundFile = nullptr;
-    const void* pWaveFile = nullptr;
+    const void* pWaveSoundFile = NULL;
+    const void* pWaveFile = NULL;
     bool isHookFile = false;
-    if (m_pFilesHook != nullptr) {
+    if (m_pFilesHook != NULL) {
         const char* pLabel = m_pSoundArchive->GetItemLabel(pSound->m_Id);
-        if (pLabel != nullptr) {
-            pWaveSoundFile = m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_WSD, FILE_TYPE_WSD, 0) : nullptr;
+        if (pLabel != NULL) {
+            pWaveSoundFile = m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_WSD, FILE_TYPE_WSD, 0) : NULL;
             const void* pWaveArchiveFile =
-                m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_WSD, FILE_TYPE_WARC, 0) : nullptr;
-            if (pWaveSoundFile != nullptr && pWaveArchiveFile != nullptr) {
+                m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_WSD, FILE_TYPE_WARC, 0) : NULL;
+            if (pWaveSoundFile != NULL && pWaveArchiveFile != NULL) {
                 internal::WaveArchiveFileReader reader(pWaveArchiveFile, false);
                 pWaveFile = reader.GetWaveFile(pInfo->index);
-                isHookFile = pWaveFile != nullptr;
+                isHookFile = pWaveFile != NULL;
             }
         }
     }
@@ -289,19 +289,19 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::PrepareWaveSou
 
     // the data is loaded by the task thread if it is not loaded
     bool isRegisterDataLoadTask = false;
-    if (pWaveSoundFile == nullptr) {
+    if (pWaveSoundFile == NULL) {
         if (!canLoad) {
             return START_ERR_WSD_NOT_LOADED;
         }
         isRegisterDataLoadTask = true;
-    } else if (pWaveFile == nullptr) {
-        if (pStartInfo != nullptr) {
+    } else if (pWaveFile == NULL) {
+        if (pStartInfo != NULL) {
             pWaveFile = pStartInfo->pWaveFile;
         } else {
             pWaveFile = internal::Util::GetWaveFileOfWaveSound(pWaveSoundFile, pInfo->index, *m_pSoundArchive,
                                                                *static_cast<const internal::SoundArchiveLoader*>(m_pSoundDataManager));
         }
-        if (pWaveFile == nullptr) {
+        if (pWaveFile == NULL) {
             if (!canLoad) {
                 return START_ERR_WARC_NOT_LOADED;
             }
@@ -335,7 +335,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::PrepareWaveSou
         loadInfo.soundPlayer = pSound->m_pSoundPlayer;
         pSound->RegisterDataLoadTask(loadInfo, startInfo);
     } else {
-        pSound->Prepare(pWaveSoundFile, pWaveFile, startInfo, pStartInfo != nullptr ? pStartInfo->waveType : 0);
+        pSound->Prepare(pWaveSoundFile, pWaveFile, startInfo, pStartInfo != NULL ? pStartInfo->waveType : 0);
     }
     pSound->InitializeChannelParam(pInfo->channelPriority, pInfo->isReleasePriorityFix);
     return START_SUCCESS;
@@ -352,7 +352,7 @@ struct FilesHookScope
             m_pPlayer->m_pSoundArchive->m_pInfoHook->m_IsEnabled = true;
             m_pPlayer->m_pFilesHook->m_IsEnabled = true;
         }
-        if (m_pPlayer->m_pFilesHook != nullptr && m_pPlayer->m_pFilesHook->IsEnabled()) {
+        if (m_pPlayer->m_pFilesHook != NULL && m_pPlayer->m_pFilesHook->IsEnabled()) {
             m_pPlayer->m_pFilesHook->Unlock();
         }
     }
@@ -370,7 +370,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
     if (!IsAvailable()) {
         return START_ERR_NOT_AVAILABLE;
     }
-    if (pHandle->m_pSound != nullptr) {
+    if (pHandle->m_pSound != NULL) {
         pHandle->DetachSound();
     }
 
@@ -378,7 +378,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
     const char* pLabel = m_pSoundArchive->GetItemLabel(soundId);
     bool isHookDisabled = false;
     SoundArchive::SoundType soundType;
-    if (m_pFilesHook != nullptr && m_pFilesHook->IsEnabled() && pLabel != nullptr) {
+    if (m_pFilesHook != NULL && m_pFilesHook->IsEnabled() && pLabel != NULL) {
         m_pFilesHook->Lock();
         if (m_pFilesHook->IsEnabled() && m_pFilesHook->IsTargetItem(pLabel)) {
             SoundArchive::InfoHook* pInfoHook = m_pSoundArchive->m_pInfoHook;
@@ -386,7 +386,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
             switch (soundType) {
             case SoundArchive::SOUND_TYPE_SEQ: {
                 const bool isFound = m_pFilesHook->IsEnabled() &&
-                                     m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_SEQ, FILE_TYPE_SEQ, 0) != nullptr;
+                                     m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_SEQ, FILE_TYPE_SEQ, 0) != NULL;
                 isHookDisabled = !isFound;
                 break;
             }
@@ -395,7 +395,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
                 break;
             case SoundArchive::SOUND_TYPE_WAVE: {
                 const bool isFound = m_pFilesHook->IsEnabled() &&
-                                     m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_WSD, FILE_TYPE_WSD, 0) != nullptr;
+                                     m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_WSD, FILE_TYPE_WSD, 0) != NULL;
                 isHookDisabled = !isFound;
                 break;
             }
@@ -421,7 +421,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
 
     internal::BasicSound* pSound;
     int playerPriority;
-    internal::ExternalSoundPlayer* pExtPlayer = nullptr;
+    internal::ExternalSoundPlayer* pExtPlayer = NULL;
     SoundArchive::SoundInfo soundInfo;
     {
         FilesHookScope hookScope(this, isHookDisabled);
@@ -435,12 +435,12 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
         playerPriority = soundInfo.playerPriority;
         u32 playerId = soundInfo.playerId;
         u32 actorPlayerId = soundInfo.actorPlayerId;
-        const StartInfo::SeqSoundInfo* pSeqSoundInfo = nullptr;
-        const StartInfo::StreamSoundInfo* pStreamSoundInfo = nullptr;
-        const SoundArchive::StreamSoundInfo* pStreamSoundMetaInfo = nullptr;
-        const SoundArchive::StreamSoundInfo2* pStreamSoundMetaInfo2 = nullptr;
-        const StartInfo::WaveSoundInfo* pWaveSoundInfo = nullptr;
-        if (pStartInfo != nullptr) {
+        const StartInfo::SeqSoundInfo* pSeqSoundInfo = NULL;
+        const StartInfo::StreamSoundInfo* pStreamSoundInfo = NULL;
+        const SoundArchive::StreamSoundInfo* pStreamSoundMetaInfo = NULL;
+        const SoundArchive::StreamSoundInfo2* pStreamSoundMetaInfo2 = NULL;
+        const StartInfo::WaveSoundInfo* pWaveSoundInfo = NULL;
+        if (pStartInfo != NULL) {
             const u32 flags = pStartInfo->enableFlag;
             if (flags & StartInfo::ENABLE_START_OFFSET) {
                 startOffsetType = pStartInfo->startOffsetType;
@@ -478,7 +478,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
             priority--;
         }
         int ambientPriority = 0;
-        if (pAmbientInfo != nullptr) {
+        if (pAmbientInfo != NULL) {
             ambientPriority = internal::BasicSound::GetAmbientPriority(*pAmbientInfo, soundId);
         }
         int allocPriority = priority + ambientPriority;
@@ -488,12 +488,12 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
             allocPriority = 0;
         }
 
-        if (pActor != nullptr) {
+        if (pActor != NULL) {
             if (actorPlayerId >= SoundActor::ACTOR_PLAYER_COUNT) {
                 return START_ERR_INVALID_PLAYER;
             }
             pExtPlayer = &pActor->m_ActorPlayers[actorPlayerId];
-            if (pExtPlayer == nullptr) {
+            if (pExtPlayer == NULL) {
                 return START_ERR_INVALID_PLAYER;
             }
         }
@@ -504,14 +504,14 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
         if (!player.detail_CanPlaySound(allocPriority)) {
             return START_ERR_LOW_PRIORITY;
         }
-        if (pExtPlayer != nullptr && !pExtPlayer->detail_CanPlaySound(allocPriority)) {
+        if (pExtPlayer != NULL && !pExtPlayer->detail_CanPlaySound(allocPriority)) {
             return START_ERR_LOW_PRIORITY;
         }
 
         // the sound
-        internal::SequenceSound* pSequenceSound = nullptr;
-        internal::StreamSound* pStreamSound = nullptr;
-        internal::WaveSound* pWaveSound = nullptr;
+        internal::SequenceSound* pSequenceSound = NULL;
+        internal::StreamSound* pStreamSound = NULL;
+        internal::WaveSound* pWaveSound = NULL;
         switch (soundType) {
         case SoundArchive::SOUND_TYPE_SEQ:
             pSequenceSound = AllocSound(&m_SequenceSoundInstanceManager, soundId, priority, ambientPriority, pAmbientInfo);
@@ -528,7 +528,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
         default:
             return START_ERR_INVALID_SOUND;
         }
-        if (pSound == nullptr) {
+        if (pSound == NULL) {
             return START_ERR_NO_SOUND_INSTANCE;
         }
 
@@ -537,7 +537,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
             return START_ERR_UNKNOWN;
         }
         pSound->SetFrontBypass(soundInfo.isFrontBypass);
-        if (pStartInfo != nullptr && (pStartInfo->enableFlag & StartInfo::ENABLE_STOP_CALLBACK)) {
+        if (pStartInfo != NULL && (pStartInfo->enableFlag & StartInfo::ENABLE_STOP_CALLBACK)) {
             pSound->m_StopCallback = pStartInfo->stopCallback;
         }
 
@@ -550,7 +550,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
                 pSound->Finalize();
                 return START_ERR_INVALID_SOUND;
             }
-            if (pSeqSoundInfo != nullptr) {
+            if (pSeqSoundInfo != NULL) {
                 for (int i = 0; i < 4; i++) {
                     if (pSeqSoundInfo->bankIds[i] != 0xFFFFFFFF) {
                         info.bankIds[i] = pSeqSoundInfo->bankIds[i];
@@ -566,17 +566,17 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
         }
         case SoundArchive::SOUND_TYPE_STRM: {
             SoundArchive::StreamSoundInfo info;
-            if (pStreamSoundMetaInfo != nullptr) {
+            if (pStreamSoundMetaInfo != NULL) {
                 info = *pStreamSoundMetaInfo;
             } else if (!m_pSoundArchive->ReadStreamSoundInfo(soundId, &info)) {
                 pSound->Finalize();
                 return START_ERR_INVALID_SOUND;
             }
             SoundArchive::StreamSoundInfo2 info2;
-            const SoundArchive::StreamSoundInfo2* pInfo2 = nullptr;
+            const SoundArchive::StreamSoundInfo2* pInfo2 = NULL;
             if (info.streamFileType == 2) {
                 pInfo2 = pStreamSoundMetaInfo2;
-                if (pInfo2 == nullptr) {
+                if (pInfo2 == NULL) {
                     if (!m_pSoundArchive->detail_ReadStreamSoundInfo2(soundId, &info2)) {
                         pSound->Finalize();
                         return START_ERR_INVALID_SOUND;
@@ -614,11 +614,11 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
     pSound->SetInitialVolume(static_cast<int>(soundInfo.volume) * VOLUME_STEP);
     pSound->SetPanMode(soundInfo.panMode);
     pSound->SetPanCurve(soundInfo.panCurve);
-    if (pExtPlayer != nullptr && !pExtPlayer->AppendSound(pSound)) {
+    if (pExtPlayer != NULL && !pExtPlayer->AppendSound(pSound)) {
         pSound->Finalize();
         return START_ERR_UNKNOWN;
     }
-    if (pActor != nullptr) {
+    if (pActor != NULL) {
         pSound->m_pSoundActor = pActor;
     }
     if (isHold) {
@@ -669,7 +669,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::PrepareStreamS
     setupArg.isLoop = false;
     setupArg.loopStart = 0;
     setupArg.loopEnd = 0xFFFFFFFF;
-    if (pInfo2 != nullptr) {
+    if (pInfo2 != NULL) {
         setupArg.isLoop = pInfo2->isLoop;
         if (setupArg.isLoop) {
             setupArg.loopStart = pInfo2->loopStartFrame;
@@ -696,17 +696,17 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::PrepareStreamS
         break;
     }
     prepareArg.startOffset = startOffset;
-    prepareArg.regionCallback = nullptr;
-    prepareArg.regionCallbackArg = nullptr;
-    if (pStartInfo != nullptr) {
+    prepareArg.regionCallback = NULL;
+    prepareArg.regionCallbackArg = NULL;
+    if (pStartInfo != NULL) {
         prepareArg.regionCallback = pStartInfo->regionCallback;
         prepareArg.regionCallbackArg = pStartInfo->regionCallbackArg;
     }
 
     // the file stream: of the files hook, the start info or the archive
     void* pStreamBuffer = pSound->m_FileStreamBuffer;
-    io::FileStream* pStream = nullptr;
-    if (m_pFilesHook != nullptr) {
+    io::FileStream* pStream = NULL;
+    if (m_pFilesHook != NULL) {
         void* pCacheBuffer = pSound->m_pCacheBuffer;
         const u32 cacheSize = pSound->m_CacheSize;
         const char* pLabel = m_pSoundArchive->GetItemLabel(pSound->m_Id);
@@ -715,50 +715,50 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::PrepareStreamS
                                                    pLabel, FILE_TYPE_STM);
         }
     }
-    if (pStream == nullptr) {
-        const char* pExtFilePath = nullptr;
+    if (pStream == NULL) {
+        const char* pExtFilePath = NULL;
         bool isMemory = false;
-        if (pStartInfo != nullptr) {
-            if (pStartInfo->pExtFilePath != nullptr) {
+        if (pStartInfo != NULL) {
+            if (pStartInfo->pExtFilePath != NULL) {
                 pExtFilePath = pStartInfo->pExtFilePath;
-            } else if (pStartInfo->pData != nullptr) {
+            } else if (pStartInfo->pData != NULL) {
                 isMemory = true;
             }
         }
         if (isMemory) {
-            if (pStreamBuffer == nullptr) {
+            if (pStreamBuffer == NULL) {
                 return START_ERR_CANNOT_OPEN_STREAM;
             }
             pStream = new (pStreamBuffer) internal::MemoryFileStream(pStartInfo->pData, pStartInfo->dataSize);
-        } else if (pSound->m_pCacheBuffer != nullptr && pSound->m_CacheSize != 0) {
+        } else if (pSound->m_pCacheBuffer != NULL && pSound->m_CacheSize != 0) {
             pStream = const_cast<SoundArchive*>(m_pSoundArchive)->detail_OpenFileStream(pSoundInfo->fileId, pStreamBuffer, STREAM_FILE_STREAM_BUFFER_SIZE,
                                                              pSound->m_pCacheBuffer, pSound->m_CacheSize, pExtFilePath,
                                                              SoundArchive::FILE_STREAM_PRIORITY_HIGH);
         } else {
             pStream = const_cast<SoundArchive*>(m_pSoundArchive)->detail_OpenFileStream(pSoundInfo->fileId, pStreamBuffer, STREAM_FILE_STREAM_BUFFER_SIZE,
-                                                             nullptr, 0, pExtFilePath, SoundArchive::FILE_STREAM_PRIORITY_HIGH);
+                                                             NULL, 0, pExtFilePath, SoundArchive::FILE_STREAM_PRIORITY_HIGH);
         }
-        if (pStream == nullptr) {
+        if (pStream == NULL) {
             return START_ERR_CANNOT_OPEN_STREAM;
         }
     }
 
     // the prefetch data
-    const void* pPrefetchData = nullptr;
-    if (pStartInfo != nullptr && pStartInfo->pPrefetchData != nullptr) {
+    const void* pPrefetchData = NULL;
+    if (pStartInfo != NULL && pStartInfo->pPrefetchData != NULL) {
         pPrefetchData = pStartInfo->pPrefetchData;
     } else if (pInfo->prefetchFileId != 0xFFFFFFFF) {
-        if (m_pFilesHook != nullptr) {
+        if (m_pFilesHook != NULL) {
             const char* pLabel = m_pSoundArchive->GetItemLabel(pSound->m_Id);
-            if (pLabel != nullptr && m_pFilesHook->IsEnabled()) {
+            if (pLabel != NULL && m_pFilesHook->IsEnabled()) {
                 pPrefetchData = m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_STM, FILE_TYPE_STP, 0);
             }
         }
-        if (pPrefetchData == nullptr) {
+        if (pPrefetchData == NULL) {
             pPrefetchData = m_pSoundDataManager->detail_GetFileAddress(pInfo->prefetchFileId);
         }
     }
-    if (pPrefetchData != nullptr && startOffset == 0) {
+    if (pPrefetchData != NULL && startOffset == 0) {
         pSound->PreparePrefetch(pPrefetchData, prepareArg);
     }
     pSound->Prepare(pStream, prepareArg);
@@ -781,7 +781,7 @@ nw::snd::internal::driver::Channel* nw::snd::SoundArchivePlayer::SequenceNoteOnC
     internal::driver::SequenceSoundPlayer* pPlayer, u8 bankIndex, const internal::driver::NoteOnInfo& noteOnInfo)
 {
     if (!m_SoundArchivePlayer.IsAvailable()) {
-        return nullptr;
+        return NULL;
     }
     internal::driver::Bank bank;
     internal::driver::Channel* pChannel =
@@ -796,23 +796,23 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::PrepareSequenc
     StartInfo::StartOffsetType startOffsetType, int startOffset, const StartInfo::SeqSoundInfo* pStartInfo)
 {
     // the sequence data: of the files hook, the start info or the archive
-    const void* pSeqFile = nullptr;
-    if (m_pFilesHook != nullptr) {
+    const void* pSeqFile = NULL;
+    if (m_pFilesHook != NULL) {
         const char* pLabel = m_pSoundArchive->GetItemLabel(pSound->m_Id);
-        if (pLabel != nullptr) {
-            pSeqFile = m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_SEQ, FILE_TYPE_SEQ, 0) : nullptr;
+        if (pLabel != NULL) {
+            pSeqFile = m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_SEQ, FILE_TYPE_SEQ, 0) : NULL;
         }
     }
     u32 seqOffset = pInfo->startOffset;
     u32 allocTracks = pInfo->allocateTrackFlags;
-    if (pSeqFile == nullptr) {
+    if (pSeqFile == NULL) {
         pSeqFile = m_pSoundDataManager->detail_GetFileAddress(pSoundInfo->fileId);
-        if (pStartInfo != nullptr) {
-            if (pStartInfo->pSeqFile != nullptr) {
+        if (pStartInfo != NULL) {
+            if (pStartInfo->pSeqFile != NULL) {
                 pSeqFile = pStartInfo->pSeqFile;
             }
             internal::SequenceSoundFileReader reader(pSeqFile);
-            if (pStartInfo->pStartLabel != nullptr) {
+            if (pStartInfo->pStartLabel != NULL) {
                 if (!reader.GetOffsetByLabel(pStartInfo->pStartLabel, &seqOffset)) {
                     return START_ERR_INVALID_START_LABEL;
                 }
@@ -829,7 +829,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::PrepareSequenc
     internal::LoadItemInfo loadInfoSeq;
     loadInfoSeq.itemId = pSound->m_Id;
     loadInfoSeq.address = pSeqFile;
-    if (pSeqFile == nullptr) {
+    if (pSeqFile == NULL) {
         if (!canLoad) {
             return START_ERR_SEQ_NOT_LOADED;
         }
@@ -837,9 +837,9 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::PrepareSequenc
     }
 
     // the banks and wave archives of the files hook (enabled for them)
-    if (m_pFilesHook != nullptr) {
+    if (m_pFilesHook != NULL) {
         const char* pLabel = m_pSoundArchive->GetItemLabel(pSound->m_Id);
-        if (pLabel != nullptr) {
+        if (pLabel != NULL) {
             for (u32 i = 0; i < internal::driver::SequenceSoundPlayer::BANK_COUNT; i++) {
                 const bool isEnabled = m_pFilesHook->m_IsEnabled;
                 if (!isEnabled) {
@@ -847,27 +847,27 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::PrepareSequenc
                     m_pFilesHook->m_IsEnabled = true;
                 }
                 const void* pBankFile =
-                    m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_SEQ, FILE_TYPE_BANK, i) : nullptr;
+                    m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_SEQ, FILE_TYPE_BANK, i) : NULL;
                 const void* pWarcFile =
-                    m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_SEQ, FILE_TYPE_WARC, i) : nullptr;
+                    m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_SEQ, FILE_TYPE_WARC, i) : NULL;
                 if (!isEnabled) {
                     m_pSoundArchive->m_pInfoHook->m_IsEnabled = false;
                     m_pFilesHook->m_IsEnabled = false;
                 }
-                if (pBankFile != nullptr && pWarcFile != nullptr) {
+                if (pBankFile != NULL && pWarcFile != NULL) {
                     loadInfoBanks[i].address = pBankFile;
                     loadInfoWarcs[i].address = pWarcFile;
                     isWarcIndividual[i] = false;
                 } else {
-                    loadInfoBanks[i].address = nullptr;
-                    loadInfoWarcs[i].address = nullptr;
+                    loadInfoBanks[i].address = NULL;
+                    loadInfoWarcs[i].address = NULL;
                 }
             }
         }
     }
 
     // the banks of the archive
-    if (pStartInfo != nullptr) {
+    if (pStartInfo != NULL) {
         for (int i = 0; i < 4; i++) {
             loadInfoBanks[i].itemId = pStartInfo->bankIds[i];
         }
@@ -877,7 +877,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::PrepareSequenc
         }
     }
     for (u32 i = 0; i < internal::driver::SequenceSoundPlayer::BANK_COUNT; i++) {
-        if (m_pFilesHook != nullptr && loadInfoBanks[i].address != nullptr && loadInfoWarcs[i].address != nullptr) {
+        if (m_pFilesHook != NULL && loadInfoBanks[i].address != NULL && loadInfoWarcs[i].address != NULL) {
             continue;
         }
         SoundArchive::BankInfo bankInfo;
@@ -885,7 +885,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::PrepareSequenc
             continue;
         }
         loadInfoBanks[i].address = m_pSoundDataManager->detail_GetFileAddress(bankInfo.fileId);
-        if (loadInfoBanks[i].address == nullptr) {
+        if (loadInfoBanks[i].address == NULL) {
             if (canLoad) {
                 isRegisterDataLoadTask = true;
                 break;
@@ -1005,8 +1005,8 @@ void nw::snd::SoundArchivePlayer::Update()
 // 0x004C3488 | fefates:bytes [tier B]
 void nw::snd::SoundArchivePlayer::Finalize()
 {
-    m_pSoundArchive = nullptr;
-    m_pSequenceTrackAllocator = nullptr;
+    m_pSoundArchive = NULL;
+    m_pSequenceTrackAllocator = NULL;
     for (u32 i = 0; i < m_SoundPlayerCount; i++) {
         m_pSoundPlayers[i].StopAllSound(0);
     }
@@ -1014,8 +1014,8 @@ void nw::snd::SoundArchivePlayer::Finalize()
     manager.WaitCommandReply(manager.FlushCommand(true));
 
     m_SoundPlayerCount = 0;
-    m_pSoundPlayers = nullptr;
-    if (m_pSetupBuffer != nullptr) {
+    m_pSoundPlayers = NULL;
+    if (m_pSetupBuffer != NULL) {
         m_SequenceSoundInstanceManager.Destroy();
         m_SequenceSoundLoaderManager.Destroy();
         internal::driver::SoundThread::GetInstance().UnregisterSoundFrameCallback(&m_SequenceSoundLoaderManager);
@@ -1025,7 +1025,7 @@ void nw::snd::SoundArchivePlayer::Finalize()
         internal::driver::SoundThread::GetInstance().UnregisterSoundFrameCallback(&m_WaveSoundLoaderManager);
         m_StreamBufferPool.Finalize();
         m_StreamSoundInstanceManager.Destroy();
-        m_pSetupBuffer = nullptr;
+        m_pSetupBuffer = NULL;
         m_SetupBufferSize = 0;
     }
 }
@@ -1166,10 +1166,10 @@ u32 nw::snd::SoundArchivePlayer::GetRequiredStreamBufferSize(const SoundArchive*
 
 // 0x001323C4 | fefates:bytes [tier B]
 nw::snd::SoundArchivePlayer::SoundArchivePlayer()
-    : m_pSoundArchive(nullptr), m_SequenceCallback(*this), m_SequenceUserprocCallback(nullptr),
-      m_pSequenceUserprocCallbackArg(nullptr), m_SoundPlayerCount(0), m_pSoundPlayers(nullptr),
-      m_pSequenceTrackAllocator(nullptr), m_MmlSequenceTrackAllocator(&m_MmlParser), m_pSetupBuffer(nullptr),
-      m_SetupBufferSize(0), m_SoundUserParamSize(0), m_pSoundDataManager(nullptr), m_pFilesHook(nullptr)
+    : m_pSoundArchive(NULL), m_SequenceCallback(*this), m_SequenceUserprocCallback(NULL),
+      m_pSequenceUserprocCallbackArg(NULL), m_SoundPlayerCount(0), m_pSoundPlayers(NULL),
+      m_pSequenceTrackAllocator(NULL), m_MmlSequenceTrackAllocator(&m_MmlParser), m_pSetupBuffer(NULL),
+      m_SetupBufferSize(0), m_SoundUserParamSize(0), m_pSoundDataManager(NULL), m_pFilesHook(NULL)
 {
 }
 

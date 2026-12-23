@@ -1,6 +1,6 @@
 #include "nn/gx/gx_Api.h"
 #include "nn/gx/detail/gx_Inline.h"
-#include <cstring>
+#include <string.h>
 
 // The requests the GL functions add to the bound command list (__sys_*) and the memory copy of the
 // state (__mem_readMemory).
@@ -22,10 +22,10 @@ extern "C" {
 void __sys_markGasAcmMax()
 {
     Cmdlist* pCmdlist = s_Context.m_pBoundCmdlist;
-    if (pCmdlist == nullptr) {
+    if (pCmdlist == NULL) {
         return;
     }
-    bool isSet = pCmdlist->m_IsRequestFlagSet;
+    GLboolean isSet = pCmdlist->m_IsRequestFlagSet;
     pCmdlist->m_IsRequestFlagSet = true;
     nngxSplitDrawCmdlist();
     if (!isSet) {

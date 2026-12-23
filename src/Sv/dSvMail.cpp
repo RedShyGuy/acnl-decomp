@@ -1,6 +1,6 @@
 #include "Sv/dSvMail.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Item/item_Api.h"
 #include "Sv/dSvApi.h"
@@ -43,7 +43,7 @@
 
 namespace {
 // (inline) the header of the current player: the one of the future letters for a receiver of the kind 6
-DECOMP_ALWAYS_INLINE void SetHeaderOfPlayer(SvMail* mail, const SvPlayer* player)
+inline void SetHeaderOfPlayer(SvMail* mail, const SvPlayer* player)
 {
     if (mail->receiver.kind == 6) {
         mail->receiverNameIndent = player->letterTexts.defaultFutureLtrReceiverNameIndent;
@@ -55,7 +55,7 @@ DECOMP_ALWAYS_INLINE void SetHeaderOfPlayer(SvMail* mail, const SvPlayer* player
 }
 
 // (inline) the paper: an item of the kind 42 sets the bit 0x20, its index (0 if it is not a byte)
-DECOMP_ALWAYS_INLINE void SetPaperOf(SvMail* mail, const SvFgName& paper)
+inline void SetPaperOf(SvMail* mail, const SvFgName& paper)
 {
     if (paper.GetKind() == 42) {
         mail->letterFlag |= 0x20;
@@ -282,7 +282,7 @@ public:
     typedef void (*Func)(script::Phrase*);
 
     explicit SimpleFuncDelegate(Func func) : m_Func(func) {}
-    void invoke(script::Phrase* phrase) override;
+    void invoke(script::Phrase* phrase);
 
     Func m_Func;
 };
@@ -297,7 +297,7 @@ inline void SimpleFuncDelegate::invoke(script::Phrase* phrase)
 } // namespace
 
 // 0x005CCA48 (name is ours)
-DECOMP_NOINLINE void SvMail::WriteFromPhrase(script::Phrase* phrase, const void* npc)
+void SvMail::WriteFromPhrase(script::Phrase* phrase, const void* npc)
 {
     script::WordFix<9> name;
     Func56E310(&name, npc);
@@ -379,7 +379,7 @@ bool SvMail::LoadPlayer(const char* file, s32 toLabel, s32 bodyLabel, s32 fromLa
 
 namespace {
 // the time capsule of an index (0..7: player index * 2 + slot; others: the first)
-DECOMP_ALWAYS_INLINE svqst::TimeCapsule* CapsuleAt(SvTimeCapsuleList* capsules, u32 index)
+inline svqst::TimeCapsule* CapsuleAt(SvTimeCapsuleList* capsules, u32 index)
 {
     if (index < 8) {
         return &capsules->capsules[index >> 1][index & 1];
@@ -389,7 +389,7 @@ DECOMP_ALWAYS_INLINE svqst::TimeCapsule* CapsuleAt(SvTimeCapsuleList* capsules, 
 } // namespace
 
 // 0x002C0468
-DECOMP_NOINLINE bool AddMailboxLetter(SvMail* letters, const SvMail* mail)
+bool AddMailboxLetter(SvMail* letters, const SvMail* mail)
 {
     for (u32 i = 0; i < 10; i++) {
         if (letters[i].Func759120()) {
@@ -767,7 +767,7 @@ SvMail* GetMailboxLetter(SvMail* letters, u32 index)
 }
 
 // 0x0071E954
-DECOMP_NOINLINE s32 Func71E954(const SvMail* letters)
+s32 Func71E954(const SvMail* letters)
 {
     for (u32 i = 0; i < 10; i++) {
         if (letters[i].Func759120()) {
@@ -794,7 +794,7 @@ bool SvMail::Func769154(const SvFgName& item, u32 value)
 }
 
 // 0x00311C60
-DECOMP_NOINLINE SvMailMelody& SvMailMelody::operator=(const SvMailMelody& other)
+SvMailMelody& SvMailMelody::operator=(const SvMailMelody& other)
 {
     data[0] = other.data[0];
     data[1] = other.data[1];

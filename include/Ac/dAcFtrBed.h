@@ -24,11 +24,11 @@ public:
         GET_OUT_STAND_UP = 3,  // the place is free (FTR_BED_STANDUP_PREPARE)
     };
 
-    ~AcFtrBed() override; // 0x00631F14 slot 0x00
+    ~AcFtrBed(); // 0x00631F14 slot 0x00
     // 0x00631F04 slot 0x04 (deleting dtor)
-    bool OnModelBuilt() override;             // 0x00631BB0 slot 0xB0
-    bool OnCalc() override;                   // 0x0063191C slot 0xB8
-    bool PlayMoveSound(bool isPush) override; // 0x006319F8 slot 0xF8
+    bool OnModelBuilt();             // 0x00631BB0 slot 0xB0
+    bool OnCalc();                   // 0x0063191C slot 0xB8
+    bool PlayMoveSound(bool isPush); // 0x006319F8 slot 0xF8
 
     // the animation goes on in this frame (m_IsAnimKept; called from 0x004E7A8C; the same as AcFtrChair::KeepAnim)
     void KeepAnim(); // 0x00631B98
@@ -43,9 +43,9 @@ public:
     // (inline copies) the units of the bed after the shape (local offsets, SHAPE_2X1: one, SHAPE_2X2: two; units has
     // two places; the number) / the two units beside the bed the player lies down from / the one of them nearer to
     // position
-    DECOMP_NOINLINE u32 GetBedUnits(FtrUnitList::Unit* units);                      // 0x007607CC
-    DECOMP_NOINLINE u32 GetAccessUnits(FtrUnitList::Unit* units);                   // 0x007609FC
-    DECOMP_NOINLINE FtrUnitList::Unit GetNearAccessUnit(const nn::math::VEC3* position); // 0x00760938
+    u32 GetBedUnits(FtrUnitList::Unit* units);                      // 0x007607CC
+    u32 GetAccessUnits(FtrUnitList::Unit* units);                   // 0x007609FC
+    FtrUnitList::Unit GetNearAccessUnit(const nn::math::VEC3* position); // 0x00760938
 
     u16 m_LieDownWait; // 0x834 the frames the player walks against the bed
     u8 _836[2];

@@ -24,18 +24,18 @@ struct BoatSeats
         return false;
     }
     // the seat of the player is set (a player number of 4 and more is ignored)
-    DECOMP_NOINLINE void Set(u32 player, u32 seat); // 0x005C0BC0
+    void Set(u32 player, u32 seat); // 0x005C0BC0
     // the body of Set (ARMCC embeds it in Assign)
-    DECOMP_ALWAYS_INLINE void SetImpl(u32 player, u32 seat)
+    inline void SetImpl(u32 player, u32 seat)
     {
         if (player < SEAT_NUM) {
             m_Seats[player] = seat % SEAT_NUM;
         }
     }
     // the player keeps its seat or gets the first free one (returned)
-    DECOMP_NOINLINE s32 Assign(u32 player); // 0x005C0BD0
+    s32 Assign(u32 player); // 0x005C0BD0
     // the player gives its seat up
-    DECOMP_NOINLINE void Clear(u32 player); // 0x005C0CC4
+    void Clear(u32 player); // 0x005C0CC4
 
     s8 m_Seats[SEAT_NUM]; // 0x0
 };

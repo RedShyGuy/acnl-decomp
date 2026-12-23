@@ -19,7 +19,7 @@ EmptyString s_EmptyString;
 
 // (the original catches nothing: the nops of a removed handler)
 // 0x0010BF94 (name is ours)
-DECOMP_NOINLINE void* RawAllocate(size_t size, const void* pHint)
+void* RawAllocate(size_t size, const void* pHint)
 {
     void* p = operator new(size);
     if (p == NULL) {
@@ -29,13 +29,13 @@ DECOMP_NOINLINE void* RawAllocate(size_t size, const void* pHint)
 }
 
 // 0x0010C128 (name is ours)
-DECOMP_NOINLINE void RawFree(void* p, size_t size, const void* pHint)
+void RawFree(void* p, size_t size, const void* pHint)
 {
     operator delete(p);
 }
 
 // 0x0031C6E8 (name is ours)
-DECOMP_NOINLINE void StringRep::AddRef()
+void StringRep::AddRef()
 {
     if (this != &s_EmptyString.m_Rep) {
         m_RefCount++;
@@ -44,7 +44,7 @@ DECOMP_NOINLINE void StringRep::AddRef()
 } // namespace __rw
 
 // 0x0031C3C8 (name after the C++ standard)
-DECOMP_NOINLINE char* std::char_traits<char>::copy(char* pDestination, const char* pSource, size_t size)
+char* std::char_traits<char>::copy(char* pDestination, const char* pSource, size_t size)
 {
     memcpy(pDestination, pSource, size);
     return pDestination;
@@ -52,7 +52,7 @@ DECOMP_NOINLINE char* std::char_traits<char>::copy(char* pDestination, const cha
 
 // 0x0031C33A (name after the C++ standard)
 template <>
-DECOMP_NOINLINE const unsigned int& std::max<unsigned int>(const unsigned int& a, const unsigned int& b)
+const unsigned int& std::max<unsigned int>(const unsigned int& a, const unsigned int& b)
 {
     return a < b ? b : a;
 }
@@ -66,7 +66,7 @@ inline char* MoveCharacters(char* pDestination, const char* pSource, size_t size
 } // namespace
 
 // 0x0031C348 (name is ours)
-DECOMP_NOINLINE __rw::StringRep* std::basic_string<char, std::char_traits<char>, std::allocator<char> >::GetRep(size_t capacity, size_t length)
+__rw::StringRep* std::basic_string<char, std::char_traits<char>, std::allocator<char> >::GetRep(size_t capacity, size_t length)
 {
     if (capacity > MAX_SIZE) {
         __rw::ThrowError(__rw::ERROR_LENGTH, "", "", capacity, MAX_SIZE);
@@ -86,7 +86,7 @@ DECOMP_NOINLINE __rw::StringRep* std::basic_string<char, std::char_traits<char>,
 }
 
 // 0x0011C47C (name is ours)
-DECOMP_NOINLINE char* std::basic_string<char, std::char_traits<char>, std::allocator<char> >::AllocateData(size_t oldCapacity, size_t capacity, size_t length)
+char* std::basic_string<char, std::char_traits<char>, std::allocator<char> >::AllocateData(size_t oldCapacity, size_t capacity, size_t length)
 {
     size_t grown = oldCapacity + oldCapacity / 2 + oldCapacity / 8;
     if (oldCapacity + 32 > grown) {
@@ -96,7 +96,7 @@ DECOMP_NOINLINE char* std::basic_string<char, std::char_traits<char>, std::alloc
 }
 
 // 0x0031C3D4 (name is ours)
-DECOMP_NOINLINE void std::basic_string<char, std::char_traits<char>, std::allocator<char> >::Unlink()
+void std::basic_string<char, std::char_traits<char>, std::allocator<char> >::Unlink()
 {
     if (m_pData == __rw::s_EmptyString.m_Data) {
         return;
@@ -114,7 +114,7 @@ DECOMP_NOINLINE void std::basic_string<char, std::char_traits<char>, std::alloca
 }
 
 // 0x002FAE9C (name after the C++ standard)
-DECOMP_NOINLINE std::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string(const allocator<char>& alloc)
+std::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string(const allocator<char>& alloc)
 {
     m_pData = __rw::s_EmptyString.m_Data;
 }
@@ -215,7 +215,7 @@ std::string& std::basic_string<char, std::char_traits<char>, std::allocator<char
 }
 
 // 0x0031C6FC (name after the C++ standard)
-DECOMP_NOINLINE std::string& std::basic_string<char, std::char_traits<char>, std::allocator<char> >::replace(size_t position, size_t count, const char* pString, size_t length)
+std::string& std::basic_string<char, std::char_traits<char>, std::allocator<char> >::replace(size_t position, size_t count, const char* pString, size_t length)
 {
     Replace(position, count, pString, length, 0, length);
     return *this;
@@ -223,7 +223,7 @@ DECOMP_NOINLINE std::string& std::basic_string<char, std::char_traits<char>, std
 
 // in place when the header is not shared, big enough and pString is not inside the string; else into a new header
 // 0x0011C4B0 (name is ours)
-DECOMP_NOINLINE char* std::basic_string<char, std::char_traits<char>, std::allocator<char> >::Replace(size_t position, size_t count, const char* pString, size_t sourceSize,
+char* std::basic_string<char, std::char_traits<char>, std::allocator<char> >::Replace(size_t position, size_t count, const char* pString, size_t sourceSize,
                            size_t sourcePosition, size_t length)
 {
     size_t size = Rep()->m_Length;

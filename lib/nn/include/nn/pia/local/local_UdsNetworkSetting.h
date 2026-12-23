@@ -20,8 +20,8 @@ namespace local {
 class UdsNetworkSetting : public ::nn::pia::local::LocalNetworkSetting
 {
 public:
-    UdsNetworkSetting() : m_ReceiveBufferSize(0), m_pReceiveBuffer(nullptr), m_ScanBufferSize(0), m_SendOption(0), m_ReceiveOption(0), m_pUserName(nullptr) {}
-    virtual bool vf_0x00() const; // 0x00730E70 slot 0x00
+    UdsNetworkSetting() : m_ReceiveBufferSize(0), m_pReceiveBuffer(NULL), m_ScanBufferSize(0), m_SendOption(0), m_ReceiveOption(0), m_pUserName(NULL) {}
+    virtual bool vf_0x00() const { return false; } // 0x00730E70 slot 0x00
 
     u32 m_ReceiveBufferSize;                    // 0x08, at least 16 KB, a multiple of 4 KB
     void* m_pReceiveBuffer;                     // 0x0C, 4 KB aligned; null: on the pia heap

@@ -28,7 +28,7 @@
 #include "Other/dTourData.h"
 #include "sead/seadObjArray.h"
 #include "sead/seadRandom.h"
-#include <cstring>
+#include <string.h>
 
 namespace {
 // the four keys from first on in a random order

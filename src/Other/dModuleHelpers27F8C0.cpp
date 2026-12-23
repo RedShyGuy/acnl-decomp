@@ -16,14 +16,14 @@ const u8 ITEM_PARAM_EXCLUDED = 61;
 const f32 DISTANCE_FACTOR = 0.3f;
 
 // the item passes the tests of Func27F978 (ARMCC inlines this test at every use)
-DECOMP_ALWAYS_INLINE bool IsAllowedItem(const SvFgName* item)
+inline bool IsAllowedItem(const SvFgName* item)
 {
     return !item->IsEmpty() && Func769264(item) != ITEM_PARAM_EXCLUDED && !item->Func3107F4() && !Func76A650(item) &&
            !Func76BBF0(item);
 }
 
 // the seven Halloween costume pieces
-DECOMP_ALWAYS_INLINE bool IsHalloweenCostume(const SvFgName* item)
+inline bool IsHalloweenCostume(const SvFgName* item)
 {
     return item->IsName(SvFgName::NAME_GHOST_MASK) || item->IsName(SvFgName::NAME_MONSTER_MASK) ||
            item->IsName(SvFgName::NAME_BUG_MASK) || item->IsName(SvFgName::NAME_WEREWOLF_HOOD) ||

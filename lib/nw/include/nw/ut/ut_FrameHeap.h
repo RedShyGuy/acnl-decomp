@@ -43,7 +43,7 @@ private:
     // a recorded state, allocated from the head (names are ours)
     struct HeapState
     {
-        HeapState(u32 tag, void* pHead) : tagName(tag), pHeadAllocator(pHead), pTailAllocator(nullptr), pNext(nullptr) {}
+        HeapState(u32 tag, void* pHead) : tagName(tag), pHeadAllocator(pHead), pTailAllocator(NULL), pNext(NULL) {}
 
         u32 tagName;          // 0x0
         void* pHeadAllocator; // 0x4

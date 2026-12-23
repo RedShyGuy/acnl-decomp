@@ -32,7 +32,7 @@ public:
     // 0x004BC8F8 (deleting dtor)
 
     // (a copy out of line for the game: an entry that falls into MTX44CopyAsm; name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void SetProjectionMtx(const nn::math::MTX44& mtx) // 0x00148D3C
+    void SetProjectionMtx(const nn::math::MTX44& mtx) // 0x00148D3C
     {
         nn::math::ARMv6::MTX44CopyAsm(&m_ProjMtx, &mtx);
     }

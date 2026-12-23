@@ -24,7 +24,7 @@ public:
 
     virtual void invoke(T1 arg1, T2 arg2)
     {
-        if (this->mObject != nullptr && this->mMethod != nullptr) {
+        if (this->mObject != NULL && this->mMethod != NULL) {
             (this->mObject->*this->mMethod)(arg1, arg2);
         }
     }

@@ -6,7 +6,9 @@
 #include "nn/pia/common/common_StationAddress.h"
 #include "nn/pia/common/common_Time.h"
 #include "nn/pia/pia_Types.h"
+#include "nn/pia/transport/transport_RttProtocol.h"
 #include "nn/pia/transport/transport_SequenceIdController.h"
+#include "nn/pia/transport/transport_StationProtocolManager.h"
 
 namespace nn {
 namespace pia {
@@ -46,7 +48,7 @@ public:
     };
 
     // the type name is from the signature of helperStartupCleanup
-    enum StationState : u8
+    enum StationState
     {
         STATION_STATE_NONE = 0,      // not started (Cleanup)
         STATION_STATE_STARTED = 1,   // started (Startup)
@@ -58,7 +60,7 @@ public:
     };
 
     // the route of the connection (0x52; name is ours)
-    enum ConnectionRoute : u8
+    enum ConnectionRoute
     {
         CONNECTION_ROUTE_RELAY = 0,
         CONNECTION_ROUTE_DIRECT = 1,
@@ -66,7 +68,11 @@ public:
 
     Station(); // 0x0045F7E4 | fefates:callgraph [tier C]
     ~Station(); // 0x0045F894 | fefates:bytes [tier B]
-    virtual void Trace(u64 flag) const; // 0x00736DC4 slot 0x00
+    // 0x00736DC4 slot 0x00
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     // the jobs from the factory and the buffers of the reliable data
     nn::Result Initialize(nn::pia::transport::NetworkFactory* pFactory); // 0x0045F338 | fefates:bytes [tier B]
@@ -76,7 +82,7 @@ public:
     bool Startup(nn::pia::transport::StationProtocol* pProtocol, const nn::pia::common::StationAddress& address); // 0x0045F740 | fefates:bytes [tier B]
     void Cleanup(); // 0x0045F5FC | fefates:bytes [tier B]
     void CleanupJobs(); // 0x0045F3A0 | fefates:bytes [tier B]
-    DECOMP_NOINLINE void helperStartupCleanup(bool isStartup, nn::pia::transport::StationProtocol* pProtocol, nn::pia::StationIndex stationIndex, const nn::pia::common::StationAddress& address, nn::pia::transport::Station::StationState state); // 0x0045F510 | fefates:bytes [tier B]
+    void helperStartupCleanup(bool isStartup, nn::pia::transport::StationProtocol* pProtocol, nn::pia::StationIndex stationIndex, const nn::pia::common::StationAddress& address, nn::pia::transport::Station::StationState state); // 0x0045F510 | fefates:bytes [tier B]
 
     void SetStationId(StationId stationId); // 0x0045F430 (name is ours)
     nn::Result GetPrincipalId(unsigned int* pPrincipalId); // 0x0045F43C | fefates:bytes [tier B]

@@ -19,11 +19,15 @@ public:
     LocalOutputStream(); // 0x00416C98 | fefates:bytes [tier B]
     virtual ~LocalOutputStream(); // 0x00416CC8 slot 0x00
     // 0x00416CB8 slot 0x04 (deleting dtor)
-    virtual void vf_0x08(); // 0x007302A8 slot 0x08
+    // 0x007302A8 slot 0x08
+    virtual void vf_0x08()
+    {
+        // empty (in the original too)
+    }
     virtual nn::Result OnStationConnectionEvent(); // 0x00416BE4 slot 0x0C
     virtual nn::Result Write(const nn::pia::common::Packet& packet); // 0x00416BF4 slot 0x10 | fefates:bytes
-    virtual u32 GetDestinationNumMax(); // 0x007302A0 slot 0x14
-    virtual bool IsBroadcast(); // 0x00730298 slot 0x18
+    virtual u32 GetDestinationNumMax() { return 1; } // 0x007302A0 slot 0x14
+    virtual bool IsBroadcast() { return true; } // 0x00730298 slot 0x18
 };
 ASSERT_SIZE(LocalOutputStream, 0x5C4);
 } // namespace local

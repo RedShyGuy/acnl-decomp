@@ -86,20 +86,20 @@ const u32 PARAM_ITEM_NUM = 0x172B;
 const u8 ITEM_GROUP_NUM = 185;
 
 // (inline) fruit / fruit in a basket
-DECOMP_ALWAYS_INLINE bool IsFruit(const SvFgName& item)
+inline bool IsFruit(const SvFgName& item)
 {
     const item::Kind kind = item.GetKind();
     return kind == item::KIND_FRUIT || kind == item::KIND_GOOD_FRUIT;
 }
 
-DECOMP_ALWAYS_INLINE bool IsMtFruit(const SvFgName& item)
+inline bool IsMtFruit(const SvFgName& item)
 {
     const item::Kind kind = item.GetKind();
     return kind == item::KIND_MT_FRUIT || kind == item::KIND_GOOD_MT_FRUIT;
 }
 
 // (inline) the id of the basket of the fruit / of one fruit of the basket
-DECOMP_ALWAYS_INLINE u16 GetBasketId(const SvFgName& item)
+inline u16 GetBasketId(const SvFgName& item)
 {
     const item::Kind kind = item.GetKind();
     if (kind == item::KIND_FRUIT || kind == item::KIND_GOOD_FRUIT) {
@@ -111,7 +111,7 @@ DECOMP_ALWAYS_INLINE u16 GetBasketId(const SvFgName& item)
     return SvFgName::NAME_EMPTY;
 }
 
-DECOMP_ALWAYS_INLINE u16 GetSingleFruitId(const SvFgName& item)
+inline u16 GetSingleFruitId(const SvFgName& item)
 {
     const item::Kind kind = item.GetKind();
     if (kind == item::KIND_FRUIT || kind == item::KIND_GOOD_FRUIT) {
@@ -124,7 +124,7 @@ DECOMP_ALWAYS_INLINE u16 GetSingleFruitId(const SvFgName& item)
 }
 
 // (inline) the item can be buried in a hole around the player (the unit of the hole into x and z)
-DECOMP_ALWAYS_INLINE bool CanBury(const SvFgName* item, s32* x, s32* z)
+inline bool CanBury(const SvFgName* item, s32* x, s32* z)
 {
     return x != NULL && z != NULL && !item->IsEmpty() && stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) &&
            (Func76D49C(item) || item->Func769190()) && fgobj::FindHoleAroundPlayer(x, z);

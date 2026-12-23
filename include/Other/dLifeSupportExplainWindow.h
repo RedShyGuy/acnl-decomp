@@ -27,9 +27,9 @@ public:
     {
     }
     // 0x0033E598 (deleting dtor)
-    ~LifeSupportExplainWindow() override; // 0x0033E5E4 slot 0x00
-    bool Finalize() override; // 0x0033E55C slot 0x18
-    void Setup(const InitArg& arg) override; // 0x0033DDDC slot 0x28
+    ~LifeSupportExplainWindow(); // 0x0033E5E4 slot 0x00
+    bool Finalize(); // 0x0033E55C slot 0x18
+    void Setup(const InitArg& arg); // 0x0033DDDC slot 0x28
 
     // the initiative at an index of the player (SvPlayerInitiative, as in ContentList)
     void SetInitiative(s32 index); // 0x0033E188

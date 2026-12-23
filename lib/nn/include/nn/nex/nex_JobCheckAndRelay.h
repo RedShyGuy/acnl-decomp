@@ -18,6 +18,9 @@ namespace nex {
 class JobCheckAndRelay : public ::nn::nex::StepSequenceJob
 {
 public:
+    // the time between the tests of a waiting step (ms)
+    static const int WAIT_TIME = 50;
+
     // (inline in NATTraversalEngine::ProcessPendingURLs) the call of pContext starts
     JobCheckAndRelay(CallContext* pContext, const qList<StationURL>& urls, const StationURL& url)
         : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_Deadline(0), m_URLs(urls), m_URL(url)

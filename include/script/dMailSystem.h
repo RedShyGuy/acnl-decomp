@@ -57,14 +57,14 @@ public:
 
     // back to no letter; the date is the current one (the original enters it from MailMgr::Begin)
     void Reset(); // 0x00601E4C
-    DECOMP_EMIT_COPY MailPhrase* GetPhrase() { return m_pPhrase; } // 0x00601F04
+    MailPhrase* GetPhrase() { return m_pPhrase; } // 0x00601F04
     // the messages of the language of the console from the loaded file
     void SetupMessage(); // 0x00601F0C
 
     // (inline) the file of the current part is loaded; true when done
     bool LoadFile();
     // (inline) the message of the label is written by func of the sequence; true: done
-    DECOMP_ALWAYS_INLINE bool MakeText(s32 label, bool (MailSeq::*func)(const char16* const* text));
+    inline bool MakeText(s32 label, bool (MailSeq::*func)(const char16* const* text));
     // (inline) the file of the part is freed
     void ReleaseFile()
     {

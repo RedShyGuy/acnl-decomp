@@ -28,7 +28,7 @@ bool nn::nex::URLProbe::ProcessReply(const nn::nex::StationURL& url, const nn::n
     Time time(0);
     {
         ScopedTraceIndent indent;
-        m_URL.SetPortNumberInline(url.GetPortNumberInline());
+        m_URL.SetPortNumber(url.GetPortNumber());
         if (time < sendTime) {
             m_Result = static_cast<s32>(SystemClock::GetTime().m_Value - sendTime.m_Value);
         }

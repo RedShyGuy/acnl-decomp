@@ -422,11 +422,7 @@ typedef uLong FAR uLongf;
 #  define Z_HAVE_STDARG_H
 #endif
 
-#ifdef STDC
-#  ifndef Z_SOLO
-#    include <sys/types.h>      /* for off_t */
-#  endif
-#endif
+/* (acnl-decomp) ARMCC has no sys/types.h: z_off_t is long */
 
 #ifdef _WIN32
 #  include <stddef.h>           /* for wchar_t */

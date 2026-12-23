@@ -1,6 +1,6 @@
 #include "nw/snd/internal/snd_SoundArchiveFile_StringBlockBody.h"
 #include "nw/snd/snd_SoundArchive.h"
-#include <cstring>
+#include <string.h>
 
 namespace nw {
 namespace snd {
@@ -8,7 +8,7 @@ namespace internal {
 // 0x007401D4 | fefates:bytes [tier B]
 u32 nw::snd::internal::SoundArchiveFile::StringBlockBody::GetItemIdImpl(Sections section, const char* pName) const
 {
-    const PatriciaTree* pTree = section <= SECTIONS_PATRICIA_TREE ? static_cast<const PatriciaTree*>(GetReferedPointer(this, sections[section])) : nullptr;
+    const PatriciaTree* pTree = section <= SECTIONS_PATRICIA_TREE ? static_cast<const PatriciaTree*>(GetReferedPointer(this, sections[section])) : NULL;
     if (pTree->rootIdx >= pTree->nodeCount) {
         return SoundArchive::INVALID_ID;
     }
@@ -37,11 +37,11 @@ u32 nw::snd::internal::SoundArchiveFile::StringBlockBody::GetItemIdImpl(Sections
 const char* nw::snd::internal::SoundArchiveFile::StringBlockBody::GetString(u32 strId) const
 {
     if (strId == SoundArchive::INVALID_ID) {
-        return nullptr;
+        return NULL;
     }
     const StringTable* pTable = static_cast<const StringTable*>(GetReferedPointer(this, sections[SECTIONS_STRING_TABLE]));
-    if (pTable == nullptr) {
-        return nullptr;
+    if (pTable == NULL) {
+        return NULL;
     }
     return reinterpret_cast<const char*>(pTable) + pTable->items[strId].offset;
 }

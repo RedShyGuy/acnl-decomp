@@ -13,7 +13,7 @@ class IWord;
 
 // the race of a villager (VillagerEntry::race; names after the texts of romfs Script/Str/STR_Race, which it
 // indexes)
-enum VillagerRace : u8 {
+enum VillagerRace {
     RACE_CAT = 0,
     RACE_ELEPHANT = 1,
     RACE_SHEEP = 2,

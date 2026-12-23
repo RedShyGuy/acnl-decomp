@@ -10,10 +10,10 @@ namespace script {
 class WordCPtr : public ::script::IWord
 {
 public:
-    DECOMP_EMIT_COPY WordCPtr() : m_pWord(NULL), m_Size(0) {} // 0x005FEA50
-    DECOMP_EMIT_COPY WordCPtr(const char16* word, u32 size) : m_pWord(word), m_Size(size) {} // 0x005FEA38
+    WordCPtr() : m_pWord(NULL), m_Size(0) {} // 0x005FEA50
+    WordCPtr(const char16* word, u32 size) : m_pWord(word), m_Size(size) {} // 0x005FEA38
     // (inline, name is ours) the word points to other characters
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void Set(const char16* word, u32 size) // 0x005FEA2C
+    void Set(const char16* word, u32 size) // 0x005FEA2C
     {
         m_pWord = word;
         m_Size = size;

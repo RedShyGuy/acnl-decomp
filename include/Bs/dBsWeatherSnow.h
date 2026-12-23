@@ -47,7 +47,7 @@ public:
     // a flake
     struct Flake
     {
-        DECOMP_EMIT_COPY Flake() {} // 0x0022B79C
+        Flake() {} // 0x0022B79C
 
         nn::math::VEC3 m_Position; // 0x00
         f32 m_CenterX;             // 0x0C the center of the swing
@@ -62,14 +62,14 @@ public:
     BsWeatherSnow(); // 0x0022BB5C
     virtual ~BsWeatherSnow(); // 0x0022BD5C slot 0x00
     // 0x0022BD28 (deleting dtor)
-    oml::framework::Result Calc() override; // 0x0022B6B0 slot 0x24
-    oml::framework::Result Draw() override; // 0x0022B684 slot 0x30
-    bool StartInitialize() override; // 0x0022AF5C slot 0x40
-    oml::framework::Result UpdateInitialize() override; // 0x0022AEF8 slot 0x44
-    bool EndInitialize() override; // 0x0022A844 slot 0x48
-    bool StartFinalize() override; // 0x0022B52C slot 0x4C
-    oml::framework::Result UpdateFinalize() override; // 0x0022B4F4 slot 0x50
-    bool EndFinalize() override; // 0x0022B2D8 slot 0x54
+    oml::framework::Result Calc(); // 0x0022B6B0 slot 0x24
+    oml::framework::Result Draw(); // 0x0022B684 slot 0x30
+    bool StartInitialize(); // 0x0022AF5C slot 0x40
+    oml::framework::Result UpdateInitialize(); // 0x0022AEF8 slot 0x44
+    bool EndInitialize(); // 0x0022A844 slot 0x48
+    bool StartFinalize(); // 0x0022B52C slot 0x4C
+    oml::framework::Result UpdateFinalize(); // 0x0022B4F4 slot 0x50
+    bool EndFinalize(); // 0x0022B2D8 slot 0x54
 
     // loads the shader into s_ShaderFile (at the start of the game)
     static void LoadShader(); // 0x0022A80C

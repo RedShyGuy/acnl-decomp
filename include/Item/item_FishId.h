@@ -7,7 +7,7 @@ namespace item {
 // The fish and the sea creatures as an index (enum name after libgarden): the item minus SvFgName::NAME_BITTERLING
 // (0..71 the fish, 72..74 the junk of the fishing rod, 75 the Water Egg, 76..105 the sea creatures of diving, 106 the
 // Deep-Sea Egg; names after the items).
-enum FishID : u8
+enum FishID
 {
     FISH_ID_BITTERLING = 0,
     FISH_ID_PALE_CHUB = 1,

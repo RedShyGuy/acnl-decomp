@@ -542,7 +542,7 @@ int nn::ngc::RegexScanner::ScanRootBackslash(TokenIterator& token)
 namespace {
 // a decimal number of a repeat from the position on; -1 if there is none or it is too big
 // (name is ours)
-DECOMP_ALWAYS_INLINE s32 ScanNumber(RegexScanner* scanner)
+inline s32 ScanNumber(RegexScanner* scanner)
 {
     if (scanner->m_Position == scanner->m_Length || !IsDigit(scanner->m_Pattern[scanner->m_Position])) {
         return -1;

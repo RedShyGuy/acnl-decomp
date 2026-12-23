@@ -218,34 +218,35 @@ bool nn::snd::CTR::Dspsnd::SetRearRatio(u16 ratio)
 void nn::snd::CTR::Dspsnd::SendParameter()
 {
     nn::dsp::CTR::LockComponent();
-    m_Lock.Enter();
-    if (nn::dsp::CTR::IsComponentLoaded() && m_IsInitialized) {
-        MasterManager* master = &g_MasterManager;
-        VoiceManager* voices = &g_VoiceManager;
-        DspFxManager* fx = DspFxManager::GetInstance();
-        const uptr aux0 = reinterpret_cast<uptr>(m_AuxBuffer[m_StatusIndex][AUX_BUS_0]);
-        const uptr aux1 = reinterpret_cast<uptr>(m_AuxBuffer[m_StatusIndex][AUX_BUS_1]);
-        if (m_IsAuxUserCallbackEnabled) {
-            master->AuxUserCallback(AUX_BUS_0, aux0);
-            master->AuxUserCallback(AUX_BUS_1, aux1);
+    {
+        nn::os::CriticalSection::ScopedLock lock(m_Lock);
+        if (nn::dsp::CTR::IsComponentLoaded() && m_IsInitialized) {
+            MasterManager* master = &g_MasterManager;
+            VoiceManager* voices = &g_VoiceManager;
+            DspFxManager* fx = DspFxManager::GetInstance();
+            const uptr aux0 = reinterpret_cast<uptr>(m_AuxBuffer[m_StatusIndex][AUX_BUS_0]);
+            const uptr aux1 = reinterpret_cast<uptr>(m_AuxBuffer[m_StatusIndex][AUX_BUS_1]);
+            if (m_IsAuxUserCallbackEnabled) {
+                master->AuxUserCallback(AUX_BUS_0, aux0);
+                master->AuxUserCallback(AUX_BUS_1, aux1);
+            }
+            master->ExecuteEffect(AUX_BUS_0, aux0);
+            master->ExecuteEffect(AUX_BUS_1, aux1);
+            voices->UpdateDspParams();
+            voices->UpdateWaveBufferLists();
+            // the voices get what the master output and the effects leave
+            const s32 cycles = m_DspCycleLimit - master->GetDspCycles() - fx->GetDspCycles();
+            voices->AdjustVoicePlayState(cycles, *reinterpret_cast<s32*>(m_DspStatus));
+            *m_FrameCounter[m_ParamIndex] = m_FrameCount;
+            m_FrameCount++;
+            nn::Result result = nn::svc::SignalEvent(m_SemaphoreEvent);
+            if (IsFailure(result)) {
+                nn::os::CTR::detail::HandleInternalError(result);
+            }
+            m_ParamIndex = m_FrameCount & 1;
+            m_WaitCount++;
         }
-        master->ExecuteEffect(AUX_BUS_0, aux0);
-        master->ExecuteEffect(AUX_BUS_1, aux1);
-        voices->UpdateDspParams();
-        voices->UpdateWaveBufferLists();
-        // the voices get what the master output and the effects leave
-        const s32 cycles = m_DspCycleLimit - master->GetDspCycles() - fx->GetDspCycles();
-        voices->AdjustVoicePlayState(cycles, *reinterpret_cast<s32*>(m_DspStatus));
-        *m_FrameCounter[m_ParamIndex] = m_FrameCount;
-        m_FrameCount++;
-        nn::Result result = nn::svc::SignalEvent(m_SemaphoreEvent);
-        if (result.IsFailure()) {
-            nn::os::CTR::detail::HandleInternalError(result);
-        }
-        m_ParamIndex = m_FrameCount & 1;
-        m_WaitCount++;
     }
-    m_Lock.Exit();
     nn::dsp::CTR::UnlockComponent();
 }
 
@@ -297,27 +298,28 @@ bool nn::snd::CTR::Dspsnd::SetChannelRIM(u8 channel, u16 interpolation, u16 inte
 void nn::snd::CTR::Dspsnd::SyncFrameData()
 {
     nn::dsp::CTR::LockComponent();
-    m_Lock.Enter();
-    if (nn::dsp::CTR::IsComponentLoaded() && m_IsInitialized) {
-        // the frame the DSP finished
-        const u16 frame = *m_FrameCounter[~m_FrameCount & 1];
-        if (frame != 0) {
-            m_FrameCount = frame + 1;
-            if (m_FrameCount == 0) {
-                m_FrameCount = 2;
+    {
+        nn::os::CriticalSection::ScopedLock lock(m_Lock);
+        if (nn::dsp::CTR::IsComponentLoaded() && m_IsInitialized) {
+            // the frame the DSP finished
+            const u16 frame = *m_FrameCounter[~m_FrameCount & 1];
+            if (frame != 0) {
+                m_FrameCount = frame + 1;
+                if (m_FrameCount == 0) {
+                    m_FrameCount = 2;
+                }
+                m_StatusIndex = m_FrameCount & 1;
+                for (s32 channel = 0; channel < CHANNEL_COUNT; channel++) {
+                    g_VoiceManager.UpdateStatus(channel, m_ChannelStatus[m_StatusIndex][static_cast<u8>(channel)]);
+                }
+                memcpy(m_DspStatus, m_DspStatusBuffer[m_StatusIndex], STATUS_SIZE);
+                if (m_OutputCapture != NULL && m_OutputCapture->m_IsEnabled) {
+                    m_OutputCapture->Write(m_OutputBuffer[m_StatusIndex], FRAME_SAMPLES);
+                }
+                g_MasterManager.UpdateDroppedSoundFrameCount();
             }
-            m_StatusIndex = m_FrameCount & 1;
-            for (s32 channel = 0; channel < CHANNEL_COUNT; channel++) {
-                g_VoiceManager.UpdateStatus(channel, m_ChannelStatus[m_StatusIndex][static_cast<u8>(channel)]);
-            }
-            memcpy(m_DspStatus, m_DspStatusBuffer[m_StatusIndex], STATUS_SIZE);
-            if (m_OutputCapture != NULL && m_OutputCapture->m_IsEnabled) {
-                m_OutputCapture->Write(m_OutputBuffer[m_StatusIndex], FRAME_SAMPLES);
-            }
-            g_MasterManager.UpdateDroppedSoundFrameCount();
         }
     }
-    m_Lock.Exit();
     nn::dsp::CTR::UnlockComponent();
 }
 
@@ -580,7 +582,7 @@ void nn::snd::CTR::Dspsnd::InitializeVariables(bool isWakeUp)
     *m_FrameCounter[0] = m_FrameCount;
     m_FrameCount++;
     nn::Result result = nn::svc::SignalEvent(m_SemaphoreEvent);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         nn::os::CTR::detail::HandleInternalError(result);
     }
     m_ParamIndex = m_FrameCount & 1;
@@ -829,26 +831,27 @@ void nn::snd::CTR::Dspsnd::Finalize(bool isSleep)
         return;
     }
     nn::dsp::CTR::LockComponent();
-    m_Lock.Enter();
-    if (nn::dsp::CTR::IsComponentLoaded()) {
-        u16 command = isSleep ? COMMAND_SLEEP : COMMAND_FINALIZE;
-        nn::dsp::CTR::WriteProcessPipe(PIPE_CHANNEL, &command, 4);
-        // until the component acknowledges
-        for (;;) {
-            u16 value = 0;
-            bool isReady;
-            nn::dsp::CTR::RecvDataIsReady(0, &isReady);
-            if (isReady) {
-                nn::dsp::CTR::RecvData(0, &value);
+    {
+        nn::os::CriticalSection::ScopedLock lock(m_Lock);
+        if (nn::dsp::CTR::IsComponentLoaded()) {
+            u16 command = isSleep ? COMMAND_SLEEP : COMMAND_FINALIZE;
+            nn::dsp::CTR::WriteProcessPipe(PIPE_CHANNEL, &command, 4);
+            // until the component acknowledges
+            for (;;) {
+                u16 value = 0;
+                bool isReady;
+                nn::dsp::CTR::RecvDataIsReady(0, &isReady);
+                if (isReady) {
+                    nn::dsp::CTR::RecvData(0, &value);
+                }
+                if (value == 1) {
+                    break;
+                }
+                Sleep();
             }
-            if (value == 1) {
-                break;
-            }
-            Sleep();
         }
+        m_IsInitialized = false;
     }
-    m_IsInitialized = false;
-    m_Lock.Exit();
     nn::dsp::CTR::UnlockComponent();
     while (m_UseCount > 0) {
         Sleep();
@@ -868,13 +871,13 @@ bool nn::snd::CTR::Dspsnd::WaitPipe(nn::fnd::TimeSpan timeout)
     bool isSignaled = false;
     if (m_IsInitialized) {
         nn::Result result = nn::svc::WaitSynchronization1(m_Event.GetHandle(), timeout.GetNanoSeconds());
-        if (result.IsFailure()) {
+        if (IsFailure(result)) {
             nn::os::CTR::detail::HandleInternalError(result);
         }
         if (result.GetDescription() != DESCRIPTION_TIMEOUT) {
             isSignaled = true;
             result = nn::svc::ClearEvent(m_Event.GetHandle());
-            if (result.IsFailure()) {
+            if (IsFailure(result)) {
                 nn::os::CTR::detail::HandleInternalError(result);
             }
             m_WaitCount++;
@@ -888,11 +891,11 @@ void nn::snd::CTR::Dspsnd::WaitPipe()
 {
     if (m_IsInitialized) {
         nn::Result result = nn::svc::WaitSynchronization1(m_Event.GetHandle(), -1);
-        if (result.IsFailure()) {
+        if (IsFailure(result)) {
             nn::os::CTR::detail::HandleInternalError(result);
         }
         result = nn::svc::ClearEvent(m_Event.GetHandle());
-        if (result.IsFailure()) {
+        if (IsFailure(result)) {
             nn::os::CTR::detail::HandleInternalError(result);
         }
         m_WaitCount++;

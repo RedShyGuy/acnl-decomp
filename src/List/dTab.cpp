@@ -159,7 +159,7 @@ template Tab<4>::~Tab();
 template const char* Tab<4>::GetName(Func func) const;
 // 0x007EB224
 template <>
-DECOMP_NOINLINE void Tab<4>::Initialize(ssys::ma::lyt::ArcResAccReader* arcReader)
+void Tab<4>::Initialize(ssys::ma::lyt::ArcResAccReader* arcReader)
 {
     InitializeImpl(arcReader);
 }

@@ -9,12 +9,6 @@ namespace nn {
 namespace nex {
 class ServerProtocol;
 
-// (out of line in the original)
-template <>
-DECOMP_NOINLINE qMap<u16, ServerProtocol*>::qMap();
-template <>
-DECOMP_NOINLINE qMap<u16, ServerProtocol*>::~qMap();
-
 // The broker of the client: it processes the messages of the end points (call requests to the
 // server protocols of this station, responses to the client protocols) and sends the responses.
 // The names of the members and of the functions without a reference name are ours.
@@ -24,9 +18,13 @@ class ClientProtocolRequestBroker : public ::nn::nex::ProtocolRequestBrokerInter
 {
 public:
     // (inline, e.g. in JobBackEndServicesLogin::CreateStreamManager 0x0072D108)
-    ClientProtocolRequestBroker() : m_pCurrentEndPoint(nullptr) { m_CallPolicy.m_Unknown0x0C = 3; }
-    virtual ~ClientProtocolRequestBroker(); // 0x003BCBD0 slot 0x00 | slot vf_0x00 of nn::nex::ProtocolRequestBrokerInterface
+    ClientProtocolRequestBroker() : m_pCurrentEndPoint(NULL) { m_CallPolicy.m_Unknown0x0C = 3; }
+    // 0x003BCBD0 slot 0x00 | slot vf_0x00 of nn::nex::ProtocolRequestBrokerInterface
     // 0x003BCBAC slot 0x04 (deleting dtor)
+    virtual ~ClientProtocolRequestBroker()
+    {
+        // nothing to do: the members and bases are destroyed / constructed by the compiler
+    }
     virtual void ProcessMessage(nn::nex::CallProtocolMethodOperation*, nn::nex::EndPoint*, nn::nex::Buffer*); // 0x003BC368 slot 0x08 | fefates:bytes
     virtual void ProcessCallRequest(unsigned short, nn::nex::Message*, nn::nex::Message*, bool*, nn::nex::EndPoint*); // 0x003BC4B8 slot 0x0C | slot vf_0x0C of nn::nex::ProtocolRequestBrokerInterface
     virtual void ProcessCallResponse(unsigned short, nn::nex::Message*, nn::nex::EndPoint*); // 0x003BC9B4 slot 0x10 | fefates:bytes
@@ -60,8 +58,3 @@ ASSERT_SIZE(ClientProtocolRequestBroker, 0x94);
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// (out of line in the original, with the insert inline)
-template <>
-DECOMP_NOINLINE nn::nex::ServerProtocol*& map<u16, nn::nex::ServerProtocol*, less<u16>, nn::nex::MemAllocator<pair<const u16, nn::nex::ServerProtocol*> > >::operator[](const u16& key);
-} // namespace std

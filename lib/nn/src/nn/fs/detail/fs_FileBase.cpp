@@ -23,7 +23,7 @@ nn::Result nn::fs::detail::FileBase::TryInitialize(const char* path, u32 mode)
 {
     wchar_t widePath[MAX_PATH_LENGTH + 3];
     wchar_t* out = widePath;
-    mbstate_t state = {};
+    mbstate_t state = {0};
     mbsinit(&state);
     for (;;) {
         size_t length = mbrlen(path, MAX_PATH_LENGTH, &state);
@@ -49,7 +49,7 @@ nn::Result nn::fs::detail::FileBase::TryRead(s32* readSize, void* buffer, size_t
     while (size != 0) {
         s32 read;
         nn::Result result = UserFileSystem::TryReadFile(&read, GetHandle(), mPosition, buffer, size);
-        if (result.IsFailure()) {
+        if (IsFailure(result)) {
             return result;
         }
         mPosition += read;
@@ -76,7 +76,7 @@ nn::Result nn::fs::detail::FileBase::TryWrite(s32* writtenSize, const void* buff
         }
         s32 written;
         nn::Result result = UserFileSystem::TryWriteFile(&written, GetHandle(), mPosition, buffer, size, flush);
-        if (result.IsFailure()) {
+        if (IsFailure(result)) {
             return result;
         }
         mPosition += written;
@@ -129,7 +129,7 @@ nn::Result nn::fs::detail::FileBase::TrySetPosition(s64 position)
         // the file may have grown
         s64 size;
         nn::Result result = TryGetSize(&size);
-        if (result.IsFailure()) {
+        if (IsFailure(result)) {
             return result;
         }
         if (size < position) {
@@ -152,7 +152,7 @@ nn::Result nn::fs::detail::FileBase::TrySeek(s64 offset, nn::fs::PositionBase ba
     case POSITION_BASE_END: {
         s64 size;
         nn::Result result = TryGetSize(&size);
-        if (result.IsFailure()) {
+        if (IsFailure(result)) {
             return result;
         }
         offset += size;

@@ -52,9 +52,9 @@ void nn::pia::common::BackgroundScheduler::Dispatch(pead::Thread* thread, int)
 // 0x00429618 (name is ours)
 void nn::pia::common::BackgroundScheduler::EntryJob(nn::pia::common::Job* job)
 {
-    for (Job* pos = m_JobList.Begin(); pos != m_JobList.End(); pos = m_JobList.Advance(pos)) {
-        if (!(job->m_ExecuteTime < pos->m_ExecuteTime)) {
-            m_JobList.InsertBefore(pos, job);
+    for (OffsetList<Job>::Iterator it = m_JobList.Begin(); it != m_JobList.End(); ++it) {
+        if (!(job->m_ExecuteTime < it->m_ExecuteTime)) {
+            m_JobList.InsertBefore(&*it, job);
             return;
         }
     }

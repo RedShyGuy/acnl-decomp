@@ -37,7 +37,7 @@ u8 nw::snd::internal::SoundArchiveFile::StreamSoundInfoLegacy::GetStreamFileType
 const nw::snd::internal::BinaryReferenceTable* nw::snd::internal::SoundArchiveFile::StreamSoundInfoLegacy::GetTrackInfoTable() const
 {
     if (trackInfoTable.typeId != TYPE_TABLE_EMBEDDING_TABLE) {
-        return nullptr;
+        return NULL;
     }
     return static_cast<const BinaryReferenceTable*>(GetReferedPointer(this, trackInfoTable));
 }

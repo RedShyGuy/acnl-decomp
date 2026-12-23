@@ -1,6 +1,6 @@
 #include "cfl/cfl_Model.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace {
 // the memory areas and the use of nngx (values of the library; names are ours)

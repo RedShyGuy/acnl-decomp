@@ -1,5 +1,5 @@
 #include "Other/dShopUnitMap.h"
-#include <cstring>
+#include <string.h>
 #include "Ac/dAcFtrExtern.h"
 #include "Ac/dAcNpcSpShop.h"
 #include "Ac/dAcNpcSpShopExtern.h"
@@ -22,7 +22,7 @@
 namespace {
 
 // (inline in the original) the item is put on the current field at the unit x, z (not the empty item)
-DECOMP_ALWAYS_INLINE void PlaceItemAt(const SvFgName& item, s32 x, s32 z)
+inline void PlaceItemAt(const SvFgName& item, s32 x, s32 z)
 {
     if (!item.IsEmpty()) {
         Field* field = FdInfo::GetCurrentField();
@@ -34,7 +34,7 @@ DECOMP_ALWAYS_INLINE void PlaceItemAt(const SvFgName& item, s32 x, s32 z)
 
 // (inline in the original) the items first .. first + num - 1 of the shop are put at the free units of the kind
 template <typename TShop>
-DECOMP_ALWAYS_INLINE void PlaceItemsOfKind(const TShop* shop, u8 kind, s32 num, s32 first)
+inline void PlaceItemsOfKind(const TShop* shop, u8 kind, s32 num, s32 first)
 {
     for (s32 i = 0; i < num; i++) {
         s32 x;
@@ -48,7 +48,7 @@ DECOMP_ALWAYS_INLINE void PlaceItemsOfKind(const TShop* shop, u8 kind, s32 num, 
 
 // (inline in the original) the item index of the shop is put at the free unit of the kind
 template <typename TShop>
-DECOMP_ALWAYS_INLINE void PlaceItemOfKind(const TShop* shop, u8 kind, s32 index)
+inline void PlaceItemOfKind(const TShop* shop, u8 kind, s32 index)
 {
     s32 x;
     s32 z;
@@ -59,7 +59,7 @@ DECOMP_ALWAYS_INLINE void PlaceItemOfKind(const TShop* shop, u8 kind, s32 index)
 }
 
 // (inline in the original) the n-th unit of the kind of the map of the current stage in the order of the map
-DECOMP_ALWAYS_INLINE bool FindNthShopUnit(u8 kind, s32 n, s32* xOut, s32* zOut)
+inline bool FindNthShopUnit(u8 kind, s32 n, s32* xOut, s32* zOut)
 {
     const u8* map = GetShopUnitMap(stage::GetCurrent());
     s32 count = 0;
@@ -81,13 +81,13 @@ DECOMP_ALWAYS_INLINE bool FindNthShopUnit(u8 kind, s32 n, s32* xOut, s32* zOut)
 }
 
 // (inline in the original) the same town: the town id, the region and the name
-DECOMP_ALWAYS_INLINE bool IsSameTownInline(const SvTownId& a, const SvTownId& b)
+inline bool IsSameTownInline(const SvTownId& a, const SvTownId& b)
 {
     return a.tid == b.tid && a.region == b.region && std::memcmp(a.dataTownName, b.dataTownName, 18) == 0;
 }
 
 // (inline in the original) in a net game with other players the bought item is sent to them (PACKET_SHOP_ITEM_BOUGHT)
-DECOMP_ALWAYS_INLINE void SendShopItemBought(u8 stage, u8 index, u8 x, u8 z, u32 bells, const SvFgName* item, u8 saveNo)
+inline void SendShopItemBought(u8 stage, u8 index, u8 x, u8 z, u32 bells, const SvFgName* item, u8 saveNo)
 {
     if (netgame::IsMultiPlayer() && netgame::GetPlayerCount() > 1) {
         ShopItemBoughtPacket packet;
@@ -104,15 +104,15 @@ DECOMP_ALWAYS_INLINE void SendShopItemBought(u8 stage, u8 index, u8 x, u8 z, u32
 
 // (inline in the original; the shop item is a temporary) the item is the same as the shop item (Func2FE704 / with the
 // design, Func76BA20) / the item takes two units (Func76D5CC)
-DECOMP_ALWAYS_INLINE bool IsSameItem(const SvFgName* item, const SvFgName& shopItem)
+inline bool IsSameItem(const SvFgName* item, const SvFgName& shopItem)
 {
     return Func2FE704(item, &shopItem);
 }
-DECOMP_ALWAYS_INLINE bool IsSameDesignItem(const SvFgName* item, const SvFgName& shopItem)
+inline bool IsSameDesignItem(const SvFgName* item, const SvFgName& shopItem)
 {
     return Func76BA20(item, &shopItem);
 }
-DECOMP_ALWAYS_INLINE bool IsTwoUnitItem(const SvFgName& item)
+inline bool IsTwoUnitItem(const SvFgName& item)
 {
     return Func76D5CC(&item);
 }

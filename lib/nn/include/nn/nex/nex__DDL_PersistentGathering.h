@@ -19,12 +19,16 @@ class _DDL_PersistentGathering : public ::nn::nex::Gathering
 public:
     // (inline)
     _DDL_PersistentGathering() : m_StructureVersion(0), m_Unknown0x40(0), m_Unknown0x4C(0) {}
-    virtual ~_DDL_PersistentGathering(); // 0x003B5F70 slot 0x00 | fefates:bytes
-    // 0x003B5F60 slot 0x04 (deleting dtor)
+    // 0x003B5F60 (deleting dtor)
+    virtual ~_DDL_PersistentGathering() {} // 0x003B5F70 slot 0x00 | fefates:bytes
     virtual nn::nex::Gathering* Clone() const; // 0x0072D608 slot 0x08 | fefates:callseq
-    virtual nn::nex::String GetGatheringType() const; // 0x0072D5A0 slot 0x0C | fefates:bytes
-    virtual bool IsA(const nn::nex::String& typeName) const; // 0x0072D5D0 slot 0x10
-    virtual bool IsAKindOf(const nn::nex::String& typeName) const; // 0x0072D628 slot 0x14
+    virtual nn::nex::String GetGatheringType() const { return String(L"PersistentGathering"); } // 0x0072D5A0 slot 0x0C | fefates:bytes
+    virtual bool IsA(const nn::nex::String& typeName) const { return typeName.IsEqual(L"PersistentGathering"); } // 0x0072D5D0 slot 0x10
+    // 0x0072D628 slot 0x14
+    virtual bool IsAKindOf(const nn::nex::String& typeName) const
+    {
+        return typeName.IsEqual(L"PersistentGathering") || Gathering::IsAKindOf(typeName);
+    }
     virtual void StreamIn(nn::nex::Message* pMessage) const; // 0x003B5BC4 slot 0x18
     virtual void StreamOut(nn::nex::Message* pMessage); // 0x003B5DAC slot 0x1C
 

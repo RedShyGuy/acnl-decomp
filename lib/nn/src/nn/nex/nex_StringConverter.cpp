@@ -44,7 +44,7 @@ void nn::nex::StringConverter::Encode(const wchar_t* pString, bool isTerminated)
 }
 
 // 0x0037DD58 | mk7dlp:bytes [tier A]
-nn::nex::StringConverter::StringConverter(int length) : m_pBuffer(nullptr), m_Size(length * 3)
+nn::nex::StringConverter::StringConverter(int length) : m_pBuffer(NULL), m_Size(length * 3)
 {
     if (static_cast<int>(m_Size) > 0) {
         u32* pBuffer = static_cast<u32*>(MemoryManager::Allocate(sizeof(u32) + m_Size));

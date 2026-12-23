@@ -51,15 +51,5 @@ void nn::nex::NATTraversalRelayProtocol::ReportNATTraversalResultDetail(const un
     // nothing to do
 }
 
-// 0x003B846C slot 0x00
-// 0x003B8414 (deleting dtor)
-nn::nex::NATTraversalRelayProtocol::~NATTraversalRelayProtocol()
-{
-    if (m_pClient != nullptr) {
-        delete m_pClient;
-        m_pClient = nullptr;
-    }
-}
-
 } // namespace nex
 } // namespace nn

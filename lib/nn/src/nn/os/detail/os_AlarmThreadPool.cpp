@@ -29,7 +29,7 @@ MemoryBlock s_AlarmThreadPoolBlock;
 ThreadPool* s_pAlarmThreadPool;
 
 // 0x0034C4B4 (name is ours)
-DECOMP_NOINLINE void StartAlarmThreadPool(s32 workerPriority, s32 waitThreadPriority)
+void StartAlarmThreadPool(s32 workerPriority, s32 waitThreadPriority)
 {
     if (s_pAlarmThreadPool != 0) {
         return;

@@ -31,7 +31,7 @@ class BsMenuRoomMgr : public ::Base, public ::state::Mode<BsMenuRoomMgr>
 {
 public:
     // BsMenuMgr::s_RoomMgrKind
-    enum Kind : u8
+    enum Kind
     {
         KIND_NONE = 0,
         KIND_ROOM = 1,          // BsMenuRoomLightSwitch
@@ -40,13 +40,13 @@ public:
     };
 
     // (inlined in Create<BsMenuRoomMgr> 0x007EE094)
-    DECOMP_ALWAYS_INLINE BsMenuRoomMgr();
-    ~BsMenuRoomMgr() override; // 0x00225B94 slot 0x00
+    inline BsMenuRoomMgr();
+    ~BsMenuRoomMgr(); // 0x00225B94 slot 0x00
     // 0x00225B84 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x0022562C slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00225838 slot 0x18
-    oml::framework::Result Calc() override; // 0x00225798 slot 0x24
-    oml::framework::Result Draw() override; // 0x00225624 slot 0x30
+    oml::framework::Result Initialize(); // 0x0022562C slot 0x0C
+    oml::framework::Result Finalize(); // 0x00225838 slot 0x18
+    oml::framework::Result Calc(); // 0x00225798 slot 0x24
+    oml::framework::Result Draw(); // 0x00225624 slot 0x30
 
     // the menu goes out (BsMenuMgr: the player left the room)
     void Close(); // 0x002258A8

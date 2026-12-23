@@ -16,12 +16,12 @@ class _DDL_DataStorePrepareGetParam : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_DataStorePrepareGetParam() : m_StructureVersion(0), m_ExtraData(0) {}
-    virtual ~_DDL_DataStorePrepareGetParam(); // 0x003C1A48 slot 0x00
-    // 0x003C19F8 slot 0x04 (deleting dtor)
+    // 0x003C19F8 (deleting dtor)
+    virtual ~_DDL_DataStorePrepareGetParam() {} // 0x003C1A48 slot 0x00
 
-    static DECOMP_NOINLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStorePrepareGetParam& data); // 0x003C180C
+    static void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStorePrepareGetParam& data); // 0x003C180C
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStorePrepareGetParam* pData)
+    static inline void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStorePrepareGetParam* pData)
     {
         pData->m_StructureVersion = 0;
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;

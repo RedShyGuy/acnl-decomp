@@ -41,7 +41,7 @@ nn::Result nn::pia::inet::NexFacade::initialize()
 {
     m_pSocket = new Socket();
     m_pRelayClientBuffer = common::NewArray<u8>(RELAY_CLIENT_BUFFER_SIZE);
-    m_pRelayClient = nullptr;
+    m_pRelayClient = NULL;
     m_pNatTraverser = new NatTraverser();
     m_pNatRelay = new NexNatRelay();
     return nn::Result();
@@ -81,7 +81,7 @@ nn::Result nn::pia::inet::NexFacade::CreateInstance()
     if (!IsInSetupMode()) {
         return common::RESULT_INVALID_STATE;
     }
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return common::RESULT_ALREADY_EXISTS;
     }
     s_pInstance = new NexFacade();
@@ -102,10 +102,10 @@ nn::Result nn::pia::inet::NexFacade::CreateProtocols()
 // 0x00413168 | fefates:bytes [tier B]
 void nn::pia::inet::NexFacade::DestroyInstance()
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         s_pInstance->finalize();
         delete s_pInstance;
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
 }
 
@@ -126,7 +126,7 @@ nn::Result nn::pia::inet::NexFacade::startNatSessionCore(nn::pia::common::CallCo
         return common::RESULT_INVALID_STATE;
     }
     m_pInputStream = static_cast<SocketInputStream*>(transport::Transport::s_pInstance->GetInputStream());
-    if (!common::IsValidPointer(m_pInputStream) || m_pNatTraverser == nullptr) {
+    if (!common::IsValidPointer(m_pInputStream) || m_pNatTraverser == NULL) {
         return common::RESULT_INVALID_STATE;
     }
     nn::Result result = m_pNatTraverser->Startup(pCallContext);
@@ -150,7 +150,7 @@ nn::Result nn::pia::inet::NexFacade::StartNatSessionAsync()
 u8 nn::pia::inet::NexFacade::GetNatPropertyMapping()
 {
     NatTraverser* pNatTraverser = m_pNatTraverser;
-    if (pNatTraverser != nullptr) {
+    if (pNatTraverser != NULL) {
         return pNatTraverser->m_NatProperty.m_NatMapping;
     }
     return 0;
@@ -230,7 +230,7 @@ void nn::pia::inet::NexFacade::ConvertNexStationUrlToStationLocation(const nn::n
 // 0x004134A0 | fefates:bytes [tier B]
 bool nn::pia::inet::NexFacade::RegisterNexNotificationEventHandler4Pia(nn::nex::NotificationEventHandler* pHandler)
 {
-    if (m_pNgsBridge != nullptr && m_pNgsBridge->RegisterNotificationEventHandler(pHandler)) {
+    if (m_pNgsBridge != NULL && m_pNgsBridge->RegisterNotificationEventHandler(pHandler)) {
         m_pNotificationEventHandler = pHandler;
         return true;
     }
@@ -240,8 +240,8 @@ bool nn::pia::inet::NexFacade::RegisterNexNotificationEventHandler4Pia(nn::nex::
 // 0x00413554 | fefates:bytes [tier B]
 bool nn::pia::inet::NexFacade::UnregisterNexNotificationEventHandler4Pia(nn::nex::NotificationEventHandler* pHandler)
 {
-    if (m_pNgsBridge != nullptr && m_pNgsBridge->UnregisterNotificationEventHandler(pHandler)) {
-        m_pNotificationEventHandler = nullptr;
+    if (m_pNgsBridge != NULL && m_pNgsBridge->UnregisterNotificationEventHandler(pHandler)) {
+        m_pNotificationEventHandler = NULL;
         return true;
     }
     return false;
@@ -250,7 +250,7 @@ bool nn::pia::inet::NexFacade::UnregisterNexNotificationEventHandler4Pia(nn::nex
 // 0x004134E0 (name is ours)
 nn::Result nn::pia::inet::NexFacade::ConvertNexSessionKeyToSignatureSetting(const nn::nex::qVector<u8>& key, nn::pia::common::SignatureSetting* pSetting)
 {
-    if (!common::IsValidPointer(pSetting) || pSetting->m_pKey == nullptr || key.size() > pSetting->m_KeySize) {
+    if (!common::IsValidPointer(pSetting) || pSetting->m_pKey == NULL || key.size() > pSetting->m_KeySize) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     u8* pDst = static_cast<u8*>(const_cast<void*>(pSetting->m_pKey));
@@ -263,17 +263,17 @@ nn::Result nn::pia::inet::NexFacade::ConvertNexSessionKeyToSignatureSetting(cons
 // 0x00413594 | fefates:callgraph [tier C]
 nn::Result nn::pia::inet::NexFacade::ConvertNexStationUrlToStationConnectionInfo(const nn::nex::qList<nn::nex::StationURL>& urls, nn::pia::transport::StationConnectionInfo* pInfo)
 {
-    if (urls.GetSize() != 1 && urls.GetSize() != 2) {
+    if (urls.size() != 1 && urls.size() != 2) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    typename nex::qList<nex::StationURL>::Node* pNode = urls.GetFirst();
-    ConvertNexStationUrlToStationLocation(pNode->m_Value, &pInfo->m_PublicLocation);
+    typename nex::qList<nex::StationURL>::const_iterator it = urls.begin();
+    ConvertNexStationUrlToStationLocation(*it, &pInfo->m_PublicLocation);
     pInfo->m_PublicLocation.Trace(TRACE_FLAG);
-    pNode = pNode->m_pNext;
-    if (urls.IsEnd(pNode)) {
+    ++it;
+    if (it == urls.end()) {
         return nn::Result();
     }
-    ConvertNexStationUrlToStationLocation(pNode->m_Value, &pInfo->m_PrivateLocation);
+    ConvertNexStationUrlToStationLocation(*it, &pInfo->m_PrivateLocation);
     pInfo->m_PrivateLocation.Trace(TRACE_FLAG);
     return nn::Result();
 }
@@ -294,7 +294,7 @@ nn::Result nn::pia::inet::NexFacade::Bind(nn::pia::inet::NexFacade::LoginInfo* p
 void nn::pia::inet::NexFacade::Unbind()
 {
     m_Unknown0x4 = 0;
-    m_pNgsBridge = nullptr;
+    m_pNgsBridge = NULL;
 }
 
 // 0x004136A4 slot 0x0C | fefates:bytes
@@ -304,23 +304,23 @@ void nn::pia::inet::NexFacade::Cleanup()
         return;
     }
     m_IsStarted = false;
-    if (m_pRelayClient != nullptr) {
+    if (m_pRelayClient != NULL) {
         m_pRelayClient->Unbind();
         nex::NATTraversalRelayClient* pClient = m_pRelayClient;
-        if (pClient->m_pRelayInterface != nullptr) {
+        if (pClient->m_pRelayInterface != NULL) {
             pClient->m_pRelayInterface->UnregisterRelayClient();
-            pClient->m_pRelayInterface = nullptr;
+            pClient->m_pRelayInterface = NULL;
         }
         // (in its own memory: only destroyed)
         m_pRelayClient->~NATTraversalRelayClient();
-        m_pRelayClient = nullptr;
+        m_pRelayClient = NULL;
         m_pNatTraverser->m_pProtocol->UnregisterRelay();
     }
-    if (m_pNgsBridge != nullptr && m_pNotificationEventHandler != nullptr) {
+    if (m_pNgsBridge != NULL && m_pNotificationEventHandler != NULL) {
         m_pNgsBridge->UnregisterNotificationEventHandler(m_pNotificationEventHandler);
     }
-    m_pNotificationEventHandler = nullptr;
-    m_pMatchMakingClient = nullptr;
+    m_pNotificationEventHandler = NULL;
+    m_pMatchMakingClient = NULL;
     m_Unknown0x10 = 0;
 }
 
@@ -335,7 +335,7 @@ nn::Result nn::pia::inet::NexFacade::Startup(nn::nex::MatchMakingClient* pClient
     }
     m_Unknown0x10 = 0;
     m_pMatchMakingClient = pClient;
-    if (m_pRelayClientBuffer == nullptr || nex::RVClientCore::GetInstance() == nullptr || nex::RVClientCore::GetInstance()->m_pProtocolRegistry == nullptr) {
+    if (m_pRelayClientBuffer == NULL || nex::RVClientCore::GetInstance() == NULL || nex::RVClientCore::GetInstance()->m_pProtocolRegistry == NULL) {
         return common::RESULT_INVALID_STATE;
     }
     if (!s_IsNatSessionSkipped) {
@@ -367,21 +367,21 @@ bool nn::pia::inet::NexFacade::IsPublic(const nn::pia::transport::StationLocatio
 // 0x004138B0 slot 0x38 | fefates:bytes
 void nn::pia::inet::NexFacade::finalize()
 {
-    if (m_pNatTraverser != nullptr) {
+    if (m_pNatTraverser != NULL) {
         delete m_pNatTraverser;
-        m_pNatTraverser = nullptr;
+        m_pNatTraverser = NULL;
     }
-    if (m_pNatRelay != nullptr) {
+    if (m_pNatRelay != NULL) {
         delete m_pNatRelay;
-        m_pNatRelay = nullptr;
+        m_pNatRelay = NULL;
     }
-    if (m_pRelayClientBuffer != nullptr) {
+    if (m_pRelayClientBuffer != NULL) {
         common::DeleteArray(m_pRelayClientBuffer);
-        m_pRelayClientBuffer = nullptr;
+        m_pRelayClientBuffer = NULL;
     }
-    if (m_pSocket != nullptr) {
+    if (m_pSocket != NULL) {
         delete m_pSocket;
-        m_pSocket = nullptr;
+        m_pSocket = NULL;
     }
 }
 
@@ -396,27 +396,21 @@ nn::pia::inet::NexFacade::~NexFacade()
 void nn::pia::inet::NexFacade::StopNatSession()
 {
     m_IsNatSessionStarted = false;
-    if (m_pOutputStream != nullptr) {
+    if (m_pOutputStream != NULL) {
         m_pOutputStream->Cleanup();
     }
-    if (m_pInputStream != nullptr) {
+    if (m_pInputStream != NULL) {
         m_pInputStream->Cleanup();
     }
     if (m_pSocket->m_OpenNum > 0) {
         m_pSocket->Close();
     }
-    m_pOutputStream = nullptr;
-    m_pInputStream = nullptr;
-    if (m_pNatTraverser != nullptr) {
+    m_pOutputStream = NULL;
+    m_pInputStream = NULL;
+    if (m_pNatTraverser != NULL) {
         m_pNatTraverser->Cleanup();
     }
     m_StartNatSessionCallContext.Reset();
-}
-
-// 0x0072FAD0 slot 0x28
-void nn::pia::inet::NexFacade::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace inet

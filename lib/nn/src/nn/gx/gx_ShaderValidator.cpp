@@ -1,8 +1,8 @@
 #include "nn/gx/gx_Api.h"
 #include "nn/gx/detail/gx_Inline.h"
 #include "nn/gx/detail/gx_Shader.h"
-#include <cmath>
-#include <cstring>
+#include <math.h>
+#include <string.h>
 
 // The shader validator of the GL state (__shv_*): the registers of the shader, lighting, fog,
 // texture combiner and fragment operation state (kept in the shader tables and as the last values of
@@ -122,16 +122,16 @@ void __shv_initializeShaderValidatorHWRegister()
         __cb_fillRegs(0x291, 8, 0);
     }
     // the shader code
-    GxAllocateFunction pAllocate = s_Allocator.m_pAllocate;
-    u32* pZeros = pAllocate != nullptr ? static_cast<u32*>(pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, ZERO_BUFFER_SIZE)) : nullptr;
+    GxAllocateFunction pAllocate = s_pAllocate;
+    u32* pZeros = pAllocate != NULL ? static_cast<u32*>(pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, ZERO_BUFFER_SIZE)) : NULL;
     memset(pZeros, 0, ZERO_BUFFER_SIZE);
     PutCommand(0, 0xF02CB);
     __cb_multiWriteReg(0x2CC, 0x200, pZeros);
     PutCommand(0x200, 0xF029B);
     __cb_multiWriteReg(0x29C, 0xE00, pZeros);
     PutCommand(0, 0xF02BF);
-    if (s_Allocator.m_pFree != nullptr) {
-        s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, pZeros);
+    if (s_pFree != NULL) {
+        s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, pZeros);
     }
     for (u32 i = 0; i < 4; i++) {
         PutCommand(0, (0x2B1 + i) | 0xF0000);
@@ -245,7 +245,7 @@ const GLenum TYPE_BYTE = 0x1400;
 const GLenum TYPE_SHORT = 0x1402;
 const GLenum TYPE_FLOAT = 0x1406;
 
-DECOMP_ALWAYS_INLINE u32 BitsOf(f32 value)
+inline u32 BitsOf(f32 value)
 {
     union {
         f32 f;
@@ -255,28 +255,28 @@ DECOMP_ALWAYS_INLINE u32 BitsOf(f32 value)
     return bits.u;
 }
 
-DECOMP_ALWAYS_INLINE bool IsInfiniteOrNan(f32 value)
+inline bool IsInfiniteOrNan(f32 value)
 {
     return ((BitsOf(value) << 1) >> 24) == 0xFF;
 }
 
-DECOMP_ALWAYS_INLINE u32* ReservedWord(Program* pProgram, u32 offset)
+inline u32* ReservedWord(Program* pProgram, u32 offset)
 {
     return reinterpret_cast<u32*>(reinterpret_cast<u8*>(pProgram) + offset);
 }
 
-DECOMP_ALWAYS_INLINE bool IsLightEnabled(Program* pProgram, u32 light)
+inline bool IsLightEnabled(Program* pProgram, u32 light)
 {
     return *(reinterpret_cast<u8*>(pProgram) + RESERVED_LIGHTS + light * LIGHT_SIZE) != 0;
 }
 
-DECOMP_ALWAYS_INLINE void* AllocateLutBuffer(u32 size)
+inline void* AllocateLutBuffer(u32 size)
 {
-    return s_Allocator.m_pAllocate != nullptr ? s_Allocator.m_pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, size) : nullptr;
+    return s_pAllocate != NULL ? s_pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, size) : NULL;
 }
 
 // an unsigned fixed point value of the lookup tables (0 for values that are not positive)
-DECOMP_ALWAYS_INLINE u32 ToLutValue(f32 value, f32 scale, u32 max)
+inline u32 ToLutValue(f32 value, f32 scale, u32 max)
 {
     if (value <= 0.0f || IsInfiniteOrNan(value)) {
         return 0;
@@ -286,7 +286,7 @@ DECOMP_ALWAYS_INLINE u32 ToLutValue(f32 value, f32 scale, u32 max)
 }
 
 // a signed fixed point value in two's complement, see FloatToSignedFixed in gx_Uniform.cpp
-DECOMP_ALWAYS_INLINE u32 ToSignedLutValue(f32 value, f32 range, f32 scale, f32 max, f32 half)
+inline u32 ToSignedLutValue(f32 value, f32 range, f32 scale, f32 max, f32 half)
 {
     if (value == 0.0f || IsInfiniteOrNan(value)) {
         return 0;
@@ -304,7 +304,7 @@ DECOMP_ALWAYS_INLINE u32 ToSignedLutValue(f32 value, f32 range, f32 scale, f32 m
 }
 
 // a difference of the lighting tables: sign and magnitude of 11 bits
-DECOMP_ALWAYS_INLINE u32 ToLightingDifference(f32 value)
+inline u32 ToLightingDifference(f32 value)
 {
     if (value == 0.0f || IsInfiniteOrNan(value)) {
         return 0;
@@ -324,13 +324,13 @@ DECOMP_ALWAYS_INLINE u32 ToLightingDifference(f32 value)
 }
 
 // the values of a table (256 floats) and their differences (256 floats)
-DECOMP_ALWAYS_INLINE const f32* GetLutValues(TextureLut* pLut)
+inline const f32* GetLutValues(TextureLut* pLut)
 {
     return reinterpret_cast<const f32*>(pLut->m_Data);
 }
 
 // the scissor box, clamped to the framebuffer
-DECOMP_ALWAYS_INLINE void PutScissor(GlState* pState)
+inline void PutScissor(GlState* pState)
 {
     u32 mode;
     s32 left;
@@ -376,7 +376,7 @@ DECOMP_ALWAYS_INLINE void PutScissor(GlState* pState)
 }
 
 // whether the GPU runs a geometry shader (after an update of the state always)
-DECOMP_ALWAYS_INLINE void PutGeometryShaderState(GlState* pState, Program* pProgram)
+inline void PutGeometryShaderState(GlState* pState, Program* pProgram)
 {
     s32 hasGeometryShader = pProgram->m_HasGeometryShader ? 1 : 0;
     if (hasGeometryShader != s_ShaderManager.m_LastGeometryShaderState || (pState->m_UpdatedStates & STATE_SHADER_INTEGERS) != 0) {
@@ -391,7 +391,7 @@ DECOMP_ALWAYS_INLINE void PutGeometryShaderState(GlState* pState, Program* pProg
 
 // the code and operand descriptors (with a geometry shader both units get the binary; else the
 // vertex shader code past 512 words goes to the geometry unit, which runs it then)
-DECOMP_ALWAYS_INLINE void PutShaderCode(Program* pProgram)
+inline void PutShaderCode(Program* pProgram)
 {
     ShaderBinary* pBinary = pProgram->m_pLinkedBinary;
     if (pProgram->m_HasGeometryShader) {
@@ -414,7 +414,7 @@ DECOMP_ALWAYS_INLINE void PutShaderCode(Program* pProgram)
 }
 
 // registers of the program are sent again (the last values sent become different)
-DECOMP_ALWAYS_INLINE void InvalidateRegisters(Program* pProgram, u32 first, u32 last)
+inline void InvalidateRegisters(Program* pProgram, u32 first, u32 last)
 {
     ShaderTables* pTables = s_ShaderManager.m_pTables;
     for (u32 i = first; i <= last; i++) {
@@ -423,7 +423,7 @@ DECOMP_ALWAYS_INLINE void InvalidateRegisters(Program* pProgram, u32 first, u32 
 }
 
 // the registers of a list that the program sets are sent again
-DECOMP_ALWAYS_INLINE void InvalidateRegisterList(Program* pProgram, const s32* pList)
+inline void InvalidateRegisterList(Program* pProgram, const s32* pList)
 {
     ShaderTables* pTables = s_ShaderManager.m_pTables;
     for (u32 i = 0; pList[i] != static_cast<s32>(SHADER_REGISTER_COUNT); i++) {
@@ -436,7 +436,7 @@ DECOMP_ALWAYS_INLINE void InvalidateRegisterList(Program* pProgram, const s32* p
 }
 
 // the float constants of the executables (register and three words of float24 each)
-DECOMP_ALWAYS_INLINE void PutFloatConstants(Program* pProgram, u32 dirtyFlags)
+inline void PutFloatConstants(Program* pProgram, u32 dirtyFlags)
 {
     if (pProgram->m_HasGeometryShader && (dirtyFlags & DIRTY_GEOMETRY_FLOAT_CONSTANTS) != 0) {
         ShaderBinaryEntry* pEntry = &pProgram->m_pLinkedBinary->m_pEntries[pProgram->m_GeometryEntryIndex];
@@ -453,7 +453,7 @@ DECOMP_ALWAYS_INLINE void PutFloatConstants(Program* pProgram, u32 dirtyFlags)
 }
 
 // the type of the format of a vertex attribute (byte, unsigned byte, short, float)
-DECOMP_ALWAYS_INLINE u32 GetAttributeType(GLenum type)
+inline u32 GetAttributeType(GLenum type)
 {
     switch (type) {
     case TYPE_UNSIGNED_BYTE:
@@ -468,7 +468,7 @@ DECOMP_ALWAYS_INLINE u32 GetAttributeType(GLenum type)
 }
 
 // a component of a vertex loader (an attribute or padding of 1-4 words as 12-15)
-DECOMP_ALWAYS_INLINE void PutLoaderComponent(u32* pLoader, u32 slot, u32 component)
+inline void PutLoaderComponent(u32* pLoader, u32 slot, u32 component)
 {
     if (slot < 8) {
         pLoader[1] |= component << (slot * 4);
@@ -477,7 +477,7 @@ DECOMP_ALWAYS_INLINE void PutLoaderComponent(u32* pLoader, u32 slot, u32 compone
     }
 }
 
-DECOMP_ALWAYS_INLINE void PutInputPermutation(Program* pProgram, u32 input, u32 attribute)
+inline void PutInputPermutation(Program* pProgram, u32 input, u32 attribute)
 {
     u32 reg = pProgram->m_Bindings[attribute].m_Register & 15;
     if (input < 8) {
@@ -490,7 +490,7 @@ DECOMP_ALWAYS_INLINE void PutInputPermutation(Program* pProgram, u32 input, u32 
 // the vertex attributes of the program: the arrays (sorted by address) go through the vertex loaders
 // of the GPU when they share a base address and fit; the setup of the last validation is kept and
 // only moved when the arrays moved together
-DECOMP_ALWAYS_INLINE void SetUpAttributes(GlState* pState, Program* pProgram)
+inline void SetUpAttributes(GlState* pState, Program* pProgram)
 {
     AttributeNode nodes[VERTEX_ATTRIBUTE_COUNT];
     u32 constants[VERTEX_ATTRIBUTE_COUNT];
@@ -505,7 +505,7 @@ DECOMP_ALWAYS_INLINE void SetUpAttributes(GlState* pState, Program* pProgram)
     s32 arrayCount = 0;
     s32 constantCount = 0;
     AttributeNode* pFirst = nodes;
-    nodes[0].m_pNext = nullptr;
+    nodes[0].m_pNext = NULL;
     for (s32 i = VERTEX_ATTRIBUTE_COUNT - 1; i >= 0; i--) {
         if (pProgram->m_Bindings[i].m_Register == -1) {
             continue;
@@ -530,7 +530,7 @@ DECOMP_ALWAYS_INLINE void SetUpAttributes(GlState* pState, Program* pProgram)
             } else {
                 AttributeNode* pPrevious = pFirst;
                 AttributeNode* p = pFirst->m_pNext;
-                while (p != nullptr && address > static_cast<s32>(pState->m_ArrayAddresses[1 + p->m_Index])) {
+                while (p != NULL && address > static_cast<s32>(pState->m_ArrayAddresses[1 + p->m_Index])) {
                     pPrevious = p;
                     p = p->m_pNext;
                 }
@@ -647,7 +647,7 @@ rebuild:
             pProgram->m_AttributeAddresses[j] = pState->m_ArrayAddresses[1 + pNode->m_Index];
             pProgram->m_AttributeStrides[j] = pState->m_Attributes[pNode->m_Index].m_Stride;
             if (j == arrayCount - 1) {
-                pProgram->m_AttributeNodes[j].m_pNext = nullptr;
+                pProgram->m_AttributeNodes[j].m_pNext = NULL;
             } else {
                 pProgram->m_AttributeNodes[j].m_pNext = &pProgram->m_AttributeNodes[j + 1];
                 pNode = pNode->m_pNext;
@@ -833,7 +833,7 @@ rebuild:
 }
 
 // the values of the constant attributes (the inputs after the arrays)
-DECOMP_ALWAYS_INLINE void PutConstantAttributes(GlState* pState)
+inline void PutConstantAttributes(GlState* pState)
 {
     for (u32 input = pState->m_ArrayInputCount; input < pState->m_InputCount; input++) {
         u32 attribute = pState->m_InputAttributes[input];
@@ -844,22 +844,22 @@ DECOMP_ALWAYS_INLINE void PutConstantAttributes(GlState* pState)
     }
 }
 
-DECOMP_ALWAYS_INLINE bool IsBitSet(const u32* pBits, u32 index)
+inline bool IsBitSet(const u32* pBits, u32 index)
 {
     return (pBits[index >> 5] & (1 << (index & 31))) != 0;
 }
 
 // the next bit to test (the rest of a word without bits is skipped)
-DECOMP_ALWAYS_INLINE u32 SkipBit(const u32* pBits, u32 index)
+inline u32 SkipBit(const u32* pBits, u32 index)
 {
     return (pBits[index >> 5] >> (index & 31)) == 0 ? (index & ~31) + 32 : index + 1;
 }
 
 // the float uniforms of the dirty registers, consecutive registers in one command
-DECOMP_ALWAYS_INLINE void PutFloatUniforms(const u32* pValues, const u32* pRegisters, u32 count, const u32* pDirty, u32 indexHeader,
+inline void PutFloatUniforms(const u32* pValues, const u32* pRegisters, u32 count, const u32* pDirty, u32 indexHeader,
                                            u32 dataRegister)
 {
-    const u32* pStart = nullptr;
+    const u32* pStart = NULL;
     u32 first = 0;
     u32 run = 0;
     u32 i = 0;
@@ -868,10 +868,10 @@ DECOMP_ALWAYS_INLINE void PutFloatUniforms(const u32* pValues, const u32* pRegis
     }
     while (i < count) {
         u32 reg = pRegisters[i];
-        if (pStart != nullptr && reg - first == run) {
+        if (pStart != NULL && reg - first == run) {
             run++;
         } else {
-            if (pStart != nullptr) {
+            if (pStart != NULL) {
                 PutCommand(first | 0x80000000, indexHeader);
                 __cb_multiWriteReg(dataRegister, run * 4, pStart);
             }
@@ -884,26 +884,26 @@ DECOMP_ALWAYS_INLINE void PutFloatUniforms(const u32* pValues, const u32* pRegis
             i = SkipBit(pDirty, i);
         }
     }
-    if (pStart != nullptr) {
+    if (pStart != NULL) {
         PutCommand(first | 0x80000000, indexHeader);
         __cb_multiWriteReg(dataRegister, run * 4, pStart);
     }
 }
 
-DECOMP_ALWAYS_INLINE void PutAllFloatUniforms(Program* pProgram)
+inline void PutAllFloatUniforms(Program* pProgram)
 {
     if (pProgram->m_VertexDirtyFloatRegisters[0] == 0 && pProgram->m_VertexDirtyFloatRegisters[1] == 0 &&
         pProgram->m_VertexDirtyFloatRegisters[2] == 0 && pProgram->m_GeometryDirtyFloatRegisters[0] == 0 &&
         pProgram->m_GeometryDirtyFloatRegisters[1] == 0 && pProgram->m_GeometryDirtyFloatRegisters[2] == 0) {
         return;
     }
-    if (pProgram->m_pGeometryFloatValues != nullptr &&
+    if (pProgram->m_pGeometryFloatValues != NULL &&
         (pProgram->m_GeometryDirtyFloatRegisters[0] != 0 || pProgram->m_GeometryDirtyFloatRegisters[1] != 0 ||
          pProgram->m_GeometryDirtyFloatRegisters[2] != 0)) {
         PutFloatUniforms(pProgram->m_pGeometryFloatValues, pProgram->m_GeometryFloatRegisters, pProgram->m_GeometryFloatRegisterCount,
                          pProgram->m_GeometryDirtyFloatRegisters, 0xF0290, 0x291);
     }
-    if (pProgram->m_pVertexFloatValues != nullptr &&
+    if (pProgram->m_pVertexFloatValues != NULL &&
         (pProgram->m_VertexDirtyFloatRegisters[0] != 0 || pProgram->m_VertexDirtyFloatRegisters[1] != 0 ||
          pProgram->m_VertexDirtyFloatRegisters[2] != 0)) {
         PutFloatUniforms(pProgram->m_pVertexFloatValues, pProgram->m_VertexFloatRegisters, pProgram->m_VertexFloatRegisterCount,
@@ -918,7 +918,7 @@ DECOMP_ALWAYS_INLINE void PutAllFloatUniforms(Program* pProgram)
 }
 
 // a register of the program with the validation (see SetRegisterBits in gx_Uniform.cpp)
-DECOMP_ALWAYS_INLINE void SetRegister(Program* pProgram, GlState* pState, u32 index, u32 value, u32 dirtyFlags)
+inline void SetRegister(Program* pProgram, GlState* pState, u32 index, u32 value, u32 dirtyFlags)
 {
     pProgram->m_RegisterMasks[index] |= 0xF;
     if (pState->m_IsCommandGenerationDeferred) {
@@ -934,7 +934,7 @@ DECOMP_ALWAYS_INLINE void SetRegister(Program* pProgram, GlState* pState, u32 in
 }
 
 // the depth registers again (the depth range and polygon offset of the GL state with wScale 0)
-DECOMP_ALWAYS_INLINE void UpdateDepthRegisters(Program* pProgram, GlState* pState, u32 dirtyFlags)
+inline void UpdateDepthRegisters(Program* pProgram, GlState* pState, u32 dirtyFlags)
 {
     f32 wScale = *reinterpret_cast<f32*>(ReservedWord(pProgram, RESERVED_W_SCALE));
     f32 scale;
@@ -956,7 +956,7 @@ DECOMP_ALWAYS_INLINE void UpdateDepthRegisters(Program* pProgram, GlState* pStat
 }
 
 // with automatic accumulation the gas accumulation maximum is not sent
-DECOMP_ALWAYS_INLINE void UpdateGasAccumulationMaximum(Program* pProgram)
+inline void UpdateGasAccumulationMaximum(Program* pProgram)
 {
     if ((pProgram->m_RegisterValues[REGISTER_GAS_FOG_MODE] & 7) != 7) {
         return;
@@ -971,7 +971,7 @@ DECOMP_ALWAYS_INLINE void UpdateGasAccumulationMaximum(Program* pProgram)
 }
 
 // the dirty registers of a list, one command each
-DECOMP_ALWAYS_INLINE void PutRegisterList(Program* pProgram, const s32* pList)
+inline void PutRegisterList(Program* pProgram, const s32* pList)
 {
     ShaderTables* pTables = s_ShaderManager.m_pTables;
     for (u32 i = 0; pList[i] != static_cast<s32>(SHADER_REGISTER_COUNT); i++) {
@@ -989,12 +989,12 @@ DECOMP_ALWAYS_INLINE void PutRegisterList(Program* pProgram, const s32* pList)
 }
 
 // a lighting table in the format of the GPU: 12 bits value, 12 bits difference
-DECOMP_ALWAYS_INLINE void ConvertLightingLut(TextureLut* pLut)
+inline void ConvertLightingLut(TextureLut* pLut)
 {
     if ((pLut->m_DirtyBuffers & (1 << LUT_BUFFER_LIGHTING)) == 0) {
         return;
     }
-    if (pLut->m_pBuffers[LUT_BUFFER_LIGHTING] == nullptr) {
+    if (pLut->m_pBuffers[LUT_BUFFER_LIGHTING] == NULL) {
         pLut->m_pBuffers[LUT_BUFFER_LIGHTING] = static_cast<u32*>(AllocateLutBuffer(256 * sizeof(u32)));
     }
     const f32* pValues = GetLutValues(pLut);
@@ -1008,7 +1008,7 @@ DECOMP_ALWAYS_INLINE void ConvertLightingLut(TextureLut* pLut)
 
 // a lighting table of a slot: the changed part if the table is the one sent last, else all of it
 // (true if all of it was sent)
-DECOMP_ALWAYS_INLINE bool PutLightingLut(GlState* pState, u32 slot, GLuint name, TextureLut* pLut, u32 id)
+inline bool PutLightingLut(GlState* pState, u32 slot, GLuint name, TextureLut* pLut, u32 id)
 {
     if (pState->m_UsedLutNames[slot] == name) {
         if (pState->m_LutUpdateCounts[slot] != 0) {
@@ -1029,7 +1029,7 @@ DECOMP_ALWAYS_INLINE bool PutLightingLut(GlState* pState, u32 slot, GLuint name,
 }
 
 // the lighting tables: of the material (as the configuration uses them) and of the enabled lights
-DECOMP_ALWAYS_INLINE bool PutLightingLuts(GlState* pState, Program* pProgram, const u32* pDisableBits, const u32* pLutIds)
+inline bool PutLightingLuts(GlState* pState, Program* pProgram, const u32* pDisableBits, const u32* pLutIds)
 {
     bool isUploaded = false;
     for (u32 t = 0; t < 6; t++) {
@@ -1046,7 +1046,7 @@ DECOMP_ALWAYS_INLINE bool PutLightingLuts(GlState* pState, Program* pProgram, co
             break;
         }
         TextureLut* pLut = __tx_getBoundTextureLut(unit);
-        if (pLut == nullptr) {
+        if (pLut == NULL) {
             break;
         }
         if (PutLightingLut(pState, LUT_SLOT_MATERIAL + t, name, pLut, pLutIds[t])) {
@@ -1080,12 +1080,12 @@ DECOMP_ALWAYS_INLINE bool PutLightingLuts(GlState* pState, Program* pProgram, co
 }
 
 // a map or noise table of procedural textures: 12 bits value, 12 bits signed difference
-DECOMP_ALWAYS_INLINE void ConvertProcTexLut(TextureLut* pLut, u32 buffer)
+inline void ConvertProcTexLut(TextureLut* pLut, u32 buffer)
 {
     if ((pLut->m_DirtyBuffers & (1 << buffer)) == 0) {
         return;
     }
-    if (pLut->m_pBuffers[buffer] == nullptr) {
+    if (pLut->m_pBuffers[buffer] == NULL) {
         pLut->m_pBuffers[buffer] = static_cast<u32*>(AllocateLutBuffer(128 * sizeof(u32)));
     }
     const f32* pValues = GetLutValues(pLut);
@@ -1097,7 +1097,7 @@ DECOMP_ALWAYS_INLINE void ConvertProcTexLut(TextureLut* pLut, u32 buffer)
     pLut->m_DirtyBuffers &= ~(1 << buffer);
 }
 
-DECOMP_ALWAYS_INLINE bool PutProcTexLut(GlState* pState, u32 slot, GLuint name, TextureLut* pLut, u32 buffer, u32 id)
+inline bool PutProcTexLut(GlState* pState, u32 slot, GLuint name, TextureLut* pLut, u32 buffer, u32 id)
 {
     if (pState->m_UsedLutNames[slot] == name) {
         if (pState->m_LutUpdateCounts[slot] != 0) {
@@ -1118,12 +1118,12 @@ DECOMP_ALWAYS_INLINE bool PutProcTexLut(GlState* pState, u32 slot, GLuint name, 
 }
 
 // a color table of procedural textures in bytes: 256 values, 255 differences
-DECOMP_ALWAYS_INLINE void ConvertProcTexColorLut(TextureLut* pLut)
+inline void ConvertProcTexColorLut(TextureLut* pLut)
 {
     if ((pLut->m_DirtyBuffers & (1 << LUT_BUFFER_PT_COLOR)) == 0) {
         return;
     }
-    if (pLut->m_pBuffers[LUT_BUFFER_PT_COLOR] == nullptr) {
+    if (pLut->m_pBuffers[LUT_BUFFER_PT_COLOR] == NULL) {
         pLut->m_pBuffers[LUT_BUFFER_PT_COLOR] = static_cast<u32*>(AllocateLutBuffer(512));
     }
     const f32* pValues = GetLutValues(pLut);
@@ -1141,7 +1141,7 @@ DECOMP_ALWAYS_INLINE void ConvertProcTexColorLut(TextureLut* pLut)
 
 // the color tables of procedural textures (red, green, blue, alpha in the bytes of one table): the
 // changed parts if the tables are the ones sent last, else all of them
-DECOMP_ALWAYS_INLINE bool PutProcTexColorLuts(GlState* pState, Program* pProgram, u32* pColors)
+inline bool PutProcTexColorLuts(GlState* pState, Program* pProgram, u32* pColors)
 {
     u32 c;
     for (c = 0; c < 4; c++) {
@@ -1213,7 +1213,7 @@ DECOMP_ALWAYS_INLINE bool PutProcTexColorLuts(GlState* pState, Program* pProgram
 }
 
 // the tables of procedural textures: the maps (alpha only separate), the noise, the colors
-DECOMP_ALWAYS_INLINE bool PutProcTexLuts(GlState* pState, Program* pProgram, u32* pColors)
+inline bool PutProcTexLuts(GlState* pState, Program* pProgram, u32* pColors)
 {
     bool isUploaded = false;
     const u32 ids[2] = {2, 3};
@@ -1243,12 +1243,12 @@ DECOMP_ALWAYS_INLINE bool PutProcTexLuts(GlState* pState, Program* pProgram, u32
 }
 
 // the fog table: 13 bits signed difference, 11 bits value
-DECOMP_ALWAYS_INLINE void ConvertFogLut(TextureLut* pLut)
+inline void ConvertFogLut(TextureLut* pLut)
 {
     if ((pLut->m_DirtyBuffers & (1 << LUT_BUFFER_FOG)) == 0) {
         return;
     }
-    if (pLut->m_pBuffers[LUT_BUFFER_FOG] == nullptr) {
+    if (pLut->m_pBuffers[LUT_BUFFER_FOG] == NULL) {
         pLut->m_pBuffers[LUT_BUFFER_FOG] = static_cast<u32*>(AllocateLutBuffer(128 * sizeof(u32)));
     }
     const f32* pValues = GetLutValues(pLut);
@@ -1259,7 +1259,7 @@ DECOMP_ALWAYS_INLINE void ConvertFogLut(TextureLut* pLut)
     pLut->m_DirtyBuffers &= ~(1 << LUT_BUFFER_FOG);
 }
 
-DECOMP_ALWAYS_INLINE bool PutFogLut(GlState* pState, Program* pProgram)
+inline bool PutFogLut(GlState* pState, Program* pProgram)
 {
     u32 unit = *ReservedWord(pProgram, RESERVED_FOG_LUT);
     GLuint name = pState->m_LutNames[unit];
@@ -1283,12 +1283,12 @@ DECOMP_ALWAYS_INLINE bool PutFogLut(GlState* pState, Program* pProgram)
 }
 
 // a gas table: eight values (8 bits) and eight differences (sign and 7 bits)
-DECOMP_ALWAYS_INLINE void ConvertGasLut(TextureLut* pLut)
+inline void ConvertGasLut(TextureLut* pLut)
 {
     if ((pLut->m_DirtyBuffers & (1 << LUT_BUFFER_GAS)) == 0) {
         return;
     }
-    if (pLut->m_pBuffers[LUT_BUFFER_GAS] == nullptr) {
+    if (pLut->m_pBuffers[LUT_BUFFER_GAS] == NULL) {
         pLut->m_pBuffers[LUT_BUFFER_GAS] = static_cast<u32*>(AllocateLutBuffer(16 * sizeof(u32)));
     }
     const f32* pValues = GetLutValues(pLut);
@@ -1305,7 +1305,7 @@ DECOMP_ALWAYS_INLINE void ConvertGasLut(TextureLut* pLut)
 }
 
 // the gas tables (red, green, blue in the bytes of one table; the differences first)
-DECOMP_ALWAYS_INLINE void PutGasLuts(GlState* pState, Program* pProgram, bool isLutUploaded)
+inline void PutGasLuts(GlState* pState, Program* pProgram, bool isLutUploaded)
 {
     u32 c;
     for (c = 0; c < 3; c++) {
@@ -1340,7 +1340,7 @@ DECOMP_ALWAYS_INLINE void PutGasLuts(GlState* pState, Program* pProgram, bool is
 }
 
 // all lookup tables the program uses
-DECOMP_ALWAYS_INLINE void PutLuts(GlState* pState, Program* pProgram, u32 dirtyFlags, bool* pIsLutUploaded, const u32* pDisableBits,
+inline void PutLuts(GlState* pState, Program* pProgram, u32 dirtyFlags, bool* pIsLutUploaded, const u32* pDisableBits,
                                   const u32* pLutIds)
 {
     u32 colors[512];
@@ -1366,7 +1366,7 @@ DECOMP_ALWAYS_INLINE void PutLuts(GlState* pState, Program* pProgram, u32 dirtyF
 
 // the access of the fragment operations to the framebuffer (color read/write, depth and stencil
 // read/write) for the mode of the program
-DECOMP_ALWAYS_INLINE void PutFragmentMode(GlState* pState, Program* pProgram)
+inline void PutFragmentMode(GlState* pState, Program* pProgram)
 {
     u32 colorMask = pState->m_ColorMask[0] | (pState->m_ColorMask[1] << 1) | (pState->m_ColorMask[2] << 2) | (pState->m_ColorMask[3] << 3);
     pState->m_LastFragmentMode = pProgram->m_Mode;
@@ -1424,7 +1424,7 @@ void __shv_partialValidateShaderValidator(const u32* pDirtyFlags, GLbitfield sta
         PutScissor(pState);
     }
     Program* pProgram = s_ShaderManager.m_pTables->m_pCurrentProgram;
-    if (pProgram == nullptr) {
+    if (pProgram == NULL) {
         return;
     }
     if ((states & STATE_SHADER_INTEGERS) != 0) {
@@ -1522,7 +1522,7 @@ void __shv_validateShaderValidator(const u32* pDirtyFlags)
         PutScissor(pState);
     }
     Program* pProgram = s_ShaderManager.m_pTables->m_pCurrentProgram;
-    if (pProgram == nullptr) {
+    if (pProgram == NULL) {
         return;
     }
     if ((pState->m_IgnoredStates & STATE_SHADER_INTEGERS) == 0) {
@@ -1642,7 +1642,7 @@ void __shv_validateShaderValidator(const u32* pDirtyFlags)
         index += 32;
     }
     if (index < SHADER_REGISTER_COUNT) {
-        u32* pStart = nullptr;
+        u32* pStart = NULL;
         u32 first = 0;
         u32 run = 0;
         ShaderTables* pTables = s_ShaderManager.m_pTables;
@@ -1653,15 +1653,15 @@ void __shv_validateShaderValidator(const u32* pDirtyFlags)
             u32* pSent = &pTables->m_SentRegisterValues[index];
             if (mask != 0 && *pValue != *pSent) {
                 if (mask != 0xF) {
-                    if (pStart != nullptr) {
+                    if (pStart != NULL) {
                         __cb_writeRegs(first, run, pStart);
-                        pStart = nullptr;
+                        pStart = NULL;
                     }
                     PutCommand(*pValue, reg | (mask << 16));
-                } else if (pStart != nullptr && reg - first == run) {
+                } else if (pStart != NULL && reg - first == run) {
                     run++;
                 } else {
-                    if (pStart != nullptr) {
+                    if (pStart != NULL) {
                         __cb_writeRegs(first, run, pStart);
                     }
                     pStart = pValue;
@@ -1669,9 +1669,9 @@ void __shv_validateShaderValidator(const u32* pDirtyFlags)
                     run = 1;
                 }
                 *pSent = *pValue;
-            } else if (pStart != nullptr) {
+            } else if (pStart != NULL) {
                 __cb_writeRegs(first, run, pStart);
-                pStart = nullptr;
+                pStart = NULL;
             }
             // the next dirty register
             index++;
@@ -1698,7 +1698,7 @@ void __shv_validateShaderValidator(const u32* pDirtyFlags)
                 }
             }
         } while (index < SHADER_REGISTER_COUNT);
-        if (pStart != nullptr) {
+        if (pStart != NULL) {
             __cb_writeRegs(first, run, pStart);
         }
         for (u32 i = 0; i < REGISTER_SET_WORDS; i++) {

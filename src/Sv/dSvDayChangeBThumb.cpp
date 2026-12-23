@@ -81,7 +81,7 @@ const u32 ACRE_UNIT_NUM = 16;
 const u32 GRASS_TEXTURE_SIZE = 128;
 
 // (inline) netgame::NpcInfo::Set
-DECOMP_ALWAYS_INLINE void SetVillagerBitInline(netgame::NpcInfo* info, u32 villager)
+inline void SetVillagerBitInline(netgame::NpcInfo* info, u32 villager)
 {
     if (villager >= VILLAGER_ID_NUM) {
         return;
@@ -90,13 +90,13 @@ DECOMP_ALWAYS_INLINE void SetVillagerBitInline(netgame::NpcInfo* info, u32 villa
 }
 
 // (inline) the u16 list of villager ids of the villagers (SvVillagers::unk_0x17656)
-DECOMP_ALWAYS_INLINE const u16* GetNpcIdList(const SvVillagers* data)
+inline const u16* GetNpcIdList(const SvVillagers* data)
 {
     return data->unk_0x17656;
 }
 
 // (inline) the clamp of the grass (like ClampValue 0x003180AC of dFieldQuery.cpp)
-DECOMP_ALWAYS_INLINE s32 ClampGrass(s32 value, s32 low, s32 high)
+inline s32 ClampGrass(s32 value, s32 low, s32 high)
 {
     if (value < low) {
         return low;
@@ -354,8 +354,8 @@ void UpdateGrassAndHouseRoomsDay(s32 days, const nn::fnd::DateTimeParameters* to
     }
 
     // the rooms of the player houses: a room that is new after the day change gets its field
-    u8 before[4][3] = {};
-    u8 after[4][3] = {};
+    u8 before[4][3] = {0};
+    u8 after[4][3] = {0};
     SvPlayerHouseList* houses = &GetGardenData()->townData.playerHouses;
     for (u32 i = 0; i < 4; i++) {
         SvPlayerHouse* house = houses->Get(static_cast<u8>(i));

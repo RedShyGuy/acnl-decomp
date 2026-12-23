@@ -15,12 +15,6 @@ const int PRIORITY_MAX = 32;
 // 0x00975A38
 Scheduler* Scheduler::s_pInstance;
 
-// 0x0073357C (name after StepSequenceJob::Trace)
-void nn::pia::common::Scheduler::Trace(u64) const
-{
-    // empty (in the original too)
-}
-
 // 0x00429B2C | fefates:bytes [tier B]
 nn::Result nn::pia::common::Scheduler::CreateInstance(int priority)
 {
@@ -30,7 +24,7 @@ nn::Result nn::pia::common::Scheduler::CreateInstance(int priority)
     if (!IsInSetupMode()) {
         return RESULT_INVALID_STATE;
     }
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return RESULT_ALREADY_EXISTS;
     }
     if (priority >= PRIORITY_MAX) {
@@ -43,9 +37,9 @@ nn::Result nn::pia::common::Scheduler::CreateInstance(int priority)
 // 0x00429C44 | fefates:bytes [tier B]
 void nn::pia::common::Scheduler::DestroyInstance()
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         delete s_pInstance;
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
 }
 
@@ -71,24 +65,23 @@ void nn::pia::common::Scheduler::Dispatch(unsigned int timeoutMSec)
     }
 
     Time current;
-    m_CriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(m_CriticalSection);
     while (m_JobList.GetCount() != 0) {
         current.SetNow();
         if (deadline < current) {
             // no time left: the jobs for the next Dispatch go into the list by their time
             Job* pos = m_JobList.Front();
             Job* job;
-            while ((job = m_NextJobList.PopFront()) != nullptr) {
-                while (pos != nullptr && job->m_ExecuteTime < pos->m_ExecuteTime) {
+            while ((job = m_NextJobList.PopFront()) != NULL) {
+                while (pos != NULL && job->m_ExecuteTime < pos->m_ExecuteTime) {
                     pos = m_JobList.Next(pos);
                 }
-                if (pos != nullptr) {
+                if (pos != NULL) {
                     m_JobList.InsertBefore(pos, job);
                 } else {
                     m_JobList.PushBack(job);
                 }
             }
-            m_CriticalSection.Unlock();
             return;
         }
         Job* job = m_JobList.Back();
@@ -101,7 +94,6 @@ void nn::pia::common::Scheduler::Dispatch(unsigned int timeoutMSec)
     while (m_NextJobList.GetCount() != 0) {
         m_JobList.PushBack(m_NextJobList.PopFront());
     }
-    m_CriticalSection.Unlock();
 }
 
 // 0x00429F04 | fefates:bytes-fuzzy [tier B]
@@ -111,9 +103,9 @@ void nn::pia::common::Scheduler::EntryJob(nn::pia::common::Job* job, bool backgr
         m_pBackgroundScheduler->EntryJob(job);
         return;
     }
-    for (Job* pos = m_JobList.Begin(); pos != m_JobList.End(); pos = m_JobList.Advance(pos)) {
-        if (!(job->m_ExecuteTime < pos->m_ExecuteTime)) {
-            m_JobList.InsertBefore(pos, job);
+    for (OffsetList<Job>::Iterator it = m_JobList.Begin(); it != m_JobList.End(); ++it) {
+        if (!(job->m_ExecuteTime < it->m_ExecuteTime)) {
+            m_JobList.InsertBefore(&*it, job);
             return;
         }
     }

@@ -8,39 +8,6 @@ nn::nex::_DDL_DataStoreMetaInfo::_DDL_DataStoreMetaInfo() : m_StructureVersion(0
 {
 }
 
-// 0x0039F164 slot 0x00
-// 0x0039F154 (deleting dtor)
-nn::nex::_DDL_DataStoreMetaInfo::~_DDL_DataStoreMetaInfo()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
-// 0x0039F1F0
-nn::nex::_DDL_DataStoreMetaInfo& nn::nex::_DDL_DataStoreMetaInfo::operator=(const nn::nex::_DDL_DataStoreMetaInfo& other)
-{
-    m_StructureVersion = other.m_StructureVersion;
-    m_DataId = other.m_DataId;
-    m_OwnerId = other.m_OwnerId;
-    m_Size = other.m_Size;
-    m_Name = other.m_Name;
-    m_DataType = other.m_DataType;
-    m_MetaBinary = other.m_MetaBinary;
-    m_Permission = other.m_Permission;
-    m_DelPermission = other.m_DelPermission;
-    m_CreatedTime = other.m_CreatedTime;
-    m_UpdatedTime = other.m_UpdatedTime;
-    m_Period = other.m_Period;
-    m_Status = other.m_Status;
-    m_ReferredCnt = other.m_ReferredCnt;
-    m_ReferDataId = other.m_ReferDataId;
-    m_Flag = other.m_Flag;
-    m_ReferredTime = other.m_ReferredTime;
-    m_ExpireTime = other.m_ExpireTime;
-    m_Tags = other.m_Tags;
-    m_Ratings = other.m_Ratings;
-    return *this;
-}
-
 // 0x0039EDA4
 void nn::nex::_DDL_DataStoreMetaInfo::Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreMetaInfo* pData)
 {
@@ -142,7 +109,7 @@ void nn::nex::_DDL_DataStoreMetaInfo::Extract(nn::nex::Message* pMessage, nn::ne
     if (pMessage->m_IsError) {
         return;
     }
-    _Type_qvector<DDLClassMetaType<DataStoreRatingInfoWithSlot>>::Extract(pMessage, &pData->m_Ratings);
+    _Type_qvector<DDLClassMetaType<DataStoreRatingInfoWithSlot> >::Extract(pMessage, &pData->m_Ratings);
     if (pMessage->m_IsError) {
         return;
     }
@@ -151,5 +118,30 @@ void nn::nex::_DDL_DataStoreMetaInfo::Extract(nn::nex::Message* pMessage, nn::ne
     }
 }
 
+// 0x0039F1F0
+_DDL_DataStoreMetaInfo& nn::nex::_DDL_DataStoreMetaInfo::operator=(const _DDL_DataStoreMetaInfo& other)
+{
+    m_StructureVersion = other.m_StructureVersion;
+    m_DataId = other.m_DataId;
+    m_OwnerId = other.m_OwnerId;
+    m_Size = other.m_Size;
+    m_Name = other.m_Name;
+    m_DataType = other.m_DataType;
+    m_MetaBinary = other.m_MetaBinary;
+    m_Permission = other.m_Permission;
+    m_DelPermission = other.m_DelPermission;
+    m_CreatedTime = other.m_CreatedTime;
+    m_UpdatedTime = other.m_UpdatedTime;
+    m_Period = other.m_Period;
+    m_Status = other.m_Status;
+    m_ReferredCnt = other.m_ReferredCnt;
+    m_ReferDataId = other.m_ReferDataId;
+    m_Flag = other.m_Flag;
+    m_ReferredTime = other.m_ReferredTime;
+    m_ExpireTime = other.m_ExpireTime;
+    m_Tags = other.m_Tags;
+    m_Ratings = other.m_Ratings;
+    return *this;
+}
 } // namespace nex
 } // namespace nn

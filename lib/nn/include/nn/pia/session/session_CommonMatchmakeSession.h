@@ -65,7 +65,7 @@ public:
     // inet: the gathering is looked up, then the value of an attribute of it is read
     virtual nn::Result vf_0x60(nn::pia::common::CallContext* pCallContext, u32 sessionId) = 0; // slot 0x60
     virtual bool vf_0x64(u32 index, u32* pValue) = 0; // slot 0x64
-    virtual u16 vf_0x68() const; // 0x00734078 slot 0x68
+    virtual u16 vf_0x68() const { return m_Unknown0x6; } // 0x00734078 slot 0x68
     // the change of the session setting (UpdateSessionSettingJob; names are ours)
     virtual nn::Result UpdateSessionSettingAsync(nn::pia::common::CallContext* pCallContext, u32 sessionId); // 0x00440EF8 slot 0x6C
     virtual bool IsUpdateSessionSettingCompleted(); // 0x00440F18 slot 0x70
@@ -76,9 +76,9 @@ public:
     virtual nn::pia::common::SignatureSetting* GetSignatureSetting(); // 0x00440F30 slot 0x80
     // the key (only HMAC keys of KEY_SIZE bytes) goes into the own buffer
     virtual nn::Result SetSignatureSetting(nn::pia::common::SignatureSetting::Mode mode, const void* pKey, u32 keySize); // 0x00440F38 slot 0x84
-    virtual bool vf_0x88() const; // 0x00734068 slot 0x88
+    virtual bool vf_0x88() const { return m_Unknown0x3C; } // 0x00734068 slot 0x88
     virtual void vf_0x8C(bool value); // 0x00440EF0 slot 0x8C
-    virtual u32 vf_0x90() const; // 0x00734070 slot 0x90
+    virtual u32 vf_0x90() const { return m_Unknown0x38; } // 0x00734070 slot 0x90
     virtual void vf_0x94(u32 value); // 0x00440F20 slot 0x94
     // the progress score of the session (0 to 100) on the server; inet: at most every 30
     // seconds, except for 0 and 100 (names are ours)

@@ -89,8 +89,8 @@ public:
     TexSRT* GetTexSRTAry(); // 0x004BCBA8 | libgarden [tier A]
     TexCoordGen* GetTexCoordGenAry(); // 0x004BE004 | nintendogs:callseq-callee [tier A]
     // (inline, copies out of line)
-    DECOMP_EMIT_COPY TexMap* GetTexMapAry() { return static_cast<TexMap*>(m_pMem); } // 0x004BCBA0 (name is ours)
-    DECOMP_EMIT_COPY const TexMap* GetTexMapAry() const { return static_cast<const TexMap*>(m_pMem); } // 0x0073E858 (name is ours)
+    TexMap* GetTexMapAry() { return static_cast<TexMap*>(m_pMem); } // 0x004BCBA0 (name is ours)
+    const TexMap* GetTexMapAry() const { return static_cast<const TexMap*>(m_pMem); } // 0x0073E858 (name is ours)
     const TexSRT* GetTexSRTAry() const; // 0x0073E860 (name is ours)
     const TexCoordGen* GetTexCoordGenAry() const; // 0x0073E900 (name is ours)
     const TevStage* GetTevStageAry() const; // 0x0073E874 | nintendogs:bytes [tier A]
@@ -114,7 +114,7 @@ public:
     void SetCacheValid() { m_Flag |= FLAG_CACHE_VALID; }
 
 protected:
-    DECOMP_NOINLINE void Init(); // 0x004BE114 | nintendogs:bytes [tier A]
+    void Init(); // 0x004BE114 | nintendogs:bytes [tier A]
 
 public:
     AnimationList m_AnimList;               // 0x04

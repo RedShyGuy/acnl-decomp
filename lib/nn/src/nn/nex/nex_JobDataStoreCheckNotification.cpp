@@ -6,16 +6,13 @@
 #include "nn/nex/nex_DataStoreLogicServerClientInterface.h"
 #include "nn/nex/nex_Scheduler.h"
 #include "nn/nex/nex_Time.h"
+#include "nn/nex/nex_ResultCodes.h"
 
-#include <cstdlib>
+#include <stdlib.h>
 
 namespace nn {
 namespace nex {
 namespace {
-// the results (the names are ours)
-const int RESULT_SUCCESS = qResult::SUCCESS;
-const int RESULT_CANCELLED = static_cast<int>(0x80010004);
-const int RESULT_CALL_FAILED = static_cast<int>(0x8001000D);
 // the largest notification file
 const u32 MAX_RESPONSE_SIZE = 128;
 // the buffer of the request
@@ -25,18 +22,6 @@ const char SEPARATOR = ',';
 // the interval of a file without one
 const u32 DEFAULT_INTERVAL = 1;
 
-// the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
-}
-
-// (inline) the call context of the caller
-inline CallContext* GetCallerContext(u32 id)
-{
-    return Core::GetInstance()->m_pCallContextRegister->GetCallContext(id);
-}
 } // namespace
 
 // 0x003BF818 slot 0x34 | fefates:callseq
@@ -45,7 +30,7 @@ nn::nex::qResult nn::nex::JobDataStoreCheckNotification::Initialize(unsigned int
                                                                    unsigned long long lastDataId, unsigned long long* pLastDataId, unsigned int interval,
                                                                    unsigned int* pInterval, unsigned int principalId, bool* pIsLogicServerError, bool getsUrl)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     m_CallContextId = callContextId;
     m_pClient = pClient;
     m_pFileServerClient = new DataStoreFileServerClient();
@@ -61,7 +46,7 @@ nn::nex::qResult nn::nex::JobDataStoreCheckNotification::Initialize(unsigned int
     m_GetsUrl = getsUrl;
     m_pIsLogicServerError = pIsLogicServerError;
     *pIsLogicServerError = false;
-    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(GetCallerContext(m_CallContextId))->m_pCredentials);
+    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId))->m_pCredentials);
     if (m_GetsUrl || String::IsEqual(m_Url.m_pString, L"") || String::IsEqual(m_Url.m_pString, L"invalidurl") || m_Interval == 0) {
         SetStep(Step(&JobDataStoreCheckNotification::StepLogicServerGetNotificationUrl, ""));
     } else {
@@ -74,8 +59,8 @@ nn::nex::qResult nn::nex::JobDataStoreCheckNotification::Initialize(unsigned int
 // 0x003BF9D0 | fefates:bytes [tier B]
 void nn::nex::JobDataStoreCheckNotification::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = GetCallerContext(m_CallContextId);
-    if (pContext != nullptr) {
+    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    if (pContext != NULL) {
         if (result) {
             if (m_IsInvalid) {
                 *m_pUrl = L"invalidurl";
@@ -100,7 +85,7 @@ void nn::nex::JobDataStoreCheckNotification::CompleteJob(const nn::nex::qResult&
 // 0x00772670 (thunk)
 void nn::nex::JobDataStoreCheckNotification::PrepareRequest(nn::nex::HttpConnection* pConnection)
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -114,7 +99,7 @@ void nn::nex::JobDataStoreCheckNotification::PrepareRequest(nn::nex::HttpConnect
 // 0x007726F8 (thunk)
 bool nn::nex::JobDataStoreCheckNotification::ProcessResponse(const unsigned char* pData, unsigned int size)
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return false;
     }
@@ -137,7 +122,7 @@ void nn::nex::JobDataStoreCheckNotification::ProcessResponseHeader(nn::nex::Http
 // 0x003BFC04 (name is ours)
 void nn::nex::JobDataStoreCheckNotification::StepLogicServerGetNotificationUrl()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -160,7 +145,7 @@ void nn::nex::JobDataStoreCheckNotification::StepLogicServerGetNotificationUrl()
 // 0x003BFD94 | fefates:bytes [tier B]
 void nn::nex::JobDataStoreCheckNotification::StepFileServerCheckNotificationFile()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -179,7 +164,7 @@ void nn::nex::JobDataStoreCheckNotification::StepFileServerCheckNotificationFile
 // 0x003BFECC | fefates:bytes [tier B]
 void nn::nex::JobDataStoreCheckNotification::StepWaitingLogicServerGetNotificationUrl()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -200,7 +185,7 @@ void nn::nex::JobDataStoreCheckNotification::StepWaitingLogicServerGetNotificati
 // 0x003C006C | fefates:bytes [tier B]
 void nn::nex::JobDataStoreCheckNotification::StepWaitingFileServerCheckNotificationFile()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -217,7 +202,7 @@ void nn::nex::JobDataStoreCheckNotification::StepWaitingFileServerCheckNotificat
     u32 interval = m_Interval;
     u32 principalId = m_PrincipalId;
     m_Response.push_back(0);
-    char* pEnd = nullptr;
+    char* pEnd = NULL;
     u64 dataId = strtoull(reinterpret_cast<const char*>(m_Response.begin()), &pEnd, 10);
     if (*pEnd == SEPARATOR) {
         u32 filePrincipalId = strtoul(pEnd + 1, &pEnd, 10);
@@ -239,9 +224,9 @@ void nn::nex::JobDataStoreCheckNotification::StepWaitingFileServerCheckNotificat
 
 // 0x003C028C | fefates:bytes [tier B]
 nn::nex::JobDataStoreCheckNotification::JobDataStoreCheckNotification()
-    : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_CallContextId(0), m_pClient(nullptr), m_pFileServerClient(nullptr), m_pUrl(nullptr), m_Url(L""),
-      m_ThreadPriority(0), m_Timeout(0), m_pLastDataId(nullptr), m_LastDataId(0), m_pInterval(nullptr), m_Interval(0), m_PrincipalId(0), m_StatusCode(0), m_IsTooLarge(false),
-      m_GetsUrl(false), m_pIsLogicServerError(nullptr), m_IsInvalid(false)
+    : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_CallContextId(0), m_pClient(NULL), m_pFileServerClient(NULL), m_pUrl(NULL), m_Url(L""),
+      m_ThreadPriority(0), m_Timeout(0), m_pLastDataId(NULL), m_LastDataId(0), m_pInterval(NULL), m_Interval(0), m_PrincipalId(0), m_StatusCode(0), m_IsTooLarge(false),
+      m_GetsUrl(false), m_pIsLogicServerError(NULL), m_IsInvalid(false)
 {
     // nothing to do
 }
@@ -252,7 +237,7 @@ nn::nex::JobDataStoreCheckNotification::JobDataStoreCheckNotification()
 // 0x007727B4 (deleting thunk)
 nn::nex::JobDataStoreCheckNotification::~JobDataStoreCheckNotification()
 {
-    if (m_pFileServerClient != nullptr) {
+    if (m_pFileServerClient != NULL) {
         delete m_pFileServerClient;
     }
 }

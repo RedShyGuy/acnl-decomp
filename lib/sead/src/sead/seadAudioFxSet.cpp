@@ -9,14 +9,14 @@
 
 namespace sead {
 // 0x001331FC (name is ours)
-sead::AudioFxSet::AudioFxSet() : mFxMgr(nullptr), mMemoryMgr(nullptr), field_0x28(false)
+sead::AudioFxSet::AudioFxSet() : mFxMgr(NULL), mMemoryMgr(NULL), field_0x28(false)
 {
     // (with the global nothrow operator new)
     mFxMgr = new (std::nothrow) AudioFxMgr();
     mMemoryMgr = new (std::nothrow) AudioFxMemoryMgrCtr();
     for (s32 bus = 0; bus < 2; bus++) {
         for (s32 i = 0; i < FX_NUM_PER_BUS; i++) {
-            mFx[bus][i] = nullptr;
+            mFx[bus][i] = NULL;
         }
         mNum[bus] = 0;
     }
@@ -33,7 +33,7 @@ void sead::AudioFxSet::reset(s32 fadeFrames)
     }
     for (s32 bus = 0; bus < 2; bus++) {
         for (s32 i = 0; i < FX_NUM_PER_BUS; i++) {
-            mFx[bus][i] = nullptr;
+            mFx[bus][i] = NULL;
         }
         mNum[bus] = 0;
     }
@@ -42,14 +42,14 @@ void sead::AudioFxSet::reset(s32 fadeFrames)
 // 0x005493CC (name is ours)
 bool sead::AudioFxSet::setup(nw::snd::SoundHeap* soundHeap)
 {
-    if (soundHeap == nullptr) {
+    if (soundHeap == NULL) {
         soundHeap = DynamicCast<AudioPlayerCtr>(AudioMgr::s_pInstance->mPlayer)->m_pSoundHeap;
     }
     // the work buffers with 16 bytes each (the header of their block in the ExpHeap)
     u32 size = 0;
     for (s32 bus = 0; bus < 2; bus++) {
         for (s32 i = 0; i < mNum[bus]; i++) {
-            if (mFx[bus][i] != nullptr) {
+            if (mFx[bus][i] != NULL) {
                 size += mFx[bus][i]->mHolder->getRequiredMemSize() + 16;
             }
         }
@@ -60,7 +60,7 @@ bool sead::AudioFxSet::setup(nw::snd::SoundHeap* soundHeap)
     bool result = true;
     for (s32 bus = 0; bus < 2; bus++) {
         for (s32 i = 0; i < mNum[bus]; i++) {
-            if (mFx[bus][i] != nullptr) {
+            if (mFx[bus][i] != NULL) {
                 mFxMgr->setup(mFx[bus][i], mMemoryMgr, 32);
                 if (!mFxMgr->append(static_cast<AudioGlobal::AuxBus>(bus), mFx[bus][i])) {
                     result = false;
@@ -89,13 +89,13 @@ bool sead::AudioFxSet::append(s32 bus, AudioFx* fx)
 sead::AudioFxSet::~AudioFxSet()
 {
     reset(0);
-    if (mFxMgr != nullptr) {
+    if (mFxMgr != NULL) {
         delete mFxMgr;
-        mFxMgr = nullptr;
+        mFxMgr = NULL;
     }
-    if (mMemoryMgr != nullptr) {
+    if (mMemoryMgr != NULL) {
         delete mMemoryMgr;
-        mMemoryMgr = nullptr;
+        mMemoryMgr = NULL;
     }
 }
 } // namespace sead

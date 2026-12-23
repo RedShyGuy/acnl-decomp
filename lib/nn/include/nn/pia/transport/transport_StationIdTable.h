@@ -3,6 +3,7 @@
 #include "decomp.h"
 #include "nn/Result.h"
 #include "nn/pia/common/common_ObjList.h"
+#include "nn/pia/common/common_Result.h"
 #include "nn/pia/common/common_RootObject.h"
 #include "nn/pia/pia_Types.h"
 

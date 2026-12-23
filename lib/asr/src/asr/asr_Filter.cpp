@@ -1,5 +1,5 @@
 #include "asr/asr_Frontend.h"
-#include <cstring>
+#include <string.h>
 
 // The half band filter tree: each level splits its input into a low and a high half at half the rate. The original
 // has one function per position of the ring (FILTER_TAPS samples in a ring of 16; the functions are the same with
@@ -67,7 +67,7 @@ extern const FilterFunc s_FilterFuncs[16] = {
 };
 
 namespace {
-DECOMP_ALWAYS_INLINE void AdvanceHead(s16& head, s32 mask)
+inline void AdvanceHead(s16& head, s32 mask)
 {
     head = (head + 1) & mask;
 }
@@ -82,7 +82,7 @@ enum LevelStep
 };
 
 template <bool IS_FIRST>
-DECOMP_ALWAYS_INLINE s32 EnterLevel(FilterTreeControl& c, s32 level)
+inline s32 EnterLevel(FilterTreeControl& c, s32 level)
 {
     if (IS_FIRST && !c.isFilled[level]) {
         if (static_cast<u16>(c.head[level]) != 13) {
@@ -99,7 +99,7 @@ DECOMP_ALWAYS_INLINE s32 EnterLevel(FilterTreeControl& c, s32 level)
 }
 
 template <bool IS_FIRST>
-DECOMP_ALWAYS_INLINE void FilterTreePush(s32 sample)
+inline void FilterTreePush(s32 sample)
 {
     FilterTreeControl& c = s_FilterControl;
     FilterTreeRings& r = s_FilterRings;
@@ -168,7 +168,7 @@ DECOMP_ALWAYS_INLINE void FilterTreePush(s32 sample)
 }
 
 // the sum of the magnitudes of the last num values of a ring
-DECOMP_ALWAYS_INLINE s32 SumRing(const s32* ring, s32 head, s32 mask, s32 num)
+inline s32 SumRing(const s32* ring, s32 head, s32 mask, s32 num)
 {
     s32 pos = head & mask;
     s32 count = pos < num - 1 ? pos + 1 : num;
@@ -195,7 +195,7 @@ DECOMP_ALWAYS_INLINE s32 SumRing(const s32* ring, s32 head, s32 mask, s32 num)
 }
 
 // 0x001480B8
-DECOMP_NOINLINE void CalcBands(s32* bands)
+void CalcBands(s32* bands)
 {
     FilterTreeControl& c = s_FilterControl;
     FilterTreeRings& r = s_FilterRings;

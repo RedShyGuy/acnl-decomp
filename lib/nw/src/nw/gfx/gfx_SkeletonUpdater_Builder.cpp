@@ -6,5 +6,5 @@
 nw::gfx::SkeletonUpdater* nw::gfx::SkeletonUpdater::Builder::Create(nw::os::IAllocator* pAllocator)
 {
     void* pMemory = pAllocator->Alloc(sizeof(SkeletonUpdater), 4);
-    return pMemory != nullptr ? new (pMemory) SkeletonUpdater(pAllocator) : nullptr;
+    return pMemory != NULL ? new (pMemory) SkeletonUpdater(pAllocator) : NULL;
 }

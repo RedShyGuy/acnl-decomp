@@ -17,9 +17,7 @@ const u8 REVISION_HIGH = 0;
 const u16 REVISION_LOW = 0xF22C;
 
 const char PORT_NAME[] = "err:f";
-// (ARMCC loads both handles and the name from one .rodata block at 0x0089E930)
-const nn::Handle CURRENT_PROCESS(PSEUDO_HANDLE_CURRENT_PROCESS);
-const nn::Handle INVALID_HANDLE;
+const nn::HandleValue INVALID_HANDLE = {0};
 
 // ConnectToPort while all sessions of the port are in use: temporary, would block, os, 52
 // (name is ours)
@@ -43,16 +41,16 @@ namespace {
 // 0x00129EB4 | fefates:bytes [tier B]
 // sends the info to err:f; the program stops here unless the card was removed or the error is
 // only logged
-DECOMP_NOIPA void Throw(FatalErrInfo& info)
+void Throw(FatalErrInfo& info)
 {
     for (;;) {
-        s_Lock.Enter();
+        nn::os::CriticalSection::ScopedLock lock(s_Lock);
         nn::Result result;
         if (!s_Session.IsValid()) {
             result = nn::svc::ConnectToPort(&s_Session, PORT_NAME);
         }
         if (result.IsSuccess()) {
-            nn::svc::GetProcessId(&info.processId, CURRENT_PROCESS);
+            nn::svc::GetProcessId(&info.processId, PSEUDO_HANDLE_CURRENT_PROCESS);
             FatalErr(s_Session).Throw(info);
             if (s_Session.IsValid()) {
                 nn::svc::CloseHandle(s_Session);
@@ -65,7 +63,6 @@ DECOMP_NOIPA void Throw(FatalErrInfo& info)
             break;
         }
         nn::os::Thread::SleepImpl(nn::fnd::TimeSpan::FromMilliSeconds(RETRY_INTERVAL_MSEC));
-        s_Lock.Exit();
     }
     s_Lock.Exit();
     if (info.type != NN_ERR_FATAL_ERR_TYPE_CARD_REMOVED && info.type != NN_ERR_FATAL_ERR_TYPE_LOGGED) {

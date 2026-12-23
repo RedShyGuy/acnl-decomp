@@ -16,7 +16,7 @@ class NpcHeadCtrl
 {
 public:
     // Target::kind (the index of s_UpdateFuncs)
-    enum Kind : u8
+    enum Kind
     {
         KIND_NONE = 0,       // the head does not follow anything
         KIND_MY_PLAYER = 1,  // the own player when it is in view, else *pActorRef
@@ -58,7 +58,7 @@ public:
     // 0x001CDEE8 slot 0x04 (deleting dtor)
 
     // the top target becomes kind (false: it has a higher priority)
-    DECOMP_NOINLINE bool Set(u8 kind, u8 priority, s16 divisor, s16 returnDivisor); // 0x001CD214
+    bool Set(u8 kind, u8 priority, s16 divisor, s16 returnDivisor); // 0x001CD214
     bool LookAtActor(u8 priority, DemoActor* actor, s16 divisor, s16 returnDivisor); // 0x001CD434
     bool LookAtPosition(u8 priority, const nn::math::VEC3* position, s16 divisor, s16 returnDivisor); // 0x001CD49C
     // the player that the NPC talks to in a network game, else the own player

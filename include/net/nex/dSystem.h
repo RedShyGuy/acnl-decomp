@@ -19,7 +19,7 @@ namespace nex {
 class System
 {
 public:
-    enum State : u8
+    enum State
     {
         NONE,
         IDLE,
@@ -35,7 +35,7 @@ public:
     typedef void (System::*StateFunction)();
 
     System(Sender* sender, SystemCallback* callback); // 0x0051897C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE ~System() // 0x0013881C
+    ~System() // 0x0013881C
     {
         s_pInstance = NULL;
         s_FrameCount = 0;
@@ -43,7 +43,7 @@ public:
     // the callbacks of the Impl and the state IDLE
     bool Start(); // 0x00516C24
     // back to the state NONE (the NexHeap goes)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void Stop() // 0x001387D4
+    void Stop() // 0x001387D4
     {
         if (m_State != NONE) {
             m_Impl.DestroyNexHeap();
@@ -52,7 +52,7 @@ public:
         }
     }
     // clears the error and the participants (and the requests of the sender)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void Reset() // 0x00138740
+    void Reset() // 0x00138740
     {
         m_Error.Clear();
         m_LocalStationId = Impl::s_InvalidStationId;

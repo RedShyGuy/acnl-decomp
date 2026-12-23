@@ -31,9 +31,9 @@ public:
     };
 
     // (inline in the tasks; the original has a copy)
-    DECOMP_EMIT_COPY explicit MethodTreeNode(CriticalSection* criticalSection) // 0x0012C9F4 | nintendogs:bytes [tier A]
+    explicit MethodTreeNode(CriticalSection* criticalSection) // 0x0012C9F4 | nintendogs:bytes [tier A]
         : TTreeNode<MethodTreeNode*>(this), INamable(""), IDisposer(), mCriticalSection(criticalSection),
-          mPauseFlag(PAUSE_FLAG_NONE), mPauseEventDelegate(nullptr), field_0x4C(0)
+          mPauseFlag(PAUSE_FLAG_NONE), mPauseEventDelegate(NULL), field_0x4C(0)
     {
         new (mDelegateHolder) Delegate<MethodTreeNode>();
     }
@@ -66,13 +66,13 @@ public:
     // takes the node out of the tree and unlinks all nodes below it (they lose the critical section)
     void detachAll(); // 0x00545374 | nintendogs:bytes [tier A]
     // gives the node, its children and its later siblings the critical section
-    DECOMP_NOINLINE void attachMutexRec_(CriticalSection* criticalSection) const // 0x0074C2D8 | nintendogs:bytes [tier A]
+    void attachMutexRec_(CriticalSection* criticalSection) const // 0x0074C2D8 | nintendogs:bytes [tier A]
     {
         const_cast<MethodTreeNode*>(this)->mCriticalSection = criticalSection;
-        if (child() != nullptr && child()->val() != nullptr) {
+        if (child() != NULL && child()->val() != NULL) {
             child()->val()->attachMutexRec_(criticalSection);
         }
-        if (next() != nullptr && next()->val() != nullptr) {
+        if (next() != NULL && next()->val() != NULL) {
             next()->val()->attachMutexRec_(criticalSection);
         }
     }
@@ -81,7 +81,7 @@ public:
     void setPauseFlag(u32 flag)
     {
         lock_();
-        if (mPauseEventDelegate != nullptr) {
+        if (mPauseEventDelegate != NULL) {
             mPauseEventDelegate->invoke(this, flag);
         }
         mPauseFlag = flag;

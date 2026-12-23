@@ -1,5 +1,5 @@
-#include <cstdio>
-#include <cstring>
+#include <stdio.h>
+#include <string.h>
 
 #include "imgdb/DateTimeSeconds.h"
 #include "imgdb/util/util_Api.h"
@@ -135,7 +135,7 @@ s32 imgdb::DateTimeSeconds::GetDateDays() const
 }
 
 // 0x0075570C | nintendogs:bytes [tier B]
-DECOMP_NOINLINE void imgdb::DateTimeSeconds::ConvertToParam(int* year, int* month, int* day, int* hour, int* minute,
+void imgdb::DateTimeSeconds::ConvertToParam(int* year, int* month, int* day, int* hour, int* minute,
                                            int* second) const
 {
     int y;

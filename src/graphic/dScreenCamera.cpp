@@ -1,7 +1,7 @@
 #include "graphic/dScreenCamera.h"
 
 #include "ssys/ma/lyt/dLayout.h"
-#include <cmath>
+#include <math.h>
 
 namespace graphic {
 // 0x007132D8 (name is ours)

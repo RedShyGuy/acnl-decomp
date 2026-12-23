@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cstring>
+#include <string.h>
 
 #include "decomp.h"
 #include "nw/lyt/lyt_Layout.h"
@@ -87,13 +87,13 @@ public:
     // the panes of the group are shown or hidden
     void SetGroupVisible(const char* groupName, bool visible); // 0x00509650
     // the pane and its children are shown or hidden (the children only if the pane changed)
-    DECOMP_NOINLINE void SetPaneVisible(bool visible, nw::lyt::Pane* pane); // 0x00509818
+    void SetPaneVisible(bool visible, nw::lyt::Pane* pane); // 0x00509818
     // an animation of the archive for the panes of a group (NULL: the first group of the animation)
     AnmObject* CreateAnmObject(const char* animName, const char* groupName); // 0x00509884
     // an AnmObject for each pane of the tree (or its material) that has the animation bound; their number
-    DECOMP_NOINLINE int CreatePaneAnmObjects(nw::lyt::Pane* pane, const nw::lyt::AnimResource& animRes, AnmObject** anmObjects, int max); // 0x0050A6EC
+    int CreatePaneAnmObjects(nw::lyt::Pane* pane, const nw::lyt::AnimResource& animRes, AnmObject** anmObjects, int max); // 0x0050A6EC
     // the tag processor of all text boxes below the pane
-    DECOMP_NOINLINE void SetTagProcessor(nw::lyt::Pane* pane, nw::font::TagProcessorBase<wchar_t>* tagProcessor); // 0x0050994C
+    void SetTagProcessor(nw::lyt::Pane* pane, nw::font::TagProcessorBase<wchar_t>* tagProcessor); // 0x0050994C
     // the font of the text box is narrowed (to 80 % at least) so that the text fits its width; the original size
     // (kept for the next texts) is returned
     void FitFontSize(nw::lyt::TextBox* textBox, const wchar_t* text, nw::lyt::Size* originalSize); // 0x005099F4
@@ -108,7 +108,7 @@ public:
     void SetText(const wchar_t* text, const char* paneName, bool isFit, u16 length, int lineNum); // 0x0050A0E4
 
     // (inline) the root pane of the child goes below the pane of this layout
-    DECOMP_EMIT_COPY void AttachChild(const char* paneName, Object* child) // 0x00747968
+    void AttachChild(const char* paneName, Object* child) // 0x00747968
     {
         child->GetRootPane()->m_Flag = (child->GetRootPane()->m_Flag & ~nw::lyt::Pane::FLAG_INFLUENCED_ALPHA) | nw::lyt::Pane::FLAG_INFLUENCED_ALPHA;
         std::strncpy(child->m_ParentPaneName, paneName, 16);
@@ -117,13 +117,13 @@ public:
         GetRootPane()->FindPaneByName(paneName, true)->AppendChild(child->GetRootPane());
     }
     // (inline)
-    DECOMP_EMIT_COPY void DetachChild(Object* child) // 0x007479D8
+    void DetachChild(Object* child) // 0x007479D8
     {
         m_pChildren->Erase(child);
         child->ClearParent();
     }
     // (inline)
-    DECOMP_EMIT_COPY nw::lyt::Pane* FindPane(const char* name) // 0x00747A30
+    nw::lyt::Pane* FindPane(const char* name) // 0x00747A30
     {
         return GetRootPane()->FindPaneByName(name, true);
     }
@@ -150,7 +150,7 @@ private:
     // (inline) the root pane leaves the pane of the parent
     void ClearParent()
     {
-        char empty[16] = {};
+        char empty[16] = {0};
         std::strncpy(m_ParentPaneName, empty, 16);
         m_pParent = NULL;
         GetRootPane()->m_pParent->RemoveChild(GetRootPane());

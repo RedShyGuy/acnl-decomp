@@ -18,9 +18,9 @@ void ClearAngle(s16* angle); // 0x00567F58
 
 // the single rotations take the angle as math::Angle16 by value (the callers store it on the stack: strh/ldr)
 // mtx = mtx * rotation (nothing for angle 0)
-DECOMP_NOINLINE void RotateX(nn::math::MTX34* mtx, math::Angle16 angle); // 0x00567F64
-DECOMP_NOINLINE void RotateY(nn::math::MTX34* mtx, math::Angle16 angle); // 0x00568068
-DECOMP_NOINLINE void RotateZ(nn::math::MTX34* mtx, math::Angle16 angle); // 0x005681A0
+void RotateX(nn::math::MTX34* mtx, math::Angle16 angle); // 0x00567F64
+void RotateY(nn::math::MTX34* mtx, math::Angle16 angle); // 0x00568068
+void RotateZ(nn::math::MTX34* mtx, math::Angle16 angle); // 0x005681A0
 // mtx = rotation
 void SetRotateX(nn::math::MTX34* mtx, math::Angle16 angle); // 0x00567FF8
 void SetRotateY(nn::math::MTX34* mtx, math::Angle16 angle); // 0x005680FC

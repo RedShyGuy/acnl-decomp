@@ -1,6 +1,6 @@
 #include "Sv/dSvMyDesign.h"
 
-#include <cstring>
+#include <string.h>
 #include "netgame/dAvatarId.h"
 #include "netgame/dGameFunctions.h"
 #include "netgame/dPacketId.h"
@@ -314,7 +314,7 @@ void SvMyDesign::Assign(const SvMyDesign* src)
 namespace {
 // the creator of the templates (in the town s_TemplateTown of the region)
 // 0x0095D02C
-const char16* s_TemplateName = u"Name";
+const char16* s_TemplateName = L"Name";
 // 0x00AD6458
 SvTownId s_TemplateTown;
 
@@ -874,7 +874,7 @@ void RemoveDesignStandAt(SvDesignStand* stands, u32 x, u32 z)
 void Func27A698(SvDesignStand* stands, s32 days)
 {
     (void)days;
-    bool isPlaced[DESIGN_STAND_NUM] = {};
+    bool isPlaced[DESIGN_STAND_NUM] = {0};
     AddressBook* book = GetAddressBook(ADDRESS_BOOK_VILLAGE);
     const u32 num = book->GetNum();
     for (u32 i = 0; i < num; i++) {

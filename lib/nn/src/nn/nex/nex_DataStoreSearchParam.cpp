@@ -42,7 +42,7 @@ nn::nex::DataStoreSearchParam::DataStoreSearchParam()
 
 // 0x003B8754
 template <>
-DECOMP_NOINLINE void DDLClassMetaType<DataStoreSearchParam>::Add(Message* pMessage, const nn::nex::DataStoreSearchParam& value)
+void DDLClassMetaType<DataStoreSearchParam>::Add(Message* pMessage, const nn::nex::DataStoreSearchParam& value)
 {
     DataStoreSearchParam::Add(pMessage, value);
 }

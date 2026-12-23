@@ -62,83 +62,83 @@ public:
     void Finalize(); // 0x0050DB00
     bool ModifySessionAttribute(const nn::pia::StationId* stationId); // 0x0050DB4C
 
-    DECOMP_EMIT_COPY bool DisconnectAll() // 0x001257A4
+    bool DisconnectAll() // 0x001257A4
     {
         if (m_pFramework == NULL) {
             return true;
         }
         return m_pFramework->DisconnectAll();
     }
-    DECOMP_NOINLINE DECOMP_EMIT_COPY void Update() // 0x001257BC (always called in the original)
+    void Update() // 0x001257BC (always called in the original)
     {
         if (m_pFramework != NULL) {
             m_pFramework->Update();
         }
     }
-    DECOMP_EMIT_COPY bool IsLocal() const // 0x00126DA4
+    bool IsLocal() const // 0x00126DA4
     {
         if (m_pFramework == NULL) {
             return false;
         }
         return m_pFramework->IsLocal();
     }
-    DECOMP_EMIT_COPY u32 GetFrameCount() const // 0x00747B18
+    u32 GetFrameCount() const // 0x00747B18
     {
         if (m_pFramework == NULL) {
             return 0;
         }
         return m_pFramework->GetFrameCount();
     }
-    DECOMP_EMIT_COPY const nn::pia::StationId& GetLocalStationId() const // 0x00747B2C
+    const nn::pia::StationId& GetLocalStationId() const // 0x00747B2C
     {
         if (m_pFramework == NULL) {
             return s_InvalidStationId;
         }
         return m_pFramework->GetLocalStationId();
     }
-    DECOMP_EMIT_COPY bool IsParticipant(const nn::pia::StationId& stationId) const // 0x00747B48
+    bool IsParticipant(const nn::pia::StationId& stationId) const // 0x00747B48
     {
         if (stationId == nn::pia::StationId(0xFFFFFFFD, 0xFFFFFFFF) || m_pFramework == NULL) {
             return false;
         }
         return m_pFramework->IsParticipant(stationId);
     }
-    DECOMP_EMIT_COPY u32 GetErrorCode() const // 0x00747B88
+    u32 GetErrorCode() const // 0x00747B88
     {
         if (m_pFramework == NULL) {
             return 0;
         }
         return m_pFramework->GetErrorCode();
     }
-    DECOMP_EMIT_COPY u8 GetErrorKind() const // 0x00747B9C
+    u8 GetErrorKind() const // 0x00747B9C
     {
         if (m_pFramework == NULL) {
             return 3;
         }
         return m_pFramework->GetErrorKind();
     }
-    DECOMP_EMIT_COPY u8 GetErrorLevel() const // 0x00747BB4
+    u8 GetErrorLevel() const // 0x00747BB4
     {
         if (m_pFramework == NULL) {
             return 0;
         }
         return m_pFramework->GetErrorLevel();
     }
-    DECOMP_EMIT_COPY bool IsInitialized(bool ignoresBlock) const // 0x00747BC8
+    bool IsInitialized(bool ignoresBlock) const // 0x00747BC8
     {
         if (m_pFramework == NULL) {
             return false;
         }
         return m_pFramework->IsInitialized(ignoresBlock);
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE DECOMP_NOIPA s64 GetSessionTime() const // 0x00747BDC
+    s64 GetSessionTime() const // 0x00747BDC
     {
         if (m_pFramework == NULL) {
             return 0;
         }
         return m_pFramework->GetSessionTime();
     }
-    DECOMP_EMIT_COPY const nn::pia::StationId& GetHostStationId() const // 0x00747BF4
+    const nn::pia::StationId& GetHostStationId() const // 0x00747BF4
     {
         if (m_pFramework == NULL) {
             return s_InvalidStationId;
@@ -146,42 +146,42 @@ public:
         return m_pFramework->GetHostStationId();
     }
     // half the round trip time to the station
-    DECOMP_EMIT_COPY u32 GetLatency(const nn::pia::StationId& stationId) const // 0x00747C10
+    u32 GetLatency(const nn::pia::StationId& stationId) const // 0x00747C10
     {
         if (m_pFramework == NULL) {
             return 0;
         }
         return m_pFramework->GetRtt(stationId) / 2;
     }
-    DECOMP_EMIT_COPY bool HasNotification() const // 0x00747C2C
+    bool HasNotification() const // 0x00747C2C
     {
         if (m_pFramework == NULL) {
             return false;
         }
         return m_pFramework->HasNotification(1);
     }
-    DECOMP_EMIT_COPY bool IsError() const // 0x00747C44 | libgarden
+    bool IsError() const // 0x00747C44 | libgarden
     {
         if (m_pFramework == NULL) {
             return false;
         }
         return m_pFramework->IsError();
     }
-    DECOMP_EMIT_COPY bool IsLoggedIn(bool ignoresBlock) const // 0x00747C58
+    bool IsLoggedIn(bool ignoresBlock) const // 0x00747C58
     {
         if (m_pFramework == NULL) {
             return false;
         }
         return m_pFramework->IsLoggedIn(ignoresBlock);
     }
-    DECOMP_EMIT_COPY bool IsHost() const // 0x00747C6C
+    bool IsHost() const // 0x00747C6C
     {
         if (m_pFramework == NULL) {
             return false;
         }
         return m_pFramework->IsHost();
     }
-    DECOMP_EMIT_COPY bool IsInternet(bool ignoresBlock) const // 0x00747C80
+    bool IsInternet(bool ignoresBlock) const // 0x00747C80
     {
         if (m_pFramework == NULL) {
             return false;

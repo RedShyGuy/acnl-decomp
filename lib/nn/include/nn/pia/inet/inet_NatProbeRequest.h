@@ -27,7 +27,11 @@ public:
     NatProbeRequest(const nn::pia::transport::StationLocation& location, const nn::pia::transport::StationConnectionInfo& info, bool isInverse, nn::pia::common::CallContext* pCallContext); // 0x003E7EDC | fefates:bytes [tier B]
     virtual ~NatProbeRequest(); // 0x003E7F60 slot 0x00
     // 0x003E7F38 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x0072F100 slot 0x08
+    // 0x0072F100 slot 0x08
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     transport::StationLocation m_Location;            // 0x04
     transport::StationConnectionInfo m_ConnectionInfo; // 0x2C

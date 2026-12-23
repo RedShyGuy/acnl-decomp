@@ -49,15 +49,15 @@ public:
         }
         // (the destructor is the one of NpcTalkRecept)
         // 0x00210420 slot 0x04 (deleting dtor)
-        ~TalkRecept() override;
+        ~TalkRecept();
         // the name, the flow of m_Mode and the two flags of the main room of the house of the current player
-        void vf_0x104() override; // 0x0020EDF4 slot 0x104
+        void vf_0x104(); // 0x0020EDF4 slot 0x104
         // the item event with the target 1: the 3,000 bells
-        void vf_0x108(const Event* event) override; // 0x002103CC slot 0x108
+        void vf_0x108(const Event* event); // 0x002103CC slot 0x108
         // the event 7 by m_Mode and the parameter (steps over several frames with GetEventState)
-        s32 vf_0x140(u16 param0, u16 param1) override; // 0x0020EF18 slot 0x140
+        s32 vf_0x140(u16 param0, u16 param1); // 0x0020EF18 slot 0x140
         // the branch 96 by m_Mode and the parameter
-        s32 vf_0x144(u32* index, u32 param) override; // 0x0020FEF0 slot 0x144
+        s32 vf_0x144(u32* index, u32 param); // 0x0020FEF0 slot 0x144
 
         // the main room of the house of the current player gets a new wallpaper and carpet (GROUP_SAHARAH at random,
         // the more likely the higher the feng shui counts 1 and 2 of the player, hha::GetFengShuiCounts); the old ones go into the pocket
@@ -106,29 +106,29 @@ public:
     virtual ~AcNpcSpRollan(); // 0x00210FD4 slot 0x00
     // 0x00210EE0 slot 0x04 (deleting dtor)
     // (not while BsNpcMgr has a player in its rectangles or Func69BA70 holds)
-    bool vf_0x48(DemoActor* actor) override; // 0x00713F20 slot 0x48
+    bool vf_0x48(DemoActor* actor); // 0x00713F20 slot 0x48
     // the actor id: only while Func2FC0D0()->isSaharahWaiting is set; the house of the own player: she goes into its main room
     // (s_HouseNpcEntry); another structure (not 252, not one whose inside is the stage 165): MODE_UNKNOWN_2
-    bool vf_0x64(u32 id) override; // 0x00210C04 slot 0x64
+    bool vf_0x64(u32 id); // 0x00210C04 slot 0x64
     // (no cockroaches in the house)
-    bool StartInitialize() override; // 0x0010A045 slot 0x78
-    oml::framework::Result UpdateInitialize() override; // 0x0010A019 slot 0x7C
+    bool StartInitialize(); // 0x0010A045 slot 0x78
+    oml::framework::Result UpdateInitialize(); // 0x0010A019 slot 0x7C
     // outside: in front of the house after it (isSaharahInHouse), else wandering; in the house: STATE_HOUSE
-    bool EndInitialize() override; // 0x00210434 slot 0x80
-    oml::framework::Result UpdateFinalize() override; // 0x0010A06D slot 0x88
+    bool EndInitialize(); // 0x00210434 slot 0x80
+    oml::framework::Result UpdateFinalize(); // 0x0010A06D slot 0x88
     // the talk keeps the camera in MODE_HOUSE and MODE_REDECORATE
-    void vf_0x90(u8 message) override; // 0x00210860 slot 0x90
+    void vf_0x90(u8 message); // 0x00210860 slot 0x90
     // a goal of the follower (a: a const nn::math::VEC3*; only in STATE_WAIT)
-    s32 SetFollowGoal(const nn::math::VEC3* goal, u32 doorKind) override; // 0x00210BB0 slot 0xC8
-    void vf_0x114() override; // 0x00210BF4 slot 0x114
+    s32 SetFollowGoal(const nn::math::VEC3* goal, u32 doorKind); // 0x00210BB0 slot 0xC8
+    void vf_0x114(); // 0x00210BF4 slot 0x114
     // the state after a talk
-    void vf_0x11C() override; // 0x00210AC4 slot 0x11C
-    void vf_0x120() override; // 0x00210890 slot 0x120
+    void vf_0x11C(); // 0x00210AC4 slot 0x11C
+    void vf_0x120(); // 0x00210890 slot 0x120
     // the update of the state
-    bool vf_0x144() override; // 0x00210894 slot 0x144
+    bool vf_0x144(); // 0x00210894 slot 0x144
 
     // the state: its begin function
-    DECOMP_NOINLINE void ChangeState(u32 state); // 0x002109FC
+    void ChangeState(u32 state); // 0x002109FC
 
     // the begin and update functions of the states (s_States)
     void BeginStateHouse(); // 0x00210858

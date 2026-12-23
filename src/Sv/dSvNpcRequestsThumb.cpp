@@ -1,6 +1,5 @@
 // The records of the villagers and of the players around the requests of the villagers (Sv/dSvNpcRequests.h; all names
 // are ours). The Thumb part (built with -mthumb -mfloat-abi=softfp, see CMakeLists.txt).
-asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 
 #include "Sv/dSvNpc.h"
 #include "Sv/dSvNpcRef.h"

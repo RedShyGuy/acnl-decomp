@@ -25,14 +25,14 @@ public:
 
     BsIndoorPlateMgr(); // 0x002AAB18
     virtual ~BsIndoorPlateMgr(); // slot 0x00 (deleting: slot 0x04)
-    oml::framework::Result Calc() override; // 0x002AAB10 slot 0x24
-    oml::framework::Result Draw() override; // 0x002AAB08 slot 0x30
-    bool StartInitialize() override; // 0x002AAAE8 slot 0x40
-    oml::framework::Result UpdateInitialize() override; // 0x002AAAB8 slot 0x44
-    bool EndInitialize() override; // 0x002AA6E4 slot 0x48
-    bool StartFinalize() override; // 0x002AAB00 slot 0x4C
-    oml::framework::Result UpdateFinalize() override; // 0x002AAAF8 slot 0x50
-    bool EndFinalize() override; // 0x002AAAF0 slot 0x54
+    oml::framework::Result Calc(); // 0x002AAB10 slot 0x24
+    oml::framework::Result Draw(); // 0x002AAB08 slot 0x30
+    bool StartInitialize(); // 0x002AAAE8 slot 0x40
+    oml::framework::Result UpdateInitialize(); // 0x002AAAB8 slot 0x44
+    bool EndInitialize(); // 0x002AA6E4 slot 0x48
+    bool StartFinalize(); // 0x002AAB00 slot 0x4C
+    oml::framework::Result UpdateFinalize(); // 0x002AAAF8 slot 0x50
+    bool EndFinalize(); // 0x002AAAF0 slot 0x54
 
     // the sign to the second floor in the museum entrance (while the museum shop is open)
     static Sign s_MuseumSigns[1];

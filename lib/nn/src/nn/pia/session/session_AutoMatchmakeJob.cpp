@@ -40,7 +40,7 @@ nn::pia::common::ExecuteResult nn::pia::session::AutoMatchmakeJob::MeshStartup()
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     Session* pSession = Session::s_pInstance;
@@ -81,7 +81,7 @@ nn::pia::common::ExecuteResult nn::pia::session::AutoMatchmakeJob::WaitJoinMesh(
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (!Mesh::s_pInstance->IsJoinMeshAsyncCompleted()) {
@@ -125,7 +125,7 @@ nn::pia::common::ExecuteResult nn::pia::session::AutoMatchmakeJob::WaitCreateMes
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (!Mesh::s_pInstance->IsCreateMeshAsyncCompleted()) {
@@ -162,7 +162,7 @@ nn::pia::common::ExecuteResult nn::pia::session::AutoMatchmakeJob::CompleteFailu
     } else {
         m_pCallContext->SignalFailure(m_Result);
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     s32 msec = (common::Scheduler::s_pInstance->m_DispatchTime - m_StartTime).m_Tick / common::TimeSpan::GetTicksPerMSec().m_Tick;
     common::SessionBeginMonitoringContent& content = common::g_SessionBeginMonitoringContent;
     if (msec >= 0) {
@@ -231,8 +231,8 @@ nn::pia::common::ExecuteResult nn::pia::session::AutoMatchmakeJob::CompleteProce
     content.m_HostPrincipalId = 0xFFFFFFFF;
     Mesh::s_pInstance->m_IsMonitoringDataSent = false;
     Mesh::s_pInstance->SendMonitoringData(false);
-    m_pCallContext->SignalSuccess(nn::Result());
-    m_pCallContext = nullptr;
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
+    m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
@@ -253,7 +253,7 @@ nn::pia::common::ExecuteResult nn::pia::session::AutoMatchmakeJob::GetStationCon
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     // the session found last: the other one of a joint session if there is one
@@ -294,7 +294,7 @@ nn::pia::common::ExecuteResult nn::pia::session::AutoMatchmakeJob::WaitGetStatio
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     Session* pSession = Session::s_pInstance;
@@ -318,18 +318,18 @@ nn::pia::common::ExecuteResult nn::pia::session::AutoMatchmakeJob::WaitGetStatio
 // 0x00437894 (name is ours)
 bool nn::pia::session::AutoMatchmakeJob::IsCancelRequested() const
 {
-    return m_pCallContext != nullptr && m_pCallContext->m_IsCancelRequested;
+    return m_pCallContext != NULL && m_pCallContext->m_IsCancelRequested;
 }
 
 // 0x004378B0
 void nn::pia::session::AutoMatchmakeJob::Cleanup()
 {
     vf_0x2C();
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
         m_CallContext.SignalCancel();
@@ -356,7 +356,7 @@ nn::Result nn::pia::session::AutoMatchmakeJob::Startup(nn::pia::common::CallCont
                                                        const nn::pia::session::SessionSearchCriteria* pCriteria, u32 criteriaNum)
 {
     if (!common::IsValidPointer(pCallContext) || !common::IsValidPointer(pCreateSetting) || !common::IsValidPointer(pCriteria) || criteriaNum == 0 ||
-        m_pCallContext != nullptr) {
+        m_pCallContext != NULL) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
@@ -389,7 +389,7 @@ nn::pia::common::ExecuteResult nn::pia::session::AutoMatchmakeJob::JoinMesh()
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     nn::Result result = Mesh::s_pInstance->JoinMeshAsync(m_ConnectionInfo);
@@ -423,25 +423,13 @@ nn::pia::common::ExecuteResult nn::pia::session::AutoMatchmakeJob::LeaveMesh()
 
 // 0x00437C24
 nn::pia::session::AutoMatchmakeJob::AutoMatchmakeJob()
-    : m_pCallContext(nullptr), m_Phase(0), m_SessionId(0), m_IsCreator(false), m_IsJoined(false), m_Result(common::RESULT_NOT_SET)
+    : m_pCallContext(NULL), m_Phase(0), m_SessionId(0), m_IsCreator(false), m_IsJoined(false), m_Result(common::RESULT_NOT_SET)
 {
 }
 
 // 0x00437CCC
 // 0x00437C9C (deleting dtor)
 nn::pia::session::AutoMatchmakeJob::~AutoMatchmakeJob()
-{
-    // empty (in the original too)
-}
-
-// 0x007338E8
-u8 nn::pia::session::AutoMatchmakeJob::GetPhase() const
-{
-    return m_Phase;
-}
-
-// 0x007338F0
-void nn::pia::session::AutoMatchmakeJob::Trace(u64) const
 {
     // empty (in the original too)
 }

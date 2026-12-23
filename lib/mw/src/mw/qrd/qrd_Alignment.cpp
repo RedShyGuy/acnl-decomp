@@ -1,6 +1,6 @@
-#include <cmath>
-#include <cstdlib>
-#include <cstring>
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "mw/qrd/qrd_Internal.h"
 
@@ -279,7 +279,7 @@ void InitializeAlignmentFinder(s32 startX, s32 startY, s32 width, s32 height, f3
 }
 
 // 0x00187334
-DECOMP_NOINLINE f32 PointDistance(Point2f a, Point2f b)
+f32 PointDistance(Point2f a, Point2f b)
 {
     f32 dx = std::fabs(a.x - b.x);
     f32 dy = std::fabs(a.y - b.y);

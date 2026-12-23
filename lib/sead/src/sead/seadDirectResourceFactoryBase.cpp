@@ -10,8 +10,8 @@ namespace sead {
 sead::Resource* sead::DirectResourceFactoryBase::tryLoad(const ResourceMgr::LoadArg& arg)
 {
     DirectResource* resource = newResource_(arg.instanceHeap, arg.instanceAlignment);
-    if (resource == nullptr) {
-        return nullptr;
+    if (resource == NULL) {
+        return NULL;
     }
     FileDevice::LoadArg loadArg;
     loadArg.path = arg.path;
@@ -27,14 +27,14 @@ sead::Resource* sead::DirectResourceFactoryBase::tryLoad(const ResourceMgr::Load
         loadArg.bufferSizeAlignment = sign * resource->getLoadDataAlignment();
     }
     u8* data;
-    if (arg.device != nullptr) {
+    if (arg.device != NULL) {
         data = arg.device->tryLoad(loadArg);
     } else {
         data = FileDeviceMgr::s_pInstance->tryLoad(loadArg);
     }
-    if (data == nullptr) {
+    if (data == NULL) {
         delete resource;
-        return nullptr;
+        return NULL;
     }
     resource->create(data, loadArg.readSize, loadArg.roundupBufferSize, loadArg.needUnload, arg.instanceHeap);
     return resource;
@@ -45,16 +45,16 @@ sead::Resource* sead::DirectResourceFactoryBase::tryLoadWithDecomp(const Resourc
                                                                    Decompressor* decompressor)
 {
     DirectResource* resource = newResource_(arg.instanceHeap, arg.instanceAlignment);
-    if (resource == nullptr) {
-        return nullptr;
+    if (resource == NULL) {
+        return NULL;
     }
     u32 size = 0;
     u32 allocSize = 0;
     bool needDelete = false;
     u8* data = decompressor->tryDecompFromDevice(arg, resource, &size, &allocSize, &needDelete);
-    if (data == nullptr) {
+    if (data == NULL) {
         delete resource;
-        return nullptr;
+        return NULL;
     }
     resource->create(data, size, allocSize, needDelete, arg.instanceHeap);
     return resource;
@@ -64,13 +64,13 @@ sead::Resource* sead::DirectResourceFactoryBase::tryLoadWithDecomp(const Resourc
 sead::Resource* sead::DirectResourceFactoryBase::tryCreate(const ResourceMgr::CreateArg& arg)
 {
     DirectResource* resource = newResource_(arg.heap, arg.alignment);
-    if (resource == nullptr) {
-        return nullptr;
+    if (resource == NULL) {
+        return NULL;
     }
     // the file has to be aligned as the resource wants it
     if (reinterpret_cast<uptr>(arg.buffer) % resource->getLoadDataAlignment() != 0) {
         delete resource;
-        return nullptr;
+        return NULL;
     }
     resource->create(arg.buffer, arg.fileSize, arg.bufferSize, arg.needUnload, arg.heap);
     return resource;

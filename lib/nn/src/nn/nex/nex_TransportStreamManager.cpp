@@ -8,13 +8,6 @@
 namespace nn {
 namespace nex {
 namespace {
-// the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
-}
-
 // the key of a stream type and port
 inline u8 MakeKey(u32 type, u8 port)
 {
@@ -36,14 +29,14 @@ const u32 INITIAL_CAPACITY = 16;
 // 0x0039E2A8 (name is ours)
 bool nn::nex::TransportStreamManager::RegisterStream(nn::nex::Stream* pStream, unsigned char port, unsigned char* pPort)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     u8 key;
     if (port == 0) {
         // the highest free port
         port = MAX_PORT;
         for (;;) {
             key = MakeKey(pStream->m_Type, port);
-            if (FindStream(key) == nullptr) {
+            if (FindStream(key) == NULL) {
                 break;
             }
             if (--port == 0) {
@@ -53,7 +46,7 @@ bool nn::nex::TransportStreamManager::RegisterStream(nn::nex::Stream* pStream, u
     } else {
         key = MakeKey(pStream->m_Type, port);
     }
-    if (FindStream(key) != nullptr) {
+    if (FindStream(key) != NULL) {
         return false;
     }
     Entry entry;
@@ -63,7 +56,7 @@ bool nn::nex::TransportStreamManager::RegisterStream(nn::nex::Stream* pStream, u
     if (pEntry == m_Streams.end() || key < pEntry->m_Key) {
         m_Streams.insert(pEntry, entry);
     }
-    if (pPort != nullptr) {
+    if (pPort != NULL) {
         *pPort = port;
     }
     return true;
@@ -72,9 +65,9 @@ bool nn::nex::TransportStreamManager::RegisterStream(nn::nex::Stream* pStream, u
 // 0x0039E654
 bool nn::nex::TransportStreamManager::UnregisterStream(nn::nex::Stream::Type type, unsigned char port)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     u8 key = MakeKey(type, port);
-    if (FindStream(key) == nullptr) {
+    if (FindStream(key) == NULL) {
         return false;
     }
     Entry* pEntry = FindEntry(key);
@@ -90,10 +83,10 @@ void nn::nex::TransportStreamManager::DispatchPacket(nn::nex::Packet* pPacket)
     u8 key = pPacket->m_DestinationPort;
     u16 port = pPacket->m_Unknown0x86;
     Stream* pStream = FindStream(key);
-    if (pStream == nullptr) {
+    if (pStream == NULL) {
         // (the streams were logged)
         {
-            ScopedCS lock(GetSchedulerLock());
+            ScopedCS lock(Scheduler::GetInstance()->m_Lock);
             for (Entry* pEntry = m_Streams.begin(); pEntry != m_Streams.end(); pEntry++) {
                 // nothing to do
             }
@@ -102,7 +95,7 @@ void nn::nex::TransportStreamManager::DispatchPacket(nn::nex::Packet* pPacket)
         return;
     }
     void* pObject = m_pTransport->m_pUnknown0xAC;
-    if (pObject != nullptr) {
+    if (pObject != NULL) {
         bool isTaken;
         {
             StationURL url;
@@ -125,12 +118,12 @@ void nn::nex::TransportStreamManager::DispatchPacket(nn::nex::Packet* pPacket)
 nn::nex::Stream* nn::nex::TransportStreamManager::FindStream(const unsigned char& key)
 {
     if (Core::s_IsThreadSafe) {
-        ScopedCS lock(GetSchedulerLock());
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
         Entry* pEntry = FindEntry(key);
-        return pEntry != m_Streams.end() ? pEntry->m_pStream : nullptr;
+        return pEntry != m_Streams.end() ? pEntry->m_pStream : NULL;
     }
     Entry* pEntry = FindEntry(key);
-    return pEntry != m_Streams.end() ? pEntry->m_pStream : nullptr;
+    return pEntry != m_Streams.end() ? pEntry->m_pStream : NULL;
 }
 
 // 0x0039EAE0 | fefates:bytes [tier B]

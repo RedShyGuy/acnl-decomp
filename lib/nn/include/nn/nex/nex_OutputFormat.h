@@ -3,7 +3,7 @@
 #include "decomp.h"
 #include "nn/nex/nex_RootObject.h"
 #include "nn/nex/nex_Time.h"
-#include <cstdarg>
+#include <stdarg.h>
 
 namespace nn {
 namespace nex {
@@ -36,6 +36,10 @@ public:
     // the message (nothing in this build)
     virtual u32 vf_0x1C(wchar_t* pBuffer, u32 size, const wchar_t* pFormat, va_list args); // 0x0035D5CC slot 0x1C
     virtual void vf_0x20(wchar_t* pBuffer, u32 size); // 0x0035D62C slot 0x20
+
+    // appends a text to the line if there is room (name is ours; armlink removed it, the original
+    // inlined it into vf_0x0C, so its literal lies in the data and not in the code of vf_0x0C)
+    static void AppendText(wchar_t* pBuffer, u32 size, const wchar_t* pText);
 
     u32 m_Unknown0x04;  // 0x04
     u32 m_Unknown0x08;  // 0x08

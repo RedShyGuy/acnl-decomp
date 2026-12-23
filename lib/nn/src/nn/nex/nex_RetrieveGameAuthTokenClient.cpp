@@ -3,6 +3,7 @@
 #include "nn/nex/nex_Core.h"
 #include "nn/nex/nex_JobRetrieveGameAuthToken.h"
 #include "nn/nex/nex_Scheduler.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
@@ -10,8 +11,6 @@ namespace nex {
 nn::nex::qResult nn::nex::RetrieveGameAuthTokenClient::RetrieveGameAuthToken(nn::nex::CallContext* pContext, unsigned int principalId, const nn::nex::String& password,
                                                                            nn::nex::String* pToken, nn::nex::String* pKey)
 {
-    const int RESULT_SUCCESS = qResult::SUCCESS;
-    const int RESULT_CALL_FAILED = static_cast<int>(0x8001000D);
     if (!pContext->InitiateCall()) {
         return qResult(RESULT_CALL_FAILED);
     }
@@ -23,7 +22,7 @@ nn::nex::qResult nn::nex::RetrieveGameAuthTokenClient::RetrieveGameAuthToken(nn:
     }
     // (the scheduler takes the reference of the job)
     Core* pCore = Core::GetInstance();
-    (pCore != nullptr ? pCore->m_pScheduler : nullptr)->Queue(pJob, false);
+    (pCore != NULL ? pCore->m_pScheduler : NULL)->Queue(pJob, false);
     return qResult(RESULT_SUCCESS);
 }
 

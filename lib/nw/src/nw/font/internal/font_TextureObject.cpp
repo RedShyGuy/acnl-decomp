@@ -9,7 +9,7 @@ void nw::font::internal::TextureObject::Set(u32 name, const nw::font::Font* pFon
 {
     m_Name = name;
     m_pFont = pFont;
-    m_ImageAddress = pImage != nullptr ? nngxGetPhysicalAddr(reinterpret_cast<uptr>(pImage)) >> 3 : 0;
+    m_ImageAddress = pImage != NULL ? nngxGetPhysicalAddr(reinterpret_cast<uptr>(pImage)) >> 3 : 0;
     m_Format = static_cast<u8>(format);
     m_Width = width;
     m_Height = height;

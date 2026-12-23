@@ -2,7 +2,7 @@
 #include "sead/seadBufferedSafeStringBase.h"
 #include "sead/seadStreamSrc.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace sead {
 // 0x00549934 slot 0x00

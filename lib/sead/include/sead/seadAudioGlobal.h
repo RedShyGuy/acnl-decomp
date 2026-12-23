@@ -7,7 +7,7 @@ namespace sead {
 // values and the other names are ours).
 namespace AudioGlobal {
 // the effect buses (-1: none)
-enum AuxBus : s8
+enum AuxBus
 {
     AUX_BUS_NONE = -1,
     AUX_BUS_A = 0,
@@ -15,7 +15,7 @@ enum AuxBus : s8
     AUX_BUS_NUM = 2,
 };
 // the output of the sound (AudioSystem::getOutputMode/setOutputMode)
-enum OutputMode : s32
+enum OutputMode
 {
     OUTPUT_MODE_STEREO = 0,
     OUTPUT_MODE_MONO = 1,

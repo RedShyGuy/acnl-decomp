@@ -57,7 +57,7 @@ public:
         return m_BlendOps[GetResAnimGroupMember(memberIdx).ptr()->blendOpIndex];
     }
     bool HasOriginalValue() const { return m_OriginalValues.size() != 0; }
-    const void* GetOriginalValue(int memberIdx) const { return HasOriginalValue() ? m_OriginalValues[memberIdx] : nullptr; }
+    const void* GetOriginalValue(int memberIdx) const { return HasOriginalValue() ? m_OriginalValues[memberIdx] : NULL; }
     SceneNode* GetSceneNode() const { return m_pSceneNode; }
 
     anim::res::ResAnimGroup m_ResAnimGroup;              // 0x8

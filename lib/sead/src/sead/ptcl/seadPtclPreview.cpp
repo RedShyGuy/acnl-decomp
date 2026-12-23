@@ -30,11 +30,11 @@ void sead::ptcl::PtclPreview::resetAutoMove_(bool resetFrame)
 // 0x00555390 | mk7dlp:bytes-fuzzy [tier B]
 void sead::ptcl::PtclPreview::applyToEmitterSet(PtclProjectEmitterSet* set, Handle* handle)
 {
-    if (set == nullptr) {
+    if (set == NULL) {
         return;
     }
     PtclGameProgrammer* programmer = set->mGameProgrammer;
-    if (programmer == nullptr) {
+    if (programmer == NULL) {
         return;
     }
 

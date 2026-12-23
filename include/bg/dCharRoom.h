@@ -64,8 +64,8 @@ public:
 
     struct Part
     {
-        DECOMP_EMIT_COPY Part() : m_IsVisible(false), m_Angle(0), m_FadeAngle(0), m_pFadeMaterial(NULL) {} // 0x0052BB44
-        DECOMP_EMIT_COPY ~Part() {} // 0x0052BB70
+        Part() : m_IsVisible(false), m_Angle(0), m_FadeAngle(0), m_pFadeMaterial(NULL) {} // 0x0052BB44
+        ~Part() {} // 0x0052BB70
 
         // the heap ("WallParts") and the model of direction *direction
         void Initialize(const u32* direction, g3d::ResourceLoader* room, f32 height); // 0x0052B734
@@ -110,8 +110,8 @@ public:
 
     struct Part
     {
-        DECOMP_EMIT_COPY Part() : m_FadeAngle(0) {} // 0x0060E084
-        DECOMP_EMIT_COPY ~Part() {} // 0x0060E0A4
+        Part() : m_FadeAngle(0) {} // 0x0060E084
+        ~Part() {} // 0x0060E0A4
 
         // the heap ("LandingParts") and the model of direction *direction
         void Initialize(const u32* direction, g3d::ResourceLoader* room, f32 height); // 0x0060DD94

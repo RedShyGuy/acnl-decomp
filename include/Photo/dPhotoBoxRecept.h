@@ -13,7 +13,7 @@ class PhotoBoxRecept : public ::ObjTalkRecept
 public:
     explicit PhotoBoxRecept(DemoActor* actor) : ObjTalkRecept(actor) {}
 
-    void SetupTalk() override; // ModuleDowntown.cro +0x002434 slot 0x104
-    s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node) override; // ModuleDowntown.cro +0x0023C0 slot 0x10C
+    void SetupTalk(); // ModuleDowntown.cro +0x002434 slot 0x104
+    s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node); // ModuleDowntown.cro +0x0023C0 slot 0x10C
 };
 ASSERT_SIZE(PhotoBoxRecept, 0x104);

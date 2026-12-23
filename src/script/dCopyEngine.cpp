@@ -1,7 +1,7 @@
 #include "script/dCopyEngine.h"
 #include "script/dWordPtr.h"
 #include "nn/nstd/nstd_String.h"
-#include <cstring>
+#include <string.h>
 
 namespace script {
 // 0x005D5A38 (name is ours)

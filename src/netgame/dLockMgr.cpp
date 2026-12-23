@@ -17,19 +17,19 @@ namespace netgame {
 namespace {
 const s32 WAIT_PLAYER_READY_FRAMES = 300;
 
-DECOMP_ALWAYS_INLINE bool IsEntryCmd(LockMgr::Cmd cmd)
+inline bool IsEntryCmd(LockMgr::Cmd cmd)
 {
     return cmd == LockMgr::CMD_FRIEND_MATCH_ENTRY || cmd == LockMgr::CMD_RANDOM_MATCH_ENTRY;
 }
 } // namespace
 
-DECOMP_ALWAYS_INLINE PlayerNo netgame::LockMgr::GetCurrentPlayerNo() const
+inline PlayerNo netgame::LockMgr::GetCurrentPlayerNo() const
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     return m_HandleCmdInSinglePlayer ? mgr->GetMyPlayerNo() : mgr->m_MyPlayerNo;
 }
 
-DECOMP_ALWAYS_INLINE PlayerNo netgame::LockMgr::GetNextRequestIssuer() const
+inline PlayerNo netgame::LockMgr::GetNextRequestIssuer() const
 {
     for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
         if (m_ReqIssueState[i] != REQUEST_ISSUE_STATE_NONE) {
@@ -39,14 +39,14 @@ DECOMP_ALWAYS_INLINE PlayerNo netgame::LockMgr::GetNextRequestIssuer() const
     return PLAYER_NO_INVALID;
 }
 
-DECOMP_ALWAYS_INLINE void netgame::LockMgr::ClearRequestHandleStates()
+inline void netgame::LockMgr::ClearRequestHandleStates()
 {
     for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
         m_ReqHandleState[i] = REQUEST_HANDLE_STATE_NONE;
     }
 }
 
-DECOMP_ALWAYS_INLINE void netgame::LockMgr::ProcessLockRequest(PlayerNo myNo)
+inline void netgame::LockMgr::ProcessLockRequest(PlayerNo myNo)
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     PacketQueue& queue = mgr->m_PacketQueue;
@@ -80,7 +80,7 @@ DECOMP_ALWAYS_INLINE void netgame::LockMgr::ProcessLockRequest(PlayerNo myNo)
     }
 }
 
-DECOMP_ALWAYS_INLINE void netgame::LockMgr::ExecCmd(PlayerNo myNo)
+inline void netgame::LockMgr::ExecCmd(PlayerNo myNo)
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     if (m_Cmd != CMD_SAVE_INTERRUPT && m_Cmd != CMD_TOUR_END &&
@@ -173,7 +173,7 @@ DECOMP_ALWAYS_INLINE void netgame::LockMgr::ExecCmd(PlayerNo myNo)
     m_Action = ACTION_NONE;
 }
 
-DECOMP_ALWAYS_INLINE void netgame::LockMgr::HandleAction(PlayerNo myNo)
+inline void netgame::LockMgr::HandleAction(PlayerNo myNo)
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     PacketQueue& queue = mgr->m_PacketQueue;
@@ -267,7 +267,7 @@ DECOMP_ALWAYS_INLINE void netgame::LockMgr::HandleAction(PlayerNo myNo)
     }
 }
 
-DECOMP_ALWAYS_INLINE void netgame::LockMgr::ProcessRequest()
+inline void netgame::LockMgr::ProcessRequest()
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     PacketQueue& queue = mgr->m_PacketQueue;
@@ -425,7 +425,7 @@ DECOMP_ALWAYS_INLINE void netgame::LockMgr::ProcessRequest()
     }
 }
 
-DECOMP_ALWAYS_INLINE void netgame::LockMgr::StartHandleNextRequest()
+inline void netgame::LockMgr::StartHandleNextRequest()
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     if (GetNextRequestIssuer() < PLAYER_NO_MAX) {
@@ -465,7 +465,7 @@ DECOMP_ALWAYS_INLINE void netgame::LockMgr::StartHandleNextRequest()
     }
 }
 
-DECOMP_ALWAYS_INLINE void netgame::LockMgr::ShowTelop()
+inline void netgame::LockMgr::ShowTelop()
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     if ((!mgr->IsMultiPlayer() && !m_HandleCmdInSinglePlayer) || !m_IsActionInProgress) {

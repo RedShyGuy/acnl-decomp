@@ -20,7 +20,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchDestroySessionJob::Dest
     nn::Result result = pSession->m_pMatchmakeSessions[index]->UnregisterAsync(&m_CallContext, pSession->m_SessionIds[index]);
     if (result.IsFailure()) {
         m_pCallContext->SignalFailure(result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     SetStep(&LocalMatchDestroySessionJob::WaitDestroyLocalNetwork, "LocalMatchDestroySessionJob::WaitDestroyLocalNetwork");
@@ -36,7 +36,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchDestroySessionJob::Wait
         pSession->m_SessionIds[pSession->m_CurrentIndex] = 0;
         if (m_CallContext.m_State == common::CallContext::STATE_CALL_FAILURE) {
             m_pCallContext->SignalFailure(m_CallContext.m_Result);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
             return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
         }
         if (m_CallContext.m_State == common::CallContext::STATE_CALL_SUCCESS) {
@@ -44,9 +44,9 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchDestroySessionJob::Wait
             if (m_Result.IsFailure()) {
                 m_pCallContext->SignalFailure(m_Result);
             } else {
-                m_pCallContext->SignalSuccess(nn::Result());
+                m_pCallContext->SignalSuccess(nn::SuccessResult());
             }
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
             return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
         }
     }
@@ -80,12 +80,6 @@ nn::pia::local::LocalMatchDestroySessionJob::LocalMatchDestroySessionJob()
 // 0x00422E94
 // 0x00422E84 (deleting dtor)
 nn::pia::local::LocalMatchDestroySessionJob::~LocalMatchDestroySessionJob()
-{
-    // empty (in the original too)
-}
-
-// 0x007316C4
-void nn::pia::local::LocalMatchDestroySessionJob::Trace(u64) const
 {
     // empty (in the original too)
 }

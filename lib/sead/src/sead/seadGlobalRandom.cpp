@@ -6,14 +6,14 @@
 
 namespace sead {
 // 0x009763E0
-GlobalRandom* GlobalRandom::s_pInstance = nullptr;
+GlobalRandom* GlobalRandom::s_pInstance = NULL;
 // 0x009763E4
-GlobalRandom::SingletonDisposer_* GlobalRandom::s_pSingletonDisposer = nullptr;
+GlobalRandom::SingletonDisposer_* GlobalRandom::s_pSingletonDisposer = NULL;
 
 // 0x00132E64 (name is ours)
 sead::GlobalRandom* sead::GlobalRandom::createInstance(Heap* heap)
 {
-    if (s_pInstance == nullptr) {
+    if (s_pInstance == NULL) {
         u8* buffer = new (heap, 4) u8[sizeof(GlobalRandom)];
         s_pSingletonDisposer = new (buffer + offsetof(GlobalRandom, mSingletonDisposerBuffer)) SingletonDisposer_(heap);
         s_pInstance = new (buffer) GlobalRandom();
@@ -25,12 +25,12 @@ sead::GlobalRandom* sead::GlobalRandom::createInstance(Heap* heap)
 void sead::GlobalRandom::deleteInstance()
 {
     SingletonDisposer_* disposer = s_pSingletonDisposer;
-    if (disposer == nullptr) {
+    if (disposer == NULL) {
         return;
     }
-    s_pSingletonDisposer = nullptr;
+    s_pSingletonDisposer = NULL;
     disposer->~SingletonDisposer_();
     delete s_pInstance;
-    s_pInstance = nullptr;
+    s_pInstance = NULL;
 }
 } // namespace sead

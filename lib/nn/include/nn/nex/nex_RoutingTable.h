@@ -44,13 +44,3 @@ ASSERT_SIZE(RoutingTable, 0x30);
 } // namespace nex
 } // namespace nn
 
-namespace __rw {
-// (the range erase of the routing table's tree is out of line; nex_RoutingTable.cpp)
-template <>
-DECOMP_NOINLINE __rb_tree<nn::nex::InetAddress, std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry>,
-                          __select1st<std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry>, nn::nex::InetAddress>, std::less<nn::nex::InetAddress>,
-                          nn::nex::MemAllocator<std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry> > >::iterator
-__rb_tree<nn::nex::InetAddress, std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry>,
-          __select1st<std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry>, nn::nex::InetAddress>, std::less<nn::nex::InetAddress>,
-          nn::nex::MemAllocator<std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry> > >::erase(iterator first, iterator last);
-} // namespace __rw

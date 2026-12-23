@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cstring>
+#include <string.h>
 
 #include "decomp.h"
 #include "Other/dPassport.h"
@@ -8,7 +8,7 @@
 
 // (inline, name is ours) the profile of a player into a passport, as BsMenuPassport and its variants for the photo and the
 // dream town do it (position: the frame of SetPosition)
-DECOMP_ALWAYS_INLINE void SetPassportProfile(Passport& passport, const SvPlayer* player, f32 position)
+inline void SetPassportProfile(Passport& passport, const SvPlayer* player, f32 position)
 {
     passport.SetPosition(position);
     passport.SetCountry(&player->playerInfo.tpcCountry);

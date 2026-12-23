@@ -43,7 +43,7 @@ public:
     {
         // (inline) the target buffers stay undefined until the collection is made
         Initializer(bool isResourceOwner, const res::ResParticleInitializerData* pResource, u32 typeInfo)
-            : isResourceOwner(isResourceOwner), pResource(pResource), pWork(nullptr), typeInfo(typeInfo)
+            : isResourceOwner(isResourceOwner), pResource(pResource), pWork(NULL), typeInfo(typeInfo)
         {
         }
 
@@ -59,7 +59,7 @@ public:
     {
         // (inline) the target buffers stay undefined until the collection is made
         Updater(bool isResourceOwner, const res::ResParticleUpdaterData* pResource, u32 typeInfo, bool hasAnimationValues)
-            : isResourceOwner(isResourceOwner), pResource(pResource), pWork(nullptr), typeInfo(typeInfo),
+            : isResourceOwner(isResourceOwner), pResource(pResource), pWork(NULL), typeInfo(typeInfo),
               hasAnimationValues(hasAnimationValues)
         {
         }

@@ -7,58 +7,38 @@
 #include "nn/nex/nex_ProtocolCallContext.h"
 #include "nn/nex/nex_ProtocolRequestBrokerInterface.h"
 #include "nn/nex/nex_Scheduler.h"
-#include <cwchar>
+#include "nn/nex/nex_ResultCodes.h"
+#include <wchar.h>
 
 namespace nn {
 namespace nex {
-namespace {
-const int RESULT_SUCCESS = qResult::SUCCESS;
-// the response could not be read
-const int RESULT_INVALID_RESPONSE = static_cast<int>(0x8001000F);
-// there is no server protocol for a call over the local loopback
-const int RESULT_NO_PROTOCOL = static_cast<int>(0x80010002);
-// the end points of these principals (and those without the function) get trusted messages
-const u32 SPECIAL_PRINCIPAL_FIRST = 110;
-const u32 SPECIAL_PRINCIPAL_COUNT = 10;
-const u32 FUNCTION_UNKNOWN_08000000 = 0x08000000;
-// there is no connection for a call
-const int RESULT_NO_CONNECTION = static_cast<int>(0x80010001);
-
-// the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
-}
-} // namespace
-
 // 0x00370834 (name is ours)
 bool nn::nex::ClientProtocol::SendRequest(nn::nex::ProtocolCallContext* pContext, nn::nex::Message* pMessage)
 {
-    if (pContext == nullptr) {
+    if (pContext == NULL) {
         return false;
     }
     if (m_IsEndPointKept) {
         return SendOverLocalLoopback(pContext, pMessage);
     }
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     EndPoint* pEndPoint;
-    if (pContext->m_pCredentials != nullptr) {
+    if (pContext->m_pCredentials != NULL) {
         pEndPoint = pContext->m_pCredentials->GetConnection(m_ProtocolId);
-    } else if (m_pConnection != nullptr) {
+    } else if (m_pConnection != NULL) {
         pEndPoint = m_pConnection;
-    } else if (m_pDefaultCredentials != nullptr) {
+    } else if (m_pDefaultCredentials != NULL) {
         pEndPoint = m_pDefaultCredentials->GetConnection(m_ProtocolId);
     } else {
-        pEndPoint = nullptr;
+        pEndPoint = NULL;
     }
-    if (pEndPoint == nullptr) {
-        pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(RESULT_NO_CONNECTION), false);
+    if (pEndPoint == NULL) {
+        pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(RESULT_FAILURE), false);
         return false;
     }
     qResult result;
     {
-        ScopedCS sendLock(GetSchedulerLock());
+        ScopedCS sendLock(Scheduler::GetInstance()->m_Lock);
         result = pEndPoint->_Send(pMessage->GetBuffer(), 1, false, 0, 0);
     }
     bool isSuccess = false;
@@ -73,10 +53,10 @@ bool nn::nex::ClientProtocol::SendRequest(nn::nex::ProtocolCallContext* pContext
 // 0x00370A18 | fefates:bytes [tier B]
 void nn::nex::ClientProtocol::ProcessResponse(nn::nex::Message* pMessage, nn::nex::EndPoint* pEndPoint)
 {
-    if (!m_IsEndPointKept || pEndPoint != nullptr) {
+    if (!m_IsEndPointKept || pEndPoint != NULL) {
         m_pEndPoint = pEndPoint;
         m_IsEndPointKept = false;
-        if (pEndPoint == nullptr) {
+        if (pEndPoint == NULL) {
             m_PrincipalId = 0;
             m_ConnectionId = 0;
         } else {
@@ -84,7 +64,7 @@ void nn::nex::ClientProtocol::ProcessResponse(nn::nex::Message* pMessage, nn::ne
             m_ConnectionId = pEndPoint->m_ConnectionId;
         }
     }
-    if (pEndPoint != nullptr
+    if (pEndPoint != NULL
         && (pEndPoint->m_PrincipalId - SPECIAL_PRINCIPAL_FIRST < SPECIAL_PRINCIPAL_COUNT
             || (pEndPoint->GetSupportedFunctionsFlags() & FUNCTION_UNKNOWN_08000000) == 0)) {
         pMessage->m_IsWithoutStructureHeader = true;
@@ -92,11 +72,11 @@ void nn::nex::ClientProtocol::ProcessResponse(nn::nex::Message* pMessage, nn::ne
     qResult result;
     ExtractCallOutcome(pMessage, &result);
     ProtocolCallContext* pContext = static_cast<ProtocolCallContext*>(RetrieveCallContext(pMessage));
-    if (pContext == nullptr) {
+    if (pContext == NULL) {
         return;
     }
     if (pMessage->m_IsError) {
-        pContext->SignalFailure(qResult(RESULT_INVALID_RESPONSE));
+        pContext->SignalFailure(qResult(RESULT_BUFFER_TOO_SMALL));
         return;
     }
     if (!result) {
@@ -105,7 +85,7 @@ void nn::nex::ClientProtocol::ProcessResponse(nn::nex::Message* pMessage, nn::ne
     }
     ExtractCallSpecificResults(pMessage, pContext);
     if (pMessage->m_IsError) {
-        pContext->SignalFailure(qResult(RESULT_INVALID_RESPONSE));
+        pContext->SignalFailure(qResult(RESULT_BUFFER_TOO_SMALL));
         return;
     }
     pContext->SetStateImpl(CallContext::STATE_SUCCESS, qResult(RESULT_SUCCESS), true);
@@ -115,8 +95,8 @@ void nn::nex::ClientProtocol::ProcessResponse(nn::nex::Message* pMessage, nn::ne
 bool nn::nex::ClientProtocol::SendOverLocalLoopback(nn::nex::ProtocolCallContext* pContext, nn::nex::Message* pMessage)
 {
     Protocol* pServer = m_pBroker->FindProtocol(m_ProtocolId);
-    if (pServer == nullptr) {
-        pContext->SignalFailure(qResult(RESULT_NO_PROTOCOL));
+    if (pServer == NULL) {
+        pContext->SignalFailure(qResult(RESULT_NOT_IMPLEMENTED));
         return false;
     }
     Message request(pMessage->GetBuffer());
@@ -139,11 +119,11 @@ bool nn::nex::ClientProtocol::SendOverLocalLoopback(nn::nex::ProtocolCallContext
 // 0x00370DD4 | fefates:bytes [tier B]
 void nn::nex::ClientProtocol::SetDefaultCredentials(nn::nex::Credentials* pCredentials)
 {
-    if (m_pDefaultCredentials != nullptr) {
+    if (m_pDefaultCredentials != NULL) {
         m_pDefaultCredentials->ReleaseRef();
-        m_pDefaultCredentials = nullptr;
+        m_pDefaultCredentials = NULL;
     }
-    if (pCredentials != nullptr) {
+    if (pCredentials != NULL) {
         m_pDefaultCredentials = pCredentials;
         pCredentials->AcquireRef();
     }
@@ -156,7 +136,7 @@ void nn::nex::ClientProtocol::vf_0x10()
 }
 
 // 0x00370E64 | fefates:bytes [tier B]
-nn::nex::ClientProtocol::ClientProtocol(unsigned int flags) : Protocol(flags), m_pDefaultCredentials(nullptr)
+nn::nex::ClientProtocol::ClientProtocol(unsigned int flags) : Protocol(flags), m_pDefaultCredentials(NULL)
 {
 }
 
@@ -164,9 +144,9 @@ nn::nex::ClientProtocol::ClientProtocol(unsigned int flags) : Protocol(flags), m
 // 0x00370EDC (deleting dtor)
 nn::nex::ClientProtocol::~ClientProtocol()
 {
-    if (m_pDefaultCredentials != nullptr) {
+    if (m_pDefaultCredentials != NULL) {
         m_pDefaultCredentials->ReleaseRef();
-        m_pDefaultCredentials = nullptr;
+        m_pDefaultCredentials = NULL;
     }
 }
 
@@ -174,24 +154,6 @@ nn::nex::ClientProtocol::~ClientProtocol()
 void nn::nex::ClientProtocol::SetCallError(nn::nex::qResult result)
 {
     // (the trace of the error is not in this build)
-}
-
-// 0x0072AE5C
-nn::nex::Protocol::_Type nn::nex::ClientProtocol::GetProtocolType() const
-{
-    return TYPE_CLIENT;
-}
-
-// 0x0072AE64
-const wchar_t* nn::nex::ClientProtocol::GetType() const
-{
-    return L"ClientProtocol";
-}
-
-// 0x0072AE8C
-bool nn::nex::ClientProtocol::IsAKindOf(const wchar_t* pType) const
-{
-    return wcscmp(L"ClientProtocol", pType) == 0 || wcscmp(L"Protocol", pType) == 0 || wcscmp(L"SystemComponent", pType) == 0;
 }
 
 } // namespace nex

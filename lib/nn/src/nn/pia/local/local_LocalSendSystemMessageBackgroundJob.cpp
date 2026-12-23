@@ -37,12 +37,6 @@ nn::pia::local::LocalSendSystemMessageBackgroundJob::~LocalSendSystemMessageBack
     // empty (in the original too)
 }
 
-// 0x00731800
-void nn::pia::local::LocalSendSystemMessageBackgroundJob::Trace(u64) const
-{
-    // empty (in the original too)
-}
-
 } // namespace local
 } // namespace pia
 } // namespace nn

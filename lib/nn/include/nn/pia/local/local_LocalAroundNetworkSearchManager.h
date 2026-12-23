@@ -37,7 +37,7 @@ public:
     class LocalAroundNetworkStatusAckMessage;
     class LocalAroundNetworkStatusMessage;
 
-    static const u32 AROUND_NETWORK_STATUS_NUM = 16;
+    static const s32 AROUND_NETWORK_STATUS_NUM = 16;
     static const u32 MESSAGE_NUM_MAX = 12;
     static const u32 MESSAGE_DATA_SIZE_MAX = 800;
 
@@ -74,7 +74,11 @@ public:
     virtual nn::Result GetAroundNetworkInfoList(void* pBuffer, u32* pNum, u32 bufferNum) = 0; // slot 0x18
     virtual void SerializeAroundNetworkStatus(nn::pia::local::LocalAroundNetworkSearchManager::LocalAroundNetworkStatusMessage* pMessage, const nn::pia::local::LocalAroundNetworkSearchManager::AroundNetworkStatus* pStatus) const = 0; // slot 0x1C
     virtual void DeserializeAroundNetworkStatus(const nn::pia::local::LocalAroundNetworkSearchManager::LocalAroundNetworkStatusMessage* pMessage) = 0; // slot 0x20
-    virtual void vf_0x24(); // 0x007317F0 slot 0x24
+    // 0x007317F0 slot 0x24
+    virtual void vf_0x24()
+    {
+        // empty (in the original too)
+    }
 
     void EndSendMessage(u8 transportId); // 0x00423A40 | fefates:bytes [tier B]
     void EndSendMessage(); // 0x00423AC0 | fefates:bytes [tier B]
@@ -104,7 +108,7 @@ public:
     void Cleanup(); // 0x004246D0 (name is ours)
     nn::Result Startup(); // 0x00424750
     // the status of the index, null without one (inline everywhere; name is ours)
-    AroundNetworkStatus* GetAroundNetworkStatus(u32 index) { return index < AROUND_NETWORK_STATUS_NUM ? &m_Statuses[index] : nullptr; }
+    AroundNetworkStatus* GetAroundNetworkStatus(u32 index) { return index < AROUND_NETWORK_STATUS_NUM ? &m_Statuses[index] : NULL; }
     u32 GetMessageDestBitmap() const; // 0x00731770 | fefates:bytes [tier B]
     bool IsSendingStatusMessage() const; // 0x00731788 | fefates:bytes [tier B]
     bool IsSendingCommandMessage() const; // 0x007317E0

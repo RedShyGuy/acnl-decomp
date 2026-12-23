@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/detail/gx_Context.h"
 #include "nw/gfx/gfx_Light.h"
@@ -14,7 +15,7 @@
 #include "nw/gfx/res/gfx_ResLight.h"
 #include "nw/gfx/res/gfx_ResTextureMapper.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace nw {
 namespace gfx {
@@ -22,13 +23,6 @@ namespace internal {
 // The body the material activators share (names are ours): MaterialActivator and
 // SimpleMaterialActivator are the same code apart from the resource each part is read from.
 namespace activation {
-// a PICA command header (3dbrew "GPU/Internal Registers"): register, byte mask, extra parameters,
-// consecutive registers (name is ours)
-constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0, bool isConsecutive = false)
-{
-    return reg | (mask << 16) | (extraCount << 20) | (isConsecutive ? 0x80000000 : 0);
-}
-
 // in TEXUNIT_CONFIG: the texture cache is cleared
 const u32 TEXUNIT_CONFIG_CLEAR_CACHE = 1 << 16;
 // in TEXENV_UPDATE_BUFFER: the fog mode
@@ -80,14 +74,14 @@ inline void PutCommand(const u32* pCommand, int count)
 }
 
 // (inline) the polygon offset (DEPTHMAP_OFFSET from the depth range) and the culling
-DECOMP_ALWAYS_INLINE void PutRasterization(const res::ResMaterialData* pRasterization)
+inline void PutRasterization(const res::ResMaterialData* pRasterization)
 {
     g_IsPolygonOffset = (pRasterization->rasterizationFlags & res::ResMaterialData::RASTERIZATION_POLYGON_OFFSET) != 0;
     g_PolygonOffsetUnits = pRasterization->polygonOffsetUnits;
 
     // 0x00AF9264
     static u32 s_DepthMapCommand[6] = {
-        0, Header(REG_DEPTHMAP_ENABLE, 0x1), 0, Header(REG_DEPTHMAP_SCALE, 0x7, 1, true), 0, 0,
+        0, PICA_COMMAND_HEADER_MASK(REG_DEPTHMAP_ENABLE, 0x1), 0, PICA_COMMAND_HEADER_SEQUENCE(REG_DEPTHMAP_SCALE, 0x7, 1), 0, 0,
     };
     f32 offset;
     f32 units;
@@ -118,7 +112,7 @@ DECOMP_ALWAYS_INLINE void PutRasterization(const res::ResMaterialData* pRasteriz
 }
 
 // (inline) the texture combiners with the constant colors of the material
-DECOMP_ALWAYS_INLINE void PutTextureCombiners(res::ResFragmentShaderData* pShader, const res::ResMaterialColorData& color)
+inline void PutTextureCombiners(res::ResFragmentShaderData* pShader, const res::ResMaterialColorData& color)
 {
     nn::gx::detail::s_pCommandBufferCurrent =
         FastWordCopyAsm_6(nn::gx::detail::s_pCommandBufferCurrent, pShader->bufferColorCommand);
@@ -169,7 +163,7 @@ DECOMP_ALWAYS_INLINE void PutTextureCombiners(res::ResFragmentShaderData* pShade
 }
 
 // (inline) the fragment operation: depth, stencil, blending, and the access to the buffers it needs
-DECOMP_ALWAYS_INLINE void PutFragmentOperation(res::ResMaterialData* pOperation)
+inline void PutFragmentOperation(res::ResMaterialData* pOperation)
 {
     u32* pCommand;
     bool isDepthTest = (pOperation->depthFlags & res::ResMaterialData::DEPTH_TEST) != 0;
@@ -181,9 +175,9 @@ DECOMP_ALWAYS_INLINE void PutFragmentOperation(res::ResMaterialData* pOperation)
 
     pCommand = nn::gx::detail::s_pCommandBufferCurrent;
     pCommand[0] = g_ColorWriteMask << 8 | isDepthWrite << 12;
-    pCommand[1] = Header(REG_DEPTH_COLOR_MASK, 0x2);
+    pCommand[1] = PICA_COMMAND_HEADER_MASK(REG_DEPTH_COLOR_MASK, 0x2);
     pCommand[2] = g_StencilWriteMask << 8;
-    pCommand[3] = Header(REG_STENCIL_TEST, 0x2);
+    pCommand[3] = PICA_COMMAND_HEADER_MASK(REG_STENCIL_TEST, 0x2);
     pCommand[4] = pOperation->depthCommand[0];
     pCommand[5] = pOperation->depthCommand[1];
     pCommand[6] = pOperation->depthCommand[2];
@@ -252,7 +246,7 @@ DECOMP_ALWAYS_INLINE void PutFragmentOperation(res::ResMaterialData* pOperation)
 // (inline) the parts of the material whose hash changed (or is 0) to the current command list;
 // getResource(material, part) is the resource of a part (Material::ResourceIndex)
 template <typename TGetResource>
-DECOMP_ALWAYS_INLINE void ActivateMaterial(RenderContext* pRenderContext, const Material* pMaterial, TGetResource getResource)
+inline void ActivateMaterial(RenderContext* pRenderContext, const Material* pMaterial, TGetResource getResource)
 {
     using namespace activation;
 
@@ -280,16 +274,16 @@ DECOMP_ALWAYS_INLINE void ActivateMaterial(RenderContext* pRenderContext, const 
     }
     u32* pCommand = nn::gx::detail::s_pCommandBufferCurrent;
     pCommand[0] = !isLighting;
-    pCommand[1] = Header(REG_LIGHTING_ENABLE1, 0x1);
+    pCommand[1] = PICA_COMMAND_HEADER_MASK(REG_LIGHTING_ENABLE1, 0x1);
     pCommand[2] = isLighting;
-    pCommand[3] = Header(REG_LIGHTING_ENABLE0, 0x1);
+    pCommand[3] = PICA_COMMAND_HEADER_MASK(REG_LIGHTING_ENABLE0, 0x1);
     nn::gx::detail::s_pCommandBufferCurrent = pCommand + 4;
 
     u32 shadingHash = pShading->shadingHash;
     if (hash.m_ShadingHash != shadingHash || shadingHash == 0 || isHemiSphereLightDirty) {
         u32 flags = pShading->flags;
         if (pProgram->m_ActiveDescription.ptr()->typeInfo & res::ResShaderProgramDescriptionData::TYPE_FLAG_HEMISPHERE_LIGHTING) {
-            if (environment.m_pHemiSphereLight != nullptr && (flags & res::ResMaterialData::FLAG_HEMISPHERE_LIGHTING)) {
+            if (environment.m_pHemiSphereLight != NULL && (flags & res::ResMaterialData::FLAG_HEMISPHERE_LIGHTING)) {
                 pProgram->m_VertexBoolUniformCommand[0] |= ShaderProgram::BOOL_HEMISPHERE_LIGHTING;
                 if (flags & res::ResMaterialData::FLAG_HEMISPHERE_OCCLUSION) {
                     pProgram->m_VertexBoolUniformCommand[0] |= ShaderProgram::BOOL_HEMISPHERE_OCCLUSION;
@@ -301,12 +295,12 @@ DECOMP_ALWAYS_INLINE void ActivateMaterial(RenderContext* pRenderContext, const 
             }
         }
         u32 fogMode = 0;
-        if ((flags & res::ResMaterialData::FLAG_FOG) && environment.m_pFog != nullptr) {
+        if ((flags & res::ResMaterialData::FLAG_FOG) && environment.m_pFog != NULL) {
             fogMode = FOG_MODE_FOG;
         }
         pCommand = nn::gx::detail::s_pCommandBufferCurrent;
         pCommand[0] = fogMode;
-        pCommand[1] = Header(REG_TEXENV_UPDATE_BUFFER, 0x1);
+        pCommand[1] = PICA_COMMAND_HEADER_MASK(REG_TEXENV_UPDATE_BUFFER, 0x1);
         nn::gx::detail::s_pCommandBufferCurrent = pCommand + 2;
         hash.m_ShadingHash = shadingHash;
     }
@@ -335,7 +329,7 @@ DECOMP_ALWAYS_INLINE void ActivateMaterial(RenderContext* pRenderContext, const 
         u32 units = 0;
         for (int i = 0; i < 3; ++i) {
             const res::ResPixelBasedTextureMapperData* pMapper = pMappers->textureMappers[i].To<res::ResPixelBasedTextureMapperData>();
-            if (pMapper != nullptr) {
+            if (pMapper != NULL) {
                 units |= 1 << i;
                 std::memcpy(nn::gx::detail::s_pCommandBufferCurrent, pMapper->commands, pMapper->commandSize);
                 nn::gx::detail::s_pCommandBufferCurrent += pMapper->commandSize / sizeof(u32);
@@ -343,7 +337,7 @@ DECOMP_ALWAYS_INLINE void ActivateMaterial(RenderContext* pRenderContext, const 
         }
         pCommand = nn::gx::detail::s_pCommandBufferCurrent;
         pCommand[0] = units | TEXUNIT_CONFIG_CLEAR_CACHE;
-        pCommand[1] = Header(REG_TEXUNIT_CONFIG, 0x5);
+        pCommand[1] = PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x5);
         nn::gx::detail::s_pCommandBufferCurrent = pCommand + 2;
         hash.m_TextureMappersHash = mappersHash;
     }
@@ -374,9 +368,9 @@ DECOMP_ALWAYS_INLINE void ActivateMaterial(RenderContext* pRenderContext, const 
                           ((flags & res::ResFragmentLightingData::FLAG_CONFIG_SAMPLERS) == 0 ? 7 : 0) << 20;
             pCommand = nn::gx::detail::s_pCommandBufferCurrent;
             pCommand[0] = config0;
-            pCommand[1] = Header(REG_LIGHTING_CONFIG0);
+            pCommand[1] = PICA_COMMAND_HEADER(REG_LIGHTING_CONFIG0);
             pCommand[2] = config1;
-            pCommand[3] = Header(REG_LIGHTING_CONFIG1, 0x4);
+            pCommand[3] = PICA_COMMAND_HEADER_MASK(REG_LIGHTING_CONFIG1, 0x4);
             nn::gx::detail::s_pCommandBufferCurrent = pCommand + 4;
 
             bool isGeometricFactor0 = (pLighting->flags & res::ResFragmentLightingData::FLAG_GEOMETRIC_FACTOR0) != 0;
@@ -399,7 +393,7 @@ DECOMP_ALWAYS_INLINE void ActivateMaterial(RenderContext* pRenderContext, const 
                 }
                 pCommand = nn::gx::detail::s_pCommandBufferCurrent;
                 pCommand[0] = lightConfig;
-                pCommand[1] = Header(REG_LIGHT0_CONFIG + REG_LIGHT_STRIDE * i, 0x1);
+                pCommand[1] = PICA_COMMAND_HEADER_MASK(REG_LIGHT0_CONFIG + REG_LIGHT_STRIDE * i, 0x1);
                 nn::gx::detail::s_pCommandBufferCurrent = pCommand + 2;
             }
         }
@@ -422,7 +416,7 @@ DECOMP_ALWAYS_INLINE void ActivateMaterial(RenderContext* pRenderContext, const 
     } else {
         isColorSent = false;
         const Material* pActive = pRenderContext->m_pActiveMaterial;
-        if (pActive != nullptr) {
+        if (pActive != NULL) {
             res::ResMaterial active = getResource(pActive, Material::RESOURCE_FRAGMENT_LIGHTING_TABLE);
             const res::ResFragmentShaderData* pActiveShader = active.ptr()->fragmentShader.To<res::ResFragmentShaderData>();
             isColorSent = isSpecular1Raw != ((pActiveShader->lighting.flags & res::ResFragmentLightingData::FLAG_CONFIG_SAMPLERS) != 0);

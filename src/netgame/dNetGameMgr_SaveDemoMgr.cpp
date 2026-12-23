@@ -9,11 +9,11 @@ namespace netgame {
 
 // the callbacks of the game for each player (the calls are gone in the original: armlink replaced them by
 // their single instruction; names are ours)
-DECOMP_ALWAYS_INLINE bool CanLeave(PlayerNo /* player */, const MachineBitTable* /* others */)
+inline bool CanLeave(PlayerNo /* player */, const MachineBitTable* /* others */)
 {
     return true;
 }
-DECOMP_ALWAYS_INLINE void OnEvent(PlayerNo /* player */, const MachineBitTable* /* others */)
+inline void OnEvent(PlayerNo /* player */, const MachineBitTable* /* others */)
 {
 }
 

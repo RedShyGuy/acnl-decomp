@@ -21,7 +21,7 @@ class Post
 {
 public:
     // the state of the mailbox (m_State; also the arguments of the Update* functions)
-    enum State : u8
+    enum State
     {
         STATE_NO_MAIL = 0,   // flag down
         STATE_NEW_MAIL = 1,  // flag up and blinking
@@ -60,9 +60,9 @@ public:
     // (the same code as IsOpened)
     bool IsOpenFinished(); // 0x0053254C
     // (inline; the modules call the copies) whether the model is built
-    DECOMP_EMIT_COPY bool IsBuilt() const { return m_Model.GetNode() != NULL; } // 0x0074914C
+    bool IsBuilt() const { return m_Model.GetNode() != NULL; } // 0x0074914C
     // whether no animation runs: full, lid closed or flag up
-    DECOMP_EMIT_COPY bool IsResting(); // 0x00749098
+    bool IsResting(); // 0x00749098
 
 private:
     // (inline) whether the skeletal animation is the open animation (same last frame)

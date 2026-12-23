@@ -1,10 +1,10 @@
 #include "sead/seadControllerBase.h"
 #include "sead/seadMathCalcCommon.h"
 
-#include <cfloat>
-#include <climits>
-#include <cmath>
-#include <cstring>
+#include <float.h>
+#include <limits.h>
+#include <math.h>
+#include <string.h>
 
 namespace sead {
 // (the static initializer sets both; GCC initializes them constantly)

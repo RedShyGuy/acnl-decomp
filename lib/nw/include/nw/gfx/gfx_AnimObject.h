@@ -24,7 +24,7 @@ public:
     };
 
     // (inline)
-    AnimObject(os::IAllocator* pAllocator, int animType) : GfxObject(pAllocator), m_pAnimGroup(nullptr), m_AnimType(animType) {}
+    AnimObject(os::IAllocator* pAllocator, int animType) : GfxObject(pAllocator), m_pAnimGroup(NULL), m_AnimType(animType) {}
 
     virtual const TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // slot 0x08
     // binds the object to the members of the group (RESULT_SUCCESS: all bound)
@@ -57,8 +57,8 @@ T* DynamicCast(AnimObject* pAnimObject)
             return static_cast<T*>(pAnimObject);
         }
         pTypeInfo = pTypeInfo->pParent;
-    } while (pTypeInfo != nullptr);
-    return nullptr;
+    } while (pTypeInfo != NULL);
+    return NULL;
 }
 } // namespace gfx
 } // namespace nw

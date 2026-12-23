@@ -1,6 +1,8 @@
 #include "nn/friends/CTR/detail/friends_Friends.h"
+#include "nn/friends/CTR/detail/detail_Api.h"
+#include "nn/os/os_CriticalSection.h"
 #include <string.h>
-#include "nn/os/os_ThreadLocalRegion.h"
+#include "nn/os/os_IpcCommand.h"
 #include "nn/svc/svc_Api.h"
 
 namespace nn {
@@ -29,25 +31,10 @@ const bit32 COMMAND_GET_SERVICE_LOCATOR_DATA = 0x002B0000;
 const bit32 COMMAND_SET_CLIENT_SDK_VERSION = 0x00320042;
 const bit32 COMMAND_GET_MY_APPROACH_CONTEXT = 0x00330000;
 const bit32 COMMAND_ADD_FRIEND_WITH_APPROACH = 0x00340046;
-
-// the translation descriptors (3dbrew "IPC")
-const bit32 DESCRIPTOR_PROCESS_ID = 0x20;
-const bit32 DESCRIPTOR_COPY_HANDLE = 0;
-
 // the sizes of the strings of the requests
 const size_t KEY_HASH_SIZE = 9;
 const size_t SERVICE_SIZE = 5;
 const size_t NAME_SIZE = 11 * sizeof(wchar_t);
-
-inline bit32 StaticBufferDescriptor(size_t size, s32 index)
-{
-    return (size << 14) | (index << 10) | 2;
-}
-
-inline void SetByte(bit32* word, u8 value)
-{
-    *reinterpret_cast<u8*>(word) = value;
-}
 
 inline nn::Result Send(bit32* command)
 {
@@ -58,52 +45,43 @@ inline nn::Result Send(bit32* command)
     return nn::Result(command[1]);
 }
 
-// a request whose reply goes into a buffer of the caller
-inline nn::Result SendWithReceiveBuffer(bit32* command, void* buffer, size_t size)
-{
-    bit32* staticBuffers = nn::os::detail::GetIpcStaticBuffers();
-    bit32 saved0 = staticBuffers[0];
-    bit32 saved1 = staticBuffers[1];
-    staticBuffers[0] = StaticBufferDescriptor(size, 0);
-    staticBuffers[1] = reinterpret_cast<uptr>(buffer);
-    nn::Result result = nn::svc::SendSyncRequest(s_Session);
-    staticBuffers[0] = saved0;
-    staticBuffers[1] = saved1;
-    if (result.IsFailure()) {
-        return result;
-    }
-    return nn::Result(command[1]);
-}
 } // namespace
 
 // 0x0097E8BC
 nn::Handle s_Session;
-// 0x0097E8B8
-nn::Handle s_SessionAdmin;
 
 // 0x0012BDE8 | fefates:bytes [tier B]
 nn::Result nn::friends::CTR::detail::Friends::GetMyPresence(nnfriendsMyPresence* pPresence)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_GET_MY_PRESENCE;
-    return SendWithReceiveBuffer(command, pPresence, sizeof(nnfriendsMyPresence));
+    nn::Result result;
+    {
+        nn::os::detail::IpcReceiveBuffers<1> receiveBuffers;
+        receiveBuffers.Set(0, pPresence, sizeof(nnfriendsMyPresence), index);
+        result = nn::svc::SendSyncRequest(s_Session);
+    }
+    if (result.IsFailure()) {
+        return result;
+    }
+    return nn::Result(command[1]);
 }
 
 // 0x0012BE38 | fefates:callgraph [tier C]
 nn::Result nn::friends::CTR::detail::Friends::GetFriendKeyList(nnfriendsFriendKey* pKeys, unsigned int* pCount, unsigned int offset, unsigned int size)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_GET_FRIEND_KEY_LIST;
-    command[1] = offset;
     command[2] = size;
-    bit32* staticBuffers = nn::os::detail::GetIpcStaticBuffers();
-    bit32 saved0 = staticBuffers[0];
-    bit32 saved1 = staticBuffers[1];
-    staticBuffers[0] = StaticBufferDescriptor(size * sizeof(nnfriendsFriendKey), 0);
-    staticBuffers[1] = reinterpret_cast<uptr>(pKeys);
-    nn::Result result = nn::svc::SendSyncRequest(s_Session);
-    staticBuffers[0] = saved0;
-    staticBuffers[1] = saved1;
+    command[1] = offset;
+    nn::Result result;
+    {
+        nn::os::detail::IpcReceiveBuffers<1> receiveBuffers;
+        receiveBuffers.Set(0, pKeys, size * sizeof(nnfriendsFriendKey), index);
+        result = nn::svc::SendSyncRequest(s_Session);
+    }
     if (result.IsFailure()) {
         return result;
     }
@@ -117,7 +95,7 @@ nn::Result nn::friends::CTR::detail::Friends::SetClientSdkVersion(u32 version)
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SET_CLIENT_SDK_VERSION;
     command[1] = version;
-    command[2] = DESCRIPTOR_PROCESS_ID;
+    nn::os::detail::SetIpcProcessId(&command[2]);
     return Send(command);
 }
 
@@ -147,9 +125,19 @@ nn::Result nn::friends::CTR::detail::Friends::HasLoggedIn(bool* pHasLoggedIn)
 nn::Result nn::friends::CTR::detail::Friends::GetMyPassword(char* pPassword, size_t size)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_GET_MY_PASSWORD;
     command[1] = size;
-    return SendWithReceiveBuffer(command, pPassword, size);
+    nn::Result result;
+    {
+        nn::os::detail::IpcReceiveBuffers<1> receiveBuffers;
+        receiveBuffers.Set(0, pPassword, size, index);
+        result = nn::svc::SendSyncRequest(s_Session);
+    }
+    if (result.IsFailure()) {
+        return result;
+    }
+    return nn::Result(command[1]);
 }
 
 // 0x0048B340 | fefates:bytes [tier B]
@@ -161,7 +149,7 @@ nn::Result nn::friends::CTR::detail::Friends::GetMyFriendKey(nnfriendsFriendKey*
     if (result.IsFailure()) {
         return result;
     }
-    *pKey = *reinterpret_cast<nnfriendsFriendKey*>(&command[2]);
+    *pKey = nn::os::detail::GetIpcParameter<nnfriendsFriendKey>(&command[2]);
     return nn::Result(command[1]);
 }
 
@@ -199,16 +187,15 @@ nn::Result nn::friends::CTR::detail::Friends::GetEventNotification(nn::friends::
                                                                     unsigned int* pCount)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_GET_EVENT_NOTIFICATION;
     command[1] = count;
-    bit32* staticBuffers = nn::os::detail::GetIpcStaticBuffers();
-    bit32 saved0 = staticBuffers[0];
-    bit32 saved1 = staticBuffers[1];
-    staticBuffers[0] = StaticBufferDescriptor(count * sizeof(nn::friends::CTR::EventNotification), 0);
-    staticBuffers[1] = reinterpret_cast<uptr>(pEvents);
-    nn::Result result = nn::svc::SendSyncRequest(s_Session);
-    staticBuffers[0] = saved0;
-    staticBuffers[1] = saved1;
+    nn::Result result;
+    {
+        nn::os::detail::IpcReceiveBuffers<1> receiveBuffers;
+        receiveBuffers.Set(0, pEvents, count * sizeof(nn::friends::CTR::EventNotification), index);
+        result = nn::svc::SendSyncRequest(s_Session);
+    }
     if (result.IsFailure()) {
         return result;
     }
@@ -221,8 +208,18 @@ nn::Result nn::friends::CTR::detail::Friends::GetEventNotification(nn::friends::
 nn::Result nn::friends::CTR::detail::Friends::GetMyApproachContext(nn::friends::CTR::ApproachContext* pContext)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_GET_MY_APPROACH_CONTEXT;
-    return SendWithReceiveBuffer(command, pContext, sizeof(nn::friends::CTR::ApproachContext));
+    nn::Result result;
+    {
+        nn::os::detail::IpcReceiveBuffers<1> receiveBuffers;
+        receiveBuffers.Set(0, pContext, sizeof(nn::friends::CTR::ApproachContext), index);
+        result = nn::svc::SendSyncRequest(s_Session);
+    }
+    if (result.IsFailure()) {
+        return result;
+    }
+    return nn::Result(command[1]);
 }
 
 // 0x0048B4E8 (name after 3dbrew)
@@ -230,14 +227,12 @@ nn::Result nn::friends::CTR::detail::Friends::AddFriendWithApproach(nn::Handle e
                                                                      u32 screenNameLength)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_ADD_FRIEND_WITH_APPROACH;
-    command[3] = event.GetPrintableBits();
-    command[4] = StaticBufferDescriptor(sizeof(nn::friends::CTR::ApproachContext), 3);
-    command[5] = reinterpret_cast<uptr>(pContext);
     command[1] = screenNameLength;
-    command[2] = DESCRIPTOR_COPY_HANDLE;
-    command[6] = StaticBufferDescriptor(screenNameLength * sizeof(u16), 4);
-    command[7] = reinterpret_cast<uptr>(pScreenName);
+    nn::os::detail::SetIpcCopyHandle(&command[2], event, index);
+    nn::os::detail::SetIpcStaticBuffer(&command[4], pContext, sizeof(nn::friends::CTR::ApproachContext), 3);
+    nn::os::detail::SetIpcStaticBuffer(&command[6], pScreenName, screenNameLength * sizeof(u16), 4);
     return Send(command);
 }
 
@@ -253,8 +248,18 @@ nn::Result nn::friends::CTR::detail::Friends::GetLastResponseResult()
 nn::Result nn::friends::CTR::detail::Friends::GetServiceLocatorData(nnfriesndsServiceLocatorData* pData)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_GET_SERVICE_LOCATOR_DATA;
-    return SendWithReceiveBuffer(command, pData, sizeof(nnfriesndsServiceLocatorData));
+    nn::Result result;
+    {
+        nn::os::detail::IpcReceiveBuffers<1> receiveBuffers;
+        receiveBuffers.Set(0, pData, sizeof(nnfriesndsServiceLocatorData), index);
+        result = nn::svc::SendSyncRequest(s_Session);
+    }
+    if (result.IsFailure()) {
+        return result;
+    }
+    return nn::Result(command[1]);
 }
 
 // 0x0048B5CC | fefates:bytes [tier B]
@@ -262,15 +267,15 @@ nn::Result nn::friends::CTR::detail::Friends::RequestServiceLocator(nn::Handle e
                                                                      unsigned char a, unsigned char b)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_REQUEST_SERVICE_LOCATOR;
     command[1] = serverId;
     memcpy(&command[2], pKeyHash, KEY_HASH_SIZE);
     memcpy(&command[5], pService, SERVICE_SIZE);
-    SetByte(&command[7], a);
-    SetByte(&command[8], b);
-    command[9] = DESCRIPTOR_PROCESS_ID;
-    command[12] = event.GetPrintableBits();
-    command[11] = DESCRIPTOR_COPY_HANDLE;
+    nn::os::detail::SetIpcParameter(&command[7], a);
+    nn::os::detail::SetIpcParameter(&command[8], b);
+    nn::os::detail::SetIpcProcessId(&command[9]);
+    nn::os::detail::SetIpcCopyHandle(&command[11], event, index);
     return Send(command);
 }
 
@@ -278,8 +283,18 @@ nn::Result nn::friends::CTR::detail::Friends::RequestServiceLocator(nn::Handle e
 nn::Result nn::friends::CTR::detail::Friends::GetGameAuthenticationData(nnfriesndsGameAuthenticationData* pData)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_GET_GAME_AUTHENTICATION_DATA;
-    return SendWithReceiveBuffer(command, pData, sizeof(nnfriesndsGameAuthenticationData));
+    nn::Result result;
+    {
+        nn::os::detail::IpcReceiveBuffers<1> receiveBuffers;
+        receiveBuffers.Set(0, pData, sizeof(nnfriesndsGameAuthenticationData), index);
+        result = nn::svc::SendSyncRequest(s_Session);
+    }
+    if (result.IsFailure()) {
+        return result;
+    }
+    return nn::Result(command[1]);
 }
 
 // 0x0048B6A0 | fefates:bytes [tier B]
@@ -287,14 +302,14 @@ nn::Result nn::friends::CTR::detail::Friends::RequestGameAuthentication(nn::Hand
                                                                          unsigned char b)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_REQUEST_GAME_AUTHENTICATION;
     command[1] = serverId;
     memcpy(&command[2], pName, NAME_SIZE);
-    SetByte(&command[8], a);
-    SetByte(&command[9], b);
-    command[13] = event.GetPrintableBits();
-    command[10] = DESCRIPTOR_PROCESS_ID;
-    command[12] = DESCRIPTOR_COPY_HANDLE;
+    nn::os::detail::SetIpcParameter(&command[8], a);
+    nn::os::detail::SetIpcParameter(&command[9], b);
+    nn::os::detail::SetIpcProcessId(&command[10]);
+    nn::os::detail::SetIpcCopyHandle(&command[12], event, index);
     return Send(command);
 }
 
@@ -303,20 +318,29 @@ nn::Result nn::friends::CTR::detail::Friends::UnscrambleLocalFriendCode(u64* pFr
                                                                          unsigned int count)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_UNSCRAMBLE_LOCAL_FRIEND_CODE;
-    command[3] = reinterpret_cast<uptr>(pScrambled);
     command[1] = count;
-    command[2] = StaticBufferDescriptor(count * sizeof(nn::friends::CTR::ScrambledFriendCode), 1);
-    return SendWithReceiveBuffer(command, pFriendCodes, count * sizeof(u64));
+    nn::os::detail::SetIpcStaticBuffer(&command[2], pScrambled, count * sizeof(nn::friends::CTR::ScrambledFriendCode), 1);
+    nn::Result result;
+    {
+        nn::os::detail::IpcReceiveBuffers<1> receiveBuffers;
+        receiveBuffers.Set(0, pFriendCodes, count * sizeof(u64), index);
+        result = nn::svc::SendSyncRequest(s_Session);
+    }
+    if (result.IsFailure()) {
+        return result;
+    }
+    return nn::Result(command[1]);
 }
 
 // 0x0048B7A4 | fefates:bytes [tier B]
 nn::Result nn::friends::CTR::detail::Friends::Login(nn::Handle event)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
-    command[2] = event.GetPrintableBits();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_LOGIN;
-    command[1] = DESCRIPTOR_COPY_HANDLE;
+    nn::os::detail::SetIpcCopyHandle(&command[1], event, index);
     return Send(command);
 }
 
@@ -327,7 +351,6 @@ nn::Result nn::friends::CTR::detail::Friends::Logout()
     command[0] = COMMAND_LOGOUT;
     return Send(command);
 }
-
 } // namespace detail
 } // namespace CTR
 } // namespace friends

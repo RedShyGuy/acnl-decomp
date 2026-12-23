@@ -5,7 +5,7 @@
 #include "nn/nex/nex_PacketOut.h"
 
 #include <algorithm>
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {
@@ -19,17 +19,6 @@ inline bool AppendLittleEndian(Buffer* pBuffer, T value)
         bytes[i] = static_cast<u8>(value >> (i * 8));
     }
     return pBuffer->AppendData(bytes, sizeof(T), static_cast<unsigned>(-1));
-}
-
-// skips size bytes of the stream (when there are that many)
-inline bool Skip(ByteStream* pStream, u32 size)
-{
-    u32 position = pStream->m_Position + size;
-    if (position > pStream->m_pBuffer->m_ContentSize) {
-        return false;
-    }
-    pStream->m_Position = position;
-    return true;
 }
 
 // a is a == b or after b (the time stamps wrap around)
@@ -137,7 +126,7 @@ bool nn::nex::RelayMessage::UnpackPing(nn::nex::PacketIn* pPacket)
         return false;
     }
     header.m_Unknown0x1D = value0x1D;
-    if (!Skip(&stream, 2)) {
+    if (!stream.Skip(2)) {
         return false;
     }
     u32 value0x20;
@@ -160,7 +149,7 @@ void nn::nex::RelayMessage::CalcSignature(nn::nex::SignatureBytes* pSignature, n
     MD5 md5;
     md5.Update(pKey, keySize);
     md5.Update(pHeader, SIGNED_HEADER_SIZE);
-    if (pPayload != nullptr && payloadSize != 0) {
+    if (pPayload != NULL && payloadSize != 0) {
         if (type != TYPE_DATA) {
             md5.Update(pPayload, payloadSize);
         } else {
@@ -269,9 +258,9 @@ bool nn::nex::RelayMessage::UnpackWithoutValidation(nn::nex::ByteStream* pStream
                                              size, static_cast<unsigned>(-1))) {
             return false;
         }
-        Skip(pStream, payloadSize);
+        pStream->Skip(payloadSize);
     }
-    if (pSize != nullptr) {
+    if (pSize != NULL) {
         *pSize = pBuffer->m_ContentSize;
     }
     return true;
@@ -304,18 +293,18 @@ bool nn::nex::RelayMessage::Pack(nn::nex::PacketOut* pPacket, nn::nex::ByteStrea
     signature.m_Size = 0;
     Buffer* pPayload = pPacket->m_pPayload;
     Buffer* pBuffer = pStream->m_pBuffer;
-    if (pPayload != nullptr) {
+    if (pPayload != NULL) {
         CalcSignature(&signature, static_cast<RelayType>(header.m_TypeFlags & Packet::TYPE_MASK), pKey, keySize,
                       pBuffer->m_pData + pBuffer->m_HeaderSize, pPayload->m_pData + pPayload->m_HeaderSize, pPayload->m_ContentSize);
     } else {
         CalcSignature(&signature, static_cast<RelayType>(header.m_TypeFlags & Packet::TYPE_MASK), pKey, keySize,
-                      pBuffer->m_pData + pBuffer->m_HeaderSize, nullptr, 0);
+                      pBuffer->m_pData + pBuffer->m_HeaderSize, NULL, 0);
     }
     if (!pStream->m_pBuffer->AppendData(signature.m_Data, signature.m_Size, static_cast<unsigned>(-1))) {
         return false;
     }
     pPayload = pPacket->m_pPayload;
-    if (pPayload != nullptr) {
+    if (pPayload != NULL) {
         pStream->m_pBuffer->AppendData(pPayload->m_pData + pPayload->m_HeaderSize, pPayload->m_ContentSize, static_cast<unsigned>(-1));
     }
     return true;
@@ -326,7 +315,7 @@ bool nn::nex::RelayMessage::PackPing(nn::nex::PacketOut* pPacket)
 {
     // makes room for the ping data before the payload
     Buffer* pPayload = pPacket->m_pPayload;
-    if (pPayload != nullptr && pPayload->m_ContentSize != 0) {
+    if (pPayload != NULL && pPayload->m_ContentSize != 0) {
         if (pPayload->m_HeaderSize == PING_SIZE) {
             pPayload->SetHeaderSize(0);
         } else {
@@ -334,7 +323,7 @@ bool nn::nex::RelayMessage::PackPing(nn::nex::PacketOut* pPacket)
             pBuffer->m_ContentSize = PING_SIZE;
             pBuffer->AppendData(pPacket->m_pPayload->m_pData + pPacket->m_pPayload->m_HeaderSize, pPacket->m_pPayload->m_ContentSize,
                                 static_cast<unsigned>(-1));
-            if (pPacket->m_pPayload != nullptr) {
+            if (pPacket->m_pPayload != NULL) {
                 pPacket->m_pPayload->ReleaseRef();
             }
             pPacket->m_pPayload = pBuffer;
@@ -342,7 +331,7 @@ bool nn::nex::RelayMessage::PackPing(nn::nex::PacketOut* pPacket)
     } else {
         Buffer* pBuffer = new Buffer(PING_SIZE);
         pBuffer->m_ContentSize = PING_SIZE;
-        if (pPacket->m_pPayload != nullptr) {
+        if (pPacket->m_pPayload != NULL) {
             pPacket->m_pPayload->ReleaseRef();
         }
         pPacket->m_pPayload = pBuffer;

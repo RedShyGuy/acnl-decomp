@@ -35,7 +35,7 @@ public:
     // 0..maxLayer / with both (NULL on failure; the field is finalized, not freed)
     static Field* CreateBase(sead::Heap* heap, s32 width, s32 height); // 0x0020255C
     static Field* CreateWithGrass(sead::Heap* heap, s32 width, s32 height); // 0x00202B78
-    DECOMP_NOINLINE static Field* CreateWithFg(sead::Heap* heap, s32 width, s32 height, u32 maxLayer); // 0x00202CA0
+    static Field* CreateWithFg(sead::Heap* heap, s32 width, s32 height, u32 maxLayer); // 0x00202CA0
     static Field* CreateWithFgAndGrass(sead::Heap* heap, s32 width, s32 height, u32 maxLayer); // 0x0020372C
 
     // a random acre of the kind (one of the first 7 acres of that kind)

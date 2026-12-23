@@ -3,7 +3,7 @@
 namespace nw {
 namespace gfx {
 // 0x00976050
-const TypeInfo nw::gfx::AnimObject::s_TypeInfo(nullptr);
+const TypeInfo nw::gfx::AnimObject::s_TypeInfo(NULL);
 
 // sets s_TypeInfo
 // 0x00798D50 (static initializer)

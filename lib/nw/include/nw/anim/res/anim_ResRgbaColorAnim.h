@@ -10,7 +10,7 @@ class ResRgbaColorAnim : public ResMemberAnim
 {
 public:
     // (inline)
-    explicit ResRgbaColorAnim(const void* pData = nullptr) : ResMemberAnim(pData) {}
+    explicit ResRgbaColorAnim(const void* pData = NULL) : ResMemberAnim(pData) {}
     const ResRgbaColorAnimData* ptr() const { return reinterpret_cast<const ResRgbaColorAnimData*>(m_pData); }
 
     // writes the animated components at the frame to the target; returns result with their bits

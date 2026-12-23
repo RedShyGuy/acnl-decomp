@@ -28,18 +28,12 @@ const u32 ADDRESS_WIDE_TEXT_SIZE = 128;
 // the address family of InetNtoP
 const s32 FAMILY_INET = 2;
 
-// (inline) the root transport of the network (null if there is none)
-inline RootTransport* GetRootTransport()
-{
-    Network* pNetwork = Network::GetInstance();
-    return pNetwork != nullptr ? pNetwork->m_pRootTransport : nullptr;
-}
 } // namespace
 
 // 0x00393800 | fefates:bytes-fuzzy [tier B]
 bool nn::nex::JobResolveRelayInfo::SetRelayAddress()
 {
-    if (Network::GetInstance() == nullptr || GetRootTransport() == nullptr) {
+    if (Network::GetInstance() == NULL || RootTransport::GetInstance() == NULL) {
         return false;
     }
     switch (static_cast<u8>(m_AddressType)) {
@@ -50,7 +44,7 @@ bool nn::nex::JobResolveRelayInfo::SetRelayAddress()
         NATTraversalEngine* pEngine = Network::GetInstance()->m_pNATTraversalEngine;
         char text[ADDRESS_TEXT_SIZE];
         wchar_t wideText[ADDRESS_WIDE_TEXT_SIZE];
-        nn::socket::InetNtoP(FAMILY_INET, &GetRootTransport()->m_RelayAddress.m_SockAddr.m_Address, text, ADDRESS_TEXT_SIZE);
+        nn::socket::InetNtoP(FAMILY_INET, &RootTransport::GetInstance()->m_RelayAddress.m_SockAddr.m_Address, text, ADDRESS_TEXT_SIZE);
         StringConversion::Char8_2T(text, wideText, ADDRESS_WIDE_TEXT_SIZE);
         pEngine->m_RelayHost = String(wideText);
         break;
@@ -70,7 +64,7 @@ bool nn::nex::JobResolveRelayInfo::SetRelayAddress()
 // 0x00393950 | fefates:bytes-fuzzy [tier B]
 void nn::nex::JobResolveRelayInfo::ResolvedRelayInfo()
 {
-    if (Network::GetInstance() == nullptr || GetRootTransport() == nullptr) {
+    if (Network::GetInstance() == NULL || RootTransport::GetInstance() == NULL) {
         return;
     }
     switch (static_cast<s8>(m_Result)) {
@@ -83,7 +77,7 @@ void nn::nex::JobResolveRelayInfo::ResolvedRelayInfo()
         if (!SetRelayAddress()) {
             return;
         }
-        u8 mapping = GetRootTransport()->GetNATProperties().GetNATMappingInline();
+        u8 mapping = RootTransport::GetInstance()->GetNATProperties().GetNATMapping();
         if (mapping != NAT_MAPPING_DEPENDENT) {
             Network::GetInstance()->m_pNATTraversalEngine->m_UsesRelay = true;
         }
@@ -103,9 +97,9 @@ void nn::nex::JobResolveRelayInfo::ResolvedRelayInfo()
     RelayMessage* pMessage = Network::GetInstance()->m_MessageSelector.m_pRelayMessage;
     pMessage->m_BaseTimeStamp = m_ServerTime.ToEpochTime();
     pMessage->m_BaseTime = SystemClock::GetTime();
-    GetRootTransport()->GetRelay()->m_pStream->m_Unknown0x40 = m_RelayId;
-    NATProperties properties = GetRootTransport()->GetNATProperties();
-    if (properties.GetNATMappingInline() == NAT_MAPPING_DEPENDENT && properties.m_PortIncrement != PORT_INCREMENT_SEQUENTIAL) {
+    RootTransport::GetInstance()->GetRelay()->m_pStream->m_Unknown0x40 = m_RelayId;
+    NATProperties properties = RootTransport::GetInstance()->GetNATProperties();
+    if (properties.GetNATMapping() == NAT_MAPPING_DEPENDENT && properties.m_PortIncrement != PORT_INCREMENT_SEQUENTIAL) {
         Network::GetInstance()->m_pNATTraversalEngine->m_UsesRelay = true;
     }
     ConnectivityManager::SetRelayPublicAddress();
@@ -114,10 +108,10 @@ void nn::nex::JobResolveRelayInfo::ResolvedRelayInfo()
 // 0x00393B34 | fefates:callgraph [tier C]
 void nn::nex::JobResolveRelayInfo::FailResolvedRelayInfo()
 {
-    if (GetRootTransport() == nullptr) {
+    if (RootTransport::GetInstance() == NULL) {
         return;
     }
-    GetRootTransport()->GetRelay()->EnableRelay(false);
+    RootTransport::GetInstance()->GetRelay()->EnableRelay(false);
 }
 
 } // namespace nex

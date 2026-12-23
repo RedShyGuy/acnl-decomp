@@ -9,23 +9,6 @@
 #include "nn/nex/nex_Variant.h"
 #include "nn/nex/nex_qMap.h"
 
-namespace __rw {
-// (the original calls this instance out of line; defined in nex__DDL_MatchmakeParam.cpp)
-template <>
-DECOMP_NOINLINE __rb_tree<nn::nex::String, std::pair<const nn::nex::String, nn::nex::Variant>, __select1st<std::pair<const nn::nex::String, nn::nex::Variant>, nn::nex::String>, std::less<nn::nex::String>, nn::nex::MemAllocator<std::pair<const nn::nex::String, nn::nex::Variant> > >::iterator __rb_tree<nn::nex::String, std::pair<const nn::nex::String, nn::nex::Variant>, __select1st<std::pair<const nn::nex::String, nn::nex::Variant>, nn::nex::String>, std::less<nn::nex::String>, nn::nex::MemAllocator<std::pair<const nn::nex::String, nn::nex::Variant> > >::erase(iterator first, iterator last);
-template <>
-DECOMP_NOINLINE __rb_tree<nn::nex::String, std::pair<const nn::nex::String, nn::nex::Variant>, __select1st<std::pair<const nn::nex::String, nn::nex::Variant>, nn::nex::String>, std::less<nn::nex::String>, nn::nex::MemAllocator<std::pair<const nn::nex::String, nn::nex::Variant> > >::Node* __rb_tree<nn::nex::String, std::pair<const nn::nex::String, nn::nex::Variant>, __select1st<std::pair<const nn::nex::String, nn::nex::Variant>, nn::nex::String>, std::less<nn::nex::String>, nn::nex::MemAllocator<std::pair<const nn::nex::String, nn::nex::Variant> > >::_C_get_link();
-} // namespace __rw
-
-namespace std {
-// (inline with the body of IndexInline)
-template <>
-inline nn::nex::Variant& map<nn::nex::String, nn::nex::Variant, less<nn::nex::String>, nn::nex::MemAllocator<pair<const nn::nex::String, nn::nex::Variant> > >::operator[](const nn::nex::String& key)
-{
-    return IndexInline(key);
-}
-} // namespace std
-
 namespace nn {
 namespace nex {
 // The DDL part of MatchmakeParam (MatchmakeExtension): parameters of a matchmake session by their
@@ -37,8 +20,8 @@ class _DDL_MatchmakeParam : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_MatchmakeParam() : m_StructureVersion(0) {}
-    virtual ~_DDL_MatchmakeParam(); // 0x003951A0 slot 0x00 | fefates:bytes
-    // 0x00395190 slot 0x04 (deleting dtor)
+    // 0x00395190 (deleting dtor)
+    virtual ~_DDL_MatchmakeParam() {} // 0x003951A0 slot 0x00 | fefates:bytes
 
     static void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_MatchmakeParam& data); // 0x00394D18 | fefates:bytes [tier B]
     static void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_MatchmakeParam* pData); // 0x00394E64 | fefates:bytes [tier B]

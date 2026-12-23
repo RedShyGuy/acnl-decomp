@@ -32,7 +32,7 @@ public:
 
 private:
     // index of the heap of a module
-    DECOMP_NOINLINE static u8 convert(nn::pia::ModuleType module); // 0x00426AE4 | fefates:callgraph [tier C]
+    static u8 convert(nn::pia::ModuleType module); // 0x00426AE4 | fefates:callgraph [tier C]
 
     static bool s_IsInitialized; // 0x0097E3C8
     static u8 s_CurrentHeapIndex; // 0x0097E3C9

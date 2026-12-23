@@ -28,9 +28,9 @@ public:
     virtual oml::framework::Result Finalize(); // 0x00325338 slot 0x18 | slot vf_0x18 of oml::framework::Process
     virtual oml::framework::Result Calc(); // 0x003252E0 slot 0x24 | slot vf_0x24 of oml::framework::Process
     virtual oml::framework::Result Draw(); // 0x003251F0 slot 0x30 | slot vf_0x30 of oml::framework::Process
-    bool IsEnabled() override; // 0x0072582C slot 0x40
-    void SetEnabled(bool isEnabled) override; // 0x00325358 slot 0x44
-    const char* GetName() override; // 0x00325328 slot 0x48
+    bool IsEnabled(); // 0x0072582C slot 0x40
+    void SetEnabled(bool isEnabled); // 0x00325358 slot 0x44
+    const char* GetName(); // 0x00325328 slot 0x48
     // (empty)
     virtual void ApplyParam(); // 0x003251EC slot 0x4C
 

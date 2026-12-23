@@ -14,11 +14,11 @@ class _DDL_DataStoreRateObjectParam : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_DataStoreRateObjectParam() : m_StructureVersion(0) {}
-    virtual ~_DDL_DataStoreRateObjectParam(); // 0x003C1B70 slot 0x00
-    // 0x003C1B6C slot 0x04 (deleting dtor)
+    // 0x003C1B6C (deleting dtor)
+    virtual ~_DDL_DataStoreRateObjectParam() {} // 0x003C1B70 slot 0x00
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreRateObjectParam& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreRateObjectParam& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
@@ -32,7 +32,7 @@ public:
         }
     }
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreRateObjectParam* pData)
+    static inline void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreRateObjectParam* pData)
     {
         pData->m_StructureVersion = 0;
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;

@@ -10,7 +10,7 @@ namespace fgobj {
 struct PlaceRequest;
 
 // what happens to a tree when it is shaken (libgarden)
-enum TreeShakeType : u8
+enum TreeShakeType
 {
     TREE_SHAKE_TYPE_NONE,
     TREE_SHAKE_TYPE_FRUIT,
@@ -46,11 +46,11 @@ struct Packet {
         TYPE_NONE, // (the constructor)
     };
 
-    DECOMP_NOINLINE Packet(); // 0x005A1134 | libgarden [tier A]
+    Packet(); // 0x005A1134 | libgarden [tier A]
     // the packet of a request of this console (libgarden)
-    DECOMP_NOINLINE void Assign(const PlaceRequest& request, Type type = HANDLE_REQUEST); // 0x005A02B0
-    DECOMP_EMIT_COPY ~Packet() {} // 0x005A119C (only the members are destroyed)
-    DECOMP_NOINLINE void Process(); // 0x0059FFC0 | libgarden [tier A]
+    void Assign(const PlaceRequest& request, Type type = HANDLE_REQUEST); // 0x005A02B0
+    ~Packet() {} // 0x005A119C (only the members are destroyed)
+    void Process(); // 0x0059FFC0 | libgarden [tier A]
     // a packet that places item at x, y of stage (PLACE_TYPE_FALL_ITEM from this console)
     void SetFallItem(const SvFgName* item, u8 x, u8 y, stage::Name stage); // 0x005A0204
     // processed here (single player or as player 0: PLACE / PLACE_AND_SEND), else sent (PLACE_AND_SEND)
@@ -70,13 +70,13 @@ struct Packet {
     }
     // (names are ours) the host handles a request: the unit is locked and the change placed (with the objects that fall out
     // of a shaken tree), the answer REQUEST_SUCCEEDED or REQUEST_FAILED goes back to the player
-    DECOMP_NOINLINE void HandleRequest(); // 0x005A0364
+    void HandleRequest(); // 0x005A0364
     // whether the field object at the unit fits the request (replace and the conditions of the type)
-    DECOMP_NOINLINE bool CanPlace() const; // 0x005A0EF8
+    bool CanPlace() const; // 0x005A0EF8
     // the item, bells, egg or beehive of a shaken tree falls onto a free unit around it (libgarden: ProcessShakeItemTree)
-    DECOMP_NOINLINE void ProcessShakeItemTree(); // 0x005A050C
+    void ProcessShakeItemTree(); // 0x005A050C
     // the fruits (three, two of a palm) of a shaken tree fall onto free units around it
-    DECOMP_NOINLINE void ProcessShakeFruitTree(); // 0x005A0AA0
+    void ProcessShakeFruitTree(); // 0x005A0AA0
 
     /* 0x00 */ SvFgName replace;
     /* 0x04 */ SvFgName fg1;

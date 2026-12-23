@@ -13,7 +13,7 @@ class PluginObject : public ::nn::nex::RootObject
 {
 public:
     // (inline)
-    PluginObject() : m_pPlugin(nullptr) {}
+    PluginObject() : m_pPlugin(NULL) {}
 
     Plugin* m_pPlugin; // 0x04 (that created it; after the vptr of the derived class)
 };

@@ -53,13 +53,13 @@ public:
     // the letter of the slot is set and its icon updated
     void SetMail(u32 slot, SvMail* mail); // 0x00274978
     // (inline copy) whether the slot is a letter
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsLetterSlot(u32 slot) const // 0x007198E8
+    bool IsLetterSlot(u32 slot) const // 0x007198E8
     {
         return m_FirstSlot <= slot && slot < m_FirstSlot + LETTER_NUM;
     }
     // (inline copies) the index of the letter of the slot; the back button was chosen
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u32 GetLetterIndex(u32 slot) const { return slot - m_FirstSlot; } // 0x00719914
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsBackDecided() const { return m_Button.GetDecidedIndex() == 0; } // 0x00719928
+    u32 GetLetterIndex(u32 slot) const { return slot - m_FirstSlot; } // 0x00719914
+    bool IsBackDecided() const { return m_Button.GetDecidedIndex() == 0; } // 0x00719928
     // the OK button is disabled (or not; armlink moved it in front of ControlButtonBase::SetButtonDisabled, into which
     // it falls)
     void SetOkDisabled(bool disabled); // 0x002CD228

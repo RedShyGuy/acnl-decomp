@@ -20,10 +20,10 @@ public:
     BsMenuAtm() {}
     // 0x006D1E10 (deleting dtor)
     virtual ~BsMenuAtm(); // 0x006D1E20 slot 0x00
-    oml::framework::Result Initialize() override; // 0x006D1B18 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x006D1DD0 slot 0x18
-    oml::framework::Result Calc() override; // 0x006D1CE4 slot 0x24
-    oml::framework::Result Draw() override; // 0x006D1AE8 slot 0x30
+    oml::framework::Result Initialize(); // 0x006D1B18 slot 0x0C
+    oml::framework::Result Finalize(); // 0x006D1DD0 slot 0x18
+    oml::framework::Result Calc(); // 0x006D1CE4 slot 0x24
+    oml::framework::Result Draw(); // 0x006D1AE8 slot 0x30
 
 private:
     // the states (names from the table)

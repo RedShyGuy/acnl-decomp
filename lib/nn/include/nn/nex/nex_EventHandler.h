@@ -28,7 +28,7 @@ public:
     class Flags
     {
     public:
-        Flags() : m_pFlags(nullptr) {}
+        Flags() : m_pFlags(NULL) {}
 
         Flag* m_pFlags;
     };
@@ -50,7 +50,7 @@ public:
     {
         ScopedCS lock(m_Lock);
         m_pFlags->m_pFlags[GetEventIndex(pEvent)].m_IsSet = false;
-        m_ppEvents[GetEventIndex(pEvent)] = nullptr;
+        m_ppEvents[GetEventIndex(pEvent)] = NULL;
         delete pEvent;
     }
 

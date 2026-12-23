@@ -43,6 +43,6 @@ bool PlaceHutPair(const Vector2i& block, u8 first, u8 second, sead::Random* rand
 
 // the blocks of the placements (copies of the constructor)
 template <>
-DECOMP_NOINLINE sead::FixedObjArray<Vector2i, 20>::FixedObjArray();
+sead::FixedObjArray<Vector2i, 20>::FixedObjArray();
 template <>
-DECOMP_NOINLINE sead::FixedObjArray<Vector2i, 256>::FixedObjArray();
+sead::FixedObjArray<Vector2i, 256>::FixedObjArray();

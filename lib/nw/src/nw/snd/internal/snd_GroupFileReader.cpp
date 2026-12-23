@@ -12,7 +12,7 @@ const u32 BLOCK_HEADER_SIZE = 8;
 
 // 0x0013BB9C | nintendogs:bytes [tier A]
 nw::snd::internal::GroupFileReader::GroupFileReader(const void* pGroupFile)
-    : m_pInfoBlockBody(nullptr), m_pFileBlockBody(nullptr), m_pInfoExBlockBody(nullptr)
+    : m_pInfoBlockBody(NULL), m_pFileBlockBody(NULL), m_pInfoExBlockBody(NULL)
 {
     const GroupFile::FileHeader* pHeader = static_cast<const GroupFile::FileHeader*>(pGroupFile);
     if (pHeader->signature != GroupFile::SIGNATURE_FILE) {
@@ -24,12 +24,12 @@ nw::snd::internal::GroupFileReader::GroupFileReader(const void* pGroupFile)
     const void* pInfoBlock = pHeader->GetInfoBlock();
     const void* pFileBlock = pHeader->GetFileBlock();
     const void* pInfoExBlock = pHeader->GetInfoExBlock();
-    if (pInfoBlock == nullptr || pFileBlock == nullptr) {
+    if (pInfoBlock == NULL || pFileBlock == NULL) {
         return;
     }
     m_pInfoBlockBody = reinterpret_cast<const BinaryReferenceTable*>(static_cast<const u8*>(pInfoBlock) + BLOCK_HEADER_SIZE);
     m_pFileBlockBody = static_cast<const u8*>(pFileBlock) + BLOCK_HEADER_SIZE;
-    if (pInfoExBlock != nullptr) {
+    if (pInfoExBlock != NULL) {
         m_pInfoExBlockBody = reinterpret_cast<const BinaryReferenceTable*>(static_cast<const u8*>(pInfoExBlock) + BLOCK_HEADER_SIZE);
     }
 }
@@ -37,7 +37,7 @@ nw::snd::internal::GroupFileReader::GroupFileReader(const void* pGroupFile)
 // 0x0013D3A8 | nintendogs:callseq-callee [tier A]
 u32 nw::snd::internal::GroupFileReader::GetGroupItemExCount() const
 {
-    if (m_pInfoExBlockBody == nullptr) {
+    if (m_pInfoExBlockBody == NULL) {
         return 0;
     }
     return m_pInfoExBlockBody->count;
@@ -46,11 +46,11 @@ u32 nw::snd::internal::GroupFileReader::GetGroupItemExCount() const
 // 0x0013D3B8 | nintendogs:bytes [tier A]
 bool nw::snd::internal::GroupFileReader::ReadGroupItemInfoEx(GroupFile::GroupItemInfoEx* pInfo, u32 index) const
 {
-    if (m_pInfoExBlockBody == nullptr) {
+    if (m_pInfoExBlockBody == NULL) {
         return false;
     }
     const GroupFile::GroupItemInfoEx* pItem = static_cast<const GroupFile::GroupItemInfoEx*>(m_pInfoExBlockBody->GetReferedItem(index));
-    if (pItem == nullptr) {
+    if (pItem == NULL) {
         return false;
     }
     *pInfo = *pItem;
@@ -60,16 +60,16 @@ bool nw::snd::internal::GroupFileReader::ReadGroupItemInfoEx(GroupFile::GroupIte
 // 0x0013D3F8 | nintendogs:bytes [tier A]
 bool nw::snd::internal::GroupFileReader::ReadGroupItemLocationInfo(GroupItemLocationInfo* pInfo, u32 index) const
 {
-    if (m_pInfoBlockBody == nullptr) {
+    if (m_pInfoBlockBody == NULL) {
         return false;
     }
     const GroupFile::GroupItemInfo* pItem = static_cast<const GroupFile::GroupItemInfo*>(m_pInfoBlockBody->GetReferedItem(index));
-    if (pItem == nullptr) {
+    if (pItem == NULL) {
         return false;
     }
     pInfo->fileId = pItem->fileId;
     if (pItem->embeddedItem.offset == BinaryReference::INVALID_OFFSET) {
-        pInfo->address = nullptr;
+        pInfo->address = NULL;
     } else {
         pInfo->address = GetReferedPointer(m_pFileBlockBody, pItem->embeddedItem);
     }

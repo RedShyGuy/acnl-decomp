@@ -26,7 +26,7 @@ public:
     void End(); // 0x005F57B8
     // the letter of the recept is written (IMailRecept::m_Status: the result)
     void Run(); // 0x005F57C8
-    DECOMP_EMIT_COPY MailChecker* GetChecker() { return m_pChecker; } // 0x005F56E8
+    MailChecker* GetChecker() { return m_pChecker; } // 0x005F56E8
 
     static MailMgr* s_pInstance;
     static SingletonDisposer_* s_pSingletonDisposer;

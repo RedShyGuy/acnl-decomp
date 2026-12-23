@@ -13,13 +13,13 @@ const GLuint SHADER_FRAGMENT_FIXED = 0xFFFFFFFF;
 } // namespace
 
 // 0x004D993C (name is ours)
-DECOMP_NOINLINE nw::font::TextWriterResource::Vertex::Vertex()
+nw::font::TextWriterResource::Vertex::Vertex()
 {
     // (only the color: white by the default constructor of Color8)
 }
 
 // 0x004D9178 (name is ours)
-nw::font::TextWriterResource::TextWriterResource() : m_pLastTexture(nullptr), m_PositionZ(0.0f), m_IsInitialized(false)
+nw::font::TextWriterResource::TextWriterResource() : m_pLastTexture(NULL), m_PositionZ(0.0f), m_IsInitialized(false)
 {
 }
 

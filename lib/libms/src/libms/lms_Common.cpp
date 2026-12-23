@@ -23,7 +23,7 @@ void LMS_SetMemFuncs(LMS_AllocFunc alloc, LMS_FreeFunc free)
 }
 
 // 0x0015A3B4 (name is ours)
-DECOMP_NOINLINE void* LMSi_Allocate(u32 size)
+void* LMSi_Allocate(u32 size)
 {
     return s_MemFuncs.alloc(size);
 }
@@ -80,7 +80,7 @@ LMS_BinaryBlock* LMS_GetBlock(LMS_Binary* binary, const char* tag)
 }
 
 // 0x0015A30C (name is ours)
-DECOMP_NOINLINE LMS_BinaryBlock* LMSi_GetBlock(LMS_Binary* binary, const char* tag)
+LMS_BinaryBlock* LMSi_GetBlock(LMS_Binary* binary, const char* tag)
 {
     for (s32 i = 0; i < binary->blockNum; i++)
     {
@@ -119,7 +119,7 @@ u32 LMSi_GetHashTableIndex(const char* label, u32 bucketNum)
 
 // 1 if the first size bytes are equal
 // 0x0015A3C4 (name is ours)
-DECOMP_NOINLINE s32 LMSi_MemCmp(const char* a, const char* b, s32 size)
+s32 LMSi_MemCmp(const char* a, const char* b, s32 size)
 {
     for (s32 i = 0; i < size; i++)
     {

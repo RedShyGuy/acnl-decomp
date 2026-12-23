@@ -24,9 +24,9 @@ public:
     // the maker note of the system in the Exif data, NULL without one
     const SysMakerNote* GetSysMakerNote() const;
 
-    DECOMP_EMIT_COPY const u8* GetSoftware() const { return m_pDecoder->GetLastSoftware(); } // 0x00737394
-    DECOMP_EMIT_COPY size_t GetUserMakerNoteSize() const { return m_pDecoder->GetLastUserMakerNoteSize(); } // 0x00737428
-    DECOMP_EMIT_COPY const u8* GetUserMakerNote() const { return m_pDecoder->GetLastUserMakerNotePointer(); } // 0x00737478
+    const u8* GetSoftware() const { return m_pDecoder->GetLastSoftware(); } // 0x00737394
+    size_t GetUserMakerNoteSize() const { return m_pDecoder->GetLastUserMakerNoteSize(); } // 0x00737428
+    const u8* GetUserMakerNote() const { return m_pDecoder->GetLastUserMakerNotePointer(); } // 0x00737478
 
 protected:
     nn::jpeg::CTR::JpegMpDecoder* m_pDecoder;  // +0x04, the one of the derived class

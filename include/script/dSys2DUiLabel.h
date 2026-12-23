@@ -5,7 +5,7 @@
 // The labels (message indices) of the UI message file SYS_2D_UI (romfs Script/Str/SYS_2D_UI.umsbt, 584 messages, no
 // label block). The named labels are named after their use in the decompiled code (comment: the English text); the
 // others are SYS_2D_UI_UNKNOWN_<index> until their user is found. All names are ours.
-enum Sys2DUiLabel : u16
+enum Sys2DUiLabel
 {
     SYS_2D_UI_UNKNOWN_0 = 0,
     SYS_2D_UI_UNKNOWN_1 = 1,

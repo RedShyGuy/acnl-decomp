@@ -13,8 +13,8 @@ class ObjectTimer : public ::fgobj::ObjectExe
 public:
     virtual ~ObjectTimer(); // 0x00594D5C slot 0x00
     // 0x00594D2C (deleting dtor)
-    bool vf_0x10() override; // 0x00594C4C slot 0x10
-    s32 Execute() override; // 0x00594C54 slot 0x20
+    bool vf_0x10(); // 0x00594C4C slot 0x10
+    s32 Execute(); // 0x00594C54 slot 0x20
 
     u8 m_Timer;         // 0x124 the frames that are left
     u8 m_Frame;         // 0x125

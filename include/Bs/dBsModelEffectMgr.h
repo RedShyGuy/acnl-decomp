@@ -26,10 +26,10 @@ public:
     BsModelEffectMgr(); // 0x002B6A8C
     virtual ~BsModelEffectMgr(); // 0x002B6AC0 slot 0x00
     // 0x002B6AB0 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x002B6958 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002B69F0 slot 0x18
-    oml::framework::Result Calc() override; // 0x002B69AC slot 0x24
-    oml::framework::Result Draw() override; // 0x002B6914 slot 0x30
+    oml::framework::Result Initialize(); // 0x002B6958 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002B69F0 slot 0x18
+    oml::framework::Result Calc(); // 0x002B69AC slot 0x24
+    oml::framework::Result Draw(); // 0x002B6914 slot 0x30
 
     // the instance (NULL: none)
     static BsModelEffectMgr* GetInstance(); // 0x002B6590

@@ -35,7 +35,7 @@ bool imgdb::JpegEncoder::Encode(bool isTwl)
         void* work = GetAllocator()->Allocate(workSize, 32);
         encoder.Initialize(work, workSize, 0);
         SetDateTime(encoder);
-        u8 nintendoData[8] = {};
+        u8 nintendoData[8] = {0};
         bool isAddThumbnail;
         if (isTwl)
         {

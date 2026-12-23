@@ -1,6 +1,6 @@
 #include "Other/dIconBase.h"
 
-#include <cmath>
+#include <math.h>
 
 #include "nw/lyt/lyt_Api.h"
 #include "nw/lyt/lyt_Pane.h"

@@ -14,15 +14,13 @@
 #include "nn/nex/nex_StreamSettings.h"
 #include "nn/nex/nex_TransportAdapter.h"
 #include "nn/nex/nex_TransportStreamManager.h"
+#include "nn/nex/nex_PRUDPEndPoint.h"
 
 #include <new>
 
 namespace nn {
 namespace nex {
 namespace {
-// the flags of a packet that the bundling looks at (the names are ours)
-const u16 FLAG_ACK = 0x10;
-const u16 FLAG_RELIABLE = 0x20;
 const u16 FLAG_TRAILING = 0x100;
 const u16 FLAG_UNKNOWN_0x800 = 0x800;
 // the states of a packet of the history (the names are ours)
@@ -34,8 +32,8 @@ const u8 HISTORY_STATE_DONE = 3;
 inline Buffer* CreatePoolBuffer(u32 size)
 {
     void* pMemory = PacketBufferManager::AllocateObject(sizeof(PacketBuffer), false);
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     return ::new (pMemory) PacketBuffer(size);
 }
@@ -44,7 +42,7 @@ inline Buffer* CreatePoolBuffer(u32 size)
 // 0x00369544 slot 0x20
 s32 nn::nex::QueuingSocket::ReceiveDirect(nn::nex::Buffer* pBuffer, nn::nex::InetAddress* pAddress)
 {
-    return ReceiveNonBlockingInline(pBuffer, pAddress);
+    return ReceiveNonBlocking(pBuffer, pAddress);
 }
 
 // 0x00369594 slot 0x1C
@@ -53,7 +51,7 @@ s32 nn::nex::QueuingSocket::SendDirect(nn::nex::Buffer* pBuffer, nn::nex::InetAd
     if (pBuffer->m_ContentSize == 0) {
         return RESULT_SUCCESS;
     }
-    s32 result = SendInline(pBuffer, pAddress);
+    s32 result = Send(pBuffer, pAddress);
     if (!m_IsAvailable) {
         m_State = STATE_CLOSED;
     }
@@ -82,25 +80,25 @@ nn::nex::PacketIn* nn::nex::QueuingSocket::ReadPacket(nn::nex::TransportStreamMa
     PacketIn* pPacket;
     if (m_UsesPacketBuffers) {
         void* pMemory = PacketBufferManager::AllocateObject(sizeof(PacketBufferPacketIn), false);
-        if (pMemory == nullptr) {
+        if (pMemory == NULL) {
             *pIsOutOfMemory = true;
-            return nullptr;
+            return NULL;
         }
         pPacket = ::new (pMemory) PacketBufferPacketIn();
         Buffer* pPayload = CreatePoolBuffer(pBuffer->m_ContentSize);
-        if (pPacket->m_pPayload != nullptr) {
+        if (pPacket->m_pPayload != NULL) {
             pPacket->m_pPayload->ReleaseRef();
         }
         pPacket->m_pPayload = pPayload;
-        if (pPayload == nullptr || pPayload->m_pData == nullptr) {
+        if (pPayload == NULL || pPayload->m_pData == NULL) {
             delete pPacket;
             *pIsOutOfMemory = true;
-            return nullptr;
+            return NULL;
         }
     } else {
         pPacket = new PacketIn();
         Buffer* pPayload = new Buffer();
-        if (pPacket->m_pPayload != nullptr) {
+        if (pPacket->m_pPayload != NULL) {
             pPacket->m_pPayload->ReleaseRef();
         }
         pPacket->m_pPayload = pPayload;
@@ -117,10 +115,10 @@ nn::nex::PacketIn* nn::nex::QueuingSocket::ReadPacket(nn::nex::TransportStreamMa
             if ((flags & Packet::TYPE_MASK) != Packet::TYPE_DATA || pPacket->GetStreamType() != 1) {
                 break;
             }
-            if (!g_Unknown0x96C92D && !(flags & (FLAG_ACK | FLAG_RELIABLE))) {
+            if (!g_Unknown0x96C92D && !(flags & (PRUDPEndPoint::FLAG_ACK | PRUDPEndPoint::FLAG_RELIABLE))) {
                 break;
             }
-            if ((!g_Unknown0x96C92C || (flags & FLAG_ACK)) && (flags & (FLAG_ACK | FLAG_RELIABLE))) {
+            if ((!g_Unknown0x96C92C || (flags & PRUDPEndPoint::FLAG_ACK)) && (flags & (PRUDPEndPoint::FLAG_ACK | PRUDPEndPoint::FLAG_RELIABLE))) {
                 break;
             }
             if (!g_Unknown0x96C92E && !(flags & FLAG_UNKNOWN_0x800)) {
@@ -128,7 +126,7 @@ nn::nex::PacketIn* nn::nex::QueuingSocket::ReadPacket(nn::nex::TransportStreamMa
             }
             u8 key = pPacket->m_DestinationPort;
             Stream* pStream = pStreams->FindStream(key);
-            if (pStream == nullptr || !pStream->IsDuplicateReorderingPacket(pPacket)) {
+            if (pStream == NULL || !pStream->IsDuplicateReorderingPacket(pPacket)) {
                 break;
             }
             skippedSize += size;
@@ -139,7 +137,7 @@ nn::nex::PacketIn* nn::nex::QueuingSocket::ReadPacket(nn::nex::TransportStreamMa
                 pBuffer->m_ContentSize = 0;
                 pBuffer->m_HeaderSize = 0;
                 pPacket->ReleaseRef();
-                return nullptr;
+                return NULL;
             }
             pBuffer->AppendData(pBuffer->m_pData + pBuffer->m_HeaderSize + skippedSize, restSize, 0);
             pBuffer->m_ContentSize = restSize;
@@ -148,7 +146,7 @@ nn::nex::PacketIn* nn::nex::QueuingSocket::ReadPacket(nn::nex::TransportStreamMa
     }
     if (!m_pMessage->Unpack(&stream, pPacket, &size)) {
         pPacket->ReleaseRef();
-        return nullptr;
+        return NULL;
     }
     u32 headerSize = pBuffer->m_HeaderSize;
     pBuffer->m_HeaderSize = size + headerSize;
@@ -180,14 +178,14 @@ nn::nex::Buffer* nn::nex::QueuingSocket::CreateBundle(nn::nex::PacketQueue* pQue
     PacketQueue::PacketChain& packets = pQueue->m_Packets;
     PacketOut* pPacket = static_cast<PacketOut*>(packets.m_pFirst);
     u32 count = 0;
-    PacketOut* pLastHistoryPacket = nullptr;
-    if (pPacket == nullptr || !pPacket->IsBundlingTimeReached()) {
-        return nullptr;
+    PacketOut* pLastHistoryPacket = NULL;
+    if (pPacket == NULL || !pPacket->IsBundlingTimeReached()) {
+        return NULL;
     }
     u16 maxReliableCount = Stream::GetSettings(static_cast<Stream::Type>(pPacket->GetStreamType()))->m_Bundling.m_Unknown0x1A;
     u16 maxUnreliableCount = Stream::GetSettings(static_cast<Stream::Type>(pPacket->GetStreamType()))->m_Bundling.m_Unknown0x18;
     u32 maxCount = maxReliableCount;
-    ByteStream* pTrailingStream = nullptr;
+    ByteStream* pTrailingStream = NULL;
     if (maxUnreliableCount > maxCount) {
         maxCount = maxUnreliableCount;
     }
@@ -196,15 +194,15 @@ nn::nex::Buffer* nn::nex::QueuingSocket::CreateBundle(nn::nex::PacketQueue* pQue
     // the buffer of one packet and the buffer of the bundle
     Buffer* pPacketBuffer;
     Buffer* pBundleBuffer;
-    if ((pPacket->GetType() == Packet::TYPE_PING || pPacket->m_pPayload == nullptr || (pPacket->m_pPayload->m_Flags & Buffer::FLAG_USE_POOL)) &&
+    if ((pPacket->GetType() == Packet::TYPE_PING || pPacket->m_pPayload == NULL || (pPacket->m_pPayload->m_Flags & Buffer::FLAG_USE_POOL)) &&
         m_UsesPacketBuffers) {
         pPacketBuffer = CreatePoolBuffer(maxSize);
         pBundleBuffer = CreatePoolBuffer(maxSize);
-        if (pPacketBuffer == nullptr || pPacketBuffer->m_pData == nullptr || pBundleBuffer == nullptr || pBundleBuffer->m_pData == nullptr) {
-            if (pPacketBuffer != nullptr) {
+        if (pPacketBuffer == NULL || pPacketBuffer->m_pData == NULL || pBundleBuffer == NULL || pBundleBuffer->m_pData == NULL) {
+            if (pPacketBuffer != NULL) {
                 delete pPacketBuffer;
             }
-            if (pBundleBuffer != nullptr) {
+            if (pBundleBuffer != NULL) {
                 delete pBundleBuffer;
             }
             pPacketBuffer = new Buffer(maxSize);
@@ -232,13 +230,13 @@ nn::nex::Buffer* nn::nex::QueuingSocket::CreateBundle(nn::nex::PacketQueue* pQue
         packetStream.m_IsError = false;
         packetStream.m_Position = 0;
         pMessage->Pack(pPacket, &packetStream);
-        u32 trailingSize = pTrailingStream != nullptr ? pTrailingStream->m_pBuffer->m_ContentSize : 0;
+        u32 trailingSize = pTrailingStream != NULL ? pTrailingStream->m_pBuffer->m_ContentSize : 0;
         if (trailingSize + bundleStream.m_pBuffer->m_ContentSize + packetStream.m_pBuffer->m_ContentSize > maxSize) {
             break;
         }
         Buffer* pData = packetStream.m_pBuffer;
         if (m_HasLengthPrefix && (pPacket->m_TypeFlags & FLAG_TRAILING)) {
-            if (pTrailingStream == nullptr) {
+            if (pTrailingStream == NULL) {
                 pTrailingStream = new ByteStream();
             }
             pTrailingStream->m_pBuffer->AppendData(pData->m_pData + pData->m_HeaderSize, pData->m_ContentSize, static_cast<unsigned>(-1));
@@ -249,7 +247,7 @@ nn::nex::Buffer* nn::nex::QueuingSocket::CreateBundle(nn::nex::PacketQueue* pQue
         pNext = *pQueue->Dequeue(PacketQueue::PacketChain::iterator(pPacket));
         if (pPacket->m_Unknown0x134 != 0 && IsBundlingHistoryPacket(pPacket) && !pPacket->m_Unknown0x131) {
             // for the history
-            if (pPacket->m_pChainPrev == nullptr && pPacket->m_pChainNext == nullptr && m_HistoryQueue.m_Packets.m_pFirst != pPacket) {
+            if (pPacket->m_pChainPrev == NULL && pPacket->m_pChainNext == NULL && m_HistoryQueue.m_Packets.m_pFirst != pPacket) {
                 pPacket->AcquireRef();
                 m_HistoryQueue.m_Packets.push_back(pPacket);
             }
@@ -271,7 +269,7 @@ nn::nex::Buffer* nn::nex::QueuingSocket::CreateBundle(nn::nex::PacketQueue* pQue
                 if (!CanBundleWith(pNext, pPacket)) {
                     continue;
                 }
-                if (pNext->m_TypeFlags & (FLAG_ACK | FLAG_RELIABLE)) {
+                if (pNext->m_TypeFlags & (PRUDPEndPoint::FLAG_ACK | PRUDPEndPoint::FLAG_RELIABLE)) {
                     if (maxReliableCount >= count) {
                         break;
                     }
@@ -284,13 +282,13 @@ nn::nex::Buffer* nn::nex::QueuingSocket::CreateBundle(nn::nex::PacketQueue* pQue
         pPacket = static_cast<PacketOut*>(pNext);
     }
 
-    if (g_Unknown0x96C92B && pLastHistoryPacket != nullptr) {
+    if (g_Unknown0x96C92B && pLastHistoryPacket != NULL) {
         // the packets of the history that fit go in front of the bundle
         u32 bundleSize = g_MaxBundleSize;
         if (bundleSize > maxSize) {
             bundleSize = maxSize;
         }
-        s32 room = bundleSize - ((pTrailingStream != nullptr ? pTrailingStream->m_pBuffer->m_ContentSize : 0) + bundleStream.m_pBuffer->m_ContentSize);
+        s32 room = bundleSize - ((pTrailingStream != NULL ? pTrailingStream->m_pBuffer->m_ContentSize : 0) + bundleStream.m_pBuffer->m_ContentSize);
         u32 historyCount = 0;
         if (room > 0) {
             packetStream.m_pBuffer->m_ContentSize = 0;
@@ -316,7 +314,7 @@ nn::nex::Buffer* nn::nex::QueuingSocket::CreateBundle(nn::nex::PacketQueue* pQue
         InsertToHistoryPacketQueue(pHistory, &m_HistoryQueue);
         if (pLastHistoryPacket->m_Unknown0x138 != HISTORY_STATE_RETRANSMITTED) {
             PacketOut* pFirst = static_cast<PacketOut*>(packets.m_pFirst);
-            if (pFirst == nullptr || !pFirst->IsBundlingTimeReached()) {
+            if (pFirst == NULL || !pFirst->IsBundlingTimeReached()) {
                 RetransmitFromHistoryPacketQueue(pQueue, pHistory, pLastHistoryPacket->m_Unknown0x86);
             }
         }
@@ -340,13 +338,13 @@ nn::nex::Buffer* nn::nex::QueuingSocket::CreateBundle(nn::nex::PacketQueue* pQue
         u16 length = pResultStream->m_pBuffer->m_ContentSize - sizeof(length);
         pResultStream->m_pBuffer->AppendData(&length, sizeof(length), 0);
     }
-    if (pTrailingStream != nullptr) {
+    if (pTrailingStream != NULL) {
         Buffer* pTrailing = pTrailingStream->m_pBuffer;
         pResultStream->m_pBuffer->AppendData(pTrailing->m_pData + pTrailing->m_HeaderSize, pTrailing->m_ContentSize, static_cast<unsigned>(-1));
         delete pTrailingStream;
     }
-    Buffer* pBuffer = nullptr;
-    if (pResultStream->m_pBuffer != nullptr) {
+    Buffer* pBuffer = NULL;
+    if (pResultStream->m_pBuffer != NULL) {
         g_BundleStatistics.m_BundleCount++;
         pBuffer = pResultStream->m_pBuffer;
         pBuffer->m_TTL = ttl;
@@ -434,13 +432,7 @@ nn::nex::QueuingSocket::QueuingSocket(u32 context, nn::nex::RootTransport* pTran
 // 0x0036A9EC (deleting dtor)
 nn::nex::QueuingSocket::~QueuingSocket()
 {
-    CloseInline();
-}
-
-// 0x0072A994 slot 0x18
-bool nn::nex::QueuingSocket::CanReceive()
-{
-    return true;
+    Close();
 }
 
 } // namespace nex

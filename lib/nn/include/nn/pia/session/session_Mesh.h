@@ -3,12 +3,19 @@
 #include "decomp.h"
 #include "nn/Result.h"
 #include "nn/pia/common/common_CallContext.h"
+#include "nn/pia/common/common_MonitoringDataSender.h"
 #include "nn/pia/common/common_RootObject.h"
 #include "nn/pia/common/common_SignatureSetting.h"
 #include "nn/pia/common/common_Time.h"
 #include "nn/pia/pia_Types.h"
+#include "nn/pia/session/session_DestroyMeshJob.h"
+#include "nn/pia/session/session_KickoutManageJob.h"
+#include "nn/pia/session/session_LeaveMeshJob.h"
+#include "nn/pia/session/session_LeaveWithHostMigrationJob.h"
+#include "nn/pia/session/session_SyncClockProtocol.h"
 #include "nn/pia/transport/transport_ProtocolId.h"
 #include "nn/pia/transport/transport_Station.h"
+#include "nn/pia/transport/transport_Transport.h"
 
 namespace nn {
 namespace pia {
@@ -65,9 +72,9 @@ public:
     {
         // the defaults (inline in MeshLayerController::StartupMesh)
         StartupSetting()
-            : m_TimeoutMSec(10000), m_KeepAliveIntervalMSec(1000), m_IsHostMigrationEnabled(true), m_pIdentificationData(nullptr),
-              m_pCryptoSetting(nullptr), m_SignatureSetting(common::g_DefaultSignatureSetting), m_BandwidthCheckBandwidth(-1),
-              m_BandwidthCheckPacketSize(0), m_BandwidthCheckDurationMSec(1000), m_IsBandwidthCheckOneWay(false), m_pPlayerName(nullptr)
+            : m_TimeoutMSec(10000), m_KeepAliveIntervalMSec(1000), m_IsHostMigrationEnabled(true), m_pIdentificationData(NULL),
+              m_pCryptoSetting(NULL), m_SignatureSetting(common::g_DefaultSignatureSetting), m_BandwidthCheckBandwidth(-1),
+              m_BandwidthCheckPacketSize(0), m_BandwidthCheckDurationMSec(1000), m_IsBandwidthCheckOneWay(false), m_pPlayerName(NULL)
         {
         }
 
@@ -86,7 +93,7 @@ public:
     };
 
     // the asynchronous operation of m_CallContext (m_AsyncType)
-    enum AsyncType : u8
+    enum AsyncType
     {
         ASYNC_TYPE_NONE = 0,
         ASYNC_TYPE_CREATE = 1,
@@ -97,7 +104,7 @@ public:
     };
 
     // the type name is from the signature of NoticeMeshEvent
-    enum EventType : u8
+    enum EventType
     {
         EVENT_TYPE_JOIN = 0,
         EVENT_TYPE_LEAVE = 1,
@@ -115,7 +122,7 @@ public:
     };
 
     // the type name is from the signature of MonitoringProcess
-    enum DisconnectReason : u8
+    enum DisconnectReason
     {
         DISCONNECT_REASON_NONE = 0,
         DISCONNECT_REASON_1 = 1,
@@ -155,7 +162,11 @@ public:
     };
 
     Mesh(); // 0x00449D4C
-    virtual void Trace(u64 flag) const; // 0x00734334 slot 0x00
+    // 0x00734334 slot 0x00
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual ~Mesh(); // 0x00449E50 slot 0x04
     // 0x00449E40 slot 0x08 (deleting dtor)
 
@@ -173,7 +184,7 @@ public:
 
     nn::Result CreateMesh(nn::pia::common::CallContext* pCallContext); // 0x00447BCC | fefates:callgraph
     nn::Result DestroyMesh(nn::pia::common::CallContext* pCallContext); // 0x00448280 | fefates:callgraph
-    DECOMP_NOINLINE nn::Result joinMeshCore(const nn::pia::transport::StationConnectionInfo& info, nn::pia::common::CallContext* pCallContext); // 0x004483F4 | fefates:callgraph
+    nn::Result joinMeshCore(const nn::pia::transport::StationConnectionInfo& info, nn::pia::common::CallContext* pCallContext); // 0x004483F4 | fefates:callgraph
     nn::Result LeaveMesh(nn::pia::common::CallContext* pCallContext); // 0x00449C5C | fefates:callgraph
     // (name is ours)
     nn::Result LeaveMeshWithHostMigration(nn::pia::common::CallContext* pCallContext); // 0x00449634
@@ -218,7 +229,14 @@ public:
     // the time of the SyncClockProtocol in ms (-3: no transport, -2: no protocol, -1: not synchronized)
     s64 GetTime() const; // 0x00734338 | fefates:bytes-fuzzy [tier B]
     // GetTime of the mesh, 0 without one (name is ours)
-    static s64 GetInstanceTime(); // 0x00734A88 (name is ours)
+    // 0x00734A88 (name is ours)
+    static s64 GetInstanceTime()
+    {
+        if (common::IsValidPointer(s_pInstance)) {
+            return s_pInstance->GetTime();
+        }
+        return 0;
+    }
     // the local station is the host of the mesh (name is ours)
     static bool IsLocalHost(); // 0x00734394
     // the flag of the monitoring data sender (MonitoringDataSender slot 0x0C; name is ours)
@@ -227,7 +245,7 @@ public:
     bool IsLeaving() const; // 0x00734274
 
     // the monitoring data
-    DECOMP_NOINLINE void MonitoringProcess(nn::pia::session::Mesh::DisconnectReason reason, unsigned char phase); // 0x00448FEC | fefates:callgraph
+    void MonitoringProcess(nn::pia::session::Mesh::DisconnectReason reason, unsigned char phase); // 0x00448FEC | fefates:callgraph
     // (names are ours)
     void UpdateMonitoringData(); // 0x00448FE0
     void EndMonitoring(DisconnectReason reason); // 0x00449294

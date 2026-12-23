@@ -54,9 +54,9 @@ public:
     {
     }
     // 0x002CC094 (deleting dtor)
-    ~CensusContentList() override; // 0x002CC0A4 slot 0x00
-    bool Finalize() override; // 0x002CC014 slot 0x18
-    void Setup(const InitArg& arg) override; // 0x002CB4E4 slot 0x28
+    ~CensusContentList(); // 0x002CC0A4 slot 0x00
+    bool Finalize(); // 0x002CC014 slot 0x18
+    void Setup(const InitArg& arg); // 0x002CB4E4 slot 0x28
 
     // ScrollBarDescription::onScroll (a nop entry that falls into UpdateRows)
     static void OnScroll(void* container); // 0x002CBF44

@@ -26,7 +26,7 @@ nn::Result nn::pia::transport::PacketAnalyzer::UpdatePacketAnalysisData(const nn
     if (!packet.IsValid()) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    m_CriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(m_CriticalSection);
     u32 packetNum = isSend ? packet.GetPacketNumInNetwork() : 1;
     for (u32 offset = 0; offset < packet.m_Size - common::Packet::HEADER_SIZE;) {
         ProtocolMessageReader reader;
@@ -53,7 +53,6 @@ nn::Result nn::pia::transport::PacketAnalyzer::UpdatePacketAnalysisData(const nn
     m_Data.m_TotalPacketNum += packetNum;
     m_Data.m_Size += packetNum * (packet.m_Size + m_HeaderSize);
     m_Data.m_TotalSize += (packet.m_Size + m_HeaderSize) * packetNum;
-    m_CriticalSection.Unlock();
     return nn::Result();
 }
 

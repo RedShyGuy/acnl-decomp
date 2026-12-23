@@ -1,6 +1,6 @@
 #include "Sv/dSvTownTune.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Sound/dSoundMelodyPlayerBase.h"
 #include "Sound/dSoundMgr.h"
@@ -13,12 +13,12 @@ SoundMelody g_SvDefaultTownTune;
 
 namespace {
 // (inline) a note of a melody (the first note for an index out of range)
-DECOMP_ALWAYS_INLINE u8 GetNote(const SoundMelody* melody, u32 index)
+inline u8 GetNote(const SoundMelody* melody, u32 index)
 {
     return index < 16 ? melody->notes[index] : melody->notes[0];
 }
 
-DECOMP_ALWAYS_INLINE void PackMelodyInline(u8* packed, const SoundMelody* melody)
+inline void PackMelodyInline(u8* packed, const SoundMelody* melody)
 {
     for (u32 i = 0; i < 8; i++) {
         *packed++ = (GetNote(melody, i * 2) & 0xF) | (GetNote(melody, i * 2 + 1) << 4);

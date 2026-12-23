@@ -64,13 +64,13 @@ const f32 MOVE_UNITS_Z = 2.0f;
 const f32 PLACE_UNKNOWN_0C = 0.5f;
 
 // the snowman of an index (other indices: the first one)
-DECOMP_ALWAYS_INLINE SvSnowman* GetSnowman(SvTownData& town, s32 index)
+inline SvSnowman* GetSnowman(SvTownData& town, s32 index)
 {
     return &town.snowmen[index >= BsSnowBallMgr::SNOWMAN_NUM ? 0 : index];
 }
 
 // a snowman is cleared (not built)
-DECOMP_ALWAYS_INLINE void ClearSnowman(SvSnowman* snowman)
+inline void ClearSnowman(SvSnowman* snowman)
 {
     time::SvTimeClear(&snowman->dayOfDeath);
     snowman->bingoNumberOfTheDay = 0;
@@ -80,7 +80,7 @@ DECOMP_ALWAYS_INLINE void ClearSnowman(SvSnowman* snowman)
 }
 
 // the index of the snowman whose item it is (-1: none)
-DECOMP_ALWAYS_INLINE s32 GetSnowmanIndex(const SvFgName* item)
+inline s32 GetSnowmanIndex(const SvFgName* item)
 {
     if (item->IsName(SvFgName::NAME_SNOWMAN_SLOT_0)) {
         return 0;
@@ -98,7 +98,7 @@ DECOMP_ALWAYS_INLINE s32 GetSnowmanIndex(const SvFgName* item)
 }
 
 // the actor at an index is set (other indices: nothing)
-DECOMP_ALWAYS_INLINE void SetSnowBall(u32 index, Actor* snowBall)
+inline void SetSnowBall(u32 index, Actor* snowBall)
 {
     if (index < BsSnowBallMgr::INDEX_NUM) {
         g_SnowBalls[index] = snowBall;
@@ -106,7 +106,7 @@ DECOMP_ALWAYS_INLINE void SetSnowBall(u32 index, Actor* snowBall)
 }
 
 // the flags of an actor
-DECOMP_ALWAYS_INLINE SnowBallFields* GetFields(Actor* snowBall)
+inline SnowBallFields* GetFields(Actor* snowBall)
 {
     return reinterpret_cast<SnowBallFields*>(snowBall);
 }
@@ -633,7 +633,7 @@ BsSnowBallMgr::~BsSnowBallMgr()
 namespace {
 
 // the next unit in z (into the next block after the last unit)
-DECOMP_ALWAYS_INLINE void NextUnitZ(s32& blockZ, s32& unitZ)
+inline void NextUnitZ(s32& blockZ, s32& unitZ)
 {
     unitZ++;
     if (unitZ >= static_cast<s32>(UNIT_BASE_NUM)) {
@@ -643,7 +643,7 @@ DECOMP_ALWAYS_INLINE void NextUnitZ(s32& blockZ, s32& unitZ)
 }
 
 // a grown tree, palm or cedar stands on the unit
-DECOMP_ALWAYS_INLINE bool HasGrownTree(const SvFgName* item)
+inline bool HasGrownTree(const SvFgName* item)
 {
     return item->GetFgKind() == SvFgName::FG_KIND_TREE || item->GetFgKind() == SvFgName::FG_KIND_PALM_TREE ||
            item->GetFgKind() == SvFgName::FG_KIND_CEDAR_TREE;

@@ -51,7 +51,7 @@ const u8 NAT_MAPPING_EDM = 2;
 const u8 FAILURE_REASON_RELAY_OFFSET = 16;
 
 // (inline; names are ours)
-DECOMP_ALWAYS_INLINE u8 GetConnectionFailureReason(const nn::Result& result)
+inline u8 GetConnectionFailureReason(const nn::Result& result)
 {
     if (result == common::RESULT_CANCELED) {
         return 1;
@@ -73,7 +73,7 @@ DECOMP_ALWAYS_INLINE u8 GetConnectionFailureReason(const nn::Result& result)
     return 1;
 }
 
-DECOMP_ALWAYS_INLINE void DestroyStation(transport::Station* pStation)
+inline void DestroyStation(transport::Station* pStation)
 {
     pStation->m_pDisconnectStationJob->OnDisconnected(pStation);
     transport::StationConnectionInfoTable::s_pInstance->EraseFromTable(pStation);
@@ -83,14 +83,14 @@ DECOMP_ALWAYS_INLINE void DestroyStation(transport::Station* pStation)
     transport::StationManager::s_pInstance->DestroyStation(pStation);
 }
 
-DECOMP_ALWAYS_INLINE void DecrementStationNum()
+inline void DecrementStationNum()
 {
     if (Mesh::s_pInstance->m_StationNum != 0) {
         Mesh::s_pInstance->m_StationNum--;
     }
 }
 
-DECOMP_ALWAYS_INLINE common::Time GetTimeAfter(s32 msec)
+inline common::Time GetTimeAfter(s32 msec)
 {
     return common::Scheduler::s_pInstance->m_DispatchTime + common::TimeSpan(common::TimeSpan::GetTicksPerMSec().GetTick() * msec);
 }
@@ -110,7 +110,7 @@ bool nn::pia::session::ProcessUpdateMeshJob::UpdateStations()
     }
     // we connect to the stations with a lower index
     bool isConnecting = pMesh->m_RelayMode != RELAY_MODE_DIRECT_REPORT && !m_IsSameVersion;
-    if (transport::StationManager::s_pInstance->m_pLocalStation == nullptr) {
+    if (transport::StationManager::s_pInstance->m_pLocalStation == NULL) {
         return false;
     }
     transport::StationConnectionInfoTable* pTable = transport::StationConnectionInfoTable::s_pInstance;
@@ -122,7 +122,7 @@ bool nn::pia::session::ProcessUpdateMeshJob::UpdateStations()
         // the station with the index now
         if (pMesh->CheckStationIndexIsValid(m_pStationIndices[i])) {
             transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(m_pStationIndices[i]);
-            if (pStation != nullptr) {
+            if (pStation != NULL) {
                 if (pTable->GetStationConnectionInfo(pStation, &info).IsFailure()) {
                     pStation->Trace(TRACE_FLAG);
                 } else {
@@ -147,14 +147,14 @@ bool nn::pia::session::ProcessUpdateMeshJob::UpdateStations()
 
         // the station of the entry
         transport::Station* pStation = pTable->GetStation(m_pStationConnectionInfos[i]);
-        if (pStation == nullptr && m_pStationConnectionInfos[i].m_PublicLocation.m_StationAddress.IsValid()) {
+        if (pStation == NULL && m_pStationConnectionInfos[i].m_PublicLocation.m_StationAddress.IsValid()) {
             pStation = transport::StationManager::s_pInstance->GetStation(m_pStationConnectionInfos[i].m_PublicLocation.m_StationAddress);
-            if (pStation == nullptr ||
+            if (pStation == NULL ||
                 (pStation == transport::StationManager::s_pInstance->m_pLocalStation && m_pStationIndices[i] != Mesh::s_pInstance->m_LocalStationIndex) ||
                 pTable->GetStationConnectionInfo(pStation, &info).IsFailure()) {
                 pStation = pTable->GetStationPartialMatch(m_pStationConnectionInfos[i].m_PublicLocation,
                                                           transport::StationConnectionInfoTable::PARTIAL_MATCH_MODE_STATION_KEY);
-                if (pStation != nullptr && (pStation->m_State == transport::Station::STATION_STATE_CONNECTED ||
+                if (pStation != NULL && (pStation->m_State == transport::Station::STATION_STATE_CONNECTED ||
                                             pStation->m_State == transport::Station::STATION_STATE_DISCONNECTED)) {
                     // an old connection of it
                     pStation->Trace(TRACE_FLAG);
@@ -165,11 +165,11 @@ bool nn::pia::session::ProcessUpdateMeshJob::UpdateStations()
                     }
                     DestroyStation(pStation);
                     isChanged = true;
-                    pStation = nullptr;
+                    pStation = NULL;
                 }
             }
         }
-        if (pStation != nullptr) {
+        if (pStation != NULL) {
             StationIndex stationIndex = pStation->m_StationIndex;
             if (stationIndex == m_pStationIndices[i] || stationIndex > STATION_INDEX_MAX) {
                 if (pStation->m_State == transport::Station::STATION_STATE_CONNECTED && stationIndex > STATION_INDEX_MAX) {
@@ -244,10 +244,10 @@ bool nn::pia::session::ProcessUpdateMeshJob::UpdateStations()
                 pMesh->m_StationNum--;
             }
             transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(stationIndex);
-            if (pStation != nullptr) {
+            if (pStation != NULL) {
                 DestroyStation(pStation);
             }
-            if (transport::Transport::s_pInstance->m_pRelayRouteManager != nullptr) {
+            if (transport::Transport::s_pInstance->m_pRelayRouteManager != NULL) {
                 transport::Transport::s_pInstance->m_pRelayRouteManager->SearchRefugeRelayRoute(stationIndex);
             }
         }
@@ -255,7 +255,7 @@ bool nn::pia::session::ProcessUpdateMeshJob::UpdateStations()
     }
 
     // the connections to stations that are not in the list
-    transport::Station* pOldStations[STATION_INDEX_MAX + 1] = {};
+    transport::Station* pOldStations[STATION_INDEX_MAX + 1] = {0};
     u32 oldStationNum = 0;
     transport::StationManager* pManager = transport::StationManager::s_pInstance;
     for (transport::Station** it = pManager->m_ActiveStations.Begin(); it != pManager->m_ActiveStations.End(); it++) {
@@ -290,7 +290,7 @@ bool nn::pia::session::ProcessUpdateMeshJob::UpdateStations()
         pOldStations[i]->CleanupJobs();
         pManager->DestroyStation(pOldStations[i]);
         transport::Station* pStation = pManager->GetStation(stationIndex);
-        if (stationIndex <= STATION_INDEX_MAX && (pStation == nullptr || pStation->m_State == transport::Station::STATION_STATE_CONNECTED)) {
+        if (stationIndex <= STATION_INDEX_MAX && (pStation == NULL || pStation->m_State == transport::Station::STATION_STATE_CONNECTED)) {
             ReleaseCallContext(stationIndex);
         }
         isChanged = true;
@@ -363,7 +363,7 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessUpdateMeshJob::WaitLeave
 // 0x0043BAA8 | fefates:bytes [tier B]
 void nn::pia::session::ProcessUpdateMeshJob::ClearStationIndex(nn::pia::StationIndex stationIndex)
 {
-    if (stationIndex <= STATION_INDEX_MAX) {
+    if (stationIndex < STATION_NUM_MAX) {
         ReleaseCallContext(stationIndex);
     }
 }
@@ -406,9 +406,9 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessUpdateMeshJob::CheckConn
             continue;
         }
         transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(m_pStationIndices[i]);
-        if (pStation == nullptr) {
+        if (pStation == NULL) {
             pStation = transport::StationConnectionInfoTable::s_pInstance->GetStation(m_pStationConnectionInfos[i]);
-            if (pStation != nullptr) {
+            if (pStation != NULL) {
                 if (pStation->m_State == transport::Station::STATION_STATE_CONNECTED && pStation->m_StationIndex > STATION_INDEX_MAX) {
                     isChanged = true;
                 }
@@ -422,7 +422,7 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessUpdateMeshJob::CheckConn
                 isWaiting = true;
             } else if (pCallContext->m_Result.IsSuccess()) {
                 m_CallContextIndices[m_pStationIndices[i]] = INVALID_CALL_CONTEXT_INDEX;
-                if (pStation == nullptr) {
+                if (pStation == NULL) {
                     isWaiting = true;
                 }
             } else {
@@ -435,7 +435,7 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessUpdateMeshJob::CheckConn
                     m_NextFailureNoticeTime = GetTimeAfter(FAILURE_NOTICE_INTERVAL_MSEC);
                 }
             }
-        } else if (pStation == nullptr || pStation->m_State != transport::Station::STATION_STATE_CONNECTED) {
+        } else if (pStation == NULL || pStation->m_State != transport::Station::STATION_STATE_CONNECTED) {
             isWaiting = true;
         }
     }
@@ -562,10 +562,10 @@ void nn::pia::session::ProcessUpdateMeshJob::UpdateDataTakeover(unsigned int sta
         if (isKept) {
             // the same station: its finished connection is not needed any more
             transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(oldStationIndices[i]);
-            if (pStation == nullptr) {
+            if (pStation == NULL) {
                 pStation = transport::StationConnectionInfoTable::s_pInstance->GetStation(m_pStationConnectionInfos[i]);
             }
-            if (pStation == nullptr || pStation->m_State == transport::Station::STATION_STATE_DISCONNECTED) {
+            if (pStation == NULL || pStation->m_State == transport::Station::STATION_STATE_DISCONNECTED) {
                 u8 callContextIndex = m_CallContextIndices[oldStationIndices[i]];
                 if (callContextIndex < m_StationNumMax && m_pCallContexts[callContextIndex].IsFinished()) {
                     m_CallContextIndices[oldStationIndices[i]] = INVALID_CALL_CONTEXT_INDEX;
@@ -580,13 +580,13 @@ void nn::pia::session::ProcessUpdateMeshJob::UpdateDataTakeover(unsigned int sta
         // a station that is gone: stop connecting to it
         u8 callContextIndex = m_CallContextIndices[oldStationIndices[i]];
         transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(oldStationIndices[i]);
-        if (pStation == nullptr) {
+        if (pStation == NULL) {
             pStation = transport::StationConnectionInfoTable::s_pInstance->GetStation(m_pStationConnectionInfos[i]);
-            if (pStation == nullptr) {
+            if (pStation == NULL) {
                 if (callContextIndex < m_StationNumMax) {
                     m_CallContextIndices[oldStationIndices[i]] = INVALID_CALL_CONTEXT_INDEX;
                     transport::MissingStationHandler* pHandler = Mesh::s_pInstance->m_pMissingStationHandler;
-                    if (pHandler != nullptr) {
+                    if (pHandler != NULL) {
                         pHandler->Execute(&m_pStationConnectionInfos[i]);
                     }
                 }
@@ -711,14 +711,14 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessUpdateMeshJob::StartRela
             continue;
         }
         transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(m_pStationIndices[i]);
-        if (pStation == nullptr) {
+        if (pStation == NULL) {
             pStation = transport::StationConnectionInfoTable::s_pInstance->GetStation(m_pStationConnectionInfos[i]);
-            if (pStation != nullptr) {
+            if (pStation != NULL) {
                 pStation->Trace(TRACE_FLAG);
                 if (pStation->m_State == transport::Station::STATION_STATE_DISCONNECTED) {
                     DestroyStation(pStation);
                     isChanged = true;
-                    pStation = nullptr;
+                    pStation = NULL;
                 } else {
                     if (pStation->m_State == transport::Station::STATION_STATE_CONNECTED && pStation->m_StationIndex > STATION_INDEX_MAX) {
                         isChanged = true;
@@ -729,7 +729,7 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessUpdateMeshJob::StartRela
         }
         StationIndex relayStationIndex;
         if (pRelayRouteManager->GetRelayRoute(localStationIndex, m_pStationIndices[i], &relayStationIndex).IsFailure()) {
-            if (pStation != nullptr) {
+            if (pStation != NULL) {
                 pStation->Trace(TRACE_FLAG);
             }
             continue;
@@ -738,18 +738,18 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessUpdateMeshJob::StartRela
             // a direct route
             continue;
         }
-        if (pStation != nullptr && pStation->m_State == transport::Station::STATION_STATE_CONNECTED) {
+        if (pStation != NULL && pStation->m_State == transport::Station::STATION_STATE_CONNECTED) {
             if (pStation->IsConnectionRouteRelay()) {
                 continue;
             }
             DestroyStation(pStation);
             isChanged = true;
-            pStation = nullptr;
+            pStation = NULL;
         }
         if (m_pStationIndices[i] >= localStationIndex) {
             continue;
         }
-        if (pStation == nullptr) {
+        if (pStation == NULL) {
             if (transport::StationManager::s_pInstance->m_ActiveStations.GetNum() >= transport::Transport::s_pInstance->m_StationNum) {
                 continue;
             }
@@ -816,9 +816,9 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessUpdateMeshJob::WaitDirec
             continue;
         }
         transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(m_pStationIndices[i]);
-        if (pStation == nullptr) {
+        if (pStation == NULL) {
             pStation = transport::StationConnectionInfoTable::s_pInstance->GetStation(m_pStationConnectionInfos[i]);
-            if (pStation != nullptr) {
+            if (pStation != NULL) {
                 if (pStation->m_State == transport::Station::STATION_STATE_CONNECTED && pStation->m_StationIndex > STATION_INDEX_MAX) {
                     isChanged = true;
                 }
@@ -841,7 +841,7 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessUpdateMeshJob::WaitDirec
                     m_NextFailureNoticeTime = GetTimeAfter(FAILURE_NOTICE_INTERVAL_MSEC);
                 }
             }
-        } else if (pStation == nullptr) {
+        } else if (pStation == NULL) {
             isMissing = true;
         } else if (pStation->m_State != transport::Station::STATION_STATE_CONNECTED) {
             isWaiting = true;
@@ -1027,7 +1027,7 @@ void nn::pia::session::ProcessUpdateMeshJob::SetJoinFailureResult(nn::pia::Stati
         pJob->m_Result = common::RESULT_TIMEOUT;
     }
     transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(stationIndex);
-    if (pStation != nullptr) {
+    if (pStation != NULL) {
         Mesh::s_pInstance->m_pJoinMeshJob->m_HostPrincipalId = transport::StationConnectionInfoTable::s_pInstance->GetPrincipalIdByStation(pStation);
     } else {
         Mesh::s_pInstance->m_pJoinMeshJob->m_HostPrincipalId = 0xFFFFFFFF;
@@ -1136,22 +1136,22 @@ nn::pia::session::ProcessUpdateMeshJob::ProcessUpdateMeshJob()
 // 0x0043E13C (deleting dtor)
 nn::pia::session::ProcessUpdateMeshJob::~ProcessUpdateMeshJob()
 {
-    if (m_pCallContexts != nullptr) {
+    if (m_pCallContexts != NULL) {
         common::DeleteArray(m_pCallContexts);
     }
-    if (m_pStationConnectionInfos != nullptr) {
+    if (m_pStationConnectionInfos != NULL) {
         common::DeleteArray(m_pStationConnectionInfos);
     }
-    if (m_pStationIndices != nullptr) {
+    if (m_pStationIndices != NULL) {
         common::DeleteArray(m_pStationIndices);
     }
-    if (m_pNewStationConnectionInfos != nullptr) {
+    if (m_pNewStationConnectionInfos != NULL) {
         common::DeleteArray(m_pNewStationConnectionInfos);
     }
-    if (m_pNewStationIndices != nullptr) {
+    if (m_pNewStationIndices != NULL) {
         common::DeleteArray(m_pNewStationIndices);
     }
-    if (m_pConnectionFailureReasons != nullptr) {
+    if (m_pConnectionFailureReasons != NULL) {
         common::DeleteArray(m_pConnectionFailureReasons);
     }
 }
@@ -1176,12 +1176,6 @@ nn::pia::StationIndex nn::pia::session::ProcessUpdateMeshJob::GetStationIndexByP
         }
     }
     return STATION_INDEX_UNIDENTIFIED;
-}
-
-// 0x007339E8 slot 0x14
-void nn::pia::session::ProcessUpdateMeshJob::Trace(unsigned long long) const
-{
-    // empty (in the original too)
 }
 
 } // namespace session

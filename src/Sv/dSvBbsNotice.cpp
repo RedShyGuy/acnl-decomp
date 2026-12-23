@@ -1,6 +1,6 @@
 #include "Sv/dSvBbsNotice.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Sv/dSvNpcMove.h"
 

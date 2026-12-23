@@ -49,13 +49,13 @@ public:
     // 0x00246E94
     // 0x00246E34 (deleting dtor)
     virtual ~SoundDJPlayer();
-    virtual f32 GetTempo() override; // 0x00714954 slot 0x08
-    virtual s16 GetBeat() override; // 0x0071494C slot 0x0C
-    virtual s32 GetTicksPerBeat() override; // 0x007147F4 slot 0x10
-    virtual s32 GetFramesPerBeat() override; // 0x007147FC slot 0x14
-    virtual s16 GetTickInBeat() override; // 0x00245AAC slot 0x18
-    virtual s32 GetFramesToBeat() override; // 0x007148C0 slot 0x1C
-    virtual u32 GetRandom() override; // 0x007147A0 slot 0x20
+    virtual f32 GetTempo(); // 0x00714954 slot 0x08
+    virtual s16 GetBeat(); // 0x0071494C slot 0x0C
+    virtual s32 GetTicksPerBeat(); // 0x007147F4 slot 0x10
+    virtual s32 GetFramesPerBeat(); // 0x007147FC slot 0x14
+    virtual s16 GetTickInBeat(); // 0x00245AAC slot 0x18
+    virtual s32 GetFramesToBeat(); // 0x007148C0 slot 0x1C
+    virtual u32 GetRandom(); // 0x007147A0 slot 0x20
 
     static SoundDJPlayer* createInstance(sead::Heap* heap); // 0x00245104
     static void destroyInstance(); // 0x00123564
@@ -65,30 +65,30 @@ public:
     void Initialize(); // 0x00244FBC
     void SetForceFirstSong(bool isForced); // 0x00245014
     void SetForceSecondSong(bool isForced); // 0x00245040
-    DECOMP_NOINLINE void SetPart(u8 part, u8 nextSong); // 0x0024506C
-    DECOMP_NOINLINE void StartSequence(SoundHandleBindSeq* handle, u32 soundId,
+    void SetPart(u8 part, u8 nextSong); // 0x0024506C
+    void StartSequence(SoundHandleBindSeq* handle, u32 soundId,
                        const nw::snd::SoundStartable::StartInfo* info); // 0x00245170
-    DECOMP_NOINLINE const StartPosition* CalcStartPosition(u32 milliSeconds); // 0x002451B8
+    const StartPosition* CalcStartPosition(u32 milliSeconds); // 0x002451B8
     void OnSequenceCallback(u16 procId, nw::snd::SequenceUserprocCallbackParam* param); // 0x002456AC
     // the key of the song for the track that plays the melody of the town
-    DECOMP_NOINLINE void ApplyTownMelodyKey(); // 0x00245AB4
-    DECOMP_NOINLINE void UpdatePhase(); // 0x00245BBC
-    DECOMP_NOINLINE void ResetTiming(); // 0x00245EA0
-    DECOMP_NOINLINE void SetPartDuration(u8 part, u8 song); // 0x00245F1C
-    DECOMP_NOINLINE void SetPartPosition(u32 tick); // 0x00245FC0
-    DECOMP_NOINLINE void SeekTiming(u32 tick, u32 beatsPerBar); // 0x002461AC
+    void ApplyTownMelodyKey(); // 0x00245AB4
+    void UpdatePhase(); // 0x00245BBC
+    void ResetTiming(); // 0x00245EA0
+    void SetPartDuration(u8 part, u8 song); // 0x00245F1C
+    void SetPartPosition(u32 tick); // 0x00245FC0
+    void SeekTiming(u32 tick, u32 beatsPerBar); // 0x002461AC
     // the beat counter
     s16 Update(); // 0x00246310
     void Stop(); // 0x0024661C
     void Play(const SoundSongQueueData* data, u32 milliSeconds); // 0x002466DC
     void Finalize(); // 0x00246C5C
 
-    DECOMP_EMIT_COPY s32 GetSong() const // 0x00714728
+    s32 GetSong() const // 0x00714728
     {
         return m_State != STATE_NONE ? m_Song & SoundSongQueue::SONG_MASK : -1;
     }
-    DECOMP_EMIT_COPY u8 GetSongAfterCurrent() const; // 0x00714740
-    DECOMP_EMIT_COPY s32 GetNextSong() const // 0x00714788
+    u8 GetSongAfterCurrent() const; // 0x00714740
+    s32 GetNextSong() const // 0x00714788
     {
         return m_State != STATE_NONE ? m_NextSong & SoundSongQueue::SONG_MASK : -1;
     }
@@ -96,7 +96,7 @@ public:
     const SoundSongQueueData* GetQueueData(); // 0x00714858
     u8 GetBeatsPerBar(u32 song) const; // 0x007148B0
     f32 GetPartBeats() const; // 0x007148C8
-    DECOMP_NOINLINE u32 GetPartBeats(u8 part, u8 song) const; // 0x007148E4
+    u32 GetPartBeats(u8 part, u8 song) const; // 0x007148E4
 
     static const u8 s_FixedSongs[2];
     static const s16 s_Tempos[2];

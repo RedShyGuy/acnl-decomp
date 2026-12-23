@@ -6,15 +6,15 @@
 #include "decomp.h"
 #include "nn/fs/detail/detail_Api.h"
 
-#include <cwchar>
+#include <wchar.h>
 
 namespace cfl {
 namespace detail {
 const size_t MAX_PATH_LENGTH = 0x105;
 
-DECOMP_ALWAYS_INLINE void ConvertPath(wchar_t* out, const char* path)
+inline void ConvertPath(wchar_t* out, const char* path)
 {
-    mbstate_t state = {};
+    mbstate_t state = {0};
     mbsinit(&state);
     for (;;) {
         size_t length = mbrlen(path, MAX_PATH_LENGTH, &state);
@@ -30,25 +30,25 @@ DECOMP_ALWAYS_INLINE void ConvertPath(wchar_t* out, const char* path)
     *out = L'\0';
 }
 
-DECOMP_ALWAYS_INLINE bool IsNotFound(nn::Result result)
+inline bool IsNotFound(nn::Result result)
 {
     return result.GetModule() == 17 && 100 <= static_cast<int>(result.GetDescription()) &&
            static_cast<int>(result.GetDescription()) <= 179;
 }
 
-DECOMP_ALWAYS_INLINE bool IsAlreadyExists(nn::Result result)
+inline bool IsAlreadyExists(nn::Result result)
 {
     return result.GetModule() == 17 && 180 <= static_cast<int>(result.GetDescription()) &&
            static_cast<int>(result.GetDescription()) <= 199;
 }
 
-DECOMP_ALWAYS_INLINE bool IsCorrupted(nn::Result result)
+inline bool IsCorrupted(nn::Result result)
 {
     return result.GetModule() == 17 && 230 <= static_cast<int>(result.GetDescription()) &&
            static_cast<int>(result.GetDescription()) < 340;
 }
 
-DECOMP_ALWAYS_INLINE nn::Result TryCreateFile(const char* path, s64 size)
+inline nn::Result TryCreateFile(const char* path, s64 size)
 {
     nn::fs::detail::FileSystemBase* fs = nn::fs::detail::GetGlobalFileSystemBase();
     wchar_t widePath[0x110];
@@ -56,7 +56,7 @@ DECOMP_ALWAYS_INLINE nn::Result TryCreateFile(const char* path, s64 size)
     return fs->TryCreateFile(widePath, size);
 }
 
-DECOMP_ALWAYS_INLINE nn::Result TryDeleteFile(const char* path)
+inline nn::Result TryDeleteFile(const char* path)
 {
     nn::fs::detail::FileSystemBase* fs = nn::fs::detail::GetGlobalFileSystemBase();
     wchar_t widePath[0x110];
@@ -64,7 +64,7 @@ DECOMP_ALWAYS_INLINE nn::Result TryDeleteFile(const char* path)
     return fs->TryDeleteFile(widePath);
 }
 
-DECOMP_ALWAYS_INLINE nn::Result TryCreateDirectory(const char* path)
+inline nn::Result TryCreateDirectory(const char* path)
 {
     nn::fs::detail::FileSystemBase* fs = nn::fs::detail::GetGlobalFileSystemBase();
     wchar_t widePath[0x110];

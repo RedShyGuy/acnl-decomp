@@ -1,8 +1,9 @@
 #include "ssys/ma/lyt/dLayoutMgr.h"
-#include <cwchar>
-#include <cstring>
+#include <wchar.h>
+#include <string.h>
 #include "nn/gr/CTR/CTR_Api.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/gx_Api.h"
 #include "nw/lyt/lyt_Api.h"
@@ -31,18 +32,17 @@ extern const DepthBufferInfo s_DepthBufferInfo = {0, 3};
 
 namespace {
 
-using nn::gr::CTR::detail::CommandHeader;
 
 // the render state of the layouts: no culling, no stencil and depth test, color writes only
 // 0x008AF3A8
 const u32 s_RenderStateCommands[16] = {
-    0,      CommandHeader(REG_FACECULLING_CONFIG),
-    0,      CommandHeader(REG_STENCIL_TEST),
-    0x1F00, CommandHeader(REG_DEPTH_COLOR_MASK),
-    0,      CommandHeader(REG_EARLYDEPTH_TEST1, 0x1),
-    0,      CommandHeader(REG_EARLYDEPTH_TEST2),
+    0,      PICA_COMMAND_HEADER(REG_FACECULLING_CONFIG),
+    0,      PICA_COMMAND_HEADER(REG_STENCIL_TEST),
+    0x1F00, PICA_COMMAND_HEADER(REG_DEPTH_COLOR_MASK),
+    0,      PICA_COMMAND_HEADER_MASK(REG_EARLYDEPTH_TEST1, 0x1),
+    0,      PICA_COMMAND_HEADER(REG_EARLYDEPTH_TEST2),
     // COLORBUFFER_READING/WRITING, DEPTHBUFFER_READING/WRITING
-    0xF,    CommandHeader(REG_COLORBUFFER_READING, 0xF, 3, true), 0xF, 0, 0, 0,
+    0xF,    PICA_COMMAND_HEADER_SEQUENCE(REG_COLORBUFFER_READING, 0xF, 3), 0xF, 0, 0, 0,
 };
 
 // the size of the vertex buffer of the drawer in VRAM and the part of it that holds the vertices of RectDrawer
@@ -130,11 +130,11 @@ void ssys::ma::lyt::LayoutMgr::DrawBegin(u32 width, u32 height)
     // the PICA x axis runs along the height of the screen
     // (image 0x008AF3E8)
     u32 command[14] = {
-        0, CommandHeader(REG_VIEWPORT_WIDTH, 0xF, 3, true), 0, 0, 0, 0,
-        0, CommandHeader(REG_VIEWPORT_XY),
-        1, CommandHeader(REG_DEPTHMAP_ENABLE),
-        0, CommandHeader(REG_DEPTHMAP_SCALE),
-        0, CommandHeader(REG_DEPTHMAP_OFFSET),
+        0, PICA_COMMAND_HEADER_SEQUENCE(REG_VIEWPORT_WIDTH, 0xF, 3), 0, 0, 0, 0,
+        0, PICA_COMMAND_HEADER(REG_VIEWPORT_XY),
+        1, PICA_COMMAND_HEADER(REG_DEPTHMAP_ENABLE),
+        0, PICA_COMMAND_HEADER(REG_DEPTHMAP_SCALE),
+        0, PICA_COMMAND_HEADER(REG_DEPTHMAP_OFFSET),
     };
     command[0] = nn::gr::CTR::Float32ToFloat24(h * 0.5f);
     command[2] = nn::gr::CTR::detail::Float32ToFloat31(2.0f / h) << 1;

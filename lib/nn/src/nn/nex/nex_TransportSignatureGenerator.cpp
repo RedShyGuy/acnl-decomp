@@ -8,10 +8,10 @@
 namespace nn {
 namespace nex {
 // 0x003BD454 | fefates:bytes [tier B]
-nn::nex::TransportSignatureGenerator::TransportSignatureGenerator() : m_pChecksumAlgorithm(nullptr)
+nn::nex::TransportSignatureGenerator::TransportSignatureGenerator() : m_pChecksumAlgorithm(NULL)
 {
     HMACChecksum* pChecksum = new HMACChecksum();
-    if (m_pChecksumAlgorithm != nullptr) {
+    if (m_pChecksumAlgorithm != NULL) {
         delete m_pChecksumAlgorithm;
     }
     m_pChecksumAlgorithm = pChecksum;
@@ -23,7 +23,7 @@ nn::nex::TransportSignatureGenerator::TransportSignatureGenerator() : m_pChecksu
     Buffer checksum;
     m_pChecksumAlgorithm->ComputeChecksum(timeData, &checksum);
     Key key(checksum.m_pData + checksum.m_HeaderSize, checksum.m_ContentSize);
-    static_cast<KeyedChecksumAlgorithm*>(m_pChecksumAlgorithm)->SetKeyInline(key);
+    static_cast<KeyedChecksumAlgorithm*>(m_pChecksumAlgorithm)->SetKey(key);
 }
 
 } // namespace nex

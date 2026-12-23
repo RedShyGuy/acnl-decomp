@@ -35,29 +35,29 @@ public:
     };
 
     explicit ButtonEx(const Description& desc); // 0x004FFA10
-    ~ButtonEx() override; // 0x004FFAEC slot 0x00
+    ~ButtonEx(); // 0x004FFAEC slot 0x00
     // 0x004FFABC slot 0x04 (deleting dtor)
-    void Update() override; // 0x004FF530 slot 0x08
-    u32 GetKind() const override { return KIND_BUTTON_EX; } // 0x00747860 slot 0x0C
-    void SetEnabled(bool enabled, bool playAnimation, bool keepAnimation) override; // 0x004FF65C slot 0x10
-    void Reset(bool isRelease) override; // 0x004FF4A8 slot 0x1C
-    void UpdateIdle() override; // 0x004FF0F0 slot 0x28
-    void UpdatePressed() override; // 0x004FF290 slot 0x2C
-    void UpdateDecided() override; // 0x004FF198 slot 0x30
-    void UpdateSlidOut() override; // 0x004FF33C slot 0x34
-    void UpdateDisabled() override; // 0x004FF1B8 slot 0x38
+    void Update(); // 0x004FF530 slot 0x08
+    u32 GetKind() const { return KIND_BUTTON_EX; } // 0x00747860 slot 0x0C
+    void SetEnabled(bool enabled, bool playAnimation, bool keepAnimation); // 0x004FF65C slot 0x10
+    void Reset(bool isRelease); // 0x004FF4A8 slot 0x1C
+    void UpdateIdle(); // 0x004FF0F0 slot 0x28
+    void UpdatePressed(); // 0x004FF290 slot 0x2C
+    void UpdateDecided(); // 0x004FF198 slot 0x30
+    void UpdateSlidOut(); // 0x004FF33C slot 0x34
+    void UpdateDisabled(); // 0x004FF1B8 slot 0x38
 
     // the animation of the index (NULL: none)
-    DECOMP_NOINLINE lyt::AnmObject* GetAnimation(s32 idx); // 0x004FF5DC
+    lyt::AnmObject* GetAnimation(s32 idx); // 0x004FF5DC
     // the SUB_ANIM_NUM animations played with it (NULL: a wrong index)
-    DECOMP_NOINLINE lyt::AnmObject** GetSubAnimations(s32 idx); // 0x004FF07C
+    lyt::AnmObject** GetSubAnimations(s32 idx); // 0x004FF07C
     // the animation and its sub animations play no more
-    DECOMP_NOINLINE bool IsAnimationDone(s32 idx); // 0x004FEFF0
+    bool IsAnimationDone(s32 idx); // 0x004FEFF0
     // the animation and its sub animations are set to their start (isStart) or end frame
-    DECOMP_NOINLINE void ApplyAnimationLimit(s32 idx, bool isStart); // 0x004FF204
+    void ApplyAnimationLimit(s32 idx, bool isStart); // 0x004FF204
     // the animation and its sub animations are played (a state without them plays those of ANIM_PRESS backwards)
-    DECOMP_NOINLINE void PlayAnimation(s32 idx); // 0x004FF810
-    DECOMP_NOINLINE void StopAnimation(s32 idx); // 0x004FF988
+    void PlayAnimation(s32 idx); // 0x004FF810
+    void StopAnimation(s32 idx); // 0x004FF988
 
     // the default sounds (SOUND_DEFAULT in a description; the static initializer 0x00785A28 sets them to -1)
     static s32 s_DefaultSounds[SOUND_NUM];

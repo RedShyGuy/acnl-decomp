@@ -1,4 +1,5 @@
 #include "nn/nex/nex_SpinTest.h"
+#include "nn/nex/nex_Sleep.h"
 #include "nn/os/os_Api.h"
 
 namespace nn {
@@ -6,11 +7,7 @@ namespace nex {
 // 0x003D5E20 | fefates:bytes-fuzzy [tier B]
 bool nn::nex::SpinTest::SpinOnce(wchar_t* pFile, unsigned int line, wchar_t* pCondition)
 {
-    if (m_SleepMilliseconds != 0) {
-        OsSleepThread(static_cast<u64>(m_SleepMilliseconds) * 1000000);
-    } else {
-        OsYieldThread();
-    }
+    Sleep(m_SleepMilliseconds);
     Time now = SystemClock::GetTime();
     m_Elapsed = static_cast<u32>(now.m_Value) - static_cast<u32>(m_StartTime.m_Value);
     if (m_Elapsed > m_Timeout && m_Timeout != static_cast<u32>(-1)) {

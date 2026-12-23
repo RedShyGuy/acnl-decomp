@@ -292,7 +292,7 @@ namespace {
 
 // the number of other players that exist and have a higher score than player (players with the same score share a
 // position)
-DECOMP_ALWAYS_INLINE s32 GetSharedRankOf(const TourResult* result, netgame::PlayerNo player)
+inline s32 GetSharedRankOf(const TourResult* result, netgame::PlayerNo player)
 {
     s32 rank = 0;
     for (s32 i = 0; i < netgame::PLAYER_NO_MAX; i++) {
@@ -306,7 +306,7 @@ DECOMP_ALWAYS_INLINE s32 GetSharedRankOf(const TourResult* result, netgame::Play
 
 // the position of player by the score, the same score ordered by the player number (GetRank; ARMCC embeds it into
 // GetScoreOfRank and GetRankMedals)
-DECOMP_ALWAYS_INLINE s32 GetRankOf(const TourResult* result, netgame::PlayerNo player)
+inline s32 GetRankOf(const TourResult* result, netgame::PlayerNo player)
 {
     s32 rank = 0;
     for (s32 i = 0; i < netgame::PLAYER_NO_MAX; i++) {
@@ -321,7 +321,7 @@ DECOMP_ALWAYS_INLINE s32 GetRankOf(const TourResult* result, netgame::PlayerNo p
 }
 
 // the score of the player at position rank (GetScoreOfRank; ARMCC embeds it into GetRankMedals)
-DECOMP_ALWAYS_INLINE s32 GetScoreOfRankOf(const TourResult* result, s32 rank)
+inline s32 GetScoreOfRankOf(const TourResult* result, s32 rank)
 {
     for (s32 i = 0; i < netgame::PLAYER_NO_MAX; i++) {
         const netgame::PlayerNo player = static_cast<netgame::PlayerNo>(i);

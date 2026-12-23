@@ -23,9 +23,9 @@ nn::pia::common::ExecuteResult nn::pia::session::DestroyMeshJob::CleanupMesh()
         Mesh::s_pInstance->m_DisconnectReason = Mesh::DISCONNECT_REASON_LEAVE;
     }
     Mesh::s_pInstance->CleanupStatus();
-    if (m_pCallContext != nullptr) {
-        m_pCallContext->SignalSuccess(nn::Result());
-        m_pCallContext = nullptr;
+    if (m_pCallContext != NULL) {
+        m_pCallContext->SignalSuccess(nn::SuccessResult());
+        m_pCallContext = NULL;
     }
     memset(m_IsWaitingStation, 0, sizeof(m_IsWaitingStation));
     m_IsWaitingResponse = false;
@@ -62,7 +62,7 @@ bool nn::pia::session::DestroyMeshJob::AssociateSystemWith(nn::pia::common::Call
     if (!m_IsRunning || !m_IsSystem) {
         return false;
     }
-    if (pCallContext != nullptr) {
+    if (pCallContext != NULL) {
         m_pCallContext = pCallContext;
         pCallContext->InitiateCall();
     }
@@ -98,11 +98,11 @@ void nn::pia::session::DestroyMeshJob::ReceiveDestroyResponse(nn::pia::StationIn
 void nn::pia::session::DestroyMeshJob::Cleanup()
 {
     m_Deadline = common::Time();
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
-            m_pCallContext->SignalSuccess(nn::Result());
+            m_pCallContext->SignalSuccess(nn::SuccessResult());
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     memset(m_IsWaitingStation, 0, sizeof(m_IsWaitingStation));
     m_IsWaitingResponse = false;
@@ -116,7 +116,7 @@ bool nn::pia::session::DestroyMeshJob::Startup(nn::pia::common::CallContext* pCa
     if (m_IsRunning) {
         return false;
     }
-    if (pCallContext != nullptr) {
+    if (pCallContext != NULL) {
         m_pCallContext = pCallContext;
         pCallContext->InitiateCall();
     }
@@ -133,7 +133,7 @@ bool nn::pia::session::DestroyMeshJob::Startup(nn::pia::common::CallContext* pCa
 
 // 0x00431540 | fefates:bytes [tier B]
 nn::pia::session::DestroyMeshJob::DestroyMeshJob()
-    : m_pCallContext(nullptr), m_Deadline(), m_TimeoutMSec(5000), m_IsWaitingResponse(false), m_IsRunning(false), m_IsSystem(false)
+    : m_pCallContext(NULL), m_Deadline(), m_TimeoutMSec(5000), m_IsWaitingResponse(false), m_IsRunning(false), m_IsSystem(false)
 {
     memset(m_IsWaitingStation, 0, sizeof(m_IsWaitingStation));
 }
@@ -141,12 +141,6 @@ nn::pia::session::DestroyMeshJob::DestroyMeshJob()
 // 0x0043159C
 // 0x0043158C (deleting dtor)
 nn::pia::session::DestroyMeshJob::~DestroyMeshJob()
-{
-    // empty (in the original too)
-}
-
-// 0x00733870 slot 0x14
-void nn::pia::session::DestroyMeshJob::Trace(unsigned long long) const
 {
     // empty (in the original too)
 }

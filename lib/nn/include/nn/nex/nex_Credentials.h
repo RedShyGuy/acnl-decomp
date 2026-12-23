@@ -15,7 +15,7 @@ class Credentials : public ::nn::nex::RefCountedObject
 {
 public:
     // (inline)
-    Credentials() : m_PrincipalId(0), m_ConnectionId(0), m_Password(""), m_pStreamManager(nullptr), m_pSecureConnection(nullptr), m_pConnection(nullptr) {}
+    Credentials() : m_PrincipalId(0), m_ConnectionId(0), m_Password(""), m_pStreamManager(NULL), m_pSecureConnection(NULL), m_pConnection(NULL) {}
     virtual ~Credentials(); // 0x00357650 slot 0x00 | slot vf_0x00 of nn::nex::RefCountedObject
     // 0x003575E0 slot 0x04 | fefates:bytes (deleting dtor)
     // the connection of the stream type (none for 0)
@@ -24,13 +24,13 @@ public:
     // (inline; the name is ours) forgets everything
     void Clear()
     {
-        if (m_pStreamManager != nullptr) {
-            m_pStreamManager = nullptr;
+        if (m_pStreamManager != NULL) {
+            m_pStreamManager = NULL;
         }
         m_PrincipalId = 0;
         m_ConnectionId = 0;
-        m_pSecureConnection = nullptr;
-        m_pConnection = nullptr;
+        m_pSecureConnection = NULL;
+        m_pConnection = NULL;
         m_Name = "";
         m_Password = "";
     }

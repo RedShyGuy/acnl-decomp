@@ -1,12 +1,12 @@
 #include "nn/gr/CTR/gr_Shader.h"
 #include <string.h>
 #include "nn/gr/CTR/detail/gr_Command.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_BindSymbol.h"
 
 namespace nn {
 namespace gr {
 namespace CTR {
-using detail::CommandHeader;
 using detail::DUMMY_COMMAND;
 
 namespace {
@@ -267,32 +267,32 @@ u32* nn::gr::CTR::Shader::MakeOutAttrCommand_(u32* command, int vsIndex, int gsI
         const ExeHeader* gsExe = m_Exes[gsIndex];
         const u8 geometryType = gsExe->geometryType;
         *command++ = (geometryType == 1) ? 0x80000000 : 0;
-        *command++ = CommandHeader(0x229, 0xA);
+        *command++ = PICA_COMMAND_HEADER_MASK(0x229, 0xA);
         *command++ = 0;
-        *command++ = CommandHeader(0x253, 0x3);
+        *command++ = PICA_COMMAND_HEADER_MASK(0x253, 0x3);
         *command++ = (geometryType != 0 ? 0x100 : 0) | (vsOutCount - 1) | 0x08000000;
-        *command++ = CommandHeader(0x289, 0xB);
+        *command++ = PICA_COMMAND_HEADER_MASK(0x289, 0xB);
         *command++ = m_Exes[gsIndex]->mainOffset | 0x7FFF0000;
-        *command++ = CommandHeader(0x28A);
+        *command++ = PICA_COMMAND_HEADER(0x28A);
         *command++ = outMask;
-        *command++ = CommandHeader(0x28D);
+        *command++ = PICA_COMMAND_HEADER(0x28D);
         *command++ = m_Exes[vsIndex]->mainOffset | 0x7FFF0000;
-        *command++ = CommandHeader(0x2BA);
+        *command++ = PICA_COMMAND_HEADER(0x2BA);
         *command++ = vsOutMask;
-        *command++ = CommandHeader(0x2BD);
+        *command++ = PICA_COMMAND_HEADER(0x2BD);
         *command++ = vsOutCount - 1;
-        *command++ = CommandHeader(0x251);
+        *command++ = PICA_COMMAND_HEADER(0x251);
         *command++ = 0x76543210;
-        *command++ = CommandHeader(0x28B);
+        *command++ = PICA_COMMAND_HEADER(0x28B);
         *command++ = 0xFEDCBA98;
-        *command++ = CommandHeader(0x28C);
+        *command++ = PICA_COMMAND_HEADER(0x28C);
 
         u32 geometryConfig = geometryType;
         if (geometryType == 1) {
             const u8 fullVertexCount = m_Exes[gsIndex]->geometryFullVertexCount;
             if (fullVertexCount != 0) {
                 *command++ = fullVertexCount - 1;
-                *command++ = CommandHeader(0x254, 0x1);
+                *command++ = PICA_COMMAND_HEADER_MASK(0x254, 0x1);
             }
         } else if (geometryType == 2) {
             const ExeHeader* gs = m_Exes[gsIndex];
@@ -300,52 +300,52 @@ u32* nn::gr::CTR::Shader::MakeOutAttrCommand_(u32* command, int vsIndex, int gsI
                 | ((gs->geometryVertexCount - 1) << 8) | 2;
         }
         *command++ = geometryConfig;
-        *command++ = CommandHeader(0x252);
+        *command++ = PICA_COMMAND_HEADER(0x252);
         *command++ = vsOutCount - 1;
-        *command++ = CommandHeader(0x24A);
+        *command++ = PICA_COMMAND_HEADER(0x24A);
     } else {
         *command++ = 0;
-        *command++ = CommandHeader(0x229, 0x8);
+        *command++ = PICA_COMMAND_HEADER_MASK(0x229, 0x8);
         *command++ = 0;
-        *command++ = CommandHeader(0x253, 0x1);
+        *command++ = PICA_COMMAND_HEADER_MASK(0x253, 0x1);
         *command++ = 0xA0000000;
-        *command++ = CommandHeader(0x289, 0xB);
+        *command++ = PICA_COMMAND_HEADER_MASK(0x289, 0xB);
         *command++ = m_Exes[vsIndex]->mainOffset | 0x7FFF0000;
-        *command++ = CommandHeader(0x2BA);
+        *command++ = PICA_COMMAND_HEADER(0x2BA);
         *command++ = outMask;
-        *command++ = CommandHeader(0x2BD);
+        *command++ = PICA_COMMAND_HEADER(0x2BD);
         *command++ = outCount - 1;
-        *command++ = CommandHeader(0x251);
+        *command++ = PICA_COMMAND_HEADER(0x251);
         *command++ = 0;
-        *command++ = CommandHeader(0x252);
+        *command++ = PICA_COMMAND_HEADER(0x252);
         *command++ = outCount - 1;
-        *command++ = CommandHeader(0x24A);
+        *command++ = PICA_COMMAND_HEADER(0x24A);
     }
 
     *command++ = outCount - 1;
-    *command++ = CommandHeader(0x25E, 0x1);
+    *command++ = PICA_COMMAND_HEADER_MASK(0x25E, 0x1);
     *command++ = outCount;
-    *command++ = CommandHeader(0x4F);
+    *command++ = PICA_COMMAND_HEADER(0x4F);
     s32 written = 0;
     for (s32 reg = 0; reg < OUTPUT_REGISTER_COUNT; ++reg) {
         if (outMap[reg] != UNUSED_OUTPUT_MAP) {
             *command++ = outMap[reg];
-            *command++ = CommandHeader(0x50 + written);
+            *command++ = PICA_COMMAND_HEADER(0x50 + written);
             ++written;
         }
     }
     // (the remaining registers get the maps at their own index)
     for (; written < OUTPUT_REGISTER_COUNT; ++written) {
         *command++ = outMap[written];
-        *command++ = CommandHeader(0x50 + written);
+        *command++ = PICA_COMMAND_HEADER(0x50 + written);
     }
     *command++ = useTexcoord;
-    *command++ = CommandHeader(0x64);
+    *command++ = PICA_COMMAND_HEADER(0x64);
     *command++ = clock;
-    *command++ = CommandHeader(0x6F);
+    *command++ = PICA_COMMAND_HEADER(0x6F);
     if (useGs) {
         *command++ = 0;
-        *command++ = CommandHeader(0x25E, 0x8);
+        *command++ = PICA_COMMAND_HEADER_MASK(0x25E, 0x8);
     }
     return command;
 }
@@ -360,26 +360,26 @@ u32* nn::gr::CTR::Shader::MakeDisableCommand(u32* command)
 u32* nn::gr::CTR::Shader::MakeShaderModeCommand_(u32* command, bool isGeometryShader, PicaDataDrawMode drawMode)
 {
     *command++ = isGeometryShader ? 0x300 : (drawMode << 8);
-    *command++ = CommandHeader(0x25E, 0x2);
+    *command++ = PICA_COMMAND_HEADER_MASK(0x25E, 0x2);
     *command++ = 0;
-    *command++ = CommandHeader(0x251, 0x0, 9);
+    *command++ = PICA_COMMAND_HEADER_BURST(0x251, 0x0, 9);
     for (s32 i = 0; i < 10; ++i) {
         *command++ = DUMMY_COMMAND;
     }
     *command++ = 0;
-    *command++ = CommandHeader(0x200, 0x0, 29);
+    *command++ = PICA_COMMAND_HEADER_BURST(0x200, 0x0, 29);
     for (s32 i = 0; i < 30; ++i) {
         *command++ = DUMMY_COMMAND;
     }
     *command++ = isGeometryShader ? 2 : 0;
-    *command++ = CommandHeader(0x229, 0x1);
+    *command++ = PICA_COMMAND_HEADER_MASK(0x229, 0x1);
     *command++ = 0;
-    *command++ = CommandHeader(0x200, 0x0, 29);
+    *command++ = PICA_COMMAND_HEADER_BURST(0x200, 0x0, 29);
     for (s32 i = 0; i < 30; ++i) {
         *command++ = DUMMY_COMMAND;
     }
     *command++ = isGeometryShader;
-    *command++ = CommandHeader(0x244, 0x1);
+    *command++ = PICA_COMMAND_HEADER_MASK(0x244, 0x1);
     return command;
 }
 
@@ -398,7 +398,7 @@ void nn::gr::CTR::Shader::MakeShaderConstCommandCache_()
             boolMask = &m_GsBoolMask;
         }
         const ConstEntry* consts = At<ConstEntry>(exe, exe->constTableOffset);
-        const u32 floatHeader = CommandHeader(floatRegister, 0xF, 3, true);
+        const u32 floatHeader = PICA_COMMAND_HEADER_SEQUENCE(floatRegister, 0xF, 3);
         for (u32 j = 0; j < exe->constCount; ++j) {
             const ConstEntry& entry = consts[j];
             switch (entry.type) {
@@ -407,7 +407,7 @@ void nn::gr::CTR::Shader::MakeShaderConstCommandCache_()
                 break;
             case 1:
                 *command++ = entry.value[0] | (entry.value[1] << 8) | (entry.value[2] << 16) | (entry.value[3] << 24);
-                *command++ = CommandHeader(intRegister + entry.registerIndex);
+                *command++ = PICA_COMMAND_HEADER(intRegister + entry.registerIndex);
                 break;
             case 2:
                 // four float24 values in three words, w first
@@ -439,35 +439,35 @@ u32* nn::gr::CTR::Shader::MakeFullCommand(u32* command) const
     command = MakeShaderModeCommand_(command, m_GsIndex >= 0, m_DrawMode);
     if (m_GsIndex >= 0) {
         *command++ = 0;
-        *command++ = CommandHeader(0x29B);
+        *command++ = PICA_COMMAND_HEADER(0x29B);
         command = MakeLoadCommand_(command, 0x29C, m_Instructions, m_InstructionCount);
         *command++ = 1;
-        *command++ = CommandHeader(0x28F);
+        *command++ = PICA_COMMAND_HEADER(0x28F);
         *command++ = 0;
-        *command++ = CommandHeader(0x2A5);
+        *command++ = PICA_COMMAND_HEADER(0x2A5);
         command = MakeLoadCommand_(command, 0x2A6, m_Swizzles, m_SwizzleCount);
         memcpy(command, m_ConstCommand[m_GsIndex], m_ConstCommandCount[m_GsIndex] * sizeof(u32));
         command += m_ConstCommandCount[m_GsIndex];
         *command++ = m_GsBoolMask | 0x7FFF0000;
-        *command++ = CommandHeader(0x280);
+        *command++ = PICA_COMMAND_HEADER(0x280);
     }
     *command++ = 0;
-    *command++ = CommandHeader(0x2CB);
+    *command++ = PICA_COMMAND_HEADER(0x2CB);
     // the vertex shader program memory has 512 words
     command = MakeLoadCommand_(command, 0x2CC, m_Instructions, m_InstructionCount < 512 ? m_InstructionCount : 512);
     *command++ = 1;
-    *command++ = CommandHeader(0x2BF);
+    *command++ = PICA_COMMAND_HEADER(0x2BF);
     *command++ = 0;
-    *command++ = CommandHeader(0x2D5);
+    *command++ = PICA_COMMAND_HEADER(0x2D5);
     command = MakeLoadCommand_(command, 0x2D6, m_Swizzles, m_SwizzleCount);
     memcpy(command, m_ConstCommand[m_VsIndex], m_ConstCommandCount[m_VsIndex] * sizeof(u32));
     command += m_ConstCommandCount[m_VsIndex];
     *command++ = m_VsBoolMask | 0x7FFF0000;
-    *command++ = CommandHeader(0x2B0);
+    *command++ = PICA_COMMAND_HEADER(0x2B0);
     *command++ = (m_DrawMode == DRAW_MODE_GEOMETRY_PRIMITIVE) ? 0x100 : 0;
-    *command++ = CommandHeader(0x229, 0x2);
+    *command++ = PICA_COMMAND_HEADER_MASK(0x229, 0x2);
     *command++ = (m_DrawMode == DRAW_MODE_GEOMETRY_PRIMITIVE) ? 0x100 : 0;
-    *command++ = CommandHeader(0x253, 0x2);
+    *command++ = PICA_COMMAND_HEADER_MASK(0x253, 0x2);
     memcpy(command, m_OutAttrCommand, m_OutAttrCommandCount * sizeof(u32));
     return command + m_OutAttrCommandCount;
 }
@@ -477,7 +477,7 @@ u32* nn::gr::CTR::Shader::MakeLoadCommand_(u32* command, u32 reg, const u32* dat
 {
     while (count > LOAD_COMMAND_MAX) {
         *command++ = data[0];
-        *command++ = CommandHeader(reg, 0xF, LOAD_COMMAND_MAX - 1);
+        *command++ = PICA_COMMAND_HEADER_BURST(reg, 0xF, LOAD_COMMAND_MAX - 1);
         memcpy(command, data + 1, (LOAD_COMMAND_MAX - 1) * sizeof(u32));
         command += LOAD_COMMAND_MAX - 1;
         *command++ = DUMMY_COMMAND;
@@ -485,57 +485,13 @@ u32* nn::gr::CTR::Shader::MakeLoadCommand_(u32* command, u32 reg, const u32* dat
         count -= LOAD_COMMAND_MAX;
     }
     *command++ = data[0];
-    *command++ = CommandHeader(reg, 0xF, count - 1);
+    *command++ = PICA_COMMAND_HEADER_BURST(reg, 0xF, count - 1);
     memcpy(command, data + 1, (count - 1) * sizeof(u32));
     command += count - 1;
     if ((count & 1) == 0) {
         *command++ = DUMMY_COMMAND;
     }
     return command;
-}
-
-// 0x007279E4 | nintendogs:bytes [confirmed by fefates, mk7dlp] [tier A]
-bool nn::gr::CTR::Shader::SearchBindSymbol(BindSymbol* symbol, const char* name) const
-{
-    const ExeHeader* exe = m_Exes[symbol->m_ShaderType == 1 ? m_GsIndex : m_VsIndex];
-    const char* symbols = At<char>(exe, exe->symbolTableOffset);
-    const UniformEntry* uniforms = At<UniformEntry>(exe, exe->uniformTableOffset);
-    const size_t length = strlen(name);
-    for (u32 i = 0; i < exe->uniformCount; ++i) {
-        const UniformEntry& uniform = uniforms[i];
-        if (strncmp(name, symbols + uniform.symbolOffset, length) != 0) {
-            continue;
-        }
-        // the name may continue with a member ("name.member")
-        const char next = symbols[uniform.symbolOffset + length];
-        if (next != '\0' && next != '.') {
-            continue;
-        }
-
-        symbol->m_Name = symbols + uniform.symbolOffset;
-        symbol->m_Start = static_cast<u8>(uniform.startRegister);
-        symbol->m_End = static_cast<u8>(uniform.endRegister);
-        if (symbol->m_Start >= 0x88) {
-            return false;
-        }
-        if (symbol->m_Start >= 0x78) {
-            symbol->m_Start -= 0x78;
-            symbol->m_End -= 0x78;
-            return symbol->m_SymbolType == 4;
-        }
-        if (symbol->m_Start >= 0x70) {
-            symbol->m_Start -= 0x70;
-            symbol->m_End -= 0x70;
-            return symbol->m_SymbolType == 3;
-        }
-        if (symbol->m_Start >= 0x10) {
-            symbol->m_Start -= 0x10;
-            symbol->m_End -= 0x10;
-            return symbol->m_SymbolType == 2;
-        }
-        return symbol->m_SymbolType == 1;
-    }
-    return false;
 }
 
 } // namespace CTR

@@ -3,7 +3,7 @@
 #include "decomp.h"
 
 // the region of the system (nn::cfg, cached by the game) as an index (GetRegionIndex, GetRegionIndexOf; names are ours)
-enum RegionIndex : u32
+enum RegionIndex
 {
     REGION_INDEX_JAPAN = 0,
     REGION_INDEX_AMERICAS = 1,

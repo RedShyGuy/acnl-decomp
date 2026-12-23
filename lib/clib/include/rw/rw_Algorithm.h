@@ -95,7 +95,7 @@ inline Iterator2 copy_backward(Iterator1 first, Iterator1 last, Iterator2 result
 }
 
 template <typename T, typename Compare>
-DECOMP_ALWAYS_INLINE const T& __median(const T& a, const T& b, const T& c, Compare compare)
+inline const T& __median(const T& a, const T& b, const T& c, Compare compare)
 {
     if (compare(a, b)) {
         if (compare(b, c)) {
@@ -110,7 +110,7 @@ DECOMP_ALWAYS_INLINE const T& __median(const T& a, const T& b, const T& c, Compa
 }
 
 template <typename Iterator, typename T, typename Compare>
-DECOMP_ALWAYS_INLINE Iterator __unguarded_partition(Iterator first, Iterator last, T pivot, Compare compare)
+inline Iterator __unguarded_partition(Iterator first, Iterator last, T pivot, Compare compare)
 {
     for (;;) {
         while (compare(*first, pivot)) {
@@ -131,7 +131,7 @@ DECOMP_ALWAYS_INLINE Iterator __unguarded_partition(Iterator first, Iterator las
 }
 
 template <typename Iterator, typename Distance, typename T, typename Compare>
-DECOMP_ALWAYS_INLINE void __adjust_heap(Iterator first, Distance hole, Distance length, T value, Compare compare)
+inline void __adjust_heap(Iterator first, Distance hole, Distance length, T value, Compare compare)
 {
     Distance top = hole;
     Distance child = 2 * hole + 2;
@@ -154,7 +154,7 @@ DECOMP_ALWAYS_INLINE void __adjust_heap(Iterator first, Distance hole, Distance 
 }
 
 template <typename Iterator, typename Distance, typename Compare>
-DECOMP_ALWAYS_INLINE void __make_heap(Iterator first, Iterator last, Distance*, Compare compare)
+inline void __make_heap(Iterator first, Iterator last, Distance*, Compare compare)
 {
     Distance length = last - first;
     if (length < 2) {
@@ -169,7 +169,7 @@ DECOMP_ALWAYS_INLINE void __make_heap(Iterator first, Iterator last, Distance*, 
 }
 
 template <typename T, typename Distance, typename Compare>
-DECOMP_ALWAYS_INLINE void __partial_sort(T* first, T* middle, T* last, Distance* pDistance, Compare compare)
+inline void __partial_sort(T* first, T* middle, T* last, Distance* pDistance, Compare compare)
 {
     __make_heap(first, middle, pDistance, compare);
     for (T* i = middle; i < last; ++i) {
@@ -190,7 +190,7 @@ DECOMP_ALWAYS_INLINE void __partial_sort(T* first, T* middle, T* last, Distance*
 const int __rw_threshold = 16;
 
 template <typename Iterator, typename Distance, typename Compare>
-DECOMP_NOIPA void __introsort_loop(Iterator first, Iterator last, Distance maxDepth, Compare compare)
+void __introsort_loop(Iterator first, Iterator last, Distance maxDepth, Compare compare)
 {
     while (last - first > __rw_threshold) {
         if (maxDepth == 0) {
@@ -210,7 +210,7 @@ extern template void __introsort_loop<int*, int, __rw::__rw_lt<int> >(int* first
                                                                      __rw::__rw_lt<int> compare);
 
 template <typename Iterator, typename T, typename Compare>
-DECOMP_ALWAYS_INLINE void __unguarded_linear_insert(Iterator last, T value, Compare compare)
+inline void __unguarded_linear_insert(Iterator last, T value, Compare compare)
 {
     Iterator next = last;
     --next;
@@ -223,7 +223,7 @@ DECOMP_ALWAYS_INLINE void __unguarded_linear_insert(Iterator last, T value, Comp
 }
 
 template <typename T, typename Compare>
-DECOMP_ALWAYS_INLINE void __insertion_sort(T* first, T* last, Compare compare)
+inline void __insertion_sort(T* first, T* last, Compare compare)
 {
     if (first == last) {
         return;
@@ -240,7 +240,7 @@ DECOMP_ALWAYS_INLINE void __insertion_sort(T* first, T* last, Compare compare)
 }
 
 template <typename Iterator, typename Compare>
-DECOMP_ALWAYS_INLINE void __final_insertion_sort(Iterator first, Iterator last, Compare compare)
+inline void __final_insertion_sort(Iterator first, Iterator last, Compare compare)
 {
     if (last - first > __rw_threshold) {
         __insertion_sort(first, first + __rw_threshold, compare);

@@ -1315,14 +1315,14 @@ void Passport::ResetCommentControl()
 
 // 0x00767CB0 (copy in the area of the inline functions; the original calls it)
 // 0x00776CA0 (thunk)
-DECOMP_NOINLINE bool Passport::IsInDone() const
+bool Passport::IsInDone() const
 {
     return GetState() != &Passport::State_In && GetState() != &Passport::State_CommentFadeIn;
 }
 
 // 0x00767D34 (copy in the area of the inline functions; the original calls it)
 // 0x00776D28 (thunk)
-DECOMP_NOINLINE bool Passport::IsOutDone() const
+bool Passport::IsOutDone() const
 {
     return GetState() != &Passport::State_Out && GetState() != &Passport::State_CommentFadeOut;
 }

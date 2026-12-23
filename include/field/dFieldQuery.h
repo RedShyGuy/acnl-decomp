@@ -21,7 +21,7 @@ class ResourceLoader;
 
 // the acres of the town with the way to the campground (the campground PWP; BsNpcMgr::SetupVillageGuards puts its second
 // guard box there, the map marks it): the acre on the west and on the east border (see FindAutoCampAcrePosition)
-enum AutoCampAcre : u16
+enum AutoCampAcre
 {
     AUTO_CAMP_ACRE_WEST = 155,
     AUTO_CAMP_ACRE_EAST = 165,

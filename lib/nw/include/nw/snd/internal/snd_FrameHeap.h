@@ -54,9 +54,9 @@ public:
     void LoadState(int level); // 0x0013F3FC | nintendogs:bytes-fuzzy [tier B]
 
     // (inline)
-    bool IsValid() const { return m_pFrameHeap != nullptr; }
+    bool IsValid() const { return m_pFrameHeap != NULL; }
     // the level of the current section (name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE int GetCurrentLevel() const // 0x00139D74
+    int GetCurrentLevel() const // 0x00139D74
     {
         return m_SectionList.size() - 1;
     }

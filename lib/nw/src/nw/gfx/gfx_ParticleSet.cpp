@@ -71,16 +71,16 @@ nw::gfx::ParticleSet* nw::gfx::ParticleSet::Create(SceneNode* pParent, res::ResS
 
     u8* pMemory = static_cast<u8*>(pAllocator->Alloc(
         ut::RoundUp(sizeof(ParticleSet) + maxInitializers * sizeof(Initializer), 4) + maxUpdaters * sizeof(Updater), 4));
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     ParticleSet* pSet = new (pMemory) ParticleSet(pAllocator, res::ResParticleSet(pResource), description);
     u8* pBuffer = pMemory + sizeof(ParticleSet);
     if (pSet->Initialize(pAllocator) & RESULT_FAILURE_MASK) {
         SafeDestroy(pSet);
-        return nullptr;
+        return NULL;
     }
-    if (pParent != nullptr) {
+    if (pParent != NULL) {
         pParent->AttachChild(pSet);
     }
 
@@ -99,7 +99,7 @@ nw::gfx::ParticleSet* nw::gfx::ParticleSet::Create(SceneNode* pParent, res::ResS
         if (initializer.ptr()->isResourceCopied) {
             isResourceOwner = true;
             pUsed = ParticleUtil::DuplicateResParticleInitializer(&initializer, pAllocator);
-            if (pUsed == nullptr) {
+            if (pUsed == NULL) {
                 isSuccess = false;
             }
         } else {
@@ -121,7 +121,7 @@ nw::gfx::ParticleSet* nw::gfx::ParticleSet::Create(SceneNode* pParent, res::ResS
         if (updater.ptr()->isResourceCopied) {
             isResourceOwner = true;
             pUsed = ParticleUtil::DuplicateResParticleUpdater(&updater, pAllocator);
-            if (pUsed == nullptr) {
+            if (pUsed == NULL) {
                 isSuccess = false;
             }
         } else {
@@ -134,7 +134,7 @@ nw::gfx::ParticleSet* nw::gfx::ParticleSet::Create(SceneNode* pParent, res::ResS
         if (typeInfo == res::PARTICLE_UPDATER_ANIMATED_1 || typeInfo == res::PARTICLE_UPDATER_ANIMATED_0 ||
             typeInfo == res::PARTICLE_UPDATER_ANIMATED_2) {
             const res::ResParticleAnimationData* pAnimation = updater.ptr()->animation.To<res::ResParticleAnimationData>();
-            if (pAnimation != nullptr && pAnimation->values.ToPtr() != nullptr) {
+            if (pAnimation != NULL && pAnimation->values.ToPtr() != NULL) {
                 hasAnimationValues = true;
             }
         }
@@ -147,13 +147,13 @@ nw::gfx::ParticleSet* nw::gfx::ParticleSet::Create(SceneNode* pParent, res::ResS
 
     if (!isSuccess) {
         SafeDestroy(pSet);
-        return nullptr;
+        return NULL;
     }
     ParticleCollection* pCollection =
         ParticleCollection::Create(pSet, res::ResParticleSet(pResource).GetCollection(), pAllocator, pDeviceAllocator, pShape);
-    if (pCollection == nullptr) {
+    if (pCollection == NULL) {
         SafeDestroy(pSet);
-        return nullptr;
+        return NULL;
     }
     pShape->CreateCommandCache(pSet);
 
@@ -161,8 +161,8 @@ nw::gfx::ParticleSet* nw::gfx::ParticleSet::Create(SceneNode* pParent, res::ResS
     for (Initializer* pInitializer = pSet->m_Initializers.begin(); pInitializer != pSet->m_Initializers.end(); ++pInitializer) {
         const int usage = pInitializer->pResource->targetUsage;
         if (usage < 0) {
-            pInitializer->pTargetBuffers[0] = nullptr;
-            pInitializer->pTargetBuffers[1] = nullptr;
+            pInitializer->pTargetBuffers[0] = NULL;
+            pInitializer->pTargetBuffers[1] = NULL;
         } else {
             pInitializer->pTargetBuffers[0] = pCollection->GetStreamBuffer(usage, pCollection->m_IsBufferSwapped ? 1 : 0);
             pInitializer->pTargetBuffers[1] = pCollection->GetStreamBuffer(usage, pCollection->m_IsBufferSwapped ? 0 : 1);
@@ -171,8 +171,8 @@ nw::gfx::ParticleSet* nw::gfx::ParticleSet::Create(SceneNode* pParent, res::ResS
     for (Updater* pUpdater = pSet->m_Updaters.begin(); pUpdater != pSet->m_Updaters.end(); ++pUpdater) {
         const int usage = pUpdater->pResource->targetUsage;
         if (usage < 0) {
-            pUpdater->pTargetBuffers[0] = nullptr;
-            pUpdater->pTargetBuffers[1] = nullptr;
+            pUpdater->pTargetBuffers[0] = NULL;
+            pUpdater->pTargetBuffers[1] = NULL;
         } else {
             pUpdater->pTargetBuffers[0] = pCollection->GetStreamBuffer(usage, pCollection->m_IsBufferSwapped ? 1 : 0);
             pUpdater->pTargetBuffers[1] = pCollection->GetStreamBuffer(usage, pCollection->m_IsBufferSwapped ? 0 : 1);
@@ -183,7 +183,7 @@ nw::gfx::ParticleSet* nw::gfx::ParticleSet::Create(SceneNode* pParent, res::ResS
 
 // 0x0048D57C | nintendogs:callseq-callee [tier A]
 nw::gfx::ParticleSet::ParticleSet(os::IAllocator* pAllocator, res::ResParticleSet resource, const Description& description)
-    : SceneNode(pAllocator, resource, description), m_pParticleCollection(nullptr), m_Unknown0x50(0), m_Unknown0x74(1.0f, 1.0f, 1.0f),
+    : SceneNode(pAllocator, resource, description), m_pParticleCollection(NULL), m_Unknown0x50(0), m_Unknown0x74(1.0f, 1.0f, 1.0f),
       m_Unknown0x80(0.0f, 0.0f, 0.0f), m_UpdaterFlag(false)
 {
 }
@@ -195,13 +195,13 @@ nw::gfx::ParticleSet::~ParticleSet()
     for (Initializer* pInitializer = m_Initializers.begin(); pInitializer != m_Initializers.end(); ++pInitializer) {
         if (pInitializer->isResourceOwner) {
             GetAllocator()->Free(const_cast<res::ResParticleInitializerData*>(pInitializer->pResource));
-            pInitializer->pResource = nullptr;
+            pInitializer->pResource = NULL;
         }
     }
     for (Updater* pUpdater = m_Updaters.begin(); pUpdater != m_Updaters.end(); ++pUpdater) {
         if (pUpdater->isResourceOwner) {
             GetAllocator()->Free(const_cast<res::ResParticleUpdaterData*>(pUpdater->pResource));
-            pUpdater->pResource = nullptr;
+            pUpdater->pResource = NULL;
         }
     }
     SafeDestroy(m_pParticleCollection);

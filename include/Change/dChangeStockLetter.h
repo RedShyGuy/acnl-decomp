@@ -22,9 +22,9 @@ public:
 
     ChangeStockLetter(); // 0x002CCA88 (name after the RTTI)
     // 0x002CCB80 (deleting dtor)
-    ~ChangeStockLetter() override; // 0x002CCB90 slot 0x00
+    ~ChangeStockLetter(); // 0x002CCB90 slot 0x00
     // the letters of the current page
-    void UpdateList() override; // 0x002CCA08 slot 0x20
+    void UpdateList(); // 0x002CCA08 slot 0x20
 
     // the list and the icons (once; the icons get the node indices from firstIndex + 6)
     bool Setup(s32 firstIndex, ssys::ma::lyt::ArcResAccReader* reader); // 0x002CC7C0
@@ -33,7 +33,7 @@ public:
     void UpdateIcon(s32 index); // 0x002CC77C
     SvMail* GetLetter(s32 index); // 0x002CC9BC
     // (inline copy) the node index is one of the icons
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsIconIndex(s32 index) const // 0x0071FA1C
+    bool IsIconIndex(s32 index) const // 0x0071FA1C
     {
         return m_FirstIconIndex <= index && index < m_FirstIconIndex + ICON_NUM;
     }

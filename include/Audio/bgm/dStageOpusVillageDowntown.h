@@ -51,7 +51,7 @@ public:
     // the ambience of Main Street (SE_ENV_DOWNTOWN_1, _2 when Kicks is built); stops it when it plays
     static void UpdateAmbience(); // 0x005897A0
     // the mixes 46 and 47 by the position of the player on Main Street (the side of the ocean decides the direction)
-    DECOMP_NOINLINE static void UpdateSideMixes(); // 0x0058983C
+    static void UpdateSideMixes(); // 0x0058983C
     // the mix 45 when the player is below the level of the town (the town only)
     static void UpdateLowMix(); // 0x00589594
 

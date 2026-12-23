@@ -64,10 +64,10 @@ public:
     };
 
     // (inline)
-    explicit ResTextureMapper(const void* pData = nullptr) : m_pData(static_cast<const ResTextureMapperData*>(pData)) {}
+    explicit ResTextureMapper(const void* pData = NULL) : m_pData(static_cast<const ResTextureMapperData*>(pData)) {}
     const ResTextureMapperData* ptr() const { return m_pData; }
     ResTextureMapperData* ptr() { return const_cast<ResTextureMapperData*>(m_pData); }
-    bool IsValid() const { return m_pData != nullptr; }
+    bool IsValid() const { return m_pData != NULL; }
     ResTexture GetTexture() const { return ResTexture(m_pData->texture.ToPtr()); }
 
     void Cleanup(); // 0x0013F13C | nintendogs:callgraph [tier A]
@@ -79,7 +79,7 @@ public:
     void DestroyDynamic(); // 0x004A78F4 | nintendogs:bytes [tier A]
     u32 Setup(os::IAllocator* pAllocator, ResGraphicsFile graphicsFile); // 0x004A7934 | nintendogs:bytes [tier A]
     // the memory CloneDynamic allocates
-    DECOMP_NOINLINE void GetMemorySizeForCloneInternal(os::MemorySizeCalculator* pSize) const // 0x0073C724 | nintendogs:bytes [tier A]
+    void GetMemorySizeForCloneInternal(os::MemorySizeCalculator* pSize) const // 0x0073C724 | nintendogs:bytes [tier A]
     {
         if (m_pData->typeInfo == TYPE_PIXEL_BASED) {
             pSize->Add(sizeof(ResPixelBasedTextureMapperData));
@@ -98,7 +98,7 @@ class ResPixelBasedTextureMapper : public ResTextureMapper
 {
 public:
     // (inline)
-    explicit ResPixelBasedTextureMapper(const void* pData = nullptr) : ResTextureMapper(pData) {}
+    explicit ResPixelBasedTextureMapper(const void* pData = NULL) : ResTextureMapper(pData) {}
     const ResPixelBasedTextureMapperData* ptr() const { return static_cast<const ResPixelBasedTextureMapperData*>(m_pData); }
     ResPixelBasedTextureMapperData* ptr()
     {
@@ -145,7 +145,7 @@ void DestroyPixelBasedTextureMapper(ResTextureMapperData* pMapper, os::IAllocato
 } // namespace internal
 
 // (inline; declared in gfx_ResTextureSampler.h)
-DECOMP_EMIT_COPY inline OwnerCommand ResTextureSampler::GetOwnerCommand() const
+inline OwnerCommand ResTextureSampler::GetOwnerCommand() const
 {
     const ResPixelBasedTextureMapperData* pOwner = m_pData->owner.To<ResPixelBasedTextureMapperData>();
     OwnerCommand command;

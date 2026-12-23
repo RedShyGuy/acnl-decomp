@@ -13,10 +13,10 @@ class TextAreaBoard : public ::gui::TextAreaEx
 {
 public:
     TextAreaBoard(); // 0x004FB514
-    ~TextAreaBoard() override; // 0x004FB564 slot 0x00
+    ~TextAreaBoard(); // 0x004FB564 slot 0x00
     // 0x004FB554 slot 0x04 (deleting dtor)
-    void OnEvent(Widget* sender, s32 event) override; // 0x004FB248 slot 0x10
-    u32 GetPageNum() override { return 0; } // 0x004FB240 slot 0x18
+    void OnEvent(Widget* sender, s32 event); // 0x004FB248 slot 0x10
+    u32 GetPageNum() { return 0; } // 0x004FB240 slot 0x18
 };
 ASSERT_SIZE(TextAreaBoard, 0x34);
 } // namespace gui

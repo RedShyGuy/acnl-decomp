@@ -15,14 +15,13 @@
 #include "nn/nex/nex_StreamSettings.h"
 #include "nn/nex/nex_Time.h"
 #include "nn/nex/nex_TransportStreamManager.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 #include <string.h>
 
 namespace nn {
 namespace nex {
 namespace {
-// the packet could not be made
-const int RESULT_PACKET_FAILED = static_cast<int>(0x8005001F);
 // the stream type with the encryption of the settings
 const u8 ENCRYPTED_STREAM_TYPE = 9;
 } // namespace
@@ -47,12 +46,12 @@ bool nn::nex::HighLevelStream::ReceiveIncomingPacket(unsigned short port, unsign
                 return false;
             }
         }
-        m_pMessageInterface->CalcSignature(pPacket, method, nullptr, static_cast<Stream::Type>(m_Type), nullptr, nullptr, signature);
+        m_pMessageInterface->CalcSignature(pPacket, method, NULL, static_cast<Stream::Type>(m_Type), NULL, NULL, signature);
         if (signature.m_Size != pPacket->m_PacketSignature.m_Size || memcmp(signature.m_Data, pPacket->m_PacketSignature.m_Data, signature.m_Size) != 0) {
             return false;
         }
     }
-    if (m_pEncDec != nullptr) {
+    if (m_pEncDec != NULL) {
         m_pEncDec->Decode(pPacket);
     }
     Time time = pPacket->m_Unknown0x100;
@@ -70,18 +69,18 @@ nn::nex::qResult nn::nex::HighLevelStream::Send(const nn::nex::InetAddress* pAdd
         port = m_pTransport->m_PortNumber;
     }
     PacketOut* pPacket;
-    if (pPayload != nullptr && (pPayload->m_Flags & Buffer::FLAG_USE_POOL)) {
+    if (pPayload != NULL && (pPayload->m_Flags & Buffer::FLAG_USE_POOL)) {
         void* pMemory = PacketBufferManager::AllocateObject(sizeof(PacketBufferPacketOut), false);
-        if (pMemory == nullptr) {
-            return qResult(RESULT_PACKET_FAILED);
+        if (pMemory == NULL) {
+            return qResult(RESULT_OUT_OF_MEMORY);
         }
-        pPacket = ::new (pMemory) PacketBufferPacketOut(nullptr, static_cast<PacketType>(Packet::TYPE_HIGH_LEVEL), 0, pPayload, 0);
-        if ((pPacket->m_TypeFlags & PRUDPEndPoint::FLAG_NEED_ACK) && pPacket->m_pTimeout == nullptr) {
+        pPacket = ::new (pMemory) PacketBufferPacketOut(NULL, static_cast<PacketType>(Packet::TYPE_HIGH_LEVEL), 0, pPayload, 0);
+        if ((pPacket->m_TypeFlags & PRUDPEndPoint::FLAG_NEED_ACK) && pPacket->m_pTimeout == NULL) {
             delete pPacket;
-            return qResult(RESULT_PACKET_FAILED);
+            return qResult(RESULT_OUT_OF_MEMORY);
         }
     } else {
-        pPacket = new PacketOut(nullptr, static_cast<PacketType>(Packet::TYPE_HIGH_LEVEL), 0, pPayload, 0);
+        pPacket = new PacketOut(NULL, static_cast<PacketType>(Packet::TYPE_HIGH_LEVEL), 0, pPayload, 0);
     }
     pPacket->m_Address.m_SockAddr = pAddress->m_SockAddr;
     pPacket->m_SourcePort = (m_Type << 4) | m_Port;
@@ -91,7 +90,7 @@ nn::nex::qResult nn::nex::HighLevelStream::Send(const nn::nex::InetAddress* pAdd
     pPacket->m_SessionId = m_SessionId;
     pPacket->m_SequenceId.m_Value = m_SequenceId.m_Value;
     m_SequenceId.m_Value++;
-    if (m_pEncDec != nullptr) {
+    if (m_pEncDec != NULL) {
         m_pEncDec->Encode(pPacket, static_cast<Stream::Type>(m_Type), false);
     }
     if (m_IsSigned) {
@@ -102,7 +101,7 @@ nn::nex::qResult nn::nex::HighLevelStream::Send(const nn::nex::InetAddress* pAdd
         if (method != PRUDPMessageInterface::SIGNATURE_METHOD_ADDRESS) {
             SignatureBytes signature;
             signature.m_Size = 0;
-            if (m_pMessageInterface->CalcSignature(pPacket, method, nullptr, static_cast<Stream::Type>(m_Type), nullptr, nullptr, signature)) {
+            if (m_pMessageInterface->CalcSignature(pPacket, method, NULL, static_cast<Stream::Type>(m_Type), NULL, NULL, signature)) {
                 pPacket->m_PacketSignature = signature;
             }
         }
@@ -135,7 +134,7 @@ bool nn::nex::HighLevelStream::Listen(unsigned char port)
         m_pEncDec->GenerateKey(m_pEncDec->m_ReliableKey, s_UnreliableKeySalts, s_UnreliableKeySalts + 8, &m_pEncDec->m_UnreliableKey);
         m_pEncDec->GenerateKey(m_pEncDec->m_ReliableKey, s_UnreliableKeySalts + 16, s_UnreliableKeySalts + 24, &m_pEncDec->m_UnreliableKeyHigh);
     }
-    if (!m_pTransport->m_StreamManager.RegisterStream(this, port, nullptr)) {
+    if (!m_pTransport->m_StreamManager.RegisterStream(this, port, NULL)) {
         return false;
     }
     m_Port = port;
@@ -144,12 +143,12 @@ bool nn::nex::HighLevelStream::Listen(unsigned char port)
 
 // 0x00378308
 nn::nex::HighLevelStream::HighLevelStream(nn::nex::Stream::Type type, nn::nex::RootTransport* pTransport)
-    : Stream(type), m_MessageVersion(0), m_IsSigned(false), m_IsHeaderSigned(false), m_pTransport(pTransport), m_Port(NO_PORT), m_pEncDec(nullptr)
+    : Stream(type), m_MessageVersion(0), m_IsSigned(false), m_IsHeaderSigned(false), m_pTransport(pTransport), m_Port(NO_PORT), m_pEncDec(NULL)
 {
     m_SequenceId.m_Value = 0;
-    if (pTransport == nullptr) {
+    if (pTransport == NULL) {
         Network* pNetwork = Network::GetInstance();
-        m_pTransport = pNetwork != nullptr ? pNetwork->m_pRootTransport : nullptr;
+        m_pTransport = pNetwork != NULL ? pNetwork->m_pRootTransport : NULL;
     }
     m_pMessageInterface = &Network::GetInstance()->m_MessageSelector;
     m_SessionId = static_cast<u8>(SystemClock::GetTime().m_Value + Platform::GetRandomNumber(0xFF));
@@ -161,9 +160,9 @@ nn::nex::HighLevelStream::HighLevelStream(nn::nex::Stream::Type type, nn::nex::R
 nn::nex::HighLevelStream::~HighLevelStream()
 {
     m_pTransport->m_StreamManager.UnregisterStream(static_cast<Stream::Type>(m_Type), m_Port);
-    if (m_pEncDec != nullptr) {
+    if (m_pEncDec != NULL) {
         delete m_pEncDec;
-        m_pEncDec = nullptr;
+        m_pEncDec = NULL;
     }
 }
 

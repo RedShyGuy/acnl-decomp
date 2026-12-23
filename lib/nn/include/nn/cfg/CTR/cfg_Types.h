@@ -9,7 +9,7 @@ namespace nn {
 namespace cfg {
 namespace CTR {
 // the region of the console (the order of GetRegionCodeA3)
-enum CfgRegionCode : u8
+enum CfgRegionCode
 {
     CFG_REGION_JPN = 0,
     CFG_REGION_USA = 1,
@@ -22,7 +22,7 @@ enum CfgRegionCode : u8
 };
 
 // the language of the system settings (the order of GetLanguageCodeA2)
-enum CfgLanguageCode : u8
+enum CfgLanguageCode
 {
     CFG_LANGUAGE_JA = 0,
     CFG_LANGUAGE_EN = 1,
@@ -40,7 +40,7 @@ enum CfgLanguageCode : u8
 };
 
 // the country of the system settings: an index of GetCountryCodeA2 (187 entries)
-enum CfgCountryCode : u8
+enum CfgCountryCode
 {
     CFG_COUNTRY_MAX = 187,
 };

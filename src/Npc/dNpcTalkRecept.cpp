@@ -265,7 +265,7 @@ inline script::TalkPhrase* NpcTalkRecept::GetPhrase() const
     return ITalkRecept::m_pOwner != NULL ? ITalkRecept::m_pOwner->m_pPhrase : NULL;
 }
 
-DECOMP_ALWAYS_INLINE void NpcTalkRecept::Join()
+inline void NpcTalkRecept::Join()
 {
     m_Unknown20D = true;
     m_Flags.Set(FLAG_UNKNOWN_1, true);
@@ -279,7 +279,7 @@ DECOMP_ALWAYS_INLINE void NpcTalkRecept::Join()
 }
 
 // (the target of the look changes)
-DECOMP_ALWAYS_INLINE void NpcTalkRecept::TalkCtrl::StartLookHead(u8 target)
+inline void NpcTalkRecept::TalkCtrl::StartLookHead(u8 target)
 {
     m_LookKind = LOOK_KIND_HEAD;
     m_LookTarget = target;
@@ -287,7 +287,7 @@ DECOMP_ALWAYS_INLINE void NpcTalkRecept::TalkCtrl::StartLookHead(u8 target)
     UpdateLookHead();
 }
 
-DECOMP_ALWAYS_INLINE void NpcTalkRecept::TalkCtrl::StartLookBody(u8 target)
+inline void NpcTalkRecept::TalkCtrl::StartLookBody(u8 target)
 {
     m_LookKind = LOOK_KIND_BODY;
     m_LookTarget = target;
@@ -296,7 +296,7 @@ DECOMP_ALWAYS_INLINE void NpcTalkRecept::TalkCtrl::StartLookBody(u8 target)
 }
 
 // (the code of EndEmoticons, whose result is not used)
-DECOMP_ALWAYS_INLINE void NpcTalkRecept::TalkCtrl::EndEmoticonsInline()
+inline void NpcTalkRecept::TalkCtrl::EndEmoticonsInline()
 {
     AcNpc* npc = m_pOwner->m_pNpc;
     if (npc->m_Action.m_State == ACTION_EMOTICON && !npc->m_Action.m_IsInterruptible) {
@@ -1175,7 +1175,7 @@ bool NpcTalkRecept::UpdateAtch()
 }
 
 // (inline) the bells of m_BellsDiff
-DECOMP_ALWAYS_INLINE void NpcTalkRecept::ApplyBells()
+inline void NpcTalkRecept::ApplyBells()
 {
     SvPlayer* player = SvGetCurrentPlayer();
     s32 bells = m_BellsDiff;
@@ -1839,7 +1839,7 @@ bool NpcTalkRecept::UpdateNameWindow()
 }
 
 // (inline) the running message ends, then the error is shown
-DECOMP_ALWAYS_INLINE void NpcTalkRecept::CloseForError()
+inline void NpcTalkRecept::CloseForError()
 {
     script::TalkSystem* talk = ITalkRecept::m_pOwner;
     talk->HideWaitIcon(false);
@@ -1905,7 +1905,7 @@ bool NpcTalkRecept::SetStructureWord(u8 structure, u32 index)
 }
 
 // (inline) the name of a villager
-DECOMP_ALWAYS_INLINE bool NpcTalkRecept::SetVillagerIdWordInline(u16 villagerId, u32 index)
+inline bool NpcTalkRecept::SetVillagerIdWordInline(u16 villagerId, u32 index)
 {
     script::TalkPhrase* phrase = GetPhrase();
     if (phrase == NULL) {

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/err/CTR/CTR_Api.h"
 #include "nn/fs/detail/fs_FileBase.h"
 #include "nn/fs/fs_IOutputStream.h"
 #include "nn/util/ADLFireWall/util_NonCopyable.h"
@@ -23,13 +24,30 @@ public:
     virtual ~FileOutputStream(); // 0x00346510 slot 0x00
     virtual nn::Result TrySeek(s64 offset, PositionBase base); // 0x00346498 slot 0x08
     virtual void Seek(s64 offset, PositionBase base); // 0x003463E8 slot 0x0C
-    virtual nn::Result TryGetPosition(s64* position) const; // 0x007268F0 slot 0x10
-    virtual s64 GetPosition() const; // 0x007268E8 slot 0x14
+    virtual nn::Result TryGetPosition(s64* position) const { return FileBase::TryGetPosition(position); } // 0x007268F0 slot 0x10
+    // 0x007268E8 slot 0x14
+    virtual s64 GetPosition() const
+    {
+        // (TryGetPosition cannot fail, so there is no check as in GetSize)
+        s64 position;
+        FileBase::TryGetPosition(&position);
+        return position;
+    }
     virtual nn::Result TrySetPosition(s64 position); // 0x003463E0 slot 0x18
     virtual void SetPosition(s64 position); // 0x003463BC slot 0x1C
-    virtual nn::Result TryGetSize(s64* size) const; // 0x007268E0 slot 0x20
-    virtual s64 GetSize() const; // 0x00726904 slot 0x24
-    virtual nn::Result TryWrite(s32* writtenSize, const void* buffer, size_t size, bool flush); // 0x003464B8 slot 0x28
+    virtual nn::Result TryGetSize(s64* size) const { return FileBase::TryGetSize(size); } // 0x007268E0 slot 0x20
+    // 0x00726904 slot 0x24
+    virtual s64 GetSize() const
+    {
+        s64 size;
+        nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TryGetSize(&size));
+        return size;
+    }
+    // 0x003464B8 slot 0x28
+    virtual nn::Result TryWrite(s32* writtenSize, const void* buffer, size_t size, bool flush)
+    {
+        return FileBase::TryWrite(writtenSize, buffer, size, flush);
+    }
     virtual s32 Write(const void* buffer, size_t size, bool flush); // 0x00346438 slot 0x2C
     virtual nn::Result TrySetSize(s64 size); // 0x003463B4 slot 0x30
     virtual void SetSize(s64 size); // 0x00346474 slot 0x34

@@ -2,7 +2,7 @@
 #include "nn/boss/detail/boss_Property.h"
 #include "nn/boss/detail/detail_Api.h"
 
-extern "C" size_t strlcpy(char* pDestination, const char* pSource, size_t size); // 0x00151080
+#include <string.h>
 
 namespace nn {
 namespace boss {

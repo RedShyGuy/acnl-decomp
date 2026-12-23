@@ -16,6 +16,7 @@
 #include "nn/nex/nex_StreamManager.h"
 #include "nn/nex/nex_Ticket.h"
 #include "nn/nex/nex_TicketManager.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
@@ -24,20 +25,6 @@ namespace nex {
 bool g_RequestConnectionDataResult;
 
 namespace {
-// the URL has no principal and no connection id
-const int RESULT_INVALID_URL = static_cast<int>(0x80050003);
-// the connection of the end point below failed
-const int RESULT_CONNECTION_FAILED = static_cast<int>(0x80050001);
-// the reply of the connection has another number
-const int RESULT_INVALID_REPLY = static_cast<int>(0x8005000A);
-// a call could not be sent
-const int RESULT_CALL_FAILED = static_cast<int>(0x8001000D);
-
-// (inline) the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    return Scheduler::GetInstanceInline()->m_Lock;
-}
 
 // (inline) the secure stream of the end point
 inline SecureStream* GetStream(SecureEndPoint* pEndPoint)
@@ -50,7 +37,7 @@ inline SecureStream* GetStream(SecureEndPoint* pEndPoint)
 void nn::nex::JobConnectSecureEndPoint::OnCallCompleted(nn::nex::CallContext* pContext, const nn::nex::UserContext* pUserContext)
 {
     JobConnectSecureEndPoint* pJob = static_cast<JobConnectSecureEndPoint*>(pUserContext->m_pPointer);
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     if (pJob->m_State == STATE_SUSPENDED) {
         pJob->SetReadyState();
     }
@@ -59,17 +46,17 @@ void nn::nex::JobConnectSecureEndPoint::OnCallCompleted(nn::nex::CallContext* pC
 // 0x003B2A8C | mk7dlp:callseq [tier A]
 void nn::nex::JobConnectSecureEndPoint::BuildListURLs(nn::nex::qList<nn::nex::StationURL>* pURLs)
 {
-    for (qList<ConnectionData>::Node* pNode = m_URLs.GetFirst(); !m_URLs.IsEnd(pNode); pNode = pNode->m_pNext) {
-        StationURL url(pNode->m_Value.m_StationUrl);
-        url.SetConnectionID(pNode->m_Value.m_ConnectionID);
-        pURLs->PushBackInline(url);
+    for (qList<ConnectionData>::iterator it = m_URLs.begin(); it != m_URLs.end(); ++it) {
+        StationURL url(it->m_StationUrl);
+        url.SetConnectionID(it->m_ConnectionID);
+        pURLs->push_back(url);
     }
 }
 
 // 0x003B2BAC | fefates:bytes-fuzzy [tier B]
 void nn::nex::JobConnectSecureEndPoint::PerformConnect()
 {
-    if (m_URLs.GetSize() == 0) {
+    if (m_URLs.size() == 0) {
         m_Result = qResult(RESULT_INVALID_URL);
         m_Step = STEP_DONE;
         SetToComplete();
@@ -77,7 +64,7 @@ void nn::nex::JobConnectSecureEndPoint::PerformConnect()
     }
     ConnectionManager* pManager = GetStream(m_pEndPoint)->m_pCredentials->m_pStreamManager->m_pConnectionManager;
     InitializeBufferRequest();
-    if (m_pReply != nullptr) {
+    if (m_pReply != NULL) {
         delete m_pReply;
     }
     m_pReply = new BitStream();
@@ -101,9 +88,9 @@ void nn::nex::JobConnectSecureEndPoint::PerformConnect()
 // 0x003B2D58 | fefates:bytes-fuzzy [tier B]
 void nn::nex::JobConnectSecureEndPoint::ProcessConnectResult()
 {
-    if (m_pConnectJob != nullptr) {
+    if (m_pConnectJob != NULL) {
         m_pConnectJob->ReleaseRef();
-        m_pConnectJob = nullptr;
+        m_pConnectJob = NULL;
     }
     bool isSuccess = true;
     if (m_Result.Equals(isSuccess)) {
@@ -125,7 +112,7 @@ void nn::nex::JobConnectSecureEndPoint::ProcessConnectResult()
         if (!isValid) {
             m_Result = qResult(RESULT_INVALID_REPLY);
         }
-        if (m_pEndPoint != nullptr) {
+        if (m_pEndPoint != NULL) {
             m_pEndPoint->SetEncryptionKey(m_pTicket->m_SessionKey);
         }
     }
@@ -138,7 +125,7 @@ void nn::nex::JobConnectSecureEndPoint::RequestConnectionData()
 {
     SecureStream* pStream = GetStream(m_pEndPoint);
     u32 sourceId = pStream->m_pCredentials->m_PrincipalId;
-    if (m_PrincipalId != 0 && m_pTicket == nullptr && m_TicketContext.m_State == CallContext::STATE_AVAILABLE) {
+    if (m_PrincipalId != 0 && m_pTicket == NULL && m_TicketContext.m_State == CallContext::STATE_AVAILABLE) {
         UserContext context;
         context.m_pPointer = this;
         m_TicketContext.RegisterCompletionCallback(&JobConnectSecureEndPoint::OnCallCompleted, context, true);
@@ -149,7 +136,7 @@ void nn::nex::JobConnectSecureEndPoint::RequestConnectionData()
             return;
         }
     }
-    if (m_URLs.GetSize() == 0 && m_URLContext.m_State == CallContext::STATE_AVAILABLE) {
+    if (m_URLs.size() == 0 && m_URLContext.m_State == CallContext::STATE_AVAILABLE) {
         UserContext context;
         context.m_pPointer = this;
         m_URLContext.RegisterCompletionCallback(&JobConnectSecureEndPoint::OnCallCompleted, context, true);
@@ -176,7 +163,7 @@ void nn::nex::JobConnectSecureEndPoint::RequestConnectionData()
 void nn::nex::JobConnectSecureEndPoint::InitializeBufferRequest()
 {
     SecureStream* pStream = GetStream(m_pEndPoint);
-    if (m_pRequest != nullptr) {
+    if (m_pRequest != NULL) {
         delete m_pRequest;
     }
     m_pRequest = new BitStream();
@@ -190,7 +177,7 @@ void nn::nex::JobConnectSecureEndPoint::InitializeBufferRequest()
     u32 principalId = pAuthentication->m_PrincipalId;
     body.Append(reinterpret_cast<const u8*>(&principalId), 4, 1);
     u32 connectionId;
-    if (pCredentials != nullptr) {
+    if (pCredentials != NULL) {
         connectionId = pCredentials->m_ConnectionId;
         body.Append(reinterpret_cast<const u8*>(&connectionId), 4, 1);
     } else {
@@ -207,9 +194,9 @@ void nn::nex::JobConnectSecureEndPoint::InitializeBufferRequest()
 void nn::nex::JobConnectSecureEndPoint::OnConnectCompleted(nn::nex::CallContext* pContext, const nn::nex::UserContext* pUserContext)
 {
     JobConnectSecureEndPoint* pJob = static_cast<JobConnectSecureEndPoint*>(pUserContext->m_pPointer);
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     if (pContext->m_State != CallContext::STATE_SUCCESS) {
-        pJob->m_Result = qResult(RESULT_CONNECTION_FAILED);
+        pJob->m_Result = qResult(RESULT_TRANSPORT_FAILURE);
     } else {
         // the secure end point is above the connected one
         SecureEndPoint* pEndPoint = pJob->m_pEndPoint;
@@ -237,7 +224,7 @@ void nn::nex::JobConnectSecureEndPoint::Execute()
             RequestConnectionData();
             break;
         case STEP_CHECK_CONNECTION_DATA:
-            if (m_PrincipalId != 0 && m_URLs.GetSize() != 0 && m_pTicket != nullptr) {
+            if (m_PrincipalId != 0 && m_URLs.size() != 0 && m_pTicket != NULL) {
                 m_Step = STEP_CONNECT;
             } else {
                 m_Step = STEP_REQUEST_CONNECTION_DATA;
@@ -251,7 +238,7 @@ void nn::nex::JobConnectSecureEndPoint::Execute()
             break;
         }
     } while (m_State == STATE_RUNNING);
-    if (m_State == STATE_COMPLETED && m_pCallback != nullptr) {
+    if (m_State == STATE_COMPLETED && m_pCallback != NULL) {
         m_pCallback(m_pEndPoint, m_Result, &m_Context);
     }
 }
@@ -270,7 +257,7 @@ void nn::nex::JobConnectSecureEndPoint::ParseURL()
         ConnectionData data;
         data.m_StationUrl = url;
         data.m_ConnectionID = m_ConnectionId;
-        m_URLs.PushBackInline(data);
+        m_URLs.push_back(data);
     }
     if (m_PrincipalId == 0 && m_ConnectionId == 0) {
         m_Result = qResult(RESULT_INVALID_URL);
@@ -282,7 +269,7 @@ void nn::nex::JobConnectSecureEndPoint::ParseURL()
 // 0x003B35E0 slot 0x24 | fefates:bytes
 void nn::nex::JobConnectSecureEndPoint::CancelJob()
 {
-    if (m_pConnectJob != nullptr) {
+    if (m_pConnectJob != NULL) {
         m_pConnectJob->CancelJob();
     }
 }
@@ -291,19 +278,19 @@ void nn::nex::JobConnectSecureEndPoint::CancelJob()
 nn::nex::JobConnectSecureEndPoint::JobConnectSecureEndPoint(nn::nex::SecureEndPoint* pEndPoint, const nn::nex::StationURL* pURL, nn::nex::Buffer* pConnectData,
                                                             nn::nex::Buffer* pReplyData, nn::nex::EndPoint::CompletionCallback pCallback, const nn::nex::UserContext& context,
                                                             unsigned int timeout)
-    : Job(static_cast<JobType>(2), DebugString()), m_TicketContext(nullptr), m_URLContext(nullptr), m_pEndPoint(pEndPoint), m_URL(*pURL), m_pReplyData(pReplyData),
-      m_pCallback(pCallback), m_Context(context), m_Deadline(0), m_pConnectJob(nullptr)
+    : Job(static_cast<JobType>(2), DebugString()), m_TicketContext(NULL), m_URLContext(NULL), m_pEndPoint(pEndPoint), m_URL(*pURL), m_pReplyData(pReplyData),
+      m_pCallback(pCallback), m_Context(context), m_Deadline(0), m_pConnectJob(NULL)
 {
     m_Step = STEP_PARSE_URL;
     m_Deadline = Time::ConvertTimeoutToDeadline(timeout);
     m_Result = qResult(qResult::SUCCESS);
-    m_pTicket = nullptr;
-    m_pRequest = nullptr;
-    m_pReply = nullptr;
+    m_pTicket = NULL;
+    m_pRequest = NULL;
+    m_pReply = NULL;
     m_PrincipalId = 0;
     m_ConnectionId = 0;
-    m_pConnectedEndPoint = nullptr;
-    if (m_Context.m_pPointer != nullptr) {
+    m_pConnectedEndPoint = NULL;
+    if (m_Context.m_pPointer != NULL) {
         static_cast<JobConnectEndPoint*>(m_Context.m_pPointer)->m_pSubJob = this;
     }
 }
@@ -312,22 +299,22 @@ nn::nex::JobConnectSecureEndPoint::JobConnectSecureEndPoint(nn::nex::SecureEndPo
 // 0x003B3778 (deleting dtor)
 nn::nex::JobConnectSecureEndPoint::~JobConnectSecureEndPoint()
 {
-    ScopedCS lock(GetSchedulerLock());
-    if (m_pConnectJob != nullptr) {
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    if (m_pConnectJob != NULL) {
         m_pConnectJob->ReleaseRef();
-        m_pConnectJob = nullptr;
+        m_pConnectJob = NULL;
     }
-    if (m_pTicket != nullptr) {
+    if (m_pTicket != NULL) {
         GetStream(m_pEndPoint)->m_pAuthenticationClient->m_pTicketManager->ReleaseTicket(m_pTicket);
-        m_pTicket = nullptr;
+        m_pTicket = NULL;
     }
-    if (m_pRequest != nullptr) {
+    if (m_pRequest != NULL) {
         delete m_pRequest;
-        m_pRequest = nullptr;
+        m_pRequest = NULL;
     }
-    if (m_pReply != nullptr) {
+    if (m_pReply != NULL) {
         delete m_pReply;
-        m_pReply = nullptr;
+        m_pReply = NULL;
     }
 }
 

@@ -15,7 +15,7 @@ struct BitFlag19
         m_Bits[2] = 0;
     }
 
-    DECOMP_NOINLINE void Set(u32 bit, bool on); // 0x00814C30
+    void Set(u32 bit, bool on); // 0x00814C30
     // (inline)
     bool Test(u32 bit) const { return (m_Bits[bit >> 3] >> (bit & 7)) & 1; }
 

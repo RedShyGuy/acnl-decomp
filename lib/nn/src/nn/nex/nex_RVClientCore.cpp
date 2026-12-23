@@ -6,32 +6,14 @@
 
 namespace nn {
 namespace nex {
-namespace {
-// the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
-}
-} // namespace
-
-// 0x0035E8F4 | fefates:callgraph [tier C]
-nn::nex::RVClientCore* nn::nex::RVClientCore::GetInstance()
-{
-    InstanceControl* pInstance = InstanceTable::s_Instance.GetInstance(KIND, PseudoSingleton::GetCurrentContext());
-    if (pInstance == nullptr) {
-        return nullptr;
-    }
-    return static_cast<RVClientCore*>(pInstance->m_pOwner);
-}
 
 // 0x0035EA4C | fefates:bytes [tier A]
 nn::nex::ServerProtocol* nn::nex::RVClientCore::FindProtocol(unsigned short id)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     qMap<u16, ServerProtocol*>::iterator it = m_ServerProtocols.find(id);
     if (it == m_ServerProtocols.end()) {
-        return nullptr;
+        return NULL;
     }
     return it->second;
 }
@@ -39,7 +21,7 @@ nn::nex::ServerProtocol* nn::nex::RVClientCore::FindProtocol(unsigned short id)
 // 0x0035EB0C (name is ours)
 bool nn::nex::RVClientCore::RegisterServerProtocol(unsigned short id, nn::nex::ServerProtocol* pProtocol)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     if (m_ServerProtocols.find(id) != m_ServerProtocols.end()) {
         return false;
     }

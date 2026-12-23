@@ -9,7 +9,7 @@ CriticalSection BandwidthCounter::s_Lock(0x20000000);
 
 // 0x0037EEA4 | fefates:callgraph [tier C]
 nn::nex::BandwidthCounter::BandwidthCounter(const nn::nex::String& name)
-    : m_pChainNext(nullptr), m_pChainPrev(nullptr), m_Name(name), m_MinSize(static_cast<u32>(-1)), m_MaxSize(0), m_TotalSize(0), m_Count(0)
+    : m_pChainNext(NULL), m_pChainPrev(NULL), m_Name(name), m_MinSize(static_cast<u32>(-1)), m_MaxSize(0), m_TotalSize(0), m_Count(0)
 {
     ScopedCS lock(s_Lock);
     s_Counters.push_back(this);
@@ -34,9 +34,7 @@ nn::nex::BandwidthCounter& nn::nex::BandwidthCounter::operator+=(unsigned int si
 {
     m_Count++;
     m_TotalSize += size;
-    if (m_MinSize >= size) {
-        m_MinSize = size;
-    }
+    m_MinSize = m_MinSize >= size ? size : m_MinSize;
     m_MaxSize = m_MaxSize >= size ? m_MaxSize : size;
     return *this;
 }

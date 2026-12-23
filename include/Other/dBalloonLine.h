@@ -43,7 +43,7 @@ public:
     }
     virtual ~BalloonLine(); // 0x001C23DC slot 0x00
     // 0x001C23A4 slot 0x04 (deleting dtor)
-    void Draw(nw::gfx::MeshRenderer* renderer) override; // 0x001C1E18 slot 0x08
+    void Draw(nw::gfx::MeshRenderer* renderer); // 0x001C1E18 slot 0x08
 
     // a new line in heap (alignment 4) with its own heap for the commands
     static BalloonLine* Create(sead::Heap* heap); // 0x001C1C94

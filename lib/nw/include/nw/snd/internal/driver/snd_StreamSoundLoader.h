@@ -78,7 +78,7 @@ class StreamSoundLoader
 {
 public:
     // the file types (names are ours)
-    enum FileType : u8
+    enum FileType
     {
         FILE_TYPE_BCSTM = 0,
         FILE_TYPE_EXTERNAL = 1, // ExternalStreamFileReader
@@ -123,7 +123,7 @@ public:
     {
     public:
         // implicit (new T() clears the object first), out of line for the array of the loader
-        DECOMP_NOINLINE StreamDataLoadTask() = default; // 0x004CF640
+        StreamDataLoadTask() {} // 0x004CF640
         virtual ~StreamDataLoadTask(); // 0x004CF67C slot 0x00
 
         virtual void Execute(); // 0x004CF548 slot 0x08 | fefates:bytes
@@ -183,7 +183,7 @@ public:
             m_Position = m_RegionStart;
         } else {
             u32 regionIndex = m_RegionIndex;
-            if (m_RegionCallback == nullptr || !m_RegionCallback(&regionIndex, m_RegionCallbackArg)) {
+            if (m_RegionCallback == NULL || !m_RegionCallback(&regionIndex, m_RegionCallbackArg)) {
                 m_Position = m_RegionEnd;
                 m_IsLoadEnd = true;
                 return false;

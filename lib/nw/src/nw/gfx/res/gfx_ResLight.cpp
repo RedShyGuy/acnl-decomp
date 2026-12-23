@@ -1,5 +1,5 @@
-#include <cmath>
-#include <cstring>
+#include <math.h>
+#include <string.h>
 
 #include "nw/gfx/res/gfx_ResGraphicsFile.h"
 #include "nw/gfx/res/gfx_ResLight.h"
@@ -88,7 +88,7 @@ u32 nw::gfx::res::ResLight::Setup(os::IAllocator* /*pAllocator*/, ResGraphicsFil
             return result;
         }
         const u32 angleResult = SetupReferenceLut(
-            ResReferenceLookupTable(IsTypeOf(angleSampler.ptr(), ResLookupTable::TYPE_REFERENCE) ? angleSampler.ptr() : nullptr), graphicsFile);
+            ResReferenceLookupTable(IsTypeOf(angleSampler.ptr(), ResLookupTable::TYPE_REFERENCE) ? angleSampler.ptr() : NULL), graphicsFile);
         if (!(angleResult & RESULT_FAILURE_MASK)) {
             result |= angleSampler.Setup();
         }

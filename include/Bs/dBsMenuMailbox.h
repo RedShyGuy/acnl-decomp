@@ -28,11 +28,11 @@ public:
     BsMenuMailbox(); // 0x00220048 (name after the RTTI)
     // 0x0022010C (deleting dtor)
     virtual ~BsMenuMailbox(); // 0x0022011C slot 0x00
-    oml::framework::Result Initialize() override; // 0x0021FBBC slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0021FF88 slot 0x18
-    oml::framework::Result Calc() override; // 0x0021FDA0 slot 0x24
-    oml::framework::Result Draw() override; // 0x0021FB6C slot 0x30
-    void OnClose() override; // 0x0021EDF8 slot 0x44
+    oml::framework::Result Initialize(); // 0x0021FBBC slot 0x0C
+    oml::framework::Result Finalize(); // 0x0021FF88 slot 0x18
+    oml::framework::Result Calc(); // 0x0021FDA0 slot 0x24
+    oml::framework::Result Draw(); // 0x0021FB6C slot 0x30
+    void OnClose(); // 0x0021EDF8 slot 0x44
 
     // the menu that is open (for OnDragStart)
     static BsMenuMailbox* s_pInstance; // 0x00950C0C

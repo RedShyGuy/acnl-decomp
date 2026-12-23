@@ -1,4 +1,5 @@
 #include "nn/crypto/detail/crypto_CcmMode.h"
+#include "byteswap.h"
 #include "nn/crypto/crypto_BlockCipher.h"
 #include "nn/crypto/detail/crypto_CtrMode.h"
 #include <string.h>
@@ -15,7 +16,7 @@ const size_t ADATA_SIZE_LIMIT = 0xFF00;
 
 // mac = E(mac ^ block) for count blocks
 // 0x0048380C | fefates:bytes [tier B]
-DECOMP_NOINLINE void ProcessCbcBlocks(void* pMac, const void* pSrc, int count, const nn::crypto::BlockCipher* pCipher)
+void ProcessCbcBlocks(void* pMac, const void* pSrc, int count, const nn::crypto::BlockCipher* pCipher)
 {
     u32* mac = static_cast<u32*>(pMac);
     const u32* src = static_cast<const u32*>(pSrc);
@@ -54,7 +55,7 @@ void nn::crypto::detail::CcmMode::Initialize(const nn::crypto::BlockCipher& ciph
     block[1] = 0;
     block[2] = 0;
     m_Buffer[0] = (adataSize != 0 ? FLAG_ADATA : 0) | ((macSize * 4 - 8) & 0x38) | counterSizeFlag;
-    block[3] = __builtin_bswap32(pdataSize);
+    block[3] = ByteSwap32(pdataSize);
     memcpy(m_Buffer + 1, pNonce, nonceSize);
     ProcessCbcBlocks(m_Mac, m_Buffer, 1, m_pCipher);
 

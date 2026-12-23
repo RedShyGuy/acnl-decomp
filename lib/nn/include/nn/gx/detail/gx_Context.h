@@ -182,7 +182,7 @@ struct Cmdlist
     u32* m_pSubroutine;           // 0x34 (FinishSubroutine)
     void (*m_pCallback)(GLint);   // 0x38
     bool m_IsCallbackEnabledAll;  // 0x3C
-    bool m_IsRequestFlagSet;      // 0x3D (parameter 0x20F; bit 0 of the flags of new requests)
+    GLboolean m_IsRequestFlagSet; // 0x3D (parameter 0x20F; bit 0 of the flags of new requests)
     u8 _unknown0x3E[2];
     Cmdlist* m_pNext;             // 0x40
 };
@@ -241,16 +241,6 @@ ASSERT_OFFSET(Context, m_ActiveFramebuffers, 0x14C);
 ASSERT_OFFSET(Context, m_VSyncCounts, 0x154);
 ASSERT_OFFSET(Context, m_DisplayMode, 0x164);
 ASSERT_OFFSET(Context, m_Timeout, 0x178);
-
-// the allocator of nngxInitialize and the next free names
-struct AllocatorState
-{
-    GxAllocateFunction m_pAllocate;  // 0x0
-    GxFreeFunction m_pFree;          // 0x4
-    GLuint m_NextCmdlistName;        // 0x8
-    GLuint m_NextDisplaybufferName;  // 0xC
-    u8* m_pStateMemory;              // 0x10 (the memory of the GL state, 0x30FC bytes)
-};
 
 // the state block of the GL functions (only the part known so far)
 struct GlState
@@ -424,7 +414,12 @@ extern u32 s_EarlyDepthDataRegister;      // 0x06A
 extern u32 s_GasDeltaZDepthRegister;      // 0x126
 
 extern Context s_Context;
-extern AllocatorState s_Allocator;
+// the allocator of nngxInitialize and the next free names
+extern GxAllocateFunction s_pAllocate;
+extern GxFreeFunction s_pFree;
+extern GLuint s_NextCmdlistName;
+extern GLuint s_NextDisplaybufferName;
+extern u8* s_pStateMemory; // the memory of the GL state, 0x30FC bytes
 extern u32* s_pCommandBufferCurrent;
 extern u32* s_pCommandBufferEnd;
 extern GLenum s_Error;

@@ -1,6 +1,6 @@
-#include <cstdio>
-#include <cstring>
-#include <cwchar>
+#include <stdio.h>
+#include <string.h>
+#include <wchar.h>
 
 #include "imgdb/ImageInfo.h"
 #include "imgdb/imgdb_Constants.h"
@@ -55,7 +55,7 @@ void imgdb::ImageInfo::SetFileName(const char* name)
 
 // (in upper case; the original measures the string first and does not use the length)
 // 0x005B0CA8 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE void imgdb::ImageInfo::CopyStrToBuf(char* buffer, int size, const char* string)
+void imgdb::ImageInfo::CopyStrToBuf(char* buffer, int size, const char* string)
 {
     for (int i = 0; i < size; i++)
     {
@@ -75,7 +75,7 @@ void imgdb::ImageInfo::SetFileName(const wchar_t* name)
 }
 
 // 0x005B0D74 | nintendogs:callgraph [tier C]
-DECOMP_NOINLINE void imgdb::ImageInfo::CopyStrToBuf(char* buffer, int size, const wchar_t* string)
+void imgdb::ImageInfo::CopyStrToBuf(char* buffer, int size, const wchar_t* string)
 {
     for (int i = 0; i < size; i++)
     {
@@ -108,7 +108,7 @@ imgdb::ImageKind imgdb::ImageInfo::GetImageKindFromExt(const wchar_t* ext)
 
 // the number of the directory (its suffix stays)
 // 0x005B0EE4 | nintendogs:callgraph [tier C]
-DECOMP_NOINLINE void imgdb::ImageInfo::SetDirectoryNo(int no)
+void imgdb::ImageInfo::SetDirectoryNo(int no)
 {
     char number[4];
     std::sprintf(number, "%03d", no);
@@ -137,7 +137,7 @@ void imgdb::ImageInfo::SetDirectoryName(const wchar_t* name)
 
 // "nnnNIN03", or "nnnNIN02" for the directories of the DSi
 // 0x005B0F60 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE void imgdb::ImageInfo::SetDirectoryName(const IndexInfo& index, bool isLegacy)
+void imgdb::ImageInfo::SetDirectoryName(const IndexInfo& index, bool isLegacy)
 {
     const char* suffix = isLegacy ? s_LegacyDirectorySuffix : s_DirectorySuffix;
     char name[16];
@@ -164,7 +164,7 @@ void imgdb::ImageInfo::SetDistinctionTypeBit(DistinctionTypeBit bit)
 }
 
 // 0x005B1070 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE void imgdb::ImageInfo::SetExt(ImageKind kind)
+void imgdb::ImageInfo::SetExt(ImageKind kind)
 {
     const wchar_t* extension = s_ImageExtensions[kind];
     if (*extension == L'.')
@@ -245,7 +245,7 @@ imgdb::ImageKind imgdb::ImageInfo::GetImageKind() const
 }
 
 // 0x007564A0 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE imgdb::IndexInfo imgdb::ImageInfo::GetIndexInfo() const
+imgdb::IndexInfo imgdb::ImageInfo::GetIndexInfo() const
 {
     IndexInfo index;
     index.SetFileIndex(util::GetFileNoFromDcfFileName(m_FileName) - 1);
@@ -272,7 +272,7 @@ bool imgdb::ImageInfo::GetValidityFlag() const
 }
 
 // 0x00756520 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE int imgdb::ImageInfo::GetDirectoryName(wchar_t* buffer, int size) const
+int imgdb::ImageInfo::GetDirectoryName(wchar_t* buffer, int size) const
 {
     return CopyBufToStr(buffer, m_DirectoryName, sizeof(m_DirectoryName));
 }

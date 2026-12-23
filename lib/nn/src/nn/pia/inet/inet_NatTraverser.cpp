@@ -30,6 +30,23 @@
 namespace nn {
 namespace pia {
 namespace inet {
+// 0x003E69A8 | fefates:bytes [tier B]
+// 0x003E68B4 (deleting dtor)
+nn::pia::inet::NatTraverser::~NatTraverser()
+{
+    m_pProtocol = NULL;
+    if (m_pOldStationUrl != NULL) {
+        m_pOldStationUrl->~StationURL();
+        pead::FreeMemory(m_pOldStationUrl);
+        m_pOldStationUrl = NULL;
+    }
+    if (m_pNewStationUrl != NULL) {
+        m_pNewStationUrl->~StationURL();
+        pead::FreeMemory(m_pNewStationUrl);
+        m_pNewStationUrl = NULL;
+    }
+}
+
 // the host names of the two NAT check servers (in .data, the functions load them; name is ours)
 // 0x0097E408
 const char* g_NatServerHostNames[2] = {"nncs1.app.nintendowifi.net", "nncs2.app.nintendowifi.net"};
@@ -61,7 +78,7 @@ inline void IncrementCounter(u16& counter)
 // the monitoring data is written while the mesh does not send it (inline; name is ours)
 inline bool IsMonitoringWritable()
 {
-    return session::Mesh::s_pInstance == nullptr || !session::Mesh::s_pInstance->IsMonitoringDataSenderFlagSet();
+    return session::Mesh::s_pInstance == NULL || !session::Mesh::s_pInstance->IsMonitoringDataSenderFlagSet();
 }
 
 // their addresses (resolved once)
@@ -84,7 +101,7 @@ inline nn::Result AddServerAddress(common::SimpleContainer<common::InetAddress, 
 inline nex::RootTransport* GetNexRootTransport()
 {
     nex::Network* pNetwork = nex::Network::GetInstance();
-    return pNetwork != nullptr ? pNetwork->m_pRootTransport : nullptr;
+    return pNetwork != NULL ? pNetwork->m_pRootTransport : NULL;
 }
 } // namespace
 
@@ -117,15 +134,15 @@ void nn::pia::inet::NatTraverser::stopNatSession()
         if (m_State == STATE_DETECTING_PROPERTY) {
             m_PropertyDetecter.CancelDetectionJob();
         }
-        if (m_State == STATE_DETECTING_PORT && m_pProtocol != nullptr) {
+        if (m_State == STATE_DETECTING_PORT && m_pProtocol != NULL) {
             m_PortDetecter.CancelDetectionJob();
         }
-        if (m_pProtocol != nullptr) {
+        if (m_pProtocol != NULL) {
             m_pProtocol->StopServerKeepAlive();
         }
         if (common::IsValidPointer(m_pCallContext)) {
             m_pCallContext->SignalCancel();
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
         }
     }
     m_State = STATE_NONE;
@@ -150,7 +167,7 @@ nn::Result nn::pia::inet::NatTraverser::startNatServerAddressResolve()
         return common::RESULT_INVALID_STATE;
     }
     nex::Network* pNetwork = nex::Network::GetInstance();
-    if (pNetwork == nullptr || pNetwork->m_pRootTransport == nullptr || !common::IsValidPointer(m_pCallContext) ||
+    if (pNetwork == NULL || pNetwork->m_pRootTransport == NULL || !common::IsValidPointer(m_pCallContext) ||
         m_ServerAddressResolveJob.IsRunning()) {
         return common::RESULT_INVALID_STATE;
     }
@@ -196,10 +213,11 @@ bool nn::pia::inet::NatTraverser::RequestNatTraversal(const nn::pia::transport::
 // 0x003E5438 | fefates:bytes [tier B]
 bool nn::pia::inet::NatTraverser::IsStartupCancelled()
 {
-    if (m_pCallContext != nullptr) {
-        return m_pCallContext->IsCancelRequested();
+    bool isCancelled = false;
+    if (m_pCallContext != NULL) {
+        isCancelled = m_pCallContext->IsCancelRequested();
     }
-    return false;
+    return isCancelled;
 }
 
 // 0x003E544C | fefates:callgraph [tier C]
@@ -216,7 +234,7 @@ nn::Result nn::pia::inet::NatTraverser::startNatPortDetection()
         OnPortDetected(false);
         return nn::Result();
     }
-    if (m_pProtocol == nullptr) {
+    if (m_pProtocol == NULL) {
         return common::RESULT_INVALID_STATE;
     }
     transport::StationLocation location;
@@ -240,7 +258,7 @@ void nn::pia::inet::NatTraverser::ClearMonitoringNatTraversal(const nn::pia::tra
     if (index >= MONITORING_SLOT_NUM) {
         return;
     }
-    if (session::Mesh::s_pInstance != nullptr &&
+    if (session::Mesh::s_pInstance != NULL &&
         (session::Mesh::s_pInstance->IsMonitoringDataSenderFlagSet() || session::Mesh::s_pInstance->IsLeaving())) {
         return;
     }
@@ -265,11 +283,11 @@ nn::Result nn::pia::inet::NatTraverser::UpdateNatServerAddress()
         common::InetAddress address;
         m_ServerAddresses.m_Num = 0;
         s_NatServerAddress0.GetInetAddress(&address);
-        if (!address.IsValidAddress() && !s_NatServerAddress0.GetAddressInfo(g_NatServerHostNames[0], nullptr, nullptr)) {
+        if (!address.IsValidAddress() && !s_NatServerAddress0.GetAddressInfo(g_NatServerHostNames[0], NULL, NULL)) {
             return common::RESULT_NAT_SERVER_NOT_FOUND;
         }
         s_NatServerAddress1.GetInetAddress(&address);
-        if (!address.IsValidAddress() && !s_NatServerAddress1.GetAddressInfo(g_NatServerHostNames[1], nullptr, nullptr)) {
+        if (!address.IsValidAddress() && !s_NatServerAddress1.GetAddressInfo(g_NatServerHostNames[1], NULL, NULL)) {
             return common::RESULT_NAT_SERVER_NOT_FOUND;
         }
         // both ports of the first server, then both ports of the second one
@@ -305,8 +323,8 @@ nn::Result nn::pia::inet::NatTraverser::updateStationUrls()
     bool isPrivateUrlUpdated = false;
     nex::qList<nex::StationURL>& urls = nex::Network::GetInstance()->m_StationUrls.m_List;
     transport::StationConnectionInfo info;
-    for (nex::qList<nex::StationURL>::Node* pNode = urls.GetFirst(); !urls.IsEnd(pNode); pNode = pNode->m_pNext) {
-        nex::StationURL& url = pNode->m_Value;
+    for (nex::qList<nex::StationURL>::iterator it = urls.begin(); it != urls.end(); ++it) {
+        nex::StationURL& url = *it;
         if (url.GetType() & 2) {
             // the public URL
             NexFacade::ConvertNexStationUrlToStationLocation(url, &info.m_PublicLocation);
@@ -383,7 +401,7 @@ void nn::pia::inet::NatTraverser::completeNatSession()
     }
     if (m_pCallContext->IsCancelRequested()) {
         m_pCallContext->SignalCancel();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return;
     }
     if (!common::IsValidPointer(GetNexRootTransport())) {
@@ -402,20 +420,20 @@ void nn::pia::inet::NatTraverser::completeNatSession()
     }
     if (result.IsFailure()) {
         m_pCallContext->SignalFailure(result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return;
     }
     if (!NexFacade::s_IsNatSessionSkipped) {
-        if (m_pProtocol == nullptr) {
+        if (m_pProtocol == NULL) {
             m_pCallContext->SignalFailure(common::RESULT_INVALID_STATE);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
             return;
         }
         m_pProtocol->StartServerKeepAlive();
     }
     m_State = STATE_STARTED;
-    m_pCallContext->SignalSuccess(nn::Result());
-    m_pCallContext = nullptr;
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
+    m_pCallContext = NULL;
     // the monitoring data of the NAT and the station
     const transport::StationConnectionInfo& self = transport::StationConnectionInfoTable::s_pInstance->m_LocalInfo;
     common::SessionBeginMonitoringContent& content = common::g_SessionBeginMonitoringContent;
@@ -477,13 +495,13 @@ void nn::pia::inet::NatTraverser::ReportNatTraversalResult(const nn::pia::transp
         u32 unknown0x388 = 0xFFFFFFFF;
         u32 kind = 0;
         NatProbe* pProbe = m_pProtocol->findProbe(location);
-        if (pProbe != nullptr) {
+        if (pProbe != NULL) {
             sprayCount = pProbe->m_SprayCount;
             portSprayCount = static_cast<u8>(pProbe->GetPortSprayCount());
             kind = pProbe->m_Kind;
         }
         NatTraversalTime* pTime = m_pProtocol->m_TraversalTimeList.Find(location);
-        if (pTime != nullptr) {
+        if (pTime != NULL) {
             if (sprayCount != 0) {
                 common::Time now;
                 now.SetNow();
@@ -507,12 +525,6 @@ void nn::pia::inet::NatTraverser::ReportNatTraversalResult(const nn::pia::transp
     }
 }
 
-// 0x003E62BC (name is ours)
-void nn::pia::inet::NatTraverser::OnPortDetectedCallback(nn::Result, void* pArg)
-{
-    static_cast<NatTraverser*>(pArg)->OnPortDetected(true);
-}
-
 // 0x003E62C8 (name is ours)
 void nn::pia::inet::NatTraverser::OnPortDetected(bool isDetected)
 {
@@ -531,7 +543,7 @@ void nn::pia::inet::NatTraverser::OnPortDetected(bool isDetected)
             } else {
                 m_pCallContext->SignalFailure(result);
             }
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
             m_PortCallContext.Reset();
             return;
         }
@@ -621,13 +633,13 @@ void nn::pia::inet::NatTraverser::OnServerAddressResolved()
         } else {
             m_pCallContext->SignalFailure(result);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_ServerAddressCallContext.Reset();
         return;
     }
     if (m_pCallContext->IsCancelRequested()) {
         m_pCallContext->SignalCancel();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_ServerAddressCallContext.Reset();
         return;
     }
@@ -639,7 +651,7 @@ void nn::pia::inet::NatTraverser::OnServerAddressResolved()
     }
     if (result.IsFailure()) {
         m_pCallContext->SignalFailure(result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
 }
 
@@ -647,7 +659,7 @@ void nn::pia::inet::NatTraverser::OnServerAddressResolved()
 void nn::pia::inet::NatTraverser::Cleanup()
 {
     stopNatSession();
-    if (m_pProtocol != nullptr) {
+    if (m_pProtocol != NULL) {
         m_pProtocol->CleanupNatTraversal();
     }
     if (m_ServerAddressCallContext.GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
@@ -663,17 +675,17 @@ void nn::pia::inet::NatTraverser::Cleanup()
     }
     m_PortCallContext.Reset();
     m_ServerAddresses.m_Num = 0;
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
 }
 
 // 0x003E6714 | slot vf_0x08 of nn::pia::inet::NatTraverser
 nn::Result nn::pia::inet::NatTraverser::Startup(nn::pia::common::CallContext* pCallContext)
 {
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
-    if (m_pProtocol == nullptr && !NexFacade::s_IsNatSessionSkipped) {
+    if (m_pProtocol == NULL && !NexFacade::s_IsNatSessionSkipped) {
         return common::RESULT_INVALID_STATE;
     }
     if (m_ServerAddressCallContext.GetState() == common::CallContext::STATE_CALL_IN_PROGRESS ||
@@ -682,7 +694,7 @@ nn::Result nn::pia::inet::NatTraverser::Startup(nn::pia::common::CallContext* pC
         return common::RESULT_INVALID_STATE;
     }
     if (!pCallContext->InitiateCall()) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_INVALID_STATE;
     }
     if (NexFacade::s_IsNatSessionSkipped) {
@@ -692,42 +704,19 @@ nn::Result nn::pia::inet::NatTraverser::Startup(nn::pia::common::CallContext* pC
     nn::Result result = startNatServerAddressResolve();
     if (result.IsFailure()) {
         m_pCallContext->SignalFailure(result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     return nn::Result();
 }
 
 // 0x003E67D8 | fefates:bytes [tier B]
 nn::pia::inet::NatTraverser::NatTraverser()
-    : m_pCallContext(nullptr), m_pProtocol(nullptr), m_ProtocolId(0, 0), m_State(STATE_NONE), m_LocalPort(0)
+    : m_pCallContext(NULL), m_pProtocol(NULL), m_ProtocolId(0, 0), m_State(STATE_NONE), m_LocalPort(0)
 {
     void* pBuffer = pead::AllocMemory(sizeof(nex::StationURL), common::HeapManager::GetHeap());
     m_pOldStationUrl = ::new (pBuffer) nex::StationURL();
     pBuffer = pead::AllocMemory(sizeof(nex::StationURL), common::HeapManager::GetHeap());
     m_pNewStationUrl = ::new (pBuffer) nex::StationURL();
-}
-
-// 0x003E69A8
-// 0x003E68B4 (deleting dtor)
-nn::pia::inet::NatTraverser::~NatTraverser()
-{
-    m_pProtocol = nullptr;
-    if (m_pOldStationUrl != nullptr) {
-        m_pOldStationUrl->~StationURL();
-        pead::FreeMemory(m_pOldStationUrl);
-        m_pOldStationUrl = nullptr;
-    }
-    if (m_pNewStationUrl != nullptr) {
-        m_pNewStationUrl->~StationURL();
-        pead::FreeMemory(m_pNewStationUrl);
-        m_pNewStationUrl = nullptr;
-    }
-}
-
-// 0x0072EFF0 slot 0x10
-void nn::pia::inet::NatTraverser::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 // 0x004110BC (name is ours)
@@ -754,7 +743,7 @@ void nn::pia::inet::NatTraverser::OnPropertyDetectedCallback(nn::Result, void* p
         } else {
             pNatTraverser->m_pCallContext->SignalFailure(result);
         }
-        pNatTraverser->m_pCallContext = nullptr;
+        pNatTraverser->m_pCallContext = NULL;
         pNatTraverser->m_PropertyCallContext.Reset();
         return;
     }

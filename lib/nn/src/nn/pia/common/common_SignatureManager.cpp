@@ -109,7 +109,7 @@ nn::Result nn::pia::common::SignatureManager::CreateInstance()
     if (!IsInSetupMode()) {
         return RESULT_INVALID_STATE;
     }
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return RESULT_ALREADY_EXISTS;
     }
     s_pInstance = new SignatureManager();
@@ -154,9 +154,9 @@ unsigned int nn::pia::common::SignatureManager::AppendSignature(const nn::pia::c
 // 0x004279F0 | fefates:bytes [tier B]
 void nn::pia::common::SignatureManager::DestroyInstance()
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         delete s_pInstance;
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
 }
 
@@ -192,7 +192,7 @@ void nn::pia::common::SignatureManager::Cleanup()
 }
 
 // 0x00427B34 (name after C++)
-nn::pia::common::SignatureManager::StationSetting::StationSetting() : m_pSetting(nullptr)
+nn::pia::common::SignatureManager::StationSetting::StationSetting() : m_pSetting(NULL)
 {
 }
 

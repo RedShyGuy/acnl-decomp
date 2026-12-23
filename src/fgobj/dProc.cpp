@@ -4,7 +4,7 @@
 #include "fgobj/dObjectBase.h"
 #include "fgobj/fgobj_Globals.h"
 #include "Player/dPlayerWork.h"
-#include <cstring>
+#include <string.h>
 #include "fgobj/fgobj_Api.h"
 #include "fgobj/fgobj_Extern.h"
 #include "sead/seadStringFormatter.h"

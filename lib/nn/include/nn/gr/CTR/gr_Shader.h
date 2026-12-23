@@ -3,6 +3,7 @@
 #include "decomp.h"
 #include "nn/gr/CTR/gr_BindSymbol.h"
 #include "nn/gr/CTR/gr_Types.h"
+#include <string.h>
 
 namespace nn {
 namespace gr {
@@ -20,7 +21,49 @@ public:
 
     void SetupBinary(const void* binary, int vsIndex, int gsIndex); // 0x00349E64 | nintendogs:callseq [confirmed by fefates, mk7dlp] [tier A]
     u32* MakeFullCommand(u32* command) const; // 0x0072770C | nintendogs:bytes-fuzzy [confirmed by fefates, mk7dlp] [tier A]
-    bool SearchBindSymbol(BindSymbol* symbol, const char* name) const; // 0x007279E4 | nintendogs:bytes [confirmed by fefates, mk7dlp] [tier A]
+    // 0x007279E4 | nintendogs:bytes [confirmed by fefates, mk7dlp] [tier A]
+    bool SearchBindSymbol(BindSymbol* symbol, const char* name) const
+    {
+        const ExeHeader* exe = m_Exes[symbol->m_ShaderType == 1 ? m_GsIndex : m_VsIndex];
+        const char* symbols = At<char>(exe, exe->symbolTableOffset);
+        const UniformEntry* uniforms = At<UniformEntry>(exe, exe->uniformTableOffset);
+        const size_t length = strlen(name);
+        for (u32 i = 0; i < exe->uniformCount; ++i) {
+            const UniformEntry& uniform = uniforms[i];
+            if (strncmp(name, symbols + uniform.symbolOffset, length) != 0) {
+                continue;
+            }
+            // the name may continue with a member ("name.member")
+            const char next = symbols[uniform.symbolOffset + length];
+            if (next != '\0' && next != '.') {
+                continue;
+            }
+
+            symbol->m_Name = symbols + uniform.symbolOffset;
+            symbol->m_Start = static_cast<u8>(uniform.startRegister);
+            symbol->m_End = static_cast<u8>(uniform.endRegister);
+            if (symbol->m_Start >= 0x88) {
+                return false;
+            }
+            if (symbol->m_Start >= 0x78) {
+                symbol->m_Start -= 0x78;
+                symbol->m_End -= 0x78;
+                return symbol->m_SymbolType == 4;
+            }
+            if (symbol->m_Start >= 0x70) {
+                symbol->m_Start -= 0x70;
+                symbol->m_End -= 0x70;
+                return symbol->m_SymbolType == 3;
+            }
+            if (symbol->m_Start >= 0x10) {
+                symbol->m_Start -= 0x10;
+                symbol->m_End -= 0x10;
+                return symbol->m_SymbolType == 2;
+            }
+            return symbol->m_SymbolType == 1;
+        }
+        return false;
+    }
 
     // switches the geometry shader off (name is ours)
     static u32* MakeDisableCommand(u32* command); // 0x0034A930 (name is ours)
@@ -99,10 +142,10 @@ private:
         return reinterpret_cast<const T*>(static_cast<const u8*>(base) + offset);
     }
 
-    DECOMP_NOINLINE static u32* MakeShaderModeCommand_(u32* command, bool isGeometryShader, PicaDataDrawMode drawMode); // 0x0034A93C | nintendogs:bytes [confirmed by fefates] [tier A]
-    DECOMP_NOINLINE u32* MakeOutAttrCommand_(u32* command, int vsIndex, int gsIndex); // 0x00349F50 | nintendogs:callseq [confirmed by fefates] [tier A]
-    DECOMP_NOINLINE void MakeShaderConstCommandCache_(); // 0x0034AA2C | nintendogs:bytes [confirmed by fefates] [tier A]
-    DECOMP_NOINLINE u32* MakeLoadCommand_(u32* command, u32 reg, const u32* data, u32 count) const; // 0x00727944 | nintendogs:bytes [confirmed by fefates] [tier A]
+    static u32* MakeShaderModeCommand_(u32* command, bool isGeometryShader, PicaDataDrawMode drawMode); // 0x0034A93C | nintendogs:bytes [confirmed by fefates] [tier A]
+    u32* MakeOutAttrCommand_(u32* command, int vsIndex, int gsIndex); // 0x00349F50 | nintendogs:callseq [confirmed by fefates] [tier A]
+    void MakeShaderConstCommandCache_(); // 0x0034AA2C | nintendogs:bytes [confirmed by fefates] [tier A]
+    u32* MakeLoadCommand_(u32* command, u32 reg, const u32* data, u32 count) const; // 0x00727944 | nintendogs:bytes [confirmed by fefates] [tier A]
 
     s32 m_VsIndex;                           // 0x0000
     s32 m_GsIndex;                           // 0x0004, -1 without geometry shader

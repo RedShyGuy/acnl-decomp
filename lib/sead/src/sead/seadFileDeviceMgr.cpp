@@ -9,13 +9,13 @@
 
 namespace sead {
 // 0x00976300
-FileDeviceMgr* FileDeviceMgr::s_pInstance = nullptr;
+FileDeviceMgr* FileDeviceMgr::s_pInstance = NULL;
 // 0x00976304
-FileDeviceMgr::SingletonDisposer_* FileDeviceMgr::s_pSingletonDisposer = nullptr;
+FileDeviceMgr::SingletonDisposer_* FileDeviceMgr::s_pSingletonDisposer = NULL;
 
-sead::FileDeviceMgr::FileDeviceMgr() : mDeviceList(), mDefaultDevice(nullptr), mMainFileDevice(nullptr)
+sead::FileDeviceMgr::FileDeviceMgr() : mDeviceList(), mDefaultDevice(NULL), mMainFileDevice(NULL)
 {
-    if (HeapMgr::s_pInstance == nullptr) {
+    if (HeapMgr::s_pInstance == NULL) {
         return;
     }
     Heap* heap = HeapMgr::s_pInstance->findContainHeap(this);
@@ -30,9 +30,9 @@ sead::FileDeviceMgr::FileDeviceMgr() : mDeviceList(), mDefaultDevice(nullptr), m
 
 sead::FileDeviceMgr::~FileDeviceMgr()
 {
-    if (mMainFileDevice != nullptr) {
+    if (mMainFileDevice != NULL) {
         delete mMainFileDevice;
-        mMainFileDevice = nullptr;
+        mMainFileDevice = NULL;
     }
     nn::fs::Unmount("rom");
     delete[] mRomWorkBuffer;
@@ -41,11 +41,11 @@ sead::FileDeviceMgr::~FileDeviceMgr()
 // 0x0012C540 (name is ours)
 sead::FileDeviceMgr* sead::FileDeviceMgr::createInstance(Heap* heap)
 {
-    if (s_pInstance == nullptr) {
+    if (s_pInstance == NULL) {
         u8* buffer = new (heap, 4) u8[sizeof(FileDeviceMgr)];
-        FileDeviceMgr* instance = nullptr;
-        if (buffer == nullptr) {
-            s_pSingletonDisposer = nullptr;
+        FileDeviceMgr* instance = NULL;
+        if (buffer == NULL) {
+            s_pSingletonDisposer = NULL;
         } else {
             s_pSingletonDisposer = new (buffer) SingletonDisposer_(heap);
             instance = new (buffer) FileDeviceMgr();
@@ -59,15 +59,15 @@ sead::FileDeviceMgr* sead::FileDeviceMgr::createInstance(Heap* heap)
 void sead::FileDeviceMgr::deleteInstance()
 {
     SingletonDisposer_* disposer = s_pSingletonDisposer;
-    if (disposer == nullptr) {
+    if (disposer == NULL) {
         return;
     }
-    s_pSingletonDisposer = nullptr;
+    s_pSingletonDisposer = NULL;
     disposer->~SingletonDisposer_();
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         delete s_pInstance;
     }
-    s_pInstance = nullptr;
+    s_pInstance = NULL;
 }
 
 // 0x00120780 (name is ours)
@@ -83,13 +83,13 @@ void sead::FileDeviceMgr::mount(FileDevice* device, const SafeStringBase<char>& 
 void sead::FileDeviceMgr::unmount(FileDevice* device)
 {
     TListNode<FileDevice*>* node = device;
-    if (node->mList != nullptr) {
-        node->mList = nullptr;
+    if (node->mList != NULL) {
+        node->mList = NULL;
         node->erase_();
         mDeviceList.mCount--;
     }
     if (mDefaultDevice == device) {
-        mDefaultDevice = nullptr;
+        mDefaultDevice = NULL;
     }
 }
 
@@ -102,7 +102,7 @@ sead::FileDevice* sead::FileDeviceMgr::findDevice(const SafeStringBase<char>& dr
             return device;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x00134C3C (name is ours)
@@ -115,11 +115,11 @@ sead::FileDevice* sead::FileDeviceMgr::findDeviceFromPath(const SafeStringBase<c
         device = findDevice(driveName);
     } else {
         device = mDefaultDevice;
-        if (device == nullptr) {
-            return nullptr;
+        if (device == NULL) {
+            return NULL;
         }
     }
-    if (noDrivePath != nullptr) {
+    if (noDrivePath != NULL) {
         getPathWithoutDrive(noDrivePath, path);
     }
     return device;
@@ -136,8 +136,8 @@ u8* sead::FileDeviceMgr::tryLoad(FileDevice::LoadArg& arg)
 {
     FixedSafeString<256> noDrivePath;
     FileDevice* device = findDeviceFromPath(arg.path, &noDrivePath);
-    if (device == nullptr) {
-        return nullptr;
+    if (device == NULL) {
+        return NULL;
     }
     FileDevice::LoadArg deviceArg(arg);
     deviceArg.path = SafeStringBase<char>(noDrivePath.getCString());
@@ -154,8 +154,8 @@ sead::FileDevice* sead::FileDeviceMgr::tryOpen(FileHandle* handle, const SafeStr
 {
     FixedSafeString<256> noDrivePath;
     FileDevice* device = findDeviceFromPath(path, &noDrivePath);
-    if (device == nullptr) {
-        return nullptr;
+    if (device == NULL) {
+        return NULL;
     }
     return device->tryOpen(handle, noDrivePath, flag, divSize);
 }

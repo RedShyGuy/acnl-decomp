@@ -2,12 +2,6 @@
 
 namespace nn {
 namespace nex {
-// 0x0035C418 slot 0x00
-// 0x0035C3F0 (deleting dtor)
-nn::nex::UserMessage::~UserMessage()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
 
 // 0x0035C3C0 slot 0x20
 void nn::nex::UserMessage::Trace() const

@@ -2,7 +2,7 @@
 #include "nn/pia/common/common_NewArray.h"
 #include "nn/pia/local/local_LocalAroundNetworkSearchManager_LocalAroundNetworkStatusMessage.h"
 #include "nn/pia/local/local_UdsAroundNetworkSearchBackgroundJob.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace pia {
@@ -77,29 +77,6 @@ void nn::pia::local::UdsAroundNetworkSearchManager::SerializeAroundNetworkStatus
 {
     pMessage->SetData(&pStatus->m_Key, sizeof(pStatus->m_Key));
     pMessage->SetData(pStatus->m_pInfo, sizeof(UdsAroundNetworkInfo));
-}
-
-// 0x007316E4
-nn::Result nn::pia::local::UdsAroundNetworkSearchManager::GetAroundNetworkInfoList(void* pBuffer, u32* pNum, u32 bufferNum)
-{
-    m_CriticalSection.Lock();
-    u32 num = 0;
-    for (u32 i = 0; i < AROUND_NETWORK_STATUS_NUM && num < bufferNum; i++) {
-        if (m_Statuses[i].m_LifeTime == 0) {
-            continue;
-        }
-        std::memcpy(static_cast<UdsAroundNetworkInfo*>(pBuffer) + num, m_Statuses[i].m_pInfo, sizeof(UdsAroundNetworkInfo));
-        num++;
-    }
-    *pNum = num;
-    m_CriticalSection.Unlock();
-    return nn::Result();
-}
-
-// 0x00731768
-void nn::pia::local::UdsAroundNetworkSearchManager::vf_0x24()
-{
-    // empty (in the original too)
 }
 
 } // namespace local

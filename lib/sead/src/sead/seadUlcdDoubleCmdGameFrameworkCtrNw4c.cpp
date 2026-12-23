@@ -19,7 +19,7 @@ void sead::UlcdDoubleCmdGameFrameworkCtrNw4c::setUlcdEnable(bool enable)
 
 // (out of line: the derived constructors call it)
 // 0x0011EC54 (name is ours)
-DECOMP_NOINLINE sead::UlcdDoubleCmdGameFrameworkCtrNw4c::UlcdDoubleCmdGameFrameworkCtrNw4c(const CreateArg& arg)
+sead::UlcdDoubleCmdGameFrameworkCtrNw4c::UlcdDoubleCmdGameFrameworkCtrNw4c(const CreateArg& arg)
     : DoubleCmdGameFrameworkCtrNw4c(arg)
 {
 }

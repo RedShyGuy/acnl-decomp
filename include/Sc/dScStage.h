@@ -41,7 +41,7 @@ public:
     static const u32 NO_NPC = 0xFFFF;
 
     // the parts that UpdateInitialize has loaded (m_InitFlags)
-    enum InitFlag : u8
+    enum InitFlag
     {
         INIT_SCENE_RESOURCES = 1 << 0,  // LoadSceneResources
         INIT_CAMPING_CAR_INFO = 1 << 1, // LoadCampingCarData (auto camps, RV stages)
@@ -63,23 +63,23 @@ public:
     virtual oml::framework::Result Calc(); // 0x006134F4 slot 0x24
     virtual oml::framework::Result Draw(); // 0x006134EC slot 0x30
     virtual oml::framework::Result vf_0x40(); // 0x0075EAE4 slot 0x40 | virtual slot, introduced by BsScene
-    bool StartInitialize() override; // 0x00612394 slot 0x44
-    oml::framework::Result UpdateInitialize() override; // 0x00611ECC slot 0x48
-    bool EndInitialize() override; // 0x00611B8C slot 0x4C
-    bool StartFinalize() override; // 0x00612E18 slot 0x50
-    oml::framework::Result UpdateFinalize() override; // 0x00612D48 slot 0x54
-    bool EndFinalize() override; // 0x00612B20 slot 0x58
+    bool StartInitialize(); // 0x00612394 slot 0x44
+    oml::framework::Result UpdateInitialize(); // 0x00611ECC slot 0x48
+    bool EndInitialize(); // 0x00611B8C slot 0x4C
+    bool StartFinalize(); // 0x00612E18 slot 0x50
+    oml::framework::Result UpdateFinalize(); // 0x00612D48 slot 0x54
+    bool EndFinalize(); // 0x00612B20 slot 0x58
 
     // the heap "IslandFieldHeap" in parent (HeapInit::s_pIslandFieldHeap; Thumb code in dHeapInitThumb.cpp)
     static sead::ExpHeap* CreateIslandFieldHeap(sead::Heap* parent); // 0x0010C40C | libgarden [tier A]
 
     // the camping car info of camping car index (NULL: none; ARMCC embeds it in this file and calls its copy elsewhere)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const NpcCampingCarInfo* GetCampingCarInfo(u32 index) const // 0x0075E984
+    const NpcCampingCarInfo* GetCampingCarInfo(u32 index) const // 0x0075E984
     {
         return GetCampingCarInfoImpl(index);
     }
     // the camping car info of the camping car of the current stage (CampingCarA/B; NULL on the other stages)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const NpcCampingCarInfo* GetCurrentCampingCarInfo() const // 0x0075E9AC
+    const NpcCampingCarInfo* GetCurrentCampingCarInfo() const // 0x0075E9AC
     {
         return GetCurrentCampingCarInfoImpl();
     }
@@ -99,14 +99,14 @@ public:
 
 private:
     // (the bodies of GetCampingCarInfo and GetCurrentCampingCarInfo, embedded in this file)
-    DECOMP_ALWAYS_INLINE const NpcCampingCarInfo* GetCampingCarInfoImpl(u32 index) const
+    inline const NpcCampingCarInfo* GetCampingCarInfoImpl(u32 index) const
     {
         if (index >= CAMPING_CAR_NUM) {
             return NULL;
         }
         return static_cast<const NpcCampingCarInfo*>(m_CampingCarLoaders[index].GetData());
     }
-    DECOMP_ALWAYS_INLINE const NpcCampingCarInfo* GetCurrentCampingCarInfoImpl() const
+    inline const NpcCampingCarInfo* GetCurrentCampingCarInfoImpl() const
     {
         switch (stage::GetCurrent()) {
         case stage::NAME_CAMPING_CAR_A:

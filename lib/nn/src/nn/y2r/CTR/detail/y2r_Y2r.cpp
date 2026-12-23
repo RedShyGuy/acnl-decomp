@@ -1,32 +1,25 @@
 #include "nn/y2r/CTR/detail/y2r_Y2r.h"
-#include "nn/os/os_ThreadLocalRegion.h"
+#include "nn/os/os_IpcCommand.h"
 #include "nn/svc/svc_Api.h"
 #include "nn/y2r/CTR/detail/detail_Api.h"
+#include "nn/dbg/dbg_Api.h"
+#include "nn/os/CTR/CTR_Api.h"
+#include "nn/os/os_Api.h"
+#include "nn/os/os_EventBase.h"
+#include "nn/srv/srv_Api.h"
+#include <string.h>
 
 namespace nn {
 namespace y2r {
 namespace CTR {
 namespace detail {
 namespace {
-
 // command headers (id << 16 | parameter counts), 3dbrew "Y2R Services"
 const bit32 COMMAND_START_CONVERSION = 0x00260000;
 const bit32 COMMAND_STOP_CONVERSION = 0x00270000;
 const bit32 COMMAND_IS_BUSY_CONVERSION = 0x00280000;
 const bit32 COMMAND_DRIVER_INITIALIZE = 0x002B0000;
 const bit32 COMMAND_DRIVER_FINALIZE = 0x002C0000;
-
-// a command without parameters: the result of the request, else the service's result
-nn::Result Call(bit32 header)
-{
-    bit32* command = nn::os::detail::GetIpcCommandBuffer();
-    command[0] = header;
-    nn::Result result = nn::svc::SendSyncRequest(s_Session);
-    if (result.IsSuccess()) {
-        result = nn::Result(command[1]);
-    }
-    return result;
-}
 
 // command headers of the setters
 const bit32 COMMAND_SET_INPUT_FORMAT = 0x00010040;
@@ -41,11 +34,10 @@ const bit32 COMMAND_SET_INPUT_LINE_WIDTH = 0x001A0040;
 const bit32 COMMAND_SET_INPUT_LINES = 0x001C0040;
 const bit32 COMMAND_SET_STANDARD_COEFFICIENT = 0x00200040;
 const bit32 COMMAND_SET_PACKAGE_PARAMETER = 0x002901C0;
-
 // translate descriptor: copy one handle
-const bit32 IPC_COPY_HANDLE = 0;
 
-nn::Result Send(bit32* command)
+// the result of the request, else the result of the service
+inline nn::Result Send(bit32* command)
 {
     nn::Result result = nn::svc::SendSyncRequest(nn::y2r::CTR::detail::s_Session);
     if (result.IsSuccess()) {
@@ -54,48 +46,25 @@ nn::Result Send(bit32* command)
     return result;
 }
 
-// commands with one byte / one halfword parameter
-nn::Result CallU8(bit32 header, u8 value)
-{
-    bit32* command = nn::os::detail::GetIpcCommandBuffer();
-    command[0] = header;
-    *reinterpret_cast<u8*>(&command[1]) = value;
-    return Send(command);
-}
-
-nn::Result CallS16(bit32 header, s16 value)
-{
-    bit32* command = nn::os::detail::GetIpcCommandBuffer();
-    command[0] = header;
-    *reinterpret_cast<s16*>(&command[1]) = value;
-    return Send(command);
-}
-
-nn::Result CallBuffer(bit32 header, nn::Handle process, uptr buffer, size_t size, s16 transferUnit, s16 transferGap)
-{
-    bit32* command = nn::os::detail::GetIpcCommandBuffer();
-    command[0] = header;
-    command[1] = buffer;
-    command[2] = size;
-    *reinterpret_cast<s16*>(&command[3]) = transferUnit;
-    *reinterpret_cast<s16*>(&command[4]) = transferGap;
-    command[6] = process.GetPrintableBits();
-    command[5] = IPC_COPY_HANDLE;
-    return Send(command);
-}
-
 } // namespace
+
+// 0x00975FD4
+nn::Handle s_Session;
 
 // 0x0013B524 | nintendogs:bytes [tier A]
 nn::Result nn::y2r::CTR::detail::Y2r::DriverFinalize()
 {
-    return Call(COMMAND_DRIVER_FINALIZE);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_DRIVER_FINALIZE;
+    return Send(command);
 }
 
 // 0x0013B554 | nintendogs:bytes [tier A]
 nn::Result nn::y2r::CTR::detail::Y2r::StopConversion()
 {
-    return Call(COMMAND_STOP_CONVERSION);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_STOP_CONVERSION;
+    return Send(command);
 }
 
 // 0x0013B584 | nintendogs:bytes [tier A]
@@ -111,46 +80,102 @@ nn::Result nn::y2r::CTR::detail::Y2r::IsBusyConversion(bool* isBusy)
     return nn::Result(command[1]);
 }
 
-// 0x0046A550 | nintendogs:bytes [tier A]
-nn::Result nn::y2r::CTR::detail::Y2r::StartConversion()
+// 0x0046A3A8 (name after 3dbrew "Y2R Services")
+nn::Result nn::y2r::CTR::detail::Y2r::SetRotation(nn::y2r::CTR::Rotation rotation)
 {
-    return Call(COMMAND_START_CONVERSION);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_SET_ROTATION;
+    nn::os::detail::SetIpcParameter(&command[1], rotation);
+    return Send(command);
 }
 
-// 0x0046A580 | nintendogs:callgraph [tier A]
-nn::Result nn::y2r::CTR::detail::Y2r::DriverInitialize()
+// 0x0046A3E4 (name after 3dbrew "Y2R Services")
+nn::Result nn::y2r::CTR::detail::Y2r::SetReceiving(nn::Handle process, uptr buffer, size_t size, s16 transferUnit, s16 transferGap)
 {
-    return Call(COMMAND_DRIVER_INITIALIZE);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
+    command[0] = COMMAND_SET_RECEIVING;
+    command[1] = buffer;
+    command[2] = size;
+    nn::os::detail::SetIpcParameter(&command[3], transferUnit);
+    nn::os::detail::SetIpcParameter(&command[4], transferGap);
+    nn::os::detail::SetIpcCopyHandle(&command[5], process, index);
+    return Send(command);
+}
+
+// 0x0046A440 (name after 3dbrew "Y2R Services")
+nn::Result nn::y2r::CTR::detail::Y2r::SetInputLines(s16 lines)
+{
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_SET_INPUT_LINES;
+    nn::os::detail::SetIpcParameter(&command[1], lines);
+    return Send(command);
+}
+
+// 0x0046A47C (name after 3dbrew "Y2R Services")
+nn::Result nn::y2r::CTR::detail::Y2r::SetSendingYuv(nn::Handle process, uptr buffer, size_t size, s16 transferUnit, s16 transferGap)
+{
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
+    command[0] = COMMAND_SET_SENDING_YUV;
+    command[1] = buffer;
+    command[2] = size;
+    nn::os::detail::SetIpcParameter(&command[3], transferUnit);
+    nn::os::detail::SetIpcParameter(&command[4], transferGap);
+    nn::os::detail::SetIpcCopyHandle(&command[5], process, index);
+    return Send(command);
 }
 
 // 0x0046A4D8 (name after 3dbrew "Y2R Services")
 nn::Result nn::y2r::CTR::detail::Y2r::SetInputFormat(nn::y2r::CTR::InputFormat format)
 {
-    return CallU8(COMMAND_SET_INPUT_FORMAT, format);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_SET_INPUT_FORMAT;
+    nn::os::detail::SetIpcParameter(&command[1], format);
+    return Send(command);
 }
 
 // 0x0046A514 (name after 3dbrew "Y2R Services")
 nn::Result nn::y2r::CTR::detail::Y2r::SetOutputFormat(nn::y2r::CTR::OutputFormat format)
 {
-    return CallU8(COMMAND_SET_OUTPUT_FORMAT, format);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_SET_OUTPUT_FORMAT;
+    nn::os::detail::SetIpcParameter(&command[1], format);
+    return Send(command);
 }
 
-// 0x0046A3A8 (name after 3dbrew "Y2R Services")
-nn::Result nn::y2r::CTR::detail::Y2r::SetRotation(nn::y2r::CTR::Rotation rotation)
+// 0x0046A550 | nintendogs:bytes [tier A]
+nn::Result nn::y2r::CTR::detail::Y2r::StartConversion()
 {
-    return CallU8(COMMAND_SET_ROTATION, rotation);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_START_CONVERSION;
+    return Send(command);
+}
+
+// 0x0046A580 | nintendogs:callgraph [tier A]
+nn::Result nn::y2r::CTR::detail::Y2r::DriverInitialize()
+{
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_DRIVER_INITIALIZE;
+    return Send(command);
 }
 
 // 0x0046A5B0 (name after 3dbrew "Y2R Services")
 nn::Result nn::y2r::CTR::detail::Y2r::SetBlockAlignment(nn::y2r::CTR::BlockAlignment alignment)
 {
-    return CallU8(COMMAND_SET_BLOCK_ALIGNMENT, alignment);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_SET_BLOCK_ALIGNMENT;
+    nn::os::detail::SetIpcParameter(&command[1], alignment);
+    return Send(command);
 }
 
-// 0x0046A6E8 (name after 3dbrew "Y2R Services")
-nn::Result nn::y2r::CTR::detail::Y2r::SetTransferEndInterrupt(bool enable)
+// 0x0046A5EC (name after 3dbrew "Y2R Services")
+nn::Result nn::y2r::CTR::detail::Y2r::SetInputLineWidth(s16 width)
 {
-    return CallU8(COMMAND_SET_TRANSFER_END_INTERRUPT, enable);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_SET_INPUT_LINE_WIDTH;
+    nn::os::detail::SetIpcParameter(&command[1], width);
+    return Send(command);
 }
 
 // 0x0046A628 (name after 3dbrew "Y2R Services")
@@ -166,36 +191,6 @@ nn::Result nn::y2r::CTR::detail::Y2r::GetTransferEndEvent(nn::Handle* event)
     return nn::Result(command[1]);
 }
 
-// 0x0046A47C (name after 3dbrew "Y2R Services")
-nn::Result nn::y2r::CTR::detail::Y2r::SetSendingYuv(nn::Handle process, uptr buffer, size_t size, s16 transferUnit, s16 transferGap)
-{
-    return CallBuffer(COMMAND_SET_SENDING_YUV, process, buffer, size, transferUnit, transferGap);
-}
-
-// 0x0046A3E4 (name after 3dbrew "Y2R Services")
-nn::Result nn::y2r::CTR::detail::Y2r::SetReceiving(nn::Handle process, uptr buffer, size_t size, s16 transferUnit, s16 transferGap)
-{
-    return CallBuffer(COMMAND_SET_RECEIVING, process, buffer, size, transferUnit, transferGap);
-}
-
-// 0x0046A5EC (name after 3dbrew "Y2R Services")
-nn::Result nn::y2r::CTR::detail::Y2r::SetInputLineWidth(s16 width)
-{
-    return CallS16(COMMAND_SET_INPUT_LINE_WIDTH, width);
-}
-
-// 0x0046A440 (name after 3dbrew "Y2R Services")
-nn::Result nn::y2r::CTR::detail::Y2r::SetInputLines(s16 lines)
-{
-    return CallS16(COMMAND_SET_INPUT_LINES, lines);
-}
-
-// 0x0046A6AC (name after 3dbrew "Y2R Services")
-nn::Result nn::y2r::CTR::detail::Y2r::SetStandardCoefficient(nn::y2r::CTR::StandardCoefficient coefficient)
-{
-    return CallU8(COMMAND_SET_STANDARD_COEFFICIENT, coefficient);
-}
-
 // 0x0046A664 (name after 3dbrew "Y2R Services")
 nn::Result nn::y2r::CTR::detail::Y2r::SetPackageParameter(const nn::y2r::CTR::PackageParameter& parameter)
 {
@@ -205,6 +200,23 @@ nn::Result nn::y2r::CTR::detail::Y2r::SetPackageParameter(const nn::y2r::CTR::Pa
     return Send(command);
 }
 
+// 0x0046A6AC (name after 3dbrew "Y2R Services")
+nn::Result nn::y2r::CTR::detail::Y2r::SetStandardCoefficient(nn::y2r::CTR::StandardCoefficient coefficient)
+{
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_SET_STANDARD_COEFFICIENT;
+    nn::os::detail::SetIpcParameter(&command[1], coefficient);
+    return Send(command);
+}
+
+// 0x0046A6E8 (name after 3dbrew "Y2R Services")
+nn::Result nn::y2r::CTR::detail::Y2r::SetTransferEndInterrupt(bool enable)
+{
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_SET_TRANSFER_END_INTERRUPT;
+    nn::os::detail::SetIpcParameter(&command[1], enable);
+    return Send(command);
+}
 } // namespace detail
 } // namespace CTR
 } // namespace y2r

@@ -24,7 +24,11 @@ public:
     // 0x004202F8 slot 0x04 (deleting dtor)
     virtual nn::pia::local::LocalCreateNetworkSetting* GetCreateNetworkSetting() = 0; // slot 0x08
     virtual void SetCreateNetworkSetting(const nn::pia::local::LocalCreateNetworkSetting& setting) = 0; // slot 0x0C
-    virtual void Trace(u64 flag) const; // 0x007316A0 slot 0x10
+    // 0x007316A0 slot 0x10
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     nn::Result SetApplicationData(const void* pData, u32 size); // 0x00420270
 

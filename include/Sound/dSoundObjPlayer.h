@@ -14,9 +14,9 @@ public:
     // 0x00278700
     // 0x00278608 (deleting dtor)
     virtual ~SoundObjPlayer();
-    virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative) override; // 0x00278354 slot 0x08
-    virtual void Stop() override; // 0x0027853C slot 0x0C
-    virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative) override; // 0x00278448 slot 0x10
+    virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x00278354 slot 0x08
+    virtual void Stop(); // 0x0027853C slot 0x0C
+    virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x00278448 slot 0x10
 
     void Walk(f32 speed, u32 walkSound, u32 groundValue); // 0x00278394
     void Jump(u32 walkSound, u32 groundValue); // 0x002783DC

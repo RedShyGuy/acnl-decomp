@@ -25,34 +25,6 @@ public:
     virtual bool ProcessData(const unsigned char* pData, unsigned int size) = 0; // slot 0x10
 };
 
-// (out of line in nex_JobDataStoreReceiveNewArrivedObjects.cpp)
-template <>
-DECOMP_NOINLINE qVector<DataStoreGetObjectEventListenerTemplate<unsigned int>*>::qVector(const qVector<DataStoreGetObjectEventListenerTemplate<unsigned int>*>& other);
-template <>
-DECOMP_NOINLINE qVector<DataStoreGetObjectEventListenerTemplate<unsigned int>*>::~qVector();
-template <>
-DECOMP_NOINLINE qVector<DataStoreGetObjectEventListenerTemplate<unsigned long long>*>::qVector(
-    const qVector<DataStoreGetObjectEventListenerTemplate<unsigned long long>*>& other);
-template <>
-DECOMP_NOINLINE qVector<DataStoreGetObjectEventListenerTemplate<unsigned long long>*>::~qVector();
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// (inline in JobDataStoreReceiveNewArrivedObjects::Initialize; no out-of-line instance)
-template <>
-inline vector<nn::nex::DataStoreGetObjectEventListenerTemplate<unsigned int>*, nn::nex::MemAllocator<nn::nex::DataStoreGetObjectEventListenerTemplate<unsigned int>*> >&
-vector<nn::nex::DataStoreGetObjectEventListenerTemplate<unsigned int>*, nn::nex::MemAllocator<nn::nex::DataStoreGetObjectEventListenerTemplate<unsigned int>*> >::operator=(
-    const vector& other)
-{
-    return AssignInline(other);
-}
-template <>
-inline vector<nn::nex::DataStoreGetObjectEventListenerTemplate<unsigned long long>*,
-              nn::nex::MemAllocator<nn::nex::DataStoreGetObjectEventListenerTemplate<unsigned long long>*> >&
-vector<nn::nex::DataStoreGetObjectEventListenerTemplate<unsigned long long>*,
-       nn::nex::MemAllocator<nn::nex::DataStoreGetObjectEventListenerTemplate<unsigned long long>*> >::operator=(const vector& other)
-{
-    return AssignInline(other);
-}
-} // namespace std

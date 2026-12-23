@@ -42,6 +42,11 @@ nn::Result GetAddrInfo(s32* result, const char* node, size_t nodeSize, const cha
 
 // the BSD style error number of an IPC result
 s32 ConvertErrorResult(nn::Result result); // 0x00487284 | fefates:bytes-fuzzy [tier B]
+// (inline) the return value of a call, or the error number of the IPC result (name is ours)
+inline s32 ToReturnValue(nn::Result result, s32 value)
+{
+    return result.IsSuccess() ? value : ConvertErrorResult(result);
+}
 
 // the heap of the library (socket_Api.cpp; names are ours)
 typedef nn::fnd::ExpHeapTemplate<nn::os::LockPolicy::Object<nn::os::CriticalSection> > Heap;

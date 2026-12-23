@@ -39,7 +39,7 @@ bool UnmaskSymbol()
 }
 
 // 0x00163EE0
-DECOMP_NOINLINE void Yield()
+void Yield()
 {
     if (s_WorkState.isYieldDisabled)
     {

@@ -24,7 +24,11 @@ public:
     LocalSendMessageJob(); // 0x0041A660 | fefates:bytes [tier B]
     virtual ~LocalSendMessageJob(); // 0x0041A750 slot 0x00
     // 0x0041A6F8 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007311D0 slot 0x14
+    // 0x007311D0 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     void ReceiveAck(u8 transportId, u32 ackValue); // 0x0041A404 | fefates:bytes [tier B]
     common::ExecuteResult SendMessage(); // 0x0041A430

@@ -25,11 +25,11 @@ class BsMenuBg : public ::Base, public ::state::Mode<BsMenuBg>
 public:
     BsMenuBg(); // 0x00695EC8
     // 0x00695F88 (deleting dtor)
-    ~BsMenuBg() override; // 0x00695FF4 slot 0x00
-    oml::framework::Result Initialize() override; // 0x006959E4 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00695CB0 slot 0x18
-    oml::framework::Result Calc() override; // 0x00695BF4 slot 0x24
-    oml::framework::Result Draw() override; // 0x00695988 slot 0x30
+    ~BsMenuBg(); // 0x00695FF4 slot 0x00
+    oml::framework::Result Initialize(); // 0x006959E4 slot 0x0C
+    oml::framework::Result Finalize(); // 0x00695CB0 slot 0x18
+    oml::framework::Result Calc(); // 0x00695BF4 slot 0x24
+    oml::framework::Result Draw(); // 0x00695988 slot 0x30
 
     // the kinds of ChangeBg besides the tabs of BsMenuTab (kind = BsMenuTab::TabName: the pattern of the tab; TAB_BACK
     // and the other tabs: the pattern of the stage)
@@ -39,7 +39,7 @@ public:
         KIND_ISLAND_PATTERN = 13, // the pattern of the island (TAB_ITEM shows it on the island too)
     };
     // the kinds of StartChange (the upper screen comes in / goes out) and its frame of the pattern of the menu
-    enum TopKind : s8
+    enum TopKind
     {
         TOP_KIND_HIDDEN = 0,
         TOP_KIND_SHOWN = 1,
@@ -54,13 +54,13 @@ public:
     // the menu)
     void StartChange(s8 kind, u8 frames); // 0x00695E90
     // (copy for the game) the change of the upper screen has ended
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsChangeDone() const // 0x00766F70
+    bool IsChangeDone() const // 0x00766F70
     {
         return ::state::Mode<BsMenuBg>::GetState() != &BsMenuBg::State_ChangeTop;
     }
     // (inline) the background does not change
     bool IsWaiting() const { return ::state::Mode<BsMenuBg>::GetState() == &BsMenuBg::State_Wait; }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE static BsMenuBg* GetInstance() { return s_pInstance; } // 0x006952A8
+    static BsMenuBg* GetInstance() { return s_pInstance; } // 0x006952A8
 
     // the panes, animations and the 3D effect of the layouts
     void Setup(); // 0x00695CF4

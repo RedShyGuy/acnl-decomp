@@ -1,5 +1,6 @@
 #include "ssys/ma/lyt/dLayout.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/gx_Api.h"
 #include "nn/math/math_ARMv6.h"
@@ -217,14 +218,14 @@ void ssys::ma::lyt::Layout::Draw(const nw::lyt::DrawInfo& drawInfo)
     // the PICA x axis runs along the height of the layout
     if (m_IsScissorEnable == true) {
         // (image 0x008AF280)
-        u32 command[4] = {3, nn::gr::CTR::detail::CommandHeader(REG_SCISSORTEST_MODE, 0xF, 2, true), 0, 0};
+        u32 command[4] = {3, PICA_COMMAND_HEADER_SEQUENCE(REG_SCISSORTEST_MODE, 0xF, 2), 0, 0};
         command[2] = ClampScissor(m_ScissorY, height) | (ClampScissor(m_ScissorX, width) << 16);
         command[3] = ClampScissor(m_ScissorY + m_ScissorHeight - 1.0f, height) |
                      (ClampScissor(m_ScissorX + m_ScissorWidth - 1.0f, width) << 16);
         nngxAdd3DCommand(command, sizeof(command), true);
     } else {
         // (image 0x008AF290)
-        const u32 command[4] = {0, nn::gr::CTR::detail::CommandHeader(REG_SCISSORTEST_MODE, 0xF, 2, true), 0,
+        const u32 command[4] = {0, PICA_COMMAND_HEADER_SEQUENCE(REG_SCISSORTEST_MODE, 0xF, 2), 0,
                                 static_cast<u32>((height - 1) | ((width - 1) << 16))};
         nngxAdd3DCommand(command, sizeof(command), true);
     }

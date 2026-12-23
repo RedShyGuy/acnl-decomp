@@ -3,9 +3,6 @@
 #include "decomp.h"
 #include "nn/nex/nex_LogDevice.h"
 
-// the stdout stream of the C library (the name of its symbol in the ARM C library)
-extern "C" u8 __stdout[]; // 0x00AF872C
-
 namespace nn {
 namespace nex {
 // Writes the lines to a stream of the C library (nothing in this build). The member name is ours.

@@ -1,43 +1,33 @@
 #include "nn/socket/detail/detail_Api.h"
-#include "nn/socket/detail/socket_DnsUserClient.h"
-#include "nn/os/os_IpcSession.h"
 #include "nn/os/os_TransferMemoryBlock.h"
 #include "nn/socket/detail/socket_SessionPoolAuto.h"
 #include "nn/socket/detail/socket_User.h"
 #include "nn/socket/socket_Privileged.h"
 #include "nn/srv/srv_Api.h"
 
-#include <new>
-
 namespace nn {
 namespace socket {
 namespace detail {
-
 namespace {
 const char SERVICE_NAME[] = "soc:U";
-
 // the transfer memory: the service may read and write it
 const u32 TRANSFER_MEMORY_MY_PERMISSION = 0;
 const u32 TRANSFER_MEMORY_OTHER_PERMISSION = 3;
 } // namespace
 
-// the globals of socket_IpcWrapper.cpp (names are ours)
-// 0x0097F070
-DnsUserClient* s_pDnsClient;
-// 0x00AEE7C4
-nn::os::TransferMemoryBlock s_TransferMemory;
 // 0x0097F074
 bool s_IsControlSessionInitialized;
 // 0x0097F078
 nn::os::ipc::Session s_ControlSession;
-// 0x00AEE7E4
-SessionPoolAuto s_SessionPool;
 // [0]: a privileged session (GetHostId uses it if it is open)
 // 0x0097F07C
 nn::os::ipc::Session s_PrivilegedSessions[2];
+// 0x00AEE7C4
+nn::os::TransferMemoryBlock s_TransferMemory;
+// 0x00AEE7E4
+SessionPoolAuto s_SessionPool;
 
 namespace {
-
 // a session of the pool for one call; given back by the destructor (name is ours)
 class ScopedSession
 {
@@ -76,7 +66,6 @@ User GetControlUser()
 {
     return User(s_ControlSession.GetHandle());
 }
-
 } // namespace
 
 // 0x00484E74 | fefates:bytes [tier B]
@@ -86,7 +75,7 @@ nn::Result SetSockOpt(s32* result, s32 socket, s32 level, s32 name, const u8* va
         return nn::Result(RESULT_NOT_INITIALIZED);
     }
     nn::Result ipcResult = GetControlUser().SetSockOpt(result, socket, level, name, value, valueSize);
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     return nn::Result();
@@ -97,11 +86,11 @@ nn::Result GetAddrInfo(s32* result, const char* node, size_t nodeSize, const cha
 {
     ScopedSession session;
     nn::Result ipcResult = session.Acquire();
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     ipcResult = session.GetUser().GetAddrInfo(result, node, nodeSize, service, serviceSize, hints, hintsSize, count, addrInfo, addrInfoSize);
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     return nn::Result();
@@ -114,7 +103,7 @@ nn::Result GetSockName(s32* result, s32 socket, u8* address, size_t addressSize)
         return nn::Result(RESULT_NOT_INITIALIZED);
     }
     nn::Result ipcResult = GetControlUser().GetSockName(result, socket, address, addressSize);
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     return nn::Result();
@@ -125,11 +114,11 @@ nn::Result SendToSmall(s32* result, s32 socket, const u8* buffer, s32 size, s32 
 {
     ScopedSession session;
     nn::Result ipcResult = session.Acquire();
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     ipcResult = session.GetUser().SendToSmall(result, socket, buffer, size, flags, address, addressSize);
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     return nn::Result();
@@ -140,11 +129,11 @@ nn::Result GetHostByName(s32* result, const char* name, size_t nameSize, u8* hos
 {
     ScopedSession session;
     nn::Result ipcResult = session.Acquire();
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     ipcResult = session.GetUser().GetHostByName(result, name, nameSize, hostEntry, hostEntrySize);
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     return nn::Result();
@@ -157,7 +146,7 @@ nn::Result GetNetworkOpt(s32* result, s32 level, s32 name, u8* value, s32* value
         return nn::Result(RESULT_NOT_INITIALIZED);
     }
     nn::Result ipcResult = GetControlUser().GetNetworkOpt(result, level, name, value, valueSize);
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     return nn::Result();
@@ -168,11 +157,11 @@ nn::Result RecvFromSmall(s32* result, s32 socket, u8* buffer, s32 size, s32 flag
 {
     ScopedSession session;
     nn::Result ipcResult = session.Acquire();
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     ipcResult = session.GetUser().RecvFromSmall(result, socket, buffer, &size, flags, address, addressSize);
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     return nn::Result();
@@ -183,11 +172,11 @@ nn::Result SendToSmallMulti(s32* result, s32 socket, const u8* buffer, s32 size,
 {
     ScopedSession session;
     nn::Result ipcResult = session.Acquire();
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     ipcResult = session.GetUser().SendToSmallMulti(result, socket, buffer, size, flags, addresses, addressSize, addressesSize);
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     return nn::Result();
@@ -244,18 +233,6 @@ void FinalizeSessionPool()
     s_SessionPool.Finalize();
 }
 
-// 0x0048746C | fefates:bytes [tier B]
-nn::Result InitializeDnsClient()
-{
-    void* buffer = s_Heap.Allocate(sizeof(DnsUserClient), 4);
-    nn::Result result = (buffer == 0) ? nn::Result(SessionPoolAuto::RESULT_OUT_OF_MEMORY) : nn::Result();
-    if (result.IsFailure()) {
-        return result;
-    }
-    s_pDnsClient = new (buffer) DnsUserClient;
-    return nn::Result();
-}
-
 // 0x00487528 | fefates:bytes [tier B]
 nn::Result InitializeSessionPool(nn::fnd::IAllocator& allocator, s32 count)
 {
@@ -304,11 +281,11 @@ nn::Result Bind(s32* result, s32 socket, const u8* address, size_t addressSize)
 {
     ScopedSession session;
     nn::Result ipcResult = session.Acquire();
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     ipcResult = session.GetUser().Bind(result, socket, address, addressSize);
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     return nn::Result();
@@ -325,11 +302,11 @@ nn::Result Poll(s32* result, nn::socket::PollFd* fds, u32 count, s32 timeout)
 {
     ScopedSession session;
     nn::Result ipcResult = session.Acquire();
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     ipcResult = session.GetUser().Poll(result, fds, fds, count, timeout);
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     return nn::Result();
@@ -357,7 +334,7 @@ nn::Result Fcntl(s32* result, s32 socket, s32 operation, s32 argument)
         return nn::Result(RESULT_NOT_INITIALIZED);
     }
     nn::Result ipcResult = GetControlUser().Fcntl(result, socket, operation, argument);
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     return nn::Result();
@@ -368,11 +345,11 @@ nn::Result SendTo(s32* result, s32 socket, const u8* buffer, s32 size, s32 flags
 {
     ScopedSession session;
     nn::Result ipcResult = session.Acquire();
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     ipcResult = session.GetUser().SendTo(result, socket, buffer, size, flags, address, addressSize);
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     return nn::Result();
@@ -385,7 +362,7 @@ nn::Result Socket(s32* result, s32 domain, s32 type, s32 protocol)
         return nn::Result(RESULT_NOT_INITIALIZED);
     }
     nn::Result ipcResult = GetControlUser().Socket(result, domain, type, protocol);
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     return nn::Result();
@@ -396,11 +373,11 @@ nn::Result Connect(s32* result, s32 socket, const u8* address, size_t addressSiz
 {
     ScopedSession session;
     nn::Result ipcResult = session.Acquire();
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     ipcResult = session.GetUser().Connect(result, socket, address, addressSize);
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     return nn::Result();
@@ -417,11 +394,11 @@ nn::Result RecvFrom(s32* result, s32 socket, u8* buffer, s32 size, s32 flags, u8
 {
     ScopedSession session;
     nn::Result ipcResult = session.Acquire();
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     ipcResult = session.GetUser().RecvFrom(result, socket, buffer, size, flags, address, addressSize);
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     return nn::Result();
@@ -452,12 +429,11 @@ nn::Result GetHostId(u32* hostId)
         return nn::Result(RESULT_NOT_INITIALIZED);
     }
     nn::Result result = GetControlUser().GetHostId(hostId);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     return nn::Result();
 }
-
 } // namespace detail
 } // namespace socket
 } // namespace nn

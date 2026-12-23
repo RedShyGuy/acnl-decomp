@@ -29,11 +29,11 @@ public:
     typedef void (*ProtoReturnFunction)(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext);
 
     // id: the protocol id (0: the responder, not registered)
-    explicit DECOMP_NOINLINE NATTraversalProtocolClient(unsigned short id); // 0x003BA68C
+    explicit NATTraversalProtocolClient(unsigned short id); // 0x003BA68C
     virtual ~NATTraversalProtocolClient(); // 0x003BA784 slot 0x00
     // 0x003BA774 slot 0x04 (deleting dtor)
     virtual void ExtractCallSpecificResults(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext); // 0x003BA308 slot 0x50
-    virtual nn::nex::ClientProtocol* CreateResponder() const; // 0x0072DDB8 slot 0x54 | fefates:callseq
+    virtual nn::nex::ClientProtocol* CreateResponder() const { return new NATTraversalProtocolClient(0); } // 0x0072DDB8 slot 0x54 | fefates:callseq
 
     // (the return types are ours)
     bool CallReportNATProperties(nn::nex::ProtocolCallContext* pContext, const unsigned int& mapping, const unsigned int& filtering, const unsigned int& rtt); // 0x003BA1A0

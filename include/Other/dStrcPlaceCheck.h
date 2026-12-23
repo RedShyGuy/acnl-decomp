@@ -29,27 +29,27 @@ public:
     // copies of inline functions; they look at the units of m_Rect that the structure covers (CoversUnit; the units of
     // its data file with an attribute, all units without a data file)
     // a covered unit has a side of attribute group 2 (GetAttribute95E93E) on m_FieldName
-    DECOMP_NOINLINE bool IsOnAttributeGroup2(); // 0x00715484
+    bool IsOnAttributeGroup2(); // 0x00715484
     bool Func24938C(); // 0x0024938C
     // ... of attribute group 1
-    DECOMP_NOINLINE bool IsOnAttributeGroup1(); // 0x00715BC4
+    bool IsOnAttributeGroup1(); // 0x00715BC4
     // ... of attribute group 3
-    DECOMP_NOINLINE bool IsOnAttributeGroup3(); // 0x00715690
+    bool IsOnAttributeGroup3(); // 0x00715690
     bool Func24956C(); // 0x0024956C
     // a covered unit (not of attribute FIELD_ATTRIBUTE_UNKNOWN_BC on the current field) has a side of attribute
     // FIELD_ATTRIBUTE_UNKNOWN_0F or FIELD_ATTRIBUTE_SAND_16 on m_FieldName, or is of attribute FIELD_ATTRIBUTE_STONE_F9
-    DECOMP_NOINLINE bool IsOnAttribute0F16F9(); // 0x0071589C
+    bool IsOnAttribute0F16F9(); // 0x0071589C
     bool Func24A4A8(); // 0x0024A4A8
     bool Func24A688(); // 0x0024A688
     bool Func249CE4(); // 0x00249CE4
     // a covered unit of m_FieldName has a rock (SvFgName::FG_KIND_ROCK)
-    DECOMP_NOINLINE bool IsOnRock(); // 0x00715DD0
+    bool IsOnRock(); // 0x00715DD0
     // a covered unit lies in a block whose acre has the kind 1 (Func6060E8; meaning unknown)
-    DECOMP_NOINLINE bool IsInAcreKind1(); // 0x007162D0
+    bool IsInAcreKind1(); // 0x007162D0
     bool Func249758(); // 0x00249758
     // a covered unit has another attribute than FIELD_ATTRIBUTE_SOIL_14 and FIELD_ATTRIBUTE_UNKNOWN_31..33; for a player
     // house on the town field, unless a structure stands there for which Func6CCE54 holds
-    DECOMP_NOINLINE bool IsOnOtherGround(); // 0x00715F3C
+    bool IsOnOtherGround(); // 0x00715F3C
     // (after Func24938C, Func249CE4 and Func249758)
     bool Func2496C8(); // 0x002496C8
 

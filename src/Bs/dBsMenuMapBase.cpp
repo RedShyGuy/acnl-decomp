@@ -39,7 +39,7 @@
 #include "field/dFdInfo.h"
 #include "script/dStrMapNameLabel.h"
 
-#include <cstdio>
+#include <stdio.h>
 
 // (game code that is not decompiled yet; names after the addresses)
 bool Func6CC2AC(); // 0x006CC2AC
@@ -75,7 +75,7 @@ const f32 PROJECT_SIGN_OFFSET = 14.0f;
 const f32 SCREEN_HALF_WIDTH = 160.0f;
 
 // (inline) the icon follows the map pane
-DECOMP_ALWAYS_INLINE void FollowMap(MapIcon* icon, const nn::math::VEC3& position)
+inline void FollowMap(MapIcon* icon, const nn::math::VEC3& position)
 {
     icon->m_pAllPane->SetTranslate(position);
 }

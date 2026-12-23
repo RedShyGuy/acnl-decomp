@@ -21,13 +21,17 @@ public:
     static const u32 STATION_NUM_MAX = 12;
 
     // (inline in CreateInstance)
-    IdentificationInfoTable() : m_pInfos(nullptr), m_StationNum(0), m_CriticalSection(-1)
+    IdentificationInfoTable() : m_pInfos(NULL), m_StationNum(0), m_CriticalSection(-1)
     {
         memset(&m_LocalInfo, 0, sizeof(m_LocalInfo));
     }
     virtual ~IdentificationInfoTable(); // 0x0045C670 slot 0x00
     // 0x0045C62C slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007366BC slot 0x08
+    // 0x007366BC slot 0x08
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     static nn::Result CreateInstance(); // 0x0045C304 | fefates:bytes [tier B]
     static void DestroyInstance(); // 0x0045C410 | fefates:callgraph [tier C]

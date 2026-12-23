@@ -43,7 +43,7 @@ public:
         T m_p;
     };
 
-    qChain() : m_pFirst(nullptr), m_pLast(nullptr), m_pEnd(nullptr), m_Count(0) {}
+    qChain() : m_pFirst(NULL), m_pLast(NULL), m_pEnd(NULL), m_Count(0) {}
     virtual ~qChain()
     {
         iterator it = begin();
@@ -88,14 +88,14 @@ public:
         T p = *it;
         T prev = Policy::Prev(p);
         iterator next(Policy::Next(p));
-        if (prev != nullptr) {
+        if (prev != NULL) {
             Policy::Next(prev) = *next;
         }
-        Policy::Prev(p) = nullptr;
-        if (*next != nullptr) {
+        Policy::Prev(p) = NULL;
+        if (*next != NULL) {
             Policy::Prev(*next) = prev;
         }
-        Policy::Next(p) = nullptr;
+        Policy::Next(p) = NULL;
         if (m_pFirst == p) {
             m_pFirst = *next;
         }

@@ -17,15 +17,37 @@ const size_t PAGE_SIZE = 0x1000;
 const u32 PERMISSION_R = 1;
 const u32 PERMISSION_RW = 3;
 const u32 PERMISSION_DONT_CARE = 0x10000000;
+// the space of the shared memory blocks: 64 MB from 0x10000000
+const uptr SHARED_MEMORY_SPACE_BEGIN = 0x10000000;
+const size_t SHARED_MEMORY_SPACE_SIZE = 0x04000000;
 
 } // namespace
 
-// 0x0013B02C | nintendogs:bytes [tier A]
-nn::Result nn::os::SharedMemoryBlock::AttachAndMap(nn::Handle handle, size_t size, bool readOnly)
+namespace detail {
+
+// 0x00AF6234
+AddressSpaceManager s_SharedMemorySpace;
+
+// 0x0011DF90 | tier C
+void InitializeSharedMemory()
 {
-    mHandle = handle;
-    return Map((size + PAGE_SIZE - 1) / PAGE_SIZE * PAGE_SIZE, readOnly);
+    nnosAddressSpaceManagerInitialize(&s_SharedMemorySpace, SHARED_MEMORY_SPACE_BEGIN, SHARED_MEMORY_SPACE_SIZE);
 }
+
+// 0x00143224 | nintendogs:callgraph [tier A]
+void FreeToSharedMemorySpace(nn::os::MemoryBlockBase* block)
+{
+    s_SharedMemorySpace.Free(block);
+}
+
+// 0x0034C96C | nintendogs:bytes [tier A]
+uptr AllocateFromSharedMemorySpace(nn::os::MemoryBlockBase* block, size_t size)
+{
+    // one page between two shared memory blocks
+    return s_SharedMemorySpace.Allocate(block, size, PAGE_SIZE);
+}
+
+} // namespace detail
 
 // 0x0013B054 | nintendogs:bytes [tier A]
 nn::Result nn::os::SharedMemoryBlock::Map(size_t size, bool readOnly)
@@ -43,7 +65,7 @@ nn::Result nn::os::SharedMemoryBlock::Map(size_t size, bool readOnly)
     mIsReadOnly = readOnly;
     nn::Result result = nn::svc::MapMemoryBlock(mHandle, address, readOnly ? PERMISSION_R : PERMISSION_RW,
                                                 PERMISSION_DONT_CARE);
-    if (result.IsSuccess()) {
+    if (IsSuccess(result)) {
         mIsMapped = true;
     }
     return result;
@@ -58,7 +80,7 @@ void nn::os::SharedMemoryBlock::Finalize()
     if (mAddress != 0) {
         if (mIsMapped) {
             nn::Result result = nn::svc::UnmapMemoryBlock(mHandle, mAddress);
-            if (result.IsFailure()) {
+            if (IsFailure(result)) {
                 CTR::detail::HandleInternalError(result);
             }
             detail::FreeToSharedMemorySpace(this);
@@ -68,13 +90,6 @@ void nn::os::SharedMemoryBlock::Finalize()
         }
     }
     Close();
-}
-
-// 0x0034C1FC
-nn::os::SharedMemoryBlock::~SharedMemoryBlock()
-{
-    Finalize();
-    // ~HandleObject closes the handle
 }
 
 } // namespace os

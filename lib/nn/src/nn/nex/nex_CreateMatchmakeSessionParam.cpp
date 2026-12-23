@@ -13,12 +13,5 @@ nn::nex::CreateMatchmakeSessionParam::CreateMatchmakeSessionParam()
     m_ParticipationCount = 1;
 }
 
-// 0x003BCD08 slot 0x00
-// 0x003BCCF8 (deleting dtor)
-nn::nex::CreateMatchmakeSessionParam::~CreateMatchmakeSessionParam()
-{
-    // nothing to do
-}
-
 } // namespace nex
 } // namespace nn

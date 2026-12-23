@@ -15,10 +15,10 @@ public:
     static const s32 POSITION_NUM = 10;
 
     explicit NpcPosGetCB(AcNpc* exclude); // 0x006960A8
-    void Invoke(AcNpc* npc) override; // 0x006960E4 slot 0x00
+    void Invoke(AcNpc* npc); // 0x006960E4 slot 0x00
 
     // the position at index (zero after the last; inline, the copy lies in the shared code)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE nn::math::VEC3 GetPosition(s32 index) const // 0x00766FC4
+    nn::math::VEC3 GetPosition(s32 index) const // 0x00766FC4
     {
         if (index < m_Num) {
             return m_Positions[index];

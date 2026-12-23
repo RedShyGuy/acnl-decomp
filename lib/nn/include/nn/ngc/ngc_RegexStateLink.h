@@ -8,7 +8,7 @@ namespace nn {
 namespace ngc {
 // the zero width assertions of a regular expression (values are ours; RegexMatch tests them as
 // bits 1 << type)
-enum AtomicZeroWidthAssersionType : u8
+enum AtomicZeroWidthAssersionType
 {
     ASSERTION_BEGIN_LINE = 0,           // ^
     ASSERTION_END_LINE = 1,             // $
@@ -24,7 +24,7 @@ template <typename T>
 class RegexStateLink
 {
 public:
-    enum Type : u8
+    enum Type
     {
         TYPE_EPSILON = 1,
         TYPE_CHARACTER = 2,

@@ -17,12 +17,12 @@ template <typename T0, typename T1>
 class AnyObjectHolder : public Holder<T0>
 {
 public:
-    AnyObjectHolder() : m_pObject(nullptr) {}
+    AnyObjectHolder() : m_pObject(NULL) {}
     // the copy takes over the object (the lists of holders are filled with temporaries)
-    AnyObjectHolder(const AnyObjectHolder& other) : m_pObject(other.m_pObject) { const_cast<AnyObjectHolder&>(other).m_pObject = nullptr; }
+    AnyObjectHolder(const AnyObjectHolder& other) : m_pObject(other.m_pObject) { const_cast<AnyObjectHolder&>(other).m_pObject = NULL; }
     virtual ~AnyObjectHolder()
     {
-        if (m_pObject != nullptr) {
+        if (m_pObject != NULL) {
             delete m_pObject;
         }
     }
@@ -31,7 +31,7 @@ public:
     // the object is deleted and replaced
     void Reset(T0* pObject)
     {
-        if (m_pObject != nullptr) {
+        if (m_pObject != NULL) {
             delete m_pObject;
         }
         m_pObject = pObject;
@@ -40,7 +40,7 @@ public:
     T0* Release()
     {
         T0* pObject = m_pObject;
-        m_pObject = nullptr;
+        m_pObject = NULL;
         return pObject;
     }
 

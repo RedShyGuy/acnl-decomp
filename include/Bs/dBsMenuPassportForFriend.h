@@ -21,10 +21,10 @@ public:
     // 0x00777DD0 (thunk)
     // 0x00777D30 (deleting thunk)
     virtual ~BsMenuPassportForFriend(); // 0x00334F3C slot 0x00
-    oml::framework::Result Initialize() override; // 0x00334B94 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00334D70 slot 0x18
-    oml::framework::Result Calc() override; // 0x00334CD0 slot 0x24
-    oml::framework::Result Draw() override; // 0x00334B68 slot 0x30
+    oml::framework::Result Initialize(); // 0x00334B94 slot 0x0C
+    oml::framework::Result Finalize(); // 0x00334D70 slot 0x18
+    oml::framework::Result Calc(); // 0x00334CD0 slot 0x24
+    oml::framework::Result Draw(); // 0x00334B68 slot 0x30
 
     // the states (names from the table)
     void State_PassportDataSet(); // 0x00334B2C PassportDataSet

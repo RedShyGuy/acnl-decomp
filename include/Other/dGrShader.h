@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_BindSymbol.h"
 #include "nn/gr/CTR/gr_BindSymbolVSBool.h"
 #include "nn/gr/CTR/gr_BindSymbolVSFloat.h"
@@ -90,15 +91,15 @@ public:
                                  const nn::math::MTX34* matrix)
     {
         *command++ = symbol->m_Start | 0x80000000;
-        *command++ = nn::gr::CTR::detail::CommandHeader(REG_VSH_FLOATUNIFORM_INDEX);
+        *command++ = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);
         nn::gr::CTR::CopyMtx34WithHeader(reinterpret_cast<f32*>(command), matrix,
-                                         nn::gr::CTR::detail::CommandHeader(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
+                                         PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
         return command + 14;
     }
     static u32* PutVectorUniform(u32* command, const nn::gr::CTR::BindSymbolVSFloat* symbol, const f32* vector)
     {
         *command++ = symbol->m_Start | 0x80000000;
-        *command++ = nn::gr::CTR::detail::CommandHeader(REG_VSH_FLOATUNIFORM_INDEX, 0xF, 4, true);
+        *command++ = PICA_COMMAND_HEADER_SEQUENCE(REG_VSH_FLOATUNIFORM_INDEX, 0xF, 4);
         const u32* words = reinterpret_cast<const u32*>(vector);
         *command++ = words[3];
         *command++ = words[2];

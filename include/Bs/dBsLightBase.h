@@ -10,7 +10,7 @@
 class BsLightBase : public ::Base
 {
 public:
-    DECOMP_NOINLINE BsLightBase() : m_SceneIndex(0) {} // 0x001C2D20
+    BsLightBase() : m_SceneIndex(0) {} // 0x001C2D20
     virtual ~BsLightBase(); // 0x001C2D50 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x001C2D40 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Initialize(); // 0x005220B8 slot 0x0C | slot vf_0x0C of oml::framework::Process

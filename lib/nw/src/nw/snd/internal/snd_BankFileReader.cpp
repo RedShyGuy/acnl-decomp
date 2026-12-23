@@ -1,6 +1,6 @@
 #include "nw/snd/internal/snd_BankFileReader.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "nw/snd/internal/snd_BankFile_Instrument.h"
 #include "nw/snd/internal/snd_BankFile_KeyRegion.h"
@@ -16,7 +16,7 @@ const u32 BLOCK_HEADER_SIZE = 8;
 
 // 0x0013BB38 | nintendogs:bytes [tier A]
 nw::snd::internal::BankFileReader::BankFileReader(const void* pBankFile)
-    : m_pHeader(nullptr), m_pInfoBlockBody(nullptr), m_IsInitialized(false)
+    : m_pHeader(NULL), m_pInfoBlockBody(NULL), m_IsInitialized(false)
 {
     Initialize(pBankFile);
 }
@@ -25,7 +25,7 @@ nw::snd::internal::BankFileReader::BankFileReader(const void* pBankFile)
 const nw::snd::internal::BinaryTable<nw::snd::internal::WaveId>* nw::snd::internal::BankFileReader::GetWaveIdTable() const
 {
     if (!m_IsInitialized) {
-        return nullptr;
+        return NULL;
     }
     return m_pInfoBlockBody->GetWaveIdTable();
 }
@@ -33,7 +33,7 @@ const nw::snd::internal::BinaryTable<nw::snd::internal::WaveId>* nw::snd::intern
 // 0x004C8164 | fefates:bytes [tier B]
 void nw::snd::internal::BankFileReader::Initialize(const void* pBankFile)
 {
-    if (pBankFile == nullptr) {
+    if (pBankFile == NULL) {
         return;
     }
     const BankFile::FileHeader* pHeader = static_cast<const BankFile::FileHeader*>(pBankFile);
@@ -54,13 +54,13 @@ void nw::snd::internal::BankFileReader::Finalize()
     if (!m_IsInitialized) {
         return;
     }
-    m_pHeader = nullptr;
-    m_pInfoBlockBody = nullptr;
+    m_pHeader = NULL;
+    m_pInfoBlockBody = NULL;
     m_IsInitialized = false;
 }
 
 // 0x004C81D8 (name after the other constructor)
-nw::snd::internal::BankFileReader::BankFileReader() : m_pHeader(nullptr), m_pInfoBlockBody(nullptr), m_IsInitialized(false)
+nw::snd::internal::BankFileReader::BankFileReader() : m_pHeader(NULL), m_pInfoBlockBody(NULL), m_IsInitialized(false)
 {
 }
 
@@ -74,15 +74,15 @@ bool nw::snd::internal::BankFileReader::ReadVelocityRegionInfo(VelocityRegionInf
         return false;
     }
     const BankFile::Instrument* pInstrument = m_pInfoBlockBody->GetInstrument(programNo);
-    if (pInstrument == nullptr) {
+    if (pInstrument == NULL) {
         return false;
     }
     const BankFile::KeyRegion* pKeyRegion = pInstrument->GetKeyRegion(key);
-    if (pKeyRegion == nullptr) {
+    if (pKeyRegion == NULL) {
         return false;
     }
     const BankFile::VelocityRegion* pVelocityRegion = pKeyRegion->GetVelocityRegion(velocity);
-    if (pVelocityRegion == nullptr) {
+    if (pVelocityRegion == NULL) {
         return false;
     }
 
@@ -93,7 +93,7 @@ bool nw::snd::internal::BankFileReader::ReadVelocityRegionInfo(VelocityRegionInf
         return false;
     }
     const WaveId* pWaveId = &pWaveIdTable->items[waveIdIndex];
-    if (pWaveId == nullptr || pWaveId->waveIndex == 0xFFFFFFFF) {
+    if (pWaveId == NULL || pWaveId->waveIndex == 0xFFFFFFFF) {
         return false;
     }
     pInfo->waveArchiveId = pWaveId->waveArchiveId;
@@ -101,7 +101,7 @@ bool nw::snd::internal::BankFileReader::ReadVelocityRegionInfo(VelocityRegionInf
 
     // the parameters: at fixed places if all are set
     const BankFile::VelocityRegion::RegionParameter* pParameter = pVelocityRegion->GetRegionParameter();
-    if (pParameter != nullptr) {
+    if (pParameter != NULL) {
         pInfo->originalKey = pParameter->originalKey;
         pInfo->volume = pParameter->volume;
         pInfo->pan = pParameter->pan;

@@ -27,12 +27,32 @@ public:
         T m_Value; // 0x8
     };
 
-    ObjList() : m_pBuffer(nullptr), m_Capacity(0) { m_FreeList.SetOffset(0); }
+    // goes over the used objects
+    class Iterator
+    {
+    public:
+        explicit Iterator(ListNode* node) : m_pNode(node) {}
+
+        T& operator*() const { return static_cast<Node*>(m_pNode)->m_Value; }
+        T* operator->() const { return &static_cast<Node*>(m_pNode)->m_Value; }
+        Iterator& operator++()
+        {
+            m_pNode = m_pNode->m_pNext;
+            return *this;
+        }
+        bool operator==(const Iterator& other) const { return m_pNode == other.m_pNode; }
+        bool operator!=(const Iterator& other) const { return m_pNode != other.m_pNode; }
+
+    private:
+        ListNode* m_pNode;
+    };
+
+    ObjList() : m_pBuffer(NULL), m_Capacity(0) { m_FreeList.SetOffset(0); }
 
     // the nodes of buffer (num of them) become the free nodes
     void Initialize(Node* buffer, u32 num)
     {
-        if (num == 0 || buffer == nullptr) {
+        if (num == 0 || buffer == NULL) {
             return;
         }
         m_pBuffer = buffer;
@@ -46,7 +66,7 @@ public:
     // all used nodes back to the free list
     void Clear()
     {
-        if (m_pBuffer == nullptr) {
+        if (m_pBuffer == NULL) {
             return;
         }
         ClearNodes();
@@ -55,8 +75,8 @@ public:
     {
         for (ListNode* node = m_StartEnd.m_pNext; node != &m_StartEnd;) {
             ListNode* next = node->m_pNext;
-            node->m_pPrev = nullptr;
-            node->m_pNext = nullptr;
+            node->m_pPrev = NULL;
+            node->m_pNext = NULL;
             m_FreeList.PushFront(static_cast<Node*>(node));
             node = next;
         }
@@ -67,7 +87,7 @@ public:
     T* PushBackNew()
     {
         if (m_FreeList.GetCount() == 0) {
-            return nullptr;
+            return NULL;
         }
         Node* node = m_FreeList.PopBack();
         ::new (&node->m_Value) T();
@@ -79,7 +99,7 @@ public:
     T* PushFrontNew()
     {
         if (m_FreeList.GetCount() == 0) {
-            return nullptr;
+            return NULL;
         }
         Node* node = m_FreeList.PopBack();
         ::new (&node->m_Value) T();
@@ -99,19 +119,19 @@ public:
     T* Front() const
     {
         Node* node = static_cast<Node*>(GetFrontNode());
-        return node != nullptr ? &node->m_Value : nullptr;
+        return node != NULL ? &node->m_Value : NULL;
     }
     // the last object, null if there is none
     T* Back() const
     {
         Node* node = static_cast<Node*>(GetBackNode());
-        return node != nullptr ? &node->m_Value : nullptr;
+        return node != NULL ? &node->m_Value : NULL;
     }
     // whether obj is one of the used objects
     bool Contains(const T* obj) const
     {
-        for (Node* node = Begin(); node != End(); node = Advance(node)) {
-            if (&node->m_Value == obj) {
+        for (Iterator it = Begin(); it != End(); ++it) {
+            if (&*it == obj) {
                 return true;
             }
         }
@@ -120,10 +140,8 @@ public:
 
     static Node* ToNode(T* obj) { return reinterpret_cast<Node*>(reinterpret_cast<u8*>(obj) - offsetof(Node, m_Value)); }
 
-    // iteration over the used nodes
-    Node* Begin() const { return static_cast<Node*>(m_StartEnd.m_pNext); }
-    Node* End() const { return static_cast<Node*>(const_cast<ListNode*>(&m_StartEnd)); }
-    static Node* Advance(Node* node) { return static_cast<Node*>(node->m_pNext); }
+    Iterator Begin() const { return Iterator(m_StartEnd.m_pNext); }
+    Iterator End() const { return Iterator(const_cast<ListNode*>(&m_StartEnd)); }
 
     u32 GetCapacity() const { return m_Capacity; }
     s32 GetFreeCount() const { return m_FreeList.GetCount(); }

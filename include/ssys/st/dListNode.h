@@ -11,7 +11,7 @@ namespace st {
 class ListNode
 {
 public:
-    DECOMP_EMIT_COPY DECOMP_NOINLINE ListNode() : m_pPrev(NULL), m_pNext(NULL) {} // 0x00133B64
+    ListNode() : m_pPrev(NULL), m_pNext(NULL) {} // 0x00133B64
     virtual ~ListNode(); // 0x0056BF98 slot 0x00
 
     ListNode* GetPrev() const { return m_pPrev; } // (name is ours)

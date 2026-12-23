@@ -22,7 +22,7 @@ public:
     virtual nn::Result TryRead(s32* readCount, nn::fs::DirectoryEntry* entries, s32 count); // 0x00348838 slot 0x00 | nintendogs:bytes
     virtual void Close(); // 0x003487D0 slot 0x04 | nintendogs:bytes
     virtual nn::Result TrySetPriority(s32 priority); // 0x00348794 slot 0x08
-    virtual nn::Result TryGetPriority(s32* priority) const; // 0x00726A08 slot 0x0C
+    virtual nn::Result TryGetPriority(s32* priority) const { return GetIpcDirectory().GetPriority(priority); } // 0x00726A08 slot 0x0C
     virtual ~Directory(); // 0x003488B4 slot 0x10
 
 private:
@@ -30,7 +30,7 @@ private:
     nn::fs::ipc::Directory GetIpcDirectory() const
     {
         if (!GetHandle().IsValid()) {
-            nn::err::CTR::ThrowFatalErrAll(nn::Result(RESULT_NOT_OPENED), nn::err::CTR::GetCurrentAddress());
+            nn::err::CTR::ThrowFatalErrAllIfFailure(nn::Result(RESULT_NOT_OPENED));
         }
         return nn::fs::ipc::Directory(GetHandle());
     }

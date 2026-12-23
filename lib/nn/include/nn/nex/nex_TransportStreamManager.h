@@ -40,7 +40,7 @@ public:
     nn::nex::Stream* FindStream(const unsigned char& key); // 0x0039E9B8 (name is ours)
 
     // (inline) the first entry whose key is not less than key
-    Entry* LowerBound(u8 key) const
+    Entry* LowerBound(u8 key)
     {
         Entry* pFirst = m_Streams.begin();
         int count = m_Streams.end() - pFirst;
@@ -57,7 +57,7 @@ public:
         return pFirst;
     }
     // (inline) the entry of the key (end if none)
-    Entry* FindEntry(u8 key) const
+    Entry* FindEntry(u8 key)
     {
         Entry* pEntry = LowerBound(key);
         if (pEntry != m_Streams.end() && pEntry->m_Key > key) {

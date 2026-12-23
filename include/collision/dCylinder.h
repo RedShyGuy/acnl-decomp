@@ -15,7 +15,7 @@ public:
     Cylinder(const nn::math::VEC3& center, f32 radius, f32 height); // 0x006F8F1C
     virtual ~Cylinder(); // 0x006F8F94 slot 0x00
     // 0x006F8F70 (deleting dtor)
-    void Translate(const nn::math::VEC3& offset) override; // 0x006F8EB8 slot 0x08
+    void Translate(const nn::math::VEC3& offset); // 0x006F8EB8 slot 0x08
 
     void Set(const nn::math::VEC3* center, f32 radius, f32 height); // 0x006F8EF8
 

@@ -55,7 +55,7 @@ struct HumanAnimInfo
     u8 freeArms;          // 0x0E the arms an arm animation may take during this animation (HumanModel::ArmFlag)
     u8 armFlags;          // 0x0F the arms of this animation as an arm animation (low four bits)
     // flags (only the bits named that the decompiled code tests by name)
-    enum Flag : u8
+    enum Flag
     {
         FLAG_SWIM_EFFECTS = 1 << 2, // AcPlayer::UpdateAnimEffects puts the effects of swimming (name is ours)
     };
@@ -63,7 +63,7 @@ struct HumanAnimInfo
                           // one-time face animation stays at its end; bit 5: loop; bit 6: a tool animation without a
                           // tool; meanings of the others unknown)
     // the bits of flags2 (names are ours)
-    enum Flag2 : u8
+    enum Flag2
     {
         FLAG2_NO_MORPH_REMOTE = 1 << 3, // AcPlayer::PlayAnim: a remote player leaves it without morphing
         FLAG2_SWAY_FG_AT_END = 1 << 4,  // at the end of the one-time animation AcPlayer::UpdateModel calls

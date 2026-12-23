@@ -7,7 +7,7 @@ namespace netgame {
 class ConnectMgr
 {
 public:
-    enum Connection : u8
+    enum Connection
     {
         CONNECTION_LOCAL,
         CONNECTION_FRIEND_MATCH,
@@ -22,10 +22,10 @@ public:
     void Process(); // 0x006297E0
     void Clear(); // 0x006297BC
     bool Connect(Connection connection); // 0x00629F10 | libgarden
-    DECOMP_NOINLINE bool Disconnect(Connection connection); // 0x0062A0B0 | libgarden
+    bool Disconnect(Connection connection); // 0x0062A0B0 | libgarden
     void SetPlayerName(); // 0x0062A280
     bool IsConnected(Connection connection) const; // 0x007601E0 | libgarden
-    DECOMP_NOINLINE bool IsConnectedOrConnecting(Connection connection) const; // 0x007600CC
+    bool IsConnectedOrConnecting(Connection connection) const; // 0x007600CC
     bool IsConnectingOrDisconnecting(Connection connection) const; // 0x0076003C | libgarden
     // whether the running command is for the connection
     bool IsCurrentCmd(Connection connection, bool isDisconnect) const; // 0x00760198

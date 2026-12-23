@@ -66,7 +66,7 @@
 #include "Sv/dSvNpcSickness.h"
 #include "Sv/dSvPersonalId.h"
 #include "Sv/dSvShopZakkaExtern.h"
-#include <cstring>
+#include <string.h>
 #include "script/dCmpEngine.h"
 #include "script/dMsgEngine.h"
 #include "script/dPhrase.h"
@@ -165,7 +165,7 @@ const char* g_NpcNmlRequestFlows[11] = {
 };
 
 // the days until the birthday of a player: 3 today, 2 tomorrow, 1 in two to seven days, 0 in the next month, -1 later
-DECOMP_ALWAYS_INLINE s32 GetBirthdayDistance(const SvPlayer* player)
+inline s32 GetBirthdayDistance(const SvPlayer* player)
 {
     const nn::fnd::DateTimeParameters* today = time::GetCurrentDate();
     nn::fnd::DateTimeParameters date = *today;
@@ -198,7 +198,7 @@ const u8 s_FeelingMoods[NpcFeeling::KIND_NUM] = {0, 1, 2, 3, 4, 5, 0};
 const u32 s_PersonalityVoices[8] = {5, 6, 7, 8, 1, 2, 3, 4};
 
 // the record of the current player at the villager of the recept (inline, as GetHomeHistory with Func309D90)
-DECOMP_ALWAYS_INLINE const SvNpcHomeHistory* FindHomeHistoryOf(const NpcTalkRecept* recept)
+inline const SvNpcHomeHistory* FindHomeHistoryOf(const NpcTalkRecept* recept)
 {
     if (recept->m_pNpc == NULL) {
         return NULL;
@@ -315,13 +315,13 @@ const f32 s_WantFactors[5][3] = {
 };
 
 // two towns are the same
-DECOMP_ALWAYS_INLINE bool IsSameTown(const SvTownId& a, const SvTownId& b)
+inline bool IsSameTown(const SvTownId& a, const SvTownId& b)
 {
     return a.tid == b.tid && a.region == b.region && std::memcmp(a.dataTownName, b.dataTownName, sizeof(a.dataTownName)) == 0;
 }
 
 // (inline) the villager of the recept
-DECOMP_ALWAYS_INLINE AcNpcNml* GetNml(AcNpc* npc)
+inline AcNpcNml* GetNml(AcNpc* npc)
 {
     return static_cast<AcNpcNml*>(npc);
 }
@@ -653,7 +653,7 @@ const u32 s_NicknameBases[8] = {40, 50, 60, 70, 0, 10, 20, 30};
 
 // (inline) an item of the pockets the villager may want (APPROACH_C_TRADE / APPROACH_C_WANT): not one of the items of the
 // record; fish, insects and KIND_DUMMY_FTR only without the matching entry of the player (Func76EC30 / Func76ED18)
-DECOMP_ALWAYS_INLINE bool IsApproachItem(const SvFgName* item, bool isFishBlocked, bool isInsectBlocked, bool isDummyFtrBlocked,
+inline bool IsApproachItem(const SvFgName* item, bool isFishBlocked, bool isInsectBlocked, bool isDummyFtrBlocked,
                                          const SvNpcHomeHistory* history)
 {
     if (item->IsEmpty() || !item->IsUsual()) {
@@ -745,20 +745,20 @@ const AcNpcNml::TalkRcpt::FlowHandlerTable<AcNpcNml::TalkRcpt::SlotEventFunc> s_
 
 // a choice "STR_Select_Talk" number with the value data behind the ones before (copied at every place in the original)
 template <typename T>
-DECOMP_ALWAYS_INLINE void AddTalkChoice(T* owner, s32* num, s32 number, s32 data)
+inline void AddTalkChoice(T* owner, s32* num, s32 number, s32 data)
 {
     script::ChoiceItemData item("STR_Select_Talk", number, 0, 0, data, 0);
     owner->SetChoiceItem((*num)++, &item);
 }
 
 // bit index of the bits of Func30E90C
-DECOMP_ALWAYS_INLINE bool IsBitSet(const Bits64& bits, u32 index)
+inline bool IsBitSet(const Bits64& bits, u32 index)
 {
     return (bits.bytes[index >> 3] >> (index & 7)) & 1;
 }
 
 // the reference is the one of the villager (villager id and both towns)
-DECOMP_ALWAYS_INLINE bool IsSameNpcRef(const SvNpcRef* a, const SvNpcRef* b)
+inline bool IsSameNpcRef(const SvNpcRef* a, const SvNpcRef* b)
 {
     return a->villagerId == b->villagerId && IsSameTown(a->townData1, b->townData1) &&
            IsSameTown(a->townData2, b->townData2);
@@ -865,7 +865,7 @@ const u32 s_FreeBTopicBits[8] = {0x08C80AB8, 0x08020FC3, 0x05281546, 0x06746011,
 const s32 s_ReFirstNumbers[5] = {1, 19, 37, 47, 57};
 
 // the two references are the same villager (as in part A)
-DECOMP_ALWAYS_INLINE bool IsSameNpc(const SvNpcRef& a, const SvNpcRef& b)
+inline bool IsSameNpc(const SvNpcRef& a, const SvNpcRef& b)
 {
     return a.villagerId == b.villagerId && IsSameTown(a.townData1, b.townData1) && IsSameTown(a.townData2, b.townData2);
 }
@@ -880,7 +880,7 @@ const s32 PERSONALITY_CODE_LENGTH = 2;
 const u32 VILLAGER_ENTRY_NUM = 399;
 
 // the entry of a villager (inline, as event::UnknownA84AEC::GetEntry)
-DECOMP_ALWAYS_INLINE VillagerEntry* FindVillagerEntry(u16 id)
+inline VillagerEntry* FindVillagerEntry(u16 id)
 {
     u8* table = event::g_UnknownA84AEC.table;
     if (table == NULL || id >= VILLAGER_ENTRY_NUM) {
@@ -933,13 +933,13 @@ const TopicSelector s_TopicSelectors[7] = {
 };
 
 // today is February 29
-DECOMP_ALWAYS_INLINE bool IsLeapDay()
+inline bool IsLeapDay()
 {
     return time::GetCurrentDate()->month == 2 && time::GetCurrentDate()->day == 29;
 }
 
 // no event of Func308E74/Func30BA74 is going on and today is not February 29
-DECOMP_ALWAYS_INLINE bool IsWithoutEvent()
+inline bool IsWithoutEvent()
 {
     return event::Func308E74() == event::EVENT_ID_NONE && Func30BA74() == event::EVENT_ID_NONE && !IsLeapDay();
 }
@@ -12047,7 +12047,7 @@ void AcNpcNml::TalkRcpt::Func649E30(u32 index)
 
 // (inline; ARMCC left an unused copy behind Func649E30) the villager keeps the item when Func113A28 gives 2
 // 0x0064A018
-DECOMP_EMIT_COPY inline void AcNpcNml::TalkRcpt::KeepItem(const SvFgName* item)
+inline void AcNpcNml::TalkRcpt::KeepItem(const SvFgName* item)
 {
     if (item->IsEmpty()) {
         return;

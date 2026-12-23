@@ -1,5 +1,5 @@
 #include "nn/nex/nex_KeyCache.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {

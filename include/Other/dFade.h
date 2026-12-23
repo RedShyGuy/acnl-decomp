@@ -16,7 +16,7 @@ class Fade : public ::state::Mode<Fade>
 {
 public:
     // the frame of fade_kind (FaderColor picks it by its color: black {0, 0, 0, 0} or white {0, 255, 255, 255})
-    enum Kind : u32
+    enum Kind
     {
         KIND_BLACK = 0,
         KIND_WHITE = 1,

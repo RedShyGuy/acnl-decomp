@@ -44,7 +44,7 @@ public:
 
     Insert* GetInsert() { return m_pOwner->m_pPhrase->m_pInsert; }
     // the width of a text in the text box of the letter menu or of the bulletin board menu (0 without a recept or menu)
-    DECOMP_NOINLINE f32 MeasureWithMenuTextBox(const char16* const* begin, const char16* const* end); // 0x0075BBF4
+    f32 MeasureWithMenuTextBox(const char16* const* begin, const char16* const* end); // 0x0075BBF4
 
     void Tag1_(const Tag* tag); // 0x005DE324
     void TagYear(const Tag* tag); // 0x005DECFC

@@ -14,7 +14,7 @@
 #include "time/time_Api.h"
 #include "weather/weather_Api.h"
 #include "weather/weather_MinuteSeed.h"
-#include <cstring>
+#include <string.h>
 
 // 0x00951628 (name is ours)
 BsShootingStarMgr* BsShootingStarMgr::s_pInstance = NULL;

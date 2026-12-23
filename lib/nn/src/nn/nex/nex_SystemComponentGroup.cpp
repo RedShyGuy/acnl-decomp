@@ -1,5 +1,5 @@
 #include "nn/nex/nex_SystemComponentGroup.h"
-#include <cwchar>
+#include <wchar.h>
 
 namespace nn {
 namespace nex {
@@ -40,8 +40,8 @@ bool nn::nex::SystemComponentGroup::EndInitialization()
 bool nn::nex::SystemComponentGroup::RegisterComponent(nn::nex::SystemComponent* pComponent)
 {
     m_Components.push_back(pComponent);
-    if (pComponent->m_pGroup != nullptr) {
-        pComponent->m_pGroup = nullptr;
+    if (pComponent->m_pGroup != NULL) {
+        pComponent->m_pGroup = NULL;
     }
     pComponent->m_pGroup = this;
     TestState();
@@ -58,14 +58,14 @@ bool nn::nex::SystemComponentGroup::BeginInitialization()
 // 0x00397EF8 | fefates:bytes [tier B]
 bool nn::nex::SystemComponentGroup::UnregisterComponent(nn::nex::SystemComponent* pComponent)
 {
-    qList<SystemComponent*>::Node* pNode = m_Components.GetFirst();
-    while (!m_Components.IsEnd(pNode) && pNode->m_Value != pComponent) {
-        pNode = pNode->m_pNext;
+    qList<SystemComponent*>::iterator it = m_Components.begin();
+    while (it != m_Components.end() && *it != pComponent) {
+        ++it;
     }
-    if (m_Components.IsEnd(pNode)) {
+    if (it == m_Components.end()) {
         return false;
     }
-    m_Components.erase(pNode);
+    m_Components.erase(it);
     pComponent->ReleaseRef();
     return true;
 }
@@ -73,16 +73,16 @@ bool nn::nex::SystemComponentGroup::UnregisterComponent(nn::nex::SystemComponent
 // 0x00397FA0 | fefates:bytes [tier B]
 bool nn::nex::SystemComponentGroup::UnregisterAllComponents()
 {
-    while (m_Components.GetSize() != 0) {
+    while (m_Components.size() != 0) {
         SystemComponent* pComponent = m_Components.front();
-        qList<SystemComponent*>::Node* pNode = m_Components.GetFirst();
-        while (!m_Components.IsEnd(pNode) && pNode->m_Value != pComponent) {
-            pNode = pNode->m_pNext;
+        qList<SystemComponent*>::iterator it = m_Components.begin();
+        while (it != m_Components.end() && *it != pComponent) {
+            ++it;
         }
-        if (m_Components.IsEnd(pNode)) {
+        if (it == m_Components.end()) {
             continue;
         }
-        m_Components.erase(pNode);
+        m_Components.erase(it);
         pComponent->ReleaseRef();
     }
     return true;
@@ -98,24 +98,24 @@ void nn::nex::SystemComponentGroup::vf_0x10()
 void nn::nex::SystemComponentGroup::DoWork()
 {
     if (m_State == STATE_TERMINATING) {
-        if (GetComponentsState() == STATE_TERMINATED || m_Components.GetSize() == 0) {
+        if (GetComponentsState() == STATE_TERMINATED || m_Components.size() == 0) {
             TryTransition(STATE_TERMINATED);
             return;
         }
-        for (qList<SystemComponent*>::Node* pNode = m_Components.GetFirst(); !m_Components.IsEnd(pNode); pNode = pNode->m_pNext) {
-            if (pNode->m_Value->m_State != STATE_TERMINATED) {
-                pNode->m_Value->Terminate();
+        for (qList<SystemComponent*>::iterator it = m_Components.begin(); it != m_Components.end(); ++it) {
+            if ((*it)->m_State != STATE_TERMINATED) {
+                (*it)->Terminate();
             }
         }
     }
     if (m_State == STATE_INITIALIZING) {
-        if (GetComponentsState() == STATE_READY || m_Components.GetSize() == 0) {
+        if (GetComponentsState() == STATE_READY || m_Components.size() == 0) {
             TryTransition(STATE_READY);
             return;
         }
-        for (qList<SystemComponent*>::Node* pNode = m_Components.GetFirst(); !m_Components.IsEnd(pNode); pNode = pNode->m_pNext) {
-            if (pNode->m_Value->m_State != STATE_READY) {
-                pNode->m_Value->Initialize();
+        for (qList<SystemComponent*>::iterator it = m_Components.begin(); it != m_Components.end(); ++it) {
+            if ((*it)->m_State != STATE_READY) {
+                (*it)->Initialize();
             }
         }
     }
@@ -145,8 +145,8 @@ nn::nex::SystemComponentGroup::~SystemComponentGroup()
 nn::nex::SystemComponent::_State nn::nex::SystemComponentGroup::GetComponentsState() const
 {
     u32 states = 0;
-    for (qList<SystemComponent*>::Node* pNode = m_Components.GetFirst(); !m_Components.IsEnd(pNode); pNode = pNode->m_pNext) {
-        states |= pNode->m_Value->TestState();
+    for (qList<SystemComponent*>::const_iterator it = m_Components.begin(); it != m_Components.end(); ++it) {
+        states |= (*it)->TestState();
     }
     if (m_UseCount != 0) {
         if ((states & STATE_FAULTY) || (states & STATE_UNKNOWN)) {
@@ -188,21 +188,6 @@ nn::nex::SystemComponent::_State nn::nex::SystemComponentGroup::GetComponentsSta
         return STATE_TERMINATING;
     }
     return STATE_UNKNOWN;
-}
-
-// 0x0072CD4C
-const wchar_t* nn::nex::SystemComponentGroup::GetType() const
-{
-    return L"SystemComponentGroup";
-}
-
-// 0x0072CD80
-bool nn::nex::SystemComponentGroup::IsAKindOf(const wchar_t* pType) const
-{
-    if (wcscmp(L"SystemComponentGroup", pType) == 0) {
-        return true;
-    }
-    return wcscmp(L"SystemComponent", pType) == 0;
 }
 
 } // namespace nex

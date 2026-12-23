@@ -33,7 +33,11 @@ public:
     ThreadStreamManager(NetworkFactory* pFactory, unsigned int sendPacketNum, unsigned int receivePacketNum, unsigned int sendLatencyPacketNum, unsigned int receiveLatencyPacketNum, bool isDropEnabled);
     // (inline in DestroyInstance)
     ~ThreadStreamManager();
-    virtual void Trace(u64 flag) const; // 0x007360A4 slot 0x00
+    // 0x007360A4 slot 0x00
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     static nn::Result CreateInstance(nn::pia::transport::NetworkFactory* pFactory, unsigned int sendPacketNum, unsigned int receivePacketNum, unsigned int sendLatencyPacketNum, unsigned int receiveLatencyPacketNum, bool isDropEnabled); // 0x00457F58 | fefates:bytes [tier B]
     static void DestroyInstance(); // 0x004580A4 | fefates:bytes [tier B]

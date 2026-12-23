@@ -17,15 +17,15 @@ nn::nex::TransportBuffer::~TransportBuffer()
 {
     ScopedCS lock(m_Lock);
     while (m_pBuffers->m_Count != 0) {
-        Buffer* pBuffer = m_pBuffers->m_Buffer.m_pBegin[m_pBuffers->m_ReadIndex];
-        if (pBuffer != nullptr) {
+        Buffer* pBuffer = m_pBuffers->m_Buffer[m_pBuffers->m_ReadIndex];
+        if (pBuffer != NULL) {
             delete pBuffer;
         }
         m_pBuffers->m_ReadIndex = (m_pBuffers->m_ReadIndex + 1) % m_pBuffers->m_Capacity;
         m_pBuffers->m_Count--;
     }
     delete m_pBuffers;
-    m_pBuffers = nullptr;
+    m_pBuffers = NULL;
 }
 
 } // namespace nex

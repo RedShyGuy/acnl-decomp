@@ -26,11 +26,11 @@ public:
     virtual ~FormatFixedSafeString() {}
 };
 template <>
-DECOMP_NOINLINE FormatFixedSafeString<128>::FormatFixedSafeString(const char* fmt, ...);
+FormatFixedSafeString<128>::FormatFixedSafeString(const char* fmt, ...);
 template <>
-DECOMP_NOINLINE FormatFixedSafeString<32>::FormatFixedSafeString(const char* fmt, ...);
+FormatFixedSafeString<32>::FormatFixedSafeString(const char* fmt, ...);
 template <>
-DECOMP_NOINLINE FormatFixedSafeString<64>::FormatFixedSafeString(const char* fmt, ...);
+FormatFixedSafeString<64>::FormatFixedSafeString(const char* fmt, ...);
 template <>
-DECOMP_NOINLINE FormatFixedSafeString<6>::FormatFixedSafeString(const char* fmt, ...);
+FormatFixedSafeString<6>::FormatFixedSafeString(const char* fmt, ...);
 } // namespace sead

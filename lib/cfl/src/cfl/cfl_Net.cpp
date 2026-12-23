@@ -3,7 +3,7 @@
 #include "cfl/cfl_RecentDB.h"
 #include "nn/applet/CTR/detail/detail_Api.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace {
 // the magic of the packets ("CFPN" with the second key of APT:Wrap1, else "CFPB"; names are ours)
@@ -39,38 +39,38 @@ inline void BeginWorking()
 // the encryption of the Miis of a packet with APT:Wrap/Unwrap (names are ours)
 
 // 0x00157724 (name is ours)
-DECOMP_NOINLINE nn::Result CFLi_UnwrapNetData(void* dst, const void* src)
+nn::Result CFLi_UnwrapNetData(void* dst, const void* src)
 {
     return nn::applet::CTR::detail::Unwrap(dst, src, sizeof(CFLNetPacketData), 12, 10);
 }
 
 // 0x00157740 (name is ours)
-DECOMP_NOINLINE nn::Result CFLi_UnwrapNetData1(void* dst, const void* src)
+nn::Result CFLi_UnwrapNetData1(void* dst, const void* src)
 {
     return nn::applet::CTR::detail::Unwrap1(dst, src, sizeof(CFLNetPacketData), 12, 10);
 }
 
 // 0x00157AA8 (name is ours)
-DECOMP_NOINLINE nn::Result CFLi_WrapNetData(void* dst, const void* src)
+nn::Result CFLi_WrapNetData(void* dst, const void* src)
 {
     return nn::applet::CTR::detail::Wrap(dst, src, sizeof(CFLStoreData), 12, 10);
 }
 
 // 0x00157AC4 (name is ours)
-DECOMP_NOINLINE nn::Result CFLi_WrapNetData1(void* dst, const void* src)
+nn::Result CFLi_WrapNetData1(void* dst, const void* src)
 {
     return nn::applet::CTR::detail::Wrap1(dst, src, sizeof(CFLStoreData), 12, 10);
 }
 
 // 0x00153088 (name is ours)
-DECOMP_NOINLINE u32 CFL_GetNetPacketSize(u16 num)
+u32 CFL_GetNetPacketSize(u16 num)
 {
     return sizeof(CFLNetPacketHeader) + num * sizeof(CFLNetPacketData);
 }
 
 // checks a received packet and copies its Miis into the block of the player
 // 0x00177DF8 (name is ours)
-DECOMP_NOINLINE s32 CFLi_CheckNetPacket(CFLNetInformation* info, const CFLNetPacketHeader* packet, u16 player)
+s32 CFLi_CheckNetPacket(CFLNetInformation* info, const CFLNetPacketHeader* packet, u16 player)
 {
     s32 status = CFL_RESULT_INVALID_ARGUMENT;
     u32 magic = s_NetMagicN ? MAGIC_CFPN : MAGIC_CFPB;
@@ -112,7 +112,7 @@ DECOMP_NOINLINE s32 CFLi_CheckNetPacket(CFLNetInformation* info, const CFLNetPac
 
 // writes the Miis of the database that are new into the recent list (name is ours)
 // 0x001755F0 (name is ours)
-DECOMP_NOINLINE void CFLi_WriteRecentDatabase(CFLiReceivedList* recent)
+void CFLi_WriteRecentDatabase(CFLiReceivedList* recent)
 {
     if (recent->num == 0) {
         CFLi_EndWorkingReason(CFL_RESULT_SUCCESS, 0);
@@ -250,7 +250,7 @@ s32 CFL_SetReceivedPacket(CFLNetInformation* info, const CFLNetPacketHeader* pac
 
 // takes the Miis of a received packet; with addToRecent the new ones go into the recent list of the database
 // 0x001569E4 | nintendogs:bytes-fuzzy [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE s32 CFLi_SetReceivedPacketAsync(CFLNetInformation* info, const CFLNetPacketHeader* packet, u16 player,
+s32 CFLi_SetReceivedPacketAsync(CFLNetInformation* info, const CFLNetPacketHeader* packet, u16 player,
                                 bool addToRecent)
 {
     if (info == NULL || packet == NULL) {

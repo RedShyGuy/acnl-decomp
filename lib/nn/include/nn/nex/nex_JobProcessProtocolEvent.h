@@ -25,8 +25,14 @@ public:
             m_StartTime = HighResolutionClock::GetHighResolutionTime();
         }
     }
-    virtual ~JobProcessProtocolEvent(); // 0x003B113C slot 0x00
+    // 0x003B113C slot 0x00
     // 0x003B1100 slot 0x04 | fefates:bytes (deleting dtor)
+    virtual ~JobProcessProtocolEvent()
+    {
+        if (!ProtocolRequestBrokerInterface::s_IsEndPointNotReferenced) {
+            m_pEndPoint->Close();
+        }
+    }
     virtual void vf_0x30(); // 0x003B10FC slot 0x30
 
     ProtocolRequestBrokerInterface* m_pBroker; // 0x3C

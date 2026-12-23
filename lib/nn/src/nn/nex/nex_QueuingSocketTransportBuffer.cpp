@@ -8,7 +8,7 @@ namespace nex {
 nn::nex::QueuingSocketTransportBuffer::QueuingSocketTransportBuffer(u32 context, nn::nex::RootTransport* pTransport, u32 maxPacketSize,
                                                                     nn::nex::TransportBuffer* pTransportBuffer, u32 bufferCount, u32 receiveCount, u32 sendCount)
     : QueuingSocket(context, pTransport, maxPacketSize, pTransportBuffer), m_ReceiveSet(pTransportBuffer, bufferCount), m_SendSet(pTransportBuffer, bufferCount),
-      m_ReceiveCount(receiveCount), m_SendCount(sendCount), m_pCondition(nullptr)
+      m_ReceiveCount(receiveCount), m_SendCount(sendCount), m_pCondition(NULL)
 {
     m_ReceiveSet.m_BufferSize = m_MaxPacketSize;
     m_SendSet.m_BufferSize = m_MaxPacketSize;
@@ -21,7 +21,7 @@ s32 nn::nex::QueuingSocketTransportBuffer::ReceiveDirect(nn::nex::Buffer* pBuffe
     m_ReceiveSet.m_Lock.Enter();
     TransportBufferSet::Entry* pEntry = m_ReceiveSet.PopUsed();
     m_ReceiveSet.m_Lock.Leave();
-    if (pEntry == nullptr || pEntry->m_pBuffer == nullptr) {
+    if (pEntry == NULL || pEntry->m_pBuffer == NULL) {
         return RESULT_ERROR;
     }
     *pBuffer = *pEntry->m_pBuffer;
@@ -39,15 +39,15 @@ s32 nn::nex::QueuingSocketTransportBuffer::SendDirect(nn::nex::Buffer* pBuffer, 
     }
     ScopedCS lock(m_SendSet.m_Lock);
     TransportBufferSet::Entry* pEntry = m_SendSet.Allocate();
-    if (pEntry == nullptr || pEntry->m_pBuffer == nullptr) {
-        if (m_pCondition != nullptr) {
+    if (pEntry == NULL || pEntry->m_pBuffer == NULL) {
+        if (m_pCondition != NULL) {
             m_pCondition->Signal();
         }
         return RESULT_ERROR;
     }
     *pEntry->m_pBuffer = *pBuffer;
     pEntry->m_Address.m_SockAddr = pAddress->m_SockAddr;
-    if (m_pCondition != nullptr) {
+    if (m_pCondition != NULL) {
         m_pCondition->Signal();
     }
     return RESULT_SUCCESS;
@@ -63,10 +63,10 @@ bool nn::nex::QueuingSocketTransportBuffer::SendBuffers()
         m_SendSet.m_Lock.Enter();
         TransportBufferSet::Entry* pEntry = m_SendSet.PopUsed();
         m_SendSet.m_Lock.Leave();
-        if (pEntry == nullptr || pEntry->m_pBuffer == nullptr) {
+        if (pEntry == NULL || pEntry->m_pBuffer == NULL) {
             return false;
         }
-        s32 result = SendInline(pEntry->m_pBuffer, &pEntry->m_Address);
+        s32 result = Send(pEntry->m_pBuffer, &pEntry->m_Address);
         m_SendSet.m_Lock.Enter();
         m_SendSet.Release(pEntry);
         m_SendSet.m_Lock.Leave();
@@ -97,32 +97,12 @@ bool nn::nex::QueuingSocketTransportBuffer::ReceiveBuffers(bool isNonBlocking)
         Buffer* pReceived = m_pReceiveBuffer;
         ScopedCS lock(m_ReceiveSet.m_Lock);
         TransportBufferSet::Entry* pEntry = m_ReceiveSet.Allocate();
-        if (pEntry != nullptr && pEntry->m_pBuffer != nullptr) {
+        if (pEntry != NULL && pEntry->m_pBuffer != NULL) {
             *pEntry->m_pBuffer = *pReceived;
             pEntry->m_Address.m_SockAddr = address.m_SockAddr;
         }
     }
     return true;
-}
-
-// 0x003BE368 slot 0x00
-// 0x003BE2E8 (deleting dtor)
-nn::nex::QueuingSocketTransportBuffer::~QueuingSocketTransportBuffer()
-{
-    m_ReceiveSet.ReleaseAll(&m_ReceiveSet.m_UsedEntries);
-    m_SendSet.ReleaseAll(&m_SendSet.m_UsedEntries);
-    if (m_pReceiveBuffer != nullptr) {
-        delete m_pReceiveBuffer;
-    }
-}
-
-// 0x0072DE44 slot 0x18
-bool nn::nex::QueuingSocketTransportBuffer::CanReceive()
-{
-    if (m_InputEmulator.m_pDevice->m_IsEnabled) {
-        return true;
-    }
-    return m_ReceiveSet.m_HasData;
 }
 
 } // namespace nex

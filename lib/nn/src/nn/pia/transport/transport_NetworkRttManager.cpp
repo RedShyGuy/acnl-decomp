@@ -1,4 +1,5 @@
 #include "nn/pia/transport/transport_NetworkRttManager.h"
+#include "byteswap.h"
 #include "nn/pia/common/common_HeapManager.h"
 #include "nn/pia/common/common_Packet.h"
 #include "nn/pia/common/common_Result.h"
@@ -23,10 +24,9 @@ template int nn::pia::transport::NetworkRttManager::Table<nn::pia::transport::Ne
 // 0x0045421C | fefates:bytes [tier B]
 u32 nn::pia::transport::NetworkRttManager::GetAverage(const nn::pia::common::StationAddress& address)
 {
-    m_MeasurementCriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(m_MeasurementCriticalSection);
     MeasurementData* pData = m_MeasurementTable.Find(address);
-    if (pData == nullptr) {
-        m_MeasurementCriticalSection.Unlock();
+    if (pData == NULL) {
         return 0;
     }
     pData->UpdateTime(GetCurrentMSec());
@@ -40,7 +40,6 @@ u32 nn::pia::transport::NetworkRttManager::GetAverage(const nn::pia::common::Sta
     if (count != 0) {
         average = sum / count;
     }
-    m_MeasurementCriticalSection.Unlock();
     return average;
 }
 
@@ -51,13 +50,13 @@ void nn::pia::transport::NetworkRttManager::WriteToPacket(nn::pia::common::Packe
     if (!m_MeasurementTable.IsInitialized()) {
         pPacket->m_RttTimeStamp = 0;
     } else {
-        pPacket->m_RttTimeStamp = __builtin_bswap16(static_cast<u16>(now));
+        pPacket->m_RttTimeStamp = ByteSwap16(static_cast<u16>(now));
     }
     u16 echo = 0;
     if (pPacket->m_DestinationStationAddress.IsValid()) {
-        m_TimeStampCriticalSection.Lock();
+        common::CriticalSection::ScopedLock lock(m_TimeStampCriticalSection);
         TimeStampData* pData = m_TimeStampTable.Find(pPacket->m_DestinationStationAddress);
-        if (pData != nullptr) {
+        if (pData != NULL) {
             u32 heldTime = now - pData->m_ReceiveTime;
             if (heldTime < ECHO_TIME_LIMIT) {
                 echo = static_cast<u16>(pData->m_TimeStamp + heldTime);
@@ -67,15 +66,14 @@ void nn::pia::transport::NetworkRttManager::WriteToPacket(nn::pia::common::Packe
                 }
             }
         }
-        m_TimeStampCriticalSection.Unlock();
     }
-    pPacket->m_RttEcho = __builtin_bswap16(echo);
+    pPacket->m_RttEcho = ByteSwap16(echo);
 }
 
 // 0x00454490 | fefates:bytes [tier B]
 nn::Result nn::pia::transport::NetworkRttManager::CreateInstance()
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return common::RESULT_ALREADY_EXISTS;
     }
     s_pInstance = new NetworkRttManager;
@@ -85,9 +83,9 @@ nn::Result nn::pia::transport::NetworkRttManager::CreateInstance()
 // 0x00454524
 void nn::pia::transport::NetworkRttManager::DestroyInstance()
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         delete s_pInstance;
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
 }
 
@@ -112,25 +110,24 @@ void nn::pia::transport::NetworkRttManager::ReadFromPacket(const nn::pia::common
         return;
     }
     u32 now = GetCurrentMSec();
-    if (__builtin_bswap16(pPacket->m_RttTimeStamp) != 0) {
-        m_TimeStampCriticalSection.Lock();
+    if (ByteSwap16(pPacket->m_RttTimeStamp) != 0) {
+        common::CriticalSection::ScopedLock lock(m_TimeStampCriticalSection);
         if (m_TimeStampTable.IsInitialized()) {
             TimeStampData* pData = m_TimeStampTable.Update(address, now);
-            if (pData != nullptr) {
-                pData->m_TimeStamp = __builtin_bswap16(pPacket->m_RttTimeStamp);
+            if (pData != NULL) {
+                pData->m_TimeStamp = ByteSwap16(pPacket->m_RttTimeStamp);
             }
         }
-        m_TimeStampCriticalSection.Unlock();
     }
-    u16 echo = __builtin_bswap16(pPacket->m_RttEcho);
+    u16 echo = ByteSwap16(pPacket->m_RttEcho);
     if (echo == 0) {
         return;
     }
     u16 rtt = static_cast<u16>(now - echo);
-    m_MeasurementCriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock2(m_MeasurementCriticalSection);
     if (m_MeasurementTable.IsInitialized()) {
         MeasurementData* pData = m_MeasurementTable.Update(address, now);
-        if (pData != nullptr) {
+        if (pData != NULL) {
             MeasurementData::Slot& slot = pData->m_Slots[pData->UpdateTime(now) % MeasurementData::SLOT_NUM];
             u32 squareSum = slot.m_SquareSum + rtt * rtt;
             // not when the sum of the squares overflows
@@ -142,7 +139,6 @@ void nn::pia::transport::NetworkRttManager::ReadFromPacket(const nn::pia::common
             }
         }
     }
-    m_MeasurementCriticalSection.Unlock();
 }
 
 // 0x00454B2C | fefates:bytes [tier B]
@@ -190,12 +186,6 @@ nn::pia::transport::NetworkRttManager::MeasurementData::Slot::Slot() : m_Last(0)
 nn::pia::transport::NetworkRttManager::~NetworkRttManager()
 {
     Finalize();
-}
-
-// 0x007356D8 slot 0x00
-void nn::pia::transport::NetworkRttManager::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace transport

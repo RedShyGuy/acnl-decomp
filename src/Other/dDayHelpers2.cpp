@@ -53,7 +53,7 @@
 #include "Sv/dSvNpcRef.h"
 #include "Sv/dSvPersonalId.h"
 #include "netgame/dPacketId.h"
-#include <cstring>
+#include <string.h>
 
 // Game helpers reached from the day change of the town (list E3; names are ours unless noted).
 
@@ -64,7 +64,7 @@ namespace {
 const u32 ENC_VALUE_KEY = 0x8F187432;
 
 // (inline) the check byte of an obfuscated word
-DECOMP_ALWAYS_INLINE u8 GetEncCheck(u32 word)
+inline u8 GetEncCheck(u32 word)
 {
     return word + (word >> 24) + ((word >> 16) + (word >> 8)) + 186;
 }
@@ -97,7 +97,7 @@ const SvFgName* Func720E88(const SvFgName* islandBox, u32 index)
 
 namespace {
 // (inline) item::GetIndex
-DECOMP_ALWAYS_INLINE s32 GetIndexInline(const SvFgName& item)
+inline s32 GetIndexInline(const SvFgName& item)
 {
     const item::ParamItemEntry* entry = item::GetParamItemEntry(item);
     if (entry == NULL) {

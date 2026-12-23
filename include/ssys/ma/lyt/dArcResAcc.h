@@ -17,7 +17,7 @@ public:
     virtual ~ArcResAcc(); // 0x0056A610 slot 0x00
 
     // false if an archive is set already or it is not valid
-    DECOMP_EMIT_COPY bool SetData(const void* arcData, const char* rootName) // 0x0056A580 | libgarden [tier A]
+    bool SetData(const void* arcData, const char* rootName) // 0x0056A580 | libgarden [tier A]
     {
         if (m_pData != NULL) {
             return false;

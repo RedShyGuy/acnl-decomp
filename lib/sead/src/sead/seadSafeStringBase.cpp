@@ -1,9 +1,9 @@
 #include "sead/seadSafeStringBase.h"
 #include "sead/seadBufferedSafeStringBase.h"
 
-#include <cstdarg>
-#include <cstdio>
-#include <cwchar>
+#include <stdarg.h>
+#include <stdio.h>
+#include <wchar.h>
 
 // The null characters of the strings and the functions that know their value (format and
 // appendWithFormat compare with 0; the inline functions of the other files load the null character

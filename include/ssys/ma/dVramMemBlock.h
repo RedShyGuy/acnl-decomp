@@ -12,8 +12,8 @@ class VramMemBlock : public ::ssys::st::ListNodePriorityBase
 {
 public:
     virtual ~VramMemBlock(); // 0x00567DC4 slot 0x00
-    bool IsBefore(const ::ssys::st::ListNode* other) const override; // 0x00567D7C slot 0x08
-    ::ssys::st::ListNode* FindInsertPosition(::ssys::st::ListNode* start) const override; // 0x00567D94 slot 0x0C
+    bool IsBefore(const ::ssys::st::ListNode* other) const; // 0x00567D7C slot 0x08
+    ::ssys::st::ListNode* FindInsertPosition(::ssys::st::ListNode* start) const; // 0x00567D94 slot 0x0C
 
     u32 m_Size = 0;     // 0x0C including the alignment offset
     u32 m_Offset = 0;   // 0x10 the alignment of the allocation at the start

@@ -14,7 +14,7 @@ public:
     // 0x002BE894
     // 0x002BE884 (deleting dtor)
     virtual ~SoundTv15AppleCM();
-    virtual void Start() override; // 0x002BE808 slot 0x08
-    virtual void OnLoaded() override; // 0x002BE874 slot 0x0C
+    virtual void Start(); // 0x002BE808 slot 0x08
+    virtual void OnLoaded(); // 0x002BE874 slot 0x0C
 };
 ASSERT_SIZE(SoundTv15AppleCM, 0xE4);

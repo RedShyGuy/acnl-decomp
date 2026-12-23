@@ -16,5 +16,5 @@ public:
     // (inline)
     explicit TryLockPlayerSyncSpeak(const NpcLockPlayerPermitBit::LockPacket* packet) : TryLockPlayerBase(packet) {}
 
-    bool Check(u32 player, u32 stage) override; // 0x00333084 slot 0x00
+    bool Check(u32 player, u32 stage); // 0x00333084 slot 0x00
 };

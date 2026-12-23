@@ -41,13 +41,13 @@ const u32 ARG_INDEX_MASK = 0xF;
 const f32 MAX_SWIM_DEPTH = 6.0f;
 
 // the owner of the net state
-DECOMP_ALWAYS_INLINE u32 GetOwnerOf(const BsFishFieldMgr::NetFishState* state)
+inline u32 GetOwnerOf(const BsFishFieldMgr::NetFishState* state)
 {
     return state->owner;
 }
 
 // the float of player lets go of fish (when it holds it)
-DECOMP_ALWAYS_INLINE void ClearFloatHandleOf(AcFishFieldBase* fish, netgame::PlayerNo player)
+inline void ClearFloatHandleOf(AcFishFieldBase* fish, netgame::PlayerNo player)
 {
     ToolBank::FishHandle* handle = ToolBank::GetFloatHandleOfPlayer(player);
     if (handle != NULL && handle->m_pFish != NULL && handle->m_pFish == fish) {

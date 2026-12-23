@@ -14,7 +14,7 @@ public:
     // 0x002A64E0
     // 0x002A64D0 (deleting dtor)
     virtual ~SoundTv16SingCM();
-    virtual void Start() override; // 0x002A6454 slot 0x08
-    virtual void OnLoaded() override; // 0x002A64C0 slot 0x0C
+    virtual void Start(); // 0x002A6454 slot 0x08
+    virtual void OnLoaded(); // 0x002A64C0 slot 0x0C
 };
 ASSERT_SIZE(SoundTv16SingCM, 0xE4);

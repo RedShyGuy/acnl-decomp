@@ -13,7 +13,7 @@ u8* nn::pia::common::Packet::AssignPayload(unsigned int size)
 {
     u32 newSize = m_Size + size;
     if (newSize > BUFFER_SIZE_MAX) {
-        return nullptr;
+        return NULL;
     }
     u8* p = reinterpret_cast<u8*>(this) + m_Size;
     m_Size = newSize;
@@ -138,10 +138,7 @@ nn::pia::common::Packet::~Packet()
 int nn::pia::common::Packet::GetPacketNumInNetwork() const
 {
     int num = pead::CountOnes(m_DestinationBitmap);
-    if (num <= 1) {
-        num = 1;
-    }
-    return num;
+    return num > 1 ? num : 1;
 }
 
 // 0x0073338C | fefates:bytes [tier B]

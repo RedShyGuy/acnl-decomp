@@ -31,8 +31,8 @@ template <>
 nn::nex::qList<nn::nex::StationURL>* nn::pia::common::NewObj<nn::nex::qList<nn::nex::StationURL> >()
 {
     void* p = pead::AllocMemory(sizeof(nex::qList<nex::StationURL>), HeapManager::GetHeap());
-    if (p == nullptr) {
-        return nullptr;
+    if (p == NULL) {
+        return NULL;
     }
     return ::new (p) nex::qList<nex::StationURL>();
 }
@@ -85,7 +85,7 @@ NexNotificationEventHandler4Pia::~NexNotificationEventHandler4Pia()
 }
 
 // (inline; name is ours)
-DECOMP_ALWAYS_INLINE bool nn::pia::inet::NexProcessHostMigrationJob::GetSessionURLs()
+inline bool nn::pia::inet::NexProcessHostMigrationJob::GetSessionURLs()
 {
     u32 gatheringId = NexFacade::s_pInstance->m_Unknown0x10;
     if (gatheringId == 0) {
@@ -99,13 +99,13 @@ DECOMP_ALWAYS_INLINE bool nn::pia::inet::NexProcessHostMigrationJob::GetSessionU
 }
 
 // (inline; name is ours)
-DECOMP_ALWAYS_INLINE u32 nn::pia::inet::NexProcessHostMigrationJob::GetHostPrincipalId() const
+inline u32 nn::pia::inet::NexProcessHostMigrationJob::GetHostPrincipalId() const
 {
     return m_pHostUrls->front().GetPrincipalID();
 }
 
 // (inline; name is ours)
-DECOMP_ALWAYS_INLINE void nn::pia::inet::NexProcessHostMigrationJob::StopResendingAll()
+inline void nn::pia::inet::NexProcessHostMigrationJob::StopResendingAll()
 {
     for (u32 i = 0; i < STATION_INDEX_MAX + 1; i++) {
         if (m_ResendIds[i] != 0) {
@@ -166,7 +166,7 @@ bool nn::pia::inet::NexProcessHostMigrationJob::StartupMultiImpl(bool isFromMess
 // 0x0040D240
 bool nn::pia::inet::NexProcessHostMigrationJob::IsFatalErrorOccur()
 {
-    return m_IsSessionHostChanged && session::Session::s_pInstance == nullptr;
+    return m_IsSessionHostChanged && session::Session::s_pInstance == NULL;
 }
 
 // 0x0040D26C
@@ -184,10 +184,10 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetDe
     u32 next = DecideNextHostCommonProc();
     bool isRelayed = false;
     transport::RelayRouteManager* pRelayRouteManager = transport::Transport::s_pInstance->m_pRelayRouteManager;
-    if (pRelayRouteManager != nullptr) {
+    if (pRelayRouteManager != NULL) {
         StationIndex relay;
         if (pRelayRouteManager->GetRelayRoute(m_OldHostStationIndex, m_NewHostStationIndex, &relay).IsFailure()) {
-            SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+            SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
             return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
         }
         if (m_NewHostStationIndex != relay) {
@@ -205,9 +205,9 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetDe
             SetStep(&NexProcessHostMigrationJob::InetPrepareForBecomingHost, "NexProcessHostMigrationJob::InetPrepareForBecomingHost");
         }
     } else if (next == 2) {
-        SetStep(&ProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
+        SetStep(&NexProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
     } else {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+        SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
     }
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
@@ -218,11 +218,11 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetSe
     session::Mesh* pMesh = session::Mesh::s_pInstance;
     StationIndex localIndex = pMesh->m_LocalStationIndex;
     if (localIndex > STATION_INDEX_MAX) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+        SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     if (m_MeshVersion == 0) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+        SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     // the rank of the local station and the number of candidates
@@ -275,17 +275,17 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetSe
 nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetWaitRankDecision()
 {
     if (session::Mesh::s_pInstance->CheckJoined() == common::RESULT_NOT_JOINED) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+        SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     if (m_GreetingStationIndex != STATION_INDEX_UNIDENTIFIED) {
-        SetStep(&ProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
+        SetStep(&NexProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     for (u32 i = 0; i < STATION_INDEX_MAX + 1; i++) {
         if (m_RankDecisions[i] == 1) {
             // a higher station decided to become the host
-            SetStep(&ProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
+            SetStep(&NexProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
             return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
         }
     }
@@ -316,16 +316,16 @@ bool nn::pia::inet::NexProcessHostMigrationJob::CallUpdateSessionHost(unsigned i
 nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetCleanupOldHostInfo()
 {
     if (!CleanupOldHostInfoCommonProc()) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+        SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
     u32 next = DecideNextHostCommonProc();
     if (next == 1) {
         SetStep(&NexProcessHostMigrationJob::InetPrepareForBecomingHost, "NexProcessHostMigrationJob::InetPrepareForBecomingHost");
     } else if (next == 2) {
-        SetStep(&ProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
+        SetStep(&NexProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
     } else {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+        SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
     }
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
@@ -334,15 +334,15 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetCl
 nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetPrepareForBecomingHost()
 {
     if (!PrepareForBecomingHostCommonProc() || NexFacade::s_pInstance->m_Unknown0x10 == 0) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+        SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     if (!CallUpdateSessionHost(NexFacade::s_pInstance->m_Unknown0x10)) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+        SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     session::Session* pSession = session::Session::s_pInstance;
-    if (pSession != nullptr && pSession->GetStatus() == session::Session::STATUS_JOINT) {
+    if (pSession != NULL && pSession->GetStatus() == session::Session::STATUS_JOINT) {
         pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex]->vf_0x74(pSession->m_SessionIds[pSession->m_CurrentIndex]);
     }
     SetStep(&NexProcessHostMigrationJob::WaitAfterPrepareForBecomingHost, "NexProcessHostMigrationJob::WaitAfterPrepareForBecomingHost");
@@ -379,7 +379,7 @@ bool nn::pia::inet::NexProcessHostMigrationJob::CheckWhetherReselectNewHost()
 bool nn::pia::inet::NexProcessHostMigrationJob::IsValidHostMigrationSetting()
 {
     NexFacade* pFacade = NexFacade::s_pInstance;
-    if ((m_IsMultiMigration && pFacade->m_pNgsBridge == nullptr) || pFacade->m_Unknown0x10 == 0) {
+    if ((m_IsMultiMigration && pFacade->m_pNgsBridge == NULL) || pFacade->m_Unknown0x10 == 0) {
         return false;
     }
     if (m_IsMultiMigration) {
@@ -406,7 +406,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetGe
         }
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
-    SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+    SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
@@ -414,7 +414,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetGe
 nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetMakeHostCandidateRanking()
 {
     if (MakeHostCandidateRanking(m_OldHostStationIndex, m_Ranking, &m_MeshVersion, &m_DirectionsVersion, false).IsFailure()) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+        SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     SetStep(&NexProcessHostMigrationJob::InetSendRankDecision, "NexProcessHostMigrationJob::InetSendRankDecision");
@@ -424,14 +424,17 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetMa
 // 0x0040E1B4
 bool nn::pia::inet::NexProcessHostMigrationJob::IsCompletedUpdateSessionHost()
 {
-    return m_pNexCallContext->m_State != nex::CallContext::STATE_CALL_IN_PROGRESS;
+    if (m_pNexCallContext->m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+        return false;
+    }
+    return true;
 }
 
 // 0x0040E1CC
 nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetCheckOldHostDisconnection()
 {
     if (session::Mesh::s_pInstance->CheckJoined() == common::RESULT_NOT_JOINED) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+        SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     if (IsDispatchTimeBefore(m_OldHostCheckTime)) {
@@ -439,13 +442,13 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetCh
             return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
         }
         if (m_GreetingStationIndex != STATION_INDEX_UNIDENTIFIED) {
-            SetStep(&ProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
+            SetStep(&NexProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
             return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
         }
         bool isLower = false;
         for (u32 i = 0; i < STATION_INDEX_MAX + 1; i++) {
             if (m_RankDecisions[i] == 1) {
-                SetStep(&ProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
+                SetStep(&NexProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
                 return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
             }
             if (m_RankDecisions[i] == 2) {
@@ -466,7 +469,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetCh
         SetStep(&NexProcessHostMigrationJob::InetWaitCheckOldHostDisconnection, "NexProcessHostMigrationJob::InetWaitCheckOldHostDisconnection");
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
-    SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+    SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
@@ -479,17 +482,17 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetWa
             return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
         }
         m_pNexCallContext->Cancel(nex::CallContext::STATE_CANCELLED);
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+        SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     if (m_GreetingStationIndex != STATION_INDEX_UNIDENTIFIED) {
-        SetStep(&ProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
+        SetStep(&NexProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     bool isLower = false;
     for (u32 i = 0; i < STATION_INDEX_MAX + 1; i++) {
         if (m_RankDecisions[i] == 1) {
-            SetStep(&ProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
+            SetStep(&NexProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
             return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
         }
         if (m_RankDecisions[i] == 2) {
@@ -521,7 +524,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetWa
                 } else if (session::Mesh::s_pInstance->CheckStationIndexIsValid(index)) {
                     // another station is the host: its greeting
                     m_ReselectDeadline = common::Scheduler::s_pInstance->m_DispatchTime;
-                    SetStep(&ProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
+                    SetStep(&NexProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
                     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
                 }
             }
@@ -533,12 +536,12 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetWa
         StationIndex relay;
         if (pRelayRouteManager->GetRelayRoute(session::Mesh::s_pInstance->m_LocalStationIndex, m_OldHostStationIndex, &relay).IsFailure() ||
             m_OldHostStationIndex != relay) {
-            SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+            SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
             return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
         }
     }
     if (!isBecomingHost) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+        SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     SetStep(&NexProcessHostMigrationJob::InetPrepareForBecomingHostMulti, "NexProcessHostMigrationJob::InetPrepareForBecomingHostMulti");
@@ -553,7 +556,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetCh
             return common::ExecuteResult(common::ExecuteResult::STATE_WAIT, 100);
         }
         m_pNexCallContext->Cancel(nex::CallContext::STATE_CANCELLED);
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+        SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     nex::qResult result = m_pNexCallContext->m_Result;
@@ -595,7 +598,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::WaitAf
 {
     if (IsCompletedUpdateSessionHost()) {
         UpdateHostStationIndexByLocalStationIndex();
-        SetStep(&ProcessHostMigrationJob::SendGreetingMessage, "NexProcessHostMigrationJob::SendGreetingMessage");
+        SetStep(&NexProcessHostMigrationJob::SendGreetingMessage, "NexProcessHostMigrationJob::SendGreetingMessage");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
@@ -608,7 +611,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetWa
         if (m_pNexCallContext->m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pNexCallContext->Cancel(nex::CallContext::STATE_CANCELLED);
         }
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+        SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     if (m_IsMultiMigration) {
@@ -616,7 +619,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetWa
             if (m_pNexCallContext->m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
                 m_pNexCallContext->Cancel(nex::CallContext::STATE_CANCELLED);
             }
-            SetStep(&ProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
+            SetStep(&NexProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
             return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
         }
         bool isLower = false;
@@ -625,7 +628,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetWa
                 if (m_pNexCallContext->m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
                     m_pNexCallContext->Cancel(nex::CallContext::STATE_CANCELLED);
                 }
-                SetStep(&ProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
+                SetStep(&NexProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
                 return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
             }
             if (m_RankDecisions[i] == 2) {
@@ -663,7 +666,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetWa
             return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
         }
     }
-    SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+    SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
@@ -674,7 +677,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetCl
         SetStep(&NexProcessHostMigrationJob::InetSendRankDecision, "NexProcessHostMigrationJob::InetSendRankDecision");
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
-    SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+    SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
@@ -686,17 +689,17 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetWa
             return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
         }
         m_pNexCallContext->Cancel(nex::CallContext::STATE_CANCELLED);
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+        SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     if (m_GreetingStationIndex == STATION_INDEX_UNIDENTIFIED) {
         nex::qResult result = m_pNexCallContext->m_Result;
         if (result) {
-            SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+            SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
             return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
         }
     }
-    SetStep(&ProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
+    SetStep(&NexProcessHostMigrationJob::WaitNewHostGreeting, "NexProcessHostMigrationJob::WaitNewHostGreeting");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
@@ -707,7 +710,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetCh
         SetStep(&NexProcessHostMigrationJob::InetWaitMatchMakingClientHostIsUpdated, "NexProcessHostMigrationJob::InetWaitMatchMakingClientHostIsUpdated");
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
-    SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+    SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
@@ -715,11 +718,10 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetCh
 nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetGetMatchMakingClientHostLastConfirmation()
 {
     if (GetSessionURLs()) {
-        SetStep(&NexProcessHostMigrationJob::InetWaitMatchMakingClientHostLastConfirmation,
-                "NexProcessHostMigrationJob::InetWaitMatchMakingClientHostLastConfirmation");
+        SetStep(&NexProcessHostMigrationJob::InetWaitMatchMakingClientHostLastConfirmation, "NexProcessHostMigrationJob::InetWaitMatchMakingClientHostLastConfirmation");
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
-    SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+    SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
@@ -731,16 +733,16 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetWa
             return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
         }
         m_pNexCallContext->Cancel(nex::CallContext::STATE_CANCELLED);
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+        SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     nex::qResult result = m_pNexCallContext->m_Result;
     if (!result) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+        SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     if (!IsDispatchTimeBefore(m_Deadline)) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+        SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     // the server knows the local station as the host
@@ -748,11 +750,11 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetWa
     if (principalId != 0) {
         StationIndex index = transport::StationConnectionInfoTable::s_pInstance->GetStationIndexByPrincipalID(principalId);
         if (index <= STATION_INDEX_MAX && session::Mesh::s_pInstance->m_LocalStationIndex == index) {
-            SetStep(&ProcessHostMigrationJob::SendMigrationFinish, "NexProcessHostMigrationJob::SendMigrationFinish");
+            SetStep(&NexProcessHostMigrationJob::SendMigrationFinish, "NexProcessHostMigrationJob::SendMigrationFinish");
             return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
         }
     }
-    SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
+    SetStep(&NexProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
@@ -771,12 +773,12 @@ nn::pia::inet::NexProcessHostMigrationJob::NexProcessHostMigrationJob()
         pBuffer = pead::AllocMemory(sizeof(NexNotificationEventHandler4Pia), common::HeapManager::GetHeap());
         m_pNotificationEventHandler = ::new (pBuffer) NexNotificationEventHandler4Pia(this);
     } else {
-        if (transport::Transport::s_pInstance->m_pRelayRouteManager != nullptr) {
+        if (transport::Transport::s_pInstance->m_pRelayRouteManager != NULL) {
             m_pHostUrls = common::NewObj<nex::qList<nex::StationURL> >();
         } else {
-            m_pHostUrls = nullptr;
+            m_pHostUrls = NULL;
         }
-        m_pNotificationEventHandler = nullptr;
+        m_pNotificationEventHandler = NULL;
     }
     m_IsSessionHostChanged = false;
 }
@@ -785,33 +787,27 @@ nn::pia::inet::NexProcessHostMigrationJob::NexProcessHostMigrationJob()
 // 0x0040F9EC (deleting dtor)
 nn::pia::inet::NexProcessHostMigrationJob::~NexProcessHostMigrationJob()
 {
-    if (m_pNexCallContext != nullptr) {
+    if (m_pNexCallContext != NULL) {
         m_pNexCallContext->~ProtocolCallContext();
         pead::FreeMemory(m_pNexCallContext);
-        m_pNexCallContext = nullptr;
+        m_pNexCallContext = NULL;
     }
-    if (m_pHostUrls != nullptr) {
+    if (m_pHostUrls != NULL) {
         m_pHostUrls->clear();
-        if (m_pHostUrls != nullptr) {
+        if (m_pHostUrls != NULL) {
             m_pHostUrls->~qList();
             pead::FreeMemory(m_pHostUrls);
         }
-        m_pHostUrls = nullptr;
+        m_pHostUrls = NULL;
     }
-    if (m_pNotificationEventHandler != nullptr) {
+    if (m_pNotificationEventHandler != NULL) {
         NexFacade::s_pInstance->UnregisterNexNotificationEventHandler4Pia(m_pNotificationEventHandler);
-        if (m_pNotificationEventHandler != nullptr) {
+        if (m_pNotificationEventHandler != NULL) {
             m_pNotificationEventHandler->~NotificationEventHandler();
             pead::FreeMemory(m_pNotificationEventHandler);
         }
-        m_pNotificationEventHandler = nullptr;
+        m_pNotificationEventHandler = NULL;
     }
-}
-
-// 0x0072F85C
-void nn::pia::inet::NexProcessHostMigrationJob::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace inet

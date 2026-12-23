@@ -31,7 +31,7 @@ nn::Result GetGameCoinCount(u16* pCount); // 0x0011DFB8 (name is ours)
 
 // mounts the save data and makes the file if there is none (once)
 void InitializeGameCoin(); // 0x0011E078 (name is ours)
-DECOMP_NOINLINE void FinalizeGameCoin(); // 0x00130964 (name is ours)
+void FinalizeGameCoin(); // 0x00130964 (name is ours)
 // FinalizeGameCoin and ptm::CTR::Finalize
 nn::Result Finalize(); // 0x0013111C (name is ours)
 

@@ -12,17 +12,17 @@ class ChangeStockItem : public ::Cabinet
 public:
     ChangeStockItem(); // 0x00297CE0 (name after the RTTI)
     // 0x00297DA0 (deleting dtor)
-    ~ChangeStockItem() override; // 0x00297DF0 slot 0x00
-    void UpdateList() override; // 0x00297CA4 slot 0x20
-    bool Setup(s32 firstIndex, ssys::ma::lyt::ArcResAccReader* reader) override; // 0x00297A84 slot 0x24
+    ~ChangeStockItem(); // 0x00297DF0 slot 0x00
+    void UpdateList(); // 0x00297CA4 slot 0x20
+    bool Setup(s32 firstIndex, ssys::ma::lyt::ArcResAccReader* reader); // 0x00297A84 slot 0x24
     // (copies in the common area: GetSlot, IsIconIndex, GetItem)
-    s32 GetSlot(s32 index) override; // 0x0071B8CC slot 0x28
-    bool IsIconIndex(s32 index) override; // 0x0071B8A0 slot 0x2C
+    s32 GetSlot(s32 index); // 0x0071B8CC slot 0x28
+    bool IsIconIndex(s32 index); // 0x0071B8A0 slot 0x2C
     // (armlink moved it in front of ItemDragIconNode::SetItem, into which it falls)
-    void UpdateIcon(s32 index) override; // 0x002B8F58 slot 0x30
-    const SvFgName* GetItem(s32 index) override; // 0x0071B904 slot 0x34
-    void SetItem(s32 index, const SvFgName* item) override; // 0x00297C2C slot 0x38
-    nw::lyt::Pane* GetParentPane(s32 index) override; // 0x00297A40 slot 0x3C
-    s32 GetEmptyIndex() override; // 0x002979EC slot 0x40
+    void UpdateIcon(s32 index); // 0x002B8F58 slot 0x30
+    const SvFgName* GetItem(s32 index); // 0x0071B904 slot 0x34
+    void SetItem(s32 index, const SvFgName* item); // 0x00297C2C slot 0x38
+    nw::lyt::Pane* GetParentPane(s32 index); // 0x00297A40 slot 0x3C
+    s32 GetEmptyIndex(); // 0x002979EC slot 0x40
 };
 ASSERT_SIZE(ChangeStockItem, 0x3CA8);

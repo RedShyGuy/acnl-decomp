@@ -21,8 +21,8 @@ public:
     TagProcessor() : m_SavedScaleH(1.0f) {}
     virtual ~TagProcessor(); // 0x00501EF4 slot 0x00
     // 0x00501EE4 slot 0x04 (deleting dtor)
-    Operation Process(u16 code, PrintContext* pContext) override; // 0x00501D9C slot 0x08
-    Operation CalcRect(nw::ut::Rect* pRect, u16 code, PrintContext* pContext) override; // 0x00501E8C slot 0x0C
+    Operation Process(u16 code, PrintContext* pContext); // 0x00501D9C slot 0x08
+    Operation CalcRect(nw::ut::Rect* pRect, u16 code, PrintContext* pContext); // 0x00501E8C slot 0x0C
     // a tag (isBegin) or the end of one is applied to the writer
     virtual void ProcessTag(PrintContext* pContext, bool isBegin); // 0x00501C94 slot 0x10
     // the same for the rectangle of the text (only the scale of group 1 changes the writer)
@@ -30,10 +30,10 @@ public:
 
 private:
     // the scale tags of group 1 (the scale before the tag is kept in a static of each function)
-    DECOMP_NOINLINE void ProcessScaleTag(PrintContext* pContext, bool scaleH, bool scaleV, bool isBegin); // 0x00501C08
-    DECOMP_NOINLINE void CalcRectScaleTag(nw::ut::Rect* pRect, PrintContext* pContext, u16 index, bool isBegin); // 0x00501A64
+    void ProcessScaleTag(PrintContext* pContext, bool scaleH, bool scaleV, bool isBegin); // 0x00501C08
+    void CalcRectScaleTag(nw::ut::Rect* pRect, PrintContext* pContext, u16 index, bool isBegin); // 0x00501A64
     // the color tag of group 0
-    DECOMP_NOINLINE void ProcessColorTag(PrintContext* pContext); // 0x00501B20
+    void ProcessColorTag(PrintContext* pContext); // 0x00501B20
 
 public:
     nw::ut::Color8 m_SavedColor;  // 0x4 the text color before the color tag

@@ -5,7 +5,7 @@
 #include "Sound/dSoundObjHaniwa.h"
 #include "Sound/dSoundRoomMusicPlayer.h"
 #include "sead/seadNew.h"
-#include <cstring>
+#include <string.h>
 
 namespace {
 const u32 COUNTED_PLAYER_NUM = 18;

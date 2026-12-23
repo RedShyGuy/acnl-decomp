@@ -42,13 +42,13 @@ const u8 RESULT_CANCEL = 0;
 const u8 RESULT_OK = 1;
 
 // the text of the window as a word of the size of the keyboard
-DECOMP_ALWAYS_INLINE const char16* GetText()
+inline const char16* GetText()
 {
     return reinterpret_cast<const char16*>(g_NameWindowText.getCString());
 }
 
 // the window gets the name of an exhibition room of the museum
-DECOMP_ALWAYS_INLINE void CopyExhibitName()
+inline void CopyExhibitName()
 {
     const u32 room = g_Unknown94EFB4;
     script::WordPtr word(const_cast<char16*>(GetText()), sys::g_KeyboardParam.maxLength + 1);

@@ -16,7 +16,7 @@ public:
         m_RowNum = N;
         m_pContents = m_Contents;
     }
-    DECOMP_NOINLINE virtual ~InstCatalog() {}
+    virtual ~InstCatalog() {}
 
     ContentNode m_Contents[N];      // 0x9E0
 };

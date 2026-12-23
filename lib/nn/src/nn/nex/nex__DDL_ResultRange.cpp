@@ -3,13 +3,6 @@
 
 namespace nn {
 namespace nex {
-// 0x00384100 slot 0x00
-// 0x003840FC (deleting dtor)
-nn::nex::_DDL_ResultRange::~_DDL_ResultRange()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 // 0x00384104
 nn::nex::_DDL_ResultRange& nn::nex::_DDL_ResultRange::operator=(const nn::nex::_DDL_ResultRange& other)
 {

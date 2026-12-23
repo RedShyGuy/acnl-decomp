@@ -101,8 +101,8 @@ public:
     RenderContext(os::IAllocator* pAllocator, GfxPtr<ShaderProgram> shaderProgram, const SceneEnvironment::Description& description,
                   GfxPtr<IMaterialActivator> particleMaterialActivator)
         : GfxObject(pAllocator), m_ShaderProgram(shaderProgram), m_Unknown0x10(false), m_Unknown0x11(false), m_IsVertexAttributeDirty(true),
-          m_IsShaderProgramChanged(true), m_RenderModeFlags(0), m_Unknown0x18(0), m_pModel(nullptr), m_pMaterial(nullptr),
-          m_pActiveMaterial(nullptr), m_pCamera(nullptr), m_SceneEnvironment(description), m_MaterialHash(),
+          m_IsShaderProgramChanged(true), m_RenderModeFlags(0), m_Unknown0x18(0), m_pModel(NULL), m_pMaterial(NULL),
+          m_pActiveMaterial(NULL), m_pCamera(NULL), m_SceneEnvironment(description), m_MaterialHash(),
           m_ParticleMaterialActivator(particleMaterialActivator)
     {
     }

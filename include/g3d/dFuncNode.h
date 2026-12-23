@@ -28,7 +28,7 @@ public:
     }
     virtual ~FuncNode(); // 0x004F2DF4 slot 0x00
     // 0x004F2DE8 (deleting dtor)
-    DECOMP_EMIT_COPY virtual const nw::gfx::TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x00747500 slot 0x08
+    virtual const nw::gfx::TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x00747500 slot 0x08
 
     static const nw::gfx::TypeInfo s_TypeInfo;
 

@@ -9,7 +9,7 @@ namespace sead {
 class FreeList
 {
 public:
-    FreeList() : mFree(nullptr), mWork(nullptr) {}
+    FreeList() : mFree(NULL), mWork(NULL) {}
 
     void init(void* work, s32 elementSize, s32 num)
     {
@@ -21,13 +21,13 @@ public:
             *element = next;
             element = next;
         }
-        *element = nullptr;
+        *element = NULL;
         mWork = work;
     }
     void* get()
     {
         void* element = mFree;
-        if (element != nullptr) {
+        if (element != NULL) {
             mFree = *static_cast<void**>(element);
         }
         return element;
@@ -87,10 +87,10 @@ public:
     T* emplaceBack()
     {
         if (mPtrNum >= mPtrNumMax) {
-            return nullptr;
+            return NULL;
         }
         void* memory = mFreeList.get();
-        T* element = memory != nullptr ? new (memory) T() : nullptr;
+        T* element = memory != NULL ? new (memory) T() : NULL;
         if (mPtrNum < mPtrNumMax) {
             mPtrs[mPtrNum] = element;
             mPtrNum++;
@@ -104,14 +104,14 @@ public:
             return;
         }
         void* memory = mFreeList.get();
-        T* element = memory != nullptr ? new (memory) T(item) : nullptr;
+        T* element = memory != NULL ? new (memory) T(item) : NULL;
         if (mPtrNum < mPtrNumMax) {
             mPtrs[mPtrNum] = element;
             mPtrNum++;
         }
     }
     // the element at index (NULL outside of the array; name is ours)
-    T* get(s32 index) const { return static_cast<u32>(index) < static_cast<u32>(mPtrNum) ? at(index) : nullptr; }
+    T* get(s32 index) const { return static_cast<u32>(index) < static_cast<u32>(mPtrNum) ? at(index) : NULL; }
     // the first element (NULL if the array is empty)
     T* front() const { return get(0); }
     void erase(s32 pos) { erase(pos, 1); }

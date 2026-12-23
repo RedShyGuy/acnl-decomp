@@ -52,7 +52,7 @@ void sead::AudioFxMgr::dispose(AudioFxMemoryMgr* memoryMgr)
         AudioFx* next = mList.next(fx);
         if (fx->mMemoryMgr == memoryMgr) {
             fx->mHolder->releaseWorkBuffer();
-            fx->mMemoryMgr = nullptr;
+            fx->mMemoryMgr = NULL;
             mList.erase(fx);
         }
         fx = next;

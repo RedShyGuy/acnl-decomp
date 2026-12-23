@@ -23,7 +23,7 @@ public:
     virtual ~SkeletalModel(); // 0x004EE40C slot 0x00 | libgarden
     // 0x004EE3E4 (deleting dtor)
     // the world matrix of the node and of the bones
-    void Update() override; // 0x004EE3A8 slot 0x08 | libgarden
+    void Update(); // 0x004EE3A8 slot 0x08 | libgarden
 
     // the node as a skeletal model (NULL: none; names are ours)
     nw::gfx::SkeletalModel* GetSkeletalModel() const; // 0x004EDBF8
@@ -45,12 +45,12 @@ public:
 
     // (inline; copies for the game) the world matrix / the position of a bone without the parent of the model (false
     // for a negative index)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool GetBoneWorldMatrix(nn::math::MTX34* out, s32 boneIdx) const; // 0x007466FC
-    DECOMP_EMIT_COPY bool GetBoneWorldPosition(nn::math::VEC3* out, s32 boneIdx) const; // 0x00746890
+    bool GetBoneWorldMatrix(nn::math::MTX34* out, s32 boneIdx) const; // 0x007466FC
+    bool GetBoneWorldPosition(nn::math::VEC3* out, s32 boneIdx) const; // 0x00746890
     // the world transform of a bone (no check of the index)
-    DECOMP_EMIT_COPY const nw::gfx::CalculatedTransform* GetBoneWorldTransform(s32 boneIdx) const; // 0x00746BC8
+    const nw::gfx::CalculatedTransform* GetBoneWorldTransform(s32 boneIdx) const; // 0x00746BC8
     // the index of the bone of the name (-1: none)
-    DECOMP_EMIT_COPY s32 GetBoneIndex(const char* name) const; // 0x007469FC
+    s32 GetBoneIndex(const char* name) const; // 0x007469FC
 };
 ASSERT_SIZE(SkeletalModel, 0xC);
 } // namespace g3d

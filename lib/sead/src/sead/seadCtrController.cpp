@@ -21,7 +21,7 @@ inline void changeBits(u32& flags, u32 mask, bool on)
 void sead::CtrController::setNormalizeStickScaleSettings(f32 scale, s16 threshold)
 {
     CtrHidDevice* device = DynamicCast<CtrHidDevice>(mMgr->getControlDevice(ControllerDefine::DEVICE_ID_CTR_HID));
-    if (device != nullptr) {
+    if (device != NULL) {
         device->mPadReader->SetNormalizeStickScaleSettings(scale, threshold);
     }
 }
@@ -30,7 +30,7 @@ void sead::CtrController::setNormalizeStickScaleSettings(f32 scale, s16 threshol
 void sead::CtrController::calcImpl_()
 {
     CtrHidDevice* device = DynamicCast<CtrHidDevice>(mMgr->getControlDevice(ControllerDefine::DEVICE_ID_CTR_HID));
-    if (device == nullptr) {
+    if (device == NULL) {
         return;
     }
     if (device->mFlags & CtrHidDevice::FLAG_PAD) {

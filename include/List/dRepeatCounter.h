@@ -7,7 +7,7 @@
 class RepeatCounter
 {
 public:
-    DECOMP_NOINLINE RepeatCounter(); // 0x006E63B0
+    RepeatCounter(); // 0x006E63B0
     // a frame with the key held (or not); m_IsFirst is cleared when the repeat fires
     void Update(bool isHeld); // 0x006E636C
 

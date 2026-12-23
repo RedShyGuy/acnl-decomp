@@ -11,7 +11,7 @@ const s32 UPDATE_INTERVAL_MSEC = 90000;
 // (inline; name is ours)
 inline void CountPublicAddressProbe()
 {
-    if (session::Mesh::s_pInstance == nullptr || !session::Mesh::s_pInstance->IsMonitoringDataSenderFlagSet()) {
+    if (session::Mesh::s_pInstance == NULL || !session::Mesh::s_pInstance->IsMonitoringDataSenderFlagSet()) {
         u16 count = common::g_SessionBeginMonitoringContent.m_Unknown0x49E;
         common::g_SessionBeginMonitoringContent.m_Unknown0x49E = count == 0xFFFF ? 1 : count + 1;
     }
@@ -99,12 +99,6 @@ bool nn::pia::inet::NatProbe::UpdateIsNeeded(nn::pia::common::Time now) const
         return m_SprayCount < m_SprayCountMax;
     }
     return m_UpdateInterval.m_Tick < (now - m_UpdateTime).GetTick();
-}
-
-// 0x0072FACC slot 0x08
-void nn::pia::inet::NatProbe::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace inet

@@ -17,8 +17,8 @@ class TaskParameter;
 struct TaskHeapPolicy
 {
     // (out of line for the array constructor of CreateArg)
-    DECOMP_EMIT_COPY TaskHeapPolicy() // 0x0011E87C
-        : parent(nullptr), size(0), sizeLeftInParent(0), adjustSlack(0), adjust(false), fromTail(false),
+    TaskHeapPolicy() // 0x0011E87C
+        : parent(NULL), size(0), sizeLeftInParent(0), adjustSlack(0), adjust(false), fromTail(false),
           dontCreate(false)
     {
     }

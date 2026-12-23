@@ -39,7 +39,7 @@ bool nn::nex::KerberosAuthentication::ValidateConnectionRequest(nn::nex::BitStre
     DateTime::GetSystemTime(now);
     DateTime ticketTime(pTicket->m_Time);
     if (now - ticketTime > MAX_TICKET_AGE || !pTicket->m_IsDecrypted) {
-        if (pTicket != nullptr) {
+        if (pTicket != NULL) {
             delete pTicket;
         }
         BitStream reply;
@@ -61,7 +61,7 @@ bool nn::nex::KerberosAuthentication::ValidateConnectionRequest(nn::nex::BitStre
     u32 check;
     authenticatorStream.Extract(reinterpret_cast<u8*>(&check), sizeof(check), 1);
     if (authenticatorStream.m_IsError || pTicket->m_PrincipalId != principalId) {
-        if (pTicket != nullptr) {
+        if (pTicket != NULL) {
             delete pTicket;
         }
         BitStream reply;

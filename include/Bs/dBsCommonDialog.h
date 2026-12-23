@@ -24,12 +24,12 @@ public:
     // (inline in Process::Create<BsCommonDialog> 0x007EE8C0)
     BsCommonDialog() {}
     // 0x00251E5C (deleting dtor)
-    ~BsCommonDialog() override; // 0x00251E88 slot 0x00
-    oml::framework::Result Initialize() override; // 0x00251B70 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00251D90 slot 0x18
-    oml::framework::Result Calc() override; // 0x00251CD0 slot 0x24
-    oml::framework::Result Draw() override; // 0x00251B5C slot 0x30
-    void OnClose() override; // 0x00251940 slot 0x44
+    ~BsCommonDialog(); // 0x00251E88 slot 0x00
+    oml::framework::Result Initialize(); // 0x00251B70 slot 0x0C
+    oml::framework::Result Finalize(); // 0x00251D90 slot 0x18
+    oml::framework::Result Calc(); // 0x00251CD0 slot 0x24
+    oml::framework::Result Draw(); // 0x00251B5C slot 0x30
+    void OnClose(); // 0x00251940 slot 0x44
 
     // the next message of g_CommonDialogArg in the open window
     void ShowNext(); // 0x00251908
@@ -38,11 +38,11 @@ public:
     void CloseLater(); // 0x00251E24
     void GoOut(); // 0x00251E40
     // (copies for the game) the dialog is idle (the message was answered) / idle or waiting for a button
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsIdle() const // 0x00251DD4
+    bool IsIdle() const // 0x00251DD4
     {
         return ::state::Mode<BsCommonDialog>::GetState() == &BsCommonDialog::State_Idle;
     }
-    DECOMP_EMIT_COPY bool IsIdleOrWaiting() const // 0x00251C4C
+    bool IsIdleOrWaiting() const // 0x00251C4C
     {
         return ::state::Mode<BsCommonDialog>::GetState() == &BsCommonDialog::State_Idle ||
                ::state::Mode<BsCommonDialog>::GetState() == &BsCommonDialog::State_Wait;
@@ -76,7 +76,7 @@ ASSERT_OFFSET(BsCommonDialog, m_Dialog, 0x4C);
 struct CommonDialogArg
 {
     // the sound when the window opens (ComDialogA::Load; names after the sounds)
-    enum OpenSound : u8
+    enum OpenSound
     {
         OPEN_SOUND_DIALOGUE = 0,          // SE_SYS_DIALOGUE_OPEN
         OPEN_SOUND_ERROR = 1,             // SE_SYS_DIALOGUE_ERROR_OPEN

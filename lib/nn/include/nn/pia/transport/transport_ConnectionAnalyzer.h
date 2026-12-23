@@ -5,6 +5,7 @@
 #include "nn/pia/common/common_RootObject.h"
 #include "nn/pia/common/common_Time.h"
 #include "nn/pia/transport/transport_ConnectionAnalysisData.h"
+#include "nn/pia/transport/transport_Transport.h"
 
 namespace nn {
 namespace pia {
@@ -16,6 +17,7 @@ class ConnectionAnalyzer : public ::nn::pia::common::RootObject
 {
 public:
     ConnectionAnalyzer(); // 0x00457AFC | fefates:bytes [tier B]
+    ~ConnectionAnalyzer();
 
     // (name is ours)
     nn::Result Startup(); // 0x00457AB0

@@ -2,6 +2,7 @@
 
 namespace nn {
 namespace nwm {
+
 // 0x0072EC6C | tier C
 u8 nn::nwm::BssDescriptionReaderBase::GetChannel() const
 {

@@ -1,7 +1,7 @@
 #include "nn/nex/nex_MD5ChecksumWithKey.h"
 #include "nn/nex/nex_MD5.h"
 #include "nn/nex/nex_SignatureBytes.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {
@@ -37,7 +37,7 @@ void nn::nex::MD5ChecksumWithKey::ChecksumComputeHelper(const unsigned char** pp
 {
     u32 keyLength = m_Key.GetLength();
     for (int i = 0; i < count; i++) {
-        if (ppData[i] != nullptr && pSizes[i] != 0) {
+        if (ppData[i] != NULL && pSizes[i] != 0) {
             md5.Update(ppData[i], pSizes[i]);
         }
     }

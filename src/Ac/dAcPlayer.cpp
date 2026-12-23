@@ -31,8 +31,8 @@
 #include "Other/dDemoActor.h"
 #include "Ac/dAcPlayer.h"
 #include "Ac/dAcPlayer_ActionPosition.h"
-#include <cmath>
-#include <cstring>
+#include <math.h>
+#include <string.h>
 #include "Ac/dAcNpcSpMaikoExtern.h"
 #include "Bank/bank_Extern.h"
 #include "Bs/dBsStrcMgrExtern.h"
@@ -1373,7 +1373,7 @@ void Func64F96C(nn::math::VEC3* out, const nn::math::VEC3* from, math::Angle16 a
 
 namespace {
 // (the body of IsValidGroundPosition; the original embeds it into the loop of IsValidGroundCircle)
-DECOMP_ALWAYS_INLINE bool IsValidGroundPositionInline(const nn::math::VEC3* position, bool needFlat)
+inline bool IsValidGroundPositionInline(const nn::math::VEC3* position, bool needFlat)
 {
     nn::math::VEC3 min;
     nn::math::VEC3 max;

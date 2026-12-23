@@ -74,10 +74,10 @@ struct SvPlayerActivity {
     // counters are evaluated; both start the counting again
     void AddDays(s32 days); // 0x006F0BA8
     // the result of the counters of the week (SvActivityResult)
-    DECOMP_NOINLINE u32 Evaluate() const; // 0x006F0900
+    u32 Evaluate() const; // 0x006F0900
     // a counter goes up (it stays at its largest value) / its value (0 for a counter from SV_ACTIVITY_NUM on)
     void Add(u32 counter, u32 count); // 0x006F0CB4
-    DECOMP_NOINLINE u32 Get(u32 counter) const; // 0x006F0FA0
+    u32 Get(u32 counter) const; // 0x006F0FA0
     // (copy in the collecting area; name is ours) the result, with 0 for SV_ACTIVITY_RESULT_NEW when isNewHidden is set
     u32 GetResult(bool isNewHidden) const; // 0x007713E4
 

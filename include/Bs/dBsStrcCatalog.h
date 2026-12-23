@@ -30,12 +30,12 @@ public:
     // 0x00229398 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Calc(); // 0x0022904C slot 0x24 | slot vf_0x24 of oml::framework::Process
     virtual oml::framework::Result Draw(); // 0x002278FC slot 0x30 | slot vf_0x30 of oml::framework::Process
-    bool StartInitialize() override; // 0x00227764 slot 0x40
-    oml::framework::Result UpdateInitialize() override; // 0x00227564 slot 0x44
-    bool EndInitialize() override; // 0x002270E0 slot 0x48
-    bool StartFinalize() override; // 0x002278E4 slot 0x4C
-    oml::framework::Result UpdateFinalize() override; // 0x002278D4 slot 0x50
-    bool EndFinalize() override; // 0x002277FC slot 0x54
+    bool StartInitialize(); // 0x00227764 slot 0x40
+    oml::framework::Result UpdateInitialize(); // 0x00227564 slot 0x44
+    bool EndInitialize(); // 0x002270E0 slot 0x48
+    bool StartFinalize(); // 0x002278E4 slot 0x4C
+    oml::framework::Result UpdateFinalize(); // 0x002278D4 slot 0x50
+    bool EndFinalize(); // 0x002277FC slot 0x54
 
     // (names are ours) the models of both slots go
     void Clear(); // 0x002274A4

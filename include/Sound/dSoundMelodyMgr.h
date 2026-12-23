@@ -20,8 +20,8 @@ public:
     // 0x002771F0
     // 0x0027718C (deleting dtor)
     virtual ~SoundMelodyMgr();
-    virtual void initialize(sead::AudioMgr* mgr, sead::Heap* heap) override; // 0x004DBB90 slot 0x14
-    virtual void calc() override; // 0x002770E8 slot 0x1C
+    virtual void initialize(sead::AudioMgr* mgr, sead::Heap* heap); // 0x004DBB90 slot 0x14
+    virtual void calc(); // 0x002770E8 slot 0x1C
 
     // a melody (SE_MELODY_LETTER starts after 12 frames)
     void Play(u32 soundId, const u8* notes); // 0x00276DC8
@@ -34,7 +34,7 @@ public:
     void SetMelody(const SoundMelody& melody); // 0x00277168
 
     // a default melody (index 4 and above: the first)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const SoundMelody* GetDefaultMelody(u32 index) const // 0x0071AB90
+    const SoundMelody* GetDefaultMelody(u32 index) const // 0x0071AB90
     {
         if (index < 4) {
             return &s_DefaultMelodies[index];
@@ -42,7 +42,7 @@ public:
         return &s_DefaultMelodies[0];
     }
     // the fifth default melody
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const SoundMelody* GetExtraDefaultMelody() const // 0x00719BD8
+    const SoundMelody* GetExtraDefaultMelody() const // 0x00719BD8
     {
         return &s_DefaultMelodies[4];
     }

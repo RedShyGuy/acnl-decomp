@@ -2,7 +2,7 @@
 
 #include "nn/nstd/nstd_String.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace nw {
 namespace gfx {
@@ -30,7 +30,7 @@ struct UpdaterSizes
 };
 
 // (inline) the sizes of the updater, of the name and the parts of a user updater and of the animation
-DECOMP_ALWAYS_INLINE void GetUpdaterSizes(UpdaterSizes* pSizes, const res::ResParticleUpdaterData* pData)
+inline void GetUpdaterSizes(UpdaterSizes* pSizes, const res::ResParticleUpdaterData* pData)
 {
     pSizes->name = 0;
     pSizes->volume = 0;
@@ -42,10 +42,10 @@ DECOMP_ALWAYS_INLINE void GetUpdaterSizes(UpdaterSizes* pSizes, const res::ResPa
         pSizes->name = std::strlen(pUser->name.To<char>()) + 1;
         const u32* pVolume = pUser->volume.To<u32>();
         const u32* pSecondPart = pUser->secondPart.To<u32>();
-        if (pVolume != nullptr) {
+        if (pVolume != NULL) {
             pSizes->volume = res::ResParticleVolumeData::GetSize(*pVolume);
         }
-        if (pSecondPart != nullptr) {
+        if (pSecondPart != NULL) {
             pSizes->secondPart = res::ResParticleUserUpdaterData::GetSecondPartSize(*pSecondPart);
         }
     }
@@ -55,11 +55,11 @@ DECOMP_ALWAYS_INLINE void GetUpdaterSizes(UpdaterSizes* pSizes, const res::ResPa
     pSizes->values = 0;
     pSizes->interpolator = 0;
     const res::ResParticleAnimationData* pAnimation = pData->animation.To<res::ResParticleAnimationData>();
-    if (pAnimation != nullptr) {
+    if (pAnimation != NULL) {
         pSizes->keys = pAnimation->keyCount;
         pSizes->values = pAnimation->valueCount * sizeof(u32);
         const u32* pInterpolator = pAnimation->interpolator.To<u32>();
-        if (pInterpolator != nullptr) {
+        if (pInterpolator != NULL) {
             pSizes->interpolator = res::ResParticleAnimationData::GetInterpolatorSize(*pInterpolator);
         }
         // (the keys are counted as words here, but copied as bytes)
@@ -86,8 +86,8 @@ res::ResParticleUpdaterData* nw::gfx::ParticleUtil::DuplicateResParticleUpdater(
     const u32 size = AlignPiece(sizes.updater) + AlignPiece(sizes.animation) + AlignPiece(sizes.keys) + AlignPiece(sizes.values) +
                      AlignPiece(sizes.interpolator) + AlignPiece(sizes.name) + AlignPiece(sizes.volume) + AlignPiece(sizes.secondPart);
     u8* pBuffer = static_cast<u8*>(pAllocator->Alloc(size, PIECE_ALIGNMENT));
-    if (pBuffer == nullptr) {
-        return nullptr;
+    if (pBuffer == NULL) {
+        return NULL;
     }
 
     res::ResParticleUpdaterData* pCopy = reinterpret_cast<res::ResParticleUpdaterData*>(pBuffer);
@@ -144,8 +144,8 @@ res::ResParticleInitializerData* nw::gfx::ParticleUtil::DuplicateResParticleInit
 {
     const u32 size = res::GetParticleInitializerSize(pInitializer->ptr()->typeInfo);
     res::ResParticleInitializerData* pCopy = static_cast<res::ResParticleInitializerData*>(pAllocator->Alloc(AlignPiece(size), PIECE_ALIGNMENT));
-    if (pCopy == nullptr) {
-        return nullptr;
+    if (pCopy == NULL) {
+        return NULL;
     }
     nnnstdMemCpy(pCopy, pInitializer->ptr(), size);
     return pCopy;

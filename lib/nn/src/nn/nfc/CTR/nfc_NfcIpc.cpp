@@ -1,5 +1,5 @@
 #include "nn/nfc/CTR/nfc_NfcIpc.h"
-#include "nn/os/os_ThreadLocalRegion.h"
+#include "nn/os/os_IpcCommand.h"
 #include "nn/svc/svc_Api.h"
 
 #include <string.h>
@@ -29,7 +29,7 @@ nn::Result nn::nfc::CTR::NfcIpc::Initialize(nn::nfc::CTR::Mode mode)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_INITIALIZE;
-    *reinterpret_cast<u8*>(&command[1]) = mode;
+    nn::os::detail::SetIpcParameter(&command[1], mode);
     nn::Result result = nn::svc::SendSyncRequest(mSession);
     if (result.IsFailure()) {
         return result;
@@ -46,7 +46,8 @@ nn::Result nn::nfc::CTR::NfcIpc::GetNfpRomInfo(nn::nfp::RomInfo* info)
     if (result.IsFailure()) {
         return result;
     }
-    memcpy(info, &command[2], sizeof(*info));
+    const nn::nfp::RomInfo* reply = reinterpret_cast<const nn::nfp::RomInfo*>(&command[2]);
+    *info = *reply;
     return nn::Result(command[1]);
 }
 
@@ -67,7 +68,7 @@ nn::Result nn::nfc::CTR::NfcIpc::StartDetection(u16 protocol)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_START_TAG_SCANNING;
-    *reinterpret_cast<u16*>(&command[1]) = protocol;
+    nn::os::detail::SetIpcParameter(&command[1], protocol);
     nn::Result result = nn::svc::SendSyncRequest(mSession);
     if (result.IsFailure()) {
         return result;
@@ -142,7 +143,7 @@ nn::Result nn::nfc::CTR::NfcIpc::Finalize(nn::nfc::CTR::Mode mode)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SHUTDOWN;
-    *reinterpret_cast<u8*>(&command[1]) = mode;
+    nn::os::detail::SetIpcParameter(&command[1], mode);
     nn::Result result = nn::svc::SendSyncRequest(mSession);
     if (result.IsFailure()) {
         return result;

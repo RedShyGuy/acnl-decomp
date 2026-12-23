@@ -30,7 +30,7 @@ sead::Heap::~Heap()
 // 0x0054E1D8 (name is ours)
 void* sead::Heap::tryRealloc(void*, u32, s32)
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x0074E860 (name is ours)
@@ -57,7 +57,7 @@ void sead::Heap::dumpYAML(Stream* stream, s32 indent) const
     stream->writeDecorationText(str);
     str.clear();
     str.append(' ', indent);
-    str.appendWithFormat("  parent: %s\n", mParent != nullptr ? mParent->getName().getCString() : "--");
+    str.appendWithFormat("  parent: %s\n", mParent != NULL ? mParent->getName().getCString() : "--");
     stream->writeDecorationText(str);
     str.clear();
     str.append(' ', indent);
@@ -112,8 +112,8 @@ void sead::Heap::dispose_(const void* begin, const void* end)
     mFlag |= FLAG_DISPOSING;
     IDisposer* disposer = mDisposerList.front();
     while (disposer != mDisposerList.endObj()) {
-        if (disposer->mDisposerHeap != nullptr &&
-            ((begin == nullptr && end == nullptr) || (begin <= disposer && disposer < end))) {
+        if (disposer->mDisposerHeap != NULL &&
+            ((begin == NULL && end == NULL) || (begin <= disposer && disposer < end))) {
             // the destructor takes the disposer out of the list
             disposer->~IDisposer();
             disposer = mDisposerList.front();
@@ -128,9 +128,9 @@ void sead::Heap::dispose_(const void* begin, const void* end)
 void sead::Heap::destruct_()
 {
     ConditionalScopedLock lock(&mCS, isEnableLock());
-    dispose_(nullptr, nullptr);
+    dispose_(NULL, NULL);
     HeapMgr::removeFromFindContainHeapCache_(this);
-    if (mParent != nullptr) {
+    if (mParent != NULL) {
         ScopedLock treeLock(HeapMgr::getHeapTreeLockCS_());
         ConditionalScopedLock parentLock(&mParent->mCS, mParent->isEnableLock());
         mParent->mChildren.erase(this);
@@ -149,7 +149,7 @@ void sead::Heap::pushBackChild_(Heap* child)
 sead::Heap* sead::Heap::findContainHeap_(const void* ptr)
 {
     if (!isInclude(ptr)) {
-        return nullptr;
+        return NULL;
     }
     for (Heap* child = mChildren.front(); child != mChildren.endObj(); child = mChildren.next(child)) {
         if (child->isInclude(ptr)) {

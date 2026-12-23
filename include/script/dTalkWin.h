@@ -105,7 +105,7 @@ public:
 
 private:
     // the text of the main renderer into a text box (if a text was written)
-    DECOMP_NOINLINE void CommitText(nw::lyt::TextBox* pTextBox); // 0x005FCBE0
+    void CommitText(nw::lyt::TextBox* pTextBox); // 0x005FCBE0
 
 public:
     RenderBase* m_pMain;   // 0x004

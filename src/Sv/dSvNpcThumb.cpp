@@ -1,6 +1,5 @@
 // A villager of the town (SvNpc, Sv/dSvNpc.h; names are ours). The Thumb part (built with -mthumb -mfloat-abi=softfp,
 // see CMakeLists.txt).
-asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 
 #include "Ac/dAcNpcNmlExtern.h"
 #include "Ac/dAcNpcNml_TalkRcpt.h"
@@ -58,7 +57,7 @@ asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 #include "time/time_Api.h"
 #include "time/time_Extern.h"
 #include "weather/weather_Api.h"
-#include <cstring>
+#include <string.h>
 
 namespace {
 
@@ -77,7 +76,7 @@ const s32 ROOM_ITEM_PLACE_NUM = 4;
 const u32 ITEM_VALUE_NONE = 3;
 
 // the bit of the player slot in the status bits 3..6 of the villager (SvNpcStatus::unk_0x0_3)
-DECOMP_ALWAYS_INLINE void SetStatusPlayerBit(SvNpcStatus* status, u32 slot)
+inline void SetStatusPlayerBit(SvNpcStatus* status, u32 slot)
 {
     if (slot < 4) {
         status->unk_0x0_3 |= 1 << slot;
@@ -85,7 +84,7 @@ DECOMP_ALWAYS_INLINE void SetStatusPlayerBit(SvNpcStatus* status, u32 slot)
 }
 
 // a counter of 4 bits goes down by the days (clamped to 0..14)
-DECOMP_ALWAYS_INLINE u32 CountDown14(u32 value, s32 delta)
+inline u32 CountDown14(u32 value, s32 delta)
 {
     u32 result = value + delta;
     if (result > 14) {
@@ -130,7 +129,7 @@ enum PlaceKind {
 };
 
 // the bits of g_UnknownAD655C: the places of the villager whose items are still to be set in its house stage
-DECOMP_ALWAYS_INLINE bool TakeNpcPlaceBit(s32 villager, u32 place)
+inline bool TakeNpcPlaceBit(s32 villager, u32 place)
 {
     if (static_cast<u32>(villager) >= VILLAGER_NUM) {
         return false;
@@ -144,7 +143,7 @@ DECOMP_ALWAYS_INLINE bool TakeNpcPlaceBit(s32 villager, u32 place)
 }
 
 // (inline) the orientation of a place of the layout; false for another id
-DECOMP_ALWAYS_INLINE bool GetRoomOrientation(u16 id, u8* orientation)
+inline bool GetRoomOrientation(u16 id, u8* orientation)
 {
     switch (id) {
     case ROOM_LAYOUT_ID_UNKNOWN_6000:
@@ -165,7 +164,7 @@ DECOMP_ALWAYS_INLINE bool GetRoomOrientation(u16 id, u8* orientation)
 
 // (inline) an item of the room is set into the layer (and, if it waited for it, into the stage of the current stage) or
 // into the house stage of the villager
-DECOMP_ALWAYS_INLINE void PlaceRoomItem(const SvFgName& item, u8 orientation, s32 x, s32 z, SvFgBlock* layer,
+inline void PlaceRoomItem(const SvFgName& item, u8 orientation, s32 x, s32 z, SvFgBlock* layer,
                                         u8 layerIndex, u32 place, s32 villager, u8 houseStage, SvFgName* placed)
 {
     const u32 value = item.Func319750();
@@ -181,13 +180,13 @@ DECOMP_ALWAYS_INLINE void PlaceRoomItem(const SvFgName& item, u8 orientation, s3
 }
 
 // (inline) a record of the history of the villager (home[16])
-DECOMP_ALWAYS_INLINE SvNpcHomeHistory* GetNpcHome(SvNpc* npc, u32 index)
+inline SvNpcHomeHistory* GetNpcHome(SvNpc* npc, u32 index)
 {
     return index < 16 ? &npc->home[index] : NULL;
 }
 
 // the villager of the index if it is a valid villager (NULL otherwise)
-DECOMP_ALWAYS_INLINE SvNpc* GetValidVillager(SvNpc* npcs, s32 index)
+inline SvNpc* GetValidVillager(SvNpc* npcs, s32 index)
 {
     SvNpc* npc = static_cast<u32>(index) < 10 ? &npcs[index] : NULL;
     if (npc == NULL || !npc->Func2FE4C0()) {
@@ -200,7 +199,7 @@ DECOMP_ALWAYS_INLINE SvNpc* GetValidVillager(SvNpc* npcs, s32 index)
 const s32 NPC_ITEM_LIST_NUM = 4;
 
 // the empty items of a list of four move to the end (the order of the others stays)
-DECOMP_ALWAYS_INLINE void PackItemList(SvFgName* items)
+inline void PackItemList(SvFgName* items)
 {
     for (s32 i = 0; i < NPC_ITEM_LIST_NUM - 1; i++) {
         SvFgName* item = &items[i];
@@ -237,7 +236,7 @@ const u32 ABLE_DISPLAY_NUM = 8;
 const u32 ABLE_SLOT_NUM = ABLE_DISPLAY_SLOT + ABLE_DISPLAY_NUM;
 
 // (inline, like BitSet32::Add/Remove) a place of the set is set / cleared
-DECOMP_ALWAYS_INLINE void AddBit(BitSet32* set, u32 index)
+inline void AddBit(BitSet32* set, u32 index)
 {
     if (index < set->num && !(set->bits & (1 << index))) {
         set->bits |= 1 << index;
@@ -245,7 +244,7 @@ DECOMP_ALWAYS_INLINE void AddBit(BitSet32* set, u32 index)
     }
 }
 
-DECOMP_ALWAYS_INLINE void RemoveBit(BitSet32* set, u32 index)
+inline void RemoveBit(BitSet32* set, u32 index)
 {
     if (index < set->num && (set->bits & (1 << index))) {
         set->bits &= ~(1 << index);
@@ -254,19 +253,19 @@ DECOMP_ALWAYS_INLINE void RemoveBit(BitSet32* set, u32 index)
 }
 
 // (inline) the villager of the index (NULL: out of range)
-DECOMP_ALWAYS_INLINE SvNpc* GetVillagerAt(SvNpc* npcs, u32 index)
+inline SvNpc* GetVillagerAt(SvNpc* npcs, u32 index)
 {
     return index < VILLAGER_NUM ? &npcs[index] : NULL;
 }
 
 // (inline) the villagers of the save data
-DECOMP_ALWAYS_INLINE SvNpc* GetTownVillagers()
+inline SvNpc* GetTownVillagers()
 {
     return GetGardenPlus()->data.npcData.villagers.npcs;
 }
 
 // (inline) the years of the players (SvNpc::birthdayLetterYears)
-DECOMP_ALWAYS_INLINE u16* GetNpcYears(SvNpc* npc)
+inline u16* GetNpcYears(SvNpc* npc)
 {
     return npc->birthdayLetterYears;
 }
@@ -1699,7 +1698,7 @@ s32 SvNpc::Func30AA74()
 }
 
 // 0x0030B5A8 (name is ours)
-DECOMP_NOINLINE SvFgName SvNpc::Func30B5A8(s32 index)
+SvFgName SvNpc::Func30B5A8(s32 index)
 {
     switch (index) {
     case 0: return furniture[0];
@@ -1916,7 +1915,7 @@ s32 SvNpc::GetNpcBirthdayYear(u32 daysBefore, s32 daysAfter, const nn::fnd::Date
 }
 
 // 0x0031082C (name is ours)
-DECOMP_NOINLINE SvFgName SvNpc::Func31082C(s32 index)
+SvFgName SvNpc::Func31082C(s32 index)
 {
     switch (index) {
     case 0: return furniture[10];
@@ -1928,7 +1927,7 @@ DECOMP_NOINLINE SvFgName SvNpc::Func31082C(s32 index)
 }
 
 // 0x00310880 (name is ours)
-DECOMP_NOINLINE SvFgName SvNpc::Func310880(s32 index)
+SvFgName SvNpc::Func310880(s32 index)
 {
     if (static_cast<u32>(index) >= 16) {
         return SvFgName::s_Empty;
@@ -2045,7 +2044,7 @@ void SvNpc::ResetNpcDesignShirt()
 }
 
 // 0x00312888 (name is ours)
-DECOMP_NOINLINE bool Func312888(const SvNpc* npc)
+bool Func312888(const SvNpc* npc)
 {
     if (npc->status.hasMoved && !npc->status.isBoxed) {
         return false;
@@ -2086,7 +2085,7 @@ void SvNpc::Func3132E4()
 
 // 0x00319CC8 (the index-th of the first four items of the room layout of the villager that pass Func30B658 and Func3196E0;
 // when all of them have the same value of Func3054B8 and it is not 0, the index 2 and 3 take the item before; -1: none)
-DECOMP_NOINLINE s32 SvNpc::Func319CC8(s32 index)
+s32 SvNpc::Func319CC8(s32 index)
 {
     if (static_cast<u32>(index) >= ROOM_ITEM_PLACE_NUM) {
         return -1;

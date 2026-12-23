@@ -89,7 +89,7 @@ public:
     // 0x002E829C
     // 0x002E824C (deleting dtor)
     virtual ~SoundDoubutsugoMgr();
-    virtual void calc() override; // 0x002E7C3C slot 0x1C
+    virtual void calc(); // 0x002E7C3C slot 0x1C
 
     // the mood of the speaker (0..5)
     void SetMood(u32 mood); // 0x002E703C
@@ -101,7 +101,7 @@ public:
     // a character of the text; level: the loudness 0..255
     void Queue(u16 c, s32 level); // 0x002E8178
     // the biquad filter 70 on the syllables (it stays until the next reset)
-    DECOMP_NOINLINE void SetFilter(bool isOn); // 0x002E7A3C
+    void SetFilter(bool isOn); // 0x002E7A3C
     // one character as a single sound (the voice of the player)
     void PlayChar(u32 c, f32 pan); // 0x002E7A50
     void PlayLongChar(u32 c, f32 pan); // 0x002E7BA4
@@ -183,13 +183,13 @@ public:
 
 private:
     // the parameter of the voice and the mood
-    DECOMP_ALWAYS_INLINE void UpdateParam();
+    inline void UpdateParam();
     void Reset(); // 0x0012FAC8
     // the next character of the queue
-    DECOMP_ALWAYS_INLINE void Pop();
+    inline void Pop();
     // the syllable of a character; next: the character after it (0: none)
-    DECOMP_NOINLINE void Play(u32 c, u32 next); // 0x002E737C
-    DECOMP_ALWAYS_INLINE u32 GetLanguageSound(u32 c, u32 next) const;
+    void Play(u32 c, u32 next); // 0x002E737C
+    inline u32 GetLanguageSound(u32 c, u32 next) const;
 };
 ASSERT_OFFSET(SoundDoubutsugoMgr, m_Handles, 0x0C);
 ASSERT_OFFSET(SoundDoubutsugoMgr, m_Queue, 0x32);

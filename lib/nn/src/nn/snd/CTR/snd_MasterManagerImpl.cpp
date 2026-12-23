@@ -74,7 +74,7 @@ void nn::snd::CTR::MasterManagerImpl::SetMasterVolume(float volume)
 {
     if (m_IsInitialized) {
         m_MasterVolume = volume;
-        g_Dspsnd.SetMasterVolume(volume * m_Volume8);
+        g_Dspsnd.SetMasterVolume(m_MasterVolume * m_Volume8);
     }
 }
 

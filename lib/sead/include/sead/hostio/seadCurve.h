@@ -12,7 +12,7 @@ namespace hostio {
 // The kinds of curves: the index into the tables of curve functions (names are ours; the functions
 // named after the reference symbols are curveLinear_, curveHermit_, curveStep_, curveSinPow2_,
 // curveLinear2D_, curveHermit2D_ and curveStep2D_).
-enum CurveType : u8
+enum CurveType
 {
     CURVE_LINEAR = 0,         // values at equal distances, linear in between
     CURVE_HERMIT = 1,         // (value, slope) pairs at equal distances
@@ -104,7 +104,7 @@ public:
 
     struct Point
     {
-        DECOMP_EMIT_COPY Point() {} // 0x0055DAFC (empty; ARMCC builds the array with it)
+        Point() {} // 0x0055DAFC (empty; ARMCC builds the array with it)
 
         Vec4 pos;      // 0x00
         Vec4 tangent;  // 0x10

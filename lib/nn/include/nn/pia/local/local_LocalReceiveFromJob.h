@@ -18,7 +18,11 @@ public:
     LocalReceiveFromJob(); // 0x0041A0B8
     virtual ~LocalReceiveFromJob(); // 0x0041A0E0 slot 0x00
     // 0x0041A0D0 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007311C8 slot 0x14
+    // 0x007311C8 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual nn::Result Startup(); // 0x0041A048 slot 0x18 (name is ours)
 
     common::ExecuteResult ReceiveFrom(); // 0x00419F20

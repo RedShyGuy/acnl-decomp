@@ -32,7 +32,7 @@ public:
     void SetCacheBuffer(void* pCacheBuffer, u32 cacheSize); // 0x004C82D0 | fefates:bytes [tier B]
 
     // (inline)
-    bool IsCacheAvailable() const { return m_pCacheBuffer != nullptr && m_CacheSize != 0; }
+    bool IsCacheAvailable() const { return m_pCacheBuffer != NULL && m_CacheSize != 0; }
 
     nw::io::FileStream* m_pStream; // 0x14
     void* m_pCacheBuffer;          // 0x18

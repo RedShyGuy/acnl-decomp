@@ -2,7 +2,7 @@
 #include "Other/dHeapInit.h"
 #include "sead/seadExpHeap.h"
 #include "sead/seadSafeStringBase.h"
-#include <cstring>
+#include <string.h>
 
 // 0x00AB8FC0 (name is ours)
 dLoadSplit g_FieldSeData;

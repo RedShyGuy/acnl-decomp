@@ -29,11 +29,11 @@ public:
     virtual ~SessionInfoList()
     {
         for (u32 i = 0; i < m_Capacity; i++) {
-            if (m_ppInfos[i] != nullptr) {
+            if (m_ppInfos[i] != NULL) {
                 delete m_ppInfos[i];
             }
         }
-        if (m_ppInfos != nullptr) {
+        if (m_ppInfos != NULL) {
             common::DeleteArray(m_ppInfos);
         }
     }
@@ -58,7 +58,7 @@ public:
     T* Add()
     {
         if (m_Capacity == 0 || m_Capacity <= m_Size) {
-            return nullptr;
+            return NULL;
         }
         T* pInfo = m_ppInfos[m_Size];
         pInfo->Clear();

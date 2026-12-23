@@ -8,9 +8,9 @@ ReferenceTarget<ResShader> GetReferenceShaderTarget(ResReferenceShader shader, R
 {
     bool isFound = false;
     const void* pFound = graphicsFile.ptr()->shaders.GetData(shader.ptr()->path.To<char>());
-    if (pFound != nullptr) {
+    if (pFound != NULL) {
         const void* pReference = DynamicCastData<ResShaderData>(pFound, ResShader::TYPE_REFERENCE);
-        if (pReference != nullptr) {
+        if (pReference != NULL) {
             ReferenceTarget<ResShader> target = GetReferenceShaderTarget(ResReferenceShader(pReference), graphicsFile);
             if (target.isFound) {
                 shader.ptr()->target.Set(target.target.ptr());

@@ -27,7 +27,7 @@ void (*const s_ApplyFunctions[])() = {
 };
 
 // (inline) the error code for a failed result of SvSaveIo
-DECOMP_ALWAYS_INLINE void SetErrorCode(s32 result)
+inline void SetErrorCode(s32 result)
 {
     if (result == SvSaveIo::RESULT_BROKEN) {
         g_SvErrorCode = 12;
@@ -37,7 +37,7 @@ DECOMP_ALWAYS_INLINE void SetErrorCode(s32 result)
 }
 
 // (inline) the result of the request for a failed read of a part file
-DECOMP_ALWAYS_INLINE void SetReadFailure(SvStepInner* request, s32 result)
+inline void SetReadFailure(SvStepInner* request, s32 result)
 {
     if (result == SvSaveIo::RESULT_BROKEN) {
         request->m_Result = 5;
@@ -51,7 +51,7 @@ DECOMP_ALWAYS_INLINE void SetReadFailure(SvStepInner* request, s32 result)
 }
 
 // (inline) the result of the request for a load of ModuleIncSave and the small files; true for RESULT_OK
-DECOMP_ALWAYS_INLINE bool SetLoadResult(SvStepInner* request, s32 result)
+inline bool SetLoadResult(SvStepInner* request, s32 result)
 {
     switch (result) {
     case SvSaveIo::RESULT_OK:
@@ -81,7 +81,7 @@ DECOMP_ALWAYS_INLINE bool SetLoadResult(SvStepInner* request, s32 result)
 
 // (inline) a part file of BsPartsSaveMgr<T> is read and checked
 template <typename T>
-DECOMP_ALWAYS_INLINE bool LoadPartFile(SvStepInner* request, u64 flags, const char* name, T* data, u32 size)
+inline bool LoadPartFile(SvStepInner* request, u64 flags, const char* name, T* data, u32 size)
 {
     const s32 result = SvSaveIo::ReadFile(name, 0, data, size);
     if (result != SvSaveIo::RESULT_OK) {

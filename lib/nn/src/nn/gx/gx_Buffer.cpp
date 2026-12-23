@@ -1,6 +1,6 @@
 #include "nn/gx/detail/gx_Buffer.h"
 #include "nn/gx/gx_Api.h"
-#include <cstring>
+#include <string.h>
 
 // The buffer objects of the GL functions (glGenBuffers / glBindBuffer / glBufferData /
 // glDeleteBuffers) and the vertex buffer manager.
@@ -40,7 +40,7 @@ inline u32 GetBucket(GLuint name)
 inline BufferObject* FindBuffer(GLuint name)
 {
     BufferObject* p = s_BufferManager.m_pTables->m_pBuffers[GetBucket(name)];
-    while (p != nullptr && p->m_Name != name) {
+    while (p != NULL && p->m_Name != name) {
         p = p->m_pNext;
     }
     return p;
@@ -48,14 +48,14 @@ inline BufferObject* FindBuffer(GLuint name)
 
 inline void* AllocateObject(GLsizei size)
 {
-    GxAllocateFunction pAllocate = s_Allocator.m_pAllocate;
-    return pAllocate != nullptr ? pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, size) : nullptr;
+    GxAllocateFunction pAllocate = s_pAllocate;
+    return pAllocate != NULL ? pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, size) : NULL;
 }
 
 inline void FreeObject(void* p)
 {
-    if (s_Allocator.m_pFree != nullptr) {
-        s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, p);
+    if (s_pFree != NULL) {
+        s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, p);
     }
 }
 
@@ -68,7 +68,7 @@ inline void CreateBufferData(BufferObject* pObject, GLenum target)
         return;
     }
     BufferData* pData = static_cast<BufferData*>(AllocateObject(sizeof(BufferData)));
-    if (pData != nullptr) {
+    if (pData != NULL) {
         pData->m_Address = 0;
         pData->m_Copy = 0;
         pData->m_Source = 0;
@@ -89,8 +89,8 @@ namespace detail {
 VertexStateCollection* CreateVertexStateCollection()
 {
     VertexStateCollection* p = static_cast<VertexStateCollection*>(AllocateObject(sizeof(VertexStateCollection)));
-    if (p == nullptr) {
-        return nullptr;
+    if (p == NULL) {
+        return NULL;
     }
     memset(p, 0, sizeof(VertexStateCollection));
     for (u32 i = 0; i < VERTEX_ATTRIBUTE_COUNT; i++) {
@@ -113,11 +113,11 @@ bool AllocateBufferMemory(BufferObject* pObject)
 {
     bool isAllocated = true;
     BufferData* pData = static_cast<BufferData*>(pObject->m_pData);
-    GxAllocateFunction pAllocate = s_Allocator.m_pAllocate;
+    GxAllocateFunction pAllocate = s_pAllocate;
     switch (pData->m_Location) {
     case LOCATION_MAIN: {
-        void* p = pAllocate != nullptr ? pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_VERTEXBUFFER, pObject->m_Name, pData->m_Size) : nullptr;
-        if (p == nullptr) {
+        void* p = pAllocate != NULL ? pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_VERTEXBUFFER, pObject->m_Name, pData->m_Size) : NULL;
+        if (p == NULL) {
             isAllocated = false;
         }
         pData->m_Copy = reinterpret_cast<u32>(p);
@@ -128,17 +128,17 @@ bool AllocateBufferMemory(BufferObject* pObject)
     case LOCATION_VRAM_B_WITH_COPY: {
         GLenum area = pData->m_Location == LOCATION_VRAM_A_WITH_COPY ? MEMORY_AREA_VRAM_A : MEMORY_AREA_VRAM_B;
         pData->m_Area = area;
-        pData->m_Address = reinterpret_cast<u32>(pAllocate != nullptr ? pAllocate(area, MEMORY_PURPOSE_VERTEXBUFFER, pObject->m_Name, pData->m_Size) : nullptr);
-        pAllocate = s_Allocator.m_pAllocate;
-        pData->m_Copy = reinterpret_cast<u32>(pAllocate != nullptr ? pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_VERTEXBUFFER, pObject->m_Name, pData->m_Size) : nullptr);
+        pData->m_Address = reinterpret_cast<u32>(pAllocate != NULL ? pAllocate(area, MEMORY_PURPOSE_VERTEXBUFFER, pObject->m_Name, pData->m_Size) : NULL);
+        pAllocate = s_pAllocate;
+        pData->m_Copy = reinterpret_cast<u32>(pAllocate != NULL ? pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_VERTEXBUFFER, pObject->m_Name, pData->m_Size) : NULL);
         if (pData->m_Address == 0 || pData->m_Copy == 0) {
             // both or none
             isAllocated = false;
-            if (pData->m_Address != 0 && s_Allocator.m_pFree != nullptr) {
-                s_Allocator.m_pFree(pData->m_Area, MEMORY_PURPOSE_VERTEXBUFFER, pObject->m_Name, reinterpret_cast<void*>(pData->m_Address));
+            if (pData->m_Address != 0 && s_pFree != NULL) {
+                s_pFree(pData->m_Area, MEMORY_PURPOSE_VERTEXBUFFER, pObject->m_Name, reinterpret_cast<void*>(pData->m_Address));
             }
-            if (pData->m_Copy != 0 && s_Allocator.m_pFree != nullptr) {
-                s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_VERTEXBUFFER, pObject->m_Name, reinterpret_cast<void*>(pData->m_Copy));
+            if (pData->m_Copy != 0 && s_pFree != NULL) {
+                s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_VERTEXBUFFER, pObject->m_Name, reinterpret_cast<void*>(pData->m_Copy));
             }
         }
         break;
@@ -147,8 +147,8 @@ bool AllocateBufferMemory(BufferObject* pObject)
     case LOCATION_VRAM_B: {
         GLenum area = pData->m_Location == LOCATION_VRAM_A ? MEMORY_AREA_VRAM_A : MEMORY_AREA_VRAM_B;
         pData->m_Area = area;
-        void* p = pAllocate != nullptr ? pAllocate(area, MEMORY_PURPOSE_VERTEXBUFFER, pObject->m_Name, pData->m_Size) : nullptr;
-        if (p == nullptr) {
+        void* p = pAllocate != NULL ? pAllocate(area, MEMORY_PURPOSE_VERTEXBUFFER, pObject->m_Name, pData->m_Size) : NULL;
+        if (p == NULL) {
             isAllocated = false;
         }
         pData->m_Address = reinterpret_cast<u32>(p);
@@ -164,25 +164,25 @@ bool AllocateBufferMemory(BufferObject* pObject)
 void ReleaseBufferMemory(BufferObject* pObject)
 {
     BufferData* pData = static_cast<BufferData*>(pObject->m_pData);
-    GxFreeFunction pFree = s_Allocator.m_pFree;
+    GxFreeFunction pFree = s_pFree;
     switch (pData->m_Location) {
     case LOCATION_MAIN:
-        if (pData->m_Copy != 0 && pFree != nullptr) {
+        if (pData->m_Copy != 0 && pFree != NULL) {
             pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_VERTEXBUFFER, pObject->m_Name, reinterpret_cast<void*>(pData->m_Copy));
         }
         break;
     case LOCATION_VRAM_A_WITH_COPY:
     case LOCATION_VRAM_B_WITH_COPY:
-        if (pData->m_Address != 0 && pFree != nullptr) {
+        if (pData->m_Address != 0 && pFree != NULL) {
             pFree(pData->m_Area, MEMORY_PURPOSE_VERTEXBUFFER, pObject->m_Name, reinterpret_cast<void*>(pData->m_Address));
         }
-        if (pData->m_Copy != 0 && s_Allocator.m_pFree != nullptr) {
-            s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_VERTEXBUFFER, pObject->m_Name, reinterpret_cast<void*>(pData->m_Copy));
+        if (pData->m_Copy != 0 && s_pFree != NULL) {
+            s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_VERTEXBUFFER, pObject->m_Name, reinterpret_cast<void*>(pData->m_Copy));
         }
         break;
     case LOCATION_VRAM_A:
     case LOCATION_VRAM_B:
-        if (pData->m_Address != 0 && pFree != nullptr) {
+        if (pData->m_Address != 0 && pFree != NULL) {
             pFree(pData->m_Area, MEMORY_PURPOSE_VERTEXBUFFER, pObject->m_Name, reinterpret_cast<void*>(pData->m_Address));
         }
         break;
@@ -204,9 +204,9 @@ int __vb_initializeVBManager(void* pMemory)
     memset(pMemory, 0, sizeof(BufferTables));
     VertexStateCollection* pDefault = CreateVertexStateCollection();
     s_BufferManager.m_pTables->m_pDefaultCollection = pDefault;
-    if (pDefault == nullptr) {
+    if (pDefault == NULL) {
         FreeObject(s_BufferManager.m_pTables);
-        s_BufferManager.m_pTables = nullptr;
+        s_BufferManager.m_pTables = NULL;
         return -1;
     }
     s_BufferManager.m_NextName = 1;
@@ -221,16 +221,16 @@ extern "C" void glGenBuffers(GLsizei n, GLuint* pNames)
         BufferObject* pObject = static_cast<BufferObject*>(AllocateObject(sizeof(BufferObject)));
         pObject->m_Name = 0;
         pObject->m_Kind = 0;
-        pObject->m_pData = nullptr;
-        pObject->m_pNext = nullptr;
+        pObject->m_pData = NULL;
+        pObject->m_pNext = NULL;
         GLuint name = s_BufferManager.m_NextName;
         for (;;) {
             BufferObject** ppBucket = &s_BufferManager.m_pTables->m_pBuffers[GetBucket(name)];
             BufferObject* pHead = *ppBucket;
-            if (pHead == nullptr) {
+            if (pHead == NULL) {
                 pNames[i] = name;
                 pObject->m_Name = name;
-                pObject->m_pNext = nullptr;
+                pObject->m_pNext = NULL;
                 *ppBucket = pObject;
                 break;
             }
@@ -248,7 +248,7 @@ extern "C" void glGenBuffers(GLsizei n, GLuint* pNames)
             BufferObject* pPrev = pHead;
             BufferObject* p = pHead->m_pNext;
             bool isTaken = false;
-            for (; p != nullptr; pPrev = p, p = p->m_pNext) {
+            for (; p != NULL; pPrev = p, p = p->m_pNext) {
                 if (p->m_Name == name) {
                     isTaken = true;
                     break;
@@ -275,18 +275,18 @@ extern "C" void glGenBuffers(GLsizei n, GLuint* pNames)
 extern "C" void glBindBuffer(GLenum target, GLuint buffer)
 {
     GlState* pState = s_pGlState;
-    BufferObject* pObject = nullptr;
+    BufferObject* pObject = NULL;
     if (buffer != 0) {
         pObject = FindBuffer(buffer);
-        if (pObject == nullptr) {
+        if (pObject == NULL) {
             // a new object with the name
             pObject = static_cast<BufferObject*>(AllocateObject(sizeof(BufferObject)));
             pObject->m_Name = buffer;
-            pObject->m_pNext = nullptr;
+            pObject->m_pNext = NULL;
             CreateBufferData(pObject, target);
             BufferObject** ppBucket = &s_BufferManager.m_pTables->m_pBuffers[GetBucket(buffer)];
             BufferObject* pHead = *ppBucket;
-            if (pHead == nullptr) {
+            if (pHead == NULL) {
                 *ppBucket = pObject;
             } else if (pHead->m_Name > buffer) {
                 pObject->m_pNext = pHead;
@@ -294,14 +294,14 @@ extern "C" void glBindBuffer(GLenum target, GLuint buffer)
             } else {
                 BufferObject* pPrev = pHead;
                 BufferObject* p = pHead->m_pNext;
-                while (p != nullptr && p->m_Name <= buffer) {
+                while (p != NULL && p->m_Name <= buffer) {
                     pPrev = p;
                     p = p->m_pNext;
                 }
                 pPrev->m_pNext = pObject;
                 pObject->m_pNext = p;
             }
-        } else if (pObject->m_pData == nullptr) {
+        } else if (pObject->m_pData == NULL) {
             CreateBufferData(pObject, target);
         }
     }
@@ -332,10 +332,10 @@ extern "C" void glBindBuffer(GLenum target, GLuint buffer)
         pTables->m_pBoundCollection = pObject;
         for (u32 i = 0; i < VERTEX_ATTRIBUTE_COUNT; i++) {
             GLuint name = pState->m_Attributes[i].m_BufferName;
-            pTables->m_pAttributeBuffers[i] = name != 0 ? FindBuffer(name) : nullptr;
+            pTables->m_pAttributeBuffers[i] = name != 0 ? FindBuffer(name) : NULL;
         }
-        pTables->m_pArrayBuffer = pState->m_ArrayBufferName != 0 ? FindBuffer(pState->m_ArrayBufferName) : nullptr;
-        pTables->m_pElementBuffer = pState->m_ElementBufferName != 0 ? FindBuffer(pState->m_ElementBufferName) : nullptr;
+        pTables->m_pArrayBuffer = pState->m_ArrayBufferName != 0 ? FindBuffer(pState->m_ArrayBufferName) : NULL;
+        pTables->m_pElementBuffer = pState->m_ElementBufferName != 0 ? FindBuffer(pState->m_ElementBufferName) : NULL;
         pState->m_DirtyFlags |= DIRTY_VERTEX_STATE;
         // the collection deleted while it was bound
         if (pTables->m_PendingDeleteName != 0) {
@@ -358,13 +358,13 @@ extern "C" void glDeleteBuffers(GLsizei n, const GLuint* pNames)
             continue;
         }
         BufferTables* pTables = s_BufferManager.m_pTables;
-        BufferObject* pPrev = nullptr;
+        BufferObject* pPrev = NULL;
         BufferObject* pObject = pTables->m_pBuffers[GetBucket(name)];
-        while (pObject != nullptr && name > pObject->m_Name) {
+        while (pObject != NULL && name > pObject->m_Name) {
             pPrev = pObject;
             pObject = pObject->m_pNext;
         }
-        if (pObject == nullptr || pObject->m_Name != name) {
+        if (pObject == NULL || pObject->m_Name != name) {
             continue;
         }
         if (pState->m_CollectionName == name) {
@@ -374,41 +374,41 @@ extern "C" void glDeleteBuffers(GLsizei n, const GLuint* pNames)
         if (pState->m_ArrayBufferName == name) {
             pState->m_DirtyFlags |= DIRTY_VERTEX_BUFFER;
             pState->m_ArrayBufferName = 0;
-            pTables->m_pArrayBuffer = nullptr;
+            pTables->m_pArrayBuffer = NULL;
         }
         if (pState->m_ElementBufferName == pNames[i]) {
             pState->m_DirtyFlags |= DIRTY_VERTEX_BUFFER;
             pState->m_ElementBufferName = 0;
-            pTables->m_pElementBuffer = nullptr;
+            pTables->m_pElementBuffer = NULL;
         }
         for (u32 j = 0; j < VERTEX_ATTRIBUTE_COUNT; j++) {
             if (pState->m_Attributes[j].m_BufferName == pNames[i]) {
-                pTables->m_pAttributeBuffers[j] = nullptr;
+                pTables->m_pAttributeBuffers[j] = NULL;
             }
         }
         if (pNames[i] < s_BufferManager.m_NextName) {
             s_BufferManager.m_NextName = pNames[i];
         }
-        if (pPrev != nullptr) {
+        if (pPrev != NULL) {
             pPrev->m_pNext = pObject->m_pNext;
         } else {
             pTables->m_pBuffers[GetBucket(pNames[i])] = pTables->m_pBuffers[GetBucket(pNames[i])]->m_pNext;
         }
         if (pObject->m_Kind == KIND_BUFFER) {
-            if (pObject->m_pData != nullptr) {
+            if (pObject->m_pData != NULL) {
                 ReleaseBufferMemory(pObject);
-                if (s_Allocator.m_pFree == nullptr) {
+                if (s_pFree == NULL) {
                     continue;
                 }
-                s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, pObject->m_pData);
+                s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, pObject->m_pData);
             }
             FreeObject(pObject);
         } else if (pObject->m_Kind == KIND_COLLECTION) {
-            if (pObject->m_pData != nullptr) {
-                if (s_Allocator.m_pFree == nullptr) {
+            if (pObject->m_pData != NULL) {
+                if (s_pFree == NULL) {
                     continue;
                 }
-                s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, pObject->m_pData);
+                s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, pObject->m_pData);
             }
             FreeObject(pObject);
         }
@@ -456,7 +456,7 @@ extern "C" void glBufferData(GLenum target, GLsizeiptr size, const GLvoid* pData
             return;
         }
     }
-    if (pData != nullptr) {
+    if (pData != NULL) {
         pBuffer->m_Source = reinterpret_cast<u32>(pData);
         if (location == LOCATION_MAIN || location == LOCATION_VRAM_A_WITH_COPY || location == LOCATION_VRAM_B_WITH_COPY) {
             memcpy(reinterpret_cast<void*>(pBuffer->m_Copy), pData, size);

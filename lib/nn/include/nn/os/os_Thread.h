@@ -101,7 +101,12 @@ public:
     static void SleepImpl(nn::fnd::TimeSpan span); // 0x00130960 | nintendogs:callgraph [tier A]
     void FinalizeImpl(); // 0x001365BC | nintendogs:callgraph [tier A]
     nn::Result TryInitializeAndStartImplUsingAutoStack(const nn::os::Thread::TypeInfo& typeInfo, void (*f)(uptr), const void* param, size_t stackSize, s32 priority, s32 coreNo); // 0x0034C82C | fefates:bytes [tier B]
-    ~Thread(); // 0x0034C8C8 | nintendogs:bytes [tier A]
+    // 0x0034C8C8 | nintendogs:bytes [tier A]
+    ~Thread()
+    {
+        FinalizeImpl();
+        // ~HandleObject closes the handle
+    }
 
     // allocates the stacks of TryInitializeAndStartImplUsingAutoStack (name is ours)
     static AutoStackManager* s_pAutoStackManager; // 0x00975F84

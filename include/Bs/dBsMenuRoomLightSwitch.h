@@ -28,7 +28,7 @@ public:
     // a button of the room menu (no vtable; its code lies in another file, before 0x0018EC74)
     struct RoomButton
     {
-        enum Kind : u8
+        enum Kind
         {
             KIND_SECRET_STORAGE = 0, // rom_strg
             KIND_HOUSE_EDITOR = 1,   // rom_chip
@@ -52,7 +52,7 @@ public:
     };
 
     // what happens with the chosen button (m_State)
-    enum State : u8
+    enum State
     {
         STATE_NONE = 0,
         STATE_OPEN = 1,       // the menu of the button opens (BsMenuMain)
@@ -65,13 +65,13 @@ public:
     BsMenuRoomLightSwitch(); // 0x00328004 (name after the RTTI)
     // 0x003280E4 (deleting dtor)
     virtual ~BsMenuRoomLightSwitch(); // 0x00328160 slot 0x00
-    oml::framework::Result Initialize() override; // 0x00327D18 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00327F80 slot 0x18
-    oml::framework::Result Calc() override; // 0x00327E00 slot 0x24
-    oml::framework::Result Draw() override; // 0x00327CE8 slot 0x30
+    oml::framework::Result Initialize(); // 0x00327D18 slot 0x0C
+    oml::framework::Result Finalize(); // 0x00327F80 slot 0x18
+    oml::framework::Result Calc(); // 0x00327E00 slot 0x24
+    oml::framework::Result Draw(); // 0x00327CE8 slot 0x30
 
     // a button was chosen (inline; the copy is called by BsMenuMain)
-    DECOMP_EMIT_COPY bool IsDecided() const // 0x0072586C
+    bool IsDecided() const // 0x0072586C
     {
         return m_Buttons[0].m_Control.IsSelectOkDone() || m_Buttons[1].m_Control.IsSelectOkDone();
     }

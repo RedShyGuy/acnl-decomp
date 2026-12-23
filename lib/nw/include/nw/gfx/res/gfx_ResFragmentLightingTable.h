@@ -21,7 +21,7 @@ class ResFragmentLightingTable
 {
 public:
     // (inline)
-    explicit ResFragmentLightingTable(const void* pData = nullptr)
+    explicit ResFragmentLightingTable(const void* pData = NULL)
         : m_pData(static_cast<const ResFragmentLightingTableData*>(pData))
     {
     }

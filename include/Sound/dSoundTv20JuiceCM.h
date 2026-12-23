@@ -14,8 +14,8 @@ public:
     // 0x002BEA6C
     // 0x002BEA5C (deleting dtor)
     virtual ~SoundTv20JuiceCM();
-    virtual void Start() override; // 0x002BE898 slot 0x08
-    virtual void UpdateProgram(s32 frame) override; // 0x002BE910 slot 0x10
+    virtual void Start(); // 0x002BE898 slot 0x08
+    virtual void UpdateProgram(s32 frame); // 0x002BE910 slot 0x10
 
     f32 m_Volume; // 0xE4 of the music
 };

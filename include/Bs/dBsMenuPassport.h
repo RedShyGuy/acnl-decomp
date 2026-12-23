@@ -20,7 +20,7 @@ class BsMenuPassport : public ::MenuBase, public ::state::Mode<BsMenuPassport>
 {
 public:
     // the windows (g_Unknown951014, the index of the tab)
-    enum Window : s32
+    enum Window
     {
         WINDOW_LIFE_SUPPORT = 0,
         WINDOW_CENSUS = 1,
@@ -33,10 +33,10 @@ public:
     // 0x007772F8 (thunk)
     // 0x0077725C (deleting thunk)
     virtual ~BsMenuPassport(); // 0x0025D1F0 slot 0x00
-    oml::framework::Result Initialize() override; // 0x0025CDBC slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0025CF98 slot 0x18
-    oml::framework::Result Calc() override; // 0x0025CEFC slot 0x24
-    oml::framework::Result Draw() override; // 0x0025CD7C slot 0x30
+    oml::framework::Result Initialize(); // 0x0025CDBC slot 0x0C
+    oml::framework::Result Finalize(); // 0x0025CF98 slot 0x18
+    oml::framework::Result Calc(); // 0x0025CEFC slot 0x24
+    oml::framework::Result Draw(); // 0x0025CD7C slot 0x30
 
     // the states (names from the table)
     void State_In(); // 0x0025BE58 In

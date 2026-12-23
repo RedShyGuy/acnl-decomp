@@ -20,7 +20,11 @@ public:
     // (a nop that falls into the destructor of LocalStreamBase)
     virtual ~LocalInputStream(); // 0x00416A40 slot 0x00
     // 0x00416B88 slot 0x04 (deleting dtor)
-    virtual void vf_0x08(); // 0x00730248 slot 0x08
+    // 0x00730248 slot 0x08
+    virtual void vf_0x08()
+    {
+        // empty (in the original too)
+    }
     // RESULT_NO_DATA when nothing arrived
     virtual nn::Result Read(nn::pia::common::Packet* pPacket); // 0x00416A50 slot 0x0C | fefates:bytes-fuzzy
 };

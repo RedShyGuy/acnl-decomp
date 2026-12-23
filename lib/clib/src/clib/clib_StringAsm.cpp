@@ -6,338 +6,324 @@
 
 // (aligned strings by words: uqsub8 finds the terminating zero)
 // 0x00150F90 | nintendogs:callgraph [tier A]
-extern "C" __attribute__((naked)) int strncmp(const char* a, const char* b, size_t size)
+extern "C" __asm int strncmp(const char* a, const char* b, size_t size)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "orr r3, r0, r1\n"
-        "push {r4, lr}\n"
-        "tst r3, #3\n"
-        "ldreq r4, [pc, #216]\n"
-        "bne .L151028\n"
-        ".L150fa4:\n"
-        "cmp r2, #4\n"
-        "bcc .L151028\n"
-        "ldr r3, [r0], #4\n"
-        "ldr ip, [r1], #4\n"
-        "sub r2, r2, #4\n"
-        "uqsub8 lr, r4, r3\n"
-        "cmp lr, #0\n"
-        "beq .L151008\n"
-        "and r0, r3, #255\n"
-        "and r1, ip, #255\n"
-        "sub r0, r0, r1\n"
-        "orrs r1, r0, lr, lsl #24\n"
-        "popne {r4, pc}\n"
-        "uxth r0, r3\n"
-        "uxth r1, ip\n"
-        "sub r0, r0, r1\n"
-        "orrs r1, r0, lr, lsl #16\n"
-        "popne {r4, pc}\n"
-        "bic r0, r3, #-16777216\n"
-        "bic r1, ip, #-16777216\n"
-        "sub r0, r0, r1\n"
-        "orrs r1, r0, lr, lsl #8\n"
-        "lsreq r0, r3, #24\n"
-        "subeq r0, r0, ip, lsr #24\n"
-        "pop {r4, pc}\n"
-        ".L151008:\n"
-        "cmp r3, ip\n"
-        "beq .L150fa4\n"
-        "rev r0, r3\n"
-        "rev r1, ip\n"
-        "cmp r0, r1\n"
-        "mvnls r0, #0\n"
-        "movhi r0, #1\n"
-        "pop {r4, pc}\n"
-        ".L151028:\n"
-        "cmp r2, #0\n"
-        "moveq r0, #0\n"
-        "popeq {r4, pc}\n"
-        ".L151034:\n"
-        "ldrb r3, [r0], #1\n"
-        "ldrb ip, [r1], #1\n"
-        "cmp r3, #0\n"
-        "beq .L151074\n"
-        "cmp r3, ip\n"
-        "bne .L151074\n"
-        "subs r2, r2, #1\n"
-        "beq .L151074\n"
-        "ldrb r3, [r0], #1\n"
-        "ldrb ip, [r1], #1\n"
-        "cmp r3, #0\n"
-        "beq .L151074\n"
-        "cmp r3, ip\n"
-        "bne .L151074\n"
-        "subs r2, r2, #1\n"
-        "bne .L151034\n"
-        ".L151074:\n"
-        "sub r0, r3, ip\n"
-        "pop {r4, pc}\n"
-        ".word 0x01010101\n");
+    orr r3, r0, r1
+    push {r4, lr}
+    tst r3, #3
+    ldreq r4, [pc, #216]
+    bne L_151028
+L_150fa4
+    cmp r2, #4
+    bcc L_151028
+    ldr r3, [r0], #4
+    ldr ip, [r1], #4
+    sub r2, r2, #4
+    uqsub8 lr, r4, r3
+    cmp lr, #0
+    beq L_151008
+    and r0, r3, #255
+    and r1, ip, #255
+    sub r0, r0, r1
+    orrs r1, r0, lr, lsl #24
+    popne {r4, pc}
+    uxth r0, r3
+    uxth r1, ip
+    sub r0, r0, r1
+    orrs r1, r0, lr, lsl #16
+    popne {r4, pc}
+    bic r0, r3, #-16777216
+    bic r1, ip, #-16777216
+    sub r0, r0, r1
+    orrs r1, r0, lr, lsl #8
+    lsreq r0, r3, #24
+    subeq r0, r0, ip, lsr #24
+    pop {r4, pc}
+L_151008
+    cmp r3, ip
+    beq L_150fa4
+    rev r0, r3
+    rev r1, ip
+    cmp r0, r1
+    mvnls r0, #0
+    movhi r0, #1
+    pop {r4, pc}
+L_151028
+    cmp r2, #0
+    moveq r0, #0
+    popeq {r4, pc}
+L_151034
+    ldrb r3, [r0], #1
+    ldrb ip, [r1], #1
+    cmp r3, #0
+    beq L_151074
+    cmp r3, ip
+    bne L_151074
+    subs r2, r2, #1
+    beq L_151074
+    ldrb r3, [r0], #1
+    ldrb ip, [r1], #1
+    cmp r3, #0
+    beq L_151074
+    cmp r3, ip
+    bne L_151074
+    subs r2, r2, #1
+    bne L_151034
+L_151074
+    sub r0, r3, ip
+    pop {r4, pc}
+    DCD 0x01010101
 }
 
 // (returns the length of source)
 // 0x00151080 | nintendogs:callgraph [tier A]
-extern "C" __attribute__((naked)) size_t strlcpy(char* destination, const char* source, size_t size)
+extern "C" __asm size_t strlcpy(char* destination, const char* source, size_t size)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "add r2, r2, r0\n"
-        "ldr ip, [pc, #184]\n"
-        "sub r3, r2, #1\n"
-        "orr r2, r0, r1\n"
-        "push {r4, r5, lr}\n"
-        "mov lr, r1\n"
-        "mov r5, #0\n"
-        "tst r2, #3\n"
-        "beq .L1510e0\n"
-        ".L1510a4:\n"
-        "cmp r3, r0\n"
-        "bls .L1510c0\n"
-        "ldrb r2, [r1]\n"
-        "cmp r2, #0\n"
-        "addne r1, r1, #1\n"
-        "strbne r2, [r0], #1\n"
-        "bne .L1510a4\n"
-        ".L1510c0:\n"
-        "cmp r0, r3\n"
-        "strbls r5, [r0]\n"
-        ".L1510c8:\n"
-        "ldrb r0, [r1]\n"
-        "cmp r0, #0\n"
-        "addne r1, r1, #1\n"
-        "bne .L1510c8\n"
-        ".L1510d8:\n"
-        "sub r0, r1, lr\n"
-        "pop {r4, r5, pc}\n"
-        ".L1510e0:\n"
-        "ldr r2, [r1]\n"
-        "add r4, r0, #4\n"
-        "cmp r4, r3\n"
-        "uqsub8ls r4, ip, r2\n"
-        "cmpls r4, #0\n"
-        "addeq r1, r1, #4\n"
-        "streq r2, [r0], #4\n"
-        "beq .L1510e0\n"
-        ".L151100:\n"
-        "ldr r4, [r1]\n"
-        "uqsub8 r4, ip, r4\n"
-        "cmp r4, #0\n"
-        "addeq r1, r1, #4\n"
-        "beq .L151100\n"
-        ".L151114:\n"
-        "ldrb ip, [r1]\n"
-        "cmp ip, #0\n"
-        "addne r1, r1, #1\n"
-        "bne .L151114\n"
-        ".L151124:\n"
-        "cmp r0, r3\n"
-        "strbeq r5, [r0]\n"
-        "bcs .L1510d8\n"
-        "ands ip, r2, #255\n"
-        "lsrne r2, r2, #8\n"
-        "strb ip, [r0], #1\n"
-        "bne .L151124\n"
-        "b .L1510d8\n"
-        ".word 0x01010101\n");
+    add r2, r2, r0
+    ldr ip, [pc, #184]
+    sub r3, r2, #1
+    orr r2, r0, r1
+    push {r4, r5, lr}
+    mov lr, r1
+    mov r5, #0
+    tst r2, #3
+    beq L_1510e0
+L_1510a4
+    cmp r3, r0
+    bls L_1510c0
+    ldrb r2, [r1]
+    cmp r2, #0
+    addne r1, r1, #1
+    strbne r2, [r0], #1
+    bne L_1510a4
+L_1510c0
+    cmp r0, r3
+    strbls r5, [r0]
+L_1510c8
+    ldrb r0, [r1]
+    cmp r0, #0
+    addne r1, r1, #1
+    bne L_1510c8
+L_1510d8
+    sub r0, r1, lr
+    pop {r4, r5, pc}
+L_1510e0
+    ldr r2, [r1]
+    add r4, r0, #4
+    cmp r4, r3
+    uqsub8ls r4, ip, r2
+    cmpls r4, #0
+    addeq r1, r1, #4
+    streq r2, [r0], #4
+    beq L_1510e0
+L_151100
+    ldr r4, [r1]
+    uqsub8 r4, ip, r4
+    cmp r4, #0
+    addeq r1, r1, #4
+    beq L_151100
+L_151114
+    ldrb ip, [r1]
+    cmp ip, #0
+    addne r1, r1, #1
+    bne L_151114
+L_151124
+    cmp r0, r3
+    strbeq r5, [r0]
+    bcs L_1510d8
+    ands ip, r2, #255
+    lsrne r2, r2, #8
+    strb ip, [r0], #1
+    bne L_151124
+    b L_1510d8
+    DCD 0x01010101
 }
 
 // (clears the rest of destination with __rt_memclr)
 // 0x00151174 | nintendogs:bytes [tier A]
-extern "C" __attribute__((naked)) char* strncpy(char* destination, const char* source, size_t size)
+extern "C" __asm char* strncpy(char* destination, const char* source, size_t size)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "tst r0, #3\n"
-        "push {r4, lr}\n"
-        "mov r4, r0\n"
-        "tsteq r1, #3\n"
-        "bne .L1511b4\n"
-        "ldr lr, [pc, #76]\n"
-        ".L15118c:\n"
-        "subs r2, r2, #4\n"
-        "blt .L1511b0\n"
-        "ldr r3, [r1], #4\n"
-        "sub ip, r3, lr\n"
-        "bic ip, ip, r3\n"
-        "ands ip, ip, lr, lsl #7\n"
-        "streq r3, [r0], #4\n"
-        "beq .L15118c\n"
-        "sub r1, r1, #4\n"
-        ".L1511b0:\n"
-        "add r2, r2, #4\n"
-        ".L1511b4:\n"
-        "subs r2, r2, #1\n"
-        "blt .L1511d4\n"
-        "ldrb r3, [r1], #1\n"
-        "cmp r3, #0\n"
-        "strb r3, [r0], #1\n"
-        "bne .L1511b4\n"
-        "mov r1, r2\n"
-        "bl __rt_memclr\n"
-        ".L1511d4:\n"
-        "mov r0, r4\n"
-        "pop {r4, pc}\n"
-        ".word 0x01010101\n");
+    IMPORT __rt_memclr
+    tst r0, #3
+    push {r4, lr}
+    mov r4, r0
+    tsteq r1, #3
+    bne L_1511b4
+    ldr lr, [pc, #76]
+L_15118c
+    subs r2, r2, #4
+    blt L_1511b0
+    ldr r3, [r1], #4
+    sub ip, r3, lr
+    bic ip, ip, r3
+    ands ip, ip, lr, lsl #7
+    streq r3, [r0], #4
+    beq L_15118c
+    sub r1, r1, #4
+L_1511b0
+    add r2, r2, #4
+L_1511b4
+    subs r2, r2, #1
+    blt L_1511d4
+    ldrb r3, [r1], #1
+    cmp r3, #0
+    strb r3, [r0], #1
+    bne L_1511b4
+    mov r1, r2
+    bl __rt_memclr
+L_1511d4
+    mov r0, r4
+    pop {r4, pc}
+    DCD 0x01010101
 }
 
 // (__rt_memmove that returns destination)
 // 0x001511E0 (name is ours)
-extern "C" __attribute__((naked)) void* memmoveWithResult(void* destination, const void* source, size_t size)
+extern "C" __asm void* memmoveWithResult(void* destination, const void* source, size_t size)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "push {r0, lr}\n"
-        "bl __rt_memmove\n"
-        "pop {r0, pc}\n");
+    IMPORT __rt_memmove
+    push {r0, lr}
+    bl __rt_memmove
+    pop {r0, pc}
 }
 
-// (falls into memcpyWithResult; the game calls this entry, the Thumb code the one behind it)
+// (falls into memcpyWithResult; __asm the game calls this entry, the Thumb code the one behind it)
 // 0x002F88D8 (name is ours)
-extern "C" __attribute__((naked)) void* memcpyWithResultEntry(void* destination, const void* source, size_t size)
+extern "C" void* memcpyWithResultEntry(void* destination, const void* source, size_t size)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "b memcpyWithResult\n");
+    IMPORT memcpyWithResult
+    b memcpyWithResult
 }
 
 // (memcpy that returns destination)
 // 0x002F88DC (name is ours)
-extern "C" __attribute__((naked)) void* memcpyWithResult(void* destination, const void* source, size_t size)
+extern "C" __asm void* memcpyWithResult(void* destination, const void* source, size_t size)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "push {r0, lr}\n"
-        "bl memcpy\n"
-        "pop {r0, pc}\n");
+    IMPORT memcpy
+    push {r0, lr}
+    bl memcpy
+    pop {r0, pc}
 }
 
 // 0x002FA8D4 | nintendogs:bytes-fuzzy [tier A]
-extern "C" __attribute__((naked)) int strcmp(const char* a, const char* b)
+extern "C" __asm int strcmp(const char* a, const char* b)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "tst r0, #3\n"
-        "tsteq r1, #3\n"
-        "bne .L2fa95c\n"
-        "stmfd sp!, {lr}\n"
-        "ldr lr, [pc, #160]\n"
-        ".L2fa8e8:\n"
-        "ldr r2, [r0], #4\n"
-        "ldr r3, [r1], #4\n"
-        "sub ip, r2, lr\n"
-        "bic ip, ip, r2\n"
-        "ands ip, ip, lr, lsl #7\n"
-        "cmpeq r2, r3\n"
-        "bne .L2fa920\n"
-        "ldr r2, [r0], #4\n"
-        "ldr r3, [r1], #4\n"
-        "sub ip, r2, lr\n"
-        "bic ip, ip, r2\n"
-        "ands ip, ip, lr, lsl #7\n"
-        "cmpeq r2, r3\n"
-        "beq .L2fa8e8\n"
-        ".L2fa920:\n"
-        "ldmfd sp!, {lr}\n"
-        "lsl r0, r3, #24\n"
-        "subs r0, r0, r2, lsl #24\n"
-        "tsteq ip, #4080\n"
-        "bne .L2fa954\n"
-        "lsl r0, r3, #16\n"
-        "subs r0, r0, r2, lsl #16\n"
-        "tsteq ip, #65280\n"
-        "bne .L2fa954\n"
-        "lsl r0, r3, #8\n"
-        "subs r0, r0, r2, lsl #8\n"
-        "tsteq ip, #16711680\n"
-        "subseq r0, r3, r2\n"
-        ".L2fa954:\n"
-        "rrxne r0, r0\n"
-        "bx lr\n"
-        ".L2fa95c:\n"
-        "ldrb r2, [r0], #1\n"
-        "ldrb r3, [r1], #1\n"
-        "cmp r2, #1\n"
-        "cmpcs r2, r3\n"
-        "bne .L2fa984\n"
-        "ldrb r2, [r0], #1\n"
-        "ldrb r3, [r1], #1\n"
-        "cmp r2, #1\n"
-        "cmpcs r2, r3\n"
-        "beq .L2fa95c\n"
-        ".L2fa984:\n"
-        "sub r0, r2, r3\n"
-        "bx lr\n"
-        ".word 0x01010101\n");
+    tst r0, #3
+    tsteq r1, #3
+    bne L_2fa95c
+    stmfd sp!, {lr}
+    ldr lr, [pc, #160]
+L_2fa8e8
+    ldr r2, [r0], #4
+    ldr r3, [r1], #4
+    sub ip, r2, lr
+    bic ip, ip, r2
+    ands ip, ip, lr, lsl #7
+    cmpeq r2, r3
+    bne L_2fa920
+    ldr r2, [r0], #4
+    ldr r3, [r1], #4
+    sub ip, r2, lr
+    bic ip, ip, r2
+    ands ip, ip, lr, lsl #7
+    cmpeq r2, r3
+    beq L_2fa8e8
+L_2fa920
+    ldmfd sp!, {lr}
+    lsl r0, r3, #24
+    subs r0, r0, r2, lsl #24
+    tsteq ip, #4080
+    bne L_2fa954
+    lsl r0, r3, #16
+    subs r0, r0, r2, lsl #16
+    tsteq ip, #65280
+    bne L_2fa954
+    lsl r0, r3, #8
+    subs r0, r0, r2, lsl #8
+    tsteq ip, #16711680
+    subseq r0, r3, r2
+L_2fa954
+    rrxne r0, r0
+    bx lr
+L_2fa95c
+    ldrb r2, [r0], #1
+    ldrb r3, [r1], #1
+    cmp r2, #1
+    cmpcs r2, r3
+    bne L_2fa984
+    ldrb r2, [r0], #1
+    ldrb r3, [r1], #1
+    cmp r2, #1
+    cmpcs r2, r3
+    beq L_2fa95c
+L_2fa984
+    sub r0, r2, r3
+    bx lr
+    DCD 0x01010101
 }
 
 // 0x002FA998 | nintendogs:callgraph [tier A]
-extern "C" __attribute__((naked)) size_t strlen(const char* string)
+extern "C" __asm size_t strlen(const char* string)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "add r3, r0, #1\n"
-        "b .L2fa9b0\n"
-        ".L2fa9a0:\n"
-        "ldrb r1, [r0], #1\n"
-        "cmp r1, #0\n"
-        "subeq r0, r0, r3\n"
-        "bxeq lr\n"
-        ".L2fa9b0:\n"
-        "tst r0, #3\n"
-        "ldreq r2, [pc, #56]\n"
-        "bne .L2fa9a0\n"
-        ".L2fa9bc:\n"
-        "ldr r1, [r0], #4\n"
-        "uqsub8 r1, r2, r1\n"
-        "cmp r1, #0\n"
-        "beq .L2fa9bc\n"
-        "lsls r2, r1, #24\n"
-        "sub r0, r0, r3\n"
-        "subne r0, r0, #3\n"
-        "bxne lr\n"
-        "lsls r2, r1, #16\n"
-        "subne r0, r0, #2\n"
-        "bxne lr\n"
-        "lsls r1, r1, #8\n"
-        "subne r0, r0, #1\n"
-        "bx lr\n"
-        ".word 0x01010101\n");
+    add r3, r0, #1
+    b L_2fa9b0
+L_2fa9a0
+    ldrb r1, [r0], #1
+    cmp r1, #0
+    subeq r0, r0, r3
+    bxeq lr
+L_2fa9b0
+    tst r0, #3
+    ldreq r2, [pc, #56]
+    bne L_2fa9a0
+L_2fa9bc
+    ldr r1, [r0], #4
+    uqsub8 r1, r2, r1
+    cmp r1, #0
+    beq L_2fa9bc
+    lsls r2, r1, #24
+    sub r0, r0, r3
+    subne r0, r0, #3
+    bxne lr
+    lsls r2, r1, #16
+    subne r0, r0, #2
+    bxne lr
+    lsls r1, r1, #8
+    subne r0, r0, #1
+    bx lr
+    DCD 0x01010101
 }
 
 // 0x003079A0 | nintendogs:callgraph [tier C]
-extern "C" __attribute__((naked)) char* strcpy(char* destination, const char* source)
+extern "C" __asm char* strcpy(char* destination, const char* source)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "orr r3, r0, r1\n"
-        "mov r2, r0\n"
-        "tst r3, #3\n"
-        "ldreq ip, [pc, #80]\n"
-        "push {lr}\n"
-        "bne .L3079e0\n"
-        ".L3079b8:\n"
-        "ldr r3, [r1], #4\n"
-        "uqsub8 lr, ip, r3\n"
-        "cmp lr, #0\n"
-        "streq r3, [r2], #4\n"
-        "beq .L3079b8\n"
-        ".L3079cc:\n"
-        "ands r1, r3, #255\n"
-        "lsrne r3, r3, #8\n"
-        "strb r1, [r2], #1\n"
-        "bne .L3079cc\n"
-        "pop {pc}\n"
-        ".L3079e0:\n"
-        "ldrb r3, [r1], #1\n"
-        "cmp r3, #0\n"
-        "strb r3, [r2], #1\n"
-        "popeq {pc}\n"
-        "ldrb r3, [r1], #1\n"
-        "cmp r3, #0\n"
-        "strb r3, [r2], #1\n"
-        "bne .L3079e0\n"
-        "pop {pc}\n"
-        ".word 0x01010101\n");
+    orr r3, r0, r1
+    mov r2, r0
+    tst r3, #3
+    ldreq ip, [pc, #80]
+    push {lr}
+    bne L_3079e0
+L_3079b8
+    ldr r3, [r1], #4
+    uqsub8 lr, ip, r3
+    cmp lr, #0
+    streq r3, [r2], #4
+    beq L_3079b8
+L_3079cc
+    ands r1, r3, #255
+    lsrne r3, r3, #8
+    strb r1, [r2], #1
+    bne L_3079cc
+    pop {pc}
+L_3079e0
+    ldrb r3, [r1], #1
+    cmp r3, #0
+    strb r3, [r2], #1
+    popeq {pc}
+    ldrb r3, [r1], #1
+    cmp r3, #0
+    strb r3, [r2], #1
+    bne L_3079e0
+    pop {pc}
+    DCD 0x01010101
 }

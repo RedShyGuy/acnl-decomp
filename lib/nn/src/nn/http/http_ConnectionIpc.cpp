@@ -1,5 +1,5 @@
 #include "nn/http/http_ConnectionIpc.h"
-#include "nn/os/os_ThreadLocalRegion.h"
+#include "nn/os/os_IpcCommand.h"
 #include "nn/svc/svc_Api.h"
 
 namespace nn {
@@ -30,32 +30,7 @@ const bit32 COMMAND_GET_SSL_ERROR = 0x002A0040;
 const bit32 COMMAND_SET_POST_DATA_TYPE_SIZE = 0x003800C0;
 const bit32 COMMAND_FINALIZE = 0x00390000;
 
-// the translation descriptors (3dbrew "IPC")
-const bit32 DESCRIPTION_PROCESS_ID = 0x20;
-const bit32 DESCRIPTION_HANDLE_COPY = 0;
-
-inline bit32 ReadBufferDescriptor(size_t size)
-{
-    return (size << 4) | 0xA;
-}
-
-inline bit32 WriteBufferDescriptor(size_t size)
-{
-    return (size << 4) | 0xC;
-}
-
-// a static buffer of id 3
-inline bit32 StaticBufferDescriptor(size_t size)
-{
-    return (size << 14) | 0xC02;
-}
-
-inline void SetByte(bit32* word, u8 value)
-{
-    *reinterpret_cast<u8*>(word) = value;
-}
-
-inline nn::Result Send(nn::Handle session, bit32* command)
+inline nn::Result Send(const nn::Handle& session, bit32* command)
 {
     nn::Result result = nn::svc::SendSyncRequest(session);
     if (result.IsFailure()) {
@@ -64,28 +39,6 @@ inline nn::Result Send(nn::Handle session, bit32* command)
     return nn::Result(command[1]);
 }
 
-inline nn::Result SendHandleCommand(nn::Handle session, bit32 header, int handle)
-{
-    bit32* command = nn::os::detail::GetIpcCommandBuffer();
-    command[0] = header;
-    command[1] = handle;
-    return Send(session, command);
-}
-
-// a label and a value of two buffers (headers and post data)
-inline nn::Result SendLabelCommand(nn::Handle session, bit32 header, int handle, const char* label, size_t labelSize, const void* value, size_t valueSize)
-{
-    bit32* command = nn::os::detail::GetIpcCommandBuffer();
-    command[0] = header;
-    command[1] = handle;
-    command[2] = labelSize;
-    command[3] = valueSize;
-    command[4] = StaticBufferDescriptor(labelSize);
-    command[5] = reinterpret_cast<uptr>(label);
-    command[6] = ReadBufferDescriptor(valueSize);
-    command[7] = reinterpret_cast<uptr>(value);
-    return Send(session, command);
-}
 } // namespace
 
 // 0x0046F728 | fefates:bytes [tier B]
@@ -105,7 +58,14 @@ nn::Result nn::http::ConnectionIpc::GetResultCode(int handle, int* pStatusCode)
 // 0x0046F764 | fefates:bytes [tier B]
 nn::Result nn::http::ConnectionIpc::AddHeaderField(int handle, const char* label, size_t labelSize, const char* value, size_t valueSize)
 {
-    return SendLabelCommand(m_Session, COMMAND_ADD_REQUEST_HEADER, handle, label, labelSize, value, valueSize);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_ADD_REQUEST_HEADER;
+    command[1] = handle;
+    command[2] = labelSize;
+    command[3] = valueSize;
+    nn::os::detail::SetIpcStaticBuffer(&command[4], label, labelSize, 3);
+    nn::os::detail::SetIpcReadBuffer(&command[6], value, valueSize);
+    return Send(m_Session, command);
 }
 
 // 0x0046F7C4 | fefates:bytes [tier B]
@@ -124,10 +84,8 @@ nn::Result nn::http::ConnectionIpc::GetHeaderField(int handle, const char* label
     command[1] = handle;
     command[2] = labelSize;
     command[3] = valueSize;
-    command[4] = StaticBufferDescriptor(labelSize);
-    command[5] = reinterpret_cast<uptr>(label);
-    command[6] = WriteBufferDescriptor(valueSize);
-    command[7] = reinterpret_cast<uptr>(value);
+    nn::os::detail::SetIpcStaticBuffer(&command[4], label, labelSize, 3);
+    nn::os::detail::SetIpcWriteBuffer(&command[6], value, valueSize);
     nn::Result result = nn::svc::SendSyncRequest(m_Session);
     if (result.IsFailure()) {
         return result;
@@ -143,27 +101,39 @@ nn::Result nn::http::ConnectionIpc::SendPostDataRaw(int handle, const u8* data, 
     command[0] = COMMAND_SEND_POST_DATA_RAW;
     command[1] = handle;
     command[2] = size;
-    command[3] = ReadBufferDescriptor(size);
-    command[4] = reinterpret_cast<uptr>(data);
+    nn::os::detail::SetIpcReadBuffer(&command[3], data, size);
     return Send(m_Session, command);
 }
 
 // 0x0046F89C | mk7dlp:callseq-callee [tier A]
 nn::Result nn::http::ConnectionIpc::SetProxyDefault(int handle)
 {
-    return SendHandleCommand(m_Session, COMMAND_SET_PROXY_DEFAULT, handle);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_SET_PROXY_DEFAULT;
+    command[1] = handle;
+    return Send(m_Session, command);
 }
 
 // 0x0046F8CC (name after 3dbrew)
 nn::Result nn::http::ConnectionIpc::AddPostDataAscii(int handle, const char* label, size_t labelSize, const char* value, size_t valueSize)
 {
-    return SendLabelCommand(m_Session, COMMAND_ADD_POST_DATA_ASCII, handle, label, labelSize, value, valueSize);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_ADD_POST_DATA_ASCII;
+    command[1] = handle;
+    command[2] = labelSize;
+    command[3] = valueSize;
+    nn::os::detail::SetIpcStaticBuffer(&command[4], label, labelSize, 3);
+    nn::os::detail::SetIpcReadBuffer(&command[6], value, valueSize);
+    return Send(m_Session, command);
 }
 
 // 0x0046F92C | fefates:bytes [tier B]
 nn::Result nn::http::ConnectionIpc::CancelConnection(int handle)
 {
-    return SendHandleCommand(m_Session, COMMAND_CANCEL_CONNECTION, handle);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_CANCEL_CONNECTION;
+    command[1] = handle;
+    return Send(m_Session, command);
 }
 
 // 0x0046F95C | mk7dlp:callseq-callee [tier A]
@@ -172,9 +142,8 @@ nn::Result nn::http::ConnectionIpc::CreateConnection(const char* url, size_t url
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_CREATE_CONTEXT;
     command[1] = urlSize;
-    SetByte(&command[2], method);
-    command[4] = reinterpret_cast<uptr>(url);
-    command[3] = ReadBufferDescriptor(urlSize);
+    nn::os::detail::SetIpcParameter(&command[2], method);
+    nn::os::detail::SetIpcReadBuffer(&command[3], url, urlSize);
     nn::Result result = nn::svc::SendSyncRequest(m_Session);
     if (result.IsFailure()) {
         return result;
@@ -186,13 +155,23 @@ nn::Result nn::http::ConnectionIpc::CreateConnection(const char* url, size_t url
 // 0x0046F9B4 (name after 3dbrew)
 nn::Result nn::http::ConnectionIpc::AddPostDataBinary(int handle, const char* label, size_t labelSize, const u8* data, size_t dataSize)
 {
-    return SendLabelCommand(m_Session, COMMAND_ADD_POST_DATA_BINARY, handle, label, labelSize, data, dataSize);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_ADD_POST_DATA_BINARY;
+    command[1] = handle;
+    command[2] = labelSize;
+    command[3] = dataSize;
+    nn::os::detail::SetIpcStaticBuffer(&command[4], label, labelSize, 3);
+    nn::os::detail::SetIpcReadBuffer(&command[6], data, dataSize);
+    return Send(m_Session, command);
 }
 
 // 0x0046FA14 | fefates:bytes [tier B]
 nn::Result nn::http::ConnectionIpc::DestroyConnection(int handle)
 {
-    return SendHandleCommand(m_Session, COMMAND_CLOSE_CONTEXT, handle);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_CLOSE_CONTEXT;
+    command[1] = handle;
+    return Send(m_Session, command);
 }
 
 // 0x0046FA44 | fefates:bytes [tier B]
@@ -208,7 +187,10 @@ nn::Result nn::http::ConnectionIpc::SetInternalRootCA(int handle, u32 certId)
 // 0x0046FA78 | fefates:bytes [tier B]
 nn::Result nn::http::ConnectionIpc::StartConnectionAsync(int handle)
 {
-    return SendHandleCommand(m_Session, COMMAND_BEGIN_REQUEST_ASYNC, handle);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_BEGIN_REQUEST_ASYNC;
+    command[1] = handle;
+    return Send(m_Session, command);
 }
 
 // 0x0046FAA8 | fefates:bytes [tier B]
@@ -256,7 +238,7 @@ nn::Result nn::http::ConnectionIpc::SetLazyPostDataSetting(int handle, PostDataT
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SET_POST_DATA_TYPE;
     command[1] = handle;
-    SetByte(&command[2], type);
+    nn::os::detail::SetIpcParameter(&command[2], type);
     return Send(m_Session, command);
 }
 
@@ -264,18 +246,21 @@ nn::Result nn::http::ConnectionIpc::SetLazyPostDataSetting(int handle, PostDataT
 nn::Result nn::http::ConnectionIpc::InitializeGeneralSession(nn::Handle sharedMemory, size_t size)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_INITIALIZE;
     command[1] = size;
-    command[5] = sharedMemory.GetPrintableBits();
-    command[2] = DESCRIPTION_PROCESS_ID;
-    command[4] = DESCRIPTION_HANDLE_COPY;
+    nn::os::detail::SetIpcProcessId(&command[2]);
+    nn::os::detail::SetIpcCopyHandle(&command[4], sharedMemory, index);
     return Send(m_Session, command);
 }
 
 // 0x0046FBE0 | fefates:bytes [tier B]
 nn::Result nn::http::ConnectionIpc::NofityFinishSendPostData(int handle)
 {
-    return SendHandleCommand(m_Session, COMMAND_NOTIFY_FINISH_SEND_POST_DATA, handle);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_NOTIFY_FINISH_SEND_POST_DATA;
+    command[1] = handle;
+    return Send(m_Session, command);
 }
 
 // 0x0046FC10 | mk7dlp:callseq-callee [tier A]
@@ -284,7 +269,7 @@ nn::Result nn::http::ConnectionIpc::InitializeConnectionSession(int handle)
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_INITIALIZE_CONNECTION_SESSION;
     command[1] = handle;
-    command[2] = DESCRIPTION_PROCESS_ID;
+    nn::os::detail::SetIpcProcessId(&command[2]);
     return Send(m_Session, command);
 }
 
@@ -294,7 +279,7 @@ nn::Result nn::http::ConnectionIpc::SetLazyPostDataSettingWithSize(int handle, P
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SET_POST_DATA_TYPE_SIZE;
     command[1] = handle;
-    SetByte(&command[2], type);
+    nn::os::detail::SetIpcParameter(&command[2], type);
     command[3] = size;
     return Send(m_Session, command);
 }
@@ -306,8 +291,7 @@ nn::Result nn::http::ConnectionIpc::ReadBody(int handle, u8* pBuffer, size_t siz
     command[0] = COMMAND_RECEIVE_DATA;
     command[1] = handle;
     command[2] = size;
-    command[3] = WriteBufferDescriptor(size);
-    command[4] = reinterpret_cast<uptr>(pBuffer);
+    nn::os::detail::SetIpcWriteBuffer(&command[3], pBuffer, size);
     return Send(m_Session, command);
 }
 
@@ -318,8 +302,7 @@ nn::Result nn::http::ConnectionIpc::SetRootCA(int handle, const u8* cert, size_t
     command[0] = COMMAND_ADD_TRUSTED_ROOT_CA;
     command[1] = handle;
     command[2] = size;
-    command[3] = ReadBufferDescriptor(size);
-    command[4] = reinterpret_cast<uptr>(cert);
+    nn::os::detail::SetIpcReadBuffer(&command[3], cert, size);
     return Send(m_Session, command);
 }
 

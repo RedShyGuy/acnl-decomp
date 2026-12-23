@@ -30,8 +30,8 @@ public:
     SoundObjHaniwa(); // 0x00278108
     // 0x002781D8
     // 0x002781C8 (deleting dtor)
-    DECOMP_NOINLINE virtual ~SoundObjHaniwa();
-    virtual void Stop() override; // 0x00277E00 slot 0x0C
+    virtual ~SoundObjHaniwa();
+    virtual void Stop(); // 0x00277E00 slot 0x0C
 
     void Start(u32 kind, const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x00277254
     void StopDance(); // 0x0027728C
@@ -40,8 +40,8 @@ public:
     f32 UpdateDance(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x0027731C
     void Register(); // 0x002777F8
     void SetLevel(u8 level, u32 index); // 0x0027787C
-    DECOMP_NOINLINE bool ReadVariables(); // 0x00277984
-    DECOMP_NOINLINE f32 CalcPhase(); // 0x00277B6C
+    bool ReadVariables(); // 0x00277984
+    f32 CalcPhase(); // 0x00277B6C
     // the frames until the dance starts (-1: not known)
     s32 GetFramesToStart(); // 0x00277CE4
     void StartDance(bool isFree); // 0x00277EFC

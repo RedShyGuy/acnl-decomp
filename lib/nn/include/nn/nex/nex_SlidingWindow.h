@@ -18,7 +18,7 @@ class SlidingWindow : public ::nn::nex::RootObject
 {
 public:
     typedef LogicalClockTmpl<u16, s16> SequenceId;
-    typedef std::map<SequenceId, PacketOut*> PacketMap;
+    typedef qMap<SequenceId, PacketOut*> PacketMap;
 
     SlidingWindow(unsigned short windowSize, unsigned int maxPackets); // 0x0036E1AC | fefates:bytes [tier B]
     ~SlidingWindow(); // 0x0036E298 (name is ours)

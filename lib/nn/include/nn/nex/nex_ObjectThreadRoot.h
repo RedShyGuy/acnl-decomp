@@ -22,7 +22,7 @@ public:
     class ThreadData
     {
     public:
-        ThreadData() : m_pThread(nullptr), m_pStack(nullptr), m_IsJoined(false) {}
+        ThreadData() : m_pThread(NULL), m_pStack(NULL), m_IsJoined(false) {}
 
         nn::os::Thread* m_pThread; // 0x0
         u8* m_pStack;              // 0x4 (NewArray, aligned to 4 KB inside)

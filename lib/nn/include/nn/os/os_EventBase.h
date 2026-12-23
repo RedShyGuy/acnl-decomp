@@ -41,7 +41,7 @@ public:
     }
 
     // takes over handle (closes the one it had; the name is ours)
-    void AttachHandle(nn::Handle handle)
+    void AttachHandle(const nn::Handle& handle)
     {
         Close();
         mHandle = handle;

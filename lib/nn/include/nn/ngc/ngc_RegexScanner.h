@@ -72,7 +72,7 @@ public:
     int ScanRootVerticalBar(TokenIterator& token); // 0x003DC024 | fefates:bytes [tier B]
     int ScanBackslashDefault(TokenIterator& token); // 0x003DC064 | fefates:callgraph [tier C]
     int ScanBackslashNotSupported(TokenIterator& token); // 0x003DC098 (name is ours)
-    DECOMP_NOINLINE int ScanUnicodeHexadecimal(TokenIterator& token, int digitCount); // 0x003DC0A0 | fefates:bytes [tier B]
+    int ScanUnicodeHexadecimal(TokenIterator& token, int digitCount); // 0x003DC0A0 | fefates:bytes [tier B]
     int ScanRootOpenParenthesis(TokenIterator& token); // 0x003DC180 | fefates:bytes [tier B]
     int ScanRootCloseParenthesis(TokenIterator& token); // 0x003DC1C0 | fefates:bytes [tier B]
     int ScanRootOpenSqureBracket(TokenIterator& token); // 0x003DC200 | fefates:bytes [tier B]

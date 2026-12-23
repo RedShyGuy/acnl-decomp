@@ -47,14 +47,14 @@ public:
     ResourceGetSkeletal(); // 0x002FE20C
     virtual ~ResourceGetSkeletal(); // 0x002FE28C slot 0x00
     // 0x002FE250 (deleting dtor)
-    bool Create(const char* path) override; // 0x002FDC48 slot 0x08
-    void Destroy() override; // 0x002FDE2C slot 0x0C
-    void Update(const nn::math::MTX34& matrix) override; // 0x002FD090 slot 0x10
-    void UpdateFrames() override; // 0x002FD3DC slot 0x14
-    void AddToScene() override; // 0x002FD3D0 slot 0x18
+    bool Create(const char* path); // 0x002FDC48 slot 0x08
+    void Destroy(); // 0x002FDE2C slot 0x0C
+    void Update(const nn::math::MTX34& matrix); // 0x002FD090 slot 0x10
+    void UpdateFrames(); // 0x002FD3DC slot 0x14
+    void AddToScene(); // 0x002FD3D0 slot 0x18
     // the model into the second scene of g3d
     virtual void AddToSubScene(); // 0x002FDF18 slot 0x1C
-    g3d::Model* GetModel() override; // 0x002FDF24 slot 0x20
+    g3d::Model* GetModel(); // 0x002FDF24 slot 0x20
 
     // the skeletal animation of the kind (nothing for the current kind or a missing animation)
     void SetAnim(u32 kind); // 0x002FDEA8
@@ -85,7 +85,7 @@ public:
     bool m_IsUpdateAnims;              // 0x2D Update updates the animations
 };
 
-DECOMP_ALWAYS_INLINE void ResourceGetSkeletal::CreateModelAndSkeletalAnim()
+inline void ResourceGetSkeletal::CreateModelAndSkeletalAnim()
 {
     m_Model.Create(nw::gfx::res::ResSceneObject(m_pResourceLoader->GetGraphicsFile().GetModels(0)), &m_Allocator,
                    &m_Allocator, m_BufferOption, true, 1);

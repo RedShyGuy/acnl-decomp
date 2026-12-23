@@ -22,7 +22,7 @@ namespace {
 void SetTagProcessorImpl(Pane* pPane, TextBox::TagProcessor* pTagProcessor)
 {
     TextBox* pTextBox = DynamicCast<TextBox>(pPane);
-    if (pTextBox != nullptr) {
+    if (pTextBox != NULL) {
         pTextBox->SetTagProcessor(pTagProcessor);
     }
     for (Pane::PaneList::iterator it = pPane->m_ChildList.begin(); it != pPane->m_ChildList.end(); ++it) {
@@ -43,7 +43,7 @@ bool IsIncludeAnimationGroupList(GroupContainer* pGroupContainer, Pane* pTargetP
                 return true;
             }
             if (bDescendingBind) {
-                for (Pane* pParent = pTargetPane->m_pParent; pParent != nullptr; pParent = pParent->m_pParent) {
+                for (Pane* pParent = pTargetPane->m_pParent; pParent != NULL; pParent = pParent->m_pParent) {
                     if (pGroupPane == pParent) {
                         return true;
                     }
@@ -56,9 +56,9 @@ bool IsIncludeAnimationGroupList(GroupContainer* pGroupContainer, Pane* pTargetP
 } // namespace
 
 // 0x00976158 (name is ours)
-os::IAllocator* nw::lyt::Layout::s_pAllocator = nullptr;
+os::IAllocator* nw::lyt::Layout::s_pAllocator = NULL;
 // 0x0097615C (name is ours)
-os::IAllocator* nw::lyt::Layout::s_pDeviceMemoryAllocator = nullptr;
+os::IAllocator* nw::lyt::Layout::s_pDeviceMemoryAllocator = NULL;
 
 // 0x004B4AFC (name is ours)
 void Initialize(os::IAllocator* pAllocator, os::IAllocator* pDeviceAllocator)
@@ -104,7 +104,7 @@ void nw::lyt::Layout::FreeDeviceMemory(void* ptr)
 }
 
 // 0x001322C8 | nintendogs:bytes [tier A]
-nw::lyt::Layout::Layout() : m_pRootPane(nullptr), m_pGroupContainer(nullptr), m_LayoutSize(0.0f, 0.0f)
+nw::lyt::Layout::Layout() : m_pRootPane(NULL), m_pGroupContainer(NULL), m_LayoutSize(0.0f, 0.0f)
 {
 }
 
@@ -114,7 +114,7 @@ nw::lyt::Layout::~Layout()
 {
     DeleteObj(m_pGroupContainer);
 
-    if (m_pRootPane != nullptr && !m_pRootPane->IsUserAllocated()) {
+    if (m_pRootPane != NULL && !m_pRootPane->IsUserAllocated()) {
         DeleteObj(m_pRootPane);
     }
 
@@ -134,9 +134,9 @@ bool nw::lyt::Layout::Build(const void* lytResBuf, ResourceAccessor* pResAcsr)
 
     bool bReadRootGroup = false;
     int groupNestLevel = 0;
-    ResBlockSet resBlockSet = {nullptr, nullptr, nullptr, pResAcsr};
-    Pane* pParentPane = nullptr;
-    Pane* pLastPane = nullptr;
+    ResBlockSet resBlockSet = {NULL, NULL, NULL, pResAcsr};
+    Pane* pParentPane = NULL;
+    Pane* pLastPane = NULL;
 
     const void* dataPtr = reinterpret_cast<const void*>(reinterpret_cast<uptr>(lytResBuf) + pFileHead->headerSize);
     for (int i = 0; i < pFileHead->dataBlocks; ++i) {
@@ -161,11 +161,11 @@ bool nw::lyt::Layout::Build(const void* lytResBuf, ResourceAccessor* pResAcsr)
         case res::BLOCK_KIND_WINDOW:
         case res::BLOCK_KIND_BOUNDING: {
             Pane* pPane = BuildPaneObj(kind, dataPtr, resBlockSet);
-            if (pPane != nullptr) {
-                if (m_pRootPane == nullptr) {
+            if (pPane != NULL) {
+                if (m_pRootPane == NULL) {
                     m_pRootPane = pPane;
                 }
-                if (pParentPane != nullptr) {
+                if (pParentPane != NULL) {
                     pParentPane->AppendChild(pPane);
                 }
                 pLastPane = pPane;
@@ -186,9 +186,9 @@ bool nw::lyt::Layout::Build(const void* lytResBuf, ResourceAccessor* pResAcsr)
             if (!bReadRootGroup) {
                 bReadRootGroup = true;
                 m_pGroupContainer = NewObj<GroupContainer>();
-            } else if (m_pGroupContainer != nullptr && groupNestLevel == 1) {
+            } else if (m_pGroupContainer != NULL && groupNestLevel == 1) {
                 Group* pGroup = NewObj<Group>(static_cast<const res::Group*>(dataPtr), m_pRootPane);
-                if (pGroup != nullptr) {
+                if (pGroup != NULL) {
                     m_pGroupContainer->AppendGroup(pGroup);
                 }
             }
@@ -209,7 +209,7 @@ bool nw::lyt::Layout::Build(const void* lytResBuf, ResourceAccessor* pResAcsr)
 AnimTransform* nw::lyt::Layout::CreateAnimTransform()
 {
     AnimTransformBasic* pAnimTrans = NewObj<AnimTransformBasic>();
-    if (pAnimTrans != nullptr) {
+    if (pAnimTrans != NULL) {
         m_AnimTransList.PushBack(pAnimTrans);
     }
     return pAnimTrans;
@@ -226,11 +226,11 @@ AnimTransform* nw::lyt::Layout::CreateAnimTransform(const void* animResBuf, Reso
 AnimTransform* nw::lyt::Layout::CreateAnimTransform(const AnimResource& animRes, ResourceAccessor* pResAcsr)
 {
     const res::AnimationBlock* pAnimBlock = animRes.GetResourceBlock();
-    if (pAnimBlock == nullptr) {
-        return nullptr;
+    if (pAnimBlock == NULL) {
+        return NULL;
     }
     AnimTransform* pAnimTrans = CreateAnimTransform();
-    if (pAnimTrans != nullptr) {
+    if (pAnimTrans != NULL) {
         pAnimTrans->SetResource(pAnimBlock, pResAcsr);
     }
     return pAnimTrans;
@@ -246,7 +246,7 @@ void nw::lyt::Layout::DeleteAnimTransform(AnimTransform* pAnimTrans)
 // 0x004BA200 slot 0x1C | nintendogs:bytes
 void nw::lyt::Layout::BindAnimation(AnimTransform* pAnimTrans)
 {
-    if (m_pRootPane != nullptr) {
+    if (m_pRootPane != NULL) {
         m_pRootPane->BindAnimation(pAnimTrans, true, false);
     }
 }
@@ -254,7 +254,7 @@ void nw::lyt::Layout::BindAnimation(AnimTransform* pAnimTrans)
 // 0x004BA224 slot 0x20 | nintendogs:bytes
 void nw::lyt::Layout::UnbindAnimation(AnimTransform* pAnimTrans)
 {
-    if (m_pRootPane != nullptr) {
+    if (m_pRootPane != NULL) {
         m_pRootPane->UnbindAnimation(pAnimTrans, true);
     }
 }
@@ -262,20 +262,20 @@ void nw::lyt::Layout::UnbindAnimation(AnimTransform* pAnimTrans)
 // 0x00137B18 slot 0x24
 void nw::lyt::Layout::UnbindAllAnimation()
 {
-    UnbindAnimation(nullptr);
+    UnbindAnimation(NULL);
 }
 
 // 0x004BA29C slot 0x28 (name is ours)
 bool nw::lyt::Layout::BindAnimationAuto(const AnimResource& animRes, ResourceAccessor* pResAcsr)
 {
-    if (m_pRootPane == nullptr) {
+    if (m_pRootPane == NULL) {
         return false;
     }
-    if (animRes.GetResourceBlock() == nullptr) {
+    if (animRes.GetResourceBlock() == NULL) {
         return false;
     }
     AnimTransform* pAnimTrans = CreateAnimTransform();
-    if (pAnimTrans == nullptr) {
+    if (pAnimTrans == NULL) {
         return false;
     }
 
@@ -290,7 +290,7 @@ bool nw::lyt::Layout::BindAnimationAuto(const AnimResource& animRes, ResourceAcc
         const res::AnimationGroupRef* groupRefs = animRes.GetGroupArray();
         for (int grpIdx = 0; grpIdx < bindGroupNum; ++grpIdx) {
             Group* pGroup = GetGroupContainer()->FindGroupByName(groupRefs[grpIdx].name);
-            if (pGroup == nullptr) {
+            if (pGroup == NULL) {
                 bResult = false;
                 continue;
             }
@@ -299,7 +299,7 @@ bool nw::lyt::Layout::BindAnimationAuto(const AnimResource& animRes, ResourceAcc
         pAnimTrans->SetResource(animRes.GetResourceBlock(), pResAcsr, animNum);
         for (int grpIdx = 0; grpIdx < bindGroupNum; ++grpIdx) {
             Group* pGroup = GetGroupContainer()->FindGroupByName(groupRefs[grpIdx].name);
-            if (pGroup != nullptr) {
+            if (pGroup != NULL) {
                 lyt::BindAnimation(pGroup, pAnimTrans, animRes.IsDescendingBind(), true);
             }
         }
@@ -311,7 +311,7 @@ bool nw::lyt::Layout::BindAnimationAuto(const AnimResource& animRes, ResourceAcc
         const res::AnimationShareInfo* animShareInfoAry = animRes.GetAnimationShareInfoArray();
         for (int i = 0; i < animShareInfoNum; ++i) {
             Pane* pSrcPane = m_pRootPane->FindPaneByName(animShareInfoAry[i].srcPaneName, true);
-            if (pSrcPane == nullptr) {
+            if (pSrcPane == NULL) {
                 bResult = false;
                 continue;
             }
@@ -320,7 +320,7 @@ bool nw::lyt::Layout::BindAnimationAuto(const AnimResource& animRes, ResourceAcc
                 continue;
             }
             Group* pGroup = GetGroupContainer()->FindGroupByName(animShareInfoAry[i].targetGroupName);
-            if (pGroup == nullptr) {
+            if (pGroup == NULL) {
                 bResult = false;
                 continue;
             }
@@ -344,7 +344,7 @@ bool nw::lyt::Layout::BindAnimationAuto(const AnimResource& animRes, ResourceAcc
 // 0x004BA5D0 slot 0x2C (name is ours)
 void nw::lyt::Layout::SetAnimationEnable(AnimTransform* pAnimTrans, bool bEnable)
 {
-    if (m_pRootPane != nullptr) {
+    if (m_pRootPane != NULL) {
         m_pRootPane->SetAnimationEnable(pAnimTrans, bEnable, true);
     }
 }
@@ -352,7 +352,7 @@ void nw::lyt::Layout::SetAnimationEnable(AnimTransform* pAnimTrans, bool bEnable
 // 0x004BAA38 slot 0x30 (name is ours)
 void nw::lyt::Layout::Animate(u32 option)
 {
-    if (m_pRootPane != nullptr) {
+    if (m_pRootPane != NULL) {
         m_pRootPane->Animate(option);
     }
 }
@@ -360,7 +360,7 @@ void nw::lyt::Layout::Animate(u32 option)
 // 0x004BA1C0 slot 0x34
 void nw::lyt::Layout::CalculateMtx(const DrawInfo& drawInfo)
 {
-    if (m_pRootPane != nullptr) {
+    if (m_pRootPane != NULL) {
         m_pRootPane->CalculateMtx(drawInfo);
     }
 }
@@ -368,7 +368,7 @@ void nw::lyt::Layout::CalculateMtx(const DrawInfo& drawInfo)
 // 0x004BA730 slot 0x38 (name is ours)
 void nw::lyt::Layout::Draw(DrawInfo& drawInfo)
 {
-    if (m_pRootPane == nullptr || drawInfo.m_pGraphicsResource == nullptr) {
+    if (m_pRootPane == NULL || drawInfo.m_pGraphicsResource == NULL) {
         return;
     }
     GraphicsResource& graphicsResource = *drawInfo.m_pGraphicsResource;
@@ -378,7 +378,7 @@ void nw::lyt::Layout::Draw(DrawInfo& drawInfo)
     drawInfo.m_pLayout = this;
     m_pRootPane->Draw(drawInfo);
     GraphicsResource::FinalizeGraphics();
-    drawInfo.m_pLayout = nullptr;
+    drawInfo.m_pLayout = NULL;
 }
 
 // 0x004B7118 slot 0x3C (name is ours)
@@ -402,7 +402,7 @@ Pane* nw::lyt::Layout::BuildPaneObj(s32 kind, const void* dataPtr, const ResBloc
     case res::BLOCK_KIND_BOUNDING:
         return NewObj<Bounding>(static_cast<const res::Bounding*>(dataPtr), resBlockSet);
     default:
-        return nullptr;
+        return NULL;
     }
 }
 

@@ -2,7 +2,7 @@
 #include "nn/gx/detail/gx_Framebuffer.h"
 #include "nn/gxlow/CTR/CTR_Api.h"
 #include "nn/gx/gx_Api.h"
-#include <cstring>
+#include <string.h>
 
 // The texture objects of the GL functions (glGenTextures / glBindTexture / glDeleteTextures) and the
 // texture manager.
@@ -48,7 +48,7 @@ inline u32 GetBucket(GLuint name)
 inline TextureObject* FindTexture(GLuint name)
 {
     TextureObject* p = s_TextureManager.m_pTables->m_pTextures[GetBucket(name)];
-    while (p != nullptr && p->m_Name != name) {
+    while (p != NULL && p->m_Name != name) {
         p = p->m_pNext;
     }
     return p;
@@ -56,14 +56,14 @@ inline TextureObject* FindTexture(GLuint name)
 
 inline void* AllocateObject(GLsizei size)
 {
-    GxAllocateFunction pAllocate = s_Allocator.m_pAllocate;
-    return pAllocate != nullptr ? pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, size) : nullptr;
+    GxAllocateFunction pAllocate = s_pAllocate;
+    return pAllocate != NULL ? pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, size) : NULL;
 }
 
 inline void FreeObject(void* p)
 {
-    if (s_Allocator.m_pFree != nullptr) {
-        s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, p);
+    if (s_pFree != NULL) {
+        s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, p);
     }
 }
 
@@ -91,7 +91,7 @@ inline void InitializeParameters(TextureParameters* pParameters)
 inline TextureCollection* CreateCollection(GLuint name)
 {
     TextureCollection* p = static_cast<TextureCollection*>(AllocateObject(sizeof(TextureCollection)));
-    if (p != nullptr) {
+    if (p != NULL) {
         memset(p, 0, sizeof(TextureCollection));
         p->m_Name = name;
     }
@@ -101,7 +101,7 @@ inline TextureCollection* CreateCollection(GLuint name)
 inline TextureLut* CreateLut(GLuint name)
 {
     TextureLut* p = static_cast<TextureLut*>(AllocateObject(sizeof(TextureLut)));
-    if (p != nullptr) {
+    if (p != NULL) {
         memset(p, 0, sizeof(TextureLut));
         p->m_DirtyBuffers = 0xFFFFFFFF;
         p->m_Name = name;
@@ -120,7 +120,7 @@ inline void ReleaseTextureSurface(TextureParameters* pParameters, Surface* pSurf
 inline TextureCollection* GetCollection()
 {
     TextureTables* pTables = s_TextureManager.m_pTables;
-    return pTables->m_pBoundCollection != nullptr ? static_cast<TextureCollection*>(pTables->m_pBoundCollection->m_pData)
+    return pTables->m_pBoundCollection != NULL ? static_cast<TextureCollection*>(pTables->m_pBoundCollection->m_pData)
                                                   : pTables->m_pDefaultCollection;
 }
 
@@ -128,7 +128,7 @@ inline TextureCollection* GetCollection()
 inline TextureObject* GetTextureObject(GLuint name, u32 kind)
 {
     TextureObject* pObject = FindTexture(name);
-    if (pObject == nullptr) {
+    if (pObject == NULL) {
         pObject = static_cast<TextureObject*>(AllocateObject(sizeof(TextureObject)));
         void* pData;
         switch (kind) {
@@ -148,9 +148,9 @@ inline TextureObject* GetTextureObject(GLuint name, u32 kind)
         pObject->m_pData = pData;
         pObject->m_Kind = kind;
         pObject->m_Name = name;
-        pObject->m_pNext = nullptr;
+        pObject->m_pNext = NULL;
         InsertTexture(pObject, name);
-    } else if (pObject->m_pData == nullptr) {
+    } else if (pObject->m_pData == NULL) {
         switch (kind) {
         case KIND_2D:
             pObject->m_pData = CreateTexture2D(name);
@@ -178,8 +178,8 @@ namespace detail {
 Texture2D* CreateTexture2D(GLuint name)
 {
     Texture2D* p = static_cast<Texture2D*>(AllocateObject(sizeof(Texture2D)));
-    if (p == nullptr) {
-        return nullptr;
+    if (p == NULL) {
+        return NULL;
     }
     memset(p, 0, sizeof(Texture2D));
     InitializeParameters(&p->m_Parameters);
@@ -191,8 +191,8 @@ Texture2D* CreateTexture2D(GLuint name)
 TextureCube* CreateTextureCube(GLuint name)
 {
     TextureCube* p = static_cast<TextureCube*>(AllocateObject(sizeof(TextureCube)));
-    if (p == nullptr) {
-        return nullptr;
+    if (p == NULL) {
+        return NULL;
     }
     memset(p, 0, sizeof(TextureCube));
     InitializeParameters(&p->m_Parameters);
@@ -207,7 +207,7 @@ void InsertTexture(TextureObject* pObject, GLuint name)
 {
     TextureObject** ppBucket = &s_TextureManager.m_pTables->m_pTextures[GetBucket(name)];
     TextureObject* pHead = *ppBucket;
-    if (pHead == nullptr) {
+    if (pHead == NULL) {
         *ppBucket = pObject;
         return;
     }
@@ -218,7 +218,7 @@ void InsertTexture(TextureObject* pObject, GLuint name)
     }
     TextureObject* pPrev = pHead;
     TextureObject* p = pHead->m_pNext;
-    while (p != nullptr && p->m_Name <= name) {
+    while (p != NULL && p->m_Name <= name) {
         pPrev = p;
         p = p->m_pNext;
     }
@@ -242,29 +242,29 @@ int __tx_initializeTexManager(void* pMemory)
     TextureTables* pTables = s_TextureManager.m_pTables;
     pTables->m_pDefaultCollection = pCollection;
     Texture2D* p2d = pTables->m_pDefault2d;
-    if (p2d != nullptr && pTables->m_pDefaultCube != nullptr && pCollection != nullptr) {
+    if (p2d != NULL && pTables->m_pDefaultCube != NULL && pCollection != NULL) {
         result = 0;
     } else {
         // what could be created is freed again
-        if (p2d != nullptr) {
+        if (p2d != NULL) {
             ReleaseTextureSurface(&p2d->m_Parameters, &p2d->m_Surface);
             FreeObject(p2d);
         }
         TextureCube* pCube = s_TextureManager.m_pTables->m_pDefaultCube;
-        if (pCube != nullptr) {
+        if (pCube != NULL) {
             for (u32 i = 0; i < CUBE_FACE_COUNT; i++) {
                 ReleaseTextureSurface(&pCube->m_Parameters, &pCube->m_Faces[i]);
             }
             FreeObject(pCube);
         }
-        if (s_TextureManager.m_pTables->m_pDefaultCollection != nullptr) {
-            if (s_Allocator.m_pFree == nullptr) {
+        if (s_TextureManager.m_pTables->m_pDefaultCollection != NULL) {
+            if (s_pFree == NULL) {
                 goto end;
             }
-            s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, s_TextureManager.m_pTables->m_pDefaultCollection);
+            s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, s_TextureManager.m_pTables->m_pDefaultCollection);
         }
-        if (s_Allocator.m_pFree != nullptr) {
-            s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, s_TextureManager.m_pTables);
+        if (s_pFree != NULL) {
+            s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, s_TextureManager.m_pTables);
         }
     }
 end:
@@ -279,18 +279,18 @@ extern "C" void glGenTextures(GLsizei n, GLuint* pNames)
 {
     for (GLsizei i = 0; i < n; i++) {
         TextureObject* pObject = static_cast<TextureObject*>(AllocateObject(sizeof(TextureObject)));
-        pObject->m_pData = nullptr;
+        pObject->m_pData = NULL;
         pObject->m_Kind = 0;
         pObject->m_Name = 0;
-        pObject->m_pNext = nullptr;
+        pObject->m_pNext = NULL;
         GLuint name = s_TextureManager.m_NextName;
         for (;;) {
             TextureObject** ppBucket = &s_TextureManager.m_pTables->m_pTextures[GetBucket(name)];
             TextureObject* pHead = *ppBucket;
-            if (pHead == nullptr) {
+            if (pHead == NULL) {
                 pNames[i] = name;
                 pObject->m_Name = name;
-                pObject->m_pNext = nullptr;
+                pObject->m_pNext = NULL;
                 *ppBucket = pObject;
                 break;
             }
@@ -308,7 +308,7 @@ extern "C" void glGenTextures(GLsizei n, GLuint* pNames)
             TextureObject* pPrev = pHead;
             TextureObject* p = pHead->m_pNext;
             bool isTaken = false;
-            for (; p != nullptr; pPrev = p, p = p->m_pNext) {
+            for (; p != NULL; pPrev = p, p = p->m_pNext) {
                 if (p->m_Name == name) {
                     isTaken = true;
                     break;
@@ -335,7 +335,7 @@ extern "C" void glGenTextures(GLsizei n, GLuint* pNames)
 extern "C" void glBindTexture(GLenum target, GLuint texture)
 {
     GlState* pState = s_pGlState;
-    TextureObject* pObject = nullptr;
+    TextureObject* pObject = NULL;
     if (target == TARGET_TEXTURE_2D) {
         s32 unit = pState->m_ActiveTextureUnit;
         if (pState->m_Texture2dNames[unit] == texture) {
@@ -375,7 +375,7 @@ extern "C" void glBindTexture(GLenum target, GLuint texture)
             GLuint name = pCollection->m_LutNames[i];
             if (pState->m_LutNames[i] != name) {
                 pState->m_LutNames[i] = name;
-                pTables->m_pBoundLuts[i] = name != 0 ? FindTexture(name) : nullptr;
+                pTables->m_pBoundLuts[i] = name != 0 ? FindTexture(name) : NULL;
                 isLutChanged = true;
             }
         }
@@ -390,9 +390,9 @@ extern "C" void glBindTexture(GLenum target, GLuint texture)
                 continue;
             }
             pState->m_Texture2dNames[unit] = name2d;
-            pTables->m_pBound2d[unit] = name2d != 0 ? FindTexture(name2d) : nullptr;
+            pTables->m_pBound2d[unit] = name2d != 0 ? FindTexture(name2d) : NULL;
             pState->m_TextureCubeNames[unit] = nameCube;
-            pTables->m_pBoundCube[unit] = nameCube != 0 ? FindTexture(nameCube) : nullptr;
+            pTables->m_pBoundCube[unit] = nameCube != 0 ? FindTexture(nameCube) : NULL;
             SetDirtyBit(pState, unit + DIRTY_BIT_TEXTURE_UNIT_0);
         }
         pState->m_TextureCollectionName = texture;
@@ -429,23 +429,23 @@ extern "C" void glDeleteTextures(GLsizei n, const GLuint* pNames)
             continue;
         }
         TextureTables* pTables = s_TextureManager.m_pTables;
-        TextureObject* pPrev = nullptr;
+        TextureObject* pPrev = NULL;
         TextureObject* pObject = pTables->m_pTextures[GetBucket(name)];
-        while (pObject != nullptr && name > pObject->m_Name) {
+        while (pObject != NULL && name > pObject->m_Name) {
             pPrev = pObject;
             pObject = pObject->m_pNext;
         }
-        if (pObject == nullptr || pObject->m_Name != name) {
+        if (pObject == NULL || pObject->m_Name != name) {
             continue;
         }
-        if (pObject->m_pData != nullptr) {
+        if (pObject->m_pData != NULL) {
             switch (pObject->m_Kind) {
             case KIND_2D: {
                 for (u32 unit = 0; unit < TEXTURE_UNIT_COUNT; unit++) {
                     if (pState->m_Texture2dNames[unit] == pNames[i]) {
                         pState->m_Texture2dNames[unit] = 0;
                         GetCollection()->m_2dNames[unit] = 0;
-                        pTables->m_pBound2d[unit] = nullptr;
+                        pTables->m_pBound2d[unit] = NULL;
                         if (pState->m_IsTexture2dEnabled[unit]) {
                             pState->m_DirtyFlags |= 1 << (unit + DIRTY_BIT_TEXTURE_UNIT_0);
                         }
@@ -454,7 +454,7 @@ extern "C" void glDeleteTextures(GLsizei n, const GLuint* pNames)
                 Texture2D* p2d = static_cast<Texture2D*>(pObject->m_pData);
                 ReleaseTextureSurface(&p2d->m_Parameters, &p2d->m_Surface);
                 FreeObject(p2d);
-                pObject->m_pData = nullptr;
+                pObject->m_pData = NULL;
                 break;
             }
             case KIND_CUBE: {
@@ -462,7 +462,7 @@ extern "C" void glDeleteTextures(GLsizei n, const GLuint* pNames)
                     if (pState->m_TextureCubeNames[unit] == pNames[i]) {
                         pState->m_TextureCubeNames[unit] = 0;
                         GetCollection()->m_CubeNames[unit] = 0;
-                        pTables->m_pBoundCube[unit] = nullptr;
+                        pTables->m_pBoundCube[unit] = NULL;
                         if (pState->m_IsTextureCubeEnabled[unit]) {
                             pState->m_DirtyFlags |= 1 << (unit + DIRTY_BIT_TEXTURE_UNIT_0);
                         }
@@ -473,7 +473,7 @@ extern "C" void glDeleteTextures(GLsizei n, const GLuint* pNames)
                     ReleaseTextureSurface(&pCube->m_Parameters, &pCube->m_Faces[face]);
                 }
                 FreeObject(pCube);
-                pObject->m_pData = nullptr;
+                pObject->m_pData = NULL;
                 break;
             }
             case KIND_COLLECTION:
@@ -482,14 +482,14 @@ extern "C" void glDeleteTextures(GLsizei n, const GLuint* pNames)
                     continue;
                 }
                 FreeObject(pObject->m_pData);
-                pObject->m_pData = nullptr;
+                pObject->m_pData = NULL;
                 break;
             case KIND_LUT: {
                 for (u32 j = 0; j < LUT_COUNT; j++) {
                     if (pState->m_LutNames[j] == pNames[i]) {
                         pState->m_LutNames[j] = 0;
                         GetCollection()->m_LutNames[j] = 0;
-                        pTables->m_pBoundLuts[j] = nullptr;
+                        pTables->m_pBoundLuts[j] = NULL;
                     }
                 }
                 for (u32 j = 0; j < 33; j++) {
@@ -501,19 +501,19 @@ extern "C" void glDeleteTextures(GLsizei n, const GLuint* pNames)
                 }
                 TextureLut* pLut = static_cast<TextureLut*>(pObject->m_pData);
                 for (u32 j = 0; j < 5; j++) {
-                    if (pLut->m_pBuffers[j] != nullptr && s_Allocator.m_pFree != nullptr) {
-                        s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, pLut->m_pBuffers[j]);
+                    if (pLut->m_pBuffers[j] != NULL && s_pFree != NULL) {
+                        s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, pLut->m_pBuffers[j]);
                     }
                 }
-                if (pLut->m_pBuffers[5] != nullptr) {
-                    if (s_Allocator.m_pFree == nullptr) {
+                if (pLut->m_pBuffers[5] != NULL) {
+                    if (s_pFree == NULL) {
                         goto lutFreed;
                     }
-                    s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, pLut->m_pBuffers[5]);
+                    s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, pLut->m_pBuffers[5]);
                 }
                 FreeObject(pLut);
             lutFreed:
-                pObject->m_pData = nullptr;
+                pObject->m_pData = NULL;
                 break;
             }
             default:
@@ -523,7 +523,7 @@ extern "C" void glDeleteTextures(GLsizei n, const GLuint* pNames)
         if (pNames[i] < s_TextureManager.m_NextName) {
             s_TextureManager.m_NextName = pNames[i];
         }
-        if (pPrev != nullptr) {
+        if (pPrev != NULL) {
             pPrev->m_pNext = pObject->m_pNext;
         } else {
             s_TextureManager.m_pTables->m_pTextures[GetBucket(pNames[i])] = s_TextureManager.m_pTables->m_pTextures[GetBucket(pNames[i])]->m_pNext;
@@ -769,7 +769,7 @@ const u32 CLIP_TOP = 1 << 3;
 
 // a native format becomes the format of its data (its data is in the order of the GPU already)
 // 0x007C40BC (name is ours)
-DECOMP_NOINLINE void ConvertNativeFormat(GLenum format, GLenum* pFormat, bool* pIsNative)
+void ConvertNativeFormat(GLenum format, GLenum* pFormat, bool* pIsNative)
 {
     *pIsNative = true;
     switch (static_cast<u16>(format)) {
@@ -917,7 +917,7 @@ inline void GenerateMipmaps(Surface* pSurface)
 // the image of glTexImage2D / glCompressedTexImage2D goes into the surface (new memory if the
 // surface does not fit; the pixels are converted and tiled unless native, then go to VRAM)
 // 0x007C4214 (name is ours)
-DECOMP_NOINLINE void UploadImage(TextureParameters* pParameters, Surface* pSurface, s32 levelCount, GLsizei width, GLsizei height, GLenum format,
+void UploadImage(TextureParameters* pParameters, Surface* pSurface, s32 levelCount, GLsizei width, GLsizei height, GLenum format,
                  GLenum type, const GLvoid* pPixels, u32 imageSize, bool isNative, u32 location)
 {
     bool isReady = false;
@@ -936,7 +936,7 @@ DECOMP_NOINLINE void UploadImage(TextureParameters* pParameters, Surface* pSurfa
             return;
         }
     }
-    if (pPixels != nullptr) {
+    if (pPixels != NULL) {
         // with generated mipmaps only the first level comes from the caller
         s32 uploadLevelCount = levelCount;
         u32 size = pSurface->m_Size;
@@ -1072,7 +1072,7 @@ DECOMP_NOINLINE void UploadImage(TextureParameters* pParameters, Surface* pSurfa
 // the image of glCopyTexImage2D comes from the current framebuffer (its color or depth buffer) by a
 // texture copy; the rectangle is cut to the framebuffer
 // 0x007C3CB4 (name is ours)
-DECOMP_NOINLINE void CopyImage(TextureParameters* pParameters, Surface* pSurface, s32 levelCount, GLenum internalformat, GLint x, GLint y,
+void CopyImage(TextureParameters* pParameters, Surface* pSurface, s32 levelCount, GLenum internalformat, GLint x, GLint y,
                GLsizei width, GLsizei height, u32 location)
 {
     GlState* pState = s_pGlState;
@@ -1203,10 +1203,10 @@ extern "C" void glTexImage2D(GLenum target, GLint level, GLint internalformat, G
     u32 location = target & 0xFFFF0000;
     GLenum face = target & 0xFFFF;
     if ((location & 0xFF000000) == 0) {
-        location |= pPixels != nullptr ? 0x1000000 : 0x2000000;
+        location |= pPixels != NULL ? 0x1000000 : 0x2000000;
     }
     if ((location & 0xFF0000) == 0) {
-        location |= pPixels != nullptr ? MEMORY_AREA_MAIN : MEMORY_AREA_VRAM_B;
+        location |= pPixels != NULL ? MEMORY_AREA_MAIN : MEMORY_AREA_VRAM_B;
     }
     switch (face) {
     case TARGET_TEXTURE_2D: {
@@ -1325,10 +1325,10 @@ TextureLut* __tx_getBoundTextureLut(u32 index)
 {
     if (index < LUT_COUNT) {
         TextureObject* p = s_TextureManager.m_pTables->m_pBoundLuts[index];
-        if (p != nullptr) {
+        if (p != NULL) {
             return static_cast<TextureLut*>(p->m_pData);
         }
     }
-    return nullptr;
+    return NULL;
 }
 } // extern "C"

@@ -14,9 +14,9 @@ public:
     // 0x00247E84
     // 0x00247E74 (deleting dtor)
     virtual ~SoundTv04Song();
-    virtual void Start() override; // 0x00247CD8 slot 0x08
-    virtual void OnLoaded() override; // 0x00247E64 slot 0x0C
-    virtual void UpdateProgram(s32 frame) override; // 0x00247D54 slot 0x10
+    virtual void Start(); // 0x00247CD8 slot 0x08
+    virtual void OnLoaded(); // 0x00247E64 slot 0x0C
+    virtual void UpdateProgram(s32 frame); // 0x00247D54 slot 0x10
 
     s16 m_Verse;   // 0xE2 the sequence variable 0 of the music (1..4)
     s32 m_Variant; // 0xE4 the two takes of each verse by turns

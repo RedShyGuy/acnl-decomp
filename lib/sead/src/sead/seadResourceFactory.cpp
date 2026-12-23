@@ -6,10 +6,10 @@ namespace sead {
 sead::ResourceFactory::~ResourceFactory()
 {
     ResourceMgr* mgr = ResourceMgr::s_pInstance;
-    if (mgr != nullptr) {
+    if (mgr != NULL) {
         mgr->unregisterFactory(this);
         if (mgr->mDefaultFactory == this) {
-            mgr->setDefaultFactory(nullptr);
+            mgr->setDefaultFactory(NULL);
         }
     }
 }

@@ -26,7 +26,7 @@ class SkeletalModel;
 
 namespace fgobj {
 // the texture of the model of an item (libgarden; the enumerators after its names)
-enum TextureID : u8
+enum TextureID
 {
     TEXTURE_ID_DEFAULT,
     TEXTURE_ID_T_FG_OUTSIDE,     // the model "setting_t_outside" of the Proc
@@ -49,7 +49,7 @@ extern const ModelInfo s_ModelInfos[];
 // the name of the model of an item (models out of range: the first outdoor model)
 const char* GetModelName(const item::ModelID& modelID, bool isOutside); // 0x0053678C
 // the texture of the model of an item (inline; the name is ours)
-DECOMP_EMIT_COPY inline TextureID GetTextureID(const item::ParamItemEntry* entry, bool isOutside) // 0x007492E4
+inline TextureID GetTextureID(const item::ParamItemEntry* entry, bool isOutside) // 0x007492E4
 {
     u32 id = entry->modelID;
     if (id >= item::MODEL_ID_COUNT) {
@@ -113,7 +113,7 @@ public:
     virtual ~ObjectBase(); // 0x00591BA0 slot 0x00
     // 0x00591B70 (deleting dtor)
     // the object goes in front of other when its sort key is not larger
-    bool IsBefore(const ::ssys::st::ListNode* other) const override; // 0x005908B0 slot 0x08
+    bool IsBefore(const ::ssys::st::ListNode* other) const; // 0x005908B0 slot 0x08
     virtual bool vf_0x10(); // 0x00590428 slot 0x10
     // stops the effect, unregisters from ModuleFtr and gives the heap back to the pool of the heaps (s_SmallHeaps /
     // s_LargeHeaps)
@@ -135,9 +135,9 @@ public:
     // the position on the curve of the world and the matrix of the model (yOffset is added to the height)
     void UpdateMatrix(bool isCurvedFromCamera, f32 yOffset); // 0x005916FC
     // the sort key: z, the model and the material byte and the bits SORT_KEY_*
-    DECOMP_NOINLINE void SetSortKey(s32 z, s32 model, s32 material, bool ownMaterial, bool bit25, bool noBit26, bool useTextureSetting); // 0x005908C8
+    void SetSortKey(s32 z, s32 model, s32 material, bool ownMaterial, bool bit25, bool noBit26, bool useTextureSetting); // 0x005908C8
     // m_BlockHandle for the unit (or none)
-    DECOMP_NOINLINE void UpdateBlockHandle(bool enable); // 0x00590720
+    void UpdateBlockHandle(bool enable); // 0x00590720
     // the flags of the kind of field object
     void InitializeFlags(); // 0x00590304
     // the shadow of the field object or item

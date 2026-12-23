@@ -27,7 +27,7 @@ struct BitFlag4
         }
     }
 
-    DECOMP_NOINLINE void Set(u32 bit, bool on); // 0x00814C80
+    void Set(u32 bit, bool on); // 0x00814C80
 
     u8 m_Bits; // 0x0
 };

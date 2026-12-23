@@ -37,7 +37,7 @@ public:
     // (inline) the derivation, by default s_DefaultKeyDerivation
     static KeyDerivation* GetKeyDerivation()
     {
-        if (s_pKeyDerivation == nullptr) {
+        if (s_pKeyDerivation == NULL) {
             s_pKeyDerivation = &s_DefaultKeyDerivation;
         }
         return s_pKeyDerivation;

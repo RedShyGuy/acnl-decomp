@@ -1,7 +1,7 @@
 #include "lyt/dTextAreaMail.h"
 
-#include <cstdio>
-#include <cstring>
+#include <stdio.h>
+#include <string.h>
 
 #include "Sv/dSvMail.h"
 #include "lyt/dAnmObject.h"

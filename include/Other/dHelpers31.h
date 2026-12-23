@@ -79,7 +79,7 @@ extern nn::fnd::DateTimeParameters g_UnknownA84378;
 void Func31055C(); // 0x0031055C
 
 namespace netgame {
-enum PlayerNo : u8;
+enum PlayerNo;
 } // namespace netgame
 // (no caller in code.bin) four bytes: the name of the item and two values
 struct ItemBytes {
@@ -127,7 +127,7 @@ void Func30C798(u8* counter, SvNpc* npc, SvPlayer* player); // 0x0030C798
 void Func30CCD0(SvNpc* npc, s32 days, bool flag); // 0x0030CCD0 (Thumb)
 class SvMail;
 // the kinds of the letters of Func30D044, after the files "Mail_<personality>_<suffix>" (names are ours)
-enum NpcLetterKind : u8 {
+enum NpcLetterKind {
     NPC_LETTER_Q03 = 0,
     NPC_LETTER_Q04 = 1,
     NPC_LETTER_Q08 = 2,

@@ -6,7 +6,7 @@
 
 namespace {
 // (inline in the original) the size of a snowball as a byte: minus 0.5, clamped to 0..0.75, scaled to 0..255
-DECOMP_ALWAYS_INLINE u8 ToSnowBallSize(f32 size)
+inline u8 ToSnowBallSize(f32 size)
 {
     const f32 MIN_SIZE = 0.5f;
     const f32 RANGE = 0.75f;

@@ -43,7 +43,7 @@ nn::Result nn::pia::transport::TransportAnalyzer::CreateInstance()
     if (!IsInSetupMode()) {
         return common::RESULT_INVALID_STATE;
     }
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return common::RESULT_ALREADY_EXISTS;
     }
     s_pInstance = new TransportAnalyzer;
@@ -58,7 +58,7 @@ void nn::pia::transport::TransportAnalyzer::DestroyInstance()
 {
     if (common::IsValidPointer(s_pInstance)) {
         delete s_pInstance;
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
 }
 
@@ -72,7 +72,7 @@ void nn::pia::transport::TransportAnalyzer::SetMonitoringData()
     PacketHandler* pPacketHandler = Transport::s_pInstance->m_pPacketHandler;
     PacketAnalysisData data;
 
-    if (pPacketHandler->GetPacketAnalysisData(&data, nullptr).IsFailure()) {
+    if (pPacketHandler->GetPacketAnalysisData(&data, NULL).IsFailure()) {
         return;
     }
     content.m_SendProtocolIds[0] = 0;
@@ -85,7 +85,7 @@ void nn::pia::transport::TransportAnalyzer::SetMonitoringData()
         content.m_SendSizes[1 + i] = data.m_ProtocolData[i].m_TotalSize;
     }
 
-    if (pPacketHandler->GetPacketAnalysisData(nullptr, &data).IsFailure()) {
+    if (pPacketHandler->GetPacketAnalysisData(NULL, &data).IsFailure()) {
         return;
     }
     content.m_ReceiveProtocolIds[0] = 0;
@@ -201,9 +201,9 @@ nn::Result nn::pia::transport::TransportAnalyzer::Startup()
 // 0x00457924 | fefates:bytes [tier B]
 void nn::pia::transport::TransportAnalyzer::Finalize()
 {
-    if (m_pConnectionAnalyzer != nullptr) {
+    if (m_pConnectionAnalyzer != NULL) {
         delete m_pConnectionAnalyzer;
-        m_pConnectionAnalyzer = nullptr;
+        m_pConnectionAnalyzer = NULL;
     }
 }
 

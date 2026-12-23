@@ -38,7 +38,7 @@ public:
     // all steps of the request; at the end the callbacks of the result
     void Run(); // 0x001D3CDC
     // the file of flags & FLAG_LOAD_FILE_MASK is read (and checked with FLAG_CHECK); false: failed (the result is set)
-    DECOMP_NOINLINE bool Load(u64 flags); // 0x001D42D0
+    bool Load(u64 flags); // 0x001D42D0
     // the access ends (endAccess), the callback of the result, the request is done
     void Finish(bool endAccess); // 0x001D3B44
 

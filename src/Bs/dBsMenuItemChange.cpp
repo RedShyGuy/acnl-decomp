@@ -25,7 +25,7 @@
 #include "Sv/dSvPlayer.h"
 #include "Sv/dSvShopZakkaExtern.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace {
 // the layer of the hand cursor (BsMenuMgr::m_HandGrabTimer)

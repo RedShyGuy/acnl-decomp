@@ -1,7 +1,7 @@
 #include "Ac/dAcInsectCommon.h"
 #include "Bs/dBsInsectFieldMgr.h"
 #include "Bs/dBsInsectFieldMgrExtern.h"
-#include <cmath>
+#include <math.h>
 
 namespace {
 

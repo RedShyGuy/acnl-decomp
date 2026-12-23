@@ -1,7 +1,7 @@
 #include "nw/snd/snd_FxReverb.h"
 
 #include <math.h>
-#include <cstring>
+#include <string.h>
 
 namespace nw {
 namespace snd {
@@ -181,7 +181,7 @@ bool nw::snd::FxReverb::AssignWorkBuffer(uptr buffer, u32 size)
 // 0x004C44BC (name after nn::snd::CTR::FxReverb)
 void nw::snd::FxReverb::ReleaseWorkBuffer()
 {
-    m_WorkBuffer = nullptr;
+    m_WorkBuffer = NULL;
 }
 
 // 0x004C44D0 | nintendogs:bytes [tier B]
@@ -201,11 +201,11 @@ void nw::snd::FxReverb::Finalize()
     }
     m_IsActive = false;
     for (int i = 0; i < m_ChannelCount; i++) {
-        m_EarlyBuffer[i] = nullptr;
-        m_PreDelayBuffer[i] = nullptr;
-        m_CombBuffer[i][0] = nullptr;
-        m_CombBuffer[i][1] = nullptr;
-        m_AllPassBuffer[i] = nullptr;
+        m_EarlyBuffer[i] = NULL;
+        m_PreDelayBuffer[i] = NULL;
+        m_CombBuffer[i][0] = NULL;
+        m_CombBuffer[i][1] = NULL;
+        m_AllPassBuffer[i] = NULL;
     }
 }
 
@@ -217,7 +217,7 @@ bool nw::snd::FxReverb::SetParam(const Param& param)
         return false;
     }
     const nn::snd::CTR::ReverbFilterSize* filterSize = param.filterSize;
-    if (filterSize != nullptr && (filterSize->m_Comb[0] == 0 || filterSize->m_Comb[1] == 0 || filterSize->m_AllPass == 0)) {
+    if (filterSize != NULL && (filterSize->m_Comb[0] == 0 || filterSize->m_Comb[1] == 0 || filterSize->m_AllPass == 0)) {
         return false;
     }
     // while active, within the work buffer
@@ -225,7 +225,7 @@ bool nw::snd::FxReverb::SetParam(const Param& param)
         if (param.earlyReflectionTime > m_MaxEarlyReflectionTime || param.preDelayTime > m_MaxPreDelayTime) {
             return false;
         }
-        if (filterSize != nullptr &&
+        if (filterSize != NULL &&
             (filterSize->m_Comb[0] > m_MaxFilterSize.m_Comb[0] || filterSize->m_Comb[1] > m_MaxFilterSize.m_Comb[1] ||
              filterSize->m_AllPass > m_MaxFilterSize.m_AllPass)) {
             return false;
@@ -236,7 +236,7 @@ bool nw::snd::FxReverb::SetParam(const Param& param)
     }
     m_ChannelCount = param.isEnableSurround ? 4 : 2;
     m_Param = param;
-    if (m_Param.filterSize != nullptr) {
+    if (m_Param.filterSize != NULL) {
         m_FilterSize = *m_Param.filterSize;
         m_Param.filterSize = &m_FilterSize;
     }
@@ -259,7 +259,7 @@ nw::snd::FxReverb::FxReverb()
     m_Param.fusedGain = 0.4f;
     m_Param.isEnableSurround = false;
     m_Param.isInvertDamping = false;
-    m_WorkBuffer = nullptr;
+    m_WorkBuffer = NULL;
     m_FilterSize = s_NwDefaultReverbFilterSize;
     m_EarlyGain = 0;
     m_FusedGain = 0;
@@ -284,12 +284,12 @@ nw::snd::FxReverb::FxReverb()
     m_AllPassPosition = 0;
     m_AllPassGain = 0;
     for (int i = 0; i < CHANNEL_MAX; i++) {
-        m_EarlyBuffer[i] = nullptr;
-        m_PreDelayBuffer[i] = nullptr;
-        m_CombBuffer[i][0] = nullptr;
-        m_CombBuffer[i][1] = nullptr;
-        m_AllPassBuffer[i] = nullptr;
-        m_Unknown94[i] = nullptr;
+        m_EarlyBuffer[i] = NULL;
+        m_PreDelayBuffer[i] = NULL;
+        m_CombBuffer[i][0] = NULL;
+        m_CombBuffer[i][1] = NULL;
+        m_AllPassBuffer[i] = NULL;
+        m_Unknown94[i] = NULL;
         m_LpfState[i] = 0;
     }
 }
@@ -299,8 +299,8 @@ nw::snd::FxReverb::FxReverb()
 nw::snd::FxReverb::~FxReverb()
 {
     Finalize();
-    if (m_WorkBuffer != nullptr) {
-        m_WorkBuffer = nullptr;
+    if (m_WorkBuffer != NULL) {
+        m_WorkBuffer = NULL;
     }
 }
 

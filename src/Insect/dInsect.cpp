@@ -150,7 +150,7 @@ u32 GetInsectContestRank(u8* points, f32* sizeScale, const SvFgName* item)
 }
 
 // 0x007010A8 (name is ours)
-DECOMP_NOINLINE f32 GetInsectSizeScale(u16 size, u8 insect)
+f32 GetInsectSizeScale(u16 size, u8 insect)
 {
     f32 scale = 1.0f;
     if (insect < item::INSECT_ID_NUM) {
@@ -304,7 +304,7 @@ void ChooseContestInsect(SvFgName* item, u8* points, f32* sizeScale, u32 rank, c
     u8 insect = 0;
     const u32 min = g_ContestPointsMin[rank];
     const u32 max = g_ContestPointsMax[rank];
-    u32 insects[CONTEST_INSECT_MAX] = {};
+    u32 insects[CONTEST_INSECT_MAX] = {0};
     u32 num = 0;
     const BsInsectFieldMgr::SpawnEntry* entry = GetInsectSpawnTable(date);
     do {
@@ -401,7 +401,7 @@ bool IsInsectSwimUnit(s32 x, s32 z, f32 height)
 }
 
 // 0x0070182C (name is ours)
-DECOMP_NOINLINE bool IsInsectGroundUnit(s32 x, s32 z)
+bool IsInsectGroundUnit(s32 x, s32 z)
 {
     Field* field = FdInfo::GetCurrentField();
     if (field == NULL || !field->IsInside(x, z)) {
@@ -595,7 +595,7 @@ SvFgName MakeFleaItem()
 }
 
 // 0x007021E4 (name is ours)
-DECOMP_NOINLINE SvFgName MakeInsectItem(u8 insect, u16 unique)
+SvFgName MakeInsectItem(u8 insect, u16 unique)
 {
     u8 kind = item::KIND_INSECT;
     u32 index = insect;

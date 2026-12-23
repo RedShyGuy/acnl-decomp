@@ -52,7 +52,7 @@ public:
 
 private:
     // the number in the buffer is moved right to the width and the front filled with c
-    DECOMP_NOINLINE static void PadLeft(s32 width, char16 c); // 0x005F789C
+    static void PadLeft(s32 width, char16 c); // 0x005F789C
     // (inline) the length of the number in the buffer (at most BUFFER_SIZE - 1)
     static s32 GetLength();
 

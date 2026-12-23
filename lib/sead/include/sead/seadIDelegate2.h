@@ -17,6 +17,6 @@ class IDelegate2
 {
 public:
     virtual void invoke(T0 arg1, T1 arg2) = 0;
-    virtual IDelegate2* clone(Heap*) const { return nullptr; }
+    virtual IDelegate2* clone(Heap*) const { return NULL; }
 };
 } // namespace sead

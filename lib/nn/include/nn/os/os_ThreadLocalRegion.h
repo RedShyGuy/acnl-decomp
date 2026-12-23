@@ -13,7 +13,7 @@ namespace detail {
 inline uptr* GetThreadLocalRegion()
 {
     uptr tlr;
-    __asm__ __volatile__("mrc p15, 0, %0, c13, c0, 3" : "=r"(tlr));
+    __asm { mrc p15, 0, tlr, c13, c0, 3 }
     return reinterpret_cast<uptr*>(tlr);
 }
 

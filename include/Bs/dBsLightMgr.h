@@ -30,7 +30,7 @@ public:
     static const s32 LIGHT_SET_NUM = 4;
     static const s32 FRAGMENT_LIGHT_NUM = 12;
 
-    DECOMP_NOINLINE BsLightMgr(); // 0x00190F20
+    BsLightMgr(); // 0x00190F20
     virtual ~BsLightMgr(); // 0x00190FBC slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x00190F98 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Initialize(); // 0x00190DB8 slot 0x0C | slot vf_0x0C of oml::framework::Process
@@ -45,7 +45,7 @@ public:
     // the light sets of the game for the scene instead of the ones of g3d
     void SetupLightSets(nw::gfx::SceneContext* sceneContext, nw::gfx::SceneEnvironment* environment); // 0x00190360
     // the light processes of the stage as children; false if one could not be made
-    DECOMP_NOINLINE DECOMP_NOIPA bool CreateLights(); // 0x00190608
+    bool CreateLights(); // 0x00190608
     // the lights of this frame (false: the list is full)
     bool RegisterAmbientLight(g3d::AmbientLight* light); // 0x00190AA8
     bool RegisterFragmentLight(g3d::FragmentLight* light); // 0x00190B68

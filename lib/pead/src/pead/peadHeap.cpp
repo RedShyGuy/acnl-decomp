@@ -1,7 +1,7 @@
 #include "pead/peadHeap.h"
 #include "pead/peadHeapMgr.h"
 
-#include <cstddef>
+#include <stddef.h>
 
 namespace pead {
 // 0x0053B3D0 | nintendogs:bytes [tier A]
@@ -29,7 +29,7 @@ pead::Heap* pead::Heap::findContainHeap_(const void* ptr)
 {
     ScopedLock treeLock(HeapMgr::getHeapTreeLockCS_());
     if (!isInclude(ptr)) {
-        return nullptr;
+        return NULL;
     }
     ConditionalScopedLock lock(&mCS, isEnableLock());
     for (Heap* child = mChildren.front(); child != mChildren.endObj(); child = mChildren.next(child)) {
@@ -46,8 +46,8 @@ void pead::Heap::dispose_(const void* begin, const void* end)
     mFlag |= FLAG_DISPOSING;
     IDisposer* disposer = mDisposerList.front();
     while (disposer != mDisposerList.endObj()) {
-        if (disposer->mDisposerHeap != nullptr &&
-            ((begin == nullptr && end == nullptr) || (begin <= disposer && disposer < end))) {
+        if (disposer->mDisposerHeap != NULL &&
+            ((begin == NULL && end == NULL) || (begin <= disposer && disposer < end))) {
             // the destructor takes the disposer out of the list
             disposer->~IDisposer();
             disposer = mDisposerList.front();
@@ -62,8 +62,8 @@ void pead::Heap::dispose_(const void* begin, const void* end)
 void pead::Heap::destruct_()
 {
     ConditionalScopedLock lock(&mCS, isEnableLock());
-    dispose_(nullptr, nullptr);
-    if (mParent != nullptr) {
+    dispose_(NULL, NULL);
+    if (mParent != NULL) {
         ConditionalScopedLock parentLock(&mParent->mCS, mParent->isEnableLock());
         mParent->mChildren.erase(this);
     }
@@ -81,7 +81,7 @@ pead::Heap::Heap(const SafeStringBase<char>& name, Heap* parent, void* start, u3
     ConditionalScopedLock lock(&mCS, isEnableLock());
     mChildren.initOffset(offsetof(Heap, mListNode));
     mDisposerList.initOffset(offsetof(IDisposer, mListNode));
-    if (parent != nullptr) {
+    if (parent != NULL) {
         ConditionalScopedLock parentLock(&parent->mCS, parent->isEnableLock());
         parent->mChildren.pushBack(this);
     }

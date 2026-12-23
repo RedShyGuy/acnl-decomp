@@ -128,7 +128,7 @@ void ThrowError(int id, ...)
 } // namespace __rw
 
 // 0x0011C024 (name after the C++ standard)
-DECOMP_NOINLINE std::exception::exception()
+std::exception::exception()
 {
     // (only the vptr is set)
 }

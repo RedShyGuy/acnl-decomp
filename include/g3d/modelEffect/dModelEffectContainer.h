@@ -25,7 +25,7 @@ class ModelEffectContainer
 {
 public:
     // m_State
-    enum State : u8
+    enum State
     {
         STATE_PLAYING = 0,
         STATE_FADING = 1,

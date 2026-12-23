@@ -15,8 +15,8 @@ public:
     void SetShootingType(ShootingType type);
     void SetDistinctionTypeBit(DistinctionTypeBit bit);
 
-    DECOMP_EMIT_COPY ShootingType GetShootingType() const { return static_cast<ShootingType>(m_ShootingType); } // 0x0075509C
-    DECOMP_EMIT_COPY DistinctionTypeBit GetDistinctionTypeBit() const { return static_cast<DistinctionTypeBit>(m_DistinctionTypeBit); } // 0x007550AC
+    ShootingType GetShootingType() const { return static_cast<ShootingType>(m_ShootingType); } // 0x0075509C
+    DistinctionTypeBit GetDistinctionTypeBit() const { return static_cast<DistinctionTypeBit>(m_DistinctionTypeBit); } // 0x007550AC
 
     u32 m_Magic;                        // +0x00
     u32 m_SaveProcessType;              // +0x04 SaveProcessType

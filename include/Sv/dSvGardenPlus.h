@@ -51,8 +51,8 @@ struct SvMinigameData {
     SvMinigameData(); // 0x002BFB40
 
     // the checksum of the data behind it (names are ours; isLogged: passed, not used)
-    DECOMP_NOINLINE void UpdateChecksum(); // 0x0071E67C
-    DECOMP_NOINLINE bool IsChecksumValid(); // 0x0071E6A0
+    void UpdateChecksum(); // 0x0071E67C
+    bool IsChecksumValid(); // 0x0071E6A0
 
     /* 0x0000 */ u32 checksum; // Checksum of the 0x28F0 of this data
     /* 0x0004 */ u32 unk_0x4; // 4 after the constructor
@@ -73,8 +73,8 @@ struct SvGardenDataUnk52BB0 {
     SvGardenDataUnk52BB0(); // 0x002D4B60
 
     // the checksum of the data behind it (names are ours; isLogged: passed, not used)
-    DECOMP_NOINLINE void UpdateChecksum(); // 0x00720B00
-    DECOMP_NOINLINE bool IsChecksumValid(); // 0x00720B20
+    void UpdateChecksum(); // 0x00720B00
+    bool IsChecksumValid(); // 0x00720B20
 
     // (the constructor clears unk_0x4, unk_0x6C and unk_0x7EC; unk_0x20 keeps its value)
     /* 0x0000 */ u32 checksum; // Checksum of the 0x7F0 of this data
@@ -94,13 +94,13 @@ ASSERT_SIZE(SvSecureValueHeader, 0x80);
 
 struct SvSaveHeader {
     // the verifiers of this version (name is ours)
-    DECOMP_NOINLINE void Initialize(); // 0x005CBA34
+    void Initialize(); // 0x005CBA34
     // the verifiers have the values of this version (names are ours)
-    DECOMP_NOINLINE bool IsSaveVerifier2Valid(); // 0x00758CDC
-    DECOMP_NOINLINE bool IsSaveVerifier1Valid(); // 0x00758CF4
+    bool IsSaveVerifier2Valid(); // 0x00758CDC
+    bool IsSaveVerifier1Valid(); // 0x00758CF4
     // the checksum of the data behind it (names are ours; isLogged: passed, not used)
-    DECOMP_NOINLINE void UpdateChecksum(); // 0x00758D18
-    DECOMP_NOINLINE bool IsChecksumValid(); // 0x00758D3C
+    void UpdateChecksum(); // 0x00758D18
+    bool IsChecksumValid(); // 0x00758D3C
 
     /* 0x0000 */ u32 headerChecksum; // Checksum of the next 0x1C of header data
     /* 0x0004 */ u16 saveVerifier1; // Always 0x009E; 0x00F8 pre-WA
@@ -114,8 +114,8 @@ struct SvGardenData {
     SvGardenData(); // 0x005CBF6C
     // the checksums of all parts; all checksums are right and the region of the town is the one of the console (names
     // are ours)
-    DECOMP_NOINLINE void UpdateChecksums(); // 0x00758F24
-    DECOMP_NOINLINE bool IsValid(bool isLogged); // 0x00758F94
+    void UpdateChecksums(); // 0x00758F24
+    bool IsValid(bool isLogged); // 0x00758F94
     // the villagers
     SvNpcData* GetNpcData(); // 0x002FB32C (name is ours)
     // (game code of the file of the save data in memory; names are ours) everything is cleared / set up again after
@@ -125,7 +125,7 @@ struct SvGardenData {
     void AddPlaytime(s64 time); // 0x005CBA50
     // (open, see docs/pending_names.md) townData.unk_0x1AE6E becomes the current date; runs at the full saves (save kinds
     // 1 and 5) through Func5CBAA0, so maybe the date of the last save
-    DECOMP_NOINLINE void Func5CBAB8(); // 0x005CBAB8
+    void Func5CBAB8(); // 0x005CBAB8
     // (open) only ModuleTrain: the villager data of a save number (0x10D640) and, for 1..3, 0x1B6BB8 are cleaned up;
     // maybe the slot for a new resident
     void Func5CBADC(u32 saveNo); // 0x005CBADC
@@ -145,10 +145,10 @@ ASSERT_SIZE(SvGardenData, 0x71880);
 
 struct SvGardenPlus {
     // the checksums of the garden data and the shared data / all of them are right (names are ours)
-    DECOMP_NOINLINE void UpdateChecksums(); // 0x00758C38
-    DECOMP_NOINLINE bool IsValid(bool isLogged); // 0x00758C58
+    void UpdateChecksums(); // 0x00758C38
+    bool IsValid(bool isLogged); // 0x00758C58
     // the header has the verifiers of this version (name is ours)
-    DECOMP_NOINLINE bool IsVersionValid(); // 0x00758BE0
+    bool IsVersionValid(); // 0x00758BE0
 
     /* 0x0000 */ SvSecureValueHeader secureValue;
     /* 0x0080 */ SvGardenData data;

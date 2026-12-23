@@ -21,9 +21,9 @@ public:
     // 0x001DA718
     // 0x001DA668 (deleting dtor)
     virtual ~SoundObjNpc();
-    virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative) override; // 0x001DA258 slot 0x08
-    virtual void Stop() override; // 0x001DA56C slot 0x0C
-    virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative) override; // 0x001DA400 slot 0x10
+    virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x001DA258 slot 0x08
+    virtual void Stop(); // 0x001DA56C slot 0x0C
+    virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x001DA400 slot 0x10
 
     void SetFootstepSize(u32 size); // 0x001DA29C
     void Jump(u32 walkSound, u32 groundValue); // 0x001DA2AC
@@ -32,7 +32,7 @@ public:
     // the size of the footsteps by the kind of the character (byte 2 of its entry)
     void SetNpc(u16 npcId); // 0x001DA31C
     // for this frame (SoundBgmMgr::m_IsFadeInRequested)
-    DECOMP_NOINLINE void RequestBgmFadeIn(); // 0x001DA3E8
+    void RequestBgmFadeIn(); // 0x001DA3E8
 
     SoundFootstep m_Footstep;    // 0x74
     SoundHum m_Hum;              // 0x8C

@@ -1,6 +1,7 @@
-#include <cstring>
+#include <string.h>
 
 #include "nn/gr/CTR/CTR_Api.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/detail/gx_Context.h"
 #include "nn/gxlow/CTR/CTR_Api.h"
@@ -14,111 +15,104 @@
 namespace nw {
 namespace font {
 namespace {
-// a PICA command header (3dbrew "GPU/Internal Registers"): register, byte mask, extra parameters,
-// consecutive registers (name is ours)
-constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0, bool isConsecutive = false)
-{
-    return reg | (mask << 16) | (extraCount << 20) | (isConsecutive ? 0x80000000 : 0);
-}
-
 // the float uniform index: 32 bit floats from the register
-constexpr u32 UniformIndex32(u32 reg)
+inline u32 UniformIndex32(u32 reg)
 {
     return 0x80000000 | reg;
 }
 
 // the end of the shader code upload
 // 0x008B4748 (name is ours)
-const u32 s_ShaderCodeEndCommand[] = {0x00000001, Header(0x2BF)};
+const u32 s_ShaderCodeEndCommand[] = {0x00000001, PICA_COMMAND_HEADER(0x2BF)};
 // the first output map register of the output semantics (position, normal quaternion, color,
 // texture coordinate 0, its w, view, texture coordinates 1 and 2)
 // 0x008B4750 (name is ours)
 const u8 s_OutputSemanticBase[] = {0x00, 0x04, 0x08, 0x0C, 0x10, 0x0E, 0x16, 0x12};
 // the head of the output map command
 // 0x008B4758 (name is ours)
-const u32 s_OutputMapCommand[] = {0x00000000, Header(REG_SH_OUTMAP_O0, 0xF, 6, true)};
+const u32 s_OutputMapCommand[] = {0x00000000, PICA_COMMAND_HEADER_SEQUENCE(REG_SH_OUTMAP_O0, 0xF, 6)};
 // the texture unit 0 is reset (texture unit config written with mask 0)
 // 0x008B4760 (name is ours)
-const u32 s_TextureUnitResetCommand[] = {0x00000000, Header(REG_TEXUNIT_CONFIG, 0x0, 2), 0x00000000, 0x00000000};
+const u32 s_TextureUnitResetCommand[] = {0x00000000, PICA_COMMAND_HEADER_BURST(REG_TEXUNIT_CONFIG, 0x0, 2), 0x00000000, 0x00000000};
 // the state of the text drawing (the start of the commands of a string)
 // 0x008B4770 (name is ours)
 const u32 s_TextStateCommands[] = {
-    0x00000001, Header(0x2B1),
-    0x00000001, Header(0x111),
-    0x00E40100, Header(0x100),
-    0x76760000, Header(0x101),
-    0x00000061, Header(0x104),
-    0x0FF00FF0, Header(0x0F8, 0xF, 4, true), 0x00000000, 0x00010001, 0x00000000, 0x00000000,
-    0x00000100, Header(REG_SH_OUTATTR_CLOCK, 0x2),
-    0x00000000, Header(REG_TEXUNIT_CONFIG, 0x0, 2), 0x00000000, 0x00000000,
-    0x00011001, Header(REG_TEXUNIT_CONFIG, 0xB),
+    0x00000001, PICA_COMMAND_HEADER(0x2B1),
+    0x00000001, PICA_COMMAND_HEADER(0x111),
+    0x00E40100, PICA_COMMAND_HEADER(0x100),
+    0x76760000, PICA_COMMAND_HEADER(0x101),
+    0x00000061, PICA_COMMAND_HEADER(0x104),
+    0x0FF00FF0, PICA_COMMAND_HEADER_SEQUENCE(0x0F8, 0xF, 4), 0x00000000, 0x00010001, 0x00000000, 0x00000000,
+    0x00000100, PICA_COMMAND_HEADER_MASK(REG_SH_OUTATTR_CLOCK, 0x2),
+    0x00000000, PICA_COMMAND_HEADER_BURST(REG_TEXUNIT_CONFIG, 0x0, 2), 0x00000000, 0x00000000,
+    0x00011001, PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0xB),
 };
 // the texture combiner change between a color and an alpha texture
 // 0x008B47D0 (name is ours)
 const u32 s_ColorTextureCombinerCommands[] = {
-    0x00000000, Header(0x0D9),
-    0x00001001, Header(0x0F1),
+    0x00000000, PICA_COMMAND_HEADER(0x0D9),
+    0x00001001, PICA_COMMAND_HEADER(0x0F1),
 };
 // 0x008B47E0 (name is ours)
 const u32 s_AlphaTextureCombinerCommands[] = {
-    0x00000001, Header(0x0D9),
-    0x00001000, Header(0x0F1),
+    0x00000001, PICA_COMMAND_HEADER(0x0D9),
+    0x00001000, PICA_COMMAND_HEADER(0x0F1),
 };
 // the texture combiners 3 and 4 for a color and an alpha texture (the color mapping)
 // 0x008B47F0 (name is ours)
 const u32 s_ColorTextureCombinerSetupCommands[] = {
-    0x0EE30EE3, Header(0x0D8, 0xF, 2, true), 0x00000000, 0x00010001,
-    0x00000000, Header(0x0DC),
-    0x0FE30FE3, Header(0x0F0, 0xF, 2, true), 0x00001001, 0x00080008,
-    0x00000000, Header(0x0F4),
+    0x0EE30EE3, PICA_COMMAND_HEADER_SEQUENCE(0x0D8, 0xF, 2), 0x00000000, 0x00010001,
+    0x00000000, PICA_COMMAND_HEADER(0x0DC),
+    0x0FE30FE3, PICA_COMMAND_HEADER_SEQUENCE(0x0F0, 0xF, 2), 0x00001001, 0x00080008,
+    0x00000000, PICA_COMMAND_HEADER(0x0F4),
 };
 // 0x008B4820 (name is ours)
 const u32 s_AlphaTextureCombinerSetupCommands[] = {
-    0x0EE30EE3, Header(0x0D8, 0xF, 2, true), 0x00000001, 0x00010001,
-    0x00000000, Header(0x0DC),
-    0x0FE30FE3, Header(0x0F0, 0xF, 2, true), 0x00001000, 0x00080008,
-    0x00000000, Header(0x0F4),
+    0x0EE30EE3, PICA_COMMAND_HEADER_SEQUENCE(0x0D8, 0xF, 2), 0x00000001, 0x00010001,
+    0x00000000, PICA_COMMAND_HEADER(0x0DC),
+    0x0FE30FE3, PICA_COMMAND_HEADER_SEQUENCE(0x0F0, 0xF, 2), 0x00001000, 0x00080008,
+    0x00000000, PICA_COMMAND_HEADER(0x0F4),
 };
 // the rest of the state commands of InitializeCMD
 // 0x008B4850 (name is ours)
 const u32 s_StateCommands[] = {
-    0x00000001, Header(0x111),
-    0x00000001, Header(0x110),
-    0x00E40100, Header(0x100),
-    0x76760000, Header(0x101),
-    0x00000061, Header(0x104),
-    0x00000000, Header(0x0E0),
-    0x00000000, Header(0x08F),
-    0x00000001, Header(0x1C6),
-    0x0000000F, Header(0x112),
-    0x00000000, Header(0x084),
-    0x00000000, Header(0x094),
-    0x00000000, Header(0x09C),
-    0x00000001, Header(0x08B),
-    0x00000000, Header(0x22A),
-    0x00000000, Header(0x229, 0x2),
-    0x00000000, Header(0x253, 0x3),
-    0x00000000, Header(0x25E, 0x2),
-    0x00000001, Header(0x25F),
+    0x00000001, PICA_COMMAND_HEADER(0x111),
+    0x00000001, PICA_COMMAND_HEADER(0x110),
+    0x00E40100, PICA_COMMAND_HEADER(0x100),
+    0x76760000, PICA_COMMAND_HEADER(0x101),
+    0x00000061, PICA_COMMAND_HEADER(0x104),
+    0x00000000, PICA_COMMAND_HEADER(0x0E0),
+    0x00000000, PICA_COMMAND_HEADER(0x08F),
+    0x00000001, PICA_COMMAND_HEADER(0x1C6),
+    0x0000000F, PICA_COMMAND_HEADER(0x112),
+    0x00000000, PICA_COMMAND_HEADER(0x084),
+    0x00000000, PICA_COMMAND_HEADER(0x094),
+    0x00000000, PICA_COMMAND_HEADER(0x09C),
+    0x00000001, PICA_COMMAND_HEADER(0x08B),
+    0x00000000, PICA_COMMAND_HEADER(0x22A),
+    0x00000000, PICA_COMMAND_HEADER_MASK(0x229, 0x2),
+    0x00000000, PICA_COMMAND_HEADER_MASK(0x253, 0x3),
+    0x00000000, PICA_COMMAND_HEADER_MASK(0x25E, 0x2),
+    0x00000001, PICA_COMMAND_HEADER(0x25F),
 };
 // the end of the drawing (the draw command cache)
 // 0x008B48E0 (name is ours)
 const u32 s_DrawEndCommands[] = {
-    0x00000000, Header(0x232, 0xF, 3, true), 0x3F000000, 0x00000000, 0x00000000, 0x00000000,
-    0x00000001, Header(0x111),
-    0x00000001, Header(0x110),
+    0x00000000, PICA_COMMAND_HEADER_SEQUENCE(0x232, 0xF, 3), 0x3F000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000001, PICA_COMMAND_HEADER(0x111),
+    0x00000001, PICA_COMMAND_HEADER(0x110),
 };
 // the draw call behind the index buffer configuration and the number of vertices
 // 0x008B4908 (name is ours)
 const u32 s_DrawCommands[] = {
-    0x00000001, Header(0x253, 0x1),
-    0x00000000, Header(0x245, 0x1),
-    0x00000001, Header(0x22E),
-    0x00000001, Header(0x245, 0x1),
-    0x00000001, Header(0x231),
-    0x00000000, Header(0x25E, 0x8),
-    0x00000000, Header(0x25E, 0x8),
-    0x00000000, Header(0x253, 0x1),
+    0x00000001, PICA_COMMAND_HEADER_MASK(0x253, 0x1),
+    0x00000000, PICA_COMMAND_HEADER_MASK(0x245, 0x1),
+    0x00000001, PICA_COMMAND_HEADER(0x22E),
+    0x00000001, PICA_COMMAND_HEADER_MASK(0x245, 0x1),
+    0x00000001, PICA_COMMAND_HEADER(0x231),
+    0x00000000, PICA_COMMAND_HEADER_MASK(0x25E, 0x8),
+    0x00000000, PICA_COMMAND_HEADER_MASK(0x25E, 0x8),
+    0x00000000, PICA_COMMAND_HEADER_MASK(0x253, 0x1),
 };
 // the vertices of a character: the corners of two triangles
 // 0x008B4948 (name is ours)
@@ -126,19 +120,19 @@ const int s_CharVertexIds[6] = {1, 0, 3, 3, 0, 2};
 // the start of the commands of InitializeCMD (registers written with mask 0: placeholders)
 // 0x008B4960 (name is ours)
 const u32 s_SetupCommands[] = {
-    0x00000000, Header(0x251, 0x0, 9), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0x00000000, Header(REG_ATTRIBBUFFERS_LOC, 0x0, 29), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0x00000000, Header(0x229, 0x1),
-    0x00000000, Header(REG_ATTRIBBUFFERS_LOC, 0x0, 29), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0x00000000, Header(0x244, 0x1),
+    0x00000000, PICA_COMMAND_HEADER_BURST(0x251, 0x0, 9), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0x00000000, PICA_COMMAND_HEADER_BURST(REG_ATTRIBBUFFERS_LOC, 0x0, 29), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0x00000000, PICA_COMMAND_HEADER_MASK(0x229, 0x1),
+    0x00000000, PICA_COMMAND_HEADER_BURST(REG_ATTRIBBUFFERS_LOC, 0x0, 29), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0x00000000, PICA_COMMAND_HEADER_MASK(0x244, 0x1),
 };
 // the rest of the vertex attribute buffer command (39 parameters from GPUREG_ATTRIBBUFFERS_LOC:
 // the first ones are written by the code) and the vertex shader input
 // 0x008B4B38 (name is ours)
 const u32 s_AttributeBufferCommandsRest[] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0x00000000, Header(0x2BB),
-    0x00000000, Header(0x2BC),
+    0x00000000, PICA_COMMAND_HEADER(0x2BB),
+    0x00000000, PICA_COMMAND_HEADER(0x2BC),
 };
 
 // the vertex buffer of the characters: per character six vertices (character index, vertex id,
@@ -195,8 +189,8 @@ inline bool IsAlphaFormat(int format)
 
 // 0x004D8684 (name is ours)
 nw::font::RectDrawer::RectDrawer()
-    : m_VertexIndexCount(0), m_MtxCount(0), m_TexCoordCount(0), m_ColorCount(0), m_pCommandBuffer(nullptr), m_pVertexBuffer(nullptr),
-      m_VertexBufferAddress(0), m_pFirstSubroutineEnd(nullptr), m_pLastSubroutineEnd(nullptr), m_pSubroutineSizeAddress(nullptr),
+    : m_VertexIndexCount(0), m_MtxCount(0), m_TexCoordCount(0), m_ColorCount(0), m_pCommandBuffer(NULL), m_pVertexBuffer(NULL),
+      m_VertexBufferAddress(0), m_pFirstSubroutineEnd(NULL), m_pLastSubroutineEnd(NULL), m_pSubroutineSizeAddress(NULL),
       m_IsColorUniformsSet(false)
 {
     m_VertexIndex[0] = 0.0f;
@@ -219,8 +213,8 @@ nw::font::RectDrawer::~RectDrawer()
 // 0x004D8584 slot 0x08
 void nw::font::RectDrawer::Finalize()
 {
-    m_pCommandBuffer = nullptr;
-    m_pVertexBuffer = nullptr;
+    m_pCommandBuffer = NULL;
+    m_pVertexBuffer = NULL;
 }
 
 // 0x004D865C slot 0x0C
@@ -238,7 +232,7 @@ u32* nw::font::RectDrawer::DrawBegin(u32* pCommand, u32 flags)
         std::memcpy(pCommand, m_CommandCache.m_pBuffer, m_CommandCache.m_Size);
         pCommand += m_CommandCache.m_Size / sizeof(u32);
     }
-    m_pFirstSubroutineEnd = nullptr;
+    m_pFirstSubroutineEnd = NULL;
     return pCommand;
 }
 
@@ -246,10 +240,10 @@ u32* nw::font::RectDrawer::DrawBegin(u32* pCommand, u32 flags)
 u32* nw::font::RectDrawer::ResetTextureUnits(u32* pCommand) const
 {
     *pCommand++ = 0x00000000;
-    *pCommand++ = Header(REG_SH_OUTATTR_CLOCK, 0x2);
+    *pCommand++ = PICA_COMMAND_HEADER_MASK(REG_SH_OUTATTR_CLOCK, 0x2);
     std::memcpy(pCommand, s_TextureUnitResetCommand, sizeof(s_TextureUnitResetCommand));
     pCommand[4] = 0x00001000;
-    pCommand[5] = Header(REG_TEXUNIT_CONFIG, 0xB);
+    pCommand[5] = PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0xB);
     return pCommand + 6;
 }
 
@@ -298,7 +292,7 @@ u32* nw::font::RectDrawer::AddUniformMtx(u32* pCommand)
     UniformBlock<MTX_MAX>& block = m_MtxUniforms;
     const u32 count = m_MtxCount;
     block.firstData = block.GetWord(0);
-    block.SetWord(0, Header(REG_VSH_FLOATUNIFORM_DATA, 0xF, count * 4 - 1));
+    block.SetWord(0, PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, count * 4 - 1));
     block.SetWord(count, 0);
     const u32 size = count * 4 * sizeof(u32) + 16;
     std::memcpy(pCommand, &block, size);
@@ -332,7 +326,7 @@ void nw::font::RectDrawer::InitializeCMD(void* pVertexBuffer, void* pCommandBuff
         if (count >= 128) {
             count = 128;
         }
-        const u32 command[4] = {i, Header(REG_VSH_CODETRANSFER_INDEX), pCode[i], Header(REG_VSH_CODETRANSFER_DATA, 0xF, count - 1)};
+        const u32 command[4] = {i, PICA_COMMAND_HEADER(REG_VSH_CODETRANSFER_INDEX), pCode[i], PICA_COMMAND_HEADER_BURST(REG_VSH_CODETRANSFER_DATA, 0xF, count - 1)};
         m_CommandCache.Add(command, sizeof(command));
         m_CommandCache.Add(&pCode[i + 1], count * sizeof(u32) - sizeof(u32));
         m_CommandCache.RoundUp(8);
@@ -347,7 +341,7 @@ void nw::font::RectDrawer::InitializeCMD(void* pVertexBuffer, void* pCommandBuff
         if (count >= 128) {
             count = 128;
         }
-        const u32 command[4] = {i, Header(REG_VSH_OPDESCS_INDEX), pOpdescs[i * 2], Header(REG_VSH_OPDESCS_DATA, 0xF, count - 1)};
+        const u32 command[4] = {i, PICA_COMMAND_HEADER(REG_VSH_OPDESCS_INDEX), pOpdescs[i * 2], PICA_COMMAND_HEADER_BURST(REG_VSH_OPDESCS_DATA, 0xF, count - 1)};
         m_CommandCache.Add(command, sizeof(command));
         for (u32 j = 1; j < count; j++) {
             m_CommandCache.Add(&pOpdescs[(i + j) * 2], sizeof(u32));
@@ -361,7 +355,7 @@ void nw::font::RectDrawer::InitializeCMD(void* pVertexBuffer, void* pCommandBuff
     for (u32 i = 0; i < pDvleWords[7]; i++) {
         const u8* pConst = pConsts + i * 20;
         const u32* pValues = reinterpret_cast<const u32*>(pConst + 4);
-        u32 command[6] = {0, Header(REG_VSH_FLOATUNIFORM_INDEX, 0xF, 3, true), 0, 0, 0, 0};
+        u32 command[6] = {0, PICA_COMMAND_HEADER_SEQUENCE(REG_VSH_FLOATUNIFORM_INDEX, 0xF, 3), 0, 0, 0, 0};
         command[0] = *reinterpret_cast<const u16*>(pConst + 2) & 0xFF;
         command[2] = ((pValues[2] << 8) >> 24) | (pValues[3] << 8);
         command[3] = ((pValues[1] << 8) >> 16) | (pValues[2] << 16);
@@ -375,14 +369,14 @@ void nw::font::RectDrawer::InitializeCMD(void* pVertexBuffer, void* pCommandBuff
     const u32 offset = (address - alignedAddress) & 0x0FFFFFFF;
     const u32 baseAddress = (alignedAddress >> 4) << 1;
     {
-        const u32 command[7] = {baseAddress, Header(REG_ATTRIBBUFFERS_LOC, 0xF, 38, true), 0x0000000F, 0x00000000, offset, 0x00000000, 0x10100000};
+        const u32 command[7] = {baseAddress, PICA_COMMAND_HEADER_SEQUENCE(REG_ATTRIBBUFFERS_LOC, 0xF, 38), 0x0000000F, 0x00000000, offset, 0x00000000, 0x10100000};
         m_CommandCache.Add(command, sizeof(command));
     }
     m_CommandCache.Add(s_AttributeBufferCommandsRest, sizeof(s_AttributeBufferCommandsRest));
 
     // the entry point of the shader
     {
-        u32 command[6] = {0, Header(0x229, 0x8), 0xA0000000, Header(0x2B9, 0xB), 0, Header(REG_VSH_ENTRYPOINT)};
+        u32 command[6] = {0, PICA_COMMAND_HEADER_MASK(0x229, 0x8), 0xA0000000, PICA_COMMAND_HEADER_MASK(0x2B9, 0xB), 0, PICA_COMMAND_HEADER(REG_VSH_ENTRYPOINT)};
         command[4] = pDvleWords[2] | 0x7FFF0000;
         m_CommandCache.Add(command, sizeof(command));
     }
@@ -426,13 +420,13 @@ void nw::font::RectDrawer::InitializeCMD(void* pVertexBuffer, void* pCommandBuff
     }
     {
         const u32 command[14] = {
-            *reinterpret_cast<const u16*>(pDvle + 18), Header(REG_VSH_OUTMAP_MASK),
-            outputCount - 1, Header(0x251),
-            0, Header(0x252),
-            0, Header(0x242),
-            outputCount - 1, Header(0x24A),
-            outputCount - 1, Header(0x25E, 0x1),
-            outputCount, Header(REG_SH_OUTMAP_TOTAL),
+            *reinterpret_cast<const u16*>(pDvle + 18), PICA_COMMAND_HEADER(REG_VSH_OUTMAP_MASK),
+            outputCount - 1, PICA_COMMAND_HEADER(0x251),
+            0, PICA_COMMAND_HEADER(0x252),
+            0, PICA_COMMAND_HEADER(0x242),
+            outputCount - 1, PICA_COMMAND_HEADER(0x24A),
+            outputCount - 1, PICA_COMMAND_HEADER_MASK(0x25E, 0x1),
+            outputCount, PICA_COMMAND_HEADER(REG_SH_OUTMAP_TOTAL),
         };
         m_CommandCache.Add(command, sizeof(command));
     }
@@ -460,7 +454,7 @@ void nw::font::RectDrawer::InitializeCMD(void* pVertexBuffer, void* pCommandBuff
                       | ((semanticMasks[5] != 0 ? 1 : 0) << 9) | ((semanticMasks[6] != 0 ? 1 : 0) << 10)
                       | ((semanticMasks[4] != 0 ? 1 : 0) << 16) | ((semanticMasks[7] != 0 || semanticMasks[1] != 0 ? 1 : 0) << 24);
     {
-        const u32 command[4] = {(clock & 0x10700) != 0 ? 1u : 0u, Header(REG_SH_OUTATTR_MODE), clock, Header(REG_SH_OUTATTR_CLOCK)};
+        const u32 command[4] = {(clock & 0x10700) != 0 ? 1u : 0u, PICA_COMMAND_HEADER(REG_SH_OUTATTR_MODE), clock, PICA_COMMAND_HEADER(REG_SH_OUTATTR_CLOCK)};
         m_CommandCache.Add(command, sizeof(command));
     }
     m_CommandCache.Add(s_StateCommands, sizeof(s_StateCommands));
@@ -468,7 +462,7 @@ void nw::font::RectDrawer::InitializeCMD(void* pVertexBuffer, void* pCommandBuff
 
     // the draw end: the vertex buffer again, the end state
     {
-        const u32 command[7] = {baseAddress, Header(REG_ATTRIBBUFFERS_LOC, 0xF, 38, true), 0x0000000F, 0x00000000, offset, 0x00000000, 0x10100000};
+        const u32 command[7] = {baseAddress, PICA_COMMAND_HEADER_SEQUENCE(REG_ATTRIBBUFFERS_LOC, 0xF, 38), 0x0000000F, 0x00000000, offset, 0x00000000, 0x10100000};
         m_DrawCommandCache.Add(command, sizeof(command));
     }
     m_DrawCommandCache.Add(s_AttributeBufferCommandsRest, sizeof(s_AttributeBufferCommandsRest));
@@ -476,17 +470,17 @@ void nw::font::RectDrawer::InitializeCMD(void* pVertexBuffer, void* pCommandBuff
 
     // the uniform blocks
     m_ProjectionUniforms.index = UniformIndex32(0);
-    m_ProjectionUniforms.indexHeader = Header(REG_VSH_FLOATUNIFORM_INDEX);
+    m_ProjectionUniforms.indexHeader = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);
     m_ProjectionUniforms.data[4][0] = 0.0f;
     m_ProjectionUniforms.data[4][1] = 0.0f;
     m_ProjectionUniforms.data[4][2] = 0.0f;
     m_ProjectionUniforms.data[4][3] = 0.0f;
     m_VertexIndexUniforms.index = UniformIndex32(6);
-    m_VertexIndexUniforms.indexHeader = Header(REG_VSH_FLOATUNIFORM_INDEX);
+    m_VertexIndexUniforms.indexHeader = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);
     m_MtxUniforms.index = UniformIndex32(32);
-    m_MtxUniforms.indexHeader = Header(REG_VSH_FLOATUNIFORM_INDEX);
+    m_MtxUniforms.indexHeader = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);
     m_TexCoordUniforms.index = UniformIndex32(64);
-    m_TexCoordUniforms.indexHeader = Header(REG_VSH_FLOATUNIFORM_INDEX);
+    m_TexCoordUniforms.indexHeader = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);
 }
 
 // 0x004D7FB0 | libgarden [tier A]
@@ -494,7 +488,7 @@ u32* nw::font::RectDrawer::SetProjectionMtx(u32* pCommand, const nn::math::MTX44
 {
     nn::math::ARMv6::MTX44CopyAsm(reinterpret_cast<nn::math::MTX44*>(m_ProjectionUniforms.data), &mtx);
     m_ProjectionUniforms.firstData = m_ProjectionUniforms.GetWord(0);
-    m_ProjectionUniforms.SetWord(0, Header(REG_VSH_FLOATUNIFORM_DATA, 0xF, 19));
+    m_ProjectionUniforms.SetWord(0, PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 19));
     m_ProjectionUniforms.padding = 0;
     std::memcpy(pCommand, &m_ProjectionUniforms, sizeof(m_ProjectionUniforms));
     return pCommand + sizeof(m_ProjectionUniforms) / sizeof(u32);
@@ -507,7 +501,7 @@ void nw::font::RectDrawer::FlushUniforms(DispStringBuffer* pBuffer)
     const u32 charCount = m_VertexIndexCount;
     const u32 vertexCount = charCount * 6;
     m_VertexIndexUniforms.firstData = m_VertexIndexUniforms.GetWord(0);
-    m_VertexIndexUniforms.SetWord(0, Header(REG_VSH_FLOATUNIFORM_DATA, 0xF, charCount * 4 - 1));
+    m_VertexIndexUniforms.SetWord(0, PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, charCount * 4 - 1));
     m_VertexIndexUniforms.SetWord(charCount, 0);
     AddCommands(pBuffer, &m_VertexIndexUniforms, charCount * 4 * sizeof(u32) + 16);
     m_VertexIndexCount = 0;
@@ -517,7 +511,7 @@ void nw::font::RectDrawer::FlushUniforms(DispStringBuffer* pBuffer)
     if (m_IsColorUniformsSet) {
         const u32 colorCount = m_ColorCount;
         m_ColorUniforms.firstData = m_ColorUniforms.GetWord(0);
-        m_ColorUniforms.SetWord(0, Header(REG_VSH_FLOATUNIFORM_DATA, 0xF, colorCount * 4 - 1));
+        m_ColorUniforms.SetWord(0, PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, colorCount * 4 - 1));
         m_ColorUniforms.SetWord(colorCount, 0);
         const u32 size = colorCount * 4 * sizeof(u32) + 16;
         if (pBuffer->m_Unknown0x24 != 0) {
@@ -525,9 +519,9 @@ void nw::font::RectDrawer::FlushUniforms(DispStringBuffer* pBuffer)
         } else {
             pBuffer->m_Unknown0x24 = pBuffer->m_CommandSize;
             if (m_ColorCount > 4) {
-                AddCommand(pBuffer, UniformIndex32(39), Header(REG_VSH_FLOATUNIFORM_INDEX));
+                AddCommand(pBuffer, UniformIndex32(39), PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX));
                 AddCommand(pBuffer, m_ColorUniforms.GetWord(4),
-                           Header(REG_VSH_FLOATUNIFORM_DATA, 0xF, (m_ColorCount - 4) * 4 - 1));
+                           PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, (m_ColorCount - 4) * 4 - 1));
                 AddCommands(pBuffer, &m_ColorUniforms.data[4][1], size - 80);
             }
         }
@@ -552,7 +546,7 @@ void nw::font::RectDrawer::FlushUniforms(DispStringBuffer* pBuffer)
     if (m_TexCoordCount != 0) {
         const u32 count = m_TexCoordCount;
         m_TexCoordUniforms.firstData = m_TexCoordUniforms.GetWord(0);
-        m_TexCoordUniforms.SetWord(0, Header(REG_VSH_FLOATUNIFORM_DATA, 0xF, count * 4 - 1));
+        m_TexCoordUniforms.SetWord(0, PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, count * 4 - 1));
         m_TexCoordUniforms.SetWord(count, 0);
         AddCommands(pBuffer, &m_TexCoordUniforms, count * 4 * sizeof(u32) + 16);
         m_TexCoordCount = 0;
@@ -561,9 +555,9 @@ void nw::font::RectDrawer::FlushUniforms(DispStringBuffer* pBuffer)
     // the draw call
     u32* pCommand = pBuffer->m_pCommandBuffer + pBuffer->m_CommandSize;
     *pCommand++ = 0x80000000 | GetVertexIndexAddressOffset(vertexCount);
-    *pCommand++ = Header(REG_INDEXBUFFER_CONFIG);
+    *pCommand++ = PICA_COMMAND_HEADER(REG_INDEXBUFFER_CONFIG);
     *pCommand++ = vertexCount;
-    *pCommand++ = Header(REG_NUMVERTICES);
+    *pCommand++ = PICA_COMMAND_HEADER(REG_NUMVERTICES);
     pBuffer->m_CommandSize = pCommand - pBuffer->m_pCommandBuffer;
     AddCommands(pBuffer, s_DrawCommands, sizeof(s_DrawCommands));
 }
@@ -587,7 +581,7 @@ void nw::font::RectDrawer::BuildTextCommand(nw::font::CharWriter* pWriter)
     m_VertexIndex[0] = 0.0f;
     m_IsColorUniformsSet = false;
     m_ColorUniforms.index = UniformIndex32(35);
-    m_ColorUniforms.indexHeader = Header(REG_VSH_FLOATUNIFORM_INDEX);
+    m_ColorUniforms.indexHeader = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);
     AddCommands(pBuffer, s_TextStateCommands, sizeof(s_TextStateCommands));
     ut::Color8 textColors[2];
     textColors[0] = pWriter->m_TextColors[0];
@@ -640,23 +634,23 @@ void nw::font::RectDrawer::BuildTextCommand(nw::font::CharWriter* pWriter)
                 }
                 AddCommands(pBuffer, s_TextureUnitResetCommand, sizeof(s_TextureUnitResetCommand));
                 textureFormat = format;
-                AddCommand(pBuffer, format, Header(REG_TEXUNIT0_TYPE));
+                AddCommand(pBuffer, format, PICA_COMMAND_HEADER(REG_TEXUNIT0_TYPE));
             } else {
                 AddCommands(pBuffer, s_TextureUnitResetCommand, sizeof(s_TextureUnitResetCommand));
             }
-            AddCommand(pBuffer, 0x00011001, Header(REG_TEXUNIT_CONFIG, 0x4));
-            AddCommand(pBuffer, imageAddress, Header(REG_TEXUNIT0_ADDR1));
+            AddCommand(pBuffer, 0x00011001, PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x4));
+            AddCommand(pBuffer, imageAddress, PICA_COMMAND_HEADER(REG_TEXUNIT0_ADDR1));
             // (the height and the width as one word)
             u32 size;
             std::memcpy(&size, &pFirst->pTextureObject->m_Height, sizeof(size));
             if (size != textureSize) {
                 textureSize = size;
-                AddCommand(pBuffer, size, Header(REG_TEXUNIT0_DIM));
+                AddCommand(pBuffer, size, PICA_COMMAND_HEADER(REG_TEXUNIT0_DIM));
             }
             const u32 filter = pFirst->pTextureObject->m_pFont->GetTextureWrapFilterValue();
             if (filter != wrapFilter) {
                 wrapFilter = filter;
-                AddCommand(pBuffer, filter, Header(REG_TEXUNIT0_PARAM));
+                AddCommand(pBuffer, filter, PICA_COMMAND_HEADER(REG_TEXUNIT0_PARAM));
             }
         }
 

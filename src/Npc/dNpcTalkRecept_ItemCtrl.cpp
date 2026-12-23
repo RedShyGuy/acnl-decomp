@@ -24,7 +24,7 @@
 #include "stage/stage_Extern.h"
 #include "Sv/dSvMail.h"
 
-#include <cmath>
+#include <math.h>
 
 namespace {
 // the states of NpcAction the hand-over tests
@@ -46,21 +46,21 @@ struct SecretaryPlantTreeView
 };
 
 // a request with NpcAction::m_Unknown554 set: the NPC plays the animation / plays it backwards / waits
-DECOMP_ALWAYS_INLINE void PlayAnim(AcNpc* npc, u16 animId)
+inline void PlayAnim(AcNpc* npc, u16 animId)
 {
     npc->m_Action.m_Unknown554 = 1;
     npc->m_Action.RequestState13(0, animId, 2, 0.0f, g_Unknown8816A4, 0);
     npc->m_Action.m_Unknown554 = 0;
 }
 
-DECOMP_ALWAYS_INLINE void PlayAnimReverse(AcNpc* npc, u16 animId)
+inline void PlayAnimReverse(AcNpc* npc, u16 animId)
 {
     npc->m_Action.m_Unknown554 = 1;
     npc->m_Action.RequestState14(0, animId, 2, 0.0f, g_Unknown8816A4, 0);
     npc->m_Action.m_Unknown554 = 0;
 }
 
-DECOMP_ALWAYS_INLINE void PlayWait(AcNpc* npc)
+inline void PlayWait(AcNpc* npc)
 {
     npc->m_Action.m_Unknown554 = 1;
     npc->m_Action.RequestState0(0, g_Unknown8816A4);
@@ -68,7 +68,7 @@ DECOMP_ALWAYS_INLINE void PlayWait(AcNpc* npc)
 }
 
 // the NPC shows the item
-DECOMP_ALWAYS_INLINE void PlayShow(AcNpc* npc, u16 animId, const SvFgName& item)
+inline void PlayShow(AcNpc* npc, u16 animId, const SvFgName& item)
 {
     npc->m_Action.m_Unknown554 = 1;
     npc->m_Action.RequestState13(0, animId, 2, 0.0f, g_Unknown8816A4, 0);
@@ -80,24 +80,24 @@ DECOMP_ALWAYS_INLINE void PlayShow(AcNpc* npc, u16 animId, const SvFgName& item)
     npc->m_Action.m_Unknown554 = 0;
 }
 
-DECOMP_ALWAYS_INLINE void SetHandState(AcNpc* npc, u8 state)
+inline void SetHandState(AcNpc* npc, u8 state)
 {
     BsHandItem::s_pInstance->SetState(netgame::GetMyPlayerNo(), npc, state);
 }
 
-DECOMP_ALWAYS_INLINE u8 GetHandState()
+inline u8 GetHandState()
 {
     return BsHandItem::s_pInstance->GetState(netgame::GetMyPlayerNo());
 }
 
 // the second NPC of the item in the hand
-DECOMP_ALWAYS_INLINE AcNpc* GetHandNpc2()
+inline AcNpc* GetHandNpc2()
 {
     return BsHandItem::s_pInstance->GetNpc2(netgame::GetMyPlayerNo());
 }
 
 // the NPC of the partner of the event (NULL: none)
-DECOMP_ALWAYS_INLINE AcNpc* GetPartner(const NpcTalkRecept* owner, const NpcTalkRecept::Event* event)
+inline AcNpc* GetPartner(const NpcTalkRecept* owner, const NpcTalkRecept::Event* event)
 {
     const u32 index = event->GetPartner();
     if (static_cast<u32>(owner->m_Partners.GetNum()) > index) {
@@ -110,7 +110,7 @@ DECOMP_ALWAYS_INLINE AcNpc* GetPartner(const NpcTalkRecept* owner, const NpcTalk
 }
 
 // the NPC that gives the item to the player
-DECOMP_ALWAYS_INLINE AcNpc* GetGiver(const NpcTalkRecept* owner, const NpcTalkRecept::Event* event)
+inline AcNpc* GetGiver(const NpcTalkRecept* owner, const NpcTalkRecept::Event* event)
 {
     if (event->GetTarget() == NpcTalkRecept::Event::TARGET_FROM_PARTNER) {
         return GetPartner(owner, event);
@@ -118,27 +118,27 @@ DECOMP_ALWAYS_INLINE AcNpc* GetGiver(const NpcTalkRecept* owner, const NpcTalkRe
     return owner->m_pNpc;
 }
 
-DECOMP_ALWAYS_INLINE const nn::math::VEC3& GetPosition(const Actor* actor)
+inline const nn::math::VEC3& GetPosition(const Actor* actor)
 {
     return static_cast<const nn::math::VEC3&>(actor->m_Position);
 }
 
 // the part of the way from center to actor that lies within the distance of a hand-over (out: the way)
-DECOMP_ALWAYS_INLINE f32 CalcNearRatio(nn::math::VEC3* out, const Actor* actor, const Actor* center)
+inline f32 CalcNearRatio(nn::math::VEC3* out, const Actor* actor, const Actor* center)
 {
     sead::Vector3CalcCtr<f32>::sub(*out, GetPosition(actor), GetPosition(center));
     return FdInfo::UNIT_WORLD_SIZE_XF * HAND_OVER_UNITS / std::sqrt(out->x * out->x + out->y * out->y + out->z * out->z);
 }
 
 // the way becomes the position within the distance
-DECOMP_ALWAYS_INLINE void MakeNearPosition(nn::math::VEC3* out, const Actor* center, f32 ratio)
+inline void MakeNearPosition(nn::math::VEC3* out, const Actor* center, f32 ratio)
 {
     sead::Vector3CalcCtr<f32>::multScalar(*out, *out, ratio);
     sead::Vector3CalcCtr<f32>::add(*out, *out, GetPosition(center));
 }
 
 // npc turns by angle to the other one (false: it already looks there)
-DECOMP_ALWAYS_INLINE bool TurnBy(AcNpc* npc, s16 angle)
+inline bool TurnBy(AcNpc* npc, s16 angle)
 {
     if (angle >= -TURN_ANGLE && angle <= TURN_ANGLE) {
         return false;
@@ -151,7 +151,7 @@ DECOMP_ALWAYS_INLINE bool TurnBy(AcNpc* npc, s16 angle)
 }
 
 // npc looks at the own player / at other; the angle it has to turn
-DECOMP_ALWAYS_INLINE s16 LookAtPlayer(AcNpc* npc)
+inline s16 LookAtPlayer(AcNpc* npc)
 {
     s16 angle = 0;
     const AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
@@ -163,7 +163,7 @@ DECOMP_ALWAYS_INLINE s16 LookAtPlayer(AcNpc* npc)
     return angle;
 }
 
-DECOMP_ALWAYS_INLINE s16 LookAtNpc(AcNpc* npc, AcNpc* other)
+inline s16 LookAtNpc(AcNpc* npc, AcNpc* other)
 {
     s16 angle = 0;
     if (other != NULL) {
@@ -204,69 +204,69 @@ NpcTalkRecept::ItemCtrl::StateFuncs NpcTalkRecept::ItemCtrl::s_States[STATE_NUM]
     {&ItemCtrl::BeginPlayerPlant, &ItemCtrl::UpdatePlayerPlant},
 };
 
-DECOMP_ALWAYS_INLINE void NpcTalkRecept::ItemCtrl::SetItemInline(const SvFgName& item, u8 wrap)
+inline void NpcTalkRecept::ItemCtrl::SetItemInline(const SvFgName& item, u8 wrap)
 {
     m_Item = item;
     m_Wrap = wrap;
 }
 
 // the item that was kept for later
-DECOMP_ALWAYS_INLINE void NpcTalkRecept::ItemCtrl::TakeNextItem()
+inline void NpcTalkRecept::ItemCtrl::TakeNextItem()
 {
     SetItemInline(m_NextItem, m_NextWrap);
     m_NextItem = SvFgName::s_Empty;
     m_NextWrap = BsHandItem::Item::WRAP_NONE;
 }
 
-DECOMP_ALWAYS_INLINE void NpcTalkRecept::ItemCtrl::SetDefaultItem(SvFgName::ID item)
+inline void NpcTalkRecept::ItemCtrl::SetDefaultItem(SvFgName::ID item)
 {
     if (m_Item.IsEmpty()) {
         SetItemInline(SvFgName(item), BsHandItem::Item::WRAP_NONE);
     }
 }
 
-DECOMP_ALWAYS_INLINE void NpcTalkRecept::ItemCtrl::UpdateIsFish()
+inline void NpcTalkRecept::ItemCtrl::UpdateIsFish()
 {
     m_IsFish = m_Item.GetKind() == item::KIND_FISH || m_Item.GetKind() == item::KIND_DIVE_FISH;
 }
 
-DECOMP_ALWAYS_INLINE void NpcTalkRecept::ItemCtrl::ResetStep()
+inline void NpcTalkRecept::ItemCtrl::ResetStep()
 {
     m_Timer = 0;
     m_Step = 0;
 }
 
-DECOMP_ALWAYS_INLINE void NpcTalkRecept::ItemCtrl::NextStep()
+inline void NpcTalkRecept::ItemCtrl::NextStep()
 {
     m_Step++;
     m_Timer = 0;
 }
 
 // the item appears between npc and the player / between npc and npc2
-DECOMP_ALWAYS_INLINE void NpcTalkRecept::ItemCtrl::StartHand(AcNpc* npc, u8 state, f32 scale, u8 holdKind)
+inline void NpcTalkRecept::ItemCtrl::StartHand(AcNpc* npc, u8 state, f32 scale, u8 holdKind)
 {
     BsHandItem::s_pInstance->Start(netgame::GetMyPlayerNo(), &m_Item, npc, state, scale, holdKind, m_pDrawer);
     BsHandItem::s_pInstance->SetWrap(netgame::GetMyPlayerNo(), npc, m_Wrap);
 }
 
-DECOMP_ALWAYS_INLINE void NpcTalkRecept::ItemCtrl::StartHand2(AcNpc* npc, AcNpc* npc2, u8 state, u8 holdKind)
+inline void NpcTalkRecept::ItemCtrl::StartHand2(AcNpc* npc, AcNpc* npc2, u8 state, u8 holdKind)
 {
     BsHandItem::s_pInstance->StartNpcToNpc(netgame::GetMyPlayerNo(), &m_Item, npc, npc2, state, 1.0f, holdKind, m_pDrawer);
     BsHandItem::s_pInstance->SetWrap(netgame::GetMyPlayerNo(), npc, m_Wrap);
 }
 
-DECOMP_ALWAYS_INLINE u8 NpcTalkRecept::ItemCtrl::GetHoldKind() const
+inline u8 NpcTalkRecept::ItemCtrl::GetHoldKind() const
 {
     return m_IsFish ? BsHandItem::Item::HOLD_KIND_FISH : BsHandItem::Item::HOLD_KIND_FRONT;
 }
 
-DECOMP_ALWAYS_INLINE u32 NpcTalkRecept::ItemCtrl::GetPlayerKind() const
+inline u32 NpcTalkRecept::ItemCtrl::GetPlayerKind() const
 {
     return m_IsFish ? PLAYER_TRANS_KIND_FISH : PLAYER_TRANS_KIND_ITEM;
 }
 
 // the player takes the item that the NPC has put down (true: done)
-DECOMP_ALWAYS_INLINE bool NpcTalkRecept::ItemCtrl::UpdatePlayerPickUp(AcNpc* npc)
+inline bool NpcTalkRecept::ItemCtrl::UpdatePlayerPickUp(AcNpc* npc)
 {
     m_Timer++;
     bool isDone = true;

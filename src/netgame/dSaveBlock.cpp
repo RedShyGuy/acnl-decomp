@@ -15,7 +15,7 @@
 #include "netgame/dPacketId.h"
 #include "netgame/dSaveBlock.h"
 #include "netgame/netgame_Api.h"
-#include <cstring>
+#include <string.h>
 
 // 0x009545F0
 s8 g_Unknown9545F0;

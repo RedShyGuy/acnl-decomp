@@ -49,7 +49,7 @@ public:
     virtual void SetCacheBuffer(void* pBuffer, u32 size);
 
     // the animated parts written into the transform at pTarget, the others left as they are
-    DECOMP_EMIT_COPY const anim::AnimResult* GetResultDirect(void* pTarget, int memberIdx) const // 0x0073BA4C (name is ours)
+    const anim::AnimResult* GetResultDirect(void* pTarget, int memberIdx) const // 0x0073BA4C (name is ours)
     {
         return GetResultCommon(pTarget, memberIdx, false);
     }
@@ -115,8 +115,8 @@ public:
     TransformAnimEvaluator* Create(os::IAllocator* pAllocator)
     {
         void* pMemory = pAllocator->Alloc(sizeof(TransformAnimEvaluator), 4);
-        if (pMemory == nullptr) {
-            return nullptr;
+        if (pMemory == NULL) {
+            return NULL;
         }
         TransformAnimEvaluator* pEvaluator = new (pMemory) TransformAnimEvaluator(pAllocator);
         pEvaluator->Initialize(m_AnimData, m_MaxMembers, m_MaxMemberAnims, m_AllocateCache);

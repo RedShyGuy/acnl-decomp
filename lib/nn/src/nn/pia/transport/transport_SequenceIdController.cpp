@@ -85,12 +85,6 @@ nn::pia::transport::SequenceIdController::~SequenceIdController()
     // empty (in the original too)
 }
 
-// 0x007360AC
-void nn::pia::transport::SequenceIdController::Trace(u64) const
-{
-    // empty (in the original too)
-}
-
 } // namespace transport
 } // namespace pia
 } // namespace nn

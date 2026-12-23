@@ -29,13 +29,13 @@ public:
     // (inline, in the lists that have tabs)
     Tab() : m_IsAnimating(false), m_Current(0) {}
     virtual ~Tab();
-    const char* GetName(Func func) const override { return this->FindName(func); }
+    const char* GetName(Func func) const { return this->FindName(func); }
 
     // the layouts, animations and buttons of the tabs (inline in the lists; Tab<4>, which two lists use, has a copy:
     // see the specialization below)
-    DECOMP_ALWAYS_INLINE void Initialize(ssys::ma::lyt::ArcResAccReader* arcReader) { InitializeImpl(arcReader); }
+    inline void Initialize(ssys::ma::lyt::ArcResAccReader* arcReader) { InitializeImpl(arcReader); }
     // (inline) the body of Initialize
-    DECOMP_ALWAYS_INLINE void InitializeImpl(ssys::ma::lyt::ArcResAccReader* arcReader);
+    inline void InitializeImpl(ssys::ma::lyt::ArcResAccReader* arcReader);
     // (inline) the buttons and the state; the layout of the positions is animated
     void Update(bool isDisabled)
     {
@@ -78,7 +78,7 @@ ASSERT_OFFSET(Tab<7>, m_Control, 0x12D4);
 ASSERT_OFFSET(Tab<7>, m_Selected, 0x13C0);
 
 template <int N>
-DECOMP_ALWAYS_INLINE void Tab<N>::InitializeImpl(ssys::ma::lyt::ArcResAccReader* arcReader)
+inline void Tab<N>::InitializeImpl(ssys::ma::lyt::ArcResAccReader* arcReader)
 {
     m_Layout.m_pArcReader = arcReader;
     g_FormatBuffer.format("%s.bclyt", "ctlg_tabpos");
@@ -131,4 +131,4 @@ DECOMP_ALWAYS_INLINE void Tab<N>::InitializeImpl(ssys::ma::lyt::ArcResAccReader*
 
 // (the copy of Tab<4>::Initialize: FtrList and CatalogList call it)
 template <>
-DECOMP_NOINLINE void Tab<4>::Initialize(ssys::ma::lyt::ArcResAccReader* arcReader); // 0x007EB224
+void Tab<4>::Initialize(ssys::ma::lyt::ArcResAccReader* arcReader); // 0x007EB224

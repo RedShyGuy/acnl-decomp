@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cstring>
+#include <string.h>
 
 #include "decomp.h"
 #include "nn/jpeg/CTR/detail/jpeg_EncoderWork.h"
@@ -62,7 +62,14 @@ public:
     u32 StartJpegEncoder(u8* dst, size_t dstSize, const void* src, u32 width, u32 height, u32 quality, PixelSampling sampling, PixelFormat format, bool isAddThumbnail); // 0x00470788 | nintendogs:bytes [tier B]
     u32 StartMpEncoderFirst(u8* dst, size_t dstSize, const void* src, u32 width, u32 height, u32 quality, PixelSampling sampling, PixelFormat format, bool isAddThumbnail, u32 imageCount, MpTypeCode typeCode, bool hasImageUniqueIds, bool hasTotalFrames); // 0x004709D4
     u32 StartMpEncoderNext(const void* src, u32 width, u32 height, u32 quality, PixelSampling sampling, PixelFormat format, bool isAddThumbnail, MpTypeCode typeCode, bool isLastImage); // 0x00470820
-    s32 GetLastError() const; // 0x007374C8 | nintendogs:bytes [tier B]
+    // 0x007374C8 | nintendogs:bytes [tier B]
+    s32 GetLastError() const
+    {
+        if (!m_IsInitialized) {
+            return -1;
+        }
+        return m_Work->m_Context.m_Error;
+    }
 
 private:
     void ClearTemporarySetting(); // 0x0047AC08 | nintendogs:bytes [tier B]

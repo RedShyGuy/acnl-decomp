@@ -1,6 +1,6 @@
 #include "time/time_Extern.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "netgame/dGameFunctions.h"
 #include "time/time_Api.h"
@@ -22,7 +22,7 @@
 namespace {
 // (inline) the time is cleared and gets the value (the game copies it with memcpy: the 64-bit value has an alignment of
 // 4, see SvS64)
-DECOMP_ALWAYS_INLINE void StoreTime(SvTime* time, s64 value)
+inline void StoreTime(SvTime* time, s64 value)
 {
     std::memset(static_cast<void*>(time), 0, sizeof(*time));
     std::memcpy(static_cast<void*>(time), &value, sizeof(*time));
@@ -88,13 +88,13 @@ namespace {
 const u32 ENC_VALUE_KEY = 0x8F187432;
 
 // (inline) the check byte of an encoded word
-DECOMP_ALWAYS_INLINE u8 GetEncCheck(u32 word)
+inline u8 GetEncCheck(u32 word)
 {
     return word + (word >> 24) + ((word >> 16) + (word >> 8)) + 186;
 }
 
 // (inline) SvEncValue::Get (ARMCC inlines it here)
-DECOMP_ALWAYS_INLINE u32 GetEncValue(const SvEncValue* value)
+inline u32 GetEncValue(const SvEncValue* value)
 {
     if (value->check != GetEncCheck(value->word)) {
         return 0;
@@ -177,7 +177,7 @@ void SvEncValue::Sub(u32 value)
 
 // (the comparison of Func2FD4D8 of another time with the time; with a, both are normalized by Func308EF0 first)
 // 0x0075A408
-DECOMP_NOINLINE s32 SvTime::Func75A408(s64 other, s32 a, s32 b) const
+s32 SvTime::Func75A408(s64 other, s32 a, s32 b) const
 {
     if (a != 0) {
         SvTime timeA(time::SvTimeGetValue(this));
@@ -226,7 +226,7 @@ bool SvTimeIsValid(const SvTime* time)
 
 namespace time {
 // 0x002FB3C8 (name is ours)
-DECOMP_NOINLINE nn::fnd::DateTimeParameters SvTimeToParameters(const SvTime* time)
+nn::fnd::DateTimeParameters SvTimeToParameters(const SvTime* time)
 {
     s64 value;
     std::memcpy(&value, time, sizeof(value));
@@ -252,7 +252,7 @@ void time::SvTimeNormalize(SvTime* time)
 
 // (copy in the shared area) the value of the time; none or 0 give the first time
 // 0x0075A680
-DECOMP_NOINLINE s64 time::SvTimeGetValue(const SvTime* time)
+s64 time::SvTimeGetValue(const SvTime* time)
 {
     const s64 value = time->value;
     if (value == SvTime::NONE || value == 0) {

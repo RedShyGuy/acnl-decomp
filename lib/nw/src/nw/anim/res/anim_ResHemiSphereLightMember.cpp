@@ -1,6 +1,6 @@
 #include "nw/anim/res/anim_ResHemiSphereLightMember.h"
 
-#include <cmath>
+#include <math.h>
 
 #include "nw/gfx/res/gfx_ResLight.h"
 

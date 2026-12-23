@@ -10,7 +10,7 @@ WatermarkManager* WatermarkManager::s_pInstance;
 Watermark* nn::pia::common::WatermarkManager::GetWatermark(int index)
 {
     if (static_cast<u32>(index) >= WATERMARK_NUM) {
-        return nullptr;
+        return NULL;
     }
     return &m_Watermarks[index];
 }
@@ -18,16 +18,10 @@ Watermark* nn::pia::common::WatermarkManager::GetWatermark(int index)
 // 0x00427F84 | fefates:bytes [tier B]
 void nn::pia::common::WatermarkManager::DestroyInstance()
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         delete s_pInstance;
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
-}
-
-// 0x00731AFC (name after StepSequenceJob::Trace)
-void nn::pia::common::WatermarkManager::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace common

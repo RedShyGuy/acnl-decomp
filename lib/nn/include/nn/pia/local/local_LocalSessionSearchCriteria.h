@@ -25,7 +25,11 @@ public:
     }
     virtual ~LocalSessionSearchCriteria(); // 0x00421518 slot 0x00
     // 0x00421514 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007316B4 slot 0x08
+    // 0x007316B4 slot 0x08
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     // the network matches the criteria
     bool IsMatch(const nn::pia::local::LocalNetworkDescription* pDescription) const; // 0x004213F4

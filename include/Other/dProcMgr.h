@@ -10,7 +10,7 @@ class Process;
 
 // the process classes of the game: the index into the tables of the ProcessManager (name after libgarden; the
 // constants of the classes are variables of another file, see stage)
-enum ProcName : u16
+enum ProcName
 {
     PROC_NAME_BEGIN = 0,
     PROC_NAME_USED_COUNT = 0x27F,
@@ -302,7 +302,7 @@ extern const ProcName PROC_BS_SEAD_PARTICLE_DRAW_2D;
 extern const ProcName PROC_BS_MODEL_EFFECT_MGR;
 
 // the kind of a process (names after libgarden)
-enum ProcType : u8
+enum ProcType
 {
     PROC_TYPE_BASE = 0,
     PROC_TYPE_SCENE = 1,

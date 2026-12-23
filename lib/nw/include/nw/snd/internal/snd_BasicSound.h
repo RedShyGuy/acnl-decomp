@@ -21,7 +21,7 @@ class BasicSoundPlayer;
 struct TypeInfo
 {
     // (inline)
-    constexpr explicit TypeInfo(const TypeInfo* parent) : pParent(parent) {}
+    explicit TypeInfo(const TypeInfo* parent) : pParent(parent) {}
 
     const TypeInfo* pParent; // 0x0
 };
@@ -90,27 +90,27 @@ public:
     ASSERT_SIZE(AmbientInfo, 0x14);
 
     // (names are ours)
-    enum State : u8
+    enum State
     {
         STATE_CONSTRUCTED = 0,
         STATE_INITIALIZED = 1,
         STATE_FINALIZED = 2,
         STATE_DESTRUCTED = 3,
     };
-    enum PlayerState : u8
+    enum PlayerState
     {
         PLAYER_STATE_INIT = 0,
         PLAYER_STATE_PLAY = 1,
         PLAYER_STATE_STOP = 2,
     };
-    enum PauseState : u8
+    enum PauseState
     {
         PAUSE_STATE_NORMAL = 0,
         PAUSE_STATE_PAUSING = 1,
         PAUSE_STATE_PAUSED = 2,
         PAUSE_STATE_UNPAUSING = 3,
     };
-    enum MuteState : u8
+    enum MuteState
     {
         MUTE_STATE_NORMAL = 0,
         MUTE_STATE_MUTING = 1,
@@ -229,12 +229,12 @@ ASSERT_SIZE(BasicSound, 0x118);
 template <typename T>
 inline T* DynamicCast(BasicSound* pSound)
 {
-    for (const TypeInfo* pTypeInfo = pSound->GetRuntimeTypeInfo(); pTypeInfo != nullptr; pTypeInfo = pTypeInfo->pParent) {
+    for (const TypeInfo* pTypeInfo = pSound->GetRuntimeTypeInfo(); pTypeInfo != NULL; pTypeInfo = pTypeInfo->pParent) {
         if (pTypeInfo == &T::s_TypeInfo) {
             return static_cast<T*>(pSound);
         }
     }
-    return nullptr;
+    return NULL;
 }
 } // namespace internal
 } // namespace snd

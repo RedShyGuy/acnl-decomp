@@ -5,12 +5,11 @@
 #include "nn/nex/nex_Core.h"
 #include "nn/nex/nex_JobManageAccount.h"
 #include "nn/nex/nex_Scheduler.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
 namespace {
-// the result of a created account that already exists
-const int RESULT_ACCOUNT_EXISTS = 0x10001;
 
 // (inline) a job of the account management call is queued; true (also if the call context is
 // busy)
@@ -19,12 +18,12 @@ inline bool StartManageAccountJob(ProtocolCallContext* pContext, AccountManageme
                                   JobManageAccount::DataHolder* pData2, JobManageAccount::DataHolder* pData3, unsigned int* pPid, String* pPidHMAC)
 {
     Core* pCore = Core::GetInstance();
-    ScopedCS lock((pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock);
+    ScopedCS lock((pCore != NULL ? pCore->m_pScheduler : NULL)->m_Lock);
     if (pContext->InitiateCall()) {
         JobManageAccount* pJob = new JobManageAccount(pContext->m_Id, pProtocol, principalName, password, groups, email, pResult, funcType, pData1, pData2, pData3, pPid,
                                                       pPidHMAC);
         Core* pQueueCore = Core::GetInstance();
-        (pQueueCore != nullptr ? pQueueCore->m_pScheduler : nullptr)->Queue(pJob, false);
+        (pQueueCore != NULL ? pQueueCore->m_pScheduler : NULL)->Queue(pJob, false);
     }
     return true;
 }
@@ -33,7 +32,7 @@ inline bool StartManageAccountJob(ProtocolCallContext* pContext, AccountManageme
 // 0x0037FB10 | fefates:bytes [tier B]
 void nn::nex::JobCreateAccount::LoginGuest()
 {
-    if (!m_pBackEndServices->LoginImpl(&m_LoginContext, nullptr, L"guest", m_pGuestPassword, m_pAddress, m_Port, &m_pGuestCredentials, nullptr, nullptr)) {
+    if (!m_pBackEndServices->LoginImpl(&m_LoginContext, NULL, L"guest", m_pGuestPassword, m_pAddress, m_Port, &m_pGuestCredentials, NULL, NULL)) {
         CompleteJob(m_LoginContext.m_Result);
         return;
     }
@@ -45,7 +44,7 @@ void nn::nex::JobCreateAccount::LoginGuest()
 void nn::nex::JobCreateAccount::CompleteJob(nn::nex::qResult result)
 {
     CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         if (result && m_Result) {
             pContext->SignalSuccess(result);
         } else {
@@ -71,7 +70,7 @@ void nn::nex::JobCreateAccount::CallCreateAccount()
 {
     m_pClient->Bind(m_pGuestCredentials);
     if (!StartManageAccountJob(&m_ManageAccountContext, m_pClient->GetProtocol(), m_PrincipalName, String(m_pPassword), m_Groups, m_Email, &m_CreateAccountResult,
-                               JobManageAccount::FUNC_CREATE_ACCOUNT, nullptr, nullptr, nullptr, nullptr, nullptr)) {
+                               JobManageAccount::FUNC_CREATE_ACCOUNT, NULL, NULL, NULL, NULL, NULL)) {
         m_Result = m_ManageAccountContext.m_Result;
         SetStep(Step(&JobCreateAccount::LogoutGuest, ""));
         return;
@@ -84,8 +83,8 @@ void nn::nex::JobCreateAccount::CallCreateAccount()
 void nn::nex::JobCreateAccount::CallCustomCreateAccount()
 {
     m_pClient->Bind(m_pGuestCredentials);
-    if (!StartManageAccountJob(&m_ManageAccountContext, m_pClient->GetProtocol(), m_PrincipalName, String(m_pPassword), m_Groups, m_Email, nullptr,
-                               JobManageAccount::FUNC_CUSTOM_CREATE_ACCOUNT, nullptr, nullptr, &m_AuthData, m_pPid, nullptr)) {
+    if (!StartManageAccountJob(&m_ManageAccountContext, m_pClient->GetProtocol(), m_PrincipalName, String(m_pPassword), m_Groups, m_Email, NULL,
+                               JobManageAccount::FUNC_CUSTOM_CREATE_ACCOUNT, NULL, NULL, &m_AuthData, m_pPid, NULL)) {
         m_Result = m_ManageAccountContext.m_Result;
         SetStep(Step(&JobCreateAccount::LogoutGuest, ""));
         return;
@@ -98,8 +97,8 @@ void nn::nex::JobCreateAccount::CallCustomCreateAccount()
 void nn::nex::JobCreateAccount::CallChangePasswordByGuest()
 {
     m_pClient->Bind(m_pGuestCredentials);
-    if (!StartManageAccountJob(&m_ManageAccountContext, m_pClient->GetProtocol(), m_PrincipalName, String(m_pPassword), 0, m_Email, nullptr,
-                               JobManageAccount::FUNC_CHANGE_PASSWORD_BY_GUEST, nullptr, nullptr, nullptr, nullptr, nullptr)) {
+    if (!StartManageAccountJob(&m_ManageAccountContext, m_pClient->GetProtocol(), m_PrincipalName, String(m_pPassword), 0, m_Email, NULL,
+                               JobManageAccount::FUNC_CHANGE_PASSWORD_BY_GUEST, NULL, NULL, NULL, NULL, NULL)) {
         m_Result = m_ManageAccountContext.m_Result;
         SetStep(Step(&JobCreateAccount::LogoutGuest, ""));
         return;
@@ -112,8 +111,8 @@ void nn::nex::JobCreateAccount::CallChangePasswordByGuest()
 void nn::nex::JobCreateAccount::CallNintendoCreateAccount()
 {
     m_pClient->Bind(m_pGuestCredentials);
-    if (!StartManageAccountJob(&m_ManageAccountContext, m_pClient->GetProtocol(), m_PrincipalName, String(m_pPassword), m_Groups, m_Email, nullptr,
-                               JobManageAccount::FUNC_NINTENDO_CREATE_ACCOUNT, nullptr, nullptr, &m_AuthData, m_pPid, m_pPidHMAC)) {
+    if (!StartManageAccountJob(&m_ManageAccountContext, m_pClient->GetProtocol(), m_PrincipalName, String(m_pPassword), m_Groups, m_Email, NULL,
+                               JobManageAccount::FUNC_NINTENDO_CREATE_ACCOUNT, NULL, NULL, &m_AuthData, m_pPid, m_pPidHMAC)) {
         m_Result = m_ManageAccountContext.m_Result;
         SetStep(Step(&JobCreateAccount::LogoutGuest, ""));
         return;
@@ -151,7 +150,7 @@ void nn::nex::JobCreateAccount::ProcessLoginGuestResult()
 // 0x00380610 | fefates:bytes [tier B]
 void nn::nex::JobCreateAccount::ProcessLogoutGuestResult()
 {
-    m_pGuestCredentials = nullptr;
+    m_pGuestCredentials = NULL;
     CompleteJob(m_LogoutContext.m_Result);
 }
 
@@ -162,15 +161,15 @@ void nn::nex::JobCreateAccount::ProcessCreateAccountResult()
         m_Result = m_ManageAccountContext.m_Result;
     } else if (m_FuncType == FUNC_CREATE_ACCOUNT) {
         if (m_CreateAccountResult) {
-            m_Result = qResult(RESULT_ACCOUNT_EXISTS);
+            m_Result = qResult(RESULT_SUCCESS);
         } else {
             m_Result = m_CreateAccountResult;
         }
     }
-    if (m_pClient != nullptr) {
+    if (m_pClient != NULL) {
         delete m_pClient;
     }
-    m_pClient = nullptr;
+    m_pClient = NULL;
     SetStep(Step(&JobCreateAccount::LogoutGuest, ""));
 }
 
@@ -178,8 +177,8 @@ void nn::nex::JobCreateAccount::ProcessCreateAccountResult()
 void nn::nex::JobCreateAccount::CallCreateAccountWithCustomData()
 {
     m_pClient->Bind(m_pGuestCredentials);
-    if (!StartManageAccountJob(&m_ManageAccountContext, m_pClient->GetProtocol(), m_PrincipalName, String(m_pPassword), m_Groups, m_Email, nullptr,
-                               JobManageAccount::FUNC_CREATE_ACCOUNT_WITH_CUSTOM_DATA, &m_PublicData, &m_PrivateData, nullptr, nullptr, nullptr)) {
+    if (!StartManageAccountJob(&m_ManageAccountContext, m_pClient->GetProtocol(), m_PrincipalName, String(m_pPassword), m_Groups, m_Email, NULL,
+                               JobManageAccount::FUNC_CREATE_ACCOUNT_WITH_CUSTOM_DATA, &m_PublicData, &m_PrivateData, NULL, NULL, NULL)) {
         m_Result = m_ManageAccountContext.m_Result;
         SetStep(Step(&JobCreateAccount::LogoutGuest, ""));
         return;

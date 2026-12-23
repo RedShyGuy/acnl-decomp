@@ -23,7 +23,7 @@ class Bounding;
 class ButtonActionControl : public ::ssys::st::List
 {
 public:
-    enum Flag : u32
+    enum Flag
     {
         OK_DONE = 1,                  // a button was chosen (or the control was cancelled)
         IS_SELECTING_OK = 2,
@@ -36,7 +36,7 @@ public:
         FLAG_100 = 0x100,
     };
 
-    enum Flag2 : u16
+    enum Flag2
     {
         ENABLE_TOUCH = 0x1,           // (name is ours)
         ENABLE_CURSOR = 0x2,
@@ -126,8 +126,8 @@ public:
     void ResetSelectAll(); // 0x002F732C
     // the hand cursor of the menus is disabled (name is ours)
     static void DisableHandCursor(); // 0x002F7634
-    DECOMP_EMIT_COPY bool IsSelectingOk() const { return (m_Flags & IS_SELECTING_OK) != 0; } // 0x00724488
-    DECOMP_EMIT_COPY bool IsCurrentPressed() const // 0x00724478
+    bool IsSelectingOk() const { return (m_Flags & IS_SELECTING_OK) != 0; } // 0x00724488
+    bool IsCurrentPressed() const // 0x00724478
     {
         if (m_pCurrent == NULL) {
             return false;
@@ -135,7 +135,7 @@ public:
         return m_pCurrent->m_IsPressed;
     }
     // (name is ours) the index of the button under the hand cursor that is active or pressed (-1: none)
-    DECOMP_EMIT_COPY s32 GetCursorHoverIndex() const // 0x0071BA1C
+    s32 GetCursorHoverIndex() const // 0x0071BA1C
     {
         for (ButtonActionNode* node = static_cast<ButtonActionNode*>(m_pFirst); node != NULL;
              node = static_cast<ButtonActionNode*>(node->m_pNext)) {
@@ -146,7 +146,7 @@ public:
         return -1;
     }
     // the next / previous active button after node (from the start / the end for NULL)
-    DECOMP_EMIT_COPY ButtonActionNode* GetNextActive(ButtonActionNode* node) const // 0x007D2828
+    ButtonActionNode* GetNextActive(ButtonActionNode* node) const // 0x007D2828
     {
         ButtonActionNode* next = static_cast<ButtonActionNode*>(node != NULL ? node->m_pNext : m_pFirst);
         if (next != NULL && !next->IsActivated()) {
@@ -154,7 +154,7 @@ public:
         }
         return next;
     }
-    DECOMP_EMIT_COPY ButtonActionNode* GetPrevActive(ButtonActionNode* node) const // 0x007D2874
+    ButtonActionNode* GetPrevActive(ButtonActionNode* node) const // 0x007D2874
     {
         ButtonActionNode* prev = static_cast<ButtonActionNode*>(node != NULL ? node->m_pPrev : m_pLast);
         if (prev != NULL && !prev->IsActivated()) {
@@ -163,7 +163,7 @@ public:
         return prev;
     }
     // the cursor keys towards the next / previous button (two pairs of pad bits, each enabled by m_CursorInput)
-    DECOMP_EMIT_COPY bool IsNextPressed() const // 0x007242D0
+    bool IsNextPressed() const // 0x007242D0
     {
         if ((m_CursorInput & 0x42000) != 0) {
             if (BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x2000) || BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x40000)) {
@@ -177,7 +177,7 @@ public:
         }
         return false;
     }
-    DECOMP_EMIT_COPY bool IsPrevPressed() const // 0x007243A4
+    bool IsPrevPressed() const // 0x007243A4
     {
         if ((m_CursorInput & 0x21000) != 0) {
             if (BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x1000) || BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x20000)) {

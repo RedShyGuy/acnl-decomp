@@ -40,22 +40,22 @@ public:
     static SoundKKInfo* createInstance(sead::Heap* heap); // 0x001232F0
 
     // (copies in the shared area; a song out of range gets a default)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u32 GetSoundId(u32 song) const // 0x0070F64C
+    u32 GetSoundId(u32 song) const // 0x0070F64C
     {
         if (song < SONG_NUM) {
             return song + SEQ_BGM_KK01_SANBIKA;
         }
         return SEQ_BGM_KK01_SANBIKA;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u32 GetEndTick(u32 song) const // 0x0070F664
+    u32 GetEndTick(u32 song) const // 0x0070F664
     {
         return song < SONG_NUM ? s_Songs[song]._8 : 0x1E5F;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u8 Get6(u32 song) const // 0x0070F68C
+    u8 Get6(u32 song) const // 0x0070F68C
     {
         return song < SONG_NUM ? s_Songs[song]._6 : 2;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u8 GetMainBeats(u32 song) const // 0x0070F6B0
+    u8 GetMainBeats(u32 song) const // 0x0070F6B0
     {
         if (song > SONG_NUM) {
             return 40;
@@ -65,7 +65,7 @@ public:
         }
         return s_Songs[song]._11;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u8 GetIntroBeats(u32 song) const // 0x0070F6DC
+    u8 GetIntroBeats(u32 song) const // 0x0070F6DC
     {
         if (song > SONG_NUM) {
             return 32;
@@ -75,13 +75,13 @@ public:
         }
         return s_Songs[song]._10;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u8 GetFinBeats(u32 song) const // 0x0070F708
+    u8 GetFinBeats(u32 song) const // 0x0070F708
     {
         return song < SONG_NUM ? s_Songs[song]._12 : 16;
     }
     // 0..23 to 0..11
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 ConvertKey(u32 key) const; // 0x0070F72C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u8 GetKey(u32 song) const // 0x0070F7F8
+    s32 ConvertKey(u32 key) const; // 0x0070F72C
+    u8 GetKey(u32 song) const // 0x0070F7F8
     {
         if (song > SONG_NUM) {
             return 3;
@@ -91,7 +91,7 @@ public:
         }
         return s_Songs[song]._5;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u8 GetBeatsPerBar(u32 song) const // 0x0070F824
+    u8 GetBeatsPerBar(u32 song) const // 0x0070F824
     {
         if (song == 90 || song >= SONG_NUM) {
             return 4;

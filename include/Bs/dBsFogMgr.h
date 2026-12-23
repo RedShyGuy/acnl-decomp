@@ -25,11 +25,11 @@ public:
     BsFogMgr(); // 0x00690624
     virtual ~BsFogMgr(); // 0x00690690 slot 0x00
     // 0x00690654 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x0069055C slot 0x0C
-    oml::framework::Result Finalize() override; // 0x006905E0 slot 0x18
-    oml::framework::Result Calc() override; // 0x006905AC slot 0x24
-    oml::framework::Result Draw() override; // 0x00690528 slot 0x30
-    u32 GetTypeMask() override; // 0x00766F68 slot 0x3C
+    oml::framework::Result Initialize(); // 0x0069055C slot 0x0C
+    oml::framework::Result Finalize(); // 0x006905E0 slot 0x18
+    oml::framework::Result Calc(); // 0x006905AC slot 0x24
+    oml::framework::Result Draw(); // 0x00690528 slot 0x30
+    u32 GetTypeMask(); // 0x00766F68 slot 0x3C
 
     // the instance (NULL: none)
     static BsFogMgr* GetInstance(); // 0x00690518

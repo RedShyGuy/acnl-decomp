@@ -9,7 +9,7 @@
 
 namespace {
 // (inline) the width of the text box is scaled so that the word fits
-DECOMP_ALWAYS_INLINE void FitTextWidth(nw::lyt::TextBox* textBox, const script::IWord* word)
+inline void FitTextWidth(nw::lyt::TextBox* textBox, const script::IWord* word)
 {
     const f32 scale = script::Chip::CalcFitScale(textBox, word);
     const nw::lyt::Size& size = textBox->GetFontSize();

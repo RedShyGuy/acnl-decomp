@@ -21,6 +21,6 @@ ASSERT_SIZE(DataStoreSearchParam, 0x88);
 
 // (out of line)
 template <>
-DECOMP_NOINLINE void DDLClassMetaType<DataStoreSearchParam>::Add(Message* pMessage, const nn::nex::DataStoreSearchParam& value);
+void DDLClassMetaType<DataStoreSearchParam>::Add(Message* pMessage, const nn::nex::DataStoreSearchParam& value);
 } // namespace nex
 } // namespace nn

@@ -15,7 +15,7 @@ public:
     // (inline)
     ShopFollowerAStarForeachCB(RoadSearch<IRootLocateZero>* search) : m_pSearch(search) {}
 
-    void Call(RoadSearchNode* node) override; // 0x0020E77C slot 0x00
+    void Call(RoadSearchNode* node); // 0x0020E77C slot 0x00
 
     RoadSearch<IRootLocateZero>* m_pSearch; // 0x4
 };

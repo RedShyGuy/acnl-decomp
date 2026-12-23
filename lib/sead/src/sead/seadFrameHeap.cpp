@@ -21,10 +21,10 @@ u32 absAlignment(s32 alignment)
 sead::FrameHeap* sead::FrameHeap::tryCreate(u32 size, const SafeStringBase<char>& name, Heap* parent, HeapDirection direction,
                                             bool enableLock)
 {
-    if (parent == nullptr) {
+    if (parent == NULL) {
         parent = HeapMgr::s_pInstance->getCurrentHeap();
-        if (parent == nullptr) {
-            return nullptr;
+        if (parent == NULL) {
+            return NULL;
         }
     }
     if (size == 0) {
@@ -33,11 +33,11 @@ sead::FrameHeap* sead::FrameHeap::tryCreate(u32 size, const SafeStringBase<char>
         size = (size + 3) & ~3u;
     }
     if (size < sizeof(FrameHeap)) {
-        return nullptr;
+        return NULL;
     }
     void* memory = parent->tryAlloc(size, direction * 4);
-    if (memory == nullptr) {
-        return nullptr;
+    if (memory == NULL) {
+        return NULL;
     }
     if (parent->mDirection == HEAP_DIRECTION_REVERSE) {
         direction = static_cast<HeapDirection>(-direction);
@@ -72,7 +72,7 @@ void sead::FrameHeap::destroy()
     Heap* parent = mParent;
     void* start = mStart;
     this->~FrameHeap();
-    if (parent != nullptr && parent->isFreeable()) {
+    if (parent != NULL && parent->isFreeable()) {
         parent->free(start);
     }
 }
@@ -80,7 +80,7 @@ void sead::FrameHeap::destroy()
 // 0x00561F88 slot 0x14 (name after pead::ExpHeap)
 u32 sead::FrameHeap::adjust()
 {
-    if (mParent == nullptr) {
+    if (mParent == NULL) {
         return mSize;
     }
     ConditionalScopedLock lock(&mCS, isEnableLock());
@@ -92,7 +92,7 @@ u32 sead::FrameHeap::adjust()
     if (mDirection == HEAP_DIRECTION_FORWARD) {
         if (static_cast<u8*>(mStart) + mSize == mTailPtr) {
             u32 size = mHeadPtr - static_cast<const u8*>(getStartAddress());
-            if (mParent->resizeBack(mStart, size) != nullptr) {
+            if (mParent->resizeBack(mStart, size) != NULL) {
                 mSize = size;
                 mTailPtr = mHeadPtr;
                 newSize = size;
@@ -101,7 +101,7 @@ u32 sead::FrameHeap::adjust()
     } else {
         if (mStart == mHeadPtr) {
             u32 size = static_cast<const u8*>(getEndAddress()) - mTailPtr;
-            if (mParent->resizeFront(mStart, size) != nullptr) {
+            if (mParent->resizeFront(mStart, size) != NULL) {
                 mSize = size;
                 mHeadPtr = mTailPtr;
                 mStart = mTailPtr;
@@ -122,7 +122,7 @@ void* sead::FrameHeap::tryAlloc(u32 size, s32 alignment)
     HeapMgr* mgr = HeapMgr::s_pInstance;
     if (!isPowerOfTwo(absAlignment(alignment))) {
         HeapMgr::callAllocFailedCallback_(mgr, this, size, alignment, allocSize, alignment);
-        return nullptr;
+        return NULL;
     }
     ConditionalScopedLock lock(&mCS, isEnableLock());
     s32 align = mDirection * alignment;
@@ -131,11 +131,11 @@ void* sead::FrameHeap::tryAlloc(u32 size, s32 alignment)
         u8* end = ptr + allocSize;
         if (end < ptr) {
             HeapMgr::callAllocFailedCallback_(mgr, this, size, alignment, allocSize, align);
-            return nullptr;
+            return NULL;
         }
         if (mTailPtr < end) {
             HeapMgr::callAllocFailedCallback_(mgr, this, size, alignment, allocSize, align);
-            return nullptr;
+            return NULL;
         }
         mHeadPtr = end;
         return ptr;
@@ -144,12 +144,12 @@ void* sead::FrameHeap::tryAlloc(u32 size, s32 alignment)
     u8* ptr = mTailPtr - allocSize;
     if (mTailPtr < ptr) {
         HeapMgr::callAllocFailedCallback_(mgr, this, size, alignment, allocSize, align);
-        return nullptr;
+        return NULL;
     }
     ptr = reinterpret_cast<u8*>(reinterpret_cast<uptr>(ptr) & ~(align - 1));
     if (ptr < mHeadPtr) {
         HeapMgr::callAllocFailedCallback_(mgr, this, size, alignment, allocSize, align);
-        return nullptr;
+        return NULL;
     }
     mTailPtr = ptr;
     return ptr;
@@ -164,20 +164,20 @@ void sead::FrameHeap::free(void*)
 // 0x00561F78 slot 0x20
 void* sead::FrameHeap::resizeFront(void*, u32)
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x00561F70 slot 0x24
 void* sead::FrameHeap::resizeBack(void*, u32)
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x00562134 slot 0x2C (name after pead::ExpHeap)
 void sead::FrameHeap::freeAll()
 {
     ConditionalScopedLock lock(&mCS, isEnableLock());
-    dispose_(nullptr, nullptr);
+    dispose_(NULL, NULL);
     initializeArea_();
 }
 

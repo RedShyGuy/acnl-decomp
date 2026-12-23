@@ -65,24 +65,24 @@ public:
 
     // (inline, copies in the shared areas) the letter of the slot (no range check); whether the slot is a letter; the
     // index of the letter of the slot; the icon of the slot is updated / disabled / gets its sounds
-    DECOMP_EMIT_COPY DECOMP_NOINLINE SvMail* GetNodeMail(u32 slot) // 0x00724C20
+    SvMail* GetNodeMail(u32 slot) // 0x00724C20
     {
         return m_Nodes[slot - m_FirstSlot].m_pMail;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsLetterSlot(u32 slot) const // 0x00724C3C
+    bool IsLetterSlot(u32 slot) const // 0x00724C3C
     {
         return m_FirstSlot <= slot && slot < m_FirstSlot + LETTER_NUM;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetLetterIndex(u32 slot) const { return slot - m_FirstSlot; } // 0x00724C58
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void UpdateLetterIcon(u32 slot) // 0x002E3B18
+    s32 GetLetterIndex(u32 slot) const { return slot - m_FirstSlot; } // 0x00724C58
+    void UpdateLetterIcon(u32 slot) // 0x002E3B18
     {
         m_Nodes[slot - m_FirstSlot].Update();
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void SetLetterDisabled(u32 slot, bool disabled) // 0x002E3B7C
+    void SetLetterDisabled(u32 slot, bool disabled) // 0x002E3B7C
     {
         m_Nodes[slot - m_FirstSlot].SetDisabled(disabled);
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void SetLetterSounds(u32 slot, bool isOn) // 0x002E3D24
+    void SetLetterSounds(u32 slot, bool isOn) // 0x002E3D24
     {
         m_Nodes[slot - m_FirstSlot].SetSounds(isOn);
     }

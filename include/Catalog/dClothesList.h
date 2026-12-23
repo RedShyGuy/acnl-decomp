@@ -29,32 +29,32 @@ public:
     ClothesList(); // 0x001C7AE8
     virtual ~ClothesList(); // 0x001C7DFC slot 0x00
     // 0x001C7C90 slot 0x04 (deleting dtor)
-    void Finalize() override; // 0x001C7474 slot 0x0C
-    void Update() override; // 0x001C74FC slot 0x10
-    void Draw() override; // 0x001C7448 slot 0x14
-    bool IsDecided() const override // 0x0070E59C slot 0x18
+    void Finalize(); // 0x001C7474 slot 0x0C
+    void Update(); // 0x001C74FC slot 0x10
+    void Draw(); // 0x001C7448 slot 0x14
+    bool IsDecided() const // 0x0070E59C slot 0x18
     {
         return m_Control.m_pCurrent != NULL || m_Tab.m_Control.m_pCurrent != NULL;
     }
-    bool IsDeciding() override // 0x0070E5C4 slot 0x1C
+    bool IsDeciding() // 0x0070E5C4 slot 0x1C
     {
         return m_Control.IsSelectOkDone() || m_Control.IsSelectOkOngoing() || m_Tab.IsBusy();
     }
-    s32 GetSelectedId() const override // 0x0070E638 slot 0x20
+    s32 GetSelectedId() const // 0x0070E638 slot 0x20
     {
         if (m_Selected == -1) {
             return -1;
         }
         return m_pIds[m_ShownTab][m_Selected];
     }
-    void InitializeContents(ssys::ma::lyt::ArcResAccReader* arcReader) override; // 0x001C6F48 slot 0x30
-    bool SetupItems() override; // 0x001C77CC slot 0x34
-    void InitializeScroll() override; // 0x001C7420 slot 0x38
-    void UpdateItemNum() override; // 0x001C73D8 slot 0x44
-    void OnEnterIn() override; // 0x001C7780 slot 0x4C
-    void OnEnterOut() override; // 0x001C77AC slot 0x54
-    void UpdateWait() override; // 0x001C7A7C slot 0x60
-    script::IWord* GetItemWord(s32 index) override { return &m_pNames[m_ShownTab][index]; } // 0x0070E670 slot 0x64
+    void InitializeContents(ssys::ma::lyt::ArcResAccReader* arcReader); // 0x001C6F48 slot 0x30
+    bool SetupItems(); // 0x001C77CC slot 0x34
+    void InitializeScroll(); // 0x001C7420 slot 0x38
+    void UpdateItemNum(); // 0x001C73D8 slot 0x44
+    void OnEnterIn(); // 0x001C7780 slot 0x4C
+    void OnEnterOut(); // 0x001C77AC slot 0x54
+    void UpdateWait(); // 0x001C7A7C slot 0x60
+    script::IWord* GetItemWord(s32 index) { return &m_pNames[m_ShownTab][index]; } // 0x0070E670 slot 0x64
 
     // the icon pane of each tab
     static const char* s_TabPaneNames[TAB_NUM];

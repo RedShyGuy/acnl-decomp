@@ -7,7 +7,7 @@ sead::ProcessMeter::SingletonDisposer_::~SingletonDisposer_()
     if (this != ProcessMeter::s_pSingletonDisposer) {
         return;
     }
-    ProcessMeter::s_pSingletonDisposer = nullptr;
+    ProcessMeter::s_pSingletonDisposer = NULL;
     ProcessMeter::s_pInstance->~ProcessMeter();
-    ProcessMeter::s_pInstance = nullptr;
+    ProcessMeter::s_pInstance = NULL;
 }

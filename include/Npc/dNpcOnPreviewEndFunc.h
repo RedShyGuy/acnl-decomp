@@ -11,5 +11,5 @@ class NpcOnPreviewEndFunc : public ::BsNpcMgr::NpcForeachFunction
 public:
     // (inline)
     NpcOnPreviewEndFunc() {}
-    void Invoke(AcNpc* npc) override; // 0x002FA634 slot 0x00
+    void Invoke(AcNpc* npc); // 0x002FA634 slot 0x00
 };

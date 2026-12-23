@@ -35,6 +35,8 @@ public:
 
 // the session of ac:u (name is ours)
 extern nn::Handle s_Session; // 0x0097E7DC
+// the session of ac:i (nothing in ACNL opens it; name is ours)
+extern nn::Handle s_SessionInternal; // 0x0097E7E0
 } // namespace detail
 } // namespace CTR
 } // namespace ac

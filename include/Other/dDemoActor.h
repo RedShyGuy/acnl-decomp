@@ -29,7 +29,7 @@ public:
     };
 
     // the flags at +0x64
-    enum Flag : u16
+    enum Flag
     {
         FLAG_STATE_0 = 1 << 0, // GetState: 0
         FLAG_STATE_1 = 1 << 1, // GetState: 1 (neither: 2)
@@ -60,12 +60,12 @@ public:
     virtual bool vf_0x70(DemoActor* actor); // 0x00770554 slot 0x70 | virtual slot, introduced by DemoActor
     virtual bool vf_0x74(); // 0x00770564 slot 0x74 | virtual slot, introduced by DemoActor
 
-    DECOMP_EMIT_COPY u32 GetId() const { return m_Node.m_Id; } // 0x00770834
+    u32 GetId() const { return m_Node.m_Id; } // 0x00770834
     // (inline copies for the game) the flags
-    DECOMP_EMIT_COPY bool IsFlag3() const { return (m_Flags & FLAG_UNKNOWN_3) >> 3; } // 0x007706A8
-    DECOMP_EMIT_COPY bool IsFlag2() const { return (m_Flags & FLAG_UNKNOWN_2) >> 2; } // 0x007706B8
+    bool IsFlag3() const { return (m_Flags & FLAG_UNKNOWN_3) >> 3; } // 0x007706A8
+    bool IsFlag2() const { return (m_Flags & FLAG_UNKNOWN_2) >> 2; } // 0x007706B8
     // 0, 1 or 2 by the state flags
-    DECOMP_EMIT_COPY u32 GetState() const // 0x00770804
+    u32 GetState() const // 0x00770804
     {
         if (m_Flags & FLAG_STATE_0) {
             return 0;
@@ -73,7 +73,7 @@ public:
         return (m_Flags & FLAG_STATE_1) ? 1 : 2;
     }
     // actor is within m_ReachDistanceSq and m_ReachHeight of this one
-    DECOMP_EMIT_COPY bool IsInReach(DemoActor* actor) // 0x007706C8
+    bool IsInReach(DemoActor* actor) // 0x007706C8
     {
         if (m_ReachDistanceSq == 0.0f) {
             return false;
@@ -92,7 +92,7 @@ public:
         return dx * dx + dz * dz < m_ReachDistanceSq;
     }
     // actor is turned towards this one (its angle to this one minus its rotation within min..max)
-    DECOMP_EMIT_COPY bool IsTurnedTo(DemoActor* actor, s16 min, s16 max) // 0x0077077C
+    bool IsTurnedTo(DemoActor* actor, s16 min, s16 max) // 0x0077077C
     {
         const nn::math::VEC3_* other = actor->vf_0x58();
         const nn::math::VEC3_* self = vf_0x58();

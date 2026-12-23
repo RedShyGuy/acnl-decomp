@@ -23,11 +23,11 @@ public:
     // (inline in Passport)
     SimpleCommentWindow() : m_Render(33), m_IsTextChecked(true) {}
     // 0x002FECA0 (deleting dtor)
-    ~SimpleCommentWindow() override; // 0x002FEE30 slot 0x00
-    void Update() override; // 0x002FEC4C slot 0x10
-    bool Finalize() override; // 0x002FEC78 slot 0x18
-    void Setup(const InitArg& arg) override; // 0x002FE984 slot 0x28
-    void SetupExtra(const InitArg& arg) override; // 0x002FE530 slot 0x2C
+    ~SimpleCommentWindow(); // 0x002FEE30 slot 0x00
+    void Update(); // 0x002FEC4C slot 0x10
+    bool Finalize(); // 0x002FEC78 slot 0x18
+    void Setup(const InitArg& arg); // 0x002FE984 slot 0x28
+    void SetupExtra(const InitArg& arg); // 0x002FE530 slot 0x2C
 
     // the comment (isOwn: shown at once, an empty one as SYS_2D_UI_PASSPORT_NO_COMMENT, and the button is active; else
     // only after the check of its words; false: there is no comment to show)

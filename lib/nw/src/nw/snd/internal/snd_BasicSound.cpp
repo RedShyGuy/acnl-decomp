@@ -1,6 +1,6 @@
 #include "nw/snd/internal/snd_BasicSound.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "nw/snd/internal/driver/snd_BasicSoundPlayer.h"
 #include "nw/snd/internal/snd_DriverCommandManager.h"
@@ -28,23 +28,23 @@ TCommand* AllocPlayerCommand(DriverCommandManager& manager, DriverCommand::Id id
 } // namespace
 
 // 0x00976174
-const TypeInfo nw::snd::internal::BasicSound::s_TypeInfo(nullptr);
+const TypeInfo nw::snd::internal::BasicSound::s_TypeInfo(NULL);
 
 // 0x004C49AC slot 0x0C | fefates:bytes
 void nw::snd::internal::BasicSound::Initialize()
 {
     m_InstanceId = s_LastInstanceId++;
     m_Unknown0x04 = 0;
-    m_pGeneralHandle = nullptr;
-    m_pTempGeneralHandle = nullptr;
-    m_pSoundPlayer = nullptr;
-    m_pSoundActor = nullptr;
-    m_pExtSoundPlayer = nullptr;
+    m_pGeneralHandle = NULL;
+    m_pTempGeneralHandle = NULL;
+    m_pSoundPlayer = NULL;
+    m_pSoundActor = NULL;
+    m_pExtSoundPlayer = NULL;
     m_Id = 0xFFFFFFFF;
-    m_AmbientInfo.paramUpdateCallback = nullptr;
-    m_AmbientInfo.argUpdateCallback = nullptr;
-    m_AmbientInfo.argAllocatorCallback = nullptr;
-    m_AmbientInfo.arg = nullptr;
+    m_AmbientInfo.paramUpdateCallback = NULL;
+    m_AmbientInfo.argUpdateCallback = NULL;
+    m_AmbientInfo.argAllocatorCallback = NULL;
+    m_AmbientInfo.arg = NULL;
     m_AmbientInfo.argSize = 0;
     m_PlayerState = PLAYER_STATE_INIT;
     m_PauseState = PAUSE_STATE_NORMAL;
@@ -195,7 +195,7 @@ void nw::snd::internal::BasicSound::SetAmbientInfo(const AmbientInfo& info)
 {
     // a copy of the argument for the sound
     void* pArg = info.argAllocatorCallback->AllocAmbientArg(info.argSize);
-    if (pArg == nullptr) {
+    if (pArg == NULL) {
         return;
     }
     std::memcpy(pArg, info.arg, info.argSize);
@@ -248,14 +248,14 @@ void nw::snd::internal::BasicSound::SetInitialVolume(f32 volume)
 // 0x004C4ECC (name is ours)
 void nw::snd::internal::BasicSound::DetachSoundPlayer(SoundPlayer*)
 {
-    m_pSoundPlayer = nullptr;
+    m_pSoundPlayer = NULL;
 }
 
 // 0x004C4ED8 | fefates:bytes [tier B]
 void nw::snd::internal::BasicSound::SetPlayerPriority(int priority)
 {
     m_Priority = priority;
-    if (m_pSoundPlayer != nullptr) {
+    if (m_pSoundPlayer != NULL) {
         m_pSoundPlayer->detail_SortPriorityList(this);
     }
     OnUpdatePlayerPriority();
@@ -264,7 +264,7 @@ void nw::snd::internal::BasicSound::SetPlayerPriority(int priority)
 // 0x004C4F08 | nintendogs:bytes [tier A]
 int nw::snd::internal::BasicSound::GetAmbientPriority(const AmbientInfo& info, u32 soundId)
 {
-    if (info.paramUpdateCallback == nullptr) {
+    if (info.paramUpdateCallback == NULL) {
         return 0;
     }
     return info.paramUpdateCallback->GetAmbientPriority(info.arg, soundId);
@@ -292,19 +292,19 @@ void nw::snd::internal::BasicSound::DetachTempGeneralHandle()
 // 0x004C4F54 | nintendogs:callgraph [tier A]
 bool nw::snd::internal::BasicSound::IsAttachedGeneralHandle()
 {
-    return m_pGeneralHandle != nullptr;
+    return m_pGeneralHandle != NULL;
 }
 
 // 0x004C4F88 (name is ours)
 void nw::snd::internal::BasicSound::DetachExternalSoundPlayer(ExternalSoundPlayer*)
 {
-    m_pExtSoundPlayer = nullptr;
+    m_pExtSoundPlayer = NULL;
 }
 
 // 0x004C4F94 | nintendogs:callgraph [tier A]
 bool nw::snd::internal::BasicSound::IsAttachedTempGeneralHandle()
 {
-    return m_pTempGeneralHandle != nullptr;
+    return m_pTempGeneralHandle != NULL;
 }
 
 // 0x004C4FA4 | mk7dlp:callgraph [tier A]
@@ -434,10 +434,10 @@ void nw::snd::internal::BasicSound::Update()
     }
 
     // the ambient parameters
-    if (m_AmbientInfo.argUpdateCallback != nullptr) {
+    if (m_AmbientInfo.argUpdateCallback != NULL) {
         m_AmbientInfo.argUpdateCallback->UpdateAmbientArg(m_AmbientInfo.arg, this);
     }
-    if (m_AmbientInfo.paramUpdateCallback != nullptr) {
+    if (m_AmbientInfo.paramUpdateCallback != NULL) {
         AmbientParam param;
         if (m_UpdateCounter != 0) {
             param = m_AmbientParam;
@@ -445,7 +445,7 @@ void nw::snd::internal::BasicSound::Update()
         m_AmbientInfo.paramUpdateCallback->UpdateAmbientParam(m_AmbientInfo.arg, m_Id, &param);
         m_AmbientParam = param;
     }
-    if (m_pSoundActor != nullptr) {
+    if (m_pSoundActor != NULL) {
         m_ActorParam = m_pSoundActor->m_ActorParam;
     }
     UpdateParam();
@@ -514,24 +514,24 @@ void nw::snd::internal::BasicSound::Finalize()
         return;
     }
     m_Id = 0xFFFFFFFF;
-    if (m_pGeneralHandle != nullptr) {
+    if (m_pGeneralHandle != NULL) {
         m_pGeneralHandle->DetachSound();
     }
-    if (m_pTempGeneralHandle != nullptr) {
+    if (m_pTempGeneralHandle != NULL) {
         m_pTempGeneralHandle->DetachSound();
     }
     if (IsAttachedTempSpecialHandle()) {
         DetachTempSpecialHandle();
     }
-    if (m_pSoundPlayer != nullptr) {
+    if (m_pSoundPlayer != NULL) {
         m_pSoundPlayer->detail_RemoveSound(this);
     }
-    if (m_pExtSoundPlayer != nullptr) {
+    if (m_pExtSoundPlayer != NULL) {
         m_pExtSoundPlayer->RemoveSound(this);
     }
-    if (m_AmbientInfo.argAllocatorCallback != nullptr) {
+    if (m_AmbientInfo.argAllocatorCallback != NULL) {
         m_AmbientInfo.argAllocatorCallback->FreeAmbientArg(m_AmbientInfo.arg, this);
-        m_AmbientInfo.arg = nullptr;
+        m_AmbientInfo.arg = NULL;
     }
 
     DriverCommandManager& manager = DriverCommandManager::GetInstance();
@@ -547,9 +547,9 @@ void nw::snd::internal::BasicSound::Finalize()
     DriverCommandPlayerState* pCommand = AllocPlayerCommand<DriverCommandPlayerState>(manager2, DriverCommand::ID_PLAYER_FINALIZE, this);
     manager2.PushCommand(pCommand);
 
-    if (m_StopCallback != nullptr) {
+    if (m_StopCallback != NULL) {
         m_StopCallback();
-        m_StopCallback = nullptr;
+        m_StopCallback = NULL;
     }
     m_FadeOutFlag = false;
     m_State = STATE_FINALIZED;
@@ -578,7 +578,7 @@ void nw::snd::internal::BasicSound::SetVolume(f32 volume, int frames)
 
 // 0x004C57E4 (name is ours)
 nw::snd::internal::BasicSound::BasicSound()
-    : m_State(STATE_CONSTRUCTED), m_pUserParam(nullptr), m_UserParamSize(0), m_StopCallback(nullptr)
+    : m_State(STATE_CONSTRUCTED), m_pUserParam(NULL), m_UserParamSize(0), m_StopCallback(NULL)
 {
 }
 

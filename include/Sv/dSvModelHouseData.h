@@ -17,14 +17,14 @@ struct ModelHouseData {
 
     // the bits of playerFlags of a player of the town (0 for saveNo >= 4; the fill function 0x002D458C sets the bits 0..3
     // or 1 and 3 for all players, 0x002D4740 clears 2 and 3 of one player; meanings unknown)
-    DECOMP_ALWAYS_INLINE bool IsPlayerBit0Set(u32 saveNo) const
+    inline bool IsPlayerBit0Set(u32 saveNo) const
     {
         if (saveNo >= 4) {
             return false;
         }
         return playerFlags[saveNo] & 1;
     }
-    DECOMP_ALWAYS_INLINE bool IsPlayerBit1Set(u32 saveNo) const
+    inline bool IsPlayerBit1Set(u32 saveNo) const
     {
         if (saveNo >= 4) {
             return false;

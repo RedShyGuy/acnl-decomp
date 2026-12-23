@@ -31,7 +31,7 @@
 #include "stage/stage_Api.h"
 #include "stage/stage_Extern.h"
 
-#include <cmath>
+#include <math.h>
 #include "field/dStrcMap.h"
 #include "script/dScriptExtern.h"
 
@@ -270,7 +270,7 @@ inline void ClampRoomAxis(f32* value, f32 min, f32 max, f32 margin, const f32* p
 }
 
 // the kinds of the rectangle of an outdoor field (in blocks; the first block column is the one at x = 0)
-enum CameraFieldRect : u8
+enum CameraFieldRect
 {
     FIELD_RECT_NONE = 0,
     FIELD_RECT_SKIP_FIRST_COLUMN = 1, // the village with the ocean on side 1 (or the whole field, Func6FA888)
@@ -2209,7 +2209,7 @@ void CameraGame::Draw()
 
 namespace {
 // the frames left of the transition (or of the next one; 0 without one)
-DECOMP_ALWAYS_INLINE u32 CalcTransitionFramesLeft(const CameraGame* camera)
+inline u32 CalcTransitionFramesLeft(const CameraGame* camera)
 {
     f32 frames;
     if (camera->m_Transition != -1) {

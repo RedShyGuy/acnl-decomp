@@ -47,12 +47,6 @@ void nn::nex::StepSequenceJob::AddActivity(const wchar_t* pActivity)
     // nothing to do
 }
 
-// 0x0072B6E0 slot 0x18
-nn::nex::String nn::nex::StepSequenceJob::GetTraceString() const
-{
-    return String("");
-}
-
 // 0x0037D95C slot 0x30 | slot vf_0x30 of nn::nex::StepSequenceJob
 void nn::nex::StepSequenceJob::CheckExceptions()
 {
@@ -64,7 +58,7 @@ void nn::nex::StepSequenceJob::ProcessCallResult(nn::nex::StepSequenceJob::Step*
 {
     SetState(STATE_READY);
     SetStepInline(*pStep);
-    if (pStep != nullptr) {
+    if (pStep != NULL) {
         delete pStep;
     }
     ReleaseRef();
@@ -88,7 +82,7 @@ void nn::nex::StepSequenceJob::ContinueAfterCall(nn::nex::CallContext* pContext,
     }
     SetState(STATE_READY);
     SetStepInline(*pStep);
-    if (pStep != nullptr) {
+    if (pStep != NULL) {
         delete pStep;
     }
 }

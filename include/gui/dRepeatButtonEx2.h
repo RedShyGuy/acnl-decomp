@@ -13,12 +13,12 @@ class RepeatButtonEx2 : public ::gui::RepeatButtonEx
 public:
     // (inline)
     explicit RepeatButtonEx2(const Description& desc) : RepeatButtonEx(desc) {}
-    ~RepeatButtonEx2() override; // 0x004FE14C slot 0x00
+    ~RepeatButtonEx2(); // 0x004FE14C slot 0x00
     // 0x004FE11C slot 0x04 (deleting dtor)
-    u32 GetKind() const override { return KIND_REPEAT_BUTTON_EX2; } // 0x00747824 slot 0x0C
-    void Reset(bool isRelease) override; // 0x004FE078 slot 0x1C
-    void UpdateIdle() override; // 0x004FDD6C slot 0x28
-    void UpdatePressed() override; // 0x004FDE58 slot 0x2C
+    u32 GetKind() const { return KIND_REPEAT_BUTTON_EX2; } // 0x00747824 slot 0x0C
+    void Reset(bool isRelease); // 0x004FE078 slot 0x1C
+    void UpdateIdle(); // 0x004FDD6C slot 0x28
+    void UpdatePressed(); // 0x004FDE58 slot 0x2C
 };
 ASSERT_SIZE(RepeatButtonEx2, 0x230);
 } // namespace gui

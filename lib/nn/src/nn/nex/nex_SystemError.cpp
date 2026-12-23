@@ -1,20 +1,18 @@
 #include "nn/nex/nex_SystemError.h"
 #include "nn/nex/nex_ErrorDescriptionTable.h"
 #include "nn/nex/nex_GlobalVariables.h"
-#include <cwchar>
+#include "nn/nex/nex_SourceFile.h"
+#include <wchar.h>
 
 namespace nn {
 namespace nex {
-namespace {
-const wchar_t* const FILE_NAME = L"D:/home/jenkins/workspace/Manual-Pack/5129d543/OnlineCore/src/Platform/Core/SystemError.cpp";
-} // namespace
 
 // 0x0035C030 | fefates:callgraph [tier C]
 void nn::nex::SystemError::SignalError(wchar_t* file, unsigned int line, unsigned int error, unsigned int detail)
 {
     // (the file and the line are not kept in this build)
-    GlobalVariables::s_pInstance->m_LastError.Set(error);
-    GlobalVariables::s_pInstance->m_LastErrorDetail.Set(detail);
+    GlobalVariables::s_pInstance->m_LastError = error;
+    GlobalVariables::s_pInstance->m_LastErrorDetail = detail;
 }
 
 // 0x0035C128 (name is ours)
@@ -46,13 +44,13 @@ void nn::nex::SystemError::ClearThread(u32 threadId)
 // 0x0035C308 (name is ours)
 u32 nn::nex::SystemError::GetLastError()
 {
-    return GlobalVariables::s_pInstance->m_LastError.GetRef();
+    return GlobalVariables::s_pInstance->m_LastError;
 }
 
 // 0x0035C328 (name is ours)
 void nn::nex::SystemError::ClearLastError()
 {
-    SignalError(const_cast<wchar_t*>(FILE_NAME), 235, 0, 0);
+    SignalError(const_cast<wchar_t*>(NEX_SOURCE_FILE("Platform/Core/SystemError.cpp")), 235, 0, 0);
 }
 
 } // namespace nex

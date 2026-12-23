@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/err/CTR/CTR_Api.h"
 #include "nn/fs/detail/fs_FileBase.h"
 #include "nn/fs/fs_IInputStream.h"
 #include "nn/util/ADLFireWall/util_NonCopyable.h"
@@ -23,14 +24,33 @@ public:
     virtual ~FileInputStream(); // 0x0013E5F8 slot 0x00 (then 0x0013E600 | fefates:bytes [tier B])
     virtual nn::Result TrySeek(s64 offset, PositionBase base); // 0x00346380 slot 0x08
     virtual void Seek(s64 offset, PositionBase base); // 0x0034634C slot 0x0C
-    virtual nn::Result TryGetPosition(s64* position) const; // 0x007268A0 slot 0x10
-    virtual s64 GetPosition() const; // 0x00726898 slot 0x14
+    virtual nn::Result TryGetPosition(s64* position) const { return FileBase::TryGetPosition(position); } // 0x007268A0 slot 0x10
+    // 0x00726898 slot 0x14
+    virtual s64 GetPosition() const
+    {
+        // (TryGetPosition cannot fail, so there is no check as in GetSize)
+        s64 position;
+        FileBase::TryGetPosition(&position);
+        return position;
+    }
     virtual nn::Result TrySetPosition(s64 position); // 0x00346318 slot 0x18
     virtual void SetPosition(s64 position); // 0x003462F4 slot 0x1C
-    virtual nn::Result TryGetSize(s64* size) const; // 0x00726890 slot 0x20
-    virtual s64 GetSize() const; // 0x007268B4 slot 0x24
-    virtual nn::Result TryRead(s32* readSize, void* buffer, size_t size); // 0x00346378 slot 0x28
-    virtual s32 Read(void* buffer, size_t size); // 0x00346320 slot 0x2C | fefates:bytes
+    virtual nn::Result TryGetSize(s64* size) const { return FileBase::TryGetSize(size); } // 0x00726890 slot 0x20
+    // 0x007268B4 slot 0x24
+    virtual s64 GetSize() const
+    {
+        s64 size;
+        nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TryGetSize(&size));
+        return size;
+    }
+    virtual nn::Result TryRead(s32* readSize, void* buffer, size_t size) { return FileBase::TryRead(readSize, buffer, size); } // 0x00346378 slot 0x28
+    // 0x00346320 slot 0x2C | fefates:bytes
+    virtual s32 Read(void* buffer, size_t size)
+    {
+        s32 readSize;
+        nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TryRead(&readSize, buffer, size));
+        return readSize;
+    }
 };
 ASSERT_SIZE(FileInputStream, 0x18);
 } // namespace fs

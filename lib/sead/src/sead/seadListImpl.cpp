@@ -5,7 +5,7 @@ namespace sead {
 sead::ListNode* sead::ListImpl::popFront()
 {
     if (mCount <= 0) {
-        return nullptr;
+        return NULL;
     }
     ListNode* node = mStartEnd.mNext;
     node->erase_();
@@ -32,8 +32,8 @@ void sead::ListImpl::clear()
     ListNode* node = mStartEnd.mNext;
     while (node != &mStartEnd) {
         ListNode* next = node->mNext;
-        node->mNext = nullptr;
-        node->mPrev = nullptr;
+        node->mNext = NULL;
+        node->mPrev = NULL;
         node = next;
     }
     mStartEnd.mNext = &mStartEnd;

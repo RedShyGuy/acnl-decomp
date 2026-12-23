@@ -22,7 +22,7 @@ u32 nw::gfx::AnimGroup::Initialize(bool useOriginalValue)
     // the blend operation of each one of the resource (shared objects per kind)
     const s32 blendOpCount = m_ResAnimGroup.GetBlendOpCount();
     void* pBuffer = GetAllocator()->Alloc(blendOpCount * sizeof(const anim::AnimBlendOp*), 4);
-    if (pBuffer == nullptr) {
+    if (pBuffer == NULL) {
         result |= RESULT_FAILURE_MASK;
     }
     if (result & RESULT_FAILURE_MASK) {
@@ -98,7 +98,7 @@ u32 nw::gfx::AnimGroup::Initialize(bool useOriginalValue)
             pBlendOp = &s_BlendOpTransform;
             break;
         default:
-            pBlendOp = nullptr;
+            pBlendOp = NULL;
             break;
         }
         m_BlendOps.PushBackFast(pBlendOp);
@@ -107,7 +107,7 @@ u32 nw::gfx::AnimGroup::Initialize(bool useOriginalValue)
     // the arrays per member
     const s32 memberCount = m_ResAnimGroup.GetMemberCount();
     pBuffer = GetAllocator()->Alloc(memberCount * sizeof(void*), 4);
-    if (pBuffer == nullptr) {
+    if (pBuffer == NULL) {
         result |= RESULT_FAILURE_MASK;
     }
     if (result & RESULT_FAILURE_MASK) {
@@ -120,7 +120,7 @@ u32 nw::gfx::AnimGroup::Initialize(bool useOriginalValue)
     m_TargetObjects.Resize(memberCount);
 
     pBuffer = GetAllocator()->Alloc(memberCount * sizeof(void*), 4);
-    if (pBuffer == nullptr) {
+    if (pBuffer == NULL) {
         result |= RESULT_FAILURE_MASK;
     }
     if (result & RESULT_FAILURE_MASK) {
@@ -133,7 +133,7 @@ u32 nw::gfx::AnimGroup::Initialize(bool useOriginalValue)
     m_Targets.Resize(memberCount);
 
     pBuffer = GetAllocator()->Alloc(memberCount * sizeof(void*), 4);
-    if (pBuffer == nullptr) {
+    if (pBuffer == NULL) {
         result |= RESULT_FAILURE_MASK;
     }
     if (result & RESULT_FAILURE_MASK) {
@@ -147,7 +147,7 @@ u32 nw::gfx::AnimGroup::Initialize(bool useOriginalValue)
 
     if (useOriginalValue) {
         pBuffer = GetAllocator()->Alloc(memberCount * sizeof(void*), 4);
-        if (pBuffer == nullptr) {
+        if (pBuffer == NULL) {
             result |= RESULT_FAILURE_MASK;
         }
         if (result & RESULT_FAILURE_MASK) {
@@ -177,7 +177,7 @@ void nw::gfx::AnimGroup::GetMemorySizeForInitialize(os::MemorySizeCalculator* pS
 
 // 0x004B3784 | nintendogs:callgraph [tier A]
 nw::gfx::AnimGroup::AnimGroup(anim::res::ResAnimGroup resAnimGroup, SceneNode* pSceneNode, os::IAllocator* pAllocator)
-    : GfxObject(pAllocator), m_ResAnimGroup(resAnimGroup), m_pSceneNode(pSceneNode), m_pIsTargetEnabled(nullptr), m_Unknown0x64(0)
+    : GfxObject(pAllocator), m_ResAnimGroup(resAnimGroup), m_pSceneNode(pSceneNode), m_pIsTargetEnabled(NULL), m_Unknown0x64(0)
 {
 }
 

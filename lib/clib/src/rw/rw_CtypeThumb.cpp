@@ -21,7 +21,7 @@ const int LC_CTYPE = 2;
 
 namespace __rw {
 // 0x0031B59E (name is ours)
-DECOMP_NOINLINE LocaleGuard::LocaleGuard(const char* pName, int category)
+LocaleGuard::LocaleGuard(const char* pName, int category)
 {
     m_Category = category;
     m_pSaved = setlocale(category, NULL);
@@ -34,7 +34,7 @@ DECOMP_NOINLINE LocaleGuard::LocaleGuard(const char* pName, int category)
 }
 
 // 0x0031B5D6 (name is ours)
-DECOMP_NOINLINE LocaleGuard::~LocaleGuard()
+LocaleGuard::~LocaleGuard()
 {
     if (m_pSaved != NULL) {
         setlocale(m_Category, m_pSaved);
@@ -77,12 +77,12 @@ void std::locale::facet::Initialize(const locale& loc)
 std::locale::id std::ctype<char>::id;
 
 // 0x0031B7B4 (name after the C++ standard)
-DECOMP_NOINLINE bool std::ctype<char>::is(mask m, char c) const
+bool std::ctype<char>::is(mask m, char c) const
 {
     return (m_pTable[static_cast<u8>(c)] & m) != 0;
 }
 
-DECOMP_ALWAYS_INLINE void std::ctype<char>::FindRange(mask m, u32* pFirst, u32* pLast) const
+inline void std::ctype<char>::FindRange(mask m, u32* pFirst, u32* pLast) const
 {
     u32 first = 0;
     u32 last = 255;
@@ -100,7 +100,7 @@ DECOMP_ALWAYS_INLINE void std::ctype<char>::FindRange(mask m, u32* pFirst, u32* 
     *pFirst = first;
 }
 
-DECOMP_ALWAYS_INLINE void std::ctype<char>::FillCaseTable(char* pTable, u32 first, u32 last, mask from, mask to, char base,
+inline void std::ctype<char>::FillCaseTable(char* pTable, u32 first, u32 last, mask from, mask to, char base,
                                             int offset) const
 {
     for (u32 c = first; c <= last; c++) {
@@ -144,7 +144,7 @@ std::ctype<char>::~ctype()
     delete[] m_pToLower;
 }
 
-DECOMP_ALWAYS_INLINE void std::ctype<char>::MakeCaseTables()
+inline void std::ctype<char>::MakeCaseTables()
 {
     FindRange(lower, &m_LowerFirst, &m_LowerLast);
     FillCaseTable(m_pToUpper, m_LowerFirst, m_LowerLast, lower, upper, 'a', -32);
@@ -229,7 +229,7 @@ const char* std::ctype<char>::do_narrow(const char* pLow, const char* pHigh, cha
 // ---- ctype_byname<char>
 
 // 0x0011BAF4 | libgarden (name after the reference symbols; symbols.json had it at 0x00158E20)
-DECOMP_NOINLINE const std::ctype_base::mask* std::ctype_byname<char>::_C_get_mask_table(const char* pName)
+const std::ctype_base::mask* std::ctype_byname<char>::_C_get_mask_table(const char* pName)
 {
     if (strcmp(pName, "C") == 0 || strcmp(pName, "POSIX") == 0) {
         return __rw::s_ClassicCtypeTable;
@@ -316,7 +316,7 @@ inline std::locale::facet* FindFacet(__rw::LocaleBody* pBody, std::locale::id* p
 } // namespace
 
 // 0x0011B9A4 (name is ours)
-DECOMP_NOINLINE std::locale::facet* __rw::GetFacet(std::locale& loc, std::locale::id* pId, bool create, u32 category,
+std::locale::facet* __rw::GetFacet(std::locale& loc, std::locale::id* pId, bool create, u32 category,
                                    FacetFactory factory)
 {
     // the body that holds the shared facets of the category: none for a named one

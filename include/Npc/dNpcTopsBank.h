@@ -25,10 +25,10 @@ public:
     NpcTopsBank(); // 0x001CE180
     virtual ~NpcTopsBank(); // 0x001CE2F0 slot 0x00
 
-    virtual bool LoadResource(const Keyword& keyword, u32 slot) override; // 0x001CDF58 slot 0x10
-    virtual s32 LoadResourceSplit(const Keyword& keyword, u32 slot) override; // 0x001CE11C slot 0x14
-    virtual bool Initialize(const Keyword& keyword, u32 slot, bool isReady) override; // 0x001CDFBC slot 0x18
-    virtual bool Finalize(const Keyword& keyword, u32 slot) override; // 0x001CE0EC slot 0x1C
+    virtual bool LoadResource(const Keyword& keyword, u32 slot); // 0x001CDF58 slot 0x10
+    virtual s32 LoadResourceSplit(const Keyword& keyword, u32 slot); // 0x001CE11C slot 0x14
+    virtual bool Initialize(const Keyword& keyword, u32 slot, bool isReady); // 0x001CDFBC slot 0x18
+    virtual bool Finalize(const Keyword& keyword, u32 slot); // 0x001CE0EC slot 0x1C
 
     // the texture of the shown slot in the material "cloth" of model
     void SetClothTexture(const nw::gfx::res::ResModelData* model); // 0x001CDFFC

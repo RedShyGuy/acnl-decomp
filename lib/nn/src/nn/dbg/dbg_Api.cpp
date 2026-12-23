@@ -15,9 +15,9 @@ PanicHandler s_PanicHandler;
 extern "C" void nndbgPanic()
 {
     PanicHandler handler = s_PanicHandler;
-    if (handler != nullptr) {
-        s_PanicHandler = nullptr;
+    if (handler != NULL) {
+        s_PanicHandler = NULL;
         handler(0, 0, 0, 0, 0, 0);
     }
-    nn::svc::Break(0, nullptr, 0);
+    nn::svc::Break(0, NULL, 0);
 }

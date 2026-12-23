@@ -11,8 +11,12 @@ class DataStoreReqGetAdditionalMeta : public ::nn::nex::_DDL_DataStoreReqGetAddi
 {
 public:
     DataStoreReqGetAdditionalMeta(); // 0x003BF7A8
-    virtual ~DataStoreReqGetAdditionalMeta(); // 0x003BF7FC slot 0x00
+    // 0x003BF7FC slot 0x00
     // 0x003BF7DC slot 0x04 (deleting dtor)
+    virtual ~DataStoreReqGetAdditionalMeta()
+    {
+        // nothing to do: the members and bases are destroyed / constructed by the compiler
+    }
 };
 ASSERT_SIZE(DataStoreReqGetAdditionalMeta, 0x30);
 } // namespace nex

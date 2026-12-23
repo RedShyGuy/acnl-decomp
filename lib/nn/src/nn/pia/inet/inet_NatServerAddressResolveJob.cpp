@@ -15,7 +15,7 @@ const s32 RESOLVE_TIMEOUT_MSEC = 30000;
 // 0x0040C388
 nn::pia::common::ExecuteResult nn::pia::inet::NatServerAddressResolveJob::StepResolve()
 {
-    if (m_pNatTraverser != nullptr && m_pCallContext != nullptr && !m_pNatTraverser->IsStartupCancelled()) {
+    if (m_pNatTraverser != NULL && m_pCallContext != NULL && !m_pNatTraverser->IsStartupCancelled()) {
         common::TimeSpan timeout(common::TimeSpan::GetTicksPerMSec().GetTick() * RESOLVE_TIMEOUT_MSEC);
         common::Time now;
         now.SetNow();
@@ -37,34 +37,34 @@ nn::pia::common::ExecuteResult nn::pia::inet::NatServerAddressResolveJob::StepRe
 // 0x0040C4A0 | fefates:bytes [tier B]
 nn::pia::common::ExecuteResult nn::pia::inet::NatServerAddressResolveJob::StepComplete()
 {
-    if (m_pNatTraverser != nullptr && m_pCallContext != nullptr) {
+    if (m_pNatTraverser != NULL && m_pCallContext != NULL) {
         if (m_pNatTraverser->IsStartupCancelled()) {
             m_pCallContext->SignalFailure(common::RESULT_CANCELED);
         } else if (m_Result.IsSuccess()) {
-            m_pCallContext->SignalSuccess(nn::Result());
+            m_pCallContext->SignalSuccess(nn::SuccessResult());
         } else {
             m_pCallContext->SignalFailure(m_Result);
         }
     }
-    m_pCallContext = nullptr;
-    m_pNatTraverser = nullptr;
+    m_pCallContext = NULL;
+    m_pNatTraverser = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
 // 0x0040C524 | fefates:bytes
 void nn::pia::inet::NatServerAddressResolveJob::CancelCleanup()
 {
-    if (m_pCallContext != nullptr && m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL && m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         m_pCallContext->SignalCancel();
     }
-    m_pCallContext = nullptr;
-    m_pNatTraverser = nullptr;
+    m_pCallContext = NULL;
+    m_pNatTraverser = NULL;
 }
 
 // 0x0040C554 | fefates:callgraph [tier C]
 nn::Result nn::pia::inet::NatServerAddressResolveJob::Startup(nn::pia::common::CallContext* pCallContext, nn::pia::inet::NatTraverser* pNatTraverser)
 {
-    if (pCallContext == nullptr || pNatTraverser == nullptr) {
+    if (pCallContext == NULL || pNatTraverser == NULL) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     m_pCallContext = pCallContext;
@@ -81,7 +81,7 @@ nn::Result nn::pia::inet::NatServerAddressResolveJob::Startup(nn::pia::common::C
 
 // 0x0040C5FC | fefates:bytes [tier B]
 nn::pia::inet::NatServerAddressResolveJob::NatServerAddressResolveJob()
-    : m_pNatTraverser(nullptr), m_pCallContext(nullptr), m_Deadline(), m_Result(common::RESULT_NOT_SET)
+    : m_pNatTraverser(NULL), m_pCallContext(NULL), m_Deadline(), m_Result(common::RESULT_NOT_SET)
 {
 }
 

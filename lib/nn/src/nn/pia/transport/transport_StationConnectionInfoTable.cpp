@@ -14,10 +14,10 @@ nn::pia::transport::StationConnectionInfoTable* nn::pia::transport::StationConne
 // 0x0045E444 | fefates:bytes [tier B]
 nn::Result nn::pia::transport::StationConnectionInfoTable::AddToTable(const nn::pia::transport::Station* pStation, const nn::pia::transport::StationConnectionInfo& info)
 {
-    if (pStation == nullptr) {
+    if (pStation == NULL) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    m_CriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(m_CriticalSection);
     u32 i;
     for (i = 0; i < m_StationNum; i++) {
         if (m_pStations[i] == pStation) {
@@ -26,32 +26,28 @@ nn::Result nn::pia::transport::StationConnectionInfoTable::AddToTable(const nn::
     }
     if (i != m_StationNum) {
         m_pInfos[i] = info;
-        m_CriticalSection.Unlock();
         return nn::Result();
     }
     for (i = 0; i < m_StationNum; i++) {
-        if (m_pStations[i] == nullptr) {
+        if (m_pStations[i] == NULL) {
             break;
         }
     }
     if (i == m_StationNum) {
-        m_CriticalSection.Unlock();
         return common::RESULT_INVALID_STATE;
     }
     m_pStations[i] = pStation;
     m_pInfos[i] = info;
-    m_CriticalSection.Unlock();
     return nn::Result();
 }
 
 // 0x0045E544 | fefates:bytes [tier B]
 void nn::pia::transport::StationConnectionInfoTable::ClearTable()
 {
-    m_CriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(m_CriticalSection);
     for (u32 i = 0; i < STATION_NUM_MAX; i++) {
-        m_pStations[i] = nullptr;
+        m_pStations[i] = NULL;
     }
-    m_CriticalSection.Unlock();
 }
 
 // 0x0045E598 | fefates:bytes [tier B]
@@ -63,7 +59,7 @@ nn::Result nn::pia::transport::StationConnectionInfoTable::Initialize(unsigned i
     m_StationNum = stationNum;
     m_pInfos = common::NewArray<StationConnectionInfo>(stationNum);
     for (u32 i = 0; i < STATION_NUM_MAX; i++) {
-        m_pStations[i] = nullptr;
+        m_pStations[i] = NULL;
     }
     return nn::Result();
 }
@@ -77,7 +73,7 @@ nn::Result nn::pia::transport::StationConnectionInfoTable::CreateInstance()
     if (!IsInSetupMode()) {
         return common::RESULT_INVALID_STATE;
     }
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return common::RESULT_ALREADY_EXISTS;
     }
     s_pInstance = new StationConnectionInfoTable;
@@ -87,25 +83,24 @@ nn::Result nn::pia::transport::StationConnectionInfoTable::CreateInstance()
 // 0x0045E6E8 | fefates:bytes [tier B]
 void nn::pia::transport::StationConnectionInfoTable::EraseFromTable(const nn::pia::transport::Station* pStation)
 {
-    if (pStation == nullptr) {
+    if (pStation == NULL) {
         return;
     }
-    m_CriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(m_CriticalSection);
     for (u32 i = 0; i < m_StationNum; i++) {
         if (m_pStations[i] == pStation) {
-            m_pStations[i] = nullptr;
+            m_pStations[i] = NULL;
             break;
         }
     }
-    m_CriticalSection.Unlock();
 }
 
 // 0x0045E758 | fefates:callgraph [tier C]
 void nn::pia::transport::StationConnectionInfoTable::DestroyInstance()
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         delete s_pInstance;
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
 }
 
@@ -113,9 +108,9 @@ void nn::pia::transport::StationConnectionInfoTable::DestroyInstance()
 // 0x0045E788 (deleting dtor)
 nn::pia::transport::StationConnectionInfoTable::~StationConnectionInfoTable()
 {
-    if (m_pInfos != nullptr) {
+    if (m_pInfos != NULL) {
         common::DeleteArray(m_pInfos);
-        m_pInfos = nullptr;
+        m_pInfos = NULL;
     }
 }
 
@@ -133,7 +128,7 @@ nn::pia::transport::Station* nn::pia::transport::StationConnectionInfoTable::Get
         }
     }
     m_CriticalSection.Unlock();
-    return nullptr;
+    return NULL;
 }
 
 // 0x007368B4 | fefates:bytes [tier B]
@@ -144,7 +139,7 @@ nn::Result nn::pia::transport::StationConnectionInfoTable::GetStationKey(nn::pia
     }
     m_CriticalSection.Lock();
     for (u32 i = 0; i < m_StationNum; i++) {
-        if (m_pStations[i] != nullptr && m_pStations[i]->m_StationIndex == stationIndex) {
+        if (m_pStations[i] != NULL && m_pStations[i]->m_StationIndex == stationIndex) {
             *pKey = m_pInfos[i].m_PublicLocation.m_StationKey;
             m_CriticalSection.Unlock();
             return nn::Result();
@@ -210,7 +205,7 @@ nn::pia::transport::Station* nn::pia::transport::StationConnectionInfoTable::Get
         break;
     }
     m_CriticalSection.Unlock();
-    return nullptr;
+    return NULL;
 }
 
 // 0x00736B34 | fefates:bytes [tier B]
@@ -234,7 +229,7 @@ u32 nn::pia::transport::StationConnectionInfoTable::GetPrincipalIdByStation(cons
 // 0x00736BC4 | fefates:bytes [tier B]
 nn::Result nn::pia::transport::StationConnectionInfoTable::GetStationConnectionInfo(const nn::pia::transport::Station* pStation, nn::pia::transport::StationConnectionInfo* pInfo) const
 {
-    if (pStation == nullptr || pInfo == nullptr) {
+    if (pStation == NULL || pInfo == NULL) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     m_CriticalSection.Lock();
@@ -256,7 +251,7 @@ nn::pia::StationIndex nn::pia::transport::StationConnectionInfoTable::GetStation
     StationIndex stationIndex = STATION_INDEX_UNIDENTIFIED;
     m_CriticalSection.Lock();
     for (u32 i = 0; i < m_StationNum; i++) {
-        if (m_pInfos[i].m_PublicLocation.m_PrincipalId == principalId && m_pStations[i] != nullptr &&
+        if (m_pInfos[i].m_PublicLocation.m_PrincipalId == principalId && m_pStations[i] != NULL &&
             m_pStations[i]->m_StationIndex <= STATION_INDEX_MAX) {
             stationIndex = m_pStations[i]->m_StationIndex;
             break;
@@ -264,12 +259,6 @@ nn::pia::StationIndex nn::pia::transport::StationConnectionInfoTable::GetStation
     }
     m_CriticalSection.Unlock();
     return stationIndex;
-}
-
-// 0x00736D08
-void nn::pia::transport::StationConnectionInfoTable::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace transport

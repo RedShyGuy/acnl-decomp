@@ -27,12 +27,12 @@ const u32 PLAYER_HOUSE_ROOM_NUM = stage::NAME_PLAYER_HOUSE_1_1F - stage::NAME_PL
 
 // the song of the room is cleared: the room has a next song, or it plays song (the copy of the playing song is made
 // only when the room has no next song, as in the original)
-DECOMP_ALWAYS_INLINE bool IsSameSong(SvFgName playing, const SvFgName* song)
+inline bool IsSameSong(SvFgName playing, const SvFgName* song)
 {
     return Func2FE704(&playing, song);
 }
 
-DECOMP_ALWAYS_INLINE void ClearSongOfRoom(SvRoom* room, const SvFgName* song)
+inline void ClearSongOfRoom(SvRoom* room, const SvFgName* song)
 {
     if (room->HasNextSong() || IsSameSong(room->playingSong, song)) {
         room->SetSongs(SvFgName::s_Empty, SvFgName::s_Empty);

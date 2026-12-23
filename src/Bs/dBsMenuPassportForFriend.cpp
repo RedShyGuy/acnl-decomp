@@ -1,6 +1,6 @@
 #include "Bs/dBsMenuPassportForFriend.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Bs/dBsCommonDialog.h"
 #include "Bs/dBsMenuFriendChat.h"
@@ -26,13 +26,13 @@ const u8 BEST_FRIEND_FLAG_NAME = 1 << 0;
 const u8 BEST_FRIEND_FLAG_DREAM_ADDRESS = 1 << 1;
 
 // (inline) the control decides a button or plays its ok animations
-DECOMP_ALWAYS_INLINE bool IsControlBusy(const ButtonActionControl& control)
+inline bool IsControlBusy(const ButtonActionControl& control)
 {
     return control.IsSelectOkDone() || control.IsSelectOkOngoing();
 }
 
 // (inline) the common dialog that the friend has been removed
-DECOMP_ALWAYS_INLINE void SetRemovedDialog(const SvPersonalId* friendId)
+inline void SetRemovedDialog(const SvPersonalId* friendId)
 {
     g_CommonDialogArg.kind = ComDialogA::KIND_ONE_BUTTON;
     g_CommonDialogArg.labels[0] = SYS_2D_UI_BEST_FRIEND_REMOVED;

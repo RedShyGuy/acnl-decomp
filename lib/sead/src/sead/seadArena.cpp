@@ -6,7 +6,7 @@ namespace sead {
 bool sead::Arena::s_IsDeviceMemoryUsed = false;
 
 // 0x0055D0F8 (name is ours)
-sead::Arena::Arena() : mStart(nullptr), mSize(0), mIsInitialized(false)
+sead::Arena::Arena() : mStart(NULL), mSize(0), mIsInitialized(false)
 {
 }
 

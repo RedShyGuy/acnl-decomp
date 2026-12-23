@@ -25,7 +25,7 @@ const u32 SPEECH_SECRET = 158;
 const f32 PAN_SCALE = 1.0f / 320.0f;
 
 // the base position of a pane (the bits of nw::lyt::Pane::m_BasePosition)
-DECOMP_ALWAYS_INLINE f32 GetCenterX(const nw::lyt::Pane* pane)
+inline f32 GetCenterX(const nw::lyt::Pane* pane)
 {
     f32 x = pane->m_GlbMtx.m[0][3];
     const u8 horizontal = pane->GetBasePositionH();
@@ -55,7 +55,7 @@ const char* TenkeyPad::s_GroupNames[BUTTON_NUM] = {
 };
 // 0x0095D4C0
 const char16* TenkeyPad::s_DigitTexts[TEXT_NUM] = {
-    u"0", u"1", u"2", u"3", u"4", u"5", u"6", u"7", u"8", u"9", u"C",
+    L"0", L"1", L"2", L"3", L"4", L"5", L"6", L"7", L"8", L"9", L"C",
 };
 
 // 0x00891228

@@ -29,50 +29,50 @@ public:
     bool loadData(u32 itemId, u32 loadFlag, u32 loadBlockSize, nw::snd::SoundHeap* heap); // 0x0012CB74 | nintendogs:bytes [tier A]
     void connectSoundHeap(AudioSoundHeapCtr* heap); // 0x0054A24C | nintendogs:bytes [tier A]
     // the archive (NULL without one)
-    DECOMP_NOINLINE nw::snd::SoundArchive* getSoundArchive() const // 0x0074CF8C | nintendogs:callgraph [tier A]
+    nw::snd::SoundArchive* getSoundArchive() const // 0x0074CF8C | nintendogs:callgraph [tier A]
     {
-        if (mArchive == nullptr) {
-            return nullptr;
+        if (mArchive == NULL) {
+            return NULL;
         }
         switch (mArchive->m_ArchiveType) {
         case 0: {
             AudioRomSoundArchiveCtr* archive = DynamicCast<AudioRomSoundArchiveCtr>(mArchive);
-            if (archive != nullptr) {
+            if (archive != NULL) {
                 return archive;
             }
             break;
         }
         case 1: {
             AudioMemorySoundArchiveCtr* archive = DynamicCast<AudioMemorySoundArchiveCtr>(mArchive);
-            if (archive != nullptr) {
+            if (archive != NULL) {
                 return archive;
             }
             break;
         }
         case 2: {
             AudioFsSoundArchiveCtr* archive = DynamicCast<AudioFsSoundArchiveCtr>(mArchive);
-            if (archive != nullptr) {
+            if (archive != NULL) {
                 return archive;
             }
             break;
         }
         }
-        return nullptr;
+        return NULL;
     }
     // closes the archive and frees the table
-    DECOMP_EMIT_COPY void finalize() // 0x0054A280
+    void finalize() // 0x0054A280
     {
         if (mIsInitialized) {
             Finalize();
             mIsInitialized = false;
         }
-        if (mArchive != nullptr) {
+        if (mArchive != NULL) {
             delete mArchive;
-            mArchive = nullptr;
+            mArchive = NULL;
         }
-        if (mWorkMem != nullptr) {
+        if (mWorkMem != NULL) {
             delete[] mWorkMem;
-            mWorkMem = nullptr;
+            mWorkMem = NULL;
         }
     }
     // the archive on the file system, on the ROM, in memory, and the table of its files

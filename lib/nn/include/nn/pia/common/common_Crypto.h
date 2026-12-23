@@ -11,7 +11,7 @@ namespace pia {
 namespace common {
 namespace Crypto {
 
-enum Mode : u8
+enum Mode
 {
     MODE_NONE = 0,
     MODE_AES128 = 1,

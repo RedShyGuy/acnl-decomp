@@ -42,13 +42,13 @@ public:
         }
     }
     // 0x001C8670 (deleting dtor)
-    ~ContentList() override; // 0x001C86EC slot 0x00
-    bool Finalize() override; // 0x001C85F4 slot 0x18
-    void Setup(const InitArg& arg) override; // 0x001C7F84 slot 0x28
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const char* GetButtonGroupName() override { return "G_btn"; } // 0x0070E6B4 slot 0x34
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const char* GetButtonPaneName() override { return "B_btn"; } // 0x0070E6A4 slot 0x38
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetButtonNum() override { return ITEM_NUM; } // 0x0070E69C slot 0x3C
-    void SetupButtons() override; // 0x001C81B8 slot 0x40
+    ~ContentList(); // 0x001C86EC slot 0x00
+    bool Finalize(); // 0x001C85F4 slot 0x18
+    void Setup(const InitArg& arg); // 0x001C7F84 slot 0x28
+    const char* GetButtonGroupName() { return "G_btn"; } // 0x0070E6B4 slot 0x34
+    const char* GetButtonPaneName() { return "B_btn"; } // 0x0070E6A4 slot 0x38
+    s32 GetButtonNum() { return ITEM_NUM; } // 0x0070E69C slot 0x3C
+    void SetupButtons(); // 0x001C81B8 slot 0x40
 
     // the initiatives of the current player
     void SetupItems(); // 0x001C821C

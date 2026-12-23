@@ -40,8 +40,8 @@ public:
         THREAT_NPC = 2,
     };
 
-    DECOMP_NOINLINE InsectFear(); // 0x006B1F40
-    DECOMP_NOINLINE ~InsectFear(); // 0x006B1F90
+    InsectFear(); // 0x006B1F40
+    ~InsectFear(); // 0x006B1F90
 
     // the fear of this frame (nothing without an owner)
     void Update(); // 0x006B1870
@@ -50,11 +50,11 @@ public:
     // the actor (a player or an NPC) within the radius raises fear (the highest of the frame) by its speed (up to the
     // walking speed of the player -1 .. 0.4, then up to 4 at the running speed) and its nearness (up to twice); true
     // when it is the highest so far: it becomes the threat
-    DECOMP_NOINLINE bool CheckActor(const Actor* actor, f32* fear); // 0x006B1D74
+    bool CheckActor(const Actor* actor, f32* fear); // 0x006B1D74
     // the units of the FLAG_*_AT_UNIT tests are those of center (else of the owner)
     void SetCenter(const nn::math::VEC3* center); // 0x006B1E94
     // the insect is scared by something at position (the fear at least the scared level plus the margin)
-    DECOMP_NOINLINE void SetThreat(const nn::math::VEC3* position, u8 kind); // 0x006B1EB8
+    void SetThreat(const nn::math::VEC3* position, u8 kind); // 0x006B1EB8
 
     s32 m_CalmLevel;                // 0x00
     s32 m_ScaredLevel;              // 0x04 the insect is scared from this fear on

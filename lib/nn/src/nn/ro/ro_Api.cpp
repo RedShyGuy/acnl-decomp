@@ -1,3 +1,4 @@
+#include "nn/dbg/dbg_ApiUsage.h"
 #include "nn/err/CTR/CTR_Api.h"
 #include "nn/ro/detail/detail_Api.h"
 #include "nn/ro/detail/ro_LdrRoClient.h"
@@ -7,53 +8,72 @@
 #include "nn/svc/svc_Api.h"
 #include <stdlib.h>
 #include <string.h>
+#include "nn/crypto/crypto_Api.h"
+#include "nn/os/os_Atomic.h"
+
+// the end of the program in memory (the end of its data, aligned to a page): a symbol of the linker, so ARMCC
+// cannot fold it into constants (the name is ours)
+// 0x00AFA000
+extern "C" u8 __program_end__[];
+// the start of the code of the program and its size (symbols of the linker, the size as the address of one; the
+// names are ours)
+// 0x00100000
+extern "C" u8 __code_start__[];
+// 0x007398A0
+extern "C" u8 __code_size__[];
 
 namespace nn {
 namespace ro {
 namespace detail {
 namespace {
-const nn::Handle CURRENT_PROCESS(nn::PSEUDO_HANDLE_CURRENT_PROCESS);
-const nn::Handle INVALID_HANDLE;
+const nn::HandleValue INVALID_HANDLE = {0};
 const char SERVICE_NAME[] = "ldr:ro";
-
-// the start and the size of the code of the program (linker symbols in the original)
-const uptr CODE_ADDRESS = 0x00100000;
-const size_t CODE_SIZE = 0x007398A0;
-// ldr:ro maps heap memory (from HEAP_ADDRESS on) behind the program (from PROGRAM_END on)
+// ldr:ro maps heap memory (from HEAP_ADDRESS on) behind the program (from the end of the program on)
 const uptr HEAP_ADDRESS = 0x08000000;
-const uptr PROGRAM_END = 0x00AFA000;
-
-// the key of FindExceptionIndex (names are ours)
-struct ExceptionIndexKey
+inline uptr GetProgramEnd()
 {
-    uptr m_Address;
-    const ExceptionIndexEntry* m_TableEnd;
-};
-
-// an address relative to itself in 31 bits (the entries of the exception index table)
-inline uptr DecodePrel31(const u32* p)
-{
-    return reinterpret_cast<uptr>(p) + (static_cast<s32>(*p << 1) >> 1);
+    return reinterpret_cast<uptr>(__program_end__);
 }
 
+// a hash of the registration list (SHA-256 of the first 0x80 bytes of a module)
+struct Hash
+{
+    u8 m_Data[32];
+};
 } // namespace
 
-// 0x0097F058
-bool s_IsDebugInfoAvailable;
-// the module of the program (its exception index table) is the first node
-// 0x0097F038 (name is ours)
-ExceptionIndexNode s_ProgramExceptionIndex = {NULL, NULL, CODE_ADDRESS, 0x008398A0, NULL, NULL};
-// 0x0097F050
-ExceptionIndexList s_ExceptionIndexList = {&s_ProgramExceptionIndex, &s_ProgramExceptionIndex};
 // 0x00975F98
 State s_State;
 
 // 0x0011F6AC (name is ours)
 uptr GetCodeSize()
 {
-    return CODE_SIZE;
+    return reinterpret_cast<uptr>(__code_size__);
+}
+} // namespace detail
+
+// 0x0011FC70 (name is ours)
+nn::Result Initialize(uptr crs, size_t size)
+{
+    // (the original passes IsCodeAddress to a function that armlink removed)
+    return detail::Initialize(crs, size);
 }
 
+// 0x0011FC9C (name is ours)
+RegistrationList* RegisterList(uptr crr, size_t size)
+{
+    if (detail::LdrRoClient::LoadCRR(PSEUDO_HANDLE_CURRENT_PROCESS, crr, size).IsFailure()) {
+        return NULL;
+    }
+    RegistrationList* list = reinterpret_cast<RegistrationList*>(crr);
+    detail::s_State.m_CurrentList = list;
+    if (list->m_DebugInfoSize != 0) {
+        detail::SetDebugInfoAvailable(true);
+    }
+    return list;
+}
+
+namespace detail {
 // 0x0012427C | fefates:bytes [tier B]
 bool IsCodeAddress(uptr address)
 {
@@ -93,33 +113,34 @@ bool IsCodeAddress(uptr address)
 // 0x001299C8 (name is ours)
 uptr GetCodeAddress()
 {
-    return CODE_ADDRESS;
+    return reinterpret_cast<uptr>(__code_start__);
 }
+} // namespace detail
 
-// 0x00129B94 (name is ours)
-void SetDebugInfoAvailable(bool isAvailable)
+// 0x00129B18 (name is ours)
+void Module::Enumerate(EnumerateCallback* callback)
 {
-    s_IsDebugInfoAvailable = isAvailable;
-}
-
-// 0x0012E54C (name is ours)
-const ExceptionIndexEntry* FindExceptionIndex(uptr address)
-{
-    for (ExceptionIndexNode* node = s_ExceptionIndexList.m_Head; node != NULL; node = node->m_Next) {
-        if (node->m_CodeBegin <= address && address < node->m_CodeEnd) {
-            ExceptionIndexKey key;
-            key.m_Address = address;
-            key.m_TableEnd = node->m_TableEnd;
-            return static_cast<const ExceptionIndexEntry*>(bsearch(&key, node->m_TableBegin, node->m_TableEnd - node->m_TableBegin,
-                                                                   sizeof(ExceptionIndexEntry), CompareExceptionIndex));
+    Module* staticModule = detail::GetStaticModule();
+    if (staticModule == NULL) {
+        return;
+    }
+    for (Module* module = staticModule->m_Next; module != NULL; module = module->m_Next) {
+        if (!(*callback)(module)) {
+            return;
         }
     }
-    return NULL;
+    for (Module* module = staticModule->m_Previous; module != NULL; module = module->m_Next) {
+        if (!(*callback)(module)) {
+            return;
+        }
+    }
 }
 
+namespace detail {
 // 0x0012E5D0 (name is ours)
 nn::Result Initialize(uptr crs, size_t size)
 {
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_RO_INITIALIZE);
     if (s_Session != INVALID_HANDLE) {
         return nn::Result(RESULT_ALREADY_INITIALIZED);
     }
@@ -129,9 +150,9 @@ nn::Result Initialize(uptr crs, size_t size)
     }
     uptr mapped = crs;
     if (crs >= HEAP_ADDRESS) {
-        mapped = crs - (HEAP_ADDRESS - PROGRAM_END);
+        mapped = crs - (HEAP_ADDRESS - GetProgramEnd());
     }
-    result = LdrRoClient::Initialize(CURRENT_PROCESS, crs, size, mapped);
+    result = LdrRoClient::Initialize(PSEUDO_HANDLE_CURRENT_PROCESS, crs, size, mapped);
     if (result.IsFailure()) {
         nn::err::CTR::ThrowFatalErrAllIfFailure(nn::svc::CloseHandle(s_Session));
         s_Session = INVALID_HANDLE;
@@ -140,19 +161,6 @@ nn::Result Initialize(uptr crs, size_t size)
     s_State.m_StaticModule = reinterpret_cast<Module*>(mapped);
     SetDebugInfoAvailable(false);
     return result;
-}
-
-// 0x001309D0 (name is ours)
-int CompareExceptionIndex(const void* key, const void* entry)
-{
-    const ExceptionIndexKey* indexKey = static_cast<const ExceptionIndexKey*>(key);
-    const ExceptionIndexEntry* indexEntry = static_cast<const ExceptionIndexEntry*>(entry);
-    // the function of the entry reaches up to the one of the next entry
-    uptr next = (indexEntry + 1 == indexKey->m_TableEnd) ? 0xFFFFFFFF : DecodePrel31(&indexEntry[1].m_Function);
-    if (indexKey->m_Address < DecodePrel31(&indexEntry->m_Function)) {
-        return -1;
-    }
-    return next <= indexKey->m_Address ? 1 : 0;
 }
 
 // 0x00130A1C (name is ours)
@@ -216,7 +224,7 @@ nn::Result Finalize()
             return result;
         }
     }
-    result = LdrRoClient::Shutdown(CURRENT_PROCESS, ToLoadAddress(reinterpret_cast<uptr>(s_State.m_StaticModule)));
+    result = LdrRoClient::Shutdown(PSEUDO_HANDLE_CURRENT_PROCESS, ToLoadAddress(reinterpret_cast<uptr>(s_State.m_StaticModule)));
     if (result.IsFailure()) {
         return result;
     }
@@ -231,47 +239,36 @@ void SetCurrentList(RegistrationList* list)
 {
     s_State.m_CurrentList = list;
 }
+
+// 0x00140704 (name is ours)
+int FindHash(RegistrationList** found, const void* hash)
+{
+    for (RegistrationList* list = s_State.m_CurrentList; list != NULL; list = list->m_Next) {
+        const Hash* hashes = reinterpret_cast<const Hash*>(reinterpret_cast<uptr>(list) + list->m_HashTableOffset);
+        const Hash* end = hashes + list->m_HashCount;
+        // the first hash that is not smaller (the hashes are sorted)
+        const Hash* first = hashes;
+        s32 count = end - first;
+        while (count > 0) {
+            s32 half = count / 2;
+            const Hash* middle = first + half;
+            if (memcmp(middle, hash, sizeof(Hash)) < 0) {
+                first = middle + 1;
+                count = count - half - 1;
+            } else {
+                count = half;
+            }
+        }
+        if (first != end) {
+            int index = first - hashes;
+            if (index != -1) {
+                *found = list;
+                return index;
+            }
+        }
+    }
+    return -1;
+}
 } // namespace detail
-
-// 0x00129B18 (name is ours)
-void Module::Enumerate(EnumerateCallback* callback)
-{
-    Module* staticModule = detail::GetStaticModule();
-    if (staticModule == NULL) {
-        return;
-    }
-    for (Module* module = staticModule->m_Next; module != NULL; module = module->m_Next) {
-        if (!(*callback)(module)) {
-            return;
-        }
-    }
-    for (Module* module = staticModule->m_Previous; module != NULL; module = module->m_Next) {
-        if (!(*callback)(module)) {
-            return;
-        }
-    }
-}
-
-// 0x0011FC70 (name is ours)
-nn::Result Initialize(uptr crs, size_t size)
-{
-    // (the original passes IsCodeAddress to a function that armlink removed)
-    return detail::Initialize(crs, size);
-}
-
-// 0x0011FC9C (name is ours)
-RegistrationList* RegisterList(uptr crr, size_t size)
-{
-    if (detail::LdrRoClient::LoadCRR(detail::CURRENT_PROCESS, crr, size).IsFailure()) {
-        return NULL;
-    }
-    RegistrationList* list = reinterpret_cast<RegistrationList*>(crr);
-    detail::s_State.m_CurrentList = list;
-    if (list->m_DebugInfoSize != 0) {
-        detail::SetDebugInfoAvailable(true);
-    }
-    return list;
-}
-
 } // namespace ro
 } // namespace nn

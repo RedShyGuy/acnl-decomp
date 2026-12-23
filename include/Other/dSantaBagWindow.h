@@ -28,7 +28,7 @@ class SantaBagWindow : public ::state::Mode<SantaBagWindow>
 public:
     static const s32 ITEM_NUM = 10;
     // the kinds of the window (Setup)
-    enum Kind : u8
+    enum Kind
     {
         KIND_VIEW = 0,   // with the fade of the background
         KIND_TITLE = 1,  // the animations with the title, no black background
@@ -48,9 +48,9 @@ public:
     // the icons follow the panes of the window
     void UpdatePositions(); // 0x002757EC
     // (inline copy) whether an item is being chosen
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s8 IsSelecting() const { return m_IsSelecting; } // 0x00719948
+    s8 IsSelecting() const { return m_IsSelecting; } // 0x00719948
     // (inline copy) no item is chosen (BsMenuMgr::s_SantaBagIndex)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsNoneChosen() const { return BsMenuMgr::s_SantaBagIndex == -1; } // 0x00719954
+    bool IsNoneChosen() const { return BsMenuMgr::s_SantaBagIndex == -1; } // 0x00719954
     // the window, the icons of the items and the name window are drawn / updated (defined with ItemSelectNameWindow:
     // in the original they fall into its Draw/Update)
     void Draw(); // 0x0031EE44

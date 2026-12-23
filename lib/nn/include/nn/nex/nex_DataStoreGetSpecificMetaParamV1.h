@@ -12,8 +12,12 @@ class DataStoreGetSpecificMetaParamV1 : public ::nn::nex::_DDL_DataStoreGetSpeci
 public:
     // (inline)
     DataStoreGetSpecificMetaParamV1() {}
-    virtual ~DataStoreGetSpecificMetaParamV1(); // 0x003C5BF4 slot 0x00
+    // 0x003C5BF4 slot 0x00
     // 0x003C5BCC slot 0x04 (deleting dtor)
+    virtual ~DataStoreGetSpecificMetaParamV1()
+    {
+        // nothing to do: the members and bases are destroyed / constructed by the compiler
+    }
 };
 ASSERT_SIZE(DataStoreGetSpecificMetaParamV1, 0x14);
 } // namespace nex

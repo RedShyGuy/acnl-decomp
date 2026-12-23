@@ -16,8 +16,8 @@ class NetworkDescriptionReaderInternal : public ::nn::nwm::BeaconDescriptionRead
 {
 public:
     explicit NetworkDescriptionReaderInternal(const nn::nwm::BssDescription* bss) : BeaconDescriptionReader(bss) {}
-    // (slot 0x00 is the destructor of the base, 0x003E2388)
-    virtual ~NetworkDescriptionReaderInternal();
+    // 0x00468E88 (deleting dtor)
+    virtual ~NetworkDescriptionReaderInternal() {} // 0x003E2388 slot 0x00
 
     nn::Result GetNetworkDescription(nn::uds::CTR::NetworkDescription* network); // 0x00468BF4 | fefates:bytes [tier B]
     nn::Result GetNodeInformationList(nn::uds::CTR::detail::NodeInformationRaw* nodes); // 0x00468D14 | fefates:bytes [tier B]

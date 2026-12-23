@@ -9,8 +9,8 @@ ErrorDescriptionTable* ErrorDescriptionTable::s_pTables[MODULE_COUNT];
 // 0x0039860C (deleting dtor)
 nn::nex::ErrorDescriptionTable::~ErrorDescriptionTable()
 {
-    m_ppDescriptions = nullptr;
-    s_pTables[m_Module] = nullptr;
+    m_ppDescriptions = NULL;
+    s_pTables[m_Module] = NULL;
 }
 
 } // namespace nex

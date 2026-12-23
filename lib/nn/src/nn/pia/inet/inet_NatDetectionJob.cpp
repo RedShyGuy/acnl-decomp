@@ -40,7 +40,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NatDetectionJob::StepPreTest()
     if (result.IsFailure()) {
         m_pCallContext->SignalFailure(result);
         m_pDetecter->Cleanup();
-        m_pDetecter = nullptr;
+        m_pDetecter = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     SetStep(&NatDetectionJob::StepStart, "NatDetectionJob::StepStart");
@@ -62,24 +62,24 @@ nn::pia::common::ExecuteResult nn::pia::inet::NatDetectionJob::StepComplete()
             SocketInputStream::AddIgnoreAddress(*it);
         }
         if (isSucceeded) {
-            m_pCallContext->SignalSuccess(nn::Result());
+            m_pCallContext->SignalSuccess(nn::SuccessResult());
         } else {
             m_pCallContext->SignalFailure(common::RESULT_NAT_CHECK_FAILED);
         }
     }
     m_pDetecter->Cleanup();
-    m_pDetecter = nullptr;
+    m_pDetecter = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
 // 0x003E72B0 | fefates:bytes
 void nn::pia::inet::NatDetectionJob::CancelCleanup()
 {
-    if (m_pCallContext != nullptr && m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL && m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         m_pCallContext->SignalCancel();
     }
     m_pDetecter->Cleanup();
-    m_pDetecter = nullptr;
+    m_pDetecter = NULL;
 }
 
 // 0x003E72EC | fefates:bytes [tier B]
@@ -195,7 +195,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NatDetectionJob::StepStart()
 
 // 0x003E7990 | fefates:bytes [tier B]
 nn::pia::inet::NatDetectionJob::NatDetectionJob()
-    : m_pDetecter(nullptr), m_Deadline(), m_NextSendTime(), m_SendStartTime()
+    : m_pDetecter(NULL), m_Deadline(), m_NextSendTime(), m_SendStartTime()
 {
 }
 

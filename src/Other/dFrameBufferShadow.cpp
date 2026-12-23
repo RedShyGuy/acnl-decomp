@@ -1,11 +1,11 @@
 #include "Other/dFrameBufferShadow.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_Registers.h"
 #include "Other/dGrShader.h"
 #include "sead/seadCommandBufferCtr.h"
-#include <cstring>
+#include <string.h>
 
-using nn::gr::CTR::detail::CommandHeader;
 
 namespace {
 // the frame buffer access of the map: color read and written (all four components), no depth
@@ -59,13 +59,13 @@ void FrameBufferShadow::bindImpl_() const
     command = GrShader::PutVectorUniform(command, &m_ColorSymbol, s_White);
     command = m_RenderState.MakeCommand(command, true);
     *command++ = COLOR_ACCESS_ALL;
-    *command++ = CommandHeader(REG_COLORBUFFER_READING);
+    *command++ = PICA_COMMAND_HEADER(REG_COLORBUFFER_READING);
     *command++ = COLOR_ACCESS_ALL;
-    *command++ = CommandHeader(REG_COLORBUFFER_WRITING);
+    *command++ = PICA_COMMAND_HEADER(REG_COLORBUFFER_WRITING);
     *command++ = DEPTH_ACCESS_NONE;
-    *command++ = CommandHeader(REG_DEPTHBUFFER_READING);
+    *command++ = PICA_COMMAND_HEADER(REG_DEPTHBUFFER_READING);
     *command++ = DEPTH_ACCESS_NONE;
-    *command++ = CommandHeader(REG_DEPTHBUFFER_WRITING);
+    *command++ = PICA_COMMAND_HEADER(REG_DEPTHBUFFER_WRITING);
     command = m_Combiner.MakeCommand(command);
     sead::moveCommandBufferPointer(start, command);
     s_BoundGrFrameBuffer = mGrFrameBuffer;

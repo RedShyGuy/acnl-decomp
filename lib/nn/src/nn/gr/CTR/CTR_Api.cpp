@@ -1,5 +1,6 @@
 #include "nn/gr/CTR/CTR_Api.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_FragmentLight.h"
 #include "nn/gr/CTR/gr_RenderState.h"
 #include "nn/gr/CTR/gr_Shader.h"
@@ -11,7 +12,6 @@
 namespace nn {
 namespace gr {
 namespace CTR {
-using detail::CommandHeader;
 
 namespace {
 const s32 FIXED_ATTRIBUTE_COUNT = 12;
@@ -63,14 +63,14 @@ u32* MakeDisableAllCommand(u32* command)
     command = Shader::MakeDisableCommand(command);
 
     command[0] = 0;
-    command[1] = CommandHeader(0x201);
+    command[1] = PICA_COMMAND_HEADER(0x201);
     command[2] = 0;
-    command[3] = CommandHeader(0x202);
+    command[3] = PICA_COMMAND_HEADER(0x202);
     command += 4;
 
     // the vertex shader input mapping and the attribute arrays
     *command++ = 0;
-    *command++ = CommandHeader(0x203, 0xF, 35, true);
+    *command++ = PICA_COMMAND_HEADER_SEQUENCE(0x203, 0xF, 35);
     for (s32 i = 0; i < 35; ++i) {
         *command++ = 0;
     }
@@ -79,7 +79,7 @@ u32* MakeDisableAllCommand(u32* command)
     // the fixed vertex attributes
     for (s32 i = 0; i < FIXED_ATTRIBUTE_COUNT; ++i) {
         *command++ = i;
-        *command++ = CommandHeader(0x232, 0xF, 3, true);
+        *command++ = PICA_COMMAND_HEADER_SEQUENCE(0x232, 0xF, 3);
         *command++ = 0;
         *command++ = 0;
         *command++ = 0;
@@ -87,18 +87,18 @@ u32* MakeDisableAllCommand(u32* command)
     }
 
     *command++ = 0;
-    *command++ = CommandHeader(0xE0, 0x1);
+    *command++ = PICA_COMMAND_HEADER_MASK(0xE0, 0x1);
     command = FragmentLight::MakeDisableCommand(command, true);
     command = Texture::MakeDisableCommand(command, true);
     *command++ = 0;
-    *command++ = CommandHeader(0x62, 0x1);
+    *command++ = PICA_COMMAND_HEADER_MASK(0x62, 0x1);
     *command++ = 0;
-    *command++ = CommandHeader(0x118, 0x1);
+    *command++ = PICA_COMMAND_HEADER_MASK(0x118, 0x1);
     *command++ = 0;
-    *command++ = CommandHeader(0x47, 0x1);
+    *command++ = PICA_COMMAND_HEADER_MASK(0x47, 0x1);
     command = RenderState::MakeDisableCommand(command, true);
     *command++ = 0;
-    *command++ = CommandHeader(0x11B);
+    *command++ = PICA_COMMAND_HEADER(0x11B);
     return command;
 }
 
@@ -106,7 +106,7 @@ u32* MakeDisableAllCommand(u32* command)
 u32* MakeChannelKickCommand(u32* command, CommandBufferChannel channel)
 {
     *command++ = 1;
-    *command++ = CommandHeader(channel != 0 ? 0x23D : 0x23C);
+    *command++ = PICA_COMMAND_HEADER(channel == COMMAND_BUFFER_CHANNEL_0 ? 0x23C : 0x23D);
     return command;
 }
 
@@ -127,7 +127,7 @@ u32* AddDummyDataForCommandBuffer(u32* command, u32 size)
 u32* MakeChannel0SubroutineCommand(u32* command, u32* sizeAddress, u32 address, u32 size)
 {
     *command++ = size >> 3;
-    *command++ = CommandHeader(0x238, 0xF, 4, true);
+    *command++ = PICA_COMMAND_HEADER_SEQUENCE(0x238, 0xF, 4);
     // the size of the way back, filled in by the caller once the subroutine is written
     *sizeAddress = reinterpret_cast<uptr>(command);
     *command++ = 0;

@@ -1,6 +1,6 @@
 #include "nn/pia/local/local_UdsJoinSessionSetting.h"
 #include "nn/pia/common/common_Result.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace pia {
@@ -21,12 +21,6 @@ nn::Result nn::pia::local::UdsJoinSessionSetting::SetPassphrase(const void* pPas
 nn::pia::local::UdsJoinSessionSetting::~UdsJoinSessionSetting()
 {
     // empty (in the original too)
-}
-
-// 0x00731500
-const char* nn::pia::local::UdsJoinSessionSetting::GetPassphrase() const
-{
-    return m_Passphrase;
 }
 
 } // namespace local

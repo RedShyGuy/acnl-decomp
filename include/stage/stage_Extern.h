@@ -73,7 +73,7 @@ stage::Name GetAutoCampStage(); // 0x006FA0A0
 // (0..3 the player houses, 8..0x11 the villager houses, 0x42..0x4B "Invalid Villager House" in the list, which are
 // also the structures of Island_Hut0..9 (stage - 63, TransitionFromTourHut), 0x4C.. the special PWPs, 0x81..0x8F the
 // buildings of Main Street; 0xFC "Empty Space")
-enum StructureId : u8
+enum StructureId
 {
     // the houses of the players 1..4 (Building ID list of the user)
     STRUCTURE_PLAYER_1_HOUSE = 0x00,

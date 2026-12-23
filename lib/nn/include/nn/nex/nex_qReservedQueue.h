@@ -4,7 +4,7 @@
 #include "nn/nex/nex_RootObject.h"
 #include "nn/nex/nex_qVector.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {
@@ -24,11 +24,11 @@ public:
     {
         u32 rest = m_Capacity - m_ReadIndex;
         if (rest > size) {
-            memcpy(pValues, m_Buffer.m_pBegin + m_ReadIndex, size * sizeof(T));
+            memcpy(pValues, m_Buffer.begin() + m_ReadIndex, size * sizeof(T));
         } else {
-            memcpy(pValues, m_Buffer.m_pBegin + m_ReadIndex, rest * sizeof(T));
+            memcpy(pValues, m_Buffer.begin() + m_ReadIndex, rest * sizeof(T));
             if (size - rest != 0) {
-                memcpy(pValues + rest, m_Buffer.m_pBegin, (size - rest) * sizeof(T));
+                memcpy(pValues + rest, m_Buffer.begin(), (size - rest) * sizeof(T));
             }
         }
         m_ReadIndex = (m_ReadIndex + size) % m_Capacity;
@@ -39,16 +39,16 @@ public:
     {
         u32 rest = m_Capacity - m_WriteIndex;
         if (rest > size) {
-            memcpy(m_Buffer.m_pBegin + m_WriteIndex, pValues, size * sizeof(T));
+            memcpy(m_Buffer.begin() + m_WriteIndex, pValues, size * sizeof(T));
             m_WriteIndex += size;
             m_Count += size;
         } else {
-            memcpy(m_Buffer.m_pBegin + m_WriteIndex, pValues, rest * sizeof(T));
+            memcpy(m_Buffer.begin() + m_WriteIndex, pValues, rest * sizeof(T));
             m_Count += rest;
             m_WriteIndex = (m_WriteIndex + rest) % m_Capacity;
             u32 left = size - rest;
             if (left != 0) {
-                memcpy(m_Buffer.m_pBegin, pValues + rest, left * sizeof(T));
+                memcpy(m_Buffer.begin(), pValues + rest, left * sizeof(T));
                 m_WriteIndex = left;
                 m_Count += left;
             }
@@ -57,14 +57,14 @@ public:
     // (inline) one value behind the last one (the caller checks the room)
     void PushBack(const T& value)
     {
-        m_Buffer.m_pBegin[m_WriteIndex] = value;
+        m_Buffer[m_WriteIndex] = value;
         m_WriteIndex = (m_WriteIndex + 1) % m_Capacity;
         m_Count++;
     }
     // (inline) the first value, which is removed (the caller checks the count)
     T PopFront()
     {
-        T value = m_Buffer.m_pBegin[m_ReadIndex];
+        T value = m_Buffer[m_ReadIndex];
         m_ReadIndex = (m_ReadIndex + 1) % m_Capacity;
         m_Count--;
         return value;

@@ -1,4 +1,5 @@
 #include "nn/nex/nex_NATTraversalEngine.h"
+#include "byteswap.h"
 #include "nn/nex/nex_Buffer.h"
 #include "nn/nex/nex_ByteStream.h"
 #include "nn/nex/nex_ConnectivityManager.h"
@@ -58,8 +59,6 @@ const u32 MAX_PROBE_SEND_COUNT = 12;
 const u8 FIRST_PROBE_COUNT = 3;
 // the NAT mapping that maps the ports per destination
 const u8 NAT_MAPPING_PER_DESTINATION = 2;
-// the type flag of a public URL
-const u32 URL_TYPE_PUBLIC = 2;
 
 // the results of GetNATTraversalResult (names are ours)
 const NATTraversalResult NAT_TRAVERSAL_RESULT_DIRECT = static_cast<NATTraversalResult>(100);
@@ -69,29 +68,16 @@ const NATTraversalResult NAT_TRAVERSAL_RESULT_NO_REPLY = static_cast<NATTraversa
 const NATTraversalResult NAT_TRAVERSAL_RESULT_NO_REPLY_RELAY = static_cast<NATTraversalResult>(210);
 const NATTraversalResult NAT_TRAVERSAL_RESULT_UNKNOWN = static_cast<NATTraversalResult>(999);
 
-// (inline) the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    return Scheduler::GetInstanceInline()->m_Lock;
-}
-
-// (inline) the root transport of the network (null if there is none)
-inline RootTransport* GetRootTransport()
-{
-    Network* pNetwork = Network::GetInstance();
-    return pNetwork != nullptr ? pNetwork->m_pRootTransport : nullptr;
-}
-
 // (inline) the connectivity manager of the network (null if there is none)
 inline ConnectivityManager* GetConnectivityManager()
 {
-    return Network::GetInstance() != nullptr ? &Network::GetInstance()->m_ConnectivityManager : nullptr;
+    return Network::GetInstance() != NULL ? &Network::GetInstance()->m_ConnectivityManager : NULL;
 }
 
 // (inline; NATProperties::GetNATMapping) the mapping of the NAT
-inline u8 GetNATMappingInline(const NATProperties& properties)
+inline u8 GetNATMapping(const NATProperties& properties)
 {
-    return g_pUnknown0x96CA28 != nullptr ? 3 : properties.m_NatMapping;
+    return g_pUnknown0x96CA28 != NULL ? 3 : properties.m_NatMapping;
 }
 
 // (inline) the probe is sent again now (without a reply: while it has probes left; with one: when
@@ -107,7 +93,7 @@ inline bool IsProbeDue(const URLProbe& probe, const Time& now)
 // (inline) the same address and RVCID
 inline bool IsSameStation(const StationURL& a, const StationURL& b)
 {
-    return a.GetAddress() == b.GetAddress() && a.GetParamValue(L"RVCID", 0) == b.GetParamValue(L"RVCID", 0);
+    return a.GetAddress() == b.GetAddress() && a.GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0) == b.GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0);
 }
 
 // (inline) the characters of the string go to the stream
@@ -135,17 +121,17 @@ inline void SetStringParam(StationURL& url, const wchar_t* pKey, const String& v
 // 0x0038C5E8 (name is ours)
 void nn::nex::NATTraversalEngine::ResendProbes()
 {
-    ScopedCS lock(GetSchedulerLock());
-    for (qList<URLProbe>::Node* pNode = m_Probes.GetFirst(); !m_Probes.IsEnd(pNode); pNode = pNode->m_pNext) {
-        URLProbe& probe = pNode->m_Value;
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    for (qList<URLProbe>::iterator it = m_Probes.begin(); it != m_Probes.end(); ++it) {
+        URLProbe& probe = *it;
         if (!IsProbeDue(probe, SystemClock::GetTime())) {
             continue;
         }
         // the first probes of a probe request open the NAT of this side
         bool isRepeated = true;
         u8 ttl = 0;
-        if (probe.m_LastReplyTime.m_Value == 0 && probe.m_SendCount < 8 && probe.m_URL.GetParamValue(L"probeinit", 0) != 0 &&
-            probe.m_URL.GetParamValue(L"R", 0) == 0) {
+        if (probe.m_LastReplyTime.m_Value == 0 && probe.m_SendCount < 8 && probe.m_URL.GetParamValue(StationURL::KEY_PROBE_REQUEST_INITIATION, 0) != 0 &&
+            probe.m_URL.GetParamValue(StationURL::KEY_RELAY, 0) == 0) {
             ttl = g_DummyPacketTTL;
             isRepeated = false;
         }
@@ -161,93 +147,93 @@ void nn::nex::NATTraversalEngine::ResendProbes()
 // 0x0038C770 (name is ours)
 void nn::nex::NATTraversalEngine::ProcessFinishedProbes()
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     qList<u32> rvcids;
     qList<StationURL> relayURLs;
-    qList<URLProbe>::Node* pNode = m_Probes.GetFirst();
-    while (!m_Probes.IsEnd(pNode)) {
-        URLProbe& probe = pNode->m_Value;
+    qList<URLProbe>::iterator it = m_Probes.begin();
+    while (it != m_Probes.end()) {
+        URLProbe& probe = *it;
         if (IsProbeDue(probe, SystemClock::GetTime()) && probe.m_Result == -1) {
-            pNode = pNode->m_pNext;
+            ++it;
             continue;
         }
         if (probe.m_Result != -1) {
             // the probe got a reply: the other URLs of the station are not needed
-            u32 rvcid = probe.m_URL.GetParamValue(L"RVCID", 0);
-            qList<StationURL>::Node* pURL = m_PendingURLs.GetFirst();
-            while (!m_PendingURLs.IsEnd(pURL)) {
-                if (pURL->m_Value.GetParamValue(L"RVCID", 0) != rvcid) {
-                    pURL = pURL->m_pNext;
+            u32 rvcid = probe.m_URL.GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0);
+            qList<StationURL>::iterator itURL = m_PendingURLs.begin();
+            while (itURL != m_PendingURLs.end()) {
+                if (itURL->GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0) != rvcid) {
+                    ++itURL;
                 } else {
-                    pURL = m_PendingURLs.erase(pURL);
+                    itURL = m_PendingURLs.erase(itURL);
                 }
             }
-            rvcids.PushBackInline(rvcid);
-            m_FinishedProbes.PushBackInline(probe);
+            rvcids.push_back(rvcid);
+            m_FinishedProbes.push_back(probe);
         } else {
             // no reply: a public station without a relay waits for the relay
-            if (GetRootTransport()->GetRelay()->m_IsEnabled && !String::IsEqual(m_RelayHost.m_pString, L"") && m_RelayPort != 0 &&
-                probe.m_URL.GetParamValue(L"R", 0) == 0 && (probe.m_URL.GetParamValue(L"type", 0) & URL_TYPE_PUBLIC) &&
-                probe.m_URL.GetParamValue(L"probeinit", 0) == 0) {
-                relayURLs.PushBackInline(probe.m_URL);
+            if (RootTransport::GetInstance()->GetRelay()->m_IsEnabled && !String::IsEqual(m_RelayHost.m_pString, L"") && m_RelayPort != 0 &&
+                probe.m_URL.GetParamValue(StationURL::KEY_RELAY, 0) == 0 && (probe.m_URL.GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC) &&
+                probe.m_URL.GetParamValue(StationURL::KEY_PROBE_REQUEST_INITIATION, 0) == 0) {
+                relayURLs.push_back(probe.m_URL);
             } else {
-                m_FinishedProbes.PushBackInline(probe);
+                m_FinishedProbes.push_back(probe);
             }
-            bool usesRelay = GetNATMappingInline(GetRootTransport()->GetNATProperties()) == NAT_MAPPING_PER_DESTINATION &&
-                             GetRootTransport()->GetRelay()->m_IsEnabled && !(m_RelayHost == L"") && m_RelayPort != 0;
+            bool usesRelay = GetNATMapping(RootTransport::GetInstance()->GetNATProperties()) == NAT_MAPPING_PER_DESTINATION &&
+                             RootTransport::GetInstance()->GetRelay()->m_IsEnabled && !(m_RelayHost == L"") && m_RelayPort != 0;
             if (usesRelay) {
                 // the NAT maps the ports per destination: the public URLs go through the relay
                 m_UsesRelay = true;
-                for (qList<StationURL>::Node* pURL = m_PendingURLs.GetFirst(); !m_PendingURLs.IsEnd(pURL); pURL = pURL->m_pNext) {
-                    StationURL& url = pURL->m_Value;
-                    if (url.GetParamValue(L"R", 0) == 0 && (url.GetParamValue(L"type", 0) & URL_TYPE_PUBLIC)) {
-                        url.SetParamValue(L"R", 1);
-                        SetStringParam(url, L"Rsa", m_RelayHost);
-                        url.SetParamValue(L"Rsp", m_RelayPort);
+                for (qList<StationURL>::iterator itURL = m_PendingURLs.begin(); itURL != m_PendingURLs.end(); ++itURL) {
+                    StationURL& url = *itURL;
+                    if (url.GetParamValue(StationURL::KEY_RELAY, 0) == 0 && (url.GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC)) {
+                        url.SetParamValue(StationURL::KEY_RELAY, 1);
+                        SetStringParam(url, StationURL::KEY_RELAY_SERVER_ADDRESS, m_RelayHost);
+                        url.SetParamValue(StationURL::KEY_RELAY_SERVER_PORT, m_RelayPort);
                     }
                 }
             }
         }
-        pNode = m_Probes.erase(pNode);
+        it = m_Probes.erase(it);
     }
     // the other probes of the stations with a reply are done too
-    pNode = m_Probes.GetFirst();
-    while (rvcids.GetSize() != 0 && !m_Probes.IsEnd(pNode)) {
-        u32 rvcid = pNode->m_Value.m_URL.GetParamValue(L"RVCID", 0);
-        qList<u32>::Node* pId = rvcids.GetFirst();
-        while (!rvcids.IsEnd(pId) && pId->m_Value != rvcid) {
-            pId = pId->m_pNext;
+    it = m_Probes.begin();
+    while (rvcids.size() != 0 && it != m_Probes.end()) {
+        u32 rvcid = it->m_URL.GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0);
+        qList<u32>::iterator itId = rvcids.begin();
+        while (itId != rvcids.end() && *itId != rvcid) {
+            ++itId;
         }
-        if (rvcids.IsEnd(pId)) {
-            pNode = pNode->m_pNext;
+        if (itId == rvcids.end()) {
+            ++it;
             continue;
         }
-        m_FinishedProbes.PushBackInline(pNode->m_Value);
-        pNode = m_Probes.erase(pNode);
+        m_FinishedProbes.push_back(*it);
+        it = m_Probes.erase(it);
     }
     // the finished probes are kept until their deadline
-    pNode = m_FinishedProbes.GetFirst();
-    while (!m_FinishedProbes.IsEnd(pNode)) {
-        if (pNode->m_Value.m_Deadline < SystemClock::GetTime()) {
-            pNode = m_FinishedProbes.erase(pNode);
+    it = m_FinishedProbes.begin();
+    while (it != m_FinishedProbes.end()) {
+        if (it->m_Deadline < SystemClock::GetTime()) {
+            it = m_FinishedProbes.erase(it);
         } else {
-            pNode = pNode->m_pNext;
+            ++it;
         }
     }
     // the public stations without a reply wait for a traversal through the relay
-    for (qList<StationURL>::Node* pURL = relayURLs.GetFirst(); !relayURLs.IsEnd(pURL); pURL = pURL->m_pNext) {
-        pURL->m_Value.SetParamValue(L"R", 1);
-        SetStringParam(pURL->m_Value, L"Rsa", m_RelayHost);
-        pURL->m_Value.SetParamValue(L"Rsp", m_RelayPort);
-        m_PendingURLs.PushBackInline(pURL->m_Value);
+    for (qList<StationURL>::iterator itURL = relayURLs.begin(); itURL != relayURLs.end(); ++itURL) {
+        itURL->SetParamValue(StationURL::KEY_RELAY, 1);
+        SetStringParam(*itURL, StationURL::KEY_RELAY_SERVER_ADDRESS, m_RelayHost);
+        itURL->SetParamValue(StationURL::KEY_RELAY_SERVER_PORT, m_RelayPort);
+        m_PendingURLs.push_back(*itURL);
     }
 }
 
 // 0x0038D484 slot 0x10 (name is ours)
 bool nn::nex::NATTraversalEngine::RegisterUnknown(void* pUnknown)
 {
-    ScopedCS lock(GetSchedulerLock());
-    if (m_pUnknown0x0C != nullptr) {
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    if (m_pUnknown0x0C != NULL) {
         return false;
     }
     m_pUnknown0x0C = pUnknown;
@@ -257,9 +243,9 @@ bool nn::nex::NATTraversalEngine::RegisterUnknown(void* pUnknown)
 // 0x0038D4F0 | fefates:bytes [tier B]
 bool nn::nex::NATTraversalEngine::GetUpdatedURL(const nn::nex::StationURL& url, nn::nex::StationURL* pUpdated)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     URLProbe* pProbe = m_FinishedProbes.FindProbe(url);
-    if (pProbe != nullptr && pProbe->m_URL != url) {
+    if (pProbe != NULL && pProbe->m_URL != url) {
         pUpdated->Copy(pProbe->m_URL);
         return true;
     }
@@ -269,8 +255,8 @@ bool nn::nex::NATTraversalEngine::GetUpdatedURL(const nn::nex::StationURL& url, 
 // 0x0038D5B0 slot 0x08 (name after pia::inet::NexNatTraversalProtocol::RegisterRelay)
 bool nn::nex::NATTraversalEngine::RegisterRelay(nn::nex::NATRelayInterface* pInterface)
 {
-    ScopedCS lock(GetSchedulerLock());
-    if (m_pRelayInterface != nullptr) {
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    if (m_pRelayInterface != NULL) {
         return false;
     }
     m_pRelayInterface = pInterface;
@@ -282,16 +268,16 @@ bool nn::nex::NATTraversalEngine::RegisterRelay(nn::nex::NATRelayInterface* pInt
 // 0x0038D6C8 (name is ours)
 bool nn::nex::NATTraversalEngine::IsProbeFailed(const nn::nex::StationURL& url)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     URLProbe* pProbe = m_FinishedProbes.FindProbe(url);
-    if (pProbe != nullptr) {
+    if (pProbe != NULL) {
         return pProbe->m_Result == -1;
     }
-    if (m_Probes.FindProbe(url) != nullptr) {
+    if (m_Probes.FindProbe(url) != NULL) {
         return false;
     }
-    for (qList<StationURL>::Node* pNode = m_PendingURLs.GetFirst(); !m_PendingURLs.IsEnd(pNode); pNode = pNode->m_pNext) {
-        if (IsSameStation(pNode->m_Value, url)) {
+    for (qList<StationURL>::iterator it = m_PendingURLs.begin(); it != m_PendingURLs.end(); ++it) {
+        if (IsSameStation(*it, url)) {
             return false;
         }
     }
@@ -306,7 +292,7 @@ bool nn::nex::NATTraversalEngine::IsProbeFailed(const nn::nex::StationURL& url)
 // 0x0038D998 (name is ours)
 void nn::nex::NATTraversalEngine::ProcessProbe(const nn::nex::StationURL& url, const u8* pData, unsigned int size)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     Buffer buffer;
     buffer.AppendData(pData, size, static_cast<u32>(-1));
     ByteStream stream(&buffer);
@@ -324,43 +310,43 @@ void nn::nex::NATTraversalEngine::ProcessProbe(const nn::nex::StationURL& url, c
         return;
     }
     StationURL source(url);
-    source.SetParamValue(L"RVCID", rvcid);
+    source.SetParamValue(StationURL::KEY_RV_CONNECTION_ID, rvcid);
     URLProbe* pProbe = m_Probes.FindProbe(source);
-    if (pProbe == nullptr) {
+    if (pProbe == NULL) {
         pProbe = m_FinishedProbes.FindProbe(source);
     }
-    if (pProbe == nullptr) {
+    if (pProbe == NULL) {
         // a probe of the station from another URL: this side probes it too
-        URLProbe* pStation = nullptr;
-        for (qList<URLProbe>::Node* pNode = m_Probes.GetFirst(); !m_Probes.IsEnd(pNode); pNode = pNode->m_pNext) {
-            if (pNode->m_Value.m_URL.GetParamValue(L"RVCID", 0) == rvcid) {
-                pStation = &pNode->m_Value;
+        URLProbe* pStation = NULL;
+        for (qList<URLProbe>::iterator it = m_Probes.begin(); it != m_Probes.end(); ++it) {
+            if (it->m_URL.GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0) == rvcid) {
+                pStation = &*it;
                 break;
             }
         }
-        if (pStation != nullptr && !(source.GetParamValue(L"type", 0) & URL_TYPE_PUBLIC)) {
+        if (pStation != NULL && !(source.GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC)) {
             StartSendProbe(source);
         }
     }
     switch (type) {
     case PROBE_TYPE_REQUEST:
-        if (pProbe != nullptr) {
+        if (pProbe != NULL) {
             pProbe->ProcessReply(source, Time(0));
         }
         SendProbe(PROBE_TYPE_REPLY, &source, &sendTime, 0);
         break;
     case PROBE_TYPE_REPLY:
-        if (pProbe != nullptr) {
-            bool isPortChecked = GetRootTransport() != nullptr &&
-                                 GetNATMappingInline(GetRootTransport()->GetNATProperties()) == NAT_MAPPING_PER_DESTINATION &&
-                                 (pProbe->m_URL.GetParamValue(L"type", 0) & URL_TYPE_PUBLIC) && pProbe->m_URL.GetParamValue(L"probeinit", 0) == 0;
+        if (pProbe != NULL) {
+            bool isPortChecked = RootTransport::GetInstance() != NULL &&
+                                 GetNATMapping(RootTransport::GetInstance()->GetNATProperties()) == NAT_MAPPING_PER_DESTINATION &&
+                                 (pProbe->m_URL.GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC) && pProbe->m_URL.GetParamValue(StationURL::KEY_PROBE_REQUEST_INITIATION, 0) == 0;
             if (isPortChecked) {
                 // the peer saw another public port of this side
-                u16 publicPort = GetRootTransport()->GetNATProperties().m_PublicPort;
+                u16 publicPort = RootTransport::GetInstance()->GetNATProperties().m_PublicPort;
                 if (publicPort != port) {
-                    NATProperties properties = GetRootTransport()->GetNATProperties();
+                    NATProperties properties = RootTransport::GetInstance()->GetNATProperties();
                     properties.m_PublicPort = port;
-                    GetRootTransport()->m_NATProperties = properties;
+                    RootTransport::GetInstance()->m_NATProperties = properties;
                 }
             }
             pProbe->ProcessReply(source, sendTime);
@@ -373,24 +359,24 @@ void nn::nex::NATTraversalEngine::ProcessProbe(const nn::nex::StationURL& url, c
 void nn::nex::NATTraversalEngine::StartSendProbe(const nn::nex::StationURL& url)
 {
     URLProbe* pProbe = m_Probes.FindProbe(url);
-    if (pProbe != nullptr) {
+    if (pProbe != NULL) {
         pProbe->m_Deadline = SystemClock::GetTime() + g_ProbeTimeout;
         return;
     }
     StationURL target(url);
-    if (GetRootTransport()->GetRelay()->m_IsEnabled && target.GetParamValue(L"R", 0) != 0) {
+    if (RootTransport::GetInstance()->GetRelay()->m_IsEnabled && target.GetParamValue(StationURL::KEY_RELAY, 0) != 0) {
         // the probes go through the relay server of the station
-        bool isIncomplete = String::IsEqual(target.GetRelayAddress().m_pString, L"") || static_cast<u16>(target.GetParamValue(L"Rp", 0)) == 0 ||
-                            String::IsEqual(target.GetRelayServerAddress().m_pString, L"") || static_cast<u16>(target.GetParamValue(L"Rsp", 0)) == 0;
+        bool isIncomplete = String::IsEqual(target.GetRelayAddress().m_pString, L"") || static_cast<u16>(target.GetParamValue(StationURL::KEY_RELAY_PORT, 0)) == 0 ||
+                            String::IsEqual(target.GetRelayServerAddress().m_pString, L"") || static_cast<u16>(target.GetParamValue(StationURL::KEY_RELAY_SERVER_PORT, 0)) == 0;
         if (isIncomplete) {
             m_FinishedProbes.push_back(URLProbe(target, g_ProbeTimeout, PROBE_INTERVAL, MAX_PROBE_SEND_COUNT));
             return;
         }
-        target.SetAddressInline(target.GetRelayAddress().m_pString);
-        target.SetPortNumberInline(static_cast<u16>(target.GetParamValue(L"Rp", 0)));
-        InetAddress relayAddress(target.GetRelayAddress().m_pString, static_cast<u16>(target.GetParamValue(L"Rp", 0)));
-        InetAddress serverAddress(target.GetRelayServerAddress().m_pString, static_cast<u16>(target.GetParamValue(L"Rsp", 0)));
-        GetRootTransport()->GetRelay()->m_pStream->m_RoutingTable.Add(relayAddress, serverAddress, true);
+        target.SetAddress(target.GetRelayAddress().m_pString);
+        target.SetPortNumber(static_cast<u16>(target.GetParamValue(StationURL::KEY_RELAY_PORT, 0)));
+        InetAddress relayAddress(target.GetRelayAddress().m_pString, static_cast<u16>(target.GetParamValue(StationURL::KEY_RELAY_PORT, 0)));
+        InetAddress serverAddress(target.GetRelayServerAddress().m_pString, static_cast<u16>(target.GetParamValue(StationURL::KEY_RELAY_SERVER_PORT, 0)));
+        RootTransport::GetInstance()->GetRelay()->m_pStream->m_RoutingTable.Add(relayAddress, serverAddress, true);
         SendRelayProbe(&serverAddress);
     }
     m_Probes.push_back(URLProbe(target, g_ProbeTimeout, PROBE_INTERVAL, MAX_PROBE_SEND_COUNT));
@@ -399,9 +385,9 @@ void nn::nex::NATTraversalEngine::StartSendProbe(const nn::nex::StationURL& url)
 // 0x0038E1B0 slot 0x14 (name is ours)
 bool nn::nex::NATTraversalEngine::UnregisterUnknown()
 {
-    ScopedCS lock(GetSchedulerLock());
-    if (m_pUnknown0x0C != nullptr) {
-        m_pUnknown0x0C = nullptr;
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    if (m_pUnknown0x0C != NULL) {
+        m_pUnknown0x0C = NULL;
         return true;
     }
     return false;
@@ -411,18 +397,18 @@ bool nn::nex::NATTraversalEngine::UnregisterUnknown()
 void nn::nex::NATTraversalEngine::SendDummyPacket(const nn::nex::StationURL& url, unsigned char ttl)
 {
     StationURL target(url);
-    target.SetPortNumberInline(g_NATCheckPort);
-    target.SetURLTypeInline(StationURL::URL_TYPE_UDP);
+    target.SetPortNumber(g_NATCheckPort);
+    target.SetURLType(StationURL::URL_TYPE_UDP);
     Buffer* pBuffer = new Buffer();
     ByteStream stream;
     AppendString(stream, String(L"Dummy"));
     // (sic: the data is the buffer object of the stream)
     pBuffer->AppendData(stream.m_pBuffer, stream.m_pBuffer->m_ContentSize, static_cast<u32>(-1));
     for (u32 i = 0; i < g_DummyPacketCount; i++) {
-        if (m_pSender != nullptr) {
+        if (m_pSender != NULL) {
             m_pSender->SendTo(&target, pBuffer->m_pData + pBuffer->m_HeaderSize, pBuffer->m_ContentSize, ttl);
-        } else if (m_pStream != nullptr) {
-            m_pStream->Send(target.GetInetAddressInline(), m_pStream->m_Type, m_pStream->m_Port, pBuffer, ttl, 0);
+        } else if (m_pStream != NULL) {
+            m_pStream->Send(target.GetInetAddress(), m_pStream->m_Type, m_pStream->m_Port, pBuffer, ttl, 0);
         }
     }
     pBuffer->ReleaseRef();
@@ -433,7 +419,7 @@ void nn::nex::NATTraversalEngine::SendRelayProbe(const nn::nex::InetAddress* pAd
 {
     StationURL target;
     target.SetInetAddress(pAddress);
-    target.SetURLTypeInline(StationURL::URL_TYPE_UDP);
+    target.SetURLType(StationURL::URL_TYPE_UDP);
     ByteStream stream;
     u8 type = PROBE_TYPE_REQUEST;
     AppendPrimitive(stream, type);
@@ -442,10 +428,10 @@ void nn::nex::NATTraversalEngine::SendRelayProbe(const nn::nex::InetAddress* pAd
     stream.Append(&now);
     Buffer* pBuffer = stream.m_pBuffer;
     for (u32 i = 0; i < g_DummyPacketCount; i++) {
-        if (m_pSender != nullptr) {
+        if (m_pSender != NULL) {
             m_pSender->SendTo(&target, pBuffer->m_pData + pBuffer->m_HeaderSize, pBuffer->m_ContentSize, 0);
-        } else if (m_pStream != nullptr) {
-            m_pStream->Send(target.GetInetAddressInline(), m_pStream->m_Type, m_pStream->m_Port, pBuffer, 0, 0);
+        } else if (m_pStream != NULL) {
+            m_pStream->Send(target.GetInetAddress(), m_pStream->m_Type, m_pStream->m_Port, pBuffer, 0, 0);
         }
     }
 }
@@ -453,16 +439,16 @@ void nn::nex::NATTraversalEngine::SendRelayProbe(const nn::nex::InetAddress* pAd
 // 0x0038E584 (name is ours)
 void nn::nex::NATTraversalEngine::SendServerKeepAlive(bool unknown)
 {
-    StationURL target(String(GetRootTransport()->m_NATCheckURLs.m_pBegin[0]->CStr()).m_pString);
-    target.SetPortNumberInline(g_NATCheckPort);
-    target.SetURLTypeInline(StationURL::URL_TYPE_UDP);
+    StationURL target(String(RootTransport::GetInstance()->m_NATCheckURLs[0]->CStr()).m_pString);
+    target.SetPortNumber(g_NATCheckPort);
+    target.SetURLType(StationURL::URL_TYPE_UDP);
     Buffer* pBuffer = new Buffer();
     ByteStream stream;
     AppendString(stream, String(L"Dummy"));
     // (sic: the data is the buffer object of the stream)
     pBuffer->AppendData(stream.m_pBuffer, stream.m_pBuffer->m_ContentSize, static_cast<u32>(-1));
     for (u32 i = 0; i < g_DummyPacketCount; i++) {
-        GetRootTransport()->SendRaw(&target, pBuffer);
+        RootTransport::GetInstance()->SendRaw(&target, pBuffer);
     }
     pBuffer->ReleaseRef();
 }
@@ -470,77 +456,77 @@ void nn::nex::NATTraversalEngine::SendServerKeepAlive(bool unknown)
 // 0x0038E7F4 slot 0x0C (name after pia::inet::NexNatTraversalProtocol::UnregisterRelay)
 bool nn::nex::NATTraversalEngine::UnregisterRelay()
 {
-    ScopedCS lock(GetSchedulerLock());
-    if (m_pRelayInterface == nullptr) {
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    if (m_pRelayInterface == NULL) {
         return false;
     }
-    if (m_pStream != nullptr) {
+    if (m_pStream != NULL) {
         delete m_pStream;
     }
-    m_pStream = nullptr;
-    m_pRelayInterface = nullptr;
+    m_pStream = NULL;
+    m_pRelayInterface = NULL;
     return true;
 }
 
 // 0x0038E880 (name is ours)
 void nn::nex::NATTraversalEngine::ProcessPendingURLs()
 {
-    ScopedCS lock(GetSchedulerLock());
-    while (m_PendingURLs.GetSize() != 0) {
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    while (m_PendingURLs.size() != 0) {
         if (!m_UsesRelay) {
             // the probes to public URLs are limited
             u32 publicCount = 0;
-            for (qList<URLProbe>::Node* pNode = m_Probes.GetFirst(); !m_Probes.IsEnd(pNode); pNode = pNode->m_pNext) {
-                if (pNode->m_Value.m_URL.GetParamValue(L"type", 0) & URL_TYPE_PUBLIC) {
+            for (qList<URLProbe>::iterator it = m_Probes.begin(); it != m_Probes.end(); ++it) {
+                if (it->m_URL.GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC) {
                     publicCount++;
                 }
             }
-            u8 mapping = GetNATMappingInline(GetRootTransport()->GetNATProperties());
+            u8 mapping = GetNATMapping(RootTransport::GetInstance()->GetNATProperties());
             if (publicCount >= (mapping == NAT_MAPPING_PER_DESTINATION ? 1 : g_MaxProbeCount)) {
                 break;
             }
-            if (m_pCheckAndRelayJob != nullptr) {
+            if (m_pCheckAndRelayJob != NULL) {
                 break;
             }
         }
         StationURL& url = m_PendingURLs.front();
-        String publicAddress(GetRootTransport()->GetNATProperties().m_PublicAddress);
-        bool isSamePublicAddress = url.GetInetAddressInline()->GetAddressStr() == publicAddress;
+        String publicAddress(RootTransport::GetInstance()->GetNATProperties().m_PublicAddress);
+        bool isSamePublicAddress = url.GetInetAddress()->GetAddressStr() == publicAddress;
         // the station of the URL starts the probes (it asked for the probe request)
-        bool isInitiator = url.GetParamValue(L"probeinit", 0) == 0;
+        bool isInitiator = url.GetParamValue(StationURL::KEY_PROBE_REQUEST_INITIATION, 0) == 0;
         qList<StationURL> ownURLs;
         {
-            Network* pNetwork = Network::GetInstanceInline();
+            Network* pNetwork = Network::GetInstance();
             ScopedCS urlLock(pNetwork->m_StationUrls.m_Lock);
             ownURLs = pNetwork->m_StationUrls.m_List;
         }
-        for (qList<StationURL>::Node* pNode = ownURLs.GetFirst(); !ownURLs.IsEnd(pNode); pNode = pNode->m_pNext) {
-            StationURL& own = pNode->m_Value;
-            if (!(own.GetParamValue(L"type", 0) & URL_TYPE_PUBLIC)) {
+        for (qList<StationURL>::iterator it = ownURLs.begin(); it != ownURLs.end(); ++it) {
+            StationURL& own = *it;
+            if (!(own.GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC)) {
                 // a private URL only for a station behind the same NAT
                 if (!isSamePublicAddress) {
                     continue;
                 }
-                if (isInitiator && url.GetParamValue(L"R", 0) != 0) {
+                if (isInitiator && url.GetParamValue(StationURL::KEY_RELAY, 0) != 0) {
                     continue;
                 }
             }
             StationURL source(own);
-            source.SetParamValue(L"RVCID", m_LocalCid);
-            source.SetParamValue(L"probeinit", isInitiator);
-            source.SetParamValue(L"PRID", url.GetParamValue(L"PRID", 0));
+            source.SetParamValue(StationURL::KEY_RV_CONNECTION_ID, m_LocalCid);
+            source.SetParamValue(StationURL::KEY_PROBE_REQUEST_INITIATION, isInitiator);
+            source.SetParamValue(StationURL::KEY_PROBE_REQUEST_ID, url.GetParamValue(StationURL::KEY_PROBE_REQUEST_ID, 0));
             if (Network::GetInstance()->m_pRootTransport->GetRelay()->m_IsEnabled) {
                 InetAddress relayAddress(Network::GetInstance()->m_pRootTransport->GetRelay()->m_Address);
-                SetStringParam(source, L"Ra", relayAddress.GetAddressStr());
-                source.SetParamValue(L"Rp", __builtin_bswap16(relayAddress.m_SockAddr.m_Port));
+                SetStringParam(source, StationURL::KEY_RELAY_ADDRESS, relayAddress.GetAddressStr());
+                source.SetParamValue(StationURL::KEY_RELAY_PORT, ByteSwap16(relayAddress.m_SockAddr.m_Port));
             }
             qList<StationURL> targets;
-            targets.PushBackInline(url);
-            bool isCheckAndRelay = (own.GetParamValue(L"type", 0) & URL_TYPE_PUBLIC) &&
-                                   GetNATMappingInline(GetRootTransport()->GetNATProperties()) == NAT_MAPPING_PER_DESTINATION && url.GetParamValue(L"R", 0) == 0;
+            targets.push_back(url);
+            bool isCheckAndRelay = (own.GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC) &&
+                                   GetNATMapping(RootTransport::GetInstance()->GetNATProperties()) == NAT_MAPPING_PER_DESTINATION && url.GetParamValue(StationURL::KEY_RELAY, 0) == 0;
             if (isCheckAndRelay) {
                 // the NAT maps the ports per destination: the job checks the next port first
-                bool isPortPreserved = GetRootTransport()->GetNATProperties().m_IsPortPreserved;
+                bool isPortPreserved = RootTransport::GetInstance()->GetNATProperties().m_IsPortPreserved;
                 if (isPortPreserved) {
                     SendDummyPacket(url, g_DummyPacketTTL);
                 }
@@ -548,17 +534,17 @@ void nn::nex::NATTraversalEngine::ProcessPendingURLs()
                     m_CallContext.Reset();
                 }
                 m_pCheckAndRelayJob = new JobCheckAndRelay(&m_CallContext, targets, source);
-                Scheduler::GetInstanceInline()->Queue(m_pCheckAndRelayJob, false);
+                Scheduler::GetInstance()->Queue(m_pCheckAndRelayJob, false);
             } else {
-                if (url.GetParamValue(L"R", 0) != 0 && (own.GetParamValue(L"type", 0) & URL_TYPE_PUBLIC)) {
+                if (url.GetParamValue(StationURL::KEY_RELAY, 0) != 0 && (own.GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC)) {
                     // the station of the URL is behind its relay server
-                    SetStringParam(source, L"Rsa", url.GetRelayServerAddress());
-                    source.SetParamValue(L"Rsp", static_cast<u16>(url.GetParamValue(L"Rsp", 0)));
-                    source.SetParamValue(L"R", 1);
-                } else if (own.GetParamValue(L"type", 0) & URL_TYPE_PUBLIC) {
-                    source.SetPortNumberInline(GetRootTransport()->GetNATProperties().m_PublicPort);
+                    SetStringParam(source, StationURL::KEY_RELAY_SERVER_ADDRESS, url.GetRelayServerAddress());
+                    source.SetParamValue(StationURL::KEY_RELAY_SERVER_PORT, static_cast<u16>(url.GetParamValue(StationURL::KEY_RELAY_SERVER_PORT, 0)));
+                    source.SetParamValue(StationURL::KEY_RELAY, 1);
+                } else if (own.GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC) {
+                    source.SetPortNumber(RootTransport::GetInstance()->GetNATProperties().m_PublicPort);
                 } else {
-                    source.SetPortNumberInline(RootTransport::s_WellKnownPortNumber.Get());
+                    source.SetPortNumber(RootTransport::s_WellKnownPortNumber.Get());
                 }
                 m_pRelayInterface->RelayProbeRequest(targets, source);
                 if (!isInitiator) {
@@ -568,39 +554,39 @@ void nn::nex::NATTraversalEngine::ProcessPendingURLs()
         }
         if (isInitiator) {
             // the peer has until the deadline for the probes
-            std::pair<Time, StationURL>& request = m_ProbeRequests.IndexInline(url.GetParamValue(L"PRID", 0));
+            std::pair<Time, StationURL>& request = m_ProbeRequests.operator[](url.GetParamValue(StationURL::KEY_PROBE_REQUEST_ID, 0));
             request = std::pair<Time, StationURL>(SystemClock::GetTime() + g_ProbeRequestTimeout, url);
         }
-        m_PendingURLs.erase(m_PendingURLs.GetFirst());
+        m_PendingURLs.erase(m_PendingURLs.begin());
     }
 }
 
 // 0x0038F5C0 | fefates:callgraph [tier C]
 bool nn::nex::NATTraversalEngine::PrepareNATTraversal(nn::nex::StationURL url)
 {
-    ScopedCS lock(GetSchedulerLock());
-    if (m_pRelayInterface == nullptr) {
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    if (m_pRelayInterface == NULL) {
         return false;
     }
-    if (url.GetParamValue(L"RVCID", 0) == 0) {
+    if (url.GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0) == 0) {
         return false;
     }
-    url.SetParamValue(L"PRID", m_NextPRID++);
+    url.SetParamValue(StationURL::KEY_PROBE_REQUEST_ID, m_NextPRID++);
     if (ShouldUseRelay(url, false)) {
-        url.SetParamValue(L"R", 1);
+        url.SetParamValue(StationURL::KEY_RELAY, 1);
         url.SetRelayServerAddress(m_RelayHost);
-        url.SetParamValue(L"Rsp", m_RelayPort);
+        url.SetParamValue(StationURL::KEY_RELAY_SERVER_PORT, m_RelayPort);
     }
-    qList<StationURL>::Node* pNode = m_PendingURLs.GetFirst();
-    for (; !m_PendingURLs.IsEnd(pNode); pNode = pNode->m_pNext) {
-        if (IsSameStation(pNode->m_Value, url)) {
+    qList<StationURL>::iterator it = m_PendingURLs.begin();
+    for (; it != m_PendingURLs.end(); ++it) {
+        if (IsSameStation(*it, url)) {
             break;
         }
     }
-    if (!m_PendingURLs.IsEnd(pNode)) {
+    if (it != m_PendingURLs.end()) {
         return false;
     }
-    if (m_Probes.FindProbe(url) != nullptr || m_FinishedProbes.FindProbe(url) != nullptr) {
+    if (m_Probes.FindProbe(url) != NULL || m_FinishedProbes.FindProbe(url) != NULL) {
         return false;
     }
     m_PendingURLs.push_back(url);
@@ -610,11 +596,11 @@ bool nn::nex::NATTraversalEngine::PrepareNATTraversal(nn::nex::StationURL url)
 // 0x0038F7EC (name is ours)
 void nn::nex::NATTraversalEngine::ProcessExpiredProbeRequests(const nn::nex::Time& now)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     ProbeRequestMap::iterator it = m_ProbeRequests.begin();
     while (it != m_ProbeRequests.end()) {
         if (it->second.first < now) {
-            m_FinishedProbes.PushBackInline(URLProbe(it->second.second, g_ProbeTimeout, PROBE_INTERVAL, MAX_PROBE_SEND_COUNT));
+            m_FinishedProbes.push_back(URLProbe(it->second.second, g_ProbeTimeout, PROBE_INTERVAL, MAX_PROBE_SEND_COUNT));
             ProbeRequestMap::iterator current = it;
             ++it;
             m_ProbeRequests.erase(current);
@@ -627,19 +613,19 @@ void nn::nex::NATTraversalEngine::ProcessExpiredProbeRequests(const nn::nex::Tim
 // 0x0038FA28 | fefates:callgraph [tier C]
 nn::nex::NATTraversalResult nn::nex::NATTraversalEngine::GetNATTraversalResult(unsigned int rvcid)
 {
-    ScopedCS lock(GetSchedulerLock());
-    URLProbe* pProbe = nullptr;
-    for (qList<URLProbe>::Node* pNode = m_FinishedProbes.GetFirst(); !m_FinishedProbes.IsEnd(pNode); pNode = pNode->m_pNext) {
-        if (pNode->m_Value.m_URL.GetParamValue(L"RVCID", 0) == rvcid) {
-            pProbe = &pNode->m_Value;
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    URLProbe* pProbe = NULL;
+    for (qList<URLProbe>::iterator it = m_FinishedProbes.begin(); it != m_FinishedProbes.end(); ++it) {
+        if (it->m_URL.GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0) == rvcid) {
+            pProbe = &*it;
             break;
         }
     }
-    if (pProbe == nullptr) {
+    if (pProbe == NULL) {
         return NAT_TRAVERSAL_RESULT_UNKNOWN;
     }
     if (pProbe->m_Result != -1) {
-        if (pProbe->m_URL.GetParamValue(L"R", 0) != 0) {
+        if (pProbe->m_URL.GetParamValue(StationURL::KEY_RELAY, 0) != 0) {
             return NAT_TRAVERSAL_RESULT_RELAY;
         }
         return NAT_TRAVERSAL_RESULT_DIRECT;
@@ -647,7 +633,7 @@ nn::nex::NATTraversalResult nn::nex::NATTraversalEngine::GetNATTraversalResult(u
     if (pProbe->m_SendCount == 0) {
         return NAT_TRAVERSAL_RESULT_NOT_SENT;
     }
-    if (pProbe->m_URL.GetParamValue(L"R", 0) != 0) {
+    if (pProbe->m_URL.GetParamValue(StationURL::KEY_RELAY, 0) != 0) {
         return NAT_TRAVERSAL_RESULT_NO_REPLY_RELAY;
     }
     return NAT_TRAVERSAL_RESULT_NO_REPLY;
@@ -656,7 +642,7 @@ nn::nex::NATTraversalResult nn::nex::NATTraversalEngine::GetNATTraversalResult(u
 // 0x0038FB78 slot 0x18 (name is ours)
 bool nn::nex::NATTraversalEngine::SetConnectivityUnknown(unsigned int value)
 {
-    if (GetConnectivityManager() == nullptr) {
+    if (GetConnectivityManager() == NULL) {
         return false;
     }
     ConnectivityManager* pManager = &Network::GetInstance()->m_ConnectivityManager;
@@ -670,7 +656,7 @@ bool nn::nex::NATTraversalEngine::SetConnectivityUnknown(unsigned int value)
 // 0x0038FBC0 slot 0x1C (name is ours)
 bool nn::nex::NATTraversalEngine::ClearConnectivityUnknown()
 {
-    if (GetConnectivityManager() == nullptr) {
+    if (GetConnectivityManager() == NULL) {
         return false;
     }
     ConnectivityManager* pManager = &Network::GetInstance()->m_ConnectivityManager;
@@ -696,7 +682,7 @@ void nn::nex::NATTraversalEngine::DoWork()
         m_NextUpdateTime = now + g_NATTraversalUpdateInterval;
         if (m_CallContext.m_State == CallContext::STATE_FAILURE || m_CallContext.m_State == CallContext::STATE_SUCCESS) {
             // the JobCheckAndRelay is done
-            m_pCheckAndRelayJob = nullptr;
+            m_pCheckAndRelayJob = NULL;
             m_CallContext.Reset();
         }
         ProcessExpiredProbeRequests(now);
@@ -704,7 +690,7 @@ void nn::nex::NATTraversalEngine::DoWork()
 }
 
 // 0x0038FD30 (name after pia::inet::NexNatTraversalProtocol::sendProbe)
-void nn::nex::NATTraversalEngine::SendProbe(unsigned char type, const nn::nex::StationURL* pURL, const nn::nex::Time* pSendTime, unsigned char ttl)
+void nn::nex::NATTraversalEngine::SendProbe(unsigned char type, const nn::nex::StationURL* itURL, const nn::nex::Time* pSendTime, unsigned char ttl)
 {
     ByteStream stream;
     AppendPrimitive(stream, type);
@@ -712,21 +698,21 @@ void nn::nex::NATTraversalEngine::SendProbe(unsigned char type, const nn::nex::S
     stream.Append(pSendTime);
     if (type == PROBE_TYPE_REPLY) {
         // the port the probe came from
-        u16 port = pURL->GetPortNumberInline();
+        u16 port = itURL->GetPortNumber();
         AppendPrimitive(stream, port);
     }
-    if (m_pSender != nullptr) {
+    if (m_pSender != NULL) {
         Buffer* pBuffer = stream.m_pBuffer;
-        m_pSender->SendTo(pURL, pBuffer->m_pData + pBuffer->m_HeaderSize, pBuffer->m_ContentSize, ttl);
+        m_pSender->SendTo(itURL, pBuffer->m_pData + pBuffer->m_HeaderSize, pBuffer->m_ContentSize, ttl);
     } else {
-        m_pStream->Send(pURL->GetInetAddressInline(), m_pStream->m_Type, m_pStream->m_Port, stream.m_pBuffer, ttl, 0);
+        m_pStream->Send(itURL->GetInetAddress(), m_pStream->m_Type, m_pStream->m_Port, stream.m_pBuffer, ttl, 0);
     }
 }
 
 // 0x0038FE80 | fefates:bytes [tier B]
 nn::nex::NATTraversalEngine::NATTraversalEngine()
-    : m_Unknown0x04(0), m_pRelayInterface(nullptr), m_pUnknown0x0C(nullptr), m_pStream(nullptr), m_pSender(nullptr), m_NextUpdateTime(0),
-      m_pCheckAndRelayJob(nullptr), m_IsServerKeepAlive(false), m_ServerKeepAliveTime(0), m_NextPRID(0), m_RelayHost(L""), m_RelayPort(0), m_UsesRelay(false)
+    : m_Unknown0x04(0), m_pRelayInterface(NULL), m_pUnknown0x0C(NULL), m_pStream(NULL), m_pSender(NULL), m_NextUpdateTime(0),
+      m_pCheckAndRelayJob(NULL), m_IsServerKeepAlive(false), m_ServerKeepAliveTime(0), m_NextPRID(0), m_RelayHost(L""), m_RelayPort(0), m_UsesRelay(false)
 {
     // nothing to do
 }
@@ -741,7 +727,7 @@ nn::nex::NATTraversalEngine::~NATTraversalEngine()
 // 0x0072C200 | fefates:callgraph [tier C]
 bool nn::nex::NATTraversalEngine::ShouldUseRelay(const nn::nex::StationURL& url, bool checkURL) const
 {
-    if (!GetRootTransport()->GetRelay()->m_IsEnabled) {
+    if (!RootTransport::GetInstance()->GetRelay()->m_IsEnabled) {
         return false;
     }
     if (String::IsEqual(m_RelayHost.m_pString, L"")) {
@@ -750,7 +736,7 @@ bool nn::nex::NATTraversalEngine::ShouldUseRelay(const nn::nex::StationURL& url,
     if (m_RelayPort == 0) {
         return false;
     }
-    if (checkURL && (url.GetParamValue(L"R", 0) != 0 || !(url.GetParamValue(L"type", 0) & URL_TYPE_PUBLIC))) {
+    if (checkURL && (url.GetParamValue(StationURL::KEY_RELAY, 0) != 0 || !(url.GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC))) {
         return false;
     }
     return m_UsesRelay;
@@ -759,38 +745,3 @@ bool nn::nex::NATTraversalEngine::ShouldUseRelay(const nn::nex::StationURL& url,
 } // namespace nex
 } // namespace nn
 
-namespace __rw {
-// 0x00809524 | fefates:bytes [tier B]
-template __rb_tree<unsigned int, std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> >,
-                   __select1st<std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> >, unsigned int>, std::less<unsigned int>,
-                   nn::nex::MemAllocator<std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> > > >::iterator
-__rb_tree<unsigned int, std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> >,
-          __select1st<std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> >, unsigned int>, std::less<unsigned int>,
-          nn::nex::MemAllocator<std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> > > >::erase(iterator it);
-
-// 0x00809B8C | fefates:bytes [tier B]
-template <>
-DECOMP_NOINLINE __rb_tree<unsigned int, std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> >,
-                          __select1st<std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> >, unsigned int>, std::less<unsigned int>,
-                          nn::nex::MemAllocator<std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> > > >::iterator
-__rb_tree<unsigned int, std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> >,
-          __select1st<std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> >, unsigned int>, std::less<unsigned int>,
-          nn::nex::MemAllocator<std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> > > >::erase(iterator first, iterator last)
-{
-    return EraseRangeInline(first, last);
-}
-
-// 0x00809CE0 | fefates:bytes [tier B]
-template void __rb_tree<unsigned int, std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> >,
-                        __select1st<std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> >, unsigned int>, std::less<unsigned int>,
-                        nn::nex::MemAllocator<std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> > > >::_C_erase(Node* pNode);
-
-// 0x00809D2C (name is ours)
-template __rb_tree<unsigned int, std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> >,
-                   __select1st<std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> >, unsigned int>, std::less<unsigned int>,
-                   nn::nex::MemAllocator<std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> > > >::iterator
-__rb_tree<unsigned int, std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> >,
-          __select1st<std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> >, unsigned int>, std::less<unsigned int>,
-          nn::nex::MemAllocator<std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> > > >::_C_insert(Node* pNode, Node* pParent,
-                                                                                                                          const std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> >& value);
-} // namespace __rw

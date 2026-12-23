@@ -173,7 +173,7 @@ u32* sead::ptcl::EmitterSimpleCalc::calcCTR(u32* cmd, EmitterInstance* emitter, 
         return cmd;
     }
     emitter->mCnt++;
-    if (emitter->mPtclHead == nullptr) {
+    if (emitter->mPtclHead == NULL) {
         *numPtcl = 0;
         return cmd;
     }
@@ -183,20 +183,20 @@ u32* sead::ptcl::EmitterSimpleCalc::calcCTR(u32* cmd, EmitterInstance* emitter, 
     s32 count = 0;
     s32 quad = 0;
     PtclInstance* ptcl = emitter->mPtclHead;
-    while (ptcl != nullptr) {
+    while (ptcl != NULL) {
         if (ptcl->mCnt >= ptcl->mLife) {
             // the particle dies
-            ptcl->mRes = nullptr;
+            ptcl->mRes = NULL;
             if (emitter->mPtclHead == ptcl) {
                 emitter->mPtclHead = ptcl->mNext;
-                if (ptcl->mNext != nullptr) {
-                    ptcl->mNext->mPrev = nullptr;
+                if (ptcl->mNext != NULL) {
+                    ptcl->mNext->mPrev = NULL;
                 }
             } else {
-                if (ptcl->mNext != nullptr) {
+                if (ptcl->mNext != NULL) {
                     ptcl->mNext->mPrev = ptcl->mPrev;
                 }
-                if (ptcl->mPrev != nullptr) {
+                if (ptcl->mPrev != NULL) {
                     ptcl->mPrev->mNext = ptcl->mNext;
                 }
             }

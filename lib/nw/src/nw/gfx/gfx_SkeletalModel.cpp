@@ -37,7 +37,7 @@ u32 nw::gfx::SkeletalModel::CreateSkeletalAnimGroup(os::IAllocator* pAllocator)
 {
     u32 result = RESULT_SUCCESS;
     AnimBinding* pBinding = m_AnimBinding.Get();
-    if (pBinding == nullptr) {
+    if (pBinding == NULL) {
         return result;
     }
     const res::ResModelData* pResource = GetResModel().ptr();
@@ -63,18 +63,18 @@ u32 nw::gfx::SkeletalModel::CreateSkeletalAnimGroup(os::IAllocator* pAllocator)
     }
 
     void* pMemory = pAllocator->Alloc(sizeof(AnimGroup), 4);
-    AnimGroup* pAnimGroup = nullptr;
-    if (pMemory != nullptr) {
+    AnimGroup* pAnimGroup = NULL;
+    if (pMemory != NULL) {
         pAnimGroup = new (pMemory) AnimGroup(resAnimGroup, this, pAllocator);
         if (pAnimGroup->Initialize(true) & RESULT_FAILURE_MASK) {
-            if (pAnimGroup != nullptr) {
+            if (pAnimGroup != NULL) {
                 pAnimGroup->~AnimGroup();
                 pAnimGroup->GetAllocator()->Free(pAnimGroup);
             }
-            pAnimGroup = nullptr;
+            pAnimGroup = NULL;
         }
     }
-    if (pAnimGroup == nullptr) {
+    if (pAnimGroup == NULL) {
         result |= RESULT_FAILURE_MASK;
     }
     if (result & RESULT_FAILURE_MASK) {
@@ -92,7 +92,7 @@ u32 nw::gfx::SkeletalModel::CreateSkeletalAnimGroup(os::IAllocator* pAllocator)
         const res::ResBoneData* pOriginalBone = static_cast<const res::ResBoneData*>(originalBones.GetDataByIndex(boneIndex));
         pAnimGroup->m_OriginalValues[i] = const_cast<nn::math::VEC3*>(&pOriginalBone->transform.scale);
 
-        void* pTarget = nullptr;
+        void* pTarget = NULL;
         if (member.GetMemberType() == anim::res::ResAnimGroupMemberData::MEMBER_TYPE_TRANSFORM) {
             const char* boneName = static_cast<const anim::res::ResBoneMemberData*>(member.ptr())->boneName.To<char>();
             const res::ResSkeletalModelData* pModel =
@@ -124,10 +124,10 @@ void nw::gfx::SkeletalModel::Accept(ISceneVisitor* pVisitor)
 // 0x00498354 (deleting dtor)
 nw::gfx::SkeletalModel::~SkeletalModel()
 {
-    if (m_pSkeletalAnimGroup != nullptr) {
+    if (m_pSkeletalAnimGroup != NULL) {
         m_pSkeletalAnimGroup->~AnimGroup();
         m_pSkeletalAnimGroup->GetAllocator()->Free(m_pSkeletalAnimGroup);
-        m_pSkeletalAnimGroup = nullptr;
+        m_pSkeletalAnimGroup = NULL;
     }
 }
 

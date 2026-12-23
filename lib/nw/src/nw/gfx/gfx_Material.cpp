@@ -21,7 +21,7 @@ u32 nw::gfx::Material::CreateBuffers(os::IAllocator* pAllocator)
     const u32 bufferOption = m_pOwner->GetBufferOption();
     if (m_BufferCount != 0) {
         void* pBuffer = pAllocator->Alloc(m_BufferCount * sizeof(res::ResMaterialData*), 4);
-        if (pBuffer == nullptr) {
+        if (pBuffer == NULL) {
             result |= RESULT_FAILURE_MASK;
         }
         if (result & RESULT_FAILURE_MASK) {
@@ -53,25 +53,25 @@ nw::gfx::Material::CopyResult<nw::gfx::res::ResMaterial> nw::gfx::Material::Copy
     const res::ResMaterialData* pOriginal = GetOriginal().ptr();
     CopyResult<res::ResMaterial> copy;
     void* pMemory = pAllocator->Alloc(sizeof(res::ResMaterialData), 4);
-    if (pMemory == nullptr) {
-        copy.resource = res::ResMaterial(nullptr);
+    if (pMemory == NULL) {
+        copy.resource = res::ResMaterial(NULL);
         copy.result = RESULT_FAILURE_MASK;
         return copy;
     }
     res::ResMaterialData* pCopy = new (pMemory) res::ResMaterialData(*GetOriginal().ptr());
 
     // the parts that are not copied: no name, no objects of the original, the hashes reset
-    pCopy->name.Set(nullptr);
-    pCopy->shader.Set(nullptr);
+    pCopy->name.Set(NULL);
+    pCopy->shader.Set(NULL);
     pCopy->userUniforms.count = 0;
-    pCopy->userUniforms.array.Set(nullptr);
-    pCopy->textureMappers[0].Set(nullptr);
-    pCopy->textureMappers[1].Set(nullptr);
-    pCopy->textureMappers[2].Set(nullptr);
-    pCopy->proceduralTextureMapper.Set(nullptr);
-    pCopy->fragmentShader.Set(nullptr);
+    pCopy->userUniforms.array.Set(NULL);
+    pCopy->textureMappers[0].Set(NULL);
+    pCopy->textureMappers[1].Set(NULL);
+    pCopy->textureMappers[2].Set(NULL);
+    pCopy->proceduralTextureMapper.Set(NULL);
+    pCopy->fragmentShader.Set(NULL);
     pCopy->userDataCount = 0;
-    pCopy->userDataDic.Set(nullptr);
+    pCopy->userDataDic.Set(NULL);
     pCopy->combinerBufferHash = 0;
     pCopy->fragmentLightingHash = 0;
     pCopy->fragmentLightingTableHash = 0;
@@ -88,23 +88,23 @@ nw::gfx::Material::CopyResult<nw::gfx::res::ResMaterial> nw::gfx::Material::Copy
 
     if (bufferOption & BUFFER_USER_UNIFORMS) {
         pCopy->userUniforms.count = pOriginal->userUniforms.count;
-        ut::Offset* pUniforms = nullptr;
+        ut::Offset* pUniforms = NULL;
         if (pOriginal->userUniforms.count != 0) {
             pUniforms = static_cast<ut::Offset*>(pAllocator->Alloc(pOriginal->userUniforms.count * sizeof(ut::Offset), 4));
-            if (pUniforms == nullptr) {
+            if (pUniforms == NULL) {
                 goto failure;
             }
             pCopy->userUniforms.array.Set(pUniforms);
         }
         for (int i = 0; i < pOriginal->userUniforms.count; ++i) {
-            pUniforms[i].Set(nullptr);
+            pUniforms[i].Set(NULL);
         }
         for (int i = 0; i < pOriginal->userUniforms.count; ++i) {
             const res::ResUserUniformData* pUniform =
                 static_cast<const res::ResUserUniformData*>(pOriginal->userUniforms.GetData(i));
             const int valueCount = res::ResUserUniformData::GetValueCount(pUniform->type);
             void* pUniformMemory = pAllocator->Alloc(res::USER_UNIFORM_HEADER_SIZE + valueCount * sizeof(f32), 4);
-            if (pUniformMemory == nullptr) {
+            if (pUniformMemory == NULL) {
                 goto failure;
             }
             res::ResUserUniformData* pUniformCopy = new (pUniformMemory) res::ResUserUniformData(*pUniform);
@@ -142,17 +142,17 @@ nw::gfx::Material::CopyResult<nw::gfx::res::ResMaterial> nw::gfx::Material::Copy
 
     if (bufferOption & BUFFER_FRAGMENT_SHADER) {
         const res::ResFragmentShaderData* pShader = pOriginal->fragmentShader.To<res::ResFragmentShaderData>();
-        if (pShader != nullptr) {
+        if (pShader != NULL) {
             void* pShaderMemory = pAllocator->Alloc(sizeof(res::ResFragmentShaderData), 4);
-            if (pShaderMemory == nullptr) {
+            if (pShaderMemory == NULL) {
                 goto failure;
             }
             res::ResFragmentShaderData* pShaderCopy = new (pShaderMemory) res::ResFragmentShaderData(*pShader);
             pCopy->fragmentShader.Set(pShaderCopy);
-            pShaderCopy->lightingTable.Set(nullptr);
+            pShaderCopy->lightingTable.Set(NULL);
             if (bufferOption & BUFFER_FRAGMENT_LIGHTING_TABLE) {
                 res::ResFragmentLightingTable table(pShader->lightingTable.ToPtr());
-                if (table.ptr() != nullptr) {
+                if (table.ptr() != NULL) {
                     CopyResult<res::ResFragmentLightingTable> tableCopy = CopyResFragmentLightingTable(pAllocator, table);
                     pShaderCopy->lightingTable.Set(tableCopy.resource.ptr());
                     if (tableCopy.result & RESULT_FAILURE_MASK) {
@@ -181,20 +181,20 @@ void nw::gfx::Material::DestroyResMaterial(os::IAllocator* pAllocator, res::ResM
     }
     resource.Cleanup();
     DestroyResFragmentShader(pAllocator, res::ResFragmentShader(resource.ptr()->fragmentShader.ToPtr()));
-    if (resource.ptr()->proceduralTextureMapper.ToPtr() != nullptr) {
+    if (resource.ptr()->proceduralTextureMapper.ToPtr() != NULL) {
         res::ResTextureMapper mapper(resource.ptr()->proceduralTextureMapper.ToPtr());
         mapper.DestroyDynamic();
     }
     for (int i = 0; i < 3; ++i) {
-        if (resource.ptr()->textureMappers[i].ToPtr() != nullptr) {
+        if (resource.ptr()->textureMappers[i].ToPtr() != NULL) {
             res::ResPixelBasedTextureMapper mapper(resource.ptr()->textureMappers[i].ToPtr());
             mapper.DestroyDynamic();
         }
     }
-    if (resource.ptr()->userUniforms.array.ToPtr() != nullptr) {
+    if (resource.ptr()->userUniforms.array.ToPtr() != NULL) {
         for (int i = 0; i < resource.ptr()->userUniforms.count; ++i) {
             void* pUniform = resource.ptr()->userUniforms.GetData(i);
-            if (pUniform != nullptr) {
+            if (pUniform != NULL) {
                 pAllocator->Free(pUniform);
             }
         }
@@ -226,7 +226,7 @@ void* nw::gfx::Material::GetAnimTargetObject(const anim::res::ResAnimGroupMember
         pMember->pObject = pMaterial;
         return &pMaterial->textureCoordinators[pMember->index];
     default:
-        return nullptr;
+        return NULL;
     }
 }
 
@@ -267,14 +267,14 @@ void nw::gfx::Material::GetMemorySizeInternal(os::MemorySizeCalculator* pSize, r
     }
     if (bufferOption & BUFFER_FRAGMENT_SHADER) {
         const res::ResFragmentShaderData* pShader = resource.ptr()->fragmentShader.To<res::ResFragmentShaderData>();
-        if (pShader != nullptr) {
+        if (pShader != NULL) {
             size.Add(sizeof(res::ResFragmentShaderData));
             if (bufferOption & BUFFER_FRAGMENT_LIGHTING_TABLE) {
                 const res::ResFragmentLightingTableData* pTable = pShader->lightingTable.To<res::ResFragmentLightingTableData>();
-                if (pTable != nullptr) {
+                if (pTable != NULL) {
                     size.Add(sizeof(res::ResFragmentLightingTableData));
                     for (int i = 0; i < 6; ++i) {
-                        if (pTable->samplers[i].ToPtr() != nullptr) {
+                        if (pTable->samplers[i].ToPtr() != NULL) {
                             size.Add(sizeof(res::ResLightingLookupTableData));
                             size.Add(sizeof(res::ResReferenceLookupTableData));
                         }
@@ -294,9 +294,9 @@ void nw::gfx::Material::DestroyResFragmentShader(os::IAllocator* pAllocator, res
         return;
     }
     res::ResFragmentLightingTableData* pTable = shader.ptr()->lightingTable.To<res::ResFragmentLightingTableData>();
-    if (pTable != nullptr) {
+    if (pTable != NULL) {
         for (int i = 0; i < 6; ++i) {
-            if (pTable->samplers[i].ToPtr() != nullptr) {
+            if (pTable->samplers[i].ToPtr() != NULL) {
                 pAllocator->Free(pTable->samplers[i].To<res::ResLightingLookupTableData>()->sampler.ToPtr());
                 pAllocator->Free(pTable->samplers[i].ToPtr());
             }
@@ -312,16 +312,16 @@ nw::gfx::Material::CopyResLightingLookupTable(os::IAllocator* pAllocator, res::R
 {
     CopyResult<res::ResLightingLookupTable> copy;
     void* pMemory = pAllocator->Alloc(sizeof(res::ResLightingLookupTableData), 4);
-    if (pMemory == nullptr) {
-        copy.resource = res::ResLightingLookupTable(nullptr);
+    if (pMemory == NULL) {
+        copy.resource = res::ResLightingLookupTable(NULL);
         copy.result = RESULT_FAILURE_MASK;
         return copy;
     }
     res::ResLightingLookupTableData* pCopy = new (pMemory) res::ResLightingLookupTableData(*table.ptr());
     void* pSamplerMemory = pAllocator->Alloc(sizeof(res::ResReferenceLookupTableData), 4);
-    if (pSamplerMemory == nullptr) {
+    if (pSamplerMemory == NULL) {
         pAllocator->Free(pCopy);
-        copy.resource = res::ResLightingLookupTable(nullptr);
+        copy.resource = res::ResLightingLookupTable(NULL);
         copy.result = RESULT_FAILURE_MASK;
         return copy;
     }
@@ -347,14 +347,14 @@ nw::gfx::Material::CopyResFragmentLightingTable(os::IAllocator* pAllocator, res:
     u32 result = RESULT_SUCCESS;
     CopyResult<res::ResFragmentLightingTable> copy;
     void* pMemory = pAllocator->Alloc(sizeof(res::ResFragmentLightingTableData), 4);
-    if (pMemory == nullptr) {
-        copy.resource = res::ResFragmentLightingTable(nullptr);
+    if (pMemory == NULL) {
+        copy.resource = res::ResFragmentLightingTable(NULL);
         copy.result = result | RESULT_FAILURE_MASK;
         return copy;
     }
     res::ResFragmentLightingTableData* pCopy = new (pMemory) res::ResFragmentLightingTableData();
     for (int i = 0; i < 6; ++i) {
-        if (table.ptr()->samplers[i].ToPtr() != nullptr && !(result & RESULT_FAILURE_MASK)) {
+        if (table.ptr()->samplers[i].ToPtr() != NULL && !(result & RESULT_FAILURE_MASK)) {
             CopyResult<res::ResLightingLookupTable> samplerCopy =
                 CopyResLightingLookupTable(pAllocator, res::ResLightingLookupTable(table.ptr()->samplers[i].ToPtr()));
             pCopy->samplers[i].Set(samplerCopy.resource.ptr());
@@ -370,18 +370,18 @@ nw::gfx::Material::CopyResFragmentLightingTable(os::IAllocator* pAllocator, res:
 nw::gfx::Material* nw::gfx::Material::Create(res::ResMaterial resource, int bufferCount, Model* pOwner, os::IAllocator* pAllocator)
 {
     void* pMemory = pAllocator->Alloc(sizeof(Material), 4);
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     Material* pMaterial = new (pMemory) Material(pAllocator, resource, bufferCount, pOwner);
     u32 result = RESULT_SUCCESS;
     result |= pMaterial->CreateBuffers(pAllocator);
     if (result & RESULT_FAILURE_MASK) {
-        if (pMaterial != nullptr) {
+        if (pMaterial != NULL) {
             pMaterial->~Material();
             pMaterial->GetAllocator()->Free(pMaterial);
         }
-        return nullptr;
+        return NULL;
     }
     pMaterial->m_Resources[0] = pMaterial->GetResMaterial(BUFFER_USER_UNIFORMS);
     pMaterial->m_Resources[1] = pMaterial->GetResMaterial(BUFFER_SHADING);
@@ -401,7 +401,7 @@ nw::gfx::Material* nw::gfx::Material::Create(res::ResMaterial resource, int buff
 // 0x004B04EC | nintendogs (C)
 nw::gfx::Material::Material(os::IAllocator* pAllocator, res::ResMaterial resource, int bufferCount, Model* pOwner)
     : SceneObject(pAllocator, res::ResSceneObject(resource.ptr())), m_Buffers(), m_pOwner(pOwner),
-      m_ShaderProgramDescription(nullptr), m_BufferCount(bufferCount), m_Resources()
+      m_ShaderProgramDescription(NULL), m_BufferCount(bufferCount), m_Resources()
 {
     res::ResShader shader = res::ResShader(resource.ptr()->shader.ToPtr()).Dereference();
     m_ShaderProgramDescription =

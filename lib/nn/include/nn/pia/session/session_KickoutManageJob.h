@@ -24,7 +24,7 @@ class KickoutManageJob : public ::nn::pia::common::StepSequenceJob
 public:
     // the type name is from the fefates symbols; the values are not known yet (MeshProtocol uses
     // 3 and more for the relay routes)
-    enum KickoutReason : u8
+    enum KickoutReason
     {
     };
 
@@ -38,7 +38,11 @@ public:
     KickoutManageJob(); // 0x00438950
     virtual ~KickoutManageJob(); // 0x004389B4 slot 0x00
     // 0x0043898C slot 0x04 | fefates:bytes (deleting dtor)
-    virtual void Trace(unsigned long long flag) const; // 0x007338F8 slot 0x14
+    // 0x007338F8 slot 0x14
+    virtual void Trace(unsigned long long flag) const
+    {
+        // empty (in the original too)
+    }
     // (empty here; names are ours)
     virtual void StartupImpl(); // 0x00438608 slot 0x18
     virtual void OnKickout(const nn::pia::common::StationAddress& address); // 0x0043860C slot 0x1C

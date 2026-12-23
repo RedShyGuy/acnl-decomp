@@ -30,7 +30,7 @@ const f32 POSITION_STEP = 3.0f;
 const f32 POSITION_RANGE = 45.0f;
 
 // (inline) the melody of the letter that is written (NULL: no letter menu)
-DECOMP_ALWAYS_INLINE SvMail* GetLetterMail()
+inline SvMail* GetLetterMail()
 {
     BsMenuLetterMgr* mgr = BsMenuLetterMgr::s_pInstance;
     return mgr != NULL ? &mgr->m_Mail : NULL;

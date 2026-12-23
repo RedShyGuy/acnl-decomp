@@ -27,7 +27,7 @@ const u32 ICON_CMD_CACHE_SIZE = 0x1000;
 const char* const MISSING_ICON = "icn_000.bclim";
 
 // the texture of the item icon is replaced (the picture of the icon layout)
-DECOMP_ALWAYS_INLINE void SetIconTexture(nw::lyt::Material* material, const nw::lyt::TextureInfo& texture)
+inline void SetIconTexture(nw::lyt::Material* material, const nw::lyt::TextureInfo& texture)
 {
     material->GetTexMapAry()->Set(texture);
     material->SetCacheDirty();
@@ -166,7 +166,7 @@ void ItemDragIconNode::Setup(s32 index, ssys::ma::lyt::ArcResAccReader* reader)
     g_FormatBuffer.format("%s.bclyt", "item_icon");
     m_IconLayout.Build(g_FormatBuffer.getCString(), NULL, ICON_CMD_CACHE_SIZE);
     m_pLayout->SetLayer(ICON_LAYER);
-    ButtonActionNode::Info info = {};
+    ButtonActionNode::Info info = {0};
     info.pane = m_pLayout->FindPane("B_itm_00");
     info.pos.x = 0.0f;
     info.pos.y = 0.0f;

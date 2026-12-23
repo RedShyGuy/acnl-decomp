@@ -1,6 +1,6 @@
 #include "sys/dTextManager.h"
 
-#include <cwchar>
+#include <wchar.h>
 
 #include "Other/dRegion.h"
 #include "Sound/dSoundLabel.h"

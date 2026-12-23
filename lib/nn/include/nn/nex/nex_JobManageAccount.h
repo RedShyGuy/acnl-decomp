@@ -22,7 +22,7 @@ class JobManageAccount : public ::nn::nex::StepSequenceJob
 {
 public:
     // the call of the job
-    enum FuncType : u8
+    enum FuncType
     {
         FUNC_CREATE_ACCOUNT = 0,
         FUNC_CREATE_ACCOUNT_WITH_CUSTOM_DATA = 1,

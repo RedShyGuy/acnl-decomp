@@ -7,7 +7,7 @@ sead::AudioMgr::SingletonDisposer_::~SingletonDisposer_()
     if (this != AudioMgr::s_pSingletonDisposer) {
         return;
     }
-    AudioMgr::s_pSingletonDisposer = nullptr;
+    AudioMgr::s_pSingletonDisposer = NULL;
     AudioMgr::s_pInstance->~AudioMgr();
-    AudioMgr::s_pInstance = nullptr;
+    AudioMgr::s_pInstance = NULL;
 }

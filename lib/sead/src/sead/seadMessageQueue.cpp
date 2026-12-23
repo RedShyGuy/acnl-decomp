@@ -3,7 +3,7 @@
 
 namespace sead {
 // 0x00138C2C (name is ours)
-sead::MessageQueue::MessageQueue() : mBuffer(nullptr)
+sead::MessageQueue::MessageQueue() : mBuffer(NULL)
 {
 }
 
@@ -27,9 +27,9 @@ void sead::MessageQueue::allocate(s32 size, Heap* heap)
 void sead::MessageQueue::free()
 {
     mQueue.Finalize();
-    if (mBuffer != nullptr) {
+    if (mBuffer != NULL) {
         delete[] mBuffer;
-        mBuffer = nullptr;
+        mBuffer = NULL;
     }
 }
 

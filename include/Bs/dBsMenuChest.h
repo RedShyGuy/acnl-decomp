@@ -24,14 +24,14 @@ public:
     BsMenuChest(); // 0x001C4378 (name after the RTTI)
     // 0x001C4424 (deleting dtor)
     virtual ~BsMenuChest(); // 0x001C44AC slot 0x00
-    oml::framework::Result Initialize() override; // 0x001C3C70 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x001C424C slot 0x18
-    oml::framework::Result Calc() override; // 0x001C3FF8 slot 0x24
-    oml::framework::Result Draw() override; // 0x001C3C24 slot 0x30
+    oml::framework::Result Initialize(); // 0x001C3C70 slot 0x0C
+    oml::framework::Result Finalize(); // 0x001C424C slot 0x18
+    oml::framework::Result Calc(); // 0x001C3FF8 slot 0x24
+    oml::framework::Result Draw(); // 0x001C3C24 slot 0x30
 
 private:
     // (inline copy) the item of a node index (the storage or the pockets; the empty item for the others)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const SvFgName* GetItem(s32 index) // 0x0070E3E4
+    const SvFgName* GetItem(s32 index) // 0x0070E3E4
     {
         if (m_pStock->IsIconIndex(index)) {
             return m_pStock->GetItem(index);

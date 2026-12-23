@@ -19,8 +19,12 @@ public:
     static const u32 PARTICIPATION_POLICY_SYSTEM_TYPE_2_3 = 98;
 
     MatchmakeSession(); // 0x0038262C | fefates:bytes [tier B]
-    virtual ~MatchmakeSession(); // 0x00382704 slot 0x00
+    // 0x00382704 slot 0x00
     // 0x003826F4 slot 0x04 (deleting dtor)
+    virtual ~MatchmakeSession()
+    {
+        // nothing to do: the members and bases are destroyed / constructed by the compiler
+    }
     void Reset(); // 0x0038254C | fefates:bytes [tier B]
     // the participation policy follows the type (the argument for the types 1-3)
     void SetMatchmakeSystemType(nn::nex::MatchmakeSystemType type, unsigned int argument); // 0x003D6A1C | fefates:bytes [tier B]

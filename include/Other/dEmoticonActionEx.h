@@ -11,8 +11,8 @@ template <typename T>
 class EmoticonActionEx : public ::EmoticonAction
 {
 public:
-    void vf_0x00(u32 soundId) override;
-    void vf_0x04(u32 soundId) override;
+    void vf_0x00(u32 soundId);
+    void vf_0x04(u32 soundId);
 
     T* m_pAudio; // 0x408
 };

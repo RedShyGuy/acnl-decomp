@@ -20,15 +20,13 @@ nn::pia::common::Job::~Job()
 void nn::pia::common::Job::Ready(bool background)
 {
     CriticalSection& cs = Scheduler::GetInstance()->GetCriticalSection();
-    cs.Lock();
+    common::CriticalSection::ScopedLock lock(cs);
     if (m_State != STATE_IDLE) {
-        cs.Unlock();
         return;
     }
     m_State = background ? STATE_BACKGROUND_READY : STATE_READY;
     m_ExecuteTime.SetNow();
     Scheduler::GetInstance()->EntryJob(this, background);
-    cs.Unlock();
 }
 
 // 0x00428934 | fefates:bytes-fuzzy [tier B]
@@ -36,7 +34,7 @@ void nn::pia::common::Job::Reset(bool)
 {
     Scheduler* scheduler = Scheduler::GetInstance();
     CriticalSection& cs = scheduler->GetCriticalSection();
-    cs.Lock();
+    common::CriticalSection::ScopedLock lock(cs);
     switch (m_State) {
     case STATE_WAITING:
     case STATE_READY:
@@ -48,22 +46,19 @@ void nn::pia::common::Job::Reset(bool)
     m_ExecuteCount = 0;
     m_State = STATE_IDLE;
     m_ExecuteTime = Time();
-    cs.Unlock();
 }
 
 // 0x004289A4 | fefates:bytes [tier B]
 void nn::pia::common::Job::Resume(bool background)
 {
     CriticalSection& cs = Scheduler::GetInstance()->GetCriticalSection();
-    cs.Lock();
+    common::CriticalSection::ScopedLock lock(cs);
     if (m_State != STATE_SUSPENDED) {
-        cs.Unlock();
         return;
     }
     m_State = background ? STATE_BACKGROUND_READY : STATE_READY;
     m_ExecuteTime.SetNow();
     Scheduler::GetInstance()->EntryJob(this, background);
-    cs.Unlock();
 }
 
 // 0x00428A14 | fefates:bytes-fuzzy [tier B]
@@ -115,15 +110,13 @@ void nn::pia::common::Job::Execute(bool background)
 bool nn::pia::common::Job::IsBackground() const
 {
     CriticalSection& cs = Scheduler::GetInstance()->GetCriticalSection();
-    cs.Lock();
+    common::CriticalSection::ScopedLock lock(cs);
     switch (m_State) {
     case STATE_BACKGROUND_WAITING:
     case STATE_BACKGROUND_READY:
     case STATE_BACKGROUND_RUNNING:
-        cs.Unlock();
         return true;
     default:
-        cs.Unlock();
         return false;
     }
 }
@@ -132,15 +125,13 @@ bool nn::pia::common::Job::IsBackground() const
 bool nn::pia::common::Job::IsForeground() const
 {
     CriticalSection& cs = Scheduler::GetInstance()->GetCriticalSection();
-    cs.Lock();
+    common::CriticalSection::ScopedLock lock(cs);
     switch (m_State) {
     case STATE_WAITING:
     case STATE_READY:
     case STATE_RUNNING:
-        cs.Unlock();
         return true;
     default:
-        cs.Unlock();
         return false;
     }
 }
@@ -149,28 +140,22 @@ bool nn::pia::common::Job::IsForeground() const
 Job::ExecuteState nn::pia::common::Job::GetState() const
 {
     CriticalSection& cs = Scheduler::GetInstance()->GetCriticalSection();
-    cs.Lock();
+    common::CriticalSection::ScopedLock lock(cs);
     switch (m_State) {
     case STATE_WAITING:
     case STATE_BACKGROUND_WAITING:
-        cs.Unlock();
         return EXECUTE_STATE_WAITING;
     case STATE_READY:
     case STATE_BACKGROUND_READY:
-        cs.Unlock();
         return EXECUTE_STATE_READY;
     case STATE_RUNNING:
     case STATE_BACKGROUND_RUNNING:
-        cs.Unlock();
         return EXECUTE_STATE_RUNNING;
     case STATE_SUSPENDED:
-        cs.Unlock();
         return EXECUTE_STATE_SUSPENDED;
     case STATE_FINISHED:
-        cs.Unlock();
         return EXECUTE_STATE_FINISHED;
     default:
-        cs.Unlock();
         return EXECUTE_STATE_IDLE;
     }
 }
@@ -179,7 +164,7 @@ Job::ExecuteState nn::pia::common::Job::GetState() const
 bool nn::pia::common::Job::IsRunning() const
 {
     CriticalSection& cs = Scheduler::GetInstance()->GetCriticalSection();
-    cs.Lock();
+    common::CriticalSection::ScopedLock lock(cs);
     switch (m_State) {
     case STATE_WAITING:
     case STATE_READY:
@@ -188,10 +173,8 @@ bool nn::pia::common::Job::IsRunning() const
     case STATE_BACKGROUND_READY:
     case STATE_BACKGROUND_RUNNING:
     case STATE_SUSPENDED:
-        cs.Unlock();
         return true;
     default:
-        cs.Unlock();
         return false;
     }
 }

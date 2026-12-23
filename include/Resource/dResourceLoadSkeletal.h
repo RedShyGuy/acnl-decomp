@@ -18,10 +18,10 @@ public:
     virtual ~ResourceLoadSkeletal(); // 0x00321F20 slot 0x00
     // 0x00321F0C (deleting dtor)
     // (the file is unloaded as well)
-    void Destroy() override; // 0x00321E2C slot 0x0C
+    void Destroy(); // 0x00321E2C slot 0x0C
     // (OnUpdate after the animations)
-    void Update(const nn::math::MTX34& matrix) override; // 0x00321D8C slot 0x10
-    bool LoadFile(const char* path) override; // 0x00321DC0 slot 0x24
+    void Update(const nn::math::MTX34& matrix); // 0x00321D8C slot 0x10
+    bool LoadFile(const char* path); // 0x00321DC0 slot 0x24
     // empty
     virtual void OnUpdate(); // 0x00321D88 slot 0x28
 

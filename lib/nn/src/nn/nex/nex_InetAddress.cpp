@@ -1,16 +1,14 @@
 #include "nn/nex/nex_InetAddress.h"
+#include "byteswap.h"
 #include "nn/nex/nex_StringConversion.h"
 #include "nn/nex/nex_StringStream.h"
 #include "nn/socket/socket_Api.h"
 #include "nn/socket/socket_Types.h"
-#include <cwchar>
+#include <wchar.h>
 
 namespace nn {
 namespace nex {
 namespace {
-// the sizes of the text forms of an address
-const u32 ADDRESS_LENGTH = 20;
-const u32 ADDRESS_WIDE_LENGTH = 128;
 const u32 HOST_NAME_LENGTH = 256;
 const u32 PORT_LENGTH = 16;
 } // namespace
@@ -34,7 +32,7 @@ bool nn::nex::InetAddress::SetAddress(const wchar_t* pAddress)
     m_SockAddr.m_Address = nn::socket::InetPtoN(nn::socket::AF_INET, hostName, &address) > 0 ? address : 0;
     if (s_ResolvesHostNames && m_SockAddr.m_Address == 0) {
         nn::socket::HostEnt* pHost = nn::socket::GetHostByName(hostName);
-        if (pHost != nullptr) {
+        if (pHost != NULL) {
             m_SockAddr.m_Address = **reinterpret_cast<u32**>(pHost->addrList);
             char text[ADDRESS_LENGTH];
             wchar_t wideText[ADDRESS_WIDE_LENGTH / 2];
@@ -49,13 +47,13 @@ bool nn::nex::InetAddress::SetAddress(const wchar_t* pAddress)
 // 0x0035783C | fefates:callgraph [tier C]
 void nn::nex::InetAddress::SetAddress(unsigned int address)
 {
-    m_SockAddr.m_Address = __builtin_bswap32(address);
+    m_SockAddr.m_Address = ByteSwap32(address);
 }
 
 // 0x00357870 | fefates:callseq-callee [tier C]
 void nn::nex::InetAddress::SetPortNumber(unsigned short port)
 {
-    m_SockAddr.m_Port = __builtin_bswap16(port);
+    m_SockAddr.m_Port = ByteSwap16(port);
 }
 
 // 0x0035787C | mk7dlp:bytes [tier A]
@@ -68,8 +66,8 @@ nn::nex::InetAddress::InetAddress(unsigned int address, unsigned short port)
 {
     *reinterpret_cast<u32*>(&m_SockAddr) = 0;
     m_SockAddr.m_Family = nn::socket::AF_INET;
-    m_SockAddr.m_Address = __builtin_bswap32(address);
-    m_SockAddr.m_Port = __builtin_bswap16(port);
+    m_SockAddr.m_Address = ByteSwap32(address);
+    m_SockAddr.m_Port = ByteSwap16(port);
 }
 
 // 0x003578CC | mk7dlp:bytes [tier A]
@@ -97,7 +95,7 @@ nn::nex::InetAddress& nn::nex::InetAddress::operator=(const nn::nex::InetAddress
 // 0x0072A11C | fefates:callgraph [tier C]
 u32 nn::nex::InetAddress::GetAddress() const
 {
-    return __builtin_bswap32(m_SockAddr.m_Address);
+    return ByteSwap32(m_SockAddr.m_Address);
 }
 
 // 0x0072A128 | fefates:bytes [tier B]
@@ -113,7 +111,7 @@ nn::nex::String nn::nex::InetAddress::GetAddressStr() const
 // 0x0072A180 | fefates:callgraph [tier C]
 u16 nn::nex::InetAddress::GetPortNumber() const
 {
-    return __builtin_bswap16(m_SockAddr.m_Port);
+    return ByteSwap16(m_SockAddr.m_Port);
 }
 
 // 0x0072A18C | fefates:bytes [tier B]
@@ -125,11 +123,11 @@ void nn::nex::InetAddress::ToStr(wchar_t* pString) const
     StringConversion::Char8_2T(text, wideText, ADDRESS_WIDE_LENGTH);
     // (for a trace that is not in this build)
     wchar_t unusedPort[PORT_LENGTH];
-    swprintf(unusedPort, PORT_LENGTH, L"%d", __builtin_bswap16(m_SockAddr.m_Port));
+    swprintf(unusedPort, PORT_LENGTH, L"%d", ByteSwap16(m_SockAddr.m_Port));
     StringStream stream;
     wchar_t port[PORT_LENGTH];
     stream << wideText << L":";
-    swprintf(port, PORT_LENGTH, L"%d", __builtin_bswap16(m_SockAddr.m_Port));
+    swprintf(port, PORT_LENGTH, L"%d", ByteSwap16(m_SockAddr.m_Port));
     stream << String(port);
     wcscpy(pString, stream.CStr());
 }

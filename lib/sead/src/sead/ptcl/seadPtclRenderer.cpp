@@ -266,7 +266,7 @@ u32* sead::ptcl::PtclRenderer::beginStripeCalc(u32* cmd)
                                     ATTR_FLOAT4);
     cmd = putDisableFixedAttr_(cmd);
     cmd = mStripeVertex.MakeEnableAttrCommand(cmd);
-    mCurrentTexture = nullptr;
+    mCurrentTexture = NULL;
     mCurrentCombiner = 0xFF;
     mCurrentBlend = 0xFF;
     mCurrentDepthAlpha = 0xFF;
@@ -298,7 +298,7 @@ u32* sead::ptcl::PtclRenderer::beginCalc(u32* cmd)
     EmitterCalc::s_CurrentState.combinerType = 28;
     EmitterCalc::s_CurrentState.blendType = 4;
     EmitterCalc::s_CurrentState.depthAlphaType = 0;
-    EmitterCalc::s_CurrentTexture = nullptr;
+    EmitterCalc::s_CurrentTexture = NULL;
     return cmd + mNumBeginCalcCmd;
 }
 
@@ -348,10 +348,10 @@ sead::ptcl::PtclRenderer::PtclRenderer(Heap* heap, s32, PtclSystem* system, cons
     mStripeShader.SearchBindSymbol(&mStripeDir, "Dir");
     mNumStripeVtxMax = 0;
     mNumStripeVtxUsed = 0;
-    mStripePos = nullptr;
-    mStripeTex = nullptr;
-    mStripeDirection = nullptr;
-    mStripeIndex = nullptr;
+    mStripePos = NULL;
+    mStripeTex = NULL;
+    mStripeDirection = NULL;
+    mStripeIndex = NULL;
     Init(this, s_GpuPtclShaderBinary, 0, 1);
 
     // eight quads: the positions, the texture coordinates with the index of the vertex block (9 uniforms per

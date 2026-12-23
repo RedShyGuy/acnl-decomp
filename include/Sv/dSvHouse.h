@@ -74,9 +74,9 @@ struct SvRoom {
     const SvFgName* Func721010(s32 x, s32 z, u32 layer) const; // 0x00721010
     // (a copy in the collection area; name is ours) the size is neither 1 (not built) nor 5; only such rooms count for
     // SvPlayerHouse::CalcPaidAmount
-    DECOMP_NOINLINE bool IsCountedSize() const; // 0x00721074
+    bool IsCountedSize() const; // 0x00721074
     // (a copy in the collection area; name is ours) isRoomUpgrading is set
-    DECOMP_NOINLINE bool IsUpgrading() const; // 0x00721000
+    bool IsUpgrading() const; // 0x00721000
 
     /* 0x0000 */ SvRoomState flags;
     /* 0x0022 */ SvRoomActiveLayers activeStates;
@@ -106,10 +106,10 @@ struct SvRoom {
     // outside of them; name is ours)
     void SetItem(const SvFgName& item, u32 x, u32 z, u32 layer); // 0x002D5624
     // (inline copies; names are ours; the original calls them for each use)
-    DECOMP_NOINLINE DECOMP_NOIPA const SvFgName* GetWallpaper() const { return &wallpaper; } // 0x00720FD4
-    DECOMP_NOINLINE DECOMP_NOIPA const SvFgName* GetFlooring() const { return &flooring; } // 0x007210A8
-    DECOMP_NOINLINE DECOMP_NOIPA bool HasNextSong() const { return nextSong.GetKind() == item::KIND_MUSIC; } // 0x00720FE0
-    DECOMP_NOINLINE DECOMP_NOIPA s16 GetLampCount(u32 kind) const { return flags.lampCounts[kind]; } // 0x00720F90
+    const SvFgName* GetWallpaper() const { return &wallpaper; } // 0x00720FD4
+    const SvFgName* GetFlooring() const { return &flooring; } // 0x007210A8
+    bool HasNextSong() const { return nextSong.GetKind() == item::KIND_MUSIC; } // 0x00720FE0
+    s16 GetLampCount(u32 kind) const { return flags.lampCounts[kind]; } // 0x00720F90
 };
 ASSERT_SIZE(SvRoom, 0x302);
 
@@ -127,7 +127,7 @@ struct SvCockroachData {
     // (name is ours) no cockroaches, unk_0x2 0
     SvCockroachData(); // 0x001DEEB8
     // no cockroaches; unk_0x2 becomes 30
-    DECOMP_NOINLINE void Clear(); // 0x001DEDF0
+    void Clear(); // 0x001DEDF0
 
     /* 0x0000 */ u16 cockroachAmount; // two bits per room (see above)
     /* 0x0002 */ u8 unk_0x2;
@@ -154,8 +154,8 @@ struct SvPlayerHouse {
     void SetUpNew(u32 index); // 0x0024E17C
     // (names are ours) both exteriors get the values of SvHouseExterior::SetDefault / those and no cockroaches (the
     // index is not used)
-    DECOMP_NOINLINE void SetDefaultExteriors(); // 0x0032D20C
-    DECOMP_NOINLINE void Reset(u32 index); // 0x001DEDD4
+    void SetDefaultExteriors(); // 0x0032D20C
+    void Reset(u32 index); // 0x001DEDD4
 
     // (Thumb, in another part) the day change of a player house
     // (Thumb, src/Sv/dSvDayChangeBThumb.cpp) the day change of a player house: Func10BA08 and the six rooms (Func10B9AC);
@@ -185,7 +185,7 @@ struct SvPlayerHouse {
     u8 GetLevel() const; // 0x00717120
     bool IsAnyRoomUpgrading() const; // 0x00717268
     // (name is ours)
-    DECOMP_NOINLINE SvCockroachData* GetCockroachData(); // 0x0024DFF4
+    SvCockroachData* GetCockroachData(); // 0x0024DFF4
     // (name is ours) the room (the first one for an index of 6 or more)
     SvRoom* GetRoom(u8 index); // 0x003180E4
     // (game code, not decompiled yet; names are ours) the items of the parts of the exterior (the door by
@@ -217,7 +217,7 @@ struct SvPlayerHouseList {
     SvPlayerHouseList(); // 0x002EC3D8
 
     // the house of the player (the first one for an index of 4 or more)
-    DECOMP_NOINLINE SvPlayerHouse* Get(u32 index); // 0x0030F770 (name is ours)
+    SvPlayerHouse* Get(u32 index); // 0x0030F770 (name is ours)
     // (names are ours) all houses are reset (SvGardenData::SetupNewTown) / set up new (SvGardenData::Clear) / the house
     // of a removed player is set up new (nothing for an index of 4 or more)
     void ResetAll(); // 0x002EC334

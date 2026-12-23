@@ -3,7 +3,7 @@
 namespace nw {
 namespace gfx {
 // 0x0097F46C
-const TypeInfo nw::gfx::ISceneUpdater::s_TypeInfo(nullptr);
+const TypeInfo nw::gfx::ISceneUpdater::s_TypeInfo(NULL);
 
 // sets s_TypeInfo
 // 0x0079C1C0 (static initializer)

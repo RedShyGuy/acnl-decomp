@@ -70,13 +70,13 @@ void nn::pia::session::Session::OnParticipantDisconnected(u32 sessionId, u32 pri
     if (m_DisconnectState == 2 || m_DisconnectState == 3) {
         return;
     }
-    if (m_pLeaveSessionJob != nullptr && m_pLeaveSessionJob->IsRunning()) {
+    if (m_pLeaveSessionJob != NULL && m_pLeaveSessionJob->IsRunning()) {
         return;
     }
-    if (m_pJointSessionJob != nullptr && m_pJointSessionJob->IsRunning()) {
+    if (m_pJointSessionJob != NULL && m_pJointSessionJob->IsRunning()) {
         m_pJointSessionJob->vf_0x58(sessionId, principalId);
     }
-    if (m_pStationIdStatusTable == nullptr) {
+    if (m_pStationIdStatusTable == NULL) {
         return;
     }
     if (m_SessionIds[m_CurrentIndex == 0 ? 1 : 0] != sessionId && m_SessionIds[m_CurrentIndex] != sessionId) {
@@ -107,7 +107,7 @@ void nn::pia::session::Session::OnParticipantDisconnected(u32 sessionId, u32 pri
 void nn::pia::session::Session::ClearStatus(bool keepStationIds)
 {
     m_Unknown0xB2 = false;
-    if (m_pStationIdStatusTable != nullptr) {
+    if (m_pStationIdStatusTable != NULL) {
         transport::StationIdTable* pTable = transport::Transport::s_pInstance->m_pStationIdTable;
         if (m_LocalStationId == GetStationIdOfIndex253()) {
             pTable->Clear();
@@ -118,12 +118,11 @@ void nn::pia::session::Session::ClearStatus(bool keepStationIds)
             u32 num = 0;
             bool isLocalFound = false;
             typedef common::ObjList<transport::StationIdTable::Entry> EntryList;
-            for (EntryList::Node* pNode = pTable->m_List.Begin(); pNode != transport::Transport::s_pInstance->m_pStationIdTable->m_List.End();
-                 pNode = EntryList::Advance(pNode)) {
-                if (pNode->m_Value.m_StationId == m_LocalStationId) {
+            for (EntryList::Iterator it = pTable->m_List.Begin(); it != transport::Transport::s_pInstance->m_pStationIdTable->m_List.End(); ++it) {
+                if (it->m_StationId == m_LocalStationId) {
                     isLocalFound = true;
-                } else if (pNode->m_Value.m_StationId != GetStationIdOfIndex253()) {
-                    stationIds[num++] = pNode->m_Value.m_StationId;
+                } else if (it->m_StationId != GetStationIdOfIndex253()) {
+                    stationIds[num++] = it->m_StationId;
                 }
             }
             if (isLocalFound) {
@@ -165,7 +164,7 @@ nn::Result nn::pia::session::Session::CreateInstance(Setting setting)
     if (!IsInSetupMode()) {
         return common::RESULT_INVALID_STATE;
     }
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return common::RESULT_ALREADY_EXISTS;
     }
     transport::NetworkFactory* pFactory = setting.m_pNetworkFactory;
@@ -188,7 +187,7 @@ nn::Result nn::pia::session::Session::CreateInstance(Setting setting)
     if (result.IsFailure()) {
         return result;
     }
-    if (s_pInstance == nullptr) {
+    if (s_pInstance == NULL) {
         s_pInstance = new Session(setting);
         s_pInstance->m_CurrentIndex = 0;
         s_pInstance->m_pSessionInfoList = pFactory->CreateSessionInfoList(setting.m_SessionInfoNumMax);
@@ -198,7 +197,7 @@ nn::Result nn::pia::session::Session::CreateInstance(Setting setting)
         pTransport->m_IsUsingStationIdTable = true;
         if (pFactory->IsJointSessionSupported()) {
             s_pInstance->m_pMatchmakeSessions[1] = pFactory->CreateMatchmakeSession();
-            if (s_pInstance->m_pStationIdStatusTable == nullptr) {
+            if (s_pInstance->m_pStationIdStatusTable == NULL) {
                 s_pInstance->m_pStationIdStatusTable = new StationIdStatusTable();
             }
             s_pInstance->m_SessionProtocolId =
@@ -208,8 +207,8 @@ nn::Result nn::pia::session::Session::CreateInstance(Setting setting)
             s_pInstance->m_pStationIdStatusTable->Initialize(stationNum);
             s_pInstance->m_pSessionProtocol->Initialize(stationNum);
         } else {
-            s_pInstance->m_pMatchmakeSessions[1] = nullptr;
-            s_pInstance->m_pStationIdStatusTable = nullptr;
+            s_pInstance->m_pMatchmakeSessions[1] = NULL;
+            s_pInstance->m_pStationIdStatusTable = NULL;
             s_pInstance->m_SessionProtocolId =
                 transport::Transport::s_pInstance->m_ProtocolManager.CreateProtocol<SessionProtocol>(transport::PROTOCOL_TYPE_SESSION, 0);
             s_pInstance->m_pSessionProtocol = transport::Transport::s_pInstance->m_ProtocolManager.GetProtocol<SessionProtocol>(
@@ -217,67 +216,67 @@ nn::Result nn::pia::session::Session::CreateInstance(Setting setting)
             s_pInstance->m_pSessionProtocol->Initialize(stationNum);
         }
         if (!pFactory->IsJointSessionSupported()) {
-            s_pInstance->m_pJointSessionJob = nullptr;
-        } else if (s_pInstance->m_pJointSessionJob == nullptr) {
+            s_pInstance->m_pJointSessionJob = NULL;
+        } else if (s_pInstance->m_pJointSessionJob == NULL) {
             s_pInstance->m_pJointSessionJob = pFactory->CreateJointSessionJob();
         }
-        if (s_pInstance->m_pSessionStatusCheckJob == nullptr) {
+        if (s_pInstance->m_pSessionStatusCheckJob == NULL) {
             s_pInstance->m_pSessionStatusCheckJob = new SessionStatusCheckJob();
         }
-        if (s_pInstance->m_pCreateSessionJob == nullptr) {
+        if (s_pInstance->m_pCreateSessionJob == NULL) {
             s_pInstance->m_pCreateSessionJob = pFactory->CreateCreateSessionJob();
         }
-        if (s_pInstance->m_pAutoMatchmakeJob == nullptr) {
+        if (s_pInstance->m_pAutoMatchmakeJob == NULL) {
             s_pInstance->m_pAutoMatchmakeJob = pFactory->CreateAutoMatchmakeJob();
         }
-        if (s_pInstance->m_pBrowseMatchmakeJob == nullptr) {
+        if (s_pInstance->m_pBrowseMatchmakeJob == NULL) {
             s_pInstance->m_pBrowseMatchmakeJob = pFactory->CreateBrowseMatchmakeJob();
         }
-        if (s_pInstance->m_pJoinSessionJob == nullptr) {
+        if (s_pInstance->m_pJoinSessionJob == NULL) {
             s_pInstance->m_pJoinSessionJob = pFactory->CreateJoinSessionJob();
         }
-        if (s_pInstance->m_pLeaveSessionJob == nullptr) {
+        if (s_pInstance->m_pLeaveSessionJob == NULL) {
             s_pInstance->m_pLeaveSessionJob = pFactory->CreateLeaveSessionJob();
         }
-        if (s_pInstance->m_pDestroySessionJob == nullptr) {
+        if (s_pInstance->m_pDestroySessionJob == NULL) {
             s_pInstance->m_pDestroySessionJob = pFactory->CreateDestroySessionJob();
         }
-        if (s_pInstance->m_pOpenParticipationJob == nullptr) {
+        if (s_pInstance->m_pOpenParticipationJob == NULL) {
             s_pInstance->m_pOpenParticipationJob = new OpenParticipationJob();
         }
-        if (s_pInstance->m_pCloseParticipationJob == nullptr) {
+        if (s_pInstance->m_pCloseParticipationJob == NULL) {
             s_pInstance->m_pCloseParticipationJob = new CloseParticipationJob();
         }
-        if (s_pInstance->m_pConfigParticipationJob == nullptr) {
+        if (s_pInstance->m_pConfigParticipationJob == NULL) {
             s_pInstance->m_pConfigParticipationJob = new ConfigParticipationJobBase();
         }
-        if (s_pInstance->m_pGenerateMatchmakeSystemPasswordJob == nullptr) {
+        if (s_pInstance->m_pGenerateMatchmakeSystemPasswordJob == NULL) {
             s_pInstance->m_pGenerateMatchmakeSystemPasswordJob = pFactory->CreateGenerateMatchmakeSystemPasswordJob();
         }
-        if (s_pInstance->m_pClearMatchmakeSystemPasswordJob == nullptr) {
+        if (s_pInstance->m_pClearMatchmakeSystemPasswordJob == NULL) {
             s_pInstance->m_pClearMatchmakeSystemPasswordJob = pFactory->CreateClearMatchmakeSystemPasswordJob();
         }
-        if (s_pInstance->m_pString == nullptr) {
+        if (s_pInstance->m_pString == NULL) {
             s_pInstance->m_StringLength = pFactory->GetStringBufferLength();
             s_pInstance->m_pString = pFactory->CreateStringBuffer(s_pInstance->m_StringLength);
         }
-        if (s_pInstance->m_pModifyAttributeJob == nullptr) {
+        if (s_pInstance->m_pModifyAttributeJob == NULL) {
             s_pInstance->m_pModifyAttributeJob = pFactory->CreateModifyAttributeJob();
         }
-        if (s_pInstance->m_pUpdateSessionSettingJob == nullptr) {
+        if (s_pInstance->m_pUpdateSessionSettingJob == NULL) {
             s_pInstance->m_pUpdateSessionSettingJob = pFactory->CreateUpdateSessionSettingJob();
         }
-        if (s_pInstance->m_pUpdateApplicationDataJob == nullptr) {
+        if (s_pInstance->m_pUpdateApplicationDataJob == NULL) {
             s_pInstance->m_pUpdateApplicationDataJob = pFactory->CreateUpdateApplicationDataJob();
         }
-        if (s_pInstance->m_pMeshLayerController == nullptr) {
+        if (s_pInstance->m_pMeshLayerController == NULL) {
             s_pInstance->m_pMeshLayerController = pFactory->CreateMeshLayerController();
         }
         s_pInstance->m_Unknown0x5 = pFactory->vf_0xA0();
-        if (s_pInstance->m_pMeshEventListener == nullptr) {
+        if (s_pInstance->m_pMeshEventListener == NULL) {
             s_pInstance->m_pMeshEventListener = new MeshEventListenerForSession();
         }
-        if (s_pInstance->m_pStationIdNodeBuffer == nullptr) {
+        if (s_pInstance->m_pStationIdNodeBuffer == NULL) {
             typedef common::ObjList<StationId>::Node Node;
             u64* pBuffer = common::NewArray<u64>((stationNum * sizeof(Node) + sizeof(u64) - 1) / sizeof(u64));
             s_pInstance->m_pStationIdNodeBuffer = pBuffer;
@@ -321,12 +320,12 @@ bool nn::pia::session::Session::AddStation(transport::StationIdTable::Entry entr
         return result.IsSuccess();
     }
     bool isJoint = m_Unknown0xB2;
-    if (m_pStationIdStatusTable != nullptr) {
+    if (m_pStationIdStatusTable != NULL) {
         result = m_pStationIdStatusTable->Add(entry.m_StationId, sessionId, 0, !isJoint);
     }
     if (!isJoint) {
         StationId* pStationId = m_StationIdList.PushBackNew();
-        if (pStationId != nullptr) {
+        if (pStationId != NULL) {
             *pStationId = entry.m_StationId;
         }
         if (common::IsValidPointer(reinterpret_cast<void*>(m_EventCallback))) {
@@ -339,11 +338,11 @@ bool nn::pia::session::Session::AddStation(transport::StationIdTable::Entry entr
 // 0x0044AE04 (name is ours)
 void nn::pia::session::Session::DestroyInstance()
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         delete s_pInstance;
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
-    if (Mesh::s_pInstance != nullptr) {
+    if (Mesh::s_pInstance != NULL) {
         Mesh::DestroyInstance();
     }
 }
@@ -394,20 +393,19 @@ bool nn::pia::session::Session::RemoveStation(transport::StationIdTable::Entry e
         m_pStationIdStatusTable->SetValid(stationId, false);
         return true;
     }
-    if (m_pStationIdStatusTable == nullptr || m_pStationIdStatusTable->IsNotified(stationId)) {
+    if (m_pStationIdStatusTable == NULL || m_pStationIdStatusTable->IsNotified(stationId)) {
         if (common::IsValidPointer(reinterpret_cast<void*>(m_EventCallback))) {
             m_EventCallback(EVENT_TYPE_LEAVE, stationId);
         }
-        for (common::ObjList<StationId>::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End();
-             pNode = common::ObjList<StationId>::Advance(pNode)) {
-            if (pNode->m_Value == stationId) {
-                m_StationIdList.Erase(&pNode->m_Value);
+        for (common::ObjList<StationId>::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+            if (*it == stationId) {
+                m_StationIdList.Erase(&*it);
                 break;
             }
         }
     }
     nn::Result result = transport::Transport::s_pInstance->m_pStationIdTable->Remove(stationId);
-    if (m_pStationIdStatusTable != nullptr) {
+    if (m_pStationIdStatusTable != NULL) {
         result = m_pStationIdStatusTable->Remove(stationId);
     }
     return result.IsSuccess();
@@ -422,17 +420,21 @@ u8 nn::pia::session::Session::GetJointSessionPhase() const
 // 0x0044B0E8 (name is ours)
 nn::Result nn::pia::session::Session::JoinSessionAsync(const JoinSessionSetting* pSetting)
 {
+    nn::Result result;
     if (!common::IsValidPointer(pSetting)) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS || m_IsStarted != true || m_State != 0) {
+    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
+        return common::RESULT_INVALID_STATE;
+    }
+    if (m_IsStarted != true || m_State != 0) {
         return common::RESULT_INVALID_STATE;
     }
     if (m_AsyncType != ASYNC_TYPE_NONE) {
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = m_pJoinSessionJob->Startup(&m_CallContext, pSetting);
+    result = m_pJoinSessionJob->Startup(&m_CallContext, pSetting);
     if (result.IsSuccess()) {
         m_pJoinSessionJob->Ready(false);
         m_AsyncType = ASYNC_TYPE_JOIN;
@@ -443,21 +445,21 @@ nn::Result nn::pia::session::Session::JoinSessionAsync(const JoinSessionSetting*
 // 0x0044B190 (name is ours)
 void nn::pia::session::Session::OnUnknownNotification(u32 value)
 {
-    if (m_pJoinSessionJob != nullptr && m_pJoinSessionJob->IsRunning()) {
+    if (m_pJoinSessionJob != NULL && m_pJoinSessionJob->IsRunning()) {
         m_pJoinSessionJob->vf_0x1C(value);
         return;
     }
-    if (m_pAutoMatchmakeJob != nullptr && m_pAutoMatchmakeJob->IsRunning()) {
+    if (m_pAutoMatchmakeJob != NULL && m_pAutoMatchmakeJob->IsRunning()) {
         m_pAutoMatchmakeJob->vf_0x24(value);
         return;
     }
-    if (m_pLeaveSessionJob != nullptr && m_pLeaveSessionJob->IsRunning()) {
+    if (m_pLeaveSessionJob != NULL && m_pLeaveSessionJob->IsRunning()) {
         return;
     }
     if (m_DisconnectState == 2 || m_DisconnectState == 3) {
         return;
     }
-    if (m_pJointSessionJob != nullptr && m_pJointSessionJob->IsRunning()) {
+    if (m_pJointSessionJob != NULL && m_pJointSessionJob->IsRunning()) {
         m_pJointSessionJob->vf_0x5C(value);
     }
 }
@@ -465,7 +467,7 @@ void nn::pia::session::Session::OnUnknownNotification(u32 value)
 // 0x0044B264 (name is ours)
 void nn::pia::session::Session::OnUnknownNotification2(u32 value1, u32 value2)
 {
-    if (m_pJointSessionJob != nullptr && m_pJointSessionJob->IsRunning()) {
+    if (m_pJointSessionJob != NULL && m_pJointSessionJob->IsRunning()) {
         m_pJointSessionJob->vf_0x54(value1, value2);
     }
 }
@@ -473,6 +475,7 @@ void nn::pia::session::Session::OnUnknownNotification2(u32 value1, u32 value2)
 // 0x0044B2AC (name is ours)
 nn::Result nn::pia::session::Session::LeaveSessionAsync()
 {
+    nn::Result result;
     if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
@@ -485,7 +488,6 @@ nn::Result nn::pia::session::Session::LeaveSessionAsync()
     }
     // the host without host migration destroys the session
     Mesh* pMesh = Mesh::s_pInstance;
-    nn::Result result;
     if (pMesh->m_LocalStationIndex <= STATION_INDEX_MAX && pMesh->m_LocalStationIndex == pMesh->m_HostStationIndex && !pMesh->m_IsHostMigrationEnabled) {
         result = m_pDestroySessionJob->Startup(&m_CallContext);
         if (result.IsFailure()) {
@@ -508,7 +510,7 @@ nn::Result nn::pia::session::Session::LeaveSessionAsync()
 void nn::pia::session::Session::AddToStationIdList(const StationId& stationId)
 {
     StationId* pStationId = m_StationIdList.PushBackNew();
-    if (pStationId != nullptr) {
+    if (pStationId != NULL) {
         *pStationId = stationId;
     }
 }
@@ -516,10 +518,14 @@ void nn::pia::session::Session::AddToStationIdList(const StationId& stationId)
 // 0x0044B41C (name is ours)
 nn::Result nn::pia::session::Session::BrowseSessionAsync(const SessionSearchCriteria* pCriteria)
 {
+    nn::Result result;
     if (!common::IsValidPointer(pCriteria)) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS || m_IsStarted != true) {
+    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
+        return common::RESULT_INVALID_STATE;
+    }
+    if (m_IsStarted != true) {
         return common::RESULT_INVALID_STATE;
     }
     // the criteria ask for as many sessions as the list takes
@@ -534,7 +540,7 @@ nn::Result nn::pia::session::Session::BrowseSessionAsync(const SessionSearchCrit
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = m_pBrowseMatchmakeJob->Startup(&m_CallContext, m_pMatchmakeSessions[m_CurrentIndex], pCriteria);
+    result = m_pBrowseMatchmakeJob->Startup(&m_CallContext, m_pMatchmakeSessions[m_CurrentIndex], pCriteria);
     if (result.IsSuccess()) {
         m_pBrowseMatchmakeJob->Ready(false);
         m_AsyncType = ASYNC_TYPE_BROWSE;
@@ -545,17 +551,21 @@ nn::Result nn::pia::session::Session::BrowseSessionAsync(const SessionSearchCrit
 // 0x0044B538 (name is ours)
 nn::Result nn::pia::session::Session::CreateSessionAsync(const CreateSessionSetting* pSetting)
 {
+    nn::Result result;
     if (!common::IsValidPointer(pSetting)) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS || m_IsStarted != true || m_State != 0) {
+    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
+        return common::RESULT_INVALID_STATE;
+    }
+    if (m_IsStarted != true || m_State != 0) {
         return common::RESULT_INVALID_STATE;
     }
     if (m_AsyncType != ASYNC_TYPE_NONE) {
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = m_pCreateSessionJob->Startup(&m_CallContext, pSetting);
+    result = m_pCreateSessionJob->Startup(&m_CallContext, pSetting);
     if (result.IsSuccess()) {
         m_pCreateSessionJob->Ready(false);
         m_AsyncType = ASYNC_TYPE_CREATE;
@@ -573,7 +583,7 @@ u8 nn::pia::session::Session::GetJoinMeshJobPhase()
 void nn::pia::session::Session::NotifyStationEvent(EventType type, StationIndex stationIndex)
 {
     Session* pSession = s_pInstance;
-    if (pSession == nullptr) {
+    if (pSession == NULL) {
         return;
     }
     StationId stationId = GetStationIdOfIndex253();
@@ -584,10 +594,9 @@ void nn::pia::session::Session::NotifyStationEvent(EventType type, StationIndex 
 // 0x0044B650 (name is ours)
 void nn::pia::session::Session::RemoveFromStationIdList(const StationId& stationId)
 {
-    for (common::ObjList<StationId>::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End();
-         pNode = common::ObjList<StationId>::Advance(pNode)) {
-        if (pNode->m_Value == stationId) {
-            m_StationIdList.Erase(&pNode->m_Value);
+    for (common::ObjList<StationId>::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+        if (*it == stationId) {
+            m_StationIdList.Erase(&*it);
             return;
         }
     }
@@ -596,7 +605,7 @@ void nn::pia::session::Session::RemoveFromStationIdList(const StationId& station
 // 0x0044B6C8 (name is ours)
 u32 nn::pia::session::Session::GetCurrentSessionId()
 {
-    if (s_pInstance == nullptr) {
+    if (s_pInstance == NULL) {
         return 0;
     }
     return s_pInstance->m_SessionIds[s_pInstance->m_CurrentIndex];
@@ -623,15 +632,15 @@ bool nn::pia::session::Session::GetUnknown0x100() const
 void nn::pia::session::Session::UpdateSessionOwner(u32 sessionId, u32 ownerPrincipalId)
 {
     transport::StationIdTable::Entry entry;
-    if (m_pJoinSessionJob != nullptr && m_pJoinSessionJob->IsRunning()) {
+    if (m_pJoinSessionJob != NULL && m_pJoinSessionJob->IsRunning()) {
         m_pJoinSessionJob->vf_0x18(sessionId, ownerPrincipalId);
         return;
     }
-    if (m_pAutoMatchmakeJob != nullptr && m_pAutoMatchmakeJob->IsRunning()) {
+    if (m_pAutoMatchmakeJob != NULL && m_pAutoMatchmakeJob->IsRunning()) {
         m_pAutoMatchmakeJob->vf_0x20(sessionId, ownerPrincipalId);
         return;
     }
-    if (m_pLeaveSessionJob != nullptr && m_pLeaveSessionJob->IsRunning()) {
+    if (m_pLeaveSessionJob != NULL && m_pLeaveSessionJob->IsRunning()) {
         return;
     }
     if (m_DisconnectState == 2 || m_DisconnectState == 3) {
@@ -645,7 +654,7 @@ void nn::pia::session::Session::UpdateSessionOwner(u32 sessionId, u32 ownerPrinc
             pMigrationJob->vf_0x20();
         } else if (m_SessionIds[m_CurrentIndex] == sessionId) {
             JointSessionJob* pJointSessionJob = m_pJointSessionJob;
-            if (pJointSessionJob == nullptr || pJointSessionJob->m_Phase == 0) {
+            if (pJointSessionJob == NULL || pJointSessionJob->m_Phase == 0) {
                 SetDisconnectedByError();
                 return;
             }
@@ -653,7 +662,7 @@ void nn::pia::session::Session::UpdateSessionOwner(u32 sessionId, u32 ownerPrinc
             pJointSessionJob->m_FailureResult = common::RESULT_SESSION_OWNER_LEFT;
         }
     }
-    if (m_pStationIdStatusTable == nullptr) {
+    if (m_pStationIdStatusTable == NULL) {
         if (m_SessionIds[m_CurrentIndex] == sessionId && IsHost()) {
             NotifyEvent(EVENT_TYPE_HOST_CHANGED, m_HostStationId);
         }
@@ -702,7 +711,7 @@ void nn::pia::session::Session::UpdateSessionOwner(u32 sessionId, u32 ownerPrinc
             }
         } else if (m_State == 3) {
             JointSessionJob* pJointSessionJob = m_pJointSessionJob;
-            if (pJointSessionJob == nullptr || !pJointSessionJob->IsRunning()) {
+            if (pJointSessionJob == NULL || !pJointSessionJob->IsRunning()) {
                 return;
             }
             if (m_HostStationId.m_Low != ownerPrincipalId && m_LocalStationId == m_HostStationId) {
@@ -740,7 +749,7 @@ void nn::pia::session::Session::UpdateSessionOwner(u32 sessionId, u32 ownerPrinc
             m_Unknown0xFC = m_pStationIdStatusTable->GetSessionId(entry.m_StationId, &jointSessionId) ? jointSessionId : 0;
         } else if (m_JointHostStationId == m_LocalStationId) {
             JointSessionJob* pJointSessionJob = m_pJointSessionJob;
-            if (pJointSessionJob == nullptr || pJointSessionJob->m_Phase == 0) {
+            if (pJointSessionJob == NULL || pJointSessionJob->m_Phase == 0) {
                 SetDisconnectedByError();
                 return;
             }
@@ -753,7 +762,7 @@ void nn::pia::session::Session::UpdateSessionOwner(u32 sessionId, u32 ownerPrinc
     } else if (m_State == 3) {
         if (m_JointHostStationId.m_Low != ownerPrincipalId && m_JointHostStationId == m_LocalStationId) {
             JointSessionJob* pJointSessionJob = m_pJointSessionJob;
-            if (pJointSessionJob == nullptr || pJointSessionJob->m_Phase == 0) {
+            if (pJointSessionJob == NULL || pJointSessionJob->m_Phase == 0) {
                 SetDisconnectedByError();
                 return;
             }
@@ -767,7 +776,8 @@ void nn::pia::session::Session::UpdateSessionOwner(u32 sessionId, u32 ownerPrinc
 // 0x0044BCF0 (name is ours)
 nn::Result nn::pia::session::Session::AutoMatchmakeAsync(const CreateSessionSetting* pCreateSetting, const SessionSearchCriteria* pCriteria, u32 criteriaNum)
 {
-    if (m_pAutoMatchmakeJob == nullptr) {
+    nn::Result result;
+    if (m_pAutoMatchmakeJob == NULL) {
         return common::RESULT_INVALID_STATE;
     }
     if (!common::IsValidPointer(pCreateSetting) || !common::IsValidPointer(pCriteria) || criteriaNum == 0) {
@@ -780,7 +790,7 @@ nn::Result nn::pia::session::Session::AutoMatchmakeAsync(const CreateSessionSett
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = m_pAutoMatchmakeJob->Startup(&m_CallContext, pCreateSetting, pCriteria, criteriaNum);
+    result = m_pAutoMatchmakeJob->Startup(&m_CallContext, pCreateSetting, pCriteria, criteriaNum);
     if (result.IsSuccess()) {
         m_AsyncType = ASYNC_TYPE_AUTO_MATCHMAKE;
         m_pAutoMatchmakeJob->Ready(false);
@@ -791,16 +801,20 @@ nn::Result nn::pia::session::Session::AutoMatchmakeAsync(const CreateSessionSett
 // 0x0044BDC8 (name is ours)
 nn::Result nn::pia::session::Session::OpenParticipationAsync()
 {
+    nn::Result result;
     CommonMatchmakeSession* pSession = m_pMatchmakeSessions[m_CurrentIndex];
     u32 sessionId = m_SessionIds[m_CurrentIndex];
-    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS || m_IsStarted != true) {
+    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
+        return common::RESULT_INVALID_STATE;
+    }
+    if (m_IsStarted != true) {
         return common::RESULT_INVALID_STATE;
     }
     if (m_AsyncType != ASYNC_TYPE_NONE) {
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = m_pOpenParticipationJob->Startup(&m_CallContext, sessionId, pSession);
+    result = m_pOpenParticipationJob->Startup(&m_CallContext, sessionId, pSession);
     if (result.IsSuccess()) {
         m_AsyncType = ASYNC_TYPE_OPEN_PARTICIPATION;
         m_pOpenParticipationJob->Ready(false);
@@ -811,16 +825,20 @@ nn::Result nn::pia::session::Session::OpenParticipationAsync()
 // 0x0044BE58 (name is ours)
 nn::Result nn::pia::session::Session::CloseParticipationAsync()
 {
+    nn::Result result;
     CommonMatchmakeSession* pSession = m_pMatchmakeSessions[m_CurrentIndex];
     u32 sessionId = m_SessionIds[m_CurrentIndex];
-    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS || m_IsStarted != true) {
+    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
+        return common::RESULT_INVALID_STATE;
+    }
+    if (m_IsStarted != true) {
         return common::RESULT_INVALID_STATE;
     }
     if (m_AsyncType != ASYNC_TYPE_NONE) {
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = m_pCloseParticipationJob->Startup(&m_CallContext, sessionId, pSession);
+    result = m_pCloseParticipationJob->Startup(&m_CallContext, sessionId, pSession);
     if (result.IsSuccess()) {
         m_AsyncType = ASYNC_TYPE_CLOSE_PARTICIPATION;
         m_pCloseParticipationJob->Ready(false);
@@ -852,7 +870,7 @@ nn::Result nn::pia::session::Session::ModifyAttributeAsyncCore(u32 index, u32 va
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    if (m_pModifyAttributeJob == nullptr) {
+    if (m_pModifyAttributeJob == NULL) {
         return common::RESULT_INVALID_STATE;
     }
     return m_pModifyAttributeJob->Startup(&m_CallContext, sessionId, index, value, pSession);
@@ -919,7 +937,7 @@ void nn::pia::session::Session::SetupStationIdsAsHost()
 // 0x0044C1CC (name is ours)
 void nn::pia::session::Session::StopSessionStatusCheck()
 {
-    common::ExecuteResult result = m_pStationIdStatusTable != nullptr ? m_pSessionStatusCheckJob->CheckSessionStatus4JointSession()
+    common::ExecuteResult result = m_pStationIdStatusTable != NULL ? m_pSessionStatusCheckJob->CheckSessionStatus4JointSession()
                                                                      : m_pSessionStatusCheckJob->CheckSessionStatus();
     if (result.m_State != common::ExecuteResult::STATE_NEXT_DISPATCH) {
         m_pSessionStatusCheckJob->Reset(false);
@@ -951,7 +969,7 @@ u8 nn::pia::session::Session::GetAutoMatchmakePhase() const
 // 0x0044C294 (name is ours)
 nn::Result nn::pia::session::Session::SetEventCallback(EventCallback callback)
 {
-    if (m_EventCallback != nullptr) {
+    if (m_EventCallback != NULL) {
         return common::RESULT_INVALID_STATE;
     }
     m_EventCallback = callback;
@@ -961,10 +979,10 @@ nn::Result nn::pia::session::Session::SetEventCallback(EventCallback callback)
 // 0x0044C2B0 (name is ours)
 void nn::pia::session::Session::SetUnknownFlagOfJoiningJobs()
 {
-    if (m_pAutoMatchmakeJob != nullptr && m_pAutoMatchmakeJob->IsRunning()) {
+    if (m_pAutoMatchmakeJob != NULL && m_pAutoMatchmakeJob->IsRunning()) {
         m_pAutoMatchmakeJob->m_IsHostLeft = true;
     }
-    if (m_pJoinSessionJob != nullptr && m_pJoinSessionJob->IsRunning()) {
+    if (m_pJoinSessionJob != NULL && m_pJoinSessionJob->IsRunning()) {
         m_pJoinSessionJob->m_IsHostLeft = true;
     }
 }
@@ -979,7 +997,7 @@ nn::pia::session::Session::StationIdCallback nn::pia::session::Session::GetStati
 bool nn::pia::session::Session::SetupStationIdsAsClient()
 {
     Mesh* pMesh = Mesh::s_pInstance;
-    if (m_pStationIdStatusTable == nullptr) {
+    if (m_pStationIdStatusTable == NULL) {
         m_LocalStationId = StationId(pMesh->m_LocalStationIndex, 0);
         m_HostStationId = StationId(Mesh::s_pInstance->m_HostStationIndex, 0);
         return true;
@@ -989,7 +1007,7 @@ bool nn::pia::session::Session::SetupStationIdsAsClient()
     u32 hostPrincipalId = transport::StationConnectionInfoTable::s_pInstance->GetPrincipalIdByStation(
         transport::StationManager::s_pInstance->GetStation(Mesh::s_pInstance->m_HostStationIndex));
     m_Unknown0xFC = 0;
-    if (m_pStationIdStatusTable == nullptr || m_State != 4) {
+    if (m_pStationIdStatusTable == NULL || m_State != 4) {
         m_HostStationId = StationId(hostPrincipalId, 0);
         return true;
     }
@@ -1022,7 +1040,7 @@ bool nn::pia::session::Session::CheckJoinApproval(const transport::Station::Iden
 // 0x0044C4A8 (name is ours)
 void nn::pia::session::Session::ClearEventCallback()
 {
-    m_EventCallback = nullptr;
+    m_EventCallback = NULL;
 }
 
 // 0x0044C4B4 (name is ours)
@@ -1071,7 +1089,7 @@ void nn::pia::session::Session::SetDisconnectedByError()
 u32 nn::pia::session::Session::GetHostCandidatePriority(StationIndex stationIndex, bool isFromConnectionInfo)
 {
     Session* pSession = s_pInstance;
-    if (pSession->m_pStationIdStatusTable == nullptr || !pSession->m_IsHostMigrationEnabled) {
+    if (pSession->m_pStationIdStatusTable == NULL || !pSession->m_IsHostMigrationEnabled) {
         return 0;
     }
     if (pSession->m_State == 4) {
@@ -1109,7 +1127,7 @@ u32 nn::pia::session::Session::GetHostCandidatePriority(StationIndex stationInde
 // 0x0044C79C (name is ours)
 void nn::pia::session::Session::ClearJoinApprovalCallback()
 {
-    m_JoinApprovalCallback = nullptr;
+    m_JoinApprovalCallback = NULL;
 }
 
 // 0x0044C7A8 (name is ours)
@@ -1125,73 +1143,73 @@ nn::pia::session::CommonMatchmakeSession* nn::pia::session::Session::GetJoinedMa
 void nn::pia::session::Session::Cleanup()
 {
     m_pMatchmakeSessions[0]->Cleanup();
-    if (m_pMatchmakeSessions[1] != nullptr) {
+    if (m_pMatchmakeSessions[1] != NULL) {
         m_pMatchmakeSessions[1]->Cleanup();
     }
-    if (m_pCreateSessionJob != nullptr) {
+    if (m_pCreateSessionJob != NULL) {
         m_pCreateSessionJob->Reset(false);
         m_pCreateSessionJob->Cleanup();
     }
-    if (m_pAutoMatchmakeJob != nullptr) {
+    if (m_pAutoMatchmakeJob != NULL) {
         m_pAutoMatchmakeJob->Reset(false);
         m_pAutoMatchmakeJob->Cleanup();
     }
-    if (m_pBrowseMatchmakeJob != nullptr) {
+    if (m_pBrowseMatchmakeJob != NULL) {
         m_pBrowseMatchmakeJob->Reset(false);
         m_pBrowseMatchmakeJob->Cleanup();
     }
-    if (m_pJoinSessionJob != nullptr) {
+    if (m_pJoinSessionJob != NULL) {
         m_pJoinSessionJob->Reset(false);
         m_pJoinSessionJob->Cleanup();
     }
-    if (m_pLeaveSessionJob != nullptr) {
+    if (m_pLeaveSessionJob != NULL) {
         m_pLeaveSessionJob->Reset(false);
         m_pLeaveSessionJob->Cleanup();
     }
-    if (m_pDestroySessionJob != nullptr) {
+    if (m_pDestroySessionJob != NULL) {
         m_pDestroySessionJob->Reset(false);
         m_pDestroySessionJob->Cleanup();
     }
-    if (m_pOpenParticipationJob != nullptr) {
+    if (m_pOpenParticipationJob != NULL) {
         m_pOpenParticipationJob->Reset(false);
         m_pOpenParticipationJob->Cleanup();
     }
-    if (m_pCloseParticipationJob != nullptr) {
+    if (m_pCloseParticipationJob != NULL) {
         m_pCloseParticipationJob->Reset(false);
         m_pCloseParticipationJob->Cleanup();
     }
-    if (m_pConfigParticipationJob != nullptr) {
+    if (m_pConfigParticipationJob != NULL) {
         m_pConfigParticipationJob->Reset(false);
         m_pConfigParticipationJob->Cleanup();
     }
-    if (m_pGenerateMatchmakeSystemPasswordJob != nullptr) {
+    if (m_pGenerateMatchmakeSystemPasswordJob != NULL) {
         m_pGenerateMatchmakeSystemPasswordJob->Reset(false);
         m_pGenerateMatchmakeSystemPasswordJob->Cleanup();
     }
-    if (m_pClearMatchmakeSystemPasswordJob != nullptr) {
+    if (m_pClearMatchmakeSystemPasswordJob != NULL) {
         m_pClearMatchmakeSystemPasswordJob->Reset(false);
         m_pClearMatchmakeSystemPasswordJob->Cleanup();
     }
-    if (m_pModifyAttributeJob != nullptr) {
+    if (m_pModifyAttributeJob != NULL) {
         m_pModifyAttributeJob->Reset(false);
         m_pModifyAttributeJob->Cleanup();
     }
-    if (m_pUpdateSessionSettingJob != nullptr) {
+    if (m_pUpdateSessionSettingJob != NULL) {
         m_pUpdateSessionSettingJob->Reset(false);
         m_pUpdateSessionSettingJob->Cleanup();
     }
-    if (m_pUpdateApplicationDataJob != nullptr) {
+    if (m_pUpdateApplicationDataJob != NULL) {
         m_pUpdateApplicationDataJob->Reset(false);
         m_pUpdateApplicationDataJob->Cleanup();
     }
-    if (m_pJointSessionJob != nullptr) {
+    if (m_pJointSessionJob != NULL) {
         m_pJointSessionJob->Reset(false);
         m_pJointSessionJob->Cleanup();
     }
     m_pMeshLayerController->Cleanup();
     ClearStatus(true);
     transport::Transport::s_pInstance->SetState(nn::Result());
-    if (m_pSessionStatusCheckJob != nullptr) {
+    if (m_pSessionStatusCheckJob != NULL) {
         m_pSessionStatusCheckJob->Reset(false);
         m_pSessionStatusCheckJob->Cleanup();
     }
@@ -1262,16 +1280,16 @@ nn::Result nn::pia::session::Session::Startup(const StartupSetting& setting)
 
 // 0x0044CD34 (name is ours)
 nn::pia::session::Session::Session(Setting)
-    : m_IsHostMigrationEnabled(false), m_Unknown0x5(false), m_pMeshLayerController(nullptr), m_pSessionStatusCheckJob(nullptr),
-      m_pCreateSessionJob(nullptr), m_pAutoMatchmakeJob(nullptr), m_pBrowseMatchmakeJob(nullptr), m_pJoinSessionJob(nullptr),
-      m_pLeaveSessionJob(nullptr), m_pDestroySessionJob(nullptr), m_pOpenParticipationJob(nullptr), m_pCloseParticipationJob(nullptr),
-      m_pConfigParticipationJob(nullptr), m_pGenerateMatchmakeSystemPasswordJob(nullptr), m_pClearMatchmakeSystemPasswordJob(nullptr),
-      m_StringLength(0), m_pString(nullptr), m_pJointSessionJob(nullptr), m_pModifyAttributeJob(nullptr), m_pUpdateSessionSettingJob(nullptr),
-      m_pUpdateApplicationDataJob(nullptr), m_EventCallback(nullptr), m_JoinApprovalCallback(nullptr), m_pStationIdStatusTable(nullptr),
-      m_SessionProtocolId(0, 0), m_pSessionProtocol(nullptr), m_IsStarted(false), m_State(0), m_DisconnectState(0),
+    : m_IsHostMigrationEnabled(false), m_Unknown0x5(false), m_pMeshLayerController(NULL), m_pSessionStatusCheckJob(NULL),
+      m_pCreateSessionJob(NULL), m_pAutoMatchmakeJob(NULL), m_pBrowseMatchmakeJob(NULL), m_pJoinSessionJob(NULL),
+      m_pLeaveSessionJob(NULL), m_pDestroySessionJob(NULL), m_pOpenParticipationJob(NULL), m_pCloseParticipationJob(NULL),
+      m_pConfigParticipationJob(NULL), m_pGenerateMatchmakeSystemPasswordJob(NULL), m_pClearMatchmakeSystemPasswordJob(NULL),
+      m_StringLength(0), m_pString(NULL), m_pJointSessionJob(NULL), m_pModifyAttributeJob(NULL), m_pUpdateSessionSettingJob(NULL),
+      m_pUpdateApplicationDataJob(NULL), m_EventCallback(NULL), m_JoinApprovalCallback(NULL), m_pStationIdStatusTable(NULL),
+      m_SessionProtocolId(0, 0), m_pSessionProtocol(NULL), m_IsStarted(false), m_State(0), m_DisconnectState(0),
       m_LocalStationId(GetStationIdOfIndex253()), m_HostStationId(GetStationIdOfIndex253()), m_JointHostStationId(GetStationIdOfIndex253()),
-      m_Unknown0x8C(0), m_AsyncType(ASYNC_TYPE_NONE), m_pMeshEventListener(nullptr), m_StationBitmap(0), m_Unknown0xB0(false),
-      m_Unknown0xB1(0), m_Unknown0xB2(false), m_CurrentIndex(0), m_pSessionInfoList(nullptr), m_pStationIdNodeBuffer(nullptr),
+      m_Unknown0x8C(0), m_AsyncType(ASYNC_TYPE_NONE), m_pMeshEventListener(NULL), m_StationBitmap(0), m_Unknown0xB0(false),
+      m_Unknown0xB1(0), m_Unknown0xB2(false), m_CurrentIndex(0), m_pSessionInfoList(NULL), m_pStationIdNodeBuffer(NULL),
       m_Unknown0x100(false)
 {
     m_SessionIds[0] = 0;
@@ -1288,111 +1306,111 @@ nn::pia::session::Session::Session(Setting)
 // 0x0044CE90 (name is ours)
 nn::pia::session::Session::~Session()
 {
-    if (m_pSessionStatusCheckJob != nullptr) {
+    if (m_pSessionStatusCheckJob != NULL) {
         delete m_pSessionStatusCheckJob;
-        m_pSessionStatusCheckJob = nullptr;
+        m_pSessionStatusCheckJob = NULL;
     }
-    if (m_pCreateSessionJob != nullptr) {
+    if (m_pCreateSessionJob != NULL) {
         delete m_pCreateSessionJob;
-        m_pCreateSessionJob = nullptr;
+        m_pCreateSessionJob = NULL;
     }
-    if (m_pAutoMatchmakeJob != nullptr) {
+    if (m_pAutoMatchmakeJob != NULL) {
         delete m_pAutoMatchmakeJob;
-        m_pAutoMatchmakeJob = nullptr;
+        m_pAutoMatchmakeJob = NULL;
     }
-    if (m_pBrowseMatchmakeJob != nullptr) {
+    if (m_pBrowseMatchmakeJob != NULL) {
         delete m_pBrowseMatchmakeJob;
-        m_pBrowseMatchmakeJob = nullptr;
+        m_pBrowseMatchmakeJob = NULL;
     }
-    if (m_pJoinSessionJob != nullptr) {
+    if (m_pJoinSessionJob != NULL) {
         delete m_pJoinSessionJob;
-        m_pJoinSessionJob = nullptr;
+        m_pJoinSessionJob = NULL;
     }
-    if (m_pLeaveSessionJob != nullptr) {
+    if (m_pLeaveSessionJob != NULL) {
         delete m_pLeaveSessionJob;
-        m_pLeaveSessionJob = nullptr;
+        m_pLeaveSessionJob = NULL;
     }
-    if (m_pDestroySessionJob != nullptr) {
+    if (m_pDestroySessionJob != NULL) {
         delete m_pDestroySessionJob;
-        m_pDestroySessionJob = nullptr;
+        m_pDestroySessionJob = NULL;
     }
-    if (m_pOpenParticipationJob != nullptr) {
+    if (m_pOpenParticipationJob != NULL) {
         delete m_pOpenParticipationJob;
-        m_pOpenParticipationJob = nullptr;
+        m_pOpenParticipationJob = NULL;
     }
-    if (m_pCloseParticipationJob != nullptr) {
+    if (m_pCloseParticipationJob != NULL) {
         delete m_pCloseParticipationJob;
-        m_pCloseParticipationJob = nullptr;
+        m_pCloseParticipationJob = NULL;
     }
-    if (m_pConfigParticipationJob != nullptr) {
+    if (m_pConfigParticipationJob != NULL) {
         delete m_pConfigParticipationJob;
-        m_pConfigParticipationJob = nullptr;
+        m_pConfigParticipationJob = NULL;
     }
-    if (m_pGenerateMatchmakeSystemPasswordJob != nullptr) {
+    if (m_pGenerateMatchmakeSystemPasswordJob != NULL) {
         delete m_pGenerateMatchmakeSystemPasswordJob;
-        m_pGenerateMatchmakeSystemPasswordJob = nullptr;
+        m_pGenerateMatchmakeSystemPasswordJob = NULL;
     }
-    if (m_pClearMatchmakeSystemPasswordJob != nullptr) {
+    if (m_pClearMatchmakeSystemPasswordJob != NULL) {
         delete m_pClearMatchmakeSystemPasswordJob;
-        m_pClearMatchmakeSystemPasswordJob = nullptr;
+        m_pClearMatchmakeSystemPasswordJob = NULL;
     }
-    if (m_pString != nullptr) {
+    if (m_pString != NULL) {
         common::DeleteArray(m_pString);
     }
-    m_pString = nullptr;
-    if (m_pMatchmakeSessions[0] != nullptr) {
+    m_pString = NULL;
+    if (m_pMatchmakeSessions[0] != NULL) {
         delete m_pMatchmakeSessions[0];
-        m_pMatchmakeSessions[0] = nullptr;
+        m_pMatchmakeSessions[0] = NULL;
     }
-    if (m_pMatchmakeSessions[1] != nullptr) {
+    if (m_pMatchmakeSessions[1] != NULL) {
         delete m_pMatchmakeSessions[1];
-        m_pMatchmakeSessions[1] = nullptr;
+        m_pMatchmakeSessions[1] = NULL;
     }
-    if (m_pSessionInfoList != nullptr) {
+    if (m_pSessionInfoList != NULL) {
         delete m_pSessionInfoList;
-        m_pSessionInfoList = nullptr;
+        m_pSessionInfoList = NULL;
     }
-    if (m_pJointSessionJob != nullptr) {
+    if (m_pJointSessionJob != NULL) {
         delete m_pJointSessionJob;
-        m_pJointSessionJob = nullptr;
+        m_pJointSessionJob = NULL;
     }
-    if (m_pModifyAttributeJob != nullptr) {
+    if (m_pModifyAttributeJob != NULL) {
         delete m_pModifyAttributeJob;
-        m_pModifyAttributeJob = nullptr;
+        m_pModifyAttributeJob = NULL;
     }
-    if (m_pUpdateSessionSettingJob != nullptr) {
+    if (m_pUpdateSessionSettingJob != NULL) {
         delete m_pUpdateSessionSettingJob;
-        m_pUpdateSessionSettingJob = nullptr;
+        m_pUpdateSessionSettingJob = NULL;
     }
-    if (m_pUpdateApplicationDataJob != nullptr) {
+    if (m_pUpdateApplicationDataJob != NULL) {
         delete m_pUpdateApplicationDataJob;
-        m_pUpdateApplicationDataJob = nullptr;
+        m_pUpdateApplicationDataJob = NULL;
     }
-    if (m_pMeshLayerController != nullptr) {
+    if (m_pMeshLayerController != NULL) {
         delete m_pMeshLayerController;
-        m_pMeshLayerController = nullptr;
+        m_pMeshLayerController = NULL;
     }
-    if (m_pStationIdStatusTable != nullptr) {
+    if (m_pStationIdStatusTable != NULL) {
         delete m_pStationIdStatusTable;
-        m_pStationIdStatusTable = nullptr;
+        m_pStationIdStatusTable = NULL;
     }
-    if (m_pMeshEventListener != nullptr) {
+    if (m_pMeshEventListener != NULL) {
         delete m_pMeshEventListener;
-        m_pMeshEventListener = nullptr;
+        m_pMeshEventListener = NULL;
     }
-    if (m_pStationIdNodeBuffer != nullptr) {
+    if (m_pStationIdNodeBuffer != NULL) {
         m_StationIdList.Clear();
-        if (m_pStationIdNodeBuffer != nullptr) {
+        if (m_pStationIdNodeBuffer != NULL) {
             pead::FreeMemory(m_pStationIdNodeBuffer);
         }
-        m_pStationIdNodeBuffer = nullptr;
+        m_pStationIdNodeBuffer = NULL;
     }
-    if (m_pSessionProtocol != nullptr) {
+    if (m_pSessionProtocol != NULL) {
         m_pSessionProtocol->Finalize();
-        m_pSessionProtocol = nullptr;
+        m_pSessionProtocol = NULL;
     }
     if (m_SessionProtocolId.m_Id != 0) {
-        if (transport::Transport::s_pInstance != nullptr) {
+        if (transport::Transport::s_pInstance != NULL) {
             transport::Transport::s_pInstance->m_ProtocolManager.DestroyProtocol(m_SessionProtocolId.m_Id);
         }
         m_SessionProtocolId = transport::ProtocolId(0, 0);
@@ -1402,7 +1420,7 @@ nn::pia::session::Session::~Session()
 // 0x007343DC (name is ours)
 u16 nn::pia::session::Session::GetStationNum() const
 {
-    if (m_pStationIdStatusTable != nullptr) {
+    if (m_pStationIdStatusTable != NULL) {
         return m_StationIdList.GetCount();
     }
     if (common::IsValidPointer(Mesh::s_pInstance)) {
@@ -1440,10 +1458,10 @@ bool nn::pia::session::Session::IsJoinable(u32 sessionId) const
 bool nn::pia::session::Session::IsJoining() const
 {
     bool isJoining = false;
-    if (m_pAutoMatchmakeJob != nullptr) {
+    if (m_pAutoMatchmakeJob != NULL) {
         isJoining = m_pAutoMatchmakeJob->IsRunning();
     }
-    if (m_pJoinSessionJob != nullptr) {
+    if (m_pJoinSessionJob != NULL) {
         isJoining |= m_pJoinSessionJob->IsRunning();
     }
     return isJoining;
@@ -1452,7 +1470,7 @@ bool nn::pia::session::Session::IsJoining() const
 // 0x007344EC (name is ours)
 u32 nn::pia::session::Session::GetJointSessionId() const
 {
-    if (m_pStationIdStatusTable == nullptr || m_State != 4) {
+    if (m_pStationIdStatusTable == NULL || m_State != 4) {
         return 0;
     }
     return m_SessionIds[m_CurrentIndex == 0 ? 1 : 0];
@@ -1461,7 +1479,7 @@ u32 nn::pia::session::Session::GetJointSessionId() const
 // 0x00734528 (name is ours)
 bool nn::pia::session::Session::IsHostOfBothSessions() const
 {
-    if (m_pStationIdStatusTable == nullptr) {
+    if (m_pStationIdStatusTable == NULL) {
         return false;
     }
     if (m_LocalStationId == GetStationIdOfIndex253() || m_LocalStationId != m_HostStationId) {
@@ -1476,26 +1494,10 @@ bool nn::pia::session::Session::IsHostOfBothSessions() const
     return m_pMatchmakeSessions[m_CurrentIndex == 0 ? 1 : 0]->vf_0x88();
 }
 
-// 0x00734604 (name is ours)
-nn::Result nn::pia::session::Session::CheckStatus() const
-{
-    switch (GetStatus()) {
-    case STATUS_NONE:
-    case STATUS_1:
-    case STATUS_2:
-    case STATUS_JOINT:
-        return nn::Result();
-    case STATUS_DISCONNECTED_4:
-        return common::RESULT_SESSION_DISCONNECTED;
-    default:
-        return common::RESULT_NOT_IN_SESSION;
-    }
-}
-
 // 0x00734684 (name is ours)
 bool nn::pia::session::Session::IsValidStation(StationId stationId) const
 {
-    if (m_pStationIdStatusTable != nullptr) {
+    if (m_pStationIdStatusTable != NULL) {
         return m_pStationIdStatusTable->IsValid(stationId);
     }
     if (!common::IsValidPointer(Mesh::s_pInstance)) {
@@ -1508,124 +1510,19 @@ bool nn::pia::session::Session::IsValidStation(StationId stationId) const
     return Mesh::s_pInstance->CheckStationIndexIsValid(stationIndex);
 }
 
-// 0x0073470C (name is ours)
-nn::Result nn::pia::session::Session::GetJoinSessionAsyncResult() const
-{
-    return GetAsyncResult(ASYNC_TYPE_JOIN);
-}
-
-// 0x00734714 (name is ours)
-nn::Result nn::pia::session::Session::GetAsyncResult(AsyncType type) const
-{
-    if (m_AsyncType != type || !m_CallContext.IsFinished()) {
-        return common::RESULT_INVALID_STATE;
-    }
-    return m_CallContext.m_Result;
-}
-
-// 0x00734744 (name is ours)
-nn::Result nn::pia::session::Session::GetLeaveSessionAsyncResult() const
-{
-    return GetAsyncResult(ASYNC_TYPE_LEAVE);
-}
-
 // 0x0073474C | fefates:bytes
 bool nn::pia::session::Session::IsUsingStationIdTable() const
 {
-    return m_pStationIdStatusTable != nullptr;
-}
-
-// 0x0073475C (name is ours)
-nn::Result nn::pia::session::Session::GetBrowseSessionAsyncResult() const
-{
-    return GetAsyncResult(ASYNC_TYPE_BROWSE);
-}
-
-// 0x00734764 (name is ours)
-nn::Result nn::pia::session::Session::GetCreateSessionAsyncResult() const
-{
-    return GetAsyncResult(ASYNC_TYPE_CREATE);
-}
-
-// 0x0073476C (name is ours)
-bool nn::pia::session::Session::IsJoinSessionAsyncCompleted() const
-{
-    return m_AsyncType == ASYNC_TYPE_JOIN && m_CallContext.IsFinished();
-}
-
-// 0x0073479C (name is ours)
-bool nn::pia::session::Session::IsLeaveSessionAsyncCompleted() const
-{
-    return m_AsyncType == ASYNC_TYPE_LEAVE && m_CallContext.IsFinished();
-}
-
-// 0x007347CC (name is ours)
-nn::Result nn::pia::session::Session::GetModifyAttributeAsyncResult() const
-{
-    return GetAsyncResult(ASYNC_TYPE_MODIFY_ATTRIBUTE);
-}
-
-// 0x007347D4 (name is ours)
-bool nn::pia::session::Session::IsBrowseSessionAsyncCompleted() const
-{
-    return m_AsyncType == ASYNC_TYPE_BROWSE && m_CallContext.IsFinished();
-}
-
-// 0x00734804 (name is ours)
-bool nn::pia::session::Session::IsCreateSessionAsyncCompleted() const
-{
-    return m_AsyncType == ASYNC_TYPE_CREATE && m_CallContext.IsFinished();
-}
-
-// 0x00734834 (name is ours)
-nn::Result nn::pia::session::Session::GetAutoMatchmakeAsyncResult() const
-{
-    return GetAsyncResult(ASYNC_TYPE_AUTO_MATCHMAKE);
-}
-
-// 0x0073483C (name is ours)
-nn::Result nn::pia::session::Session::GetOpenParticipationAsyncResult() const
-{
-    return GetAsyncResult(ASYNC_TYPE_OPEN_PARTICIPATION);
-}
-
-// 0x00734844 (name is ours)
-bool nn::pia::session::Session::IsModifyAttributeAsyncCompleted() const
-{
-    return m_AsyncType == ASYNC_TYPE_MODIFY_ATTRIBUTE && m_CallContext.IsFinished();
-}
-
-// 0x00734874 (name is ours)
-nn::Result nn::pia::session::Session::GetCloseParticipationAsyncResult() const
-{
-    return GetAsyncResult(ASYNC_TYPE_CLOSE_PARTICIPATION);
+    return m_pStationIdStatusTable != NULL;
 }
 
 // 0x0073487C (name is ours)
 nn::pia::StationId nn::pia::session::Session::GetJointHostStationId() const
 {
-    if (m_pStationIdStatusTable != nullptr) {
+    if (m_pStationIdStatusTable != NULL) {
         return m_JointHostStationId;
     }
     return GetStationIdOfIndex253();
-}
-
-// 0x007348A8 (name is ours)
-bool nn::pia::session::Session::IsAutoMatchmakeAsyncCompleted() const
-{
-    return m_AsyncType == ASYNC_TYPE_AUTO_MATCHMAKE && m_CallContext.IsFinished();
-}
-
-// 0x007348D8 (name is ours)
-bool nn::pia::session::Session::IsOpenParticipationAsyncCompleted() const
-{
-    return m_AsyncType == ASYNC_TYPE_OPEN_PARTICIPATION && m_CallContext.IsFinished();
-}
-
-// 0x00734908 (name is ours)
-bool nn::pia::session::Session::IsCloseParticipationAsyncCompleted() const
-{
-    return m_AsyncType == ASYNC_TYPE_CLOSE_PARTICIPATION && m_CallContext.IsFinished();
 }
 
 // 0x00734938 (name is ours)
@@ -1641,22 +1538,16 @@ u32 nn::pia::session::Session::GetMeshLayerControllerValue() const
 u32 nn::pia::session::Session::GetJoinedSessionId() const
 {
     u32 sessionId = m_SessionIds[m_CurrentIndex];
-    if (m_State == 4 && m_pStationIdStatusTable != nullptr) {
+    if (m_State == 4 && m_pStationIdStatusTable != NULL) {
         sessionId = m_SessionIds[m_CurrentIndex == 0 ? 1 : 0];
     }
     return sessionId;
 }
 
-// 0x007349A4
-void nn::pia::session::Session::Trace(u64) const
-{
-    // empty (in the original too)
-}
-
 // 0x007349A8 (name is ours)
 bool nn::pia::session::Session::IsHost() const
 {
-    if (m_pStationIdStatusTable != nullptr) {
+    if (m_pStationIdStatusTable != NULL) {
         if (m_LocalStationId == GetStationIdOfIndex253() || m_LocalStationId != m_HostStationId) {
             return false;
         }
@@ -1678,16 +1569,16 @@ nn::pia::session::Session::Status nn::pia::session::Session::GetStatus() const
     if (m_DisconnectState == 3) {
         return STATUS_DISCONNECTED_5;
     }
-    if (m_State == 2) {
+    switch (m_State) {
+    case 2:
         return STATUS_1;
-    }
-    if (m_State == 3) {
+    case 3:
         return STATUS_2;
-    }
-    if (m_State == 4) {
+    case 4:
         return STATUS_JOINT;
+    default:
+        return STATUS_NONE;
     }
-    return STATUS_NONE;
 }
 
 } // namespace session

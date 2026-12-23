@@ -60,13 +60,13 @@ public:
             }
             m_IsInitialized = false;
             for (u32 i = 0; i < m_UnitCount; i++) {
-                m_pUnits[i].m_pHeap = nullptr;
+                m_pUnits[i].m_pHeap = NULL;
             }
             delete[] m_pUnits;
-            m_pUnits = nullptr;
-            if (m_pMutex != nullptr) {
+            m_pUnits = NULL;
+            if (m_pMutex != NULL) {
                 delete m_pMutex;
-                m_pMutex = nullptr;
+                m_pMutex = NULL;
             }
         }
 
@@ -91,7 +91,7 @@ public:
     // (inline) the largest buffer of the pools
     u32 GetMaxUnitSize() const
     {
-        if (m_pPool == nullptr) {
+        if (m_pPool == NULL) {
             return 0;
         }
         return m_pPool->m_MaxUnitSize;

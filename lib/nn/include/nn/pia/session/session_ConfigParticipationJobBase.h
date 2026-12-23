@@ -6,6 +6,7 @@
 #include "nn/pia/common/common_StepSequenceJob.h"
 #include "nn/pia/common/common_Time.h"
 #include "nn/pia/pia_Types.h"
+#include "nn/pia/session/session_Session.h"
 
 namespace nn {
 namespace pia {
@@ -25,7 +26,7 @@ class ConfigParticipationJobBase : public ::nn::pia::common::StepSequenceJob
 {
 public:
     // what the job does (m_Mode; names are ours)
-    enum Mode : u8
+    enum Mode
     {
         MODE_NONE = 0,
         MODE_CLOSE_PARTICIPATION = 1,
@@ -40,7 +41,11 @@ public:
     ConfigParticipationJobBase(); // 0x004462AC
     virtual ~ConfigParticipationJobBase(); // 0x004463AC slot 0x00
     // 0x00446388 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x0073420C slot 0x14
+    // 0x0073420C slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     // (names are ours)
     virtual nn::Result Startup(nn::pia::common::CallContext* pCallContext, u32 sessionId, nn::pia::session::CommonMatchmakeSession* pSession,
                                u8 mode); // 0x004459F0 slot 0x18
@@ -49,13 +54,27 @@ public:
     // message 14: the host tells the station to finish
     virtual void ReceiveFinish(u8 value); // 0x00444D20 slot 0x20
     // the value of message 14 (base: false)
-    virtual bool vf_0x24(u32 sessionId); // 0x00734178 slot 0x24
+    virtual bool vf_0x24(u32 sessionId) { return false; } // 0x00734178 slot 0x24
     virtual void vf_0x28(); // 0x00444D10 slot 0x28
     virtual void vf_0x2C(); // 0x00444D0C slot 0x2C
     virtual void Cleanup(); // 0x0044598C slot 0x30
     // the state of the station for the job as bits: 1/2 (target or not) << 4, vf_0x24 << 2, in a
     // session
-    virtual u8 vf_0x34(const nn::pia::StationId& stationId, u32 sessionId); // 0x00734180 slot 0x34
+    // 0x00734180 slot 0x34
+    virtual u8 vf_0x34(const nn::pia::StationId& stationId, u32 sessionId)
+    {
+        u8 targetState = 2;
+        for (s32 i = 0; i < 12; i++) {
+            if (m_TargetStationIds[i] == stationId) {
+                targetState = 1;
+                break;
+            }
+        }
+        u8 value = vf_0x24(sessionId);
+        u8 state = Session::s_pInstance->m_State;
+        bool isInSession = state == 4 || state == 2;
+        return static_cast<u8>(targetState << 4 | value << 2 | isInSession);
+    }
     virtual void vf_0x38(); // 0x00445984 slot 0x38
     virtual void vf_0x3C(); // 0x00445988 slot 0x3C
     // the target stations that left are removed
@@ -76,13 +95,13 @@ public:
     // the valid stations of the station id table are the targets
     void SetupTargetStations(); // 0x004443D8
     // the job ends with the result
-    DECOMP_NOINLINE void Finish(const nn::Result& result); // 0x00444154
+    void Finish(const nn::Result& result); // 0x00444154
     // all target stations answered
     bool IsAllResponded(); // 0x00444AF0
     // the local station is the host of the session (of both sessions of a joint session; inline)
-    DECOMP_ALWAYS_INLINE static bool IsSessionHost();
+    inline static bool IsSessionHost();
     // the job ends after a timeout (inline)
-    DECOMP_ALWAYS_INLINE void FinishByTimeout();
+    inline void FinishByTimeout();
 
     // the steps
     common::ExecuteResult SendFinish(); // 0x004435E0

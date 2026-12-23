@@ -7,6 +7,12 @@
 #include "nn/pia/common/common_ObjList.h"
 #include "nn/pia/common/common_RootObject.h"
 #include "nn/pia/pia_Types.h"
+#include "nn/pia/session/session_AutoMatchmakeJob.h"
+#include "nn/pia/session/session_CommonMatchmakeSession.h"
+#include "nn/pia/session/session_JoinSessionJob.h"
+#include "nn/pia/session/session_Mesh.h"
+#include "nn/pia/session/session_MeshLayerController.h"
+#include "nn/pia/session/session_StationIdStatusTable.h"
 #include "nn/pia/transport/transport_ProtocolId.h"
 #include "nn/pia/transport/transport_Station.h"
 #include "nn/pia/transport/transport_StationIdTable.h"
@@ -88,7 +94,7 @@ public:
     };
 
     // the asynchronous operation of m_CallContext (m_AsyncType)
-    enum AsyncType : u8
+    enum AsyncType
     {
         ASYNC_TYPE_NONE = 0,
         ASYNC_TYPE_AUTO_MATCHMAKE = 1,
@@ -102,7 +108,7 @@ public:
     };
 
     // the events of m_EventCallback
-    enum EventType : u8
+    enum EventType
     {
         EVENT_TYPE_JOIN = 0,
         EVENT_TYPE_LEAVE = 1,
@@ -127,7 +133,7 @@ public:
     };
 
     // the state of the session (GetStatus): m_State 2..4 give 1..3, m_DisconnectState 2, 3 give 4, 5
-    enum Status : u8
+    enum Status
     {
         STATUS_NONE = 0,
         STATUS_1 = 1,
@@ -143,7 +149,11 @@ public:
 
     explicit Session(Setting setting); // 0x0044CD34
     ~Session(); // 0x0044CE90
-    virtual void Trace(u64 flag) const; // 0x007349A4 slot 0x00
+    // 0x007349A4 slot 0x00
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     static nn::Result CreateInstance(Setting setting); // 0x0044A4D4
     static void DestroyInstance(); // 0x0044AE04
@@ -159,24 +169,31 @@ public:
     nn::Result OpenParticipationAsync(); // 0x0044BDC8
     nn::Result CloseParticipationAsync(); // 0x0044BE58
     nn::Result ModifyAttributeAsync(u32 index, u32 value); // 0x0044B6EC
-    DECOMP_NOINLINE nn::Result ModifyAttributeAsyncCore(u32 index, u32 value, u32 sessionId, CommonMatchmakeSession* pSession); // 0x0044BF94
-    nn::Result GetAsyncResult(AsyncType type) const; // 0x00734714
-    nn::Result GetJoinSessionAsyncResult() const; // 0x0073470C
-    nn::Result GetLeaveSessionAsyncResult() const; // 0x00734744
-    nn::Result GetBrowseSessionAsyncResult() const; // 0x0073475C
-    nn::Result GetCreateSessionAsyncResult() const; // 0x00734764
-    nn::Result GetModifyAttributeAsyncResult() const; // 0x007347CC
-    nn::Result GetAutoMatchmakeAsyncResult() const; // 0x00734834
-    nn::Result GetOpenParticipationAsyncResult() const; // 0x0073483C
-    nn::Result GetCloseParticipationAsyncResult() const; // 0x00734874
-    bool IsJoinSessionAsyncCompleted() const; // 0x0073476C
-    bool IsLeaveSessionAsyncCompleted() const; // 0x0073479C
-    bool IsBrowseSessionAsyncCompleted() const; // 0x007347D4
-    bool IsCreateSessionAsyncCompleted() const; // 0x00734804
-    bool IsModifyAttributeAsyncCompleted() const; // 0x00734844
-    bool IsAutoMatchmakeAsyncCompleted() const; // 0x007348A8
-    bool IsOpenParticipationAsyncCompleted() const; // 0x007348D8
-    bool IsCloseParticipationAsyncCompleted() const; // 0x00734908
+    nn::Result ModifyAttributeAsyncCore(u32 index, u32 value, u32 sessionId, CommonMatchmakeSession* pSession); // 0x0044BF94
+    // 0x00734714
+    nn::Result GetAsyncResult(AsyncType type) const
+    {
+        if (m_AsyncType != type || !m_CallContext.IsFinished()) {
+            return common::RESULT_INVALID_STATE;
+        }
+        return m_CallContext.m_Result;
+    }
+    nn::Result GetJoinSessionAsyncResult() const { return GetAsyncResult(ASYNC_TYPE_JOIN); } // 0x0073470C
+    nn::Result GetLeaveSessionAsyncResult() const { return GetAsyncResult(ASYNC_TYPE_LEAVE); } // 0x00734744
+    nn::Result GetBrowseSessionAsyncResult() const { return GetAsyncResult(ASYNC_TYPE_BROWSE); } // 0x0073475C
+    nn::Result GetCreateSessionAsyncResult() const { return GetAsyncResult(ASYNC_TYPE_CREATE); } // 0x00734764
+    nn::Result GetModifyAttributeAsyncResult() const { return GetAsyncResult(ASYNC_TYPE_MODIFY_ATTRIBUTE); } // 0x007347CC
+    nn::Result GetAutoMatchmakeAsyncResult() const { return GetAsyncResult(ASYNC_TYPE_AUTO_MATCHMAKE); } // 0x00734834
+    nn::Result GetOpenParticipationAsyncResult() const { return GetAsyncResult(ASYNC_TYPE_OPEN_PARTICIPATION); } // 0x0073483C
+    nn::Result GetCloseParticipationAsyncResult() const { return GetAsyncResult(ASYNC_TYPE_CLOSE_PARTICIPATION); } // 0x00734874
+    bool IsJoinSessionAsyncCompleted() const { return m_AsyncType == ASYNC_TYPE_JOIN && m_CallContext.IsFinished(); } // 0x0073476C
+    bool IsLeaveSessionAsyncCompleted() const { return m_AsyncType == ASYNC_TYPE_LEAVE && m_CallContext.IsFinished(); } // 0x0073479C
+    bool IsBrowseSessionAsyncCompleted() const { return m_AsyncType == ASYNC_TYPE_BROWSE && m_CallContext.IsFinished(); } // 0x007347D4
+    bool IsCreateSessionAsyncCompleted() const { return m_AsyncType == ASYNC_TYPE_CREATE && m_CallContext.IsFinished(); } // 0x00734804
+    bool IsModifyAttributeAsyncCompleted() const { return m_AsyncType == ASYNC_TYPE_MODIFY_ATTRIBUTE && m_CallContext.IsFinished(); } // 0x00734844
+    bool IsAutoMatchmakeAsyncCompleted() const { return m_AsyncType == ASYNC_TYPE_AUTO_MATCHMAKE && m_CallContext.IsFinished(); } // 0x007348A8
+    bool IsOpenParticipationAsyncCompleted() const { return m_AsyncType == ASYNC_TYPE_OPEN_PARTICIPATION && m_CallContext.IsFinished(); } // 0x007348D8
+    bool IsCloseParticipationAsyncCompleted() const { return m_AsyncType == ASYNC_TYPE_CLOSE_PARTICIPATION && m_CallContext.IsFinished(); } // 0x00734908
 
     // the stations
     bool AddStation(transport::StationIdTable::Entry entry, u32 sessionId); // 0x0044ACD0
@@ -184,14 +201,14 @@ public:
     void AddToStationIdList(const StationId& stationId); // 0x0044B3A0
     void RemoveFromStationIdList(const StationId& stationId); // 0x0044B650
     bool IsValidStation(StationId stationId) const; // 0x00734684
-    DECOMP_NOINLINE u16 GetStationNum() const; // 0x007343DC
+    u16 GetStationNum() const; // 0x007343DC
     bool ClearStationBit(u32 stationIndex); // 0x0044C4DC
     void SetupStationIdsAsHost(); // 0x0044C144
     bool SetupStationIdsAsClient(); // 0x0044C304
 
     // the events and the notifications of the server
     void NotifyJoinEvent(StationId stationId); // 0x0044A0F0
-    DECOMP_NOINLINE void NotifyEvent(EventType type, StationId stationId); // 0x0044BEE8
+    void NotifyEvent(EventType type, StationId stationId); // 0x0044BEE8
     static void NotifyStationEvent(EventType type, StationIndex stationIndex); // 0x0044B5F0
     void OnParticipantDisconnected(u32 sessionId, u32 principalId); // 0x0044A114
     void UpdateSessionOwner(u32 sessionId, u32 ownerPrincipalId); // 0x0044B744
@@ -219,26 +236,40 @@ public:
     // the state
     bool IsUsingStationIdTable() const; // 0x0073474C | fefates:bytes
     bool IsJoining() const; // 0x007344B0
-    DECOMP_NOINLINE bool IsHost() const; // 0x007349A8
-    DECOMP_NOINLINE bool IsHostOfBothSessions() const; // 0x00734528
+    bool IsHost() const; // 0x007349A8
+    bool IsHostOfBothSessions() const; // 0x00734528
     Status GetStatus() const; // 0x00734AB8
-    nn::Result CheckStatus() const; // 0x00734604
+    // 0x00734604
+    nn::Result CheckStatus() const
+    {
+        switch (GetStatus()) {
+        case STATUS_NONE:
+        case STATUS_1:
+        case STATUS_2:
+        case STATUS_JOINT:
+            return nn::Result();
+        case STATUS_DISCONNECTED_4:
+            return common::RESULT_SESSION_DISCONNECTED;
+        default:
+            return common::RESULT_NOT_IN_SESSION;
+        }
+    }
     StationId GetJointHostStationId() const; // 0x0073487C
     u8 GetJoinSessionPhase() const; // 0x0044AE4C
     u8 GetAutoMatchmakePhase() const; // 0x0044C21C
     u8 GetJointSessionPhase() const; // 0x0044B0D8
     static u8 GetJoinMeshJobPhase(); // 0x0044B5E0
-    DECOMP_NOINLINE u32 GetMeshLayerControllerValue() const; // 0x00734938
+    u32 GetMeshLayerControllerValue() const; // 0x00734938
     ISessionInfoList* GetSessionInfoList() const; // 0x0044C0A8
     u8* GetUnknown0x101(); // 0x0044C0C0
     bool GetUnknown0x100() const; // 0x0044B738
     void CleanupConfigParticipationJob(); // 0x0044C134
     void SetString(const u16* pString, u32 length); // 0x0044C04C
     void ClearString(); // 0x0044C0F4
-    DECOMP_NOINLINE void StopSessionStatusCheck(); // 0x0044C1CC
+    void StopSessionStatusCheck(); // 0x0044C1CC
     void SetUnknownFlagOfJoiningJobs(); // 0x0044C2B0
-    DECOMP_NOINLINE void SetDisconnected(); // 0x0044C524
-    DECOMP_NOINLINE void SetDisconnectedByError(); // 0x0044C5AC
+    void SetDisconnected(); // 0x0044C524
+    void SetDisconnectedByError(); // 0x0044C5AC
     void ClearStatus(bool keepStationIds); // 0x0044A26C
     static void SetSyncClockRequestInterval(s32 intervalMSec); // 0x0044C0CC
     static void SetTransportState(bool isAvailable); // 0x0044C4B4

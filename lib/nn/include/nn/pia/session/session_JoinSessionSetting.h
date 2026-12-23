@@ -19,9 +19,13 @@ public:
     virtual ~JoinSessionSetting(); // 0x00439AAC slot 0x00
     // 0x00439AA4 slot 0x04 (deleting dtor)
     // the session to join (names are ours)
-    virtual ISessionInfo* GetSessionInfo() const; // 0x00733910 slot 0x08
+    virtual ISessionInfo* GetSessionInfo() const { return m_pSessionInfo; } // 0x00733910 slot 0x08
     virtual void SetSessionInfo(ISessionInfo* pSessionInfo); // 0x00439A8C slot 0x0C
-    virtual void Trace(u64 flag) const; // 0x00733918 slot 0x10
+    // 0x00733918 slot 0x10
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     ISessionInfo* m_pSessionInfo; // 0x4
 };

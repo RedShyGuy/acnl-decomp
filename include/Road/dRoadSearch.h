@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cstring>
+#include <string.h>
 
 #include "decomp.h"
 #include "Other/dBitFlag8.h"

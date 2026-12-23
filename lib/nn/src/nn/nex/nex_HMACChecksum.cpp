@@ -1,7 +1,7 @@
 #include "nn/nex/nex_HMACChecksum.h"
 #include "nn/nex/nex_MD5.h"
 #include "nn/nex/nex_SignatureBytes.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {
@@ -65,7 +65,7 @@ void nn::nex::HMACChecksum::ChecksumComputeHelper(const unsigned char** ppData, 
     MD5 inner;
     inner.Update(m_InnerPad, PAD_SIZE);
     for (int i = 0; i < count; i++) {
-        if (ppData[i] != nullptr && pSizes[i] != 0) {
+        if (ppData[i] != NULL && pSizes[i] != 0) {
             inner.Update(ppData[i], pSizes[i]);
         }
     }

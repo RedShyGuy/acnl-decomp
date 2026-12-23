@@ -29,13 +29,13 @@ public:
     struct InterfaceInfoArray
     {
         // (inline)
-        InterfaceInfoArray() : m_Count(0), m_pInfos(nullptr) {}
+        InterfaceInfoArray() : m_Count(0), m_pInfos(NULL) {}
         ~InterfaceInfoArray()
         {
             m_Count = 0;
-            if (m_pInfos != nullptr) {
+            if (m_pInfos != NULL) {
                 delete[] m_pInfos;
-                m_pInfos = nullptr;
+                m_pInfos = NULL;
             }
         }
 
@@ -65,8 +65,8 @@ public:
     virtual bool Receive(unsigned short port, nn::nex::Buffer* pData, const nn::nex::InetAddress* pAddress); // 0x0037CF98 slot 0x24 | mk7dlp:bytes
     virtual Router* GetRouter(); // 0x0037CFDC slot 0x28
     virtual Relay* GetRelay(); // 0x0037CFD4 slot 0x2C
-    virtual void* vf_0x30(); // 0x0072B6D0 slot 0x30
-    virtual void* vf_0x34(); // 0x0072B6D8 slot 0x34
+    virtual void* vf_0x30() { return NULL; } // 0x0072B6D0 slot 0x30
+    virtual void* vf_0x34() { return NULL; } // 0x0072B6D8 slot 0x34
     virtual nn::nex::qResult SendRaw(nn::nex::StationURL* pURL, nn::nex::Buffer* pBuffer); // 0x0037CC38 slot 0x38
     virtual void DropPoolPackets(); // 0x0037CA5C slot 0x3C
     virtual void RequestStop(); // 0x0037C718 slot 0x40

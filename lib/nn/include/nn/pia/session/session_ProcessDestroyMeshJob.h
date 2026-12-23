@@ -19,7 +19,11 @@ public:
     ProcessDestroyMeshJob(); // 0x0043F7FC | fefates:bytes [tier B]
     virtual ~ProcessDestroyMeshJob(); // 0x0043F844 slot 0x00
     // 0x0043F834 slot 0x04 (deleting dtor)
-    virtual void Trace(unsigned long long flag) const; // 0x00734058 slot 0x14
+    // 0x00734058 slot 0x14
+    virtual void Trace(unsigned long long flag) const
+    {
+        // empty (in the original too)
+    }
 
     // false if it runs already or the station leaves the mesh anyway
     bool Startup(); // 0x0043F630 | fefates:bytes-fuzzy [tier B]

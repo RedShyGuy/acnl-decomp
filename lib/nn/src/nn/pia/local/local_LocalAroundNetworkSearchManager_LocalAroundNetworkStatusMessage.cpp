@@ -3,15 +3,6 @@
 namespace nn {
 namespace pia {
 namespace local {
-// 0x00423CA4
-bool nn::pia::local::LocalAroundNetworkSearchManager::LocalAroundNetworkStatusMessage::ParseMessageHeader()
-{
-    if (!LocalMessage::ParseMessageHeader()) {
-        return false;
-    }
-    m_Value = *reinterpret_cast<u32*>(m_pBuffer + HEADER_SIZE);
-    return true;
-}
 
 // 0x00423CCC
 void nn::pia::local::LocalAroundNetworkSearchManager::LocalAroundNetworkStatusMessage::UpdateMessageHeader()

@@ -32,7 +32,7 @@ public:
     virtual nn::Result WriteOld(const nn::pia::common::PacketOld& packet); // 0x003F8868 slot 0x0C
     virtual nn::Result Write(const nn::pia::common::Packet& packet); // 0x003F86BC slot 0x10 | fefates:callseq
     virtual u32 GetDestinationNumMax(); // 0x0072F160 slot 0x14
-    virtual bool IsBroadcast(); // 0x0072F158 slot 0x18
+    virtual bool IsBroadcast() { return false; } // 0x0072F158 slot 0x18
     // to all connected stations (name is ours)
     virtual nn::Result BroadcastOld(const nn::pia::common::PacketOld& packet); // 0x003F8420 slot 0x1C
 

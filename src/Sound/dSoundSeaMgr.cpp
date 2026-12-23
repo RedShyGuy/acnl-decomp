@@ -6,7 +6,7 @@
 #include "sead/seadNew.h"
 #include "stage/stage_Api.h"
 #include "time/time_Api.h"
-#include <cmath>
+#include <math.h>
 
 // (the VEC2/VEC3 tables are built by the static initializer in the original: they have a constructor; GCC evaluates the
 // constexpr constructor and puts them into .data)

@@ -23,7 +23,11 @@ public:
     // (a nop that falls into the destructor of LocalAroundNetworkSearchBackgroundJob)
     virtual ~UdsAroundNetworkSearchBackgroundJob(); // 0x00425DD0 slot 0x00
     // 0x00425C20 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x00731804 slot 0x14
+    // 0x00731804 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual nn::Result ScanNetwork(); // 0x004258C8 slot 0x18
 
     nn::pia::local::UdsNetworkDescription m_Description;                         // 0x058

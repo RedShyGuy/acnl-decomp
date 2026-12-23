@@ -19,7 +19,11 @@ public:
     ClearMatchmakeSystemPasswordJob(); // 0x004479D8
     virtual ~ClearMatchmakeSystemPasswordJob(); // 0x00447A30 slot 0x00
     // 0x00447A08 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x00734210 slot 0x14
+    // 0x00734210 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual void Cleanup(); // 0x0044798C slot 0x18
     // the network sets its first step
     virtual nn::Result vf_0x1C() = 0; // slot 0x1C

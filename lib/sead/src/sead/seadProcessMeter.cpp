@@ -6,14 +6,14 @@
 
 namespace sead {
 // 0x0097F86C
-ProcessMeter* ProcessMeter::s_pInstance = nullptr;
+ProcessMeter* ProcessMeter::s_pInstance = NULL;
 // 0x0097F870
-ProcessMeter::SingletonDisposer_* ProcessMeter::s_pSingletonDisposer = nullptr;
+ProcessMeter::SingletonDisposer_* ProcessMeter::s_pSingletonDisposer = NULL;
 
 // 0x0054103C (name is ours)
 sead::ProcessMeter* sead::ProcessMeter::createInstance(Heap* heap)
 {
-    if (s_pInstance == nullptr) {
+    if (s_pInstance == NULL) {
         u8* buffer = new (heap, 4) u8[sizeof(ProcessMeter)];
         s_pSingletonDisposer = new (buffer) SingletonDisposer_(heap);
         s_pInstance = new (buffer) ProcessMeter;

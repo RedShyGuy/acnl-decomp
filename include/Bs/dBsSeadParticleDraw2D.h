@@ -16,14 +16,14 @@ public:
     BsSeadParticleDraw2D(); // 0x0031CD98
     virtual ~BsSeadParticleDraw2D(); // 0x0032FE6C slot 0x00
     // 0x0031CDB8 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x0031CA9C slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0031CD74 slot 0x18
-    oml::framework::Result Calc() override; // 0x0032FB48 slot 0x24
-    oml::framework::Result Draw() override; // 0x0031CA94 slot 0x30
-    u8 GetNumPtclLog2() override; // 0x007261A0 slot 0x44
-    u8 GetNumEmitterLog2() override; // 0x00726188 slot 0x48
-    u8 GetNumEmitterSetLog2() override; // 0x007261C4 slot 0x4C
-    s32 GetNumStripes() override; // 0x007261B8 slot 0x50
+    oml::framework::Result Initialize(); // 0x0031CA9C slot 0x0C
+    oml::framework::Result Finalize(); // 0x0031CD74 slot 0x18
+    oml::framework::Result Calc(); // 0x0032FB48 slot 0x24
+    oml::framework::Result Draw(); // 0x0031CA94 slot 0x30
+    u8 GetNumPtclLog2(); // 0x007261A0 slot 0x44
+    u8 GetNumEmitterLog2(); // 0x00726188 slot 0x48
+    u8 GetNumEmitterSetLog2(); // 0x007261C4 slot 0x4C
+    s32 GetNumStripes(); // 0x007261B8 slot 0x50
 
     // the process while it exists (NULL: none)
     static BsSeadParticleDraw2D* s_pInstance;

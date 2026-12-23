@@ -16,7 +16,7 @@ class SoundStartable
 {
 public:
     // the results of starting a sound (names are ours, after the code that returns them)
-    enum StartResult : u8
+    enum StartResult
     {
         START_SUCCESS = 0,
         START_ERR_LOW_PRIORITY = 1,           // the players play sounds of a higher priority
@@ -53,7 +53,7 @@ public:
             ENABLE_STRM_META_INFO2 = 1 << 10,
         };
         // the units of startOffset
-        enum StartOffsetType : u8
+        enum StartOffsetType
         {
             START_OFFSET_TYPE_MILLISEC = 0,
             START_OFFSET_TYPE_TICK = 1,   // sequences
@@ -63,7 +63,7 @@ public:
         struct SeqSoundInfo
         {
             // (inline)
-            SeqSoundInfo() : pSeqFile(nullptr), pStartLabel(nullptr)
+            SeqSoundInfo() : pSeqFile(NULL), pStartLabel(NULL)
             {
                 for (int i = 0; i < 4; i++) {
                     bankIds[i] = 0xFFFFFFFF;
@@ -79,8 +79,8 @@ public:
         {
             // (inline)
             StreamSoundInfo()
-                : pExtFilePath(nullptr), pData(nullptr), dataSize(0), regionCallback(nullptr), regionCallbackArg(nullptr),
-                  pPrefetchData(nullptr)
+                : pExtFilePath(NULL), pData(NULL), dataSize(0), regionCallback(NULL), regionCallbackArg(NULL),
+                  pPrefetchData(NULL)
             {
             }
 
@@ -95,14 +95,14 @@ public:
         struct WaveSoundInfo
         {
             // (inline)
-            WaveSoundInfo() : pWaveFile(nullptr), waveType(0) {}
+            WaveSoundInfo() : pWaveFile(NULL), waveType(0) {}
 
             const void* pWaveFile; // 0x0
             s8 waveType;           // 0x4
         };
 
         // (inline)
-        StartInfo() : enableFlag(0), stopCallback(nullptr) {}
+        StartInfo() : enableFlag(0), stopCallback(NULL) {}
 
         u32 enableFlag;                               // 0x00
         StartOffsetType startOffsetType;              // 0x04

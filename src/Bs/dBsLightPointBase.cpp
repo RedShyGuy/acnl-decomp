@@ -38,7 +38,7 @@ inline nw::ut::FloatColor ToFloatColor(const BsLightColor& color)
 
 // the next end of the distance attenuation: it grows to end, then goes up by speed to end + height and starts again at
 // end; the result is a triangle wave between end and end + height / 2
-DECOMP_ALWAYS_INLINE f32 Flicker(f32* current, f32 end, f32 speed, f32 height)
+inline f32 Flicker(f32* current, f32 end, f32 speed, f32 height)
 {
     *current += *current < end ? BsLightPointBase::s_GrowSpeed : speed;
     if (*current >= end + height) {

@@ -130,7 +130,7 @@ const u32 PLAYER_ACTION_NUM = 235;
 // the table of the actions (dAcPlayerActionInfo.cpp; name is ours)
 extern const PlayerActionInfo s_PlayerActionInfos[PLAYER_ACTION_NUM];
 // the table entry of an action (NULL for an invalid action; name is ours; called in the original)
-DECOMP_NOINLINE const PlayerActionInfo* GetPlayerActionInfo(u8 action); // 0x0064FE68
+const PlayerActionInfo* GetPlayerActionInfo(u8 action); // 0x0064FE68
 
 // (constants of the player code in .rodata; name after the address while the meaning is unknown)
 extern const f32 PLAYER_CONST_887A84; // 5.0 (UpdateEatItem: the highest offset of the eaten item)
@@ -456,7 +456,7 @@ bool Func64E7D8(const nn::math::VEC3& position); // 0x0064E7D8
 // TourData::m_Unknown1D of the current tour (0 without a tour)
 u8 GetTourUnknown1D(); // 0x0064E838
 // the item of the unit x, z of the current field (NULL without a field)
-DECOMP_NOINLINE const SvFgName* GetCurrentFieldFg(s32 x, s32 z, u8 layer); // 0x00650C18
+const SvFgName* GetCurrentFieldFg(s32 x, s32 z, u8 layer); // 0x00650C18
 // position lies within the limits of the field (Func6F97EC; a negative limit is none) on attribute part
 // FdInfo::IsPart95E93E2, with needFlat also at the height 0
 bool IsValidGroundPosition(const nn::math::VEC3* position, bool needFlat); // 0x0068DDF0
@@ -474,7 +474,7 @@ bool PutIntoPockets(const SvFgName* item, netgame::PlayerNo player); // 0x0064FA
 // the appearance of the player (NULL without one)
 SvPlayerAppearance* GetNetPlayerAppearance(netgame::PlayerNo player); // 0x006520C4
 // the current tour has the type and the tour (TourData::m_Tour; TourData::TOUR_ANY: any tour of the type)
-DECOMP_NOINLINE bool IsCurrentTour(isfactory::TourType type, s32 tour); // 0x0064FB40
+bool IsCurrentTour(isfactory::TourType type, s32 tour); // 0x0064FB40
 // the weather is WEATHER_CLEAR or WEATHER_LIGHT_CLOUDS
 bool IsWeatherClearOrLightClouds(); // 0x0064FB94
 // the weather is WEATHER_RAIN or WEATHER_HEAVY_RAIN
@@ -488,7 +488,7 @@ public:
     {
     public:
         // 0x005D4CCC (copy)
-        DECOMP_NOINLINE void Set(const nn::math::VEC3& position); // 0x005D4C88 | libgarden [tier A] (libgarden: math::Vector<float, 3u>)
+        void Set(const nn::math::VEC3& position); // 0x005D4C88 | libgarden [tier A] (libgarden: math::Vector<float, 3u>)
     };
     class ActionFixed;
     struct ActionSwimFast;
@@ -511,7 +511,7 @@ public:
     struct ActionCeremonyTreePut;
     struct ActionAnimationLoop;
     // the steps of the credits started from a seat in FTR_CHAIR_SITTING (m_CreditsState; names are ours)
-    enum CreditsState : u8
+    enum CreditsState
     {
         CREDITS_STATE_NONE = 0,     // the player sits; the stick stands up
         CREDITS_STATE_ORDERED = 1,  // the credits demo was ordered, waiting for it to run
@@ -570,7 +570,7 @@ public:
         STANDUP_CHECK_NO_SEAT = 4,     // no furniture at the position (ftr::CheckStandupFront)
     };
     // the pose the player returns to after ANIMATION / ANIMATION_LOOP (ResumeTalk; names are ours)
-    enum TalkPose : u8
+    enum TalkPose
     {
         TALK_POSE_STAND = 0, // TALK (the other players: PlayNmlWaitAnim)
         TALK_POSE_SWIM = 1,  // SWIM_TALK (HumanAnimName::SWIM_WAIT_1)
@@ -679,14 +679,14 @@ public:
     virtual oml::framework::Result Calc(); // 0x0068DB7C slot 0x24 | slot vf_0x24 of oml::framework::Process
     virtual oml::framework::Result Draw(); // 0x0068D44C slot 0x30 | slot vf_0x30 of oml::framework::Process
     // (the own beans: in g_PlayerWork.stage.beanLandList for 10 frames)
-    void OnThrownBeanLand(const nn::math::VEC3* position) override; // 0x00650CFC slot 0x40
+    void OnThrownBeanLand(const nn::math::VEC3* position); // 0x00650CFC slot 0x40
     virtual void* vf_0x5C(); // 0x007631D4 slot 0x5C | virtual slot, introduced by DemoActor
-    bool StartInitialize() override; // 0x0064DD30 slot 0x78
-    oml::framework::Result UpdateInitialize() override; // 0x001170B9 slot 0x7C
-    bool EndInitialize() override; // 0x0064D0D0 slot 0x80
-    bool StartFinalize() override; // 0x00117175 slot 0x84
-    oml::framework::Result UpdateFinalize() override; // 0x0011715D slot 0x88
-    bool EndFinalize() override; // 0x00117125 slot 0x8C
+    bool StartInitialize(); // 0x0064DD30 slot 0x78
+    oml::framework::Result UpdateInitialize(); // 0x001170B9 slot 0x7C
+    bool EndInitialize(); // 0x0064D0D0 slot 0x80
+    bool StartFinalize(); // 0x00117175 slot 0x84
+    oml::framework::Result UpdateFinalize(); // 0x0011715D slot 0x88
+    bool EndFinalize(); // 0x00117125 slot 0x8C
     // the player starts the action (the end function of the old action gets a copy of the state, which state replaces if
     // it is not NULL; the begin function of the new one gets state)
     bool DoAction(PlayerAction::Name name, const PlayerState* state = NULL, bool unknown = false); // 0x0064DB90 | libgarden [tier A]
@@ -701,12 +701,12 @@ public:
 
     // the scale of the tool of the model; below 1 the tool is to be retrieved (ACTION_FLAG_NEED_RETRIEVE_TOOL, for the
     // controlled player also PlayerState::FLAG_RETRIEVE_TOOL; name is ours)
-    DECOMP_NOINLINE void SetToolScale(f32 scale); // 0x0064ED40
+    void SetToolScale(f32 scale); // 0x0064ED40
     // the speed of the steps at which the step sound is loudest (AudioObjPlayer::m_MaxSpeed; name is ours)
-    DECOMP_NOINLINE static f32 GetStepSoundMaxSpeed(); // 0x00651E74
+    static f32 GetStepSoundMaxSpeed(); // 0x00651E74
     // speeds from PLAYER_CONST_887880 (Trample compares the speed with them; names after the addresses)
-    DECOMP_NOINLINE static f32 Func6508A4(); // 0x006508A4
-    DECOMP_NOINLINE static f32 Func651E94(); // 0x00651E94
+    static f32 Func6508A4(); // 0x006508A4
+    static f32 Func651E94(); // 0x00651E94
     // nop entries that fall into the speeds above (0x00651E54 into the copy 0x00651E58 of GetStepSoundMaxSpeed; the run
     // speed of NpcAction and Follower), the walk speed Func651E94 and Func6508A4 (names after the targets)
     static f32 GetStepSoundMaxSpeedEntry(); // 0x00651E54
@@ -716,10 +716,10 @@ public:
     static f32 Func669A9C(); // 0x00669A9C
     // m_Item88C is placed at the left hand or the tool (an ObjectOther; a fish, insect, feather, snowflake, amulet or
     // SMP item is shown in the hand by BsShowMgr) and cleared
-    DECOMP_NOINLINE void PlaceItem88C(); // 0x0064E014
+    void PlaceItem88C(); // 0x0064E014
     // (the own player, every 900 frames outside of action 0) sets bit 1 of SvPlayerFlags +0xB under conditions of the
     // tool and outfit items, the weather and the date (meaning unknown; name after the address)
-    DECOMP_NOINLINE void Func64E264(); // 0x0064E264
+    void Func64E264(); // 0x0064E264
     // a step of the update: trampling, the unit, the brightness, the held item, the camera and the counters
     bool Func64E4AC(); // 0x0064E4AC
     // HumanAnimName::NML_WAIT_1 with the blend frames (name is ours)
@@ -750,18 +750,18 @@ public:
     };
     bool WalkTo(const nn::math::VEC3* target, const math::Angle16* angle, s32 kind, f32 speed, u32 flags); // 0x0064F27C
     // m_Rotation.y chases target (ssys::ma::ChaseDivide); true when it is there
-    DECOMP_NOINLINE bool TurnTo(s16 target, s32 divisor, s16 maxStep, s16 minStep); // 0x006552BC
+    bool TurnTo(s16 target, s32 divisor, s16 maxStep, s16 minStep); // 0x006552BC
     // the animation 203 with the frame (name after the address)
-    DECOMP_NOINLINE void PlaySwimWaitAnim(f32 frame); // 0x00652088
+    void PlaySwimWaitAnim(f32 frame); // 0x00652088
     // m_Speed chases m_TargetSpeed (name after the address)
     void UpdateSpeed(); // 0x0064FBD0 (once per frame: ACTION_FLAG_SPEED_UPDATED)
     // values from the constants of the player (names after the addresses)
-    DECOMP_NOINLINE static f32 Func658210(); // 0x00658210
-    DECOMP_NOINLINE static f32 Func65E080(); // 0x0065E080
-    DECOMP_NOINLINE static f32 Func67C940(); // 0x0067C940
-    DECOMP_NOINLINE static f32 Func67C954(); // 0x0067C954
-    DECOMP_NOINLINE static f32 Func67C968(); // 0x0067C968
-    DECOMP_NOINLINE static f32 Func67C984(); // 0x0067C984 (the same as Func67C954)
+    static f32 Func658210(); // 0x00658210
+    static f32 Func65E080(); // 0x0065E080
+    static f32 Func67C940(); // 0x0067C940
+    static f32 Func67C954(); // 0x0067C954
+    static f32 Func67C968(); // 0x0067C968
+    static f32 Func67C984(); // 0x0067C984 (the same as Func67C954)
     // (inline) stops turning: the turn starts again from the current angle
     void ResetTurn()
     {
@@ -789,7 +789,7 @@ public:
     void StartFanfareShobon(bool fadeHornet); // 0x00650D0C
     // (the own player) the fanfare PlayerSimpleMessage::FANFARE_GET_2, once per message; with fadeHornet the music of
     // the hornets fades out first (name is ours)
-    DECOMP_NOINLINE void StartFanfareGet2(bool fadeHornet); // 0x0065A380
+    void StartFanfareGet2(bool fadeHornet); // 0x0065A380
     // m_Rotation.x turns to m_TargetRotationX (once per frame)
     void UpdateRotationX(); // 0x00650D80
     // m_Rotation.y turns to m_TargetRotationY (once per frame)
@@ -830,7 +830,7 @@ public:
     // (the own player) state 3 of the game camera (ACTION_FLAG_CAMERA_CHANGED)
     void StartCameraState3(); // 0x00655354
     // starts PUT_AWAY with the item (name is ours; the arguments are the fields of ActionPutAway)
-    DECOMP_NOINLINE bool StartPutAway(const SvFgName* item, u8 isPutIntoPockets, u8 next, u16 anim, u8 mode,
+    bool StartPutAway(const SvFgName* item, u8 isPutIntoPockets, u8 next, u16 anim, u8 mode,
                       const nn::math::VEC3* position); // 0x0068B4F4
     // the angle y from the eye of the current camera to its target (0 without BsCamera)
     static math::Angle16 GetCameraAngleY(); // 0x00655214
@@ -842,7 +842,7 @@ public:
     // after the address)
     bool Func64EA60(); // 0x0064EA60
     // the sound of the player (not while it finalizes); with isUnknown the flags 17 and 18
-    DECOMP_NOINLINE DECOMP_NOIPA void PlaySe(u32 se, bool isUnknown); // 0x0068E6EC
+    void PlaySe(u32 se, bool isUnknown); // 0x0068E6EC
     // starts the action EMOTICON with the emoticon (false: no emoticon (1..64) or a running simple message blocks it;
     // angle NULL: the current rotation; the other values go to ActionEmoticon; names are ours)
     bool DoEmoticonAction(EmoticonId emoticon, u32 endKind, u32 delay, u32 duration, u32 isCameraSet,
@@ -888,11 +888,11 @@ public:
     // AddMixOnce(audio::bgm::TrackMixer::MIX_UNKNOWN_41) (falls into it)
     void AddMix41(); // 0x0064FE84
     // (the own player) switches the mix of the BGM on once (m_AddedMixes)
-    DECOMP_NOINLINE void AddMixOnce(u32 mix); // 0x0064FE8C
+    void AddMixOnce(u32 mix); // 0x0064FE8C
     // (the own player) switches the mix of the BGM off that AddMixOnce switched on (a copy in the collected area)
-    DECOMP_NOINLINE void RemoveMixOnce(u32 mix); // 0x00316A44
+    void RemoveMixOnce(u32 mix); // 0x00316A44
     // (the own player) ends the running demo order 5 (name is ours)
-    DECOMP_NOINLINE void EndOwnDemoOrder5(); // 0x00764494
+    void EndOwnDemoOrder5(); // 0x00764494
     // (the own player) ftr::Touch starts turning the touched furniture to the left / right; false for another player
     bool StartRotateTouchedFtrLeft(); // 0x007644AC
     bool StartRotateTouchedFtrRight(); // 0x007644CC
@@ -902,15 +902,15 @@ public:
     // m_DiveShadow fades out (name is ours)
     void FadeDiveShadow(); // 0x00665690
     // the struggle starts again (m_StruggleLeft 300; the controlled player: the action data 1.0; name is ours)
-    DECOMP_NOINLINE void ResetStruggle(); // 0x0065E0AC
+    void ResetStruggle(); // 0x0065E0AC
     // the effects of the emotion fade out (EndEmoticon; name is ours)
-    DECOMP_NOINLINE void FadeEmoticonEffects(); // 0x0065E2C4
+    void FadeEmoticonEffects(); // 0x0065E2C4
     // plays the animation index of a table of ModuleIndoor (index 3 and more: the first; only ModuleIndoor calls it;
     // name is ours)
     void PlayModuleIndoorAnim(u32 index); // 0x0065E2E4
     // m_Unknown848 follows m_Unknown858 when it is set, else it chases the value of the action
     // (PlayerActionInfo::unknown2; 0 for ACTION_FLAG_WALK_DONE or sitting while moving furniture)
-    DECOMP_NOINLINE void UpdateUnknown848(); // 0x0064FF00
+    void UpdateUnknown848(); // 0x0064FF00
     // ChasePositionXZ to target, or to the position of m_State when it is NULL
     void ChasePosition(const nn::math::VEC3* target, f32 scale); // 0x0064FFE0
     // m_Position.y moves to y in m_Unknown5AC[3] steps (true when it is there)
@@ -954,7 +954,7 @@ public:
     // (UpdateDoorEnter) the structure nearest to position (BsStrcMgr::FindNearestStrc; once it is no longer
     // STATE_CREATED) gets AcStrc slot 0x7C with 1 and the player number (the NPCs pass 4; true when it was called;
     // inline copy in the shared code; name is ours)
-    DECOMP_NOINLINE bool NotifyNearestStrc(const nn::math::VEC3* position); // 0x00765068
+    bool NotifyNearestStrc(const nn::math::VEC3* position); // 0x00765068
     // the animations of DOOR_ENTER by the kind of the door (ActionDoorEnter::unknown0)
     static const u16 s_DoorEnterAnims[7];
     // the animations of the TRANSACTION_* actions (names after row 0; name is ours)
@@ -979,7 +979,7 @@ public:
     // the model effect of the water follows the player on the surface (name is ours)
     void UpdateDiveWater(); // 0x0066ADA0
     // the position is in the water: GetAttribute95E93EAt is 2 and it is below the surface (name is ours)
-    DECOMP_NOINLINE static bool IsUnderWater(const nn::math::VEC3* position); // 0x0068DB3C
+    static bool IsUnderWater(const nn::math::VEC3* position); // 0x0068DB3C
     // the place of the player beside a bed: the bed at bed with angle, then to the side (right: +90 degrees, else
     // -90 degrees); out on the ground, outAngle the angle of that side (name is ours)
     static void GetBedSidePosition(nn::math::VEC3* out, math::Angle16* outAngle, const nn::math::VEC3* bed,
@@ -987,10 +987,10 @@ public:
     // the place request at the unit of position: fgobj::RequestPitfall, without a handle fgobj::RequestUnknown1E;
     // returns the handle (name is ours)
     // the place request fgobj::RequestUnknown1D on the unit at position (name is ours)
-    DECOMP_NOINLINE s32 RequestUnknown1DAt(const nn::math::VEC3* position); // 0x007660C8
-    DECOMP_NOINLINE s32 RequestPitfallOrUnknown1EAt(const nn::math::VEC3* position); // 0x007660F0
+    s32 RequestUnknown1DAt(const nn::math::VEC3* position); // 0x007660C8
+    s32 RequestPitfallOrUnknown1EAt(const nn::math::VEC3* position); // 0x007660F0
     // ftr::RequestSeat with position (name is ours)
-    DECOMP_NOINLINE void RequestSeat(const nn::math::VEC3* position); // 0x00765624
+    void RequestSeat(const nn::math::VEC3* position); // 0x00765624
     // HumanAnimName::MENU_THINK_1/2 (by PlayerState::FLAG_THINK_2) with the blend frames (name is ours)
     void PlayMenuThinkAnim(f32 frame); // 0x0065201C
     // (the own player) the pinwheel of the held tool turns in the wind of the movement (with its sound when it turns
@@ -999,11 +999,11 @@ public:
     // a foot mark at position (foot 0: left, 1: right, with the kind of the shoes; else a right one of kind 2)
     bool PutFootMark(const nn::math::VEC3* position, math::Angle16 angleY, u32 foot); // 0x00651DC0
     // m_Speed chases speed by step (MoveTo; true when it is already there)
-    DECOMP_NOINLINE bool SetTargetSpeed(f32 speed, f32 step); // 0x00651EB0
+    bool SetTargetSpeed(f32 speed, f32 step); // 0x00651EB0
     // the wait animation: swimming, sitting (PlaySitWaitAnim) or HumanAnimName::NML_WAIT_1
     void PlayWaitAnim(f32 frame); // 0x00651EF4
     // how an action ends (EndByMode; names are ours)
-    enum EndMode : u8 {
+    enum EndMode {
         END_MODE_THINK = 0, // THINK
         END_MODE_TALK = 1,  // NML_WAIT_1 and TALK
         END_MODE_REST = 2,  // StartRest
@@ -1047,13 +1047,13 @@ public:
     void ShootSlingshot(); // 0x00661C18
     // where the shots of the slingshot start (6 in front, 28 up) and the angle up to the nearest target in front (0 when
     // it is not within 0..45 degrees; inline copy in the shared code; name is ours)
-    DECOMP_NOINLINE inline math::Angle16 GetSlingshotAim(nn::math::VEC3* start) const; // 0x0076623C
+    inline math::Angle16 GetSlingshotAim(nn::math::VEC3* start) const; // 0x0076623C
     // (the own player) the effect PARTICLE_CGU_INS_ZOOM at the left hand for the tiny insects (ant, mosquito, flea, fly),
     // else it is let go (name is ours)
     void UpdateInsectZoom(const SvFgName* item); // 0x00661A5C
     // the price of the item / 4 (0 if not positive; the value of the messages of NET_CATCH; inline copy in the shared
     // code; name is ours)
-    DECOMP_NOINLINE static s32 GetQuarterPrice(const SvFgName* item); // 0x00769754
+    static s32 GetQuarterPrice(const SvFgName* item); // 0x00769754
     // (a caught bug) the bell count of the time window, on the tour 64 also TourResult::ChangeScore (name after the
     // address)
     void Func68894C(const SvFgName* item); // 0x0068894C
@@ -1062,11 +1062,11 @@ public:
     void Func685ED4(const SvFgName* item); // 0x00685ED4
     // SwayFgAt the unit of position; with isMarked the unit is also marked in two tables of 112 x 112 bits (meaning
     // unknown; name is ours)
-    DECOMP_NOINLINE static void SwayFgAtPosition(const nn::math::VEC3* position, bool isMarked); // 0x0065A14C
+    static void SwayFgAtPosition(const nn::math::VEC3* position, bool isMarked); // 0x0065A14C
     // a large fg object (a tree) at the unit of position / x, z swings (fgobj::SwingFgAt, SetUnknown870Kind1); false: none
     // there (the bool is not used; names are ours)
     bool SwingLargeFgAtPosition(const nn::math::VEC3* position, bool unused); // 0x0066073C
-    DECOMP_NOINLINE bool SwingLargeFgAt(s32 x, s32 z, bool unused); // 0x00660798
+    bool SwingLargeFgAt(s32 x, s32 z, bool unused); // 0x00660798
     // (the own player swimming, not ACTION_FLAG_UNKNOWN_53) a jellyfish of BsFishFieldMgr within PLAYER_CONST_887950 of
     // the point PLAYER_CONST_887B50.. ahead of the head bone (flattened, at the height of the field) stings: it is
     // hidden and JELLY_STING_BEGIN starts (true; name is ours)
@@ -1074,33 +1074,33 @@ public:
     // (swimming; with needButton only on the button of Func7636DC) LEAVE_WATER to the first free shore position
     // (CanLeaveWaterAt) ahead at 2, 2.35 units or PLAYER_CONST_887944, then in the directions of at most 45 degrees
     // from the player (name is ours)
-    DECOMP_NOIPA bool TryStartLeaveWater(u32 needButton); // 0x0067F718
+    bool TryStartLeaveWater(u32 needButton); // 0x0067F718
     // the shore around target (radius, y of the player) is free: FdInfo::IsShorePosition, no other player within a
     // unit, no NPC within its radius + 16 (name is ours)
     bool CanLeaveWaterAt(const nn::math::VEC3* target, f32 radius) const; // 0x007638F0
     // (swimming) by the input of the frame (m_Stamps[2] unknownE): bit 6 starts SWIM_FAST (StartSwimFast(!unknown, 1)),
     // bit 5 DIVE_BEGIN; true when one started (name is ours)
-    DECOMP_NOINLINE bool TryStartSwimFastOrDive(bool unknown); // 0x0068BFA8
+    bool TryStartSwimFastOrDive(bool unknown); // 0x0068BFA8
     // on a water part of attribute 1 (GetAttribute95E93EAt) with a current (GetAttribute95E83FAt, 8 directions) the player
     // drifts by PLAYER_CONST_88794C * 5 in its direction; false: no current (name is ours)
-    DECOMP_NOINLINE bool DriftWithCurrent(); // 0x0067F414
+    bool DriftWithCurrent(); // 0x0067F414
     // starts PlayerAction::DIVE_BEGIN (name is ours)
-    DECOMP_NOINLINE void StartDiveBegin(); // 0x00665988
+    void StartDiveBegin(); // 0x00665988
     // ROOM_EDIT_END (name is ours)
     bool StartRoomEditEnd(); // 0x00665C08
     // PUTAWAY_HELD_ITEM_TALK / UMBRELLA_OPEN with their data (true when it already runs; names are ours)
-    DECOMP_NOINLINE bool StartPutawayHeldItemTalk(u8 isTalk, u8 isToolLight, u8 emoticon); // 0x00665E58
-    DECOMP_NOINLINE bool StartUmbrellaOpen(u8 emoticon); // 0x00678E54
+    bool StartPutawayHeldItemTalk(u8 isTalk, u8 isToolLight, u8 emoticon); // 0x00665E58
+    bool StartUmbrellaOpen(u8 emoticon); // 0x00678E54
     // PUTAWAY_HELD_ITEM / UMBRELLA_PUTAWAY with next (ActionPutawayHeldItem::Next) at position (NULL: VEC3_ZERO)
     // and angle (names are ours)
-    DECOMP_NOINLINE bool StartPutawayHeldItem(u8 next, const nn::math::VEC3* position, math::Angle16 angle); // 0x00665F84
-    DECOMP_NOINLINE bool StartUmbrellaPutaway(u8 next, const nn::math::VEC3* position, math::Angle16 angle); // 0x00678E98
+    bool StartPutawayHeldItem(u8 next, const nn::math::VEC3* position, math::Angle16 angle); // 0x00665F84
+    bool StartUmbrellaPutaway(u8 next, const nn::math::VEC3* position, math::Angle16 angle); // 0x00678E98
     // the action is one with the raised net (NET_IDLE, NET_WALK, NET_SLIP; name is ours)
     static bool IsNetAction(u8 action); // 0x0065EB70
     // (the tool is a net, see GetItemParamKind) the player holds the net raised by the input of this frame or Func7636DC
     // (another stamp on the auto camp stages; name after the address)
     // (an inline function of the original whose copy lies in the shared code)
-    DECOMP_NOINLINE bool Func763D54() const; // 0x00763D54
+    bool Func763D54() const; // 0x00763D54
     bool Func7636DC() const; // 0x007636DC
     // m_Rotation.x leans forward with the speed above Func651E94 (name is ours)
     void LeanBySpeed(f32 speed); // 0x00661148
@@ -1118,7 +1118,7 @@ public:
     bool StartTumble(); // 0x00665998
     // (inline) whether the ground at distance ahead (turned by angle) has an attribute (GetAttribute95E740At) or a
     // normal steeper than 0.9 (name is ours)
-    DECOMP_NOINLINE inline bool IsUnevenAhead(f32 distance, s32 angle); // 0x00763718
+    inline bool IsUnevenAhead(f32 distance, s32 angle); // 0x00763718
     // shows the name of item at the unit (x, z) over the player (BsBalloonChat): a usual item or one of Func769190, not
     // buried, no mushroom; not while a name is shown (true: shown)
     // the struggle out of a hole or of a sting (UpdateInHole, UpdateJellySting): the circle pad and the buttons speed
@@ -1133,9 +1133,9 @@ public:
     // the sounds of a jump and of a landing: attribute FIELD_ATTRIBUTE_NUM takes the ground at the position of the
     // player, else the walk sound of the attribute
     void PlayJumpSoundAt(u8 attribute); // 0x00654DB4
-    DECOMP_NOINLINE void PlayJumpSound(u32 walkSound, u32 groundValue); // 0x00654E7C
+    void PlayJumpSound(u32 walkSound, u32 groundValue); // 0x00654E7C
     void PlayLandSoundAt(u8 attribute); // 0x00654EC8
-    DECOMP_NOINLINE void PlayLandSound(u32 walkSound, u32 groundValue); // 0x00654F90
+    void PlayLandSound(u32 walkSound, u32 groundValue); // 0x00654F90
     // the hair, eyes, bee sting and outfit are taken from the saved appearance of the player into the model
     // (name is ours; Create embeds the same code)
     void UpdateAppearance(); // 0x0068B2E4
@@ -1173,7 +1173,7 @@ public:
     // the actions of the button (not sitting or swimming): a blowing tool in the hand (with Func4DED78), the fall into a
     // hole under the player on the outdoor field (with the input of this frame), then TryStartFillHole, TryStartReleaseAction (not in
     // SIGNBOARD_WAIT) and TryStartPressAction (name is ours)
-    DECOMP_NOINLINE bool CheckStartButtonActions(bool isCheckOnly); // 0x006787F4
+    bool CheckStartButtonActions(bool isCheckOnly); // 0x006787F4
     // (CheckStartButtonActions; not decompiled yet, names after the addresses)
     // (with the input of this frame and bit 5 of the stamp) outdoors a hole or a pattern (a pattern only with a valid
     // own save) in front of the player is filled (fgobj::RequestUnknown07, StartFillHoleWait); else TryStartPickUp (name is
@@ -1192,45 +1192,45 @@ public:
     // 2.7 and 3 units ahead takes it (walking in); then (isStart, not isCheckOnly) the tool is put away (umbrella or
     // tool, PUTAWAY_HELD_ITEM / UMBRELLA_PUTAWAY with NEXT_JUMP or NEXT_GO_SWIM) or JUMP / GO_SWIM starts; *isNotBlocked is 0
     // when the way into the water is blocked (or g_Byte0x951155; the caller starts GO_SWIM_FAIL), else 1 (may be NULL)
-    DECOMP_NOINLINE bool TryStartGoSwim(u8* isNotBlocked, bool isStart, bool isCheckOnly); // 0x0067CDBC
+    bool TryStartGoSwim(u8* isNotBlocked, bool isStart, bool isCheckOnly); // 0x0067CDBC
     // (the button pressed this frame (Func7636DC); name is ours) outdoors (not in SIGNBOARD_WAIT): without a left-arm
     // tool TryStartStrcAction and TryStartShakeTree (0: false), then by the tool: STAR_PRAY (no tool, the camera tilted
     // up and a shooting star) or StartRodCast, then TryStartGoSwim, TryStartShakeTree again (no tool), StartUseItem
     // and GO_SWIM_FAIL at blocked water (not with a net); indoors TryStartMoveFtr, FTR_SWITCH_HIGH (the own player)
     // and TryStartResetCenterVoice
-    DECOMP_NOINLINE bool TryStartPressAction(bool isCheckOnly); // 0x0067C998
+    bool TryStartPressAction(bool isCheckOnly); // 0x0067C998
     // (the inline copy; name is ours) the furniture of Func150458 on the unit 1 ahead, when the player faces it (its
     // rotation within 0x2800 of the angle from it to the player): its unit, the center of the unit of the player (at
     // the height of the player) and the angle from there to the furniture
-    DECOMP_NOINLINE bool FindFtrSwitchHigh(s32* x, s32* z, nn::math::VEC3* position, math::Angle16* angle); // 0x007663A8
+    bool FindFtrSwitchHigh(s32* x, s32* z, nn::math::VEC3* position, math::Angle16* angle); // 0x007663A8
     // FTR_SWITCH_HIGH at the unit of the furniture (name is ours)
-    DECOMP_NOINLINE bool StartFtrSwitchHigh(s32 x, s32 z, const nn::math::VEC3* position, const math::Angle16* angle); // 0x0067F968
+    bool StartFtrSwitchHigh(s32 x, s32 z, const nn::math::VEC3* position, const math::Angle16* angle); // 0x0067F968
     // (Reset Surveillance Center, g_ModuleReMoCntA9F8 and not m_Unknown5AC[1]; name is ours) the player stands on the
     // unit below (7, 2) within 1.6 units of its center, facing north (within 0x2000 of 0x8000), i.e. in front of the
     // voice-recognition machine (Nookipedia: saying "scramble" into the microphone sends Resetti out):
     // RESET_CENTER_VOICE_RECOGNITION_INIT
-    DECOMP_NOINLINE bool TryStartResetCenterVoice(bool isCheckOnly); // 0x00688080
+    bool TryStartResetCenterVoice(bool isCheckOnly); // 0x00688080
     // (A button; name is ours) the structure in front of the player (20 ahead; the structure must also be 20 ahead of
     // a point 0.7 units to the left or right): ROD_FISH_SHOW when AcStrc::vf_0x88, a face cutout (AcStrc::vf_0x90) with
     // SIGNBOARD_WAIT when the player stands on the floor unit below it (the face goes round 0..4), on the AutoCamp the
     // fire pit (structure 201, Func1502F0): with a player of a town outside Japan or by day (6:00..18:59) the warming
     // animation NPC_WARMING_2/_1 towards the fire (not with a party popper), at night AUTOCAMP_DANCE (also with
     // isCheckOnly in the original); false: nothing to do
-    DECOMP_NOINLINE bool TryStartStrcAction(bool isCheckOnly); // 0x0068A854
+    bool TryStartStrcAction(bool isCheckOnly); // 0x0068A854
     // (A button; name is ours) a grown tree of size 2 at the unit 26 ahead (not in Main Street with other players; the
     // ground there at most one unit above the player and the unit reachable, Func614B90): requests the shaking
     // (fgobj::UNIT_ACTION_SHAKE, handle in m_Unknown844) and starts SHAKE_TREE_WAIT; 2: started (or isCheckOnly),
     // 0: the request failed, 1: no tree to shake
-    DECOMP_NOINLINE u32 TryStartShakeTree(bool isCheckOnly); // 0x0068434C
+    u32 TryStartShakeTree(bool isCheckOnly); // 0x0068434C
     // (the inline copy) the point 26 in front of the player with its height (GetPositionTo; name is ours)
-    DECOMP_NOINLINE inline void GetShakeTreePoint(nn::math::VEC3* out) const; // 0x00763DE4
+    inline void GetShakeTreePoint(nn::math::VEC3* out) const; // 0x00763DE4
     // (CheckStartActions; the own player with input this frame) in Club LOL the buttons of s_StartActionBits start
     // UNKNOWN_227; outdoors bit 2 / 1 of the input take the next / previous tool from the pockets (g_PlayerWork.
     // pocketSlot), with withPutAway bit 3 puts the tool away (with full pockets Func30F704 drops it, Func30BB68 starts
     // TOOL_PUTAWAY_FULL); true when one started (name is ours)
-    DECOMP_NOINLINE bool TryStartToolSwap(bool withPutAway); // 0x00683FF8
+    bool TryStartToolSwap(bool withPutAway); // 0x00683FF8
     // BEGIN_FALL_IN_HOLE at the unit (ActionFallInHole without unknown2; name is ours)
-    DECOMP_NOINLINE bool StartBeginFallInHole(s32 x, s32 z); // 0x0066BD1C
+    bool StartBeginFallInHole(s32 x, s32 z); // 0x0066BD1C
     // RECOVER onto a free unit around the player: walkable (attribute flag 0x01), no field object with a model whose
     // byte 2 is set, reachable (Func614B8C) and, with checkPlayers, not the unit of another player; without such a
     // unit it tries again without checkPlayers (false: none; name is ours)
@@ -1268,7 +1268,7 @@ public:
     // otherwise (without isForced only while Func5C67C4 and demo::MakeOrderWarp allow it, and when
     // UpdateFossilDigTour does) the player starts the action of the entrance type towards the exit point and
     // keeps the exit in m_ExitIndex; true: started (name is ours)
-    DECOMP_NOIPA bool TryStartExit(bool isForced); // 0x0068E730
+    bool TryStartExit(bool isForced); // 0x0068E730
     // (the position of BsShowMgr::GetShownPosition) m_Unknown870 kind 9 at position and the bits of the 3x3 units
     // around it in g_PlayerWork.stage.unitMarks[0] (name is ours)
     void MarkShownPosition(const nn::math::VEC3* position); // 0x00673F74
@@ -1276,20 +1276,20 @@ public:
     // hides the name of ShowItemName (true: it was shown)
     bool HideItemName(); // 0x0066AB4C
     // the item under the player is looked up again after 15 frames, the name is hidden (name is ours)
-    DECOMP_NOINLINE void ResetItemNameLookup(); // 0x0067F3D8
+    void ResetItemNameLookup(); // 0x0067F3D8
     // m_Unknown870 gets kind 5 / 2, the unit of the player and the center of the unit x, z (two copies of an inline
     // function in the original; names are ours)
-    DECOMP_NOINLINE void SetUnknown870Kind5(s32 x, s32 z); // 0x0065A108
-    DECOMP_NOINLINE void SetUnknown870Kind2(s32 x, s32 z); // 0x006611FC
+    void SetUnknown870Kind5(s32 x, s32 z); // 0x0065A108
+    void SetUnknown870Kind2(s32 x, s32 z); // 0x006611FC
     void SetUnknown870Kind3(s32 x, s32 z); // 0x006611B8 (name is ours)
-    DECOMP_NOINLINE void SetUnknown870Kind6(s32 x, s32 z); // 0x0066AD5C (name is ours)
-    DECOMP_NOINLINE void SetUnknown870Kind7(s32 x, s32 z); // 0x0066AC64 (name is ours)
-    DECOMP_ALWAYS_INLINE void ProcessScoopHit();
+    void SetUnknown870Kind6(s32 x, s32 z); // 0x0066AD5C (name is ours)
+    void SetUnknown870Kind7(s32 x, s32 z); // 0x0066AC64 (name is ours)
+    inline void ProcessScoopHit();
     // an item at x, z was pulled out (PULL_MAIN): SetUnknown870 kind 8; for a weed the own player also counts it for the
     // Garden Grooming initiative and the census (name is ours)
     void OnPullOut(s32 x, s32 z, SvFgName item); // 0x0066ACA8
     // (the own player) a feather of the Festivale day (Func309C6C 9) counts in the census (name is ours)
-    DECOMP_NOINLINE void AddFestivaleFeatherCaught(); // 0x00661240
+    void AddFestivaleFeatherCaught(); // 0x00661240
     // a bean lands: SE_OBJ_MAME_LAND once per actor (Actor::m_Unk bit 0), with isSway the grass at the position sways
     // (name is ours)
     static void OnBeanLand(Actor* actor, const nn::math::VEC3* position, const void* owner, bool isSway); // 0x00661288
@@ -1303,7 +1303,7 @@ public:
     bool RequestPickUpAt(s32 x, s32 z, u8 layer, u8 unknown8, bool isTest); // 0x00661524
     // starts PlayerAction::PICK_UP_WAIT (data ActionPickUpMain; the item is converted with fgobj::ConvertLuckyClover;
     // name is ours)
-    DECOMP_NOINLINE bool StartPickUpWait(const SvFgName* item, s32 x, s32 z, u8 layer, u8 placeType, const nn::math::VEC3* position,
+    bool StartPickUpWait(const SvFgName* item, s32 x, s32 z, u8 layer, u8 placeType, const nn::math::VEC3* position,
                          u8 unknown8); // 0x00661850
     // starts PlayerAction::FTR_BED_LIEDOWN_PREPARE (name is ours)
     bool StartFtrBedLiedownPrepare(const nn::math::VEC3* position, math::Angle16 angle, u8 unknown5); // 0x00661770
@@ -1319,20 +1319,20 @@ public:
     // the unit in front of the player: one unit ahead (two with isFar); when that is still the unit of the player, half as
     // far again (then true). center: the center of the unit with the height of the player, position: the point ahead with
     // the height of the ground (names are ours)
-    DECOMP_NOINLINE bool GetFrontUnit(nn::math::VEC3* center, s32* x, s32* z, nn::math::VEC3* position,
+    bool GetFrontUnit(nn::math::VEC3* center, s32* x, s32* z, nn::math::VEC3* position,
                                       bool isFar); // 0x0076379C
     // the point at the reach s_Unknown94EF14 from the center of the unit x, z towards position; isInReach: position is
     // within that reach (name is ours)
-    DECOMP_NOINLINE nn::math::VEC3 GetUnitApproachPosition(const nn::math::VEC3* position, s32 x, s32 z,
+    nn::math::VEC3 GetUnitApproachPosition(const nn::math::VEC3* position, s32 x, s32 z,
                                                            bool* isInReach) const; // 0x00764B1C
     // the tilt (angle x) of the player at position over the unit x, z: PLAYER_CONST_887C48 degrees and 5/6 of the
     // slope towards the center of the unit in the curved world (name is ours)
-    DECOMP_NOINLINE math::Angle16 GetUnitTiltAngle(const nn::math::VEC3* position, s32 x, s32 z) const; // 0x007657D4
+    math::Angle16 GetUnitTiltAngle(const nn::math::VEC3* position, s32 x, s32 z) const; // 0x007657D4
     // the highest ground around the center of the unit x, z and around the point halfway to the player, relative to base
     // (a quarter of a unit in the four directions; isOther: FdInfo::Func6C8C4C instead of GetHeight; name is ours)
-    DECOMP_NOINLINE f32 GetHighestGroundAround(s32 x, s32 z, bool isOther, f32 base) const; // 0x00765E4C
+    f32 GetHighestGroundAround(s32 x, s32 z, bool isOther, f32 base) const; // 0x00765E4C
     // (the body of StartRodOut, which ARMCC inlines into UpdateRodWait; name is ours)
-    DECOMP_ALWAYS_INLINE bool StartRodOutImpl(const nn::math::VEC3* position, u8 next);
+    inline bool StartRodOutImpl(const nn::math::VEC3* position, u8 next);
     // starts PlayerAction::FAINT with the kind (ActionFaint::Kind) at the position of GetFaintPosition (with flag 24 or in
     // the exhibition StartIdleOrRetrieveTool instead; name is ours)
     bool StartFaint(u8 kind); // 0x00665C8C
@@ -1346,19 +1346,19 @@ public:
     // the position where the fainted player wakes up: in the village in front of its house (GetHouseFrontPosition), in
     // the downtown (1024, 0, 528) once the town hall structure is placed, in the AutoCamp stages GetExitAreaFrontPosition
     // of exit 0, else GetFaintFallbackPosition (inline copy in the shared code; name is ours)
-    DECOMP_NOINLINE nn::math::VEC3 GetFaintPosition() const; // 0x00765C00
+    nn::math::VEC3 GetFaintPosition() const; // 0x00765C00
     // its own position, or a unit in front (z) of the town hall structure in the village, of STRUCTURE_ISLAND_HUT on
     // the island, or of the NPC with the model "ttl" on a tour (on the field height; inline copy in the shared code;
     // name is ours)
-    DECOMP_NOINLINE nn::math::VEC3 GetFaintFallbackPosition() const; // 0x00766BAC
+    nn::math::VEC3 GetFaintFallbackPosition() const; // 0x00766BAC
     // the center of the units with FdInfo::Get95E740 == index (the exit index of TryStartExit) at the height of the
     // player (a function-local static; NULL without a field or such units; inline copy in the shared code; name is ours)
-    DECOMP_NOINLINE const nn::math::VEC3* GetExitAreaCenter(s8 index) const; // 0x00763EB4
+    const nn::math::VEC3* GetExitAreaCenter(s8 index) const; // 0x00763EB4
     // a unit (z) from GetExitAreaCenter against the direction of the exit point of TransitionMgr (a function-local
     // static; NULL if either is missing; inline copy in the shared code; name is ours)
-    DECOMP_NOINLINE const nn::math::VEC3* GetExitAreaFrontPosition(u32 index) const; // 0x007643B4
+    const nn::math::VEC3* GetExitAreaFrontPosition(u32 index) const; // 0x007643B4
     // the position 12 in front of the player on the ground (inline copy in the shared code; name is ours)
-    DECOMP_NOINLINE inline void GetFrontPosition(nn::math::VEC3* out) const; // 0x007645E0
+    inline void GetFrontPosition(nn::math::VEC3* out) const; // 0x007645E0
     // (the own player) FieldMusic::FadeKind17 (name is ours)
     void FadeFieldMusicKind17(s32 time); // 0x00661468
     // m_Unknown870 gets kind 4, the unit of the player and x, z of position (name is ours)
@@ -1366,28 +1366,28 @@ public:
     // the effect effectId at position with the rotation y of the player (into handle, the one before is released
     // first; NULL: a temporary handle); the rotation is written to outRotate (when not NULL); nothing with
     // ACTION_FLAG_UNKNOWN_23 (inline copy in the shared code; name is ours)
-    DECOMP_NOINLINE void StartEffect(SeadParticleHandle* handle, math::Angle16Vec3* outRotate, u32 effectId,
+    void StartEffect(SeadParticleHandle* handle, math::Angle16Vec3* outRotate, u32 effectId,
                                      const nn::math::VEC3* position); // 0x007658D4
     // (UpdateDigHole) the particle of digging at the unit x, z (SwayFgAtPosition first): PARTICLE_CG_SCP_DIG(_SAND),
     // isGet (the dug item) PARTICLE_CG_SCP_DIGGET_SOIL / _SAND (sand: FIELD_ATTRIBUTE_SAND_16 at the part; name is
     // ours)
-    DECOMP_NOINLINE void StartDigEffect(s32 x, s32 z, bool isGet); // 0x00763AD4
+    void StartDigEffect(s32 x, s32 z, bool isGet); // 0x00763AD4
     // the same for a stump: PARTICLE_CGU_FG_DIGSTUMP_SOIL / _SAND (name is ours)
-    DECOMP_NOINLINE void StartDigStumpEffect(s32 x, s32 z); // 0x00764708
+    void StartDigStumpEffect(s32 x, s32 z); // 0x00764708
     // the follower of the player (BsNpcMgr::PassToGuardOwner) follows to the door (0: none; name is ours)
     static s32 SetGuardFollowGoal(const nn::math::VEC3* goal, u32 doorKind); // 0x0067862C
     // the own player shakes the tree at the unit (fgobj::SwingTreeAt) (inline copy in the shared code; name is ours)
-    DECOMP_NOINLINE inline void SwingTreeAt(s32 x, s32 z); // 0x00765BA8
+    inline void SwingTreeAt(s32 x, s32 z); // 0x00765BA8
     // (SHAKE_TREE_WAIT / SHAKE_TREE_MAIN) the distance of the player from the center of the tree (a function-local
     // static of both updates; name is ours)
     static f32 GetShakeTreeDistance();
     // (UpdateBuryHole) the particle of burying at the unit: PARTICLE_CG_SCP_BURY(_SAND) (sand: FIELD_ATTRIBUTE_SAND_16
     // at the part; name is ours)
-    DECOMP_NOINLINE void StartBuryEffect(s32 x, s32 z); // 0x00763E08
+    void StartBuryEffect(s32 x, s32 z); // 0x00763E08
     // the effects of patting the filled hole at the unit by EffectGround (s_PatEffects) into handle1 / handle2 (both
     // are released first); an effect with a callback gets the transform again and its particle callback (name is
     // ours)
-    DECOMP_NOINLINE void StartPatEffects(SeadParticleHandle* handle1, SeadParticleHandle* handle2, s32 x,
+    void StartPatEffects(SeadParticleHandle* handle1, SeadParticleHandle* handle2, s32 x,
                                          s32 z); // 0x007659BC
     // the model effect of digging and burying at position: "t_scoop_sand" in m_ScoopSandEffect on sand
     // (FIELD_ATTRIBUTE_SAND_16 at the part), else CreateScoopEffect (kind: s_ScoopEffectAnims; name is ours)
@@ -1396,18 +1396,18 @@ public:
     // action data (ActionDigHole, ActionDigOutItem; item is not used; false: the flag was not set; name is ours)
     bool ProcessScoopAtUnit(const SvFgName* item); // 0x0067C770
     // (inline parts of UpdateNetSwing; names are ours)
-    DECOMP_ALWAYS_INLINE void StartNetSplash(const nn::math::VEC3* position, f32 height, f32 radius);
-    DECOMP_ALWAYS_INLINE void StartNetCatch(const SvFgName* item);
-    DECOMP_ALWAYS_INLINE void SetUnknown870(u8 kind, s32 x, s32 z);
+    inline void StartNetSplash(const nn::math::VEC3* position, f32 height, f32 radius);
+    inline void StartNetCatch(const SvFgName* item);
+    inline void SetUnknown870(u8 kind, s32 x, s32 z);
     // starts PlayerAction::PICK_UP_SHOW_OFF with the picked up form of item (inline part of UpdatePickUpWait; name is
     // ours)
-    DECOMP_ALWAYS_INLINE void StartPickUpShowOff(const SvFgName* item, s32 x, s32 z, u8 placeType,
+    inline void StartPickUpShowOff(const SvFgName* item, s32 x, s32 z, u8 placeType,
                                                  const nn::math::VEC3* position);
     // the inventory of a player (NULL: none; name is ours)
-    DECOMP_NOINLINE static SvPlayerInventory* GetInventoryOf(netgame::PlayerNo player); // 0x0065A210
+    static SvPlayerInventory* GetInventoryOf(netgame::PlayerNo player); // 0x0065A210
     // m_Rotation.y chases target by scale of the difference, at most maxStep and at least minStep a frame; true when
     // it is there (name is ours)
-    DECOMP_NOINLINE bool ChaseRotationY(s16 target, f32 scale, s16 maxStep, s16 minStep); // 0x0065A228
+    bool ChaseRotationY(s16 target, f32 scale, s16 maxStep, s16 minStep); // 0x0065A228
     // (the own player; ModuleCafe) the music of the cafe is requested with the fade PLAYER_CONST_887D04 / started once
     // (ACTION_FLAG_COFFEE_MUSIC; names are ours)
     void RequestCoffeeMusic(); // 0x0065A308
@@ -1450,7 +1450,7 @@ public:
         EFFECT_GROUND_NUM = 10,
     };
     // (an inline function of the original whose copy lies in the shared code)
-    DECOMP_NOINLINE u32 GetEffectGround(const nn::math::VEC3* position) const; // 0x007642B4
+    u32 GetEffectGround(const nn::math::VEC3* position) const; // 0x007642B4
     // the smoke of the running steps at position (not while it hits a wall or walks slower than Func651E94; with
     // isFull the full size, else 0.75)
     void PutRunSmoke(const nn::math::VEC3* position, const math::Angle16* angleY, bool isFull); // 0x006525E0
@@ -1482,9 +1482,9 @@ public:
     // meets its checks (only for the own player and not with isUncounted; name is ours)
     void OnOutfitChanged(bool isUncounted); // 0x0066ABCC
     // the sips taken from a drink (item::PARAM_KIND_DRINK; 0 for other items; name is ours)
-    DECOMP_NOINLINE static u32 GetDrinkSips(const SvFgName* item); // 0x0076C968
+    static u32 GetDrinkSips(const SvFgName* item); // 0x0076C968
     // another player, or the own player in a demo (name is ours)
-    DECOMP_NOINLINE bool IsRemoteOrInDemo() const; // 0x00763658
+    bool IsRemoteOrInDemo() const; // 0x00763658
     // the effects of PutDownEffects in front of the player (PARTICLE_CGU_PLY_DOWN_*)
     static const GroundEffect s_DownEffects[EFFECT_GROUND_NUM];
     // the particle callback of PARTICLE_CGU_PLY_DOWN_RAIN (SeadParticle::LandCallback: PARTICLE_CGU_LANDWATER on the
@@ -1516,7 +1516,7 @@ public:
     // 42 above it) it bounces off (PARTICLE_CGU_ITM_BEAN_BOUND, an NPC gets the beans by slot 0xE8), in the water it
     // splashes (PARTICLE_CG_WATER), on the ground it bounces (the thrower gets the position by slot 0x40) unless it
     // is in a hole; below the ground nothing happens (the particle is not removed) (name is ours)
-    DECOMP_NOINLINE static void BeanHit(sead::ptcl::EmitterInstance* emitter, sead::ptcl::PtclInstance* ptcl, f32 figureVelocityScale,
+    static void BeanHit(sead::ptcl::EmitterInstance* emitter, sead::ptcl::PtclInstance* ptcl, f32 figureVelocityScale,
                         f32 directionalVelocityScale); // 0x00685F6C
     static void SlideSandLandCallback(sead::ptcl::EmitterInstance* emitter, sead::ptcl::PtclInstance* ptcl); // 0x00683E68
     static void SlideSnowLandCallback(sead::ptcl::EmitterInstance* emitter, sead::ptcl::PtclInstance* ptcl); // 0x00683E74
@@ -1526,33 +1526,33 @@ public:
     void PlayPutAwayAnim(); // 0x00657814
     // (inline in UpdateModel; the copy has no caller in code.bin) the positions of the bones after the model update
     // (name is ours)
-    DECOMP_EMIT_COPY inline void UpdateBonePositions(); // 0x00657DBC
+    inline void UpdateBonePositions(); // 0x00657DBC
     // the dive effects follow the head and the feet (name is ours)
     void UpdateDiveEffects(); // 0x00657E9C
     // coming up from a dive: bubbles at the left or right hand (frames 1 and 25), the splash and the water model at the
     // head and SE_ACT_SEA_SUBMERGE_UP before the end of SWIM_UP_1 (name is ours)
     void UpdateDiveRiseEffects(bool isLeftHand); // 0x00657F9C
     // the held item of the player is cleared when it is a drink (item::PARAM_KIND_DRINK; it was spilled) (name is ours)
-    DECOMP_NOINLINE static void ClearSpilledDrink(netgame::PlayerNo player); // 0x006581D0
+    static void ClearSpilledDrink(netgame::PlayerNo player); // 0x006581D0
     // on a tour stage TourResult::IsTourItem of the item (name is ours)
     // the player drops the balloon of the player (an outfit with a held tool of kind item::PARAM_KIND_BALLOON)
-    DECOMP_NOINLINE static void ClearHeldBalloon(netgame::PlayerNo player); // 0x0065EB30
+    static void ClearHeldBalloon(netgame::PlayerNo player); // 0x0065EB30
     // starts the place action of the field objects at the unit of position (inline copy)
-    DECOMP_NOINLINE void StartPlaceActionAtPosition(const nn::math::VEC3* position) const; // 0x00764610
+    void StartPlaceActionAtPosition(const nn::math::VEC3* position) const; // 0x00764610
     static bool IsTourItemOnTourStage(const SvFgName* item); // 0x00658220
     // TourData::Func76F828 of the item (false without a tour) (name after the address)
-    DECOMP_NOINLINE static bool Func658244(const SvFgName* item); // 0x00658244
+    static bool Func658244(const SvFgName* item); // 0x00658244
     // (the own player) s_CameraPosition becomes position (name is ours)
-    DECOMP_NOINLINE void SetCameraPosition(const nn::math::VEC3* position); // 0x00658268
+    void SetCameraPosition(const nn::math::VEC3* position); // 0x00658268
     // (the own player) the camera starts the boat ride / camera::StartState2; ACTION_FLAG_CAMERA_CHANGED (names are ours)
-    DECOMP_NOINLINE void StartBoatCamera(); // 0x0065829C
-    DECOMP_NOINLINE void StartCameraState2(); // 0x006582CC
+    void StartBoatCamera(); // 0x0065829C
+    void StartCameraState2(); // 0x006582CC
     // (the own player) the camera ends its state / starts state 12 / 6 (ACTION_FLAG_CAMERA_CHANGED; names are ours)
-    DECOMP_NOINLINE void EndCameraState(); // 0x00661494
-    DECOMP_NOINLINE void StartCameraState12(); // 0x006614C4
+    void EndCameraState(); // 0x00661494
+    void StartCameraState12(); // 0x006614C4
     // (the own player) camera::EndState12 (ACTION_FLAG_CAMERA_CHANGED; name is ours)
-    DECOMP_NOINLINE void EndCameraState12(); // 0x0067063C
-    DECOMP_NOINLINE void StartCameraState6(); // 0x006614F4
+    void EndCameraState12(); // 0x0067063C
+    void StartCameraState6(); // 0x006614F4
     // (inline) the state is no longer sleeping or sitting, and swimming after isSwimming (name is ours)
     void SetRestStateFlags(bool isSwimming)
     {
@@ -1565,7 +1565,7 @@ public:
         m_State.flags.Set(PlayerState::FLAG_SWIMMING, isSwimming);
     }
     // the NPCs are told that the player fell into a pitfall (BsNpcMgr::OnFallToPitfall; name is ours)
-    DECOMP_NOINLINE static void NotifyFallToPitfall(); // 0x00685F50
+    static void NotifyFallToPitfall(); // 0x00685F50
     // m_SwimLimitEffect and m_SwimLimitRippleEffect are released (only EndDive calls it; name is ours)
     void ReleaseDiveParticles(); // 0x006702D4
     // starts PARTICLE_CG_PLY_SWIMLIMIT in front of the diving player (not when it runs); it is emitted more often the
@@ -1573,31 +1573,31 @@ public:
     void StartSwimLimitParticle(); // 0x0066BF40
     // the brightness of the model after the position unless the action keeps it (CAMERA_FLAG_UNKNOWN_0); false then
     // (name is ours)
-    DECOMP_NOINLINE bool UpdateBrightness(); // 0x00658330
+    bool UpdateBrightness(); // 0x00658330
     // the actions DIVE_END, DOOR_EXIT, MOVE_FTR and THROW_INSECTFISH with their data (names are ours)
     bool StartDiveEnd(const SvFgName& item, f32 unknown4, u8 unknown8); // 0x00658370
     bool StartDoorExit(u8 unknown0, u8 unknown1); // 0x00658400
     bool StartMoveFtr(const nn::math::VEC3* position, const math::Angle16* angle); // 0x00658434
-    DECOMP_NOINLINE bool StartThrowInsectfish(const SvFgName* item, const nn::math::VEC3* position, u8 unknown9,
+    bool StartThrowInsectfish(const SvFgName* item, const nn::math::VEC3* position, u8 unknown9,
                                               u8 unknown10); // 0x00658480
     // (inline copy) the pockets of the player are full (no empty slot; false without the player) (name is ours)
-    DECOMP_NOINLINE bool IsPocketsFull() const; // 0x007631EC
+    bool IsPocketsFull() const; // 0x007631EC
     // (the own player) the camera looks at a face-cutout board from 32 units in front of position (a structure there
     // may move it); sets ACTION_FLAG_CAMERA_CHANGED (name is ours)
     void StartFaceCutoutCamera(const nn::math::VEC3* position, math::Angle16 angle); // 0x0066AE70
     // the matrix of Kapp'n's boat (false without the boat) (name is ours)
-    DECOMP_NOINLINE static bool GetBoatMatrix(nn::math::MTX34* out); // 0x0067F4C0
+    static bool GetBoatMatrix(nn::math::MTX34* out); // 0x0067F4C0
     // the position of the seat on the boat, relative to its matrix (VEC3_ZERO without the boat) (name is ours)
     static nn::math::VEC3 GetBoatSeatOffset(u32 seat); // 0x00688004
     // the angle of the boat (0x2000 without it) (name is ours)
-    DECOMP_NOINLINE static math::Angle16 GetBoatAngleY(); // 0x0066AE24
+    static math::Angle16 GetBoatAngleY(); // 0x0066AE24
     // (inline copy) the seat of the player on the boat (by Func5C1DA0, else the player number) (name is ours)
-    DECOMP_NOINLINE u8 GetBoatSeat() const; // 0x00766580
+    u8 GetBoatSeat() const; // 0x00766580
     // (inline copy) the position of the boat (the player's own without it) (name is ours)
-    DECOMP_NOINLINE nn::math::VEC3 GetBoatPosition() const; // 0x00764D9C
+    nn::math::VEC3 GetBoatPosition() const; // 0x00764D9C
     // (inline copy) the world position of the player's seat on the boat (the boat's position without its matrix) (name
     // is ours)
-    DECOMP_NOINLINE nn::math::VEC3 GetBoatSeatPosition() const; // 0x007666D4
+    nn::math::VEC3 GetBoatSeatPosition() const; // 0x007666D4
     // (inline copies) the place on the boat the player steps on before the seat (VEC3_ZERO: none; seats 1 and 3) /
     // the place in front of the boat where the player boards (from GetDockBasePosition) / the base of it (beside the
     // structure STRUCTURE_ISLAND_STORAGE_BIN, else the player's position) / the player landed in the boat (the boat
@@ -1608,27 +1608,27 @@ public:
     nn::math::VEC3 GetBoatGetUpStepPosition() const; // 0x00766954
     nn::math::VEC3 GetBoatDockPosition() const; // 0x00766D70
     nn::math::VEC3 GetDockBasePosition() const; // 0x0076567C
-    DECOMP_NOINLINE static void RockBoat(); // 0x00764D50
+    static void RockBoat(); // 0x00764D50
     // (inline copy) the item is unlocked for the player (in the encyclopedia or catalog; false without the player) (name
     // is ours)
-    DECOMP_NOINLINE bool IsItemUnlocked(const SvFgName& item) const; // 0x00763340
+    bool IsItemUnlocked(const SvFgName& item) const; // 0x00763340
     // (inline copy) the player has all insects (BeginNetCatch: ActionNetCatch::isAllBugsCaught; false without the
     // player) (name is ours)
-    DECOMP_NOINLINE bool HasCaughtAllInsects() const; // 0x00766534
+    bool HasCaughtAllInsects() const; // 0x00766534
     // all fish are in the encyclopedia of this player (a copy of a header inline function; name is ours)
-    DECOMP_NOINLINE bool HasCaughtAllFish() const; // 0x00766098
+    bool HasCaughtAllFish() const; // 0x00766098
     // all sea creatures (KIND_DIVE_FISH) are unlocked (name is ours)
-    DECOMP_NOINLINE bool HasCaughtAllSeaCreatures() const; // 0x00766650
+    bool HasCaughtAllSeaCreatures() const; // 0x00766650
     // an item of the kind is in the pockets of the player (name is ours)
-    DECOMP_NOINLINE bool HasItemKindInPockets(item::Kind kind) const; // 0x0076437C
+    bool HasItemKindInPockets(item::Kind kind) const; // 0x0076437C
     // (the own player, not in a dream or on a diving tour) unlocks the sea creature and counts it in the activity, the
     // badge, the size record, the initiatives and the census (name is ours; the counterpart of OnCatchFish)
-    DECOMP_NOINLINE void OnCatchSeaCreature(const SvFgName& item); // 0x00674030
+    void OnCatchSeaCreature(const SvFgName& item); // 0x00674030
     // a caught sea creature counts for the timer window and on a diving tour for the score (isPocketsFull is unused;
     // name is ours)
     void CountSeaCreatureCatch(const SvFgName& item, bool isPocketsFull); // 0x0068BEDC
     // (BeginExitHole) BsNpcMgr::OnMoveOutPitfall, if the NPC manager exists (name is ours)
-    DECOMP_NOINLINE void NotifyMoveOutPitfall(); // 0x00683C58
+    void NotifyMoveOutPitfall(); // 0x00683C58
     // (the own player, the end of EMOTICON) by ActionEmoticon::endKind: 1 StartRest, 2 THINK, 3 Func6741B4(true), else
     // EMOTE_DONE and StartTalkAction (false: the action is not EMOTICON or the player is not controlled; name is ours)
     bool EndEmoticonAction(); // 0x00686748
@@ -1637,88 +1637,88 @@ public:
     // starts ROOM_EDIT_BEGIN (name is ours)
     bool StartRoomEditBegin(); // 0x00670898
     // starts CRACKER_SETOFF (ActionCrackerSetoff; name is ours)
-    DECOMP_NOINLINE bool StartCrackerSetoff(u8 isTalk); // 0x0067086C
+    bool StartCrackerSetoff(u8 isTalk); // 0x0067086C
     // starts FIRE_SETOFF with the sparkler or roman candle tool (ActionFireSetoff; name is ours)
-    DECOMP_NOINLINE bool StartFireSetoff(const SvFgName* tool); // 0x0067456C
+    bool StartFireSetoff(const SvFgName* tool); // 0x0067456C
     // the action of using item (by item::ParamKind; mostly StartToolAction: the held tool must be of the same kind);
     // isCheckOnly: only whether it would start (names are ours)
-    DECOMP_NOINLINE bool StartUseItem(const SvFgName* item, bool isCheckOnly); // 0x0066B1A0
-    DECOMP_NOINLINE bool StartToolAction(PlayerAction::Name action, item::ParamKind kind, bool isCheckOnly); // 0x00682D74
+    bool StartUseItem(const SvFgName* item, bool isCheckOnly); // 0x0066B1A0
+    bool StartToolAction(PlayerAction::Name action, item::ParamKind kind, bool isCheckOnly); // 0x00682D74
     // (StartUseItem, TryStartSitToolAction) with an umbrella in the hand, unless its TF_UMB_ROTATE_1 still plays:
     // UMBRELLA_ROTATE (name is ours)
-    DECOMP_NOINLINE bool TryStartUmbrellaRotate(bool isCheckOnly); // 0x0068425C
+    bool TryStartUmbrellaRotate(bool isCheckOnly); // 0x0068425C
     // GO_SWIM / LEAVE_WATER to target (names are ours)
     bool StartGoSwim(const nn::math::VEC3& target, math::Angle16 angle); // 0x0066BC8C
-    DECOMP_NOINLINE bool StartLeaveWater(const nn::math::VEC3& target, math::Angle16 angle); // 0x0066BCD4
+    bool StartLeaveWater(const nn::math::VEC3& target, math::Angle16 angle); // 0x0066BCD4
     // ENTER_CONNECTION_WALK, with isWalk2 ENTER_CONNECTION_WALK_2 or (with isAutocamp) ENTER_AUTOCAMP
     // (ActionEnterConnectionWalk; name is ours)
-    DECOMP_NOINLINE bool StartEnterConnectionWalk(const nn::math::VEC3& position, const nn::math::VEC3& remotePosition,
+    bool StartEnterConnectionWalk(const nn::math::VEC3& position, const nn::math::VEC3& remotePosition,
                                                   const math::Angle16* angle, u8 unknown9, bool isWalk2,
                                                   bool isAutocamp); // 0x0066BD58
     // ENTER_DOWNTOWN (ActionEnterConnectionWalk without remotePosition; name is ours)
-    DECOMP_NOINLINE bool StartEnterDowntown(const nn::math::VEC3& position, const math::Angle16* angle,
+    bool StartEnterDowntown(const nn::math::VEC3& position, const math::Angle16* angle,
                                             u8 unknown9); // 0x0068A368
     // (StartUseItem) with the toy hammer: in a multiplayer session HAMMER_SWING at another player in reach of the
     // hammer body (GetHammerBody: its radius + 16 around, between its bottom - 42 and its top), at an obstacle ahead
     // (IsHammerBlocked) HAMMER_SWING with target 4, else HAMMER_BEGIN (name is ours)
-    DECOMP_NOINLINE bool TryStartHammer(bool isCheckOnly); // 0x0068A184
+    bool TryStartHammer(bool isCheckOnly); // 0x0068A184
     // the collision body of the toy hammer: in front of the player a bit to the side, from 0.35 units above the
     // player up to a unit (BeginHammerBegin embeds it; names are ours)
-    DECOMP_NOINLINE void GetHammerBody(nn::math::VEC3* center, f32* radius, f32* height) const; // 0x00766740
+    void GetHammerBody(nn::math::VEC3* center, f32* radius, f32* height) const; // 0x00766740
     void GetHammerBodyInline(nn::math::VEC3* center, f32* radius, f32* height) const;
     // ahead of the player: the edge between stone/wood (FIELD_ATTRIBUTE_STONE_17/WOOD_18) and other ground on a field
     // item of kind 2, or ground more than half a unit higher (also a bit to the side) (name is ours)
-    DECOMP_NOINLINE bool IsHammerBlocked() const; // 0x007651B8
+    bool IsHammerBlocked() const; // 0x007651B8
     // sets ACTION_FLAG_UNKNOWN_31 while the player is controlled (false otherwise; name after the address)
     bool Func65E5BC(); // 0x0065E5BC
     // the talk action of the player's posture: SIT_TALK when sitting, SWIM_TALK when swimming, else TALK (name is ours)
     void StartTalkAction(); // 0x0066B554
     // BsNpcMgr::OnPlayerStartEmoticon / OnPlayerEndEmoticon, if the NPC manager exists (names are ours)
-    DECOMP_NOINLINE void NotifyStartEmoticon(u8 emoticon, s32 npcNotify); // 0x00689BB4
-    DECOMP_NOINLINE void NotifyEndEmoticon(u32 emoticon, s32 npcNotify); // 0x00687E50
+    void NotifyStartEmoticon(u8 emoticon, s32 npcNotify); // 0x00689BB4
+    void NotifyEndEmoticon(u32 emoticon, s32 npcNotify); // 0x00687E50
     // UpdateDigOutItem on the Item-Matching and the Fossil Finder's tours: a pair scores a point, the item goes to the
     // result (the other arguments are not used; name is ours)
     void NotifyTourDigOut(s32 x, s32 z, const SvFgName* item, bool isPocketsFull, bool isPair); // 0x00687E6C
     // the own player confirms the pending place request (fgobj::FinishPendingRequest: the dug item goes back; name is
     // ours)
-    DECOMP_NOINLINE void FinishPendingPlaceRequest(); // 0x00765B90
-    DECOMP_NOINLINE void CancelPendingPlaceRequest(); // 0x00764774
+    void FinishPendingPlaceRequest(); // 0x00765B90
+    void CancelPendingPlaceRequest(); // 0x00764774
     // (the own player, not in the Dream Suite) a snowflake was caught: the initiative Snag a Snowflake and the census
     // count it (name is ours)
     void OnCatchSnowflake(const SvFgName& item); // 0x0067415C
     // the four points of the tool at the hand (ToolBank::GetToolPoints; a copy of a header inline function in the
     // original; name is ours)
-    DECOMP_NOINLINE bool GetToolPoints(nn::math::VEC3* point0, nn::math::VEC3* point1, nn::math::VEC3* point2,
+    bool GetToolPoints(nn::math::VEC3* point0, nn::math::VEC3* point1, nn::math::VEC3* point2,
                                        nn::math::VEC3* point3); // 0x007632E4
     // FdInfo::IsPart95E93ENonZero holds at position and at eight points at radius around it, whose surface lies
     // within 1 of the one at position (a copy of a header inline function in the original; name is ours)
     bool IsPart95E93EAround(const nn::math::VEC3* position, f32 radius) const; // 0x007650E0
     // (inline copy) the held item of the player (SvFgName::s_Empty without the player) (name is ours)
-    DECOMP_NOINLINE const SvFgName* GetHeldItem() const; // 0x0076338C
+    const SvFgName* GetHeldItem() const; // 0x0076338C
     // (inline copy) the item is one of the six silver tools (axe, net, rod, shovel, can, slingshot; name is ours)
-    DECOMP_NOINLINE static bool IsSilverTool(const SvFgName* item); // 0x00769704
+    static bool IsSilverTool(const SvFgName* item); // 0x00769704
     // a golden tool (name is ours; a copy of a header inline function in the original)
-    DECOMP_NOINLINE static bool IsGoldenTool(const SvFgName* item); // 0x007690BC
+    static bool IsGoldenTool(const SvFgName* item); // 0x007690BC
     // the held item may stay held when the player enters stage: it is a tool (item::CLOTHES_PART_TOOL in its
     // item::OutfitParam) and stage is KIND_OUTDOOR (TryStartExit; name is ours; a copy of a header
     // inline function in the original)
-    DECOMP_NOINLINE static bool CanKeepHeldItemAt(const SvFgName* item, stage::Name stage); // 0x007691A8
+    static bool CanKeepHeldItemAt(const SvFgName* item, stage::Name stage); // 0x007691A8
     // the sparkle effects of the flowers watered at the unit x, z (the area by the can held by the player)
-    DECOMP_NOINLINE void StartWaterEffectsAt(s32 x, s32 z); // 0x0076478C
+    void StartWaterEffectsAt(s32 x, s32 z); // 0x0076478C
     // the controlled player waters the flowers at the unit x, z (the area by the can held by the player)
-    DECOMP_NOINLINE void WaterAt(s32 x, s32 z); // 0x00765B14
+    void WaterAt(s32 x, s32 z); // 0x00765B14
     // (UpdateRaiseWateringCan; names are ours) where the water of the can hits: the height at target nearer to the
     // player (the ground or the background) that lies below the right hand; above the player on the line from the
     // nozzle (1.5 times the way down to the height of the player), 6 or more below it 1.05 units in front of the player
-    DECOMP_NOINLINE inline void GetWaterHitPosition(nn::math::VEC3* out, s16 angle, const nn::math::VEC3* target,
+    inline void GetWaterHitPosition(nn::math::VEC3* out, s16 angle, const nn::math::VEC3* target,
                                                     const nn::math::VEC3* nozzle); // 0x00764054
     // the effect where the water from the bone "eff" of the can hits (target: in front of the player): ripples on
     // water (attribute of the part not 0), else the wet mark on the ground unless a body is hit around it
     void PutWaterHitEffect(const nn::math::VEC3* target, s16 angle); // 0x00670B38
     // the watering area of the can held by the player (fgobj::WaterArea; name is ours)
-    DECOMP_ALWAYS_INLINE s32 GetHeldCanArea() const;
+    inline s32 GetHeldCanArea() const;
     // the message files of PlayerAction::ANNOUNCEMENT (the table 0x0094EFA4; names are ours)
-    enum AnnouncementFile : u8
+    enum AnnouncementFile
     {
         ANNOUNCEMENT_FILE_SYS_PLAYER = 0,    // SysPlayerLabel
         ANNOUNCEMENT_FILE_SYS_ERROR = 1,     // SysErrorLabel
@@ -1728,7 +1728,7 @@ public:
     // float lands at floatPosition, the player looks at position) (names are ours)
     bool StartMessage(u8 message, u8 file, const nn::math::VEC3* target); // 0x0067FBA0
     // (UpdateHammerBegin embeds it, TryStartHammer calls it)
-    DECOMP_NOINLINE bool StartHammerSwing(u8 target, u32 targetId, const nn::math::VEC3* position,
+    bool StartHammerSwing(u8 target, u32 targetId, const nn::math::VEC3* position,
                                           math::Angle16 angle); // 0x0067FC8C
     bool StartHammerSwingInline(u8 target, u32 targetId, const nn::math::VEC3* position, math::Angle16 angle);
     // CHANGE_EQUIP_SANTA_BAG with isEquip; putting the bag away needs it in the hand or in the pockets of the
@@ -1750,16 +1750,16 @@ public:
     bool StartRodFail(const nn::math::VEC3* position, const nn::math::VEC3* floatPosition); // 0x0067FCE0
     // (StartRodCast) the point 94 in front of the player on the ground (out may be NULL); whether the float can land
     // there: not above the player and in something of the field (Func6F9D80; name is ours)
-    DECOMP_NOINLINE inline bool GetRodCastPoint(nn::math::VEC3* out); // 0x00764B98
+    inline bool GetRodCastPoint(nn::math::VEC3* out); // 0x00764B98
     // casts the held fishing rod (ROD_BEGIN when the float can land, else ROD_FAIL; the float starts at the float
     // of the tool bank or the player); isCheckOnly: only whether the tool is a fishing rod (name is ours)
     bool StartRodCast(bool isCheckOnly); // 0x0067066C
     // (names are ours) AUTOCAMP_DANCE at position (called from ModuleAutoCamp), CHEST_WAIT (only called from a
     // module), FILL_HOLE_WAIT at the unit, SIGNBOARD_WAIT at position with the face 1..4
-    DECOMP_NOINLINE bool StartAutocampDance(const nn::math::VEC3& position, const math::Angle16* angle); // 0x00670770
+    bool StartAutocampDance(const nn::math::VEC3& position, const math::Angle16* angle); // 0x00670770
     bool StartChestWait(u8 unknown0); // 0x006707BC
-    DECOMP_NOINLINE bool StartFillHoleWait(s32 x, s32 z); // 0x006707E8
-    DECOMP_NOINLINE bool StartSignboardWait(const nn::math::VEC3& position, math::Angle16 angle, u8 face); // 0x0067081C
+    bool StartFillHoleWait(s32 x, s32 z); // 0x006707E8
+    bool StartSignboardWait(const nn::math::VEC3& position, math::Angle16 angle, u8 face); // 0x0067081C
     // starts PlayerAction::ANNOUNCEMENT: the player says the message of file with the animation (one line, see
     // PlayerAnnouncement; value goes to m_Unknown146C; name is ours)
     bool StartAnnouncement(u8 file, u8 message, u16 anim, u32 isLoop, const SvFgName* item, u32 extraFrames,
@@ -1800,33 +1800,33 @@ public:
     // starts CHANGE_OUTFIT without items (only when the player has a net entry; name is ours)
     bool StartChangeOutfitWithoutItems(u8 isCameraAngle, u8 isAnimated, u8 isQuick, u8 isCounted); // 0x0066BC14
     // starts FTR_CHAIR_STANDUP from the seat at position (ActionFtrChairStandup; name is ours)
-    DECOMP_NOINLINE DECOMP_NOIPA bool StartFtrChairStandup(const nn::math::VEC3* position, math::Angle16 angle, u8 side,
+    bool StartFtrChairStandup(const nn::math::VEC3* position, math::Angle16 angle, u8 side,
                                                         u8 unknown6, u8 next); // 0x0066B6F8
     // stands up from the seat in the direction of the stick (m_Stamps[2].unknown10[1]: 1 front, 2 / 4 the sides):
     // true if FTR_CHAIR_STANDUP_WAIT was started; else a turn (CHAIR_SIT_TURN) or FTR_CHAIR_SIT_FAIL unless
     // isStandupOnly (name is ours)
     bool StartFtrChairStandupByStick(u8 waitFrames, bool isStandupOnly); // 0x0066C0AC
     // (inline in StartFtrChairStandupByStick; names are ours)
-    DECOMP_ALWAYS_INLINE void StartFtrChairStandupWait(u8 side, const nn::math::VEC3* position, math::Angle16 angle,
+    inline void StartFtrChairStandupWait(u8 side, const nn::math::VEC3* position, math::Angle16 angle,
                                                        u8 waitFrames);
-    DECOMP_ALWAYS_INLINE void StartChairSitTurn(const nn::math::VEC3* position, math::Angle16 angle, u8 isLeft);
-    DECOMP_ALWAYS_INLINE void StartFtrChairSitFail(u8 waitFrames);
+    inline void StartChairSitTurn(const nn::math::VEC3* position, math::Angle16 angle, u8 isLeft);
+    inline void StartFtrChairSitFail(u8 waitFrames);
     // the stick ends the credits (CREDITS_STATE_FADE) if the player can stand up in its direction (name is ours)
     void CancelCreditsByStick(); // 0x0068D94C
     // (inline copy) the furniture in front of the seat can be moved (MOVE_FTR; name is ours)
     bool CanMoveFtrFromSeat(); // 0x0076551C
     // (inline copy) the player sits on a seat that starts the credits (the field items 0x2070..0x2072 of the town;
     // name is ours)
-    DECOMP_NOINLINE bool IsOnCreditsSeat(); // 0x00765DE4
+    bool IsOnCreditsSeat(); // 0x00765DE4
     // (inline in UpdateFtrBedSleep) FTR_BED_TURN_PREPARE / FTR_BED_STANDUP_PREPARE / FTR_BED_FAIL with their data
     // (names are ours)
-    DECOMP_ALWAYS_INLINE bool StartFtrBedPrepare(PlayerAction::Name action, const nn::math::VEC3* position,
+    inline bool StartFtrBedPrepare(PlayerAction::Name action, const nn::math::VEC3* position,
                                                  math::Angle16 angle, u8 unknown5);
-    DECOMP_ALWAYS_INLINE bool StartFtrBedFail(u8 unknown0);
+    inline bool StartFtrBedFail(u8 unknown0);
     // (the own player) a fish / junk was caught: the census, the catalog, the Meow Coupon initiatives (names are ours)
     void OnCatchJunk(const SvFgName& item); // 0x006579B4
-    DECOMP_NOINLINE void OnCatchFish(const SvFgName& fish); // 0x00657A4C
-    DECOMP_NOINLINE void OnCatchInsect(const SvFgName& insect); // 0x0065E5E4
+    void OnCatchFish(const SvFgName& fish); // 0x00657A4C
+    void OnCatchInsect(const SvFgName& insect); // 0x0065E5E4
     // a frame of the emoticon (m_Unknown1556 counts up, m_Unknown5BA[0] down; when the arm animation changes, the
     // tool animation of the outfit is played again); true: canEnd and the frames of the emoticon are over (kind is
     // not read; name is ours)
@@ -1835,10 +1835,10 @@ public:
     // one; always true (name is ours)
     bool InterruptAction(); // 0x0065EB90
     // the blend frames of the idle animation after an interruption (name is ours)
-    DECOMP_NOINLINE static f32 GetInterruptIdleFrame(); // 0x0067AF50
+    static f32 GetInterruptIdleFrame(); // 0x0067AF50
     // requests of an action with its action data (names are ours)
     bool StartChestOpen(const nn::math::VEC3* position, math::Angle16 angle, u8 unknown); // 0x0065EC18
-    DECOMP_NOINLINE bool StartUnknown227(u8 unknown); // 0x0065EC68
+    bool StartUnknown227(u8 unknown); // 0x0065EC68
     bool StartDoorKnock(const nn::math::VEC3* position, const math::Angle16* angle, u32 isTalk, s32 sound,
                         u32 enterUnknown1); // 0x0065EC94
     bool StartFtrTurn(u8 unknown); // 0x0065ED10
@@ -1856,7 +1856,7 @@ public:
     // frame), else StartIdleOrRetrieveTool (name is ours)
     bool StartRest(f32 frame); // 0x0065A6E0
     // (names are ours; the arguments go into the action data unchanged)
-    DECOMP_NOINLINE bool StartNetCatchPutaway(const SvFgName* item, u8 unknown4, u8 unknown5, const nn::math::VEC3* position); // 0x0065A7EC
+    bool StartNetCatchPutaway(const SvFgName* item, u8 unknown4, u8 unknown5, const nn::math::VEC3* position); // 0x0065A7EC
     bool StartApproachDoor(const nn::math::VEC3* position, const math::Angle16* angle, u8 next, f32 frame,
                            u8 walkKind); // 0x0065A874
     bool StartWaitNpc(const math::Angle16* angle, u8 unknown3, u8 turnDivisor, u8 unknown4); // 0x0065A90C
@@ -1868,7 +1868,7 @@ public:
     bool StartSwimSleep(f32 frame); // 0x00678F74
     bool StartPostOpen(const nn::math::VEC3* position, math::Angle16 angle); // 0x0065A9A4
     // (name is ours) ROD_FISH_SHOW at the structure on the unit (x, z), facing angle
-    DECOMP_NOINLINE bool StartRodFishShow(const math::Angle16* angle, s32 x, s32 z); // 0x00686854
+    bool StartRodFishShow(const math::Angle16* angle, s32 x, s32 z); // 0x00686854
     // (name is ours) a second copy of StartPostOpen with POST_OPEN_2
     bool StartPostOpen2(const nn::math::VEC3* position, math::Angle16 angle); // 0x00686898
     // FORTUNE_SEIZA_2 with the byte of its data (name is ours)
@@ -1876,11 +1876,11 @@ public:
     // POST_CLOSE_2 with the data of ActionPostClose (name is ours)
     bool StartPostClose2(const nn::math::VEC3* position, math::Angle16 angle, u8 unknown); // 0x00688214
     // (inline; name is ours) the body of UpdatePostOpen, also in UpdatePostOpen2
-    DECOMP_ALWAYS_INLINE void UpdatePostOpenCommon();
+    inline void UpdatePostOpenCommon();
     // the bodies of BeginPostClose/BeginPostClose2 and EndDigOutItem/EndDigItemEnd (ARMCC has a copy for each; names
     // are ours)
-    DECOMP_ALWAYS_INLINE void BeginPostCloseCommon();
-    DECOMP_ALWAYS_INLINE void EndDigOutItemCommon();
+    inline void BeginPostCloseCommon();
+    inline void EndDigOutItemCommon();
     bool StartRodBegin(const nn::math::VEC3* position, const nn::math::VEC3* target); // 0x0065A9EC
     // the model of the frame: the end of a one-time animation, the update of the model (a player of another console
     // with ACTION_FLAG_UNKNOWN_23 evaluates it every other frame), the positions of the bones (name is ours)
@@ -1897,7 +1897,7 @@ public:
     // (the own player in an AutoCamp stage) ends the camera state 26 once (name is ours)
     void EndAutoCampCamera(); // 0x006866F0
     // the outfit of the save data of a player (NULL: none; name is ours)
-    DECOMP_NOINLINE static SvPlayerOutfit* GetOutfitOf(netgame::PlayerNo player); // 0x006552A8
+    static SvPlayerOutfit* GetOutfitOf(netgame::PlayerNo player); // 0x006552A8
     // the own player: ends the music of the cafe that ACTION_FLAG_COFFEE_MUSIC marks (name is ours)
     void FadeCoffeeMusic(); // 0x0065530C
     // DoAction unless name is the current action (true then; name is ours)
@@ -1910,8 +1910,8 @@ public:
     // the effects of a dive (PARTICLE_CG_PLY_DIVEBUBBLE at the head, PARTICLE_CG_PLY_DIVEFOOT at the feet) that do
     // not run yet (name is ours)
     void StartDiveEffects(); // 0x00655474
-    DECOMP_NOINLINE void SetUnknown870Kind0(s32 x, s32 z); // 0x0065E890
-    DECOMP_NOINLINE void SetUnknown870Kind1(s32 x, s32 z); // 0x0065E8D4
+    void SetUnknown870Kind0(s32 x, s32 z); // 0x0065E890
+    void SetUnknown870Kind1(s32 x, s32 z); // 0x0065E8D4
     // the kinds of SetMoveTargetSpeed: the rows of its table of {speed, step} (the speeds in PLAYER_CONST_887880;
     // names are ours, after the speeds and their callers)
     enum MoveSpeed
@@ -1932,7 +1932,7 @@ public:
     f32 SetMoveTargetSpeed(u32 kind, u32 isBlocked, u32 checkSlope, f32 speed, f32 strength, f32 factor,
                            f32 customSpeed); // 0x0065E334
     // (6.0; a literal of the function, not a constant of .rodata)
-    DECOMP_NOINLINE static f32 Func67AF44(); // 0x0067AF44
+    static f32 Func67AF44(); // 0x0067AF44
     // m_Body4FC: a cylinder of radius 16 and height 42 at m_BasePosition (ACTION_FLAG_UNKNOWN_85: at
     // vf_0x5C) in group 1 (name is ours)
     void SetupPushBody(); // 0x00653BCC
@@ -1972,9 +1972,9 @@ public:
     // ftr::g_Touch; A was pressed at the furniture of it: ftr::Touch::Switch switches the furniture in front (AcFtr::Switch,
     // m_IsOn) and returns it; switching the Magic Lamp (NAME_MAGIC_LAMP) tells Wisp (the NPC "gst"), who then appears
     // (ModuleIndoor; the lamp is AcFtr::FTR_KIND_YUTARO_LAMP by Item.bin; ModuleIndoor imports OnPressFtr as well)
-    DECOMP_EMIT_COPY inline bool IsMovingFtr() const; // 0x00764804
-    DECOMP_EMIT_COPY inline void OnPressFtr(); // 0x00763E78
-    DECOMP_NOINLINE inline void OnPressMagicLamp(void* ftr); // 0x007664C4
+    inline bool IsMovingFtr() const; // 0x00764804
+    inline void OnPressFtr(); // 0x00763E78
+    inline void OnPressMagicLamp(void* ftr); // 0x007664C4
     // (the own player, the end of the message of a caught insect, fish or sea creature) once no message runs: with
     // free pockets PUT_AWAY into the pockets (NEXT_SWIM while swimming, else NEXT_WAIT); with full pockets and isNoRoom
     // THROW_INSECTFISH; with full pockets after the choice of the message (m_Choice, -1: none yet) PUT_AWAY to
@@ -1986,7 +1986,7 @@ public:
     // the position of the player, moved out of the circle around the talk actor of the demo when that is an NPC of
     // BsNpcMgr (radius PLAYER_CONST_8439E4 * 2 + 5, on the field height; returned in memory by ARMCC; inline copy in
     // the shared code; name is ours)
-    DECOMP_NOINLINE nn::math::VEC3 GetPositionAwayFromTalkNpc() const; // 0x00764E24
+    nn::math::VEC3 GetPositionAwayFromTalkNpc() const; // 0x00764E24
     // the field objects an axe swing aims at: a grown tree of size 1 or more or a rock (FindFgInFront)
     static bool IsAxeTarget(const SvFgName* fg); // 0x0017D834 (name is ours)
     // the filter of FindFgInFront for TryStartFillHole: a hole or a pattern (name is ours)
@@ -1998,21 +1998,21 @@ public:
     static s32 GetSeatHeight(const SvFgName* item); // 0x00769D04
     // sets PlayerState::chairDist from the seat at position (a rock, else the seats of layer 0 and, indoors, layer 1;
     // 16 without a seat) and m_Unknown1544 from it while sitting
-    DECOMP_NOINLINE void SetChairDistAt(const nn::math::VEC3* position); // 0x00683C74
+    void SetChairDistAt(const nn::math::VEC3* position); // 0x00683C74
     // the first of the units at distance in front of the player (the direction and the direction +- spread) whose
     // field object passes filter and that Func614B90 allows; outPosition gets the last tested position
     bool FindFgInFront(s32* outX, s32* outZ, nn::math::VEC3* outPosition, f32 distance,
                        bool (*filter)(const SvFgName* fg), s32 spread); // 0x00763BF8 (name is ours)
     // starts PlayerAction::AXE_BOUNCE at the unit x, z with the axe item (the meaning of the flags is unknown)
-    DECOMP_NOINLINE bool StartAxeBounce(u8 x, u8 z, bool isHard, SvFgName item, bool isAxeWorn, bool isBreakRock,
+    bool StartAxeBounce(u8 x, u8 z, bool isHard, SvFgName item, bool isAxeWorn, bool isBreakRock,
                         bool isPlaceAction); // 0x006616E8 (name is ours)
     // the processing of AXE_HIT once (ACTION_FLAG_NEED_PROCESS): SetUnknown870Kind3 and StartPlaceActionAtEntry at the
     // tree, a worn axe becomes the held item (EndAxeHit falls into it; name is ours)
-    DECOMP_NOINLINE void ProcessAxeHit(); // 0x006826EC
+    void ProcessAxeHit(); // 0x006826EC
     // the processing of AXE_BOUNCE once (ACTION_FLAG_NEED_PROCESS): a worn axe becomes the held item, SetUnknown870Kind2,
     // the axe goes into the net copy of the player, StartPlaceActionAtEntry for isPlaceAction (EndAxeBounce falls into
     // it; name is ours)
-    DECOMP_NOINLINE void ProcessAxeBounce(); // 0x00682790
+    void ProcessAxeBounce(); // 0x00682790
     // the own player with a tool to retrieve (ACTION_FLAG_NEED_RETRIEVE_TOOL, a kept tool in its save, a tool on the
     // model): an umbrella opens again (UMBRELLA_OPEN, not with Func5C2244), another tool comes back with
     // PUTAWAY_HELD_ITEM_TALK (isToolLight, emoticon; not with FLAG0_UNKNOWN_6 of g_PlayerWork.flags, Func5C2834 or
@@ -2026,21 +2026,21 @@ public:
     // the player is outside of the box around the target of the camera (only on an outdoor stage; true without a
     // camera or with UnknownAAEAD4::FLAG1_UNKNOWN_0); stationRatio (m_Unknown1524) moves the near limit in z from
     // PLAYER_CONST_887C3C to -16 units (name is ours)
-    DECOMP_NOINLINE bool IsOutsideCameraView(f32 stationRatio); // 0x00763090
+    bool IsOutsideCameraView(f32 stationRatio); // 0x00763090
     // the walking animation for the speed: NML_DASH_1(_G) above PLAYER_CONST_887880 * 4, NML_RUN_1 above
     // PLAYER_CONST_887880 * 3.2, else NML_WALK_1; with isNet NET_POSE_WALK_1 (_G after PlayerModel::Func70F240;
     // inline copy in the shared code; name is ours)
-    DECOMP_NOINLINE u32 GetWalkAnim(f32 speed, bool isNet); // 0x00764638
+    u32 GetWalkAnim(f32 speed, bool isNet); // 0x00764638
     // the height of to after a step from from (true when it changed): the field height (GetHeightDefault while
     // sitting in the boat, else GetHeightOrBgHeight); the controlled player only stays above it; another player takes
     // it in the connection actions ENTER_CONNECTION_WALK_2..EXIT_AUTOCAMP (not EXIT_CONNECTION_WALK), else it
     // chases it by 0.7 unless from was below it and it is not above the ground at the position of m_State (inline
     // copy in the shared code; name is ours)
-    DECOMP_NOINLINE bool AdjustStepHeight(nn::math::VEC3* to, const nn::math::VEC3* from); // 0x007648F4
+    bool AdjustStepHeight(nn::math::VEC3* to, const nn::math::VEC3* from); // 0x007648F4
     // the speed of that animation: from PLAYER_CONST_887890 (half of it with isNet) at a speed below twice
     // PLAYER_CONST_88788C up to 1 at PLAYER_CONST_887880 * 5.4, times PLAYER_CONST_887888 (inline copy in the shared
     // code; name is ours)
-    DECOMP_NOINLINE f32 GetWalkAnimSpeed(f32 speed, bool isNet); // 0x00764A8C
+    f32 GetWalkAnimSpeed(f32 speed, bool isNet); // 0x00764A8C
     // (StartInitialize) the flags of the player and of the stage in m_ActionFlags (name is ours)
     void InitializeActionFlags(); // 0x0066BE04
     // (StartInitialize, the own player without other players) on a part of attribute 1 or 3 (GetAttribute95E93EAt) the
@@ -2080,14 +2080,14 @@ public:
     // player and x, z of position (name is ours)
     void SetUnknown870Kind10(const nn::math::VEC3* position); // 0x0067867C
     // (TryStartExit) on a Fossil Finder's Tour TourResult::MarkHutIfFtrSame; true (name is ours)
-    DECOMP_NOINLINE bool UpdateFossilDigTour(); // 0x00678648
+    bool UpdateFossilDigTour(); // 0x00678648
     // (the packet handlers 0x00185F20..) the state of player in stage: a player in the current stage starts the
     // action of the state (SyncWithState first when the counter of the state is newer; not in UNKNOWN_2/SIT_BOAT);
     // otherwise ApplySvState (names are ours)
     static void ReceiveState(netgame::PlayerNo player, u8 stage, const PlayerState* state); // 0x006786AC
     // the applySv function of the action of the state, for an action with isStateHeld
     // (ReceiveState falls into it)
-    DECOMP_NOINLINE static void ApplySvState(netgame::PlayerNo player, const PlayerState* state); // 0x00678798
+    static void ApplySvState(netgame::PlayerNo player, const PlayerState* state); // 0x00678798
     // the functions of an action (names are ours): Begin when the action starts (with the state it was started with,
     // NULL for none), Update every frame, End when the next one starts (with the next action and a copy of the state),
     // ApplySv puts the effect of a received action into the save data of a player who has no actor
@@ -2134,7 +2134,7 @@ public:
     static void ApplySvUnknown5(netgame::PlayerNo player, const PlayerState* state); // 0x0068CD50
     // IDLE (6)
     void BeginIdle(const PlayerState* state); // 0x00659F70
-    DECOMP_NOINLINE void UpdateIdle(); // 0x0065370C
+    void UpdateIdle(); // 0x0065370C
     void EndIdle(PlayerAction::Name next, PlayerState* state); // 0x00654B7C
     static void ApplySvIdle(netgame::PlayerNo player, const PlayerState* state); // 0x006866EC
     // UNKNOWN_7 (7)
@@ -2170,7 +2170,7 @@ public:
     // WALK (13)
     void BeginWalk(const PlayerState* state); // 0x006599B0
     void UpdateWalk(); // 0x00652818
-    DECOMP_NOINLINE void EndWalk(PlayerAction::Name next, PlayerState* state); // 0x006549FC
+    void EndWalk(PlayerAction::Name next, PlayerState* state); // 0x006549FC
     static void ApplySvWalk(netgame::PlayerNo player, const PlayerState* state); // 0x006866DC
     // SLIDE (14)
     void BeginSlide(const PlayerState* state); // 0x00659D94
@@ -2323,14 +2323,14 @@ public:
     static bool IsMuseumExhibitionRoom(); // 0x0068CEB0
     // the position is in the front part of the Island Shack (stage::NAME_TOUR_DESK, z up to 300), which counts as
     // outdoor (name is ours)
-    DECOMP_NOINLINE static bool IsTourDeskFront(u32 stage, const nn::math::VEC3_* position); // 0x00670614
+    static bool IsTourDeskFront(u32 stage, const nn::math::VEC3_* position); // 0x00670614
     // clears ACTION_FLAG_AUTO_CAMP_CAMERA_ENDED (name is ours)
-    DECOMP_NOINLINE void ClearAutoCampCameraEnded(); // 0x00683E84
+    void ClearAutoCampCameraEnded(); // 0x00683E84
     // after ANIMATION / ANIMATION_LOOP: the own player starts the talk action of the pose (TalkPose), the other
     // players play its wait animation (name is ours)
     void ResumeTalk(u8 pose); // 0x0068690C
     // BsShootingStarMgr::StartBigStar (false without the manager; name is ours)
-    DECOMP_NOINLINE static bool WishOnShootingStar(); // 0x00682890
+    static bool WishOnShootingStar(); // 0x00682890
     void UpdateEnterConnectionWalk(); // 0x0066F2DC
     void EndEnterConnectionWalk(PlayerAction::Name next, PlayerState* state); // 0x00672D04
     static void ApplySvEnterConnectionWalk(netgame::PlayerNo player, const PlayerState* state); // 0x0068C728
@@ -2516,7 +2516,7 @@ public:
     static void ApplySvDigHole(netgame::PlayerNo player, const PlayerState* state); // 0x0068A178
     // DIG_OUT_ITEM (80)
     // starts PlayerAction::DIG_OUT_ITEM at the unit with the item and the kind (ActionDigOutItem::Kind; name is ours)
-    DECOMP_NOINLINE void StartDigOutItem(s8 x, s8 z, const nn::math::VEC3_* position, const SvFgName* item, u8 kind); // 0x00678F0C
+    void StartDigOutItem(s8 x, s8 z, const nn::math::VEC3_* position, const SvFgName* item, u8 kind); // 0x00678F0C
     void BeginDigOutItem(const PlayerState* state); // 0x006837EC
     void UpdateDigOutItem(); // 0x00679D94
     void EndDigOutItem(PlayerAction::Name next, PlayerState* state); // 0x0067EA30
@@ -3108,7 +3108,7 @@ public:
     static void ApplySvAnimation(netgame::PlayerNo player, const PlayerState* state); // 0x0068CCC8
     // ANIMATION_LOOP (197)
     // ANIMATION_LOOP with the data of ActionAnimationLoop (angle NULL: the rotation of the player; name is ours)
-    DECOMP_NOINLINE bool StartAnimationLoop(u16 anim, u16 loopAnim, u8 pose, u8 loopCount, const math::Angle16* angle,
+    bool StartAnimationLoop(u16 anim, u16 loopAnim, u8 pose, u8 loopCount, const math::Angle16* angle,
                             u8 isCancelable); // 0x00688AB8
     void BeginAnimationLoop(const PlayerState* state); // 0x0068B178
     void UpdateAnimationLoop(); // 0x00688DF0
@@ -3199,16 +3199,16 @@ public:
     void UpdateSuperMushroom(); // 0x006818B4
     // (BeginInHole, the own player) tells the NPCs that the player struggles in a pitfall (BsNpcMgr::OnStrugglePitfall;
     // name is ours)
-    DECOMP_NOINLINE static void NotifyNpcsStrugglePitfall(); // 0x00689FF4
+    static void NotifyNpcsStrugglePitfall(); // 0x00689FF4
     // (inline; name is ours) a player of another console stands at the position and the angle of m_State
-    DECOMP_ALWAYS_INLINE void MoveToStatePosition();
+    inline void MoveToStatePosition();
     // the item-change menus of PUT_AWAY_FAIL (copies of header inline functions in the original; names are ours)
-    DECOMP_NOINLINE bool OpenItemChangeThrowSwap(const SvFgName* item); // 0x0076562C
-    DECOMP_NOINLINE bool OpenItemChangePending(const SvFgName* item); // 0x0076615C
-    DECOMP_NOINLINE bool OpenItemChangeThrow(const SvFgName* item); // 0x00766138
-    DECOMP_NOINLINE bool OpenItemChangeThrow2(const SvFgName* item, const nn::math::VEC3* position); // 0x00765650
+    bool OpenItemChangeThrowSwap(const SvFgName* item); // 0x0076562C
+    bool OpenItemChangePending(const SvFgName* item); // 0x0076615C
+    bool OpenItemChangeThrow(const SvFgName* item); // 0x00766138
+    bool OpenItemChangeThrow2(const SvFgName* item, const nn::math::VEC3* position); // 0x00765650
     // BsMenuMgr::s_Result is 0
-    DECOMP_NOINLINE bool IsMenuResultZero(); // 0x007645C4
+    bool IsMenuResultZero(); // 0x007645C4
     // the scale of the player for each 6 frames of SUPER_MUSHROOM / the emoticons at its end (names are ours)
     static const f32 s_SuperMushroomScales[11];
     static const u8 s_SuperMushroomEmoticons[3];
@@ -3321,38 +3321,38 @@ public:
     static void ApplySvDisappear(netgame::PlayerNo player, const PlayerState* state); // 0x0068CEA8
 
     // the table entry of the current action (name is ours)
-    DECOMP_NOINLINE DECOMP_NOIPA inline const PlayerActionInfo* GetActionInfo() const; // 0x00764834
+    inline const PlayerActionInfo* GetActionInfo() const; // 0x00764834
     // s_CameraPosition after PlayerActionInfo::cameraPosition of the action (inline copy; name is ours)
-    DECOMP_NOINLINE inline nn::math::VEC3 GetCameraPosition() const; // 0x007644EC
+    inline nn::math::VEC3 GetCameraPosition() const; // 0x007644EC
     // the save number of the player is a valid one (inline copy; name is ours)
-    DECOMP_NOINLINE bool IsSaveValid() const; // (defined in dPlayerApi.cpp)
+    bool IsSaveValid() const; // (defined in dPlayerApi.cpp)
     // the position one unit in front of the house of the player (structure = its save number) on the ground; NULL
     // without a valid save or a placed house (inline copy; name is ours)
-    DECOMP_NOINLINE const nn::math::VEC3* GetHouseFrontPosition() const; // (defined in dPlayerApi.cpp)
+    const nn::math::VEC3* GetHouseFrontPosition() const; // (defined in dPlayerApi.cpp)
     // a player of another console whose action ended (ACTION_FLAG_UNKNOWN_3; the updates of the actions return then)
-    DECOMP_NOINLINE inline bool IsRemoteActionDone() const; // 0x0076484C
+    inline bool IsRemoteActionDone() const; // 0x0076484C
     // the offset of the player on a chair for chairDist (chairDist - 16, 0 when it is not positive; name is ours)
-    DECOMP_NOINLINE inline f32 CalcChairOffset(s32 chairDist) const; // 0x00764C38
+    inline f32 CalcChairOffset(s32 chairDist) const; // 0x00764C38
     // the tool in the hand (none while ACTION_FLAG_NEED_RETRIEVE_TOOL; most callers have the body inline) (name is ours)
-    DECOMP_NOINLINE inline const SvFgName* GetHeldTool(); // 0x00766E20
+    inline const SvFgName* GetHeldTool(); // 0x00766E20
     // the tool of the outfit of a player in the save data (SvPlayerOutfit::GetHeldItem; SvFgName::s_Empty without the
     // player; embedded by the original)
     static inline const SvFgName* GetNetPlayerTool(u8 playerNo);
     // the player sleeps (SLEEP, CHAIR_SLEEP_WAIT, CHAIR_SLEEP_2 or SWIM_SLEEP; name is ours)
-    DECOMP_NOINLINE inline bool IsSleeping() const; // 0x0076459C
+    inline bool IsSleeping() const; // 0x0076459C
     // ACTION_FLAG_UNKNOWN_17 or ACTION_FLAG_UNKNOWN_18 is set (meaning unknown; name after the address)
-    DECOMP_NOINLINE inline bool Func7636B4() const; // 0x007636B4
+    inline bool Func7636B4() const; // 0x007636B4
     // (inline functions of the original with a copy in the shared code; names are ours) an object is at the float of the
     // rod (ToolBank::m_FloatHandle; also without tool bank the handle is read)
-    DECOMP_NOINLINE inline bool IsFloatHooked(); // 0x007633F4
+    inline bool IsFloatHooked(); // 0x007633F4
     // the float is at the tip of the rod (ToolBank::FLOAT_STATE_HOLD; also without tool bank the state is read)
-    DECOMP_NOINLINE inline bool IsFloatHeld(); // 0x00764878
+    inline bool IsFloatHeld(); // 0x00764878
     // the position of the object at the float, without one the position of the player
-    DECOMP_NOINLINE inline nn::math::VEC3 GetFloatTargetPosition(); // 0x00764FCC
+    inline nn::math::VEC3 GetFloatTargetPosition(); // 0x00764FCC
     // the fish at the float is landed (AcFishFieldBase::Land; true without tool bank; name is ours)
-    DECOMP_NOINLINE inline bool TryLandFish(); // 0x00766B30
+    inline bool TryLandFish(); // 0x00766B30
     // the position of the effect bone of the tool (isFound: there is one; without the position of the right hand)
-    DECOMP_NOINLINE inline nn::math::VEC3 GetToolEffectPosition(bool* isFound); // 0x00763218
+    inline nn::math::VEC3 GetToolEffectPosition(bool* isFound); // 0x00763218
     // gives the model the outfit, hair and eyes of the appearance again (name is ours)
     void ApplyAppearance(); // 0x0067C728
     // the sound and the effect of the costume change of HALLOWEEN_CHANGE at the changed part of the body (name is ours)
@@ -3365,7 +3365,7 @@ public:
     static void SplashLandCallback(sead::ptcl::EmitterInstance* emitter, sead::ptcl::PtclInstance* ptcl); // 0x007CB784
 
     // the bits of the player state in m_ActionFlags (the names after libgarden, the others by their bit)
-    enum ActionFlag : u8
+    enum ActionFlag
     {
         ACTION_FLAG_NEED_PROCESS = 0,
         ACTION_FLAG_UNKNOWN_1 = 1, // UpdateDoorEnter: the animation is not started yet (cleared when it starts)
@@ -3487,7 +3487,7 @@ public:
         FrameLerp(); // 0x0033200C
         void Set(u16 frames, f32 from, f32 to); // 0x00331FF8
         // (inline copy in the shared code)
-        DECOMP_NOINLINE inline f32 GetValue() const; // 0x0072623C
+        inline f32 GetValue() const; // 0x0072623C
         void Step()
         {
             if (remaining != 0) {
@@ -3604,9 +3604,9 @@ public:
         static const u32 GROUP_1000 = 0x1000; // the swing bounces off (AXE_BOUNCE, SCOOP_HIT)
 
         ToolFunctor() : m_HitGroup(0), m_HitValue(0) {}
-        ~ToolFunctor() override; // 0x0064D9A4 slot 0x00
+        ~ToolFunctor(); // 0x0064D9A4 slot 0x00
         // 0x0064D9A0 (deleting dtor)
-        void Invoke(ObjcBody* body) override; // 0x0064D900 slot 0x08
+        void Invoke(ObjcBody* body); // 0x0064D900 slot 0x08
 
         u8 m_PlayerNo;   // 0x4 (bodies of group 1 with this value do not count)
         u32 m_HitGroup;  // 0x8 (0: no hit yet)
@@ -3925,13 +3925,13 @@ ASSERT_SIZE(AcPlayer, 0x1564);
 ASSERT_SIZE(AcPlayer::SlingshotShot, 0x8C);
 ASSERT_SIZE(AcPlayer::StampEntry, 0x14);
 
-DECOMP_NOIPA inline bool AcPlayer::IsSleeping() const
+inline bool AcPlayer::IsSleeping() const
 {
     return m_CurrentAction == PlayerAction::SLEEP || m_CurrentAction == PlayerAction::CHAIR_SLEEP_WAIT ||
            m_CurrentAction == PlayerAction::CHAIR_SLEEP_2 || m_CurrentAction == PlayerAction::SWIM_SLEEP;
 }
 
-DECOMP_NOIPA inline bool AcPlayer::Func7636B4() const
+inline bool AcPlayer::Func7636B4() const
 {
     return m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_17) || m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_18);
 }
@@ -3962,7 +3962,7 @@ inline math::Angle16 AcPlayer::GetSlingshotAim(nn::math::VEC3* start) const
         if (target == NULL) {
             continue;
         }
-        if (!(SLINGSHOT_TARGET_WIDTH > __builtin_fabsf(target->x - start->x))) {
+        if (!(SLINGSHOT_TARGET_WIDTH > __fabsf(target->x - start->x))) {
             continue;
         }
         if (target->z > start->z + SLINGSHOT_SHOT_RADIUS) {

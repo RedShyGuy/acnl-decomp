@@ -1,6 +1,6 @@
 #include "nw/lyt/internal/internal_Api.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "nn/gx/gx_Api.h"
 #include "nw/lyt/internal/lyt_GlConstants.h"
@@ -22,7 +22,7 @@ bool EqualsResName(const char* name1, const char* name2)
 }
 
 // 0x004BEF48 | nintendogs:bytes [tier A]
-DECOMP_NOINLINE bool EqualsMaterialName(const char* name1, const char* name2)
+bool EqualsMaterialName(const char* name1, const char* name2)
 {
     return std::strncmp(name1, name2, res::MATERIAL_NAME_LENGTH) == 0;
 }
@@ -34,7 +34,7 @@ void UnbindAnimationLink(AnimationList* pAnimList, AnimTransform* pAnimTrans)
     while (it != pAnimList->end()) {
         AnimationLink* pLink = AnimationList::GetPointerFromNode(it.GetNode());
         ++it;
-        if (pAnimTrans == nullptr || pLink->m_pAnimTransform == pAnimTrans) {
+        if (pAnimTrans == NULL || pLink->m_pAnimTransform == pAnimTrans) {
             pAnimList->erase(ut::internal::LinkListImpl::iterator(&pLink->m_Link));
             pLink->Reset();
         }
@@ -50,7 +50,7 @@ AnimationLink* FindAnimationLink(AnimationList* pAnimList, AnimTransform* pAnimT
             return pLink;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x004BEF08 (name is ours)
@@ -62,7 +62,7 @@ AnimationLink* FindAnimationLink(AnimationList* pAnimList, const AnimResource& a
             return pLink;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x004BF394 (name is ours)
@@ -74,17 +74,17 @@ void DrawQuad(const DrawInfo& drawInfo, const nn::math::VEC2& basePt, const Size
         graphicsResource.SetupVertexAttrib();
     }
 
-    if (vtxColors != nullptr) {
+    if (vtxColors != NULL) {
         const GLint loc = graphicsResource.GetUniformLocation(GraphicsResource::UNIFORM_VERTEXCOLOR);
         for (int i = 0; i < 4; ++i) {
             glUniform4f(loc + i, vtxColors[i].r, vtxColors[i].g, vtxColors[i].b, vtxColors[i].a);
         }
     }
 
-    if (texCoordNum != 0 && texCoords != nullptr) {
+    if (texCoordNum != 0 && texCoords != NULL) {
         for (int i = 0; i < GraphicsResource::VERTEX_TEXCOORD_MAX; ++i) {
             const int src = graphicsResource.m_VertexTexCoordSrc[i];
-            if (src >= 0 && texCoords != nullptr && src < texCoordNum) {
+            if (src >= 0 && texCoords != NULL && src < texCoordNum) {
                 const GLint loc = graphicsResource.GetUniformLocation(GraphicsResource::UNIFORM_VERTEXTEXCOORD0 + i);
                 const nn::math::VEC2* coords = texCoords[src];
                 for (int j = 0; j < 4; ++j) {
@@ -169,10 +169,10 @@ AnimTransform* nw::lyt::internal::AnimPaneTree::Bind(Layout* pLayout, Pane* pTar
     AnimTransformBasic* pAnimTrans = static_cast<AnimTransformBasic*>(pLayout->CreateAnimTransform());
     pAnimTrans->SetResource(m_AnimRes.GetResourceBlock(), pResAccessor, m_LinkNum);
 
-    AnimationLink* pCrAnimLink = nullptr;
+    AnimationLink* pCrAnimLink = NULL;
     if (m_AnimPaneIdx != 0xFFFF) {
         pCrAnimLink = pAnimTrans->FindUnbindLink(pCrAnimLink);
-        if (pCrAnimLink != nullptr) {
+        if (pCrAnimLink != NULL) {
             pCrAnimLink->Set(pAnimTrans, m_AnimPaneIdx, true);
             pTargetPane->AddAnimationLink(pCrAnimLink);
             ++pCrAnimLink;
@@ -187,7 +187,7 @@ AnimTransform* nw::lyt::internal::AnimPaneTree::Bind(Layout* pLayout, Pane* pTar
         if (m_AnimMatIdxs[i] != 0xFFFF) {
             Material* pMaterial = pTargetPane->GetMaterial(i);
             pCrAnimLink = pAnimTrans->FindUnbindLink(pCrAnimLink);
-            if (pCrAnimLink != nullptr) {
+            if (pCrAnimLink != NULL) {
                 pCrAnimLink->Set(pAnimTrans, m_AnimMatIdxs[i], true);
                 pMaterial->AddAnimationLink(pCrAnimLink);
                 ++pCrAnimLink;

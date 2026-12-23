@@ -34,8 +34,8 @@ nw::ut::internal::LinkListImpl::iterator nw::ut::internal::LinkListImpl::erase(n
         pNext->m_pPrev = pPrev;
         pPrev->m_pNext = pNext;
         m_Count--;
-        pNode->m_pNext = nullptr;
-        pNode->m_pPrev = nullptr;
+        pNode->m_pNext = NULL;
+        pNode->m_pPrev = NULL;
         pNode = pNext;
     }
     return last;
@@ -49,8 +49,8 @@ nw::ut::internal::LinkListImpl::iterator nw::ut::internal::LinkListImpl::erase(n
     pNext->m_pPrev = pPrev;
     pPrev->m_pNext = pNext;
     m_Count--;
-    pNode->m_pNext = nullptr;
-    pNode->m_pPrev = nullptr;
+    pNode->m_pNext = NULL;
+    pNode->m_pPrev = NULL;
     return iterator(pNext);
 }
 

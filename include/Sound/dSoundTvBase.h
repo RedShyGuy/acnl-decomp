@@ -40,10 +40,10 @@ public:
         PROGRAM_LOUD_B = 0x10E,
     };
 
-    DECOMP_NOINLINE SoundTvBase(); // 0x001DBB70
+    SoundTvBase(); // 0x001DBB70
     // 0x001DBC0C
     // 0x001DBBF8 (deleting dtor)
-    DECOMP_NOINLINE virtual ~SoundTvBase();
+    virtual ~SoundTvBase();
     // starts the object (the programs set their sound data first)
     virtual void Start(); // 0x001DB544 slot 0x08
     // the sound data is loaded

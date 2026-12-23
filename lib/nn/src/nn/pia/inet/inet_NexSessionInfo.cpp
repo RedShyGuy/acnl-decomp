@@ -39,42 +39,6 @@ nn::pia::inet::NexSessionInfo::~NexSessionInfo()
     // empty (in the original too)
 }
 
-// 0x0072EFF4
-u32 nn::pia::inet::NexSessionInfo::vf_0x08() const
-{
-    return m_Unknown0x4;
-}
-
-// 0x0072F038
-u32 nn::pia::inet::NexSessionInfo::vf_0x0C() const
-{
-    return m_Unknown0x8;
-}
-
-// 0x0072F0D0
-u32 nn::pia::inet::NexSessionInfo::vf_0x10() const
-{
-    return m_Unknown0xC;
-}
-
-// 0x0072F0B0
-u32 nn::pia::inet::NexSessionInfo::vf_0x14() const
-{
-    return m_Unknown0x10;
-}
-
-// 0x0072F0A8
-u32 nn::pia::inet::NexSessionInfo::vf_0x18() const
-{
-    return m_Unknown0x14;
-}
-
-// 0x0072F0F0
-bool nn::pia::inet::NexSessionInfo::vf_0x1C() const
-{
-    return m_Unknown0x18;
-}
-
 // 0x003E6F18 (name is ours)
 void nn::pia::inet::NexSessionInfo::Clear()
 {
@@ -114,80 +78,6 @@ nn::Result nn::pia::inet::NexSessionInfo::vf_0x28(void* pBuffer, unsigned int si
     }
     memcpy(pBuffer, m_Data, size);
     return nn::Result();
-}
-
-// 0x0072F0C8
-u32 nn::pia::inet::NexSessionInfo::vf_0x2C() const
-{
-    return m_DataSize;
-}
-
-// 0x0072EFFC
-nn::Result nn::pia::inet::NexSessionInfo::vf_0x30(u32* pValue, unsigned int index) const
-{
-    if (!common::IsValidPointer(pValue) || index >= ATTRIBUTE_NUM) {
-        return common::RESULT_INVALID_ARGUMENT;
-    }
-    *pValue = m_Attributes[index];
-    return nn::Result();
-}
-
-// 0x0072F040
-nn::Result nn::pia::inet::NexSessionInfo::vf_0x34(u16* pBuffer, unsigned int size) const
-{
-    if (!common::IsValidPointer(pBuffer) || size < m_StringLength) {
-        return common::RESULT_INVALID_ARGUMENT;
-    }
-    memcpy(pBuffer, m_String, size);
-    return nn::Result();
-}
-
-// 0x0072F098
-u32 nn::pia::inet::NexSessionInfo::vf_0x38() const
-{
-    return m_StringLength;
-}
-
-// 0x0072F0D8
-bool nn::pia::inet::NexSessionInfo::vf_0x3C() const
-{
-    return m_Unknown0x440;
-}
-
-// 0x0072F0E4
-bool nn::pia::inet::NexSessionInfo::vf_0x40() const
-{
-    return m_Unknown0x441;
-}
-
-// 0x0072F088
-u8 nn::pia::inet::NexSessionInfo::vf_0x44() const
-{
-    return m_Unknown0x442;
-}
-
-// 0x0072F0A0
-u32 nn::pia::inet::NexSessionInfo::vf_0x48() const
-{
-    return m_Unknown0x444;
-}
-
-// 0x0072F0B8
-u32 nn::pia::inet::NexSessionInfo::vf_0x4C() const
-{
-    return m_Unknown0x448;
-}
-
-// 0x0072F0C0
-u8 nn::pia::inet::NexSessionInfo::vf_0x50() const
-{
-    return m_Unknown0x44C;
-}
-
-// 0x0072F090
-const nn::pia::common::DateTime* nn::pia::inet::NexSessionInfo::vf_0x54() const
-{
-    return &m_DateTime;
 }
 
 // 0x003E6E24 (name is ours)

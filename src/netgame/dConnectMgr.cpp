@@ -27,7 +27,7 @@ enum BestFriendStep
     STEP_ABORT_LOGIN,
 };
 
-DECOMP_ALWAYS_INLINE ConnectMgr::Connection GetConnection(u8 cmd)
+inline ConnectMgr::Connection GetConnection(u8 cmd)
 {
     for (s32 i = 0; i < ConnectMgr::CONNECTION_NONE; i++) {
         if ((cmd & (1 << i)) != 0) {
@@ -37,7 +37,7 @@ DECOMP_ALWAYS_INLINE ConnectMgr::Connection GetConnection(u8 cmd)
     return ConnectMgr::CONNECTION_NONE;
 }
 
-DECOMP_ALWAYS_INLINE bool IsReady(ConnectMgr::Connection connection)
+inline bool IsReady(ConnectMgr::Connection connection)
 {
     if (connection == ConnectMgr::CONNECTION_BEST_FRIEND) {
         return true;
@@ -50,7 +50,7 @@ DECOMP_ALWAYS_INLINE bool IsReady(ConnectMgr::Connection connection)
 }
 } // namespace
 
-DECOMP_ALWAYS_INLINE void netgame::ConnectMgr::EraseCmd(s32 index)
+inline void netgame::ConnectMgr::EraseCmd(s32 index)
 {
     if (index < CMD_QUEUE_SIZE) {
         for (s32 i = index; i < CMD_QUEUE_SIZE - 1; i++) {
@@ -60,7 +60,7 @@ DECOMP_ALWAYS_INLINE void netgame::ConnectMgr::EraseCmd(s32 index)
     }
 }
 
-DECOMP_ALWAYS_INLINE void netgame::ConnectMgr::EraseBestFriendDisconnect()
+inline void netgame::ConnectMgr::EraseBestFriendDisconnect()
 {
     for (s32 i = 0; i < CMD_QUEUE_SIZE; i++) {
         if (m_CmdQueue[i] == (BIT_BEST_FRIEND | CMD_DISCONNECT)) {
@@ -70,7 +70,7 @@ DECOMP_ALWAYS_INLINE void netgame::ConnectMgr::EraseBestFriendDisconnect()
     }
 }
 
-DECOMP_ALWAYS_INLINE void netgame::ConnectMgr::FinishCmd()
+inline void netgame::ConnectMgr::FinishCmd()
 {
     m_CurrentCmd = 0;
     m_Step = 0;

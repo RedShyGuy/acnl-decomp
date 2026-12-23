@@ -22,10 +22,14 @@ class NexNatRelayInterface : public ::nn::nex::NATRelayInterface
 {
 public:
     // (inline in the constructor of NexNatRelay)
-    NexNatRelayInterface() : m_pRelayClient(nullptr), m_pNatRelay(nullptr), m_pCallContext(nullptr) {}
+    NexNatRelayInterface() : m_pRelayClient(NULL), m_pNatRelay(NULL), m_pCallContext(NULL) {}
     // (armlink placed it in front of the destructor of the base)
-    virtual ~NexNatRelayInterface(); // 0x003873B8 slot 0x00
+    // 0x003873B8 slot 0x00
     // 0x00401560 slot 0x04 (deleting dtor)
+    virtual ~NexNatRelayInterface()
+    {
+        // empty (in the original too)
+    }
     virtual void RegisterRelayClient(nn::nex::NATTraversalRelayClient* pClient); // 0x00401480 slot 0x08
     virtual void UnregisterRelayClient(); // 0x004014E0 slot 0x0C | slot vf_0x0C of nn::nex::NATRelayInterface
     virtual void vf_0x10(); // 0x00401438 slot 0x10

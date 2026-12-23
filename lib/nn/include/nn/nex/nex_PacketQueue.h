@@ -19,10 +19,10 @@ public:
 
     // (inline)
     PacketQueue() {}
-    virtual ~PacketQueue(); // 0x0035B610 slot 0x00
+    virtual ~PacketQueue() { Purge(); } // 0x0035B610 slot 0x00
     // 0x0035B5D0 slot 0x04 (deleting dtor)
     // (noinline: the destructor calls it)
-    DECOMP_NOINLINE virtual void Purge(); // 0x0035B408 slot 0x08 | mk7dlp:bytes
+    virtual void Purge(); // 0x0035B408 slot 0x08 | mk7dlp:bytes
     // appends a packet that is in no queue (setTime: the time of the queuing becomes the time of
     // the packet)
     virtual void Queue(nn::nex::Packet* pPacket, bool setTime); // 0x0035B454 slot 0x0C | slot vf_0x0C of nn::nex::PacketQueue

@@ -25,10 +25,10 @@ public:
     NpcSpTalkRecept(); // (placeholder for the derived classes that are not decompiled yet)
     virtual ~NpcSpTalkRecept(); // 0x0029E750 slot 0x00
     // 0x0029E740 slot 0x04 (deleting dtor)
-    u8 GetVoice() override; // 0x0071C8E0 slot 0x118
-    s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node) override; // 0x0029DF1C slot 0x11C
-    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node) override; // 0x0029DFEC slot 0x120
-    bool GetName(script::WordFix<9>* name, u8* mode) override; // 0x0071C78C slot 0x138
+    u8 GetVoice(); // 0x0071C8E0 slot 0x118
+    s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node); // 0x0029DF1C slot 0x11C
+    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node); // 0x0029DFEC slot 0x120
+    bool GetName(script::WordFix<9>* name, u8* mode); // 0x0071C78C slot 0x138
     // the event 7 with its two parameters; script::IFlowRecept::Result
     virtual s32 vf_0x140(u16 param0, u16 param1); // 0x0029E6B8 slot 0x140
     // the branches 96 to 105 with the parameter of the node; script::IFlowRecept::Result

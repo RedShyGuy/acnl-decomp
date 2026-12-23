@@ -41,7 +41,7 @@ public:
     }
 
     // (a nop that falls into the body 0x002445CC, which ModuleEventDemo calls)
-    void Update(CameraGame::Placement* placement) override; // 0x002445C8 slot 0x00
+    void Update(CameraGame::Placement* placement); // 0x002445C8 slot 0x00
 
     void ChangeState(s32 state); // 0x00244584
     // the actor, the setting, the shake offset and the first state

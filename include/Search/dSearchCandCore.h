@@ -34,7 +34,7 @@ public:
     s32 GetNth(s32 n) const; // 0x00719970
     s32 Pick(math::Random* random); // 0x007199C8
     // (a copy in the shared area) whether the index is still a candidate
-    DECOMP_NOINLINE bool IsSet(s32 index) const; // 0x00719A40
+    bool IsSet(s32 index) const; // 0x00719A40
 
     s32 m_Num;        // 0x04
     s32 m_WordNum;    // 0x08 the words of the bits

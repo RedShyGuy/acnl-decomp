@@ -5,7 +5,10 @@
 #include "nn/pia/common/common_CallContext.h"
 #include "nn/pia/common/common_CriticalSection.h"
 #include "nn/pia/common/common_RootObject.h"
+#include "nn/pia/local/local_LocalNetworkDescription.h"
+#include "nn/pia/local/local_LocalNetworkManager.h"
 #include "nn/pia/local/local_LocalNetworkTypes.h"
+#include "nn/pia/local/local_UdsNetworkSetting.h"
 
 namespace nn {
 namespace pia {
@@ -45,7 +48,7 @@ public:
     static const u32 SCAN_BUFFER_SIZE_MIN = 0x400;
 
     // the request of the own CallContext
-    enum AsyncType : u8
+    enum AsyncType
     {
         ASYNC_TYPE_NONE = 0,
         ASYNC_TYPE_CREATE_NETWORK = 1,
@@ -56,7 +59,7 @@ public:
     };
 
     // m_ParticipationState
-    enum ParticipationState : u8
+    enum ParticipationState
     {
         PARTICIPATION_STATE_NONE = 0,
         PARTICIPATION_STATE_ALLOWED = 1,
@@ -65,7 +68,7 @@ public:
     };
 
     // m_DisconnectReason
-    enum DisconnectReason : u8
+    enum DisconnectReason
     {
         DISCONNECT_REASON_NONE = 0,
         DISCONNECT_REASON_DESTROYED_BY_HOST = 4, // LocalDestroyNetworkMessage
@@ -74,7 +77,11 @@ public:
     LocalNetwork(); // 0x004164D0 | fefates:bytes [tier B]
     virtual ~LocalNetwork(); // 0x00416600 slot 0x00
     // 0x004165D8 slot 0x04 (deleting dtor)
-    virtual void vf_0x08(); // 0x00730034 slot 0x08
+    // 0x00730034 slot 0x08
+    virtual void vf_0x08()
+    {
+        // empty (in the original too)
+    }
 
     static nn::Result CreateInstance(); // 0x004152EC (name is ours, as LocalFacade's)
     static void DestroyInstance(); // 0x004157F8 | fefates:bytes [tier B]
@@ -131,10 +138,17 @@ public:
     nn::Result GetLinkLevel(u8* pLevel, u32 index); // 0x0072FC1C (name is ours)
     // the node of a station of the network (symbols.json: GetStationInfoList(LocalStationInfo*,
     // unsigned char, unsigned int) const; the parameters say otherwise)
-    nn::Result GetStationInfo(nn::pia::local::LocalStationInfo* pInfo, const nn::pia::common::StationAddress& address) const; // 0x0072FBEC
+    // 0x0072FBEC
+    nn::Result GetStationInfo(nn::pia::local::LocalStationInfo* pInfo, const nn::pia::common::StationAddress& address) const
+    {
+        if (!common::IsValidPointer(pInfo)) {
+            return common::RESULT_INVALID_ARGUMENT;
+        }
+        return m_pNetworkManager->GetStationInfo(pInfo, address);
+    }
     u32 GetSessionId() const; // 0x0072FBDC (name is ours)
-    u8 GetChannel() const; // 0x0072FCF0 (name is ours)
-    u32 CreateLocalCommunicationId(u32 uniqueId, bool isDemo) const; // 0x0072FF24 (name is ours)
+    u8 GetChannel() const { return m_pNetworkManager->GetChannel(); } // 0x0072FCF0 (name is ours)
+    u32 CreateLocalCommunicationId(u32 uniqueId, bool isDemo) const { return m_pNetworkManager->CreateLocalCommunicationId(uniqueId, isDemo); } // 0x0072FF24 (name is ours)
     u32 GetBeaconApplicationDataSizeMax() const; // 0x0072FFB8 (name is ours)
     u8 GetConnectedNodeNum() const; // 0x00730F68 (name is ours)
 

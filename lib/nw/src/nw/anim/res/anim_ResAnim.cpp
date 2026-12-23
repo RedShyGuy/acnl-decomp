@@ -2,7 +2,7 @@
 
 #include "nw/anim/res/anim_ResTextureAnim.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace nw {
 namespace anim {
@@ -11,8 +11,8 @@ namespace {
 // a self-relative offset copied to another place, still pointing to the same data
 inline void CopyOffset(s32* pDst, const s32* pSrc)
 {
-    const u8* p = *pSrc != 0 ? reinterpret_cast<const u8*>(pSrc) + *pSrc : nullptr;
-    *pDst = p != nullptr ? p - reinterpret_cast<const u8*>(pDst) : 0;
+    const u8* p = *pSrc != 0 ? reinterpret_cast<const u8*>(pSrc) + *pSrc : NULL;
+    *pDst = p != NULL ? p - reinterpret_cast<const u8*>(pDst) : 0;
 }
 } // namespace
 
@@ -75,7 +75,7 @@ nw::anim::res::ResAnim nw::anim::res::ResAnim::Clone(os::IAllocator* pAllocator,
         pMember->flags = pSourceMember->flags;
         pMember->path = pSourceMember->path;
         pMember->primitiveType = pSourceMember->primitiveType;
-        pNode->ofsData = pMember != nullptr ? reinterpret_cast<u8*>(pMember) - reinterpret_cast<u8*>(&pNode->ofsData) : 0;
+        pNode->ofsData = pMember != NULL ? reinterpret_cast<u8*>(pMember) - reinterpret_cast<u8*>(&pNode->ofsData) : 0;
     }
     pData->memberAnimDic.Set(pDic);
     return ResAnim(pData);
@@ -85,7 +85,7 @@ nw::anim::res::ResAnim nw::anim::res::ResAnim::Clone(os::IAllocator* pAllocator,
 void nw::anim::res::ResAnim::DestroyClone(os::IAllocator* pAllocator, const ResAnim& anim)
 {
     ResAnimData* pData = const_cast<ResAnimData*>(anim.ptr());
-    if (pData == nullptr) {
+    if (pData == NULL) {
         return;
     }
     for (int i = 0; i < pData->memberAnimCount; i++) {

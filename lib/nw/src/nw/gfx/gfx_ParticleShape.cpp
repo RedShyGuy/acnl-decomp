@@ -1,8 +1,9 @@
 #include "nw/gfx/gfx_ParticleShape.h"
 
-#include <cstring>
+#include <string.h>
 #include <new>
 
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/gx_Api.h"
 #include "nn/gxlow/CTR/CTR_Api.h"
@@ -15,13 +16,6 @@
 namespace nw {
 namespace gfx {
 namespace {
-// a PICA command header (3dbrew "GPU/Internal Registers"): register, byte mask, extra parameters,
-// consecutive registers (name is ours)
-constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0, bool isConsecutive = false)
-{
-    return reg | (mask << 16) | ((extraCount & 0xFF) << 20) | (isConsecutive ? 0x80000000 : 0);
-}
-
 // the GL enums used here (names after the OpenGL ES API)
 namespace gl {
 const u32 BYTE = 0x1400;
@@ -120,9 +114,9 @@ nw::gfx::ParticleShape::VertexAttribute* nw::gfx::ParticleShape::AddVertexParam(
     m_Attributes[m_AttributeCount].dimension = dimension;
     m_Attributes[m_AttributeCount].isStream = false;
     m_Attributes[m_AttributeCount].pBuffers[0] = pBuffer;
-    m_Attributes[m_AttributeCount].pBuffers[1] = nullptr;
-    m_Attributes[m_AttributeCount].pCommandValues[0] = nullptr;
-    m_Attributes[m_AttributeCount].pCommandValues[1] = nullptr;
+    m_Attributes[m_AttributeCount].pBuffers[1] = NULL;
+    m_Attributes[m_AttributeCount].pCommandValues[0] = NULL;
+    m_Attributes[m_AttributeCount].pCommandValues[1] = NULL;
     ++m_AttributeCount;
     return &m_Attributes[m_AttributeCount - 1];
 }
@@ -143,8 +137,8 @@ nw::gfx::ParticleShape::VertexAttribute* nw::gfx::ParticleShape::AddVertexStream
     m_Attributes[m_AttributeCount].isStream = true;
     m_Attributes[m_AttributeCount].pBuffers[0] = pFront;
     m_Attributes[m_AttributeCount].pBuffers[1] = pBack;
-    m_Attributes[m_AttributeCount].pCommandValues[0] = nullptr;
-    m_Attributes[m_AttributeCount].pCommandValues[1] = nullptr;
+    m_Attributes[m_AttributeCount].pCommandValues[0] = NULL;
+    m_Attributes[m_AttributeCount].pCommandValues[1] = NULL;
     ++m_AttributeCount;
     return &m_Attributes[m_AttributeCount - 1];
 }
@@ -166,15 +160,15 @@ void nw::gfx::ParticleShape::CreateCommandCache(ParticleSet* pParticleSet)
         u32* pCommand = m_pActivateCommands[side];
         const int attributeCount = m_AttributeCount;
         pCommand[0] = 0xA0000000 | (attributeCount - 1);
-        pCommand[1] = Header(REG_VSH_INPUTBUFFER_CONFIG, 0xB);
+        pCommand[1] = PICA_COMMAND_HEADER_MASK(REG_VSH_INPUTBUFFER_CONFIG, 0xB);
         pCommand[2] = attributeCount - 1;
-        pCommand[3] = Header(REG_VSH_NUM_ATTR, 0x1);
+        pCommand[3] = PICA_COMMAND_HEADER_MASK(REG_VSH_NUM_ATTR, 0x1);
         pCommand[4] = 0;
-        pCommand[5] = Header(REG_VSH_ATTRIBUTES_PERMUTATION_LOW, 0xF, 1, true);
+        pCommand[5] = PICA_COMMAND_HEADER_SEQUENCE(REG_VSH_ATTRIBUTES_PERMUTATION_LOW, 0xF, 1);
         pCommand[6] = 0;
         pCommand[7] = 0;
         pCommand[8] = vramA >> 3;
-        pCommand[9] = Header(REG_ATTRIBBUFFERS_LOC, 0xF, 3 * attributeCount + 2, true);
+        pCommand[9] = PICA_COMMAND_HEADER_SEQUENCE(REG_ATTRIBBUFFERS_LOC, 0xF, 3 * attributeCount + 2);
         pCommand[10] = 0;
         pCommand[11] = (attributeCount - 1) << 28;
         u32* pPermutation = &pCommand[4]; // low and high with the header between them
@@ -220,7 +214,7 @@ void nw::gfx::ParticleShape::CreateCommandCache(ParticleSet* pParticleSet)
             }
             vertexAttribute.pCommandValues[side] = &pCommand[index + 2];
             pCommand[index] = attribute;
-            pCommand[index + 1] = Header(REG_FIXEDATTRIB_INDEX, 0xF, 3, true);
+            pCommand[index + 1] = PICA_COMMAND_HEADER_SEQUENCE(REG_FIXEDATTRIB_INDEX, 0xF, 3);
             pCommand[index + 2] = (values[3] << 8) | (values[2] >> 16);
             pCommand[index + 3] = (values[2] << 16) | (values[1] >> 8);
             pCommand[index + 4] = values[0] | (values[1] << 24);
@@ -230,7 +224,7 @@ void nw::gfx::ParticleShape::CreateCommandCache(ParticleSet* pParticleSet)
             index += 6;
         }
         pCommand[index] = 0x76543210;
-        pCommand[index + 1] = Header(REG_GSH_ATTRIBUTES_PERMUTATION_LOW, 0xF, 1, true);
+        pCommand[index + 1] = PICA_COMMAND_HEADER_SEQUENCE(REG_GSH_ATTRIBUTES_PERMUTATION_LOW, 0xF, 1);
         pCommand[index + 2] = 0xFEDCBA98;
         pCommand[index + 3] = 0;
         m_ActivateCommandSizes[side] = (index + 4) * sizeof(u32);
@@ -243,13 +237,13 @@ void nw::gfx::ParticleShape::CreateCommandCache(ParticleSet* pParticleSet)
     for (int i = 0; i < m_AttributeCount; ++i) {
         if (m_Attributes[i].isStream) {
             pCommand[index++] = 0;
-            pCommand[index++] = Header(static_cast<u16>(REG_ATTRIBBUFFER0_CONFIG2 + 3 * streamCount));
+            pCommand[index++] = PICA_COMMAND_HEADER(static_cast<u16>(REG_ATTRIBBUFFER0_CONFIG2 + 3 * streamCount));
             ++streamCount;
         }
     }
     for (int i = 0; i < streamCount; ++i) {
         pCommand[index] = i;
-        pCommand[index + 1] = Header(REG_FIXEDATTRIB_INDEX, 0xF, 3, true);
+        pCommand[index + 1] = PICA_COMMAND_HEADER_SEQUENCE(REG_FIXEDATTRIB_INDEX, 0xF, 3);
         pCommand[index + 2] = 0;
         pCommand[index + 3] = 0;
         pCommand[index + 4] = 0;
@@ -265,35 +259,35 @@ void nw::gfx::ParticleShape::CreateCommandCache(ParticleSet* pParticleSet)
     const u32 bools = GetRenderStyleBools(pResource->renderStyle.To<res::ResParticleRenderStyleData>()->typeInfo);
     pCommand = m_pPrimitiveCommand;
     pCommand[0] = 0x7FFF0000 | (bools << 1);
-    pCommand[1] = Header(REG_VSH_BOOLUNIFORM, 0xF, 4, true);
+    pCommand[1] = PICA_COMMAND_HEADER_SEQUENCE(REG_VSH_BOOLUNIFORM, 0xF, 4);
     pCommand[2] = 0;
     pCommand[3] = 0;
     pCommand[4] = 0;
     pCommand[5] = 0;
     pCommand[6] = 0;
-    pCommand[7] = Header(REG_GEOSTAGE_CONFIG, 0x2);
+    pCommand[7] = PICA_COMMAND_HEADER_MASK(REG_GEOSTAGE_CONFIG, 0x2);
     pCommand[8] = 0;
-    pCommand[9] = Header(REG_GEOSTAGE_CONFIG2, 0x2);
+    pCommand[9] = PICA_COMMAND_HEADER_MASK(REG_GEOSTAGE_CONFIG2, 0x2);
     pCommand[10] = 0x300;
-    pCommand[11] = Header(REG_PRIMITIVE_CONFIG, 0x2);
+    pCommand[11] = PICA_COMMAND_HEADER_MASK(REG_PRIMITIVE_CONFIG, 0x2);
     pCommand[12] = 1;
-    pCommand[13] = Header(REG_RESTART_PRIMITIVE);
+    pCommand[13] = PICA_COMMAND_HEADER(REG_RESTART_PRIMITIVE);
     pCommand[14] = 0;
-    pCommand[15] = Header(REG_START_DRAW_FUNC0, 0x1);
+    pCommand[15] = PICA_COMMAND_HEADER_MASK(REG_START_DRAW_FUNC0, 0x1);
     pCommand[16] = 1;
-    pCommand[17] = Header(REG_DRAWELEMENTS);
+    pCommand[17] = PICA_COMMAND_HEADER(REG_DRAWELEMENTS);
     pCommand[18] = 1;
-    pCommand[19] = Header(REG_START_DRAW_FUNC0, 0x1);
+    pCommand[19] = PICA_COMMAND_HEADER_MASK(REG_START_DRAW_FUNC0, 0x1);
     pCommand[20] = 1;
-    pCommand[21] = Header(REG_VTX_FUNC);
+    pCommand[21] = PICA_COMMAND_HEADER(REG_VTX_FUNC);
     pCommand[22] = 0;
-    pCommand[23] = Header(REG_PRIMITIVE_CONFIG, 0x8);
+    pCommand[23] = PICA_COMMAND_HEADER_MASK(REG_PRIMITIVE_CONFIG, 0x8);
     pCommand[24] = 0;
-    pCommand[25] = Header(REG_PRIMITIVE_CONFIG, 0x8);
+    pCommand[25] = PICA_COMMAND_HEADER_MASK(REG_PRIMITIVE_CONFIG, 0x8);
     pCommand[26] = 1;
-    pCommand[27] = Header(REG_FRAMEBUFFER_FLUSH);
+    pCommand[27] = PICA_COMMAND_HEADER(REG_FRAMEBUFFER_FLUSH);
     pCommand[28] = 1;
-    pCommand[29] = Header(REG_FRAMEBUFFER_INVALIDATE);
+    pCommand[29] = PICA_COMMAND_HEADER(REG_FRAMEBUFFER_INVALIDATE);
     m_PrimitiveCommandSize = 30 * sizeof(u32);
 }
 
@@ -335,13 +329,13 @@ nw::gfx::ParticleShape* nw::gfx::ParticleShape::Create(res::ResSceneObject resOb
     const res::ResParticleShapeData* pResource = res::DynamicCastData<res::ResParticleShapeData>(resObject.ptr(), res::ResParticleShapeData::TYPE);
     const u32 bufferSize = GetIndexBufferSize(maxParticles);
     u8* pDeviceMemory = static_cast<u8*>(pDeviceAllocator->Alloc(ut::RoundUp(bufferSize, 32) + bufferSize, 32));
-    if (pDeviceMemory == nullptr) {
-        return nullptr;
+    if (pDeviceMemory == NULL) {
+        return NULL;
     }
     void* pMemory = pAllocator->Alloc(sizeof(ParticleShape), 32);
-    if (pMemory == nullptr) {
+    if (pMemory == NULL) {
         pDeviceAllocator->Free(pDeviceMemory);
-        return nullptr;
+        return NULL;
     }
     ParticleShape* pShape = new (pMemory) ParticleShape(pAllocator, res::ResSceneObject(pResource), maxParticles, pDeviceAllocator, pDeviceMemory);
 
@@ -368,20 +362,20 @@ nw::gfx::ParticleShape* nw::gfx::ParticleShape::Create(res::ResSceneObject resOb
 nw::gfx::ParticleShape::~ParticleShape()
 {
     m_pDeviceAllocator->Free(m_pDeviceMemory);
-    if (m_pActivateCommands[0] != nullptr) {
-        m_pActivateCommands[0] = nullptr;
+    if (m_pActivateCommands[0] != NULL) {
+        m_pActivateCommands[0] = NULL;
         m_ActivateCommandSizes[0] = 0;
     }
-    if (m_pActivateCommands[1] != nullptr) {
-        m_pActivateCommands[1] = nullptr;
+    if (m_pActivateCommands[1] != NULL) {
+        m_pActivateCommands[1] = NULL;
         m_ActivateCommandSizes[1] = 0;
     }
-    if (m_pDeactivateCommand != nullptr) {
-        m_pDeactivateCommand = nullptr;
+    if (m_pDeactivateCommand != NULL) {
+        m_pDeactivateCommand = NULL;
         m_DeactivateCommandSize = 0;
     }
-    if (m_pPrimitiveCommand != nullptr) {
-        m_pPrimitiveCommand = nullptr;
+    if (m_pPrimitiveCommand != NULL) {
+        m_pPrimitiveCommand = NULL;
         m_PrimitiveCommandSize = 0;
     }
 }

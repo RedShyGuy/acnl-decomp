@@ -17,23 +17,28 @@ class _DDL_DynamicGathering : public ::nn::nex::Gathering
 public:
     // (inline)
     _DDL_DynamicGathering() : m_StructureVersion(0) {}
-    virtual ~_DDL_DynamicGathering(); // 0x0039B6EC slot 0x00
+    // 0x0039B6B8 (deleting dtor)
+    virtual ~_DDL_DynamicGathering() {} // 0x0039B6EC slot 0x00
     // 0x0039B6B8 slot 0x04 | fefates:bytes (deleting dtor)
     virtual nn::nex::Gathering* Clone() const; // 0x0072CECC slot 0x08 | fefates:bytes
-    virtual nn::nex::String GetGatheringType() const; // 0x0072CE6C slot 0x0C | mk7dlp:bytes
-    virtual bool IsA(const nn::nex::String& typeName) const; // 0x0072CE98 slot 0x10
-    virtual bool IsAKindOf(const nn::nex::String& typeName) const; // 0x0072CF48 slot 0x14
+    virtual nn::nex::String GetGatheringType() const { return String(L"DynamicGathering"); } // 0x0072CE6C slot 0x0C | mk7dlp:bytes
+    virtual bool IsA(const nn::nex::String& typeName) const { return typeName.IsEqual(L"DynamicGathering"); } // 0x0072CE98 slot 0x10
+    // 0x0072CF48 slot 0x14
+    virtual bool IsAKindOf(const nn::nex::String& typeName) const
+    {
+        return typeName.IsEqual(L"DynamicGathering") || Gathering::IsAKindOf(typeName);
+    }
     virtual void StreamIn(nn::nex::Message* pMessage) const; // 0x003846C8 slot 0x18
     virtual void StreamOut(nn::nex::Message* pMessage); // 0x0039B66C slot 0x1C | fefates:bytes
 
     // (inline) the part of Gathering first
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DynamicGathering& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DynamicGathering& data)
     {
         _DDL_Gathering::Add(pMessage, data);
         _Type_buffertail::Add(pMessage, data.m_bufTail);
     }
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DynamicGathering* pData)
+    static inline void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DynamicGathering* pData)
     {
         _DDL_Gathering::Extract(pMessage, pData);
         if (pMessage->m_IsError) {

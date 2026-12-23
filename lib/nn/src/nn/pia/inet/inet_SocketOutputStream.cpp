@@ -31,7 +31,7 @@ nn::Result nn::pia::inet::SocketOutputStream::BroadcastOld(const nn::pia::common
     }
     SockAddrIn addresses[STATION_INDEX_MAX + 1];
     transport::Station* pLocalStation = transport::StationManager::s_pInstance->m_pLocalStation;
-    if (pLocalStation == nullptr) {
+    if (pLocalStation == NULL) {
         return nn::Result();
     }
     int num = GetDestinations(addresses, 0xFFFFFFFF, pLocalStation->m_StationIndex);
@@ -106,7 +106,7 @@ nn::Result nn::pia::inet::SocketOutputStream::Write(const nn::pia::common::Packe
     u32 bitmap = packet.m_DestinationBitmap;
     SockAddrIn addresses[STATION_INDEX_MAX + 1];
     transport::Station* pLocalStation = transport::StationManager::s_pInstance->m_pLocalStation;
-    if (pLocalStation == nullptr) {
+    if (pLocalStation == NULL) {
         return nn::Result();
     }
     int num = GetDestinations(addresses, bitmap, pLocalStation->m_StationIndex);
@@ -182,13 +182,6 @@ nn::pia::inet::SocketOutputStream::SocketOutputStream()
 nn::pia::inet::SocketOutputStream::~SocketOutputStream()
 {
     // empty (in the original too)
-}
-
-// 0x0072F158 slot 0x18
-// 0x007746E8 (thunk)
-bool nn::pia::inet::SocketOutputStream::IsBroadcast()
-{
-    return false;
 }
 
 // 0x0072F160 slot 0x14

@@ -63,7 +63,7 @@ bool nn::pia::session::ProcessDestroyMeshJob::Startup()
         pUpdateJob->Reset(false);
     }
     ProcessHostMigrationJob* pMigrationJob = Mesh::s_pInstance->m_pProcessHostMigrationJob;
-    if (pMigrationJob != nullptr && pMigrationJob->m_IsRunning) {
+    if (pMigrationJob != NULL && pMigrationJob->m_IsRunning) {
         pMigrationJob->Cleanup();
         pMigrationJob->Reset(false);
     }
@@ -97,12 +97,6 @@ nn::pia::session::ProcessDestroyMeshJob::ProcessDestroyMeshJob() : m_Deadline(),
 // 0x0043F844
 // 0x0043F834 (deleting dtor)
 nn::pia::session::ProcessDestroyMeshJob::~ProcessDestroyMeshJob()
-{
-    // empty (in the original too)
-}
-
-// 0x00734058 slot 0x14
-void nn::pia::session::ProcessDestroyMeshJob::Trace(unsigned long long) const
 {
     // empty (in the original too)
 }

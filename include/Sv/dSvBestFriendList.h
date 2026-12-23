@@ -55,11 +55,11 @@ struct SvBestFriendList {
     bool Update(SvPlayer* player, const netgame::FriendId* id); // 0x002BEBC8
 
     // the checksum of the rest of the file (copies in the shared area; names are ours, isLogged is not used)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u32 CalcChecksum() const // 0x0071E12C
+    u32 CalcChecksum() const // 0x0071E12C
     {
         return SvCalcChecksum(&checksum + 1, sizeof(*this) - sizeof(checksum));
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsChecksumValid(bool isLogged) const // 0x0071E144
+    bool IsChecksumValid(bool isLogged) const // 0x0071E144
     {
         (void)isLogged;
         return checksum == SvCalcChecksum(&checksum + 1, sizeof(*this) - sizeof(checksum));

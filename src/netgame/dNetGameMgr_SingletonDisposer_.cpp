@@ -9,11 +9,11 @@ netgame::NetGameMgr::SingletonDisposer_* netgame::NetGameMgr::s_pSingletonDispos
 // 0x00618294 (name after sead)
 netgame::NetGameMgr* netgame::NetGameMgr::createInstance(sead::Heap* heap)
 {
-    if (s_pInstance == nullptr) {
+    if (s_pInstance == NULL) {
         u8* buffer = new (heap, 4) u8[sizeof(NetGameMgr)];
-        NetGameMgr* instance = nullptr;
-        if (buffer == nullptr) {
-            s_pSingletonDisposer = nullptr;
+        NetGameMgr* instance = NULL;
+        if (buffer == NULL) {
+            s_pSingletonDisposer = NULL;
         } else {
             s_pSingletonDisposer = new (buffer) SingletonDisposer_(heap);
             instance = new (buffer) NetGameMgr();
@@ -28,8 +28,8 @@ netgame::NetGameMgr* netgame::NetGameMgr::createInstance(sead::Heap* heap)
 netgame::NetGameMgr::SingletonDisposer_::~SingletonDisposer_()
 {
     if (this == s_pSingletonDisposer) {
-        s_pSingletonDisposer = nullptr;
+        s_pSingletonDisposer = NULL;
         s_pInstance->~NetGameMgr();
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
 }

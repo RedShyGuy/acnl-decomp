@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 
 #include "nn/gx/detail/gx_Context.h"
 #include "nw/gfx/res/gfx_ResPrimitiveSet.h"
@@ -18,19 +18,19 @@ void nw::gfx::res::ResPrimitiveSet::Cleanup()
         const u32 count = pPrimitive->indexStreams.count;
         for (u32 i = 0; i < count; ++i) {
             ResIndexStreamData* pStream = static_cast<ResIndexStreamData*>(pPrimitive->indexStreams.GetData(i));
-            if (pStream != nullptr && pStream->pCommand != nullptr) {
+            if (pStream != NULL && pStream->pCommand != NULL) {
                 pPrimitive->pAllocator->Free(pStream->pCommand);
-                pStream->pCommand = nullptr;
+                pStream->pCommand = NULL;
                 pStream->commandSize = 0;
             }
             if (pStream->locationArea != 0) {
-                nn::gx::detail::s_Allocator.m_pFree(pStream->locationArea, PURPOSE_VERTEX_BUFFER,
+                nn::gx::detail::s_pFree(pStream->locationArea, PURPOSE_VERTEX_BUFFER,
                                                     reinterpret_cast<GLuint>(pBufferObjects[i]), pStream->pLocationAddress);
-                pStream->pLocationAddress = nullptr;
+                pStream->pLocationAddress = NULL;
             }
         }
         std::memset(pBufferObjects, 0, count * sizeof(const void*));
-        pPrimitive->pAllocator = nullptr;
+        pPrimitive->pAllocator = NULL;
         pPrimitive->flags &= ~ResPrimitiveData::FLAG_DRAW_COMMAND_DONE;
     }
 }

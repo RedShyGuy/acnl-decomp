@@ -27,7 +27,7 @@ u32 nw::gfx::ParticleModel::Initialize(os::IAllocator* pAllocator)
         return result;
     }
     void* pBuffer = pAllocator->Alloc(m_MaxParticleSets * sizeof(ParticleSet*), 4);
-    if (pBuffer == nullptr) {
+    if (pBuffer == NULL) {
         result |= RESULT_FAILURE_MASK;
     }
     if (result & RESULT_FAILURE_MASK) {
@@ -39,14 +39,14 @@ u32 nw::gfx::ParticleModel::Initialize(os::IAllocator* pAllocator)
     }
     m_ParticleSets.Resize(m_MaxParticleSets);
     for (int i = 0; i < m_ParticleSets.size(); ++i) {
-        m_ParticleSets[i] = nullptr;
+        m_ParticleSets[i] = NULL;
     }
 
     if (m_MaxParticleSets == 0) {
         return result;
     }
     pBuffer = pAllocator->Alloc(m_MaxParticleSets * sizeof(ParticleShape*), 4);
-    if (pBuffer == nullptr) {
+    if (pBuffer == NULL) {
         result |= RESULT_FAILURE_MASK;
     }
     if (result & RESULT_FAILURE_MASK) {
@@ -58,7 +58,7 @@ u32 nw::gfx::ParticleModel::Initialize(os::IAllocator* pAllocator)
     }
     m_ParticleShapes.Resize(m_MaxParticleSets);
     for (int i = 0; i < m_ParticleShapes.size(); ++i) {
-        m_ParticleShapes[i] = nullptr;
+        m_ParticleShapes[i] = NULL;
     }
     return result;
 }
@@ -112,13 +112,13 @@ nw::gfx::ParticleModel* nw::gfx::ParticleModel::Create(SceneNode* pParent, res::
 {
     const res::ResParticleModelData* pResource = res::DynamicCastData<res::ResParticleModelData>(resObject.ptr(), res::ResParticleModelData::TYPE);
     void* pMemory = pAllocator->Alloc(sizeof(ParticleModel), 4);
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     ParticleModel* pModel = new (pMemory) ParticleModel(pAllocator, res::ResParticleModel(pResource), description);
     if (pModel->Initialize(pAllocator) & RESULT_FAILURE_MASK) {
         SafeDestroy(pModel);
-        return nullptr;
+        return NULL;
     }
 
     // a shape and a set per set of the resource, the sets children of the model
@@ -128,7 +128,7 @@ nw::gfx::ParticleModel* nw::gfx::ParticleModel::Create(SceneNode* pParent, res::
         res::ResSceneObject resShape(
             res::DynamicCastData<res::ResParticleShapeData>(res::ResModel(pResource).GetShape(i), res::ResParticleShapeData::TYPE));
         ParticleShape* pShape = ParticleShape::Create(resShape, resSet.GetCollection().ptr()->capacity, pAllocator, pDeviceAllocator);
-        if (pShape == nullptr) {
+        if (pShape == NULL) {
             isSuccess = false;
             break;
         }
@@ -137,7 +137,7 @@ nw::gfx::ParticleModel* nw::gfx::ParticleModel::Create(SceneNode* pParent, res::
             ++pModel->m_ParticleShapeCount;
         }
         ParticleSet* pSet = ParticleSet::Create(pModel, resSet, ParticleSet::Description(), pAllocator, pDeviceAllocator, pShape);
-        if (pSet == nullptr) {
+        if (pSet == NULL) {
             isSuccess = false;
             break;
         }
@@ -149,13 +149,13 @@ nw::gfx::ParticleModel* nw::gfx::ParticleModel::Create(SceneNode* pParent, res::
     if (!isSuccess) {
         for (u32 i = 0; i < pModel->m_MaxParticleSets; ++i) {
             SafeDestroy(pModel->m_ParticleSets[i]);
-            pModel->m_ParticleSets[i] = nullptr;
+            pModel->m_ParticleSets[i] = NULL;
         }
         SafeDestroy(pModel);
-        return nullptr;
+        return NULL;
     }
 
-    if (pParent != nullptr) {
+    if (pParent != NULL) {
         pParent->AttachChild(pModel);
     }
     return pModel;

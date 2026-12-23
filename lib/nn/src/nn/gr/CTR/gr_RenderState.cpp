@@ -1,18 +1,18 @@
 #include "nn/gr/CTR/gr_RenderState.h"
 #include "nn/gr/CTR/CTR_Api.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 
 namespace nn {
 namespace gr {
 namespace CTR {
-using detail::CommandHeader;
 namespace {
 inline u32* MakeFlushCommand(u32* command)
 {
     *command++ = 1;
-    *command++ = CommandHeader(0x111);
+    *command++ = PICA_COMMAND_HEADER(0x111);
     *command++ = 1;
-    *command++ = CommandHeader(0x110);
+    *command++ = PICA_COMMAND_HEADER(0x110);
     return command;
 }
 } // namespace
@@ -29,68 +29,11 @@ inline u32* nn::gr::CTR::RenderState::LogicOp::MakeCommand(u32* command) const
     if (m_IsEnable) {
         // color operation: logic op mode
         *command++ = 0xE40000;
-        *command++ = CommandHeader(0x100, 0x3);
+        *command++ = PICA_COMMAND_HEADER_MASK(0x100, 0x3);
         *command++ = 0x01010000;
-        *command++ = CommandHeader(0x101);
+        *command++ = PICA_COMMAND_HEADER(0x101);
         *command++ = m_Operation;
-        *command++ = CommandHeader(0x102);
-    }
-    return command;
-}
-
-// 0x00727074 | fefates:bytes [tier B]
-u32* nn::gr::CTR::RenderState::Culling::MakeCommand(u32* command, bool isUpdateFBAccess) const
-{
-    // 0 none, 1 and 2 cull one or the other winding
-    u32 mode = 0;
-    if (m_IsEnable) {
-        if ((m_FrontFace == 0 && m_CullFace == 0) || (m_FrontFace == 1 && m_CullFace == 1)) {
-            mode = 2;
-        } else {
-            mode = 1;
-        }
-    }
-    *command++ = mode;
-    *command++ = CommandHeader(0x40);
-    if (isUpdateFBAccess) {
-        return m_RenderState->m_FBAccess.MakeCommand(command, true);
-    }
-    return command;
-}
-
-// 0x007270F0 | fefates:bytes [tier B]
-u32* nn::gr::CTR::RenderState::AlphaTest::MakeCommand(u32* command, bool isUpdateFBAccess) const
-{
-    *command++ = (m_IsEnable ? 1 : 0) | (m_Func << 4) | (m_RefValue << 8);
-    *command++ = CommandHeader(0x104, 0x3);
-    if (isUpdateFBAccess) {
-        return m_RenderState->m_FBAccess.MakeCommand(command, true);
-    }
-    return command;
-}
-
-// 0x00726FE8 | fefates:bytes [tier B]
-u32* nn::gr::CTR::RenderState::StencilTest::MakeCommand(u32* command, bool isUpdateFBAccess) const
-{
-    *command++ = (m_IsEnable ? 1 : 0) | (m_Func << 4) | (m_WriteMask << 8) | (m_RefValue << 16) | (m_Mask << 24);
-    *command++ = CommandHeader(0x105);
-    *command++ = m_OpFail | (m_OpZFail << 4) | (m_OpZPass << 8);
-    *command++ = CommandHeader(0x106);
-    if (isUpdateFBAccess) {
-        return m_RenderState->m_FBAccess.MakeCommand(command, true);
-    }
-    return command;
-}
-
-// 0x00727148 | fefates:bytes [tier B]
-u32* nn::gr::CTR::RenderState::DepthTest::MakeCommand(u32* command, bool isUpdateFBAccess) const
-{
-    const u8 colorMask = m_RenderState->m_ColorMask;
-    *command++ = (m_IsEnable ? 1 : 0) | (m_Func << 4) | ((colorMask & 1) ? 0x100 : 0) | ((colorMask & 2) ? 0x200 : 0)
-        | ((colorMask & 4) ? 0x400 : 0) | ((colorMask & 8) ? 0x800 : 0) | (m_IsEnableWrite ? 0x1000 : 0);
-    *command++ = CommandHeader(0x107);
-    if (isUpdateFBAccess) {
-        return m_RenderState->m_FBAccess.MakeCommand(command, true);
+        *command++ = PICA_COMMAND_HEADER(0x102);
     }
     return command;
 }
@@ -117,21 +60,21 @@ u32* nn::gr::CTR::RenderState::WBuffer::MakeCommand(u32* command) const
 {
     if (m_WScale == 0.0f) {
         *command++ = 1;
-        *command++ = CommandHeader(0x6D);
+        *command++ = PICA_COMMAND_HEADER(0x6D);
         *command++ = Float32ToFloat24(m_DepthRangeNear - m_DepthRangeFar);
-        *command++ = CommandHeader(0x4D);
+        *command++ = PICA_COMMAND_HEADER(0x4D);
         f32 offset = m_DepthRangeNear;
         if (m_IsEnablePolygonOffset) {
             offset -= (m_DepthRangeNear - m_DepthRangeFar) * 128.0f * m_PolygonOffsetUnit
                 / static_cast<f32>((1 << m_DepthBufferBits) - 1);
         }
         *command++ = Float32ToFloat24(offset);
-        *command++ = CommandHeader(0x4E);
+        *command++ = PICA_COMMAND_HEADER(0x4E);
     } else {
         *command++ = 0;
-        *command++ = CommandHeader(0x6D);
+        *command++ = PICA_COMMAND_HEADER(0x6D);
         *command++ = Float32ToFloat24(-m_WScale);
-        *command++ = CommandHeader(0x4D);
+        *command++ = PICA_COMMAND_HEADER(0x4D);
         // the offset goes through a float variable (original behavior)
         f32 offset = 0.0f;
         if (m_IsEnablePolygonOffset) {
@@ -142,7 +85,7 @@ u32* nn::gr::CTR::RenderState::WBuffer::MakeCommand(u32* command) const
             }
         }
         *command++ = static_cast<u32>(offset);
-        *command++ = CommandHeader(0x4E);
+        *command++ = PICA_COMMAND_HEADER(0x4E);
     }
     return command;
 }
@@ -151,23 +94,23 @@ u32* nn::gr::CTR::RenderState::WBuffer::MakeCommand(u32* command) const
 u32* nn::gr::CTR::RenderState::MakeDisableCommand(u32* command, bool isFlush)
 {
     *command++ = 0;
-    *command++ = CommandHeader(0x40, 0x1);
+    *command++ = PICA_COMMAND_HEADER_MASK(0x40, 0x1);
     *command++ = 0xE40100;
-    *command++ = CommandHeader(0x100, 0x3);
+    *command++ = PICA_COMMAND_HEADER_MASK(0x100, 0x3);
     *command++ = 0x01010000;
-    *command++ = CommandHeader(0x101);
+    *command++ = PICA_COMMAND_HEADER(0x101);
     *command++ = 0;
-    *command++ = CommandHeader(0x104, 0x1);
+    *command++ = PICA_COMMAND_HEADER_MASK(0x104, 0x1);
     *command++ = 0;
-    *command++ = CommandHeader(0x105, 0x1);
+    *command++ = PICA_COMMAND_HEADER_MASK(0x105, 0x1);
     // depth test off, function 4, all colors written
     *command++ = 0xF40;
-    *command++ = CommandHeader(0x107);
+    *command++ = PICA_COMMAND_HEADER(0x107);
     if (isFlush) {
         command = MakeFlushCommand(command);
     }
     *command++ = 0xF;
-    *command++ = CommandHeader(0x112, 0x1, 3, true);
+    *command++ = PICA_COMMAND_HEADER_SEQUENCE(0x112, 0x1, 3);
     *command++ = 0xF;
     *command++ = 0;
     *command++ = 0;

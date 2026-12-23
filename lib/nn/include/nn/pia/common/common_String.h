@@ -19,7 +19,11 @@ public:
     String() { m_Buffer[0] = '\0'; }
     String(const char* str); // 0x004293C0 | fefates:bytes [tier B]
 
-    virtual void Trace(u64 flag) const; // 0x007333D4 slot 0x00 (name after StepSequenceJob::Trace)
+    // 0x007333D4 slot 0x00 (name after StepSequenceJob::Trace)
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     // vsnprintf into the buffer; the length, at most BUFFER_SIZE - 1
     int Format(const char* format, ...); // 0x00429388 | fefates:bytes [tier B]

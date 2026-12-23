@@ -22,10 +22,10 @@ public:
     static const u32 MAX_RECENT_EVENTS = 5;
 
     // pOriginal: the manager it is a copy of (Clone)
-    explicit NotificationEventManager(nn::nex::NotificationEventManager* pOriginal = nullptr); // 0x003B5244 | fefates:bytes [tier B]
+    explicit NotificationEventManager(nn::nex::NotificationEventManager* pOriginal = NULL); // 0x003B5244 | fefates:bytes [tier B]
     virtual ~NotificationEventManager(); // 0x003B5438 slot 0x00 | fefates:bytes
     // 0x003B5428 slot 0x04 (deleting dtor)
-    virtual nn::nex::Protocol* Clone(); // 0x0072D548 slot 0x4C
+    virtual nn::nex::Protocol* Clone() { return new NotificationEventManager(this); } // 0x0072D548 slot 0x4C
     virtual void ProcessNotificationEvent(const nn::nex::NotificationEvent& event); // 0x003B4EA4 slot 0x5C
     // the event for the principal and connection goes to the handlers
     virtual void ProcessNotificationEvent(unsigned int principalId, unsigned int connectionId, const nn::nex::NotificationEvent& event); // 0x003B4EA8 slot 0x60
@@ -36,7 +36,7 @@ public:
     bool RegisterEventHandler(nn::nex::NotificationEventHandler* pHandler); // 0x003B4F88
     bool UnregisterEventHandler(nn::nex::NotificationEventHandler* pHandler); // 0x003B5178
 
-    std::set<NotificationEventHandler*> m_Handlers; // 0x40
+    qSet<NotificationEventHandler*> m_Handlers; // 0x40
     NotificationEventManager* m_pOriginal;          // 0x5C
     qList<NotificationEvent> m_RecentEvents;        // 0x60
     u32 m_PrincipalId;                              // 0x78

@@ -13,7 +13,7 @@ class VoiceImpl;
 class Voice
 {
 public:
-    enum State : u8
+    enum State
     {
         STATE_PLAY = 0,
         STATE_STOP = 1,

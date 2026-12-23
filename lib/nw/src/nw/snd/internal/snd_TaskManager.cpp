@@ -41,13 +41,13 @@ void nw::snd::internal::TaskManager::ExecuteTask()
     {
         nn::os::CriticalSection::ScopedLock lock(m_CriticalSection);
         pTask = GetNextTask(PRIORITY_HIGH, true);
-        if (pTask == nullptr) {
+        if (pTask == NULL) {
             pTask = GetNextTask(PRIORITY_MIDDLE, true);
         }
-        if (pTask == nullptr) {
+        if (pTask == NULL) {
             pTask = GetNextTask(PRIORITY_LOW, true);
         }
-        if (pTask == nullptr) {
+        if (pTask == NULL) {
             return;
         }
     }
@@ -55,7 +55,7 @@ void nw::snd::internal::TaskManager::ExecuteTask()
     pTask->Execute();
     pTask->m_Status = Task::STATUS_DONE;
     pTask->m_Event.Signal();
-    m_pCurrentTask = nullptr;
+    m_pCurrentTask = NULL;
 }
 
 // 0x004C698C | nintendogs:callgraph [tier A]
@@ -72,7 +72,7 @@ nw::snd::internal::Task* nw::snd::internal::TaskManager::GetNextTask(TaskPriorit
     nn::os::CriticalSection::ScopedLock lock(m_CriticalSection);
     TaskList& list = m_TaskLists[priority];
     if (list.empty()) {
-        return nullptr;
+        return NULL;
     }
     Task* pTask = TaskList::GetPointerFromNode(list.begin().GetNode());
     if (isRemove) {
@@ -104,8 +104,8 @@ void nw::snd::internal::TaskManager::RemoveTaskById(u32 id)
 void nw::snd::internal::TaskManager::WaitTask()
 {
     m_IsCancelWaitTask = false;
-    while (GetNextTask(PRIORITY_HIGH, false) == nullptr && GetNextTask(PRIORITY_MIDDLE, false) == nullptr &&
-           GetNextTask(PRIORITY_LOW, false) == nullptr && !m_IsCancelWaitTask) {
+    while (GetNextTask(PRIORITY_HIGH, false) == NULL && GetNextTask(PRIORITY_MIDDLE, false) == NULL &&
+           GetNextTask(PRIORITY_LOW, false) == NULL && !m_IsCancelWaitTask) {
         if (m_Queue.Dequeue() == 0) {
             return;
         }

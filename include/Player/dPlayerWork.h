@@ -138,9 +138,9 @@ struct PlayerStageWork
     };
 
     // (the original constructs the buffers and the list, then resets all)
-    DECOMP_ALWAYS_INLINE PlayerStageWork() { Reset(); }
+    inline PlayerStageWork() { Reset(); }
 
-    DECOMP_NOINLINE void Reset(); // 0x005C9B60
+    void Reset(); // 0x005C9B60
 
     // (inline) one of the unit marks is set
     bool IsAnyUnitMarkSet() const { return (unitMarks[0].isSet | unitMarks[1].isSet | unitMarks[2].isSet) != 0; }
@@ -182,9 +182,9 @@ ASSERT_SIZE(PlayerWorkOutfit, 0x22);
 struct PlayerOwnWork
 {
     // (inline in PlayerWork)
-    DECOMP_ALWAYS_INLINE PlayerOwnWork() : unk_0x18(27000), savedStateFlags2(0) { Reset(); }
+    inline PlayerOwnWork() : unk_0x18(27000), savedStateFlags2(0) { Reset(); }
 
-    DECOMP_NOINLINE void Reset(); // 0x005C0424
+    void Reset(); // 0x005C0424
 
     // an announcement for the own player (started by AcPlayer::UpdateDoorExit with bit 0 of PlayerWork::unkFlags)
     PlayerAnnouncement announcement;      // 0x000
@@ -278,4 +278,4 @@ void PlayerResetAll(); // 0x005C06A4
 // resets the flags of unkFlags, the work of the own player and of the stage (from a Thumb veneer)
 void PlayerResetOwnWork(); // 0x005C0640
 // resets the work of the stage (at the start of each stage)
-DECOMP_NOINLINE void PlayerResetStageWork(); // 0x005C0664
+void PlayerResetStageWork(); // 0x005C0664

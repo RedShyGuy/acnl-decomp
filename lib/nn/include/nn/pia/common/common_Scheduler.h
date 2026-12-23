@@ -31,7 +31,11 @@ public:
     }
     // (inline in DestroyInstance)
     ~Scheduler() { delete m_pBackgroundScheduler; }
-    virtual void Trace(u64 flag) const; // 0x0073357C slot 0x00 (name after StepSequenceJob::Trace)
+    // 0x0073357C slot 0x00 (name after StepSequenceJob::Trace)
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     static Scheduler* GetInstance() { return s_pInstance; }
 

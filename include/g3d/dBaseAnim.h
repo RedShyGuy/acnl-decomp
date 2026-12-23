@@ -30,8 +30,8 @@ public:
     BaseAnim() : m_pAnimObject(NULL) {}
     virtual ~BaseAnim(); // 0x004F2DCC slot 0x00
     // 0x004F2DAC (deleting dtor)
-    nw::gfx::BaseAnimEvaluator* GetEvaluator() override; // 0x004F2CB8 slot 0x08
-    DECOMP_EMIT_COPY virtual nw::gfx::BaseAnimEvaluator* GetAnimObject() { return m_pAnimObject; } // 0x007474F8 slot 0x0C
+    nw::gfx::BaseAnimEvaluator* GetEvaluator(); // 0x004F2CB8 slot 0x08
+    virtual nw::gfx::BaseAnimEvaluator* GetAnimObject() { return m_pAnimObject; } // 0x007474F8 slot 0x0C
     // another animation for the evaluator (bound again)
     virtual void ChangeAnim(nw::anim::res::ResAnim anim); // 0x004F2D2C slot 0x10
     // destroys the evaluator and the heap
@@ -42,12 +42,12 @@ public:
     virtual bool Bind() = 0; // slot 0x1C
 
     // (inline; a copy for the game)
-    DECOMP_EMIT_COPY ssys::ma::HeapAllocator* GetHeapAllocator() { return &m_HeapAllocator; } // 0x00746E84
+    ssys::ma::HeapAllocator* GetHeapAllocator() { return &m_HeapAllocator; } // 0x00746E84
     // (inline; a copy for the game) the end frame of the evaluator
-    DECOMP_EMIT_COPY DECOMP_NOINLINE f32 GetEndFrame() { return GetAnimObject()->m_AnimFrameController.m_EndFrame; } // 0x00746D70
+    f32 GetEndFrame() { return GetAnimObject()->m_AnimFrameController.m_EndFrame; } // 0x00746D70
     // (inline; a copy for the game) the last frame step passed frame (in the direction of the speed, also over the
     // wrap of a loop; without a step: the frame is frame and the speed is not zero)
-    DECOMP_EMIT_COPY bool IsFramePassed(f32 frame); // 0x00746C44
+    bool IsFramePassed(f32 frame); // 0x00746C44
     // the next frame
     void UpdateFrame(); // 0x004F2CA8
     // a member animation that does not animate its group member any more

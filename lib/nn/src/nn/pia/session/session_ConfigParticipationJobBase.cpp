@@ -63,12 +63,12 @@ nn::pia::common::ExecuteResult nn::pia::session::ConfigParticipationJobBase::Sen
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_4) {
         m_pCallContext->SignalFailure(common::RESULT_SESSION_DISCONNECTED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     m_Phase = 10;
@@ -117,12 +117,12 @@ nn::pia::common::ExecuteResult nn::pia::session::ConfigParticipationJobBase::Cli
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_4) {
         m_pCallContext->SignalFailure(common::RESULT_SESSION_DISCONNECTED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     m_Phase = 14;
@@ -187,12 +187,12 @@ nn::pia::common::ExecuteResult nn::pia::session::ConfigParticipationJobBase::Wai
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_4) {
         m_pCallContext->SignalFailure(common::RESULT_SESSION_DISCONNECTED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     m_Phase = 7;
@@ -220,13 +220,13 @@ nn::pia::common::ExecuteResult nn::pia::session::ConfigParticipationJobBase::Wai
 void nn::pia::session::ConfigParticipationJobBase::Finish(const nn::Result& result)
 {
     m_Result = result;
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (result.IsSuccess()) {
             m_pCallContext->SignalSuccess(result);
         } else {
             m_pCallContext->SignalFailure(result);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     m_Mode = MODE_NONE;
     ClearState();
@@ -238,12 +238,12 @@ nn::pia::common::ExecuteResult nn::pia::session::ConfigParticipationJobBase::Wai
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_4) {
         m_pCallContext->SignalFailure(common::RESULT_SESSION_DISCONNECTED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     m_Phase = 11;
@@ -270,9 +270,9 @@ void nn::pia::session::ConfigParticipationJobBase::SetupTargetStations()
     typedef common::ObjList<transport::StationIdTable::Entry> EntryList;
     transport::StationIdTable* pTable = transport::Transport::s_pInstance->m_pStationIdTable;
     Session* pSession = Session::s_pInstance;
-    for (EntryList::Node* pNode = pTable->m_List.Begin(); pNode != pTable->m_List.End(); pNode = EntryList::Advance(pNode)) {
-        if (pSession->IsValidStation(pNode->m_Value.m_StationId) && m_TargetStationNum < 12) {
-            m_TargetStationIds[m_TargetStationNum++] = pNode->m_Value.m_StationId;
+    for (EntryList::Iterator it = pTable->m_List.Begin(); it != pTable->m_List.End(); ++it) {
+        if (pSession->IsValidStation(it->m_StationId) && m_TargetStationNum < 12) {
+            m_TargetStationIds[m_TargetStationNum++] = it->m_StationId;
         }
     }
 }
@@ -314,12 +314,12 @@ nn::pia::common::ExecuteResult nn::pia::session::ConfigParticipationJobBase::Wai
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_4) {
         m_pCallContext->SignalFailure(common::RESULT_SESSION_DISCONNECTED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     m_Phase = 15;
@@ -349,12 +349,12 @@ nn::pia::common::ExecuteResult nn::pia::session::ConfigParticipationJobBase::Ope
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_4) {
         m_pCallContext->SignalFailure(common::RESULT_SESSION_DISCONNECTED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     m_Phase = 8;
@@ -418,12 +418,12 @@ nn::pia::common::ExecuteResult nn::pia::session::ConfigParticipationJobBase::Clo
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_4) {
         m_pCallContext->SignalFailure(common::RESULT_SESSION_DISCONNECTED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     m_Phase = 5;
@@ -504,12 +504,12 @@ nn::pia::common::ExecuteResult nn::pia::session::ConfigParticipationJobBase::Wai
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_4) {
         m_pCallContext->SignalFailure(common::RESULT_SESSION_DISCONNECTED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     m_Phase = 9;
@@ -535,12 +535,12 @@ nn::pia::common::ExecuteResult nn::pia::session::ConfigParticipationJobBase::Wai
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_4) {
         m_pCallContext->SignalFailure(common::RESULT_SESSION_DISCONNECTED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     m_Phase = 6;
@@ -567,12 +567,12 @@ nn::pia::common::ExecuteResult nn::pia::session::ConfigParticipationJobBase::Sen
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_4) {
         m_pCallContext->SignalFailure(common::RESULT_SESSION_DISCONNECTED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     m_Phase = 16;
@@ -597,12 +597,12 @@ nn::pia::common::ExecuteResult nn::pia::session::ConfigParticipationJobBase::Wai
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_4) {
         m_pCallContext->SignalFailure(common::RESULT_SESSION_DISCONNECTED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     m_Phase = 17;
@@ -682,11 +682,11 @@ void nn::pia::session::ConfigParticipationJobBase::vf_0x3C()
 // 0x0044598C
 void nn::pia::session::ConfigParticipationJobBase::Cleanup()
 {
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
         m_CallContext.SignalCancel();
@@ -780,12 +780,12 @@ nn::pia::common::ExecuteResult nn::pia::session::ConfigParticipationJobBase::Sen
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_4) {
         m_pCallContext->SignalFailure(common::RESULT_SESSION_DISCONNECTED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     m_Phase = 3;
@@ -813,12 +813,12 @@ nn::pia::common::ExecuteResult nn::pia::session::ConfigParticipationJobBase::Wai
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_4) {
         m_pCallContext->SignalFailure(common::RESULT_SESSION_DISCONNECTED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     m_Phase = 4;
@@ -849,7 +849,7 @@ nn::pia::common::ExecuteResult nn::pia::session::ConfigParticipationJobBase::Wai
 
 // 0x004462AC
 nn::pia::session::ConfigParticipationJobBase::ConfigParticipationJobBase()
-    : m_pCallContext(nullptr), m_Mode(MODE_NONE), m_SessionId(0), m_pSession(nullptr), m_IsRequestedByHost(false), m_IsFinishReceived(false),
+    : m_pCallContext(NULL), m_Mode(MODE_NONE), m_SessionId(0), m_pSession(NULL), m_IsRequestedByHost(false), m_IsFinishReceived(false),
       m_Unknown0x66(0), m_TargetStationNum(0), m_RespondedStationNum(0), m_HostStationId(GetStationIdOfIndex253()), m_Result(common::RESULT_NOT_SET),
       m_Unknown0x13C(0), m_Unknown0x13D(0), m_IsRestartRequested(false), m_IsRestarted(false), m_IsEndReceived(false), m_IsPendingRequest(false),
       m_Counter(0), m_Phase(0), m_Unknown0x157(0), m_Unknown0x158(0)
@@ -859,34 +859,6 @@ nn::pia::session::ConfigParticipationJobBase::ConfigParticipationJobBase()
 // 0x004463AC
 // 0x00446388 (deleting dtor)
 nn::pia::session::ConfigParticipationJobBase::~ConfigParticipationJobBase()
-{
-    // empty (in the original too)
-}
-
-// 0x00734178
-bool nn::pia::session::ConfigParticipationJobBase::vf_0x24(u32)
-{
-    return false;
-}
-
-// 0x00734180
-u8 nn::pia::session::ConfigParticipationJobBase::vf_0x34(const nn::pia::StationId& stationId, u32 sessionId)
-{
-    u8 targetState = 2;
-    for (s32 i = 0; i < 12; i++) {
-        if (m_TargetStationIds[i] == stationId) {
-            targetState = 1;
-            break;
-        }
-    }
-    u8 value = vf_0x24(sessionId);
-    u8 state = Session::s_pInstance->m_State;
-    bool isInSession = state == 4 || state == 2;
-    return static_cast<u8>(targetState << 4 | value << 2 | isInSession);
-}
-
-// 0x0073420C
-void nn::pia::session::ConfigParticipationJobBase::Trace(u64) const
 {
     // empty (in the original too)
 }

@@ -16,12 +16,6 @@ nn::pia::local::LocalStreamBase::~LocalStreamBase()
     // empty (in the original too)
 }
 
-// 0x00730244
-void nn::pia::local::LocalStreamBase::vf_0x08()
-{
-    // empty (in the original too)
-}
-
 } // namespace local
 } // namespace pia
 } // namespace nn

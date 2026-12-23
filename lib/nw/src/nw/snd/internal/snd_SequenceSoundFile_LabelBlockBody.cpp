@@ -1,6 +1,6 @@
 #include "nw/snd/internal/snd_SequenceSoundFile_LabelBlockBody.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace nw {
 namespace snd {

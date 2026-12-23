@@ -24,9 +24,9 @@ public:
     // the buffer size for both images
     u32 ComputeExtractJpegSize();
 
-    DECOMP_EMIT_COPY u32 GetRealWidth() const { return m_Decoder.GetLastWidth(); } // 0x00756880
-    DECOMP_EMIT_COPY u32 GetRealHeight() const { return m_Decoder.GetLastHeight(); } // 0x00756888
-    DECOMP_EMIT_COPY u32 GetWidth() const // 0x00756890
+    u32 GetRealWidth() const { return m_Decoder.GetLastWidth(); } // 0x00756880
+    u32 GetRealHeight() const { return m_Decoder.GetLastHeight(); } // 0x00756888
+    u32 GetWidth() const // 0x00756890
     {
         if (m_ShrinkLevel == 0)
         {
@@ -34,7 +34,7 @@ public:
         }
         return (m_Decoder.GetLastWidth() + (1 << m_ShrinkLevel) - 1) >> m_ShrinkLevel;
     }
-    DECOMP_EMIT_COPY u32 GetHeight() const // 0x007568D0
+    u32 GetHeight() const // 0x007568D0
     {
         if (m_ShrinkLevel == 0)
         {

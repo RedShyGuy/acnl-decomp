@@ -1,4 +1,6 @@
 #include "nn/pia/transport/transport_ProtocolMessageWriter.h"
+#include "byteswap.h"
+#include "nn/pia/common/common_ByteOrder.h"
 #include "nn/nstd/nstd_String.h"
 #include "nn/pia/common/common_Packet.h"
 
@@ -8,7 +10,7 @@ namespace transport {
 namespace {
 inline void StoreU32BE(u8* p, u32 value)
 {
-    *reinterpret_cast<u32*>(p) = __builtin_bswap32(value);
+    *reinterpret_cast<u32*>(p) = common::ByteOrder::Reverse32(value);
 }
 
 // the header flags of a packet of the message
@@ -60,7 +62,7 @@ void nn::pia::transport::ProtocolMessageWriter::Commit()
     Buffer& first = m_Buffers[0];
     first.m_pHeader[0] = MakeFlags(first.m_IsDestinationKey, first.m_IsRelayRequest, m_IsRelayed, m_IsOwnPacket);
     first.m_pHeader[1] = m_SourceStationIndex;
-    *reinterpret_cast<u16*>(first.m_pHeader + 2) = __builtin_bswap16(m_PayloadSize);
+    *reinterpret_cast<u16*>(first.m_pHeader + 2) = ByteSwap16(m_PayloadSize);
     StoreU32BE(first.m_pHeader + 4, first.m_Destination);
     StoreU32BE(first.m_pHeader + 8, m_SourceStationKey);
     StoreU32BE(first.m_pHeader + 12, m_ProtocolId.m_Id);

@@ -24,7 +24,7 @@ public:
     AmbientLight(); // 0x004ECF44
     virtual ~AmbientLight(); // 0x004EEB98 slot 0x00 (falls into the one of TransformNode)
     // 0x004ECF78 (deleting dtor)
-    void Update() override; // 0x004EEB3C slot 0x08 (falls into the one of TransformNode)
+    void Update(); // 0x004EEB3C slot 0x08 (falls into the one of TransformNode)
     // a gray light (0.2) in the memory of allocator (NULL: the one of the engine); always true
     virtual bool Initialize(nw::os::IAllocator* allocator); // 0x004ECEA8 slot 0x10
 

@@ -26,7 +26,7 @@ public:
 
     ItemDragIconGroup(); // 0x002CE27C
     // 0x002CE2BC (deleting dtor)
-    ~ItemDragIconGroup() override; // 0x002CE2CC slot 0x00
+    ~ItemDragIconGroup(); // 0x002CE2CC slot 0x00
 
     void Setup(const SetupArg& arg); // 0x002CDFF4
     // the icon gets the animations of the group and rests on pane

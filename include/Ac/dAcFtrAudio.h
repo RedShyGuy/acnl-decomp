@@ -18,7 +18,7 @@ class AcFtrAudio : public ::AcFtr
 {
 public:
     // m_MusicState (the begin functions s_BeginFuncs, the update functions s_UpdateFuncs)
-    enum MusicState : u8
+    enum MusicState
     {
         MUSIC_STATE_OFF = 0,           // switched off: the light is off and the music stops
         MUSIC_STATE_ON = 1,            // switched on: the songs of the room are read
@@ -34,7 +34,7 @@ public:
         MUSIC_STATE_NUM = 11,
     };
     // m_SubState: the menu and the talk at the stereo (s_SubBeginFuncs, s_SubUpdateFuncs)
-    enum SubState : u8
+    enum SubState
     {
         SUB_STATE_NONE = 0,
         SUB_STATE_MENU_WAIT = 1,    // the music menu opens (m_MenuTimer)
@@ -61,32 +61,32 @@ public:
         m_DayNight.m_Num = 0;
         m_MenuTimer.Clear();
     }
-    ~AcFtrAudio() override; // 0x005781E0 slot 0x00
+    ~AcFtrAudio(); // 0x005781E0 slot 0x00
     // 0x005782B0 slot 0x04 (deleting dtor)
-    void vf_0x50(u8 message, netgame::PlayerNo player) override; // 0x0018C884 slot 0x50
-    bool IsBusy() override; // 0x0070B280 slot 0x94
-    bool SetMusicState(u32 state, u64 startTime) override; // 0x0018A170 slot 0x98
-    bool IsMusicOnState(u32 state) override; // 0x0070B290 slot 0x9C
-    bool OnModelBuilt() override; // 0x0018C540 slot 0xB0
-    bool SetupAudio() override; // 0x0018BD84 slot 0xB4
-    bool OnCalc() override; // 0x0018A05C slot 0xB8
-    bool OnCalcHidden() override; // 0x0018A9B4 slot 0xBC
-    bool OnStartFinalize() override; // 0x0018A95C slot 0xC0
+    void vf_0x50(u8 message, netgame::PlayerNo player); // 0x0018C884 slot 0x50
+    bool IsBusy(); // 0x0070B280 slot 0x94
+    bool SetMusicState(u32 state, u64 startTime); // 0x0018A170 slot 0x98
+    bool IsMusicOnState(u32 state); // 0x0070B290 slot 0x9C
+    bool OnModelBuilt(); // 0x0018C540 slot 0xB0
+    bool SetupAudio(); // 0x0018BD84 slot 0xB4
+    bool OnCalc(); // 0x0018A05C slot 0xB8
+    bool OnCalcHidden(); // 0x0018A9B4 slot 0xBC
+    bool OnStartFinalize(); // 0x0018A95C slot 0xC0
 
     // the song requested for the stereos of the stage is forgotten
     static void ClearRequestedMusic(); // 0x0018A948
 
-    DECOMP_NOINLINE bool SetSubState(u32 state); // 0x00189FF4
+    bool SetSubState(u32 state); // 0x00189FF4
     // the music of the stage starts (after the appearance, FLAG_UNKNOWN_1)
-    DECOMP_NOINLINE void StartMusicOfStage(); // 0x0018A9E0
+    void StartMusicOfStage(); // 0x0018A9E0
     // the playlist of the next songs of the room (8 songs, -1: none)
-    DECOMP_NOINLINE void BuildPlaylist(s32* songs, stage::Name stage); // 0x0018A3E4
+    void BuildPlaylist(s32* songs, stage::Name stage); // 0x0018A3E4
     // m_Song and m_NextSong become the next songs of the playlist (false: none)
-    DECOMP_NOINLINE bool NextSongs(); // 0x0018B23C
+    bool NextSongs(); // 0x0018B23C
     // the song stops (clearRoom: the songs of the room are cleared; reset: m_Song and m_NextSong are cleared)
-    DECOMP_NOINLINE void StopMusic(u32 song, bool clearRoom, bool reset); // 0x0018C778
+    void StopMusic(u32 song, bool clearRoom, bool reset); // 0x0018C778
     // the song starts at time (BsFtrMgr plays it; nextSong: the song after it, -1: none)
-    DECOMP_NOINLINE void PlayMusic(u32 song, u64 time, s32 nextSong); // 0x0018C928
+    void PlayMusic(u32 song, u64 time, s32 nextSong); // 0x0018C928
 
     // the states (MusicState)
     bool BeginOff(); // 0x0018A684

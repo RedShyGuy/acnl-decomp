@@ -4,7 +4,7 @@
 #include "time/time_Api.h"
 #include "Sound/sound_Extern.h"
 #include "Sv/dSvApi.h"
-#include <cstring>
+#include <string.h>
 #include "Sound/dSoundFurnitureMgr.h"
 #include "Sound/dSoundKKInfo.h"
 #include "Sound/dSoundMgr_SingletonDisposer_.h"
@@ -1166,7 +1166,7 @@ void StopFirstSoundCallback(nw::snd::SoundHandle& handle)
 }
 
 // 0x006B4844 (name is ours)
-DECOMP_NOINLINE void StopLowerPriorityCallback(nw::snd::SoundHandle& handle)
+void StopLowerPriorityCallback(nw::snd::SoundHandle& handle)
 {
     if (s_IsCallbackDone) {
         return;
@@ -1228,7 +1228,7 @@ bool SoundMgr::CanPlaySystemSound(u32 soundId)
 }
 
 // (the start of the checked system sounds; name is ours)
-DECOMP_ALWAYS_INLINE sead::SoundHandle* SoundMgr::StartSystemSound(u32 soundId, f32 pan)
+inline sead::SoundHandle* SoundMgr::StartSystemSound(u32 soundId, f32 pan)
 {
     if (soundId == SE_SYS_TELOP_NET) {
         StopHeldSound(SE_SYS_TELOP_NET);

@@ -21,7 +21,12 @@ public:
     nn::Result AttachAndMap(nn::Handle handle, size_t size, bool readOnly); // 0x0013B02C | nintendogs:bytes [tier A]
     nn::Result Map(size_t size, bool readOnly); // 0x0013B054 | nintendogs:bytes [tier A]
     void Finalize(); // 0x0034C190 | nintendogs:bytes [tier A]
-    ~SharedMemoryBlock(); // 0x0034C1FC
+    // 0x0034C1FC
+    ~SharedMemoryBlock()
+    {
+        Finalize();
+        // ~HandleObject closes the handle
+    }
 
 private:
     // mHandle (HandleObject)  // 0x14

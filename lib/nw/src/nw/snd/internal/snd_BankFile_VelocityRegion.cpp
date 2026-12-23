@@ -57,7 +57,7 @@ bool nw::snd::internal::BankFile::VelocityRegion::IsIgnoreNoteOff() const
 const nw::snd::internal::BankFile::VelocityRegion::RegionParameter* nw::snd::internal::BankFile::VelocityRegion::GetRegionParameter() const
 {
     if (optionParams.m_Flags != PARAMETER_FLAGS_ALL) {
-        return nullptr;
+        return NULL;
     }
     return reinterpret_cast<const RegionParameter*>(&optionParams.m_Flags + 1);
 }

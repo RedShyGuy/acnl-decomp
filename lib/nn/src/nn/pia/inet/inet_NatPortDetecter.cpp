@@ -84,7 +84,7 @@ bool nn::pia::inet::NatPortDetecter::HandleResult()
         u16 elapsed = GetElapsedMSec(m_StartTime);
         NatTraversalTimeList& times = NexFacade::s_pInstance->m_pNatTraverser->m_pProtocol->m_TraversalTimeList;
         NatTraversalTime* pTime = times.Find(m_TargetLocation);
-        if (pTime != nullptr) {
+        if (pTime != NULL) {
             pTime->m_PortCheckMSec = elapsed;
         } else {
             NatTraversalTime time;
@@ -113,7 +113,7 @@ void nn::pia::inet::NatPortDetecter::StartSendingMessage()
 {
     sendDummyMessage();
     const common::InetAddress* pSecondary = GetPrimaryServerSecondaryPortAddress();
-    if (pSecondary != nullptr && NexFacade::s_pInstance->GetNatPropertyMapping() == NAT_MAPPING_EDM) {
+    if (pSecondary != NULL && NexFacade::s_pInstance->GetNatPropertyMapping() == NAT_MAPPING_EDM) {
         // the mapping depends on the port of the server: the secondary port sees the next port
         AddSendMessage(SendNatCheckMessage(*pSecondary, MESSAGE_TYPE), MESSAGE_NUM);
     } else {

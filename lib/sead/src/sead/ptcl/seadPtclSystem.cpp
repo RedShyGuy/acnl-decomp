@@ -38,11 +38,11 @@ inline EmitterInstance* allocEmitter_(PtclSystem* system)
 {
     for (s32 i = 0; i < system->mNumEmitter; i++) {
         system->mEmitterIx = (system->mEmitterIx + 1) & system->mEmitterMask;
-        if (system->mEmitters[system->mEmitterIx].mCalc == nullptr) {
+        if (system->mEmitters[system->mEmitterIx].mCalc == NULL) {
             return &system->mEmitters[system->mEmitterIx];
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // the start of an emitter: its random numbers, its calculator and the frame it starts emitting
@@ -63,8 +63,8 @@ inline void initEmitter_(PtclSystem* system, EmitterInstance* emitter, SimpleEmi
     if (res->ptclLife == 0x7FFFFFFF) {
         set->mIsInfinite = true;
     }
-    emitter->mPtclHead = nullptr;
-    emitter->mChildHead = nullptr;
+    emitter->mPtclHead = NULL;
+    emitter->mChildHead = NULL;
     emitter->mGroupID = groupId;
     emitter->mCalc = system->mEmitterCalc[emitter->mRes->type];
     emitter->mEmitInterval = emitter->mRes->emitInterval - emitter->mRandom.getS32Range(emitter->mRes->emitIntervalRandom);
@@ -75,15 +75,15 @@ inline void initEmitter_(PtclSystem* system, EmitterInstance* emitter, SimpleEmi
 inline void linkEmitter_(PtclSystem* system, EmitterInstance* emitter, u8 groupId)
 {
     EmitterInstance*& head = system->mEmitterGroupHead[groupId];
-    if (head != nullptr) {
+    if (head != NULL) {
         head->mPrev = emitter;
         emitter->mNext = head;
         head = emitter;
     } else {
         head = emitter;
-        emitter->mNext = nullptr;
+        emitter->mNext = NULL;
     }
-    emitter->mPrev = nullptr;
+    emitter->mPrev = NULL;
 }
 } // namespace
 
@@ -144,19 +144,19 @@ sead::ptcl::PtclSystem::PtclSystem(const Config& config) : hostio::Node(), mLast
     field_0x82C = 0;
     mNumFreeEmitter = mNumEmitter;
     for (s32 i = 0; i < mNumEmitter; i++) {
-        mEmitters[i].mCalc = nullptr;
+        mEmitters[i].mCalc = NULL;
     }
     for (s32 i = 0; i < mNumPtcl; i++) {
-        mPtcls[i].mRes = nullptr;
+        mPtcls[i].mRes = NULL;
     }
     for (s32 i = 0; i < mNumStripe; i++) {
-        mStripes[i].mRes = nullptr;
+        mStripes[i].mRes = NULL;
         mStripes[i].mHistoryStart = 0;
         mStripes[i].mNumHistory = 0;
     }
 
-    mEditor = nullptr;
-    if (config.editorHeap != nullptr) {
+    mEditor = NULL;
+    if (config.editorHeap != NULL) {
         mEditor = new (std::nothrow) PtclEditor(config.editorHeap, this, config.numResourceMax);
     }
 
@@ -173,7 +173,7 @@ sead::ptcl::PtclStripe::PtclStripe() : mColor()
 // 0x0054F1B4 (name is ours)
 u32* sead::ptcl::PtclSystem::renderStripeGroup(u32* cmd, u8 groupId)
 {
-    for (PtclStripe* stripe = mStripeGroupHead[groupId]; stripe != nullptr; stripe = stripe->mNext) {
+    for (PtclStripe* stripe = mStripeGroupHead[groupId]; stripe != NULL; stripe = stripe->mNext) {
         SimpleEmitterData* res = stripe->mRes;
         const StripeData* stripeData =
             reinterpret_cast<const StripeData*>(reinterpret_cast<const u8*>(res) + res->stripeDataOffset);
@@ -300,16 +300,16 @@ u32* sead::ptcl::PtclSystem::beginRender(u32* cmd, const Matrix44<f32>& proj, co
 // 0x0054F6EC | mk7dlp:bytes-fuzzy [tier B]
 void sead::ptcl::PtclSystem::killEmitter(EmitterInstance* emitter)
 {
-    for (PtclInstance* ptcl = emitter->mPtclHead; ptcl != nullptr; ptcl = ptcl->mNext) {
-        ptcl->mRes = nullptr;
-        if (ptcl->mStripe != nullptr) {
+    for (PtclInstance* ptcl = emitter->mPtclHead; ptcl != NULL; ptcl = ptcl->mNext) {
+        ptcl->mRes = NULL;
+        if (ptcl->mStripe != NULL) {
             removeStripe(ptcl->mStripe);
         }
     }
-    for (PtclInstance* ptcl = emitter->mChildHead; ptcl != nullptr; ptcl = ptcl->mNext) {
-        ptcl->mRes = nullptr;
+    for (PtclInstance* ptcl = emitter->mChildHead; ptcl != NULL; ptcl = ptcl->mNext) {
+        ptcl->mRes = NULL;
     }
-    emitter->mCalc = nullptr;
+    emitter->mCalc = NULL;
     emitter->mEmitterSet->mNumCreated--;
     emitter->mCreateID = -1;
     if (emitter->mEmitterSet->mNumCreated == 0) {
@@ -319,11 +319,11 @@ void sead::ptcl::PtclSystem::killEmitter(EmitterInstance* emitter)
 
     if (mEmitterGroupHead[emitter->mGroupID] == emitter) {
         mEmitterGroupHead[emitter->mGroupID] = emitter->mNext;
-        if (emitter->mNext != nullptr) {
-            emitter->mNext->mPrev = nullptr;
+        if (emitter->mNext != NULL) {
+            emitter->mNext->mPrev = NULL;
         }
     } else {
-        if (emitter->mNext != nullptr) {
+        if (emitter->mNext != NULL) {
             emitter->mNext->mPrev = emitter->mPrev;
         }
         emitter->mPrev->mNext = emitter->mNext;
@@ -333,21 +333,21 @@ void sead::ptcl::PtclSystem::killEmitter(EmitterInstance* emitter)
 // 0x0054F84C (name is ours)
 void sead::ptcl::PtclSystem::removePtcl(EmitterInstance* emitter, PtclInstance* ptcl)
 {
-    ptcl->mRes = nullptr;
+    ptcl->mRes = NULL;
     if (emitter->mPtclHead == ptcl) {
         emitter->mPtclHead = ptcl->mNext;
-        if (ptcl->mNext != nullptr) {
-            ptcl->mNext->mPrev = nullptr;
+        if (ptcl->mNext != NULL) {
+            ptcl->mNext->mPrev = NULL;
         }
     } else {
-        if (ptcl->mNext != nullptr) {
+        if (ptcl->mNext != NULL) {
             ptcl->mNext->mPrev = ptcl->mPrev;
         }
-        if (ptcl->mPrev != nullptr) {
+        if (ptcl->mPrev != NULL) {
             ptcl->mPrev->mNext = ptcl->mNext;
         }
     }
-    if (ptcl->mStripe != nullptr) {
+    if (ptcl->mStripe != NULL) {
         removeStripe(ptcl->mStripe);
     }
 }
@@ -355,14 +355,14 @@ void sead::ptcl::PtclSystem::removePtcl(EmitterInstance* emitter, PtclInstance* 
 // 0x0054F8A8 | mk7dlp:bytes-fuzzy [tier B]
 void sead::ptcl::PtclSystem::removeStripe(PtclStripe* stripe)
 {
-    stripe->mRes = nullptr;
+    stripe->mRes = NULL;
     if (mStripeGroupHead[stripe->mGroupID] == stripe) {
         mStripeGroupHead[stripe->mGroupID] = stripe->mNext;
-        if (stripe->mNext != nullptr) {
-            stripe->mNext->mPrev = nullptr;
+        if (stripe->mNext != NULL) {
+            stripe->mNext->mPrev = NULL;
         }
     } else {
-        if (stripe->mNext != nullptr) {
+        if (stripe->mNext != NULL) {
             stripe->mNext->mPrev = stripe->mPrev;
         }
         stripe->mPrev->mNext = stripe->mNext;
@@ -372,27 +372,27 @@ void sead::ptcl::PtclSystem::removeStripe(PtclStripe* stripe)
 // 0x0054F92C (name is ours)
 void sead::ptcl::PtclSystem::deleteResource(s32 resId)
 {
-    if (mEditor != nullptr) {
+    if (mEditor != NULL) {
         mEditor->clearResource(mResources[resId]);
     }
     delete mResources[resId];
-    mResources[resId] = nullptr;
+    mResources[resId] = NULL;
 }
 
 // 0x0054F97C (name is ours)
 void sead::ptcl::PtclSystem::entryResource(Heap* heap, void* data, s32 resId, BufferLocation location)
 {
     Graphics::s_pInstance->lockDrawContext();
-    if (mResources[resId] != nullptr) {
-        if (mEditor != nullptr) {
+    if (mResources[resId] != NULL) {
+        if (mEditor != NULL) {
             mEditor->clearResource(mResources[resId]);
         }
         delete mResources[resId];
-        mResources[resId] = nullptr;
+        mResources[resId] = NULL;
     }
     mResources[resId] = new (heap, 4) PtclResource(heap, data, resId, this, location);
     Graphics::s_pInstance->unlockDrawContext();
-    if (mEditor != nullptr) {
+    if (mEditor != NULL) {
         mEditor->bindResource(mResources[resId]);
     }
     mResources[resId]->mName.format("Icon = LAYOUT , Order = %d", 1000 - resId);
@@ -404,13 +404,13 @@ void sead::ptcl::PtclSystem::killAll()
     memset(mEmitterGroupHead, 0, sizeof(mEmitterGroupHead));
     memset(mStripeGroupHead, 0, sizeof(mStripeGroupHead));
     for (s32 i = 0; i < mNumEmitter; i++) {
-        mEmitters[i].mCalc = nullptr;
+        mEmitters[i].mCalc = NULL;
     }
     for (s32 i = 0; i < mNumPtcl; i++) {
-        mPtcls[i].mRes = nullptr;
+        mPtcls[i].mRes = NULL;
     }
     for (s32 i = 0; i < mNumStripe; i++) {
-        mStripes[i].mRes = nullptr;
+        mStripes[i].mRes = NULL;
     }
     for (s32 i = 0; i < mNumEmitterSet; i++) {
         mEmitterSets[i].mNumCreated = 0;
@@ -437,7 +437,7 @@ void sead::ptcl::PtclSystem::reCreateEmitter(EmitterSet* set, s32 resId, s32 emi
     if (numEmitter <= mNumFreeEmitter) {
         for (s32 i = numEmitter - 1; i >= 0; i--) {
             EmitterInstance* emitter = allocEmitter_(this);
-            if (emitter == nullptr) {
+            if (emitter == NULL) {
                 warn_("エミッタが枯渇しました\n");
                 break;
             }
@@ -467,7 +467,7 @@ void sead::ptcl::PtclSystem::reCreateEmitter(void** resData, s32 num, s32 resId,
         u8 groupId = 0;
         for (s32 j = 0; j < set->mNumEmitter; j++) {
             EmitterInstance* emitter = set->mInstance[j];
-            if (emitter->mCalc != nullptr && emitter->mCreateID == set->mCreateID) {
+            if (emitter->mCalc != NULL && emitter->mCreateID == set->mCreateID) {
                 for (s32 k = 0; k < num; k++) {
                     if (emitter->mRes == resData[k]) {
                         found = true;
@@ -504,16 +504,16 @@ void sead::ptcl::PtclSystem::setStripeBuffer(void* vertexBuffer, u16* indexBuffe
 // 0x0055047C (name is ours)
 bool sead::ptcl::PtclSystem::hasEmitterGroup(u8 groupId) const
 {
-    return mEmitterGroupHead[groupId] != nullptr;
+    return mEmitterGroupHead[groupId] != NULL;
 }
 
 // 0x00550490 | mk7dlp
 void sead::ptcl::PtclSystem::killEmitterGroup(u8 groupId)
 {
-    for (EmitterInstance* emitter = mEmitterGroupHead[groupId]; emitter != nullptr; emitter = emitter->mNext) {
+    for (EmitterInstance* emitter = mEmitterGroupHead[groupId]; emitter != NULL; emitter = emitter->mNext) {
         killEmitter(emitter);
     }
-    for (PtclStripe* stripe = mStripeGroupHead[groupId]; stripe != nullptr; stripe = stripe->mNext) {
+    for (PtclStripe* stripe = mStripeGroupHead[groupId]; stripe != NULL; stripe = stripe->mNext) {
         removeStripe(stripe);
     }
 }
@@ -531,7 +531,7 @@ bool sead::ptcl::PtclSystem::createEmitterSetID(Handle* handle, const Matrix34<f
 
     // (one counter for both searches, like the original)
     s32 i = 0;
-    EmitterSet* set = nullptr;
+    EmitterSet* set = NULL;
     for (; i < mNumEmitterSet; i++) {
         mEmitterSetIx = (mEmitterSetIx + 1) & mEmitterSetMask;
         if (mEmitterSets[mEmitterSetIx].mNumCreated == 0) {
@@ -540,7 +540,7 @@ bool sead::ptcl::PtclSystem::createEmitterSetID(Handle* handle, const Matrix34<f
         }
     }
     handle->mEmitterSet = set;
-    if (set == nullptr) {
+    if (set == NULL) {
         warn_("エミッタセットが枯渇しました\n");
         return false;
     }
@@ -579,15 +579,15 @@ bool sead::ptcl::PtclSystem::createEmitterSetID(Handle* handle, const Matrix34<f
         if ((emitterMask & (1 << index)) == 0) {
             continue;
         }
-        EmitterInstance* emitter = nullptr;
+        EmitterInstance* emitter = NULL;
         for (; i < mNumEmitter; i++) {
             mEmitterIx = (mEmitterIx + 1) & mEmitterMask;
-            if (mEmitters[mEmitterIx].mCalc == nullptr) {
+            if (mEmitters[mEmitterIx].mCalc == NULL) {
                 emitter = &mEmitters[mEmitterIx];
                 break;
             }
         }
-        if (emitter == nullptr) {
+        if (emitter == NULL) {
             warn_("エミッタが枯渇しました\n");
             break;
         }
@@ -598,9 +598,9 @@ bool sead::ptcl::PtclSystem::createEmitterSetID(Handle* handle, const Matrix34<f
         record->emitRate = 256;
         record->emitInterval = 256;
         record->life = 256;
-        record->emitterCallback = nullptr;
-        record->callback = nullptr;
-        record->childCallback = nullptr;
+        record->emitterCallback = NULL;
+        record->callback = NULL;
+        record->childCallback = NULL;
         emitter->mCreateID = mCreateID;
         emitter->mFadeAlpha = 1.0f;
         linkEmitter_(this, emitter, groupId);
@@ -618,29 +618,29 @@ bool sead::ptcl::PtclSystem::createEmitterSetID(Handle* handle, const Matrix34<f
 // 0x00550B88 | mk7dlp
 sead::ptcl::PtclStripe* sead::ptcl::PtclSystem::allocAndConnectStripe(EmitterInstance* emitter, PtclInstance* ptcl)
 {
-    PtclStripe* stripe = nullptr;
+    PtclStripe* stripe = NULL;
     for (s32 i = 0; i < mNumStripe; i++) {
         mStripeIx = (mStripeIx + 1) & mStripeMask;
-        if (mStripes[mStripeIx].mRes == nullptr) {
+        if (mStripes[mStripeIx].mRes == NULL) {
             stripe = &mStripes[mStripeIx];
             break;
         }
     }
-    if (stripe == nullptr) {
+    if (stripe == NULL) {
         warn_("ストライプが枯渇しました\n");
-        return nullptr;
+        return NULL;
     }
 
     PtclStripe*& head = mStripeGroupHead[emitter->mGroupID];
-    if (head != nullptr) {
+    if (head != NULL) {
         head->mPrev = stripe;
         stripe->mNext = head;
         head = stripe;
     } else {
         head = stripe;
-        stripe->mNext = nullptr;
+        stripe->mNext = NULL;
     }
-    stripe->mPrev = nullptr;
+    stripe->mPrev = NULL;
     stripe->mNumHistory = 0;
     stripe->mPtcl = ptcl;
     stripe->mHistoryStart = 0;
@@ -668,7 +668,7 @@ u32* sead::ptcl::PtclSystem::beginRenderBillboard(u32* cmd, const Matrix34<f32>&
 // 0x00550D34 (name is ours)
 u32* sead::ptcl::PtclSystem::calcEmitterGroup(u32* cmd, u8 groupId)
 {
-    for (EmitterInstance* emitter = mEmitterGroupHead[groupId]; emitter != nullptr; emitter = emitter->mNext) {
+    for (EmitterInstance* emitter = mEmitterGroupHead[groupId]; emitter != NULL; emitter = emitter->mNext) {
         if (!emitter->mEmitterSet->mIsStopCalc) {
             s32 numPtcl;
             cmd = emitter->mCalc->calcCTR(cmd, emitter, &numPtcl);
@@ -745,13 +745,13 @@ sead::ptcl::PtclInstance* sead::ptcl::PtclSystem::allocPtcl()
 {
     for (s32 i = 0; i < mNumPtcl; i++) {
         mPtclIx = (mPtclIx + 1) & mPtclMask;
-        if (mPtcls[mPtclIx].mRes == nullptr) {
+        if (mPtcls[mPtclIx].mRes == NULL) {
             mNumAllocPtcl++;
             return &mPtcls[mPtclIx];
         }
     }
     warn_("パーティクルが枯渇しました\n");
-    return nullptr;
+    return NULL;
 }
 
 // 0x00550FD0 (name is ours)
@@ -769,7 +769,7 @@ u32* sead::ptcl::PtclSystem::beginCalc(u32* cmd)
     EmitterCalc::s_CurrentState.combinerType = 28;
     EmitterCalc::s_CurrentState.blendType = 4;
     EmitterCalc::s_CurrentState.depthAlphaType = 0;
-    EmitterCalc::s_CurrentTexture = nullptr;
+    EmitterCalc::s_CurrentTexture = NULL;
     return cmd;
 }
 } // namespace ptcl

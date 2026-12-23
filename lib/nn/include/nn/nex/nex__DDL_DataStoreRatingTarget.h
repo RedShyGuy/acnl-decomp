@@ -16,9 +16,9 @@ public:
     // (inline: the original has no vtable of its own)
     virtual ~_DDL_DataStoreRatingTarget() {}
 
-    static DECOMP_NOINLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreRatingTarget& data); // 0x003BBCEC
+    static void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreRatingTarget& data); // 0x003BBCEC
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreRatingTarget* pData)
+    static inline void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreRatingTarget* pData)
     {
         pData->m_StructureVersion = 0;
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;

@@ -22,13 +22,13 @@ public:
     // (inline in Process::Create<BsSvDemo>; the members behind the mode are not set)
     BsSvDemo() {}
     virtual ~BsSvDemo();
-    oml::framework::Result Initialize() override; // 0x006A358C slot 0x0C
-    oml::framework::Result Finalize() override; // 0x006A36B0 slot 0x18
-    oml::framework::Result Calc() override; // 0x006A3620 slot 0x24
-    oml::framework::Result Draw() override; // 0x006A3584 slot 0x30
+    oml::framework::Result Initialize(); // 0x006A358C slot 0x0C
+    oml::framework::Result Finalize(); // 0x006A36B0 slot 0x18
+    oml::framework::Result Calc(); // 0x006A3620 slot 0x24
+    oml::framework::Result Draw(); // 0x006A3584 slot 0x30
     // (ARMCC gives the overrides of ITalkRecept new slots of the first vtable, in this order)
-    void OnChoice(const script::ChoiceItem* item, s32 cursor) override; // 0x006A2BCC slot 0x40
-    void OnPageEnd(u8 value) override; // 0x006A2B90 slot 0x44
+    void OnChoice(const script::ChoiceItem* item, s32 cursor); // 0x006A2BCC slot 0x40
+    void OnPageEnd(u8 value); // 0x006A2B90 slot 0x44
 
     // "待機" (wait for the order)
     void Enter_Wait(); // 0x006A2B8C
@@ -86,9 +86,9 @@ public:
     void State_DoNothing(); // 0x006A2BC4
 
     // (inline) the message of the number from "SYS_Save" starts with this recept
-    DECOMP_ALWAYS_INLINE void StartMessage(s32 number);
+    inline void StartMessage(s32 number);
     // (inline) at the end of a message: back to the wait for the order
-    DECOMP_ALWAYS_INLINE void EndMessage();
+    inline void EndMessage();
 
     // the modes (table 0x00855798)
     static const Info s_ModeInfos[21];

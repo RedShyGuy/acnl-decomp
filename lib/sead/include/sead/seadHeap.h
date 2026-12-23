@@ -26,7 +26,7 @@ class Heap : public ::sead::IDisposer, public ::sead::INamable, public ::sead::h
 {
 public:
     // where the heap is in its memory (1: at the start, the blocks after it; -1: at the end)
-    enum HeapDirection : s8
+    enum HeapDirection
     {
         HEAP_DIRECTION_FORWARD = 1,
         HEAP_DIRECTION_REVERSE = -1,
@@ -41,7 +41,7 @@ public:
     };
 
     // (called by the constructors of the derived heaps, never inline)
-    DECOMP_NOINLINE Heap(const SafeStringBase<char>& name, Heap* parent, void* start, u32 size, HeapDirection direction,
+    Heap(const SafeStringBase<char>& name, Heap* parent, void* start, u32 size, HeapDirection direction,
                          bool enableLock); // 0x0013334C (name is ours)
     virtual ~Heap(); // 0x0054E424 slot 0x00 | slot vf_0x00 of sead::IDisposer
     // 0x0054E3F8 slot 0x04 | slot vf_0x04 of sead::IDisposer (deleting dtor)

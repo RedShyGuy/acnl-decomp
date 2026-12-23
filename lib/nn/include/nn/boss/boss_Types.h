@@ -12,7 +12,7 @@ namespace nn {
 namespace boss {
 
 // the properties of a task that are sent to / read from the service (3dbrew PropertyID)
-enum PropertyType : u16 {
+enum PropertyType {
     PROPERTY_PRIORITY = 0x00,
     PROPERTY_SCHEDULING_POLICY = 0x01,
     PROPERTY_TARGET_DURATION = 0x02,
@@ -72,10 +72,12 @@ enum PropertyType : u16 {
     PROPERTY_DATA_STORE_44 = 0x44,
     PROPERTY_DATA_STORE_45 = 0x45,
     PROPERTY_DATA_STORE_46 = 0x46,
+    // the enumeration has 16 bits: the original has a value above 0xFF that is not known
+    PROPERTY_UNKNOWN_MAX = 0xFFFF
 };
 
 // what the NsData header info asks for (3dbrew "BOSS:GetNsDataHeaderInfo"; 3 = the size)
-enum HeaderInfoType : u8 {
+enum HeaderInfoType {
     HEADER_INFO_TYPE_SIZE = 3,
     HEADER_INFO_TYPE_ALL = 6, // NsDataHeaderInfo
 };
@@ -93,21 +95,21 @@ struct NsDataHeaderInfo
 };
 
 // where the downloaded data is stored (0: on the SD card, else in NAND; names are ours)
-enum StorageType : u8 {
+enum StorageType {
     STORAGE_TYPE_SD = 0,
     STORAGE_TYPE_NAND = 1,
 };
 
 // the result of a task (3dbrew TaskResultCode)
-enum TaskResultCode : u8 {
+enum TaskResultCode {
 };
 
 // whether the service runs the task (3dbrew TaskServiceStatus)
-enum TaskServiceStatus : u8 {
+enum TaskServiceStatus {
 };
 
 // the codes ChangeBossRetCodeToResult turns into results (the description of the result)
-enum ResultCode : u16 {
+enum ResultCode {
     RESULT_CODE_SUCCESS = 0,
 };
 
@@ -180,6 +182,7 @@ struct TaskStatusInfo
     u16 property2E;              // 0x32
     u8 property2C;               // 0x34
     u8 property24;               // 0x35
+    u8 _padding36[2];
     char lastModified[0x40];     // 0x38, PROPERTY_LAST_MODIFIED_HEADER
 };
 ASSERT_SIZE(TaskStatusInfo, 0x78);

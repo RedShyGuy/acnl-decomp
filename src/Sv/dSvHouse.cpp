@@ -202,14 +202,14 @@ SvPlayerHouse* SvPlayerHouseList::Get(u32 index)
 
 namespace {
 // (ARMCC inlines SvRoomActiveFlags::SetAllActive into the functions of both layers)
-DECOMP_ALWAYS_INLINE void SetAllActiveInline(SvRoomActiveFlags* flags)
+inline void SetAllActiveInline(SvRoomActiveFlags* flags)
 {
     for (u16* state = flags->activeStates; state < flags->activeStates + 0x10; state++) {
         *state = 0xFFFF;
     }
 }
 
-DECOMP_ALWAYS_INLINE void SetAllLayersActiveInline(SvRoomActiveLayers* states)
+inline void SetAllLayersActiveInline(SvRoomActiveLayers* states)
 {
     for (SvRoomActiveFlags* layer = states->layers; layer < states->layers + 2; layer++) {
         SetAllActiveInline(layer);

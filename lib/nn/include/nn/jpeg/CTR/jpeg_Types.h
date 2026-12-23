@@ -10,7 +10,7 @@ namespace nn {
 namespace jpeg {
 namespace CTR {
 // layouts of the pixel data (names after the converter functions)
-enum PixelFormat : u8
+enum PixelFormat
 {
     PIXEL_FORMAT_YUYV8,
     PIXEL_FORMAT_CTR_RGB565,
@@ -25,7 +25,7 @@ enum PixelFormat : u8
 };
 
 // chroma subsampling of the encoder
-enum PixelSampling : u8
+enum PixelSampling
 {
     PIXEL_SAMPLING_YUV444 = 1, // 1x1
     PIXEL_SAMPLING_YUV420 = 2, // 2x2
@@ -33,7 +33,7 @@ enum PixelSampling : u8
 };
 
 // MP type code of an image (CIPA DC-007)
-enum MpTypeCode : u32
+enum MpTypeCode
 {
     MP_TYPE_CODE_UNDEFINED = 0,
     MP_TYPE_CODE_LARGE_THUMBNAIL_VGA = 0x10001,

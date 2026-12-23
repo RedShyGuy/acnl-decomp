@@ -14,9 +14,9 @@ public:
     // 0x00305D04 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Initialize(); // 0x0030571C slot 0x0C | slot vf_0x0C of oml::framework::Process
     virtual oml::framework::Result Calc(); // 0x00305CDC slot 0x24 | slot vf_0x24 of oml::framework::Process
-    const char* GetName() override; // 0x00305CF0 slot 0x48
+    const char* GetName(); // 0x00305CF0 slot 0x48
     // the direction of m_Param
-    void ApplyDirection() override; // 0x00305510 slot 0x4C
+    void ApplyDirection(); // 0x00305510 slot 0x4C
 
     static const char* s_Name;
     static const BsLightHemiSphereParam s_DefaultParam;

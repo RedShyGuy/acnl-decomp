@@ -10,7 +10,11 @@ namespace os {
 class MemoryBlock : public MemoryBlockBase
 {
 public:
-    ~MemoryBlock();
+    // emitted where a MemoryBlock is destroyed (os_AlarmThreadPool.cpp registers it)
+    ~MemoryBlock() // 0x0034C010
+    {
+        Finalize();
+    }
 
     // takes size bytes (rounded up to pages) of the memory block space; does nothing if memory
     // blocks are not enabled or the block is set up already

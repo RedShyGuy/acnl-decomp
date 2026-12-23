@@ -14,6 +14,6 @@ class FossilSinglePlateTalkRecept : public ::MuseumPlateBaseTalkRecept
 public:
     explicit FossilSinglePlateTalkRecept(DemoActor* actor); // ModuleMusFossil.cro +0x000DD8 (import thunk 0x00150BA0)
 
-    void OnPageEnd(u8 value) override; // ModuleMusFossil.cro +0x000D54 slot 0xA4
+    void OnPageEnd(u8 value); // ModuleMusFossil.cro +0x000D54 slot 0xA4
 };
 ASSERT_SIZE(FossilSinglePlateTalkRecept, 0x120);

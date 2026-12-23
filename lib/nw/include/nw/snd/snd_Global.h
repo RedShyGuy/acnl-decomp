@@ -8,7 +8,7 @@ namespace snd {
 // are known and their names are ours).
 
 // the format of the samples of a wave
-enum SampleFormat : u8
+enum SampleFormat
 {
     SAMPLE_FORMAT_PCM_S8 = 0,
     SAMPLE_FORMAT_PCM_S16 = 1,
@@ -17,7 +17,7 @@ enum SampleFormat : u8
 };
 
 // the speakers the sound is mixed for (as nn::snd::CTR::OutputMode)
-enum OutputMode : u8
+enum OutputMode
 {
     OUTPUT_MODE_MONO = 0,
     OUTPUT_MODE_STEREO = 1,
@@ -26,7 +26,7 @@ enum OutputMode : u8
 
 // how a pan position becomes the volumes of the two sides: the shape, whether the center is at full
 // volume (0 dB) and whether the volume is at most 1 (from Voice::CalcMixParam; names are ours)
-enum PanCurve : u8
+enum PanCurve
 {
     PAN_CURVE_SQRT = 0,
     PAN_CURVE_SQRT_0DB = 1,
@@ -75,7 +75,7 @@ ASSERT_SIZE(StreamDataInfo, 0x10);
 struct LoadItemInfo
 {
     // (inline; ARMCC's copy for array constructions)
-    DECOMP_EMIT_COPY LoadItemInfo() : itemId(0xFFFFFFFF), address(nullptr) {} // 0x004C72AC (name is ours)
+    LoadItemInfo() : itemId(0xFFFFFFFF), address(NULL) {} // 0x004C72AC (name is ours)
 
     u32 itemId;           // 0x0 (-1: none)
     const void* address;  // 0x4 (NULL: not loaded)
@@ -84,19 +84,19 @@ ASSERT_SIZE(LoadItemInfo, 0x8);
 } // namespace internal
 
 // the effect buses (as nn::snd::CTR::AuxBusId)
-enum AuxBus : u8
+enum AuxBus
 {
     AUX_BUS_A = 0,
     AUX_BUS_B = 1,
 };
 // how the pan of a sound with two channels works (names are ours)
-enum PanMode : u8
+enum PanMode
 {
     PAN_MODE_DUAL = 0,    // each channel panned around its side
     PAN_MODE_BALANCE = 1, // the pan is the balance of the two channels
 };
 // the mute of sequence tracks (names are ours, values from SequenceTrack::SetMute)
-enum SeqMute : u8
+enum SeqMute
 {
     SEQ_MUTE_OFF = 0,       // playing
     SEQ_MUTE_NO_STOP = 1,   // no new notes, the playing ones go on

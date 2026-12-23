@@ -248,7 +248,7 @@ ASSERT_SIZE(AcPlayer::ActionPutAwayFail, 0xA);
 struct AcPlayer::ActionPutAway
 {
     // what the own player does when the animation has ended (the other players: the matching wait animation)
-    enum Next : u8
+    enum Next
     {
         NEXT_FAIL = 0,  // PUT_AWAY_FAIL with the item, the mode and the position (the pockets are full)
         NEXT_WAIT = 1,  // the normal wait (StartIdleOrRetrieveTool)
@@ -270,7 +270,7 @@ ASSERT_SIZE(AcPlayer::ActionPutAway, 0xD);
 // full; it is put away, a message comes, then the tool is taken out again
 struct AcPlayer::ActionToolPutawayFull
 {
-    enum Phase : u8
+    enum Phase
     {
         PHASE_PUT_AWAY = 0, // the putting away (the tool shrinks until frame 9), then the message
         PHASE_MESSAGE = 1,  // until the message is closed
@@ -442,7 +442,7 @@ struct AcPlayer::ActionDigOutItem
 {
     // kind (by the place type of the result: StartDigOutItem; the names after the messages of UpdateDigOutItem, file
     // SYS_Player; the item goes back into the ground at 3, 4, 5 and 7)
-    enum Kind : u8
+    enum Kind
     {
         KIND_NONE = 0,
         KIND_ITEM = 1,          // fgobj::PLACE_TYPE_DIG_ITEM
@@ -823,7 +823,7 @@ ASSERT_SIZE(AcPlayer::ActionChangeTool, 0x6);
 struct AcPlayer::ActionRodOut
 {
     // what follows when the rod is out of the water (names are ours, after the actions)
-    enum Next : u8
+    enum Next
     {
         NEXT_NONE = 0,
         NEXT_STING_MOSQUITO = 1, // PlayerAction::STING_MOSQUITO
@@ -851,7 +851,7 @@ ASSERT_SIZE(AcPlayer::ActionJump, 0x6);
 struct AcPlayer::ActionMegaphoneFail
 {
     // why the megaphone does not work (set by BeginMegaphoneFail)
-    enum Reason : u8
+    enum Reason
     {
         REASON_NONE = 0,        // the speech recognition listens (StartMicUser(0))
         REASON_WIRELESS = 1,    // SYS_PLAYER_MEGAPHONE_WIRELESS
@@ -944,7 +944,7 @@ ASSERT_SIZE(AcPlayer::ActionChangeOutfit, 0x12);
 struct AcPlayer::ActionFtrChairSitdown
 {
     // the side of the seat the player sits down from (the animations CHAIR_SITDOWN_F_1/L_1/R_1)
-    enum Side : u8 {
+    enum Side {
         SIDE_FRONT = 0,
         SIDE_LEFT = 1,
         SIDE_RIGHT = 2,
@@ -1088,7 +1088,7 @@ ASSERT_SIZE(AcPlayer::ActionGoSwim, 0x6);
 #pragma pack(push, 1)
 struct AcPlayer::ActionPutawayHeldItem // (also UMBRELLA_PUTAWAY)
 {
-    enum Next : u8
+    enum Next
     {
         NEXT_PREVIOUS = 0,         // m_PreviousAction
         NEXT_JUMP = 1,             // JUMP to position (long when the height differs by more than two units)
@@ -1156,7 +1156,7 @@ ASSERT_SIZE(AcPlayer::ActionFallInHole, 0x3);
 struct AcPlayer::ActionFaint
 {
     // what bit the player (BeginFaint plays its sound)
-    enum Kind : u8
+    enum Kind
     {
         KIND_NONE = 0,
         KIND_SCORPION = 1,  // SE_INSECT_SCORPION_BITE

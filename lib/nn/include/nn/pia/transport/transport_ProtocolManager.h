@@ -25,7 +25,11 @@ class ProtocolManager : public ::nn::pia::common::RootObject
 public:
     ProtocolManager(); // 0x00451090 | fefates:bytes [tier B]
     ~ProtocolManager(); // 0x004510CC | fefates:bytes [tier B]
-    virtual void Trace(u64 flag) const; // 0x007352EC slot 0x00
+    // 0x007352EC slot 0x00
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     nn::Result Initialize(); // 0x00450848 (name is ours)
     void Finalize(); // 0x00451034 | fefates:bytes [tier B]
@@ -46,13 +50,13 @@ public:
 
     // (inline everywhere)
     template <typename T>
-    DECOMP_ALWAYS_INLINE ProtocolId CreateProtocol(u16 protocolType, u16 port)
+    inline ProtocolId CreateProtocol(u16 protocolType, u16 port)
     {
         if (m_IsStarted) {
             return ProtocolId(0, 0);
         }
         void* p = AllocProtocol(sizeof(T));
-        T* pProtocol = p != nullptr ? ::new (p) T() : nullptr;
+        T* pProtocol = p != NULL ? ::new (p) T() : NULL;
         ProtocolId protocolId;
         protocolId.SetType(protocolType);
         protocolId.SetPort(port);

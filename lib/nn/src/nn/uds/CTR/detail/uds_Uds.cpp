@@ -1,5 +1,5 @@
 #include "nn/uds/CTR/detail/uds_Uds.h"
-#include "nn/os/os_ThreadLocalRegion.h"
+#include "nn/os/os_IpcCommand.h"
 #include "nn/svc/svc_Api.h"
 #include "nn/uds/CTR/uds_NetworkDescription.h"
 
@@ -35,20 +35,9 @@ const bit32 COMMAND_SET_PROBE_RESPONSE_PARAM = 0x00210080;
 const bit32 COMMAND_SCAN_ON_CONNECTION = 0x00220402;
 
 // translate descriptors
-const bit32 IPC_COPY_HANDLE = 0;
-
-inline bit32 StaticBufferDescriptor(size_t size, s32 index)
-{
-    return (size << 14) | (index << 10) | 2;
-}
-
-inline bit32 WriteBufferDescriptor(size_t size)
-{
-    return (size << 4) | 0xC;
-}
 
 // the reply's result, or the error of the request
-inline nn::Result Send(nn::Handle session, bit32* command)
+inline nn::Result Send(const nn::Handle& session, bit32* command)
 {
     nn::Result result = nn::svc::SendSyncRequest(session);
     if (result.IsSuccess()) {
@@ -65,12 +54,12 @@ nn::Result nn::uds::CTR::detail::Uds::InitializeWithVersion(nn::Handle* statusEv
                                                            u16 version)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_INITIALIZE_WITH_VERSION;
     command[1] = sharedMemorySize;
     *reinterpret_cast<NodeInformationRaw*>(&command[2]) = *node;
-    *reinterpret_cast<u16*>(&command[12]) = version;
-    command[14] = sharedMemory.GetPrintableBits();
-    command[13] = IPC_COPY_HANDLE;
+    nn::os::detail::SetIpcParameter(&command[12], version);
+    nn::os::detail::SetIpcCopyHandle(&command[13], sharedMemory, index);
     nn::Result result = nn::svc::SendSyncRequest(m_Session);
     if (result.IsFailure()) {
         return result;
@@ -92,7 +81,7 @@ nn::Result nn::uds::CTR::detail::Uds::EjectClient(u16 nodeId)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_EJECT_CLIENT;
-    *reinterpret_cast<u16*>(&command[1]) = nodeId;
+    nn::os::detail::SetIpcParameter(&command[1], nodeId);
     return Send(m_Session, command);
 }
 
@@ -101,8 +90,8 @@ nn::Result nn::uds::CTR::detail::Uds::UpdateNetworkAttribute(u16 bits, bool set)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_UPDATE_NETWORK_ATTRIBUTE;
-    *reinterpret_cast<u16*>(&command[1]) = bits;
-    *reinterpret_cast<bool*>(&command[2]) = set;
+    nn::os::detail::SetIpcParameter(&command[1], bits);
+    nn::os::detail::SetIpcParameter(&command[2], set);
     return Send(m_Session, command);
 }
 
@@ -131,7 +120,7 @@ nn::Result nn::uds::CTR::detail::Uds::GetConnectionStatus(ConnectionStatus* stat
     if (result.IsFailure()) {
         return result;
     }
-    *status = *reinterpret_cast<ConnectionStatus*>(&command[2]);
+    *status = nn::os::detail::GetIpcParameter<ConnectionStatus>(&command[2]);
     return nn::Result(command[1]);
 }
 
@@ -140,12 +129,12 @@ nn::Result nn::uds::CTR::detail::Uds::GetNodeInformation(NodeInformationRaw* nod
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_NODE_INFORMATION;
-    *reinterpret_cast<u16*>(&command[1]) = nodeId;
+    nn::os::detail::SetIpcParameter(&command[1], nodeId);
     nn::Result result = nn::svc::SendSyncRequest(m_Session);
     if (result.IsFailure()) {
         return result;
     }
-    *node = *reinterpret_cast<NodeInformationRaw*>(&command[2]);
+    *node = nn::os::detail::GetIpcParameter<NodeInformationRaw>(&command[2]);
     return nn::Result(command[1]);
 }
 
@@ -154,15 +143,14 @@ nn::Result nn::uds::CTR::detail::Uds::StartScan(nn::Handle event, u8* buffer, si
                                                const nn::nwm::CTR::ScanParamIpc& param, u32 localCommunicationId, u8 subId)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_START_SCAN;
     command[1] = size;
     *reinterpret_cast<nn::nwm::CTR::ScanParamIpc*>(&command[2]) = param;
     command[15] = localCommunicationId;
-    *reinterpret_cast<u8*>(&command[16]) = subId;
-    command[18] = event.GetPrintableBits();
-    command[17] = IPC_COPY_HANDLE;
-    command[20] = reinterpret_cast<uptr>(buffer);
-    command[19] = WriteBufferDescriptor(size);
+    nn::os::detail::SetIpcParameter(&command[16], subId);
+    nn::os::detail::SetIpcCopyHandle(&command[17], event, index);
+    nn::os::detail::SetIpcWriteBuffer(&command[19], buffer, size);
     return Send(m_Session, command);
 }
 
@@ -172,8 +160,7 @@ nn::Result nn::uds::CTR::detail::Uds::SetApplicationData(const void* data, size_
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SET_APPLICATION_DATA;
     command[1] = size;
-    command[3] = reinterpret_cast<uptr>(data);
-    command[2] = StaticBufferDescriptor(size, 4);
+    nn::os::detail::SetIpcStaticBuffer(&command[2], data, size, 4);
     return Send(m_Session, command);
 }
 
@@ -181,16 +168,15 @@ nn::Result nn::uds::CTR::detail::Uds::SetApplicationData(const void* data, size_
 nn::Result nn::uds::CTR::detail::Uds::GetApplicationData(u8* buffer, size_t* actualSize, size_t size)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_GET_APPLICATION_DATA;
     command[1] = size;
-    bit32* staticBuffers = nn::os::detail::GetIpcStaticBuffers();
-    bit32 saved0 = staticBuffers[0];
-    bit32 saved1 = staticBuffers[1];
-    staticBuffers[0] = StaticBufferDescriptor(size, 0);
-    staticBuffers[1] = reinterpret_cast<uptr>(buffer);
-    nn::Result result = nn::svc::SendSyncRequest(m_Session);
-    staticBuffers[0] = saved0;
-    staticBuffers[1] = saved1;
+    nn::Result result;
+    {
+        nn::os::detail::IpcReceiveBuffers<1> receiveBuffers;
+        receiveBuffers.Set(0, buffer, size, index);
+        result = nn::svc::SendSyncRequest(m_Session);
+    }
     if (result.IsFailure()) {
         return result;
     }
@@ -206,8 +192,8 @@ nn::Result nn::uds::CTR::detail::Uds::Bind(nn::Handle* event, EndpointDescriptor
     command[0] = COMMAND_BIND;
     command[1] = endpoint.id;
     command[2] = receiveBufferSize;
-    *reinterpret_cast<u8*>(&command[3]) = dataChannel;
-    *reinterpret_cast<u16*>(&command[4]) = nodeId;
+    nn::os::detail::SetIpcParameter(&command[3], dataChannel);
+    nn::os::detail::SetIpcParameter(&command[4], nodeId);
     nn::Result result = nn::svc::SendSyncRequest(m_Session);
     if (result.IsFailure()) {
         return result;
@@ -226,7 +212,7 @@ nn::Result nn::uds::CTR::detail::Uds::Unbind(EndpointDescriptor endpoint, Receiv
     if (result.IsFailure()) {
         return result;
     }
-    *report = *reinterpret_cast<ReceiveReport*>(&command[2]);
+    *report = nn::os::detail::GetIpcParameter<ReceiveReport>(&command[2]);
     return nn::Result(command[1]);
 }
 
@@ -235,18 +221,17 @@ nn::Result nn::uds::CTR::detail::Uds::PullPacket(EndpointDescriptor endpoint, bi
                                                 size_t maxSize, size_t* receivedSize, u16* sourceNodeId)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_PULL_PACKET;
     command[1] = endpoint.id;
     command[2] = sizeInWords;
     command[3] = maxSize;
-    bit32* staticBuffers = nn::os::detail::GetIpcStaticBuffers();
-    bit32 saved0 = staticBuffers[0];
-    bit32 saved1 = staticBuffers[1];
-    staticBuffers[0] = StaticBufferDescriptor(sizeInWords * sizeof(bit32), 0);
-    staticBuffers[1] = reinterpret_cast<uptr>(buffer);
-    nn::Result result = nn::svc::SendSyncRequest(m_Session);
-    staticBuffers[0] = saved0;
-    staticBuffers[1] = saved1;
+    nn::Result result;
+    {
+        nn::os::detail::IpcReceiveBuffers<1> receiveBuffers;
+        receiveBuffers.Set(0, buffer, sizeInWords * sizeof(bit32), index);
+        result = nn::svc::SendSyncRequest(m_Session);
+    }
     if (result.IsFailure()) {
         return result;
     }
@@ -262,13 +247,12 @@ nn::Result nn::uds::CTR::detail::Uds::SendTo(EndpointDescriptor endpoint, u16 de
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SEND_TO;
     command[1] = endpoint.id;
-    *reinterpret_cast<u16*>(&command[2]) = destination;
-    *reinterpret_cast<u8*>(&command[3]) = dataChannel;
+    nn::os::detail::SetIpcParameter(&command[2], destination);
+    nn::os::detail::SetIpcParameter(&command[3], dataChannel);
     command[4] = sizeInWords;
     command[5] = size;
-    *reinterpret_cast<u8*>(&command[6]) = option;
-    command[7] = StaticBufferDescriptor(sizeInWords * sizeof(bit32), 5);
-    command[8] = reinterpret_cast<uptr>(data);
+    nn::os::detail::SetIpcParameter(&command[6], option);
+    nn::os::detail::SetIpcStaticBuffer(&command[7], data, sizeInWords * sizeof(bit32), 5);
     return Send(m_Session, command);
 }
 
@@ -290,12 +274,11 @@ nn::Result nn::uds::CTR::detail::Uds::CreateNetwork2(const NetworkDescription& n
                                                     s32 passphraseSize)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_CREATE_NETWORK;
     command[1] = passphraseSize;
-    command[2] = StaticBufferDescriptor(sizeof(NetworkDescription), 1);
-    command[3] = reinterpret_cast<uptr>(&network);
-    command[4] = StaticBufferDescriptor(passphraseSize, 0);
-    command[5] = reinterpret_cast<uptr>(passphrase);
+    nn::os::detail::SetIpcStaticBuffer(&command[2], &network, sizeof(NetworkDescription), 1);
+    nn::os::detail::SetIpcStaticBuffer(&command[4], passphrase, passphraseSize, index.value);
     return Send(m_Session, command);
 }
 
@@ -304,13 +287,12 @@ nn::Result nn::uds::CTR::detail::Uds::ConnectNetwork2(const NetworkDescription& 
                                                      const char* passphrase, s32 passphraseSize)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_CONNECT_NETWORK;
-    *reinterpret_cast<u8*>(&command[1]) = type;
+    nn::os::detail::SetIpcParameter(&command[1], type);
     command[2] = passphraseSize;
-    command[3] = StaticBufferDescriptor(sizeof(NetworkDescription), 1);
-    command[4] = reinterpret_cast<uptr>(&network);
-    command[5] = StaticBufferDescriptor(passphraseSize, 0);
-    command[6] = reinterpret_cast<uptr>(passphrase);
+    nn::os::detail::SetIpcStaticBuffer(&command[3], &network, sizeof(NetworkDescription), 1);
+    nn::os::detail::SetIpcStaticBuffer(&command[5], passphrase, passphraseSize, index.value);
     return Send(m_Session, command);
 }
 
@@ -321,21 +303,17 @@ nn::Result nn::uds::CTR::detail::Uds::GetNodeInformationList2(NodeInformationLis
                                                              const NodeInformationElement& element2)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_DECRYPT_BEACON_DATA;
-    command[1] = StaticBufferDescriptor(sizeof(NetworkDescription), 1);
-    command[2] = reinterpret_cast<uptr>(&network);
-    command[3] = StaticBufferDescriptor(sizeof(NodeInformationElement), 2);
-    command[4] = reinterpret_cast<uptr>(&element1);
-    command[5] = StaticBufferDescriptor(sizeof(NodeInformationElement), 3);
-    command[6] = reinterpret_cast<uptr>(&element2);
-    bit32* staticBuffers = nn::os::detail::GetIpcStaticBuffers();
-    bit32 saved0 = staticBuffers[0];
-    bit32 saved1 = staticBuffers[1];
-    staticBuffers[0] = StaticBufferDescriptor(sizeof(NodeInformationList), 0);
-    staticBuffers[1] = reinterpret_cast<uptr>(list);
-    nn::Result result = Send(m_Session, command);
-    staticBuffers[0] = saved0;
-    staticBuffers[1] = saved1;
+    nn::os::detail::SetIpcStaticBuffer(&command[1], &network, sizeof(NetworkDescription), 1);
+    nn::os::detail::SetIpcStaticBuffer(&command[3], &element1, sizeof(NodeInformationElement), 2);
+    nn::os::detail::SetIpcStaticBuffer(&command[5], &element2, sizeof(NodeInformationElement), 3);
+    nn::Result result;
+    {
+        nn::os::detail::IpcReceiveBuffers<1> receiveBuffers;
+        receiveBuffers.Set(0, list, sizeof(NodeInformationList), index);
+        result = Send(m_Session, command);
+    }
     return result;
 }
 
@@ -345,7 +323,7 @@ nn::Result nn::uds::CTR::detail::Uds::SetProbeResponseParam(const u8* oui, bool 
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SET_PROBE_RESPONSE_PARAM;
     memcpy(&command[1], oui, 3);
-    *reinterpret_cast<bool*>(&command[2]) = enable;
+    nn::os::detail::SetIpcParameter(&command[2], enable);
     return Send(m_Session, command);
 }
 
@@ -358,9 +336,8 @@ nn::Result nn::uds::CTR::detail::Uds::ScanOnConnection(u8* buffer, size_t size, 
     command[1] = size;
     *reinterpret_cast<nn::nwm::CTR::ScanParamIpc*>(&command[2]) = param;
     command[15] = localCommunicationId;
-    *reinterpret_cast<u8*>(&command[16]) = subId;
-    command[18] = reinterpret_cast<uptr>(buffer);
-    command[17] = WriteBufferDescriptor(size);
+    nn::os::detail::SetIpcParameter(&command[16], subId);
+    nn::os::detail::SetIpcWriteBuffer(&command[17], buffer, size);
     return Send(m_Session, command);
 }
 

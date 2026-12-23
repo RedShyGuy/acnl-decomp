@@ -1,5 +1,6 @@
 #include "nw/gfx/gfx_ShaderProgram.h"
 
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/detail/gx_Context.h"
 #include "nn/gx/detail/gx_Shader.h"
@@ -10,13 +11,6 @@
 namespace nw {
 namespace gfx {
 namespace {
-// a PICA command header (3dbrew "GPU/Internal Registers"): register, byte mask, extra parameters,
-// consecutive registers (name is ours)
-constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0, bool isConsecutive = false)
-{
-    return reg | (mask << 16) | (extraCount << 20) | (isConsecutive ? 0x80000000 : 0);
-}
-
 // the upper half of a BOOLUNIFORM value
 const u32 BOOL_UNIFORM_HIGH = 0x7FFF0000;
 // the type of a bool constant of a DVLE
@@ -52,7 +46,7 @@ void nw::gfx::ShaderProgram::ActivateDescription(res::ResShaderProgramDescriptio
     const bool isGeometryShaderEnabled = description.ptr()->geometryShaderIndex >= 0;
     bool isSameMode = false;
     bool isSameBinary = false;
-    if (m_ActiveDescription.ptr() != nullptr) {
+    if (m_ActiveDescription.ptr() != NULL) {
         if (isGeometryShaderEnabled == (m_ActiveDescription.ptr()->geometryShaderIndex >= 0)) {
             isSameMode = true;
         }
@@ -83,10 +77,10 @@ void nw::gfx::ShaderProgram::ActivateDescription(res::ResShaderProgramDescriptio
 
 // 0x0049777C | nintendogs:bytes [tier A]
 nw::gfx::ShaderProgram::ShaderProgram(os::IAllocator* pAllocator)
-    : GfxObject(pAllocator), m_ActiveDescription(nullptr), m_Unknown0xC(0), m_GeometryMode(GEOMETRY_MODE_NONE),
-      m_VertexBoolUniformCommand{BOOL_UNIFORM_HIGH, Header(REG_VSH_BOOLUNIFORM, 0xF, 4, true), 0, 0, 0, 0},
-      m_GeometryBoolUniformCommand{BOOL_UNIFORM_HIGH, Header(REG_GSH_BOOLUNIFORM, 0xF, 4, true), 0, 0, 0, 0},
-      m_ProgramModeCommand{0, Header(REG_VSH_COM_MODE, 0x1)}
+    : GfxObject(pAllocator), m_ActiveDescription(NULL), m_Unknown0xC(0), m_GeometryMode(GEOMETRY_MODE_NONE),
+      m_VertexBoolUniformCommand{BOOL_UNIFORM_HIGH, PICA_COMMAND_HEADER_SEQUENCE(REG_VSH_BOOLUNIFORM, 0xF, 4), 0, 0, 0, 0},
+      m_GeometryBoolUniformCommand{BOOL_UNIFORM_HIGH, PICA_COMMAND_HEADER_SEQUENCE(REG_GSH_BOOLUNIFORM, 0xF, 4), 0, 0, 0, 0},
+      m_ProgramModeCommand{0, PICA_COMMAND_HEADER_MASK(REG_VSH_COM_MODE, 0x1)}
 {
 }
 

@@ -39,7 +39,7 @@ struct BinaryReferenceTable
     const void* GetReferedItem(u32 index) const
     {
         if (index >= count) {
-            return nullptr;
+            return NULL;
         }
         return reinterpret_cast<const u8*>(this) + items[index].offset;
     }
@@ -47,7 +47,7 @@ struct BinaryReferenceTable
     const void* GetReferedItem(u32 index, u16 typeId) const
     {
         if (index >= count || items[index].typeId != typeId) {
-            return nullptr;
+            return NULL;
         }
         return reinterpret_cast<const u8*>(this) + items[index].offset;
     }
@@ -73,13 +73,13 @@ inline const void* GetBlockByType(const void* pHeader, u16 dataBlocks, const Bin
     for (int i = 0; i < dataBlocks; ++i) {
         const BinaryReferenceWithSize* pReference = &pBlocks[i];
         if (pReference->typeId == typeId) {
-            if (pReference != nullptr && pReference->offset != 0) {
+            if (pReference != NULL && pReference->offset != 0) {
                 return GetReferedPointer(pHeader, *pReference);
             }
-            return nullptr;
+            return NULL;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // the envelope of a note: attack, decay, sustain, hold and release, 0 to 127 (name is ours)

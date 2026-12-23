@@ -6,7 +6,7 @@
 #include "netgame/dNetGameMgr.h"
 #include "sead/seadHeap.h"
 #include "sead/seadNew.h"
-#include <cstring>
+#include <string.h>
 #include <new>
 
 namespace netgame {
@@ -16,13 +16,13 @@ MatchingList* netgame::MatchingList::s_pInstance;
 // 0x00954644
 MatchingList::SingletonDisposer_* netgame::MatchingList::s_pSingletonDisposer;
 
-DECOMP_ALWAYS_INLINE void netgame::MatchingList::ScanData::Clear()
+inline void netgame::MatchingList::ScanData::Clear()
 {
     std::memset(data, 0, BUFFER_SIZE);
     size = 0;
 }
 
-DECOMP_ALWAYS_INLINE void netgame::MatchingList::Entry::Clear()
+inline void netgame::MatchingList::Entry::Clear()
 {
     for (s32 i = 0; i < 4; i++) {
         ClearPersonalId(&players[i]);

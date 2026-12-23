@@ -32,7 +32,7 @@ public:
     virtual void OnChar(const CharInfo* info); // 0x005DFB20 slot 0x14
     virtual void OnTag(const Tag* tag); // 0x005DFD5C slot 0x18
 
-    DECOMP_NOINLINE void OnRuby(const Tag* tag); // 0x005DFB90
+    void OnRuby(const Tag* tag); // 0x005DFB90
 
     RenderBase* m_pMain;               // 0x60
     RenderBase* m_pSub;                // 0x64 the ruby text (NULL: none)

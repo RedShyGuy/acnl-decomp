@@ -50,7 +50,7 @@ const demo::OrderID ORDER_13 = static_cast<demo::OrderID>(13);
 const s32 DEMO_RETRIES = 5;
 
 // a pane of the layout contains the touch
-DECOMP_ALWAYS_INLINE bool IsTouched(::Layout& layout, nw::lyt::Pane* pane)
+inline bool IsTouched(::Layout& layout, nw::lyt::Pane* pane)
 {
     nn::math::VEC2 pos;
     layout.ScreenToLayout(reinterpret_cast<const nn::math::VEC2&>(Controller::GetPointer()), &pos);
@@ -58,7 +58,7 @@ DECOMP_ALWAYS_INLINE bool IsTouched(::Layout& layout, nw::lyt::Pane* pane)
 }
 
 // the editor cannot be used now: a connection is busy or other players are in the room
-DECOMP_ALWAYS_INLINE bool IsEditorNg()
+inline bool IsEditorNg()
 {
     netgame::ConnectMgr& connect = netgame::NetGameMgr::s_pInstance->m_ConnectMgr;
     return connect.IsConnectingOrDisconnecting(netgame::ConnectMgr::CONNECTION_LOCAL) ||
@@ -67,7 +67,7 @@ DECOMP_ALWAYS_INLINE bool IsEditorNg()
 }
 
 // the room of the own house has a light switch (not the tent)
-DECOMP_ALWAYS_INLINE bool HasLightSwitch()
+inline bool HasLightSwitch()
 {
     if (stage::IsOwnHouseRoom(stage::GetCurrent())) {
         Field* field = FdInfo::GetCurrentField();

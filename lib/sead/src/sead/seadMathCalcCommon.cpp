@@ -10,7 +10,7 @@
 namespace sead {
 // 0x0054510C | nintendogs:bytes [tier A]
 template <>
-DECOMP_NOINLINE u32 sead::MathCommon<float>::atanIdx_(float x)
+u32 sead::MathCommon<float>::atanIdx_(float x)
 {
     f32 v = x * 128.0f;
     s32 i = static_cast<s32>(v);

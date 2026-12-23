@@ -19,9 +19,9 @@ public:
     BsMenuInputComment(); // 0x002DA4CC (name after the RTTI)
     // 0x002DA56C (deleting dtor)
     virtual ~BsMenuInputComment(); // 0x002DA588 slot 0x00
-    oml::framework::Result Initialize() override; // 0x002DA1E8 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002DA4B0 slot 0x18
-    oml::framework::Result Calc() override; // 0x002DA354 slot 0x24
+    oml::framework::Result Initialize(); // 0x002DA1E8 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002DA4B0 slot 0x18
+    oml::framework::Result Calc(); // 0x002DA354 slot 0x24
 
     // the comment input is open (read by another menu)
     static u8 s_IsOpen; // 0x009509EA

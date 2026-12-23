@@ -10,7 +10,7 @@
 #include "script/dWordRes.h"
 #include "script/dStrMgr.h"
 #include "script/dStrCommonLabel.h"
-#include <cstring>
+#include <string.h>
 #include "Sv/dSvTown.h"
 #include "script/dScriptExtern.h"
 #include "Sv/dSvPlayer.h"
@@ -26,7 +26,7 @@
 
 namespace {
 // (inline) the place of an item of a donated kind in the arrays (-1 for other kinds)
-DECOMP_ALWAYS_INLINE s32 GetFirstPlace(u8 kind)
+inline s32 GetFirstPlace(u8 kind)
 {
     switch (kind) {
     case item::KIND_FOSSIL:
@@ -46,7 +46,7 @@ DECOMP_ALWAYS_INLINE s32 GetFirstPlace(u8 kind)
 }
 
 // (inline) all items of a kind are donated
-DECOMP_ALWAYS_INLINE bool IsKindComplete(const SvMuseum* museum, u8 kind, u32 count)
+inline bool IsKindComplete(const SvMuseum* museum, u8 kind, u32 count)
 {
     for (u32 i = 0; i < count; i++) {
         const SvFgName item = SvFgName::MakeOfKind(kind, i);
@@ -58,7 +58,7 @@ DECOMP_ALWAYS_INLINE bool IsKindComplete(const SvMuseum* museum, u8 kind, u32 co
 }
 
 // (inline) the number of donated items of a kind
-DECOMP_ALWAYS_INLINE s32 CountDonated(const SvMuseum* museum, u8 kind, u32 count)
+inline s32 CountDonated(const SvMuseum* museum, u8 kind, u32 count)
 {
     s32 donated = 0;
     for (u32 i = 0; i < count; i++) {
@@ -71,7 +71,7 @@ DECOMP_ALWAYS_INLINE s32 CountDonated(const SvMuseum* museum, u8 kind, u32 count
 }
 
 // (inline) the percentage of donated items: at least 1 once something is donated, at most 100
-DECOMP_ALWAYS_INLINE s32 ToPercent(s32 donated, s32 total)
+inline s32 ToPercent(s32 donated, s32 total)
 {
     s32 percent = donated * 100 / total;
     if (percent <= 0 && donated > 0) {
@@ -84,7 +84,7 @@ DECOMP_ALWAYS_INLINE s32 ToPercent(s32 donated, s32 total)
 }
 
 // (inline) the donor of the items of a kind of a player is replaced
-DECOMP_ALWAYS_INLINE void RemoveDonor(SvMuseum* museum, u8 kind, u32 count, u32 donor)
+inline void RemoveDonor(SvMuseum* museum, u8 kind, u32 count, u32 donor)
 {
     for (u32 i = 0; i < count; i++) {
         const SvFgName item = SvFgName::MakeOfKind(kind, i);
@@ -95,7 +95,7 @@ DECOMP_ALWAYS_INLINE void RemoveDonor(SvMuseum* museum, u8 kind, u32 count, u32 
 }
 
 // (inline) the item gets the donor and the date of today
-DECOMP_ALWAYS_INLINE void SetDonation(SvMuseum* museum, u32 place)
+inline void SetDonation(SvMuseum* museum, u32 place)
 {
     museum->donations[place] = SvGetPlayerSaveNo() + 1;
     SvDate date;
@@ -451,7 +451,7 @@ SvRoom* SvMuseumExhibit::GetRoom()
 
 namespace {
 // (inline) an item of the kind (index 0..num-1) that is shown in the room has a donation
-DECOMP_ALWAYS_INLINE bool HasDonationOfKindInRoom(const SvMuseum* museum, u8 kind, u32 num, u8 room)
+inline bool HasDonationOfKindInRoom(const SvMuseum* museum, u8 kind, u32 num, u8 room)
 {
     for (u32 i = 0; i < num; i++) {
         const SvFgName item = SvFgName::MakeOfKind(kind, i);
@@ -463,7 +463,7 @@ DECOMP_ALWAYS_INLINE bool HasDonationOfKindInRoom(const SvMuseum* museum, u8 kin
 }
 
 // (inline) the number of donated items of a kind (as in dSvMuseum.cpp)
-DECOMP_ALWAYS_INLINE u32 CountDonatedOfKind(const SvMuseum* museum, u8 kind, u32 count)
+inline u32 CountDonatedOfKind(const SvMuseum* museum, u8 kind, u32 count)
 {
     u32 donated = 0;
     for (u32 i = 0; i < count; i++) {

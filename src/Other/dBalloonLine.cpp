@@ -11,8 +11,8 @@
 #include "sead/seadNew.h"
 #include "ssys/ma/dFlushCache.h"
 #include "ssys/ma/ma_Math.h"
-#include <cmath>
-#include <cstring>
+#include <math.h>
+#include <string.h>
 
 namespace {
 // the parameter of nngxGetCmdlistParameteri: the current address of the command buffer
@@ -30,7 +30,7 @@ const f32 WIDTH_SCALE = 0x1.99999Ap-2f;
 const f32 BLUE_SCALE = 0x1.666666p+0f;
 
 // the heap of the allocator, else the current one
-DECOMP_ALWAYS_INLINE sead::Heap* GetHeap(ssys::ma::Allocator* allocator)
+inline sead::Heap* GetHeap(ssys::ma::Allocator* allocator)
 {
     sead::Heap* heap = allocator->m_pHeap;
     if (heap == NULL) {
@@ -40,7 +40,7 @@ DECOMP_ALWAYS_INLINE sead::Heap* GetHeap(ssys::ma::Allocator* allocator)
 }
 
 // a color value clamped to 255
-DECOMP_ALWAYS_INLINE u8 ClampColor(f32 value)
+inline u8 ClampColor(f32 value)
 {
     return static_cast<u8>(value > 255.0f ? 255.0f : value);
 }

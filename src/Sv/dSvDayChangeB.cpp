@@ -1,6 +1,6 @@
 #include "Sv/dSvDayChangeB.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "field/dField.h"
 #include "Other/dHeapInit.h"

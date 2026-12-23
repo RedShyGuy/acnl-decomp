@@ -6,16 +6,16 @@ namespace nex {
 // 0x00361678 | fefates:bytes [tier B]
 nn::nex::URLProbe* nn::nex::URLProbeList::FindProbe(const nn::nex::StationURL& url)
 {
-    for (Node* pNode = GetFirst(); !IsEnd(pNode); pNode = pNode->m_pNext) {
+    for (iterator it = begin(); it != end(); ++it) {
         bool isFound = false;
-        if (pNode->m_Value.m_URL.GetAddress() == url.GetAddress()) {
-            isFound = pNode->m_Value.m_URL.GetParamValue(L"RVCID", 0) == url.GetParamValue(L"RVCID", 0);
+        if (it->m_URL.GetAddress() == url.GetAddress()) {
+            isFound = it->m_URL.GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0) == url.GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0);
         }
         if (isFound) {
-            return &pNode->m_Value;
+            return &*it;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x003617A0 slot 0x00 | fefates:bytes
@@ -28,18 +28,3 @@ nn::nex::URLProbeList::~URLProbeList()
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// 0x008302D8
-template <>
-DECOMP_NOINLINE void list<nn::nex::URLProbe, nn::nex::MemAllocator<nn::nex::URLProbe> >::AddBuffer(bool isFirst)
-{
-    AddBufferInline(isFirst);
-}
-
-// 0x00830350
-template <>
-DECOMP_NOINLINE void list<nn::nex::URLProbe, nn::nex::MemAllocator<nn::nex::URLProbe> >::push_back(const nn::nex::URLProbe& value)
-{
-    PushBackInline(value);
-}
-} // namespace std

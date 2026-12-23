@@ -1,4 +1,4 @@
-#include <cmath>
+#include <math.h>
 
 #include "nw/font/font_TextWriterBase.h"
 
@@ -185,7 +185,7 @@ bool TextWriterBase<T>::CalcLineRectImpl(nw::ut::Rect* pRect, const T** pStr, in
     f32 limitOrigin = 0.0f;
     bool isCharSpace = false;
     bool isOver = false;
-    const T* prevStreamPos = nullptr;
+    const T* prevStreamPos = NULL;
     f32 x = 0.0f;
     CharStrmReader reader = m_pFont->GetCharStrmReader(T());
 
@@ -203,7 +203,7 @@ bool TextWriterBase<T>::CalcLineRectImpl(nw::ut::Rect* pRect, const T** pStr, in
             context.str = static_cast<const T*>(reader.m_pCharStrm);
             context.flags = isCharSpace ? 0 : TagProcessorBase<T>::PRINT_FLAG_CHAR_SPACE_NOT_NEEDED;
             m_CursorX = x;
-            if (isUseLimit && code != '\n' && prevStreamPos != nullptr) {
+            if (isUseLimit && code != '\n' && prevStreamPos != NULL) {
                 // a tag that goes beyond the limit starts a new line
                 PrintContext<T> context2 = context;
                 TextWriterBase<T> writer(*this);
@@ -241,7 +241,7 @@ bool TextWriterBase<T>::CalcLineRectImpl(nw::ut::Rect* pRect, const T** pStr, in
             } else {
                 newX += m_pFont->GetCharWidth(code) * m_ScaleH;
             }
-            if (isUseLimit && prevStreamPos != nullptr && newX - limitOrigin > m_WidthLimit) {
+            if (isUseLimit && prevStreamPos != NULL && newX - limitOrigin > m_WidthLimit) {
                 isOver = true;
                 code = '\n';
                 reader.m_pCharStrm = prevStreamPos;

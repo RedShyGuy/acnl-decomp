@@ -17,7 +17,11 @@ public:
     LocalMatchUpdateApplicationDataJob(); // 0x004257C8
     virtual ~LocalMatchUpdateApplicationDataJob(); // 0x004257F0 slot 0x00
     // 0x004257E0 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007317FC slot 0x14
+    // 0x007317FC slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     // (armlink placed it in front of the one of the base)
     virtual void Cleanup(); // 0x00442C80 slot 0x18
     virtual nn::Result vf_0x1C(const void* pData, u32 size); // 0x00425654 slot 0x1C

@@ -29,7 +29,7 @@ public:
     explicit AudioFxHolderCtr(T* fx) : AudioFxHolder(), mFx(fx) {}
     virtual ~AudioFxHolderCtr()
     {
-        if (mFx != nullptr) {
+        if (mFx != NULL) {
             delete mFx;
         }
     }

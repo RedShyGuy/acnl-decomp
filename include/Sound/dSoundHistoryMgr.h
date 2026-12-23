@@ -14,7 +14,7 @@ public:
 
     struct Entry
     {
-        DECOMP_EMIT_COPY Entry() : soundId(0xFFFFFFFF), frames(0) {} // 0x00128C3C
+        Entry() : soundId(0xFFFFFFFF), frames(0) {} // 0x00128C3C
 
         u32 soundId; // 0x00 (-1: free)
         u8 frames;   // 0x04
@@ -22,7 +22,7 @@ public:
     // with a value (for example the volume of the sound)
     struct ValueEntry
     {
-        DECOMP_EMIT_COPY ValueEntry() : soundId(0xFFFFFFFF), frames(0), value(0.0f) {} // 0x00128C1C
+        ValueEntry() : soundId(0xFFFFFFFF), frames(0), value(0.0f) {} // 0x00128C1C
 
         u32 soundId; // 0x00 (-1: free)
         u8 frames;   // 0x04
@@ -38,7 +38,7 @@ public:
     void Add(u32 soundId, u8 frames, f32 value); // 0x002A3944
     void Update(); // 0x002A3A90
     // (copies in the shared area)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool Contains(u32 soundId) const // 0x0071CC58
+    bool Contains(u32 soundId) const // 0x0071CC58
     {
         if (m_EntryCount != 0) {
             for (s32 i = 0; i < 10; i++) {
@@ -50,7 +50,7 @@ public:
         return false;
     }
     // how many entries the sound has
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 Count(u32 soundId) const // 0x0071CC10
+    s32 Count(u32 soundId) const // 0x0071CC10
     {
         s32 count = 0;
         if (m_EntryCount != 0) {
@@ -63,7 +63,7 @@ public:
         return count;
     }
     // with at least this value
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool Contains(u32 soundId, f32 value) const // 0x0071CC9C
+    bool Contains(u32 soundId, f32 value) const // 0x0071CC9C
     {
         if (m_ValueEntryCount != 0) {
             for (s32 i = 0; i < 5; i++) {

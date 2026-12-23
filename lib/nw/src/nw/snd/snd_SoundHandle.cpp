@@ -7,17 +7,17 @@ namespace snd {
 // 0x00137B30 | nintendogs:bytes [tier A]
 void nw::snd::SoundHandle::DetachSound()
 {
-    if (m_pSound == nullptr) {
+    if (m_pSound == NULL) {
         return;
     }
     if (m_pSound->m_pGeneralHandle == this) {
-        m_pSound->m_pGeneralHandle = nullptr;
+        m_pSound->m_pGeneralHandle = NULL;
     }
     if (m_pSound->m_pTempGeneralHandle == this) {
-        m_pSound->m_pTempGeneralHandle = nullptr;
+        m_pSound->m_pTempGeneralHandle = NULL;
     }
-    if (m_pSound != nullptr) {
-        m_pSound = nullptr;
+    if (m_pSound != NULL) {
+        m_pSound = NULL;
     }
 }
 

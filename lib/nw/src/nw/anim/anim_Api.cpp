@@ -1,6 +1,6 @@
 #include "nw/anim/anim_Api.h"
 
-#include <cmath>
+#include <math.h>
 
 namespace nw {
 namespace anim {

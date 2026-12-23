@@ -7,16 +7,12 @@
 #include "nn/nex/_Type_stationurl/_Type_stationurl_Api.h"
 #include "nn/nex/nex_DDLTypes.h"
 #include "nn/nex/nex_StationURL.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
 // 0x00AE6B9C (name is ours)
 NATTraversalProtocolClient::ProtoReturnFunction NATTraversalProtocolClient::s_ProtoReturnFunctions[METHOD_COUNT];
-
-namespace {
-// the method is not known
-const int RESULT_UNKNOWN_METHOD = static_cast<int>(0x80010002);
-} // namespace
 
 using namespace ClientProtocolCall;
 
@@ -87,11 +83,11 @@ void nn::nex::NATTraversalProtocolClient::ExtractCallSpecificResults(nn::nex::Me
 {
     u32 methodId = ExtractMethodID(pMessage) & 0x7FFF;
     if (methodId == 0 || methodId > METHOD_COUNT) {
-        SetCallError(qResult(RESULT_UNKNOWN_METHOD));
+        SetCallError(qResult(RESULT_NOT_IMPLEMENTED));
         return;
     }
     ProtoReturnFunction pFunction = s_ProtoReturnFunctions[methodId - 1];
-    if (pFunction != nullptr) {
+    if (pFunction != NULL) {
         pFunction(pMessage, pContext);
     }
 }
@@ -102,7 +98,7 @@ nn::nex::NATTraversalProtocolClient::NATTraversalProtocolClient(unsigned short i
     if (id != 0) {
         m_ProtocolId = id;
         NATTraversalProtocolClient* pResponder = new NATTraversalProtocolClient(0);
-        RVClientCore::GetInstanceInline()->m_pProtocolRegistry->RegisterProtocol(id, pResponder);
+        RVClientCore::GetInstance()->m_pProtocolRegistry->RegisterProtocol(id, pResponder);
     }
 }
 
@@ -111,12 +107,6 @@ nn::nex::NATTraversalProtocolClient::NATTraversalProtocolClient(unsigned short i
 nn::nex::NATTraversalProtocolClient::~NATTraversalProtocolClient()
 {
     // nothing to do
-}
-
-// 0x0072DDB8 slot 0x54
-nn::nex::ClientProtocol* nn::nex::NATTraversalProtocolClient::CreateResponder() const
-{
-    return new NATTraversalProtocolClient(0);
 }
 
 } // namespace nex

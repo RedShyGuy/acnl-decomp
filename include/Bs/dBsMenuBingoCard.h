@@ -27,12 +27,12 @@ public:
     static const s32 NO_MASS = MASS_NUM;
 
     BsMenuBingoCard(); // 0x002880C4
-    ~BsMenuBingoCard() override; // 0x00288208 slot 0x00
+    ~BsMenuBingoCard(); // 0x00288208 slot 0x00
     // 0x002881F8 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x00287AF4 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00288050 slot 0x18
-    oml::framework::Result Calc() override; // 0x00287F20 slot 0x24
-    oml::framework::Result Draw() override; // 0x00287A30 slot 0x30
+    oml::framework::Result Initialize(); // 0x00287AF4 slot 0x0C
+    oml::framework::Result Finalize(); // 0x00288050 slot 0x18
+    oml::framework::Result Calc(); // 0x00287F20 slot 0x24
+    oml::framework::Result Draw(); // 0x00287A30 slot 0x30
 
     // the menu goes out / it is open
     void RequestClose(); // 0x00286C24

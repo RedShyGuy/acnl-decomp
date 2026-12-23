@@ -17,9 +17,9 @@ class SoundObj : public ::SoundObjBase
 public:
     SoundObj() {}
     virtual ~SoundObj();
-    virtual void Stop() override;
-    virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative) override;
-    virtual bool UpdateChanged() override;
+    virtual void Stop();
+    virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative);
+    virtual bool UpdateChanged();
     virtual sead::SoundHandle* StartSound(u32 soundId); // slot 0x1C
     // with the sequence variable 15
     virtual sead::SoundHandle* StartSound(u32 soundId, s16 value); // slot 0x20
@@ -43,6 +43,6 @@ public:
 
 private:
     // the index of the handle for a new sound and its parameters (-1: it does not start)
-    DECOMP_ALWAYS_INLINE s32 PrepareStart(u32 soundId, bool isStopEqual, const SoundParam** outParam);
-    DECOMP_ALWAYS_INLINE void ApplyToHandle(s32 index, const SoundParam* param);
+    inline s32 PrepareStart(u32 soundId, bool isStopEqual, const SoundParam** outParam);
+    inline void ApplyToHandle(s32 index, const SoundParam* param);
 };

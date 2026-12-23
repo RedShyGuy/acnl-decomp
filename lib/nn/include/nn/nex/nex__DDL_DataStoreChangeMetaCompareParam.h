@@ -20,13 +20,13 @@ class _DDL_DataStoreChangeMetaCompareParam : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_DataStoreChangeMetaCompareParam() : m_StructureVersion(0), m_Permission(DataStoreConstants::PERMISSION_DEFAULT, qVector<u32>()), m_DelPermission(DataStoreConstants::PERMISSION_DEFAULT, qVector<u32>()), m_MetaBinary(0, 0), m_Tags(0) {}
-    virtual ~_DDL_DataStoreChangeMetaCompareParam(); // 0x003CC0D4 slot 0x00
-    // 0x003CC048 slot 0x04 (deleting dtor)
+    // 0x003CC048 (deleting dtor)
+    virtual ~_DDL_DataStoreChangeMetaCompareParam() {} // 0x003CC0D4 slot 0x00
     _DDL_DataStoreChangeMetaCompareParam& operator=(const _DDL_DataStoreChangeMetaCompareParam& other); // 0x003CC15C
 
-    static DECOMP_NOINLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreChangeMetaCompareParam& data); // 0x003CBEC4
+    static void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreChangeMetaCompareParam& data); // 0x003CBEC4
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreChangeMetaCompareParam* pData)
+    static inline void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreChangeMetaCompareParam* pData)
     {
         pData->m_StructureVersion = 0;
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;

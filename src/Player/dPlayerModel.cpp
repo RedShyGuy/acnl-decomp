@@ -2,7 +2,7 @@
 #include "Player/dPlayerApi.h"
 #include "Ac/dAcPlayer.h"
 
-#include <cstddef>
+#include <stddef.h>
 #include "Bank/bank_Extern.h"
 #include "Bank/dBankTable.h"
 #include "Bs/dBsPlayerMgr.h"
@@ -995,7 +995,7 @@ PlayerModel::PlayerModel()
 
 // 0x001D3A24 slot 0x1C
 // 0x001D3A14 (deleting dtor)
-DECOMP_NOINLINE DECOMP_NOIPA PlayerModel::~PlayerModel()
+PlayerModel::~PlayerModel()
 {
     // (only the members are destroyed)
 }

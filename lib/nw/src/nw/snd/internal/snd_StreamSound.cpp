@@ -24,7 +24,7 @@ void nw::snd::internal::StreamSound::Initialize()
     }
     BasicSound::Initialize();
     m_StreamSoundLoader.Initialize();
-    m_pTempSpecialHandle = nullptr;
+    m_pTempSpecialHandle = NULL;
     for (int i = 0; i < TRACK_MAX; i++) {
         m_TrackVolumes[i].InitValue(0.0f);
         m_TrackVolumes[i].SetTarget(1.0f, 1);
@@ -128,7 +128,7 @@ driver::BasicSoundPlayer* nw::snd::internal::StreamSound::GetBasicSoundPlayerHan
 // 0x004C660C slot 0x18 | fefates:bytes
 bool nw::snd::internal::StreamSound::IsAttachedTempSpecialHandle()
 {
-    return m_pTempSpecialHandle != nullptr;
+    return m_pTempSpecialHandle != NULL;
 }
 
 // 0x004C6620 | fefates:bytes [tier B]
@@ -171,7 +171,7 @@ void nw::snd::internal::StreamSound::Finalize()
 
 // 0x004C675C | fefates:bytes [tier B]
 nw::snd::internal::StreamSound::StreamSound(StreamSoundInstanceManager& manager)
-    : m_pManager(&manager), m_InitializeFlag(false), m_pCacheBuffer(nullptr), m_CacheSize(0)
+    : m_pManager(&manager), m_InitializeFlag(false), m_pCacheBuffer(NULL), m_CacheSize(0)
 {
 }
 

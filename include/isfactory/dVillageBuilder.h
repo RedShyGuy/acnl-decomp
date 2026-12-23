@@ -12,8 +12,8 @@ public:
     VillageBuilder(Field* field, sead::Random* random, TourData* tourData) : BasicBuilder(field, random, tourData)
     {
     }
-    void SetupBlocks() override;
-    void Setup10() override;
+    void SetupBlocks();
+    void Setup10();
 };
 ASSERT_SIZE(VillageBuilder, 0x10);
 } // namespace isfactory

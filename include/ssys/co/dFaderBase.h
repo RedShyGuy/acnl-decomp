@@ -11,7 +11,7 @@ namespace co {
 class FaderBase
 {
 public:
-    enum Status : u8
+    enum Status
     {
         STATUS_COVERED = 0,
         STATUS_CLEAR = 1,
@@ -19,7 +19,7 @@ public:
         STATUS_FADE_OUT = 3,
     };
     // the bits of m_Flags
-    enum Flag : u8
+    enum Flag
     {
         FLAG_FADE_IN_DONE = 1 << 0,
         FLAG_FADE_OUT_DONE = 1 << 1,

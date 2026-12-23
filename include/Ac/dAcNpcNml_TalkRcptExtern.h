@@ -424,7 +424,7 @@ SvFgName PickApproachCItem(SvNpc* npc, const SvNpcHomeHistory* history, bool isF
                            u8* slotOut); // 0x001711A8
 
 // the words STR_Common STR_COMMON_GHOST.. of the villagers (GetWord2AC; names after the texts)
-enum MonsterWord : u8 {
+enum MonsterWord {
     MONSTER_WORD_GHOST = 0,
     MONSTER_WORD_MONSTER = 1,
     MONSTER_WORD_BUG = 2,

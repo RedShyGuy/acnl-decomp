@@ -19,11 +19,11 @@ public:
 
     ExplainWindow(); // 0x0022CD84 (name after the RTTI)
     // 0x0022CDEC (deleting dtor)
-    ~ExplainWindow() override; // 0x0022CE38 slot 0x00
+    ~ExplainWindow(); // 0x0022CE38 slot 0x00
     // the parallax of the layout (a nop entry that falls into ssys::ma::lyt::Layout::UpdateParallax)
-    void Update() override; // 0x00569170 slot 0x10
+    void Update(); // 0x00569170 slot 0x10
     // the layout on layer 129 with the 3D effect, and the fade animations
-    void Setup(const InitArg& arg) override; // 0x0022CBE8 slot 0x28
+    void Setup(const InitArg& arg); // 0x0022CBE8 slot 0x28
 
     // the in, out or a fade animation starts (name is ours)
     void StartAnimation(s32 kind); // 0x0022CCDC

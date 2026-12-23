@@ -11,5 +11,5 @@ class NpcCalcMtxRequestFunction : public ::BsNpcMgr::NpcForeachFunction
 {
 public:
     NpcCalcMtxRequestFunction() {}
-    void Invoke(AcNpc* npc) override; // 0x0033F9EC slot 0x00
+    void Invoke(AcNpc* npc); // 0x0033F9EC slot 0x00
 };

@@ -29,13 +29,12 @@ public:
     Delegate1() : Base() {}
     Delegate1(T0* object, typename Base::MethodType method) : Base(object, method) {}
 
-    // (DECOMP_EMIT_COPY: GCC drops the explicit instances with a class of an unnamed namespace of the game)
-    DECOMP_EMIT_COPY virtual void invoke(T1 arg)
+    virtual void invoke(T1 arg)
     {
-        if (this->mObject != nullptr && this->mMethod != nullptr) {
+        if (this->mObject != NULL && this->mMethod != NULL) {
             (this->mObject->*this->mMethod)(arg);
         }
     }
-    DECOMP_EMIT_COPY virtual IDelegate1<T1>* clone(Heap* heap) const { return new (heap, 4) Delegate1(*this); }
+    virtual IDelegate1<T1>* clone(Heap* heap) const { return new (heap, 4) Delegate1(*this); }
 };
 } // namespace sead

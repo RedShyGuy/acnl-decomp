@@ -36,7 +36,7 @@ public:
     class MoneyProc;
 
     // what the window shows (State::mode, State::nextMode)
-    enum Mode : u8
+    enum Mode
     {
         MODE_NONE = 0,          // the clock
         MODE_HIDE_AND_SEEK = 1, // hide-and-seek in the town (the music of EvOpusHide; no counter)
@@ -47,7 +47,7 @@ public:
     };
 
     // the counters of the timer pane (m_Kind; index of s_KindPanes, the panes are named after them)
-    enum Kind : u8
+    enum Kind
     {
         KIND_NONE = 0,
         KIND_FISH_BUG = 1,     // N_fis_bug_00 (MODE_TIMER)
@@ -64,7 +64,7 @@ public:
     };
 
     // the amount MoneyProc shows (State::moneyKind; the sounds of the rolling number follow it)
-    enum MoneyKind : u8
+    enum MoneyKind
     {
         MONEY_KIND_POCKET = 0,       // SvPlayer::pocketMoney
         MONEY_KIND_INVENTORY = 1,    // the money in the inventory (GetBellsInPockets)
@@ -121,28 +121,28 @@ public:
             COMMAND_TOUR = 3,
         };
 
-        DECOMP_NOINLINE void Load(const void* state); // 0x001CE4C0
-        DECOMP_NOINLINE void SetCount(s32 count); // 0x001CE324 (of the own player)
-        DECOMP_NOINLINE void SetRequest(u32 request); // 0x001CE380
-        DECOMP_NOINLINE void ClearRequest(); // 0x001CE398
-        DECOMP_NOINLINE void SetMode(u32 mode); // 0x001CE3A8
-        DECOMP_NOINLINE void ClearCounts(); // 0x001CE3BC
-        DECOMP_NOINLINE void ClearMode(); // 0x001CE3D8
-        DECOMP_NOINLINE void SetFlag(bool flag); // 0x001CE3E8
-        DECOMP_NOINLINE void SetPlayers(); // 0x001CE408
-        DECOMP_NOINLINE void ClearPlayers(); // 0x001CE458
-        DECOMP_NOINLINE void ClearMissingPlayers(); // 0x001CE468
-        DECOMP_NOINLINE void Clear(); // 0x001CE4D4
-        DECOMP_NOINLINE void SetCommand(u32 command); // 0x001CE4E8
-        DECOMP_NOINLINE s32 GetCount(u32 player) const; // 0x001CE500
-        DECOMP_NOINLINE void ClearCommand(); // 0x001CE544
-        DECOMP_NOINLINE void SetMinutes(u32 minutes); // 0x001CE554
-        DECOMP_EMIT_COPY u32 GetRequest() const { return (m_Bytes[0] << 26) >> 30; } // 0x0070EFD4
-        DECOMP_EMIT_COPY u32 GetMode() const { return m_Word >> 30; } // 0x0070EFE4
-        DECOMP_EMIT_COPY u32 GetFlag() const { return (m_Half & 0x8000) >> 15; } // 0x0070EFF0
+        void Load(const void* state); // 0x001CE4C0
+        void SetCount(s32 count); // 0x001CE324 (of the own player)
+        void SetRequest(u32 request); // 0x001CE380
+        void ClearRequest(); // 0x001CE398
+        void SetMode(u32 mode); // 0x001CE3A8
+        void ClearCounts(); // 0x001CE3BC
+        void ClearMode(); // 0x001CE3D8
+        void SetFlag(bool flag); // 0x001CE3E8
+        void SetPlayers(); // 0x001CE408
+        void ClearPlayers(); // 0x001CE458
+        void ClearMissingPlayers(); // 0x001CE468
+        void Clear(); // 0x001CE4D4
+        void SetCommand(u32 command); // 0x001CE4E8
+        s32 GetCount(u32 player) const; // 0x001CE500
+        void ClearCommand(); // 0x001CE544
+        void SetMinutes(u32 minutes); // 0x001CE554
+        u32 GetRequest() const { return (m_Bytes[0] << 26) >> 30; } // 0x0070EFD4
+        u32 GetMode() const { return m_Word >> 30; } // 0x0070EFE4
+        u32 GetFlag() const { return (m_Half & 0x8000) >> 15; } // 0x0070EFF0
         bool IsForMe() const; // 0x0070F000
-        DECOMP_EMIT_COPY u32 GetCommand() const { return (m_Word << 5) >> 28; } // 0x0070F034
-        DECOMP_EMIT_COPY u32 GetMinutes() const { return m_Bytes[0] & 0xF; } // 0x0070F044
+        u32 GetCommand() const { return (m_Word << 5) >> 28; } // 0x0070F034
+        u32 GetMinutes() const { return m_Bytes[0] & 0xF; } // 0x0070F044
 
         u32 m_Time[2];  // 0x0 SvTime: the end of the timer
         // bits 0-23: the counts of the players 1..3 (7 bits each), 23-26 Command, 26-29 the players that took it over,
@@ -162,9 +162,9 @@ public:
         {
         }
 
-        DECOMP_NOINLINE void Draw(); // 0x00290750
-        DECOMP_NOINLINE void Setup(s32 value, nw::lyt::TextBox* textBox, bool isTour, s32 digits); // 0x002907B4
-        DECOMP_NOINLINE bool Update(); // 0x002908B8
+        void Draw(); // 0x00290750
+        void Setup(s32 value, nw::lyt::TextBox* textBox, bool isTour, s32 digits); // 0x002907B4
+        bool Update(); // 0x002908B8
         void DrawTour(); // 0x00290AA8
 
         DrawFunc m_Draw;              // 0x00 Draw or DrawTour
@@ -207,9 +207,9 @@ public:
         {
         }
 
-        DECOMP_NOINLINE void Setup(::Layout* layout, const ssys::ma::lyt::ResAccInterface* resAcc); // 0x001AD8A8
-        DECOMP_NOINLINE void Draw(); // 0x001AD9A0
-        DECOMP_NOINLINE void SetKind(u8 kind); // 0x001ADA4C
+        void Setup(::Layout* layout, const ssys::ma::lyt::ResAccInterface* resAcc); // 0x001AD8A8
+        void Draw(); // 0x001AD9A0
+        void SetKind(u8 kind); // 0x001ADA4C
 
         ::Layout* m_pLayout;                // 0x00
         ssys::ma::lyt::Animation m_AnimIn;  // 0x04 "time_bel_win_in"
@@ -238,7 +238,7 @@ public:
         virtual ~MoneyProc(); // 0x0029593C slot 0x00
         // 0x00295904 slot 0x04 (deleting dtor)
 
-        DECOMP_NOINLINE void Setup(const ssys::ma::lyt::ResAccInterface* resAcc, ::Layout* layout); // 0x00295194
+        void Setup(const ssys::ma::lyt::ResAccInterface* resAcc, ::Layout* layout); // 0x00295194
         void State_Wait(); // 0x00295270
         void Trans_Wait(); // 0x00295274
         void State_Count(); // 0x00295278
@@ -247,7 +247,7 @@ public:
         void Trans_In(); // 0x00295420
         void State_Out(); // 0x00295490
         void Trans_Out(); // 0x00295520
-        DECOMP_NOINLINE void Update(); // 0x00295570
+        void Update(); // 0x00295570
 
         static const Info s_StateInfos[4]; // 0x00857C84
 
@@ -267,7 +267,7 @@ public:
 
     // (the timers; the guests send their requests to the host)
     static void Stop(); // 0x002904BC
-    DECOMP_NOINLINE static void StartTimer(u32 minutes); // 0x00290544
+    static void StartTimer(u32 minutes); // 0x00290544
     static void ResetUnlessSaving(); // 0x00290690
     static void AddCount2(); // 0x002906C4
     static nw::lyt::Pane* GetTimePane(); // 0x00290700
@@ -288,13 +288,13 @@ public:
     static bool ShowMoneyAtOnce(u8 kind); // 0x00293348
     static bool ChangeMoney(u8 kind); // 0x00293378
     static s32 GetTourSeconds(); // 0x002935A0
-    DECOMP_NOINLINE static void EndWeeding(); // 0x002935BC
+    static void EndWeeding(); // 0x002935BC
     static void ClearPlayersOfPacket(); // 0x00293814
-    DECOMP_NOINLINE static void StartWeeding(); // 0x00293854
+    static void StartWeeding(); // 0x00293854
     static void EndWeedingEvent(); // 0x00293988
     static void CancelHideAndSeek(); // 0x002948FC
     static bool LoadArchive(); // 0x00294D68
-    DECOMP_NOINLINE static void StopTimer(); // 0x00294E4C
+    static void StopTimer(); // 0x00294E4C
     static void StartHideAndSeek(); // 0x00295B14
 
     // (the states; Info: transition, state)
@@ -309,19 +309,19 @@ public:
     void Trans_ClockOut(); // 0x0029379C
     void Trans_TimerOut(); // 0x002937DC
 
-    DECOMP_NOINLINE void UpdateClock(); // 0x00290BF4
-    DECOMP_NOINLINE void UpdateCounters(); // 0x002912E4
-    DECOMP_NOINLINE void DrawClock(); // 0x00291E8C
-    DECOMP_NOINLINE void DrawTimer(); // 0x00291F4C
-    DECOMP_NOINLINE void DrawNumber(s32 value, u8 padMode, nw::lyt::TextBox* textBox, nw::lyt::TextBox* shadow); // 0x00291FD4
+    void UpdateClock(); // 0x00290BF4
+    void UpdateCounters(); // 0x002912E4
+    void DrawClock(); // 0x00291E8C
+    void DrawTimer(); // 0x00291F4C
+    void DrawNumber(s32 value, u8 padMode, nw::lyt::TextBox* textBox, nw::lyt::TextBox* shadow); // 0x00291FD4
     void DrawHour24(); // 0x00292060
     void DrawHour12(); // 0x00292088
-    DECOMP_NOINLINE void UpdateNet(); // 0x002920C4
-    DECOMP_NOINLINE void Setup(bool isStart); // 0x00292824
+    void UpdateNet(); // 0x002920C4
+    void Setup(bool isStart); // 0x00292824
     void DrawHour0To11(); // 0x002933BC
-    DECOMP_NOINLINE void SetColonVisible(bool visible); // 0x002933EC
-    DECOMP_NOINLINE void PlayCountdownSound(); // 0x002947AC
-    DECOMP_NOINLINE void DrawDate(); // 0x002950F8
+    void SetColonVisible(bool visible); // 0x002933EC
+    void PlayCountdownSound(); // 0x002947AC
+    void DrawDate(); // 0x002950F8
 
     static const Info s_StateInfos[5]; // 0x00857B70
     // (the tables of the file; names are ours)

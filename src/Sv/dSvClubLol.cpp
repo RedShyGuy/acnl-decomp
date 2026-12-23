@@ -17,21 +17,21 @@ namespace {
 const u16 CLUB_LOL_CLOSED_CAMPING_CAR = NPC_ID_SP_FIRST + 7;
 
 // (inline) the character of the right camping car (the original tests the address of the campground for NULL)
-DECOMP_ALWAYS_INLINE bool IsClubLolClosedCampingCar()
+inline bool IsClubLolClosedCampingCar()
 {
     const SvCampground* campground = &GetGardenData()->townData.shops.campground;
     return campground != NULL && campground->campingCars[1] == CLUB_LOL_CLOSED_CAMPING_CAR;
 }
 
 // (inline) the shops of the town
-DECOMP_ALWAYS_INLINE const SvTownShops* GetTownShops()
+inline const SvTownShops* GetTownShops()
 {
     return &GetGardenPlus()->data.townData.shops;
 }
 
 // (inline, the code of SvClubLol::Func7176C4) not on a Saturday (by Func3004A8), at the hours 20..1 (with the night owl
 // ordinance 20..4)
-DECOMP_ALWAYS_INLINE bool IsClubLolNightHour()
+inline bool IsClubLolNightHour()
 {
     if (IsClubLolClosedCampingCar() || time::IsDateChanged()) {
         return false;
@@ -52,7 +52,7 @@ DECOMP_ALWAYS_INLINE bool IsClubLolNightHour()
 }
 
 // (inline, the code of SvClubLol::Func717934) a Saturday (by Func3004A8) from 20:00 on
-DECOMP_ALWAYS_INLINE bool IsClubLolSaturdayNight()
+inline bool IsClubLolSaturdayNight()
 {
     if (IsClubLolClosedCampingCar() || time::IsDateChanged()) {
         return false;
@@ -88,7 +88,7 @@ bool SvClubLol::Func7176C4()
 // (name is ours) the opening hours of the club: on Saturdays (Func308EF0 of the current date) 12..23 (with the early
 // bird ordinance 10..23), on the other days 12..1 (early bird 10..1, night owl 12..4)
 // 0x007177B0
-DECOMP_NOINLINE bool SvClubLol::IsOpenHour() const
+bool SvClubLol::IsOpenHour() const
 {
     nn::fnd::DateTimeParameters date = *time::GetCurrentDate();
     const s8 hour = date.hour;

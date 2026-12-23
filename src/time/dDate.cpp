@@ -43,7 +43,7 @@ bool IsNotBefore(nn::fnd::DateTimeParameters a, nn::fnd::DateTimeParameters b)
 
 namespace time {
 // 0x002FD4D8 (name is ours)
-DECOMP_NOINLINE s32 Func2FD4D8(const nn::fnd::DateTimeParameters* a, const nn::fnd::DateTimeParameters* b, bool flag)
+s32 Func2FD4D8(const nn::fnd::DateTimeParameters* a, const nn::fnd::DateTimeParameters* b, bool flag)
 {
     nn::fnd::DateTime dateTimeA = nn::fnd::DateTime::FromParameters(*a);
     nn::fnd::DateTime dateTimeB = nn::fnd::DateTime::FromParameters(*b);
@@ -152,7 +152,7 @@ bool IsLeapYear(s32 year)
 namespace time {
 // (the start of the game day of the date: six hours back, then 6:00:00.000; the original embeds the helpers)
 // 0x00308EF0
-DECOMP_NOINLINE void Func308EF0(nn::fnd::DateTimeParameters* date)
+void Func308EF0(nn::fnd::DateTimeParameters* date)
 {
     AddHours(date, -6);
     SetHour(date, 6);
@@ -228,7 +228,7 @@ void GetTodaySvDate(SvDate* date, bool isGameDay)
 
 namespace event {
 // 0x00301234 (name is ours)
-DECOMP_NOINLINE s32 CompareSvDate(const SvDate* date, u16 year, u8 month, u8 day)
+s32 CompareSvDate(const SvDate* date, u16 year, u8 month, u8 day)
 {
     if (date->year > year) {
         return 1;

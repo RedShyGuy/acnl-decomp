@@ -12,7 +12,7 @@ public:
     InsectCatchingDefaultBuilder(Field* field, sead::Random* random, TourData* tourData) : VillageBuilder(field, random, tourData)
     {
     }
-    ~InsectCatchingDefaultBuilder() override;
+    ~InsectCatchingDefaultBuilder();
 };
 ASSERT_SIZE(InsectCatchingDefaultBuilder, 0x10);
 } // namespace isfactory

@@ -1,7 +1,7 @@
 #include "nn/nex/nex_MD5Checksum.h"
 #include "nn/nex/nex_MD5.h"
 #include "nn/nex/nex_SignatureBytes.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {
@@ -10,7 +10,7 @@ bool nn::nex::MD5Checksum::ComputeChecksum(const unsigned char** ppData, const u
 {
     MD5 md5;
     for (int i = 0; i < count; i++) {
-        if (ppData[i] != nullptr && pSizes[i] != 0) {
+        if (ppData[i] != NULL && pSizes[i] != 0) {
             md5.Update(ppData[i], pSizes[i]);
         }
     }
@@ -33,18 +33,6 @@ bool nn::nex::MD5Checksum::ComputeChecksum(const nn::nex::Buffer& input, nn::nex
 u32 nn::nex::MD5Checksum::GetChecksumLength()
 {
     return MD5::DIGEST_SIZE;
-}
-
-// 0x00358898 slot 0x18 | fefates:bytes
-u32 nn::nex::MD5Checksum::ComputeChecksumForTransportArray(const unsigned char** ppData, const unsigned int* pSizes, int count)
-{
-    MD5 md5;
-    for (int i = 0; i < count; i++) {
-        if (ppData[i] != nullptr && pSizes[i] != 0) {
-            md5.Update(ppData[i], pSizes[i]);
-        }
-    }
-    return *reinterpret_cast<const u32*>(md5.GetDigest());
 }
 
 // 0x00358934 | fefates:bytes [tier B]

@@ -1,6 +1,6 @@
 #include "Sv/dSvItemKindList.h"
 
-#include <cstring>
+#include <string.h>
 #include "Item/item_Api.h"
 #include "Other/dCatalogList.h"
 #include "Other/dOrderList.h"
@@ -17,7 +17,7 @@ namespace {
 const u8 s_RemovedKinds[] = {item::KIND_BROMIDE, item::KIND_FISH, item::KIND_INSECT, item::KIND_DIVE_FISH};
 
 // (inline in the original, the code of SvPlayerUnlockedItems::IsUnlocked) the bit of the item is set
-DECOMP_ALWAYS_INLINE bool IsUnlockedInline(const SvPlayerUnlockedItems* items, const SvFgName& name)
+inline bool IsUnlockedInline(const SvPlayerUnlockedItems* items, const SvFgName& name)
 {
     const s32 index = name.GetIndex();
     if (index < 0 || static_cast<u32>(index >> 5) >= 0xBA) {
@@ -27,7 +27,7 @@ DECOMP_ALWAYS_INLINE bool IsUnlockedInline(const SvPlayerUnlockedItems* items, c
 }
 
 // (inline in the original, the code of SvItemKindList::GetCount after its test of the kind) the number of indices
-DECOMP_ALWAYS_INLINE u32 CountIndices(const SvItemKindList* list)
+inline u32 CountIndices(const SvItemKindList* list)
 {
     const s32* end = &list->indices[Func5360A8(list->kind)->count];
     u32 num = 0;
@@ -45,13 +45,13 @@ DECOMP_ALWAYS_INLINE u32 CountIndices(const SvItemKindList* list)
 SvItemKindListGlobal g_UnlockedKindList;
 
 // 0x0024ABA8 (name is ours)
-DECOMP_NOINLINE void SvPlayerUnlockedItems::Clear()
+void SvPlayerUnlockedItems::Clear()
 {
     std::memset(bits, 0, sizeof(bits));
 }
 
 // 0x0024ABB0 (name is ours)
-DECOMP_NOINLINE bool SvPlayerUnlockedItems::Set(const SvFgName& item)
+bool SvPlayerUnlockedItems::Set(const SvFgName& item)
 {
     const s32 index = item.GetIndex();
     if (index < 0 || static_cast<u32>(index >> 5) >= 0xBA) {
@@ -62,7 +62,7 @@ DECOMP_NOINLINE bool SvPlayerUnlockedItems::Set(const SvFgName& item)
 }
 
 // 0x0024ABF8 (name is ours)
-DECOMP_NOINLINE bool SvPlayerUnlockedItems::Reset(const SvFgName& item)
+bool SvPlayerUnlockedItems::Reset(const SvFgName& item)
 {
     const s32 index = item.GetIndex();
     if (index < 0 || static_cast<u32>(index >> 5) >= 0xBA) {

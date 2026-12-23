@@ -34,7 +34,7 @@ NpcTalkRecept::TalkCtrl::StateFuncs NpcTalkRecept::TalkCtrl::s_Looks[LOOK_KIND_N
 };
 
 // the camera looks at the NPC, the music gets quieter
-DECOMP_ALWAYS_INLINE void NpcTalkRecept::TalkCtrl::BeginCamera()
+inline void NpcTalkRecept::TalkCtrl::BeginCamera()
 {
     if (m_IsCameraKept) {
         return;
@@ -51,7 +51,7 @@ DECOMP_ALWAYS_INLINE void NpcTalkRecept::TalkCtrl::BeginCamera()
 }
 
 // a NPC of the talk still plays an emotion
-DECOMP_ALWAYS_INLINE bool NpcTalkRecept::TalkCtrl::IsEmoticonRunning() const
+inline bool NpcTalkRecept::TalkCtrl::IsEmoticonRunning() const
 {
     NpcTalkRecept* owner = m_pOwner;
     bool isRunning = false;
@@ -66,7 +66,7 @@ DECOMP_ALWAYS_INLINE bool NpcTalkRecept::TalkCtrl::IsEmoticonRunning() const
 }
 
 // the talk ends when the check agrees
-DECOMP_ALWAYS_INLINE void NpcTalkRecept::TalkCtrl::WaitEndCheck()
+inline void NpcTalkRecept::TalkCtrl::WaitEndCheck()
 {
     if (m_pEndCheck != NULL && !m_pEndCheck->invoke()) {
         return;
@@ -76,7 +76,7 @@ DECOMP_ALWAYS_INLINE void NpcTalkRecept::TalkCtrl::WaitEndCheck()
 }
 
 // whom the NPC looks at (npc: NULL for the player; false: nobody)
-DECOMP_ALWAYS_INLINE bool NpcTalkRecept::TalkCtrl::FindLookTarget(AcNpc** npc, DemoActor** actor) const
+inline bool NpcTalkRecept::TalkCtrl::FindLookTarget(AcNpc** npc, DemoActor** actor) const
 {
     *npc = NULL;
     *actor = NULL;
@@ -115,7 +115,7 @@ DECOMP_ALWAYS_INLINE bool NpcTalkRecept::TalkCtrl::FindLookTarget(AcNpc** npc, D
 }
 
 // the head looks at npc (NULL: the own player)
-DECOMP_ALWAYS_INLINE void NpcTalkRecept::TalkCtrl::LookHead(AcNpc* npc)
+inline void NpcTalkRecept::TalkCtrl::LookHead(AcNpc* npc)
 {
     if (npc != NULL) {
         m_pOwner->m_pNpc->m_HeadCtrl.LookAtActor(LOOK_PRIORITY, npc, LOOK_DIVISOR, LOOK_DIVISOR);
@@ -124,7 +124,7 @@ DECOMP_ALWAYS_INLINE void NpcTalkRecept::TalkCtrl::LookHead(AcNpc* npc)
     }
 }
 
-DECOMP_ALWAYS_INLINE bool NpcTalkRecept::TalkCtrl::PrepareInline(bool isWait)
+inline bool NpcTalkRecept::TalkCtrl::PrepareInline(bool isWait)
 {
     ApplyNextState();
     if (m_NextState != STATE_NONE) {
@@ -137,7 +137,7 @@ DECOMP_ALWAYS_INLINE bool NpcTalkRecept::TalkCtrl::PrepareInline(bool isWait)
     return true;
 }
 
-DECOMP_ALWAYS_INLINE bool NpcTalkRecept::TalkCtrl::PrepareTurnInline(const DemoActor* player, s16 step)
+inline bool NpcTalkRecept::TalkCtrl::PrepareTurnInline(const DemoActor* player, s16 step)
 {
     ApplyNextState();
     if (m_NextState != STATE_NONE) {
@@ -150,7 +150,7 @@ DECOMP_ALWAYS_INLINE bool NpcTalkRecept::TalkCtrl::PrepareTurnInline(const DemoA
     return true;
 }
 
-DECOMP_ALWAYS_INLINE void NpcTalkRecept::Release()
+inline void NpcTalkRecept::Release()
 {
     m_Unknown20D = false;
     m_Flags.Set(FLAG_UNKNOWN_1, true);

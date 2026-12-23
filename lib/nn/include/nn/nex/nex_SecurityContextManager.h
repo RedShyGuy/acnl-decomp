@@ -8,22 +8,6 @@
 
 namespace nn {
 namespace nex {
-// (the original calls these instances out of line; defined in nex_SecurityContextManager.cpp; noipa:
-// with noinline GCC still inlines the destructor into the tree functions)
-template <>
-DECOMP_NOIPA qList<SecurityContext>::~qList();
-template <>
-DECOMP_NOINLINE qList<SecurityContext>::qList(const qList<SecurityContext>& other);
-} // namespace nex
-} // namespace nn
-
-namespace std {
-template <>
-DECOMP_NOINLINE nn::nex::qList<nn::nex::SecurityContext>& map<u32, nn::nex::qList<nn::nex::SecurityContext>, less<u32>, nn::nex::MemAllocator<pair<const u32, nn::nex::qList<nn::nex::SecurityContext> > > >::operator[](const u32& key);
-} // namespace std
-
-namespace nn {
-namespace nex {
 // The SecurityContexts of the calls being processed, a stack per thread (the current one first).
 // The names of the members and of GetInstance are ours.
 // RTTI N2nn3nex22SecurityContextManagerE @ 0x008CEC5C
@@ -52,7 +36,3 @@ public:
 } // namespace nex
 } // namespace nn
 
-namespace std {
-template <>
-DECOMP_NOINLINE list<nn::nex::SecurityContext, nn::nex::MemAllocator<nn::nex::SecurityContext> >& list<nn::nex::SecurityContext, nn::nex::MemAllocator<nn::nex::SecurityContext> >::operator=(const list<nn::nex::SecurityContext, nn::nex::MemAllocator<nn::nex::SecurityContext> >& other);
-} // namespace std

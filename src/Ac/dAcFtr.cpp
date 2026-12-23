@@ -4,8 +4,8 @@
 #include "Ac/dAcFtrExtern.h"
 #include "graphic/dShadow.h"
 #include "Ac/dAcPlayer.h"
-#include <cfloat>
-#include <cstdlib>
+#include <float.h>
+#include <stdlib.h>
 #include "Audio/dAudioObjFurnitureBase.h"
 #include "Bs/dBsCamera.h"
 #include "Bs/dBsFtrMgrExtern.h"
@@ -72,7 +72,7 @@ bool s_IsFirstUnitUpdate;
 const u32 THROW_ITEM_FRAMES = 20;
 
 // the shape of the item (ParamItemEntry::shape & 15; 5 and more count as SHAPE_1X1; inline in the original)
-DECOMP_ALWAYS_INLINE u8 GetShapeOf(const item::ParamItemEntry* entry)
+inline u8 GetShapeOf(const item::ParamItemEntry* entry)
 {
     if (entry == NULL) {
         return AcFtr::SHAPE_1X1;
@@ -85,7 +85,7 @@ DECOMP_ALWAYS_INLINE u8 GetShapeOf(const item::ParamItemEntry* entry)
 }
 
 // the layer of the furniture (2 and more count as 0; inline in the original)
-DECOMP_ALWAYS_INLINE u8 GetLayerOf(const AcFtr* ftr)
+inline u8 GetLayerOf(const AcFtr* ftr)
 {
     const u8 layer = ftr->m_Layer;
     if (layer >= 2) {
@@ -95,7 +95,7 @@ DECOMP_ALWAYS_INLINE u8 GetLayerOf(const AcFtr* ftr)
 }
 
 // the turn of the furniture (on a parent: the turn of the parent and the turn against it; inline in the original)
-DECOMP_ALWAYS_INLINE u16 GetAngleOf(const AcFtr* ftr)
+inline u16 GetAngleOf(const AcFtr* ftr)
 {
     const AcFtr* parent = static_cast<const AcFtr*>(ftr::GetFtrActors()->Get(ftr->m_ParentLink.index));
     if (parent == NULL) {
@@ -105,13 +105,13 @@ DECOMP_ALWAYS_INLINE u16 GetAngleOf(const AcFtr* ftr)
 }
 
 // the shadow shape of the item (bits 2-3 of the byte 0x1B; GetShadowKind maps them)
-DECOMP_ALWAYS_INLINE u32 GetShadowShapeOf(const item::ParamItemEntry* entry)
+inline u32 GetShadowShapeOf(const item::ParamItemEntry* entry)
 {
     return (entry->unk_0x1B[0] >> 2) & 3;
 }
 
 // a translation matrix written in place (inline in the original)
-DECOMP_ALWAYS_INLINE void SetTranslationMatrix(nn::math::MTX34* out, f32 x, f32 y, f32 z)
+inline void SetTranslationMatrix(nn::math::MTX34* out, f32 x, f32 y, f32 z)
 {
     out->m[0][0] = 1.0f;
     out->m[0][1] = 0.0f;

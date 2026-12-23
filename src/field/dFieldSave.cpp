@@ -12,7 +12,7 @@
 
 namespace {
 // the items of the room field go into the room
-DECOMP_ALWAYS_INLINE void SaveRoom(SvRoom* room, const BgInfo* bg)
+inline void SaveRoom(SvRoom* room, const BgInfo* bg)
 {
     for (u32 z = 0; z < 10; z++) {
         for (u32 x = 0; x < 10; x++) {

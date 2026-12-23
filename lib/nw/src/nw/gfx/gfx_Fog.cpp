@@ -1,8 +1,9 @@
-#include <cmath>
-#include <cstring>
+#include <math.h>
+#include <string.h>
 #include <new>
 
 #include "nn/gr/CTR/gr_Registers.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nw/gfx/gfx_AnimBinding.h"
 #include "nw/gfx/gfx_AnimGroup.h"
 #include "nw/gfx/gfx_Camera.h"
@@ -13,13 +14,6 @@
 namespace nw {
 namespace gfx {
 namespace {
-// a PICA command header (3dbrew "GPU/Internal Registers"): register, byte mask, extra parameters
-// (name is ours)
-constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0)
-{
-    return reg | (mask << 16) | (extraCount << 20);
-}
-
 // the entries of the fog table, the commands that load it
 const int FOG_TABLE_SIZE = 128;
 const u32 FOG_TABLE_COMMAND_SIZE = 528;
@@ -71,14 +65,14 @@ u32 nw::gfx::Fog::Initialize(os::IAllocator* pAllocator)
     // the updater the table is made with (the old one is freed)
     void* pBuffer = pAllocator->Alloc(sizeof(res::ResFogUpdaterData), 4);
     std::memset(pBuffer, 0, sizeof(res::ResFogUpdaterData));
-    if (pBuffer == nullptr) {
+    if (pBuffer == NULL) {
         result |= RESULT_FAILURE_MASK;
     } else {
         res::ResFogUpdaterData* pOldUpdater = m_pLastUpdater;
         os::IAllocator* pOldAllocator = m_pLastUpdaterAllocator;
         m_pLastUpdater = static_cast<res::ResFogUpdaterData*>(pBuffer);
         m_pLastUpdaterAllocator = pAllocator;
-        if (pOldUpdater != nullptr) {
+        if (pOldUpdater != NULL) {
             pOldAllocator->Free(pOldUpdater);
         }
     }
@@ -112,7 +106,7 @@ nw::gfx::res::ResFogData* nw::gfx::Fog::CreateResFog(os::IAllocator* pAllocator,
     // the table: an image of 128 entries, filled by Update
     pSampler->typeInfo = res::ResLookupTable::TYPE_IMAGE;
     u32* pCommands = static_cast<u32*>(pAllocator->Alloc(FOG_TABLE_COMMAND_SIZE, 4));
-    if (pCommands != nullptr) {
+    if (pCommands != NULL) {
         std::memset(pCommands, 0, FOG_TABLE_COMMAND_SIZE);
     }
     pSampler->commandSize = FOG_TABLE_COMMAND_SIZE;
@@ -123,15 +117,15 @@ nw::gfx::res::ResFogData* nw::gfx::Fog::CreateResFog(os::IAllocator* pAllocator,
 // 0x004A4B1C | nintendogs:bytes [tier A]
 void nw::gfx::Fog::DestroyResFog(os::IAllocator* pAllocator, res::ResFogData* pResource)
 {
-    if (pResource->name.ToPtr() != nullptr) {
+    if (pResource->name.ToPtr() != NULL) {
         pAllocator->Free(pResource->name.ToPtr());
     }
-    if (pResource->updater.ToPtr() != nullptr) {
+    if (pResource->updater.ToPtr() != NULL) {
         pAllocator->Free(pResource->updater.ToPtr());
     }
     res::ResImageLookupTableData* pSampler = pResource->sampler.To<res::ResImageLookupTableData>();
-    if (pSampler != nullptr) {
-        if (pSampler->commands.ToPtr() != nullptr) {
+    if (pSampler != NULL) {
+        if (pSampler->commands.ToPtr() != NULL) {
             pAllocator->Free(pSampler->commands.ToPtr());
         }
         pAllocator->Free(pResource->sampler.ToPtr());
@@ -143,22 +137,22 @@ void nw::gfx::Fog::DestroyResFog(os::IAllocator* pAllocator, res::ResFogData* pR
 u32 nw::gfx::Fog::CreateAnimGroup(os::IAllocator* pAllocator)
 {
     u32 result = RESULT_SUCCESS;
-    if (m_AnimBinding.Get() == nullptr) {
+    if (m_AnimBinding.Get() == NULL) {
         return result;
     }
 
     anim::res::ResAnimGroup resAnimGroup = GetResSceneObject().GetAnimGroup(0);
     void* pMemory = pAllocator->Alloc(sizeof(AnimGroup), 4);
-    AnimGroup* pAnimGroup = nullptr;
-    if (pMemory != nullptr) {
+    AnimGroup* pAnimGroup = NULL;
+    if (pMemory != NULL) {
         pAnimGroup = new (pMemory) AnimGroup(resAnimGroup, this, pAllocator);
         if (pAnimGroup->Initialize(true) & RESULT_FAILURE_MASK) {
             pAnimGroup->~AnimGroup();
             pAnimGroup->GetAllocator()->Free(pAnimGroup);
-            pAnimGroup = nullptr;
+            pAnimGroup = NULL;
         }
     }
-    if (pAnimGroup == nullptr) {
+    if (pAnimGroup == NULL) {
         result |= RESULT_FAILURE_MASK;
     }
     if (result & RESULT_FAILURE_MASK) {
@@ -175,7 +169,7 @@ u32 nw::gfx::Fog::CreateAnimGroup(os::IAllocator* pAllocator)
             pAnimGroup->m_TargetValues[i] = static_cast<u8*>(pObject) + member.ptr()->valueOffset;
             pAnimGroup->m_OriginalValues[i] = reinterpret_cast<u8*>(m_pOriginalValue) + member.ptr()->valueOffset;
         }
-        pAnimGroup->m_TargetObjects[i] = nullptr;
+        pAnimGroup->m_TargetObjects[i] = NULL;
     }
     m_AnimBinding->m_AnimGroups[0] = pAnimGroup;
     m_pAnimGroup = pAnimGroup;
@@ -187,8 +181,8 @@ void nw::gfx::Fog::SetupFogSampler(res::ResImageLookupTable lookupTable, res::Re
 {
     res::ResImageLookupTableData* pTable = const_cast<res::ResImageLookupTableData*>(lookupTable.ptr());
     pTable->commands.To<u32>()[0] = 0;
-    pTable->commands.To<u32>()[1] = Header(REG_FOG_LUT_INDEX);
-    pTable->commands.To<u32>()[3] = Header(REG_FOG_LUT_DATA0, 0xF, FOG_TABLE_SIZE - 1);
+    pTable->commands.To<u32>()[1] = PICA_COMMAND_HEADER(REG_FOG_LUT_INDEX);
+    pTable->commands.To<u32>()[3] = PICA_COMMAND_HEADER_BURST(REG_FOG_LUT_DATA0, 0xF, FOG_TABLE_SIZE - 1);
 
     const res::ResFogUpdaterData* pUpdater = updater.ptr();
     f32 previous = 0.0f;
@@ -242,8 +236,8 @@ void nw::gfx::Fog::SetupFogSampler(res::ResImageLookupTable lookupTable, res::Re
 u32 nw::gfx::Fog::CreateOriginalValue(os::IAllocator* pAllocator)
 {
     void* pMemory = pAllocator->Alloc(sizeof(res::ResFogData), 4);
-    res::ResFogData* pCopy = nullptr;
-    if (pMemory != nullptr) {
+    res::ResFogData* pCopy = NULL;
+    if (pMemory != NULL) {
         pCopy = new (pMemory) res::ResFogData(*static_cast<const res::ResFogData*>(GetResSceneObject().ptr()));
     }
     m_pOriginalValue = pCopy;
@@ -279,12 +273,12 @@ nw::gfx::Fog* nw::gfx::Fog::Create(SceneNode* pParent, res::ResSceneObject resOb
 {
     const res::ResFogData* pResource = res::DynamicCastData<res::ResFogData>(resObject.ptr(), res::ResFogData::TYPE);
     void* pMemory = pAllocator->Alloc(sizeof(Fog), 4);
-    Fog* pFog = nullptr;
-    if (pMemory != nullptr) {
-        pFog = new (pMemory) Fog(pAllocator, res::ResTransformNode(pResource), description, nullptr, nullptr);
+    Fog* pFog = NULL;
+    if (pMemory != NULL) {
+        pFog = new (pMemory) Fog(pAllocator, res::ResTransformNode(pResource), description, NULL, NULL);
     }
     pFog->Initialize(pAllocator);
-    if (pParent != nullptr) {
+    if (pParent != NULL) {
         pParent->AttachChild(pFog);
     }
     return pFog;
@@ -323,19 +317,19 @@ void nw::gfx::Fog::Update(const Camera* pCamera)
 // 0x004A5644 (deleting dtor)
 nw::gfx::Fog::~Fog()
 {
-    if (m_pAnimGroup != nullptr) {
+    if (m_pAnimGroup != NULL) {
         m_pAnimGroup->~AnimGroup();
         m_pAnimGroup->GetAllocator()->Free(m_pAnimGroup);
-        m_pAnimGroup = nullptr;
+        m_pAnimGroup = NULL;
     }
-    if (m_pOriginalValue != nullptr) {
+    if (m_pOriginalValue != NULL) {
         GetAllocator()->Free(m_pOriginalValue);
-        m_pOriginalValue = nullptr;
+        m_pOriginalValue = NULL;
     }
-    if (m_pLastUpdater != nullptr) {
+    if (m_pLastUpdater != NULL) {
         m_pLastUpdaterAllocator->Free(m_pLastUpdater);
     }
-    if (m_pOwnResource != nullptr) {
+    if (m_pOwnResource != NULL) {
         DestroyResFog(m_pResourceAllocator, m_pOwnResource);
     }
 }

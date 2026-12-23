@@ -6,7 +6,7 @@
 // romfs; the type of an id is in its top byte: 1 sound, 2 sound set, 3 bank, 4 player, 5 wave archive, 6 group).
 
 // the sounds (sequences, wave sounds and streams); name of the type after libgarden
-enum SeID : u32
+enum SeID
 {
     STRM_BGM_TITLE = 0x01000000,
     STRM_BGM_PLAYERSELECT = 0x01000001,
@@ -4277,7 +4277,7 @@ enum SeID : u32
 };
 
 // the sound sets
-enum SoundSetID : u32
+enum SoundSetID
 {
     WSDSET_SE_FUR_CURTAIN = 0x02000000,
     WSDSET_SE_FUR_SCREEN = 0x02000001,
@@ -4378,7 +4378,7 @@ enum SoundSetID : u32
 };
 
 // the banks
-enum BankID : u32
+enum BankID
 {
     BANK_BGM_KAPPEI = 0x03000000,
     BANK_BGM_DJ_HOUSE = 0x03000001,
@@ -5223,7 +5223,7 @@ enum BankID : u32
 };
 
 // the sound players
-enum PlayerID : u32
+enum PlayerID
 {
     PLAYER_BGM = 0x04000000,
     PLAYER_BGM_FANFARE = 0x04000001,
@@ -5247,7 +5247,7 @@ enum PlayerID : u32
 };
 
 // the groups (loaded per stage)
-enum GroupID : u32
+enum GroupID
 {
     GROUP_STATIC = 0x06000000,
     GROUP_VILLAGE = 0x06000001,

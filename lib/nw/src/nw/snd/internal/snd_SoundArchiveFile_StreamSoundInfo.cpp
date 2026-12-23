@@ -13,7 +13,7 @@ const u32* nw::snd::internal::SoundArchiveFile::StreamSoundInfo::GetSendValue() 
 const nw::snd::internal::BinaryReferenceTable* nw::snd::internal::SoundArchiveFile::StreamSoundInfo::GetTrackInfoTable() const
 {
     if (trackInfoTable.typeId != TYPE_TABLE_EMBEDDING_TABLE) {
-        return nullptr;
+        return NULL;
     }
     return static_cast<const BinaryReferenceTable*>(GetReferedPointer(this, trackInfoTable));
 }
@@ -22,7 +22,7 @@ const nw::snd::internal::BinaryReferenceTable* nw::snd::internal::SoundArchiveFi
 const nw::snd::internal::SoundArchiveFile::StreamSoundInfo::StreamSoundExtension* nw::snd::internal::SoundArchiveFile::StreamSoundInfo::GetStreamSoundExtension() const
 {
     if (!streamSoundExtension.IsValid() || streamSoundExtension.typeId != TYPE_STREAM_SOUND_EXTENSION) {
-        return nullptr;
+        return NULL;
     }
     return static_cast<const StreamSoundExtension*>(GetReferedPointer(this, streamSoundExtension));
 }

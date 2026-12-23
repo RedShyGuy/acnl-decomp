@@ -30,7 +30,7 @@ nn::nex::DataStoreChangeMetaParam::DataStoreChangeMetaParam()
 
 // 0x003C12A0
 template <>
-DECOMP_NOINLINE void DDLClassMetaType<DataStoreChangeMetaParam>::Add(Message* pMessage, const nn::nex::DataStoreChangeMetaParam& value)
+void DDLClassMetaType<DataStoreChangeMetaParam>::Add(Message* pMessage, const nn::nex::DataStoreChangeMetaParam& value)
 {
     DataStoreChangeMetaParam::Add(pMessage, value);
 }
@@ -38,11 +38,3 @@ DECOMP_NOINLINE void DDLClassMetaType<DataStoreChangeMetaParam>::Add(Message* pM
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// 0x00831E80
-template <>
-DECOMP_NOINLINE void vector<nn::nex::DataStoreChangeMetaParam, nn::nex::MemAllocator<nn::nex::DataStoreChangeMetaParam> >::_C_insert_aux(nn::nex::DataStoreChangeMetaParam* pos, const nn::nex::DataStoreChangeMetaParam& value)
-{
-    InsertAuxInline(pos, value);
-}
-} // namespace std

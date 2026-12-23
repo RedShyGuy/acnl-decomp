@@ -28,12 +28,6 @@ void nn::pia::session::CommonMatchmakeSession::Cleanup()
     memset(m_SignatureSetting.m_KeyBuffer, 0, sizeof(m_SignatureSetting.m_KeyBuffer));
 }
 
-// 0x00734078
-u16 nn::pia::session::CommonMatchmakeSession::vf_0x68() const
-{
-    return m_Unknown0x6;
-}
-
 // 0x00440EF8
 nn::Result nn::pia::session::CommonMatchmakeSession::UpdateSessionSettingAsync(nn::pia::common::CallContext*, u32)
 {
@@ -55,7 +49,7 @@ nn::pia::common::SignatureSetting* nn::pia::session::CommonMatchmakeSession::Get
 // 0x00440F38 (name is ours)
 nn::Result nn::pia::session::CommonMatchmakeSession::SetSignatureSetting(nn::pia::common::SignatureSetting::Mode mode, const void* pKey, u32 keySize)
 {
-    if (pKey == nullptr || keySize != KEY_SIZE) {
+    if (pKey == NULL || keySize != KEY_SIZE) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     m_SignatureSetting.Set(mode, m_SignatureSetting.m_KeyBuffer, KEY_SIZE);
@@ -65,22 +59,10 @@ nn::Result nn::pia::session::CommonMatchmakeSession::SetSignatureSetting(nn::pia
     return nn::Result();
 }
 
-// 0x00734068
-bool nn::pia::session::CommonMatchmakeSession::vf_0x88() const
-{
-    return m_Unknown0x3C;
-}
-
 // 0x00440EF0
 void nn::pia::session::CommonMatchmakeSession::vf_0x8C(bool value)
 {
     m_Unknown0x3C = value;
-}
-
-// 0x00734070
-u32 nn::pia::session::CommonMatchmakeSession::vf_0x90() const
-{
-    return m_Unknown0x38;
 }
 
 // 0x00440F20

@@ -13,11 +13,11 @@ class AcFossilPartsPlate : public ::AcSimpleTalk<FossilPartsPlateTalkRecept>
 public:
     virtual ~AcFossilPartsPlate(); // ModuleMusFossil.cro +0x000A9C slot 0x00
     // ModuleMusFossil.cro +0x000A58 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // ModuleMusFossil.cro +0x001178 slot 0x0C
-    oml::framework::Result Finalize() override; // ModuleMusFossil.cro +0x001214 slot 0x18
-    u32 GetTypeMask() override; // ModuleMusFossil.cro +0x000E98 slot 0x3C
-    void OnThrownBeanLand(const nn::math::VEC3* position) override; // ModuleMusFossil.cro +0x000E14 slot 0x40
-    u32 vf_0x44() override; // ModuleMusFossil.cro +0x000EA0 slot 0x44
-    u16 GetActorIndex() override; // ModuleMusFossil.cro +0x000E18 slot 0x90
+    oml::framework::Result Initialize(); // ModuleMusFossil.cro +0x001178 slot 0x0C
+    oml::framework::Result Finalize(); // ModuleMusFossil.cro +0x001214 slot 0x18
+    u32 GetTypeMask(); // ModuleMusFossil.cro +0x000E98 slot 0x3C
+    void OnThrownBeanLand(const nn::math::VEC3* position); // ModuleMusFossil.cro +0x000E14 slot 0x40
+    u32 vf_0x44(); // ModuleMusFossil.cro +0x000EA0 slot 0x44
+    u16 GetActorIndex(); // ModuleMusFossil.cro +0x000E18 slot 0x90
 };
 ASSERT_SIZE(AcFossilPartsPlate, 0x180);

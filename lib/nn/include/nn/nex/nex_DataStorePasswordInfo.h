@@ -18,8 +18,3 @@ ASSERT_SIZE(DataStorePasswordInfo, 0x20);
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// (out of line)
-template <>
-DECOMP_NOINLINE void vector<nn::nex::DataStorePasswordInfo, nn::nex::MemAllocator<nn::nex::DataStorePasswordInfo> >::_C_insert_aux(nn::nex::DataStorePasswordInfo* pos, const nn::nex::DataStorePasswordInfo& value);
-} // namespace std

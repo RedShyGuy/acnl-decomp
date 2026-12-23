@@ -1,6 +1,6 @@
 #include "nw/snd/internal/snd_StreamSoundFileLoader.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "nw/snd/internal/snd_StreamSoundFileReader.h"
 #include "nw/snd/internal/snd_WaveFileReader.h"
@@ -45,7 +45,7 @@ bool nw::snd::internal::StreamSoundFileLoader::LoadFileHeader(StreamSoundFileRea
     }
     pReader->Initialize(pBuffer);
 
-    if (pReader->m_pHeader != nullptr && pReader->m_pHeader->HasRegionBlock()) {
+    if (pReader->m_pHeader != NULL && pReader->m_pHeader->HasRegionBlock()) {
         const u32 regionDataOffset = pReader->m_pInfoBlockBody->GetStreamSoundInfo()->regionDataReference.offset;
         m_RegionDataOffset = pReader->m_pHeader->GetRegionBlockOffset() + BLOCK_HEADER_SIZE + regionDataOffset;
     } else {
@@ -58,7 +58,7 @@ bool nw::snd::internal::StreamSoundFileLoader::LoadFileHeader(StreamSoundFileRea
         return false;
     }
     if (WaveFileReader::GetSampleFormat(info.encoding) == SAMPLE_FORMAT_DSP_ADPCM) {
-        if (pReader->m_pHeader != nullptr && pReader->m_pHeader->HasSeekBlock()) {
+        if (pReader->m_pHeader != NULL && pReader->m_pHeader->HasSeekBlock()) {
             m_SeekBlockOffset = pReader->m_pHeader->GetSeekBlockOffset();
         } else {
             m_SeekBlockOffset = 0;

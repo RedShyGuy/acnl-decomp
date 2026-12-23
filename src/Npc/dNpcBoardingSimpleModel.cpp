@@ -6,7 +6,7 @@
 
 namespace {
 // mtx is moved by offset
-DECOMP_ALWAYS_INLINE void Translate(nn::math::MTX34* mtx, const nn::math::VEC3& offset)
+inline void Translate(nn::math::MTX34* mtx, const nn::math::VEC3& offset)
 {
     const nn::math::MTX34 translate(1.0f, 0.0f, 0.0f, offset.x, 0.0f, 1.0f, 0.0f, offset.y, 0.0f, 0.0f, 1.0f, offset.z);
     sead::Matrix34CalcCtr<f32>::multiply(*mtx, *mtx, translate);

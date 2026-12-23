@@ -5,7 +5,7 @@
 // The internal registers of the PICA200 GPU (the register id in the header of a command, see
 // detail::CommandHeader; names after 3dbrew "GPU/Internal Registers" without the GPUREG_ prefix). Only the
 // registers used by the decompiled code; global like the GL constants of nn/gx/gx_Types.h.
-enum PicaRegister : u32
+enum PicaRegister
 {
     REG_FACECULLING_CONFIG = 0x040,
     REG_VIEWPORT_WIDTH = 0x041,

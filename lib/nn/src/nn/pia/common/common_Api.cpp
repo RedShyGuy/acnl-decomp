@@ -1,4 +1,5 @@
 #include "nn/pia/common/common_Api.h"
+#include "nn/dbg/dbg_ApiUsage.h"
 #include "nn/pia/common/common_CachedPrint.h"
 #include "nn/pia/common/common_HeapManager.h"
 #include "nn/pia/common/common_Log.h"
@@ -14,11 +15,28 @@
 #include "pead/peadPrintConfig.h"
 #include <new>
 
+namespace nn {
+namespace pia {
+namespace common {
+// 0x00975A20
+bool s_IsInitialized = false;
+// 0x00975A21
+bool s_IsInSetupMode = false;
+// 0x00975A22
+bool s_IsFirstInitialize = true;
+// 0x00975A24
+Log* s_pLog = NULL;
+// the memory of the log
+// 0x00AE0878
+u64 s_LogBuffer[(sizeof(Log) + 7) / 8];
+} // namespace common
+} // namespace pia
+} // namespace nn
+
 namespace {
 typedef void (*PrintCallback)(const char* str, s32 length);
-
 // 0x00975A28
-PrintCallback s_PrintCallback;
+PrintCallback s_PrintCallback = NULL;
 
 // the output of the text of pia: to the print callback of the application if there is one
 // (the class is from the RTTI: (anonymous namespace)::Delegate of common_Api.cpp)
@@ -31,7 +49,7 @@ public:
 // 0x004DD2E4 (name of the slot is ours)
 void Delegate::invoke(const pead::PrintConfig::PrintEventArg& arg)
 {
-    if (s_PrintCallback != nullptr) {
+    if (s_PrintCallback != NULL) {
         s_PrintCallback(arg.mString, arg.mLength);
     } else {
         pead::PrintConfig::PrintDefault(arg.mString, arg.mLength);
@@ -42,20 +60,6 @@ void Delegate::invoke(const pead::PrintConfig::PrintEventArg& arg)
 namespace nn {
 namespace pia {
 namespace common {
-namespace {
-// 0x00975A20
-bool s_IsInitialized;
-// 0x00975A21
-bool s_IsInSetupMode;
-// 0x00975A22
-bool s_IsFirstInitialize = true;
-// 0x00975A24
-Log* s_pLog;
-// the memory of the log
-// 0x00AE0878
-u64 s_LogBuffer[(sizeof(Log) + 7) / 8];
-} // namespace
-
 // the print callback of the application (not in the binary: armlink removed it as unused; the
 // name is ours)
 void SetPrintCallback(void (*callback)(const char* str, s32 length))
@@ -82,6 +86,8 @@ nn::Result BeginSetup()
 // 0x00425FDC (name is ours)
 nn::Result Initialize(void* pMemory, unsigned int size)
 {
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_PIA_COMMON_1);
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_PIA_COMMON_2);
     if (!IsValidPointer(pMemory) || size == 0 || (reinterpret_cast<uptr>(pMemory) & 3) != 0) {
         return RESULT_INVALID_ARGUMENT;
     }
@@ -131,7 +137,7 @@ nn::Result Initialize(void* pMemory, unsigned int size)
 // 0x00426C68 | fefates:bytes [tier B]
 u32 hashWithMd5(unsigned int value)
 {
-    u8 data[sizeof(u32)] = {};
+    u8 data[sizeof(u32)] = {0};
     serializeU32(data, value);
     Md5Context md5;
     md5.Initialize();
@@ -235,7 +241,7 @@ void Finalize()
         HeapManager::ClearCurrentHeap();
         s_IsInSetupMode = false;
     }
-    pead::PrintConfig::SetPrintDelegate(nullptr);
+    pead::PrintConfig::SetPrintDelegate(NULL);
     Scheduler::DestroyInstance();
     WatermarkManager::DestroyInstance();
     Trace::DestroyInstance();
@@ -243,15 +249,14 @@ void Finalize()
     SignatureManager::DestroyInstance();
     PayloadSizeManager::DestroyInstance();
     if (Log::s_pInstance == s_pLog) {
-        Log::s_pInstance = nullptr;
+        Log::s_pInstance = NULL;
     }
     s_pLog->~Log();
-    s_pLog = nullptr;
+    s_pLog = NULL;
     HeapManager::Cleanup(MODULE_TYPE_COMMON);
     HeapManager::Finalize();
     s_IsInitialized = false;
 }
-
 } // namespace common
 } // namespace pia
 } // namespace nn

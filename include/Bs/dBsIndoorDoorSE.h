@@ -14,13 +14,13 @@ class BsIndoorDoorSE : public ::UtlBase<Base>
 public:
     BsIndoorDoorSE(); // 0x002565D8
     virtual ~BsIndoorDoorSE(); // slot 0x00 (deleting: slot 0x04)
-    oml::framework::Result Calc() override; // 0x00256464 slot 0x24
-    bool StartInitialize() override; // 0x00256330 slot 0x40
-    oml::framework::Result UpdateInitialize() override; // 0x00256328 slot 0x44
-    bool EndInitialize() override; // 0x00256314 slot 0x48
-    bool StartFinalize() override; // 0x00256394 slot 0x4C
-    oml::framework::Result UpdateFinalize() override; // 0x0025638C slot 0x50
-    bool EndFinalize() override; // 0x00256384 slot 0x54
+    oml::framework::Result Calc(); // 0x00256464 slot 0x24
+    bool StartInitialize(); // 0x00256330 slot 0x40
+    oml::framework::Result UpdateInitialize(); // 0x00256328 slot 0x44
+    bool EndInitialize(); // 0x00256314 slot 0x48
+    bool StartFinalize(); // 0x00256394 slot 0x4C
+    oml::framework::Result UpdateFinalize(); // 0x0025638C slot 0x50
+    bool EndFinalize(); // 0x00256384 slot 0x54
 
     // the door sequence at position: knocking (if isKnock) and opening / only opening / only knocking (false: not started)
     static bool PlayKnockAndOpen(const nn::math::VEC3* position, bool isKnock, bool isIgnoreMaster); // 0x002563B8

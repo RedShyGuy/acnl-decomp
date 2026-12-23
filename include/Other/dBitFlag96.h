@@ -10,7 +10,7 @@ struct BitFlag96
 
     BitFlag96() : m_Bits() {}
 
-    DECOMP_NOINLINE void Set(u32 bit, bool on); // 0x00814E2C
+    void Set(u32 bit, bool on); // 0x00814E2C
     // (inline)
     bool Test(u32 bit) const { return (m_Bits[bit >> 3] >> (bit & 7)) & 1; }
     // (inline)

@@ -22,7 +22,11 @@ public:
     // (armlink placed it in front of the destructor of the base)
     virtual ~NexMatchModifyAttributeJob(); // 0x00439CB8 slot 0x00
     // 0x0040CFE0 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x0072F858 slot 0x14
+    // 0x0072F858 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual void Cleanup(); // 0x0040CFA8 slot 0x18
     virtual nn::Result vf_0x1C(); // 0x0040CC50 slot 0x1C
 

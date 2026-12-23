@@ -21,11 +21,5 @@ nn::nex::ForcedCriticalSection::~ForcedCriticalSection()
     // nothing to do: the members and bases are destroyed / constructed by the compiler
 }
 
-// 0x0072CE04 (name is ours)
-bool nn::nex::ForcedCriticalSection::IsForced()
-{
-    return true;
-}
-
 } // namespace nex
 } // namespace nn

@@ -38,7 +38,7 @@ public:
     }
     // (inline in the creation functions of AudioSoundDataMgrCtr)
     AudioDeviceSoundArchiveBaseCtr(u8 type, Heap* heap)
-        : AudioSoundArchiveBaseCtr(type), T(), m_pHeap(heap), m_pHeaderBuffer(nullptr), m_pLabelStringBuffer(nullptr),
+        : AudioSoundArchiveBaseCtr(type), T(), m_pHeap(heap), m_pHeaderBuffer(NULL), m_pLabelStringBuffer(NULL),
           m_IsLoadLabelString(false)
     {
     }
@@ -66,7 +66,7 @@ inline bool AudioDeviceSoundArchiveBaseCtr<T>::openDevice_(const void* arg)
     }
     u32 headerSize = this->m_ArchiveFileReader.GetInfoBlockSize();
     m_pHeaderBuffer = new (m_pHeap, 32) u8[headerSize];
-    if (m_pHeaderBuffer == nullptr) {
+    if (m_pHeaderBuffer == NULL) {
         return false;
     }
     if (!T::LoadHeader(m_pHeaderBuffer, headerSize)) {
@@ -75,7 +75,7 @@ inline bool AudioDeviceSoundArchiveBaseCtr<T>::openDevice_(const void* arg)
     if (m_IsLoadLabelString) {
         u32 labelSize = this->m_ArchiveFileReader.GetStringBlockSize();
         m_pLabelStringBuffer = new (m_pHeap, 32) u8[labelSize];
-        if (m_pLabelStringBuffer == nullptr) {
+        if (m_pLabelStringBuffer == NULL) {
             return false;
         }
         if (!T::LoadLabelStringData(m_pLabelStringBuffer, labelSize)) {
@@ -91,13 +91,13 @@ AudioDeviceSoundArchiveBaseCtr<T>::~AudioDeviceSoundArchiveBaseCtr()
     if (this->IsAvailable()) {
         this->Close();
     }
-    if (m_pHeaderBuffer != nullptr) {
+    if (m_pHeaderBuffer != NULL) {
         delete[] m_pHeaderBuffer;
-        m_pHeaderBuffer = nullptr;
+        m_pHeaderBuffer = NULL;
     }
-    if (m_pLabelStringBuffer != nullptr) {
+    if (m_pLabelStringBuffer != NULL) {
         delete[] m_pLabelStringBuffer;
-        m_pLabelStringBuffer = nullptr;
+        m_pLabelStringBuffer = NULL;
     }
 }
 } // namespace sead

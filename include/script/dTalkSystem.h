@@ -48,10 +48,10 @@ struct TalkAttribute
 {
     static const u8 SPEAKER_NUM = 39;  // (kind: the speaker of the attribute)
 
-    DECOMP_EMIT_COPY TalkAttribute() : pData(NULL), speaker(SPEAKER_NUM) {} // 0x005EA860
+    TalkAttribute() : pData(NULL), speaker(SPEAKER_NUM) {} // 0x005EA860
     // the attribute of the message of the index in the message file of the talk
-    DECOMP_EMIT_COPY TalkAttribute(TalkSystem* talk, s32 index); // 0x005EA834
-    DECOMP_EMIT_COPY void SetSpeaker(u8 kind) { speaker = kind; } // 0x005EA82C
+    TalkAttribute(TalkSystem* talk, s32 index); // 0x005EA834
+    void SetSpeaker(u8 kind) { speaker = kind; } // 0x005EA82C
     // (inline)
     void Clear()
     {
@@ -72,13 +72,13 @@ struct TalkAttribute
     // (inline functions of the original whose copies lie in the shared code; names are ours) the conditions of a text that
     // is picked at random: the sex of the player ([7]; 0: both, 1: male, 2: female), [1] is 1, the hour ([6]), the day of
     // the month ([9]) and the month or the season ([8]) of the date of the talk
-    DECOMP_NOINLINE u8 GetPlayerSex() const; // 0x0075C454
-    DECOMP_NOINLINE bool IsRandom() const; // 0x0075C46C
-    DECOMP_NOINLINE bool IsHour(const TalkSystem* talk) const; // 0x0075C390
-    DECOMP_NOINLINE bool IsDay(const TalkSystem* talk) const; // 0x0075C480
-    DECOMP_NOINLINE bool IsMonth(const TalkSystem* talk) const; // 0x0075C224
+    u8 GetPlayerSex() const; // 0x0075C454
+    bool IsRandom() const; // 0x0075C46C
+    bool IsHour(const TalkSystem* talk) const; // 0x0075C390
+    bool IsDay(const TalkSystem* talk) const; // 0x0075C480
+    bool IsMonth(const TalkSystem* talk) const; // 0x0075C224
     // the window of the speaker (TalkSeq::s_SpeakerWindows)
-    DECOMP_NOINLINE u8 GetWindow() const; // 0x0075C574
+    u8 GetWindow() const; // 0x0075C574
 
     const u8* pData;  // 0x0
     u8 speaker;       // 0x4 (SPEAKER_NUM: the one of the attribute)
@@ -190,7 +190,7 @@ struct TalkLabel
     // the index, the number and the label from each other (in message); false if there is no text
     bool Resolve(libms::Message* message); // 0x005E24E0
     // whether the label ends the talk (the number 0 or the label "000", or no label at all)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsEnd() const // 0x0075BD34
+    bool IsEnd() const // 0x0075BD34
     {
         if ((m_Flags & FLAG_NUMBER) != 0 && m_Number != -1) {
             return m_Number == 0;
@@ -205,18 +205,18 @@ struct TalkLabel
     }
 
     // the index, the number or the label is set (name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool HasLabel() const // 0x0075BCAC
+    bool HasLabel() const // 0x0075BCAC
     {
         return ((m_Flags & FLAG_INDEX) != 0 && m_Index != -1) || ((m_Flags & FLAG_NUMBER) != 0 && m_Number != -1) ||
                ((m_Flags & FLAG_LABEL) != 0 && !m_Label.isEmpty());
     }
 
     // (inline copies; names are ours) a file is set / the label is set from a text ("051")
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool HasFile() const // 0x0075BD04
+    bool HasFile() const // 0x0075BD04
     {
         return !m_File.isEmpty();
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void SetLabel(const char* label) // 0x00316D38
+    void SetLabel(const char* label) // 0x00316D38
     {
         m_Label.copy(sead::SafeStringBase<char>(label), -1);
         m_Flags = FLAG_LABEL;
@@ -261,9 +261,9 @@ ASSERT_SIZE(TalkLabel, 0x7C);
 struct TalkFile
 {
     // (inline; out of line for the arrays)
-    DECOMP_EMIT_COPY TalkFile() : m_Loader(false), m_pHeap(NULL) {} // 0x005FE108
+    TalkFile() : m_Loader(false), m_pHeap(NULL) {} // 0x005FE108
     // (inline; out of line for the arrays)
-    DECOMP_EMIT_COPY ~TalkFile() {} // 0x005FE134
+    ~TalkFile() {} // 0x005FE134
 
     // (inline)
     void Clear()
@@ -328,7 +328,7 @@ struct TalkFiles
         }
         file->Clear();
     }
-    DECOMP_EMIT_COPY TalkFiles* Get() { return this; }
+    TalkFiles* Get() { return this; }
 
     TalkFile* m_pCurrent;         // 0x000
     TalkFile m_Main;              // 0x004
@@ -341,7 +341,7 @@ ASSERT_SIZE(TalkFiles, 0x300);
 // pages of the talk; a state machine over the phrases (PMF table 0x00892964). The game starts the song (isPlaying).
 struct TalkSong
 {
-    enum State : u8
+    enum State
     {
         STATE_IDLE = 0,    // waits for the first phrase
         STATE_SING = 1,    // a phrase is sung
@@ -402,7 +402,7 @@ ASSERT_SIZE(TalkSong, 0x24);
 class TalkSystem
 {
 public:
-    enum State : u8
+    enum State
     {
         STATE_IDLE = 0,
         STATE_LOAD = 1,      // the file of the message is loaded
@@ -433,7 +433,7 @@ public:
     // a closed message goes on with the jump
     bool Continue(); // 0x00603FD0
     // the flow continues at the label of file with the name (negative label: none)
-    DECOMP_NOINLINE void Jump(s32 label, const char* file, const IWord* name, u8 mode); // 0x00603FEC
+    void Jump(s32 label, const char* file, const IWord* name, u8 mode); // 0x00603FEC
     // the text of the numbered label (label "%03d") of the current message file into the word; true: found
     bool GetTextByNumber(IWord* word, s32 number); // 0x0075DDF8
     // quits the message with mode (only while it is written or waits)
@@ -456,10 +456,10 @@ public:
     void Release(); // 0x006045B4
     // back to the start (no message)
     void Reset(); // 0x006047D4
-    DECOMP_EMIT_COPY TalkAttribute* GetAttribute() { return m_pAttribute; } // 0x006044B4
-    DECOMP_EMIT_COPY ChoiceStandardWin* GetChoice() { return m_pChoice; } // 0x00604940
-    DECOMP_EMIT_COPY TalkPhrase* GetPhrase() { return m_pPhrase; } // 0x00604948
-    DECOMP_EMIT_COPY TalkFiles* GetFiles() { return &m_Files; } // 0x00603E7C
+    TalkAttribute* GetAttribute() { return m_pAttribute; } // 0x006044B4
+    ChoiceStandardWin* GetChoice() { return m_pChoice; } // 0x00604940
+    TalkPhrase* GetPhrase() { return m_pPhrase; } // 0x00604948
+    TalkFiles* GetFiles() { return &m_Files; } // 0x00603E7C
 
     // (the state functions)
     void EnterIdle(); // 0x006030E8
@@ -505,61 +505,61 @@ public:
     void CheckNet(u8 state); // 0x00604068
     void Finish(); // 0x0060342C
     // the state (copies in the shared area; names are ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsWaitIconActive() const // 0x0075DD68
+    bool IsWaitIconActive() const // 0x0075DD68
     {
         return m_WaitIconTime != 0;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsIdle() const // 0x0075DD78
+    bool IsIdle() const // 0x0075DD78
     {
         return m_State == STATE_IDLE;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsKept() const // 0x0075DD8C
+    bool IsKept() const // 0x0075DD8C
     {
         return m_State == STATE_KEEP;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsPageWait() const // 0x0075DDB4
+    bool IsPageWait() const // 0x0075DDB4
     {
         return m_State == STATE_PAGE;
     }
     // the talk is over: idle and the next message is the end (both are evaluated; name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsFinished() const // 0x0075E10C
+    bool IsFinished() const // 0x0075E10C
     {
         return (m_State == STATE_IDLE) & m_pJump->IsEnd();
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsClosed() const // 0x0075DDE4
+    bool IsClosed() const // 0x0075DDE4
     {
         return m_State == STATE_CLOSED;
     }
     // the next message is the end
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsJumpEnd() const // 0x0075BD2C
+    bool IsJumpEnd() const // 0x0075BD2C
     {
         return m_pJump->IsEnd();
     }
     // the file and the index of the current message, the number of texts of its file
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const sead::FixedSafeString<32>* GetMessageFile() const // 0x0075DDD8
+    const sead::FixedSafeString<32>* GetMessageFile() const // 0x0075DDD8
     {
         return &m_pMessage->m_File;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetMessageIndex() const // 0x0075DE94
+    s32 GetMessageIndex() const // 0x0075DE94
     {
         return m_pMessage->m_Index;
     }
     // no choice runs (any more; name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsChoiceEnded() const // 0x0075DEA0
+    bool IsChoiceEnded() const // 0x0075DEA0
     {
         return m_IsChoice == 0;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTextNum() // 0x0075E138
+    s32 GetTextNum() // 0x0075E138
     {
         return m_Message.GetTextNum();
     }
     // the number of the label of the current message
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetMessageNumber() const // 0x0075DF98
+    s32 GetMessageNumber() const // 0x0075DF98
     {
         return m_pMessage->m_Number;
     }
     // the index of the text with the numbered label (label "%03d") of the message file (-1: none; name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTextIndexByNumber(s32 number) // 0x0075DEB4
+    s32 GetTextIndexByNumber(s32 number) // 0x0075DEB4
     {
         s32 index = -1;
         if (m_Message.IsInitialized()) {
@@ -574,7 +574,7 @@ public:
         return index;
     }
     // whether the message may be quit now
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool CanQuit(bool isForced) const // 0x0075DFA4
+    bool CanQuit(bool isForced) const // 0x0075DFA4
     {
         if (isForced) {
             return (m_State == STATE_WRITE || m_State == STATE_PAGE || m_State == STATE_KEEP) && m_Flags == 0;

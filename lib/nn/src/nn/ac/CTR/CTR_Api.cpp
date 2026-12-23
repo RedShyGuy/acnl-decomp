@@ -23,28 +23,22 @@ const bit32 RESULT_EVENT_FAILED = 0xF9609FF3;                // usage, internal,
 const bit32 RESULT_EULA_NOT_AGREED = 0xC9209F84;             // status, canceled, 900
 // GetConnectResult: the connection stays (exclusive mode is kept)
 const bit32 RESULT_CONNECTION_KEPT = 0xE1209C46;             // usage, canceled, 70
-
 const char SERVICE_NAME[] = "ac:u";
 // what SetClientVersion tells ac:u
 const u32 CLIENT_VERSION = 0x0B0500C8;
-
 // the network is held exclusively for the infrastructure connection
 // 0x00975AC4
 bool s_IsNdmExclusive;
 // 0x00975AC8
 s32 s_InitializeCount;
-// the session of ac:i (nothing in ACNL opens it; name is ours)
-// 0x0097E7E0
-nn::Handle s_SessionInternal;
 // 0x00AE0A40
 nn::os::CriticalSection s_Lock((nn::os::CriticalSection::InitializeTag()));
 
 // (inline everywhere)
 inline bool IsInitialized()
 {
-    s_Lock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(s_Lock);
     bool isInitialized = s_InitializeCount != 0;
-    s_Lock.Exit();
     return isInitialized;
 }
 
@@ -71,7 +65,7 @@ inline nn::Result NdmEnterExclusive()
 // 0x00345884 | fefates:bytes [tier B]
 nn::Result NdmLeaveExclusive()
 {
-    s_Lock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(s_Lock);
     nn::Result result;
     if (s_IsNdmExclusive) {
         result = nn::ndm::CTR::detail::Interface::LeaveExclusiveStateEntry();
@@ -81,7 +75,6 @@ nn::Result NdmLeaveExclusive()
             result = finalizeResult;
         }
     }
-    s_Lock.Exit();
     return result;
 }
 
@@ -98,29 +91,24 @@ inline nn::Result CloseAsync(nn::os::Event* pEvent)
 // 0x003454A4 | fefates:bytes [tier B]
 nn::Result Initialize()
 {
-    s_Lock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(s_Lock);
     if (IsInitializedInternal()) {
-        s_Lock.Exit();
         return RESULT_ALREADY_INITIALIZED;
     }
     if (IsInitialized()) {
         s_InitializeCount++;
-        s_Lock.Exit();
         return RESULT_ALREADY_INITIALIZED_NOTHING;
     }
     nn::Result result = nn::srv::Initialize();
-    if (result.IsFailure()) {
-        s_Lock.Exit();
+    if (IsFailure(result)) {
         return result;
     }
     result = nn::srv::GetServiceHandle(&detail::s_Session, SERVICE_NAME, strlen(SERVICE_NAME), 0);
-    if (result.IsFailure()) {
-        s_Lock.Exit();
+    if (IsFailure(result)) {
         return result;
     }
     s_InitializeCount++;
     detail::Ac::SetClientVersion(CLIENT_VERSION);
-    s_Lock.Exit();
     return nn::Result();
 }
 
@@ -179,9 +167,8 @@ nn::Result CreateDefaultConfig(nnacConfig* pConfig)
 // 0x00345730 | nintendogs:callgraph [tier A]
 bool IsInitializedInternal()
 {
-    s_Lock.Enter();
-    bool isInitialized = s_SessionInternal.IsValid();
-    s_Lock.Exit();
+    nn::os::CriticalSection::ScopedLock lock(s_Lock);
+    bool isInitialized = detail::s_SessionInternal.IsValid();
     return isInitialized;
 }
 
@@ -199,14 +186,14 @@ nn::Result ConnectAsyncWithoutEula(nnacConfig& config, nn::os::Event* pEvent)
 {
     InfraPriority priority;
     nn::Result result = detail::Ac::GetInfraPriority(config, &priority);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     if (priority != INFRA_PRIORITY_0) {
         detail::Ac::AddDenyApType(config, &config, AP_TYPE_0x40);
     } else {
         result = NdmEnterExclusive();
-        if (result.IsFailure()) {
+        if (IsFailure(result)) {
             return result;
         }
         detail::Ac::SetRequestEulaVersion(config, &config, 0, 0);
@@ -256,23 +243,19 @@ nn::Result Connect(nnacConfig& config)
 // 0x00345E0C | fefates:bytes [tier B]
 nn::Result Finalize()
 {
-    s_Lock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(s_Lock);
     if (!IsInitialized()) {
-        s_Lock.Exit();
         return RESULT_NOT_INITIALIZED_NOTHING;
     }
     NdmLeaveExclusive();
     if (--s_InitializeCount == 0) {
         nn::Result result = nn::svc::CloseHandle(detail::s_Session);
-        if (result.IsFailure()) {
-            s_Lock.Exit();
+        if (IsFailure(result)) {
             return result;
         }
     }
-    s_Lock.Exit();
     return nn::Result();
 }
-
 } // namespace CTR
 } // namespace ac
 } // namespace nn

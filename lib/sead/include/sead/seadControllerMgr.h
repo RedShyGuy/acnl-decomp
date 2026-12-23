@@ -73,14 +73,14 @@ public:
     // the instance callback of the task
     static void setInstance_(TaskBase* task); // 0x00541B54 | nintendogs:bytes [tier A]
     // the device of id (NULL if there is none)
-    DECOMP_NOINLINE ControlDevice* getControlDevice(ControllerDefine::DeviceId id) const // 0x0074B404 | nintendogs:bytes [tier A]
+    ControlDevice* getControlDevice(ControllerDefine::DeviceId id) const // 0x0074B404 | nintendogs:bytes [tier A]
     {
         for (ControlDevice* device = mDevices.front(); device != mDevices.endObj(); device = mDevices.next(device)) {
             if (device->mId == id) {
                 return device;
             }
         }
-        return nullptr;
+        return NULL;
     }
 
     // (inline, name is ours) the controller of the index (NULL: none)
@@ -89,7 +89,7 @@ public:
         if (static_cast<u32>(index) < static_cast<u32>(mControllers.size())) {
             return mControllers.at(index);
         }
-        return nullptr;
+        return NULL;
     }
 
     // the manager (name is ours)

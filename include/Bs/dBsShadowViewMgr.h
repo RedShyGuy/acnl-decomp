@@ -31,7 +31,7 @@ public:
     static const s32 MODEL_NUM = 26;
     // the shadow lists (the models and s_pExtraModels)
     static const s32 LIST_NUM = MODEL_NUM + 1;
-    static_assert(LIST_NUM == graphic::Shadow::LIST_NUM, "the lists of the shadows");
+    DECOMP_STATIC_ASSERT(LIST_NUM == graphic::Shadow::LIST_NUM);
     // the quads with their texture coordinates flipped in u and/or v
     static const s32 MESH_NUM = 4;
 
@@ -66,7 +66,7 @@ public:
         u32 disableWords;        // 0x18
     };
     // the render modes (GetMode)
-    enum Mode : u8
+    enum Mode
     {
         MODE_0 = 0,
         MODE_1 = 1,
@@ -78,9 +78,9 @@ public:
     BsShadowViewMgr(); // 0x00290428
     virtual ~BsShadowViewMgr(); // 0x00290494 slot 0x00
     // 0x00290468 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x0028FF28 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00290344 slot 0x18
-    oml::framework::Result Draw() override; // 0x0028FF10 slot 0x30
+    oml::framework::Result Initialize(); // 0x0028FF28 slot 0x0C
+    oml::framework::Result Finalize(); // 0x00290344 slot 0x18
+    oml::framework::Result Draw(); // 0x0028FF10 slot 0x30
 
     // the function of the draw pass (userData: the manager)
     static void DrawFunc(nw::gfx::MeshRenderer* renderer, void* userData); // 0x0028E9A0

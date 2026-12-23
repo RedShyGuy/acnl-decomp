@@ -1,4 +1,4 @@
-#include <cwchar>
+#include <wchar.h>
 #include "nn/nex/nex_BackEndServices.h"
 #include "nn/nex/nex_Api.h"
 #include "nn/nex/nex_AuthenticationClient.h"
@@ -21,6 +21,7 @@
 #include "nn/nex/nex_SecureStream.h"
 #include "nn/nex/nex_StreamManager.h"
 #include "nn/nex/nex_StringStream.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
@@ -28,39 +29,19 @@ namespace nex {
 wchar_t BackEndServices::s_SandboxAccessKey[128];
 
 namespace {
-// the results (the names are ours)
-const int RESULT_SUCCESS = qResult::SUCCESS;
-// the back end is not connected
-const int RESULT_NOT_CONNECTED = static_cast<int>(0x800300D2);
 // the timeout of the login (ms)
 const s32 LOGIN_TIMEOUT = 30000;
-// the protocol ids of the notification event managers
-const u16 NOTIFICATION_PROTOCOL_ID = 14;
 const u16 NINTENDO_NOTIFICATION_PROTOCOL_ID = 100;
-
-// the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
-}
-
-// (inline) the job is queued
-inline void QueueJob(Job* pJob)
-{
-    Core* pCore = Core::GetInstance();
-    (pCore != nullptr ? pCore->m_pScheduler : nullptr)->Queue(pJob, false);
-}
 
 // (inline) a completed job is released; false if it is still in progress
 inline bool ReleaseCompletedJob(Job*& pJob)
 {
-    if (pJob != nullptr) {
+    if (pJob != NULL) {
         if (pJob->m_State != Job::STATE_COMPLETED) {
             return false;
         }
         pJob->ReleaseRef();
-        pJob = nullptr;
+        pJob = NULL;
     }
     return true;
 }
@@ -68,21 +49,12 @@ inline bool ReleaseCompletedJob(Job*& pJob)
 // (inline) the job is in progress
 inline bool IsInProgress(const Job* pJob)
 {
-    return pJob != nullptr && pJob->m_State != Job::STATE_COMPLETED;
-}
-
-// (inline) the secure stream of the credentials
-inline SecureStream* GetSecureStream(const Credentials* pCredentials)
-{
-    if (pCredentials == nullptr || pCredentials->m_pStreamManager == nullptr) {
-        return nullptr;
-    }
-    return static_cast<SecureStream*>(pCredentials->m_pStreamManager->m_pSecureStream);
+    return pJob != NULL && pJob->m_State != Job::STATE_COMPLETED;
 }
 
 // the names of the errors of the PythonCore facility
 // 0x003769F8 (name is ours)
-DECOMP_NOINLINE String GetPythonCoreErrorName(u32 code)
+String GetPythonCoreErrorName(u32 code)
 {
     String name;
     switch (code) {
@@ -104,7 +76,7 @@ DECOMP_NOINLINE String GetPythonCoreErrorName(u32 code)
 namespace {
 // the names of the errors of the RendezVous facility
 // 0x00376ADC (name is ours)
-DECOMP_NOINLINE String GetRendezVousErrorName(u32 code)
+String GetRendezVousErrorName(u32 code)
 {
     String name;
     switch (code) {
@@ -130,7 +102,7 @@ namespace {
 // 0x0052A2F4 (name is ours)
 void OnOperationCompletion(CallContext* pContext, const UserContext* pUserContext)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
 }
 } // namespace
 
@@ -158,22 +130,22 @@ bool nn::nex::BackEndServices::LogoutImpl(nn::nex::CallContext* pContext, nn::ne
     if (!pContext->InitiateCall()) {
         return false;
     }
-    if (m_pCredentials == nullptr) {
+    if (m_pCredentials == NULL) {
         pContext->SetStateImpl(CallContext::STATE_SUCCESS, qResult(RESULT_SUCCESS), true);
         return true;
     }
     m_pLogoutJob = new JobBackEndServicesLogout(pContext->m_Id, this, pCredentials);
     m_pLogoutJob->AcquireRef();
-    QueueJob(m_pLogoutJob);
+    Scheduler::GetInstance()->Queue(m_pLogoutJob, false);
     return true;
 }
 
 // 0x0037626C | fefates:callgraph [tier C]
 void nn::nex::BackEndServices::OnLoginStart(nn::nex::CallContext& context)
 {
-    if (m_pLoginOperation == nullptr) {
-        ScopedCS lock(GetSchedulerLock());
-        if (m_pLoginOperation == nullptr) {
+    if (m_pLoginOperation == NULL) {
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        if (m_pLoginOperation == NULL) {
             m_pLoginOperation = new RendezVousLoginOperation(this);
         }
     }
@@ -181,15 +153,15 @@ void nn::nex::BackEndServices::OnLoginStart(nn::nex::CallContext& context)
     userContext.m_pPointer = m_pLoginOperation;
     context.RegisterCompletionCallback(OnOperationCompletion, userContext, false);
     // (the start of the operation was removed from this build)
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
 }
 
 // 0x00376350 | fefates:callgraph [tier C]
 void nn::nex::BackEndServices::OnLogoutStart(nn::nex::CallContext& context)
 {
-    if (m_pLogoutOperation == nullptr) {
-        ScopedCS lock(GetSchedulerLock());
-        if (m_pLogoutOperation == nullptr) {
+    if (m_pLogoutOperation == NULL) {
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        if (m_pLogoutOperation == NULL) {
             m_pLogoutOperation = new RendezVousLogoutOperation(this);
         }
     }
@@ -197,29 +169,29 @@ void nn::nex::BackEndServices::OnLogoutStart(nn::nex::CallContext& context)
     userContext.m_pPointer = m_pLogoutOperation;
     context.RegisterCompletionCallback(OnOperationCompletion, userContext, false);
     // (the start of the operation was removed from this build)
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
 }
 
 // 0x0037643C | fefates:callgraph [tier C]
 bool nn::nex::BackEndServices::TerminateImpl()
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     if (!ReleaseCompletedJob(m_pTerminateJob)) {
         return false;
     }
     m_pTerminateJob = new JobBackEndServicesTerminate(this, m_pTerminateContext->m_Id);
     m_pTerminateJob->AcquireRef();
-    QueueJob(m_pTerminateJob);
+    Scheduler::GetInstance()->Queue(m_pTerminateJob, false);
     return true;
 }
 
 // 0x003765D4 slot 0x08 | fefates:bytes
 void nn::nex::BackEndServices::PostLogoutCleanup()
 {
-    if (m_pCredentials != nullptr) {
+    if (m_pCredentials != NULL) {
         m_pCredentials->ReleaseRef();
     }
-    m_pCredentials = nullptr;
+    m_pCredentials = NULL;
 }
 
 // 0x00376634
@@ -310,7 +282,7 @@ void nn::nex::BackEndServices::RegisterPreTerminateCallback(void (*pFunction)(nn
 // 0x00376C78 | fefates:callgraph [tier C]
 bool nn::nex::BackEndServices::Logout_(nn::nex::CallContext* pContext, nn::nex::Credentials* pCredentials)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     if (!ReleaseCompletedJob(m_pTerminateJob)) {
         return false;
     }
@@ -326,7 +298,7 @@ bool nn::nex::BackEndServices::LoginImpl(nn::nex::CallContext* pContext, nn::nex
                                          nn::nex::AnyObjectHolder<nn::nex::Data, nn::nex::String>* pData)
 {
     Core::GetInstance()->SetInterrupted(false);
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     if (!ReleaseCompletedJob(m_pTerminateJob)) {
         return false;
     }
@@ -339,7 +311,7 @@ bool nn::nex::BackEndServices::LoginImpl(nn::nex::CallContext* pContext, nn::nex
     if (!pContext->InitiateCall()) {
         return false;
     }
-    if (m_pCredentials == nullptr) {
+    if (m_pCredentials == NULL) {
         m_pCredentials = new Credentials();
     }
     if (m_LoginJobTimeout == 0) {
@@ -348,7 +320,7 @@ bool nn::nex::BackEndServices::LoginImpl(nn::nex::CallContext* pContext, nn::nex
     m_pLoginJob = new JobBackEndServicesLogin(pContext->m_Id, this, pResult, String(pName), pPassword, pAddress, port, ppCredentials, pServerName, pData, m_LoginJobTimeout,
                                               m_pCreateStreamManager);
     m_pLoginJob->AcquireRef();
-    QueueJob(m_pLoginJob);
+    Scheduler::GetInstance()->Queue(m_pLoginJob, false);
     return true;
 }
 
@@ -372,10 +344,10 @@ bool nn::nex::BackEndServices::Terminate(nn::nex::CallContext* pContext)
 
 // 0x00377100
 nn::nex::BackEndServices::BackEndServices()
-    : m_LoginTimeout(LOGIN_TIMEOUT), m_pLoginJob(nullptr), m_pLogoutJob(nullptr), m_pTerminateJob(nullptr), m_LoginJobTimeout(0), m_pLoginOperation(nullptr),
-      m_pLogoutOperation(nullptr), m_UpdatesStationURLs(true)
+    : m_LoginTimeout(LOGIN_TIMEOUT), m_pLoginJob(NULL), m_pLogoutJob(NULL), m_pTerminateJob(NULL), m_LoginJobTimeout(0), m_pLoginOperation(NULL),
+      m_pLogoutOperation(NULL), m_UpdatesStationURLs(true)
 {
-    m_pCredentials = nullptr;
+    m_pCredentials = NULL;
     Core::AcquireInstance();
     Network::AcquireInstance();
     RVClientCore::CreateInstance();
@@ -383,17 +355,17 @@ nn::nex::BackEndServices::BackEndServices()
     m_StreamPort = 0;
     m_StreamFlags = 1;
     m_Unknown0x8C = 0;
-    m_pNotificationEventManager = nullptr;
-    m_pNintendoNotificationEventManager = nullptr;
-    m_pCreateStreamManager = nullptr;
-    m_pLoginJob = nullptr;
-    m_pLogoutJob = nullptr;
-    m_pTerminateJob = nullptr;
-    m_pTerminateContext = nullptr;
+    m_pNotificationEventManager = NULL;
+    m_pNintendoNotificationEventManager = NULL;
+    m_pCreateStreamManager = NULL;
+    m_pLoginJob = NULL;
+    m_pLogoutJob = NULL;
+    m_pTerminateJob = NULL;
+    m_pTerminateContext = NULL;
     m_pNotificationEventManager = new NotificationEventManager();
-    m_pNotificationEventManager->m_ProtocolId = NOTIFICATION_PROTOCOL_ID;
+    m_pNotificationEventManager->m_ProtocolId = RVClientCore::NOTIFICATION_PROTOCOL_ID;
     m_pNotificationEventManager->SetFlag(Protocol::FLAG_UNKNOWN_8);
-    m_pNintendoNotificationEventManager = new NintendoNotificationEventManager(nullptr);
+    m_pNintendoNotificationEventManager = new NintendoNotificationEventManager(NULL);
     m_pNintendoNotificationEventManager->m_ProtocolId = NINTENDO_NOTIFICATION_PROTOCOL_ID;
     m_pNintendoNotificationEventManager->SetFlag(Protocol::FLAG_UNKNOWN_8);
 }
@@ -402,33 +374,33 @@ nn::nex::BackEndServices::BackEndServices()
 // 0x00377274 (deleting dtor)
 nn::nex::BackEndServices::~BackEndServices()
 {
-    if (m_pCredentials != nullptr) {
+    if (m_pCredentials != NULL) {
         CallContext context;
         Terminate(&context);
         context.Wait(0xFFFFFFFF);
     }
-    if (m_pTerminateJob != nullptr) {
+    if (m_pTerminateJob != NULL) {
         m_pTerminateJob->ReleaseRef();
     }
-    if (m_pLoginJob != nullptr) {
+    if (m_pLoginJob != NULL) {
         m_pLoginJob->ReleaseRef();
     }
-    if (m_pLogoutJob != nullptr) {
+    if (m_pLogoutJob != NULL) {
         m_pLogoutJob->ReleaseRef();
-        m_pLogoutJob = nullptr;
+        m_pLogoutJob = NULL;
     }
     delete m_pNotificationEventManager;
-    m_pNotificationEventManager = nullptr;
+    m_pNotificationEventManager = NULL;
     delete m_pNintendoNotificationEventManager;
-    m_pNintendoNotificationEventManager = nullptr;
-    m_pTerminateContext = nullptr;
-    if (m_pLoginOperation != nullptr) {
+    m_pNintendoNotificationEventManager = NULL;
+    m_pTerminateContext = NULL;
+    if (m_pLoginOperation != NULL) {
         delete m_pLoginOperation;
-        m_pLoginOperation = nullptr;
+        m_pLoginOperation = NULL;
     }
-    if (m_pLogoutOperation != nullptr) {
+    if (m_pLogoutOperation != NULL) {
         delete m_pLogoutOperation;
-        m_pLogoutOperation = nullptr;
+        m_pLogoutOperation = NULL;
     }
     RVClientCore::ReleaseInstance();
     Network::ReleaseInstance();
@@ -438,16 +410,16 @@ nn::nex::BackEndServices::~BackEndServices()
 // 0x0072B468
 nn::nex::qResult nn::nex::BackEndServices::IsConnected() const
 {
-    ScopedCS lock(GetSchedulerLock());
-    if (IsInProgress(m_pLogoutJob) || m_pLoginJob == nullptr || m_pLoginJob->m_State != Job::STATE_COMPLETED) {
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    if (IsInProgress(m_pLogoutJob) || m_pLoginJob == NULL || m_pLoginJob->m_State != Job::STATE_COMPLETED) {
         return qResult(RESULT_NOT_CONNECTED);
     }
     SecureConnectionClient* pClient = GetSecureConnectionClient();
-    if (pClient == nullptr || !pClient->IsConnected() || pClient->IsFaulty() || pClient->m_pDefaultCredentials->m_PrincipalId == 0) {
+    if (pClient == NULL || !pClient->IsConnected() || pClient->IsFaulty() || pClient->m_pDefaultCredentials->m_PrincipalId == 0) {
         return qResult(RESULT_NOT_CONNECTED);
     }
     Network* pNetwork = Network::GetInstance();
-    if ((pNetwork != nullptr ? pNetwork->m_pRootTransport : nullptr)->m_Unknown0xFE) {
+    if ((pNetwork != NULL ? pNetwork->m_pRootTransport : NULL)->m_Unknown0xFE) {
         return qResult(RESULT_NOT_CONNECTED);
     }
     return qResult(RESULT_SUCCESS);
@@ -462,9 +434,9 @@ bool nn::nex::BackEndServices::LoginJobIsInProgress() const
 // 0x0072B614 | fefates:bytes [tier B]
 nn::nex::AuthenticationClient* nn::nex::BackEndServices::GetAuthenticationClient() const
 {
-    SecureStream* pStream = GetSecureStream(m_pCredentials);
-    AuthenticationClient* pClient = pStream != nullptr ? pStream->m_pAuthenticationClient : nullptr;
-    if (pClient != nullptr) {
+    SecureStream* pStream = StreamManager::GetSecureStream(m_pCredentials);
+    AuthenticationClient* pClient = pStream != NULL ? pStream->m_pAuthenticationClient : NULL;
+    if (pClient != NULL) {
         pClient->SetDefaultCredentials(m_pCredentials);
     }
     return pClient;
@@ -479,9 +451,9 @@ bool nn::nex::BackEndServices::TerminateJobIsInProgress() const
 // 0x0072B67C | fefates:bytes [tier B]
 nn::nex::SecureConnectionClient* nn::nex::BackEndServices::GetSecureConnectionClient() const
 {
-    SecureStream* pStream = GetSecureStream(m_pCredentials);
-    SecureConnectionClient* pClient = pStream != nullptr ? pStream->m_pSecureConnectionClient : nullptr;
-    if (pClient != nullptr) {
+    SecureStream* pStream = StreamManager::GetSecureStream(m_pCredentials);
+    SecureConnectionClient* pClient = pStream != NULL ? pStream->m_pSecureConnectionClient : NULL;
+    if (pClient != NULL) {
         pClient->SetDefaultCredentials(m_pCredentials);
     }
     return pClient;
@@ -490,7 +462,7 @@ nn::nex::SecureConnectionClient* nn::nex::BackEndServices::GetSecureConnectionCl
 // 0x00376C20 (name is ours)
 bool nn::nex::BackEndServices::RegisterNotificationEventHandler(nn::nex::NotificationEventHandler* pHandler)
 {
-    if (m_pNotificationEventManager == nullptr) {
+    if (m_pNotificationEventManager == NULL) {
         return false;
     }
     return m_pNotificationEventManager->RegisterEventHandler(pHandler);
@@ -499,7 +471,7 @@ bool nn::nex::BackEndServices::RegisterNotificationEventHandler(nn::nex::Notific
 // 0x00376C3C (name is ours)
 bool nn::nex::BackEndServices::UnregisterNotificationEventHandler(nn::nex::NotificationEventHandler* pHandler)
 {
-    if (m_pNotificationEventManager == nullptr) {
+    if (m_pNotificationEventManager == NULL) {
         return false;
     }
     return m_pNotificationEventManager->UnregisterEventHandler(pHandler);

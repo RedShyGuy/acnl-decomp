@@ -1,10 +1,10 @@
 #include "nn/gr/CTR/gr_RenderState_FBAccess.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 
 namespace nn {
 namespace gr {
 namespace CTR {
-using detail::CommandHeader;
 namespace {
 // blend factors that read the destination (destination color/alpha and their inverses, and
 // source alpha saturate)
@@ -19,20 +19,20 @@ u32* nn::gr::CTR::RenderState::FBAccess::MakeCommand(u32* command, bool isFlush)
 {
     if (isFlush) {
         *command++ = 1;
-        *command++ = CommandHeader(0x111);
+        *command++ = PICA_COMMAND_HEADER(0x111);
         *command++ = 1;
-        *command++ = CommandHeader(0x110);
+        *command++ = PICA_COMMAND_HEADER(0x110);
     }
 
     if (m_RenderState->m_ShadowMap.m_IsEnable) {
         *command++ = 0xF;
-        *command++ = CommandHeader(0x112, 0x1);
+        *command++ = PICA_COMMAND_HEADER_MASK(0x112, 0x1);
         *command++ = 0xF;
-        *command++ = CommandHeader(0x113, 0x1);
+        *command++ = PICA_COMMAND_HEADER_MASK(0x113, 0x1);
         *command++ = 0;
-        *command++ = CommandHeader(0x114, 0x1);
+        *command++ = PICA_COMMAND_HEADER_MASK(0x114, 0x1);
         *command++ = 0;
-        *command++ = CommandHeader(0x115, 0x1);
+        *command++ = PICA_COMMAND_HEADER_MASK(0x115, 0x1);
         return command;
     }
 
@@ -54,9 +54,9 @@ u32* nn::gr::CTR::RenderState::FBAccess::MakeCommand(u32* command, bool isFlush)
         }
     }
     *command++ = colorRead;
-    *command++ = CommandHeader(0x112, 0x1);
+    *command++ = PICA_COMMAND_HEADER_MASK(0x112, 0x1);
     *command++ = (m_RenderState->m_ColorMask != 0) ? 0xF : 0;
-    *command++ = CommandHeader(0x113, 0x1);
+    *command++ = PICA_COMMAND_HEADER_MASK(0x113, 0x1);
 
     u32 depthRead = 0;
     u32 depthWrite = 0;
@@ -78,9 +78,9 @@ u32* nn::gr::CTR::RenderState::FBAccess::MakeCommand(u32* command, bool isFlush)
         }
     }
     *command++ = depthRead;
-    *command++ = CommandHeader(0x114, 0x1);
+    *command++ = PICA_COMMAND_HEADER_MASK(0x114, 0x1);
     *command++ = depthWrite;
-    *command++ = CommandHeader(0x115, 0x1);
+    *command++ = PICA_COMMAND_HEADER_MASK(0x115, 0x1);
     return command;
 }
 

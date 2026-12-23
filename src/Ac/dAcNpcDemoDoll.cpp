@@ -11,7 +11,7 @@ namespace {
 // the villagers of g_UnknownA8449C
 const u32 VILLAGER_NUM = 399;
 
-DECOMP_ALWAYS_INLINE void SetTops(NpcModel* model, SvFgName tops)
+inline void SetTops(NpcModel* model, SvFgName tops)
 {
     model->m_Item37C = SvFgName(tops);
 }

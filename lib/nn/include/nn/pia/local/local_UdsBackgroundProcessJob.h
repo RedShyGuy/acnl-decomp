@@ -24,7 +24,11 @@ public:
     // (the complete destructor is a nop that falls through into the base destructor)
     virtual ~UdsBackgroundProcessJob(); // 0x00420268 slot 0x00
     // 0x0041F6FC slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x00731688 slot 0x14
+    // 0x00731688 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual nn::Result StartupCreateNetwork(nn::pia::common::CallContext* pCallContext, const nn::pia::local::LocalCreateNetworkSetting* pSetting); // 0x0041F16C slot 0x18
     virtual nn::Result StartupDestroyNetwork(nn::pia::common::CallContext* pCallContext); // 0x0041F41C slot 0x1C | fefates:bytes
     virtual nn::Result StartupScanNetwork(nn::pia::common::CallContext* pCallContext, const nn::pia::local::LocalScanNetworkSetting* pSetting); // 0x0041F0E8 slot 0x20

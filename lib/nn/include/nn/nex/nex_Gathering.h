@@ -18,7 +18,11 @@ public:
     virtual ~Gathering(); // 0x003D6B0C slot 0x00 | fefates:callgraph
     // 0x003D6AEC slot 0x04 (deleting dtor)
     // (empty; the name is ours, after UserMessage)
-    virtual void Trace() const; // 0x0072EA04 slot 0x20
+    // 0x0072EA04 slot 0x20
+    virtual void Trace() const
+    {
+        // nothing to do: a gathering writes no trace
+    }
     void Reset(); // 0x003D6A5C | fefates:bytes [tier B]
     // (name is ours)
     void SetDescription(const String& description); // 0x003D6A14

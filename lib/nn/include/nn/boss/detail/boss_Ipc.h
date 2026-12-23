@@ -9,7 +9,7 @@
 #include "nn/Result.h"
 #include "nn/boss/boss_Types.h"
 #include "nn/fs/fs_Types.h"
-#include "nn/os/os_ThreadLocalRegion.h"
+#include "nn/os/os_IpcCommand.h"
 #include "nn/svc/svc_Api.h"
 
 namespace nn {
@@ -46,31 +46,7 @@ const bit32 COMMAND_GET_NS_DATA_LAST_UPDATE = 0x002D0040;
 const bit32 COMMAND_GET_ERROR_CODE = 0x002E0040;
 const bit32 COMMAND_REGISTER_IMMEDIATE_TASK = 0x003500C2;
 
-// the translation descriptors (3dbrew "IPC")
-const bit32 DESCRIPTOR_PROCESS_ID = 0x20;
-const bit32 DESCRIPTOR_COPY_HANDLE = 0;
-
-inline bit32 ReadBufferDescriptor(size_t size)
-{
-    return (size << 4) | 0xA;
-}
-
-inline bit32 WriteBufferDescriptor(size_t size)
-{
-    return (size << 4) | 0xC;
-}
-
-inline void SetByte(bit32* word, u8 value)
-{
-    *reinterpret_cast<u8*>(word) = value;
-}
-
-inline void SetHalf(bit32* word, u16 value)
-{
-    *reinterpret_cast<u16*>(word) = value;
-}
-
-inline nn::Result Send(nn::Handle session, bit32* command)
+inline nn::Result Send(const nn::Handle& session, bit32* command)
 {
     nn::Result result = nn::svc::SendSyncRequest(session);
     if (result.IsFailure()) {
@@ -79,15 +55,14 @@ inline nn::Result Send(nn::Handle session, bit32* command)
     return nn::Result(command[1]);
 }
 
-inline nn::Result ReadNsData(nn::Handle session, unsigned serialId, long long offset, unsigned char* pBuffer, unsigned size, unsigned* pReadSize, unsigned* pVersion)
+inline nn::Result ReadNsData(const nn::Handle& session, unsigned serialId, const long long& offset, unsigned char* pBuffer, unsigned size, unsigned* pReadSize, unsigned* pVersion)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_READ_NS_DATA;
     command[1] = serialId;
-    *reinterpret_cast<long long*>(&command[2]) = offset;
+    nn::os::detail::SetIpcParameter(&command[2], offset);
     command[4] = size;
-    command[5] = WriteBufferDescriptor(size);
-    command[6] = reinterpret_cast<uptr>(pBuffer);
+    nn::os::detail::SetIpcWriteBuffer(&command[5], pBuffer, size);
     nn::Result result = nn::svc::SendSyncRequest(session);
     if (result.IsFailure()) {
         return result;
@@ -97,7 +72,7 @@ inline nn::Result ReadNsData(nn::Handle session, unsigned serialId, long long of
     return nn::Result(command[1]);
 }
 
-inline nn::Result DeleteNsData(nn::Handle session, unsigned serialId)
+inline nn::Result DeleteNsData(const nn::Handle& session, unsigned serialId)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_DELETE_NS_DATA;
@@ -105,11 +80,11 @@ inline nn::Result DeleteNsData(nn::Handle session, unsigned serialId)
     return Send(session, command);
 }
 
-inline nn::Result GetErrorCode(nn::Handle session, unsigned* pErrorCode, nn::boss::TaskResultCode resultCode)
+inline nn::Result GetErrorCode(const nn::Handle& session, unsigned* pErrorCode, const nn::boss::TaskResultCode& resultCode)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_ERROR_CODE;
-    SetByte(&command[1], resultCode);
+    nn::os::detail::SetIpcParameter(&command[1], resultCode);
     nn::Result result = nn::svc::SendSyncRequest(session);
     if (result.IsFailure()) {
         return result;
@@ -118,14 +93,13 @@ inline nn::Result GetErrorCode(nn::Handle session, unsigned* pErrorCode, nn::bos
     return nn::Result(command[1]);
 }
 
-inline nn::Result GetTaskState(nn::Handle session, const unsigned char* pTaskId, unsigned size, unsigned char* pState, bool flag, unsigned* pCount, unsigned char* pDetail)
+inline nn::Result GetTaskState(const nn::Handle& session, const unsigned char* pTaskId, unsigned size, unsigned char* pState, const bool& flag, unsigned* pCount, unsigned char* pDetail)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_TASK_STATE;
     command[1] = size;
-    SetByte(&command[2], flag);
-    command[4] = reinterpret_cast<uptr>(pTaskId);
-    command[3] = ReadBufferDescriptor(size);
+    nn::os::detail::SetIpcParameter(&command[2], flag);
+    nn::os::detail::SetIpcReadBuffer(&command[3], pTaskId, size);
     nn::Result result = nn::svc::SendSyncRequest(session);
     if (result.IsFailure()) {
         return result;
@@ -136,31 +110,39 @@ inline nn::Result GetTaskState(nn::Handle session, const unsigned char* pTaskId,
     return nn::Result(command[1]);
 }
 
-// RegisterTask and RegisterImmediateTask only differ in the command
-inline nn::Result RegisterTaskCommand(nn::Handle session, bit32 header, const unsigned char* pTaskId, unsigned size, unsigned char hasOption, unsigned char option)
+inline nn::Result RegisterTask(const nn::Handle& session, const unsigned char* pTaskId, unsigned size, const unsigned char& hasOption, const unsigned char& option)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
-    command[0] = header;
+    command[0] = COMMAND_REGISTER_TASK;
     command[1] = size;
-    SetByte(&command[2], hasOption);
-    SetByte(&command[3], option);
-    command[5] = reinterpret_cast<uptr>(pTaskId);
-    command[4] = ReadBufferDescriptor(size);
+    nn::os::detail::SetIpcParameter(&command[2], hasOption);
+    nn::os::detail::SetIpcParameter(&command[3], option);
+    nn::os::detail::SetIpcReadBuffer(&command[4], pTaskId, size);
     return Send(session, command);
 }
 
-inline nn::Result SendProperty(nn::Handle session, nn::boss::PropertyType type, const unsigned char* pValue, unsigned int size)
+inline nn::Result RegisterImmediateTask(const nn::Handle& session, const unsigned char* pTaskId, unsigned size, const unsigned char& hasOption, const unsigned char& option)
+{
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_REGISTER_IMMEDIATE_TASK;
+    command[1] = size;
+    nn::os::detail::SetIpcParameter(&command[2], hasOption);
+    nn::os::detail::SetIpcParameter(&command[3], option);
+    nn::os::detail::SetIpcReadBuffer(&command[4], pTaskId, size);
+    return Send(session, command);
+}
+
+inline nn::Result SendProperty(const nn::Handle& session, const nn::boss::PropertyType& type, const unsigned char* pValue, unsigned int size)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SEND_PROPERTY;
-    SetHalf(&command[1], type);
+    nn::os::detail::SetIpcParameter(&command[1], type);
     command[2] = size;
-    command[3] = ReadBufferDescriptor(size);
-    command[4] = reinterpret_cast<uptr>(pValue);
+    nn::os::detail::SetIpcReadBuffer(&command[3], pValue, size);
     return Send(session, command);
 }
 
-inline nn::Result GetOptoutFlag(nn::Handle session, bool* pFlag)
+inline nn::Result GetOptoutFlag(const nn::Handle& session, bool* pFlag)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_OPTOUT_FLAG;
@@ -172,13 +154,12 @@ inline nn::Result GetOptoutFlag(nn::Handle session, bool* pFlag)
     return nn::Result(command[1]);
 }
 
-inline nn::Result GetTaskResult(nn::Handle session, const unsigned char* pTaskId, unsigned size, nn::boss::TaskResultCode* pResultCode, unsigned* pErrorCode, unsigned char* pDetail)
+inline nn::Result GetTaskResult(const nn::Handle& session, const unsigned char* pTaskId, unsigned size, nn::boss::TaskResultCode* pResultCode, unsigned* pErrorCode, unsigned char* pDetail)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_TASK_RESULT;
     command[1] = size;
-    command[3] = reinterpret_cast<uptr>(pTaskId);
-    command[2] = ReadBufferDescriptor(size);
+    nn::os::detail::SetIpcReadBuffer(&command[2], pTaskId, size);
     nn::Result result = nn::svc::SendSyncRequest(session);
     if (result.IsFailure()) {
         return result;
@@ -189,15 +170,14 @@ inline nn::Result GetTaskResult(nn::Handle session, const unsigned char* pTaskId
     return nn::Result(command[1]);
 }
 
-inline nn::Result GetTaskStatus(nn::Handle session, const unsigned char* pTaskId, unsigned int size, bool flag, unsigned char* pState, unsigned char option)
+inline nn::Result GetTaskStatus(const nn::Handle& session, const unsigned char* pTaskId, unsigned int size, const bool& flag, unsigned char* pState, const unsigned char& option)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_TASK_STATUS;
     command[1] = size;
-    SetByte(&command[2], flag);
-    SetByte(&command[3], option);
-    command[5] = reinterpret_cast<uptr>(pTaskId);
-    command[4] = ReadBufferDescriptor(size);
+    nn::os::detail::SetIpcParameter(&command[2], flag);
+    nn::os::detail::SetIpcParameter(&command[3], option);
+    nn::os::detail::SetIpcReadBuffer(&command[4], pTaskId, size);
     nn::Result result = nn::svc::SendSyncRequest(session);
     if (result.IsFailure()) {
         return result;
@@ -206,15 +186,15 @@ inline nn::Result GetTaskStatus(nn::Handle session, const unsigned char* pTaskId
     return nn::Result(command[1]);
 }
 
-inline nn::Result SetOptoutFlag(nn::Handle session, bool flag)
+inline nn::Result SetOptoutFlag(const nn::Handle& session, const bool& flag)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SET_OPTOUT_FLAG;
-    SetByte(&command[1], flag);
+    nn::os::detail::SetIpcParameter(&command[1], flag);
     return Send(session, command);
 }
 
-inline nn::Result GetStorageInfo(nn::Handle session, unsigned* pSize)
+inline nn::Result GetStorageInfo(const nn::Handle& session, unsigned* pSize)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_STORAGE_INFO;
@@ -226,27 +206,25 @@ inline nn::Result GetStorageInfo(nn::Handle session, unsigned* pSize)
     return nn::Result(command[1]);
 }
 
-inline nn::Result UnregisterTask(nn::Handle session, const unsigned char* pTaskId, unsigned size, unsigned char option)
+inline nn::Result UnregisterTask(const nn::Handle& session, const unsigned char* pTaskId, unsigned size, const unsigned char& option)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_UNREGISTER_TASK;
     command[1] = size;
-    SetByte(&command[2], option);
-    command[4] = reinterpret_cast<uptr>(pTaskId);
-    command[3] = ReadBufferDescriptor(size);
+    nn::os::detail::SetIpcParameter(&command[2], option);
+    nn::os::detail::SetIpcReadBuffer(&command[3], pTaskId, size);
     return Send(session, command);
 }
 
-inline nn::Result GetNsDataIdList(nn::Handle session, unsigned filter, unsigned* pIds, unsigned capacity, unsigned short* pCount, unsigned short startIndex, unsigned nextId, unsigned short* pNextIndex)
+inline nn::Result GetNsDataIdList(const nn::Handle& session, unsigned filter, unsigned* pIds, unsigned capacity, unsigned short* pCount, const unsigned short& startIndex, unsigned nextId, unsigned short* pNextIndex)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_NS_DATA_ID_LIST;
     command[1] = filter;
     command[2] = capacity;
-    SetHalf(&command[3], startIndex);
+    nn::os::detail::SetIpcParameter(&command[3], startIndex);
     command[4] = nextId;
-    command[5] = WriteBufferDescriptor(capacity * sizeof(u32));
-    command[6] = reinterpret_cast<uptr>(pIds);
+    nn::os::detail::SetIpcWriteBuffer(&command[5], pIds, capacity * sizeof(u32));
     nn::Result result = nn::svc::SendSyncRequest(session);
     if (result.IsFailure()) {
         return result;
@@ -256,14 +234,13 @@ inline nn::Result GetNsDataIdList(nn::Handle session, unsigned filter, unsigned*
     return nn::Result(command[1]);
 }
 
-inline nn::Result ReceiveProperty(nn::Handle session, nn::boss::PropertyType type, unsigned char* pValue, unsigned size, unsigned* pReceivedSize)
+inline nn::Result ReceiveProperty(const nn::Handle& session, const nn::boss::PropertyType& type, unsigned char* pValue, unsigned size, unsigned* pReceivedSize)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_RECEIVE_PROPERTY;
-    SetHalf(&command[1], type);
+    nn::os::detail::SetIpcParameter(&command[1], type);
     command[2] = size;
-    command[3] = WriteBufferDescriptor(size);
-    command[4] = reinterpret_cast<uptr>(pValue);
+    nn::os::detail::SetIpcWriteBuffer(&command[3], pValue, size);
     nn::Result result = nn::svc::SendSyncRequest(session);
     if (result.IsFailure()) {
         return result;
@@ -272,28 +249,27 @@ inline nn::Result ReceiveProperty(nn::Handle session, nn::boss::PropertyType typ
     return nn::Result(command[1]);
 }
 
-inline nn::Result RegisterStorage(nn::Handle session, unsigned long long extDataId, unsigned size, nn::fs::MediaType mediaType)
+inline nn::Result RegisterStorage(const nn::Handle& session, const unsigned long long& extDataId, unsigned size, const nn::fs::MediaType& mediaType)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SET_STORAGE_INFO;
+    nn::os::detail::SetIpcParameter(&command[1], extDataId);
     command[3] = size;
-    *reinterpret_cast<unsigned long long*>(&command[1]) = extDataId;
-    SetByte(&command[4], mediaType);
+    nn::os::detail::SetIpcParameter(&command[4], mediaType);
     return Send(session, command);
 }
 
-inline nn::Result UpdateTaskCount(nn::Handle session, const unsigned char* pTaskId, unsigned size, unsigned count)
+inline nn::Result UpdateTaskCount(const nn::Handle& session, const unsigned char* pTaskId, unsigned size, unsigned count)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_UPDATE_TASK_COUNT;
     command[1] = size;
     command[2] = count;
-    command[4] = reinterpret_cast<uptr>(pTaskId);
-    command[3] = ReadBufferDescriptor(size);
+    nn::os::detail::SetIpcReadBuffer(&command[3], pTaskId, size);
     return Send(session, command);
 }
 
-inline nn::Result GetNsDataNewFlag(nn::Handle session, unsigned serialId, bool* pFlag)
+inline nn::Result GetNsDataNewFlag(const nn::Handle& session, unsigned serialId, bool* pFlag)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_NS_DATA_NEW_FLAG;
@@ -306,56 +282,62 @@ inline nn::Result GetNsDataNewFlag(nn::Handle session, unsigned serialId, bool* 
     return nn::Result(command[1]);
 }
 
-inline nn::Result SetNsDataNewFlag(nn::Handle session, unsigned serialId, bool flag)
+inline nn::Result SetNsDataNewFlag(const nn::Handle& session, unsigned serialId, const bool& flag)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SET_NS_DATA_NEW_FLAG;
     command[1] = serialId;
-    SetByte(&command[2], flag);
+    nn::os::detail::SetIpcParameter(&command[2], flag);
     return Send(session, command);
 }
 
-inline nn::Result UnregisterStorage(nn::Handle session)
+inline nn::Result UnregisterStorage(const nn::Handle& session)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_UNREGISTER_STORAGE;
     return Send(session, command);
 }
 
-inline nn::Result SendPropertyHandle(nn::Handle session, nn::boss::PropertyType type, nn::Handle handle)
+inline nn::Result SendPropertyHandle(const nn::Handle& session, const nn::boss::PropertyType& type, nn::Handle handle)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_SEND_PROPERTY_HANDLE;
-    SetHalf(&command[1], type);
-    command[2] = DESCRIPTOR_COPY_HANDLE;
-    command[3] = handle.GetPrintableBits();
+    nn::os::detail::SetIpcParameter(&command[1], type);
+    nn::os::detail::SetIpcCopyHandle(&command[2], handle, index);
     return Send(session, command);
 }
 
-// StartTask and StartTaskImmediate only differ in the command
-inline nn::Result StartTaskCommand(nn::Handle session, bit32 header, const unsigned char* pTaskId, unsigned size)
+inline nn::Result StartTask(const nn::Handle& session, const unsigned char* pTaskId, unsigned size)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
-    command[0] = header;
+    command[0] = COMMAND_START_TASK;
     command[1] = size;
-    command[3] = reinterpret_cast<uptr>(pTaskId);
-    command[2] = ReadBufferDescriptor(size);
+    nn::os::detail::SetIpcReadBuffer(&command[2], pTaskId, size);
     return Send(session, command);
 }
 
-inline nn::Result GetNsDataHeaderInfo(nn::Handle session, unsigned serialId, nn::boss::HeaderInfoType type, unsigned char* pValue, unsigned size)
+inline nn::Result StartTaskImmediate(const nn::Handle& session, const unsigned char* pTaskId, unsigned size)
+{
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_START_TASK_IMMEDIATE;
+    command[1] = size;
+    nn::os::detail::SetIpcReadBuffer(&command[2], pTaskId, size);
+    return Send(session, command);
+}
+
+inline nn::Result GetNsDataHeaderInfo(const nn::Handle& session, unsigned serialId, const nn::boss::HeaderInfoType& type, unsigned char* pValue, unsigned size)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_NS_DATA_HEADER_INFO;
     command[1] = serialId;
-    SetByte(&command[2], type);
+    nn::os::detail::SetIpcParameter(&command[2], type);
     command[3] = size;
-    command[4] = WriteBufferDescriptor(size);
-    command[5] = reinterpret_cast<uptr>(pValue);
+    nn::os::detail::SetIpcWriteBuffer(&command[4], pValue, size);
     return Send(session, command);
 }
 
-inline nn::Result GetTaskFinishHandle(nn::Handle session, nn::Handle* pEvent)
+inline nn::Result GetTaskFinishHandle(const nn::Handle& session, nn::Handle* pEvent)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_TASK_FINISH_HANDLE;
@@ -367,7 +349,7 @@ inline nn::Result GetTaskFinishHandle(nn::Handle session, nn::Handle* pEvent)
     return nn::Result(command[1]);
 }
 
-inline nn::Result GetNsDataLastUpdated(nn::Handle session, unsigned serialId, long long* pTime)
+inline nn::Result GetNsDataLastUpdated(const nn::Handle& session, unsigned serialId, long long* pTime)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_NS_DATA_LAST_UPDATE;
@@ -380,13 +362,12 @@ inline nn::Result GetNsDataLastUpdated(nn::Handle session, unsigned serialId, lo
     return nn::Result(command[1]);
 }
 
-inline nn::Result GetTaskServiceStatus(nn::Handle session, const unsigned char* pTaskId, unsigned int size, nn::boss::TaskServiceStatus* pStatus)
+inline nn::Result GetTaskServiceStatus(const nn::Handle& session, const unsigned char* pTaskId, unsigned int size, nn::boss::TaskServiceStatus* pStatus)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_TASK_SERVICE_STATUS;
     command[1] = size;
-    command[3] = reinterpret_cast<uptr>(pTaskId);
-    command[2] = ReadBufferDescriptor(size);
+    nn::os::detail::SetIpcReadBuffer(&command[2], pTaskId, size);
     nn::Result result = nn::svc::SendSyncRequest(session);
     if (result.IsFailure()) {
         return result;

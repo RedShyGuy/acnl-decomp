@@ -1,4 +1,4 @@
-#include <cmath>
+#include <math.h>
 #include <new>
 
 #include "nn/math/math_Api.h"
@@ -25,8 +25,8 @@ nw::gfx::res::ResCameraViewUpdater nw::gfx::AimTargetViewUpdater::GetResource()
 nw::gfx::AimTargetViewUpdater* nw::gfx::AimTargetViewUpdater::Create(os::IAllocator* pAllocator, res::ResAimTargetViewUpdater resource)
 {
     void* pMemory = pAllocator->Alloc(sizeof(AimTargetViewUpdater), 4);
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     return new (pMemory) AimTargetViewUpdater(pAllocator, false, resource.ptr());
 }
@@ -86,7 +86,7 @@ void nw::gfx::AimTargetViewUpdater::Update(nn::math::MTX34* pView, const nn::mat
 // 0x004A0D6C (deleting dtor)
 nw::gfx::AimTargetViewUpdater::~AimTargetViewUpdater()
 {
-    if (m_IsResourceOwner && m_pResource != nullptr) {
+    if (m_IsResourceOwner && m_pResource != NULL) {
         GetAllocator()->Free(m_pResource);
     }
 }

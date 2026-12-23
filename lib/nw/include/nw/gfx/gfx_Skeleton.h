@@ -26,8 +26,8 @@ public:
 
     // (inline)
     Skeleton(os::IAllocator* pAllocator, res::ResSkeleton resSkeleton, int maxCallbacks, bool isFixedSizeMemory)
-        : SceneObject(pAllocator, res::ResSceneObject(resSkeleton.ptr())), m_pOwner(nullptr), m_pPreCalculateCallbacks(nullptr),
-          m_pPostCalculateCallbacks(nullptr), m_IsWorldCalculated(false), m_IsViewIndependent(false)
+        : SceneObject(pAllocator, res::ResSceneObject(resSkeleton.ptr())), m_pOwner(NULL), m_pPreCalculateCallbacks(NULL),
+          m_pPostCalculateCallbacks(NULL), m_IsWorldCalculated(false), m_IsViewIndependent(false)
     {
         CreateCallbacks(pAllocator, maxCallbacks, isFixedSizeMemory);
     }

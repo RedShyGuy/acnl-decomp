@@ -26,8 +26,8 @@
 #include "Exchange/dExchangeModelBankBase.h"
 #include "Particle/dParticleId.h"
 #include "ssys/ma/ma_Math.h"
-#include <cmath>
-#include <cstring>
+#include <math.h>
+#include <string.h>
 
 namespace {
 // the frame of the animation TRANS_CHANGE_1 in which the clothes change
@@ -2888,7 +2888,7 @@ void NpcAction::ChangeState(u8 state, u8 priority)
 }
 
 // 0x006E7D54 (name is ours)
-DECOMP_NOIPA s32 NpcAction::SetRequest(u8 state, u8 priority, const nn::math::VEC3* target, f32 arriveDistance, f32 morphFrames,
+s32 NpcAction::SetRequest(u8 state, u8 priority, const nn::math::VEC3* target, f32 arriveDistance, f32 morphFrames,
                                        const s16* angle, const s16* turnStep, u8 turnDirection, const Param* moveParam)
 {
     if (priority < m_RequestPriority && m_RequestState < STATE_NUM) {

@@ -38,7 +38,7 @@ public:
     // (inline) the result of the last access to the callback
     void CallErrorCallback()
     {
-        if (m_pCallback != nullptr) {
+        if (m_pCallback != NULL) {
             m_pCallback(m_pFileReader->m_Result, m_pCallbackArg);
         }
     }

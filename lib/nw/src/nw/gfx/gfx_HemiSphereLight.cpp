@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 #include <new>
 
 #include "nw/gfx/gfx_AnimGroup.h"
@@ -33,8 +33,8 @@ u32 nw::gfx::HemiSphereLight::Initialize(os::IAllocator* pAllocator)
 u32 nw::gfx::HemiSphereLight::CreateOriginalValue(os::IAllocator* pAllocator)
 {
     void* pMemory = pAllocator->Alloc(sizeof(res::ResHemiSphereLightData), 4);
-    res::ResHemiSphereLightData* pCopy = nullptr;
-    if (pMemory != nullptr) {
+    res::ResHemiSphereLightData* pCopy = NULL;
+    if (pMemory != NULL) {
         pCopy = new (pMemory) res::ResHemiSphereLightData(*static_cast<const res::ResHemiSphereLightData*>(GetResSceneObject().ptr()));
     }
     m_pOriginalValue = pCopy;
@@ -81,12 +81,12 @@ nw::gfx::HemiSphereLight* nw::gfx::HemiSphereLight::Create(SceneNode* pParent, r
 {
     const res::ResHemiSphereLightData* pResource = res::DynamicCastData<res::ResHemiSphereLightData>(resObject.ptr(), res::ResHemiSphereLightData::TYPE);
     void* pMemory = pAllocator->Alloc(sizeof(HemiSphereLight), 4);
-    HemiSphereLight* pLight = nullptr;
-    if (pMemory != nullptr) {
-        pLight = new (pMemory) HemiSphereLight(pAllocator, res::ResTransformNode(pResource), description, nullptr, nullptr);
+    HemiSphereLight* pLight = NULL;
+    if (pMemory != NULL) {
+        pLight = new (pMemory) HemiSphereLight(pAllocator, res::ResTransformNode(pResource), description, NULL, NULL);
     }
     pLight->Initialize(pAllocator);
-    if (pParent != nullptr) {
+    if (pParent != NULL) {
         pParent->AttachChild(pLight);
     }
     return pLight;
@@ -97,7 +97,7 @@ nw::gfx::HemiSphereLight* nw::gfx::HemiSphereLight::Create(SceneNode* pParent, r
 nw::gfx::HemiSphereLight::~HemiSphereLight()
 {
     DestroyOriginalValue();
-    if (m_pOwnResource != nullptr) {
+    if (m_pOwnResource != NULL) {
         res::DestroyDynamicResSceneObject(m_pResourceAllocator, m_pOwnResource);
     }
 }

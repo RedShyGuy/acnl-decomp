@@ -5,8 +5,8 @@
 netgame::MatchingList::SingletonDisposer_::~SingletonDisposer_()
 {
     if (this == s_pSingletonDisposer) {
-        s_pSingletonDisposer = nullptr;
+        s_pSingletonDisposer = NULL;
         s_pInstance->~MatchingList();
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
 }

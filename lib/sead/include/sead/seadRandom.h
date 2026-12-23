@@ -5,7 +5,7 @@
 
 #include "decomp.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace sead {
 class Random

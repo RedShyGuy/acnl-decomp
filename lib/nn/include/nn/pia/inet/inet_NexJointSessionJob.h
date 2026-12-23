@@ -23,7 +23,11 @@ public:
     NexJointSessionJob(); // 0x003F8334
     virtual ~NexJointSessionJob(); // 0x003F8400 slot 0x00
     // 0x003F83DC slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x0072F154 slot 0x14
+    // 0x0072F154 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual u8 GetPhase() const; // 0x003E9EE0 slot 0x18
     virtual nn::Result vf_0x24(const nn::pia::session::CreateSessionSetting* pCreateSetting, const nn::pia::session::SessionSearchCriteria* pCriteria, u32 criteriaNum); // 0x003F6F08 slot 0x24
     virtual nn::Result vf_0x28(const nn::pia::session::CreateSessionSetting* pSetting); // 0x003F5060 slot 0x28

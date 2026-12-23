@@ -59,7 +59,7 @@ bool AcNpcSpTourDesk::vf_0x4C(DemoActor* actor)
     if (other == NULL || self == NULL) {
         return false;
     }
-    if (__builtin_fabsf(other->x - self->x) > s_Params.maxDistanceX) {
+    if (__fabsf(other->x - self->x) > s_Params.maxDistanceX) {
         return false;
     }
     if (other->z - self->z > s_Params.maxDistanceZ) {

@@ -67,12 +67,6 @@ nn::pia::common::StepSequenceJob::~StepSequenceJob()
     // nothing to do: the members and bases are destroyed / constructed by the compiler
 }
 
-// 0x00731AF4 | slot vf_0x14 of nn::pia::common::StepSequenceJob
-void nn::pia::common::StepSequenceJob::Trace(unsigned long long) const
-{
-    // empty (in the original too)
-}
-
 } // namespace common
 } // namespace pia
 } // namespace nn

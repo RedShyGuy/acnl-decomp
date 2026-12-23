@@ -8,8 +8,8 @@ struct BitFlag40
 {
     static const u32 BIT_NUM = 40;
 
-    DECOMP_NOINLINE void Set(u32 bit, bool on); // 0x00304068
-    DECOMP_NOINLINE bool Test(u32 bit) const; // 0x00307CE0
+    void Set(u32 bit, bool on); // 0x00304068
+    bool Test(u32 bit) const; // 0x00307CE0
 
     u8 m_Bits[5]; // 0x0
 };

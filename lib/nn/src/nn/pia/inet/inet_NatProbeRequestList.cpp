@@ -6,10 +6,10 @@ namespace nn {
 namespace pia {
 namespace inet {
 // 0x003F8A70 | fefates:bytes [tier B]
-nn::pia::inet::NatProbeRequestList::NatProbeRequestList() : m_pNodeBuffer(nullptr)
+nn::pia::inet::NatProbeRequestList::NatProbeRequestList() : m_pNodeBuffer(NULL)
 {
     m_pNodeBuffer = common::NewArray<u8>(REQUEST_NUM_MAX * sizeof(Node));
-    if (m_pNodeBuffer != nullptr) {
+    if (m_pNodeBuffer != NULL) {
         Initialize(reinterpret_cast<Node*>(m_pNodeBuffer), REQUEST_NUM_MAX);
     }
     Clear();
@@ -23,10 +23,10 @@ nn::pia::inet::NatProbeRequestList::~NatProbeRequestList()
         return;
     }
     Clear();
-    if (m_pNodeBuffer != nullptr) {
+    if (m_pNodeBuffer != NULL) {
         common::DeleteArray(m_pNodeBuffer);
     }
-    m_pNodeBuffer = nullptr;
+    m_pNodeBuffer = NULL;
 }
 
 } // namespace inet

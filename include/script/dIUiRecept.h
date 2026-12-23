@@ -14,7 +14,7 @@ class IUiRecept : public ::script::IRecept
 {
 public:
     // (inline in the derived classes)
-    DECOMP_EMIT_COPY IUiRecept() : m_pOwner(NULL) {} // 0x00600F00
+    IUiRecept() : m_pOwner(NULL) {} // 0x00600F00
     virtual ~IUiRecept(); // 0x00600F1C slot 0x00
     // 0x00600F14 slot 0x04 (deleting dtor)
     virtual s32 GetSex(); // 0x0075DD4C slot 0x8C

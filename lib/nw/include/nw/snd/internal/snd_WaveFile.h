@@ -25,7 +25,7 @@ public:
     class ChannelInfo;
 
     // the encoding of the samples
-    enum Encoding : u8
+    enum Encoding
     {
         ENCODING_PCM8 = 0,
         ENCODING_PCM16 = 1,

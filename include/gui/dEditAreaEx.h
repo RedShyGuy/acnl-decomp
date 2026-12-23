@@ -25,10 +25,10 @@ public:
         : EditArea(desc, textArea), m_pKeyLayout(keyLayout)
     {
     }
-    ~EditAreaEx() override; // 0x004F40C0 slot 0x00
+    ~EditAreaEx(); // 0x004F40C0 slot 0x00
     // 0x004F4090 slot 0x04 (deleting dtor)
-    void UpdateIdle() override; // 0x004F3B24 slot 0x28
-    void UpdatePressed() override; // 0x004F3CD0 slot 0x2C
+    void UpdateIdle(); // 0x004F3B24 slot 0x28
+    void UpdatePressed(); // 0x004F3CD0 slot 0x2C
 
     // (inline) the text area as the lyt::TextAreaEx it is
     lyt::TextAreaEx* GetTextAreaEx() { return static_cast<lyt::TextAreaEx*>(m_pTextArea); }

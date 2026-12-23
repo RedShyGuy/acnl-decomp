@@ -24,7 +24,7 @@ const f32 PASSPORT_POSITION = 2.0f;
 const u32 CHANGE_WINDOW_CMD_CACHE_SIZE = 0x1000;
 
 // (inline) the tab looks chosen and takes no input
-DECOMP_ALWAYS_INLINE void ShowChosen(ButtonActionNode& node)
+inline void ShowChosen(ButtonActionNode& node)
 {
     node.m_IsPressed = true;
     node.Animate(node.m_TouchOk, true);
@@ -33,7 +33,7 @@ DECOMP_ALWAYS_INLINE void ShowChosen(ButtonActionNode& node)
 }
 
 // (inline) a common dialog of SYS_2D_UI with one button
-DECOMP_ALWAYS_INLINE void SetUiDialog(s32 label, s32 button)
+inline void SetUiDialog(s32 label, s32 button)
 {
     g_CommonDialogArg.kind = ComDialogA::KIND_ONE_BUTTON;
     g_CommonDialogArg.labels[0] = label;
@@ -45,7 +45,7 @@ DECOMP_ALWAYS_INLINE void SetUiDialog(s32 label, s32 button)
 }
 
 // (inline) a dialog text
-DECOMP_ALWAYS_INLINE void SetDialogText(s32 index)
+inline void SetDialogText(s32 index)
 {
     BsMenuMgr::Func6D32D0();
     DialogTextRequest request;

@@ -3,7 +3,7 @@
 #include "cfl/cfl_Net.h"
 #include "nn/cfg/CTR/CTR_Api.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace {
 // the magic of a block of Miis the program passes (name is ours)
@@ -27,7 +27,7 @@ extern const u32 s_FacelineColors[6] = {0xFFADD3FF, 0xFF6BB6FF, 0xFF4279DE, 0xFF
 
 // a Mii of the database that may be used (name is ours)
 // 0x0016CB30 (name is ours)
-DECOMP_NOINLINE const CFLiMiiDataOfficial* CFLi_GetDatabaseData(u16 index, bool checkSpecial)
+const CFLiMiiDataOfficial* CFLi_GetDatabaseData(u16 index, bool checkSpecial)
 {
     const CFLiMiiDataOfficial* result = NULL;
     if (index >= CFL_DATABASE_OWNED_NUM || !CFL_IsAvailable()) {
@@ -54,7 +54,7 @@ DECOMP_NOINLINE const CFLiMiiDataOfficial* CFLi_GetDatabaseData(u16 index, bool 
 
 extern "C" {
 // 0x0015376C | nintendogs:bytes [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE bool CFL_IsAvailableOfficialData(u16 index)
+bool CFL_IsAvailableOfficialData(u16 index)
 {
     bool available = false;
     if (index < CFL_DATABASE_OWNED_NUM && CFLi_GetDatabaseData(index, true) != NULL) {
@@ -76,7 +76,7 @@ u16 CFL_GetAvailableOfficialDataNum()
 }
 
 // 0x00153DF4 | nintendogs:bytes-fuzzy [tier B]
-DECOMP_NOINLINE bool CFL_SearchOfficialData(u16* index, const CFLiCreateID* id)
+bool CFL_SearchOfficialData(u16* index, const CFLiCreateID* id)
 {
     bool found = false;
     if (id == NULL || !CFL_IsAvailable()) {
@@ -129,7 +129,7 @@ s32 CFL_GetStoreData(CFLStoreData* store, int source, u16 index)
 // unpacks a Mii: 0 database, 2 default Miis, 3 a CFLiMiiDataBlock, 4 store data (a Mii of the database is taken
 // from there), 5 store data
 // 0x00156438 | nintendogs:bytes-fuzzy [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE s32 CFLi_PickupCharInfo(CFLiCharInfo* info, int source, const void* data, u16 index)
+s32 CFLi_PickupCharInfo(CFLiCharInfo* info, int source, const void* data, u16 index)
 {
     s32 status = CFL_RESULT_NOT_AVAILABLE;
     if (!CFL_IsAvailable()) {
@@ -257,7 +257,7 @@ const u16* s_pNGWordName = s_NGWordString;
 
 extern "C" {
 // 0x001548FC | nintendogs:bytes [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE void CFLi_GetAdditionalInfo(CFLAdditionalInfo* out, const CFLiCharInfo* info, bool checkFont)
+void CFLi_GetAdditionalInfo(CFLAdditionalInfo* out, const CFLiCharInfo* info, bool checkFont)
 {
     if (info->ngWord && !CFLi_IsHomeAuthorID(&info->authorID)) {
         CFLi_CopyString16(out->name, s_pNGWordName, CFL_NAME_LENGTH + 1);
@@ -348,7 +348,7 @@ s32 CFL_GetAdditionalInfo(CFLAdditionalInfo* out, int source, const void* data, 
 }
 
 // 0x00154DB8 | nintendogs:bytes [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE u32 CFLi_GetFacelineRGBA8(int color)
+u32 CFLi_GetFacelineRGBA8(int color)
 {
     if (color > 5) {
         color = 5;

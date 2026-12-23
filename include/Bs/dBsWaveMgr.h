@@ -19,14 +19,14 @@ public:
     BsWaveMgr(); // 0x006E1BBC
     virtual ~BsWaveMgr(); // 0x006E1BFC slot 0x00
     // 0x006E1BEC slot 0x04 (deleting dtor)
-    oml::framework::Result Calc() override; // 0x006E1B3C slot 0x24
-    oml::framework::Result Draw() override; // 0x006E1B34 slot 0x30
-    bool StartInitialize() override; // 0x006E1700 slot 0x40
-    oml::framework::Result UpdateInitialize() override; // 0x006E16F8 slot 0x44
-    bool EndInitialize() override; // 0x006E16E4 slot 0x48
-    bool StartFinalize() override; // 0x006E1B24 slot 0x4C
-    oml::framework::Result UpdateFinalize() override; // 0x006E1B1C slot 0x50
-    bool EndFinalize() override; // 0x006E1AF4 slot 0x54
+    oml::framework::Result Calc(); // 0x006E1B3C slot 0x24
+    oml::framework::Result Draw(); // 0x006E1B34 slot 0x30
+    bool StartInitialize(); // 0x006E1700 slot 0x40
+    oml::framework::Result UpdateInitialize(); // 0x006E16F8 slot 0x44
+    bool EndInitialize(); // 0x006E16E4 slot 0x48
+    bool StartFinalize(); // 0x006E1B24 slot 0x4C
+    oml::framework::Result UpdateFinalize(); // 0x006E1B1C slot 0x50
+    bool EndFinalize(); // 0x006E1AF4 slot 0x54
 
     static BsWaveMgr* GetInstance(); // 0x006E1B0C
     // the attribute of a water part of a shore unit (s_ShoreAttributes) at an offset from the unit center: WATER where

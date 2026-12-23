@@ -4,6 +4,7 @@
 #include "nn/Result.h"
 #include "nn/pia/common/common_CallContext.h"
 #include "nn/pia/common/common_RootObject.h"
+#include "nn/pia/local/local_LocalNetwork.h"
 #include "nn/pia/local/local_LocalNetworkTypes.h"
 
 namespace nn {
@@ -26,7 +27,7 @@ public:
     static const u32 NODE_NUM_MAX = 12;
 
     // m_State
-    enum MigrationState : u8
+    enum MigrationState
     {
         MIGRATION_STATE_NONE = 0,
         MIGRATION_STATE_HOST_LEAVING = 1, // the host leaves and starts the migration (LocalDestroyNetworkJob)
@@ -35,7 +36,7 @@ public:
     };
 
     // m_MigrationResult, how the last host migration ended
-    enum MigrationResult : u8
+    enum MigrationResult
     {
         MIGRATION_RESULT_NONE = 0,
         MIGRATION_RESULT_ALL_CONNECTED = 1,   // the new host: all stations came
@@ -47,7 +48,7 @@ public:
     // a node of the network (by transport id - 1)
     struct NodeInfo
     {
-        enum State : u8
+        enum State
         {
             STATE_NONE = 0,
             STATE_MIGRATING = 1, // not in the new network yet

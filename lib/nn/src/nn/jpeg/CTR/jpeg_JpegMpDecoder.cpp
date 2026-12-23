@@ -8,6 +8,14 @@ namespace CTR {
 namespace {
 const s8 ERROR_INVALID_PARAMETER = -2;
 const s8 ERROR_NO_MP = -33;
+
+// keeps the first error
+inline void SetError(JpegMpDecoderContext* context, s8 error)
+{
+    if (context->m_Error == 0) {
+        context->m_Error = error;
+    }
+}
 } // namespace
 
 // 0x0046FF70 | nintendogs:bytes [tier B]
@@ -143,10 +151,14 @@ size_t nn::jpeg::CTR::JpegMpDecoder::StartJpegDecoder(void* dst, size_t dstSize,
         return 0;
     }
     JpegMpDecoderContext* context = m_Work;
-    size_t size = 0;
-    if (detail::InitializeJpegMpDecoderContext(context, dst, dstSize, src, srcSize, maxWidth, maxHeight, format, isThumbnail, false, &m_Settings)) {
+    size_t size;
+    if (!detail::InitializeJpegMpDecoderContext(context, dst, dstSize, src, srcSize, maxWidth, maxHeight, format, isThumbnail, false, &m_Settings)) {
+        size = 0;
+    } else {
         detail::Mel_JPEGDecodeFast(context);
-        if (context->m_Error == 0) {
+        if (context->m_Error != 0) {
+            size = 0;
+        } else {
             size = GetDstBufferSize(context->m_Stride, context->m_AlignedHeight, format);
         }
     }
@@ -170,11 +182,8 @@ size_t nn::jpeg::CTR::JpegMpDecoder::StartJpegDecoderShrink(void* dst, size_t ds
     JpegMpDecoderContext* context = m_Work;
     size_t size = 0;
     // a scale down by 2, 4, 8 or 16 of a size that divides
-    const u32 mask = (1 << shrink) - 1;
-    if (shrink - 1 >= 4 || (mask & maxWidth) || (mask & maxHeight)) {
-        if (context->m_Error == 0) {
-            context->m_Error = ERROR_INVALID_PARAMETER;
-        }
+    if (shrink - 1 >= 4 || (((1 << shrink) - 1) & maxWidth) || (((1 << shrink) - 1) & maxHeight)) {
+        SetError(context, ERROR_INVALID_PARAMETER);
     } else if (detail::InitializeJpegMpDecoderContext(context, dst, dstSize, src, srcSize, maxWidth >> shrink, maxHeight >> shrink, format, isThumbnail, false,
                                                       &m_Settings)) {
         context->m_Shrink = shrink;
@@ -235,74 +244,6 @@ size_t nn::jpeg::CTR::JpegMpDecoder::GetLastDateTime(char* buffer) const
         return 0;
     }
     return detail::GetApp1DateTime(buffer, m_Work);
-}
-
-// 0x007372F4 | nintendogs:bytes [tier B]
-u32 nn::jpeg::CTR::JpegMpDecoder::GetLastWidth() const
-{
-    if (!m_IsInitialized || m_Work->m_Error != 0) {
-        return 0;
-    }
-    return m_Work->m_Width;
-}
-
-// 0x00737324 | nintendogs:bytes [tier B]
-u32 nn::jpeg::CTR::JpegMpDecoder::GetLastHeight() const
-{
-    if (!m_IsInitialized || m_Work->m_Error != 0) {
-        return 0;
-    }
-    return m_Work->m_Height;
-}
-
-// 0x0073734C | nintendogs:bytes [tier B]
-size_t nn::jpeg::CTR::JpegMpDecoder::GetLastMakerNoteSize(u32 index) const
-{
-    detail::App1PointerAndSize makerNote;
-    if (!m_IsInitialized || m_Work->m_Error != 0 || !detail::GetApp1MakerNotePointer(&makerNote, m_Work, index)) {
-        return 0;
-    }
-    return makerNote.m_Size;
-}
-
-// 0x0073739C (name is ours)
-const u8* nn::jpeg::CTR::JpegMpDecoder::GetLastSoftware() const
-{
-    detail::App1PointerAndSize software;
-    if (!m_IsInitialized || m_Work->m_Error != 0 || !detail::GetApp1SoftwarePointer(&software, m_Work)) {
-        return NULL;
-    }
-    return software.m_Pointer;
-}
-
-// 0x007373E0 | nintendogs:bytes [tier B]
-const u8* nn::jpeg::CTR::JpegMpDecoder::GetLastMakerNotePointer(u32 index) const
-{
-    detail::App1PointerAndSize makerNote;
-    if (!m_IsInitialized || m_Work->m_Error != 0 || !detail::GetApp1MakerNotePointer(&makerNote, m_Work, index)) {
-        return NULL;
-    }
-    return makerNote.m_Pointer;
-}
-
-// 0x00737430 | nintendogs:bytes [tier B]
-size_t nn::jpeg::CTR::JpegMpDecoder::GetLastUserMakerNoteSize() const
-{
-    detail::App1PointerAndSize makerNote;
-    if (!m_IsInitialized || m_Work->m_Error != 0 || !detail::GetApp1MakerNotePointer(&makerNote, m_Work, 0)) {
-        return 0;
-    }
-    return makerNote.m_Size;
-}
-
-// 0x00737480 | nintendogs:bytes [tier B]
-const u8* nn::jpeg::CTR::JpegMpDecoder::GetLastUserMakerNotePointer() const
-{
-    detail::App1PointerAndSize makerNote;
-    if (!m_IsInitialized || m_Work->m_Error != 0 || !detail::GetApp1MakerNotePointer(&makerNote, m_Work, 0)) {
-        return NULL;
-    }
-    return makerNote.m_Pointer;
 }
 
 } // namespace CTR

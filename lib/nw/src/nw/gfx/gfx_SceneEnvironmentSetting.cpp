@@ -62,12 +62,12 @@ void nw::gfx::SceneEnvironmentSetting::Setup(os::IAllocator* pAllocator, res::Re
 nw::gfx::SceneEnvironmentSetting* nw::gfx::SceneEnvironmentSetting::Create(res::ResSceneObject resObject, const Description& /*description*/,
                                                                            os::IAllocator* pAllocator)
 {
-    const void* pResource = (resObject.ptr() != nullptr && (resObject.ptr()->typeInfo & res::ResSceneEnvironmentSettingData::TYPE))
+    const void* pResource = (resObject.ptr() != NULL && (resObject.ptr()->typeInfo & res::ResSceneEnvironmentSettingData::TYPE))
                                 ? resObject.ptr()
-                                : nullptr;
+                                : NULL;
     void* pMemory = pAllocator->Alloc(sizeof(SceneEnvironmentSetting), 4);
     SceneEnvironmentSetting* pSetting =
-        pMemory != nullptr ? new (pMemory) SceneEnvironmentSetting(pAllocator, res::ResSceneObject(pResource)) : nullptr;
+        pMemory != NULL ? new (pMemory) SceneEnvironmentSetting(pAllocator, res::ResSceneObject(pResource)) : NULL;
     pSetting->Setup(pAllocator, res::ResSceneEnvironmentSetting(pResource));
     return pSetting;
 }

@@ -13,9 +13,9 @@ class ScreenRecept : public ::ObjTalkRecept
 public:
     explicit ScreenRecept(DemoActor* actor) : ObjTalkRecept(actor), m_Unknown102(0) {}
 
-    void SetupTalk() override; // ModuleOutdoor.cro +0x018608 slot 0x104
-    s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node) override; // ModuleOutdoor.cro +0x0182E8 slot 0x10C
-    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node) override; // ModuleOutdoor.cro +0x018480 slot 0x110
+    void SetupTalk(); // ModuleOutdoor.cro +0x018608 slot 0x104
+    s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node); // ModuleOutdoor.cro +0x0182E8 slot 0x10C
+    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node); // ModuleOutdoor.cro +0x018480 slot 0x110
 
     u8 m_Unused101; // 0x101 (no code reads or writes it; ARMCC has m_Unknown102 behind it)
     u8 m_Unknown102; // 0x102

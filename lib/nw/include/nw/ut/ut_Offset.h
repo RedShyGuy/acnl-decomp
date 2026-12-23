@@ -2,11 +2,6 @@
 
 #include "decomp.h"
 
-// (only ut_Api.cpp sets it to DECOMP_EMIT_COPY: one ARM copy of the inline ToPtr, which the Thumb game code calls)
-#ifndef NW_UT_OFFSET_EMIT_COPY
-#define NW_UT_OFFSET_EMIT_COPY
-#endif
-
 namespace nw {
 namespace ut {
 // A pointer in a binary resource, stored as the distance from the field itself (0: none). Copying
@@ -15,8 +10,8 @@ class Offset
 {
 public:
     // (inline)
-    NW_UT_OFFSET_EMIT_COPY const void* ToPtr() const { return m_Offset != 0 ? reinterpret_cast<const u8*>(this) + m_Offset : nullptr; } // 0x0048BA6C
-    void* ToPtr() { return m_Offset != 0 ? reinterpret_cast<u8*>(this) + m_Offset : nullptr; }
+    const void* ToPtr() const { return m_Offset != 0 ? reinterpret_cast<const u8*>(this) + m_Offset : NULL; } // 0x0048BA6C
+    void* ToPtr() { return m_Offset != 0 ? reinterpret_cast<u8*>(this) + m_Offset : NULL; }
     template <typename T>
     const T* To() const
     {
@@ -29,7 +24,7 @@ public:
     }
     void Set(const void* ptr)
     {
-        m_Offset = ptr != nullptr ? reinterpret_cast<const u8*>(ptr) - reinterpret_cast<const u8*>(this) : 0;
+        m_Offset = ptr != NULL ? reinterpret_cast<const u8*>(ptr) - reinterpret_cast<const u8*>(this) : 0;
     }
     Offset& operator=(const Offset& other)
     {

@@ -12,14 +12,14 @@ class MiiModelSimple : public ::cfl::MiiModelBase
 {
 public:
     MiiModelSimple(); // 0x004DFDE8
-    virtual ~MiiModelSimple() override;
+    virtual ~MiiModelSimple();
 
-    virtual bool InitModel() override; // 0x004DFBB0 slot 0x08
-    virtual bool IsReady() override; // 0x004DFDE0 slot 0x0C
-    virtual CFLCharModel* GetCharModel() override; // 0x004DFD10 slot 0x10
-    virtual bool AllocateBuffers() override; // 0x004DFD18 slot 0x18
-    virtual void FreeBuffers() override; // 0x004DFC80 slot 0x1C
-    virtual bool SetExpression(const s32& expression) override; // 0x004DFD9C slot 0x20
+    virtual bool InitModel(); // 0x004DFBB0 slot 0x08
+    virtual bool IsReady(); // 0x004DFDE0 slot 0x0C
+    virtual CFLCharModel* GetCharModel(); // 0x004DFD10 slot 0x10
+    virtual bool AllocateBuffers(); // 0x004DFD18 slot 0x18
+    virtual void FreeBuffers(); // 0x004DFC80 slot 0x1C
+    virtual bool SetExpression(const s32& expression); // 0x004DFD9C slot 0x20
 
     CFLCharModel* m_pCharModel; // 0x88
     void* m_pBuffer;            // 0x8C (CFL_GetModelBufferSize)

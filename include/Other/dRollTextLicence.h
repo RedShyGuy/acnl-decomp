@@ -33,7 +33,7 @@ public:
 
     // (inline in the constructor of BsMenuWhatTreeIsThisTree)
     RollTextLicence() : m_Text0(TEXT_LENGTH), m_Text1(TEXT_LENGTH), m_Timer(0), m_Unknown0x39C(0) {}
-    ~RollTextLicence() override; // 0x002A30F4
+    ~RollTextLicence(); // 0x002A30F4
 
     void Draw(); // 0x002A2E1C
     void Initialize(ssys::ma::lyt::ArcResAccReader* reader); // 0x002A2E38

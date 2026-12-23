@@ -1,4 +1,5 @@
 #include "nn/pia/transport/transport_PacketHandler.h"
+#include "nn/pia/common/common_ByteOrder.h"
 #include "nn/pia/common/common_Crypto.h"
 #include "nn/pia/common/common_Packet.h"
 #include "nn/pia/common/common_Result.h"
@@ -45,8 +46,8 @@ void nn::pia::transport::PacketHandler::CleanupCore()
     if (common::IsValidPointer(m_pSendAnalyzer)) {
         m_pSendAnalyzer->Cleanup();
     }
-    m_pWriter = nullptr;
-    m_pReader = nullptr;
+    m_pWriter = NULL;
+    m_pReader = NULL;
     m_PayloadSizeLimit = 0;
     m_PacketSizeLimit = 0;
     m_CryptoSetting = common::CryptoSetting();
@@ -55,7 +56,7 @@ void nn::pia::transport::PacketHandler::CleanupCore()
 // 0x0044DF50 | fefates:bytes [tier B]
 nn::pia::transport::PacketHandler::Iterator* nn::pia::transport::PacketHandler::GetIterator(const nn::pia::transport::ProtocolId& protocolId)
 {
-    m_IterationProtocolId = __builtin_bswap32(protocolId.m_Id);
+    m_IterationProtocolId = common::ByteOrder::Reverse32(protocolId.m_Id);
     m_IterationMask = 0xFFFFFFFF;
     BeginIteration();
     return &m_Iterator;
@@ -66,8 +67,8 @@ nn::pia::transport::PacketHandler::Iterator* nn::pia::transport::PacketHandler::
 {
     ProtocolId protocolId;
     protocolId.SetType(protocolType);
-    m_IterationProtocolId = __builtin_bswap32(protocolId.m_Id & 0xFFFF0000);
-    m_IterationMask = __builtin_bswap32(0xFFFF0000);
+    m_IterationProtocolId = common::ByteOrder::Reverse32(protocolId.m_Id & 0xFFFF0000);
+    m_IterationMask = common::ByteOrder::Reverse32(0xFFFF0000);
     BeginIteration();
     return &m_Iterator;
 }
@@ -82,13 +83,13 @@ nn::Result nn::pia::transport::PacketHandler::StartupCore(nn::pia::transport::Pa
         pCryptoSetting->m_Mode != common::Crypto::MODE_AES128) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pWriter != nullptr || m_pReader != nullptr) {
+    if (m_pWriter != NULL || m_pReader != NULL) {
         return common::RESULT_INVALID_STATE;
     }
     m_pWriter = pWriter;
     m_pReader = pReader;
     m_MessageWriter.SetSource(STATION_INDEX_UNIDENTIFIED, 0);
-    m_pReservedWriter = nullptr;
+    m_pReservedWriter = NULL;
     if (packetSize - common::Packet::HEADER_SIZE >= 0x5AB) {
         return common::RESULT_INVALID_ARGUMENT;
     }
@@ -120,8 +121,8 @@ nn::Result nn::pia::transport::PacketHandler::StartupCore(nn::pia::transport::Pa
 nn::pia::common::Packet* nn::pia::transport::PacketHandler::AssignPacket(nn::pia::StationIndex stationIndex, unsigned int stationBitmap, const nn::pia::common::StationAddress& address, bool isOwnPacket)
 {
     common::Packet* pPacket = m_pWriter->Assign();
-    if (pPacket == nullptr) {
-        return nullptr;
+    if (pPacket == NULL) {
+        return NULL;
     }
     pPacket->Reset();
     pPacket->m_DestinationStationIndex = stationIndex;
@@ -146,16 +147,16 @@ bool nn::pia::transport::PacketHandler::CheckReceive(const nn::pia::transport::P
 // 0x0044E21C | fefates:bytes [tier B]
 void nn::pia::transport::PacketHandler::FinalizeCore()
 {
-    if (m_pReceiveAnalyzer != nullptr) {
+    if (m_pReceiveAnalyzer != NULL) {
         delete m_pReceiveAnalyzer;
-        m_pReceiveAnalyzer = nullptr;
+        m_pReceiveAnalyzer = NULL;
     }
-    if (m_pSendAnalyzer != nullptr) {
+    if (m_pSendAnalyzer != NULL) {
         delete m_pSendAnalyzer;
-        m_pSendAnalyzer = nullptr;
+        m_pSendAnalyzer = NULL;
     }
-    m_pWriter = nullptr;
-    m_pReader = nullptr;
+    m_pWriter = NULL;
+    m_pReader = NULL;
     m_PayloadSizeLimit = 0;
     m_PacketSizeLimit = 0;
     m_CryptoSetting = common::CryptoSetting();
@@ -208,7 +209,7 @@ void nn::pia::transport::PacketHandler::NextIteration()
         bool isKnownStation = true;
         if (common::IsValidPointer(StationManager::s_pInstance)) {
             Station* pStation = StationManager::s_pInstance->GetStation(m_MessageReader.m_SourceAddress);
-            if (pStation == nullptr) {
+            if (pStation == NULL) {
                 m_MessageReader.m_SourceAddress.Trace(0x8000000);
                 isKnownStation = false;
             } else if (common::IsValidPointer(StationConnectionInfoTable::s_pInstance)) {
@@ -222,7 +223,7 @@ void nn::pia::transport::PacketHandler::NextIteration()
             }
         }
         if (!isKnownStation && !(m_MessageReader.m_pHeader[0] & ProtocolMessageReader::FLAG_RELAYED) &&
-            ProtocolMessageFilteringManager::s_pInstance->IsFilteringEnabled(__builtin_bswap32(protocolId) >> 16)) {
+            ProtocolMessageFilteringManager::s_pInstance->IsFilteringEnabled(common::ByteOrder::Reverse32(protocolId) >> 16)) {
             continue;
         }
         if (CheckReceive(m_MessageReader)) {
@@ -248,13 +249,13 @@ nn::Result nn::pia::transport::PacketHandler::InitializeCore(unsigned int destin
     }
     m_DestinationNumMax = destinationNumMax;
     m_IsBroadcast = isBroadcast;
-    m_pWriter = nullptr;
-    m_pReader = nullptr;
+    m_pWriter = NULL;
+    m_pReader = NULL;
     m_PayloadSizeLimit = 0;
     m_PacketSizeLimit = 0;
     m_pSendAnalyzer = new PacketAnalyzer("Pia Send", headerSize);
     if (!common::IsValidPointer(m_pSendAnalyzer)) {
-        m_pSendAnalyzer = nullptr;
+        m_pSendAnalyzer = NULL;
         return common::RESULT_OUT_OF_MEMORY;
     }
     m_pReceiveAnalyzer = new PacketAnalyzer("Pia Receive", headerSize);
@@ -262,18 +263,18 @@ nn::Result nn::pia::transport::PacketHandler::InitializeCore(unsigned int destin
         m_CryptoSetting.m_Mode = common::Crypto::MODE_NONE;
         return nn::Result();
     }
-    if (m_pSendAnalyzer != nullptr) {
+    if (m_pSendAnalyzer != NULL) {
         delete m_pSendAnalyzer;
-        m_pSendAnalyzer = nullptr;
+        m_pSendAnalyzer = NULL;
     }
-    m_pReceiveAnalyzer = nullptr;
+    m_pReceiveAnalyzer = NULL;
     return common::RESULT_OUT_OF_MEMORY;
 }
 
 // 0x0044E6A0 | fefates:bytes [tier B]
 void nn::pia::transport::PacketHandler::EndDispatchCore()
 {
-    if (m_pReservedWriter != nullptr) {
+    if (m_pReservedWriter != NULL) {
         return;
     }
     if (common::IsValidPointer(m_pSendAnalyzer)) {
@@ -309,7 +310,7 @@ void nn::pia::transport::PacketHandler::BeginDispatchCore()
         setting.m_KeySize = common::CryptoSetting::KEY_SIZE;
     } else {
         setting.m_Mode = common::Crypto::MODE_NONE;
-        setting.m_pKey = nullptr;
+        setting.m_pKey = NULL;
         setting.m_KeySize = 0;
     }
     PacketStream::Reader* pReader = m_pReader;
@@ -374,7 +375,7 @@ void nn::pia::transport::PacketHandler::BeginDispatchCore()
 // 0x0044EABC (name is ours)
 nn::pia::transport::ProtocolMessageWriter* nn::pia::transport::PacketHandler::AssignByStationKey(const nn::pia::transport::ProtocolId&, unsigned int, unsigned int, bool)
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x0044EAC4 | fefates:bytes [tier B]
@@ -389,7 +390,7 @@ u8* nn::pia::transport::PacketHandler::AssignPacketPayload(nn::pia::common::Pack
 // 0x0044EAEC
 nn::pia::transport::ProtocolMessageWriter* nn::pia::transport::PacketHandler::AssignByStationIndex(const nn::pia::transport::ProtocolId&, nn::pia::StationIndex, unsigned int, bool)
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x0044EAF4 | fefates:bytes [tier B]
@@ -404,18 +405,18 @@ nn::pia::transport::ProtocolMessageWriter* nn::pia::transport::PacketHandler::Re
 // 0x0044EB0C
 nn::pia::transport::ProtocolMessageWriter* nn::pia::transport::PacketHandler::AssignByStationBitmap(const nn::pia::transport::ProtocolId&, unsigned int, unsigned int, bool)
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x0044EB14 | fefates:bytes
 nn::pia::transport::ProtocolMessageWriter* nn::pia::transport::PacketHandler::AssignByStationAddress(const nn::pia::transport::ProtocolId& protocolId, const nn::pia::common::StationAddress& address, unsigned int size, bool isOwnPacket)
 {
-    ProtocolMessageWriter* pWriter = nullptr;
+    ProtocolMessageWriter* pWriter = NULL;
     PacketStream::Writer* pStreamWriter;
-    if (!address.IsValid() || (pStreamWriter = m_pWriter) == nullptr) {
+    if (!address.IsValid() || (pStreamWriter = m_pWriter) == NULL) {
         return pWriter;
     }
-    if (m_pReservedWriter != nullptr) {
+    if (m_pReservedWriter != NULL) {
         return pWriter;
     }
     u32 messageSize = ((size + ProtocolMessageWriter::HEADER_SIZE - 1) & ~3) + 4;
@@ -425,7 +426,7 @@ nn::pia::transport::ProtocolMessageWriter* nn::pia::transport::PacketHandler::As
     u32 sizeLimit = m_PacketSizeLimit - messageSize;
 
     // a packet to the address that still has room, else a new one
-    common::Packet* pPacket = nullptr;
+    common::Packet* pPacket = NULL;
     if (!isOwnPacket) {
         for (s32 i = pStreamWriter->m_Head; i != pStreamWriter->m_Position; i = GetNextIndex(pStreamWriter, i)) {
             common::Packet* p = GetStreamPacket(pStreamWriter, i);
@@ -435,9 +436,9 @@ nn::pia::transport::ProtocolMessageWriter* nn::pia::transport::PacketHandler::As
             }
         }
     }
-    if (pPacket == nullptr) {
+    if (pPacket == NULL) {
         pPacket = AssignPacket(STATION_INDEX_UNIDENTIFIED, 0, address, isOwnPacket);
-        if (pPacket == nullptr) {
+        if (pPacket == NULL) {
             return pWriter;
         }
     }
@@ -464,18 +465,19 @@ void nn::pia::transport::PacketHandler::ClearPacketAnalysisData()
 // 0x0044ECE8 | fefates:bytes [tier B]
 nn::Result nn::pia::transport::PacketHandler::Commit()
 {
-    if (m_pReservedWriter == nullptr) {
+    nn::Result result;
+    if (m_pReservedWriter == NULL) {
         return common::RESULT_INVALID_STATE;
     }
     m_pReservedWriter->Commit();
-    m_pReservedWriter = nullptr;
-    return nn::Result();
+    m_pReservedWriter = NULL;
+    return result;
 }
 
 // 0x0044ED18 | fefates:bytes [tier B]
 nn::pia::transport::PacketHandler::PacketHandler()
-    : m_pWriter(nullptr), m_pReader(nullptr), m_pReservedWriter(nullptr), m_Iterator(this), m_pSendAnalyzer(nullptr),
-      m_pReceiveAnalyzer(nullptr)
+    : m_pWriter(NULL), m_pReader(NULL), m_pReservedWriter(NULL), m_Iterator(this), m_pSendAnalyzer(NULL),
+      m_pReceiveAnalyzer(NULL)
 {
 }
 
@@ -484,18 +486,6 @@ nn::pia::transport::PacketHandler::PacketHandler()
 nn::pia::transport::PacketHandler::~PacketHandler()
 {
     // empty (in the original too: only the destructors of the reader and the writer)
-}
-
-// 0x00734BD0 | fefates:bytes
-bool nn::pia::transport::PacketHandler::IsEndIteration() const
-{
-    return m_IterationIndex >= m_pReader->m_Count;
-}
-
-// 0x00734BEC
-const pead::RuntimeTypeInfo::Interface* nn::pia::transport::PacketHandler::getTypeInfo() const
-{
-    return getTypeInfoStatic();
 }
 
 // 0x00734C38 | fefates:bytes [tier B]
@@ -526,12 +516,6 @@ nn::Result nn::pia::transport::PacketHandler::GetPacketAnalysisData(nn::pia::tra
         }
     }
     return nn::Result();
-}
-
-// 0x00734CE0
-bool nn::pia::transport::PacketHandler::isKindOf(const pead::RuntimeTypeInfo::Interface* typeInfo) const
-{
-    return typeInfo == getTypeInfoStatic();
 }
 
 } // namespace transport

@@ -27,7 +27,7 @@ public:
     bool GetUnit(s32* x, s32* z, u8 index) const; // 0x005D2C9C
 
     // no neighbour passed the test (inline, the copy lies in the shared code)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsAllBlocked() const // 0x0075A92C
+    bool IsAllBlocked() const // 0x0075A92C
     {
         s32 num = 0;
         for (s32 i = 0; i < NUM; i++) {
@@ -74,10 +74,10 @@ public:
         return num;
     }
     // (inline, the copies lie in the shared code)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsAllBlocked() const { return GetFreeNum() == 0; } // 0x0075A970
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsOnlyOneFree() const { return GetFreeNum() == 1; } // 0x0075A9D8
+    bool IsAllBlocked() const { return GetFreeNum() == 0; } // 0x0075A970
+    bool IsOnlyOneFree() const { return GetFreeNum() == 1; } // 0x0075A9D8
     // all four sides are blocked
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsAllSidesBlocked() const // 0x0075AA3C
+    bool IsAllSidesBlocked() const // 0x0075AA3C
     {
         return !m_IsFree[0] && !m_IsFree[2] && !m_IsFree[4] && !m_IsFree[6];
     }

@@ -24,19 +24,19 @@ nw::snd::internal::driver::Channel* nw::snd::internal::driver::Bank::NoteOn(cons
     // the region of the program, key and velocity
     VelocityRegionInfo regionInfo;
     if (!bankReader.ReadVelocityRegionInfo(&regionInfo, noteOnInfo.prgNo, noteOnInfo.key, noteOnInfo.velocity)) {
-        return nullptr;
+        return NULL;
     }
     WaveFileReader waveReader(warcReader.GetWaveFile(regionInfo.waveIndex), 0);
     WaveInfo waveInfo;
-    if (!waveReader.ReadWaveInfo(&waveInfo, nullptr)) {
-        return nullptr;
+    if (!waveReader.ReadWaveInfo(&waveInfo, NULL)) {
+        return NULL;
     }
 
     const int channelCount = waveInfo.channelCount > 2 ? 2 : waveInfo.channelCount;
     Channel* pChannel =
         Channel::AllocChannel(channelCount, noteOnInfo.priority, noteOnInfo.channelCallback, noteOnInfo.channelCallbackData);
-    if (pChannel == nullptr) {
-        return nullptr;
+    if (pChannel == NULL) {
+        return NULL;
     }
     pChannel->m_Key = noteOnInfo.key;
     pChannel->m_OriginalKey = regionInfo.originalKey;

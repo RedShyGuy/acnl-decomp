@@ -18,7 +18,7 @@ namespace {
 // (inline) a string result into the return value or into a temporary
 inline void ExtractReturnString(Message* pMessage, String* pValue)
 {
-    if (pValue != nullptr) {
+    if (pValue != NULL) {
         _Type_string::Extract(pMessage, pValue);
     } else {
         String temporary[1];
@@ -40,7 +40,7 @@ bool nn::nex::AccountManagementProtocolClient::CallCreateAccount(nn::nex::Protoc
     _Type_string::Add(&message, strKey);
     message.AppendRaw(reinterpret_cast<const u8*>(&uiGroups), sizeof(uiGroups));
     _Type_string::Add(&message, strEmail);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pRetval);
     }
     s_ProtoReturnFunctions[METHOD_CREATE_ACCOUNT - 1] = ProtoReturn_CreateAccount;
@@ -73,7 +73,7 @@ bool nn::nex::AccountManagementProtocolClient::CallChangePassword(nn::nex::Proto
         return false;
     }
     _Type_string::Add(&message, strNewKey);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pRetval);
     }
     s_ProtoReturnFunctions[METHOD_CHANGE_PASSWORD - 1] = ProtoReturn_ChangePassword;
@@ -94,7 +94,7 @@ bool nn::nex::AccountManagementProtocolClient::CallCustomCreateAccount(nn::nex::
     message.AppendRaw(reinterpret_cast<const u8*>(&uiGroups), sizeof(uiGroups));
     _Type_string::Add(&message, strEmail);
     authData.StreamIn(&message);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pPid);
     }
     s_ProtoReturnFunctions[METHOD_CUSTOM_CREATE_ACCOUNT - 1] = ProtoReturn_CustomCreateAccount;
@@ -132,7 +132,7 @@ bool nn::nex::AccountManagementProtocolClient::CallNintendoCreateAccount(nn::nex
     message.AppendRaw(reinterpret_cast<const u8*>(&uiGroups), sizeof(uiGroups));
     _Type_string::Add(&message, strEmail);
     authData.StreamIn(&message);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pPid);
         pContext->AddReturnValuePtr(pPidHMAC);
     }

@@ -19,12 +19,12 @@ void sead::AudioFxMemoryMgr::setup(AudioFxMgr* fxMgr, Heap* heap)
 // 0x00546604 | nintendogs:bytes [tier B]
 void sead::AudioFxMemoryMgr::dispose()
 {
-    if (mFxMgr != nullptr) {
+    if (mFxMgr != NULL) {
         mFxMgr->dispose(this);
     }
 }
 
-sead::AudioFxMemoryMgr::AudioFxMemoryMgr() : mFxMgr(nullptr), mHeap(nullptr)
+sead::AudioFxMemoryMgr::AudioFxMemoryMgr() : mFxMgr(NULL), mHeap(NULL)
 {
     // (only the members are initialized)
 }

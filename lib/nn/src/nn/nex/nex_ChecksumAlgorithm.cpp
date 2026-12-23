@@ -1,7 +1,7 @@
 #include "nn/nex/nex_ChecksumAlgorithm.h"
 #include "nn/nex/nex_JobDeriveKey.h"
 #include "nn/nex/nex_Scheduler.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {
@@ -57,13 +57,21 @@ nn::nex::Key nn::nex::ChecksumAlgorithm::DeriveKey(const char* pPassword, unsign
 {
     Buffer password;
     password.AppendData(pPassword, strlen(pPassword), static_cast<unsigned>(-1));
-    return DeriveKeyInline(password, iterations);
+    return DeriveKey(password, iterations);
 }
 
 // 0x00386198 (name is ours)
 nn::nex::Key nn::nex::ChecksumAlgorithm::DeriveKey(const nn::nex::Buffer& password, unsigned iterations)
 {
-    return DeriveKeyInline(password, iterations);
+    Buffer data(password);
+    Buffer checksum(GetChecksumLength());
+    for (u32 i = 0; i < iterations; i++) {
+        checksum.m_ContentSize = 0;
+        checksum.m_HeaderSize = 0;
+        ComputeChecksum(data, &checksum);
+        data = checksum;
+    }
+    return Key(data.m_pData + data.m_HeaderSize, data.m_ContentSize);
 }
 
 // 0x00385FC8 | fefates:bytes [tier B]
@@ -79,13 +87,13 @@ bool nn::nex::ChecksumAlgorithm::DeriveKey(nn::nex::CallContext* pContext, nn::n
 bool nn::nex::ChecksumAlgorithm::DeriveKey(nn::nex::CallContext* pContext, nn::nex::ChecksumAlgorithm* pAlgorithm, const nn::nex::Buffer& password, unsigned int iterations,
                                            nn::nex::Key* pKey, nn::nex::KeyCache* pKeyCache, nn::nex::Job::JobType jobType)
 {
-    ScopedCS lock(Scheduler::GetInstanceInline()->m_Lock);
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     if (!pContext->InitiateCall()) {
         return false;
     }
     JobDeriveKey* pJob = new JobDeriveKey(pContext, pAlgorithm, password, iterations, pKey, jobType);
     pJob->m_pKeyCache = pKeyCache;
-    Scheduler::GetInstanceInline()->Queue(pJob, false);
+    Scheduler::GetInstance()->Queue(pJob, false);
     return true;
 }
 

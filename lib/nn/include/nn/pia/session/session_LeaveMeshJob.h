@@ -21,7 +21,11 @@ public:
     LeaveMeshJob(); // 0x0042CAA8 | fefates:bytes [tier B]
     virtual ~LeaveMeshJob(); // 0x0042CAFC slot 0x00
     // 0x0042CAEC slot 0x04 (deleting dtor)
-    virtual void Trace(unsigned long long flag) const; // 0x00733838 slot 0x14
+    // 0x00733838 slot 0x14
+    virtual void Trace(unsigned long long flag) const
+    {
+        // empty (in the original too)
+    }
 
     // false if the job runs (name is ours)
     bool Startup(nn::pia::common::CallContext* pCallContext); // 0x0042C950
@@ -39,17 +43,17 @@ public:
     // (inline; name is ours)
     void SignalSuccessToCallers()
     {
-        if (m_pCallContext != nullptr) {
+        if (m_pCallContext != NULL) {
             if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
                 m_pCallContext->SignalSuccess(nn::Result());
             }
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
         }
-        if (m_pExtraCallContext != nullptr) {
+        if (m_pExtraCallContext != NULL) {
             if (m_pExtraCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
                 m_pExtraCallContext->SignalSuccess(nn::Result());
             }
-            m_pExtraCallContext = nullptr;
+            m_pExtraCallContext = NULL;
         }
     }
 

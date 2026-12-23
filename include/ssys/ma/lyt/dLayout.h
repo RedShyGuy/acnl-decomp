@@ -43,7 +43,7 @@ public:
         DRAW_MODE_BOTTOM = 0x401,     // the lower screen
     };
 
-    DECOMP_EMIT_COPY Layout() // 0x0012D2D0 | libgarden
+    Layout() // 0x0012D2D0 | libgarden
         : m_pArcReader(NULL), m_CameraPos(0.0f, 0.0f, 1.0f), m_AnimateOption(0), m_Cmdlist(0), m_SavedBufferOffset(0),
           m_SavedBufferSize(0), m_SavedRequestOffset(0), m_SavedRequestSize(0), m_SavedStateMask(0), m_CmdlistStorageSize(0),
           m_IsCopyCmd(false), m_AnimateDone(false), m_IsViewUpdated(false), m_IsProjUpdated(false), m_IsStereo(false),
@@ -55,18 +55,18 @@ public:
     virtual ~Layout(); // 0x00569F68 slot 0x00 | libgarden
     // 0x00569F1C slot 0x04 (deleting dtor)
     // draws the saved command list
-    void DrawCached() override; // 0x005699A4 slot 0x08 (name after libgarden)
+    void DrawCached(); // 0x005699A4 slot 0x08 (name after libgarden)
     // animates the panes and calculates the view and the matrices
-    void Animate() override; // 0x005696F8 slot 0x0C | libgarden
+    void Animate(); // 0x005696F8 slot 0x0C | libgarden
     // the layout name of arcReader (NULL: the reader of the layout); true if it was built already
-    bool Build(const char* name, const ArcResAccReader* arcReader, u32 cmdCacheSize) override; // 0x00569C6C slot 0x10 | libgarden
+    bool Build(const char* name, const ArcResAccReader* arcReader, u32 cmdCacheSize); // 0x00569C6C slot 0x10 | libgarden
     // saves the drawing of the panes into the command list after Animate
-    void DrawSave() override; // 0x00569D9C slot 0x14 (name after libgarden)
+    void DrawSave(); // 0x00569D9C slot 0x14 (name after libgarden)
     // the projection matrix of the layout rectangle
-    void UpdateProj() override; // 0x00569288 slot 0x18 (name after libgarden)
+    void UpdateProj(); // 0x00569288 slot 0x18 (name after libgarden)
 
-    DECOMP_NOINLINE DECOMP_EMIT_COPY void UnbindAllAnimation() { m_Layout.nw::lyt::Layout::UnbindAllAnimation(); } // 0x00133A70 | libgarden [tier A]
-    DECOMP_EMIT_COPY nw::lyt::Group* FindGroup(const char* name) // 0x004B5648 | libgarden [tier A]
+    void UnbindAllAnimation() { m_Layout.nw::lyt::Layout::UnbindAllAnimation(); } // 0x00133A70 | libgarden [tier A]
+    nw::lyt::Group* FindGroup(const char* name) // 0x004B5648 | libgarden [tier A]
     {
         return m_Layout.GetGroupContainer()->FindGroupByName(name);
     }
@@ -91,7 +91,7 @@ public:
     void Draw(const nw::lyt::DrawInfo& drawInfo); // 0x005699AC
 
     // the position in the layout of a position on the screen (y down, origin top left; name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void ScreenToLayout(const nn::math::VEC2& screen, nn::math::VEC2* pos) // 0x00750C5C
+    void ScreenToLayout(const nn::math::VEC2& screen, nn::math::VEC2* pos) // 0x00750C5C
     {
         nw::ut::Rect rect = m_Layout.GetLayoutRect();
         f32 centerX = (rect.left + rect.right) * 0.5f;

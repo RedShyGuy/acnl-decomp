@@ -11,7 +11,7 @@ class ObjectFall : public ::fgobj::ObjectMove
 {
 public:
     // m_State (StartFall)
-    enum State : u8
+    enum State
     {
         STATE_FALL = 0,         // to the unit
         STATE_BOUNCE = 1,       // after the first bounce
@@ -19,7 +19,7 @@ public:
         STATE_BOUNCE_TO_NEIGHBOUR = 3,  // after the bounce there (then the object has no unit)
     };
     // the directions of m_Direction (the neighbour unit)
-    enum Direction : u8
+    enum Direction
     {
         DIRECTION_X_PLUS = 0,
         DIRECTION_X_MINUS = 1,
@@ -28,8 +28,8 @@ public:
         DIRECTION_X_PLUS_Z_PLUS = 4,
     };
 
-    u8 GetFallDirection() override; // 0x005920B4 slot 0x18
-    void StartFall(u8 direction) override; // 0x005920BC slot 0x1C
+    u8 GetFallDirection(); // 0x005920B4 slot 0x18
+    void StartFall(u8 direction); // 0x005920BC slot 0x1C
 
     // the shadow appears and grows in the first 15 frames
     void UpdateShadow(); // 0x00592174

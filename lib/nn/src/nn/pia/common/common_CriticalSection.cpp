@@ -9,6 +9,11 @@ nn::pia::common::CriticalSection::CriticalSection(int)
 {
 }
 
+// (empty: armlink replaced the calls by a nop, the body is not in the binary)
+nn::pia::common::CriticalSection::~CriticalSection()
+{
+}
+
 // 0x00427364 (name is ours)
 void nn::pia::common::CriticalSection::Lock()
 {

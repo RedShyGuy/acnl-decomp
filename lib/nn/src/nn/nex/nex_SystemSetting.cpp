@@ -12,7 +12,7 @@ nn::nex::SystemSetting::List& nn::nex::SystemSetting::GetList()
 
 // 0x0036EAE8 | mk7dlp:bytes [tier A]
 nn::nex::SystemSetting::SystemSetting(const wchar_t* pName, unsigned int value)
-    : m_pChainNext(nullptr), m_pChainPrev(nullptr), m_pName(pName), m_Value(value), m_Unknown0x14(false)
+    : m_pChainNext(NULL), m_pChainPrev(NULL), m_pName(pName), m_Value(value), m_Unknown0x14(false)
 {
     GetList().push_back(this);
 }

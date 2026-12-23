@@ -1,5 +1,5 @@
 #include "script/dCmpPartFuzzyEngine_EngineB.h"
-#include <cstring>
+#include <string.h>
 
 namespace script {
 // 0x005E97CC slot 0x14

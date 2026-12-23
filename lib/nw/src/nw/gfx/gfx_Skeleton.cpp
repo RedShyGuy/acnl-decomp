@@ -19,13 +19,13 @@ void nw::gfx::Skeleton::CreateCallbacks(os::IAllocator* pAllocator, int maxCallb
 // 0x004B0938 (deleting dtor)
 nw::gfx::Skeleton::~Skeleton()
 {
-    if (m_pPreCalculateCallbacks != nullptr) {
+    if (m_pPreCalculateCallbacks != NULL) {
         m_pPreCalculateCallbacks->Destroy();
-        m_pPreCalculateCallbacks = nullptr;
+        m_pPreCalculateCallbacks = NULL;
     }
-    if (m_pPostCalculateCallbacks != nullptr) {
+    if (m_pPostCalculateCallbacks != NULL) {
         m_pPostCalculateCallbacks->Destroy();
-        m_pPostCalculateCallbacks = nullptr;
+        m_pPostCalculateCallbacks = NULL;
     }
 }
 

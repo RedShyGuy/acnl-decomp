@@ -25,27 +25,27 @@ public:
     virtual ~AnimBinding();
 
     // (inline) a binding for groupCount groups (NULL: no memory)
-    DECOMP_ALWAYS_INLINE static AnimBinding* Create(int groupCount, int animObjectCountPerGroup, os::IAllocator* pAllocator)
+    inline static AnimBinding* Create(int groupCount, int animObjectCountPerGroup, os::IAllocator* pAllocator)
     {
         void* pMemory = pAllocator->Alloc(sizeof(AnimBinding), 4);
-        if (pMemory == nullptr) {
-            return nullptr;
+        if (pMemory == NULL) {
+            return NULL;
         }
         AnimBinding* pBinding = new (pMemory) AnimBinding(pAllocator, animObjectCountPerGroup);
         if (pBinding->Initialize(groupCount) & RESULT_FAILURE_MASK) {
             pBinding->~AnimBinding();
             pBinding->GetAllocator()->Free(pBinding);
-            return nullptr;
+            return NULL;
         }
         return pBinding;
     }
     // (inline) the arrays, all slots empty
-    DECOMP_ALWAYS_INLINE u32 Initialize(int groupCount)
+    inline u32 Initialize(int groupCount)
     {
         u32 result = RESULT_SUCCESS;
         const int animObjectCount = groupCount * m_AnimObjectCountPerGroup;
         void* pBuffer = GetAllocator()->Alloc(groupCount * sizeof(AnimGroup*), 4);
-        if (pBuffer == nullptr) {
+        if (pBuffer == NULL) {
             result |= RESULT_FAILURE_MASK;
         }
         if (result & RESULT_FAILURE_MASK) {
@@ -56,7 +56,7 @@ public:
             m_AnimGroups = animGroups;
         }
         pBuffer = GetAllocator()->Alloc(animObjectCount * sizeof(AnimObject*), 4);
-        if (pBuffer == nullptr) {
+        if (pBuffer == NULL) {
             result |= RESULT_FAILURE_MASK;
         }
         if (result & RESULT_FAILURE_MASK) {
@@ -67,10 +67,10 @@ public:
             m_AnimObjects = animObjects;
         }
         for (int i = 0; i < groupCount; ++i) {
-            m_AnimGroups.PushBackFast(nullptr);
+            m_AnimGroups.PushBackFast(NULL);
         }
         for (int i = 0; i < animObjectCount; ++i) {
-            m_AnimObjects.PushBackFast(nullptr);
+            m_AnimObjects.PushBackFast(NULL);
         }
         return result;
     }

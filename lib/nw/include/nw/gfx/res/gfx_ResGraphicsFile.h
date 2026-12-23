@@ -43,14 +43,14 @@ class ResGraphicsFile
 {
 public:
     // (inline)
-    explicit ResGraphicsFile(const void* pData = nullptr) : m_pData(static_cast<const ResGraphicsFileData*>(pData)) {}
+    explicit ResGraphicsFile(const void* pData = NULL) : m_pData(static_cast<const ResGraphicsFileData*>(pData)) {}
     const ResGraphicsFileData* ptr() const { return m_pData; }
-    bool IsValid() const { return m_pData != nullptr; }
+    bool IsValid() const { return m_pData != NULL; }
     // the texture at index of the dictionary (for the game; name is ours, after GetModels of the
     // reference symbols)
     void* GetTextures(int index) const; // 0x004A6CEC (name is ours)
     // (inline; a copy for the game; name is ours) the model at index
-    DECOMP_EMIT_COPY void* GetModels(int index) const { return m_pData->models.GetData(index); } // 0x00317EB0
+    void* GetModels(int index) const { return m_pData->models.GetData(index); } // 0x00317EB0
     // (inline; name is ours) the model of the name (NULL: none)
     void* GetModels(const char* name) const { return m_pData->models.GetData(name); }
     // (inline; name is ours) the texture animation of the name (NULL: none)

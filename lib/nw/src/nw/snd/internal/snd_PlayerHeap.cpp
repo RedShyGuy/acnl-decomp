@@ -10,7 +10,7 @@ void* nw::snd::internal::PlayerHeap::Alloc(u32 size)
 {
     u8* p = m_pAllocAddress;
     if (m_pEndAddress < p + size) {
-        return nullptr;
+        return NULL;
     }
     m_pAllocAddress = ut::RoundUp(p + size, ALIGNMENT);
     return p;
@@ -38,7 +38,7 @@ bool nw::snd::internal::PlayerHeap::Create(void* pMemory, u32 size)
 
 // 0x004C5E70 | fefates:bytes [tier B]
 nw::snd::internal::PlayerHeap::PlayerHeap()
-    : m_pSound(nullptr), m_pPlayer(nullptr), m_pStartAddress(nullptr), m_pEndAddress(nullptr), m_pAllocAddress(nullptr), m_State(STATE_CONSTRUCTED)
+    : m_pSound(NULL), m_pPlayer(NULL), m_pStartAddress(NULL), m_pEndAddress(NULL), m_pAllocAddress(NULL), m_State(STATE_CONSTRUCTED)
 {
 }
 
@@ -46,7 +46,7 @@ nw::snd::internal::PlayerHeap::PlayerHeap()
 // 0x004C5EA4 (deleting dtor)
 nw::snd::internal::PlayerHeap::~PlayerHeap()
 {
-    m_pAllocAddress = nullptr;
+    m_pAllocAddress = NULL;
     m_State = STATE_DESTRUCTED;
 }
 

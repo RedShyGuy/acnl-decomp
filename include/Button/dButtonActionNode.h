@@ -58,7 +58,7 @@ public:
 
     void Initialize(ButtonActionNode::Info const&); // 0x002B6FCC | libgarden [tier A]
     // (libgarden)
-    DECOMP_NOINLINE void Select(bool set); // 0x002B72EC
+    void Select(bool set); // 0x002B72EC
     // (names are ours) bind/unbind an animation to the group or the layout; the frame of a bound one starts at 0
     void BindAnimation(ssys::ma::lyt::Animation& anim); // 0x002B7278
     void SetAnimationFrame(ssys::ma::lyt::Animation& anim, f32 frame); // 0x002B70C4
@@ -66,7 +66,7 @@ public:
     void MoveHandCursor(); // 0x0071D944
 
     // (inline; the copy is called by the derived classes of the game)
-    DECOMP_EMIT_COPY void UnbindAnimation(ssys::ma::lyt::Animation& anim) // 0x002B7008
+    void UnbindAnimation(ssys::ma::lyt::Animation& anim) // 0x002B7008
     {
         if (anim.GetAnimTransform() != NULL && m_pLayout != NULL) {
             if (m_pGroup != NULL) {

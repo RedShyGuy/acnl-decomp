@@ -38,19 +38,6 @@ public:
     // the key: the checksum of the password, iterations times
     nn::nex::Key DeriveKey(const char* pPassword, unsigned iterations); // 0x00385ED4 | mk7dlp:callseq [tier A]
     nn::nex::Key DeriveKey(const nn::nex::Buffer& password, unsigned iterations); // 0x00386198 (name is ours)
-    // (inline in both)
-    nn::nex::Key DeriveKeyInline(const nn::nex::Buffer& password, unsigned iterations)
-    {
-        Buffer data(password);
-        Buffer checksum(GetChecksumLength());
-        for (u32 i = 0; i < iterations; i++) {
-            checksum.m_ContentSize = 0;
-            checksum.m_HeaderSize = 0;
-            ComputeChecksum(data, &checksum);
-            data = checksum;
-        }
-        return Key(data.m_pData + data.m_HeaderSize, data.m_ContentSize);
-    }
     // the same in a job (the job owns pAlgorithm; the cache may have the key already)
     static bool DeriveKey(nn::nex::CallContext* pContext, nn::nex::ChecksumAlgorithm* pAlgorithm, const char* pPassword, unsigned int iterations, nn::nex::Key* pKey, nn::nex::KeyCache* pKeyCache, nn::nex::Job::JobType jobType); // 0x00385FC8 | fefates:bytes [tier B]
     static bool DeriveKey(nn::nex::CallContext* pContext, nn::nex::ChecksumAlgorithm* pAlgorithm, const nn::nex::Buffer& password, unsigned int iterations, nn::nex::Key* pKey, nn::nex::KeyCache* pKeyCache, nn::nex::Job::JobType jobType); // 0x00386044 | fefates:bytes [tier B]

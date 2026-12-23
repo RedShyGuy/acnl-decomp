@@ -11,7 +11,7 @@ class BsDemoCancelMgr : public ::Base
 {
 public:
     // m_State
-    enum State : u8
+    enum State
     {
         STATE_NONE = 0,
         STATE_TALK = 1, // a talk began during the order: the menu is cancelled at once, like in STATE_NONE
@@ -36,7 +36,7 @@ public:
     // net play of type 2 in the stages 103/104 (name is ours)
     static bool IsActiveStage(); // 0x00284F58
     // (inline; name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsTimeOver() const { return m_Limit <= m_Time; } // 0x0071B88C
+    bool IsTimeOver() const { return m_Limit <= m_Time; } // 0x0071B88C
 
     // (names are ours)
     u8 m_IsActive;  // 0x13

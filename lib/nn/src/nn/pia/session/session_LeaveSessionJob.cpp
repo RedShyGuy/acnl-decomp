@@ -39,7 +39,7 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveSessionJob::WaitLeaveMesh(
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (!m_CallContext.IsFinished()) {
@@ -57,7 +57,7 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveSessionJob::WaitHostMigrat
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (!(common::Scheduler::s_pInstance->m_DispatchTime < m_HostMigrationDeadline)) {
@@ -110,7 +110,7 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveSessionJob::LeaveBufferMat
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     Session* pSession = Session::s_pInstance;
@@ -137,7 +137,7 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveSessionJob::LeaveCurrentMa
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     Session* pSession = Session::s_pInstance;
@@ -162,7 +162,7 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveSessionJob::WaitLeaveMeshW
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (!m_CallContext.IsFinished()) {
@@ -187,7 +187,7 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveSessionJob::WaitLeaveBuffe
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     Session* pSession = Session::s_pInstance;
@@ -208,7 +208,7 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveSessionJob::WaitLeaveCurre
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     Session* pSession = Session::s_pInstance;
@@ -241,11 +241,11 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveSessionJob::WaitForcedTerm
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     JointSessionJob* pJointSessionJob = Session::s_pInstance->m_pJointSessionJob;
-    if (pJointSessionJob != nullptr && pJointSessionJob->IsRunning()) {
+    if (pJointSessionJob != NULL && pJointSessionJob->IsRunning()) {
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
     // the host of both sessions of a joint session hands them over first
@@ -274,11 +274,11 @@ void nn::pia::session::LeaveSessionJob::vf_0x18()
 void nn::pia::session::LeaveSessionJob::Cleanup()
 {
     vf_0x3C();
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
         m_CallContext.SignalCancel();
@@ -291,7 +291,7 @@ void nn::pia::session::LeaveSessionJob::Cleanup()
 // 0x00433EC4 (name is ours)
 nn::Result nn::pia::session::LeaveSessionJob::Startup(nn::pia::common::CallContext* pCallContext)
 {
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         return common::RESULT_INVALID_STATE;
     }
     // the host without host migration destroys the session instead
@@ -311,7 +311,7 @@ nn::Result nn::pia::session::LeaveSessionJob::Startup(nn::pia::common::CallConte
     now.SetNow();
     m_StartTime = now;
     JointSessionJob* pJointSessionJob = Session::s_pInstance->m_pJointSessionJob;
-    if (pJointSessionJob != nullptr) {
+    if (pJointSessionJob != NULL) {
         pJointSessionJob->m_IsFailed = true;
         pJointSessionJob->m_FailureResult = common::RESULT_CANCELED;
     }
@@ -324,11 +324,11 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveSessionJob::LeaveMesh()
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
-    if (m_pCallContext != nullptr && m_pCallContext->m_State == common::CallContext::STATE_CALL_CANCEL) {
-        m_pCallContext = nullptr;
+    if (m_pCallContext != NULL && m_pCallContext->m_State == common::CallContext::STATE_CALL_CANCEL) {
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     Mesh::s_pInstance->m_IsMonitoringDataSent = true;
@@ -357,25 +357,13 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveSessionJob::LeaveMesh()
 }
 
 // 0x004341C8
-nn::pia::session::LeaveSessionJob::LeaveSessionJob() : m_pCallContext(nullptr), m_Result(common::RESULT_NOT_SET)
+nn::pia::session::LeaveSessionJob::LeaveSessionJob() : m_pCallContext(NULL), m_Result(common::RESULT_NOT_SET)
 {
 }
 
 // 0x0043423C
 // 0x00434214 (deleting dtor)
 nn::pia::session::LeaveSessionJob::~LeaveSessionJob()
-{
-    // empty (in the original too)
-}
-
-// 0x007338D0
-s32 nn::pia::session::LeaveSessionJob::GetHostMigrationWaitMSec()
-{
-    return 0;
-}
-
-// 0x007338D8
-void nn::pia::session::LeaveSessionJob::Trace(u64) const
 {
     // empty (in the original too)
 }

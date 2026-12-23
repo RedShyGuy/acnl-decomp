@@ -8,31 +8,27 @@
 #include "nn/nex/nex_StationURL.h"
 #include "nn/nex/nex_Ticket.h"
 #include "nn/nex/nex_UserContext.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
-namespace {
-// the result of the functions that the stream does not support (the name is ours)
-const int RESULT_NOT_SUPPORTED = static_cast<int>(0x80050001);
-} // namespace
-
 // 0x00360CCC | fefates:bytes [tier B]
-nn::nex::SecureStream::SecureStream() : ConnectionOrientedStream(static_cast<Type>(TYPE), nullptr)
+nn::nex::SecureStream::SecureStream() : ConnectionOrientedStream(static_cast<Type>(TYPE), NULL)
 {
     m_pAuthenticationClient = new AuthenticationClient();
-    m_pStream = nullptr;
+    m_pStream = NULL;
     m_pSecureConnectionClient = new SecureConnectionClient();
-    m_pCredentials = nullptr;
+    m_pCredentials = NULL;
 }
 
 // 0x00360EF4 slot 0x00 | slot vf_0x00 of nn::nex::Stream
 // 0x00360E98 (deleting dtor)
 nn::nex::SecureStream::~SecureStream()
 {
-    if (m_pSecureConnectionClient != nullptr) {
+    if (m_pSecureConnectionClient != NULL) {
         delete m_pSecureConnectionClient;
     }
-    if (m_pAuthenticationClient != nullptr) {
+    if (m_pAuthenticationClient != NULL) {
         delete m_pAuthenticationClient;
     }
 }
@@ -70,7 +66,7 @@ nn::nex::EndPoint* nn::nex::SecureStream::OpenEndPoint(const nn::nex::StationURL
 // 0x00360940 slot 0x28 | slot vf_0x28 of nn::nex::ConnectionOrientedStream
 nn::nex::EndPoint* nn::nex::SecureStream::OpenEndPoint(unsigned connectionId)
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x003B1C6C slot 0x2C
@@ -97,20 +93,14 @@ nn::nex::EndPoint* nn::nex::SecureStream::FindEndPointByConnectionID(unsigned co
     return m_pStream->FindEndPointByConnectionID(connectionId);
 }
 
-// 0x0072A5F4 slot 0x3C
-nn::nex::qVector<u32> nn::nex::SecureStream::GetConnectionIDs()
-{
-    return m_pStream->GetConnectionIDs();
-}
-
 // 0x00360948 slot 0x40 | fefates:bytes
 void nn::nex::SecureStream::CloseEndPoint(nn::nex::EndPoint* pEndPoint)
 {
     SecureEndPoint* pSecureEndPoint = static_cast<SecureEndPoint*>(pEndPoint);
-    if (pSecureEndPoint->m_pEndPoint != nullptr) {
+    if (pSecureEndPoint->m_pEndPoint != NULL) {
         pSecureEndPoint->ReleaseEndPoint();
     }
-    if (pSecureEndPoint != nullptr) {
+    if (pSecureEndPoint != NULL) {
         delete pSecureEndPoint;
     }
 }
@@ -130,7 +120,7 @@ void nn::nex::SecureStream::Unlock()
 // 0x00360BFC slot 0x5C
 nn::nex::qResult nn::nex::SecureStream::SendTo(const nn::nex::StationURL* pURL, nn::nex::Buffer* pPayload)
 {
-    return qResult(RESULT_NOT_SUPPORTED);
+    return qResult(RESULT_TRANSPORT_FAILURE);
 }
 
 // 0x00360CA8 slot 0x68
@@ -149,7 +139,7 @@ nn::nex::EndPoint* nn::nex::SecureStream::CreateEndPoint(const nn::nex::StationU
 bool nn::nex::SecureStream::HasCredentials()
 {
     Credentials* pCredentials = m_pCredentials;
-    if (pCredentials == nullptr || pCredentials->m_ConnectionId == 0) {
+    if (pCredentials == NULL || pCredentials->m_ConnectionId == 0) {
         return false;
     }
     return pCredentials->m_PrincipalId != 0;
@@ -159,7 +149,7 @@ bool nn::nex::SecureStream::HasCredentials()
 nn::nex::StationURL* nn::nex::SecureStream::CreateCredentialsURL()
 {
     Credentials* pCredentials = m_pCredentials;
-    if (pCredentials == nullptr) {
+    if (pCredentials == NULL) {
         return CreateURL(0, 0);
     }
     return CreateURL(pCredentials->m_ConnectionId, pCredentials->m_PrincipalId);
@@ -168,7 +158,7 @@ nn::nex::StationURL* nn::nex::SecureStream::CreateCredentialsURL()
 // 0x003608F0 slot 0x8C (name is ours)
 void nn::nex::SecureStream::DeleteURL(nn::nex::StationURL* pURL)
 {
-    if (pURL != nullptr) {
+    if (pURL != NULL) {
         delete pURL;
     }
 }
@@ -186,19 +176,19 @@ nn::nex::StationURL* nn::nex::SecureStream::CreateURL(unsigned int connectionId,
 // 0x00360C18 slot 0x94
 nn::nex::qResult nn::nex::SecureStream::vf_0x94()
 {
-    return qResult(RESULT_NOT_SUPPORTED);
+    return qResult(RESULT_TRANSPORT_FAILURE);
 }
 
 // 0x00360CB0 slot 0x98
 nn::nex::qResult nn::nex::SecureStream::vf_0x98()
 {
-    return qResult(RESULT_NOT_SUPPORTED);
+    return qResult(RESULT_TRANSPORT_FAILURE);
 }
 
 // 0x00360C8C slot 0x9C
 nn::nex::qResult nn::nex::SecureStream::vf_0x9C()
 {
-    return qResult(RESULT_NOT_SUPPORTED);
+    return qResult(RESULT_TRANSPORT_FAILURE);
 }
 
 // 0x00360AAC (name is ours)
@@ -210,7 +200,7 @@ bool nn::nex::SecureStream::FilterIncomingConnection(const nn::nex::UserContext&
 // 0x00360AB4 | fefates:bytes [tier B]
 bool nn::nex::SecureStream::FilterIncomingConnection(nn::nex::Buffer* pRequest, nn::nex::Buffer* pReply, nn::nex::EndPoint* pEndPoint)
 {
-    if (pRequest == nullptr) {
+    if (pRequest == NULL) {
         return false;
     }
     BitStream request(pRequest);

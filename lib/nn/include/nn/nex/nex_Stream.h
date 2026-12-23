@@ -17,7 +17,7 @@ class Stream : public ::nn::nex::RootObject
 {
 public:
     // (the values are not named yet)
-    enum Type : u32
+    enum Type
     {
     };
     // the number of stream types

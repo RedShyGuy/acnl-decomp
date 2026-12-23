@@ -22,7 +22,7 @@ public:
     bool RegisterGlobalNotificationEventManager(nn::nex::NotificationEventManager* pManager); // 0x003C262C
     bool UnregisterGlobalNotificationEventManager(nn::nex::NotificationEventManager* pManager); // 0x003C281C (name is ours)
 
-    std::set<NotificationEventManager*> m_Managers; // 0x84
+    qSet<NotificationEventManager*> m_Managers; // 0x84
 };
 ASSERT_SIZE(GlobalNotificationEventManager, 0xA0);
 } // namespace nex

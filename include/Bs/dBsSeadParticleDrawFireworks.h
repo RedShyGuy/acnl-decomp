@@ -12,12 +12,12 @@ public:
     BsSeadParticleDrawFireworks(); // 0x00342F6C
     virtual ~BsSeadParticleDrawFireworks(); // 0x00342F9C slot 0x00
     // 0x00342F8C slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x00342F2C slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00342F68 slot 0x18
-    oml::framework::Result Calc() override; // 0x00342F64 slot 0x24
-    oml::framework::Result Draw() override; // 0x00342F28 slot 0x30
-    u8 GetNumEmitterLog2() override; // 0x00726804 slot 0x48
-    u8 GetNumEmitterSetLog2() override; // 0x00726810 slot 0x4C
-    s32 GetNumStripes() override; // 0x0072680C slot 0x50
+    oml::framework::Result Initialize(); // 0x00342F2C slot 0x0C
+    oml::framework::Result Finalize(); // 0x00342F68 slot 0x18
+    oml::framework::Result Calc(); // 0x00342F64 slot 0x24
+    oml::framework::Result Draw(); // 0x00342F28 slot 0x30
+    u8 GetNumEmitterLog2(); // 0x00726804 slot 0x48
+    u8 GetNumEmitterSetLog2(); // 0x00726810 slot 0x4C
+    s32 GetNumStripes(); // 0x0072680C slot 0x50
 };
 ASSERT_SIZE(BsSeadParticleDrawFireworks, 0x44);

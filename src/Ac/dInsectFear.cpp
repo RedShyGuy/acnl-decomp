@@ -7,7 +7,7 @@
 #include "Player/dPlayerApi.h"
 #include "Player/dPlayerWork.h"
 #include "field/dFdInfo.h"
-#include <cmath>
+#include <math.h>
 
 namespace {
 

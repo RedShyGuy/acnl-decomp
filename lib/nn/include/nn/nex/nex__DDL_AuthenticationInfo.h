@@ -16,13 +16,13 @@ class _DDL_AuthenticationInfo : public ::nn::nex::Data
 public:
     // (inline)
     _DDL_AuthenticationInfo() : m_StructureVersion(0) {}
-    virtual ~_DDL_AuthenticationInfo(); // 0x003B18A4 slot 0x00
-    // 0x003B1880 slot 0x04 (deleting dtor)
+    // 0x003B1880 (deleting dtor)
+    virtual ~_DDL_AuthenticationInfo() {} // 0x003B18A4 slot 0x00
     virtual nn::nex::Data* Clone() const; // 0x0072D31C slot 0x08 | fefates:bytes
-    virtual nn::nex::String GetDataType() const; // 0x0072D2B4 slot 0x0C | mk7dlp:bytes
-    virtual bool IsA(const nn::nex::String& name) const; // 0x0072D2E4 slot 0x10
-    virtual bool IsAKindOf(const nn::nex::String& name) const; // 0x0072D4D0 slot 0x14
-    virtual void StreamIn(nn::nex::Message* pMessage) const; // 0x0072D3D0 slot 0x18 | fefates:bytes
+    virtual nn::nex::String GetDataType() const { return String(L"AuthenticationInfo"); } // 0x0072D2B4 slot 0x0C | mk7dlp:bytes
+    virtual bool IsA(const nn::nex::String& name) const { return name.IsEqual(L"AuthenticationInfo"); } // 0x0072D2E4 slot 0x10
+    virtual bool IsAKindOf(const nn::nex::String& name) const { return name.IsEqual(L"AuthenticationInfo") || Data::IsAKindOf(name); } // 0x0072D4D0 slot 0x14
+    virtual void StreamIn(nn::nex::Message* pMessage) const { Add(pMessage, *this); } // 0x0072D3D0 slot 0x18 | fefates:bytes
     virtual void StreamOut(nn::nex::Message* pMessage); // 0x003B1664 slot 0x1C
 
     // (inline)
@@ -37,7 +37,7 @@ public:
     }
 
     // (inline) the part of Data first
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_AuthenticationInfo& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_AuthenticationInfo& data)
     {
         _DDL_Data::Add(pMessage, data);
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;

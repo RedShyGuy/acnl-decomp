@@ -13,15 +13,6 @@
 #include "nn/nex/nex_qMap.h"
 #include "nn/nex/nex_qResult.h"
 
-namespace __rw {
-// (the original calls erase(first, last) of the waiting jobs out of line; defined in nex_Scheduler.cpp)
-template <>
-DECOMP_NOINLINE __rb_tree<nn::nex::Time, std::pair<const nn::nex::Time, nn::nex::Job*>, __select1st<std::pair<const nn::nex::Time, nn::nex::Job*>, nn::nex::Time>,
-                          std::less<nn::nex::Time>, nn::nex::MemAllocator<std::pair<const nn::nex::Time, nn::nex::Job*> > >::iterator
-__rb_tree<nn::nex::Time, std::pair<const nn::nex::Time, nn::nex::Job*>, __select1st<std::pair<const nn::nex::Time, nn::nex::Job*>, nn::nex::Time>,
-          std::less<nn::nex::Time>, nn::nex::MemAllocator<std::pair<const nn::nex::Time, nn::nex::Job*> > >::erase(iterator first, iterator last);
-} // namespace __rw
-
 namespace nn {
 namespace nex {
 // Runs the jobs of a core: the ready jobs one after the other, the waiting jobs when their time
@@ -34,6 +25,9 @@ namespace nex {
 class Scheduler : public ::nn::nex::RootObject
 {
 public:
+    // the time between two tests of the blocking calls (ms)
+    static const u32 SPIN_SLEEP_TIME = 10;
+
     class SchedulerWorkerThread;
     typedef qChain<Job*, DefaultChainPolicy<Job*> > JobChain;
 
@@ -85,7 +79,7 @@ public:
 
     // the time until the deadline (-1: none, 0: passed; inline in the original, with a copy out of
     // line)
-    DECOMP_NOINLINE u32 GetTimeout(const nn::nex::Time& deadline) const; // 0x0072EA8C
+    u32 GetTimeout(const nn::nex::Time& deadline) const; // 0x0072EA8C
     // true if there are jobs (the ready, waiting and suspended ones and the running one; inline in
     // the original, with a copy out of line)
     bool GetTotalNumberOfJobs(); // 0x0072EAD0
@@ -97,11 +91,10 @@ public:
     }
 
     // the scheduler of the core of the current context (inline in most callers: GetInstanceInline)
-    static Scheduler* GetInstance(); // 0x003D7A2C | fefates:callseq [tier C]
-    static Scheduler* GetInstanceInline()
+    static Scheduler* GetInstance() // 0x003D7A2C | fefates:callseq [tier C]
     {
         Core* pCore = Core::GetInstance();
-        return pCore != nullptr ? pCore->m_pScheduler : nullptr;
+        return pCore != NULL ? pCore->m_pScheduler : NULL;
     }
 
     Job* m_pCurrentJob;                     // 0x004
@@ -114,7 +107,7 @@ public:
     CriticalSection m_RegularLock;          // 0x0A0
     JobChain m_ReadyJobs;                   // 0x0C8
     JobChain m_SuspendedJobs;               // 0x0DC
-    std::multimap<Time, Job*> m_WaitingJobs; // 0x0F0
+    qMultiMap<Time, Job*> m_WaitingJobs; // 0x0F0
     JobChain m_RegularJobs;                 // 0x10C
     bool m_IsTerminating;                   // 0x120 (the waiting jobs that skip the delay then are ready)
     ProfilingUnit m_ProfilingUnit;          // 0x128
@@ -137,8 +130,3 @@ ASSERT_SIZE(Scheduler, 0x1D0);
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// (out of line in the original; nex_Scheduler.cpp)
-template <>
-DECOMP_NOINLINE multimap<nn::nex::Time, nn::nex::Job*>::iterator multimap<nn::nex::Time, nn::nex::Job*>::insert(const value_type& value);
-} // namespace std

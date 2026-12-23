@@ -90,7 +90,7 @@ inline void SetDimension(u32* pRegister, const Surface* pSurface)
 }
 
 // the bias as a fixed point number of 13 bits (1.4.8)
-DECOMP_ALWAYS_INLINE u32 ConvertLodBias(f32 bias)
+inline u32 ConvertLodBias(f32 bias)
 {
     union {
         f32 f;
@@ -134,7 +134,7 @@ inline u32 ConvertWrap(GLenum wrap, u32 value, u32 shift, u32 mask)
 }
 
 // the mipmap levels of a filter that uses them
-DECOMP_ALWAYS_INLINE void SetLevels(u32* pLod, s32 levelCount, GLint minLod)
+inline void SetLevels(u32* pLod, s32 levelCount, GLint minLod)
 {
     *pLod = (*pLod & ~LOD_MAX_LEVEL_MASK) | (((levelCount - 1) << LOD_MAX_LEVEL_SHIFT) & LOD_MAX_LEVEL_MASK);
     if (minLod < 0) {
@@ -144,7 +144,7 @@ DECOMP_ALWAYS_INLINE void SetLevels(u32* pLod, s32 levelCount, GLint minLod)
 }
 
 // the wrap modes and filters of the parameters
-DECOMP_ALWAYS_INLINE void SetSampling(u32* pParameter, u32* pLod, const TextureParameters* pParameters, s32 levelCount)
+inline void SetSampling(u32* pParameter, u32* pLod, const TextureParameters* pParameters, s32 levelCount)
 {
     *pParameter = ConvertWrap(pParameters->m_WrapS, *pParameter, PARAMETER_WRAP_S_SHIFT, PARAMETER_WRAP_S_MASK);
     *pParameter = ConvertWrap(pParameters->m_WrapT, *pParameter, PARAMETER_WRAP_T_SHIFT, PARAMETER_WRAP_T_MASK);
@@ -216,7 +216,7 @@ inline bool IsColorFormat(GLenum format)
 }
 
 // units 1 and 2 (no shadow and projection textures)
-DECOMP_ALWAYS_INLINE GLenum ValidateUnit(GlState* pState, u32* pRegisters, u32 firstRegister, u32 enableBit, Texture2D* pTexture, u32 borderColor)
+inline GLenum ValidateUnit(GlState* pState, u32* pRegisters, u32 firstRegister, u32 enableBit, Texture2D* pTexture, u32 borderColor)
 {
     const TextureParameters* pParameters = &pTexture->m_Parameters;
     const Surface* pSurface = &pTexture->m_Surface;
@@ -423,14 +423,14 @@ void __txv_validateTextureValidator(const u32* pDirtyFlags)
         TextureTables* pTables = s_TextureManager.m_pTables;
         if (pState->m_IsTextureCubeEnabled[unit]) {
             if (pState->m_TextureCubeNames[unit] != 0) {
-                if (pTables->m_pBoundCube[unit] != nullptr) {
+                if (pTables->m_pBoundCube[unit] != NULL) {
                     ValidateTextureCube(static_cast<TextureCube*>(pTables->m_pBoundCube[unit]->m_pData), unit);
                 }
             } else {
                 ValidateTextureCube(pTables->m_pDefaultCube, unit);
             }
         } else if (pState->m_Texture2dNames[unit] != 0) {
-            if (pTables->m_pBound2d[unit] != nullptr) {
+            if (pTables->m_pBound2d[unit] != NULL) {
                 ValidateTexture2D(static_cast<Texture2D*>(pTables->m_pBound2d[unit]->m_pData), unit);
             }
         } else {

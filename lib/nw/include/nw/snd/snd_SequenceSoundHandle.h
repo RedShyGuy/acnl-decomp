@@ -16,7 +16,7 @@ class SequenceSoundHandle
 {
 public:
     // (inline)
-    SequenceSoundHandle() : m_pSound(nullptr) {}
+    SequenceSoundHandle() : m_pSound(NULL) {}
     ~SequenceSoundHandle() { DetachSound(); }
     // the sequence sound of the handle (the handle becomes its temporary special handle)
     explicit SequenceSoundHandle(SoundHandle* pHandle); // 0x004C39A4 | nintendogs:bytes-fuzzy (fefates: WaveSoundHandle; the code casts to SequenceSound)

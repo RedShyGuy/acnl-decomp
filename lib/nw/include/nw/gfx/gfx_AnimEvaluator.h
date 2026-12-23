@@ -36,14 +36,14 @@ public:
     virtual const anim::AnimResult* GetResult(void* pTarget, int memberIdx) const // 0x00738710 slot 0x18 | nintendogs:bytes
     {
         if (!HasMemberAnim(memberIdx)) {
-            return nullptr;
+            return NULL;
         }
         const anim::AnimBlendOp* pBlendOp = m_pAnimGroup->GetBlendOperation(memberIdx);
         const int animIdx = GetMemberAnimIndex(memberIdx);
-        if (m_pCacheBuffer == nullptr || m_IsCacheDirty) {
+        if (m_pCacheBuffer == NULL || m_IsCacheDirty) {
             anim::res::ResMemberAnim memberAnim = m_AnimData.GetMemberAnim(animIdx);
             const void* pOriginalValue = m_pAnimGroup->GetOriginalValue(memberIdx);
-            if (pBlendOp != nullptr) {
+            if (pBlendOp != NULL) {
                 anim::AnimResult* pResult = static_cast<anim::AnimResult*>(pTarget);
                 pResult->m_EnabledFlags = memberAnim.EvaluateResultForType(pResult->GetValueBuffer(), pResult->m_EnabledFlags, GetFrame(), pOriginalValue);
                 return pResult;
@@ -51,7 +51,7 @@ public:
             memberAnim.EvaluateResultForType(pTarget, 0, GetFrame(), pOriginalValue);
             return static_cast<const anim::AnimResult*>(pTarget);
         }
-        if (pBlendOp != nullptr) {
+        if (pBlendOp != NULL) {
             return m_CachePtrs[animIdx];
         }
         anim::res::ResMemberAnim memberAnim = m_AnimData.GetMemberAnim(animIdx);
@@ -112,8 +112,8 @@ public:
     AnimEvaluator* Create(os::IAllocator* pAllocator)
     {
         void* pMemory = pAllocator->Alloc(sizeof(AnimEvaluator), 4);
-        if (pMemory == nullptr) {
-            return nullptr;
+        if (pMemory == NULL) {
+            return NULL;
         }
         AnimEvaluator* pEvaluator = new (pMemory) AnimEvaluator(pAllocator);
         pEvaluator->Initialize(m_AnimData, m_MaxMembers, m_MaxMemberAnims, m_AllocateCache);

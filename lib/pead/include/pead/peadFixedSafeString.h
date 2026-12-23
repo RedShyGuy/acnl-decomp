@@ -21,5 +21,5 @@ public:
 
 // called, not inlined, in the original (TextStreamFormat)
 template <>
-DECOMP_NOINLINE FixedSafeString<32>::FixedSafeString();
+FixedSafeString<32>::FixedSafeString();
 } // namespace pead

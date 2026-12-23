@@ -31,9 +31,9 @@ public:
     // whether the button waits for its input
     bool IsChecking() const; // 0x0018F4F0
     // whether the archive of the button is read (true without a button)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsReady(); // 0x0070B2A8
+    bool IsReady(); // 0x0070B2A8
     // the button can be pressed (a nop at the end falls into ControlButtonBase::SetButtonInactive)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void EnableButton(); // 0x002CD1A0
+    void EnableButton(); // 0x002CD1A0
     // the button and the states (armlink placed it in front of ssys::ma::lyt::Layout::Animate, into which it falls)
     void Update(); // 0x0056964C
 

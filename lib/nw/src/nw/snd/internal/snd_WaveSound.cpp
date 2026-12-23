@@ -16,7 +16,7 @@ const TypeInfo nw::snd::internal::WaveSound::s_TypeInfo(&BasicSound::s_TypeInfo)
 void nw::snd::internal::WaveSound::Initialize()
 {
     BasicSound::Initialize();
-    m_pTempSpecialHandle = nullptr;
+    m_pTempSpecialHandle = NULL;
     m_InitializeFlag = true;
     m_PreparedFlag = false;
 }
@@ -77,7 +77,7 @@ driver::BasicSoundPlayer* nw::snd::internal::WaveSound::GetBasicSoundPlayerHandl
 // 0x004D4D7C slot 0x18
 bool nw::snd::internal::WaveSound::IsAttachedTempSpecialHandle()
 {
-    return m_pTempSpecialHandle != nullptr;
+    return m_pTempSpecialHandle != NULL;
 }
 
 // 0x004D4D8C | fefates:bytes [tier B]

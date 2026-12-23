@@ -10,7 +10,7 @@
 
 struct SvPlayerInventory {
     // how an item in the inventory looks (names after libgarden)
-    enum ItemAppearance : u8 {
+    enum ItemAppearance {
         ITEM_APPEARANCE_DEFAULT = 0,
         ITEM_APPEARANCE_PRESENT = 1,
         ITEM_APPEARANCE_MAIL = 2,

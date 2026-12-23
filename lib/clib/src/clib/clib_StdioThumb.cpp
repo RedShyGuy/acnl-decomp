@@ -60,7 +60,7 @@ int ferror(File* pStream)
 
 // the stream is unusable until it is reopened
 // 0x002F99D0 (name is ours)
-DECOMP_NOINLINE void __stdio_set_error(File* pStream)
+void __stdio_set_error(File* pStream)
 {
     pStream->m_Flags = (pStream->m_Flags | FILE_ERROR) & ~0x200000;
     pStream->m_Available = 0;
@@ -69,7 +69,7 @@ DECOMP_NOINLINE void __stdio_set_error(File* pStream)
 
 // writes size bytes at the position of the buffer (seeks first when it was moved); 0 or -1
 // 0x002F99E4 (name is ours)
-DECOMP_NOINLINE int __stdio_write(const u8* pData, int size, File* pStream)
+int __stdio_write(const u8* pData, int size, File* pStream)
 {
     u32 flags = pStream->m_Flags;
     int handle = pStream->m_Handle;
@@ -93,7 +93,7 @@ DECOMP_NOINLINE int __stdio_write(const u8* pData, int size, File* pStream)
 
 // writes the bytes of the buffer that are not written yet; 0 or -1
 // 0x002F9A30 (name is ours)
-DECOMP_NOINLINE int __stdio_flush(File* pStream)
+int __stdio_flush(File* pStream)
 {
     u8* pBuffer = pStream->m_pBuffer;
     u8* pEnd = EndOfData(pStream);
@@ -112,7 +112,7 @@ DECOMP_NOINLINE int __stdio_flush(File* pStream)
 
 // carries out a seek that fseek only noted: the buffer moves to the new position
 // 0x002F9A7C (name is ours)
-DECOMP_NOINLINE void __stdio_apply_seek(File* pStream)
+void __stdio_apply_seek(File* pStream)
 {
     pStream->m_Flags &= ~FILE_SEEK_PENDING;
     if (pStream->m_BufferPosition != pStream->m_SeekPosition) {

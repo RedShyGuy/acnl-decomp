@@ -10,7 +10,7 @@ class LinkListNode
 {
 public:
     // (inline)
-    LinkListNode() : m_pNext(nullptr), m_pPrev(nullptr) {}
+    LinkListNode() : m_pNext(NULL), m_pPrev(NULL) {}
 
     LinkListNode* m_pNext; // 0x0
     LinkListNode* m_pPrev; // 0x4

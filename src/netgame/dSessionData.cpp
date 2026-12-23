@@ -6,7 +6,7 @@
 #include "script/dWordPtrSv.h"
 #include "sead/seadWFixedSafeString.h"
 #include "Other/dRegion.h"
-#include <cstring>
+#include <string.h>
 
 namespace netgame {
 
@@ -35,7 +35,7 @@ struct SessionHeader
 ASSERT_SIZE(SessionHeader, HEADER_SIZE);
 
 // the text from *pos up to the next separator, false if none is left
-DECOMP_ALWAYS_INLINE bool GetToken(const sead::SafeStringBase<wchar_t>& text, s32* pos, wchar_t* token, s32 tokenSize)
+inline bool GetToken(const sead::SafeStringBase<wchar_t>& text, s32* pos, wchar_t* token, s32 tokenSize)
 {
     if (*pos > text.getLength()) {
         return false;

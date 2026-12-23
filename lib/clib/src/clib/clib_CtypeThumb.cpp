@@ -23,7 +23,7 @@ extern "C" {
 int* __aeabi_errno_addr();
 
 // 0x00100DC0 | manual:ours [tier A]
-DECOMP_NOINLINE int tolower(int c)
+int tolower(int c)
 {
     if (((*__rt_ctype_table())[c] & clib::CTYPE_UPPER) != 0) {
         return c + 32;
@@ -70,7 +70,7 @@ int mbrlen(const char* string, size_t size, mbstate_t* state)
 
 // one byte of a multibyte character: 1 complete, MB_INCOMPLETE, MB_INVALID
 // 0x002F7A08 (name is ours)
-DECOMP_NOINLINE int __mbrtowc_byte(wchar_t* character, u8 byte, mbstate_t* state)
+int __mbrtowc_byte(wchar_t* character, u8 byte, mbstate_t* state)
 {
     const u8* classes = *__rt_ctype_table();
     if (classes[0x101] == 1) {

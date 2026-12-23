@@ -3,6 +3,7 @@
 #include "nn/nex/nex_Core.h"
 #include "nn/nex/nex_JobDataStoreFileServer.h"
 #include "nn/nex/nex_Scheduler.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
@@ -10,8 +11,6 @@ namespace nex {
 nn::nex::qResult nn::nex::DataStoreFileServerClient::ApiImpl(nn::nex::CallContext* pContext, const nn::nex::String& url, nn::nex::HttpEventListener* pListener,
                                                             nn::nex::HttpConnection::Method method, unsigned int chunkSize)
 {
-    const int RESULT_SUCCESS = qResult::SUCCESS;
-    const int RESULT_CALL_FAILED = static_cast<int>(0x8001000D);
     if (!pContext->InitiateCall()) {
         return qResult(RESULT_CALL_FAILED);
     }
@@ -23,7 +22,7 @@ nn::nex::qResult nn::nex::DataStoreFileServerClient::ApiImpl(nn::nex::CallContex
     }
     // (the scheduler takes the reference of the job)
     Core* pCore = Core::GetInstance();
-    (pCore != nullptr ? pCore->m_pScheduler : nullptr)->Queue(pJob, false);
+    (pCore != NULL ? pCore->m_pScheduler : NULL)->Queue(pJob, false);
     return qResult(RESULT_SUCCESS);
 }
 

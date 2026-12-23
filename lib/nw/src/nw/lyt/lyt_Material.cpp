@@ -1,6 +1,6 @@
 #include "nw/lyt/lyt_Material.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "nn/gx/gx_Api.h"
 #include "nn/math/math_Api.h"
@@ -51,7 +51,7 @@ inline f32 DegToFIdx(f32 deg)
 // 0x004B5514 (name is ours)
 // the matrix of the texture coordinates (rotation and scale around the center, the part of the
 // texture the image covers, v upwards)
-DECOMP_NOINLINE void CalcTextureMtx(f32 (*pMtx)[3], const TexSRT& texSRT, const TexMap& texMap)
+void CalcTextureMtx(f32 (*pMtx)[3], const TexSRT& texSRT, const TexMap& texMap)
 {
     f32 sinR, cosR;
     nn::math::SinCosFIdx(&sinR, &cosR, DegToFIdx(texSRT.rotate));
@@ -116,7 +116,7 @@ nw::lyt::Material::Material(const res::Material* pRes, const ResBlockSet& resBlo
     ReserveMem(texMapNum, texSRTNum, texCoordGenNum, tevStageNum, allocAlpCmp, allocBlendMode);
     m_Flag = (m_Flag & ~FLAG_TEXTURE_ONLY) | (((pRes->flags & (1 << 11)) != 0) << 1);
 
-    if (m_pMem == nullptr) {
+    if (m_pMem == NULL) {
         return;
     }
 
@@ -178,10 +178,10 @@ nw::lyt::Material::Material(const res::Material* pRes, const ResBlockSet& resBlo
 // 0x004BE864 (deleting dtor)
 nw::lyt::Material::~Material()
 {
-    UnbindAnimation(nullptr);
-    if (m_pMem != nullptr) {
+    UnbindAnimation(NULL);
+    if (m_pMem != NULL) {
         Layout::FreeMemory(m_pMem);
-        m_pMem = nullptr;
+        m_pMem = NULL;
     }
 }
 
@@ -204,7 +204,7 @@ void nw::lyt::Material::Init()
     m_MemNum.alpCmp = 0;
     m_MemNum.blendMode = 0;
     m_Flag = 0;
-    m_pMem = nullptr;
+    m_pMem = NULL;
 }
 
 // 0x004BC900 | libgarden [tier A]
@@ -216,9 +216,9 @@ void nw::lyt::Material::ReserveMem(u8 texMapNum, u8 texSRTNum, u8 texCoordGenNum
         return;
     }
 
-    if (m_pMem != nullptr) {
+    if (m_pMem != NULL) {
         Layout::FreeMemory(m_pMem);
-        m_pMem = nullptr;
+        m_pMem = NULL;
         m_MemCap.texMap = 0;
         m_MemCap.texSRT = 0;
         m_MemCap.texCoordGen = 0;
@@ -235,7 +235,7 @@ void nw::lyt::Material::ReserveMem(u8 texMapNum, u8 texSRTNum, u8 texCoordGenNum
 
     m_pMem = Layout::AllocMemory(sizeof(TexMap) * texMapNum + sizeof(TexSRT) * texSRTNum + sizeof(TexCoordGen) * texCoordGenNum +
                                  sizeof(AlphaCompare) * allocAlpCmp + sizeof(BlendMode) * allocBlendMode + sizeof(TevStage) * tevStageNum);
-    if (m_pMem == nullptr) {
+    if (m_pMem == NULL) {
         return;
     }
 
@@ -395,7 +395,7 @@ void nw::lyt::Material::UnbindAnimation(AnimTransform* pAnimTrans)
 // 0x004BE104 slot 0x10 (name is ours)
 void nw::lyt::Material::UnbindAllAnimation()
 {
-    UnbindAnimation(nullptr);
+    UnbindAnimation(NULL);
 }
 
 // 0x004BE14C slot 0x14 | nintendogs:bytes
@@ -425,7 +425,7 @@ AnimationLink* nw::lyt::Material::FindAnimationLink(const AnimResource& animRes)
 void nw::lyt::Material::SetAnimationEnable(AnimTransform* pAnimTrans, bool bEnable)
 {
     AnimationLink* pAnimLink = FindAnimationLink(pAnimTrans);
-    if (pAnimLink != nullptr) {
+    if (pAnimLink != NULL) {
         pAnimLink->m_IsDisable = !bEnable;
     }
 }
@@ -434,7 +434,7 @@ void nw::lyt::Material::SetAnimationEnable(AnimTransform* pAnimTrans, bool bEnab
 void nw::lyt::Material::SetAnimationEnable(const AnimResource& animRes, bool bEnable)
 {
     AnimationLink* pAnimLink = FindAnimationLink(animRes);
-    if (pAnimLink != nullptr) {
+    if (pAnimLink != NULL) {
         pAnimLink->m_IsDisable = !bEnable;
     }
 }

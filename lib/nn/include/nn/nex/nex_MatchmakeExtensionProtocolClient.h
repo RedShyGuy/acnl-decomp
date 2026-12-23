@@ -60,11 +60,15 @@ public:
     typedef AnyObjectHolder<Gathering, String> GatheringHolder;
 
     // id: the protocol id (0: the responder, not registered)
-    explicit DECOMP_NOINLINE MatchmakeExtensionProtocolClient(unsigned short id); // 0x003CA4F8
-    virtual ~MatchmakeExtensionProtocolClient(); // 0x003CA5F0 slot 0x00
+    explicit MatchmakeExtensionProtocolClient(unsigned short id); // 0x003CA4F8
+    // 0x003CA5F0 slot 0x00
     // 0x003CA5E0 slot 0x04 (deleting dtor)
+    virtual ~MatchmakeExtensionProtocolClient()
+    {
+        // nothing to do
+    }
     virtual void ExtractCallSpecificResults(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext); // 0x003C7E24 slot 0x50
-    virtual nn::nex::ClientProtocol* CreateResponder() const; // 0x0072DEDC slot 0x54
+    virtual nn::nex::ClientProtocol* CreateResponder() const { return new MatchmakeExtensionProtocolClient(0); } // 0x0072DEDC slot 0x54
 
     // (the return types are ours)
     bool CallMethod25(nn::nex::ProtocolCallContext* pContext, const nn::nex::qList<u32>& principalIds); // 0x003C6F00

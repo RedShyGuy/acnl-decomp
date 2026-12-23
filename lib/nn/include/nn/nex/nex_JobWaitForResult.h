@@ -12,6 +12,9 @@ namespace nex {
 class JobWaitForResult : public ::nn::nex::StepSequenceJob
 {
 public:
+    // the time between the tests (ms)
+    static const int WAIT_TIME = 16;
+
     // true when the result is known (it goes to *pResult)
     virtual bool IsCompleted(nn::nex::qResult* pResult) = 0; // slot 0x34
 

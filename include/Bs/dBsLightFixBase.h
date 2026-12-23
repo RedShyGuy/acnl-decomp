@@ -23,16 +23,16 @@ public:
         // (the code is shared with other nodes)
     };
 
-    DECOMP_NOINLINE BsLightFixBase(); // 0x00256B44
+    BsLightFixBase(); // 0x00256B44
     virtual ~BsLightFixBase(); // 0x00256BF0 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x00256BCC slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Initialize(); // 0x00256994 slot 0x0C | slot vf_0x0C of oml::framework::Process
     virtual oml::framework::Result Finalize(); // 0x00256B08 slot 0x18 | slot vf_0x18 of oml::framework::Process
     virtual oml::framework::Result Calc(); // 0x00256ACC slot 0x24 | slot vf_0x24 of oml::framework::Process
     virtual oml::framework::Result Draw(); // 0x00256948 slot 0x30 | slot vf_0x30 of oml::framework::Process
-    bool IsEnabled() override; // 0x00719264 slot 0x40
-    void SetEnabled(bool isEnabled) override; // 0x00256B28 slot 0x44
-    const char* GetName() override; // 0x00256AF8 slot 0x48
+    bool IsEnabled(); // 0x00719264 slot 0x40
+    void SetEnabled(bool isEnabled); // 0x00256B28 slot 0x44
+    const char* GetName(); // 0x00256AF8 slot 0x48
     // the light from m_Param (colors, direction), then ApplyValue
     virtual void ApplyParam(); // 0x00256868 slot 0x4C
     // (scene 0) m_Param.value for env::SetShadowAlpha

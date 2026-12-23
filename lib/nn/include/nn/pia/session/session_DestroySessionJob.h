@@ -22,7 +22,11 @@ public:
     DestroySessionJob(); // 0x00438EC8
     virtual ~DestroySessionJob(); // 0x00438F34 slot 0x00
     // 0x00438F0C slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007338FC slot 0x14
+    // 0x007338FC slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual void Cleanup(); // 0x00438D3C slot 0x18
     // whether the network can destroy the session now
     virtual nn::Result vf_0x1C() = 0; // slot 0x1C

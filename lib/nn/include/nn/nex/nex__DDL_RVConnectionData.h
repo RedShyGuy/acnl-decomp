@@ -17,11 +17,11 @@ class _DDL_RVConnectionData : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_RVConnectionData() : m_StructureVersion(1) {}
-    virtual ~_DDL_RVConnectionData(); // 0x0039BFF4 slot 0x00
-    // 0x0039BFE4 slot 0x04 (deleting dtor)
+    // 0x0039BFE4 (deleting dtor)
+    virtual ~_DDL_RVConnectionData() {} // 0x0039BFF4 slot 0x00
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_RVConnectionData& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_RVConnectionData& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
@@ -39,7 +39,7 @@ public:
             DDLStructure::EndAdd(pMessage, start);
         }
     }
-    static DECOMP_NOINLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_RVConnectionData* pData); // 0x0039BD24
+    static void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_RVConnectionData* pData); // 0x0039BD24
 
     u8 m_StructureVersion; // 0x04
     StationURL m_urlRegularProtocols; // 0x08

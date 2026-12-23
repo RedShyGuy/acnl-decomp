@@ -13,15 +13,15 @@ nn::pia::common::ExecuteResult nn::pia::session::ModifyAttributeJob::FailureProc
     if (m_pCallContext->m_Result == common::RESULT_SESSION_DISCONNECTED) {
         Session::s_pInstance->SetDisconnectedByError();
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
 // 0x00439AF8
 nn::pia::common::ExecuteResult nn::pia::session::ModifyAttributeJob::CompleteProcess()
 {
-    m_pCallContext->SignalSuccess(nn::Result());
-    m_pCallContext = nullptr;
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
+    m_pCallContext = NULL;
     // the monitoring data counts the changes
     u8 count = common::g_SessionStateMonitoringContent.m_Unknown0x3CD;
     common::g_SessionStateMonitoringContent.m_Unknown0x3CD = count == 0xFF ? 1 : count + 1;
@@ -31,11 +31,11 @@ nn::pia::common::ExecuteResult nn::pia::session::ModifyAttributeJob::CompletePro
 // 0x00439B40
 void nn::pia::session::ModifyAttributeJob::Cleanup()
 {
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
         m_CallContext.SignalCancel();
@@ -73,19 +73,13 @@ nn::Result nn::pia::session::ModifyAttributeJob::Startup(nn::pia::common::CallCo
 }
 
 // 0x00439C60
-nn::pia::session::ModifyAttributeJob::ModifyAttributeJob() : m_pCallContext(nullptr), m_SessionId(0), m_Index(0), m_Value(0)
+nn::pia::session::ModifyAttributeJob::ModifyAttributeJob() : m_pCallContext(NULL), m_SessionId(0), m_Index(0), m_Value(0)
 {
 }
 
 // 0x00439CBC
 // 0x00439C94 (deleting dtor)
 nn::pia::session::ModifyAttributeJob::~ModifyAttributeJob()
-{
-    // empty (in the original too)
-}
-
-// 0x0073391C
-void nn::pia::session::ModifyAttributeJob::Trace(u64) const
 {
     // empty (in the original too)
 }

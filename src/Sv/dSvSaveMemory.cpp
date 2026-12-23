@@ -2,7 +2,7 @@
 #include "Bs/dBsTimeBelWindow.h"
 #include "Sv/dSvTownTune.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Other/dHeapInit.h"
 #include "Other/dSaveProcess.h"
@@ -154,7 +154,7 @@ SvGardenPlus* SvGetSaveMemory()
 
 namespace {
 // (inline) the garden data after the checks of the save I/O (GetGardenData, embedded here)
-DECOMP_ALWAYS_INLINE SvGardenData* GetGardenDataInline()
+inline SvGardenData* GetGardenDataInline()
 {
     IsSaveIoOnMainData();
     IsSaveIoOnWholeFile();
@@ -162,7 +162,7 @@ DECOMP_ALWAYS_INLINE SvGardenData* GetGardenDataInline()
 }
 
 // (inline) the default units of the indoor grounds are loaded into the stage heap
-DECOMP_ALWAYS_INLINE void AttachStageHeap()
+inline void AttachStageHeap()
 {
     sead::Heap* heap = HeapInit::s_pStageHeap;
     if (heap != NULL) {
@@ -278,7 +278,7 @@ void Func5CB7CC()
 
 namespace {
 // (inline) a new secure value, everything cleared
-DECOMP_ALWAYS_INLINE void ResetSaveData(SvGardenPlus* data)
+inline void ResetSaveData(SvGardenPlus* data)
 {
     sead::GlobalRandom* random = sead::GlobalRandom::s_pInstance;
     const u32 high = random->getU32();

@@ -8,7 +8,7 @@
 #include "netgame/dGameFunctions.h"
 #include "ssys/ma/ma_Math.h"
 #include "stage/stage_Extern.h"
-#include <cmath>
+#include <math.h>
 
 namespace {
 // SetNextTarget: the insect heads back home when it is farther than this many units from m_HomePosition

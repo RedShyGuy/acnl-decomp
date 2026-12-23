@@ -37,7 +37,7 @@ public:
     void updateMetaName_()
     {
         const char* icon;
-        if (mBind[1].setData == nullptr) {
+        if (mBind[1].setData == NULL) {
             icon = "ptcl_set.png";
         } else if (static_cast<s32>(mBind[1].setData->field_0x04) != mNumEmitter) {
             icon = "ptcl_set_bind_error.png";

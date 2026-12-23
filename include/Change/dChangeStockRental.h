@@ -34,7 +34,7 @@ public:
 
     ChangeStockRental(); // 0x002CD054 (name after the RTTI)
     // 0x002CD0BC (deleting dtor)
-    ~ChangeStockRental() override; // 0x002CD108 slot 0x00
+    ~ChangeStockRental(); // 0x002CD108 slot 0x00
 
     // the icon of a node index is drawn again / its parent pane
     void UpdateIcon(s32 index); // 0x002CCC48
@@ -44,12 +44,12 @@ public:
     // the item is put into the slot of a node index (false: it cannot be stored)
     bool SetItem(s32 index, const SvFgName* item); // 0x002CCFB0
     // (inline copies) the node index is one of the icons / the item of a node index
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsIconIndex(s32 index) const // 0x0071FA48
+    bool IsIconIndex(s32 index) const // 0x0071FA48
     {
         return m_FirstIconIndex <= index && index < m_FirstIconIndex + ICON_NUM;
     }
     // (inline copy) the item of a node index
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const SvFgName* GetItem(s32 index) const // 0x0071FA70
+    const SvFgName* GetItem(s32 index) const // 0x0071FA70
     {
         if (netgame::GetNetgameType() == netgame::TYPE_DREAM || stage::IsKind(stage::KIND_ISLAND, stage::GetCurrent())) {
             return Func2D5D3C(GetSlot(index));

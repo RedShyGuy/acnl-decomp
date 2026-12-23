@@ -12,8 +12,8 @@ public:
     BorrowingRaceBuilder(Field* field, sead::Random* random, TourData* tourData) : VillageBuilder(field, random, tourData)
     {
     }
-    ~BorrowingRaceBuilder() override;
-    void Setup24() override;
+    ~BorrowingRaceBuilder();
+    void Setup24();
 };
 ASSERT_SIZE(BorrowingRaceBuilder, 0x10);
 } // namespace isfactory

@@ -95,11 +95,11 @@ nn::pia::common::ExecuteResult nn::pia::session::KickoutManageJob::ClientFinaliz
     if (m_CallContext.GetState() != common::CallContext::STATE_CALL_IN_PROGRESS) {
         m_CallContext.SignalCancel();
     }
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
-            m_pCallContext->SignalSuccess(nn::Result());
+            m_pCallContext->SignalSuccess(nn::SuccessResult());
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     m_IsJoinCanceled = false;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
@@ -130,11 +130,11 @@ nn::pia::common::ExecuteResult nn::pia::session::KickoutManageJob::ClientWaitLea
 // 0x00438690 | fefates:bytes [tier B]
 bool nn::pia::session::KickoutManageJob::AssociateKickoutWith(nn::pia::common::CallContext* pCallContext)
 {
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         return false;
     }
     m_Reason = static_cast<KickoutReason>(0);
-    if (pCallContext != nullptr) {
+    if (pCallContext != NULL) {
         m_pCallContext = pCallContext;
         pCallContext->InitiateCall();
     }
@@ -181,11 +181,11 @@ void nn::pia::session::KickoutManageJob::Cleanup()
     if (m_CallContext.GetState() != common::CallContext::STATE_CALL_IN_PROGRESS) {
         m_CallContext.SignalCancel();
     }
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
-            m_pCallContext->SignalSuccess(nn::Result());
+            m_pCallContext->SignalSuccess(nn::SuccessResult());
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     m_IsJoinCanceled = false;
 }
@@ -201,19 +201,13 @@ bool nn::pia::session::KickoutManageJob::ClearEntries()
 
 // 0x00438950
 nn::pia::session::KickoutManageJob::KickoutManageJob()
-    : m_Reason(static_cast<KickoutReason>(0)), m_pCallContext(nullptr), m_IsJoinCanceled(false), m_Result(common::RESULT_NOT_SET)
+    : m_Reason(static_cast<KickoutReason>(0)), m_pCallContext(NULL), m_IsJoinCanceled(false), m_Result(common::RESULT_NOT_SET)
 {
 }
 
 // 0x004389B4
 // 0x0043898C (deleting dtor)
 nn::pia::session::KickoutManageJob::~KickoutManageJob()
-{
-    // empty (in the original too)
-}
-
-// 0x007338F8 slot 0x14
-void nn::pia::session::KickoutManageJob::Trace(unsigned long long) const
 {
     // empty (in the original too)
 }

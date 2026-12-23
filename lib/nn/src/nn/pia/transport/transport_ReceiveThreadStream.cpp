@@ -21,7 +21,7 @@ nn::Result nn::pia::transport::ReceiveThreadStream::Initialize(nn::pia::common::
     if (!common::IsValidPointer(pInput)) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (common::WatermarkManager::s_pInstance != nullptr) {
+    if (common::WatermarkManager::s_pInstance != NULL) {
         common::WatermarkManager::s_pInstance->GetWatermark(1)->SetName("ReceiveThreadStream buffer num");
     }
     nn::Result result = InitializeCore("Pia ReceiveThreadStream", priority, packetNum, latencyPacketNum, isDropEnabled, 1);
@@ -96,7 +96,7 @@ void nn::pia::transport::ReceiveThreadStream::SetMonitoringData()
 void nn::pia::transport::ReceiveThreadStream::Finalize()
 {
     FinalizeCore();
-    m_pInput = nullptr;
+    m_pInput = NULL;
 }
 
 // 0x00457F14 slot 0x00
@@ -106,7 +106,7 @@ void nn::pia::transport::ReceiveThreadStream::ResetMonitoringData()
 }
 
 // 0x00457F28 | fefates:callseq [tier C]
-nn::pia::transport::ReceiveThreadStream::ReceiveThreadStream() : m_pInput(nullptr), m_TotalSize(0)
+nn::pia::transport::ReceiveThreadStream::ReceiveThreadStream() : m_pInput(NULL), m_TotalSize(0)
 {
 }
 

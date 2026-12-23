@@ -5,24 +5,16 @@
 #include "nn/nex/nex_KerberosEncryption.h"
 #include "nn/nex/nex_TicketGrantingProtocolClient.h"
 #include "nn/nex/nex_TicketManager.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
-namespace {
-// the results of the login (the names are ours)
-const int RESULT_SUCCESS = qResult::SUCCESS;
-const int RESULT_INVALID_KEY = static_cast<int>(0x80030065);
-const int RESULT_INVALID_TICKET = static_cast<int>(0x8003006A);
-const int RESULT_CALL_FAILED = static_cast<int>(0x8001000D);
-const int RESULT_KEY_FAILED = static_cast<int>(0x80010001);
-} // namespace
-
 // 0x003C097C | fefates:callgraph [tier C]
 void nn::nex::JobTicketManagerLoginWithData::CompleteJob(nn::nex::CallContext::State state, nn::nex::qResult result)
 {
     SetToComplete();
     CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->SetStateImpl(state, result, true);
     }
 }
@@ -40,7 +32,7 @@ void nn::nex::JobTicketManagerLoginWithData::ValidateKey()
     if (m_pManager->m_pClient->m_pKerberos->Decrypt(m_Ticket, &ticket)) {
         CompleteJob(static_cast<CallContext::State>(m_ProtocolCallContext.m_State), qResult(RESULT_SUCCESS));
     } else {
-        *m_pResult = qResult(RESULT_INVALID_KEY);
+        *m_pResult = qResult(RESULT_INVALID_PASSWORD);
         CompleteJob(CallContext::STATE_SUCCESS, qResult(RESULT_INVALID_TICKET));
     }
 }
@@ -84,7 +76,7 @@ void nn::nex::JobTicketManagerLoginWithData::DeriveKey()
     } else {
         m_CallContext.m_Deadline = m_pManager->m_pClient->m_CallDeadline;
         if (!KerberosEncryption::CreateKey(&m_CallContext, *m_pPrincipalId, m_pPassword, &m_Key)) {
-            CompleteJob(CallContext::STATE_FAILURE, qResult(RESULT_KEY_FAILED));
+            CompleteJob(CallContext::STATE_FAILURE, qResult(RESULT_FAILURE));
             return;
         }
     }
@@ -100,7 +92,7 @@ void nn::nex::JobTicketManagerLoginWithData::DeriveKey()
 // 0x003C0E68 (deleting dtor)
 nn::nex::JobTicketManagerLoginWithData::~JobTicketManagerLoginWithData()
 {
-    if (m_pPassword != nullptr) {
+    if (m_pPassword != NULL) {
         MemoryManager::Free(reinterpret_cast<u32*>(m_pPassword) - 1);
     }
 }

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cstring>
+#include <string.h>
 
 #include "decomp.h"
 #include "field/dFieldTypes.h"
@@ -52,11 +52,11 @@ struct RandomPlacer {
     static u32 GetIndex(u32 x, u32 z) { return (x - UNIT_ORIGIN) / UNITS_PER_BLOCK + z * ROW_WORD_NUM - UNIT_ORIGIN * ROW_WORD_NUM; }
 
     // counts the set bits (count; the original calls it and Find out of line)
-    DECOMP_NOINLINE u32 UpdateCount(); // 0x002FBAE4
+    u32 UpdateCount(); // 0x002FBAE4
     // counts the set bits of one block (count; the block column 0..4 and row 0..3)
     u32 UpdateCount(s32 blockX, s32 blockZ); // 0x002FE160
     // the set bit with the number (0: the first), false if there are fewer
-    DECOMP_NOINLINE bool Find(Info& out, s32 number) const; // 0x002FDDAC
+    bool Find(Info& out, s32 number) const; // 0x002FDDAC
     // calls the function for random set bits until none is left (the function removes them)
     void DoRandom(Func func, RandomPlacerUsual* usual); // 0x002FBC74
     // the same for at most maxCount random set bits (the index of the turn in RandomPlacerUsual::currentIndex)

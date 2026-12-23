@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 
 #include "nw/gfx/gfx_ShaderBinaryInfo_SafeBuffer.h"
 

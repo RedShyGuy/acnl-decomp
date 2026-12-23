@@ -19,7 +19,7 @@ public:
 
     virtual ~ObjectThrowHole(); // 0x00596D54 slot 0x00
     // 0x00596D24 (deleting dtor)
-    s32 Execute() override; // 0x00596C58 slot 0x20
+    s32 Execute(); // 0x00596C58 slot 0x20
 
     f32 m_Scale;    // 0x140 grows to 1
     u8 m_Frame;     // 0x144 the frames of the flight that are left

@@ -22,7 +22,6 @@ const nn::boss::ResultCode CODE_NULL_FLAG = static_cast<nn::boss::ResultCode>(12
 const nn::boss::ResultCode CODE_INVALID_TASK_ID = static_cast<nn::boss::ResultCode>(26);
 const nn::boss::ResultCode CODE_INVALID_OPTION = static_cast<nn::boss::ResultCode>(27);
 // the results that are written out (module 62)
-const bit32 RESULT_UNKNOWN = 0xC960F84D;       // 77
 const bit32 RESULT_WAIT_TIMEOUT = 0xD840F829;  // 41
 const bit32 RESULT_MORE_IDS = 0xD840F845;      // 69: the list is full, more ids follow
 
@@ -69,7 +68,7 @@ nn::Result Initialize()
 nn::Result GetErrorCode(unsigned* pErrorCode, nn::boss::TaskResultCode resultCode)
 {
     if (pErrorCode == 0) {
-        return nn::Result(RESULT_UNKNOWN);
+        return nn::Result(detail::RESULT_UNKNOWN);
     }
     detail::Privileged* pPrivileged;
     if (detail::GetPrivilegedIpcInstance(pPrivileged).IsSuccess()) {

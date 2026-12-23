@@ -1,6 +1,6 @@
 #include "field/dStrcMap.h"
 
-#include <cstring>
+#include <string.h>
 
 // The maps of the units of the structures (the functions lie in another file 0x002E6018..0x002E6098, the two getters in
 // the shared area; names are ours).

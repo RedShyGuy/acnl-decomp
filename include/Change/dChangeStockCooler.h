@@ -28,9 +28,9 @@ public:
 
     ChangeStockCooler(); // 0x002CC5D8 (name after the RTTI)
     // 0x002CC694 (deleting dtor)
-    ~ChangeStockCooler() override; // 0x002CC6E4 slot 0x00
+    ~ChangeStockCooler(); // 0x002CC6E4 slot 0x00
     // the items of the current page
-    void UpdateList() override; // 0x002CC4EC slot 0x20
+    void UpdateList(); // 0x002CC4EC slot 0x20
     // the node index of the first empty slot of the current page (-1: none)
     virtual s32 GetEmptyIndex(); // 0x002CC188 slot 0x24
 
@@ -42,11 +42,11 @@ public:
     // the item is put into the slot of a node index (false: it cannot be stored)
     bool SetItem(s32 index, const SvFgName* item); // 0x002CC470
     // (inline copies) the node index is one of the icons / the item of a node index
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsIconIndex(s32 index) const // 0x0071F97C
+    bool IsIconIndex(s32 index) const // 0x0071F97C
     {
         return m_FirstIconIndex <= index && index < m_FirstIconIndex + ICON_NUM;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const SvFgName* GetItem(s32 index) // 0x0071F9A8
+    const SvFgName* GetItem(s32 index) // 0x0071F9A8
     {
         return Func720E88(g_PlayerWork.own.pPlayer->islandBox, GetSlot(index) + (m_Pages[m_Holder] - 1) * ICON_NUM);
     }

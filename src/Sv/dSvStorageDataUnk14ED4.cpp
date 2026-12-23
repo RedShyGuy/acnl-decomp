@@ -1,6 +1,6 @@
 #include "Sv/dSvShared.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Sv/dSvChecksum.h"
 

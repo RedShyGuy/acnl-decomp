@@ -31,11 +31,11 @@ public:
             }
         }
     }
-    ~RadioButtonEx() override; // 0x004FAFD4 slot 0x00
+    ~RadioButtonEx(); // 0x004FAFD4 slot 0x00
     // 0x004FAFA4 slot 0x04 (deleting dtor)
-    u32 GetKind() const override { return KIND_RADIO_BUTTON_EX; } // 0x00747584 slot 0x0C
-    void UpdatePressed() override; // 0x004FAE84 slot 0x2C
-    void UpdateDecided() override; // 0x004FAE54 slot 0x30
+    u32 GetKind() const { return KIND_RADIO_BUTTON_EX; } // 0x00747584 slot 0x0C
+    void UpdatePressed(); // 0x004FAE84 slot 0x2C
+    void UpdateDecided(); // 0x004FAE54 slot 0x30
 
     // the button is selected, the selected one of the group goes back to STATE_IDLE (see RadioButton::Select)
     void Select(bool playAnimation); // 0x004FAD4C

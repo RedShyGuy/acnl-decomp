@@ -6,7 +6,7 @@
 namespace nn {
 namespace ro {
 // the kinds of segments of a module (3dbrew "CRO0")
-enum SegmentType : u8
+enum SegmentType
 {
     SEGMENT_TYPE_CODE = 0,
     SEGMENT_TYPE_RODATA = 1,
@@ -71,7 +71,7 @@ public:
         return 0;
     }
 
-    DECOMP_NOIPA static void Enumerate(EnumerateCallback* callback); // 0x00129B18 (name is ours)
+    static void Enumerate(EnumerateCallback* callback); // 0x00129B18 (name is ours)
     nn::Result Unload(); // 0x0013B1B4 (name is ours)
     // the sizes for Load (cro: the module file)
     static nn::Result GetSizeInfo(SizeInfo* info, const void* cro); // 0x0034CC64 (name is ours)

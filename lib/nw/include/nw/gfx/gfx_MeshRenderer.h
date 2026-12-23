@@ -20,7 +20,7 @@ class MeshRenderer : public GfxObject
 {
 public:
     // (inline in Create)
-    explicit MeshRenderer(os::IAllocator* pAllocator) : GfxObject(pAllocator), m_pRenderContext(nullptr) {}
+    explicit MeshRenderer(os::IAllocator* pAllocator) : GfxObject(pAllocator), m_pRenderContext(NULL) {}
     virtual ~MeshRenderer();
 
     // the material, the vertex attributes and the shape of the mesh, then the attributes off again

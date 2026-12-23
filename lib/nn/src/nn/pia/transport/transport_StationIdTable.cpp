@@ -18,7 +18,7 @@ nn::Result nn::pia::transport::StationIdTable::Initialize(u32 entryNum)
     // a value initialized u64 array, so the nodes are 8 byte aligned
     u32 wordNum = (entryNum * sizeof(common::ObjList<Entry>::Node) + 7) / 8;
     u64* pBuffer = static_cast<u64*>(pead::AllocMemory(wordNum * 8, common::HeapManager::GetHeap()));
-    if (pBuffer != nullptr) {
+    if (pBuffer != NULL) {
         for (u32 i = 0; i < wordNum; i++) {
             ::new (&pBuffer[i]) u64();
         }
@@ -41,7 +41,7 @@ nn::Result nn::pia::transport::StationIdTable::Remove(nn::pia::StationIndex stat
 // 0x0044F370 (name is ours)
 nn::Result nn::pia::transport::StationIdTable::RemoveCore(Entry* pEntry)
 {
-    if (pEntry == nullptr) {
+    if (pEntry == NULL) {
         return common::RESULT_NOT_FOUND;
     }
     pEntry->m_StationId = GetStationIdOfIndex253();
@@ -90,15 +90,15 @@ void nn::pia::transport::StationIdTable::Finalize()
 {
     if (common::IsValidPointer(m_pBuffer)) {
         Clear();
-        if (m_pBuffer != nullptr) {
+        if (m_pBuffer != NULL) {
             pead::FreeMemory(m_pBuffer);
         }
-        m_pBuffer = nullptr;
+        m_pBuffer = NULL;
     }
 }
 
 // 0x0044F5A8 | fefates:bytes [tier B]
-nn::pia::transport::StationIdTable::StationIdTable() : m_pBuffer(nullptr)
+nn::pia::transport::StationIdTable::StationIdTable() : m_pBuffer(NULL)
 {
 }
 
@@ -112,7 +112,7 @@ nn::pia::transport::StationIdTable::~StationIdTable()
 s32 nn::pia::transport::StationIdTable::GetEntryNum() const
 {
     s32 num = 0;
-    for (common::ObjList<Entry>::Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
+    for (common::ObjList<Entry>::Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
         num++;
     }
     return num;
@@ -125,7 +125,7 @@ nn::Result nn::pia::transport::StationIdTable::Find(nn::pia::transport::StationI
         return common::RESULT_INVALID_ARGUMENT;
     }
     const Entry* pFound = FindCore(stationIndex);
-    if (pFound == nullptr) {
+    if (pFound == NULL) {
         return common::RESULT_NOT_FOUND;
     }
     *pEntry = *pFound;
@@ -139,7 +139,7 @@ nn::Result nn::pia::transport::StationIdTable::Find(nn::pia::transport::StationI
         return common::RESULT_INVALID_ARGUMENT;
     }
     const Entry* pFound = FindCore(stationId);
-    if (pFound == nullptr) {
+    if (pFound == NULL) {
         return common::RESULT_NOT_FOUND;
     }
     *pEntry = *pFound;
@@ -153,7 +153,7 @@ nn::Result nn::pia::transport::StationIdTable::Find(nn::pia::transport::StationI
         return common::RESULT_INVALID_ARGUMENT;
     }
     const Entry* pFound = FindCore(key);
-    if (pFound == nullptr) {
+    if (pFound == NULL) {
         return common::RESULT_NOT_FOUND;
     }
     *pEntry = *pFound;
@@ -163,34 +163,34 @@ nn::Result nn::pia::transport::StationIdTable::Find(nn::pia::transport::StationI
 // 0x00735074 | fefates:bytes-fuzzy [tier B]
 nn::pia::transport::StationIdTable::Entry* nn::pia::transport::StationIdTable::FindCore(nn::pia::StationIndex stationIndex) const
 {
-    for (common::ObjList<Entry>::Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationIndex == stationIndex) {
-            return &node->m_Value;
+    for (common::ObjList<Entry>::Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationIndex == stationIndex) {
+            return &*it;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x007350B0 | fefates:bytes [tier B]
 nn::pia::transport::StationIdTable::Entry* nn::pia::transport::StationIdTable::FindCore(nn::pia::StationId stationId) const
 {
-    for (common::ObjList<Entry>::Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            return &node->m_Value;
+    for (common::ObjList<Entry>::Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            return &*it;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x00735104 | fefates:bytes [tier B]
 nn::pia::transport::StationIdTable::Entry* nn::pia::transport::StationIdTable::FindCore(unsigned int key) const
 {
-    for (common::ObjList<Entry>::Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_Key == key) {
-            return &node->m_Value;
+    for (common::ObjList<Entry>::Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_Key == key) {
+            return &*it;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 } // namespace transport

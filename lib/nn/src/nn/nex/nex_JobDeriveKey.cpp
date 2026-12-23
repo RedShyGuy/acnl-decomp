@@ -3,6 +3,7 @@
 #include "nn/nex/nex_Core.h"
 #include "nn/nex/nex_KeyCache.h"
 #include "nn/nex/nex_Time.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
@@ -16,12 +17,11 @@ nn::nex::JobDeriveKey::~JobDeriveKey()
 // 0x0035CE64 slot 0x0C | fefates:callseq
 void nn::nex::JobDeriveKey::Execute()
 {
-    const int RESULT_SUCCESS = qResult::SUCCESS;
-    if (m_Iteration == 0 && m_pKeyCache != nullptr) {
+    if (m_Iteration == 0 && m_pKeyCache != NULL) {
         Key key;
         if (m_pKeyCache->RetrieveKey(m_Iterations, m_Password, &key)) {
             CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallId);
-            if (pContext != nullptr) {
+            if (pContext != NULL) {
                 *m_pKey = key;
                 pContext->SetStateImpl(CallContext::STATE_SUCCESS, qResult(RESULT_SUCCESS), true);
             }
@@ -36,7 +36,7 @@ void nn::nex::JobDeriveKey::Execute()
         m_pAlgorithm->ComputeChecksum(m_Data, &checksum);
         m_Data = checksum;
         m_Iteration++;
-        if (Time::ConvertDeadlineToTimeoutInline(m_DispatchDeadline) == 0) {
+        if (Time::ConvertDeadlineToTimeout(m_DispatchDeadline) == 0) {
             break;
         }
         if (m_Iteration % ITERATIONS_PER_RUN == 0) {
@@ -46,12 +46,12 @@ void nn::nex::JobDeriveKey::Execute()
     if (m_Iteration == m_Iterations) {
         Key key(m_Data.m_pData + m_Data.m_HeaderSize, m_Data.m_ContentSize);
         CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallId);
-        if (pContext != nullptr) {
+        if (pContext != NULL) {
             *m_pKey = key;
             pContext->SetStateImpl(CallContext::STATE_SUCCESS, qResult(RESULT_SUCCESS), true);
         }
         SetState(STATE_COMPLETED);
-        if (m_pKeyCache != nullptr) {
+        if (m_pKeyCache != NULL) {
             m_pKeyCache->AddKey(m_Iterations, m_Password, key);
         }
     } else {

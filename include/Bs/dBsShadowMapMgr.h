@@ -72,10 +72,10 @@ public:
     BsShadowMapMgr(); // 0x00266274
     virtual ~BsShadowMapMgr(); // 0x002662E8 slot 0x00
     // 0x002662BC slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x00264CEC slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0026551C slot 0x18
-    oml::framework::Result Calc() override; // 0x00264EF0 slot 0x24
-    oml::framework::Result Draw() override; // 0x00264CD4 slot 0x30
+    oml::framework::Result Initialize(); // 0x00264CEC slot 0x0C
+    oml::framework::Result Finalize(); // 0x0026551C slot 0x18
+    oml::framework::Result Calc(); // 0x00264EF0 slot 0x24
+    oml::framework::Result Draw(); // 0x00264CD4 slot 0x30
 
     // the render context for the shadow pass / back to normal
     void BeginDraw(nw::gfx::RenderContext* context); // 0x00264C54

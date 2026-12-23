@@ -7,7 +7,7 @@ namespace internal {
 const char* nw::snd::internal::SoundArchiveFile::FileInfo::GetExternalFileInfo() const
 {
     if (fileLocation.typeId == 0 || fileLocation.typeId != TYPE_EXTERNAL_FILE_INFO) {
-        return nullptr;
+        return NULL;
     }
     return static_cast<const char*>(GetReferedPointer(this, fileLocation));
 }
@@ -29,7 +29,7 @@ nw::snd::internal::SoundArchiveFile::FileInfo::FileLocationType nw::snd::interna
 const nw::snd::internal::BinaryReferenceWithSize* nw::snd::internal::SoundArchiveFile::FileInfo::GetInternalFileInfo() const
 {
     if (fileLocation.typeId == 0 || fileLocation.typeId != TYPE_INTERNAL_FILE_INFO) {
-        return nullptr;
+        return NULL;
     }
     return static_cast<const BinaryReferenceWithSize*>(GetReferedPointer(this, fileLocation));
 }

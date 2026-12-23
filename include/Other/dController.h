@@ -13,7 +13,7 @@ class Controller
 {
 public:
     // the buttons (libgarden)
-    enum Pad : u32
+    enum Pad
     {
         A = 1 << 0,
         B = 1 << 1,

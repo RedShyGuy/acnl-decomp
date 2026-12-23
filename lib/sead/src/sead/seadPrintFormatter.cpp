@@ -2,13 +2,13 @@
 #include "sead/seadPrintOutput.h"
 #include "sead/seadFixedSafeString.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace sead {
 // 0x00545438 (name is ours)
 void sead::PrintFormatter::outString_(const char* mark, PrintOutput* output, const char* str, s32 length)
 {
-    if (mark == nullptr || mark[1] == 's') {
+    if (mark == NULL || mark[1] == 's') {
         if (length == -1) {
             length = std::strlen(str);
         }
@@ -24,7 +24,7 @@ void sead::PrintFormatter::outString_(const char* mark, PrintOutput* output, con
 bool sead::PrintFormatter::proceedToFormatMark_(char* mark)
 {
     mark[0] = '\0';
-    if (mFormat == nullptr) {
+    if (mFormat == NULL) {
         return false;
     }
     if (mIsPlain) {
@@ -105,7 +105,7 @@ bool sead::PrintFormatter::proceedToFormatMark_(char* mark)
 // 0x00545A00 | nintendogs:bytes [tier B]
 void sead::PrintFormatter::flush()
 {
-    if (mFormat == nullptr) {
+    if (mFormat == NULL) {
         return;
     }
     mIsPlain = false;
@@ -125,13 +125,13 @@ void sead::PrintFormatter::out(const SafeStringBase<char>& str, const char* mark
 // 0x00545AD4 (name is ours)
 sead::PrintFormatter& sead::PrintFormatter::append(const char* str)
 {
-    if (mFormat == nullptr) {
+    if (mFormat == NULL) {
         mFormat = str;
         mFormatLength = std::strlen(str);
     } else {
         char mark[MARK_LENGTH_MAX];
         if (proceedToFormatMark_(mark)) {
-            outString_(mark[0] != '\0' ? mark : nullptr, mOutput, str, -1);
+            outString_(mark[0] != '\0' ? mark : NULL, mOutput, str, -1);
         }
     }
     return *this;
@@ -142,7 +142,7 @@ void sead::PrintFormatter::out(const T& value, const char* mark, PrintOutput* ou
 {
     FixedSafeString<32> buffer;
     s32 length;
-    if (mark != nullptr) {
+    if (mark != NULL) {
         length = buffer.format(mark, value);
     } else {
         // the default mark by the signedness of T

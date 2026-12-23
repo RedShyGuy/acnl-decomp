@@ -25,6 +25,17 @@ public:
     void Lock(); // 0x0013073C | nintendogs:callgraph [tier A]
     bool TryLock(); // 0x0034B81C | nintendogs:callgraph [tier A]
 
+    // holds the lock for the lifetime of the object
+    class ScopedLock
+    {
+    public:
+        explicit ScopedLock(SimpleLock& lock) : mLock(lock) { mLock.Lock(); }
+        ~ScopedLock() { mLock.Unlock(); }
+
+    private:
+        SimpleLock& mLock;
+    };
+
 private:
     void LockImpl(); // 0x00130764 | fefates:bytes [tier B]
 

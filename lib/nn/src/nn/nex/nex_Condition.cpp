@@ -22,7 +22,7 @@ nn::nex::Condition::~Condition()
         }
         count = m_WaiterCount;
     }
-    MemoryManager::FreeInline(m_pEvent);
+    MemoryManager::Free(m_pEvent);
 }
 
 } // namespace nex

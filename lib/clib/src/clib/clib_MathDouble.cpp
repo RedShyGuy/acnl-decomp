@@ -52,7 +52,7 @@ u32 __fp_status(u32 mask, u32 flags)
 }
 
 // 0x007A7408 (name is ours)
-DECOMP_NOINLINE __attribute__((pcs("aapcs"))) f64 __softfp_frexp(f64 x, int* exponent)
+__attribute__((pcs("aapcs"))) f64 __softfp_frexp(f64 x, int* exponent)
 {
     DoubleWords bits;
     bits.value = x;

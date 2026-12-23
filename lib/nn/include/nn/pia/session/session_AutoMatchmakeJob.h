@@ -26,9 +26,13 @@ public:
     AutoMatchmakeJob(); // 0x00437C24
     virtual ~AutoMatchmakeJob(); // 0x00437CCC slot 0x00
     // 0x00437C9C slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007338F0 slot 0x14
+    // 0x007338F0 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual void Cleanup(); // 0x004378B0 slot 0x18
-    virtual u8 GetPhase() const; // 0x007338E8 slot 0x1C
+    virtual u8 GetPhase() const { return m_Phase; } // 0x007338E8 slot 0x1C
     // the owner of a session changed (Session::UpdateSessionOwner)
     virtual void vf_0x20(u32 sessionId, u32 principalId); // 0x00437768 slot 0x20
     // (Session::OnUnknownNotification)

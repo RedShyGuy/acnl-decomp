@@ -7,7 +7,7 @@ namespace math {
 // How a projection matrix is turned for a side of the LCD (the type name is from the binary; the
 // values and their names are ours): 0 and 4 keep it, 1 turns by 90 degrees (row 0 becomes row
 // 1, row 1 the negated row 0), 2 by 180 degrees, 3 by 270 degrees
-enum PivotDirection : u8 {
+enum PivotDirection {
     PIVOT_DIRECTION_0,
     PIVOT_DIRECTION_1,
     PIVOT_DIRECTION_2,
@@ -22,7 +22,6 @@ public:
     // the copy with MTX44CopyAsm (as ARMCC copy-constructs matrices; defined in math_ARMv6.h); the
     // assignment copies the elements
     MTX44(const MTX44& other);
-    MTX44& operator=(const MTX44& other) = default;
     MTX44(f32 m00, f32 m01, f32 m02, f32 m03, f32 m10, f32 m11, f32 m12, f32 m13, f32 m20, f32 m21, f32 m22, f32 m23,
           f32 m30, f32 m31, f32 m32, f32 m33)
     {

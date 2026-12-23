@@ -42,9 +42,9 @@
 #include "Other/dProcMgr.h"
 #include "Human/dHumanFaceAnimControl.h"
 #include "Npc/dNpcModelBase.h"
-#include <cfloat>
-#include <cmath>
-#include <cstring>
+#include <float.h>
+#include <math.h>
+#include <string.h>
 
 // the animations of a NPC before its derived class sets them (wait, slow, middle, fast)
 // 0x008409D4
@@ -117,7 +117,7 @@ inline const ResUserData* FindUserData(const nw::gfx::res::ResSceneObject& objec
 }
 
 // the record gets the position, the angle and the stage of npc
-DECOMP_ALWAYS_INLINE void WriteNetRecord(NpcNetPacketMgr::Record* record, const AcNpc* npc)
+inline void WriteNetRecord(NpcNetPacketMgr::Record* record, const AcNpc* npc)
 {
     const u32 x = static_cast<u32>(npc->m_Position.x);
     const u32 z = static_cast<u32>(npc->m_Position.z);
@@ -130,7 +130,7 @@ DECOMP_ALWAYS_INLINE void WriteNetRecord(NpcNetPacketMgr::Record* record, const 
 }
 
 // the record of index (NULL: none)
-DECOMP_ALWAYS_INLINE NpcNetPacketMgr::Record* GetNetRecord(NpcNetPacketMgr* mgr, u8 index)
+inline NpcNetPacketMgr::Record* GetNetRecord(NpcNetPacketMgr* mgr, u8 index)
 {
     if (index < NpcNetPacketMgr::RECORD_NUM && mgr != NULL) {
         return &mgr->m_Records[index];
@@ -140,7 +140,7 @@ DECOMP_ALWAYS_INLINE NpcNetPacketMgr::Record* GetNetRecord(NpcNetPacketMgr* mgr,
 
 // the unit x, z is no candidate of search
 template <typename T>
-DECOMP_ALWAYS_INLINE void RemoveCandidate(T* search, s32 x, s32 z)
+inline void RemoveCandidate(T* search, s32 x, s32 z)
 {
     RoadSearchPos pos;
     pos.x = x;
@@ -2215,7 +2215,7 @@ bool NpcViewBox::IsOutsideOfPlayers(u8 player, const Actor* actor) const
 
 namespace {
 // position is outside of the box around center
-DECOMP_ALWAYS_INLINE bool IsOutsideAt(const NpcViewBox* box, const nn::math::VEC3* center,
+inline bool IsOutsideAt(const NpcViewBox* box, const nn::math::VEC3* center,
                                       const nn::math::VEC3_* position)
 {
     return position->x <= center->x + box->m_Min.x || center->x + box->m_Max.x <= position->x ||

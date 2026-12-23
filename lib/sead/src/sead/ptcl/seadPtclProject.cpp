@@ -12,7 +12,7 @@ sead::ptcl::PtclProject::PtclProject(Heap* heap, PtclSystem* system, PtclEditor*
     mEditor = editor;
     mResId = resId;
     for (s32 i = 0; i < NUM_EMITTER_SET_MAX; i++) {
-        mEmitterSets[i] = nullptr;
+        mEmitterSets[i] = NULL;
     }
 }
 
@@ -21,9 +21,9 @@ sead::ptcl::PtclProject::PtclProject(Heap* heap, PtclSystem* system, PtclEditor*
 sead::ptcl::PtclProject::~PtclProject()
 {
     for (s32 i = 0; i < NUM_EMITTER_SET_MAX; i++) {
-        if (mEmitterSets[i] != nullptr) {
+        if (mEmitterSets[i] != NULL) {
             delete mEmitterSets[i];
-            mEmitterSets[i] = nullptr;
+            mEmitterSets[i] = NULL;
         }
     }
 }
@@ -33,10 +33,10 @@ void sead::ptcl::PtclProject::removeEmitterSet(PtclProjectEmitterSet* set)
 {
     for (s32 i = 0; i < NUM_EMITTER_SET_MAX; i++) {
         if (mEmitterSets[i] == set) {
-            if (mEmitterSets[i] != nullptr) {
+            if (mEmitterSets[i] != NULL) {
                 delete mEmitterSets[i];
             }
-            mEmitterSets[i] = nullptr;
+            mEmitterSets[i] = NULL;
         }
     }
 }

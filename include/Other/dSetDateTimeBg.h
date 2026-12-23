@@ -23,7 +23,7 @@ class SetDateTimeBg : public ::state::Mode<SetDateTimeBg>
 public:
     // (inline in the constructor of BsMenuSetupTime)
     SetDateTimeBg() {}
-    ~SetDateTimeBg() override; // 0x00244F88
+    ~SetDateTimeBg(); // 0x00244F88
 
     void Initialize(ssys::ma::lyt::ArcResAccReader* reader); // 0x00244E3C
 

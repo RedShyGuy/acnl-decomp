@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cstring>
+#include <string.h>
 
 #include "decomp.h"
 #include "Bank/dBankTableBase.h"
@@ -33,12 +33,12 @@ class BankTable : public BankTableBase
 public:
     BankTable() { std::memset(m_BankBits, 0, sizeof(m_BankBits)); }
 
-    virtual bool Release(u32 index) override; // slot 0x00
-    virtual bool IsValid(u32 index) override; // slot 0x04
-    virtual bool CheckBit(u32 index) override; // slot 0x08
-    virtual void SetBit(u32 index) override; // slot 0x0C
-    virtual void ClearBit(u32 index) override; // slot 0x10
-    virtual void ResetBit() override; // slot 0x14
+    virtual bool Release(u32 index); // slot 0x00
+    virtual bool IsValid(u32 index); // slot 0x04
+    virtual bool CheckBit(u32 index); // slot 0x08
+    virtual void SetBit(u32 index); // slot 0x0C
+    virtual void ClearBit(u32 index); // slot 0x10
+    virtual void ResetBit(); // slot 0x14
     virtual ~BankTable(); // slot 0x18
 
     // (inline; BsPlayerMgr::BankTables) num of the banks with heaps in heap (named name; false: fewer than num or a
@@ -65,7 +65,7 @@ public:
     // (name is ours) the heaps of all banks are destroyed, also of handed-out ones (always true); ARMCC keeps copies
     // for some instances (explicit specializations below)
     bool FinalizeBanks() { return FinalizeBanksImpl(); }
-    DECOMP_ALWAYS_INLINE bool FinalizeBanksImpl()
+    inline bool FinalizeBanksImpl()
     {
         u32 index = 0;
         for (T* bank = m_Banks; bank < m_Banks + m_Size; bank++, index++) {

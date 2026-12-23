@@ -14,6 +14,6 @@ class IDelegateR
 {
 public:
     virtual T0 invoke() = 0;
-    virtual IDelegateR* clone(Heap*) const { return nullptr; }
+    virtual IDelegateR* clone(Heap*) const { return NULL; }
 };
 } // namespace sead

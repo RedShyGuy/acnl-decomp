@@ -22,7 +22,7 @@ class NATRelayInterface;
 class JobDetectNATType : public ::nn::nex::StepSequenceJob
 {
 public:
-    enum Mode : u8
+    enum Mode
     {
         MODE_PROPERTIES = 1,
         MODE_TESTS = 2,
@@ -60,14 +60,14 @@ public:
     // the result goes to the call (MODE_TESTS may run a second time)
     void Finish(); // 0x0038A95C
     // MODE_PROPERTIES: the NAT properties of the root transport from the replies
-    DECOMP_NOINLINE bool UpdateNATProperties(); // 0x0038A7AC
+    bool UpdateNATProperties(); // 0x0038A7AC
 
     // MODE_TESTS: the test of the state m_TestState with m_Target
     void StartTests(); // 0x0038B62C
     void SendTestRequest(); // 0x0038B0B0
     void WaitForTestReply(); // 0x0038AFFC
-    DECOMP_NOINLINE void ProcessTestReply(const nn::nex::NATCheckMessage& reply); // 0x00389F90
-    DECOMP_NOINLINE void ProcessTestTimeout(); // 0x0038A2F8
+    void ProcessTestReply(const nn::nex::NATCheckMessage& reply); // 0x00389F90
+    void ProcessTestTimeout(); // 0x0038A2F8
     // the filtering tests (the reply from another port / another address)
     void StartFilteringTestPort(); // 0x0038B6D8
     void StartFilteringTestAddress(); // 0x0038B724
@@ -131,11 +131,3 @@ extern const wchar_t* g_NATTypeNames[4];
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// (out of line in the original; nex_JobDetectNATType.cpp)
-template <>
-DECOMP_NOINLINE void list<nn::nex::JobDetectNATType::Request, nn::nex::MemAllocator<nn::nex::JobDetectNATType::Request> >::push_back(const nn::nex::JobDetectNATType::Request& value);
-
-template <>
-DECOMP_NOINLINE void list<nn::nex::InetAddress, nn::nex::MemAllocator<nn::nex::InetAddress> >::remove(const nn::nex::InetAddress& value);
-} // namespace std

@@ -3,6 +3,7 @@
 #include "decomp.h"
 #include "nn/Result.h"
 #include "nn/friends/CTR/friends_Types.h"
+#include "nn/os/os_CriticalSection.h"
 
 namespace nn {
 namespace os {
@@ -14,13 +15,16 @@ namespace nn {
 namespace friends {
 namespace CTR {
 namespace detail {
+// protects the sessions and the counter of Initialize
+extern nn::os::CriticalSection s_Lock;
+
 // counted: the session is made by the first call and closed by the last Finalize
 nn::Result Initialize(); // 0x00125524 | fefates:bytes [tier B]
 nn::Result Finalize(); // 0x001374C8 | fefates:bytes [tier B]
 // (symbols.json names 0x0048A9E0 nn::ac::CTR::IsInitialized; it is this one, after its globals)
 bool IsInitialized(); // 0x0048A9E0 (name is ours)
 // the session of frd:a (never opened by ACNL)
-DECOMP_NOINLINE bool IsInitializedAdmin(); // 0x0012BDAC | fefates:callgraph [tier C]
+bool IsInitializedAdmin(); // 0x0012BDAC | fefates:callgraph [tier C]
 
 // the notifications that frd:u reports (bits of the notification types)
 nn::Result SetNotificationMask(bit32 mask); // 0x00125740 (name after 3dbrew)

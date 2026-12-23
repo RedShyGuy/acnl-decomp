@@ -83,7 +83,7 @@ public:
     void SetSelectedRow(s32 row, bool isSelected); // 0x002242A8
     // the page buttons (true when one was pressed)
     bool ProcessPageButtons(); // 0x002244C0
-    DECOMP_NOINLINE void UpdatePageArrows(); // 0x002243F4
+    void UpdatePageArrows(); // 0x002243F4
 
     // the list pane
     void SetOffset(const nn::math::VEC2& offset); // 0x00224A60
@@ -95,7 +95,7 @@ public:
 
     // the animations
     void SetAnimFrame(u32 index, f32 frame); // 0x00224FD8
-    DECOMP_NOINLINE void SetAnimFrameOnce(u32 index, f32 frame); // 0x00225038
+    void SetAnimFrameOnce(u32 index, f32 frame); // 0x00225038
     void UnbindAnim(u32 index); // 0x00223D34
     // the list is in (the in animation at its end) and its arrow hidden
     void SetListInDone(); // 0x00224F0C

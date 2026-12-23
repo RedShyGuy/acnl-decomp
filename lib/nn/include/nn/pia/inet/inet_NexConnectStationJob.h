@@ -29,7 +29,11 @@ public:
     NexConnectStationJob(); // 0x004012E4 | fefates:bytes [tier B]
     virtual ~NexConnectStationJob(); // 0x00401380 slot 0x00
     // 0x00401338 slot 0x04 | fefates:bytes (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x0072F174 slot 0x14
+    // 0x0072F174 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual nn::Result StartupImpl(nn::pia::common::CallContext* pCallContext, nn::pia::transport::Station* pStation,
                                    const nn::pia::transport::StationConnectionInfo& info, bool isInverseConnection); // 0x004001F0 slot 0x18
     virtual void CleanupImpl(); // 0x00400140 slot 0x1C | fefates:callseq

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "byteswap.h"
 #include "nn/nex/nex_qList.h"
 #include "nn/nex/nex_InetAddress.h"
 #include "nn/nex/nex_RootObject.h"
@@ -8,38 +9,8 @@
 #include "nn/nex/nex_qMap.h"
 #include "nn/nex/nex_qResult.h"
 
-namespace __rw {
-// (the original calls these instances out of line; defined in nex_StationURL.cpp)
-template <>
-DECOMP_NOINLINE __rb_tree<nn::nex::String, std::pair<const nn::nex::String, nn::nex::String>, __select1st<std::pair<const nn::nex::String, nn::nex::String>, nn::nex::String>,
-                          std::less<nn::nex::String>, nn::nex::MemAllocator<std::pair<const nn::nex::String, nn::nex::String> > >::iterator
-__rb_tree<nn::nex::String, std::pair<const nn::nex::String, nn::nex::String>, __select1st<std::pair<const nn::nex::String, nn::nex::String>, nn::nex::String>,
-          std::less<nn::nex::String>, nn::nex::MemAllocator<std::pair<const nn::nex::String, nn::nex::String> > >::erase(iterator first, iterator last);
-template <>
-DECOMP_NOINLINE __rb_tree<nn::nex::String, std::pair<const nn::nex::String, u32>, __select1st<std::pair<const nn::nex::String, u32>, nn::nex::String>,
-                          std::less<nn::nex::String>, nn::nex::MemAllocator<std::pair<const nn::nex::String, u32> > >::iterator
-__rb_tree<nn::nex::String, std::pair<const nn::nex::String, u32>, __select1st<std::pair<const nn::nex::String, u32>, nn::nex::String>,
-          std::less<nn::nex::String>, nn::nex::MemAllocator<std::pair<const nn::nex::String, u32> > >::erase(iterator first, iterator last);
-} // namespace __rw
-
-namespace std {
-template <>
-DECOMP_NOINLINE nn::nex::String& map<nn::nex::String, nn::nex::String, less<nn::nex::String>, nn::nex::MemAllocator<pair<const nn::nex::String, nn::nex::String> > >::operator[](const nn::nex::String& key);
-template <>
-inline u32& map<nn::nex::String, u32, less<nn::nex::String>, nn::nex::MemAllocator<pair<const nn::nex::String, u32> > >::operator[](const nn::nex::String& key)
-{
-    return IndexInline(key);
-}
-} // namespace std
-
 namespace nn {
 namespace nex {
-// (out of line in the original; nex_StationURL.cpp)
-template <>
-DECOMP_NOINLINE qMap<String, String>::qMap();
-template <>
-DECOMP_NOINLINE qMap<String, u32>::qMap();
-
 // The address of a station as text, e.g. "prudp:/address=1.2.3.4;port=1234;sid=15#Rsa=..." (the
 // parameters behind '#' are the extended ones). The text and the parsed form are kept and made
 // from each other on demand: numeric parameters are in m_Params, the others in m_StringParams
@@ -50,13 +21,40 @@ DECOMP_NOINLINE qMap<String, u32>::qMap();
 class StationURL : public ::nn::nex::RootObject
 {
 public:
-    enum URLType : u8
+    // the bits of the parameter "type"
+    static const u32 TYPE_BEHIND_NAT = 1;
+    static const u32 TYPE_PUBLIC = 2;
+
+    enum URLType
     {
         URL_TYPE_UNKNOWN = 0,
         URL_TYPE_PRUDP = 1,
         URL_TYPE_PRUDPS = 2,
         URL_TYPE_UDP = 3
     };
+    // the keys of the parameters (names are ours; constant arrays in the original, not literals)
+    static const wchar_t KEY_ADDRESS[];
+    static const wchar_t KEY_PORT[];
+    static const wchar_t KEY_STREAM_TYPE[];
+    static const wchar_t KEY_STREAM_ID[];
+    static const wchar_t KEY_TYPE[];
+    static const wchar_t KEY_PRINCIPAL_ID[];
+    static const wchar_t KEY_CONNECTION_ID[];
+    static const wchar_t KEY_RV_CONNECTION_ID[];
+    static const wchar_t KEY_NAT_MAPPING[];
+    static const wchar_t KEY_NAT_FILTERING[];
+    static const wchar_t KEY_UPNP_SUPPORT[];
+    static const wchar_t KEY_NAT_PMP_SUPPORT[];
+    static const wchar_t KEY_PROBE_REQUEST_INITIATION[];
+    static const wchar_t KEY_PROBE_REQUEST_ID[];
+    static const wchar_t KEY_RELAY[];
+    static const wchar_t KEY_RELAY_ADDRESS[];
+    static const wchar_t KEY_RELAY_PORT[];
+    static const wchar_t KEY_RELAY_SERVER_ADDRESS[];
+    static const wchar_t KEY_RELAY_SERVER_PORT[];
+    static const wchar_t KEY_PLATFORM_TYPE[];
+    static const wchar_t KEY_FAST_PROBE_RESPONSE[];
+    static const wchar_t KEY_NODE_ID[];
     // the size of the text that Format makes (characters)
     static const u32 URL_LENGTH = 1024;
 
@@ -83,7 +81,7 @@ public:
     void Parse(); // 0x00355C54 | mk7dlp:callgraph [tier A]
     // makes the text from the parsed form
     void Format(); // 0x00355E38 | mk7dlp:callgraph [tier A]
-    DECOMP_NOINLINE void SetURL(const wchar_t* pURL); // 0x00356344 | mk7dlp:callgraph [tier A]
+    void SetURL(const wchar_t* pURL); // 0x00356344 | mk7dlp:callgraph [tier A]
     void SetConnectionID(unsigned int id); // 0x00355834 | fefates:callgraph [tier C]
     // (names are ours, after the getters and the keys; they call SetParamValue)
     void SetStreamID(unsigned int id); // 0x003554E4
@@ -108,41 +106,14 @@ public:
     u8 GetNATMapping() const; // 0x00729C6C | fefates:callgraph [tier C]
     // the numeric parameter (defaultValue if there is none; the key is a wchar_t* in this build)
     u32 GetParamValue(const wchar_t* pKey, unsigned int defaultValue) const; // 0x00729C88 | mk7dlp:callseq [tier A]
-    u16 GetPortNumber() const; // 0x00729DF0 | mk7dlp:callseq-callee [tier A]
-    // (inline where the original inlines GetPortNumber)
-    u16 GetPortNumberInline() const
-    {
-        if (!m_IsParsed) {
-            const_cast<StationURL*>(this)->Parse();
-        }
-        return __builtin_bswap16(m_pAddress->m_SockAddr.m_Port);
-    }
-    // (inline where the original inlines GetInetAddress)
-    const InetAddress* GetInetAddressInline() const
-    {
-        if (!m_IsParsed) {
-            const_cast<StationURL*>(this)->Parse();
-        }
-        return m_pAddress;
-    }
-    // (inline where the original inlines SetURLType)
-    void SetURLTypeInline(URLType type)
-    {
-        if (!m_IsParsed) {
-            Parse();
-        }
-        m_URLType = type;
-        m_IsFormatted = false;
-    }
-    // (inline where the original inlines SetPortNumber)
-    void SetPortNumberInline(unsigned short port)
+    // 0x00729DF0 | mk7dlp:callseq-callee [tier A]
+    u16 GetPortNumber() const
     {
         ValidateData();
-        m_pAddress->m_SockAddr.m_Port = __builtin_bswap16(port);
-        m_IsFormatted = false;
+        return ByteSwap16(m_pAddress->m_SockAddr.m_Port);
     }
     // (inline) the address of the URL (a dotted address or a host name)
-    void SetAddressInline(const wchar_t* pAddress)
+    void SetAddress(const wchar_t* pAddress)
     {
         ValidateData();
         m_IsFormatted = false;
@@ -176,34 +147,6 @@ ASSERT_OFFSET(StationURL, m_ExtendedParams, 0x44);
 ASSERT_OFFSET(StationURL, m_pURL, 0x60);
 ASSERT_SIZE(StationURL, 0x68);
 
-// (out of line in the original; nex_StationURL.cpp)
-template <>
-DECOMP_NOINLINE qList<StationURL>::qList();
-template <>
-DECOMP_NOINLINE qList<StationURL>::qList(const qList<StationURL>& other);
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// (out of line in the original; nex_StationURL.cpp)
-template <>
-u32 map<nn::nex::String, nn::nex::String>::erase(const nn::nex::String& key);
-} // namespace std
-
-namespace std {
-template <>
-DECOMP_NOINLINE list<nn::nex::StationURL, nn::nex::MemAllocator<nn::nex::StationURL> >::~list();
-
-// 0x0082F0F0
-template <>
-DECOMP_NOINLINE list<nn::nex::StationURL, nn::nex::MemAllocator<nn::nex::StationURL> >& list<nn::nex::StationURL, nn::nex::MemAllocator<nn::nex::StationURL> >::operator=(const list<nn::nex::StationURL, nn::nex::MemAllocator<nn::nex::StationURL> >& other);
-
-template <>
-DECOMP_NOINLINE void list<nn::nex::StationURL, nn::nex::MemAllocator<nn::nex::StationURL> >::AddBuffer(bool isFirst);
-
-template <>
-DECOMP_NOINLINE void list<nn::nex::StationURL, nn::nex::MemAllocator<nn::nex::StationURL> >::push_back(const nn::nex::StationURL& value);
-
-template <>
-DECOMP_NOINLINE void list<nn::nex::StationURL, nn::nex::MemAllocator<nn::nex::StationURL> >::clear();
-} // namespace std

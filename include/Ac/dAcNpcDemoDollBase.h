@@ -22,7 +22,7 @@ public:
         NpcDemoDollTalkRecept* pRecept;                       // 0x8 (NULL: none)
     };
     // m_SequenceStep
-    enum SequenceStep : u16
+    enum SequenceStep
     {
         SEQUENCE_STEP_WAIT = 0, // the talk starts after the fade
         SEQUENCE_STEP_TALK = 1,
@@ -35,10 +35,10 @@ public:
     virtual ~AcNpcDemoDollBase(); // 0x002C52D8 slot 0x00
     // 0x002C52C8 slot 0x04 (deleting dtor)
     virtual oml::framework::Result Calc(); // 0x002C5204 slot 0x24
-    bool StartInitialize() override; // 0x0010B92D slot 0x78
-    oml::framework::Result UpdateInitialize() override; // 0x0010B8D9 slot 0x7C
-    bool EndInitialize() override; // 0x0010B869 slot 0x80
-    oml::framework::Result UpdateFinalize() override; // 0x0010B965 slot 0x88
+    bool StartInitialize(); // 0x0010B92D slot 0x78
+    oml::framework::Result UpdateInitialize(); // 0x0010B8D9 slot 0x7C
+    bool EndInitialize(); // 0x0010B869 slot 0x80
+    oml::framework::Result UpdateFinalize(); // 0x0010B965 slot 0x88
     virtual void* vf_0x10C(); // 0x002C51A8 slot 0x10C
     virtual void* vf_0x110(); // 0x0071F900 slot 0x110
     virtual void vf_0x120(); // 0x002C5068 slot 0x120
@@ -51,7 +51,7 @@ public:
     // after the NPCs of the stage are created: the sequence learns their list (not in the amiibo camera)
     static void OnNpcsCreated(); // 0x002C51B0
     // the talk of the sequence starts and ends
-    DECOMP_NOINLINE void UpdateSequence(); // 0x002C50B4
+    void UpdateSequence(); // 0x002C50B4
 
     static Sequence s_Sequence;
 

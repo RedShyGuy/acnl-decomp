@@ -23,7 +23,7 @@
 namespace script {
 namespace {
 // (inline) the texts of the parameters of a tag: per text the size in bytes and the text
-DECOMP_ALWAYS_INLINE void ReadTexts(const u8* param, TextPtr* texts, u16* lengths, u32 num)
+inline void ReadTexts(const u8* param, TextPtr* texts, u16* lengths, u32 num)
 {
     for (u32 i = 0; i < num; i++) {
         u16 size;
@@ -36,7 +36,7 @@ DECOMP_ALWAYS_INLINE void ReadTexts(const u8* param, TextPtr* texts, u16* length
 }
 
 // (inline) the form of the gender of a word (1: the first, 2: the second, 3: the third form; else -1)
-DECOMP_ALWAYS_INLINE s32 GetGenderForm(const IWord* word, u32 num)
+inline s32 GetGenderForm(const IWord* word, u32 num)
 {
     const WordInfo* info = word->GetInfo();
     if (info == NULL) {

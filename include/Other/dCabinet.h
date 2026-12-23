@@ -28,10 +28,10 @@ public:
     // (inline in the derived constructors)
     Cabinet() : m_IsSetUp(false), m_FirstIconIndex(0) {}
     // 0x0060CCC0 (deleting dtor)
-    ~Cabinet() override; // 0x0060CD10 slot 0x00
+    ~Cabinet(); // 0x0060CD10 slot 0x00
 
     // the items of the current page
-    void UpdateList() override = 0; // slot 0x20
+    void UpdateList() = 0; // slot 0x20
     // the list and the icons (once; the icons get the node indices from firstIndex + 6)
     virtual bool Setup(s32 firstIndex, ssys::ma::lyt::ArcResAccReader* reader) = 0; // slot 0x24
     // the slot of a node index (-1: not an icon)

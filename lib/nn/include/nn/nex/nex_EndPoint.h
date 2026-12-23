@@ -48,7 +48,7 @@ struct FaultResultHolder
 class EndPoint : public ::nn::nex::EndPointInfoInterface, public ::nn::nex::RootObject
 {
 public:
-    enum _ConnectionState : u8
+    enum _ConnectionState
     {
         STATE_NOT_CONNECTED = 0,
         STATE_CONNECTING = 1,

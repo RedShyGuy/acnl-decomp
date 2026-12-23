@@ -22,10 +22,10 @@ bool nn::nex::Router::Route(nn::nex::Buffer* pData, const nn::nex::InetAddress* 
     InetAddress via;
     m_pStream->m_RoutingTable.Find(*pAddress, via);
     PacketOut* pPacket = RoutingStream::CreatePacket(pData, RoutingStream::PACKET_TYPE_FORWARD, pAddress);
-    if (pPacket == nullptr) {
+    if (pPacket == NULL) {
         return false;
     }
-    if ((pPacket->m_TypeFlags & PacketOut::FLAG_NEED_ACK) && pPacket->m_pTimeout == nullptr) {
+    if ((pPacket->m_TypeFlags & PacketOut::FLAG_NEED_ACK) && pPacket->m_pTimeout == NULL) {
         delete pPacket;
         return false;
     }
@@ -46,7 +46,7 @@ nn::nex::Router::Router() : m_IsEnabled(false), m_IsRegistered(false)
 // 0x003D0958 (deleting dtor)
 nn::nex::Router::~Router()
 {
-    if (m_IsRegistered && m_pStream->m_pTransport != nullptr) {
+    if (m_IsRegistered && m_pStream->m_pTransport != NULL) {
         m_IsRegistered = !m_pStream->m_pTransport->m_StreamManager.UnregisterStream(static_cast<Stream::Type>(m_pStream->m_Type), PORT);
     }
     delete m_pPortMap;
@@ -56,32 +56,3 @@ nn::nex::Router::~Router()
 } // namespace nex
 } // namespace nn
 
-namespace __rw {
-// the range erases of the port maps
-// 0x0080B3AC (name is ours)
-template <>
-DECOMP_NOINLINE __rb_tree<u16, std::pair<const u16, nn::nex::InetAddress>, __select1st<std::pair<const u16, nn::nex::InetAddress>, u16>, std::less<u16>,
-                          nn::nex::MemAllocator<std::pair<const u16, nn::nex::InetAddress> > >::iterator
-__rb_tree<u16, std::pair<const u16, nn::nex::InetAddress>, __select1st<std::pair<const u16, nn::nex::InetAddress>, u16>, std::less<u16>,
-          nn::nex::MemAllocator<std::pair<const u16, nn::nex::InetAddress> > >::erase(iterator first, iterator last)
-{
-    return EraseRangeInline(first, last);
-}
-// 0x007F9284 (name is ours)
-template <>
-DECOMP_NOINLINE __rb_tree<nn::nex::InetAddress, std::pair<const nn::nex::InetAddress, u16>, __select1st<std::pair<const nn::nex::InetAddress, u16>, nn::nex::InetAddress>,
-                          std::less<nn::nex::InetAddress>, nn::nex::MemAllocator<std::pair<const nn::nex::InetAddress, u16> > >::iterator
-__rb_tree<nn::nex::InetAddress, std::pair<const nn::nex::InetAddress, u16>, __select1st<std::pair<const nn::nex::InetAddress, u16>, nn::nex::InetAddress>, std::less<nn::nex::InetAddress>,
-          nn::nex::MemAllocator<std::pair<const nn::nex::InetAddress, u16> > >::erase(iterator first, iterator last)
-{
-    return EraseRangeInline(first, last);
-}
-// 0x0080B4EC (name is ours)
-template void __rb_tree<u16, std::pair<const u16, nn::nex::InetAddress>, __select1st<std::pair<const u16, nn::nex::InetAddress>, u16>, std::less<u16>, nn::nex::MemAllocator<std::pair<const u16, nn::nex::InetAddress> > >::_C_erase(Node* pNode);
-// 0x007F93C4 (name is ours)
-template void __rb_tree<nn::nex::InetAddress, std::pair<const nn::nex::InetAddress, u16>, __select1st<std::pair<const nn::nex::InetAddress, u16>, nn::nex::InetAddress>, std::less<nn::nex::InetAddress>, nn::nex::MemAllocator<std::pair<const nn::nex::InetAddress, u16> > >::_C_erase(Node* pNode);
-// 0x0080AD50 (name is ours)
-template __rb_tree<u16, std::pair<const u16, nn::nex::InetAddress>, __select1st<std::pair<const u16, nn::nex::InetAddress>, u16>, std::less<u16>, nn::nex::MemAllocator<std::pair<const u16, nn::nex::InetAddress> > >::iterator __rb_tree<u16, std::pair<const u16, nn::nex::InetAddress>, __select1st<std::pair<const u16, nn::nex::InetAddress>, u16>, std::less<u16>, nn::nex::MemAllocator<std::pair<const u16, nn::nex::InetAddress> > >::erase(iterator it);
-// 0x007F8C28 (name is ours)
-template __rb_tree<nn::nex::InetAddress, std::pair<const nn::nex::InetAddress, u16>, __select1st<std::pair<const nn::nex::InetAddress, u16>, nn::nex::InetAddress>, std::less<nn::nex::InetAddress>, nn::nex::MemAllocator<std::pair<const nn::nex::InetAddress, u16> > >::iterator __rb_tree<nn::nex::InetAddress, std::pair<const nn::nex::InetAddress, u16>, __select1st<std::pair<const nn::nex::InetAddress, u16>, nn::nex::InetAddress>, std::less<nn::nex::InetAddress>, nn::nex::MemAllocator<std::pair<const nn::nex::InetAddress, u16> > >::erase(iterator it);
-} // namespace __rw

@@ -12,7 +12,7 @@ namespace common {
 // wait time in the high half). Job::Execute switches on it; the names are ours.
 struct ExecuteResult
 {
-    enum State : u8
+    enum State
     {
         STATE_CONTINUE = 0,            // execute again in the same scheduler at once
         STATE_SUCCESS = 1,             // done
@@ -41,7 +41,7 @@ class Job : public ::nn::pia::common::RootObject
 {
 public:
     // m_State
-    enum State : u8
+    enum State
     {
         STATE_IDLE = 0,
         STATE_WAITING = 1,              // foreground, waits for its time

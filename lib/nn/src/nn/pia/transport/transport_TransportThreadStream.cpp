@@ -93,17 +93,17 @@ void nn::pia::transport::TransportThreadStream::FinalizeCore()
     if (common::IsValidPointer(m_pThread)) {
         ChangeState(THREAD_STATE_FINISHED);
         m_pThread->waitDone();
-        if (m_pThread != nullptr) {
+        if (m_pThread != NULL) {
             m_pThread->~DelegateThread();
             pead::FreeMemory(m_pThread);
         }
-        m_pThread = nullptr;
+        m_pThread = NULL;
     }
     m_PacketStream.Finalize();
     m_LastResult = nn::Result();
     if (common::IsValidPointer(m_pLatencyEmulator)) {
         delete m_pLatencyEmulator;
-        m_pLatencyEmulator = nullptr;
+        m_pLatencyEmulator = NULL;
     }
 }
 
@@ -124,11 +124,11 @@ nn::Result nn::pia::transport::TransportThreadStream::InitializeCore(const char*
     if (m_State != THREAD_STATE_FINISHED) {
         return common::RESULT_INVALID_STATE;
     }
-    m_pLatencyEmulator = latencyPacketNum != 0 ? new LatencyEmulator(latencyPacketNum) : nullptr;
+    m_pLatencyEmulator = latencyPacketNum != 0 ? new LatencyEmulator(latencyPacketNum) : NULL;
     m_IsDropEnabled = isDropEnabled;
     pead::Heap* pHeap = common::HeapManager::GetHeap();
     void* pBuffer = pead::AllocMemory(sizeof(pead::DelegateThread), common::HeapManager::GetHeap());
-    if (pBuffer != nullptr) {
+    if (pBuffer != NULL) {
         pBuffer = ::new (pBuffer) pead::DelegateThread(pead::SafeStringBase<char>(pName), &m_Delegate, pHeap, priority,
                                                        pead::MessageQueue::BLOCK_TYPE_NO_BLOCK, 0x7FFFFFFF,
                                                        THREAD_STACK_SIZE, THREAD_MESSAGE_QUEUE_SIZE);
@@ -178,8 +178,8 @@ void nn::pia::transport::TransportThreadStream::ResetMonitoringData()
 
 // 0x0045BD04 | fefates:bytes [tier B]
 nn::pia::transport::TransportThreadStream::TransportThreadStream()
-    : m_Delegate(this, &TransportThreadStream::ThreadFunc), m_pThread(nullptr), m_Event(false), m_State(THREAD_STATE_FINISHED),
-      m_WaitMSec(5), m_LastResult(common::RESULT_NOT_SET), m_pLatencyEmulator(nullptr), m_DropRate(0), m_IsDropEnabled(false)
+    : m_Delegate(this, &TransportThreadStream::ThreadFunc), m_pThread(NULL), m_Event(false), m_State(THREAD_STATE_FINISHED),
+      m_WaitMSec(5), m_LastResult(common::RESULT_NOT_SET), m_pLatencyEmulator(NULL), m_DropRate(0), m_IsDropEnabled(false)
 {
 }
 

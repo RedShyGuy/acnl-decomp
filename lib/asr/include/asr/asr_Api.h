@@ -8,7 +8,7 @@ namespace asr {
 u32 GetWorkSize(); // 0x00151F00
 s32 Initialize(u8 language, File* files, s32 fileNum, void* workArea); // 0x00151F10
 // out: the channel statistics for the next start, with a checksum in front (the size or an error)
-DECOMP_NOINLINE s32 Finalize(void* out); // 0x00142BC4
+s32 Finalize(void* out); // 0x00142BC4
 s32 FinalizeEntry(void* out); // 0x00142BC0
 s32 GetConfig(Config* config); // 0x00151E64
 s32 SetConfig(Config* config); // 0x00152608

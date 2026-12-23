@@ -15,15 +15,15 @@ public:
     AcNpcBoardingDemoDollSp() : AcNpcDemoDollBase(&m_Model, &m_Recept), m_Recept(this) {}
     virtual ~AcNpcBoardingDemoDollSp(); // 0x00333334 slot 0x00
     // 0x00333238 slot 0x04 (deleting dtor)
-    bool EndInitialize() override; // 0x0033316C slot 0x80
+    bool EndInitialize(); // 0x0033316C slot 0x80
     // the dolls of the demo are numbered
     virtual bool vf_0xA8(u16* index); // 0x00726530 slot 0xA8
     virtual NpcModelBase* vf_0xF4(); // 0x0033322C slot 0xF4
     virtual void* vf_0xF8(); // 0x0072655C slot 0xF8
     virtual NpcModel* vf_0xFC(); // 0x00333220 slot 0xFC
     virtual void* vf_0x100(); // 0x00726550 slot 0x100
-    bool LoadModel() override; // 0x003331EC slot 0x164
-    bool UnloadModel() override; // 0x00333214 slot 0x168
+    bool LoadModel(); // 0x003331EC slot 0x164
+    bool UnloadModel(); // 0x00333214 slot 0x168
 
     NpcBoardingSimpleModel m_Model; // 0xB24
     NpcDemoDollTalkRecept m_Recept; // 0x1014

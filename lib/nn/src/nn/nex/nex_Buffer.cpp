@@ -1,7 +1,7 @@
 #include "nn/nex/nex_Buffer.h"
 #include "nn/nex/nex_PacketBufferManager.h"
-#include <cstring>
-#include <cwchar>
+#include <string.h>
+#include <wchar.h>
 
 namespace nn {
 namespace nex {
@@ -72,11 +72,11 @@ bool nn::nex::Buffer::AttemptExpand(unsigned int size)
         return true;
     }
     u8* pData = static_cast<u8*>(AllocateDataBuffer(newSize));
-    if (pData == nullptr) {
+    if (pData == NULL) {
         return false;
     }
     memcpy(pData, m_pData, m_Size);
-    MemoryManager::FreeInline(m_pData);
+    MemoryManager::Free(m_pData);
     m_pData = pData;
     m_Size = newSize;
     return true;
@@ -111,9 +111,9 @@ u32 nn::nex::Buffer::GetAllocationSize(u32 current, u32 size)
         newSize = 1;
     }
     u32 unitSize = 0;
-    if (PacketBufferManager::GetInstance() != nullptr) {
+    if (PacketBufferManager::GetInstance() != NULL) {
         PacketBufferManager::Pool* pPool = PacketBufferManager::GetInstance()->m_pPool;
-        if (pPool == nullptr) {
+        if (pPool == NULL) {
             unitSize = 0;
         } else {
             unitSize = 0;
@@ -143,12 +143,12 @@ void nn::nex::Buffer::ResizeByRealSize(unsigned int size)
         return;
     }
     u8* pData = static_cast<u8*>(AllocateDataBuffer(size));
-    if (pData == nullptr) {
+    if (pData == NULL) {
         m_Flags &= ~FLAG_USE_POOL;
         pData = static_cast<u8*>(AllocateDataBuffer(size));
     }
     memcpy(pData, m_pData, m_Size < size ? m_Size : size);
-    MemoryManager::FreeInline(m_pData);
+    MemoryManager::Free(m_pData);
     m_pData = pData;
     m_Size = size;
 }
@@ -156,12 +156,12 @@ void nn::nex::Buffer::ResizeByRealSize(unsigned int size)
 // 0x003CFCBC | fefates:callgraph [tier C]
 void* nn::nex::Buffer::AllocateDataBuffer(unsigned int size)
 {
-    if (PacketBufferManager::GetInstance() == nullptr || PacketBufferManager::GetInstance()->GetMaxUnitSize() < size) {
+    if (PacketBufferManager::GetInstance() == NULL || PacketBufferManager::GetInstance()->GetMaxUnitSize() < size) {
         m_Flags &= ~FLAG_USE_POOL;
     }
     if (m_Flags & FLAG_USE_POOL) {
         void* (*pAllocate)(u32) = PacketBufferManager::GetInstance()->m_pAllocateFunction;
-        if (pAllocate != nullptr) {
+        if (pAllocate != NULL) {
             return pAllocate(size);
         }
     }
@@ -178,10 +178,10 @@ u32 nn::nex::Buffer::GetDefaultBufferSize()
 nn::nex::Buffer::Buffer(const nn::nex::String& string)
 {
     m_HeaderSize = 0;
-    if (string.m_pString == nullptr || wcslen(string.m_pString) == 0) {
+    if (string.m_pString == NULL || wcslen(string.m_pString) == 0) {
         m_Flags = 0;
         m_Size = 0;
-        m_pData = nullptr;
+        m_pData = NULL;
         m_ContentSize = 0;
     } else {
         u32 length = wcslen(string.m_pString);
@@ -227,7 +227,7 @@ nn::nex::Buffer::Buffer()
 // 0x003D0044 (deleting dtor)
 nn::nex::Buffer::~Buffer()
 {
-    MemoryManager::FreeInline(m_pData);
+    MemoryManager::Free(m_pData);
 }
 
 // 0x003D00D0 | mk7dlp:callgraph [tier A]

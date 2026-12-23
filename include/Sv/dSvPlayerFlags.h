@@ -9,7 +9,7 @@
 
 // The value IDs of SvPlayerFlags::GetValue/SetValue/SetFlag (names after the fields; a value of several bits is a
 // counter or a small number)
-enum SvPlayerFlagId : u16 {
+enum SvPlayerFlagId {
     PLAYER_FLAG_UNK_0x0_0 = 0, // 4 bits
     PLAYER_FLAG_PLAYER_SET_NAME_AND_TOWN_NAME = 1,
     PLAYER_FLAG_REDD_INTRODUCED = 2,

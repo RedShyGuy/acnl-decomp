@@ -8,19 +8,29 @@ function(decomp_global_includes)
     file(GLOB mod_includes LIST_DIRECTORIES true "${CMAKE_SOURCE_DIR}/modules/*/include")
     list(APPEND dirs ${lib_includes} ${mod_includes})
     include_directories(${dirs})
-    # the C and C++ library headers of the program (lib/clib) come before the system headers: the decompiled code
-    # uses the library ARMCC linked in, never the one of GCC
-    include_directories(BEFORE SYSTEM "${CMAKE_SOURCE_DIR}/lib/clib/include/libc")
 endfunction()
 
 # decomp_add_unit(<target> <source dir> <kind>)
 # One object library per unit (a library, the game or a CRO module). Object libraries keep
-# one .o per source file, which is what tools/decomp/check.py compares with the original.
+# one .o per source file, which is what tools/decomp/match.py compares with the original.
 function(decomp_add_unit target src_dir kind)
-    file(GLOB_RECURSE sources CONFIGURE_DEPENDS "${src_dir}/*.cpp" "${src_dir}/*.c")
+    # *.s: hand-written assembly of the original (armasm)
+    file(GLOB_RECURSE sources CONFIGURE_DEPENDS "${src_dir}/*.cpp" "${src_dir}/*.c" "${src_dir}/*.s")
     if(NOT sources)
         return()
     endif()
+    # <name>_Blob.cpp includes other source files, which are not compiled on their own then
+    set(blobs ${sources})
+    list(FILTER blobs INCLUDE REGEX "_Blob\\.cpp$")
+    foreach(blob ${blobs})
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${blob}")
+        get_filename_component(blob_dir "${blob}" DIRECTORY)
+        file(STRINGS "${blob}" lines REGEX "^#include \".*\\.cpp\"")
+        foreach(line ${lines})
+            string(REGEX REPLACE "^#include \"(.*)\".*$" "${blob_dir}/\\1" included "${line}")
+            list(REMOVE_ITEM sources "${included}")
+        endforeach()
+    endforeach()
     # PICA200 shaders (<name>.v.pica, optionally with <name>.g.pica): assembled with picasso into a C++ array
     file(GLOB_RECURSE shaders CONFIGURE_DEPENDS "${src_dir}/*.v.pica")
     foreach(vsh ${shaders})

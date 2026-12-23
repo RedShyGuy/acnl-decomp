@@ -23,7 +23,7 @@ public:
     static const u8 PORT = 15;
 
     // (inline in the constructor of SocketTransport)
-    Relay() : m_pStream(new RelayStream()), m_IsEnabled(false), m_IsRegistered(false), m_pNetwork(nullptr) {}
+    Relay() : m_pStream(new RelayStream()), m_IsEnabled(false), m_IsRegistered(false), m_pNetwork(NULL) {}
     virtual ~Relay(); // 0x003CF1E4 slot 0x00
     // 0x003CF154 (deleting dtor)
     // true if the packets to the address go through the relay server
@@ -38,14 +38,14 @@ public:
     void SetTransport(RootTransport* pTransport)
     {
         if (m_IsRegistered) {
-            if (m_pStream->m_pTransport != nullptr) {
+            if (m_pStream->m_pTransport != NULL) {
                 m_IsRegistered = !m_pStream->m_pTransport->m_StreamManager.UnregisterStream(static_cast<Stream::Type>(m_pStream->m_Type), PORT);
             }
             Clear();
         }
         m_pStream->m_pTransport = pTransport;
         if (m_IsEnabled) {
-            m_IsRegistered = pTransport->m_StreamManager.RegisterStream(m_pStream, PORT, nullptr);
+            m_IsRegistered = pTransport->m_StreamManager.RegisterStream(m_pStream, PORT, NULL);
         }
     }
 

@@ -49,7 +49,7 @@ public:
     bool Disconnect(nn::nex::CallContext* pContext, nn::nex::EndPoint* pEndPoint); // 0x0038625C
     void AttachStream(nn::nex::ConnectionOrientedStream* pStream, bool unknown); // 0x00386430
     void RegisterConnectionFilter(ConnectionFilter pFilter, nn::nex::UserContext context); // 0x00386620
-    bool IsTerminated() const; // 0x0072C1E4 | fefates:bytes [tier B]
+    bool IsTerminated() const { return m_State.m_State == SystemComponent::STATE_TERMINATED; } // 0x0072C1E4 | fefates:bytes [tier B]
     // the end of the disconnection: the call context gets the result, the end point is closed
     // (armlink placed it far from the others)
     static void DisconnectCompletion(nn::nex::EndPoint* pEndPoint, nn::nex::qResult result, const nn::nex::UserContext* pContext); // 0x005290F4 (name is ours)

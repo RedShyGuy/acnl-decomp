@@ -17,7 +17,7 @@ public:
     static const s32 ONLINE_FRIEND_MAX = 100;
 
     // the steps of a change of the best friends of the save data
-    enum State : u8
+    enum State
     {
         STATE_NONE,
         STATE_FETCH_FRIEND_CODE,
@@ -61,7 +61,7 @@ public:
     void GetBestFriend(Principal* principal, u32 index); // 0x006236C0
     bool IsBestFriend(PlayerNo player); // 0x0075F4BC
     const AvatarId& GetMyAvatarId() const; // 0x0075F660
-    DECOMP_NOINLINE const AvatarIdList& GetBestFriendIds() const { return m_BestFriendIds; } // 0x0075F768
+    const AvatarIdList& GetBestFriendIds() const { return m_BestFriendIds; } // 0x0075F768
     // the first flag of the best friend online, if it has me as best friend too
     s8 GetBestFriendFlag(u32 index); // 0x0075F66C
     // whether the friend online has me as best friend

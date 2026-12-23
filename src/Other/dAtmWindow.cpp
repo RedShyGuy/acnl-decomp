@@ -38,13 +38,13 @@ const u32 NUMBER_ARG_3 = 4;
 const u32 NUMBER_ARG_3_REGION_8 = 1;
 
 // the coupons of the player (an encoded value in the initiatives)
-DECOMP_ALWAYS_INLINE SvEncValue& GetCoupons(SvPlayer* player)
+inline SvEncValue& GetCoupons(SvPlayer* player)
 {
     return *reinterpret_cast<SvEncValue*>(&player->initiative.initiativeProgress[72]);
 }
 
 // the font of a text box becomes narrower until the text fits
-DECOMP_ALWAYS_INLINE void FitTextBox(nw::lyt::TextBox* textBox, const script::IWord* word)
+inline void FitTextBox(nw::lyt::TextBox* textBox, const script::IWord* word)
 {
     const f32 scale = script::Chip::CalcFitScale(textBox, word);
     textBox->SetFontSize(nw::lyt::Size(textBox->m_FontSize.width * scale, textBox->m_FontSize.height));

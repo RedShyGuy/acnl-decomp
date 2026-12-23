@@ -22,7 +22,11 @@ public:
     // (a nop that falls into the destructor of session::ProcessHostMigrationJob)
     virtual ~LocalProcessHostMigrationJobNew(); // 0x00442AEC slot 0x00
     // 0x0042553C slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007317F4 slot 0x14
+    // 0x007317F4 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual bool IsValidHostMigrationSetting(); // 0x004250A0 slot 0x24
     virtual bool StartupImpl(bool isFromMessage, nn::pia::StationIndex stationIndex); // 0x004249DC slot 0x2C
     virtual void CleanupStatus(); // 0x00424AB4 slot 0x34

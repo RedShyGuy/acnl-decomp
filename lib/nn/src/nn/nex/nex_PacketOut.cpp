@@ -18,9 +18,9 @@ void nn::nex::PacketOut::Initialize(nn::nex::PRUDPEndPoint* pEndPoint, nn::nex::
     m_Unknown0x12C = 0;
     m_Unknown0x140 = 0;
     m_Unknown0x148 = value;
-    if (pPayload != nullptr) {
+    if (pPayload != NULL) {
         pPayload->AcquireRef();
-        if (m_pPayload != nullptr) {
+        if (m_pPayload != NULL) {
             m_pPayload->ReleaseRef();
         }
         m_pPayload = pPayload;
@@ -45,11 +45,11 @@ bool nn::nex::PacketOut::IsBundlingTimeReached()
     u64 queueTime = m_Unknown0x108.m_Value;
     StreamBundling& bundling = Stream::GetSettings(type)->m_Bundling;
     Core* pCore = Core::GetInstance();
-    ScopedCS lock((pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock);
+    ScopedCS lock((pCore != NULL ? pCore->m_pScheduler : NULL)->m_Lock);
     {
         // (the update of the time locks again)
         pCore = Core::GetInstance();
-        ScopedCS innerLock((pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock);
+        ScopedCS innerLock((pCore != NULL ? pCore->m_pScheduler : NULL)->m_Lock);
         Time now = SystemClock::GetTime();
         if (static_cast<s64>(now.m_Value - bundling.m_LastTime) > bundling.m_Interval) {
             bundling.m_LastTime = now.m_Value;
@@ -62,7 +62,7 @@ bool nn::nex::PacketOut::IsBundlingTimeReached()
 nn::nex::PacketOut::PacketOut(nn::nex::PRUDPEndPoint* pEndPoint, nn::nex::PacketType type, unsigned short flags, nn::nex::Buffer* pPayload, unsigned int value)
     : m_Unknown0x128(0), m_Unknown0x12C(0)
 {
-    Timeout* pTimeout = nullptr;
+    Timeout* pTimeout = NULL;
     if ((flags & FLAG_NEED_ACK) != 0) {
         pTimeout = new Timeout();
     }
@@ -73,20 +73,12 @@ nn::nex::PacketOut::PacketOut(nn::nex::PRUDPEndPoint* pEndPoint, nn::nex::Packet
 // 0x003D7850 (deleting dtor)
 nn::nex::PacketOut::~PacketOut()
 {
-    if (m_pTimeout != nullptr) {
+    if (m_pTimeout != NULL) {
         delete m_pTimeout;
-        m_pTimeout = nullptr;
+        m_pTimeout = NULL;
     }
 }
 
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// 0x00834AC4
-template <>
-DECOMP_NOINLINE void vector<nn::nex::PacketOut*, nn::nex::MemAllocator<nn::nex::PacketOut*> >::_C_insert_aux(nn::nex::PacketOut** pos, nn::nex::PacketOut* const& value)
-{
-    InsertAuxInline(pos, value);
-}
-} // namespace std

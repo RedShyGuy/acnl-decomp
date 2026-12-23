@@ -30,7 +30,7 @@ void nw::snd::internal::StreamSoundPrefetchFileReader::Initialize(const void* pP
 
 // 0x004C9A90 | fefates:bytes [tier B]
 nw::snd::internal::StreamSoundPrefetchFileReader::StreamSoundPrefetchFileReader()
-    : m_pHeader(nullptr), m_pInfoBlockBody(nullptr), m_pPrefetchDataBlockBody(nullptr)
+    : m_pHeader(NULL), m_pInfoBlockBody(NULL), m_pPrefetchDataBlockBody(NULL)
 {
 }
 
@@ -56,7 +56,7 @@ bool nw::snd::internal::StreamSoundPrefetchFileReader::ReadDspAdpcmChannelInfo(D
 {
     const StreamSoundFile::DspAdpcmChannelInfo* pInfo =
         m_pInfoBlockBody->GetChannelInfoTable()->GetChannelInfo(channelIndex)->GetDspAdpcmChannelInfo();
-    if (pInfo == nullptr) {
+    if (pInfo == NULL) {
         return false;
     }
     *pParam = pInfo->param;

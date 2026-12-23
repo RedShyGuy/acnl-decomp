@@ -2,7 +2,7 @@
 
 // removes an entry of the order
 // 0x002B7530 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE s32 CFLiRecentDBFile::DeleteIndex(int index)
+s32 CFLiRecentDBFile::DeleteIndex(int index)
 {
     if (index < 0 || num <= index) {
         return CFL_RESULT_INVALID_ARGUMENT;

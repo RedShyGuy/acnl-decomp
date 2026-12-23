@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 
 #include "mw/qre/qre_Internal.h"
 
@@ -253,8 +253,8 @@ bool WriteFormatInformation(s32 version, Format format, u8** matrix)
     // 0x5412, lowest index = highest bit
     const s8 FORMAT_MASK[16] = {1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0}; // 0x0015FBD8
     s32 size = 0;
-    s8 formatBits[16] = {};
-    s8 versionBits[20] = {};
+    s8 formatBits[16] = {0};
+    s8 versionBits[20] = {0};
 
     SetError(ERROR_NONE, true);
     if (!GetSymbolSize(version, &size))
@@ -397,7 +397,7 @@ bool WriteFormatInformation(s32 version, Format format, u8** matrix)
 bool SelectMask(s32 version, Format* format, u8 level, u8** matrix)
 {
     s32 size = 0;
-    s32 penalties[8] = {};
+    s32 penalties[8] = {0};
 
     SetError(ERROR_NONE, true);
     if (!GetSymbolSize(version, &size))

@@ -43,25 +43,25 @@ const s8 EMOTE_PAGE_FIRST = -1;
 const s8 EMOTE_PAGE_SECOND = 0;
 
 // (inline) the icon of the control was dropped on another one
-DECOMP_ALWAYS_INLINE bool IsDropped(const DragIconControl& control)
+inline bool IsDropped(const DragIconControl& control)
 {
     return control.IsSelectOkDone() && control.m_pDropTarget != NULL;
 }
 
 // (inline) the control chooses (or chose) an icon that was dropped on another one
-DECOMP_ALWAYS_INLINE bool IsDropChosen(const DragIconControl& control)
+inline bool IsDropChosen(const DragIconControl& control)
 {
     return (control.IsSelectOkDone() || control.IsSelectOkOngoing()) && control.m_pDropTarget != NULL;
 }
 
 // (inline) the control chooses (or chose) a button
-DECOMP_ALWAYS_INLINE bool IsDeciding(const ButtonActionControl& control)
+inline bool IsDeciding(const ButtonActionControl& control)
 {
     return control.IsSelectOkDone() || control.IsSelectOkOngoing();
 }
 
 // (inline) the disabled flag of a control
-DECOMP_ALWAYS_INLINE void SetControlDisabled(ButtonActionControl& control, bool isDisabled)
+inline void SetControlDisabled(ButtonActionControl& control, bool isDisabled)
 {
     if (isDisabled) {
         control.m_Flags |= ButtonActionControl::DISABLED;
@@ -89,7 +89,7 @@ const BsMenuReaction::Info BsMenuReaction::s_StateInfos[7] = {
 template oml::framework::Process* oml::framework::Process::Create<BsMenuReaction>();
 
 // (inline) the player whose reactions are shown on the amiibo Camera stage
-DECOMP_ALWAYS_INLINE SvPlayer* BsMenuReaction::GetCameraPlayer()
+inline SvPlayer* BsMenuReaction::GetCameraPlayer()
 {
     SvPlayer* player = Func27AC0C(&GetGardenData()->players);
     if (player == NULL) {

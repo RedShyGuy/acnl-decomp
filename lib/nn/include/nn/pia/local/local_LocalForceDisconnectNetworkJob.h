@@ -27,7 +27,11 @@ public:
     LocalForceDisconnectNetworkJob(); // 0x0042388C
     virtual ~LocalForceDisconnectNetworkJob(); // 0x004238BC slot 0x00
     // 0x004238AC slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x0073176C slot 0x14
+    // 0x0073176C slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     common::ExecuteResult WaitDisconnected(); // 0x00423614
     common::ExecuteResult WaitHostMigrationEnd(); // 0x004236AC

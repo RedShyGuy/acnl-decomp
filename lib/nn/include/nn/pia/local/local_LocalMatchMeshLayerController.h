@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/pia/local/local_LocalNetwork.h"
 #include "nn/pia/session/session_MeshLayerController.h"
 
 namespace nn {
@@ -28,9 +29,13 @@ public:
     // 3 if the network is lost (and no host migration runs), else 1
     virtual u8 GetNetworkStatus(); // 0x00423318 slot 0x18
     // (empty)
-    virtual void vf_0x1C(); // 0x007316E0 slot 0x1C
+    // 0x007316E0 slot 0x1C
+    virtual void vf_0x1C()
+    {
+        // empty (in the original too)
+    }
     // the number of the connected nodes of the network
-    virtual u32 vf_0x28(); // 0x007316D0 slot 0x28
+    virtual u32 vf_0x28() { return LocalNetwork::s_pInstance->GetConnectedNodeNum(); } // 0x007316D0 slot 0x28
 
     bool m_IsJoined; // 0x6A, the network was joined (in the tail padding of the base)
 };

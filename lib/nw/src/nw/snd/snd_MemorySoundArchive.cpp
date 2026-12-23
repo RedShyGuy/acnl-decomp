@@ -31,11 +31,11 @@ bool nw::snd::MemorySoundArchive::Initialize(const void* pSoundArchiveFile)
 // 0x004C0A00 slot 0x10
 nw::io::FileStream* nw::snd::MemorySoundArchive::OpenStream(void* pBuffer, int bufferSize, u32 begin, u32 length)
 {
-    if (m_pData == nullptr || bufferSize < static_cast<int>(sizeof(internal::MemoryFileStream))) {
-        return nullptr;
+    if (m_pData == NULL || bufferSize < static_cast<int>(sizeof(internal::MemoryFileStream))) {
+        return NULL;
     }
-    if (pBuffer == nullptr) {
-        return nullptr;
+    if (pBuffer == NULL) {
+        return NULL;
     }
     return new (pBuffer) internal::MemoryFileStream(static_cast<const u8*>(m_pData) + begin, length);
 }
@@ -43,7 +43,7 @@ nw::io::FileStream* nw::snd::MemorySoundArchive::OpenStream(void* pBuffer, int b
 // 0x004C02C8 (name is ours)
 void nw::snd::MemorySoundArchive::Finalize()
 {
-    m_pData = nullptr;
+    m_pData = NULL;
     m_ArchiveFileReader.Finalize();
     SoundArchive::Finalize();
 }
@@ -51,7 +51,7 @@ void nw::snd::MemorySoundArchive::Finalize()
 // 0x004C0A44
 void nw::snd::MemorySoundArchive::FsErrorCallbackHandler(nn::Result result, void* pArg)
 {
-    if (pArg == nullptr) {
+    if (pArg == NULL) {
         return;
     }
     MemorySoundArchive* pArchive = static_cast<MemorySoundArchive*>(pArg);
@@ -61,7 +61,7 @@ void nw::snd::MemorySoundArchive::FsErrorCallbackHandler(nn::Result result, void
 
 // 0x004C0A74 (symbols.json: [ctor?] without the parameter)
 nw::snd::MemorySoundArchive::MemorySoundArchive(bool isTry)
-    : m_pData(nullptr), m_LastFsResult(internal::FileReader::RESULT_NOT_INITIALIZED), m_IsTry(isTry)
+    : m_pData(NULL), m_LastFsResult(internal::FileReader::RESULT_NOT_INITIALIZED), m_IsTry(isTry)
 {
     m_ResultLock.Initialize();
 }
@@ -78,14 +78,14 @@ nw::io::FileStream* nw::snd::MemorySoundArchive::OpenExtStream(void* pBuffer, in
                                                              void* pCacheBuffer, u32 cacheSize, FileStreamPriority priority) const
 {
     if (bufferSize < static_cast<int>(sizeof(internal::FsFileStream) + sizeof(internal::CachedFileStream))) {
-        return nullptr;
+        return NULL;
     }
     internal::FsFileStream* pFsStream =
-        pBuffer != nullptr ? new (pBuffer) internal::FsFileStream(pExtFilePath, 0, 0, m_IsTry, FsErrorCallbackHandler,
+        pBuffer != NULL ? new (pBuffer) internal::FsFileStream(pExtFilePath, 0, 0, m_IsTry, FsErrorCallbackHandler,
                                                                   const_cast<MemorySoundArchive*>(this))
-                           : nullptr;
+                           : NULL;
     if (!pFsStream->m_IsOpened) {
-        return nullptr;
+        return NULL;
     }
     bool result;
     switch (priority) {
@@ -99,15 +99,15 @@ nw::io::FileStream* nw::snd::MemorySoundArchive::OpenExtStream(void* pBuffer, in
         result = pFsStream->SetPriority(internal::FileReader::PRIORITY_LOW);
         break;
     default:
-        return nullptr;
+        return NULL;
     }
     if (!result) {
-        return nullptr;
+        return NULL;
     }
     void* pCachedStreamBuffer = static_cast<u8*>(pBuffer) + sizeof(internal::FsFileStream);
     internal::CachedFileStream* pStream =
-        pCachedStreamBuffer != nullptr ? new (pCachedStreamBuffer) internal::CachedFileStream(*pFsStream) : nullptr;
-    if (pStream != nullptr && pCacheBuffer != nullptr && cacheSize != 0) {
+        pCachedStreamBuffer != NULL ? new (pCachedStreamBuffer) internal::CachedFileStream(*pFsStream) : NULL;
+    if (pStream != NULL && pCacheBuffer != NULL && cacheSize != 0) {
         pStream->SetCacheBuffer(pCacheBuffer, cacheSize);
     }
     return pStream;
@@ -141,12 +141,12 @@ const void* nw::snd::MemorySoundArchive::detail_GetFileAddress(u32 fileId) const
             if (!reader.ReadGroupItemLocationInfo(&locationInfo, j)) {
                 continue;
             }
-            if (locationInfo.fileId == fileId && locationInfo.address != nullptr) {
+            if (locationInfo.fileId == fileId && locationInfo.address != NULL) {
                 return locationInfo.address;
             }
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x0073F0FC slot 0x0C

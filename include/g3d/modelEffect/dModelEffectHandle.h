@@ -54,7 +54,7 @@ public:
 ASSERT_SIZE(ModelEffectHandle, 0xC);
 
 // the model effect files (index into the file list ModelEffect/<name>.bcres; names after the files)
-enum Resource : u8
+enum Resource
 {
     RESOURCE_GRD_SOIL = 0,             // cg_grd_soil
     RESOURCE_MP_A = 1,                 // cg_mp_a

@@ -10,10 +10,17 @@
 
 namespace nn {
 
+// The plain value of a handle: constants of this type are data of the file (the name is ours)
+struct HandleValue
+{
+    bit32 value;
+};
+
 class Handle
 {
 public:
     Handle() : mHandle(0) {}
+    Handle(const HandleValue& handle) : mHandle(handle.value) {}
     explicit Handle(bit32 handle) : mHandle(handle) {}
 
     bool IsValid() const { return mHandle != 0; }
@@ -26,8 +33,8 @@ private:
     bit32 mHandle;
 };
 
-// Pseudo handles understood by the kernel (3dbrew: "Handles")
-static const bit32 PSEUDO_HANDLE_CURRENT_THREAD = 0xFFFF8000;
-static const bit32 PSEUDO_HANDLE_CURRENT_PROCESS = 0xFFFF8001;
+// Pseudo handles understood by the kernel (3dbrew: "Handles"); objects of every file that uses them
+static const HandleValue PSEUDO_HANDLE_CURRENT_THREAD = {0xFFFF8000};
+static const HandleValue PSEUDO_HANDLE_CURRENT_PROCESS = {0xFFFF8001};
 
 } // namespace nn

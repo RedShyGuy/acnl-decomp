@@ -4,7 +4,7 @@
 #include "Sound/dSoundSeqParser.h"
 #include "nw/snd/internal/snd_SequenceSound.h"
 #include "nw/snd/snd_SequenceSoundHandle.h"
-#include <cmath>
+#include <math.h>
 
 namespace {
 const u32 SONG_NUM = 91;

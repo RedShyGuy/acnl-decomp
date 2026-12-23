@@ -29,7 +29,7 @@ TCommand* AllocSequenceCommand(DriverCommandManager& manager, DriverCommand::Id 
 void nw::snd::internal::SequenceSound::Initialize()
 {
     BasicSound::Initialize();
-    m_pTempSpecialHandle = nullptr;
+    m_pTempSpecialHandle = NULL;
     m_InitializeFlag = true;
     m_PreparedFlag = false;
 }
@@ -179,7 +179,7 @@ nw::snd::internal::driver::BasicSoundPlayer* nw::snd::internal::SequenceSound::G
 // 0x004C7EB4 slot 0x18
 bool nw::snd::internal::SequenceSound::IsAttachedTempSpecialHandle()
 {
-    return m_pTempSpecialHandle != nullptr;
+    return m_pTempSpecialHandle != NULL;
 }
 
 // 0x004C7EC4 | fefates:bytes [tier B]
@@ -290,14 +290,14 @@ u32 nw::snd::internal::SequenceSound::GetTick() const
 // 0x00132530 (folded)
 void nw::snd::SequenceSoundHandle::DetachSound()
 {
-    if (m_pSound == nullptr) {
+    if (m_pSound == NULL) {
         return;
     }
     if (m_pSound->m_pTempSpecialHandle == this) {
-        m_pSound->m_pTempSpecialHandle = nullptr;
+        m_pSound->m_pTempSpecialHandle = NULL;
     }
-    if (m_pSound != nullptr) {
-        m_pSound = nullptr;
+    if (m_pSound != NULL) {
+        m_pSound = NULL;
     }
 }
 

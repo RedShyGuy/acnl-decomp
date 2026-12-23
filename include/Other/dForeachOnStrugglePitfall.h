@@ -11,5 +11,5 @@ class ForeachOnStrugglePitfall : public ::BsNpcMgr::NpcForeachFunction
 public:
     // (inline)
     ForeachOnStrugglePitfall() {}
-    void Invoke(AcNpc* npc) override; // 0x0033DDCC slot 0x00
+    void Invoke(AcNpc* npc); // 0x0033DDCC slot 0x00
 };

@@ -35,7 +35,7 @@ public:
         ICON_MODE_VILLAGER_PRESENT = 3,   // the icon of NAME_PRESENT_FOR_ANOTHER_VILLAGER_SPRITE
     };
     // the states of the animation (m_AnimState)
-    enum AnimState : u8
+    enum AnimState
     {
         ANIM_STATE_CHANGE_IN = 0,
         ANIM_STATE_MAIN_IN = 1,
@@ -45,11 +45,11 @@ public:
         ANIM_STATE_NONE = 5,
     };
 
-    DECOMP_NOINLINE ItemDragIconNode(); // 0x002B9A0C
+    ItemDragIconNode(); // 0x002B9A0C
     // 0x002B9A80 (deleting dtor)
-    ~ItemDragIconNode() override; // 0x002B9AD8 slot 0x00
-    void FUN_002b72e0() override; // 0x002B972C slot 0x10 (name after libgarden)
-    void SetSounds(bool isOn) override; // 0x002B99D8 slot 0x50
+    ~ItemDragIconNode(); // 0x002B9AD8 slot 0x00
+    void FUN_002b72e0(); // 0x002B972C slot 0x10 (name after libgarden)
+    void SetSounds(bool isOn); // 0x002B99D8 slot 0x50
     // the layout of the icon is built from the archive of the window; the button gets index
     virtual void Setup(s32 index, ssys::ma::lyt::ArcResAccReader* reader); // 0x002B95F0 slot 0x74
 
@@ -67,8 +67,8 @@ public:
     // present opens, 1: a wrapped item opens, 2: an item is unwrapped)
     void Func2B8E78(u32 kind, const SvFgName* item); // 0x002B8E78
     // (inline, copies in the shared area; names are ours) the icon is shown; no animation runs
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsIconVisible() { return GetIconPane()->IsVisible(); } // 0x0071DD48
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsAnimationDone() const { return m_AnimState == ANIM_STATE_NONE; } // 0x0071DD34
+    bool IsIconVisible() { return GetIconPane()->IsVisible(); } // 0x0071DD48
+    bool IsAnimationDone() const { return m_AnimState == ANIM_STATE_NONE; } // 0x0071DD34
 
     ssys::ma::lyt::ArcResAccReader* m_pReader;    // 0x130 the archive of the window (the textures)
     ::Layout m_IconLayout;                       // 0x134 item_icon.bclyt

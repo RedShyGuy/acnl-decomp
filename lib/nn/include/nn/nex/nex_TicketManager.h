@@ -38,11 +38,3 @@ ASSERT_SIZE(TicketManager, 0x24);
 } // namespace nex
 } // namespace nn
 
-namespace __rw {
-// (the range erase of the tickets is out of line; nex_TicketManager.cpp)
-template <>
-DECOMP_NOINLINE __rb_tree<u32, std::pair<const u32, nn::nex::Ticket*>, __select1st<std::pair<const u32, nn::nex::Ticket*>, u32>, std::less<u32>,
-                          nn::nex::MemAllocator<std::pair<const u32, nn::nex::Ticket*> > >::iterator
-__rb_tree<u32, std::pair<const u32, nn::nex::Ticket*>, __select1st<std::pair<const u32, nn::nex::Ticket*>, u32>, std::less<u32>,
-          nn::nex::MemAllocator<std::pair<const u32, nn::nex::Ticket*> > >::erase(iterator first, iterator last);
-} // namespace __rw

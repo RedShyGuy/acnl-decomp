@@ -21,7 +21,7 @@ public:
     // 0x00776050 (thunk)
     // 0x0077600C (deleting thunk)
     // 0x00269178 (deleting dtor)
-    ~Control3Button() override; // 0x002691C0 slot 0x00
+    ~Control3Button(); // 0x002691C0 slot 0x00
 
     // the ok sounds of the buttons
     void SetSeOk(SeID a, SeID b, SeID c); // 0x00268FC4

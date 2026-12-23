@@ -3,6 +3,7 @@
 namespace nn {
 namespace pia {
 namespace inet {
+
 // 0x0072F540 (name is ours)
 u32 nn::pia::inet::NexUpdateSessionSetting::GetAttribute(u32 index) const
 {

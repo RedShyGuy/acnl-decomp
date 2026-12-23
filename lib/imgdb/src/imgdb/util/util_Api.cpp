@@ -1,7 +1,7 @@
 #include <algorithm>
-#include <cstdio>
-#include <cstring>
-#include <cwchar>
+#include <stdio.h>
+#include <string.h>
+#include <wchar.h>
 
 #include "imgdb/util/util_Api.h"
 #include "imgdb/util/util_Internal.h"
@@ -452,7 +452,7 @@ void EnumImageFile(DynamicArray<FileIndexInfo, XAllocator<FileIndexInfo> >& file
             }
             else
             {
-                FileIndexInfo info = {};
+                FileIndexInfo info = {0};
                 info.m_FileNo = no;
                 info.m_ImageKind = kind;
                 files.PushBack(info);
@@ -862,7 +862,7 @@ bool FindAvailableIndexInfo(IndexInfo& index, StorageType storage, bool isLegacy
         index = start;
         return true;
     }
-    u8 directoryFlags[DIRECTORY_FLAGS_SIZE * 2] = {};
+    u8 directoryFlags[DIRECTORY_FLAGS_SIZE * 2] = {0};
     GetImageDirectoryFlags(directoryFlags, storage, isLegacy);
 
     IndexInfo current = start;
@@ -874,7 +874,7 @@ bool FindAvailableIndexInfo(IndexInfo& index, StorageType storage, bool isLegacy
             IndexInfo directoryIndex;
             directoryIndex.Initialize();
             directoryIndex.SetDirectoryIndex(current.m_DirectoryIndex);
-            u8 fileFlags[FILE_FLAGS_SIZE] = {};
+            u8 fileFlags[FILE_FLAGS_SIZE] = {0};
             GetImageFileFlags(fileFlags, storage, directoryIndex, isLegacy);
             for (int file = current.m_FileIndex; file < IndexInfo::OFFICIAL_FILE_NUM; file++)
             {
@@ -1374,8 +1374,8 @@ bool FindAvailableIndexInfoInNand(IndexInfo& index, const IndexInfo& start)
         index = start;
         return true;
     }
-    u8 directoryFlags[DIRECTORY_FLAGS_SIZE * 2] = {};
-    u8 legacyDirectoryFlags[DIRECTORY_FLAGS_SIZE * 2] = {};
+    u8 directoryFlags[DIRECTORY_FLAGS_SIZE * 2] = {0};
+    u8 legacyDirectoryFlags[DIRECTORY_FLAGS_SIZE * 2] = {0};
     GetImageDirectoryFlags(directoryFlags, STORAGE_TYPE_CTR_NAND, false);
     if (IsTwlNandMounted())
     {
@@ -1392,8 +1392,8 @@ bool FindAvailableIndexInfoInNand(IndexInfo& index, const IndexInfo& start)
             IndexInfo directoryIndex;
             directoryIndex.Initialize();
             directoryIndex.SetDirectoryIndex(current.m_DirectoryIndex);
-            u8 fileFlags[FILE_FLAGS_SIZE] = {};
-            u8 legacyFileFlags[FILE_FLAGS_SIZE] = {};
+            u8 fileFlags[FILE_FLAGS_SIZE] = {0};
+            u8 legacyFileFlags[FILE_FLAGS_SIZE] = {0};
             GetImageFileFlags(fileFlags, STORAGE_TYPE_CTR_NAND, directoryIndex, false);
             if (IsTwlNandMounted())
             {

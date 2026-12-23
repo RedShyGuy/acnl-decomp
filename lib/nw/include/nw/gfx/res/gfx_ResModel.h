@@ -48,9 +48,9 @@ class ResModel : public ResTransformNode
 {
 public:
     // (inline)
-    explicit ResModel(const void* pData = nullptr) : ResTransformNode(pData) {}
+    explicit ResModel(const void* pData = NULL) : ResTransformNode(pData) {}
     const ResModelData* ptr() const { return static_cast<const ResModelData*>(m_pData); }
-    bool IsValid() const { return m_pData != nullptr; }
+    bool IsValid() const { return m_pData != NULL; }
     void* GetMesh(int index) const { return ptr()->meshes.GetData(index); }
     void* GetShape(int index) const { return ptr()->shapes.GetData(index); }
     ResMeshNodeVisibilityData* GetMeshNodeVisibility(int index) const
@@ -68,7 +68,7 @@ public:
     // (inline) the same code as GetMaterial(const char*): an inline function of the header whose copy
     // ARMCC put with the other inline copies (GetMaterial is a function of ResModel.cpp); the game
     // calls both (name is ours)
-    DECOMP_EMIT_COPY ResMaterial FindMaterial(const char* name) const // 0x0073C7B0 (name is ours)
+    ResMaterial FindMaterial(const char* name) const // 0x0073C7B0 (name is ours)
     {
         return ResMaterial(ptr()->materials.GetData(name));
     }

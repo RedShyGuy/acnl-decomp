@@ -7,13 +7,13 @@ namespace os {
 namespace {
 
 struct DecrementIfPositive {
-    bool operator()(s32& count) const
+    bool operator()(s32& newCount, const s32& count) const
     {
-        if (count <= 0) {
-            return false;
+        if (count > 0) {
+            newCount = count - 1;
+            return true;
         }
-        count = count - 1;
-        return true;
+        return false;
     }
 };
 
@@ -24,7 +24,7 @@ void nn::os::LightSemaphore::Acquire()
 {
     while (!detail::AtomicUpdateConditional(&mCount, DecrementIfPositive())) {
         detail::AtomicAdd(&mNumWaiters, 1);
-        detail::ArbitrateWaitIfLessThan(&mCount, 1);
+        detail::Arbitrate(&mCount, ARBITRATION_TYPE_WAIT_IF_LESS_THAN, 1);
         detail::AtomicAdd(&mNumWaiters, -1);
     }
 }
@@ -33,14 +33,15 @@ void nn::os::LightSemaphore::Acquire()
 s32 nn::os::LightSemaphore::Release(s32 count)
 {
     s32 max = mMaxCount;
+    detail::ExclusiveAccess<s32> access(&mCount);
     s32 old;
     s32 updated;
     do {
-        old = detail::LoadExclusive(&mCount);
+        old = access.Load();
         updated = (max - count < old) ? max : old + count;
-    } while (detail::StoreExclusive(&mCount, updated));
+    } while (!access.Store(updated));
     if (old <= 0 || mNumWaiters > 0) {
-        detail::ArbitrateSignal(&mCount, count);
+        detail::Arbitrate(&mCount, ARBITRATION_TYPE_SIGNAL, count);
     }
     return old;
 }

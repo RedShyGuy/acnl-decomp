@@ -7,10 +7,10 @@ namespace nex {
 nn::nex::StationContactInfo::StationContactInfo(const nn::nex::qList<nn::nex::StationURL>& urls)
 {
     m_Rvcid = 0;
-    for (qList<StationURL>::Node* pNode = urls.GetFirst(); !urls.IsEnd(pNode); pNode = pNode->m_pNext) {
-        const StationURL& url = pNode->m_Value;
-        if (url.GetParamValue(L"RVCID", 0) != 0) {
-            u32 rvcid = url.GetParamValue(L"RVCID", 0);
+    for (qList<StationURL>::const_iterator it = urls.begin(); it != urls.end(); ++it) {
+        const StationURL& url = *it;
+        if (url.GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0) != 0) {
+            u32 rvcid = url.GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0);
             if (m_Rvcid != 0 && m_Rvcid != rvcid) {
                 continue;
             }
@@ -32,12 +32,12 @@ void nn::nex::StationContactInfo::SortAndFilterTarget(nn::nex::StationContactInf
 {
     bool isSameNAT = false;
     u32 publicCount = 0;
-    for (qList<StationURL>::Node* pTarget = target.m_URLs.GetFirst(); !target.m_URLs.IsEnd(pTarget) && !isSameNAT; pTarget = pTarget->m_pNext) {
-        if (!(pTarget->m_Value.GetParamValue(L"type", 0) & URL_TYPE_PUBLIC)) {
+    for (qList<StationURL>::iterator itTarget = target.m_URLs.begin(); itTarget != target.m_URLs.end() && !isSameNAT; ++itTarget) {
+        if (!(itTarget->GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC)) {
             continue;
         }
-        for (qList<StationURL>::Node* pNode = m_URLs.GetFirst(); !m_URLs.IsEnd(pNode) && !isSameNAT; pNode = pNode->m_pNext) {
-            if (pNode->m_Value.GetAddress() == pTarget->m_Value.GetAddress()) {
+        for (qList<StationURL>::const_iterator it = m_URLs.begin(); it != m_URLs.end() && !isSameNAT; ++it) {
+            if (it->GetAddress() == itTarget->GetAddress()) {
                 isSameNAT = true;
             }
         }
@@ -48,15 +48,15 @@ void nn::nex::StationContactInfo::SortAndFilterTarget(nn::nex::StationContactInf
     }
     qList<StationURL> urls;
     if (isSameNAT) {
-        for (qList<StationURL>::Node* pNode = target.m_URLs.GetFirst(); !target.m_URLs.IsEnd(pNode); pNode = pNode->m_pNext) {
-            if (!(pNode->m_Value.GetParamValue(L"type", 0) & URL_TYPE_PUBLIC)) {
-                urls.PushBackInline(pNode->m_Value);
+        for (qList<StationURL>::iterator it = target.m_URLs.begin(); it != target.m_URLs.end(); ++it) {
+            if (!(it->GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC)) {
+                urls.push_back(*it);
             }
         }
     }
-    for (qList<StationURL>::Node* pNode = target.m_URLs.GetFirst(); !target.m_URLs.IsEnd(pNode); pNode = pNode->m_pNext) {
-        if (pNode->m_Value.GetParamValue(L"type", 0) & URL_TYPE_PUBLIC) {
-            urls.PushBackInline(pNode->m_Value);
+    for (qList<StationURL>::iterator it = target.m_URLs.begin(); it != target.m_URLs.end(); ++it) {
+        if (it->GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC) {
+            urls.push_back(*it);
         }
     }
     target.m_URLs = urls;

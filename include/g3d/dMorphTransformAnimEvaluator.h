@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "g3d/dCalcRatio.h"
-#include <cmath>
+#include <math.h>
 #include "nn/math/math_ARMv6.h"
 #include "nn/math/math_Quaternion.h"
 #include "nw/gfx/gfx_TransformAnimEvaluator.h"
@@ -21,12 +21,12 @@ public:
     explicit MorphTransformAnimEvaluator(nw::os::IAllocator* pAllocator) : nw::gfx::TransformAnimEvaluator(pAllocator) {}
     virtual ~MorphTransformAnimEvaluator(); // 0x004F1018 slot 0x00
     // 0x004F1014 (deleting dtor; falls into the destructor)
-    DECOMP_EMIT_COPY virtual const nw::gfx::TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x00747458 slot 0x08
+    virtual const nw::gfx::TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x00747458 slot 0x08
     // the group is remembered on success
-    u32 TryBind(nw::gfx::AnimGroup* pAnimGroup) override; // 0x004F0FF4 slot 0x0C
+    u32 TryBind(nw::gfx::AnimGroup* pAnimGroup); // 0x004F0FF4 slot 0x0C
     // the frame and the morph
-    void UpdateFrame() override; // 0x004F0F48 slot 0x14
-    DECOMP_EMIT_COPY virtual const nw::anim::AnimResult* GetResult(void* pTarget, int memberIdx) const // 0x00747464 slot 0x18
+    void UpdateFrame(); // 0x004F0F48 slot 0x14
+    virtual const nw::anim::AnimResult* GetResult(void* pTarget, int memberIdx) const // 0x00747464 slot 0x18
     {
         if (!GetMorphResult(static_cast<nw::gfx::CalculatedTransform*>(pTarget), memberIdx, m_CalcRatio.m_Ratio)) {
             return NULL;
@@ -36,7 +36,7 @@ public:
 
     // the result of the member blended with the transform the target has (the previous pose) by ratio: rotations by
     // a slerp of their quaternions, translations linearly; false if the member is not animated
-    DECOMP_EMIT_COPY bool GetMorphResult(nw::gfx::CalculatedTransform* pTarget, int memberIdx, f32 ratio) const; // 0x00746FE4
+    bool GetMorphResult(nw::gfx::CalculatedTransform* pTarget, int memberIdx, f32 ratio) const; // 0x00746FE4
 
     static const nw::gfx::TypeInfo s_TypeInfo;
 

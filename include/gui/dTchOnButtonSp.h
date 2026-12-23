@@ -21,11 +21,11 @@ class TchOnButtonSp : public ::gui::TchOnButton
 {
 public:
     TchOnButtonSp(bool isBottom, const Description& desc, lyt::TextArea* textArea); // 0x004FB0E4
-    ~TchOnButtonSp() override; // 0x004FB214 slot 0x00
+    ~TchOnButtonSp(); // 0x004FB214 slot 0x00
     // 0x004FB1E4 slot 0x04 (deleting dtor)
-    u32 GetKind() const override { return KIND_TOUCH_ON_BUTTON; } // 0x0074756C slot 0x0C
-    void UpdateIdle() override; // 0x004FB000 slot 0x28
-    void UpdatePressed() override; // 0x004F7FAC slot 0x2C
+    u32 GetKind() const { return KIND_TOUCH_ON_BUTTON; } // 0x0074756C slot 0x0C
+    void UpdateIdle(); // 0x004FB000 slot 0x28
+    void UpdatePressed(); // 0x004F7FAC slot 0x2C
 
     nw::lyt::Bounding* m_pBounding;  // 0x11C
     lyt::TextArea* m_pTextArea;      // 0x120

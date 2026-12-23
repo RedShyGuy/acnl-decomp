@@ -63,7 +63,7 @@ nn::nex::CompressionAlgorithm* nn::nex::ZLibPlugin::CreateAlgorithm()
 // 0x003568A8 slot 0x3C (name is ours)
 void nn::nex::ZLibPlugin::DeleteAlgorithm(nn::nex::CompressionAlgorithm* pAlgorithm)
 {
-    if (pAlgorithm != nullptr) {
+    if (pAlgorithm != NULL) {
         delete pAlgorithm;
     }
 }

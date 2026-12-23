@@ -6,20 +6,6 @@
 #include "nn/nex/nex_Key.h"
 #include "nn/nex/nex_qMap.h"
 
-namespace std {
-// (inline with the insert body in KeyCache::AddKey)
-template <>
-inline nn::nex::Buffer& map<u32, nn::nex::Buffer, less<u32>, nn::nex::MemAllocator<pair<const u32, nn::nex::Buffer> > >::operator[](const u32& key)
-{
-    return IndexInline(key);
-}
-template <>
-inline nn::nex::Key& map<u32, nn::nex::Key, less<u32>, nn::nex::MemAllocator<pair<const u32, nn::nex::Key> > >::operator[](const u32& key)
-{
-    return IndexInline(key);
-}
-} // namespace std
-
 namespace nn {
 namespace nex {
 // The keys derived from passwords, per id (the password must match). The member names are ours.

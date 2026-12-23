@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace net {
 // RTTI N3net16SearchDataResultE @ 0x008D0FD0
@@ -62,7 +62,7 @@ public:
     void Register(SearchDataResult* result); // 0x0050D224
     // sets the next unused result; NULL if there is none or it does not take the object
     SearchDataResult* Add(u32 ownerId, u64 dataId, u16 dataType); // 0x0050D244
-    DECOMP_EMIT_COPY SearchDataResult* Get(u32 index) const // 0x00747B04
+    SearchDataResult* Get(u32 index) const // 0x00747B04
     {
         return index < m_Num ? m_pResults[index] : NULL;
     }
@@ -77,7 +77,7 @@ ASSERT_SIZE(SearchDataResultList, 0x198);
 struct SearchDataParam
 {
     SearchDataParam(); // 0x0050D0C4
-    DECOMP_EMIT_COPY void Clear() // 0x0050D02C
+    void Clear() // 0x0050D02C
     {
         unk_0x0 = 0;
         unk_0x4 = 0;

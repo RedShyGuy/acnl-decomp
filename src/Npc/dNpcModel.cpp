@@ -9,7 +9,7 @@
 #include "g3d/dSortMeshGroup.h"
 #include "nw/gfx/res/gfx_ResModel.h"
 #include "stage/stage_Api.h"
-#include <cmath>
+#include <math.h>
 
 namespace {
 // the tool moves (its bank turns it at least this much per frame)

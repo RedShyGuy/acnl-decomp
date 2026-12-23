@@ -32,7 +32,7 @@
 #include "stage/stage_Api.h"
 #include "decomp.h"
 #include "Ac/dAcNpcNml_TalkRcpt.h"
-#include <cstring>
+#include <string.h>
 #include "Bank/bank_Extern.h"
 
 namespace {
@@ -578,14 +578,14 @@ SvFgName::SvFgName(SvFgName::ID name)
 }
 
 // 0x002FC9C4
-DECOMP_NOINLINE SvFgName::SvFgName(const SvFgName& other)
+SvFgName::SvFgName(const SvFgName& other)
 {
     id = other.id;
     flags = other.flags;
 }
 
 // 0x002FC978
-DECOMP_NOINLINE SvFgName& SvFgName::operator=(const SvFgName& other)
+SvFgName& SvFgName::operator=(const SvFgName& other)
 {
     id = other.id;
     flags = other.flags;
@@ -2137,21 +2137,21 @@ u32 GetFortuneTsunekichiIndex(const SvFgName* item)
 
 namespace {
 // (inline) the kind of the parameters of the item is kind (false without parameters or for a kind of KIND_END or more)
-DECOMP_ALWAYS_INLINE bool IsParamKind(const SvFgName* item, u8 kind)
+inline bool IsParamKind(const SvFgName* item, u8 kind)
 {
     const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
     return entry != NULL && entry->kind < item::KIND_END && entry->kind == kind;
 }
 
 // (inline) the group of the parameters of the item is group (false without parameters)
-DECOMP_ALWAYS_INLINE bool IsParamGroup(const SvFgName* item, u8 group)
+inline bool IsParamGroup(const SvFgName* item, u8 group)
 {
     const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
     return entry != NULL && entry->group < item::GROUP_NUM && entry->group == group;
 }
 
 // (inline) the fabric value of the item: the low ten bits of the flags (0 without a remake entry)
-DECOMP_ALWAYS_INLINE u32 GetFabricValue(const SvFgName* item)
+inline u32 GetFabricValue(const SvFgName* item)
 {
     if (!item->Func7694C0()) {
         return 0;
@@ -2162,7 +2162,7 @@ DECOMP_ALWAYS_INLINE u32 GetFabricValue(const SvFgName* item)
 
 // (inline) the number of fruits of a basket of fruits (KIND_MT_FRUIT / KIND_GOOD_MT_FRUIT: the item bits + 1, 2..9;
 // 0 otherwise)
-DECOMP_ALWAYS_INLINE u32 GetMtFruitCount(const SvFgName* item)
+inline u32 GetMtFruitCount(const SvFgName* item)
 {
     const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
     if (entry == NULL) {
@@ -2180,7 +2180,7 @@ DECOMP_ALWAYS_INLINE u32 GetMtFruitCount(const SvFgName* item)
 }
 
 // the kind of the item (KIND_END without parameters; GetKind inline)
-DECOMP_ALWAYS_INLINE u32 GetKindOf(const SvFgName* item)
+inline u32 GetKindOf(const SvFgName* item)
 {
     const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
     if (entry == NULL || entry->kind >= item::KIND_END) {
@@ -2563,7 +2563,7 @@ bool SvFgName::Func769190() const
 
 // (the parameters of the item have a furniture kind and a remake entry 1..607)
 // 0x007694C0
-DECOMP_NOINLINE bool SvFgName::Func7694C0() const
+bool SvFgName::Func7694C0() const
 {
     const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
     if (entry == NULL || !Func749394(entry)) {
@@ -2576,7 +2576,7 @@ DECOMP_NOINLINE bool SvFgName::Func7694C0() const
 // (the price Re-Tail pays for the item: a quarter of the price (-100 for fakes), with value twice that for a premium item,
 // with the Bell Boom ordinance 6/5 of it except for turnips and the group 115)
 // 0x0076A6D0
-DECOMP_NOINLINE s32 SvFgName::Func76A6D0(u32 value) const
+s32 SvFgName::Func76A6D0(u32 value) const
 {
     s32 price = GetItemPrice();
     if (IsParamKind(this, item::KIND_FAKE_PICTURE) || IsParamKind(this, item::KIND_FAKE_SCULPTURE)) {
@@ -2618,7 +2618,7 @@ bool SvFgName::Func76BFD8() const
 }
 
 // 0x0076CB50
-DECOMP_NOINLINE u32 SvFgName::Func76CB50() const
+u32 SvFgName::Func76CB50() const
 {
     if (!Func7694C0()) {
         return ftr::FABRIC_KIND_NONE;
@@ -2675,7 +2675,7 @@ stage::Name SvFgName::GetMuseumRoomOfItem() const
 }
 
 // 0x0076D1C0 (name is ours)
-DECOMP_NOINLINE u32 SvFgName::GetFabricIndex() const
+u32 SvFgName::GetFabricIndex() const
 {
     const u32 value = GetFabricValue(this);
     switch (Func76CB50()) {

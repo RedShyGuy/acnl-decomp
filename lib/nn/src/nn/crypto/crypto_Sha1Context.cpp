@@ -1,4 +1,5 @@
 #include "nn/crypto/crypto_Sha1Context.h"
+#include "byteswap.h"
 #include "nn/crypto/crypto_Api.h"
 
 namespace nn {
@@ -59,7 +60,7 @@ void nn::crypto::Sha1Context::ProcessBlock()
     u32 e = m_State[4];
     const u32* block = reinterpret_cast<const u32*>(m_Block);
     for (int i = 0; i < 16; i++) {
-        w[i] = __builtin_bswap32(block[i]);
+        w[i] = ByteSwap32(block[i]);
     }
     int t = 0;
     for (; t < 20; t++) {
@@ -109,11 +110,11 @@ void nn::crypto::Sha1Context::InitializeWithState(const void* pState, u64 size)
     m_BlockCountLow = blockCount;
     m_BlockCountHigh = blockCount >> 32;
     const u32* state = static_cast<const u32*>(pState);
-    m_State[0] = __builtin_bswap32(state[0]);
-    m_State[1] = __builtin_bswap32(state[1]);
-    m_State[2] = __builtin_bswap32(state[2]);
-    m_State[3] = __builtin_bswap32(state[3]);
-    m_State[4] = __builtin_bswap32(state[4]);
+    m_State[0] = ByteSwap32(state[0]);
+    m_State[1] = ByteSwap32(state[1]);
+    m_State[2] = ByteSwap32(state[2]);
+    m_State[3] = ByteSwap32(state[3]);
+    m_State[4] = ByteSwap32(state[4]);
 }
 
 // 0x004831BC | nintendogs:bytes [tier A]
@@ -121,11 +122,11 @@ void nn::crypto::Sha1Context::GetHash(void* pOutput)
 {
     AddPadding();
     u32* output = static_cast<u32*>(pOutput);
-    output[0] = __builtin_bswap32(m_State[0]);
-    output[1] = __builtin_bswap32(m_State[1]);
-    output[2] = __builtin_bswap32(m_State[2]);
-    output[3] = __builtin_bswap32(m_State[3]);
-    output[4] = __builtin_bswap32(m_State[4]);
+    output[0] = ByteSwap32(m_State[0]);
+    output[1] = ByteSwap32(m_State[1]);
+    output[2] = ByteSwap32(m_State[2]);
+    output[3] = ByteSwap32(m_State[3]);
+    output[4] = ByteSwap32(m_State[4]);
 }
 
 // 0x0048320C (name is ours)

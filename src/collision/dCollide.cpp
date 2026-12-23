@@ -13,7 +13,7 @@
 #include "sead/seadMathCalcCommon.h"
 #include "ssys/ma/ma_Math.h"
 
-#include <cmath>
+#include <math.h>
 
 namespace collision {
 // a test of a pair of shapes (the number of contacts)
@@ -56,7 +56,7 @@ inline f32 Clamp01(f32 value)
 }
 
 // 0x006F7F04
-DECOMP_NOINLINE void ClosestPointOnAABB(nn::math::VEC3* out, const nn::math::VEC3& point, const AABB* box)
+void ClosestPointOnAABB(nn::math::VEC3* out, const nn::math::VEC3& point, const AABB* box)
 {
     *out = point;
     if (out->x < box->m_Min.x) {
@@ -80,7 +80,7 @@ DECOMP_NOINLINE void ClosestPointOnAABB(nn::math::VEC3* out, const nn::math::VEC
 }
 
 // 0x006F7FD4
-DECOMP_NOINLINE void ClosestPointOnSegment(nn::math::VEC3* out, f32* pT, const nn::math::VEC3& point, const nn::math::VEC3& start,
+void ClosestPointOnSegment(nn::math::VEC3* out, f32* pT, const nn::math::VEC3& point, const nn::math::VEC3& start,
                            const nn::math::VEC3& end)
 {
     const nn::math::VEC3 segment = end - start;
@@ -93,7 +93,7 @@ DECOMP_NOINLINE void ClosestPointOnSegment(nn::math::VEC3* out, f32* pT, const n
 }
 
 // 0x006F8094 (the regions of the triangle in turn: the corners, the edges, the inside)
-DECOMP_NOINLINE void ClosestPointOnTriangle(nn::math::VEC3* out, const nn::math::VEC3& point, const Triangle* triangle)
+void ClosestPointOnTriangle(nn::math::VEC3* out, const nn::math::VEC3& point, const Triangle* triangle)
 {
     const nn::math::VEC3& a = triangle->m_Vertices[0];
     const nn::math::VEC3& b = triangle->m_Vertices[1];
@@ -153,7 +153,7 @@ DECOMP_NOINLINE void ClosestPointOnTriangle(nn::math::VEC3* out, const nn::math:
 }
 
 // 0x006F84AC (the closest points c1 and c2 of the segments p1-q1 and p2-q2 and their parameters)
-DECOMP_NOINLINE DECOMP_NOIPA void ClosestPointsOfSegments(nn::math::VEC3* c1, nn::math::VEC3* c2, f32* pS, f32* pT, const nn::math::VEC3& p1,
+void ClosestPointsOfSegments(nn::math::VEC3* c1, nn::math::VEC3* c2, f32* pS, f32* pT, const nn::math::VEC3& p1,
                              const nn::math::VEC3& q1, const nn::math::VEC3& p2, const nn::math::VEC3& q2)
 {
     const nn::math::VEC3 d1 = q1 - p1;
@@ -208,7 +208,7 @@ DECOMP_NOINLINE DECOMP_NOIPA void ClosestPointsOfSegments(nn::math::VEC3* c1, nn
 }
 
 // 0x006F724C
-DECOMP_NOINLINE s32 CollideSphereAABB(Contact* out, u32 size, const Shape* a, const Shape* b)
+s32 CollideSphereAABB(Contact* out, u32 size, const Shape* a, const Shape* b)
 {
     if (size < sizeof(Contact)) {
         return 0;
@@ -230,7 +230,7 @@ DECOMP_NOINLINE s32 CollideSphereAABB(Contact* out, u32 size, const Shape* a, co
 }
 
 // 0x006F7404 (two contacts: at the height of the bottom and of the top of the cylinder)
-DECOMP_NOINLINE s32 CollideCylinderAABB(Contact* out, u32 size, const Shape* a, const Shape* b)
+s32 CollideCylinderAABB(Contact* out, u32 size, const Shape* a, const Shape* b)
 {
     if (size < sizeof(Contact) * 2) {
         return 0;
@@ -264,7 +264,7 @@ DECOMP_NOINLINE s32 CollideCylinderAABB(Contact* out, u32 size, const Shape* a, 
 }
 
 // 0x006F75EC
-DECOMP_NOINLINE s32 CollideSphereSphere(Contact* out, u32 size, const Shape* a, const Shape* b)
+s32 CollideSphereSphere(Contact* out, u32 size, const Shape* a, const Shape* b)
 {
     if (size < sizeof(Contact)) {
         return 0;
@@ -288,7 +288,7 @@ DECOMP_NOINLINE s32 CollideSphereSphere(Contact* out, u32 size, const Shape* a, 
 }
 
 // 0x006F774C (the depth only counts the radius of the sphere)
-DECOMP_NOINLINE s32 CollideSphereCapsule(Contact* out, u32 size, const Shape* a, const Shape* b)
+s32 CollideSphereCapsule(Contact* out, u32 size, const Shape* a, const Shape* b)
 {
     if (size < sizeof(Contact)) {
         return 0;
@@ -311,7 +311,7 @@ DECOMP_NOINLINE s32 CollideSphereCapsule(Contact* out, u32 size, const Shape* a,
 }
 
 // 0x006F78A4 (unfinished in the original: the closest points are found, but it never reports a contact)
-DECOMP_NOINLINE s32 CollideCapsuleCapsule(Contact*, u32 size, const Shape* a, const Shape* b)
+s32 CollideCapsuleCapsule(Contact*, u32 size, const Shape* a, const Shape* b)
 {
     if (size < sizeof(Contact)) {
         return 0;
@@ -326,7 +326,7 @@ DECOMP_NOINLINE s32 CollideCapsuleCapsule(Contact*, u32 size, const Shape* a, co
 }
 
 // 0x006F7920
-DECOMP_NOINLINE s32 CollideSphereCylinder(Contact* out, u32 size, const Shape* a, const Shape* b)
+s32 CollideSphereCylinder(Contact* out, u32 size, const Shape* a, const Shape* b)
 {
     if (size < sizeof(Contact)) {
         return 0;
@@ -354,7 +354,7 @@ DECOMP_NOINLINE s32 CollideSphereCylinder(Contact* out, u32 size, const Shape* a
 }
 
 // 0x006F7ACC (only for a sphere in front of the triangle; also fills the normal and the depth of a second contact)
-DECOMP_NOINLINE s32 CollideSphereTriangle(Contact* out, u32 size, const Shape* a, const Shape* b)
+s32 CollideSphereTriangle(Contact* out, u32 size, const Shape* a, const Shape* b)
 {
     if (size < sizeof(Contact)) {
         return 0;
@@ -383,7 +383,7 @@ DECOMP_NOINLINE s32 CollideSphereTriangle(Contact* out, u32 size, const Shape* a
 }
 
 // 0x006F7C98 (two contacts: on the side of b at the height of the bottom and of the top of a)
-DECOMP_NOINLINE s32 CollideCylinderCylinder(Contact* out, u32 size, const Shape* a, const Shape* b)
+s32 CollideCylinderCylinder(Contact* out, u32 size, const Shape* a, const Shape* b)
 {
     if (size < sizeof(Contact) * 2) {
         return 0;

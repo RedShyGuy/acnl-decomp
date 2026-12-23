@@ -5,6 +5,7 @@
 #include "nn/nex/nex_InetAddress.h"
 #include "nn/nex/nex_InputEmulationDevice.h"
 #include "nn/nex/nex_NATProperties.h"
+#include "nn/nex/nex_Network.h"
 #include "nn/nex/nex_OutputEmulationDevice.h"
 #include "nn/nex/nex_PseudoGlobalVariable.h"
 #include "nn/nex/nex_RootObject.h"
@@ -75,7 +76,11 @@ public:
 
     // a random port from 49152 to 65534
     static u16 GetNextPortNumber(); // 0x0036B24C | mk7dlp:bytes [tier A]
-    static RootTransport* GetInstance(); // 0x0036AEF0 | fefates:callgraph [tier C]
+    static RootTransport* GetInstance() // 0x0036AEF0 | fefates:callgraph [tier C]
+    {
+        Network* pNetwork = Network::GetInstance();
+        return pNetwork != NULL ? pNetwork->m_pRootTransport : NULL;
+    }
     // the well-known port of the transports (9203 by default)
     static u16 GetWellKnownPortNumber(); // 0x0036B278
     static void SetWellKnownPortNumber(unsigned short port); // 0x0036B2C4

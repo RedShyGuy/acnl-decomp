@@ -9,9 +9,9 @@ Trace* Trace::s_pInstance;
 // 0x00428DD8 | fefates:callgraph [tier C]
 void nn::pia::common::Trace::DestroyInstance()
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         delete s_pInstance;
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
 }
 

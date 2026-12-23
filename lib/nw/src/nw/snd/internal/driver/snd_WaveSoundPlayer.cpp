@@ -29,8 +29,8 @@ void nw::snd::internal::driver::WaveSoundPlayer::Initialize()
     m_IsReleasePriorityFix = false;
     m_PanRange = 1.0f;
     m_Priority = CHANNEL_PRIORITY_BASE;
-    m_pWaveSoundFile = nullptr;
-    m_pWaveFile = nullptr;
+    m_pWaveSoundFile = NULL;
+    m_pWaveFile = NULL;
     m_StartInfo.index = -1;
     m_WaveSoundInfo.pitch = 1.0f;
     m_WaveSoundInfo.pan = 64;
@@ -40,7 +40,7 @@ void nw::snd::internal::driver::WaveSoundPlayer::Initialize()
     m_WaveSoundInfo.mainSend = 127;
     m_LfoParam.Initialize();
     m_IsChannelStarted = false;
-    m_pChannel = nullptr;
+    m_pChannel = NULL;
     m_WaveType = -1;
     m_ResState = RES_STATE_NONE;
     m_IsRegisteredPlayerCallback = false;
@@ -64,7 +64,7 @@ bool nw::snd::internal::driver::WaveSoundPlayer::StartChannel()
     const int priority = m_Priority + CHANNEL_PRIORITY_BASE;
     WaveInfo waveInfo;
     WaveFileReader waveReader(m_pWaveFile, m_WaveType);
-    if (!waveReader.ReadWaveInfo(&waveInfo, nullptr)) {
+    if (!waveReader.ReadWaveInfo(&waveInfo, NULL)) {
         return false;
     }
 
@@ -80,7 +80,7 @@ bool nw::snd::internal::driver::WaveSoundPlayer::StartChannel()
 
     const int channelCount = waveInfo.channelCount > 2 ? 2 : waveInfo.channelCount;
     Channel* pChannel = Channel::AllocChannel(channelCount, priority, ChannelCallbackFunc, reinterpret_cast<u32>(this));
-    if (pChannel == nullptr) {
+    if (pChannel == NULL) {
         return false;
     }
     WaveSoundFileReader reader(m_pWaveSoundFile);
@@ -103,7 +103,7 @@ bool nw::snd::internal::driver::WaveSoundPlayer::StartChannel()
 // 0x004CDC10 | fefates:bytes [tier B]
 void nw::snd::internal::driver::WaveSoundPlayer::UpdateChannel()
 {
-    if (m_pChannel == nullptr) {
+    if (m_pChannel == NULL) {
         return;
     }
     const f32 volume = m_Volume;
@@ -178,7 +178,7 @@ void nw::snd::internal::driver::WaveSoundPlayer::ChannelCallbackFunc(Channel* pC
     if (status == Channel::CALLBACK_STATUS_FINISH) {
         Channel::FreeChannel(pChannel);
     }
-    pPlayer->m_pChannel = nullptr;
+    pPlayer->m_pChannel = NULL;
 }
 
 // 0x004CDEC0 slot 0x24
@@ -205,7 +205,7 @@ void nw::snd::internal::driver::WaveSoundPlayer::Stop()
 void nw::snd::internal::driver::WaveSoundPlayer::Pause(bool isPause)
 {
     m_IsPause = isPause;
-    if (m_pChannel != nullptr) {
+    if (m_pChannel != NULL) {
         m_pChannel->Pause(isPause);
     }
 }
@@ -228,11 +228,11 @@ void nw::snd::internal::driver::WaveSoundPlayer::Update()
 {
     switch (m_ResState) {
     case RES_STATE_LOAD_REQUESTED: {
-        if (m_pLoaderManager == nullptr) {
+        if (m_pLoaderManager == NULL) {
             return;
         }
         WaveSoundLoader* pLoader = m_pLoaderManager->Alloc();
-        if (pLoader == nullptr) {
+        if (pLoader == NULL) {
             return;
         }
         m_pLoader = pLoader;
@@ -242,9 +242,9 @@ void nw::snd::internal::driver::WaveSoundPlayer::Update()
         // fall through
     case RES_STATE_LOADING: {
         WaveSoundLoader::DataLoadTask& task = m_pLoader->m_Task;
-        if (task.m_pPlayerHeap == nullptr) {
+        if (task.m_pPlayerHeap == NULL) {
             task.m_pPlayerHeap = task.m_Arg.soundPlayer->detail_AllocPlayerHeap();
-            if (task.m_pPlayerHeap == nullptr) {
+            if (task.m_pPlayerHeap == NULL) {
                 return;
             }
             task.m_pPlayerHeap->Clear();
@@ -286,7 +286,7 @@ void nw::snd::internal::driver::WaveSoundPlayer::Update()
     }
     if (!m_IsPause) {
         if (m_IsChannelStarted) {
-            if (m_pChannel == nullptr) {
+            if (m_pChannel == NULL) {
                 WaveSoundPlayer::Stop();
                 return;
             }
@@ -321,14 +321,14 @@ void nw::snd::internal::driver::WaveSoundPlayer::Finalize()
     WaveSoundPlayer::Stop();
     if (m_IsActive) {
         DisposeCallbackManager::GetInstance().UnregisterDisposeCallback(this);
-        if (m_pChannel != nullptr) {
+        if (m_pChannel != NULL) {
             if (m_pChannel->m_ActiveFlag) {
                 UpdateChannel();
                 m_pChannel->Release();
             }
-            if (m_pChannel != nullptr) {
+            if (m_pChannel != NULL) {
                 Channel::FreeChannel(m_pChannel);
-                m_pChannel = nullptr;
+                m_pChannel = NULL;
             }
         }
         m_IsActive = false;
@@ -337,15 +337,15 @@ void nw::snd::internal::driver::WaveSoundPlayer::Finalize()
         BasicSoundPlayer::Finalize();
         m_IsInitialized = false;
     }
-    if (m_pLoader != nullptr) {
+    if (m_pLoader != NULL) {
         m_pLoaderManager->Free(m_pLoader);
-        m_pLoader = nullptr;
+        m_pLoader = NULL;
     }
 }
 
 // 0x004CE3B0 | fefates:bytes [tier B]
 nw::snd::internal::driver::WaveSoundPlayer::WaveSoundPlayer()
-    : m_IsInitialized(false), m_IsRegisteredPlayerCallback(false), m_IsLoop(false), m_pLoaderManager(nullptr), m_pLoader(nullptr)
+    : m_IsInitialized(false), m_IsRegisteredPlayerCallback(false), m_IsLoop(false), m_pLoaderManager(NULL), m_pLoader(NULL)
 {
 }
 

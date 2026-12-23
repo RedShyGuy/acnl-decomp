@@ -14,6 +14,6 @@ class ArtPlateTalkRecept : public ::MuseumPlateBaseTalkRecept
 public:
     explicit ArtPlateTalkRecept(DemoActor* actor); // ModuleMuseum.cro +0x0024D8 (import thunk 0x00150480)
 
-    void OnPageEnd(u8 value) override; // ModuleMuseum.cro +0x002410 slot 0xA4
+    void OnPageEnd(u8 value); // ModuleMuseum.cro +0x002410 slot 0xA4
 };
 ASSERT_SIZE(ArtPlateTalkRecept, 0x120);

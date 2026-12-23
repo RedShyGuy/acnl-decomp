@@ -1,9 +1,11 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/gr/CTR/CTR_Api.h"
+#include "nn/gr/CTR/detail/gr_Command.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gr/CTR/gr_Types.h"
-#include "nn/gr/CTR/detail/gr_Command.h"
 
 #include <string.h>
 
@@ -68,21 +70,43 @@ public:
     void EnableAttrAsArray(const BindSymbolVSInput& symbol, u32 physicalAddr, PicaDataVertexAttrType type); // 0x0034AD70 | tier C
     void EnableAttrAsConst(const BindSymbolVSInput& symbol, u8 dimension, const f32* values); // 0x0034AEA0 | nintendogs:bytes [confirmed by fefates] [tier A]
     void EnableInterleavedArray(const InterleaveInfo& info, u32 physicalAddr); // 0x0034AF38 (name is ours)
-    u32* MakeDrawCommand(u32* command, const IndexStream& stream) const; // 0x00727B4C | nintendogs:bytes [confirmed by fefates, mk7dlp] [tier A]
+    // 0x00727B4C | nintendogs:bytes [confirmed by fefates, mk7dlp] [tier A]
+    u32* MakeDrawCommand(u32* command, const IndexStream& stream) const
+    {
+        *command++ = 1;
+        *command++ = PICA_COMMAND_HEADER(0x25F);
+        *command++ = (stream.m_IsUnsignedByte ? 0 : 0x80000000) | (stream.m_PhysicalAddr - (detail::s_VertexBufferBase << 3));
+        *command++ = PICA_COMMAND_HEADER(0x227);
+        *command++ = stream.m_DrawVertexCount;
+        *command++ = PICA_COMMAND_HEADER(0x228);
+        *command++ = 0;
+        *command++ = PICA_COMMAND_HEADER_MASK(0x245, 0x1);
+        *command++ = 1;
+        *command++ = PICA_COMMAND_HEADER(0x22F);
+        *command++ = 1;
+        *command++ = PICA_COMMAND_HEADER_MASK(0x245, 0x1);
+        *command++ = 1;
+        *command++ = PICA_COMMAND_HEADER(0x231);
+        *command++ = 0;
+        *command++ = PICA_COMMAND_HEADER_MASK(0x25E, 0x8);
+        *command++ = 0;
+        *command++ = PICA_COMMAND_HEADER_MASK(0x25E, 0x8);
+        return command;
+    }
     // (inline; the same block in sead::ptcl and the weather effects of the game; name is ours) all attributes off: no
     // attribute arrays (registers 0x201-0x226) and the twelve fixed attributes set to 0
     static u32* MakeDisableAttrCommand(u32* command)
     {
         *command++ = 0;
-        *command++ = detail::CommandHeader(REG_ATTRIBBUFFERS_FORMAT_LOW);
+        *command++ = PICA_COMMAND_HEADER(REG_ATTRIBBUFFERS_FORMAT_LOW);
         *command++ = 0;
-        *command++ = detail::CommandHeader(REG_ATTRIBBUFFERS_FORMAT_HIGH);
+        *command++ = PICA_COMMAND_HEADER(REG_ATTRIBBUFFERS_FORMAT_HIGH);
         memset(command, 0, 38 * sizeof(u32));
-        command[1] = detail::CommandHeader(REG_ATTRIBBUFFER0_OFFSET, 0xF, 35, true);
+        command[1] = PICA_COMMAND_HEADER_SEQUENCE(REG_ATTRIBBUFFER0_OFFSET, 0xF, 35);
         command += 38;
         for (u32 i = 0; i < ATTRIBUTE_COUNT; i++) {
             command[0] = i;
-            command[1] = detail::CommandHeader(REG_FIXEDATTRIB_INDEX, 0xF, 3, true);
+            command[1] = PICA_COMMAND_HEADER_SEQUENCE(REG_FIXEDATTRIB_INDEX, 0xF, 3);
             command[2] = 0;
             command[3] = 0;
             command[4] = 0;
@@ -124,18 +148,18 @@ public:
         for (u32 i = 0; i < ATTRIBUTE_COUNT; i++) {
             if (m_LoadArrays[i].m_PhysicalAddr != 0) {
                 command[0] = 0;
-                command[1] = detail::CommandHeader(REG_ATTRIBBUFFER0_OFFSET + i * 3, 0xF, 2, true);
+                command[1] = PICA_COMMAND_HEADER_SEQUENCE(REG_ATTRIBBUFFER0_OFFSET + i * 3, 0xF, 2);
                 command[2] = 0;
                 command[3] = 0;
                 command += 4;
             } else {
                 command[0] = 0;
-                command[1] = detail::CommandHeader(REG_ATTRIBBUFFER0_CONFIG2 + i * 3);
+                command[1] = PICA_COMMAND_HEADER(REG_ATTRIBBUFFER0_CONFIG2 + i * 3);
                 command += 2;
             }
             if (m_ConstAttrs[i].m_Dimension != 0) {
                 command[0] = i;
-                command[1] = detail::CommandHeader(REG_FIXEDATTRIB_INDEX, 0xF, 3, true);
+                command[1] = PICA_COMMAND_HEADER_SEQUENCE(REG_FIXEDATTRIB_INDEX, 0xF, 3);
                 command[2] = 0;
                 command[3] = 0;
                 command[4] = 0;
@@ -145,8 +169,112 @@ public:
         }
         return command;
     }
-    u32* MakeEnableAttrCommand_(u32* command) const; // 0x00727BEC | mk7dlp:callgraph [confirmed by fefates] [tier A]
-    DECOMP_NOINLINE void DisableAttr_(u32 index); // 0x0034AC30 | nintendogs:bytes [confirmed by fefates] [tier A]
+    // 0x00727BEC | mk7dlp:callgraph [confirmed by fefates] [tier A]
+    u32* MakeEnableAttrCommand_(u32* command) const
+    {
+        u32* const attributeCount = &command[0];
+        command[1] = PICA_COMMAND_HEADER_MASK(0x2B9, 0xB);
+        u32* const inputCount = &command[2];
+        command[3] = PICA_COMMAND_HEADER_MASK(0x242, 0x1);
+        // the input permutation, low word at [4] and high word at [6]
+        u32* const permutation = &command[4];
+        command[4] = 0;
+        command[5] = PICA_COMMAND_HEADER(0x2BB);
+        command[6] = 0;
+        command[7] = PICA_COMMAND_HEADER(0x2BC);
+        const u32 base = detail::s_VertexBufferBase;
+        command[8] = base;
+        u32* const arrayHeader = &command[9];
+        // the attribute formats; the upper word is only updated (original behavior)
+        u32* const format = &command[10];
+        command[10] = 0;
+        command += 12;
+
+        s32 arrayCount = 0;
+        s32 attrCount = 0;
+        for (s32 i = 0; i < ATTRIBUTE_COUNT; ++i) {
+            const LoadArray& array = m_LoadArrays[i];
+            if (array.m_PhysicalAddr == 0) {
+                continue;
+            }
+            ++arrayCount;
+            u32 components[2] = { 0, 0 };
+            u32 offset = 0;
+            u32 alignment = 1;
+            u32 componentCount = 0;
+            for (s32 j = 0; j < ATTRIBUTE_COUNT; ++j) {
+                switch (array.m_Types[j]) {
+                case 2:
+                case 6:
+                case 10:
+                case 14: // s16
+                    offset = (offset + 1) & ~1;
+                    if (alignment < 2) {
+                        alignment = 2;
+                    }
+                    break;
+                case 3:
+                case 7:
+                case 11:
+                case 15: // f32
+                    offset = (offset + 3) & ~3;
+                    if (alignment < 4) {
+                        alignment = 4;
+                    }
+                    break;
+                default:
+                    break;
+                }
+                const u32 size = array.m_ByteSizes[j];
+                if (size == 0) {
+                    break;
+                }
+                offset += size;
+                if (array.m_AttrIndex[j] >= 0) {
+                    components[j / 8] |= attrCount << ((j % 8) * 4);
+                    format[attrCount / 8] |= array.m_Types[j] << ((attrCount % 8) * 4);
+                    u32& value = permutation[(attrCount / 8) * 2];
+                    value = (value & ~(0xF << ((attrCount % 8) * 4))) | (array.m_AttrIndex[j] << ((attrCount % 8) * 4));
+                    ++attrCount;
+                } else {
+                    // padding of 4, 8, 12 or 16 bytes
+                    components[j / 8] |= (11 + (size >> 2)) << ((j % 8) * 4);
+                }
+                ++componentCount;
+            }
+            *command++ = array.m_PhysicalAddr - (base << 3);
+            *command++ = components[0];
+            *command++ = (((offset + alignment - 1) & ~(alignment - 1)) << 16) | (componentCount << 28) | components[1];
+        }
+        *arrayHeader = PICA_COMMAND_HEADER_SEQUENCE(0x200, 0xF, arrayCount * 3 + 2);
+        if (arrayCount & 1) {
+            *command++ = 0;
+        }
+
+        for (s32 i = ATTRIBUTE_COUNT - 1; i >= 0; --i) {
+            const ConstAttr& attr = m_ConstAttrs[i];
+            if (attr.m_Dimension == 0) {
+                continue;
+            }
+            *command++ = attrCount;
+            *command++ = PICA_COMMAND_HEADER_SEQUENCE(0x232, 0xF, 3);
+            // four float24 values in three words, w first
+            *command++ = ((Float32ToFloat24(attr.m_Value[2]) >> 16) & 0xFF) | (Float32ToFloat24(attr.m_Value[3]) << 8);
+            *command++ = (Float32ToFloat24(attr.m_Value[2]) << 16) | ((Float32ToFloat24(attr.m_Value[1]) >> 8) & 0xFFFF);
+            *command++ = (Float32ToFloat24(attr.m_Value[0]) & 0xFFFFFF) | (Float32ToFloat24(attr.m_Value[1]) << 24);
+            *command++ = 0;
+            u32& value = permutation[(attrCount / 8) * 2];
+            value = (value & ~(0xF << ((attrCount % 8) * 4))) | (i << ((attrCount % 8) * 4));
+            format[1] |= 1 << (16 + attrCount);
+            ++attrCount;
+        }
+
+        *attributeCount = (attrCount - 1) | 0xA0000000;
+        *inputCount = attrCount - 1;
+        format[1] = (format[1] & 0x0FFFFFFF) | ((attrCount - 1) << 28);
+        return command;
+    }
+    void DisableAttr_(u32 index); // 0x0034AC30 | nintendogs:bytes [confirmed by fefates] [tier A]
 
     mutable u32 m_CommandCacheSize;             // 0x000, 0 when the cache must be rebuilt
     mutable u32 m_CommandCache[84];             // 0x004

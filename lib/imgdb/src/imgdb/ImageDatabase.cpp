@@ -34,7 +34,7 @@ const int IMAGE_PATH_SIZE = 44;
 
 } // namespace
 
-DECOMP_ALWAYS_INLINE bool imgdb::ImageDatabase::IsLessRecordLink(const ImageDbRecordLink& a, const ImageDbRecordLink& b) const
+inline bool imgdb::ImageDatabase::IsLessRecordLink(const ImageDbRecordLink& a, const ImageDbRecordLink& b) const
 {
     if (a.GetDays() != b.GetDays())
     {
@@ -71,7 +71,7 @@ DECOMP_ALWAYS_INLINE bool imgdb::ImageDatabase::IsLessRecordLink(const ImageDbRe
 }
 
 // the list entries of the valid records of a storage
-DECOMP_ALWAYS_INLINE void imgdb::ImageDatabase::AddRecordLinks(StorageType storage)
+inline void imgdb::ImageDatabase::AddRecordLinks(StorageType storage)
 {
     PictureDatabase& database = m_Databases[storage];
     int recordNum = database.m_RecordNum;
@@ -239,7 +239,7 @@ Result imgdb::ImageDatabase::RegisterJpeg(StorageType storage, const void* data,
 }
 
 // 0x005A6100 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE Result imgdb::ImageDatabase::SaveDatabase(StorageType storage)
+Result imgdb::ImageDatabase::SaveDatabase(StorageType storage)
 {
     Result result = WritePictureDatabase(storage, false, false);
     if (m_Databases[storage].m_pLegacyData != NULL)
@@ -721,7 +721,7 @@ imgdb::ImageDatabase::~ImageDatabase()
 }
 
 // 0x005AA904 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE Result imgdb::ImageDatabase::WritePictureDatabase(StorageType storage, bool isLegacy, bool isBreakCrc)
+Result imgdb::ImageDatabase::WritePictureDatabase(StorageType storage, bool isLegacy, bool isBreakCrc)
 {
     PictureDatabase& database = m_Databases[storage];
     if (isLegacy)
@@ -754,7 +754,7 @@ int imgdb::ImageDatabase::GetEmptyImageNum(StorageType storage) const
 }
 
 // 0x00755148 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE void imgdb::ImageDatabase::InsertRecordLinkList(DynamicArray<ImageDbRecordLink, XAllocator<ImageDbRecordLink> >& list,
+void imgdb::ImageDatabase::InsertRecordLinkList(DynamicArray<ImageDbRecordLink, XAllocator<ImageDbRecordLink> >& list,
                                                 const ImageDbRecordLink& link) const
 {
     list.Insert(FindRecordLinkListInsertPos(list, link), link);

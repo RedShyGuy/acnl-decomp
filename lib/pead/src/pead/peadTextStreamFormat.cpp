@@ -4,7 +4,7 @@
 #include "pead/peadStreamSrc.h"
 #include "pead/peadStringUtil.h"
 
-#include <cstdio>
+#include <stdio.h>
 
 namespace pead {
 namespace {

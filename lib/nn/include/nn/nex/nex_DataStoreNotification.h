@@ -19,8 +19,3 @@ ASSERT_SIZE(DataStoreNotification, 0x18);
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// (out of line)
-template <>
-DECOMP_NOINLINE void vector<nn::nex::DataStoreNotification, nn::nex::MemAllocator<nn::nex::DataStoreNotification> >::_C_insert_aux(nn::nex::DataStoreNotification* pos, const nn::nex::DataStoreNotification& value);
-} // namespace std

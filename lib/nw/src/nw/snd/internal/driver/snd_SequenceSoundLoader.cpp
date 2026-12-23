@@ -8,15 +8,15 @@ namespace snd {
 namespace internal {
 namespace driver {
 // 0x004D2660 | fefates:callgraph [tier C]
-DECOMP_NOINLINE bool nw::snd::internal::driver::SequenceSoundLoader::IsInUse()
+bool nw::snd::internal::driver::SequenceSoundLoader::IsInUse()
 {
     return !m_Task.m_Event.TryWait();
 }
 
 // 0x004D267C | fefates:bytes [tier B]
-DECOMP_NOINLINE void nw::snd::internal::driver::SequenceSoundLoader::Finalize()
+void nw::snd::internal::driver::SequenceSoundLoader::Finalize()
 {
-    if (m_Task.m_pPlayerHeap != nullptr) {
+    if (m_Task.m_pPlayerHeap != NULL) {
         m_Task.m_Arg.soundPlayer->detail_FreePlayerHeap(m_Task.m_pPlayerHeap);
     }
 }

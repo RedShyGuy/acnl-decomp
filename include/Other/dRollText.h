@@ -36,7 +36,7 @@ public:
 
     // (inline in the constructors of the derived classes) the length of the texts
     explicit RollText(u32 textLength) : m_Text0(textLength), m_Text1(textLength) {}
-    ~RollText() override; // 0x006B25CC
+    ~RollText(); // 0x006B25CC
 
     // the states of the line (the machine starts idle)
     void StartStates(); // 0x006B2210

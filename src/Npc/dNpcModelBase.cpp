@@ -24,7 +24,7 @@
 #include "ssys/ma/dAllocator.h"
 #include "stage/stage_Api.h"
 #include "time/time_Api.h"
-#include <cstring>
+#include <string.h>
 
 // the render priorities of the materials of the villagers (filled by game code)
 // 0x00A84490

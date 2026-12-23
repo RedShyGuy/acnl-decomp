@@ -30,14 +30,14 @@ public:
     };
 
     explicit TglButton(const Description& desc); // 0x00501154
-    ~TglButton() override; // 0x005012EC slot 0x00
+    ~TglButton(); // 0x005012EC slot 0x00
     // 0x005012BC slot 0x04 (deleting dtor)
-    u32 GetKind() const override { return KIND_TOGGLE_BUTTON; } // 0x00747878 slot 0x0C
+    u32 GetKind() const { return KIND_TOGGLE_BUTTON; } // 0x00747878 slot 0x0C
     // (switched off)
-    void SetEnabled(bool enabled, bool playAnimation, bool keepAnimation) override; // 0x00500FD0 slot 0x10
-    void Reset(bool isRelease) override; // 0x00500EB4 slot 0x1C
-    void UpdatePressed() override; // 0x00500D58 slot 0x2C
-    void UpdateDecided() override; // 0x00500D38 slot 0x30
+    void SetEnabled(bool enabled, bool playAnimation, bool keepAnimation); // 0x00500FD0 slot 0x10
+    void Reset(bool isRelease); // 0x00500EB4 slot 0x1C
+    void UpdatePressed(); // 0x00500D58 slot 0x2C
+    void UpdateDecided(); // 0x00500D38 slot 0x30
 
     // switched on or off, back to STATE_IDLE
     void SetOn(bool isOn); // 0x00500F3C

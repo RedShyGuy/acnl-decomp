@@ -3,8 +3,8 @@
 #include "pead/peadFixedSafeStringBase.h"
 #include "pead/peadSafeStringBase.h"
 
-#include <cstdarg>
-#include <cstdio>
+#include <stdarg.h>
+#include <stdio.h>
 
 // The functions of pia's copies of the SafeString classes, their null character, the empty strings and the
 // copies of their template members (the name of the file is ours).

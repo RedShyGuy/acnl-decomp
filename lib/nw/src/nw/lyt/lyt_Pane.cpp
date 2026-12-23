@@ -16,7 +16,7 @@ namespace local {
 namespace {
 // 0x0014EE54 | mk7dlp:bytes
 // the parent matrix times the scale and translation (the rotation is none)
-DECOMP_NOINLINE void MultMatrixSRTxST(nn::math::MTX34* pMtx, const nn::math::MTX34* pMtxParent, const nn::math::VEC2* pScale, const nn::math::VEC3* pTransform)
+void MultMatrixSRTxST(nn::math::MTX34* pMtx, const nn::math::MTX34* pMtxParent, const nn::math::VEC2* pScale, const nn::math::VEC3* pTransform)
 {
     f32 m00 = pMtxParent->m[0][0];
     f32 m01 = pMtxParent->m[0][1];
@@ -73,7 +73,7 @@ inline f32 DegToFIdx(f32 deg)
 } // namespace
 
 // 0x00976164 (name is ours)
-const PaneTypeInfo nw::lyt::Pane::s_TypeInfo(nullptr);
+const PaneTypeInfo nw::lyt::Pane::s_TypeInfo(NULL);
 
 // sets s_TypeInfo
 // 0x00786370 (static initializer)
@@ -104,9 +104,9 @@ nw::lyt::Pane::Pane(const res::Pane* pBlock)
 // 0x004B7C78 | nintendogs:bytes-fuzzy [tier A]
 void nw::lyt::Pane::Init()
 {
-    m_pParent = nullptr;
+    m_pParent = NULL;
     m_Flag = 0;
-    m_pExtUserDataList = nullptr;
+    m_pExtUserDataList = NULL;
     nn::math::ARMv6::MTX34CopyAsm(&m_Mtx, &nn::math::MTX34::Identity());
     nn::math::ARMv6::MTX34CopyAsm(&m_GlbMtx, &nn::math::MTX34::Identity());
 }
@@ -125,7 +125,7 @@ nw::lyt::Pane::~Pane()
         }
     }
 
-    UnbindAnimationSelf(nullptr);
+    UnbindAnimationSelf(NULL);
 }
 
 // 0x0073CE08 slot 0x08 (name is ours)
@@ -186,7 +186,7 @@ u8 nw::lyt::Pane::GetMaterialNum() const
 // 0x0073CC58 slot 0x28
 Material* nw::lyt::Pane::GetMaterial(u32 /*idx*/)
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x004B7890 slot 0x2C | nintendogs:bytes
@@ -198,12 +198,12 @@ Pane* nw::lyt::Pane::FindPaneByName(const char* findName, bool bRecursive)
     if (bRecursive) {
         for (PaneList::iterator it = m_ChildList.begin(); it != m_ChildList.end(); ++it) {
             Pane* pPane = FromLink(it.GetNode())->FindPaneByName(findName, bRecursive);
-            if (pPane != nullptr) {
+            if (pPane != NULL) {
                 return pPane;
             }
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x004B7994 slot 0x30 | nintendogs:bytes
@@ -212,19 +212,19 @@ Material* nw::lyt::Pane::FindMaterialByName(const char* findName, bool bRecursiv
     const u32 materialNum = GetMaterialNum();
     for (u32 i = 0; i < materialNum; ++i) {
         Material* pMaterial = GetMaterial(i);
-        if (pMaterial != nullptr && internal::EqualsMaterialName(pMaterial->GetName(), findName)) {
+        if (pMaterial != NULL && internal::EqualsMaterialName(pMaterial->GetName(), findName)) {
             return pMaterial;
         }
     }
     if (bRecursive) {
         for (PaneList::iterator it = m_ChildList.begin(); it != m_ChildList.end(); ++it) {
             Material* pMaterial = FromLink(it.GetNode())->FindMaterialByName(findName, bRecursive);
-            if (pMaterial != nullptr) {
+            if (pMaterial != NULL) {
                 return pMaterial;
             }
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x004B7D84 slot 0x34 | nintendogs:bytes
@@ -252,7 +252,7 @@ void nw::lyt::Pane::AnimateSelf(u32 option)
         const u32 materialNum = GetMaterialNum();
         for (u32 i = 0; i < materialNum; ++i) {
             Material* pMaterial = GetMaterial(i);
-            if (pMaterial != nullptr) {
+            if (pMaterial != NULL) {
                 pMaterial->Animate();
             }
         }
@@ -279,7 +279,7 @@ void nw::lyt::Pane::UnbindAnimation(AnimTransform* pAnimTrans, bool bRecursive)
 // 0x004B7BEC slot 0x44 (name is ours)
 void nw::lyt::Pane::UnbindAllAnimation(bool bRecursive)
 {
-    UnbindAnimation(nullptr, bRecursive);
+    UnbindAnimation(NULL, bRecursive);
 }
 
 // 0x004BEF64 slot 0x48 | nintendogs:bytes
@@ -288,7 +288,7 @@ void nw::lyt::Pane::UnbindAnimationSelf(AnimTransform* pAnimTrans)
     const u32 materialNum = GetMaterialNum();
     for (u32 i = 0; i < materialNum; ++i) {
         Material* pMaterial = GetMaterial(i);
-        if (pMaterial != nullptr) {
+        if (pMaterial != NULL) {
             pMaterial->UnbindAnimation(pAnimTrans);
         }
     }
@@ -311,7 +311,7 @@ AnimationLink* nw::lyt::Pane::FindAnimationLinkSelf(const AnimResource& animRes)
 void nw::lyt::Pane::SetAnimationEnable(AnimTransform* pAnimTrans, bool bEnable, bool bRecursive)
 {
     AnimationLink* pAnimLink = FindAnimationLinkSelf(pAnimTrans);
-    if (pAnimLink != nullptr) {
+    if (pAnimLink != NULL) {
         pAnimLink->m_IsDisable = !bEnable;
     }
 
@@ -331,7 +331,7 @@ void nw::lyt::Pane::SetAnimationEnable(AnimTransform* pAnimTrans, bool bEnable, 
 void nw::lyt::Pane::SetAnimationEnable(const AnimResource& animRes, bool bEnable, bool bRecursive)
 {
     AnimationLink* pAnimLink = FindAnimationLinkSelf(animRes);
-    if (pAnimLink != nullptr) {
+    if (pAnimLink != NULL) {
         pAnimLink->m_IsDisable = !bEnable;
     }
 
@@ -355,7 +355,7 @@ void nw::lyt::Pane::CalculateMtx(const DrawInfo& drawInfo)
     }
 
     if (!(m_Flag & FLAG_USER_GLOBAL_MTX)) {
-        const nn::math::MTX34* pParentMtx = (m_pParent != nullptr) ? &m_pParent->m_GlbMtx : &drawInfo.m_ViewMtx;
+        const nn::math::MTX34* pParentMtx = (m_pParent != NULL) ? &m_pParent->m_GlbMtx : &drawInfo.m_ViewMtx;
 
         if (!(m_Flag & FLAG_USER_MTX)) {
             nn::math::VEC2 scale = m_Scale;
@@ -419,7 +419,7 @@ void nw::lyt::Pane::CalculateMtx(const DrawInfo& drawInfo)
     }
 
 calcAlpha:
-    if (drawInfo.m_Flag.isInfluencedAlpha && m_pParent != nullptr) {
+    if (drawInfo.m_Flag.isInfluencedAlpha && m_pParent != NULL) {
         m_GlbAlpha = static_cast<u8>(m_Alpha * drawInfo.m_GlobalAlpha);
     } else {
         m_GlbAlpha = m_Alpha;
@@ -505,7 +505,7 @@ void nw::lyt::Pane::InsertChild(Pane* pNext, Pane* pChild)
 void nw::lyt::Pane::RemoveChild(Pane* pChild)
 {
     m_ChildList.Erase(pChild);
-    pChild->m_pParent = nullptr;
+    pChild->m_pParent = NULL;
 }
 
 // 0x004B7984 | nintendogs:callgraph [tier A]
@@ -539,7 +539,7 @@ u32* nw::lyt::Pane::MakeUniformData(u32* pCommand, DrawInfo& drawInfo, Drawer& d
 Material* nw::lyt::Pane::GetMaterial()
 {
     if (GetMaterialNum() == 0) {
-        return nullptr;
+        return NULL;
     }
     return GetMaterial(0);
 }

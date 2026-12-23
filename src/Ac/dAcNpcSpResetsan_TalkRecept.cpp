@@ -1,5 +1,5 @@
 // The talk of Mr. Resetti (AcNpcSpResetsan::TalkRecept); its tables and the hook are in dAcNpcSpResetsan.cpp.
-#include <cstring>
+#include <string.h>
 #include "Ac/dAcNpcSpResetsan.h"
 #include "Ac/dAcNpcSpResetsanExtern.h"
 #include "Ac/dAcNpcSpResetsanInline.h"

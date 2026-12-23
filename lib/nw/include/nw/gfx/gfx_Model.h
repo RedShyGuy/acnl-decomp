@@ -66,7 +66,7 @@ public:
     // matrix times the inverse transpose of the world matrix, else times the scale correction of
     // the world matrix (none for a world scale of one; skeletal models whose bones are not in model
     // space use the inverse transpose; name is ours)
-    DECOMP_NOINLINE void UpdateNormalMatrix(const nn::math::MTX34& viewMatrix, bool useInverseTranspose) // 0x00135B9C (name is ours)
+    void UpdateNormalMatrix(const nn::math::MTX34& viewMatrix, bool useInverseTranspose) // 0x00135B9C (name is ours)
     {
         if (useInverseTranspose) {
             nn::math::MTX34 inverseTranspose;
@@ -99,7 +99,7 @@ public:
     };
 
     // (inline) the copies of the meshes, else the meshes of the resource (the copy is for the game)
-    DECOMP_EMIT_COPY ut::internal::ResArray<res::ResMesh, ut::internal::ResArrayClassTraits> GetResMeshes() const // 0x004AAEAC (name is ours)
+    ut::internal::ResArray<res::ResMesh, ut::internal::ResArrayClassTraits> GetResMeshes() const // 0x004AAEAC (name is ours)
     {
         if (m_ResMeshes.m_pBegin != m_ResMeshes.m_pEnd) {
             return m_ResMeshes;
@@ -172,15 +172,15 @@ public:
 ASSERT_SIZE(Model, 0x220);
 
 // (no copy in the original: inlined in Model::Create and the constructors of the derived models)
-DECOMP_ALWAYS_INLINE nw::gfx::Model::Model(os::IAllocator* pAllocator, res::ResModel resource, const Description& description)
-    : TransformNode(pAllocator, resource, description), m_pMaterialAnimGroup(nullptr), m_MaterialAnimGroupIndex(0),
-      m_pVisibilityAnimGroup(nullptr), m_VisibilityAnimGroupIndex(0), m_pPreRenderCallbacks(nullptr),
-      m_pPostRenderCallbacks(nullptr), m_Materials(), m_ResMeshes(nullptr, 0), m_MeshNodeVisibilities(),
+inline nw::gfx::Model::Model(os::IAllocator* pAllocator, res::ResModel resource, const Description& description)
+    : TransformNode(pAllocator, resource, description), m_pMaterialAnimGroup(NULL), m_MaterialAnimGroupIndex(0),
+      m_pVisibilityAnimGroup(NULL), m_VisibilityAnimGroupIndex(0), m_pPreRenderCallbacks(NULL),
+      m_pPostRenderCallbacks(NULL), m_Materials(), m_ResMeshes(NULL, 0), m_MeshNodeVisibilities(),
       m_BufferOption(description.bufferOption), m_Unknown0x18C(nn::math::MTX34::Identity()),
       m_NormalMatrix(nn::math::MTX34::Identity()), m_MaterialActivator(), m_LayerId(0), m_IsResourceVisible(true),
       m_IsVisible(true),
-      m_SharingFlags((description.pSharedMaterialModel != nullptr ? SHARING_MATERIALS : 0) |
-                     (description.pSharedMeshNodeVisibilityModel != nullptr ? SHARING_MESH_NODE_VISIBILITIES : 0)),
+      m_SharingFlags((description.pSharedMaterialModel != NULL ? SHARING_MATERIALS : 0) |
+                     (description.pSharedMeshNodeVisibilityModel != NULL ? SHARING_MESH_NODE_VISIBILITIES : 0)),
       m_MeshVisibilities(), m_MeshNodeVisibilityFlags(), m_pDescription(&description), m_Unknown0x21C(0)
 {
     m_IsVisible = resource.ptr()->isVisible;

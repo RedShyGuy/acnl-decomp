@@ -30,10 +30,10 @@ public:
 
     // StartInitialize once (false: RESULT_FAIL), then UpdateInitialize until it gives RESULT_SUCCESS, then
     // EndInitialize (false: RESULT_FAIL)
-    oml::framework::Result Initialize() override;
+    oml::framework::Result Initialize();
     // StartFinalize once, UpdateFinalize until it gives no RESULT_RETRY, then EndFinalize; a failed step makes the
     // result RESULT_FAIL
-    oml::framework::Result Finalize() override;
+    oml::framework::Result Finalize();
 
     virtual bool StartInitialize() = 0;
     virtual oml::framework::Result UpdateInitialize() = 0;

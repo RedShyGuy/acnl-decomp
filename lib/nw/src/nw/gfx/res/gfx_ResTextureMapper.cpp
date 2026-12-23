@@ -35,7 +35,7 @@ const u32 s_MipFilterBits[] = {0, 0, 0, 1, 0, 1};
 // (inline) the address of an image for the GPU
 inline u32 GetImageAddress(const ResImageData* pImage)
 {
-    const void* pAddress = pImage->pLocationAddress != nullptr ? pImage->pLocationAddress : pImage->data.ToPtr();
+    const void* pAddress = pImage->pLocationAddress != NULL ? pImage->pLocationAddress : pImage->data.ToPtr();
     return nngxGetPhysicalAddr(reinterpret_cast<unsigned int>(pAddress));
 }
 
@@ -60,7 +60,7 @@ inline void SetMipmapLevelCommand(ResPixelBasedTextureMapperData* pMapper, const
 
 // 0x004A6A8C (name is ours)
 // the texture of a mapper set up; a reference is resolved first
-DECOMP_NOINLINE u32 SetupMapperTexture(os::IAllocator* pAllocator, ResTexture texture, ResGraphicsFile graphicsFile)
+u32 SetupMapperTexture(os::IAllocator* pAllocator, ResTexture texture, ResGraphicsFile graphicsFile)
 {
     u32 result = RESULT_SUCCESS;
     if (!texture.IsValid()) {
@@ -69,8 +69,8 @@ DECOMP_NOINLINE u32 SetupMapperTexture(os::IAllocator* pAllocator, ResTexture te
     ResTexture target = texture;
     const ResReferenceTextureData* pReference =
         DynamicCastData<ResReferenceTextureData>(texture.ptr(), ResTexture::TYPE_REFERENCE);
-    if (pReference != nullptr) {
-        if (pReference->target.ToPtr() != nullptr) {
+    if (pReference != NULL) {
+        if (pReference->target.ToPtr() != NULL) {
             target = ResTexture(pReference->target.ToPtr());
         } else {
             ReferenceTarget<ResTexture> reference = GetReferenceTextureTarget(ResReferenceTexture(pReference), graphicsFile);
@@ -90,7 +90,7 @@ DECOMP_NOINLINE u32 SetupMapperTexture(os::IAllocator* pAllocator, ResTexture te
 ResReferenceTextureData* CreateReferenceTexture(os::IAllocator* pAllocator, const ResTextureData* pTexture)
 {
     ResReferenceTextureData* pReference = static_cast<ResReferenceTextureData*>(pAllocator->Alloc(sizeof(ResReferenceTextureData), 4));
-    if (pReference == nullptr) {
+    if (pReference == NULL) {
         return pReference;
     }
     new (pReference) ResReferenceTextureData();
@@ -104,7 +104,7 @@ ResReferenceTextureData* CreateReferenceTexture(os::IAllocator* pAllocator, cons
         break;
     case ResTexture::TYPE_REFERENCE: {
         const void* pTarget = static_cast<const ResReferenceTextureData*>(pTexture)->target.ToPtr();
-        if (pTarget != nullptr) {
+        if (pTarget != NULL) {
             pReference->target.Set(pTarget);
         }
         break;
@@ -155,7 +155,7 @@ void CleanupProceduralTextureMapper(ResTextureMapperData* pData)
 // 0x004A9D8C (name is ours)
 void DestroyProceduralTextureMapper(ResTextureMapperData* pMapper, os::IAllocator* pAllocator)
 {
-    if (pMapper->texture.ToPtr() != nullptr) {
+    if (pMapper->texture.ToPtr() != NULL) {
         pAllocator->Free(pMapper->texture.ToPtr());
     }
     pAllocator->Free(pMapper);
@@ -166,26 +166,26 @@ ResTextureMapperData* ClonePixelBasedTextureMapper(ResTextureMapperData* pData, 
 {
     ResPixelBasedTextureMapperData* pClone =
         static_cast<ResPixelBasedTextureMapperData*>(pAllocator->Alloc(sizeof(ResPixelBasedTextureMapperData), 4));
-    if (pClone == nullptr) {
-        return nullptr;
+    if (pClone == NULL) {
+        return NULL;
     }
     *pClone = *static_cast<ResPixelBasedTextureMapperData*>(pData);
     const ResTextureData* pTexture = pData->texture.To<ResTextureData>();
-    if (pTexture != nullptr) {
+    if (pTexture != NULL) {
         ResReferenceTextureData* pReference = CreateReferenceTexture(pAllocator, pTexture);
-        if (pReference == nullptr) {
+        if (pReference == NULL) {
             internal::DestroyPixelBasedTextureMapper(pClone, pAllocator);
-            return nullptr;
+            return NULL;
         }
         pClone->texture.Set(pReference);
     }
     const ResTextureSamplerData* pSampler = DynamicCastData<ResTextureSamplerData>(
         static_cast<ResPixelBasedTextureMapperData*>(pData)->sampler.ToPtr(), ResTextureSampler::TYPE_STANDARD);
-    if (pSampler != nullptr) {
+    if (pSampler != NULL) {
         ResTextureSamplerData* pSamplerClone = static_cast<ResTextureSamplerData*>(pAllocator->Alloc(sizeof(ResTextureSamplerData), 4));
-        if (pSamplerClone == nullptr) {
+        if (pSamplerClone == NULL) {
             internal::DestroyPixelBasedTextureMapper(pClone, pAllocator);
-            return nullptr;
+            return NULL;
         }
         *pSamplerClone = *pSampler;
         pClone->sampler.Set(pSamplerClone);
@@ -199,16 +199,16 @@ ResTextureMapperData* CloneProceduralTextureMapper(ResTextureMapperData* pData, 
 {
     ResProceduralTextureMapperData* pClone =
         static_cast<ResProceduralTextureMapperData*>(pAllocator->Alloc(sizeof(ResProceduralTextureMapperData), 4));
-    if (pClone == nullptr) {
-        return nullptr;
+    if (pClone == NULL) {
+        return NULL;
     }
     *pClone = *static_cast<ResProceduralTextureMapperData*>(pData);
     const ResTextureData* pTexture = pData->texture.To<ResTextureData>();
-    if (pTexture != nullptr) {
+    if (pTexture != NULL) {
         ResReferenceTextureData* pReference = CreateReferenceTexture(pAllocator, pTexture);
-        if (pReference == nullptr) {
+        if (pReference == NULL) {
             DestroyProceduralTextureMapper(pClone, pAllocator);
-            return nullptr;
+            return NULL;
         }
         pClone->texture.Set(pReference);
     }
@@ -227,7 +227,7 @@ CloneFunc s_TextureMapperCloneFuncs[] = {ClonePixelBasedTextureMapper, CloneProc
 DestroyFunc s_TextureMapperDestroyFuncs[] = {internal::DestroyPixelBasedTextureMapper, DestroyProceduralTextureMapper};
 
 // 0x004A9048 (name is ours)
-DECOMP_NOINLINE void internal::BuildCubeTextureCommand(ResPixelBasedTextureMapperData* pMapper, const ResTextureData* pTexture)
+void internal::BuildCubeTextureCommand(ResPixelBasedTextureMapperData* pMapper, const ResTextureData* pTexture)
 {
     const ResCubeTextureData* pCube = static_cast<const ResCubeTextureData*>(pTexture);
     u32* pCommands = pMapper->commands;
@@ -257,7 +257,7 @@ DECOMP_NOINLINE void internal::BuildCubeTextureCommand(ResPixelBasedTextureMappe
 }
 
 // 0x004A922C (name is ours)
-DECOMP_NOINLINE void internal::BuildImageTextureCommand(ResPixelBasedTextureMapperData* pMapper, const ResTextureData* pTexture)
+void internal::BuildImageTextureCommand(ResPixelBasedTextureMapperData* pMapper, const ResTextureData* pTexture)
 {
     const ResImageTextureData* pImageTexture = static_cast<const ResImageTextureData*>(pTexture);
     u32* pCommands = pMapper->commands;
@@ -269,7 +269,7 @@ DECOMP_NOINLINE void internal::BuildImageTextureCommand(ResPixelBasedTextureMapp
     pCommands[ResPixelBasedTextureMapperData::COMMAND_LOD] &= ~0xF0000;
     pCommands[ResPixelBasedTextureMapperData::COMMAND_ADDR1] &= 0xF0000000;
     const ResImageData* pImage = pImageTexture->image.To<ResImageData>();
-    const void* pAddress = pImage->pLocationAddress != nullptr ? pImage->pLocationAddress : pImage->data.ToPtr();
+    const void* pAddress = pImage->pLocationAddress != NULL ? pImage->pLocationAddress : pImage->data.ToPtr();
     SetTextureCommand(pMapper, pImageTexture, 4);
     pCommands[ResPixelBasedTextureMapperData::COMMAND_TYPE_HEADER] |= 0xF << 16;
     if (pImageTexture->format == ResTexture::FORMAT_ETC1) {
@@ -280,7 +280,7 @@ DECOMP_NOINLINE void internal::BuildImageTextureCommand(ResPixelBasedTextureMapp
 }
 
 // 0x004A9388 (name is ours)
-DECOMP_NOINLINE void internal::BuildShadowTextureCommand(ResPixelBasedTextureMapperData* pMapper, const ResTextureData* pTexture)
+void internal::BuildShadowTextureCommand(ResPixelBasedTextureMapperData* pMapper, const ResTextureData* pTexture)
 {
     const ResShadowTextureData* pShadow = static_cast<const ResShadowTextureData*>(pTexture);
     u32* pCommands = pMapper->commands;
@@ -294,7 +294,7 @@ DECOMP_NOINLINE void internal::BuildShadowTextureCommand(ResPixelBasedTextureMap
     pCommands[ResPixelBasedTextureMapperData::COMMAND_ADDR1] &= 0xF0000000;
     pCommands[ResPixelBasedTextureMapperData::COMMAND_SHADOW] = 0;
     const ResImageData* pImage = pShadow->image.To<ResImageData>();
-    const void* pAddress = pImage->pLocationAddress != nullptr ? pImage->pLocationAddress : pImage->data.ToPtr();
+    const void* pAddress = pImage->pLocationAddress != NULL ? pImage->pLocationAddress : pImage->data.ToPtr();
     SetTextureCommand(pMapper, pShadow, 10);
     pCommands[ResPixelBasedTextureMapperData::COMMAND_TYPE_HEADER] |= 0xF << 16;
     pCommands[ResPixelBasedTextureMapperData::COMMAND_PARAM] |= PARAM_TYPE_SHADOW_2D;
@@ -323,10 +323,10 @@ DECOMP_NOINLINE void internal::BuildShadowTextureCommand(ResPixelBasedTextureMap
 void internal::DestroyPixelBasedTextureMapper(ResTextureMapperData* pMapper, os::IAllocator* pAllocator)
 {
     ResPixelBasedTextureMapperData* pPixelBased = static_cast<ResPixelBasedTextureMapperData*>(pMapper);
-    if (pPixelBased->sampler.ToPtr() != nullptr) {
+    if (pPixelBased->sampler.ToPtr() != NULL) {
         pAllocator->Free(pPixelBased->sampler.ToPtr());
     }
-    if (pPixelBased->texture.ToPtr() != nullptr) {
+    if (pPixelBased->texture.ToPtr() != NULL) {
         pAllocator->Free(pPixelBased->texture.ToPtr());
     }
     pAllocator->Free(pPixelBased);
@@ -361,7 +361,7 @@ void nw::gfx::res::ResTextureMapper::SetTexture(ResTexture texture)
 // 0x004A7894 | nintendogs:bytes [tier A]
 nw::gfx::res::ResTextureMapper nw::gfx::res::ResTextureMapper::CloneDynamic(os::IAllocator* pAllocator)
 {
-    ResTextureMapperData* pClone = nullptr;
+    ResTextureMapperData* pClone = NULL;
     ResTextureMapperData* pData = ptr();
     switch (pData->typeInfo) {
     case TYPE_PIXEL_BASED:
@@ -373,7 +373,7 @@ nw::gfx::res::ResTextureMapper nw::gfx::res::ResTextureMapper::CloneDynamic(os::
     default:
         return ResTextureMapper(pClone);
     }
-    if (pClone != nullptr) {
+    if (pClone != NULL) {
         pClone->pDynamicAllocator = pAllocator;
     }
     return ResTextureMapper(pClone);
@@ -383,7 +383,7 @@ nw::gfx::res::ResTextureMapper nw::gfx::res::ResTextureMapper::CloneDynamic(os::
 void nw::gfx::res::ResTextureMapper::DestroyDynamic()
 {
     ResTextureMapperData* pData = ptr();
-    if (pData->pDynamicAllocator == nullptr) {
+    if (pData->pDynamicAllocator == NULL) {
         return;
     }
     switch (pData->typeInfo) {

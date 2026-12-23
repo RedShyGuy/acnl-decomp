@@ -11,7 +11,7 @@ namespace sead {
 // 0x0053EFDC (deleting dtor)
 sead::FileDevice::~FileDevice()
 {
-    if (FileDeviceMgr::s_pInstance != nullptr) {
+    if (FileDeviceMgr::s_pInstance != NULL) {
         FileDeviceMgr::s_pInstance->unmount(this);
     }
 }
@@ -49,31 +49,31 @@ bool sead::FileDevice::isMatchDevice_(const HandleBase* handle) const
 // 0x0053E944 slot 0x28 | nintendogs:bytes
 u8* sead::FileDevice::doLoad_(LoadArg& arg)
 {
-    if (arg.buffer != nullptr && arg.bufferSize == 0) {
-        return nullptr;
+    if (arg.buffer != NULL && arg.bufferSize == 0) {
+        return NULL;
     }
     FileHandle handle;
-    if (tryOpen(&handle, arg.path, FILE_OPEN_FLAG_READ_ONLY, arg.divSize) == nullptr) {
-        return nullptr;
+    if (tryOpen(&handle, arg.path, FILE_OPEN_FLAG_READ_ONLY, arg.divSize) == NULL) {
+        return NULL;
     }
     u32 bufferSize = arg.bufferSize;
-    if (arg.buffer == nullptr || arg.checkFileSize) {
+    if (arg.buffer == NULL || arg.checkFileSize) {
         u32 fileSize = 0;
         if (!tryGetFileSize(&fileSize, &handle)) {
-            return nullptr;
+            return NULL;
         }
         if (fileSize == 0) {
-            return nullptr;
+            return NULL;
         }
         if (bufferSize == 0) {
             bufferSize = (fileSize + 31) & ~31u;
         } else if (bufferSize < fileSize) {
-            return nullptr;
+            return NULL;
         }
     }
     u8* buffer = arg.buffer;
     bool isAllocated = false;
-    if (buffer == nullptr) {
+    if (buffer == NULL) {
         s32 alignment = arg.bufferSizeAlignment;
         s32 sign = alignment >= 0 ? 1 : -1;
         s32 absAlignment = alignment < 0 ? -alignment : alignment;
@@ -81,12 +81,12 @@ u8* sead::FileDevice::doLoad_(LoadArg& arg)
             absAlignment = 32;
         }
         Heap* heap = arg.heap;
-        if (heap == nullptr) {
+        if (heap == NULL) {
             heap = HeapMgr::s_pInstance->getCurrentHeap();
         }
         buffer = static_cast<u8*>(heap->tryAlloc(bufferSize, sign * absAlignment));
-        if (buffer == nullptr) {
-            return nullptr;
+        if (buffer == NULL) {
+            return NULL;
         }
         isAllocated = true;
     }
@@ -95,13 +95,13 @@ u8* sead::FileDevice::doLoad_(LoadArg& arg)
         if (isAllocated) {
             delete[] buffer;
         }
-        return nullptr;
+        return NULL;
     }
     if (!tryClose(&handle)) {
         if (isAllocated) {
             delete[] buffer;
         }
-        return nullptr;
+        return NULL;
     }
     arg.readSize = readSize;
     arg.roundupBufferSize = bufferSize;
@@ -112,11 +112,11 @@ u8* sead::FileDevice::doLoad_(LoadArg& arg)
 // 0x0053EC10 slot 0x2C (name is ours)
 bool sead::FileDevice::doSave_(SaveArg& arg)
 {
-    if (arg.buffer == nullptr) {
+    if (arg.buffer == NULL) {
         return false;
     }
     FileHandle handle;
-    if (tryOpen(&handle, arg.path, FILE_OPEN_FLAG_WRITE_ONLY, 0) == nullptr) {
+    if (tryOpen(&handle, arg.path, FILE_OPEN_FLAG_WRITE_ONLY, 0) == NULL) {
         return false;
     }
     bool result = true;
@@ -155,7 +155,7 @@ bool sead::FileDevice::isAvailable() const
 u8* sead::FileDevice::tryLoad(LoadArg& arg)
 {
     if (!mPermission) {
-        return nullptr;
+        return NULL;
     }
     return doLoad_(arg);
 }
@@ -164,13 +164,13 @@ u8* sead::FileDevice::tryLoad(LoadArg& arg)
 sead::FileDevice* sead::FileDevice::tryOpen(FileHandle* handle, const SafeStringBase<char>& path, FileOpenFlag flag,
                                             u32 divSize)
 {
-    if (!mPermission || handle == nullptr) {
-        return nullptr;
+    if (!mPermission || handle == NULL) {
+        return NULL;
     }
     handle->mDivSize = divSize;
     FileDevice* device = doOpen_(handle, path, flag);
     handle->mDevice = device;
-    if (device != nullptr) {
+    if (device != NULL) {
         handle->mOriginalDevice = this;
     }
     return device;
@@ -182,7 +182,7 @@ bool sead::FileDevice::tryClose(FileHandle* handle)
     if (!mPermission) {
         return false;
     }
-    if (handle == nullptr) {
+    if (handle == NULL) {
         return false;
     }
     if (!isMatchDevice_(handle)) {
@@ -190,8 +190,8 @@ bool sead::FileDevice::tryClose(FileHandle* handle)
     }
     bool result = doClose_(handle);
     if (result) {
-        handle->mDevice = nullptr;
-        handle->mOriginalDevice = nullptr;
+        handle->mDevice = NULL;
+        handle->mOriginalDevice = NULL;
     }
     return result;
 }
@@ -202,13 +202,13 @@ bool sead::FileDevice::tryRead(u32* readSize, FileHandle* handle, u8* buffer, u3
     if (!mPermission) {
         return false;
     }
-    if (handle == nullptr) {
+    if (handle == NULL) {
         return false;
     }
     if (!isMatchDevice_(handle)) {
         return false;
     }
-    if (buffer == nullptr) {
+    if (buffer == NULL) {
         return false;
     }
     if (handle->mDivSize == 0) {
@@ -220,7 +220,7 @@ bool sead::FileDevice::tryRead(u32* readSize, FileHandle* handle, u8* buffer, u3
         u32 pieceSize = static_cast<s32>(handle->mDivSize) > static_cast<s32>(size) ? size : handle->mDivSize;
         u32 pieceRead = 0;
         if (!doRead_(&pieceRead, handle, buffer, pieceSize)) {
-            if (readSize != nullptr) {
+            if (readSize != NULL) {
                 *readSize = total;
             }
             return false;
@@ -232,7 +232,7 @@ bool sead::FileDevice::tryRead(u32* readSize, FileHandle* handle, u8* buffer, u3
         size -= pieceSize;
         buffer += pieceRead;
     } while (size != 0);
-    if (readSize != nullptr) {
+    if (readSize != NULL) {
         *readSize = total;
     }
     return true;
@@ -244,7 +244,7 @@ bool sead::FileDevice::tryWrite(u32* writtenSize, FileHandle* handle, const u8* 
     if (!mPermission) {
         return false;
     }
-    if (handle == nullptr || buffer == nullptr) {
+    if (handle == NULL || buffer == NULL) {
         return false;
     }
     if (!isMatchDevice_(handle)) {
@@ -259,7 +259,7 @@ bool sead::FileDevice::trySeek(FileHandle* handle, s32 offset, SeekOrigin origin
     if (!mPermission) {
         return false;
     }
-    if (handle == nullptr) {
+    if (handle == NULL) {
         return false;
     }
     if (!isMatchDevice_(handle)) {
@@ -274,13 +274,13 @@ bool sead::FileDevice::tryGetCurrentSeekPos(u32* pos, FileHandle* handle)
     if (!mPermission) {
         return false;
     }
-    if (handle == nullptr) {
+    if (handle == NULL) {
         return false;
     }
     if (!isMatchDevice_(handle)) {
         return false;
     }
-    if (pos == nullptr) {
+    if (pos == NULL) {
         return false;
     }
     return doGetCurrentSeekPos_(pos, handle);
@@ -289,7 +289,7 @@ bool sead::FileDevice::tryGetCurrentSeekPos(u32* pos, FileHandle* handle)
 // 0x0053E684 | nintendogs:bytes
 bool sead::FileDevice::tryGetFileSize(u32* size, const SafeStringBase<char>& path)
 {
-    if (!mPermission || size == nullptr) {
+    if (!mPermission || size == NULL) {
         return false;
     }
     return doGetFileSize_(size, path);
@@ -298,7 +298,7 @@ bool sead::FileDevice::tryGetFileSize(u32* size, const SafeStringBase<char>& pat
 // 0x0053E654 (name is ours)
 bool sead::FileDevice::tryGetFileSize(u32* size, FileHandle* handle)
 {
-    if (!mPermission || handle == nullptr || size == nullptr) {
+    if (!mPermission || handle == NULL || size == NULL) {
         return false;
     }
     return doGetFileSize_(size, handle);
@@ -307,7 +307,7 @@ bool sead::FileDevice::tryGetFileSize(u32* size, FileHandle* handle)
 // 0x0053E6B0 (name is ours)
 bool sead::FileDevice::tryIsExistFile(bool* isExist, const SafeStringBase<char>& path)
 {
-    if (!mPermission || isExist == nullptr) {
+    if (!mPermission || isExist == NULL) {
         return false;
     }
     return doIsExistFile_(isExist, path);
@@ -316,7 +316,7 @@ bool sead::FileDevice::tryIsExistFile(bool* isExist, const SafeStringBase<char>&
 // 0x0053E858 (name is ours)
 bool sead::FileDevice::tryIsExistDirectory(bool* isExist, const SafeStringBase<char>& path)
 {
-    if (!mPermission || isExist == nullptr) {
+    if (!mPermission || isExist == NULL) {
         return false;
     }
     return doIsExistDirectory_(isExist, path);
@@ -326,14 +326,14 @@ bool sead::FileDevice::tryIsExistDirectory(bool* isExist, const SafeStringBase<c
 sead::FileDevice* sead::FileDevice::tryOpenDirectory(HandleBase* handle, const SafeStringBase<char>& path)
 {
     if (!mPermission) {
-        return nullptr;
+        return NULL;
     }
-    if (handle == nullptr) {
-        return nullptr;
+    if (handle == NULL) {
+        return NULL;
     }
     FileDevice* device = doOpenDirectory_(handle, path);
     handle->mDevice = device;
-    if (device != nullptr) {
+    if (device != NULL) {
         handle->mOriginalDevice = this;
     }
     return device;
@@ -345,7 +345,7 @@ bool sead::FileDevice::tryCloseDirectory(HandleBase* handle)
     if (!mPermission) {
         return false;
     }
-    if (handle == nullptr) {
+    if (handle == NULL) {
         return false;
     }
     if (!isMatchDevice_(handle)) {
@@ -353,8 +353,8 @@ bool sead::FileDevice::tryCloseDirectory(HandleBase* handle)
     }
     bool result = doCloseDirectory_(handle);
     if (result) {
-        handle->mDevice = nullptr;
-        handle->mOriginalDevice = nullptr;
+        handle->mDevice = NULL;
+        handle->mOriginalDevice = NULL;
     }
     return result;
 }
@@ -365,7 +365,7 @@ bool sead::FileDevice::tryReadDirectory(u32* readNum, HandleBase* handle, Direct
     if (!mPermission) {
         return false;
     }
-    if (handle == nullptr) {
+    if (handle == NULL) {
         return false;
     }
     if (!isMatchDevice_(handle)) {
@@ -373,7 +373,7 @@ bool sead::FileDevice::tryReadDirectory(u32* readNum, HandleBase* handle, Direct
     }
     u32 read = 0;
     bool result = doReadDirectory_(&read, handle, entries, num);
-    if (readNum != nullptr) {
+    if (readNum != NULL) {
         *readNum = read;
     }
     if (read > num) {

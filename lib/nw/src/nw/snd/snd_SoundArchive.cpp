@@ -1,6 +1,6 @@
 #include "nw/snd/snd_SoundArchive.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "nw/snd/internal/snd_SoundArchiveFileReader.h"
 
@@ -26,7 +26,7 @@ const char PATH_SEPARATOR = '/';
 // 0x00139ACC | nintendogs:callseq-callee [tier A]
 bool nw::snd::SoundArchive::IsAvailable() const
 {
-    return m_pFileReader != nullptr;
+    return m_pFileReader != NULL;
 }
 
 // 0x00139D4C | nintendogs:callgraph [tier A]
@@ -39,7 +39,7 @@ nw::snd::SoundArchive::SoundType nw::snd::SoundArchive::GetSoundType(u32 soundId
 bool nw::snd::SoundArchive::ReadBankInfo(u32 bankId, BankInfo* pInfo) const
 {
     bool result = m_pFileReader->ReadBankInfo(bankId, pInfo);
-    if (m_pInfoHook != nullptr) {
+    if (m_pInfoHook != NULL) {
         result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadBankInfo(bankId, pInfo) : false;
     }
     return result;
@@ -49,7 +49,7 @@ bool nw::snd::SoundArchive::ReadBankInfo(u32 bankId, BankInfo* pInfo) const
 bool nw::snd::SoundArchive::ReadSoundInfo(u32 soundId, SoundInfo* pInfo) const
 {
     bool result = m_pFileReader->ReadSoundInfo(soundId, pInfo);
-    if (m_pInfoHook != nullptr) {
+    if (m_pInfoHook != NULL) {
         result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadSoundInfo(soundId, pInfo) : false;
     }
     return result;
@@ -59,7 +59,7 @@ bool nw::snd::SoundArchive::ReadSoundInfo(u32 soundId, SoundInfo* pInfo) const
 bool nw::snd::SoundArchive::ReadSequenceSoundInfo(u32 soundId, SequenceSoundInfo* pInfo) const
 {
     bool result = m_pFileReader->ReadSequenceSoundInfo(soundId, pInfo);
-    if (m_pInfoHook != nullptr) {
+    if (m_pInfoHook != NULL) {
         result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadSequenceSoundInfo(soundId, pInfo) : false;
     }
     return result;
@@ -69,7 +69,7 @@ bool nw::snd::SoundArchive::ReadSequenceSoundInfo(u32 soundId, SequenceSoundInfo
 bool nw::snd::SoundArchive::detail_ReadWaveSoundInfo(u32 soundId, WaveSoundInfo* pInfo) const
 {
     bool result = m_pFileReader->ReadWaveSoundInfo(soundId, pInfo);
-    if (m_pInfoHook != nullptr) {
+    if (m_pInfoHook != NULL) {
         result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadWaveSoundInfo(soundId, pInfo) : false;
     }
     return result;
@@ -79,7 +79,7 @@ bool nw::snd::SoundArchive::detail_ReadWaveSoundInfo(u32 soundId, WaveSoundInfo*
 bool nw::snd::SoundArchive::detail_ReadSoundGroupInfo(u32 soundGroupId, SoundGroupInfo* pInfo) const
 {
     bool result = m_pFileReader->ReadSoundGroupInfo(soundGroupId, pInfo);
-    if (m_pInfoHook != nullptr) {
+    if (m_pInfoHook != NULL) {
         result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadSoundGroupInfo(soundGroupId, pInfo) : false;
     }
     return result;
@@ -101,7 +101,7 @@ u32 nw::snd::SoundArchive::GetItemPrefetchFileId(u32 id) const
 bool nw::snd::SoundArchive::ReadWaveArchiveInfo(u32 waveArchiveId, WaveArchiveInfo* pInfo) const
 {
     bool result = m_pFileReader->ReadWaveArchiveInfo(waveArchiveId, pInfo);
-    if (m_pInfoHook != nullptr) {
+    if (m_pInfoHook != NULL) {
         result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadWaveArchiveInfo(waveArchiveId, pInfo) : false;
     }
     return result;
@@ -113,7 +113,7 @@ bool nw::snd::SoundArchive::detail_ReadFileInfo(u32 fileId, FileInfo* pInfo) con
     if (!m_pFileReader->ReadFileInfo(fileId, pInfo, 0)) {
         return false;
     }
-    if (m_pInfoHook != nullptr && m_pInfoHook->IsEnabled()) {
+    if (m_pInfoHook != NULL && m_pInfoHook->IsEnabled()) {
         m_pInfoHook->ReadFileInfo(fileId, pInfo, 0);
     }
     return true;
@@ -125,21 +125,21 @@ nw::io::FileStream* nw::snd::SoundArchive::detail_OpenFileStream(u32 fileId, voi
 {
     FileInfo fileInfo;
     if (!m_pFileReader->ReadFileInfo(fileId, &fileInfo, 0)) {
-        return nullptr;
+        return NULL;
     }
-    if (m_pInfoHook != nullptr && m_pInfoHook->IsEnabled()) {
+    if (m_pInfoHook != NULL && m_pInfoHook->IsEnabled()) {
         m_pInfoHook->ReadFileInfo(fileId, &fileInfo, 0);
     }
 
     // an external file: the given path wins
-    if (fileInfo.externalFilePath != nullptr) {
-        if (pExtFilePath != nullptr) {
+    if (fileInfo.externalFilePath != NULL) {
+        if (pExtFilePath != NULL) {
             return OpenExtStreamImpl(pBuffer, bufferSize, pExtFilePath, pCacheBuffer, cacheSize, priority);
         }
         return OpenExtStreamImpl(pBuffer, bufferSize, fileInfo.externalFilePath, pCacheBuffer, cacheSize, priority);
     }
     if (fileInfo.offsetFromFileBlockHead == SoundArchive::INVALID_ID || fileInfo.fileSize == SoundArchive::INVALID_ID) {
-        return nullptr;
+        return NULL;
     }
     return OpenStream(pBuffer, bufferSize, m_FileBlockOffset + fileInfo.offsetFromFileBlockHead, fileInfo.fileSize);
 }
@@ -161,7 +161,7 @@ nw::io::FileStream* nw::snd::SoundArchive::OpenExtStreamImpl(void* pBuffer, int 
     const u32 pathLength = std::strlen(pExtFilePath);
     const u32 rootLength = std::strlen(m_ExtFileRoot);
     if (rootLength + pathLength >= FILENAME_MAX) {
-        return nullptr;
+        return NULL;
     }
     char fullPath[FILENAME_MAX];
     CopyString(fullPath, FILENAME_MAX, m_ExtFileRoot, rootLength + 1);
@@ -198,13 +198,13 @@ void nw::snd::SoundArchive::SetExternalFileRoot(const char* pExtFileRoot)
 // 0x004C02EC | fefates:bytes [tier B]
 void nw::snd::SoundArchive::Finalize()
 {
-    m_pFileReader = nullptr;
+    m_pFileReader = NULL;
     m_ExtFileRoot[0] = PATH_SEPARATOR;
     m_ExtFileRoot[1] = '\0';
 }
 
 // 0x004C0304 | fefates:bytes [tier B]
-nw::snd::SoundArchive::SoundArchive() : m_pFileReader(nullptr), m_pInfoHook(nullptr)
+nw::snd::SoundArchive::SoundArchive() : m_pFileReader(NULL), m_pInfoHook(NULL)
 {
     m_ExtFileRoot[0] = PATH_SEPARATOR;
     m_ExtFileRoot[1] = '\0';
@@ -220,9 +220,9 @@ nw::snd::SoundArchive::~SoundArchive()
 // 0x0073EAF4 | fefates:bytes [tier B]
 const char* nw::snd::SoundArchive::GetItemLabel(u32 id) const
 {
-    if (m_pInfoHook != nullptr && m_pInfoHook->IsEnabled()) {
+    if (m_pInfoHook != NULL && m_pInfoHook->IsEnabled()) {
         const char* pLabel = m_pInfoHook->GetItemLabel(id);
-        if (pLabel != nullptr) {
+        if (pLabel != NULL) {
             return pLabel;
         }
     }
@@ -233,7 +233,7 @@ const char* nw::snd::SoundArchive::GetItemLabel(u32 id) const
 bool nw::snd::SoundArchive::detail_ReadGroupInfo(u32 groupId, GroupInfo* pInfo) const
 {
     bool result = m_pFileReader->ReadGroupInfo(groupId, pInfo);
-    if (m_pInfoHook != nullptr) {
+    if (m_pInfoHook != NULL) {
         result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadGroupInfo(groupId, pInfo) : false;
     }
     return result;
@@ -243,7 +243,7 @@ bool nw::snd::SoundArchive::detail_ReadGroupInfo(u32 groupId, GroupInfo* pInfo) 
 bool nw::snd::SoundArchive::ReadPlayerInfo(u32 playerId, PlayerInfo* pInfo) const
 {
     bool result = m_pFileReader->ReadPlayerInfo(playerId, pInfo);
-    if (m_pInfoHook != nullptr) {
+    if (m_pInfoHook != NULL) {
         result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadPlayerInfo(playerId, pInfo) : false;
     }
     return result;
@@ -253,7 +253,7 @@ bool nw::snd::SoundArchive::ReadPlayerInfo(u32 playerId, PlayerInfo* pInfo) cons
 bool nw::snd::SoundArchive::ReadSound3DInfo(u32 soundId, Sound3DInfo* pInfo) const
 {
     bool result = m_pFileReader->ReadSound3DInfo(soundId, pInfo);
-    if (m_pInfoHook != nullptr) {
+    if (m_pInfoHook != NULL) {
         result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadSound3DInfo(soundId, pInfo) : false;
     }
     return result;
@@ -263,7 +263,7 @@ bool nw::snd::SoundArchive::ReadSound3DInfo(u32 soundId, Sound3DInfo* pInfo) con
 bool nw::snd::SoundArchive::ReadSoundUserParam(u32 soundId, int index, u32& value) const
 {
     bool result = m_pFileReader->ReadSoundUserParam(soundId, index, value);
-    if (m_pInfoHook != nullptr) {
+    if (m_pInfoHook != NULL) {
         result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadSoundUserParam(soundId, index, value) : false;
     }
     return result;
@@ -273,7 +273,7 @@ bool nw::snd::SoundArchive::ReadSoundUserParam(u32 soundId, int index, u32& valu
 bool nw::snd::SoundArchive::ReadStreamSoundInfo(u32 soundId, StreamSoundInfo* pInfo) const
 {
     bool result = m_pFileReader->ReadStreamSoundInfo(soundId, pInfo);
-    if (m_pInfoHook != nullptr) {
+    if (m_pInfoHook != NULL) {
         result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadStreamSoundInfo(soundId, pInfo) : false;
     }
     return result;
@@ -283,7 +283,7 @@ bool nw::snd::SoundArchive::ReadStreamSoundInfo(u32 soundId, StreamSoundInfo* pI
 bool nw::snd::SoundArchive::ReadSoundArchivePlayerInfo(SoundArchivePlayerInfo* pInfo) const
 {
     bool result = m_pFileReader->ReadSoundArchivePlayerInfo(pInfo);
-    if (m_pInfoHook != nullptr) {
+    if (m_pInfoHook != NULL) {
         result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadSoundArchivePlayerInfo(pInfo) : false;
     }
     return result;
@@ -293,7 +293,7 @@ bool nw::snd::SoundArchive::ReadSoundArchivePlayerInfo(SoundArchivePlayerInfo* p
 bool nw::snd::SoundArchive::detail_ReadStreamSoundInfo2(u32 soundId, StreamSoundInfo2* pInfo) const
 {
     bool result = m_pFileReader->ReadStreamSoundInfo2(soundId, pInfo);
-    if (m_pInfoHook != nullptr) {
+    if (m_pInfoHook != NULL) {
         result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadStreamSoundInfo2(soundId, pInfo) : false;
     }
     return result;
@@ -302,7 +302,7 @@ bool nw::snd::SoundArchive::detail_ReadStreamSoundInfo2(u32 soundId, StreamSound
 // 0x0073EDAC | fefates:bytes [tier B]
 u32 nw::snd::SoundArchive::GetItemId(const char* pLabel) const
 {
-    if (m_pInfoHook != nullptr && m_pInfoHook->IsEnabled()) {
+    if (m_pInfoHook != NULL && m_pInfoHook->IsEnabled()) {
         const u32 id = m_pInfoHook->GetItemId(pLabel);
         if (id != INVALID_ID) {
             return id;

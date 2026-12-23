@@ -50,8 +50,3 @@ ASSERT_SIZE(GlobalVariables, 0x190);
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// (out of line in the original; nex_GlobalVariables.cpp)
-template <>
-DECOMP_NOINLINE pair<map<nn::nex::String, nn::nex::qVector<u8> >::iterator, bool> map<nn::nex::String, nn::nex::qVector<u8> >::insert(const value_type& value);
-} // namespace std

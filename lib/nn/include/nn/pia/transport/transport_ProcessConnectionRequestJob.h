@@ -26,7 +26,11 @@ public:
     ProcessConnectionRequestJob(); // 0x0045F0A4 | fefates:bytes [tier B]
     virtual ~ProcessConnectionRequestJob(); // 0x0045F164 slot 0x00
     // 0x0045F0FC slot 0x04 (deleting dtor)
-    virtual void Trace(unsigned long long flag) const; // 0x00736D0C slot 0x14
+    // 0x00736D0C slot 0x14
+    virtual void Trace(unsigned long long flag) const
+    {
+        // empty (in the original too)
+    }
 
     // false without a station or for an inverse connection request of an unknown station
     bool Startup(nn::pia::transport::Station* pStation, int timeoutMSec, bool isInverseConnection); // 0x0045EEF4 | fefates:bytes [tier B]

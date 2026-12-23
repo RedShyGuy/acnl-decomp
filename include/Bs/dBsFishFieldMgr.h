@@ -51,7 +51,7 @@ public:
     struct NetFishState
     {
         // (the six bytes cleared, then Reset)
-        DECOMP_EMIT_COPY NetFishState() // 0x001AF368
+        NetFishState() // 0x001AF368
         {
             u8* bytes = reinterpret_cast<u8*>(this);
             bytes[0] = 0;
@@ -63,7 +63,7 @@ public:
             Reset();
         }
         // no fish, owned by the stage
-        DECOMP_EMIT_COPY DECOMP_NOINLINE void Reset() // 0x001AF338
+        void Reset() // 0x001AF338
         {
             id = item::FISH_ID_INVALID;
             owner = OWNER_STAGE;
@@ -84,8 +84,8 @@ public:
     // an entry of the list of the fish (a heap for its actor; libgarden swaps the two last fields)
     struct ListFishEntry
     {
-        DECOMP_NOINLINE ListFishEntry() : actor(NULL), next(NULL) {} // 0x00255A84
-        DECOMP_NOINLINE ~ListFishEntry() = default; // 0x00255AA4
+        ListFishEntry() : actor(NULL), next(NULL) {} // 0x00255A84
+        ~ListFishEntry() = default; // 0x00255AA4
 
         AcFsFdShadow* actor;            // 0x00
         ListFishEntry* next;            // 0x04
@@ -97,7 +97,7 @@ public:
     // a sea creature (its shadow in the sea while diving)
     struct WaterItem
     {
-        enum State : u8
+        enum State
         {
             STATE_NONE = 0,
             STATE_APPEAR = 1,
@@ -105,8 +105,8 @@ public:
             STATE_VANISH = 3,
         };
 
-        DECOMP_NOINLINE WaterItem(); // 0x00255CC4
-        DECOMP_NOINLINE ~WaterItem() = default; // 0x00317F9C
+        WaterItem(); // 0x00255CC4
+        ~WaterItem() = default; // 0x00317F9C
 
         ssys::ma::HeapAllocator alloc;       // 0x00 "mWaterItem.mAlloc"
         g3d::SkeletalModel model;            // 0x08 cg_sdw_sea
@@ -131,7 +131,7 @@ public:
     // the packet of a change of the owner of a fish (netgame::PACKET_FISH_OWNERSHIP)
     struct OwnershipPacket
     {
-        enum Type : u8
+        enum Type
         {
             TYPE_REQUEST = 1,         // to all: the player wants the fish
             TYPE_REQUEST_CONFIRM = 2, // to the player
@@ -144,7 +144,7 @@ public:
             TYPE_NOT_IN_STAGE = 8,    // to the host: not in a stage with fish
         };
 
-        DECOMP_NOINLINE OwnershipPacket();
+        OwnershipPacket();
 
         u8 index;      // 0x0 of the fish
         u8 type : 4;   // 0x1 Type
@@ -152,7 +152,7 @@ public:
         u8 _unk1_6 : 2;
     };
 
-    enum JellyfishState : u8
+    enum JellyfishState
     {
         JELLYFISH_STATE_NONE = 0,
         JELLYFISH_STATE_APPEAR = 1,
@@ -160,7 +160,7 @@ public:
         JELLYFISH_STATE_VANISH = 3,
     };
 
-    enum InitState : u8
+    enum InitState
     {
         INIT_STATE_HEAPS = 0,
         INIT_STATE_LOAD = 1,
@@ -174,10 +174,10 @@ public:
 
     BsFishFieldMgr(); // 0x00255F34
     virtual ~BsFishFieldMgr(); // slot 0x00 (deleting: slot 0x04)
-    oml::framework::Result Initialize() override; // 0x00255458 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00255AB8 slot 0x18
-    oml::framework::Result Calc() override; // 0x00255A5C slot 0x24
-    oml::framework::Result Draw() override; // 0x002553DC slot 0x30
+    oml::framework::Result Initialize(); // 0x00255458 slot 0x0C
+    oml::framework::Result Finalize(); // 0x00255AB8 slot 0x18
+    oml::framework::Result Calc(); // 0x00255A5C slot 0x24
+    oml::framework::Result Draw(); // 0x002553DC slot 0x30
 
     // the net state of fish index as netgame shares it
     void GetSharedNetState(NetFishState* state, u32 index); // 0x00251EB0
@@ -191,59 +191,59 @@ public:
     // the position and the item of an active water item; false: it is not active
     bool GetActiveWaterItem(u32 index, nn::math::VEC3* position, SvFgName* item); // 0x00251EF4
     // the four points 32 around the position are in deep water
-    DECOMP_NOINLINE bool IsDiveArea(const nn::math::VEC3* position); // 0x00251F58
+    bool IsDiveArea(const nn::math::VEC3* position); // 0x00251F58
     // the fish is the player's (or the stage's on the stage control) in a network game
-    DECOMP_NOINLINE bool IsMyFish(u32 index) const; // 0x002521E0 | libgarden
+    bool IsMyFish(u32 index) const; // 0x002521E0 | libgarden
     // the water item ends (caught when its timer runs: the catch effect and sound); checkJellyfish: a jellyfish near the
     // player vanishes
-    DECOMP_NOINLINE void EndWaterItem(u32 index, bool checkJellyfish); // 0x00252260
+    void EndWaterItem(u32 index, bool checkJellyfish); // 0x00252260
     // the two shadow files and the jellyfish file loaded and set up; false: not yet
-    DECOMP_NOINLINE bool LoadResources(); // 0x0025238C
-    DECOMP_NOINLINE void TakeOwnershipOfNetState(u32 index); // 0x002524D0 | libgarden
+    bool LoadResources(); // 0x0025238C
+    void TakeOwnershipOfNetState(u32 index); // 0x002524D0 | libgarden
     // a pending release confirmed: the stage owns the fish
-    DECOMP_NOINLINE void FinishRelease(u32 index, u8 value); // 0x00252560
+    void FinishRelease(u32 index, u8 value); // 0x00252560
     bool IsJellyfishNear(const nn::math::VEC3* position, f32 radius); // 0x002525F0
     // the entry of the fish back into the free list
     void RemoveFish(AcFsFdShadow* fish); // 0x0025263C
     // the net states of the fish the player does not own from netgame
-    DECOMP_NOINLINE void SyncNetStates(); // 0x002526B8
+    void SyncNetStates(); // 0x002526B8
     // the fish for player (the host confirms it to the others)
-    DECOMP_NOINLINE void RequestOwnership(netgame::PlayerNo player, u32 index); // 0x002527E8
+    void RequestOwnership(netgame::PlayerNo player, u32 index); // 0x002527E8
     // the fish back to the stage
-    DECOMP_NOINLINE void ReleaseNetState(u32 index); // 0x002528F4
+    void ReleaseNetState(u32 index); // 0x002528F4
     // the fish may spawn (in the dream town: only fish the player has caught or that are among the three listed)
-    DECOMP_NOINLINE bool CanSpawn(u8 id); // 0x00252A08
+    bool CanSpawn(u8 id); // 0x00252A08
     // a fish of the spawn table at a place for it (always true)
-    DECOMP_NOINLINE bool SpawnFish(); // 0x00252C58
+    bool SpawnFish(); // 0x00252C58
     void HideJellyfish(); // 0x00252E0C
     // the fish is not the player's (isStageFish: owned by the stage while the player is not the stage control)
     bool IsOthersFish(u32 index, bool* isStageFish); // 0x00252E28
-    DECOMP_NOINLINE void SpawnJellyfish(); // 0x00252EB8
+    void SpawnJellyfish(); // 0x00252EB8
     // func on all fish (true: on one of them)
     bool ForEachFish(bool (*func)(AcFsFdShadow* fish, void* arg), void* arg); // 0x00253420
-    DECOMP_NOINLINE void UpdateDive(); // 0x00253460
-    DECOMP_NOINLINE void UpdateJellyfish(); // 0x00253650
-    DECOMP_NOINLINE void UpdateWaterItems(); // 0x00253840
-    DECOMP_NOINLINE void MoveWaterItem(u32 index); // 0x00253BA0
-    DECOMP_NOINLINE void UpdateFish(); // 0x00253FC0
+    void UpdateDive(); // 0x00253460
+    void UpdateJellyfish(); // 0x00253650
+    void UpdateWaterItems(); // 0x00253840
+    void MoveWaterItem(u32 index); // 0x00253BA0
+    void UpdateFish(); // 0x00253FC0
     static u8 GetWaterItemNum(); // 0x00254180
     // the unit (blockX, blockZ, unitX, unitZ) is in deep water
     static bool IsDiveUnit(const s32* units, u8 id, u8 category); // 0x0025419C
-    DECOMP_NOINLINE void UpdateWaterItemSound(u32 index); // 0x002541F8
-    DECOMP_NOINLINE void ResetJellyfishTimer(); // 0x002543CC
+    void UpdateWaterItemSound(u32 index); // 0x002541F8
+    void ResetJellyfishTimer(); // 0x002543CC
     bool IsAnyFishAtFloat(); // 0x002544C0
-    DECOMP_NOINLINE bool CreateFish(item::FishID id, const nn::math::VEC3& position, const math::Angle16Vec3& rotation); // 0x0025450C | libgarden
-    DECOMP_NOINLINE void SetupJellyfish(); // 0x00254808
-    DECOMP_NOINLINE void CreateFishFromNetStates(); // 0x00254994
+    bool CreateFish(item::FishID id, const nn::math::VEC3& position, const math::Angle16Vec3& rotation); // 0x0025450C | libgarden
+    void SetupJellyfish(); // 0x00254808
+    void CreateFishFromNetStates(); // 0x00254994
     // the sea creature id as water item index at a unit in deep water
-    DECOMP_NOINLINE void StartWaterItem(u8 id, u32 index); // 0x00254C04
+    void StartWaterItem(u8 id, u32 index); // 0x00254C04
     bool GetWaterItemUnit(s32* unitX, s32* unitZ, u32 index); // 0x00254F70
     // the fish (isFish, else the sea creature) appears at one of three hours of the date (needsRain: only in rain or snow)
     static bool CanAppear(u8 id, bool isFish, bool isRiver, bool needsRain, const nn::fnd::DateTimeParameters* date); // 0x00254FAC
     // one of the seven most frequent fish of the rest of the day (not except)
     static SvFgName PickFishOfToday(const SvFgName& except); // 0x00255094
     // the fish spawns in one of the hours until 6:00
-    DECOMP_NOINLINE static bool IsFishOfToday(u8 id); // 0x00255D38
+    static bool IsFishOfToday(u8 id); // 0x00255D38
     static bool IsFishOfToday(const SvFgName& item); // 0x00255ED8
     AcFsFdShadow* GetFish(u32 index); // 0x00255F08
     NetFishState* GetNetState(u32 index); // 0x00255F24 | libgarden

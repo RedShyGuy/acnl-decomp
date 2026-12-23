@@ -15,17 +15,17 @@ class AudioObj1
 {
 public:
     // (the destructor is the one of SoundObj<1>, a copy at 0x00250B1C)
-    DECOMP_NOINLINE AudioObj1(); // 0x00250ACC
+    AudioObj1(); // 0x00250ACC
     // starts at world (relative to the camera)
-    DECOMP_NOINLINE void Start(const nn::math::VEC3* world); // 0x00250910
-    DECOMP_NOINLINE void Stop(); // 0x00250A9C
+    void Start(const nn::math::VEC3* world); // 0x00250910
+    void Stop(); // 0x00250A9C
     // whether the current sound is soundId
-    DECOMP_NOINLINE bool IsPlaying(u32 soundId) const; // 0x00250948
-    DECOMP_NOINLINE void SetIsIgnoreMaster(bool isIgnoreMaster); // 0x00250968
-    DECOMP_NOINLINE void SetPosition(const nn::math::VEC3* world); // 0x002509F4
-    DECOMP_NOINLINE void BindBgm(); // 0x00250A8C
-    DECOMP_NOINLINE sead::SoundHandle* HoldSound(u32 soundId); // 0x0025096C
-    DECOMP_NOINLINE sead::SoundHandle* StartSound(u32 soundId); // 0x00250A90
+    bool IsPlaying(u32 soundId) const; // 0x00250948
+    void SetIsIgnoreMaster(bool isIgnoreMaster); // 0x00250968
+    void SetPosition(const nn::math::VEC3* world); // 0x002509F4
+    void BindBgm(); // 0x00250A8C
+    sead::SoundHandle* HoldSound(u32 soundId); // 0x0025096C
+    sead::SoundHandle* StartSound(u32 soundId); // 0x00250A90
 
     SoundObj<1> m_Obj;  // 0x00
     bool m_IsStarted;   // 0x5C

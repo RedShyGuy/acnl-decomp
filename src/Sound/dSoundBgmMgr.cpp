@@ -5,7 +5,7 @@
 #include "Sound/dSoundMuInfo.h"
 #include "Sound/dSoundObjBase.h"
 #include "netgame/dGameFunctions.h"
-#include <cmath>
+#include <math.h>
 #include "nw/snd/snd_Global.h"
 #include "nw/snd/internal/driver/snd_HardwareManager.h"
 #include "nw/snd/internal/snd_SequenceSound.h"

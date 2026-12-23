@@ -70,7 +70,7 @@ bool nw::snd::SoundPlayer::detail_AppendSound(internal::BasicSound* pSound)
     // the sounds with a lower priority make room
     while (m_SoundList.size() >= m_PlayableCount) {
         internal::BasicSound* pLowest = GetLowestPrioritySound();
-        if (pLowest == nullptr) {
+        if (pLowest == NULL) {
             return false;
         }
         const int lowest = pLowest->CalcCurrentPlayerPriority();
@@ -101,7 +101,7 @@ bool nw::snd::SoundPlayer::detail_CanPlaySound(int priority)
         return true;
     }
     internal::BasicSound* pLowest = GetLowestPrioritySound();
-    if (pLowest == nullptr) {
+    if (pLowest == NULL) {
         return false;
     }
     const int lowest = pLowest->CalcCurrentPlayerPriority();
@@ -140,7 +140,7 @@ void nw::snd::SoundPlayer::detail_FreePlayerHeap(internal::PlayerHeap* pHeap)
 internal::PlayerHeap* nw::snd::SoundPlayer::detail_AllocPlayerHeap()
 {
     if (m_PlayerHeapFreeList.empty()) {
-        return nullptr;
+        return NULL;
     }
     ut::LinkListNode* pNode = m_PlayerHeapFreeList.begin().GetNode();
     m_PlayerHeapFreeList.erase(m_PlayerHeapFreeList.begin());
@@ -176,7 +176,7 @@ void nw::snd::SoundPlayer::Update()
 }
 
 // 0x004BF9D8 | fefates:bytes [tier B]
-DECOMP_NOINLINE void nw::snd::SoundPlayer::detail_SortPriorityList(bool reverse)
+void nw::snd::SoundPlayer::detail_SortPriorityList(bool reverse)
 {
     if (m_PriorityList.size() < 2) {
         return;
@@ -248,7 +248,7 @@ Function SoundPlayer::ForEachSound(Function function, bool reverse)
             handle.detail_AttachSoundAsTempHandle(SoundList::GetPointerFromNode(pNode->m_pPrev));
             function(handle);
             // (a stopped sound left the list: its predecessor is the next one)
-            if (handle.m_pSound != nullptr) {
+            if (handle.m_pSound != NULL) {
                 pNode = pNode->m_pPrev;
             }
         }

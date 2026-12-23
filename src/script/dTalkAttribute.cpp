@@ -6,7 +6,7 @@
 namespace script {
 namespace {
 // the values of the bytes of the attribute (a value of *_NUM or more: no condition)
-enum HourCondition : u8
+enum HourCondition
 {
     HOUR_CONDITION_NONE = 0,
     HOUR_CONDITION_PART = 1,        // 1..6: a part of the day
@@ -16,7 +16,7 @@ enum HourCondition : u8
     HOUR_CONDITION_HOUR = 10,       // 10..33: an hour
     HOUR_CONDITION_NUM = 34,
 };
-enum DayCondition : u8
+enum DayCondition
 {
     DAY_CONDITION_NONE = 0,         // 1..31: a day of the month
     DAY_CONDITION_LAST = 32,
@@ -27,7 +27,7 @@ enum DayCondition : u8
     DAY_CONDITION_ODD = 37,
     DAY_CONDITION_NUM = 38,
 };
-enum MonthCondition : u8
+enum MonthCondition
 {
     MONTH_CONDITION_NONE = 0,       // 1..12: a month
     MONTH_CONDITION_SEASON = 13,    // 13..16: a season

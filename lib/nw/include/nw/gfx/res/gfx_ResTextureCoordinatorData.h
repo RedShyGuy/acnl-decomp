@@ -15,7 +15,7 @@ class ResTextureCoordinatorData
 {
 public:
     // the mapping methods (names are ours)
-    enum MappingMethod : u8
+    enum MappingMethod
     {
         MAPPING_UV = 0,
         MAPPING_CUBE_ENV = 1,
@@ -50,7 +50,7 @@ class ResTextureCoordinator
 public:
     // how scale, rotation and translation make the texture matrix (named after the tools whose
     // conventions they follow; names are ours)
-    enum MappingMatrixMode : u8
+    enum MappingMatrixMode
     {
         MAPPING_MATRIX_MODE_MAYA = 0,
         MAPPING_MATRIX_MODE_SOFTIMAGE = 1,
@@ -58,7 +58,7 @@ public:
     };
 
     // (inline)
-    explicit ResTextureCoordinator(const void* pData = nullptr) : m_pData(static_cast<const ResTextureCoordinatorData*>(pData)) {}
+    explicit ResTextureCoordinator(const void* pData = NULL) : m_pData(static_cast<const ResTextureCoordinatorData*>(pData)) {}
     const ResTextureCoordinatorData* ptr() const { return m_pData; }
 
     const ResTextureCoordinatorData* m_pData; // 0x0

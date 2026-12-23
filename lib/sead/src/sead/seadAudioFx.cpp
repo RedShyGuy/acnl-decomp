@@ -2,7 +2,7 @@
 
 namespace sead {
 // 0x001391DC | nintendogs:bytes [tier B]
-sead::AudioFx::AudioFx() : mMemoryMgr(nullptr), mHolder(nullptr), mBus(AudioGlobal::AUX_BUS_NONE), mNode()
+sead::AudioFx::AudioFx() : mMemoryMgr(NULL), mHolder(NULL), mBus(AudioGlobal::AUX_BUS_NONE), mNode()
 {
 }
 

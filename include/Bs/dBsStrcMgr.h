@@ -100,14 +100,14 @@ public:
     BsStrcMgr(); // 0x006E0E74
     virtual ~BsStrcMgr(); // 0x006E12B8 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x006E12A8 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
-    virtual oml::framework::Result Calc() override; // 0x006E0620 slot 0x24 | slot vf_0x24 of oml::framework::Process
-    virtual oml::framework::Result Draw() override; // 0x006DF8E0 slot 0x30 | slot vf_0x30 of oml::framework::Process
-    bool StartInitialize() override; // 0x006DC4A0 slot 0x40
-    oml::framework::Result UpdateInitialize() override; // 0x006DB884 slot 0x44
-    bool EndInitialize() override; // 0x006DB3B0 slot 0x48
-    bool StartFinalize() override; // 0x006DD610 slot 0x4C
-    oml::framework::Result UpdateFinalize() override; // 0x006DD45C slot 0x50
-    bool EndFinalize() override; // 0x006DCD90 slot 0x54
+    virtual oml::framework::Result Calc(); // 0x006E0620 slot 0x24 | slot vf_0x24 of oml::framework::Process
+    virtual oml::framework::Result Draw(); // 0x006DF8E0 slot 0x30 | slot vf_0x30 of oml::framework::Process
+    bool StartInitialize(); // 0x006DC4A0 slot 0x40
+    oml::framework::Result UpdateInitialize(); // 0x006DB884 slot 0x44
+    bool EndInitialize(); // 0x006DB3B0 slot 0x48
+    bool StartFinalize(); // 0x006DD610 slot 0x4C
+    oml::framework::Result UpdateFinalize(); // 0x006DD45C slot 0x50
+    bool EndFinalize(); // 0x006DCD90 slot 0x54
 
     // a structure of a kind is placed at a unit and the field gets it; if one is placed already, it is kept for Calc
     // (m_Unknown6B51..m_Unknown6B5C; meaning of the kinds unknown)
@@ -122,7 +122,7 @@ public:
     void CreateTourStrcs(); // 0x006DEB3C
     void CreateOutdoorStrcs(); // 0x006DE378
     // (inline in CreateOutdoorStrcs; name is ours)
-    DECOMP_ALWAYS_INLINE void CreateShowcaseHouses(u32 type, u32 section);
+    inline void CreateShowcaseHouses(u32 type, u32 section);
     // (meaning unknown; returns 0xFF)
     static u8 Func6DED28(); // 0x006DED28
     // the door sounds of the current stage (house of a player or villager, or a stage with its own door): knocking, opening,
@@ -188,7 +188,7 @@ public:
     static void GetUnknown998D5C(nn::math::VEC3* out); // 0x006DD65C
     static f32 Func6DD680(); // 0x006DD680
     static void Func6DD7E4(); // 0x006DD7E4
-    DECOMP_NOINLINE static void ClearUnknown998C70(); // 0x006DD7F4
+    static void ClearUnknown998C70(); // 0x006DD7F4
     static void ClearUnknown998C70Bit(u32 index, u32 bit); // 0x006DD85C
     static u32 Func6DD894(); // 0x006DD894
     static u8 Func6DE370(); // 0x006DE370
@@ -196,8 +196,8 @@ public:
     // (inline; the copies are with the other inline copies, the definitions in dBsShadowMapMgr.cpp) the number of
     // structures in m_Strcs / whether the structure of an index casts a shadow on the shadow map (AcStrc slot 0xA0; the
     // original calls it on NULL too when the index is too big)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline s32 GetStrcNum() const; // 0x007702E4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline bool IsShadowCaster(u32 index) const; // 0x007703A8
+    inline s32 GetStrcNum() const; // 0x007702E4
+    inline bool IsShadowCaster(u32 index) const; // 0x007703A8
     // (ModuleIndoor/ModuleOutdoor) the multiplayer
     static bool IsMultiplayer(); // 0x006DED30
 

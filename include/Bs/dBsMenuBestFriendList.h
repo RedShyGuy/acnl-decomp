@@ -52,10 +52,10 @@ public:
     // 0x00777A2C (thunk)
     // 0x00777A18 (deleting thunk)
     virtual ~BsMenuBestFriendList(); // 0x00313898 slot 0x00
-    oml::framework::Result Initialize() override; // 0x00312D7C slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00313524 slot 0x18
-    oml::framework::Result Calc() override; // 0x003133E0 slot 0x24
-    oml::framework::Result Draw() override; // 0x00312D4C slot 0x30
+    oml::framework::Result Initialize(); // 0x00312D7C slot 0x0C
+    oml::framework::Result Finalize(); // 0x00313524 slot 0x18
+    oml::framework::Result Calc(); // 0x003133E0 slot 0x24
+    oml::framework::Result Draw(); // 0x00312D4C slot 0x30
 
     // the states (names from the table)
     void State_In(); // 0x0030DC94 In
@@ -100,47 +100,47 @@ public:
     void Trans_Idle(); // 0x00309824 Idle
 
     // the layouts
-    DECOMP_NOINLINE void SetupPanes(); // 0x00311670
-    DECOMP_NOINLINE void SetupTexts(); // 0x00305F00
-    DECOMP_NOINLINE void SetupScrollBar(); // 0x00309878
+    void SetupPanes(); // 0x00311670
+    void SetupTexts(); // 0x00305F00
+    void SetupScrollBar(); // 0x00309878
     // the rows are cut at the frame N_frame_pos_00
-    DECOMP_NOINLINE void UpdateScissor(); // 0x00305E34
-    DECOMP_NOINLINE void SetOnText(); // 0x0030C06C
-    DECOMP_NOINLINE void SetOffText(); // 0x0030CF50
-    DECOMP_NOINLINE void SetSendToAllText(); // 0x0030EE10
-    DECOMP_NOINLINE void SetupTopControl(); // 0x00311D88
-    DECOMP_NOINLINE void SetupNameControl(); // 0x00312258
-    DECOMP_NOINLINE void SetupPassportControl(); // 0x0031267C
+    void UpdateScissor(); // 0x00305E34
+    void SetOnText(); // 0x0030C06C
+    void SetOffText(); // 0x0030CF50
+    void SetSendToAllText(); // 0x0030EE10
+    void SetupTopControl(); // 0x00311D88
+    void SetupNameControl(); // 0x00312258
+    void SetupPassportControl(); // 0x0031267C
 
     // the rows from the scroll (the callback of the scroll bar falls into UpdateRows)
     static void OnScrollCallback(void* container); // 0x0030FD10
-    DECOMP_NOINLINE void UpdateRows(); // 0x0030FD14
+    void UpdateRows(); // 0x0030FD14
     // the rows of the friends that are online blink
-    DECOMP_NOINLINE void UpdateRowLoops(); // 0x00311958
+    void UpdateRowLoops(); // 0x00311958
     // the name button of a row (the friend is not online: disabled)
-    DECOMP_NOINLINE void SetRowDisabled(bool isDisabled, s32 row); // 0x00310FDC
+    void SetRowDisabled(bool isDisabled, s32 row); // 0x00310FDC
     // the buttons at the top (disabled: gray)
-    DECOMP_NOINLINE void SetLogDisabled(bool isDisabled); // 0x0030BAC8
-    DECOMP_NOINLINE void SetSendToAllDisabled(bool isDisabled); // 0x0030C6B8
+    void SetLogDisabled(bool isDisabled); // 0x0030BAC8
+    void SetSendToAllDisabled(bool isDisabled); // 0x0030C6B8
     // On or Off is chosen (the chosen button cannot be pressed)
-    DECOMP_NOINLINE void SelectOnOff(bool isOn); // 0x0030CEE8
+    void SelectOnOff(bool isOn); // 0x0030CEE8
     // the list is gray
-    DECOMP_NOINLINE void SetListOff(bool isOff); // 0x00306128
+    void SetListOff(bool isOff); // 0x00306128
     // the controls finish their ok animations and are reset
-    DECOMP_NOINLINE void ResetControls(); // 0x0030B6C8
+    void ResetControls(); // 0x0030B6C8
 
     // the input; true while a control is busy
-    DECOMP_NOINLINE bool ProcessTopButtons(); // 0x0030E4F4
-    DECOMP_NOINLINE bool ProcessNameButtons(); // 0x003108B8
-    DECOMP_NOINLINE bool ProcessPassportButtons(); // 0x003114A0
-    DECOMP_NOINLINE void ProcessScroll(); // 0x0030A8E4
+    bool ProcessTopButtons(); // 0x0030E4F4
+    bool ProcessNameButtons(); // 0x003108B8
+    bool ProcessPassportButtons(); // 0x003114A0
+    void ProcessScroll(); // 0x0030A8E4
 
     // the views of the list
-    DECOMP_NOINLINE void ShowLogon(); // 0x0030BBA0
-    DECOMP_NOINLINE void ShowOffline(); // 0x0030CB60
-    DECOMP_NOINLINE void ShowConnecting(); // 0x00311214
-    DECOMP_NOINLINE void ShowDisconnecting(); // 0x003118D4
-    DECOMP_NOINLINE void ShowNoFriends(); // 0x0030FABC
+    void ShowLogon(); // 0x0030BBA0
+    void ShowOffline(); // 0x0030CB60
+    void ShowConnecting(); // 0x00311214
+    void ShowDisconnecting(); // 0x003118D4
+    void ShowNoFriends(); // 0x0030FABC
 
     // the common dialogs (each opens one and sets what follows it)
     void OpenEulaRetryDialog(); // 0x00305D4C

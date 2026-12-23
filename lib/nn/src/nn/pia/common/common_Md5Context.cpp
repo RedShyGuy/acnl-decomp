@@ -144,18 +144,6 @@ void nn::pia::common::Md5Context::GetHash(void* pOutput)
     output[3] = m_State[3];
 }
 
-// 0x0073180C | slot vf_0x08 of nn::pia::common::Md5Context
-unsigned int nn::pia::common::Md5Context::GetHashSize() const
-{
-    return HASH_SIZE;
-}
-
-// 0x00731814 (name is ours)
-unsigned int nn::pia::common::Md5Context::GetBlockSize() const
-{
-    return BLOCK_SIZE;
-}
-
 } // namespace common
 } // namespace pia
 } // namespace nn

@@ -2,18 +2,14 @@
 #include "nn/nex/nex_CallContext.h"
 #include "nn/nex/nex_CallContextRegister.h"
 #include "nn/nex/nex_Core.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
-namespace {
-// the call was cancelled
-const int RESULT_CANCELLED = static_cast<int>(0x80010004);
-} // namespace
-
 // 0x0039C274 (name is ours)
 void nn::nex::JobCallContextCallback::ProcessCallResult()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -24,7 +20,7 @@ void nn::nex::JobCallContextCallback::ProcessCallResult()
 void nn::nex::JobCallContextCallback::CompleteJob(const nn::nex::qResult& result)
 {
     CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         if (result.m_Code >= 0) {
             pContext->SetStateImpl(CallContext::STATE_SUCCESS, result, true);
             OnSuccess(pContext);
@@ -42,7 +38,7 @@ void nn::nex::JobCallContextCallback::CompleteJob(const nn::nex::qResult& result
 // 0x0039C3B8 (name is ours)
 void nn::nex::JobCallContextCallback::WaitForCall()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }

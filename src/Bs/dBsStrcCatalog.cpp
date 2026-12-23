@@ -45,13 +45,13 @@ const u32 DESIGN_KIND_SIGN = 7;
 const u32 DESIGN_KIND_STANDEE = 8;
 
 // (inline) the model data of a model
-DECOMP_ALWAYS_INLINE const nw::gfx::res::ResModelData* GetResModel(g3d::Model* model)
+inline const nw::gfx::res::ResModelData* GetResModel(g3d::Model* model)
 {
     return model->GetModel()->GetResModel().ptr();
 }
 
 // (inline) the constant colors of all materials of a model become the default of the catalog
-DECOMP_ALWAYS_INLINE void ResetConstantColors(g3d::Model* model)
+inline void ResetConstantColors(g3d::Model* model)
 {
     const u32 count = GetResModel(model)->materials.count;
     for (u32 i = 0; i < count; i++) {

@@ -20,27 +20,27 @@ nw::snd::internal::driver::Voice* nw::snd::internal::driver::VoiceManager::Alloc
     if (m_VoiceCount - m_VoiceCountLimit >= m_FreeList.size()) {
         // no voice left: the lowest voice if it is not more important
         if (m_VoiceList.empty()) {
-            return nullptr;
+            return NULL;
         }
         Voice* pLowest = VoiceList::GetPointerFromNode(m_VoiceList.begin().GetNode());
         if (pLowest->m_Priority > priority) {
-            return nullptr;
+            return NULL;
         }
         const Voice::Callback pLowestCallback = pLowest->m_pCallback;
         const int dropCount = pLowest->m_VoiceCount;
         void* pLowestCallbackArg = pLowest->m_pCallbackArg;
         pLowest->Stop();
         pLowest->Free();
-        if (pLowestCallback != nullptr) {
+        if (pLowestCallback != NULL) {
             pLowestCallback(pLowest, Voice::STATUS_DROP_VOICE, pLowestCallbackArg);
         }
         if (dropCount == 0) {
-            return nullptr;
+            return NULL;
         }
     }
     Voice* pVoice = VoiceList::GetPointerFromNode(m_FreeList.begin().GetNode());
     if (!pVoice->Alloc(channelCount, priority, pCallback, pCallbackArg)) {
-        return nullptr;
+        return NULL;
     }
     pVoice->m_Priority = static_cast<u8>(priority);
     AppendVoiceList(pVoice);
@@ -160,7 +160,7 @@ int nw::snd::internal::driver::VoiceManager::DropLowestPriorityVoice(int priorit
     void* pCallbackArg = pVoice->m_pCallbackArg;
     pVoice->Stop();
     pVoice->Free();
-    if (pCallback != nullptr) {
+    if (pCallback != NULL) {
         pCallback(pVoice, Voice::STATUS_DROP_VOICE, pCallbackArg);
     }
     return dropCount;
@@ -175,7 +175,7 @@ void nw::snd::internal::driver::VoiceManager::Finalize()
     while (!m_VoiceList.empty()) {
         Voice* pVoice = VoiceList::GetPointerFromNode(m_VoiceList.begin().GetNode());
         pVoice->Stop();
-        if (pVoice->m_pCallback != nullptr) {
+        if (pVoice->m_pCallback != NULL) {
             pVoice->m_pCallback(pVoice, Voice::STATUS_CANCEL, pVoice->m_pCallbackArg);
         }
         pVoice->Free();

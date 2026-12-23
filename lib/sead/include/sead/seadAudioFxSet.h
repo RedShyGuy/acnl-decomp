@@ -24,15 +24,15 @@ public:
     static const s32 FX_NUM_PER_BUS = 3;
 
     // the managers, no effects
-    DECOMP_NOINLINE AudioFxSet(); // 0x001331FC (name is ours)
+    AudioFxSet(); // 0x001331FC (name is ours)
     // takes the effects off their buses and deletes the managers
     ~AudioFxSet(); // 0x00141BD8 (name is ours)
 
     // the number of effects of bus
-    DECOMP_EMIT_COPY s32 getNum(s32 bus) const { return mNum[bus]; } // 0x0074CAC0 (name is ours)
+    s32 getNum(s32 bus) const { return mNum[bus]; } // 0x0074CAC0 (name is ours)
     // whether fx may be added to bus: an empty bus takes any effect, otherwise all effects of the bus and fx
     // must be ones that are no effects of nn::snd
-    DECOMP_EMIT_COPY bool canAppend(s32 bus, AudioFx* fx) const // 0x0074CAD4 (name is ours)
+    bool canAppend(s32 bus, AudioFx* fx) const // 0x0074CAD4 (name is ours)
     {
         s32 num = mNum[bus];
         if (num == 0) {

@@ -118,7 +118,7 @@ const s32 ICON_TEXTURE_SIZE = 32;
 const s32 BUTTON_CURSOR_TIMER = 11;
 
 // the designs of the current player
-DECOMP_ALWAYS_INLINE SvPlayerDesigns* GetDesigns()
+inline SvPlayerDesigns* GetDesigns()
 {
     return &g_PlayerWork.own.pPlayer->designs;
 }

@@ -11,7 +11,7 @@ class ResTextureCoordinatorMember : public ResAnimGroupMember
 {
 public:
     // (inline)
-    explicit ResTextureCoordinatorMember(const void* pData = nullptr) : ResAnimGroupMember(pData) {}
+    explicit ResTextureCoordinatorMember(const void* pData = NULL) : ResAnimGroupMember(pData) {}
 
     // the value of the field of the member written to the target object
     void SetValue(void* pTarget, const void* pValue) const; // 0x00744D5C | nintendogs:bytes [tier A]

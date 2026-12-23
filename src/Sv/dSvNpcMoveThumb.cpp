@@ -59,20 +59,20 @@
 #include "Sv/dSvProcExtern.h"
 #include "Sv/dSvNpcGifts2.h"
 #include "Other/dHelpers31.h"
-#include <cstring>
+#include <string.h>
 
 // The Thumb part of the daily functions of the villagers (Sv/dSvNpcMove.h; all names are ours unless noted).
 
 namespace {
 // (inline, like BitSet32::Add/Remove) a place of the set is set / cleared
-DECOMP_ALWAYS_INLINE void AddBit(BitSet32* set, u32 index)
+inline void AddBit(BitSet32* set, u32 index)
 {
     if (index < set->num && !(set->bits & (1 << index))) {
         set->bits |= 1 << index;
         set->count++;
     }
 }
-DECOMP_ALWAYS_INLINE void RemoveBit(BitSet32* set, u32 index)
+inline void RemoveBit(BitSet32* set, u32 index)
 {
     if (index < set->num && (set->bits & (1 << index))) {
         set->bits &= ~(1 << index);

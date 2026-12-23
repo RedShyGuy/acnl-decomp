@@ -7,22 +7,6 @@
 
 namespace nn {
 namespace nex {
-class PacketOut;
-} // namespace nex
-} // namespace nn
-
-namespace __rw {
-// (the original calls erase(first, last) of the scheduled packets out of line; defined in
-// nex_TimeoutManager.cpp)
-template <>
-DECOMP_NOINLINE __rb_tree<nn::nex::PacketOut*, nn::nex::PacketOut*, __ident<nn::nex::PacketOut*, nn::nex::PacketOut*>, std::less<nn::nex::PacketOut*>,
-                          nn::nex::MemAllocator<nn::nex::PacketOut*> >::iterator
-__rb_tree<nn::nex::PacketOut*, nn::nex::PacketOut*, __ident<nn::nex::PacketOut*, nn::nex::PacketOut*>, std::less<nn::nex::PacketOut*>,
-          nn::nex::MemAllocator<nn::nex::PacketOut*> >::erase(iterator first, iterator last);
-} // namespace __rw
-
-namespace nn {
-namespace nex {
 // The timeouts of the packets of a PRUDPStream: the scheduled packets and their resend times.
 // The names of the members and of the functions without a reference name are ours.
 class TimeoutManager
@@ -41,8 +25,8 @@ public:
     void LimitExpirationTimes(const nn::nex::Time& deadline); // 0x00375728 (name is ours)
 
     u32 m_Unknown0x00;                               // 0x00 (not set by the constructor)
-    std::set<PacketOut*> m_Packets;                  // 0x04 (the scheduled packets)
-    std::multimap<Time, PacketOut*> m_Timeouts;      // 0x20 (the packets by resend time)
+    qSet<PacketOut*> m_Packets;                  // 0x04 (the scheduled packets)
+    qMultiMap<Time, PacketOut*> m_Timeouts;      // 0x20 (the packets by resend time)
     bool m_Unknown0x3C;                              // 0x3C (the timeouts of the connection packets expire at once)
 };
 ASSERT_OFFSET(TimeoutManager, m_Timeouts, 0x20);

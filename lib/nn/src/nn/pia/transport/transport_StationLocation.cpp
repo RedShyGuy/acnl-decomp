@@ -89,12 +89,6 @@ u32 nn::pia::transport::StationLocation::GetSerializedSize() const
     return m_StationAddress.GetSerializedSize() + 3 * sizeof(u32) + 7;
 }
 
-// 0x00735304
-void nn::pia::transport::StationLocation::Trace(unsigned long long) const
-{
-    // empty (in the original too)
-}
-
 // 0x00735308 | fefates:bytes
 nn::Result nn::pia::transport::StationLocation::Serialize(unsigned char* pBuffer, unsigned int* pSize, unsigned int bufferSize) const
 {
@@ -125,15 +119,6 @@ nn::Result nn::pia::transport::StationLocation::Serialize(unsigned char* pBuffer
     *p++ = m_ProbeRequestInitiation;
     *pSize = p - pBuffer;
     return nn::Result();
-}
-
-// 0x00735450 | fefates:bytes [tier B]
-bool nn::pia::transport::StationLocation::operator==(const nn::pia::transport::StationLocation& rhs) const
-{
-    return m_StationAddress == rhs.m_StationAddress && m_PrincipalId == rhs.m_PrincipalId && m_ConnectionId == rhs.m_ConnectionId &&
-           m_StationKey == rhs.m_StationKey && m_Type == rhs.m_Type && m_UrlType == rhs.m_UrlType &&
-           m_StreamId == rhs.m_StreamId && m_StreamType == rhs.m_StreamType && m_NatMapping == rhs.m_NatMapping &&
-           m_NatFiltering == rhs.m_NatFiltering && m_ProbeRequestInitiation == rhs.m_ProbeRequestInitiation;
 }
 
 } // namespace transport

@@ -50,11 +50,11 @@ public:
     static const s32 YEAR_MAX = 2050;
 
     BsMenuSetupTime(); // 0x0028D358 (name after the RTTI)
-    ~BsMenuSetupTime() override; // 0x0028D6E8
-    oml::framework::Result Initialize() override; // 0x0028CD94 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0028D30C slot 0x18
-    oml::framework::Result Calc() override; // 0x0028D1D4 slot 0x24
-    oml::framework::Result Draw() override; // 0x0028CD34 slot 0x30
+    ~BsMenuSetupTime(); // 0x0028D6E8
+    oml::framework::Result Initialize(); // 0x0028CD94 slot 0x0C
+    oml::framework::Result Finalize(); // 0x0028D30C slot 0x18
+    oml::framework::Result Calc(); // 0x0028D1D4 slot 0x24
+    oml::framework::Result Draw(); // 0x0028CD34 slot 0x30
 
 private:
     // the texts of the values (they wrap around and keep the day in the month)

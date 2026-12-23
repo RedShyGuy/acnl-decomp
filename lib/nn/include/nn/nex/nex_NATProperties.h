@@ -22,9 +22,6 @@ public:
     // GetNATMappingInline / GetNATFilteringInline)
     u8 GetNATMapping() const; // 0x0072A618
     u8 GetNATFiltering() const; // 0x0072A634
-    // (inline) the mapping / filtering of the NAT (unknown while a custom transport adapter is set)
-    u8 GetNATMappingInline() const { return g_pUnknown0x96CA28 != nullptr ? NAT_UNKNOWN : m_NatMapping; }
-    u8 GetNATFilteringInline() const { return g_pUnknown0x96CA28 != nullptr ? NAT_UNKNOWN : m_NatFiltering; }
 
     // the value of an unknown mapping or filtering (the name is ours)
     static const u8 NAT_UNKNOWN = 3;

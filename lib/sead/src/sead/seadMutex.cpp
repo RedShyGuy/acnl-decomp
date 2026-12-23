@@ -23,7 +23,6 @@ sead::Mutex::Mutex() : IDisposer()
 // 0x0055D1A8 (deleting dtor)
 sead::Mutex::~Mutex()
 {
-    mMutex.Finalize();
 }
 
 } // namespace sead

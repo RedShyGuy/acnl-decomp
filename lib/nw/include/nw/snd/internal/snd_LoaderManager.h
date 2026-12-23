@@ -24,7 +24,7 @@ public:
     typedef ut::LinkList<TLoader, TLoader::LINK_OFFSET> LoaderList;
 
     // (inline)
-    LoaderManager() : m_pBuffer(nullptr), m_BufferSize(0) {}
+    LoaderManager() : m_pBuffer(NULL), m_BufferSize(0) {}
     virtual ~LoaderManager() {}
 
     virtual void OnBeginSoundFrame()
@@ -46,7 +46,7 @@ public:
         const u32 count = size / sizeof(TLoader);
         u8* p = static_cast<u8*>(pBuffer);
         for (u32 i = 0; i < count; i++) {
-            TLoader* pLoader = p != nullptr ? new (p) TLoader : nullptr;
+            TLoader* pLoader = p != NULL ? new (p) TLoader : NULL;
             m_FreeList.PushBack(pLoader);
             p += sizeof(TLoader);
         }
@@ -69,7 +69,7 @@ public:
     TLoader* Alloc()
     {
         if (m_FreeList.empty()) {
-            return nullptr;
+            return NULL;
         }
         LinkListNode* pNode = m_FreeList.begin().GetNode();
         m_FreeList.erase(m_FreeList.begin());

@@ -2,6 +2,9 @@
 
 #include "decomp.h"
 #include "nn/Result.h"
+#include "nn/pia/common/common_Result.h"
+#include "nn/pia/common/common_String.h"
+#include "nn/pia/common/common_Api.h"
 
 namespace nn {
 namespace pia {
@@ -20,7 +23,7 @@ public:
     InetAddress(const nn::pia::common::InetAddress& rhs); // 0x00426C20 | fefates:callgraph [tier C]
     InetAddress& operator=(const nn::pia::common::InetAddress& rhs); // 0x00426C54 | fefates:callgraph [tier C]
     // empty (the "bx lr" between the constructors and operator=; armlink replaced the calls by nop)
-    ~InetAddress() {} // 0x00426C50
+    ~InetAddress(); // 0x00426C50
 
     nn::Result Deserialize(const unsigned char* pBuffer); // 0x00426BD4 | fefates:bytes [tier B]
     nn::Result Serialize(unsigned char* pBuffer, unsigned int* pSize, unsigned int bufferSize) const; // 0x00731914 | fefates:bytes [tier B]

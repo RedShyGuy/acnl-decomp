@@ -19,7 +19,7 @@ class ExpHeap : public ::sead::Heap
 {
 public:
     // how a free block is chosen
-    enum FindMode : u8
+    enum FindMode
     {
         FIND_MODE_FIRST_FIT = 0,
         FIND_MODE_SMALLEST_FIT = 1,
@@ -117,8 +117,8 @@ public:
     MemBlock* allocFromHead_(u32 size)
     {
         MemBlock* block = findFreeMemBlockFromHead_(size, static_cast<FindMode>(mAllocMode));
-        if (block == nullptr) {
-            return nullptr;
+        if (block == NULL) {
+            return NULL;
         }
         u8* memory = block->getMemory();
         u32 rest = block->mSize - size;
@@ -128,18 +128,18 @@ public:
         splitRest_(block, memory + size, rest, size);
         return block;
     }
-    DECOMP_NOINLINE MemBlock* allocFromHead_(u32 size, s32 alignment); // 0x0055E718 (name after pead::ExpHeap)
-    DECOMP_NOINLINE MemBlock* allocFromTail_(u32 size); // 0x0055E85C (name after pead::ExpHeap)
-    DECOMP_NOINLINE MemBlock* allocFromTail_(u32 size, s32 alignment); // 0x0055E9A4 (name after pead::ExpHeap)
-    DECOMP_NOINLINE void pushToUseList_(MemBlock* block); // 0x0055EA8C (name is ours)
-    DECOMP_NOINLINE void pushToFreeList_(MemBlock* block); // 0x00139208 (name after pead::ExpHeap)
+    MemBlock* allocFromHead_(u32 size, s32 alignment); // 0x0055E718 (name after pead::ExpHeap)
+    MemBlock* allocFromTail_(u32 size); // 0x0055E85C (name after pead::ExpHeap)
+    MemBlock* allocFromTail_(u32 size, s32 alignment); // 0x0055E9A4 (name after pead::ExpHeap)
+    void pushToUseList_(MemBlock* block); // 0x0055EA8C (name is ours)
+    void pushToFreeList_(MemBlock* block); // 0x00139208 (name after pead::ExpHeap)
     MemBlock* findFreeMemBlockFromHead_(u32 size, FindMode mode) const; // 0x0074F304 (name after pead::ExpHeap)
     MemBlock* findFreeMemBlockFromHead_(u32 size, s32 alignment, FindMode mode) const; // 0x0074F3A8 (name after pead::ExpHeap)
     MemBlock* findFreeMemBlockFromTail_(u32 size, s32 alignment, FindMode mode) const; // 0x0074F478 (name after pead::ExpHeap)
     // (inline everywhere)
-    DECOMP_ALWAYS_INLINE MemBlock* findFreeMemBlockFromTail_(u32 size, FindMode mode) const;
-    DECOMP_NOINLINE void dumpUseList() const; // 0x0074EF30 (name after pead::ExpHeap)
-    DECOMP_NOINLINE void dumpFreeList() const; // 0x0074F028 (name after pead::ExpHeap)
+    inline MemBlock* findFreeMemBlockFromTail_(u32 size, FindMode mode) const;
+    void dumpUseList() const; // 0x0074EF30 (name after pead::ExpHeap)
+    void dumpFreeList() const; // 0x0074F028 (name after pead::ExpHeap)
     // orders blocks by their address (for ListImpl::sort; name is ours)
     static s32 compareMemBlockAddress_(const void* a, const void* b); // 0x0055EAD8
 

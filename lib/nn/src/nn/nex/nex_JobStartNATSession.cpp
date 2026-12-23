@@ -7,34 +7,15 @@
 #include "nn/nex/nex_Network.h"
 #include "nn/nex/nex_RootTransport.h"
 #include "nn/nex/nex_Scheduler.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
-namespace {
-// the results of the job (the names are ours)
-const int RESULT_CANCELLED = static_cast<int>(0x80010004);
-const int RESULT_NAME_RESOLUTION_FAILED = static_cast<int>(0x80050014);
-// the time between the tests of a waiting step (ms)
-const int WAIT_TIME = 10;
-
-// (inline) the root transport of the network (null if there is none)
-inline RootTransport* GetRootTransport()
-{
-    Network* pNetwork = Network::GetInstance();
-    return pNetwork != nullptr ? pNetwork->m_pRootTransport : nullptr;
-}
-
-// (inline) the call of the caller (null if it was cancelled)
-inline CallContext* GetCallContext(u32 id)
-{
-    return Core::GetInstance()->m_pCallContextRegister->GetCallContext(id);
-}
-} // namespace
 
 // 0x0038B990 | fefates:bytes [tier B]
 void nn::nex::JobStartNATSession::StepFinish()
 {
-    if (m_pRelayInfo != nullptr) {
+    if (m_pRelayInfo != NULL) {
         qResult result = m_RelayInfoContext.m_Result;
         if (result) {
             m_pRelayInfo->ResolvedRelayInfo();
@@ -46,8 +27,8 @@ void nn::nex::JobStartNATSession::StepFinish()
 // 0x0038B9E4 | fefates:bytes [tier B]
 void nn::nex::JobStartNATSession::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = GetCallContext(m_CallContextId);
-    if (pContext != nullptr) {
+    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    if (pContext != NULL) {
         pContext->SetStateImpl(result.m_Code >= 0 ? CallContext::STATE_SUCCESS : CallContext::STATE_FAILURE, result, true);
     } else {
         m_SessionContext.Cancel(CallContext::STATE_CANCELLED);
@@ -58,7 +39,7 @@ void nn::nex::JobStartNATSession::CompleteJob(const nn::nex::qResult& result)
 // 0x0038BA58 (name is ours)
 void nn::nex::JobStartNATSession::ResolveRelayServer()
 {
-    if (Network::GetInstance() == nullptr || GetRootTransport() == nullptr) {
+    if (Network::GetInstance() == NULL || RootTransport::GetInstance() == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -67,16 +48,16 @@ void nn::nex::JobStartNATSession::ResolveRelayServer()
         ResumeOnCallCompletion(&m_RelayInfoContext, new Step(&JobStartNATSession::ResolveRelayServer, ""));
         return;
     }
-    if (GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
-    if (m_pRelayInfo == nullptr || static_cast<u8>(m_pRelayInfo->m_AddressType) != JobResolveRelayInfo::ADDRESS_TYPE_RELAY_ADDRESS ||
-        GetRootTransport()->m_IsRelayAddressResolved) {
+    if (m_pRelayInfo == NULL || static_cast<u8>(m_pRelayInfo->m_AddressType) != JobResolveRelayInfo::ADDRESS_TYPE_RELAY_ADDRESS ||
+        RootTransport::GetInstance()->m_IsRelayAddressResolved) {
         SetStepInline(&JobStartNATSession::StepFinish, "");
         return;
     }
-    GetRootTransport()->m_RelayServerName = m_pRelayInfo->m_Address;
+    RootTransport::GetInstance()->m_RelayServerName = m_pRelayInfo->m_Address;
     m_NameResolveContext.Reset();
     if (!m_NameResolveContext.InitiateCall()) {
         CompleteJob(qResult(RESULT_CANCELLED));
@@ -84,7 +65,7 @@ void nn::nex::JobStartNATSession::ResolveRelayServer()
     }
     JobNameResolve* pJob = new JobNameResolve(g_NameResolutionThreadPriority, g_NameResolutionCoreNo, &RootTransport::ResolveRelayAddress);
     pJob->Initialize(m_NameResolveContext.m_Id);
-    Scheduler::GetInstanceInline()->Queue(pJob, true);
+    Scheduler::GetInstance()->Queue(pJob, true);
     Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_NameResolveContext.m_Id);
     SetState(STATE_SUSPENDED);
     ResumeOnCallCompletion(&m_NameResolveContext, new Step(&JobStartNATSession::WaitForRelayServer, ""));
@@ -93,7 +74,7 @@ void nn::nex::JobStartNATSession::ResolveRelayServer()
 // 0x0038BDE8 (name is ours)
 void nn::nex::JobStartNATSession::WaitForRelayServer()
 {
-    if (GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         // (the step table of the original has the step of JobCallContextCallback here)
         SetStepInline(Step(&JobCallContextCallback::ProcessCallResult, ""));
         return;
@@ -117,7 +98,7 @@ void nn::nex::JobStartNATSession::WaitForRelayServer()
 // 0x0038BEF8 (name is ours)
 void nn::nex::JobStartNATSession::WaitForSession()
 {
-    if (GetCallContext(m_CallContextId) != nullptr && m_SessionContext.m_State == CallContext::STATE_CALL_IN_PROGRESS) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) != NULL && m_SessionContext.m_State == CallContext::STATE_CALL_IN_PROGRESS) {
         SetState(STATE_SUSPENDED);
         ResumeOnCallCompletion(&m_SessionContext, new Step(&JobStartNATSession::ResolveRelayServer, ""));
         return;

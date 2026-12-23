@@ -29,11 +29,11 @@ const u8 CMD_REQ_DISPLAY_TRANSFER = 3;
 const u8 CMD_REQ_TEXTURE_COPY = 4;
 const u8 CMD_REQ_FLUSH_CACHE_REGIONS = 5;
 
-DECOMP_NOINLINE bool IsAppletMode(); // 0x0012ACB4 | nintendogs:callgraph [tier A]
-DECOMP_NOINLINE bool IsInitialized(); // 0x00131194 | nintendogs:callgraph [tier A]
-DECOMP_NOINLINE bool IsFatalErrMode(); // 0x001372BC | nintendogs:callgraph [tier C]
-DECOMP_NOINLINE nn::gxlow::CTR::InterruptReceiver* GetInterruptReceiver(); // 0x001372CC | nintendogs:callgraph [tier A]
-DECOMP_NOINLINE nn::gxlow::CTR::Gpu* GetGpuIpc(); // 0x001372DC | nintendogs:callgraph [tier A]
+bool IsAppletMode(); // 0x0012ACB4 | nintendogs:callgraph [tier A]
+bool IsInitialized(); // 0x00131194 | nintendogs:callgraph [tier A]
+bool IsFatalErrMode(); // 0x001372BC | nintendogs:callgraph [tier C]
+nn::gxlow::CTR::InterruptReceiver* GetInterruptReceiver(); // 0x001372CC | nintendogs:callgraph [tier A]
+nn::gxlow::CTR::Gpu* GetGpuIpc(); // 0x001372DC | nintendogs:callgraph [tier A]
 } // namespace detail
 } // namespace CTR
 } // namespace gxlow

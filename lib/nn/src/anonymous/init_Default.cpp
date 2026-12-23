@@ -23,7 +23,7 @@ ExitHandler s_ExitHandler;
 // 0x0011C7C0
 void ExitHandler::HandleNotification()
 {
-    // (armlink removed a call in front of it)
+    // (a tail call: ExitProcess follows directly, armlink made the branch a nop)
     nn::svc::ExitProcess();
 }
 

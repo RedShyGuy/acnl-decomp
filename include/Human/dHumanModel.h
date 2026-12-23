@@ -203,25 +203,25 @@ public:
     // the curve of the world; meaning of the other values unknown) set the world matrix (slot 0x24)
     void SetTransform(const nn::math::VEC3* position, const math::Angle16Vec3* rotation, f32 scale); // 0x001ACCA0
     // the translation / the rotation of the root bone becomes zero
-    DECOMP_NOINLINE void ClearRootTranslation(); // 0x001AC01C
-    DECOMP_NOINLINE void ClearRootRotation(); // 0x001AC13C
+    void ClearRootTranslation(); // 0x001AC01C
+    void ClearRootRotation(); // 0x001AC13C
 
     // (inline; copies for the game)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsAnimFinished(u32 idx) // 0x0070B674
+    bool IsAnimFinished(u32 idx) // 0x0070B674
     {
         if (idx >= ANIM_SLOT_NUM) {
             return false;
         }
         return m_Anim.m_Anims[idx].IsFinished();
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE f32 GetAnimSpeed(u32 idx) // 0x0070B794
+    f32 GetAnimSpeed(u32 idx) // 0x0070B794
     {
         if (idx >= ANIM_SLOT_NUM) {
             return 0.0f;
         }
         return m_Anim.m_Anims[idx].GetSpeed();
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE f32 GetAnimFrame(u32 idx) // 0x0070B7FC
+    f32 GetAnimFrame(u32 idx) // 0x0070B7FC
     {
         if (idx >= ANIM_SLOT_NUM) {
             return 0.0f;
@@ -229,7 +229,7 @@ public:
         return m_Anim.m_Anims[idx].GetFrame();
     }
     // the last frame step of slot idx passed frame (see g3d::BaseAnim::IsFramePassed)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsAnimFramePassed(u32 idx, f32 frame) // 0x0070B820
+    bool IsAnimFramePassed(u32 idx, f32 frame) // 0x0070B820
     {
         if (idx >= ANIM_SLOT_NUM) {
             return false;
@@ -237,7 +237,7 @@ public:
         return m_Anim.m_Anims[idx].IsFramePassed(frame);
     }
     // the play mode of slot idx (g3d::FrameController::PlayMode)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u8 GetAnimPlayMode(u32 idx) // 0x0070B848
+    u8 GetAnimPlayMode(u32 idx) // 0x0070B848
     {
         if (idx >= ANIM_SLOT_NUM) {
             return 0;
@@ -251,7 +251,7 @@ public:
     // the world position of a bone (isCurved: in the curved world)
     bool GetBonePosition(nn::math::VEC3* out, s32 boneIdx, bool isCurved) const; // 0x0070B7B8
     // the arm animation plays
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsArmAnimPlaying() const // 0x0070B970
+    bool IsArmAnimPlaying() const // 0x0070B970
     {
         return m_ArmFlags == 0 && m_AnimIds[ANIM_SLOT_ARMS] < ANIM_COUNT;
     }
@@ -299,8 +299,8 @@ ASSERT_SIZE(HumanModel, 0x144);
 
 // the translation / the rotation of the local transform of the first bone of a skeletal model becomes zero (in the
 // file of HumanModel; names are ours)
-DECOMP_NOINLINE void ClearRootTranslation(g3d::SkeletalModel* model); // 0x001AC020
-DECOMP_NOINLINE void ClearRootRotation(g3d::SkeletalModel* model); // 0x001AC140
+void ClearRootTranslation(g3d::SkeletalModel* model); // 0x001AC020
+void ClearRootRotation(g3d::SkeletalModel* model); // 0x001AC140
 // the same for the HumanModel at +0x1B4 of a game object of the player (game code that falls into the functions above)
 void Func1AC014(void* owner); // 0x001AC014
 void Func1AC134(void* owner); // 0x001AC134

@@ -32,7 +32,7 @@ public:
             m_Section.Exit();
         }
 
-        DECOMP_EMIT_COPY bool IsSent() // 0x00748298
+        bool IsSent() // 0x00748298
         {
             m_Section.Enter();
             bool isSent = m_IsSent;
@@ -63,7 +63,7 @@ public:
     // sends the waiting requests until one fails
     void Process(SendFunction function); // 0x0051B194
     // all handles free
-    DECOMP_EMIT_COPY void Reset() // 0x0013C5E8
+    void Reset() // 0x0013C5E8
     {
         m_Section.Enter();
         m_UsedList.Clear();

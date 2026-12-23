@@ -10,17 +10,20 @@ namespace nex {
 class DataStoreMetaInfo : public ::nn::nex::_DDL_DataStoreMetaInfo
 {
 public:
-    DataStoreMetaInfo(); // 0x00386C34
+    // 0x00386C34
+    DataStoreMetaInfo()
+    {
+        // nothing to do
+    }
     DataStoreMetaInfo(const nn::nex::DataStoreMetaInfo& other); // 0x00386B38
-    virtual ~DataStoreMetaInfo(); // 0x00386D44 slot 0x00
+    // 0x00386D44 slot 0x00
     // 0x00386D34 slot 0x04 (deleting dtor)
+    virtual ~DataStoreMetaInfo()
+    {
+        // nothing to do: the members and bases are destroyed / constructed by the compiler
+    }
 };
 ASSERT_SIZE(DataStoreMetaInfo, 0xB8);
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// (out of line)
-template <>
-DECOMP_NOINLINE void vector<nn::nex::DataStoreMetaInfo, nn::nex::MemAllocator<nn::nex::DataStoreMetaInfo> >::_C_insert_aux(nn::nex::DataStoreMetaInfo* pos, const nn::nex::DataStoreMetaInfo& value);
-} // namespace std

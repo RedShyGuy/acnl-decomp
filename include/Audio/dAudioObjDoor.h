@@ -16,16 +16,16 @@ class AudioObjDoor
 public:
     AudioObjDoor(); // 0x002D655C
     // starts at world (relative to the camera)
-    DECOMP_NOINLINE void Start(const nn::math::VEC3* world); // 0x002D610C
-    DECOMP_NOINLINE void Stop(); // 0x002D6534
-    DECOMP_NOINLINE void SetPosition(const nn::math::VEC3* world); // 0x002D6314
+    void Start(const nn::math::VEC3* world); // 0x002D610C
+    void Stop(); // 0x002D6534
+    void SetPosition(const nn::math::VEC3* world); // 0x002D6314
     // whether the current sound is soundId
-    DECOMP_NOINLINE bool IsPlaying(u32 soundId) const; // 0x002D6144
+    bool IsPlaying(u32 soundId) const; // 0x002D6144
     // (a copy of SoundObj<1>::StartSound with its helpers inline)
-    DECOMP_NOINLINE sead::SoundHandle* StartSound(u32 soundId); // 0x002D6344
+    sead::SoundHandle* StartSound(u32 soundId); // 0x002D6344
     // the door chime with the notes of a packed melody (unpacked into s_DoorChimeMelody)
-    DECOMP_NOINLINE void PlayDoorChime(u32 soundId, const u8* packedMelody); // 0x002D6164
-    DECOMP_NOINLINE void SetIsIgnoreMaster(bool isIgnoreMaster); // 0x002D6194
+    void PlayDoorChime(u32 soundId, const u8* packedMelody); // 0x002D6164
+    void SetIsIgnoreMaster(bool isIgnoreMaster); // 0x002D6194
 
     // the notes of the last door chime
     static SoundMelody s_DoorChimeMelody;
@@ -47,7 +47,7 @@ struct AudioDoorSequence
     }
     // starts the sequence at position with the door sounds of the stage (BsStrcMgr::GetDoorSounds): knocking and/or opening;
     // false: already running, no door or nothing to play
-    DECOMP_NOINLINE bool Start(const nn::math::VEC3* position, bool isKnock, bool isOpen, bool isIgnoreMaster); // 0x002564D8
+    bool Start(const nn::math::VEC3* position, bool isKnock, bool isOpen, bool isIgnoreMaster); // 0x002564D8
     // (game code, not decompiled yet) the sounds frame by frame
     void Update(); // 0x002D6198
 

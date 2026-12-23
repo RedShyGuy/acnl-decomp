@@ -3,6 +3,7 @@
 #include "decomp.h"
 #include "nn/jpeg/CTR/detail/jpeg_DecoderWork.h"
 #include "nn/jpeg/CTR/jpeg_Types.h"
+#include "nn/jpeg/CTR/detail/detail_Api.h"
 
 namespace nn {
 namespace jpeg {
@@ -39,13 +40,67 @@ public:
     size_t StartJpegDecoderShrink(void* dst, size_t dstSize, const u8* src, size_t srcSize, u32 maxWidth, u32 maxHeight, PixelFormat format, bool isThumbnail, u32 shrink); // 0x00470380 | nintendogs:bytes [tier B]
     bool GetMpRegionsToBuildJpegData(MpRegionsToBuildJpegData* regions, const u8* src, size_t size); // 0x00470490 | nintendogs:bytes [tier B]
     size_t GetLastDateTime(char* buffer) const; // 0x004731C0 | nintendogs:bytes [tier B]
-    u32 GetLastWidth() const; // 0x007372F4 | nintendogs:bytes [tier B]
-    u32 GetLastHeight() const; // 0x00737324 | nintendogs:bytes [tier B]
-    size_t GetLastMakerNoteSize(u32 index) const; // 0x0073734C | nintendogs:bytes [tier B]
-    const u8* GetLastSoftware() const; // 0x0073739C (name is ours)
-    const u8* GetLastMakerNotePointer(u32 index) const; // 0x007373E0 | nintendogs:bytes [tier B]
-    size_t GetLastUserMakerNoteSize() const; // 0x00737430 | nintendogs:bytes [tier B]
-    const u8* GetLastUserMakerNotePointer() const; // 0x00737480 | nintendogs:bytes [tier B]
+    // 0x007372F4 | nintendogs:bytes [tier B]
+    u32 GetLastWidth() const
+    {
+        if (!m_IsInitialized || m_Work->m_Error != 0) {
+            return 0;
+        }
+        return m_Work->m_Width;
+    }
+    // 0x00737324 | nintendogs:bytes [tier B]
+    u32 GetLastHeight() const
+    {
+        if (!m_IsInitialized || m_Work->m_Error != 0) {
+            return 0;
+        }
+        return m_Work->m_Height;
+    }
+    // 0x0073734C | nintendogs:bytes [tier B]
+    size_t GetLastMakerNoteSize(u32 index) const
+    {
+        detail::App1PointerAndSize makerNote;
+        if (!m_IsInitialized || m_Work->m_Error != 0 || !detail::GetApp1MakerNotePointer(&makerNote, m_Work, index)) {
+            return 0;
+        }
+        return makerNote.m_Size;
+    }
+    // 0x0073739C (name is ours)
+    const u8* GetLastSoftware() const
+    {
+        detail::App1PointerAndSize software;
+        if (!m_IsInitialized || m_Work->m_Error != 0 || !detail::GetApp1SoftwarePointer(&software, m_Work)) {
+            return NULL;
+        }
+        return software.m_Pointer;
+    }
+    // 0x007373E0 | nintendogs:bytes [tier B]
+    const u8* GetLastMakerNotePointer(u32 index) const
+    {
+        detail::App1PointerAndSize makerNote;
+        if (!m_IsInitialized || m_Work->m_Error != 0 || !detail::GetApp1MakerNotePointer(&makerNote, m_Work, index)) {
+            return NULL;
+        }
+        return makerNote.m_Pointer;
+    }
+    // 0x00737430 | nintendogs:bytes [tier B]
+    size_t GetLastUserMakerNoteSize() const
+    {
+        detail::App1PointerAndSize makerNote;
+        if (!m_IsInitialized || m_Work->m_Error != 0 || !detail::GetApp1MakerNotePointer(&makerNote, m_Work, 0)) {
+            return 0;
+        }
+        return makerNote.m_Size;
+    }
+    // 0x00737480 | nintendogs:bytes [tier B]
+    const u8* GetLastUserMakerNotePointer() const
+    {
+        detail::App1PointerAndSize makerNote;
+        if (!m_IsInitialized || m_Work->m_Error != 0 || !detail::GetApp1MakerNotePointer(&makerNote, m_Work, 0)) {
+            return NULL;
+        }
+        return makerNote.m_Pointer;
+    }
 
 private:
     JpegMpDecoderContext* m_Work;                       // 0x0

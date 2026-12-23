@@ -6,8 +6,8 @@ namespace nw {
 namespace lyt {
 // 0x00132304
 nw::lyt::DrawInfo::DrawInfo()
-    : m_ViewMtx(nn::math::MTX34::Identity()), m_LocationAdjustScale(1.0f, 1.0f), m_GlobalAlpha(1.0f), m_pGraphicsResource(nullptr),
-      m_pLayout(nullptr), m_Flag()
+    : m_ViewMtx(nn::math::MTX34::Identity()), m_LocationAdjustScale(1.0f, 1.0f), m_GlobalAlpha(1.0f), m_pGraphicsResource(NULL),
+      m_pLayout(NULL), m_Flag()
 {
 }
 

@@ -3,9 +3,9 @@
 #include "lyt/dTextAreaMail.h"
 #include "lyt/dTextAreaOneLine.h"
 
-#include <cmath>
-#include <cstdio>
-#include <cstring>
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
 
 #include "Other/dPaneVisible.h"
 #include "Other/dRegion.h"
@@ -321,7 +321,7 @@ inline void lyt::TextAreaMail::UpdateNewlineAllowed(sys::LineManager* lines, s32
 }
 
 // (inline) the x of a decoration: the letter aligns it with its text
-DECOMP_ALWAYS_INLINE f32 lyt::TextArea::DecorX(s32 variant, f32 x, f32 maskedX)
+inline f32 lyt::TextArea::DecorX(s32 variant, f32 x, f32 maskedX)
 {
     if (variant == VARIANT_MAIL) {
         return static_cast<TextAreaMail*>(this)->AdjustX(x, maskedX);
@@ -329,7 +329,7 @@ DECOMP_ALWAYS_INLINE f32 lyt::TextArea::DecorX(s32 variant, f32 x, f32 maskedX)
     return x + maskedX;
 }
 
-DECOMP_ALWAYS_INLINE void lyt::TextArea::BuildDrawText(s32 cursor, s32 variant)
+inline void lyt::TextArea::BuildDrawText(s32 cursor, s32 variant)
 {
     sys::TextManager* manager = sys::g_pTextManager;
     sys::LineManager* lines = sys::GetLineManager();
@@ -579,7 +579,7 @@ DECOMP_ALWAYS_INLINE void lyt::TextArea::BuildDrawText(s32 cursor, s32 variant)
 }
 
 // (inline) the cursor blinks again from the start when it moves; the text was set
-DECOMP_ALWAYS_INLINE void lyt::TextArea::UpdateCursorAnim(s32 cursor)
+inline void lyt::TextArea::UpdateCursorAnim(s32 cursor)
 {
     if (m_LastCursor != cursor) {
         m_LastCursor = cursor;

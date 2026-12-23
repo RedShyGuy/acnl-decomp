@@ -1,6 +1,6 @@
 #include "lyt/dTextAreaBoard.h"
 
-#include <cstdio>
+#include <stdio.h>
 
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"

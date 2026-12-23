@@ -15,11 +15,11 @@ class _DDL_DataStoreSearchResult : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_DataStoreSearchResult() : m_StructureVersion(0), m_Result(0) {}
-    virtual ~_DDL_DataStoreSearchResult(); // 0x003BC24C slot 0x00
-    // 0x003BC1FC slot 0x04 (deleting dtor)
+    // 0x003BC1FC (deleting dtor)
+    virtual ~_DDL_DataStoreSearchResult() {} // 0x003BC24C slot 0x00
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreSearchResult& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreSearchResult& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
@@ -27,13 +27,13 @@ public:
             start = DDLStructure::BeginAdd(pMessage, data.m_StructureVersion);
         }
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_TotalCount), sizeof(u32));
-        _Type_qvector<DDLClassMetaType<DataStoreMetaInfo>>::Add(pMessage, data.m_Result);
+        _Type_qvector<DDLClassMetaType<DataStoreMetaInfo> >::Add(pMessage, data.m_Result);
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_TotalCountType), sizeof(u8));
         if (!isWithoutHeader) {
             DDLStructure::EndAdd(pMessage, start);
         }
     }
-    static DECOMP_NOINLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreSearchResult* pData); // 0x003BBE30
+    static void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreSearchResult* pData); // 0x003BBE30
 
     u8 m_StructureVersion; // 0x04
     u32 m_TotalCount; // 0x08

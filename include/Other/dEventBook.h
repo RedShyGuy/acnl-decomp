@@ -16,13 +16,13 @@ public:
     static const s32 INDEX_FIRST = 100;
 
     EventBook(); // 0x006E5374
-    ~EventBook() override; // 0x006E5388 slot 0x00
+    ~EventBook(); // 0x006E5388 slot 0x00
     // 0x006E5384 slot 0x04 (deleting dtor)
-    void Build() override; // 0x006E536C slot 0x08
-    void Reset() override; // 0x006E5370 slot 0x0C
-    u32 GetNum() override; // 0x0075A25C slot 0x10
+    void Build(); // 0x006E536C slot 0x08
+    void Reset(); // 0x006E5370 slot 0x0C
+    u32 GetNum(); // 0x0075A25C slot 0x10
     // the index-th event structure that is not empty
-    Entry Get(u32 index) override; // 0x0077083C slot 0x14
+    Entry Get(u32 index); // 0x0077083C slot 0x14
 };
 
 inline u32 EventBook::GetNum()

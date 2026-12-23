@@ -5,9 +5,9 @@
 #include "Other/dActor.h"
 #include "Ac/dAcPlayer.h"
 #include "field/dFdInfo.h"
-#include <cfloat>
-#include <cmath>
-#include <cstring>
+#include <float.h>
+#include <math.h>
+#include <string.h>
 #include "Bs/dBsFtrMgrExtern.h"
 #include "Bs/dBsFtrMgr_CommonResLoader.h"
 #include "Item/item_Api.h"

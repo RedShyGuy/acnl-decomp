@@ -3,6 +3,7 @@
 #include "nn/nex/nex_QueuingSocketTransportBuffer.h"
 #include "nn/os/CTR/detail/detail_Api.h"
 #include "nn/os/detail/detail_Api.h"
+#include "nn/nex/nex_Sleep.h"
 #include "nn/os/os_Api.h"
 #include "nn/os/os_Thread.h"
 #include "nn/svc/svc_Api.h"
@@ -12,7 +13,6 @@ namespace nex {
 namespace {
 // the sleep while there is no socket
 const s64 IDLE_SLEEP_NS = 100000000;
-const s64 NS_PER_MS = 1000000;
 } // namespace
 
 // 0x0096C920 (name is ours)
@@ -50,7 +50,7 @@ void nn::nex::TransportBufferThread::SetPriority(int priority)
     m_Thread.m_Priority = priority;
     nn::os::Thread* pThread = m_Thread.m_pData->m_pThread;
     nn::Result result = nn::svc::SetThreadPriority(pThread->GetHandle(), nn::os::detail::ConvertLibraryToSvcPriority(priority));
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         nn::os::CTR::detail::HandleInternalError(result);
     }
 }
@@ -66,11 +66,7 @@ void nn::nex::TransportBufferThread::Run(void* pArgument)
             OsSleepThread(IDLE_SLEEP_NS);
             continue;
         }
-        if (g_TransportBufferThreadSleepTime != 0) {
-            OsSleepThread(static_cast<s64>(static_cast<u64>(g_TransportBufferThreadSleepTime) * NS_PER_MS));
-        } else {
-            OsYieldThread();
-        }
+        Sleep(g_TransportBufferThreadSleepTime);
         ScopedCS lock(m_Lock);
         for (qSortedVector<u16, QueuingSocket*>::iterator it = m_Sockets.begin(); it != m_Sockets.end(); it++) {
             QueuingSocketTransportBuffer* pSocket = static_cast<QueuingSocketTransportBuffer*>(it->second);
@@ -108,7 +104,7 @@ void nn::nex::TransportBufferThread::Stop()
 bool nn::nex::TransportBufferThread::Start()
 {
     m_IsStopRequested = false;
-    m_Thread.SetMethod(this, &TransportBufferThread::Run, nullptr);
+    m_Thread.SetMethod(this, &TransportBufferThread::Run, NULL);
     return m_Thread.Launch(0);
 }
 
@@ -117,12 +113,6 @@ bool nn::nex::TransportBufferThread::Start()
 nn::nex::TransportBufferThread::~TransportBufferThread()
 {
     Stop();
-}
-
-// 0x0072CE40 slot 0x1C
-int nn::nex::TransportBufferThread::GetPriority()
-{
-    return m_Thread.m_Priority;
 }
 
 // 0x007D4510

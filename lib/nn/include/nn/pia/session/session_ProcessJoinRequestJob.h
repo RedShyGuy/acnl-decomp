@@ -25,7 +25,11 @@ public:
     ProcessJoinRequestJob(); // 0x00440520 | fefates:bytes-fuzzy [tier B]
     virtual ~ProcessJoinRequestJob(); // 0x004406B8 slot 0x00
     // 0x00440644 slot 0x04 | fefates:bytes (deleting dtor)
-    virtual void Trace(unsigned long long flag) const; // 0x0073405C slot 0x14
+    // 0x0073405C slot 0x14
+    virtual void Trace(unsigned long long flag) const
+    {
+        // empty (in the original too)
+    }
 
     bool Startup(); // 0x00440488 | fefates:bytes [tier B]
     void Cleanup(); // 0x00440408 | fefates:bytes [tier B]

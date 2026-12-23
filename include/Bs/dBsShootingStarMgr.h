@@ -35,10 +35,10 @@ public:
     BsShootingStarMgr(); // 0x002CA458
     virtual ~BsShootingStarMgr(); // 0x002CA584 slot 0x00
     // 0x002CA4F4 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x002C9F48 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002CA400 slot 0x18
-    oml::framework::Result Calc() override; // 0x002CA090 slot 0x24
-    oml::framework::Result Draw() override; // 0x002C9E30 slot 0x30
+    oml::framework::Result Initialize(); // 0x002C9F48 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002CA400 slot 0x18
+    oml::framework::Result Calc(); // 0x002CA090 slot 0x24
+    oml::framework::Result Draw(); // 0x002C9E30 slot 0x30
 
     // the seconds of stars of the current minute
     void ChooseStarSeconds(); // 0x002C9918

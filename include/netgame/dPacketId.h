@@ -7,7 +7,7 @@ namespace netgame {
 // Two separate ranges: the game packets (PacketQueue::EndPacket / EnqueuePacket; PacketQueue::s_PacketHandlers, PACKET_NUM
 // handlers) and the system packets (NetGameMgr::SendPacketBatch; PacketQueue::s_SystemPacketHandlers, SYSTEM_PACKET_NUM
 // handlers). Ids whose handler is not known yet are PACKET_UNKNOWN_<n>.
-enum PacketId : u8
+enum PacketId
 {
     PACKET_UNKNOWN_0 = 0,               // (the handler does nothing)
     // the stages of the players (StageMgr)
@@ -152,7 +152,7 @@ enum PacketId : u8
     PACKET_DONATION = 132,              // a donation at the ATM
 };
 
-enum SystemPacketId : u8
+enum SystemPacketId
 {
     SYSTEM_PACKET_UNKNOWN_0 = 0,        // (the handler does nothing)
     SYSTEM_PACKET_PLAYERS_FULL = 1,     // the players (PacketQueue)
@@ -187,7 +187,7 @@ enum SystemPacketId : u8
 };
 
 // the kinds of the sub-packets of PACKET_UNKNOWN_65 (the first byte; names are ours)
-enum NpcPacketKind : u8
+enum NpcPacketKind
 {
     NPC_PACKET_LOCK = 0,       // NpcLockPlayerPermitBit::LockPacket
     NPC_PACKET_TOUR_DESK = 28, // AcNpcSpTourDesk::SendAssistPacket

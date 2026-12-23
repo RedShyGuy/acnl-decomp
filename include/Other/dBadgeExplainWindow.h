@@ -27,7 +27,7 @@ class BadgeExplainWindow : public ::ExplainWindow
 {
 public:
     // the levels of a badge
-    enum Level : u8
+    enum Level
     {
         LEVEL_NONE = 0,
         LEVEL_BRONZE = 1,
@@ -38,9 +38,9 @@ public:
     // (inline in Passport)
     BadgeExplainWindow() : m_pAll(NULL), m_pBronze(NULL), m_pSilver(NULL), m_pGold(NULL), m_Title(30), m_Text(111, 10) {}
     // 0x002D6B54 (deleting dtor)
-    ~BadgeExplainWindow() override; // 0x002D6B88 slot 0x00
-    bool Finalize() override; // 0x002D6B2C slot 0x18
-    void Setup(const InitArg& arg) override; // 0x002D6570 slot 0x28
+    ~BadgeExplainWindow(); // 0x002D6B88 slot 0x00
+    bool Finalize(); // 0x002D6B2C slot 0x18
+    void Setup(const InitArg& arg); // 0x002D6570 slot 0x28
 
     // the badge index at a level (the pictures from reader; isMale: the name in STR_BadgeM)
     void SetBadge(u8 index, u8 level, s8 isMale, ssys::ma::lyt::ArcResAccReader* reader); // 0x002D6668

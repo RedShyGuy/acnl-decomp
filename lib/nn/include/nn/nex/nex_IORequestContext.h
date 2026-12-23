@@ -16,19 +16,19 @@ class IORequestContext : public ::nn::nex::RootObject
 {
 public:
     // (inline)
-    IORequestContext() : m_pReplyData(nullptr), m_pConnectData(nullptr), m_pCallback(nullptr) { m_Context.m_Value = 0; }
+    IORequestContext() : m_pReplyData(NULL), m_pConnectData(NULL), m_pCallback(NULL) { m_Context.m_Value = 0; }
     virtual ~IORequestContext(); // 0x0037F25C slot 0x00
     // 0x0037F1CC slot 0x04 (deleting dtor)
 
     // (inline) forgets the request
     void Clear()
     {
-        if (m_pConnectData != nullptr) {
+        if (m_pConnectData != NULL) {
             m_pConnectData->ReleaseRef();
         }
-        m_pConnectData = nullptr;
-        m_pReplyData = nullptr;
-        m_pCallback = nullptr;
+        m_pConnectData = NULL;
+        m_pReplyData = NULL;
+        m_pCallback = NULL;
     }
 
     Buffer* m_pReplyData;                    // 0x04

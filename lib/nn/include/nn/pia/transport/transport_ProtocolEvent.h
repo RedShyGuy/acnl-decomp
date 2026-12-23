@@ -15,14 +15,18 @@ namespace transport {
 class ProtocolEvent : public ::nn::pia::common::RootObject
 {
 public:
-    enum Type : u8
+    enum Type
     {
         TYPE_JOIN = 0,
         TYPE_LEAVE = 1,
     };
 
     ProtocolEvent(Type type, StationIndex stationIndex) : m_Type(type), m_StationIndex(stationIndex) {}
-    virtual void Trace(u64 flag) const; // 0x00734D54 slot 0x00 (name after StepSequenceJob::Trace)
+    // 0x00734D54 slot 0x00 (name after StepSequenceJob::Trace)
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     Type m_Type;                 // 0x4
     StationIndex m_StationIndex; // 0x5

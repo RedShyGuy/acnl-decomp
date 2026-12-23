@@ -21,8 +21,8 @@ public:
 
     virtual ~ObjectOther(); // 0x00592C9C slot 0x00
     // 0x00592C6C (deleting dtor)
-    s32 Execute() override; // 0x00592C38 slot 0x20
-    bool Refresh(const SvFgName* item, const nn::math::VEC3* position, const nn::math::VEC3* scale, s32 id) override; // 0x00592A70 slot 0x24
+    s32 Execute(); // 0x00592C38 slot 0x20
+    bool Refresh(const SvFgName* item, const nn::math::VEC3* position, const nn::math::VEC3* scale, s32 id); // 0x00592A70 slot 0x24
 
     s32 m_Id;       // 0x124 (of the one who shows it)
     s32 m_Refresh;  // 0x128 1 after Refresh, cleared by Execute

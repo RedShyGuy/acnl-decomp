@@ -1,6 +1,6 @@
 #include "nn/nex/nex_qBuffer.h"
 #include "nn/nex/nex_MemoryManager.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {
@@ -13,7 +13,7 @@ void nn::nex::qBuffer::initialize(unsigned int capacity)
         }
         m_pStorage = static_cast<u8*>(MemoryManager::Allocate(capacity));
     } else {
-        m_pStorage = nullptr;
+        m_pStorage = NULL;
     }
     m_pStorageEnd = m_pStorage + capacity;
     Reset();
@@ -38,11 +38,11 @@ void nn::nex::qBuffer::resize(unsigned int capacity, const unsigned char* pPrefi
     }
     u32 oldSize = size();
     initialize(capacity);
-    if (pPrefix != nullptr) {
+    if (pPrefix != NULL) {
         push_back(pPrefix, prefixSize);
     }
     push_back(pOldStorage, oldSize);
-    MemoryManager::FreeInline(pOldStorage);
+    MemoryManager::Free(pOldStorage);
 }
 
 // 0x003D3D2C | fefates:bytes [tier B]
@@ -52,14 +52,14 @@ void nn::nex::qBuffer::push_back(const unsigned char* pData, unsigned int size)
         return;
     }
     while (GetFreeSize() < size) {
-        resize(GetUsedSize() + size, nullptr, 0);
+        resize(GetUsedSize() + size, NULL, 0);
     }
     memcpy(m_pEnd, pData, size);
     m_pEnd += size;
 }
 
 // 0x003D3DAC | fefates:bytes [tier B]
-nn::nex::qBuffer::qBuffer(const nn::nex::qBuffer& other) : m_pStorage(nullptr), m_pBegin(nullptr), m_pEnd(nullptr), m_pStorageEnd(nullptr), m_ReservedSize(0)
+nn::nex::qBuffer::qBuffer(const nn::nex::qBuffer& other) : m_pStorage(NULL), m_pBegin(NULL), m_pEnd(NULL), m_pStorageEnd(NULL), m_ReservedSize(0)
 {
     initialize(other.GetCapacity());
     *this = other;
@@ -67,7 +67,7 @@ nn::nex::qBuffer::qBuffer(const nn::nex::qBuffer& other) : m_pStorage(nullptr), 
 
 // 0x003D3E60 | fefates:bytes [tier B]
 nn::nex::qBuffer::qBuffer(unsigned int capacity, unsigned int reservedSize)
-    : m_pStorage(nullptr), m_pBegin(nullptr), m_pEnd(nullptr), m_pStorageEnd(nullptr), m_ReservedSize(reservedSize)
+    : m_pStorage(NULL), m_pBegin(NULL), m_pEnd(NULL), m_pStorageEnd(NULL), m_ReservedSize(reservedSize)
 {
     initialize(capacity);
 }
@@ -76,7 +76,7 @@ nn::nex::qBuffer::qBuffer(unsigned int capacity, unsigned int reservedSize)
 // 0x003D3EAC (deleting dtor)
 nn::nex::qBuffer::~qBuffer()
 {
-    MemoryManager::FreeInline(m_pStorage);
+    MemoryManager::Free(m_pStorage);
 }
 
 // 0x003D3F78 | fefates:bytes [tier B]

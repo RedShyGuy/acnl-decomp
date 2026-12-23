@@ -25,7 +25,7 @@ void nn::pia::session::MeshEventListener::OnLeave(nn::pia::StationIndex stationI
         pMesh->m_StationNum--;
     }
     transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(stationIndex);
-    if (pStation == nullptr) {
+    if (pStation == NULL) {
         return;
     }
     pStation->m_pDisconnectStationJob->OnDisconnected(pStation);

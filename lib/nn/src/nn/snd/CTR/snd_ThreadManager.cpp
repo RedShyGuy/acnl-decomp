@@ -50,7 +50,7 @@ nn::Result nn::snd::CTR::ThreadManager::StartSoundThread(Callback userCallback, 
     }
     m_Lock.Initialize();
     nn::Result result = m_Thread.TryStart(&SoundThreadFunc, 0, stackBottom, priority, coreNo);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         m_Lock.Finalize();
         return result;
     }
@@ -114,12 +114,6 @@ void nn::snd::CTR::ThreadManager::FinalizeSoundThread()
         g_IsSoundThreadOnApplicationCore = true;
         m_IsStarted = false;
     }
-}
-
-// 0x004622D8 (name is ours)
-void nn::snd::CTR::ThreadManager::SoundThreadFunc(uptr arg)
-{
-    GetInstance()->SoundThreadFuncImpl(arg);
 }
 
 // 0x004622F0 | fefates:bytes [tier B]
@@ -187,7 +181,7 @@ nn::Result nn::snd::CTR::ThreadManager::StartUserSoundThread(uptr stackBuffer, u
     m_DoneEvent.Initialize(false);
     m_UserThreadEvent.Initialize(false);
     nn::Result result = m_UserThread.TryStart(&UserSoundThreadFunc, 0, stackBuffer + stackSize, priority, 0);
-    m_IsUserThreadStarted = result.IsSuccess();
+    m_IsUserThreadStarted = IsSuccess(result);
     return result;
 }
 

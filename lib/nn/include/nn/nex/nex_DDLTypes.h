@@ -118,9 +118,9 @@ public:
 
     // (inline in most users; the instances out of line in the original specialize them with the
     // bodies of AddInline / ExtractInline)
-    static DECOMP_ALWAYS_INLINE void Add(Message* pMessage, const Type& vector) { AddInline(pMessage, vector); }
-    static DECOMP_ALWAYS_INLINE void Extract(Message* pMessage, Type* pVector) { ExtractInline(pMessage, pVector); }
-    static DECOMP_ALWAYS_INLINE void AddInline(Message* pMessage, const Type& vector)
+    static inline void Add(Message* pMessage, const Type& vector) { AddInline(pMessage, vector); }
+    static inline void Extract(Message* pMessage, Type* pVector) { ExtractInline(pMessage, pVector); }
+    static inline void AddInline(Message* pMessage, const Type& vector)
     {
         u32 count = vector.size();
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&count), sizeof(count));
@@ -128,7 +128,7 @@ public:
             E::Add(pMessage, *p);
         }
     }
-    static DECOMP_ALWAYS_INLINE void ExtractInline(Message* pMessage, Type* pVector)
+    static inline void ExtractInline(Message* pMessage, Type* pVector)
     {
         pVector->clear();
         u32 count;
@@ -159,16 +159,16 @@ public:
     static void Add(Message* pMessage, const Type& list) { AddInline(pMessage, list); }
     static void AddInline(Message* pMessage, const Type& list)
     {
-        u32 count = list.GetSize();
+        u32 count = list.size();
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&count), sizeof(count));
-        for (typename Type::Node* pNode = list.GetFirst(); !list.IsEnd(pNode); pNode = pNode->m_pNext) {
-            E::Add(pMessage, pNode->m_Value);
+        for (typename Type::const_iterator it = list.begin(); it != list.end(); ++it) {
+            E::Add(pMessage, *it);
         }
     }
     // a failed element empties the list
     static void Extract(Message* pMessage, Type* pList)
     {
-        pList->ClearInline();
+        pList->clear();
         u32 count;
         if (!pMessage->ExtractPrimitiveInline(&count)) {
             return;
@@ -177,10 +177,10 @@ public:
             typename E::Type value;
             E::Extract(pMessage, &value);
             if (pMessage->m_IsError) {
-                pList->ClearInline();
+                pList->clear();
                 return;
             }
-            pList->PushBackInline(value);
+            pList->push_back(value);
         }
     }
 };
@@ -194,10 +194,10 @@ public:
     static void Add(Message* pMessage, const Type& list) { AddInline(pMessage, list); }
     static void AddInline(Message* pMessage, const Type& list)
     {
-        u32 count = list.GetSize();
+        u32 count = list.size();
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&count), sizeof(count));
-        for (typename Type::Node* pNode = list.GetFirst(); !list.IsEnd(pNode); pNode = pNode->m_pNext) {
-            E::Add(pMessage, pNode->m_Value);
+        for (typename Type::const_iterator it = list.begin(); it != list.end(); ++it) {
+            E::Add(pMessage, *it);
         }
     }
     static void Extract(Message* pMessage, Type* pList)
@@ -221,7 +221,7 @@ class _Type_map
 public:
     typedef qMap<typename K::Type, typename V::Type> Type;
 
-    static DECOMP_ALWAYS_INLINE void Add(Message* pMessage, const Type& map)
+    static inline void Add(Message* pMessage, const Type& map)
     {
         u32 count = map.size();
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&count), sizeof(count));
@@ -230,7 +230,7 @@ public:
             V::Add(pMessage, it->second);
         }
     }
-    static DECOMP_ALWAYS_INLINE void Extract(Message* pMessage, Type* pMap)
+    static inline void Extract(Message* pMessage, Type* pMap)
     {
         pMap->clear();
         u32 count = 0;
@@ -247,11 +247,11 @@ public:
 
 // (out of line)
 template <>
-DECOMP_NOINLINE void _Type_qvector<_Type_byte>::Extract(Message* pMessage, Type* pVector);
+void _Type_qvector<_Type_byte>::Extract(Message* pMessage, Type* pVector);
 template <>
-DECOMP_NOINLINE void _Type_qvector<_Type_uint32>::Extract(Message* pMessage, Type* pVector);
+void _Type_qvector<_Type_uint32>::Extract(Message* pMessage, Type* pVector);
 template <>
-DECOMP_NOINLINE void _Type_qvector<_Type_string>::Extract(Message* pMessage, Type* pVector);
+void _Type_qvector<_Type_string>::Extract(Message* pMessage, Type* pVector);
 
 // A DDL structure as a member or element: the Add/Extract of the structure (inline; the instances
 // out of line in the original are specialized).
@@ -265,8 +265,8 @@ public:
 };
 // (out of line in the original; nex_DDLTypes.cpp)
 template <>
-DECOMP_NOINLINE void _Type_std_list<_Type_stationurl>::Add(Message* pMessage, const Type& list);
+void _Type_std_list<_Type_stationurl>::Add(Message* pMessage, const Type& list);
 template <>
-DECOMP_NOINLINE void _Type_qlist<_Type_uint32>::Add(Message* pMessage, const Type& list);
+void _Type_qlist<_Type_uint32>::Add(Message* pMessage, const Type& list);
 } // namespace nex
 } // namespace nn

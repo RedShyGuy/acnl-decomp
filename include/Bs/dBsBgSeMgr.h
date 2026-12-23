@@ -24,7 +24,7 @@ public:
     // a sound source at a position
     struct Source
     {
-        DECOMP_NOINLINE Source() : pObj(NULL) {} // 0x006D1770
+        Source() : pObj(NULL) {} // 0x006D1770
 
         nn::math::VEC3 position; // 0x00
         AudioObjFgBase* pObj;    // 0x0C
@@ -32,15 +32,15 @@ public:
 
     BsBgSeMgr(); // 0x006D186C
     virtual ~BsBgSeMgr(); // slot 0x00 (deleting: slot 0x04)
-    oml::framework::Result Initialize() override; // 0x006D13B0 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x006D177C slot 0x18
-    oml::framework::Result Calc() override; // 0x006D16D8 slot 0x24
-    oml::framework::Result Draw() override; // 0x006D13A8 slot 0x30
+    oml::framework::Result Initialize(); // 0x006D13B0 slot 0x0C
+    oml::framework::Result Finalize(); // 0x006D177C slot 0x18
+    oml::framework::Result Calc(); // 0x006D16D8 slot 0x24
+    oml::framework::Result Draw(); // 0x006D13A8 slot 0x30
 
     static BsBgSeMgr* GetInstance(); // 0x006D1398
 
     // the position of the water fall nearest to position in x and z (zero without water falls; name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE nn::math::VEC3 GetNearestFallPosition(const nn::math::VEC3* position) // 0x00770230
+    nn::math::VEC3 GetNearestFallPosition(const nn::math::VEC3* position) // 0x00770230
     {
         f32 nearest = 3.40282347e+38f;
         s32 index = -1;

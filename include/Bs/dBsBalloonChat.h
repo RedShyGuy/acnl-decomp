@@ -30,7 +30,7 @@ class BsBalloonChat : public ::Base
 {
 public:
     // what a balloon shows (also the kind of the sent state)
-    enum Kind : u8
+    enum Kind
     {
         KIND_PLAYER = 0,         // a chat text
         KIND_VILLAGER = 1,       // a reply of a villager
@@ -145,7 +145,7 @@ public:
     struct OffSign
     {
         // m_Flags
-        enum Flag : u8
+        enum Flag
         {
             FLAG_OFF = 1 << 0,       // the own player turned the chat of the player off
             FLAG_OFF_BY_PLAYER = 1 << 1, // the player turned the chat of the own player off
@@ -196,7 +196,7 @@ public:
     struct StoredChatState
     {
         // the text is copied into out (a copy in the collection area; name is ours)
-        DECOMP_NOINLINE void CopyText(script::IWord* out) const; // 0x0070BD08
+        void CopyText(script::IWord* out) const; // 0x0070BD08
 
         SvTime time;     // 0x0 when the balloon ends (set + s_ChatFrames / 30 seconds)
         u32 value;       // 0x8
@@ -217,10 +217,10 @@ public:
     BsBalloonChat(); // 0x0021837C
     virtual ~BsBalloonChat(); // 0x00218578 slot 0x00
     // 0x002184AC slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x00216A58 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00217C84 slot 0x18
-    oml::framework::Result Calc() override; // 0x002170D8 slot 0x24
-    oml::framework::Result Draw() override; // 0x00216830 slot 0x30
+    oml::framework::Result Initialize(); // 0x00216A58 slot 0x0C
+    oml::framework::Result Finalize(); // 0x00217C84 slot 0x18
+    oml::framework::Result Calc(); // 0x002170D8 slot 0x24
+    oml::framework::Result Draw(); // 0x00216830 slot 0x30
 
     // the layout archive (BsMenuMgr loads it with the resident files); true: done
     static bool LoadArchive(); // 0x00217678

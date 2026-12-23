@@ -13,7 +13,7 @@ class EventSecretarySearchFunc : public ::BsNpcMgr::NpcForeachFunction
 public:
     // (inline)
     EventSecretarySearchFunc() : m_IsFound(false) {}
-    void Invoke(AcNpc* npc) override; // 0x0033DB6C slot 0x00
+    void Invoke(AcNpc* npc); // 0x0033DB6C slot 0x00
 
     bool m_IsFound; // 0x04
 };

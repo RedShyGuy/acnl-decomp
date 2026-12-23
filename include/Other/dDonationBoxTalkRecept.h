@@ -30,10 +30,10 @@ public:
     explicit DonationBoxTalkRecept(DemoActor* actor) : ObjTalkRecept(actor) {}
     virtual ~DonationBoxTalkRecept(); // 0x00328694 slot 0x00 | slot vf_0x00 of script::ITalkRecept
     // 0x00328684 slot 0x04 | slot vf_0x04 of script::ITalkRecept (deleting dtor)
-    void GetVoices(sead::CheckedArray<u8, 4>* voices) override; // 0x007258A4 slot 0xF8
-    void BeginTalk() override; // 0x00328660 slot 0x100
-    void SetupTalk() override; // 0x003285F0 slot 0x104
-    void EndTalk() override; // 0x00328640 slot 0x108
-    s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node) override; // 0x003283E4 slot 0x10C
-    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node) override; // 0x00328454 slot 0x110
+    void GetVoices(sead::CheckedArray<u8, 4>* voices); // 0x007258A4 slot 0xF8
+    void BeginTalk(); // 0x00328660 slot 0x100
+    void SetupTalk(); // 0x003285F0 slot 0x104
+    void EndTalk(); // 0x00328640 slot 0x108
+    s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node); // 0x003283E4 slot 0x10C
+    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node); // 0x00328454 slot 0x110
 };

@@ -19,7 +19,7 @@ inline u32 GetDosage(u32 genes)
 
 // 0x001BA044 (name is ours)
 // the genotype index of the genes: the dosages of the four genes as a number in base 3 (gene 0 lowest)
-DECOMP_NOINLINE u32 GetGenotypeIndex(u32 genes)
+u32 GetGenotypeIndex(u32 genes)
 {
     return GetDosage(genes >> 6) * 27 + GetDosage(genes >> 4) * 9 + GetDosage(genes >> 2) * 3 + GetDosage(genes);
 }

@@ -77,14 +77,14 @@ public:
 
     BsMenuItem(); // 0x001A02B4
     // 0x001A03E8 (deleting dtor)
-    ~BsMenuItem() override; // 0x001A0480 slot 0x00
-    oml::framework::Result Initialize() override; // 0x0019F90C slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0019FFEC slot 0x18
-    oml::framework::Result Calc() override; // 0x0019FCF8 slot 0x24
-    oml::framework::Result Draw() override; // 0x0019F884 slot 0x30
-    void OnClose() override; // 0x0019968C slot 0x44
+    ~BsMenuItem(); // 0x001A0480 slot 0x00
+    oml::framework::Result Initialize(); // 0x0019F90C slot 0x0C
+    oml::framework::Result Finalize(); // 0x0019FFEC slot 0x18
+    oml::framework::Result Calc(); // 0x0019FCF8 slot 0x24
+    oml::framework::Result Draw(); // 0x0019F884 slot 0x30
+    void OnClose(); // 0x0019968C slot 0x44
     // the name of the item of the current slot
-    void GetWord2C0(script::IWord* word, u32 index) override; // 0x0019EBBC slot 0x64
+    void GetWord2C0(script::IWord* word, u32 index); // 0x0019EBBC slot 0x64
 
     // the callbacks of the DragIconControl (s_pInstance)
     static bool CanDrop(s32 src, s32 dst); // 0x00199C20

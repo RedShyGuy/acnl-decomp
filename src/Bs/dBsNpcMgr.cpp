@@ -506,7 +506,7 @@ bool BsNpcMgr::AddLevel(const LevelSource* source, s32 index)
     const nn::math::VEC3& direction = m_GuardDirections[index];
     const f32 dot = source->direction.x * direction.x + source->direction.y * direction.y +
                     source->direction.z * direction.z;
-    m_Level += __builtin_fabsf(dot * source->level);
+    m_Level += __fabsf(dot * source->level);
     return m_Level > 12.0f;
 }
 
@@ -548,7 +548,7 @@ bool BsNpcMgr::ReleaseGuardOwner(AcNpc* owner)
 
 // the weighted choice of the placement methods (inline in PlaceWalkingVillagers / PlaceWalkingVillager): weights in percent
 // of 100; a method that fails is left out of the next draws
-DECOMP_ALWAYS_INLINE bool BsNpcMgr::PlaceByMethods(nn::math::VEC3* position, s8 (*units)[2], s32 num,
+inline bool BsNpcMgr::PlaceByMethods(nn::math::VEC3* position, s8 (*units)[2], s32 num,
                                                     const u32* defaultWeights, const PlaceMethod* methods)
 {
     u32 weights[3] = {defaultWeights[0], defaultWeights[1], defaultWeights[2]};
@@ -592,7 +592,7 @@ DECOMP_ALWAYS_INLINE bool BsNpcMgr::PlaceByMethods(nn::math::VEC3* position, s8 
 // 0x006964F4
 void BsNpcMgr::PlaceWalkingVillagers()
 {
-    s8 units[3][2] = {};
+    s8 units[3][2] = {0};
     s32 num = 0;
     void* npcs = GetGardenPlus()->data.npcData.villagers.npcs;
     for (s32 i = 0; i < 3; i++) {
@@ -628,7 +628,7 @@ void BsNpcMgr::PlaceWalkingVillagers()
 // 0x00698B08
 void BsNpcMgr::PlaceWalkingVillager(nn::math::VEC3* out, s32 index)
 {
-    s8 units[3][2] = {};
+    s8 units[3][2] = {0};
     s32 num = 0;
     void* npcs = GetGardenPlus()->data.npcData.villagers.npcs;
     for (s32 i = 0; i < 3; i++) {
@@ -2543,7 +2543,7 @@ inline bool CreatePlacedNpc(BsNpcMgr* mgr, ProcName name, const char* model, u32
 } // namespace
 
 // 0x0069FD44
-DECOMP_EMIT_COPY inline bool BsNpcMgr::HasCleaningVisit()
+inline bool BsNpcMgr::HasCleaningVisit()
 {
     SvPlayer* host = SvGetNetPlayer(netgame::PLAYER_NO_0);
     if (host == NULL) {

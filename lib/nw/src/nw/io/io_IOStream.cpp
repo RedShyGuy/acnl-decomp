@@ -3,7 +3,7 @@
 namespace nw {
 namespace io {
 // 0x009828AC
-const TypeInfo nw::io::IOStream::s_TypeInfo(nullptr);
+const TypeInfo nw::io::IOStream::s_TypeInfo(NULL);
 
 // sets s_TypeInfo
 // 0x00792FFC (static initializer)

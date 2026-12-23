@@ -29,7 +29,7 @@ public:
     {
     }
 
-    void Update(CameraGame::Placement* placement) override; // 0x002BC864 slot 0x00
+    void Update(CameraGame::Placement* placement); // 0x002BC864 slot 0x00
 
     // (m_pUpdate) the placement above the player, moved by the spring of the shake
     void Shake(CameraGame::Placement* placement); // 0x002BC6B8

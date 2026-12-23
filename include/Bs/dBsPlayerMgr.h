@@ -38,14 +38,14 @@ public:
     {
     public:
         // (inline: the constructor of BsPlayerMgr builds the tables)
-        DECOMP_ALWAYS_INLINE BankTables() {}
+        inline BankTables() {}
 
         // num banks per table (14 for the tables with two banks per player) with their heaps in heap (false: a table got
         // fewer than it needs or a heap is missing)
-        DECOMP_NOINLINE bool Initialize(sead::Heap* heap, u32 num); // 0x0029EFAC
+        bool Initialize(sead::Heap* heap, u32 num); // 0x0029EFAC
         // the heaps of all banks are destroyed, the tables from the last to the first (false: a bank is handed out still,
         // the tables before it are left)
-        DECOMP_NOINLINE bool Finalize(); // 0x002A0F78
+        bool Finalize(); // 0x002A0F78
 
         BankTable<Bank<11059u, 1u, false, BankVramConfig<0u, 0u, 0u, 0u, false> >, 7u> m_Body; // 0x00000
         BankTable<PlayerFaceBank, 14u> m_Face;                                                // 0x0009C
@@ -106,24 +106,24 @@ public:
     BsPlayerMgr(); // 0x001C4C24
     virtual ~BsPlayerMgr(); // 0x001C50E0 slot 0x00
     // 0x001C5038 slot 0x04 (deleting dtor)
-    virtual oml::framework::Result Calc() override; // 0x001C4BF8 slot 0x24
-    virtual oml::framework::Result Draw() override; // 0x001C4B40 slot 0x30
-    bool StartInitialize() override; // 0x001C4748 slot 0x40
-    oml::framework::Result UpdateInitialize() override; // 0x001C4740 slot 0x44
-    bool EndInitialize() override; // 0x001C472C slot 0x48
-    bool StartFinalize() override; // 0x001C481C slot 0x4C
-    oml::framework::Result UpdateFinalize() override; // 0x001C4800 slot 0x50
-    bool EndFinalize() override; // 0x001C47D0 slot 0x54
+    virtual oml::framework::Result Calc(); // 0x001C4BF8 slot 0x24
+    virtual oml::framework::Result Draw(); // 0x001C4B40 slot 0x30
+    bool StartInitialize(); // 0x001C4748 slot 0x40
+    oml::framework::Result UpdateInitialize(); // 0x001C4740 slot 0x44
+    bool EndInitialize(); // 0x001C472C slot 0x48
+    bool StartFinalize(); // 0x001C481C slot 0x4C
+    oml::framework::Result UpdateFinalize(); // 0x001C4800 slot 0x50
+    bool EndFinalize(); // 0x001C47D0 slot 0x54
 
     // the heap "PlayerBankHeap" with the banks (false: not on the title screen, or there is one already)
-    DECOMP_NOINLINE bool CreateBankHeap(); // 0x001C4530
+    bool CreateBankHeap(); // 0x001C4530
     // places the other players of a multiplayer game
     void PlaceOtherPlayers(); // 0x001C4834
     // the bank tables of the instance
     static BankTables* GetBankTables(); // 0x001C4940
     // (coming from the tour desk to a tour) the players get the item of the tour in their hands or on their head
     // (for the insect tour kind 8 also a rental shovel into the pockets)
-    DECOMP_NOINLINE void GiveTourItems(); // 0x001C4954
+    void GiveTourItems(); // 0x001C4954
 
     // (inline) model is drawn this frame in list
     static void AddModel(u32 list, g3d::SkeletalModel* model)

@@ -1,6 +1,6 @@
 #include "nn/gx/detail/gx_Shader.h"
 #include "nn/gx/gx_Api.h"
-#include <cstring>
+#include <string.h>
 
 // Programs and shaders of the GL functions (glCreate*/glDelete*/glAttachShader/glDetachShader) in
 // the tables of the shader manager.
@@ -11,7 +11,7 @@ namespace nn {
 namespace gx {
 namespace detail {
 // 0x0097E490 (name is ours)
-ShaderManager s_ShaderManager;
+ShaderManager s_ShaderManager = {0, 0, NULL, -1};
 // 0x0097E4A0 (name is ours)
 s32 s_RegisterList0[24] = {0, 6, 7, 8, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 29, 30, 31, 32, 38, 40, 189};
 // 0x0097E500 (name is ours)
@@ -54,7 +54,7 @@ inline u32 GetBucket(GLuint name)
 inline Program* FindProgram(GLuint name)
 {
     Program* p = s_ShaderManager.m_pTables->m_pPrograms[GetBucket(name)];
-    while (p != nullptr && p->m_Name != name) {
+    while (p != NULL && p->m_Name != name) {
         p = p->m_pNext;
     }
     return p;
@@ -63,7 +63,7 @@ inline Program* FindProgram(GLuint name)
 inline Shader* FindShader(GLuint name)
 {
     Shader* p = s_ShaderManager.m_pTables->m_pShaders[GetBucket(name)];
-    while (p != nullptr && p->m_Name != name) {
+    while (p != NULL && p->m_Name != name) {
         p = p->m_pNext;
     }
     return p;
@@ -74,9 +74,9 @@ template <typename T>
 inline bool InsertNamed(T** ppBucket, T* pObject, GLuint name)
 {
     T* pHead = *ppBucket;
-    if (pHead == nullptr) {
+    if (pHead == NULL) {
         pObject->m_Name = name;
-        pObject->m_pNext = nullptr;
+        pObject->m_pNext = NULL;
         *ppBucket = pObject;
         return true;
     }
@@ -90,7 +90,7 @@ inline bool InsertNamed(T** ppBucket, T* pObject, GLuint name)
         return true;
     }
     T* pPrev = pHead;
-    for (T* p = pHead->m_pNext; p != nullptr; p = p->m_pNext) {
+    for (T* p = pHead->m_pNext; p != NULL; p = p->m_pNext) {
         if (p->m_Name == name) {
             return false;
         }
@@ -104,27 +104,27 @@ inline bool InsertNamed(T** ppBucket, T* pObject, GLuint name)
     }
     pPrev->m_pNext = pObject;
     pObject->m_Name = name;
-    pObject->m_pNext = nullptr;
+    pObject->m_pNext = NULL;
     return true;
 }
 
 inline void* AllocateObject(GLsizei size)
 {
-    GxAllocateFunction pAllocate = s_Allocator.m_pAllocate;
-    return pAllocate != nullptr ? pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, size) : nullptr;
+    GxAllocateFunction pAllocate = s_pAllocate;
+    return pAllocate != NULL ? pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, size) : NULL;
 }
 
 inline void FreeObject(void* p)
 {
-    if (s_Allocator.m_pFree != nullptr) {
-        s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, p);
+    if (s_pFree != NULL) {
+        s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, p);
     }
 }
 
 inline void FreeBuffer(void* p)
 {
-    if (p != nullptr && s_Allocator.m_pFree != nullptr) {
-        s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, p);
+    if (p != NULL && s_pFree != NULL) {
+        s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, p);
     }
 }
 
@@ -132,13 +132,13 @@ inline void FreeBuffer(void* p)
 inline void DestroyShaderInline(GLuint name)
 {
     ShaderTables* pTables = s_ShaderManager.m_pTables;
-    Shader* pPrev = nullptr;
+    Shader* pPrev = NULL;
     Shader* pShader = pTables->m_pShaders[GetBucket(name)];
-    while (pShader != nullptr && pShader->m_Name != name) {
+    while (pShader != NULL && pShader->m_Name != name) {
         pPrev = pShader;
         pShader = pShader->m_pNext;
     }
-    if (pPrev != nullptr) {
+    if (pPrev != NULL) {
         pPrev->m_pNext = pShader->m_pNext;
     } else {
         pTables->m_pShaders[GetBucket(name)] = pTables->m_pShaders[GetBucket(name)]->m_pNext;
@@ -146,7 +146,7 @@ inline void DestroyShaderInline(GLuint name)
     if (s_ShaderManager.m_NextShaderName > name) {
         s_ShaderManager.m_NextShaderName = name;
     }
-    if (pShader->m_pBinary != nullptr && --pShader->m_pBinary->m_ReferenceCount == 0) {
+    if (pShader->m_pBinary != NULL && --pShader->m_pBinary->m_ReferenceCount == 0) {
         ReleaseShaderBinary(pShader->m_pBinary);
     }
     FreeObject(pShader);
@@ -170,13 +170,13 @@ extern "C" GLuint glCreateProgram()
 extern "C" GLuint glCreateShader(GLenum type)
 {
     Shader* pShader = static_cast<Shader*>(AllocateObject(sizeof(Shader)));
-    pShader->m_pBinary = nullptr;
+    pShader->m_pBinary = NULL;
     pShader->m_EntryIndex = 0;
     pShader->m_Name = 0;
     pShader->m_AttachCount = 0;
     pShader->m_IsDeletePending = false;
     pShader->m_Type = type;
-    pShader->m_pNext = nullptr;
+    pShader->m_pNext = NULL;
     GLuint name = s_ShaderManager.m_NextShaderName;
     while (!InsertNamed(&s_ShaderManager.m_pTables->m_pShaders[GetBucket(name)], pShader, name)) {
         name++;
@@ -193,7 +193,7 @@ extern "C" void glDeleteProgram(GLuint program)
         return;
     }
     Program* pCurrent = s_ShaderManager.m_pTables->m_pCurrentProgram;
-    if (pCurrent != nullptr && pCurrent->m_Name == program) {
+    if (pCurrent != NULL && pCurrent->m_Name == program) {
         pCurrent->m_IsDeletePending = true;
         return;
     }
@@ -243,10 +243,10 @@ extern "C" void glDetachShader(GLuint program, GLuint shader)
     Shader* pShader = FindShader(shader);
     if (pShader->m_Type == SHADER_TYPE_VERTEX) {
         pShader->m_AttachCount--;
-        pProgram->m_pVertexShader = nullptr;
+        pProgram->m_pVertexShader = NULL;
     } else if (pShader->m_Type == SHADER_TYPE_GEOMETRY) {
         pShader->m_AttachCount--;
-        pProgram->m_pGeometryShader = nullptr;
+        pProgram->m_pGeometryShader = NULL;
     } else {
         return;
     }
@@ -263,19 +263,19 @@ namespace detail {
 void DestroyProgram(GLuint name)
 {
     ShaderTables* pTables = s_ShaderManager.m_pTables;
-    Program* pPrev = nullptr;
+    Program* pPrev = NULL;
     Program* pProgram = pTables->m_pPrograms[GetBucket(name)];
-    while (pProgram != nullptr && pProgram->m_Name != name) {
+    while (pProgram != NULL && pProgram->m_Name != name) {
         pPrev = pProgram;
         pProgram = pProgram->m_pNext;
     }
-    if (pProgram->m_pVertexShader != nullptr) {
+    if (pProgram->m_pVertexShader != NULL) {
         glDetachShader(name, pProgram->m_pVertexShader->m_Name);
     }
-    if (pProgram->m_pGeometryShader != nullptr) {
+    if (pProgram->m_pGeometryShader != NULL) {
         glDetachShader(name, pProgram->m_pGeometryShader->m_Name);
     }
-    if (pPrev != nullptr) {
+    if (pPrev != NULL) {
         pPrev->m_pNext = pProgram->m_pNext;
     } else {
         s_ShaderManager.m_pTables->m_pPrograms[GetBucket(name)] = s_ShaderManager.m_pTables->m_pPrograms[GetBucket(name)]->m_pNext;
@@ -286,10 +286,10 @@ void DestroyProgram(GLuint name)
     FreeBuffer(pProgram->m_pVertexFloatValues);
     FreeBuffer(pProgram->m_pGeometryFloatValues);
     FreeBuffer(pProgram->m_pLocations);
-    for (ProgramListNode* pNode = pProgram->m_pList; pNode != nullptr;) {
+    for (ProgramListNode* pNode = pProgram->m_pList; pNode != NULL;) {
         ProgramListNode* pNext = pNode->m_pNext;
-        if (s_Allocator.m_pFree != nullptr) {
-            s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, pNode->m_pName);
+        if (s_pFree != NULL) {
+            s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, pNode->m_pName);
             FreeObject(pNode);
         }
         pNode = pNext;
@@ -303,27 +303,27 @@ void ReleaseShaderBinary(ShaderBinary* pBinary)
     ShaderTables* pTables = s_ShaderManager.m_pTables;
     if (pTables->m_pBinaries == pBinary) {
         pTables->m_pBinaries = pBinary->m_pNext;
-        if (pBinary->m_pNext != nullptr) {
-            pBinary->m_pNext->m_pPrevious = nullptr;
+        if (pBinary->m_pNext != NULL) {
+            pBinary->m_pNext->m_pPrevious = NULL;
         }
     } else {
         pBinary->m_pPrevious->m_pNext = pBinary->m_pNext;
-        if (pBinary->m_pNext != nullptr) {
+        if (pBinary->m_pNext != NULL) {
             pBinary->m_pNext->m_pPrevious = pBinary->m_pPrevious;
         }
     }
     FreeBuffer(pBinary->m_pCode);
     FreeBuffer(pBinary->m_pOperandDescriptors);
-    if (pBinary->m_pEntries != nullptr) {
+    if (pBinary->m_pEntries != NULL) {
         for (u32 i = 0; i < pBinary->m_EntryCount; i++) {
             FreeBuffer(pBinary->m_pEntries[i].m_pFloatConstants);
             FreeBuffer(pBinary->m_pEntries[i].m_pUniforms);
             FreeBuffer(pBinary->m_pEntries[i].m_pSymbols);
         }
-        if (s_Allocator.m_pFree == nullptr) {
+        if (s_pFree == NULL) {
             return;
         }
-        s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, pBinary->m_pEntries);
+        s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, pBinary->m_pEntries);
     }
     FreeObject(pBinary);
 }
@@ -655,7 +655,7 @@ const UniformDefinition s_UniformDefinitions[] = {
     {294, {1, TYPE_FLOAT_VEC3, "dmp_Fog.color"}},
     {295, {1, TYPE_BOOL, "dmp_Fog.zFlip"}},
     {296, {1, TYPE_SAMPLER_1D, "dmp_Fog.sampler"}},
-    {-1, {0, 0, nullptr}},
+    {-1, {0, 0, NULL}},
 };
 
 // the GPU registers the shader tables keep (index into s_ShaderRegisters, register), up to the
@@ -991,7 +991,7 @@ inline bool ReadDvle(ShaderBinaryEntry* pEntry, const DvleHeader* pDvle)
     }
     if (pEntry->m_FloatConstantCount != 0) {
         pEntry->m_pFloatConstants = static_cast<u32*>(AllocateObject(pEntry->m_FloatConstantCount * 16));
-        if (pEntry->m_pFloatConstants == nullptr) {
+        if (pEntry->m_pFloatConstants == NULL) {
             return false;
         }
         pEntry->m_FloatConstantCount = 0;
@@ -1067,7 +1067,7 @@ inline bool ReadDvle(ShaderBinaryEntry* pEntry, const DvleHeader* pDvle)
 
     // the symbols
     pEntry->m_pSymbols = static_cast<char*>(AllocateObject(pDvle->m_SymbolSize));
-    if (pEntry->m_pSymbols == nullptr) {
+    if (pEntry->m_pSymbols == NULL) {
         return false;
     }
     memcpy(pEntry->m_pSymbols, pBase + pDvle->m_SymbolOffset, pDvle->m_SymbolSize);
@@ -1082,7 +1082,7 @@ inline bool ReadDvle(ShaderBinaryEntry* pEntry, const DvleHeader* pDvle)
     }
     if (pEntry->m_UniformCount != 0) {
         pEntry->m_pUniforms = static_cast<ShaderUniform*>(AllocateObject(pEntry->m_UniformCount * sizeof(ShaderUniform)));
-        if (pEntry->m_pUniforms == nullptr) {
+        if (pEntry->m_pUniforms == NULL) {
             return false;
         }
         pEntry->m_UniformCount = 0;
@@ -1204,7 +1204,7 @@ extern "C" void glShaderBinary(GLsizei n, const GLuint* pShaders, GLenum binaryF
     const DvlpHeader* pDvlp = reinterpret_cast<const DvlpHeader*>(reinterpret_cast<const u8*>(pBinary) + 8 + pDvlb->m_DvleCount * 4);
     const u8* pDvlpBase = reinterpret_cast<const u8*>(pDvlp);
     ShaderBinary* pShaderBinary = static_cast<ShaderBinary*>(AllocateObject(sizeof(ShaderBinary)));
-    if (pShaderBinary == nullptr) {
+    if (pShaderBinary == NULL) {
         return;
     }
     memset(pShaderBinary, 0, sizeof(ShaderBinary));
@@ -1212,7 +1212,7 @@ extern "C" void glShaderBinary(GLsizei n, const GLuint* pShaders, GLenum binaryF
     pShaderBinary->m_CodeSize = pDvlp->m_CodeSize;
     pShaderBinary->m_pOperandDescriptors = static_cast<u32*>(AllocateObject(pDvlp->m_OperandDescriptorCount * 4));
     pShaderBinary->m_OperandDescriptorCount = pDvlp->m_OperandDescriptorCount;
-    if (pShaderBinary->m_pCode == nullptr || pShaderBinary->m_pOperandDescriptors == nullptr) {
+    if (pShaderBinary->m_pCode == NULL || pShaderBinary->m_pOperandDescriptors == NULL) {
         return;
     }
     const u32* pCode = reinterpret_cast<const u32*>(pDvlpBase + pDvlp->m_CodeOffset);
@@ -1225,7 +1225,7 @@ extern "C" void glShaderBinary(GLsizei n, const GLuint* pShaders, GLenum binaryF
     }
     pShaderBinary->m_pEntries = static_cast<ShaderBinaryEntry*>(AllocateObject(pDvlb->m_DvleCount * sizeof(ShaderBinaryEntry)));
     pShaderBinary->m_EntryCount = pDvlb->m_DvleCount;
-    if (pShaderBinary->m_pEntries == nullptr) {
+    if (pShaderBinary->m_pEntries == NULL) {
         return;
     }
     memset(pShaderBinary->m_pEntries, 0, pDvlb->m_DvleCount * sizeof(ShaderBinaryEntry));
@@ -1238,7 +1238,7 @@ extern "C" void glShaderBinary(GLsizei n, const GLuint* pShaders, GLenum binaryF
     // the shaders share the binary (their old binaries are released)
     for (s32 i = 0; i < n; i++) {
         Shader* pShader = FindShader(pShaders[i]);
-        if (pShader->m_pBinary != nullptr && --pShader->m_pBinary->m_ReferenceCount == 0) {
+        if (pShader->m_pBinary != NULL && --pShader->m_pBinary->m_ReferenceCount == 0) {
             ReleaseShaderBinary(pShader->m_pBinary);
         }
         pShader->m_EntryIndex = i;
@@ -1246,9 +1246,9 @@ extern "C" void glShaderBinary(GLsizei n, const GLuint* pShaders, GLenum binaryF
     }
     ShaderTables* pTables = s_ShaderManager.m_pTables;
     pShaderBinary->m_ReferenceCount = n;
-    pShaderBinary->m_pPrevious = nullptr;
+    pShaderBinary->m_pPrevious = NULL;
     pShaderBinary->m_pNext = pTables->m_pBinaries;
-    if (pTables->m_pBinaries != nullptr) {
+    if (pTables->m_pBinaries != NULL) {
         pTables->m_pBinaries->m_pPrevious = pShaderBinary;
     }
     pTables->m_pBinaries = pShaderBinary;
@@ -1450,7 +1450,7 @@ inline void SetProgramRegisters(Program* pProgram, const ShaderBinaryEntry* pVer
     pProgram->m_RegisterMasks[16] = 0xF;
     UpdateRegisterByte0(pProgram, 14, pVertex->m_InputCount - 1);
     pProgram->m_RegisterMasks[14] |= 0x1;
-    if (pProgram->m_pGeometryShader != nullptr) {
+    if (pProgram->m_pGeometryShader != NULL) {
         UpdateRegisterByte0(pProgram, 6, pVertex->m_OutputCount - 1);
         pProgram->m_RegisterMasks[6] |= 0x1;
         UpdateRegister(pProgram, 7, pGeometry->m_MainOffset | 0x7FFF0000);
@@ -1562,26 +1562,26 @@ extern "C" void glLinkProgram(GLuint program)
         return;
     }
     Shader* pVertexShader = pProgram->m_pVertexShader;
-    if (pVertexShader == nullptr || pProgram->m_Unknown0x08 == 0 || pVertexShader->m_pBinary == nullptr) {
+    if (pVertexShader == NULL || pProgram->m_Unknown0x08 == 0 || pVertexShader->m_pBinary == NULL) {
         return;
     }
     Shader* pGeometryShader = pProgram->m_pGeometryShader;
-    if (pGeometryShader != nullptr && pGeometryShader->m_pBinary != pVertexShader->m_pBinary) {
+    if (pGeometryShader != NULL && pGeometryShader->m_pBinary != pVertexShader->m_pBinary) {
         return;
     }
     const ShaderBinaryEntry* pVertex = &pVertexShader->m_pBinary->m_pEntries[pVertexShader->m_EntryIndex];
-    const ShaderBinaryEntry* pGeometry = nullptr;
-    if (pGeometryShader != nullptr) {
+    const ShaderBinaryEntry* pGeometry = NULL;
+    if (pGeometryShader != NULL) {
         pGeometry = &pGeometryShader->m_pBinary->m_pEntries[pGeometryShader->m_EntryIndex];
     }
 
     // the float registers of both executables
     Program work;
-    work.m_pGeometryFloatValues = nullptr;
+    work.m_pGeometryFloatValues = NULL;
     work.m_GeometryFloatRegisterCount = 0;
-    work.m_pLocations = nullptr;
+    work.m_pLocations = NULL;
     work.m_VertexFloatRegisterCount = 0;
-    work.m_pVertexFloatValues = nullptr;
+    work.m_pVertexFloatValues = NULL;
     work.m_VertexUniformCount = 0;
     u32 vertexSet[3] = {0, 0, 0};
     u32 geometrySet[3] = {0, 0, 0};
@@ -1592,7 +1592,7 @@ extern "C" void glLinkProgram(GLuint program)
         work.m_pVertexFloatValues = static_cast<u32*>(AllocateObject(work.m_VertexFloatRegisterCount * 16));
         memset(work.m_pVertexFloatValues, 0, work.m_VertexFloatRegisterCount * 16);
     }
-    if (pProgram->m_pGeometryShader != nullptr) {
+    if (pProgram->m_pGeometryShader != NULL) {
         CollectFloatRegisters(pGeometry, geometrySet);
         ListRegisters(geometrySet, work.m_GeometryFloatRegisters, &work.m_GeometryFloatRegisterCount);
         work.m_VertexUniformCount = work.m_LocationCount;
@@ -1608,24 +1608,24 @@ extern "C" void glLinkProgram(GLuint program)
         work.m_UniformCount = work.m_LocationCount;
         work.m_LocationCount += RESERVED_UNIFORM_COUNT;
         work.m_pLocations = static_cast<UniformLocation*>(AllocateObject(work.m_LocationCount * sizeof(UniformLocation)));
-        if (work.m_pLocations == nullptr) {
+        if (work.m_pLocations == NULL) {
             goto fail;
         }
         memset(work.m_pLocations, 0, work.m_LocationCount * sizeof(UniformLocation));
     }
-    if (work.m_pLocations == nullptr) {
+    if (work.m_pLocations == NULL) {
         goto fail;
     }
     FreeBuffer(pProgram->m_pLocations);
-    pProgram->m_pLocations = nullptr;
+    pProgram->m_pLocations = NULL;
     FreeBuffer(pProgram->m_pVertexFloatValues);
-    pProgram->m_pVertexFloatValues = nullptr;
+    pProgram->m_pVertexFloatValues = NULL;
     pProgram->m_VertexFloatRegisterCount = 0;
     pProgram->m_VertexDirtyFloatRegisters[0] = 0;
     pProgram->m_VertexDirtyFloatRegisters[1] = 0;
     pProgram->m_VertexDirtyFloatRegisters[2] = 0;
     FreeBuffer(pProgram->m_pGeometryFloatValues);
-    pProgram->m_pGeometryFloatValues = nullptr;
+    pProgram->m_pGeometryFloatValues = NULL;
     pProgram->m_GeometryFloatRegisterCount = 0;
     pProgram->m_GeometryDirtyFloatRegisters[0] = 0;
     pProgram->m_GeometryDirtyFloatRegisters[1] = 0;
@@ -1656,7 +1656,7 @@ extern "C" void glLinkProgram(GLuint program)
             pLocation->m_NameOffset = p->m_NameOffset;
             pLocation->m_Info = MakeUniformInfo(p, 0, pProgram->m_VertexFloatRegisters, pProgram->m_VertexFloatRegisterCount);
         }
-        if (pProgram->m_pGeometryShader != nullptr) {
+        if (pProgram->m_pGeometryShader != NULL) {
             for (s32 i = 0; i < pGeometry->m_UniformCount; i++) {
                 const ShaderUniform* p = &pGeometry->m_pUniforms[i];
                 u32 index = pProgram->m_VertexUniformCount + i;
@@ -1695,7 +1695,7 @@ extern "C" void glLinkProgram(GLuint program)
     // the inputs: first the bindings of glBindAttribLocation, then the free slots
     {
         u32 bound = 0;
-        for (ProgramListNode* pNode = pProgram->m_pList; pNode != nullptr; pNode = pNode->m_pNext) {
+        for (ProgramListNode* pNode = pProgram->m_pList; pNode != NULL; pNode = pNode->m_pNext) {
             for (u32 i = 0; i < 16; i++) {
                 const ShaderInput* pInput = &pVertex->m_Inputs[i];
                 if (pInput->m_Type != 0 && strcmp(pVertex->m_pSymbols + pInput->m_NameOffset, pNode->m_pName) == 0) {
@@ -1730,7 +1730,7 @@ extern "C" void glLinkProgram(GLuint program)
         u32 outmaps[8];
         u32 outputCount = 0;
         u32 outputMask = 0;
-        if (pProgram->m_pGeometryShader == nullptr) {
+        if (pProgram->m_pGeometryShader == NULL) {
             for (u32 i = 0; i < 7; i++) {
                 outmaps[i] = pVertex->m_Outmaps[i];
             }
@@ -1809,7 +1809,7 @@ extern "C" void glLinkProgram(GLuint program)
     pProgram->m_WasDirty = pProgram->m_IsDirty;
     pProgram->m_IsLinked = true;
     pProgram->m_IsDirty = false;
-    if (pProgram->m_pGeometryShader != nullptr) {
+    if (pProgram->m_pGeometryShader != NULL) {
         pProgram->m_HasGeometryShader = true;
         pProgram->m_GeometryEntryIndex = pProgram->m_pGeometryShader->m_EntryIndex;
     } else {
@@ -1826,7 +1826,7 @@ extern "C" void glLinkProgram(GLuint program)
         pProgram->m_VertexDirtyFloatRegisters[0] = 0xFFFFFFFF;
         pProgram->m_VertexDirtyFloatRegisters[1] = 0xFFFFFFFF;
         pProgram->m_VertexDirtyFloatRegisters[2] = 0xFFFFFFFF;
-        if (pProgram->m_pGeometryShader != nullptr) {
+        if (pProgram->m_pGeometryShader != NULL) {
             pProgram->m_GeometryDirtyFloatRegisters[0] = 0xFFFFFFFF;
             pProgram->m_GeometryDirtyFloatRegisters[1] = 0xFFFFFFFF;
             pProgram->m_GeometryDirtyFloatRegisters[2] = 0xFFFFFFFF;
@@ -1852,11 +1852,11 @@ extern "C" void glLinkProgram(GLuint program)
     return;
 
 fail:
-    if (work.m_pGeometryFloatValues != nullptr && s_Allocator.m_pFree != nullptr) {
-        s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, work.m_pGeometryFloatValues);
+    if (work.m_pGeometryFloatValues != NULL && s_pFree != NULL) {
+        s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, work.m_pGeometryFloatValues);
     }
-    if (work.m_pVertexFloatValues != nullptr && s_Allocator.m_pFree != nullptr) {
-        s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, work.m_pVertexFloatValues);
+    if (work.m_pVertexFloatValues != NULL && s_pFree != NULL) {
+        s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, work.m_pVertexFloatValues);
     }
 }
 
@@ -1867,7 +1867,7 @@ extern "C" void glBindAttribLocation(GLuint program, GLuint index, const GLchar*
     Program* pProgram = FindProgram(program);
     ProgramListNode* pNode = static_cast<ProgramListNode*>(AllocateObject(sizeof(ProgramListNode)));
     pNode->m_pName = static_cast<char*>(AllocateObject(strlen(pName) + 1));
-    for (ProgramListNode* p = pProgram->m_pList; p != nullptr; p = p->m_pNext) {
+    for (ProgramListNode* p = pProgram->m_pList; p != NULL; p = p->m_pNext) {
         if (strcmp(p->m_pName, pName) == 0) {
             FreeObject(pNode->m_pName);
             FreeObject(pNode);
@@ -1957,11 +1957,11 @@ extern "C" void glUseProgram(GLuint program)
     GlState* pState = s_pGlState;
     if (program == 0) {
         Program* pCurrent = pTables->m_pCurrentProgram;
-        if (pCurrent != nullptr && pCurrent->m_IsDeletePending) {
+        if (pCurrent != NULL && pCurrent->m_IsDeletePending) {
             DestroyProgram(pCurrent->m_Name);
-            s_ShaderManager.m_pTables->m_pAttributeProgram = nullptr;
+            s_ShaderManager.m_pTables->m_pAttributeProgram = NULL;
         }
-        s_ShaderManager.m_pTables->m_pCurrentProgram = nullptr;
+        s_ShaderManager.m_pTables->m_pCurrentProgram = NULL;
         pState->m_ProgramName = 0;
         pState->m_HasGeometryShader = false;
         return;
@@ -1972,7 +1972,7 @@ extern "C" void glUseProgram(GLuint program)
     if (pCurrent != pProgram) {
         dirty |= DIRTY_PROGRAM_CHANGED;
     }
-    if (pCurrent == nullptr || pProgram->m_pLinkedBinary != pCurrent->m_pLinkedBinary) {
+    if (pCurrent == NULL || pProgram->m_pLinkedBinary != pCurrent->m_pLinkedBinary) {
         dirty |= DIRTY_PROGRAM_ALL;
     } else {
         if (pProgram->m_VertexEntryIndex != pCurrent->m_VertexEntryIndex) {
@@ -1990,7 +1990,7 @@ extern "C" void glUseProgram(GLuint program)
     }
     pState->m_DirtyFlags = dirty;
     pCurrent = pTables->m_pCurrentProgram;
-    if (pCurrent == nullptr || (pCurrent == pProgram && pProgram->m_WasDirty)) {
+    if (pCurrent == NULL || (pCurrent == pProgram && pProgram->m_WasDirty)) {
         MarkProgramDirty(pProgram);
         pState->m_DirtyFlags |= DIRTY_PROGRAM_REGISTERS;
     } else if (pCurrent != pProgram) {
@@ -2057,12 +2057,12 @@ extern "C" void glUseProgram(GLuint program)
         pState->m_DirtyFlags |= DIRTY_TEXTURE_UNIT_2;
     }
     pProgram->m_WasDirty = false;
-    if (pTables->m_pCurrentProgram != nullptr) {
+    if (pTables->m_pCurrentProgram != NULL) {
         if (pTables->m_pCurrentProgram != pProgram && pTables->m_pCurrentProgram->m_Mode != pProgram->m_Mode) {
             pState->m_DirtyFlags |= 0x100;
         }
         Program* pOld = pTables->m_pCurrentProgram;
-        if (pOld != nullptr && pOld->m_IsDeletePending && pOld != pProgram) {
+        if (pOld != NULL && pOld->m_IsDeletePending && pOld != pProgram) {
             DestroyProgram(pOld->m_Name);
         }
     }

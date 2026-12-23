@@ -12,11 +12,11 @@ namespace demo {
 class Order : public ::ListNodePriority
 {
 public:
-    DECOMP_EMIT_COPY Order() : ListNodePriority(), m_Priority(0xFF) {} // 0x0052DC24 (name after the RTTI)
+    Order() : ListNodePriority(), m_Priority(0xFF) {} // 0x0052DC24 (name after the RTTI)
     virtual ~Order(); // 0x0052DC58 slot 0x00 (name after the RTTI)
     // 0x0052DC54 slot 0x04 (deleting dtor)
     // a lower priority goes first, then the name
-    bool IsBefore(const ::ssys::st::ListNode* other) const override; // 0x002BB2B8 slot 0x08
+    bool IsBefore(const ::ssys::st::ListNode* other) const; // 0x002BB2B8 slot 0x08
     // (empty for all orders)
     virtual const sead::SafeStringBase<char>& GetName() const; // 0x0071DEAC slot 0x10
 

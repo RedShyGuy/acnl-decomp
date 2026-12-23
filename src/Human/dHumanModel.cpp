@@ -21,7 +21,7 @@
 #include "ssys/ma/ma_Math.h"
 #include "stage/stage_Api.h"
 #include "stage/stage_Extern.h"
-#include <cmath>
+#include <math.h>
 
 extern const nn::math::VEC3 VEC3_ONE;
 extern const math::Angle16Vec3 ANGLE16_VEC3_ZERO;

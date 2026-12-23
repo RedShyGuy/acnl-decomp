@@ -6,6 +6,7 @@
 #include "field/dFdInfo.h"
 #include "g3d/g3d_System.h"
 #include "nn/gr/CTR/CTR_Api.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_Shader.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
 #include "nn/gx/gx_Api.h"
@@ -27,7 +28,6 @@
 #include "time/time_Api.h"
 #include "weather/weather_Api.h"
 
-using nn::gr::CTR::detail::CommandHeader;
 
 // 0x00951844
 const char* BsWeatherRain::s_ResourcePath = "Weather/ame_model.bcres";
@@ -308,9 +308,9 @@ void BsWeatherRain::DrawDrops(nw::gfx::MeshRenderer* /*renderer*/)
         if (m_Counters[i] >= FALL_FRAME_NUM) {
             // the splash: an image for two frames each
             *command++ = m_World.m_Start | 0x80000000;
-            *command++ = CommandHeader(REG_VSH_FLOATUNIFORM_INDEX);
+            *command++ = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);
             nn::gr::CTR::CopyMtx34WithHeader(reinterpret_cast<f32*>(command), &m_SplashMtxs[i],
-                                             CommandHeader(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
+                                             PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
             command += 14;
             command = m_Vertex.MakeDrawCommand(command, m_Quads[m_Counters[i] / 2 + QUAD_SPLASH_0 - FALL_FRAME_NUM / 2]);
         } else {
@@ -336,9 +336,9 @@ void BsWeatherRain::DrawDrops(nw::gfx::MeshRenderer* /*renderer*/)
             mtx.m[2][3] = curved.z;
             ssys::ma::RotateX(&mtx, angle);
             *command++ = m_World.m_Start | 0x80000000;
-            *command++ = CommandHeader(REG_VSH_FLOATUNIFORM_INDEX);
+            *command++ = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);
             nn::gr::CTR::CopyMtx34WithHeader(reinterpret_cast<f32*>(command), &mtx,
-                                             CommandHeader(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
+                                             PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
             command += 14;
             command = m_Vertex.MakeDrawCommand(command, drop);
         }

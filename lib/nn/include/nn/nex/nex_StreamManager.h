@@ -2,14 +2,15 @@
 
 #include "decomp.h"
 #include "nn/nex/nex_ConnectionManager.h"
+#include "nn/nex/nex_Credentials.h"
 #include "nn/nex/nex_EndPointEventHandler.h"
+#include "nn/nex/nex_SecureStream.h"
 #include "nn/nex/nex_Stream.h"
 #include "nn/nex/nex_SystemSetting.h"
 
 namespace nn {
 namespace nex {
 class ConnectionOrientedStream;
-class Credentials;
 class PRUDPStream;
 class ProtocolRequestBrokerInterface;
 class RootTransport;
@@ -38,6 +39,16 @@ public:
     void AssociateSecureStream(nn::nex::ConnectionOrientedStream* pStream, nn::nex::ConnectionManager::ConnectionFilter pFilter); // 0x0036E68C | fefates:bytes [tier B]
     nn::nex::SystemComponent::_State Terminate(); // 0x0038677C
     bool IsTerminated() const; // 0x0072C1DC | fefates:bytes [tier B]
+
+    // (inline; the names are ours) the secure stream and the connection manager of the back end of the credentials
+    static SecureStream* GetSecureStream(const Credentials* pCredentials)
+    {
+        return static_cast<SecureStream*>((pCredentials != NULL && pCredentials->m_pStreamManager != NULL) ? pCredentials->m_pStreamManager->m_pSecureStream : NULL);
+    }
+    static ConnectionManager* GetConnectionManager(const Credentials* pCredentials)
+    {
+        return (pCredentials != NULL ? pCredentials->m_pStreamManager : NULL)->m_pConnectionManager;
+    }
 
     // the number after the sandbox access key in the key of the streams (0: none)
     static u32 s_KeySuffix;

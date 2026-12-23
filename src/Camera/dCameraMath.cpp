@@ -2,7 +2,7 @@
 #include "Camera/camera_Extern.h"
 
 namespace {
-DECOMP_ALWAYS_INLINE f32 ClampRatio(f32 ratio)
+inline f32 ClampRatio(f32 ratio)
 {
     if (ratio > 1.0f) {
         return 1.0f;
@@ -10,7 +10,7 @@ DECOMP_ALWAYS_INLINE f32 ClampRatio(f32 ratio)
     return ratio;
 }
 
-DECOMP_ALWAYS_INLINE u16 LerpRotation(u16 a, u16 b, f32 t)
+inline u16 LerpRotation(u16 a, u16 b, f32 t)
 {
     const s16 from = static_cast<s16>(a);
     const s16 difference = static_cast<s16>(b - from);

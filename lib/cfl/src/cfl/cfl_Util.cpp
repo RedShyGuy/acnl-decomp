@@ -1,7 +1,8 @@
 #include "cfl/cfl_Api.h"
+#include "byteswap.h"
 #include "nn/fnd/fnd_DateTime.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace {
 // the days of the months 1-12 (February with the leap day)
@@ -12,7 +13,7 @@ const s32 s_DaysOfMonth[13] = {0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
 } // namespace
 
 // 0x00166374 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE u16 CFLi_GetCRC16(int crc, const void* data, unsigned size)
+u16 CFLi_GetCRC16(int crc, const void* data, unsigned size)
 {
     const u8* p = static_cast<const u8*>(data);
     u16 value = crc;
@@ -31,7 +32,7 @@ DECOMP_NOINLINE u16 CFLi_GetCRC16(int crc, const void* data, unsigned size)
 
 // writes the CRC16 big endian into the last two bytes of the data
 // 0x0013AA00 | nintendogs:bytes-fuzzy [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE void CFLi_PutCRC16(int crc, void* data, unsigned size)
+void CFLi_PutCRC16(int crc, void* data, unsigned size)
 {
     u16* out = reinterpret_cast<u16*>(static_cast<u8*>(data) + size) - 1;
     *out = 0;
@@ -47,12 +48,12 @@ DECOMP_NOINLINE void CFLi_PutCRC16(int crc, void* data, unsigned size)
         }
         value ^= p[i];
     }
-    *out = __builtin_bswap16(value);
+    *out = ByteSwap16(value);
 }
 
 // copies up to length characters and fills the rest with zeros
 // 0x0016E260 | nintendogs:bytes-fuzzy [tier B]
-DECOMP_NOINLINE void CFLi_CopyString16(unsigned short* dst, const unsigned short* src, int length)
+void CFLi_CopyString16(unsigned short* dst, const unsigned short* src, int length)
 {
     for (int i = 0; i < length; i++) {
         dst[i] = src[i];
@@ -66,7 +67,7 @@ DECOMP_NOINLINE void CFLi_CopyString16(unsigned short* dst, const unsigned short
 }
 
 // 0x00175AD8 | nintendogs:bytes-fuzzy [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE int CFLi_GetStringLength8(const char* str)
+int CFLi_GetStringLength8(const char* str)
 {
     int length = 0;
     while (str[length] != 0) {
@@ -77,7 +78,7 @@ DECOMP_NOINLINE int CFLi_GetStringLength8(const char* str)
 
 // the index of the character, or of the terminator
 // 0x00176344 | nintendogs:bytes-fuzzy [tier B]
-DECOMP_NOINLINE int CFLi_SearchCharacter8(const char* str, char c)
+int CFLi_SearchCharacter8(const char* str, char c)
 {
     int i = 0;
     while (str[i] != 0 && str[i] != c) {
@@ -88,7 +89,7 @@ DECOMP_NOINLINE int CFLi_SearchCharacter8(const char* str, char c)
 
 // digits, also full width, Roman numerals and circled numbers
 // 0x001762E8 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE bool CFLi_IsNumberCharCode(unsigned short c)
+bool CFLi_IsNumberCharCode(unsigned short c)
 {
     if (static_cast<u32>(c - '0') <= 9 || static_cast<u32>(c - 0xFF10) <= 9) {
         return true;
@@ -104,7 +105,7 @@ DECOMP_NOINLINE bool CFLi_IsNumberCharCode(unsigned short c)
 
 // the number of days of a month (1-12), 0 for others
 // 0x001708D8 | nintendogs:callgraph [tier C]
-DECOMP_NOINLINE int CFLi_GetMonthOfDay(int month)
+int CFLi_GetMonthOfDay(int month)
 {
     if (static_cast<u32>(month - 1) <= 11) {
         return s_DaysOfMonth[month];
@@ -113,7 +114,7 @@ DECOMP_NOINLINE int CFLi_GetMonthOfDay(int month)
 }
 
 // 0x00172664 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE void CFLi_GetNowDateTime(int* year, int* month, int* day, int* hour, int* minute, int* second)
+void CFLi_GetNowDateTime(int* year, int* month, int* day, int* hour, int* minute, int* second)
 {
     nn::fnd::DateTimeParameters now = nn::fnd::DateTime::GetNow().GetParameters();
     *year = now.year;
@@ -125,14 +126,14 @@ DECOMP_NOINLINE void CFLi_GetNowDateTime(int* year, int* month, int* day, int* h
 }
 
 // 0x00168F04 | nintendogs:callgraph [tier C]
-DECOMP_NOINLINE const CFLiAuthorID* CFLi_GetUserID()
+const CFLiAuthorID* CFLi_GetUserID()
 {
     return reinterpret_cast<const CFLiAuthorID*>(&s_UserID);
 }
 
 // takes a block of size bytes (aligned to 32) from the front of a buffer and clears it
 // 0x0017EDB4 | nintendogs:callseq-callee [tier C]
-DECOMP_NOINLINE void* CFLi_AllocateAlignedBuffer(void** buffer, unsigned* bufferSize, unsigned size)
+void* CFLi_AllocateAlignedBuffer(void** buffer, unsigned* bufferSize, unsigned size)
 {
     uptr start = reinterpret_cast<uptr>(*buffer);
     uptr padding = -start & 31;

@@ -7,9 +7,9 @@ namespace sead {
 // 0x0012CB74 | nintendogs:bytes [tier A]
 bool sead::AudioSoundDataMgrCtr::loadData(u32 itemId, u32 loadFlag, u32 loadBlockSize, nw::snd::SoundHeap* heap)
 {
-    if (heap == nullptr) {
+    if (heap == NULL) {
         heap = mSoundHeap;
-        if (heap == nullptr) {
+        if (heap == NULL) {
             return false;
         }
     }
@@ -21,7 +21,7 @@ bool sead::AudioSoundDataMgrCtr::loadData(u32 itemId, u32 loadFlag, u32 loadBloc
 
 // 0x001332A0 | nintendogs:bytes [tier A]
 sead::AudioSoundDataMgrCtr::AudioSoundDataMgrCtr()
-    : SoundDataManager(), mArchive(nullptr), mWorkMem(nullptr), mSoundHeap(nullptr), mIsInitialized(false)
+    : SoundDataManager(), mArchive(NULL), mWorkMem(NULL), mSoundHeap(NULL), mIsInitialized(false)
 {
 }
 
@@ -29,11 +29,11 @@ sead::AudioSoundDataMgrCtr::AudioSoundDataMgrCtr()
 void sead::AudioSoundDataMgrCtr::connectSoundHeap(AudioSoundHeapCtr* heap)
 {
     mSoundHeap = heap;
-    if (heap == nullptr) {
+    if (heap == NULL) {
         return;
     }
     nw::snd::SoundArchive* archive = getSoundArchive();
-    if (archive != nullptr) {
+    if (archive != NULL) {
         mSoundHeap->setSoundDataManagement(*this, *archive);
     }
 }

@@ -24,22 +24,22 @@ public:
     // the heaps (in the structure heap of HeapInit), the kind of the textures and the sound at world
     void Initialize(u8 kind, const nn::math::VEC3* world); // 0x0053313C
 
-    virtual bool Load() override; // 0x00532F80 slot 0x08
-    virtual void Build(const void* houseData) override; // 0x00532D5C slot 0x0C
-    virtual void Finalize() override; // 0x00533428 slot 0x10
-    virtual void Update(const nn::math::VEC3* world, bool isPaused) override; // 0x00532C58 slot 0x14
-    virtual void UpdateMatrix(const nn::math::MTX34& matrix) override; // 0x0053340C slot 0x18
-    virtual void AddToScene() override; // 0x005333F0 slot 0x1C
-    virtual void OpenDoor(bool isSecondAnim, netgame::PlayerNo player) override; // 0x005332B4 slot 0x20
+    virtual bool Load(); // 0x00532F80 slot 0x08
+    virtual void Build(const void* houseData); // 0x00532D5C slot 0x0C
+    virtual void Finalize(); // 0x00533428 slot 0x10
+    virtual void Update(const nn::math::VEC3* world, bool isPaused); // 0x00532C58 slot 0x14
+    virtual void UpdateMatrix(const nn::math::MTX34& matrix); // 0x0053340C slot 0x18
+    virtual void AddToScene(); // 0x005333F0 slot 0x1C
+    virtual void OpenDoor(bool isSecondAnim, netgame::PlayerNo player); // 0x005332B4 slot 0x20
     virtual void OpenDoorWithChime(bool isSecondAnim, netgame::PlayerNo player,
-                                   const u8* packedMelody) override; // 0x005333E4 slot 0x24
-    virtual bool HoldDoorOpen(bool isSecondAnim) override; // 0x00533324 slot 0x28
-    virtual void CloseDoor() override; // 0x0053338C slot 0x2C
-    virtual void UpdateColor(const void* houseData) override; // 0x005333E0 slot 0x30
-    virtual void vf_0x34() override; // 0x005333D4 slot 0x34
-    virtual void vf_0x38() override; // 0x005333DC slot 0x38
-    virtual void vf_0x3C() override; // 0x005333D8 slot 0x3C
-    DECOMP_EMIT_COPY virtual u32 GetResourceFreeSize() override; // 0x0074915C slot 0x40
+                                   const u8* packedMelody); // 0x005333E4 slot 0x24
+    virtual bool HoldDoorOpen(bool isSecondAnim); // 0x00533324 slot 0x28
+    virtual void CloseDoor(); // 0x0053338C slot 0x2C
+    virtual void UpdateColor(const void* houseData); // 0x005333E0 slot 0x30
+    virtual void vf_0x34(); // 0x005333D4 slot 0x34
+    virtual void vf_0x38(); // 0x005333DC slot 0x38
+    virtual void vf_0x3C(); // 0x005333D8 slot 0x3C
+    virtual u32 GetResourceFreeSize(); // 0x0074915C slot 0x40
 
     // the frames the open door waits before it closes
     static const u8 OPEN_WAIT_FRAMES = 11;

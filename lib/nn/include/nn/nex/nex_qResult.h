@@ -1,13 +1,10 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nex/nex_SourceFile.h"
 
-// (nex_qResult.cpp defines it: the out-of-line copies of the inline functions are emitted there)
-#ifdef NEX_QRESULT_EMIT_COPIES
-#define NEX_QRESULT_OUT_OF_LINE __attribute__((used))
-#else
-#define NEX_QRESULT_OUT_OF_LINE
-#endif
+// (the source file the results of the constructors name)
+#define NEX_RESULT_FILE_NAME NEX_SOURCE_FILE("Platform/Core/Result.cpp")
 
 namespace nn {
 namespace nex {
@@ -18,41 +15,23 @@ namespace nex {
 class qResult
 {
 public:
-    static const s32 SUCCESS = 0x00010001;
-    static const s32 FAILURE = static_cast<s32>(0x80010001);
+    enum
+    {
+        SUCCESS = 0x00010001,
+        FAILURE = static_cast<s32>(0x80010001)
+    };
 
-    NEX_QRESULT_OUT_OF_LINE qResult() // 0x003D4030 | mk7dlp:callseq-callee [tier A]
-    {
-        m_Code = FAILURE;
-        m_Line = 106;
-        m_pFile = FILE_NAME;
-    }
-    NEX_QRESULT_OUT_OF_LINE qResult(const bool& isSuccess) // 0x003D3FDC | fefates:callgraph [tier C]
-    {
-        m_Line = 127;
-        m_pFile = FILE_NAME;
-        m_Code = isSuccess ? SUCCESS : FAILURE;
-    }
-    NEX_QRESULT_OUT_OF_LINE qResult(const int& code) // 0x003D4010 | mk7dlp:callgraph [tier A]
-    {
-        m_Code = code;
-        m_Line = 113;
-        m_pFile = FILE_NAME;
-    }
+    qResult(); // 0x003D4030 | mk7dlp:callseq-callee [tier A]
+    qResult(const bool& isSuccess); // 0x003D3FDC | fefates:callgraph [tier C]
+    qResult(const int& code); // 0x003D4010 | mk7dlp:callgraph [tier A]
     qResult(const qResult& other) : m_Code(other.m_Code), m_pFile(other.m_pFile), m_Line(other.m_Line) {}
-    NEX_QRESULT_OUT_OF_LINE nn::nex::qResult& operator=(const nn::nex::qResult& other) // 0x003D4054 | mk7dlp:callgraph [tier A]
-    {
-        m_Code = other.m_Code;
-        m_pFile = other.m_pFile;
-        m_Line = other.m_Line;
-        return *this;
-    }
+    nn::nex::qResult& operator=(const nn::nex::qResult& other); // 0x003D4054 | mk7dlp:callgraph [tier A]
     // (inline; it notes its own place too)
     nn::nex::qResult& operator=(const bool& isSuccess)
     {
         m_Code = isSuccess ? SUCCESS : FAILURE;
         m_Line = 162;
-        m_pFile = FILE_NAME;
+        m_pFile = NEX_RESULT_FILE_NAME;
         return *this;
     }
     // (inline; the codes are the same)
@@ -69,9 +48,6 @@ public:
     s32 m_Code;              // 0x0
     const wchar_t* m_pFile;  // 0x4
     u32 m_Line;              // 0x8
-
-    // (the source of the constructors)
-    static constexpr const wchar_t* FILE_NAME = L"D:/home/jenkins/workspace/Manual-Pack/5129d543/OnlineCore/src/Platform/Core/Result.cpp";
 };
 ASSERT_SIZE(qResult, 0xC);
 } // namespace nex

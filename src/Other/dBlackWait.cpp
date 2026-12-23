@@ -2,7 +2,7 @@
 #include "Other/dBlackWait.h"
 
 // 0x0094F4C4
-BlackWait* BlackWait::s_pInstance = nullptr;
+BlackWait* BlackWait::s_pInstance = NULL;
 
 // ctor candidate(s) 0x001215C0 (unverified)
 BlackWait::BlackWait()

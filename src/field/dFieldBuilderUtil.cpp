@@ -5,7 +5,7 @@
 #include "Sv/dSvFgName.h"
 #include "Sv/dSvShopZakkaExtern.h"
 #include "field/field_Extern.h"
-#include <cstring>
+#include <string.h>
 #include "field/dBgJmpData.h"
 
 // 0x0012D3C4 (name is ours)

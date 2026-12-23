@@ -41,8 +41,12 @@ public:
     SessionProtocol(); // 0x00436C64
     virtual ~SessionProtocol(); // 0x00436CA4 slot 0x00
     // 0x00436C94 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007338E4 slot 0x08
-    virtual u16 GetProtocolType() const; // 0x007338DC slot 0x0C
+    // 0x007338E4 slot 0x08
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
+    virtual u16 GetProtocolType() const { return transport::PROTOCOL_TYPE_SESSION; } // 0x007338DC slot 0x0C
     virtual nn::Result Startup(nn::pia::StationIndex localStationIndex); // 0x0043687C slot 0x10
     virtual void Cleanup(); // 0x00436810 slot 0x14
     virtual nn::Result Dispatch(); // 0x004368CC slot 0x18
@@ -61,12 +65,12 @@ public:
     void ReceiveMessage19(const ReceivedMessage& message); // 0x00436414 (type 19)
     void ReceiveMessage23(const ReceivedMessage& message); // 0x00436730 (type 23)
     // (ARMCC inlines it only in the station list loops of the receive functions)
-    DECOMP_NOINLINE StationId DeserializeStationId(const u8* pData) const; // 0x004351BC
+    StationId DeserializeStationId(const u8* pData) const; // 0x004351BC
 
     // the sent messages
     nn::Result SendSessionInfo(u8 phase, u32 value1, u32 value2, u32 value3, const common::SignatureSetting* pSignatureSetting,
                                const StationId* pTargets, u32 targetNum); // 0x004349A0 (type 3)
-    DECOMP_NOINLINE nn::Result SendStationList(u8 type, u8 phase, const StationId* pStationIds, u32 stationNum, const StationId* pStationId,
+    nn::Result SendStationList(u8 type, u8 phase, const StationId* pStationIds, u32 stationNum, const StationId* pStationId,
                                const StationId* pTargets, u32 targetNum); // 0x00434E6C
     nn::Result SendStationList8(u8 phase, const StationId* pStationIds, u32 stationNum, const StationId* pStationId, const StationId* pTargets,
                                 u32 targetNum); // 0x004351D4
@@ -95,10 +99,10 @@ public:
         return &m_pWindows[m_LocalStationIndex <= stationIndex ? stationIndex - 1 : stationIndex];
     }
     // whether the window takes size more bytes: RESULT_NOT_INITIALIZED if it does not run (inline)
-    DECOMP_ALWAYS_INLINE static nn::Result CheckWindow(transport::ReliableSlidingWindow* pWindow, u32 size);
+    inline static nn::Result CheckWindow(transport::ReliableSlidingWindow* pWindow, u32 size);
     // the message in m_Buffer to the stations of the list except skipStationId (inline); with
     // isMarked the status table notes the stations
-    DECOMP_ALWAYS_INLINE nn::Result SendToStations(const StationId* pTargets, u32 targetNum, const StationId& skipStationId, u32 size, bool isMarked);
+    inline nn::Result SendToStations(const StationId* pTargets, u32 targetNum, const StationId& skipStationId, u32 size, bool isMarked);
 
     StationIndex m_LocalStationIndex;               // 0x14, UNIDENTIFIED before Startup
     u32 m_WindowNum;                                // 0x18, the stations but the local one

@@ -16,7 +16,7 @@ class FrameHeap : public ::sead::Heap
 public:
     // (inline in tryCreate)
     FrameHeap(const SafeStringBase<char>& name, Heap* parent, void* start, u32 size, HeapDirection direction, bool enableLock)
-        : Heap(name, parent, start, size, direction, enableLock), mHeadPtr(nullptr), mTailPtr(nullptr)
+        : Heap(name, parent, start, size, direction, enableLock), mHeadPtr(NULL), mTailPtr(NULL)
     {
     }
 

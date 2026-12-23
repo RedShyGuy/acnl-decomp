@@ -1,6 +1,6 @@
 #include "Sv/dSvStrc.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
@@ -18,7 +18,7 @@ const u32 EVENT_PWP_NUM = 2;
 const u16 STRC_ID_EMPTY = 0xFC;
 
 // (inline) a structure with this id and place is removed
-DECOMP_ALWAYS_INLINE bool RemoveStrcInline(SvStrcData* data, u8 id, u8 x, u8 y)
+inline bool RemoveStrcInline(SvStrcData* data, u8 id, u8 x, u8 y)
 {
     for (u32 i = 0; i < STRC_NUM; i++) {
         SvStrc* strc = &data->strcs.strcs[i];
@@ -35,7 +35,7 @@ DECOMP_ALWAYS_INLINE bool RemoveStrcInline(SvStrcData* data, u8 id, u8 x, u8 y)
 }
 
 // (inline) the words of the unlocked public works projects
-DECOMP_ALWAYS_INLINE u32* GetUnlockWords(SvStrcData* data)
+inline u32* GetUnlockWords(SvStrcData* data)
 {
     return reinterpret_cast<u32*>(&data->unlockedPwPs);
 }

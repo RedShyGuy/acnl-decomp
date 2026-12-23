@@ -110,7 +110,7 @@ public:
     bool LoadScene(const oml::framework::Process* scene); // 0x005D8000
 
     // the string of the list and index into the word (not found: the word is emptied); true: found
-    DECOMP_EMIT_COPY bool GetString(IWord* word, const char* name, u32 index); // 0x00312610
+    bool GetString(IWord* word, const char* name, u32 index); // 0x00312610
     // the string of the list and index as a resource word; true: found
     bool Find(WordRes* word, const char* name, s32 index); // 0x0075CE3C
     // the string of the list and label into the word (not found: the word is emptied); true: found

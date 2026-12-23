@@ -35,11 +35,30 @@ public:
     // 0x00423604 slot 0x04 (deleting dtor)
     virtual nn::pia::local::LocalAroundNetworkInfo* CreateLocalAroundNetworkInfo(); // 0x0042343C slot 0x10
     virtual nn::pia::local::LocalAroundNetworkSearchBackgroundJob* CreateLocalAroundNetworkSearchBackgroundJob(); // 0x00423588 slot 0x14
-    virtual nn::Result GetAroundNetworkInfoList(void* pBuffer, u32* pNum, u32 bufferNum); // 0x007316E4 slot 0x18
+    // 0x007316E4 slot 0x18
+    virtual nn::Result GetAroundNetworkInfoList(void* pBuffer, u32* pNum, u32 bufferNum)
+    {
+        m_CriticalSection.Lock();
+        u32 num = 0;
+        for (u32 i = 0; i < AROUND_NETWORK_STATUS_NUM && num < bufferNum; i++) {
+            if (m_Statuses[i].m_LifeTime == 0) {
+                continue;
+            }
+            std::memcpy(static_cast<UdsAroundNetworkInfo*>(pBuffer) + num, m_Statuses[i].m_pInfo, sizeof(UdsAroundNetworkInfo));
+            num++;
+        }
+        *pNum = num;
+        m_CriticalSection.Unlock();
+        return nn::Result();
+    }
     // (the linker put it in front of LocalMessage::SetData(const void*, u16), into which it falls)
     virtual void SerializeAroundNetworkStatus(nn::pia::local::LocalAroundNetworkSearchManager::LocalAroundNetworkStatusMessage* pMessage, const nn::pia::local::LocalAroundNetworkSearchManager::AroundNetworkStatus* pStatus) const; // 0x004149FC slot 0x1C
     virtual void DeserializeAroundNetworkStatus(const nn::pia::local::LocalAroundNetworkSearchManager::LocalAroundNetworkStatusMessage* pMessage); // 0x00423484 slot 0x20
-    virtual void vf_0x24(); // 0x00731768 slot 0x24
+    // 0x00731768 slot 0x24
+    virtual void vf_0x24()
+    {
+        // empty (in the original too)
+    }
 
     nn::pia::local::UdsAroundNetworkInfo m_ReceivedInfo; // 0x7338, of the last status message
 };

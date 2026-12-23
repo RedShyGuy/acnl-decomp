@@ -19,13 +19,13 @@ void sead::CtrHidDevice::calc()
     } else {
         mFlags &= ~FLAG_TOUCH_PANEL;
     }
-    if (mAccelerometerReader != nullptr && mAccelerometerReader->ReadLatest(&mAccelerometerStatus)) {
+    if (mAccelerometerReader != NULL && mAccelerometerReader->ReadLatest(&mAccelerometerStatus)) {
         mFlags |= FLAG_ACCELEROMETER;
         mAccelerometerReader->ConvertToAcceleration(&mAcceleration, 1, &mAccelerometerStatus);
     } else {
         mFlags &= ~FLAG_ACCELEROMETER;
     }
-    if (mGyroscopeReader != nullptr && mGyroscopeReader->ReadLatest(&mGyroscopeStatus)) {
+    if (mGyroscopeReader != NULL && mGyroscopeReader->ReadLatest(&mGyroscopeStatus)) {
         mFlags |= FLAG_GYROSCOPE;
     } else {
         mFlags &= ~FLAG_GYROSCOPE;
@@ -34,8 +34,8 @@ void sead::CtrHidDevice::calc()
 
 // 0x00540D28 | nintendogs:bytes [tier B]
 sead::CtrHidDevice::CtrHidDevice(ControllerMgr* mgr)
-    : ControlDevice(mgr), mPadReader(nullptr), mTouchPanelReader(nullptr), mAccelerometerReader(nullptr),
-      mGyroscopeReader(nullptr), mFlags(0)
+    : ControlDevice(mgr), mPadReader(NULL), mTouchPanelReader(NULL), mAccelerometerReader(NULL),
+      mGyroscopeReader(NULL), mFlags(0)
 {
     mId = ControllerDefine::DEVICE_ID_CTR_HID;
     nn::hid::CTR::Initialize();
@@ -49,10 +49,10 @@ sead::CtrHidDevice::CtrHidDevice(ControllerMgr* mgr)
 // 0x00540DFC (deleting dtor)
 sead::CtrHidDevice::~CtrHidDevice()
 {
-    if (mAccelerometerReader != nullptr) {
+    if (mAccelerometerReader != NULL) {
         mAccelerometerReader->~AccelerometerReader();
     }
-    if (mGyroscopeReader != nullptr) {
+    if (mGyroscopeReader != NULL) {
         mGyroscopeReader->~GyroscopeReader();
     }
 }

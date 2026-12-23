@@ -64,7 +64,7 @@ nn::Result nn::fs::CTR::MPCore::detail::RomFsArchive::File::OpenLinkHandle(nn::H
 nn::Result nn::fs::CTR::MPCore::detail::RomFsArchive::File::TrySetPriority(s32 priority)
 {
     nn::Result result = mArchive->PrepareFile(priority);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     mPriority = priority;
@@ -87,22 +87,6 @@ void nn::fs::CTR::MPCore::detail::RomFsArchive::File::DetachFileHandle()
 nn::Result nn::fs::CTR::MPCore::detail::RomFsArchive::File::TryGetAvailable(s64* available, s64 offset, s64 size)
 {
     return nn::Result(RESULT_UNSUPPORTED_OPERATION);
-}
-
-// 0x00726930 slot 0x0C | fefates:bytes [tier B]
-nn::Result nn::fs::CTR::MPCore::detail::RomFsArchive::File::TryGetSize(s64* size) const
-{
-    *size = mEnd - mBegin;
-    return nn::Result();
-}
-
-// 0x00726958 slot 0x1C
-nn::Result nn::fs::CTR::MPCore::detail::RomFsArchive::File::TryGetPriority(s32* priority) const
-{
-    if (priority != 0) {
-        *priority = mPriority;
-    }
-    return nn::Result();
 }
 
 } // namespace detail

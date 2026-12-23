@@ -95,16 +95,16 @@ public:
         explicit TalkRecept(AcNpc* npc) : NpcSpTalkRecept(npc, -1) { m_Unknown275 = false; }
         // (the destructor is the one of NpcTalkRecept)
         // 0x00280F18 slot 0x04 (deleting dtor)
-        ~TalkRecept() override;
+        ~TalkRecept();
         // the name and the music; the flow NPC_Reset_Greet the first time, else NPC_Reset
-        void vf_0x104() override; // 0x00280118 slot 0x104
+        void vf_0x104(); // 0x00280118 slot 0x104
         // the event 7 and the branch 96 by the flow (s_EventTable / s_BranchTable)
-        s32 vf_0x140(u16 param0, u16 param1) override; // 0x002801D4 slot 0x140
-        s32 vf_0x144(u32* index, u32 param) override; // 0x002802AC slot 0x144
+        s32 vf_0x140(u16 param0, u16 param1); // 0x002801D4 slot 0x140
+        s32 vf_0x144(u32* index, u32 param); // 0x002802AC slot 0x144
         // the branch 97 in NPC_Reset: the presses of A/B/X/Y while he talked
-        s32 vf_0x148(u32* index, u32 param) override; // 0x00280384 slot 0x148
+        s32 vf_0x148(u32* index, u32 param); // 0x00280384 slot 0x148
         // the branch 100 in NPC_Reset: SvPlayerFlags::unk_0x0_0
-        s32 vf_0x154(u32* index, u32 param) override; // 0x002804DC slot 0x154
+        s32 vf_0x154(u32* index, u32 param); // 0x002804DC slot 0x154
 
         // the events and branches of the flows
         s32 EventReset(u16 param0, u16 param1); // 0x002808D0
@@ -121,9 +121,9 @@ public:
         // the hook of EVENT_RESET_COUNT_PRESSES: the presses are counted until the branch 97 came
         bool UpdatePressCount(); // 0x00280AC4
         // (inline) m_Name from the table of the special characters
-        DECOMP_ALWAYS_INLINE void LoadName();
+        inline void LoadName();
         // (inline) LoadName, then the name of the jump
-        DECOMP_ALWAYS_INLINE void SetName();
+        inline void SetName();
         // (inline) the talk ends (if it may)
         void QuitTalk(bool isNext);
 
@@ -181,24 +181,24 @@ public:
     AcNpcSpResetsan(); // 0x00281F34
     virtual ~AcNpcSpResetsan(); // 0x0028217C slot 0x00
     // 0x0028206C slot 0x04 (deleting dtor)
-    oml::framework::Result Calc() override; // 0x00281DC0 slot 0x24
+    oml::framework::Result Calc(); // 0x00281DC0 slot 0x24
     // (only the slot of DemoActor; a copy that branches there)
-    bool vf_0x4C(DemoActor* actor) override; // 0x0071B5D4 slot 0x4C
-    bool StartInitialize() override; // 0x0010B071 slot 0x78
-    oml::framework::Result UpdateInitialize() override; // 0x0010B045 slot 0x7C
-    bool EndInitialize() override; // 0x00280F2C slot 0x80
+    bool vf_0x4C(DemoActor* actor); // 0x0071B5D4 slot 0x4C
+    bool StartInitialize(); // 0x0010B071 slot 0x78
+    oml::framework::Result UpdateInitialize(); // 0x0010B045 slot 0x7C
+    bool EndInitialize(); // 0x00280F2C slot 0x80
     // the flags and the delegates he has set are cleared again
-    oml::framework::Result UpdateFinalize() override; // 0x0010B091 slot 0x88
+    oml::framework::Result UpdateFinalize(); // 0x0010B091 slot 0x88
     // the state after a talk
-    void vf_0x11C() override; // 0x00281AD8 slot 0x11C
-    void vf_0x120() override; // 0x00281820 slot 0x120
+    void vf_0x11C(); // 0x00281AD8 slot 0x11C
+    void vf_0x120(); // 0x00281820 slot 0x120
     // the bits 1 and 2 of the flags of the talk are cleared (in the town)
-    void vf_0x124() override; // 0x002818F8 slot 0x124
+    void vf_0x124(); // 0x002818F8 slot 0x124
     // the update of the state
-    bool vf_0x144() override; // 0x00281824 slot 0x144
+    bool vf_0x144(); // 0x00281824 slot 0x144
 
     // (inline) the state: its begin function
-    DECOMP_ALWAYS_INLINE void ChangeState(u32 state)
+    inline void ChangeState(u32 state)
     {
         m_State = state;
         (this->*s_States[state].begin)();
@@ -208,12 +208,12 @@ public:
     void Appear(); // 0x00281110
     void UpdateAppear(); // 0x0028145C
     // (inline) he digs away
-    DECOMP_ALWAYS_INLINE void BeginExit();
+    inline void BeginExit();
     void UpdateExit(); // 0x00281940
     // he digs down and comes up again (m_DiveStep)
     void UpdateDive(); // 0x00281548
     // (inline) the fade of the shadow and of the model (m_Fade / FADE_FRAMES)
-    DECOMP_ALWAYS_INLINE void SetFade(s32 fade);
+    inline void SetFade(s32 fade);
 
     // the begin and update functions of the states (s_States)
     void BeginStatePlSelect(); // 0x00281EFC

@@ -11,5 +11,5 @@ class HalloweenWalk::AStarCandSetupCB : public ::RoadSearchSetupCandCB
 {
 public:
     AStarCandSetupCB(); // ctor address unknown
-    bool Call(const RoadSearchNode* node) override; // 0x0022D2B4 slot 0x00
+    bool Call(const RoadSearchNode* node); // 0x0022D2B4 slot 0x00
 };

@@ -34,11 +34,11 @@ nn::Result nn::pia::session::CreateMeshJob::StartupImpl()
 nn::pia::common::ExecuteResult nn::pia::session::CreateMeshJob::SetupMeshStatus()
 {
     transport::Station* pLocalStation = transport::StationManager::s_pInstance->m_pLocalStation;
-    if (m_pCallContext != nullptr && m_pCallContext->IsCancelRequested()) {
+    if (m_pCallContext != NULL && m_pCallContext->IsCancelRequested()) {
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         Cleanup();
         transport::StationConnectionInfoTable::s_pInstance->EraseFromTable(pLocalStation);
         transport::IdentificationInfoTable::s_pInstance->EraseFromTable(pLocalStation);
@@ -48,9 +48,9 @@ nn::pia::common::ExecuteResult nn::pia::session::CreateMeshJob::SetupMeshStatus(
     if (result.IsFailure()) {
         transport::StationConnectionInfoTable::s_pInstance->EraseFromTable(pLocalStation);
         transport::IdentificationInfoTable::s_pInstance->EraseFromTable(pLocalStation);
-        if (m_pCallContext != nullptr) {
+        if (m_pCallContext != NULL) {
             m_pCallContext->SignalFailure(result);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
         }
         Cleanup();
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
@@ -61,9 +61,9 @@ nn::pia::common::ExecuteResult nn::pia::session::CreateMeshJob::SetupMeshStatus(
     if (!Mesh::s_pInstance->m_pProcessJoinRequestJob->Startup()) {
         transport::StationConnectionInfoTable::s_pInstance->EraseFromTable(pLocalStation);
         transport::IdentificationInfoTable::s_pInstance->EraseFromTable(pLocalStation);
-        if (m_pCallContext != nullptr) {
+        if (m_pCallContext != NULL) {
             m_pCallContext->SignalFailure(common::RESULT_INVALID_STATE);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
         }
         Cleanup();
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
@@ -84,11 +84,11 @@ nn::pia::common::ExecuteResult nn::pia::session::CreateMeshJob::SetupMeshStatus(
     pSyncClockProtocol->m_SyncClock.SetBaseTime(now);
     Mesh::s_pInstance->m_MonitoringStartTime = now;
     Mesh::s_pInstance->m_IsMonitoring = true;
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (!m_pCallContext->IsFinished()) {
-            m_pCallContext->SignalSuccess(nn::Result());
+            m_pCallContext->SignalSuccess(nn::SuccessResult());
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     common::g_SessionBeginMonitoringContent.m_JoinResult = 0xFFFFFFFF;
     common::g_SessionBeginMonitoringContent.m_JoinStationNum = Mesh::s_pInstance->m_StationNum;
@@ -100,19 +100,19 @@ nn::pia::common::ExecuteResult nn::pia::session::CreateMeshJob::SetupMeshStatus(
 // 0x00430D18
 nn::pia::common::ExecuteResult nn::pia::session::CreateMeshJob::SetupLocalStation()
 {
-    if (m_pCallContext != nullptr && m_pCallContext->IsCancelRequested()) {
+    if (m_pCallContext != NULL && m_pCallContext->IsCancelRequested()) {
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         Cleanup();
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     transport::Station* pLocalStation = transport::StationManager::s_pInstance->CreateLocalStation();
     if (!pLocalStation->Startup(Mesh::s_pInstance->m_pStationProtocol)) {
-        if (m_pCallContext != nullptr) {
+        if (m_pCallContext != NULL) {
             m_pCallContext->SignalFailure(common::RESULT_INVALID_STATE);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
         }
         Cleanup();
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
@@ -129,7 +129,7 @@ nn::pia::common::ExecuteResult nn::pia::session::CreateMeshJob::SetupLocalStatio
     pTable->AddToTable(pLocalStation, pTable->m_LocalInfo);
     transport::Station::IdentificationInfo info;
     transport::IdentificationInfoTable::s_pInstance->GetLocalIdentificationInfo(&info);
-    if (Mesh::s_pInstance->m_IdentificationCallback == nullptr) {
+    if (Mesh::s_pInstance->m_IdentificationCallback == NULL) {
         info.m_Unknown0x48 = 0;
     } else {
         info.m_Unknown0x48 = Mesh::s_pInstance->m_IdentificationCallback();
@@ -144,19 +144,19 @@ nn::pia::common::ExecuteResult nn::pia::session::CreateMeshJob::SetupLocalStatio
 // 0x00430EEC | fefates:bytes [tier B]
 nn::pia::common::ExecuteResult nn::pia::session::CreateMeshJob::SetupSystemProtocols()
 {
-    if (m_pCallContext != nullptr && m_pCallContext->IsCancelRequested()) {
+    if (m_pCallContext != NULL && m_pCallContext->IsCancelRequested()) {
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         Cleanup();
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     nn::Result result = Mesh::s_pInstance->SetupProtocols();
     if (result.IsFailure()) {
-        if (m_pCallContext != nullptr) {
+        if (m_pCallContext != NULL) {
             m_pCallContext->SignalFailure(result);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
         }
         Cleanup();
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
@@ -175,11 +175,11 @@ void nn::pia::session::CreateMeshJob::SetupMonitoringData()
 void nn::pia::session::CreateMeshJob::Cleanup()
 {
     CleanupImpl();
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
 }
 
@@ -199,19 +199,13 @@ nn::Result nn::pia::session::CreateMeshJob::Startup(nn::pia::common::CallContext
 }
 
 // 0x00431098
-nn::pia::session::CreateMeshJob::CreateMeshJob() : m_pCallContext(nullptr)
+nn::pia::session::CreateMeshJob::CreateMeshJob() : m_pCallContext(NULL)
 {
 }
 
 // 0x004310CC
 // 0x004310B8 (deleting dtor)
 nn::pia::session::CreateMeshJob::~CreateMeshJob()
-{
-    // empty (in the original too)
-}
-
-// 0x0073386C slot 0x14
-void nn::pia::session::CreateMeshJob::Trace(unsigned long long) const
 {
     // empty (in the original too)
 }

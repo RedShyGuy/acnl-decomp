@@ -31,15 +31,15 @@ public:
     // 0x0024FA20 slot 0x04 (deleting dtor)
     // the fear is updated first (m_IsFearUpdated)
     virtual bool CanCalc() const; // 0x0024F7F4 slot 0x20
-    SvFgName GetItem() const override; // 0x007191BC slot 0x44
+    SvFgName GetItem() const; // 0x007191BC slot 0x44
     // the sound follows the position
-    void OnCalc() override; // 0x002D5F2C slot 0x50
+    void OnCalc(); // 0x002D5F2C slot 0x50
     // the parameters of the insect, then SetupInsect
-    void Setup() override; // 0x0024F8CC slot 0x58
+    void Setup(); // 0x0024F8CC slot 0x58
     // CleanupInsect, then the sound stops (when the insect was initialized)
-    void Cleanup() override; // 0x0024F95C slot 0x5C
+    void Cleanup(); // 0x0024F95C slot 0x5C
     // (the shadow lies at height 0)
-    f32 GetShadowOffset() const override; // 0x007191D0 slot 0x84
+    f32 GetShadowOffset() const; // 0x007191D0 slot 0x84
     // (only the modules override it; InsectCatcher::Catch takes no insect for which it is 1, 3 or 4; meaning unknown)
     virtual u32 vf_0x8C() = 0; // slot 0x8C
     // the insect is at the unit x, z

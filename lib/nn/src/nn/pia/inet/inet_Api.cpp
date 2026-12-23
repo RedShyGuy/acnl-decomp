@@ -1,4 +1,5 @@
 #include "nn/pia/inet/inet_Api.h"
+#include "nn/dbg/dbg_ApiUsage.h"
 #include "nn/pia/common/common_HeapManager.h"
 #include "nn/pia/common/common_PayloadSizeManager.h"
 #include "nn/pia/common/common_Result.h"
@@ -33,7 +34,7 @@ nn::Result BeginSetup()
 // 0x003E25E4 | fefates:bytes [tier B]
 nn::Result Initialize(const nn::pia::inet::Setting& setting)
 {
-    // (a debug log call was removed by the linker here)
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_PIA_INET);
     if (s_IsInitialized) {
         return common::RESULT_ALREADY_INITIALIZED;
     }

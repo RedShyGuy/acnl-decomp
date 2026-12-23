@@ -52,8 +52,8 @@ void UploadImage(const void* pOwner, ResImageData* pImage, u32 location)
         nngxlowStoreDataCache(reinterpret_cast<unsigned>(pImage->data.ToPtr()), size);
         break;
     case ResTexture::LOCATION_FCRAM_COPY: {
-        void* pCopy = nn::gx::detail::s_Allocator.m_pAllocate(0x10000, PURPOSE_TEXTURE, reinterpret_cast<GLuint>(pOwner), size);
-        if (pImage->data.ToPtr() != nullptr) {
+        void* pCopy = nn::gx::detail::s_pAllocate(0x10000, PURPOSE_TEXTURE, reinterpret_cast<GLuint>(pOwner), size);
+        if (pImage->data.ToPtr() != NULL) {
             nnnstdMemCpy(pCopy, pImage->data.ToPtr(), size);
             nngxlowStoreDataCache(reinterpret_cast<unsigned>(pCopy), size);
         }
@@ -64,8 +64,8 @@ void UploadImage(const void* pOwner, ResImageData* pImage, u32 location)
     case ResTexture::LOCATION_VRAM_A:
     case ResTexture::LOCATION_VRAM_B: {
         const u32 vramArea = area & 0x30000;
-        void* pCopy = nn::gx::detail::s_Allocator.m_pAllocate(vramArea, PURPOSE_TEXTURE, reinterpret_cast<GLuint>(pOwner), size);
-        if (pImage->data.ToPtr() != nullptr) {
+        void* pCopy = nn::gx::detail::s_pAllocate(vramArea, PURPOSE_TEXTURE, reinterpret_cast<GLuint>(pOwner), size);
+        if (pImage->data.ToPtr() != NULL) {
             g_pAddVramDmaCommand(pImage->data.ToPtr(), pCopy, size);
         }
         pImage->pLocationAddress = pCopy;
@@ -80,7 +80,7 @@ void UploadImage(const void* pOwner, ResImageData* pImage, u32 location)
 // (inline) an image uploaded once (an image that already has its copy keeps it)
 inline void SetupImage(ResTextureData* pTexture, ResImageData* pImage, u32 location)
 {
-    if (pImage->pLocationAddress != nullptr) {
+    if (pImage->pLocationAddress != NULL) {
         pImage->locationArea = 0;
         return;
     }
@@ -94,8 +94,8 @@ inline void SetupImage(ResTextureData* pTexture, ResImageData* pImage, u32 locat
 inline void CleanupImage(const void* pOwner, ResImageData* pImage)
 {
     if (pImage->locationArea != 0) {
-        nn::gx::detail::s_Allocator.m_pFree(pImage->locationArea, PURPOSE_TEXTURE, reinterpret_cast<GLuint>(pOwner), pImage->pLocationAddress);
-        pImage->pLocationAddress = nullptr;
+        nn::gx::detail::s_pFree(pImage->locationArea, PURPOSE_TEXTURE, reinterpret_cast<GLuint>(pOwner), pImage->pLocationAddress);
+        pImage->pLocationAddress = NULL;
     }
 }
 
@@ -103,7 +103,7 @@ inline void CleanupImage(const void* pOwner, ResImageData* pImage)
 void SetupImageTexture(ResTextureData* pData)
 {
     ResImageTextureData* pTexture = const_cast<ResImageTextureData*>(DynamicCastData<ResImageTextureData>(pData, ResTexture::TYPE_IMAGE));
-    if (pTexture->pLoaded != nullptr) {
+    if (pTexture->pLoaded != NULL) {
         return;
     }
     pTexture->pLoaded = pData;
@@ -114,7 +114,7 @@ void SetupImageTexture(ResTextureData* pData)
 void SetupCubeTexture(ResTextureData* pData)
 {
     ResCubeTextureData* pTexture = const_cast<ResCubeTextureData*>(DynamicCastData<ResCubeTextureData>(pData, ResTexture::TYPE_CUBE));
-    if (pTexture->pLoaded != nullptr) {
+    if (pTexture->pLoaded != NULL) {
         return;
     }
     pTexture->pLoaded = pData;
@@ -128,7 +128,7 @@ void SetupCubeTexture(ResTextureData* pData)
 void SetupShadowTexture(ResTextureData* pData)
 {
     ResShadowTextureData* pTexture = const_cast<ResShadowTextureData*>(DynamicCastData<ResShadowTextureData>(pData, ResTexture::TYPE_SHADOW));
-    if (pTexture->pLoaded != nullptr) {
+    if (pTexture->pLoaded != NULL) {
         return;
     }
     pTexture->pLoaded = pData;
@@ -167,11 +167,11 @@ void SetupProceduralTexture(ResTextureData* /*pData*/)
 void CleanupImageTexture(ResTextureData* pData)
 {
     ResImageTextureData* pTexture = const_cast<ResImageTextureData*>(DynamicCastData<ResImageTextureData>(pData, ResTexture::TYPE_IMAGE));
-    if (pTexture->pLoaded == nullptr) {
+    if (pTexture->pLoaded == NULL) {
         return;
     }
     CleanupImage(pTexture->pLoaded, pTexture->image.To<ResImageData>());
-    pTexture->pLoaded = nullptr;
+    pTexture->pLoaded = NULL;
 }
 
 // 0x004A8584 (name is ours)
@@ -179,13 +179,13 @@ void CleanupCubeTexture(ResTextureData* pData)
 {
     ResCubeTextureData* pTexture = const_cast<ResCubeTextureData*>(DynamicCastData<ResCubeTextureData>(pData, ResTexture::TYPE_CUBE));
     const void* pLoaded = pTexture->pLoaded;
-    if (pLoaded == nullptr) {
+    if (pLoaded == NULL) {
         return;
     }
     for (u8 face = 0; face < 6; ++face) {
         CleanupImage(pLoaded, pTexture->images[face].To<ResImageData>());
     }
-    pTexture->pLoaded = nullptr;
+    pTexture->pLoaded = NULL;
 }
 
 // 0x004A97B0 (name is ours)
@@ -204,11 +204,11 @@ void CleanupProceduralTexture(ResTextureData* /*pData*/)
 void CleanupShadowTexture(ResTextureData* pData)
 {
     ResShadowTextureData* pTexture = const_cast<ResShadowTextureData*>(DynamicCastData<ResShadowTextureData>(pData, ResTexture::TYPE_SHADOW));
-    if (pTexture->pLoaded == nullptr) {
+    if (pTexture->pLoaded == NULL) {
         return;
     }
     CleanupImage(pTexture->pLoaded, pTexture->image.To<ResImageData>());
-    pTexture->pLoaded = nullptr;
+    pTexture->pLoaded = NULL;
 }
 } // namespace
 
@@ -277,9 +277,9 @@ ReferenceTarget<ResTexture> GetReferenceTextureTarget(ResReferenceTexture textur
 {
     bool isFound = false;
     const void* pFound = graphicsFile.ptr()->textures.GetData(texture.ptr()->path.To<char>());
-    if (pFound != nullptr) {
+    if (pFound != NULL) {
         const void* pReference = DynamicCastData<ResTextureData>(pFound, ResTexture::TYPE_REFERENCE);
-        if (pReference != nullptr) {
+        if (pReference != NULL) {
             ReferenceTarget<ResTexture> target = GetReferenceTextureTarget(ResReferenceTexture(pReference), graphicsFile);
             if (target.isFound) {
                 texture.ptr()->target.Set(target.target.ptr());
@@ -311,15 +311,15 @@ nw::gfx::res::ResImageTexture nw::gfx::res::ResImageTexture::CreateDynamic(const
     pTexture->typeInfo = TYPE_IMAGE;
     pTexture->signature = SIGNATURE_IMAGE_TEXTURE;
     pTexture->m_Unknown0x8 = DYNAMIC_IMAGE_TEXTURE_REVISION;
-    pTexture->name.Set(nullptr);
+    pTexture->name.Set(NULL);
     pTexture->userDataCount = 0;
-    pTexture->userDataDic.Set(nullptr);
+    pTexture->userDataDic.Set(NULL);
     pTexture->height = description.height;
     pTexture->width = description.width;
     pTexture->glFormat = s_GlFormats[description.format];
     pTexture->glType = s_GlTypes[description.format];
     pTexture->mipmapLevels = description.mipmapLevels;
-    pTexture->pLoaded = nullptr;
+    pTexture->pLoaded = NULL;
     pTexture->locationFlag = description.locationFlag;
     pTexture->format = description.format;
 
@@ -361,7 +361,7 @@ nw::gfx::res::ResImageTexture nw::gfx::res::ResImageTexture::CreateDynamic(const
         pImage->data.Set(pPixels);
     } else {
         pImage->size = 0;
-        pImage->data.Set(nullptr);
+        pImage->data.Set(NULL);
     }
     pTexture->image.Set(pImage);
     return ResImageTexture(pTexture);
@@ -371,16 +371,16 @@ nw::gfx::res::ResImageTexture nw::gfx::res::ResImageTexture::CreateDynamic(const
 void nw::gfx::res::ResImageTexture::DestroyDynamic()
 {
     os::IAllocator* pAllocator = ptr()->image.To<ResImageData>()->pAllocator;
-    if (ptr() != nullptr) {
+    if (ptr() != NULL) {
         ResImageData* pImage = ptr()->image.To<ResImageData>();
-        if (pImage != nullptr) {
-            if (pImage->data.ToPtr() != nullptr) {
+        if (pImage != NULL) {
+            if (pImage->data.ToPtr() != NULL) {
                 pAllocator->Free(pImage->data.ToPtr());
             }
             pAllocator->Free(pImage);
         }
         pAllocator->Free(ptr());
-        m_pData = nullptr;
+        m_pData = NULL;
     }
 }
 

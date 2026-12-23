@@ -26,7 +26,7 @@ public:
     virtual bool InsertSocketPort(unsigned short port, nn::nex::QueuingSocket* pSocket); // 0x0039AB14 slot 0x10
     virtual void EraseSocketPort(unsigned short port); // 0x0039AAD4 slot 0x14
     virtual void SetPriority(int priority); // 0x0039A998 slot 0x18
-    virtual int GetPriority(); // 0x0072CE40 slot 0x1C
+    virtual int GetPriority() { return m_Thread.m_Priority; } // 0x0072CE40 slot 0x1C
 
     // the function of the thread
     void Run(void* pArgument); // 0x0039A9D4

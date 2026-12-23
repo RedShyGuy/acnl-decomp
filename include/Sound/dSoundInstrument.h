@@ -24,11 +24,11 @@ public:
 
     // isStopPrevious: a new note stops the note before
     void Initialize(bool isStopPrevious, SoundObjBase* obj); // 0x002E99B8
-    DECOMP_NOINLINE s16 PickNote(); // 0x002E9A0C
+    s16 PickNote(); // 0x002E9A0C
     // note: from 0 (= NOTE_MIN)
     void PlayNoteAt(u32 soundId, s16 note); // 0x002E9D94
     void Update(); // 0x002E9DC4
-    DECOMP_NOINLINE void PlayNote(u32 soundId, s16 note); // 0x002E9E44
+    void PlayNote(u32 soundId, s16 note); // 0x002E9E44
     void Unregister(); // 0x002E9F20
     // the note played, from 0 (= NOTE_MIN)
     u8 Play(u32 soundId); // 0x002E9F54

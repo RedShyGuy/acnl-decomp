@@ -106,22 +106,22 @@ ASSERT_SIZE(PlayerCapBankKeyword, 0x14);
 struct PlayerHeadBankKeyword
 {
     // (copies for the arrays of the bank)
-    DECOMP_EMIT_COPY PlayerHeadBankKeyword() // 0x0032AA5C
+    PlayerHeadBankKeyword() // 0x0032AA5C
         : hairStyle(34), hairColor(-1), eyeColor(-1), item(SvFgName::s_Empty), m_IsFaceB(false)
     {
     }
     // (copy, called by PlayerModel) base with item and the skin color
-    DECOMP_EMIT_COPY DECOMP_NOINLINE PlayerHeadBankKeyword(const PlayerHeadBankKeyword& base, const SvFgName& item,
+    PlayerHeadBankKeyword(const PlayerHeadBankKeyword& base, const SvFgName& item,
                                                            const ExchangeBankKeywordUnknown3& skinColor) // 0x0032A9B4
     {
         *this = base;
         this->item = item;
         m_SkinColor = skinColor;
     }
-    DECOMP_EMIT_COPY ~PlayerHeadBankKeyword() {} // 0x0032AAA4
+    ~PlayerHeadBankKeyword() {} // 0x0032AAA4
 
     // (copy, called by PlayerModel) the values of the player
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void Set(u8 hairStyle, s32 hairColor, s32 eyeColor, const SvFgName& item,
+    void Set(u8 hairStyle, s32 hairColor, s32 eyeColor, const SvFgName& item,
                                               bool isFaceB) // 0x0032A908
     {
         this->hairStyle = hairStyle;
@@ -131,7 +131,7 @@ struct PlayerHeadBankKeyword
         this->item = item;
     }
     // (copy, called by the exchange of the heads)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsSame(const PlayerHeadBankKeyword& other) const // 0x00725B50
+    bool IsSame(const PlayerHeadBankKeyword& other) const // 0x00725B50
     {
         return hairStyle == other.hairStyle && hairColor == other.hairColor && eyeColor == other.eyeColor &&
                m_SkinColor == other.m_SkinColor && m_IsFaceB == other.m_IsFaceB && Func76BA20(&item, &other.item);

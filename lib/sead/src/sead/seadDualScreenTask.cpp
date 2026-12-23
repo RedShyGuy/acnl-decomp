@@ -6,22 +6,22 @@
 namespace sead {
 // (out of line: the derived constructors call it)
 // 0x001259E4 (name is ours)
-DECOMP_NOINLINE sead::DualScreenTask::DualScreenTask(const TaskConstructArg& arg, const char* name)
-    : TaskBase(arg, name), mCalcNode(nullptr), mDrawTopNode(nullptr), mDrawBtmNode(nullptr)
+sead::DualScreenTask::DualScreenTask(const TaskConstructArg& arg, const char* name)
+    : TaskBase(arg, name), mCalcNode(NULL), mDrawTopNode(NULL), mDrawBtmNode(NULL)
 {
     mCalcNode.pause(true);
     mDrawTopNode.pause(true);
     mDrawBtmNode.pause(true);
     mCalcNode.bind(this, &DualScreenTask::calc);
-    if (name != nullptr) {
+    if (name != NULL) {
         mCalcNode.mINamableName = name;
     }
     mDrawTopNode.bind(this, &DualScreenTask::drawTop);
-    if (name != nullptr) {
+    if (name != NULL) {
         mDrawTopNode.mINamableName = name;
     }
     mDrawBtmNode.bind(this, &DualScreenTask::drawBtm);
-    if (name != nullptr) {
+    if (name != NULL) {
         mDrawBtmNode.mINamableName = name;
     }
 }
@@ -49,9 +49,9 @@ void sead::DualScreenTask::attachCalcImpl()
 {
     CriticalSection* criticalSection = &getMethodTreeMgr()->mCriticalSection;
     criticalSection->lock();
-    TaskBase* parentTask = parent() != nullptr ? parent()->val() : nullptr;
+    TaskBase* parentTask = parent() != NULL ? parent()->val() : NULL;
     if (mTag != TAG_SYSTEM) {
-        if (parentTask != nullptr) {
+        if (parentTask != NULL) {
             parentTask->getMethodTreeNode(DualScreenMethodTreeMgr::METHOD_APP_CALC)->pushBackChild(&mCalcNode);
         } else {
             attachMethodWithCheck(DualScreenMethodTreeMgr::METHOD_APP_CALC, &mCalcNode);
@@ -67,9 +67,9 @@ void sead::DualScreenTask::attachDrawImpl()
 {
     CriticalSection* criticalSection = &getMethodTreeMgr()->mCriticalSection;
     criticalSection->lock();
-    TaskBase* parentTask = parent() != nullptr ? parent()->val() : nullptr;
+    TaskBase* parentTask = parent() != NULL ? parent()->val() : NULL;
     if (mTag != TAG_SYSTEM) {
-        if (parentTask != nullptr) {
+        if (parentTask != NULL) {
             parentTask->getMethodTreeNode(DualScreenMethodTreeMgr::METHOD_TOP_APP_DRAW)->pushFrontChild(&mDrawTopNode);
             parentTask->getMethodTreeNode(DualScreenMethodTreeMgr::METHOD_BTM_APP_DRAW)->pushFrontChild(&mDrawBtmNode);
         } else {
@@ -121,7 +121,7 @@ sead::MethodTreeNode* sead::DualScreenTask::getMethodTreeNode(s32 methodType)
     case DualScreenMethodTreeMgr::METHOD_BTM_APP_DRAW_FINAL:
         return &mDrawBtmNode;
     default:
-        return nullptr;
+        return NULL;
     }
 }
 

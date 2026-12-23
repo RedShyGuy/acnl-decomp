@@ -46,19 +46,19 @@ public:
                     return GetReferedPointer(pTable, pReferences[i]);
                 }
             }
-            return nullptr;
+            return NULL;
         }
         case TYPE_INDEX_REFERENCE_TABLE: {
             const u8 min = pTable[0];
             const u8 max = pTable[1];
             if (value < min || value > max) {
-                return nullptr;
+                return NULL;
             }
             const BinaryReference* pReferences = reinterpret_cast<const BinaryReference*>(pTable + sizeof(u32));
             return GetReferedPointer(pTable, pReferences[value - min]);
         }
         default:
-            return nullptr;
+            return NULL;
         }
     }
 };

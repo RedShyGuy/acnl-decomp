@@ -10,7 +10,7 @@ void nw::gfx::res::ResTextureSampler::SetTextureMipmapCommand()
     const ResTextureData* pTexture = pOwner->texture.To<ResTextureData>();
     const u32 minFilter = m_pData->minFilter & 0xFF;
     u32 maxLevel = 0;
-    if (pTexture != nullptr && minFilter != ResTextureSamplerData::MIN_FILTER_LINEAR && minFilter != ResTextureSamplerData::MIN_FILTER_NEAREST) {
+    if (pTexture != NULL && minFilter != ResTextureSamplerData::MIN_FILTER_LINEAR && minFilter != ResTextureSamplerData::MIN_FILTER_NEAREST) {
         maxLevel = static_cast<const ResPixelBasedTextureData*>(internal::DereferenceTexture(pTexture))->mipmapLevels - 1;
     }
     u32& lod = pOwner->commands[ResPixelBasedTextureMapperData::COMMAND_LOD];

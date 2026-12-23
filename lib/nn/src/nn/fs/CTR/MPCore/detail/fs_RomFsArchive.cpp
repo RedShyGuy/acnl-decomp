@@ -46,7 +46,7 @@ nn::Result nn::fs::CTR::MPCore::detail::RomFsArchive::OpenDirectory(nn::fs::CTR:
 {
     FileTable::FindPosition find;
     nn::Result result = mTable.FindOpen(&find, GetWidePath(path));
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     Directory* opened = new (mDirectoryHeap.Allocate()) Directory(this, find, mPriority);
@@ -95,7 +95,7 @@ nn::Result nn::fs::CTR::MPCore::detail::RomFsArchive::GetPriority(s32* priority)
 nn::Result nn::fs::CTR::MPCore::detail::RomFsArchive::SetPriority(s32 priority)
 {
     nn::Result result = PrepareFile(priority);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     mPriority = priority;
@@ -127,18 +127,6 @@ nn::Result nn::fs::CTR::MPCore::detail::RomFsArchive::OpenFile(nn::fs::CTR::MPCo
         *file = 0;
     }
     return result;
-}
-
-// 0x003479BC slot 0x34
-// 0x00347934 slot 0x38 (deleting dtor)
-nn::fs::CTR::MPCore::detail::RomFsArchive::~RomFsArchive()
-{
-    mFile = 0;
-    for (s32 i = 0; i < PRIORITY_GROUP_COUNT; i++) {
-        if (mFiles[i] != 0) {
-            mFiles[i]->Close();
-        }
-    }
 }
 
 // 0x00348C24 slot 0x2C

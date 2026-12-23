@@ -5,17 +5,10 @@
 #include "nn/nex/nex_ProtocolRequestBrokerInterface.h"
 #include "nn/nex/nex_Scheduler.h"
 #include "nn/nex/nex_SecurityContextManager.h"
-#include <cwchar>
+#include <wchar.h>
 
 namespace nn {
 namespace nex {
-namespace {
-// the end points of these principals (and those without the function) get trusted messages
-const u32 SPECIAL_PRINCIPAL_FIRST = 110;
-const u32 SPECIAL_PRINCIPAL_COUNT = 10;
-const u32 FUNCTION_UNKNOWN_08000000 = 0x08000000;
-} // namespace
-
 // 0x00374230 | mk7dlp:callseq-callee [tier A]
 void nn::nex::ServerProtocol::SetCallError(nn::nex::qResult result)
 {
@@ -27,7 +20,7 @@ void nn::nex::ServerProtocol::SetCallError(nn::nex::qResult result)
 // 0x00374264 | fefates:callseq [tier C]
 void nn::nex::ServerProtocol::DispatchCallRequest(unsigned int callId, nn::nex::Message* pRequest, nn::nex::Message* pResponse, bool* pIsHandled, int* pAttemptCount, nn::nex::EndPoint* pEndPoint)
 {
-    if (pEndPoint != nullptr) {
+    if (pEndPoint != NULL) {
         u32 address = pEndPoint->m_URL.GetInetAddress()->GetAddress();
         if (address == 0) {
             address = SecurityContextManager::GetInstance()->GetCurrentAddress();
@@ -53,7 +46,7 @@ void nn::nex::ServerProtocol::DispatchCallRequest(unsigned int callId, nn::nex::
             DispatchProtocolMessage(pRequest, pResponse, pIsHandled, pEndPoint);
         }
     } else {
-        ScopedCS lock(Scheduler::GetInstanceInline()->m_Lock);
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
         if (UseAttemptCountMethod()) {
             DispatchProtocolMessageWithAttemptCount(callId, pRequest, pResponse, pIsHandled, pAttemptCount, pEndPoint);
         } else {
@@ -61,7 +54,7 @@ void nn::nex::ServerProtocol::DispatchCallRequest(unsigned int callId, nn::nex::
         }
     }
     if (!m_IsEndPointKept) {
-        m_pEndPoint = nullptr;
+        m_pEndPoint = NULL;
         m_PrincipalId = 0;
         m_ConnectionId = 0;
     }
@@ -99,24 +92,6 @@ nn::nex::ServerProtocol::ServerProtocol(unsigned int flags) : Protocol(flags)
 nn::nex::ServerProtocol::~ServerProtocol()
 {
     // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
-// 0x0072B348
-nn::nex::Protocol::_Type nn::nex::ServerProtocol::GetProtocolType() const
-{
-    return TYPE_SERVER;
-}
-
-// 0x0072B350
-const wchar_t* nn::nex::ServerProtocol::GetType() const
-{
-    return L"ServerProtocol";
-}
-
-// 0x0072B378
-bool nn::nex::ServerProtocol::IsAKindOf(const wchar_t* pType) const
-{
-    return wcscmp(L"ServerProtocol", pType) == 0 || wcscmp(L"Protocol", pType) == 0 || wcscmp(L"SystemComponent", pType) == 0;
 }
 
 } // namespace nex

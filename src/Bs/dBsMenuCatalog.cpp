@@ -139,7 +139,7 @@ const BsMenuCatalog::Info BsMenuCatalog::s_StateInfos[15] = {
 };
 
 // (inline) whether the selected item can be ordered
-DECOMP_ALWAYS_INLINE bool BsMenuCatalog::CanOrder()
+inline bool BsMenuCatalog::CanOrder()
 {
     if (m_pList->GetSelectedId() == -1) {
         return false;

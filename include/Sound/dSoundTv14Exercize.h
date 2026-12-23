@@ -14,8 +14,8 @@ public:
     // 0x002D3D74
     // 0x002D3D64 (deleting dtor)
     virtual ~SoundTv14Exercize();
-    virtual void Start() override; // 0x002D3AF0 slot 0x08
-    virtual void UpdateProgram(s32 frame) override; // 0x002D3C50 slot 0x10
+    virtual void Start(); // 0x002D3AF0 slot 0x08
+    virtual void UpdateProgram(s32 frame); // 0x002D3C50 slot 0x10
     // the music of the part on a handle; the other handle fades out
     void SetPart(u8 part, u32 index, u32 soundId); // 0x002D3B64
 

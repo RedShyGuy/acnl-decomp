@@ -31,7 +31,7 @@ bool nw::gfx::SceneNode::AttachChild(SceneNode* pChild)
     if (IsCircularReference(pChild)) {
         return false;
     }
-    if (pChild->m_pParent != nullptr) {
+    if (pChild->m_pParent != NULL) {
         return false;
     }
     return m_Children.push_back(pChild);
@@ -41,12 +41,12 @@ bool nw::gfx::SceneNode::AttachChild(SceneNode* pChild)
 void nw::gfx::SceneNode::UpdateFrame()
 {
     AnimBinding* pAnimBinding = m_AnimBinding.Get();
-    if (pAnimBinding == nullptr) {
+    if (pAnimBinding == NULL) {
         return;
     }
     for (int i = 0; i < pAnimBinding->m_AnimObjects.size(); ++i) {
         AnimObject* pAnimObject = pAnimBinding->m_AnimObjects[i];
-        if (pAnimObject != nullptr) {
+        if (pAnimObject != NULL) {
             pAnimObject->UpdateFrame();
         }
     }
@@ -59,7 +59,7 @@ u32 nw::gfx::SceneNode::CreateChildren(os::IAllocator* pAllocator)
     if (m_Description.isFixedSizeMemory) {
         if (m_Description.maxChildren != 0) {
             void* pBuffer = pAllocator->Alloc(m_Description.maxChildren * sizeof(SceneNode*), 32);
-            if (pBuffer == nullptr) {
+            if (pBuffer == NULL) {
                 result |= RESULT_FAILURE_MASK;
             }
             if (!(result & RESULT_FAILURE_MASK)) {
@@ -67,7 +67,7 @@ u32 nw::gfx::SceneNode::CreateChildren(os::IAllocator* pAllocator)
                 m_Children = children;
             }
         } else {
-            ChildList children(nullptr, 0);
+            ChildList children(NULL, 0);
             m_Children = children;
         }
     } else {
@@ -83,7 +83,7 @@ u32 nw::gfx::SceneNode::CreateCallbacks(os::IAllocator* pAllocator)
     u32 result = RESULT_SUCCESS;
     NodeCallbackList<SceneNode>* pCallbacks =
         NodeCallbackList<SceneNode>::Create(pAllocator, m_Description.isFixedSizeMemory, m_Description.maxCallbacks);
-    if (pCallbacks == nullptr) {
+    if (pCallbacks == NULL) {
         result |= RESULT_FAILURE_MASK;
     }
     m_pCallbacks = pCallbacks;
@@ -108,7 +108,7 @@ u32 nw::gfx::SceneNode::CreateAnimBinding(os::IAllocator* pAllocator)
     for (int i = 0; i < groupCount; ++i) {
         if (m_ResSceneObject.GetAnimGroup(i).GetMemberCount() > 0) {
             AnimBinding* pAnimBinding = AnimBinding::Create(groupCount, m_Description.maxAnimObjectsPerGroup, pAllocator);
-            if (pAnimBinding == nullptr) {
+            if (pAnimBinding == NULL) {
                 result |= RESULT_FAILURE_MASK;
             }
             if (result & RESULT_FAILURE_MASK) {
@@ -125,7 +125,7 @@ u32 nw::gfx::SceneNode::CreateAnimBinding(os::IAllocator* pAllocator)
 void nw::gfx::SceneNode::InheritTraversalResults()
 {
     u32 results = m_TraversalResults;
-    if ((m_pParent == nullptr || (m_pParent->m_TraversalResults & TRAVERSAL_VISIBLE)) && m_IsBranchVisible) {
+    if ((m_pParent == NULL || (m_pParent->m_TraversalResults & TRAVERSAL_VISIBLE)) && m_IsBranchVisible) {
         results |= TRAVERSAL_VISIBLE;
     } else {
         results &= ~TRAVERSAL_VISIBLE;
@@ -148,9 +148,9 @@ nw::gfx::SceneNode* nw::gfx::SceneNode::Create(SceneNode* pParent, res::ResScene
                                                os::IAllocator* pAllocator)
 {
     void* pMemory = pAllocator->Alloc(sizeof(SceneNode), 4);
-    SceneNode* pNode = pMemory != nullptr ? new (pMemory) SceneNode(pAllocator, resObject, description) : nullptr;
+    SceneNode* pNode = pMemory != NULL ? new (pMemory) SceneNode(pAllocator, resObject, description) : NULL;
     pNode->Initialize(pAllocator);
-    if (pParent != nullptr) {
+    if (pParent != NULL) {
         pParent->AttachChild(pNode);
     }
     return pNode;
@@ -160,12 +160,12 @@ nw::gfx::SceneNode* nw::gfx::SceneNode::Create(SceneNode* pParent, res::ResScene
 // 0x004B47F0 (deleting dtor)
 nw::gfx::SceneNode::~SceneNode()
 {
-    if (m_pParent != nullptr && m_pParent->m_Children.erase(this)) {
-        m_pParent = nullptr;
+    if (m_pParent != NULL && m_pParent->m_Children.erase(this)) {
+        m_pParent = NULL;
     }
-    if (m_pCallbacks != nullptr) {
+    if (m_pCallbacks != NULL) {
         m_pCallbacks->Destroy();
-        m_pCallbacks = nullptr;
+        m_pCallbacks = NULL;
     }
 }
 

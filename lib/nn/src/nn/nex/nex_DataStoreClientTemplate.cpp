@@ -12,14 +12,11 @@
 #include "nn/nex/nex_JobDataStoreUpdateObject.h"
 #include "nn/nex/nex_ProtocolCallContext.h"
 #include "nn/nex/nex_Scheduler.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
 namespace {
-// the results (the names are ours)
-const int RESULT_SUCCESS = qResult::SUCCESS;
-const int RESULT_FAILURE = qResult::FAILURE;
-const int RESULT_CALL_FAILED = static_cast<int>(0x8001000D);
 // the defaults of the HTTP requests of the jobs
 const u32 DEFAULT_THREAD_PRIORITY = 16;
 const u32 DEFAULT_MIN_BYTES_PER_SECOND = 167;
@@ -27,12 +24,6 @@ const u32 DEFAULT_MIN_TIMEOUT = 60000;
 const u32 DEFAULT_CHUNK_SIZE = 0x4000;
 const u32 DEFAULT_HTTP_BUFFER_SIZE = 0x8000;
 
-// (inline) the scheduler runs the job
-inline void QueueJob(Job* pJob)
-{
-    Core* pCore = Core::GetInstance();
-    (pCore != nullptr ? pCore->m_pScheduler : nullptr)->Queue(pJob, false);
-}
 } // namespace
 
 template <typename T>
@@ -59,12 +50,12 @@ bool nn::nex::DataStoreClientTemplate<T>::SetCallOwner(nn::nex::ProtocolCallCont
     if (!this->UsesConnection()) {
         return true;
     }
-    Credentials* pCredentials = pContext->m_pCredentials != nullptr ? pContext->m_pCredentials : this->m_pDefaultCredentials;
-    if (pCredentials == nullptr) {
+    Credentials* pCredentials = pContext->m_pCredentials != NULL ? pContext->m_pCredentials : this->m_pDefaultCredentials;
+    if (pCredentials == NULL) {
         return false;
     }
     EndPoint* pConnection = pCredentials->GetConnection(T::PROTOCOL_ID);
-    if (pConnection == nullptr) {
+    if (pConnection == NULL) {
         return false;
     }
     pContext->SetOwner(pConnection, pConnection->m_ConnectionId);
@@ -86,9 +77,9 @@ bool nn::nex::DataStoreClientTemplate<T>::GetObjectImpl(nn::nex::ProtocolCallCon
     }
     JobDataStoreGetObject<Traits>* pJob = new JobDataStoreGetObject<Traits>();
     qResult result = pJob->Initialize(pContext->m_Id, this, param, m_ThreadPriority, m_UsesHttps, m_HttpBufferSize, m_MinBytesPerSecond, m_MinTimeout, pListener,
-                                      m_ChunkSize, pBuffer, bufferSize, getsMeta, pSize, nullptr);
+                                      m_ChunkSize, pBuffer, bufferSize, getsMeta, pSize, NULL);
     if (result) {
-        QueueJob(pJob);
+        Scheduler::GetInstance()->Queue(pJob, false);
         return true;
     }
     pJob->ReleaseRef();
@@ -111,7 +102,7 @@ bool nn::nex::DataStoreClientTemplate<T>::GetObjectImpl(nn::nex::ProtocolCallCon
     qResult result = pJob->Initialize(pContext->m_Id, this, param, m_ThreadPriority, m_UsesHttps, m_HttpBufferSize, m_MinBytesPerSecond, m_MinTimeout, pListener,
                                       m_ChunkSize, pBuffer, bufferSize, false, pSize, &reqGetInfo);
     if (result) {
-        QueueJob(pJob);
+        Scheduler::GetInstance()->Queue(pJob, false);
         return true;
     }
     pJob->ReleaseRef();
@@ -135,7 +126,7 @@ bool nn::nex::DataStoreClientTemplate<T>::PostObjectImpl(nn::nex::ProtocolCallCo
     qResult result = pJob->Initialize(pContext->m_Id, this, param, m_ThreadPriority, m_UsesHttps, m_HttpBufferSize, m_MinBytesPerSecond, m_MinTimeout, pDataId,
                                       pListener, m_ChunkSize, pData, copiesData);
     if (result) {
-        QueueJob(pJob);
+        Scheduler::GetInstance()->Queue(pJob, false);
         return true;
     }
     pJob->ReleaseRef();
@@ -157,7 +148,7 @@ bool nn::nex::DataStoreClientTemplate<T>::UpdateObjectImpl(nn::nex::ProtocolCall
     qResult result = pJob->Initialize(pContext->m_Id, this, param, m_ThreadPriority, m_UsesHttps, m_HttpBufferSize, m_MinBytesPerSecond, m_MinTimeout, pListener,
                                       m_ChunkSize, pData, copiesData);
     if (result) {
-        QueueJob(pJob);
+        Scheduler::GetInstance()->Queue(pJob, false);
         return true;
     }
     pJob->ReleaseRef();
@@ -180,7 +171,7 @@ bool nn::nex::DataStoreClientTemplate<T>::CheckNotificationImpl(nn::nex::Protoco
     qResult result = pJob->Initialize(pContext->m_Id, this, m_ThreadPriority, m_MinTimeout, url, pUrl, lastDataId, pLastDataId, interval, pInterval, principalId,
                                       pIsLogicServerError, getsUrl);
     if (result) {
-        QueueJob(pJob);
+        Scheduler::GetInstance()->Queue(pJob, false);
         return true;
     }
     pJob->ReleaseRef();
@@ -202,13 +193,13 @@ nn::nex::qResult nn::nex::DataStoreClientTemplate<T>::ReceiveNewArrivedObjectsIm
         return qResult(RESULT_FAILURE);
     }
     u32 principalId = this->GetPrincipalId();
-    if (pContext->m_pCredentials != nullptr) {
+    if (pContext->m_pCredentials != NULL) {
         principalId = pContext->m_pCredentials->m_PrincipalId;
     }
     JobDataStoreReceiveNewArrivedObjects<Traits>* pJob = new JobDataStoreReceiveNewArrivedObjects<Traits>();
     qResult result = pJob->Initialize(pContext->m_Id, this, this, m_ThreadPriority, m_UsesHttps, principalId, pState, listeners, pEventListener, pHasNext);
     if (result) {
-        QueueJob(pJob);
+        Scheduler::GetInstance()->Queue(pJob, false);
         return qResult(RESULT_SUCCESS);
     }
     pContext->SignalFailure(result);
@@ -230,7 +221,7 @@ bool nn::nex::DataStoreClientTemplate<T>::GetRatingImpl(nn::nex::ProtocolCallCon
     JobDataStoreGetRating* pJob = new JobDataStoreGetRating();
     qResult result = pJob->Initialize(pContext->m_Id, this, dataId, pRatings, accessPassword);
     if (result) {
-        QueueJob(pJob);
+        Scheduler::GetInstance()->Queue(pJob, false);
         return true;
     }
     pContext->SignalFailure(result);
@@ -253,7 +244,7 @@ bool nn::nex::DataStoreClientTemplate<T>::GetRatingsImpl(nn::nex::ProtocolCallCo
     JobDataStoreGetRating* pJob = new JobDataStoreGetRating();
     qResult result = pJob->Initialize(pContext->m_Id, this, dataIds, pRatings, pResults);
     if (result) {
-        QueueJob(pJob);
+        Scheduler::GetInstance()->Queue(pJob, false);
         return true;
     }
     pContext->SignalFailure(result);
@@ -279,48 +270,48 @@ bool nn::nex::DataStoreClientTemplate<T>::GetRatings(nn::nex::ProtocolCallContex
 template <typename T>
 bool nn::nex::DataStoreClientTemplate<T>::GetObject(nn::nex::ProtocolCallContext* pContext, const nn::nex::DataStorePrepareGetParam& param, ListenerV1* pListener)
 {
-    return GetObjectImpl<DataStoreApiVersionTraitsV1>(pContext, param, pListener, nullptr, 0, false, nullptr);
+    return GetObjectImpl<DataStoreApiVersionTraitsV1>(pContext, param, pListener, NULL, 0, false, NULL);
 }
 
 template <typename T>
 bool nn::nex::DataStoreClientTemplate<T>::GetObjectOrMetaBinary(nn::nex::ProtocolCallContext* pContext, const nn::nex::DataStorePrepareGetParam& param,
                                                                 ListenerV1* pListener)
 {
-    return GetObjectImpl<DataStoreApiVersionTraitsV1>(pContext, param, pListener, nullptr, 0, true, nullptr);
+    return GetObjectImpl<DataStoreApiVersionTraitsV1>(pContext, param, pListener, NULL, 0, true, NULL);
 }
 
 template <typename T>
 bool nn::nex::DataStoreClientTemplate<T>::GetObject(nn::nex::ProtocolCallContext* pContext, const nn::nex::DataStorePrepareGetParamV1& param, ListenerV0* pListener)
 {
-    return GetObjectImpl<DataStoreApiVersionTraitsV0>(pContext, param, pListener, nullptr, 0, false, nullptr);
+    return GetObjectImpl<DataStoreApiVersionTraitsV0>(pContext, param, pListener, NULL, 0, false, NULL);
 }
 
 template <typename T>
 bool nn::nex::DataStoreClientTemplate<T>::GetObject(nn::nex::ProtocolCallContext* pContext, const nn::nex::DataStorePrepareGetParam& param, unsigned char* pBuffer,
                                                     unsigned int bufferSize, unsigned int* pSize)
 {
-    return GetObjectImpl<DataStoreApiVersionTraitsV1>(pContext, param, nullptr, pBuffer, bufferSize, false, pSize);
+    return GetObjectImpl<DataStoreApiVersionTraitsV1>(pContext, param, NULL, pBuffer, bufferSize, false, pSize);
 }
 
 template <typename T>
 bool nn::nex::DataStoreClientTemplate<T>::PostObject(nn::nex::ProtocolCallContext* pContext, const nn::nex::DataStorePreparePostParam& param,
                                                      unsigned long long* pDataId, nn::nex::DataStorePostObjectEventListener* pListener)
 {
-    return PostObjectImpl<DataStoreApiVersionTraitsV1>(pContext, param, pDataId, pListener, nullptr, false);
+    return PostObjectImpl<DataStoreApiVersionTraitsV1>(pContext, param, pDataId, pListener, NULL, false);
 }
 
 template <typename T>
 bool nn::nex::DataStoreClientTemplate<T>::PostObject(nn::nex::ProtocolCallContext* pContext, const nn::nex::DataStorePreparePostParamV1& param, unsigned int* pDataId,
                                                      nn::nex::DataStorePostObjectEventListener* pListener)
 {
-    return PostObjectImpl<DataStoreApiVersionTraitsV0>(pContext, param, pDataId, pListener, nullptr, false);
+    return PostObjectImpl<DataStoreApiVersionTraitsV0>(pContext, param, pDataId, pListener, NULL, false);
 }
 
 template <typename T>
 bool nn::nex::DataStoreClientTemplate<T>::PostObject(nn::nex::ProtocolCallContext* pContext, const nn::nex::DataStorePreparePostParam& param,
                                                      unsigned long long* pDataId, const unsigned char* pData, bool copiesData)
 {
-    return PostObjectImpl<DataStoreApiVersionTraitsV1>(pContext, param, pDataId, nullptr, pData, copiesData);
+    return PostObjectImpl<DataStoreApiVersionTraitsV1>(pContext, param, pDataId, NULL, pData, copiesData);
 }
 
 template <typename T>
@@ -358,14 +349,14 @@ template <typename T>
 bool nn::nex::DataStoreClientTemplate<T>::UpdateObject(nn::nex::ProtocolCallContext* pContext, const nn::nex::DataStorePrepareUpdateParam& param,
                                                        nn::nex::DataStorePostObjectEventListener* pListener)
 {
-    return UpdateObjectImpl(pContext, param, pListener, nullptr, false);
+    return UpdateObjectImpl(pContext, param, pListener, NULL, false);
 }
 
 template <typename T>
 bool nn::nex::DataStoreClientTemplate<T>::UpdateObject(nn::nex::ProtocolCallContext* pContext, const nn::nex::DataStorePrepareUpdateParam& param,
                                                        const unsigned char* pData, bool copiesData)
 {
-    return UpdateObjectImpl(pContext, param, nullptr, pData, copiesData);
+    return UpdateObjectImpl(pContext, param, NULL, pData, copiesData);
 }
 
 template <typename T>
@@ -389,13 +380,13 @@ nn::nex::qResult nn::nex::DataStoreClientTemplate<T>::CheckNewArrivedObjects(
         return qResult(RESULT_FAILURE);
     }
     u32 principalId = this->GetPrincipalId();
-    if (pContext->m_pCredentials != nullptr) {
+    if (pContext->m_pCredentials != NULL) {
         principalId = pContext->m_pCredentials->m_PrincipalId;
     }
     JobDataStoreReceiveNewArrivedObjects<DataStoreApiVersionTraitsV1>* pJob = new JobDataStoreReceiveNewArrivedObjects<DataStoreApiVersionTraitsV1>();
     qResult result = pJob->Initialize(pContext->m_Id, this, m_ThreadPriority, principalId, pState, pEventListener, pHasNewObjects);
     if (result) {
-        QueueJob(pJob);
+        Scheduler::GetInstance()->Queue(pJob, false);
         return qResult(RESULT_SUCCESS);
     }
     pContext->SignalFailure(result);
@@ -444,14 +435,14 @@ bool nn::nex::DataStoreClientTemplate<T>::GetRatingWithLogDirect(nn::nex::Protoc
 template <typename T>
 bool nn::nex::DataStoreClientTemplate<T>::GetObject(nn::nex::ProtocolCallContext* pContext, const nn::nex::DataStoreReqGetInfo& reqGetInfo, ListenerV1* pListener)
 {
-    return GetObjectImpl(pContext, reqGetInfo, pListener, nullptr, 0, nullptr);
+    return GetObjectImpl(pContext, reqGetInfo, pListener, NULL, 0, NULL);
 }
 
 template <typename T>
 bool nn::nex::DataStoreClientTemplate<T>::GetObject(nn::nex::ProtocolCallContext* pContext, const nn::nex::DataStoreReqGetInfo& reqGetInfo, unsigned char* pBuffer,
                                                     unsigned int bufferSize, unsigned int* pSize)
 {
-    return GetObjectImpl(pContext, reqGetInfo, nullptr, pBuffer, bufferSize, pSize);
+    return GetObjectImpl(pContext, reqGetInfo, NULL, pBuffer, bufferSize, pSize);
 }
 
 typedef DataStoreClientTemplate<DataStoreLogicServerClient> DataStoreClient;

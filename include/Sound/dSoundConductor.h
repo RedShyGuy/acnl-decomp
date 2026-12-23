@@ -32,13 +32,13 @@ public:
     // 0x0027693C
     // 0x002768FC (deleting dtor)
     virtual ~SoundConductor();
-    virtual f32 GetTempo() override; // 0x00719AC8 slot 0x08
-    virtual s16 GetBeat() override; // 0x00719AC0 slot 0x0C
-    virtual s32 GetTicksPerBeat() override; // 0x00719A60 slot 0x10
-    virtual s32 GetFramesPerBeat() override; // 0x00719A68 slot 0x14
-    virtual s16 GetTickInBeat() override; // 0x0027645C slot 0x18
-    virtual s32 GetFramesToBeat() override; // 0x00719AB8 slot 0x1C
-    virtual u32 GetRandom() override; // 0x007247D0 slot 0x20
+    virtual f32 GetTempo(); // 0x00719AC8 slot 0x08
+    virtual s16 GetBeat(); // 0x00719AC0 slot 0x0C
+    virtual s32 GetTicksPerBeat(); // 0x00719A60 slot 0x10
+    virtual s32 GetFramesPerBeat(); // 0x00719A68 slot 0x14
+    virtual s16 GetTickInBeat(); // 0x0027645C slot 0x18
+    virtual s32 GetFramesToBeat(); // 0x00719AB8 slot 0x1C
+    virtual u32 GetRandom(); // 0x007247D0 slot 0x20
 
     static void SequenceCallback(u16 procId, nw::snd::SequenceUserprocCallbackParam* param, void* arg); // 0x002761B0
 

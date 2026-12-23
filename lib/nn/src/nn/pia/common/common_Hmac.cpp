@@ -14,8 +14,8 @@ const u32 OUTER_PAD = 0x5C5C5C5C;
 // 0x00428BE0 | fefates:bytes [tier B]
 void nn::pia::common::Hmac::Initialize(nn::pia::common::HashContextBase* pHashContext, const void* pKey, unsigned int keySize)
 {
-    if (pHashContext == nullptr || keySize == 0) {
-        m_pHashContext = nullptr;
+    if (pHashContext == NULL || keySize == 0) {
+        m_pHashContext = NULL;
         return;
     }
     m_pHashContext = pHashContext;
@@ -41,7 +41,7 @@ void nn::pia::common::Hmac::Initialize(nn::pia::common::HashContextBase* pHashCo
 // 0x00428CD4 | fefates:bytes [tier B]
 void nn::pia::common::Hmac::Calc(void* pOutput, const void* pData, unsigned int size)
 {
-    if (m_pHashContext == nullptr) {
+    if (m_pHashContext == NULL) {
         return;
     }
     u8 innerHash[MAX_HASH_SIZE];
@@ -56,7 +56,7 @@ void nn::pia::common::Hmac::Calc(void* pOutput, const void* pData, unsigned int 
 }
 
 // 0x00428DB8 | fefates:callgraph [tier C]
-nn::pia::common::Hmac::Hmac() : m_pHashContext(nullptr)
+nn::pia::common::Hmac::Hmac() : m_pHashContext(NULL)
 {
 }
 

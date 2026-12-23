@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
 
@@ -26,10 +27,10 @@ public:
     u32* MakeCommand(u32* command) const
     {
         *command++ = (m_IsEnable ? 5 : 0) | ((m_IsZFlip ? 1 : 0) << 16);
-        *command++ = detail::CommandHeader(REG_TEXENV_UPDATE_BUFFER, 0x5);
+        *command++ = PICA_COMMAND_HEADER_MASK(REG_TEXENV_UPDATE_BUFFER, 0x5);
         // (ARMCC reads the three bytes with one unaligned word load)
         *command++ = m_ColorR | (m_ColorG << 8) | (m_ColorB << 16);
-        *command++ = detail::CommandHeader(REG_FOG_COLOR);
+        *command++ = PICA_COMMAND_HEADER(REG_FOG_COLOR);
         if (m_IsEnable) {
             memcpy(command, m_LutCommands, sizeof(m_LutCommands));
             command += LUT_COMMAND_COUNT;

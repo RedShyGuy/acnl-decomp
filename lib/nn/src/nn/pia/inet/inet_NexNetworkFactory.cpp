@@ -235,66 +235,6 @@ nn::pia::inet::NexNetworkFactory::~NexNetworkFactory()
     // empty (in the original too)
 }
 
-// 0x0072F104
-u32 nn::pia::inet::NexNetworkFactory::GetPacketHeaderSize()
-{
-    return 28;
-}
-
-// 0x0072F10C
-bool nn::pia::inet::NexNetworkFactory::vf_0x9C()
-{
-    return true;
-}
-
-// 0x0072F114
-bool nn::pia::inet::NexNetworkFactory::vf_0xA0()
-{
-    return true;
-}
-
-// 0x0072F11C
-bool nn::pia::inet::NexNetworkFactory::IsSignatureNecessary()
-{
-    return true;
-}
-
-// 0x0072F124
-u8 nn::pia::inet::NexNetworkFactory::GetHostMigrationMode()
-{
-    return 2;
-}
-
-// 0x0072F12C
-bool nn::pia::inet::NexNetworkFactory::IsJointSessionSupported()
-{
-    return true;
-}
-
-// 0x0072F134
-bool nn::pia::inet::NexNetworkFactory::vf_0x40()
-{
-    return true;
-}
-
-// 0x0072F13C
-bool nn::pia::inet::NexNetworkFactory::IsRelayRouteSupported()
-{
-    return true;
-}
-
-// 0x0072F144
-u32 nn::pia::inet::NexNetworkFactory::GetSessionInfoNumMax()
-{
-    return 100;
-}
-
-// 0x0072F14C
-u32 nn::pia::inet::NexNetworkFactory::GetStringBufferLength()
-{
-    return 17;
-}
-
 } // namespace inet
 } // namespace pia
 } // namespace nn

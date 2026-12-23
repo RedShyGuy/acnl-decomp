@@ -14,7 +14,7 @@ const u16 INPUT_STREAM_CHECK_INTERVAL_MSEC = 100;
 // 0x00419F20
 nn::pia::common::ExecuteResult nn::pia::local::LocalReceiveFromJob::ReceiveFrom()
 {
-    LocalNetwork::s_pInstance->m_pNetworkManager->ReceiveFrom(nullptr, 0, nullptr, nullptr, true);
+    LocalNetwork::s_pInstance->m_pNetworkManager->ReceiveFrom(NULL, 0, NULL, NULL, true);
     SetStep(&LocalReceiveFromJob::CheckLocalInputStream, "LocalReceiveFromJob::CheckLocalInputStream");
     return common::ExecuteResult(common::ExecuteResult::STATE_WAIT, RECEIVE_INTERVAL_MSEC);
 }
@@ -46,12 +46,6 @@ nn::pia::local::LocalReceiveFromJob::LocalReceiveFromJob()
 // 0x0041A0E0
 // 0x0041A0D0 (deleting dtor)
 nn::pia::local::LocalReceiveFromJob::~LocalReceiveFromJob()
-{
-    // empty (in the original too)
-}
-
-// 0x007311C8
-void nn::pia::local::LocalReceiveFromJob::Trace(u64) const
 {
     // empty (in the original too)
 }

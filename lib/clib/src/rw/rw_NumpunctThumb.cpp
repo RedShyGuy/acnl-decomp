@@ -19,7 +19,7 @@ __rw::__rw_numpunct_impl_data<char>::~__rw_numpunct_impl_data()
 
 // 0x0011C014 (name after the C++ standard)
 // 0x0011C008 (deleting dtor)
-DECOMP_NOINLINE DECOMP_NOIPA std::numpunct<char>::~numpunct()
+std::numpunct<char>::~numpunct()
 {
     // (only the bases are destroyed)
 }

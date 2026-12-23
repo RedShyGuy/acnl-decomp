@@ -41,7 +41,7 @@ public:
     // a piece of paper
     struct Piece
     {
-        DECOMP_EMIT_COPY Piece() // 0x002671C4
+        Piece() // 0x002671C4
             : m_SwingAngle(0), m_SwingSpeed(0), m_Quad(0)
         {
             m_Rotation[0] = 0;
@@ -70,14 +70,14 @@ public:
     BsWeatherPaper(); // 0x00267510
     virtual ~BsWeatherPaper(); // 0x00267714 slot 0x00
     // 0x002676E0 (deleting dtor)
-    oml::framework::Result Calc() override; // 0x00266CC8 slot 0x24
-    oml::framework::Result Draw() override; // 0x00266C9C slot 0x30
-    bool StartInitialize() override; // 0x002669A8 slot 0x40
-    oml::framework::Result UpdateInitialize() override; // 0x00266944 slot 0x44
-    bool EndInitialize() override; // 0x0026634C slot 0x48
-    bool StartFinalize() override; // 0x00266C94 slot 0x4C
-    oml::framework::Result UpdateFinalize() override; // 0x00266C74 slot 0x50
-    bool EndFinalize() override; // 0x00266C48 slot 0x54
+    oml::framework::Result Calc(); // 0x00266CC8 slot 0x24
+    oml::framework::Result Draw(); // 0x00266C9C slot 0x30
+    bool StartInitialize(); // 0x002669A8 slot 0x40
+    oml::framework::Result UpdateInitialize(); // 0x00266944 slot 0x44
+    bool EndInitialize(); // 0x0026634C slot 0x48
+    bool StartFinalize(); // 0x00266C94 slot 0x4C
+    oml::framework::Result UpdateFinalize(); // 0x00266C74 slot 0x50
+    bool EndFinalize(); // 0x00266C48 slot 0x54
 
     // loads the shader into s_ShaderFile (at the start of the game)
     static void LoadShader(); // 0x00266310

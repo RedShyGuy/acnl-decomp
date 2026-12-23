@@ -7,7 +7,7 @@
 // The extra data of the game (an ExtSaveData archive, mounted as "Ext:"): created on demand by the BOSS code
 // (0x6067FC, save id 0x198E). The functions map the FS results to a status (names are ours).
 namespace extsave {
-enum Status : s32 {
+enum Status {
     STATUS_OK = 0,
     STATUS_UNKNOWN_1 = 1, // FS 130-179, 280-334, 360-389 (also after a failed recreation of a broken archive)
     STATUS_UNKNOWN_2 = 2, // FS 260-279

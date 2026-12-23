@@ -51,7 +51,7 @@ class ResBone
 {
 public:
     // how the bone faces the camera (names are ours, after BillboardUpdater::Update)
-    enum BillboardMode : u8
+    enum BillboardMode
     {
         BILLBOARD_MODE_OFF = 0,
         BILLBOARD_MODE_WORLD = 1,             // z along the z axis of the camera
@@ -63,7 +63,7 @@ public:
     };
 
     // (inline)
-    explicit ResBone(const void* pData = nullptr) : m_pData(static_cast<const ResBoneData*>(pData)) {}
+    explicit ResBone(const void* pData = NULL) : m_pData(static_cast<const ResBoneData*>(pData)) {}
     const ResBoneData* ptr() const { return m_pData; }
 
 private:
@@ -74,7 +74,7 @@ private:
 struct ResSkeletonData
 {
     // how a bone inherits the scale of its parent (the three WorldMatrixUpdater::CalculateWorld*)
-    enum ScalingRule : u8
+    enum ScalingRule
     {
         SCALING_RULE_STANDARD = 0, // CalculateWorldBasic
         SCALING_RULE_MAYA = 1,     // CalculateWorldMayaSsc
@@ -99,9 +99,9 @@ class ResSkeleton
 {
 public:
     // (inline)
-    explicit ResSkeleton(const void* pData = nullptr) : m_pData(static_cast<const ResSkeletonData*>(pData)) {}
+    explicit ResSkeleton(const void* pData = NULL) : m_pData(static_cast<const ResSkeletonData*>(pData)) {}
     const ResSkeletonData* ptr() const { return m_pData; }
-    bool IsValid() const { return m_pData != nullptr; }
+    bool IsValid() const { return m_pData != NULL; }
     s32 GetBoneCount() const { return m_pData->boneCount; }
     ResBone GetBone(int index) const
     {
@@ -109,7 +109,7 @@ public:
         return ResBone(dic.GetDataByIndex(index));
     }
     // the local transform of the bone at index (the game reads it; name is ours)
-    DECOMP_EMIT_COPY const nn::math::Transform3& GetBoneTransform(int index) const // 0x0073C924 (name is ours)
+    const nn::math::Transform3& GetBoneTransform(int index) const // 0x0073C924 (name is ours)
     {
         return GetBone(index).ptr()->transform;
     }

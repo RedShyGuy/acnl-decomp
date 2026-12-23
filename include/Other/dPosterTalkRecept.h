@@ -26,10 +26,10 @@ public:
     // (empty; the copy of the original falls through into ~ObjTalkRecept)
     virtual ~PosterTalkRecept(); // 0x0023C204 slot 0x00
     // 0x002BC6A8 slot 0x04 (deleting dtor)
-    void SetupTalk() override; // 0x002BC634 slot 0x104
-    s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node) override; // 0x002BC2F0 slot 0x10C
-    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node) override; // 0x002BC440 slot 0x110
-    void OnStartTalk() override; // 0x002BC53C slot 0x11C
+    void SetupTalk(); // 0x002BC634 slot 0x104
+    s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node); // 0x002BC2F0 slot 0x10C
+    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node); // 0x002BC440 slot 0x110
+    void OnStartTalk(); // 0x002BC53C slot 0x11C
 
     // (name is ours) the index (0..3; others are ignored)
     void SetIndex(u32 index); // 0x002BC674

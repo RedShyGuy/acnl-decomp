@@ -21,13 +21,13 @@ namespace ac {
 namespace CTR {
 // a kind of access point (the type name is from the symbols; ConnectAsyncWithoutEula passes 0x40,
 // the value names are ours)
-enum ApType : u32
+enum ApType
 {
     AP_TYPE_0x40 = 0x40,
 };
 // the priority of the connection to an access point (the type name is from the symbols; the values
 // are not named: 0 makes ConnectAsyncWithoutEula take the network exclusively)
-enum InfraPriority : u8
+enum InfraPriority
 {
     INFRA_PRIORITY_0 = 0,
 };
@@ -36,7 +36,7 @@ nn::Result Initialize(); // 0x003454A4 | fefates:bytes [tier B]
 nn::Result Finalize(); // 0x00345E0C | fefates:bytes [tier B]
 bool IsConnected(); // 0x003455BC | nintendogs:bytes [tier A]
 // the session of ac:i (never opened by ACNL)
-DECOMP_NOINLINE bool IsInitializedInternal(); // 0x00345730 | nintendogs:callgraph [tier A]
+bool IsInitializedInternal(); // 0x00345730 | nintendogs:callgraph [tier A]
 
 nn::Result CreateDefaultConfig(nnacConfig* pConfig); // 0x00345718 (name is ours, after the command)
 // connects (blocking); Connect asks for the EULA first

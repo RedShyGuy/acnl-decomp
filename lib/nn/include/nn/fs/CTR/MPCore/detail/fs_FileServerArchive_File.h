@@ -20,11 +20,11 @@ public:
     virtual nn::Result TryRead(s32* readSize, s64 offset, void* buffer, size_t size); // 0x003484E0 slot 0x00 | nintendogs:bytes
     virtual nn::Result TryWrite(s32* writtenSize, s64 offset, const void* buffer, size_t size, bool flush); // 0x003485A8 slot 0x04 | nintendogs:bytes
     virtual nn::Result TryGetAvailable(s64* available, s64 offset, s64 size); // 0x00348638 slot 0x08
-    virtual nn::Result TryGetSize(s64* size) const; // 0x007269A0 slot 0x0C
+    virtual nn::Result TryGetSize(s64* size) const { return GetIpcFile().GetSize(size); } // 0x007269A0 slot 0x0C
     virtual nn::Result TrySetSize(s64 size); // 0x003483B0 slot 0x10 | fefates:bytes
     virtual nn::Result TryFlush(); // 0x00348520 slot 0x14 | nintendogs:bytes
     virtual nn::Result TrySetPriority(s32 priority); // 0x00348400 slot 0x18
-    virtual nn::Result TryGetPriority(s32* priority) const; // 0x007269E8 slot 0x1C
+    virtual nn::Result TryGetPriority(s32* priority) const { return GetIpcFile().GetPriority(priority); } // 0x007269E8 slot 0x1C
     virtual nn::Result OpenSubFile(nn::Handle* file, s64 offset, s64 size); // 0x00348420 slot 0x20
     virtual nn::Result OpenLinkHandle(nn::Handle* handle); // 0x003483E0 slot 0x24
     virtual nn::Handle GetFileHandle(); // 0x003483D8 slot 0x28

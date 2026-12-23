@@ -1,5 +1,5 @@
 #include "nn/mic/CTR/detail/mic_Mic.h"
-#include "nn/os/os_ThreadLocalRegion.h"
+#include "nn/os/os_IpcCommand.h"
 #include "nn/svc/svc_Api.h"
 
 namespace nn {
@@ -29,10 +29,6 @@ inline nn::Result Send(bit32* command)
     return nn::Result(command[1]);
 }
 
-inline void SetByte(bit32* word, u8 value)
-{
-    *reinterpret_cast<u8*>(word) = value;
-}
 } // namespace
 
 // 0x0097E8E4
@@ -42,10 +38,10 @@ nn::Handle s_Session;
 nn::Result nn::mic::CTR::detail::Mic::MapSharedMem(nn::Handle sharedMemory, size_t size)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_MAP_SHARED_MEM;
-    command[3] = sharedMemory.GetPrintableBits();
     command[1] = size;
-    command[2] = 0;
+    nn::os::detail::SetIpcCopyHandle(&command[2], sharedMemory, index);
     return Send(command);
 }
 
@@ -67,7 +63,7 @@ nn::Result nn::mic::CTR::detail::Mic::GetPGAB(u8* pGain)
     if (result.IsFailure()) {
         return result;
     }
-    *pGain = static_cast<u8>(command[2]);
+    *pGain = *reinterpret_cast<u8*>(&command[2]);
     return nn::Result(command[1]);
 }
 
@@ -92,18 +88,12 @@ nn::Result nn::mic::CTR::detail::Mic::IsSampling(bool* pIsSampling)
     return nn::Result(command[1]);
 }
 
-// 0x00140B5C | tier B
-nn::Result nn::mic::CTR::detail::Mic::SetMicBiasEntry(bool enable)
-{
-    return SetMicBias(enable);
-}
-
 // 0x00140B60 | nintendogs:bytes [tier A]
 nn::Result nn::mic::CTR::detail::Mic::SetMicBias(bool enable)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SET_POWER;
-    SetByte(&command[1], enable);
+    nn::os::detail::SetIpcParameter(&command[1], enable);
     return Send(command);
 }
 
@@ -120,11 +110,11 @@ nn::Result nn::mic::CTR::detail::Mic::StartSampling(SamplingType type, SamplingR
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_START_SAMPLING;
-    SetByte(&command[1], type);
-    SetByte(&command[2], rate);
+    nn::os::detail::SetIpcParameter(&command[1], type);
+    nn::os::detail::SetIpcParameter(&command[2], rate);
     command[3] = offset;
     command[4] = size;
-    SetByte(&command[5], loop);
+    nn::os::detail::SetIpcParameter(&command[5], loop);
     return Send(command);
 }
 
@@ -133,7 +123,7 @@ nn::Result nn::mic::CTR::detail::Mic::AdjustSampling(SamplingRate rate)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_ADJUST_SAMPLING;
-    SetByte(&command[1], rate);
+    nn::os::detail::SetIpcParameter(&command[1], rate);
     return Send(command);
 }
 
@@ -143,15 +133,8 @@ nn::Result nn::mic::CTR::detail::Mic::SetIirFilterMic(const void* pCoefficients,
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SET_IIR_FILTER;
     command[1] = size;
-    command[3] = reinterpret_cast<uptr>(pCoefficients);
-    command[2] = (size << 4) | 0xA;
+    nn::os::detail::SetIpcReadBuffer(&command[2], pCoefficients, size);
     return Send(command);
-}
-
-// 0x00354A8C | tier B
-nn::Result nn::mic::CTR::detail::Mic::SetPGABEntry(u8 gain)
-{
-    return SetPGAB(gain);
 }
 
 // 0x00354A90 | nintendogs:bytes [tier A]
@@ -159,7 +142,7 @@ nn::Result nn::mic::CTR::detail::Mic::SetPGAB(u8 gain)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SET_GAIN;
-    SetByte(&command[1], gain);
+    nn::os::detail::SetIpcParameter(&command[1], gain);
     return Send(command);
 }
 

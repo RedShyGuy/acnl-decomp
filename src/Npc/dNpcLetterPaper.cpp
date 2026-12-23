@@ -26,7 +26,7 @@ SvFgName GetLetterPaperOfPersonality(u32 personality)
 
 namespace {
 // a random paper of a table of papers for the personality
-DECOMP_ALWAYS_INLINE u16 PickLetterPaper(const u32* counts, const u16* const* tables, u32 personality)
+inline u16 PickLetterPaper(const u32* counts, const u16* const* tables, u32 personality)
 {
     return tables[personality][Func2FF638(counts[personality])];
 }

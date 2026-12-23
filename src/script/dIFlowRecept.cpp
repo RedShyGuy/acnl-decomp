@@ -46,7 +46,7 @@
 namespace script {
 namespace {
 // (inline) the second state of a menu event: done when the menus are closed
-DECOMP_ALWAYS_INLINE s32 WaitMenuClosed(u32 state)
+inline s32 WaitMenuClosed(u32 state)
 {
     if (state != 1) {
         return IFlowRecept::RESULT_NONE;
@@ -55,19 +55,19 @@ DECOMP_ALWAYS_INLINE s32 WaitMenuClosed(u32 state)
 }
 
 // (inline) the talk recept of the actor the player talks to (+0x68)
-DECOMP_ALWAYS_INLINE ITalkRecept* GetActorTalkRecept(DemoActor* actor)
+inline ITalkRecept* GetActorTalkRecept(DemoActor* actor)
 {
     return *reinterpret_cast<ITalkRecept**>(reinterpret_cast<u8*>(actor) + 0x68);
 }
 
 // (inline) the villagers of the town (GetGardenPlus() + 0x292A4)
-DECOMP_ALWAYS_INLINE SvNpc* GetTownNpcs()
+inline SvNpc* GetTownNpcs()
 {
     return GetGardenPlus()->data.npcData.villagers.npcs;
 }
 
 // (inline) the flag of the visited town by its number (-1: none)
-DECOMP_ALWAYS_INLINE s32 GetVisitorFlag(const VisitorLocalInfo::Flags* flags, u32 index)
+inline s32 GetVisitorFlag(const VisitorLocalInfo::Flags* flags, u32 index)
 {
     switch (index) {
     case 0:
@@ -178,7 +178,7 @@ DECOMP_ALWAYS_INLINE s32 GetVisitorFlag(const VisitorLocalInfo::Flags* flags, u3
 }
 
 // (inline) the case 0 if the condition holds, otherwise the case 1
-DECOMP_ALWAYS_INLINE s32 SelectCase(u32* index, bool isFirst)
+inline s32 SelectCase(u32* index, bool isFirst)
 {
     *index = isFirst ? 0 : 1;
     return IFlowRecept::RESULT_DONE;

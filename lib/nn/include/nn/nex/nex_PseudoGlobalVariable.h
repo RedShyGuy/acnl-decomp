@@ -43,8 +43,8 @@ class PseudoGlobalVariable : public ::nn::nex::PseudoGlobalVariableRoot
 {
 public:
     // (inline in the static initializers, with copies out of line per type)
-    PseudoGlobalVariable() : m_pValues(nullptr) { Register(); }
-    explicit PseudoGlobalVariable(const T0& value) : m_pValues(nullptr), m_DefaultValue(value) { Register(); }
+    PseudoGlobalVariable() : m_pValues(NULL) { Register(); }
+    explicit PseudoGlobalVariable(const T0& value) : m_pValues(NULL), m_DefaultValue(value) { Register(); }
     // (inline) the value of context 0 is the default value; the variable goes into the list
     void Register()
     {
@@ -68,13 +68,13 @@ public:
     }
     virtual void FreeValues()
     {
-        if (m_pValues != nullptr) {
+        if (m_pValues != NULL) {
             for (u32 i = 0; i < s_ContextCount; i++) {
                 // (ARMCC calls the destructor of classes virtually; GCC knows the type)
                 m_pValues[i].~T0();
             }
             MemoryManager::Free(m_pValues);
-            m_pValues = nullptr;
+            m_pValues = NULL;
         }
     }
     virtual void ResetValue(u32 context) { m_pValues[context] = m_DefaultValue; }

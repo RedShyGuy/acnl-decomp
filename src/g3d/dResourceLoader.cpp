@@ -1,5 +1,5 @@
 #include "g3d/dResourceLoader.h"
-#include <cstring>
+#include <string.h>
 #include "g3d/g3d_System.h"
 #include "nw/gfx/res/gfx_ResCommon.h"
 #include "nw/gfx/res/gfx_ResFragmentLightingTable.h"

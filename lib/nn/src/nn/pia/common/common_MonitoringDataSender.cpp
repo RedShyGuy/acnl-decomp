@@ -21,18 +21,6 @@ nn::pia::common::MonitoringDataSender::~MonitoringDataSender()
     // nothing to do: the members and bases are destroyed / constructed by the compiler
 }
 
-// 0x00731BC4
-bool nn::pia::common::MonitoringDataSender::vf_0x0C() const
-{
-    return m_Flag;
-}
-
-// 0x00731BCC (name after StepSequenceJob::Trace)
-void nn::pia::common::MonitoringDataSender::Trace(u64) const
-{
-    // empty (in the original too)
-}
-
 } // namespace common
 } // namespace pia
 } // namespace nn

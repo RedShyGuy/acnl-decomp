@@ -19,7 +19,7 @@ struct DateTimeParameters;
 
 class Actor;
 class SvFgName;
-enum ProcName : u16;
+enum ProcName;
 
 // the parameters of the insects (the table of the insect actors)
 extern const BsInsectFieldMgr::InsectParam g_InsectParams[item::INSECT_ID_NUM];

@@ -58,16 +58,16 @@ public:
     template <typename TIsVisibleModelFunctor, int TSubmitSort>
     struct SubmitViewFunctor
     {
-        DECOMP_ALWAYS_INLINE void operator()(Model* pModel)
+        inline void operator()(Model* pModel)
         {
             SkeletalModel* pSkeletalModel = DynamicCast<SkeletalModel>(pModel);
-            if (pSkeletalModel != nullptr) {
+            if (pSkeletalModel != NULL) {
                 pSkeletalModel->GetSkeleton()->m_IsWorldCalculated = false;
             }
             if (!(*m_pIsVisibleModelFunctor)(pModel)) {
                 return;
             }
-            if (pSkeletalModel != nullptr) {
+            if (pSkeletalModel != NULL) {
                 Skeleton* pSkeleton = pSkeletalModel->GetSkeleton();
                 if (!pSkeletalModel->m_IsSharingSkeleton) {
                     m_pSkeletonUpdater->UpdateView(pSkeleton, *m_pBillboardUpdater, *m_pCamera);
@@ -76,7 +76,7 @@ public:
                     (res::ResSkeleton(pSkeletalModel->GetSkeleton()->GetResSceneObject().ptr()).ptr()->flags & res::ResSkeletonData::FLAG_IS_MODEL_COORDINATE) != 0;
                 pModel->UpdateNormalMatrix(m_pCamera->m_ViewMatrix, !isModelCoordinate);
                 const u8 layer = m_Layer | pModel->m_LayerId;
-                if (m_pQueue == nullptr) {
+                if (m_pQueue == NULL) {
                     return;
                 }
                 ut::internal::ResArray<res::ResMesh, ut::internal::ResArrayClassTraits> meshes = pModel->GetResMeshes();
@@ -107,9 +107,9 @@ public:
                 }
             } else {
                 pModel->UpdateNormalMatrix(m_pCamera->m_ViewMatrix, false);
-                u8 layer = (pModel != nullptr && pModel->GetRuntimeTypeInfo() == &ParticleModel::s_TypeInfo) ? m_ParticleLayer : m_Layer;
+                u8 layer = (pModel != NULL && pModel->GetRuntimeTypeInfo() == &ParticleModel::s_TypeInfo) ? m_ParticleLayer : m_Layer;
                 layer |= pModel->m_LayerId;
-                if (m_pQueue == nullptr) {
+                if (m_pQueue == NULL) {
                     return;
                 }
                 ut::internal::ResArray<res::ResMesh, ut::internal::ResArrayClassTraits> meshes = pModel->GetResMeshes();

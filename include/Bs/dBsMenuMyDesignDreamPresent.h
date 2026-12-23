@@ -37,10 +37,10 @@ public:
     BsMenuMyDesignDreamPresent(); // 0x003424B4 (name after the RTTI)
     // 0x00342784 (deleting dtor)
     virtual ~BsMenuMyDesignDreamPresent(); // 0x00342794 slot 0x00
-    oml::framework::Result Initialize() override; // 0x00341744 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x003420F4 slot 0x18
-    oml::framework::Result Calc() override; // 0x00341F5C slot 0x24
-    oml::framework::Result Draw() override; // 0x003416B4 slot 0x30
+    oml::framework::Result Initialize(); // 0x00341744 slot 0x0C
+    oml::framework::Result Finalize(); // 0x003420F4 slot 0x18
+    oml::framework::Result Calc(); // 0x00341F5C slot 0x24
+    oml::framework::Result Draw(); // 0x003416B4 slot 0x30
 
     // the designs of the town that can be taken (called by ModuleDream): the town flag, the designs the players wear,
     // the design stands, the displays of the Able Sisters, the designs in the houses, on the field and the shirts of

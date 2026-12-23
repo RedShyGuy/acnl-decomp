@@ -35,9 +35,10 @@ void nn::os::ThreadPool::Setup(uptr workBuffer, size_t maxWaitTasks, size_t numT
 // 0x0034B9F0 slot 0x0C
 void nn::os::ThreadPool::AddWaitTask(QueueableWaitTask* task)
 {
-    mWaitQueueLock.Enter();
-    mWaitQueue.Enqueue(task);
-    mWaitQueueLock.Exit();
+    {
+        nn::os::CriticalSection::ScopedLock lock(mWaitQueueLock);
+        mWaitQueue.Enqueue(task);
+    }
     mWaitEvent.Signal();
 }
 
@@ -72,19 +73,22 @@ void nn::os::ThreadPool::WaitThreadFunc(ThreadPool* pool)
         }
 
         if (index >= 1) {
+            QueueableWaitTask* task;
             // a task's wait object: remove the task (the last one takes its place) ...
-            pool->mWaitQueueLock.Enter();
-            QueueableWaitTask** tasks = pool->GetWaitTasks();
-            QueueableWaitTask* task = tasks[index - 1];
-            tasks[index - 1] = tasks[pool->mNumWaitTasks - 1];
-            pool->GetWaitHandles()[index] = pool->GetWaitHandles()[pool->mNumWaitTasks];
-            pool->mNumWaitTasks--;
-            pool->mWaitQueueLock.Exit();
+            {
+                nn::os::CriticalSection::ScopedLock lock(pool->mWaitQueueLock);
+                QueueableWaitTask** tasks = pool->GetWaitTasks();
+                task = tasks[index - 1];
+                tasks[index - 1] = tasks[pool->mNumWaitTasks - 1];
+                pool->GetWaitHandles()[index] = pool->GetWaitHandles()[pool->mNumWaitTasks];
+                pool->mNumWaitTasks--;
+            }
 
             // ... and let it run
-            pool->mExecuteQueueLock.Enter();
-            pool->mExecuteQueue.Enqueue(task);
-            pool->mExecuteQueueLock.Exit();
+            {
+                nn::os::CriticalSection::ScopedLock lock(pool->mExecuteQueueLock);
+                pool->mExecuteQueue.Enqueue(task);
+            }
             pool->mExecuteEvent.Signal();
         }
     }
@@ -120,9 +124,10 @@ void nn::os::ThreadPool::WorkerThreadFunc(ThreadPool* pool)
 // 0x00129638 slot 0x00 (the vtable entry 0x0034BD68 only branches to it)
 void nn::os::ThreadPool::AddTask(QueueableTask* task)
 {
-    mExecuteQueueLock.Enter();
-    mExecuteQueue.Enqueue(task);
-    mExecuteQueueLock.Exit();
+    {
+        nn::os::CriticalSection::ScopedLock lock(mExecuteQueueLock);
+        mExecuteQueue.Enqueue(task);
+    }
     mExecuteEvent.Signal();
 }
 

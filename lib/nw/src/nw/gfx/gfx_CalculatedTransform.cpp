@@ -1,6 +1,6 @@
 #include "nw/gfx/gfx_CalculatedTransform.h"
 
-#include <cmath>
+#include <math.h>
 
 #include "nw/math/math_Api.h"
 

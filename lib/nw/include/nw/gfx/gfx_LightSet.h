@@ -29,8 +29,8 @@ public:
 
     // (inline)
     LightSet(os::IAllocator* pAllocator, res::ResLightSet resLightSet)
-        : GfxObject(pAllocator), m_ResLightSet(resLightSet), m_pAmbientLight(nullptr), m_pHemiSphereLight(nullptr),
-          m_FragmentLights(m_FragmentLightBuffer, FRAGMENT_LIGHT_MAX, nullptr, ut::MoveArray<Light*>::KIND_INLINE)
+        : GfxObject(pAllocator), m_ResLightSet(resLightSet), m_pAmbientLight(NULL), m_pHemiSphereLight(NULL),
+          m_FragmentLights(m_FragmentLightBuffer, FRAGMENT_LIGHT_MAX, NULL, ut::MoveArray<Light*>::KIND_INLINE)
     {
     }
     virtual ~LightSet();

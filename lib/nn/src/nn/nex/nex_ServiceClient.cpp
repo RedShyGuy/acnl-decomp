@@ -9,13 +9,6 @@
 namespace nn {
 namespace nex {
 namespace {
-// the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
-}
-
 // the stream types of the connections
 const u16 STREAM_TYPE_SECURE = 10;
 } // namespace
@@ -30,11 +23,11 @@ void nn::nex::ServiceClient::vf_0x08()
 void nn::nex::ServiceClient::SetDefaultCredentials(nn::nex::Credentials* pCredentials)
 {
     UpdateProtocolsDefaultCredentials(pCredentials);
-    if (m_pDefaultCredentials != nullptr) {
+    if (m_pDefaultCredentials != NULL) {
         m_pDefaultCredentials->ReleaseRef();
-        m_pDefaultCredentials = nullptr;
+        m_pDefaultCredentials = NULL;
     }
-    if (pCredentials != nullptr) {
+    if (pCredentials != NULL) {
         m_pDefaultCredentials = pCredentials;
         pCredentials->AcquireRef();
     }
@@ -49,8 +42,8 @@ void nn::nex::ServiceClient::ConnectionStateHasChanged()
 // 0x0036D528 slot 0x0C
 bool nn::nex::ServiceClient::Bind(nn::nex::Credentials* pCredentials)
 {
-    ScopedCS lock(GetSchedulerLock());
-    if (pCredentials == nullptr) {
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    if (pCredentials == NULL) {
         return false;
     }
     SetDefaultCredentials(pCredentials);
@@ -61,14 +54,14 @@ bool nn::nex::ServiceClient::Bind(nn::nex::Credentials* pCredentials)
 // 0x0036D5A4 slot 0x10
 bool nn::nex::ServiceClient::Unbind()
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     ConnectionStateHasChanged();
-    SetDefaultCredentials(nullptr);
+    SetDefaultCredentials(NULL);
     return true;
 }
 
 // 0x0036D600
-nn::nex::ServiceClient::ServiceClient(unsigned int id) : m_Id(id), m_pDefaultCredentials(nullptr), m_IsLocal(false)
+nn::nex::ServiceClient::ServiceClient(unsigned int id) : m_Id(id), m_pDefaultCredentials(NULL), m_IsLocal(false)
 {
     RVClientCore::AcquireInstance();
 }
@@ -77,9 +70,9 @@ nn::nex::ServiceClient::ServiceClient(unsigned int id) : m_Id(id), m_pDefaultCre
 // 0x0036D6E4 (deleting dtor)
 nn::nex::ServiceClient::~ServiceClient()
 {
-    if (m_pDefaultCredentials != nullptr) {
+    if (m_pDefaultCredentials != NULL) {
         m_pDefaultCredentials->ReleaseRef();
-        m_pDefaultCredentials = nullptr;
+        m_pDefaultCredentials = NULL;
     }
     RVClientCore::GetInstance()->ReleaseRef();
 }
@@ -87,22 +80,22 @@ nn::nex::ServiceClient::~ServiceClient()
 // 0x0072AA08 slot 0x14
 bool nn::nex::ServiceClient::IsConnected() const
 {
-    ScopedCS lock(GetSchedulerLock());
-    if (m_pDefaultCredentials == nullptr) {
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    if (m_pDefaultCredentials == NULL) {
         return false;
     }
     if (m_IsLocal) {
         return false;
     }
     EndPoint* pConnection = m_pDefaultCredentials->m_pConnection;
-    return pConnection != nullptr && pConnection->IsConnected();
+    return pConnection != NULL && pConnection->IsConnected();
 }
 
 // 0x0072AAA4 | fefates:bytes [tier B]
 nn::nex::EndPoint* nn::nex::ServiceClient::GetConnection(unsigned short streamType) const
 {
-    if (m_IsLocal || m_pDefaultCredentials == nullptr || streamType == 0) {
-        return nullptr;
+    if (m_IsLocal || m_pDefaultCredentials == NULL || streamType == 0) {
+        return NULL;
     }
     return streamType == STREAM_TYPE_SECURE ? m_pDefaultCredentials->m_pSecureConnection : m_pDefaultCredentials->m_pConnection;
 }
@@ -113,26 +106,10 @@ nn::nex::ProtocolRegistry* nn::nex::ServiceClient::GetProtocolRegistry() const
     return RVClientCore::GetInstance()->m_pProtocolRegistry;
 }
 
-// 0x0072AAEC slot 0x24
-bool nn::nex::ServiceClient::SetCallOwner(nn::nex::ProtocolCallContext* pContext)
+// (name is ours; see the header)
+bool nn::nex::ServiceClient::UnregisterProtocol(nn::nex::ClientProtocol* pProtocol)
 {
-    Credentials* pCredentials = pContext->m_pCredentials != nullptr ? pContext->m_pCredentials : m_pDefaultCredentials;
-    if (pCredentials == nullptr || pCredentials->m_pConnection == nullptr) {
-        return false;
-    }
-    EndPoint* pConnection = pCredentials->m_pConnection;
-    pContext->SetOwner(pConnection, pConnection->m_ConnectionId);
     return true;
-}
-
-// 0x0072AB28 slot 0x18 | fefates:bytes
-bool nn::nex::ServiceClient::IsFaulty() const
-{
-    if (m_pDefaultCredentials == nullptr || m_IsLocal) {
-        return false;
-    }
-    EndPoint* pConnection = m_pDefaultCredentials->m_pConnection;
-    return pConnection != nullptr && pConnection->IsFaulty();
 }
 
 } // namespace nex

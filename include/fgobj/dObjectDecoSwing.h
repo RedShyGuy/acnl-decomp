@@ -20,7 +20,7 @@ public:
 
     virtual ~ObjectDecoSwing(); // 0x00595C28 slot 0x00
     // 0x00595BD0 (deleting dtor)
-    s32 Execute() override; // 0x00595B48 slot 0x20
+    s32 Execute(); // 0x00595B48 slot 0x20
 
     g3d::SkeletalAnim m_SkeletalAnim;   // 0x144
     bool m_IsCut;                       // 0x15C the animations of the cut (fades out)

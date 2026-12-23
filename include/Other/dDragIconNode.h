@@ -23,12 +23,12 @@ class DragIconNode : public ::ButtonActionNode
 public:
     DragIconNode(); // 0x001FFEE8
     // 0x001FFF5C (deleting dtor)
-    ~DragIconNode() override; // 0x001FFF94 slot 0x00
+    ~DragIconNode(); // 0x001FFF94 slot 0x00
 
     // active and its group enabled
-    bool IsActivated() const override; // 0x00713028 slot 0x08 (inline below)
+    bool IsActivated() const; // 0x00713028 slot 0x08 (inline below)
     // the drag animation and the position at the parent pane
-    void FUN_002b72e0() override; // 0x001FFE18 slot 0x10
+    void FUN_002b72e0(); // 0x001FFE18 slot 0x10
 
     // the root pane of the layout of the icon
     virtual nw::lyt::Pane* GetIconPane() { return m_pLayout->GetRootPane(); } // 0x00712FF0 slot 0x40
@@ -56,7 +56,7 @@ public:
     virtual f32 GetPan() { return GetIconPane()->m_GlbMtx.m[0][3] * 0.00625f; } // 0x00713004 slot 0x70
 
     // (copy for the menus; name is ours) the icon pane is visible
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsIconVisible() { return GetIconPane()->IsVisible(); } // 0x00724DB0
+    bool IsIconVisible() { return GetIconPane()->IsVisible(); } // 0x00724DB0
 
     // the drag animation from its first frame, unbound again; the icon is no longer touched
     void ResetDragAnimation(); // 0x001FFABC

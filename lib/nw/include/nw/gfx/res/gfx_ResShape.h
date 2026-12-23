@@ -46,10 +46,10 @@ class ResShape
 {
 public:
     // (inline)
-    explicit ResShape(const void* pData = nullptr) : m_pData(static_cast<const ResShapeData*>(pData)) {}
+    explicit ResShape(const void* pData = NULL) : m_pData(static_cast<const ResShapeData*>(pData)) {}
     const ResShapeData* ptr() const { return m_pData; }
     ResShapeData* ptr() { return const_cast<ResShapeData*>(m_pData); }
-    bool IsValid() const { return m_pData != nullptr; }
+    bool IsValid() const { return m_pData != NULL; }
 
     u32 Setup(os::IAllocator* pAllocator); // 0x004AA688 | nintendogs:callgraph [tier A]
     void Cleanup(); // 0x0013B98C (name is ours)
@@ -64,7 +64,7 @@ class ResSeparateDataShape : public ResShape
 {
 public:
     // (inline)
-    explicit ResSeparateDataShape(const void* pData = nullptr) : ResShape(pData) {}
+    explicit ResSeparateDataShape(const void* pData = NULL) : ResShape(pData) {}
     const ResSeparateDataShapeData* ptr() const { return static_cast<const ResSeparateDataShapeData*>(m_pData); }
     ResSeparateDataShapeData* ptr() { return const_cast<ResSeparateDataShapeData*>(static_cast<const ResSeparateDataShapeData*>(m_pData)); }
 };

@@ -22,15 +22,15 @@ public:
     };
 
     explicit RadioButton(const Description& desc); // 0x004F7E14
-    ~RadioButton() override; // 0x004F7EF0 slot 0x00
+    ~RadioButton(); // 0x004F7EF0 slot 0x00
     // 0x004F7EC0 slot 0x04 (deleting dtor)
-    void Update() override; // 0x004F7D80 slot 0x08
-    u32 GetKind() const override { return KIND_RADIO_BUTTON; } // 0x00747554 slot 0x0C
-    void UpdateIdle() override; // 0x004F7A1C slot 0x28
-    void UpdatePressed() override; // 0x004F7B90 slot 0x2C
-    void UpdateDecided() override; // 0x004F7AC4 slot 0x30
-    void UpdateSlidOut() override; // 0x004F7CB4 slot 0x34
-    void UpdateDisabled() override; // 0x004F7B38 slot 0x38
+    void Update(); // 0x004F7D80 slot 0x08
+    u32 GetKind() const { return KIND_RADIO_BUTTON; } // 0x00747554 slot 0x0C
+    void UpdateIdle(); // 0x004F7A1C slot 0x28
+    void UpdatePressed(); // 0x004F7B90 slot 0x2C
+    void UpdateDecided(); // 0x004F7AC4 slot 0x30
+    void UpdateSlidOut(); // 0x004F7CB4 slot 0x34
+    void UpdateDisabled(); // 0x004F7B38 slot 0x38
 
     // the button is selected, the selected one of the group goes back to STATE_IDLE (playAnimation: their
     // animations are played, the button decides with STATE_DECIDED but without the event; otherwise both get the end

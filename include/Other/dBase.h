@@ -5,7 +5,7 @@
 
 // the bits of Base::GetTypeMask (names are ours): one bit for the kind of the process class (1 << ProcType: Base, scene,
 // Actor) and bits of some derived classes (the light, camera and fog managers; the furniture actors)
-enum TypeMask : u32
+enum TypeMask
 {
     TYPE_MASK_BASE = 1 << 0,
     TYPE_MASK_SCENE = 1 << 1,
@@ -20,7 +20,7 @@ enum TypeMask : u32
 class Base : public ::oml::framework::Process
 {
 public:
-    DECOMP_EMIT_COPY Base() {} // 0x0052A460 (name after the RTTI)
+    Base() {} // 0x0052A460 (name after the RTTI)
     virtual ~Base(); // 0x00316FA8 slot 0x00 | libgarden
     // 0x0052A478 slot 0x04 (deleting dtor)
     virtual bool CanInitialize() const; // 0x0052A438 slot 0x08 | libgarden

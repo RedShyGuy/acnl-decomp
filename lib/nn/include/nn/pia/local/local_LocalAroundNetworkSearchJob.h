@@ -28,7 +28,11 @@ public:
     LocalAroundNetworkSearchJob(); // 0x00422B58
     virtual ~LocalAroundNetworkSearchJob(); // 0x00422C08 slot 0x00
     // 0x00422BC4 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007316C0 slot 0x14
+    // 0x007316C0 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     void LifeTimeProcess(); // 0x0042151C | fefates:bytes [tier B]
     common::ExecuteResult SendAroundNetworkStatus(); // 0x004215F8 | fefates:bytes [tier B]

@@ -51,9 +51,9 @@ ASSERT_SIZE(ResourceFactory, 0x4C);
 
 inline ResourceMgr::~ResourceMgr()
 {
-    if (mNullFactory != nullptr) {
+    if (mNullFactory != NULL) {
         delete mNullFactory;
-        mNullFactory = nullptr;
+        mNullFactory = NULL;
     }
 }
 } // namespace sead

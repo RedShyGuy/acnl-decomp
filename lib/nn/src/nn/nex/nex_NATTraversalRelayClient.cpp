@@ -21,13 +21,13 @@ void nn::nex::NATTraversalRelayClient::ConnectionStateHasChanged()
 {
     EndPoint* pConnection = GetConnection(PROTOCOL_ID);
     NATTraversalProtocolClient* pClient = m_pRelayProtocol->m_pClient;
-    if (pClient != nullptr) {
+    if (pClient != NULL) {
         pClient->m_pConnection = pConnection;
     }
-    if (m_pRelayInterface == nullptr) {
+    if (m_pRelayInterface == NULL) {
         return;
     }
-    if (pConnection != nullptr) {
+    if (pConnection != NULL) {
         m_pRelayInterface->UpdateConnectionState(m_pDefaultCredentials->m_ConnectionId, pConnection->m_URL);
     } else {
         m_pRelayInterface->UpdateConnectionState(0, StationURL());
@@ -51,10 +51,10 @@ void nn::nex::NATTraversalRelayClient::UpdateProtocolsDefaultCredentials(nn::nex
 {
     m_pRelayProtocol->SetDefaultCredentials(pCredentials);
     // the server moves from the broker of the old credentials to the one of the new ones
-    if (m_pDefaultCredentials != nullptr && m_pDefaultCredentials->m_pStreamManager != nullptr) {
+    if (m_pDefaultCredentials != NULL && m_pDefaultCredentials->m_pStreamManager != NULL) {
         m_pDefaultCredentials->m_pStreamManager->m_pBroker->UnregisterServerProtocol(PROTOCOL_ID);
     }
-    if (pCredentials != nullptr && pCredentials->m_pStreamManager != nullptr) {
+    if (pCredentials != NULL && pCredentials->m_pStreamManager != NULL) {
         pCredentials->m_pStreamManager->m_pBroker->RegisterServerProtocol(PROTOCOL_ID, m_pRelayProtocol);
     }
 }
@@ -70,7 +70,7 @@ void nn::nex::NATTraversalRelayClient::Init()
 }
 
 // 0x003B1580 | fefates:bytes [tier B]
-nn::nex::NATTraversalRelayClient::NATTraversalRelayClient() : ServiceClient(PROTOCOL_ID), m_pRelayInterface(nullptr), m_pRelayProtocol(nullptr)
+nn::nex::NATTraversalRelayClient::NATTraversalRelayClient() : ServiceClient(PROTOCOL_ID), m_pRelayInterface(NULL), m_pRelayProtocol(NULL)
 {
     // nothing to do
 }
@@ -79,11 +79,11 @@ nn::nex::NATTraversalRelayClient::NATTraversalRelayClient() : ServiceClient(PROT
 // 0x003B15A8 (deleting dtor)
 nn::nex::NATTraversalRelayClient::~NATTraversalRelayClient()
 {
-    if (m_pRelayInterface != nullptr) {
+    if (m_pRelayInterface != NULL) {
         m_pRelayInterface->UnregisterRelayClient();
-        m_pRelayInterface = nullptr;
+        m_pRelayInterface = NULL;
     }
-    if (m_pRelayProtocol != nullptr) {
+    if (m_pRelayProtocol != NULL) {
         delete m_pRelayProtocol;
     }
 }
@@ -92,13 +92,6 @@ nn::nex::NATTraversalRelayClient::~NATTraversalRelayClient()
 bool nn::nex::NATTraversalRelayClient::CallRequestProbeInitiationExt(nn::nex::ProtocolCallContext* pContext, const nn::nex::qList<nn::nex::StationURL>& targets, const nn::nex::StationURL& source)
 {
     return m_pRelayProtocol->m_pClient->CallRequestProbeInitiationExt(pContext, targets, source);
-}
-
-// 0x0072D280 slot 0x14 | fefates:bytes
-bool nn::nex::NATTraversalRelayClient::IsConnected() const
-{
-    EndPoint* pConnection = GetConnection(PROTOCOL_ID);
-    return pConnection != nullptr && pConnection->IsConnected();
 }
 
 } // namespace nex

@@ -1,7 +1,7 @@
 #include "nn/cfg/CTR/detail/cfg_IpcUser.h"
 #include <string.h>
 #include "nn/cfg/CTR/detail/detail_Api.h"
-#include "nn/os/os_ThreadLocalRegion.h"
+#include "nn/os/os_IpcCommand.h"
 #include "nn/svc/svc_Api.h"
 
 namespace nn {
@@ -27,8 +27,7 @@ nn::Result nn::cfg::CTR::detail::IpcUser::GetConfig(void* buffer, size_t size, u
     command[1] = size;
     command[2] = blockId;
     // the output buffer, mapped for writing
-    command[3] = (size << 4) | 0xC;
-    command[4] = reinterpret_cast<uptr>(buffer);
+    nn::os::detail::SetIpcWriteBuffer(&command[3], buffer, size);
     nn::Result result = nn::svc::SendSyncRequest(s_Session);
     if (result.IsFailure()) {
         return result;
@@ -82,7 +81,7 @@ nn::Result nn::cfg::CTR::detail::IpcUser::GetCountryCodeString(char* string, u16
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_COUNTRY_CODE_STRING;
     // (a half word)
-    *reinterpret_cast<u16*>(&command[1]) = countryCodeId;
+    nn::os::detail::SetIpcParameter(&command[1], countryCodeId);
     nn::Result result = nn::svc::SendSyncRequest(s_Session);
     if (result.IsFailure()) {
         return result;

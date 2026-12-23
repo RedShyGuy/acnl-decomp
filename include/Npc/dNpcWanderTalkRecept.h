@@ -13,7 +13,7 @@ class NpcWanderTalkRecept : public ::ObjTalkRecept
 public:
     explicit NpcWanderTalkRecept(DemoActor* actor) : ObjTalkRecept(actor) {}
 
-    void OnBegin(u8 value) override; // ModuleOutdoor.cro +0x05D9F4 slot 0xA0
-    void SetupTalk() override; // ModuleOutdoor.cro +0x05DA24 slot 0x104
+    void OnBegin(u8 value); // ModuleOutdoor.cro +0x05D9F4 slot 0xA0
+    void SetupTalk(); // ModuleOutdoor.cro +0x05DA24 slot 0x104
 };
 ASSERT_SIZE(NpcWanderTalkRecept, 0x104);

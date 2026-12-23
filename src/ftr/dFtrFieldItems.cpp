@@ -12,7 +12,7 @@
 namespace {
 
 // the shape of the item (ParamItemEntry::shape & 15; 5 and more count as SHAPE_1X1)
-DECOMP_ALWAYS_INLINE u8 GetShapeOf(const item::ParamItemEntry* entry)
+inline u8 GetShapeOf(const item::ParamItemEntry* entry)
 {
     const u8 shape = entry->shape & 15;
     if (shape >= AcFtr::SHAPE_NUM) {

@@ -25,7 +25,7 @@ const s32 VECTOR_NUM = 36;
 const s32 SCORE_NONE = static_cast<s32>(0xFA0A1F00);
 
 // how many bits the fixed point format of a value of a frame vector has after the point
-DECOMP_ALWAYS_INLINE s32 GetVectorShift(s32 i)
+inline s32 GetVectorShift(s32 i)
 {
     return (i == 0 ? 4 : 0) + (static_cast<u32>(i - 1) <= 1 ? 7 : 0) + (static_cast<u32>(i - 3) <= 8 ? 8 : 0) +
            (i == 12 ? 5 : 0) + (static_cast<u32>(i - 13) <= 1 ? 8 : 0) + (static_cast<u32>(i - 15) <= 8 ? 9 : 0) +

@@ -18,11 +18,11 @@ class InOutWindowInButton : public ::InOutWindow
 public:
     // (inline in the derived classes)
     InOutWindowInButton() {}
-    ~InOutWindowInButton() override;
+    ~InOutWindowInButton();
     // the control lets go of its buttons
-    bool Finalize() override;
+    bool Finalize();
     // the control and the buttons
-    void SetupExtra(const InitArg& arg) override;
+    void SetupExtra(const InitArg& arg);
     // the names of the groups and the panes of the buttons and their number
     virtual const char* GetButtonGroupName() = 0;
     virtual const char* GetButtonPaneName() = 0;

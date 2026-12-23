@@ -23,12 +23,12 @@ nw::snd::internal::DriverCommandManager& nw::snd::internal::DriverCommandManager
 // 0x00141618 | nintendogs:callgraph [tier A]
 u32 nw::snd::internal::DriverCommandManager::FlushCommand(bool isForce)
 {
-    if (m_pListHead == nullptr) {
+    if (m_pListHead == NULL) {
         if (!isForce) {
             return 0;
         }
         DriverCommand* pCommand = static_cast<DriverCommand*>(TryAllocMemory(sizeof(DriverCommand) / sizeof(u32)));
-        while (pCommand == nullptr) {
+        while (pCommand == NULL) {
             nn::os::Thread::SleepImpl(nn::fnd::TimeSpan::FromNanoSeconds(ALLOC_RETRY_SLEEP_NS));
             RecvCommandReply();
             pCommand = static_cast<DriverCommand*>(TryAllocMemory(sizeof(DriverCommand) / sizeof(u32)));
@@ -48,8 +48,8 @@ u32 nw::snd::internal::DriverCommandManager::FlushCommand(bool isForce)
     }
     m_pListHead->tag = tag;
     ++m_SentTag;
-    m_pListHead = nullptr;
-    m_pListTail = nullptr;
+    m_pListHead = NULL;
+    m_pListTail = NULL;
     return tag;
 }
 
@@ -57,15 +57,15 @@ u32 nw::snd::internal::DriverCommandManager::FlushCommand(bool isForce)
 void* nw::snd::internal::DriverCommandManager::TryAllocMemory(u32 count)
 {
     if (m_IsMemoryFull) {
-        return nullptr;
+        return NULL;
     }
-    void* pMemory = nullptr;
+    void* pMemory = NULL;
     const u32 writeIndex = m_WriteIndex;
     const u32 readIndex = m_ReadIndex;
     if (readIndex > writeIndex) {
         // up to the part in use
         if (writeIndex + count > readIndex) {
-            return nullptr;
+            return NULL;
         }
         m_WriteIndex = writeIndex + count;
         pMemory = &m_pMemory[writeIndex];
@@ -78,7 +78,7 @@ void* nw::snd::internal::DriverCommandManager::TryAllocMemory(u32 count)
         m_WriteIndex = count;
         pMemory = m_pMemory;
     }
-    if (pMemory != nullptr && m_WriteIndex == readIndex) {
+    if (pMemory != NULL && m_WriteIndex == readIndex) {
         m_IsMemoryFull = true;
     }
     return pMemory;
@@ -108,8 +108,8 @@ nw::snd::internal::DriverCommandManager::~DriverCommandManager()
 // 0x004C8E88 | nintendogs:callseq [tier A]
 void nw::snd::internal::DriverCommandManager::Initialize(void* pBuffer, u32 size)
 {
-    m_pListHead = nullptr;
-    m_pListTail = nullptr;
+    m_pListHead = NULL;
+    m_pListTail = NULL;
     m_SentTag = 0;
     m_WriteIndex = 0;
     m_ReadIndex = 0;
@@ -125,19 +125,19 @@ void nw::snd::internal::DriverCommandManager::Initialize(void* pBuffer, u32 size
 void* nw::snd::internal::DriverCommandManager::AllocMemory(u32 count)
 {
     void* pMemory = TryAllocMemory(count);
-    if (pMemory != nullptr) {
+    if (pMemory != NULL) {
         return pMemory;
     }
     RecvCommandReply();
     pMemory = TryAllocMemory(count);
-    if (pMemory != nullptr) {
+    if (pMemory != NULL) {
         return pMemory;
     }
     for (;;) {
         const u32 tag = FlushCommand(true);
         WaitCommandReply(tag);
         pMemory = TryAllocMemory(count);
-        if (pMemory != nullptr) {
+        if (pMemory != NULL) {
             return pMemory;
         }
     }
@@ -146,13 +146,13 @@ void* nw::snd::internal::DriverCommandManager::AllocMemory(u32 count)
 // 0x004C91AC | nintendogs:callseq-callee [tier A]
 u32 nw::snd::internal::DriverCommandManager::PushCommand(DriverCommand* pCommand)
 {
-    if (m_pListTail == nullptr) {
+    if (m_pListTail == NULL) {
         m_pListHead = pCommand;
     } else {
         m_pListTail->next = pCommand;
     }
     m_pListTail = pCommand;
-    pCommand->next = nullptr;
+    pCommand->next = NULL;
     return m_SentTag;
 }
 

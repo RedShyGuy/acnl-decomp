@@ -14,12 +14,12 @@ nn::Result nn::pia::local::LocalBackgroundProcessJob::PrepareDestroyNetwork()
         if (IsBackground()) {
             // it stops in the background thread
             m_IsCancelRequested = true;
-            if (m_pCallContext != nullptr) {
+            if (m_pCallContext != NULL) {
                 m_pCallContext->SignalFailure(common::RESULT_CANCELED);
             }
             return common::RESULT_INVALID_STATE;
         }
-        if (m_pCallContext != nullptr) {
+        if (m_pCallContext != NULL) {
             m_pCallContext->Cancel();
         }
     }
@@ -37,12 +37,12 @@ nn::Result nn::pia::local::LocalBackgroundProcessJob::PrepareDisconnectNetwork()
     if (IsRunning()) {
         if (IsBackground()) {
             m_IsCancelRequested = true;
-            if (m_pCallContext != nullptr) {
+            if (m_pCallContext != NULL) {
                 m_pCallContext->SignalFailure(common::RESULT_CANCELED);
             }
             return common::RESULT_INVALID_STATE;
         }
-        if (m_pCallContext != nullptr) {
+        if (m_pCallContext != NULL) {
             m_pCallContext->Cancel();
         }
     }
@@ -54,11 +54,11 @@ nn::Result nn::pia::local::LocalBackgroundProcessJob::PrepareDisconnectNetwork()
 // 0x0042016C | fefates:bytes [tier B]
 void nn::pia::local::LocalBackgroundProcessJob::Cleanup()
 {
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalFailure(common::RESULT_CANCELED);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     m_JobPriority = JOB_PRIORITY_NONE;
     m_IsDestroyPrepared = false;
@@ -88,19 +88,13 @@ nn::Result nn::pia::local::LocalBackgroundProcessJob::Startup(nn::pia::common::C
 
 // 0x00420228 | fefates:bytes [tier B]
 nn::pia::local::LocalBackgroundProcessJob::LocalBackgroundProcessJob()
-    : m_pCallContext(nullptr), m_JobPriority(JOB_PRIORITY_NONE), m_IsDestroyPrepared(false), m_IsDisconnectPrepared(false)
+    : m_pCallContext(NULL), m_JobPriority(JOB_PRIORITY_NONE), m_IsDestroyPrepared(false), m_IsDisconnectPrepared(false)
 {
 }
 
 // 0x0042026C
 // 0x00420258 (deleting dtor)
 nn::pia::local::LocalBackgroundProcessJob::~LocalBackgroundProcessJob()
-{
-    // empty (in the original too)
-}
-
-// 0x0073169C
-void nn::pia::local::LocalBackgroundProcessJob::Trace(u64) const
 {
     // empty (in the original too)
 }

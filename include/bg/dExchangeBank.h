@@ -22,9 +22,9 @@ public:
     ExchangeBank() {}
     virtual ~ExchangeBank();
 
-    virtual s32 LoadResourceSplit(const Keyword& keyword, u32 slot) override; // slot 0x14
-    virtual bool Initialize(const Keyword& keyword, u32 slot, bool isReady) override; // slot 0x18
-    virtual bool Finalize(const Keyword& keyword, u32 slot) override; // slot 0x1C
+    virtual s32 LoadResourceSplit(const Keyword& keyword, u32 slot); // slot 0x14
+    virtual bool Initialize(const Keyword& keyword, u32 slot, bool isReady); // slot 0x18
+    virtual bool Finalize(const Keyword& keyword, u32 slot); // slot 0x1C
 
     u8 m_Alignment; // 0x288
 };

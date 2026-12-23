@@ -27,10 +27,10 @@ public:
     BsHandCursor() {}
     virtual ~BsHandCursor(); // 0x001FACA0 slot 0x00
     // 0x001FAC3C slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x001FA5D8 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x001FAC1C slot 0x18
-    oml::framework::Result Calc() override; // 0x001FA9D8 slot 0x24
-    oml::framework::Result Draw() override; // 0x001FA5AC slot 0x30
+    oml::framework::Result Initialize(); // 0x001FA5D8 slot 0x0C
+    oml::framework::Result Finalize(); // 0x001FAC1C slot 0x18
+    oml::framework::Result Calc(); // 0x001FA9D8 slot 0x24
+    oml::framework::Result Draw(); // 0x001FA5AC slot 0x30
 
     void Disable(); // 0x001FA910 | libgarden [tier A]
     // shows the cursor for the cursor keys / circle pad (nothing while it is locked)

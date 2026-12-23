@@ -3,19 +3,15 @@
 #include "nn/nex/nex_ThreadVariableList.h"
 #include "nn/nex/nex_ThreadVariableRoot.h"
 #include "nn/nex/nex_Time.h"
+#include "nn/nex/nex_ResultCodes.h"
 #include "nn/os/os_Api.h"
 
-#include <cstdio>
-#include <cstring>
+#include <stdio.h>
+#include <string.h>
 
 namespace nn {
 namespace nex {
 namespace {
-// the results (the names are ours)
-const int RESULT_HTTP_FAILED = static_cast<int>(0x80050001);
-const int RESULT_HTTP_TIMEOUT = static_cast<int>(0x80050009);
-const int RESULT_HTTP_0x14 = static_cast<int>(0x80050014);
-const int RESULT_HTTP_0x15 = static_cast<int>(0x80050015);
 // the results of nn::http (after 3dbrew)
 const bit32 HTTP_RESULT_0x46 = 0xD8A0A046;
 const bit32 HTTP_RESULT_0x47 = 0xD8A0A047;
@@ -48,7 +44,7 @@ nn::nex::CTRHttpConnection::CTRHttpConnection() : m_Result(qResult::SUCCESS), m_
     m_StatusCode = 0;
     memset(m_ContentLength, 0, sizeof(m_ContentLength));
     m_BufferSize = 0x4000;
-    m_pQueue = nullptr;
+    m_pQueue = NULL;
     m_PostDataSize = 0;
     m_ThreadId = 0;
     m_IsThreadStarted = false;
@@ -64,7 +60,7 @@ nn::nex::CTRHttpConnection::~CTRHttpConnection()
     if (m_Thread.GetHandle().IsValid()) {
         m_Thread.Join();
     }
-    if (m_pQueue != nullptr) {
+    if (m_pQueue != NULL) {
         delete m_pQueue;
     }
     if (m_IsThreadStarted) {
@@ -93,7 +89,7 @@ nn::nex::qResult nn::nex::CTRHttpConnection::Initialize(const char* pURL, Method
         break;
     }
     if (m_Connection.Initialize(pURL, requestMethod, true).IsFailure()) {
-        return qResult(RESULT_HTTP_FAILED);
+        return qResult(RESULT_TRANSPORT_FAILURE);
     }
     return qResult(qResult::SUCCESS);
 }
@@ -127,13 +123,6 @@ void nn::nex::CTRHttpConnection::FinishPostData()
     m_IsPostDataFinished = true;
 }
 
-// 0x0072C0E8 slot 0x20
-bool nn::nex::CTRHttpConnection::IsPostDataFinished()
-{
-    ScopedCS lock(m_Lock);
-    return m_IsPostDataFinished;
-}
-
 // 0x003849C0 slot 0x24 | mk7dlp:callseq
 nn::nex::qResult nn::nex::CTRHttpConnection::Start()
 {
@@ -141,17 +130,17 @@ nn::nex::qResult nn::nex::CTRHttpConnection::Start()
     if (m_UsesRootCas) {
         for (u32 id = DEFAULT_ROOT_CA_FIRST; id <= DEFAULT_ROOT_CA_LAST; id++) {
             if (m_Connection.SetInternalRootCa(id).IsFailure()) {
-                return qResult(RESULT_HTTP_FAILED);
+                return qResult(RESULT_TRANSPORT_FAILURE);
             }
         }
     }
     for (u32 id = ROOT_CA_FIRST; id <= ROOT_CA_LAST; id++) {
         if (m_Connection.SetInternalRootCa(id).IsFailure()) {
-            return qResult(RESULT_HTTP_FAILED);
+            return qResult(RESULT_TRANSPORT_FAILURE);
         }
     }
     if (m_UsesClientCert && m_Connection.SetInternalClientCert(CLIENT_CERT_ID).IsFailure()) {
-        return qResult(RESULT_HTTP_FAILED);
+        return qResult(RESULT_TRANSPORT_FAILURE);
     }
     if (m_IsChunked) {
         // a multipart post
@@ -187,17 +176,6 @@ nn::nex::qResult nn::nex::CTRHttpConnection::Cancel()
     return ConvertResult(m_Connection.Cancel());
 }
 
-// 0x0072BD78 slot 0x2C
-bool nn::nex::CTRHttpConnection::GetStatusCode(int* pStatusCode)
-{
-    ScopedCS lock(m_Lock);
-    if (!GetStatus()) {
-        return false;
-    }
-    *pStatusCode = m_StatusCode;
-    return true;
-}
-
 // 0x003856B4 slot 0x30
 nn::nex::qResult nn::nex::CTRHttpConnection::ReadBody(unsigned char* pBuffer, unsigned int* pSize, unsigned int maxSize)
 {
@@ -226,7 +204,7 @@ nn::nex::qResult nn::nex::CTRHttpConnection::PushPostData(const unsigned char* p
         return m_Result;
     }
     if (m_IsPostDataFinished || size > m_pQueue->GetFreeSize()) {
-        return qResult(RESULT_HTTP_FAILED);
+        return qResult(RESULT_TRANSPORT_FAILURE);
     }
     if (size != 0) {
         m_pQueue->push(pData, size);
@@ -234,82 +212,11 @@ nn::nex::qResult nn::nex::CTRHttpConnection::PushPostData(const unsigned char* p
     return qResult(qResult::SUCCESS);
 }
 
-// 0x0072BE0C slot 0x38
-unsigned int nn::nex::CTRHttpConnection::GetPostDataFreeSize()
-{
-    ScopedCS lock(m_Lock);
-    if (m_IsPostDataFinished) {
-        return 0;
-    }
-    return m_pQueue->GetFreeSize();
-}
-
-// 0x0072C1BC slot 0x3C
-nn::nex::qResult nn::nex::CTRHttpConnection::GetResult() const
-{
-    return m_Result;
-}
-
-// 0x0072C12C slot 0x40
-nn::nex::qResult nn::nex::CTRHttpConnection::GetStatus()
-{
-    ScopedCS lock(m_Lock);
-    if (!m_Result) {
-        return m_Result;
-    }
-    return qResult(m_HasStatusCode ? qResult::SUCCESS : qResult::FAILURE);
-}
-
-// 0x0072BD04 slot 0x44
-bool nn::nex::CTRHttpConnection::IsFinished()
-{
-    ScopedCS lock(m_Lock);
-    return m_pQueue->m_Count == 0 && m_Data.begin() == m_Data.end() && m_IsDone;
-}
-
 // 0x00384900 slot 0x48
 nn::nex::qResult nn::nex::CTRHttpConnection::AddPostDataBinary(const char* pLabel, const unsigned char* pData, unsigned int size)
 {
     ScopedCS lock(m_Lock);
     return ConvertResult(m_Connection.AddPostDataBinary(pLabel, pData, size));
-}
-
-// 0x0072BE78 slot 0x4C
-bool nn::nex::CTRHttpConnection::GetHeaderField(const char* pLabel, nn::nex::String* pValue)
-{
-    ScopedCS lock(m_Lock);
-    if (!GetStatus() || m_Unknown0x10CE != 0) {
-        return false;
-    }
-    if (strcmp(pLabel, "Content-Length") == 0) {
-        // (from the response that the thread received)
-        const char* pContentLength = m_ContentLength;
-        if (strcmp(pContentLength, "") == 0) {
-            return false;
-        }
-        String::ReleaseBuffer(pValue->m_pString);
-        String::CopyUtf8String(&pValue->m_pString, pContentLength);
-        return true;
-    }
-    size_t size = 0;
-    if (m_Connection.GetHeaderField(pLabel, nullptr, 0, &size).IsFailure()) {
-        return false;
-    }
-    u32 bufferSize = size + 1;
-    if (bufferSize > 0x1000) {
-        return false;
-    }
-    char* pBuffer = static_cast<char*>(MemoryManager::Allocate(bufferSize));
-    memset(pBuffer, 0, bufferSize);
-    bool isFound = m_Connection.GetHeaderField(pLabel, pBuffer, bufferSize, nullptr).IsSuccess();
-    if (isFound) {
-        String::ReleaseBuffer(pValue->m_pString);
-        String::CopyUtf8String(&pValue->m_pString, pBuffer);
-    }
-    if (pBuffer != nullptr) {
-        MemoryManager::FreeInline(pBuffer);
-    }
-    return isFound;
 }
 
 // 0x00385070 slot 0x50
@@ -339,7 +246,7 @@ nn::nex::qResult nn::nex::CTRHttpConnection::ConvertResult(nn::Result result)
     }
     bit32 value = result.GetPrintableBits();
     if (value == HTTP_RESULT_0x46) {
-        return qResult(RESULT_HTTP_0x14);
+        return qResult(RESULT_NAME_RESOLUTION_FAILED);
     }
     if (value == HTTP_RESULT_0x50) {
         return qResult(RESULT_HTTP_0x15);
@@ -347,7 +254,7 @@ nn::nex::qResult nn::nex::CTRHttpConnection::ConvertResult(nn::Result result)
     if (value == HTTP_RESULT_0x47 || value == HTTP_RESULT_0x48) {
         return qResult(RESULT_HTTP_TIMEOUT);
     }
-    return qResult(RESULT_HTTP_FAILED);
+    return qResult(RESULT_TRANSPORT_FAILURE);
 }
 
 // 0x003850C0
@@ -412,7 +319,7 @@ void nn::nex::CTRHttpConnection::Run()
                 break;
             }
             char contentLength[32];
-            if (m_Connection.GetHeaderField("Content-Length", contentLength, sizeof(contentLength), nullptr).IsSuccess()) {
+            if (m_Connection.GetHeaderField("Content-Length", contentLength, sizeof(contentLength), NULL).IsSuccess()) {
                 pLock->Enter();
                 strncpy(m_ContentLength, contentLength, sizeof(m_ContentLength));
                 m_ContentLength[sizeof(m_ContentLength) - 1] = '\0';

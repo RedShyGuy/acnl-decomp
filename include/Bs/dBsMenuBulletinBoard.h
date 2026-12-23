@@ -50,12 +50,12 @@ public:
     };
 
     BsMenuBulletinBoard(); // 0x002F1450 (name after the RTTI)
-    ~BsMenuBulletinBoard() override; // 0x002F1680
-    oml::framework::Result Initialize() override; // 0x002F0644 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002F1188 slot 0x18
-    oml::framework::Result Calc() override; // 0x002F0D08 slot 0x24
-    oml::framework::Result Draw() override; // 0x002F05EC slot 0x30
-    void OnClose() override; // 0x002EF0AC slot 0x44
+    ~BsMenuBulletinBoard(); // 0x002F1680
+    oml::framework::Result Initialize(); // 0x002F0644 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002F1188 slot 0x18
+    oml::framework::Result Calc(); // 0x002F0D08 slot 0x24
+    oml::framework::Result Draw(); // 0x002F05EC slot 0x30
+    void OnClose(); // 0x002EF0AC slot 0x44
 
 private:
     // the papers move with the scroll bar

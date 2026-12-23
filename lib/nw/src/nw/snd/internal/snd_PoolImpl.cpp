@@ -25,7 +25,7 @@ void nw::snd::internal::PoolImpl::DestroyImpl(void* pMemory, u32 size)
 {
     const void* pEnd = static_cast<u8*>(pMemory) + size;
     PoolImpl* pPrev = this;
-    for (PoolImpl* p = m_pNext; p != nullptr; p = p->m_pNext) {
+    for (PoolImpl* p = m_pNext; p != NULL; p = p->m_pNext) {
         if (pMemory <= p && p < pEnd) {
             pPrev->m_pNext = p->m_pNext;
         } else {
@@ -46,7 +46,7 @@ void nw::snd::internal::PoolImpl::FreeImpl(void* p)
 void* nw::snd::internal::PoolImpl::AllocImpl()
 {
     PoolImpl* p = m_pNext;
-    if (p != nullptr) {
+    if (p != NULL) {
         m_pNext = p->m_pNext;
     }
     return p;
@@ -56,7 +56,7 @@ void* nw::snd::internal::PoolImpl::AllocImpl()
 int nw::snd::internal::PoolImpl::CountImpl() const
 {
     int count = 0;
-    for (PoolImpl* p = m_pNext; p != nullptr; p = p->m_pNext) {
+    for (PoolImpl* p = m_pNext; p != NULL; p = p->m_pNext) {
         ++count;
     }
     return count;

@@ -12,7 +12,7 @@ namespace common {
 class CallContext
 {
 public:
-    enum State : u8
+    enum State
     {
         STATE_NOT_CALLED = 0,
         STATE_CALL_IN_PROGRESS = 1,
@@ -24,6 +24,7 @@ public:
     typedef void (*Callback)(nn::Result result, void* pArg);
 
     CallContext(); // 0x00426944 | fefates:callgraph [tier C]
+    ~CallContext();
 
     void Reset(); // 0x0042691C | fefates:callgraph [tier C]
     // the call begins (always true)

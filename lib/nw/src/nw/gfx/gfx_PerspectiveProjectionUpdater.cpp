@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 #include <new>
 
 #include "nn/math/math_Api.h"
@@ -82,8 +82,8 @@ nw::gfx::PerspectiveProjectionUpdater* nw::gfx::PerspectiveProjectionUpdater::Cr
     pResource->fovy = s_DefaultFovy;
     pResource->aspectRatio = s_DefaultAspectRatio;
 
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     return new (pMemory) PerspectiveProjectionUpdater(pAllocator, true, pResource);
 }
@@ -93,8 +93,8 @@ nw::gfx::PerspectiveProjectionUpdater* nw::gfx::PerspectiveProjectionUpdater::Cr
                                                                                    res::ResPerspectiveProjectionUpdater resource)
 {
     void* pMemory = pAllocator->Alloc(sizeof(PerspectiveProjectionUpdater), 4);
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     return new (pMemory) PerspectiveProjectionUpdater(pAllocator, false, resource.ptr());
 }
@@ -112,7 +112,7 @@ void nw::gfx::PerspectiveProjectionUpdater::Update(nn::math::MTX44* pProjection,
 // 0x004A46F4 (deleting dtor)
 nw::gfx::PerspectiveProjectionUpdater::~PerspectiveProjectionUpdater()
 {
-    if (m_IsResourceOwner && m_pResource != nullptr) {
+    if (m_IsResourceOwner && m_pResource != NULL) {
         GetAllocator()->Free(m_pResource);
     }
 }

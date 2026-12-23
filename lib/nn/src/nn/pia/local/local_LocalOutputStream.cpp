@@ -59,26 +59,6 @@ nn::pia::local::LocalOutputStream::~LocalOutputStream()
     // empty (in the original too)
 }
 
-// 0x00730298
-// 0x00774AF0 (thunk)
-bool nn::pia::local::LocalOutputStream::IsBroadcast()
-{
-    return true;
-}
-
-// 0x007302A0
-// 0x00774AF8 (thunk)
-u32 nn::pia::local::LocalOutputStream::GetDestinationNumMax()
-{
-    return 1;
-}
-
-// 0x007302A8
-void nn::pia::local::LocalOutputStream::vf_0x08()
-{
-    // empty (in the original too)
-}
-
 } // namespace local
 } // namespace pia
 } // namespace nn

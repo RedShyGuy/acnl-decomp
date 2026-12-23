@@ -6,7 +6,7 @@
 #include "nn/nex/nex_PeriodicJob.h"
 #include "nn/nex/nex_Scheduler.h"
 #include "nn/nex/nex_SystemSetting.h"
-#include <cwchar>
+#include <wchar.h>
 
 namespace nn {
 namespace nex {
@@ -17,13 +17,13 @@ SystemSetting s_CheckExpiredCallsPeriod(L"CallContextRegisterCheckExpiredCalls",
 } // namespace
 
 // 0x0096C91C (name is ours)
-bool CallContextRegister::s_IsCancelDisabled;
+bool CallContextRegister::s_IsCancelDisabled = false;
 
 // 0x00391A54 | fefates:bytes [tier B]
 void nn::nex::CallContextRegister::Unregister(unsigned int id)
 {
     m_CallContexts.erase(m_CallContexts.find(id));
-    std::pair<std::multimap<u32, u32>::iterator, std::multimap<u32, u32>::iterator> range = m_Associations.equal_range(id);
+    std::pair<qMultiMap<u32, u32>::iterator, qMultiMap<u32, u32>::iterator> range = m_Associations.equal_range(id);
     m_Associations.erase(range.first, range.second);
 }
 
@@ -32,7 +32,7 @@ nn::nex::CallContext* nn::nex::CallContextRegister::GetCallContext(unsigned int 
 {
     qMap<u32, CallContext*>::iterator it = m_CallContexts.find(id);
     if (it == m_CallContexts.end()) {
-        return nullptr;
+        return NULL;
     }
     return it->second;
 }
@@ -41,8 +41,8 @@ nn::nex::CallContext* nn::nex::CallContextRegister::GetCallContext(unsigned int 
 void nn::nex::CallContextRegister::GetAssociatedId(unsigned int id, nn::nex::qVector<unsigned int>* pIds)
 {
     pIds->clear();
-    std::pair<std::multimap<u32, u32>::iterator, std::multimap<u32, u32>::iterator> range = m_Associations.equal_range(id);
-    for (std::multimap<u32, u32>::iterator it = range.first; it != range.second; ++it) {
+    std::pair<qMultiMap<u32, u32>::iterator, qMultiMap<u32, u32>::iterator> range = m_Associations.equal_range(id);
+    for (qMultiMap<u32, u32>::iterator it = range.first; it != range.second; ++it) {
         pIds->push_back(it->second);
     }
 }
@@ -51,12 +51,12 @@ void nn::nex::CallContextRegister::GetAssociatedId(unsigned int id, nn::nex::qVe
 bool nn::nex::CallContextRegister::BeginTermination()
 {
     Core* pCore = Core::GetInstance();
-    Scheduler* pScheduler = pCore != nullptr ? pCore->m_pScheduler : nullptr;
+    Scheduler* pScheduler = pCore != NULL ? pCore->m_pScheduler : NULL;
     if (!pScheduler->Cancel(m_pTimeoutJob)) {
         m_pTimeoutJob->SetState(Job::STATE_COMPLETED);
     }
     m_pTimeoutJob->ReleaseRef();
-    m_pTimeoutJob = nullptr;
+    m_pTimeoutJob = NULL;
     return true;
 }
 
@@ -81,7 +81,7 @@ void nn::nex::CallContextRegister::CancelCallContexts(void* pOwner, unsigned int
     }
     for (u32* pId = cancelledIds.begin(); pId != cancelledIds.end(); pId++) {
         CallContext* pCallContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(*pId);
-        if (pCallContext != nullptr) {
+        if (pCallContext != NULL) {
             pCallContext->Cancel(CallContext::STATE_CANCELLED);
         }
     }
@@ -109,7 +109,7 @@ void nn::nex::CallContextRegister::CheckExpiredCalls(int unused)
     }
     for (u32* pId = cancelledIds.begin(); pId != cancelledIds.end(); pId++) {
         CallContext* pCallContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(*pId);
-        if (pCallContext != nullptr) {
+        if (pCallContext != NULL) {
             pCallContext->Cancel(CallContext::STATE_CANCELLED);
         }
     }
@@ -141,7 +141,7 @@ void nn::nex::CallContextRegister::Start()
         Job::JOB_TYPE_DEFAULT, DebugString(String(L"CallContextRegister::CheckExpiredCalls")), this, &CallContextRegister::CheckExpiredCalls, 0);
     m_pTimeoutJob->m_Period = s_CheckExpiredCallsPeriod.m_Value;
     m_pTimeoutJob->AcquireRef();
-    Scheduler::GetInstanceInline()->Queue(m_pTimeoutJob, false);
+    Scheduler::GetInstance()->Queue(m_pTimeoutJob, false);
 }
 
 // 0x00392350 | fefates:bytes [tier B]
@@ -156,7 +156,7 @@ unsigned int nn::nex::CallContextRegister::Register(nn::nex::CallContext* pCallC
 }
 
 // 0x003924AC | fefates:bytes [tier B]
-nn::nex::CallContextRegister::CallContextRegister() : SystemComponent(String(L"CallContextRegister")), m_NextId(1), m_pTimeoutJob(nullptr)
+nn::nex::CallContextRegister::CallContextRegister() : SystemComponent(String(L"CallContextRegister")), m_NextId(1), m_pTimeoutJob(NULL)
 {
 }
 
@@ -174,21 +174,6 @@ nn::nex::CallContextRegister::~CallContextRegister()
     }
 }
 
-// 0x0072CBA8
-const wchar_t* nn::nex::CallContextRegister::GetType() const
-{
-    return L"CallContextRegister";
-}
-
-// 0x0072CBD8
-bool nn::nex::CallContextRegister::IsAKindOf(const wchar_t* pType) const
-{
-    if (wcscmp(L"CallContextRegister", pType) == 0) {
-        return true;
-    }
-    return wcscmp(L"SystemComponent", pType) == 0;
-}
-
 // 0x007D4690 | fefates:bytes [tier B]
 template void nn::nex::MethodCallJob<nn::nex::CallContextRegister, int, nn::nex::PeriodicJob>::Execute();
 
@@ -202,11 +187,3 @@ template nn::nex::String nn::nex::MethodCallJob<nn::nex::CallContextRegister, in
 } // namespace nex
 } // namespace nn
 
-namespace __rw {
-// 0x008060BC (name is ours)
-template __rb_tree<u32, std::pair<const u32, nn::nex::CallContext*>, __select1st<std::pair<const u32, nn::nex::CallContext*>, u32>, std::less<u32>, nn::nex::MemAllocator<std::pair<const u32, nn::nex::CallContext*> > >::iterator __rb_tree<u32, std::pair<const u32, nn::nex::CallContext*>, __select1st<std::pair<const u32, nn::nex::CallContext*>, u32>, std::less<u32>, nn::nex::MemAllocator<std::pair<const u32, nn::nex::CallContext*> > >::erase(iterator it);
-// 0x0080671C (name is ours)
-template void __rb_tree<u32, std::pair<const u32, nn::nex::CallContext*>, __select1st<std::pair<const u32, nn::nex::CallContext*>, u32>, std::less<u32>, nn::nex::MemAllocator<std::pair<const u32, nn::nex::CallContext*> > >::_C_erase(Node* pNode);
-// 0x00806758 (name is ours)
-template __rb_tree<u32, std::pair<const u32, nn::nex::CallContext*>, __select1st<std::pair<const u32, nn::nex::CallContext*>, u32>, std::less<u32>, nn::nex::MemAllocator<std::pair<const u32, nn::nex::CallContext*> > >::iterator __rb_tree<u32, std::pair<const u32, nn::nex::CallContext*>, __select1st<std::pair<const u32, nn::nex::CallContext*>, u32>, std::less<u32>, nn::nex::MemAllocator<std::pair<const u32, nn::nex::CallContext*> > >::_C_insert(Node* pNode, Node* pParent, const std::pair<const u32, nn::nex::CallContext*>& value);
-} // namespace __rw

@@ -1,6 +1,6 @@
 #include "Other/dHelpers2F.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Ac/dAcNpcNml_TalkRcptExtern.h"
 #include "Bs/dBsMenuMgrExtern.h"

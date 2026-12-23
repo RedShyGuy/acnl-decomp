@@ -59,7 +59,7 @@ Unknown958235 g_Unknown958235;
 
 namespace {
 // (inline) GetAddressBook: the original inlines it in this file (except in ResetTownJmpUnits, which calls the copy)
-DECOMP_ALWAYS_INLINE AddressBook* GetBook(u32 id)
+inline AddressBook* GetBook(u32 id)
 {
     if (id < ADDRESS_BOOK_NUM) {
         return AddressBook::s_pBooks[id];
@@ -72,7 +72,7 @@ DECOMP_ALWAYS_INLINE AddressBook* GetBook(u32 id)
 StrcUnitMap* s_pOwnStrcUnitMap;
 
 // (inline) the book of the structures of a stage (false: the stage has none)
-DECOMP_ALWAYS_INLINE bool GetStageBook(u32* book, stage::Name stage)
+inline bool GetStageBook(u32* book, stage::Name stage)
 {
     if (stage::IsKind(stage::KIND_VILLAGE, stage)) {
         *book = ADDRESS_BOOK_VILLAGE;
@@ -99,7 +99,7 @@ DECOMP_ALWAYS_INLINE bool GetStageBook(u32* book, stage::Name stage)
 }
 
 // (inline) the entry of a book with the index (false: none; entry stays)
-DECOMP_ALWAYS_INLINE bool FindEntryOfIndex(AddressBook* book, s32 index, AddressBook::Entry* entry)
+inline bool FindEntryOfIndex(AddressBook* book, s32 index, AddressBook::Entry* entry)
 {
     const AddressBook::Iterator it = FindEntryIf(book, EntryOfIndex(index));
     if (it != GetAddressBookEnd(book)) {
@@ -110,7 +110,7 @@ DECOMP_ALWAYS_INLINE bool FindEntryOfIndex(AddressBook* book, s32 index, Address
 }
 
 // (inline) the entries of a book are put into a map
-DECOMP_ALWAYS_INLINE void RegisterBook(AddressBook* book, u32 map)
+inline void RegisterBook(AddressBook* book, u32 map)
 {
     const AddressBook::Iterator end = GetAddressBookEnd(book);
     for (AddressBook::Iterator it(book); it != end; ++it) {
@@ -119,7 +119,7 @@ DECOMP_ALWAYS_INLINE void RegisterBook(AddressBook* book, u32 map)
 }
 
 // (inline) the units of the entries of a book are put into the jump data of a field
-DECOMP_ALWAYS_INLINE void ApplyBookUnits(AddressBook* book, FieldName field, bool isPlaced)
+inline void ApplyBookUnits(AddressBook* book, FieldName field, bool isPlaced)
 {
     const AddressBook::Iterator end = GetAddressBookEnd(book);
     for (AddressBook::Iterator it(book); it != end; ++it) {
@@ -129,7 +129,7 @@ DECOMP_ALWAYS_INLINE void ApplyBookUnits(AddressBook* book, FieldName field, boo
 }
 
 // (inline) the units of the entries of a book by their index (Get) are put into the jump data of the current field
-DECOMP_ALWAYS_INLINE void ApplyBookUnitsByIndex(AddressBook* book, bool isPlaced)
+inline void ApplyBookUnitsByIndex(AddressBook* book, bool isPlaced)
 {
     const u32 num = book->GetNum();
     for (u32 i = 0; i < num; i++) {
@@ -140,7 +140,7 @@ DECOMP_ALWAYS_INLINE void ApplyBookUnitsByIndex(AddressBook* book, bool isPlaced
 }
 
 // (inline) the entry of a book at the unit (the end if none)
-DECOMP_ALWAYS_INLINE AddressBook::Iterator FindEntryAt(AddressBook* book, s32 x, s32 z)
+inline AddressBook::Iterator FindEntryAt(AddressBook* book, s32 x, s32 z)
 {
     const AddressBook::Iterator end = GetAddressBookEnd(book);
     for (AddressBook::Iterator it(book); it != end; ++it) {
@@ -152,7 +152,7 @@ DECOMP_ALWAYS_INLINE AddressBook::Iterator FindEntryAt(AddressBook* book, s32 x,
 }
 
 // (inline) the book has an entry of the structure
-DECOMP_ALWAYS_INLINE bool ContainsStructure(AddressBook* book, u8 structure)
+inline bool ContainsStructure(AddressBook* book, u8 structure)
 {
     const AddressBook::Iterator end = GetAddressBookEnd(book);
     for (AddressBook::Iterator it(book); it != end; ++it) {
@@ -164,14 +164,14 @@ DECOMP_ALWAYS_INLINE bool ContainsStructure(AddressBook* book, u8 structure)
 }
 
 // (inline) the public works project of the town
-DECOMP_ALWAYS_INLINE SvPwpProject* GetProject()
+inline SvPwpProject* GetProject()
 {
     return &GetGardenPlus()->data.townData.nextPwpToBuild;
 }
 
 // (inline) the units of the town around unit get the units of the ground again where the structure file has a unit
 // (data: the units of the structure at the center of the file; offset: the first unit of rect relative to unit)
-DECOMP_ALWAYS_INLINE void RestoreGroundUnits(Field* field, const FieldRect& rect, const Vector2i& unit, const StrcFileData* data,
+inline void RestoreGroundUnits(Field* field, const FieldRect& rect, const Vector2i& unit, const StrcFileData* data,
                                bool isTestedInData)
 {
     Vector2i block;
@@ -206,7 +206,7 @@ DECOMP_ALWAYS_INLINE void RestoreGroundUnits(Field* field, const FieldRect& rect
 }
 
 // (inline) the other section of the Happy Home Showcase of a section book (false: the book is no section)
-DECOMP_ALWAYS_INLINE bool GetOtherExhibitionBook(u32* other, u32 book)
+inline bool GetOtherExhibitionBook(u32* other, u32 book)
 {
     switch (book) {
     case ADDRESS_BOOK_EXHIBITION_NORTH:

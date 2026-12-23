@@ -29,10 +29,10 @@ public:
     // (the vtable entry 0x0057C650 is a nop that falls into ~Actor)
     virtual ~AcFishCommon(); // 0x0057C650 slot 0x00
     // 0x001E96DC slot 0x04 (deleting dtor)
-    SvFgName GetItem() const override; // 0x00712548 slot 0x44
-    void Setup() override; // 0x001E928C slot 0x58
-    void Cleanup() override; // 0x001E92B0 slot 0x5C
-    const char* GetModelPath() const override; // 0x00712554 slot 0x68
+    SvFgName GetItem() const; // 0x00712548 slot 0x44
+    void Setup(); // 0x001E928C slot 0x58
+    void Cleanup(); // 0x001E92B0 slot 0x5C
+    const char* GetModelPath() const; // 0x00712554 slot 0x68
     // the rotation y turned towards m_TargetPosition by the turn of m_Speed on a circle of radius; while it turns a
     // full step the body bends against the turn (at most maxBend), else it straightens with what is left of the step
     virtual void TurnToTarget(f32 radius, s16 maxBend); // 0x001E9340 slot 0x8C

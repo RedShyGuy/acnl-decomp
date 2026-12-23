@@ -21,12 +21,14 @@ class FatalNotificationHandler : public nn::srv::NotificationHandler
 {
 public:
     virtual void HandleNotification();
+    // (the implicit destructor is at 0x00346A64; the static initializer registers it)
 };
 
 // 0x00346A54 slot 0x00
 void FatalNotificationHandler::HandleNotification()
 {
-    nn::err::CTR::ThrowFatalErrAll(nn::Result(RESULT_FATAL_NOTIFICATION), nn::err::CTR::GetCurrentAddress());
+    nn::Result result(RESULT_FATAL_NOTIFICATION);
+    nn::err::CTR::ThrowFatalErrAll(result, nn::err::CTR::GetCurrentAddress());
 }
 
 typedef nn::srv::EventNotificationHandlerBase<nn::os::LightEvent> EventHandler;

@@ -16,8 +16,8 @@
 namespace sead {
 // (out of line: the derived constructors call it)
 // 0x0012C7B0 (name is ours)
-DECOMP_NOINLINE sead::GameFramework::GameFramework()
-    : Framework(), mDisplayState(0), mString0(""), mString1(""), mString2(""), mThread(nullptr),
+sead::GameFramework::GameFramework()
+    : Framework(), mDisplayState(0), mString0(""), mString1(""), mString2(""), mThread(NULL),
       mDrawLockFunction(&lockDrawContext_), field_0x4C(0)
 {
 }
@@ -32,7 +32,7 @@ void sead::GameFramework::initialize(const InitializeArg& arg)
 void sead::GameFramework::initialize_(const InitializeArg& arg)
 {
     Framework::initialize(arg);
-    Heap* root = HeapMgr::s_RootHeaps.size() > 0 ? HeapMgr::s_RootHeaps.at(0) : nullptr;
+    Heap* root = HeapMgr::s_RootHeaps.size() > 0 ? HeapMgr::s_RootHeaps.at(0) : NULL;
     ExpHeap* heap = ExpHeap::create(root->getMaxAllocatableSize(4), "sead::SystemManagers", root,
                                     Heap::HEAP_DIRECTION_FORWARD, false);
     {
@@ -120,7 +120,7 @@ void sead::GameFramework::waitStartDisplayLoop_()
         mTaskMgr->calcCreation_();
         mTaskMgr->calcDestruction_();
         Graphics::s_pInstance->unlockDrawContext();
-        if (mTaskMgr->mRootTask != nullptr || mDisplayState != 0) {
+        if (mTaskMgr->mRootTask != NULL || mDisplayState != 0) {
             break;
         }
         Thread::sleep(TickSpan::fromMilliSeconds(10));
@@ -135,7 +135,7 @@ void sead::GameFramework::waitStartDisplayLoop_()
 // 0x00543110 (deleting dtor)
 sead::GameFramework::~GameFramework()
 {
-    if (mThread != nullptr) {
+    if (mThread != NULL) {
         mThread->quitAndDestroySingleThread(false);
         delete mThread;
     }

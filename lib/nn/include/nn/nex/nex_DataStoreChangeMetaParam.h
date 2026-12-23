@@ -18,12 +18,7 @@ ASSERT_SIZE(DataStoreChangeMetaParam, 0x110);
 
 // (out of line)
 template <>
-DECOMP_NOINLINE void DDLClassMetaType<DataStoreChangeMetaParam>::Add(Message* pMessage, const nn::nex::DataStoreChangeMetaParam& value);
+void DDLClassMetaType<DataStoreChangeMetaParam>::Add(Message* pMessage, const nn::nex::DataStoreChangeMetaParam& value);
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// (out of line)
-template <>
-DECOMP_NOINLINE void vector<nn::nex::DataStoreChangeMetaParam, nn::nex::MemAllocator<nn::nex::DataStoreChangeMetaParam> >::_C_insert_aux(nn::nex::DataStoreChangeMetaParam* pos, const nn::nex::DataStoreChangeMetaParam& value);
-} // namespace std

@@ -25,8 +25,6 @@ const nn::boss::ResultCode CODE_INVALID_PERMISSION = static_cast<nn::boss::Resul
 const nn::boss::ResultCode CODE_NOT_INITIALIZED = static_cast<nn::boss::ResultCode>(43);
 const nn::boss::ResultCode CODE_SIZE_MISMATCH = static_cast<nn::boss::ResultCode>(44);
 const nn::boss::ResultCode CODE_INVALID_CFG_INFO_TYPE = static_cast<nn::boss::ResultCode>(193);
-// the result of an unknown code
-const bit32 RESULT_UNKNOWN = 0xC960F84D;
 
 const u32 TARGET_DURATION_MAX = 0x10000;
 const u8 ACTION_CODE_MAX = 14;
@@ -55,7 +53,13 @@ inline void KeepFailure(nn::Result result)
 // 0x0046DA44 | nintendogs:bytes [tier A]
 bool CheckTaskIdOk(const char* pTaskId)
 {
-    return pTaskId != 0 && *pTaskId != 0;
+    bool isOk = true;
+    if (pTaskId == NULL) {
+        isOk = false;
+    } else if (*pTaskId == '\0') {
+        isOk = false;
+    }
+    return isOk;
 }
 
 // 0x0046DA5C | nintendogs:bytes [tier A]
@@ -83,8 +87,8 @@ nn::Result InitilizeUserIpc()
 // 0x0046DAAC | nintendogs:bytes [tier A]
 nn::Result GetUserIpcInstance(nn::boss::detail::User*& pUser)
 {
-    pUser = s_IpcManager.m_IsUserInitialized ? &s_IpcManager.m_User : 0;
-    if (pUser == 0) {
+    pUser = s_IpcManager.GetUser();
+    if (pUser == NULL) {
         return ChangeBossRetCodeToResult(CODE_NOT_INITIALIZED);
     }
     return nn::Result();
@@ -284,8 +288,8 @@ nn::Result VerifyTaskPolicyConfig(nn::boss::TaskPolicy* pPolicy)
 // 0x0046E108 | nintendogs:bytes [tier A]
 nn::Result GetPrivilegedIpcInstance(nn::boss::detail::Privileged*& pPrivileged)
 {
-    pPrivileged = s_IpcManager.m_IsPrivilegedInitialized ? &s_IpcManager.m_Privileged : 0;
-    if (pPrivileged == 0) {
+    pPrivileged = s_IpcManager.GetPrivileged();
+    if (pPrivileged == NULL) {
         return ChangeBossRetCodeToResult(CODE_NOT_INITIALIZED);
     }
     return nn::Result();
@@ -327,185 +331,6 @@ nn::Result SendPropertyUserInternal(nn::boss::PropertyType type, unsigned char* 
     }
     KeepFailure(result);
     return result;
-}
-
-// 0x0046E2A0 | nintendogs:bytes [tier A]
-nn::Result ChangeBossRetCodeToResult(nn::boss::ResultCode code)
-{
-    switch (code) {
-    case RESULT_CODE_SUCCESS:
-        return nn::Result();
-    case 1:
-        return nn::Result(0xD8E0F801);
-    case 2:
-        return nn::Result(0xD8E0F802);
-    case 3:
-        return nn::Result(0xD8E0F803);
-    case 4:
-        return nn::Result(0xD8E0F804);
-    case 5:
-        return nn::Result(0xD8E0F805);
-    case 6:
-        return nn::Result(0xD8E0F806);
-    case 7:
-        return nn::Result(0xD8E0F807);
-    case 8:
-        return nn::Result(0xC8A0F808);
-    case 9:
-        return nn::Result(0xD8E0F809);
-    case 10:
-        return nn::Result(0xD8E0F80A);
-    case 11:
-        return nn::Result(0xD8E0F80B);
-    case 12:
-        return nn::Result(0xD8E0F80C);
-    case 13:
-        return nn::Result(0xC8A0F80D);
-    case 14:
-        return nn::Result(0xD8E0F80E);
-    case 15:
-        return nn::Result(0xD8E0F80F);
-    case 16:
-        return nn::Result(0xD8E0F810);
-    case 17:
-        return nn::Result(0xD8E0F811);
-    case 18:
-        return nn::Result(0xD8E0F812);
-    case 19:
-        return nn::Result(0xD8E0F813);
-    case 20:
-        return nn::Result(0xD8E0F814);
-    case 21:
-        return nn::Result(0xD8E0F815);
-    case 26:
-        return nn::Result(0xD8E0F81A);
-    case 27:
-        return nn::Result(0xD8E0F81B);
-    case 28:
-        return nn::Result(0xD8E0F81C);
-    case 29:
-        return nn::Result(0xD8E0F81D);
-    case 30:
-        return nn::Result(0xD8E0F81E);
-    case 31:
-        return nn::Result(0xD8E0F81F);
-    case 32:
-        return nn::Result(0xD8E0F820);
-    case 33:
-        return nn::Result(0xD8E0F821);
-    case 34:
-        return nn::Result(0xD8E0F822);
-    case 35:
-        return nn::Result(0xD860F823);
-    case 36:
-        return nn::Result(0xD860F824);
-    case 37:
-        return nn::Result(0xD860F825);
-    case 38:
-        return nn::Result(0xD8E0F826);
-    case 39:
-        return nn::Result(0xD8E0F827);
-    case 40:
-        return nn::Result(0xD8E0F828);
-    case 41:
-        return nn::Result(0xD840F829);
-    case 42:
-        return nn::Result(0xD840F82A);
-    case 43:
-        return nn::Result(0xC8A0F82B);
-    case 44:
-        return nn::Result(0xD860F82C);
-    case 45:
-        return nn::Result(0xD860F82D);
-    case 46:
-        return nn::Result(0xC8A0F82E);
-    case 47:
-        return nn::Result(0xD860F82F);
-    case 48:
-        return nn::Result(0xD860F830);
-    case 49:
-        return nn::Result(0xD860F831);
-    case 50:
-        return nn::Result(0xC8A0F832);
-    case 51:
-        return nn::Result(0xC8A0F833);
-    case 52:
-        return nn::Result(0xC8A0F834);
-    case 53:
-        return nn::Result(0xC8A0F835);
-    case 54:
-        return nn::Result(0xC8A0F836);
-    case 55:
-        return nn::Result(0xC8A0F837);
-    case 56:
-        return nn::Result(0xC8A0F838);
-    case 57:
-        return nn::Result(0xC8A0F839);
-    case 58:
-        return nn::Result(0xC8A0F83A);
-    case 59:
-        return nn::Result(0xC8A0F83B);
-    case 60:
-        return nn::Result(0xC8A0F83C);
-    case 61:
-        return nn::Result(0xC8A0F83D);
-    case 62:
-        return nn::Result(0xC8A0F83E);
-    case 63:
-        return nn::Result(0xC8A0F83F);
-    case 64:
-        return nn::Result(0xC8A0F840);
-    case 65:
-        return nn::Result(0xC8A0F841);
-    case 66:
-        return nn::Result(0xC8A0F842);
-    case 67:
-        return nn::Result(0xC8A0F843);
-    case 68:
-        return nn::Result(0xC960F844);
-    case 69:
-        return nn::Result(0xD840F845);
-    case 70:
-        return nn::Result(0xD840F846);
-    case 71:
-        return nn::Result(0xC8A0F847);
-    case 72:
-        return nn::Result(0xC8A0F848);
-    case 73:
-        return nn::Result(0xC8A0F849);
-    case 74:
-        return nn::Result(0xC960F84A);
-    case 75:
-        return nn::Result(0xC960F84B);
-    case 76:
-        return nn::Result(0xC960F84C);
-    case 192:
-        return nn::Result(0xD8E0F8C0);
-    case 193:
-        return nn::Result(0xD8E0F8C1);
-    case 194:
-        return nn::Result(0xD860F8C2);
-    case 195:
-        return nn::Result(0xD860F8C3);
-    case 196:
-        return nn::Result(0xD860F8C4);
-    case 197:
-        return nn::Result(0xC8A0F8C5);
-    case 198:
-        return nn::Result(0xC8A0F8C6);
-    case 1004:
-        return nn::Result(0xD8E0FBEC);
-    case 1014:
-        return nn::Result(0xD8E0FBF6);
-    case 1018:
-        return nn::Result(0xC8A0FBFA);
-    case 1020:
-        return nn::Result(0xC8A0FBFC);
-    case 1021:
-        return nn::Result(0xD8E0FBFD);
-    default:
-        return nn::Result(RESULT_UNKNOWN);
-    }
 }
 
 // the received size must be the asked one

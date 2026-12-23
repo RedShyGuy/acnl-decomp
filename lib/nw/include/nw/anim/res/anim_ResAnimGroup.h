@@ -43,7 +43,7 @@ class ResAnimGroup
 {
 public:
     // (inline)
-    explicit ResAnimGroup(const void* pData = nullptr) : m_pData(static_cast<const ResAnimGroupData*>(pData)) {}
+    explicit ResAnimGroup(const void* pData = NULL) : m_pData(static_cast<const ResAnimGroupData*>(pData)) {}
     const ResAnimGroupData* ptr() const { return m_pData; }
     s32 GetMemberCount() const { return m_pData->memberCount; }
     u32 GetTargetType() const { return m_pData->targetType; }

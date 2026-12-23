@@ -77,7 +77,7 @@ const u32 HHA_THEME_INDEX = 17;
 
 // (inline) a message of SYS_2D_UI
 template <u32 N>
-DECOMP_ALWAYS_INLINE void ReadUiWord(script::WordFix<N>* word, u32 label)
+inline void ReadUiWord(script::WordFix<N>* word, u32 label)
 {
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(word, "SYS_2D_UI", label, 0);
@@ -85,13 +85,13 @@ DECOMP_ALWAYS_INLINE void ReadUiWord(script::WordFix<N>* word, u32 label)
 }
 
 // (inline) the control is busy with a chosen button (the original asks IsSelectOkDone twice)
-DECOMP_ALWAYS_INLINE bool IsControlBusy(ButtonActionControl& control)
+inline bool IsControlBusy(ButtonActionControl& control)
 {
     return control.IsSelectOkDone() || control.IsSelectOkDone() || control.IsSelectOkOngoing();
 }
 
 // (inline) the button is shown as not pressed
-DECOMP_ALWAYS_INLINE void ShowReleased(ButtonActionNode& node)
+inline void ShowReleased(ButtonActionNode& node)
 {
     node.m_IsPressed = false;
     node.Animate(node.m_TouchOk, false);

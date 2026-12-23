@@ -20,13 +20,13 @@ nn::nex::NATProperties::NATProperties()
 // 0x0072A618
 u8 nn::nex::NATProperties::GetNATMapping() const
 {
-    return GetNATMappingInline();
+    return g_pUnknown0x96CA28 != NULL ? NAT_UNKNOWN : m_NatMapping;
 }
 
 // 0x0072A634
 u8 nn::nex::NATProperties::GetNATFiltering() const
 {
-    return GetNATFilteringInline();
+    return g_pUnknown0x96CA28 != NULL ? NAT_UNKNOWN : m_NatFiltering;
 }
 
 // 0x00361FE8 (name is ours)

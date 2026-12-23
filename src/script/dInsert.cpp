@@ -34,7 +34,7 @@ extern const u8 s_ConstellationIndices[12] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 
 // (inline) a random string of the list that no other word of the array has; the index of the string goes into the
 // key of the word
 template <u32 N>
-DECOMP_ALWAYS_INLINE void PickRandomString(WordKey<N, int>* words, u32 index, const char* label)
+inline void PickRandomString(WordKey<N, int>* words, u32 index, const char* label)
 {
     WordKey<N, int>* word = &words[index];
     if (!IsEmpty(*word)) {

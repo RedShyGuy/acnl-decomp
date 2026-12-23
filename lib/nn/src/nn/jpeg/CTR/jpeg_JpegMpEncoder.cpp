@@ -22,12 +22,13 @@ inline void SetError(detail::JpegMpEncoderWorkObj* work, s8 error)
     }
 }
 
-// clears the work memory and sets up the MP tables behind it; returns its end
-inline u8* InitializeWork(detail::JpegMpEncoderWorkObj* work)
+// clears the work memory and sets up the MP tables behind it; returns the size used
+inline size_t InitializeWork(void* buffer)
 {
+    detail::JpegMpEncoderWorkObj* work = static_cast<detail::JpegMpEncoderWorkObj*>(buffer);
     const u32 maxImages = work->m_MaxImageCount;
-    memset(work, 0, JpegMpEncoder::GetWorkBufferSize(maxImages));
-    u8* end = reinterpret_cast<u8*>(work) + sizeof(detail::JpegMpEncoderWorkObj);
+    memset(buffer, 0, JpegMpEncoder::GetWorkBufferSize(maxImages));
+    u8* end = static_cast<u8*>(buffer) + sizeof(detail::JpegMpEncoderWorkObj);
     if (maxImages != 0) {
         work->m_MpEntries = reinterpret_cast<detail::JpegMpEncoderMpEntry*>(end);
         work->m_ImageUniqueIds = reinterpret_cast<char*>(end + maxImages * sizeof(detail::JpegMpEncoderMpEntry));
@@ -37,7 +38,7 @@ inline u8* InitializeWork(detail::JpegMpEncoderWorkObj* work)
         detail::InitializeJpegMpEncoderApp2AttributeTagWork(work);
     }
     detail::InitializeJpegMpEncoderApp1TagWork(work);
-    return end;
+    return end - static_cast<u8*>(buffer);
 }
 } // namespace
 
@@ -54,14 +55,14 @@ bool nn::jpeg::CTR::JpegMpEncoder::Initialize(void* buffer, size_t size, size_t 
     }
     m_Work = static_cast<detail::JpegMpEncoderWorkObj*>(buffer);
     m_Work->m_MaxImageCount = maxImages;
-    u8* end = InitializeWork(m_Work);
+    u8* end = static_cast<u8*>(buffer) + InitializeWork(m_Work);
     memset(&m_Settings, 0, sizeof(m_Settings));
     ClearTemporarySetting();
-    if (static_cast<size_t>(end - static_cast<u8*>(buffer)) != required) {
-        return false;
+    if (static_cast<size_t>(end - static_cast<u8*>(buffer)) == required) {
+        m_IsInitialized = true;
+        return true;
     }
-    m_IsInitialized = true;
-    return true;
+    return false;
 }
 
 // 0x00470688 | nintendogs:bytes [tier B]
@@ -119,14 +120,16 @@ u32 nn::jpeg::CTR::JpegMpEncoder::StartJpegEncoder(u8* dst, size_t dstSize, cons
 // 0x004707F0 (name is ours)
 size_t nn::jpeg::CTR::JpegMpEncoder::GetWorkBufferSize(size_t maxImages)
 {
-    if (maxImages == 0) {
-        return sizeof(detail::JpegMpEncoderWorkObj);
+    size_t size = sizeof(detail::JpegMpEncoderWorkObj);
+    if (maxImages != 0) {
+        if (maxImages >= IMAGE_COUNT_MAX) {
+            return 0;
+        }
+        // an MP entry and an image unique ID per image
+        size += maxImages * 16;
+        size += maxImages * 33;
     }
-    if (maxImages >= IMAGE_COUNT_MAX) {
-        return 0;
-    }
-    // an MP entry and an image unique ID per image
-    return sizeof(detail::JpegMpEncoderWorkObj) + maxImages * 16 + maxImages * 33;
+    return size;
 }
 
 // 0x00470820
@@ -258,15 +261,6 @@ void nn::jpeg::CTR::JpegMpEncoder::ClearTemporarySetting()
     m_Settings.m_ThumbnailSampling = PIXEL_SAMPLING_YUV422;
     memcpy(m_Settings.m_DateTime, dateTime, sizeof(dateTime));
     detail::InitializeJpegMpEncoderApp1TagWork(m_Work);
-}
-
-// 0x007374C8 | nintendogs:bytes [tier B]
-s32 nn::jpeg::CTR::JpegMpEncoder::GetLastError() const
-{
-    if (!m_IsInitialized) {
-        return -1;
-    }
-    return m_Work->m_Context.m_Error;
 }
 
 } // namespace CTR

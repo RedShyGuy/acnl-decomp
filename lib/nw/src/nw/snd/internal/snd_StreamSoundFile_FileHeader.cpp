@@ -6,7 +6,7 @@ namespace internal {
 // 0x0073FA38 (name after HasRegionBlock)
 bool nw::snd::internal::StreamSoundFile::FileHeader::HasSeekBlock() const
 {
-    return GetReferenceBy(TYPE_SEEK_BLOCK) != nullptr;
+    return GetReferenceBy(TYPE_SEEK_BLOCK) != NULL;
 }
 
 // 0x0073FA54 | fefates:bytes [tier B]
@@ -17,13 +17,13 @@ const nw::snd::internal::BinaryReferenceWithSize* nw::snd::internal::StreamSound
             return &blocks[i];
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x0073FB14 (name after the reference symbols of the region functions)
 bool nw::snd::internal::StreamSoundFile::FileHeader::HasRegionBlock() const
 {
-    return GetReferenceBy(TYPE_REGION_BLOCK) != nullptr;
+    return GetReferenceBy(TYPE_REGION_BLOCK) != NULL;
 }
 
 // 0x0073FB30 | fefates:bytes [tier B]

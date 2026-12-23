@@ -14,6 +14,6 @@ public:
     TextAreaOneLineBirth(u32 unknown, s32 priority, sead::Heap* heap) : TextAreaOneLine(unknown, priority, heap) {}
     virtual ~TextAreaOneLineBirth(); // 0x00507C78 slot 0x00
     // 0x00507C68 slot 0x04 (deleting dtor)
-    const char* GetLayoutName() override { return "key16_birth"; } // 0x00747910 slot 0x1C
+    const char* GetLayoutName() { return "key16_birth"; } // 0x00747910 slot 0x1C
 };
 } // namespace lyt

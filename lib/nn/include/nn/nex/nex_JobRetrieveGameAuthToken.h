@@ -15,7 +15,7 @@ class JobRetrieveGameAuthToken : public ::nn::nex::StepSequenceJob, public ::nn:
 {
 public:
     // (inline in RetrieveGameAuthTokenClient::RetrieveGameAuthToken)
-    JobRetrieveGameAuthToken() : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_CallContextId(0), m_PrincipalId(0), m_pKey(nullptr) {}
+    JobRetrieveGameAuthToken() : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_CallContextId(0), m_PrincipalId(0), m_pKey(NULL) {}
     virtual ~JobRetrieveGameAuthToken(); // 0x003B47DC slot 0x00 | slot vf_0x00 of nn::nex::RefCountedObject
     // 0x003B47B8 slot 0x04 | fefates:callseq (deleting dtor)
     nn::nex::qResult Initialize(unsigned int callContextId, unsigned int principalId, const nn::nex::String& password, nn::nex::String* pToken,

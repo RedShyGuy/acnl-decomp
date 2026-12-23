@@ -21,10 +21,10 @@ public:
     }
     virtual ~TourList(); // 0x0050C9E0 slot 0x00
     // 0x0050C9A0 slot 0x04 (deleting dtor)
-    s32 GetSelectedId() const override { return m_Selected; } // 0x00747AC4 slot 0x20
-    void InitializeContents(ssys::ma::lyt::ArcResAccReader* arcReader) override; // 0x0050C51C slot 0x30
-    bool SetupItems() override; // 0x0050C90C slot 0x34
-    script::IWord* GetItemWord(s32 index) override { return &m_Names[index]; } // 0x00747ACC slot 0x64
+    s32 GetSelectedId() const { return m_Selected; } // 0x00747AC4 slot 0x20
+    void InitializeContents(ssys::ma::lyt::ArcResAccReader* arcReader); // 0x0050C51C slot 0x30
+    bool SetupItems(); // 0x0050C90C slot 0x34
+    script::IWord* GetItemWord(s32 index) { return &m_Names[index]; } // 0x00747ACC slot 0x64
 
     script::WordFix<70> m_Names[64];  // 0x12CC
 };

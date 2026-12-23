@@ -1,5 +1,5 @@
 #include "g3d/modelEffect/dModelEffectContainer.h"
-#include <cmath>
+#include <math.h>
 #include "g3d/dMaterialAnim.h"
 #include "g3d/dResourceLoader.h"
 #include "g3d/dSkeletalAnim.h"

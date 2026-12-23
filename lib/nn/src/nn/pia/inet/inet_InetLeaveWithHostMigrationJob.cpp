@@ -33,12 +33,6 @@ nn::pia::inet::InetLeaveWithHostMigrationJob::~InetLeaveWithHostMigrationJob()
     // empty (in the original too)
 }
 
-// 0x0072FA60 slot 0x14 | slot vf_0x14 of nn::pia::common::StepSequenceJob
-void nn::pia::inet::InetLeaveWithHostMigrationJob::Trace(unsigned long long) const
-{
-    // empty (in the original too)
-}
-
 } // namespace inet
 } // namespace pia
 } // namespace nn

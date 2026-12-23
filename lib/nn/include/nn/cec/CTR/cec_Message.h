@@ -4,6 +4,8 @@
 #include "nn/Result.h"
 #include "nn/cec/CTR/cec_MessageId.h"
 #include "nn/cec/CTR/cec_Types.h"
+#include "nn/cec/CTR/detail/cec_Result.h"
+#include <string.h>
 
 namespace nn {
 namespace cec {
@@ -46,13 +48,38 @@ public:
     nn::Result GetExHeader(u32 type, u32* pSize, void** pData) const; // 0x00729358 | nintendogs:bytes [tier A]
     // the extended header of type 4 (name is ours)
     nn::Result GetExHeaderType4(void** pData, u32* pSize) const; // 0x007293D4 (name is ours)
-    u32 GetMessageBody(void* buffer, u32 size) const; // 0x00729454 | nintendogs:bytes [tier A]
+    // 0x00729454 | nintendogs:bytes [tier A]
+    u32 GetMessageBody(void* buffer, u32 size) const
+    {
+        if (size > m_BodySize) {
+            size = m_BodySize;
+        }
+        if (m_Body != NULL) {
+            memcpy(buffer, m_Body, size);
+        }
+        return m_BodySize;
+    }
     // the second message id of the header (name is ours)
-    MessageId GetMessageId2(MessageId* pId) const; // 0x00729484 (name is ours)
+    // 0x00729484 (name is ours)
+    MessageId GetMessageId2(MessageId* pId) const
+    {
+        if (pId != NULL) {
+            *pId = MessageId(m_Header.messageId2);
+        }
+        return MessageId(m_Header.messageId2);
+    }
     u32 MakeMessageBinary(void* buffer) const; // 0x007294C8 | nintendogs:bytes [tier A]
     void OutputMessageHeader(void* buffer) const; // 0x00729580 | nintendogs:bytes [tier A]
     // the body without a copy (name is ours)
-    const void* GetMessageBodyPointer(const void** pBody, u32* pSize) const; // 0x00729594 (name is ours)
+    // 0x00729594 (name is ours)
+    const void* GetMessageBodyPointer(const void** pBody, u32* pSize) const
+    {
+        *pSize = m_BodySize;
+        if (pBody != NULL) {
+            *pBody = m_Body;
+        }
+        return m_Body;
+    }
     // (inline, names are ours)
     const CecMessageHeader& GetHeader() const { return m_Header; }
     void SetUserData(u16 userData) { m_Header.userData = userData; }

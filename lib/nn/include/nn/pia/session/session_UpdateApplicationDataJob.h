@@ -19,7 +19,11 @@ public:
     UpdateApplicationDataJob(); // 0x00442CD0
     virtual ~UpdateApplicationDataJob(); // 0x00442D20 slot 0x00
     // 0x00442CF8 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x00734170 slot 0x14
+    // 0x00734170 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual void Cleanup(); // 0x00442C84 slot 0x18
     // the network takes the application data (and sets its first step)
     virtual nn::Result vf_0x1C(const void* pData, u32 size) = 0; // slot 0x1C

@@ -19,7 +19,7 @@ nn::Result nn::fs::CTR::MPCore::detail::FileServerArchive::CreateFile(const Arch
     if (path.size > MAX_PATH_SIZE) {
         return nn::Result(RESULT_PATH_TOO_LONG);
     }
-    nn::fs::Attributes attributes = {};
+    nn::fs::Attributes attributes = {0};
     return GetIpcFileSystem().CreateFile(TRANSACTION_NONE, mArchive, path.type, path.data, path.size, attributes, size);
 }
 
@@ -63,7 +63,7 @@ nn::Result nn::fs::CTR::MPCore::detail::FileServerArchive::OpenDirectory(IDirect
     }
     nn::Handle handle;
     nn::Result result = GetIpcFileSystem().OpenDirectory(&handle, mArchive, path.type, path.data, path.size);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     Directory* opened = new (s_DirectoryHeap.Allocate()) Directory(handle);
@@ -81,7 +81,7 @@ nn::Result nn::fs::CTR::MPCore::detail::FileServerArchive::CreateDirectory(const
     if (path.size > MAX_PATH_SIZE) {
         return nn::Result(RESULT_PATH_TOO_LONG);
     }
-    nn::fs::Attributes attributes = {};
+    nn::fs::Attributes attributes = {0};
     return GetIpcFileSystem().CreateDirectory(TRANSACTION_NONE, mArchive, path.type, path.data, path.size, attributes);
 }
 
@@ -133,10 +133,10 @@ nn::Result nn::fs::CTR::MPCore::detail::FileServerArchive::OpenFile(IFile** file
         return nn::Result(RESULT_PATH_TOO_LONG);
     }
     nn::Handle handle;
-    nn::fs::Attributes attributes = {};
+    nn::fs::Attributes attributes = {0};
     nn::Result result = GetIpcFileSystem().OpenFile(&handle, TRANSACTION_NONE, mArchive, path.type, path.data, path.size,
                                                     mode, attributes);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     File* opened = new (s_FileHeap.Allocate()) File(handle);
@@ -148,23 +148,11 @@ nn::Result nn::fs::CTR::MPCore::detail::FileServerArchive::OpenFile(IFile** file
     return nn::Result();
 }
 
-// 0x00348938 slot 0x34 | nintendogs:bytes
-// 0x003488DC slot 0x38 (deleting dtor)
-nn::fs::CTR::MPCore::detail::FileServerArchive::~FileServerArchive()
-{
-    if (mArchive != 0) {
-        GetIpcFileSystem().CloseArchive(mArchive);
-        mArchive = 0;
-    }
-    // the session belongs to the file system, ~HandleObject must not close it
-    mHandle = nn::Handle();
-}
-
 // 0x00726978 (name is ours)
-DECOMP_NOINLINE nn::fs::ipc::FileSystem nn::fs::CTR::MPCore::detail::FileServerArchive::GetIpcFileSystem() const
+nn::fs::ipc::FileSystem nn::fs::CTR::MPCore::detail::FileServerArchive::GetIpcFileSystem() const
 {
     if (!GetHandle().IsValid()) {
-        nn::err::CTR::ThrowFatalErrAll(nn::Result(RESULT_NOT_OPENED), nn::err::CTR::GetCurrentAddress());
+        nn::err::CTR::ThrowFatalErrAllIfFailure(nn::Result(RESULT_NOT_OPENED));
     }
     return nn::fs::ipc::FileSystem(GetHandle());
 }

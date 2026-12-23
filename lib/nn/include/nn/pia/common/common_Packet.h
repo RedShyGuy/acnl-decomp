@@ -4,6 +4,7 @@
 #include "nn/Result.h"
 #include "nn/pia/common/common_Crypto.h"
 #include "nn/pia/common/common_StationAddress.h"
+#include "pead/peadBitUtil.h"
 
 namespace nn {
 namespace pia {
@@ -20,7 +21,7 @@ public:
     static const unsigned int PAYLOAD_SIZE_MAX = BUFFER_SIZE_MAX - HEADER_SIZE;
 
     // m_State
-    enum State : u8
+    enum State
     {
         STATE_PLAIN = 1,
         STATE_ENCRYPTED = 2,

@@ -1,4 +1,5 @@
 #include "cfl/cfl_Database.h"
+#include "byteswap.h"
 #include "cfl/cfl_Fs.h"
 #include "cfl/cfl_Net.h"
 #include "cfl/cfl_RecentDB.h"
@@ -6,7 +7,7 @@
 #include "nn/fs/fs_Api.h"
 #include "nn/fs/fs_FileInputStream.h"
 
-#include <cstring>
+#include <string.h>
 
 using namespace cfl::detail;
 
@@ -121,20 +122,20 @@ inline void ComputeCRCStepImpl(CFLiDatabase* db)
             break;
         }
     }
-    db->crcCallback(db->crcContext, __builtin_bswap16(db->crc));
+    db->crcCallback(db->crcContext, ByteSwap16(db->crc));
 }
 } // namespace
 
 // 0x00166B60 (name is ours)
 // 0x00169AA8 (copy)
-DECOMP_NOINLINE void CFLi_ComputeCRCStep(CFLiDatabase*)
+void CFLi_ComputeCRCStep(CFLiDatabase*)
 {
     ComputeCRCStepImpl(s_pDatabase);
 }
 
 // computes the CRC16 of "CFOG"/"CFHE" for writing (name is ours)
 // 0x0017CFB4 (name is ours)
-DECOMP_NOINLINE void CFLi_StartComputeCRC(void* context, CFLiCRCCallback callback)
+void CFLi_StartComputeCRC(void* context, CFLiCRCCallback callback)
 {
     CFLiDatabase* db = s_pDatabase;
     if (!CFLi_GetWorking()) {
@@ -163,19 +164,19 @@ void CFLi_DrawDoneDefault()
 }
 
 // 0x00155648 (name is ours)
-DECOMP_NOINLINE bool CFLi_IsNandSharedExtMounted()
+bool CFLi_IsNandSharedExtMounted()
 {
     return s_DatabaseMounted;
 }
 
 // 0x001555B0 (name is ours)
-DECOMP_NOINLINE bool CFLi_IsDatabaseRepairable()
+bool CFLi_IsDatabaseRepairable()
 {
     return s_DatabaseRepairable;
 }
 
 // 0x00155B94 (name is ours)
-DECOMP_NOINLINE s32 CFLi_MountNandContent()
+s32 CFLi_MountNandContent()
 {
     if (s_NandContentMounted) {
         return CFL_RESULT_SUCCESS;
@@ -195,7 +196,7 @@ DECOMP_NOINLINE s32 CFLi_MountNandContent()
 }
 
 // 0x00154568 (name is ours)
-DECOMP_NOINLINE s32 CFLi_DeleteFile(const char* path)
+s32 CFLi_DeleteFile(const char* path)
 {
     nn::Result result = TryDeleteFile(path);
     if (result.IsSuccess() || IsNotFound(result)) {
@@ -212,7 +213,7 @@ void CFLi_EnableSpecialMii(u32 key)
 }
 
 // 0x0013A3EC | nintendogs:callseq-callee [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE bool CFLi_FileExists(const char* path)
+bool CFLi_FileExists(const char* path)
 {
     nn::fs::FileInputStream stream;
     nn::Result result = stream.FileBase::TryInitialize(path, nn::fs::OPEN_MODE_READ);
@@ -224,7 +225,7 @@ DECOMP_NOINLINE bool CFLi_FileExists(const char* path)
 }
 
 // 0x00155C64 | nintendogs:callseq-callee [tier C]
-DECOMP_NOINLINE s32 CFLi_MountNandSharedExt()
+s32 CFLi_MountNandSharedExt()
 {
     if (s_DatabaseMounted) {
         return CFL_RESULT_SUCCESS;
@@ -385,7 +386,7 @@ s32 CFLi_BootLoadDatabaseAsync(CFLiSequenceCallback callback)
 
 // restores the database from the copy
 // 0x001558CC | nintendogs:callseq [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE s32 CFLi_LoadBackupedDatabase()
+s32 CFLi_LoadBackupedDatabase()
 {
     s32 status = CFL_RESULT_4;
     if (s_DatabaseMounted && CFLi_FileExists(OLD_DATABASE_PATH)) {
@@ -669,7 +670,7 @@ void CFLi_BootLoadDatabaseCallback(CFLiDevice*, s32)
 
 // makes an empty database file
 // 0x001546DC (name is ours)
-DECOMP_NOINLINE s32 CFLi_FormatDatabase(CFLiSequenceCallback callback)
+s32 CFLi_FormatDatabase(CFLiSequenceCallback callback)
 {
     s32 status = CFL_RESULT_NOT_AVAILABLE;
     if (CFL_IsAvailable()) {
@@ -918,7 +919,7 @@ void CFLi_FormatCRCDone(CFLiDevice* device, u16 crc)
 
 // moves the received Miis into the list of hidden Miis (the oldest is reused when it is full) and writes them
 // 0x0017390C (name is ours)
-DECOMP_NOINLINE void CFLi_MergeRecentDatabase(CFLiDevice* device)
+void CFLi_MergeRecentDatabase(CFLiDevice* device)
 {
     CFLiReceivedList* received = s_pReceivedList;
     CFLiDatabaseOfficial* official = &s_pDatabase->official;
@@ -1147,7 +1148,7 @@ inline bool IsDefaultMiiID(const CFLiCreateID* id)
 extern "C" {
 // adds a Mii of another console to the recently used ones
 // 0x0015421C | nintendogs:bytes-fuzzy [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE s32 CFLi_AddRecentDBData(const CFLiMiiDataCore* data)
+s32 CFLi_AddRecentDBData(const CFLiMiiDataCore* data)
 {
     s32 status = CFL_RESULT_NOT_AVAILABLE;
     if (!CFL_IsAvailable()) {
@@ -1220,7 +1221,7 @@ s32 CFLi_AddRecentDBCharInfo(const CFLiCharInfo* info)
 
 // the axes of the model in the order of the program (name is ours)
 // 0x007C6DD0 (name is ours)
-DECOMP_NOINLINE void CFLi_ApplyAxis(f32* v)
+void CFLi_ApplyAxis(f32* v)
 {
     f32 x = v[0];
     f32 y = v[1];

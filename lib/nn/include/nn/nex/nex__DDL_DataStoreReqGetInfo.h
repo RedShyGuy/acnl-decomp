@@ -17,11 +17,11 @@ class _DDL_DataStoreReqGetInfo : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_DataStoreReqGetInfo() : m_StructureVersion(0), m_RequestHeaders(0), m_RootCaCert(0) {}
-    virtual ~_DDL_DataStoreReqGetInfo(); // 0x003B5B90 slot 0x00
-    // 0x003B5B58 slot 0x04 (deleting dtor)
+    // 0x003B5B58 (deleting dtor)
+    virtual ~_DDL_DataStoreReqGetInfo() {} // 0x003B5B90 slot 0x00
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreReqGetInfo& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreReqGetInfo& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
@@ -29,7 +29,7 @@ public:
             start = DDLStructure::BeginAdd(pMessage, data.m_StructureVersion);
         }
         _Type_string::Add(pMessage, data.m_Url);
-        _Type_qvector<DDLClassMetaType<DataStoreKeyValue>>::Add(pMessage, data.m_RequestHeaders);
+        _Type_qvector<DDLClassMetaType<DataStoreKeyValue> >::Add(pMessage, data.m_RequestHeaders);
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_Size), sizeof(u32));
         _Type_qvector<_Type_byte>::Add(pMessage, data.m_RootCaCert);
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_DataId), sizeof(u64));
@@ -37,7 +37,7 @@ public:
             DDLStructure::EndAdd(pMessage, start);
         }
     }
-    static DECOMP_NOINLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreReqGetInfo* pData); // 0x003B5A44
+    static void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreReqGetInfo* pData); // 0x003B5A44
 
     u8 m_StructureVersion; // 0x04
     String m_Url; // 0x08

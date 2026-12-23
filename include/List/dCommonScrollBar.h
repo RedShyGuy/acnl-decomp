@@ -54,7 +54,7 @@ class CommonScrollBar
 {
 public:
     // the values of m_Mode: what moves the scroll bar
-    enum Mode : u8
+    enum Mode
     {
         MODE_NONE,
         MODE_PAD,          // the cursor keys
@@ -83,7 +83,7 @@ public:
     s32 GetScroll() const { return m_Scroll; }
 
     // the scroll position (clamped); the thumb, the contents and the arrows follow
-    DECOMP_NOINLINE void Scroll(s32 pos); // 0x002988AC
+    void Scroll(s32 pos); // 0x002988AC
     // the number of items (isKeepScroll: the scroll stays where it can)
     void SetItemNum(u32 num, bool isKeepScroll); // 0x002984C0
     void SetUnknown0x754(u32 value); // 0x002994E0
@@ -91,7 +91,7 @@ public:
     void AddContent(ContentNode* node); // 0x00299F5C
     void SetSize(ScrollBarSize size); // 0x00299F68
     // no input is processed (and the cursor of the buttons is off)
-    DECOMP_NOINLINE void SetFrozen(bool isFrozen); // 0x00299F40
+    void SetFrozen(bool isFrozen); // 0x00299F40
     // (copies in the area 0x00724xxx, names are ours) an arrow is held / the held arrow (with the cursor keys: 1 right,
     // 0 left, -1 none; else the selected arrow button)
     bool IsArrowHeld() const; // 0x00724988
@@ -102,7 +102,7 @@ public:
 
 protected:
     // the global position of a pane (inline; the copy is called from CommonScrollBarWidth)
-    DECOMP_EMIT_COPY nn::math::VEC3 GetGlobalPosition(const nw::lyt::Pane* pane) const // 0x0071B95C
+    nn::math::VEC3 GetGlobalPosition(const nw::lyt::Pane* pane) const // 0x0071B95C
     {
         nn::math::VEC3 pos(0.0f, 0.0f, 0.0f);
         nn::math::ARMv6::VEC3TransformAsm(&pos, &pane->m_GlbMtx, &pos);
@@ -110,36 +110,36 @@ protected:
     }
 
     // the cursor keys move the selection (or the scroll)
-    DECOMP_NOINLINE void UpdatePad(); // 0x00297E3C
+    void UpdatePad(); // 0x00297E3C
     // the arrow button shows that it cannot scroll further (and is inactive)
-    DECOMP_NOINLINE void SetArrowNg(bool isNg, s32 index); // 0x002981FC
+    void SetArrowNg(bool isNg, s32 index); // 0x002981FC
     // N_All is shown when the items do not fit
     void UpdateAllVisible(); // 0x00298310
-    DECOMP_NOINLINE void UpdateHandCursor(); // 0x0029857C
-    DECOMP_NOINLINE void UpdateDrag(); // 0x00298768
-    DECOMP_NOINLINE void UpdateRepeat(); // 0x00298AF0
+    void UpdateHandCursor(); // 0x0029857C
+    void UpdateDrag(); // 0x00298768
+    void UpdateRepeat(); // 0x00298AF0
     // the size of the thumb for the number of items
-    DECOMP_NOINLINE void UpdateThumbSize(); // 0x00298CAC
+    void UpdateThumbSize(); // 0x00298CAC
     bool IsOnBar(const nn::math::VEC2& pos); // 0x00298DF0
     // the thumb stays on the bar (the arrows become inactive at the ends)
     void ClampThumbMove(); // 0x00298E14
     // the arrow buttons scroll by one
-    DECOMP_NOINLINE void UpdateArrowButtons(); // 0x00298F0C
-    DECOMP_NOINLINE void InitializeButtons(); // 0x00299028
-    DECOMP_NOINLINE void MoveHandCursorToThumb(); // 0x0029916C
-    DECOMP_NOINLINE void UpdateMode(); // 0x00299260
+    void UpdateArrowButtons(); // 0x00298F0C
+    void InitializeButtons(); // 0x00299028
+    void MoveHandCursorToThumb(); // 0x0029916C
+    void UpdateMode(); // 0x00299260
     bool IsOnThumb(const nn::math::VEC2& pos); // 0x00299494
     // the scroll from the position of the dragged thumb
-    DECOMP_NOINLINE void UpdateScrollFromThumb(); // 0x002994E8
+    void UpdateScrollFromThumb(); // 0x002994E8
     void UpdateMaxScroll(); // 0x0029962C
-    DECOMP_NOINLINE void FindPanes(); // 0x00299694
-    DECOMP_NOINLINE void LeaveMode(); // 0x002997B0
+    void FindPanes(); // 0x00299694
+    void LeaveMode(); // 0x002997B0
     // the thumb is let go: the scroll snaps to the nearest step
-    DECOMP_NOINLINE void EndDrag(); // 0x002998B4
+    void EndDrag(); // 0x002998B4
     void UpdateThumbBase(); // 0x00299938
     // (falls into SetThumbSelected(true))
     void StartDrag(); // 0x0029995C
-    DECOMP_NOINLINE void SetThumbSelected(bool isSelected); // 0x00299968
+    void SetThumbSelected(bool isSelected); // 0x00299968
 
 public:
     ssys::ma::lyt::ArcResAccReader m_ArcReader;   // 0x004

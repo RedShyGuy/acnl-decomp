@@ -26,7 +26,7 @@
 #include "Bs/dBsMenuItemExtern.h"
 #include "Other/dHelpers31.h"
 #include "Sv/dSvPersonalId.h"
-#include <cstring>
+#include <string.h>
 #include "Sv/dSvFgName.h"
 #include "Sv/dSvFgNameSet.h"
 #include "math/dRandom.h"
@@ -177,7 +177,7 @@ SvFgName g_ReddLetterItem;
 
 namespace {
 // (inline) the kinds of premium items of Re-Tail that match by their kind (IsReTailPremiumItem)
-DECOMP_ALWAYS_INLINE bool IsReTailKindMatched(u32 kind)
+inline bool IsReTailKindMatched(u32 kind)
 {
     switch (kind) {
     case item::KIND_DUMMY_WALL:
@@ -206,13 +206,13 @@ const u32 TURNIP_PRICE_NUM = 14;
 const f32 TURNIP_ROUND_UP = 0x1.fffeb0p-1f;
 
 // (inline) a price of base * rate, rounded up
-DECOMP_ALWAYS_INLINE u32 TurnipPrice(u32 base, f32 rate)
+inline u32 TurnipPrice(u32 base, f32 rate)
 {
     return static_cast<u32>(TURNIP_ROUND_UP + static_cast<f32>(base) * rate);
 }
 
 // (inline) a falling price: the rate goes down by 0.03 + random 0..0.02 (decreasing / before the spikes)
-DECOMP_ALWAYS_INLINE void SetFallingPrice(SvTurnipPrices* turnips, u32 index, u32 base, f32* rate)
+inline void SetFallingPrice(SvTurnipPrices* turnips, u32 index, u32 base, f32* rate)
 {
     turnips->prices[index].Set(TurnipPrice(base, *rate));
     *rate -= 0.03f;
@@ -220,7 +220,7 @@ DECOMP_ALWAYS_INLINE void SetFallingPrice(SvTurnipPrices* turnips, u32 index, u3
 }
 
 // (inline) a high price of the random pattern: base * (0.9 .. 1.4)
-DECOMP_ALWAYS_INLINE void SetRandomHighPrice(SvTurnipPrices* turnips, u32 index)
+inline void SetRandomHighPrice(SvTurnipPrices* turnips, u32 index)
 {
     const f32 base = static_cast<f32>(turnips->basePrice.Get());
     const f32 rate = GetRandomF(0.5f) + 0.9f;
@@ -228,7 +228,7 @@ DECOMP_ALWAYS_INLINE void SetRandomHighPrice(SvTurnipPrices* turnips, u32 index)
 }
 
 // (inline) a low price of the random pattern: the rate goes down by 0.04 + random 0..0.06
-DECOMP_ALWAYS_INLINE void SetRandomLowPrice(SvTurnipPrices* turnips, u32 index, u32 base, f32* rate)
+inline void SetRandomLowPrice(SvTurnipPrices* turnips, u32 index, u32 base, f32* rate)
 {
     turnips->prices[index].Set(TurnipPrice(base, *rate));
     *rate -= 0.04f;
@@ -236,7 +236,7 @@ DECOMP_ALWAYS_INLINE void SetRandomLowPrice(SvTurnipPrices* turnips, u32 index, 
 }
 
 // (inline) the player (0..3) who put the item index up for sale, -1 for none or a villager
-DECOMP_ALWAYS_INLINE s32 GetSellerPlayer(const SvReTailShop* shop, u32 index)
+inline s32 GetSellerPlayer(const SvReTailShop* shop, u32 index)
 {
     if (index < 8) {
         const s8 seller = static_cast<s8>(shop->sellers[index]);
@@ -248,7 +248,7 @@ DECOMP_ALWAYS_INLINE s32 GetSellerPlayer(const SvReTailShop* shop, u32 index)
 }
 
 // (inline) a place gets an item
-DECOMP_ALWAYS_INLINE void SetItem(SvFgName* place, u32 name)
+inline void SetItem(SvFgName* place, u32 name)
 {
     *place = SvFgName(static_cast<SvFgName::ID>(name));
 }
@@ -267,14 +267,14 @@ enum ReTailCategory {
 };
 
 // (inline) the player of this console has finished the first day (true without a player)
-DECOMP_ALWAYS_INLINE bool HasOwnPlayerFinishedFirstDay()
+inline bool HasOwnPlayerFinishedFirstDay()
 {
     const SvPlayer* player = g_PlayerWork.own.pPlayer;
     return player == NULL || player->playerFlags.finishedFirstDay;
 }
 } // namespace
 
-DECOMP_EMIT_COPY DECOMP_ALWAYS_INLINE u32 GetReTailPremiumItemNum();
+inline u32 GetReTailPremiumItemNum();
 
 // (ends in the veneer 0x0010A2F4 into SvClubLol::SetupNewTownGyroids)
 // 0x0010A2C8 (name is ours)
@@ -1205,7 +1205,7 @@ s32 SvReTailShop::FindReTailSoldOutSlot() const
 // (inline; the copy is only called by the CRO modules) the number of the premium items of Re-Tail that count: one per
 // five of unk_0x1_7 of the town flags (five more with the Bell Boom ordinance) and one more, at most 5
 // 0x007189CC (name is ours)
-DECOMP_EMIT_COPY DECOMP_ALWAYS_INLINE u32 GetReTailPremiumItemNum()
+inline u32 GetReTailPremiumItemNum()
 {
     u32 value = GetGardenPlus()->data.townData.townFlags.unk_0x1_7;
     if (GetGardenPlus()->data.townData.townFlags.bellBoomOrdinance) {

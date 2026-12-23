@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 
 #include "mw/qrd/qrd_Internal.h"
 
@@ -133,7 +133,7 @@ s32 ExtractData(u8* data, s32 dataSize, s32* version, u8* out, s32* appendIndex,
             break;
         case MODE_STRUCTURED_APPEND:
         {
-            u8 header[32] = {};
+            u8 header[32] = {0};
             std::memcpy(header, segment->data, segment->length);
             *appendIndex = header[0];
             // (the original stores only the low bytes of these two)

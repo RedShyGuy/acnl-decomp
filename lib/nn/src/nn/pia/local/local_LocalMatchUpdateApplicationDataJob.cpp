@@ -24,13 +24,13 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchUpdateApplicationDataJo
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
-    if (m_pCallContext != nullptr && m_pCallContext->m_State == common::CallContext::STATE_CALL_CANCEL) {
+    if (m_pCallContext != NULL && m_pCallContext->m_State == common::CallContext::STATE_CALL_CANCEL) {
         Cleanup();
         m_pCallContext->SignalFailure(common::RESULT_CANCELED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     SetStep(&UpdateApplicationDataJob::CompleteProcess, "UpdateApplicationDataJob::CompleteProcess");
@@ -54,12 +54,6 @@ nn::pia::local::LocalMatchUpdateApplicationDataJob::~LocalMatchUpdateApplication
 void nn::pia::local::LocalMatchUpdateApplicationDataJob::Cleanup()
 {
     UpdateApplicationDataJob::Cleanup();
-}
-
-// 0x007317FC
-void nn::pia::local::LocalMatchUpdateApplicationDataJob::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace local

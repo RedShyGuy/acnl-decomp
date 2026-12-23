@@ -30,7 +30,7 @@ public:
         MESSAGE_TYPE_ACCEPT = 4,
     };
     // m_SendState
-    enum SendState : u8
+    enum SendState
     {
         SEND_STATE_NONE = 0,
         SEND_STATE_REQUESTING = 1,
@@ -40,7 +40,7 @@ public:
         SEND_STATE_FAILED = 5,
     };
     // m_ReceiveState
-    enum ReceiveState : u8
+    enum ReceiveState
     {
         RECEIVE_STATE_NONE = 0,
         RECEIVE_STATE_ACCEPTING = 1,
@@ -60,10 +60,14 @@ public:
     BandwidthCheckerProtocol(); // 0x0045E360
     virtual ~BandwidthCheckerProtocol(); // 0x0045E418 slot 0x00
     // 0x0045E3E8 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007367B4 slot 0x08
-    virtual u16 GetProtocolType() const; // 0x007367A4 slot 0x0C
+    // 0x007367B4 slot 0x08
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
+    virtual u16 GetProtocolType() const { return PROTOCOL_TYPE_BANDWIDTH_CHECKER; } // 0x007367A4 slot 0x0C
     virtual nn::Result Dispatch(); // 0x0045E23C slot 0x18
-    virtual bool IsEnableProtocolFiltering() const; // 0x007367AC slot 0x20
+    virtual bool IsEnableProtocolFiltering() const { return false; } // 0x007367AC slot 0x20
 
     // (names are ours)
     nn::Result Initialize(); // 0x0045D474

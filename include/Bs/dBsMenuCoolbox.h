@@ -24,17 +24,17 @@ public:
     BsMenuCoolbox(); // 0x0021EB68 (name after the RTTI)
     // 0x0021EC10 (deleting dtor)
     virtual ~BsMenuCoolbox(); // 0x0021EC20 slot 0x00
-    oml::framework::Result Initialize() override; // 0x0021E58C slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0021EA68 slot 0x18
-    oml::framework::Result Calc() override; // 0x0021E878 slot 0x24
-    oml::framework::Result Draw() override; // 0x0021E544 slot 0x30
+    oml::framework::Result Initialize(); // 0x0021E58C slot 0x0C
+    oml::framework::Result Finalize(); // 0x0021EA68 slot 0x18
+    oml::framework::Result Calc(); // 0x0021E878 slot 0x24
+    oml::framework::Result Draw(); // 0x0021E544 slot 0x30
 
     // the menu that is open (for OnDragStart)
     static BsMenuCoolbox* s_pInstance; // 0x00950858
 
 private:
     // (inline copy) the item of a node index (the island box or the pockets; the empty item for the others)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const SvFgName* GetItem(s32 index) // 0x00713FDC
+    const SvFgName* GetItem(s32 index) // 0x00713FDC
     {
         if (m_Stock.IsIconIndex(index)) {
             return m_Stock.GetItem(index);

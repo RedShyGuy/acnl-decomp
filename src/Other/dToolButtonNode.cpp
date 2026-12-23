@@ -1,6 +1,6 @@
 #include "Other/dToolButtonNode.h"
 
-#include <cstring>
+#include <string.h>
 #include "Other/dFormatBuffer.h"
 #include "Sound/dSoundLabel.h"
 #include "nw/lyt/lyt_Bounding.h"

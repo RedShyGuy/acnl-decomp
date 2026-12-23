@@ -31,9 +31,9 @@ public:
     public:
         typedef void (FeelingCtrl::*StateFunc)(AcNpcNml* npc);
 
-        DECOMP_NOINLINE FeelingCtrl(); // 0x0063351C
+        FeelingCtrl(); // 0x0063351C
         // (a copy that lies in the code of the villager manager)
-        DECOMP_NOINLINE ~FeelingCtrl(); // 0x0051E6C4
+        ~FeelingCtrl(); // 0x0051E6C4
 
         // the feeling kind starts for minutes (no kind while the feeling is not shown, see CanShow; keep: s8 of
         // NpcFeeling); the next Update applies it
@@ -49,12 +49,12 @@ public:
         // the slot 0x9C of AcNpc)
         void ApplyAnims(AcNpcNml* npc, u32 kind); // 0x006333DC
         // after the preview (OnPreview): the animation of the record without the effect, then kill
-        DECOMP_NOINLINE void ApplyRecordAnims(AcNpcNml* npc, bool kill); // 0x00633120
+        void ApplyRecordAnims(AcNpcNml* npc, bool kill); // 0x00633120
         // after the start of the stage (vf_0x11C, OnPreviewEnd): the animations of the record and its state
         void ApplyRecord(AcNpcNml* npc); // 0x00632834
 
         // the effect of the state stops (kill: at once, else it fades)
-        DECOMP_NOINLINE void StopEffect(bool kill); // 0x00632F00
+        void StopEffect(bool kill); // 0x00632F00
 
         // a feeling is shown (cached for the frame in s_CanShow; not while m_IsBlocked, in the network, in the Dream
         // Suite, in a structure of the villager or when the player is busy)
@@ -75,7 +75,7 @@ public:
 
     private:
         // the animation of the model is the one of kind (kind >= KIND_NUM: any feeling); slot 0 = wait, 1 = slow
-        DECOMP_NOINLINE bool IsFeelingAnim(AcNpcNml* npc, u32 kind); // 0x00632798
+        bool IsFeelingAnim(AcNpcNml* npc, u32 kind); // 0x00632798
         // the state follows kind (the animation of the model decides when the feeling changes)
         void ChangeState(AcNpcNml* npc, u32 kind); // 0x006328BC
         // the particle id at the bone BONE_FEEL of the villager (the same one goes on)
@@ -104,37 +104,37 @@ public:
     virtual ~AcNpcNml(); // 0x0064CF28 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x0064CF18 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     // the model is drawn: the stage of the record is the current one (else the model is hidden by its slot 0x4C)
-    oml::framework::Result Draw() override; // 0x00632744 slot 0x30
+    oml::framework::Result Draw(); // 0x00632744 slot 0x30
     // the talk with actor: not while m_IsTalkBlocked, and not with the own player when he holds an item of kind 20
-    bool vf_0x48(DemoActor* actor) override; // 0x00762FF8 slot 0x48
+    bool vf_0x48(DemoActor* actor); // 0x00762FF8 slot 0x48
     // the messages 2, 4 and 8: the talk recept clears its state and m_Item1020 becomes empty
-    void vf_0x50(u8 message, netgame::PlayerNo player) override; // 0x0064CE5C slot 0x50
-    bool StartInitialize() override; // 0x00117065 slot 0x78
-    oml::framework::Result UpdateInitialize() override; // 0x00116FB1 slot 0x7C
-    bool EndInitialize() override; // 0x00116F4D slot 0x80
-    oml::framework::Result UpdateFinalize() override; // 0x00117081 slot 0x88
+    void vf_0x50(u8 message, netgame::PlayerNo player); // 0x0064CE5C slot 0x50
+    bool StartInitialize(); // 0x00117065 slot 0x78
+    oml::framework::Result UpdateInitialize(); // 0x00116FB1 slot 0x7C
+    bool EndInitialize(); // 0x00116F4D slot 0x80
+    oml::framework::Result UpdateFinalize(); // 0x00117081 slot 0x88
     // Func2FE510 of the save data (8 without one)
-    s32 vf_0xB0() override; // 0x00762FDC slot 0xB0
-    bool OnPreview(s32 x0, s32 z0, s32 x1, s32 z1, u8 flag) override; // 0x006320B4 slot 0xC0
-    bool OnPreviewEnd() override; // 0x0063240C slot 0xC4
+    s32 vf_0xB0(); // 0x00762FDC slot 0xB0
+    bool OnPreview(s32 x0, s32 z0, s32 x1, s32 z1, u8 flag); // 0x006320B4 slot 0xC0
+    bool OnPreviewEnd(); // 0x0063240C slot 0xC4
     // not while the record shows a feeling
-    void OnPlayerStartEmoticon(u8 emoticon) override; // 0x00632704 slot 0xD8
-    NpcModelBase* vf_0xF4() override; // 0x00632594 slot 0xF4
-    void* vf_0xF8() override; // 0x0076155C slot 0xF8
-    NpcModel* vf_0xFC() override; // 0x006324D8 slot 0xFC
-    void* vf_0x100() override; // 0x00761118 slot 0x100
-    void vf_0x11C() override; // 0x006320F4 slot 0x11C
+    void OnPlayerStartEmoticon(u8 emoticon); // 0x00632704 slot 0xD8
+    NpcModelBase* vf_0xF4(); // 0x00632594 slot 0xF4
+    void* vf_0xF8(); // 0x0076155C slot 0xF8
+    NpcModel* vf_0xFC(); // 0x006324D8 slot 0xFC
+    void* vf_0x100(); // 0x00761118 slot 0x100
+    void vf_0x11C(); // 0x006320F4 slot 0x11C
     // the talk recept of m_pPartner joins the talk
-    void vf_0x120() override; // 0x00631F58 slot 0x120
-    void vf_0x128() override; // 0x00632188 slot 0x128
+    void vf_0x120(); // 0x00631F58 slot 0x120
+    void vf_0x128(); // 0x00632188 slot 0x128
     // the melody of the villager model
-    void vf_0x150() override; // 0x00632154 slot 0x150
+    void vf_0x150(); // 0x00632154 slot 0x150
     // a packet with the shirt of the villager
-    void vf_0x154() override; // 0x00632478 slot 0x154
+    void vf_0x154(); // 0x00632478 slot 0x154
     // a packet with the item 0x8E6 of the villager
-    void vf_0x158() override; // 0x00632608 slot 0x158
-    void vf_0x15C() override; // 0x0063203C slot 0x15C
-    void vf_0x160() override; // 0x00632078 slot 0x160
+    void vf_0x158(); // 0x00632608 slot 0x158
+    void vf_0x15C(); // 0x0063203C slot 0x15C
+    void vf_0x160(); // 0x00632078 slot 0x160
     // (the empty item)
     virtual const SvFgName* vf_0x164(); // 0x00760B94 slot 0x164
     virtual void vf_0x168(); // 0x0064CE58 slot 0x168
@@ -165,13 +165,13 @@ public:
     // (after a talk; the bits 5 and 6 of the flags of the talk)
     void Func6321E0(TalkRcpt* talk); // 0x006321E0
     // the counter of the record may change by delta (a delta below 0 at any feeling)
-    DECOMP_EMIT_COPY bool CanChangeRecordCounter(s32 delta); // 0x00761568
+    bool CanChangeRecordCounter(s32 delta); // 0x00761568
     // a reason (0..17) why the villager does not ...; 18: none
-    DECOMP_EMIT_COPY u8 GetTalkResult(); // 0x00761124
+    u8 GetTalkResult(); // 0x00761124
     // the result of GetTalkResult goes to *result (NULL: not), true unless 18
-    DECOMP_EMIT_COPY bool HasTalkResult(u8* result); // 0x00761628
+    bool HasTalkResult(u8* result); // 0x00761628
     // the own player carries the item 0x33BC (or a variant; all: the first 16 slots must not)
-    DECOMP_EMIT_COPY bool Func760BB0(bool all); // 0x00760BB0
+    bool Func760BB0(bool all); // 0x00760BB0
     // the offsets of the items (two tables)
     static const nn::math::VEC3_* Func6324E4(bool flag); // 0x006324E4
     static const nn::math::VEC3_* Func6324FC(bool flag); // 0x006324FC

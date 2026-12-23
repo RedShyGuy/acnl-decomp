@@ -4,7 +4,7 @@
 #include "Sv/dSvApi.h"
 #include "Sv/dSvPlayer.h"
 #include "net/dNetBase64.h"
-#include <cstring>
+#include <string.h>
 
 namespace netgame {
 // 0x00625778 (name is ours)
@@ -116,7 +116,7 @@ bool netgame::FriendId::IsDifferent(const FriendId& other) const
 }
 
 // 0x00626214 (name is ours)
-DECOMP_NOIPA netgame::AvatarId::~AvatarId()
+netgame::AvatarId::~AvatarId()
 {
     // empty (in the original too)
 }

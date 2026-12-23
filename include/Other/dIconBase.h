@@ -29,7 +29,7 @@ class IconBase
 {
 public:
     // the values of m_State (set by Update)
-    enum State : u8
+    enum State
     {
         STATE_NONE = 0,
         STATE_TOUCHED = 1,      // the touch began on the icon

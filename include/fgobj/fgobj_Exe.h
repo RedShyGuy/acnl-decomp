@@ -14,7 +14,7 @@ class SvFgName;
 namespace fgobj {
 // a growing object of item at the unit x, z (ObjectScale::Create); false without the Proc, outside the field or without a
 // free heap
-DECOMP_EMIT_COPY inline bool PlaceScale(const SvFgName& item, s32 x, s32 z, bool keepRequest) // 0x0059B700
+inline bool PlaceScale(const SvFgName& item, s32 x, s32 z, bool keepRequest) // 0x0059B700
 {
     if (s_pProc == NULL || !FdInfo::GetCurrentField()->IsInside(x, z)) {
         return false;
@@ -28,7 +28,7 @@ DECOMP_EMIT_COPY inline bool PlaceScale(const SvFgName& item, s32 x, s32 z, bool
 }
 
 // a planted object of item at the unit x, z (ObjectPlant::Create)
-DECOMP_EMIT_COPY inline bool PlacePlant(const SvFgName& item, s32 x, s32 z, bool playSound) // 0x0059B684
+inline bool PlacePlant(const SvFgName& item, s32 x, s32 z, bool playSound) // 0x0059B684
 {
     if (s_pProc == NULL || !FdInfo::GetCurrentField()->IsInside(x, z)) {
         return false;

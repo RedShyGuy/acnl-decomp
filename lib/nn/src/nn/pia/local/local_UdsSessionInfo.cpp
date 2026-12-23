@@ -2,7 +2,7 @@
 #include "nn/pia/common/common_Result.h"
 #include "nn/pia/local/local_LocalNetwork.h"
 #include "nn/pia/session/session_SessionInfoList.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace pia {
@@ -61,7 +61,7 @@ void nn::pia::local::UdsSessionInfo::SetNetworkDescription(const nn::pia::local:
 void nn::pia::local::UdsSessionInfo::Clear()
 {
     LocalSessionInfo::Clear();
-    for (u32 i = 0; i < STATION_INFO_NUM; i++) {
+    for (int i = 0; i < STATION_INFO_NUM; i++) {
         m_StationInfos[i].m_Role = LocalStationInfo::ROLE_NONE;
     }
 }
@@ -85,66 +85,6 @@ nn::pia::local::UdsSessionInfo::~UdsSessionInfo()
     // empty (in the original too)
 }
 
-// 0x00730084
-u8 nn::pia::local::UdsSessionInfo::GetSubId() const
-{
-    if (!m_IsValid) {
-        return 0;
-    }
-    return m_Description.m_Description.GetSubId();
-}
-
-// 0x007300A0
-u32 nn::pia::local::UdsSessionInfo::GetSessionId() const
-{
-    if (!common::IsValidPointer(LocalNetwork::s_pInstance) || !m_IsValid) {
-        return 0;
-    }
-    return LocalNetwork::GetSessionId(&m_Description);
-}
-
-// 0x007300E0
-u8 nn::pia::local::UdsSessionInfo::GetMaxParticipants() const
-{
-    if (!m_IsValid) {
-        return 0;
-    }
-    return m_Description.m_Description.GetNodeCountMax();
-}
-
-// 0x007300FC
-nn::Result nn::pia::local::UdsSessionInfo::GetStationInfos(nn::pia::local::LocalStationInfoBuffer* pBuffer) const
-{
-    if (!m_IsValid) {
-        return common::RESULT_INVALID_STATE;
-    }
-    if (!common::IsValidPointer(pBuffer)) {
-        return common::RESULT_INVALID_ARGUMENT;
-    }
-    for (u32 i = 0; i < pBuffer->m_InfoNum; i++) {
-        LocalStationInfo& info = pBuffer->m_pInfos[i];
-        info.m_Role = m_StationInfos[i].m_Role;
-        std::memcpy(info.m_UserName, m_StationInfos[i].m_UserName, sizeof(info.m_UserName));
-        std::memcpy(info.m_ScrambledLocalFriendCode, m_StationInfos[i].m_ScrambledLocalFriendCode, sizeof(info.m_ScrambledLocalFriendCode));
-    }
-    return nn::Result();
-}
-
-// 0x007301A0
-u8 nn::pia::local::UdsSessionInfo::GetCurrentParticipants() const
-{
-    if (!m_IsValid) {
-        return 0;
-    }
-    return m_Description.m_Description.GetNodeCount();
-}
-
-// 0x007301BC
-const nn::pia::local::LocalNetworkDescription* nn::pia::local::UdsSessionInfo::GetNetworkDescription() const
-{
-    return &m_Description;
-}
-
 // 0x007301C4
 nn::Result nn::pia::local::UdsSessionInfo::GetBssid(u8* pBssid) const
 {
@@ -156,15 +96,6 @@ nn::Result nn::pia::local::UdsSessionInfo::GetBssid(u8* pBssid) const
     }
     std::memcpy(pBssid, m_Description.m_Description.m_Bssid, BSSID_SIZE);
     return nn::Result();
-}
-
-// 0x00730214
-bool nn::pia::local::UdsSessionInfo::IsOpened() const
-{
-    if (!m_IsValid) {
-        return false;
-    }
-    return m_Description.IsOpened();
 }
 
 } // namespace local

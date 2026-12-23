@@ -20,6 +20,9 @@ class StreamManager;
 class JobBackEndServicesLogout : public ::nn::nex::StepSequenceJob
 {
 public:
+    // the time between the checks of the termination (ms)
+    static const int WAIT_TIME = 50;
+
     // (inline in BackEndServices::LogoutImpl)
     JobBackEndServicesLogout(unsigned int callContextId, BackEndServices* pBackEndServices, Credentials* pCredentials)
         : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_CallContextId(callContextId)
@@ -27,9 +30,9 @@ public:
         m_TraceFlags = 4096;
         m_pBackEndServices = pBackEndServices;
         m_pCredentials = pCredentials;
-        m_pStreamManager = nullptr;
+        m_pStreamManager = NULL;
         // the calls of the secure connection are cancelled
-        if (pCredentials != nullptr && pCredentials->m_pConnection != nullptr) {
+        if (pCredentials != NULL && pCredentials->m_pConnection != NULL) {
             Core::GetInstance()->m_pCallContextRegister->CancelCallContexts(pCredentials->m_pConnection, 0);
         }
         SetStep(Step(&JobBackEndServicesLogout::DisconnectFromSecureConnectionService, ""));

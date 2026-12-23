@@ -12,7 +12,7 @@ class Error
 {
 public:
     Error(); // 0x0051B790
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void Clear() // 0x00138874
+    void Clear() // 0x00138874
     {
         m_Level = 0;
         m_ErrorCode = 0;
@@ -24,14 +24,14 @@ public:
     // a higher level replaces the error; the same level fills a missing error code
     void Raise(u8 level, u32 errorCode); // 0x0051B764
     // clears the error unless its level is 4 or higher
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void ClearRecoverable() // 0x0013884C
+    void ClearRecoverable() // 0x0013884C
     {
         if (m_Level < 4) {
             Clear();
         }
     }
     // takes the error if it is worse
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void Merge(const Error& other) // 0x00132B88
+    void Merge(const Error& other) // 0x00132B88
     {
         if (other.m_Level > m_Level) {
             m_Level = other.m_Level;

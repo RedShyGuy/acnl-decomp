@@ -159,7 +159,7 @@ void* __aeabi_vec_dtor(void* array, void* (*destroy)(void*), size_t size, size_t
 
 // destroys an array with a cookie (element size and count in the two words in front of it)
 // 0x0011C112 (name is ours, after the ARM run-time ABI)
-DECOMP_NOINLINE void* __aeabi_vec_dtor_cookie(void* array, void* (*destroy)(void*))
+void* __aeabi_vec_dtor_cookie(void* array, void* (*destroy)(void*))
 {
     if (array == NULL) {
         return NULL;
@@ -177,7 +177,7 @@ void __aeabi_vec_delete(void* array, void* (*destroy)(void*))
 
 // destroys the elements from the last one on; returns the address of the cookie in front of the array
 // 0x002F76D8 (name is ours, after the ARM run-time ABI)
-DECOMP_NOINLINE void* __aeabi_vec_dtor(void* array, void* (*destroy)(void*), size_t size, size_t count)
+void* __aeabi_vec_dtor(void* array, void* (*destroy)(void*), size_t size, size_t count)
 {
     u8* first = static_cast<u8*>(array);
     if (count != 0) {
@@ -235,16 +235,16 @@ void __vec_destroy_before(void* pEnd, size_t count, size_t size, void* (*destroy
 
 // (the end of the exception handler of __cxa_vec_new3: armlink replaced the rethrow by an undefined instruction)
 // 0x001039DC (name is ours)
-__attribute__((naked)) void __vec_new_rethrow()
+__asm void __vec_new_rethrow()
 {
-    asm volatile(".hword 0xDE00\n");
+    DCW 0xDE00
 }
 
 // an array with padding bytes in front of it (the cookie: element size and count in the last two words);
 // alloc NULL: operator new[]. The exception handler of the original (destroying the elements made so far and
 // freeing the memory through dealloc) has no counterpart here: the program has no exceptions.
 // 0x0011C044 (name after the C++ ABI)
-DECOMP_NOINLINE DECOMP_NOIPA void* __cxa_vec_new3(size_t count, size_t size, size_t padding, void* (*construct)(void*), void* (*destroy)(void*),
+void* __cxa_vec_new3(size_t count, size_t size, size_t padding, void* (*construct)(void*), void* (*destroy)(void*),
                      void* (*alloc)(size_t), void (*dealloc)(void*, size_t))
 {
     size_t total = count * size;
@@ -270,7 +270,7 @@ DECOMP_NOINLINE DECOMP_NOIPA void* __cxa_vec_new3(size_t count, size_t size, siz
 }
 
 // 0x0011C138 (name after the C++ ABI)
-DECOMP_NOINLINE DECOMP_NOIPA void* __cxa_vec_new(size_t count, size_t size, size_t padding, void* (*construct)(void*), void* (*destroy)(void*))
+void* __cxa_vec_new(size_t count, size_t size, size_t padding, void* (*construct)(void*), void* (*destroy)(void*))
 {
     // (operator delete[] as the deallocation; it ignores the size)
     void (*deleteArray)(void*) = operator delete[];

@@ -22,9 +22,9 @@ public:
     BsMenuFriendChat(); // 0x002AE798 (name after the RTTI)
     // 0x002AE814 (deleting dtor)
     virtual ~BsMenuFriendChat(); // 0x002AE830 slot 0x00
-    oml::framework::Result Initialize() override; // 0x002AE4C4 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002AE758 slot 0x18
-    oml::framework::Result Calc() override; // 0x002AE5CC slot 0x24
+    oml::framework::Result Initialize(); // 0x002AE4C4 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002AE758 slot 0x18
+    oml::framework::Result Calc(); // 0x002AE5CC slot 0x24
 
     // the chat of the best friends is open (read by other menus)
     static u8 s_IsOpen; // 0x009509E8

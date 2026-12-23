@@ -40,19 +40,19 @@ inline void SetDefaults(Model::Description* pDescription)
 {
     SetDefaults(static_cast<SceneNode::Description*>(pDescription));
     pDescription->bufferOption = 0;
-    pDescription->pSharedMaterialModel = nullptr;
-    pDescription->pSharedMeshNodeVisibilityModel = nullptr;
+    pDescription->pSharedMaterialModel = NULL;
+    pDescription->pSharedMeshNodeVisibilityModel = NULL;
 }
 } // namespace
 
 // 0x0048F670 | nintendogs:bytes [tier B]
 nw::gfx::SceneObject* nw::gfx::SceneBuilder::CreateObject(os::IAllocator* pAllocator, os::IAllocator* pDeviceAllocator)
 {
-    return BuildSceneObject(nullptr, nullptr, nullptr, m_Resource, pAllocator, pDeviceAllocator, false, false);
+    return BuildSceneObject(NULL, NULL, NULL, m_Resource, pAllocator, pDeviceAllocator, false, false);
 }
 
 // 0x0073789C | nintendogs:bytes [tier A]
-DECOMP_NOINLINE void nw::gfx::SceneBuilder::BuildChildren(os::MemorySizeCalculator* pSize, os::MemorySizeCalculator* pDeviceSize, SceneNode* pParent,
+void nw::gfx::SceneBuilder::BuildChildren(os::MemorySizeCalculator* pSize, os::MemorySizeCalculator* pDeviceSize, SceneNode* pParent,
                                           res::ResSceneObject resource, os::IAllocator* pAllocator, os::IAllocator* pDeviceAllocator,
                                           bool isCalculatingSize) const
 {
@@ -62,10 +62,10 @@ DECOMP_NOINLINE void nw::gfx::SceneBuilder::BuildChildren(os::MemorySizeCalculat
     for (int i = 0; i < resource.ptr()->childCount; ++i) {
         if (isCalculatingSize) {
             // (the original passes the resource of the parent here, not the one of the child)
-            BuildSceneObject(pSize, pDeviceSize, nullptr, resource, nullptr, nullptr, true, true);
+            BuildSceneObject(pSize, pDeviceSize, NULL, resource, NULL, NULL, true, true);
         } else {
             res::ResSceneObject child(resource.ptr()->children.To<ut::Offset>()[i].ToPtr());
-            BuildSceneObject(nullptr, nullptr, pParent, child, pAllocator, pDeviceAllocator, true, false);
+            BuildSceneObject(NULL, NULL, pParent, child, pAllocator, pDeviceAllocator, true, false);
         }
     }
 }
@@ -77,10 +77,10 @@ nw::gfx::SceneObject* nw::gfx::SceneBuilder::BuildSceneObject(os::MemorySizeCalc
                                                               bool isCalculatingSize) const
 {
     if (!resource.IsValid()) {
-        return nullptr;
+        return NULL;
     }
 
-    SceneObject* pObject = nullptr;
+    SceneObject* pObject = NULL;
     switch (resource.ptr()->typeInfo) {
     case TYPE_SCENE_NODE: {
         SceneNode::Description description;
@@ -91,7 +91,7 @@ nw::gfx::SceneObject* nw::gfx::SceneBuilder::BuildSceneObject(os::MemorySizeCalc
         description.maxAnimObjectsPerGroup = m_MaxAnimObjectsPerGroup;
         description.isAnimationEnabled = m_IsAnimationEnabled;
         if (isCalculatingSize) {
-            if (pSize != nullptr) {
+            if (pSize != NULL) {
                 pSize->Add(sizeof(SceneNode));
                 SceneNode::GetMemorySizeForInitialize(pSize, resource, description);
             }
@@ -109,7 +109,7 @@ nw::gfx::SceneObject* nw::gfx::SceneBuilder::BuildSceneObject(os::MemorySizeCalc
         description.maxAnimObjectsPerGroup = m_MaxAnimObjectsPerGroup;
         description.isAnimationEnabled = m_IsAnimationEnabled;
         if (isCalculatingSize) {
-            if (pSize != nullptr) {
+            if (pSize != NULL) {
                 pSize->Add(sizeof(TransformNode));
                 TransformNode::GetMemorySizeForInitialize(pSize, res::ResTransformNode(resource.ptr()), description);
             }
@@ -130,7 +130,7 @@ nw::gfx::SceneObject* nw::gfx::SceneBuilder::BuildSceneObject(os::MemorySizeCalc
         description.isAnimationEnabled = m_IsAnimationEnabled;
         description.maxAnimObjectsPerGroup = m_MaxAnimObjectsPerGroup;
         if (isCalculatingSize) {
-            if (pSize != nullptr) {
+            if (pSize != NULL) {
                 pSize->Add(sizeof(Model));
                 Model::GetMemorySizeForInitialize(pSize, res::ResModel(resource.ptr()), description);
             }
@@ -142,7 +142,7 @@ nw::gfx::SceneObject* nw::gfx::SceneBuilder::BuildSceneObject(os::MemorySizeCalc
     case res::ResSkeletalModelData::TYPE: {
         SkeletalModel::Builder builder;
         SetDefaults(&builder.m_Description);
-        builder.m_pSharedSkeleton = nullptr;
+        builder.m_pSharedSkeleton = NULL;
         builder.m_Description.isFixedSizeMemory = m_IsFixedSizeMemory;
         builder.m_Description.maxCallbacks = m_MaxCallbacks;
         builder.m_Description.maxChildren = m_MaxChildren;
@@ -152,7 +152,7 @@ nw::gfx::SceneObject* nw::gfx::SceneBuilder::BuildSceneObject(os::MemorySizeCalc
         builder.m_Description.maxAnimObjectsPerGroup = m_MaxAnimObjectsPerGroup;
         builder.m_Description.isAnimationEnabled = m_IsAnimationEnabled;
         if (isCalculatingSize) {
-            if (pSize != nullptr) {
+            if (pSize != NULL) {
                 SkeletalModel::GetMemorySizeInternal(pSize, res::ResModel(resource.ptr()), builder.m_Description);
             }
         } else {
@@ -175,10 +175,10 @@ nw::gfx::SceneObject* nw::gfx::SceneBuilder::BuildSceneObject(os::MemorySizeCalc
         description.maxParticleSets = pResource->particleSets.count + m_ParticleSetMargin;
         description.isAnimationEnabled = m_IsAnimationEnabled;
         if (isCalculatingSize) {
-            if (pSize != nullptr) {
+            if (pSize != NULL) {
                 ParticleModel::GetMemorySizeInternal(pSize, res::ResParticleModel(pResource), description);
             }
-            if (pDeviceSize != nullptr) {
+            if (pDeviceSize != NULL) {
                 ParticleModel::GetDeviceMemorySizeInternal(pDeviceSize, res::ResParticleModel(pResource), description);
             }
         } else {
@@ -194,7 +194,7 @@ nw::gfx::SceneObject* nw::gfx::SceneBuilder::BuildSceneObject(os::MemorySizeCalc
         description.maxChildren = m_MaxChildren;
         description.isAnimationEnabled = m_IsAnimationEnabled;
         if (isCalculatingSize) {
-            if (pSize != nullptr) {
+            if (pSize != NULL) {
                 ParticleEmitter::GetMemorySizeInternal(pSize, res::ResTransformNode(resource.ptr()), description);
             }
         } else {
@@ -211,7 +211,7 @@ nw::gfx::SceneObject* nw::gfx::SceneBuilder::BuildSceneObject(os::MemorySizeCalc
         description.maxAnimObjectsPerGroup = m_MaxAnimObjectsPerGroup;
         description.isAnimationEnabled = m_IsAnimationEnabled;
         if (isCalculatingSize) {
-            if (pSize != nullptr) {
+            if (pSize != NULL) {
                 FragmentLight::GetMemorySizeInternal(pSize, res::ResFragmentLight(resource.ptr()), description);
             }
         } else {
@@ -228,7 +228,7 @@ nw::gfx::SceneObject* nw::gfx::SceneBuilder::BuildSceneObject(os::MemorySizeCalc
         description.maxAnimObjectsPerGroup = m_MaxAnimObjectsPerGroup;
         description.isAnimationEnabled = m_IsAnimationEnabled;
         if (isCalculatingSize) {
-            if (pSize != nullptr) {
+            if (pSize != NULL) {
                 AmbientLight::GetMemorySizeInternal(pSize, res::ResAmbientLight(resource.ptr()), description);
             }
         } else {
@@ -245,7 +245,7 @@ nw::gfx::SceneObject* nw::gfx::SceneBuilder::BuildSceneObject(os::MemorySizeCalc
         description.maxAnimObjectsPerGroup = m_MaxAnimObjectsPerGroup;
         description.isAnimationEnabled = m_IsAnimationEnabled;
         if (isCalculatingSize) {
-            if (pSize != nullptr) {
+            if (pSize != NULL) {
                 HemiSphereLight::GetMemorySizeInternal(pSize, res::ResHemiSphereLight(resource.ptr()), description);
             }
         } else {
@@ -261,7 +261,7 @@ nw::gfx::SceneObject* nw::gfx::SceneBuilder::BuildSceneObject(os::MemorySizeCalc
         description.maxChildren = m_MaxChildren;
         description.isAnimationEnabled = m_IsAnimationEnabled;
         if (isCalculatingSize) {
-            if (pSize != nullptr) {
+            if (pSize != NULL) {
                 Fog::GetMemorySizeInternal(pSize, res::ResFog(resource.ptr()), description);
             }
         } else {
@@ -278,7 +278,7 @@ nw::gfx::SceneObject* nw::gfx::SceneBuilder::BuildSceneObject(os::MemorySizeCalc
         description.maxAnimObjectsPerGroup = m_MaxAnimObjectsPerGroup;
         description.isAnimationEnabled = m_IsAnimationEnabled;
         if (isCalculatingSize) {
-            if (pSize != nullptr) {
+            if (pSize != NULL) {
                 Camera::GetMemorySizeInternal(pSize, res::ResCamera(resource.ptr()), description);
             }
         } else {
@@ -288,9 +288,9 @@ nw::gfx::SceneObject* nw::gfx::SceneBuilder::BuildSceneObject(os::MemorySizeCalc
     }
     case res::ResSceneEnvironmentSettingData::TYPE: {
         // (the original passes an uninitialized description)
-        SceneEnvironmentSetting::Description description = {};
+        SceneEnvironmentSetting::Description description = {0};
         if (isCalculatingSize) {
-            if (pSize != nullptr) {
+            if (pSize != NULL) {
                 SceneEnvironmentSetting::GetMemorySizeInternal(pSize, res::ResSceneEnvironmentSetting(resource.ptr()), description);
             }
         } else {
@@ -304,12 +304,12 @@ nw::gfx::SceneObject* nw::gfx::SceneBuilder::BuildSceneObject(os::MemorySizeCalc
 
     if (isCalculatingSize) {
         if (isBuildingChildren) {
-            BuildChildren(pSize, pDeviceSize, nullptr, resource, nullptr, nullptr, true);
+            BuildChildren(pSize, pDeviceSize, NULL, resource, NULL, NULL, true);
         }
     } else {
         SceneNode* pNode = DynamicCast<SceneNode>(pObject);
-        if (pNode != nullptr && isBuildingChildren) {
-            BuildChildren(nullptr, nullptr, pNode, resource, pAllocator, pDeviceAllocator, false);
+        if (pNode != NULL && isBuildingChildren) {
+            BuildChildren(NULL, NULL, pNode, resource, pAllocator, pDeviceAllocator, false);
         }
     }
     return pObject;

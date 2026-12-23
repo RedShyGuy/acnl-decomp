@@ -32,8 +32,8 @@ public:
     virtual oml::framework::Result Finalize(); // 0x002AE414 slot 0x18 | slot vf_0x18 of oml::framework::Process
     virtual oml::framework::Result Calc(); // 0x002AE1D8 slot 0x24 | slot vf_0x24 of oml::framework::Process
     virtual oml::framework::Result Draw(); // 0x002AE078 slot 0x30 | slot vf_0x30 of oml::framework::Process
-    bool IsEnabled() override; // 0x0071D8E4 slot 0x40
-    void SetEnabled(bool isEnabled) override; // 0x002AE444 slot 0x44
+    bool IsEnabled(); // 0x0071D8E4 slot 0x40
+    void SetEnabled(bool isEnabled); // 0x002AE444 slot 0x44
     // (GetName: the one of BsLightBase)
     // the light from m_Param
     virtual void ApplyParam(); // 0x002ADF84 slot 0x4C

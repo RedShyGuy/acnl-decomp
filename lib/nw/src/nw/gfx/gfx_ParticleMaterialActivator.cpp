@@ -1,5 +1,6 @@
 #include "nw/gfx/gfx_ParticleMaterialActivator.h"
 
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nw/gfx/internal/gfx_ActivateMaterial.h"
 
 #include <new>
@@ -27,7 +28,7 @@ void nw::gfx::ParticleMaterialActivator::Activate(RenderContext* pRenderContext,
     // particles use the material resource, without lights; nothing to do for the material sent last
     res::ResMaterial material = pMaterial->GetOriginal();
     const Material* pActive = pRenderContext->m_pActiveMaterial;
-    if (pActive != nullptr && pActive->GetResSceneObject().ptr() == pMaterial->GetResSceneObject().ptr()) {
+    if (pActive != NULL && pActive->GetResSceneObject().ptr() == pMaterial->GetResSceneObject().ptr()) {
         return;
     }
     const SceneEnvironment& environment = pRenderContext->m_SceneEnvironment;
@@ -37,12 +38,12 @@ void nw::gfx::ParticleMaterialActivator::Activate(RenderContext* pRenderContext,
 
     // the fog
     u32 fogMode = 0;
-    if ((pData->flags & res::ResMaterialData::FLAG_FOG) && environment.m_pFog != nullptr) {
+    if ((pData->flags & res::ResMaterialData::FLAG_FOG) && environment.m_pFog != NULL) {
         fogMode = FOG_MODE_FOG;
     }
     u32* pCommand = nn::gx::detail::s_pCommandBufferCurrent;
     pCommand[0] = fogMode;
-    pCommand[1] = Header(REG_TEXENV_UPDATE_BUFFER, 0x1);
+    pCommand[1] = PICA_COMMAND_HEADER_MASK(REG_TEXENV_UPDATE_BUFFER, 0x1);
     nn::gx::detail::s_pCommandBufferCurrent = pCommand + 2;
 
     u32 rasterizationHash = pData->rasterizationHash;
@@ -61,13 +62,13 @@ void nw::gfx::ParticleMaterialActivator::Activate(RenderContext* pRenderContext,
     u32 mappersHash = pData->textureMappersHash;
     if (mappersHash == 0 || hash.m_TextureMappersHash != mappersHash) {
         const res::ResPixelBasedTextureMapperData* pMapper = pData->textureMappers[0].To<res::ResPixelBasedTextureMapperData>();
-        if (pMapper != nullptr) {
+        if (pMapper != NULL) {
             std::memcpy(nn::gx::detail::s_pCommandBufferCurrent, pMapper->commands, pMapper->commandSize);
             nn::gx::detail::s_pCommandBufferCurrent += pMapper->commandSize / sizeof(u32);
         }
         pCommand = nn::gx::detail::s_pCommandBufferCurrent;
         pCommand[0] = 1 | TEXUNIT_CONFIG_CLEAR_CACHE;
-        pCommand[1] = Header(REG_TEXUNIT_CONFIG, 0x5);
+        pCommand[1] = PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x5);
         nn::gx::detail::s_pCommandBufferCurrent = pCommand + 2;
         hash.m_TextureMappersHash = mappersHash;
     }
@@ -96,8 +97,8 @@ void nw::gfx::ParticleMaterialActivator::Activate(RenderContext* pRenderContext,
 nw::gfx::ParticleMaterialActivator* nw::gfx::ParticleMaterialActivator::Create(os::IAllocator* pAllocator)
 {
     void* pMemory = pAllocator->Alloc(sizeof(ParticleMaterialActivator), 4);
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     return new (pMemory) ParticleMaterialActivator(pAllocator);
 }

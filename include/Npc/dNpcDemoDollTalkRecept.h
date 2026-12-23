@@ -33,7 +33,7 @@ public:
     // a command of the sequence; the NPCs by their index in the list (a command for a missing NPC is skipped)
     struct Command
     {
-        enum Kind : u8
+        enum Kind
         {
             KIND_WAIT = 0,
             KIND_WALK = 1,         // to the unit
@@ -108,7 +108,7 @@ public:
     // the hand-over of an item between two NPCs (like NpcTalkRecept::ItemCtrl)
     struct DollItemCtrl
     {
-        enum State : u16
+        enum State
         {
             STATE_PASS = 0, // the giver turns to the receiver and holds the item out
             STATE_RECEIVE = 1,
@@ -132,7 +132,7 @@ public:
         {
         }
 
-        DECOMP_NOINLINE bool SetState(u32 state, NpcDemoDollTalkRecept* owner, const ItemEvent* event); // 0x003299CC
+        bool SetState(u32 state, NpcDemoDollTalkRecept* owner, const ItemEvent* event); // 0x003299CC
         // a step of the event (true: it is over)
         bool Update(NpcDemoDollTalkRecept* owner, const ItemEvent* event); // 0x0032A680
 
@@ -197,7 +197,7 @@ public:
     s32 RunLookCommand(const Command::Args* args); // 0x00329024
     // a step of the commands in an event of the flow; script::IFlowRecept::Result
     s32 RunCommands(const CommandRange* range); // 0x00329240
-    DECOMP_NOINLINE s32 RunCommands(const CommandRange* range, const Command** current); // 0x00329274
+    s32 RunCommands(const CommandRange* range, const Command** current); // 0x00329274
 
     static void* operator new(size_t size, sead::Heap* heap); // 0x0032A8D4
     static void operator delete(void* ptr); // 0x0032A890

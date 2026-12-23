@@ -2,7 +2,7 @@
 #include "Other/dCaution.h"
 
 // 0x009524CC
-Caution* Caution::s_pInstance = nullptr;
+Caution* Caution::s_pInstance = NULL;
 
 // ctor address unknown
 Caution::Caution()

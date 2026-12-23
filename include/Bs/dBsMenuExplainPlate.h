@@ -39,12 +39,12 @@ public:
     BsMenuExplainPlate(); // 0x002D9E98 (name after the RTTI)
     // 0x002DA05C (deleting dtor)
     virtual ~BsMenuExplainPlate(); // 0x002DA06C slot 0x00
-    oml::framework::Result Initialize() override; // 0x002D96C8 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002D9E30 slot 0x18
-    oml::framework::Result Calc() override; // 0x002D9D84 slot 0x24
-    oml::framework::Result Draw() override; // 0x002D9630 slot 0x30
+    oml::framework::Result Initialize(); // 0x002D96C8 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002D9E30 slot 0x18
+    oml::framework::Result Calc(); // 0x002D9D84 slot 0x24
+    oml::framework::Result Draw(); // 0x002D9630 slot 0x30
     // the explanation of the item after its first page (the donor and the date)
-    void OnPageEnd(u8 value) override; // 0x002D7824 slot 0x64
+    void OnPageEnd(u8 value); // 0x002D7824 slot 0x64
 
 private:
     // the plates follow the panes N_pos_nn and the scrolled base

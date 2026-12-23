@@ -1,4 +1,5 @@
 #include "nn/nex/nex_MatchMakingClient.h"
+#include "nn/dbg/dbg_ApiUsage.h"
 #include "nn/nex/nex_AnyGatheringAdapter.h"
 #include "nn/nex/nex_DynamicGathering.h"
 #include "nn/nex/nex_GameSession.h"
@@ -12,7 +13,7 @@ namespace {
 // (inline) the prototype is deleted if the adapter does not take it
 inline void RegisterPrototypeInline(Gathering* pPrototype)
 {
-    if (!AnyGatheringAdapter::s_Instance.RegisterPrototype(pPrototype) && pPrototype != nullptr) {
+    if (!AnyGatheringAdapter::s_Instance.RegisterPrototype(pPrototype) && pPrototype != NULL) {
         delete pPrototype;
     }
 }
@@ -37,7 +38,7 @@ bool nn::nex::MatchMakingClient::EndParticipation(nn::nex::ProtocolCallContext* 
     if (gatheringId == 0) {
         return false;
     }
-    return m_ExtProtocol.CallEndParticipation(pContext, nullptr, gatheringId, message);
+    return m_ExtProtocol.CallEndParticipation(pContext, NULL, gatheringId, message);
 }
 
 // 0x00387008 | fefates:callgraph [tier C]
@@ -55,7 +56,7 @@ bool nn::nex::MatchMakingClient::UpdateSessionHost(nn::nex::ProtocolCallContext*
 // 0x00387030 | fefates:bytes [tier B]
 bool nn::nex::MatchMakingClient::UnregisterGathering(nn::nex::ProtocolCallContext* pContext, unsigned int gatheringId)
 {
-    return m_Protocol.CallUnregisterGathering(pContext, nullptr, gatheringId);
+    return m_Protocol.CallUnregisterGathering(pContext, NULL, gatheringId);
 }
 
 // 0x0038704C (name is ours)
@@ -79,12 +80,13 @@ void nn::nex::MatchMakingClient::UpdateProtocolsDefaultCredentials(nn::nex::Cred
 bool nn::nex::MatchMakingClient::FindBySingleID(nn::nex::ProtocolCallContext* pContext, u32 gatheringId,
                                                 nn::nex::AnyObjectHolder<nn::nex::Gathering, nn::nex::String>* pGathering)
 {
-    return m_Protocol.CallFindBySingleID(pContext, gatheringId, nullptr, pGathering);
+    return m_Protocol.CallFindBySingleID(pContext, gatheringId, NULL, pGathering);
 }
 
 // 0x003870D0
 nn::nex::MatchMakingClient::MatchMakingClient() : ServiceClient(SERVICE_CLIENT_ID), m_Protocol(0), m_ExtProtocol(0)
 {
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_NEX_MATCH_MAKING_CLIENT);
     m_Protocol.m_ProtocolId = PROTOCOL_ID;
     m_ExtProtocol.m_ProtocolId = EXT_PROTOCOL_ID;
     ScopedCS lock(Scheduler::GetInstance()->m_Lock);

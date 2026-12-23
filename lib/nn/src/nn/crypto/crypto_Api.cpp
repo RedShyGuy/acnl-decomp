@@ -19,7 +19,7 @@ const size_t HEADER_SIZE = 32;
 
 inline void PanicIfFailed(nn::Result result)
 {
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         nndbgPanic();
     }
 }

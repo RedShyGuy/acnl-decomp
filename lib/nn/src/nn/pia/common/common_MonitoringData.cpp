@@ -7,7 +7,7 @@ namespace pia {
 namespace common {
 namespace {
 // (inline in both SerializeHeader functions)
-DECOMP_ALWAYS_INLINE nn::Result SerializeMonitoringHeader(const MonitoringHeader& header, unsigned char* pBuffer,
+inline nn::Result SerializeMonitoringHeader(const MonitoringHeader& header, unsigned char* pBuffer,
                                                           unsigned int* pSize, unsigned int bufferSize)
 {
     if (!IsValidPointer(pBuffer) || !IsValidPointer(pSize)) {

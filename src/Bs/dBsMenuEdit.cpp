@@ -38,7 +38,7 @@
 #include "stage/stage_Extern.h"
 #include "sys/dSwkbd.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace {
 // the command cache sizes of the layouts

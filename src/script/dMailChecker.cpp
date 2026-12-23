@@ -7,7 +7,7 @@
 #include "script/dWordFix.h"
 #include "script/dWordRes.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace script {
 // 0x0052522C (name is ours)

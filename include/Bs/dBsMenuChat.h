@@ -26,9 +26,9 @@ public:
     BsMenuChat(); // 0x00193D20 (name after the RTTI)
     // 0x00193DCC (deleting dtor)
     virtual ~BsMenuChat(); // 0x00193DF0 slot 0x00
-    oml::framework::Result Initialize() override; // 0x00193AD0 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00193CCC slot 0x18
-    oml::framework::Result Calc() override; // 0x00193C3C slot 0x24
+    oml::framework::Result Initialize(); // 0x00193AD0 slot 0x0C
+    oml::framework::Result Finalize(); // 0x00193CCC slot 0x18
+    oml::framework::Result Calc(); // 0x00193C3C slot 0x24
 
 private:
     // the states (names from the table)

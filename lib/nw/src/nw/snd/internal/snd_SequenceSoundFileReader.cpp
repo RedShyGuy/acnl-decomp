@@ -13,7 +13,7 @@ const u32 BLOCK_HEADER_SIZE = 8;
 
 // 0x004C9998 | fefates:bytes [tier B]
 nw::snd::internal::SequenceSoundFileReader::SequenceSoundFileReader(const void* pSequenceSoundFile)
-    : m_pHeader(nullptr), m_pDataBlockBody(nullptr), m_pLabelBlockBody(nullptr)
+    : m_pHeader(NULL), m_pDataBlockBody(NULL), m_pLabelBlockBody(NULL)
 {
     const SequenceSoundFile::FileHeader* pHeader = static_cast<const SequenceSoundFile::FileHeader*>(pSequenceSoundFile);
     if (pHeader->signature != SequenceSoundFile::SIGNATURE_FILE) {

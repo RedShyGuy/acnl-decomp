@@ -20,7 +20,7 @@ class LocalBackgroundProcessJob : public ::nn::pia::common::StepSequenceJob
 {
 public:
     // the priority of the request (lower values first)
-    enum JobPriority : u8
+    enum JobPriority
     {
         JOB_PRIORITY_DESTROY_NETWORK = 1,
         JOB_PRIORITY_DISCONNECT_NETWORK = 2,
@@ -32,7 +32,11 @@ public:
     LocalBackgroundProcessJob(); // 0x00420228 | fefates:bytes [tier B]
     virtual ~LocalBackgroundProcessJob(); // 0x0042026C slot 0x00
     // 0x00420258 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x0073169C slot 0x14
+    // 0x0073169C slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual nn::Result StartupCreateNetwork(nn::pia::common::CallContext* pCallContext, const nn::pia::local::LocalCreateNetworkSetting* pSetting) = 0; // slot 0x18
     virtual nn::Result StartupDestroyNetwork(nn::pia::common::CallContext* pCallContext) = 0; // slot 0x1C
     virtual nn::Result StartupScanNetwork(nn::pia::common::CallContext* pCallContext, const nn::pia::local::LocalScanNetworkSetting* pSetting) = 0; // slot 0x20

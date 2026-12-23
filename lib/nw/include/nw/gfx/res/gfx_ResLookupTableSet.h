@@ -22,9 +22,9 @@ class ResLookupTableSet
 {
 public:
     // (inline)
-    explicit ResLookupTableSet(const void* pData = nullptr) : m_pData(static_cast<const ResLookupTableSetData*>(pData)) {}
+    explicit ResLookupTableSet(const void* pData = NULL) : m_pData(static_cast<const ResLookupTableSetData*>(pData)) {}
     const ResLookupTableSetData* ptr() const { return m_pData; }
-    bool IsValid() const { return m_pData != nullptr; }
+    bool IsValid() const { return m_pData != NULL; }
     s32 GetTableCount() const { return m_pData->tables.count; }
     ResLookupTable GetTable(int index) const { return ResLookupTable(m_pData->tables.GetData(index)); }
     ResLookupTable GetTable(const char* name) const { return ResLookupTable(m_pData->tables.GetData(name)); }

@@ -44,11 +44,11 @@ public:
         static_cast<ButtonEx::Description&>(m_Desc2) = m_Desc;
         SetRepeatDefaultSounds(&m_Desc2, desc);
     }
-    ~RepeatButtonEx() override; // 0x004FB890 slot 0x00
+    ~RepeatButtonEx(); // 0x004FB890 slot 0x00
     // 0x004FB860 slot 0x04 (deleting dtor)
-    u32 GetKind() const override { return KIND_REPEAT_BUTTON_EX; } // 0x00747590 slot 0x0C
-    void UpdateIdle() override; // 0x004FB568 slot 0x28
-    void UpdatePressed() override; // 0x004FB640 slot 0x2C
+    u32 GetKind() const { return KIND_REPEAT_BUTTON_EX; } // 0x00747590 slot 0x0C
+    void UpdateIdle(); // 0x004FB568 slot 0x28
+    void UpdatePressed(); // 0x004FB640 slot 0x2C
 
 protected:
     // (inline)
@@ -97,7 +97,7 @@ protected:
         }
     }
     // (inline) UpdatePressed (RepeatButtonEx2 has a copy)
-    DECOMP_ALWAYS_INLINE void UpdatePressedImpl()
+    inline void UpdatePressedImpl()
     {
         if (!Controller::IsHold(Controller::TOUCH) && !BsMenuMgr::s_pInstance->IsHold(m_Desc2.repeatKeys)) {
             // released: a short press decides

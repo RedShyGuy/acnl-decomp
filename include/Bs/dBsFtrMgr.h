@@ -21,7 +21,7 @@ namespace sead {
 class ExpHeap;
 }
 namespace stage {
-enum Name : u8;
+enum Name;
 }
 
 // the bank of a furniture model (name is ours)
@@ -55,7 +55,7 @@ public:
     // the furniture actor of an item at a unit of the stage (libgarden)
     struct CreateFtrArg
     {
-        enum PlaceType : u8
+        enum PlaceType
         {
             PLACE_TYPE_DEFAULT = 0,
             PLACE_TYPE_DISPLAY = 1,
@@ -80,7 +80,7 @@ public:
     // an item that flies from the player to a place in an arc, growing on the way (Calc/Draw; names are ours)
     struct FlyingItem
     {
-        DECOMP_EMIT_COPY FlyingItem() {} // 0x0069456C
+        FlyingItem() {} // 0x0069456C
         ~FlyingItem(); // 0x00694580
 
         nn::math::VEC3 position; // 0x00
@@ -97,14 +97,14 @@ public:
 
     BsFtrMgr(); // 0x00694F08
     virtual ~BsFtrMgr(); // 0x006950A0 slot 0x00
-    virtual oml::framework::Result Calc() override; // 0x00694800 slot 0x24
-    virtual oml::framework::Result Draw() override; // 0x006946D4 slot 0x30
-    bool StartInitialize() override; // 0x0069114C slot 0x40
-    oml::framework::Result UpdateInitialize() override; // 0x00691044 slot 0x44
-    bool EndInitialize() override; // 0x006906C8 slot 0x48
-    bool StartFinalize() override; // 0x006921E0 slot 0x4C
-    oml::framework::Result UpdateFinalize() override; // 0x006921C0 slot 0x50
-    bool EndFinalize() override; // 0x00691E6C slot 0x54
+    virtual oml::framework::Result Calc(); // 0x00694800 slot 0x24
+    virtual oml::framework::Result Draw(); // 0x006946D4 slot 0x30
+    bool StartInitialize(); // 0x0069114C slot 0x40
+    oml::framework::Result UpdateInitialize(); // 0x00691044 slot 0x44
+    bool EndInitialize(); // 0x006906C8 slot 0x48
+    bool StartFinalize(); // 0x006921E0 slot 0x4C
+    oml::framework::Result UpdateFinalize(); // 0x006921C0 slot 0x50
+    bool EndFinalize(); // 0x00691E6C slot 0x54
 
     // the furniture actor of an item (NULL: the item has none or is not shown here; libgarden)
     static Actor* CreateFtrActor(const CreateFtrArg& arg); // 0x00690F8C | libgarden [tier A]
@@ -132,7 +132,7 @@ public:
     // the furniture in front of the player at position looking at angle: the units in front, the own unit, the units
     // diagonally in front and the unit two in front are searched (index of the furniture actor; -2: an item on the
     // ground of the unit in front (no furniture actor there), -1: nothing)
-    DECOMP_NOINLINE static s32 SearchFtr(SearchResult* out, const nn::math::VEC3* position, math::Angle16 angle, u8 mode); // 0x00691A90
+    static s32 SearchFtr(SearchResult* out, const nn::math::VEC3* position, math::Angle16 angle, u8 mode); // 0x00691A90
     // the search at one unit (step: the index of the search order; -1: nothing)
     static s32 SearchFtrAtUnit(SearchResult* out, s32 x, s32 z, u8 layer, const nn::math::VEC3* position, math::Angle16 angle,
                                u32 step, u8 mode); // 0x00692C38
@@ -224,7 +224,7 @@ public:
     void LoadMusic(u32 song); // 0x00694AC8
     // the master volume does not apply to the music of the furniture (while the music menu is open; falls into
     // AudioObjFurnitureAudio::SetIsIgnoreMaster)
-    DECOMP_NOINLINE void SetMusicIgnoreMaster(bool isIgnoreMaster); // 0x0032DCF4
+    void SetMusicIgnoreMaster(bool isIgnoreMaster); // 0x0032DCF4
     // no furniture plays music (inline in the original)
     void ResetMusic()
     {
@@ -265,8 +265,8 @@ public:
         void* Alloc(); // 0x00694C50
         bool Free(void* block); // 0x00694B0C
         // (inline in EndFinalize)
-        DECOMP_ALWAYS_INLINE void Finalize();
-        DECOMP_EMIT_COPY ~WorkPool() {} // 0x00694CC0
+        inline void Finalize();
+        ~WorkPool() {} // 0x00694CC0
 
         u32 m_BlockSize;  // 0x00
         u32 m_Num;        // 0x04

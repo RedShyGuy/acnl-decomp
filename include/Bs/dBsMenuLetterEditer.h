@@ -30,10 +30,10 @@ public:
     }
     // 0x002DB0C0 (deleting dtor)
     virtual ~BsMenuLetterEditer(); // 0x002DB138 slot 0x00
-    oml::framework::Result Initialize() override; // 0x002DAD44 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002DB0A0 slot 0x18
-    oml::framework::Result Calc() override; // 0x002DAFF8 slot 0x24
-    oml::framework::Result Draw() override; // 0x002DAD18 slot 0x30
+    oml::framework::Result Initialize(); // 0x002DAD44 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002DB0A0 slot 0x18
+    oml::framework::Result Calc(); // 0x002DAFF8 slot 0x24
+    oml::framework::Result Draw(); // 0x002DAD18 slot 0x30
 
     // (called by BsSkb) the melody button comes in / goes out
     void StartMelodyButtonIn(); // 0x002DA908

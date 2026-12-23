@@ -15,12 +15,6 @@ nn::nex::Gathering::~Gathering()
     // nothing to do: the members and bases are destroyed / constructed by the compiler
 }
 
-// 0x0072EA04 slot 0x20
-void nn::nex::Gathering::Trace() const
-{
-    // nothing to do: a gathering writes no trace
-}
-
 // 0x003D6A5C | fefates:bytes [tier B]
 void nn::nex::Gathering::Reset()
 {

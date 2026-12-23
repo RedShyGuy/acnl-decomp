@@ -36,7 +36,7 @@ public:
     static const u32 CALL_TIMEOUT = 30000;
 
     // (inline in the constructor of SecureStream)
-    AuthenticationClient() : ServiceClient(1), m_pProtocol(nullptr), m_pKerberos(nullptr), m_pTicketManager(nullptr), m_CallDeadline(0)
+    AuthenticationClient() : ServiceClient(1), m_pProtocol(NULL), m_pKerberos(NULL), m_pTicketManager(NULL), m_CallDeadline(0)
     {
         m_pKerberos = new KerberosEncryption();
         m_pTicketManager = new TicketManager(this);

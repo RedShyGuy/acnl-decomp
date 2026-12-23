@@ -4,8 +4,8 @@
 #include "field/dFdInfo.h"
 #include "nn/math/math_Api.h"
 #include "ssys/ma/ma_Math.h"
-#include <cmath>
-#include <cstring>
+#include <math.h>
+#include <string.h>
 
 namespace {
 // |value| is at most FLT_EPSILON (the bits of the float compared)

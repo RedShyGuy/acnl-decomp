@@ -5,6 +5,7 @@
 #include "nn/pia/common/common_RootObject.h"
 #include "nn/pia/pia_Types.h"
 #include "nn/pia/transport/transport_ProtocolId.h"
+#include "nn/pia/common/common_Api.h"
 
 namespace nn {
 namespace pia {
@@ -28,11 +29,15 @@ public:
 
     // (inline in CreateInstance)
     ResendingMessageManager()
-        : m_pSendTimes(nullptr), m_pTimeouts(nullptr), m_pAckIds(nullptr), m_pMessages(nullptr), m_pMessageSizes(nullptr),
-          m_pStationIndices(nullptr), m_pStationAddresses(nullptr), m_pProtocolIds(nullptr), m_NextAckId(0), m_MessageNumMax(0)
+        : m_pSendTimes(NULL), m_pTimeouts(NULL), m_pAckIds(NULL), m_pMessages(NULL), m_pMessageSizes(NULL),
+          m_pStationIndices(NULL), m_pStationAddresses(NULL), m_pProtocolIds(NULL), m_NextAckId(0), m_MessageNumMax(0)
     {
     }
-    virtual void Trace(u64 flag) const; // 0x0073676C slot 0x00
+    // 0x0073676C slot 0x00
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     static nn::Result CreateInstance(); // 0x0045CA08 | fefates:bytes [tier B]
     static void DestroyInstance(); // 0x0045CBEC | fefates:bytes [tier B]

@@ -7,7 +7,7 @@ namespace internal {
 const nw::snd::internal::StreamSoundFile::TrackInfoTable* nw::snd::internal::StreamSoundFile::InfoBlockBody::GetTrackInfoTable() const
 {
     if (trackInfoTable.typeId != TYPE_REFERENCE_TABLE) {
-        return nullptr;
+        return NULL;
     }
     return static_cast<const TrackInfoTable*>(GetReferedPointer(this, trackInfoTable));
 }
@@ -16,7 +16,7 @@ const nw::snd::internal::StreamSoundFile::TrackInfoTable* nw::snd::internal::Str
 const nw::snd::internal::StreamSoundFile::StreamSoundInfo* nw::snd::internal::StreamSoundFile::InfoBlockBody::GetStreamSoundInfo() const
 {
     if (streamSoundInfo.typeId != TYPE_STREAM_SOUND_INFO) {
-        return nullptr;
+        return NULL;
     }
     return static_cast<const StreamSoundInfo*>(GetReferedPointer(this, streamSoundInfo));
 }
@@ -25,7 +25,7 @@ const nw::snd::internal::StreamSoundFile::StreamSoundInfo* nw::snd::internal::St
 const nw::snd::internal::StreamSoundFile::ChannelInfoTable* nw::snd::internal::StreamSoundFile::InfoBlockBody::GetChannelInfoTable() const
 {
     if (channelInfoTable.typeId != TYPE_REFERENCE_TABLE) {
-        return nullptr;
+        return NULL;
     }
     return static_cast<const ChannelInfoTable*>(GetReferedPointer(this, channelInfoTable));
 }

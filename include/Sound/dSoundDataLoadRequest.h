@@ -12,7 +12,7 @@ namespace nw { namespace snd { class SoundHeap; } }
 class SoundDataLoadRequest : public ::ssys::st::ListNode
 {
 public:
-    enum State : u8
+    enum State
     {
         STATE_NONE = 0,
         STATE_QUEUED = 1,  // in the list of the thread
@@ -22,14 +22,14 @@ public:
     };
 
     SoundDataLoadRequest(); // 0x00128EEC
-    DECOMP_NOINLINE virtual ~SoundDataLoadRequest(); // 0x0013E4E0
+    virtual ~SoundDataLoadRequest(); // 0x0013E4E0
     // 0x003220C4 (deleting dtor)
 
     // queues the request (not while one is queued or loading)
     void Request(nw::snd::SoundHeap* heap, u32 itemId); // 0x0032206C
     // takes the request out of the list of the thread
     void Cancel(); // 0x0013E474
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsBusy() const // 0x0013CEF0
+    bool IsBusy() const // 0x0013CEF0
     {
         return m_State == STATE_QUEUED || m_State == STATE_LOADING;
     }

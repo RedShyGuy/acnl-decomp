@@ -11,8 +11,12 @@ class DataStoreReqGetNotificationUrlInfo : public ::nn::nex::_DDL_DataStoreReqGe
 {
 public:
     DataStoreReqGetNotificationUrlInfo(); // 0x003CB820
-    virtual ~DataStoreReqGetNotificationUrlInfo(); // 0x003CB8AC slot 0x00
+    // 0x003CB8AC slot 0x00
     // 0x003CB86C slot 0x04 (deleting dtor)
+    virtual ~DataStoreReqGetNotificationUrlInfo()
+    {
+        // nothing to do: the members and bases are destroyed / constructed by the compiler
+    }
 };
 ASSERT_SIZE(DataStoreReqGetNotificationUrlInfo, 0x2C);
 } // namespace nex

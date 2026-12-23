@@ -3,6 +3,7 @@
 #include "decomp.h"
 #include "nn/nex/nex_InetAddress.h"
 #include "nn/nex/nex_RootObject.h"
+#include "nn/nex/nex_StationURL.h"
 #include "nn/nex/nex_qList.h"
 #include "nn/nex/nex_qProtectedList.h"
 
@@ -23,7 +24,7 @@ class TransportAdapter : public ::nn::nex::RootObject
 {
 public:
     // (inline)
-    TransportAdapter() : m_Unknown0x04(2), m_pSocketDriver(nullptr) {}
+    TransportAdapter() : m_Unknown0x04(2), m_pSocketDriver(NULL) {}
     virtual ~TransportAdapter(); // 0x00383F78 slot 0x00
     // 0x00383F54 slot 0x04 (deleting dtor)
     // the URLs of the interfaces of the console (one with the address of the console if none)
@@ -35,7 +36,13 @@ public:
     virtual void SortAndFilterTargetURLs(const nn::nex::qProtectedList<nn::nex::StationURL>& localURLs, nn::nex::qList<nn::nex::StationURL>* pTargetURLs); // 0x00383E40 slot 0x14 | fefates:callseq
     virtual bool IsReady(); // 0x00383DD8 slot 0x18 (name is ours)
     // the address of the URL (host byte order)
-    virtual u32 GetAddress(const nn::nex::StationURL& url); // 0x0072B778 slot 0x1C (name is ours)
+    // 0x0072B778 slot 0x1C (name is ours)
+    virtual u32 GetAddress(const nn::nex::StationURL& url)
+    {
+        InetAddress address;
+        address.SetAddress(url.GetAddress().m_pString);
+        return address.GetAddress();
+    }
     virtual void Load(); // 0x00383F4C slot 0x20
     virtual void Unload(); // 0x00383F50 slot 0x24
     virtual bool SetNetworkInterfaceInfo(nn::nex::InterfaceInfo* pInfo); // 0x00383DF8 slot 0x28 | fefates:bytes

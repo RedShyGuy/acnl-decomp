@@ -12,7 +12,7 @@ class SearchCandXZ : public SearchCandXZCore
 public:
     // (inline)
     SearchCandXZ() : SearchCandXZCore(W, H, m_Bits) {}
-    bool IsCandidateXZ(s32 x, s32 z) override;
+    bool IsCandidateXZ(s32 x, s32 z);
 
     u32 m_Bits[(W * H + 31) / 32]; // 0x1C
 };

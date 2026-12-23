@@ -3,9 +3,9 @@
 namespace nn {
 namespace nex {
 // 0x0096C916 (name is ours)
-bool PseudoSingleton::s_IsContextUsed;
+bool PseudoSingleton::s_IsContextUsed = false;
 // 0x0096C970 (name is ours)
-ThreadVariable<u32>* PseudoSingleton::s_pCurrentContext;
+ThreadVariable<u32>* PseudoSingleton::s_pCurrentContext = NULL;
 
 // 0x0037AEA8 | fefates:callseq [tier B]
 bool nn::nex::PseudoSingleton::SetContext(unsigned int context)
@@ -13,7 +13,7 @@ bool nn::nex::PseudoSingleton::SetContext(unsigned int context)
     if (!s_IsContextUsed) {
         return false;
     }
-    s_pCurrentContext->Set(context);
+    *s_pCurrentContext = context;
     return true;
 }
 

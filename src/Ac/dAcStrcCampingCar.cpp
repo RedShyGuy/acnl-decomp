@@ -44,7 +44,7 @@ inline nw::gfx::res::ResMaterialData* GetMaterial(const void* model, const char*
 } // namespace
 
 // 0x0071FF7C (name is ours)
-DECOMP_NOINLINE u8 GetCampingCarInfoModel(const void* info)
+u8 GetCampingCarInfoModel(const void* info)
 {
     const u8 model = static_cast<const CampingCarInfo*>(info)->model;
     if (model >= 2) {
@@ -127,7 +127,7 @@ oml::framework::Result AcStrcCampingCar::UpdateInitialize()
 }
 
 // (inline) the fading between day and night of the body and the shadow from the camera
-DECOMP_ALWAYS_INLINE void AcStrcCampingCar::UpdateLight()
+inline void AcStrcCampingCar::UpdateLight()
 {
     if (BsStrcMgr::s_pInstance != NULL) {
         if (BsStrcMgr::s_pInstance->m_IsNight) {

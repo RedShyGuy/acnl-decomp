@@ -1,5 +1,5 @@
 #include "oml/framework/dProcess.h"
-#include <cstring>
+#include <string.h>
 #include <new>
 #include "oml/framework/dProcessManager.h"
 #include "sead/seadNew.h"

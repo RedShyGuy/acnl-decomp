@@ -4,15 +4,12 @@
 #include "nn/nex/nex_Scheduler.h"
 #include "nn/nex/nex_SpinTest.h"
 #include "nn/nex/nex_SystemError.h"
+#include "nn/nex/nex_ResultCodes.h"
+#include "nn/nex/nex_SourceFile.h"
 
 namespace nn {
 namespace nex {
 namespace {
-const wchar_t* const FILE_NAME = L"D:/home/jenkins/workspace/Manual-Pack/5129d543/OnlineCore/src/Core/CallContext.cpp";
-// the result of a call that did not complete
-const int RESULT_FAILURE = qResult::FAILURE;
-// the time between two tests of Wait (ms)
-const u32 SPIN_SLEEP_TIME = 10;
 
 bool IsCompleted(u8 state)
 {
@@ -35,7 +32,7 @@ bool nn::nex::CallContext::CancelImpl(nn::nex::CallContext::State state)
     }
     AcquireRef();
     SetStateImpl(state, qResult(RESULT_FAILURE), false);
-    if (m_pCancelHandler != nullptr) {
+    if (m_pCancelHandler != NULL) {
         m_pCancelHandler->OnCancel();
     }
     ReleaseRef();
@@ -45,7 +42,7 @@ bool nn::nex::CallContext::CancelImpl(nn::nex::CallContext::State state)
 // 0x00356A84 | fefates:callgraph [tier C]
 bool nn::nex::CallContext::InitiateCall()
 {
-    ScopedCS lock(Scheduler::GetInstanceInline()->m_Lock);
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     if (!SetCallInProgressState()) {
         return false;
     }
@@ -57,7 +54,7 @@ bool nn::nex::CallContext::InitiateCall()
 void nn::nex::CallContext::SetStateImpl(nn::nex::CallContext::State state, nn::nex::qResult result, bool isSignaled)
 {
     {
-        ScopedCS lock(Scheduler::GetInstanceInline()->m_Lock);
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
         if (state != STATE_CALL_IN_PROGRESS && state == STATE_AVAILABLE) {
             m_Result = qResult(RESULT_FAILURE);
         }
@@ -74,8 +71,8 @@ void nn::nex::CallContext::SetStateImpl(nn::nex::CallContext::State state, nn::n
     if (!IsCompleted(state)) {
         return;
     }
-    for (qList<CompletionCallback>::Node* pNode = m_Callbacks.GetFirst(); !m_Callbacks.IsEnd(pNode); pNode = pNode->m_pNext) {
-        CompletionCallback callback = pNode->m_Value;
+    for (qList<CompletionCallback>::iterator it = m_Callbacks.begin(); it != m_Callbacks.end(); ++it) {
+        CompletionCallback callback = *it;
         callback.m_pFunction(this, &callback.m_Context);
     }
     ProcessCallCompletion();
@@ -111,7 +108,7 @@ void nn::nex::CallContext::ProcessCallCompletion()
 // 0x00356D24 | fefates:callgraph [tier C]
 bool nn::nex::CallContext::SetCallInProgressState()
 {
-    ScopedCS lock(Scheduler::GetInstanceInline()->m_Lock);
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     if (m_State == STATE_CALL_IN_PROGRESS) {
         return false;
     }
@@ -157,7 +154,7 @@ bool nn::nex::CallContext::Wait(unsigned int timeout)
         spinTest.m_Mode = SpinTest::MODE_STOP;
         while (m_State == STATE_CALL_IN_PROGRESS) {
             Scheduler::GlobalSingleThreadDispatch(spinTest.GetRemainingTime());
-            if (!spinTest.SpinOnce(const_cast<wchar_t*>(FILE_NAME), 420, const_cast<wchar_t*>(L"GetState()==CallContext::CallInProgress"))) {
+            if (!spinTest.SpinOnce(const_cast<wchar_t*>(NEX_SOURCE_FILE("Core/CallContext.cpp")), 420, const_cast<wchar_t*>(L"GetState()==CallContext::CallInProgress"))) {
                 break;
             }
         }
@@ -169,7 +166,7 @@ bool nn::nex::CallContext::Wait(unsigned int timeout)
 bool nn::nex::CallContext::Reset()
 {
     if (m_State == STATE_CALL_IN_PROGRESS) {
-        SystemError::SignalError(const_cast<wchar_t*>(FILE_NAME), 219, SystemError::ERROR_INVALID_STATE, 0);
+        SystemError::SignalError(const_cast<wchar_t*>(NEX_SOURCE_FILE("Core/CallContext.cpp")), 219, SystemError::ERROR_INVALID_STATE, 0);
         return false;
     }
     if (m_State == STATE_AVAILABLE) {
@@ -178,11 +175,11 @@ bool nn::nex::CallContext::Reset()
     SetStateImpl(STATE_AVAILABLE, qResult(RESULT_FAILURE), false);
     m_Deadline = Time(0);
     m_Callbacks.clear();
-    if (m_pCancelHandler != nullptr) {
+    if (m_pCancelHandler != NULL) {
         delete m_pCancelHandler;
-        m_pCancelHandler = nullptr;
+        m_pCancelHandler = NULL;
     }
-    m_pOwner = nullptr;
+    m_pOwner = NULL;
     m_OwnerId = 0;
     return true;
 }
@@ -190,13 +187,13 @@ bool nn::nex::CallContext::Reset()
 // 0x00357188 | fefates:callgraph [tier C]
 bool nn::nex::CallContext::Cancel(nn::nex::CallContext::State state)
 {
-    ScopedCS lock(Scheduler::GetInstanceInline()->m_Lock);
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     qVector<u32> ids;
     Core::GetInstance()->m_pCallContextRegister->GetAssociatedId(m_Id, &ids);
     bool isCancelled = CancelImpl(state);
     for (u32* pId = ids.begin(); pId != ids.end(); pId++) {
         CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(*pId);
-        if (pContext != nullptr) {
+        if (pContext != NULL) {
             pContext->Cancel(STATE_CANCELLED);
         }
     }
@@ -211,7 +208,7 @@ void nn::nex::CallContext::SetFlag(u32 flag)
 
 // 0x00357284 | mk7dlp:callseq-callee [tier A]
 nn::nex::CallContext::CallContext()
-    : m_Flags(0), m_State(STATE_AVAILABLE), m_Result(RESULT_FAILURE), m_Id(0), m_pOwner(nullptr), m_OwnerId(0), m_pCancelHandler(nullptr), m_Deadline(0)
+    : m_Flags(0), m_State(STATE_AVAILABLE), m_Result(RESULT_FAILURE), m_Id(0), m_pOwner(NULL), m_OwnerId(0), m_pCancelHandler(NULL), m_Deadline(0)
 {
 }
 
@@ -220,8 +217,8 @@ nn::nex::CallContext::CallContext()
 nn::nex::CallContext::~CallContext()
 {
     Core* pCore = Core::GetInstance();
-    if (pCore != nullptr && pCore->m_pScheduler != nullptr) {
-        ScopedCS lock(Scheduler::GetInstanceInline()->m_Lock);
+    if (pCore != NULL && pCore->m_pScheduler != NULL) {
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
         if (m_State == STATE_CALL_IN_PROGRESS) {
             Cancel(STATE_CANCELLED);
         }
@@ -230,20 +227,11 @@ nn::nex::CallContext::~CallContext()
             m_Id = 0;
         }
     }
-    if (m_pCancelHandler != nullptr) {
+    if (m_pCancelHandler != NULL) {
         delete m_pCancelHandler;
-        m_pCancelHandler = nullptr;
+        m_pCancelHandler = NULL;
     }
     m_Deadline = Time(0);
-}
-
-// 0x0072A0D8
-bool nn::nex::CallContext::vf_0x08()
-{
-    if (!(m_Flags & FLAG_UNKNOWN_8)) {
-        return true;
-    }
-    return (m_Flags & FLAG_UNKNOWN_4) != 0;
 }
 
 } // namespace nex

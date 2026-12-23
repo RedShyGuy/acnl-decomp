@@ -1,6 +1,6 @@
 #include "nw/snd/internal/driver/snd_StreamSoundLoader.h"
 
-#include <cstring>
+#include <string.h>
 #include <new>
 
 #include "nn/snd/CTR/CTR_Api.h"
@@ -16,7 +16,7 @@ namespace snd {
 namespace internal {
 namespace driver {
 // 0x0097F680 (name is ours)
-ExternalStreamFileReader* g_pExternalStreamFileReader = nullptr;
+ExternalStreamFileReader* g_pExternalStreamFileReader = NULL;
 
 namespace {
 // the blocks of two channels, read by the tasks of all loaders
@@ -47,9 +47,9 @@ void nw::snd::internal::driver::StreamSoundLoader::Initialize()
     m_IsLoadEnd = false;
     m_IsLoopFromStart = false;
     m_SampleFormat = SAMPLE_FORMAT_DSP_ADPCM;
-    m_RegionCallback = nullptr;
+    m_RegionCallback = NULL;
     m_AdpcmContextPosition = 0xFFFFFFFF;
-    m_RegionCallbackArg = nullptr;
+    m_RegionCallbackArg = NULL;
 }
 
 // 0x004CEC90 | fefates:bytes [tier B]
@@ -96,7 +96,7 @@ bool nw::snd::internal::driver::StreamSoundLoader::LoadHeader1(DriverCommandStre
         }
     } else {
         for (u32 i = 0; i < channelCount; i++) {
-            pCommand->adpcmParams[i] = nullptr;
+            pCommand->adpcmParams[i] = NULL;
         }
     }
 
@@ -109,7 +109,7 @@ bool nw::snd::internal::driver::StreamSoundLoader::LoadHeader1(DriverCommandStre
     m_LoopStartInBlockOffset = 0;
     m_pFileStream->Seek(dataOffset, io::FileStream::SEEK_ORIGIN_BEGIN);
 
-    if (m_RegionCallback != nullptr) {
+    if (m_RegionCallback != NULL) {
         u32 regionIndex = 0;
         if (!m_RegionCallback(&regionIndex, m_RegionCallbackArg)) {
             return false;
@@ -128,7 +128,7 @@ bool nw::snd::internal::driver::StreamSoundLoader::LoadHeader1(DriverCommandStre
 // 0x004CEFB0 | fefates:bytes [tier B]
 bool nw::snd::internal::driver::StreamSoundLoader::LoadHeader2(DriverCommandStreamSoundLoadHeader* pCommand)
 {
-    if (g_pExternalStreamFileReader == nullptr) {
+    if (g_pExternalStreamFileReader == NULL) {
         return false;
     }
     pCommand->player = m_pPlayer;
@@ -161,14 +161,14 @@ bool nw::snd::internal::driver::StreamSoundLoader::LoadHeader2(DriverCommandStre
     }
 
     for (u32 i = 0; i < channelCount; i++) {
-        pCommand->adpcmParams[i] = nullptr;
+        pCommand->adpcmParams[i] = NULL;
     }
 
     pInfo = m_pDataInfo;
     m_LoopStartBlockIndex = pInfo->loopStart / pInfo->blockSampleCount;
     m_LoopStartInBlockOffset = pInfo->loopStart - m_LoopStartBlockIndex * pInfo->blockSampleCount;
 
-    if (m_RegionCallback != nullptr) {
+    if (m_RegionCallback != NULL) {
         u32 regionIndex = 0;
         if (!m_RegionCallback(&regionIndex, m_RegionCallbackArg)) {
             return false;
@@ -193,14 +193,14 @@ void nw::snd::internal::driver::StreamSoundLoader::WaitFinalize()
         ++it;
         pTask->m_Event.Wait();
         m_DataLoadTaskList.Erase(pTask);
-        if (pTask != nullptr) {
+        if (pTask != NULL) {
             pTask->~StreamDataLoadTask();
             m_DataLoadTaskPool.FreeImpl(pTask);
         }
     }
-    if (m_pFileStream != nullptr) {
+    if (m_pFileStream != NULL) {
         m_pFileStream->Close();
-        m_pFileStream = nullptr;
+        m_pFileStream = NULL;
     }
 }
 
@@ -216,7 +216,7 @@ void nw::snd::internal::driver::StreamSoundLoader::RequestLoadData(void** buffer
                                                                   s8 isLoopFromStart)
 {
     void* pMemory = m_DataLoadTaskPool.AllocImpl();
-    StreamDataLoadTask* pTask = pMemory != nullptr ? new (pMemory) StreamDataLoadTask() : nullptr;
+    StreamDataLoadTask* pTask = pMemory != NULL ? new (pMemory) StreamDataLoadTask() : NULL;
     pTask->m_pLoader = this;
     pTask->m_BlockIndex = blockIndex;
     pTask->m_StartOffset = startOffset;
@@ -273,7 +273,7 @@ bool nw::snd::internal::driver::StreamSoundLoader::ReadTrackInfoFromStreamSoundF
         trackCount = StreamDataInfoDetail::TRACK_MAX;
     }
     for (u32 i = 0; i < trackCount; i++) {
-        StreamSoundFileReader::TrackInfo trackInfo = {};
+        StreamSoundFileReader::TrackInfo trackInfo = {0};
         if (!reader.ReadStreamTrackInfo(&trackInfo, i)) {
             return false;
         }
@@ -305,7 +305,7 @@ void nw::snd::internal::driver::StreamSoundLoader::Update()
             break;
         }
         m_DataLoadTaskList.Erase(pTask);
-        if (pTask != nullptr) {
+        if (pTask != NULL) {
             pTask->~StreamDataLoadTask();
             m_DataLoadTaskPool.FreeImpl(pTask);
         }
@@ -534,9 +534,9 @@ bool nw::snd::internal::driver::StreamSoundLoader::LoadData2(DriverCommandStream
 
 // 0x004D0510 (symbols.json: StreamSoundPlayer::StreamSoundPlayer)
 nw::snd::internal::driver::StreamSoundLoader::StreamSoundLoader()
-    : m_pPlayer(nullptr), m_pFileStream(nullptr), m_Position(0), m_RegionStart(0), m_RegionEnd(0)
+    : m_pPlayer(NULL), m_pFileStream(NULL), m_Position(0), m_RegionStart(0), m_RegionEnd(0)
 {
-    m_FileLoader.m_pStream = nullptr;
+    m_FileLoader.m_pStream = NULL;
     m_DataLoadTaskPool.CreateImpl(m_DataLoadTasks, sizeof(m_DataLoadTasks), sizeof(StreamDataLoadTask));
 }
 

@@ -3,7 +3,7 @@
 #include "script/dSys2DUiLabel.h"
 #include "Sv/dSvHolder.h"
 
-#include <cstddef>
+#include <stddef.h>
 
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGlobals.h"

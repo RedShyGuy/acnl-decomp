@@ -39,7 +39,7 @@ enum Receiver
 };
 
 // the number of letters in the mask
-DECOMP_ALWAYS_INLINE u32 CountLetters()
+inline u32 CountLetters()
 {
     u32 count = 0;
     for (u32 i = 0; i < LETTER_NUM; i++) {
@@ -50,7 +50,7 @@ DECOMP_ALWAYS_INLINE u32 CountLetters()
     return count;
 }
 
-DECOMP_ALWAYS_INLINE Receiver GetReceiver(const SvMail* letter)
+inline Receiver GetReceiver(const SvMail* letter)
 {
     if (letter->IsReceiverInOtherTown()) {
         return RECEIVER_OTHER_TOWN;
@@ -70,7 +70,7 @@ DECOMP_ALWAYS_INLINE Receiver GetReceiver(const SvMail* letter)
 }
 
 // the index of the receiving player in the town (0 without a receiving player)
-DECOMP_ALWAYS_INLINE u32 GetReceiverPlayerIndex(const SvMail* letter)
+inline u32 GetReceiverPlayerIndex(const SvMail* letter)
 {
     const SvPersonalId* id = letter->GetReceiverPlayer();
     if (id == NULL) {
@@ -81,7 +81,7 @@ DECOMP_ALWAYS_INLINE u32 GetReceiverPlayerIndex(const SvMail* letter)
 }
 
 // (DeliverLetter; ARMCC inlines it into DeliverPoolLetter)
-DECOMP_ALWAYS_INLINE bool DeliverLetterInline(const SvMail* letter)
+inline bool DeliverLetterInline(const SvMail* letter)
 {
     if (letter->IsReceiverInOtherTown()) {
         return false;
@@ -106,13 +106,13 @@ DECOMP_ALWAYS_INLINE bool DeliverLetterInline(const SvMail* letter)
     return false;
 }
 
-DECOMP_ALWAYS_INLINE bool IsLetterPoolFullInline()
+inline bool IsLetterPoolFullInline()
 {
     return GetGardenPlus()->sharedData.storageBox.letterPool.FindFreeLetter() == -1;
 }
 
 // a sent letter at the Post Office (see OnTownMailSent)
-DECOMP_ALWAYS_INLINE void CountLetterAtPostOffice(const SvMail* letter)
+inline void CountLetterAtPostOffice(const SvMail* letter)
 {
     if (stage::GetCurrent() == stage::NAME_POST_OFFICE) {
         SvPlayer* player = SvGetCurrentPlayer();
@@ -126,7 +126,7 @@ DECOMP_ALWAYS_INLINE void CountLetterAtPostOffice(const SvMail* letter)
 }
 
 // the badge, then the letter of the slot leaves the player and the mask
-DECOMP_ALWAYS_INLINE void FinishSentLetter(u32 i)
+inline void FinishSentLetter(u32 i)
 {
     {
         script::WordCounter counter(GetMailBody(GetMailboxLetter(g_PlayerWork.own.pPlayer->letters, i)));
@@ -140,7 +140,7 @@ DECOMP_ALWAYS_INLINE void FinishSentLetter(u32 i)
     g_TownMailSendState.letterMask &= ~(1 << i);
 }
 
-DECOMP_ALWAYS_INLINE void AddLettersToPoolInline()
+inline void AddLettersToPoolInline()
 {
     for (u32 i = 0; i < LETTER_NUM; i++) {
         if ((g_TownMailSendState.letterMask & (1 << i)) == 0) {
@@ -158,7 +158,7 @@ DECOMP_ALWAYS_INLINE void AddLettersToPoolInline()
 }
 
 // the letters of the pool are delivered, the delivered ones leave it
-DECOMP_ALWAYS_INLINE void DeliverLetterPoolInline()
+inline void DeliverLetterPoolInline()
 {
     SvLetterPool* pool = &GetSharedData()->storageBox.letterPool;
     const s32 num = pool->Compact();
@@ -171,7 +171,7 @@ DECOMP_ALWAYS_INLINE void DeliverLetterPoolInline()
 }
 
 // a guest sends the first letter of the mask to the host (STATE_DONE: none left)
-DECOMP_ALWAYS_INLINE void SendFirstLetter()
+inline void SendFirstLetter()
 {
     for (u32 i = 0; i < LETTER_NUM; i++) {
         if (g_TownMailSendState.letterMask & (1 << i)) {
@@ -211,7 +211,7 @@ void OnTownMailSent()
 
 // (ARMCC's out-of-line copy of the loop of SendTownMail, called for the host)
 // 0x00165278 (name is ours)
-DECOMP_NOINLINE void AddLettersToPool()
+void AddLettersToPool()
 {
     AddLettersToPoolInline();
 }
@@ -493,7 +493,7 @@ bool HasSeveralUndeliverableLetters()
 }
 
 // 0x001BC1EC (name is ours)
-DECOMP_NOINLINE bool DeliverPoolLetter(const SvMail* letter)
+bool DeliverPoolLetter(const SvMail* letter)
 {
     switch (GetReceiver(letter)) {
     case RECEIVER_PLAYER:

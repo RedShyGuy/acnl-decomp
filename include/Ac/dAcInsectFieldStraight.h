@@ -45,7 +45,7 @@ public:
 
 private:
     // a blocked frame (true: m_BlockedFrameLimit is reached)
-    DECOMP_ALWAYS_INLINE bool CountBlockedFrame();
+    inline bool CountBlockedFrame();
 };
 ASSERT_OFFSET(AcInsectFieldStraight, m_UnitTest, 0x1D0);
 ASSERT_OFFSET(AcInsectFieldStraight, m_Heading, 0x1E4);

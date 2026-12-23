@@ -44,7 +44,7 @@ nn::Result nn::pia::session::SyncClockProtocol::UpdateProtocolEvent(const nn::pi
         return common::RESULT_INVALID_STATE;
     }
     StationIndex stationIndex = event.m_StationIndex;
-    if (stationIndex > STATION_INDEX_MAX || stationIndex == m_LocalStationIndex) {
+    if (stationIndex >= STATION_NUM_MAX || stationIndex == m_LocalStationIndex) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     Mesh* pMesh = Mesh::s_pInstance;
@@ -83,7 +83,7 @@ void nn::pia::session::SyncClockProtocol::Cleanup()
 // 0x004394B4 slot 0x10
 nn::Result nn::pia::session::SyncClockProtocol::Startup(nn::pia::StationIndex localStationIndex)
 {
-    if (localStationIndex > STATION_INDEX_MAX) {
+    if (localStationIndex >= STATION_NUM_MAX) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     if (m_LocalStationIndex != STATION_INDEX_UNIDENTIFIED) {
@@ -117,7 +117,7 @@ nn::Result nn::pia::session::SyncClockProtocol::SendRequest()
         return nn::Result();
     }
     transport::ProtocolMessageWriter* pWriter = pPacketHandler->AssignByStationIndex(m_ProtocolId, hostStationIndex, MESSAGE_SIZE, false);
-    if (pWriter == nullptr) {
+    if (pWriter == NULL) {
         return nn::Result();
     }
     pWriter->SetPayload(message);
@@ -166,7 +166,7 @@ nn::Result nn::pia::session::SyncClockProtocol::Dispatch()
 // 0x0043976C | fefates:callgraph
 nn::Result nn::pia::session::SyncClockProtocol::response(nn::pia::StationIndex stationIndex, unsigned long long requestTime)
 {
-    if (stationIndex > STATION_INDEX_MAX) {
+    if (stationIndex >= STATION_NUM_MAX) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     transport::PacketHandler* pPacketHandler = m_pPacketHandler;
@@ -177,7 +177,7 @@ nn::Result nn::pia::session::SyncClockProtocol::response(nn::pia::StationIndex s
     message[0] = common::ByteOrder::Swap64(requestTime);
     message[1] = common::ByteOrder::Swap64(m_SyncClock.GetTime());
     transport::ProtocolMessageWriter* pWriter = pPacketHandler->AssignByStationIndex(m_ProtocolId, stationIndex, MESSAGE_SIZE, false);
-    if (pWriter == nullptr) {
+    if (pWriter == NULL) {
         return nn::Result();
     }
     pWriter->SetPayload(message);
@@ -194,18 +194,6 @@ nn::pia::session::SyncClockProtocol::SyncClockProtocol()
 // 0x004398C8
 // 0x004398A4 (deleting dtor)
 nn::pia::session::SyncClockProtocol::~SyncClockProtocol()
-{
-    // empty (in the original too)
-}
-
-// 0x00733900 slot 0x0C
-u16 nn::pia::session::SyncClockProtocol::GetProtocolType() const
-{
-    return transport::PROTOCOL_TYPE_SYNC_CLOCK;
-}
-
-// 0x00733908 slot 0x08
-void nn::pia::session::SyncClockProtocol::Trace(u64) const
 {
     // empty (in the original too)
 }

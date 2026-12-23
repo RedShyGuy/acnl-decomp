@@ -6,7 +6,7 @@
 namespace nn {
 namespace fnd {
 // the day of the week (values from GetParameters: 2000-01-01, day 0, is 6; names are ours)
-enum DayOfWeek : u8
+enum DayOfWeek
 {
     DAY_OF_WEEK_SUNDAY = 0,
     DAY_OF_WEEK_MONDAY,
@@ -42,24 +42,20 @@ public:
     DateTime(int year, int month, int day, int hour, int minute, int second, int milliSecond); // 0x00130FCC | nintendogs:bytes [tier A]
 
     // (inline: the callers call the other overload)
-    DECOMP_EMIT_COPY static DateTime FromParameters(const nn::fnd::DateTimeParameters& parameters) // 0x0012468C | fefates:bytes [tier B]
-    {
-        return FromParameters(parameters.year, parameters.month, parameters.day, parameters.hour, parameters.minute,
-                              parameters.second, parameters.milliSecond);
-    }
-    DECOMP_NOINLINE static DateTime FromParameters(int year, int month, int day, int hour, int minute, int second, int milliSecond); // 0x0012A21C | nintendogs:bytes [tier A]
+    static DateTime FromParameters(const nn::fnd::DateTimeParameters& parameters); // 0x0012468C | fefates:bytes [tier B]
+    static DateTime FromParameters(int year, int month, int day, int hour, int minute, int second, int milliSecond); // 0x0012A21C | nintendogs:bytes [tier A]
     // the time of the clock of the system
     static DateTime GetNow(); // 0x001246C0 | fefates:bytes [tier B]
     DateTimeParameters GetParameters() const; // 0x00126C04 | nintendogs:bytes [tier A]
-    DECOMP_NOINLINE DateTime& operator+=(const nn::fnd::TimeSpan& span); // 0x0012A28C | fefates:bytes [tier B]
+    DateTime& operator+=(const nn::fnd::TimeSpan& span); // 0x0012A28C | fefates:bytes [tier B]
 
     // the date of a day number (0: 2000-01-01); null pointers are skipped
-    DECOMP_NOINLINE static void DaysToDate(int* pYear, int* pMonth, int* pDay, int days); // 0x0012A08C | nintendogs:bytes [tier A]
+    static void DaysToDate(int* pYear, int* pMonth, int* pDay, int days); // 0x0012A08C | nintendogs:bytes [tier A]
     // the day number of a date
-    DECOMP_NOINLINE static int DateToDays(int year, int month, int day); // 0x00130ED4 | nintendogs:callgraph [tier A]
+    static int DateToDays(int year, int month, int day); // 0x00130ED4 | nintendogs:callgraph [tier A]
     // the day number of the date of parameters (name is ours)
     static int DateToDays(const nn::fnd::DateTimeParameters& parameters); // 0x00130EC4
-    DECOMP_NOINLINE static bool IsValidDate(int year, int month, int day); // 0x00352450 | nintendogs:bytes [tier B]
+    static bool IsValidDate(int year, int month, int day); // 0x00352450 | nintendogs:bytes [tier B]
     static bool IsValidParameters(int year, int month, int day, int hour, int minute, int second, int milliSecond); // 0x00352584 | nintendogs:bytes [tier B]
 
     s32 GetMilliSecond() const; // 0x0072975C | fefates:bytes [tier B]

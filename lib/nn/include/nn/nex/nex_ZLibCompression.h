@@ -37,16 +37,16 @@ public:
     virtual int DecompressImpl(const nn::nex::Buffer& input, nn::nex::Buffer* pOutput); // 0x0037E974 slot 0x0C | fefates:bytes-fuzzy
 
     // (inline; the name is ours)
-    DECOMP_ALWAYS_INLINE void InitializeStreams(int windowBits, int memoryLevel)
+    inline void InitializeStreams(int windowBits, int memoryLevel)
     {
         m_pStreams = new (MemoryManager::Allocate(sizeof(Streams))) Streams();
         m_pStreams->m_Inflate.zalloc = zlib::Allocate;
         m_pStreams->m_Inflate.zfree = zlib::Free;
-        m_pStreams->m_Inflate.opaque = nullptr;
+        m_pStreams->m_Inflate.opaque = NULL;
         nexZlib_inflateInit_(&m_pStreams->m_Inflate, "1.2.5", sizeof(z_stream));
         m_pStreams->m_Deflate.zalloc = zlib::Allocate;
         m_pStreams->m_Deflate.zfree = zlib::Free;
-        m_pStreams->m_Deflate.opaque = nullptr;
+        m_pStreams->m_Deflate.opaque = NULL;
         nexZlib_deflateInit2_(&m_pStreams->m_Deflate, -1, Z_DEFLATED, windowBits, memoryLevel, Z_DEFAULT_STRATEGY, "1.2.5", sizeof(z_stream));
     }
 

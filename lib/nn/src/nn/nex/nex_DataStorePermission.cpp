@@ -15,23 +15,16 @@ nn::nex::DataStorePermission::DataStorePermission(const nn::nex::DataStorePermis
     // nothing to do: the members and bases are destroyed / constructed by the compiler
 }
 
-// 0x00392F3C slot 0x00
-// 0x00392F14 (deleting dtor)
-nn::nex::DataStorePermission::~DataStorePermission()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 // 0x007D70EC
 template <>
-DECOMP_NOINLINE void DDLClassMetaType<DataStorePermission>::Add(Message* pMessage, const nn::nex::DataStorePermission& value)
+void DDLClassMetaType<DataStorePermission>::Add(Message* pMessage, const nn::nex::DataStorePermission& value)
 {
     DataStorePermission::Add(pMessage, value);
 }
 
 // 0x007D71FC
 template <>
-DECOMP_NOINLINE void DDLClassMetaType<DataStorePermission>::Extract(Message* pMessage, nn::nex::DataStorePermission* pValue)
+void DDLClassMetaType<DataStorePermission>::Extract(Message* pMessage, nn::nex::DataStorePermission* pValue)
 {
     DataStorePermission::Extract(pMessage, pValue);
 }

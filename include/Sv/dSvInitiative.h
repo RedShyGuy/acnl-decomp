@@ -193,7 +193,7 @@ struct SvPlayerInitiative {
 
     // (copies in the shared area) the initiative of a place of the passport list (0: none; 0 the daily one of list 1, 1
     // the daily one of list 0, 2/3 the weekly ones; before the explanations only the tutorial (and CouponKickoff))
-    DECOMP_NOINLINE u32 GetInitiative(u32 index) const; // 0x00716500
+    u32 GetInitiative(u32 index) const; // 0x00716500
     // the coupons of the completed initiatives that were not given yet (ModuleVillage)
     u32 CountPendingCoupons() const; // 0x0071663C
     // the coupons of an initiative (by its kind: the tutorial 2, weekly 3, daily list 0 2, daily list 1 1)

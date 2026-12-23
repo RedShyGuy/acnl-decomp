@@ -1,6 +1,6 @@
 #include "field/dFieldGrowth.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Bs/dBsGrowUp.h"
 #include "event/event_Api.h"
@@ -70,13 +70,13 @@ const s32 DANDELION_CHANCE = 20;
 const u32 CEDAR_WORD_END = RandomPlacer::ROW_WORD_NUM * RandomPlacer::UNITS_PER_BLOCK * 2;
 
 // (inline) the heap of the growth objects
-DECOMP_ALWAYS_INLINE void CreateGrowUpHeap()
+inline void CreateGrowUpHeap()
 {
     BsGrowUp::s_pHeap = sead::ExpHeap::create(GROW_UP_HEAP_SIZE, sead::SafeStringBase<char>("GrowUpHeap"),
                                               HeapInit::s_pWorkHeap, sead::Heap::HEAP_DIRECTION_FORWARD, false);
 }
 
-DECOMP_ALWAYS_INLINE void DestroyGrowUpHeap()
+inline void DestroyGrowUpHeap()
 {
     if (BsGrowUp::s_pHeap != NULL) {
         BsGrowUp::s_pHeap->destroy();
@@ -86,7 +86,7 @@ DECOMP_ALWAYS_INLINE void DestroyGrowUpHeap()
 
 // (inline) an object on the heap of the growth objects, cleared before its constructor
 template <typename T>
-DECOMP_ALWAYS_INLINE T* NewCleared()
+inline T* NewCleared()
 {
     void* buffer = ::operator new(sizeof(T), BsGrowUp::s_pHeap, 4);
     std::memset(buffer, 0, sizeof(T));
@@ -94,7 +94,7 @@ DECOMP_ALWAYS_INLINE T* NewCleared()
 }
 
 // (inline) adds the bits of another placer
-DECOMP_ALWAYS_INLINE void OrBits(RandomPlacer& placer, const RandomPlacer& other)
+inline void OrBits(RandomPlacer& placer, const RandomPlacer& other)
 {
     for (u32 i = 0; i < RandomPlacer::WORD_NUM; i++) {
         placer.bits[i] |= other.bits[i];
@@ -102,7 +102,7 @@ DECOMP_ALWAYS_INLINE void OrBits(RandomPlacer& placer, const RandomPlacer& other
 }
 
 // (inline) like RandomPlacer::DoRandom without a limit, but stops when the function returns true
-DECOMP_ALWAYS_INLINE void DoRandomUntil(RandomPlacer& placer, RandomPlacerBoolFunc func, RandomPlacerUsual* usual)
+inline void DoRandomUntil(RandomPlacer& placer, RandomPlacerBoolFunc func, RandomPlacerUsual* usual)
 {
     placer.UpdateCount();
     while (placer.count > 0) {
@@ -114,7 +114,7 @@ DECOMP_ALWAYS_INLINE void DoRandomUntil(RandomPlacer& placer, RandomPlacerBoolFu
 }
 
 // (inline) the things of Bunny Day, once a year per player
-DECOMP_ALWAYS_INLINE void PlaceBunnyDayThings(const nn::fnd::DateTimeParameters* last)
+inline void PlaceBunnyDayThings(const nn::fnd::DateTimeParameters* last)
 {
     SeedDayRandom(last, SALT_BUNNY_DAY);
     CreateGrowUpHeap();
@@ -883,7 +883,7 @@ const s32 s_GroupSearchDirX[8] = {-1, 0, 1, -1, 1, -1, 0, 1};
 const s32 s_GroupSearchDirZ[8] = {-1, -1, -1, 0, 0, 1, 1, 1};
 
 // (inline; name is ours) the info of a unit
-DECOMP_ALWAYS_INLINE void MakeInfo(RandomPlacer::Info& info, u32 x, u32 z)
+inline void MakeInfo(RandomPlacer::Info& info, u32 x, u32 z)
 {
     const u32 localIndex = x & (RandomPlacer::UNITS_PER_BLOCK - 1);
     info.index = (x - RandomPlacer::UNIT_ORIGIN) / RandomPlacer::UNITS_PER_BLOCK + z * RandomPlacer::ROW_WORD_NUM -
@@ -1108,7 +1108,7 @@ void PlaceBambooShoot(RandomPlacerUsual& usual, RandomPlacer& placer, const Rand
 // A bamboo may spread: a buried bamboo shoot appears on one of the empty soil units of the outer ring around it (80 %
 // without bamboo around, 40 % with 1..3, never with more); true if it did. The original calls it out of line.
 // 0x00115220 (name is ours)
-DECOMP_NOINLINE bool SpreadBamboo(RandomPlacerUsual& usual, const RandomPlacer::Info& info)
+bool SpreadBamboo(RandomPlacerUsual& usual, const RandomPlacer::Info& info)
 {
     RandomPlacer& candidates = usual.GetMisc();
     candidates.Clear();
@@ -1220,7 +1220,7 @@ bool IsGroupPlantOrSapling(void* arg, const RandomPlacer::Info* info)
 }
 
 // (inline; name is ours) searches the group of saplings and plants of the unit
-DECOMP_ALWAYS_INLINE void SearchSaplingGroup(RandomPlacerUsual& usual, const RandomPlacer::Info& info)
+inline void SearchSaplingGroup(RandomPlacerUsual& usual, const RandomPlacer::Info& info)
 {
     RandomPlacerUsual::GroupSearch& search = usual.groupSearch;
     search.depth = 0;
@@ -1448,7 +1448,7 @@ bool IsSpecialManureNeighbor(void* arg, const RandomPlacer::Info* info)
 }
 
 // (inline; name is ours) the unit is not at the edge of the item part
-DECOMP_ALWAYS_INLINE bool IsInnerUnit(const RandomPlacer::Info& info)
+inline bool IsInnerUnit(const RandomPlacer::Info& info)
 {
     return info.x != RandomPlacer::UNIT_ORIGIN && info.x != 95 && info.z != RandomPlacer::UNIT_ORIGIN && info.z != 79;
 }
@@ -1868,7 +1868,7 @@ void PlaceStumpMushroom(RandomPlacerUsual& usual, RandomPlacer& placer, const Ra
 
 // 0x00115D84 (name is ours) the tree / the cedar of the unit becomes a money tree (one of two kinds by chance)
 // (NOINLINE: the original calls it through the function pointer of an inlined loop)
-DECOMP_NOINLINE void PlaceMoneyTree(RandomPlacerUsual&, RandomPlacer& placer, const RandomPlacer::Info& info)
+void PlaceMoneyTree(RandomPlacerUsual&, RandomPlacer& placer, const RandomPlacer::Info& info)
 {
     placer.Remove(info);
     Field* field = BsGrowUp::GetCurrentField();
@@ -1890,7 +1890,7 @@ DECOMP_NOINLINE void PlaceMoneyTree(RandomPlacerUsual&, RandomPlacer& placer, co
 }
 
 // 0x00115E54 (name is ours) the cedar of the unit becomes a Christmas cedar
-DECOMP_NOINLINE void PlaceXmasCedar(RandomPlacerUsual& usual, RandomPlacer& placer, const RandomPlacer::Info& info)
+void PlaceXmasCedar(RandomPlacerUsual& usual, RandomPlacer& placer, const RandomPlacer::Info& info)
 {
     placer.Remove(info);
     usual.nonFruitTree.bits[info.index] &= ~info.bit;
@@ -2006,7 +2006,7 @@ const u32 RAIN_ITEM_NUM = 3;
 const s32 BREEDING_NUM = 5;
 
 // (inline) like RandomPlacer::DoRandom for the set bits of one block (block column 0..4, block row 0..3)
-DECOMP_ALWAYS_INLINE void DoRandomInBlock(RandomPlacer& placer, RandomPlacer::Func func, RandomPlacerUsual* usual, u32 maxCount,
+inline void DoRandomInBlock(RandomPlacer& placer, RandomPlacer::Func func, RandomPlacerUsual* usual, u32 maxCount,
                                           s32 blockX, s32 blockZ)
 {
     placer.UpdateCount(blockX, blockZ);
@@ -2046,7 +2046,7 @@ DECOMP_ALWAYS_INLINE void DoRandomInBlock(RandomPlacer& placer, RandomPlacer::Fu
 }
 
 // (inline) the days of a count that the step functions use: the day of the absence itself does not count
-DECOMP_ALWAYS_INLINE u32 GetStepDays(u32 days, bool isWithoutToday)
+inline u32 GetStepDays(u32 days, bool isWithoutToday)
 {
     if (days != 0) {
         if (isWithoutToday) {

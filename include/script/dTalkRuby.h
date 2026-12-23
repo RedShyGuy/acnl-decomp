@@ -15,7 +15,7 @@ struct TalkTimer
     // (inline) true: the next character is due (else the time goes on)
     bool Step(bool isFast)
     {
-        f32 wait = override;
+        f32 wait =;
         if (wait < 0.0f) {
             wait = isFast ? waitFast : waitNormal;
         }
@@ -34,7 +34,7 @@ struct TalkTimer
     f32 speed;       // 0x08 (1.0)
     f32 waitNormal;  // 0x0C (by region)
     f32 waitFast;    // 0x10 (by region)
-    f32 override;    // 0x14 (negative: none)
+    f32;    // 0x14 (negative: none)
 };
 ASSERT_SIZE(TalkTimer, 0x18);
 

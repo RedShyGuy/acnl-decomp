@@ -61,9 +61,9 @@ public:
 
     // an animation id in the first slot (playMode 2: the loop flag of the id; without useSpeed only the sign of the
     // speed is kept)
-    DECOMP_NOINLINE void PlayAnimA(u16 id, s32 playMode, bool useSpeed, f32 frame, f32 speed); // 0x0031DDE0
+    void PlayAnimA(u16 id, s32 playMode, bool useSpeed, f32 frame, f32 speed); // 0x0031DDE0
     // the second slot returns to its default animation if it is missing (or the slot had none)
-    DECOMP_NOINLINE void PlayAnimB(u16 id, s32 playMode, bool useSpeed, f32 frame, f32 speed); // 0x0031DF3C
+    void PlayAnimB(u16 id, s32 playMode, bool useSpeed, f32 frame, f32 speed); // 0x0031DF3C
     // the fallback animation of the second slot ends (evaluate: the model evaluates its animations first, only with a
     // fallback unless force)
     void EndFallbackB(bool evaluate, bool force); // 0x0031DEE4
@@ -72,9 +72,9 @@ public:
     // like PlayAnimB; the default animation also when the second slot had none
     void PlayAnimB2(u16 id, s32 playMode, bool useSpeed, f32 frame, f32 speed); // 0x0031E1C0
     // (true: the animation plays)
-    DECOMP_NOINLINE bool PlayAnim(AnimSlot* slot, GetAnimFunc getAnim, CloneAnimFunc cloneAnim, f32 frame, f32 speed, s32 objectIdx,
+    bool PlayAnim(AnimSlot* slot, GetAnimFunc getAnim, CloneAnimFunc cloneAnim, f32 frame, f32 speed, s32 objectIdx,
                   u16 id, s32 playMode, u32 flags); // 0x0031E2E0
-    DECOMP_NOINLINE void StopAnim(AnimSlot* slot, s32 objectIdx); // 0x0031E588
+    void StopAnim(AnimSlot* slot, s32 objectIdx); // 0x0031E588
     // the slots for model (the clones in the heaps of bankA/bankB, the graphics file of resourceSet); both play NML_WAIT_1
     void Initialize(g3d::Model* model, HumanResTextureAnimBank* bankA, HumanResTextureAnimBank* bankB, void* unused,
                     g3d::ResourceSet* resourceSet, bool unknown24); // 0x0031E5E4
@@ -83,20 +83,20 @@ public:
     bool UpdateTalk(); // 0x001AC6D0
 
     // (inline; copies for the game) the default animation of the first slot (ANIM_F7 if it has no face animation)
-    DECOMP_EMIT_COPY u16 GetDefaultAnimIdA() // 0x00724BA4
+    u16 GetDefaultAnimIdA() // 0x00724BA4
     {
         return Func770970(&g_HumanAnimTable, m_DefaultAnimIdA)->anim1.IsValid() ? m_DefaultAnimIdA
                                                                                  : static_cast<u16>(HumanAnimName::ANIM_F7);
     }
     // the first slot plays its default animation
-    DECOMP_EMIT_COPY bool IsDefaultAnimA() // 0x00724B04
+    bool IsDefaultAnimA() // 0x00724B04
     {
         if (m_SlotA.m_AnimId == HumanAnimName::COUNT) {
             return false;
         }
         return GetDefaultAnimIdA() == m_SlotA.m_AnimId;
     }
-    DECOMP_EMIT_COPY u16 GetAnimIdA() // 0x00724B54
+    u16 GetAnimIdA() // 0x00724B54
     {
         if (m_SlotA.m_AnimId == HumanAnimName::COUNT) {
             return HumanAnimName::COUNT;
@@ -104,14 +104,14 @@ public:
         return m_SlotA.m_AnimId;
     }
     // the animation of the second slot has ended (or there is none)
-    DECOMP_EMIT_COPY bool IsSlotBFinished() // 0x00724B6C
+    bool IsSlotBFinished() // 0x00724B6C
     {
         if (m_SlotB.m_AnimId == HumanAnimName::COUNT) {
             return true;
         }
         return m_SlotB.m_Anim.IsFinished();
     }
-    DECOMP_EMIT_COPY u16 GetAnimIdB() // 0x00724B8C
+    u16 GetAnimIdB() // 0x00724B8C
     {
         if (m_SlotB.m_AnimId == HumanAnimName::COUNT) {
             return HumanAnimName::COUNT;

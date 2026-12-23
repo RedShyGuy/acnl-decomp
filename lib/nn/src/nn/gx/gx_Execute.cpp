@@ -127,15 +127,15 @@ void FinishSubroutine(Cmdlist* pCmdlist, CmdlistRequest* pRequest)
 // a request of the running list is done: the callback of the list, then the next requests (or
 // the end / the stop of the execution)
 // 0x0012E6C8 (name is ours)
-DECOMP_NOINLINE void FinishRequest()
+void FinishRequest()
 {
     Cmdlist* pCmdlist = s_Context.m_pRunningCmdlist;
     CmdlistRequest* pRequest = &pCmdlist->m_pRequests[pCmdlist->m_CurrentRequest];
-    void (*pCallback)(GLint) = nullptr;
+    void (*pCallback)(GLint) = NULL;
     GLint finished;
     nngxlowLock();
     s32 current = ++pCmdlist->m_CurrentRequest;
-    if (pCmdlist->m_pCallback != nullptr &&
+    if (pCmdlist->m_pCallback != NULL &&
         (pRequest->m_IsCallbackEnabled || (current == pCmdlist->m_RequestCount && pCmdlist->m_IsCallbackEnabledAll))) {
         pCallback = pCmdlist->m_pCallback;
         finished = current;
@@ -150,7 +150,7 @@ DECOMP_NOINLINE void FinishRequest()
         ExecuteRequests();
     }
     nngxlowUnlock();
-    if (pCallback != nullptr) {
+    if (pCallback != NULL) {
         pCallback(finished);
     }
 }
@@ -196,7 +196,7 @@ void OnP3dInterrupt()
 // 0x001282B8 (name is ours)
 void OnVBlankTopInterrupt()
 {
-    if (s_Context.m_pVSyncCallbacks[0] != nullptr) {
+    if (s_Context.m_pVSyncCallbacks[0] != NULL) {
         s_Context.m_pVSyncCallbacks[0](DISPLAY_0);
     }
     s_Context.m_VSyncCounts[0] = (s_Context.m_VSyncCounts[0] + 1) % VSYNC_COUNT_LIMIT;
@@ -205,7 +205,7 @@ void OnVBlankTopInterrupt()
 // 0x001282FC (name is ours)
 void OnVBlankBottomInterrupt()
 {
-    if (s_Context.m_pVSyncCallbacks[1] != nullptr) {
+    if (s_Context.m_pVSyncCallbacks[1] != NULL) {
         s_Context.m_pVSyncCallbacks[1](DISPLAY_1);
     }
     s_Context.m_VSyncCounts[1] = (s_Context.m_VSyncCounts[1] + 1) % VSYNC_COUNT_LIMIT;

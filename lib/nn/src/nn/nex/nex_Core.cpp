@@ -10,22 +10,23 @@
 namespace nn {
 namespace nex {
 // 0x0096C91D (name is ours)
-bool Core::s_IsSchedulerThreaded;
+bool Core::s_IsSchedulerThreaded = true;
 // 0x0096C91E (name is ours)
-u8 Core::s_ThreadMode;
+u8 Core::s_ThreadMode = 0;
 // 0x0096C91F (name is ours)
-bool Core::s_IsTransportThreaded;
+bool Core::s_IsTransportThreaded = false;
 // 0x0096C921 (name is ours)
-bool Core::s_IsThreadSafe;
+bool Core::s_IsThreadSafe = true;
 // 0x0096C980 (name is ours)
-u32 Core::s_CoreCount;
+u32 Core::s_CoreCount = 0;
 
 // 0x003CD83C | fefates:callgraph [tier C]
 nn::nex::Core* nn::nex::Core::GetInstance()
 {
-    InstanceControl* pInstance = InstanceTable::s_Instance.GetInstance(KIND, PseudoSingleton::GetCurrentContext());
-    if (pInstance == nullptr) {
-        return nullptr;
+    u32 context = PseudoSingleton::GetCurrentContext();
+    InstanceControl* pInstance = InstanceTable::s_Instance.GetInstance(KIND, context);
+    if (pInstance == NULL) {
+        return NULL;
     }
     return static_cast<Core*>(pInstance->m_pOwner);
 }
@@ -35,7 +36,7 @@ void nn::nex::Core::AcquireInstance()
 {
     InstanceTable::s_Lock.m_Mutex.Enter();
     GlobalVariables::AcquireInstance();
-    if (GetInstance() != nullptr) {
+    if (GetInstance() != NULL) {
         GetInstance()->AcquireRef();
     } else {
         new Core();
@@ -97,8 +98,8 @@ void nn::nex::Core::ApplyThreadMode()
 // 0x003CDB08 (name is ours)
 void nn::nex::Core::SetInterrupted(bool isInterrupted)
 {
-    void (*pCallback)(void*) = nullptr;
-    void* pContext = nullptr;
+    void (*pCallback)(void*) = NULL;
+    void* pContext = NULL;
     {
         ScopedCS lock(m_Lock);
         if (m_IsInterrupted == isInterrupted) {
@@ -107,21 +108,21 @@ void nn::nex::Core::SetInterrupted(bool isInterrupted)
         m_IsInterrupted = isInterrupted;
         if (isInterrupted) {
             m_InterruptTime = SystemClock::GetTime();
-            if (m_pInterruptCallback != nullptr) {
+            if (m_pInterruptCallback != NULL) {
                 pCallback = m_pInterruptCallback;
                 pContext = m_pInterruptContext;
-                m_pInterruptCallback = nullptr;
+                m_pInterruptCallback = NULL;
             }
         }
     }
-    if (pCallback != nullptr) {
+    if (pCallback != NULL) {
         pCallback(pContext);
     }
 }
 
 // 0x003CDBC8 | fefates:callseq [tier B]
 nn::nex::Core::Core()
-    : m_Singleton(KIND), m_IsInterrupted(false), m_pInterruptCallback(nullptr), m_pInterruptContext(nullptr), m_Unknown0x48(0), m_Lock(0x20000000)
+    : m_Singleton(KIND), m_IsInterrupted(false), m_pInterruptCallback(NULL), m_pInterruptContext(NULL), m_Unknown0x48(0), m_Lock(0x20000000)
 {
     CallContextRegister::s_IsCancelDisabled = false;
     SystemClock::GetTime();
@@ -142,7 +143,7 @@ nn::nex::Core::Core()
         ScopedCS lock(InstanceTable::s_Lock);
         m_Singleton.m_pOwner = this;
     }
-    m_pScheduler = new Scheduler(8, nullptr);
+    m_pScheduler = new Scheduler(8, NULL);
     if (s_IsSchedulerThreaded) {
         m_pScheduler->m_pWorkerThread->Launch(true);
     }
@@ -151,7 +152,7 @@ nn::nex::Core::Core()
     m_pSystemComponents->m_pCoreGroup->RegisterComponent(m_pCallContextRegister);
     m_pSecurityContextManager = new SecurityContextManager();
     {
-        ScopedCS lock(Scheduler::GetInstanceInline()->m_Lock);
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
         m_pSystemComponents->m_pCoreGroup->Initialize();
     }
 }
@@ -161,7 +162,7 @@ nn::nex::Core::Core()
 nn::nex::Core::~Core()
 {
     {
-        ScopedCS lock(Scheduler::GetInstanceInline()->m_Lock);
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
         m_pSystemComponents->m_pCoreGroup->Terminate();
     }
     m_pSystemComponents->WaitForTerminatedState(static_cast<unsigned int>(-1));
@@ -176,7 +177,7 @@ nn::nex::Core::~Core()
     }
     {
         ScopedCS lock(GlobalVariables::s_Lock);
-        if (GlobalVariables::s_pInstance != nullptr) {
+        if (GlobalVariables::s_pInstance != NULL) {
             GlobalVariables::s_pInstance->m_RootCaCache.clear();
         }
     }

@@ -21,7 +21,7 @@ class BsSnowBallMgr : public ::UtlBase<Base>
 {
 public:
     // the indices of g_SnowBalls
-    enum Index : u8
+    enum Index
     {
         INDEX_SNOW_BALL_0 = 0, // the two snowballs at random places
         INDEX_SNOW_BALL_1 = 1,
@@ -36,7 +36,7 @@ public:
     // a place of a snowball (kept while the manager does not exist, so that the snowballs come back to it)
     struct Place
     {
-        DECOMP_NOINLINE Place() : unknown0C(0.5f), isValid(false) {} // 0x00225ECC
+        Place() : unknown0C(0.5f), isValid(false) {} // 0x00225ECC
 
         nn::math::VEC3 position; // 0x00
         f32 unknown0C;           // 0x0C 0.5 (meaning unknown)
@@ -45,14 +45,14 @@ public:
 
     BsSnowBallMgr(); // 0x0022705C
     virtual ~BsSnowBallMgr(); // slot 0x00 (deleting: slot 0x04)
-    oml::framework::Result Calc() override; // 0x00226F5C slot 0x24
-    oml::framework::Result Draw() override; // 0x00226F54 slot 0x30
-    bool StartInitialize() override; // 0x00225CF8 slot 0x40
-    oml::framework::Result UpdateInitialize() override; // 0x00225C9C slot 0x44
-    bool EndInitialize() override; // 0x00225C64 slot 0x48
-    bool StartFinalize() override; // 0x0022616C slot 0x4C
-    oml::framework::Result UpdateFinalize() override; // 0x00226164 slot 0x50
-    bool EndFinalize() override; // 0x00225EE4 slot 0x54
+    oml::framework::Result Calc(); // 0x00226F5C slot 0x24
+    oml::framework::Result Draw(); // 0x00226F54 slot 0x30
+    bool StartInitialize(); // 0x00225CF8 slot 0x40
+    oml::framework::Result UpdateInitialize(); // 0x00225C9C slot 0x44
+    bool EndInitialize(); // 0x00225C64 slot 0x48
+    bool StartFinalize(); // 0x0022616C slot 0x4C
+    oml::framework::Result UpdateFinalize(); // 0x00226164 slot 0x50
+    bool EndFinalize(); // 0x00225EE4 slot 0x54
 
     // something is built on the units x0..x1, z0..z1 (BsNpcMgr::OnBuild): the snowballs there are told so (flag unused)
     void OnBuild(s32 x0, s32 z0, s32 x1, s32 z1, u8 flag); // 0x00225DE8
@@ -69,9 +69,9 @@ public:
     // bottomSnowBallSize; the items of the cleared built ones are removed (no caller in code.bin)
     static void UpdateSnowmen(s32 mode); // 0x002261AC
     // the actors of the built snowmen on their items (false: none / not in the town / more items than snowmen)
-    DECOMP_NOINLINE static bool CreateSnowmen(); // 0x00225F40
+    static bool CreateSnowmen(); // 0x00225F40
     // the two snowballs at random places of the town (the places are kept; false: none made)
-    DECOMP_NOINLINE static bool CreateSnowBalls(); // 0x00226724
+    static bool CreateSnowBalls(); // 0x00226724
     // the built snowmen in the rectangle x0..x1, z0..z1 are cleared and their items removed (on the units that
     // StrcUnitMap::Has accepts)
     static void RemoveSnowmen(s32 x0, s32 z0, s32 x1, s32 z1); // 0x00226508

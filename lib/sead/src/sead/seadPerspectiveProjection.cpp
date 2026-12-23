@@ -1,6 +1,6 @@
 #include "sead/seadPerspectiveProjection.h"
 
-#include <cmath>
+#include <math.h>
 
 namespace sead {
 // 0x0054B474 (name is ours)

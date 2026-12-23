@@ -20,7 +20,7 @@ public:
 
     ItemMultiDragIconGroup(); // 0x00330308
     // 0x00330328 (deleting dtor)
-    ~ItemMultiDragIconGroup() override; // 0x00330380 slot 0x00
+    ~ItemMultiDragIconGroup(); // 0x00330380 slot 0x00
 
     void Setup(const SetupArg& arg); // 0x003300B8
     // the icon gets the animations of the group and rests on pane

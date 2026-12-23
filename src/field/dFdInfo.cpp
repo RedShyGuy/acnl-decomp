@@ -13,7 +13,7 @@
 
 namespace {
 // world coordinate -> unit (rounds down)
-DECOMP_ALWAYS_INLINE s32 ToUnitX(f32 x)
+inline s32 ToUnitX(f32 x)
 {
     s32 unit = static_cast<s32>(x) / FdInfo::UNIT_WORLD_SIZE_X;
     if (x < 0.0f) {
@@ -21,7 +21,7 @@ DECOMP_ALWAYS_INLINE s32 ToUnitX(f32 x)
     }
     return unit;
 }
-DECOMP_ALWAYS_INLINE s32 ToUnitZ(f32 z)
+inline s32 ToUnitZ(f32 z)
 {
     s32 unit = static_cast<s32>(z) / FdInfo::UNIT_WORLD_SIZE_Z;
     if (z < 0.0f) {
@@ -30,25 +30,25 @@ DECOMP_ALWAYS_INLINE s32 ToUnitZ(f32 z)
     return unit;
 }
 // unit -> block (rounds down)
-DECOMP_ALWAYS_INLINE s32 UnitToBlock(s32 x)
+inline s32 UnitToBlock(s32 x)
 {
     return x >= 0 ? x / static_cast<s32>(UNIT_BASE_NUM) : (x + 1) / static_cast<s32>(UNIT_BASE_NUM) - 1;
 }
 // unit -> unit in its block
-DECOMP_ALWAYS_INLINE s32 UnitToLocal(s32 x)
+inline s32 UnitToLocal(s32 x)
 {
     return x >= 0 ? x % static_cast<s32>(UNIT_BASE_NUM)
                   : (x + 1) % static_cast<s32>(UNIT_BASE_NUM) + static_cast<s32>(UNIT_BASE_NUM) - 1;
 }
 // one of the two units to the north of a unit has the attribute UNKNOWN_03
-DECOMP_ALWAYS_INLINE bool IsNorthAttribute03(s32 x, s32 z, FieldName field)
+inline bool IsNorthAttribute03(s32 x, s32 z, FieldName field)
 {
     FieldAttribute north1 = FdInfo::GetAttribute(x, z - 1, field);
     FieldAttribute north2 = FdInfo::GetAttribute(x, z - 2, field);
     return north1 == FIELD_ATTRIBUTE_UNKNOWN_03 || north2 == FIELD_ATTRIBUTE_UNKNOWN_03;
 }
 
-DECOMP_ALWAYS_INLINE bool IsAttribute02_03_04_A2_A5_F8(FieldAttribute attribute)
+inline bool IsAttribute02_03_04_A2_A5_F8(FieldAttribute attribute)
 {
     return attribute == FIELD_ATTRIBUTE_FLOOR_02 || attribute == FIELD_ATTRIBUTE_FLOOR_F8 ||
            attribute == FIELD_ATTRIBUTE_UNKNOWN_04 || attribute == FIELD_ATTRIBUTE_UNKNOWN_03 ||
@@ -56,7 +56,7 @@ DECOMP_ALWAYS_INLINE bool IsAttribute02_03_04_A2_A5_F8(FieldAttribute attribute)
            attribute == FIELD_ATTRIBUTE_UNKNOWN_A4 || attribute == FIELD_ATTRIBUTE_UNKNOWN_A5;
 }
 
-DECOMP_ALWAYS_INLINE bool IsAttributeAD_B1(FieldAttribute attribute)
+inline bool IsAttributeAD_B1(FieldAttribute attribute)
 {
     return attribute == FIELD_ATTRIBUTE_UNKNOWN_AD || attribute == FIELD_ATTRIBUTE_UNKNOWN_AE ||
            attribute == FIELD_ATTRIBUTE_UNKNOWN_AF || attribute == FIELD_ATTRIBUTE_UNKNOWN_B0 ||
@@ -64,7 +64,7 @@ DECOMP_ALWAYS_INLINE bool IsAttributeAD_B1(FieldAttribute attribute)
 }
 
 template <u32 N>
-DECOMP_ALWAYS_INLINE bool Contains(const FieldAttribute (&set)[N], FieldAttribute attribute)
+inline bool Contains(const FieldAttribute (&set)[N], FieldAttribute attribute)
 {
     for (u32 i = 0; i < N; i++) {
         if (set[i] == attribute) {
@@ -77,7 +77,7 @@ DECOMP_ALWAYS_INLINE bool Contains(const FieldAttribute (&set)[N], FieldAttribut
 } // namespace
 
 // 0x00316FAC | libgarden [tier A]
-DECOMP_NOIPA void FdInfo::ToUnit(s32& x, s32& z, const nn::math::VEC3& wpos)
+void FdInfo::ToUnit(s32& x, s32& z, const nn::math::VEC3& wpos)
 {
     x = ToUnitX(wpos.x);
     z = ToUnitZ(wpos.z);
@@ -534,7 +534,7 @@ f32 FdInfo::GetUnitOrBgHeight(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, Fiel
     return 0.0f;
 }
 
-DECOMP_ALWAYS_INLINE f32 FdInfo::GetPartHeightOffset(FieldAttribute part)
+inline f32 FdInfo::GetPartHeightOffset(FieldAttribute part)
 {
     // 0x0095EEBC (guard 0x0095EE3C)
     static f32 s_Offsets[4] = {0.0f, 16.0f, GetWaterSurfaceHeight(), 16.0f};

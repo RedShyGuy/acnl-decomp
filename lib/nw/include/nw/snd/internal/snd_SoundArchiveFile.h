@@ -12,7 +12,7 @@ class SoundArchiveFile
 {
 public:
     // the type ids of the references
-    enum ReferenceType : u16
+    enum ReferenceType
     {
         TYPE_STRING_BLOCK = 0x2000,
         TYPE_INFO_BLOCK = 0x2001,

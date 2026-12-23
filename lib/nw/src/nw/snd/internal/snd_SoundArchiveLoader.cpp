@@ -1,6 +1,6 @@
 #include "nw/snd/internal/snd_SoundArchiveLoader.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "nn/os/os_Api.h"
 #include "nn/snd/CTR/CTR_Api.h"
@@ -48,9 +48,9 @@ bool IsInDeviceMemory(const void* pMemory, u32 size)
 } // namespace
 
 // 0x00132564 | nintendogs:callgraph [tier A]
-DECOMP_NOINLINE bool nw::snd::internal::SoundArchiveLoader::LoadData(u32 itemId, SoundMemoryAllocatable* pAllocator, u32 loadFlag, u32 loadBlockSize)
+bool nw::snd::internal::SoundArchiveLoader::LoadData(u32 itemId, SoundMemoryAllocatable* pAllocator, u32 loadFlag, u32 loadBlockSize)
 {
-    if (m_pSoundArchive == nullptr || !m_pSoundArchive->IsAvailable() || itemId == 0xFFFFFFFF || pAllocator == nullptr) {
+    if (m_pSoundArchive == NULL || !m_pSoundArchive->IsAvailable() || itemId == 0xFFFFFFFF || pAllocator == NULL) {
         return false;
     }
     ++m_LoadingCount;
@@ -63,7 +63,7 @@ DECOMP_NOINLINE bool nw::snd::internal::SoundArchiveLoader::LoadData(u32 itemId,
                 result = LoadSequenceSound(itemId, pAllocator, loadFlag, loadBlockSize);
                 break;
             case SoundArchive::SOUND_TYPE_STRM:
-                result = LoadImpl(m_pSoundArchive->GetItemPrefetchFileId(itemId), pAllocator, loadBlockSize, false) != nullptr;
+                result = LoadImpl(m_pSoundArchive->GetItemPrefetchFileId(itemId), pAllocator, loadBlockSize, false) != NULL;
                 break;
             case SoundArchive::SOUND_TYPE_WAVE:
                 result = LoadWaveSound(itemId, pAllocator, loadFlag, loadBlockSize, 0xFFFFFFFF);
@@ -80,14 +80,14 @@ DECOMP_NOINLINE bool nw::snd::internal::SoundArchiveLoader::LoadData(u32 itemId,
             break;
         case SoundArchive::ITEM_TYPE_WAVE_ARCHIVE:
             if (loadFlag & LOAD_FLAG_WAVE_ARCHIVE) {
-                result = LoadImpl(m_pSoundArchive->GetItemFileId(itemId), pAllocator, loadBlockSize, true) != nullptr;
+                result = LoadImpl(m_pSoundArchive->GetItemFileId(itemId), pAllocator, loadBlockSize, true) != NULL;
             } else {
                 result = true;
             }
             break;
         case SoundArchive::ITEM_TYPE_GROUP: {
             const void* pGroupFile = LoadImpl(m_pSoundArchive->GetItemFileId(itemId), pAllocator, loadBlockSize, true);
-            if (pGroupFile != nullptr) {
+            if (pGroupFile != NULL) {
                 result = PostProcessForLoadedGroupFile(pGroupFile, pAllocator, loadBlockSize);
             } else {
                 result = false;
@@ -107,7 +107,7 @@ DECOMP_NOINLINE bool nw::snd::internal::SoundArchiveLoader::LoadData(u32 itemId,
 // 0x001347B8 | nintendogs:callgraph [tier A]
 bool nw::snd::internal::SoundArchiveLoader::IsAvailable() const
 {
-    if (m_pSoundArchive == nullptr) {
+    if (m_pSoundArchive == NULL) {
         return false;
     }
     return m_pSoundArchive->IsAvailable();
@@ -117,18 +117,18 @@ bool nw::snd::internal::SoundArchiveLoader::IsAvailable() const
 bool nw::snd::internal::SoundArchiveLoader::IsBankDataLoaded(u32 bankId, u32 loadFlag) const
 {
     const void* pBankFile = GetFileAddressImpl(m_pSoundArchive->GetItemFileId(bankId));
-    if ((loadFlag & (LOAD_FLAG_BANK | LOAD_FLAG_WAVE_ARCHIVE)) && pBankFile == nullptr) {
+    if ((loadFlag & (LOAD_FLAG_BANK | LOAD_FLAG_WAVE_ARCHIVE)) && pBankFile == NULL) {
         return false;
     }
     if (loadFlag & LOAD_FLAG_WAVE_ARCHIVE) {
         BankFileReader reader(pBankFile);
         const BinaryTable<WaveId>* pTable = reader.GetWaveIdTable();
-        if (pTable == nullptr) {
+        if (pTable == NULL) {
             return false;
         }
         for (u32 i = 0; i < pTable->count; ++i) {
-            const WaveId* pWaveId = i < pTable->count ? &pTable->items[i] : nullptr;
-            if (pWaveId == nullptr) {
+            const WaveId* pWaveId = i < pTable->count ? &pTable->items[i] : NULL;
+            if (pWaveId == NULL) {
                 return false;
             }
             if (!IsWaveArchiveDataLoaded(pWaveId->waveArchiveId, pWaveId->waveIndex)) {
@@ -143,7 +143,7 @@ bool nw::snd::internal::SoundArchiveLoader::IsBankDataLoaded(u32 bankId, u32 loa
 bool nw::snd::internal::SoundArchiveLoader::IsWaveSoundDataLoaded(u32 soundId, u32 loadFlag) const
 {
     const void* pWaveSoundFile = GetFileAddressImpl(m_pSoundArchive->GetItemFileId(soundId));
-    if ((loadFlag & (LOAD_FLAG_WAVE_SOUND | LOAD_FLAG_WAVE_ARCHIVE)) && pWaveSoundFile == nullptr) {
+    if ((loadFlag & (LOAD_FLAG_WAVE_SOUND | LOAD_FLAG_WAVE_ARCHIVE)) && pWaveSoundFile == NULL) {
         return false;
     }
     if (loadFlag & LOAD_FLAG_WAVE_ARCHIVE) {
@@ -166,7 +166,7 @@ bool nw::snd::internal::SoundArchiveLoader::IsWaveSoundDataLoaded(u32 soundId, u
 // 0x00134990 (name is ours)
 bool nw::snd::internal::SoundArchiveLoader::IsDataLoaded(u32 itemId, u32 loadFlag) const
 {
-    if (m_pSoundArchive == nullptr || !m_pSoundArchive->IsAvailable() || itemId == 0xFFFFFFFF) {
+    if (m_pSoundArchive == NULL || !m_pSoundArchive->IsAvailable() || itemId == 0xFFFFFFFF) {
         return false;
     }
     switch (SoundArchive::GetItemType(itemId)) {
@@ -186,7 +186,7 @@ bool nw::snd::internal::SoundArchiveLoader::IsDataLoaded(u32 itemId, u32 loadFla
     case SoundArchive::ITEM_TYPE_WAVE_ARCHIVE:
         return IsWaveArchiveDataLoaded(itemId, 0xFFFFFFFF);
     case SoundArchive::ITEM_TYPE_GROUP:
-        return GetFileAddressImpl(m_pSoundArchive->GetItemFileId(itemId)) != nullptr;
+        return GetFileAddressImpl(m_pSoundArchive->GetItemFileId(itemId)) != NULL;
     default:
         return false;
     }
@@ -255,7 +255,7 @@ bool nw::snd::internal::SoundArchiveLoader::LoadSoundGroup(u32 soundGroupId, Sou
 bool nw::snd::internal::SoundArchiveLoader::LoadSequenceSound(u32 soundId, SoundMemoryAllocatable* pAllocator, u32 loadFlag, u32 loadBlockSize)
 {
     if (loadFlag & LOAD_FLAG_SEQUENCE) {
-        if (LoadImpl(m_pSoundArchive->GetItemFileId(soundId), pAllocator, loadBlockSize, false) == nullptr) {
+        if (LoadImpl(m_pSoundArchive->GetItemFileId(soundId), pAllocator, loadBlockSize, false) == NULL) {
             return false;
         }
     }
@@ -276,30 +276,30 @@ bool nw::snd::internal::SoundArchiveLoader::LoadSequenceSound(u32 soundId, Sound
 
 namespace {
 // (inline) the table of the individually loaded wave archive of the first wave of a loaded bank
-DECOMP_ALWAYS_INLINE void SetWaveArchiveTableOfBank(SoundArchiveLoader* pLoader, u32 bankId, SoundMemoryAllocatable* pAllocator)
+inline void SetWaveArchiveTableOfBank(SoundArchiveLoader* pLoader, u32 bankId, SoundMemoryAllocatable* pAllocator)
 {
     SoundArchive::BankInfo bankInfo;
     if (!pLoader->m_pSoundArchive->ReadBankInfo(bankId, &bankInfo)) {
         return;
     }
     const void* pBankFile = pLoader->GetFileAddressImpl(bankInfo.fileId);
-    if (pBankFile == nullptr) {
+    if (pBankFile == NULL) {
         return;
     }
     BankFileReader reader(pBankFile);
     const BinaryTable<WaveId>* pTable = reader.GetWaveIdTable();
-    if (pTable == nullptr || pTable->count == 0) {
+    if (pTable == NULL || pTable->count == 0) {
         return;
     }
     const WaveId* pWaveId = &pTable->items[0];
-    if (pWaveId == nullptr) {
+    if (pWaveId == NULL) {
         return;
     }
     pLoader->SetWaveArchiveTableInEmbeddedGroupImpl(pWaveId->waveArchiveId, pAllocator);
 }
 
 // (inline) the tables of the banks of a sequence sound
-DECOMP_ALWAYS_INLINE void SetWaveArchiveTableOfSequenceSound(SoundArchiveLoader* pLoader, u32 soundId, SoundMemoryAllocatable* pAllocator)
+inline void SetWaveArchiveTableOfSequenceSound(SoundArchiveLoader* pLoader, u32 soundId, SoundMemoryAllocatable* pAllocator)
 {
     SoundArchive::SequenceSoundInfo info;
     if (!pLoader->m_pSoundArchive->ReadSequenceSoundInfo(soundId, &info)) {
@@ -324,7 +324,7 @@ bool nw::snd::internal::SoundArchiveLoader::PostProcessForLoadedGroupFile(const 
         if (!reader.ReadGroupItemLocationInfo(&locationInfo, i)) {
             return false;
         }
-        if (locationInfo.address != nullptr) {
+        if (locationInfo.address != NULL) {
             SetFileAddressToTable(locationInfo.fileId, locationInfo.address);
         } else if (i == 0) {
             isEmbedded = false;
@@ -385,7 +385,7 @@ bool nw::snd::internal::SoundArchiveLoader::PostProcessForLoadedGroupFile(const 
                     break;
                 }
                 const void* pWaveSoundFile = GetFileAddressImpl(soundInfo.fileId);
-                if (pWaveSoundFile == nullptr) {
+                if (pWaveSoundFile == NULL) {
                     break;
                 }
                 WaveSoundFileReader waveSoundReader(pWaveSoundFile);
@@ -417,7 +417,7 @@ bool nw::snd::internal::SoundArchiveLoader::PostProcessForLoadedGroupFile(const 
 bool nw::snd::internal::SoundArchiveLoader::IsWaveArchiveDataLoaded(u32 waveArchiveId, u32 waveIndex) const
 {
     const void* pWaveArchiveFile = GetFileAddressImpl(m_pSoundArchive->GetItemFileId(waveArchiveId));
-    if (pWaveArchiveFile == nullptr) {
+    if (pWaveArchiveFile == NULL) {
         return false;
     }
     SoundArchive::WaveArchiveInfo info;
@@ -429,11 +429,11 @@ bool nw::snd::internal::SoundArchiveLoader::IsWaveArchiveDataLoaded(u32 waveArch
     }
     WaveArchiveFileReader reader(pWaveArchiveFile, true);
     if (waveIndex != 0xFFFFFFFF) {
-        return reader.m_IsInitialized && reader.GetWaveFile(waveIndex) != nullptr;
+        return reader.m_IsInitialized && reader.GetWaveFile(waveIndex) != NULL;
     }
     const u32 waveCount = reader.GetWaveFileCount();
     for (u32 i = 0; i < waveCount; ++i) {
-        if (!reader.m_IsInitialized || reader.GetWaveFile(i) == nullptr) {
+        if (!reader.m_IsInitialized || reader.GetWaveFile(i) == NULL) {
             return false;
         }
     }
@@ -444,7 +444,7 @@ bool nw::snd::internal::SoundArchiveLoader::IsWaveArchiveDataLoaded(u32 waveArch
 bool nw::snd::internal::SoundArchiveLoader::IsSequenceSoundDataLoaded(u32 soundId, u32 loadFlag) const
 {
     if (loadFlag & LOAD_FLAG_SEQUENCE) {
-        if (GetFileAddressImpl(m_pSoundArchive->GetItemFileId(soundId)) == nullptr) {
+        if (GetFileAddressImpl(m_pSoundArchive->GetItemFileId(soundId)) == NULL) {
             return false;
         }
     }
@@ -468,7 +468,7 @@ bool nw::snd::internal::SoundArchiveLoader::LoadWaveSound(u32 soundId, SoundMemo
 {
     const u32 fileId = m_pSoundArchive->GetItemFileId(soundId);
     if (loadFlag & LOAD_FLAG_WAVE_SOUND) {
-        if (LoadImpl(fileId, pAllocator, loadBlockSize, false) == nullptr) {
+        if (LoadImpl(fileId, pAllocator, loadBlockSize, false) == NULL) {
             return false;
         }
     }
@@ -476,7 +476,7 @@ bool nw::snd::internal::SoundArchiveLoader::LoadWaveSound(u32 soundId, SoundMemo
         return true;
     }
     const void* pWaveSoundFile = GetFileAddressImpl(fileId);
-    if (pWaveSoundFile != nullptr) {
+    if (pWaveSoundFile != NULL) {
         // the wave archive of the wave
         SoundArchive::WaveSoundInfo info;
         if (!m_pSoundArchive->detail_ReadWaveSoundInfo(soundId, &info)) {
@@ -494,7 +494,7 @@ bool nw::snd::internal::SoundArchiveLoader::LoadWaveSound(u32 soundId, SoundMemo
     for (u32 i = 0; i < pTable->count; ++i) {
         const u32 waveArchiveId = pTable->items[i];
         if (loadFlag & LOAD_FLAG_WAVE_ARCHIVE) {
-            if (LoadImpl(m_pSoundArchive->GetItemFileId(waveArchiveId), pAllocator, loadBlockSize, true) == nullptr) {
+            if (LoadImpl(m_pSoundArchive->GetItemFileId(waveArchiveId), pAllocator, loadBlockSize, true) == NULL) {
                 return false;
             }
         }
@@ -514,7 +514,7 @@ bool nw::snd::internal::SoundArchiveLoader::LoadWaveArchiveImpl(u32 waveArchiveI
         return LoadIndividualWave(waveArchiveId, waveIndex, pAllocator, loadBlockSize);
     }
     if (loadFlag & LOAD_FLAG_WAVE_ARCHIVE) {
-        if (LoadImpl(m_pSoundArchive->GetItemFileId(waveArchiveId), pAllocator, loadBlockSize, true) == nullptr) {
+        if (LoadImpl(m_pSoundArchive->GetItemFileId(waveArchiveId), pAllocator, loadBlockSize, true) == NULL) {
             return false;
         }
     }
@@ -535,7 +535,7 @@ void nw::snd::internal::SoundArchiveLoader::SetWaveArchiveTableInEmbeddedGroupIm
     }
     const u32 fileBlockOffset = static_cast<const WaveArchiveFile::FileHeader*>(pWaveArchiveFile)->GetFileBlockOffset();
     u8* pTableFile = static_cast<u8*>(pAllocator->Alloc(fileBlockOffset + info.waveCount * sizeof(u32) + sizeof(u32)));
-    if (pTableFile == nullptr) {
+    if (pTableFile == NULL) {
         return;
     }
     // the header and the table of the waves in the group
@@ -554,7 +554,7 @@ bool nw::snd::internal::SoundArchiveLoader::LoadBank(u32 bankId, SoundMemoryAllo
 {
     const u32 fileId = m_pSoundArchive->GetItemFileId(bankId);
     if (loadFlag & LOAD_FLAG_BANK) {
-        if (LoadImpl(fileId, pAllocator, loadBlockSize, false) == nullptr) {
+        if (LoadImpl(fileId, pAllocator, loadBlockSize, false) == NULL) {
             return false;
         }
     }
@@ -562,16 +562,16 @@ bool nw::snd::internal::SoundArchiveLoader::LoadBank(u32 bankId, SoundMemoryAllo
         return true;
     }
     const void* pBankFile = GetFileAddressImpl(fileId);
-    if (pBankFile != nullptr) {
+    if (pBankFile != NULL) {
         // the wave archives of the waves of the bank
         BankFileReader reader(pBankFile);
         const BinaryTable<WaveId>* pTable = reader.GetWaveIdTable();
-        if (pTable == nullptr) {
+        if (pTable == NULL) {
             return false;
         }
         for (u32 i = 0; i < pTable->count; ++i) {
-            const WaveId* pWaveId = i < pTable->count ? &pTable->items[i] : nullptr;
-            if (pWaveId == nullptr) {
+            const WaveId* pWaveId = i < pTable->count ? &pTable->items[i] : NULL;
+            if (pWaveId == NULL) {
                 return false;
             }
             if (!LoadWaveArchiveImpl(pWaveId->waveArchiveId, pWaveId->waveIndex, pAllocator, loadFlag, loadBlockSize)) {
@@ -585,7 +585,7 @@ bool nw::snd::internal::SoundArchiveLoader::LoadBank(u32 bankId, SoundMemoryAllo
     for (u32 i = 0; i < pTable->count; ++i) {
         const u32 waveArchiveId = pTable->items[i];
         if (loadFlag & LOAD_FLAG_WAVE_ARCHIVE) {
-            if (LoadImpl(m_pSoundArchive->GetItemFileId(waveArchiveId), pAllocator, loadBlockSize, true) == nullptr) {
+            if (LoadImpl(m_pSoundArchive->GetItemFileId(waveArchiveId), pAllocator, loadBlockSize, true) == NULL) {
                 return false;
             }
         }
@@ -597,38 +597,38 @@ bool nw::snd::internal::SoundArchiveLoader::LoadBank(u32 bankId, SoundMemoryAllo
 const void* nw::snd::internal::SoundArchiveLoader::LoadImpl(u32 fileId, SoundMemoryAllocatable* pAllocator, u32 loadBlockSize, bool isDeviceMemory)
 {
     const void* pFile = GetFileAddressImpl(fileId);
-    if (pFile != nullptr) {
+    if (pFile != NULL) {
         return pFile;
     }
     SoundArchive::FileInfo fileInfo;
     if (!m_pSoundArchive->detail_ReadFileInfo(fileId, &fileInfo)) {
-        return nullptr;
+        return NULL;
     }
     const u32 fileSize = fileInfo.fileSize;
     if (fileSize == 0 || fileSize == 0xFFFFFFFF) {
-        return nullptr;
+        return NULL;
     }
     void* pBuffer = pAllocator->Alloc(fileSize);
-    if (pBuffer == nullptr) {
-        return nullptr;
+    if (pBuffer == NULL) {
+        return NULL;
     }
     if (isDeviceMemory && !IsInDeviceMemory(pBuffer, fileSize)) {
-        pBuffer = nullptr;
+        pBuffer = NULL;
     } else {
         if (ReadFile(fileId, pBuffer, fileSize, 0, loadBlockSize) != static_cast<s32>(fileSize)) {
-            return nullptr;
+            return NULL;
         }
         nn::snd::CTR::FlushDataCache(reinterpret_cast<uptr>(pBuffer), fileSize);
     }
-    if (pBuffer == nullptr) {
-        return nullptr;
+    if (pBuffer == NULL) {
+        return NULL;
     }
     SetFileAddressToTable(fileId, pBuffer);
     return pBuffer;
 }
 
 // 0x0013C2EC | nintendogs:bytes [tier A]
-nw::snd::internal::SoundArchiveLoader::SoundArchiveLoader() : m_pSoundArchive(nullptr), m_LoadingCount(0), m_IsCancelLoading(false)
+nw::snd::internal::SoundArchiveLoader::SoundArchiveLoader() : m_pSoundArchive(NULL), m_LoadingCount(0), m_IsCancelLoading(false)
 {
 }
 
@@ -637,20 +637,20 @@ bool nw::snd::internal::SoundArchiveLoader::LoadIndividualWave(u32 waveArchiveId
 {
     const u32 fileId = m_pSoundArchive->GetItemFileId(waveArchiveId);
     const void* pTableFile = GetFileAddressImpl(fileId);
-    if (pTableFile == nullptr) {
+    if (pTableFile == NULL) {
         pTableFile = LoadWaveArchiveTable(waveArchiveId, pAllocator, loadBlockSize);
-        if (pTableFile == nullptr) {
+        if (pTableFile == NULL) {
             return false;
         }
     }
     WaveArchiveFileReader reader(pTableFile, true);
-    if (reader.m_IsInitialized && reader.GetWaveFile(waveIndex) != nullptr) {
+    if (reader.m_IsInitialized && reader.GetWaveFile(waveIndex) != NULL) {
         return true;
     }
     const u32 waveFileSize = reader.GetWaveFileSize(waveIndex);
     const u32 allocSize = waveFileSize + sizeof(IndividualWaveHeader);
     u8* pBuffer = static_cast<u8*>(pAllocator->Alloc(allocSize));
-    if (pBuffer == nullptr) {
+    if (pBuffer == NULL) {
         return false;
     }
     if (!IsInDeviceMemory(pBuffer, allocSize)) {
@@ -675,12 +675,12 @@ const void* nw::snd::internal::SoundArchiveLoader::LoadWaveArchiveTable(u32 wave
 {
     const u32 fileId = m_pSoundArchive->GetItemFileId(waveArchiveId);
     const void* pTableFile = GetFileAddressImpl(fileId);
-    if (pTableFile != nullptr) {
+    if (pTableFile != NULL) {
         return pTableFile;
     }
     SoundArchive::WaveArchiveInfo info;
     if (!m_pSoundArchive->ReadWaveArchiveInfo(waveArchiveId, &info) || info.waveCount == 0) {
-        return nullptr;
+        return NULL;
     }
     const u32 waveCount = info.waveCount;
 
@@ -689,21 +689,21 @@ const void* nw::snd::internal::SoundArchiveLoader::LoadWaveArchiveTable(u32 wave
     const WaveArchiveFile::FileHeader* pHeader = reinterpret_cast<const WaveArchiveFile::FileHeader*>(ut::RoundUp(headerBuffer, READ_ALIGNMENT));
     if (ReadFile(fileId, const_cast<WaveArchiveFile::FileHeader*>(pHeader), WAVE_ARCHIVE_HEADER_READ_SIZE, 0, loadBlockSize) !=
         static_cast<s32>(WAVE_ARCHIVE_HEADER_READ_SIZE)) {
-        return nullptr;
+        return NULL;
     }
     const u32 fileBlockOffset = pHeader->GetFileBlockOffset();
     if (pHeader->GetInfoBlockOffset() > fileBlockOffset) {
-        return nullptr;
+        return NULL;
     }
 
     // up to the file block and a table of the waves behind it
     const u32 size = fileBlockOffset + waveCount * sizeof(u32) + sizeof(u32);
     u8* pBuffer = static_cast<u8*>(pAllocator->Alloc(size));
     if (!IsInDeviceMemory(pBuffer, size)) {
-        return nullptr;
+        return NULL;
     }
     if (ReadFile(fileId, pBuffer, fileBlockOffset, 0, loadBlockSize) != static_cast<s32>(fileBlockOffset)) {
-        return nullptr;
+        return NULL;
     }
     *reinterpret_cast<u32*>(pBuffer + fileBlockOffset) = WaveArchiveFile::SIGNATURE_INDIVIDUAL_LOAD_TABLE;
     WaveArchiveFileReader reader(pBuffer, true);
@@ -720,17 +720,17 @@ s32 nw::snd::internal::SoundArchiveLoader::ReadFile(u32 fileId, void* pBuffer, s
     {
         ~StreamCloser()
         {
-            if (pStream != nullptr) {
+            if (pStream != NULL) {
                 pStream->Close();
             }
         }
         io::FileStream* pStream;
     };
-    StreamCloser stream = {nullptr};
+    StreamCloser stream = {NULL};
     SoundArchive* pSoundArchive = const_cast<SoundArchive*>(m_pSoundArchive);
     nn::os::CriticalSection::ScopedLock lock(pSoundArchive->m_FileOpenLock);
-    stream.pStream = pSoundArchive->detail_OpenFileStream(fileId, m_StreamArea, STREAM_AREA_SIZE, nullptr, 0, nullptr, LOAD_STREAM_PRIORITY);
-    if (stream.pStream == nullptr) {
+    stream.pStream = pSoundArchive->detail_OpenFileStream(fileId, m_StreamArea, STREAM_AREA_SIZE, NULL, 0, NULL, LOAD_STREAM_PRIORITY);
+    if (stream.pStream == NULL) {
         return -1;
     }
     if (!stream.pStream->CanSeek() || !stream.pStream->IsAvailable()) {
@@ -772,17 +772,17 @@ void nw::snd::internal::SoundArchiveLoader::SetSoundArchive(const SoundArchive* 
 // 0x004C8B34 | nintendogs:callseq [tier A]
 bool nw::snd::internal::SoundArchiveLoader::detail_LoadWaveArchiveByBankFile(const void* pBankFile, SoundMemoryAllocatable* pAllocator)
 {
-    if (pBankFile == nullptr) {
+    if (pBankFile == NULL) {
         return false;
     }
     BankFileReader reader(pBankFile);
     const BinaryTable<WaveId>* pTable = reader.GetWaveIdTable();
-    if (pTable == nullptr) {
+    if (pTable == NULL) {
         return false;
     }
     for (u32 i = 0; i < pTable->count; ++i) {
-        const WaveId* pWaveId = i < pTable->count ? &pTable->items[i] : nullptr;
-        if (pWaveId == nullptr) {
+        const WaveId* pWaveId = i < pTable->count ? &pTable->items[i] : NULL;
+        if (pWaveId == NULL) {
             return false;
         }
         if (!LoadWaveArchiveImpl(pWaveId->waveArchiveId, pWaveId->waveIndex, pAllocator, LOAD_FLAG_WAVE_ARCHIVE, 0)) {
@@ -795,7 +795,7 @@ bool nw::snd::internal::SoundArchiveLoader::detail_LoadWaveArchiveByBankFile(con
 // 0x004C8C54 | nintendogs:bytes [tier A]
 bool nw::snd::internal::SoundArchiveLoader::detail_LoadWaveArchiveByWaveSoundFile(const void* pWaveSoundFile, int index, SoundMemoryAllocatable* pAllocator)
 {
-    if (pWaveSoundFile == nullptr) {
+    if (pWaveSoundFile == NULL) {
         return false;
     }
     WaveSoundFileReader reader(pWaveSoundFile);
@@ -810,14 +810,14 @@ bool nw::snd::internal::SoundArchiveLoader::detail_LoadWaveArchiveByWaveSoundFil
 // 0x004C8CDC (deleting dtor)
 nw::snd::internal::SoundArchiveLoader::~SoundArchiveLoader()
 {
-    m_pSoundArchive = nullptr;
+    m_pSoundArchive = NULL;
 }
 
 // 0x007406F8 | nintendogs:callseq-callee [tier A]
 const void* nw::snd::internal::SoundArchiveLoader::detail_GetFileAddressByItemId(u32 itemId) const
 {
-    if (m_pSoundArchive == nullptr) {
-        return nullptr;
+    if (m_pSoundArchive == NULL) {
+        return NULL;
     }
     u32 fileId;
     switch (SoundArchive::GetItemType(itemId)) {
@@ -846,10 +846,10 @@ const void* nw::snd::internal::SoundArchiveLoader::detail_GetFileAddressByItemId
         break;
     }
     default:
-        return nullptr;
+        return NULL;
     }
     if (fileId == 0xFFFFFFFF) {
-        return nullptr;
+        return NULL;
     }
     return GetFileAddressImpl(fileId);
 }
@@ -857,8 +857,8 @@ const void* nw::snd::internal::SoundArchiveLoader::detail_GetFileAddressByItemId
 // 0x007407DC | nintendogs:bytes [tier A]
 const void* nw::snd::internal::SoundArchiveLoader::GetFileAddressFromSoundArchive(u32 fileId) const
 {
-    if (m_pSoundArchive == nullptr) {
-        return nullptr;
+    if (m_pSoundArchive == NULL) {
+        return NULL;
     }
     return m_pSoundArchive->detail_GetFileAddress(fileId);
 }

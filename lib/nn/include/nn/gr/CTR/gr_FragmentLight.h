@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 
 namespace nn {
 namespace gr {
@@ -57,9 +58,33 @@ public:
     FragmentLight(); // 0x00349AE8 | nintendogs:bytes-fuzzy [confirmed by fefates] [tier A]
 
     static u32* MakeDisableCommand(u32* command, bool isResetTextureConfig); // 0x00349A28 | fefates:bytes [tier B]
-    u32* MakeAllCommand(u32* command, bool isResetTextureConfig) const; // 0x007271F0 | nintendogs:bytes [tier B]
-    DECOMP_NOINLINE u32* MakeLightEnvCommand(u32* command, bool isResetTextureConfig) const; // 0x0072724C | nintendogs:callgraph [confirmed by fefates] [tier A]
-    DECOMP_NOINLINE u32* MakeLutConfigCommand(u32* command) const; // 0x007274BC | nintendogs:bytes [tier B]
+    // 0x007271F0 | nintendogs:bytes [tier B]
+    u32* MakeAllCommand(u32* command, bool isResetTextureConfig) const
+    {
+        command = MakeLutConfigCommand(command);
+        command = MakeLightEnvCommand(command, isResetTextureConfig);
+        for (s32 i = 0; i < LIGHT_COUNT; ++i) {
+            if (m_IsEnabled[i]) {
+                command = m_Sources[i].MakeAllCommand(command);
+            }
+        }
+        return command;
+    }
+    u32* MakeLightEnvCommand(u32* command, bool isResetTextureConfig) const; // 0x0072724C | nintendogs:callgraph [confirmed by fefates] [tier A]
+    // 0x007274BC | nintendogs:bytes [tier B]
+    u32* MakeLutConfigCommand(u32* command) const
+    {
+        command[0] = (!m_Luts[0].m_IsAbs << 1) | (!m_Luts[1].m_IsAbs << 5) | (!m_Luts[2].m_IsAbs << 9)
+            | (!m_Luts[3].m_IsAbs << 13) | (!m_Luts[4].m_IsAbs << 17) | (!m_Luts[5].m_IsAbs << 21) | (!m_Luts[6].m_IsAbs << 25);
+        command[1] = PICA_COMMAND_HEADER(0x1D0);
+        command[2] = m_Luts[0].m_Input | (m_Luts[1].m_Input << 4) | (m_Luts[2].m_Input << 8) | (m_Luts[3].m_Input << 12)
+            | (m_Luts[4].m_Input << 16) | (m_Luts[5].m_Input << 20) | (m_Luts[6].m_Input << 24);
+        command[3] = PICA_COMMAND_HEADER(0x1D1);
+        command[4] = m_Luts[0].m_Scale | (m_Luts[1].m_Scale << 4) | (m_Luts[2].m_Scale << 8) | (m_Luts[3].m_Scale << 12)
+            | (m_Luts[4].m_Scale << 16) | (m_Luts[5].m_Scale << 20) | (m_Luts[6].m_Scale << 24);
+        command[5] = PICA_COMMAND_HEADER(0x1D2);
+        return command + 6;
+    }
 
     u8 m_GlobalAmbientR;                                // 0x000
     u8 m_GlobalAmbientG;                                // 0x001

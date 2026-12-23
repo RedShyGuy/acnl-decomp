@@ -6,16 +6,16 @@
 // 0x0048DB5C | nintendogs:bytes [tier A]
 nw::gfx::AmbientLight* nw::gfx::AmbientLight::DynamicBuilder::Create(os::IAllocator* pAllocator)
 {
-    res::ResAmbientLightData* pResource = CreateResAmbientLight(pAllocator, nullptr);
+    res::ResAmbientLightData* pResource = CreateResAmbientLight(pAllocator, NULL);
     void* pMemory = pAllocator->Alloc(sizeof(AmbientLight), 4);
-    AmbientLight* pLight = nullptr;
-    if (pMemory != nullptr) {
+    AmbientLight* pLight = NULL;
+    if (pMemory != NULL) {
         // the light frees the resource
         pLight = new (pMemory) AmbientLight(pAllocator, res::ResTransformNode(pResource), m_Description, pResource, pAllocator);
-        pResource = nullptr;
+        pResource = NULL;
     }
     pLight->Initialize(pAllocator);
-    if (pResource != nullptr) {
+    if (pResource != NULL) {
         res::DestroyDynamicResSceneObject(pAllocator, pResource);
     }
     return pLight;

@@ -21,7 +21,7 @@ public:
     void BuildFromKeptVillager(); // 0x001ADC10
 
     // the bits of m_Flags (names are ours)
-    enum Flag : u8 {
+    enum Flag {
         FLAG_KEPT_2_EMPTY = 1 << 0, // the kept villager of row 1, place 0 (SvNpcData::unk_0x1976C[2]) is not set
         FLAG_HAS_ROOM = 1 << 1,     // another villager can come to the town (HasRoomForVillager)
     };

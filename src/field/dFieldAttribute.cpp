@@ -1465,7 +1465,7 @@ extern const u8 s_Attribute89155C[FIELD_ATTRIBUTE_NUM] = {
 
 namespace {
 // an attribute out of range reads entry 0
-DECOMP_ALWAYS_INLINE u32 ToIndex(FieldAttribute attribute)
+inline u32 ToIndex(FieldAttribute attribute)
 {
     return attribute < FIELD_ATTRIBUTE_NUM ? attribute : 0;
 }

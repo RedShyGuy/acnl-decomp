@@ -2,6 +2,7 @@
 #include "nn/nex/nex_BackEndServices.h"
 #include "nn/nex/nex_CallContextRegister.h"
 #include "nn/nex/nex_Core.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
@@ -14,7 +15,7 @@ void nn::nex::JobBackEndServicesTerminate::StepLogoutComplete()
     }
     CallContext::State state = static_cast<CallContext::State>(m_CallContext.m_State);
     CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->SetStateImpl(state, result, true);
     }
     SetToComplete();
@@ -24,7 +25,7 @@ void nn::nex::JobBackEndServicesTerminate::StepLogoutComplete()
 void nn::nex::JobBackEndServicesTerminate::StepWaitOnLoginCancel()
 {
     Job* pLoginJob = m_pBackEndServices->m_pLoginJob;
-    if (pLoginJob != nullptr && pLoginJob->m_State != STATE_COMPLETED) {
+    if (pLoginJob != NULL && pLoginJob->m_State != STATE_COMPLETED) {
         SetToWaiting(100);
         return;
     }
@@ -35,13 +36,13 @@ void nn::nex::JobBackEndServicesTerminate::StepWaitOnLoginCancel()
 void nn::nex::JobBackEndServicesTerminate::StepWaitOnPendingJobs()
 {
     Job* pLoginJob = m_pBackEndServices->m_pLoginJob;
-    if (pLoginJob != nullptr && pLoginJob->m_State != STATE_COMPLETED) {
+    if (pLoginJob != NULL && pLoginJob->m_State != STATE_COMPLETED) {
         pLoginJob->CancelJob();
         SetStep(Step(&JobBackEndServicesTerminate::StepWaitOnLoginCancel, ""));
         return;
     }
     Job* pLogoutJob = m_pBackEndServices->m_pLogoutJob;
-    if (pLogoutJob != nullptr && pLogoutJob->m_State != STATE_COMPLETED) {
+    if (pLogoutJob != NULL && pLogoutJob->m_State != STATE_COMPLETED) {
         SetToWaiting(100);
         return;
     }
@@ -51,8 +52,7 @@ void nn::nex::JobBackEndServicesTerminate::StepWaitOnPendingJobs()
 // 0x003BD190 | fefates:bytes [tier B]
 void nn::nex::JobBackEndServicesTerminate::StepInitLogoutIfRequired()
 {
-    const int RESULT_SUCCESS = qResult::SUCCESS;
-    if (m_pBackEndServices->m_pCredentials != nullptr) {
+    if (m_pBackEndServices->m_pCredentials != NULL) {
         m_pBackEndServices->LogoutImpl(&m_CallContext, m_pBackEndServices->m_pCredentials);
         SetToSuspended();
         ResumeOnCallCompletion(&m_CallContext, new Step(&JobBackEndServicesTerminate::StepLogoutComplete, ""));
@@ -60,7 +60,7 @@ void nn::nex::JobBackEndServicesTerminate::StepInitLogoutIfRequired()
     }
     qResult result(RESULT_SUCCESS);
     CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->SetStateImpl(CallContext::STATE_SUCCESS, result, true);
     }
     SetToComplete();

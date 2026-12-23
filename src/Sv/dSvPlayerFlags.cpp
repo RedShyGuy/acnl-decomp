@@ -3,7 +3,7 @@
 namespace {
 // (inline in the original) a counter plus a value: above the maximum it becomes the maximum for a positive value,
 // else 0 (the sum is compared unsigned, so a negative result also counts as above it)
-DECOMP_ALWAYS_INLINE u32 AddClamped(u32 counter, s32 value, u32 max)
+inline u32 AddClamped(u32 counter, s32 value, u32 max)
 {
     u32 sum = counter + value;
     if (sum > max) {

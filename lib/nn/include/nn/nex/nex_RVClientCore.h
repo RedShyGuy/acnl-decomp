@@ -31,12 +31,14 @@ public:
     RVClientCore(); // 0x0035EBD8
     virtual ~RVClientCore(); // 0x0035EDC8 slot 0x00
     // 0x0035ED48 slot 0x04 | fefates:bytes (deleting dtor)
-    static RVClientCore* GetInstance(); // 0x0035E8F4 | fefates:callgraph [tier C]
-    // (where the original inlines GetInstance)
-    static RVClientCore* GetInstanceInline()
+    static RVClientCore* GetInstance() // 0x0035E8F4 | fefates:callgraph [tier C]
     {
-        InstanceControl* pInstance = InstanceTable::s_Instance.GetInstance(KIND, PseudoSingleton::GetCurrentContext());
-        return pInstance != nullptr ? static_cast<RVClientCore*>(pInstance->m_pOwner) : nullptr;
+        u32 context = PseudoSingleton::GetCurrentContext();
+        InstanceControl* pInstance = InstanceTable::s_Instance.GetInstance(KIND, context);
+        if (pInstance == NULL) {
+            return NULL;
+        }
+        return static_cast<RVClientCore*>(pInstance->m_pOwner);
     }
     // the server protocol with the id (null if none)
     nn::nex::ServerProtocol* FindProtocol(unsigned short id); // 0x0035EA4C | fefates:bytes [tier A]
@@ -46,7 +48,7 @@ public:
     // (inline) creates the instance or takes a reference to it
     static void AcquireInstance()
     {
-        if (GetInstance() != nullptr) {
+        if (GetInstance() != NULL) {
             GetInstance()->AcquireRef();
             return;
         }
@@ -57,7 +59,7 @@ public:
     {
         Core::AcquireInstance();
         ScopedCS lock(InstanceTable::s_Lock);
-        if (GetInstance() != nullptr) {
+        if (GetInstance() != NULL) {
             GetInstance()->AcquireRef();
         } else {
             new RVClientCore();

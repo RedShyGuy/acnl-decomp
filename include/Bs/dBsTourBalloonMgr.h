@@ -71,14 +71,14 @@ public:
     virtual oml::framework::Result Finalize(); // ModuleTour.cro +0x00E904 slot 0x18
     virtual oml::framework::Result Calc(); // ModuleTour.cro +0x0060CC slot 0x24
     virtual oml::framework::Result Draw(); // ModuleTour.cro +0x0060C4 slot 0x30
-    bool StartInitialize() override; // ModuleTour.cro +0x005558 slot 0x40
-    oml::framework::Result UpdateInitialize() override; // ModuleTour.cro +0x00530C slot 0x44
+    bool StartInitialize(); // ModuleTour.cro +0x005558 slot 0x40
+    oml::framework::Result UpdateInitialize(); // ModuleTour.cro +0x00530C slot 0x44
     // sets s_pInstance
-    bool EndInitialize() override; // ModuleTour.cro +0x0052F8 slot 0x48
+    bool EndInitialize(); // ModuleTour.cro +0x0052F8 slot 0x48
     // stops the balloons and clears s_pInstance
-    bool StartFinalize() override; // ModuleTour.cro +0x00560C slot 0x4C
-    oml::framework::Result UpdateFinalize() override; // ModuleTour.cro +0x005604 slot 0x50
-    bool EndFinalize() override; // ModuleTour.cro +0x0055CC slot 0x54
+    bool StartFinalize(); // ModuleTour.cro +0x00560C slot 0x4C
+    oml::framework::Result UpdateFinalize(); // ModuleTour.cro +0x005604 slot 0x50
+    bool EndFinalize(); // ModuleTour.cro +0x0055CC slot 0x54
 
     // the position of a balloon of a player (NULL if it does not exist; the map draws them)
     const nn::math::VEC3* GetBalloonPosition(u32 index, u32 player); // ModuleTour.cro +0x00D0BC (import thunk 0x0014FE50)

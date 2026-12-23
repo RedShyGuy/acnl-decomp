@@ -26,6 +26,12 @@ void nn::snd::CTR::DspFxManagerImpl::Initialize()
     }
 }
 
+// 0x00462DF8 (name is ours; DspFxManager::Finalize lies in front of it and reaches it with a nop)
+void nn::snd::CTR::DspFxManagerImpl::Finalize()
+{
+    // empty (in the original too)
+}
+
 // 0x00462BDC | nintendogs:callgraph [confirmed by fefates] [tier A]
 DspFxManagerImpl* nn::snd::CTR::DspFxManagerImpl::GetInstance()
 {

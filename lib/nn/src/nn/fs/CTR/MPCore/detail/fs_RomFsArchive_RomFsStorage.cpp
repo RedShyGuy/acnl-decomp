@@ -16,7 +16,7 @@ nn::Result nn::fs::CTR::MPCore::detail::RomFsArchive::RomFsStorage::ReadBytes(s6
     } else if (mArchive != 0) {
         s32 readSize;
         nn::Result result = mArchive->GetFile(mArchive->mPriority)->TryRead(&readSize, mOffset + static_cast<u32>(offset), buffer, size);
-        if (result.IsFailure()) {
+        if (IsFailure(result)) {
             return result;
         }
     }

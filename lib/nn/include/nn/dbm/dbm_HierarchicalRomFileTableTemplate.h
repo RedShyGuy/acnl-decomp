@@ -230,7 +230,7 @@ private:
     }
 
     // the directory of the names before the last one of the parser: walks down from the root
-    DECOMP_ALWAYS_INLINE nn::Result FindParentDirectoryRecursive(u32* outPosition, EntryKey* outKey, DirectoryEntry* outEntry,
+    inline nn::Result FindParentDirectoryRecursive(u32* outPosition, EntryKey* outKey, DirectoryEntry* outEntry,
                                             RomPathTool::PathParser* parser, const wchar_t* path) const
     {
         EntryKey key;

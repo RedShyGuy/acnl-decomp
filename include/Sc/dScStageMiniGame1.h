@@ -14,11 +14,11 @@ public:
     // 0x002BCEA0 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Calc(); // 0x002BCE5C slot 0x24 | slot vf_0x24 of oml::framework::Process
     virtual oml::framework::Result Draw(); // 0x002BCE54 slot 0x30 | slot vf_0x30 of oml::framework::Process
-    oml::framework::Result vf_0x40() override; // 0x0071DF84 slot 0x40 | virtual slot, introduced by BsScene
-    bool StartInitialize() override; // 0x002BCCC8 slot 0x44
-    oml::framework::Result UpdateInitialize() override; // 0x002BCC80 slot 0x48
-    bool EndInitialize() override; // 0x002BCBEC slot 0x4C
-    bool StartFinalize() override; // 0x002BCE3C slot 0x50
-    oml::framework::Result UpdateFinalize() override; // 0x002BCE24 slot 0x54
-    bool EndFinalize() override; // 0x002BCDB4 slot 0x58
+    oml::framework::Result vf_0x40(); // 0x0071DF84 slot 0x40 | virtual slot, introduced by BsScene
+    bool StartInitialize(); // 0x002BCCC8 slot 0x44
+    oml::framework::Result UpdateInitialize(); // 0x002BCC80 slot 0x48
+    bool EndInitialize(); // 0x002BCBEC slot 0x4C
+    bool StartFinalize(); // 0x002BCE3C slot 0x50
+    oml::framework::Result UpdateFinalize(); // 0x002BCE24 slot 0x54
+    bool EndFinalize(); // 0x002BCDB4 slot 0x58
 };

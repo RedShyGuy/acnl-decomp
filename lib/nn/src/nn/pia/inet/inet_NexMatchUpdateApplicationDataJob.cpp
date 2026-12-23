@@ -30,13 +30,13 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchUpdateApplicationDataJob::
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
-    if (m_pCallContext != nullptr && m_pCallContext->m_State == common::CallContext::STATE_CALL_CANCEL) {
+    if (m_pCallContext != NULL && m_pCallContext->m_State == common::CallContext::STATE_CALL_CANCEL) {
         Cleanup();
         m_pCallContext->SignalFailure(common::RESULT_CANCELED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     nex::qVector<u8> data;
@@ -47,7 +47,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchUpdateApplicationDataJob::
     nn::Result result = m_pSession->UpdateApplicationBufferAsync(&m_CallContext, m_SessionId, data);
     if (result.IsFailure()) {
         m_pCallContext->SignalFailure(result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     SetStep(&NexMatchUpdateApplicationDataJob::WaitUpdateApplicationBuffer, "NexMatchUpdateApplicationDataJob::WaitUpdateApplicationBuffer");
@@ -59,13 +59,13 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchUpdateApplicationDataJob::
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
-    if (m_pCallContext != nullptr && m_pCallContext->m_State == common::CallContext::STATE_CALL_CANCEL) {
+    if (m_pCallContext != NULL && m_pCallContext->m_State == common::CallContext::STATE_CALL_CANCEL) {
         Cleanup();
         m_pCallContext->SignalFailure(common::RESULT_CANCELED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (m_pSession->IsUpdateApplicationBufferCompleted()) {
@@ -90,7 +90,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchUpdateApplicationDataJob::
 void nn::pia::inet::NexMatchUpdateApplicationDataJob::Cleanup()
 {
     UpdateApplicationDataJob::Cleanup();
-    m_pSession = nullptr;
+    m_pSession = NULL;
     m_DataSize = 0;
     m_DataOffset = APPLICATION_DATA_OFFSET;
     memset(m_Buffer, 0, sizeof(m_Buffer));
@@ -98,19 +98,13 @@ void nn::pia::inet::NexMatchUpdateApplicationDataJob::Cleanup()
 
 // 0x00411F78
 nn::pia::inet::NexMatchUpdateApplicationDataJob::NexMatchUpdateApplicationDataJob()
-    : m_pSession(nullptr), m_DataSize(0), m_DataOffset(APPLICATION_DATA_OFFSET)
+    : m_pSession(NULL), m_DataSize(0), m_DataOffset(APPLICATION_DATA_OFFSET)
 {
 }
 
 // 0x00442D1C
 // 0x00411FA4 (deleting dtor)
 nn::pia::inet::NexMatchUpdateApplicationDataJob::~NexMatchUpdateApplicationDataJob()
-{
-    // empty (in the original too)
-}
-
-// 0x0072FA6C
-void nn::pia::inet::NexMatchUpdateApplicationDataJob::Trace(u64) const
 {
     // empty (in the original too)
 }

@@ -13,7 +13,7 @@
 
 namespace sead {
 // 0x0097630C
-GfxMemoryMgrCtr* GameFrameworkCtrNw4c::s_pGfxMemoryMgr = nullptr;
+GfxMemoryMgrCtr* GameFrameworkCtrNw4c::s_pGfxMemoryMgr = NULL;
 
 // 0x0011EC14 (name is ours)
 void sead::GameFrameworkCtrNw4c::initialize(const InitializeArg& arg)
@@ -112,10 +112,10 @@ void sead::GameFrameworkCtrNw4c::presentTop_()
 
 // (out of line: the derived constructors call it)
 // 0x00125BAC (name is ours)
-DECOMP_NOINLINE sead::GameFrameworkCtrNw4c::GameFrameworkCtrNw4c(const CreateArg& arg)
+sead::GameFrameworkCtrNw4c::GameFrameworkCtrNw4c(const CreateArg& arg)
     : GameFramework(), mArg(arg), mLastVSyncCount(0), mFrameSpan(0), mLastFrameTick(nn::svc::GetSystemTick()),
-      mLastSwapTick(nn::svc::GetSystemTick()), mCmdList(0), mGrFrameBuffer(), mTopFrameBuffer(nullptr),
-      mBtmFrameBuffer(nullptr), mDisplayBufferIndex(0)
+      mLastSwapTick(nn::svc::GetSystemTick()), mCmdList(0), mGrFrameBuffer(), mTopFrameBuffer(NULL),
+      mBtmFrameBuffer(NULL), mDisplayBufferIndex(0)
 {
 }
 
@@ -362,7 +362,7 @@ sead::FrameBuffer* sead::GameFrameworkCtrNw4c::getMethodFrameBuffer(s32 methodTy
     case DualScreenMethodTreeMgr::METHOD_BTM_APP_DRAW_FINAL:
         return mBtmFrameBuffer;
     default:
-        return nullptr;
+        return NULL;
     }
 }
 } // namespace sead

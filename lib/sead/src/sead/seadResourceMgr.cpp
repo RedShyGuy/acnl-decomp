@@ -9,14 +9,14 @@
 
 namespace sead {
 // 0x009763E8
-ResourceMgr* ResourceMgr::s_pInstance = nullptr;
+ResourceMgr* ResourceMgr::s_pInstance = NULL;
 // 0x009763EC
-ResourceMgr::SingletonDisposer_* ResourceMgr::s_pSingletonDisposer = nullptr;
+ResourceMgr::SingletonDisposer_* ResourceMgr::s_pSingletonDisposer = NULL;
 
 // 0x00132D30 (name is ours)
-sead::ResourceMgr::ResourceMgr() : mFactoryList(), mDecompList(), mNullFactory(nullptr), mDefaultFactory(nullptr)
+sead::ResourceMgr::ResourceMgr() : mFactoryList(), mDecompList(), mNullFactory(NULL), mDefaultFactory(NULL)
 {
-    if (HeapMgr::s_pInstance == nullptr) {
+    if (HeapMgr::s_pInstance == NULL) {
         return;
     }
     Heap* heap = HeapMgr::s_pInstance->findContainHeap(this);
@@ -27,11 +27,11 @@ sead::ResourceMgr::ResourceMgr() : mFactoryList(), mDecompList(), mNullFactory(n
 // 0x0012C43C (name is ours)
 sead::ResourceMgr* sead::ResourceMgr::createInstance(Heap* heap)
 {
-    if (s_pInstance == nullptr) {
+    if (s_pInstance == NULL) {
         u8* buffer = new (heap, 4) u8[sizeof(ResourceMgr)];
-        ResourceMgr* instance = nullptr;
-        if (buffer == nullptr) {
-            s_pSingletonDisposer = nullptr;
+        ResourceMgr* instance = NULL;
+        if (buffer == NULL) {
+            s_pSingletonDisposer = NULL;
         } else {
             s_pSingletonDisposer = new (buffer) SingletonDisposer_(heap);
             instance = new (buffer) ResourceMgr();
@@ -45,15 +45,15 @@ sead::ResourceMgr* sead::ResourceMgr::createInstance(Heap* heap)
 void sead::ResourceMgr::deleteInstance()
 {
     SingletonDisposer_* disposer = s_pSingletonDisposer;
-    if (disposer == nullptr) {
+    if (disposer == NULL) {
         return;
     }
-    s_pSingletonDisposer = nullptr;
+    s_pSingletonDisposer = NULL;
     disposer->~SingletonDisposer_();
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         delete s_pInstance;
     }
-    s_pInstance = nullptr;
+    s_pInstance = NULL;
 }
 
 // 0x00138AE0 (name is ours)
@@ -67,7 +67,7 @@ void sead::ResourceMgr::registerFactory(ResourceFactory* factory, const SafeStri
 void sead::ResourceMgr::unregisterFactory(ResourceFactory* factory)
 {
     TListNode<ResourceFactory*>* node = factory;
-    if (node->mList != nullptr) {
+    if (node->mList != NULL) {
         mFactoryList.erase(node);
     }
 }
@@ -75,7 +75,7 @@ void sead::ResourceMgr::unregisterFactory(ResourceFactory* factory)
 // 0x00540A44 (name is ours)
 sead::ResourceFactory* sead::ResourceMgr::setDefaultFactory(ResourceFactory* factory)
 {
-    if (factory == nullptr) {
+    if (factory == NULL) {
         factory = mNullFactory;
     }
     ResourceFactory* previous = mDefaultFactory;

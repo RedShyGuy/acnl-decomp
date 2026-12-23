@@ -49,7 +49,7 @@ public:
     // the five heaps are destroyed (name is ours)
     static void DestroyHeaps(); // 0x0013987C
     // the size of the script heap of HeapInit (inline; the copy is called by HeapInit; name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE static u32 GetHeapSize() { return 0x1A3200; } // 0x00120F7C
+    static u32 GetHeapSize() { return 0x1A3200; } // 0x00120F7C
 
     // (inline)
     Mgr() : m_pDate(NULL), m_pTalk(NULL), m_pFlow(NULL) {}
@@ -57,7 +57,7 @@ public:
     u32 m_SingletonDisposerBuffer[4];      // 0x00 the SingletonDisposer_
     nn::fnd::DateTimeParameters* m_pDate;  // 0x10 the date of the talk and the flows
     // (inline copy; name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE TalkSystem* GetTalk() const { return m_pTalk; } // 0x00316BE8
+    TalkSystem* GetTalk() const { return m_pTalk; } // 0x00316BE8
 
     TalkSystem* m_pTalk;                   // 0x14
     FlowSystem* m_pFlow;                   // 0x18

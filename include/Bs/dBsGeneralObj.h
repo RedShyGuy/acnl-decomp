@@ -51,14 +51,14 @@ public:
 
     BsGeneralObj(); // 0x001F9938
     virtual ~BsGeneralObj(); // slot 0x00 (deleting: slot 0x04)
-    oml::framework::Result Calc() override; // 0x001F9434 slot 0x24
-    oml::framework::Result Draw() override; // 0x001F9410 slot 0x30
-    bool StartInitialize() override; // 0x001F9350 slot 0x40
-    oml::framework::Result UpdateInitialize() override; // 0x001F92E8 slot 0x44
-    bool EndInitialize() override; // 0x001F91DC slot 0x48
-    bool StartFinalize() override; // 0x001F93FC slot 0x4C
-    oml::framework::Result UpdateFinalize() override; // 0x001F93F4 slot 0x50
-    bool EndFinalize() override; // 0x001F93BC slot 0x54
+    oml::framework::Result Calc(); // 0x001F9434 slot 0x24
+    oml::framework::Result Draw(); // 0x001F9410 slot 0x30
+    bool StartInitialize(); // 0x001F9350 slot 0x40
+    oml::framework::Result UpdateInitialize(); // 0x001F92E8 slot 0x44
+    bool EndInitialize(); // 0x001F91DC slot 0x48
+    bool StartFinalize(); // 0x001F93FC slot 0x4C
+    oml::framework::Result UpdateFinalize(); // 0x001F93F4 slot 0x50
+    bool EndFinalize(); // 0x001F93BC slot 0x54
     // the skeletal animation of the file at index / of the name / an animation, with a play mode (0 once, 1 loop,
     // PLAY_MODE_FROM_ANIM), a speed and a frame range (endFrame 0: the end of the animation)
     virtual void PlayAnim(u32 index, u32 playMode, f32 speed, f32 startFrame, f32 endFrame); // 0x001F96E4 slot 0x58
@@ -77,7 +77,7 @@ public:
     void StartEffect(u32 effectId, s32 bone); // 0x001F98D0
     // the world matrix of a bone (isCurved: on stages with the curve of the world from the position and rotation of the
     // object); false for a negative index
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool GetBoneMatrix(nn::math::MTX34* out, s32 bone, bool isCurved) const; // 0x00712900
+    bool GetBoneMatrix(nn::math::MTX34* out, s32 bone, bool isCurved) const; // 0x00712900
 
     static CreateArg s_CreateArg;
 

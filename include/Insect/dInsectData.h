@@ -9,7 +9,7 @@
 // of the insects (g_InsectParams) are declared in Bs/dBsInsectFieldMgrExtern.h.
 
 // the periods of the day of the spawn tables (GetInsectPeriod: by the hour)
-enum InsectPeriod : u8
+enum InsectPeriod
 {
     INSECT_PERIOD_NIGHT = 0,      // 23:00 .. 3:59
     INSECT_PERIOD_MORNING = 1,    // 4:00 .. 7:59

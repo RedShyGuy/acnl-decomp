@@ -43,7 +43,7 @@ class BsMenuMgr : public ::Base, public ::state::Mode<BsMenuMgr>
 public:
     // the menus: the index into the process table s_MenuProcs (enum name after libgarden; the names after the process
     // classes, several menus share a class)
-    enum Menu : u8
+    enum Menu
     {
         MENU_ITEM = 0,
         MENU_MY_DESIGN = 1,
@@ -139,12 +139,12 @@ public:
         MENU_NONE = 140,
     };
     // s_Result: the decided button of the menu (e.g. Control2Button::Button) or this
-    enum Result : u8
+    enum Result
     {
         RESULT_NONE = 2,
     };
     // s_RequestState
-    enum RequestState : u8
+    enum RequestState
     {
         REQUEST_NONE = 1,     // (0 before Initialize)
         REQUEST_PENDING = 2,  // the menu is created by the state "通常"
@@ -152,7 +152,7 @@ public:
     };
     // the bits of the controller wrapper of the menus (m_Controller): the constructor maps them with the pad
     // config 0x0084C678 to the bits of the CTR controller (Controller::Pad); names are ours after that mapping
-    enum Input : u32
+    enum Input
     {
         INPUT_A_0 = 1 << 0,        // (A as well)
         INPUT_B_1 = 1 << 1,        // (B as well)
@@ -177,23 +177,23 @@ public:
 
     BsMenuMgr(); // 0x006D52B4
     // 0x006D5378 (deleting dtor)
-    ~BsMenuMgr() override; // 0x006D53A4 slot 0x00
-    oml::framework::Result Initialize() override; // 0x006D4978 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x006D5158 slot 0x18
-    oml::framework::Result Calc() override; // 0x006D4CE0 slot 0x24
-    oml::framework::Result Draw() override; // 0x006D4970 slot 0x30
+    ~BsMenuMgr(); // 0x006D53A4 slot 0x00
+    oml::framework::Result Initialize(); // 0x006D4978 slot 0x0C
+    oml::framework::Result Finalize(); // 0x006D5158 slot 0x18
+    oml::framework::Result Calc(); // 0x006D4CE0 slot 0x24
+    oml::framework::Result Draw(); // 0x006D4970 slot 0x30
 
     // the player may open a menu (the menus test it before they open; the meaning of the flags is unknown)
-    DECOMP_NOINLINE static bool CanOpenMenuThink(); // 0x005C4B04 | libgarden [tier A]
+    static bool CanOpenMenuThink(); // 0x005C4B04 | libgarden [tier A]
     // the menu is requested (false: a menu is open or requested, or the manager is locked); param: the argument of the
     // process
-    DECOMP_NOINLINE static bool CreateMenuProcess(Menu menu, u8 param = 1); // 0x006D2B4C | libgarden [tier A]
+    static bool CreateMenuProcess(Menu menu, u8 param = 1); // 0x006D2B4C | libgarden [tier A]
     // the menu is requested as the next one while a menu is open (no music change)
-    DECOMP_NOINLINE static bool CreateNextMenuProcess(Menu menu); // 0x006D31AC
-    DECOMP_NOINLINE bool IsPressed(unsigned long input); // 0x006D4C24 | libgarden [tier A]
+    static bool CreateNextMenuProcess(Menu menu); // 0x006D31AC
+    bool IsPressed(unsigned long input); // 0x006D4C24 | libgarden [tier A]
 
     // (libgarden; the original calls the copy instead of inlining it)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE DECOMP_NOIPA static BsMenuMgr* Get() { return s_pInstance; } // 0x006D29B4
+    static BsMenuMgr* Get() { return s_pInstance; } // 0x006D29B4
 
     // the inline input tests of the menus (names are ours; no input while the error applet blocks it)
     bool IsTrigOrRepeat(u32 input) const
@@ -226,18 +226,18 @@ public:
     void State_Normal(); // 0x006D28C4 通常 (normal)
     void Enter_Normal(); // 0x006D2FDC
     // the requested menu is created as a child of the last open menu (or of parent)
-    DECOMP_NOINLINE static void UpdateRequest(oml::framework::Process* parent); // 0x006D28C8
+    static void UpdateRequest(oml::framework::Process* parent); // 0x006D28C8
     // the map and the room manager of the lower screen are created and shown
     void UpdateMap(); // 0x006D2C44
     void UpdateRoomMgr(); // 0x006D3630
     // the open menus and the data of the menus are reset
-    DECOMP_NOINLINE void Reset(); // 0x006D4144
+    void Reset(); // 0x006D4144
     // m_IsCancel is set (the menus treat it as a release of INPUT_A)
     bool RequestCancel(); // 0x006D46D0
 
     // whether no menu is open or requested
     // 0x006D2890 (copy)
-    DECOMP_NOINLINE static bool IsIdle(); // 0x006D51AC
+    static bool IsIdle(); // 0x006D51AC
     // (its code lies in front of IsIdle and falls into it)
     static bool IsMenuIdle(); // 0x006D51A8
     static bool IsCancelPressed(); // 0x006D2834
@@ -336,7 +336,7 @@ public:
     // the common dialog with g_CommonDialogArg (isNext: as the next menu)
     static bool Func6D406C(bool isNext); // 0x006D406C
     // ... with its button in s_Result
-    DECOMP_NOINLINE static bool OpenCommonDialogForResult(bool isNext); // 0x006D43C4
+    static bool OpenCommonDialogForResult(bool isNext); // 0x006D43C4
     // (its code lies in front of OpenCommonDialogForResult and falls into it)
     static bool OpenNextCommonDialogForResult(); // 0x006D43BC
     static bool OpenNextMelody1(); // 0x006D4418
@@ -368,7 +368,7 @@ public:
     static void SetUnknown98D554(const nn::fnd::DateTimeParameters* value); // 0x006D3C14
     static u8* GetUnknown98D34C(); // 0x006D3C28
     // (names are ours) g_CommonDialogArg is reset / g_Unknown98D508 is set to 584
-    DECOMP_NOINLINE static void Func6D32D0(); // 0x006D32D0
+    static void Func6D32D0(); // 0x006D32D0
     static void Func6D32A0(); // 0x006D32A0
     // (the common dialog closes when it is true; name is ours)
     static bool Func6D520C(); // 0x006D520C

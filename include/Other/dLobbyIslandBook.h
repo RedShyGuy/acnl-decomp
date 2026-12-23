@@ -14,13 +14,13 @@ class LobbyIslandBook : public ::AddressBook
 {
 public:
     LobbyIslandBook(); // 0x0029BE60
-    ~LobbyIslandBook() override; // 0x0029BE74 slot 0x00
+    ~LobbyIslandBook(); // 0x0029BE74 slot 0x00
     // 0x0029BE70 slot 0x04 (deleting dtor)
-    void Build() override; // 0x0029BE58 slot 0x08
-    void Reset() override; // 0x0029BE5C slot 0x0C
-    u32 GetNum() override; // 0x0071BF20 slot 0x10
+    void Build(); // 0x0029BE58 slot 0x08
+    void Reset(); // 0x0029BE5C slot 0x0C
+    u32 GetNum(); // 0x0071BF20 slot 0x10
     // the index-th building that is not empty
-    Entry Get(u32 index) override; // 0x0071BE4C slot 0x14
+    Entry Get(u32 index); // 0x0071BE4C slot 0x14
 };
 
 inline u32 LobbyIslandBook::GetNum()

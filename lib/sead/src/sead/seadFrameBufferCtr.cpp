@@ -2,7 +2,7 @@
 #include "nn/gx/gx_Api.h"
 #include "sead/seadCommandBufferCtr.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace sead {
 // 0x00AE64E0

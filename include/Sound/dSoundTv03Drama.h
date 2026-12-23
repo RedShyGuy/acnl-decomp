@@ -14,9 +14,9 @@ public:
     // 0x00279078
     // 0x00279068 (deleting dtor)
     virtual ~SoundTv03Drama();
-    virtual void Start() override; // 0x00278EB4 slot 0x08
-    virtual void OnLoaded() override; // 0x00279058 slot 0x0C
-    virtual void UpdateProgram(s32 frame) override; // 0x00278F28 slot 0x10
+    virtual void Start(); // 0x00278EB4 slot 0x08
+    virtual void OnLoaded(); // 0x00279058 slot 0x0C
+    virtual void UpdateProgram(s32 frame); // 0x00278F28 slot 0x10
 
     s8 m_Episode; // 0xE1 two episodes by turns
 };

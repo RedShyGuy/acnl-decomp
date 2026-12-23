@@ -31,7 +31,11 @@ public:
     virtual void Cleanup(); // 0x004147C8 slot 0x04 | fefates:bytes
     virtual ~LocalFacade(); // 0x0041493C slot 0x08
     // 0x00414938 slot 0x0C (deleting dtor)
-    virtual void vf_0x10(); // 0x0072FBAC slot 0x10
+    // 0x0072FBAC slot 0x10
+    virtual void vf_0x10()
+    {
+        // empty (in the original too)
+    }
 
     static void LocalFacadeUpdateEventCallback(nn::pia::local::LocalUpdateEvent event, u8 nodeId, void* pArg); // 0x00414740 | fefates:bytes [tier B]
     nn::Result GetHostStationConnectionInfo(nn::pia::transport::StationConnectionInfo* pInfo) const; // 0x0072FAD4 | fefates:bytes [tier B]

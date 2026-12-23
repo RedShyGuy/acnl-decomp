@@ -45,14 +45,14 @@ u32 CategoryMask(int category)
 
 // 0x0031B8E4 (name is ours)
 template <>
-DECOMP_NOINLINE std::locale::facet** SimpleVector<std::locale::facet*>::At(u32 index)
+std::locale::facet** SimpleVector<std::locale::facet*>::At(u32 index)
 {
     return &m_pData[index];
 }
 
 // 0x0031B7C2 (name is ours)
 template <>
-DECOMP_NOINLINE std::locale::facet** SimpleVector<std::locale::facet*>::Grow(u32 count, std::locale::facet* const& fill)
+std::locale::facet** SimpleVector<std::locale::facet*>::Grow(u32 count, std::locale::facet* const& fill)
 {
     std::locale::facet** pData = new std::locale::facet*[count];
     u32 kept = m_Size < count ? m_Size : count;
@@ -71,21 +71,21 @@ DECOMP_NOINLINE std::locale::facet** SimpleVector<std::locale::facet*>::Grow(u32
 
 // 0x0011C214 (name is ours)
 template <>
-DECOMP_NOINLINE DECOMP_NOIPA SimpleVector<std::locale::facet*>::~SimpleVector()
+SimpleVector<std::locale::facet*>::~SimpleVector()
 {
     delete[] m_pData;
 }
 
 // 0x003076EC (name is ours)
 template <>
-DECOMP_NOINLINE DECOMP_NOIPA SimpleVector<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >::~SimpleVector()
+SimpleVector<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >::~SimpleVector()
 {
     delete[] m_pData;
 }
 
 // 0x0011C230 (name is ours)
 template <>
-DECOMP_NOINLINE std::basic_string<char, std::char_traits<char>, std::allocator<char> >* SimpleVector<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >::At(u32 index)
+std::basic_string<char, std::char_traits<char>, std::allocator<char> >* SimpleVector<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >::At(u32 index)
 {
     return &m_pData[index];
 }
@@ -156,13 +156,13 @@ LocaleBody::LocaleBody(const LocaleBody& other, const char* pName, s32 refCount)
 }
 
 // 0x0031BF1C (name is ours)
-DECOMP_NOINLINE LocaleBody::~LocaleBody()
+LocaleBody::~LocaleBody()
 {
     delete[] m_pName;
 }
 
 // 0x0031BF38 (name is ours)
-DECOMP_NOIPA void InitializeLocales()
+void InitializeLocales()
 {
     if (s_pGlobalBody != NULL) {
         return;

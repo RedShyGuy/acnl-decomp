@@ -36,10 +36,10 @@ const uptr SHARED_PAGE = 0x1FF81000;
 // the 3D slider, 0 when the 3D picture is off (the 3D LED state at 0x84 is set)
 inline f32 GetSliderValue()
 {
-    if (*reinterpret_cast<const u8*>(SHARED_PAGE + 0x84) == 0) {
-        return *reinterpret_cast<const f32*>(SHARED_PAGE + 0x80);
+    if (*reinterpret_cast<const u8*>(SHARED_PAGE + 0x84) != 0) {
+        return 0.0f;
     }
-    return 0.0f;
+    return *reinterpret_cast<const f32*>(SHARED_PAGE + 0x80);
 }
 
 // the axes of a camera (Direction is the name from the binary, the members are ours)
@@ -60,7 +60,7 @@ inline void Normalize(nn::math::VEC3* v)
 // position and axes of the camera of a view matrix: the columns of its inverse; the camera looks
 // along -z
 // 0x0047EFBC | fefates:bytes [tier B]
-DECOMP_NOINLINE void GetLookPose(const nn::math::MTX34* view, nn::math::VEC3* position, Direction* direction)
+void GetLookPose(const nn::math::MTX34* view, nn::math::VEC3* position, Direction* direction)
 {
     nn::math::MTX34 camera;
     nn::math::ARMv6::MTX34InverseAsm(&camera, view);
@@ -113,7 +113,7 @@ void nn::ulcd::CTR::StereoCamera::Initialize()
     m_BaseFrustum.near = 0.0f;
     m_BaseFrustum.far = 0.0f;
 
-    const nn::math::VEC3 zero = { 0.0f, 0.0f, 0.0f };
+    const nn::math::VEC3 zero(0.0f, 0.0f, 0.0f);
     m_BaseCamera.position = zero;
     m_BaseCamera.right = zero;
     m_BaseCamera.up = zero;
@@ -297,25 +297,10 @@ nn::ulcd::CTR::StereoCamera::StereoCamera()
     m_EyeOffset = 0.0f;
 }
 
-// 0x007374E4 | nintendogs:bytes [tier A]
-f32 nn::ulcd::CTR::StereoCamera::GetParallax(f32 distance) const
-{
-    if (distance <= 0.0f) {
-        return 0.0f;
-    }
-    return (distance - m_BasePlaneDistance) * m_EyeOffset / distance / m_BasePlaneWidth;
-}
-
 // 0x0073751C (name is ours)
 f32 nn::ulcd::CTR::StereoCamera::GetParallaxLimitOnScreen() const
 {
     return m_ParallaxLimit / s_Setting.screenWidth * 0.5f * GetSliderValue();
-}
-
-// 0x00737560 (name is ours)
-f32 nn::ulcd::CTR::StereoCamera::GetParallaxScale() const
-{
-    return m_EyeOffset / m_BasePlaneWidth;
 }
 
 } // namespace CTR

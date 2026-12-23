@@ -21,7 +21,7 @@ void PushDisposeCallbackCommand(internal::DriverCommand::Id id, internal::driver
 } // namespace
 
 // 0x00137C74 | nintendogs:bytes [tier A]
-nw::snd::SoundDataManager::SoundDataManager() : m_pFileTable(nullptr), m_pFileManager(nullptr)
+nw::snd::SoundDataManager::SoundDataManager() : m_pFileTable(NULL), m_pFileManager(NULL)
 {
 }
 
@@ -36,7 +36,7 @@ bool nw::snd::SoundDataManager::Initialize(const SoundArchive* pSoundArchive, vo
     m_pFileTable = static_cast<internal::BinaryTable<const void*>*>(pBuffer);
     m_pFileTable->count = pSoundArchive->detail_GetFileCount();
     for (u32 i = 0; i < m_pFileTable->count; ++i) {
-        m_pFileTable->items[i] = nullptr;
+        m_pFileTable->items[i] = NULL;
     }
     SetSoundArchive(pSoundArchive);
     PushDisposeCallbackCommand(internal::DriverCommand::ID_REGISTER_DISPOSE_CALLBACK, this);
@@ -46,17 +46,17 @@ bool nw::snd::SoundDataManager::Initialize(const SoundArchive* pSoundArchive, vo
 // 0x004C06B8 slot 0x08 | nintendogs:callseq
 void nw::snd::SoundDataManager::InvalidateData(const void* pStart, const void* pEnd)
 {
-    if (m_pFileTable != nullptr) {
+    if (m_pFileTable != NULL) {
         for (u32 i = 0; i < m_pFileTable->count; ++i) {
             const void* pAddress = m_pFileTable->items[i];
             if (pStart <= pAddress && pAddress <= pEnd) {
-                m_pFileTable->items[i] = nullptr;
+                m_pFileTable->items[i] = NULL;
             }
         }
     }
     // the waves of the individually loaded wave archives
     const SoundArchive* pSoundArchive = m_pSoundArchive;
-    if (pSoundArchive == nullptr) {
+    if (pSoundArchive == NULL) {
         return;
     }
     const u32 waveArchiveCount = pSoundArchive->GetWaveArchiveCount();
@@ -66,14 +66,14 @@ void nw::snd::SoundDataManager::InvalidateData(const void* pStart, const void* p
             continue;
         }
         const void* pTableFile = GetFileAddressFromTable(info.fileId);
-        if (pTableFile == nullptr) {
+        if (pTableFile == NULL) {
             continue;
         }
         internal::WaveArchiveFileReader reader(pTableFile, true);
         for (u32 j = 0; j < info.waveCount; ++j) {
             const void* pWaveFile = reader.GetWaveFile(j);
-            if (pWaveFile != nullptr && pStart <= pWaveFile && pWaveFile <= pEnd) {
-                reader.SetWaveFile(j, nullptr);
+            if (pWaveFile != NULL && pStart <= pWaveFile && pWaveFile <= pEnd) {
+                reader.SetWaveFile(j, NULL);
             }
         }
     }
@@ -83,8 +83,8 @@ void nw::snd::SoundDataManager::InvalidateData(const void* pStart, const void* p
 // 0x00774334 (thunk)
 const void* nw::snd::SoundDataManager::SetFileAddressToTable(u32 fileId, const void* pAddress)
 {
-    if (m_pFileTable == nullptr) {
-        return nullptr;
+    if (m_pFileTable == NULL) {
+        return NULL;
     }
     const void* pOld = m_pFileTable->items[fileId];
     m_pFileTable->items[fileId] = pAddress;
@@ -97,8 +97,8 @@ void nw::snd::SoundDataManager::Finalize()
     PushDisposeCallbackCommand(internal::DriverCommand::ID_UNREGISTER_DISPOSE_CALLBACK, this);
     internal::DriverCommandManager& manager = internal::DriverCommandManager::GetInstance();
     manager.WaitCommandReply(manager.FlushCommand(true));
-    m_pFileManager = nullptr;
-    m_pFileTable = nullptr;
+    m_pFileManager = NULL;
+    m_pFileTable = NULL;
 }
 
 // 0x004C089C slot 0x00 | fefates:bytes
@@ -114,14 +114,14 @@ nw::snd::SoundDataManager::~SoundDataManager()
 // 0x00774594 (thunk)
 const void* nw::snd::SoundDataManager::GetFileAddressImpl(u32 fileId) const
 {
-    if (m_pFileManager != nullptr) {
+    if (m_pFileManager != NULL) {
         const void* pAddress = m_pFileManager->GetFileAddress(fileId);
-        if (pAddress != nullptr) {
+        if (pAddress != NULL) {
             return pAddress;
         }
     }
     const void* pAddress = GetFileAddressFromSoundArchive(fileId);
-    if (pAddress != nullptr) {
+    if (pAddress != NULL) {
         return pAddress;
     }
     return GetFileAddressFromTable(fileId);
@@ -143,11 +143,11 @@ const void* nw::snd::SoundDataManager::detail_GetFileAddress(u32 fileId) const
 // 0x007745F8 (thunk)
 const void* nw::snd::SoundDataManager::GetFileAddressFromTable(u32 fileId) const
 {
-    if (m_pFileTable == nullptr) {
-        return nullptr;
+    if (m_pFileTable == NULL) {
+        return NULL;
     }
     if (fileId >= m_pFileTable->count) {
-        return nullptr;
+        return NULL;
     }
     return m_pFileTable->items[fileId];
 }

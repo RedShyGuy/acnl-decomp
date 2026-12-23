@@ -7,13 +7,13 @@ namespace pead {
 pead::Heap* pead::IDisposer::s_pDestructedHeap = reinterpret_cast<Heap*>(1);
 
 // 0x0053DB3C (name after sead)
-pead::IDisposer::IDisposer() : mDisposerHeap(nullptr)
+pead::IDisposer::IDisposer() : mDisposerHeap(NULL)
 {
-    if (HeapMgr::s_pInstance == nullptr) {
+    if (HeapMgr::s_pInstance == NULL) {
         return;
     }
     mDisposerHeap = HeapMgr::s_pInstance->findContainHeap(this);
-    if (mDisposerHeap != nullptr) {
+    if (mDisposerHeap != NULL) {
         mDisposerHeap->appendDisposer_(this);
     }
 }
@@ -25,7 +25,7 @@ pead::IDisposer::~IDisposer()
     if (mDisposerHeap == s_pDestructedHeap) {
         return;
     }
-    if (mDisposerHeap != nullptr) {
+    if (mDisposerHeap != NULL) {
         mDisposerHeap->removeDisposer_(this);
     }
     mDisposerHeap = s_pDestructedHeap;

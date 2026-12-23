@@ -44,7 +44,7 @@ public:
     // takes the loaded file (inline in the factories; once only)
     void create(u8* data, u32 size, u32 bufferSize, bool needDelete, Heap* heap)
     {
-        if (mData != nullptr) {
+        if (mData != NULL) {
             return;
         }
         mData = data;

@@ -13,6 +13,7 @@ namespace pia {
 namespace session {
 namespace {
 typedef common::ObjList<StationIdStatusTable::Entry>::Node Node;
+typedef common::ObjList<StationIdStatusTable::Entry>::Iterator Iterator;
 } // namespace
 
 // 0x0043E2EC (name is ours)
@@ -22,7 +23,7 @@ nn::Result nn::pia::session::StationIdStatusTable::Add(const nn::pia::StationId&
         return common::RESULT_NO_FREE_ENTRY;
     }
     Entry* pEntry = m_List.PushBackNew();
-    if (pEntry != nullptr) {
+    if (pEntry != NULL) {
         pEntry->m_StationId = stationId;
         pEntry->m_Status = status;
         pEntry->m_IsNotified = isNotified;
@@ -42,11 +43,11 @@ nn::Result nn::pia::session::StationIdStatusTable::Initialize(u32 stationNum)
     if (stationNum == 0 || stationNum > STATION_INDEX_MAX + 1) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pBuffer == nullptr) {
+    if (m_pBuffer == NULL) {
         // a value initialized u64 array, so the nodes are 8 byte aligned
         u32 wordNum = (stationNum * sizeof(Node) + 7) / 8;
         u64* pBuffer = static_cast<u64*>(pead::AllocMemory(wordNum * 8, common::HeapManager::GetHeap()));
-        if (pBuffer != nullptr) {
+        if (pBuffer != NULL) {
             for (u32 i = 0; i < wordNum; i++) {
                 ::new (&pBuffer[i]) u64();
             }
@@ -60,9 +61,9 @@ nn::Result nn::pia::session::StationIdStatusTable::Initialize(u32 stationNum)
 // 0x0043E4B0 (name is ours)
 void nn::pia::session::StationIdStatusTable::SetValid(const nn::pia::StationId& stationId, bool isValid)
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            node->m_Value.m_IsValid = isValid;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            it->m_IsValid = isValid;
         }
     }
 }
@@ -70,20 +71,20 @@ void nn::pia::session::StationIdStatusTable::SetValid(const nn::pia::StationId& 
 // 0x0043E500 (name is ours)
 nn::pia::session::StationIdStatusTable::Entry* nn::pia::session::StationIdStatusTable::Find(const nn::pia::StationId& stationId)
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            return &node->m_Value;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            return &*it;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x0043E560 (name is ours)
 nn::Result nn::pia::session::StationIdStatusTable::Remove(const nn::pia::StationId& stationId)
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            Entry* pEntry = &node->m_Value;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            Entry* pEntry = &*it;
             pEntry->m_Unknown0x1 = 0;
             pEntry->m_IsValid = false;
             pEntry->m_Unknown0x12 = false;
@@ -104,9 +105,9 @@ nn::Result nn::pia::session::StationIdStatusTable::Remove(const nn::pia::Station
 // 0x0043E644 (name is ours)
 void nn::pia::session::StationIdStatusTable::SetUnknown0x10(const nn::pia::StationId& stationId, u8 value)
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            node->m_Value.m_Unknown0x10 = value;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            it->m_Unknown0x10 = value;
             return;
         }
     }
@@ -115,9 +116,9 @@ void nn::pia::session::StationIdStatusTable::SetUnknown0x10(const nn::pia::Stati
 // 0x0043E6A0 (name is ours)
 void nn::pia::session::StationIdStatusTable::SetStationIndex(const nn::pia::StationId& stationId, nn::pia::StationIndex stationIndex)
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            node->m_Value.m_StationIndex = stationIndex;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            it->m_StationIndex = stationIndex;
             return;
         }
     }
@@ -132,9 +133,9 @@ void nn::pia::session::StationIdStatusTable::Clear()
 // 0x0043E754 (name is ours)
 void nn::pia::session::StationIdStatusTable::SetStatus(const nn::pia::StationId& stationId, bool isTwo)
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            node->m_Value.m_Status = isTwo ? 2 : 1;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            it->m_Status = isTwo ? 2 : 1;
             return;
         }
     }
@@ -143,9 +144,9 @@ void nn::pia::session::StationIdStatusTable::SetStatus(const nn::pia::StationId&
 // 0x0043E7C0 (name is ours)
 u8 nn::pia::session::StationIdStatusTable::GetUnknown0x1(const nn::pia::StationId& stationId)
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            return node->m_Value.m_Unknown0x1;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            return it->m_Unknown0x1;
         }
     }
     return 0;
@@ -154,33 +155,33 @@ u8 nn::pia::session::StationIdStatusTable::GetUnknown0x1(const nn::pia::StationI
 // 0x0043E820 (name is ours)
 void nn::pia::session::StationIdStatusTable::ClearUnknown0x1()
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        node->m_Value.m_Unknown0x1 = 0;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        it->m_Unknown0x1 = 0;
     }
 }
 
 // 0x0043E84C (name is ours)
 void nn::pia::session::StationIdStatusTable::ClearValid()
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        node->m_Value.m_IsValid = false;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        it->m_IsValid = false;
     }
 }
 
 // 0x0043E878 (name is ours)
 void nn::pia::session::StationIdStatusTable::ClearStatus()
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        node->m_Value.m_Status = 0;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        it->m_Status = 0;
     }
 }
 
 // 0x0043E8A4 (name is ours)
 void nn::pia::session::StationIdStatusTable::SetNotified(const nn::pia::StationId& stationId, bool isNotified)
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            node->m_Value.m_IsNotified = isNotified;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            it->m_IsNotified = isNotified;
         }
     }
 }
@@ -188,9 +189,9 @@ void nn::pia::session::StationIdStatusTable::SetNotified(const nn::pia::StationI
 // 0x0043E8F4 (name is ours)
 bool nn::pia::session::StationIdStatusTable::SetUnknown0x12(const nn::pia::StationId& stationId, bool value)
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            node->m_Value.m_Unknown0x12 = value;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            it->m_Unknown0x12 = value;
             return true;
         }
     }
@@ -205,8 +206,8 @@ void nn::pia::session::StationIdStatusTable::RemoveLostStations()
     bool isLocalLost = false;
     u32 lostNum = 0;
     StationId localStationId = pSession->m_LocalStationId;
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        Entry& entry = node->m_Value;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        Entry& entry = *it;
         bool isLost = false;
         transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(entry.m_StationId);
         if (!common::IsValidPointer(pStation) || pStation->m_State != transport::Station::STATION_STATE_CONNECTED) {
@@ -241,9 +242,9 @@ void nn::pia::session::StationIdStatusTable::RemoveLostStations()
 // 0x0043EAD8 (name is ours)
 bool nn::pia::session::StationIdStatusTable::SetUnknown0x13(const nn::pia::StationId& stationId, bool value)
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            node->m_Value.m_Unknown0x13 = value;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            it->m_Unknown0x13 = value;
             return true;
         }
     }
@@ -263,9 +264,9 @@ void nn::pia::session::StationIdStatusTable::NotifyStations()
     }
     StationId hostStationId = pSession->m_HostStationId;
     if (!IsNotified(hostStationId)) {
-        for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-            if (node->m_Value.m_StationId == hostStationId) {
-                if (node->m_Value.m_IsValid) {
+        for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+            if (it->m_StationId == hostStationId) {
+                if (it->m_IsValid) {
                     pSession->AddToStationIdList(hostStationId);
                     pSession->NotifyJoinEvent(hostStationId);
                     SetNotified(hostStationId, true);
@@ -274,11 +275,11 @@ void nn::pia::session::StationIdStatusTable::NotifyStations()
             }
         }
     }
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (!node->m_Value.m_IsNotified) {
-            pSession->AddToStationIdList(node->m_Value.m_StationId);
-            pSession->NotifyJoinEvent(node->m_Value.m_StationId);
-            node->m_Value.m_IsNotified = true;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (!it->m_IsNotified) {
+            pSession->AddToStationIdList(it->m_StationId);
+            pSession->NotifyJoinEvent(it->m_StationId);
+            it->m_IsNotified = true;
         }
     }
 }
@@ -286,25 +287,25 @@ void nn::pia::session::StationIdStatusTable::NotifyStations()
 // 0x0043EC94 (name is ours)
 void nn::pia::session::StationIdStatusTable::ClearUnknown0x12()
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        node->m_Value.m_Unknown0x12 = false;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        it->m_Unknown0x12 = false;
     }
 }
 
 // 0x0043ECC0 (name is ours)
 void nn::pia::session::StationIdStatusTable::ClearUnknown0x13()
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        node->m_Value.m_Unknown0x13 = false;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        it->m_Unknown0x13 = false;
     }
 }
 
 // 0x0043ECEC (name is ours)
 bool nn::pia::session::StationIdStatusTable::SetUnknown0x1(const nn::pia::StationId& stationId, bool isOne)
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            node->m_Value.m_Unknown0x1 = isOne ? 1 : 2;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            it->m_Unknown0x1 = isOne ? 1 : 2;
             return true;
         }
     }
@@ -312,7 +313,7 @@ bool nn::pia::session::StationIdStatusTable::SetUnknown0x1(const nn::pia::Statio
 }
 
 // 0x0043ED60
-nn::pia::session::StationIdStatusTable::StationIdStatusTable() : m_pBuffer(nullptr)
+nn::pia::session::StationIdStatusTable::StationIdStatusTable() : m_pBuffer(NULL)
 {
 }
 
@@ -320,21 +321,21 @@ nn::pia::session::StationIdStatusTable::StationIdStatusTable() : m_pBuffer(nullp
 // 0x0043EDB4 (deleting dtor)
 nn::pia::session::StationIdStatusTable::~StationIdStatusTable()
 {
-    if (m_pBuffer != nullptr) {
+    if (m_pBuffer != NULL) {
         m_List.Clear();
-        if (m_pBuffer != nullptr) {
+        if (m_pBuffer != NULL) {
             pead::FreeMemory(m_pBuffer);
         }
-        m_pBuffer = nullptr;
+        m_pBuffer = NULL;
     }
 }
 
 // 0x007339EC (name is ours)
 bool nn::pia::session::StationIdStatusTable::GetSessionId(const nn::pia::StationId& stationId, u32* pSessionId) const
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            *pSessionId = node->m_Value.m_SessionId;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            *pSessionId = it->m_SessionId;
             return true;
         }
     }
@@ -344,9 +345,9 @@ bool nn::pia::session::StationIdStatusTable::GetSessionId(const nn::pia::Station
 // 0x00733A54 (name is ours)
 bool nn::pia::session::StationIdStatusTable::GetUnknown0x10(const nn::pia::StationId& stationId, u8* pValue) const
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            *pValue = node->m_Value.m_Unknown0x10;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            *pValue = it->m_Unknown0x10;
             return true;
         }
     }
@@ -357,8 +358,8 @@ bool nn::pia::session::StationIdStatusTable::GetUnknown0x10(const nn::pia::Stati
 u16 nn::pia::session::StationIdStatusTable::GetStationNum(u32 sessionId) const
 {
     u16 num = 0;
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_SessionId == sessionId) {
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_SessionId == sessionId) {
             num++;
         }
     }
@@ -368,9 +369,9 @@ u16 nn::pia::session::StationIdStatusTable::GetStationNum(u32 sessionId) const
 // 0x00733AF8 (name is ours)
 bool nn::pia::session::StationIdStatusTable::GetStationIndex(const nn::pia::StationId& stationId, nn::pia::StationIndex* pStationIndex) const
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            *pStationIndex = node->m_Value.m_StationIndex;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            *pStationIndex = it->m_StationIndex;
             return true;
         }
     }
@@ -382,15 +383,15 @@ u8 nn::pia::session::StationIdStatusTable::GetSessionRank(u32 sessionId) const
 {
     u32 sessionIds[13];
     u8 num = 0;
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
         u8 i;
         for (i = 0; i < num; i++) {
-            if (sessionIds[i] == node->m_Value.m_SessionId) {
+            if (sessionIds[i] == it->m_SessionId) {
                 break;
             }
         }
         if (i >= num) {
-            sessionIds[num++] = node->m_Value.m_SessionId;
+            sessionIds[num++] = it->m_SessionId;
         }
     }
     u8 rank = 1;
@@ -406,15 +407,15 @@ u8 nn::pia::session::StationIdStatusTable::GetSessionRank(u32 sessionId) const
 u8 nn::pia::session::StationIdStatusTable::GetSessionIds(u32* pSessionIds) const
 {
     u8 num = 0;
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
         u8 i;
         for (i = 0; i < num; i++) {
-            if (pSessionIds[i] == node->m_Value.m_SessionId) {
+            if (pSessionIds[i] == it->m_SessionId) {
                 break;
             }
         }
         if (i >= num) {
-            pSessionIds[num++] = node->m_Value.m_SessionId;
+            pSessionIds[num++] = it->m_SessionId;
         }
     }
     return num;
@@ -423,9 +424,9 @@ u8 nn::pia::session::StationIdStatusTable::GetSessionIds(u32* pSessionIds) const
 // 0x00733C70 (name is ours)
 bool nn::pia::session::StationIdStatusTable::IsValid(const nn::pia::StationId& stationId) const
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            return node->m_Value.m_IsValid;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            return it->m_IsValid;
         }
     }
     return false;
@@ -434,9 +435,9 @@ bool nn::pia::session::StationIdStatusTable::IsValid(const nn::pia::StationId& s
 // 0x00733CD0 (name is ours)
 u8 nn::pia::session::StationIdStatusTable::GetStatus(const nn::pia::StationId& stationId) const
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            return node->m_Value.m_Status;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            return it->m_Status;
         }
     }
     return 0;
@@ -445,10 +446,10 @@ u8 nn::pia::session::StationIdStatusTable::GetStatus(const nn::pia::StationId& s
 // 0x00733D30 (name is ours)
 bool nn::pia::session::StationIdStatusTable::AreValid(const nn::pia::StationId* pStationIds, u32 num) const
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
         for (u32 i = 0; i < num; i++) {
-            if (node->m_Value.m_StationId == pStationIds[i]) {
-                if (!node->m_Value.m_IsValid) {
+            if (it->m_StationId == pStationIds[i]) {
+                if (!it->m_IsValid) {
                     return false;
                 }
                 break;
@@ -463,11 +464,11 @@ u8 nn::pia::session::StationIdStatusTable::CheckStatus(const nn::pia::StationId*
 {
     bool isListed = common::IsValidPointer(pStationIds) && num != 0;
     u8 result = 0;
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
         if (isListed) {
             u32 i;
             for (i = 0; i < num; i++) {
-                if (node->m_Value.m_StationId == pStationIds[i]) {
+                if (it->m_StationId == pStationIds[i]) {
                     break;
                 }
             }
@@ -475,10 +476,10 @@ u8 nn::pia::session::StationIdStatusTable::CheckStatus(const nn::pia::StationId*
                 continue;
             }
         }
-        if (node->m_Value.m_Status == 1) {
+        if (it->m_Status == 1) {
             return 2;
         }
-        if (node->m_Value.m_Status == 0) {
+        if (it->m_Status == 0) {
             result = 1;
         }
     }
@@ -488,9 +489,9 @@ u8 nn::pia::session::StationIdStatusTable::CheckStatus(const nn::pia::StationId*
 // 0x00733E80 (name is ours)
 bool nn::pia::session::StationIdStatusTable::IsNotified(const nn::pia::StationId& stationId) const
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            return node->m_Value.m_IsNotified;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            return it->m_IsNotified;
         }
     }
     return false;
@@ -499,9 +500,9 @@ bool nn::pia::session::StationIdStatusTable::IsNotified(const nn::pia::StationId
 // 0x00733EE0 (name is ours)
 bool nn::pia::session::StationIdStatusTable::GetUnknown0x12(const nn::pia::StationId& stationId) const
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            return node->m_Value.m_Unknown0x12;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            return it->m_Unknown0x12;
         }
     }
     return false;
@@ -510,9 +511,9 @@ bool nn::pia::session::StationIdStatusTable::GetUnknown0x12(const nn::pia::Stati
 // 0x00733F40 (name is ours)
 bool nn::pia::session::StationIdStatusTable::GetUnknown0x13(const nn::pia::StationId& stationId) const
 {
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == stationId) {
-            return node->m_Value.m_Unknown0x13;
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == stationId) {
+            return it->m_Unknown0x13;
         }
     }
     return false;
@@ -522,22 +523,22 @@ bool nn::pia::session::StationIdStatusTable::GetUnknown0x13(const nn::pia::Stati
 bool nn::pia::session::StationIdStatusTable::IsJointSessionStation(const nn::pia::transport::StationIdTable::Entry* pEntry) const
 {
     // (the special index 254, see StationId)
-    if (pEntry == nullptr || pEntry->m_StationIndex == 254) {
+    if (pEntry == NULL || pEntry->m_StationIndex == 254) {
         return false;
     }
     Session* pSession = Session::s_pInstance;
     if (!pSession->m_Unknown0xB1) {
         return false;
     }
-    for (Node* node = m_List.Begin(); node != m_List.End(); node = m_List.Advance(node)) {
-        if (node->m_Value.m_StationId == pEntry->m_StationId) {
+    for (Iterator it = m_List.Begin(); it != m_List.End(); ++it) {
+        if (it->m_StationId == pEntry->m_StationId) {
             JointSessionJob* pJob = pSession->m_pJointSessionJob;
-            if (pJob == nullptr) {
+            if (pJob == NULL) {
                 return false;
             }
             // while the joint session is made, only the stations of status 2
             if (pJob->m_Phase == 6 || pJob->m_Phase == 7 || pJob->m_Phase == 8) {
-                return node->m_Value.m_Status == 2;
+                return it->m_Status == 2;
             }
             return true;
         }

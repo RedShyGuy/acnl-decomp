@@ -1,5 +1,5 @@
 #include "nn/srv/detail/srv_Service.h"
-#include "nn/os/os_ThreadLocalRegion.h"
+#include "nn/os/os_IpcCommand.h"
 #include "nn/svc/svc_Api.h"
 
 #include <string.h>
@@ -15,7 +15,6 @@ const bit32 COMMAND_ENABLE_NOTIFICATION = 0x00020000;
 const bit32 COMMAND_GET_SERVICE_HANDLE = 0x00050100;
 const bit32 COMMAND_RECEIVE_NOTIFICATION = 0x000B0000;
 // translate descriptor (3dbrew "IPC"): the kernel adds the process id
-const bit32 IPC_PROCESS_ID = 0x20;
 } // namespace
 
 // 0x0097F08C
@@ -26,7 +25,7 @@ nn::Result nn::srv::detail::Service::RegisterClient()
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_REGISTER_CLIENT;
-    command[1] = IPC_PROCESS_ID;
+    nn::os::detail::SetIpcProcessId(&command[1]);
     nn::Result result = nn::svc::SendSyncRequest(s_Session);
     if (result.IsFailure()) {
         return result;

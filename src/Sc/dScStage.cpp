@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 #include "ftr/dFtrApi.h"
 #include "Player/dPlayerApi.h"
 

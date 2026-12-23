@@ -20,11 +20,15 @@ public:
     typedef void (*ProtoReturnFunction)(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext);
 
     // id: the protocol id (0: the responder, not registered)
-    explicit DECOMP_NOINLINE MessagingProtocolClient(unsigned short id); // 0x003B11F8
-    virtual ~MessagingProtocolClient(); // 0x003B12F0 slot 0x00
+    explicit MessagingProtocolClient(unsigned short id); // 0x003B11F8
+    // 0x003B12F0 slot 0x00
     // 0x003B12E0 slot 0x04 (deleting dtor)
+    virtual ~MessagingProtocolClient()
+    {
+        // nothing to do
+    }
     virtual void ExtractCallSpecificResults(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext); // 0x003B1174 slot 0x50
-    virtual nn::nex::ClientProtocol* CreateResponder() const; // 0x0072D25C slot 0x54
+    virtual nn::nex::ClientProtocol* CreateResponder() const { return new MessagingProtocolClient(0); } // 0x0072D25C slot 0x54
 
     // the extraction of the results of the methods (by the method id - 1; set by the calls)
     static ProtoReturnFunction s_ProtoReturnFunctions[METHOD_COUNT];

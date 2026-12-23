@@ -1,4 +1,4 @@
-#include <cfloat>
+#include <float.h>
 
 #include "Bs/dBsCharRoomViewMgr.h"
 #include "Other/dHeapInit.h"
@@ -117,7 +117,7 @@ BsCharRoomViewMgr::~BsCharRoomViewMgr()
 }
 
 // (inline)
-DECOMP_ALWAYS_INLINE void BsCharRoomViewMgr::SetFixedCoverings()
+inline void BsCharRoomViewMgr::SetFixedCoverings()
 {
     if (stage::IsKind(stage::KIND_ISLAND_HUT, stage::GetCurrent())) {
         const s32 tour = netgame::Func6C4DD0(TourData::s_pInstance->m_Tour);

@@ -236,7 +236,7 @@ void nn::snd::CTR::VoiceImpl::SetSampleRate(int sampleRate)
 // 0x00466ACC | nintendogs:bytes [confirmed by fefates, mk7dlp] [tier A]
 void nn::snd::CTR::VoiceImpl::SendWaveBuffer()
 {
-    m_Lock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(m_Lock);
     if (m_BufferListFlags != 0) {
         // the list changed: send it again from the playing buffer
         g_Dspsnd.ResetChannelNextBuffer(m_Id);
@@ -296,7 +296,6 @@ void nn::snd::CTR::VoiceImpl::SendWaveBuffer()
         m_SentBufferCount++;
         buffer = buffer->m_Next;
     }
-    m_Lock.Exit();
 }
 
 // 0x00466CD4 | nintendogs:bytes [confirmed by fefates, mk7dlp] [tier A]
@@ -320,7 +319,7 @@ void nn::snd::CTR::VoiceImpl::AppendWaveBuffer(WaveBuffer* buffer)
     }
     buffer->m_Next = NULL;
     buffer->m_Status = WaveBuffer::STATUS_WAIT;
-    m_Lock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(m_Lock);
     if (m_WaveBuffers == NULL) {
         m_WaveBuffers = buffer;
     } else {
@@ -336,13 +335,12 @@ void nn::snd::CTR::VoiceImpl::AppendWaveBuffer(WaveBuffer* buffer)
     }
     buffer->m_BufferId = m_NextBufferId;
     m_NextBufferId++;
-    m_Lock.Exit();
 }
 
 // 0x00466DBC | fefates:bytes [tier B]
 void nn::snd::CTR::VoiceImpl::UpdateWaveBuffer(WaveBuffer* buffer)
 {
-    m_Lock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(m_Lock);
     for (WaveBuffer* b = m_WaveBuffers; b != NULL; b = b->m_Next) {
         if (b == buffer) {
             if (buffer->m_Status != WaveBuffer::STATUS_DONE) {
@@ -351,22 +349,22 @@ void nn::snd::CTR::VoiceImpl::UpdateWaveBuffer(WaveBuffer* buffer)
             break;
         }
     }
-    m_Lock.Exit();
 }
 
 // 0x00466E1C | nintendogs:bytes [confirmed by fefates] [tier A]
 void nn::snd::CTR::VoiceImpl::ReleaseWaveBuffer()
 {
-    m_Lock.Enter();
-    for (WaveBuffer* buffer = m_WaveBuffers; buffer != NULL;) {
-        WaveBuffer* next = buffer->m_Next;
-        buffer->m_Status = WaveBuffer::STATUS_DONE;
-        buffer = next;
+    {
+        nn::os::CriticalSection::ScopedLock lock(m_Lock);
+        for (WaveBuffer* buffer = m_WaveBuffers; buffer != NULL;) {
+            WaveBuffer* next = buffer->m_Next;
+            buffer->m_Status = WaveBuffer::STATUS_DONE;
+            buffer = next;
+        }
+        m_WaveBuffers = NULL;
+        m_SentBufferCount = 0;
+        m_NextSlot = 0;
     }
-    m_WaveBuffers = NULL;
-    m_SentBufferCount = 0;
-    m_NextSlot = 0;
-    m_Lock.Exit();
     // the status of the DSP is old now
     m_DirtyFlags |= DIRTY_SYNC_COUNT;
     m_SyncCount++;
@@ -423,7 +421,7 @@ void nn::snd::CTR::VoiceImpl::Start()
 // 0x00466F84 | nintendogs:bytes [confirmed by fefates] [tier A]
 void nn::snd::CTR::VoiceImpl::SetPitch(float pitch)
 {
-    m_Pitch = (pitch < 0.0f) ? 0.0f : pitch;
+    m_Pitch = (pitch >= 0.0f) ? pitch : 0.0f;
     m_DirtyFlags |= DIRTY_RATE;
 }
 
@@ -458,6 +456,12 @@ nn::snd::CTR::VoiceImpl::VoiceImpl(int id) : m_Id(id)
     m_Lock.Initialize();
     m_SyncCount = 1;
     m_DirtyFlags |= DIRTY_SYNC_COUNT;
+}
+
+// 0x007370F4 (name is ours)
+u32 nn::snd::CTR::VoiceImpl::GetPlayPosition() const
+{
+    return m_PlayPosition;
 }
 
 } // namespace CTR

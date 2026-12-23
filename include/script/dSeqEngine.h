@@ -36,13 +36,13 @@ public:
         explicit InsertFrame(MsgEngine* pEngine) : pEngine(pEngine), isTag2(0), isTag3(0), color(COLOR_NONE) {}
 
         // the tags after the word (pushed before the word, so they run after it)
-        DECOMP_NOINLINE void PushClose(); // 0x005FDE44
+        void PushClose(); // 0x005FDE44
         // the tags before the word; the frame is reset
-        DECOMP_NOINLINE void PushOpen(); // 0x005FDEA4
+        void PushOpen(); // 0x005FDEA4
         // a word with the frame; the words of the attributes 1, 2 and 8 are remembered
-        DECOMP_NOINLINE void InsertWord(const IWord* word, const Tag* tag); // 0x005FDF88
+        void InsertWord(const IWord* word, const Tag* tag); // 0x005FDF88
         // as InsertWord, with the words of the attributes 4, 5 and 6 too
-        DECOMP_NOINLINE void InsertWordEx(const IWord* word, const Tag* tag); // 0x005FE03C
+        void InsertWordEx(const IWord* word, const Tag* tag); // 0x005FE03C
 
         static const u16 COLOR_NONE = 7;
 

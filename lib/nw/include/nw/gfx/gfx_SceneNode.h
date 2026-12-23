@@ -20,7 +20,7 @@ class SceneNode;
 namespace ut {
 // (out of line in the original, see gfx_SceneTraverser.cpp)
 template <>
-DECOMP_NOINLINE bool MoveArray<gfx::SceneNode*>::push_back(gfx::SceneNode* const& value);
+bool MoveArray<gfx::SceneNode*>::push_back(gfx::SceneNode* const& value);
 } // namespace ut
 } // namespace nw
 
@@ -60,16 +60,16 @@ public:
     public:
         // (inline)
         ChildList() {}
-        ChildList(void* pBuffer, s32 capacity, os::IAllocator* pAllocator = nullptr)
-            : m_pOwner(nullptr), m_Children(pBuffer, capacity, pAllocator)
+        ChildList(void* pBuffer, s32 capacity, os::IAllocator* pAllocator = NULL)
+            : m_pOwner(NULL), m_Children(pBuffer, capacity, pAllocator)
         {
         }
-        explicit ChildList(os::IAllocator* pAllocator) : m_pOwner(nullptr), m_Children(pAllocator) {}
+        explicit ChildList(os::IAllocator* pAllocator) : m_pOwner(NULL), m_Children(pAllocator) {}
         ~ChildList()
         {
             for (int i = 0; i < m_Children.size(); ++i) {
-                if (m_Children[i] != nullptr) {
-                    m_Children[i]->m_pParent = nullptr;
+                if (m_Children[i] != NULL) {
+                    m_Children[i]->m_pParent = NULL;
                 }
             }
         }
@@ -106,7 +106,7 @@ public:
 
     // (inline)
     SceneNode(os::IAllocator* pAllocator, res::ResSceneObject resObject, const Description& description)
-        : SceneObject(pAllocator, resObject), m_pParent(nullptr), m_IsBranchVisible(true), m_pCallbacks(nullptr),
+        : SceneObject(pAllocator, resObject), m_pParent(NULL), m_IsBranchVisible(true), m_pCallbacks(NULL),
           m_TraversalResults(TRAVERSAL_VISIBLE | TRAVERSAL_DIRTY), m_Description(description)
     {
         if (resObject.IsValid()) {
@@ -121,21 +121,21 @@ public:
     // the world matrix of the nearest node that has one (the identity)
     virtual const nn::math::MTX34& TrackbackWorldMatrix() const // 0x0073C998 slot 0x14 | nintendogs:bytes
     {
-        if (m_pParent != nullptr) {
+        if (m_pParent != NULL) {
             return m_pParent->TrackbackWorldMatrix();
         }
         return nn::math::MTX34::Identity();
     }
     virtual const CalculatedTransform& TrackbackWorldTransform() const // 0x0073CA54 slot 0x18 | nintendogs:bytes-fuzzy
     {
-        if (m_pParent != nullptr) {
+        if (m_pParent != NULL) {
             return m_pParent->TrackbackWorldTransform();
         }
         return CalculatedTransform::Identity();
     }
     virtual const CalculatedTransform& TrackbackLocalTransform() const // 0x0073C9C4 slot 0x1C | nintendogs:bytes-fuzzy
     {
-        if (m_pParent != nullptr) {
+        if (m_pParent != NULL) {
             return m_pParent->TrackbackLocalTransform();
         }
         return CalculatedTransform::Identity();
@@ -174,9 +174,9 @@ public:
     u32 CreateCallbacks(os::IAllocator* pAllocator);
     u32 CreateAnimBinding(os::IAllocator* pAllocator);
     // whether pNode is above this node
-    DECOMP_EMIT_COPY bool IsCircularReference(const SceneNode* pNode) const // 0x0073C978 | nintendogs:bytes [tier A]
+    bool IsCircularReference(const SceneNode* pNode) const // 0x0073C978 | nintendogs:bytes [tier A]
     {
-        if (m_pParent == nullptr) {
+        if (m_pParent == NULL) {
             return false;
         }
         if (m_pParent == pNode) {
@@ -206,8 +206,8 @@ ASSERT_SIZE(SceneNode, 0x4C);
 template <typename T>
 T* DynamicCast(SceneNode* pNode)
 {
-    if (pNode == nullptr) {
-        return nullptr;
+    if (pNode == NULL) {
+        return NULL;
     }
     const TypeInfo* pTypeInfo = pNode->GetRuntimeTypeInfo();
     do {
@@ -215,8 +215,8 @@ T* DynamicCast(SceneNode* pNode)
             return static_cast<T*>(pNode);
         }
         pTypeInfo = pTypeInfo->pParent;
-    } while (pTypeInfo != nullptr);
-    return nullptr;
+    } while (pTypeInfo != NULL);
+    return NULL;
 }
 } // namespace gfx
 } // namespace nw

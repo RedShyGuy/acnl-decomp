@@ -1,7 +1,7 @@
 #include "netgame/dNetGameMgr.h"
 
 #include "sead/seadHeap.h"
-#include <cstring>
+#include <string.h>
 
 namespace netgame {
 // 0x00624714 (name is ours)

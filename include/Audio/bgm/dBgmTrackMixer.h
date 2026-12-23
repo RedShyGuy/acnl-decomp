@@ -18,7 +18,7 @@ public:
     };
     // the mixes (indices of s_Mixes) the code uses, named after their users (names are ours; UNKNOWN: the purpose is
     // not known yet, the comment lists the users)
-    enum MixId : u8
+    enum MixId
     {
         MIX_MUTE = 2,
         MIX_UNKNOWN_8 = 8,    // the stage music of demos and ceremonies (Award, Barcarolle, CafeStaff, ComeHomeDemo,
@@ -66,8 +66,8 @@ public:
     TrackMixer(); // 0x0058D410
 
     // switches the mix on (unless it was skipped)
-    DECOMP_NOINLINE void AddMix(u8 index); // 0x0058CFFC
-    DECOMP_NOINLINE void RemoveMix(u8 index); // 0x0058D0D8
+    void AddMix(u8 index); // 0x0058CFFC
+    void RemoveMix(u8 index); // 0x0058D0D8
     // the next AddMix of the index does nothing
     void SkipMix(u8 index); // 0x0058CFB4
     // AddMix(MIX_MUTE)
@@ -83,7 +83,7 @@ public:
     void Reset(); // 0x0058D370
     void UpdateVolumes(); // 0x0058D218
     void Update(); // 0x0058D3F4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsMixActive(u8 index) const // 0x007540A4
+    bool IsMixActive(u8 index) const // 0x007540A4
     {
         return (m_ActiveMixes & (1ull << index)) != 0;
     }
@@ -116,7 +116,7 @@ struct BgmWeather
     u8 state;    // 0x2
 };
 
-DECOMP_NOINLINE TrackMixer* GetTrackMixer(); // 0x00584C1C
+TrackMixer* GetTrackMixer(); // 0x00584C1C
 // AddMix(21) / RemoveMix(21) on the mixer
 void AddMix21(); // 0x0058CFE8
 void RemoveMix21(); // 0x0058D0C4

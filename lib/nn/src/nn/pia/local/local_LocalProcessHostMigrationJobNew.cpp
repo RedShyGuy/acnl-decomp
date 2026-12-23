@@ -58,7 +58,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalProcessHostMigrationJobNew::
     StationIndex hostStationIndex = session::Mesh::s_pInstance->m_HostStationIndex;
     if (hostStationIndex > STATION_INDEX_MAX || session::Mesh::s_pInstance->m_LocalStationIndex > STATION_INDEX_MAX ||
         session::Mesh::s_pInstance->m_LocalStationIndex == hostStationIndex) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
+        SetStep(&LocalProcessHostMigrationJobNew::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
 
@@ -68,7 +68,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalProcessHostMigrationJobNew::
         address.SetExtensionId(m_OldHostTransportId);
         transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(address);
         u8 next;
-        if (pStation == nullptr || pStation->m_StationIndex == hostStationIndex) {
+        if (pStation == NULL || pStation->m_StationIndex == hostStationIndex) {
             next = LocalNetwork::s_pInstance->m_pMigrationManager->GetNextHostCandidateTransportId();
         } else {
             // the station of the old host id is not the host of the mesh: it is the new host
@@ -78,15 +78,15 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalProcessHostMigrationJobNew::
         m_NewHostTransportId = next;
     }
     if (m_NewHostTransportId == TRANSPORT_ID_INVALID) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
+        SetStep(&LocalProcessHostMigrationJobNew::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
 
     common::StationAddress address;
     address.SetExtensionId(m_NewHostTransportId);
     transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(address);
-    if (pStation == nullptr) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
+    if (pStation == NULL) {
+        SetStep(&LocalProcessHostMigrationJobNew::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     m_NewHostStationIndex = pStation->m_StationIndex;
@@ -98,7 +98,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalProcessHostMigrationJobNew::
     } else if (next == 2) {
         SetStep(&LocalProcessHostMigrationJobNew::WaitLocalHostMigrationClient, "LocalProcessHostMigrationJobNew::WaitLocalHostMigrationClient");
     } else {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
+        SetStep(&LocalProcessHostMigrationJobNew::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
     }
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
@@ -108,13 +108,13 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalProcessHostMigrationJobNew::
 {
     transport::Station* pOldHost = transport::StationManager::s_pInstance->GetStation(m_OldHostStationIndex);
     transport::Station* pNewHost = transport::StationManager::s_pInstance->GetStation(m_NewHostStationIndex);
-    if (pNewHost == nullptr) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
+    if (pNewHost == NULL) {
+        SetStep(&LocalProcessHostMigrationJobNew::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
 
     u8 hostTransportId = GetNetworkManager()->m_HostTransportId;
-    if (pOldHost != nullptr) {
+    if (pOldHost != NULL) {
         m_OldHostTransportId = pOldHost->m_StationAddress.GetExtensionId();
         if (m_OldHostTransportId == hostTransportId || hostTransportId == TRANSPORT_ID_INVALID) {
             m_NewHostTransportId = pNewHost->m_StationAddress.GetExtensionId();
@@ -122,7 +122,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalProcessHostMigrationJobNew::
             // the network has the new host already
             m_NewHostTransportId = hostTransportId;
         } else {
-            SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
+            SetStep(&LocalProcessHostMigrationJobNew::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
             return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
         }
     } else {
@@ -130,11 +130,11 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalProcessHostMigrationJobNew::
         m_NewHostTransportId = pNewHost->m_StationAddress.GetExtensionId();
     }
     if (m_NewHostTransportId == TRANSPORT_ID_INVALID) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
+        SetStep(&LocalProcessHostMigrationJobNew::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     if (!CleanupOldHostInfoCommonProc()) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
+        SetStep(&LocalProcessHostMigrationJobNew::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
 
@@ -145,7 +145,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalProcessHostMigrationJobNew::
     } else if (next == 2) {
         SetStep(&LocalProcessHostMigrationJobNew::WaitLocalHostMigrationClient, "LocalProcessHostMigrationJobNew::WaitLocalHostMigrationClient");
     } else {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
+        SetStep(&LocalProcessHostMigrationJobNew::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
     }
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
@@ -161,11 +161,11 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalProcessHostMigrationJobNew::
 {
     u8 localTransportId = GetNetworkManager()->m_LocalTransportId;
     if (localTransportId != TRANSPORT_ID_INVALID && localTransportId != m_NewHostTransportId) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
+        SetStep(&LocalProcessHostMigrationJobNew::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     if (!PrepareForBecomingHostCommonProc()) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
+        SetStep(&LocalProcessHostMigrationJobNew::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     UpdateHostStationIndexByLocalStationIndex();
@@ -178,7 +178,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalProcessHostMigrationJobNew::
 {
     u8 hostTransportId = GetNetworkManager()->m_HostTransportId;
     if (m_NewHostTransportId == hostTransportId && !LocalNetwork::s_pInstance->IsDuringHostMigration()) {
-        SetStep(&ProcessHostMigrationJob::WaitNewHostGreeting, "LocalProcessHostMigrationJobNew::WaitNewHostGreeting");
+        SetStep(&LocalProcessHostMigrationJobNew::WaitNewHostGreeting, "LocalProcessHostMigrationJobNew::WaitNewHostGreeting");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     // the network still has the old host (or none) or the new one
@@ -187,7 +187,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalProcessHostMigrationJobNew::
         IsDispatchTimeBefore(m_Deadline) && !IsMigrationFailed()) {
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
-    SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
+    SetStep(&LocalProcessHostMigrationJobNew::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
@@ -196,16 +196,16 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalProcessHostMigrationJobNew::
 {
     if (!LocalNetwork::s_pInstance->IsHost() || LocalNetwork::s_pInstance->IsDuringHostMigration()) {
         if (!IsDispatchTimeBefore(m_Deadline) || IsMigrationFailed()) {
-            SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
+            SetStep(&LocalProcessHostMigrationJobNew::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
             return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
         }
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
     if (GetNetworkManager()->m_LocalTransportId != m_NewHostTransportId) {
-        SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
+        SetStep(&LocalProcessHostMigrationJobNew::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
-    SetStep(&ProcessHostMigrationJob::SendGreetingMessage, "LocalProcessHostMigrationJobNew::SendGreetingMessage");
+    SetStep(&LocalProcessHostMigrationJobNew::SendGreetingMessage, "LocalProcessHostMigrationJobNew::SendGreetingMessage");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
@@ -218,12 +218,6 @@ nn::pia::local::LocalProcessHostMigrationJobNew::LocalProcessHostMigrationJobNew
 // 0x00442AEC
 // 0x0042553C (deleting dtor)
 nn::pia::local::LocalProcessHostMigrationJobNew::~LocalProcessHostMigrationJobNew()
-{
-    // empty (in the original too)
-}
-
-// 0x007317F4
-void nn::pia::local::LocalProcessHostMigrationJobNew::Trace(u64) const
 {
     // empty (in the original too)
 }

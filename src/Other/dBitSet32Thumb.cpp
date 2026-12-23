@@ -1,6 +1,5 @@
 // A set of 32 bits with a random pick (BitSet32; names are ours). The Thumb part (built with -mthumb -mfloat-
 // abi=softfp, see CMakeLists.txt).
-asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 
 #include "Bs/dBsNpcMgrExtern.h"
 #include "Other/dAddressBook.h"

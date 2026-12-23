@@ -19,7 +19,7 @@ class BsMenuRentalHaniwa : public ::MenuBase, public ::state::Mode<BsMenuRentalH
 {
 public:
     // the tools of m_ToolsInBox
-    enum Tool : u16
+    enum Tool
     {
         TOOL_WET_SUIT = 1 << 0,  // SvFgName::NAME_RENTAL_WET_SUIT
         TOOL_AXE = 1 << 1,       // SvFgName::NAME_RENTAL_AXE
@@ -33,17 +33,17 @@ public:
     BsMenuRentalHaniwa(); // 0x002DE0C8 (name after the RTTI)
     // 0x002DE168 (deleting dtor)
     virtual ~BsMenuRentalHaniwa(); // 0x002DE178 slot 0x00
-    oml::framework::Result Initialize() override; // 0x002DDA4C slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002DDF1C slot 0x18
-    oml::framework::Result Calc() override; // 0x002DDD94 slot 0x24
-    oml::framework::Result Draw() override; // 0x002DDA10 slot 0x30
+    oml::framework::Result Initialize(); // 0x002DDA4C slot 0x0C
+    oml::framework::Result Finalize(); // 0x002DDF1C slot 0x18
+    oml::framework::Result Calc(); // 0x002DDD94 slot 0x24
+    oml::framework::Result Draw(); // 0x002DDA10 slot 0x30
 
     // the menu that is open (for OnDragStart)
     static BsMenuRentalHaniwa* s_pInstance; // 0x0095102C
 
 private:
     // (inline copy) the item of a node index (the box or the pockets; the empty item for the others)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const SvFgName* GetItem(s32 index) // 0x007211CC
+    const SvFgName* GetItem(s32 index) // 0x007211CC
     {
         if (m_Stock.IsIconIndex(index)) {
             return m_Stock.GetItem(index);

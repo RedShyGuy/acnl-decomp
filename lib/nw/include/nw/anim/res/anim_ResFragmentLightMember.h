@@ -11,7 +11,7 @@ class ResFragmentLightMember : public ResAnimGroupMember
 {
 public:
     // (inline)
-    explicit ResFragmentLightMember(const void* pData = nullptr) : ResAnimGroupMember(pData) {}
+    explicit ResFragmentLightMember(const void* pData = NULL) : ResAnimGroupMember(pData) {}
 
     // the value of the field of the member written to the target object
     void SetValue(void* pTarget, const void* pValue) const; // 0x00744780 | nintendogs:callseq [tier A]

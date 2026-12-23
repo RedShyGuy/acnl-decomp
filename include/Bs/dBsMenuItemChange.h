@@ -23,7 +23,7 @@ class BsMenuItemChange : public ::MenuBase, public ::script::ITalkRecept, public
 {
 public:
     // the actions of the choices (the data of the choices; index into s_Actions)
-    enum Action : u8
+    enum Action
     {
         ACTION_SWAP = 0,      // "Swap": the old item is put down
         ACTION_PLANT = 1,
@@ -38,11 +38,11 @@ public:
 
     BsMenuItemChange(); // 0x002AFEF4 (name after the RTTI)
     // 0x002B002C (deleting dtor)
-    ~BsMenuItemChange() override; // 0x002B003C slot 0x00
-    oml::framework::Result Initialize() override; // 0x002AF794 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002AFC70 slot 0x18
-    oml::framework::Result Calc() override; // 0x002AFA78 slot 0x24
-    oml::framework::Result Draw() override; // 0x002AF758 slot 0x30
+    ~BsMenuItemChange(); // 0x002B003C slot 0x00
+    oml::framework::Result Initialize(); // 0x002AF794 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002AFC70 slot 0x18
+    oml::framework::Result Calc(); // 0x002AFA78 slot 0x24
+    oml::framework::Result Draw(); // 0x002AF758 slot 0x30
 
 private:
     // the new item takes the chosen slot (BsMenuMgr::s_Result 1)

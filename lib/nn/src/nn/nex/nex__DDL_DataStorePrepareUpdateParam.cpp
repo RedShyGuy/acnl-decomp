@@ -3,13 +3,6 @@
 
 namespace nn {
 namespace nex {
-// 0x003CADB8 slot 0x00
-// 0x003CAD68 (deleting dtor)
-nn::nex::_DDL_DataStorePrepareUpdateParam::~_DDL_DataStorePrepareUpdateParam()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 // 0x003CAC3C
 void nn::nex::_DDL_DataStorePrepareUpdateParam::Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStorePrepareUpdateParam& data)
 {

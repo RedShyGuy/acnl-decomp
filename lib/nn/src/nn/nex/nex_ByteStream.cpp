@@ -47,7 +47,7 @@ bool nn::nex::ByteStream::SetLength(unsigned int length)
 nn::nex::ByteStream::~ByteStream()
 {
     m_pBuffer->ReleaseRef();
-    m_pBuffer = nullptr;
+    m_pBuffer = NULL;
 }
 
 // 0x00354E58 | mk7dlp:bytes [tier A]

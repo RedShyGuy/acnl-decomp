@@ -47,7 +47,7 @@ inline void WaitCondition(Condition& condition, CriticalSection& lock)
 void nn::nex::TransportBufferMultiThread::SetPriority(int priority)
 {
     for (int i = 0; i < SLOT_COUNT; i++) {
-        if (m_pReceiveThreads[i] != nullptr) {
+        if (m_pReceiveThreads[i] != NULL) {
             SetThreadPriority(m_pReceiveThreads[i], priority);
         }
     }
@@ -58,36 +58,36 @@ void nn::nex::TransportBufferMultiThread::SetPriority(int priority)
 void nn::nex::TransportBufferMultiThread::EraseSocketPort(unsigned short port)
 {
     ScopedCS lock(m_Lock);
-    SocketEntry* pEntry = m_Entries.m_pBegin;
-    while (pEntry != m_Entries.m_pEnd && pEntry->m_Port != port) {
+    SocketEntry* pEntry = m_Entries.begin();
+    while (pEntry != m_Entries.end() && pEntry->m_Port != port) {
         pEntry++;
     }
-    if (pEntry == m_Entries.m_pEnd) {
+    if (pEntry == m_Entries.end()) {
         return;
     }
     int slot = pEntry->m_Slot;
     m_IsSlotErasing[slot] = true;
     m_ErasingPort = port;
     QueuingSocket* pSocket = pEntry->m_pSocket;
-    if (pSocket->m_State != Socket::STATE_CLOSED && pSocket->m_IsAvailable && pSocket->m_pSocket != nullptr) {
+    if (pSocket->m_State != Socket::STATE_CLOSED && pSocket->m_IsAvailable && pSocket->m_pSocket != NULL) {
         pSocket->m_pSocket->Shutdown();
     }
-    if (m_Entries.m_pBegin != m_Entries.m_pEnd) {
+    if (m_Entries.begin() != m_Entries.end()) {
         m_Entries.erase(pEntry);
     }
     m_IsSlotUsed[slot] = false;
     m_IsChanging = true;
     m_pSlotLocks[slot]->Enter();
     m_Slots[slot].m_Port = 0;
-    m_Slots[slot].m_pSocket = nullptr;
+    m_Slots[slot].m_pSocket = NULL;
     m_IsSlotErasing[slot] = false;
     m_pSlotLocks[slot]->Leave();
     m_SendLock.Enter();
-    std::pair<u16, QueuingSocket*>* pSend = m_SendSockets.m_pBegin;
-    while (pSend != m_SendSockets.m_pEnd && pSend->first != port) {
+    std::pair<u16, QueuingSocket*>* pSend = m_SendSockets.begin();
+    while (pSend != m_SendSockets.end() && pSend->first != port) {
         pSend++;
     }
-    if (m_SendSockets.m_pBegin != m_SendSockets.m_pEnd) {
+    if (m_SendSockets.begin() != m_SendSockets.end()) {
         m_SendSockets.erase(pSend);
     }
     m_ErasingPort = -1;
@@ -105,7 +105,7 @@ bool nn::nex::TransportBufferMultiThread::InsertSocketPort(unsigned short port, 
     } else if (slot == -1) {
         return false;
     }
-    if (m_pReceiveThreads[slot] == nullptr) {
+    if (m_pReceiveThreads[slot] == NULL) {
         m_pReceiveThreads[slot] = new ObjectThread<TransportBufferMultiThread, int>(String(L"Transport Buffer Thread (recv)"));
         m_pReceiveThreads[slot]->m_Priority = g_TransportBufferThreadPriority;
         if (g_TransportBufferThreadCoreNo != ObjectThreadRoot::CORE_NO_DEFAULT) {
@@ -142,7 +142,7 @@ void nn::nex::TransportBufferMultiThread::RunReceive(int slot)
         bool isReceived = false;
         if (!m_IsSlotErasing[slot]) {
             m_pSlotLocks[slot]->Enter();
-            if (m_Slots[slot].m_pSocket != nullptr) {
+            if (m_Slots[slot].m_pSocket != NULL) {
                 isReceived = static_cast<QueuingSocketTransportBuffer*>(m_Slots[slot].m_pSocket)->ReceiveBuffers(false);
             }
             m_pSlotLocks[slot]->Leave();
@@ -162,8 +162,8 @@ void nn::nex::TransportBufferMultiThread::RunSend(int unused)
     while (!m_IsStopRequested) {
         bool isSent = false;
         m_SendLock.Enter();
-        for (std::pair<u16, QueuingSocket*>* p = m_SendSockets.m_pBegin; p != m_SendSockets.m_pEnd; p++) {
-            if (p->second != nullptr && m_ErasingPort != p->first) {
+        for (std::pair<u16, QueuingSocket*>* p = m_SendSockets.begin(); p != m_SendSockets.end(); p++) {
+            if (p->second != NULL && m_ErasingPort != p->first) {
                 if (static_cast<QueuingSocketTransportBuffer*>(p->second)->SendBuffers()) {
                     isSent = true;
                 }
@@ -191,7 +191,7 @@ void nn::nex::TransportBufferMultiThread::Stop()
     m_IsStopRequested = true;
     u16 ports[SLOT_COUNT];
     for (int i = 0; i < count; i++) {
-        ports[i] = m_Entries.m_pBegin[i].m_Port;
+        ports[i] = m_Entries[i].m_Port;
     }
     for (int i = 0; i < count; i++) {
         EraseSocketPort(ports[i]);
@@ -201,7 +201,7 @@ void nn::nex::TransportBufferMultiThread::Stop()
         m_pSendThread->Wait(static_cast<unsigned int>(-1));
     }
     for (int i = 0; i < SLOT_COUNT; i++) {
-        if (m_pReceiveThreads[i] != nullptr && m_pReceiveThreads[i]->m_IsLaunched) {
+        if (m_pReceiveThreads[i] != NULL && m_pReceiveThreads[i]->m_IsLaunched) {
             m_pReceiveThreads[i]->Wait(static_cast<unsigned int>(-1));
         }
     }
@@ -222,12 +222,12 @@ nn::nex::TransportBufferMultiThread::TransportBufferMultiThread()
     m_Entries.reserve(RESERVED_SOCKET_COUNT);
     m_SendSockets.reserve(RESERVED_SOCKET_COUNT);
     for (int i = 0; i < SLOT_COUNT; i++) {
-        m_pReceiveThreads[i] = nullptr;
+        m_pReceiveThreads[i] = NULL;
         m_pSlotLocks[i] = new ForcedCriticalSection(SLOT_LOCK_LEVEL);
         m_IsSlotUsed[i] = false;
         m_IsSlotErasing[i] = false;
         m_Slots[i].m_Port = 0;
-        m_Slots[i].m_pSocket = nullptr;
+        m_Slots[i].m_pSocket = NULL;
     }
     m_pSendThread = new ObjectThread<TransportBufferMultiThread, int>(String(L"Transport Buffer Thread (send)"));
     m_pSendThread->m_Priority = g_TransportBufferThreadSendPriority;
@@ -242,22 +242,16 @@ nn::nex::TransportBufferMultiThread::~TransportBufferMultiThread()
 {
     Stop();
     for (int i = 0; i < SLOT_COUNT; i++) {
-        if (m_pReceiveThreads[i] != nullptr) {
+        if (m_pReceiveThreads[i] != NULL) {
             delete m_pReceiveThreads[i];
         }
-        if (m_pSlotLocks[i] != nullptr) {
+        if (m_pSlotLocks[i] != NULL) {
             delete m_pSlotLocks[i];
         }
     }
-    if (m_pSendThread != nullptr) {
+    if (m_pSendThread != NULL) {
         delete m_pSendThread;
     }
-}
-
-// 0x0072DDDC slot 0x1C
-int nn::nex::TransportBufferMultiThread::GetPriority()
-{
-    return m_pSendThread->m_Priority;
 }
 
 // 0x007D456C

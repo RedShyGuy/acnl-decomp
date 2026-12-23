@@ -23,9 +23,9 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchBrowseMatchmakeJob::Bro
     }
     nn::Result result = m_pSession->BrowseAsync(&m_CallContext);
     if (result.IsFailure()) {
-        if (m_pCallContext != nullptr) {
+        if (m_pCallContext != NULL) {
             m_pCallContext->SignalFailure(result);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
         }
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
@@ -43,11 +43,11 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchBrowseMatchmakeJob::Wai
     if (m_pSession->IsBrowseCompleted()) {
         if (m_CallContext.m_State == common::CallContext::STATE_CALL_FAILURE) {
             m_pCallContext->SignalFailure(m_CallContext.m_Result);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
             return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
         }
         if (m_CallContext.m_State == common::CallContext::STATE_CALL_SUCCESS) {
-            SetStep(&BrowseMatchmakeJob::CompleteProcess, "session::BrowseMatchmakeJob::CompleteProcess");
+            SetStep(&session::BrowseMatchmakeJob::CompleteProcess, "session::BrowseMatchmakeJob::CompleteProcess");
             return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
         }
     }
@@ -69,12 +69,6 @@ nn::pia::local::LocalMatchBrowseMatchmakeJob::LocalMatchBrowseMatchmakeJob() : m
 // 0x004232D4
 // 0x004232B0 (deleting dtor)
 nn::pia::local::LocalMatchBrowseMatchmakeJob::~LocalMatchBrowseMatchmakeJob()
-{
-    // empty (in the original too)
-}
-
-// 0x007316CC
-void nn::pia::local::LocalMatchBrowseMatchmakeJob::Trace(u64) const
 {
     // empty (in the original too)
 }

@@ -1,9 +1,9 @@
 #include "nw/lyt/lyt_ArcResourceAccessor.h"
 
-#include <cctype>
-#include <cstdlib>
-#include <cstring>
-#include <cwchar>
+#include <ctype.h>
+#include <stdlib.h>
+#include <string.h>
+#include <wchar.h>
 
 #include "nw/font/font_ResFont.h"
 #include "nw/lyt/lyt_Api.h"
@@ -111,11 +111,11 @@ void* FindResource(DarcArchive* pArc, const wchar_t* resRootDir, u32 resType, co
     s32 entryNum = DarcArchive::ENTRY_NUM_NONE;
     const s32 dirEntryNum = pArc->ConvertPathToEntryNum(resRootDir);
     if (dirEntryNum == DarcArchive::ENTRY_NUM_NONE) {
-        return nullptr;
+        return NULL;
     }
     pArc->ConvertPathToEntryNum(L".");
     if (!pArc->ChangeDir(dirEntryNum)) {
-        return nullptr;
+        return NULL;
     }
 
     if (resType != 0) {
@@ -146,13 +146,13 @@ void* FindResource(DarcArchive* pArc, const wchar_t* resRootDir, u32 resType, co
 
     pArc->ChangeDir(L"..");
     if (entryNum == DarcArchive::ENTRY_NUM_NONE) {
-        return nullptr;
+        return NULL;
     }
 
     DarcFileInfo fileInfo;
     pArc->OpenFile(entryNum, &fileInfo);
     void* pData = const_cast<void*>(fileInfo.GetData());
-    if (pSize != nullptr) {
+    if (pSize != NULL) {
         *pSize = fileInfo.length;
     }
     return pData;
@@ -367,7 +367,7 @@ bool nw::lyt::DarcArchive::OpenFile(s32 entryNum, DarcFileInfo* pFileInfo) const
 }
 
 // 0x004B4F80 (name is ours)
-DECOMP_NOINLINE u32 nw::lyt::DarcArchive::GetPathRecursive(s32 entryNum, wchar_t* pPath, u32 maxLen) const
+u32 nw::lyt::DarcArchive::GetPathRecursive(s32 entryNum, wchar_t* pPath, u32 maxLen) const
 {
     if (entryNum == 0) {
         return 0;
@@ -468,16 +468,16 @@ bool nw::lyt::DarcDir::ReadWithExtension(const wchar_t* ext, u32 extLen, DarcDir
 nw::lyt::FontRefLink::~FontRefLink()
 {
     if (m_IsOwned) {
-        if (m_pFont != nullptr) {
+        if (m_pFont != NULL) {
             font::ResFont* pResFont = static_cast<font::ResFont*>(m_pFont);
             void* pDrawBuffer = pResFont->m_pTextureObjects;
-            if (pDrawBuffer != nullptr) {
-                pResFont->SetDrawBuffer(nullptr);
+            if (pDrawBuffer != NULL) {
+                pResFont->SetDrawBuffer(NULL);
                 Layout::FreeMemory(pDrawBuffer);
             }
         }
         Layout::DeleteObj(m_pFont);
-        m_pFont = nullptr;
+        m_pFont = NULL;
     }
 }
 
@@ -505,8 +505,8 @@ void nw::lyt::FontRefLinkList::Clear()
 FontRefLink* nw::lyt::FontRefLinkList::Regist(const char* name, const font::Font* pFont, bool isOwned)
 {
     FontRefLink* pLink = Layout::NewObj<FontRefLink>();
-    if (pLink == nullptr) {
-        return nullptr;
+    if (pLink == NULL) {
+        return NULL;
     }
     internal::CopyString(pLink->m_FontName, sizeof(pLink->m_FontName), name);
     pLink->m_pFont = const_cast<font::Font*>(pFont);
@@ -531,7 +531,7 @@ font::Font* nw::lyt::FontRefLinkList::Find(const char* name)
             return pLink->m_pFont;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // (inline)
@@ -550,8 +550,8 @@ nw::lyt::TextureRefLinkList::~TextureRefLinkList()
 TextureRefLink* nw::lyt::TextureRefLinkList::Regist(const char* name, const TextureInfo& texInfo)
 {
     TextureRefLink* pLink = Layout::NewObj<TextureRefLink>();
-    if (pLink == nullptr) {
-        return nullptr;
+    if (pLink == NULL) {
+        return NULL;
     }
     internal::CopyString(pLink->m_TexName, sizeof(pLink->m_TexName), name);
     pLink->m_TexInfo = texInfo;
@@ -582,7 +582,7 @@ void nw::lyt::TextureRefLinkList::Clear()
 }
 
 // 0x0012BF18
-nw::lyt::ArcResourceAccessor::ArcResourceAccessor() : m_pArchive(nullptr)
+nw::lyt::ArcResourceAccessor::ArcResourceAccessor() : m_pArchive(NULL)
 {
 }
 
@@ -608,7 +608,7 @@ bool nw::lyt::ArcResourceAccessor::Attach(void* pArchive, const char* rootDirect
 void* nw::lyt::ArcResourceAccessor::Detach()
 {
     void* pArchive = m_pArchive;
-    m_pArchive = nullptr;
+    m_pArchive = NULL;
     return pArchive;
 }
 
@@ -623,9 +623,9 @@ void* nw::lyt::ArcResourceAccessor::GetResource(u32 resType, const char* name, u
 font::Font* nw::lyt::ArcResourceAccessor::GetFont(const char* name)
 {
     font::Font* pFont = m_FontList.Find(name);
-    if (pFont == nullptr) {
+    if (pFont == NULL) {
         pFont = LoadFont(name);
-        if (pFont != nullptr) {
+        if (pFont != NULL) {
             m_FontList.Regist(name, pFont, true);
         }
     }

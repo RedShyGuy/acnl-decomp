@@ -18,8 +18,8 @@ public:
     virtual ~DummyLayout(); // 0x004BAA64 slot 0x00 (falls into the destructor of nw::lyt::Layout)
 
     using nw::lyt::Layout::CreateAnimTransform;
-    nw::lyt::AnimTransform* CreateAnimTransform(const void* animResBuf, nw::lyt::ResourceAccessor* pResAcsr) override; // 0x00568770 slot 0x10
-    bool BindAnimationAuto(const nw::lyt::AnimResource& animRes, nw::lyt::ResourceAccessor* pResAcsr) override; // 0x00568674 slot 0x28
+    nw::lyt::AnimTransform* CreateAnimTransform(const void* animResBuf, nw::lyt::ResourceAccessor* pResAcsr); // 0x00568770 slot 0x10
+    bool BindAnimationAuto(const nw::lyt::AnimResource& animRes, nw::lyt::ResourceAccessor* pResAcsr); // 0x00568674 slot 0x28
 };
 ASSERT_SIZE(DummyLayout, 0x20);
 } // namespace lyt

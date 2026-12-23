@@ -15,7 +15,7 @@ class ObjectPresent : public ::fgobj::ObjectMove
 {
 public:
     // m_State
-    enum State : u8
+    enum State
     {
         STATE_FALL = 0,                 // onto the ground, then a bounce onto the unit
         STATE_BOUNCE = 1,
@@ -29,7 +29,7 @@ public:
 
     virtual ~ObjectPresent(); // 0x00595710 slot 0x00
     // 0x005956E0 (deleting dtor)
-    s32 Execute() override; // 0x00595530 slot 0x20
+    s32 Execute(); // 0x00595530 slot 0x20
 
     // the splash effect 582 on the surface of the water with a free effect handle of the Proc
     void StartSplashEffect(); // 0x005952C4

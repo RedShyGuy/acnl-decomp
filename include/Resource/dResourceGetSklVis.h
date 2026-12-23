@@ -17,8 +17,8 @@ public:
     ResourceGetSklVis(); // 0x002D17A8
     virtual ~ResourceGetSklVis(); // 0x002D1864 slot 0x00
     // 0x002D180C (deleting dtor)
-    bool Create(const char* path) override; // 0x002D13E4 slot 0x08
-    void Destroy() override; // 0x002D15D0 slot 0x0C
+    bool Create(const char* path); // 0x002D13E4 slot 0x08
+    void Destroy(); // 0x002D15D0 slot 0x0C
 
     // the skeletal and the visibility animation of the kind (nothing if either is missing or without a file)
     void SetAnim(u32 kind); // 0x002D1670

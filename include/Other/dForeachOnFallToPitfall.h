@@ -11,5 +11,5 @@ class ForeachOnFallToPitfall : public ::BsNpcMgr::NpcForeachFunction
 public:
     // (inline)
     ForeachOnFallToPitfall() {}
-    void Invoke(AcNpc* npc) override; // 0x003300A8 slot 0x00
+    void Invoke(AcNpc* npc); // 0x003300A8 slot 0x00
 };

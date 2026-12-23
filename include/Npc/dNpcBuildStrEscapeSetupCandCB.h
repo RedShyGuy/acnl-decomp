@@ -13,7 +13,7 @@ class NpcBuildStrEscapeSetupCandCB : public ::RoadSearchSetupCandCB
 public:
     // (inline) the units of the building (inside of x0..x1 and z0..z1, the edges excluded)
     NpcBuildStrEscapeSetupCandCB(s32 x0, s32 z0, s32 x1, s32 z1) : m_X0(x0), m_Z0(z0), m_X1(x1), m_Z1(z1) {}
-    bool Call(const RoadSearchNode* node) override; // 0x00343B4C slot 0x00
+    bool Call(const RoadSearchNode* node); // 0x00343B4C slot 0x00
 
     s32 m_X0; // 0x04
     s32 m_Z0; // 0x08

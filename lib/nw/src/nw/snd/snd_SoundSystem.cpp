@@ -126,7 +126,7 @@ bool nw::snd::SoundSystem::AppendEffect(AuxBus bus, nn::snd::CTR::DspFxReverb* p
     pCommand->effect = pEffect;
     pCommand->param = param;
     // the filter size goes with the command
-    if (param.m_FilterSize != nullptr) {
+    if (param.m_FilterSize != NULL) {
         pCommand->filterSize = *param.m_FilterSize;
         pCommand->param.m_FilterSize = &pCommand->filterSize;
     }

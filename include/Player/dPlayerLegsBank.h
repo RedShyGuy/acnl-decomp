@@ -22,10 +22,10 @@ public:
     PlayerLegsBank(); // 0x00272ED0
     virtual ~PlayerLegsBank(); // 0x00273184 slot 0x00
 
-    virtual bool LoadResource(const Keyword& keyword, u32 slot) override; // 0x00272980 slot 0x10
-    virtual s32 LoadResourceSplit(const Keyword& keyword, u32 slot) override; // 0x00272D98 slot 0x14
-    virtual bool Initialize(const Keyword& keyword, u32 slot, bool isReady) override; // 0x00272A7C slot 0x18
-    virtual bool Finalize(const Keyword& keyword, u32 slot) override; // 0x00272D3C slot 0x1C
+    virtual bool LoadResource(const Keyword& keyword, u32 slot); // 0x00272980 slot 0x10
+    virtual s32 LoadResourceSplit(const Keyword& keyword, u32 slot); // 0x00272D98 slot 0x14
+    virtual bool Initialize(const Keyword& keyword, u32 slot, bool isReady); // 0x00272A7C slot 0x18
+    virtual bool Finalize(const Keyword& keyword, u32 slot); // 0x00272D3C slot 0x1C
 
     // the shown model goes into the model list of the object 0x00951378 (at +0x12CA0)
     void RequestDraw(u32 sceneIdx); // (sceneIdx: not read, PlayerModel passes 0) 0x00272868

@@ -61,7 +61,7 @@ public:
         METHOD_BTM_APP_DRAW_FINAL = 10,
     };
     // 0 top, 1 bottom screen
-    enum Screen : u8
+    enum Screen
     {
         SCREEN_TOP = 0,
         SCREEN_BTM = 1,

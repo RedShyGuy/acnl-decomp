@@ -14,9 +14,9 @@ public:
     // 0x002EA2B8
     // 0x002EA2A8 (deleting dtor)
     virtual ~SoundTv21LaundryCM();
-    virtual void Start() override; // 0x002EA020 slot 0x08
-    virtual void UpdateProgram(s32 frame) override; // 0x002EA094 slot 0x10
-    DECOMP_NOINLINE void SetScene(s8 scene, s8 variant); // 0x002EA210
+    virtual void Start(); // 0x002EA020 slot 0x08
+    virtual void UpdateProgram(s32 frame); // 0x002EA094 slot 0x10
+    void SetScene(s8 scene, s8 variant); // 0x002EA210
 
     s8 m_Scene; // 0xE1 the scene of the voice (sequence variable 0)
 };

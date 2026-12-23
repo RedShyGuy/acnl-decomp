@@ -7,7 +7,7 @@
 #include "Other/dBitFlag10.h"
 
 // the save slot of a player (names after libgarden)
-enum PlayerSaveNumber : u8
+enum PlayerSaveNumber
 {
     PLAYER_SAVE_NUMBER_VILLAGE_PLAYER_0 = 0,
     PLAYER_SAVE_NUMBER_VILLAGE_PLAYER_1 = 1,
@@ -30,7 +30,7 @@ struct SvPlayerHouse;
 struct SvMyDesign;
 class DemoActor;
 namespace stage {
-enum Name : u8;
+enum Name;
 }
 namespace g3d {
 class ResourceLoader;
@@ -49,7 +49,7 @@ struct PlayerPocketSlot;
 struct UnknownAAEAD4
 {
     // the bits of flags0 (meanings unknown; names are ours)
-    enum Flag0 : u8
+    enum Flag0
     {
         FLAG0_UNKNOWN_0 = 1 << 0, // PlayerMakeOrderDefaultTalk: set when the order is made
         FLAG0_STAGE_ANNOUNCEMENT = 1 << 1, // PlayerStageWork::announcement waits (PlayerRequestItemAnnouncement)
@@ -61,7 +61,7 @@ struct UnknownAAEAD4
         FLAG0_EXITING = 1 << 7, // AcPlayer::TryStartExit started the exit (name is ours)
     };
     // the bits of flags1 (meanings unknown; names are ours)
-    enum Flag1 : u8
+    enum Flag1
     {
         FLAG1_UNKNOWN_0 = 1 << 0, // AcPlayer::IsOutsideCameraView gives true
         FLAG1_UNKNOWN_1 = 1 << 1,
@@ -254,7 +254,7 @@ u32 PlayerStartSitTalk(); // 0x005C5650
 // name is ours)
 bool PlayerStartBoatSitPrepare(bool isStaying); // 0x005C565C
 // how the own player arrived on the stage (PlayerOwnWork::arrivalType; names are ours)
-enum PlayerArrivalType : u8
+enum PlayerArrivalType
 {
     PLAYER_ARRIVAL_NONE = 0,      // (also set by AcPlayer::BeginExitConnectionRun when it is controlled)
     PLAYER_ARRIVAL_UNKNOWN_1 = 1, // (not set in code.bin; ModuleStation and ModuleTrain import the setter;
@@ -311,7 +311,7 @@ u32 PlayerStartSwimTalk(); // 0x005C61D8
 // the outfit of the own player becomes outfit; its unk_0x20 stays (false while the save data is written or without a
 // player; names are ours)
 bool PlayerSetOwnOutfit(const SvPlayerOutfit* outfit); // 0x005C63EC
-DECOMP_NOINLINE bool PlayerSetOwnOutfitItems(const SvFgName& hat, const SvFgName& accessory, const SvFgName& topWear,
+bool PlayerSetOwnOutfitItems(const SvFgName& hat, const SvFgName& accessory, const SvFgName& topWear,
                              const SvFgName& bottomWear, const SvFgName& socks, const SvFgName& shoes,
                              const SvFgName& heldItem); // 0x005C6578
 // the own player puts on the nightcap, the pajama shirt and the pajama bottoms: blue ones with gender 0 (or without a

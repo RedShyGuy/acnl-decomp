@@ -19,7 +19,7 @@ void NpcLockPlayerPermitBit::Release(u8 index)
 {
     NpcLockPlayerPermitBit* lock = s_pInstance;
     Func5C7A4C();
-    LockPacket packet = {};
+    LockPacket packet = {0};
     if (BsNpcMgr::s_pInstance != NULL) {
         BsNpcMgr::s_pInstance->PassToNpcOfKindF0(index);
     }
@@ -35,7 +35,7 @@ void NpcLockPlayerPermitBit::Cancel(u8 index)
 {
     NpcLockPlayerPermitBit* lock = s_pInstance;
     Func5C7A4C();
-    LockPacket packet = {};
+    LockPacket packet = {0};
     packet.kind = KIND_CANCEL;
     packet.SetIndex(index);
     packet.player = netgame::GetMyPlayerNo();
@@ -46,7 +46,7 @@ void NpcLockPlayerPermitBit::Cancel(u8 index)
 // 0x002F9D18 (name is ours)
 void NpcLockPlayerPermitBit::OnPacket(const LockPacket* packet, u32 player, u32 /* unknown */, u32 stage)
 {
-    LockPacket reply = {};
+    LockPacket reply = {0};
     NpcLockPlayerPermitBit* lock = s_pInstance;
     const u8 kind = packet->kind;
     switch (kind) {
@@ -178,7 +178,7 @@ void NpcLockPlayerPermitBit::Ask(u8 index, u8 value)
     if (lock == NULL || lock->m_State != STATE_NONE) {
         return;
     }
-    LockPacket packet = {};
+    LockPacket packet = {0};
     T test(&packet);
     packet.SetIndex(index);
     packet.player = netgame::GetMyPlayerNo();

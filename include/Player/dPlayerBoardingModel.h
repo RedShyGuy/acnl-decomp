@@ -17,7 +17,7 @@ public:
     virtual ~PlayerBoardingModel(); // 0x002FABB4 slot 0x1C
     // 0x002FABA4 slot 0x20 (deleting dtor)
     // the model sits at m_Offset on the boat or the carrier (none: at mtx)
-    void SetMtx(const nn::math::MTX34* mtx) override; // 0x002FAA24 slot 0x24
+    void SetMtx(const nn::math::MTX34* mtx); // 0x002FAA24 slot 0x24
 
     nn::math::VEC3 m_Offset;     // 0x270 the seat
     Actor* m_pActor;             // 0x27C the actor of the model

@@ -27,7 +27,7 @@ public:
     }
     virtual ~NpcAmbCamModelBase(); // slot 0x1C
     // the world matrix: the rotation of the model at the translation of mtx (the rotation of mtx is not used)
-    void SetMtx(const nn::math::MTX34* mtx) override; // slot 0x24
+    void SetMtx(const nn::math::MTX34* mtx); // slot 0x24
 
     Actor* m_pOwner;                 // +0x0 behind T: the actor of the module
     math::Angle16Vec3 m_AmbRotation; // +0x4 (z is not used here)
@@ -37,7 +37,7 @@ public:
 #include "ssys/ma/ma_Math.h"
 
 template <typename T>
-DECOMP_NOINLINE DECOMP_NOIPA inline NpcAmbCamModelBase<T>::~NpcAmbCamModelBase()
+inline NpcAmbCamModelBase<T>::~NpcAmbCamModelBase()
 {
     // (only the base is destroyed)
 }

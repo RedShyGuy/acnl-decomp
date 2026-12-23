@@ -2,11 +2,11 @@
 
 #include "net/dNet.h"
 #include "netgame/dNetGameMgr.h"
-#include <cstring>
+#include <string.h>
 
 namespace netgame {
 namespace {
-DECOMP_ALWAYS_INLINE nn::pia::StationId InvalidStation()
+inline nn::pia::StationId InvalidStation()
 {
     return nn::pia::StationId(0xFFFFFFFD, 0xFFFFFFFF);
 }

@@ -60,7 +60,7 @@ public:
     // 0x00775E30 (thunk)
     // 0x00775E1C (deleting thunk)
     // 0x00240108 (deleting dtor)
-    ~ProButtonNode() override; // 0x00240118 slot 0x00
+    ~ProButtonNode(); // 0x00240118 slot 0x00
 
     // whether the parts are not idle (the machine works on something else than the parts, or one is dragged)
     virtual bool IsBusy() // 0x007146A0 slot 0x40

@@ -52,7 +52,7 @@ void Finalize()
 }
 
 // 0x001397A0 (name is ours)
-DECOMP_NOINLINE void FinalizeEx()
+void FinalizeEx()
 {
     DestroyRecordLinkList();
     if (s_IsDatabaseInitialized)
@@ -65,7 +65,7 @@ DECOMP_NOINLINE void FinalizeEx()
 
 // (the archives are unmounted, the singletons destroyed)
 // 0x0013CAC4 (name is ours)
-DECOMP_NOINLINE void FinalizeSystem()
+void FinalizeSystem()
 {
     if (!s_IsSystemInitialized)
     {
@@ -83,7 +83,7 @@ DECOMP_NOINLINE void FinalizeSystem()
 }
 
 // 0x0013CC40 (name is ours)
-DECOMP_NOINLINE void DestroyRecordLinkList()
+void DestroyRecordLinkList()
 {
     if (s_pRecordLinkList == NULL)
     {
@@ -99,7 +99,7 @@ DECOMP_NOINLINE void DestroyRecordLinkList()
 }
 
 // 0x0013F8B8 (name is ours)
-DECOMP_NOINLINE void ResetAllocator()
+void ResetAllocator()
 {
     s_Allocator.m_pAllocator = NULL;
     s_FileAllocator.m_pAllocator = NULL;

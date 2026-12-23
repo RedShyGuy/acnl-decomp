@@ -29,7 +29,7 @@ enum Phase
 };
 
 // 0x00521628 (name is ours)
-DECOMP_NOINLINE Result RunPhase(Process* process, RunFunc run, CanFunc can, HandleFunc handle)
+Result RunPhase(Process* process, RunFunc run, CanFunc can, HandleFunc handle)
 {
     Result result;
     if (!(process->*can)()) {
@@ -42,28 +42,28 @@ DECOMP_NOINLINE Result RunPhase(Process* process, RunFunc run, CanFunc can, Hand
 }
 
 // 0x005216AC (name is ours)
-DECOMP_NOINLINE Result RunInitialize(Process* process)
+Result RunInitialize(Process* process)
 {
     const ProcessPhase& phase = s_ProcessPhases[PHASE_INITIALIZE];
     return RunPhase(process, phase.run, phase.can, phase.handle);
 }
 
 // 0x005216DC (name is ours)
-DECOMP_NOINLINE Result RunFinalize(Process* process)
+Result RunFinalize(Process* process)
 {
     const ProcessPhase& phase = s_ProcessPhases[PHASE_FINALIZE];
     return RunPhase(process, phase.run, phase.can, phase.handle);
 }
 
 // 0x0052171C (name is ours)
-DECOMP_NOINLINE Result RunCalc(Process* process)
+Result RunCalc(Process* process)
 {
     const ProcessPhase& phase = s_ProcessPhases[PHASE_CALC];
     return RunPhase(process, phase.run, phase.can, phase.handle);
 }
 
 // 0x005220F4 (name is ours)
-DECOMP_NOINLINE Result RunDraw(Process* process)
+Result RunDraw(Process* process)
 {
     const ProcessPhase& phase = s_ProcessPhases[PHASE_DRAW];
     return RunPhase(process, phase.run, phase.can, phase.handle);

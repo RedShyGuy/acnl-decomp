@@ -3,36 +3,11 @@
 
 namespace nn {
 namespace nex {
-// 0x0039BC30 slot 0x00 | fefates:bytes
-// 0x0039BC20 (deleting dtor)
-nn::nex::_DDL_MatchmakeSession::~_DDL_MatchmakeSession()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 // 0x0072D008 slot 0x08 | fefates:callseq
 nn::nex::Gathering* nn::nex::_DDL_MatchmakeSession::Clone() const
 {
     // (a new one, nothing is copied)
     return new MatchmakeSession();
-}
-
-// 0x0072CFA8 slot 0x0C | mk7dlp:bytes
-nn::nex::String nn::nex::_DDL_MatchmakeSession::GetGatheringType() const
-{
-    return String(L"MatchmakeSession");
-}
-
-// 0x0072CFD4 slot 0x10
-bool nn::nex::_DDL_MatchmakeSession::IsA(const nn::nex::String& typeName) const
-{
-    return String::IsEqual(typeName.m_pString, L"MatchmakeSession");
-}
-
-// 0x0072D028 slot 0x14
-bool nn::nex::_DDL_MatchmakeSession::IsAKindOf(const nn::nex::String& typeName) const
-{
-    return String::IsEqual(typeName.m_pString, L"MatchmakeSession") || Gathering::IsAKindOf(typeName);
 }
 
 // 0x0039B71C slot 0x18

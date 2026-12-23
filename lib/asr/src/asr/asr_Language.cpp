@@ -1,5 +1,5 @@
 #include "asr/asr_Language.h"
-#include <cstring>
+#include <string.h>
 
 // The lexicon and the letter to phone rules of the Western languages and Korean.
 namespace asr {
@@ -8,7 +8,7 @@ const s32 RULE_SCORE_BASE = 887;
 const s32 LEXICON_MIN_SCORE = 592;
 
 // 0x00159638
-DECOMP_NOINLINE s32 BitWriterInitialize(const u8* table, u32 bits, s32 value, BitWriter* writer)
+s32 BitWriterInitialize(const u8* table, u32 bits, s32 value, BitWriter* writer)
 {
     writer->table = table;
     writer->tableSize = bits >> 3;
@@ -22,7 +22,7 @@ DECOMP_NOINLINE s32 BitWriterInitialize(const u8* table, u32 bits, s32 value, Bi
 }
 
 // 0x001594D8
-DECOMP_NOINLINE void BitWriterClear(BitWriter* writer)
+void BitWriterClear(BitWriter* writer)
 {
     memset(writer->bytes, 0, sizeof(writer->bytes));
     writer->bitNum = 0;
@@ -32,7 +32,7 @@ DECOMP_NOINLINE void BitWriterClear(BitWriter* writer)
 }
 
 // 0x00159508
-DECOMP_NOINLINE s32 BitWriterAppend(BitWriter* writer, u32 character)
+s32 BitWriterAppend(BitWriter* writer, u32 character)
 {
     s32 low = 0;
     s32 high = writer->tableSize - 1;
@@ -75,7 +75,7 @@ DECOMP_NOINLINE s32 BitWriterAppend(BitWriter* writer, u32 character)
 }
 
 // 0x0015960C
-DECOMP_NOINLINE DECOMP_NOIPA void BitWriterFinish(BitWriter* writer, const u8** bytes, s32* bitNum)
+void BitWriterFinish(BitWriter* writer, const u8** bytes, s32* bitNum)
 {
     *bytes = writer->bytes;
     *bitNum = writer->bitNum;
@@ -86,7 +86,7 @@ DECOMP_NOINLINE DECOMP_NOIPA void BitWriterFinish(BitWriter* writer, const u8** 
 }
 
 // 0x00159480
-DECOMP_NOINLINE s32 BitReaderInitialize(const u16* tree, u32 treeBytes, const u8* bits, u32 bitNum, BitReader* reader)
+s32 BitReaderInitialize(const u16* tree, u32 treeBytes, const u8* bits, u32 bitNum, BitReader* reader)
 {
     reader->mask = 1;
     reader->bitPos = 0;
@@ -99,7 +99,7 @@ DECOMP_NOINLINE s32 BitReaderInitialize(const u16* tree, u32 treeBytes, const u8
 }
 
 // 0x001594B8
-DECOMP_NOINLINE void BitReaderSeek(BitReader* reader, u32 bit)
+void BitReaderSeek(BitReader* reader, u32 bit)
 {
     reader->bitPos = bit;
     reader->bytePos = bit >> 3;
@@ -108,7 +108,7 @@ DECOMP_NOINLINE void BitReaderSeek(BitReader* reader, u32 bit)
 
 // reads one symbol; returns the number of bits it had
 // 0x001593B4
-DECOMP_NOINLINE s32 BitReaderRead(BitReader* reader, u16* out)
+s32 BitReaderRead(BitReader* reader, u16* out)
 {
     s32 bits = 0;
     const u16* node = reinterpret_cast<const u16*>(reader->tree);
@@ -140,7 +140,7 @@ DECOMP_NOINLINE s32 BitReaderRead(BitReader* reader, u16* out)
 } // namespace
 
 // 0x00159678
-DECOMP_NOINLINE s32 WesternInitialize(BitWriter* writer, const u8* table, u32 tableBits, BitReader* reader,
+s32 WesternInitialize(BitWriter* writer, const u8* table, u32 tableBits, BitReader* reader,
                                       const u16* tree, u32 treeBytes, s32 value, const u8* bits, u32 bytes)
 {
     if (table != NULL) {
@@ -156,7 +156,7 @@ DECOMP_NOINLINE s32 WesternInitialize(BitWriter* writer, const u8* table, u32 ta
 
 namespace {
 // 0x0015979C
-DECOMP_NOINLINE s32 RuleSetHasLetter(const RuleSet* rules, u32 letter)
+s32 RuleSetHasLetter(const RuleSet* rules, u32 letter)
 {
     if (letter > rules->letterNum) {
         return 0;
@@ -167,7 +167,7 @@ DECOMP_NOINLINE s32 RuleSetHasLetter(const RuleSet* rules, u32 letter)
 } // namespace
 
 // 0x0015A500
-DECOMP_NOINLINE s32 KoreanLoad(u8, const File* file, KoreanTables* tables)
+s32 KoreanLoad(u8, const File* file, KoreanTables* tables)
 {
     if (file == NULL || tables == NULL) {
         return -1;
@@ -251,7 +251,7 @@ DECOMP_NOINLINE s32 KoreanLoad(u8, const File* file, KoreanTables* tables)
 }
 
 // 0x0015A678
-DECOMP_NOINLINE s32 ChineseLoad(u8, const File* file, ChineseTables* tables)
+s32 ChineseLoad(u8, const File* file, ChineseTables* tables)
 {
     if (file == NULL || tables == NULL) {
         return -1;
@@ -289,7 +289,7 @@ DECOMP_NOINLINE s32 ChineseLoad(u8, const File* file, ChineseTables* tables)
 }
 
 namespace {
-DECOMP_ALWAYS_INLINE u32 ToLowerCase(u8 language, u32 c)
+inline u32 ToLowerCase(u8 language, u32 c)
 {
     if (language == 11) {
         if (c - 65 < 26 || c - 176 < 32) {
@@ -304,7 +304,7 @@ DECOMP_ALWAYS_INLINE u32 ToLowerCase(u8 language, u32 c)
 }
 
 // the place of a new candidate in the list, which is sorted with the best first
-DECOMP_ALWAYS_INLINE s32 FindCandidatePlace(const RuleCandidate* candidates, s32 num, s32 score)
+inline s32 FindCandidatePlace(const RuleCandidate* candidates, s32 num, s32 score)
 {
     s32 place = 0;
     s32 last = num - 1;
@@ -325,7 +325,7 @@ DECOMP_ALWAYS_INLINE s32 FindCandidatePlace(const RuleCandidate* candidates, s32
     return place;
 }
 
-DECOMP_ALWAYS_INLINE void AddCandidate(RuleCandidate* candidates, s32& num, s32 capacity, s32 score, const u32* rule,
+inline void AddCandidate(RuleCandidate* candidates, s32& num, s32 capacity, s32 score, const u32* rule,
                                        u32 choice, u32 parent)
 {
     s32 place = FindCandidatePlace(candidates, num, score);
@@ -346,7 +346,7 @@ DECOMP_ALWAYS_INLINE void AddCandidate(RuleCandidate* candidates, s32& num, s32 
     }
 }
 
-DECOMP_ALWAYS_INLINE u32 GetContextClass(const RuleSet* rules, const u16* text, s32 length, s32 position)
+inline u32 GetContextClass(const RuleSet* rules, const u16* text, s32 length, s32 position)
 {
     if (position < 0 || U16Length(text) <= position) {
         return rules->boundary;
@@ -749,7 +749,7 @@ const u8* LanguageWesternGetPhoneMap(void* tables)
 // Korean
 namespace {
 // 0x001649BC
-DECOMP_NOINLINE s32 KoreanToWide(const char* text, u16* out)
+s32 KoreanToWide(const char* text, u16* out)
 {
     if (text == NULL) {
         return -1;
@@ -796,7 +796,7 @@ DECOMP_NOINLINE s32 KoreanToWide(const char* text, u16* out)
 
 // the pronunciations of a syllable: pairs of phones without duplicates
 // 0x00158AD4
-DECOMP_NOINLINE s32 KoreanLookupSyllable(const KoreanTables* tables, u32 syllable, s32 variants, u16* out, s32* size,
+s32 KoreanLookupSyllable(const KoreanTables* tables, u32 syllable, s32 variants, u16* out, s32* size,
                                          s32* num)
 {
     if (variants < 0 || out == NULL) {
@@ -860,7 +860,7 @@ DECOMP_NOINLINE s32 KoreanLookupSyllable(const KoreanTables* tables, u32 syllabl
     return 1;
 }
 
-DECOMP_ALWAYS_INLINE s32 GetLatinLetter(u32 c)
+inline s32 GetLatinLetter(u32 c)
 {
     if (c - 'a' <= 25) {
         return c - 'a';

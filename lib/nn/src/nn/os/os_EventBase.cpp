@@ -10,7 +10,7 @@ nn::Result nn::os::EventBase::TryInitialize(nn::os::ResetType resetType)
 {
     const bit32 SUMMARY_OUT_OF_RESOURCE = 3;
     nn::Result result = TryInitializeImpl(resetType);
-    if (result.GetSummary() != SUMMARY_OUT_OF_RESOURCE && result.IsFailure()) {
+    if (result.GetSummary() != SUMMARY_OUT_OF_RESOURCE && IsFailure(result)) {
         CTR::detail::HandleInternalError(result);
     }
     return result;

@@ -20,19 +20,19 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchGenerateSystemPasswordJob:
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
-    if (m_pCallContext != nullptr && m_pCallContext->m_State == common::CallContext::STATE_CALL_CANCEL) {
+    if (m_pCallContext != NULL && m_pCallContext->m_State == common::CallContext::STATE_CALL_CANCEL) {
         Cleanup();
         m_pCallContext->SignalFailure(common::RESULT_CANCELED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     nn::Result result = m_pSession->GenerateSystemPasswordAsync(&m_CallContext, m_SessionId);
     if (result.IsFailure()) {
         m_pCallContext->SignalFailure(result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     SetStep(&NexMatchGenerateSystemPasswordJob::WaitGenerateMatchmakeSystemPassword, "NexMatchGenerateSystemPasswordJob::WaitGenerateMatchmakeSystemPassword");
@@ -44,13 +44,13 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchGenerateSystemPasswordJob:
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
-    if (m_pCallContext != nullptr && m_pCallContext->m_State == common::CallContext::STATE_CALL_CANCEL) {
+    if (m_pCallContext != NULL && m_pCallContext->m_State == common::CallContext::STATE_CALL_CANCEL) {
         Cleanup();
         m_pCallContext->SignalFailure(common::RESULT_CANCELED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (m_pSession->IsGenerateSystemPasswordCompleted(m_pUnknown0x5C)) {
@@ -75,23 +75,17 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchGenerateSystemPasswordJob:
 void nn::pia::inet::NexMatchGenerateSystemPasswordJob::Cleanup()
 {
     GenerateMatchmakeSystemPasswordJob::Cleanup();
-    m_pSession = nullptr;
+    m_pSession = NULL;
 }
 
 // 0x004122E8
-nn::pia::inet::NexMatchGenerateSystemPasswordJob::NexMatchGenerateSystemPasswordJob() : m_pSession(nullptr)
+nn::pia::inet::NexMatchGenerateSystemPasswordJob::NexMatchGenerateSystemPasswordJob() : m_pSession(NULL)
 {
 }
 
 // 0x00447B90
 // 0x00412308 (deleting dtor)
 nn::pia::inet::NexMatchGenerateSystemPasswordJob::~NexMatchGenerateSystemPasswordJob()
-{
-    // empty (in the original too)
-}
-
-// 0x0072FA70
-void nn::pia::inet::NexMatchGenerateSystemPasswordJob::Trace(u64) const
 {
     // empty (in the original too)
 }

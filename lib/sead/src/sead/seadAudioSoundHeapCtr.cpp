@@ -6,9 +6,9 @@
 namespace sead {
 // 0x0012CAD4 (name is ours)
 sead::AudioSoundHeapCtr::AudioSoundHeapCtr(u32 size, Heap* heap)
-    : SoundHeap(), hostio::Node(), mBuffer(nullptr), mDataMgr(nullptr), mArchive(nullptr)
+    : SoundHeap(), hostio::Node(), mBuffer(NULL), mDataMgr(NULL), mArchive(NULL)
 {
-    if (heap == nullptr) {
+    if (heap == NULL) {
         heap = HeapMgr::s_pInstance->getCurrentHeap();
     }
     if (size == 0) {
@@ -30,9 +30,9 @@ void sead::AudioSoundHeapCtr::setSoundDataManagement(nw::snd::SoundDataManager& 
 sead::AudioSoundHeapCtr::~AudioSoundHeapCtr()
 {
     Destroy();
-    if (mBuffer != nullptr) {
+    if (mBuffer != NULL) {
         delete[] mBuffer;
-        mBuffer = nullptr;
+        mBuffer = NULL;
     }
 }
 } // namespace sead

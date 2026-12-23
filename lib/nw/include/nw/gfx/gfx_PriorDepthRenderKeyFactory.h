@@ -27,7 +27,7 @@ public:
         TKey key = TQuantizer()(depth) << 21;
         const res::ResMeshData* pMesh = element.m_Mesh.ptr();
         Model* pModel = element.m_pModel;
-        if (pMesh != nullptr && pModel != nullptr) {
+        if (pMesh != NULL && pModel != NULL) {
             const Material* pMaterial = pModel->GetMaterial(pMesh->materialIndex);
             key |= pMaterial->GetOriginal().ptr()->renderKeyId & 0x1FFFFF;
             const u32 translucencyKind = pMaterial->GetResource(Material::RESOURCE_SHADING).ptr()->translucencyKind;

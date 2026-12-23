@@ -3,10 +3,10 @@
 namespace nn {
 namespace nex {
 // 0x0096C998 (name is ours)
-u32 PseudoGlobalVariableRoot::s_ContextCount;
+u32 PseudoGlobalVariableRoot::s_ContextCount = 1;
 
 // 0x003B572C | fefates:callgraph [tier C]
-nn::nex::PseudoGlobalVariableRoot::PseudoGlobalVariableRoot() : m_pNext(nullptr)
+nn::nex::PseudoGlobalVariableRoot::PseudoGlobalVariableRoot() : m_pNext(NULL)
 {
 }
 

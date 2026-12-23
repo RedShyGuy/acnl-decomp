@@ -2,7 +2,7 @@
 #include "sead/seadHeap.h"
 #include "sead/seadHeapMgr.h"
 
-#include <cstdlib>
+#include <stdlib.h>
 
 namespace sead {
 // 0x009762E0
@@ -11,13 +11,13 @@ bool s_IsDeleteFromCurrentHeapFirst = false;
 // 0x001328EC (name is ours)
 void* allocFromHeap_(Heap* heap, size_t size, s32 alignment, bool)
 {
-    if (HeapMgr::s_pInstance == nullptr) {
+    if (HeapMgr::s_pInstance == NULL) {
         return std::malloc(size);
     }
-    if (heap == nullptr) {
+    if (heap == NULL) {
         heap = HeapMgr::s_pInstance->getCurrentHeap();
-        if (heap == nullptr) {
-            return nullptr;
+        if (heap == NULL) {
+            return NULL;
         }
     }
     return heap->tryAlloc(size, alignment);
@@ -29,9 +29,9 @@ Heap* findFreeHeap(void* p)
 {
     if (s_IsDeleteFromCurrentHeapFirst) {
         Heap* current = HeapMgr::s_pInstance->getCurrentHeap();
-        if (current != nullptr) {
+        if (current != NULL) {
             Heap* heap = current->findContainHeap_(p);
-            if (heap != nullptr) {
+            if (heap != NULL) {
                 return heap;
             }
         }
@@ -63,39 +63,39 @@ void* operator new(size_t size, sead::Heap* heap, int alignment, const std::noth
 // 0x002FF7DC (name after the C++ operator)
 void* operator new(size_t size)
 {
-    return sead::allocFromHeap_(nullptr, size, 4, true);
+    return sead::allocFromHeap_(NULL, size, 4, true);
 }
 
 // 0x003075E0 (name after the C++ operator)
 void* operator new[](size_t size)
 {
-    return sead::allocFromHeap_(nullptr, size, 4, true);
+    return sead::allocFromHeap_(NULL, size, 4, true);
 }
 
 // 0x0013A008 (name after the C++ operator)
-void* operator new(size_t size, const std::nothrow_t&) noexcept
+void* operator new(size_t size, const std::nothrow_t&)
 {
-    return sead::allocFromHeap_(nullptr, size, 4, false);
+    return sead::allocFromHeap_(NULL, size, 4, false);
 }
 
 // 0x0077A51C (name after the C++ operator)
-void* operator new[](size_t size, const std::nothrow_t&) noexcept
+void* operator new[](size_t size, const std::nothrow_t&)
 {
-    return sead::allocFromHeap_(nullptr, size, 4, false);
+    return sead::allocFromHeap_(NULL, size, 4, false);
 }
 
 // 0x002FF7F8
 void operator delete(void* p)
 {
-    if (sead::HeapMgr::s_pInstance == nullptr) {
+    if (sead::HeapMgr::s_pInstance == NULL) {
         std::free(p);
         return;
     }
-    if (p == nullptr) {
+    if (p == NULL) {
         return;
     }
     sead::Heap* heap = sead::findFreeHeap(p);
-    if (heap != nullptr) {
+    if (heap != NULL) {
         heap->free(p);
     }
 }
@@ -103,15 +103,15 @@ void operator delete(void* p)
 // 0x002F8958
 void operator delete[](void* p)
 {
-    if (sead::HeapMgr::s_pInstance == nullptr) {
+    if (sead::HeapMgr::s_pInstance == NULL) {
         std::free(p);
         return;
     }
-    if (p == nullptr) {
+    if (p == NULL) {
         return;
     }
     sead::Heap* heap = sead::findFreeHeap(p);
-    if (heap != nullptr) {
+    if (heap != NULL) {
         heap->free(p);
     }
 }

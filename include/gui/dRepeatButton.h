@@ -27,14 +27,14 @@ public:
     };
 
     explicit RepeatButton(const Description& desc); // 0x004FA784
-    ~RepeatButton() override; // 0x004FA864 slot 0x00
+    ~RepeatButton(); // 0x004FA864 slot 0x00
     // 0x004FA834 slot 0x04 (deleting dtor)
-    void Update() override; // 0x004FA69C slot 0x08
-    u32 GetKind() const override { return KIND_REPEAT_BUTTON; } // 0x00747578 slot 0x0C
-    void UpdateIdle() override; // 0x004F9F50 slot 0x28
-    void UpdatePressed() override; // 0x004FA194 slot 0x2C
-    void UpdateSlidOut() override; // 0x004FA59C slot 0x34
-    void UpdateDisabled() override; // 0x004FA0EC slot 0x38
+    void Update(); // 0x004FA69C slot 0x08
+    u32 GetKind() const { return KIND_REPEAT_BUTTON; } // 0x00747578 slot 0x0C
+    void UpdateIdle(); // 0x004F9F50 slot 0x28
+    void UpdatePressed(); // 0x004FA194 slot 0x2C
+    void UpdateSlidOut(); // 0x004FA59C slot 0x34
+    void UpdateDisabled(); // 0x004FA0EC slot 0x38
 
     // the repeat animation is played once
     void PlayRepeatAnimation(); // 0x004F9F14

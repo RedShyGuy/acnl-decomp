@@ -21,7 +21,7 @@ void SvEmoticons::Swap(u32 a, u32 b)
 
 namespace {
 // (inline in the original: IsReaction and HasAllReactions)
-DECOMP_ALWAYS_INLINE bool IsReactionId(u8 id)
+inline bool IsReactionId(u8 id)
 {
     if (id < 47) {
         for (s32 i = 0; i < 0x28; i++) {

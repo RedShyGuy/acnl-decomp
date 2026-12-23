@@ -1,9 +1,10 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nex/nex_SourceFile.h"
 #include "nn/nex/nex_RootObject.h"
 #include "nn/nex/nex_SystemError.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {
@@ -32,7 +33,7 @@ public:
             end = m_Size;
         }
         if (end > SIZE) {
-            SystemError::SignalError(const_cast<wchar_t*>(L"D:\\home\\jenkins\\workspace\\Manual-Pack\\5129d543\\.\\OnlineCore/src/Core/LiteBuffer.h"), 79,
+            SystemError::SignalError(const_cast<wchar_t*>(NEX_HEADER_FILE("Core/LiteBuffer.h")), 79,
                                      SystemError::ERROR_BUFFER_OVERRUN, 0);
             return false;
         }

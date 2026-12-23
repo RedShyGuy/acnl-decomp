@@ -21,7 +21,11 @@ public:
     LocalEventCheckBackgroundJob(); // 0x00423018
     virtual ~LocalEventCheckBackgroundJob(); // 0x00423048 slot 0x00
     // 0x00423038 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007316C8 slot 0x14
+    // 0x007316C8 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     common::ExecuteResult WatchUpdateEvent(); // 0x00422E98
     void Cleanup(); // 0x00422F94 (name is ours)

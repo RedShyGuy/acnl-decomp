@@ -1,6 +1,6 @@
 #include "asr/asr_Language.h"
-#include <cstdio>
-#include <cstring>
+#include <stdio.h>
+#include <string.h>
 
 // Japanese (katakana -> romaji -> phones) and Chinese (pinyin of the characters -> sound rules -> phones).
 namespace asr {
@@ -24,7 +24,7 @@ struct KanaTables
 // 0x00982EE8
 s32 s_RomajiPhoneNum;
 
-DECOMP_ALWAYS_INLINE s32 CountStrings(const char* const* table)
+inline s32 CountStrings(const char* const* table)
 {
     s32 num = 0;
     while (table[num][0] != '\0') {
@@ -35,7 +35,7 @@ DECOMP_ALWAYS_INLINE s32 CountStrings(const char* const* table)
 
 // from Shift-JIS to EUC-JP
 // 0x00163DF8
-DECOMP_NOINLINE void ShiftJisToEuc(const char* text, char* out)
+void ShiftJisToEuc(const char* text, char* out)
 {
     s32 length = strlen(text);
     for (s32 i = 0; i < length; i++) {
@@ -67,7 +67,7 @@ DECOMP_NOINLINE void ShiftJisToEuc(const char* text, char* out)
 }
 
 // 0x007A2F38
-DECOMP_NOINLINE s32 KanaToRomaji(const char* text, char* out)
+s32 KanaToRomaji(const char* text, char* out)
 {
     s32 used = 0;
     *out = '\0';
@@ -122,7 +122,7 @@ DECOMP_NOINLINE s32 KanaToRomaji(const char* text, char* out)
 }
 
 // 0x007C3130
-DECOMP_NOINLINE s32 RomajiToPhones(const char* text, u16* out, s32* size)
+s32 RomajiToPhones(const char* text, u16* out, s32* size)
 {
     s32 num = 0;
     s32 position = 0;
@@ -156,7 +156,7 @@ DECOMP_NOINLINE s32 RomajiToPhones(const char* text, u16* out, s32* size)
 
 // voiceless vowels: the words are repeated with "i" and "u" between voiceless consonants replaced
 // 0x0015ADA8
-DECOMP_NOINLINE s32 AddDevoicedVariant(u8* flags, const char* text, u16* out, s32* num)
+s32 AddDevoicedVariant(u8* flags, const char* text, u16* out, s32* num)
 {
     s32 savedNum = *num;
     s32 end = strlen(text) - 1;
@@ -250,7 +250,7 @@ DECOMP_NOINLINE s32 AddDevoicedVariant(u8* flags, const char* text, u16* out, s3
 }
 
 // 0x007B2D0C
-DECOMP_NOINLINE s32 PinyinToPhones(const char* text, u16* out, s32* size)
+s32 PinyinToPhones(const char* text, u16* out, s32* size)
 {
     if (text == NULL) {
         return -2;

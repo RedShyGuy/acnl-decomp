@@ -15,7 +15,7 @@ class ShaderProgram : public GfxObject
 {
 public:
     // the geometry stage set last (m_GeometryMode)
-    enum GeometryMode : u8
+    enum GeometryMode
     {
         GEOMETRY_MODE_NONE = 0,     // not set yet
         GEOMETRY_MODE_VERTEX = 1,   // the vertex shader alone

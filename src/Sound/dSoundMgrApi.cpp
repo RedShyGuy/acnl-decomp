@@ -22,7 +22,7 @@
 #include "netgame/netgame_Api.h"
 #include "stage/stage_Api.h"
 #include "time/time_Api.h"
-#include <cstring>
+#include <string.h>
 
 // The static interface of the sound layer (a code block of its own in the original).
 

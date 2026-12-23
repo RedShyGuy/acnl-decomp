@@ -22,17 +22,17 @@ public:
     virtual const anim::AnimResult* GetResult(void* pTarget, int memberIdx) const // 0x007388A4 slot 0x18 (name is ours)
     {
         const anim::AnimBlendOp* pBlendOp = m_pAnimGroup->GetBlendOperation(memberIdx);
-        if (pBlendOp != nullptr && pBlendOp->HasBlend()) {
+        if (pBlendOp != NULL && pBlendOp->HasBlend()) {
             anim::AnimResult result;
             result.m_EnabledFlags = 0;
             bool hasResult = false;
             for (int i = m_AnimObjects.size() - 1; i >= 0; --i) {
                 const AnimObject* pAnimObject = m_AnimObjects[i];
-                if (pAnimObject == nullptr) {
+                if (pAnimObject == NULL) {
                     continue;
                 }
                 const anim::AnimResult* pResult = pAnimObject->GetResult(&result, memberIdx);
-                if (pResult == nullptr) {
+                if (pResult == NULL) {
                     continue;
                 }
                 hasResult = true;
@@ -40,18 +40,18 @@ public:
                     return static_cast<const anim::AnimResult*>(pTarget);
                 }
             }
-            return hasResult ? static_cast<const anim::AnimResult*>(pTarget) : nullptr;
+            return hasResult ? static_cast<const anim::AnimResult*>(pTarget) : NULL;
         }
         for (int i = m_AnimObjects.size() - 1; i >= 0; --i) {
             const AnimObject* pAnimObject = m_AnimObjects[i];
-            if (pAnimObject != nullptr) {
+            if (pAnimObject != NULL) {
                 const anim::AnimResult* pResult = pAnimObject->GetResult(pTarget, memberIdx);
-                if (pResult != nullptr) {
+                if (pResult != NULL) {
                     return pResult;
                 }
             }
         }
-        return nullptr;
+        return NULL;
     }
 
     static const TypeInfo s_TypeInfo;

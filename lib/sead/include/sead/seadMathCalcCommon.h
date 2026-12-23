@@ -24,8 +24,6 @@ template <typename T>
 class Vector3;
 } // namespace sead
 
-// the hand-written VFP assembly of sead's math (the *CalcCtr classes, on the nn::math types)
-#define SEAD_MATH_ASM __attribute__((naked))
 
 namespace sead {
 // an entry of the table of sinCosIdx: one of 256 steps per turn (and the first again), with the

@@ -19,7 +19,7 @@ public:
     class AcNpcSpShopHioNode;
 
     // the kinds of the unit map of the shop (GetShopUnitKind / Func3007BC, Other/dShopUnitMap.h; names after their use)
-    enum UnitKind : u8 {
+    enum UnitKind {
         UNIT_KIND_HOME = 1,               // the home unit of the NPC
         UNIT_KIND_HOME_2 = 2,             // the home unit of the gardening shop and of the remake shop
         UNIT_KIND_HOME_3 = 3,             // the home unit of the remake shop when SvTownShopsUnk13428::IsRemakeUnlocked does not hold
@@ -81,20 +81,20 @@ public:
     // 0x001C0A7C slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x001C09B4 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual ~AcNpcSpShop();
-    oml::framework::Result Calc() override; // 0x00605C2C slot 0x24
+    oml::framework::Result Calc(); // 0x00605C2C slot 0x24
     // not while the player looks at an item that it could talk about
-    bool vf_0x48(DemoActor* actor) override; // 0x0070E2D8 slot 0x48
-    void vf_0x50(u8 message, netgame::PlayerNo player) override; // 0x0057BB04 slot 0x50
-    const nn::math::VEC3_* vf_0x54() override; // 0x0070DD10 slot 0x54
-    const nn::math::VEC3_* vf_0x58() override; // 0x00752DB4 slot 0x58
-    void* vf_0x5C() override; // 0x0070D9EC slot 0x5C
-    const nn::math::VEC3_* vf_0x60() override; // 0x0070DC60 slot 0x60
-    bool StartInitialize() override; // 0x00106C11 slot 0x78
-    bool EndInitialize() override; // 0x001BF064 slot 0x80
-    bool EndFinalize() override; // 0x001BF310 slot 0x8C
-    void vf_0x90(u8 message) override; // 0x00578340 slot 0x90
-    void vf_0x11C() override; // 0x006E5080 slot 0x11C
-    bool vf_0x148() override; // 0x001BF7E4 slot 0x148
+    bool vf_0x48(DemoActor* actor); // 0x0070E2D8 slot 0x48
+    void vf_0x50(u8 message, netgame::PlayerNo player); // 0x0057BB04 slot 0x50
+    const nn::math::VEC3_* vf_0x54(); // 0x0070DD10 slot 0x54
+    const nn::math::VEC3_* vf_0x58(); // 0x00752DB4 slot 0x58
+    void* vf_0x5C(); // 0x0070D9EC slot 0x5C
+    const nn::math::VEC3_* vf_0x60(); // 0x0070DC60 slot 0x60
+    bool StartInitialize(); // 0x00106C11 slot 0x78
+    bool EndInitialize(); // 0x001BF064 slot 0x80
+    bool EndFinalize(); // 0x001BF310 slot 0x8C
+    void vf_0x90(u8 message); // 0x00578340 slot 0x90
+    void vf_0x11C(); // 0x006E5080 slot 0x11C
+    bool vf_0x148(); // 0x001BF7E4 slot 0x148
     // whether the NPC walks after the player (not in the net game, not after a screen stage)
     virtual bool vf_0x164(); // 0x0070DA7C slot 0x164
     // whether the NPC has a transition handle (not in the net game)
@@ -122,7 +122,7 @@ public:
     bool Func1BF350(); // 0x001BF350
     // where the NPC walks: next to the unit of the player in the shop area, or back to the home unit (isNewSearch: the
     // path is searched again)
-    DECOMP_NOINLINE nn::math::VEC3 GetWalkTarget(bool isNewSearch); // 0x001BF450
+    nn::math::VEC3 GetWalkTarget(bool isNewSearch); // 0x001BF450
 
     u8 m_1DD4;                           // 0x1DD4 (vf_0x18C)
     u8 m_1DD5;                           // 0x1DD5 (1)

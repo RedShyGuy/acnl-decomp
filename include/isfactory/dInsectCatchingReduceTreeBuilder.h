@@ -12,8 +12,8 @@ public:
     InsectCatchingReduceTreeBuilder(Field* field, sead::Random* random, TourData* tourData) : VillageBuilder(field, random, tourData)
     {
     }
-    ~InsectCatchingReduceTreeBuilder() override;
-    void SetupItems() override;
+    ~InsectCatchingReduceTreeBuilder();
+    void SetupItems();
 };
 ASSERT_SIZE(InsectCatchingReduceTreeBuilder, 0x10);
 } // namespace isfactory

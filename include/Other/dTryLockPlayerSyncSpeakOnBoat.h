@@ -17,5 +17,5 @@ public:
     {
     }
 
-    bool Check(u32 player, u32 stage) override; // ModuleKappei.cro +0x0021F8 slot 0x00
+    bool Check(u32 player, u32 stage); // ModuleKappei.cro +0x0021F8 slot 0x00
 };

@@ -22,13 +22,20 @@ public:
     static const u16 PROTOCOL_ID = 3;
 
     // (inline in NATTraversalRelayClient::Init and CreateNATTraversalRelayProtocol)
-    NATTraversalRelayProtocol() : m_pClient(nullptr), m_ReportClient(0)
+    NATTraversalRelayProtocol() : m_pClient(NULL), m_ReportClient(0)
     {
         m_pClient = new NATTraversalProtocolClient(0);
         m_pClient->m_ProtocolId = PROTOCOL_ID;
     }
-    virtual ~NATTraversalRelayProtocol(); // 0x003B846C slot 0x00
+    // 0x003B846C slot 0x00
     // 0x003B8414 slot 0x04 | fefates:bytes (deleting dtor)
+    virtual ~NATTraversalRelayProtocol()
+    {
+        if (m_pClient != NULL) {
+            delete m_pClient;
+            m_pClient = NULL;
+        }
+    }
     virtual void RequestProbeInitiation(const nn::nex::qList<nn::nex::StationURL>& targets); // 0x003B8404 slot 0x5C
     virtual void InitiateProbe(const nn::nex::StationURL& url); // 0x003B83E8 slot 0x60
     virtual void RequestProbeInitiationExt(const nn::nex::qList<nn::nex::StationURL>& targets, const nn::nex::StationURL& source); // 0x003B840C slot 0x64

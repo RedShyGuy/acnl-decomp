@@ -13,7 +13,7 @@ class ObjectCoinStone : public ::fgobj::ObjectExe
 public:
     virtual ~ObjectCoinStone(); // 0x005959F8 slot 0x00
     // 0x005959C8 (deleting dtor)
-    s32 Execute() override; // 0x00595930 slot 0x20
+    s32 Execute(); // 0x00595930 slot 0x20
 
     u16 m_Direction = 0;    // 0x124 the direction of the shake (a 16-bit angle)
     s16 m_Phase = 0;        // 0x126 half a sine wave in steps of 0x1000

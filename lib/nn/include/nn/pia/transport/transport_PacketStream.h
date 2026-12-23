@@ -65,7 +65,7 @@ public:
     // the packet at index, null outside of the ring
     common::Packet* GetPacket(u32 index) const
     {
-        return index < m_PacketNum ? &m_pPackets[index] : nullptr;
+        return index < m_PacketNum ? &m_pPackets[index] : NULL;
     }
 
     u32 m_PacketNum;           // 0x00

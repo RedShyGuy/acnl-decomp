@@ -3,13 +3,6 @@
 
 namespace nn {
 namespace nex {
-// 0x003B5B90 slot 0x00
-// 0x003B5B58 (deleting dtor)
-nn::nex::_DDL_DataStoreReqGetInfo::~_DDL_DataStoreReqGetInfo()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 // 0x003B5A44
 void nn::nex::_DDL_DataStoreReqGetInfo::Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreReqGetInfo* pData)
 {
@@ -27,7 +20,7 @@ void nn::nex::_DDL_DataStoreReqGetInfo::Extract(nn::nex::Message* pMessage, nn::
     if (pMessage->m_IsError) {
         return;
     }
-    _Type_qvector<DDLClassMetaType<DataStoreKeyValue>>::Extract(pMessage, &pData->m_RequestHeaders);
+    _Type_qvector<DDLClassMetaType<DataStoreKeyValue> >::Extract(pMessage, &pData->m_RequestHeaders);
     if (pMessage->m_IsError) {
         return;
     }

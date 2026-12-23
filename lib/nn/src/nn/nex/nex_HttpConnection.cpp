@@ -4,7 +4,7 @@
 #include "nn/nex/nex_String.h"
 #include "nn/nex/nex_Time.h"
 
-#include <cstdio>
+#include <stdio.h>
 
 namespace nn {
 namespace nex {
@@ -13,12 +13,6 @@ namespace nex {
 nn::nex::HttpConnection::~HttpConnection()
 {
     // nothing to do
-}
-
-// 0x0072AFA0 slot 0x18
-bool nn::nex::HttpConnection::IsChunked() const
-{
-    return m_IsChunked;
 }
 
 // 0x0037103C slot 0x50

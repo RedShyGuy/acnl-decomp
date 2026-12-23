@@ -20,7 +20,7 @@ public:
     static const u8 PORT = 1;
 
     // (inline in NATTraversalEngine::RegisterRelay)
-    explicit NATTraversalStream(NATTraversalEngine* pEngine) : HighLevelStream(static_cast<Stream::Type>(TYPE), nullptr), m_ReceivedCount(0), m_pEngine(pEngine)
+    explicit NATTraversalStream(NATTraversalEngine* pEngine) : HighLevelStream(static_cast<Stream::Type>(TYPE), NULL), m_ReceivedCount(0), m_pEngine(pEngine)
     {
         Listen(PORT);
     }

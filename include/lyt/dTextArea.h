@@ -38,7 +38,7 @@ public:
     virtual ~TextArea(); // 0x0050C450 slot 0x00
     // 0x0050C43C slot 0x04 (deleting dtor)
     // the text, the cursor and the highlights of the visible lines
-    void Calc(bool isAnimate) override; // 0x0050B56C slot 0x08
+    void Calc(bool isAnimate); // 0x0050B56C slot 0x08
     // builds the layout from arcReader and the decorations from decorArcReader (NULL: arcReader)
     virtual void Setup(ssys::ma::lyt::ArcResAccReader* arcReader, ssys::ma::lyt::ArcResAccReader* decorArcReader); // 0x0050B0AC slot 0x10
     // the index of the character at the position of the lower screen; true if it is behind the end of its line
@@ -59,7 +59,7 @@ public:
     virtual void ApplyText(u16 length); // 0x0050ACD8 slot 0x34
 
     // (inline) the width of a character with the writer of the text area (0 for control characters)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE f32 GetCharWidth(u16 c) // 0x00747A60
+    f32 GetCharWidth(u16 c) // 0x00747A60
     {
         if (c < ' ') {
             return 0.0f;
@@ -71,14 +71,14 @@ public:
     }
 
     // the text manager gets the initial text of the keyboard
-    DECOMP_NOINLINE void LoadInitialText(); // 0x0050ABBC
+    void LoadInitialText(); // 0x0050ABBC
     // the cursor is shown at the end of the previous line (it stays so while the cursor is at a line start)
-    DECOMP_NOINLINE bool UpdateLineEnd(); // 0x0050AC34
+    bool UpdateLineEnd(); // 0x0050AC34
     void SetLineEnd(bool isLineEnd); // 0x0050AD00
     // the line of the cursor
-    DECOMP_NOINLINE s32 GetCursorLine(); // 0x0050AD98
+    s32 GetCursorLine(); // 0x0050AD98
     // the first line follows the cursor
-    DECOMP_NOINLINE void ScrollToCursor(); // 0x0050AFDC
+    void ScrollToCursor(); // 0x0050AFDC
     // (inline, the parts of Calc that TextAreaOneLine, TextAreaBoard and TextAreaMail share; variant VARIANT_*)
     enum Variant
     {

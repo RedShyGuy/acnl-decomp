@@ -18,18 +18,11 @@
 namespace nn {
 namespace nex {
 namespace {
-// the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
-}
-
 // (inline) the call context of the caller succeeds
 inline void SignalSuccess(u32 callContextId)
 {
     CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(callContextId);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->SetStateImpl(CallContext::STATE_SUCCESS, qResult(qResult::SUCCESS), true);
     }
 }
@@ -42,8 +35,8 @@ const u32 SESSION_KEY_BITS = 256;
 void nn::nex::JobTicketManagerAcquireTicket::RequestTicket()
 {
     qMap<u32, Ticket*>::iterator it = m_pManager->m_Tickets.find(m_TargetId);
-    Ticket* pTicket = it != m_pManager->m_Tickets.end() ? it->second : nullptr;
-    if (pTicket != nullptr) {
+    Ticket* pTicket = it != m_pManager->m_Tickets.end() ? it->second : NULL;
+    if (pTicket != NULL) {
         *m_ppTicket = pTicket;
         pTicket->AcquireRef();
         SetToComplete();
@@ -51,7 +44,7 @@ void nn::nex::JobTicketManagerAcquireTicket::RequestTicket()
         return;
     }
     AuthenticationClient* pClient = m_pManager->m_pClient;
-    if (pClient->m_pDefaultCredentials == nullptr) {
+    if (pClient->m_pDefaultCredentials == NULL) {
         SetToComplete();
         SignalSuccess(m_CallContextId);
         return;
@@ -67,7 +60,7 @@ void nn::nex::JobTicketManagerAcquireTicket::RequestTicket()
     m_ProtocolCallContext.SetOwner(pEndPoint, pEndPoint->m_ConnectionId);
     qResult result;
     {
-        ScopedCS lock(GetSchedulerLock());
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
         result = pEndPoint->_Send(message.GetBuffer(), 1, false, 0, 0);
     }
     static_cast<bool>(result);

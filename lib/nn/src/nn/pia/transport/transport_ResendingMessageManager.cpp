@@ -32,7 +32,7 @@ nn::Result nn::pia::transport::ResendingMessageManager::Initialize(unsigned int 
     m_pMessages = common::NewArray<u8*>(m_MessageNumMax);
     for (u32 i = 0; i < m_MessageNumMax; i++) {
         u8* pMessage = static_cast<u8*>(::operator new(MESSAGE_SIZE_MAX, common::HeapManager::GetHeap(), 4));
-        if (pMessage != nullptr) {
+        if (pMessage != NULL) {
             for (u32 j = 0; j < MESSAGE_SIZE_MAX; j++) {
                 pMessage[j] = 0;
             }
@@ -43,7 +43,7 @@ nn::Result nn::pia::transport::ResendingMessageManager::Initialize(unsigned int 
     m_pStationIndices = common::NewArray<StationIndex>(m_MessageNumMax);
     m_pStationAddresses = new common::StationAddress[m_MessageNumMax];
     ProtocolId* pProtocolIds = static_cast<ProtocolId*>(pead::AllocMemory(m_MessageNumMax * sizeof(ProtocolId), common::HeapManager::GetHeap()));
-    if (pProtocolIds != nullptr) {
+    if (pProtocolIds != NULL) {
         for (u32 i = 0; i < m_MessageNumMax; i++) {
             ::new (&pProtocolIds[i]) ProtocolId(ProtocolId::INVALID);
         }
@@ -59,21 +59,23 @@ bool nn::pia::transport::ResendingMessageManager::StopResending(unsigned int ack
     if (ackId == 0) {
         return false;
     }
+    bool isStopped = false;
     for (u32 i = 0; i < m_MessageNumMax; i++) {
         if (m_pAckIds[i] == ackId) {
             m_pAckIds[i] = 0;
             m_pTimeouts[i] = 0;
             m_pSendTimes[i] = 0;
-            return true;
+            isStopped = true;
+            break;
         }
     }
-    return false;
+    return isStopped;
 }
 
 // 0x0045CA08 | fefates:bytes [tier B]
 nn::Result nn::pia::transport::ResendingMessageManager::CreateInstance()
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return common::RESULT_ALREADY_EXISTS;
     }
     s_pInstance = new ResendingMessageManager;
@@ -124,17 +126,17 @@ nn::Result nn::pia::transport::ResendingMessageManager::SetSendMessage(unsigned 
 // 0x0045CBEC | fefates:bytes [tier B]
 void nn::pia::transport::ResendingMessageManager::DestroyInstance()
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         s_pInstance->Finalize();
         delete s_pInstance;
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
 }
 
 // 0x0045CC30 | fefates:bytes [tier B]
 void nn::pia::transport::ResendingMessageManager::Cleanup()
 {
-    m_pPacketHandler = nullptr;
+    m_pPacketHandler = NULL;
     m_pAckIds[0] = 0;
 }
 
@@ -189,42 +191,42 @@ nn::Result nn::pia::transport::ResendingMessageManager::Dispatch()
 // 0x0045CE04 | fefates:bytes [tier B]
 void nn::pia::transport::ResendingMessageManager::Finalize()
 {
-    if (m_pSendTimes == nullptr) {
+    if (m_pSendTimes == NULL) {
         return;
     }
     common::DeleteArray(m_pSendTimes);
-    if (m_pTimeouts != nullptr) {
+    if (m_pTimeouts != NULL) {
         common::DeleteArray(m_pTimeouts);
     }
-    if (m_pAckIds != nullptr) {
+    if (m_pAckIds != NULL) {
         common::DeleteArray(m_pAckIds);
     }
     for (u32 i = 0; i < m_MessageNumMax; i++) {
-        if (m_pMessages[i] != nullptr) {
+        if (m_pMessages[i] != NULL) {
             common::DeleteArray(m_pMessages[i]);
         }
     }
-    if (m_pMessages != nullptr) {
+    if (m_pMessages != NULL) {
         common::DeleteArray(m_pMessages);
     }
-    if (m_pMessageSizes != nullptr) {
+    if (m_pMessageSizes != NULL) {
         common::DeleteArray(m_pMessageSizes);
     }
-    if (m_pStationIndices != nullptr) {
+    if (m_pStationIndices != NULL) {
         common::DeleteArray(m_pStationIndices);
     }
     delete[] m_pStationAddresses;
-    if (m_pProtocolIds != nullptr) {
+    if (m_pProtocolIds != NULL) {
         common::DeleteArray(m_pProtocolIds);
     }
-    m_pSendTimes = nullptr;
-    m_pTimeouts = nullptr;
-    m_pAckIds = nullptr;
-    m_pMessages = nullptr;
-    m_pMessageSizes = nullptr;
-    m_pStationIndices = nullptr;
-    m_pStationAddresses = nullptr;
-    m_pProtocolIds = nullptr;
+    m_pSendTimes = NULL;
+    m_pTimeouts = NULL;
+    m_pAckIds = NULL;
+    m_pMessages = NULL;
+    m_pMessageSizes = NULL;
+    m_pStationIndices = NULL;
+    m_pStationAddresses = NULL;
+    m_pProtocolIds = NULL;
 }
 
 // 0x007366C0 | fefates:bytes [tier B]
@@ -244,16 +246,11 @@ bool nn::pia::transport::ResendingMessageManager::CheckNowResending(unsigned int
 // 0x00736750 | fefates:bytes [tier B]
 u32 nn::pia::transport::ResendingMessageManager::ExtractAckIdFromMessage(const unsigned char* pData, unsigned int size) const
 {
-    if (size < sizeof(u32)) {
-        return 0;
+    u32 ackId = 0;
+    if (size >= sizeof(u32)) {
+        ackId = common::deserializeU32(pData + size - sizeof(u32));
     }
-    return common::deserializeU32(pData + size - sizeof(u32));
-}
-
-// 0x0073676C
-void nn::pia::transport::ResendingMessageManager::Trace(u64) const
-{
-    // empty (in the original too)
+    return ackId;
 }
 
 } // namespace transport

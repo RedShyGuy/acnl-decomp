@@ -49,12 +49,12 @@ inline int ToBlue(int y, int cb)
 // (the saturation is the usat instruction, also with the shift of the 5/6 bit values)
 inline u8 Saturate(int value)
 {
-    return __builtin_arm_usat(value, 8);
+    return __usat(value, 8);
 }
 
 inline u16 ToRgb565(int y, int cb, int cr)
 {
-    return __builtin_arm_usat(ToRed(y, cr) >> 3, 5) << 11 | __builtin_arm_usat(ToGreen(y, cb, cr) >> 2, 6) << 5 | __builtin_arm_usat(ToBlue(y, cb) >> 3, 5);
+    return __usat(ToRed(y, cr) >> 3, 5) << 11 | __usat(ToGreen(y, cb, cr) >> 2, 6) << 5 | __usat(ToBlue(y, cb) >> 3, 5);
 }
 
 // The output formats. GetMcu returns where the MCU (or the scaled down MCU at sx, sy) starts,

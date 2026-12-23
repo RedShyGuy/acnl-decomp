@@ -22,7 +22,7 @@ public:
         : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_CallContextId(callContextId), m_pManager(pManager), m_SourceId(sourceId), m_TargetId(targetId),
           m_ppTicket(ppTicket)
     {
-        *ppTicket = nullptr;
+        *ppTicket = NULL;
         SetStep(Step(&JobTicketManagerAcquireTicket::RequestTicket, ""));
     }
     virtual ~JobTicketManagerAcquireTicket(); // 0x003C0954 slot 0x00

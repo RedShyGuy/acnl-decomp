@@ -11,7 +11,7 @@ namespace internal {
 class CurveAdshr
 {
 public:
-    enum Status : u8
+    enum Status
     {
         STATUS_ATTACK = 0,
         STATUS_HOLD = 1,

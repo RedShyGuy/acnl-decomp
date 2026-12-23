@@ -6,9 +6,9 @@
 
 namespace pead {
 // 0x0097E42C
-pead::HeapMgr* pead::HeapMgr::s_pInstance = nullptr;
+pead::HeapMgr* pead::HeapMgr::s_pInstance = NULL;
 // 0x0097E430
-pead::Arena* pead::HeapMgr::s_pArena = nullptr;
+pead::Arena* pead::HeapMgr::s_pArena = NULL;
 // 0x0097E434
 pead::HeapMgr pead::HeapMgr::s_Instance;
 // 0x00AE82A8
@@ -27,7 +27,7 @@ pead::FixedPtrArray<pead::Heap, 4> pead::HeapMgr::s_IndependentHeaps;
 void pead::HeapMgr::initialize(Arena* arena)
 {
     s_pArena = arena;
-    s_Instance.mAllocFailedCallback = nullptr;
+    s_Instance.mAllocFailedCallback = NULL;
     SafeStringBase<char> name("RootHeap");
     Heap* root = ExpHeap::tryCreate(arena->mStart, arena->mSize, name, false);
     s_RootHeaps.pushBack(root);
@@ -38,7 +38,7 @@ void pead::HeapMgr::initialize(Arena* arena)
 void pead::HeapMgr::destroy()
 {
     ScopedLock lock(getHeapTreeLockCS_());
-    s_Instance.mAllocFailedCallback = nullptr;
+    s_Instance.mAllocFailedCallback = NULL;
     while (s_IndependentHeaps.size() != 0) {
         s_IndependentHeaps.at(s_IndependentHeaps.size() - 1)->destroy();
         s_IndependentHeaps.popBack();
@@ -47,9 +47,9 @@ void pead::HeapMgr::destroy()
         s_RootHeaps.at(s_RootHeaps.size() - 1)->destroy();
         s_RootHeaps.popBack();
     }
-    s_pInstance = nullptr;
+    s_pInstance = NULL;
     s_pArena->destroy();
-    s_pArena = nullptr;
+    s_pArena = NULL;
 }
 
 // 0x0053D80C slot 0x00
@@ -71,16 +71,16 @@ pead::Heap* pead::HeapMgr::findContainHeap(const void* ptr) const
     ScopedLock lock(getHeapTreeLockCS_());
     for (Heap** it = s_RootHeaps.begin(); it != s_RootHeaps.end(); it++) {
         Heap* found = (*it)->findContainHeap_(ptr);
-        if (found != nullptr) {
+        if (found != NULL) {
             return found;
         }
     }
     for (Heap** it = s_IndependentHeaps.begin(); it != s_IndependentHeaps.end(); it++) {
         Heap* found = (*it)->findContainHeap_(ptr);
-        if (found != nullptr) {
+        if (found != NULL) {
             return found;
         }
     }
-    return nullptr;
+    return NULL;
 }
 } // namespace pead

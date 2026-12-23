@@ -10,7 +10,7 @@ namespace pia {
 // The modules of pia. The values are the ones the modules pass to common::HeapManager
 // (common = 2 in common::BeginSetup, local = 3, transport = 4, inet = 6, session = 7); the
 // enumerator names are ours, the meaning of the other values is not known.
-enum ModuleType : u8
+enum ModuleType
 {
     MODULE_TYPE_COMMON = 2,
     MODULE_TYPE_LOCAL = 3,
@@ -21,11 +21,15 @@ enum ModuleType : u8
 
 // Index of a station in the session: 0..STATION_INDEX_MAX. 253 marks a station that has no index
 // yet (common::Packet::Reset sets it as the source); the enumerator names are ours.
-enum StationIndex : u8
+enum StationIndex
 {
     STATION_INDEX_MAX = 11,
     STATION_INDEX_UNIDENTIFIED = 253,
 };
+
+// the number of station indices; some range checks compare with it (`index >= 12`) and not with
+// STATION_INDEX_MAX (name is ours)
+const u32 STATION_NUM_MAX = STATION_INDEX_MAX + 1;
 
 // The id of a station in the whole network: 64 bits, but only word aligned (passed in r1:r2 after
 // this). The special indices 253 / 254 / 255 map to the ids -3 / -2 / -1 (Transport::
@@ -49,9 +53,9 @@ struct StationId
 
 // The station ids of the special indices 253 / 254 / 255, each a function-local static
 // (names are ours)
-const StationId& GetStationIdOfIndex253(); // 0x003E254C (name is ours)
-const StationId& GetStationIdOfIndex254(); // 0x003E24FC (name is ours)
-const StationId& GetStationIdOfIndex255(); // 0x003E24AC (name is ours)
+const StationId& GetStationIdOfIndex253();
+const StationId& GetStationIdOfIndex254();
+const StationId& GetStationIdOfIndex255();
 
 } // namespace pia
 } // namespace nn

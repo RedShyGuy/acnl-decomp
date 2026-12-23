@@ -4,6 +4,8 @@
 #include "nn/http/http_Connection.h"
 #include "nn/nex/nex_ForcedCriticalSection.h"
 #include "nn/nex/nex_HttpConnection.h"
+#include "nn/nex/nex_String.h"
+#include "nn/nex/nex_qChain.h"
 #include "nn/nex/nex_qReservedQueue.h"
 #include "nn/nex/nex_qVector.h"
 #include "nn/os/os_Thread.h"
@@ -28,24 +30,95 @@ public:
     virtual nn::nex::qResult AddPostDataAscii(const char* pLabel, const char* pValue); // 0x00384964 slot 0x10
     virtual void SetChunkedPostData(unsigned int size); // 0x00384E58 slot 0x14
     virtual void FinishPostData(); // 0x0038502C slot 0x1C
-    virtual bool IsPostDataFinished(); // 0x0072C0E8 slot 0x20
+    // 0x0072C0E8 slot 0x20
+    virtual bool IsPostDataFinished()
+    {
+        ScopedCS lock(m_Lock);
+        return m_IsPostDataFinished;
+    }
     virtual nn::nex::qResult Start(); // 0x003849C0 slot 0x24 | mk7dlp:callseq
     virtual nn::nex::qResult Cancel(); // 0x00385804 slot 0x28
-    virtual bool GetStatusCode(int* pStatusCode); // 0x0072BD78 slot 0x2C
+    // 0x0072BD78 slot 0x2C
+    virtual bool GetStatusCode(int* pStatusCode)
+    {
+        ScopedCS lock(m_Lock);
+        if (!GetStatus()) {
+            return false;
+        }
+        *pStatusCode = m_StatusCode;
+        return true;
+    }
     virtual nn::nex::qResult ReadBody(unsigned char* pBuffer, unsigned int* pSize, unsigned int maxSize); // 0x003856B4 slot 0x30
     virtual nn::nex::qResult PushPostData(const unsigned char* pData, unsigned int size); // 0x00384EA4 slot 0x34
-    virtual unsigned int GetPostDataFreeSize(); // 0x0072BE0C slot 0x38
-    virtual nn::nex::qResult GetResult() const; // 0x0072C1BC slot 0x3C
-    virtual nn::nex::qResult GetStatus(); // 0x0072C12C slot 0x40
-    virtual bool IsFinished(); // 0x0072BD04 slot 0x44
+    // 0x0072BE0C slot 0x38
+    virtual unsigned int GetPostDataFreeSize()
+    {
+        ScopedCS lock(m_Lock);
+        if (m_IsPostDataFinished) {
+            return 0;
+        }
+        return m_pQueue->GetFreeSize();
+    }
+    virtual nn::nex::qResult GetResult() const { return m_Result; } // 0x0072C1BC slot 0x3C
+    // 0x0072C12C slot 0x40
+    virtual nn::nex::qResult GetStatus()
+    {
+        ScopedCS lock(m_Lock);
+        if (!m_Result) {
+            return m_Result;
+        }
+        return qResult(m_HasStatusCode ? qResult::SUCCESS : qResult::FAILURE);
+    }
+    // 0x0072BD04 slot 0x44
+    virtual bool IsFinished()
+    {
+        ScopedCS lock(m_Lock);
+        return m_pQueue->m_Count == 0 && m_Data.begin() == m_Data.end() && m_IsDone;
+    }
     virtual nn::nex::qResult AddPostDataBinary(const char* pLabel, const unsigned char* pData, unsigned int size); // 0x00384900 slot 0x48
-    virtual bool GetHeaderField(const char* pLabel, nn::nex::String* pValue); // 0x0072BE78 slot 0x4C
+    // 0x0072BE78 slot 0x4C
+    virtual bool GetHeaderField(const char* pLabel, nn::nex::String* pValue)
+    {
+        ScopedCS lock(m_Lock);
+        if (!GetStatus() || m_Unknown0x10CE != 0) {
+            return false;
+        }
+        if (strcmp(pLabel, "Content-Length") == 0) {
+            // (from the response that the thread received)
+            const char* pContentLength = m_ContentLength;
+            if (strcmp(pContentLength, "") == 0) {
+                return false;
+            }
+            String::ReleaseBuffer(pValue->m_pString);
+            String::CopyUtf8String(&pValue->m_pString, pContentLength);
+            return true;
+        }
+        size_t size = 0;
+        if (m_Connection.GetHeaderField(pLabel, NULL, 0, &size).IsFailure()) {
+            return false;
+        }
+        u32 bufferSize = size + 1;
+        if (bufferSize > 0x1000) {
+            return false;
+        }
+        char* pBuffer = static_cast<char*>(MemoryManager::Allocate(bufferSize));
+        memset(pBuffer, 0, bufferSize);
+        bool isFound = m_Connection.GetHeaderField(pLabel, pBuffer, bufferSize, NULL).IsSuccess();
+        if (isFound) {
+            String::ReleaseBuffer(pValue->m_pString);
+            String::CopyUtf8String(&pValue->m_pString, pBuffer);
+        }
+        if (pBuffer != NULL) {
+            MemoryManager::Free(pBuffer);
+        }
+        return isFound;
+    }
     virtual void SetUnknown0x10CE(); // 0x00385070 slot 0x50
     virtual bool AddRootCa(const unsigned char* pCertificate, int size); // 0x00385894 slot 0x54 | mk7dlp:bytes
     virtual void SetBufferSize(unsigned int size); // 0x003850B4 slot 0x58
 
     // the result of nn::http as a result of nex
-    static DECOMP_NOINLINE nn::nex::qResult ConvertResult(nn::Result result); // 0x00384F94
+    static nn::nex::qResult ConvertResult(nn::Result result); // 0x00384F94
     // the thread (only a nop in the original that falls into Run)
     // (the parameter is the connection; uptr: the thread shares the TypeInfo of the uptr threads)
     static void ThreadProc(uptr arg); // 0x003850C0

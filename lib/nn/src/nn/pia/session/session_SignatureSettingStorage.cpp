@@ -16,12 +16,6 @@ nn::pia::session::SignatureSettingStorage::~SignatureSettingStorage()
     // empty (in the original too)
 }
 
-// 0x00734158 slot 0x0C (name is ours)
-const void* nn::pia::session::SignatureSettingStorage::GetSetting() const
-{
-    return m_IsSet ? m_pSetting : nullptr;
-}
-
 } // namespace session
 } // namespace pia
 } // namespace nn

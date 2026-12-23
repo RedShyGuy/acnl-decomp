@@ -27,7 +27,7 @@ namespace nex {
 class Framework
 {
 public:
-    enum State : u8
+    enum State
     {
         UNINITIALIZED = 0,
         READY = 1,     // the thread runs
@@ -54,7 +54,7 @@ public:
     // the System and the network thread
     bool Initialize(Sender* sender, SystemCallback* callback); // 0x00518A68
     // stops the thread and deletes the System (not while the independent server is connected)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void Finalize() // 0x001329E4
+    void Finalize() // 0x001329E4
     {
         if ((m_ConnectFlags & CONNECT_FLAG_INDEPENDENT) || m_State == UNINITIALIZED) {
             return;
@@ -74,7 +74,7 @@ public:
         m_State = UNINITIALIZED;
     }
     // clears the published state and the errors
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void Reset() // 0x00132994
+    void Reset() // 0x00132994
     {
         m_Section.Enter();
         m_MatchInfoThread.Clear();
@@ -86,7 +86,7 @@ public:
         m_IsInternet = false;
     }
     // takes over the state of the network thread (every frame)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void Update() // 0x001364B4
+    void Update() // 0x001364B4
     {
         m_Section.Enter();
         m_MatchInfo = m_MatchInfoThread;
@@ -100,7 +100,7 @@ public:
         m_Section.Exit();
     }
     // hands the command to the thread or checks the running one: true once it is done
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool ProcessCommand(Command::ID id, const void* param = NULL) // 0x00132AC8 | libgarden
+    bool ProcessCommand(Command::ID id, const void* param = NULL) // 0x00132AC8 | libgarden
     {
         if (m_Command.id == Command::NONE) {
             m_Error.ClearRecoverable();
@@ -125,8 +125,8 @@ public:
         return false;
     }
     // the recoverable error is cleared
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void ClearError() { m_Error.ClearRecoverable(); } // 0x00138844
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool ResetSyncClock() // 0x00132A90
+    void ClearError() { m_Error.ClearRecoverable(); } // 0x00138844
+    bool ResetSyncClock() // 0x00132A90
     {
         if (m_Command.id == Command::NONE && (m_IsBlocked || m_State <= LOGGED_IN)) {
             return true;
@@ -134,7 +134,7 @@ public:
         return ProcessCommand(Command::RESET_SYNC_CLOCK);
     }
     // leaves the session and closes all connections, then stops the thread
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool DisconnectAll() // 0x0012C0E8
+    bool DisconnectAll() // 0x0012C0E8
     {
         Command::ID id = m_Command.id;
         if (id != Command::NONE && id != Command::LEAVE_SESSION && id != Command::LEAVE_SESSION_14 &&
@@ -181,7 +181,7 @@ public:
         Finalize();
         return true;
     }
-    DECOMP_EMIT_COPY bool IsLocal() const // 0x0012E378
+    bool IsLocal() const // 0x0012E378
     {
         return !m_IsBlocked && m_State > READY && !m_IsInternet;
     }
@@ -224,9 +224,9 @@ public:
     bool ModifySessionAttribute(const nn::pia::StationId* stationId); // 0x00519D08
 
     // the state for the game
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u32 GetFrameCount() const { return m_MatchInfo.instanceId; } // 0x00747F90
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const nn::pia::StationId& GetLocalStationId() const { return m_MatchInfo.localStation; } // 0x00747F98
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsParticipant(const nn::pia::StationId& stationId) const // 0x00747FA0
+    u32 GetFrameCount() const { return m_MatchInfo.instanceId; } // 0x00747F90
+    const nn::pia::StationId& GetLocalStationId() const { return m_MatchInfo.localStation; } // 0x00747F98
+    bool IsParticipant(const nn::pia::StationId& stationId) const // 0x00747FA0
     {
         if (stationId == nn::pia::StationId(0xFFFFFFFD, 0xFFFFFFFF)) {
             return false;
@@ -238,7 +238,7 @@ public:
         }
         return false;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u32 GetErrorCode() const // 0x00748030
+    u32 GetErrorCode() const // 0x00748030
     {
         if (m_Error.m_Level != 0 && m_Command.id == Command::NONE) {
             return m_Error.m_ErrorCode;
@@ -246,7 +246,7 @@ public:
         return 0;
     }
     // the kind of the error for the game (3: none)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u8 GetErrorKind() const // 0x00748054
+    u8 GetErrorKind() const // 0x00748054
     {
         if (m_Error.m_Level == 0 || m_Command.id != Command::NONE) {
             return 3;
@@ -274,20 +274,20 @@ public:
             return 3;
         }
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u8 GetErrorLevel() const { return m_Error.m_Level; } // 0x007480E8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsInitialized(bool ignoresBlock) const // 0x007480F0
+    u8 GetErrorLevel() const { return m_Error.m_Level; } // 0x007480E8
+    bool IsInitialized(bool ignoresBlock) const // 0x007480F0
     {
         if (m_IsBlocked && !ignoresBlock) {
             return false;
         }
         return m_State != UNINITIALIZED;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s64 GetSessionTime() const { return m_MatchInfo.time; } // 0x00748118
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsBlocked() const { return m_IsBlocked; } // 0x00748128
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const nn::pia::StationId& GetHostStationId() const { return m_MatchInfo.hostStation; } // 0x00748134
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool HasNotification(u8 mask) const { return (m_MatchInfo.notif3Received & mask) != 0; } // 0x0074813C
+    s64 GetSessionTime() const { return m_MatchInfo.time; } // 0x00748118
+    bool IsBlocked() const { return m_IsBlocked; } // 0x00748128
+    const nn::pia::StationId& GetHostStationId() const { return m_MatchInfo.hostStation; } // 0x00748134
+    bool HasNotification(u8 mask) const { return (m_MatchInfo.notif3Received & mask) != 0; } // 0x0074813C
     // the round trip time to the station (0 if it is not in the session)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u32 GetRtt(const nn::pia::StationId& stationId) const // 0x0074814C
+    u32 GetRtt(const nn::pia::StationId& stationId) const // 0x0074814C
     {
         for (s32 i = 0; i < 4; i++) {
             if (m_MatchInfo.participants[i].stationId == stationId) {
@@ -297,19 +297,19 @@ public:
         return 0;
     }
     // an error and no command
-    DECOMP_EMIT_COPY bool IsError() const { return m_Error.m_Level != 0 && m_Command.id == Command::NONE; } // 0x007481C8
-    DECOMP_EMIT_COPY bool IsLoggedIn(bool ignoresBlock) const // 0x007481EC
+    bool IsError() const { return m_Error.m_Level != 0 && m_Command.id == Command::NONE; } // 0x007481C8
+    bool IsLoggedIn(bool ignoresBlock) const // 0x007481EC
     {
         if (m_IsBlocked && !ignoresBlock) {
             return false;
         }
         return m_State > READY;
     }
-    DECOMP_EMIT_COPY bool IsHost() const // 0x00748218
+    bool IsHost() const // 0x00748218
     {
         return m_State == STATE_3 || (m_State == STATE_5 && m_MatchInfo.localStation == m_MatchInfo.hostStation);
     }
-    DECOMP_EMIT_COPY bool IsInternet(bool ignoresBlock) const // 0x0074825C
+    bool IsInternet(bool ignoresBlock) const // 0x0074825C
     {
         if (m_IsBlocked && !ignoresBlock) {
             return false;

@@ -2,6 +2,7 @@
 
 #include <new>
 
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/detail/gx_Context.h"
 #include "nn/nstd/nstd_String.h"
@@ -14,13 +15,6 @@
 namespace nw {
 namespace gfx {
 namespace {
-// a PICA command header (3dbrew "GPU/Internal Registers"): register, byte mask, extra parameters,
-// consecutive registers (name is ours)
-constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0, bool isConsecutive = false)
-{
-    return reg | (mask << 16) | (extraCount << 20) | (isConsecutive ? 0x80000000 : 0);
-}
-
 // a float uniform index in 32-bit mode
 const u32 FLOAT_UNIFORM_F32 = 0x80000000;
 // the float uniforms of the gfx shaders (names are ours)
@@ -81,9 +75,9 @@ void nw::gfx::MeshRenderer::SetMatrixPalette(SkeletalModel* pModel, res::ResPrim
         if (i == 0) {
             u32* pCommand = nn::gx::detail::s_pCommandBufferCurrent;
             pCommand[0] = FLOAT_UNIFORM_F32 | (UNIFORM_MATRIX_PALETTE + i * 3);
-            pCommand[1] = Header(REG_VSH_FLOATUNIFORM_INDEX);
+            pCommand[1] = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);
             internal::NWCopyMtx34WithHeader(reinterpret_cast<f32*>(pCommand + 2), pMatrix,
-                                            Header(REG_VSH_FLOATUNIFORM_DATA, 0xF, count * 12 - 1));
+                                            PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, count * 12 - 1));
             nn::gx::detail::s_pCommandBufferCurrent += 15;
         } else {
             internal::NWCopyMtx34Reverse(reinterpret_cast<f32*>(nn::gx::detail::s_pCommandBufferCurrent), pMatrix);
@@ -104,18 +98,18 @@ void nw::gfx::MeshRenderer::RenderShape(res::ResMesh mesh, Model* pModel)
 // 0x0048E83C | nintendogs:callseq [tier A]
 void nw::gfx::MeshRenderer::RenderSeparateDataShape(Model* pModel, res::ResSeparateDataShape shape, int primitiveIndex)
 {
-    if (shape.ptr() == nullptr) {
+    if (shape.ptr() == NULL) {
         return;
     }
     u32* pCommand = nn::gx::detail::s_pCommandBufferCurrent;
     pCommand[0] = FLOAT_UNIFORM_F32 | UNIFORM_POSITION_OFFSET;
-    pCommand[1] = Header(REG_VSH_FLOATUNIFORM_INDEX, 0xF, 4, true);
+    pCommand[1] = PICA_COMMAND_HEADER_SEQUENCE(REG_VSH_FLOATUNIFORM_INDEX, 0xF, 4);
     internal::NWCopyVec3Reverse(reinterpret_cast<f32*>(pCommand + 2), &shape.ptr()->positionOffset.x);
     nn::gx::detail::s_pCommandBufferCurrent += 6;
 
     SkeletalModel* pSkeletalModel = DynamicCast<SkeletalModel>(pModel);
     if (m_pRenderContext->GetModel() != pModel) {
-        if (pSkeletalModel != nullptr) {
+        if (pSkeletalModel != NULL) {
             m_pRenderContext->SetModelMatrixForSkeletalModel(pSkeletalModel);
         } else {
             m_pRenderContext->SetModelMatrixForModel(pModel);
@@ -126,7 +120,7 @@ void nw::gfx::MeshRenderer::RenderSeparateDataShape(Model* pModel, res::ResSepar
     const ut::Offset* pEnd = pBegin + shape.ptr()->primitiveSets.count;
     for (const ut::Offset* pIt = pBegin; pIt != pEnd; ++pIt) {
         const res::ResPrimitiveSetData* pPrimitiveSet = pIt->To<res::ResPrimitiveSetData>();
-        if (pSkeletalModel != nullptr && pPrimitiveSet->boneIndexCount != 0) {
+        if (pSkeletalModel != NULL && pPrimitiveSet->boneIndexCount != 0) {
             SetMatrixPalette(pSkeletalModel, res::ResPrimitiveSet(pPrimitiveSet), pPrimitiveSet->boneIndexCount);
         } else {
             // no skinning: the world matrix of the model
@@ -134,9 +128,9 @@ void nw::gfx::MeshRenderer::RenderSeparateDataShape(Model* pModel, res::ResSepar
                 ~(ShaderProgram::BOOL_SMOOTH_SKINNING | ShaderProgram::BOOL_RIGID_SKINNING);
             u32* pMatrixCommand = nn::gx::detail::s_pCommandBufferCurrent;
             pMatrixCommand[0] = FLOAT_UNIFORM_F32 | UNIFORM_MATRIX_PALETTE;
-            pMatrixCommand[1] = Header(REG_VSH_FLOATUNIFORM_INDEX);
+            pMatrixCommand[1] = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);
             internal::NWCopyMtx34WithHeader(reinterpret_cast<f32*>(pMatrixCommand + 2), reinterpret_cast<const f32*>(&pModel->m_WorldMatrix),
-                                            Header(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
+                                            PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
             nn::gx::detail::s_pCommandBufferCurrent += 16;
         }
         m_pRenderContext->RenderPrimitive(res::ResPrimitive(pPrimitiveSet->primitives.GetData(primitiveIndex)));
@@ -147,8 +141,8 @@ void nw::gfx::MeshRenderer::RenderSeparateDataShape(Model* pModel, res::ResSepar
 nw::gfx::MeshRenderer* nw::gfx::MeshRenderer::Create(os::IAllocator* pAllocator)
 {
     void* pMemory = pAllocator->Alloc(sizeof(MeshRenderer), 4);
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     return new (pMemory) MeshRenderer(pAllocator);
 }
@@ -164,7 +158,7 @@ nw::gfx::MeshRenderer::~MeshRenderer()
 void nw::gfx::MeshRenderer::ActivateMaterial(res::ResMesh mesh, Model* pModel)
 {
     m_pRenderContext->SetMaterial(pModel->GetMaterial(mesh.ptr()->materialIndex));
-    m_pRenderContext->ActivateContext(nullptr);
+    m_pRenderContext->ActivateContext(NULL);
 }
 
 // 0x00496ADC (name is ours)

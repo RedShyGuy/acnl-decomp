@@ -7,7 +7,7 @@
 // "no animation".
 struct HumanAnimName
 {
-    enum Name : u16
+    enum Name
     {
         ANIM_0 = 0,
         SCOOP_WAIT_1 = 1,

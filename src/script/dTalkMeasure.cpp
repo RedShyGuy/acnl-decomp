@@ -7,8 +7,8 @@
 #include "script/dRenderTag.h"
 #include "script/dSearcher.h"
 #include "script/dTalkWin.h"
-#include <cmath>
-#include <cstring>
+#include <math.h>
+#include <string.h>
 
 namespace script {
 // 0x005E00E0 slot 0x14

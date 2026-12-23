@@ -6,545 +6,527 @@
 
 // (the quotient in r0/r1, the remainder in r2/r3)
 // 0x0012F3F0 | nintendogs:bytes [tier A]
-extern "C" __attribute__((naked)) u64 _ll_udiv(u64 dividend, u64 divisor)
+extern "C" __asm u64 _ll_udiv(u64 dividend, u64 divisor)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "push {r4, r5, r6, lr}\n"
-        "mov r4, r3\n"
-        "mov r5, r2\n"
-        "mov r3, r1\n"
-        "mov r2, r0\n"
-        "b _ll_udiv_donemoving\n");
+    IMPORT _ll_udiv_donemoving
+    push {r4, r5, r6, lr}
+    mov r4, r3
+    mov r5, r2
+    mov r3, r1
+    mov r2, r0
+    b _ll_udiv_donemoving
 }
 
 // (the dividend in r2/r3, the divisor in r5/r4: a reciprocal estimate from the table at the end,
-// refined by Newton steps; small quotients by shift and subtract)
+// refined by Newton steps; __asm small quotients by shift and subtract)
 // 0x0012F404 | nintendogs:bytes [tier B]
-extern "C" __attribute__((naked)) u64 _ll_udiv_donemoving(u64 dividend, u64 divisor)
+extern "C" u64 _ll_udiv_donemoving(u64 dividend, u64 divisor)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "cmp r4, #0\n"
-        "movne ip, r4\n"
-        "moveq ip, r5\n"
-        "clz lr, ip\n"
-        "add r0, lr, #1\n"
-        "lsl ip, ip, r0\n"
-        "rsbsne lr, lr, #63\n"
-        "rsbseq lr, lr, #31\n"
-        "bmi .L12f640\n"
-        "cmp r3, #0\n"
-        "clzne r1, r3\n"
-        "clzeq r1, r2\n"
-        "rsbsne r1, r1, #63\n"
-        "rsbseq r1, r1, #31\n"
-        "subs r6, r1, lr\n"
-        "bmi .L12f654\n"
-        "rsbspl r0, r6, #4\n"
-        "bpl .L12f660\n"
-        "sub r0, lr, #32\n"
-        "cmp r0, #4\n"
-        "orrle ip, ip, r5, lsr r0\n"
-        "lsr ip, ip, #28\n"
-        "add r1, pc, #572\n"
-        "ldr ip, [r1, ip, lsl #2]\n"
-        "cmp lr, #31\n"
-        "subhi lr, lr, #32\n"
-        "rsb r6, lr, #32\n"
-        "bhi .L12f578\n"
-        "umull r0, r1, ip, r5\n"
-        "lsl r1, r1, r6\n"
-        "orr r1, r1, r0, lsr lr\n"
-        "lsl r0, r0, r6\n"
-        "rsbs r0, r0, #0\n"
-        "rsc r1, r1, #0\n"
-        "umull r0, r1, ip, r1\n"
-        "add ip, ip, r1\n"
-        "umull r0, r1, ip, r5\n"
-        "lsl r1, r1, r6\n"
-        "orr r1, r1, r0, lsr lr\n"
-        "lsl r0, r0, r6\n"
-        "rsbs r0, r0, #0\n"
-        "rsc r1, r1, #0\n"
-        "cmp r3, #0\n"
-        "umull r0, r1, ip, r1\n"
-        "add ip, ip, r1\n"
-        "beq .L12f4dc\n"
-        "umull r0, r1, ip, r5\n"
-        "lsl r1, r1, r6\n"
-        "orr r1, r1, r0, lsr lr\n"
-        "lsl r0, r0, r6\n"
-        "rsbs r0, r0, #0\n"
-        "rsc r1, r1, #0\n"
-        "umull r0, r1, ip, r1\n"
-        "add ip, ip, r1\n"
-        ".L12f4dc:\n"
-        "umull r1, r0, ip, r2\n"
-        "mov r1, #0\n"
-        "umlal r0, r1, ip, r3\n"
-        "lsr r0, r0, lr\n"
-        "orr r0, r0, r1, lsl r6\n"
-        "umull r6, r4, r0, r5\n"
-        "lsr r1, r1, lr\n"
-        "mla r4, r1, r5, r4\n"
-        "subs r2, r2, r6\n"
-        "sbc r3, r3, r4\n"
-        "cmp r3, #1\n"
-        "cmpcc r2, r5\n"
-        "popcc {r4, r5, r6, pc}\n"
-        "umull r4, r6, ip, r2\n"
-        "mov r4, #0\n"
-        "umlal r6, r4, ip, r3\n"
-        "mov r3, #0\n"
-        "rsb ip, lr, #32\n"
-        "lsr r6, r6, lr\n"
-        "orr r6, r6, r4, lsl ip\n"
-        "lsr r4, r4, lr\n"
-        "umull lr, ip, r6, r5\n"
-        "adds r0, r0, r6\n"
-        "adc r1, r1, r4\n"
-        "sub r2, r2, lr\n"
-        "cmp r2, r5\n"
-        "popcc {r4, r5, r6, pc}\n"
-        "adds r0, r0, #1\n"
-        "adc r1, r1, #0\n"
-        "sub r2, r2, r5\n"
-        "subs ip, r2, r5\n"
-        "movcs r2, ip\n"
-        "adcs r0, r0, #0\n"
-        "adc r1, r1, #0\n"
-        "subs ip, r2, r5\n"
-        "movcs r2, ip\n"
-        "adcs r0, r0, #0\n"
-        "adc r1, r1, #0\n"
-        "pop {r4, r5, r6, pc}\n"
-        ".L12f578:\n"
-        "umull r1, r0, ip, r5\n"
-        "mov r1, #0\n"
-        "umlal r0, r1, ip, r4\n"
-        "lsl r1, r1, r6\n"
-        "orr r1, r1, r0, lsr lr\n"
-        "lsl r0, r0, r6\n"
-        "rsbs r0, r0, #0\n"
-        "rsc r1, r1, #0\n"
-        "umull r0, r1, ip, r1\n"
-        "add ip, ip, r1\n"
-        "umull r1, r0, ip, r5\n"
-        "mov r1, #0\n"
-        "umlal r0, r1, ip, r4\n"
-        "lsl r1, r1, r6\n"
-        "orr r1, r1, r0, lsr lr\n"
-        "lsl r0, r0, r6\n"
-        "rsbs r0, r0, #0\n"
-        "rsc r1, r1, #0\n"
-        "umull r0, r1, ip, r1\n"
-        "add ip, ip, r1\n"
-        "sub ip, ip, #1\n"
-        "umull r1, r0, ip, r2\n"
-        "mov r1, #0\n"
-        "umlal r0, r1, ip, r3\n"
-        "lsr r0, r1, lr\n"
-        "umull r6, r1, r0, r5\n"
-        "subs r2, r2, r6\n"
-        "mla r1, r0, r4, r1\n"
-        "sbc r3, r3, r1\n"
-        "cmp r3, r4\n"
-        "cmpeq r2, r5\n"
-        "movcc r1, #0\n"
-        "popcc {r4, r5, r6, pc}\n"
-        "umull r6, r1, ip, r2\n"
-        "mov r6, #0\n"
-        "umlal r1, r6, ip, r3\n"
-        "mov r1, #0\n"
-        "lsr r6, r6, lr\n"
-        "umull lr, ip, r6, r5\n"
-        "add r0, r0, r6\n"
-        "subs r2, r2, lr\n"
-        "mla lr, r6, r4, ip\n"
-        "sbc r3, r3, lr\n"
-        "cmp r3, r4\n"
-        "cmpeq r2, r5\n"
-        "popcc {r4, r5, r6, pc}\n"
-        "add r0, r0, #1\n"
-        "subs r2, r2, r5\n"
-        "sbc r3, r3, r4\n"
-        "pop {r4, r5, r6, pc}\n"
-        ".L12f640:\n"
-        "push {r2, r3}\n"
-        "mov r1, #0\n"
-        "mov r0, #0\n"
-        "bl __aeabi_ldiv0\n"
-        "pop {r2, r3, r4, r5, r6, pc}\n"
-        ".L12f654:\n"
-        "mov r1, #0\n"
-        "mov r0, #0\n"
-        "pop {r4, r5, r6, pc}\n"
-        ".L12f660:\n"
-        "rsb lr, r6, #32\n"
-        "mov r0, #0\n"
-        "mov r1, #0\n"
-        "lsl r4, r4, r6\n"
-        "orr r4, r4, r5, lsr lr\n"
-        "lsl r5, r5, r6\n"
-        ".L12f678:\n"
-        "subs lr, r2, r5\n"
-        "sbcs ip, r3, r4\n"
-        "adc r0, r0, r0\n"
-        "movcs r3, ip\n"
-        "movcs r2, lr\n"
-        "subs r6, r6, #1\n"
-        "popcc {r4, r5, r6, pc}\n"
-        "lsrs r4, r4, #1\n"
-        "rrx r5, r5\n"
-        "b .L12f678\n"
-        ".word 0xf0f0f0f0\n"
-        ".word 0xe38e38e3\n"
-        ".word 0xd79435e5\n"
-        ".word 0xcccccccc\n"
-        ".word 0xc30c30c3\n"
-        ".word 0xba2e8ba2\n"
-        ".word 0xb21642c8\n"
-        ".word 0xaaaaaaaa\n"
-        ".word 0xa3d70a3d\n"
-        ".word 0x9d89d89d\n"
-        ".word 0x97b425ed\n"
-        ".word 0x92492492\n"
-        ".word 0x8d3dcb08\n"
-        ".word 0x88888888\n"
-        ".word 0x84210842\n"
-        ".word 0x80000000\n");
+    IMPORT __aeabi_ldiv0
+    cmp r4, #0
+    movne ip, r4
+    moveq ip, r5
+    clz lr, ip
+    add r0, lr, #1
+    lsl ip, ip, r0
+    rsbsne lr, lr, #63
+    rsbseq lr, lr, #31
+    bmi L_12f640
+    cmp r3, #0
+    clzne r1, r3
+    clzeq r1, r2
+    rsbsne r1, r1, #63
+    rsbseq r1, r1, #31
+    subs r6, r1, lr
+    bmi L_12f654
+    rsbspl r0, r6, #4
+    bpl L_12f660
+    sub r0, lr, #32
+    cmp r0, #4
+    orrle ip, ip, r5, lsr r0
+    lsr ip, ip, #28
+    add r1, pc, #572
+    ldr ip, [r1, ip, lsl #2]
+    cmp lr, #31
+    subhi lr, lr, #32
+    rsb r6, lr, #32
+    bhi L_12f578
+    umull r0, r1, ip, r5
+    lsl r1, r1, r6
+    orr r1, r1, r0, lsr lr
+    lsl r0, r0, r6
+    rsbs r0, r0, #0
+    rsc r1, r1, #0
+    umull r0, r1, ip, r1
+    add ip, ip, r1
+    umull r0, r1, ip, r5
+    lsl r1, r1, r6
+    orr r1, r1, r0, lsr lr
+    lsl r0, r0, r6
+    rsbs r0, r0, #0
+    rsc r1, r1, #0
+    cmp r3, #0
+    umull r0, r1, ip, r1
+    add ip, ip, r1
+    beq L_12f4dc
+    umull r0, r1, ip, r5
+    lsl r1, r1, r6
+    orr r1, r1, r0, lsr lr
+    lsl r0, r0, r6
+    rsbs r0, r0, #0
+    rsc r1, r1, #0
+    umull r0, r1, ip, r1
+    add ip, ip, r1
+L_12f4dc
+    umull r1, r0, ip, r2
+    mov r1, #0
+    umlal r0, r1, ip, r3
+    lsr r0, r0, lr
+    orr r0, r0, r1, lsl r6
+    umull r6, r4, r0, r5
+    lsr r1, r1, lr
+    mla r4, r1, r5, r4
+    subs r2, r2, r6
+    sbc r3, r3, r4
+    cmp r3, #1
+    cmpcc r2, r5
+    popcc {r4, r5, r6, pc}
+    umull r4, r6, ip, r2
+    mov r4, #0
+    umlal r6, r4, ip, r3
+    mov r3, #0
+    rsb ip, lr, #32
+    lsr r6, r6, lr
+    orr r6, r6, r4, lsl ip
+    lsr r4, r4, lr
+    umull lr, ip, r6, r5
+    adds r0, r0, r6
+    adc r1, r1, r4
+    sub r2, r2, lr
+    cmp r2, r5
+    popcc {r4, r5, r6, pc}
+    adds r0, r0, #1
+    adc r1, r1, #0
+    sub r2, r2, r5
+    subs ip, r2, r5
+    movcs r2, ip
+    adcs r0, r0, #0
+    adc r1, r1, #0
+    subs ip, r2, r5
+    movcs r2, ip
+    adcs r0, r0, #0
+    adc r1, r1, #0
+    pop {r4, r5, r6, pc}
+L_12f578
+    umull r1, r0, ip, r5
+    mov r1, #0
+    umlal r0, r1, ip, r4
+    lsl r1, r1, r6
+    orr r1, r1, r0, lsr lr
+    lsl r0, r0, r6
+    rsbs r0, r0, #0
+    rsc r1, r1, #0
+    umull r0, r1, ip, r1
+    add ip, ip, r1
+    umull r1, r0, ip, r5
+    mov r1, #0
+    umlal r0, r1, ip, r4
+    lsl r1, r1, r6
+    orr r1, r1, r0, lsr lr
+    lsl r0, r0, r6
+    rsbs r0, r0, #0
+    rsc r1, r1, #0
+    umull r0, r1, ip, r1
+    add ip, ip, r1
+    sub ip, ip, #1
+    umull r1, r0, ip, r2
+    mov r1, #0
+    umlal r0, r1, ip, r3
+    lsr r0, r1, lr
+    umull r6, r1, r0, r5
+    subs r2, r2, r6
+    mla r1, r0, r4, r1
+    sbc r3, r3, r1
+    cmp r3, r4
+    cmpeq r2, r5
+    movcc r1, #0
+    popcc {r4, r5, r6, pc}
+    umull r6, r1, ip, r2
+    mov r6, #0
+    umlal r1, r6, ip, r3
+    mov r1, #0
+    lsr r6, r6, lr
+    umull lr, ip, r6, r5
+    add r0, r0, r6
+    subs r2, r2, lr
+    mla lr, r6, r4, ip
+    sbc r3, r3, lr
+    cmp r3, r4
+    cmpeq r2, r5
+    popcc {r4, r5, r6, pc}
+    add r0, r0, #1
+    subs r2, r2, r5
+    sbc r3, r3, r4
+    pop {r4, r5, r6, pc}
+L_12f640
+    push {r2, r3}
+    mov r1, #0
+    mov r0, #0
+    bl __aeabi_ldiv0
+    pop {r2, r3, r4, r5, r6, pc}
+L_12f654
+    mov r1, #0
+    mov r0, #0
+    pop {r4, r5, r6, pc}
+L_12f660
+    rsb lr, r6, #32
+    mov r0, #0
+    mov r1, #0
+    lsl r4, r4, r6
+    orr r4, r4, r5, lsr lr
+    lsl r5, r5, r6
+L_12f678
+    subs lr, r2, r5
+    sbcs ip, r3, r4
+    adc r0, r0, r0
+    movcs r3, ip
+    movcs r2, lr
+    subs r6, r6, #1
+    popcc {r4, r5, r6, pc}
+    lsrs r4, r4, #1
+    rrx r5, r5
+    b L_12f678
+    DCD 0xf0f0f0f0
+    DCD 0xe38e38e3
+    DCD 0xd79435e5
+    DCD 0xcccccccc
+    DCD 0xc30c30c3
+    DCD 0xba2e8ba2
+    DCD 0xb21642c8
+    DCD 0xaaaaaaaa
+    DCD 0xa3d70a3d
+    DCD 0x9d89d89d
+    DCD 0x97b425ed
+    DCD 0x92492492
+    DCD 0x8d3dcb08
+    DCD 0x88888888
+    DCD 0x84210842
+    DCD 0x80000000
 }
 
 // (the quotient in r0/r1, the remainder in r2/r3)
 // 0x0012F6E0 | nintendogs:bytes [tier A]
-extern "C" __attribute__((naked)) s64 _ll_sdiv(s64 dividend, s64 divisor)
+extern "C" __asm s64 _ll_sdiv(s64 dividend, s64 divisor)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "push {r4, lr}\n"
-        "asrs r4, r1, #1\n"
-        "eor r4, r4, r3, lsr #1\n"
-        "bpl .L12f6f8\n"
-        "rsbs r0, r0, #0\n"
-        "rsc r1, r1, #0\n"
-        ".L12f6f8:\n"
-        "tst r3, r3\n"
-        "bpl .L12f708\n"
-        "rsbs r2, r2, #0\n"
-        "rsc r3, r3, #0\n"
-        ".L12f708:\n"
-        "bl _ll_udiv\n"
-        "tst r4, #1073741824\n"
-        "beq .L12f71c\n"
-        "rsbs r0, r0, #0\n"
-        "rsc r1, r1, #0\n"
-        ".L12f71c:\n"
-        "tst r4, #-2147483648\n"
-        "beq .L12f72c\n"
-        "rsbs r2, r2, #0\n"
-        "rsc r3, r3, #0\n"
-        ".L12f72c:\n"
-        "pop {r4, pc}\n");
+    IMPORT _ll_udiv
+    push {r4, lr}
+    asrs r4, r1, #1
+    eor r4, r4, r3, lsr #1
+    bpl L_12f6f8
+    rsbs r0, r0, #0
+    rsc r1, r1, #0
+L_12f6f8
+    tst r3, r3
+    bpl L_12f708
+    rsbs r2, r2, #0
+    rsc r3, r3, #0
+L_12f708
+    bl _ll_udiv
+    tst r4, #1073741824
+    beq L_12f71c
+    rsbs r0, r0, #0
+    rsc r1, r1, #0
+L_12f71c
+    tst r4, #-2147483648
+    beq L_12f72c
+    rsbs r2, r2, #0
+    rsc r3, r3, #0
+L_12f72c
+    pop {r4, pc}
 }
 
 // (the quotient in r0/r1, the remainder in r2)
 // 0x002F7E98 | nintendogs:bytes [tier A]
-extern "C" __attribute__((naked)) u64 _ll_udiv10(u64 dividend)
+extern "C" __asm u64 _ll_udiv10(u64 dividend)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "push {r4, r5, lr}\n"
-        "subs r2, r0, #10\n"
-        "lsr lr, r0, #2\n"
-        "sbcs r3, r1, #0\n"
-        "orr lr, lr, r1, lsl #30\n"
-        "subs r0, r0, lr\n"
-        "sbc r1, r1, r1, lsr #2\n"
-        "lsr lr, r0, #4\n"
-        "orr lr, lr, r1, lsl #28\n"
-        "adds r0, r0, lr\n"
-        "adc r1, r1, r1, lsr #4\n"
-        "lsr lr, r0, #8\n"
-        "orr lr, lr, r1, lsl #24\n"
-        "adds r0, r0, lr\n"
-        "adc r1, r1, r1, lsr #8\n"
-        "lsr lr, r0, #16\n"
-        "orr lr, lr, r1, lsl #16\n"
-        "adds r0, r0, lr\n"
-        "adc r1, r1, r1, lsr #16\n"
-        "adds r0, r0, r1\n"
-        "adc r1, r1, #0\n"
-        "lsr r0, r0, #3\n"
-        "orr r0, r0, r1, lsl #29\n"
-        "lsr r1, r1, #3\n"
-        "adds r5, r0, r0, lsl #2\n"
-        "lsl r4, r1, #2\n"
-        "orr r4, r4, r0, lsr #30\n"
-        "adc r4, r4, r1\n"
-        "adds r5, r5, r5\n"
-        "adc r4, r4, r4\n"
-        "subs r2, r2, r5\n"
-        "sbcs r3, r3, r4\n"
-        "mov r3, #0\n"
-        "addmi r2, r2, #10\n"
-        "popmi {r4, r5, pc}\n"
-        "adds r0, r0, #1\n"
-        "adc r1, r1, #0\n"
-        "pop {r4, r5, pc}\n");
+    push {r4, r5, lr}
+    subs r2, r0, #10
+    lsr lr, r0, #2
+    sbcs r3, r1, #0
+    orr lr, lr, r1, lsl #30
+    subs r0, r0, lr
+    sbc r1, r1, r1, lsr #2
+    lsr lr, r0, #4
+    orr lr, lr, r1, lsl #28
+    adds r0, r0, lr
+    adc r1, r1, r1, lsr #4
+    lsr lr, r0, #8
+    orr lr, lr, r1, lsl #24
+    adds r0, r0, lr
+    adc r1, r1, r1, lsr #8
+    lsr lr, r0, #16
+    orr lr, lr, r1, lsl #16
+    adds r0, r0, lr
+    adc r1, r1, r1, lsr #16
+    adds r0, r0, r1
+    adc r1, r1, #0
+    lsr r0, r0, #3
+    orr r0, r0, r1, lsl #29
+    lsr r1, r1, #3
+    adds r5, r0, r0, lsl #2
+    lsl r4, r1, #2
+    orr r4, r4, r0, lsr #30
+    adc r4, r4, r1
+    adds r5, r5, r5
+    adc r4, r4, r4
+    subs r2, r2, r5
+    sbcs r3, r3, r4
+    mov r3, #0
+    addmi r2, r2, #10
+    popmi {r4, r5, pc}
+    adds r0, r0, #1
+    adc r1, r1, #0
+    pop {r4, r5, pc}
 }
 
 // (value / 10 in r0, value % 10 in r1: multiplication by the reciprocal, corrected by one)
 // 0x002F7DBC (name is ours)
-extern "C" __attribute__((naked)) u64 _udiv10(u32 value)
+extern "C" __asm u64 _udiv10(u32 value)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "sub r1, r0, #10\n"
-        "sub r0, r0, r0, lsr #2\n"
-        "add r0, r0, r0, lsr #4\n"
-        "add r0, r0, r0, lsr #8\n"
-        "add r0, r0, r0, lsr #16\n"
-        "lsr r0, r0, #3\n"
-        "add r2, r0, r0, lsl #2\n"
-        "subs r1, r1, r2, lsl #1\n"
-        "addpl r0, r0, #1\n"
-        "addmi r1, r1, #10\n"
-        "bx lr\n");
+    sub r1, r0, #10
+    sub r0, r0, r0, lsr #2
+    add r0, r0, r0, lsr #4
+    add r0, r0, r0, lsr #8
+    add r0, r0, r0, lsr #16
+    lsr r0, r0, #3
+    add r2, r0, r0, lsl #2
+    subs r1, r1, r2, lsl #1
+    addpl r0, r0, #1
+    addmi r1, r1, #10
+    bx lr
 }
 
 // (the low 64 bits of the product)
 // 0x002F94C8 (name is ours, after the ARM run-time ABI)
-extern "C" __attribute__((naked)) u64 __aeabi_lmul(u64 a, u64 b)
+extern "C" __asm u64 __aeabi_lmul(u64 a, u64 b)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "stmfd sp!, {lr}\n"
-        "mov lr, r0\n"
-        "umull r0, ip, r2, lr\n"
-        "mla r1, r2, r1, ip\n"
-        "mla r1, r3, lr, r1\n"
-        "ldmfd sp!, {pc}\n");
+    stmfd sp!, {lr}
+    mov lr, r0
+    umull r0, ip, r2, lr
+    mla r1, r2, r1, ip
+    mla r1, r3, lr, r1
+    ldmfd sp!, {pc}
 }
 
-// (value << shift; a shift of 64 or more gives 0)
+// (value << shift; __asm a shift of 64 or more gives 0)
 // 0x002FA9F8 (name is ours, after the ARM run-time ABI)
-extern "C" __attribute__((naked)) u64 __aeabi_llsl(u64 value, int shift)
+extern "C" u64 __aeabi_llsl(u64 value, int shift)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "subs r3, r2, #32\n"
-        "bpl 1f\n"
-        "rsb r3, r2, #32\n"
-        "lsl r1, r1, r2\n"
-        "orr r1, r1, r0, lsr r3\n"
-        "lsl r0, r0, r2\n"
-        "bx lr\n"
-        "1:\n"
-        "lsl r1, r0, r3\n"
-        "mov r0, #0\n"
-        "bx lr\n");
+    subs r3, r2, #32
+    bpl L_1_7
+    rsb r3, r2, #32
+    lsl r1, r1, r2
+    orr r1, r1, r0, lsr r3
+    lsl r0, r0, r2
+    bx lr
+L_1
+    lsl r1, r0, r3
+    mov r0, #0
+    bx lr
 }
 
-// (also __aeabi_uidivmod: the remainder in r1; goes on in the shared loop of __aeabi_idiv)
+// (also __aeabi_uidivmod: the remainder in r1; __asm goes on in the shared loop of __aeabi_idiv)
 // 0x002F88A8 | nintendogs:bytes [tier A]
-extern "C" __attribute__((naked)) u32 __aeabi_uidiv(u32 dividend, u32 divisor)
+extern "C" u32 __aeabi_uidiv(u32 dividend, u32 divisor)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "movs r2, #0\n"
-        "rsbs r3, r1, r0, lsr #2\n"
-        "bcc .L2fa0d8\n"
-        "rsbs r3, r1, r0, lsr #5\n"
-        "bcc .L2fa0b4\n"
-        "rsbs r3, r1, r0, lsr #8\n"
-        "bcc .L2fa090\n"
-        "rsbs r3, r1, r0, lsr #12\n"
-        "bcc .L2fa05c\n"
-        "rsbs r3, r1, r0, lsr #16\n"
-        "bcc .L2fa02c\n"
-        "b .L2fa004\n");
+    movs r2, #0
+    rsbs r3, r1, r0, lsr #2
+    bcc L_2fa0d8
+    rsbs r3, r1, r0, lsr #5
+    bcc L_2fa0b4
+    rsbs r3, r1, r0, lsr #8
+    bcc L_2fa090
+    rsbs r3, r1, r0, lsr #12
+    bcc L_2fa05c
+    rsbs r3, r1, r0, lsr #16
+    bcc L_2fa02c
+    b L_2fa004
 }
 
-// (also __aeabi_idivmod: the remainder in r1; non-negative arguments take the unsigned loop,
+// (also __aeabi_idivmod: the remainder in r1; __asm non-negative arguments take the unsigned loop,
 // a divisor of 0 calls __aeabi_idiv0)
 // 0x002F9FD0 | nintendogs:bytes [tier A]
-extern "C" __attribute__((naked)) s32 __aeabi_idiv(s32 dividend, s32 divisor)
+extern "C" s32 __aeabi_idiv(s32 dividend, s32 divisor)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "orrs r3, r0, r1\n"
-        "bmi .L2fa110\n"
-        "rsbs r3, r1, r0, lsr #1\n"
-        "bcc .L2fa0f4\n"
-        "movs r2, #0\n"
-        "rsbs r3, r1, r0, lsr #4\n"
-        "bcc .L2fa0c0\n"
-        "rsbs r3, r1, r0, lsr #8\n"
-        "bcc .L2fa090\n"
-        "rsbs r3, r1, r0, lsr #12\n"
-        "bcc .L2fa05c\n"
-        "rsbs r3, r1, r0, lsr #16\n"
-        "bcc .L2fa02c\n"
-        ".L2fa004:\n"
-        "lsl r1, r1, #8\n"
-        "rsbs r3, r1, r0, lsr #16\n"
-        "orr r2, r2, #-16777216\n"
-        "orrcs r2, r2, #16711680\n"
-        "lslcs r1, r1, #8\n"
-        "rsbs r3, r1, r0, lsr #12\n"
-        "bcc .L2fa05c\n"
-        "rsbs r3, r1, #0\n"
-        "bcs .L2fa1ec\n"
-        ".L2fa028:\n"
-        "lsrcs r1, r1, #8\n"
-        ".L2fa02c:\n"
-        "rsbs r3, r1, r0, lsr #15\n"
-        "subcs r0, r0, r1, lsl #15\n"
-        "adcs r2, r2, r2\n"
-        "rsbs r3, r1, r0, lsr #14\n"
-        "subcs r0, r0, r1, lsl #14\n"
-        "adcs r2, r2, r2\n"
-        "rsbs r3, r1, r0, lsr #13\n"
-        "subcs r0, r0, r1, lsl #13\n"
-        "adcs r2, r2, r2\n"
-        "rsbs r3, r1, r0, lsr #12\n"
-        "subcs r0, r0, r1, lsl #12\n"
-        "adcs r2, r2, r2\n"
-        ".L2fa05c:\n"
-        "rsbs r3, r1, r0, lsr #11\n"
-        "subcs r0, r0, r1, lsl #11\n"
-        "adcs r2, r2, r2\n"
-        "rsbs r3, r1, r0, lsr #10\n"
-        "subcs r0, r0, r1, lsl #10\n"
-        "adcs r2, r2, r2\n"
-        "rsbs r3, r1, r0, lsr #9\n"
-        "subcs r0, r0, r1, lsl #9\n"
-        "adcs r2, r2, r2\n"
-        "rsbs r3, r1, r0, lsr #8\n"
-        "subcs r0, r0, r1, lsl #8\n"
-        "adcs r2, r2, r2\n"
-        "bcs .L2fa028\n"
-        ".L2fa090:\n"
-        "rsbs r3, r1, r0, lsr #7\n"
-        "subcs r0, r0, r1, lsl #7\n"
-        "adcs r2, r2, r2\n"
-        "rsbs r3, r1, r0, lsr #6\n"
-        "subcs r0, r0, r1, lsl #6\n"
-        "adcs r2, r2, r2\n"
-        "rsbs r3, r1, r0, lsr #5\n"
-        "subcs r0, r0, r1, lsl #5\n"
-        "adcs r2, r2, r2\n"
-        ".L2fa0b4:\n"
-        "rsbs r3, r1, r0, lsr #4\n"
-        "subcs r0, r0, r1, lsl #4\n"
-        "adcs r2, r2, r2\n"
-        ".L2fa0c0:\n"
-        "rsbs r3, r1, r0, lsr #3\n"
-        "subcs r0, r0, r1, lsl #3\n"
-        "adcs r2, r2, r2\n"
-        "rsbs r3, r1, r0, lsr #2\n"
-        "subcs r0, r0, r1, lsl #2\n"
-        "adcs r2, r2, r2\n"
-        ".L2fa0d8:\n"
-        "rsbs r3, r1, r0, lsr #1\n"
-        "subcs r0, r0, r1, lsl #1\n"
-        "adcs r2, r2, r2\n"
-        "subs r1, r0, r1\n"
-        "movcc r1, r0\n"
-        "adc r0, r2, r2\n"
-        "bx lr\n"
-        ".L2fa0f4:\n"
-        "subs r1, r0, r1\n"
-        "bcc .L2fa104\n"
-        "movs r0, #1\n"
-        "bx lr\n"
-        ".L2fa104:\n"
-        "mov r1, r0\n"
-        "movs r0, #0\n"
-        "bx lr\n"
-        ".L2fa110:\n"
-        "ands r2, r1, #-2147483648\n"
-        "rsbmi r1, r1, #0\n"
-        "eors ip, r2, r0, asr #32\n"
-        "rsbcs r0, r0, #0\n"
-        "rsbs r3, r1, r0, lsr #4\n"
-        "bcc .L2fa1a0\n"
-        "rsbs r3, r1, r0, lsr #8\n"
-        "bcc .L2fa170\n"
-        "lsl r1, r1, #6\n"
-        "rsbs r3, r1, r0, lsr #8\n"
-        "orr r2, r2, #-67108864\n"
-        "bcc .L2fa170\n"
-        "lsl r1, r1, #6\n"
-        "rsbs r3, r1, r0, lsr #8\n"
-        "orr r2, r2, #66060288\n"
-        "bcc .L2fa170\n"
-        "lsl r1, r1, #6\n"
-        "rsbs r3, r1, r0, lsr #8\n"
-        "orr r2, r2, #1032192\n"
-        "lslcs r1, r1, #6\n"
-        "orrcs r2, r2, #16128\n"
-        "rsbs r3, r1, #0\n"
-        "bcs .L2fa1e4\n"
-        ".L2fa16c:\n"
-        "lsrcs r1, r1, #6\n"
-        ".L2fa170:\n"
-        "rsbs r3, r1, r0, lsr #7\n"
-        "subcs r0, r0, r1, lsl #7\n"
-        "adcs r2, r2, r2\n"
-        "rsbs r3, r1, r0, lsr #6\n"
-        "subcs r0, r0, r1, lsl #6\n"
-        "adcs r2, r2, r2\n"
-        "rsbs r3, r1, r0, lsr #5\n"
-        "subcs r0, r0, r1, lsl #5\n"
-        "adcs r2, r2, r2\n"
-        "rsbs r3, r1, r0, lsr #4\n"
-        "subcs r0, r0, r1, lsl #4\n"
-        "adcs r2, r2, r2\n"
-        ".L2fa1a0:\n"
-        "rsbs r3, r1, r0, lsr #3\n"
-        "subcs r0, r0, r1, lsl #3\n"
-        "adcs r2, r2, r2\n"
-        "rsbs r3, r1, r0, lsr #2\n"
-        "subcs r0, r0, r1, lsl #2\n"
-        "adcs r2, r2, r2\n"
-        "bcs .L2fa16c\n"
-        "rsbs r3, r1, r0, lsr #1\n"
-        "subcs r0, r0, r1, lsl #1\n"
-        "adcs r2, r2, r2\n"
-        "subs r1, r0, r1\n"
-        "movcc r1, r0\n"
-        "adc r0, r2, r2\n"
-        "asrs ip, ip, #31\n"
-        "rsbmi r0, r0, #0\n"
-        "rsbcs r1, r1, #0\n"
-        "bx lr\n"
-        ".L2fa1e4:\n"
-        "asrs ip, ip, #31\n"
-        "rsbmi r0, r0, #0\n"
-        ".L2fa1ec:\n"
-        "push {r0, lr}\n"
-        "movs r0, #0\n"
-        "bl __aeabi_idiv0\n"
-        "pop {r1, pc}\n");
+    IMPORT __aeabi_idiv0
+    orrs r3, r0, r1
+    bmi L_2fa110
+    rsbs r3, r1, r0, lsr #1
+    bcc L_2fa0f4
+    movs r2, #0
+    rsbs r3, r1, r0, lsr #4
+    bcc L_2fa0c0
+    rsbs r3, r1, r0, lsr #8
+    bcc L_2fa090
+    rsbs r3, r1, r0, lsr #12
+    bcc L_2fa05c
+    rsbs r3, r1, r0, lsr #16
+    bcc L_2fa02c
+L_2fa004
+    lsl r1, r1, #8
+    rsbs r3, r1, r0, lsr #16
+    orr r2, r2, #-16777216
+    orrcs r2, r2, #16711680
+    lslcs r1, r1, #8
+    rsbs r3, r1, r0, lsr #12
+    bcc L_2fa05c
+    rsbs r3, r1, #0
+    bcs L_2fa1ec
+L_2fa028
+    lsrcs r1, r1, #8
+L_2fa02c
+    rsbs r3, r1, r0, lsr #15
+    subcs r0, r0, r1, lsl #15
+    adcs r2, r2, r2
+    rsbs r3, r1, r0, lsr #14
+    subcs r0, r0, r1, lsl #14
+    adcs r2, r2, r2
+    rsbs r3, r1, r0, lsr #13
+    subcs r0, r0, r1, lsl #13
+    adcs r2, r2, r2
+    rsbs r3, r1, r0, lsr #12
+    subcs r0, r0, r1, lsl #12
+    adcs r2, r2, r2
+L_2fa05c
+    rsbs r3, r1, r0, lsr #11
+    subcs r0, r0, r1, lsl #11
+    adcs r2, r2, r2
+    rsbs r3, r1, r0, lsr #10
+    subcs r0, r0, r1, lsl #10
+    adcs r2, r2, r2
+    rsbs r3, r1, r0, lsr #9
+    subcs r0, r0, r1, lsl #9
+    adcs r2, r2, r2
+    rsbs r3, r1, r0, lsr #8
+    subcs r0, r0, r1, lsl #8
+    adcs r2, r2, r2
+    bcs L_2fa028
+L_2fa090
+    rsbs r3, r1, r0, lsr #7
+    subcs r0, r0, r1, lsl #7
+    adcs r2, r2, r2
+    rsbs r3, r1, r0, lsr #6
+    subcs r0, r0, r1, lsl #6
+    adcs r2, r2, r2
+    rsbs r3, r1, r0, lsr #5
+    subcs r0, r0, r1, lsl #5
+    adcs r2, r2, r2
+L_2fa0b4
+    rsbs r3, r1, r0, lsr #4
+    subcs r0, r0, r1, lsl #4
+    adcs r2, r2, r2
+L_2fa0c0
+    rsbs r3, r1, r0, lsr #3
+    subcs r0, r0, r1, lsl #3
+    adcs r2, r2, r2
+    rsbs r3, r1, r0, lsr #2
+    subcs r0, r0, r1, lsl #2
+    adcs r2, r2, r2
+L_2fa0d8
+    rsbs r3, r1, r0, lsr #1
+    subcs r0, r0, r1, lsl #1
+    adcs r2, r2, r2
+    subs r1, r0, r1
+    movcc r1, r0
+    adc r0, r2, r2
+    bx lr
+L_2fa0f4
+    subs r1, r0, r1
+    bcc L_2fa104
+    movs r0, #1
+    bx lr
+L_2fa104
+    mov r1, r0
+    movs r0, #0
+    bx lr
+L_2fa110
+    ands r2, r1, #-2147483648
+    rsbmi r1, r1, #0
+    eors ip, r2, r0, asr #32
+    rsbcs r0, r0, #0
+    rsbs r3, r1, r0, lsr #4
+    bcc L_2fa1a0
+    rsbs r3, r1, r0, lsr #8
+    bcc L_2fa170
+    lsl r1, r1, #6
+    rsbs r3, r1, r0, lsr #8
+    orr r2, r2, #-67108864
+    bcc L_2fa170
+    lsl r1, r1, #6
+    rsbs r3, r1, r0, lsr #8
+    orr r2, r2, #66060288
+    bcc L_2fa170
+    lsl r1, r1, #6
+    rsbs r3, r1, r0, lsr #8
+    orr r2, r2, #1032192
+    lslcs r1, r1, #6
+    orrcs r2, r2, #16128
+    rsbs r3, r1, #0
+    bcs L_2fa1e4
+L_2fa16c
+    lsrcs r1, r1, #6
+L_2fa170
+    rsbs r3, r1, r0, lsr #7
+    subcs r0, r0, r1, lsl #7
+    adcs r2, r2, r2
+    rsbs r3, r1, r0, lsr #6
+    subcs r0, r0, r1, lsl #6
+    adcs r2, r2, r2
+    rsbs r3, r1, r0, lsr #5
+    subcs r0, r0, r1, lsl #5
+    adcs r2, r2, r2
+    rsbs r3, r1, r0, lsr #4
+    subcs r0, r0, r1, lsl #4
+    adcs r2, r2, r2
+L_2fa1a0
+    rsbs r3, r1, r0, lsr #3
+    subcs r0, r0, r1, lsl #3
+    adcs r2, r2, r2
+    rsbs r3, r1, r0, lsr #2
+    subcs r0, r0, r1, lsl #2
+    adcs r2, r2, r2
+    bcs L_2fa16c
+    rsbs r3, r1, r0, lsr #1
+    subcs r0, r0, r1, lsl #1
+    adcs r2, r2, r2
+    subs r1, r0, r1
+    movcc r1, r0
+    adc r0, r2, r2
+    asrs ip, ip, #31
+    rsbmi r0, r0, #0
+    rsbcs r1, r1, #0
+    bx lr
+L_2fa1e4
+    asrs ip, ip, #31
+    rsbmi r0, r0, #0
+L_2fa1ec
+    push {r0, lr}
+    movs r0, #0
+    bl __aeabi_idiv0
+    pop {r1, pc}
 }
 
 // 0x00140134 | mk7dlp:callgraph [tier C]
-extern "C" __attribute__((naked)) void __aeabi_ldiv0()
+extern "C" __asm void __aeabi_ldiv0()
 {
-    asm volatile(
-        ".syntax unified\n"
-        "nop\n"
-        ".L140138:\n"
-        "bx lr\n");
+    nop
+L_140138
+    bx lr
 }
 
-// (nintendogs calls it __I$use$fp; it is what __aeabi_idiv calls for a divisor of 0)
+// (nintendogs calls it __I$use$fp; __asm it is what __aeabi_idiv calls for a divisor of 0)
 // 0x00140200 | mk7dlp:callgraph [tier C]
-extern "C" __attribute__((naked)) void __aeabi_idiv0()
+extern "C" void __aeabi_idiv0()
 {
-    asm volatile(
-        ".syntax unified\n"
-        "b .L140138\n");
+    b L_140138
 }

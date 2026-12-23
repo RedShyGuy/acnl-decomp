@@ -25,7 +25,7 @@ class SeadParticle
 public:
     // the groups of the emitters (one BsSeadParticleDraw* process each, see BsSeadParticleMgr); the minigame and 2D
     // groups take their effects from resource 1, the groups from GROUP_NUM on from resource 2 (as group 0)
-    enum Group : u8
+    enum Group
     {
         GROUP_DEFAULT = 0,   // BsSeadParticleDrawDefault
         GROUP_FOOTMARK = 1,  // BsSeadParticleDrawFootmark
@@ -117,7 +117,7 @@ public:
 ASSERT_SIZE(SeadParticle, 0x24);
 
 #include "Camera/dCameraGame.h"
-#include <cmath>
+#include <math.h>
 
 inline void SeadParticle::SetPerspectiveFactor(sead::ptcl::PtclSystem* system)
 {

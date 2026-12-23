@@ -18,7 +18,7 @@ class BsPikoHanObjMgr : public ::Base
 {
 public:
     // the phases of the object (the meanings of the phases of AcPikoHanObj are not known)
-    enum State : u8
+    enum State
     {
         STATE_WAIT_1 = 0,   // the hits count; after 20 the time of phase 1 is sent
         STATE_UNKNOWN_1 = 1,
@@ -28,7 +28,7 @@ public:
     };
 
     // the kinds of PACKET_PIKO_HAN_TIME
-    enum TimeKind : u8
+    enum TimeKind
     {
         TIME_KIND_1 = 1, // m_Time1
         TIME_KIND_3 = 3, // m_Time3
@@ -39,24 +39,24 @@ public:
 
     BsPikoHanObjMgr(); // 0x0028E13C
     virtual ~BsPikoHanObjMgr(); // slot 0x00 (deleting: slot 0x04)
-    oml::framework::Result Initialize() override; // 0x0028DE04 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0028E078 slot 0x18
-    oml::framework::Result Calc() override; // 0x0028E000 slot 0x24
-    oml::framework::Result Draw() override; // 0x0028DDFC slot 0x30
+    oml::framework::Result Initialize(); // 0x0028DE04 slot 0x0C
+    oml::framework::Result Finalize(); // 0x0028E078 slot 0x18
+    oml::framework::Result Calc(); // 0x0028E000 slot 0x24
+    oml::framework::Result Draw(); // 0x0028DDFC slot 0x30
 
     g3d::ResourceLoader* GetLoader(); // 0x0028D92C
     // a hit of the object by player
     void OnHit(u8 player); // 0x0028D934
     // the phase changes on the stage control (the others only follow the received times)
-    DECOMP_NOINLINE void UpdateState(); // 0x0028D9B8
+    void UpdateState(); // 0x0028D9B8
     // the object of the tour is in the cylinder (ModuleTour; name is ours)
     bool IsHit(const nn::math::VEC3* center, u32 unknown, f32 radius); // 0x0028DB24
     // the frames of the elapsed time go to the counter and to the object
-    DECOMP_NOINLINE void UpdateTime(); // 0x0028DB2C
+    void UpdateTime(); // 0x0028DB2C
     // a received time (PACKET_PIKO_HAN_TIME)
     void ReceiveTime(u8 kind, u32 time); // 0x0028DD98
     // the start time of a phase (750 frames from now) to time and to the others
-    DECOMP_NOINLINE void SendTime(u32* time, u8 kind); // 0x0028E0B8
+    void SendTime(u32* time, u8 kind); // 0x0028E0B8
 
     static BsPikoHanObjMgr* s_pInstance;
 

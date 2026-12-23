@@ -7,11 +7,11 @@ namespace nex {
 // 0x00394768 | fefates:bytes [tier B]
 void nn::nex::ProtocolCallContext::SetCredentials(nn::nex::Credentials* pCredentials)
 {
-    if (m_pCredentials != nullptr) {
+    if (m_pCredentials != NULL) {
         m_pCredentials->ReleaseRef();
-        m_pCredentials = nullptr;
+        m_pCredentials = NULL;
     }
-    if (pCredentials != nullptr) {
+    if (pCredentials != NULL) {
         m_pCredentials = pCredentials;
         pCredentials->AcquireRef();
     }
@@ -25,13 +25,13 @@ void nn::nex::ProtocolCallContext::BeginTransition(nn::nex::CallContext::State s
         return;
     }
     if (state == STATE_FAILURE && isSignaled) {
-        if (m_pIsSuccess != nullptr) {
+        if (m_pIsSuccess != NULL) {
             *m_pIsSuccess = false;
-            m_pIsSuccess = nullptr;
+            m_pIsSuccess = NULL;
         }
-        if (m_pResult != nullptr) {
+        if (m_pResult != NULL) {
             *m_pResult = result;
-            m_pResult = nullptr;
+            m_pResult = NULL;
         }
     }
 }
@@ -50,9 +50,9 @@ void* nn::nex::ProtocolCallContext::GetReturnValuePtr(unsigned int index)
 
 // 0x00394A28 | mk7dlp:callseq-callee [tier A]
 nn::nex::ProtocolCallContext::ProtocolCallContext(nn::nex::Credentials* pCredentials)
-    : m_pIsSuccess(nullptr), m_pResult(nullptr), m_pCredentials(nullptr)
+    : m_pIsSuccess(NULL), m_pResult(NULL), m_pCredentials(NULL)
 {
-    if (pCredentials != nullptr) {
+    if (pCredentials != NULL) {
         m_pCredentials = pCredentials;
         pCredentials->AcquireRef();
     }
@@ -63,14 +63,14 @@ nn::nex::ProtocolCallContext::ProtocolCallContext(nn::nex::Credentials* pCredent
 nn::nex::ProtocolCallContext::~ProtocolCallContext()
 {
     if (m_State == STATE_CALL_IN_PROGRESS) {
-        ScopedCS lock(Scheduler::GetInstanceInline()->m_Lock);
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
         if (m_State == STATE_CALL_IN_PROGRESS) {
             Cancel(STATE_CANCELLED);
         }
     }
-    if (m_pCredentials != nullptr) {
+    if (m_pCredentials != NULL) {
         m_pCredentials->ReleaseRef();
-        m_pCredentials = nullptr;
+        m_pCredentials = NULL;
     }
 }
 

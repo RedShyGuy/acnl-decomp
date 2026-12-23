@@ -9,7 +9,7 @@ class nw::snd::internal::StreamSoundFile::FileHeader : public ::nw::ut::BinaryFi
 public:
     bool HasSeekBlock() const; // 0x0073FA38 (name after HasRegionBlock)
     // the block of a type (NULL: none)
-    DECOMP_NOINLINE const BinaryReferenceWithSize* GetReferenceBy(u16 typeId) const; // 0x0073FA54 | fefates:bytes [tier B]
+    const BinaryReferenceWithSize* GetReferenceBy(u16 typeId) const; // 0x0073FA54 | fefates:bytes [tier B]
     bool HasRegionBlock() const; // 0x0073FB14 (name after the reference symbols of the region functions)
     u32 GetInfoBlockSize() const; // 0x0073FB30 | fefates:bytes [tier B]
     u32 GetDataBlockOffset() const; // 0x0073FB44 (name after GetInfoBlockOffset)

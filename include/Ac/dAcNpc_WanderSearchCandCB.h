@@ -14,7 +14,7 @@ class AcNpc::WanderSearchCandCB : public ::RoadSearchSetupCandCB
 public:
     // (inline)
     WanderSearchCandCB(s32 x, s32 z, s32 radius) : m_X(x), m_Z(z), m_Radius(radius) {}
-    bool Call(const RoadSearchNode* node) override; // 0x00579C60 slot 0x00
+    bool Call(const RoadSearchNode* node); // 0x00579C60 slot 0x00
 
     s32 m_X;      // 0x04 the center
     s32 m_Z;      // 0x08

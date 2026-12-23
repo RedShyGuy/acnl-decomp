@@ -24,7 +24,7 @@ uptr s_DeviceAddressOffset;
 void InitializeDeviceAddress()
 {
     s64 offset;
-    nn::Result result = nn::svc::GetProcessInfo(&offset, nn::Handle(PSEUDO_HANDLE_CURRENT_PROCESS),
+    nn::Result result = nn::svc::GetProcessInfo(&offset, PSEUDO_HANDLE_CURRENT_PROCESS,
                                                 PROCESS_INFO_LINEAR_OFFSET);
     if (result.IsFailure()) {
         CTR::detail::HandleInternalError(result);

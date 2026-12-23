@@ -1,5 +1,5 @@
 #include "nn/ssl/ssl_ConnectionIpc.h"
-#include "nn/os/os_ThreadLocalRegion.h"
+#include "nn/os/os_IpcCommand.h"
 #include "nn/svc/svc_Api.h"
 
 namespace nn {
@@ -10,8 +10,6 @@ namespace {
 const bit32 COMMAND_INITIALIZE = 0x00010002;
 const bit32 COMMAND_GENERATE_RANDOM_DATA = 0x00110042;
 // translate descriptors (3dbrew "IPC")
-const bit32 IPC_PROCESS_ID = 0x20;
-const bit32 IPC_BUFFER_WRITE = 0xC;
 } // namespace
 
 // 0x004672D4 | fefates:bytes [tier A]
@@ -20,8 +18,7 @@ nn::Result nn::ssl::ConnectionIpc::GenerateRandomBytes(u8* buffer, size_t size)
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GENERATE_RANDOM_DATA;
     command[1] = size;
-    command[2] = (size << 4) | IPC_BUFFER_WRITE;
-    command[3] = reinterpret_cast<uptr>(buffer);
+    nn::os::detail::SetIpcWriteBuffer(&command[2], buffer, size);
     nn::Result result = nn::svc::SendSyncRequest(mSession);
     if (result.IsFailure()) {
         return result;
@@ -35,7 +32,7 @@ nn::Result nn::ssl::ConnectionIpc::InitializeGeneralSession()
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_INITIALIZE;
-    command[1] = IPC_PROCESS_ID;
+    nn::os::detail::SetIpcProcessId(&command[1]);
     nn::Result result = nn::svc::SendSyncRequest(mSession);
     if (result.IsFailure()) {
         return result;

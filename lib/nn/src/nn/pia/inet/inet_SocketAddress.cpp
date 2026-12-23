@@ -1,4 +1,5 @@
 #include "nn/pia/inet/inet_SocketAddress.h"
+#include "nn/pia/common/common_ByteOrder.h"
 #include "nn/pia/common/common_Result.h"
 #include "nn/pia/common/common_InetAddress.h"
 #include "nn/socket/socket_Api.h"
@@ -11,7 +12,7 @@ namespace {
 // (inline; names are ours)
 inline u32 SwapU32(u32 value)
 {
-    return __builtin_bswap32(value);
+    return common::ByteOrder::Reverse32(value);
 }
 
 inline u16 SwapU16(u16 value)

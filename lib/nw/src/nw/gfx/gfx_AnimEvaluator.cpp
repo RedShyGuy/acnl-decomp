@@ -21,9 +21,9 @@ u32 nw::gfx::AnimEvaluator::ChangeAnim(anim::res::ResAnim animData)
 {
     const u32 result = BaseAnimEvaluator::ChangeAnim(animData);
     m_CachePtrs.Resize(animData.GetMemberAnimCount());
-    if (!m_IsCacheExternal && m_pCacheBuffer != nullptr) {
+    if (!m_IsCacheExternal && m_pCacheBuffer != NULL) {
         GetAllocator()->Free(m_pCacheBuffer);
-        m_pCacheBuffer = nullptr;
+        m_pCacheBuffer = NULL;
         if (animData.GetMemberAnimCount() != 0) {
             m_pCacheBuffer = GetAllocator()->Alloc(GetCacheSize(), 4);
             SetCacheBufferPointers();
@@ -39,7 +39,7 @@ u32 nw::gfx::AnimEvaluator::Initialize(const anim::res::ResAnim& animData, int m
     SetAnimData(animData);
 
     void* pBuffer = GetAllocator()->Alloc(maxMembers * sizeof(int), 4);
-    if (pBuffer == nullptr) {
+    if (pBuffer == NULL) {
         result |= RESULT_FAILURE_MASK;
     }
     if (!(result & RESULT_FAILURE_MASK)) {
@@ -48,7 +48,7 @@ u32 nw::gfx::AnimEvaluator::Initialize(const anim::res::ResAnim& animData, int m
             m_BindIndices = bindIndices;
         }
         pBuffer = GetAllocator()->Alloc(maxMemberAnims * sizeof(int), 4);
-        if (pBuffer == nullptr) {
+        if (pBuffer == NULL) {
             result |= RESULT_FAILURE_MASK;
         }
         if (!(result & RESULT_FAILURE_MASK)) {
@@ -61,7 +61,7 @@ u32 nw::gfx::AnimEvaluator::Initialize(const anim::res::ResAnim& animData, int m
     }
 
     pBuffer = GetAllocator()->Alloc(maxMemberAnims * sizeof(anim::AnimResult*), 4);
-    if (pBuffer == nullptr) {
+    if (pBuffer == NULL) {
         result |= RESULT_FAILURE_MASK;
     }
     if (result & RESULT_FAILURE_MASK) {
@@ -75,7 +75,7 @@ u32 nw::gfx::AnimEvaluator::Initialize(const anim::res::ResAnim& animData, int m
 
     if (allocateCache && animData.GetMemberAnimCount() != 0) {
         m_pCacheBuffer = GetAllocator()->Alloc(GetCacheSize(), 4);
-        if (m_pCacheBuffer == nullptr) {
+        if (m_pCacheBuffer == NULL) {
             result |= RESULT_FAILURE_MASK;
         }
         if (result & RESULT_FAILURE_MASK) {
@@ -90,7 +90,7 @@ u32 nw::gfx::AnimEvaluator::Initialize(const anim::res::ResAnim& animData, int m
 void nw::gfx::AnimEvaluator::SetCacheBuffer(void* pBuffer, u32 /*size*/)
 {
     m_pCacheBuffer = pBuffer;
-    if (pBuffer != nullptr) {
+    if (pBuffer != NULL) {
         m_IsCacheDirty = true;
         m_IsCacheExternal = true;
         SetCacheBufferPointers();
@@ -109,7 +109,7 @@ void nw::gfx::AnimEvaluator::UpdateCacheNonVirtual()
     if (!m_IsCacheDirty) {
         return;
     }
-    if (m_pCacheBuffer != nullptr) {
+    if (m_pCacheBuffer != NULL) {
         const s32 memberAnimCount = m_AnimData.GetMemberAnimCount();
         for (int animIdx = 0; animIdx < memberAnimCount; ++animIdx) {
             anim::AnimResult* pResult = m_CachePtrs[animIdx];
@@ -119,7 +119,7 @@ void nw::gfx::AnimEvaluator::UpdateCacheNonVirtual()
                 GetResult(pResult, memberIdx);
             }
         }
-    } else if (m_UseCacheFrame && m_pCacheFrame != nullptr) {
+    } else if (m_UseCacheFrame && m_pCacheFrame != NULL) {
         if (m_pCacheFrame->isDirty || GetFrame() != m_pCacheFrame->frame || m_AnimFrameController.GetSpeed() != m_pCacheFrame->speed) {
             const s32 memberAnimCount = m_AnimData.GetMemberAnimCount();
             for (int animIdx = 0; animIdx < memberAnimCount; ++animIdx) {
@@ -168,7 +168,7 @@ u32 nw::gfx::AnimEvaluator::GetCacheBufferSizeNeeded(const anim::res::ResAnim& a
 
 // 0x00492770 (name is ours)
 nw::gfx::AnimEvaluator::AnimEvaluator(os::IAllocator* pAllocator)
-    : BaseAnimEvaluator(pAllocator, ANIM_TYPE_EVALUATOR), m_pCacheBuffer(nullptr), m_pCacheFrame(nullptr)
+    : BaseAnimEvaluator(pAllocator, ANIM_TYPE_EVALUATOR), m_pCacheBuffer(NULL), m_pCacheFrame(NULL)
 {
 }
 
@@ -176,7 +176,7 @@ nw::gfx::AnimEvaluator::AnimEvaluator(os::IAllocator* pAllocator)
 // 0x00492840 (deleting dtor)
 nw::gfx::AnimEvaluator::~AnimEvaluator()
 {
-    if (!m_IsCacheExternal && m_pCacheBuffer != nullptr) {
+    if (!m_IsCacheExternal && m_pCacheBuffer != NULL) {
         GetAllocator()->Free(m_pCacheBuffer);
     }
 }

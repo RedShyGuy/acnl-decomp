@@ -54,7 +54,7 @@ nn::pia::common::ExecuteResult nn::pia::session::SessionStatusCheckJob::CheckSes
         if (m_IsChecking && pMatchmakeSession->vf_0x7C()) {
             m_IsChecking = false;
         }
-        if (!Session::CheckJoinApproval(nullptr)) {
+        if (!Session::CheckJoinApproval(NULL)) {
             pMatchmakeSession->vf_0xA0();
         }
     }
@@ -116,7 +116,7 @@ nn::pia::common::ExecuteResult nn::pia::session::SessionStatusCheckJob::CheckSes
         }
     } else if (state == 3) {
         JointSessionJob* pJointSessionJob = pSession->m_pJointSessionJob;
-        if ((pJointSessionJob == nullptr || pJointSessionJob->m_Unknown0x9D == 0) && sessionId == 0 && otherSessionId == 0) {
+        if ((pJointSessionJob == NULL || pJointSessionJob->m_Unknown0x9D == 0) && sessionId == 0 && otherSessionId == 0) {
             Session::s_pInstance->m_DisconnectState = 3;
             result = common::ExecuteResult(common::ExecuteResult::STATE_SUSPEND);
         }
@@ -210,12 +210,6 @@ nn::pia::session::SessionStatusCheckJob::SessionStatusCheckJob() : m_IsChecking(
 // 0x00440ED0
 // 0x00440EAC (deleting dtor)
 nn::pia::session::SessionStatusCheckJob::~SessionStatusCheckJob()
-{
-    // empty (in the original too)
-}
-
-// 0x00734064
-void nn::pia::session::SessionStatusCheckJob::Trace(u64) const
 {
     // empty (in the original too)
 }

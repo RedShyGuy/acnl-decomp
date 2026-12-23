@@ -61,7 +61,7 @@ inline f32 CalcRelease(int release)
 } // namespace
 
 // 0x004C58E0 | nintendogs:bytes [tier A]
-DECOMP_NOINLINE void nw::snd::internal::CurveAdshr::Initialize(f32 initDb)
+void nw::snd::internal::CurveAdshr::Initialize(f32 initDb)
 {
     SetAttack(127);
     SetHold(0);

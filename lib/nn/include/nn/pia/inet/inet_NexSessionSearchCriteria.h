@@ -50,7 +50,11 @@ public:
     NexSessionSearchCriteria(); // 0x0040BC10 | libgarden [tier A]
     virtual ~NexSessionSearchCriteria(); // 0x0040BCF8 slot 0x00
     // 0x0040BCF0 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x0072F84C slot 0x08
+    // 0x0072F84C slot 0x08
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     void SetGameMode(unsigned long gameMode); // 0x0040B298 | libgarden [tier A]
     void SetAttribute(u32 index, u32 value); // 0x0040B2B4 (name is ours)

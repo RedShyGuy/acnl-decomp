@@ -13,7 +13,7 @@ namespace nex {
 class Variant
 {
 public:
-    enum Type : u8
+    enum Type
     {
         TYPE_NONE = 0,
         TYPE_INT64 = 1,
@@ -51,7 +51,7 @@ public:
     void ReleaseString()
     {
         if (m_Type == TYPE_STRING) {
-            MemoryManager::FreeInline(reinterpret_cast<u32*>(m_pString) - 1);
+            MemoryManager::Free(reinterpret_cast<u32*>(m_pString) - 1);
         }
     }
 

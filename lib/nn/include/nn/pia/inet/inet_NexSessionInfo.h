@@ -3,7 +3,9 @@
 #include "decomp.h"
 #include "nn/Result.h"
 #include "nn/pia/common/common_DateTime.h"
+#include "nn/pia/common/common_Result.h"
 #include "nn/pia/session/session_ISessionInfo.h"
+#include <string.h>
 
 namespace nn {
 namespace pia {
@@ -24,29 +26,45 @@ public:
     NexSessionInfo(); // 0x003E6FC4
     virtual ~NexSessionInfo(); // 0x003E70AC slot 0x00
     // 0x003E709C slot 0x04 (deleting dtor)
-    virtual u32 vf_0x08() const; // 0x0072EFF4 slot 0x08
-    virtual u32 vf_0x0C() const; // 0x0072F038 slot 0x0C
-    virtual u32 vf_0x10() const; // 0x0072F0D0 slot 0x10
-    virtual u32 vf_0x14() const; // 0x0072F0B0 slot 0x14
-    virtual u32 vf_0x18() const; // 0x0072F0A8 slot 0x18
-    virtual bool vf_0x1C() const; // 0x0072F0F0 slot 0x1C
+    virtual u32 vf_0x08() const { return m_Unknown0x4; } // 0x0072EFF4 slot 0x08
+    virtual u32 vf_0x0C() const { return m_Unknown0x8; } // 0x0072F038 slot 0x0C
+    virtual u32 vf_0x10() const { return m_Unknown0xC; } // 0x0072F0D0 slot 0x10
+    virtual u32 vf_0x14() const { return m_Unknown0x10; } // 0x0072F0B0 slot 0x14
+    virtual u32 vf_0x18() const { return m_Unknown0x14; } // 0x0072F0A8 slot 0x18
+    virtual bool vf_0x1C() const { return m_Unknown0x18; } // 0x0072F0F0 slot 0x1C
     // all values back to their defaults (name is ours)
     virtual void Clear(); // 0x003E6F18 slot 0x20
     virtual void Trace(u64 flag) const; // 0x003E6FB8 slot 0x24
     // copies the application data (size bytes; INVALID_ARGUMENT if the buffer is too small)
     virtual nn::Result vf_0x28(void* pBuffer, unsigned int size) const; // 0x003E6DC4 slot 0x28
-    virtual u32 vf_0x2C() const; // 0x0072F0C8 slot 0x2C
-    virtual nn::Result vf_0x30(u32* pValue, unsigned int index) const; // 0x0072EFFC slot 0x30
+    virtual u32 vf_0x2C() const { return m_DataSize; } // 0x0072F0C8 slot 0x2C
+    // 0x0072EFFC slot 0x30
+    virtual nn::Result vf_0x30(u32* pValue, unsigned int index) const
+    {
+        if (!common::IsValidPointer(pValue) || index >= ATTRIBUTE_NUM) {
+            return common::RESULT_INVALID_ARGUMENT;
+        }
+        *pValue = m_Attributes[index];
+        return nn::Result();
+    }
     // copies the string (size bytes)
-    virtual nn::Result vf_0x34(u16* pBuffer, unsigned int size) const; // 0x0072F040 slot 0x34
-    virtual u32 vf_0x38() const; // 0x0072F098 slot 0x38
-    virtual bool vf_0x3C() const; // 0x0072F0D8 slot 0x3C
-    virtual bool vf_0x40() const; // 0x0072F0E4 slot 0x40
-    virtual u8 vf_0x44() const; // 0x0072F088 slot 0x44
-    virtual u32 vf_0x48() const; // 0x0072F0A0 slot 0x48
-    virtual u32 vf_0x4C() const; // 0x0072F0B8 slot 0x4C
-    virtual u8 vf_0x50() const; // 0x0072F0C0 slot 0x50
-    virtual const common::DateTime* vf_0x54() const; // 0x0072F090 slot 0x54
+    // 0x0072F040 slot 0x34
+    virtual nn::Result vf_0x34(u16* pBuffer, unsigned int size) const
+    {
+        if (!common::IsValidPointer(pBuffer) || size < m_StringLength) {
+            return common::RESULT_INVALID_ARGUMENT;
+        }
+        memcpy(pBuffer, m_String, size);
+        return nn::Result();
+    }
+    virtual u32 vf_0x38() const { return m_StringLength; } // 0x0072F098 slot 0x38
+    virtual bool vf_0x3C() const { return m_Unknown0x440; } // 0x0072F0D8 slot 0x3C
+    virtual bool vf_0x40() const { return m_Unknown0x441; } // 0x0072F0E4 slot 0x40
+    virtual u8 vf_0x44() const { return m_Unknown0x442; } // 0x0072F088 slot 0x44
+    virtual u32 vf_0x48() const { return m_Unknown0x444; } // 0x0072F0A0 slot 0x48
+    virtual u32 vf_0x4C() const { return m_Unknown0x448; } // 0x0072F0B8 slot 0x4C
+    virtual u8 vf_0x50() const { return m_Unknown0x44C; } // 0x0072F0C0 slot 0x50
+    virtual const common::DateTime* vf_0x54() const { return &m_DateTime; } // 0x0072F090 slot 0x54
     // all values of the other info (name is ours)
     virtual void Copy(const nn::pia::inet::NexSessionInfo& rhs); // 0x003E6E24 slot 0x58
     virtual void vf_0x5C(u32 value); // 0x003E6CAC slot 0x5C

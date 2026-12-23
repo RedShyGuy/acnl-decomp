@@ -156,7 +156,7 @@ nn::nex::BitStream::BitStream() : m_pBuffer(new Buffer())
 nn::nex::BitStream::~BitStream()
 {
     m_pBuffer->ReleaseRef();
-    m_pBuffer = nullptr;
+    m_pBuffer = NULL;
 }
 
 // 0x003D679C | mk7dlp:bytes [tier A]

@@ -27,7 +27,7 @@ ASSERT_SIZE(CriticalSection, 0x1C);
 class ConditionalScopedLock
 {
 public:
-    ConditionalScopedLock(CriticalSection* lock, bool cond) : mLock(nullptr)
+    ConditionalScopedLock(CriticalSection* lock, bool cond) : mLock(NULL)
     {
         if (cond) {
             mLock = lock;
@@ -36,7 +36,7 @@ public:
     }
     ~ConditionalScopedLock()
     {
-        if (mLock != nullptr) {
+        if (mLock != NULL) {
             mLock->unlock();
         }
     }

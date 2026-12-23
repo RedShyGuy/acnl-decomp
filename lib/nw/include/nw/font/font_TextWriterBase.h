@@ -43,7 +43,7 @@ public:
     // the height of a line (the line feed of the font and the line space)
     f32 GetLineHeight() const
     {
-        const int linefeed = m_pFont != nullptr ? m_pFont->GetLineFeed() : 0;
+        const int linefeed = m_pFont != NULL ? m_pFont->GetLineFeed() : 0;
         return m_LineSpace + linefeed * m_ScaleV;
     }
 
@@ -86,7 +86,7 @@ public:
 
 // (the tab and line feed of the tag processors, inline; also used by the processors of the game)
 template <typename T>
-DECOMP_ALWAYS_INLINE void TagProcessorBase<T>::ProcessTab(PrintContext<T>* pContext)
+inline void TagProcessorBase<T>::ProcessTab(PrintContext<T>* pContext)
 {
     TextWriterBase<T>* pWriter = pContext->writer;
     const int tabWidth = pWriter->m_TabWidth;
@@ -100,7 +100,7 @@ DECOMP_ALWAYS_INLINE void TagProcessorBase<T>::ProcessTab(PrintContext<T>* pCont
 }
 
 template <typename T>
-DECOMP_ALWAYS_INLINE void TagProcessorBase<T>::ProcessLinefeed(PrintContext<T>* pContext)
+inline void TagProcessorBase<T>::ProcessLinefeed(PrintContext<T>* pContext)
 {
     TextWriterBase<T>* pWriter = pContext->writer;
     const f32 x = pContext->xOrigin;

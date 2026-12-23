@@ -38,20 +38,20 @@ public:
     {
         if (!isFixedSizeMemory) {
             void* pMemory = pAllocator->Alloc(sizeof(NodeCallbackList), 4);
-            return pMemory != nullptr ? new (pMemory) NodeCallbackList(pAllocator) : nullptr;
+            return pMemory != NULL ? new (pMemory) NodeCallbackList(pAllocator) : NULL;
         }
         if (maxCallbacks == 0) {
             void* pMemory = pAllocator->Alloc(sizeof(NodeCallbackList), 4);
-            return pMemory != nullptr ? new (pMemory) NodeCallbackList(pAllocator, nullptr, 0) : nullptr;
+            return pMemory != NULL ? new (pMemory) NodeCallbackList(pAllocator, NULL, 0) : NULL;
         }
         void* pMemory = pAllocator->Alloc(sizeof(NodeCallbackList), 4);
-        if (pMemory == nullptr) {
-            return nullptr;
+        if (pMemory == NULL) {
+            return NULL;
         }
         void* pBuffer = pAllocator->Alloc(maxCallbacks * sizeof(NodeCallback<TNode, TArg>*), 4);
-        if (pBuffer == nullptr) {
+        if (pBuffer == NULL) {
             pAllocator->Free(pMemory);
-            return nullptr;
+            return NULL;
         }
         return new (pMemory) NodeCallbackList(pAllocator, pBuffer, maxCallbacks);
     }
@@ -62,7 +62,7 @@ public:
         for (NodeCallback<TNode, TArg>** ppCallback = m_Callbacks.begin(); ppCallback != m_Callbacks.end(); ++ppCallback) {
             NodeCallback<TNode, TArg>* pCallback = *ppCallback;
             os::IAllocator* pCallbackAllocator = pCallback->m_pAllocator;
-            if (pCallbackAllocator != nullptr) {
+            if (pCallbackAllocator != NULL) {
                 pCallback->~NodeCallback();
                 pCallbackAllocator->Free(pCallback);
             }

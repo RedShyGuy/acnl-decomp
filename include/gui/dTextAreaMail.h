@@ -24,10 +24,10 @@ public:
     };
 
     TextAreaMail(); // 0x004FACFC
-    ~TextAreaMail() override; // 0x004F764C slot 0x00 (falls into ~TextAreaEx)
+    ~TextAreaMail(); // 0x004F764C slot 0x00 (falls into ~TextAreaEx)
     // 0x004FAD3C slot 0x04 (deleting dtor)
-    void OnEvent(Widget* sender, s32 event) override; // 0x004FA898 slot 0x10
-    u32 GetPageNum() override { return PAGE_NUM; } // 0x004FA890 slot 0x18
+    void OnEvent(Widget* sender, s32 event); // 0x004FA898 slot 0x10
+    u32 GetPageNum() { return PAGE_NUM; } // 0x004FA890 slot 0x18
 
     // (inline)
     lyt::TextAreaMail* GetTextAreaMail() { return static_cast<lyt::TextAreaMail*>(m_pTextArea); }

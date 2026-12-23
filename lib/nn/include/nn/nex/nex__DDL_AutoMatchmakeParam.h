@@ -16,7 +16,8 @@ class _DDL_AutoMatchmakeParam : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_AutoMatchmakeParam() : m_StructureVersion(0) {}
-    virtual ~_DDL_AutoMatchmakeParam(); // 0x003B1A2C slot 0x00
+    // 0x003B1A1C (deleting dtor)
+    virtual ~_DDL_AutoMatchmakeParam() {} // 0x003B1A2C slot 0x00
     // 0x003B1A1C slot 0x04 | slot vf_0x04 of nn::nex::_DDL_AutoMatchmakeParam (deleting dtor)
     static void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_AutoMatchmakeParam& data); // 0x003B18C4 (name is ours)
 

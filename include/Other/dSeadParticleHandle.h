@@ -22,7 +22,7 @@ class SeadParticleHandle : public ::ssys::st::ListNode
 {
 public:
     // m_Flags
-    enum Flag : u8
+    enum Flag
     {
         FLAG_IN_LIST = 1 << 0,     // the handle is in s_List
         FLAG_FADING = 1 << 1,      // the effect fades; the handle lets it go when its emitters are gone

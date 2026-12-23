@@ -18,7 +18,11 @@ public:
     LocalEventJob(); // 0x00416700
     virtual ~LocalEventJob(); // 0x00416728 slot 0x00
     // 0x00416718 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x00730080 slot 0x14
+    // 0x00730080 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     nn::Result Startup(); // 0x004166C0 (name is ours)
     common::ExecuteResult WatchUpdateEvent(); // 0x00416644

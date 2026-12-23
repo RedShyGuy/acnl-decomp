@@ -39,7 +39,7 @@ SvPlayerInventory::ItemAppearance SvPlayerInventory::GetAppearance(u32 index) co
 }
 
 // 0x007250DC | libgarden [tier A]
-DECOMP_NOINLINE const SvFgName* SvPlayerInventory::GetItem(unsigned int index, ItemAppearance* pAppearance) const
+const SvFgName* SvPlayerInventory::GetItem(unsigned int index, ItemAppearance* pAppearance) const
 {
     ItemAppearance appearance = ITEM_APPEARANCE_DEFAULT;
     if (pAppearance == NULL) {
@@ -56,7 +56,7 @@ DECOMP_NOINLINE const SvFgName* SvPlayerInventory::GetItem(unsigned int index, I
 }
 
 // 0x0071E70C (name is ours)
-DECOMP_NOINLINE u32 GetBellsInPockets(const SvPlayerInventory* inventory)
+u32 GetBellsInPockets(const SvPlayerInventory* inventory)
 {
     const SvPlayer* player = reinterpret_cast<const SvPlayer*>(reinterpret_cast<const u8*>(inventory) -
                                                                offsetof(SvPlayer, inventory));
@@ -115,7 +115,7 @@ void SvPlayerInventory::Clear()
 }
 
 // 0x00323484 | libgarden [tier A]
-DECOMP_NOINLINE bool SvPlayerInventory::SetItem(unsigned int index, const SvFgName& item, ItemAppearance appearance, SvFgName* pNewItem)
+bool SvPlayerInventory::SetItem(unsigned int index, const SvFgName& item, ItemAppearance appearance, SvFgName* pNewItem)
 {
     if (index >= SIZE) {
         return false;

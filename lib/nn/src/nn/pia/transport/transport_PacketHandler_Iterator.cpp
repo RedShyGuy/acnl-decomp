@@ -3,11 +3,11 @@
 namespace nn {
 namespace pia {
 namespace transport {
+
 // 0x00734D3C | fefates:bytes [tier B]
 const nn::pia::transport::ProtocolMessageReader* nn::pia::transport::PacketHandler::Iterator::GetMessageReader() const
 {
-    const ProtocolMessageReader& reader = m_pPacketHandler->m_MessageReader;
-    return reader.IsValid() ? &reader : nullptr;
+    return m_pPacketHandler->m_MessageReader.IsValid() ? &m_pPacketHandler->m_MessageReader : NULL;
 }
 
 } // namespace transport

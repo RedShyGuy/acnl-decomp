@@ -15,7 +15,7 @@ const u32 DOOR_FRAMES_SPECIAL = 80;
 const s32 START_FRAME_NO_KNOCK = 12;
 
 // the sequence of the door sounds (none: false)
-DECOMP_ALWAYS_INLINE bool Play(const nn::math::VEC3* position, bool isKnock, bool isOpen, bool isIgnoreMaster)
+inline bool Play(const nn::math::VEC3* position, bool isKnock, bool isOpen, bool isIgnoreMaster)
 {
     if (BsIndoorDoorSE::s_pInstance == NULL) {
         return false;

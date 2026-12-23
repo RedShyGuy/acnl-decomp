@@ -40,7 +40,7 @@ void nn::pia::inet::NexMatchMeshLayerController::vf_0x38()
 bool nn::pia::inet::NexMatchMeshLayerController::HasSessionEntry(u32 sessionId) const
 {
     NexNotificationEventHandler* pHandler = m_pNotificationEventHandler;
-    if (pHandler == nullptr) {
+    if (pHandler == NULL) {
         return false;
     }
     for (u32 i = 0; i < NexNotificationEventHandler::SESSION_ENTRY_NUM; i++) {
@@ -54,7 +54,7 @@ bool nn::pia::inet::NexMatchMeshLayerController::HasSessionEntry(u32 sessionId) 
 // 0x0040FC78 (name is ours)
 void nn::pia::inet::NexMatchMeshLayerController::RemoveSessionEntry(u32 sessionId)
 {
-    if (m_pNotificationEventHandler != nullptr) {
+    if (m_pNotificationEventHandler != NULL) {
         m_pNotificationEventHandler->RemoveSession(sessionId);
     }
 }
@@ -80,7 +80,7 @@ nn::Result nn::pia::inet::NexMatchMeshLayerController::StartNatSession()
 // 0x0040FD28 (name is ours)
 void nn::pia::inet::NexMatchMeshLayerController::ResetSessionEntries()
 {
-    if (m_pNotificationEventHandler != nullptr) {
+    if (m_pNotificationEventHandler != NULL) {
         m_pNotificationEventHandler->Reset();
     }
 }
@@ -143,12 +143,12 @@ void nn::pia::inet::NexMatchMeshLayerController::Cleanup()
     static_cast<NexMatchmakeSession*>(session::Session::s_pInstance->m_pMatchmakeSessions[session::Session::s_pInstance->m_CurrentIndex])->Unbind();
     session::Session* pSession = session::Session::s_pInstance;
     NexMatchmakeSession* pOther = static_cast<NexMatchmakeSession*>(pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex == 0 ? 1 : 0]);
-    if (pOther != nullptr) {
+    if (pOther != NULL) {
         pOther->Unbind();
     }
-    if (m_pNgsBridge != nullptr) {
+    if (m_pNgsBridge != NULL) {
         m_pNgsBridge->UnregisterNotificationEventHandler(m_pNotificationEventHandler);
-        m_pNgsBridge = nullptr;
+        m_pNgsBridge = NULL;
     }
 }
 
@@ -171,7 +171,7 @@ nn::Result nn::pia::inet::NexMatchMeshLayerController::Startup(bool isHostMigrat
     static_cast<NexMatchmakeSession*>(session::Session::s_pInstance->m_pMatchmakeSessions[session::Session::s_pInstance->m_CurrentIndex])->Bind(m_pNgsBridge);
     pSession = session::Session::s_pInstance;
     NexMatchmakeSession* pOther = static_cast<NexMatchmakeSession*>(pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex == 0 ? 1 : 0]);
-    if (pOther != nullptr) {
+    if (pOther != NULL) {
         pOther->Bind(m_pNgsBridge);
     }
     m_pNgsBridge->RegisterNotificationEventHandler(m_pNotificationEventHandler);
@@ -181,7 +181,7 @@ nn::Result nn::pia::inet::NexMatchMeshLayerController::Startup(bool isHostMigrat
 }
 
 // 0x00410F40
-nn::pia::inet::NexMatchMeshLayerController::NexMatchMeshLayerController() : m_pNgsBridge(nullptr)
+nn::pia::inet::NexMatchMeshLayerController::NexMatchMeshLayerController() : m_pNgsBridge(NULL)
 {
     void* pBuffer = pead::AllocMemory(sizeof(NexNotificationEventHandler), common::HeapManager::GetHeap());
     m_pNotificationEventHandler = ::new (pBuffer) NexNotificationEventHandler();
@@ -191,17 +191,17 @@ nn::pia::inet::NexMatchMeshLayerController::NexMatchMeshLayerController() : m_pN
 // 0x00411028 (deleting dtor)
 nn::pia::inet::NexMatchMeshLayerController::~NexMatchMeshLayerController()
 {
-    if (m_pNotificationEventHandler != nullptr) {
+    if (m_pNotificationEventHandler != NULL) {
         m_pNotificationEventHandler->~NexNotificationEventHandler();
         pead::FreeMemory(m_pNotificationEventHandler);
-        m_pNotificationEventHandler = nullptr;
+        m_pNotificationEventHandler = NULL;
     }
 }
 
 // 0x0072F860 (name is ours)
 u32 nn::pia::inet::NexMatchMeshLayerController::GetSessionId(u32 index) const
 {
-    if (m_pNotificationEventHandler == nullptr) {
+    if (m_pNotificationEventHandler == NULL) {
         return 0;
     }
     return index < NexNotificationEventHandler::SESSION_ENTRY_NUM ? m_pNotificationEventHandler->m_Entries[index].m_SessionId : 0;
@@ -211,8 +211,8 @@ u32 nn::pia::inet::NexMatchMeshLayerController::GetSessionId(u32 index) const
 nn::pia::inet::NexMatchMeshLayerController::SessionEntry*
 nn::pia::inet::NexMatchMeshLayerController::FindSessionEntry(u32 sessionId) const
 {
-    if (m_pNotificationEventHandler == nullptr) {
-        return nullptr;
+    if (m_pNotificationEventHandler == NULL) {
+        return NULL;
     }
     return m_pNotificationEventHandler->FindEntry(sessionId);
 }
@@ -220,16 +220,16 @@ nn::pia::inet::NexMatchMeshLayerController::FindSessionEntry(u32 sessionId) cons
 // 0x0072F8D4 (name is ours)
 bool nn::pia::inet::NexMatchMeshLayerController::HasParticipant(u32 sessionId, u32 principalId) const
 {
-    if (m_pNotificationEventHandler == nullptr) {
+    if (m_pNotificationEventHandler == NULL) {
         return false;
     }
     SessionEntry* pEntry = m_pNotificationEventHandler->FindEntry(sessionId);
-    if (pEntry == nullptr) {
+    if (pEntry == NULL) {
         return false;
     }
     typedef SessionEntry::List List;
-    for (List::Node* node = pEntry->m_List.Begin(); node != pEntry->m_List.End(); node = List::Advance(node)) {
-        if (node->m_Value.m_PrincipalId == principalId && node->m_Value.m_Count > 0) {
+    for (List::Iterator it = pEntry->m_List.Begin(); it != pEntry->m_List.End(); ++it) {
+        if (it->m_PrincipalId == principalId && it->m_Count > 0) {
             return true;
         }
     }
@@ -239,37 +239,31 @@ bool nn::pia::inet::NexMatchMeshLayerController::HasParticipant(u32 sessionId, u
 // 0x0072F970 (name is ours)
 u32 nn::pia::inet::NexMatchMeshLayerController::GetSessionEntryNum() const
 {
-    return m_pNotificationEventHandler != nullptr ? NexNotificationEventHandler::SESSION_ENTRY_NUM : 0;
+    return m_pNotificationEventHandler != NULL ? NexNotificationEventHandler::SESSION_ENTRY_NUM : 0;
 }
 
 // 0x0072F980
 u32 nn::pia::inet::NexMatchMeshLayerController::vf_0x28()
 {
     NexNotificationEventHandler* pHandler = m_pNotificationEventHandler;
-    if (pHandler == nullptr) {
+    if (pHandler == NULL) {
         return 0;
     }
     u16 num = 0;
     session::Session* pSession = session::Session::s_pInstance;
-    if (pSession != nullptr) {
+    if (pSession != NULL) {
         u32 sessionId = pSession->GetJointSessionId() != 0 ? pSession->GetJointSessionId() : pSession->m_SessionIds[pSession->m_CurrentIndex];
         SessionEntry* pEntry = pHandler->FindEntry(sessionId);
-        if (pEntry != nullptr) {
+        if (pEntry != NULL) {
             typedef SessionEntry::List List;
-            for (List::Node* node = pEntry->m_List.Begin(); node != pEntry->m_List.End(); node = List::Advance(node)) {
-                if (node->m_Value.m_PrincipalId != 0 && node->m_Value.m_Count > 0) {
+            for (List::Iterator it = pEntry->m_List.Begin(); it != pEntry->m_List.End(); ++it) {
+                if (it->m_PrincipalId != 0 && it->m_Count > 0) {
                     num++;
                 }
             }
         }
     }
     return num;
-}
-
-// 0x0072FA5C
-void nn::pia::inet::NexMatchMeshLayerController::vf_0x1C()
-{
-    // empty (in the original too)
 }
 
 } // namespace inet

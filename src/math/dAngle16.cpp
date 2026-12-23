@@ -1,7 +1,7 @@
 #include "math/dAngle16.h"
 #include "nn/math/math_Vector3.h"
-#include <cmath>
-#include <cstring>
+#include <math.h>
+#include <string.h>
 
 namespace math {
 // 0x008AF140

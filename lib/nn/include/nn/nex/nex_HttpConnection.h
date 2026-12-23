@@ -1,11 +1,15 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nex/nex_Buffer.h"
+#include "nn/nex/nex_MD5.h"
 #include "nn/nex/nex_NonCopyable.h"
 #include "nn/nex/nex_RootObject.h"
+#include "nn/nex/nex_Time.h"
 #include "nn/nex/nex_qResult.h"
 
-#include <cstring>
+#include <string.h>
+#include <stdio.h>
 
 namespace nn {
 namespace nex {
@@ -40,7 +44,7 @@ public:
     virtual nn::nex::qResult AddPostDataAscii(const char* pLabel, const char* pValue) = 0; // slot 0x10
     // the post data is sent in chunks (multipart) of the size in total
     virtual void SetChunkedPostData(unsigned int size) = 0; // slot 0x14
-    virtual bool IsChunked() const; // 0x0072AFA0 slot 0x18
+    virtual bool IsChunked() const { return m_IsChunked; } // 0x0072AFA0 slot 0x18
     // the last chunk of the post data was pushed
     virtual void FinishPostData() = 0; // slot 0x1C
     virtual bool IsPostDataFinished() = 0; // slot 0x20

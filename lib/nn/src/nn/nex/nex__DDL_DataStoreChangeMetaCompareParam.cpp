@@ -3,13 +3,6 @@
 
 namespace nn {
 namespace nex {
-// 0x003CC0D4 slot 0x00
-// 0x003CC048 (deleting dtor)
-nn::nex::_DDL_DataStoreChangeMetaCompareParam::~_DDL_DataStoreChangeMetaCompareParam()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 // 0x003CC15C
 nn::nex::_DDL_DataStoreChangeMetaCompareParam& nn::nex::_DDL_DataStoreChangeMetaCompareParam::operator=(const nn::nex::_DDL_DataStoreChangeMetaCompareParam& other)
 {

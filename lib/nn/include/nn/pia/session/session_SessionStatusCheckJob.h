@@ -20,7 +20,11 @@ public:
     SessionStatusCheckJob(); // 0x00440E80
     virtual ~SessionStatusCheckJob(); // 0x00440ED0 slot 0x00
     // 0x00440EAC slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x00734064 slot 0x14
+    // 0x00734064 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     // (names are ours)
     nn::Result Startup(); // 0x00440D88

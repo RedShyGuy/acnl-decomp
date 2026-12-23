@@ -19,9 +19,9 @@ public:
     MusicJacketTextureBank(); // 0x00331874
     virtual ~MusicJacketTextureBank(); // 0x00331AB0 slot 0x00
 
-    virtual bool LoadResource(const Keyword& keyword, u32 slot) override; // 0x00331130 slot 0x10
-    virtual s32 LoadResourceSplit(const Keyword& keyword, u32 slot) override; // 0x0033161C slot 0x14
-    virtual bool Finalize(const Keyword& keyword, u32 slot) override; // 0x003311FC slot 0x1C
+    virtual bool LoadResource(const Keyword& keyword, u32 slot); // 0x00331130 slot 0x10
+    virtual s32 LoadResourceSplit(const Keyword& keyword, u32 slot); // 0x0033161C slot 0x14
+    virtual bool Finalize(const Keyword& keyword, u32 slot); // 0x003311FC slot 0x1C
 
     // the texture of item is shown (ExchangeBank::Exchange: 0 loading, 1 nothing new, 2 shown)
     s32 Request(const SvFgName& item); // 0x0033122C

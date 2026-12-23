@@ -21,7 +21,7 @@ public:
 
     MyDesignProDragIconNode(); // 0x00335740
     // 0x00335798 (deleting dtor)
-    ~MyDesignProDragIconNode() override; // 0x003357E0 slot 0x00
+    ~MyDesignProDragIconNode(); // 0x003357E0 slot 0x00
 
     // the layout of kind and the panes; the button gets index
     void Setup(s32 index, s32 kind, ssys::ma::lyt::ArcResAccReader* reader); // 0x00335548

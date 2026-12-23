@@ -35,7 +35,7 @@ public:
 
     // the instance on heap
     static void Create(sead::Heap* heap); // 0x0056A848
-    DECOMP_EMIT_COPY static LayoutMgr* Get() { return s_pInstance; } // 0x00133A78 | libgarden [tier A]
+    static LayoutMgr* Get() { return s_pInstance; } // 0x00133A78 | libgarden [tier A]
 
     // the shaders (from the files of the resource paths), the drawer with its vertex buffer in vramHeap and the camera
     bool Initialize(VramHeap* vramHeap); // 0x0056A6A4

@@ -15,10 +15,10 @@ public:
     TreasureHuntBuilder(Field* field, sead::Random* random, TourData* tourData) : BasicBuilder(field, random, tourData), m_PlayerCount(Func6E1510()), m_pData(NULL)
     {
     }
-    ~TreasureHuntBuilder() override;
-    void SetupBlocks() override;
-    void SetupItems() override;
-    void Setup1C() override;
+    ~TreasureHuntBuilder();
+    void SetupBlocks();
+    void SetupItems();
+    void Setup1C();
 
     u32 m_PlayerCount;     // 0x10
     FgDataLoader* m_pData; // 0x14 the item layout (SetupItems)

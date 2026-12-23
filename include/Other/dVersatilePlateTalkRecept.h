@@ -16,7 +16,7 @@ public:
     virtual ~VersatilePlateTalkRecept(); // 0x0033EFF4 slot 0x00
     // 0x0033EFD0 slot 0x04 (deleting dtor)
     // the file m_File and, with an actor, the message m_Number, if the file is set
-    void SetupTalk() override; // 0x0033EEE8 slot 0x104
+    void SetupTalk(); // 0x0033EEE8 slot 0x104
 
     sead::FixedSafeString<32> m_File; // 0x104
     s32 m_Number;                     // 0x130

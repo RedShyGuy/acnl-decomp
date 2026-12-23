@@ -13,7 +13,8 @@ class TaskActionBase
 {
 public:
     TaskActionBase() { memset(&m_Config, 0, sizeof(m_Config)); }
-    virtual ~TaskActionBase();
+    // 0x0046B75C (deleting dtor)
+    virtual ~TaskActionBase() {} // 0x0046B760
 
     // adds a root certificate (at most 3)
     nn::Result SetRootCa(unsigned certificateId); // 0x0046B6F4 | nintendogs:bytes [tier A]

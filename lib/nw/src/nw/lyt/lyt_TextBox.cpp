@@ -1,8 +1,8 @@
 #include "nw/lyt/lyt_TextBox.h"
 
-#include <cmath>
-#include <cstring>
-#include <cwchar>
+#include <math.h>
+#include <string.h>
+#include <wchar.h>
 
 #include "nn/gx/gx_Api.h"
 #include "nn/math/math_ARMv6.h"
@@ -47,7 +47,7 @@ nw::lyt::TextBox::TextBox(const res::TextBox* pBlock, const ResBlockSet& resBloc
     const char* fontName = reinterpret_cast<const char*>(reinterpret_cast<uptr>(pFontList->nameOffsets) + pFontList->nameOffsets[pBlock->fontIdx]);
     m_pFont = resBlockSet.pResAccessor->GetFont(fontName);
 
-    if (pBlock->textStrBytes >= sizeof(wchar_t) && m_TextBuf != nullptr) {
+    if (pBlock->textStrBytes >= sizeof(wchar_t) && m_TextBuf != NULL) {
         const wchar_t* pBlockText = reinterpret_cast<const wchar_t*>(reinterpret_cast<uptr>(pBlock) + pBlock->textStrOffset);
         const u16 resStrLen = pBlock->textStrBytes / sizeof(wchar_t) - 1;
         SetStringImpl(pBlockText, 0, resStrLen);
@@ -62,17 +62,17 @@ nw::lyt::TextBox::TextBox(const res::TextBox* pBlock, const ResBlockSet& resBloc
 // 0x004BC3A4 (name is ours)
 void nw::lyt::TextBox::Init(u16 allocStrLen, u32 allocFlags)
 {
-    m_TextBuf = nullptr;
+    m_TextBuf = NULL;
     m_TextBufBytes = 0;
     m_TextLen = 0;
-    m_pFont = nullptr;
+    m_pFont = NULL;
     m_FontSize = Size(0.0f, 0.0f);
     m_TextPosition = (m_TextPosition / 3) * 3 + POSITION_CENTER;
     m_TextPosition = m_TextPosition % 3 + POSITION_CENTER * 3;
     m_LineSpace = 0.0f;
     m_CharSpace = 0.0f;
-    m_pTagProcessor = nullptr;
-    m_pDispStringBuf = nullptr;
+    m_pTagProcessor = NULL;
+    m_pDispStringBuf = NULL;
     m_TextAlignment = 0;
     m_IsTextChanged = false;
 
@@ -83,9 +83,9 @@ void nw::lyt::TextBox::Init(u16 allocStrLen, u32 allocFlags)
 // 0x004BC774 (deleting dtor)
 nw::lyt::TextBox::~TextBox()
 {
-    if (m_pMaterial != nullptr && !m_pMaterial->IsUserAllocated()) {
+    if (m_pMaterial != NULL && !m_pMaterial->IsUserAllocated()) {
         Layout::DeleteObj(m_pMaterial);
-        m_pMaterial = nullptr;
+        m_pMaterial = NULL;
     }
     FreeStringBuffer();
 }
@@ -123,19 +123,19 @@ void nw::lyt::TextBox::SetVtxColorElement(u32 idx, u8 value)
 // 0x0073E6B4 slot 0x24
 u8 nw::lyt::TextBox::GetMaterialNum() const
 {
-    return m_pMaterial != nullptr ? 1 : 0;
+    return m_pMaterial != NULL ? 1 : 0;
 }
 
 // 0x0073E5D0 slot 0x28
 Material* nw::lyt::TextBox::GetMaterial(u32 idx)
 {
-    return idx == 0 ? m_pMaterial : nullptr;
+    return idx == 0 ? m_pMaterial : NULL;
 }
 
 // 0x004BC508 slot 0x64 (name is ours)
 void nw::lyt::TextBox::DrawSelf(DrawInfo& drawInfo)
 {
-    if (m_TextLen == 0 || m_pFont == nullptr || m_pMaterial == nullptr) {
+    if (m_TextLen == 0 || m_pFont == NULL || m_pMaterial == NULL) {
         return;
     }
 
@@ -159,7 +159,7 @@ void nw::lyt::TextBox::DrawSelf(DrawInfo& drawInfo)
 // 0x0073E7A8 slot 0x68 | libgarden
 u32* nw::lyt::TextBox::MakeUniformDataSelf(u32* pCommand, DrawInfo& drawInfo, Drawer& drawer)
 {
-    if (m_TextLen == 0 || m_pFont == nullptr || m_pMaterial == nullptr) {
+    if (m_TextLen == 0 || m_pFont == NULL || m_pMaterial == NULL) {
         return pCommand;
     }
 
@@ -167,7 +167,7 @@ u32* nw::lyt::TextBox::MakeUniformDataSelf(u32* pCommand, DrawInfo& drawInfo, Dr
         pCommand = drawer.UniformAndDraw(pCommand);
     }
     if (!(m_pDispStringBuf->m_Flags & 1)) {
-        if (m_IsTextChanged || (!m_pDispStringBuf->m_IsCommandGenerated && &drawer != nullptr)) {
+        if (m_IsTextChanged || (!m_pDispStringBuf->m_IsCommandGenerated && &drawer != NULL)) {
             SetupDrawCharData(&drawer);
         }
     }
@@ -185,7 +185,7 @@ void nw::lyt::TextBox::LoadMtx(DrawInfo& drawInfo)
 // 0x0013B9BC slot 0x70 | libgarden
 void nw::lyt::TextBox::AllocStringBuffer(u16 minLen, u32 flags)
 {
-    if (m_pDispStringBuf != nullptr && m_pDispStringBuf->m_Flags != flags) {
+    if (m_pDispStringBuf != NULL && m_pDispStringBuf->m_Flags != flags) {
         FreeStringBuffer();
     }
     if (minLen == 0) {
@@ -213,8 +213,8 @@ void nw::lyt::TextBox::AllocStringBuffer(u16 minLen, u32 flags)
         pDispStringBuf = Layout::AllocMemory(dispBufSize);
     }
 
-    if (textBuf == nullptr) {
-        if (pDispStringBuf != nullptr) {
+    if (textBuf == NULL) {
+        if (pDispStringBuf != NULL) {
             if (flags & ALLOC_FLAG_COMMAND_BUFFER) {
                 Layout::FreeDeviceMemory(pDispStringBuf);
             } else {
@@ -223,7 +223,7 @@ void nw::lyt::TextBox::AllocStringBuffer(u16 minLen, u32 flags)
         }
         return;
     }
-    if (pDispStringBuf == nullptr) {
+    if (pDispStringBuf == NULL) {
         Layout::FreeMemory(textBuf);
         return;
     }
@@ -239,19 +239,19 @@ void nw::lyt::TextBox::AllocStringBuffer(u16 minLen, u32 flags)
 // 0x004BC210 slot 0x74 (name is ours)
 void nw::lyt::TextBox::FreeStringBuffer()
 {
-    if (m_TextBuf != nullptr) {
+    if (m_TextBuf != NULL) {
         Layout::FreeMemory(m_TextBuf);
-        m_TextBuf = nullptr;
+        m_TextBuf = NULL;
         m_TextBufBytes = 0;
         m_TextLen = 0;
     }
-    if (m_pDispStringBuf != nullptr) {
+    if (m_pDispStringBuf != NULL) {
         if (m_pDispStringBuf->m_Flags & ALLOC_FLAG_COMMAND_BUFFER) {
             Layout::FreeDeviceMemory(m_pDispStringBuf);
         } else {
             Layout::FreeMemory(m_pDispStringBuf);
         }
-        m_pDispStringBuf = nullptr;
+        m_pDispStringBuf = NULL;
     }
 }
 
@@ -270,7 +270,7 @@ u16 nw::lyt::TextBox::SetString(const wchar_t* str, u16 dstIdx, u16 strLen)
 // 0x004BBFDC (name is ours)
 u16 nw::lyt::TextBox::SetStringImpl(const wchar_t* str, u16 dstIdx, u16 strLen)
 {
-    if (m_pFont == nullptr || m_TextBuf == nullptr) {
+    if (m_pFont == NULL || m_TextBuf == NULL) {
         return 0;
     }
 
@@ -278,7 +278,7 @@ u16 nw::lyt::TextBox::SetStringImpl(const wchar_t* str, u16 dstIdx, u16 strLen)
     if (dstIdx >= bufLen || m_TextLen < dstIdx) {
         return 0;
     }
-    if (strLen != 0 && (str == nullptr || str[0] == L'\0')) {
+    if (strLen != 0 && (str == NULL || str[0] == L'\0')) {
         return 0;
     }
 
@@ -297,13 +297,13 @@ u16 nw::lyt::TextBox::SetStringImpl(const wchar_t* str, u16 dstIdx, u16 strLen)
 void nw::lyt::TextBox::SetupTextWriter(font::TextWriterBase<wchar_t>* pWriter)
 {
     pWriter->m_pFont = m_pFont;
-    if (m_pFont != nullptr) {
+    if (m_pFont != NULL) {
         pWriter->SetFontSize(m_FontSize.width, m_FontSize.height);
         pWriter->m_LineSpace = m_LineSpace;
         pWriter->m_CharSpace = m_CharSpace;
         pWriter->m_WidthLimit = m_Size.width;
     }
-    if (m_pTagProcessor != nullptr) {
+    if (m_pTagProcessor != NULL) {
         pWriter->m_pTagProcessor = m_pTagProcessor;
     }
 
@@ -368,8 +368,8 @@ void nw::lyt::TextBox::SetupDrawCharData(Drawer* pDrawer)
     }
 
     font::DispStringBuffer* pDispStringBuf = m_pDispStringBuf;
-    if (!pDispStringBuf->m_IsCommandGenerated && pDrawer != nullptr) {
-        if ((pDispStringBuf->m_Flags & ALLOC_FLAG_COMMAND_BUFFER) && pDispStringBuf->m_pCommandBufferAlt != nullptr) {
+    if (!pDispStringBuf->m_IsCommandGenerated && pDrawer != NULL) {
+        if ((pDispStringBuf->m_Flags & ALLOC_FLAG_COMMAND_BUFFER) && pDispStringBuf->m_pCommandBufferAlt != NULL) {
             // the two command buffers take turns
             if (pDispStringBuf->m_pCommandBuffer == pDispStringBuf->m_pCommandBufferBase) {
                 pDispStringBuf->m_pCommandBuffer = pDispStringBuf->m_pCommandBufferAlt;

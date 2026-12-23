@@ -15,7 +15,7 @@
 #include "sead/seadFixedSafeStringBase.h"
 #include "sead/seadNew.h"
 #include "sead/seadWFixedSafeString.h"
-#include <cstring>
+#include <string.h>
 
 namespace netgame {
 
@@ -33,19 +33,19 @@ extern const wchar_t s_Separator[] = L"@";
 
 const u32 BIT_ON_NEW_FRIEND = 1 << 6;
 
-DECOMP_ALWAYS_INLINE void CopyWord(char16* dst, u32 dstSize, const char16* src, u32 srcSize)
+inline void CopyWord(char16* dst, u32 dstSize, const char16* src, u32 srcSize)
 {
     script::WordCPtrSv source(src, srcSize);
     script::WordPtrSv target(dst, dstSize);
     target.Copy(source);
 }
 
-DECOMP_ALWAYS_INLINE void CopyMessage(NetGameMgr::BestFriendMgr::Message* dst, const NetGameMgr::BestFriendMgr::Message* src)
+inline void CopyMessage(NetGameMgr::BestFriendMgr::Message* dst, const NetGameMgr::BestFriendMgr::Message* src)
 {
     std::memcpy(dst, src, sizeof(NetGameMgr::BestFriendMgr::Message));
 }
 
-DECOMP_ALWAYS_INLINE NetGameMgr::BestFriendMgr::Message* AllocMessages(sead::Heap* heap)
+inline NetGameMgr::BestFriendMgr::Message* AllocMessages(sead::Heap* heap)
 {
     typedef NetGameMgr::BestFriendMgr::Message Message;
     Message* buffer = static_cast<Message*>(operator new(sizeof(Message) * MESSAGE_NUM, heap, 4, std::nothrow));
@@ -57,7 +57,7 @@ DECOMP_ALWAYS_INLINE NetGameMgr::BestFriendMgr::Message* AllocMessages(sead::Hea
     return buffer;
 }
 
-DECOMP_ALWAYS_INLINE void AppendString(sead::BufferedSafeStringBase<wchar_t>* buffer, const sead::SafeStringBase<wchar_t>& str)
+inline void AppendString(sead::BufferedSafeStringBase<wchar_t>* buffer, const sead::SafeStringBase<wchar_t>& str)
 {
     s32 length = buffer->getLength();
     s32 num = str.getLength();
@@ -320,7 +320,7 @@ void netgame::NetGameMgr::BestFriendMgr::Stop()
     m_RetryCount = 0;
 }
 
-DECOMP_ALWAYS_INLINE bool netgame::NetGameMgr::BestFriendMgr::IsFromBestFriend(const Message* message)
+inline bool netgame::NetGameMgr::BestFriendMgr::IsFromBestFriend(const Message* message)
 {
     AvatarId avatarId;
     avatarId.Set(message->player.pid, message->townId);

@@ -20,11 +20,11 @@ namespace g3d {
 class Model;
 } // namespace g3d
 class SvFgName;
-enum ProcName : u16;
+enum ProcName;
 
 // the shadow of a fish in the water (FishParam::shadowSize; names after the shadow sizes of the wikis; the sea creatures
 // use 0..4 for their shadows when diving)
-enum FishShadowSize : u8
+enum FishShadowSize
 {
     FISH_SHADOW_TINY = 0,
     FISH_SHADOW_SMALL = 1,

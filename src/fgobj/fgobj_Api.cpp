@@ -40,7 +40,7 @@
 #include "field/dFieldAttribute.h"
 #include "fgobj/fgobj_Extern.h"
 #include "fgobj/fgobj_Globals.h"
-#include <cstring>
+#include <string.h>
 #include "Item/item_Api.h"
 #include "fgobj/dObjectPresent.h"
 #include "sead/seadFixedSafeString.h"

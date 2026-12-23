@@ -17,7 +17,7 @@ namespace detail {
 namespace {
 // the ports (ARMCC loads the empty handle and the name of each from one .rodata block)
 const char PORT_NAME_USER[] = "cfg:u";
-const nn::Handle INVALID_HANDLE;
+const nn::HandleValue INVALID_HANDLE = {0};
 
 // results (module cfg, 64; the names are ours)
 const bit32 RESULT_NOT_INITIALIZED = 0xD8A103F7;     // permanent, invalid state, 1015
@@ -63,14 +63,16 @@ nn::os::CriticalSection* GetCriticalSectionForInitializeFinalize()
 // 0x00129BA4 | nintendogs:bytes [tier A]
 nn::Result FinalizeBase(nn::Handle* session)
 {
+    nn::Result result;
     if (!session->IsValid()) {
-        return RESULT_NOT_INITIALIZED;
+        result = RESULT_NOT_INITIALIZED;
+    } else {
+        result = nn::svc::CloseHandle(*session);
+        if (IsFailure(result)) {
+            nndbgPanic();
+        }
+        *session = INVALID_HANDLE;
     }
-    nn::Result result = nn::svc::CloseHandle(*session);
-    if (result.IsFailure()) {
-        nndbgPanic();
-    }
-    *session = INVALID_HANDLE;
     return result;
 }
 
@@ -93,27 +95,23 @@ nn::Result InitializeBase(nn::Handle* session, const char* name)
 // 0x0011FCF0 | nintendogs:callgraph [tier A]
 nn::Result Initialize()
 {
-    nn::os::CriticalSection& lock = *GetCriticalSectionForInitializeFinalize();
-    lock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(*GetCriticalSectionForInitializeFinalize());
     if (s_InitializeCount == 0) {
         nn::Result result = InitializeBase(&s_Session, PORT_NAME_USER);
         if (result.IsSuccess()) {
             s_IsInitialized = true;
         } else if (result == RESULT_NOT_FOUND) {
-            lock.Exit();
             return result;
         }
     }
     s_InitializeCount++;
-    lock.Exit();
     return nn::Result();
 }
 
 // 0x001367E4 | fefates:bytes [tier B]
 void Finalize()
 {
-    nn::os::CriticalSection& lock = *GetCriticalSectionForInitializeFinalize();
-    lock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(*GetCriticalSectionForInitializeFinalize());
     if (s_InitializeCount > 0) {
         s_InitializeCount--;
     }
@@ -123,7 +121,6 @@ void Finalize()
             FinalizeBase(&s_Session);
         }
     }
-    lock.Exit();
 }
 
 // 0x0011FDCC | nintendogs:callgraph [tier A]

@@ -48,7 +48,7 @@ const f32 MIN_DRAW_SCALE = 0.05f;
 // the shadow size of the drawn item
 const f32 SHADOW_SIZE = 8.0f;
 
-DECOMP_ALWAYS_INLINE void Copy(nn::math::VEC3* out, const nn::math::VEC3& v)
+inline void Copy(nn::math::VEC3* out, const nn::math::VEC3& v)
 {
     out->x = v.x;
     out->y = v.y;
@@ -56,7 +56,7 @@ DECOMP_ALWAYS_INLINE void Copy(nn::math::VEC3* out, const nn::math::VEC3& v)
 }
 
 // out goes to target by rate
-DECOMP_ALWAYS_INLINE void Lerp(nn::math::VEC3* out, const nn::math::VEC3& target, f32 rate)
+inline void Lerp(nn::math::VEC3* out, const nn::math::VEC3& target, f32 rate)
 {
     const nn::math::VEC3 a(out->x * (1.0f - rate), out->y * (1.0f - rate), out->z * (1.0f - rate));
     const nn::math::VEC3 b(target.x * rate, target.y * rate, target.z * rate);
@@ -64,7 +64,7 @@ DECOMP_ALWAYS_INLINE void Lerp(nn::math::VEC3* out, const nn::math::VEC3& target
     Copy(out, sum);
 }
 
-DECOMP_ALWAYS_INLINE f32 Clamp(f32 value, f32 min, f32 max)
+inline f32 Clamp(f32 value, f32 min, f32 max)
 {
     if (value < min) {
         return min;
@@ -72,29 +72,29 @@ DECOMP_ALWAYS_INLINE f32 Clamp(f32 value, f32 min, f32 max)
     return value > max ? max : value;
 }
 
-DECOMP_ALWAYS_INLINE const nn::math::VEC3* GetActorPosition(const Actor* actor)
+inline const nn::math::VEC3* GetActorPosition(const Actor* actor)
 {
     return static_cast<const nn::math::VEC3*>(&actor->m_Position);
 }
 
-DECOMP_ALWAYS_INLINE s16 GetAngle(const Actor* actor)
+inline s16 GetAngle(const Actor* actor)
 {
     return static_cast<s16>(actor->m_Rotation.y.value);
 }
 
-DECOMP_ALWAYS_INLINE AcPlayer* GetPlayer(u32 player)
+inline AcPlayer* GetPlayer(u32 player)
 {
     return PlayerGetActorEntry(static_cast<netgame::PlayerNo>(player & 0xFF), false);
 }
 
 // the left hand of the player / of an NPC (false: none)
-DECOMP_ALWAYS_INLINE bool GetPlayerHand(nn::math::VEC3* out, u32 player)
+inline bool GetPlayerHand(nn::math::VEC3* out, u32 player)
 {
     HumanModel* model = PlayerGetHumanModel(player & 0xFF);
     return model != NULL && model->GetBonePosition(out, model->m_BoneIndices[HumanModel::BONE_L_HAND], true);
 }
 
-DECOMP_ALWAYS_INLINE bool GetNpcHand(nn::math::VEC3* out, const AcNpc* npc)
+inline bool GetNpcHand(nn::math::VEC3* out, const AcNpc* npc)
 {
     if (npc == NULL) {
         return false;
@@ -103,7 +103,7 @@ DECOMP_ALWAYS_INLINE bool GetNpcHand(nn::math::VEC3* out, const AcNpc* npc)
 }
 
 // the mouth of an NPC (false: none)
-DECOMP_ALWAYS_INLINE bool GetMouth(nn::math::VEC3* out, AcNpc* npc)
+inline bool GetMouth(nn::math::VEC3* out, AcNpc* npc)
 {
     if (npc == NULL) {
         return false;
@@ -122,7 +122,7 @@ DECOMP_ALWAYS_INLINE bool GetMouth(nn::math::VEC3* out, AcNpc* npc)
 }
 
 // a fish or sea creature reaches the ground: target is raised by what is missing to its depth
-DECOMP_ALWAYS_INLINE void AdjustFishHeight(nn::math::VEC3* target, const BsHandItem::Item* item, const nn::math::VEC3& hand,
+inline void AdjustFishHeight(nn::math::VEC3* target, const BsHandItem::Item* item, const nn::math::VEC3& hand,
                                            f32 depth, f32 ground)
 {
     const f32 height = hand.y - ground;
@@ -135,7 +135,7 @@ DECOMP_ALWAYS_INLINE void AdjustFishHeight(nn::math::VEC3* target, const BsHandI
 }
 
 // the step of MoveNpc / MoveNpc2
-DECOMP_ALWAYS_INLINE void MoveWithNpc(BsHandItem::Item* item, const AcNpc* npc)
+inline void MoveWithNpc(BsHandItem::Item* item, const AcNpc* npc)
 {
     nn::math::VEC3 hand;
     if (!GetNpcHand(&hand, npc)) {
@@ -173,7 +173,7 @@ DECOMP_ALWAYS_INLINE void MoveWithNpc(BsHandItem::Item* item, const AcNpc* npc)
 }
 
 // the target of VanishNpc / VanishNpc2 (false: no NPC)
-DECOMP_ALWAYS_INLINE bool VanishIntoNpc(BsHandItem::Item* item, AcNpc* npc)
+inline bool VanishIntoNpc(BsHandItem::Item* item, AcNpc* npc)
 {
     nn::math::VEC3 hand;
     if (!GetNpcHand(&hand, npc)) {
@@ -193,7 +193,7 @@ DECOMP_ALWAYS_INLINE bool VanishIntoNpc(BsHandItem::Item* item, AcNpc* npc)
 }
 
 // the body of CalcNpcTarget / CalcNpc2Target (npc1: BsHandItem::Item::m_Npc, its hand counts for both)
-DECOMP_ALWAYS_INLINE bool CalcTargetOfNpc(BsHandItem::Item* item, nn::math::VEC3* out, f32 distance, AcNpc* npc,
+inline bool CalcTargetOfNpc(BsHandItem::Item* item, nn::math::VEC3* out, f32 distance, AcNpc* npc,
                                           const AcNpc* npc1)
 {
     if (npc == NULL) {
@@ -234,7 +234,7 @@ DECOMP_ALWAYS_INLINE bool CalcTargetOfNpc(BsHandItem::Item* item, nn::math::VEC3
 }
 
 // the item of the Start functions
-DECOMP_ALWAYS_INLINE void StartItem(BsHandItem::Item* item, u32 index, const SvFgName* name, AcNpc* npc, AcNpc* npc2, AcNpc* owner,
+inline void StartItem(BsHandItem::Item* item, u32 index, const SvFgName* name, AcNpc* npc, AcNpc* npc2, AcNpc* owner,
                                     u8 state, f32 scale, u8 holdKind, BsHandItem::Drawer* drawer)
 {
     item->Reset();

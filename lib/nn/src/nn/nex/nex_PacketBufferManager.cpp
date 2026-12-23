@@ -5,25 +5,6 @@
 #include "nn/nex/nex_Network.h"
 #include "nn/nex/nex_RootTransport.h"
 
-namespace std {
-// (inline in Pool::GetStatus; no out-of-line instances)
-template <>
-DECOMP_ALWAYS_INLINE void vector<nn::nex::PacketBufferManager::Status, nn::nex::MemAllocator<nn::nex::PacketBufferManager::Status> >::_C_insert_aux(nn::nex::PacketBufferManager::Status* pos, const nn::nex::PacketBufferManager::Status& value)
-{
-    InsertAuxInline(pos, value);
-}
-template <>
-DECOMP_ALWAYS_INLINE void vector<nn::nex::PacketBufferManager::Status, nn::nex::MemAllocator<nn::nex::PacketBufferManager::Status> >::push_back(const nn::nex::PacketBufferManager::Status& value)
-{
-    if (m_pEnd != m_pCapacityEnd) {
-        ::new (static_cast<void*>(m_pEnd)) nn::nex::PacketBufferManager::Status(value);
-        m_pEnd++;
-    } else {
-        _C_insert_aux(m_pEnd, value);
-    }
-}
-} // namespace std
-
 namespace nn {
 namespace nex {
 // 0x00ADE8A8 (name is ours)
@@ -34,7 +15,7 @@ bool nn::nex::PacketBufferManager::IsInstanceInitialized()
 {
     ScopedCS lock(s_Lock);
     PacketBufferManager* pManager = GetInstance();
-    return pManager != nullptr && pManager->m_IsInitialized;
+    return pManager != NULL && pManager->m_IsInitialized;
 }
 
 namespace {
@@ -52,7 +33,7 @@ bool nn::nex::PacketBufferManager::IsPoolEnabled()
 // 0x00393C98 (name is ours)
 void nn::nex::PacketBufferManager::TraceStatus(u64 traceFlags)
 {
-    if (m_pPool != nullptr) {
+    if (m_pPool != NULL) {
         std::vector<Status, MemAllocator<Status> > statuses;
         m_pPool->GetStatus(&statuses);
         for (Status* pStatus = statuses.begin(); pStatus != statuses.end(); pStatus++) {
@@ -62,7 +43,7 @@ void nn::nex::PacketBufferManager::TraceStatus(u64 traceFlags)
             // (the trace of the totals is removed)
         }
     }
-    if (m_pPool2 != nullptr) {
+    if (m_pPool2 != NULL) {
         std::vector<Status, MemAllocator<Status> > statuses;
         m_pPool2->GetStatus(&statuses);
         for (Status* pStatus = statuses.begin(); pStatus != statuses.end(); pStatus++) {
@@ -83,45 +64,45 @@ void nn::nex::PacketBufferManager::Finalize()
     }
     // the packets in the pools go first
     Network* pNetwork = Network::GetInstance();
-    if (pNetwork != nullptr && pNetwork->m_pRootTransport != nullptr) {
+    if (pNetwork != NULL && pNetwork->m_pRootTransport != NULL) {
         pNetwork->m_pRootTransport->DropPoolPackets();
     }
     TraceStatus(STATUS_TRACE_FLAGS);
-    if (m_pPool2 != nullptr) {
+    if (m_pPool2 != NULL) {
         m_pPool2->Finalize();
         delete m_pPool2;
-        m_pPool2 = nullptr;
+        m_pPool2 = NULL;
     }
-    if (m_pPool != nullptr) {
+    if (m_pPool != NULL) {
         m_pPool->Finalize();
         delete m_pPool;
-        m_pPool = nullptr;
+        m_pPool = NULL;
     }
-    MemoryManager::FreeInline(m_Unknown0x1C);
-    m_Unknown0x1C = nullptr;
-    m_pAllocateFunction = nullptr;
-    m_pAllocateObjectFunction = nullptr;
+    MemoryManager::Free(m_Unknown0x1C);
+    m_Unknown0x1C = NULL;
+    m_pAllocateFunction = NULL;
+    m_pAllocateObjectFunction = NULL;
     m_IsInitialized = false;
 }
 
 // 0x0072D6B0 (name is ours)
 void nn::nex::PacketBufferManager::Pool::GetStatus(std::vector<Status, MemAllocator<Status> >* pStatuses)
 {
-    if (m_pMutex != nullptr && !CriticalSection::s_IsLockDisabled) {
+    if (m_pMutex != NULL && !CriticalSection::s_IsLockDisabled) {
         m_pMutex->Enter();
     }
     for (u32 i = 0; i < m_UnitCount; i++) {
         pStatuses->push_back(m_pUnits[i].m_Status);
     }
-    if (m_pMutex != nullptr && !CriticalSection::s_IsLockDisabled) {
+    if (m_pMutex != NULL && !CriticalSection::s_IsLockDisabled) {
         m_pMutex->Leave();
     }
 }
 
 // (inline in the constructor of Network)
 nn::nex::PacketBufferManager::PacketBufferManager()
-    : PseudoSingleton(KIND), m_pAllocateFunction(nullptr), m_pAllocateObjectFunction(nullptr), m_Unknown0x1C(nullptr), m_Unknown0x20(0),
-      m_Unknown0x24(0), m_Unknown0x28(8), m_Unknown0x2C(4), m_Unknown0x30(0.0f), m_IsInitialized(false), m_pPool(nullptr), m_pPool2(nullptr)
+    : PseudoSingleton(KIND), m_pAllocateFunction(NULL), m_pAllocateObjectFunction(NULL), m_Unknown0x1C(NULL), m_Unknown0x20(0),
+      m_Unknown0x24(0), m_Unknown0x28(8), m_Unknown0x2C(4), m_Unknown0x30(0.0f), m_IsInitialized(false), m_pPool(NULL), m_pPool2(NULL)
 {
     // nothing to do: the members and bases are destroyed / constructed by the compiler
 }
@@ -138,10 +119,10 @@ nn::nex::PacketBufferManager::~PacketBufferManager()
 void* nn::nex::PacketBufferManager::AllocateObject(u32 size, bool isDisabled)
 {
     if (isDisabled) {
-        return nullptr;
+        return NULL;
     }
     void* (*pFunction)(u32) = GetInstance()->m_pAllocateObjectFunction;
-    if (pFunction != nullptr) {
+    if (pFunction != NULL) {
         return pFunction(size);
     }
     return MemoryManager::Allocate(size);
@@ -151,11 +132,11 @@ void* nn::nex::PacketBufferManager::AllocateObject(u32 size, bool isDisabled)
 bool nn::nex::PacketBufferManager::HasFreeBuffers(u32 size, u32 count)
 {
     Pool* pPool = m_pPool;
-    if (pPool == nullptr || size > pPool->m_MaxUnitSize) {
+    if (pPool == NULL || size > pPool->m_MaxUnitSize) {
         return true;
     }
     bool hasFree = false;
-    if (pPool->m_pMutex != nullptr && !CriticalSection::s_IsLockDisabled) {
+    if (pPool->m_pMutex != NULL && !CriticalSection::s_IsLockDisabled) {
         pPool->m_pMutex->Enter();
     }
     u32 freeCount = 0;
@@ -175,7 +156,7 @@ bool nn::nex::PacketBufferManager::HasFreeBuffers(u32 size, u32 count)
         pPool->m_pUnits[pPool->m_UnitCount - 1].m_Status.m_FailureCount++;
     }
     pPool->m_IsShort = !hasFree;
-    if (pPool->m_pMutex != nullptr && !CriticalSection::s_IsLockDisabled) {
+    if (pPool->m_pMutex != NULL && !CriticalSection::s_IsLockDisabled) {
         pPool->m_pMutex->Leave();
     }
     return hasFree;
@@ -184,7 +165,3 @@ bool nn::nex::PacketBufferManager::HasFreeBuffers(u32 size, u32 count)
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// 0x0083144C | fefates:bytes [tier B]
-template vector<nn::nex::PacketBufferManager::UnitHeapParam, nn::nex::MemAllocator<nn::nex::PacketBufferManager::UnitHeapParam> >::~vector();
-} // namespace std

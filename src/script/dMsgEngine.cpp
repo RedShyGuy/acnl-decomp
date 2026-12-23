@@ -1,6 +1,6 @@
 #include "script/dMsgEngine.h"
 #include "script/dIWord.h"
-#include <cstring>
+#include <string.h>
 
 namespace script {
 // 0x0095EF34 (name is ours)

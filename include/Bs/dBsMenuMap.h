@@ -21,7 +21,7 @@ class BsMenuMap : public ::Base, public ::state::Mode<BsMenuMap>
 {
 public:
     // m_Mode: the map process that was created
-    enum MapKind : u8
+    enum MapKind
     {
         MODE_VILLAGE = 0,          // BsMenuMapVillage (the town, the Town Hall, the amiibo camera)
         MODE_ISLAND = 1,           // BsMenuMapIsland (stage::KIND_TOUR)
@@ -34,12 +34,12 @@ public:
 
     // (inlined in Create<BsMenuMap> 0x007F3A4C)
     BsMenuMap();
-    ~BsMenuMap() override; // 0x006D27E8 slot 0x00
+    ~BsMenuMap(); // 0x006D27E8 slot 0x00
     // 0x006D27B4 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x006D2144 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x006D264C slot 0x18
-    oml::framework::Result Calc() override; // 0x006D240C slot 0x24
-    oml::framework::Result Draw() override; // 0x006D213C slot 0x30
+    oml::framework::Result Initialize(); // 0x006D2144 slot 0x0C
+    oml::framework::Result Finalize(); // 0x006D264C slot 0x18
+    oml::framework::Result Calc(); // 0x006D240C slot 0x24
+    oml::framework::Result Draw(); // 0x006D213C slot 0x30
 
     // the map goes out (BsMenuMgr: the player is indoors)
     void Close(); // 0x006D2370

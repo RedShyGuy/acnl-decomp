@@ -8,24 +8,18 @@
 #include "nn/nex/nex_String.h"
 #include "nn/nex/nex_StringStream.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {
 namespace {
-// the call context of the listener
-inline CallContext* GetCallContext(u32 id)
-{
-    return Core::GetInstance()->m_pCallContextRegister->GetCallContext(id);
-}
-
 // (inline) the text goes to the end of the buffer (as UTF-8)
 inline void AppendText(qVector<u8>* pBuffer, const StringStream& stream)
 {
     String text(stream.m_pBuffer);
     char* pText;
     text.CreateCopy(&pText);
-    pBuffer->insert(pBuffer->m_pEnd, pText, pText + strlen(pText));
+    pBuffer->insert(pBuffer->end(), pText, pText + strlen(pText));
     String::ReleaseCopy(pText);
 }
 
@@ -34,18 +28,13 @@ inline u32 TakeFront(qVector<u8>* pBuffer, u8* pDestination, u32 size)
 {
     u32 available = pBuffer->size();
     u32 count = size < available ? size : available;
-    u8* pFirst = pBuffer->m_pBegin;
+    u8* pFirst = pBuffer->begin();
     u8* pLast = pFirst + count;
     for (u8* p = pFirst; p != pLast; p++) {
         *pDestination++ = *p;
     }
-    if (pBuffer->m_pBegin != pBuffer->m_pEnd) {
-        u8* pEnd = pBuffer->m_pEnd;
-        u8* pTo = pBuffer->m_pBegin;
-        for (u8* p = pLast; p != pEnd; p++) {
-            *pTo++ = *p;
-        }
-        pBuffer->m_pEnd -= pLast - pBuffer->m_pBegin;
+    if (pBuffer->begin() != pBuffer->end()) {
+        pBuffer->erase(pBuffer->begin(), pLast);
     }
     return count;
 }
@@ -72,7 +61,7 @@ nn::nex::DataStorePostHttpEventListener::~DataStorePostHttpEventListener()
 // 0x003C1D00 slot 0x08 | fefates:bytes-fuzzy
 void nn::nex::DataStorePostHttpEventListener::PrepareRequest(nn::nex::HttpConnection* pConnection)
 {
-    if (GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         return;
     }
     pConnection->m_ThreadPriority = m_ThreadPriority;
@@ -114,8 +103,8 @@ void nn::nex::DataStorePostHttpEventListener::PrepareRequest(nn::nex::HttpConnec
 // 0x003C20F8 slot 0x0C | fefates:bytes
 unsigned int nn::nex::DataStorePostHttpEventListener::PostChunkedBuffer(nn::nex::HttpConnection* pConnection, unsigned char* pBuffer, unsigned int size, bool* pIsLast)
 {
-    CallContext* pContext = GetCallContext(m_CallContextId);
-    if (pContext == nullptr) {
+    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    if (pContext == NULL) {
         return 0;
     }
     if (m_IsDataSent) {
@@ -135,7 +124,7 @@ unsigned int nn::nex::DataStorePostHttpEventListener::PostChunkedBuffer(nn::nex:
     {
         // the data
         u32 count;
-        if (m_pData != nullptr) {
+        if (m_pData != NULL) {
             u32 rest = m_DataSize - m_Offset;
             count = rest > size ? size : rest;
             memcpy(pBuffer, m_pData + m_Offset, count);

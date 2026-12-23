@@ -13,7 +13,7 @@ namespace {
 inline const void* GetItem(const SoundArchiveFile::InfoBlockBody* pBody, const BinaryReference& table, u32 id, u32 itemType)
 {
     if (SoundArchive::GetItemType(id) != itemType) {
-        return nullptr;
+        return NULL;
     }
     return static_cast<const BinaryReferenceTable*>(GetReferedPointer(pBody, table))->GetReferedItem(SoundArchive::GetItemIndex(id));
 }
@@ -35,7 +35,7 @@ u32 nw::snd::internal::SoundArchiveFile::InfoBlockBody::GetItemFileId(u32 id) co
     switch (SoundArchive::GetItemType(id)) {
     case SoundArchive::ITEM_TYPE_SOUND: {
         const SoundInfo* pInfo = static_cast<const SoundInfo*>(GetItem(this, soundInfoTable, id, SoundArchive::ITEM_TYPE_SOUND));
-        if (pInfo != nullptr) {
+        if (pInfo != NULL) {
             return pInfo->fileId;
         }
         break;
@@ -43,9 +43,9 @@ u32 nw::snd::internal::SoundArchiveFile::InfoBlockBody::GetItemFileId(u32 id) co
     case SoundArchive::ITEM_TYPE_SOUND_GROUP: {
         // the file of the first sound
         const SoundGroupInfo* pGroup = static_cast<const SoundGroupInfo*>(GetItem(this, soundGroupInfoTable, id, SoundArchive::ITEM_TYPE_SOUND_GROUP));
-        if (pGroup != nullptr) {
+        if (pGroup != NULL) {
             const SoundInfo* pInfo = static_cast<const SoundInfo*>(GetItem(this, soundInfoTable, pGroup->startId, SoundArchive::ITEM_TYPE_SOUND));
-            if (pInfo != nullptr) {
+            if (pInfo != NULL) {
                 return pInfo->fileId;
             }
         }
@@ -53,21 +53,21 @@ u32 nw::snd::internal::SoundArchiveFile::InfoBlockBody::GetItemFileId(u32 id) co
     }
     case SoundArchive::ITEM_TYPE_BANK: {
         const BankInfo* pInfo = static_cast<const BankInfo*>(GetItem(this, bankInfoTable, id, SoundArchive::ITEM_TYPE_BANK));
-        if (pInfo != nullptr) {
+        if (pInfo != NULL) {
             return pInfo->fileId;
         }
         break;
     }
     case SoundArchive::ITEM_TYPE_WAVE_ARCHIVE: {
         const WaveArchiveInfo* pInfo = static_cast<const WaveArchiveInfo*>(GetItem(this, waveArchiveInfoTable, id, SoundArchive::ITEM_TYPE_WAVE_ARCHIVE));
-        if (pInfo != nullptr) {
+        if (pInfo != NULL) {
             return pInfo->fileId;
         }
         break;
     }
     case SoundArchive::ITEM_TYPE_GROUP: {
         const GroupInfo* pInfo = static_cast<const GroupInfo*>(GetItem(this, groupInfoTable, id, SoundArchive::ITEM_TYPE_GROUP));
-        if (pInfo != nullptr) {
+        if (pInfo != NULL) {
             return pInfo->fileId;
         }
         break;
@@ -83,7 +83,7 @@ u32 nw::snd::internal::SoundArchiveFile::InfoBlockBody::GetItemPrefetchFileId(u3
         return SoundArchive::INVALID_ID;
     }
     const SoundInfo* pInfo = static_cast<const SoundInfo*>(GetItem(this, soundInfoTable, id, SoundArchive::ITEM_TYPE_SOUND));
-    if (pInfo == nullptr || pInfo->detailInfo.typeId != TYPE_STREAM_SOUND_INFO) {
+    if (pInfo == NULL || pInfo->detailInfo.typeId != TYPE_STREAM_SOUND_INFO) {
         return SoundArchive::INVALID_ID;
     }
     return pInfo->GetStreamSoundInfo()->prefetchFileId;
@@ -144,42 +144,42 @@ u32 nw::snd::internal::SoundArchiveFile::InfoBlockBody::GetItemStringId(u32 id) 
     switch (SoundArchive::GetItemType(id)) {
     case SoundArchive::ITEM_TYPE_SOUND: {
         const SoundInfo* pInfo = GetSoundInfo(id);
-        if (pInfo != nullptr) {
+        if (pInfo != NULL) {
             return GetOptionValue(pInfo->optionParams, SoundInfo::OPTION_STRING_ID);
         }
         break;
     }
     case SoundArchive::ITEM_TYPE_BANK: {
         const BankInfo* pInfo = GetBankInfo(id);
-        if (pInfo != nullptr) {
+        if (pInfo != NULL) {
             return GetOptionValue(pInfo->optionParams, 0);
         }
         break;
     }
     case SoundArchive::ITEM_TYPE_WAVE_ARCHIVE: {
         const WaveArchiveInfo* pInfo = GetWaveArchiveInfo(id);
-        if (pInfo != nullptr) {
+        if (pInfo != NULL) {
             return GetOptionValue(pInfo->optionParams, 0);
         }
         break;
     }
     case SoundArchive::ITEM_TYPE_SOUND_GROUP: {
         const SoundGroupInfo* pInfo = GetSoundGroupInfo(id);
-        if (pInfo != nullptr) {
+        if (pInfo != NULL) {
             return GetOptionValue(pInfo->optionParams, 0);
         }
         break;
     }
     case SoundArchive::ITEM_TYPE_GROUP: {
         const GroupInfo* pInfo = GetGroupInfo(id);
-        if (pInfo != nullptr) {
+        if (pInfo != NULL) {
             return GetOptionValue(pInfo->optionParams, 0);
         }
         break;
     }
     case SoundArchive::ITEM_TYPE_PLAYER: {
         const PlayerInfo* pInfo = GetPlayerInfo(id);
-        if (pInfo != nullptr) {
+        if (pInfo != NULL) {
             return GetOptionValue(pInfo->optionParams, 0);
         }
         break;

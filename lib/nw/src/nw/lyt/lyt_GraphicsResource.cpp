@@ -1,6 +1,6 @@
 #include "nw/lyt/lyt_GraphicsResource.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "nn/gx/gx_Api.h"
 #include "nn/math/math_ARMv6.h"
@@ -145,7 +145,7 @@ const GLuint FRAGMENT_SHADER_FIXED = 0xFFFFFFFF;
 
 // 0x004B5C80 (name is ours)
 nw::lyt::GraphicsResource::GraphicsResource()
-    : m_pRectDrawerShader(nullptr), m_RectDrawerShaderSize(0), m_GlProgram(0), m_GlProgramConstColor(0), m_Initialized(false)
+    : m_pRectDrawerShader(NULL), m_RectDrawerShaderSize(0), m_GlProgram(0), m_GlProgramConstColor(0), m_Initialized(false)
 {
 }
 
@@ -160,12 +160,12 @@ nw::lyt::GraphicsResource::~GraphicsResource()
         glDeleteProgram(m_GlProgramConstColor);
         m_GlProgramConstColor = 0;
         glDeleteBuffers(2, m_VertexBufferObjects);
-        if (m_pRectDrawerShader != nullptr) {
+        if (m_pRectDrawerShader != NULL) {
             Layout::FreeMemory(m_pRectDrawerShader);
         }
-        m_pRectDrawerShader = nullptr;
+        m_pRectDrawerShader = NULL;
         m_RectDrawerShaderSize = 0;
-        m_TextWriter.m_pTextWriterResource = nullptr;
+        m_TextWriter.m_pTextWriterResource = NULL;
         m_TextWriterResource.Finalize();
     }
 }
@@ -229,7 +229,7 @@ void nw::lyt::GraphicsResource::FinishSetup()
     nn::math::ARMv6::MTX34CopyAsm(&m_ModelViewMtx, &nn::math::MTX34::Identity());
     InitVBO();
     for (int i = 0; i < UNIFORM_MAX; ++i) {
-        if (s_UniformNames[i] == nullptr) {
+        if (s_UniformNames[i] == NULL) {
             m_UniformLocations[i] = 0;
         } else {
             m_UniformLocations[i] = glGetUniformLocation(m_GlProgram, s_UniformNames[i]);
@@ -295,7 +295,7 @@ const wchar_t* nw::lyt::GraphicsResource::GetResourcePath(int resType)
     if (static_cast<u32>(resType) < RESOURCE_MAX) {
         return s_ResourcePaths[resType];
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x004B5B9C | nintendogs:bytes [tier A]
@@ -318,7 +318,7 @@ void nw::lyt::GraphicsResource::SetupVertexAttrib()
     glBindBuffer(internal::gl::ELEMENT_ARRAY_BUFFER, m_VertexBufferObjects[0]);
     glBindBuffer(internal::gl::ARRAY_BUFFER, m_VertexBufferObjects[1]);
     glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 2, internal::gl::SHORT, 0, 0, nullptr);
+    glVertexAttribPointer(0, 2, internal::gl::SHORT, 0, 0, NULL);
 }
 
 // 0x004BEE70 | libgarden [tier A]

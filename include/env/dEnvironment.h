@@ -21,7 +21,7 @@
 //   BsThunderMgr). A flash rises from its start to its peak and falls to its end (UpdateFlashes).
 namespace env {
 // the colors (GetColor; 0..21 are the colors of EnvironmentParameter.bin, the names only where the users show them)
-enum ColorId : u32
+enum ColorId
 {
     COLOR_UNKNOWN_0 = 0,
     COLOR_UNKNOWN_1 = 1, // also the base of the third lamp color (half of it)
@@ -62,7 +62,7 @@ enum ColorId : u32
 };
 
 // the kinds of lamps of a room (SvRoomState::lampCounts, LampColor.bin)
-enum LampKind : u8
+enum LampKind
 {
     LAMP_FURNITURE_NUM = 10, // 0..9: the lamps of the furniture (the index of the item, Func769540)
     LAMP_FLUORESCENT = 10,   // the room light of the basements (IsFluorescentRoom)
@@ -71,7 +71,7 @@ enum LampKind : u8
 };
 
 // the kinds of the parameters by the weather and the daily pattern (GetParameterKind)
-enum ParameterKind : s32
+enum ParameterKind
 {
     PARAMETER_CLEAR = 0,            // clear, light clouds
     PARAMETER_CLOUDY_OR_RAIN = 1,   // cloudy, rain, snow
@@ -225,7 +225,7 @@ s32 GetSeasonValue(u8 part, s32 column); // 0x001E642C
 s32 GetCurrentSeasonValue(s32 column); // 0x001E6444
 
 // --- the light set of the stage (3: the museum stages, else 0; the second address is a nop entry)
-DECOMP_NOINLINE s32 GetLightSetIndex(); // 0x001E8920
+s32 GetLightSetIndex(); // 0x001E8920
 s32 GetLightSetIndexEntry(); // 0x001E891C
 
 // --- the update
@@ -233,11 +233,11 @@ ParameterKind GetParameterKind(u8 weather, u8 pattern); // 0x001E8874
 // once a frame (ScStage)
 void Update(); // 0x001E6488
 // the colors and values for the current time
-DECOMP_NOINLINE void UpdateTime(); // 0x001E6970
+void UpdateTime(); // 0x001E6970
 // the colors and values of the island demo
-DECOMP_NOINLINE void UpdateIslandDemo(); // 0x001E7BAC
+void UpdateIslandDemo(); // 0x001E7BAC
 // the flashes
-DECOMP_NOINLINE void UpdateFlashes(); // 0x001E842C
+void UpdateFlashes(); // 0x001E842C
 // a flash of a kind of FireworksColor.bin, from the frame start over peak to end
 void StartFlash(u8 kind, s32 start, s32 peak, s32 end); // 0x001E6898
 // for a new stage (ScStage)

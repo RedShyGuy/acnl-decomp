@@ -22,13 +22,13 @@ public:
     // takes the node out of the tree and unlinks all nodes below it
     void detachAll(); // 0x005616D4 | nintendogs:bytes [tier A]
 
-    void clearLinks() { mParent = mChild = mNext = mPrev = nullptr; }
+    void clearLinks() { mParent = mChild = mNext = mPrev = NULL; }
     // links node behind the last sibling of this node
     void pushBackSibling_(TreeNode* node)
     {
         node->detachSubTree();
         TreeNode* last = this;
-        while (last->mNext != nullptr) {
+        while (last->mNext != NULL) {
             last = last->mNext;
         }
         last->mNext = node;

@@ -25,7 +25,7 @@ class BsMyDesignEditModel : public ::UtlBase<Base>
 {
 public:
     // the models (m_Mode): the pro designs by their pattern type, then the normal ones
-    enum Mode : u8
+    enum Mode
     {
         MODE_DRESS_LONG = 0,     // mq_tops_onpL
         MODE_DRESS_SHORT = 1,    // mq_tops_onpH
@@ -50,14 +50,14 @@ public:
     BsMyDesignEditModel(); // 0x002F5B94 (name after the RTTI)
     // 0x002F5CF0 (deleting dtor)
     virtual ~BsMyDesignEditModel(); // 0x002F5DF8 slot 0x00
-    oml::framework::Result Calc() override; // 0x002F56D4 slot 0x24
-    oml::framework::Result Draw() override; // 0x002F5428 slot 0x30
-    bool StartInitialize() override; // 0x002F4DA4 slot 0x40
-    oml::framework::Result UpdateInitialize() override; // 0x002F4764 slot 0x44
-    bool EndInitialize() override; // 0x002F3AC4 slot 0x48
-    bool StartFinalize() override; // 0x002F5064 slot 0x4C
-    oml::framework::Result UpdateFinalize() override; // 0x002F505C slot 0x50
-    bool EndFinalize() override; // 0x002F4F18 slot 0x54
+    oml::framework::Result Calc(); // 0x002F56D4 slot 0x24
+    oml::framework::Result Draw(); // 0x002F5428 slot 0x30
+    bool StartInitialize(); // 0x002F4DA4 slot 0x40
+    oml::framework::Result UpdateInitialize(); // 0x002F4764 slot 0x44
+    bool EndInitialize(); // 0x002F3AC4 slot 0x48
+    bool StartFinalize(); // 0x002F5064 slot 0x4C
+    oml::framework::Result UpdateFinalize(); // 0x002F505C slot 0x50
+    bool EndFinalize(); // 0x002F4F18 slot 0x54
 
     // (called by the pro design button of the editor) the base texture of the model again / the part animation plays /
     // the mask of the part (0..3) of the current pro design

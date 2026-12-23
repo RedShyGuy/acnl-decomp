@@ -22,9 +22,9 @@ void sead::AudioFxMemoryMgrCtr::soundHeapFreeCallback_(void* memory, u32 size, v
 {
     AudioFxMemoryMgrCtr* self = static_cast<AudioFxMemoryMgrCtr*>(arg);
     self->dispose();
-    if (self->mHeap != nullptr) {
+    if (self->mHeap != NULL) {
         self->mHeap->destroy();
-        self->mHeap = nullptr;
+        self->mHeap = NULL;
     }
 }
 

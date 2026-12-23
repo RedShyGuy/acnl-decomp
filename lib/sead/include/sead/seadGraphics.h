@@ -16,7 +16,7 @@ class Graphics : public ::sead::IDisposer
 public:
     // how the screen is turned against the frame buffer (the projections turn their matrix and the
     // viewports swap their size for it; names are ours)
-    enum DevicePosture : u8
+    enum DevicePosture
     {
         DEVICE_POSTURE_SAME = 0,
         DEVICE_POSTURE_ROTATE_90 = 1,  // x' = y, y' = -x (the screens of the 3DS)

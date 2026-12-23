@@ -38,7 +38,7 @@ public:
     virtual ~Camera(); // 0x004F2874 slot 0x00
     // 0x004F2850 (deleting dtor)
     // the world matrix and the camera matrix
-    void Update() override; // 0x004F27C4 slot 0x08
+    void Update(); // 0x004F27C4 slot 0x08
 
     // the camera with a look-at view at target (upward y) and the projection in the memory of allocator (NULL: the
     // one of the engine); false if it could not be made
@@ -46,7 +46,7 @@ public:
     // the target and the upward vector: y turned about x, then y, then x again
     void SetTarget(const nn::math::VEC3& target, s16 upRotateX, s16 upRotateY, s16 upRotateX2); // 0x004F24CC
     // the view volume of the camera (the copy in the area of the inline functions; only BsCamera calls it; name is ours)
-    DECOMP_NOINLINE inline void CalcFrustum(nw::math::Frustum* frustum) const; // 0x00747480
+    inline void CalcFrustum(nw::math::Frustum* frustum) const; // 0x00747480
 
     nw::gfx::res::ResLookAtTargetViewUpdaterData* m_pViewData;     // 0x08 the resource of the view updater
     sead::CameraProjectionUpdaterNw4c* m_pProjectionUpdater;       // 0x0C

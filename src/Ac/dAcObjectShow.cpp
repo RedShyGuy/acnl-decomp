@@ -32,7 +32,7 @@
 #include "nn/math/math_Api.h"
 #include "Sound/dSoundLabel.h"
 #include "ssys/ma/ma_Math.h"
-#include <cmath>
+#include <math.h>
 
 namespace {
 // the frames that a fish lies still in the hand before it struggles

@@ -9,7 +9,7 @@
 #include "applet/dErrEulaMgr.h"
 #include "net/dNet.h"
 #include "nn/os/os_Api.h"
-#include <cstring>
+#include <string.h>
 #include "Bs/dBsNpcMgrExtern.h"
 #include "Other/dAddressBook.h"
 #include "Sv/dSvShared.h"

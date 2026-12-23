@@ -22,7 +22,11 @@ public:
     BrowseMatchmakeJob(); // 0x00439A58
     virtual ~BrowseMatchmakeJob(); // 0x00439A88 slot 0x00
     // 0x00439A78 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x0073390C slot 0x14
+    // 0x0073390C slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual void Cleanup(); // 0x00439964 slot 0x18
     // the network takes the search (and sets its first step)
     virtual nn::Result vf_0x1C(nn::pia::session::CommonMatchmakeSession* pSession, const nn::pia::session::SessionSearchCriteria* pCriteria) = 0; // slot 0x1C

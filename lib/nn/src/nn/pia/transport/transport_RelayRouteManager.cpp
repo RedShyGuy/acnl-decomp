@@ -703,7 +703,7 @@ bool nn::pia::transport::RelayRouteManager::RelayRouteOptimizationRTTOne(unsigne
 
     // the faster relay stations, the fastest first
     u32 candidateNum = 0;
-    u32 candidates[STATION_INDEX_MAX + 1][2] = {};
+    u32 candidates[STATION_INDEX_MAX + 1][2] = {0};
     for (u32 k = 0; k < n; k++) {
         if (!(stationBitmap & (1 << k))) {
             continue;
@@ -1013,37 +1013,37 @@ nn::Result nn::pia::transport::RelayRouteManager::SetRelayRouteDirections(const 
 // 0x004571E8 | fefates:bytes [tier B]
 void nn::pia::transport::RelayRouteManager::Finalize()
 {
-    if (m_pRttTable != nullptr) {
+    if (m_pRttTable != NULL) {
         common::DeleteArray(m_pRttTable);
-        m_pRttTable = nullptr;
+        m_pRttTable = NULL;
     }
-    if (m_pRelayNodeRttTable != nullptr) {
+    if (m_pRelayNodeRttTable != NULL) {
         common::DeleteArray(m_pRelayNodeRttTable);
-        m_pRelayNodeRttTable = nullptr;
+        m_pRelayNodeRttTable = NULL;
     }
-    if (m_pRelayRouteTable != nullptr) {
+    if (m_pRelayRouteTable != NULL) {
         common::DeleteArray(m_pRelayRouteTable);
-        m_pRelayRouteTable = nullptr;
+        m_pRelayRouteTable = NULL;
     }
-    if (m_pRelayCount != nullptr) {
+    if (m_pRelayCount != NULL) {
         common::DeleteArray(m_pRelayCount);
-        m_pRelayCount = nullptr;
+        m_pRelayCount = NULL;
     }
-    if (m_pConnectionBitmaps != nullptr) {
+    if (m_pConnectionBitmaps != NULL) {
         common::DeleteArray(m_pConnectionBitmaps);
-        m_pConnectionBitmaps = nullptr;
+        m_pConnectionBitmaps = NULL;
     }
-    if (m_IsUsingBlockedTable && m_pBlockedTable != nullptr) {
+    if (m_IsUsingBlockedTable && m_pBlockedTable != NULL) {
         common::DeleteArray(m_pBlockedTable);
-        m_pBlockedTable = nullptr;
+        m_pBlockedTable = NULL;
     }
-    if (m_pRefuseReasons != nullptr) {
+    if (m_pRefuseReasons != NULL) {
         common::DeleteArray(m_pRefuseReasons);
-        m_pRefuseReasons = nullptr;
+        m_pRefuseReasons = NULL;
     }
-    if (m_pOriginalRelayRouteTable != nullptr) {
+    if (m_pOriginalRelayRouteTable != NULL) {
         common::DeleteArray(m_pOriginalRelayRouteTable);
-        m_pOriginalRelayRouteTable = nullptr;
+        m_pOriginalRelayRouteTable = NULL;
     }
 }
 
@@ -1056,10 +1056,10 @@ void nn::pia::transport::RelayRouteManager::SetRttLimit(u16 rttLimit)
 
 // 0x00457330 | fefates:bytes [tier B]
 nn::pia::transport::RelayRouteManager::RelayRouteManager()
-    : m_pRttTable(nullptr), m_pRelayNodeRttTable(nullptr), m_pRelayRouteTable(nullptr), m_pRelayCount(nullptr),
-      m_pConnectionBitmaps(nullptr), m_pBlockedTable(nullptr), m_pRefuseReasons(nullptr), m_RttLimit(500), m_RelayCountMax(144),
+    : m_pRttTable(NULL), m_pRelayNodeRttTable(NULL), m_pRelayRouteTable(NULL), m_pRelayCount(NULL),
+      m_pConnectionBitmaps(NULL), m_pBlockedTable(NULL), m_pRefuseReasons(NULL), m_RttLimit(500), m_RelayCountMax(144),
       m_DirectionsVersionLow(0), m_DirectionsVersionHigh(0), m_FirstStationIndex(STATION_INDEX_UNIDENTIFIED), m_RouteBits(5), m_BrokenRoute(255),
-      m_Unknown0x2B(0), m_RoutedStationBitmap(0), m_RefusedStationBitmap(0), m_pOriginalRelayRouteTable(nullptr)
+      m_Unknown0x2B(0), m_RoutedStationBitmap(0), m_RefusedStationBitmap(0), m_pOriginalRelayRouteTable(NULL)
 {
 }
 

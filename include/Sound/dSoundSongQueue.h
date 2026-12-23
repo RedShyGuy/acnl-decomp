@@ -42,12 +42,12 @@ public:
     SoundSongQueue() : m_pData(m_Songs), m_Capacity(CAPACITY), m_Head(0), m_Count(0), m_Seed(0), m_Index(0), m_IsAlternate(1) {}
 
     // a new set of 4 songs
-    DECOMP_NOINLINE static void Reset(SoundSongQueue* queue); // 0x002A3140
+    static void Reset(SoundSongQueue* queue); // 0x002A3140
     // the next song; a higher score means a better fit to the last song
     u8 PickSong(sead::Random* random); // 0x002A3228
     // one more song at the end; the oldest is dropped when the queue is full
     static void Advance(SoundSongQueue* queue); // 0x002A36E4
-    DECOMP_NOINLINE static void MakeData(SoundSongQueueData* data); // 0x002A37C0
+    static void MakeData(SoundSongQueueData* data); // 0x002A37C0
 
     const u8* At(u32 i) const
     {

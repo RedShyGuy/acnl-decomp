@@ -1,16 +1,16 @@
 #include "nn/gr/CTR/gr_FragmentLight.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 
 namespace nn {
 namespace gr {
 namespace CTR {
-using detail::CommandHeader;
 
 namespace {
 inline u32* MakeResetTextureConfigCommand(u32* command)
 {
     *command++ = 0;
-    *command++ = CommandHeader(0x80, 0x0, 2);
+    *command++ = PICA_COMMAND_HEADER_BURST(0x80, 0x0, 2);
     *command++ = 0;
     *command++ = 0;
     return command;
@@ -24,11 +24,11 @@ u32* nn::gr::CTR::FragmentLight::MakeDisableCommand(u32* command, bool isResetTe
         command = MakeResetTextureConfigCommand(command);
     }
     *command++ = 0;
-    *command++ = CommandHeader(0x8F);
+    *command++ = PICA_COMMAND_HEADER(0x8F);
     *command++ = 1;
-    *command++ = CommandHeader(0x1C6);
+    *command++ = PICA_COMMAND_HEADER(0x1C6);
     *command++ = 0;
-    *command++ = CommandHeader(0x1C2);
+    *command++ = PICA_COMMAND_HEADER(0x1C2);
     return command;
 }
 
@@ -51,19 +51,6 @@ nn::gr::CTR::FragmentLight::FragmentLight()
         m_IsEnableShadow[i] = false;
         m_Sources[i].m_Id = i;
     }
-}
-
-// 0x007271F0 | nintendogs:bytes [tier B]
-u32* nn::gr::CTR::FragmentLight::MakeAllCommand(u32* command, bool isResetTextureConfig) const
-{
-    command = MakeLutConfigCommand(command);
-    command = MakeLightEnvCommand(command, isResetTextureConfig);
-    for (s32 i = 0; i < LIGHT_COUNT; ++i) {
-        if (m_IsEnabled[i]) {
-            command = m_Sources[i].MakeAllCommand(command);
-        }
-    }
-    return command;
 }
 
 // 0x0072724C | nintendogs:callgraph [confirmed by fefates] [tier A]
@@ -95,39 +82,24 @@ u32* nn::gr::CTR::FragmentLight::MakeLightEnvCommand(u32* command, bool isResetT
         command = MakeResetTextureConfigCommand(command);
     }
     *command++ = (count != 0) ? 1 : 0;
-    *command++ = CommandHeader(0x8F);
+    *command++ = PICA_COMMAND_HEADER(0x8F);
     *command++ = (m_GlobalAmbientG << 10) | (m_GlobalAmbientR << 20) | m_GlobalAmbientB;
-    *command++ = CommandHeader(0x1C0);
+    *command++ = PICA_COMMAND_HEADER(0x1C0);
     *command++ = (count > 0) ? count - 1 : 0;
-    *command++ = CommandHeader(0x1C2);
+    *command++ = PICA_COMMAND_HEADER(0x1C2);
     *command++ = ((m_IsShadowPrimary | m_IsShadowSecondary | m_IsShadowAlpha) ? 1 : 0) | (m_FresnelSelector << 2)
         | (m_Config << 4) | ((m_IsShadowPrimary ? 1 : 0) << 16) | ((m_IsShadowSecondary ? 1 : 0) << 17)
         | ((m_IsInvertShadow ? 1 : 0) << 18) | ((m_IsShadowAlpha ? 1 : 0) << 19) | (m_BumpSelector << 22)
         | (m_ShadowSelector << 24) | ((m_IsClampHighlights ? 1 : 0) << 27) | (m_BumpMode << 28)
         | ((m_BumpMode != 0 && !m_IsBumpRenorm) ? 1 : 0) << 30 | 0x80000400;
-    *command++ = CommandHeader(0x1C3);
+    *command++ = PICA_COMMAND_HEADER(0x1C3);
     *command++ = config1;
-    *command++ = CommandHeader(0x1C4);
+    *command++ = PICA_COMMAND_HEADER(0x1C4);
     *command++ = (count == 0) ? 1 : 0;
-    *command++ = CommandHeader(0x1C6);
+    *command++ = PICA_COMMAND_HEADER(0x1C6);
     *command++ = permutation;
-    *command++ = CommandHeader(0x1D9);
+    *command++ = PICA_COMMAND_HEADER(0x1D9);
     return command;
-}
-
-// 0x007274BC | nintendogs:bytes [tier B]
-u32* nn::gr::CTR::FragmentLight::MakeLutConfigCommand(u32* command) const
-{
-    command[0] = (!m_Luts[0].m_IsAbs << 1) | (!m_Luts[1].m_IsAbs << 5) | (!m_Luts[2].m_IsAbs << 9)
-        | (!m_Luts[3].m_IsAbs << 13) | (!m_Luts[4].m_IsAbs << 17) | (!m_Luts[5].m_IsAbs << 21) | (!m_Luts[6].m_IsAbs << 25);
-    command[1] = CommandHeader(0x1D0);
-    command[2] = m_Luts[0].m_Input | (m_Luts[1].m_Input << 4) | (m_Luts[2].m_Input << 8) | (m_Luts[3].m_Input << 12)
-        | (m_Luts[4].m_Input << 16) | (m_Luts[5].m_Input << 20) | (m_Luts[6].m_Input << 24);
-    command[3] = CommandHeader(0x1D1);
-    command[4] = m_Luts[0].m_Scale | (m_Luts[1].m_Scale << 4) | (m_Luts[2].m_Scale << 8) | (m_Luts[3].m_Scale << 12)
-        | (m_Luts[4].m_Scale << 16) | (m_Luts[5].m_Scale << 20) | (m_Luts[6].m_Scale << 24);
-    command[5] = CommandHeader(0x1D2);
-    return command + 6;
 }
 
 } // namespace CTR

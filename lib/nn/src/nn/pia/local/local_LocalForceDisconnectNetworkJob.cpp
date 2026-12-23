@@ -10,15 +10,15 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalForceDisconnectNetworkJob::W
 {
     if (m_pCallContext->IsCancelRequested()) {
         m_pCallContext->SignalCancel();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     LocalNetwork* pNetwork = LocalNetwork::s_pInstance;
     if (pNetwork->IsHost() || pNetwork->IsClient()) {
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
-    m_pCallContext->SignalSuccess(nn::Result());
-    m_pCallContext = nullptr;
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
+    m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
@@ -27,32 +27,32 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalForceDisconnectNetworkJob::W
 {
     if (m_pCallContext->IsCancelRequested()) {
         m_pCallContext->SignalCancel();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (LocalNetwork::s_pInstance->IsDuringHostMigration()) {
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
     // the leave request starts again with the CallContext of the caller
-    m_pCallContext->SignalSuccess(nn::Result());
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
     nn::Result result = LocalNetwork::s_pInstance->DisconnectNetwork(m_pCallContext);
     if (result.IsFailure()) {
         m_pCallContext->Reset();
         m_pCallContext->InitiateCall();
         m_pCallContext->SignalFailure(result);
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
 // 0x00423778
 void nn::pia::local::LocalForceDisconnectNetworkJob::Cleanup()
 {
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalFailure(common::RESULT_CANCELED);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
 }
 
@@ -74,19 +74,13 @@ nn::Result nn::pia::local::LocalForceDisconnectNetworkJob::Startup(nn::pia::comm
 }
 
 // 0x0042388C
-nn::pia::local::LocalForceDisconnectNetworkJob::LocalForceDisconnectNetworkJob() : m_pCallContext(nullptr)
+nn::pia::local::LocalForceDisconnectNetworkJob::LocalForceDisconnectNetworkJob() : m_pCallContext(NULL)
 {
 }
 
 // 0x004238BC
 // 0x004238AC (deleting dtor)
 nn::pia::local::LocalForceDisconnectNetworkJob::~LocalForceDisconnectNetworkJob()
-{
-    // empty (in the original too)
-}
-
-// 0x0073176C
-void nn::pia::local::LocalForceDisconnectNetworkJob::Trace(u64) const
 {
     // empty (in the original too)
 }

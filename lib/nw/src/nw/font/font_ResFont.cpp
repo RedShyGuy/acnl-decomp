@@ -43,7 +43,7 @@ nw::font::ResFont::ResFont()
 // 0x004D95F0 (deleting dtor)
 nw::font::ResFont::~ResFont()
 {
-    if (m_pResource != nullptr) {
+    if (m_pResource != NULL) {
         RemoveResource();
     }
 }
@@ -51,33 +51,33 @@ nw::font::ResFont::~ResFont()
 // 0x00138698 (name is ours)
 void* nw::font::ResFont::ReleaseResource()
 {
-    if (m_pResource == nullptr) {
-        return nullptr;
+    if (m_pResource == NULL) {
+        return NULL;
     }
     return RemoveResource();
 }
 
 // 0x0013C4B8 (name is ours)
-DECOMP_NOINLINE void* nw::font::ResFont::RemoveResource()
+void* nw::font::ResFont::RemoveResource()
 {
-    if (m_pTextureObjects != nullptr) {
+    if (m_pTextureObjects != NULL) {
         DeleteTextureNames();
-        m_pTextureObjects = nullptr;
+        m_pTextureObjects = NULL;
     }
     void* pResource = m_pResource;
-    m_pResource = nullptr;
-    m_pFontInfo = nullptr;
+    m_pResource = NULL;
+    m_pFontInfo = NULL;
     return pResource;
 }
 
 // 0x004D9368 (name is ours)
 bool nw::font::ResFont::SetResource(void* pBfnt)
 {
-    if (m_pResource != nullptr) {
+    if (m_pResource != NULL) {
         return false;
     }
     ut::BinaryFileHeader* pHeader = static_cast<ut::BinaryFileHeader*>(pBfnt);
-    FontInformation* pFontInfo = nullptr;
+    FontInformation* pFontInfo = NULL;
     if (pHeader->signature == SIGNATURE_UNPACKED) {
         // relocated already: only the font information is needed
         ut::BinaryBlockHeader* pBlock = GetFirstBlock(pHeader);
@@ -126,7 +126,7 @@ bool nw::font::ResFont::SetResource(void* pBfnt)
         }
         pHeader->signature = SIGNATURE_UNPACKED;
     }
-    if (pFontInfo == nullptr) {
+    if (pFontInfo == NULL) {
         return false;
     }
     SetResourceBuffer(pBfnt, pFontInfo);
@@ -140,11 +140,11 @@ void* nw::font::ResFont::SetDrawBuffer(void* pBuffer)
     if (pOldBuffer == pBuffer) {
         return pBuffer;
     }
-    if (pOldBuffer != nullptr) {
+    if (pOldBuffer != NULL) {
         DeleteTextureNames();
     }
     m_pTextureObjects = static_cast<internal::TextureObject*>(pBuffer);
-    if (pBuffer != nullptr) {
+    if (pBuffer != NULL) {
         GenTextureNames();
     }
     return pOldBuffer;
@@ -161,7 +161,7 @@ u32 nw::font::ResFont::GetDrawBufferSize(const void* pBfnt)
     for (int i = 0; i < pHeader->dataBlocks; i++) {
         if (pBlock->kind == BLOCK_TGLP) {
             const FontTextureGlyph* pGlyph = static_cast<FontTextureGlyph*>(GetBlockData(pBlock));
-            if (pGlyph == nullptr) {
+            if (pGlyph == NULL) {
                 break;
             }
             return pGlyph->sheetNum * sizeof(internal::TextureObject);

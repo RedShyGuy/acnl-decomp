@@ -5,7 +5,7 @@ namespace ptcl {
 // 0x00555AA4 | mk7dlp:bytes [tier B]
 sead::ptcl::TextureData::TextureData() : mTexture()
 {
-    mImage = nullptr;
+    mImage = NULL;
     mIsReady = false;
 }
 
@@ -13,10 +13,10 @@ sead::ptcl::TextureData::TextureData() : mTexture()
 // 0x00555ACC (deleting dtor)
 sead::ptcl::TextureData::~TextureData()
 {
-    if (mImage != nullptr) {
+    if (mImage != NULL) {
         delete mImage;
     }
-    mImage = nullptr;
+    mImage = NULL;
     mIsReady = false;
 }
 } // namespace ptcl

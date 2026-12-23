@@ -41,7 +41,7 @@ public:
 
 private:
     // the walk sound of the ground: grass and soil (above 55, thin below 110) follow the ground cover
-    DECOMP_ALWAYS_INLINE static u32 GetGroundSound(u32 walkSound, u32 groundValue);
+    inline static u32 GetGroundSound(u32 walkSound, u32 groundValue);
     // a jump or a landing (baseSound: SE_ACT_JUMP_GRASS or SE_ACT_LAND_GRASS)
     void PlayOnce(u32 baseSound, u32 walkSound, u32 groundValue); // 0x002A6584
 };

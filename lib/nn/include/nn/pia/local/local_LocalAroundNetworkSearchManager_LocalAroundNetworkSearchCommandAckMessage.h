@@ -23,8 +23,21 @@ public:
     }
     virtual ~LocalAroundNetworkSearchCommandAckMessage(); // 0x004243C8 slot 0x00
     // 0x004243C4 slot 0x04 (deleting dtor)
-    virtual void UpdateMessageHeader(); // 0x004243A8 slot 0x08
-    virtual bool ParseMessageHeader(); // 0x00424380 slot 0x0C
+    // 0x004243A8 slot 0x08
+    virtual void UpdateMessageHeader()
+    {
+        LocalMessage::UpdateMessageHeader();
+        *reinterpret_cast<u32*>(m_pBuffer + HEADER_SIZE) = m_Value;
+    }
+    // 0x00424380 slot 0x0C
+    virtual bool ParseMessageHeader()
+    {
+        if (!LocalMessage::ParseMessageHeader()) {
+            return false;
+        }
+        m_Value = *reinterpret_cast<u32*>(m_pBuffer + HEADER_SIZE);
+        return true;
+    }
 
     u32 m_Value; // 0x14
 };

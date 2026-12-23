@@ -13,7 +13,7 @@ namespace nw {
 namespace anim {
 namespace res {
 // how a curve continues before its first and behind its last frame
-enum RepeatMethod : u8
+enum RepeatMethod
 {
     REPEAT_METHOD_CLAMP = 0,  // the value at the first / last frame
     REPEAT_METHOD_REPEAT = 1, // the curve again

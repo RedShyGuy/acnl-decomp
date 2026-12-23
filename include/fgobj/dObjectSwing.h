@@ -17,7 +17,7 @@ class ObjectSwing : public ::fgobj::ObjectExe
 {
 public:
     // m_Kind
-    enum Kind : u8
+    enum Kind
     {
         KIND_SHAKE_S = 0,
         KIND_SHAKE_L = 1,
@@ -27,7 +27,7 @@ public:
         KIND_CUT_RIGHT = 5,     // falls to x + 1 (cut*_R)
     };
     // m_Animation: the suffixes of the skeletal animations (s_AnimationSuffixes)
-    enum Animation : u8
+    enum Animation
     {
         ANIMATION_SHAKE_S = 0,
         ANIMATION_SHAKE_M = 1,
@@ -40,7 +40,7 @@ public:
         ANIMATION_NUM = 8,
     };
     // m_State: the function of Execute (s_ExecuteFunctions)
-    enum State : u8
+    enum State
     {
         STATE_SHAKE = 0,
         STATE_CUT = 1,
@@ -53,10 +53,10 @@ public:
 
     virtual ~ObjectSwing(); // 0x005948B0 slot 0x00
     // 0x0059485C (deleting dtor)
-    bool vf_0x10() override; // 0x005936E4 slot 0x10
+    bool vf_0x10(); // 0x005936E4 slot 0x10
     // kills the effects, then ObjectBase::Finalize
-    void Finalize() override; // 0x005947D8 slot 0x14
-    s32 Execute() override; // 0x0059482C slot 0x20
+    void Finalize(); // 0x005947D8 slot 0x14
+    s32 Execute(); // 0x0059482C slot 0x20
 
     void Setup(const SvFgName& item, s32 x, s32 z, u8 kind); // 0x00593F58
     // the position of the effects: the bone "j_main" (cedars: the bone of their size), raised by the size

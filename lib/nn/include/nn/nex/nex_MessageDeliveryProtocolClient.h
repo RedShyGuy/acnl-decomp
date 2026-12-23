@@ -27,11 +27,15 @@ public:
     typedef void (*ProtoReturnFunction)(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext);
 
     // id: the protocol id (0: the responder, not registered)
-    explicit DECOMP_NOINLINE MessageDeliveryProtocolClient(unsigned short id); // 0x003C10E4
-    virtual ~MessageDeliveryProtocolClient(); // 0x003C11DC slot 0x00
+    explicit MessageDeliveryProtocolClient(unsigned short id); // 0x003C10E4
+    // 0x003C11DC slot 0x00
     // 0x003C11CC slot 0x04 (deleting dtor)
+    virtual ~MessageDeliveryProtocolClient()
+    {
+        // nothing to do
+    }
     virtual void ExtractCallSpecificResults(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext); // 0x003C105C slot 0x50
-    virtual nn::nex::ClientProtocol* CreateResponder() const; // 0x0072DE8C slot 0x54
+    virtual nn::nex::ClientProtocol* CreateResponder() const { return new MessageDeliveryProtocolClient(0); } // 0x0072DE8C slot 0x54
 
     bool CallDeliverMessage(nn::nex::ProtocolCallContext* pContext, const nn::nex::AnyObjectHolder<nn::nex::Data, nn::nex::String>& oUserMessage); // 0x003C0F0C
     // (no results)

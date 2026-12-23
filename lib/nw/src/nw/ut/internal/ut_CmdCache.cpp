@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 
 #include "nw/ut/internal/ut_CmdCache.h"
 
@@ -31,7 +31,7 @@ void nw::ut::internal::CmdCache::RoundUp(u8 alignment)
 }
 
 // 0x0048BB2C (name is ours)
-nw::ut::internal::CmdCache::CmdCache() : m_pBuffer(nullptr), m_Size(0), m_Capacity(0), m_Flag(false)
+nw::ut::internal::CmdCache::CmdCache() : m_pBuffer(NULL), m_Size(0), m_Capacity(0), m_Flag(false)
 {
 }
 

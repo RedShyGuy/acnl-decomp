@@ -24,8 +24,12 @@ public:
         m_uiFlags = 0;
         m_strSubject = L"";
     }
-    virtual ~UserMessage(); // 0x0035C418 slot 0x00
+    // 0x0035C418 slot 0x00
     // 0x0035C3F0 slot 0x04 (deleting dtor)
+    virtual ~UserMessage()
+    {
+        // nothing to do: the members and bases are destroyed / constructed by the compiler
+    }
     // writes the message into a text (the trace of it is not in this build; the name is ours)
     virtual void Trace() const; // 0x0035C3C0 slot 0x20
 };

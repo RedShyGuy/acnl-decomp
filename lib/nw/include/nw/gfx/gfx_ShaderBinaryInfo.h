@@ -22,7 +22,7 @@ public:
     struct UniformLocation
     {
         // the kind of register
-        enum Type : u8
+        enum Type
         {
             TYPE_NONE = 0,
             TYPE_INPUT = 1,     // 0-15
@@ -37,10 +37,10 @@ public:
 
     // (inline)
     explicit ShaderBinaryInfo(const void* pBinary)
-        : m_pBinary(pBinary), m_ShaderCount(0), m_pProgramCode(nullptr), m_ProgramSize(0), m_SwizzleCount(0), m_GeometryShaderCount(0)
+        : m_pBinary(pBinary), m_ShaderCount(0), m_pProgramCode(NULL), m_ProgramSize(0), m_SwizzleCount(0), m_GeometryShaderCount(0)
     {
         for (int i = 0; i < SHADER_MAX; ++i) {
-            m_pShaders[i] = nullptr;
+            m_pShaders[i] = NULL;
         }
     }
 

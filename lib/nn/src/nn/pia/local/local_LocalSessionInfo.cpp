@@ -30,25 +30,6 @@ nn::pia::local::LocalSessionInfo::~LocalSessionInfo()
     // empty (in the original too)
 }
 
-// 0x0073024C
-nn::Result nn::pia::local::LocalSessionInfo::GetLinkLevel(u8* pLevel) const
-{
-    if (!m_IsValid) {
-        return common::RESULT_INVALID_STATE;
-    }
-    if (!common::IsValidPointer(pLevel)) {
-        return common::RESULT_INVALID_ARGUMENT;
-    }
-    *pLevel = m_LinkLevel;
-    return nn::Result();
-}
-
-// 0x00730288
-bool nn::pia::local::LocalSessionInfo::IsValid() const
-{
-    return m_IsValid;
-}
-
 } // namespace local
 } // namespace pia
 } // namespace nn

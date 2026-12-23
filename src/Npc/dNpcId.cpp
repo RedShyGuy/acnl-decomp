@@ -21,7 +21,7 @@
 #include "Sv/dSvShopZakkaExtern.h"
 #include "Sv/dSvTown.h"
 
-#include <cstring>
+#include <string.h>
 
 // The ids of the characters and their model names (see Npc/dNpcId.h; all names are ours). The two groups keep their
 // model names as sead enum texts that are split on the first use.
@@ -51,23 +51,23 @@ namespace {
 // the length of the model names of the two groups that the game compares and keeps
 const s32 SHORT_MODEL_NAME_LENGTH = 3;
 
-DECOMP_ALWAYS_INLINE bool IsOtherId(u32 npcId)
+inline bool IsOtherId(u32 npcId)
 {
     return npcId - NPC_ID_OTHER_FIRST < NPC_ID_OTHER_NUM;
 }
 
-DECOMP_ALWAYS_INLINE bool IsSpId(u32 npcId)
+inline bool IsSpId(u32 npcId)
 {
     return npcId - NPC_ID_SP_FIRST < NPC_ID_SP_NUM;
 }
 
-DECOMP_ALWAYS_INLINE bool IsValidId(u32 npcId)
+inline bool IsValidId(u32 npcId)
 {
     return npcId < NPC_ID_VILLAGER_NUM || IsOtherId(npcId) || IsSpId(npcId);
 }
 
 // the texts of an enum text, split on the first use under the lock of sead::EnumText
-DECOMP_ALWAYS_INLINE char** GetEnumTexts(char*** pTexts, char** texts, char* allText, s32 num)
+inline char** GetEnumTexts(char*** pTexts, char** texts, char* allText, s32 num)
 {
     if (*pTexts == NULL) {
         sead::CriticalSection& cs = sead::EnumText::getParseCS();
@@ -82,7 +82,7 @@ DECOMP_ALWAYS_INLINE char** GetEnumTexts(char*** pTexts, char** texts, char* all
 }
 
 // the text of the group from 0x1000 / 0x2000 by the index in the group (NULL outside)
-DECOMP_ALWAYS_INLINE const char* GetOtherText(u32 index)
+inline const char* GetOtherText(u32 index)
 {
     if (index >= NPC_ID_OTHER_NUM) {
         return NULL;
@@ -90,7 +90,7 @@ DECOMP_ALWAYS_INLINE const char* GetOtherText(u32 index)
     return GetEnumTexts(&g_pNpcOtherIdTexts, g_NpcOtherIdTexts, g_NpcOtherIdEnumText, NPC_ID_OTHER_NUM)[index];
 }
 
-DECOMP_ALWAYS_INLINE const char* GetSpText(u32 index)
+inline const char* GetSpText(u32 index)
 {
     if (index >= NPC_ID_SP_NUM) {
         return NULL;
@@ -99,7 +99,7 @@ DECOMP_ALWAYS_INLINE const char* GetSpText(u32 index)
 }
 
 // the model name of a villager (the original copies the table of the pointers onto the stack)
-DECOMP_ALWAYS_INLINE const char* GetVillagerModelNameOf(u32 npcId)
+inline const char* GetVillagerModelNameOf(u32 npcId)
 {
     u8* entries[NPC_ID_VILLAGER_NUM];
     std::memcpy(entries, event::g_UnknownA84AEC.entries, sizeof(entries));

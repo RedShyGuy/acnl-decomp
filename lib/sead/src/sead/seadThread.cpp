@@ -10,7 +10,6 @@
 namespace sead {
 namespace {
 // 0x008AF128
-const nn::Handle CURRENT_THREAD(nn::PSEUDO_HANDLE_CURRENT_THREAD);
 } // namespace
 
 // 0x008AF124
@@ -19,16 +18,16 @@ const s32 Thread::DEFAULT_PRIORITY = 16;
 // 0x00125D9C (name is ours)
 sead::Thread::Thread(const SafeStringBase<char>& name, Heap* heap, s32 priority, MessageQueue::BlockType blockType,
                      MessageQueue::Element quitMessage, s32 stackSize, s32 messageQueueSize)
-    : IDisposer(), INamable(name), mMessageQueue(), mStackSize(stackSize), mListNode(), mCurrentHeap(nullptr),
+    : IDisposer(), INamable(name), mMessageQueue(), mStackSize(stackSize), mListNode(), mCurrentHeap(NULL),
       mFindContainHeapCache(0), mBlockType(blockType), mQuitMessage(quitMessage), mId(0), mState(STATE_INITIALIZED),
-      mThreadInner(nullptr), mStack(nullptr), mPriority(priority), mCoreNo(nn::os::Thread::CORE_NO_DEFAULT)
+      mThreadInner(NULL), mStack(NULL), mPriority(priority), mCoreNo(nn::os::Thread::CORE_NO_DEFAULT)
 {
     mListNode.mData = this;
     mMessageQueue.allocate(messageQueueSize, heap);
     mStack = new (heap, 4) u8[stackSize];
     mThreadInner = new (heap, 4) nn::os::Thread();
     ThreadMgr* mgr = ThreadMgr::s_pInstance;
-    if (mgr != nullptr) {
+    if (mgr != NULL) {
         ScopedLock lock(&mgr->mListCS);
         mgr->mList.pushBack(&mListNode);
     }
@@ -37,8 +36,8 @@ sead::Thread::Thread(const SafeStringBase<char>& name, Heap* heap, s32 priority,
 // 0x0013C734 (name is ours)
 sead::Thread::Thread(Heap* heap, nn::os::Thread* threadInner, u32 id)
     : IDisposer(), INamable(SafeStringBase<char>("sead::MainThread")), mMessageQueue(), mStackSize(0), mListNode(),
-      mCurrentHeap(nullptr), mFindContainHeapCache(0), mBlockType(MessageQueue::BLOCK_TYPE_NO_BLOCK),
-      mQuitMessage(0x7FFFFFFF), mId(id), mState(STATE_RUNNING), mThreadInner(threadInner), mStack(nullptr)
+      mCurrentHeap(NULL), mFindContainHeapCache(0), mBlockType(MessageQueue::BLOCK_TYPE_NO_BLOCK),
+      mQuitMessage(0x7FFFFFFF), mId(id), mState(STATE_RUNNING), mThreadInner(threadInner), mStack(NULL)
 {
     s32 priority;
     nn::Result result = nn::svc::GetThreadPriority(&priority, threadInner->GetHandle());
@@ -56,13 +55,13 @@ sead::Thread::Thread(Heap* heap, nn::os::Thread* threadInner, u32 id)
 sead::Thread::~Thread()
 {
     ThreadMgr* mgr = ThreadMgr::s_pInstance;
-    if (mgr == nullptr) {
+    if (mgr == NULL) {
         return;
     }
     if (mgr->mMainThread != this) {
         {
             ScopedLock lock(&mgr->mListCS);
-            if (mListNode.mList != nullptr) {
+            if (mListNode.mList != NULL) {
                 mgr->mList.erase(&mListNode);
             }
         }
@@ -179,7 +178,7 @@ void sead::Thread::setPriority(s32 priority)
     }
     nn::Result result;
     if (ThreadMgr::s_pInstance->getCurrentThread() == this) {
-        result = nn::svc::SetThreadPriority(CURRENT_THREAD, nn::os::detail::ConvertLibraryToSvcPriority(priority));
+        result = nn::svc::SetThreadPriority(nn::PSEUDO_HANDLE_CURRENT_THREAD, nn::os::detail::ConvertLibraryToSvcPriority(priority));
     } else {
         result = nn::svc::SetThreadPriority(mThreadInner->GetHandle(),
                                             nn::os::detail::ConvertLibraryToSvcPriority(priority));
@@ -207,7 +206,7 @@ void sead::Thread::ctrThreadFunc_(uptr arg)
     Thread* thread = reinterpret_cast<Thread*>(arg);
     ThreadMgr::s_pInstance->mThreadPtrTLS.SetValue(arg);
     u32 id;
-    nn::Result result = nn::svc::GetThreadId(&id, CURRENT_THREAD);
+    nn::Result result = nn::svc::GetThreadId(&id, nn::PSEUDO_HANDLE_CURRENT_THREAD);
     if (result.IsFailure()) {
         nn::os::CTR::detail::HandleInternalError(result);
     }

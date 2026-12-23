@@ -14,11 +14,11 @@ class Heap;
 
 // (the copies ARMCC keeps of BankTable::FinalizeBanks; the other instances are inlined)
 template <>
-DECOMP_NOINLINE bool BankTable<HumanResTextureAnimBank, 10u>::FinalizeBanks(); // 0x008253A4
+bool BankTable<HumanResTextureAnimBank, 10u>::FinalizeBanks(); // 0x008253A4
 template <>
-DECOMP_NOINLINE bool BankTable<NpcTopsBank, 10u>::FinalizeBanks(); // 0x00823838
+bool BankTable<NpcTopsBank, 10u>::FinalizeBanks(); // 0x00823838
 template <>
-DECOMP_NOINLINE bool BankTable<ToolBank, 10u>::FinalizeBanks(); // 0x008264A8
+bool BankTable<ToolBank, 10u>::FinalizeBanks(); // 0x008264A8
 
 // The tables of the banks of the NPC models (no RTTI; names are ours, after BsPlayerMgr::BankTables). BsNpcMgr has one
 // set for the villagers and one for the special characters; the two differ only in the bank of the body model.

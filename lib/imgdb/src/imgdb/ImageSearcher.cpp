@@ -1,4 +1,4 @@
-#include <cwchar>
+#include <wchar.h>
 #include <new>
 
 #include "imgdb/ImageSearcher.h"

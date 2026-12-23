@@ -11,7 +11,7 @@
 // parameter and which 3D parameters (Sound3DInfo flags) the game applies itself (name and members are ours).
 struct SoundParam
 {
-    DECOMP_EMIT_COPY SoundParam() // 0x00128EBC
+    SoundParam() // 0x00128EBC
         : soundId(0xFFFFFFFF), playerId(0xFFFFFFFF), priority(64), kind(0), _D(0), isPan(true), isSurroundPan(true),
           isPriority(false)
     {
@@ -53,9 +53,9 @@ class SoundHandleSet : public SoundHandleSetBase
 {
 public:
     // a free handle, else the one with the lowest priority if the new sound's priority is not lower (-1: none)
-    DECOMP_NOINLINE s32 FindFreeIndex(u32 soundId);
+    s32 FindFreeIndex(u32 soundId);
     // the same as a handle (NULL: none)
-    DECOMP_NOINLINE sead::SoundHandle* FindFreeHandle(u32 soundId);
+    sead::SoundHandle* FindFreeHandle(u32 soundId);
 
     // the volume of a sound: the kinds 1..3 of the user parameter map the volume by a curve
     void SetVolume(f32 volume, s32 index)
@@ -85,7 +85,7 @@ public:
     }
 
     // a handle has the sound
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsPlaying(u32 soundId)
+    bool IsPlaying(u32 soundId)
     {
         for (s32 i = 0; i < N; i++) {
             if (m_Handles[i].GetId() == soundId) {

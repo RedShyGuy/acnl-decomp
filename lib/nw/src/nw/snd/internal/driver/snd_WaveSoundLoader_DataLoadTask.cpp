@@ -23,7 +23,7 @@ void nw::snd::internal::driver::WaveSoundLoader::DataLoadTask::Execute()
     dataManager.Initialize(m_Arg.soundArchive);
 
     // the wave sound file
-    if (m_Arg.loadInfoWsd.address == nullptr && m_Arg.loadInfoWsd.itemId != 0xFFFFFFFF) {
+    if (m_Arg.loadInfoWsd.address == NULL && m_Arg.loadInfoWsd.itemId != 0xFFFFFFFF) {
         const u32 soundId = m_Arg.loadInfoWsd.itemId;
         if (!dataManager.LoadData(soundId, m_pPlayerHeap, SoundArchiveLoader::LOAD_FLAG_WAVE_SOUND, 0)) {
             m_pPlayerHeap->m_State = PlayerHeap::STATE_TASK_FINISHED;
@@ -35,7 +35,7 @@ void nw::snd::internal::driver::WaveSoundLoader::DataLoadTask::Execute()
 
     // the wave: loaded by the game or into the heap
     const void* pWaveFile = Util::GetWaveFileOfWaveSound(m_Arg.loadInfoWsd.address, m_Arg.index, *m_Arg.soundArchive, *static_cast<const SoundArchiveLoader*>(m_Arg.soundDataManager));
-    if (pWaveFile == nullptr) {
+    if (pWaveFile == NULL) {
         if (!dataManager.detail_LoadWaveArchiveByWaveSoundFile(m_Arg.loadInfoWsd.address, m_Arg.index, m_pPlayerHeap)) {
             m_pPlayerHeap->m_State = PlayerHeap::STATE_TASK_FINISHED;
             m_IsSucceeded = false;

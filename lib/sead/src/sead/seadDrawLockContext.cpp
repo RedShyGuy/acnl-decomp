@@ -3,7 +3,7 @@
 
 namespace sead {
 // 0x001208F4 (name is ours)
-sead::DrawLockContext::DrawLockContext() : hostio::Node(), field_0x04(0), mCriticalSection(), mOwner(nullptr), mLockCount(0)
+sead::DrawLockContext::DrawLockContext() : hostio::Node(), field_0x04(0), mCriticalSection(), mOwner(NULL), mLockCount(0)
 {
 }
 
@@ -25,7 +25,7 @@ void sead::DrawLockContext::unlock()
 {
     ThreadMgr::s_pInstance->getCurrentThread();
     if (--mLockCount == 0) {
-        mOwner = nullptr;
+        mOwner = NULL;
         mCriticalSection.unlock();
     }
 }

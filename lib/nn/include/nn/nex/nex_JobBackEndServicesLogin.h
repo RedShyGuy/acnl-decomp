@@ -1,10 +1,17 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nex/nex_PRUDPStream.h"
+#include "nn/nex/nex_BackEndServices.h"
 #include "nn/nex/nex_Buffer.h"
 #include "nn/nex/nex_CallContext.h"
+#include "nn/nex/nex_ClientStreamManager.h"
+#include "nn/nex/nex_Network.h"
 #include "nn/nex/nex_ProtocolCallContext.h"
+#include "nn/nex/nex_RVClientCore.h"
 #include "nn/nex/nex_RVConnectionData.h"
+#include "nn/nex/nex_RootTransport.h"
+#include "nn/nex/nex_SecureStream.h"
 #include "nn/nex/nex_StationURL.h"
 #include "nn/nex/nex_StepSequenceJob.h"
 #include "nn/nex/nex_String.h"

@@ -14,9 +14,9 @@ public:
     // 0x00279C58
     // 0x00279C48 (deleting dtor)
     virtual ~SoundTv18UfoCM();
-    virtual void Start() override; // 0x002796F0 slot 0x08
-    virtual void OnLoaded() override; // 0x00279B98 slot 0x0C
-    virtual void UpdateProgram(s32 frame) override; // 0x00279778 slot 0x10
+    virtual void Start(); // 0x002796F0 slot 0x08
+    virtual void OnLoaded(); // 0x00279B98 slot 0x0C
+    virtual void UpdateProgram(s32 frame); // 0x00279778 slot 0x10
     void Talk(s8 phrase, s8 variant); // 0x00279B9C
 
     f32 m_Volume; // 0xE4 of the hum of the UFO

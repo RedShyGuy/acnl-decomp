@@ -72,11 +72,11 @@ nn::Result Initialize()
         return nn::Result(RESULT_ALREADY_INITIALIZED);
     }
     nn::Result result = nn::srv::Initialize();
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     result = g_Dspsnd.Initialize(false);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     UpdateHeadphoneStatus();

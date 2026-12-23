@@ -19,7 +19,7 @@ class TalkSystem;
 class FlowSystem
 {
 public:
-    enum State : u8
+    enum State
     {
         STATE_RUN = 0,
         STATE_END_TALK = 1,
@@ -66,7 +66,7 @@ public:
         }
     }
     // all flows end
-    DECOMP_EMIT_COPY void Abort() // 0x00600D88
+    void Abort() // 0x00600D88
     {
         for (u32 i = 0; i < SEQ_NUM; i++) {
             FlowSeq* seq = m_pSeqs[i];
@@ -77,12 +77,12 @@ public:
         }
     }
     // no flow and no message runs (name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsFinished() const // 0x0075DD30
+    bool IsFinished() const // 0x0075DD30
     {
         return m_pCurrent == NULL && m_Message.m_State == FlowMessage::STATE_NONE;
     }
-    DECOMP_EMIT_COPY FlowSeq* GetCurrent() { return m_pCurrent; } // 0x00600CB8
-    DECOMP_EMIT_COPY nn::fnd::DateTimeParameters* GetDate() { return m_pDate; } // 0x00600D80
+    FlowSeq* GetCurrent() { return m_pCurrent; } // 0x00600CB8
+    nn::fnd::DateTimeParameters* GetDate() { return m_pDate; } // 0x00600D80
     // (inline) the state machine
     void Update() { (this->*s_StateFuncs[m_State])(); }
     // (inline) the next flow of the stack becomes the current one (none left: false)

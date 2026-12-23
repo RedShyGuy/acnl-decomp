@@ -4,6 +4,7 @@
 #include "nn/Result.h"
 #include "nn/pia/common/common_RootObject.h"
 #include "nn/pia/transport/transport_StationLocation.h"
+#include "nn/pia/common/common_Api.h"
 
 namespace nn {
 namespace pia {
@@ -30,10 +31,59 @@ public:
     virtual nn::Result Serialize(unsigned char* pBuffer, unsigned int* pSize, unsigned int bufferSize) const; // 0x00736428 slot 0x0C | fefates:bytes
     virtual nn::Result Deserialize(const unsigned char* pBuffer); // 0x0045B518 slot 0x10 | fefates:bytes
     // the buffer size the older format asks for (more than it writes)
-    virtual u32 GetLegacySerializedSize() const; // 0x0073641C slot 0x14 (name is ours)
-    virtual nn::Result SerializeLegacy(unsigned char* pBuffer, unsigned int* pSize, unsigned int bufferSize) const; // 0x0073624C slot 0x18 (name is ours)
+    virtual u32 GetLegacySerializedSize() const { return 100; } // 0x0073641C slot 0x14 (name is ours)
+    // 0x0073624C slot 0x18 (name is ours)
+    virtual nn::Result SerializeLegacy(unsigned char* pBuffer, unsigned int* pSize, unsigned int bufferSize) const
+    {
+        if (!common::IsValidPointer(pBuffer) || !common::IsValidPointer(pSize)) {
+            return common::RESULT_INVALID_ARGUMENT;
+        }
+        if (bufferSize < GetLegacySerializedSize()) {
+            return common::RESULT_BUFFER_IS_FULL;
+        }
+        u8* p = pBuffer;
+        u32 size;
+        nn::Result result = m_PublicLocation.m_StationAddress.m_InetAddress.Serialize(p, &size, common::InetAddress::SERIALIZED_SIZE);
+        p += common::InetAddress::SERIALIZED_SIZE;
+        if (result.IsFailure()) {
+            return result;
+        }
+        result = m_PrivateLocation.m_StationAddress.m_InetAddress.Serialize(p, &size, common::InetAddress::SERIALIZED_SIZE);
+        p += common::InetAddress::SERIALIZED_SIZE;
+        if (result.IsFailure()) {
+            return result;
+        }
+        common::serializeU16(p, m_PublicLocation.m_StationAddress.m_ExtensionId);
+        p += sizeof(u16);
+        common::serializeU16(p, m_PrivateLocation.m_StationAddress.m_ExtensionId);
+        p += sizeof(u16);
+        // the locations, packed (see StationLocation)
+        common::serializeU32(p, m_PublicLocation.m_PrincipalId);
+        p += sizeof(u32);
+        common::serializeU32(p, m_PublicLocation.m_Type);
+        p += sizeof(u32);
+        common::serializeU32(p, (m_PublicLocation.m_ConnectionId & 0x3FFFFF) | ((m_PublicLocation.m_UrlType & 3) << 22) |
+                                    (m_PublicLocation.m_StreamId << 24));
+        common::serializeU32(p + sizeof(u32), (m_PublicLocation.m_StationKey & 0x3FFFFF) | ((m_PublicLocation.m_NatMapping & 3) << 24) |
+                                                  ((m_PublicLocation.m_NatFiltering & 3) << 26) | (m_PublicLocation.m_StreamType << 28));
+        p += 2 * sizeof(u32);
+        common::serializeU32(p, m_PrivateLocation.m_PrincipalId);
+        p += sizeof(u32);
+        common::serializeU32(p, m_PrivateLocation.m_Type);
+        p += sizeof(u32);
+        common::serializeU32(p, (m_PrivateLocation.m_ConnectionId & 0x3FFFFF) | ((m_PrivateLocation.m_UrlType & 3) << 22) |
+                                    (m_PrivateLocation.m_StreamId << 24));
+        common::serializeU32(p + sizeof(u32), (m_PrivateLocation.m_StationKey & 0x3FFFFF) | ((m_PrivateLocation.m_NatMapping & 3) << 24) |
+                                                  ((m_PrivateLocation.m_NatFiltering & 3) << 26) | (m_PrivateLocation.m_StreamType << 28));
+        *pSize = LEGACY_SERIALIZED_SIZE;
+        return nn::Result();
+    }
     virtual nn::Result DeserializeLegacy(const unsigned char* pBuffer); // 0x0045B590 slot 0x1C (name is ours)
-    virtual void Trace(u64 flag) const; // 0x00736424 slot 0x20
+    // 0x00736424 slot 0x20
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     void SetStationConnectionInfo(const nn::pia::transport::StationConnectionInfo& rhs); // 0x00451234 (name is ours)
     StationConnectionInfo& operator=(const nn::pia::transport::StationConnectionInfo& rhs); // 0x0045B834 | fefates:bytes [tier B]

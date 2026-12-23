@@ -66,7 +66,7 @@ public:
     void GetTextGlobalMtx(nn::math::MTX34* pMtx) const; // 0x0073E6C4 | nintendogs:bytes [tier A]
 
     // (inline, a copy out of line for the game; name is ours)
-    DECOMP_EMIT_COPY void SetTextPositionH(u8 pos) // 0x004BC270 (name is ours)
+    void SetTextPositionH(u8 pos) // 0x004BC270 (name is ours)
     {
         const bool isChanged = (m_TextPosition % 3) != pos;
         m_IsTextChanged |= isChanged;
@@ -114,7 +114,7 @@ public:
 
 private:
     void Init(u16 allocStrLen, u32 allocFlags); // 0x004BC3A4 (name is ours)
-    DECOMP_NOINLINE u16 SetStringImpl(const wchar_t* str, u16 dstIdx, u16 strLen); // 0x004BBFDC (name is ours)
+    u16 SetStringImpl(const wchar_t* str, u16 dstIdx, u16 strLen); // 0x004BBFDC (name is ours)
 
 public:
     static const PaneTypeInfo s_TypeInfo; // (name is ours)

@@ -21,7 +21,7 @@ class ProcessManager;
 class SystemTask : public ::sead::UlcdTask
 {
 public:
-    DECOMP_NOINLINE explicit SystemTask(const sead::TaskConstructArg& arg); // 0x001B74C0
+    explicit SystemTask(const sead::TaskConstructArg& arg); // 0x001B74C0
     virtual ~SystemTask(); // 0x00561964 slot 0x00 | slot vf_0x00 of sead::IDisposer
     // 0x001B74E8 slot 0x04 | slot vf_0x04 of sead::IDisposer (deleting dtor)
     virtual void prepare(); // 0x001B71E4 slot 0x28 | slot vf_0x28 of sead::TaskBase

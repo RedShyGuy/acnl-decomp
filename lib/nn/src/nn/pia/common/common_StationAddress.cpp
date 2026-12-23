@@ -41,6 +41,12 @@ void nn::pia::common::StationAddress::Clear()
     m_ExtensionId = 0;
 }
 
+// (removed by armlink)
+u32 nn::pia::common::StationAddress::GetSerializedSize() const
+{
+    return SERIALIZED_SIZE;
+}
+
 // 0x00426E3C | fefates:bytes [tier B]
 int nn::pia::common::StationAddress::Compare(const nn::pia::common::StationAddress& lhs, const nn::pia::common::StationAddress& rhs)
 {
@@ -77,12 +83,6 @@ StationAddress& nn::pia::common::StationAddress::operator=(const nn::pia::common
     return *this;
 }
 
-// 0x00731978 (name after StepSequenceJob::Trace)
-void nn::pia::common::StationAddress::Trace(u64) const
-{
-    // empty (in the original too)
-}
-
 // 0x0073197C | fefates:bytes [tier B]
 bool nn::pia::common::StationAddress::IsValid() const
 {
@@ -90,25 +90,6 @@ bool nn::pia::common::StationAddress::IsValid() const
         return true;
     }
     return m_InetAddress.IsValid();
-}
-
-// 0x007319A4 | fefates:bytes [tier B]
-nn::Result nn::pia::common::StationAddress::Serialize(unsigned char* pBuffer, unsigned int* pSize, unsigned int bufferSize) const
-{
-    if (!IsValidPointer(pBuffer) || !IsValidPointer(pSize)) {
-        return RESULT_INVALID_ARGUMENT;
-    }
-    if (bufferSize < SERIALIZED_SIZE) {
-        return RESULT_INVALID_ARGUMENT;
-    }
-    u32 size;
-    nn::Result result = m_InetAddress.Serialize(pBuffer, &size, bufferSize - sizeof(u16));
-    if (result.IsFailure()) {
-        return result;
-    }
-    serializeU16(pBuffer + size, m_ExtensionId);
-    *pSize = SERIALIZED_SIZE;
-    return nn::Result();
 }
 
 // 0x00731A1C | fefates:bytes [tier B]

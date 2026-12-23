@@ -24,10 +24,10 @@ public:
             m_Keys[i] = keys[i];
         }
     }
-    ~FossilTemplateBuilder() override;
+    ~FossilTemplateBuilder();
 
-    void Setup1C() override;
-    void SetupGrass() override;
+    void Setup1C();
+    void SetupGrass();
 
     FieldName m_Hut;     // 0x10
     u8 m_Keys[HUT_NUM];  // 0x11 the key of the layout for each even hut

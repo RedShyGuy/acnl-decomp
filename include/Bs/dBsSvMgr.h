@@ -124,11 +124,11 @@ public:
         // (inline) the talk of the owner
         script::TalkSystem* GetTalk() const { return m_pOwner->m_pOwner; }
         // (inline) the state of the players before a save of the network game (name is ours)
-        DECOMP_ALWAYS_INLINE static void UpdatePlayersForSave();
+        inline static void UpdatePlayersForSave();
         virtual ~SaveStep(); // 0x0060B8C4 slot 0x00
         // 0x0060B8AC slot 0x04 (deleting dtor)
-        void EndSave() override; // 0x0060B7E4 slot 0x0C
-        void EndLoad(bool isLast) override; // 0x0060B700 slot 0x10
+        void EndSave(); // 0x0060B7E4 slot 0x0C
+        void EndLoad(bool isLast); // 0x0060B700 slot 0x10
 
         // "成長処理"
         void Step_Growup(); // 0x00609410
@@ -385,8 +385,8 @@ public:
     // (ITalkRecept: ARMCC put the overrides into new slots of the primary vtable, the vtable of ITalkRecept points at
     // thunks with copies of the bodies) the page of the messages 4, 9 and 15 waits with the icon for 90 frames / the
     // choice of the deletion
-    void OnPageEnd(u8 value) override; // 0x00607E38 slot 0x40
-    void OnChoice(const script::ChoiceItem* item, s32 cursor) override; // 0x00607FE0 slot 0x44
+    void OnPageEnd(u8 value); // 0x00607E38 slot 0x40
+    void OnChoice(const script::ChoiceItem* item, s32 cursor); // 0x00607FE0 slot 0x44
 
     // the message with the number of the file s_MessageFile is shown (name is ours)
     void StartMessage(s32 number); // 0x006079A0

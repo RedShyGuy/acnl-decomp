@@ -17,11 +17,11 @@ public:
     virtual ~ResourceNone(); // 0x00207234 slot 0x00
     // 0x002071F8 (deleting dtor)
     // (path is not used)
-    bool Create(const char* path) override; // 0x00207048 slot 0x08
-    void Destroy() override; // 0x00207184 slot 0x0C
-    void Update(const nn::math::MTX34& matrix) override; // 0x00206FD4 slot 0x10
-    void UpdateFrames() override; // 0x00207024 slot 0x14
-    void AddToScene() override; // 0x0020700C slot 0x18
+    bool Create(const char* path); // 0x00207048 slot 0x08
+    void Destroy(); // 0x00207184 slot 0x0C
+    void Update(const nn::math::MTX34& matrix); // 0x00206FD4 slot 0x10
+    void UpdateFrames(); // 0x00207024 slot 0x14
+    void AddToScene(); // 0x0020700C slot 0x18
 
     g3d::Model* m_pModel;              // 0x04 m_Model once it is made
     g3d::SkeletalModel m_Model;        // 0x08

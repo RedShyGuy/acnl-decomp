@@ -21,7 +21,7 @@ public:
     // the units x - 2..x + 1 of the row have the attribute FIELD_ATTRIBUTE_UNKNOWN_36 and the four units of the next row
     // (z + 1) the class 2 of GetAttribute95E93E, all inside of the block: the unit is added (always false: all units
     // are visited)
-    bool Visit(JmpBlock* block, s32 unitX, s32 unitZ) override; // 0x0062F8F4 slot 0x00
+    bool Visit(JmpBlock* block, s32 unitX, s32 unitZ); // 0x0062F8F4 slot 0x00
 
     ssys::ma::HeapAllocator m_Allocator; // 0x4 the memory of the units
     sead::PtrArray<Vector2i> m_Units;    // 0xC

@@ -57,7 +57,11 @@ public:
     Transport(); // 0x004606B0 | fefates:bytes [tier B]
     // (inline in CreateInstance and DestroyInstance)
     ~Transport();
-    virtual void Trace(u64 flag) const; // 0x007370E8 slot 0x00
+    // 0x007370E8 slot 0x00
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     // (name is ours)
     static nn::Result CreateInstance(const Setting& setting); // 0x0045FDA4
@@ -82,7 +86,39 @@ public:
     s32 GetKeepAliveIntervalMSec() const; // 0x00736FAC
 
     nn::Result ConvertToStationId(nn::pia::StationId* pStationId, nn::pia::StationIndex stationIndex) const; // 0x00736E84 | fefates:callseq [tier C]
-    nn::Result ConvertToStationIndex(nn::pia::StationIndex* pStationIndex, nn::pia::StationId stationId) const; // 0x00736FB8 | fefates:callseq [tier C]
+    // 0x00736FB8 | fefates:callseq [tier C]
+    nn::Result ConvertToStationIndex(nn::pia::StationIndex* pStationIndex, nn::pia::StationId stationId) const
+    {
+        if (!common::IsValidPointer(pStationIndex)) {
+            return common::RESULT_INVALID_ARGUMENT;
+        }
+        if (m_State == common::RESULT_INVALID_STATE || m_State == common::RESULT_INVALID_STATE_TEMPORARY) {
+            return m_State;
+        }
+        if (stationId == GetStationIdOfIndex253()) {
+            *pStationIndex = static_cast<StationIndex>(253);
+            return nn::Result();
+        }
+        if (stationId == GetStationIdOfIndex254()) {
+            *pStationIndex = static_cast<StationIndex>(254);
+            return nn::Result();
+        }
+        if (stationId == GetStationIdOfIndex255()) {
+            *pStationIndex = static_cast<StationIndex>(255);
+            return nn::Result();
+        }
+        if (!m_IsUsingStationIdTable) {
+            *pStationIndex = static_cast<StationIndex>(stationId.m_Low);
+            return nn::Result();
+        }
+        StationIdTable::Entry entry;
+        nn::Result result = m_pStationIdTable->Find(&entry, stationId);
+        if (result.IsFailure()) {
+            return result;
+        }
+        *pStationIndex = entry.m_StationIndex;
+        return nn::Result();
+    }
 
     // only a success, INVALID_STATE or INVALID_STATE_TEMPORARY
     nn::Result SetState(nn::Result state); // 0x00460028 (name is ours)

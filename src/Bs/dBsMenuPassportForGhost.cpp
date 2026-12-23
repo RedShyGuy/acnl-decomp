@@ -17,7 +17,7 @@ const f32 PASSPORT_POSITION = 0.0f;
 const s32 BUTTON_POSITION = 1;
 
 // (inline) the control decides a button or plays its ok animations
-DECOMP_ALWAYS_INLINE bool IsControlBusy(const ButtonActionControl& control)
+inline bool IsControlBusy(const ButtonActionControl& control)
 {
     return control.IsSelectOkDone() || control.IsSelectOkOngoing();
 }

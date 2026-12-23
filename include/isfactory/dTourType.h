@@ -5,7 +5,7 @@
 namespace isfactory {
 // the types of the tours (GetTourType; names after the builders that CreateBuilder makes for them, the comments give the
 // English names of the tours after Nookipedia "Island Tours" / Thonky; each type has three levels Easy/Official/Elite)
-enum TourType : s8
+enum TourType
 {
     TOUR_TYPE_NONE = -1,            // no tour (GetTourType of the tour -1, TourData::GetCurrentTourType off a tour)
     TOUR_TYPE_HIDE_AND_SEEK = 0,    // Hide-and-Seek Tour

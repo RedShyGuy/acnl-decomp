@@ -809,7 +809,7 @@ AcNpcNml::AcNpcNml(NpcTalkRecept* recept, HumanModel* model)
 
 // 0x0064CF28 slot 0x00 | slot vf_0x00 of oml::framework::Process
 // 0x0064CF18 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
-DECOMP_NOINLINE DECOMP_NOIPA AcNpcNml::~AcNpcNml()
+AcNpcNml::~AcNpcNml()
 {
     if (m_pRecord != NULL) {
         m_pRecord->feeling.m_Keep = 0;

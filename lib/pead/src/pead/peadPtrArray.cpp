@@ -1,15 +1,15 @@
 #include "pead/peadHeapMgr.h"
 #include "pead/peadPtrArray.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace pead {
 // 0x0053850C (name after sead in the nintendogs symbols)
 void pead::PtrArrayImpl::freeBuffer()
 {
-    if (mPtrs != nullptr) {
+    if (mPtrs != NULL) {
         DeleteArray(reinterpret_cast<u8*>(mPtrs));
-        mPtrs = nullptr;
+        mPtrs = NULL;
         mPtrNum = 0;
         mPtrNumMax = 0;
     }
@@ -98,7 +98,7 @@ void pead::PtrArrayImpl::insert(int index, void* ptr)
 // 0x00538734 (name is ours)
 void pead::PtrArrayImpl::setBuffer(int ptrNumMax, void* buffer)
 {
-    if (ptrNumMax > 0 && buffer != nullptr) {
+    if (ptrNumMax > 0 && buffer != NULL) {
         mPtrNum = 0;
         mPtrNumMax = ptrNumMax;
         mPtrs = static_cast<void**>(buffer);

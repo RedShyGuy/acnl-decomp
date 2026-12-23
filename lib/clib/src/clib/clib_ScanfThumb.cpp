@@ -303,7 +303,7 @@ int __scanf_wstring(int unused, void* pSource, ScanState* pState, const u32* pSe
     int count = 0;
     u32 flags = pState->m_Flags;
     int incomplete = 0;
-    mbstate_t state = {};
+    mbstate_t state = {0};
     int width = pState->m_Width;
     int c = pState->m_GetChar(pSource);
     if ((reinterpret_cast<uptr>(pSet) | isChar) == 0) {
@@ -377,7 +377,7 @@ int __scanf_wide_string(int unused, void* pSource, ScanState* pState, const wcha
     char* pTarget = NULL;
     u32 flags = pState->m_Flags;
     int width = pState->m_Width;
-    mbstate_t state = {};
+    mbstate_t state = {0};
     int count = 0;
     int c = pState->m_GetChar(pSource);
     if ((reinterpret_cast<uptr>(pSet) | isChar) == 0) {

@@ -28,11 +28,11 @@ public:
     static const u8 BUTTON_PLAY = 100;
 
     BsMenuMelody(); // 0x001FE0BC (name after the RTTI)
-    ~BsMenuMelody() override;
-    oml::framework::Result Initialize() override; // 0x001FD6FC slot 0x0C
-    oml::framework::Result Finalize() override; // 0x001FDE88 slot 0x18
-    oml::framework::Result Calc() override; // 0x001FDD90 slot 0x24
-    oml::framework::Result Draw() override; // 0x001FD6D0 slot 0x30
+    ~BsMenuMelody();
+    oml::framework::Result Initialize(); // 0x001FD6FC slot 0x0C
+    oml::framework::Result Finalize(); // 0x001FDE88 slot 0x18
+    oml::framework::Result Calc(); // 0x001FDD90 slot 0x24
+    oml::framework::Result Draw(); // 0x001FD6D0 slot 0x30
 
     // the note of the town tune of a position of an icon (SoundMelody) and the other way round
     static const u8 s_PositionToNote[MelodyIcon::POSITION_NUM]; // 0x0084C480

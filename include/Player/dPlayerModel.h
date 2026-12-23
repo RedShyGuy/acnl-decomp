@@ -55,21 +55,21 @@ public:
     PlayerModel(); // 0x001D38F8
     // PlayAnimWithTool with duration also for the tool (changed is not set)
     bool PlayAnim(u16 id, u32 playMode, u32 flags, f32 frame, f32 speed, f32 duration, bool* changed,
-                  u8 morphType) override; // 0x001D3428 slot 0x00
+                  u8 morphType); // 0x001D3428 slot 0x00
     // the frames of the animations of the model, the head bank and the tool
-    void vf_0x08() override; // 0x001D2C8C slot 0x08
+    void vf_0x08(); // 0x001D2C8C slot 0x08
     // Update(true, true)
-    void vf_0x0C() override; // 0x001AC87C slot 0x0C
+    void vf_0x0C(); // 0x001AC87C slot 0x0C
     // the model is updated, then the parts follow their bones
-    void vf_0x10() override; // 0x001D34A0 slot 0x10
+    void vf_0x10(); // 0x001D34A0 slot 0x10
     // Draw(true, false)
-    void vf_0x14() override; // 0x001D2D70 slot 0x14
-    HumanFaceAnimControl* GetFaceCtrl() override; // 0x0027231C slot 0x18
+    void vf_0x14(); // 0x001D2D70 slot 0x14
+    HumanFaceAnimControl* GetFaceCtrl(); // 0x0027231C slot 0x18
     virtual ~PlayerModel(); // 0x001D3A24 slot 0x1C
     // 0x001D3A14 slot 0x20 (deleting dtor)
     // the world matrix of the model and of the clothes (on the curve of the world for the animations of Func6E5880)
-    void SetMtx(const nn::math::MTX34* mtx) override; // 0x001CECB4 slot 0x24
-    bool vf_0x28() override; // 0x0070F178 slot 0x28
+    void SetMtx(const nn::math::MTX34* mtx); // 0x001CECB4 slot 0x24
+    bool vf_0x28(); // 0x0070F178 slot 0x28
 
     // the animations of the model are evaluated (isEvaluate), the tool turns, the face ends its fallback animation (force)
     // and the head turns
@@ -106,7 +106,7 @@ public:
     // meaning is unknown) and the held item is a hammer
     bool IsAnim123WithHammer(u16 id); // 0x0070F210
     // an animation of the tool bank itself (see ToolBank::PlayAnim)
-    DECOMP_NOINLINE bool PlayToolBankAnim(u16 id, s32 playMode, f32 frame, f32 speed, f32 morphFrames); // 0x001CF478
+    bool PlayToolBankAnim(u16 id, s32 playMode, f32 frame, f32 speed, f32 morphFrames); // 0x001CF478
     // the speed / the frame / the play mode of slot idx (slot 0 also for the tool when its kind entry has the flag)
     void SetAnimSpeed(u32 idx, f32 speed); // 0x001CF3C0
     void SetAnimFrame(u32 idx, f32 frame); // 0x001CFBCC

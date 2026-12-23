@@ -4,15 +4,15 @@
 #include "nn/nex/nex_MemoryManager.h"
 #include "nn/nex/nex_RootObject.h"
 #include "nn/nex/nex_StringConversion.h"
-#include <cstring>
-#include <cwchar>
-#include <cwctype>
+#include <string.h>
+#include <wchar.h>
+#include <wctype.h>
 
 namespace nn {
 namespace nex {
 // A copy of a string (CopyString): MemoryManager memory with the number of characters (with the
 // terminator) in the word in front of them.
-DECOMP_NOINLINE void CopyString(wchar_t** ppCopy, const wchar_t* pString); // 0x00354EE0 | fefates:bytes [tier B]
+void CopyString(wchar_t** ppCopy, const wchar_t* pString); // 0x00354EE0 | fefates:bytes [tier B]
 
 // A string of wide characters (a copy, null for none). The member name and the inline helpers are
 // ours.
@@ -25,7 +25,7 @@ public:
     String(const char* pString); // 0x003D1250 | mk7dlp:bytes-fuzzy [tier A]
     String(const wchar_t* pString); // 0x003D12AC | mk7dlp:callgraph [tier A]
     String(const nn::nex::String& other); // 0x003D12D8 | fefates:bytes [tier B]
-    DECOMP_NOINLINE virtual ~String(); // 0x003D135C slot 0x00 | fefates:bytes
+    virtual ~String(); // 0x003D135C slot 0x00 | fefates:bytes
     // 0x003D132C slot 0x04 (deleting dtor)
 
     // frees a copy of CreateCopy
@@ -34,14 +34,16 @@ public:
     void Format(const wchar_t* pFormat, ...); // 0x003D1168 | fefates:bytes [tier B]
     // (null is the empty string)
     static bool IsEqual(const wchar_t* pA, const wchar_t* pB); // 0x003D11A4 | fefates:bytes [tier B]
+    // (inline) the same characters as pOther
+    bool IsEqual(const wchar_t* pOther) const { return IsEqual(m_pString, pOther); }
     // (inline) the same characters (a null string is an empty one)
     bool operator==(const String& other) const
     {
         if (m_pString == other.m_pString) {
             return true;
         }
-        if (m_pString == nullptr || other.m_pString == nullptr) {
-            return IsEqual(m_pString != nullptr ? m_pString : L"", other.m_pString != nullptr ? other.m_pString : L"");
+        if (m_pString == NULL || other.m_pString == NULL) {
+            return IsEqual(m_pString != NULL ? m_pString : L"", other.m_pString != NULL ? other.m_pString : L"");
         }
         return wcscmp(m_pString, other.m_pString) == 0;
     }
@@ -51,13 +53,21 @@ public:
         if (m_pString == pOther) {
             return true;
         }
-        if (m_pString == nullptr || pOther == nullptr) {
-            return IsEqual(m_pString != nullptr ? m_pString : L"", pOther != nullptr ? pOther : L"");
+        if (m_pString == NULL || pOther == NULL) {
+            return IsEqual(m_pString != NULL ? m_pString : L"", pOther != NULL ? pOther : L"");
         }
         return wcscmp(m_pString, pOther) == 0;
     }
     // an empty string with room for size characters (with the terminator)
-    void Reserve(int size); // 0x003D11F4 | fefates:bytes [tier B]
+    // 0x003D11F4 | fefates:bytes [tier B]
+    void Reserve(int size)
+    {
+        ReleaseBuffer(m_pString);
+        u32* pBuffer = static_cast<u32*>(MemoryManager::Allocate(sizeof(u32) + size * sizeof(wchar_t)));
+        pBuffer[0] = size;
+        m_pString = reinterpret_cast<wchar_t*>(pBuffer + 1);
+        m_pString[0] = L'\0';
+    }
     nn::nex::String& operator=(const char* pString); // 0x003D13A4 | mk7dlp:callseq [tier A]
     nn::nex::String& operator=(const wchar_t* pString); // 0x003D1424 | fefates:bytes [tier B]
     nn::nex::String& operator=(const nn::nex::String& other); // 0x003D1484 | fefates:bytes [tier B]
@@ -67,24 +77,29 @@ public:
     // the index of pString in the string ignoring the case, -1 if it is not in it
     int FindSubstringNoCase(const wchar_t* pString) const; // 0x0072E1C8 | fefates:bytes [tier B]
     unsigned long long ToUInt64() const; // 0x0072E2CC | fefates:bytes [tier B]
-    u32 GetLength() const; // 0x0072E360 | mk7dlp:callgraph [tier A]
-    // (inline where the original inlines GetLength)
-    u32 GetLengthInline() const { return m_pString != nullptr ? wcslen(m_pString) : 0; }
+    // 0x0072E360 | mk7dlp:callgraph [tier A]
+    u32 GetLength() const
+    {
+        if (m_pString == NULL) {
+            return 0;
+        }
+        return wcslen(m_pString);
+    }
     // (null is the empty string)
     bool operator<(const nn::nex::String& other) const; // 0x0072E374 | fefates:bytes [tier B]
 
     // (inline) frees a copy of CopyString / CreateCopy
-    static DECOMP_ALWAYS_INLINE void ReleaseBuffer(void* pCopy)
+    static inline void ReleaseBuffer(void* pCopy)
     {
-        if (pCopy != nullptr) {
-            MemoryManager::FreeInline(static_cast<u32*>(pCopy) - 1);
+        if (pCopy != NULL) {
+            MemoryManager::Free(static_cast<u32*>(pCopy) - 1);
         }
     }
     // (inline) a copy of a UTF-8 string
-    static DECOMP_ALWAYS_INLINE void CopyUtf8String(wchar_t** ppCopy, const char* pString)
+    static inline void CopyUtf8String(wchar_t** ppCopy, const char* pString)
     {
-        if (pString == nullptr) {
-            *ppCopy = nullptr;
+        if (pString == NULL) {
+            *ppCopy = NULL;
             return;
         }
         u32 size = strlen(pString) + 1;
@@ -96,7 +111,7 @@ public:
     // (inline)
     void ToUpper()
     {
-        if (m_pString == nullptr) {
+        if (m_pString == NULL) {
             return;
         }
         for (wchar_t* p = m_pString; *p != L'\0'; p++) {

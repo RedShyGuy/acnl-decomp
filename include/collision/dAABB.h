@@ -13,7 +13,7 @@ public:
     AABB(); // 0x006F8910
     virtual ~AABB(); // 0x006F892C slot 0x00
     // 0x006F8928 (deleting dtor)
-    void Translate(const nn::math::VEC3& offset) override; // 0x006F87AC slot 0x08
+    void Translate(const nn::math::VEC3& offset); // 0x006F87AC slot 0x08
 
     void Set(const nn::math::VEC3& min, const nn::math::VEC3& max); // 0x006F88DC
     // a box of width (x) and depth (z) around base, from base up to base.y + height

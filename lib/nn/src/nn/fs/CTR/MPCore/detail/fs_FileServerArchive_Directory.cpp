@@ -36,12 +36,6 @@ nn::fs::CTR::MPCore::detail::FileServerArchive::Directory::~Directory()
     // ~HandleObject closes the directory session
 }
 
-// 0x00726A08 slot 0x0C (name is ours)
-nn::Result nn::fs::CTR::MPCore::detail::FileServerArchive::Directory::TryGetPriority(s32* priority) const
-{
-    return GetIpcDirectory().GetPriority(priority);
-}
-
 } // namespace detail
 } // namespace MPCore
 } // namespace CTR

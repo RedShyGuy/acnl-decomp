@@ -12,7 +12,7 @@ class ShopFollowerRoadSearchAgent : public ::RoadSearchDefaultAgent
 public:
     // (inline)
     ShopFollowerRoadSearchAgent() {}
-    f32 GetCost(const RoadSearchNode* from, const RoadSearchNode* to) override; // 0x007262C4 slot 0x00
-    f32 GetEstimate(const RoadSearchNode* node, const RoadSearchPos* goal) override; // 0x00726288 slot 0x04
+    f32 GetCost(const RoadSearchNode* from, const RoadSearchNode* to); // 0x007262C4 slot 0x00
+    f32 GetEstimate(const RoadSearchNode* node, const RoadSearchPos* goal); // 0x00726288 slot 0x04
 };
 } // namespace shopfollower

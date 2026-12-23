@@ -5,7 +5,7 @@
 #include "script/dWordCPtr.h"
 #include "script/dWordFix.h"
 #include "script/dWordRes.h"
-#include <cmath>
+#include <math.h>
 
 namespace script {
 // 0x00AD69AC
@@ -44,9 +44,9 @@ void NumberFormat::FormatDecimal(IWord* pDst, f32 value, s32 decimals)
     if (region == event::REGION_AMERICA_SPANISH || region == event::REGION_EUROPE_SPANISH ||
         region == event::REGION_AMERICA_FRENCH || region == event::REGION_EUROPE_FRENCH ||
         region == event::REGION_EUROPE_ITALIAN || region == event::REGION_EUROPE_GERMAN) {
-        point = u",";
+        point = L",";
     } else {
-        point = u".";
+        point = L".";
     }
     WordRes pointWord(point);
     pDst->Append(pointWord);

@@ -6,11 +6,11 @@
 
 #include "decomp.h"
 #include "Sv/dSvCommon.h"
-#include <cstring>
+#include <string.h>
 
 // The value IDs of SvTownFlags::GetValue/SetValue/SetFlag (names after the fields; a value of several bits is a
 // counter or a small number)
-enum SvTownFlagId : u8 {
+enum SvTownFlagId {
     TOWN_FLAG_UNK_0x0_0 = 0,
     TOWN_FLAG_EARLY_BIRD_ORDINANCE = 1,
     TOWN_FLAG_NIGHT_OWL_ORDINANCE = 2,
@@ -102,7 +102,7 @@ enum SvTownFlagId : u8 {
 #pragma pack(push, 1)
 struct SvTownFlags {
     // the ordinance chosen for the next day (nextOrdinance; names after the ordinance bits)
-    enum Ordinance : u8 {
+    enum Ordinance {
         ORDINANCE_EARLY_BIRD = 0,
         ORDINANCE_NIGHT_OWL = 1,
         ORDINANCE_BELL_BOOM = 2,

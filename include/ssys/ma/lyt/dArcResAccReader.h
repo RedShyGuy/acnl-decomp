@@ -18,7 +18,7 @@ namespace lyt {
 class ArcResAccReader : public ::ssys::ma::lyt::ArcResAcc
 {
 public:
-    DECOMP_EMIT_COPY ArcResAccReader() : m_pArc(NULL) {} // 0x00120D68 | libgarden [tier A]
+    ArcResAccReader() : m_pArc(NULL) {} // 0x00120D68 | libgarden [tier A]
     virtual ~ArcResAccReader(); // 0x005689D8 slot 0x00 | libgarden
 
     // async; true when the archive is there (on the device heap; defaults 0x80 and 512 KB)
@@ -31,7 +31,7 @@ public:
     bool LoadArc(const char* path, u32 alignment); // 0x00568894
     // uses the archive other has loaded
     bool ShareArc(const ArcResAccReader* other); // 0x00568848
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void Clear(); // 0x00133A20 | libgarden [tier A]
+    void Clear(); // 0x00133A20 | libgarden [tier A]
 
     // (inline)
     bool SetArc(const void* data)

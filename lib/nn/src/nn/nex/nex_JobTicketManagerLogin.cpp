@@ -6,27 +6,18 @@
 #include "nn/nex/nex_MemoryManager.h"
 #include "nn/nex/nex_TicketGrantingProtocolClient.h"
 #include "nn/nex/nex_TicketManager.h"
+#include "nn/nex/nex_ResultCodes.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {
-namespace {
-// the results of the login (the names are ours)
-const int RESULT_SUCCESS = qResult::SUCCESS;
-const int RESULT_INVALID_KEY = static_cast<int>(0x80030065);
-const int RESULT_INVALID_TICKET = static_cast<int>(0x8003006A);
-const int RESULT_NOT_AUTHENTICATED = static_cast<int>(0x8001000B);
-const int RESULT_CALL_FAILED = static_cast<int>(0x8001000D);
-const int RESULT_KEY_FAILED = static_cast<int>(0x80010001);
-} // namespace
-
 // 0x00399DA4 | fefates:callgraph [tier C]
 void nn::nex::JobTicketManagerLogin::CompleteJob(nn::nex::CallContext::State state, nn::nex::qResult result)
 {
     SetToComplete();
     CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->SetStateImpl(state, result, true);
     }
 }
@@ -45,7 +36,7 @@ void nn::nex::JobTicketManagerLogin::ValidateKey()
         *m_pResult = qResult(RESULT_SUCCESS);
         CompleteJob(static_cast<CallContext::State>(m_ProtocolCallContext.m_State), qResult(RESULT_SUCCESS));
     } else {
-        *m_pResult = qResult(RESULT_INVALID_KEY);
+        *m_pResult = qResult(RESULT_INVALID_PASSWORD);
         CompleteJob(CallContext::STATE_SUCCESS, qResult(RESULT_INVALID_TICKET));
     }
 }
@@ -55,7 +46,7 @@ void nn::nex::JobTicketManagerLogin::InitiateLogin()
 {
     m_ProtocolCallContext.m_Deadline = m_pManager->m_pClient->m_CallDeadline;
     bool isCalled;
-    if (m_pData != nullptr) {
+    if (m_pData != NULL) {
         isCalled = m_pManager->m_pClient->m_pProtocol->CallLoginEx(&m_ProtocolCallContext, m_pResult, m_Name, m_pPrincipalId, &m_Ticket, m_pConnectionData,
                                                                   m_pServerName, *m_pData);
     } else {
@@ -86,7 +77,7 @@ void nn::nex::JobTicketManagerLogin::ProcessLoginResult()
         CompleteJob(static_cast<CallContext::State>(m_ProtocolCallContext.m_State), m_ProtocolCallContext.m_Result);
         return;
     }
-    *m_pResult = qResult(RESULT_NOT_AUTHENTICATED);
+    *m_pResult = qResult(RESULT_TIMEOUT);
     SetStep(Step(&JobTicketManagerLogin::DeriveKey, ""));
 }
 
@@ -98,7 +89,7 @@ void nn::nex::JobTicketManagerLogin::DeriveKey()
     } else {
         m_CallContext.m_Deadline = m_pManager->m_pClient->m_CallDeadline;
         if (!KerberosEncryption::CreateKey(&m_CallContext, *m_pPrincipalId, m_pPassword, &m_Key)) {
-            CompleteJob(CallContext::STATE_FAILURE, qResult(RESULT_KEY_FAILED));
+            CompleteJob(CallContext::STATE_FAILURE, qResult(RESULT_FAILURE));
             return;
         }
     }
@@ -133,7 +124,7 @@ nn::nex::JobTicketManagerLogin::JobTicketManagerLogin(unsigned callContextId, nn
 // 0x0039A448 (deleting dtor)
 nn::nex::JobTicketManagerLogin::~JobTicketManagerLogin()
 {
-    if (m_pPassword != nullptr) {
+    if (m_pPassword != NULL) {
         MemoryManager::Free(reinterpret_cast<u32*>(m_pPassword) - 1);
     }
 }

@@ -60,8 +60,8 @@ template <typename T>
 inline T* CloneUpdaterResource(os::IAllocator* pAllocator, const void* pResource)
 {
     void* pMemory = pAllocator->Alloc(sizeof(T), 4);
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     return new (pMemory) T(*static_cast<const T*>(pResource));
 }
@@ -92,14 +92,14 @@ u32 nw::gfx::Camera::StoreOriginal(os::IAllocator* pAllocator)
     const res::ResCameraData* pResource = static_cast<const res::ResCameraData*>(GetResSceneObject().ptr());
 
     void* pMemory = pAllocator->Alloc(sizeof(res::ResCameraData), 4);
-    res::ResCameraData* pCopy = nullptr;
-    if (pMemory != nullptr) {
+    res::ResCameraData* pCopy = NULL;
+    if (pMemory != NULL) {
         pCopy = new (pMemory) res::ResCameraData(*pResource);
     }
     pCopy->viewUpdater.m_Offset = 0;
     pCopy->projectionUpdater.m_Offset = 0;
 
-    void* pViewUpdater = nullptr;
+    void* pViewUpdater = NULL;
     switch (static_cast<u8>(pResource->viewType)) {
     case res::ResCameraData::VIEW_TYPE_AIM:
         pViewUpdater = CloneUpdaterResource<res::ResAimTargetViewUpdaterData>(pAllocator, pResource->viewUpdater.ToPtr());
@@ -115,7 +115,7 @@ u32 nw::gfx::Camera::StoreOriginal(os::IAllocator* pAllocator)
     }
     pCopy->viewUpdater.Set(pViewUpdater);
 
-    void* pProjectionUpdater = nullptr;
+    void* pProjectionUpdater = NULL;
     switch (static_cast<u8>(pResource->projectionType)) {
     case res::ResCameraData::PROJECTION_TYPE_PERSPECTIVE:
         pProjectionUpdater = CloneUpdaterResource<res::ResPerspectiveProjectionUpdaterData>(pAllocator, pResource->projectionUpdater.ToPtr());
@@ -140,22 +140,22 @@ u32 nw::gfx::Camera::StoreOriginal(os::IAllocator* pAllocator)
 u32 nw::gfx::Camera::CreateAnimGroup(os::IAllocator* pAllocator)
 {
     u32 result = RESULT_SUCCESS;
-    if (m_AnimBinding.Get() == nullptr) {
+    if (m_AnimBinding.Get() == NULL) {
         return result;
     }
 
     anim::res::ResAnimGroup resAnimGroup = GetResSceneObject().GetAnimGroup(0);
     void* pMemory = pAllocator->Alloc(sizeof(AnimGroup), 4);
-    AnimGroup* pAnimGroup = nullptr;
-    if (pMemory != nullptr) {
+    AnimGroup* pAnimGroup = NULL;
+    if (pMemory != NULL) {
         pAnimGroup = new (pMemory) AnimGroup(resAnimGroup, this, pAllocator);
         if (pAnimGroup->Initialize(true) & RESULT_FAILURE_MASK) {
             pAnimGroup->~AnimGroup();
             pAnimGroup->GetAllocator()->Free(pAnimGroup);
-            pAnimGroup = nullptr;
+            pAnimGroup = NULL;
         }
     }
-    if (pAnimGroup == nullptr) {
+    if (pAnimGroup == NULL) {
         result |= RESULT_FAILURE_MASK;
     }
     if (result & RESULT_FAILURE_MASK) {
@@ -179,7 +179,7 @@ u32 nw::gfx::Camera::CreateAnimGroup(os::IAllocator* pAllocator)
             pObject = const_cast<res::ResCameraProjectionUpdaterData*>(m_ProjectionUpdater->GetResource().ptr());
             break;
         default:
-            pObject = nullptr;
+            pObject = NULL;
             break;
         }
         m_pAnimGroup->m_Targets[i] = pObject;
@@ -188,9 +188,9 @@ u32 nw::gfx::Camera::CreateAnimGroup(os::IAllocator* pAllocator)
         } else {
             m_pAnimGroup->m_TargetValues[i] = static_cast<u8*>(pObject) + member.ptr()->valueOffset;
         }
-        m_pAnimGroup->m_TargetObjects[i] = nullptr;
+        m_pAnimGroup->m_TargetObjects[i] = NULL;
 
-        void* pOriginalValue = nullptr;
+        void* pOriginalValue = NULL;
         switch (member.GetMemberType()) {
         case anim::res::ResAnimGroupMemberData::MEMBER_TYPE_SCENE_NODE:
             if (member.GetField() == 0) {
@@ -224,14 +224,14 @@ void nw::gfx::Camera::SetUpwardVector(const nn::math::VEC3& upwardVector)
 void nw::gfx::Camera::DestroyResCamera(os::IAllocator* pAllocator, res::ResCamera resCamera)
 {
     res::ResCameraData* pResource = resCamera.ptr();
-    if (pResource == nullptr) {
+    if (pResource == NULL) {
         return;
     }
-    if (pResource->projectionUpdater.ToPtr() != nullptr) {
+    if (pResource->projectionUpdater.ToPtr() != NULL) {
         pAllocator->Free(pResource->projectionUpdater.ToPtr());
         pResource->projectionUpdater.m_Offset = 0;
     }
-    if (pResource->viewUpdater.ToPtr() != nullptr) {
+    if (pResource->viewUpdater.ToPtr() != NULL) {
         pAllocator->Free(pResource->viewUpdater.ToPtr());
         pResource->viewUpdater.m_Offset = 0;
     }
@@ -245,9 +245,9 @@ void nw::gfx::Camera::SetTargetPosition(const nn::math::VEC3& targetPosition)
         res::DynamicCastData<res::ResAimTargetViewUpdaterData>(m_ViewUpdater->GetResource().ptr(), res::ResAimTargetViewUpdaterData::TYPE));
     res::ResLookAtTargetViewUpdaterData* pLookAt = const_cast<res::ResLookAtTargetViewUpdaterData*>(
         res::DynamicCastData<res::ResLookAtTargetViewUpdaterData>(m_ViewUpdater->GetResource().ptr(), res::ResLookAtTargetViewUpdaterData::TYPE));
-    if (pAim != nullptr) {
+    if (pAim != NULL) {
         pAim->targetPosition = targetPosition;
-    } else if (pLookAt != nullptr) {
+    } else if (pLookAt != NULL) {
         pLookAt->targetPosition = targetPosition;
     }
 }
@@ -256,7 +256,7 @@ void nw::gfx::Camera::SetTargetPosition(const nn::math::VEC3& targetPosition)
 void nw::gfx::Camera::UpdateCameraMatrix()
 {
     const nn::math::VEC3 cameraPosition(m_WorldMatrix.m[0][3], m_WorldMatrix.m[1][3], m_WorldMatrix.m[2][3]);
-    if (m_pParent != nullptr) {
+    if (m_pParent != NULL) {
         m_ViewUpdater->Update(&m_ViewMatrix, m_pParent->TrackbackWorldMatrix(), cameraPosition);
     } else {
         m_ViewUpdater->Update(&m_ViewMatrix, nn::math::MTX34::Identity(), cameraPosition);
@@ -347,7 +347,7 @@ nw::gfx::Camera* nw::gfx::Camera::Create(SceneNode* pParent, res::ResSceneObject
     const res::ResCameraData* pResource = res::DynamicCastData<res::ResCameraData>(resObject.ptr(), res::ResCameraData::TYPE);
     void* pMemory = pAllocator->Alloc(sizeof(Camera), 4);
 
-    CameraViewUpdater* pViewUpdater = nullptr;
+    CameraViewUpdater* pViewUpdater = NULL;
     switch (static_cast<u8>(pResource->viewType)) {
     case res::ResCameraData::VIEW_TYPE_AIM:
         pViewUpdater = AimTargetViewUpdater::Create(pAllocator, res::ResAimTargetViewUpdater(pResource->viewUpdater.ToPtr()));
@@ -363,7 +363,7 @@ nw::gfx::Camera* nw::gfx::Camera::Create(SceneNode* pParent, res::ResSceneObject
     }
     GfxPtr<CameraViewUpdater> viewUpdater(pViewUpdater);
 
-    CameraProjectionUpdater* pProjectionUpdater = nullptr;
+    CameraProjectionUpdater* pProjectionUpdater = NULL;
     switch (static_cast<u8>(pResource->projectionType)) {
     case res::ResCameraData::PROJECTION_TYPE_PERSPECTIVE:
         pProjectionUpdater = PerspectiveProjectionUpdater::Create(
@@ -380,13 +380,13 @@ nw::gfx::Camera* nw::gfx::Camera::Create(SceneNode* pParent, res::ResSceneObject
     }
     GfxPtr<CameraProjectionUpdater> projectionUpdater(pProjectionUpdater);
 
-    Camera* pCamera = nullptr;
-    if (pMemory != nullptr) {
+    Camera* pCamera = NULL;
+    if (pMemory != NULL) {
         pCamera = new (pMemory)
             Camera(pAllocator, res::ResTransformNode(pResource), description, viewUpdater, projectionUpdater, pResource->wScale, false);
     }
     pCamera->Initialize(pAllocator);
-    if (pParent != nullptr) {
+    if (pParent != NULL) {
         pParent->AttachChild(pCamera);
     }
     return pCamera;
@@ -399,7 +399,7 @@ nw::gfx::Camera::Camera(os::IAllocator* pAllocator, res::ResTransformNode resNod
     : TransformNode(pAllocator, resNode, description), m_ViewMatrix(nn::math::MTX34::Identity()),
       m_InverseViewMatrix(nn::math::MTX34::Identity()), m_ProjectionMatrix(nn::math::MTX44::Identity()),
       m_InverseProjectionMatrix(nn::math::MTX44::Identity()), m_TextureProjectionMatrix(nn::math::MTX34::Identity()),
-      m_ViewUpdater(viewUpdater), m_ProjectionUpdater(projectionUpdater), m_pAnimGroup(nullptr), m_pOriginalResource(nullptr),
+      m_ViewUpdater(viewUpdater), m_ProjectionUpdater(projectionUpdater), m_pAnimGroup(NULL), m_pOriginalResource(NULL),
       m_WScale(wScale), m_IsDynamic(isDynamic)
 {
 }
@@ -409,15 +409,15 @@ nw::gfx::Camera::Camera(os::IAllocator* pAllocator, res::ResTransformNode resNod
 nw::gfx::Camera::~Camera()
 {
     const res::ResCameraData* pResource = res::DynamicCastData<res::ResCameraData>(GetResSceneObject().ptr(), res::ResCameraData::TYPE);
-    if (m_IsDynamic && pResource != nullptr) {
+    if (m_IsDynamic && pResource != NULL) {
         GetAllocator()->Free(const_cast<res::ResCameraData*>(pResource));
     }
     DestroyResCamera(GetAllocator(), res::ResCamera(m_pOriginalResource));
-    m_pOriginalResource = nullptr;
-    if (m_pAnimGroup != nullptr) {
+    m_pOriginalResource = NULL;
+    if (m_pAnimGroup != NULL) {
         m_pAnimGroup->~AnimGroup();
         m_pAnimGroup->GetAllocator()->Free(m_pAnimGroup);
-        m_pAnimGroup = nullptr;
+        m_pAnimGroup = NULL;
     }
 }
 

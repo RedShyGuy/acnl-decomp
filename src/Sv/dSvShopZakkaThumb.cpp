@@ -3,7 +3,7 @@
 
 #include "Sv/dSvTown.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Other/dRegion.h"
 #include "event/event_Api.h"
@@ -20,7 +20,7 @@
 
 namespace {
 // (inline) the places that are not empty are removed from the set
-DECOMP_ALWAYS_INLINE void RemoveShopItems(SvShopZakka* shop, SvFgNameSet* set)
+inline void RemoveShopItems(SvShopZakka* shop, SvFgNameSet* set)
 {
     for (s32 i = 0; i < 24; i++) {
         SvFgName* item = &shop->nooklingsItems[i];
@@ -32,7 +32,7 @@ DECOMP_ALWAYS_INLINE void RemoveShopItems(SvShopZakka* shop, SvFgNameSet* set)
 
 // (inline) a seasonal floor item in the place 6 or a wallpaper in the place 4 (when a group of the places 4 or 6 is sold
 // at the level)
-DECOMP_ALWAYS_INLINE void SetSeasonalItem(SvShopZakka* shop, SvFgName::Name item6, SvFgName::Name item4)
+inline void SetSeasonalItem(SvShopZakka* shop, SvFgName::Name item6, SvFgName::Name item4)
 {
     if (!shop->GetNumItems<2>() && !shop->GetNumItems<3>()) {
         return;
@@ -45,7 +45,7 @@ DECOMP_ALWAYS_INLINE void SetSeasonalItem(SvShopZakka* shop, SvFgName::Name item
 }
 
 // (inline) two places are swapped
-DECOMP_ALWAYS_INLINE void SwapItems(SvFgName* a, SvFgName* b)
+inline void SwapItems(SvFgName* a, SvFgName* b)
 {
     const SvFgName item(*a);
     *a = *b;
@@ -327,7 +327,7 @@ void SvShopZakka::Clear()
 
 namespace {
 // 0x0010BEB4 (Thumb) (name is ours)
-DECOMP_EMIT_COPY bool NoticeRenewal::Write(SvBulletinBoardMessage* message, const char* file, s32 label,
+bool NoticeRenewal::Write(SvBulletinBoardMessage* message, const char* file, s32 label,
                                            const nn::fnd::DateTimeParameters* date, const script::IWord* name,
                                            const script::IWord* town)
 {
@@ -346,13 +346,13 @@ DECOMP_EMIT_COPY bool NoticeRenewal::Write(SvBulletinBoardMessage* message, cons
 
 // 0x0010BF30 (Thumb) (deleting dtor)
 // 0x0010BF3C (Thumb) slot 0x00
-DECOMP_EMIT_COPY NoticeEyecatcher::~NoticeEyecatcher()
+NoticeEyecatcher::~NoticeEyecatcher()
 {
     // (only the base is destroyed)
 }
 
 // 0x0010BF44 (Thumb) (name is ours)
-DECOMP_EMIT_COPY bool NoticeTimeService::Write(SvBulletinBoardMessage* message, const char* file, s32 label,
+bool NoticeTimeService::Write(SvBulletinBoardMessage* message, const char* file, s32 label,
                                                const nn::fnd::DateTimeParameters* date, const script::IWord* name,
                                                const script::IWord* town)
 {

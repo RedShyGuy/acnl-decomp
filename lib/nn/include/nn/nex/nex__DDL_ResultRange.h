@@ -14,11 +14,11 @@ class _DDL_ResultRange : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_ResultRange() : m_StructureVersion(0) {}
-    virtual ~_DDL_ResultRange(); // 0x00384100 slot 0x00
-    // 0x003840FC slot 0x04 (deleting dtor)
+    // 0x003840FC (deleting dtor)
+    virtual ~_DDL_ResultRange() {} // 0x00384100 slot 0x00
     _DDL_ResultRange& operator=(const _DDL_ResultRange& other); // 0x00384104
 
-    static DECOMP_NOINLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_ResultRange& data); // 0x00384024
+    static void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_ResultRange& data); // 0x00384024
     // (inline)
     static void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_ResultRange* pData)
     {

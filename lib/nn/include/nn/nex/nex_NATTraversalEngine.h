@@ -29,18 +29,6 @@ public:
 } // namespace nex
 } // namespace nn
 
-namespace __rw {
-// (the original calls erase(first, last) of the probe requests out of line; defined in
-// nex_NATTraversalEngine.cpp)
-template <>
-DECOMP_NOINLINE __rb_tree<unsigned int, std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> >,
-                          __select1st<std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> >, unsigned int>, std::less<unsigned int>,
-                          nn::nex::MemAllocator<std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> > > >::iterator
-__rb_tree<unsigned int, std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> >,
-          __select1st<std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> >, unsigned int>, std::less<unsigned int>,
-          nn::nex::MemAllocator<std::pair<const unsigned int, std::pair<nn::nex::Time, nn::nex::StationURL> > > >::erase(iterator first, iterator last);
-} // namespace __rw
-
 namespace nn {
 namespace nex {
 // The NAT traversal between the stations: probes (a ByteStream of the type, the RVCID of the

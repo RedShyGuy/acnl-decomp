@@ -18,8 +18,3 @@ ASSERT_SIZE(DataStorePersistenceInfo, 0x18);
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// (out of line)
-template <>
-DECOMP_NOINLINE void vector<nn::nex::DataStorePersistenceInfo, nn::nex::MemAllocator<nn::nex::DataStorePersistenceInfo> >::_C_insert_aux(nn::nex::DataStorePersistenceInfo* pos, const nn::nex::DataStorePersistenceInfo& value);
-} // namespace std

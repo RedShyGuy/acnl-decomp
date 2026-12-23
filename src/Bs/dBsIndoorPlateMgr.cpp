@@ -36,7 +36,7 @@ const u16 SIGN_FACING_ANGLE = 0x2000;
 const u8 MUSEUM_SHOP_STATE_OPEN = 1;
 
 // a sign actor at a position, turned around y
-DECOMP_ALWAYS_INLINE AcSimpleTalkBase* CreateSign(ProcName proc, BsIndoorPlateMgr* parent, const nn::math::VEC3_& at,
+inline AcSimpleTalkBase* CreateSign(ProcName proc, BsIndoorPlateMgr* parent, const nn::math::VEC3_& at,
                                            math::Angle16 rotationY, f32 range, f32 rangeSquare)
 {
     nn::math::VEC3 position;
@@ -59,7 +59,7 @@ DECOMP_ALWAYS_INLINE AcSimpleTalkBase* CreateSign(ProcName proc, BsIndoorPlateMg
 }
 
 // the rooms with a floor guide (T.I.Y. and the T&T Emporium; their locators are in the room model)
-DECOMP_ALWAYS_INLINE bool IsStoreRoom(stage::Name stage)
+inline bool IsStoreRoom(stage::Name stage)
 {
     return stage == stage::NAME_DEPARTMENT_STORE_1F || stage == stage::NAME_DEPARTMENT_STORE_2F ||
            stage == stage::NAME_HOME_CENTER;

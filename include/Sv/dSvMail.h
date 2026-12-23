@@ -8,7 +8,7 @@
 #include "Sv/dSvCommon.h"
 #include "Sv/dSvFgName.h"
 #include "Sv/dSvPersonalId.h"
-#include <cstring>
+#include <string.h>
 
 // a person of a letter (the type and the names are ours): the id and its kind (1 a player, 2 and 6 see the functions of
 // the letter; the constructor clears both)

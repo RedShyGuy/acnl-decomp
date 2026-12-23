@@ -3,7 +3,7 @@
 #include "decomp.h"
 
 class NpcNetShareInfo;
-enum TourName : s32;
+enum TourName;
 
 // The functions of the game that BsTelop calls (not decompiled yet; names after the addresses).
 

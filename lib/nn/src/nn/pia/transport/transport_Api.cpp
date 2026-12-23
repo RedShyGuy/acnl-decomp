@@ -1,4 +1,5 @@
 #include "nn/pia/transport/transport_Api.h"
+#include "nn/dbg/dbg_ApiUsage.h"
 #include "nn/pia/common/common_HeapManager.h"
 #include "nn/pia/common/common_Result.h"
 #include "nn/pia/transport/transport_Transport.h"
@@ -32,6 +33,7 @@ nn::Result BeginSetup()
 // 0x0044D378 | fefates:bytes [tier B]
 nn::Result Initialize()
 {
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_PIA_TRANSPORT);
     if (s_IsInitialized) {
         return common::RESULT_ALREADY_INITIALIZED;
     }

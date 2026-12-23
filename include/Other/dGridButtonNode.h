@@ -35,7 +35,7 @@ public:
     // (inline in BsMenuEdit)
     GridButtonNode() { m_Unknown0xDE = false; m_pLayout = &m_SwitchLayout; }
     // 0x0026BB6C (deleting dtor)
-    ~GridButtonNode() override; // 0x0026BBD0 slot 0x00
+    ~GridButtonNode(); // 0x0026BBD0 slot 0x00
 
     // the layout and the animations; the grid starts off
     void Setup(const SetupArg& arg); // 0x0026B95C

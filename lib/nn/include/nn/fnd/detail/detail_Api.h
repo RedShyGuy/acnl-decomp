@@ -71,25 +71,25 @@ struct ExpHeapImpl
 ASSERT_SIZE(ExpHeapImpl, 0x3C);
 
 ExpHeapImpl* CreateHeap(nn::fnd::detail::ExpHeapImpl* heap, void* startAddress, unsigned size, unsigned short option); // 0x001245F8 | nintendogs:bytes [tier A]
-DECOMP_NOINLINE void NNSi_FndInitHeapHead(nn::fnd::detail::ExpHeapImpl* heap, unsigned signature, void* heapStart, void* heapEnd, unsigned short option); // 0x00129FD0 | nintendogs:bytes [tier A]
+void NNSi_FndInitHeapHead(nn::fnd::detail::ExpHeapImpl* heap, unsigned signature, void* heapStart, void* heapEnd, unsigned short option); // 0x00129FD0 | nintendogs:bytes [tier A]
 // alignment > 0: from the start of the heap, < 0: from the end
 void* AllocFromHeap(nn::fnd::detail::ExpHeapImpl* heap, unsigned size, int alignment); // 0x00130CBC | nintendogs:bytes [tier A]
-DECOMP_NOINLINE void AppendListObject(nn::fnd::detail::NNSFndList* list, void* object); // 0x00130E04 | nintendogs:bytes [tier A]
+void AppendListObject(nn::fnd::detail::NNSFndList* list, void* object); // 0x00130E04 | nintendogs:bytes [tier A]
 // the Set functions return the old value
 u16 SetGroupIDForHeap(nn::fnd::detail::ExpHeapImpl* heap, unsigned short groupId); // 0x00130E6C | nintendogs:callgraph [tier A]
 u16 SetAllocModeForHeap(nn::fnd::detail::ExpHeapImpl* heap, unsigned short mode); // 0x00130E7C | nintendogs:bytes [tier A]
 bool UseMarginOfAlignmentForHeap(nn::fnd::detail::ExpHeapImpl* heap, bool reuse); // 0x00130E9C | nintendogs:callgraph [tier A]
-DECOMP_NOINLINE void InitList(nn::fnd::detail::NNSFndList* list, unsigned short offset); // 0x00130EAC | nintendogs:bytes [tier A]
-DECOMP_NOINLINE void* AllocUsedBlockFromFreeBlock(nn::fnd::detail::NNSiFndExpHeapHead* expHeapHead, nn::fnd::detail::NNSiFndExpHeapMBlockHead* freeBlock, void* memory,
+void InitList(nn::fnd::detail::NNSFndList* list, unsigned short offset); // 0x00130EAC | nintendogs:bytes [tier A]
+void* AllocUsedBlockFromFreeBlock(nn::fnd::detail::NNSiFndExpHeapHead* expHeapHead, nn::fnd::detail::NNSiFndExpHeapMBlockHead* freeBlock, void* memory,
                                   unsigned int size, unsigned short direction); // 0x00136A44 | fefates:bytes [tier B]
 // the innermost heap of the list (recursively its children) that contains memory, 0 for none
-DECOMP_NOINLINE ExpHeapImpl* FindContainHeap(nn::fnd::detail::NNSFndList* list, const void* memory); // 0x0013B454 | fefates:bytes [tier B]
+ExpHeapImpl* FindContainHeap(nn::fnd::detail::NNSFndList* list, const void* memory); // 0x0013B454 | fefates:bytes [tier B]
 // the object after object (the first one for 0)
-DECOMP_NOINLINE void* GetNextListObject(const nn::fnd::detail::NNSFndList* list, const void* object); // 0x0013B4AC | nintendogs:bytes [tier A]
+void* GetNextListObject(const nn::fnd::detail::NNSFndList* list, const void* object); // 0x0013B4AC | nintendogs:bytes [tier A]
 void FreeToHeap(nn::fnd::detail::ExpHeapImpl* heap, void* memory); // 0x0013ECA4 | nintendogs:bytes-fuzzy [tier A]
 void DestroyHeap(nn::fnd::detail::ExpHeapImpl* heap); // 0x0013EDE0 | nintendogs:callgraph [tier A]
-DECOMP_NOINLINE void NNSi_FndFinalizeHeap(nn::fnd::detail::ExpHeapImpl* heap); // 0x0013EDE4 | nintendogs:bytes [tier A]
-DECOMP_NOINLINE void RemoveListObject(nn::fnd::detail::NNSFndList* list, void* object); // 0x00140A28 | nintendogs:bytes [tier A]
+void NNSi_FndFinalizeHeap(nn::fnd::detail::ExpHeapImpl* heap); // 0x0013EDE4 | nintendogs:bytes [tier A]
+void RemoveListObject(nn::fnd::detail::NNSFndList* list, void* object); // 0x00140A28 | nintendogs:bytes [tier A]
 } // namespace detail
 } // namespace fnd
 } // namespace nn

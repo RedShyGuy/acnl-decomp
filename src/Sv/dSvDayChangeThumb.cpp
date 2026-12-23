@@ -1,6 +1,6 @@
 #include "Sv/dSvDayChange.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Ac/dAcNpcNml_TalkRcptExtern.h"
 #include "Bs/dBsGrowUp.h"
@@ -155,7 +155,7 @@ inline bool IsDailyTownFlag(u32 id)
 } // namespace
 
 // 0x00103E34 (name is ours)
-DECOMP_NOINLINE void Func103E34(bool isWhilePlaying, s32 days, const nn::fnd::DateTimeParameters* today,
+void Func103E34(bool isWhilePlaying, s32 days, const nn::fnd::DateTimeParameters* today,
                 const nn::fnd::DateTimeParameters* last, bool isFirst)
 {
     GetGardenData()->townData.lostAndFound.ClearCommonAll();
@@ -214,7 +214,7 @@ DECOMP_NOINLINE void Func103E34(bool isWhilePlaying, s32 days, const nn::fnd::Da
 
 namespace {
 // (inlined in Func103A18) whether the item function is true for any unit of the town
-DECOMP_ALWAYS_INLINE bool IsAnyTownItem(bool (*func)(SvFgName*, void*, SvFgBlock*, s32, s32))
+inline bool IsAnyTownItem(bool (*func)(SvFgName*, void*, SvFgBlock*, s32, s32))
 {
     SvTownMap* map = &GetGardenData()->townData.townMap;
     for (s32 blockZ = 0; blockZ < 4; blockZ++) {
@@ -238,7 +238,7 @@ DECOMP_ALWAYS_INLINE bool IsAnyTownItem(bool (*func)(SvFgName*, void*, SvFgBlock
 } // namespace
 
 // 0x00103A18 (name is ours)
-DECOMP_NOINLINE void Func103A18(bool isWhilePlaying, s32 days, const nn::fnd::DateTimeParameters* today,
+void Func103A18(bool isWhilePlaying, s32 days, const nn::fnd::DateTimeParameters* today,
                 const nn::fnd::DateTimeParameters* last)
 {
     if (BsGrowUp::s_Unknown953BAC != 0) {

@@ -14,11 +14,11 @@ class _DDL_DataStoreNotificationV1 : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_DataStoreNotificationV1() : m_StructureVersion(0) {}
-    virtual ~_DDL_DataStoreNotificationV1(); // 0x003BF760 slot 0x00
-    // 0x003BF75C slot 0x04 (deleting dtor)
+    // 0x003BF75C (deleting dtor)
+    virtual ~_DDL_DataStoreNotificationV1() {} // 0x003BF760 slot 0x00
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreNotificationV1& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreNotificationV1& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
@@ -32,7 +32,7 @@ public:
         }
     }
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreNotificationV1* pData)
+    static inline void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreNotificationV1* pData)
     {
         pData->m_StructureVersion = 0;
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;

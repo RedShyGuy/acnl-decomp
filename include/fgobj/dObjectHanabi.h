@@ -14,7 +14,7 @@ class ObjectHanabi : public ::fgobj::ObjectThrow
 {
 public:
     // m_State
-    enum State : u8
+    enum State
     {
         STATE_THROW = 0,
         STATE_WAIT = 1,
@@ -24,8 +24,8 @@ public:
     virtual ~ObjectHanabi(); // 0x00595284 slot 0x00
     // 0x00595240 (deleting dtor)
     // kills the effect, ends the place request of the unit while it holds it, then ObjectBase::Finalize
-    void Finalize() override; // 0x00595010 slot 0x14
-    s32 Execute() override; // 0x00595068 slot 0x20
+    void Finalize(); // 0x00595010 slot 0x14
+    s32 Execute(); // 0x00595068 slot 0x20
 
     SeadParticleHandle m_Effect;    // 0x148
     u8 m_State;                     // 0x160 State

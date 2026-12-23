@@ -26,7 +26,7 @@ public:
     void Reset(); // 0x006218A4
     void Process(); // 0x006208E4
     void RemovePlayer(PlayerNo player); // 0x00621138
-    DECOMP_NOINLINE void StartEntry(); // 0x006218F0 | libgarden
+    void StartEntry(); // 0x006218F0 | libgarden
     void SetPlayerFlag(PlayerNo player, bool isSet); // 0x00621150
     // whether all the others that take part have the flag
     bool IsPlayerFlagSet() const; // 0x0075F298

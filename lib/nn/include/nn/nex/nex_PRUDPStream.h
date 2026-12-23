@@ -4,7 +4,10 @@
 #include "nn/nex/nex_ConnectionOrientedStream.h"
 #include "nn/nex/nex_CriticalSection.h"
 #include "nn/nex/nex_LogicalClockTmpl.h"
+#include "nn/nex/nex_Network.h"
 #include "nn/nex/nex_PRUDPEndPointMap.h"
+#include "nn/nex/nex_RootTransport.h"
+#include "nn/nex/nex_Scheduler.h"
 #include "nn/nex/nex_TimeoutManager.h"
 #include "nn/nex/nex_TransportSignatureGenerator.h"
 #include "nn/nex/nex_qList.h"
@@ -20,9 +23,6 @@ class PRUDPEndPoint;
 class PRUDPMessageInterface;
 
 class EndPoint;
-template <>
-DECOMP_NOINLINE qMultiMap<u32, EndPoint*>::qMultiMap();
-
 // The PRUDP stream: its end points by address and virtual port (and by principal / connection
 // id), the timeouts of their packets, the signatures of the messages. The names of the members
 // and of the functions without a reference name are ours.
@@ -52,7 +52,12 @@ public:
     virtual nn::nex::EndPoint* FindEndPointByPrincipalID(unsigned principalId); // 0x003595C8 slot 0x30
     virtual u32 GetNumberOfConnectionIDs(); // 0x00359678 slot 0x34
     virtual nn::nex::EndPoint* FindEndPointByConnectionID(unsigned connectionId); // 0x00359518 slot 0x38
-    virtual nn::nex::qVector<u32> GetConnectionIDs(); // 0x0072A298 slot 0x3C
+    // 0x0072A298 slot 0x3C
+    virtual nn::nex::qVector<u32> GetConnectionIDs()
+    {
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        return m_ConnectionIdList;
+    }
     virtual void CloseEndPoint(nn::nex::EndPoint* pEndPoint); // 0x00358BD4 slot 0x40
     virtual void Lock(); // 0x00359488 slot 0x44
     virtual void Unlock(); // 0x003596B0 slot 0x48
@@ -110,14 +115,3 @@ ASSERT_SIZE(PRUDPStream, 0x120);
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// (out of line in the original; nex_PRUDPStream.cpp)
-template <>
-DECOMP_NOINLINE multimap<u32, nn::nex::EndPoint*>::iterator multimap<u32, nn::nex::EndPoint*>::insert(const value_type& value);
-} // namespace std
-
-namespace std {
-// (the original calls it out of line; defined in nex_PRUDPStream.cpp)
-template <>
-DECOMP_NOINLINE list<nn::nex::PRUDPEndPoint*, nn::nex::MemAllocator<nn::nex::PRUDPEndPoint*> >::~list();
-} // namespace std

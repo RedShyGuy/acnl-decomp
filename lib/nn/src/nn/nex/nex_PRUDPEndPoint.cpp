@@ -22,8 +22,10 @@
 #include "nn/nex/nex_StreamSettings.h"
 #include "nn/nex/nex_Timeout.h"
 #include "nn/nex/nex_TransportAdapter.h"
+#include "nn/nex/nex_ResultCodes.h"
+#include "nn/nex/nex_SourceFile.h"
 
-#include <cstring>
+#include <string.h>
 #include <new>
 
 namespace nn {
@@ -40,57 +42,39 @@ u32 g_PRUDPSupportedFunctions = 1;
 // the timeout of the retransmissions instead of the RTO and the settings (name is ours)
 // 0x0096CA34 (name is ours)
 u32 (*g_pRetransmissionTimeoutFunction)(u32 rto, u16 retransmissionCount);
+// duplicate unreliable data packets are not dispatched (name is ours)
+// 0x0096C92A (name is ours)
+bool g_IgnoresDuplicates = false;
+// the connected end points of the main stream are not disconnected by a silent peer (name is ours)
+// 0x0096C933 (name is ours)
+s8 g_KeepsSilentConnections = 0;
 // the time of a synchronous connection or disconnection while the core terminates (name is ours)
 // 0x0096C9C0 (name is ours)
 s32 g_TerminationTimeout = 2000;
-// the connected end points of the main stream are not disconnected by a silent peer (name is ours)
-// 0x0096C933 (name is ours)
-s8 g_KeepsSilentConnections;
-// duplicate unreliable data packets are not dispatched (name is ours)
-// 0x0096C92A (name is ours)
-bool g_IgnoresDuplicates;
 // the extra header room of the packets with the setting 0x2C of the transport (defined in another
 // source file, see nex_PacketEncDec.cpp)
 extern const u32 g_Unknown0x899864;
 // the PRUDP end points of the main stream are not failed by a full window (name is ours)
 // 0x0096C929 (name is ours)
-u8 g_Unknown0x96C929;
+u8 g_Unknown0x96C929 = 0;
 // an object of unknown class: a full window fails the connection only if its slot 0x30 knows the
 // node id of the peer; with it, the NAT properties are 3 (name is ours)
 // 0x0096CA28 (name is ours)
-void* g_pUnknown0x96CA28;
+void* g_pUnknown0x96CA28 = NULL;
 
 namespace {
-// the results (the names are ours)
-const int RESULT_NOT_CONNECTED = static_cast<int>(0x80050002);
-const int RESULT_CONNECTION_ABORTED = static_cast<int>(0x80050007);
-const int RESULT_DISCONNECTION_FAILED = static_cast<int>(0x80050008);
-const int RESULT_INVALID_ARGUMENT = static_cast<int>(0x8001000A);
-const int RESULT_NO_MEMORY = static_cast<int>(0x8005001F);
-const int RESULT_WINDOW_FULL = static_cast<int>(0x8005000D);
 // the flag of _Send for a reliable packet (the others are 2: 0x100, 4: 0x800, 8: m_Unknown0x130,
 // 0x10: 0x200, 0x20: 0x400)
 const u32 SEND_FLAG_RELIABLE = 1;
-// the file of the end point (for the spin tests)
-const wchar_t* const FILE_NAME = L"D:/home/jenkins/workspace/Manual-Pack/5129d543/OnlineCore/src/Transport/PRUDP/PRUDPEndPoint.cpp";
 // the time of a synchronous connection without a timeout
 const u32 DEFAULT_CONNECTION_TIMEOUT = 10000000;
 // the retransmission interval of the disconnection
 const u32 DISCONNECTION_INTERVAL = 500;
-// the sleep time of the spin tests
-const u32 SPIN_SLEEP_TIME = 50;
-
-// the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
-}
 
 // the size of the payload of a packet
 inline u16 GetPayloadSize(const Packet* pPacket)
 {
-    return pPacket->m_pPayload != nullptr ? static_cast<u16>(pPacket->m_pPayload->m_ContentSize) : 0;
+    return pPacket->m_pPayload != NULL ? static_cast<u16>(pPacket->m_pPayload->m_ContentSize) : 0;
 }
 
 // the address of the URL
@@ -125,14 +109,14 @@ inline bool CreateAckBuffer(Buffer*& pBuffer, bool usePool)
 {
     if (usePool) {
         void* pMemory = PacketBufferManager::AllocateObject(sizeof(PacketBuffer), false);
-        if (pMemory == nullptr) {
+        if (pMemory == NULL) {
             return false;
         }
         pBuffer = ::new (pMemory) PacketBuffer(ACK_BUFFER_SIZE);
-        if (pBuffer == nullptr) {
+        if (pBuffer == NULL) {
             return false;
         }
-        if (pBuffer->m_pData == nullptr) {
+        if (pBuffer->m_pData == NULL) {
             delete pBuffer;
             return false;
         }
@@ -148,14 +132,14 @@ inline bool CreateOldAckStream(ByteStream*& pStream, bool usePool)
 {
     if (usePool) {
         void* pMemory = PacketBufferManager::AllocateObject(sizeof(PacketBuffer), false);
-        if (pMemory == nullptr) {
+        if (pMemory == NULL) {
             return false;
         }
         PacketBuffer* pBuffer = ::new (pMemory) PacketBuffer(OLD_ACK_BUFFER_SIZE);
-        if (pBuffer == nullptr) {
+        if (pBuffer == NULL) {
             return false;
         }
-        if (pBuffer->m_pData == nullptr) {
+        if (pBuffer->m_pData == NULL) {
             delete pBuffer;
             return false;
         }
@@ -269,7 +253,7 @@ nn::nex::PRUDPEndPoint::PRUDPEndPoint(nn::nex::PRUDPStream* pStream, const nn::n
     m_PeerUnreliableSequenceId.m_Value = 0;
     m_PeerStreamSequenceId.m_Value = 0;
     m_pStreamSequenceId = pStreamSequenceId;
-    m_pPingPacket = nullptr;
+    m_pPingPacket = NULL;
     m_FaultEvent = 0;
     m_MessageVersion = messageVersion;
     m_SupportedFunctions = 0;
@@ -280,11 +264,11 @@ nn::nex::PRUDPEndPoint::PRUDPEndPoint(nn::nex::PRUDPStream* pStream, const nn::n
         m_SupportedFunctions = (m_SupportedFunctions & 0xFF) | (((m_SupportedFunctions >> 8) & ~1) << 8);
     }
     m_MaxSubstreamId = Stream::GetSettings(static_cast<Stream::Type>(m_pStream->m_Type))->m_Unknown0x98;
-    m_pSynPacket = new PacketOut(this, static_cast<PacketType>(Packet::TYPE_SYN), FLAG_NEED_ACK, nullptr, 0);
+    m_pSynPacket = new PacketOut(this, static_cast<PacketType>(Packet::TYPE_SYN), FLAG_NEED_ACK, NULL, 0);
     m_pSynPacket->m_MessageVersion = messageVersion;
     m_pSynPacket->m_Unknown0x8C = m_SupportedFunctions;
     m_pSynPacket->m_Unknown0x67 = static_cast<u8>(m_MaxSubstreamId);
-    m_Fragments[0] = nullptr;
+    m_Fragments[0] = NULL;
     m_FragmentIds[0] = 1;
     if (g_NextSessionId.Get() == 0) {
         g_NextSessionId.Get() = static_cast<u8>(SystemClock::GetTime().m_Value + Platform::GetRandomNumber(255));
@@ -303,7 +287,7 @@ nn::nex::PRUDPEndPoint::PRUDPEndPoint(nn::nex::PRUDPStream* pStream, const nn::n
     m_MaxSilenceTime = m_pStream->GetThisSettings()->m_MaxSilenceTime;
     m_KeepAliveTimeout = m_pStream->GetThisSettings()->m_KeepAliveTimeout;
     m_pMessageInterface = &Network::GetInstance()->m_MessageSelector;
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     m_Statistics.Reset();
 }
 
@@ -312,35 +296,35 @@ nn::nex::PRUDPEndPoint::PRUDPEndPoint(nn::nex::PRUDPStream* pStream, const nn::n
 nn::nex::PRUDPEndPoint::~PRUDPEndPoint()
 {
     StopPing();
-    if (m_pSynPacket != nullptr) {
+    if (m_pSynPacket != NULL) {
         GetStream()->m_TimeoutManager.UnschedulePacketTimeout(m_pSynPacket);
         m_pSynPacket->ReleaseRef();
-        m_pSynPacket = nullptr;
+        m_pSynPacket = NULL;
     }
-    for (SlidingWindow** ppWindow = m_SlidingWindows.m_pBegin; ppWindow != m_SlidingWindows.m_pEnd; ppWindow++) {
+    for (SlidingWindow** ppWindow = m_SlidingWindows.begin(); ppWindow != m_SlidingWindows.end(); ppWindow++) {
         SlidingWindow* pWindow = *ppWindow;
         {
-            ScopedCS lock(GetSchedulerLock());
+            ScopedCS lock(Scheduler::GetInstance()->m_Lock);
             SlidingWindow::PacketMap::iterator it = pWindow->m_Packets.begin();
-            PacketOut* pPacket = it != pWindow->m_Packets.end() ? it->second : nullptr;
-            while (pPacket != nullptr) {
+            PacketOut* pPacket = it != pWindow->m_Packets.end() ? it->second : NULL;
+            while (pPacket != NULL) {
                 GetStream()->m_TimeoutManager.UnschedulePacketTimeout(pPacket);
                 ++it;
-                pPacket = it != pWindow->m_Packets.end() ? it->second : nullptr;
+                pPacket = it != pWindow->m_Packets.end() ? it->second : NULL;
             }
         }
         (*ppWindow)->Purge();
-        if (*ppWindow != nullptr) {
+        if (*ppWindow != NULL) {
             delete *ppWindow;
         }
     }
-    for (PacketDispatchQueue** ppQueue = m_DispatchQueues.m_pBegin; ppQueue != m_DispatchQueues.m_pEnd; ppQueue++) {
-        if (*ppQueue != nullptr) {
+    for (PacketDispatchQueue** ppQueue = m_DispatchQueues.begin(); ppQueue != m_DispatchQueues.end(); ppQueue++) {
+        if (*ppQueue != NULL) {
             delete *ppQueue;
         }
     }
-    for (Buffer** ppFragment = m_Fragments.m_pBegin; ppFragment != m_Fragments.m_pEnd; ppFragment++) {
-        if (*ppFragment != nullptr) {
+    for (Buffer** ppFragment = m_Fragments.begin(); ppFragment != m_Fragments.end(); ppFragment++) {
+        if (*ppFragment != NULL) {
             (*ppFragment)->ReleaseRef();
         }
     }
@@ -349,21 +333,21 @@ nn::nex::PRUDPEndPoint::~PRUDPEndPoint()
 // 0x003636AC slot 0x08
 void nn::nex::PRUDPEndPoint::ResetStatistics()
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     m_Statistics.Reset();
 }
 
 // 0x0072A65C slot 0x0C
 bool nn::nex::PRUDPEndPoint::GetStatistics(void* pStatistics)
 {
-    if (pStatistics == nullptr) {
+    if (pStatistics == NULL) {
         return false;
     }
     PRUDPEndPointStatistics* pOut = static_cast<PRUDPEndPointStatistics*>(pStatistics);
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     // (all but the first words)
     memcpy(&pOut->m_ResetTime, &m_Statistics.m_ResetTime, offsetof(PRUDPEndPointStatistics, m_LastPongSequenceId) + 4 - offsetof(PRUDPEndPointStatistics, m_ResetTime));
-    pOut->m_StreamId = static_cast<u8>(m_URL.GetParamValue(L"sid", 0));
+    pOut->m_StreamId = static_cast<u8>(m_URL.GetParamValue(StationURL::KEY_STREAM_ID, 0));
     pOut->m_ConnectionId = m_ConnectionId;
     pOut->m_SessionId = m_SessionId;
     pOut->m_PeerSessionId = m_PeerSessionId;
@@ -371,27 +355,6 @@ bool nn::nex::PRUDPEndPoint::GetStatistics(void* pStatistics)
     pOut->m_RTO = GetRTO();
     pOut->m_FaultReason = m_FaultReason;
     return true;
-}
-
-// 0x0072A8E0 slot 0x10
-u32 nn::nex::PRUDPEndPoint::GetPendingReliablePacketCount()
-{
-    return m_SlidingWindows[0]->m_Packets.size();
-}
-
-// 0x0072A8F0 slot 0x14
-void nn::nex::PRUDPEndPoint::GetPendingReliablePacketCounts(nn::nex::qVector<u32>* pCounts)
-{
-    pCounts->m_pEnd = pCounts->m_pBegin;
-    for (int i = 0; i < m_MaxSubstreamId + 1; i++) {
-        pCounts->push_back(m_SlidingWindows[i]->m_Packets.size());
-    }
-}
-
-// 0x0072A8B0 slot 0x18
-u16 nn::nex::PRUDPEndPoint::GetMaxSubstreamId()
-{
-    return static_cast<u8>(m_MaxSubstreamId);
 }
 
 // 0x00362EB4 slot 0x1C | fefates:bytes
@@ -439,9 +402,9 @@ bool nn::nex::PRUDPEndPoint::PeerIsNotConnected()
 // 0x003646BC slot 0x3C | slot vf_0x3C of nn::nex::EndPoint
 void nn::nex::PRUDPEndPoint::SetKeepAliveTimeout(unsigned int milliseconds)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     m_KeepAliveTimeout = milliseconds;
-    if (m_pPingPacket != nullptr) {
+    if (m_pPingPacket != NULL) {
         StopPing();
     }
     StartPing();
@@ -477,12 +440,6 @@ void nn::nex::PRUDPEndPoint::SetPeerDisconnected()
     m_IsPeerConnected = false;
 }
 
-// 0x0072A8C0 slot 0x54 | slot vf_0x54 of nn::nex::EndPoint
-u8 nn::nex::PRUDPEndPoint::GetConnectionState() const
-{
-    return m_ConnectionState;
-}
-
 // 0x00363998 slot 0x58 | fefates:bytes-fuzzy
 bool nn::nex::PRUDPEndPoint::SetConnectionState(nn::nex::EndPoint::_ConnectionState state)
 {
@@ -491,7 +448,7 @@ bool nn::nex::PRUDPEndPoint::SetConnectionState(nn::nex::EndPoint::_ConnectionSt
         m_IgnoreNextFault = false;
     }
     m_ConnectionState = state;
-    if (m_IORequest.m_pCallback != nullptr) {
+    if (m_IORequest.m_pCallback != NULL) {
         // the request completes: successfully when the connection or disconnection finished
         int result = RESULT_CONNECTION_ABORTED;
         if ((oldState == STATE_CONNECTING && state == STATE_CONNECTED) || (oldState == STATE_DISCONNECTING && state == STATE_NOT_CONNECTED)) {
@@ -515,30 +472,6 @@ bool nn::nex::PRUDPEndPoint::IsAnyPacketProcessed()
     return false;
 }
 
-// 0x0072A8C8 slot 0x64 | slot vf_0x64 of nn::nex::EndPoint
-u32 nn::nex::PRUDPEndPoint::GetSignaledFaultError() const
-{
-    return m_FaultEvent;
-}
-
-// 0x0072A98C slot 0x68
-u32 nn::nex::PRUDPEndPoint::GetLastRTT()
-{
-    return m_RTT.m_Last;
-}
-
-// 0x0072A650 slot 0x6C
-u32 nn::nex::PRUDPEndPoint::GetRTO()
-{
-    return m_RTT.m_Smoothed >> 3;
-}
-
-// 0x0072A8D0 slot 0x7C | slot vf_0x7C of nn::nex::EndPoint
-u64 nn::nex::PRUDPEndPoint::GetSupportedFunctionsFlags() const
-{
-    return m_PeerSupportedFunctions;
-}
-
 // 0x0036320C slot 0x88 | fefates:bytes
 void nn::nex::PRUDPEndPoint::SignalFaultEvent(unsigned int error, bool isProcessed)
 {
@@ -560,8 +493,8 @@ void nn::nex::PRUDPEndPoint::SignalFaultEvent(unsigned int error, bool isProcess
 void nn::nex::PRUDPEndPoint::SetEncryptionKey(const nn::nex::Key& key)
 {
     m_EncDec.m_ReliableKey = key;
-    m_EncDec.m_Encryptions[0]->SetKeyInline(key);
-    m_EncDec.m_Decryptions[0]->SetKeyInline(key);
+    m_EncDec.m_Encryptions[0]->SetKey(key);
+    m_EncDec.m_Decryptions[0]->SetKey(key);
     m_EncDec.ReinitUserReliableSubStreams();
 }
 
@@ -575,7 +508,7 @@ const nn::nex::Key& nn::nex::PRUDPEndPoint::GetEncryptionKey()
 bool nn::nex::PRUDPEndPoint::CompleteIO(nn::nex::qResult result)
 {
     CompletionCallback pCallback = m_IORequest.m_pCallback;
-    if (pCallback == nullptr) {
+    if (pCallback == NULL) {
         return false;
     }
     m_IORequest.Clear();
@@ -616,7 +549,7 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::SendPacket(nn::nex::PacketOut* pPacket)
         }
         m_EncDec.Encode(pPacket, static_cast<Stream::Type>(m_pStream->m_Type), true);
         PacketOut* pNext = m_SlidingWindows[pPacket->m_SubstreamId]->GetNextPacketToSend();
-        if (pNext != nullptr) {
+        if (pNext != NULL) {
             if (!m_pStream->GetThisSettings()->m_Unknown0x68) {
                 m_LastSendTime = SystemClock::GetTime();
             }
@@ -641,7 +574,7 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::SendPacket(nn::nex::PacketOut* pPacket)
     if (m_pStream->GetThisSettings()->m_Unknown0x68) {
         m_LastSendTime = SystemClock::GetTime();
     }
-    GetStream()->Send(m_PeerPort, static_cast<u8>(m_URL.GetParamValue(L"sid", 0)), pPacket, &m_EncDec.m_ReliableKey);
+    GetStream()->Send(m_PeerPort, static_cast<u8>(m_URL.GetParamValue(StationURL::KEY_STREAM_ID, 0)), pPacket, &m_EncDec.m_ReliableKey);
     return qResult(qResult::SUCCESS);
 }
 
@@ -654,7 +587,7 @@ void nn::nex::PRUDPEndPoint::TimeToPing()
         return;
     }
     Network* pNetwork = Network::GetInstance();
-    RootTransport* pTransport = pNetwork != nullptr ? pNetwork->m_pRootTransport : nullptr;
+    RootTransport* pTransport = pNetwork != NULL ? pNetwork->m_pRootTransport : NULL;
     if (pTransport->m_Unknown0xFE) {
         SignalFaultEvent(3, true);
         return;
@@ -684,15 +617,15 @@ void nn::nex::PRUDPEndPoint::TimeToPing()
 nn::nex::qResult nn::nex::PRUDPEndPoint::_Disconnect(CompletionCallback pCallback, const nn::nex::UserContext& context, unsigned int timeout)
 {
     if (m_OpenCount == 0 || !IsConnected()) {
-        return qResult(RESULT_NOT_CONNECTED);
+        return qResult(RESULT_TRANSPORT_CLOSED);
     }
     SendAggregateACK();
     SetConnectionState(STATE_DISCONNECTING);
-    m_IORequest.m_pConnectData = nullptr;
+    m_IORequest.m_pConnectData = NULL;
     m_IORequest.m_pCallback = pCallback;
-    m_IORequest.m_pReplyData = nullptr;
+    m_IORequest.m_pReplyData = NULL;
     m_IORequest.m_Context = context;
-    PacketOut* pPacket = new PacketOut(this, static_cast<PacketType>(Packet::TYPE_DISCONNECT), FLAG_RELIABLE | FLAG_NEED_ACK, nullptr, 0);
+    PacketOut* pPacket = new PacketOut(this, static_cast<PacketType>(Packet::TYPE_DISCONNECT), FLAG_RELIABLE | FLAG_NEED_ACK, NULL, 0);
     pPacket->m_MessageVersion = m_MessageVersion;
     Timeout* pTimeout = pPacket->m_pTimeout;
     pTimeout->SetRelativeExpirationTime(GetOperationTimeout(timeout));
@@ -705,7 +638,7 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::_Disconnect(CompletionCallback pCallbac
         return result;
     }
     pPacket->ReleaseRef();
-    if (pCallback != nullptr) {
+    if (pCallback != NULL) {
         return qResult(qResult::SUCCESS);
     }
     {
@@ -715,14 +648,14 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::_Disconnect(CompletionCallback pCallbac
         if (Core::GetInstance()->GetTerminateImmediately()) {
             while (IsDisconnecting()) {
                 Scheduler::GlobalSingleThreadSpecialDispatch();
-                if (!spin.SpinOnce(const_cast<wchar_t*>(FILE_NAME), 0x25F, const_cast<wchar_t*>(L"IsDisconnecting()"))) {
+                if (!spin.SpinOnce(const_cast<wchar_t*>(NEX_SOURCE_FILE("Transport/PRUDP/PRUDPEndPoint.cpp")), 0x25F, const_cast<wchar_t*>(L"IsDisconnecting()"))) {
                     break;
                 }
             }
         } else {
             while (IsDisconnecting() && !Core::GetInstance()->GetTerminateImmediately()) {
                 Scheduler::GlobalSingleThreadSpecialDispatch();
-                if (!spin.SpinOnce(const_cast<wchar_t*>(FILE_NAME), 0x266, const_cast<wchar_t*>(L"(IsDisconnecting() && !Core::GetInstance()->GetTerminateImmediately())"))) {
+                if (!spin.SpinOnce(const_cast<wchar_t*>(NEX_SOURCE_FILE("Transport/PRUDP/PRUDPEndPoint.cpp")), 0x266, const_cast<wchar_t*>(L"(IsDisconnecting() && !Core::GetInstance()->GetTerminateImmediately())"))) {
                     break;
                 }
             }
@@ -733,7 +666,7 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::_Disconnect(CompletionCallback pCallbac
         return qResult(qResult::SUCCESS);
     }
     SetConnectionState(STATE_NOT_CONNECTED);
-    return qResult(RESULT_DISCONNECTION_FAILED);
+    return qResult(RESULT_TRANSPORT_TIMEOUT);
 }
 
 // 0x00367DA8 slot 0x70 | fefates:bytes-fuzzy
@@ -743,11 +676,11 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::_Connect(nn::nex::Buffer* pConnectData,
         timeout = DEFAULT_CONNECTION_TIMEOUT;
     }
     if ((!PeerIsConnected() && m_ConnectionState != STATE_NOT_CONNECTED) || IsConnecting() || IsConnected()) {
-        return qResult(RESULT_NOT_CONNECTED);
+        return qResult(RESULT_TRANSPORT_CLOSED);
     }
     m_IsConnectSent = false;
     SetConnectionState(STATE_CONNECTING);
-    if (pConnectData != nullptr) {
+    if (pConnectData != NULL) {
         pConnectData->AcquireRef();
     }
     m_IORequest.m_pConnectData = pConnectData;
@@ -758,7 +691,7 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::_Connect(nn::nex::Buffer* pConnectData,
     m_pSynPacket->m_Address.m_SockAddr = GetURLAddress(&m_URL)->m_SockAddr;
     TransmitPacket(m_pSynPacket);
     m_IgnoreNextFault = !PeerIsConnected();
-    if (pCallback != nullptr) {
+    if (pCallback != NULL) {
         return qResult(qResult::SUCCESS);
     }
     {
@@ -768,14 +701,14 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::_Connect(nn::nex::Buffer* pConnectData,
         if (Core::GetInstance()->GetTerminateImmediately()) {
             while (IsConnecting()) {
                 Scheduler::GlobalSingleThreadSpecialDispatch();
-                if (!spin.SpinOnce(const_cast<wchar_t*>(FILE_NAME), 0x1F5, const_cast<wchar_t*>(L"IsConnecting()"))) {
+                if (!spin.SpinOnce(const_cast<wchar_t*>(NEX_SOURCE_FILE("Transport/PRUDP/PRUDPEndPoint.cpp")), 0x1F5, const_cast<wchar_t*>(L"IsConnecting()"))) {
                     break;
                 }
             }
         } else {
             while (IsConnecting() && !Core::GetInstance()->GetTerminateImmediately()) {
                 Scheduler::GlobalSingleThreadSpecialDispatch();
-                if (!spin.SpinOnce(const_cast<wchar_t*>(FILE_NAME), 0x1FC, const_cast<wchar_t*>(L"(IsConnecting() && !Core::GetInstance()->GetTerminateImmediately())"))) {
+                if (!spin.SpinOnce(const_cast<wchar_t*>(NEX_SOURCE_FILE("Transport/PRUDP/PRUDPEndPoint.cpp")), 0x1FC, const_cast<wchar_t*>(L"(IsConnecting() && !Core::GetInstance()->GetTerminateImmediately())"))) {
                     break;
                 }
             }
@@ -786,7 +719,7 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::_Connect(nn::nex::Buffer* pConnectData,
         return qResult(qResult::SUCCESS);
     }
     SetConnectionState(STATE_NOT_CONNECTED);
-    return qResult(RESULT_DISCONNECTION_FAILED);
+    return qResult(RESULT_TRANSPORT_TIMEOUT);
 }
 
 // 0x00362C28 (name is ours)
@@ -798,7 +731,7 @@ void nn::nex::PRUDPEndPoint::TransmitPacket(nn::nex::PacketOut* pPacket)
             SlidingWindow* pWindow = m_SlidingWindows[i];
             bool isPending;
             {
-                ScopedCS lock(GetSchedulerLock());
+                ScopedCS lock(Scheduler::GetInstance()->m_Lock);
                 isPending = pWindow->m_DataPacketCount != 0;
             }
             if (isPending) {
@@ -818,7 +751,7 @@ void nn::nex::PRUDPEndPoint::TransmitPacket(nn::nex::PacketOut* pPacket)
     }
     StreamSettings* pSettings = m_pStream->GetThisSettings();
     u32 timeout;
-    if (g_pRetransmissionTimeoutFunction != nullptr) {
+    if (g_pRetransmissionTimeoutFunction != NULL) {
         timeout = g_pRetransmissionTimeoutFunction(m_RTT.GetRTO(), pPacket->m_Unknown0x120);
     } else {
         u32 base = (pPacket->m_TypeFlags & Packet::TYPE_MASK) == Packet::TYPE_SYN ? pSettings->m_Unknown0x88 : m_RTT.GetRTO();
@@ -833,7 +766,7 @@ void nn::nex::PRUDPEndPoint::TransmitPacket(nn::nex::PacketOut* pPacket)
     if (m_pStream->GetThisSettings()->m_Unknown0x68) {
         m_LastSendTime = SystemClock::GetTime();
     }
-    if (!GetStream()->Send(m_PeerPort, static_cast<u8>(m_URL.GetParamValue(L"sid", 0)), pPacket, &m_EncDec.m_ReliableKey)) {
+    if (!GetStream()->Send(m_PeerPort, static_cast<u8>(m_URL.GetParamValue(StationURL::KEY_STREAM_ID, 0)), pPacket, &m_EncDec.m_ReliableKey)) {
         m_Statistics.m_SendFailures++;
     }
 }
@@ -845,16 +778,17 @@ void nn::nex::PRUDPEndPoint::DispatchData(nn::nex::Buffer* pData, nn::nex::Packe
         // to the object of the kind 13 of the instance table (its class is not known; the call
         // goes through slot 0x14 of its vtable)
         typedef void (*Function)(void* pObject, EndPoint* pEndPoint, Buffer* pData, u16 typeFlags, u8 substreamId);
-        ScopedCS lock(GetSchedulerLock());
-        InstanceControl* pControl = InstanceTable::s_Instance.GetInstance(13, PseudoSingleton::GetCurrentContext());
-        void* pObject = pControl != nullptr ? pControl->m_pOwner : nullptr;
-        if (pObject != nullptr) {
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        u32 context = PseudoSingleton::GetCurrentContext();
+        InstanceControl* pControl = InstanceTable::s_Instance.GetInstance(13, context);
+        void* pObject = pControl != NULL ? pControl->m_pOwner : NULL;
+        if (pObject != NULL) {
             (*reinterpret_cast<Function**>(pObject))[5](pObject, this, pData, pPacket->m_TypeFlags, pPacket->m_SubstreamId);
         }
         return;
     }
-    if (m_pEventHandler != nullptr) {
-        ScopedCS lock(GetSchedulerLock());
+    if (m_pEventHandler != NULL) {
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
         m_pEventHandler->Receive(this, pData, pPacket->m_SubstreamId);
     }
 }
@@ -866,11 +800,11 @@ void nn::nex::PRUDPEndPoint::SendAck(nn::nex::Buffer* pPayload, unsigned short s
     PacketOut* pPacket;
     if (pPayload->m_Flags & Buffer::FLAG_USE_POOL) {
         void* pMemory = PacketBufferManager::AllocateObject(sizeof(PacketBufferPacketOut), false);
-        if (pMemory == nullptr) {
+        if (pMemory == NULL) {
             return;
         }
         pPacket = ::new (pMemory) PacketBufferPacketOut(this, static_cast<PacketType>(Packet::TYPE_DATA), flags, pPayload, 0);
-        if ((pPacket->m_TypeFlags & FLAG_NEED_ACK) && pPacket->m_pTimeout == nullptr) {
+        if ((pPacket->m_TypeFlags & FLAG_NEED_ACK) && pPacket->m_pTimeout == NULL) {
             delete pPacket;
             return;
         }
@@ -894,10 +828,10 @@ void nn::nex::PRUDPEndPoint::SendAggregateACK()
         SendAggregateACKNew();
         return;
     }
-    if (m_DispatchQueues[0] == nullptr || !m_PendingAcks.Get(0)) {
+    if (m_DispatchQueues[0] == NULL || !m_PendingAcks[0]) {
         return;
     }
-    m_PendingAcks.Clear(0);
+    m_PendingAcks[0] = false;
     SendAggregateACKOld();
 }
 
@@ -927,7 +861,7 @@ void nn::nex::PRUDPEndPoint::ProcessFaultEvent(unsigned int error)
     if (IsConnected() || PeerIsConnected()) {
         if (error != 2 && error != 3) {
             for (int i = 0; i < 2; i++) {
-                PacketOut* pPacket = new PacketOut(this, static_cast<PacketType>(Packet::TYPE_DISCONNECT), 0, nullptr, 0);
+                PacketOut* pPacket = new PacketOut(this, static_cast<PacketType>(Packet::TYPE_DISCONNECT), 0, NULL, 0);
                 pPacket->m_MessageVersion = m_MessageVersion;
                 SendPacket(pPacket);
                 pPacket->ReleaseRef();
@@ -935,7 +869,7 @@ void nn::nex::PRUDPEndPoint::ProcessFaultEvent(unsigned int error)
         }
         SetConnectionState(STATE_FAULTY);
         StopPing();
-        if (m_pEventHandler != nullptr) {
+        if (m_pEventHandler != NULL) {
             m_pEventHandler->FaultDetection(this, error);
         }
         SetPeerDisconnected();
@@ -951,7 +885,7 @@ void nn::nex::PRUDPEndPoint::ProcessFaultEvent(unsigned int error)
 void nn::nex::PRUDPEndPoint::ProcessAck(nn::nex::Time time, nn::nex::LogicalClockTmpl<unsigned short, short> sequenceId, unsigned char substreamId)
 {
     PacketOut* pPacket = m_SlidingWindows[substreamId]->GetPacket(SequenceId(sequenceId.m_Value));
-    if (pPacket == nullptr || !GetStream()->m_TimeoutManager.UnschedulePacketTimeout(pPacket)) {
+    if (pPacket == NULL || !GetStream()->m_TimeoutManager.UnschedulePacketTimeout(pPacket)) {
         m_Statistics.m_UnknownAcks++;
         return;
     }
@@ -962,13 +896,13 @@ void nn::nex::PRUDPEndPoint::ProcessAck(nn::nex::Time time, nn::nex::LogicalCloc
     m_SlidingWindows[substreamId]->Acknowledge(SequenceId(sequenceId.m_Value), &m_FragmentIdCounts);
     {
         // the older packets that were sent before this one are sent again (at most 2)
-        ScopedCS lock(GetSchedulerLock());
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
         SlidingWindow* pWindow = m_SlidingWindows[substreamId];
         SlidingWindow::PacketMap::iterator it = pWindow->m_Packets.begin();
-        PacketOut* pOlder = it != pWindow->m_Packets.end() ? it->second : nullptr;
+        PacketOut* pOlder = it != pWindow->m_Packets.end() ? it->second : NULL;
         u16 limit = sequenceId.m_Value - 2;
         int count = 0;
-        while (pOlder != nullptr) {
+        while (pOlder != NULL) {
             if (static_cast<s16>(pOlder->m_SequenceId.m_Value - limit) > 0) {
                 break;
             }
@@ -978,14 +912,14 @@ void nn::nex::PRUDPEndPoint::ProcessAck(nn::nex::Time time, nn::nex::LogicalCloc
                 count++;
             }
             ++it;
-            pOlder = it != m_SlidingWindows[substreamId]->m_Packets.end() ? it->second : nullptr;
+            pOlder = it != m_SlidingWindows[substreamId]->m_Packets.end() ? it->second : NULL;
             if (count >= 2) {
                 break;
             }
         }
     }
     PacketOut* pNext = m_SlidingWindows[substreamId]->GetNextPacketToSend();
-    if (pNext != nullptr) {
+    if (pNext != NULL) {
         if (!m_pStream->GetThisSettings()->m_Unknown0x68) {
             m_LastSendTime = SystemClock::GetTime();
         }
@@ -1009,10 +943,10 @@ void nn::nex::PRUDPEndPoint::SendAggregateACKNew()
     pBuffer->ReleaseRef();
     qVector<u16> sequenceIds;
     for (int i = 0; i < m_MaxSubstreamId + 1; i++) {
-        if (m_DispatchQueues[i] == nullptr || !m_PendingAcks.Get(i)) {
+        if (m_DispatchQueues[i] == NULL || !m_PendingAcks[i]) {
             continue;
         }
-        m_PendingAcks.Clear(i);
+        m_PendingAcks[i] = false;
         PacketDispatchQueue* pQueue = m_DispatchQueues[i];
         // the last sequence id up to which all packets were received, then the ones behind it
         u16 lastSequenceId = pQueue->m_NextSequenceId.m_Value - 1;
@@ -1113,7 +1047,7 @@ void nn::nex::PRUDPEndPoint::ProcessPacket(nn::nex::PacketIn* pPacket)
     } else if ((flags & ~(FLAG_ACK | FLAG_MULTI_ACK)) == 0 && type == Packet::TYPE_DATA) {
         // (as in the original: this condition is never true) a packet is dropped while the pools
         // are short of buffers
-        if (!(flags & 0x800) && PacketBufferManager::GetInstance() != nullptr &&
+        if (!(flags & 0x800) && PacketBufferManager::GetInstance() != NULL &&
             !PacketBufferManager::GetInstance()->HasFreeBuffers(PacketBufferManager::MAX_POOL_SIZE, PacketBufferManager::GetInstance()->m_Unknown0x28)) {
             return;
         }
@@ -1174,7 +1108,7 @@ void nn::nex::PRUDPEndPoint::ProcessPacket(nn::nex::PacketIn* pPacket)
     if (flags & FLAG_NEED_ACK) {
         if ((flags & Packet::TYPE_MASK) == Packet::TYPE_DATA && m_MessageVersion != 0 && (m_PeerSupportedFunctions & 0x1000000)) {
             // acknowledged with the next aggregate acknowledgment
-            m_PendingAcks.Set(pPacket->m_SubstreamId);
+            m_PendingAcks[pPacket->m_SubstreamId] = true;
         } else {
             AcknowledgePacket(pPacket);
         }
@@ -1202,8 +1136,8 @@ void nn::nex::PRUDPEndPoint::ProcessPacket(nn::nex::PacketIn* pPacket)
             InitUnreliableSeq(pConnect);
             SignatureBytes signature;
             signature.m_Size = 0;
-            m_pMessageInterface->CalcSignature(pPacket, PRUDPMessageInterface::SIGNATURE_METHOD_ADDRESS, nullptr, static_cast<Stream::Type>(pPacket->GetStreamType()),
-                                               &GetStream()->m_SignatureGenerator, nullptr, signature);
+            m_pMessageInterface->CalcSignature(pPacket, PRUDPMessageInterface::SIGNATURE_METHOD_ADDRESS, NULL, static_cast<Stream::Type>(pPacket->GetStreamType()),
+                                               &GetStream()->m_SignatureGenerator, NULL, signature);
             pConnect->m_Signature = signature;
             if (GetSupportedFunctionsFlags() & 0x2000000) {
                 m_Signature = signature;
@@ -1220,9 +1154,9 @@ void nn::nex::PRUDPEndPoint::ProcessPacket(nn::nex::PacketIn* pPacket)
     case Packet::TYPE_CONNECT:
         if (IsConnecting() && (pPacket->m_TypeFlags & FLAG_ACK)) {
             // the reply to the connection request
-            if (m_IORequest.m_pReplyData != nullptr) {
+            if (m_IORequest.m_pReplyData != NULL) {
                 *m_IORequest.m_pReplyData = *pPacket->m_pPayload;
-                m_IORequest.m_pReplyData = nullptr;
+                m_IORequest.m_pReplyData = NULL;
             }
             ProcessAck(pPacket->m_Unknown0x100, SequenceId(pPacket->m_SequenceId.m_Value), 0);
             SetConnectionState(STATE_CONNECTED);
@@ -1292,10 +1226,10 @@ void nn::nex::PRUDPEndPoint::ProcessPacket(nn::nex::PacketIn* pPacket)
             SendAggregateACK();
             bool wasConnected = PeerIsConnected();
             SetPeerDisconnected();
-            if (wasConnected && m_pEventHandler != nullptr) {
+            if (wasConnected && m_pEventHandler != NULL) {
                 m_pEventHandler->PeerDisconnected(this);
             }
-            if (m_pStream != nullptr && (m_pStream->m_Type == 10 || m_pStream->m_Type == 2) && IsConnected() && !(pPacket->m_TypeFlags & FLAG_NEED_ACK)) {
+            if (m_pStream != NULL && (m_pStream->m_Type == 10 || m_pStream->m_Type == 2) && IsConnected() && !(pPacket->m_TypeFlags & FLAG_NEED_ACK)) {
                 SetConnectionState(STATE_FAULTY);
                 StopPing();
             }
@@ -1303,7 +1237,7 @@ void nn::nex::PRUDPEndPoint::ProcessPacket(nn::nex::PacketIn* pPacket)
         }
         break;
     case Packet::TYPE_PING:
-        if ((pPacket->m_TypeFlags & FLAG_ACK) && m_pPingPacket != nullptr) {
+        if ((pPacket->m_TypeFlags & FLAG_ACK) && m_pPingPacket != NULL) {
             if (m_pPingPacket->m_SequenceId.m_Value == pPacket->m_SequenceId.m_Value) {
                 UpdateRTT(pPacket->m_Unknown0x100, m_pPingPacket);
             }
@@ -1332,7 +1266,7 @@ void nn::nex::PRUDPEndPoint::ProcessPacket(nn::nex::PacketIn* pPacket)
 dispatch:
     // the reliable packets of the substream that are next in order
     PacketIn* pNext = m_DispatchQueues[pPacket->m_SubstreamId]->GetNextToDispatch();
-    while (pNext != nullptr) {
+    while (pNext != NULL) {
         if (pNext->GetType() == Packet::TYPE_DATA) {
             m_EncDec.Decode(pNext);
             if (pNext->m_TypeFlags & FLAG_RELIABLE) {
@@ -1340,13 +1274,13 @@ dispatch:
                     DispatchData(m_Fragments[pNext->m_SubstreamId], pNext);
                     m_FragmentIds[pNext->m_SubstreamId] = 1;
                     m_Fragments[pNext->m_SubstreamId]->ReleaseRef();
-                    m_Fragments[pNext->m_SubstreamId] = nullptr;
+                    m_Fragments[pNext->m_SubstreamId] = NULL;
                 }
             } else {
                 DispatchData(pNext->m_pPayload, pNext);
             }
         }
-        m_DispatchQueues[pPacket->m_SubstreamId]->m_Packets.EraseInline(SequenceId(pNext->m_SequenceId.m_Value));
+        m_DispatchQueues[pPacket->m_SubstreamId]->m_Packets.erase(SequenceId(pNext->m_SequenceId.m_Value));
         pNext->ReleaseRef();
         pNext = m_DispatchQueues[pPacket->m_SubstreamId]->GetNextToDispatch();
     }
@@ -1399,16 +1333,16 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::ProcessFullWindow()
         if (g_Unknown0x96C929 == 1) {
             return result;
         }
-        if (g_pUnknown0x96CA28 != nullptr) {
+        if (g_pUnknown0x96CA28 != NULL) {
             // slot 0x30 of the object (its class is not known)
             typedef bool (*Function)(void* pObject, u16 nodeId);
-            if (!(*reinterpret_cast<Function**>(g_pUnknown0x96CA28))[12](g_pUnknown0x96CA28, static_cast<u16>(m_URL.GetParamValue(L"NodeId", 0)))) {
+            if (!(*reinterpret_cast<Function**>(g_pUnknown0x96CA28))[12](g_pUnknown0x96CA28, static_cast<u16>(m_URL.GetParamValue(StationURL::KEY_NODE_ID, 0)))) {
                 return result;
             }
         }
     }
     result = qResult(RESULT_WINDOW_FULL);
-    if (m_pFaultResultHolder != nullptr && m_pFaultResultHolder->IsSuccess()) {
+    if (m_pFaultResultHolder != NULL && m_pFaultResultHolder->IsSuccess()) {
         m_pFaultResultHolder->SetResult(result);
     }
     return result;
@@ -1445,11 +1379,11 @@ void nn::nex::PRUDPEndPoint::ProcessAggregateAckNew(nn::nex::PacketIn* pPacket)
         qVector<SequenceId> sequenceIds;
         {
             SlidingWindow* pWindow = m_SlidingWindows[substreamId];
-            ScopedCS lock(GetSchedulerLock());
+            ScopedCS lock(Scheduler::GetInstance()->m_Lock);
             SlidingWindow::PacketMap::iterator it = pWindow->m_Packets.begin();
             for (;;) {
-                PacketOut* pOut = it != m_SlidingWindows[substreamId]->m_Packets.end() ? it->second : nullptr;
-                if (pOut == nullptr) {
+                PacketOut* pOut = it != m_SlidingWindows[substreamId]->m_Packets.end() ? it->second : NULL;
+                if (pOut == NULL) {
                     break;
                 }
                 u16 sequenceId = pOut->m_SequenceId.m_Value;
@@ -1480,12 +1414,12 @@ void nn::nex::PRUDPEndPoint::ProcessAggregateAckOld(nn::nex::PacketIn* pPacket)
     qVector<SequenceId> sequenceIds;
     {
         SlidingWindow* pWindow = m_SlidingWindows[0];
-        ScopedCS lock(GetSchedulerLock());
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
         u16 lastSequenceId = pPacket->m_SequenceId.m_Value;
         SlidingWindow::PacketMap::iterator it = pWindow->m_Packets.begin();
         for (;;) {
-            PacketOut* pOut = it != m_SlidingWindows[0]->m_Packets.end() ? it->second : nullptr;
-            if (pOut == nullptr) {
+            PacketOut* pOut = it != m_SlidingWindows[0]->m_Packets.end() ? it->second : NULL;
+            if (pOut == NULL) {
                 break;
             }
             u16 sequenceId = pOut->m_SequenceId.m_Value;
@@ -1517,7 +1451,7 @@ void nn::nex::PRUDPEndPoint::DecideMaxUserReliableSubStreams(unsigned short maxS
     m_DispatchQueues.reserve(maxSubstreamId + 1);
     m_SlidingWindows.reserve(maxSubstreamId + 1);
     m_PendingAcks.resize(maxSubstreamId + 1, false);
-    m_Fragments.ResizeInline(maxSubstreamId + 1, nullptr);
+    m_Fragments.resize(maxSubstreamId + 1, NULL);
     m_FragmentIds.resize(maxSubstreamId + 1, 1);
     m_EncDec.DecideMaxUserReliableSubStreams(maxSubstreamId);
     for (int i = 0; i < maxSubstreamId + 1; i++) {
@@ -1540,14 +1474,14 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::SendFragmented(nn::nex::Buffer* pPayloa
         Buffer* pFragment;
         if (pPayload->m_Flags & Buffer::FLAG_USE_POOL) {
             void* pMemory = PacketBufferManager::AllocateObject(sizeof(PacketBuffer), false);
-            if (pMemory == nullptr) {
+            if (pMemory == NULL) {
                 break;
             }
             pFragment = ::new (pMemory) PacketBuffer(bufferSize);
-            if (pFragment == nullptr) {
+            if (pFragment == NULL) {
                 break;
             }
-            if (pFragment->m_pData == nullptr) {
+            if (pFragment->m_pData == NULL) {
                 delete pFragment;
                 break;
             }
@@ -1559,15 +1493,15 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::SendFragmented(nn::nex::Buffer* pPayloa
             size = fragmentSize;
         }
         pFragment->AppendData(pPayload->m_pData + pPayload->m_HeaderSize + offset, size, static_cast<unsigned>(-1));
-        PacketOut* pPacket = nullptr;
+        PacketOut* pPacket = NULL;
         if (pPayload->m_Flags & Buffer::FLAG_USE_POOL) {
             void* pMemory = PacketBufferManager::AllocateObject(sizeof(PacketBufferPacketOut), false);
-            if (pMemory != nullptr) {
+            if (pMemory != NULL) {
                 pPacket = ::new (pMemory) PacketBufferPacketOut(this, static_cast<PacketType>(type), flags, pFragment, id);
             }
-            if (pPacket == nullptr || ((pPacket->m_TypeFlags & FLAG_NEED_ACK) && pPacket->m_pTimeout == nullptr)) {
+            if (pPacket == NULL || ((pPacket->m_TypeFlags & FLAG_NEED_ACK) && pPacket->m_pTimeout == NULL)) {
                 pFragment->ReleaseRef();
-                if (pPacket != nullptr) {
+                if (pPacket != NULL) {
                     delete pPacket;
                 }
                 break;
@@ -1619,16 +1553,16 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::SendFragmented(nn::nex::Buffer* pPayloa
 nn::nex::qResult nn::nex::PRUDPEndPoint::_Send(nn::nex::Buffer* pBuffer, unsigned int flags, bool copy, unsigned char substreamId, unsigned int id)
 {
     if (!IsConnected() && !PeerIsConnected()) {
-        return qResult(RESULT_NOT_CONNECTED);
+        return qResult(RESULT_TRANSPORT_CLOSED);
     }
     if (Network::GetInstance()->m_pRootTransport->m_Unknown0xFE) {
-        ScopedCS lock(GetSchedulerLock());
+        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
         ProcessFaultEvent(3);
-        return qResult(RESULT_NOT_CONNECTED);
+        return qResult(RESULT_TRANSPORT_CLOSED);
     }
-    if ((pBuffer->m_Flags & Buffer::FLAG_USE_POOL) && PacketBufferManager::GetInstance() != nullptr &&
+    if ((pBuffer->m_Flags & Buffer::FLAG_USE_POOL) && PacketBufferManager::GetInstance() != NULL &&
         !PacketBufferManager::GetInstance()->HasFreeBuffers(PacketBufferManager::MAX_POOL_SIZE, PacketBufferManager::GetInstance()->m_Unknown0x2C)) {
-        return qResult(RESULT_NO_MEMORY);
+        return qResult(RESULT_OUT_OF_MEMORY);
     }
     // the room for the payload in a packet
     u32 bufferSize = Network::GetInstance()->m_pRootTransport->m_MaxPacketSize;
@@ -1663,17 +1597,17 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::_Send(nn::nex::Buffer* pBuffer, unsigne
         m_Statistics.m_TooLargeSends++;
         return qResult(RESULT_INVALID_ARGUMENT);
     }
-    PacketOut* pPacket = nullptr;
+    PacketOut* pPacket = NULL;
     if (pBuffer->m_Flags & Buffer::FLAG_USE_POOL) {
         void* pMemory = PacketBufferManager::AllocateObject(sizeof(PacketBufferPacketOut), false);
-        if (pMemory != nullptr) {
+        if (pMemory != NULL) {
             pPacket = ::new (pMemory) PacketBufferPacketOut(this, static_cast<PacketType>(Packet::TYPE_DATA), packetFlags, pBuffer, id);
         }
-        if (pPacket == nullptr || ((pPacket->m_TypeFlags & FLAG_NEED_ACK) && pPacket->m_pTimeout == nullptr)) {
-            if (pPacket != nullptr) {
+        if (pPacket == NULL || ((pPacket->m_TypeFlags & FLAG_NEED_ACK) && pPacket->m_pTimeout == NULL)) {
+            if (pPacket != NULL) {
                 delete pPacket;
             }
-            return qResult(RESULT_NO_MEMORY);
+            return qResult(RESULT_OUT_OF_MEMORY);
         }
     } else {
         pPacket = new PacketOut(this, static_cast<PacketType>(Packet::TYPE_DATA), packetFlags, pBuffer, id);
@@ -1683,17 +1617,17 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::_Send(nn::nex::Buffer* pBuffer, unsigne
         Buffer* pCopy;
         if (pBuffer->m_Flags & Buffer::FLAG_USE_POOL) {
             void* pMemory = PacketBufferManager::AllocateObject(sizeof(PacketBuffer), false);
-            pCopy = nullptr;
-            if (pMemory != nullptr) {
+            pCopy = NULL;
+            if (pMemory != NULL) {
                 pCopy = ::new (pMemory) PacketBuffer(pBuffer->m_ContentSize + pBuffer->m_HeaderSize);
-                if (pCopy != nullptr && pCopy->m_pData == nullptr) {
+                if (pCopy != NULL && pCopy->m_pData == NULL) {
                     delete pCopy;
-                    pCopy = nullptr;
+                    pCopy = NULL;
                 }
             }
-            if (pCopy == nullptr) {
+            if (pCopy == NULL) {
                 pPacket->ReleaseRef();
-                return qResult(RESULT_NO_MEMORY);
+                return qResult(RESULT_OUT_OF_MEMORY);
             }
         } else {
             pCopy = new Buffer(pBuffer->m_Size);
@@ -1723,10 +1657,10 @@ bool nn::nex::PRUDPEndPoint::Defrag(nn::nex::PacketIn* pPacket)
 {
     u8 substreamId = pPacket->m_SubstreamId;
     Buffer* pPayload = pPacket->m_pPayload;
-    if (m_Fragments[substreamId] == nullptr) {
+    if (m_Fragments[substreamId] == NULL) {
         m_Fragments[substreamId] = pPayload;
         pPayload->AcquireRef();
-        pPayload = nullptr;
+        pPayload = NULL;
     }
     bool isComplete;
     u8 fragmentId = pPacket->m_Unknown0x64;
@@ -1736,14 +1670,14 @@ bool nn::nex::PRUDPEndPoint::Defrag(nn::nex::PacketIn* pPacket)
         isComplete = false;
         if (m_FragmentIds[substreamId] != fragmentId) {
             // a fragment is missing: the fragments so far are dropped
-            if (m_Fragments[substreamId] != nullptr) {
+            if (m_Fragments[substreamId] != NULL) {
                 m_Fragments[substreamId]->ReleaseRef();
-                m_Fragments[substreamId] = nullptr;
+                m_Fragments[substreamId] = NULL;
             }
             return isComplete;
         }
     }
-    if (pPayload != nullptr) {
+    if (pPayload != NULL) {
         Buffer* pFragments = m_Fragments[substreamId];
         if (pFragments->m_Flags & Buffer::FLAG_USE_POOL) {
             u32 size = pFragments->m_ContentSize + pPayload->m_ContentSize;
@@ -1784,18 +1718,18 @@ void nn::nex::PRUDPEndPoint::AcknowledgePacket(nn::nex::PacketIn* pPacket)
         pAck->m_Unknown0x67 = static_cast<u8>(m_MaxSubstreamId);
         InitUnreliableSeq(pAck);
     } else {
-        if (type == Packet::TYPE_DATA && pPacket->m_pPayload != nullptr && (pPacket->m_pPayload->m_Flags & Buffer::FLAG_USE_POOL)) {
+        if (type == Packet::TYPE_DATA && pPacket->m_pPayload != NULL && (pPacket->m_pPayload->m_Flags & Buffer::FLAG_USE_POOL)) {
             void* pMemory = PacketBufferManager::AllocateObject(sizeof(PacketBufferPacketOut), false);
-            if (pMemory == nullptr) {
+            if (pMemory == NULL) {
                 return;
             }
-            pAck = ::new (pMemory) PacketBufferPacketOut(this, static_cast<PacketType>(type), FLAG_ACK, nullptr, 0);
-            if ((pAck->m_TypeFlags & FLAG_NEED_ACK) && pAck->m_pTimeout == nullptr) {
+            pAck = ::new (pMemory) PacketBufferPacketOut(this, static_cast<PacketType>(type), FLAG_ACK, NULL, 0);
+            if ((pAck->m_TypeFlags & FLAG_NEED_ACK) && pAck->m_pTimeout == NULL) {
                 delete pAck;
                 return;
             }
         } else {
-            pAck = new PacketOut(this, static_cast<PacketType>(type), FLAG_ACK, nullptr, 0);
+            pAck = new PacketOut(this, static_cast<PacketType>(type), FLAG_ACK, NULL, 0);
         }
         pAck->m_MessageVersion = m_MessageVersion;
     }
@@ -1806,7 +1740,7 @@ void nn::nex::PRUDPEndPoint::AcknowledgePacket(nn::nex::PacketIn* pPacket)
     if (pAck->GetType() == Packet::TYPE_DISCONNECT) {
         // the disconnection is acknowledged three times
         for (int i = 0; i < 2; i++) {
-            PacketOut* pAgain = new PacketOut(this, static_cast<PacketType>(Packet::TYPE_DISCONNECT), FLAG_ACK, nullptr, 0);
+            PacketOut* pAgain = new PacketOut(this, static_cast<PacketType>(Packet::TYPE_DISCONNECT), FLAG_ACK, NULL, 0);
             pAgain->m_SequenceId.m_Value = pPacket->m_SequenceId.m_Value;
             pAgain->m_Unknown0x64 = pPacket->m_Unknown0x64;
             pAgain->m_MessageVersion = m_MessageVersion;
@@ -1832,17 +1766,17 @@ void nn::nex::PRUDPEndPoint::DispatchUnreliablePacket(nn::nex::PacketIn* pPacket
     DispatchData(m_Fragments[substreamId], pPacket);
     m_FragmentIds[pPacket->m_SubstreamId] = 1;
     m_Fragments[pPacket->m_SubstreamId]->ReleaseRef();
-    m_Fragments[pPacket->m_SubstreamId] = nullptr;
+    m_Fragments[pPacket->m_SubstreamId] = NULL;
 }
 
 // 0x00367D04 (name is ours)
 void nn::nex::PRUDPEndPoint::StopPing()
 {
-    ScopedCS lock(GetSchedulerLock());
-    if (m_pPingPacket != nullptr) {
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    if (m_pPingPacket != NULL) {
         GetStream()->m_TimeoutManager.UnschedulePacketTimeout(m_pPingPacket);
         m_pPingPacket->ReleaseRef();
-        m_pPingPacket = nullptr;
+        m_pPingPacket = NULL;
     }
 }
 
@@ -1862,10 +1796,10 @@ void nn::nex::PRUDPEndPoint::UpdateRTT(nn::nex::Time time, nn::nex::PacketOut* p
 // 0x00368204 | fefates:bytes [tier B]
 void nn::nex::PRUDPEndPoint::StartPing()
 {
-    if (m_pPingPacket != nullptr) {
+    if (m_pPingPacket != NULL) {
         return;
     }
-    m_pPingPacket = new PacketOut(this, static_cast<PacketType>(Packet::TYPE_PING), FLAG_NEED_ACK, nullptr, 0);
+    m_pPingPacket = new PacketOut(this, static_cast<PacketType>(Packet::TYPE_PING), FLAG_NEED_ACK, NULL, 0);
     m_pPingPacket->m_MessageVersion = m_MessageVersion;
     if (GetKeepAliveTimeout() != 0 && GetKeepAliveTimeout() != static_cast<u32>(-1)) {
         m_pPingPacket->m_pTimeout->m_Interval = GetKeepAliveTimeout();
@@ -1875,27 +1809,6 @@ void nn::nex::PRUDPEndPoint::StartPing()
     GetStream()->m_TimeoutManager.SchedulePacketTimeout(m_pPingPacket);
 }
 
-// 0x003CE418 | fefates:callseq-callee [tier C]
-template <>
-DECOMP_NOINLINE qMap<u32, u32>::qMap()
-{
-    // nothing to do: the tree is constructed by the compiler
-}
-
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// 0x00834FBC
-void vector<bool, nn::nex::MemAllocator<bool> >::resize(u32 count, bool value)
-{
-    if (count > size()) {
-        insert(end(), count - size(), value);
-    } else if (count < size()) {
-        erase(begin() + count, end());
-    }
-}
-
-// 0x00835388
-template vector<bool, nn::nex::MemAllocator<bool> >::iterator vector<bool, nn::nex::MemAllocator<bool> >::_C_copy<vector<bool, nn::nex::MemAllocator<bool> >::iterator>(vector<bool, nn::nex::MemAllocator<bool> >::iterator first, vector<bool, nn::nex::MemAllocator<bool> >::iterator last, vector<bool, nn::nex::MemAllocator<bool> >::iterator result);
-} // namespace std

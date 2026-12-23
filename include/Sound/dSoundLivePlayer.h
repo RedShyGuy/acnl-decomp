@@ -49,10 +49,10 @@ public:
 
     void AllocateBuffers(); // 0x002A3BA8
     void Prepare(u32 soundId); // 0x002A3C88
-    DECOMP_NOINLINE bool StartSound(u32 tick); // 0x002A43D4
+    bool StartSound(u32 tick); // 0x002A43D4
     void UpdateCountdown(); // 0x002A4654
     void Update(); // 0x002A4764
-    DECOMP_EMIT_COPY void FreeBuffers() // 0x002A4CF0
+    void FreeBuffers() // 0x002A4CF0
     {
         if (!m_IsAllocated) {
             return;
@@ -66,11 +66,11 @@ public:
         m_IsAllocated = false;
     }
     // the tick at the milliseconds from the start
-    DECOMP_NOINLINE u32 CalcStartTick(u32 milliSeconds); // 0x002A4D44
+    u32 CalcStartTick(u32 milliSeconds); // 0x002A4D44
     // the songs after the 91 of the archive
     bool PlayExtra(u32 index, u32 milliSeconds); // 0x002A4E88
-    DECOMP_NOINLINE bool Play(u32 song, u32 milliSeconds); // 0x002A4E90
-    DECOMP_EMIT_COPY s16 GetBeatsPerBar() const // 0x0071CD04
+    bool Play(u32 song, u32 milliSeconds); // 0x002A4E90
+    s16 GetBeatsPerBar() const // 0x0071CD04
     {
         return m_IsPlaying ? m_BeatsPerBar : 0;
     }

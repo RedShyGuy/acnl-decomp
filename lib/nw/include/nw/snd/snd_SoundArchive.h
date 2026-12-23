@@ -109,7 +109,7 @@ public:
     struct SoundGroupInfo
     {
         // (inline)
-        SoundGroupInfo() : startId(0xFFFFFFFF), endId(0xFFFFFFFF), pFileIdTable(nullptr) {}
+        SoundGroupInfo() : startId(0xFFFFFFFF), endId(0xFFFFFFFF), pFileIdTable(NULL) {}
 
         u32 startId;                                // 0x0
         u32 endId;                                  // 0x4
@@ -135,7 +135,7 @@ public:
     struct FileInfo
     {
         // (inline)
-        FileInfo() : fileSize(0xFFFFFFFF), offsetFromFileBlockHead(0xFFFFFFFF), externalFilePath(nullptr) {}
+        FileInfo() : fileSize(0xFFFFFFFF), offsetFromFileBlockHead(0xFFFFFFFF), externalFilePath(NULL) {}
 
         u32 fileSize;                // 0x0
         u32 offsetFromFileBlockHead; // 0x4 (-1: none)

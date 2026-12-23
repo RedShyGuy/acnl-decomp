@@ -18,8 +18,15 @@ public:
     virtual ~SystemComponentGroup(); // 0x00398290 slot 0x00 | fefates:bytes
     // 0x0039825C slot 0x04 (deleting dtor)
     // (inline in the original, with copies out of line)
-    virtual const wchar_t* GetType() const; // 0x0072CD4C slot 0x08
-    virtual bool IsAKindOf(const wchar_t* pType) const; // 0x0072CD80 slot 0x0C
+    virtual const wchar_t* GetType() const { return L"SystemComponentGroup"; } // 0x0072CD4C slot 0x08
+    // 0x0072CD80 slot 0x0C
+    virtual bool IsAKindOf(const wchar_t* pType) const
+    {
+        if (wcscmp(L"SystemComponentGroup", pType) == 0) {
+            return true;
+        }
+        return wcscmp(L"SystemComponent", pType) == 0;
+    }
     virtual void vf_0x10(); // 0x00398058 slot 0x10
     virtual void OnInitialize(); // 0x00397D44 slot 0x18 (slot name from the reference symbols)
     virtual void OnTerminate(); // 0x00397D40 slot 0x1C (slot name from the reference symbols)

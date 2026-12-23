@@ -14,7 +14,7 @@ class BsMenuBestFriendListMgr : public ::MenuBase, public ::state::Mode<BsMenuBe
 {
 public:
     // what BsMenuBestFriendList asks for when it closes (s_Request)
-    enum Request : u8
+    enum Request
     {
         REQUEST_NONE = 0,
         REQUEST_CHAT_LOG = 1,
@@ -28,10 +28,10 @@ public:
     // 0x00777D28 (thunk)
     // 0x00777D14 (deleting thunk)
     virtual ~BsMenuBestFriendListMgr(); // 0x006AB504 slot 0x00
-    oml::framework::Result Initialize() override; // 0x00333E2C slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00333F6C slot 0x18
-    oml::framework::Result Calc() override; // 0x00333EDC slot 0x24
-    oml::framework::Result Draw() override; // 0x00333E24 slot 0x30
+    oml::framework::Result Initialize(); // 0x00333E2C slot 0x0C
+    oml::framework::Result Finalize(); // 0x00333F6C slot 0x18
+    oml::framework::Result Calc(); // 0x00333EDC slot 0x24
+    oml::framework::Result Draw(); // 0x00333E24 slot 0x30
 
     // the states (names from the table)
     void State_RequestBestFriendList(); // 0x00333D8C RequestBestFriendList

@@ -11,7 +11,7 @@
 // attribute of the eight parts of the unit. The named values are the pure attributes with an own walking sound
 // (SE_ACT_WALK_L_*) and furniture sliding sound (SE_ACT_FUR_CMN_SLIDE_*); a material with several values gets the value
 // as suffix. The other values are UNKNOWN_XX until the code that tests them shows their meaning.
-enum FieldAttribute : u8
+enum FieldAttribute
 {
     FIELD_ATTRIBUTE_UNKNOWN_00 = 0x00,
     FIELD_ATTRIBUTE_UNKNOWN_01 = 0x01,

@@ -104,7 +104,7 @@ void DispatcherThread()
             }
             result = nn::Result();
         }
-        if (result.IsFailure()) {
+        if (IsFailure(result)) {
             nndbgPanic();
         }
     }
@@ -215,7 +215,7 @@ nn::Result Finalize()
     if (result.IsSuccess()) {
         s_InitializeCount--;
     }
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         nndbgPanic();
     }
     if (result.IsSuccess()) {

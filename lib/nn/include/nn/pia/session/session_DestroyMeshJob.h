@@ -22,7 +22,11 @@ public:
     DestroyMeshJob(); // 0x00431540 | fefates:bytes [tier B]
     virtual ~DestroyMeshJob(); // 0x0043159C slot 0x00
     // 0x0043158C slot 0x04 (deleting dtor)
-    virtual void Trace(unsigned long long flag) const; // 0x00733870 slot 0x14
+    // 0x00733870 slot 0x14
+    virtual void Trace(unsigned long long flag) const
+    {
+        // empty (in the original too)
+    }
 
     // false if the job runs; isSystem: started by pia (the disconnect reason stays)
     bool Startup(nn::pia::common::CallContext* pCallContext, bool isSystem); // 0x00431444 | fefates:bytes-fuzzy [tier B]

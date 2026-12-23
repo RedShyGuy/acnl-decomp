@@ -63,7 +63,7 @@ public:
     static const int VOICE_PRIORITY = 0x7FFF;
 
     // (names are ours)
-    enum StartOffsetType : u8
+    enum StartOffsetType
     {
         START_OFFSET_TYPE_SAMPLE = 0,
         START_OFFSET_TYPE_MILLISEC = 1,
@@ -139,12 +139,12 @@ public:
     bool LoadHeader(bool result, nn::snd::CTR::AdpcmParam** ppAdpcmParams, u16 requestId); // 0x004D0694 | fefates:bytes [tier B]
     bool LoadStreamData(bool result, const LoadDataParam& param); // 0x004D0EB8 | fefates:bytes [tier B]
     // isPrefetch: the samples are in the prefetch data, at block prefetchBlockIndex of size prefetchBlockSize
-    DECOMP_NOINLINE bool LoadStreamData(bool result, const LoadDataParam& param, bool isPrefetch, u32 prefetchBlockIndex,
+    bool LoadStreamData(bool result, const LoadDataParam& param, bool isPrefetch, u32 prefetchBlockIndex,
                         u32 prefetchBlockSize); // 0x004D0ED8 | fefates:bytes [tier B]
 
     void Update(); // 0x004D1FE0 | fefates:bytes [tier B]
-    DECOMP_NOINLINE void UpdateBuffer(); // 0x004D0BB8 | fefates:bytes [tier B]
-    DECOMP_NOINLINE void UpdateVoiceParams(StreamTrack* pTrack); // 0x004D1318 | fefates:bytes [tier B]
+    void UpdateBuffer(); // 0x004D0BB8 | fefates:bytes [tier B]
+    void UpdateVoiceParams(StreamTrack* pTrack); // 0x004D1318 | fefates:bytes [tier B]
     bool ApplyStreamDataInfo(const StreamDataInfoDetail& info); // 0x004D1B14 | fefates:bytes [tier B]
     void ApplyTrackDataInfo(const StreamDataInfoDetail& info); // 0x004D1650 | fefates:bytes [tier B]
     bool LoadPrefetchBlocks(StreamSoundPrefetchFileReader& reader); // 0x004D1774 | fefates:bytes [tier B]
@@ -180,7 +180,7 @@ public:
         if (isPause != m_IsPausing) {
             for (u32 i = 0; i < m_ChannelCount; i++) {
                 MultiVoice* pVoice = m_Channels[i].m_pVoice;
-                if (pVoice != nullptr) {
+                if (pVoice != NULL) {
                     pVoice->Pause(isPause);
                 }
             }
@@ -232,11 +232,11 @@ public:
         }
         for (u32 i = 0; i < m_ChannelCount; i++) {
             MultiVoice* pVoice = VoiceManager::GetInstance().AllocVoice(1, VOICE_PRIORITY, VoiceCallbackFunc, &m_Channels[i]);
-            if (pVoice == nullptr) {
+            if (pVoice == NULL) {
                 for (u32 j = 0; j < i; j++) {
-                    if (m_Channels[j].m_pVoice != nullptr) {
+                    if (m_Channels[j].m_pVoice != NULL) {
                         m_Channels[j].m_pVoice->Free();
-                        m_Channels[j].m_pVoice = nullptr;
+                        m_Channels[j].m_pVoice = NULL;
                     }
                 }
                 return false;
@@ -249,18 +249,18 @@ public:
     void FreeBuffers()
     {
         for (u32 i = 0; i < m_ChannelCount; i++) {
-            if (m_Channels[i].m_pBuffer != nullptr) {
+            if (m_Channels[i].m_pBuffer != NULL) {
                 m_pBufferPool->Free(m_Channels[i].m_pBuffer);
-                m_Channels[i].m_pBuffer = nullptr;
+                m_Channels[i].m_pBuffer = NULL;
             }
         }
     }
     void FreeVoices()
     {
         for (u32 i = 0; i < m_ChannelCount; i++) {
-            if (m_Channels[i].m_pVoice != nullptr) {
+            if (m_Channels[i].m_pVoice != NULL) {
                 m_Channels[i].m_pVoice->Free();
-                m_Channels[i].m_pVoice = nullptr;
+                m_Channels[i].m_pVoice = NULL;
             }
         }
     }

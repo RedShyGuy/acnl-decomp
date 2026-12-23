@@ -7,7 +7,7 @@ namespace nex {
 // 0x003C11E0 slot 0x60 | fefates:bytes
 void nn::nex::NATTraversalRelayProtocolImpl::InitiateProbe(const nn::nex::StationURL& url)
 {
-    if (m_pOwner != nullptr) {
+    if (m_pOwner != NULL) {
         m_pOwner->m_pRelayInterface->RequestProbe(url);
     }
 }

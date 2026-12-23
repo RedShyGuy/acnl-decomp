@@ -11,8 +11,8 @@
 #include "stage/stage_Extern.h"
 #include "stage/stage_Tables.h"
 
-#include <cmath>
-#include <cstring>
+#include <math.h>
+#include <string.h>
 
 namespace stage {
 namespace {

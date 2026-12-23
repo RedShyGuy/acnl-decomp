@@ -84,17 +84,17 @@ u32* sead::ptcl::EmitterComplexCalc::calcChild_(u32* cmd, EmitterInstance* emitt
     s32 count = 0;
     s32 quad = 0;
     PtclInstance* ptcl = emitter->mChildHead;
-    while (ptcl != nullptr) {
+    while (ptcl != NULL) {
         if (ptcl->mCnt >= ptcl->mLife) {
             // the child dies
-            ptcl->mRes = nullptr;
+            ptcl->mRes = NULL;
             if (emitter->mChildHead == ptcl) {
                 emitter->mChildHead = ptcl->mNext;
-                if (ptcl->mNext != nullptr) {
-                    ptcl->mNext->mPrev = nullptr;
+                if (ptcl->mNext != NULL) {
+                    ptcl->mNext->mPrev = NULL;
                 }
             } else {
-                if (ptcl->mNext != nullptr) {
+                if (ptcl->mNext != NULL) {
                     ptcl->mNext->mPrev = ptcl->mPrev;
                 }
                 ptcl->mPrev->mNext = ptcl->mNext;
@@ -152,7 +152,7 @@ u32* sead::ptcl::EmitterComplexCalc::calcChild_(u32* cmd, EmitterInstance* emitt
             ptcl->mScale.x += ptcl->mScaleAdd1.x;
             ptcl->mScale.y += ptcl->mScaleAdd1.y;
         }
-        if (emitter->mRecord->childCallback != nullptr) {
+        if (emitter->mRecord->childCallback != NULL) {
             emitter->mRecord->childCallback(emitter, ptcl);
         }
         ptcl->mCnt++;
@@ -244,7 +244,7 @@ void sead::ptcl::EmitterComplexCalc::calcComplex_(EmitterInstance* emitter, Ptcl
             ptcl->mStripe = s_pSystem->allocAndConnectStripe(emitter, ptcl);
         }
         PtclStripe* stripe = ptcl->mStripe;
-        if (stripe != nullptr) {
+        if (stripe != NULL) {
             StripeHistory* hist = &stripe->mHistory[stripe->mHistoryPos];
             if (res->stripeFlag & 1) {
                 hist->pos = ptcl->mPos;
@@ -339,11 +339,11 @@ void sead::ptcl::EmitterComplexCalc::calcComplex_(EmitterInstance* emitter, Ptcl
     ptcl->mChildEmitCnt = 0;
     for (s32 i = 0; i < child.emitRate; i++) {
         PtclInstance* c = s_pSystem->allocPtcl();
-        if (c == nullptr) {
+        if (c == NULL) {
             continue;
         }
         c->mRes = res;
-        c->mStripe = nullptr;
+        c->mStripe = NULL;
         s32 life = child.life;
         c->mLife = life;
         if (res->childFlag & CHILD_FLAG_INHERIT_VEL) {
@@ -422,15 +422,15 @@ void sead::ptcl::EmitterComplexCalc::calcComplex_(EmitterInstance* emitter, Ptcl
 
         // in front of the list of the children
         PtclInstance* head = emitter->mChildHead;
-        if (head != nullptr) {
+        if (head != NULL) {
             head->mPrev = c;
             c->mNext = head;
         }
         emitter->mChildHead = c;
-        if (head == nullptr) {
-            c->mNext = nullptr;
+        if (head == NULL) {
+            c->mNext = NULL;
         }
-        c->mPrev = nullptr;
+        c->mPrev = NULL;
     }
 }
 
@@ -440,7 +440,7 @@ u32* sead::ptcl::EmitterComplexCalc::calcEmitter_(u32* cmd, EmitterInstance* emi
     EmitterSet* set = emitter->mEmitterSet;
     SimpleEmitterData* res = emitter->mRes;
     cmd = emitterDrawSetting_(cmd, emitter);
-    if (emitter->mRecord->emitterCallback != nullptr) {
+    if (emitter->mRecord->emitterCallback != NULL) {
         emitter->mRecord->emitterCallback(emitter);
     }
     // the stripes draw their particles themselves
@@ -448,11 +448,11 @@ u32* sead::ptcl::EmitterComplexCalc::calcEmitter_(u32* cmd, EmitterInstance* emi
     s32 count = 0;
     s32 quad = 0;
     PtclInstance* ptcl = emitter->mPtclHead;
-    while (ptcl != nullptr) {
+    while (ptcl != NULL) {
         count++;
         if (ptcl->mCnt >= ptcl->mLife) {
             PtclStripe* stripe = ptcl->mStripe;
-            if (stripe != nullptr) {
+            if (stripe != NULL) {
                 const StripeData* stripeData = getStripeData_(res);
                 if (stripe->mHistoryStart != stripe->mHistoryPos) {
                     // the stripe shrinks to the dead particle first
@@ -472,17 +472,17 @@ u32* sead::ptcl::EmitterComplexCalc::calcEmitter_(u32* cmd, EmitterInstance* emi
                 s_pSystem->removeStripe(stripe);
             }
             // the particle dies
-            ptcl->mRes = nullptr;
+            ptcl->mRes = NULL;
             if (emitter->mPtclHead == ptcl) {
                 emitter->mPtclHead = ptcl->mNext;
-                if (ptcl->mNext != nullptr) {
-                    ptcl->mNext->mPrev = nullptr;
+                if (ptcl->mNext != NULL) {
+                    ptcl->mNext->mPrev = NULL;
                 }
             } else {
-                if (ptcl->mNext != nullptr) {
+                if (ptcl->mNext != NULL) {
                     ptcl->mNext->mPrev = ptcl->mPrev;
                 }
-                if (ptcl->mPrev != nullptr) {
+                if (ptcl->mPrev != NULL) {
                     ptcl->mPrev->mNext = ptcl->mNext;
                 }
             }

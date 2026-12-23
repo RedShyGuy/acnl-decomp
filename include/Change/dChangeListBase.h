@@ -33,11 +33,11 @@ public:
     static const s32 NODE_NUM = 6;
 
     ChangeListBase(); // 0x00268868 (name after the RTTI)
-    ~ChangeListBase() override; // 0x00268A7C slot 0x00
-    void Finalize() override; // 0x00267D88 slot 0x0C
-    void Update() override; // 0x0026879C slot 0x10
-    bool IsIdle() const override; // 0x00719520 slot 0x14
-    bool Initialize() override; // 0x00267DC4 slot 0x18
+    ~ChangeListBase(); // 0x00268A7C slot 0x00
+    void Finalize(); // 0x00267D88 slot 0x0C
+    void Update(); // 0x0026879C slot 0x10
+    bool IsIdle() const; // 0x00719520 slot 0x14
+    bool Initialize(); // 0x00267DC4 slot 0x18
     // both layouts are animated, the window is registered
     virtual void Draw(); // 0x00267D14 slot 0x1C
     // the contents of the current page of the current holder are shown (here: only the holder buttons)

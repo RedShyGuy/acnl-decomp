@@ -13,7 +13,7 @@
 namespace imgdb {
 
 // results of the database functions (the file errors by the description ranges of nn::fs)
-enum Result : s8
+enum Result
 {
     RESULT_SUCCESS = 0,
     RESULT_NOT_FOUND = -1,
@@ -33,14 +33,14 @@ enum Result : s8
 };
 
 // where the images are
-enum StorageType : u8
+enum StorageType
 {
     STORAGE_TYPE_CTR_NAND = 0,
     STORAGE_TYPE_SD = 1,
     STORAGE_TYPE_TWL_NAND = 2,
 };
 
-enum ImageKind : u8
+enum ImageKind
 {
     IMAGE_KIND_NONE = 0,
     IMAGE_KIND_JPEG = 1,
@@ -49,7 +49,7 @@ enum ImageKind : u8
     IMAGE_KIND_NUM = 4,
 };
 
-enum ImageKindBit : u8
+enum ImageKindBit
 {
     IMAGE_KIND_BIT_JPEG = 1 << 1,  // 1 << IMAGE_KIND_JPEG
     IMAGE_KIND_BIT_MP = 1 << 2,
@@ -57,24 +57,24 @@ enum ImageKindBit : u8
 };
 
 // the consoles that touched an image (ImageInfo / ImageDbRecordParam keep one id per type)
-enum BodyIdType : u8
+enum BodyIdType
 {
     BODY_ID_TYPE_NUM = 4,
 };
 
-enum ShootingType : u8
+enum ShootingType
 {
 };
 
-enum HandleTypeBit : u8
+enum HandleTypeBit
 {
 };
 
-enum DistinctionTypeBit : u8
+enum DistinctionTypeBit
 {
 };
 
-enum SaveProcessType : u8
+enum SaveProcessType
 {
 };
 

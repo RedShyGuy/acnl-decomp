@@ -52,7 +52,7 @@ class ExpHeap : public ::pead::Heap
 {
 public:
     // how a free block is chosen
-    enum FindMode : u8
+    enum FindMode
     {
         FIND_MODE_FIRST_FIT = 0,
         FIND_MODE_SMALLEST_FIT = 1,
@@ -110,7 +110,7 @@ public:
     static ExpHeap* tryCreate(u32 size, const SafeStringBase<char>& name, Heap* parent, HeapDirection direction,
                               bool enableLock); // 0x0053D490 | nintendogs:callseq (parameter names are ours)
     // the first free block (all of the memory behind the heap object)
-    static DECOMP_NOINLINE void createMaxSizeFreeMemBlock_(ExpHeap* heap); // 0x0053CE64 | nintendogs:bytes [tier A]
+    static void createMaxSizeFreeMemBlock_(ExpHeap* heap); // 0x0053CE64 | nintendogs:bytes [tier A]
 
     // number of allocated blocks (inline in pia's common::HeapManager::Cleanup; name is ours)
     s32 getUseCount() const { return mUseList.mCount; }
@@ -119,8 +119,8 @@ public:
     MemBlock* allocFromHead_(u32 size)
     {
         MemBlock* block = findFreeMemBlockFromHead_(size, static_cast<FindMode>(mAllocMode));
-        if (block == nullptr) {
-            return nullptr;
+        if (block == NULL) {
+            return NULL;
         }
         u8* memory = block->getMemory();
         u32 rest = block->mSize - size;
@@ -130,27 +130,27 @@ public:
         splitRest_(block, memory + size, rest, size);
         return block;
     }
-    DECOMP_NOINLINE MemBlock* allocFromHead_(u32 size, s32 alignment); // 0x0053C9AC | nintendogs:bytes [tier A]
-    DECOMP_NOINLINE MemBlock* allocFromTail_(u32 size); // 0x0053CAAC | nintendogs:bytes [tier A]
-    DECOMP_NOINLINE MemBlock* allocFromTail_(u32 size, s32 alignment); // 0x0053CC14 | nintendogs:bytes [tier B]
+    MemBlock* allocFromHead_(u32 size, s32 alignment); // 0x0053C9AC | nintendogs:bytes [tier A]
+    MemBlock* allocFromTail_(u32 size); // 0x0053CAAC | nintendogs:bytes [tier A]
+    MemBlock* allocFromTail_(u32 size, s32 alignment); // 0x0053CC14 | nintendogs:bytes [tier B]
     // links the block into the free list (sorted by address) and merges neighbours
-    DECOMP_NOINLINE void pushToFreeList_(MemBlock* block); // 0x0053CD1C | nintendogs:bytes [tier A]
-    DECOMP_NOINLINE void mergeFreeList_(); // 0x0053CDA4 | nintendogs:bytes [tier A]
+    void pushToFreeList_(MemBlock* block); // 0x0053CD1C | nintendogs:bytes [tier A]
+    void mergeFreeList_(); // 0x0053CDA4 | nintendogs:bytes [tier A]
     MemBlock* findFreeMemBlockFromHead_(u32 size, FindMode mode) const; // 0x00749928 | nintendogs:bytes [tier A]
     MemBlock* findFreeMemBlockFromHead_(u32 size, s32 alignment, FindMode mode) const; // 0x007499C4 | nintendogs:bytes [tier A]
     MemBlock* findFreeMemBlockFromTail_(u32 size, s32 alignment, FindMode mode) const; // 0x00749A90 | nintendogs:bytes [tier A]
     // (inline everywhere)
     MemBlock* findFreeMemBlockFromTail_(u32 size, FindMode mode) const
     {
-        MemBlock* found = nullptr;
-        for (MemBlock* it = mFreeList.backOrNull(); it != nullptr && it != mFreeList.endObj(); it = mFreeList.prev(it)) {
+        MemBlock* found = NULL;
+        for (MemBlock* it = mFreeList.backOrNull(); it != NULL && it != mFreeList.endObj(); it = mFreeList.prev(it)) {
             if (size > it->mSize) {
                 continue;
             }
             if (mode == FIND_MODE_FIRST_FIT) {
                 return it;
             }
-            if (found == nullptr) {
+            if (found == NULL) {
                 found = it;
             } else if (mode == FIND_MODE_SMALLEST_FIT) {
                 if (found->mSize > it->mSize) {
@@ -164,8 +164,8 @@ public:
         }
         return found;
     }
-    DECOMP_NOINLINE void dumpUseList() const; // 0x007495CC | nintendogs:bytes [tier A]
-    DECOMP_NOINLINE void dumpFreeList() const; // 0x007496B8 | nintendogs:bytes [tier A]
+    void dumpUseList() const; // 0x007495CC | nintendogs:bytes [tier A]
+    void dumpFreeList() const; // 0x007496B8 | nintendogs:bytes [tier A]
     // orders blocks by their address (for ListImpl::sort; name after sead)
     static s32 compareMemBlockAddress_(const void* a, const void* b); // 0x0053CE50
 

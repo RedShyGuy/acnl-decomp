@@ -1,6 +1,6 @@
 #include "nw/snd/internal/driver/snd_StreamSoundPlayer.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "nn/snd/CTR/CTR_Api.h"
 #include "nw/snd/internal/driver/snd_Voice.h"
@@ -62,8 +62,8 @@ void nw::snd::internal::driver::StreamSoundPlayer::Initialize()
         track.m_UserSurroundPan = 0.0f;
     }
     for (u32 i = 0; i < CHANNEL_MAX; i++) {
-        m_Channels[i].m_pBuffer = nullptr;
-        m_Channels[i].m_pVoice = nullptr;
+        m_Channels[i].m_pBuffer = NULL;
+        m_Channels[i].m_pVoice = NULL;
     }
 }
 
@@ -89,10 +89,10 @@ bool nw::snd::internal::driver::StreamSoundPlayer::LoadHeader(bool result, nn::s
     }
     for (u32 i = 0; i < m_ChannelCount; i++) {
         void* pBuffer = m_pBufferPool->Alloc();
-        if (pBuffer == nullptr) {
+        if (pBuffer == NULL) {
             for (u32 j = 0; j < i; j++) {
                 m_pBufferPool->Free(m_Channels[j].m_pBuffer);
-                m_Channels[j].m_pBuffer = nullptr;
+                m_Channels[j].m_pBuffer = NULL;
             }
             Finalize();
             m_Unknown0x10 = true;
@@ -141,7 +141,7 @@ bool nw::snd::internal::driver::StreamSoundPlayer::LoadHeader(bool result, nn::s
     }
 
     for (u32 i = 0; i < m_ChannelCount; i++) {
-        if (ppAdpcmParams[i] != nullptr) {
+        if (ppAdpcmParams[i] != NULL) {
             m_Channels[i].m_pVoice->SetAdpcmParam(0, *ppAdpcmParams[i]);
         }
     }
@@ -175,7 +175,7 @@ void nw::snd::internal::driver::StreamSoundPlayer::UpdateBuffer()
         return;
     }
     MultiVoice* pVoice = m_Channels[0].m_pVoice;
-    if (pVoice == nullptr) {
+    if (pVoice == NULL) {
         return;
     }
     if (!pVoice->IsRun()) {
@@ -274,7 +274,7 @@ bool nw::snd::internal::driver::StreamSoundPlayer::LoadStreamData(bool result, c
 
             StreamChannel& channel = m_Channels[i];
             nn::snd::CTR::WaveBuffer* pWaveBuffer = &channel.m_WaveBuffers[param.blockIndex];
-            nn::snd::CTR::AdpcmContext* pAdpcmContext = nullptr;
+            nn::snd::CTR::AdpcmContext* pAdpcmContext = NULL;
             if (param.isAdpcmContextValid) {
                 pAdpcmContext = &channel.m_AdpcmContexts[param.blockIndex];
                 *pAdpcmContext = param.adpcmContext[i];
@@ -400,7 +400,7 @@ void nw::snd::internal::driver::StreamSoundPlayer::UpdateVoiceParams(StreamTrack
 
     for (int i = 0; i < pTrack->m_ChannelCount; i++) {
         MultiVoice* pVoice = pTrack->m_pChannels[i]->m_pVoice;
-        if (pVoice == nullptr) {
+        if (pVoice == NULL) {
             continue;
         }
         pVoice->SetVolume(volume);
@@ -440,11 +440,11 @@ void nw::snd::internal::driver::StreamSoundPlayer::VoiceCallbackFunc(MultiVoice*
     case MultiVoice::STATUS_FINISH_WAVE:
     case MultiVoice::STATUS_CANCEL:
         pVoice->Free();
-        pChannel->m_pVoice = nullptr;
+        pChannel->m_pVoice = NULL;
         break;
     case MultiVoice::STATUS_DROP_VOICE:
     case MultiVoice::STATUS_DROP_DSP:
-        pChannel->m_pVoice = nullptr;
+        pChannel->m_pVoice = NULL;
         break;
     }
 }
@@ -613,7 +613,7 @@ void nw::snd::internal::driver::StreamSoundPlayer::Stop()
 {
     m_pLoader->CancelRequest();
     for (u32 i = 0; i < m_ChannelCount; i++) {
-        if (m_Channels[i].m_pVoice != nullptr) {
+        if (m_Channels[i].m_pVoice != NULL) {
             m_Channels[i].m_pVoice->Stop();
         }
     }
@@ -684,11 +684,11 @@ void nw::snd::internal::driver::StreamSoundPlayer::Start()
         waveInfo.sampleRate = m_DataInfo.sampleRate;
         for (int j = 0; j < track.m_ChannelCount; j++) {
             StreamChannel* pChannel = track.m_pChannels[j];
-            if (pChannel == nullptr) {
+            if (pChannel == NULL) {
                 continue;
             }
             MultiVoice* pVoice = pChannel->m_pVoice;
-            if (pVoice == nullptr) {
+            if (pVoice == NULL) {
                 continue;
             }
             pVoice->Initialize(waveInfo, 0);
@@ -713,7 +713,7 @@ void nw::snd::internal::driver::StreamSoundPlayer::Update()
     m_pLoader->Update();
     if (m_IsStarted) {
         for (u32 i = 0; i < m_ChannelCount; i++) {
-            if (m_Channels[i].m_pVoice == nullptr) {
+            if (m_Channels[i].m_pVoice == NULL) {
                 // a voice was dropped
                 Stop();
                 m_IsFinished = true;
@@ -736,7 +736,7 @@ void nw::snd::internal::driver::StreamSoundPlayer::Update()
 // 0x004D211C | fefates:bytes [tier B]
 bool nw::snd::internal::driver::StreamSoundPlayer::Prepare(const PrepareArg& arg)
 {
-    if (!m_IsInitialized || arg.pLoader == nullptr) {
+    if (!m_IsInitialized || arg.pLoader == NULL) {
         return false;
     }
     m_pLoader = arg.pLoader;
@@ -767,7 +767,7 @@ void nw::snd::internal::driver::StreamSoundPlayer::Finalize()
     m_IsFinalizing = true;
     FreeBuffers();
     FreeVoices();
-    m_pBufferPool = nullptr;
+    m_pBufferPool = NULL;
     m_IsActive = false;
     m_IsInitialized = false;
     BasicSoundPlayer::Finalize();
@@ -775,7 +775,7 @@ void nw::snd::internal::driver::StreamSoundPlayer::Finalize()
 
 // 0x004D22B4 | fefates:bytes [tier B]
 nw::snd::internal::driver::StreamSoundPlayer::StreamSoundPlayer()
-    : m_IsLoopFromStart(false), m_pPrefetchData(nullptr), m_ChannelCount(0), m_TrackCount(0)
+    : m_IsLoopFromStart(false), m_pPrefetchData(NULL), m_ChannelCount(0), m_TrackCount(0)
 {
 }
 

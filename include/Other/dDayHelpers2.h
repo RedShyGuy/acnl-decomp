@@ -68,7 +68,7 @@ struct TourDetailFile {
 ASSERT_SIZE(TourDetailFile, 0x510);
 
 struct ParameterFiles {
-    enum Index : u32
+    enum Index
     {
         FILE_ENVIRONMENT = 0,        // Environment/EnvironmentParameter.bin
         FILE_LAMP_COLOR = 1,         // Environment/LampColor.bin
@@ -133,5 +133,5 @@ struct SvFgName;
 s32 Func7188D4(); // 0x007188D4
 
 namespace stage {
-enum Name : u8;
+enum Name;
 }

@@ -15,7 +15,7 @@ struct SvMail;
 struct TownMailSendState
 {
     // the bits of flags
-    enum Flag : u32 {
+    enum Flag {
         // (bits 0..3: 1 << the index of a player of the town whose mailbox was full when the pool was full)
         FLAG_MAILBOX_FULL = 1 << 0,
         FLAG_UNDELIVERABLE = 1 << 4,         // a letter was refused (another town, an unknown player or villager)
@@ -25,7 +25,7 @@ struct TownMailSendState
         FLAG_NOT_ALL_SENT = 1 << 8,          // the pool was full: letters stay with the player
     };
     // the values of state (1..3 are also the answers of the host, PACKET_TOWN_MAIL_RESULT)
-    enum State : u32 {
+    enum State {
         STATE_WAIT = 0,            // a guest waits for the answer of the host
         STATE_ADDED = 1,           // the host added the letter to the pool (the next one is sent)
         STATE_ADDED_POOL_FULL = 2, // the host added the letter, the pool is full now

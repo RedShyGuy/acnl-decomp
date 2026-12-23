@@ -9,9 +9,9 @@ class Color8
 {
 public:
     // white (inline; the copy out of line constructs arrays with __aeabi_vec_ctor)
-    DECOMP_EMIT_COPY Color8() : r(0xFF), g(0xFF), b(0xFF), a(0xFF) {} // 0x0048BA60 (name is ours)
+    Color8() : r(0xFF), g(0xFF), b(0xFF), a(0xFF) {} // 0x0048BA60 (name is ours)
     // (inline)
-    constexpr Color8(u8 red, u8 green, u8 blue, u8 alpha) : r(red), g(green), b(blue), a(alpha) {}
+    Color8(u8 red, u8 green, u8 blue, u8 alpha) : r(red), g(green), b(blue), a(alpha) {}
     // (inline) ARMCC passes a Color8 argument by reference and returns one through memory
     // (nw::lyt::Pane::SetVtxColor / GetVtxColor), which it does for classes with a copy constructor
     // or a destructor of their own; copies of classes with colors are still block copies

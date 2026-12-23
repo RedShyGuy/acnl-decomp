@@ -1,7 +1,7 @@
 #include "gui/dKey.h"
 
-#include <cstring>
-#include <cwchar>
+#include <string.h>
+#include <wchar.h>
 #include <new>
 
 #include "sead/seadHeap.h"
@@ -29,7 +29,7 @@ Key::Key(const Description& desc) : m_Desc(desc), m_Label(0), m_TextBoxName(), m
 
 // 0x004FE65C slot 0x00
 // 0x004FE648 (deleting dtor)
-DECOMP_NOINLINE DECOMP_NOIPA Key::~Key()
+Key::~Key()
 {
     if (m_ppLabels == NULL) {
         return;

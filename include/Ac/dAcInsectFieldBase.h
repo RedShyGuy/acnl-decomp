@@ -52,7 +52,7 @@ class AcInsectFieldBase : public ::AcInsectCommon
 {
 public:
     // m_State: the showing of BsShowMgr
-    enum State : u8
+    enum State
     {
         STATE_FREE = 0,           // it moves on the field (only then it is calculated and drawn)
         STATE_SHOW_REQUESTED = 1, // caught with the net (InsectCatcher::Catch), the showing waits for the host
@@ -60,7 +60,7 @@ public:
         STATE_LEAVING = 3,        // a copy of another console that waits until the stage control stops it (Leave)
     };
     // m_Flags (the other bits are unknown)
-    enum Flag : u32
+    enum Flag
     {
         FLAG_TEST_WATER = 1 << 1, // UpdateGround tests for water
     };
@@ -76,21 +76,21 @@ public:
     virtual void HandleCalcResult(oml::framework::Result); // 0x002C335C slot 0x28
     virtual bool CanDraw() const; // 0x002C40EC slot 0x2C
     // the sound started (bit 20 of the argument: it ignores the master volume)
-    void OnInitialized() override; // 0x002D5EF0 slot 0x4C
+    void OnInitialized(); // 0x002D5EF0 slot 0x4C
     // AcObjectBase::Move with the ground of UpdateGround
-    void Move() override; // 0x002C3F48 slot 0x64
-    const char* GetModelPath() const override; // 0x002AC8E8 slot 0x68
-    void UpdateWorldCurve() override; // 0x002C4118 slot 0x78
+    void Move(); // 0x002C3F48 slot 0x64
+    const char* GetModelPath() const; // 0x002AC8E8 slot 0x68
+    void UpdateWorldCurve(); // 0x002C4118 slot 0x78
     // an insect out of view for m_InvisibleFramesLimit frames is stopped by the stage control
-    void UpdateVisibility() override; // 0x002C341C slot 0x7C
+    void UpdateVisibility(); // 0x002C341C slot 0x7C
     // the speed along the rotation (with the pitch m_PrevRotation.x in three dimensions)
-    void UpdateVelocity() override; // 0x002C3E4C slot 0x80
-    f32 GetShadowOffset() const override; // 0x0071F89C slot 0x84
-    bool HasModel() const override; // 0x002C3CE4 slot 0x88
+    void UpdateVelocity(); // 0x002C3E4C slot 0x80
+    f32 GetShadowOffset() const; // 0x0071F89C slot 0x84
+    bool HasModel() const; // 0x002C3CE4 slot 0x88
     // vf_0x94 and the unit of the insect is x, z
-    bool IsAtUnit(s32 x, s32 z) override; // 0x0071F7CC slot 0x90
-    void SetupInsect() override; // 0x002C3070 slot 0x98
-    void CleanupInsect() override; // 0x002C3284 slot 0x9C
+    bool IsAtUnit(s32 x, s32 z); // 0x0071F7CC slot 0x90
+    void SetupInsect(); // 0x002C3070 slot 0x98
+    void CleanupInsect(); // 0x002C3284 slot 0x9C
     // (Stop; meaning of the slot unknown)
     virtual void vf_0xA0(); // 0x002C4114 slot 0xA0
     // (AcObjectShow::CreateInsect passes its resource loader (the model of the released insect) to the new insect; the
@@ -111,7 +111,7 @@ public:
     // BsInsectFieldMgr::RequestResource of the insect; false: not loaded yet
     virtual bool RequestResource(const char* path); // 0x002C3340 slot 0xC0
     // (the override of ObjectResource: the resource of BsInsectFieldMgr; nothing without a model)
-    bool LoadFile(const char* path) override; // 0x002C3C10 slot 0xC4
+    bool LoadFile(const char* path); // 0x002C3C10 slot 0xC4
     // the position on the ground (water: SplashDown and it leaves); true: it reached the ground
     virtual bool UpdateGround(); // 0x002C3758 slot 0xC8
     // the height of the field at the position
@@ -207,8 +207,8 @@ public:
     // a slot that the insect enters itself into while it is shown (BsShowMgr keeps one per player)
     struct Link
     {
-        DECOMP_NOINLINE Link() : pInsect(NULL), pNext(NULL) {} // 0x002C40BC
-        DECOMP_NOINLINE ~Link(); // 0x002C40CC
+        Link() : pInsect(NULL), pNext(NULL) {} // 0x002C40BC
+        ~Link(); // 0x002C40CC
 
         AcInsectFieldBase* pInsect; // 0x0
         Link* pNext;                // 0x4 the next link of the insect

@@ -1,6 +1,6 @@
 #include "Other/dMailLoadAdapt.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Sv/dSvMail.h"
 #include "netgame/dGameFunctions.h"
@@ -12,7 +12,7 @@
 
 namespace {
 // (inline) the letter after the mail system ran: written, it gets the paper, the persons and the indent; else cleared
-DECOMP_ALWAYS_INLINE void FinishNpcLetter(MailLoadAdapt* adapt, SvMail* mail, const void* npc, const SvPersonalId* player,
+inline void FinishNpcLetter(MailLoadAdapt* adapt, SvMail* mail, const void* npc, const SvPersonalId* player,
                                           const SvFgName* paper, u8 senderString)
 {
     mail->SetPaper2(*paper);
@@ -29,7 +29,7 @@ DECOMP_ALWAYS_INLINE void FinishNpcLetter(MailLoadAdapt* adapt, SvMail* mail, co
 }
 
 // (inline) the words of the letter, the villager and the player are taken over, the letter is cleared
-DECOMP_ALWAYS_INLINE void TakeLetter(MailLoadAdapt* adapt, SvMail* mail)
+inline void TakeLetter(MailLoadAdapt* adapt, SvMail* mail)
 {
     adapt->m_Header.Set(mail->GetHeader());
     adapt->m_Body.Set(mail->GetBody());

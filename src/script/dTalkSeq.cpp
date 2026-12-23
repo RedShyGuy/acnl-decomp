@@ -241,7 +241,7 @@ void TalkSeq::Reset()
 
 namespace {
 // (inline) a ruby goes on at the time of TalkSeq (from the first character on)
-DECOMP_ALWAYS_INLINE void ContinueRuby(TalkRuby* ruby, const TalkTimer& timer, bool isFast)
+inline void ContinueRuby(TalkRuby* ruby, const TalkTimer& timer, bool isFast)
 {
     if (ruby->m_CharNum == 0) {
         ruby->m_Timer.count = timer.count;

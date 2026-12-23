@@ -3,6 +3,7 @@
 #include "Bs/dBsGrRenderer.h"
 #include "g3d/g3d_System.h"
 #include "graphic/dScreenCamera.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gx/gx_Api.h"
 #include "nn/math/math_Api.h"
 #include "nw/gfx/gfx_MeshRenderer.h"
@@ -20,8 +21,8 @@
 #include "ssys/ma/dFlushCache.h"
 #include "ssys/ma/ma_Math.h"
 #include "stage/stage_Extern.h"
-#include <cmath>
-#include <cstring>
+#include <math.h>
+#include <string.h>
 
 extern const nn::math::VEC3 VEC3_ZERO;
 
@@ -58,7 +59,7 @@ const u32 FLOAT_UNIFORM_F32 = 0x80000000;
 const u32 UNIFORM_MATRIX_PALETTE = 25;
 
 // the heap of the allocator, else the current one
-DECOMP_ALWAYS_INLINE sead::Heap* GetHeap(ssys::ma::Allocator* allocator)
+inline sead::Heap* GetHeap(ssys::ma::Allocator* allocator)
 {
     sead::Heap* heap = allocator->m_pHeap;
     if (heap == NULL) {
@@ -68,7 +69,7 @@ DECOMP_ALWAYS_INLINE sead::Heap* GetHeap(ssys::ma::Allocator* allocator)
 }
 
 // the normals of a point from its neighbours (the point itself at the edges)
-DECOMP_ALWAYS_INLINE void CalcNormal(nn::math::VEC3* normal, nn::math::VEC3* backNormal, const nn::math::VEC3* positions,
+inline void CalcNormal(nn::math::VEC3* normal, nn::math::VEC3* backNormal, const nn::math::VEC3* positions,
                                      s32 index, s32 left, s32 right, s32 top, s32 bottom)
 {
     const nn::math::VEC3& pointTop = positions[index + top * FlagFunctor::SIDE_NUM];
@@ -90,7 +91,7 @@ DECOMP_ALWAYS_INLINE void CalcNormal(nn::math::VEC3* normal, nn::math::VEC3* bac
     backNormal->z = -normal->z;
 }
 
-DECOMP_ALWAYS_INLINE u32 GetPhysicalAddr(const void* address)
+inline u32 GetPhysicalAddr(const void* address)
 {
     return nngxGetPhysicalAddr(reinterpret_cast<uptr>(address));
 }
@@ -405,10 +406,10 @@ void FlagFunctor::Draw(nw::gfx::MeshRenderer* renderer, const nn::math::MTX34& v
           nw::gfx::ShaderProgram::BOOL_SMOOTH_SKINNING | nw::gfx::ShaderProgram::BOOL_RIGID_SKINNING);
     u32* matrixCommand = nn::gx::detail::s_pCommandBufferCurrent;
     matrixCommand[0] = FLOAT_UNIFORM_F32 | UNIFORM_MATRIX_PALETTE;
-    matrixCommand[1] = nn::gr::CTR::detail::CommandHeader(REG_VSH_FLOATUNIFORM_INDEX);
+    matrixCommand[1] = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);
     nw::gfx::internal::NWCopyMtx34WithHeader(reinterpret_cast<f32*>(matrixCommand + 2),
                                              reinterpret_cast<const f32*>(&model->m_WorldMatrix),
-                                             nn::gr::CTR::detail::CommandHeader(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
+                                             PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
     nn::gx::detail::s_pCommandBufferCurrent += 16;
     nn::gx::detail::s_pCommandBufferCurrent =
         nw::gfx::internal::FastWordCopyAsm_6(nn::gx::detail::s_pCommandBufferCurrent, program->m_VertexBoolUniformCommand);

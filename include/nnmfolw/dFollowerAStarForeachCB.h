@@ -19,7 +19,7 @@ public:
     {
     }
 
-    void Call(RoadSearchNode* node) override; // 0x0062D414 slot 0x00
+    void Call(RoadSearchNode* node); // 0x0062D414 slot 0x00
 
     RoadSearch<IRootLocateRelative>* m_pSearch; // 0x4
     RoadSearchPos m_Start;                      // 0x8

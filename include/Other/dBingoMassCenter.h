@@ -16,10 +16,10 @@ public:
 
     // (inline in the constructor of BsMenuBingoCard)
     BingoMassCenter() {}
-    ~BingoMassCenter() override; // 0x00283AD0 slot 0x00
+    ~BingoMassCenter(); // 0x00283AD0 slot 0x00
     // 0x00283A64 slot 0x04 (deleting dtor)
     // (inline: BsMenuBingoCard::Initialize has it embedded)
-    void Setup(ssys::ma::lyt::ArcResAccReader* reader) override // 0x002839C4 slot 0x08
+    void Setup(ssys::ma::lyt::ArcResAccReader* reader) // 0x002839C4 slot 0x08
     {
         m_Layout.m_pArcReader = reader;
         m_Layout.m_Layer = LAYER;
@@ -29,7 +29,7 @@ public:
         m_SelectOkAnim.Initialize("event_bng_flshC_select_ok.bclan", reader);
         SetupButton(reader);
     }
-    void SetNumber(u32 number) override; // 0x00283A48 slot 0x0C
-    void SetupButton(ssys::ma::lyt::ArcResAccReader* reader) override; // 0x00283880 slot 0x10
-    void Punch() override; // 0x0028375C slot 0x14
+    void SetNumber(u32 number); // 0x00283A48 slot 0x0C
+    void SetupButton(ssys::ma::lyt::ArcResAccReader* reader); // 0x00283880 slot 0x10
+    void Punch(); // 0x0028375C slot 0x14
 };

@@ -15,7 +15,7 @@ public:
     virtual ~DirectionalFragmentLight(); // 0x004F0F28 slot 0x00
     // 0x004F0F04 (deleting dtor)
     // a directional light pointing down and to the side; always true
-    bool Initialize(nw::os::IAllocator* allocator) override; // 0x004F0EA0 slot 0x14
+    bool Initialize(nw::os::IAllocator* allocator); // 0x004F0EA0 slot 0x14
 };
 ASSERT_SIZE(DirectionalFragmentLight, 0x11C);
 } // namespace g3d

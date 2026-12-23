@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "nn/Result.h"
+#include "nn/pia/common/common_Result.h"
 #include "nn/pia/local/local_LocalNetworkTypes.h"
 #include "nn/pia/session/session_ISessionInfo.h"
 
@@ -34,14 +35,25 @@ public:
     virtual u8 GetSubId() const = 0; // slot 0x08
     virtual u32 GetSessionId() const = 0; // slot 0x0C
     virtual u8 GetCurrentParticipants() const = 0; // slot 0x10
-    virtual bool IsValid() const; // 0x00730288 slot 0x14
+    virtual bool IsValid() const { return m_IsValid; } // 0x00730288 slot 0x14
     virtual u8 GetMaxParticipants() const = 0; // slot 0x18
     virtual bool IsOpened() const = 0; // slot 0x1C
     virtual void Clear(); // 0x00416BB0 slot 0x20
     virtual void Trace(u64 flag) const = 0; // slot 0x24
     virtual nn::Result GetApplicationData(void* pBuffer, u32 bufferSize) const = 0; // slot 0x28
     virtual nn::Result GetApplicationDataSize(u32* pSize) const = 0; // slot 0x2C
-    virtual nn::Result GetLinkLevel(u8* pLevel) const; // 0x0073024C slot 0x30 (name is ours)
+    // 0x0073024C slot 0x30 (name is ours)
+    virtual nn::Result GetLinkLevel(u8* pLevel) const
+    {
+        if (!m_IsValid) {
+            return common::RESULT_INVALID_STATE;
+        }
+        if (!common::IsValidPointer(pLevel)) {
+            return common::RESULT_INVALID_ARGUMENT;
+        }
+        *pLevel = m_LinkLevel;
+        return nn::Result();
+    }
     virtual nn::Result GetStationInfos(nn::pia::local::LocalStationInfoBuffer* pBuffer) const = 0; // slot 0x34
     virtual nn::Result GetBssid(u8* pBssid) const = 0; // slot 0x38
     virtual const nn::pia::local::LocalNetworkDescription* GetNetworkDescription() const = 0; // slot 0x3C
@@ -52,7 +64,7 @@ public:
     // the link level of the found network of the index (name is ours)
     nn::Result UpdateLinkLevel(u32 index); // 0x00416B98
 
-    bool m_IsValid;    // 0x4
+    u8 m_IsValid;      // 0x4, a flag (read as a byte, not as a bool)
     u8 m_LinkLevel;    // 0x5, of the network (LocalNetwork::GetLinkLevel)
 };
 ASSERT_SIZE(LocalSessionInfo, 0x8);

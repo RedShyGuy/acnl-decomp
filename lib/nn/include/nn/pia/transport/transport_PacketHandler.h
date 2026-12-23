@@ -5,6 +5,7 @@
 #include "nn/pia/common/common_CryptoSetting.h"
 #include "nn/pia/common/common_RootObject.h"
 #include "nn/pia/pia_Types.h"
+#include "nn/pia/transport/transport_PacketAnalyzer.h"
 #include "nn/pia/transport/transport_PacketStream.h"
 #include "nn/pia/transport/transport_ProtocolId.h"
 #include "nn/pia/transport/transport_ProtocolMessageReader.h"
@@ -38,8 +39,8 @@ public:
     class Iterator;
 
     PacketHandler(); // 0x0044ED18 | fefates:bytes [tier B]
-    virtual bool isKindOf(const pead::RuntimeTypeInfo::Interface* typeInfo) const; // 0x00734CE0 slot 0x00
-    virtual const pead::RuntimeTypeInfo::Interface* getTypeInfo() const; // 0x00734BEC slot 0x04
+    virtual bool isKindOf(const pead::RuntimeTypeInfo::Interface* typeInfo) const { return typeInfo == getTypeInfoStatic(); } // 0x00734CE0 slot 0x00
+    virtual const pead::RuntimeTypeInfo::Interface* getTypeInfo() const { return getTypeInfoStatic(); } // 0x00734BEC slot 0x04
     virtual ~PacketHandler(); // 0x0044ED8C slot 0x08 | fefates:bytes
     // 0x0044ED64 slot 0x0C (deleting dtor)
     // a writer for a message of size bytes of payload; null if there is no room. isOwnPacket: the
@@ -53,7 +54,7 @@ public:
     virtual common::Packet* AssignPacket(nn::pia::StationIndex stationIndex, unsigned int stationBitmap, const nn::pia::common::StationAddress& address, bool isOwnPacket); // 0x0044E16C slot 0x20 | fefates:bytes
     virtual void RelayMessage(const nn::pia::transport::ProtocolMessageReader& reader); // 0x0044E2AC slot 0x24
     virtual void BeginIteration(); // 0x0044E4E4 slot 0x28 | fefates:bytes
-    virtual bool IsEndIteration() const; // 0x00734BD0 slot 0x2C | fefates:bytes
+    virtual bool IsEndIteration() const { return m_IterationIndex >= m_pReader->m_Count; } // 0x00734BD0 slot 0x2C | fefates:bytes
     virtual void NextIteration(); // 0x0044E2B0 slot 0x30 | fefates:bytes-fuzzy
     // the size of the received packet; less than its header if the packet is invalid
     virtual u32 CheckPacket(const nn::pia::common::Packet& packet); // 0x0044DE94 slot 0x34

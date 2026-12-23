@@ -1,6 +1,6 @@
 #include "Bs/dTourAcreList.h"
 #include "sead/seadSafeStringBase.h"
-#include <cstring>
+#include <string.h>
 
 namespace {
 

@@ -31,7 +31,7 @@ public:
     {
     public:
         explicit ListNodeMiiModelBase(MiiModelBase* owner) : m_pOwner(owner) {}
-        virtual ~ListNodeMiiModelBase() override;
+        virtual ~ListNodeMiiModelBase();
         // 0x004DF99C (deleting dtor)
 
         MiiModelBase* m_pOwner; // 0xC
@@ -39,7 +39,7 @@ public:
     ASSERT_SIZE(ListNodeMiiModelBase, 0x10);
 
     // m_State
-    enum State : u8
+    enum State
     {
         STATE_NONE = 0,
         STATE_WAITING = 1,   // in the init list: the CFL model is made in the next Update

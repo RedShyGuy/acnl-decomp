@@ -23,7 +23,7 @@ class BsMenuTab : public ::Base, public ::state::Mode<BsMenuTab>
 {
 public:
     // the tabs (names after libgarden TabName)
-    enum TabName : u8
+    enum TabName
     {
         TAB_ITEM = 0,
         TAB_DESIGN = 1,
@@ -44,7 +44,7 @@ public:
     static const u16 TAB_BITS_BOUND = 0x8000;
 
     // what the tab does after its button was decided (m_Mode; names after libgarden)
-    enum TabMode : u8
+    enum TabMode
     {
         MODE_NONE = 0,
         MODE_TAB_SELECTION = 1,
@@ -55,7 +55,7 @@ public:
 
     // the bits of s_Flags (shared by the menus; MENU_IN, MENU_IN_DONE, MENU_OUT, DO_NOT_UPDATE_BUTTONS and
     // INVENTORY_TAB_ONLY after libgarden, the others are ours after what the code does with them)
-    enum Flag : u32
+    enum Flag
     {
         FLAG_MAP_1 = 1 << 0,
         FLAG_MAP_2 = 1 << 1,
@@ -77,7 +77,7 @@ public:
 
     // the requests of the menus to the tab bar (BsMenuMgr::s_Unknown950D24, read once per frame by ApplyRequest;
     // names are ours after the state they start)
-    enum Request : u8
+    enum Request
     {
         REQUEST_TAB_OUT = 0,
         REQUEST_TAB_IN = 1,
@@ -95,51 +95,51 @@ public:
 
     BsMenuTab(); // 0x006D98E0 | libgarden [tier A]
     // 0x006D9AA8 (deleting dtor)
-    ~BsMenuTab() override; // 0x006D9AB8 slot 0x00 | libgarden
-    oml::framework::Result Initialize() override; // 0x006D968C slot 0x0C | libgarden
-    oml::framework::Result Finalize() override; // 0x006D98C0 slot 0x18 | libgarden
-    oml::framework::Result Calc() override; // 0x006D978C slot 0x24 | libgarden
-    oml::framework::Result Draw() override; // 0x006D939C slot 0x30 | libgarden
+    ~BsMenuTab(); // 0x006D9AB8 slot 0x00 | libgarden
+    oml::framework::Result Initialize(); // 0x006D968C slot 0x0C | libgarden
+    oml::framework::Result Finalize(); // 0x006D98C0 slot 0x18 | libgarden
+    oml::framework::Result Calc(); // 0x006D978C slot 0x24 | libgarden
+    oml::framework::Result Draw(); // 0x006D939C slot 0x30 | libgarden
 
     // all tabs are hidden and their animations, buttons and flags reset (BsMenuMgr::Reset; name is ours)
-    DECOMP_NOINLINE void Reset(); // 0x006D93D0
+    void Reset(); // 0x006D93D0
     // the current button of both controls is unselected (called by other menus; name is ours)
-    DECOMP_NOINLINE void UnselectCurrent(); // 0x006D5EB4
+    void UnselectCurrent(); // 0x006D5EB4
     // the buttons of both controls are disabled (or enabled again; called by other menus; name is ours)
-    DECOMP_NOINLINE void SetButtonsDisabled(bool disabled); // 0x006D9898
+    void SetButtonsDisabled(bool disabled); // 0x006D9898
 
     // the input of the controls (B or the X of the item tab): the hand cursor mode of BsMenuMgr ends
     static bool CheckInput(); // 0x006D5EF0 | libgarden [tier A]
 
     // (names are ours) the archive is read: the fonts, the layout, the animations, the groups and panes of the tabs
-    DECOMP_NOINLINE void Build(); // 0x006D53CC
+    void Build(); // 0x006D53CC
     // the controls and the buttons of the tabs, the text of the call tab
-    DECOMP_NOINLINE void SetupButtons(); // 0x006D6A28
+    void SetupButtons(); // 0x006D6A28
     // the request of the menus (BsMenuMgr::s_Unknown950D24) changes the state
-    DECOMP_NOINLINE void ApplyRequest(); // 0x006D5738
+    void ApplyRequest(); // 0x006D5738
     // the controls are updated; while a tab is selected they are disabled when the handler or the player blocks them
-    DECOMP_NOINLINE void UpdateButtons(); // 0x006D5C80
+    void UpdateButtons(); // 0x006D5C80
     // the mark of a best friend online is shown if one is
-    DECOMP_NOINLINE void UpdateFriendOnMark(); // 0x006D915C
+    void UpdateFriendOnMark(); // 0x006D915C
     // the blinking of the plus tab (party list)
-    DECOMP_NOINLINE void UpdatePlusOn(); // 0x006D9270
+    void UpdatePlusOn(); // 0x006D9270
     // the tab goes out with the out animation; true when done (or when it was not visible)
-    DECOMP_NOINLINE bool AnimateTabOut(u32 tab); // 0x006D6944
+    bool AnimateTabOut(u32 tab); // 0x006D6944
     // all tabs come in / go out
-    DECOMP_NOINLINE void SetAllTabsIn(); // 0x006D7EA4
-    DECOMP_NOINLINE void SetAllTabsOut(); // 0x006D840C
+    void SetAllTabsIn(); // 0x006D7EA4
+    void SetAllTabsOut(); // 0x006D840C
     // the image post dialog (by m_DialogMode)
-    DECOMP_NOINLINE void OpenImageUpDialog(); // 0x006D8BE0
+    void OpenImageUpDialog(); // 0x006D8BE0
 
     // (libgarden)
-    DECOMP_NOINLINE void UpdateIn(); // 0x006D59E4 | libgarden [tier A]
-    DECOMP_NOINLINE void UpdateUpperTabAppearance(); // 0x006D6F54 | libgarden [tier A]
-    DECOMP_NOINLINE void UpdateLowerTabAppearance(); // 0x006D74A4 | libgarden [tier A]
-    DECOMP_NOINLINE void BindIn(); // 0x006D7050 | libgarden [tier A]
-    DECOMP_NOINLINE void BindOut(); // 0x006D75DC | libgarden [tier A]
-    DECOMP_NOINLINE bool AnimateIn(); // 0x006D7380 | libgarden [tier A]
-    DECOMP_NOINLINE bool AnimateOut(); // 0x006D7D5C | libgarden [tier A]
-    DECOMP_NOINLINE void CheckFriendOnline(); // 0x006D8D38 | libgarden [tier A]
+    void UpdateIn(); // 0x006D59E4 | libgarden [tier A]
+    void UpdateUpperTabAppearance(); // 0x006D6F54 | libgarden [tier A]
+    void UpdateLowerTabAppearance(); // 0x006D74A4 | libgarden [tier A]
+    void BindIn(); // 0x006D7050 | libgarden [tier A]
+    void BindOut(); // 0x006D75DC | libgarden [tier A]
+    bool AnimateIn(); // 0x006D7380 | libgarden [tier A]
+    bool AnimateOut(); // 0x006D7D5C | libgarden [tier A]
+    void CheckFriendOnline(); // 0x006D8D38 | libgarden [tier A]
 
     // the states and their transitions (libgarden: State_*, Trans_* for the transitions it names)
     void State_Idle();               // 0x006D5C78 待機 (wait)

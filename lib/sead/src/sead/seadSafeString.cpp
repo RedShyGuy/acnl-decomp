@@ -4,7 +4,7 @@
 #include "sead/seadFixedSafeString.h"
 #include "sead/seadWFixedSafeString.h"
 #include "sead/seadFormatFixedSafeString.h"
-#include <cstring>
+#include <string.h>
 
 // The functions of the SafeString classes and the copies of their template members (the name of the
 // file is ours).

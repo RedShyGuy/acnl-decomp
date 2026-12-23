@@ -105,7 +105,7 @@ inline u16 TabBit(u32 tab)
 
 // the post tab is shown: no local, friend or random match is connecting (in a local match only alone), and no tab
 // or the post or back tab is the current one
-DECOMP_ALWAYS_INLINE bool IsPostTabShown(s8 currentTab)
+inline bool IsPostTabShown(s8 currentTab)
 {
     netgame::ConnectMgr* connect = &netgame::NetGameMgr::s_pInstance->m_ConnectMgr;
     if (connect->IsConnectingOrDisconnecting(netgame::ConnectMgr::CONNECTION_LOCAL)) {
@@ -122,7 +122,7 @@ DECOMP_ALWAYS_INLINE bool IsPostTabShown(s8 currentTab)
 }
 
 // the call tab is shown: on the tour desk during a random match, unless the player is the one the tour waits for
-DECOMP_ALWAYS_INLINE bool IsCallTabShown(s8 currentTab)
+inline bool IsCallTabShown(s8 currentTab)
 {
     netgame::ConnectMgr* connect = &netgame::NetGameMgr::s_pInstance->m_ConnectMgr;
     if (stage::GetCurrent() != stage::NAME_TOUR_DESK) {
@@ -140,7 +140,7 @@ DECOMP_ALWAYS_INLINE bool IsCallTabShown(s8 currentTab)
 }
 
 // a text of SYS_2D_Dialog_Text in the common dialog of the kind
-DECOMP_ALWAYS_INLINE void OpenDialogText(s32 index, u8 kind)
+inline void OpenDialogText(s32 index, u8 kind)
 {
     BsMenuMgr::Func6D32D0();
     DialogTextRequest request;
@@ -152,7 +152,7 @@ DECOMP_ALWAYS_INLINE void OpenDialogText(s32 index, u8 kind)
 }
 
 // the hand cursor of the menus ends
-DECOMP_ALWAYS_INLINE void EndHandMode()
+inline void EndHandMode()
 {
     if (BsMenuMgr::Get()->m_HandMode == 1) {
         if (BsMenuMgr::Get()->m_pBsHandCursor != NULL) {
@@ -163,7 +163,7 @@ DECOMP_ALWAYS_INLINE void EndHandMode()
 }
 
 // the button of the tab looks pressed
-DECOMP_ALWAYS_INLINE void ShowPressed(ButtonActionNodeEx& node)
+inline void ShowPressed(ButtonActionNodeEx& node)
 {
     node.m_IsPressed = true;
     node.Animate(node.m_TouchOk, node.m_IsPressed);
@@ -171,7 +171,7 @@ DECOMP_ALWAYS_INLINE void ShowPressed(ButtonActionNodeEx& node)
 }
 
 // the x of a pane changes (y and z stay)
-DECOMP_ALWAYS_INLINE void SetPaneX(nw::lyt::Pane* pane, f32 x)
+inline void SetPaneX(nw::lyt::Pane* pane, f32 x)
 {
     pane->SetTranslate(nn::math::VEC3(x, pane->m_Translate.y, pane->m_Translate.z));
 }
@@ -709,7 +709,7 @@ void BsMenuTab::SetupButtons()
     m_ButtonControl2.m_Flags =
         (m_ButtonControl2.m_Flags & ~ButtonActionControl::ENABLE_BUTTON_SHORTCUT) | ButtonActionControl::FLAG_80;
 
-    ButtonActionNode::Info info = {};
+    ButtonActionNode::Info info = {0};
     info.pos.x = 0.0f;
     info.pos.y = -60.0f;
     const u32 inputs[TAB_NUM] = {BsMenuMgr::INPUT_X, 0, 0, 0, 0, 0, 0, 0, 0, 0, BsMenuMgr::INPUT_B};

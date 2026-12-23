@@ -14,5 +14,5 @@ public:
     virtual ~ResourceLoadAsyncSkeletal(); // 0x0033FB7C slot 0x00
     // 0x0033FB38 (deleting dtor)
     // (the setup of the file runs with the lock of the heap)
-    bool LoadFile(const char* path) override; // 0x0033FA1C slot 0x24
+    bool LoadFile(const char* path); // 0x0033FA1C slot 0x24
 };

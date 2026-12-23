@@ -15,8 +15,8 @@ class Allocator;
 class FileData
 {
 public:
-    DECOMP_EMIT_COPY DECOMP_NOINLINE FileData() : m_pHeap(NULL), m_pData(NULL), m_Size(0), m_IsLoaded(false) {} // 0x0012D3A0
-    DECOMP_EMIT_COPY DECOMP_NOIPA ~FileData() {} // 0x0013C988
+    FileData() : m_pHeap(NULL), m_pData(NULL), m_Size(0), m_IsLoaded(false) {} // 0x0012D3A0
+    ~FileData() {} // 0x0013C988
     // forgets the buffer (does not free it)
     void Clear(); // 0x0056AF74
 
@@ -26,7 +26,7 @@ public:
     // (a copy of an inline function outside the code of this file in the original)
     bool Load(const sead::SafeStringBase<char>& path, sead::Heap* heap, s32 alignment);
     // frees the buffer
-    DECOMP_EMIT_COPY void Unload() // 0x00139490
+    void Unload() // 0x00139490
     {
         if (m_IsLoaded) {
             if (m_pHeap != NULL) {

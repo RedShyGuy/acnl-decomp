@@ -15,8 +15,8 @@ public:
     // (inline)
     explicit TchOnButton(const Description& desc) : ButtonEx(desc), m_IsTouchOn(false) {}
     // (the enabled state clears the touch-on state)
-    void SetEnabled(bool enabled, bool playAnimation, bool keepAnimation) override; // 0x004FF650 slot 0x10 (falls into ButtonEx::SetEnabled)
-    void UpdateDecided() override; // 0x004F7F5C slot 0x30
+    void SetEnabled(bool enabled, bool playAnimation, bool keepAnimation); // 0x004FF650 slot 0x10 (falls into ButtonEx::SetEnabled)
+    void UpdateDecided(); // 0x004F7F5C slot 0x30
     // touch on: the button is disabled with its animation (not while held; never while disabled)
     virtual void SetTouchOn(bool isTouchOn); // 0x004F7F1C slot 0x3C
     virtual bool IsTouchOn() const { return m_IsTouchOn; } // 0x00747560 slot 0x40

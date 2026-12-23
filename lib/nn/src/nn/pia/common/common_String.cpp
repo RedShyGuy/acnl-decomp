@@ -19,7 +19,7 @@ int nn::pia::common::String::Format(const char* format, ...)
     va_start(args, format);
     int length = vsnprintf(m_Buffer, BUFFER_SIZE, format, args);
     va_end(args);
-    if (length >= BUFFER_SIZE) {
+    if (length >= sizeof(m_Buffer)) {
         m_Buffer[BUFFER_SIZE - 1] = '\0';
         length = BUFFER_SIZE - 1;
     }
@@ -31,12 +31,6 @@ nn::pia::common::String::String(const char* str)
 {
     strncpy(m_Buffer, str, BUFFER_SIZE - 1);
     m_Buffer[BUFFER_SIZE - 1] = '\0';
-}
-
-// 0x007333D4 (name after StepSequenceJob::Trace)
-void nn::pia::common::String::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace common
