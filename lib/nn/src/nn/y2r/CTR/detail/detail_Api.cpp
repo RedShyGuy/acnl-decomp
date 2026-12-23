@@ -25,8 +25,8 @@ void CheckResult(nn::Result result)
     }
 }
 
-// DMA works from device memory and WRAM only (inlined in the original, also with GCC)
-inline __attribute__((always_inline)) void CheckBuffer(uptr buffer)
+// DMA works from device memory and WRAM only (inlined in the original)
+inline void CheckBuffer(uptr buffer)
 {
     if (nn::os::GetDeviceMemoryAddress() <= buffer &&
         buffer < nn::os::GetDeviceMemoryAddress() + nn::os::GetDeviceMemorySize()) {

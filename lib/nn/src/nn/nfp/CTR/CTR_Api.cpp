@@ -319,6 +319,15 @@ nn::Result Finalize()
 } // namespace nfp
 } // namespace nn
 
+template <int Level, int Summary, int Module, int DescriptionBegin, int DescriptionEnd, int Description>
+bool nn::Result::ConstRange<Level, Summary, Module, DescriptionBegin, DescriptionEnd, Description>::Includes(
+    nn::Result result)
+{
+    const bit32 module = result.GetModule();
+    return module == static_cast<bit32>(Module) && DescriptionBegin <= static_cast<int>(result.GetDescription()) &&
+           static_cast<int>(result.GetDescription()) <= DescriptionEnd;
+}
+
 // 0x007E5574 | fefates:bytes [tier B]
 template bool nn::Result::ConstRange<-5, 6, 97, 600, 600, 600>::Includes(nn::Result);
 

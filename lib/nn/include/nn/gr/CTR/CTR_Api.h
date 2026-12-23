@@ -27,7 +27,7 @@ u32* MakeChannel0SubroutineCommand(u32* command, u32* sizeAddress, u32 address, 
 // resets the shader, the fixed attributes, lighting, textures and the render state (name is ours)
 u32* MakeDisableAllCommand(u32* command); // 0x00349C54 (name is ours)
 
-__attribute__((used)) inline u32 Float32ToFloat24(f32 value)
+inline u32 Float32ToFloat24(f32 value)
 {
     const u32 bits = detail::BitsOf(value);
     const u32 sign = bits >> 31;

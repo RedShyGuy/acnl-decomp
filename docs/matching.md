@@ -27,6 +27,10 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
 - `bl X; pop {..., pc}` instead of the tail call `b X`: X is an inline function (header) or a template
   that was emitted in this file but not inlined. `b X` is an ordinary function.
 - Functions that the original always calls belong in the .cpp, not inline in the header.
+- ARMCC does not inline a function whose body comes after the call in the file. A template member that the
+  original calls out of line from a file can be declared in the class and defined in that file behind its
+  callers, next to its explicit instantiation (`nn::Result::ConstRange<...>::Includes` in nfp/CTR/CTR_Api.cpp).
+  Never force it with `noinline` or similar attributes.
 - ARMCC inlines a function that is not tiny only at a few call sites per file (about 7); with more, every
   call goes to an out-of-line copy. Its cost estimate counts the source form: a helper class around an
   intrinsic makes an inline function too expensive (nn::os `AtomicAdd` with `__ldrex`/`__strex` directly

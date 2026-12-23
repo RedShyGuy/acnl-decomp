@@ -40,13 +40,7 @@ public:
     class ConstRange
     {
     public:
-        static __attribute__((noinline)) bool Includes(Result result)
-        {
-            const bit32 module = result.GetModule();
-            return module == static_cast<bit32>(Module) &&
-                   DescriptionBegin <= static_cast<int>(result.GetDescription()) &&
-                   static_cast<int>(result.GetDescription()) <= DescriptionEnd;
-        }
+        static bool Includes(Result result);
     };
 
 private:
