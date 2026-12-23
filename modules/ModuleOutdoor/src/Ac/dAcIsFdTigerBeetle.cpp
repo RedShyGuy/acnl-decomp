@@ -21,3 +21,17 @@ AcIsFdTigerBeetle::~AcIsFdTigerBeetle()
 {
 }
 
+// ModuleOutdoor.cro +0x07E2A8 slot 0x8C
+u32 AcIsFdTigerBeetle::vf_0x8C()
+{
+}
+
+// ModuleOutdoor.cro +0x07E284 slot 0x48
+const char* AcIsFdTigerBeetle::vf_0x48()
+{
+}
+
+// ModuleOutdoor.cro +0x05184C slot 0x70
+void AcIsFdTigerBeetle::SetupModel()
+{
+}

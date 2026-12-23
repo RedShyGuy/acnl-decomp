@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpMaster.h"
 
-// ctor address unknown
+// ModuleCafe.cro +0x005394
 AcNpcSpMaster::AcNpcSpMaster()
 {
 }

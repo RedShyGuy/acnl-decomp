@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpGraceOut.h"
 
-// ctor address unknown
+// ModuleRealVillage.cro +0x0055A0
 AcNpcSpGraceOut::AcNpcSpGraceOut()
 {
 }

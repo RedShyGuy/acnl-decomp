@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpPerioWarning.h"
 
-// ctor address unknown
+// ModuleRealVillage.cro +0x0083C4
 AcNpcSpPerioWarning::AcNpcSpPerioWarning()
 {
 }

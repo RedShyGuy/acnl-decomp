@@ -487,6 +487,3 @@ BsLightMgr::~BsLightMgr()
 {
     // (only the members are destroyed)
 }
-
-// 0x007EC198
-template oml::framework::Process* oml::framework::Process::Create<BsLightMgr>();

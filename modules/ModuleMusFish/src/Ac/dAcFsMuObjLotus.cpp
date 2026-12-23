@@ -2,7 +2,7 @@
 #include "Other/dActor.h"
 #include "Ac/dAcFsMuObjLotus.h"
 
-// ctor address unknown
+// ModuleMusFish.cro +0x00A474
 AcFsMuObjLotus::AcFsMuObjLotus()
 {
 }

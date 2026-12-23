@@ -11,7 +11,7 @@
 class BsUpdateSelect : public ::Base, public ::script::ITalkRecept, public ::state::Mode<BsUpdateSelect>
 {
 public:
-    BsUpdateSelect(); // ctor address unknown
+    BsUpdateSelect(); // ModuleTrain.cro +0x006018 (import thunk 0x00150820)
     virtual ~BsUpdateSelect(); // ModuleTrain.cro +0x0061C8 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleTrain.cro +0x005AFC slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleTrain.cro +0x005EE4 slot 0x18

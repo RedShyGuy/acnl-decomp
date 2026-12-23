@@ -8,5 +8,5 @@
 class AcStrcDowntownAtt : public ::UtlBase<AcStrc>
 {
 public:
-    AcStrcDowntownAtt(); // ctor address unknown
+    AcStrcDowntownAtt(); // ModuleDowntown.cro +0x003144 (import thunk 0x00150AB8)
 };

@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpPalloncino.h"
 
-// ctor address unknown
+// ModuleRealVillage.cro +0x007234
 AcNpcSpPalloncino::AcNpcSpPalloncino()
 {
 }

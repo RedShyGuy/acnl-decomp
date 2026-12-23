@@ -8,8 +8,14 @@
 class AcRobjResetMachine : public ::UtlBase<Actor>
 {
 public:
-    AcRobjResetMachine(); // ctor address unknown
+    AcRobjResetMachine(); // ModuleReMoCnt.cro +0x00532C (import thunk 0x00150B60)
     virtual ~AcRobjResetMachine(); // ModuleReMoCnt.cro +0x005464 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleReMoCnt.cro +0x00515C slot 0x24
     virtual oml::framework::Result Draw(); // ModuleReMoCnt.cro +0x005130 slot 0x30
+    virtual bool StartInitialize(); // ModuleReMoCnt.cro +0x004EBC slot 0x44
+    virtual oml::framework::Result UpdateInitialize(); // ModuleReMoCnt.cro +0x004DD0 slot 0x48
+    virtual bool EndInitialize(); // ModuleReMoCnt.cro +0x004AD4 slot 0x4C
+    virtual bool StartFinalize(); // ModuleReMoCnt.cro +0x00510C slot 0x50
+    virtual oml::framework::Result UpdateFinalize(); // ModuleReMoCnt.cro +0x005104 slot 0x54
+    virtual bool EndFinalize(); // ModuleReMoCnt.cro +0x005014 slot 0x58
 };

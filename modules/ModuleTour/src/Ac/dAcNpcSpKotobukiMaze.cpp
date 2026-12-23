@@ -1,6 +1,6 @@
 #include "Ac/dAcNpcSpKotobukiMaze.h"
 
-// ctor address unknown
+// ModuleTour.cro +0x008614
 AcNpcSpKotobukiMaze::AcNpcSpKotobukiMaze()
 {
 }

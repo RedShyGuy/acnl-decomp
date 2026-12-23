@@ -12,7 +12,7 @@
 class AcIsFdSpider : public ::AcInsectFieldBase, public ::ResourceGetSklVis, public ::ObjectState<AcIsFdSpider>
 {
 public:
-    AcIsFdSpider(); // ctor address unknown
+    AcIsFdSpider(); // ModuleOutdoor.cro +0x0123B4 (import thunk 0x001505B0)
     virtual ~AcIsFdSpider(); // ModuleOutdoor.cro +0x012450 slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x011950, the table gets it from the import table of static.crs)
@@ -22,4 +22,7 @@ public:
         // empty (in the original too)
     }
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x0121E4 slot 0x30
+    virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07D7C0 slot 0x8C
+    virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07D79C slot 0x48
+    virtual void SetupModel(); // ModuleOutdoor.cro +0x011ED4 slot 0x70
 };

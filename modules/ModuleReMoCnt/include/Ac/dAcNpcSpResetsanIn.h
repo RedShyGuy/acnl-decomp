@@ -8,6 +8,6 @@ class AcNpcSpResetsanIn : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpResetsanIn(); // ctor address unknown
+    AcNpcSpResetsanIn(); // ModuleReMoCnt.cro +0x003E6C (import thunk 0x00150A88)
     virtual ~AcNpcSpResetsanIn(); // ModuleReMoCnt.cro +0x004068 slot 0x00
 };

@@ -1,7 +1,7 @@
 #include "Other/dBase.h"
 #include "Bs/dBsEscapeFogMgr.h"
 
-// ctor address unknown
+// ModuleMiniGame0.cro +0x001744
 BsEscapeFogMgr::BsEscapeFogMgr()
 {
 }

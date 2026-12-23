@@ -1,7 +1,7 @@
 #include "Other/dBase.h"
 #include "Bs/dBsAutoCampBirdMgr.h"
 
-// ctor address unknown
+// ModuleAutoCamp.cro +0x009C88
 BsAutoCampBirdMgr::BsAutoCampBirdMgr()
 {
 }

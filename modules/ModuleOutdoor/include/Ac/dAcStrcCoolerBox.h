@@ -11,8 +11,14 @@
 class AcStrcCoolerBox : public ::UtlBase<AcStrc>, public ::ObjTalkRecept
 {
 public:
-    AcStrcCoolerBox(); // ctor address unknown
+    AcStrcCoolerBox(); // ModuleOutdoor.cro +0x03491C (import thunk 0x00150928)
     virtual ~AcStrcCoolerBox(); // ModuleOutdoor.cro +0x0452CC slot 0x00
     virtual oml::framework::Result Calc(); // ModuleOutdoor.cro +0x034468 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x0343F8 slot 0x30
+    virtual bool StartInitialize(); // ModuleOutdoor.cro +0x03411C slot 0xD8
+    virtual oml::framework::Result UpdateInitialize(); // ModuleOutdoor.cro +0x033FA8 slot 0xDC
+    virtual bool EndInitialize(); // ModuleOutdoor.cro +0x033950 slot 0xE0
+    virtual bool StartFinalize(); // ModuleOutdoor.cro +0x034378 slot 0xE4
+    virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x034374 slot 0xE8
+    virtual bool EndFinalize(); // ModuleOutdoor.cro +0x034280 slot 0xEC
 };

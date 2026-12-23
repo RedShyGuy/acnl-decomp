@@ -19,6 +19,3 @@ void BsTourBalloonMgr::Packet::Clear()
     z = 0;
     s_ReceivedMode = 0;
 }
-
-// 0x007F03CC
-template oml::framework::Process* oml::framework::Process::Create<BsTourBalloonMgr>();

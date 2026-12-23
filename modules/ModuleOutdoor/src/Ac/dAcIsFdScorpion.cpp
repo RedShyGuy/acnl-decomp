@@ -16,3 +16,18 @@ AcIsFdScorpion::AcIsFdScorpion()
 AcIsFdScorpion::~AcIsFdScorpion()
 {
 }
+
+// ModuleOutdoor.cro +0x07DAA4 slot 0x8C
+u32 AcIsFdScorpion::vf_0x8C()
+{
+}
+
+// ModuleOutdoor.cro +0x07DA80 slot 0x48
+const char* AcIsFdScorpion::vf_0x48()
+{
+}
+
+// ModuleOutdoor.cro +0x021910 slot 0x70
+void AcIsFdScorpion::SetupModel()
+{
+}

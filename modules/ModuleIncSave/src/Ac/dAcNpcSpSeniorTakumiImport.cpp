@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpSeniorTakumiImport.h"
 
-// ctor address unknown
+// ModuleIncSave.cro +0x008C84
 AcNpcSpSeniorTakumiImport::AcNpcSpSeniorTakumiImport()
 {
 }

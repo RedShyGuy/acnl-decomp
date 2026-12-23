@@ -8,7 +8,7 @@ class AcNpcSpSecretaryOut : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpSecretaryOut(); // ctor address unknown
+    AcNpcSpSecretaryOut(); // ModulePrologue.cro +0x003180 (import thunk 0x00150BE0)
     virtual ~AcNpcSpSecretaryOut(); // ModulePrologue.cro +0x003358 slot 0x00
     virtual oml::framework::Result Calc(); // ModulePrologue.cro +0x002FD8 slot 0x24
 };

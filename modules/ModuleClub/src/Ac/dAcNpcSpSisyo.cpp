@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpSisyo.h"
 
-// ctor address unknown
+// ModuleClub.cro +0x003388
 AcNpcSpSisyo::AcNpcSpSisyo()
 {
 }

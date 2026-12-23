@@ -12,8 +12,11 @@
 class AcIsMuDragonfly : public ::AcInsectMuseumBase, public ::ResourceLoadAsyncSkeletal, public ::ObjectState<AcIsMuDragonfly>
 {
 public:
-    AcIsMuDragonfly(); // ctor address unknown
+    AcIsMuDragonfly(); // ModuleMusIns.cro +0x00C44C (import thunk 0x00150888)
     virtual ~AcIsMuDragonfly(); // ModuleMusIns.cro +0x00C584 slot 0x00
     // the place of the insect in the museum (g_InsectMuseumPlaceFuncs)
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleMusIns +0x009A20, the table gets it from the import table of static.crs)
+    virtual u32 vf_0x8C(); // ModuleMusIns.cro +0x011D70 slot 0x8C
+    virtual const char* vf_0x48(); // ModuleMusIns.cro +0x011D4C slot 0x48
+    virtual void SetupModel(); // ModuleMusIns.cro +0x009DA8 slot 0x70
 };

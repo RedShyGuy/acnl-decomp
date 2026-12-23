@@ -8,7 +8,7 @@ class AcNpcSpYutarouVisit : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpYutarouVisit(); // ctor address unknown
+    AcNpcSpYutarouVisit(); // ModuleRealVillage.cro +0x0098B8 (import thunk 0x00150BE8)
     virtual ~AcNpcSpYutarouVisit(); // ModuleRealVillage.cro +0x009A4C slot 0x00
     virtual oml::framework::Result Calc(); // ModuleRealVillage.cro +0x009488 slot 0x24
     virtual bool CanDraw() const; // ModuleRealVillage.cro +0x0094AC slot 0x2C

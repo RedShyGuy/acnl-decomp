@@ -8,8 +8,14 @@
 class AcStrcFacility : public ::UtlBase<AcStrc>
 {
 public:
-    AcStrcFacility(); // ctor address unknown
+    AcStrcFacility(); // ModuleOutdoor.cro +0x026D20 (import thunk 0x001507D8)
     virtual ~AcStrcFacility(); // ModuleOutdoor.cro +0x026EA8 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleOutdoor.cro +0x0263E4 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x026398 slot 0x30
+    virtual bool StartInitialize(); // ModuleOutdoor.cro +0x025B7C slot 0xD8
+    virtual oml::framework::Result UpdateInitialize(); // ModuleOutdoor.cro +0x0253A8 slot 0xDC
+    virtual bool EndInitialize(); // ModuleOutdoor.cro +0x024220 slot 0xE0
+    virtual bool StartFinalize(); // ModuleOutdoor.cro +0x025E68 slot 0xE4
+    virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x025D58 slot 0xE8
+    virtual bool EndFinalize(); // ModuleOutdoor.cro +0x025D50 slot 0xEC
 };

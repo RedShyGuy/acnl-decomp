@@ -14,3 +14,17 @@ AcIsFdWaterBeetle::~AcIsFdWaterBeetle()
 {
 }
 
+// ModuleOutdoor.cro +0x07E2D4 slot 0x8C
+u32 AcIsFdWaterBeetle::vf_0x8C()
+{
+}
+
+// ModuleOutdoor.cro +0x07E2B0 slot 0x48
+const char* AcIsFdWaterBeetle::vf_0x48()
+{
+}
+
+// ModuleOutdoor.cro +0x0526E0 slot 0x70
+void AcIsFdWaterBeetle::SetupModel()
+{
+}

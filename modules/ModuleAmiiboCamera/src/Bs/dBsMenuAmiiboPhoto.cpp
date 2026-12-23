@@ -3,7 +3,7 @@
 #include "Other/dMenuBase.h"
 #include "Bs/dBsMenuAmiiboPhoto.h"
 
-// ctor address unknown
+// ModuleAmiiboCamera.cro +0x00BF30
 BsMenuAmiiboPhoto::BsMenuAmiiboPhoto()
 {
 }

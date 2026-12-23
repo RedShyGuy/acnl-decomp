@@ -2,7 +2,7 @@
 #include "Other/dMenuBase.h"
 #include "Bs/dBsMenuAppraiser.h"
 
-// ctor address unknown
+// ModuleTrain.cro +0x008948
 BsMenuAppraiser::BsMenuAppraiser()
 {
 }

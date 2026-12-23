@@ -2,7 +2,7 @@
 #include "escape/dBsEscapeStageFish.h"
 
 namespace escape {
-// ctor address unknown
+// ModuleMiniGame0.cro +0x045690
 escape::BsEscapeStageFish::BsEscapeStageFish()
 {
 }

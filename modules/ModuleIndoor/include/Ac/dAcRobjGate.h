@@ -8,8 +8,14 @@
 class AcRobjGate : public ::UtlBase<Actor>
 {
 public:
-    AcRobjGate(); // ctor address unknown
+    AcRobjGate(); // ModuleIndoor.cro +0x005EB0 (import thunk 0x001504E0)
     virtual ~AcRobjGate(); // ModuleIndoor.cro +0x005FBC slot 0x00
     virtual oml::framework::Result Calc(); // ModuleIndoor.cro +0x005DA0 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleIndoor.cro +0x005CE0 slot 0x30
+    virtual bool StartInitialize(); // ModuleIndoor.cro +0x005A00 slot 0x44
+    virtual oml::framework::Result UpdateInitialize(); // ModuleIndoor.cro +0x005930 slot 0x48
+    virtual bool EndInitialize(); // ModuleIndoor.cro +0x0055A0 slot 0x4C
+    virtual bool StartFinalize(); // ModuleIndoor.cro +0x005CB8 slot 0x50
+    virtual oml::framework::Result UpdateFinalize(); // ModuleIndoor.cro +0x005CB0 slot 0x54
+    virtual bool EndFinalize(); // ModuleIndoor.cro +0x005B50 slot 0x58
 };

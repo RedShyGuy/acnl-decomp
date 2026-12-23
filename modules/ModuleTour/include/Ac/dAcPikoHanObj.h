@@ -12,7 +12,7 @@
 class AcPikoHanObj : public ::Actor, public ::ResourceGetSkeletal, public ::ObjectState<AcPikoHanObj>
 {
 public:
-    AcPikoHanObj(); // ctor address unknown
+    AcPikoHanObj(); // ModuleTour.cro +0x0027D0 (import thunk 0x00150610)
     virtual ~AcPikoHanObj(); // ModuleTour.cro +0x007250 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleTour.cro +0x00205C slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleTour.cro +0x002480 slot 0x18

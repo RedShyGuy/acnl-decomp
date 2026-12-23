@@ -12,11 +12,14 @@
 class AcIsFdBeetle : public ::AcInsectFieldBase, public ::ResourceGetSklVis, public ::ObjectState<AcIsFdBeetle>
 {
 public:
-    AcIsFdBeetle(); // ctor address unknown
+    AcIsFdBeetle(); // ModuleOutdoor.cro +0x00DB44 (import thunk 0x00150588)
     virtual ~AcIsFdBeetle(); // ModuleOutdoor.cro +0x00DBEC slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x00D254, the table gets it from the import table of static.crs)
     // the place of an insect from the net states (g_InsectNetPlaceFuncs)
     static void PlaceFromNet(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x00D770, the table gets it from the import table of static.crs)
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x00D8C0 slot 0x30
+    virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07D618 slot 0x8C
+    virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07D5F4 slot 0x48
+    virtual void SetupModel(); // ModuleOutdoor.cro +0x00D5B8 slot 0x70
 };

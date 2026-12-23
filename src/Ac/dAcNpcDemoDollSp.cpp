@@ -1,9 +1,6 @@
 #include "Ac/dAcNpcDemoDollSp.h"
 #include "Bs/dBsNpcMgrExtern.h"
 
-// 0x007EF1D4
-template oml::framework::Process* oml::framework::Process::Create<AcNpcDemoDollSp>();
-
 // 0x0027E334
 bool AcNpcDemoDollSp::EndInitialize()
 {

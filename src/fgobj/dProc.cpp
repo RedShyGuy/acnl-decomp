@@ -1479,7 +1479,3 @@ oml::framework::Result fgobj::Proc::Calc()
 }
 
 } // namespace fgobj
-
-// the factory of the process class
-// 0x007F3C50
-template oml::framework::Process* oml::framework::Process::Create<fgobj::Proc>();

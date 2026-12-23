@@ -75,9 +75,6 @@ const BsMenuPassport::Info BsMenuPassport::s_StateInfos[11] = {
     {"Idle", &BsMenuPassport::Trans_Idle, &BsMenuPassport::State_Idle},
 };
 
-// 0x007EEB14
-template oml::framework::Process* oml::framework::Process::Create<BsMenuPassport>();
-
 // 0x0025B8C0 (name is ours)
 void BsMenuPassport::OpenTpcPage2()
 {

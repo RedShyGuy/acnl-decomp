@@ -1,8 +1,5 @@
 #include "Ac/dAcNpcBoardingDemoDollSp.h"
 
-// 0x007F2498
-template oml::framework::Process* oml::framework::Process::Create<AcNpcBoardingDemoDollSp>();
-
 // 0x0033316C
 bool AcNpcBoardingDemoDollSp::EndInitialize()
 {

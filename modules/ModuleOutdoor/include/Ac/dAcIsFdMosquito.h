@@ -12,7 +12,7 @@
 class AcIsFdMosquito : public ::AcInsectFieldFlyPursue, public ::ResourceGetSkeletal, public ::ObjectState<AcIsFdMosquito>
 {
 public:
-    AcIsFdMosquito(); // ctor address unknown
+    AcIsFdMosquito(); // ModuleOutdoor.cro +0x020680 (import thunk 0x00150778)
     virtual ~AcIsFdMosquito(); // ModuleOutdoor.cro +0x02077C slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x020020, the table gets it from the import table of static.crs)
@@ -21,4 +21,7 @@ public:
     {
         // empty (in the original too)
     }
+    virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07DA64 slot 0x8C
+    virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07DA40 slot 0x48
+    virtual void SetupModel(); // ModuleOutdoor.cro +0x0203FC slot 0x70
 };

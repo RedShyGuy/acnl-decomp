@@ -11,8 +11,10 @@
 class AcFsMuFrog : public ::AcFishMuseumBase, public ::ObjectState<AcFsMuFrog>
 {
 public:
-    AcFsMuFrog(); // ctor address unknown
+    AcFsMuFrog(); // ModuleMusFish.cro +0x002074 (import thunk 0x00150498)
     virtual ~AcFsMuFrog(); // ModuleMusFish.cro +0x011F70 slot 0x00
     // the place of the fish in the museum (g_FishMuseumPlaceFuncs)
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleMusFish +0x001E5C, the table gets it from the import table of static.crs)
+    virtual const char* vf_0x48(); // ModuleMusFish.cro +0x01A2FC slot 0x48
+    virtual void SetupModel(); // ModuleMusFish.cro +0x001ED8 slot 0x70
 };

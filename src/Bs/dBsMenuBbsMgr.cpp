@@ -34,9 +34,6 @@ const BsMenuBbsMgr::Info BsMenuBbsMgr::s_StateInfos[2] = {
     {"掲示板の作成", &BsMenuBbsMgr::Trans_Edit, &BsMenuBbsMgr::State_Edit},
 };
 
-// 0x007ED598
-template oml::framework::Process* oml::framework::Process::Create<BsMenuBbsMgr>();
-
 // 0x001FAD00 (name is ours)
 void BsMenuBbsMgr::SendPacket(bool isMessage, u32 index)
 {

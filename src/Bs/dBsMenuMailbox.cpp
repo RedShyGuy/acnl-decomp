@@ -479,6 +479,3 @@ BsMenuMailbox::~BsMenuMailbox()
 {
     // (only the members are destroyed)
 }
-
-// 0x007EE070
-template oml::framework::Process* oml::framework::Process::Create<BsMenuMailbox>();

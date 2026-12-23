@@ -8,6 +8,6 @@ class AcNpcSpPerimi : public ::AcNpcSpPostOffice
 {
 public:
     class TalkRecept;
-    AcNpcSpPerimi(); // ctor address unknown
+    AcNpcSpPerimi(); // ModuleIndoor.cro +0x012B68 (import thunk 0x001506E0)
     virtual ~AcNpcSpPerimi(); // ModuleIndoor.cro +0x012D60 slot 0x00
 };

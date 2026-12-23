@@ -46,9 +46,6 @@ const BsMenuMapVillage::Info BsMenuMapVillage::s_StateInfos[6] = {
     {"ListProc", &BsMenuMapVillage::Trans_ListProc, &BsMenuMapVillage::State_ListProc},
 };
 
-// 0x007F024C
-template oml::framework::Process* oml::framework::Process::Create<BsMenuMapVillage>();
-
 // 0x002B246C (name is ours)
 void BsMenuMapVillage::UpdateRows()
 {
@@ -713,14 +710,6 @@ void BsMenuMapVillage::ClearSelection()
         m_NameWindow.Close();
     }
     m_SelectedHouse = -1;
-}
-
-BsMenuMapVillage::BsMenuMapVillage()
-    : m_IsShown(0), m_Unknown0x56C(0), m_Unknown0x570(0), m_SelectedRow(0), m_Step(0),
-      m_SelectedHouse(-1), m_IsListOpen(0), m_IsCloseRequested(0), m_IsIn(0), m_IsRowChosen(0), m_Unknown0x584(0),
-      m_IsReady(false), m_IsCursorDecided(0), m_IsAnimating(0), m_IsPlayerHouse(0)
-{
-    m_Step = 0;
 }
 
 // 0x002B401C (name after the RTTI)

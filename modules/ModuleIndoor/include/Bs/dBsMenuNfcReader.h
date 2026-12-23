@@ -9,7 +9,7 @@
 class BsMenuNfcReader : public ::MenuBase, public ::state::Mode<BsMenuNfcReader>
 {
 public:
-    BsMenuNfcReader(); // ctor address unknown
+    BsMenuNfcReader(); // ModuleIndoor.cro +0x020630 (import thunk 0x00150950)
     virtual ~BsMenuNfcReader(); // ModuleIndoor.cro +0x0206B4 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleIndoor.cro +0x0204D8 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleIndoor.cro +0x02061C slot 0x18

@@ -24,9 +24,6 @@
 // 0x0094EDE8
 void* g_pUnknown94EDE8;
 
-// 0x007F3368
-template oml::framework::Process* oml::framework::Process::Create<AcFtrBed>();
-
 // 0x00631668
 void AcFtrBed::UpdateLieDown()
 {

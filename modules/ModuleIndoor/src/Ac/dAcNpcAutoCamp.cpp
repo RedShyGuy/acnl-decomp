@@ -1,7 +1,7 @@
 #include "Ac/dAcNpc.h"
 #include "Ac/dAcNpcAutoCamp.h"
 
-// ctor address unknown
+// ModuleIndoor.cro +0x0121C4
 AcNpcAutoCamp::AcNpcAutoCamp()
 {
 }

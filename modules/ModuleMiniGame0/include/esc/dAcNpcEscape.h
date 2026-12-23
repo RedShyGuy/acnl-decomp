@@ -8,7 +8,7 @@ namespace esc {
 class AcNpcEscape : public ::AcNpc
 {
 public:
-    AcNpcEscape(); // ctor address unknown
+    AcNpcEscape(); // ModuleMiniGame0.cro +0x00E808 (import thunk 0x00150E28)
     virtual ~AcNpcEscape(); // ModuleMiniGame0.cro +0x00EBA8 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleMiniGame0.cro +0x0D7B6C slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleMiniGame0.cro +0x0D7C08 slot 0x18

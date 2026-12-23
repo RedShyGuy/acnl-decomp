@@ -24,9 +24,6 @@ BsMenuMapShoppingStreet* BsMenuMap::s_pShoppingStreet;
 // 0x00950C4C
 BsMenuMap* BsMenuMap::s_pInstance;
 
-// 0x007F3A4C
-template oml::framework::Process* oml::framework::Process::Create<BsMenuMap>();
-
 // 0x006D1FAC (name is ours)
 bool BsMenuMap::SelectByCursor(s32 group, bool isDecided)
 {
@@ -362,17 +359,6 @@ void BsMenuMap::StartIn()
         }
         break;
     }
-}
-
-BsMenuMap::BsMenuMap()
-    : m_Unknown0x38(0), m_Unknown0x39(1), m_IsSelectPending(false), m_PendingIsDecided(0), m_Mode(MODE_VILLAGE),
-      m_PendingGroup(0)
-{
-    m_Unknown0x3A[0] = 0;
-    m_Unknown0x3A[1] = 0;
-    m_Unknown0x3A[2] = 0;
-    m_Unknown0x3A[3] = 0;
-    s_pInstance = this;
 }
 
 // 0x006D27E8 (name after the RTTI)

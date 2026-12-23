@@ -8,5 +8,5 @@
 class AcStrcDowntownLamp : public ::UtlBase<AcStrc>
 {
 public:
-    AcStrcDowntownLamp(); // ctor address unknown
+    AcStrcDowntownLamp(); // ModuleDowntownEx.cro +0x001AC0 (import thunk 0x00150B70)
 };

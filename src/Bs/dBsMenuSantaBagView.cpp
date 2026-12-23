@@ -123,6 +123,3 @@ BsMenuSantaBagView::~BsMenuSantaBagView()
 {
     // (only the members are destroyed)
 }
-
-// 0x007F13A4
-template oml::framework::Process* oml::framework::Process::Create<BsMenuSantaBagView>();

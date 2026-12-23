@@ -31,10 +31,6 @@
 #include "ssys/ma/lyt/dLayoutMgr.h"
 #include "stage/stage_Api.h"
 
-// the factory of the process class
-// 0x007F3B04
-template oml::framework::Process* oml::framework::Process::Create<BsMenuTab>();
-
 // 0x00950D68
 u32 BsMenuTab::s_Flags;
 // 0x00950D88

@@ -34,7 +34,7 @@ public:
         s32 end;   // 0x04
     };
 
-    AcIsFdLeaf(); // ModuleOutdoor.cro +0x00426C
+    AcIsFdLeaf(); // ModuleOutdoor.cro +0x00426C (import thunk 0x001504B0)
     virtual ~AcIsFdLeaf(); // ModuleOutdoor.cro +0x004334 slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x00393C, the table gets it from the import table of static.crs)
@@ -54,6 +54,9 @@ public:
     u8 m_Unknown256[2];    // 0x256 (not used)
     bool m_Unknown258;     // 0x258 (HasPartIn891697 at the unit, or the result of IsLineBlocked with m_UnitTest)
     bool m_IsBlocked;      // 0x259 set when IsBaseUnitBlocked; the speed is then 0 instead of m_pParam->speed
+    virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07D21C slot 0x8C
+    virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07D1F8 slot 0x48
+    virtual void SetupModel(); // ModuleOutdoor.cro +0x003F38 slot 0x70
 };
 ASSERT_SIZE(AcIsFdLeaf::Param, 0x18);
 ASSERT_OFFSET(AcIsFdLeaf, m_pParam, 0x230);

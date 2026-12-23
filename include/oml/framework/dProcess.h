@@ -88,8 +88,8 @@ public:
 };
 ASSERT_SIZE(Process, 0x14);
 
-// (defined outside the class: ARMCC emits an explicit instantiation of a member template only then, and the
-// instances are explicit instantiations in the sources of the classes)
+// the factory of a process class (the process table Other/dProcessTables.cpp instantiates them through their
+// addresses; they call the constructors that are not defined in the headers out of line)
 template <typename T>
 Process* Process::Create()
 {

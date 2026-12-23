@@ -8,6 +8,6 @@ class AcNpcSpKaburiba : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpKaburiba(); // ctor address unknown
+    AcNpcSpKaburiba(); // ModuleRealVillage.cro +0x005CF4 (import thunk 0x001508C0)
     virtual ~AcNpcSpKaburiba(); // ModuleRealVillage.cro +0x005E70 slot 0x00
 };

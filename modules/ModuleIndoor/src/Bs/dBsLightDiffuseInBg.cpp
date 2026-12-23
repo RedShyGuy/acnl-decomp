@@ -31,3 +31,12 @@ oml::framework::Result BsLightDiffuseInBg::Draw()
 {
 }
 
+// ModuleIndoor.cro +0x0387B0 slot 0x5C
+void BsLightDiffuseInBg::UpdateRotation()
+{
+}
+
+// ModuleIndoor.cro +0x0387AC slot 0x60
+void BsLightDiffuseInBg::UpdateColors()
+{
+}

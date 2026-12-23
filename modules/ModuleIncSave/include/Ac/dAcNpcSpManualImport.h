@@ -8,7 +8,7 @@ class AcNpcSpManualImport : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpManualImport(); // ctor address unknown
+    AcNpcSpManualImport(); // ModuleIncSave.cro +0x008148 (import thunk 0x00150BC8)
     virtual ~AcNpcSpManualImport(); // ModuleIncSave.cro +0x0082C0 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleIncSave.cro +0x018DAC slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleIncSave.cro +0x018E48 slot 0x18

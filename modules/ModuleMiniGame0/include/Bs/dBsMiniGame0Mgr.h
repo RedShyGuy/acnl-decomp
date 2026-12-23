@@ -9,11 +9,17 @@ class BsMiniGame0Mgr : public ::UtlBase<Base>
 {
 public:
     class NfpTagWork;
-    BsMiniGame0Mgr(); // ctor address unknown
+    BsMiniGame0Mgr(); // ModuleMiniGame0.cro +0x0057A4 (import thunk 0x00150810)
     virtual ~BsMiniGame0Mgr(); // ModuleMiniGame0.cro +0x005A68 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleMiniGame0.cro +0x0D79D8 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleMiniGame0.cro +0x0D7A74 slot 0x18
     virtual oml::framework::Result Calc(); // ModuleMiniGame0.cro +0x004900 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleMiniGame0.cro +0x0048A8 slot 0x30
     virtual bool Unk0(); // ModuleMiniGame0.cro +0x0B7470 slot 0x3C
+    virtual bool StartInitialize(); // ModuleMiniGame0.cro +0x001C1C slot 0x40
+    virtual oml::framework::Result UpdateInitialize(); // ModuleMiniGame0.cro +0x001980 slot 0x44
+    virtual bool EndInitialize(); // ModuleMiniGame0.cro +0x001860 slot 0x48
+    virtual bool StartFinalize(); // ModuleMiniGame0.cro +0x002BC4 slot 0x4C
+    virtual oml::framework::Result UpdateFinalize(); // ModuleMiniGame0.cro +0x002BBC slot 0x50
+    virtual bool EndFinalize(); // ModuleMiniGame0.cro +0x0029B4 slot 0x54
 };

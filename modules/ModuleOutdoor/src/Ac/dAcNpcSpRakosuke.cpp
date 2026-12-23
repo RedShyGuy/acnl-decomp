@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpRakosuke.h"
 
-// ctor address unknown
+// ModuleOutdoor.cro +0x0335A0
 AcNpcSpRakosuke::AcNpcSpRakosuke()
 {
 }

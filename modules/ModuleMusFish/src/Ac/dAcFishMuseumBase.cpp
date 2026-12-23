@@ -27,3 +27,12 @@ bool AcFishMuseumBase::Unk0()
 {
 }
 
+// ModuleMusFish.cro +0x012AA4 slot 0x94
+void AcFishMuseumBase::SetupFish()
+{
+}
+
+// ModuleMusFish.cro +0x012B4C slot 0x98
+void AcFishMuseumBase::CleanupFish()
+{
+}

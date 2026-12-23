@@ -18,9 +18,6 @@ const s32 STEP_OUT = 1;
 // 0x009509EA
 u8 BsMenuInputComment::s_IsOpen;
 
-// 0x007F1088
-template oml::framework::Process* oml::framework::Process::Create<BsMenuInputComment>();
-
 // 0x002DA1E8 slot 0x0C
 oml::framework::Result BsMenuInputComment::Initialize()
 {

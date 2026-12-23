@@ -1,7 +1,7 @@
 #include "Other/dBase.h"
 #include "Bs/dBsAmiiboPhotoMgr.h"
 
-// ctor address unknown
+// ModuleAmiiboCamera.cro +0x0038C4
 BsAmiiboPhotoMgr::BsAmiiboPhotoMgr()
 {
 }

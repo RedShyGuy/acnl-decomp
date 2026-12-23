@@ -24,9 +24,6 @@ const BsMenuPassportForPhoto::Info BsMenuPassportForPhoto::s_StateInfos[4] = {
     {"Idle", &BsMenuPassportForPhoto::Trans_Idle, &BsMenuPassportForPhoto::State_Idle},
 };
 
-// 0x007F2454
-template oml::framework::Process* oml::framework::Process::Create<BsMenuPassportForPhoto>();
-
 // 0x0032EC8C Idle
 void BsMenuPassportForPhoto::State_Idle()
 {

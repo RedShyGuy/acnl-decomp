@@ -8,8 +8,14 @@
 class AcStrcBridge : public ::UtlBase<AcStrc>
 {
 public:
-    AcStrcBridge(); // ctor address unknown
+    AcStrcBridge(); // ModuleOutdoor.cro +0x013AA8 (import thunk 0x00150628)
     virtual ~AcStrcBridge(); // ModuleOutdoor.cro +0x013BC0 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleOutdoor.cro +0x0139C8 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x013958 slot 0x30
+    virtual bool StartInitialize(); // ModuleOutdoor.cro +0x013710 slot 0xD8
+    virtual oml::framework::Result UpdateInitialize(); // ModuleOutdoor.cro +0x013238 slot 0xDC
+    virtual bool EndInitialize(); // ModuleOutdoor.cro +0x0124AC slot 0xE0
+    virtual bool StartFinalize(); // ModuleOutdoor.cro +0x013950 slot 0xE4
+    virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x01394C slot 0xE8
+    virtual bool EndFinalize(); // ModuleOutdoor.cro +0x0137B8 slot 0xEC
 };

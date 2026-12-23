@@ -2,7 +2,7 @@
 #include "Ac/dAcStrc.h"
 #include "Ac/dAcStrcDowntownBench.h"
 
-// ctor address unknown
+// ModuleDowntown.cro +0x00D5B4
 AcStrcDowntownBench::AcStrcDowntownBench()
 {
 }

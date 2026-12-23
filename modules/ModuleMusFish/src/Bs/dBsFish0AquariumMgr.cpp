@@ -1,7 +1,7 @@
 #include "Bs/dBsAquariumMgr.h"
 #include "Bs/dBsFish0AquariumMgr.h"
 
-// ctor address unknown
+// ModuleMusFish.cro +0x0167C8
 BsFish0AquariumMgr::BsFish0AquariumMgr()
 {
 }

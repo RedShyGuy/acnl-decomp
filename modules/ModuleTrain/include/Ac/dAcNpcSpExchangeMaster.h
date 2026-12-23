@@ -10,7 +10,7 @@ class AcNpcSpExchangeMaster : public ::AcNpcSp, public ::sead::hostio::Node
 {
 public:
     class TalkRecept;
-    AcNpcSpExchangeMaster(); // ctor address unknown
+    AcNpcSpExchangeMaster(); // ModuleTrain.cro +0x00A9B0 (import thunk 0x00150CB0)
     virtual ~AcNpcSpExchangeMaster(); // ModuleTrain.cro +0x00AA98 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleTrain.cro +0x00D16C slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleTrain.cro +0x00D208 slot 0x18

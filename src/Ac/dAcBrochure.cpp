@@ -62,6 +62,3 @@ bool AcBrochure::vf_0x48(DemoActor*)
 {
     return false;
 }
-
-// 0x007EBC90
-template oml::framework::Process* oml::framework::Process::Create<AcBrochure>();

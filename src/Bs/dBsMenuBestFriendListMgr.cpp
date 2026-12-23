@@ -57,9 +57,6 @@ const BsMenuBestFriendListMgr::Info BsMenuBestFriendListMgr::s_StateInfos[19] = 
     {"Idle", &BsMenuBestFriendListMgr::Trans_Idle, &BsMenuBestFriendListMgr::State_Idle},
 };
 
-// 0x007F2678
-template oml::framework::Process* oml::framework::Process::Create<BsMenuBestFriendListMgr>();
-
 // 0x00333918 Idle
 void BsMenuBestFriendListMgr::State_Idle()
 {

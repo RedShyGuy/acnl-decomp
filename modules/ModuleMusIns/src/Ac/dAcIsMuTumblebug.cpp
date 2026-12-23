@@ -3,7 +3,7 @@
 #include "Ac/dAcInsectMuseumBase.h"
 #include "Ac/dAcIsMuTumblebug.h"
 
-// ctor address unknown
+// ModuleMusIns.cro +0x00D4B8
 AcIsMuTumblebug::AcIsMuTumblebug()
 {
 }
@@ -18,3 +18,17 @@ oml::framework::Result AcIsMuTumblebug::Draw()
 {
 }
 
+// ModuleMusIns.cro +0x011DC8 slot 0x8C
+u32 AcIsMuTumblebug::vf_0x8C()
+{
+}
+
+// ModuleMusIns.cro +0x011DA4 slot 0x48
+const char* AcIsMuTumblebug::vf_0x48()
+{
+}
+
+// ModuleMusIns.cro +0x00D0E4 slot 0x70
+void AcIsMuTumblebug::SetupModel()
+{
+}

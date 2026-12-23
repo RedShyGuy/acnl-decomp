@@ -2,7 +2,7 @@
 #include "Ac/dAcStrc.h"
 #include "Ac/dAcStrcPhotoBox.h"
 
-// ctor address unknown
+// ModuleDowntown.cro +0x002118
 AcStrcPhotoBox::AcStrcPhotoBox()
 {
 }

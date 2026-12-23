@@ -8,8 +8,14 @@
 class AcStrcMyDesignSign : public ::UtlBase<AcStrc>
 {
 public:
-    AcStrcMyDesignSign(); // ctor address unknown
+    AcStrcMyDesignSign(); // ModuleOutdoor.cro +0x05A1E0 (import thunk 0x00150B78)
     virtual ~AcStrcMyDesignSign(); // ModuleOutdoor.cro +0x05A2C4 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleOutdoor.cro +0x05A170 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x05A0F0 slot 0x30
+    virtual bool StartInitialize(); // ModuleOutdoor.cro +0x059E18 slot 0xD8
+    virtual oml::framework::Result UpdateInitialize(); // ModuleOutdoor.cro +0x0598A4 slot 0xDC
+    virtual bool EndInitialize(); // ModuleOutdoor.cro +0x0592B8 slot 0xE0
+    virtual bool StartFinalize(); // ModuleOutdoor.cro +0x05A0CC slot 0xE4
+    virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x05A0C8 slot 0xE8
+    virtual bool EndFinalize(); // ModuleOutdoor.cro +0x059F24 slot 0xEC
 };

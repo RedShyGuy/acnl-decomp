@@ -113,4 +113,6 @@ public:
     virtual bool CanCalc() const; // ModuleMusFish.cro +0x00DC30 slot 0x20
     virtual void HandleCalcResult(oml::framework::Result); // ModuleMusFish.cro +0x012C4C slot 0x28
     virtual bool Unk0(); // ModuleMusFish.cro +0x01AAF4 slot 0x3C
+    virtual void SetupFish(); // ModuleMusFish.cro +0x012AA4 slot 0x94
+    virtual void CleanupFish(); // ModuleMusFish.cro +0x012B4C slot 0x98
 };

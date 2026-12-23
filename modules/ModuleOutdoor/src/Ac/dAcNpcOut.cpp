@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcNml.h"
 #include "Ac/dAcNpcOut.h"
 
-// ctor address unknown
+// ModuleOutdoor.cro +0x079800
 AcNpcOut::AcNpcOut()
 {
 }

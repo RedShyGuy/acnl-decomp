@@ -8,7 +8,7 @@ class AcNpcSpCleaning : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpCleaning(); // ctor address unknown
+    AcNpcSpCleaning(); // ModuleRealVillage.cro +0x003AB8 (import thunk 0x001508A8)
     virtual ~AcNpcSpCleaning(); // ModuleRealVillage.cro +0x003C7C slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleRealVillage.cro +0x0117B8 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleRealVillage.cro +0x011854 slot 0x18

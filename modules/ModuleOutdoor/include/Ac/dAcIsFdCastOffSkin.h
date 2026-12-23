@@ -12,11 +12,14 @@
 class AcIsFdCastOffSkin : public ::AcInsectFieldBase, public ::ResourceGetSklVis, public ::ObjectState<AcIsFdCastOffSkin>
 {
 public:
-    AcIsFdCastOffSkin(); // ctor address unknown
+    AcIsFdCastOffSkin(); // ModuleOutdoor.cro +0x04EA90 (import thunk 0x00150A28)
     virtual ~AcIsFdCastOffSkin(); // ModuleOutdoor.cro +0x04EB1C slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x04E3E0, the table gets it from the import table of static.crs)
     // the place of an insect from the net states (g_InsectNetPlaceFuncs)
     static void PlaceFromNet(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x04E6B4, the table gets it from the import table of static.crs)
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x04E7A0 slot 0x30
+    virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07E1FC slot 0x8C
+    virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07E1D8 slot 0x48
+    virtual void SetupModel(); // ModuleOutdoor.cro +0x04E5FC slot 0x70
 };

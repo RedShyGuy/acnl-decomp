@@ -3,7 +3,7 @@
 #include "Other/dBase.h"
 #include "Bs/dBsUpdateSelect.h"
 
-// ctor address unknown
+// ModuleTrain.cro +0x006018
 BsUpdateSelect::BsUpdateSelect()
 {
 }

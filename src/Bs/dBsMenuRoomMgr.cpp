@@ -16,9 +16,6 @@ const BsMenuRoomMgr::Info BsMenuRoomMgr::s_StateInfos[2] = {
     {"終了", &BsMenuRoomMgr::Trans_End, &BsMenuRoomMgr::State_End},
 };
 
-// 0x007EE094
-template oml::framework::Process* oml::framework::Process::Create<BsMenuRoomMgr>();
-
 // 0x002253A0 (name from the table)
 void BsMenuRoomMgr::State_End()
 {
@@ -133,11 +130,6 @@ void BsMenuRoomMgr::Close()
         m_pCamper->ChangeInline(&BsMenuCamper::State_Out);
     }
     m_IsCloseRequested = 1;
-}
-
-BsMenuRoomMgr::BsMenuRoomMgr()
-    : m_pLightSwitch(NULL), m_pModelHomeBoard(NULL), m_pCamper(NULL), m_IsDone(0), m_IsCloseRequested(0)
-{
 }
 
 // 0x00225B94 (name after the RTTI)

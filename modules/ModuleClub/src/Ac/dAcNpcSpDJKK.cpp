@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpDJKK.h"
 
-// ctor address unknown
+// ModuleClub.cro +0x001A68
 AcNpcSpDJKK::AcNpcSpDJKK()
 {
 }

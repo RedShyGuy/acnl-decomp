@@ -94,9 +94,6 @@ const BsMenuRoomLightSwitch::Info BsMenuRoomLightSwitch::s_StateInfos[5] = {
     {"Idle", &BsMenuRoomLightSwitch::Trans_Idle, &BsMenuRoomLightSwitch::State_Idle},
 };
 
-// 0x007F2340
-template oml::framework::Process* oml::framework::Process::Create<BsMenuRoomLightSwitch>();
-
 // 0x0018E9B4 (name is ours)
 void BsMenuRoomLightSwitch::RoomButton::Setup(ssys::ma::lyt::ArcResAccReader* reader)
 {

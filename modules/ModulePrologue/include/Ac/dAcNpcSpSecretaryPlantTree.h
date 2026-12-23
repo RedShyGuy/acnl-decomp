@@ -8,7 +8,7 @@ class AcNpcSpSecretaryPlantTree : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpSecretaryPlantTree(); // ctor address unknown
+    AcNpcSpSecretaryPlantTree(); // ModulePrologue.cro +0x006728 (import thunk 0x00150D60)
     virtual ~AcNpcSpSecretaryPlantTree(); // ModulePrologue.cro +0x00694C slot 0x00
     virtual oml::framework::Result Draw(); // ModulePrologue.cro +0x000571 slot 0x30
 };

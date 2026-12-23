@@ -2,7 +2,7 @@
 #include "Other/dBase.h"
 #include "Bs/dBsBuoyMgr.h"
 
-// ctor address unknown
+// ModuleOutdoor.cro +0x07D02C
 BsBuoyMgr::BsBuoyMgr()
 {
 }
@@ -37,3 +37,32 @@ bool BsBuoyMgr::Unk0()
 {
 }
 
+// ModuleOutdoor.cro +0x07C584 slot 0x40
+bool BsBuoyMgr::StartInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x07C284 slot 0x44
+oml::framework::Result BsBuoyMgr::UpdateInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x07BA20 slot 0x48
+bool BsBuoyMgr::EndInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x07C8D0 slot 0x4C
+bool BsBuoyMgr::StartFinalize()
+{
+}
+
+// ModuleOutdoor.cro +0x07C8C8 slot 0x50
+oml::framework::Result BsBuoyMgr::UpdateFinalize()
+{
+}
+
+// ModuleOutdoor.cro +0x07C6CC slot 0x54
+bool BsBuoyMgr::EndFinalize()
+{
+}

@@ -1,6 +1,6 @@
 #include "Ac/dAcNpcSpKotobukiBalloon.h"
 
-// ctor address unknown
+// ModuleTour.cro +0x009BE0
 AcNpcSpKotobukiBalloon::AcNpcSpKotobukiBalloon()
 {
 }

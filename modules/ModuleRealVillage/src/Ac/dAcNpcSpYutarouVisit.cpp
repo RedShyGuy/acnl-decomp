@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpYutarouVisit.h"
 
-// ctor address unknown
+// ModuleRealVillage.cro +0x0098B8
 AcNpcSpYutarouVisit::AcNpcSpYutarouVisit()
 {
 }

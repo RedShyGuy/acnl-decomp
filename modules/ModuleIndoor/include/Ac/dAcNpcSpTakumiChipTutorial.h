@@ -8,7 +8,7 @@ class AcNpcSpTakumiChipTutorial : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpTakumiChipTutorial(); // ctor address unknown
+    AcNpcSpTakumiChipTutorial(); // ModuleIndoor.cro +0x040FE0 (import thunk 0x00150D70)
     virtual ~AcNpcSpTakumiChipTutorial(); // ModuleIndoor.cro +0x041190 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleIndoor.cro +0x040F6C slot 0x24
 };

@@ -2,7 +2,7 @@
 #include "escape/dBsEscapeEventBattleEnd.h"
 
 namespace escape {
-// ctor address unknown
+// ModuleMiniGame0.cro +0x08B664
 escape::BsEscapeEventBattleEnd::BsEscapeEventBattleEnd()
 {
 }

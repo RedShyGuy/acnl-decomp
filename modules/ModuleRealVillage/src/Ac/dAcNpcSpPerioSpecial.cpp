@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpPerioSpecial.h"
 
-// ctor address unknown
+// ModuleRealVillage.cro +0x007E30
 AcNpcSpPerioSpecial::AcNpcSpPerioSpecial()
 {
 }

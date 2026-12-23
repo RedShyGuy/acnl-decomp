@@ -3,7 +3,7 @@
 #include "Other/dDemoActor.h"
 #include "Ac/dAcStrcModelHousePlate.h"
 
-// ctor address unknown
+// ModuleExhibition.cro +0x00664C
 AcStrcModelHousePlate::AcStrcModelHousePlate()
 {
 }
@@ -28,3 +28,32 @@ oml::framework::Result AcStrcModelHousePlate::Draw()
 {
 }
 
+// ModuleExhibition.cro +0x005FE0 slot 0x78
+bool AcStrcModelHousePlate::StartInitialize()
+{
+}
+
+// ModuleExhibition.cro +0x005F68 slot 0x7C
+oml::framework::Result AcStrcModelHousePlate::UpdateInitialize()
+{
+}
+
+// ModuleExhibition.cro +0x005D30 slot 0x80
+bool AcStrcModelHousePlate::EndInitialize()
+{
+}
+
+// ModuleExhibition.cro +0x0060C8 slot 0x84
+bool AcStrcModelHousePlate::StartFinalize()
+{
+}
+
+// ModuleExhibition.cro +0x0060C0 slot 0x88
+oml::framework::Result AcStrcModelHousePlate::UpdateFinalize()
+{
+}
+
+// ModuleExhibition.cro +0x006068 slot 0x8C
+bool AcStrcModelHousePlate::EndFinalize()
+{
+}

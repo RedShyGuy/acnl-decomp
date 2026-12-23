@@ -26,3 +26,7 @@ oml::framework::Result BsLightHemiSphereClub::Calc()
 {
 }
 
+// ModuleClub.cro +0x010178 slot 0x4C
+void BsLightHemiSphereClub::ApplyDirection()
+{
+}

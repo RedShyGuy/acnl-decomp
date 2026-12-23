@@ -8,6 +8,6 @@ class AcNpcSpFuta : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpFuta(); // ctor address unknown
+    AcNpcSpFuta(); // ModuleIndoor.cro +0x009254 (import thunk 0x00150558)
     virtual ~AcNpcSpFuta(); // ModuleIndoor.cro +0x00944C slot 0x00
 };

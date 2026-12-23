@@ -12,9 +12,12 @@
 class AcIsMuTumblebug : public ::AcInsectMuseumBase, public ::ResourceLoadAsyncSkeletal, public ::ObjectState<AcIsMuTumblebug>
 {
 public:
-    AcIsMuTumblebug(); // ctor address unknown
+    AcIsMuTumblebug(); // ModuleMusIns.cro +0x00D4B8 (import thunk 0x00150898)
     virtual ~AcIsMuTumblebug(); // ModuleMusIns.cro +0x00D600 slot 0x00
     // the place of the insect in the museum (g_InsectMuseumPlaceFuncs)
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleMusIns +0x00CF8C, the table gets it from the import table of static.crs)
     virtual oml::framework::Result Draw(); // ModuleMusIns.cro +0x00D178 slot 0x30
+    virtual u32 vf_0x8C(); // ModuleMusIns.cro +0x011DC8 slot 0x8C
+    virtual const char* vf_0x48(); // ModuleMusIns.cro +0x011DA4 slot 0x48
+    virtual void SetupModel(); // ModuleMusIns.cro +0x00D0E4 slot 0x70
 };

@@ -1,6 +1,6 @@
 #include "Ac/dAcNpcSpKotobukiInsect.h"
 
-// ctor address unknown
+// ModuleTour.cro +0x009738
 AcNpcSpKotobukiInsect::AcNpcSpKotobukiInsect()
 {
 }

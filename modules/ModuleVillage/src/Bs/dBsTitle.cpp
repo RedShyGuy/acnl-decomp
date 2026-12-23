@@ -3,7 +3,7 @@
 #include "Other/dBase.h"
 #include "Bs/dBsTitle.h"
 
-// ctor address unknown
+// ModuleVillage.cro +0x018554
 BsTitle::BsTitle() : IFlowRecept(this)
 {
 }

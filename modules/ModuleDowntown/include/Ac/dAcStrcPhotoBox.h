@@ -8,5 +8,5 @@
 class AcStrcPhotoBox : public ::UtlBase<AcStrc>
 {
 public:
-    AcStrcPhotoBox(); // ctor address unknown
+    AcStrcPhotoBox(); // ModuleDowntown.cro +0x002118 (import thunk 0x001507F0)
 };

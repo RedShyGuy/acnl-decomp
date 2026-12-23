@@ -7,5 +7,5 @@ class AcNpcSpKotobukiInsect
 {
 public:
     class TalkRecept;
-    AcNpcSpKotobukiInsect(); // ctor address unknown
+    AcNpcSpKotobukiInsect(); // ModuleTour.cro +0x009738 (import thunk 0x00150CC8)
 };

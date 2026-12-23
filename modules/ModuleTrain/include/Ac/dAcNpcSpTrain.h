@@ -8,7 +8,7 @@ class AcNpcSpTrain : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpTrain(); // ctor address unknown
+    AcNpcSpTrain(); // ModuleTrain.cro +0x0035E0 (import thunk 0x00150608)
     virtual ~AcNpcSpTrain(); // ModuleTrain.cro +0x0038F0 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleTrain.cro +0x002FD8 slot 0x24
 };

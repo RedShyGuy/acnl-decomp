@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpSecretaryPlantTree.h"
 
-// ctor address unknown
+// ModulePrologue.cro +0x006728
 AcNpcSpSecretaryPlantTree::AcNpcSpSecretaryPlantTree()
 {
 }

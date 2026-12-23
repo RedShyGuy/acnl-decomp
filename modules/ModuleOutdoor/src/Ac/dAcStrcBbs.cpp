@@ -2,7 +2,7 @@
 #include "Ac/dAcStrc.h"
 #include "Ac/dAcStrcBbs.h"
 
-// ctor address unknown
+// ModuleOutdoor.cro +0x07B8CC
 AcStrcBbs::AcStrcBbs()
 {
 }
@@ -32,3 +32,32 @@ oml::framework::Result AcStrcBbs::Draw()
 {
 }
 
+// ModuleOutdoor.cro +0x07B468 slot 0xD8
+bool AcStrcBbs::StartInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x07B2F4 slot 0xDC
+oml::framework::Result AcStrcBbs::UpdateInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x07AF88 slot 0xE0
+bool AcStrcBbs::EndInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x07B6AC slot 0xE4
+bool AcStrcBbs::StartFinalize()
+{
+}
+
+// ModuleOutdoor.cro +0x07B5D0 slot 0xE8
+oml::framework::Result AcStrcBbs::UpdateFinalize()
+{
+}
+
+// ModuleOutdoor.cro +0x07B5C8 slot 0xEC
+bool AcStrcBbs::EndFinalize()
+{
+}

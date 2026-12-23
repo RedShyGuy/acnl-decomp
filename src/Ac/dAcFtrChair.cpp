@@ -22,9 +22,6 @@ namespace {
 typedef AcPlayer::ActionFtrChairSitdown Sitdown;
 } // namespace
 
-// 0x007EBD8C
-template oml::framework::Process* oml::framework::Process::Create<AcFtrChair>();
-
 // 0x0018C9EC
 void AcFtrChair::UpdateSitDown()
 {

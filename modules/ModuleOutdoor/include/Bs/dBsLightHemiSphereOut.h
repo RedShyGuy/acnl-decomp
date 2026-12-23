@@ -11,4 +11,5 @@ public:
     virtual ~BsLightHemiSphereOut(); // ModuleOutdoor.cro +0x05E124 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleOutdoor.cro +0x05DF1C slot 0x0C
     virtual oml::framework::Result Calc(); // ModuleOutdoor.cro +0x05E070 slot 0x24
+    virtual void ApplyDirection(); // ModuleOutdoor.cro +0x05DDE4 slot 0x4C
 };

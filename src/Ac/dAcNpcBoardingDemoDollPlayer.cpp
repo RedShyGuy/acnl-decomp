@@ -5,9 +5,6 @@
 #include "Player/player_Extern.h"
 #include "Sv/dSvPlayer.h"
 
-// 0x007F2C24
-template oml::framework::Process* oml::framework::Process::Create<AcNpcBoardingDemoDollPlayer>();
-
 // 0x00342CE4
 bool AcNpcBoardingDemoDollPlayer::EndInitialize()
 {

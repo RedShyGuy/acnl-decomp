@@ -26,3 +26,17 @@ oml::framework::Result AcIsFdPillBug::Draw()
 {
 }
 
+// ModuleOutdoor.cro +0x07D9A4 slot 0x8C
+u32 AcIsFdPillBug::vf_0x8C()
+{
+}
+
+// ModuleOutdoor.cro +0x07D980 slot 0x48
+const char* AcIsFdPillBug::vf_0x48()
+{
+}
+
+// ModuleOutdoor.cro +0x01AB7C slot 0x70
+void AcIsFdPillBug::SetupModel()
+{
+}

@@ -12,10 +12,13 @@
 class AcIsFdFirefly : public ::AcInsectFieldFly, public ::ResourceNone, public ::ObjectState<AcIsFdFirefly>
 {
 public:
-    AcIsFdFirefly(); // ctor address unknown
+    AcIsFdFirefly(); // ModuleOutdoor.cro +0x01A044 (import thunk 0x00150690)
     virtual ~AcIsFdFirefly(); // ModuleOutdoor.cro +0x01A100 slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x0197AC, the table gets it from the import table of static.crs)
     // the place of an insect from the net states (g_InsectNetPlaceFuncs)
     static void PlaceFromNet(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x019ED0, the table gets it from the import table of static.crs)
+    virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07D964 slot 0x8C
+    virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07D940 slot 0x48
+    virtual void SetupModel(); // ModuleOutdoor.cro +0x019D8C slot 0x70
 };

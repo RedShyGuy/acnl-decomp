@@ -443,6 +443,3 @@ BsMenuLetterStock::~BsMenuLetterStock()
 {
     // (only the members are destroyed)
 }
-
-// 0x007F09A8
-template oml::framework::Process* oml::framework::Process::Create<BsMenuLetterStock>();

@@ -2,7 +2,7 @@
 #include "Ac/dAcStrc.h"
 #include "Ac/dAcStrcDowntownLamp.h"
 
-// ctor address unknown
+// ModuleDowntownEx.cro +0x001AC0
 AcStrcDowntownLamp::AcStrcDowntownLamp()
 {
 }

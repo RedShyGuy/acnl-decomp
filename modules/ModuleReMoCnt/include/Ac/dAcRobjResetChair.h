@@ -8,10 +8,16 @@
 class AcRobjResetChair : public ::UtlBase<Actor>
 {
 public:
-    AcRobjResetChair(); // ctor address unknown
+    AcRobjResetChair(); // ModuleReMoCnt.cro +0x002194 (import thunk 0x001509C0)
     virtual ~AcRobjResetChair(); // ModuleReMoCnt.cro +0x002354 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleReMoCnt.cro +0x0058A8 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleReMoCnt.cro +0x005944 slot 0x18
     virtual oml::framework::Result Calc(); // ModuleReMoCnt.cro +0x001F44 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleReMoCnt.cro +0x001F2C slot 0x30
+    virtual bool StartInitialize(); // ModuleReMoCnt.cro +0x001C14 slot 0x44
+    virtual oml::framework::Result UpdateInitialize(); // ModuleReMoCnt.cro +0x001B44 slot 0x48
+    virtual bool EndInitialize(); // ModuleReMoCnt.cro +0x0012E0 slot 0x4C
+    virtual bool StartFinalize(); // ModuleReMoCnt.cro +0x001ED8 slot 0x50
+    virtual oml::framework::Result UpdateFinalize(); // ModuleReMoCnt.cro +0x001ED0 slot 0x54
+    virtual bool EndFinalize(); // ModuleReMoCnt.cro +0x001D6C slot 0x58
 };

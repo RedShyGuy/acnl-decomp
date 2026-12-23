@@ -155,6 +155,3 @@ AcAutoCampEntrySignboard::~AcAutoCampEntrySignboard()
 {
     // (only the bases are destroyed)
 }
-
-// 0x007F281C
-template oml::framework::Process* oml::framework::Process::Create<AcAutoCampEntrySignboard>();

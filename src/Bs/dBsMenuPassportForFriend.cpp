@@ -64,9 +64,6 @@ const BsMenuPassportForFriend::Info BsMenuPassportForFriend::s_StateInfos[11] = 
     {"Idle", &BsMenuPassportForFriend::Trans_Idle, &BsMenuPassportForFriend::State_Idle},
 };
 
-// 0x007F27F8
-template oml::framework::Process* oml::framework::Process::Create<BsMenuPassportForFriend>();
-
 // 0x00333FE4 Idle
 void BsMenuPassportForFriend::State_Idle()
 {

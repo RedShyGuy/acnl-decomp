@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpSecretaryTutorialWP.h"
 
-// ctor address unknown
+// ModuleIndoor.cro +0x041E94
 AcNpcSpSecretaryTutorialWP::AcNpcSpSecretaryTutorialWP()
 {
 }

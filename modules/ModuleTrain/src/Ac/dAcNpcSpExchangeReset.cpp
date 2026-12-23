@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpExchangeReset.h"
 
-// ctor address unknown
+// ModuleTrain.cro +0x009CCC
 AcNpcSpExchangeReset::AcNpcSpExchangeReset()
 {
 }

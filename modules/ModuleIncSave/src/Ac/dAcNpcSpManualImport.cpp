@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpManualImport.h"
 
-// ctor address unknown
+// ModuleIncSave.cro +0x008148
 AcNpcSpManualImport::AcNpcSpManualImport()
 {
 }

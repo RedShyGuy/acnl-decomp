@@ -9,7 +9,7 @@
 class BsAmiiboCamera : public ::Base, public ::sead::hostio::Node
 {
 public:
-    BsAmiiboCamera(); // ctor address unknown
+    BsAmiiboCamera(); // ModuleAmiiboCamera.cro +0x002958 (import thunk 0x00150800)
     virtual ~BsAmiiboCamera(); // ModuleAmiiboCamera.cro +0x002A08 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleAmiiboCamera.cro +0x002064 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleAmiiboCamera.cro +0x0028D0 slot 0x18

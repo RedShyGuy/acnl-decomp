@@ -21,3 +21,7 @@ oml::framework::Result BsLightHemiSphereDarkroom::Calc()
 {
 }
 
+// ModuleIndoor.cro +0x038E64 slot 0x4C
+void BsLightHemiSphereDarkroom::ApplyDirection()
+{
+}

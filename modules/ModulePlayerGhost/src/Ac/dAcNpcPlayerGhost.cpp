@@ -1,7 +1,7 @@
 #include "Ac/dAcNpc.h"
 #include "Ac/dAcNpcPlayerGhost.h"
 
-// ctor address unknown
+// ModulePlayerGhost.cro +0x001940
 AcNpcPlayerGhost::AcNpcPlayerGhost()
 {
 }

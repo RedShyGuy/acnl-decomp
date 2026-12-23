@@ -2,7 +2,7 @@
 #include "escape/dBsEscapeEventSelectMoveDir.h"
 
 namespace escape {
-// ctor address unknown
+// ModuleMiniGame0.cro +0x09E168
 escape::BsEscapeEventSelectMoveDir::BsEscapeEventSelectMoveDir()
 {
 }

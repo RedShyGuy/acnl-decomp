@@ -85,9 +85,6 @@ const BsMenuReaction::Info BsMenuReaction::s_StateInfos[7] = {
     {"何もしない", &BsMenuReaction::Trans_None, &BsMenuReaction::State_None},
 };
 
-// 0x007EEC84
-template oml::framework::Process* oml::framework::Process::Create<BsMenuReaction>();
-
 // (inline) the player whose reactions are shown on the amiibo Camera stage
 inline SvPlayer* BsMenuReaction::GetCameraPlayer()
 {

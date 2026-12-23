@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpSecretaryTutorial.h"
 
-// ctor address unknown
+// ModuleIndoor.cro +0x040100
 AcNpcSpSecretaryTutorial::AcNpcSpSecretaryTutorial()
 {
 }

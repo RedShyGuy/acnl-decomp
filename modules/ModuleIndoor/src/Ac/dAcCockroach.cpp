@@ -3,7 +3,7 @@
 #include "Object/dObjectState.h"
 #include "Ac/dAcCockroach.h"
 
-// ctor address unknown
+// ModuleIndoor.cro +0x0072B0
 AcCockroach::AcCockroach()
 {
 }

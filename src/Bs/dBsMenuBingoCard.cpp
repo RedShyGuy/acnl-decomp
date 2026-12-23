@@ -93,9 +93,6 @@ const BsMenuBingoCard::Info BsMenuBingoCard::s_StateInfos[7] = {
     {"Idle", &BsMenuBingoCard::Trans_Idle, &BsMenuBingoCard::State_Idle},
 };
 
-// 0x007EF7C0
-template oml::framework::Process* oml::framework::Process::Create<BsMenuBingoCard>();
-
 // 0x002868C8 (name is ours)
 void BsMenuBingoCard::UpdateMasses()
 {

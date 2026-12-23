@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpJingle.h"
 
-// ctor address unknown
+// ModuleWinter.cro +0x00C258
 AcNpcSpJingle::AcNpcSpJingle()
 {
 }

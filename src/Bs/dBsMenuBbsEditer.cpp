@@ -62,9 +62,6 @@ const BsMenuBbsEditer::Info BsMenuBbsEditer::s_StateInfos[3] = {
     {"終了", &BsMenuBbsEditer::Trans_End, &BsMenuBbsEditer::State_End},
 };
 
-// 0x007EF6C0
-template oml::framework::Process* oml::framework::Process::Create<BsMenuBbsEditer>();
-
 // 0x00285C04 作成中
 void BsMenuBbsEditer::State_Edit()
 {

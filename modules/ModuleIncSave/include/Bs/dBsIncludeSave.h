@@ -13,7 +13,7 @@
 class BsIncludeSave : public ::Base, public ::state::Mode<BsIncludeSave>, public ::script::ITalkRecept, public ::script::IFlowRecept
 {
 public:
-    BsIncludeSave(); // ctor address unknown
+    BsIncludeSave(); // ModuleIncSave.cro +0x005078 (import thunk 0x00150728)
     virtual ~BsIncludeSave(); // ModuleIncSave.cro +0x005284 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleIncSave.cro +0x004B70 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleIncSave.cro +0x004EE8 slot 0x18

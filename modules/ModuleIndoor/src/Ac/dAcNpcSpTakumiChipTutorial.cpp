@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpTakumiChipTutorial.h"
 
-// ctor address unknown
+// ModuleIndoor.cro +0x040FE0
 AcNpcSpTakumiChipTutorial::AcNpcSpTakumiChipTutorial()
 {
 }

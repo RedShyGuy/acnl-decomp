@@ -7,5 +7,5 @@ class AcNpcSpKotobukiHideAndSeek
 {
 public:
     class TalkRecept;
-    AcNpcSpKotobukiHideAndSeek(); // ctor address unknown
+    AcNpcSpKotobukiHideAndSeek(); // ModuleTour.cro +0x00AD74 (import thunk 0x00150D78)
 };

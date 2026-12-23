@@ -3,7 +3,7 @@
 #include "Other/dMenuBase.h"
 #include "Bs/dBsMenuItemMannequin.h"
 
-// ctor address unknown
+// ModuleIndoor.cro +0x039E74
 BsMenuItemMannequin::BsMenuItemMannequin()
 {
 }

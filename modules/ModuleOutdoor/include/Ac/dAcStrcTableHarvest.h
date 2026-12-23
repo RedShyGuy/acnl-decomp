@@ -8,8 +8,14 @@
 class AcStrcTableHarvest : public ::UtlBase<AcStrc>
 {
 public:
-    AcStrcTableHarvest(); // ctor address unknown
+    AcStrcTableHarvest(); // ModuleOutdoor.cro +0x05B91C (import thunk 0x00150B88)
     virtual ~AcStrcTableHarvest(); // ModuleOutdoor.cro +0x05BA4C slot 0x00
     virtual oml::framework::Result Calc(); // ModuleOutdoor.cro +0x05B824 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x05B7AC slot 0x30
+    virtual bool StartInitialize(); // ModuleOutdoor.cro +0x05B530 slot 0xD8
+    virtual oml::framework::Result UpdateInitialize(); // ModuleOutdoor.cro +0x05B314 slot 0xDC
+    virtual bool EndInitialize(); // ModuleOutdoor.cro +0x05AD24 slot 0xE0
+    virtual bool StartFinalize(); // ModuleOutdoor.cro +0x05B7A4 slot 0xE4
+    virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x05B6C8 slot 0xE8
+    virtual bool EndFinalize(); // ModuleOutdoor.cro +0x05B6A0 slot 0xEC
 };

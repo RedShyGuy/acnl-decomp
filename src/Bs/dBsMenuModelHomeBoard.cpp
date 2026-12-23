@@ -136,9 +136,6 @@ const BsMenuModelHomeBoard::Info BsMenuModelHomeBoard::s_StateInfos[17] = {
     {"パス待ち", &BsMenuModelHomeBoard::Trans_WaitPass, &BsMenuModelHomeBoard::State_WaitPass},
 };
 
-// 0x007F1C8C
-template oml::framework::Process* oml::framework::Process::Create<BsMenuModelHomeBoard>();
-
 // 0x00313B58 (name is ours)
 void BsMenuModelHomeBoard::SetupHouse()
 {
@@ -1152,14 +1149,6 @@ void BsMenuModelHomeBoard::SetupPhoto()
         material->GetTexMapAry()[0].Set(info);
         material->SetCacheDirty();
     }
-}
-
-BsMenuModelHomeBoard::BsMenuModelHomeBoard()
-    : m_pHouse(NULL), m_pPlayer(NULL), m_IsIn(0), m_IsShown(0), m_Unknown0x188A(0), m_IsFavorite(0),
-      m_IsFavoriteOfOther(0), m_IsProfileRequested(0), m_HasPhotoTexture(0), m_IsMarking(0), m_HasCloseButton(false),
-      m_Unknown0x1891(0), m_IsMenuBlocked(0), m_HouseIndex(0), m_Section(0), m_LeaveCount(0), m_DialogResult(0),
-      m_DialogStep(0), m_DecideState(0)
-{
 }
 
 // 0x00319010 (name after the RTTI)

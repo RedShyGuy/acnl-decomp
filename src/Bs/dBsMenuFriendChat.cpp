@@ -23,9 +23,6 @@ u8 BsMenuFriendChat::s_IsOpen;
 // 0x00950710
 s32 g_BestFriendIndex = -1;
 
-// 0x007F01C0
-template oml::framework::Process* oml::framework::Process::Create<BsMenuFriendChat>();
-
 // 0x002AE4C4 slot 0x0C
 oml::framework::Result BsMenuFriendChat::Initialize()
 {

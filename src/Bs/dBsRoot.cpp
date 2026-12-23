@@ -44,7 +44,3 @@ oml::framework::Result BsRoot::Draw()
 {
     return oml::framework::RESULT_SUCCESS;
 }
-
-// the factory of the process
-// 0x007F2F3C
-template oml::framework::Process* oml::framework::Process::Create<BsRoot>();

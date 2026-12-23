@@ -2,7 +2,7 @@
 #include "Other/dBase.h"
 #include "Bs/dBsFossilPlateMgr.h"
 
-// ctor address unknown
+// ModuleMusFossil.cro +0x000A14
 BsFossilPlateMgr::BsFossilPlateMgr()
 {
 }
@@ -37,3 +37,32 @@ bool BsFossilPlateMgr::Unk0()
 {
 }
 
+// ModuleMusFossil.cro +0x0009E4 slot 0x40
+bool BsFossilPlateMgr::StartInitialize()
+{
+}
+
+// ModuleMusFossil.cro +0x0009CC slot 0x44
+oml::framework::Result BsFossilPlateMgr::UpdateInitialize()
+{
+}
+
+// ModuleMusFossil.cro +0x0003C8 slot 0x48
+bool BsFossilPlateMgr::EndInitialize()
+{
+}
+
+// ModuleMusFossil.cro +0x0009FC slot 0x4C
+bool BsFossilPlateMgr::StartFinalize()
+{
+}
+
+// ModuleMusFossil.cro +0x0009F4 slot 0x50
+oml::framework::Result BsFossilPlateMgr::UpdateFinalize()
+{
+}
+
+// ModuleMusFossil.cro +0x0009EC slot 0x54
+bool BsFossilPlateMgr::EndFinalize()
+{
+}

@@ -9,9 +9,15 @@ namespace escape {
 class BsCharaHexSelector : public ::UtlBase<Base>
 {
 public:
-    BsCharaHexSelector(); // ctor address unknown
+    BsCharaHexSelector(); // ModuleMiniGame0.cro +0x077190 (import thunk 0x00150EF8)
     virtual ~BsCharaHexSelector(); // ModuleMiniGame0.cro +0x077310 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleMiniGame0.cro +0x077178 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleMiniGame0.cro +0x07689C slot 0x30
+    virtual bool StartInitialize(); // ModuleMiniGame0.cro +0x075894 slot 0x40
+    virtual oml::framework::Result UpdateInitialize(); // ModuleMiniGame0.cro +0x07588C slot 0x44
+    virtual bool EndInitialize(); // ModuleMiniGame0.cro +0x075884 slot 0x48
+    virtual bool StartFinalize(); // ModuleMiniGame0.cro +0x076128 slot 0x4C
+    virtual oml::framework::Result UpdateFinalize(); // ModuleMiniGame0.cro +0x076120 slot 0x50
+    virtual bool EndFinalize(); // ModuleMiniGame0.cro +0x076118 slot 0x54
 };
 } // namespace escape

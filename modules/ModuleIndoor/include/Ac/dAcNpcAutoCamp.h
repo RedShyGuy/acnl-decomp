@@ -8,7 +8,7 @@ class AcNpcAutoCamp : public ::AcNpc
 {
 public:
     class AutoCampTalkRcpt;
-    AcNpcAutoCamp(); // ctor address unknown
+    AcNpcAutoCamp(); // ModuleIndoor.cro +0x0121C4 (import thunk 0x001506B8)
     virtual ~AcNpcAutoCamp(); // ModuleIndoor.cro +0x012374 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleIndoor.cro +0x011FC8 slot 0x24
 };

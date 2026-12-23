@@ -134,6 +134,3 @@ void AcFtrMannequin::OutfitPacket::Set(u32 index)
     socks = *mannequin->GetSocks();
     shoes = *mannequin->GetShoes();
 }
-
-// 0x007EE310
-template oml::framework::Process* oml::framework::Process::Create<AcFtrMannequin>();

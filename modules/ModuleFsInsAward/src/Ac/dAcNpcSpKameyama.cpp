@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpKameyama.h"
 
-// ctor address unknown
+// ModuleFsInsAward.cro +0x004760
 AcNpcSpKameyama::AcNpcSpKameyama()
 {
 }

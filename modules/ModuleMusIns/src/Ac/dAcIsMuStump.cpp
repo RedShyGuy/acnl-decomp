@@ -3,7 +3,7 @@
 #include "Ac/dAcInsectMuseumBase.h"
 #include "Ac/dAcIsMuStump.h"
 
-// ctor address unknown
+// ModuleMusIns.cro +0x001B5C
 AcIsMuStump::AcIsMuStump()
 {
 }
@@ -13,3 +13,17 @@ AcIsMuStump::~AcIsMuStump()
 {
 }
 
+// ModuleMusIns.cro +0x011A5C slot 0x8C
+u32 AcIsMuStump::vf_0x8C()
+{
+}
+
+// ModuleMusIns.cro +0x011A38 slot 0x48
+const char* AcIsMuStump::vf_0x48()
+{
+}
+
+// ModuleMusIns.cro +0x001AD8 slot 0x70
+void AcIsMuStump::SetupModel()
+{
+}

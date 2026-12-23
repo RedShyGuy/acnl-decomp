@@ -11,8 +11,10 @@
 class AcFsMuBaseMoveSea : public ::AcFishMuseumSea, public ::ObjectState<AcFsMuBaseMoveSea>
 {
 public:
-    AcFsMuBaseMoveSea(); // ctor address unknown
+    AcFsMuBaseMoveSea(); // ModuleMusFish.cro +0x016010 (import thunk 0x00150A20)
     virtual ~AcFsMuBaseMoveSea(); // ModuleMusFish.cro +0x00F220 slot 0x00
     // the place of the fish in the museum (g_FishMuseumPlaceFuncs)
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleMusFish +0x015B10, the table gets it from the import table of static.crs)
+    virtual const char* vf_0x48(); // ModuleMusFish.cro +0x01AA68 slot 0x48
+    virtual void SetupModel(); // ModuleMusFish.cro +0x015CD8 slot 0x70
 };

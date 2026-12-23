@@ -853,7 +853,3 @@ bool IsSaveIoOnMainData()
     const u32 size = SvGetGardenDataSaveSize();
     return SvSaveIo::IsSaving() && SvSaveIo::GetOffset() == 0 && SvSaveIo::GetSize() == size;
 }
-
-// the factory of the process class
-// 0x007F3078
-template oml::framework::Process* oml::framework::Process::Create<BsSvMgr>();

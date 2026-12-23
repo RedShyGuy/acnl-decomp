@@ -8,6 +8,6 @@ class AcNpcSpPalloncino : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpPalloncino(); // ctor address unknown
+    AcNpcSpPalloncino(); // ModuleRealVillage.cro +0x007234 (import thunk 0x00150A80)
     virtual ~AcNpcSpPalloncino(); // ModuleRealVillage.cro +0x0073EC slot 0x00
 };

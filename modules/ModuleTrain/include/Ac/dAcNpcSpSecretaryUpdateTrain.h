@@ -8,7 +8,7 @@ class AcNpcSpSecretaryUpdateTrain : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpSecretaryUpdateTrain(); // ctor address unknown
+    AcNpcSpSecretaryUpdateTrain(); // ModuleTrain.cro +0x00BD14 (import thunk 0x00150D98)
     virtual ~AcNpcSpSecretaryUpdateTrain(); // ModuleTrain.cro +0x00BE2C slot 0x00
     virtual oml::framework::Result Calc(); // ModuleTrain.cro +0x00B0B8 slot 0x24
 };

@@ -76,9 +76,6 @@ const BsMenuExplainPlate::Info BsMenuExplainPlate::s_StateInfos[15] = {
     {"Idle", &BsMenuExplainPlate::Trans_Idle, &BsMenuExplainPlate::State_Idle},
 };
 
-// 0x007F1068
-template oml::framework::Process* oml::framework::Process::Create<BsMenuExplainPlate>();
-
 // 0x002D7764 (name is ours)
 void BsMenuExplainPlate::UpdatePlatePositions()
 {

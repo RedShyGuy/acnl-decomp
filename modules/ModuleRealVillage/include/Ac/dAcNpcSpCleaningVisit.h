@@ -8,6 +8,6 @@ class AcNpcSpCleaningVisit : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpCleaningVisit(); // ctor address unknown
+    AcNpcSpCleaningVisit(); // ModuleRealVillage.cro +0x00B26C (import thunk 0x00150C28)
     virtual ~AcNpcSpCleaningVisit(); // ModuleRealVillage.cro +0x00B450 slot 0x00
 };

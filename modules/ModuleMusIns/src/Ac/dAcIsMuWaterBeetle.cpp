@@ -3,7 +3,7 @@
 #include "Ac/dAcInsectMuseumBase.h"
 #include "Ac/dAcIsMuWaterBeetle.h"
 
-// ctor address unknown
+// ModuleMusIns.cro +0x00F968
 AcIsMuWaterBeetle::AcIsMuWaterBeetle()
 {
 }
@@ -13,3 +13,17 @@ AcIsMuWaterBeetle::~AcIsMuWaterBeetle()
 {
 }
 
+// ModuleMusIns.cro +0x011ED0 slot 0x8C
+u32 AcIsMuWaterBeetle::vf_0x8C()
+{
+}
+
+// ModuleMusIns.cro +0x011EAC slot 0x48
+const char* AcIsMuWaterBeetle::vf_0x48()
+{
+}
+
+// ModuleMusIns.cro +0x00F7BC slot 0x70
+void AcIsMuWaterBeetle::SetupModel()
+{
+}

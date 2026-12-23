@@ -2,7 +2,7 @@
 #include "Other/dBase.h"
 #include "Bs/dBsArtPlateMgr.h"
 
-// ctor address unknown
+// ModuleMuseum.cro +0x0023DC
 BsArtPlateMgr::BsArtPlateMgr()
 {
 }
@@ -37,3 +37,32 @@ bool BsArtPlateMgr::Unk0()
 {
 }
 
+// ModuleMuseum.cro +0x0023AC slot 0x40
+bool BsArtPlateMgr::StartInitialize()
+{
+}
+
+// ModuleMuseum.cro +0x002394 slot 0x44
+oml::framework::Result BsArtPlateMgr::UpdateInitialize()
+{
+}
+
+// ModuleMuseum.cro +0x001F08 slot 0x48
+bool BsArtPlateMgr::EndInitialize()
+{
+}
+
+// ModuleMuseum.cro +0x0023C4 slot 0x4C
+bool BsArtPlateMgr::StartFinalize()
+{
+}
+
+// ModuleMuseum.cro +0x0023BC slot 0x50
+oml::framework::Result BsArtPlateMgr::UpdateFinalize()
+{
+}
+
+// ModuleMuseum.cro +0x0023B4 slot 0x54
+bool BsArtPlateMgr::EndFinalize()
+{
+}

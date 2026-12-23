@@ -23,4 +23,34 @@ oml::framework::Result esc::BsEscModelBase::Draw()
 {
 }
 
+// ModuleMiniGame0.cro +0x0113E4 slot 0x40
+bool esc::BsEscModelBase::StartInitialize()
+{
+}
+
+// ModuleMiniGame0.cro +0x0113DC slot 0x44
+oml::framework::Result esc::BsEscModelBase::UpdateInitialize()
+{
+}
+
+// ModuleMiniGame0.cro +0x0113D4 slot 0x48
+bool esc::BsEscModelBase::EndInitialize()
+{
+}
+
+// ModuleMiniGame0.cro +0x0114F8 slot 0x4C
+bool esc::BsEscModelBase::StartFinalize()
+{
+}
+
+// ModuleMiniGame0.cro +0x0114F0 slot 0x50
+oml::framework::Result esc::BsEscModelBase::UpdateFinalize()
+{
+}
+
+// ModuleMiniGame0.cro +0x06F940 slot 0x54
+bool esc::BsEscModelBase::EndFinalize()
+{
+}
+
 } // namespace esc

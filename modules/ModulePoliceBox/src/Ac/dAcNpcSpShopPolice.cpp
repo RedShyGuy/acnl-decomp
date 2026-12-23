@@ -26,3 +26,12 @@ bool AcNpcSpShopPolice::Unk0()
 {
 }
 
+// ModulePoliceBox.cro +0x000C28 slot 0x180
+AcNpcSpShop::ShopNpcTalkRecept* AcNpcSpShopPolice::GetShopRecept()
+{
+}
+
+// ModulePoliceBox.cro +0x001C74 slot 0x184
+const AcNpcSpShop::ShopNpcTalkRecept* AcNpcSpShopPolice::GetShopRecept() const
+{
+}

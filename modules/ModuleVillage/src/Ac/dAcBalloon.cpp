@@ -2,7 +2,7 @@
 #include "Other/dActor.h"
 #include "Ac/dAcBalloon.h"
 
-// ctor address unknown
+// ModuleVillage.cro +0x01B6D4
 AcBalloon::AcBalloon()
 {
 }
@@ -37,3 +37,32 @@ bool AcBalloon::Unk0()
 {
 }
 
+// ModuleVillage.cro +0x019D68 slot 0x44
+bool AcBalloon::StartInitialize()
+{
+}
+
+// ModuleVillage.cro +0x019D04 slot 0x48
+oml::framework::Result AcBalloon::UpdateInitialize()
+{
+}
+
+// ModuleVillage.cro +0x01955C slot 0x4C
+bool AcBalloon::EndInitialize()
+{
+}
+
+// ModuleVillage.cro +0x01A03C slot 0x50
+bool AcBalloon::StartFinalize()
+{
+}
+
+// ModuleVillage.cro +0x01A034 slot 0x54
+oml::framework::Result AcBalloon::UpdateFinalize()
+{
+}
+
+// ModuleVillage.cro +0x019FF0 slot 0x58
+bool AcBalloon::EndFinalize()
+{
+}

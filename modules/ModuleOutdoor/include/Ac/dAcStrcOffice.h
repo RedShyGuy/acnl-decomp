@@ -8,8 +8,14 @@
 class AcStrcOffice : public ::UtlBase<AcStrc>
 {
 public:
-    AcStrcOffice(); // ctor address unknown
+    AcStrcOffice(); // ModuleOutdoor.cro +0x0163AC (import thunk 0x00150638)
     virtual ~AcStrcOffice(); // ModuleOutdoor.cro +0x01650C slot 0x00
     virtual oml::framework::Result Calc(); // ModuleOutdoor.cro +0x015EC4 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x015E04 slot 0x30
+    virtual bool StartInitialize(); // ModuleOutdoor.cro +0x015898 slot 0xD8
+    virtual oml::framework::Result UpdateInitialize(); // ModuleOutdoor.cro +0x0154A4 slot 0xDC
+    virtual bool EndInitialize(); // ModuleOutdoor.cro +0x014C64 slot 0xE0
+    virtual bool StartFinalize(); // ModuleOutdoor.cro +0x015B20 slot 0xE4
+    virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x015A2C slot 0xE8
+    virtual bool EndFinalize(); // ModuleOutdoor.cro +0x015A18 slot 0xEC
 };

@@ -2,7 +2,7 @@
 #include "Ac/dAcStrc.h"
 #include "Ac/dAcStrcModelHouse.h"
 
-// ctor address unknown
+// ModuleExhibition.cro +0x0019E8
 AcStrcModelHouse::AcStrcModelHouse()
 {
 }

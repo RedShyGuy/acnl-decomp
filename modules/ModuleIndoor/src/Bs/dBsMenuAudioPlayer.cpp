@@ -2,7 +2,7 @@
 #include "Other/dMenuBase.h"
 #include "Bs/dBsMenuAudioPlayer.h"
 
-// ctor address unknown
+// ModuleIndoor.cro +0x027988
 BsMenuAudioPlayer::BsMenuAudioPlayer()
 {
 }

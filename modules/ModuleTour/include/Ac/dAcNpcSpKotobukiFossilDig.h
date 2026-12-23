@@ -7,5 +7,5 @@ class AcNpcSpKotobukiFossilDig
 {
 public:
     class TalkRecept;
-    AcNpcSpKotobukiFossilDig(); // ctor address unknown
+    AcNpcSpKotobukiFossilDig(); // ModuleTour.cro +0x00AB24 (import thunk 0x00150D38)
 };

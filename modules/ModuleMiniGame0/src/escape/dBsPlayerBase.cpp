@@ -3,7 +3,7 @@
 #include "escape/dBsPlayerBase.h"
 
 namespace escape {
-// ctor address unknown
+// ModuleMiniGame0.cro +0x02387C
 escape::BsPlayerBase::BsPlayerBase()
 {
 }
@@ -20,6 +20,36 @@ oml::framework::Result escape::BsPlayerBase::Calc()
 
 // ModuleMiniGame0.cro +0x01E604 slot 0x30
 oml::framework::Result escape::BsPlayerBase::Draw()
+{
+}
+
+// ModuleMiniGame0.cro +0x01CBA8 slot 0x40
+bool escape::BsPlayerBase::StartInitialize()
+{
+}
+
+// ModuleMiniGame0.cro +0x01CBA0 slot 0x44
+oml::framework::Result escape::BsPlayerBase::UpdateInitialize()
+{
+}
+
+// ModuleMiniGame0.cro +0x01C9AC slot 0x48
+bool escape::BsPlayerBase::EndInitialize()
+{
+}
+
+// ModuleMiniGame0.cro +0x01CC9C slot 0x4C
+bool escape::BsPlayerBase::StartFinalize()
+{
+}
+
+// ModuleMiniGame0.cro +0x01CC94 slot 0x50
+oml::framework::Result escape::BsPlayerBase::UpdateFinalize()
+{
+}
+
+// ModuleMiniGame0.cro +0x01CBB0 slot 0x54
+bool escape::BsPlayerBase::EndFinalize()
 {
 }
 

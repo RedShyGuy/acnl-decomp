@@ -13,3 +13,17 @@ AcIsFdWaterStrider::~AcIsFdWaterStrider()
 {
 }
 
+// ModuleOutdoor.cro +0x07E514 slot 0x8C
+u32 AcIsFdWaterStrider::vf_0x8C()
+{
+}
+
+// ModuleOutdoor.cro +0x07E4F0 slot 0x48
+const char* AcIsFdWaterStrider::vf_0x48()
+{
+}
+
+// ModuleOutdoor.cro +0x057620 slot 0x70
+void AcIsFdWaterStrider::SetupModel()
+{
+}

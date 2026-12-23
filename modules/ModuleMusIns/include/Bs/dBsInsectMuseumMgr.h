@@ -7,7 +7,7 @@
 class BsInsectMuseumMgr : public ::Base
 {
 public:
-    BsInsectMuseumMgr(); // ctor address unknown
+    BsInsectMuseumMgr(); // ModuleMusIns.cro +0x00FFF4 (import thunk 0x00150AE0)
     virtual ~BsInsectMuseumMgr(); // ModuleMusIns.cro +0x0100A4 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleMusIns.cro +0x00FC30 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleMusIns.cro +0x00FF50 slot 0x18

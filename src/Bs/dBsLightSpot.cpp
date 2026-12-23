@@ -95,6 +95,3 @@ BsLightSpot::~BsLightSpot()
 {
     // (only the members are destroyed)
 }
-
-// 0x007EC734
-template oml::framework::Process* oml::framework::Process::Create<BsLightSpot>();

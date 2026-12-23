@@ -8,7 +8,7 @@ class AcNpcSpBerlina : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpBerlina(); // ctor address unknown
+    AcNpcSpBerlina(); // ModuleEventNpc.cro +0x001C08 (import thunk 0x001507A0)
     virtual ~AcNpcSpBerlina(); // ModuleEventNpc.cro +0x001DD4 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleEventNpc.cro +0x0020C0 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleEventNpc.cro +0x00215C slot 0x18

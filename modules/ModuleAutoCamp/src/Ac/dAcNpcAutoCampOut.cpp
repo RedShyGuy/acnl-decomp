@@ -1,7 +1,7 @@
 #include "Ac/dAcNpc.h"
 #include "Ac/dAcNpcAutoCampOut.h"
 
-// ctor address unknown
+// ModuleAutoCamp.cro +0x008D7C
 AcNpcAutoCampOut::AcNpcAutoCampOut()
 {
 }

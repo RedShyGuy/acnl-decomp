@@ -7,7 +7,7 @@
 class BsEscapeFogMgr : public ::Base
 {
 public:
-    BsEscapeFogMgr(); // ctor address unknown
+    BsEscapeFogMgr(); // ModuleMiniGame0.cro +0x001744 (import thunk 0x00150808)
     virtual ~BsEscapeFogMgr(); // ModuleMiniGame0.cro +0x0017F4 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleMiniGame0.cro +0x0016CC slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleMiniGame0.cro +0x001720 slot 0x18

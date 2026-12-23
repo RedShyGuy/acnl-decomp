@@ -7,6 +7,6 @@
 class AcNpcSpShopPoliceA : public ::AcNpcSpShopPolice
 {
 public:
-    AcNpcSpShopPoliceA(); // ctor address unknown
+    AcNpcSpShopPoliceA(); // ModulePoliceBox.cro +0x001640 (import thunk 0x00150B38)
     virtual ~AcNpcSpShopPoliceA(); // ModulePoliceBox.cro +0x00166C slot 0x00
 };

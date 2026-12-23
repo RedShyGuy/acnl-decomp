@@ -9,7 +9,7 @@ class AcNpcSpDream : public ::AcNpcSp
 public:
     class AsyncNetAccessHandleHook;
     class TalkRecept;
-    AcNpcSpDream(); // ctor address unknown
+    AcNpcSpDream(); // ModuleDream.cro +0x00693C (import thunk 0x001505F0)
     virtual ~AcNpcSpDream(); // ModuleDream.cro +0x006B78 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleDream.cro +0x00AA88 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleDream.cro +0x00AB24 slot 0x18

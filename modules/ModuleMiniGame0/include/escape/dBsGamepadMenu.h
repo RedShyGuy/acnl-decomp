@@ -9,9 +9,15 @@ namespace escape {
 class BsGamepadMenu : public ::UtlBase<Base>
 {
 public:
-    BsGamepadMenu(); // ctor address unknown
+    BsGamepadMenu(); // ModuleMiniGame0.cro +0x028EAC (import thunk 0x00150E78)
     virtual ~BsGamepadMenu(); // ModuleMiniGame0.cro +0x028EE8 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleMiniGame0.cro +0x028EA4 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleMiniGame0.cro +0x028E98 slot 0x30
+    virtual bool StartInitialize(); // ModuleMiniGame0.cro +0x028E78 slot 0x40
+    virtual oml::framework::Result UpdateInitialize(); // ModuleMiniGame0.cro +0x028E70 slot 0x44
+    virtual bool EndInitialize(); // ModuleMiniGame0.cro +0x028E68 slot 0x48
+    virtual bool StartFinalize(); // ModuleMiniGame0.cro +0x028E90 slot 0x4C
+    virtual oml::framework::Result UpdateFinalize(); // ModuleMiniGame0.cro +0x028E88 slot 0x50
+    virtual bool EndFinalize(); // ModuleMiniGame0.cro +0x028E80 slot 0x54
 };
 } // namespace escape

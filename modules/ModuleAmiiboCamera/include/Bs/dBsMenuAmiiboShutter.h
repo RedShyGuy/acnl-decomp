@@ -7,7 +7,7 @@
 class BsMenuAmiiboShutter : public ::Base
 {
 public:
-    BsMenuAmiiboShutter(); // ctor address unknown
+    BsMenuAmiiboShutter(); // ModuleAmiiboCamera.cro +0x00DC34 (import thunk 0x00150C08)
     virtual ~BsMenuAmiiboShutter(); // ModuleAmiiboCamera.cro +0x00DCA4 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleAmiiboCamera.cro +0x00DA1C slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleAmiiboCamera.cro +0x00DBE0 slot 0x18

@@ -8,7 +8,7 @@ class AcNpcSpKappeisKidOne : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpKappeisKidOne(); // ctor address unknown
+    AcNpcSpKappeisKidOne(); // ModuleTour.cro +0x008F58 (import thunk 0x00150C48)
     virtual ~AcNpcSpKappeisKidOne(); // ModuleTour.cro +0x0090D4 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleTour.cro +0x00EB90 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleTour.cro +0x00EC2C slot 0x18

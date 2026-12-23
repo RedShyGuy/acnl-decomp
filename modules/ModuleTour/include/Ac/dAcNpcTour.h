@@ -8,6 +8,6 @@ class AcNpcTour : public ::AcNpc
 {
 public:
     class TourTalkRcpt;
-    AcNpcTour(); // ctor address unknown
+    AcNpcTour(); // ModuleTour.cro +0x00CE14 (import thunk 0x00150E10)
     virtual ~AcNpcTour(); // ModuleTour.cro +0x00CED8 slot 0x00
 };

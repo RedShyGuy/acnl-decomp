@@ -3,7 +3,7 @@
 #include "Other/dDemoActor.h"
 #include "Ac/dAcHomeTicketMachine.h"
 
-// ctor address unknown
+// ModuleOutdoor.cro +0x05C4BC
 AcHomeTicketMachine::AcHomeTicketMachine()
 {
 }
@@ -38,3 +38,32 @@ bool AcHomeTicketMachine::Unk0()
 {
 }
 
+// ModuleOutdoor.cro +0x05BEAC slot 0x78
+bool AcHomeTicketMachine::StartInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x05BE4C slot 0x7C
+oml::framework::Result AcHomeTicketMachine::UpdateInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x05BAD4 slot 0x80
+bool AcHomeTicketMachine::EndInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x05C1C0 slot 0x84
+bool AcHomeTicketMachine::StartFinalize()
+{
+}
+
+// ModuleOutdoor.cro +0x05C1B8 slot 0x88
+oml::framework::Result AcHomeTicketMachine::UpdateFinalize()
+{
+}
+
+// ModuleOutdoor.cro +0x05BFA8 slot 0x8C
+bool AcHomeTicketMachine::EndFinalize()
+{
+}

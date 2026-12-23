@@ -3,7 +3,7 @@
 #include "Ac/dAcInsectMuseumBase.h"
 #include "Ac/dAcIsMuCicada.h"
 
-// ctor address unknown
+// ModuleMusIns.cro +0x003C70
 AcIsMuCicada::AcIsMuCicada()
 {
 }
@@ -13,3 +13,17 @@ AcIsMuCicada::~AcIsMuCicada()
 {
 }
 
+// ModuleMusIns.cro +0x011ABC slot 0x8C
+u32 AcIsMuCicada::vf_0x8C()
+{
+}
+
+// ModuleMusIns.cro +0x011A98 slot 0x48
+const char* AcIsMuCicada::vf_0x48()
+{
+}
+
+// ModuleMusIns.cro +0x003AC4 slot 0x70
+void AcIsMuCicada::SetupModel()
+{
+}

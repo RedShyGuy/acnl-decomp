@@ -155,6 +155,10 @@ class Names:
             address = self.by_source.get(key)
             if address is None:
                 address = addresses.source_by_types(parsed, name)
+            if address is None:
+                address = addresses.INSTANCES_FULL.get(re.sub(r'\s+', '', parsed[0]))
+            if address is None:
+                address = addresses.INSTANCES.get(key[0])
         else:
             compact = re.sub(r'\s+', '', name)
             address = next((a for k, a in self.by_source.items() if k[0] == compact), None)
@@ -178,6 +182,9 @@ class Matcher:
                 self.bodies.setdefault(f.symbol, f)
         self.names = Names(version, symbols)
         self.vptrs = None
+        self.version = version
+        self.static_imports = None
+        self.module_vtables = {}
 
     def words(self, function):
         return struct.unpack_from(f'<{len(function.data) // 4}I', function.data)
@@ -254,6 +261,13 @@ class Matcher:
         addend, adjustment = struct.unpack_from('<iI', section.data, start)
         word, theirs = struct.unpack_from('<II', self.original(actual, 8))
         return adjustment == 0 and theirs == 0 and (target + addend) & ~1 == word & ~1
+
+    def imports(self):
+        """the places of code.bin that the module loader patches (addresses.static_imports)"""
+        if self.static_imports is None:
+            self.static_imports = addresses.static_imports(self.version)
+            self.module_vtables = addresses.module_vtables(self.version)
+        return self.static_imports
 
     def vptr_offset(self, symbol):
         """the place of the primary vptr in our vtable symbol: behind its first typeinfo word (8 without virtual bases)"""
@@ -409,6 +423,11 @@ class Matcher:
                 # so the one at the literal is compared on its own
                 if self.pmf_matches(obj, symbol.shndx, symbol.value + addend, actual):
                     return True, name
+            if target is None and symbol.name and name.startswith('vtable for ') and place in self.imports():
+                # the vtable of a class of a module: the original's word is a place that the module loader patches
+                module, offset = self.imports()[place]
+                point = offset - (addend - self.vptr_offset(symbol.name))
+                return self.module_vtables.get((module, point)) == addresses.norm(name[len('vtable for '):]), name
             if target is None and symbol.name:
                 candidates = self.names.class_data(name, self.mem, self.vptr_offset(symbol.name))
                 if candidates:

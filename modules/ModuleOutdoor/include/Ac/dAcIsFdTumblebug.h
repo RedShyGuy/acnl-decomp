@@ -12,7 +12,7 @@
 class AcIsFdTumblebug : public ::AcInsectFieldBase, public ::ResourceGetSklVis, public ::ObjectState<AcIsFdTumblebug>
 {
 public:
-    AcIsFdTumblebug(); // ctor address unknown
+    AcIsFdTumblebug(); // ModuleOutdoor.cro +0x030BF8 (import thunk 0x00150878)
     virtual ~AcIsFdTumblebug(); // ModuleOutdoor.cro +0x030CA8 slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x030228, the table gets it from the import table of static.crs)
@@ -21,4 +21,7 @@ public:
     {
         // empty (in the original too)
     }
+    virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07DFF4 slot 0x8C
+    virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07DFD0 slot 0x48
+    virtual void SetupModel(); // ModuleOutdoor.cro +0x0304DC slot 0x70
 };

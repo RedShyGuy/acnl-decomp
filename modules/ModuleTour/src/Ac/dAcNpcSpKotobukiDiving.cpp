@@ -1,6 +1,6 @@
 #include "Ac/dAcNpcSpKotobukiDiving.h"
 
-// ctor address unknown
+// ModuleTour.cro +0x009294
 AcNpcSpKotobukiDiving::AcNpcSpKotobukiDiving()
 {
 }

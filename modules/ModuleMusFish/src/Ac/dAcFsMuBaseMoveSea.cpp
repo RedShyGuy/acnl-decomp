@@ -2,7 +2,7 @@
 #include "Ac/dAcFishMuseumSea.h"
 #include "Ac/dAcFsMuBaseMoveSea.h"
 
-// ctor address unknown
+// ModuleMusFish.cro +0x016010
 AcFsMuBaseMoveSea::AcFsMuBaseMoveSea()
 {
 }
@@ -12,3 +12,12 @@ AcFsMuBaseMoveSea::~AcFsMuBaseMoveSea()
 {
 }
 
+// ModuleMusFish.cro +0x01AA68 slot 0x48
+const char* AcFsMuBaseMoveSea::vf_0x48()
+{
+}
+
+// ModuleMusFish.cro +0x015CD8 slot 0x70
+void AcFsMuBaseMoveSea::SetupModel()
+{
+}

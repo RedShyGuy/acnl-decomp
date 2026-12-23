@@ -8,7 +8,7 @@ class AcNpcSpSecretaryAnniversary : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpSecretaryAnniversary(); // ctor address unknown
+    AcNpcSpSecretaryAnniversary(); // ModuleCeremony.cro +0x003660 (import thunk 0x00150D90)
     virtual ~AcNpcSpSecretaryAnniversary(); // ModuleCeremony.cro +0x00381C slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleCeremony.cro +0x003EA0 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleCeremony.cro +0x003F3C slot 0x18

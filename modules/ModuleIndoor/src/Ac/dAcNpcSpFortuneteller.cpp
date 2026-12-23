@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpFortuneteller.h"
 
-// ctor address unknown
+// ModuleIndoor.cro +0x03B464
 AcNpcSpFortuneteller::AcNpcSpFortuneteller()
 {
 }

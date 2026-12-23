@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSpShop.h"
 #include "Ac/dAcNpcSpShopRemake.h"
 
-// ctor address unknown
+// ModuleShop.cro +0x010E64
 AcNpcSpShopRemake::AcNpcSpShopRemake()
 {
 }
@@ -16,3 +16,12 @@ oml::framework::Result AcNpcSpShopRemake::Calc()
 {
 }
 
+// ModuleShop.cro +0x010CD4 slot 0x180
+AcNpcSpShop::ShopNpcTalkRecept* AcNpcSpShopRemake::GetShopRecept()
+{
+}
+
+// ModuleShop.cro +0x022CA8 slot 0x184
+const AcNpcSpShop::ShopNpcTalkRecept* AcNpcSpShopRemake::GetShopRecept() const
+{
+}

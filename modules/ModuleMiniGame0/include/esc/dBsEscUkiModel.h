@@ -8,7 +8,7 @@ namespace esc {
 class BsEscUkiModel : public ::esc::BsEscModelBase
 {
 public:
-    BsEscUkiModel(); // ctor address unknown
+    BsEscUkiModel(); // ModuleMiniGame0.cro +0x011164 (import thunk 0x00150E30)
     virtual ~BsEscUkiModel(); // ModuleMiniGame0.cro +0x0112F0 slot 0x00
 };
 } // namespace esc

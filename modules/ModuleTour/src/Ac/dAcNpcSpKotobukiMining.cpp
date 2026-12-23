@@ -1,6 +1,6 @@
 #include "Ac/dAcNpcSpKotobukiMining.h"
 
-// ctor address unknown
+// ModuleTour.cro +0x00998C
 AcNpcSpKotobukiMining::AcNpcSpKotobukiMining()
 {
 }

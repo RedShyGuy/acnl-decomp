@@ -2,7 +2,7 @@
 #include "Ac/dAcFishMuseumBase.h"
 #include "Ac/dAcFsMuCylinder.h"
 
-// ctor address unknown
+// ModuleMusFish.cro +0x00972C
 AcFsMuCylinder::AcFsMuCylinder()
 {
 }
@@ -12,3 +12,12 @@ AcFsMuCylinder::~AcFsMuCylinder()
 {
 }
 
+// ModuleMusFish.cro +0x01A56C slot 0x48
+const char* AcFsMuCylinder::vf_0x48()
+{
+}
+
+// ModuleMusFish.cro +0x009590 slot 0x70
+void AcFsMuCylinder::SetupModel()
+{
+}

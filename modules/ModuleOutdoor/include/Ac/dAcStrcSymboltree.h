@@ -8,8 +8,14 @@
 class AcStrcSymboltree : public ::UtlBase<AcStrc>
 {
 public:
-    AcStrcSymboltree(); // ctor address unknown
+    AcStrcSymboltree(); // ModuleOutdoor.cro +0x038BA8 (import thunk 0x001509D8)
     virtual ~AcStrcSymboltree(); // ModuleOutdoor.cro +0x038D08 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleOutdoor.cro +0x038584 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x03847C slot 0x30
+    virtual bool StartInitialize(); // ModuleOutdoor.cro +0x038020 slot 0xD8
+    virtual oml::framework::Result UpdateInitialize(); // ModuleOutdoor.cro +0x037C5C slot 0xDC
+    virtual bool EndInitialize(); // ModuleOutdoor.cro +0x0372C8 slot 0xE0
+    virtual bool StartFinalize(); // ModuleOutdoor.cro +0x038394 slot 0xE4
+    virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x0382B8 slot 0xE8
+    virtual bool EndFinalize(); // ModuleOutdoor.cro +0x038290 slot 0xEC
 };

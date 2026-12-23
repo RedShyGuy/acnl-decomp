@@ -2,7 +2,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpExchangeMaster.h"
 
-// ctor address unknown
+// ModuleTrain.cro +0x00A9B0
 AcNpcSpExchangeMaster::AcNpcSpExchangeMaster()
 {
 }

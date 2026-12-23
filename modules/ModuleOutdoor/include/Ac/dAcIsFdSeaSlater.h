@@ -30,7 +30,7 @@ public:
         s32 end;   // 0x04
     };
 
-    AcIsFdSeaSlater(); // ModuleOutdoor.cro +0x02FB54
+    AcIsFdSeaSlater(); // ModuleOutdoor.cro +0x02FB54 (import thunk 0x00150870)
     virtual ~AcIsFdSeaSlater(); // ModuleOutdoor.cro +0x02FC0C slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x02F34C, the table gets it from the import table of static.crs)
@@ -45,6 +45,9 @@ public:
     f32 m_FadeRatio;       // 0x244 GetEscapeFadeRatio (* 255 the alpha of the model); 1 from the start
     s16 m_Unknown248;      // 0x248 the target of ChaseAngle on the rotation y (step 0x500); no store found in the module
     bool m_IsBlocked;      // 0x24A set when IsBaseUnitBlocked; the speed is then 0 instead of m_pParam->speed
+    virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07DFB4 slot 0x8C
+    virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07DF90 slot 0x48
+    virtual void SetupModel(); // ModuleOutdoor.cro +0x02F87C slot 0x70
 };
 ASSERT_SIZE(AcIsFdSeaSlater::Param, 0x8);
 ASSERT_OFFSET(AcIsFdSeaSlater, m_pParam, 0x230);

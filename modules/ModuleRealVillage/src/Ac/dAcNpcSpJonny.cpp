@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpJonny.h"
 
-// ctor address unknown
+// ModuleRealVillage.cro +0x002F0C
 AcNpcSpJonny::AcNpcSpJonny()
 {
 }

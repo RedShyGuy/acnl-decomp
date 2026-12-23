@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpAsami.h"
 
-// ctor address unknown
+// ModuleShop.cro +0x003320
 AcNpcSpAsami::AcNpcSpAsami()
 {
 }

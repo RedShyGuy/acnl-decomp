@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpMysteryCat.h"
 
-// ctor address unknown
+// ModuleSummer.cro +0x002DF0
 AcNpcSpMysteryCat::AcNpcSpMysteryCat()
 {
 }

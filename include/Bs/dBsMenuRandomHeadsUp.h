@@ -19,7 +19,12 @@ class BsMenuRandomHeadsUp : public ::Base, public ::state::Mode<BsMenuRandomHead
 {
 public:
     // (inlined in Create<BsMenuRandomHeadsUp> 0x007F1884)
-    inline BsMenuRandomHeadsUp();
+    BsMenuRandomHeadsUp() : m_Title(128, 64), m_Message(450, 120)
+    {
+        m_Random.init(0);
+        m_Timer = 0;
+        m_Index = 0;
+    }
     ~BsMenuRandomHeadsUp(); // 0x002F3914 slot 0x00
     // 0x002F38C0 slot 0x04 (deleting dtor)
     oml::framework::Result Initialize(); // 0x002F3518 slot 0x0C

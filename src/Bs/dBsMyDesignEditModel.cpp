@@ -592,6 +592,3 @@ BsMyDesignEditModel::~BsMyDesignEditModel()
 {
     // (only the members are destroyed)
 }
-
-// 0x007F1948
-template oml::framework::Process* oml::framework::Process::Create<BsMyDesignEditModel>();

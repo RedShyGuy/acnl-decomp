@@ -9,4 +9,5 @@ class BsLightHemiSphereIn : public ::BsLightHemiSphereBase
 public:
     BsLightHemiSphereIn(); // ctor address unknown
     virtual ~BsLightHemiSphereIn(); // ModuleIndoor.cro +0x039200 slot 0x00
+    virtual void ApplyDirection(); // ModuleIndoor.cro +0x038E64 slot 0x4C
 };

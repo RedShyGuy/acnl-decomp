@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpKaburiba.h"
 
-// ctor address unknown
+// ModuleRealVillage.cro +0x005CF4
 AcNpcSpKaburiba::AcNpcSpKaburiba()
 {
 }

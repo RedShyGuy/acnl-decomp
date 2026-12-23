@@ -1,6 +1,6 @@
 #include "Ac/dAcNpcSpKotobukiBorrowingRace.h"
 
-// ctor address unknown
+// ModuleTour.cro +0x00B238
 AcNpcSpKotobukiBorrowingRace::AcNpcSpKotobukiBorrowingRace()
 {
 }

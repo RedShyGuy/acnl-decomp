@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpTakumiRealEstate.h"
 
-// ctor address unknown
+// ModuleShop.cro +0x0223D8
 AcNpcSpTakumiRealEstate::AcNpcSpTakumiRealEstate()
 {
 }

@@ -13,9 +13,6 @@ BsCamera* BsCamera::s_pTitleInstance = NULL;
 // 0x0094FDE8
 BsCamera* BsCamera::s_pInstance = NULL;
 
-// 0x007F3404
-template oml::framework::Process* oml::framework::Process::Create<BsCamera>();
-
 // 0x0068F650 (name is ours)
 g3d::Camera* BsCamera::GetG3dCamera()
 {

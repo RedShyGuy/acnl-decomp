@@ -2,7 +2,7 @@
 #include "Other/dMenuBase.h"
 #include "Bs/dBsMenuCredit.h"
 
-// ctor address unknown
+// ModuleClub.cro +0x0043FC
 BsMenuCredit::BsMenuCredit()
 {
 }

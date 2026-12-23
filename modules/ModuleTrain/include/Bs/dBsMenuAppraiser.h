@@ -9,7 +9,7 @@
 class BsMenuAppraiser : public ::MenuBase, public ::state::Mode<BsMenuAppraiser>
 {
 public:
-    BsMenuAppraiser(); // ctor address unknown
+    BsMenuAppraiser(); // ModuleTrain.cro +0x008948 (import thunk 0x00150948)
     virtual ~BsMenuAppraiser(); // ModuleTrain.cro +0x0089CC slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleTrain.cro +0x0063D8 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleTrain.cro +0x0088F4 slot 0x18

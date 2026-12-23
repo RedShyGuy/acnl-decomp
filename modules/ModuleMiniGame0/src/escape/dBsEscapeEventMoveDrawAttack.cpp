@@ -2,7 +2,7 @@
 #include "escape/dBsEscapeEventMoveDrawAttack.h"
 
 namespace escape {
-// ctor address unknown
+// ModuleMiniGame0.cro +0x0A0188
 escape::BsEscapeEventMoveDrawAttack::BsEscapeEventMoveDrawAttack()
 {
 }

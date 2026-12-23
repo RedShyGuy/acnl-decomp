@@ -27,7 +27,7 @@ public:
         f32 unk14; // 0x14 (slot 0xD0)
     };
 
-    AcIsFdScorpion(); // ModuleOutdoor.cro +0x0220FC
+    AcIsFdScorpion(); // ModuleOutdoor.cro +0x0220F4 (import thunk 0x00150780)
     virtual ~AcIsFdScorpion(); // ModuleOutdoor.cro +0x0221D8 slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x020DB0, the table gets it from the import table of static.crs)
@@ -55,6 +55,9 @@ public:
     u8 m_Unknown260;             // 0x260
     u8 m_Unknown261;             // 0x261
     u8 m_Unknown262;             // 0x262 (0 .. 3)
+    virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07DAA4 slot 0x8C
+    virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07DA80 slot 0x48
+    virtual void SetupModel(); // ModuleOutdoor.cro +0x021910 slot 0x70
 };
 ASSERT_SIZE(AcIsFdScorpion::Param, 0x18);
 ASSERT_OFFSET(AcIsFdScorpion, m_pParam, 0x230);

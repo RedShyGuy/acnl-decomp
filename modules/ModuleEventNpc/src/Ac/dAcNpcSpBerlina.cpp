@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpBerlina.h"
 
-// ctor address unknown
+// ModuleEventNpc.cro +0x001C08
 AcNpcSpBerlina::AcNpcSpBerlina()
 {
 }

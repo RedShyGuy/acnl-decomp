@@ -1,10 +1,712 @@
 // The tables of all process classes of the game (oml::framework::ProcessManager::SetTables; the names are those of the
-// process table of the binary).
+// process table of the binary). The factories Process::Create<T> are instantiated here, through their addresses in the
+// table (in the template area of the original; they call the constructors of the classes, which are defined in the
+// sources of the classes or in the CRO modules, out of line, and inline the constructors that the headers define).
 
 #include "Other/dProcessTables.h"
 
-#include "Other/dProcessFactories.h"
+#include "Ac/dAcArtPlate.h"
+#include "Ac/dAcAutoCampBird.h"
+#include "Ac/dAcAutoCampEntrySignboard.h"
+#include "Ac/dAcBalloon.h"
+#include "Ac/dAcBrochure.h"
+#include "Ac/dAcCockroach.h"
+#include "Ac/dAcFossilPartsPlate.h"
+#include "Ac/dAcFossilSinglePlate.h"
+#include "Ac/dAcFsFdShadow.h"
+#include "Ac/dAcFsMuBaseMove.h"
+#include "Ac/dAcFsMuBaseMoveSea.h"
+#include "Ac/dAcFsMuCarp.h"
+#include "Ac/dAcFsMuCylinder.h"
+#include "Ac/dAcFsMuDefault.h"
+#include "Ac/dAcFsMuEel.h"
+#include "Ac/dAcFsMuFast.h"
+#include "Ac/dAcFsMuFlatfish.h"
+#include "Ac/dAcFsMuFloat.h"
+#include "Ac/dAcFsMuFrog.h"
+#include "Ac/dAcFsMuKeepSwimming.h"
+#include "Ac/dAcFsMuMoray.h"
+#include "Ac/dAcFsMuOarfish.h"
+#include "Ac/dAcFsMuObjColBase.h"
+#include "Ac/dAcFsMuObjLotus.h"
+#include "Ac/dAcFsMuObjSimple.h"
+#include "Ac/dAcFsMuPiranha.h"
+#include "Ac/dAcFsMuPufferfish.h"
+#include "Ac/dAcFsMuRay.h"
+#include "Ac/dAcFsMuSeaConger.h"
+#include "Ac/dAcFsMuSeaCrab.h"
+#include "Ac/dAcFsMuSeaCrabSp.h"
+#include "Ac/dAcFsMuSeaLobster.h"
+#include "Ac/dAcFsMuSeaMollusc.h"
+#include "Ac/dAcFsMuSeaScallop.h"
+#include "Ac/dAcFsMuSeaShrimp.h"
+#include "Ac/dAcFsMuSeaSimple.h"
+#include "Ac/dAcFsMuShark.h"
+#include "Ac/dAcFsMuSoftShelledTurtle.h"
+#include "Ac/dAcFsMuSquid.h"
+#include "Ac/dAcFsMuSunfish.h"
+#include "Ac/dAcFsMuWander.h"
+#include "Ac/dAcFtr.h"
+#include "Ac/dAcFtr2Way.h"
+#include "Ac/dAcFtrATM.h"
+#include "Ac/dAcFtrAudio.h"
+#include "Ac/dAcFtrBarley.h"
+#include "Ac/dAcFtrBed.h"
+#include "Ac/dAcFtrBromide.h"
+#include "Ac/dAcFtrChair.h"
+#include "Ac/dAcFtrChest.h"
+#include "Ac/dAcFtrChirp.h"
+#include "Ac/dAcFtrClock.h"
+#include "Ac/dAcFtrClockDigital.h"
+#include "Ac/dAcFtrCloth.h"
+#include "Ac/dAcFtrCompass.h"
+#include "Ac/dAcFtrFireWater.h"
+#include "Ac/dAcFtrFlip.h"
+#include "Ac/dAcFtrFlipSwitch.h"
+#include "Ac/dAcFtrGossipStone.h"
+#include "Ac/dAcFtrHaniwa.h"
+#include "Ac/dAcFtrHouseParts.h"
+#include "Ac/dAcFtrInstrument.h"
+#include "Ac/dAcFtrKiller.h"
+#include "Ac/dAcFtrLoop.h"
+#include "Ac/dAcFtrLoopTrigger.h"
+#include "Ac/dAcFtrMannequin.h"
+#include "Ac/dAcFtrManualBook.h"
+#include "Ac/dAcFtrMetronome.h"
+#include "Ac/dAcFtrMiniGame3DS.h"
+#include "Ac/dAcFtrMiniGameWiiU.h"
+#include "Ac/dAcFtrMonitor.h"
+#include "Ac/dAcFtrMusicJacket.h"
+#include "Ac/dAcFtrMyDesignObject.h"
+#include "Ac/dAcFtrOnlyCatalog.h"
+#include "Ac/dAcFtrPigBank.h"
+#include "Ac/dAcFtrPushcart.h"
+#include "Ac/dAcFtrRemakeOrgel.h"
+#include "Ac/dAcFtrRoller.h"
+#include "Ac/dAcFtrStand.h"
+#include "Ac/dAcFtrSwitch.h"
+#include "Ac/dAcFtrSwitch2.h"
+#include "Ac/dAcFtrTV.h"
+#include "Ac/dAcFtrTVFlip.h"
+#include "Ac/dAcFtrTelephone.h"
+#include "Ac/dAcFtrTheremin.h"
+#include "Ac/dAcFtrTrashBox.h"
+#include "Ac/dAcFtrTrigger.h"
+#include "Ac/dAcFtrTrophy.h"
+#include "Ac/dAcFtrUmbrella.h"
+#include "Ac/dAcFtrYutaroLamp.h"
+#include "Ac/dAcHomeTicketMachine.h"
+#include "Ac/dAcInsectFishPlate.h"
+#include "Ac/dAcIsFdAnt.h"
+#include "Ac/dAcIsFdBeetle.h"
+#include "Ac/dAcIsFdButterfly.h"
+#include "Ac/dAcIsFdCastOffSkin.h"
+#include "Ac/dAcIsFdCicada.h"
+#include "Ac/dAcIsFdDragonfly.h"
+#include "Ac/dAcIsFdFeather.h"
+#include "Ac/dAcIsFdFirefly.h"
+#include "Ac/dAcIsFdFlea.h"
+#include "Ac/dAcIsFdFlower.h"
+#include "Ac/dAcIsFdFly.h"
+#include "Ac/dAcIsFdHermitCrab.h"
+#include "Ac/dAcIsFdHoneyBee.h"
+#include "Ac/dAcIsFdHornet.h"
+#include "Ac/dAcIsFdLeaf.h"
+#include "Ac/dAcIsFdLocust.h"
+#include "Ac/dAcIsFdMoleCricket.h"
+#include "Ac/dAcIsFdMosquito.h"
+#include "Ac/dAcIsFdMoth.h"
+#include "Ac/dAcIsFdPillBug.h"
+#include "Ac/dAcIsFdScorpion.h"
+#include "Ac/dAcIsFdSeaSlater.h"
+#include "Ac/dAcIsFdSnowCrystal.h"
+#include "Ac/dAcIsFdSpider.h"
+#include "Ac/dAcIsFdStump.h"
+#include "Ac/dAcIsFdTigerBeetle.h"
+#include "Ac/dAcIsFdTumblebug.h"
+#include "Ac/dAcIsFdWaterBeetle.h"
+#include "Ac/dAcIsFdWaterStrider.h"
+#include "Ac/dAcIsMuAnt.h"
+#include "Ac/dAcIsMuBeetle.h"
+#include "Ac/dAcIsMuButterfly.h"
+#include "Ac/dAcIsMuCastOffSkin.h"
+#include "Ac/dAcIsMuCicada.h"
+#include "Ac/dAcIsMuDragonfly.h"
+#include "Ac/dAcIsMuFeather.h"
+#include "Ac/dAcIsMuFirefly.h"
+#include "Ac/dAcIsMuFlea.h"
+#include "Ac/dAcIsMuFlower.h"
+#include "Ac/dAcIsMuFly.h"
+#include "Ac/dAcIsMuHermitCrab.h"
+#include "Ac/dAcIsMuHoneyBee.h"
+#include "Ac/dAcIsMuHornet.h"
+#include "Ac/dAcIsMuLeaf.h"
+#include "Ac/dAcIsMuLocust.h"
+#include "Ac/dAcIsMuMoleCricket.h"
+#include "Ac/dAcIsMuMosquito.h"
+#include "Ac/dAcIsMuMoth.h"
+#include "Ac/dAcIsMuPillBug.h"
+#include "Ac/dAcIsMuScorpion.h"
+#include "Ac/dAcIsMuSeaSlater.h"
+#include "Ac/dAcIsMuSnowCrystal.h"
+#include "Ac/dAcIsMuSpider.h"
+#include "Ac/dAcIsMuStump.h"
+#include "Ac/dAcIsMuTigerBeetle.h"
+#include "Ac/dAcIsMuTumblebug.h"
+#include "Ac/dAcIsMuWaterBeetle.h"
+#include "Ac/dAcIsMuWaterStrider.h"
+#include "Ac/dAcNpcApril.h"
+#include "Ac/dAcNpcAutoCamp.h"
+#include "Ac/dAcNpcAutoCampOut.h"
+#include "Ac/dAcNpcBoardingDemoDollPlayer.h"
+#include "Ac/dAcNpcBoardingDemoDollSp.h"
+#include "Ac/dAcNpcCamp.h"
+#include "Ac/dAcNpcDemoDoll.h"
+#include "Ac/dAcNpcDemoDollAmiiboCamera.h"
+#include "Ac/dAcNpcDemoDollAmiiboCameraPlayer.h"
+#include "Ac/dAcNpcDemoDollAmiiboCameraSp.h"
+#include "Ac/dAcNpcDemoDollPlayer.h"
+#include "Ac/dAcNpcDemoDollSp.h"
+#include "Ac/dAcNpcDt.h"
+#include "Ac/dAcNpcIn.h"
+#include "Ac/dAcNpcKotobukiDemoDollSp.h"
+#include "Ac/dAcNpcOut.h"
+#include "Ac/dAcNpcPlayerGhost.h"
+#include "Ac/dAcNpcSpAsami.h"
+#include "Ac/dAcNpcSpBerlina.h"
+#include "Ac/dAcNpcSpCafeTalk.h"
+#include "Ac/dAcNpcSpCleaning.h"
+#include "Ac/dAcNpcSpCleaningVisit.h"
+#include "Ac/dAcNpcSpDJKK.h"
+#include "Ac/dAcNpcSpDream.h"
+#include "Ac/dAcNpcSpExchangeMaster.h"
+#include "Ac/dAcNpcSpExchangeReset.h"
+#include "Ac/dAcNpcSpExhibitionIn.h"
+#include "Ac/dAcNpcSpExhibitionOut.h"
+#include "Ac/dAcNpcSpFortuneteller.h"
+#include "Ac/dAcNpcSpFrankrin.h"
+#include "Ac/dAcNpcSpFuta.h"
+#include "Ac/dAcNpcSpGraceOut.h"
+#include "Ac/dAcNpcSpHonma.h"
+#include "Ac/dAcNpcSpJingle.h"
+#include "Ac/dAcNpcSpJonny.h"
+#include "Ac/dAcNpcSpKaburiba.h"
+#include "Ac/dAcNpcSpKameyama.h"
+#include "Ac/dAcNpcSpKappei.h"
+#include "Ac/dAcNpcSpKappeisKidOne.h"
+#include "Ac/dAcNpcSpKotobukiAnnounce.h"
+#include "Ac/dAcNpcSpKotobukiBalloon.h"
+#include "Ac/dAcNpcSpKotobukiBorrowingRace.h"
+#include "Ac/dAcNpcSpKotobukiDiving.h"
+#include "Ac/dAcNpcSpKotobukiFish.h"
+#include "Ac/dAcNpcSpKotobukiFlower.h"
+#include "Ac/dAcNpcSpKotobukiFossilDig.h"
+#include "Ac/dAcNpcSpKotobukiHideAndSeek.h"
+#include "Ac/dAcNpcSpKotobukiInsect.h"
+#include "Ac/dAcNpcSpKotobukiMaze.h"
+#include "Ac/dAcNpcSpKotobukiMining.h"
+#include "Ac/dAcNpcSpKotobukiPikoHan.h"
+#include "Ac/dAcNpcSpKotobukiTreasureHunt.h"
+#include "Ac/dAcNpcSpMaiko.h"
+#include "Ac/dAcNpcSpManualImport.h"
+#include "Ac/dAcNpcSpMaster.h"
+#include "Ac/dAcNpcSpMysteryCat.h"
+#include "Ac/dAcNpcSpPalloncino.h"
+#include "Ac/dAcNpcSpPeriko.h"
+#include "Ac/dAcNpcSpPerimi.h"
+#include "Ac/dAcNpcSpPerioNormal.h"
+#include "Ac/dAcNpcSpPerioSpecial.h"
+#include "Ac/dAcNpcSpPerioTutorial.h"
+#include "Ac/dAcNpcSpPerioWarning.h"
+#include "Ac/dAcNpcSpPlSelect.h"
+#include "Ac/dAcNpcSpPreSisyo.h"
+#include "Ac/dAcNpcSpPrologueTanukichi.h"
+#include "Ac/dAcNpcSpPumpking.h"
+#include "Ac/dAcNpcSpPumpkingPre.h"
+#include "Ac/dAcNpcSpPyontarou.h"
+#include "Ac/dAcNpcSpRacketsanIn.h"
+#include "Ac/dAcNpcSpRakosuke.h"
+#include "Ac/dAcNpcSpResetsan.h"
+#include "Ac/dAcNpcSpResetsanIn.h"
+#include "Ac/dAcNpcSpRollan.h"
+#include "Ac/dAcNpcSpSecretaryAnniversary.h"
+#include "Ac/dAcNpcSpSecretaryCeremony.h"
+#include "Ac/dAcNpcSpSecretaryCompass.h"
+#include "Ac/dAcNpcSpSecretaryEvent.h"
+#include "Ac/dAcNpcSpSecretaryGpEvent.h"
+#include "Ac/dAcNpcSpSecretaryIn.h"
+#include "Ac/dAcNpcSpSecretaryOut.h"
+#include "Ac/dAcNpcSpSecretaryPWorks.h"
+#include "Ac/dAcNpcSpSecretaryPlantTree.h"
+#include "Ac/dAcNpcSpSecretaryTakumiImport.h"
+#include "Ac/dAcNpcSpSecretaryTutorial.h"
+#include "Ac/dAcNpcSpSecretaryTutorialWP.h"
+#include "Ac/dAcNpcSpSecretaryUpdateTrain.h"
+#include "Ac/dAcNpcSpSeiichi.h"
+#include "Ac/dAcNpcSpSeniorTakumiImport.h"
+#include "Ac/dAcNpcSpShopCamp.h"
+#include "Ac/dAcNpcSpShopCatherine.h"
+#include "Ac/dAcNpcSpShopFuko.h"
+#include "Ac/dAcNpcSpShopGardening.h"
+#include "Ac/dAcNpcSpShopGrace.h"
+#include "Ac/dAcNpcSpShopIsland.h"
+#include "Ac/dAcNpcSpShopKate.h"
+#include "Ac/dAcNpcSpShopKinuyo.h"
+#include "Ac/dAcNpcSpShopMamekichi.h"
+#include "Ac/dAcNpcSpShopPoliceA.h"
+#include "Ac/dAcNpcSpShopPoliceB.h"
+#include "Ac/dAcNpcSpShopRecycle.h"
+#include "Ac/dAcNpcSpShopRemake.h"
+#include "Ac/dAcNpcSpShopShoes.h"
+#include "Ac/dAcNpcSpShopTanukichi.h"
+#include "Ac/dAcNpcSpShopTubukichi.h"
+#include "Ac/dAcNpcSpShopTunekichi.h"
+#include "Ac/dAcNpcSpSisyo.h"
+#include "Ac/dAcNpcSpStationMaster.h"
+#include "Ac/dAcNpcSpTakumiChipTutorial.h"
+#include "Ac/dAcNpcSpTakumiRealEstate.h"
+#include "Ac/dAcNpcSpTotakeke.h"
+#include "Ac/dAcNpcSpTourDesk.h"
+#include "Ac/dAcNpcSpTrain.h"
+#include "Ac/dAcNpcSpTunekichiEvent.h"
+#include "Ac/dAcNpcSpUomasa.h"
+#include "Ac/dAcNpcSpYutarou.h"
+#include "Ac/dAcNpcSpYutarouVisit.h"
+#include "Ac/dAcNpcTopsChangeDemoDollSp.h"
+#include "Ac/dAcNpcTour.h"
+#include "Ac/dAcObjUnitCursor.h"
+#include "Ac/dAcObjWallHangBack.h"
+#include "Ac/dAcObjWallHangUnitCursor.h"
+#include "Ac/dAcObjectShow.h"
+#include "Ac/dAcPhotoMgr.h"
+#include "Ac/dAcPikoHanObj.h"
+#include "Ac/dAcPlayer.h"
+#include "Ac/dAcRobjCatalogMachine.h"
+#include "Ac/dAcRobjCoolerBox.h"
+#include "Ac/dAcRobjGate.h"
+#include "Ac/dAcRobjHaniwa.h"
+#include "Ac/dAcRobjHighTech.h"
+#include "Ac/dAcRobjLiveChair.h"
+#include "Ac/dAcRobjPermaMachine.h"
+#include "Ac/dAcRobjPinLight.h"
+#include "Ac/dAcRobjPlayerSelect.h"
+#include "Ac/dAcRobjPoster.h"
+#include "Ac/dAcRobjProjector.h"
+#include "Ac/dAcRobjRailway.h"
+#include "Ac/dAcRobjResetChair.h"
+#include "Ac/dAcRobjResetMachine.h"
+#include "Ac/dAcRobjResetTV.h"
+#include "Ac/dAcRobjSewingMachine.h"
+#include "Ac/dAcRobjSpeaker.h"
+#include "Ac/dAcRobjTrain.h"
+#include "Ac/dAcSimpleTalk.h"
+#include "Ac/dAcSnowBall.h"
+#include "Ac/dAcStrcBbs.h"
+#include "Ac/dAcStrcBbsBird.h"
+#include "Ac/dAcStrcBoat.h"
+#include "Ac/dAcStrcBridge.h"
+#include "Ac/dAcStrcCampingCar.h"
+#include "Ac/dAcStrcCarnivalStage.h"
+#include "Ac/dAcStrcCoolerBox.h"
+#include "Ac/dAcStrcCountDownBBS.h"
+#include "Ac/dAcStrcCrossing.h"
+#include "Ac/dAcStrcDemoPier.h"
+#include "Ac/dAcStrcDonationBox.h"
+#include "Ac/dAcStrcDowntownAtt.h"
+#include "Ac/dAcStrcDowntownBench.h"
+#include "Ac/dAcStrcDowntownLamp.h"
+#include "Ac/dAcStrcDowntownObj.h"
+#include "Ac/dAcStrcFacility.h"
+#include "Ac/dAcStrcFieldObj.h"
+#include "Ac/dAcStrcGeyser.h"
+#include "Ac/dAcStrcIslandHut.h"
+#include "Ac/dAcStrcLightHouse.h"
+#include "Ac/dAcStrcModelHouse.h"
+#include "Ac/dAcStrcModelHousePlate.h"
+#include "Ac/dAcStrcMyDesignSign.h"
+#include "Ac/dAcStrcNpcHouse.h"
+#include "Ac/dAcStrcOffice.h"
+#include "Ac/dAcStrcPhotoBox.h"
+#include "Ac/dAcStrcPier.h"
+#include "Ac/dAcStrcPlayerHouse.h"
+#include "Ac/dAcStrcPost.h"
+#include "Ac/dAcStrcRecycleShop.h"
+#include "Ac/dAcStrcRentalHaniwa.h"
+#include "Ac/dAcStrcReset.h"
+#include "Ac/dAcStrcScreen.h"
+#include "Ac/dAcStrcSymboltree.h"
+#include "Ac/dAcStrcTableHarvest.h"
+#include "Ac/dAcStrcTrain.h"
+#include "Ac/dAcStrcTrashBox.h"
+#include "Ac/dAcTourBalloon.h"
+#include "Ac/dAcVersatileFlow.h"
+#include "Ac/dAcVersatilePlate.h"
+#include "Bs/dBsAmiiboCamera.h"
+#include "Bs/dBsAmiiboPhotoMgr.h"
+#include "Bs/dBsAquariumMgr.h"
+#include "Bs/dBsArtPlateMgr.h"
+#include "Bs/dBsAudioLoadSignal.h"
+#include "Bs/dBsAutoCampBirdMgr.h"
+#include "Bs/dBsBalloonChat.h"
+#include "Bs/dBsBgSeMgr.h"
+#include "Bs/dBsBuoyMgr.h"
+#include "Bs/dBsBuoyString.h"
+#include "Bs/dBsCafeCupIn.h"
+#include "Bs/dBsCamera.h"
+#include "Bs/dBsCfl.h"
+#include "Bs/dBsCharRoomViewMgr.h"
+#include "Bs/dBsClub444ViewMgr.h"
+#include "Bs/dBsCockroachMgr.h"
+#include "Bs/dBsCommonDialog.h"
+#include "Bs/dBsDemoCancelMgr.h"
+#include "Bs/dBsEscapeFogMgr.h"
+#include "Bs/dBsEventMgr.h"
+#include "Bs/dBsFireworkMgr.h"
+#include "Bs/dBsFish0AquariumMgr.h"
+#include "Bs/dBsFishFieldMgr.h"
+#include "Bs/dBsFishMuseumMgr.h"
+#include "Bs/dBsFlag.h"
+#include "Bs/dBsFogMgr.h"
+#include "Bs/dBsFortuneViewMgr.h"
+#include "Bs/dBsFossilPlateMgr.h"
+#include "Bs/dBsFtrMgr.h"
+#include "Bs/dBsGeneralObj.h"
+#include "Bs/dBsGrRenderer.h"
+#include "Bs/dBsGrowUp.h"
+#include "Bs/dBsHandCursor.h"
+#include "Bs/dBsHandItem.h"
+#include "Bs/dBsIncludeSave.h"
+#include "Bs/dBsIndoorDoorSE.h"
+#include "Bs/dBsIndoorPlateMgr.h"
+#include "Bs/dBsIndoorViewMgr.h"
+#include "Bs/dBsInsectFieldMgr.h"
+#include "Bs/dBsInsectMuseumMgr.h"
+#include "Bs/dBsLightAmbient.h"
+#include "Bs/dBsLightAmbientCatalog.h"
+#include "Bs/dBsLightAmbientClub.h"
+#include "Bs/dBsLightAmbientFix.h"
+#include "Bs/dBsLightAmbientFixDemo.h"
+#include "Bs/dBsLightDiffuseCatalog.h"
+#include "Bs/dBsLightDiffuseClub.h"
+#include "Bs/dBsLightDiffuseDarkroom.h"
+#include "Bs/dBsLightDiffuseInBg.h"
+#include "Bs/dBsLightDiffuseInObj.h"
+#include "Bs/dBsLightDiffuseOutBg.h"
+#include "Bs/dBsLightDiffuseOutObj.h"
+#include "Bs/dBsLightDiffuseShowroom.h"
+#include "Bs/dBsLightFixDemo.h"
+#include "Bs/dBsLightFixParam.h"
+#include "Bs/dBsLightHemiSphereCatalog.h"
+#include "Bs/dBsLightHemiSphereClub.h"
+#include "Bs/dBsLightHemiSphereDarkroom.h"
+#include "Bs/dBsLightHemiSphereFix.h"
+#include "Bs/dBsLightHemiSphereFixDemo.h"
+#include "Bs/dBsLightHemiSphereIn.h"
+#include "Bs/dBsLightHemiSphereOut.h"
+#include "Bs/dBsLightHemiSphereShowroom.h"
+#include "Bs/dBsLightMgr.h"
+#include "Bs/dBsLightPointFix.h"
+#include "Bs/dBsLightSpot.h"
+#include "Bs/dBsMenuAmiiboPhoto.h"
+#include "Bs/dBsMenuAmiiboShutter.h"
+#include "Bs/dBsMenuAppraiser.h"
+#include "Bs/dBsMenuAreaResult.h"
+#include "Bs/dBsMenuAreaSelect.h"
+#include "Bs/dBsMenuAtm.h"
+#include "Bs/dBsMenuAudioPlayer.h"
+#include "Bs/dBsMenuAudioPlayerMgr.h"
+#include "Bs/dBsMenuBbsEditer.h"
+#include "Bs/dBsMenuBbsMgr.h"
+#include "Bs/dBsMenuBestFriendList.h"
+#include "Bs/dBsMenuBestFriendListMgr.h"
+#include "Bs/dBsMenuBestFriendRegister.h"
+#include "Bs/dBsMenuBg.h"
+#include "Bs/dBsMenuBingoCard.h"
+#include "Bs/dBsMenuBook.h"
+#include "Bs/dBsMenuBorrowThingList.h"
+#include "Bs/dBsMenuBulletinBoard.h"
+#include "Bs/dBsMenuCamper.h"
+#include "Bs/dBsMenuCatalog.h"
+#include "Bs/dBsMenuChat.h"
+#include "Bs/dBsMenuChest.h"
+#include "Bs/dBsMenuCoolbox.h"
+#include "Bs/dBsMenuCredit.h"
+#include "Bs/dBsMenuEdit.h"
+#include "Bs/dBsMenuExplainPlate.h"
+#include "Bs/dBsMenuFriendChat.h"
+#include "Bs/dBsMenuFriendChatLog.h"
+#include "Bs/dBsMenuInputComment.h"
+#include "Bs/dBsMenuInteriorEditor.h"
+#include "Bs/dBsMenuItem.h"
+#include "Bs/dBsMenuItemChange.h"
+#include "Bs/dBsMenuItemMannequin.h"
+#include "Bs/dBsMenuItemSelect.h"
+#include "Bs/dBsMenuLetter.h"
+#include "Bs/dBsMenuLetterEditer.h"
+#include "Bs/dBsMenuLetterMgr.h"
+#include "Bs/dBsMenuLetterStock.h"
+#include "Bs/dBsMenuMailSelect.h"
+#include "Bs/dBsMenuMailbox.h"
+#include "Bs/dBsMenuMain.h"
+#include "Bs/dBsMenuMap.h"
+#include "Bs/dBsMenuMapIsland.h"
+#include "Bs/dBsMenuMapLobby.h"
+#include "Bs/dBsMenuMapModelHome.h"
+#include "Bs/dBsMenuMapSelect.h"
+#include "Bs/dBsMenuMapShoppingStreet.h"
+#include "Bs/dBsMenuMapVillage.h"
+#include "Bs/dBsMenuMelody.h"
+#include "Bs/dBsMenuMgr.h"
+#include "Bs/dBsMenuMiiSelect.h"
+#include "Bs/dBsMenuModelHomeBoard.h"
+#include "Bs/dBsMenuMyDesign.h"
+#include "Bs/dBsMenuMyDesignDreamPresent.h"
+#include "Bs/dBsMenuMyDesignKeep.h"
+#include "Bs/dBsMenuMyDesignSelect.h"
+#include "Bs/dBsMenuNfcReader.h"
+#include "Bs/dBsMenuNumberInput.h"
+#include "Bs/dBsMenuPassport.h"
+#include "Bs/dBsMenuPassportForFriend.h"
+#include "Bs/dBsMenuPassportForGhost.h"
+#include "Bs/dBsMenuPassportForPhoto.h"
+#include "Bs/dBsMenuQREncoder.h"
+#include "Bs/dBsMenuQRReader.h"
+#include "Bs/dBsMenuRandomHeadsUp.h"
+#include "Bs/dBsMenuReaction.h"
+#include "Bs/dBsMenuRentalHaniwa.h"
+#include "Bs/dBsMenuRoomLightSwitch.h"
+#include "Bs/dBsMenuRoomMgr.h"
+#include "Bs/dBsMenuSantaBagSelect.h"
+#include "Bs/dBsMenuSantaBagView.h"
+#include "Bs/dBsMenuSendMailLand.h"
+#include "Bs/dBsMenuSendMailMe.h"
+#include "Bs/dBsMenuSetupTime.h"
+#include "Bs/dBsMenuSignList.h"
+#include "Bs/dBsMenuTab.h"
+#include "Bs/dBsMenuTicketExchange.h"
+#include "Bs/dBsMenuTourSelect.h"
+#include "Bs/dBsMenuWhatTreeIsThisTree.h"
+#include "Bs/dBsMiniGame0Mgr.h"
+#include "Bs/dBsMiniGame1Mgr.h"
+#include "Bs/dBsModelEffectMgr.h"
+#include "Bs/dBsMyDesignEditModel.h"
+#include "Bs/dBsNameWindow.h"
+#include "Bs/dBsNpcMgr.h"
+#include "Bs/dBsObjCheckMgr.h"
+#include "Bs/dBsObjControl.h"
+#include "Bs/dBsOutdoorViewMgr.h"
+#include "Bs/dBsPartsSaveMgr.h"
+#include "Bs/dBsPikoHanObjMgr.h"
+#include "Bs/dBsPlayerMgr.h"
+#include "Bs/dBsReturnSaveMgr.h"
+#include "Bs/dBsRoot.h"
+#include "Bs/dBsSeadParticleDraw2D.h"
+#include "Bs/dBsSeadParticleDrawDefault.h"
+#include "Bs/dBsSeadParticleDrawFireworks.h"
+#include "Bs/dBsSeadParticleDrawFootmark.h"
+#include "Bs/dBsSeadParticleDrawMinigame.h"
+#include "Bs/dBsSeadParticleMgr.h"
+#include "Bs/dBsSealifeMuseumMgr.h"
+#include "Bs/dBsShadowMapMgr.h"
+#include "Bs/dBsShadowViewMgr.h"
+#include "Bs/dBsShootingStarMgr.h"
+#include "Bs/dBsShowMgr.h"
+#include "Bs/dBsSkb.h"
+#include "Bs/dBsSnowBallMgr.h"
+#include "Bs/dBsStrcCatalog.h"
+#include "Bs/dBsStrcMgr.h"
+#include "Bs/dBsSvDemo.h"
+#include "Bs/dBsSvMgr.h"
+#include "Bs/dBsTakumiFlowLoader.h"
+#include "Bs/dBsTelop.h"
+#include "Bs/dBsThunderMgr.h"
+#include "Bs/dBsTimeBelWindow.h"
+#include "Bs/dBsTitle.h"
+#include "Bs/dBsTourBalloonMgr.h"
+#include "Bs/dBsTourFieldResMgr.h"
+#include "Bs/dBsTourMgr.h"
+#include "Bs/dBsTripList.h"
+#include "Bs/dBsUpdateSelect.h"
+#include "Bs/dBsVillageBalloonMgr.h"
+#include "Bs/dBsVrboxAurora.h"
+#include "Bs/dBsVrboxCloud.h"
+#include "Bs/dBsVrboxCumulonimbus.h"
+#include "Bs/dBsVrboxForest.h"
+#include "Bs/dBsVrboxRainbow.h"
+#include "Bs/dBsVrboxSky.h"
+#include "Bs/dBsWaveMgr.h"
+#include "Bs/dBsWeatherPaper.h"
+#include "Bs/dBsWeatherRain.h"
+#include "Bs/dBsWeatherSakura.h"
+#include "Bs/dBsWeatherSnow.h"
+#include "Npc/dNpcHousePlateTalkRecept.h"
+#include "Npc/dNpcWanderTalkRecept.h"
+#include "Other/dBoardRecept.h"
+#include "Other/dBrochureTalkRecept.h"
+#include "Other/dDonationBoxTalkRecept.h"
+#include "Other/dIslandHutPlateTalkRecept.h"
+#include "Other/dMuseumListRecept.h"
+#include "Other/dPosterTalkRecept.h"
+#include "Other/dRecycleSignTalkRecept.h"
+#include "Other/dRentalHaniwaTalkRecept.h"
+#include "Other/dScreenRecept.h"
+#include "Other/dServeTimeRecept.h"
+#include "Other/dSignRecept.h"
+#include "Photo/dBsInvoke.h"
+#include "Photo/dPhotoBoxRecept.h"
+#include "Sc/dScBoot.h"
+#include "Sc/dScStage.h"
+#include "Sc/dScStageMiniGame0.h"
+#include "Sc/dScStageMiniGame1.h"
+#include "Sv/dSvBestFriendList.h"
+#include "Sv/dSvHolder.h"
+#include "demo/dProc.h"
+#include "esc/dAcNpcEscape.h"
+#include "esc/dBsEscUkiFishShadowModel.h"
+#include "esc/dBsEscUkiModel.h"
+#include "escape/dBsActionChainManeger.h"
+#include "escape/dBsBeeEffTask.h"
+#include "escape/dBsBoatModel.h"
+#include "escape/dBsBuildRaftModel.h"
+#include "escape/dBsCameraManager.h"
+#include "escape/dBsCharaHexSelector.h"
+#include "escape/dBsCombineScene.h"
+#include "escape/dBsEnemyModel.h"
+#include "escape/dBsEscLayoutManager.h"
+#include "escape/dBsEscPauseManager.h"
+#include "escape/dBsEscapeBgmManager.h"
+#include "escape/dBsEscapeBullet.h"
+#include "escape/dBsEscapeBulletManager.h"
+#include "escape/dBsEscapeEventBattle.h"
+#include "escape/dBsEscapeEventBattleEnd.h"
+#include "escape/dBsEscapeEventBattleStart.h"
+#include "escape/dBsEscapeEventBeforeMove.h"
+#include "escape/dBsEscapeEventCampMenu.h"
+#include "escape/dBsEscapeEventCheck.h"
+#include "escape/dBsEscapeEventCombineTime.h"
+#include "escape/dBsEscapeEventCure.h"
+#include "escape/dBsEscapeEventDayEnd.h"
+#include "escape/dBsEscapeEventDayStart.h"
+#include "escape/dBsEscapeEventDispConditions.h"
+#include "escape/dBsEscapeEventEncountEnemy.h"
+#include "escape/dBsEscapeEventFishShadow.h"
+#include "escape/dBsEscapeEventFishing.h"
+#include "escape/dBsEscapeEventForceMove.h"
+#include "escape/dBsEscapeEventGameClear.h"
+#include "escape/dBsEscapeEventGameOver.h"
+#include "escape/dBsEscapeEventGetItem.h"
+#include "escape/dBsEscapeEventMakeTool.h"
+#include "escape/dBsEscapeEventManager.h"
+#include "escape/dBsEscapeEventMove.h"
+#include "escape/dBsEscapeEventMoveDrawAttack.h"
+#include "escape/dBsEscapeEventMoveWait.h"
+#include "escape/dBsEscapeEventOpening.h"
+#include "escape/dBsEscapeEventRest.h"
+#include "escape/dBsEscapeEventSelectMoveDir.h"
+#include "escape/dBsEscapeEventSettingTrap.h"
+#include "escape/dBsEscapeEventTrap.h"
+#include "escape/dBsEscapeEventTurnEnd.h"
+#include "escape/dBsEscapeEventTurnStart.h"
+#include "escape/dBsEscapeEventUseMedecine2.h"
+#include "escape/dBsEscapeEventWait.h"
+#include "escape/dBsEscapeEventWindow.h"
+#include "escape/dBsEscapeFishingManager.h"
+#include "escape/dBsEscapeGameMgr.h"
+#include "escape/dBsEscapeMap.h"
+#include "escape/dBsEscapeModelBoatShadow.h"
+#include "escape/dBsEscapeModelCursor.h"
+#include "escape/dBsEscapeModelEvent.h"
+#include "escape/dBsEscapeModelPickup.h"
+#include "escape/dBsEscapeModelPickupEvent.h"
+#include "escape/dBsEscapeModelPickupFlyingItem.h"
+#include "escape/dBsEscapeModelPickupKeyItem.h"
+#include "escape/dBsEscapeModelPriorityPlayer.h"
+#include "escape/dBsEscapeNetManager.h"
+#include "escape/dBsEscapeRouletteTotalManager.h"
+#include "escape/dBsEscapeScoreManager.h"
+#include "escape/dBsEscapeStage.h"
+#include "escape/dBsEscapeStageFish.h"
+#include "escape/dBsEscapeStageFishEvent.h"
+#include "escape/dBsEscapeTitleMgr.h"
+#include "escape/dBsEscapeWindowWorldManager.h"
+#include "escape/dBsEventWorld.h"
+#include "escape/dBsFreeHexCursor.h"
+#include "escape/dBsFreeHexSelector.h"
+#include "escape/dBsGamepadMenu.h"
+#include "escape/dBsPitfallModel.h"
+#include "escape/dBsPlayerBase.h"
+#include "escape/dBsPlayerManager.h"
+#include "escape/dBsPosMoverAsist.h"
+#include "esctitle/dBsEscapeTitleModel.h"
+#include "esctitle/dBsEscapeTitleModelBoat.h"
+#include "fgobj/dProc.h"
+#include "font/dBase.h"
+#include "minigame0/dBsMiniGame0Bg.h"
+#include "script/dBase.h"
 #include "oml/framework/dProcessManager.h"
+
+// the factories of the classes that are not written yet: their headers cannot construct them (the factories inline
+// constructors that are still unknown), so they are only declared here
+template <>
+oml::framework::Process* oml::framework::Process::Create<BsMenuCamper>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<escape::BsEscapeModelPickupKeyItem>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<escape::BsEscapeModelPickupFlyingItem>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcNpcSpKotobukiPikoHan>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcNpcSpKotobukiTreasureHunt>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcNpcSpExhibitionIn>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcNpcSpExhibitionOut>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcNpcSpKotobukiBalloon>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcNpcSpKotobukiBorrowingRace>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcNpcSpKotobukiDiving>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcNpcSpKotobukiFish>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcNpcSpKotobukiFlower>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcNpcSpKotobukiFossilDig>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcNpcSpKotobukiHideAndSeek>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcNpcSpKotobukiInsect>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcNpcSpKotobukiMaze>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcNpcSpKotobukiMining>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcIsMuAnt>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcIsMuFirefly>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcIsMuPillBug>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcCockroach>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcPikoHanObj>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcStrcDowntownAtt>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcStrcDowntownBench>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcStrcDowntownObj>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcStrcPhotoBox>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcStrcDowntownLamp>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<AcStrcModelHouse>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<escape::BsEscapeModelPickupEvent>();
+template <>
+oml::framework::Process* oml::framework::Process::Create<escape::BsEscapeStageFishEvent>();
 
 namespace {
 // the number of entries passed to the ProcessManager (more than the 639 entries of the tables, as in the original)
@@ -658,645 +1360,645 @@ oml::framework::ProcessInfo s_ProcessInfos[] = {
 // the factory of each process class (all destroyed by Process::Destroy)
 // 0x00956DC4
 oml::framework::ProcessFactory s_ProcessFactories[] = {
-    {&oml::framework::Process::Create<BsRoot>, &oml::framework::Process::Destroy}, // BsRoot
-    {&oml::framework::Process::Create<ScStage>, &oml::framework::Process::Destroy}, // ScStage
-    {&oml::framework::Process::Create<ScStageMiniGame0>, &oml::framework::Process::Destroy}, // ScStageMiniGame0
-    {&oml::framework::Process::Create<ScStageMiniGame1>, &oml::framework::Process::Destroy}, // ScStageMiniGame1
-    {&oml::framework::Process::Create<minigame0::BsMiniGame0Bg>, &oml::framework::Process::Destroy}, // BsMiniGame0Bg
-    {&oml::framework::Process::Create<BsMiniGame0Mgr>, &oml::framework::Process::Destroy}, // BsMiniGame0Mgr
-    {&oml::framework::Process::Create<escape::BsEscPauseManager>, &oml::framework::Process::Destroy}, // BsEscPauseManager
-    {&oml::framework::Process::Create<escape::BsEscapeTitleMgr>, &oml::framework::Process::Destroy}, // BsEscapeTitleMgr
-    {&oml::framework::Process::Create<esctitle::BsEscapeTitleModel>, &oml::framework::Process::Destroy}, // BsEscapeTitleModel
-    {&oml::framework::Process::Create<esctitle::BsEscapeTitleModelBoat>, &oml::framework::Process::Destroy}, // BsEscapeTitleModelBoat
-    {&oml::framework::Process::Create<escape::BsEscapeGameMgr>, &oml::framework::Process::Destroy}, // BsEscapeGameMgr
-    {&oml::framework::Process::Create<escape::BsEscapeRouletteTotalManager>, &oml::framework::Process::Destroy}, // BsEscapeRouletteTotalManager
-    {&oml::framework::Process::Create<escape::BsEscapeBgmManager>, &oml::framework::Process::Destroy}, // BsEscapeBgmManager
-    {&oml::framework::Process::Create<escape::BsEscapeBulletManager>, &oml::framework::Process::Destroy}, // BsEscapeBulletManager
-    {&oml::framework::Process::Create<escape::BsEscapeNetManager>, &oml::framework::Process::Destroy}, // BsEscapeNetManager
-    {&oml::framework::Process::Create<escape::BsEscapeFishingManager>, &oml::framework::Process::Destroy}, // BsEscapeFishingManager
-    {&oml::framework::Process::Create<escape::BsEscapeScoreManager>, &oml::framework::Process::Destroy}, // BsEscapeScoreManager
-    {&oml::framework::Process::Create<escape::BsPosMoverAsist>, &oml::framework::Process::Destroy}, // BsPosMoverAsist
-    {&oml::framework::Process::Create<escape::BsPlayerManager>, &oml::framework::Process::Destroy}, // BsPlayerManager
-    {&oml::framework::Process::Create<escape::BsPlayerBase>, &oml::framework::Process::Destroy}, // BsPlayerBase
-    {&oml::framework::Process::Create<esc::AcNpcEscape>, &oml::framework::Process::Destroy}, // AcNpcEscape
-    {&oml::framework::Process::Create<escape::BsBoatModel>, &oml::framework::Process::Destroy}, // BsBoatModel
-    {&oml::framework::Process::Create<escape::BsEscapeModelBoatShadow>, &oml::framework::Process::Destroy}, // BsEscapeModelBoatShadow
-    {&oml::framework::Process::Create<escape::BsEscapeModelPriorityPlayer>, &oml::framework::Process::Destroy}, // BsEscapeModelPriorityPlayer
-    {&oml::framework::Process::Create<escape::BsEscapeModelPickup>, &oml::framework::Process::Destroy}, // BsEscapeModelPickup
-    {&oml::framework::Process::Create<escape::BsEscapeModelPickupKeyItem>, &oml::framework::Process::Destroy}, // BsEscapeModelPickupKeyItem
-    {&oml::framework::Process::Create<escape::BsEscapeModelPickupFlyingItem>, &oml::framework::Process::Destroy}, // BsEscapeModelPickupFlyingItem
-    {&oml::framework::Process::Create<escape::BsEscapeMap>, &oml::framework::Process::Destroy}, // BsEscapeMap
-    {&oml::framework::Process::Create<escape::BsEscapeStage>, &oml::framework::Process::Destroy}, // BsEscapeStage
-    {&oml::framework::Process::Create<escape::BsCharaHexSelector>, &oml::framework::Process::Destroy}, // BsCharaHexSelector
-    {&oml::framework::Process::Create<escape::BsEscapeModelCursor>, &oml::framework::Process::Destroy}, // BsEscapeModelCursor
-    {&oml::framework::Process::Create<escape::BsEnemyModel>, &oml::framework::Process::Destroy}, // BsEnemyModel
-    {&oml::framework::Process::Create<escape::BsBeeEffTask>, &oml::framework::Process::Destroy}, // BsBeeEffTask
-    {&oml::framework::Process::Create<escape::BsPitfallModel>, &oml::framework::Process::Destroy}, // BsPitfallModel
-    {&oml::framework::Process::Create<escape::BsEscapeModelEvent>, &oml::framework::Process::Destroy}, // BsEscapeModelEvent
-    {&oml::framework::Process::Create<escape::BsEscapeModelPickupEvent>, &oml::framework::Process::Destroy}, // BsEscapeModelPickupEvent
-    {&oml::framework::Process::Create<escape::BsEscapeStageFishEvent>, &oml::framework::Process::Destroy}, // BsEscapeStageFishEvent
-    {&oml::framework::Process::Create<escape::BsCameraManager>, &oml::framework::Process::Destroy}, // BsCameraManager
-    {&oml::framework::Process::Create<escape::BsEscLayoutManager>, &oml::framework::Process::Destroy}, // BsEscLayoutManager
-    {&oml::framework::Process::Create<escape::BsEscapeEventManager>, &oml::framework::Process::Destroy}, // BsEscapeEventManager
-    {&oml::framework::Process::Create<escape::BsEscapeWindowWorldManager>, &oml::framework::Process::Destroy}, // BsEscapeWindowWorldManager
-    {&oml::framework::Process::Create<escape::BsFreeHexSelector>, &oml::framework::Process::Destroy}, // BsFreeHexSelector
-    {&oml::framework::Process::Create<escape::BsFreeHexCursor>, &oml::framework::Process::Destroy}, // BsFreeHexCursor
-    {&oml::framework::Process::Create<escape::BsEventWorld>, &oml::framework::Process::Destroy}, // BsEventWorld
-    {&oml::framework::Process::Create<escape::BsActionChainManeger>, &oml::framework::Process::Destroy}, // BsActionChainManeger
-    {&oml::framework::Process::Create<escape::BsBuildRaftModel>, &oml::framework::Process::Destroy}, // BsBuildRaftModel
-    {&oml::framework::Process::Create<escape::BsCombineScene>, &oml::framework::Process::Destroy}, // BsCombineScene
-    {&oml::framework::Process::Create<escape::BsGamepadMenu>, &oml::framework::Process::Destroy}, // BsGamepadMenu
-    {&oml::framework::Process::Create<escape::BsEscapeEventCheck>, &oml::framework::Process::Destroy}, // BsEscapeEventCheck
-    {&oml::framework::Process::Create<escape::BsEscapeEventBeforeMove>, &oml::framework::Process::Destroy}, // BsEscapeEventBeforeMove
-    {&oml::framework::Process::Create<escape::BsEscapeEventSelectMoveDir>, &oml::framework::Process::Destroy}, // BsEscapeEventSelectMoveDir
-    {&oml::framework::Process::Create<escape::BsEscapeEventMove>, &oml::framework::Process::Destroy}, // BsEscapeEventMove
-    {&oml::framework::Process::Create<escape::BsEscapeEventMoveWait>, &oml::framework::Process::Destroy}, // BsEscapeEventMoveWait
-    {&oml::framework::Process::Create<escape::BsEscapeEventTurnStart>, &oml::framework::Process::Destroy}, // BsEscapeEventTurnStart
-    {&oml::framework::Process::Create<escape::BsEscapeEventTurnEnd>, &oml::framework::Process::Destroy}, // BsEscapeEventTurnEnd
-    {&oml::framework::Process::Create<escape::BsEscapeEventEncountEnemy>, &oml::framework::Process::Destroy}, // BsEscapeEventEncountEnemy
-    {&oml::framework::Process::Create<escape::BsEscapeEventBattleStart>, &oml::framework::Process::Destroy}, // BsEscapeEventBattleStart
-    {&oml::framework::Process::Create<escape::BsEscapeEventBattle>, &oml::framework::Process::Destroy}, // BsEscapeEventBattle
-    {&oml::framework::Process::Create<escape::BsEscapeEventBattleEnd>, &oml::framework::Process::Destroy}, // BsEscapeEventBattleEnd
-    {&oml::framework::Process::Create<escape::BsEscapeEventDayStart>, &oml::framework::Process::Destroy}, // BsEscapeEventDayStart
-    {&oml::framework::Process::Create<escape::BsEscapeEventDayEnd>, &oml::framework::Process::Destroy}, // BsEscapeEventDayEnd
-    {&oml::framework::Process::Create<escape::BsEscapeEventMakeTool>, &oml::framework::Process::Destroy}, // BsEscapeEventMakeTool
-    {&oml::framework::Process::Create<escape::BsEscapeEventCombineTime>, &oml::framework::Process::Destroy}, // BsEscapeEventCombineTime
-    {&oml::framework::Process::Create<escape::BsEscapeEventGetItem>, &oml::framework::Process::Destroy}, // BsEscapeEventGetItem
-    {&oml::framework::Process::Create<escape::BsEscapeEventGameOver>, &oml::framework::Process::Destroy}, // BsEscapeEventGameOver
-    {&oml::framework::Process::Create<escape::BsEscapeEventGameClear>, &oml::framework::Process::Destroy}, // BsEscapeEventGameClear
-    {&oml::framework::Process::Create<escape::BsEscapeEventDispConditions>, &oml::framework::Process::Destroy}, // BsEscapeEventDispConditions
-    {&oml::framework::Process::Create<escape::BsEscapeEventWait>, &oml::framework::Process::Destroy}, // BsEscapeEventWait
-    {&oml::framework::Process::Create<escape::BsEscapeEventFishing>, &oml::framework::Process::Destroy}, // BsEscapeEventFishing
-    {&oml::framework::Process::Create<escape::BsEscapeEventTrap>, &oml::framework::Process::Destroy}, // BsEscapeEventTrap
-    {&oml::framework::Process::Create<escape::BsEscapeEventCampMenu>, &oml::framework::Process::Destroy}, // BsEscapeEventCampMenu
-    {&oml::framework::Process::Create<escape::BsEscapeEventUseMedecine2>, &oml::framework::Process::Destroy}, // BsEscapeEventUseMedecine2
-    {&oml::framework::Process::Create<escape::BsEscapeEventRest>, &oml::framework::Process::Destroy}, // BsEscapeEventRest
-    {&oml::framework::Process::Create<escape::BsEscapeEventCure>, &oml::framework::Process::Destroy}, // BsEscapeEventCure
-    {&oml::framework::Process::Create<escape::BsEscapeEventOpening>, &oml::framework::Process::Destroy}, // BsEscapeEventOpening
-    {&oml::framework::Process::Create<escape::BsEscapeEventSettingTrap>, &oml::framework::Process::Destroy}, // BsEscapeEventSettingTrap
-    {&oml::framework::Process::Create<escape::BsEscapeEventMoveDrawAttack>, &oml::framework::Process::Destroy}, // BsEscapeEventMoveDrawAttack
-    {&oml::framework::Process::Create<escape::BsEscapeEventFishShadow>, &oml::framework::Process::Destroy}, // BsEscapeEventFishShadow
-    {&oml::framework::Process::Create<escape::BsEscapeEventForceMove>, &oml::framework::Process::Destroy}, // BsEscapeEventForceMove
-    {&oml::framework::Process::Create<escape::BsEscapeBullet>, &oml::framework::Process::Destroy}, // BsEscapeBullet
-    {&oml::framework::Process::Create<escape::BsEscapeStageFish>, &oml::framework::Process::Destroy}, // BsEscapeStageFish
-    {&oml::framework::Process::Create<esc::BsEscUkiModel>, &oml::framework::Process::Destroy}, // BsEscUkiModel
-    {&oml::framework::Process::Create<esc::BsEscUkiFishShadowModel>, &oml::framework::Process::Destroy}, // BsEscUkiFishShadowModel
-    {&oml::framework::Process::Create<escape::BsEscapeEventWindow>, &oml::framework::Process::Destroy}, // BsEscapeEventWindow
-    {&oml::framework::Process::Create<BsMiniGame1Mgr>, &oml::framework::Process::Destroy}, // BsMiniGame1Mgr
-    {&oml::framework::Process::Create<BsAudioLoadSignal>, &oml::framework::Process::Destroy}, // BsAudioLoadSignal
-    {&oml::framework::Process::Create<BsWaveMgr>, &oml::framework::Process::Destroy}, // BsWaveMgr
-    {&oml::framework::Process::Create<BsOutdoorViewMgr>, &oml::framework::Process::Destroy}, // BsOutdoorViewMgr
-    {&oml::framework::Process::Create<BsBuoyMgr>, &oml::framework::Process::Destroy}, // BsBuoyMgr
-    {&oml::framework::Process::Create<BsIndoorViewMgr>, &oml::framework::Process::Destroy}, // BsIndoorViewMgr
-    {&oml::framework::Process::Create<BsTourFieldResMgr>, &oml::framework::Process::Destroy}, // BsTourFieldResMgr
-    {&oml::framework::Process::Create<BsIndoorPlateMgr>, &oml::framework::Process::Destroy}, // BsIndoorPlateMgr
-    {&oml::framework::Process::Create<BsArtPlateMgr>, &oml::framework::Process::Destroy}, // BsArtPlateMgr
-    {&oml::framework::Process::Create<BsFossilPlateMgr>, &oml::framework::Process::Destroy}, // BsFossilPlateMgr
-    {&oml::framework::Process::Create<AcArtPlate>, &oml::framework::Process::Destroy}, // AcArtPlate
-    {&oml::framework::Process::Create<AcFossilSinglePlate>, &oml::framework::Process::Destroy}, // AcFossilSinglePlate
-    {&oml::framework::Process::Create<AcFossilPartsPlate>, &oml::framework::Process::Destroy}, // AcFossilPartsPlate
-    {&oml::framework::Process::Create<BsFortuneViewMgr>, &oml::framework::Process::Destroy}, // BsFortuneViewMgr
-    {&oml::framework::Process::Create<BsClub444ViewMgr>, &oml::framework::Process::Destroy}, // BsClub444ViewMgr
-    {&oml::framework::Process::Create<BsFish0AquariumMgr>, &oml::framework::Process::Destroy}, // BsFish0AquariumMgr
-    {&oml::framework::Process::Create<BsAquariumMgr>, &oml::framework::Process::Destroy}, // BsAquariumMgr
-    {&oml::framework::Process::Create<BsCharRoomViewMgr>, &oml::framework::Process::Destroy}, // BsCharRoomViewMgr
-    {&oml::framework::Process::Create<BsTourMgr>, &oml::framework::Process::Destroy}, // BsTourMgr
-    {&oml::framework::Process::Create<BsBgSeMgr>, &oml::framework::Process::Destroy}, // BsBgSeMgr
-    {&oml::framework::Process::Create<BsEventMgr>, &oml::framework::Process::Destroy}, // BsEventMgr
-    {&oml::framework::Process::Create<AcPlayer>, &oml::framework::Process::Destroy}, // AcPlayer
-    {&oml::framework::Process::Create<BsPlayerMgr>, &oml::framework::Process::Destroy}, // BsPlayerMgr
-    {&oml::framework::Process::Create<BsIndoorDoorSE>, &oml::framework::Process::Destroy}, // BsIndoorDoorSE
-    {&oml::framework::Process::Create<BsStrcMgr>, &oml::framework::Process::Destroy}, // BsStrcMgr
-    {&oml::framework::Process::Create<AcStrcPlayerHouse>, &oml::framework::Process::Destroy}, // AcStrcPlayerHouse
-    {&oml::framework::Process::Create<AcStrcPost>, &oml::framework::Process::Destroy}, // AcStrcPost
-    {&oml::framework::Process::Create<AcStrcNpcHouse>, &oml::framework::Process::Destroy}, // AcStrcNpcHouse
-    {&oml::framework::Process::Create<AcSimpleTalk<NpcHousePlateTalkRecept> >, &oml::framework::Process::Destroy}, // AcStrcNpcHousePlate
-    {&oml::framework::Process::Create<AcSimpleTalk<NpcWanderTalkRecept> >, &oml::framework::Process::Destroy}, // AcStrcWanderTime
-    {&oml::framework::Process::Create<AcStrcFacility>, &oml::framework::Process::Destroy}, // AcStrcFacility
-    {&oml::framework::Process::Create<AcStrcOffice>, &oml::framework::Process::Destroy}, // AcStrcOffice
-    {&oml::framework::Process::Create<AcStrcTrain>, &oml::framework::Process::Destroy}, // AcStrcTrain
-    {&oml::framework::Process::Create<AcStrcBbs>, &oml::framework::Process::Destroy}, // AcStrcBbs
-    {&oml::framework::Process::Create<AcStrcBbsBird>, &oml::framework::Process::Destroy}, // AcStrcBbsBird
-    {&oml::framework::Process::Create<AcStrcReset>, &oml::framework::Process::Destroy}, // AcStrcReset
-    {&oml::framework::Process::Create<AcStrcSymboltree>, &oml::framework::Process::Destroy}, // AcStrcSymboltree
-    {&oml::framework::Process::Create<AcStrcTableHarvest>, &oml::framework::Process::Destroy}, // AcStrcTableHarvest
-    {&oml::framework::Process::Create<AcStrcCarnivalStage>, &oml::framework::Process::Destroy}, // AcStrcCarnivalStage
-    {&oml::framework::Process::Create<AcStrcDemoPier>, &oml::framework::Process::Destroy}, // AcStrcDemoPier
-    {&oml::framework::Process::Create<AcStrcPier>, &oml::framework::Process::Destroy}, // AcStrcPier
-    {&oml::framework::Process::Create<AcStrcCountDownBBS>, &oml::framework::Process::Destroy}, // AcStrcCountDownBBS
-    {&oml::framework::Process::Create<AcStrcCoolerBox>, &oml::framework::Process::Destroy}, // AcStrcCoolerBox
-    {&oml::framework::Process::Create<AcStrcBoat>, &oml::framework::Process::Destroy}, // AcStrcBoat
-    {&oml::framework::Process::Create<AcStrcFieldObj>, &oml::framework::Process::Destroy}, // AcStrcFieldObj
-    {&oml::framework::Process::Create<AcStrcDowntownAtt>, &oml::framework::Process::Destroy}, // AcStrcDowntownAtt
-    {&oml::framework::Process::Create<AcStrcDowntownObj>, &oml::framework::Process::Destroy}, // AcStrcDowntownObj
-    {&oml::framework::Process::Create<AcStrcPhotoBox>, &oml::framework::Process::Destroy}, // AcStrcPhotoBox
-    {&oml::framework::Process::Create<AcSimpleTalk<PhotoBoxRecept> >, &oml::framework::Process::Destroy}, // AcStrcPhotoBoxMsg
-    {&oml::framework::Process::Create<AcStrcDowntownLamp>, &oml::framework::Process::Destroy}, // AcStrcDowntownLamp
-    {&oml::framework::Process::Create<AcStrcDowntownBench>, &oml::framework::Process::Destroy}, // AcStrcDowntownBench
-    {&oml::framework::Process::Create<AcSimpleTalk<MuseumListRecept> >, &oml::framework::Process::Destroy}, // AcStrcMuseumListMsg
-    {&oml::framework::Process::Create<AcSimpleTalk<ServeTimeRecept> >, &oml::framework::Process::Destroy}, // AcStrcServeTime
-    {&oml::framework::Process::Create<AcStrcModelHouse>, &oml::framework::Process::Destroy}, // AcStrcModelHouse
-    {&oml::framework::Process::Create<AcStrcModelHousePlate>, &oml::framework::Process::Destroy}, // AcStrcModelHousePlate
-    {&oml::framework::Process::Create<AcStrcRecycleShop>, &oml::framework::Process::Destroy}, // AcStrcRecycleShop
-    {&oml::framework::Process::Create<AcSimpleTalk<RecycleSignTalkRecept> >, &oml::framework::Process::Destroy}, // AcStrcRecycleShopSign
-    {&oml::framework::Process::Create<AcStrcBridge>, &oml::framework::Process::Destroy}, // AcStrcBridge
-    {&oml::framework::Process::Create<AcStrcLightHouse>, &oml::framework::Process::Destroy}, // AcStrcLightHouse
-    {&oml::framework::Process::Create<AcStrcTrashBox>, &oml::framework::Process::Destroy}, // AcStrcTrashBox
-    {&oml::framework::Process::Create<AcStrcMyDesignSign>, &oml::framework::Process::Destroy}, // AcStrcMyDesignSign
-    {&oml::framework::Process::Create<AcSimpleTalk<SignRecept> >, &oml::framework::Process::Destroy}, // AcStrcSignFlow
-    {&oml::framework::Process::Create<AcStrcGeyser>, &oml::framework::Process::Destroy}, // AcStrcGeyser
-    {&oml::framework::Process::Create<AcStrcScreen>, &oml::framework::Process::Destroy}, // AcStrcScreen
-    {&oml::framework::Process::Create<AcSimpleTalk<ScreenRecept> >, &oml::framework::Process::Destroy}, // AcStrcScreenFlow
-    {&oml::framework::Process::Create<AcStrcDonationBox>, &oml::framework::Process::Destroy}, // AcStrcDonationBox
-    {&oml::framework::Process::Create<AcSimpleTalk<DonationBoxTalkRecept> >, &oml::framework::Process::Destroy}, // AcDonationBoxMsg
-    {&oml::framework::Process::Create<AcStrcIslandHut>, &oml::framework::Process::Destroy}, // AcStrcIslandHut
-    {&oml::framework::Process::Create<AcSimpleTalk<IslandHutPlateTalkRecept> >, &oml::framework::Process::Destroy}, // AcStrcIslandHutPlate
-    {&oml::framework::Process::Create<AcStrcRentalHaniwa>, &oml::framework::Process::Destroy}, // AcStrcRentalHaniwa
-    {&oml::framework::Process::Create<AcSimpleTalk<RentalHaniwaTalkRecept> >, &oml::framework::Process::Destroy}, // AcStrcRentalHaniwaMsg
-    {&oml::framework::Process::Create<AcSimpleTalk<BoardRecept> >, &oml::framework::Process::Destroy}, // AcStrcBoard
-    {&oml::framework::Process::Create<AcStrcCrossing>, &oml::framework::Process::Destroy}, // AcStrcCrossing
-    {&oml::framework::Process::Create<AcStrcCampingCar>, &oml::framework::Process::Destroy}, // AcStrcCampingCar
-    {&oml::framework::Process::Create<AcHomeTicketMachine>, &oml::framework::Process::Destroy}, // AcHomeTicketMachine
-    {&oml::framework::Process::Create<BsMyDesignEditModel>, &oml::framework::Process::Destroy}, // BsMyDesignEditModel
-    {&oml::framework::Process::Create<BsStrcCatalog>, &oml::framework::Process::Destroy}, // BsStrcCatalog
-    {&oml::framework::Process::Create<BsFlag>, &oml::framework::Process::Destroy}, // BsFlag
-    {&oml::framework::Process::Create<BsBuoyString>, &oml::framework::Process::Destroy}, // BsBuoyString
-    {&oml::framework::Process::Create<BsObjControl>, &oml::framework::Process::Destroy}, // BsObjControl
-    {&oml::framework::Process::Create<AcVersatilePlate>, &oml::framework::Process::Destroy}, // AcVersatilePlate
-    {&oml::framework::Process::Create<AcVersatileFlow>, &oml::framework::Process::Destroy}, // AcVersatileFlow
-    {&oml::framework::Process::Create<AcRobjTrain>, &oml::framework::Process::Destroy}, // AcRobjTrain
-    {&oml::framework::Process::Create<AcRobjCoolerBox>, &oml::framework::Process::Destroy}, // AcRobjCoolerBox
-    {&oml::framework::Process::Create<AcSimpleTalk<BrochureTalkRecept> >, &oml::framework::Process::Destroy}, // AcBrochureMsg
-    {&oml::framework::Process::Create<AcBrochure>, &oml::framework::Process::Destroy}, // AcBrochure
-    {&oml::framework::Process::Create<AcRobjHaniwa>, &oml::framework::Process::Destroy}, // AcRobjHaniwa
-    {&oml::framework::Process::Create<AcRobjPinLight>, &oml::framework::Process::Destroy}, // AcRobjPinLight
-    {&oml::framework::Process::Create<AcRobjProjector>, &oml::framework::Process::Destroy}, // AcRobjProjector
-    {&oml::framework::Process::Create<AcRobjRailway>, &oml::framework::Process::Destroy}, // AcRobjRailway
-    {&oml::framework::Process::Create<AcRobjGate>, &oml::framework::Process::Destroy}, // AcRobjGate
-    {&oml::framework::Process::Create<AcRobjSewingMachine>, &oml::framework::Process::Destroy}, // AcRobjSewingMachine
-    {&oml::framework::Process::Create<AcRobjHighTech>, &oml::framework::Process::Destroy}, // AcRobjHighTech
-    {&oml::framework::Process::Create<AcRobjSpeaker>, &oml::framework::Process::Destroy}, // AcRobjSpeaker
-    {&oml::framework::Process::Create<AcSimpleTalk<PosterTalkRecept> >, &oml::framework::Process::Destroy}, // AcPosterFlowMsg
-    {&oml::framework::Process::Create<AcRobjPoster>, &oml::framework::Process::Destroy}, // AcRobjPoster
-    {&oml::framework::Process::Create<AcRobjCatalogMachine>, &oml::framework::Process::Destroy}, // AcRobjCatalogMachine
-    {&oml::framework::Process::Create<AcRobjPermaMachine>, &oml::framework::Process::Destroy}, // AcRobjPermaMachine
-    {&oml::framework::Process::Create<AcRobjResetChair>, &oml::framework::Process::Destroy}, // AcRobjResetChair
-    {&oml::framework::Process::Create<AcRobjResetTV>, &oml::framework::Process::Destroy}, // AcRobjResetTV
-    {&oml::framework::Process::Create<AcRobjResetMachine>, &oml::framework::Process::Destroy}, // AcRobjResetMachine
-    {&oml::framework::Process::Create<AcRobjLiveChair>, &oml::framework::Process::Destroy}, // AcRobjLiveChair
-    {&oml::framework::Process::Create<AcRobjPlayerSelect>, &oml::framework::Process::Destroy}, // AcRobjPlayerSelect
-    {&oml::framework::Process::Create<AcFtr>, &oml::framework::Process::Destroy}, // AcFtr
-    {&oml::framework::Process::Create<AcFtrLoop>, &oml::framework::Process::Destroy}, // AcFtrLoop
-    {&oml::framework::Process::Create<AcFtrTrigger>, &oml::framework::Process::Destroy}, // AcFtrTrigger
-    {&oml::framework::Process::Create<AcFtrLoopTrigger>, &oml::framework::Process::Destroy}, // AcFtrLoopTrigger
-    {&oml::framework::Process::Create<AcFtrSwitch>, &oml::framework::Process::Destroy}, // AcFtrSwitch
-    {&oml::framework::Process::Create<AcFtrSwitch2>, &oml::framework::Process::Destroy}, // AcFtrSwitch2
-    {&oml::framework::Process::Create<AcFtrFlip>, &oml::framework::Process::Destroy}, // AcFtrFlip
-    {&oml::framework::Process::Create<AcFtr2Way>, &oml::framework::Process::Destroy}, // AcFtr2Way
-    {&oml::framework::Process::Create<AcFtrFlipSwitch>, &oml::framework::Process::Destroy}, // AcFtrFlipSwitch
-    {&oml::framework::Process::Create<AcFtrFireWater>, &oml::framework::Process::Destroy}, // AcFtrFireWater
-    {&oml::framework::Process::Create<AcFtrChair>, &oml::framework::Process::Destroy}, // AcFtrChair
-    {&oml::framework::Process::Create<AcFtrBed>, &oml::framework::Process::Destroy}, // AcFtrBed
-    {&oml::framework::Process::Create<AcFtrChest>, &oml::framework::Process::Destroy}, // AcFtrChest
-    {&oml::framework::Process::Create<AcFtrAudio>, &oml::framework::Process::Destroy}, // AcFtrAudio
-    {&oml::framework::Process::Create<AcFtrTV>, &oml::framework::Process::Destroy}, // AcFtrTV
-    {&oml::framework::Process::Create<AcFtrTVFlip>, &oml::framework::Process::Destroy}, // AcFtrTVFlip
-    {&oml::framework::Process::Create<AcFtrHaniwa>, &oml::framework::Process::Destroy}, // AcFtrHaniwa
-    {&oml::framework::Process::Create<AcFtrKiller>, &oml::framework::Process::Destroy}, // AcFtrKiller
-    {&oml::framework::Process::Create<AcFtrCloth>, &oml::framework::Process::Destroy}, // AcFtrCloth
-    {&oml::framework::Process::Create<AcFtrMyDesignObject>, &oml::framework::Process::Destroy}, // AcFtrMyDesignObject
-    {&oml::framework::Process::Create<AcFtrInstrument>, &oml::framework::Process::Destroy}, // AcFtrInstrument
-    {&oml::framework::Process::Create<AcFtrUmbrella>, &oml::framework::Process::Destroy}, // AcFtrUmbrella
-    {&oml::framework::Process::Create<AcFtrOnlyCatalog>, &oml::framework::Process::Destroy}, // AcFtrOnlyCatalog
-    {&oml::framework::Process::Create<AcFtrStand>, &oml::framework::Process::Destroy}, // AcFtrStand
-    {&oml::framework::Process::Create<AcFtrPigBank>, &oml::framework::Process::Destroy}, // AcFtrPigBank
-    {&oml::framework::Process::Create<AcFtrClock>, &oml::framework::Process::Destroy}, // AcFtrClock
-    {&oml::framework::Process::Create<AcFtrClockDigital>, &oml::framework::Process::Destroy}, // AcFtrClockDigital
-    {&oml::framework::Process::Create<AcFtrPushcart>, &oml::framework::Process::Destroy}, // AcFtrPushcart
-    {&oml::framework::Process::Create<AcFtrCompass>, &oml::framework::Process::Destroy}, // AcFtrCompass
-    {&oml::framework::Process::Create<AcFtrMetronome>, &oml::framework::Process::Destroy}, // AcFtrMetronome
-    {&oml::framework::Process::Create<AcFtrMonitor>, &oml::framework::Process::Destroy}, // AcFtrMonitor
-    {&oml::framework::Process::Create<AcFtrChirp>, &oml::framework::Process::Destroy}, // AcFtrChirp
-    {&oml::framework::Process::Create<AcFtrTelephone>, &oml::framework::Process::Destroy}, // AcFtrTelephone
-    {&oml::framework::Process::Create<AcFtrATM>, &oml::framework::Process::Destroy}, // AcFtrATM
-    {&oml::framework::Process::Create<AcFtrBarley>, &oml::framework::Process::Destroy}, // AcFtrBarley
-    {&oml::framework::Process::Create<AcFtrRoller>, &oml::framework::Process::Destroy}, // AcFtrRoller
-    {&oml::framework::Process::Create<AcFtrRemakeOrgel>, &oml::framework::Process::Destroy}, // AcFtrRemakeOrgel
-    {&oml::framework::Process::Create<AcFtrTheremin>, &oml::framework::Process::Destroy}, // AcFtrTheremin
-    {&oml::framework::Process::Create<AcFtrBromide>, &oml::framework::Process::Destroy}, // AcFtrBromide
-    {&oml::framework::Process::Create<AcFtrMusicJacket>, &oml::framework::Process::Destroy}, // AcFtrMusicJacket
-    {&oml::framework::Process::Create<AcFtrTrashBox>, &oml::framework::Process::Destroy}, // AcFtrTrashBox
-    {&oml::framework::Process::Create<AcFtrHouseParts>, &oml::framework::Process::Destroy}, // AcFtrHouseParts
-    {&oml::framework::Process::Create<AcFtrMannequin>, &oml::framework::Process::Destroy}, // AcFtrMannequin
-    {&oml::framework::Process::Create<AcFtrMiniGame3DS>, &oml::framework::Process::Destroy}, // AcFtrMiniGame3DS
-    {&oml::framework::Process::Create<AcFtrMiniGameWiiU>, &oml::framework::Process::Destroy}, // AcFtrMiniGameWiiU
-    {&oml::framework::Process::Create<AcFtrManualBook>, &oml::framework::Process::Destroy}, // AcFtrManualBook
-    {&oml::framework::Process::Create<AcFtrYutaroLamp>, &oml::framework::Process::Destroy}, // AcFtrYutaroLamp
-    {&oml::framework::Process::Create<AcFtrTrophy>, &oml::framework::Process::Destroy}, // AcFtrTrophy
-    {&oml::framework::Process::Create<AcFtrGossipStone>, &oml::framework::Process::Destroy}, // AcFtrGossipStone
-    {&oml::framework::Process::Create<AcObjWallHangBack>, &oml::framework::Process::Destroy}, // AcObjWallHangBack
-    {&oml::framework::Process::Create<AcObjWallHangUnitCursor>, &oml::framework::Process::Destroy}, // AcObjWallHangUnitCursor
-    {&oml::framework::Process::Create<BsFtrMgr>, &oml::framework::Process::Destroy}, // BsFtrMgr
-    {&oml::framework::Process::Create<BsTourBalloonMgr>, &oml::framework::Process::Destroy}, // BsTourBalloonMgr
-    {&oml::framework::Process::Create<BsVillageBalloonMgr>, &oml::framework::Process::Destroy}, // BsVillageBalloonMgr
-    {&oml::framework::Process::Create<AcBalloon>, &oml::framework::Process::Destroy}, // AcBalloon
-    {&oml::framework::Process::Create<AcTourBalloon>, &oml::framework::Process::Destroy}, // AcTourBalloon
-    {&oml::framework::Process::Create<BsFogMgr>, &oml::framework::Process::Destroy}, // BsFogMgr
-    {&oml::framework::Process::Create<BsEscapeFogMgr>, &oml::framework::Process::Destroy}, // BsEscapeFogMgr
-    {&oml::framework::Process::Create<BsLightMgr>, &oml::framework::Process::Destroy}, // BsLightMgr
-    {&oml::framework::Process::Create<BsLightAmbient>, &oml::framework::Process::Destroy}, // BsLightAmbient
-    {&oml::framework::Process::Create<BsLightAmbientFix>, &oml::framework::Process::Destroy}, // BsLightAmbientFix
-    {&oml::framework::Process::Create<BsLightAmbientFixDemo>, &oml::framework::Process::Destroy}, // BsLightAmbientFixDemo
-    {&oml::framework::Process::Create<BsLightDiffuseInObj>, &oml::framework::Process::Destroy}, // BsLightDiffuseInObj
-    {&oml::framework::Process::Create<BsLightDiffuseInBg>, &oml::framework::Process::Destroy}, // BsLightDiffuseInBg
-    {&oml::framework::Process::Create<BsLightDiffuseOutObj>, &oml::framework::Process::Destroy}, // BsLightDiffuseOutObj
-    {&oml::framework::Process::Create<BsLightDiffuseOutBg>, &oml::framework::Process::Destroy}, // BsLightDiffuseOutBg
-    {&oml::framework::Process::Create<BsLightFixDemo>, &oml::framework::Process::Destroy}, // BsLightFixDemo
-    {&oml::framework::Process::Create<BsLightFixParam>, &oml::framework::Process::Destroy}, // BsLightFixParam
-    {&oml::framework::Process::Create<BsLightSpot>, &oml::framework::Process::Destroy}, // BsLightSpot
-    {&oml::framework::Process::Create<BsLightHemiSphereFix>, &oml::framework::Process::Destroy}, // BsLightHemiSphereFix
-    {&oml::framework::Process::Create<BsLightHemiSphereFixDemo>, &oml::framework::Process::Destroy}, // BsLightHemiSphereFixDemo
-    {&oml::framework::Process::Create<BsLightHemiSphereIn>, &oml::framework::Process::Destroy}, // BsLightHemiSphereIn
-    {&oml::framework::Process::Create<BsLightHemiSphereOut>, &oml::framework::Process::Destroy}, // BsLightHemiSphereOut
-    {&oml::framework::Process::Create<BsLightPointFix>, &oml::framework::Process::Destroy}, // BsLightPointFix
-    {&oml::framework::Process::Create<BsLightDiffuseCatalog>, &oml::framework::Process::Destroy}, // BsLightDiffuseCatalog
-    {&oml::framework::Process::Create<BsLightAmbientCatalog>, &oml::framework::Process::Destroy}, // BsLightAmbientCatalog
-    {&oml::framework::Process::Create<BsLightHemiSphereCatalog>, &oml::framework::Process::Destroy}, // BsLightHemiSphereCatalog
-    {&oml::framework::Process::Create<BsLightDiffuseClub>, &oml::framework::Process::Destroy}, // BsLightDiffuseClub
-    {&oml::framework::Process::Create<BsLightAmbientClub>, &oml::framework::Process::Destroy}, // BsLightAmbientClub
-    {&oml::framework::Process::Create<BsLightHemiSphereClub>, &oml::framework::Process::Destroy}, // BsLightHemiSphereClub
-    {&oml::framework::Process::Create<BsLightDiffuseShowroom>, &oml::framework::Process::Destroy}, // BsLightDiffuseShowroom
-    {&oml::framework::Process::Create<BsLightHemiSphereShowroom>, &oml::framework::Process::Destroy}, // BsLightHemiSphereShowroom
-    {&oml::framework::Process::Create<BsLightDiffuseDarkroom>, &oml::framework::Process::Destroy}, // BsLightDiffuseDarkroom
-    {&oml::framework::Process::Create<BsLightHemiSphereDarkroom>, &oml::framework::Process::Destroy}, // BsLightHemiSphereDarkroom
-    {&oml::framework::Process::Create<BsAmiiboCamera>, &oml::framework::Process::Destroy}, // BsAmiiboCamera
-    {&oml::framework::Process::Create<BsAmiiboPhotoMgr>, &oml::framework::Process::Destroy}, // BsAmiiboPhotoMgr
-    {&oml::framework::Process::Create<BsMenuAmiiboShutter>, &oml::framework::Process::Destroy}, // BsMenuAmiiboShutter
-    {&oml::framework::Process::Create<BsVrboxSky>, &oml::framework::Process::Destroy}, // BsVrboxSky
-    {&oml::framework::Process::Create<BsVrboxRainbow>, &oml::framework::Process::Destroy}, // BsVrboxRainbow
-    {&oml::framework::Process::Create<BsVrboxAurora>, &oml::framework::Process::Destroy}, // BsVrboxAurora
-    {&oml::framework::Process::Create<BsVrboxCumulonimbus>, &oml::framework::Process::Destroy}, // BsVrboxCumulonimbus
-    {&oml::framework::Process::Create<BsVrboxCloud>, &oml::framework::Process::Destroy}, // BsVrboxCloud
-    {&oml::framework::Process::Create<BsVrboxForest>, &oml::framework::Process::Destroy}, // BsVrboxForest
-    {&oml::framework::Process::Create<BsFireworkMgr>, &oml::framework::Process::Destroy}, // BsFireworkMgr
-    {&oml::framework::Process::Create<BsShootingStarMgr>, &oml::framework::Process::Destroy}, // BsShootingStarMgr
-    {&oml::framework::Process::Create<BsThunderMgr>, &oml::framework::Process::Destroy}, // BsThunderMgr
-    {&oml::framework::Process::Create<BsWeatherRain>, &oml::framework::Process::Destroy}, // BsWeatherRain
-    {&oml::framework::Process::Create<BsWeatherSnow>, &oml::framework::Process::Destroy}, // BsWeatherSnow
-    {&oml::framework::Process::Create<BsWeatherSakura>, &oml::framework::Process::Destroy}, // BsWeatherSakura
-    {&oml::framework::Process::Create<BsWeatherPaper>, &oml::framework::Process::Destroy}, // BsWeatherPaper
-    {&oml::framework::Process::Create<BsInsectFieldMgr>, &oml::framework::Process::Destroy}, // BsInsectFieldMgr
-    {&oml::framework::Process::Create<BsInsectMuseumMgr>, &oml::framework::Process::Destroy}, // BsInsectMuseumMgr
-    {&oml::framework::Process::Create<BsFishFieldMgr>, &oml::framework::Process::Destroy}, // BsFishFieldMgr
-    {&oml::framework::Process::Create<BsFishMuseumMgr>, &oml::framework::Process::Destroy}, // BsFishMuseumMgr
-    {&oml::framework::Process::Create<BsSealifeMuseumMgr>, &oml::framework::Process::Destroy}, // BsSealifeMuseumMgr
-    {&oml::framework::Process::Create<BsShowMgr>, &oml::framework::Process::Destroy}, // BsShowMgr
-    {&oml::framework::Process::Create<AcIsFdAnt>, &oml::framework::Process::Destroy}, // AcIsFdAnt
-    {&oml::framework::Process::Create<AcIsFdBeetle>, &oml::framework::Process::Destroy}, // AcIsFdBeetle
-    {&oml::framework::Process::Create<AcIsFdButterfly>, &oml::framework::Process::Destroy}, // AcIsFdButterfly
-    {&oml::framework::Process::Create<AcIsFdCastOffSkin>, &oml::framework::Process::Destroy}, // AcIsFdCastOffSkin
-    {&oml::framework::Process::Create<AcIsFdCicada>, &oml::framework::Process::Destroy}, // AcIsFdCicada
-    {&oml::framework::Process::Create<AcIsFdDragonfly>, &oml::framework::Process::Destroy}, // AcIsFdDragonfly
-    {&oml::framework::Process::Create<AcIsFdFeather>, &oml::framework::Process::Destroy}, // AcIsFdFeather
-    {&oml::framework::Process::Create<AcIsFdFirefly>, &oml::framework::Process::Destroy}, // AcIsFdFirefly
-    {&oml::framework::Process::Create<AcIsFdFlea>, &oml::framework::Process::Destroy}, // AcIsFdFlea
-    {&oml::framework::Process::Create<AcIsFdFlower>, &oml::framework::Process::Destroy}, // AcIsFdFlower
-    {&oml::framework::Process::Create<AcIsFdFly>, &oml::framework::Process::Destroy}, // AcIsFdFly
-    {&oml::framework::Process::Create<AcIsFdHermitCrab>, &oml::framework::Process::Destroy}, // AcIsFdHermitCrab
-    {&oml::framework::Process::Create<AcIsFdHoneyBee>, &oml::framework::Process::Destroy}, // AcIsFdHoneyBee
-    {&oml::framework::Process::Create<AcIsFdHornet>, &oml::framework::Process::Destroy}, // AcIsFdHornet
-    {&oml::framework::Process::Create<AcIsFdLeaf>, &oml::framework::Process::Destroy}, // AcIsFdLeaf
-    {&oml::framework::Process::Create<AcIsFdLocust>, &oml::framework::Process::Destroy}, // AcIsFdLocust
-    {&oml::framework::Process::Create<AcIsFdMoleCricket>, &oml::framework::Process::Destroy}, // AcIsFdMoleCricket
-    {&oml::framework::Process::Create<AcIsFdMosquito>, &oml::framework::Process::Destroy}, // AcIsFdMosquito
-    {&oml::framework::Process::Create<AcIsFdMoth>, &oml::framework::Process::Destroy}, // AcIsFdMoth
-    {&oml::framework::Process::Create<AcIsFdPillBug>, &oml::framework::Process::Destroy}, // AcIsFdPillBug
-    {&oml::framework::Process::Create<AcIsFdScorpion>, &oml::framework::Process::Destroy}, // AcIsFdScorpion
-    {&oml::framework::Process::Create<AcIsFdSeaSlater>, &oml::framework::Process::Destroy}, // AcIsFdSeaSlater
-    {&oml::framework::Process::Create<AcIsFdSnowCrystal>, &oml::framework::Process::Destroy}, // AcIsFdSnowCrystal
-    {&oml::framework::Process::Create<AcIsFdSpider>, &oml::framework::Process::Destroy}, // AcIsFdSpider
-    {&oml::framework::Process::Create<AcIsFdStump>, &oml::framework::Process::Destroy}, // AcIsFdStump
-    {&oml::framework::Process::Create<AcIsFdTigerBeetle>, &oml::framework::Process::Destroy}, // AcIsFdTigerBeetle
-    {&oml::framework::Process::Create<AcIsFdTumblebug>, &oml::framework::Process::Destroy}, // AcIsFdTumblebug
-    {&oml::framework::Process::Create<AcIsFdWaterBeetle>, &oml::framework::Process::Destroy}, // AcIsFdWaterBeetle
-    {&oml::framework::Process::Create<AcIsFdWaterStrider>, &oml::framework::Process::Destroy}, // AcIsFdWaterStrider
-    {&oml::framework::Process::Create<AcIsMuAnt>, &oml::framework::Process::Destroy}, // AcIsMuAnt
-    {&oml::framework::Process::Create<AcIsMuBeetle>, &oml::framework::Process::Destroy}, // AcIsMuBeetle
-    {&oml::framework::Process::Create<AcIsMuButterfly>, &oml::framework::Process::Destroy}, // AcIsMuButterfly
-    {&oml::framework::Process::Create<AcIsMuCastOffSkin>, &oml::framework::Process::Destroy}, // AcIsMuCastOffSkin
-    {&oml::framework::Process::Create<AcIsMuCicada>, &oml::framework::Process::Destroy}, // AcIsMuCicada
-    {&oml::framework::Process::Create<AcIsMuDragonfly>, &oml::framework::Process::Destroy}, // AcIsMuDragonfly
-    {&oml::framework::Process::Create<AcIsMuFeather>, &oml::framework::Process::Destroy}, // AcIsMuFeather
-    {&oml::framework::Process::Create<AcIsMuFirefly>, &oml::framework::Process::Destroy}, // AcIsMuFirefly
-    {&oml::framework::Process::Create<AcIsMuFlea>, &oml::framework::Process::Destroy}, // AcIsMuFlea
-    {&oml::framework::Process::Create<AcIsMuFlower>, &oml::framework::Process::Destroy}, // AcIsMuFlower
-    {&oml::framework::Process::Create<AcIsMuFly>, &oml::framework::Process::Destroy}, // AcIsMuFly
-    {&oml::framework::Process::Create<AcIsMuHermitCrab>, &oml::framework::Process::Destroy}, // AcIsMuHermitCrab
-    {&oml::framework::Process::Create<AcIsMuHoneyBee>, &oml::framework::Process::Destroy}, // AcIsMuHoneyBee
-    {&oml::framework::Process::Create<AcIsMuHornet>, &oml::framework::Process::Destroy}, // AcIsMuHornet
-    {&oml::framework::Process::Create<AcIsMuLeaf>, &oml::framework::Process::Destroy}, // AcIsMuLeaf
-    {&oml::framework::Process::Create<AcIsMuLocust>, &oml::framework::Process::Destroy}, // AcIsMuLocust
-    {&oml::framework::Process::Create<AcIsMuMoleCricket>, &oml::framework::Process::Destroy}, // AcIsMuMoleCricket
-    {&oml::framework::Process::Create<AcIsMuMosquito>, &oml::framework::Process::Destroy}, // AcIsMuMosquito
-    {&oml::framework::Process::Create<AcIsMuMoth>, &oml::framework::Process::Destroy}, // AcIsMuMoth
-    {&oml::framework::Process::Create<AcIsMuPillBug>, &oml::framework::Process::Destroy}, // AcIsMuPillBug
-    {&oml::framework::Process::Create<AcIsMuScorpion>, &oml::framework::Process::Destroy}, // AcIsMuScorpion
-    {&oml::framework::Process::Create<AcIsMuSeaSlater>, &oml::framework::Process::Destroy}, // AcIsMuSeaSlater
-    {&oml::framework::Process::Create<AcIsMuSnowCrystal>, &oml::framework::Process::Destroy}, // AcIsMuSnowCrystal
-    {&oml::framework::Process::Create<AcIsMuSpider>, &oml::framework::Process::Destroy}, // AcIsMuSpider
-    {&oml::framework::Process::Create<AcIsMuStump>, &oml::framework::Process::Destroy}, // AcIsMuStump
-    {&oml::framework::Process::Create<AcIsMuTigerBeetle>, &oml::framework::Process::Destroy}, // AcIsMuTigerBeetle
-    {&oml::framework::Process::Create<AcIsMuTumblebug>, &oml::framework::Process::Destroy}, // AcIsMuTumblebug
-    {&oml::framework::Process::Create<AcIsMuWaterBeetle>, &oml::framework::Process::Destroy}, // AcIsMuWaterBeetle
-    {&oml::framework::Process::Create<AcIsMuWaterStrider>, &oml::framework::Process::Destroy}, // AcIsMuWaterStrider
-    {&oml::framework::Process::Create<AcFsFdShadow>, &oml::framework::Process::Destroy}, // AcFsFdShadow
-    {&oml::framework::Process::Create<AcFsMuObjColBase>, &oml::framework::Process::Destroy}, // AcFsMuObjColBase
-    {&oml::framework::Process::Create<AcFsMuDefault>, &oml::framework::Process::Destroy}, // AcFsMuDefault
-    {&oml::framework::Process::Create<AcFsMuBaseMove>, &oml::framework::Process::Destroy}, // AcFsMuBaseMove
-    {&oml::framework::Process::Create<AcFsMuBaseMoveSea>, &oml::framework::Process::Destroy}, // AcFsMuBaseMoveSea
-    {&oml::framework::Process::Create<AcFsMuPiranha>, &oml::framework::Process::Destroy}, // AcFsMuPiranha
-    {&oml::framework::Process::Create<AcFsMuFast>, &oml::framework::Process::Destroy}, // AcFsMuFast
-    {&oml::framework::Process::Create<AcFsMuFlatfish>, &oml::framework::Process::Destroy}, // AcFsMuFlatfish
-    {&oml::framework::Process::Create<AcFsMuCarp>, &oml::framework::Process::Destroy}, // AcFsMuCarp
-    {&oml::framework::Process::Create<AcFsMuEel>, &oml::framework::Process::Destroy}, // AcFsMuEel
-    {&oml::framework::Process::Create<AcFsMuFloat>, &oml::framework::Process::Destroy}, // AcFsMuFloat
-    {&oml::framework::Process::Create<AcFsMuKeepSwimming>, &oml::framework::Process::Destroy}, // AcFsMuKeepSwimming
-    {&oml::framework::Process::Create<AcFsMuRay>, &oml::framework::Process::Destroy}, // AcFsMuRay
-    {&oml::framework::Process::Create<AcFsMuPufferfish>, &oml::framework::Process::Destroy}, // AcFsMuPufferfish
-    {&oml::framework::Process::Create<AcFsMuShark>, &oml::framework::Process::Destroy}, // AcFsMuShark
-    {&oml::framework::Process::Create<AcFsMuSoftShelledTurtle>, &oml::framework::Process::Destroy}, // AcFsMuSoftShelledTurtle
-    {&oml::framework::Process::Create<AcFsMuSunfish>, &oml::framework::Process::Destroy}, // AcFsMuSunfish
-    {&oml::framework::Process::Create<AcFsMuSquid>, &oml::framework::Process::Destroy}, // AcFsMuSquid
-    {&oml::framework::Process::Create<AcFsMuWander>, &oml::framework::Process::Destroy}, // AcFsMuWander
-    {&oml::framework::Process::Create<AcFsMuMoray>, &oml::framework::Process::Destroy}, // AcFsMuMoray
-    {&oml::framework::Process::Create<AcFsMuOarfish>, &oml::framework::Process::Destroy}, // AcFsMuOarfish
-    {&oml::framework::Process::Create<AcFsMuObjLotus>, &oml::framework::Process::Destroy}, // AcFsMuObjLotus
-    {&oml::framework::Process::Create<AcFsMuFrog>, &oml::framework::Process::Destroy}, // AcFsMuFrog
-    {&oml::framework::Process::Create<AcFsMuCylinder>, &oml::framework::Process::Destroy}, // AcFsMuCylinder
-    {&oml::framework::Process::Create<AcFsMuSeaCrab>, &oml::framework::Process::Destroy}, // AcFsMuSeaCrab
-    {&oml::framework::Process::Create<AcFsMuSeaCrabSp>, &oml::framework::Process::Destroy}, // AcFsMuSeaCrabSp
-    {&oml::framework::Process::Create<AcFsMuSeaLobster>, &oml::framework::Process::Destroy}, // AcFsMuSeaLobster
-    {&oml::framework::Process::Create<AcFsMuSeaShrimp>, &oml::framework::Process::Destroy}, // AcFsMuSeaShrimp
-    {&oml::framework::Process::Create<AcFsMuSeaScallop>, &oml::framework::Process::Destroy}, // AcFsMuSeaScallop
-    {&oml::framework::Process::Create<AcFsMuSeaMollusc>, &oml::framework::Process::Destroy}, // AcFsMuSeaMollusc
-    {&oml::framework::Process::Create<AcFsMuSeaConger>, &oml::framework::Process::Destroy}, // AcFsMuSeaConger
-    {&oml::framework::Process::Create<AcFsMuSeaSimple>, &oml::framework::Process::Destroy}, // AcFsMuSeaSimple
-    {&oml::framework::Process::Create<AcFsMuObjSimple>, &oml::framework::Process::Destroy}, // AcFsMuObjSimple
-    {&oml::framework::Process::Create<AcObjectShow>, &oml::framework::Process::Destroy}, // AcObjectShow
-    {&oml::framework::Process::Create<BsCockroachMgr>, &oml::framework::Process::Destroy}, // BsCockroachMgr
-    {&oml::framework::Process::Create<AcCockroach>, &oml::framework::Process::Destroy}, // AcCockroach
-    {&oml::framework::Process::Create<BsPikoHanObjMgr>, &oml::framework::Process::Destroy}, // BsPikoHanObjMgr
-    {&oml::framework::Process::Create<AcPikoHanObj>, &oml::framework::Process::Destroy}, // AcPikoHanObj
-    {&oml::framework::Process::Create<AcInsectFishPlate>, &oml::framework::Process::Destroy}, // AcInsectFishPlate
-    {&oml::framework::Process::Create<BsNpcMgr>, &oml::framework::Process::Destroy}, // BsNpcMgr
-    {&oml::framework::Process::Create<AcNpcDemoDoll>, &oml::framework::Process::Destroy}, // AcNpcDemoDoll
-    {&oml::framework::Process::Create<AcNpcDemoDollSp>, &oml::framework::Process::Destroy}, // AcNpcDemoDollSp
-    {&oml::framework::Process::Create<AcNpcDemoDollPlayer>, &oml::framework::Process::Destroy}, // AcNpcDemoDollPlayer
-    {&oml::framework::Process::Create<AcNpcTopsChangeDemoDollSp>, &oml::framework::Process::Destroy}, // AcNpcTopsChangeDemoDollSp
-    {&oml::framework::Process::Create<AcNpcKotobukiDemoDollSp>, &oml::framework::Process::Destroy}, // AcNpcKotobukiDemoDollSp
-    {&oml::framework::Process::Create<AcNpcBoardingDemoDollSp>, &oml::framework::Process::Destroy}, // AcNpcBoardingDemoDollSp
-    {&oml::framework::Process::Create<AcNpcBoardingDemoDollPlayer>, &oml::framework::Process::Destroy}, // AcNpcBoardingDemoDollPlayer
-    {&oml::framework::Process::Create<AcNpcDemoDollAmiiboCamera>, &oml::framework::Process::Destroy}, // AcNpcDemoDollAmiiboCamera
-    {&oml::framework::Process::Create<AcNpcDemoDollAmiiboCameraSp>, &oml::framework::Process::Destroy}, // AcNpcDemoDollAmiiboCameraSp
-    {&oml::framework::Process::Create<AcNpcDemoDollAmiiboCameraPlayer>, &oml::framework::Process::Destroy}, // AcNpcDemoDollAmiiboCameraPlayer
-    {&oml::framework::Process::Create<AcNpcIn>, &oml::framework::Process::Destroy}, // AcNpcIn
-    {&oml::framework::Process::Create<AcNpcOut>, &oml::framework::Process::Destroy}, // AcNpcOut
-    {&oml::framework::Process::Create<AcNpcPlayerGhost>, &oml::framework::Process::Destroy}, // AcNpcPlayerGhost
-    {&oml::framework::Process::Create<AcNpcDt>, &oml::framework::Process::Destroy}, // AcNpcDt
-    {&oml::framework::Process::Create<AcNpcApril>, &oml::framework::Process::Destroy}, // AcNpcApril
-    {&oml::framework::Process::Create<AcNpcSpAsami>, &oml::framework::Process::Destroy}, // AcNpcSpAsami
-    {&oml::framework::Process::Create<AcNpcSpBerlina>, &oml::framework::Process::Destroy}, // AcNpcSpBerlina
-    {&oml::framework::Process::Create<AcNpcSpCafeTalk>, &oml::framework::Process::Destroy}, // AcNpcSpCafeTalk
-    {&oml::framework::Process::Create<AcNpcSpCleaning>, &oml::framework::Process::Destroy}, // AcNpcSpCleaning
-    {&oml::framework::Process::Create<AcNpcSpCleaningVisit>, &oml::framework::Process::Destroy}, // AcNpcSpCleaningVisit
-    {&oml::framework::Process::Create<AcNpcSpDJKK>, &oml::framework::Process::Destroy}, // AcNpcSpDJKK
-    {&oml::framework::Process::Create<AcNpcSpDream>, &oml::framework::Process::Destroy}, // AcNpcSpDream
-    {&oml::framework::Process::Create<AcNpcSpExhibitionIn>, &oml::framework::Process::Destroy}, // AcNpcSpExhibitionIn
-    {&oml::framework::Process::Create<AcNpcSpExhibitionOut>, &oml::framework::Process::Destroy}, // AcNpcSpExhibitionOut
-    {&oml::framework::Process::Create<AcNpcSpFortuneteller>, &oml::framework::Process::Destroy}, // AcNpcSpFortuneteller
-    {&oml::framework::Process::Create<AcNpcSpFrankrin>, &oml::framework::Process::Destroy}, // AcNpcSpFrankrin
-    {&oml::framework::Process::Create<AcNpcSpFuta>, &oml::framework::Process::Destroy}, // AcNpcSpFuta
-    {&oml::framework::Process::Create<AcNpcSpGraceOut>, &oml::framework::Process::Destroy}, // AcNpcSpGraceOut
-    {&oml::framework::Process::Create<AcNpcSpHonma>, &oml::framework::Process::Destroy}, // AcNpcSpHonma
-    {&oml::framework::Process::Create<AcNpcSpKappeisKidOne>, &oml::framework::Process::Destroy}, // AcNpcSpKappeisKidOne
-    {&oml::framework::Process::Create<AcNpcSpJingle>, &oml::framework::Process::Destroy}, // AcNpcSpJingle
-    {&oml::framework::Process::Create<AcNpcSpJonny>, &oml::framework::Process::Destroy}, // AcNpcSpJonny
-    {&oml::framework::Process::Create<AcNpcSpRacketsanIn>, &oml::framework::Process::Destroy}, // AcNpcSpRacketsanIn
-    {&oml::framework::Process::Create<AcNpcSpRakosuke>, &oml::framework::Process::Destroy}, // AcNpcSpRakosuke
-    {&oml::framework::Process::Create<AcNpcSpResetsan>, &oml::framework::Process::Destroy}, // AcNpcSpResetsan
-    {&oml::framework::Process::Create<AcNpcSpResetsanIn>, &oml::framework::Process::Destroy}, // AcNpcSpResetsanIn
-    {&oml::framework::Process::Create<AcNpcSpRollan>, &oml::framework::Process::Destroy}, // AcNpcSpRollan
-    {&oml::framework::Process::Create<AcNpcSpPalloncino>, &oml::framework::Process::Destroy}, // AcNpcSpPalloncino
-    {&oml::framework::Process::Create<AcNpcSpKaburiba>, &oml::framework::Process::Destroy}, // AcNpcSpKaburiba
-    {&oml::framework::Process::Create<AcNpcSpKappei>, &oml::framework::Process::Destroy}, // AcNpcSpKappei
-    {&oml::framework::Process::Create<AcNpcSpKameyama>, &oml::framework::Process::Destroy}, // AcNpcSpKameyama
-    {&oml::framework::Process::Create<AcNpcSpKameyama>, &oml::framework::Process::Destroy}, // AcNpcSpKameyamaTent
-    {&oml::framework::Process::Create<AcNpcSpKotobukiAnnounce>, &oml::framework::Process::Destroy}, // AcNpcSpKotobukiAnnounce
-    {&oml::framework::Process::Create<AcNpcSpKotobukiHideAndSeek>, &oml::framework::Process::Destroy}, // AcNpcSpKotobukiHideAndSeek
-    {&oml::framework::Process::Create<AcNpcSpKotobukiFlower>, &oml::framework::Process::Destroy}, // AcNpcSpKotobukiFlower
-    {&oml::framework::Process::Create<AcNpcSpKotobukiFish>, &oml::framework::Process::Destroy}, // AcNpcSpKotobukiFish
-    {&oml::framework::Process::Create<AcNpcSpKotobukiInsect>, &oml::framework::Process::Destroy}, // AcNpcSpKotobukiInsect
-    {&oml::framework::Process::Create<AcNpcSpKotobukiBalloon>, &oml::framework::Process::Destroy}, // AcNpcSpKotobukiBalloon
-    {&oml::framework::Process::Create<AcNpcSpKotobukiBorrowingRace>, &oml::framework::Process::Destroy}, // AcNpcSpKotobukiBorrowingRace
-    {&oml::framework::Process::Create<AcNpcSpKotobukiDiving>, &oml::framework::Process::Destroy}, // AcNpcSpKotobukiDiving
-    {&oml::framework::Process::Create<AcNpcSpKotobukiFossilDig>, &oml::framework::Process::Destroy}, // AcNpcSpKotobukiFossilDig
-    {&oml::framework::Process::Create<AcNpcSpKotobukiMaze>, &oml::framework::Process::Destroy}, // AcNpcSpKotobukiMaze
-    {&oml::framework::Process::Create<AcNpcSpKotobukiMining>, &oml::framework::Process::Destroy}, // AcNpcSpKotobukiMining
-    {&oml::framework::Process::Create<AcNpcSpKotobukiPikoHan>, &oml::framework::Process::Destroy}, // AcNpcSpKotobukiPikoHan
-    {&oml::framework::Process::Create<AcNpcSpKotobukiTreasureHunt>, &oml::framework::Process::Destroy}, // AcNpcSpKotobukiTreasureHunt
-    {&oml::framework::Process::Create<AcNpcSpMaiko>, &oml::framework::Process::Destroy}, // AcNpcSpMaiko
-    {&oml::framework::Process::Create<AcNpcSpMaster>, &oml::framework::Process::Destroy}, // AcNpcSpMaster
-    {&oml::framework::Process::Create<AcNpcSpMysteryCat>, &oml::framework::Process::Destroy}, // AcNpcSpMysteryCat
-    {&oml::framework::Process::Create<AcNpcSpPreSisyo>, &oml::framework::Process::Destroy}, // AcNpcSpPreSisyo
-    {&oml::framework::Process::Create<AcNpcSpPlSelect>, &oml::framework::Process::Destroy}, // AcNpcSpPlSelect
-    {&oml::framework::Process::Create<AcNpcSpPrologueTanukichi>, &oml::framework::Process::Destroy}, // AcNpcSpPrologueTanukichi
-    {&oml::framework::Process::Create<AcNpcSpSecretaryEvent>, &oml::framework::Process::Destroy}, // AcNpcSpSecretaryEvent
-    {&oml::framework::Process::Create<AcNpcSpSecretaryGpEvent>, &oml::framework::Process::Destroy}, // AcNpcSpSecretaryGpEvent
-    {&oml::framework::Process::Create<AcNpcSpSecretaryIn>, &oml::framework::Process::Destroy}, // AcNpcSpSecretaryIn
-    {&oml::framework::Process::Create<AcNpcSpSecretaryOut>, &oml::framework::Process::Destroy}, // AcNpcSpSecretaryOut
-    {&oml::framework::Process::Create<AcNpcSpSecretaryPlantTree>, &oml::framework::Process::Destroy}, // AcNpcSpSecretaryPlantTree
-    {&oml::framework::Process::Create<AcNpcSpSecretaryPWorks>, &oml::framework::Process::Destroy}, // AcNpcSpSecretaryPWorks
-    {&oml::framework::Process::Create<AcNpcSpSecretaryCeremony>, &oml::framework::Process::Destroy}, // AcNpcSpSecretaryCeremony
-    {&oml::framework::Process::Create<AcNpcSpSecretaryAnniversary>, &oml::framework::Process::Destroy}, // AcNpcSpSecretaryAnniversary
-    {&oml::framework::Process::Create<AcNpcSpSecretaryTutorial>, &oml::framework::Process::Destroy}, // AcNpcSpSecretaryTutorial
-    {&oml::framework::Process::Create<AcNpcSpSecretaryTutorialWP>, &oml::framework::Process::Destroy}, // AcNpcSpSecretaryTutorialWP
-    {&oml::framework::Process::Create<AcNpcSpSecretaryCompass>, &oml::framework::Process::Destroy}, // AcNpcSpSecretaryCompass
-    {&oml::framework::Process::Create<AcNpcSpSeiichi>, &oml::framework::Process::Destroy}, // AcNpcSpSeiichi
-    {&oml::framework::Process::Create<AcNpcSpSisyo>, &oml::framework::Process::Destroy}, // AcNpcSpSisyo
-    {&oml::framework::Process::Create<AcNpcSpStationMaster>, &oml::framework::Process::Destroy}, // AcNpcSpStationMaster
-    {&oml::framework::Process::Create<AcNpcSpTotakeke>, &oml::framework::Process::Destroy}, // AcNpcSpTotakeke
-    {&oml::framework::Process::Create<AcNpcSpTrain>, &oml::framework::Process::Destroy}, // AcNpcSpTrain
-    {&oml::framework::Process::Create<AcNpcSpPerioNormal>, &oml::framework::Process::Destroy}, // AcNpcSpPerioNormal
-    {&oml::framework::Process::Create<AcNpcSpPerioSpecial>, &oml::framework::Process::Destroy}, // AcNpcSpPerioSpecial
-    {&oml::framework::Process::Create<AcNpcSpPerioTutorial>, &oml::framework::Process::Destroy}, // AcNpcSpPerioTutorial
-    {&oml::framework::Process::Create<AcNpcSpPerioWarning>, &oml::framework::Process::Destroy}, // AcNpcSpPerioWarning
-    {&oml::framework::Process::Create<AcNpcSpPeriko>, &oml::framework::Process::Destroy}, // AcNpcSpPeriko
-    {&oml::framework::Process::Create<AcNpcSpPerimi>, &oml::framework::Process::Destroy}, // AcNpcSpPerimi
-    {&oml::framework::Process::Create<AcNpcSpPumpking>, &oml::framework::Process::Destroy}, // AcNpcSpPumpking
-    {&oml::framework::Process::Create<AcNpcSpPumpkingPre>, &oml::framework::Process::Destroy}, // AcNpcSpPumpkingPre
-    {&oml::framework::Process::Create<AcNpcSpPyontarou>, &oml::framework::Process::Destroy}, // AcNpcSpPyontarou
-    {&oml::framework::Process::Create<AcNpcSpUomasa>, &oml::framework::Process::Destroy}, // AcNpcSpUomasa
-    {&oml::framework::Process::Create<AcNpcSpUomasa>, &oml::framework::Process::Destroy}, // AcNpcSpUomasaTent
-    {&oml::framework::Process::Create<AcNpcSpShopCatherine>, &oml::framework::Process::Destroy}, // AcNpcSpShopCatherine
-    {&oml::framework::Process::Create<AcNpcSpShopCamp>, &oml::framework::Process::Destroy}, // AcNpcSpShopCamp
-    {&oml::framework::Process::Create<AcNpcSpShopFuko>, &oml::framework::Process::Destroy}, // AcNpcSpShopFuko
-    {&oml::framework::Process::Create<AcNpcSpShopGrace>, &oml::framework::Process::Destroy}, // AcNpcSpShopGrace
-    {&oml::framework::Process::Create<AcNpcSpShopIsland>, &oml::framework::Process::Destroy}, // AcNpcSpShopIsland
-    {&oml::framework::Process::Create<AcNpcSpShopKinuyo>, &oml::framework::Process::Destroy}, // AcNpcSpShopKinuyo
-    {&oml::framework::Process::Create<AcNpcSpShopKate>, &oml::framework::Process::Destroy}, // AcNpcSpShopKate
-    {&oml::framework::Process::Create<AcNpcSpShopGardening>, &oml::framework::Process::Destroy}, // AcNpcSpShopGardening
-    {&oml::framework::Process::Create<AcNpcSpShopPoliceA>, &oml::framework::Process::Destroy}, // AcNpcSpShopPoliceA
-    {&oml::framework::Process::Create<AcNpcSpShopPoliceB>, &oml::framework::Process::Destroy}, // AcNpcSpShopPoliceB
-    {&oml::framework::Process::Create<AcNpcSpShopRecycle>, &oml::framework::Process::Destroy}, // AcNpcSpShopRecycle
-    {&oml::framework::Process::Create<AcNpcSpShopRemake>, &oml::framework::Process::Destroy}, // AcNpcSpShopRemake
-    {&oml::framework::Process::Create<AcNpcSpShopShoes>, &oml::framework::Process::Destroy}, // AcNpcSpShopShoes
-    {&oml::framework::Process::Create<AcNpcSpShopTanukichi>, &oml::framework::Process::Destroy}, // AcNpcSpShopTanukichi
-    {&oml::framework::Process::Create<AcNpcSpShopTubukichi>, &oml::framework::Process::Destroy}, // AcNpcSpShopTubukichi
-    {&oml::framework::Process::Create<AcNpcSpShopMamekichi>, &oml::framework::Process::Destroy}, // AcNpcSpShopMamekichi
-    {&oml::framework::Process::Create<AcNpcSpShopTunekichi>, &oml::framework::Process::Destroy}, // AcNpcSpShopTunekichi
-    {&oml::framework::Process::Create<AcNpcSpTunekichiEvent>, &oml::framework::Process::Destroy}, // AcNpcSpTunekichiEvent
-    {&oml::framework::Process::Create<AcNpcSpTourDesk>, &oml::framework::Process::Destroy}, // AcNpcSpTourDesk
-    {&oml::framework::Process::Create<AcNpcSpYutarou>, &oml::framework::Process::Destroy}, // AcNpcSpYutarou
-    {&oml::framework::Process::Create<AcNpcSpYutarouVisit>, &oml::framework::Process::Destroy}, // AcNpcSpYutarouVisit
-    {&oml::framework::Process::Create<AcNpcSpTakumiRealEstate>, &oml::framework::Process::Destroy}, // AcNpcSpTakumiRealEstate
-    {&oml::framework::Process::Create<AcNpcSpManualImport>, &oml::framework::Process::Destroy}, // AcNpcSpManualImport
-    {&oml::framework::Process::Create<AcNpcSpSecretaryTakumiImport>, &oml::framework::Process::Destroy}, // AcNpcSpSecretaryTakumiImport
-    {&oml::framework::Process::Create<AcNpcSpSeniorTakumiImport>, &oml::framework::Process::Destroy}, // AcNpcSpSeniorTakumiImport
-    {&oml::framework::Process::Create<AcNpcSpSecretaryUpdateTrain>, &oml::framework::Process::Destroy}, // AcNpcSpSecretaryUpdateTrain
-    {&oml::framework::Process::Create<AcNpcSpTakumiChipTutorial>, &oml::framework::Process::Destroy}, // AcNpcSpTakumiChipTutorial
-    {&oml::framework::Process::Create<AcNpcSpExchangeMaster>, &oml::framework::Process::Destroy}, // AcNpcSpExchangeMaster
-    {&oml::framework::Process::Create<AcNpcSpExchangeReset>, &oml::framework::Process::Destroy}, // AcNpcSpExchangeReset
-    {&oml::framework::Process::Create<AcNpcTour>, &oml::framework::Process::Destroy}, // AcNpcTour
-    {&oml::framework::Process::Create<AcNpcCamp>, &oml::framework::Process::Destroy}, // AcNpcCamp
-    {&oml::framework::Process::Create<AcNpcAutoCamp>, &oml::framework::Process::Destroy}, // AcNpcAutoCamp
-    {&oml::framework::Process::Create<AcNpcAutoCampOut>, &oml::framework::Process::Destroy}, // AcNpcAutoCampOut
-    {&oml::framework::Process::Create<BsAutoCampBirdMgr>, &oml::framework::Process::Destroy}, // BsAutoCampBirdMgr
-    {&oml::framework::Process::Create<AcAutoCampBird>, &oml::framework::Process::Destroy}, // AcAutoCampBird
-    {&oml::framework::Process::Create<AcAutoCampEntrySignboard>, &oml::framework::Process::Destroy}, // AcAutoCampEntrySignboard
-    {&oml::framework::Process::Create<BsSnowBallMgr>, &oml::framework::Process::Destroy}, // BsSnowBallMgr
-    {&oml::framework::Process::Create<AcSnowBall>, &oml::framework::Process::Destroy}, // AcSnowBall
-    {&oml::framework::Process::Create<BsGeneralObj>, &oml::framework::Process::Destroy}, // BsGeneralObj
-    {&oml::framework::Process::Create<BsCafeCupIn>, &oml::framework::Process::Destroy}, // BsCafeCupIn
-    {&oml::framework::Process::Create<AcPhotoMgr>, &oml::framework::Process::Destroy}, // AcPhotoMgr
-    {&oml::framework::Process::Create<BsGrowUp>, &oml::framework::Process::Destroy}, // BsGrowUp
-    {&oml::framework::Process::Create<BsCfl>, &oml::framework::Process::Destroy}, // BsCfl
-    {&oml::framework::Process::Create<ScBoot>, &oml::framework::Process::Destroy}, // ScBoot
-    {&oml::framework::Process::Create<script::Base>, &oml::framework::Process::Destroy}, // ScriptBase
-    {&oml::framework::Process::Create<font::Base>, &oml::framework::Process::Destroy}, // FontBase
-    {&oml::framework::Process::Create<photo::BsInvoke>, &oml::framework::Process::Destroy}, // PhotoBsInvoke
-    {&oml::framework::Process::Create<BsCamera>, &oml::framework::Process::Destroy}, // BsCamera
-    {&oml::framework::Process::Create<BsShadowViewMgr>, &oml::framework::Process::Destroy}, // BsShadowViewMgr
-    {&oml::framework::Process::Create<BsShadowMapMgr>, &oml::framework::Process::Destroy}, // BsShadowMapMgr
-    {&oml::framework::Process::Create<BsObjCheckMgr>, &oml::framework::Process::Destroy}, // BsObjCheckMgr
-    {&oml::framework::Process::Create<BsTitle>, &oml::framework::Process::Destroy}, // BsTitle
-    {&oml::framework::Process::Create<BsNameWindow>, &oml::framework::Process::Destroy}, // BsNameWindow
-    {&oml::framework::Process::Create<BsSvMgr>, &oml::framework::Process::Destroy}, // BsSvMgr
-    {&oml::framework::Process::Create<BsMenuMgr>, &oml::framework::Process::Destroy}, // BsMenuMgr
-    {&oml::framework::Process::Create<BsHandCursor>, &oml::framework::Process::Destroy}, // BsHandCursor
-    {&oml::framework::Process::Create<BsMenuMain>, &oml::framework::Process::Destroy}, // BsMenuMain
-    {&oml::framework::Process::Create<BsMenuTab>, &oml::framework::Process::Destroy}, // BsMenuTab
-    {&oml::framework::Process::Create<BsMenuMap>, &oml::framework::Process::Destroy}, // BsMenuMap
-    {&oml::framework::Process::Create<BsMenuMapVillage>, &oml::framework::Process::Destroy}, // BsMenuMapVillage
-    {&oml::framework::Process::Create<BsMenuMapSelect>, &oml::framework::Process::Destroy}, // BsMenuMapSelect
-    {&oml::framework::Process::Create<BsMenuMapIsland>, &oml::framework::Process::Destroy}, // BsMenuMapIsland
-    {&oml::framework::Process::Create<BsMenuMapLobby>, &oml::framework::Process::Destroy}, // BsMenuMapLobby
-    {&oml::framework::Process::Create<BsMenuMapShoppingStreet>, &oml::framework::Process::Destroy}, // BsMenuMapShoppingStreet
-    {&oml::framework::Process::Create<BsMenuMapModelHome>, &oml::framework::Process::Destroy}, // BsMenuMapModelHome
-    {&oml::framework::Process::Create<BsMenuItem>, &oml::framework::Process::Destroy}, // BsMenuItem
-    {&oml::framework::Process::Create<BsMenuBook>, &oml::framework::Process::Destroy}, // BsMenuBook
-    {&oml::framework::Process::Create<BsMenuMyDesign>, &oml::framework::Process::Destroy}, // BsMenuMyDesign
-    {&oml::framework::Process::Create<BsMenuMyDesignSelect>, &oml::framework::Process::Destroy}, // BsMenuMyDesignSelect
-    {&oml::framework::Process::Create<BsMenuMyDesignKeep>, &oml::framework::Process::Destroy}, // BsMenuMyDesignKeep
-    {&oml::framework::Process::Create<BsMenuPassport>, &oml::framework::Process::Destroy}, // BsMenuPassport
-    {&oml::framework::Process::Create<BsMenuPassportForFriend>, &oml::framework::Process::Destroy}, // BsMenuPassportForFriend
-    {&oml::framework::Process::Create<BsMenuPassportForGhost>, &oml::framework::Process::Destroy}, // BsMenuPassportForGhost
-    {&oml::framework::Process::Create<BsMenuPassportForPhoto>, &oml::framework::Process::Destroy}, // BsMenuPassportForPhoto
-    {&oml::framework::Process::Create<BsTimeBelWindow>, &oml::framework::Process::Destroy}, // BsTimeBelWindow
-    {&oml::framework::Process::Create<BsMenuItemChange>, &oml::framework::Process::Destroy}, // BsMenuItemChange
-    {&oml::framework::Process::Create<BsMenuItemSelect>, &oml::framework::Process::Destroy}, // BsMenuItemSelect
-    {&oml::framework::Process::Create<BsMenuItemMannequin>, &oml::framework::Process::Destroy}, // BsMenuItemMannequin
-    {&oml::framework::Process::Create<BsMenuSetupTime>, &oml::framework::Process::Destroy}, // BsMenuSetupTime
-    {&oml::framework::Process::Create<BsMenuAtm>, &oml::framework::Process::Destroy}, // BsMenuAtm
-    {&oml::framework::Process::Create<BsMenuNumberInput>, &oml::framework::Process::Destroy}, // BsMenuNumberInput
-    {&oml::framework::Process::Create<BsMenuChest>, &oml::framework::Process::Destroy}, // BsMenuChest
-    {&oml::framework::Process::Create<BsMenuCoolbox>, &oml::framework::Process::Destroy}, // BsMenuCoolbox
-    {&oml::framework::Process::Create<BsMenuRentalHaniwa>, &oml::framework::Process::Destroy}, // BsMenuRentalHaniwa
-    {&oml::framework::Process::Create<BsMenuSendMailLand>, &oml::framework::Process::Destroy}, // BsMenuSendMailLand
-    {&oml::framework::Process::Create<BsMenuSendMailMe>, &oml::framework::Process::Destroy}, // BsMenuSendMailMe
-    {&oml::framework::Process::Create<BsMenuMailbox>, &oml::framework::Process::Destroy}, // BsMenuMailbox
-    {&oml::framework::Process::Create<BsMenuMailSelect>, &oml::framework::Process::Destroy}, // BsMenuMailSelect
-    {&oml::framework::Process::Create<BsMenuLetter>, &oml::framework::Process::Destroy}, // BsMenuLetter
-    {&oml::framework::Process::Create<BsMenuLetterEditer>, &oml::framework::Process::Destroy}, // BsMenuLetterEditer
-    {&oml::framework::Process::Create<BsMenuLetterStock>, &oml::framework::Process::Destroy}, // BsMenuLetterStock
-    {&oml::framework::Process::Create<BsMenuLetterMgr>, &oml::framework::Process::Destroy}, // BsMenuLetterMgr
-    {&oml::framework::Process::Create<BsMenuBbsEditer>, &oml::framework::Process::Destroy}, // BsMenuBbsEditer
-    {&oml::framework::Process::Create<BsMenuBbsMgr>, &oml::framework::Process::Destroy}, // BsMenuBbsMgr
-    {&oml::framework::Process::Create<BsMenuBulletinBoard>, &oml::framework::Process::Destroy}, // BsMenuBulletinBoard
-    {&oml::framework::Process::Create<BsSkb>, &oml::framework::Process::Destroy}, // BsSkb
-    {&oml::framework::Process::Create<BsMenuChat>, &oml::framework::Process::Destroy}, // BsMenuChat
-    {&oml::framework::Process::Create<BsBalloonChat>, &oml::framework::Process::Destroy}, // BsBalloonChat
-    {&oml::framework::Process::Create<BsTelop>, &oml::framework::Process::Destroy}, // BsTelop
-    {&oml::framework::Process::Create<BsMenuAudioPlayerMgr>, &oml::framework::Process::Destroy}, // BsMenuAudioPlayerMgr
-    {&oml::framework::Process::Create<BsMenuAudioPlayer>, &oml::framework::Process::Destroy}, // BsMenuAudioPlayer
-    {&oml::framework::Process::Create<BsMenuBestFriendRegister>, &oml::framework::Process::Destroy}, // BsMenuBestFriendRegister
-    {&oml::framework::Process::Create<BsMenuSantaBagView>, &oml::framework::Process::Destroy}, // BsMenuSantaBagView
-    {&oml::framework::Process::Create<BsMenuSantaBagSelect>, &oml::framework::Process::Destroy}, // BsMenuSantaBagSelect
-    {&oml::framework::Process::Create<BsMenuBingoCard>, &oml::framework::Process::Destroy}, // BsMenuBingoCard
-    {&oml::framework::Process::Create<BsMenuExplainPlate>, &oml::framework::Process::Destroy}, // BsMenuExplainPlate
-    {&oml::framework::Process::Create<BsMenuInputComment>, &oml::framework::Process::Destroy}, // BsMenuInputComment
-    {&oml::framework::Process::Create<BsMenuBorrowThingList>, &oml::framework::Process::Destroy}, // BsMenuBorrowThingList
-    {&oml::framework::Process::Create<BsMenuSignList>, &oml::framework::Process::Destroy}, // BsMenuSignList
-    {&oml::framework::Process::Create<BsMenuCredit>, &oml::framework::Process::Destroy}, // BsMenuCredit
-    {&oml::framework::Process::Create<BsMenuWhatTreeIsThisTree>, &oml::framework::Process::Destroy}, // BsMenuWhatTreeIsThisTree
-    {&oml::framework::Process::Create<BsMenuBestFriendListMgr>, &oml::framework::Process::Destroy}, // BsMenuBestFriendListMgr
-    {&oml::framework::Process::Create<BsMenuBestFriendList>, &oml::framework::Process::Destroy}, // BsMenuBestFriendList
-    {&oml::framework::Process::Create<BsMenuFriendChat>, &oml::framework::Process::Destroy}, // BsMenuFriendChat
-    {&oml::framework::Process::Create<BsMenuFriendChatLog>, &oml::framework::Process::Destroy}, // BsMenuFriendChatLog
-    {&oml::framework::Process::Create<BsMenuRoomLightSwitch>, &oml::framework::Process::Destroy}, // BsMenuRoomLightSwitch
-    {&oml::framework::Process::Create<BsTripList>, &oml::framework::Process::Destroy}, // BsTripList
-    {&oml::framework::Process::Create<BsMenuMiiSelect>, &oml::framework::Process::Destroy}, // BsMenuMiiSelect
-    {&oml::framework::Process::Create<BsMenuMelody>, &oml::framework::Process::Destroy}, // BsMenuMelody
-    {&oml::framework::Process::Create<BsMenuEdit>, &oml::framework::Process::Destroy}, // BsMenuEdit
-    {&oml::framework::Process::Create<BsMenuQRReader>, &oml::framework::Process::Destroy}, // BsMenuQRReader
-    {&oml::framework::Process::Create<BsMenuCatalog>, &oml::framework::Process::Destroy}, // BsMenuCatalog
-    {&oml::framework::Process::Create<BsMenuReaction>, &oml::framework::Process::Destroy}, // BsMenuReaction
-    {&oml::framework::Process::Create<BsMenuTourSelect>, &oml::framework::Process::Destroy}, // BsMenuTourSelect
-    {&oml::framework::Process::Create<BsMenuAreaSelect>, &oml::framework::Process::Destroy}, // BsMenuAreaSelect
-    {&oml::framework::Process::Create<BsMenuAreaResult>, &oml::framework::Process::Destroy}, // BsMenuAreaResult
-    {&oml::framework::Process::Create<BsMenuQREncoder>, &oml::framework::Process::Destroy}, // BsMenuQREncoder
-    {&oml::framework::Process::Create<BsMenuModelHomeBoard>, &oml::framework::Process::Destroy}, // BsMenuModelHomeBoard
-    {&oml::framework::Process::Create<BsMenuMyDesignDreamPresent>, &oml::framework::Process::Destroy}, // BsMenuMyDesignDreamPresent
-    {&oml::framework::Process::Create<BsMenuBg>, &oml::framework::Process::Destroy}, // BsMenuBg
-    {&oml::framework::Process::Create<BsMenuRoomMgr>, &oml::framework::Process::Destroy}, // BsMenuRoomMgr
-    {&oml::framework::Process::Create<BsMenuNfcReader>, &oml::framework::Process::Destroy}, // BsMenuNfcReader
-    {&oml::framework::Process::Create<BsCommonDialog>, &oml::framework::Process::Destroy}, // BsCommonDialog
-    {&oml::framework::Process::Create<BsMenuCamper>, &oml::framework::Process::Destroy}, // BsMenuCamper
-    {&oml::framework::Process::Create<BsMenuInteriorEditor>, &oml::framework::Process::Destroy}, // BsMenuInteriorEditor
-    {&oml::framework::Process::Create<BsMenuRandomHeadsUp>, &oml::framework::Process::Destroy}, // BsMenuRandomHeadsUp
-    {&oml::framework::Process::Create<BsMenuTicketExchange>, &oml::framework::Process::Destroy}, // BsMenuTicketExchange
-    {&oml::framework::Process::Create<BsMenuAmiiboPhoto>, &oml::framework::Process::Destroy}, // BsMenuAmiiboPhoto
-    {&oml::framework::Process::Create<BsMenuAppraiser>, &oml::framework::Process::Destroy}, // BsMenuAppraiser
-    {&oml::framework::Process::Create<BsPartsSaveMgr<svholder::MyDesign> >, &oml::framework::Process::Destroy}, // BsMyDesignSaveMgr
-    {&oml::framework::Process::Create<BsPartsSaveMgr<svholder::Mail> >, &oml::framework::Process::Destroy}, // BsMailSaveMgr
-    {&oml::framework::Process::Create<BsPartsSaveMgr<SvBestFriendList> >, &oml::framework::Process::Destroy}, // BsBestFriendSaveMgr
-    {&oml::framework::Process::Create<BsSvDemo>, &oml::framework::Process::Destroy}, // BsSvDemo
-    {&oml::framework::Process::Create<BsHandItem>, &oml::framework::Process::Destroy}, // BsHandItem
-    {&oml::framework::Process::Create<fgobj::Proc>, &oml::framework::Process::Destroy}, // BsFgProc
-    {&oml::framework::Process::Create<AcObjUnitCursor>, &oml::framework::Process::Destroy}, // AcObjUnitCursor
-    {&oml::framework::Process::Create<BsGrRenderer>, &oml::framework::Process::Destroy}, // BsGrRenderer
-    {&oml::framework::Process::Create<BsReturnSaveMgr>, &oml::framework::Process::Destroy}, // BsReturnSaveMgr
-    {&oml::framework::Process::Create<demo::Proc>, &oml::framework::Process::Destroy}, // BsDemoProc
-    {&oml::framework::Process::Create<BsDemoCancelMgr>, &oml::framework::Process::Destroy}, // BsDemoCancelMgr
-    {&oml::framework::Process::Create<BsIncludeSave>, &oml::framework::Process::Destroy}, // BsIncludeSave
-    {&oml::framework::Process::Create<BsUpdateSelect>, &oml::framework::Process::Destroy}, // BsUpdateSelect
-    {&oml::framework::Process::Create<BsTakumiFlowLoader>, &oml::framework::Process::Destroy}, // BsTakumiFlowLoader
-    {&oml::framework::Process::Create<BsSeadParticleMgr>, &oml::framework::Process::Destroy}, // BsSeadParticleMgr
-    {&oml::framework::Process::Create<BsSeadParticleDrawDefault>, &oml::framework::Process::Destroy}, // BsSeadParticleDrawDefault
-    {&oml::framework::Process::Create<BsSeadParticleDrawFootmark>, &oml::framework::Process::Destroy}, // BsSeadParticleDrawFootmark
-    {&oml::framework::Process::Create<BsSeadParticleDrawFireworks>, &oml::framework::Process::Destroy}, // BsSeadParticleDrawFireworks
-    {&oml::framework::Process::Create<BsSeadParticleDrawMinigame>, &oml::framework::Process::Destroy}, // BsSeadParticleDrawMinigame
-    {&oml::framework::Process::Create<BsSeadParticleDraw2D>, &oml::framework::Process::Destroy}, // BsSeadParticleDraw2D
-    {&oml::framework::Process::Create<BsModelEffectMgr>, &oml::framework::Process::Destroy}, // BsModelEffectMgr
+    {&oml::framework::Process::Create<BsRoot>, &oml::framework::Process::Destroy}, // 0x007F2F3C (instance)
+    {&oml::framework::Process::Create<ScStage>, &oml::framework::Process::Destroy}, // 0x007F31BC (instance)
+    {&oml::framework::Process::Create<ScStageMiniGame0>, &oml::framework::Process::Destroy}, // 0x007F03F0 (instance)
+    {&oml::framework::Process::Create<ScStageMiniGame1>, &oml::framework::Process::Destroy}, // 0x007F042C (instance)
+    {&oml::framework::Process::Create<minigame0::BsMiniGame0Bg>, &oml::framework::Process::Destroy}, // 0x007F4B94 (instance)
+    {&oml::framework::Process::Create<BsMiniGame0Mgr>, &oml::framework::Process::Destroy}, // 0x007EECCC (instance)
+    {&oml::framework::Process::Create<escape::BsEscPauseManager>, &oml::framework::Process::Destroy}, // 0x007F3F08 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeTitleMgr>, &oml::framework::Process::Destroy}, // 0x007F3EE4 (instance)
+    {&oml::framework::Process::Create<esctitle::BsEscapeTitleModel>, &oml::framework::Process::Destroy}, // 0x007F4918 (instance)
+    {&oml::framework::Process::Create<esctitle::BsEscapeTitleModelBoat>, &oml::framework::Process::Destroy}, // 0x007F494C (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeGameMgr>, &oml::framework::Process::Destroy}, // 0x007F3E2C (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeRouletteTotalManager>, &oml::framework::Process::Destroy}, // 0x007F4884 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeBgmManager>, &oml::framework::Process::Destroy}, // 0x007F40A0 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeBulletManager>, &oml::framework::Process::Destroy}, // 0x007F436C (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeNetManager>, &oml::framework::Process::Destroy}, // 0x007F4130 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeFishingManager>, &oml::framework::Process::Destroy}, // 0x007F4524 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeScoreManager>, &oml::framework::Process::Destroy}, // 0x007F434C (instance)
+    {&oml::framework::Process::Create<escape::BsPosMoverAsist>, &oml::framework::Process::Destroy}, // 0x007F3E90 (instance)
+    {&oml::framework::Process::Create<escape::BsPlayerManager>, &oml::framework::Process::Destroy}, // 0x007F3E6C (instance)
+    {&oml::framework::Process::Create<escape::BsPlayerBase>, &oml::framework::Process::Destroy}, // 0x007F3D44 (instance)
+    {&oml::framework::Process::Create<esc::AcNpcEscape>, &oml::framework::Process::Destroy}, // 0x007F3BAC (instance)
+    {&oml::framework::Process::Create<escape::BsBoatModel>, &oml::framework::Process::Destroy}, // 0x007F3C98 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeModelBoatShadow>, &oml::framework::Process::Destroy}, // 0x007F45E0 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeModelPriorityPlayer>, &oml::framework::Process::Destroy}, // 0x007F4850 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeModelPickup>, &oml::framework::Process::Destroy}, // 0x007F4210 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeModelPickupKeyItem>, &oml::framework::Process::Destroy}, // 0x007F4794 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeModelPickupFlyingItem>, &oml::framework::Process::Destroy}, // 0x007F48A4 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeMap>, &oml::framework::Process::Destroy}, // 0x007F3CBC (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeStage>, &oml::framework::Process::Destroy}, // 0x007F3D68 (instance)
+    {&oml::framework::Process::Create<escape::BsCharaHexSelector>, &oml::framework::Process::Destroy}, // 0x007F405C (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeModelCursor>, &oml::framework::Process::Destroy}, // 0x007F41DC (instance)
+    {&oml::framework::Process::Create<escape::BsEnemyModel>, &oml::framework::Process::Destroy}, // 0x007F3D00 (instance)
+    {&oml::framework::Process::Create<escape::BsBeeEffTask>, &oml::framework::Process::Destroy}, // 0x007F3CE0 (instance)
+    {&oml::framework::Process::Create<escape::BsPitfallModel>, &oml::framework::Process::Destroy}, // 0x007F3DEC (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeModelEvent>, &oml::framework::Process::Destroy}, // 0x007F40F4 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeModelPickupEvent>, &oml::framework::Process::Destroy}, // 0x007F46B8 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeStageFishEvent>, &oml::framework::Process::Destroy}, // 0x007F4544 (instance)
+    {&oml::framework::Process::Create<escape::BsCameraManager>, &oml::framework::Process::Destroy}, // 0x007F3E0C (instance)
+    {&oml::framework::Process::Create<escape::BsEscLayoutManager>, &oml::framework::Process::Destroy}, // 0x007F407C (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventManager>, &oml::framework::Process::Destroy}, // 0x007F42C4 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeWindowWorldManager>, &oml::framework::Process::Destroy}, // 0x007F47DC (instance)
+    {&oml::framework::Process::Create<escape::BsFreeHexSelector>, &oml::framework::Process::Destroy}, // 0x007F403C (instance)
+    {&oml::framework::Process::Create<escape::BsFreeHexCursor>, &oml::framework::Process::Destroy}, // 0x007F3E4C (instance)
+    {&oml::framework::Process::Create<escape::BsEventWorld>, &oml::framework::Process::Destroy}, // 0x007F3D20 (instance)
+    {&oml::framework::Process::Create<escape::BsActionChainManeger>, &oml::framework::Process::Destroy}, // 0x007F4250 (instance)
+    {&oml::framework::Process::Create<escape::BsBuildRaftModel>, &oml::framework::Process::Destroy}, // 0x007F3EB0 (instance)
+    {&oml::framework::Process::Create<escape::BsCombineScene>, &oml::framework::Process::Destroy}, // 0x007F3DAC (instance)
+    {&oml::framework::Process::Create<escape::BsGamepadMenu>, &oml::framework::Process::Destroy}, // 0x007F3D8C (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventCheck>, &oml::framework::Process::Destroy}, // 0x007F40C0 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventBeforeMove>, &oml::framework::Process::Destroy}, // 0x007F4578 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventSelectMoveDir>, &oml::framework::Process::Destroy}, // 0x007F4774 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventMove>, &oml::framework::Process::Destroy}, // 0x007F3F60 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventMoveWait>, &oml::framework::Process::Destroy}, // 0x007F4448 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventTurnStart>, &oml::framework::Process::Destroy}, // 0x007F44F0 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventTurnEnd>, &oml::framework::Process::Destroy}, // 0x007F4318 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventEncountEnemy>, &oml::framework::Process::Destroy}, // 0x007F470C (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventBattleStart>, &oml::framework::Process::Destroy}, // 0x007F461C (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventBattle>, &oml::framework::Process::Destroy}, // 0x007F4154 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventBattleEnd>, &oml::framework::Process::Destroy}, // 0x007F4468 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventDayStart>, &oml::framework::Process::Destroy}, // 0x007F43C0 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventDayEnd>, &oml::framework::Process::Destroy}, // 0x007F4188 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventMakeTool>, &oml::framework::Process::Destroy}, // 0x007F4414 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventCombineTime>, &oml::framework::Process::Destroy}, // 0x007F4650 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventGetItem>, &oml::framework::Process::Destroy}, // 0x007F42A4 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventGameOver>, &oml::framework::Process::Destroy}, // 0x007F43E0 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventGameClear>, &oml::framework::Process::Destroy}, // 0x007F44BC (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventDispConditions>, &oml::framework::Process::Destroy}, // 0x007F47FC (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventWait>, &oml::framework::Process::Destroy}, // 0x007F3FE8 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventFishing>, &oml::framework::Process::Destroy}, // 0x007F4270 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventTrap>, &oml::framework::Process::Destroy}, // 0x007F3FC8 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventCampMenu>, &oml::framework::Process::Destroy}, // 0x007F438C (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventUseMedecine2>, &oml::framework::Process::Destroy}, // 0x007F4740 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventRest>, &oml::framework::Process::Destroy}, // 0x007F3F94 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventCure>, &oml::framework::Process::Destroy}, // 0x007F3F2C (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventOpening>, &oml::framework::Process::Destroy}, // 0x007F42E4 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventSettingTrap>, &oml::framework::Process::Destroy}, // 0x007F4684 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventMoveDrawAttack>, &oml::framework::Process::Destroy}, // 0x007F4830 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventFishShadow>, &oml::framework::Process::Destroy}, // 0x007F45AC (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventForceMove>, &oml::framework::Process::Destroy}, // 0x007F4488 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeBullet>, &oml::framework::Process::Destroy}, // 0x007F3DCC (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeStageFish>, &oml::framework::Process::Destroy}, // 0x007F401C (instance)
+    {&oml::framework::Process::Create<esc::BsEscUkiModel>, &oml::framework::Process::Destroy}, // 0x007F3BD0 (instance)
+    {&oml::framework::Process::Create<esc::BsEscUkiFishShadowModel>, &oml::framework::Process::Destroy}, // 0x007F3BF0 (instance)
+    {&oml::framework::Process::Create<escape::BsEscapeEventWindow>, &oml::framework::Process::Destroy}, // 0x007F41BC (instance)
+    {&oml::framework::Process::Create<BsMiniGame1Mgr>, &oml::framework::Process::Destroy}, // 0x007EECF0 (instance)
+    {&oml::framework::Process::Create<BsAudioLoadSignal>, &oml::framework::Process::Destroy}, // 0x007F0888 (instance)
+    {&oml::framework::Process::Create<BsWaveMgr>, &oml::framework::Process::Destroy}, // 0x007F3B8C (instance)
+    {&oml::framework::Process::Create<BsOutdoorViewMgr>, &oml::framework::Process::Destroy}, // 0x007F03A8 (instance)
+    {&oml::framework::Process::Create<BsBuoyMgr>, &oml::framework::Process::Destroy}, // 0x007F37B4 (instance)
+    {&oml::framework::Process::Create<BsIndoorViewMgr>, &oml::framework::Process::Destroy}, // 0x007EF5E8 (instance)
+    {&oml::framework::Process::Create<BsTourFieldResMgr>, &oml::framework::Process::Destroy}, // 0x007F0C88 (instance)
+    {&oml::framework::Process::Create<BsIndoorPlateMgr>, &oml::framework::Process::Destroy}, // 0x007F0138 (instance)
+    {&oml::framework::Process::Create<BsArtPlateMgr>, &oml::framework::Process::Destroy}, // 0x007EDFA0 (instance)
+    {&oml::framework::Process::Create<BsFossilPlateMgr>, &oml::framework::Process::Destroy}, // 0x007F0118 (instance)
+    {&oml::framework::Process::Create<AcArtPlate>, &oml::framework::Process::Destroy}, // 0x007EBC40 (instance)
+    {&oml::framework::Process::Create<AcFossilSinglePlate>, &oml::framework::Process::Destroy}, // 0x007F14A8 (instance)
+    {&oml::framework::Process::Create<AcFossilPartsPlate>, &oml::framework::Process::Destroy}, // 0x007F0CAC (instance)
+    {&oml::framework::Process::Create<BsFortuneViewMgr>, &oml::framework::Process::Destroy}, // 0x007F00F4 (instance)
+    {&oml::framework::Process::Create<BsClub444ViewMgr>, &oml::framework::Process::Destroy}, // 0x007F00D4 (instance)
+    {&oml::framework::Process::Create<BsFish0AquariumMgr>, &oml::framework::Process::Destroy}, // 0x007F0F60 (instance)
+    {&oml::framework::Process::Create<BsAquariumMgr>, &oml::framework::Process::Destroy}, // 0x007EDF80 (instance)
+    {&oml::framework::Process::Create<BsCharRoomViewMgr>, &oml::framework::Process::Destroy}, // 0x007F08C8 (instance)
+    {&oml::framework::Process::Create<BsTourMgr>, &oml::framework::Process::Destroy}, // 0x007F3B6C (instance)
+    {&oml::framework::Process::Create<BsBgSeMgr>, &oml::framework::Process::Destroy}, // 0x007F3794 (instance)
+    {&oml::framework::Process::Create<BsEventMgr>, &oml::framework::Process::Destroy}, // 0x007EC158 (instance)
+    {&oml::framework::Process::Create<AcPlayer>, &oml::framework::Process::Destroy}, // 0x007F33E0 (instance)
+    {&oml::framework::Process::Create<BsPlayerMgr>, &oml::framework::Process::Destroy}, // 0x007EC7D4 (instance)
+    {&oml::framework::Process::Create<BsIndoorDoorSE>, &oml::framework::Process::Destroy}, // 0x007EE96C (instance)
+    {&oml::framework::Process::Create<BsStrcMgr>, &oml::framework::Process::Destroy}, // 0x007F3B48 (instance)
+    {&oml::framework::Process::Create<AcStrcPlayerHouse>, &oml::framework::Process::Destroy}, // 0x007F0840 (instance)
+    {&oml::framework::Process::Create<AcStrcPost>, &oml::framework::Process::Destroy}, // 0x007EC134 (instance)
+    {&oml::framework::Process::Create<AcStrcNpcHouse>, &oml::framework::Process::Destroy}, // 0x007EE818 (instance)
+    {&oml::framework::Process::Create<AcSimpleTalk<NpcHousePlateTalkRecept> >, &oml::framework::Process::Destroy}, // 0x007ED1BC (instance) AcStrcNpcHousePlate
+    {&oml::framework::Process::Create<AcSimpleTalk<NpcWanderTalkRecept> >, &oml::framework::Process::Destroy}, // 0x007ED08C (instance) AcStrcWanderTime
+    {&oml::framework::Process::Create<AcStrcFacility>, &oml::framework::Process::Destroy}, // 0x007EE7D4 (instance)
+    {&oml::framework::Process::Create<AcStrcOffice>, &oml::framework::Process::Destroy}, // 0x007ED294 (instance)
+    {&oml::framework::Process::Create<AcStrcTrain>, &oml::framework::Process::Destroy}, // 0x007EC6F4 (instance)
+    {&oml::framework::Process::Create<AcStrcBbs>, &oml::framework::Process::Destroy}, // 0x007F3774 (instance)
+    {&oml::framework::Process::Create<AcStrcBbsBird>, &oml::framework::Process::Destroy}, // 0x007EDF3C (instance)
+    {&oml::framework::Process::Create<AcStrcReset>, &oml::framework::Process::Destroy}, // 0x007EC6D4 (instance)
+    {&oml::framework::Process::Create<AcStrcSymboltree>, &oml::framework::Process::Destroy}, // 0x007F0040 (instance)
+    {&oml::framework::Process::Create<AcStrcTableHarvest>, &oml::framework::Process::Destroy}, // 0x007F0F40 (instance)
+    {&oml::framework::Process::Create<AcStrcCarnivalStage>, &oml::framework::Process::Destroy}, // 0x007F1728 (instance)
+    {&oml::framework::Process::Create<AcStrcDemoPier>, &oml::framework::Process::Destroy}, // 0x007EE7B4 (instance)
+    {&oml::framework::Process::Create<AcStrcPier>, &oml::framework::Process::Destroy}, // 0x007EC114 (instance)
+    {&oml::framework::Process::Create<AcStrcCountDownBBS>, &oml::framework::Process::Destroy}, // 0x007F0EC0 (instance)
+    {&oml::framework::Process::Create<AcStrcCoolerBox>, &oml::framework::Process::Destroy}, // 0x007EF510 (instance)
+    {&oml::framework::Process::Create<AcStrcBoat>, &oml::framework::Process::Destroy}, // 0x007EC0F0 (instance)
+    {&oml::framework::Process::Create<AcStrcFieldObj>, &oml::framework::Process::Destroy}, // 0x007EE7F8 (instance)
+    {&oml::framework::Process::Create<AcStrcDowntownAtt>, &oml::framework::Process::Destroy}, // 0x007F07F8 (instance)
+    {&oml::framework::Process::Create<AcStrcDowntownObj>, &oml::framework::Process::Destroy}, // 0x007F081C (instance)
+    {&oml::framework::Process::Create<AcStrcPhotoBox>, &oml::framework::Process::Destroy}, // 0x007EE83C (instance)
+    {&oml::framework::Process::Create<AcSimpleTalk<PhotoBoxRecept> >, &oml::framework::Process::Destroy}, // 0x007ECF18 (instance) AcStrcPhotoBoxMsg
+    {&oml::framework::Process::Create<AcStrcDowntownLamp>, &oml::framework::Process::Destroy}, // 0x007F0EE0 (instance)
+    {&oml::framework::Process::Create<AcStrcDowntownBench>, &oml::framework::Process::Destroy}, // 0x007F1748 (instance)
+    {&oml::framework::Process::Create<AcSimpleTalk<MuseumListRecept> >, &oml::framework::Process::Destroy}, // 0x007ECFB8 (instance) AcStrcMuseumListMsg
+    {&oml::framework::Process::Create<AcSimpleTalk<ServeTimeRecept> >, &oml::framework::Process::Destroy}, // 0x007ECF64 (instance) AcStrcServeTime
+    {&oml::framework::Process::Create<AcStrcModelHouse>, &oml::framework::Process::Destroy}, // 0x007F001C (instance)
+    {&oml::framework::Process::Create<AcStrcModelHousePlate>, &oml::framework::Process::Destroy}, // 0x007F21A4 (instance)
+    {&oml::framework::Process::Create<AcStrcRecycleShop>, &oml::framework::Process::Destroy}, // 0x007F0864 (instance)
+    {&oml::framework::Process::Create<AcSimpleTalk<RecycleSignTalkRecept> >, &oml::framework::Process::Destroy}, // 0x007ED124 (instance) AcStrcRecycleShopSign
+    {&oml::framework::Process::Create<AcStrcBridge>, &oml::framework::Process::Destroy}, // 0x007ED254 (instance)
+    {&oml::framework::Process::Create<AcStrcLightHouse>, &oml::framework::Process::Destroy}, // 0x007EFFFC (instance)
+    {&oml::framework::Process::Create<AcStrcTrashBox>, &oml::framework::Process::Destroy}, // 0x007EE860 (instance)
+    {&oml::framework::Process::Create<AcStrcMyDesignSign>, &oml::framework::Process::Destroy}, // 0x007F0F00 (instance)
+    {&oml::framework::Process::Create<AcSimpleTalk<SignRecept> >, &oml::framework::Process::Destroy}, // 0x007ECE1C (instance) AcStrcSignFlow
+    {&oml::framework::Process::Create<AcStrcGeyser>, &oml::framework::Process::Destroy}, // 0x007ED274 (instance)
+    {&oml::framework::Process::Create<AcStrcScreen>, &oml::framework::Process::Destroy}, // 0x007ED2B8 (instance)
+    {&oml::framework::Process::Create<AcSimpleTalk<ScreenRecept> >, &oml::framework::Process::Destroy}, // 0x007ECEC0 (instance) AcStrcScreenFlow
+    {&oml::framework::Process::Create<AcStrcDonationBox>, &oml::framework::Process::Destroy}, // 0x007F07D8 (instance)
+    {&oml::framework::Process::Create<AcSimpleTalk<DonationBoxTalkRecept> >, &oml::framework::Process::Destroy}, // 0x007ED0D8 (instance) AcDonationBoxMsg
+    {&oml::framework::Process::Create<AcStrcIslandHut>, &oml::framework::Process::Destroy}, // 0x007EF534 (instance)
+    {&oml::framework::Process::Create<AcSimpleTalk<IslandHutPlateTalkRecept> >, &oml::framework::Process::Destroy}, // 0x007ED208 (instance) AcStrcIslandHutPlate
+    {&oml::framework::Process::Create<AcStrcRentalHaniwa>, &oml::framework::Process::Destroy}, // 0x007F0F20 (instance)
+    {&oml::framework::Process::Create<AcSimpleTalk<RentalHaniwaTalkRecept> >, &oml::framework::Process::Destroy}, // 0x007ED170 (instance) AcStrcRentalHaniwaMsg
+    {&oml::framework::Process::Create<AcSimpleTalk<BoardRecept> >, &oml::framework::Process::Destroy}, // 0x007ECE74 (instance) AcStrcBoard
+    {&oml::framework::Process::Create<AcStrcCrossing>, &oml::framework::Process::Destroy}, // 0x007EE790 (instance)
+    {&oml::framework::Process::Create<AcStrcCampingCar>, &oml::framework::Process::Destroy}, // 0x007EFFDC (instance)
+    {&oml::framework::Process::Create<AcHomeTicketMachine>, &oml::framework::Process::Destroy}, // 0x007F1570 (instance)
+    {&oml::framework::Process::Create<BsMyDesignEditModel>, &oml::framework::Process::Destroy}, // 0x007F1948 (instance)
+    {&oml::framework::Process::Create<BsStrcCatalog>, &oml::framework::Process::Destroy}, // 0x007EE148 (instance)
+    {&oml::framework::Process::Create<BsFlag>, &oml::framework::Process::Destroy}, // 0x007F2F18 (instance)
+    {&oml::framework::Process::Create<BsBuoyString>, &oml::framework::Process::Destroy}, // 0x007ED2D8 (instance)
+    {&oml::framework::Process::Create<BsObjControl>, &oml::framework::Process::Destroy}, // 0x007EDA38 (instance)
+    {&oml::framework::Process::Create<AcVersatilePlate>, &oml::framework::Process::Destroy}, // 0x007F0064 (instance)
+    {&oml::framework::Process::Create<AcVersatileFlow>, &oml::framework::Process::Destroy}, // 0x007EF558 (instance)
+    {&oml::framework::Process::Create<AcRobjTrain>, &oml::framework::Process::Destroy}, // 0x007EC6B4 (instance)
+    {&oml::framework::Process::Create<AcRobjCoolerBox>, &oml::framework::Process::Destroy}, // 0x007EF4AC (instance)
+    {&oml::framework::Process::Create<AcSimpleTalk<BrochureTalkRecept> >, &oml::framework::Process::Destroy}, // 0x007ED040 (instance) AcBrochureMsg
+    {&oml::framework::Process::Create<AcBrochure>, &oml::framework::Process::Destroy}, // 0x007EBC90 (instance)
+    {&oml::framework::Process::Create<AcRobjHaniwa>, &oml::framework::Process::Destroy}, // 0x007ECDDC (instance)
+    {&oml::framework::Process::Create<AcRobjPinLight>, &oml::framework::Process::Destroy}, // 0x007EE770 (instance)
+    {&oml::framework::Process::Create<AcRobjProjector>, &oml::framework::Process::Destroy}, // 0x007EF4F0 (instance)
+    {&oml::framework::Process::Create<AcRobjRailway>, &oml::framework::Process::Destroy}, // 0x007EDED8 (instance)
+    {&oml::framework::Process::Create<AcRobjGate>, &oml::framework::Process::Destroy}, // 0x007EC0AC (instance)
+    {&oml::framework::Process::Create<AcRobjSewingMachine>, &oml::framework::Process::Destroy}, // 0x007F1708 (instance)
+    {&oml::framework::Process::Create<AcRobjHighTech>, &oml::framework::Process::Destroy}, // 0x007EE750 (instance)
+    {&oml::framework::Process::Create<AcRobjSpeaker>, &oml::framework::Process::Destroy}, // 0x007EDF1C (instance)
+    {&oml::framework::Process::Create<AcSimpleTalk<PosterTalkRecept> >, &oml::framework::Process::Destroy}, // 0x007ED004 (instance) AcPosterFlowMsg
+    {&oml::framework::Process::Create<AcRobjPoster>, &oml::framework::Process::Destroy}, // 0x007ECDFC (instance)
+    {&oml::framework::Process::Create<AcRobjCatalogMachine>, &oml::framework::Process::Destroy}, // 0x007F1B80 (instance)
+    {&oml::framework::Process::Create<AcRobjPermaMachine>, &oml::framework::Process::Destroy}, // 0x007F0E58 (instance)
+    {&oml::framework::Process::Create<AcRobjResetChair>, &oml::framework::Process::Destroy}, // 0x007EFFB8 (instance)
+    {&oml::framework::Process::Create<AcRobjResetTV>, &oml::framework::Process::Destroy}, // 0x007EDEFC (instance)
+    {&oml::framework::Process::Create<AcRobjResetMachine>, &oml::framework::Process::Destroy}, // 0x007F0EA0 (instance)
+    {&oml::framework::Process::Create<AcRobjLiveChair>, &oml::framework::Process::Destroy}, // 0x007EF4D0 (instance)
+    {&oml::framework::Process::Create<AcRobjPlayerSelect>, &oml::framework::Process::Destroy}, // 0x007F0E7C (instance)
+    {&oml::framework::Process::Create<AcFtr>, &oml::framework::Process::Destroy}, // 0x007F2EB0 (instance)
+    {&oml::framework::Process::Create<AcFtrLoop>, &oml::framework::Process::Destroy}, // 0x007F3658 (instance)
+    {&oml::framework::Process::Create<AcFtrTrigger>, &oml::framework::Process::Destroy}, // 0x007ECAC8 (instance)
+    {&oml::framework::Process::Create<AcFtrLoopTrigger>, &oml::framework::Process::Destroy}, // 0x007EFCE4 (instance)
+    {&oml::framework::Process::Create<AcFtrSwitch>, &oml::framework::Process::Destroy}, // 0x007EC4B8 (instance)
+    {&oml::framework::Process::Create<AcFtrSwitch2>, &oml::framework::Process::Destroy}, // 0x007ECA58 (instance)
+    {&oml::framework::Process::Create<AcFtrFlip>, &oml::framework::Process::Destroy}, // 0x007F3600 (instance)
+    {&oml::framework::Process::Create<AcFtr2Way>, &oml::framework::Process::Destroy}, // 0x007F35A8 (instance)
+    {&oml::framework::Process::Create<AcFtrFlipSwitch>, &oml::framework::Process::Destroy}, // 0x007EEEC8 (instance)
+    {&oml::framework::Process::Create<AcFtrFireWater>, &oml::framework::Process::Destroy}, // 0x007EE290 (instance)
+    {&oml::framework::Process::Create<AcFtrChair>, &oml::framework::Process::Destroy}, // 0x007EBD8C (instance)
+    {&oml::framework::Process::Create<AcFtrBed>, &oml::framework::Process::Destroy}, // 0x007F3368 (instance)
+    {&oml::framework::Process::Create<AcFtrChest>, &oml::framework::Process::Destroy}, // 0x007EBDE0 (instance)
+    {&oml::framework::Process::Create<AcFtrAudio>, &oml::framework::Process::Destroy}, // 0x007EBD18 (instance)
+    {&oml::framework::Process::Create<AcFtrTV>, &oml::framework::Process::Destroy}, // 0x007F2FC0 (instance)
+    {&oml::framework::Process::Create<AcFtrTVFlip>, &oml::framework::Process::Destroy}, // 0x007EC528 (instance)
+    {&oml::framework::Process::Create<AcFtrHaniwa>, &oml::framework::Process::Destroy}, // 0x007EC3A0 (instance)
+    {&oml::framework::Process::Create<AcFtrKiller>, &oml::framework::Process::Destroy}, // 0x007EC418 (instance)
+    {&oml::framework::Process::Create<AcFtrCloth>, &oml::framework::Process::Destroy}, // 0x007EBEF0 (instance)
+    {&oml::framework::Process::Create<AcFtrMyDesignObject>, &oml::framework::Process::Destroy}, // 0x007F14F8 (instance)
+    {&oml::framework::Process::Create<AcFtrInstrument>, &oml::framework::Process::Destroy}, // 0x007EEF88 (instance)
+    {&oml::framework::Process::Create<AcFtrUmbrella>, &oml::framework::Process::Destroy}, // 0x007EDC3C (instance)
+    {&oml::framework::Process::Create<AcFtrOnlyCatalog>, &oml::framework::Process::Destroy}, // 0x007EFE10 (instance)
+    {&oml::framework::Process::Create<AcFtrStand>, &oml::framework::Process::Destroy}, // 0x007EBF48 (instance)
+    {&oml::framework::Process::Create<AcFtrPigBank>, &oml::framework::Process::Destroy}, // 0x007ECA04 (instance)
+    {&oml::framework::Process::Create<AcFtrClock>, &oml::framework::Process::Destroy}, // 0x007EBE98 (instance)
+    {&oml::framework::Process::Create<AcFtrClockDigital>, &oml::framework::Process::Destroy}, // 0x007F0484 (instance)
+    {&oml::framework::Process::Create<AcFtrPushcart>, &oml::framework::Process::Destroy}, // 0x007EDB3C (instance)
+    {&oml::framework::Process::Create<AcFtrCompass>, &oml::framework::Process::Destroy}, // 0x007EC890 (instance)
+    {&oml::framework::Process::Create<AcFtrMetronome>, &oml::framework::Process::Destroy}, // 0x007EE584 (instance)
+    {&oml::framework::Process::Create<AcFtrMonitor>, &oml::framework::Process::Destroy}, // 0x007EC994 (instance)
+    {&oml::framework::Process::Create<AcFtrChirp>, &oml::framework::Process::Destroy}, // 0x007EBE40 (instance)
+    {&oml::framework::Process::Create<AcFtrTelephone>, &oml::framework::Process::Destroy}, // 0x007EE5D8 (instance)
+    {&oml::framework::Process::Create<AcFtrATM>, &oml::framework::Process::Destroy}, // 0x007F3314 (instance)
+    {&oml::framework::Process::Create<AcFtrBarley>, &oml::framework::Process::Destroy}, // 0x007EC348 (instance)
+    {&oml::framework::Process::Create<AcFtrRoller>, &oml::framework::Process::Destroy}, // 0x007EC464 (instance)
+    {&oml::framework::Process::Create<AcFtrRemakeOrgel>, &oml::framework::Process::Destroy}, // 0x007EFE70 (instance)
+    {&oml::framework::Process::Create<AcFtrTheremin>, &oml::framework::Process::Destroy}, // 0x007EDB90 (instance)
+    {&oml::framework::Process::Create<AcFtrBromide>, &oml::framework::Process::Destroy}, // 0x007EC838 (instance)
+    {&oml::framework::Process::Create<AcFtrMusicJacket>, &oml::framework::Process::Destroy}, // 0x007EFDB8 (instance)
+    {&oml::framework::Process::Create<AcFtrTrashBox>, &oml::framework::Process::Destroy}, // 0x007EDBE4 (instance)
+    {&oml::framework::Process::Create<AcFtrHouseParts>, &oml::framework::Process::Destroy}, // 0x007EEF20 (instance)
+    {&oml::framework::Process::Create<AcFtrMannequin>, &oml::framework::Process::Destroy}, // 0x007EE310 (instance)
+    {&oml::framework::Process::Create<AcFtrMiniGame3DS>, &oml::framework::Process::Destroy}, // 0x007EFD3C (instance)
+    {&oml::framework::Process::Create<AcFtrMiniGameWiiU>, &oml::framework::Process::Destroy}, // 0x007F04DC (instance)
+    {&oml::framework::Process::Create<AcFtrManualBook>, &oml::framework::Process::Destroy}, // 0x007EEFDC (instance)
+    {&oml::framework::Process::Create<AcFtrYutaroLamp>, &oml::framework::Process::Destroy}, // 0x007EF05C (instance)
+    {&oml::framework::Process::Create<AcFtrTrophy>, &oml::framework::Process::Destroy}, // 0x007EC5D8 (instance)
+    {&oml::framework::Process::Create<AcFtrGossipStone>, &oml::framework::Process::Destroy}, // 0x007EFC68 (instance)
+    {&oml::framework::Process::Create<AcObjWallHangBack>, &oml::framework::Process::Destroy}, // 0x007F07B8 (instance)
+    {&oml::framework::Process::Create<AcObjWallHangUnitCursor>, &oml::framework::Process::Destroy}, // 0x007F2658 (instance)
+    {&oml::framework::Process::Create<BsFtrMgr>, &oml::framework::Process::Destroy}, // 0x007F3444 (instance)
+    {&oml::framework::Process::Create<BsTourBalloonMgr>, &oml::framework::Process::Destroy}, // 0x007F03CC (instance)
+    {&oml::framework::Process::Create<BsVillageBalloonMgr>, &oml::framework::Process::Destroy}, // 0x007F196C (instance)
+    {&oml::framework::Process::Create<AcBalloon>, &oml::framework::Process::Destroy}, // 0x007F3548 (instance)
+    {&oml::framework::Process::Create<AcTourBalloon>, &oml::framework::Process::Destroy}, // 0x007EDF60 (instance)
+    {&oml::framework::Process::Create<BsFogMgr>, &oml::framework::Process::Destroy}, // 0x007F3424 (instance)
+    {&oml::framework::Process::Create<BsEscapeFogMgr>, &oml::framework::Process::Destroy}, // 0x007EE928 (instance)
+    {&oml::framework::Process::Create<BsLightMgr>, &oml::framework::Process::Destroy}, // 0x007EC198 (instance)
+    {&oml::framework::Process::Create<BsLightAmbient>, &oml::framework::Process::Destroy}, // 0x007EE98C (instance)
+    {&oml::framework::Process::Create<BsLightAmbientFix>, &oml::framework::Process::Destroy}, // 0x007F090C (instance)
+    {&oml::framework::Process::Create<BsLightAmbientFixDemo>, &oml::framework::Process::Destroy}, // 0x007F2218 (instance)
+    {&oml::framework::Process::Create<BsLightDiffuseInObj>, &oml::framework::Process::Destroy}, // 0x007F1768 (instance)
+    {&oml::framework::Process::Create<BsLightDiffuseInBg>, &oml::framework::Process::Destroy}, // 0x007F1034 (instance)
+    {&oml::framework::Process::Create<BsLightDiffuseOutObj>, &oml::framework::Process::Destroy}, // 0x007F1BA0 (instance)
+    {&oml::framework::Process::Create<BsLightDiffuseOutBg>, &oml::framework::Process::Destroy}, // 0x007F179C (instance)
+    {&oml::framework::Process::Create<BsLightFixDemo>, &oml::framework::Process::Destroy}, // 0x007EEA3C (instance)
+    {&oml::framework::Process::Create<BsLightFixParam>, &oml::framework::Process::Destroy}, // 0x007EF60C (instance)
+    {&oml::framework::Process::Create<BsLightSpot>, &oml::framework::Process::Destroy}, // 0x007EC734 (instance)
+    {&oml::framework::Process::Create<BsLightHemiSphereFix>, &oml::framework::Process::Destroy}, // 0x007F1BD4 (instance)
+    {&oml::framework::Process::Create<BsLightHemiSphereFixDemo>, &oml::framework::Process::Destroy}, // 0x007F28F4 (instance)
+    {&oml::framework::Process::Create<BsLightHemiSphereIn>, &oml::framework::Process::Destroy}, // 0x007F17D0 (instance)
+    {&oml::framework::Process::Create<BsLightHemiSphereOut>, &oml::framework::Process::Destroy}, // 0x007F1BFC (instance)
+    {&oml::framework::Process::Create<BsLightPointFix>, &oml::framework::Process::Destroy}, // 0x007EF634 (instance)
+    {&oml::framework::Process::Create<BsLightDiffuseCatalog>, &oml::framework::Process::Destroy}, // 0x007F2274 (instance)
+    {&oml::framework::Process::Create<BsLightAmbientCatalog>, &oml::framework::Process::Destroy}, // 0x007F21C4 (instance)
+    {&oml::framework::Process::Create<BsLightHemiSphereCatalog>, &oml::framework::Process::Destroy}, // 0x007F28CC (instance)
+    {&oml::framework::Process::Create<BsLightDiffuseClub>, &oml::framework::Process::Destroy}, // 0x007F0FD4 (instance)
+    {&oml::framework::Process::Create<BsLightAmbientClub>, &oml::framework::Process::Destroy}, // 0x007F0F80 (instance)
+    {&oml::framework::Process::Create<BsLightHemiSphereClub>, &oml::framework::Process::Destroy}, // 0x007F229C (instance)
+    {&oml::framework::Process::Create<BsLightDiffuseShowroom>, &oml::framework::Process::Destroy}, // 0x007F23FC (instance)
+    {&oml::framework::Process::Create<BsLightHemiSphereShowroom>, &oml::framework::Process::Destroy}, // 0x007F2B30 (instance)
+    {&oml::framework::Process::Create<BsLightDiffuseDarkroom>, &oml::framework::Process::Destroy}, // 0x007F23C8 (instance)
+    {&oml::framework::Process::Create<BsLightHemiSphereDarkroom>, &oml::framework::Process::Destroy}, // 0x007F2B08 (instance)
+    {&oml::framework::Process::Create<BsAmiiboCamera>, &oml::framework::Process::Destroy}, // 0x007EE880 (instance)
+    {&oml::framework::Process::Create<BsAmiiboPhotoMgr>, &oml::framework::Process::Destroy}, // 0x007F00B4 (instance)
+    {&oml::framework::Process::Create<BsMenuAmiiboShutter>, &oml::framework::Process::Destroy}, // 0x007F17F8 (instance)
+    {&oml::framework::Process::Create<BsVrboxSky>, &oml::framework::Process::Destroy}, // 0x007EC288 (instance)
+    {&oml::framework::Process::Create<BsVrboxRainbow>, &oml::framework::Process::Destroy}, // 0x007EEDE4 (instance)
+    {&oml::framework::Process::Create<BsVrboxAurora>, &oml::framework::Process::Destroy}, // 0x007EE16C (instance)
+    {&oml::framework::Process::Create<BsVrboxCumulonimbus>, &oml::framework::Process::Destroy}, // 0x007F1990 (instance)
+    {&oml::framework::Process::Create<BsVrboxCloud>, &oml::framework::Process::Destroy}, // 0x007EDA7C (instance)
+    {&oml::framework::Process::Create<BsVrboxForest>, &oml::framework::Process::Destroy}, // 0x007EE18C (instance)
+    {&oml::framework::Process::Create<BsFireworkMgr>, &oml::framework::Process::Destroy}, // 0x007EDFE4 (instance)
+    {&oml::framework::Process::Create<BsShootingStarMgr>, &oml::framework::Process::Destroy}, // 0x007F0C68 (instance)
+    {&oml::framework::Process::Create<BsThunderMgr>, &oml::framework::Process::Destroy}, // 0x007EDA5C (instance)
+    {&oml::framework::Process::Create<BsWeatherRain>, &oml::framework::Process::Destroy}, // 0x007EE1AC (instance)
+    {&oml::framework::Process::Create<BsWeatherSnow>, &oml::framework::Process::Destroy}, // 0x007EE1D0 (instance)
+    {&oml::framework::Process::Create<BsWeatherSakura>, &oml::framework::Process::Destroy}, // 0x007EFBA4 (instance)
+    {&oml::framework::Process::Create<BsWeatherPaper>, &oml::framework::Process::Destroy}, // 0x007EEE04 (instance)
+    {&oml::framework::Process::Create<BsInsectFieldMgr>, &oml::framework::Process::Destroy}, // 0x007F0158 (instance)
+    {&oml::framework::Process::Create<BsInsectMuseumMgr>, &oml::framework::Process::Destroy}, // 0x007F08EC (instance)
+    {&oml::framework::Process::Create<BsFishFieldMgr>, &oml::framework::Process::Destroy}, // 0x007EE948 (instance)
+    {&oml::framework::Process::Create<BsFishMuseumMgr>, &oml::framework::Process::Destroy}, // 0x007EF5C8 (instance)
+    {&oml::framework::Process::Create<BsSealifeMuseumMgr>, &oml::framework::Process::Destroy}, // 0x007F1450 (instance)
+    {&oml::framework::Process::Create<BsShowMgr>, &oml::framework::Process::Destroy}, // 0x007F3B28 (instance)
+    {&oml::framework::Process::Create<AcIsFdAnt>, &oml::framework::Process::Destroy}, // 0x007F36AC (instance)
+    {&oml::framework::Process::Create<AcIsFdBeetle>, &oml::framework::Process::Destroy}, // 0x007ECB20 (instance)
+    {&oml::framework::Process::Create<AcIsFdButterfly>, &oml::framework::Process::Destroy}, // 0x007EF0D4 (instance)
+    {&oml::framework::Process::Create<AcIsFdCastOffSkin>, &oml::framework::Process::Destroy}, // 0x007F05A0 (instance)
+    {&oml::framework::Process::Create<AcIsFdCicada>, &oml::framework::Process::Destroy}, // 0x007ECB40 (instance)
+    {&oml::framework::Process::Create<AcIsFdDragonfly>, &oml::framework::Process::Destroy}, // 0x007EF0F4 (instance)
+    {&oml::framework::Process::Create<AcIsFdFeather>, &oml::framework::Process::Destroy}, // 0x007EDC90 (instance)
+    {&oml::framework::Process::Create<AcIsFdFirefly>, &oml::framework::Process::Destroy}, // 0x007EDCB0 (instance)
+    {&oml::framework::Process::Create<AcIsFdFlea>, &oml::framework::Process::Destroy}, // 0x007EBFA4 (instance)
+    {&oml::framework::Process::Create<AcIsFdFlower>, &oml::framework::Process::Destroy}, // 0x007ECB60 (instance)
+    {&oml::framework::Process::Create<AcIsFdFly>, &oml::framework::Process::Destroy}, // 0x007F36CC (instance)
+    {&oml::framework::Process::Create<AcIsFdHermitCrab>, &oml::framework::Process::Destroy}, // 0x007EFEC8 (instance)
+    {&oml::framework::Process::Create<AcIsFdHoneyBee>, &oml::framework::Process::Destroy}, // 0x007EE624 (instance)
+    {&oml::framework::Process::Create<AcIsFdHornet>, &oml::framework::Process::Destroy}, // 0x007ECB80 (instance)
+    {&oml::framework::Process::Create<AcIsFdLeaf>, &oml::framework::Process::Destroy}, // 0x007EBFC4 (instance)
+    {&oml::framework::Process::Create<AcIsFdLocust>, &oml::framework::Process::Destroy}, // 0x007ECBA0 (instance)
+    {&oml::framework::Process::Create<AcIsFdMoleCricket>, &oml::framework::Process::Destroy}, // 0x007F05C0 (instance)
+    {&oml::framework::Process::Create<AcIsFdMosquito>, &oml::framework::Process::Destroy}, // 0x007EE644 (instance)
+    {&oml::framework::Process::Create<AcIsFdMoth>, &oml::framework::Process::Destroy}, // 0x007EBFE4 (instance)
+    {&oml::framework::Process::Create<AcIsFdPillBug>, &oml::framework::Process::Destroy}, // 0x007EDCD0 (instance)
+    {&oml::framework::Process::Create<AcIsFdScorpion>, &oml::framework::Process::Destroy}, // 0x007EE664 (instance)
+    {&oml::framework::Process::Create<AcIsFdSeaSlater>, &oml::framework::Process::Destroy}, // 0x007EF114 (instance)
+    {&oml::framework::Process::Create<AcIsFdSnowCrystal>, &oml::framework::Process::Destroy}, // 0x007F05E0 (instance)
+    {&oml::framework::Process::Create<AcIsFdSpider>, &oml::framework::Process::Destroy}, // 0x007ECBC0 (instance)
+    {&oml::framework::Process::Create<AcIsFdStump>, &oml::framework::Process::Destroy}, // 0x007EC62C (instance)
+    {&oml::framework::Process::Create<AcIsFdTigerBeetle>, &oml::framework::Process::Destroy}, // 0x007F0600 (instance)
+    {&oml::framework::Process::Create<AcIsFdTumblebug>, &oml::framework::Process::Destroy}, // 0x007EF134 (instance)
+    {&oml::framework::Process::Create<AcIsFdWaterBeetle>, &oml::framework::Process::Destroy}, // 0x007F0620 (instance)
+    {&oml::framework::Process::Create<AcIsFdWaterStrider>, &oml::framework::Process::Destroy}, // 0x007F0D1C (instance)
+    {&oml::framework::Process::Create<AcIsMuAnt>, &oml::framework::Process::Destroy}, // 0x007F36EC (instance)
+    {&oml::framework::Process::Create<AcIsMuBeetle>, &oml::framework::Process::Destroy}, // 0x007ECBE0 (instance)
+    {&oml::framework::Process::Create<AcIsMuButterfly>, &oml::framework::Process::Destroy}, // 0x007EF154 (instance)
+    {&oml::framework::Process::Create<AcIsMuCastOffSkin>, &oml::framework::Process::Destroy}, // 0x007F0640 (instance)
+    {&oml::framework::Process::Create<AcIsMuCicada>, &oml::framework::Process::Destroy}, // 0x007ECC00 (instance)
+    {&oml::framework::Process::Create<AcIsMuDragonfly>, &oml::framework::Process::Destroy}, // 0x007EF174 (instance)
+    {&oml::framework::Process::Create<AcIsMuFeather>, &oml::framework::Process::Destroy}, // 0x007EDCF0 (instance)
+    {&oml::framework::Process::Create<AcIsMuFirefly>, &oml::framework::Process::Destroy}, // 0x007EDD10 (instance)
+    {&oml::framework::Process::Create<AcIsMuFlea>, &oml::framework::Process::Destroy}, // 0x007EC004 (instance)
+    {&oml::framework::Process::Create<AcIsMuFlower>, &oml::framework::Process::Destroy}, // 0x007ECC20 (instance)
+    {&oml::framework::Process::Create<AcIsMuFly>, &oml::framework::Process::Destroy}, // 0x007F370C (instance)
+    {&oml::framework::Process::Create<AcIsMuHermitCrab>, &oml::framework::Process::Destroy}, // 0x007EFEE8 (instance)
+    {&oml::framework::Process::Create<AcIsMuHoneyBee>, &oml::framework::Process::Destroy}, // 0x007EE684 (instance)
+    {&oml::framework::Process::Create<AcIsMuHornet>, &oml::framework::Process::Destroy}, // 0x007ECC40 (instance)
+    {&oml::framework::Process::Create<AcIsMuLeaf>, &oml::framework::Process::Destroy}, // 0x007EC024 (instance)
+    {&oml::framework::Process::Create<AcIsMuLocust>, &oml::framework::Process::Destroy}, // 0x007ECC60 (instance)
+    {&oml::framework::Process::Create<AcIsMuMoleCricket>, &oml::framework::Process::Destroy}, // 0x007F0660 (instance)
+    {&oml::framework::Process::Create<AcIsMuMosquito>, &oml::framework::Process::Destroy}, // 0x007EE6A4 (instance)
+    {&oml::framework::Process::Create<AcIsMuMoth>, &oml::framework::Process::Destroy}, // 0x007EC044 (instance)
+    {&oml::framework::Process::Create<AcIsMuPillBug>, &oml::framework::Process::Destroy}, // 0x007EDD30 (instance)
+    {&oml::framework::Process::Create<AcIsMuScorpion>, &oml::framework::Process::Destroy}, // 0x007EE6C4 (instance)
+    {&oml::framework::Process::Create<AcIsMuSeaSlater>, &oml::framework::Process::Destroy}, // 0x007EF194 (instance)
+    {&oml::framework::Process::Create<AcIsMuSnowCrystal>, &oml::framework::Process::Destroy}, // 0x007F0680 (instance)
+    {&oml::framework::Process::Create<AcIsMuSpider>, &oml::framework::Process::Destroy}, // 0x007ECC80 (instance)
+    {&oml::framework::Process::Create<AcIsMuStump>, &oml::framework::Process::Destroy}, // 0x007EC64C (instance)
+    {&oml::framework::Process::Create<AcIsMuTigerBeetle>, &oml::framework::Process::Destroy}, // 0x007F06A0 (instance)
+    {&oml::framework::Process::Create<AcIsMuTumblebug>, &oml::framework::Process::Destroy}, // 0x007EF1B4 (instance)
+    {&oml::framework::Process::Create<AcIsMuWaterBeetle>, &oml::framework::Process::Destroy}, // 0x007F06C0 (instance)
+    {&oml::framework::Process::Create<AcIsMuWaterStrider>, &oml::framework::Process::Destroy}, // 0x007F0D3C (instance)
+    {&oml::framework::Process::Create<AcFsFdShadow>, &oml::framework::Process::Destroy}, // 0x007EC7F8 (instance)
+    {&oml::framework::Process::Create<AcFsMuObjColBase>, &oml::framework::Process::Destroy}, // 0x007EFBC8 (instance)
+    {&oml::framework::Process::Create<AcFsMuDefault>, &oml::framework::Process::Destroy}, // 0x007EDA9C (instance)
+    {&oml::framework::Process::Create<AcFsMuBaseMove>, &oml::framework::Process::Destroy}, // 0x007EE210 (instance)
+    {&oml::framework::Process::Create<AcFsMuBaseMoveSea>, &oml::framework::Process::Destroy}, // 0x007F0464 (instance)
+    {&oml::framework::Process::Create<AcFsMuPiranha>, &oml::framework::Process::Destroy}, // 0x007EDADC (instance)
+    {&oml::framework::Process::Create<AcFsMuFast>, &oml::framework::Process::Destroy}, // 0x007EBCD8 (instance)
+    {&oml::framework::Process::Create<AcFsMuFlatfish>, &oml::framework::Process::Destroy}, // 0x007EE250 (instance)
+    {&oml::framework::Process::Create<AcFsMuCarp>, &oml::framework::Process::Destroy}, // 0x007EBCB8 (instance)
+    {&oml::framework::Process::Create<AcFsMuEel>, &oml::framework::Process::Destroy}, // 0x007F3568 (instance)
+    {&oml::framework::Process::Create<AcFsMuFloat>, &oml::framework::Process::Destroy}, // 0x007EC2C8 (instance)
+    {&oml::framework::Process::Create<AcFsMuKeepSwimming>, &oml::framework::Process::Destroy}, // 0x007F0CFC (instance)
+    {&oml::framework::Process::Create<AcFsMuRay>, &oml::framework::Process::Destroy}, // 0x007F3588 (instance)
+    {&oml::framework::Process::Create<AcFsMuPufferfish>, &oml::framework::Process::Destroy}, // 0x007EFBE8 (instance)
+    {&oml::framework::Process::Create<AcFsMuShark>, &oml::framework::Process::Destroy}, // 0x007EC308 (instance)
+    {&oml::framework::Process::Create<AcFsMuSoftShelledTurtle>, &oml::framework::Process::Destroy}, // 0x007F2478 (instance)
+    {&oml::framework::Process::Create<AcFsMuSunfish>, &oml::framework::Process::Destroy}, // 0x007EDB1C (instance)
+    {&oml::framework::Process::Create<AcFsMuSquid>, &oml::framework::Process::Destroy}, // 0x007EC328 (instance)
+    {&oml::framework::Process::Create<AcFsMuWander>, &oml::framework::Process::Destroy}, // 0x007EC818 (instance)
+    {&oml::framework::Process::Create<AcFsMuMoray>, &oml::framework::Process::Destroy}, // 0x007EC2E8 (instance)
+    {&oml::framework::Process::Create<AcFsMuOarfish>, &oml::framework::Process::Destroy}, // 0x007EDABC (instance)
+    {&oml::framework::Process::Create<AcFsMuObjLotus>, &oml::framework::Process::Destroy}, // 0x007EE270 (instance)
+    {&oml::framework::Process::Create<AcFsMuFrog>, &oml::framework::Process::Destroy}, // 0x007EBCF8 (instance)
+    {&oml::framework::Process::Create<AcFsMuCylinder>, &oml::framework::Process::Destroy}, // 0x007EE230 (instance)
+    {&oml::framework::Process::Create<AcFsMuSeaCrab>, &oml::framework::Process::Destroy}, // 0x007EDAFC (instance)
+    {&oml::framework::Process::Create<AcFsMuSeaCrabSp>, &oml::framework::Process::Destroy}, // 0x007EEE68 (instance)
+    {&oml::framework::Process::Create<AcFsMuSeaLobster>, &oml::framework::Process::Destroy}, // 0x007EFC08 (instance)
+    {&oml::framework::Process::Create<AcFsMuSeaShrimp>, &oml::framework::Process::Destroy}, // 0x007EEE88 (instance)
+    {&oml::framework::Process::Create<AcFsMuSeaScallop>, &oml::framework::Process::Destroy}, // 0x007EFC48 (instance)
+    {&oml::framework::Process::Create<AcFsMuSeaMollusc>, &oml::framework::Process::Destroy}, // 0x007EFC28 (instance)
+    {&oml::framework::Process::Create<AcFsMuSeaConger>, &oml::framework::Process::Destroy}, // 0x007EEE48 (instance)
+    {&oml::framework::Process::Create<AcFsMuSeaSimple>, &oml::framework::Process::Destroy}, // 0x007EEEA8 (instance)
+    {&oml::framework::Process::Create<AcFsMuObjSimple>, &oml::framework::Process::Destroy}, // 0x007EEE28 (instance)
+    {&oml::framework::Process::Create<AcObjectShow>, &oml::framework::Process::Destroy}, // 0x007ECD9C (instance)
+    {&oml::framework::Process::Create<BsCockroachMgr>, &oml::framework::Process::Destroy}, // 0x007EE8A0 (instance)
+    {&oml::framework::Process::Create<AcCockroach>, &oml::framework::Process::Destroy}, // 0x007EC2A8 (instance)
+    {&oml::framework::Process::Create<BsPikoHanObjMgr>, &oml::framework::Process::Destroy}, // 0x007EFB1C (instance)
+    {&oml::framework::Process::Create<AcPikoHanObj>, &oml::framework::Process::Destroy}, // 0x007ECDBC (instance)
+    {&oml::framework::Process::Create<AcInsectFishPlate>, &oml::framework::Process::Destroy}, // 0x007F0568 (instance)
+    {&oml::framework::Process::Create<BsNpcMgr>, &oml::framework::Process::Destroy}, // 0x007F34A8 (instance)
+    {&oml::framework::Process::Create<AcNpcDemoDoll>, &oml::framework::Process::Destroy}, // 0x007EDD74 (instance)
+    {&oml::framework::Process::Create<AcNpcDemoDollSp>, &oml::framework::Process::Destroy}, // 0x007EF1D4 (instance)
+    {&oml::framework::Process::Create<AcNpcDemoDollPlayer>, &oml::framework::Process::Destroy}, // 0x007F1590 (instance)
+    {&oml::framework::Process::Create<AcNpcTopsChangeDemoDollSp>, &oml::framework::Process::Destroy}, // 0x007F2A88 (instance)
+    {&oml::framework::Process::Create<AcNpcKotobukiDemoDollSp>, &oml::framework::Process::Destroy}, // 0x007F2548 (instance)
+    {&oml::framework::Process::Create<AcNpcBoardingDemoDollSp>, &oml::framework::Process::Destroy}, // 0x007F2498 (instance)
+    {&oml::framework::Process::Create<AcNpcBoardingDemoDollPlayer>, &oml::framework::Process::Destroy}, // 0x007F2C24 (instance)
+    {&oml::framework::Process::Create<AcNpcDemoDollAmiiboCamera>, &oml::framework::Process::Destroy}, // 0x007F2964 (instance)
+    {&oml::framework::Process::Create<AcNpcDemoDollAmiiboCameraSp>, &oml::framework::Process::Destroy}, // 0x007F2C90 (instance)
+    {&oml::framework::Process::Create<AcNpcDemoDollAmiiboCameraPlayer>, &oml::framework::Process::Destroy}, // 0x007F2E0C (instance)
+    {&oml::framework::Process::Create<AcNpcIn>, &oml::framework::Process::Destroy}, // 0x007F3054 (instance)
+    {&oml::framework::Process::Create<AcNpcOut>, &oml::framework::Process::Destroy}, // 0x007F33BC (instance)
+    {&oml::framework::Process::Create<AcNpcPlayerGhost>, &oml::framework::Process::Destroy}, // 0x007EFF2C (instance)
+    {&oml::framework::Process::Create<AcNpcDt>, &oml::framework::Process::Destroy}, // 0x007F3030 (instance)
+    {&oml::framework::Process::Create<AcNpcApril>, &oml::framework::Process::Destroy}, // 0x007EC064 (instance)
+    {&oml::framework::Process::Create<AcNpcSpAsami>, &oml::framework::Process::Destroy}, // 0x007ECCA0 (instance)
+    {&oml::framework::Process::Create<AcNpcSpBerlina>, &oml::framework::Process::Destroy}, // 0x007EE6E4 (instance)
+    {&oml::framework::Process::Create<AcNpcSpCafeTalk>, &oml::framework::Process::Destroy}, // 0x007EF248 (instance)
+    {&oml::framework::Process::Create<AcNpcSpCleaning>, &oml::framework::Process::Destroy}, // 0x007EF26C (instance)
+    {&oml::framework::Process::Create<AcNpcSpCleaningVisit>, &oml::framework::Process::Destroy}, // 0x007F19B0 (instance)
+    {&oml::framework::Process::Create<AcNpcSpDJKK>, &oml::framework::Process::Destroy}, // 0x007EC66C (instance)
+    {&oml::framework::Process::Create<AcNpcSpDream>, &oml::framework::Process::Destroy}, // 0x007ECCC4 (instance)
+    {&oml::framework::Process::Create<AcNpcSpExhibitionIn>, &oml::framework::Process::Destroy}, // 0x007F15E8 (instance)
+    {&oml::framework::Process::Create<AcNpcSpExhibitionOut>, &oml::framework::Process::Destroy}, // 0x007F19F8 (instance)
+    {&oml::framework::Process::Create<AcNpcSpFortuneteller>, &oml::framework::Process::Destroy}, // 0x007F1A1C (instance)
+    {&oml::framework::Process::Create<AcNpcSpFrankrin>, &oml::framework::Process::Destroy}, // 0x007EF290 (instance)
+    {&oml::framework::Process::Create<AcNpcSpFuta>, &oml::framework::Process::Destroy}, // 0x007EC690 (instance)
+    {&oml::framework::Process::Create<AcNpcSpGraceOut>, &oml::framework::Process::Destroy}, // 0x007EF2B4 (instance)
+    {&oml::framework::Process::Create<AcNpcSpHonma>, &oml::framework::Process::Destroy}, // 0x007ECCE8 (instance)
+    {&oml::framework::Process::Create<AcNpcSpKappeisKidOne>, &oml::framework::Process::Destroy}, // 0x007F1A40 (instance)
+    {&oml::framework::Process::Create<AcNpcSpJingle>, &oml::framework::Process::Destroy}, // 0x007EDDDC (instance)
+    {&oml::framework::Process::Create<AcNpcSpJonny>, &oml::framework::Process::Destroy}, // 0x007ECD0C (instance)
+    {&oml::framework::Process::Create<AcNpcSpRacketsanIn>, &oml::framework::Process::Destroy}, // 0x007F0DA4 (instance)
+    {&oml::framework::Process::Create<AcNpcSpRakosuke>, &oml::framework::Process::Destroy}, // 0x007EF38C (instance)
+    {&oml::framework::Process::Create<AcNpcSpResetsan>, &oml::framework::Process::Destroy}, // 0x007EF3B0 (instance)
+    {&oml::framework::Process::Create<AcNpcSpResetsanIn>, &oml::framework::Process::Destroy}, // 0x007F0728 (instance)
+    {&oml::framework::Process::Create<AcNpcSpRollan>, &oml::framework::Process::Destroy}, // 0x007EDE90 (instance)
+    {&oml::framework::Process::Create<AcNpcSpPalloncino>, &oml::framework::Process::Destroy}, // 0x007F0704 (instance)
+    {&oml::framework::Process::Create<AcNpcSpKaburiba>, &oml::framework::Process::Destroy}, // 0x007EF2D8 (instance)
+    {&oml::framework::Process::Create<AcNpcSpKappei>, &oml::framework::Process::Destroy}, // 0x007EDE00 (instance)
+    {&oml::framework::Process::Create<AcNpcSpKameyama>, &oml::framework::Process::Destroy}, // 0x007EF2FC (instance)
+    {&oml::framework::Process::Create<AcNpcSpKameyama>, &oml::framework::Process::Destroy}, // 0x007EF2FC (instance) AcNpcSpKameyamaTent
+    {&oml::framework::Process::Create<AcNpcSpKotobukiAnnounce>, &oml::framework::Process::Destroy}, // 0x007F25C8 (instance)
+    {&oml::framework::Process::Create<AcNpcSpKotobukiHideAndSeek>, &oml::framework::Process::Destroy}, // 0x007F2B78 (instance)
+    {&oml::framework::Process::Create<AcNpcSpKotobukiFlower>, &oml::framework::Process::Destroy}, // 0x007F20F0 (instance)
+    {&oml::framework::Process::Create<AcNpcSpKotobukiFish>, &oml::framework::Process::Destroy}, // 0x007F160C (instance)
+    {&oml::framework::Process::Create<AcNpcSpKotobukiInsect>, &oml::framework::Process::Destroy}, // 0x007F2114 (instance)
+    {&oml::framework::Process::Create<AcNpcSpKotobukiBalloon>, &oml::framework::Process::Destroy}, // 0x007F2360 (instance)
+    {&oml::framework::Process::Create<AcNpcSpKotobukiBorrowingRace>, &oml::framework::Process::Destroy}, // 0x007F2DC4 (instance)
+    {&oml::framework::Process::Create<AcNpcSpKotobukiDiving>, &oml::framework::Process::Destroy}, // 0x007F20CC (instance)
+    {&oml::framework::Process::Create<AcNpcSpKotobukiFossilDig>, &oml::framework::Process::Destroy}, // 0x007F283C (instance)
+    {&oml::framework::Process::Create<AcNpcSpKotobukiMaze>, &oml::framework::Process::Destroy}, // 0x007F1630 (instance)
+    {&oml::framework::Process::Create<AcNpcSpKotobukiMining>, &oml::framework::Process::Destroy}, // 0x007F2138 (instance)
+    {&oml::framework::Process::Create<AcNpcSpKotobukiPikoHan>, &oml::framework::Process::Destroy}, // 0x007F2384 (instance)
+    {&oml::framework::Process::Create<AcNpcSpKotobukiTreasureHunt>, &oml::framework::Process::Destroy}, // 0x007F2D38 (instance)
+    {&oml::framework::Process::Create<AcNpcSpMaiko>, &oml::framework::Process::Destroy}, // 0x007ECD30 (instance)
+    {&oml::framework::Process::Create<AcNpcSpMaster>, &oml::framework::Process::Destroy}, // 0x007EDE24 (instance)
+    {&oml::framework::Process::Create<AcNpcSpMysteryCat>, &oml::framework::Process::Destroy}, // 0x007F06E0 (instance)
+    {&oml::framework::Process::Create<AcNpcSpPreSisyo>, &oml::framework::Process::Destroy}, // 0x007EF344 (instance)
+    {&oml::framework::Process::Create<AcNpcSpPlSelect>, &oml::framework::Process::Destroy}, // 0x007EF320 (instance)
+    {&oml::framework::Process::Create<AcNpcSpPrologueTanukichi>, &oml::framework::Process::Destroy}, // 0x007F2860 (instance)
+    {&oml::framework::Process::Create<AcNpcSpSecretaryEvent>, &oml::framework::Process::Destroy}, // 0x007F215C (instance)
+    {&oml::framework::Process::Create<AcNpcSpSecretaryGpEvent>, &oml::framework::Process::Destroy}, // 0x007F2610 (instance)
+    {&oml::framework::Process::Create<AcNpcSpSecretaryIn>, &oml::framework::Process::Destroy}, // 0x007F0DC8 (instance)
+    {&oml::framework::Process::Create<AcNpcSpSecretaryOut>, &oml::framework::Process::Destroy}, // 0x007F16C0 (instance)
+    {&oml::framework::Process::Create<AcNpcSpSecretaryPlantTree>, &oml::framework::Process::Destroy}, // 0x007F2A1C (instance)
+    {&oml::framework::Process::Create<AcNpcSpSecretaryPWorks>, &oml::framework::Process::Destroy}, // 0x007F23A8 (instance)
+    {&oml::framework::Process::Create<AcNpcSpSecretaryCeremony>, &oml::framework::Process::Destroy}, // 0x007F2884 (instance)
+    {&oml::framework::Process::Create<AcNpcSpSecretaryAnniversary>, &oml::framework::Process::Destroy}, // 0x007F2D5C (instance)
+    {&oml::framework::Process::Create<AcNpcSpSecretaryTutorial>, &oml::framework::Process::Destroy}, // 0x007F28A8 (instance)
+    {&oml::framework::Process::Create<AcNpcSpSecretaryTutorialWP>, &oml::framework::Process::Destroy}, // 0x007F2B9C (instance)
+    {&oml::framework::Process::Create<AcNpcSpSecretaryCompass>, &oml::framework::Process::Destroy}, // 0x007F25EC (instance)
+    {&oml::framework::Process::Create<AcNpcSpSeiichi>, &oml::framework::Process::Destroy}, // 0x007EE708 (instance)
+    {&oml::framework::Process::Create<AcNpcSpSisyo>, &oml::framework::Process::Destroy}, // 0x007ECD54 (instance)
+    {&oml::framework::Process::Create<AcNpcSpStationMaster>, &oml::framework::Process::Destroy}, // 0x007F1B5C (instance)
+    {&oml::framework::Process::Create<AcNpcSpTotakeke>, &oml::framework::Process::Destroy}, // 0x007EF440 (instance)
+    {&oml::framework::Process::Create<AcNpcSpTrain>, &oml::framework::Process::Destroy}, // 0x007ECD78 (instance)
+    {&oml::framework::Process::Create<AcNpcSpPerioNormal>, &oml::framework::Process::Destroy}, // 0x007F0D5C (instance)
+    {&oml::framework::Process::Create<AcNpcSpPerioSpecial>, &oml::framework::Process::Destroy}, // 0x007F1678 (instance)
+    {&oml::framework::Process::Create<AcNpcSpPerioTutorial>, &oml::framework::Process::Destroy}, // 0x007F1A64 (instance)
+    {&oml::framework::Process::Create<AcNpcSpPerioWarning>, &oml::framework::Process::Destroy}, // 0x007F169C (instance)
+    {&oml::framework::Process::Create<AcNpcSpPeriko>, &oml::framework::Process::Destroy}, // 0x007EDE48 (instance)
+    {&oml::framework::Process::Create<AcNpcSpPerimi>, &oml::framework::Process::Destroy}, // 0x007EDE6C (instance)
+    {&oml::framework::Process::Create<AcNpcSpPumpking>, &oml::framework::Process::Destroy}, // 0x007EF368 (instance)
+    {&oml::framework::Process::Create<AcNpcSpPumpkingPre>, &oml::framework::Process::Destroy}, // 0x007F0D80 (instance)
+    {&oml::framework::Process::Create<AcNpcSpPyontarou>, &oml::framework::Process::Destroy}, // 0x007EFF50 (instance)
+    {&oml::framework::Process::Create<AcNpcSpUomasa>, &oml::framework::Process::Destroy}, // 0x007EDEB4 (instance)
+    {&oml::framework::Process::Create<AcNpcSpUomasa>, &oml::framework::Process::Destroy}, // 0x007EDEB4 (instance) AcNpcSpUomasaTent
+    {&oml::framework::Process::Create<AcNpcSpShopCatherine>, &oml::framework::Process::Destroy}, // 0x007F1A88 (instance)
+    {&oml::framework::Process::Create<AcNpcSpShopCamp>, &oml::framework::Process::Destroy}, // 0x007EF3D4 (instance)
+    {&oml::framework::Process::Create<AcNpcSpShopFuko>, &oml::framework::Process::Destroy}, // 0x007EF3F8 (instance)
+    {&oml::framework::Process::Create<AcNpcSpShopGrace>, &oml::framework::Process::Destroy}, // 0x007EFF74 (instance)
+    {&oml::framework::Process::Create<AcNpcSpShopIsland>, &oml::framework::Process::Destroy}, // 0x007F074C (instance)
+    {&oml::framework::Process::Create<AcNpcSpShopKinuyo>, &oml::framework::Process::Destroy}, // 0x007F0770 (instance)
+    {&oml::framework::Process::Create<AcNpcSpShopKate>, &oml::framework::Process::Destroy}, // 0x007EF41C (instance)
+    {&oml::framework::Process::Create<AcNpcSpShopGardening>, &oml::framework::Process::Destroy}, // 0x007F1AAC (instance)
+    {&oml::framework::Process::Create<AcNpcSpShopPoliceA>, &oml::framework::Process::Destroy}, // 0x007F0DEC (instance)
+    {&oml::framework::Process::Create<AcNpcSpShopPoliceB>, &oml::framework::Process::Destroy}, // 0x007F0E10 (instance)
+    {&oml::framework::Process::Create<AcNpcSpShopRecycle>, &oml::framework::Process::Destroy}, // 0x007F0E34 (instance)
+    {&oml::framework::Process::Create<AcNpcSpShopRemake>, &oml::framework::Process::Destroy}, // 0x007F0794 (instance)
+    {&oml::framework::Process::Create<AcNpcSpShopShoes>, &oml::framework::Process::Destroy}, // 0x007EFF94 (instance)
+    {&oml::framework::Process::Create<AcNpcSpShopTanukichi>, &oml::framework::Process::Destroy}, // 0x007F1AF0 (instance)
+    {&oml::framework::Process::Create<AcNpcSpShopTubukichi>, &oml::framework::Process::Destroy}, // 0x007F1B14 (instance)
+    {&oml::framework::Process::Create<AcNpcSpShopMamekichi>, &oml::framework::Process::Destroy}, // 0x007F1ACC (instance)
+    {&oml::framework::Process::Create<AcNpcSpShopTunekichi>, &oml::framework::Process::Destroy}, // 0x007F1B38 (instance)
+    {&oml::framework::Process::Create<AcNpcSpTunekichiEvent>, &oml::framework::Process::Destroy}, // 0x007F2180 (instance)
+    {&oml::framework::Process::Create<AcNpcSpTourDesk>, &oml::framework::Process::Destroy}, // 0x007EF464 (instance)
+    {&oml::framework::Process::Create<AcNpcSpYutarou>, &oml::framework::Process::Destroy}, // 0x007EE72C (instance)
+    {&oml::framework::Process::Create<AcNpcSpYutarouVisit>, &oml::framework::Process::Destroy}, // 0x007F16E4 (instance)
+    {&oml::framework::Process::Create<AcNpcSpTakumiRealEstate>, &oml::framework::Process::Destroy}, // 0x007F2634 (instance)
+    {&oml::framework::Process::Create<AcNpcSpManualImport>, &oml::framework::Process::Destroy}, // 0x007F1654 (instance)
+    {&oml::framework::Process::Create<AcNpcSpSecretaryTakumiImport>, &oml::framework::Process::Destroy}, // 0x007F2DE8 (instance)
+    {&oml::framework::Process::Create<AcNpcSpSeniorTakumiImport>, &oml::framework::Process::Destroy}, // 0x007F2A40 (instance)
+    {&oml::framework::Process::Create<AcNpcSpSecretaryUpdateTrain>, &oml::framework::Process::Destroy}, // 0x007F2D80 (instance)
+    {&oml::framework::Process::Create<AcNpcSpTakumiChipTutorial>, &oml::framework::Process::Destroy}, // 0x007F2A64 (instance)
+    {&oml::framework::Process::Create<AcNpcSpExchangeMaster>, &oml::framework::Process::Destroy}, // 0x007F20AC (instance)
+    {&oml::framework::Process::Create<AcNpcSpExchangeReset>, &oml::framework::Process::Destroy}, // 0x007F19D4 (instance)
+    {&oml::framework::Process::Create<AcNpcTour>, &oml::framework::Process::Destroy}, // 0x007F3750 (instance)
+    {&oml::framework::Process::Create<AcNpcCamp>, &oml::framework::Process::Destroy}, // 0x007F372C (instance)
+    {&oml::framework::Process::Create<AcNpcAutoCamp>, &oml::framework::Process::Destroy}, // 0x007EDD50 (instance)
+    {&oml::framework::Process::Create<AcNpcAutoCampOut>, &oml::framework::Process::Destroy}, // 0x007EFF08 (instance)
+    {&oml::framework::Process::Create<BsAutoCampBirdMgr>, &oml::framework::Process::Destroy}, // 0x007F08A8 (instance)
+    {&oml::framework::Process::Create<AcAutoCampBird>, &oml::framework::Process::Destroy}, // 0x007EE1F0 (instance)
+    {&oml::framework::Process::Create<AcAutoCampEntrySignboard>, &oml::framework::Process::Destroy}, // 0x007F281C (instance)
+    {&oml::framework::Process::Create<BsSnowBallMgr>, &oml::framework::Process::Destroy}, // 0x007EE128 (instance)
+    {&oml::framework::Process::Create<AcSnowBall>, &oml::framework::Process::Destroy}, // 0x007EC0D0 (instance)
+    {&oml::framework::Process::Create<BsGeneralObj>, &oml::framework::Process::Destroy}, // 0x007ED478 (instance)
+    {&oml::framework::Process::Create<BsCafeCupIn>, &oml::framework::Process::Destroy}, // 0x007EC714 (instance)
+    {&oml::framework::Process::Create<AcPhotoMgr>, &oml::framework::Process::Destroy}, // 0x007EC088 (instance)
+    {&oml::framework::Process::Create<BsGrowUp>, &oml::framework::Process::Destroy}, // 0x007F3464 (instance)
+    {&oml::framework::Process::Create<BsCfl>, &oml::framework::Process::Destroy}, // 0x007F2ED4 (instance)
+    {&oml::framework::Process::Create<ScBoot>, &oml::framework::Process::Destroy}, // 0x007F2F7C (instance)
+    {&oml::framework::Process::Create<script::Base>, &oml::framework::Process::Destroy}, // 0x007F48F8 (instance) ScriptBase
+    {&oml::framework::Process::Create<font::Base>, &oml::framework::Process::Destroy}, // 0x007F3C30 (instance) FontBase
+    {&oml::framework::Process::Create<photo::BsInvoke>, &oml::framework::Process::Destroy}, // 0x007F3C74 (instance) PhotoBsInvoke
+    {&oml::framework::Process::Create<BsCamera>, &oml::framework::Process::Destroy}, // 0x007F3404 (instance)
+    {&oml::framework::Process::Create<BsShadowViewMgr>, &oml::framework::Process::Destroy}, // 0x007EFB60 (instance)
+    {&oml::framework::Process::Create<BsShadowMapMgr>, &oml::framework::Process::Destroy}, // 0x007EEDA4 (instance)
+    {&oml::framework::Process::Create<BsObjCheckMgr>, &oml::framework::Process::Destroy}, // 0x007EE108 (instance)
+    {&oml::framework::Process::Create<BsTitle>, &oml::framework::Process::Destroy}, // 0x007F3198 (instance)
+    {&oml::framework::Process::Create<BsNameWindow>, &oml::framework::Process::Destroy}, // 0x007EDA18 (instance)
+    {&oml::framework::Process::Create<BsSvMgr>, &oml::framework::Process::Destroy}, // 0x007F3078 (instance)
+    {&oml::framework::Process::Create<BsMenuMgr>, &oml::framework::Process::Destroy}, // 0x007F3AE4 (instance)
+    {&oml::framework::Process::Create<BsHandCursor>, &oml::framework::Process::Destroy}, // 0x007ED4B8 (instance)
+    {&oml::framework::Process::Create<BsMenuMain>, &oml::framework::Process::Destroy}, // 0x007EC244 (instance)
+    {&oml::framework::Process::Create<BsMenuTab>, &oml::framework::Process::Destroy}, // 0x007F3B04 (instance)
+    {&oml::framework::Process::Create<BsMenuMap>, &oml::framework::Process::Destroy}, // 0x007F3A4C (instance)
+    {&oml::framework::Process::Create<BsMenuMapVillage>, &oml::framework::Process::Destroy}, // 0x007F024C (instance)
+    {&oml::framework::Process::Create<BsMenuMapSelect>, &oml::framework::Process::Destroy}, // 0x007EF978 (instance)
+    {&oml::framework::Process::Create<BsMenuMapIsland>, &oml::framework::Process::Destroy}, // 0x007EF8D8 (instance)
+    {&oml::framework::Process::Create<BsMenuMapLobby>, &oml::framework::Process::Destroy}, // 0x007EEA64 (instance)
+    {&oml::framework::Process::Create<BsMenuMapShoppingStreet>, &oml::framework::Process::Destroy}, // 0x007F2698 (instance)
+    {&oml::framework::Process::Create<BsMenuMapModelHome>, &oml::framework::Process::Destroy}, // 0x007F11CC (instance)
+    {&oml::framework::Process::Create<BsMenuItem>, &oml::framework::Process::Destroy}, // 0x007EC220 (instance)
+    {&oml::framework::Process::Create<BsMenuBook>, &oml::framework::Process::Destroy}, // 0x007EC1B8 (instance)
+    {&oml::framework::Process::Create<BsMenuMyDesign>, &oml::framework::Process::Destroy}, // 0x007EEAF0 (instance)
+    {&oml::framework::Process::Create<BsMenuMyDesignSelect>, &oml::framework::Process::Destroy}, // 0x007F1E88 (instance)
+    {&oml::framework::Process::Create<BsMenuMyDesignKeep>, &oml::framework::Process::Destroy}, // 0x007F135C (instance)
+    {&oml::framework::Process::Create<BsMenuPassport>, &oml::framework::Process::Destroy}, // 0x007EEB14 (instance)
+    {&oml::framework::Process::Create<BsMenuPassportForFriend>, &oml::framework::Process::Destroy}, // 0x007F27F8 (instance)
+    {&oml::framework::Process::Create<BsMenuPassportForGhost>, &oml::framework::Process::Destroy}, // 0x007F2430 (instance)
+    {&oml::framework::Process::Create<BsMenuPassportForPhoto>, &oml::framework::Process::Destroy}, // 0x007F2454 (instance)
+    {&oml::framework::Process::Create<BsTimeBelWindow>, &oml::framework::Process::Destroy}, // 0x007EFB80 (instance)
+    {&oml::framework::Process::Create<BsMenuItemChange>, &oml::framework::Process::Destroy}, // 0x007F01E0 (instance)
+    {&oml::framework::Process::Create<BsMenuItemSelect>, &oml::framework::Process::Destroy}, // 0x007F0204 (instance)
+    {&oml::framework::Process::Create<BsMenuItemMannequin>, &oml::framework::Process::Destroy}, // 0x007F1860 (instance)
+    {&oml::framework::Process::Create<BsMenuSetupTime>, &oml::framework::Process::Destroy}, // 0x007EFAFC (instance)
+    {&oml::framework::Process::Create<BsMenuAtm>, &oml::framework::Process::Destroy}, // 0x007F37D4 (instance)
+    {&oml::framework::Process::Create<BsMenuNumberInput>, &oml::framework::Process::Destroy}, // 0x007F09CC (instance)
+    {&oml::framework::Process::Create<BsMenuChest>, &oml::framework::Process::Destroy}, // 0x007EC7B0 (instance)
+    {&oml::framework::Process::Create<BsMenuCoolbox>, &oml::framework::Process::Destroy}, // 0x007EE04C (instance)
+    {&oml::framework::Process::Create<BsMenuRentalHaniwa>, &oml::framework::Process::Destroy}, // 0x007F1380 (instance)
+    {&oml::framework::Process::Create<BsMenuSendMailLand>, &oml::framework::Process::Destroy}, // 0x007F142C (instance)
+    {&oml::framework::Process::Create<BsMenuSendMailMe>, &oml::framework::Process::Destroy}, // 0x007F0340 (instance)
+    {&oml::framework::Process::Create<BsMenuMailbox>, &oml::framework::Process::Destroy}, // 0x007EE070 (instance)
+    {&oml::framework::Process::Create<BsMenuMailSelect>, &oml::framework::Process::Destroy}, // 0x007F0228 (instance)
+    {&oml::framework::Process::Create<BsMenuLetter>, &oml::framework::Process::Destroy}, // 0x007ED830 (instance)
+    {&oml::framework::Process::Create<BsMenuLetterEditer>, &oml::framework::Process::Destroy}, // 0x007F10A8 (instance)
+    {&oml::framework::Process::Create<BsMenuLetterStock>, &oml::framework::Process::Destroy}, // 0x007F09A8 (instance)
+    {&oml::framework::Process::Create<BsMenuLetterMgr>, &oml::framework::Process::Destroy}, // 0x007EF7E4 (instance)
+    {&oml::framework::Process::Create<BsMenuBbsEditer>, &oml::framework::Process::Destroy}, // 0x007EF6C0 (instance)
+    {&oml::framework::Process::Create<BsMenuBbsMgr>, &oml::framework::Process::Destroy}, // 0x007ED598 (instance)
+    {&oml::framework::Process::Create<BsMenuBulletinBoard>, &oml::framework::Process::Destroy}, // 0x007F1818 (instance)
+    {&oml::framework::Process::Create<BsSkb>, &oml::framework::Process::Destroy}, // 0x007F2EF4 (instance)
+    {&oml::framework::Process::Create<BsMenuChat>, &oml::framework::Process::Destroy}, // 0x007EC1DC (instance)
+    {&oml::framework::Process::Create<BsBalloonChat>, &oml::framework::Process::Destroy}, // 0x007EDFC0 (instance)
+    {&oml::framework::Process::Create<BsTelop>, &oml::framework::Process::Destroy}, // 0x007F3174 (instance)
+    {&oml::framework::Process::Create<BsMenuAudioPlayerMgr>, &oml::framework::Process::Destroy}, // 0x007F1C24 (instance)
+    {&oml::framework::Process::Create<BsMenuAudioPlayer>, &oml::framework::Process::Destroy}, // 0x007F0984 (instance)
+    {&oml::framework::Process::Create<BsMenuBestFriendRegister>, &oml::framework::Process::Destroy}, // 0x007F291C (instance)
+    {&oml::framework::Process::Create<BsMenuSantaBagView>, &oml::framework::Process::Destroy}, // 0x007F13A4 (instance)
+    {&oml::framework::Process::Create<BsMenuSantaBagSelect>, &oml::framework::Process::Destroy}, // 0x007F1EAC (instance)
+    {&oml::framework::Process::Create<BsMenuBingoCard>, &oml::framework::Process::Destroy}, // 0x007EF7C0 (instance)
+    {&oml::framework::Process::Create<BsMenuExplainPlate>, &oml::framework::Process::Destroy}, // 0x007F1068 (instance)
+    {&oml::framework::Process::Create<BsMenuInputComment>, &oml::framework::Process::Destroy}, // 0x007F1088 (instance)
+    {&oml::framework::Process::Create<BsMenuBorrowThingList>, &oml::framework::Process::Destroy}, // 0x007F231C (instance)
+    {&oml::framework::Process::Create<BsMenuSignList>, &oml::framework::Process::Destroy}, // 0x007EECA8 (instance)
+    {&oml::framework::Process::Create<BsMenuCredit>, &oml::framework::Process::Destroy}, // 0x007ED80C (instance)
+    {&oml::framework::Process::Create<BsMenuWhatTreeIsThisTree>, &oml::framework::Process::Destroy}, // 0x007F2940 (instance)
+    {&oml::framework::Process::Create<BsMenuBestFriendListMgr>, &oml::framework::Process::Destroy}, // 0x007F2678 (instance)
+    {&oml::framework::Process::Create<BsMenuBestFriendList>, &oml::framework::Process::Destroy}, // 0x007F1C44 (instance)
+    {&oml::framework::Process::Create<BsMenuFriendChat>, &oml::framework::Process::Destroy}, // 0x007F01C0 (instance)
+    {&oml::framework::Process::Create<BsMenuFriendChatLog>, &oml::framework::Process::Destroy}, // 0x007F183C (instance)
+    {&oml::framework::Process::Create<BsMenuRoomLightSwitch>, &oml::framework::Process::Destroy}, // 0x007F2340 (instance)
+    {&oml::framework::Process::Create<BsTripList>, &oml::framework::Process::Destroy}, // 0x007EC264 (instance)
+    {&oml::framework::Process::Create<BsMenuMiiSelect>, &oml::framework::Process::Destroy}, // 0x007EFA94 (instance)
+    {&oml::framework::Process::Create<BsMenuMelody>, &oml::framework::Process::Destroy}, // 0x007ED9F4 (instance)
+    {&oml::framework::Process::Create<BsMenuEdit>, &oml::framework::Process::Destroy}, // 0x007EC1FC (instance)
+    {&oml::framework::Process::Create<BsMenuQRReader>, &oml::framework::Process::Destroy}, // 0x007EEB38 (instance)
+    {&oml::framework::Process::Create<BsMenuCatalog>, &oml::framework::Process::Destroy}, // 0x007EE028 (instance)
+    {&oml::framework::Process::Create<BsMenuReaction>, &oml::framework::Process::Destroy}, // 0x007EEC84 (instance)
+    {&oml::framework::Process::Create<BsMenuTourSelect>, &oml::framework::Process::Destroy}, // 0x007F0364 (instance)
+    {&oml::framework::Process::Create<BsMenuAreaSelect>, &oml::framework::Process::Destroy}, // 0x007F019C (instance)
+    {&oml::framework::Process::Create<BsMenuAreaResult>, &oml::framework::Process::Destroy}, // 0x007F017C (instance)
+    {&oml::framework::Process::Create<BsMenuQREncoder>, &oml::framework::Process::Destroy}, // 0x007EFADC (instance)
+    {&oml::framework::Process::Create<BsMenuModelHomeBoard>, &oml::framework::Process::Destroy}, // 0x007F1C8C (instance)
+    {&oml::framework::Process::Create<BsMenuMyDesignDreamPresent>, &oml::framework::Process::Destroy}, // 0x007F2BC0 (instance)
+    {&oml::framework::Process::Create<BsMenuBg>, &oml::framework::Process::Destroy}, // 0x007F3484 (instance)
+    {&oml::framework::Process::Create<BsMenuRoomMgr>, &oml::framework::Process::Destroy}, // 0x007EE094 (instance)
+    {&oml::framework::Process::Create<BsMenuNfcReader>, &oml::framework::Process::Destroy}, // 0x007EFAB8 (instance)
+    {&oml::framework::Process::Create<BsCommonDialog>, &oml::framework::Process::Destroy}, // 0x007EE8C0 (instance)
+    {&oml::framework::Process::Create<BsMenuCamper>, &oml::framework::Process::Destroy}, // 0x007ED668 (instance)
+    {&oml::framework::Process::Create<BsMenuInteriorEditor>, &oml::framework::Process::Destroy}, // 0x007F1C68 (instance)
+    {&oml::framework::Process::Create<BsMenuRandomHeadsUp>, &oml::framework::Process::Destroy}, // 0x007F1884 (instance)
+    {&oml::framework::Process::Create<BsMenuTicketExchange>, &oml::framework::Process::Destroy}, // 0x007F2068 (instance)
+    {&oml::framework::Process::Create<BsMenuAmiiboPhoto>, &oml::framework::Process::Destroy}, // 0x007F0960 (instance)
+    {&oml::framework::Process::Create<BsMenuAppraiser>, &oml::framework::Process::Destroy}, // 0x007EF6A0 (instance)
+    {&oml::framework::Process::Create<BsPartsSaveMgr<svholder::MyDesign> >, &oml::framework::Process::Destroy}, // 0x007EED74 (instance) BsMyDesignSaveMgr
+    {&oml::framework::Process::Create<BsPartsSaveMgr<svholder::Mail> >, &oml::framework::Process::Destroy}, // 0x007EED44 (instance) BsMailSaveMgr
+    {&oml::framework::Process::Create<BsPartsSaveMgr<SvBestFriendList> >, &oml::framework::Process::Destroy}, // 0x007EED14 (instance) BsBestFriendSaveMgr
+    {&oml::framework::Process::Create<BsSvDemo>, &oml::framework::Process::Destroy}, // 0x007F34CC (instance)
+    {&oml::framework::Process::Create<BsHandItem>, &oml::framework::Process::Destroy}, // 0x007EC178 (instance)
+    {&oml::framework::Process::Create<fgobj::Proc>, &oml::framework::Process::Destroy}, // 0x007F3C50 (instance) BsFgProc
+    {&oml::framework::Process::Create<AcObjUnitCursor>, &oml::framework::Process::Destroy}, // 0x007EF488 (instance)
+    {&oml::framework::Process::Create<BsGrRenderer>, &oml::framework::Process::Destroy}, // 0x007ED498 (instance)
+    {&oml::framework::Process::Create<BsReturnSaveMgr>, &oml::framework::Process::Destroy}, // 0x007EFB3C (instance)
+    {&oml::framework::Process::Create<demo::Proc>, &oml::framework::Process::Destroy}, // 0x007F3C10 (instance) BsDemoProc
+    {&oml::framework::Process::Create<BsDemoCancelMgr>, &oml::framework::Process::Destroy}, // 0x007EF5A8 (instance)
+    {&oml::framework::Process::Create<BsIncludeSave>, &oml::framework::Process::Destroy}, // 0x007EE008 (instance)
+    {&oml::framework::Process::Create<BsUpdateSelect>, &oml::framework::Process::Destroy}, // 0x007EEDC4 (instance)
+    {&oml::framework::Process::Create<BsTakumiFlowLoader>, &oml::framework::Process::Destroy}, // 0x007F1470 (instance)
+    {&oml::framework::Process::Create<BsSeadParticleMgr>, &oml::framework::Process::Destroy}, // 0x007F0C48 (instance)
+    {&oml::framework::Process::Create<BsSeadParticleDrawDefault>, &oml::framework::Process::Destroy}, // 0x007F2B58 (instance)
+    {&oml::framework::Process::Create<BsSeadParticleDrawFootmark>, &oml::framework::Process::Destroy}, // 0x007F2BE4 (instance)
+    {&oml::framework::Process::Create<BsSeadParticleDrawFireworks>, &oml::framework::Process::Destroy}, // 0x007F2DA4 (instance)
+    {&oml::framework::Process::Create<BsSeadParticleDrawMinigame>, &oml::framework::Process::Destroy}, // 0x007F2C04 (instance)
+    {&oml::framework::Process::Create<BsSeadParticleDraw2D>, &oml::framework::Process::Destroy}, // 0x007F208C (instance)
+    {&oml::framework::Process::Create<BsModelEffectMgr>, &oml::framework::Process::Destroy}, // 0x007F0388 (instance)
 };
 
 // 0x001D3B28 (name is ours)

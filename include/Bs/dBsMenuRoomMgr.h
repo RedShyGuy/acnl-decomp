@@ -1,25 +1,13 @@
 #pragma once
 
 #include "decomp.h"
+#include "Bs/dBsMenuCamper.h"
 #include "Other/dBase.h"
 #include "Other/dMenuBase.h"
 #include "state/dMode.h"
 
 class BsMenuModelHomeBoard;
 class BsMenuRoomLightSwitch;
-
-// The menu of the RV (ModuleIndoor). code.bin only reads and changes its state: the address of its state Out reaches
-// code.bin as a data import of static.crs (the PMF in the table at 0x00853F28). Only what code.bin uses is laid out;
-// the class name from the process table, the other names are ours.
-class BsMenuCamper : public ::MenuBase, public ::state::Mode<BsMenuCamper>
-{
-public:
-    void State_Out(); // (ModuleIndoor +0x00DE28)
-
-    u8 m_Unknown0x4C[0x12AD - 0x4C];  // 0x004C
-    u8 m_IsCloseRequested;            // 0x12AD (set by BsMenuRoomMgr::Close)
-};
-ASSERT_OFFSET(BsMenuCamper, m_IsCloseRequested, 0x12AD);
 
 // The menu part inside of rooms (BsMenuMgr creates it instead of the map): by BsMenuMgr::s_RoomMgrKind it creates the
 // light switch of a room, the board of the model house or the menu of the RV and closes it again. Class name from
@@ -40,7 +28,10 @@ public:
     };
 
     // (inlined in Create<BsMenuRoomMgr> 0x007EE094)
-    inline BsMenuRoomMgr();
+    BsMenuRoomMgr()
+        : m_pLightSwitch(NULL), m_pModelHomeBoard(NULL), m_pCamper(NULL), m_IsDone(0), m_IsCloseRequested(0)
+    {
+    }
     ~BsMenuRoomMgr(); // 0x00225B94 slot 0x00
     // 0x00225B84 slot 0x04 (deleting dtor)
     oml::framework::Result Initialize(); // 0x0022562C slot 0x0C

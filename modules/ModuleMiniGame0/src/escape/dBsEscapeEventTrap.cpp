@@ -2,7 +2,7 @@
 #include "escape/dBsEscapeEventTrap.h"
 
 namespace escape {
-// ctor address unknown
+// ModuleMiniGame0.cro +0x044F94
 escape::BsEscapeEventTrap::BsEscapeEventTrap()
 {
 }

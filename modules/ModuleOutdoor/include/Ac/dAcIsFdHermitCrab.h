@@ -33,7 +33,7 @@ public:
         s32 end;   // 0x04
     };
 
-    AcIsFdHermitCrab(); // ModuleOutdoor.cro +0x03605C
+    AcIsFdHermitCrab(); // ModuleOutdoor.cro +0x03605C (import thunk 0x00150988)
     virtual ~AcIsFdHermitCrab(); // ModuleOutdoor.cro +0x036124 slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x03578C, the table gets it from the import table of static.crs)
@@ -58,6 +58,9 @@ public:
     u8 m_Unknown256[2];    // 0x256 (not used)
     bool m_Unknown258;     // 0x258 (as in AcIsFdLeaf)
     bool m_IsBlocked;      // 0x259 set when IsBaseUnitBlocked; the speed is then 0 instead of m_pParam->speed
+    virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07E0A0 slot 0x8C
+    virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07E07C slot 0x48
+    virtual void SetupModel(); // ModuleOutdoor.cro +0x035C30 slot 0x70
 };
 ASSERT_SIZE(AcIsFdHermitCrab::Param, 0x14);
 ASSERT_OFFSET(AcIsFdHermitCrab, m_pParam, 0x230);

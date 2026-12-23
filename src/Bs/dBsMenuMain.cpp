@@ -82,9 +82,6 @@ const BsMenuMain::Info BsMenuMain::s_StateInfos[21] = {
     {"家具配置メッセージ", &BsMenuMain::Trans_FurnitureArrangeMessage, &BsMenuMain::State_FurnitureArrangeMessage},
 };
 
-// 0x007EC244
-template oml::framework::Process* oml::framework::Process::Create<BsMenuMain>();
-
 // 0x001A0514 (name is ours)
 void BsMenuMain::UpdateFilter()
 {

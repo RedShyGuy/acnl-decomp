@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpSecretaryPWorks.h"
 
-// ctor address unknown
+// ModuleRealVillage.cro +0x00F6B4
 AcNpcSpSecretaryPWorks::AcNpcSpSecretaryPWorks()
 {
 }

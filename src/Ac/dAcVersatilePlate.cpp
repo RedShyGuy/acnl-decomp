@@ -24,6 +24,3 @@ u16 AcVersatilePlate::GetActorIndex()
     FdInfo::ToUnit(x, z, static_cast<const nn::math::VEC3&>(m_Position));
     return z + (x << 8);
 }
-
-// 0x007F0064
-template oml::framework::Process* oml::framework::Process::Create<AcVersatilePlate>();

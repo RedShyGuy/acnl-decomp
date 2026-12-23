@@ -8,7 +8,7 @@ class AcNpcSpDJKK : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpDJKK(); // ctor address unknown
+    AcNpcSpDJKK(); // ModuleClub.cro +0x001A68 (import thunk 0x00150550)
     virtual ~AcNpcSpDJKK(); // ModuleClub.cro +0x001C34 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleClub.cro +0x011D4C slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleClub.cro +0x011DE8 slot 0x18

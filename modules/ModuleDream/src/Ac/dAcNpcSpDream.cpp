@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpDream.h"
 
-// ctor address unknown
+// ModuleDream.cro +0x00693C
 AcNpcSpDream::AcNpcSpDream()
 {
 }

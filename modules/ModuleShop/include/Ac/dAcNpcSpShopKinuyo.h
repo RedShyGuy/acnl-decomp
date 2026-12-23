@@ -10,7 +10,9 @@ public:
     class LoadHandleHook;
     class SaveHandleHook;
     class TalkRecept;
-    AcNpcSpShopKinuyo(); // ctor address unknown
+    AcNpcSpShopKinuyo(); // ModuleShop.cro +0x00DD68 (import thunk 0x00150A98)
     virtual ~AcNpcSpShopKinuyo(); // ModuleShop.cro +0x00DFD0 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleShop.cro +0x00D6F8 slot 0x24
+    virtual ShopNpcTalkRecept* GetShopRecept(); // ModuleShop.cro +0x00D6EC slot 0x180
+    virtual const ShopNpcTalkRecept* GetShopRecept() const; // ModuleShop.cro +0x022C8C slot 0x184
 };

@@ -2,7 +2,7 @@
 #include "escape/dBsEscapeEventMoveWait.h"
 
 namespace escape {
-// ctor address unknown
+// ModuleMiniGame0.cro +0x085B3C
 escape::BsEscapeEventMoveWait::BsEscapeEventMoveWait()
 {
 }

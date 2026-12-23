@@ -8,7 +8,7 @@ class AcNpcSpCafeTalk : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpCafeTalk(); // ctor address unknown
+    AcNpcSpCafeTalk(); // ModuleCafe.cro +0x00606C (import thunk 0x001508A0)
     virtual ~AcNpcSpCafeTalk(); // ModuleCafe.cro +0x006200 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleCafe.cro +0x00CAAC slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleCafe.cro +0x00CB48 slot 0x18

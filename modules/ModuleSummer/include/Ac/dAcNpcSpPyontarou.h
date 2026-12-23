@@ -8,6 +8,6 @@ class AcNpcSpPyontarou : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpPyontarou(); // ctor address unknown
+    AcNpcSpPyontarou(); // ModuleSummer.cro +0x001C40 (import thunk 0x001509A8)
     virtual ~AcNpcSpPyontarou(); // ModuleSummer.cro +0x001E10 slot 0x00
 };

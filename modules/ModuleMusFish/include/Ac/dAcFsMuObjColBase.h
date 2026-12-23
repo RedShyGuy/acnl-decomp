@@ -11,6 +11,9 @@
 class AcFsMuObjColBase : public ::AcFishMuseumBase, public ::ObjectState<AcFsMuObjColBase>
 {
 public:
-    AcFsMuObjColBase(); // ctor address unknown
+    AcFsMuObjColBase(); // ModuleMusFish.cro +0x013320 (import thunk 0x00150960)
     virtual ~AcFsMuObjColBase(); // ModuleMusFish.cro +0x0133EC slot 0x00
+    virtual void CleanupFish(); // ModuleMusFish.cro +0x013104 slot 0x98
+    virtual const char* vf_0x48(); // ModuleMusFish.cro +0x01A98C slot 0x48
+    virtual void SetupModel(); // ModuleMusFish.cro +0x01322C slot 0x70
 };

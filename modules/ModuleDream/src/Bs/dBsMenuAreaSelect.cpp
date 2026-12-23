@@ -2,7 +2,7 @@
 #include "Other/dMenuBase.h"
 #include "Bs/dBsMenuAreaSelect.h"
 
-// ctor address unknown
+// ModuleDream.cro +0x0087B0
 BsMenuAreaSelect::BsMenuAreaSelect()
 {
 }

@@ -7,5 +7,5 @@ class AcNpcSpKotobukiMining
 {
 public:
     class TalkRecept;
-    AcNpcSpKotobukiMining(); // ctor address unknown
+    AcNpcSpKotobukiMining(); // ModuleTour.cro +0x00998C (import thunk 0x00150CD0)
 };

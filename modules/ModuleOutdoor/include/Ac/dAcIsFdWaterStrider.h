@@ -14,7 +14,7 @@
 class AcIsFdWaterStrider : public ::AcInsectFieldSwim, public ::ResourceGetSklVis, public ::ObjectState<AcIsFdWaterStrider>
 {
 public:
-    AcIsFdWaterStrider(); // ModuleOutdoor.cro +0x0577E4
+    AcIsFdWaterStrider(); // ModuleOutdoor.cro +0x0577E4 (import thunk 0x00150B08)
     virtual ~AcIsFdWaterStrider(); // ModuleOutdoor.cro +0x05787C slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x057184, the table gets it from the import table of static.crs)
@@ -24,6 +24,9 @@ public:
     const AcInsectFieldSwim::Param* m_pParam; // 0x234 (OnSetup)
     s32 m_Frames;                             // 0x238 counts up to m_FrameLimit, then the state changes
     s32 m_FrameLimit;                         // 0x23C
+    virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07E514 slot 0x8C
+    virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07E4F0 slot 0x48
+    virtual void SetupModel(); // ModuleOutdoor.cro +0x057620 slot 0x70
 };
 ASSERT_OFFSET(AcIsFdWaterStrider, m_pParam, 0x234);
 ASSERT_OFFSET(AcIsFdWaterStrider, m_FrameLimit, 0x23C);

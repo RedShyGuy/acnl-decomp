@@ -31,9 +31,6 @@ const BsMenuRandomHeadsUp::Info BsMenuRandomHeadsUp::s_StateInfos[4] = {
     {"次のメッセージ", &BsMenuRandomHeadsUp::Trans_NextMessage, &BsMenuRandomHeadsUp::State_NextMessage},
 };
 
-// 0x007F1884
-template oml::framework::Process* oml::framework::Process::Create<BsMenuRandomHeadsUp>();
-
 // 0x002F30F4 (name is ours)
 void BsMenuRandomHeadsUp::UpdateTexts()
 {
@@ -177,13 +174,6 @@ oml::framework::Result BsMenuRandomHeadsUp::Finalize()
     m_Reader.Clear();
     s_pInstance = NULL;
     return oml::framework::RESULT_SUCCESS;
-}
-
-BsMenuRandomHeadsUp::BsMenuRandomHeadsUp() : m_Title(128, 64), m_Message(450, 120)
-{
-    m_Random.init(0);
-    m_Timer = 0;
-    m_Index = 0;
 }
 
 // 0x002F3914 (name after the RTTI)

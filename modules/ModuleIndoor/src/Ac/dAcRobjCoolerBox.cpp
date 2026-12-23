@@ -3,7 +3,7 @@
 #include "Other/dDemoActor.h"
 #include "Ac/dAcRobjCoolerBox.h"
 
-// ctor address unknown
+// ModuleIndoor.cro +0x01B070
 AcRobjCoolerBox::AcRobjCoolerBox()
 {
 }
@@ -23,3 +23,32 @@ oml::framework::Result AcRobjCoolerBox::Draw()
 {
 }
 
+// ModuleIndoor.cro +0x01AA5C slot 0x78
+bool AcRobjCoolerBox::StartInitialize()
+{
+}
+
+// ModuleIndoor.cro +0x01A984 slot 0x7C
+oml::framework::Result AcRobjCoolerBox::UpdateInitialize()
+{
+}
+
+// ModuleIndoor.cro +0x01A578 slot 0x80
+bool AcRobjCoolerBox::EndInitialize()
+{
+}
+
+// ModuleIndoor.cro +0x01AD30 slot 0x84
+bool AcRobjCoolerBox::StartFinalize()
+{
+}
+
+// ModuleIndoor.cro +0x01AD28 slot 0x88
+oml::framework::Result AcRobjCoolerBox::UpdateFinalize()
+{
+}
+
+// ModuleIndoor.cro +0x01AC24 slot 0x8C
+bool AcRobjCoolerBox::EndFinalize()
+{
+}

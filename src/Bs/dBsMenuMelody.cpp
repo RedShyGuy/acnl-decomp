@@ -79,9 +79,6 @@ const u8 BsMenuMelody::s_NoteToPosition[SoundMelodyPlayerBase::NOTE_NUM] = {
     MelodyIcon::POSITION_REST,
 };
 
-// 0x007ED9F4
-template oml::framework::Process* oml::framework::Process::Create<BsMenuMelody>();
-
 // 0x001FCCA4 (name is ours)
 void BsMenuMelody::UpdateTouch()
 {

@@ -7,7 +7,7 @@
 class BsSealifeMuseumMgr : public ::Base
 {
 public:
-    BsSealifeMuseumMgr(); // ctor address unknown
+    BsSealifeMuseumMgr(); // ModuleMusFish.cro +0x016DDC (import thunk 0x00150B98)
     virtual ~BsSealifeMuseumMgr(); // ModuleMusFish.cro +0x016E80 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleMusFish.cro +0x016960 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleMusFish.cro +0x016D1C slot 0x18

@@ -12,7 +12,7 @@ class BsTitle : public ::Base, public ::script::ITalkRecept, public ::script::IF
 {
 public:
     class PNameRecept;
-    BsTitle(); // ctor address unknown
+    BsTitle(); // ModuleVillage.cro +0x018554 (import thunk 0x00150DC0)
     virtual ~BsTitle(); // ModuleVillage.cro +0x00D360 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleVillage.cro +0x018228 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleVillage.cro +0x018334 slot 0x18

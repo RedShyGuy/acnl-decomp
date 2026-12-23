@@ -334,6 +334,3 @@ BsMenuLetterEditer::~BsMenuLetterEditer()
 {
     // (only the members are destroyed)
 }
-
-// 0x007F10A8
-template oml::framework::Process* oml::framework::Process::Create<BsMenuLetterEditer>();

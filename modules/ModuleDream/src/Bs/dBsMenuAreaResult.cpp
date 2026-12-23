@@ -2,7 +2,7 @@
 #include "Other/dMenuBase.h"
 #include "Bs/dBsMenuAreaResult.h"
 
-// ctor address unknown
+// ModuleDream.cro +0x007A4C
 BsMenuAreaResult::BsMenuAreaResult()
 {
 }

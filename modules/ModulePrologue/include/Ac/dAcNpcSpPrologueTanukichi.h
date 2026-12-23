@@ -8,7 +8,7 @@ class AcNpcSpPrologueTanukichi : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpPrologueTanukichi(); // ctor address unknown
+    AcNpcSpPrologueTanukichi(); // ModulePrologue.cro +0x00563C (import thunk 0x00150D40)
     virtual ~AcNpcSpPrologueTanukichi(); // ModulePrologue.cro +0x0057FC slot 0x00
     virtual oml::framework::Result Initialize(); // ModulePrologue.cro +0x007110 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModulePrologue.cro +0x0071AC slot 0x18

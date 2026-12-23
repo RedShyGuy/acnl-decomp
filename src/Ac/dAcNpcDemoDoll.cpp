@@ -17,9 +17,6 @@ inline void SetTops(NpcModel* model, SvFgName tops)
 }
 } // namespace
 
-// 0x007EDD74
-template oml::framework::Process* oml::framework::Process::Create<AcNpcDemoDoll>();
-
 // 0x0020E9D0
 bool AcNpcDemoDoll::EndInitialize()
 {

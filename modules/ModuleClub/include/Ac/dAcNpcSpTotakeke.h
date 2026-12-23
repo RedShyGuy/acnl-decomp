@@ -8,7 +8,7 @@ class AcNpcSpTotakeke : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpTotakeke(); // ctor address unknown
+    AcNpcSpTotakeke(); // ModuleClub.cro +0x008044 (import thunk 0x00150900)
     virtual ~AcNpcSpTotakeke(); // ModuleClub.cro +0x008208 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleClub.cro +0x007C70 slot 0x24
 };

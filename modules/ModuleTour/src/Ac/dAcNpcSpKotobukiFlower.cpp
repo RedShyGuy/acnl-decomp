@@ -1,6 +1,6 @@
 #include "Ac/dAcNpcSpKotobukiFlower.h"
 
-// ctor address unknown
+// ModuleTour.cro +0x0094E8
 AcNpcSpKotobukiFlower::AcNpcSpKotobukiFlower()
 {
 }

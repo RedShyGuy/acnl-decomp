@@ -13,4 +13,6 @@ public:
     virtual oml::framework::Result Finalize(); // ModuleOutdoor.cro +0x05DD80 slot 0x18
     virtual oml::framework::Result Calc(); // ModuleOutdoor.cro +0x05DD60 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x05DCA0 slot 0x30
+    virtual void UpdateRotation(); // ModuleOutdoor.cro +0x05DC34 slot 0x5C
+    virtual void UpdateColors(); // ModuleOutdoor.cro +0x05DC30 slot 0x60
 };

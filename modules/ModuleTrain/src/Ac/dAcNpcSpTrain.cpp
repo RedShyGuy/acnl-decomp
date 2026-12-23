@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpTrain.h"
 
-// ctor address unknown
+// ModuleTrain.cro +0x0035E0
 AcNpcSpTrain::AcNpcSpTrain()
 {
 }

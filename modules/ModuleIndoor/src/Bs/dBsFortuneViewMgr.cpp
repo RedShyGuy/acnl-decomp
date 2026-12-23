@@ -2,7 +2,7 @@
 #include "Other/dBase.h"
 #include "Bs/dBsFortuneViewMgr.h"
 
-// ctor address unknown
+// ModuleIndoor.cro +0x021DC4
 BsFortuneViewMgr::BsFortuneViewMgr()
 {
 }
@@ -37,3 +37,32 @@ bool BsFortuneViewMgr::Unk0()
 {
 }
 
+// ModuleIndoor.cro +0x021834 slot 0x40
+bool BsFortuneViewMgr::StartInitialize()
+{
+}
+
+// ModuleIndoor.cro +0x021474 slot 0x44
+oml::framework::Result BsFortuneViewMgr::UpdateInitialize()
+{
+}
+
+// ModuleIndoor.cro +0x021258 slot 0x48
+bool BsFortuneViewMgr::EndInitialize()
+{
+}
+
+// ModuleIndoor.cro +0x021B20 slot 0x4C
+bool BsFortuneViewMgr::StartFinalize()
+{
+}
+
+// ModuleIndoor.cro +0x0219B8 slot 0x50
+oml::framework::Result BsFortuneViewMgr::UpdateFinalize()
+{
+}
+
+// ModuleIndoor.cro +0x0219B0 slot 0x54
+bool BsFortuneViewMgr::EndFinalize()
+{
+}

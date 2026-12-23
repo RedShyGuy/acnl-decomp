@@ -12,7 +12,7 @@
 class AcIsFdFly : public ::AcInsectFieldFly, public ::ResourceGetSkeletal, public ::ObjectState<AcIsFdFly>
 {
 public:
-    AcIsFdFly(); // ctor address unknown
+    AcIsFdFly(); // ModuleOutdoor.cro +0x07AE8C (import thunk 0x00150DF0)
     virtual ~AcIsFdFly(); // ModuleOutdoor.cro +0x07AF78 slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x07A39C, the table gets it from the import table of static.crs)
@@ -21,4 +21,7 @@ public:
     {
         // empty (in the original too)
     }
+    virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07F4B4 slot 0x8C
+    virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07F490 slot 0x48
+    virtual void SetupModel(); // ModuleOutdoor.cro +0x07AC08 slot 0x70
 };

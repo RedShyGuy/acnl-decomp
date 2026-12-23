@@ -2,7 +2,7 @@
 #include "Other/dBase.h"
 #include "Bs/dBsAmiiboCamera.h"
 
-// ctor address unknown
+// ModuleAmiiboCamera.cro +0x002958
 BsAmiiboCamera::BsAmiiboCamera()
 {
 }

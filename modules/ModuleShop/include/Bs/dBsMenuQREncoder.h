@@ -9,7 +9,7 @@
 class BsMenuQREncoder : public ::MenuBase, public ::state::Mode<BsMenuQREncoder>
 {
 public:
-    BsMenuQREncoder(); // ctor address unknown
+    BsMenuQREncoder(); // ModuleShop.cro +0x008574 (import thunk 0x00150958)
     virtual ~BsMenuQREncoder(); // ModuleShop.cro +0x0086AC slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleShop.cro +0x007F54 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleShop.cro +0x00830C slot 0x18

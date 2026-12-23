@@ -8,8 +8,14 @@
 class BsVrboxRainbow : public ::UtlBase<Base>
 {
 public:
-    BsVrboxRainbow(); // ctor address unknown
+    BsVrboxRainbow(); // ModuleOutdoor.cro +0x02BC70 (import thunk 0x00150828)
     virtual ~BsVrboxRainbow(); // ModuleOutdoor.cro +0x02BD0C slot 0x00
     virtual oml::framework::Result Calc(); // ModuleOutdoor.cro +0x02BAE0 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x02BA94 slot 0x30
+    virtual bool StartInitialize(); // ModuleOutdoor.cro +0x02B9D8 slot 0x40
+    virtual oml::framework::Result UpdateInitialize(); // ModuleOutdoor.cro +0x02B93C slot 0x44
+    virtual bool EndInitialize(); // ModuleOutdoor.cro +0x02B844 slot 0x48
+    virtual bool StartFinalize(); // ModuleOutdoor.cro +0x02BA80 slot 0x4C
+    virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x02BA6C slot 0x50
+    virtual bool EndFinalize(); // ModuleOutdoor.cro +0x02BA48 slot 0x54
 };

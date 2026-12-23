@@ -23,9 +23,6 @@ const BsMenuChat::Info BsMenuChat::s_StateInfos[6] = {
     {"window Out wait", &BsMenuChat::Trans_WindowOutWait, &BsMenuChat::State_WindowOutWait},
 };
 
-// 0x007EC1DC
-template oml::framework::Process* oml::framework::Process::Create<BsMenuChat>();
-
 // 0x001937F4 Wait
 void BsMenuChat::State_Wait()
 {

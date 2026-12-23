@@ -26,3 +26,17 @@ oml::framework::Result AcIsFdMoleCricket::Draw()
 {
 }
 
+// ModuleOutdoor.cro +0x07E23C slot 0x8C
+u32 AcIsFdMoleCricket::vf_0x8C()
+{
+}
+
+// ModuleOutdoor.cro +0x07E218 slot 0x48
+const char* AcIsFdMoleCricket::vf_0x48()
+{
+}
+
+// ModuleOutdoor.cro +0x04F690 slot 0x70
+void AcIsFdMoleCricket::SetupModel()
+{
+}

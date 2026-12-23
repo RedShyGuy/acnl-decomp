@@ -2,7 +2,7 @@
 #include "Other/dMenuBase.h"
 #include "Bs/dBsMenuNfcReader.h"
 
-// ctor address unknown
+// ModuleIndoor.cro +0x020630
 BsMenuNfcReader::BsMenuNfcReader()
 {
 }

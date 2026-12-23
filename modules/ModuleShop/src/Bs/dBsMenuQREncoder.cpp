@@ -2,7 +2,7 @@
 #include "Other/dMenuBase.h"
 #include "Bs/dBsMenuQREncoder.h"
 
-// ctor address unknown
+// ModuleShop.cro +0x008574
 BsMenuQREncoder::BsMenuQREncoder()
 {
 }

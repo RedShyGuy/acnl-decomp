@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpKappei.h"
 
-// ctor address unknown
+// ModuleKappei.cro +0x001E70
 AcNpcSpKappei::AcNpcSpKappei()
 {
 }

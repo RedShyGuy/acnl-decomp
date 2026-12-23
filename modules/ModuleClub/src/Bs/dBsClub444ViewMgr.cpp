@@ -2,7 +2,7 @@
 #include "Other/dBase.h"
 #include "Bs/dBsClub444ViewMgr.h"
 
-// ctor address unknown
+// ModuleClub.cro +0x00F450
 BsClub444ViewMgr::BsClub444ViewMgr()
 {
 }
@@ -37,3 +37,32 @@ bool BsClub444ViewMgr::Unk0()
 {
 }
 
+// ModuleClub.cro +0x00DDF8 slot 0x40
+bool BsClub444ViewMgr::StartInitialize()
+{
+}
+
+// ModuleClub.cro +0x00DC18 slot 0x44
+oml::framework::Result BsClub444ViewMgr::UpdateInitialize()
+{
+}
+
+// ModuleClub.cro +0x00CE54 slot 0x48
+bool BsClub444ViewMgr::EndInitialize()
+{
+}
+
+// ModuleClub.cro +0x00E274 slot 0x4C
+bool BsClub444ViewMgr::StartFinalize()
+{
+}
+
+// ModuleClub.cro +0x00E26C slot 0x50
+oml::framework::Result BsClub444ViewMgr::UpdateFinalize()
+{
+}
+
+// ModuleClub.cro +0x00E07C slot 0x54
+bool BsClub444ViewMgr::EndFinalize()
+{
+}

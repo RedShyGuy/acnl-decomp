@@ -2,7 +2,7 @@
 #include "Ac/dAcStrc.h"
 #include "Ac/dAcStrcIslandHut.h"
 
-// ctor address unknown
+// ModuleOutdoor.cro +0x0350C4
 AcStrcIslandHut::AcStrcIslandHut()
 {
 }
@@ -22,3 +22,32 @@ oml::framework::Result AcStrcIslandHut::Draw()
 {
 }
 
+// ModuleOutdoor.cro +0x034D74 slot 0xD8
+bool AcStrcIslandHut::StartInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x034D38 slot 0xDC
+oml::framework::Result AcStrcIslandHut::UpdateInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x034A38 slot 0xE0
+bool AcStrcIslandHut::EndInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x034EC0 slot 0xE4
+bool AcStrcIslandHut::StartFinalize()
+{
+}
+
+// ModuleOutdoor.cro +0x034E90 slot 0xE8
+oml::framework::Result AcStrcIslandHut::UpdateFinalize()
+{
+}
+
+// ModuleOutdoor.cro +0x034E88 slot 0xEC
+bool AcStrcIslandHut::EndFinalize()
+{
+}

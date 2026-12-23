@@ -81,9 +81,6 @@ const BsMenuLetter::Info BsMenuLetter::s_StateInfos[9] = {
     {"メロディ再生ボタンout", &BsMenuLetter::Trans_PlayerOut, &BsMenuLetter::State_PlayerOut},
 };
 
-// 0x007ED830
-template oml::framework::Process* oml::framework::Process::Create<BsMenuLetter>();
-
 // 0x001FB344 slot 0x44
 void BsMenuLetter::OnClose()
 {

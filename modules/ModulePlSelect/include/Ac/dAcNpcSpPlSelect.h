@@ -8,7 +8,7 @@ class AcNpcSpPlSelect : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpPlSelect(); // ctor address unknown
+    AcNpcSpPlSelect(); // ModulePlSelect.cro +0x003B58 (import thunk 0x001508D0)
     virtual ~AcNpcSpPlSelect(); // ModulePlSelect.cro +0x003DCC slot 0x00
     virtual oml::framework::Result Initialize(); // ModulePlSelect.cro +0x004FA8 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModulePlSelect.cro +0x005044 slot 0x18

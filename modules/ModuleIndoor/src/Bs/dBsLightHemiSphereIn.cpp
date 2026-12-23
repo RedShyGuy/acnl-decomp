@@ -11,3 +11,7 @@ BsLightHemiSphereIn::~BsLightHemiSphereIn()
 {
 }
 
+// ModuleIndoor.cro +0x038E64 slot 0x4C
+void BsLightHemiSphereIn::ApplyDirection()
+{
+}

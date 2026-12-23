@@ -20,3 +20,18 @@ bool AcIsFdHermitCrab::TestUnit(s32, s32, f32)
     // (module code: not decompiled yet; see the header)
     return false;
 }
+
+// ModuleOutdoor.cro +0x07E0A0 slot 0x8C
+u32 AcIsFdHermitCrab::vf_0x8C()
+{
+}
+
+// ModuleOutdoor.cro +0x07E07C slot 0x48
+const char* AcIsFdHermitCrab::vf_0x48()
+{
+}
+
+// ModuleOutdoor.cro +0x035C30 slot 0x70
+void AcIsFdHermitCrab::SetupModel()
+{
+}

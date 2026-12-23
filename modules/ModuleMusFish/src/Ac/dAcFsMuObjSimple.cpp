@@ -2,7 +2,7 @@
 #include "Other/dActor.h"
 #include "Ac/dAcFsMuObjSimple.h"
 
-// ctor address unknown
+// ModuleMusFish.cro +0x00A8CC
 AcFsMuObjSimple::AcFsMuObjSimple()
 {
 }

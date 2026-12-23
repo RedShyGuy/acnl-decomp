@@ -1,7 +1,7 @@
 #include "Other/dBase.h"
 #include "Bs/dBsObjControl.h"
 
-// ctor address unknown
+// ModuleFtr.cro +0x0097B4
 BsObjControl::BsObjControl()
 {
 }

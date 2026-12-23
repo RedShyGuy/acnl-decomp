@@ -8,11 +8,17 @@
 class BsBuoyMgr : public ::UtlBase<Base>
 {
 public:
-    BsBuoyMgr(); // ctor address unknown
+    BsBuoyMgr(); // ModuleOutdoor.cro +0x07D02C (import thunk 0x00150E20)
     virtual ~BsBuoyMgr(); // ModuleOutdoor.cro +0x07D160 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleOutdoor.cro +0x082F30 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleOutdoor.cro +0x082FCC slot 0x18
     virtual oml::framework::Result Calc(); // ModuleOutdoor.cro +0x07CC60 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x07C8D8 slot 0x30
     virtual bool Unk0(); // ModuleOutdoor.cro +0x07E638 slot 0x3C
+    virtual bool StartInitialize(); // ModuleOutdoor.cro +0x07C584 slot 0x40
+    virtual oml::framework::Result UpdateInitialize(); // ModuleOutdoor.cro +0x07C284 slot 0x44
+    virtual bool EndInitialize(); // ModuleOutdoor.cro +0x07BA20 slot 0x48
+    virtual bool StartFinalize(); // ModuleOutdoor.cro +0x07C8D0 slot 0x4C
+    virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x07C8C8 slot 0x50
+    virtual bool EndFinalize(); // ModuleOutdoor.cro +0x07C6CC slot 0x54
 };

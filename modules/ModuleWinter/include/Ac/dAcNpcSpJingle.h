@@ -8,6 +8,6 @@ class AcNpcSpJingle : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpJingle(); // ctor address unknown
+    AcNpcSpJingle(); // ModuleWinter.cro +0x00C258 (import thunk 0x001506C0)
     virtual ~AcNpcSpJingle(); // ModuleWinter.cro +0x00C410 slot 0x00
 };

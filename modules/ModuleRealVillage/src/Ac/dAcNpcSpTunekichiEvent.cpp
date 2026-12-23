@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpTunekichiEvent.h"
 
-// ctor address unknown
+// ModuleRealVillage.cro +0x00DA34
 AcNpcSpTunekichiEvent::AcNpcSpTunekichiEvent()
 {
 }

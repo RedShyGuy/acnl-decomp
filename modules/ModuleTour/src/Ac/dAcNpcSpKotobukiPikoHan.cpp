@@ -1,6 +1,6 @@
 #include "Ac/dAcNpcSpKotobukiPikoHan.h"
 
-// ctor address unknown
+// ModuleTour.cro +0x009E4C
 AcNpcSpKotobukiPikoHan::AcNpcSpKotobukiPikoHan()
 {
 }

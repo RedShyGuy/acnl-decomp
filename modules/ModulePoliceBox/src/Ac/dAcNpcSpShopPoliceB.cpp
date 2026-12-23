@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSpShopPolice.h"
 #include "Ac/dAcNpcSpShopPoliceB.h"
 
-// ctor address unknown
+// ModulePoliceBox.cro +0x00188C
 AcNpcSpShopPoliceB::AcNpcSpShopPoliceB()
 {
 }

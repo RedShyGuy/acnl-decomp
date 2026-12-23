@@ -3,7 +3,7 @@
 #include "Ac/dAcInsectMuseumBase.h"
 #include "Ac/dAcIsMuHornet.h"
 
-// ctor address unknown
+// ModuleMusIns.cro +0x004F90
 AcIsMuHornet::AcIsMuHornet()
 {
 }
@@ -13,3 +13,17 @@ AcIsMuHornet::~AcIsMuHornet()
 {
 }
 
+// ModuleMusIns.cro +0x011B1C slot 0x8C
+u32 AcIsMuHornet::vf_0x8C()
+{
+}
+
+// ModuleMusIns.cro +0x011AF8 slot 0x48
+const char* AcIsMuHornet::vf_0x48()
+{
+}
+
+// ModuleMusIns.cro +0x004E40 slot 0x70
+void AcIsMuHornet::SetupModel()
+{
+}

@@ -2,7 +2,7 @@
 #include "esc/dAcNpcEscape.h"
 
 namespace esc {
-// ctor address unknown
+// ModuleMiniGame0.cro +0x00E808
 esc::AcNpcEscape::AcNpcEscape()
 {
 }

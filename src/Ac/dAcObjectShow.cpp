@@ -90,9 +90,6 @@ inline bool HasBookAnim(const g3d::ResourceLoader* loader)
 }
 } // namespace
 
-// 0x007ECD9C
-template oml::framework::Process* oml::framework::Process::Create<AcObjectShow>();
-
 // (set by the static initializer below)
 // 0x0098662C
 nn::math::VEC3 AcObjectShow::s_BookPosition(0.0f, 0.0f, -150.0f);

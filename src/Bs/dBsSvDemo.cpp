@@ -459,7 +459,3 @@ BsSvDemo::~BsSvDemo()
 // the copy of Change for BsSvDemo
 // 0x0081C424
 template void state::Mode<BsSvDemo>::Change(Func func);
-
-// the factory of the process
-// 0x007F34CC
-template oml::framework::Process* oml::framework::Process::Create<BsSvDemo>();

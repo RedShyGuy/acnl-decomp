@@ -8,6 +8,6 @@ class AcNpcSpSecretaryGpEvent : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpSecretaryGpEvent(); // ctor address unknown
+    AcNpcSpSecretaryGpEvent(); // ModuleRealVillage.cro +0x010974 (import thunk 0x00150D20)
     virtual ~AcNpcSpSecretaryGpEvent(); // ModuleRealVillage.cro +0x010AF0 slot 0x00
 };

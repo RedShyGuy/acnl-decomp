@@ -2,7 +2,7 @@
 #include "Other/dMenuBase.h"
 #include "Bs/dBsMenuInteriorEditor.h"
 
-// ctor address unknown
+// ModuleIndoor.cro +0x03E260
 BsMenuInteriorEditor::BsMenuInteriorEditor()
 {
 }

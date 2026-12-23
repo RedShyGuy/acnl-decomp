@@ -8,10 +8,16 @@
 class AcRobjPlayerSelect : public ::UtlBase<Actor>
 {
 public:
-    AcRobjPlayerSelect(); // ctor address unknown
+    AcRobjPlayerSelect(); // ModulePlSelect.cro +0x004738 (import thunk 0x00150B58)
     virtual ~AcRobjPlayerSelect(); // ModulePlSelect.cro +0x004840 slot 0x00
     virtual oml::framework::Result Initialize(); // ModulePlSelect.cro +0x004E14 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModulePlSelect.cro +0x004EB0 slot 0x18
     virtual oml::framework::Result Calc(); // ModulePlSelect.cro +0x004648 slot 0x24
     virtual oml::framework::Result Draw(); // ModulePlSelect.cro +0x004630 slot 0x30
+    virtual bool StartInitialize(); // ModulePlSelect.cro +0x0043A0 slot 0x44
+    virtual oml::framework::Result UpdateInitialize(); // ModulePlSelect.cro +0x0042B8 slot 0x48
+    virtual bool EndInitialize(); // ModulePlSelect.cro +0x003EEC slot 0x4C
+    virtual bool StartFinalize(); // ModulePlSelect.cro +0x0045E0 slot 0x50
+    virtual oml::framework::Result UpdateFinalize(); // ModulePlSelect.cro +0x0045D8 slot 0x54
+    virtual bool EndFinalize(); // ModulePlSelect.cro +0x0044F8 slot 0x58
 };

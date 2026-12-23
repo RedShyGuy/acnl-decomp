@@ -11,7 +11,7 @@
 class BsMenuAmiiboPhoto : public ::MenuBase, public ::script::ITalkRecept, public ::state::Mode<BsMenuAmiiboPhoto>
 {
 public:
-    BsMenuAmiiboPhoto(); // ctor address unknown
+    BsMenuAmiiboPhoto(); // ModuleAmiiboCamera.cro +0x00BF30 (import thunk 0x00150AE8)
     virtual ~BsMenuAmiiboPhoto(); // ModuleAmiiboCamera.cro +0x008240 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleAmiiboCamera.cro +0x00B7F4 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleAmiiboCamera.cro +0x00BE24 slot 0x18

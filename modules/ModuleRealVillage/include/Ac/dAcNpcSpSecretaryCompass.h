@@ -8,6 +8,6 @@ class AcNpcSpSecretaryCompass : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpSecretaryCompass(); // ctor address unknown
+    AcNpcSpSecretaryCompass(); // ModuleRealVillage.cro +0x00FDD4 (import thunk 0x00150D18)
     virtual ~AcNpcSpSecretaryCompass(); // ModuleRealVillage.cro +0x00FF58 slot 0x00
 };

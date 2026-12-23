@@ -536,6 +536,3 @@ BsMenuSendMailLand::~BsMenuSendMailLand()
 {
     // (only the members are destroyed)
 }
-
-// 0x007F142C
-template oml::framework::Process* oml::framework::Process::Create<BsMenuSendMailLand>();

@@ -8,6 +8,6 @@ class AcNpcSpGraceOut : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpGraceOut(); // ctor address unknown
+    AcNpcSpGraceOut(); // ModuleRealVillage.cro +0x0055A0 (import thunk 0x001508B8)
     virtual ~AcNpcSpGraceOut(); // ModuleRealVillage.cro +0x005758 slot 0x00
 };

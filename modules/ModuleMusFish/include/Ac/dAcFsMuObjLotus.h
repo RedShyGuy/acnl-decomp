@@ -10,7 +10,7 @@
 class AcFsMuObjLotus : public ::Actor, public ::ResourceLoadAsyncSkeletal
 {
 public:
-    AcFsMuObjLotus(); // ctor address unknown
+    AcFsMuObjLotus(); // ModuleMusFish.cro +0x00A474 (import thunk 0x00150760)
     virtual ~AcFsMuObjLotus(); // ModuleMusFish.cro +0x00A504 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleMusFish.cro +0x00A230 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleMusFish.cro +0x00A3BC slot 0x18

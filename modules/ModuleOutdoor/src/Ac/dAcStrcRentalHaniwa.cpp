@@ -2,7 +2,7 @@
 #include "Ac/dAcStrc.h"
 #include "Ac/dAcStrcRentalHaniwa.h"
 
-// ctor address unknown
+// ModuleOutdoor.cro +0x05ABC8
 AcStrcRentalHaniwa::AcStrcRentalHaniwa()
 {
 }
@@ -22,3 +22,32 @@ oml::framework::Result AcStrcRentalHaniwa::Draw()
 {
 }
 
+// ModuleOutdoor.cro +0x05A7D0 slot 0xD8
+bool AcStrcRentalHaniwa::StartInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x05A6EC slot 0xDC
+oml::framework::Result AcStrcRentalHaniwa::UpdateInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x05A320 slot 0xE0
+bool AcStrcRentalHaniwa::EndInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x05AA10 slot 0xE4
+bool AcStrcRentalHaniwa::StartFinalize()
+{
+}
+
+// ModuleOutdoor.cro +0x05A93C slot 0xE8
+oml::framework::Result AcStrcRentalHaniwa::UpdateFinalize()
+{
+}
+
+// ModuleOutdoor.cro +0x05A934 slot 0xEC
+bool AcStrcRentalHaniwa::EndFinalize()
+{
+}

@@ -2,7 +2,7 @@
 #include "Other/dMenuBase.h"
 #include "Bs/dBsMenuTicketExchange.h"
 
-// ctor address unknown
+// ModuleVillage.cro +0x003C78
 BsMenuTicketExchange::BsMenuTicketExchange()
 {
 }

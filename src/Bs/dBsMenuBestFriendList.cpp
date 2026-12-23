@@ -160,9 +160,6 @@ const BsMenuBestFriendList::Info BsMenuBestFriendList::s_StateInfos[17] = {
     {"Idle", &BsMenuBestFriendList::Trans_Idle, &BsMenuBestFriendList::State_Idle},
 };
 
-// 0x007F1C5C
-template oml::framework::Process* oml::framework::Process::Create<BsMenuBestFriendList>();
-
 // 0x00305D4C (name is ours)
 void BsMenuBestFriendList::OpenEulaRetryDialog()
 {

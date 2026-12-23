@@ -9,7 +9,7 @@
 class BsTripList : public ::MenuBase, public ::state::Mode<BsTripList>
 {
 public:
-    BsTripList(); // ctor address unknown
+    BsTripList(); // ModuleStation.cro +0x002A88 (import thunk 0x00150508)
     virtual ~BsTripList(); // ModuleStation.cro +0x006BAC slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleStation.cro +0x001FD0 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleStation.cro +0x002638 slot 0x18

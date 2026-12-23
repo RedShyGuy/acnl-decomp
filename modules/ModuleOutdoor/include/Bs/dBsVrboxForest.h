@@ -8,8 +8,14 @@
 class BsVrboxForest : public ::UtlBase<Base>
 {
 public:
-    BsVrboxForest(); // ctor address unknown
+    BsVrboxForest(); // ModuleOutdoor.cro +0x01E12C (import thunk 0x00150738)
     virtual ~BsVrboxForest(); // ModuleOutdoor.cro +0x01E1A8 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleOutdoor.cro +0x01E11C slot 0x24
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x01E0FC slot 0x30
+    virtual bool StartInitialize(); // ModuleOutdoor.cro +0x01E030 slot 0x40
+    virtual oml::framework::Result UpdateInitialize(); // ModuleOutdoor.cro +0x01DE88 slot 0x44
+    virtual bool EndInitialize(); // ModuleOutdoor.cro +0x01DD1C slot 0x48
+    virtual bool StartFinalize(); // ModuleOutdoor.cro +0x01E0E8 slot 0x4C
+    virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x01E0C8 slot 0x50
+    virtual bool EndFinalize(); // ModuleOutdoor.cro +0x01E0A4 slot 0x54
 };

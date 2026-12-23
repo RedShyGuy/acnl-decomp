@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpSecretaryGpEvent.h"
 
-// ctor address unknown
+// ModuleRealVillage.cro +0x010974
 AcNpcSpSecretaryGpEvent::AcNpcSpSecretaryGpEvent()
 {
 }

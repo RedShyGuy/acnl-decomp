@@ -12,7 +12,7 @@
 class AcCockroach : public ::Actor, public ::ResourceGetSklVis, public ::ObjectState<AcCockroach>
 {
 public:
-    AcCockroach(); // ctor address unknown
+    AcCockroach(); // ModuleIndoor.cro +0x0072B0 (import thunk 0x00150518)
     virtual ~AcCockroach(); // ModuleIndoor.cro +0x035DAC slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleIndoor.cro +0x006FD0 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleIndoor.cro +0x007268 slot 0x18

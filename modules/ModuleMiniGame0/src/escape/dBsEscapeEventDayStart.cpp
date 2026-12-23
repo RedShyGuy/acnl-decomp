@@ -2,7 +2,7 @@
 #include "escape/dBsEscapeEventDayStart.h"
 
 namespace escape {
-// ctor address unknown
+// ModuleMiniGame0.cro +0x083F24
 escape::BsEscapeEventDayStart::BsEscapeEventDayStart()
 {
 }

@@ -16,9 +16,6 @@ const BsMenuAtm::Info BsMenuAtm::s_StateInfos[6] = {
     {"待機", &BsMenuAtm::Trans_Idle, &BsMenuAtm::State_Idle},
 };
 
-// 0x007F37D4
-template oml::framework::Process* oml::framework::Process::Create<BsMenuAtm>();
-
 // 0x006D192C 待機
 void BsMenuAtm::State_Idle()
 {

@@ -12,7 +12,7 @@
 class AcIsFdAnt : public ::AcInsectFieldBase, public ::ResourceGetSklVisMat, public ::ObjectState<AcIsFdAnt>
 {
 public:
-    AcIsFdAnt(); // ctor address unknown
+    AcIsFdAnt(); // ModuleOutdoor.cro +0x079EC4 (import thunk 0x00150DE8)
     virtual ~AcIsFdAnt(); // ModuleOutdoor.cro +0x079F50 slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x079CAC, the table gets it from the import table of static.crs)
@@ -21,4 +21,7 @@ public:
     {
         // empty (in the original too)
     }
+    virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07F444 slot 0x8C
+    virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07F420 slot 0x48
+    virtual void SetupModel(); // ModuleOutdoor.cro +0x079D60 slot 0x70
 };

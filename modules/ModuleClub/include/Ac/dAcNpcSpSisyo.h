@@ -8,7 +8,7 @@ class AcNpcSpSisyo : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpSisyo(); // ctor address unknown
+    AcNpcSpSisyo(); // ModuleClub.cro +0x003388 (import thunk 0x00150600)
     virtual ~AcNpcSpSisyo(); // ModuleClub.cro +0x0035C4 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleClub.cro +0x0031B8 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleClub.cro +0x0031B4 slot 0x30

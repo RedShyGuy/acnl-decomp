@@ -16,3 +16,17 @@ bool AcInsectMuseumBase::Unk0()
 {
 }
 
+// ModuleMusIns.cro +0x010170 slot 0x98
+void AcInsectMuseumBase::SetupInsect()
+{
+}
+
+// ModuleMusIns.cro +0x0101CC slot 0x9C
+void AcInsectMuseumBase::CleanupInsect()
+{
+}
+
+// ModuleMusIns.cro +0x011ED8 slot 0x68
+const char* AcInsectMuseumBase::GetModelPath() const
+{
+}

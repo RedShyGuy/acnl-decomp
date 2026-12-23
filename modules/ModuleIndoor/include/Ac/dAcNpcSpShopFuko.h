@@ -8,6 +8,8 @@ class AcNpcSpShopFuko : public ::AcNpcSpShop
 {
 public:
     class TalkRecept;
-    AcNpcSpShopFuko(); // ctor address unknown
+    AcNpcSpShopFuko(); // ModuleIndoor.cro +0x019B14 (import thunk 0x001508F0)
     virtual ~AcNpcSpShopFuko(); // ModuleIndoor.cro +0x019D64 slot 0x00
+    virtual ShopNpcTalkRecept* GetShopRecept(); // ModuleIndoor.cro +0x0199C4 slot 0x180
+    virtual const ShopNpcTalkRecept* GetShopRecept() const; // ModuleIndoor.cro +0x05A484 slot 0x184
 };

@@ -1,6 +1,6 @@
 #include "Ac/dAcNpcSpExhibitionOut.h"
 
-// ctor address unknown
+// ModuleDowntown.cro +0x00E688
 AcNpcSpExhibitionOut::AcNpcSpExhibitionOut()
 {
 }

@@ -8,6 +8,6 @@ class AcNpcSpSeiichi : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpSeiichi(); // ctor address unknown
+    AcNpcSpSeiichi(); // ModuleDream.cro +0x006F70 (import thunk 0x001507A8)
     virtual ~AcNpcSpSeiichi(); // ModuleDream.cro +0x0070EC slot 0x00
 };

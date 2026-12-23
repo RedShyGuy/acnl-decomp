@@ -34,9 +34,6 @@ const BsMenuPassportForGhost::Info BsMenuPassportForGhost::s_StateInfos[7] = {
     {"Idle", &BsMenuPassportForGhost::Trans_Idle, &BsMenuPassportForGhost::State_Idle},
 };
 
-// 0x007F2430
-template oml::framework::Process* oml::framework::Process::Create<BsMenuPassportForGhost>();
-
 // 0x0032E050 Idle
 void BsMenuPassportForGhost::State_Idle()
 {

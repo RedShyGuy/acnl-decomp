@@ -8,11 +8,17 @@
 class BsMiniGame1Mgr : public ::UtlBase<Base>
 {
 public:
-    BsMiniGame1Mgr(); // ctor address unknown
+    BsMiniGame1Mgr(); // ModuleMiniGame1.cro +0x011E70 (import thunk 0x00150818)
     virtual ~BsMiniGame1Mgr(); // ModuleMiniGame1.cro +0x012264 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleMiniGame1.cro +0x02E4F4 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleMiniGame1.cro +0x02E590 slot 0x18
     virtual oml::framework::Result Calc(); // ModuleMiniGame1.cro +0x011E14 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleMiniGame1.cro +0x011D30 slot 0x30
     virtual bool Unk0(); // ModuleMiniGame1.cro +0x02CCB4 slot 0x3C
+    virtual bool StartInitialize(); // ModuleMiniGame1.cro +0x0106B8 slot 0x40
+    virtual oml::framework::Result UpdateInitialize(); // ModuleMiniGame1.cro +0x010168 slot 0x44
+    virtual bool EndInitialize(); // ModuleMiniGame1.cro +0x010140 slot 0x48
+    virtual bool StartFinalize(); // ModuleMiniGame1.cro +0x0107FC slot 0x4C
+    virtual oml::framework::Result UpdateFinalize(); // ModuleMiniGame1.cro +0x0107F4 slot 0x50
+    virtual bool EndFinalize(); // ModuleMiniGame1.cro +0x0106EC slot 0x54
 };

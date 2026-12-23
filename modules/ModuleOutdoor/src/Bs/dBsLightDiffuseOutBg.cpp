@@ -36,3 +36,12 @@ bool BsLightDiffuseOutBg::Unk0()
 {
 }
 
+// ModuleOutdoor.cro +0x05D22C slot 0x5C
+void BsLightDiffuseOutBg::UpdateRotation()
+{
+}
+
+// ModuleOutdoor.cro +0x05D228 slot 0x60
+void BsLightDiffuseOutBg::UpdateColors()
+{
+}

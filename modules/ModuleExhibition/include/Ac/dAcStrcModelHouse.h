@@ -8,5 +8,5 @@
 class AcStrcModelHouse : public ::UtlBase<AcStrc>
 {
 public:
-    AcStrcModelHouse(); // ctor address unknown
+    AcStrcModelHouse(); // ModuleExhibition.cro +0x0019E8 (import thunk 0x001509D0)
 };

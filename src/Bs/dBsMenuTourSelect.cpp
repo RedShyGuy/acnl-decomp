@@ -42,9 +42,6 @@ const BsMenuTourSelect::Info BsMenuTourSelect::s_StateInfos[9] = {
     {"無処理", &BsMenuTourSelect::Trans_None, &BsMenuTourSelect::State_None},
 };
 
-// 0x007F0364
-template oml::framework::Process* oml::framework::Process::Create<BsMenuTourSelect>();
-
 // 0x002B4FAC 入場処理
 void BsMenuTourSelect::State_In()
 {

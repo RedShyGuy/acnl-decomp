@@ -2,7 +2,7 @@
 #include "Other/dBase.h"
 #include "Bs/dBsMiniGame0Mgr.h"
 
-// ctor address unknown
+// ModuleMiniGame0.cro +0x0057A4
 BsMiniGame0Mgr::BsMiniGame0Mgr()
 {
 }
@@ -37,3 +37,32 @@ bool BsMiniGame0Mgr::Unk0()
 {
 }
 
+// ModuleMiniGame0.cro +0x001C1C slot 0x40
+bool BsMiniGame0Mgr::StartInitialize()
+{
+}
+
+// ModuleMiniGame0.cro +0x001980 slot 0x44
+oml::framework::Result BsMiniGame0Mgr::UpdateInitialize()
+{
+}
+
+// ModuleMiniGame0.cro +0x001860 slot 0x48
+bool BsMiniGame0Mgr::EndInitialize()
+{
+}
+
+// ModuleMiniGame0.cro +0x002BC4 slot 0x4C
+bool BsMiniGame0Mgr::StartFinalize()
+{
+}
+
+// ModuleMiniGame0.cro +0x002BBC slot 0x50
+oml::framework::Result BsMiniGame0Mgr::UpdateFinalize()
+{
+}
+
+// ModuleMiniGame0.cro +0x0029B4 slot 0x54
+bool BsMiniGame0Mgr::EndFinalize()
+{
+}

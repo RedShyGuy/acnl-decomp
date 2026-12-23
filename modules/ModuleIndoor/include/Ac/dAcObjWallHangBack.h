@@ -8,8 +8,14 @@
 class AcObjWallHangBack : public ::UtlBase<Actor>
 {
 public:
-    AcObjWallHangBack(); // ctor address unknown
+    AcObjWallHangBack(); // ModuleIndoor.cro +0x0242B4 (import thunk 0x00150AA8)
     virtual ~AcObjWallHangBack(); // ModuleIndoor.cro +0x024334 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleIndoor.cro +0x024224 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleIndoor.cro +0x0240DC slot 0x30
+    virtual bool StartInitialize(); // ModuleIndoor.cro +0x024030 slot 0x44
+    virtual oml::framework::Result UpdateInitialize(); // ModuleIndoor.cro +0x023FD0 slot 0x48
+    virtual bool EndInitialize(); // ModuleIndoor.cro +0x023EC8 slot 0x4C
+    virtual bool StartFinalize(); // ModuleIndoor.cro +0x0240D4 slot 0x50
+    virtual oml::framework::Result UpdateFinalize(); // ModuleIndoor.cro +0x0240CC slot 0x54
+    virtual bool EndFinalize(); // ModuleIndoor.cro +0x02409C slot 0x58
 };

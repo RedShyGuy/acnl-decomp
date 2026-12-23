@@ -14,7 +14,7 @@
 class AcIsFdWaterBeetle : public ::AcInsectFieldSwim, public ::ResourceGetSklVis, public ::ObjectState<AcIsFdWaterBeetle>
 {
 public:
-    AcIsFdWaterBeetle(); // ModuleOutdoor.cro +0x0528F0
+    AcIsFdWaterBeetle(); // ModuleOutdoor.cro +0x0528F0 (import thunk 0x00150A48)
     virtual ~AcIsFdWaterBeetle(); // ModuleOutdoor.cro +0x052998 slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x052320, the table gets it from the import table of static.crs)
@@ -27,6 +27,9 @@ public:
     bool m_Unknown240;                        // 0x240
     f32 m_Unknown244;                         // 0x244
     s16 m_TurnSpeed;                          // 0x248 the step of the angle, brought to m_pParam->turnSpeed
+    virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07E2D4 slot 0x8C
+    virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07E2B0 slot 0x48
+    virtual void SetupModel(); // ModuleOutdoor.cro +0x0526E0 slot 0x70
 };
 ASSERT_OFFSET(AcIsFdWaterBeetle, m_pParam, 0x234);
 ASSERT_OFFSET(AcIsFdWaterBeetle, m_TurnSpeed, 0x248);

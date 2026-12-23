@@ -12,10 +12,13 @@
 class AcIsFdStump : public ::AcInsectFieldBase, public ::ResourceGetSklVis, public ::ObjectState<AcIsFdStump>
 {
 public:
-    AcIsFdStump(); // ctor address unknown
+    AcIsFdStump(); // ModuleOutdoor.cro +0x00A9DC (import thunk 0x00150540)
     virtual ~AcIsFdStump(); // ModuleOutdoor.cro +0x00AA74 slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x00A43C, the table gets it from the import table of static.crs)
     // the place of an insect from the net states (g_InsectNetPlaceFuncs)
     static void PlaceFromNet(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x00A7A4, the table gets it from the import table of static.crs)
+    virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07D51C slot 0x8C
+    virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07D4F8 slot 0x48
+    virtual void SetupModel(); // ModuleOutdoor.cro +0x00A730 slot 0x70
 };

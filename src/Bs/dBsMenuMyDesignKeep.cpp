@@ -646,6 +646,3 @@ SvMyDesign* BsMenuMyDesignKeep::GetDesign(s32 index)
     static SvMyDesign s_EmptyDesign;
     return &s_EmptyDesign;
 }
-
-// 0x007F135C
-template oml::framework::Process* oml::framework::Process::Create<BsMenuMyDesignKeep>();

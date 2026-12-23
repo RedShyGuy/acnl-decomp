@@ -44,7 +44,7 @@ public:
         f32 unk24;     // 0x24
     };
 
-    AcIsFdDragonfly(); // ModuleOutdoor.cro +0x02EEA0
+    AcIsFdDragonfly(); // ModuleOutdoor.cro +0x02EE98 (import thunk 0x00150868)
     virtual ~AcIsFdDragonfly(); // ModuleOutdoor.cro +0x02EFB8 slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x02E13C, the table gets it from the import table of static.crs)
@@ -74,6 +74,9 @@ public:
     f32 m_Unknown27C;       // 0x27C (brought to a value with ssys::ma::Chase)
     s32 m_PrevUnitX;        // 0x280 the last m_UnitX / m_UnitZ (-1: none; FdInfo::GetHeight when it changes)
     s32 m_PrevUnitZ;        // 0x284
+    virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07DF74 slot 0x8C
+    virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07DF50 slot 0x48
+    virtual void SetupModel(); // ModuleOutdoor.cro +0x02EA44 slot 0x70
 };
 ASSERT_SIZE(AcIsFdDragonfly::Param, 0x14);
 ASSERT_OFFSET(AcIsFdDragonfly::SharedParam, unk24, 0x24);

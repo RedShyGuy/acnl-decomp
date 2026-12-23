@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpCafeTalk.h"
 
-// ctor address unknown
+// ModuleCafe.cro +0x00606C
 AcNpcSpCafeTalk::AcNpcSpCafeTalk()
 {
 }

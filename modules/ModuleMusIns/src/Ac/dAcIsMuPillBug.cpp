@@ -3,7 +3,7 @@
 #include "Ac/dAcInsectMuseumBase.h"
 #include "Ac/dAcIsMuPillBug.h"
 
-// ctor address unknown
+// ModuleMusIns.cro +0x006E8C
 AcIsMuPillBug::AcIsMuPillBug()
 {
 }
@@ -13,3 +13,17 @@ AcIsMuPillBug::~AcIsMuPillBug()
 {
 }
 
+// ModuleMusIns.cro +0x011C04 slot 0x8C
+u32 AcIsMuPillBug::vf_0x8C()
+{
+}
+
+// ModuleMusIns.cro +0x011BE0 slot 0x48
+const char* AcIsMuPillBug::vf_0x48()
+{
+}
+
+// ModuleMusIns.cro +0x006CB8 slot 0x70
+void AcIsMuPillBug::SetupModel()
+{
+}

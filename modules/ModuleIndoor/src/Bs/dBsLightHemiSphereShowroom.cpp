@@ -21,3 +21,7 @@ oml::framework::Result BsLightHemiSphereShowroom::Calc()
 {
 }
 
+// ModuleIndoor.cro +0x0412CC slot 0x4C
+void BsLightHemiSphereShowroom::ApplyDirection()
+{
+}

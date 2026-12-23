@@ -8,6 +8,6 @@ class AcNpcSpSecretaryTutorial : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpSecretaryTutorial(); // ctor address unknown
+    AcNpcSpSecretaryTutorial(); // ModuleIndoor.cro +0x040100 (import thunk 0x00150D50)
     virtual ~AcNpcSpSecretaryTutorial(); // ModuleIndoor.cro +0x040348 slot 0x00
 };

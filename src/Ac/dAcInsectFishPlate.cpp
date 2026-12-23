@@ -32,9 +32,6 @@ inline const MuseumRoom* GetCurrentRoom()
 // 0x0094E77C
 AcInsectFishPlate::State AcInsectFishPlate::s_State = {false, NULL, -1};
 
-// 0x007F0568
-template oml::framework::Process* oml::framework::Process::Create<AcInsectFishPlate>();
-
 // 0x002C4A8C
 u32 AcInsectFishPlate::MakeArg(bool isInsect, u32 part, u32 room)
 {

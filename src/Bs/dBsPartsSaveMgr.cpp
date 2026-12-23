@@ -287,11 +287,3 @@ void SvBeginSaveMovePlayerPls()
 {
     g_SvIsSavingMovePlayerPls = true;
 }
-
-// the factories of the process classes
-// 0x007EED14
-template oml::framework::Process* oml::framework::Process::Create<BsPartsSaveMgr<SvBestFriendList> >();
-// 0x007EED44
-template oml::framework::Process* oml::framework::Process::Create<BsPartsSaveMgr<svholder::Mail> >();
-// 0x007EED74
-template oml::framework::Process* oml::framework::Process::Create<BsPartsSaveMgr<svholder::MyDesign> >();

@@ -181,6 +181,3 @@ BsMenuSantaBagSelect::~BsMenuSantaBagSelect()
 {
     // (only the members are destroyed)
 }
-
-// 0x007F1EAC
-template oml::framework::Process* oml::framework::Process::Create<BsMenuSantaBagSelect>();

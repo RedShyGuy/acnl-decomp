@@ -8,6 +8,6 @@ class AcNpcSpPerioNormal : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpPerioNormal(); // ctor address unknown
+    AcNpcSpPerioNormal(); // ModuleRealVillage.cro +0x0077F4 (import thunk 0x00150B18)
     virtual ~AcNpcSpPerioNormal(); // ModuleRealVillage.cro +0x007970 slot 0x00
 };

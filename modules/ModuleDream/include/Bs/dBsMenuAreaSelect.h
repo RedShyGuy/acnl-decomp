@@ -9,7 +9,7 @@
 class BsMenuAreaSelect : public ::MenuBase, public ::state::Mode<BsMenuAreaSelect>
 {
 public:
-    BsMenuAreaSelect(); // ctor address unknown
+    BsMenuAreaSelect(); // ModuleDream.cro +0x0087B0 (import thunk 0x00150A08)
     virtual ~BsMenuAreaSelect(); // ModuleDream.cro +0x004C00 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleDream.cro +0x0082AC slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleDream.cro +0x008710 slot 0x18

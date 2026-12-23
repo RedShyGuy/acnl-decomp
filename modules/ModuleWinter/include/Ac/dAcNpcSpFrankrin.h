@@ -8,7 +8,7 @@ class AcNpcSpFrankrin : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpFrankrin(); // ctor address unknown
+    AcNpcSpFrankrin(); // ModuleWinter.cro +0x00E108 (import thunk 0x001508B0)
     virtual ~AcNpcSpFrankrin(); // ModuleWinter.cro +0x00E318 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleWinter.cro +0x010EEC slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleWinter.cro +0x010F88 slot 0x18

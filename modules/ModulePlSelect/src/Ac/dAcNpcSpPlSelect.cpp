@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpPlSelect.h"
 
-// ctor address unknown
+// ModulePlSelect.cro +0x003B58
 AcNpcSpPlSelect::AcNpcSpPlSelect()
 {
 }

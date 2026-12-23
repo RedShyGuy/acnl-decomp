@@ -1,7 +1,7 @@
 #include "Other/dBase.h"
 #include "Bs/dBsFishMuseumMgr.h"
 
-// ctor address unknown
+// ModuleMusFish.cro +0x00DAE0
 BsFishMuseumMgr::BsFishMuseumMgr()
 {
 }

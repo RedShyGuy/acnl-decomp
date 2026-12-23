@@ -25,9 +25,6 @@ const BsMenuSendMailMe::Info BsMenuSendMailMe::s_StateInfos[6] = {
     {"何もしない", &BsMenuSendMailMe::Trans_None, &BsMenuSendMailMe::State_None},
 };
 
-// 0x007F0340
-template oml::framework::Process* oml::framework::Process::Create<BsMenuSendMailMe>();
-
 // 0x002B41E8 入場
 void BsMenuSendMailMe::Trans_In()
 {

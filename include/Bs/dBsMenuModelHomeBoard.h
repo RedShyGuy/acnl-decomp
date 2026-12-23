@@ -37,7 +37,13 @@ public:
     static const s32 INFO_TEXT_NUM = 5;
 
     // (inlined in Create<BsMenuModelHomeBoard> 0x007F1C8C)
-    inline BsMenuModelHomeBoard();
+    BsMenuModelHomeBoard()
+        : m_pHouse(NULL), m_pPlayer(NULL), m_IsIn(0), m_IsShown(0), m_Unknown0x188A(0), m_IsFavorite(0),
+          m_IsFavoriteOfOther(0), m_IsProfileRequested(0), m_HasPhotoTexture(0), m_IsMarking(0), m_HasCloseButton(false),
+          m_Unknown0x1891(0), m_IsMenuBlocked(0), m_HouseIndex(0), m_Section(0), m_LeaveCount(0), m_DialogResult(0),
+          m_DialogStep(0), m_DecideState(0)
+    {
+    }
     ~BsMenuModelHomeBoard(); // 0x00319010 slot 0x00
     // 0x00319000 slot 0x04 (deleting dtor)
     oml::framework::Result Initialize(); // 0x0031749C slot 0x0C

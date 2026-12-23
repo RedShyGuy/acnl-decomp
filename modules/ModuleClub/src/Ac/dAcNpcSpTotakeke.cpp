@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpTotakeke.h"
 
-// ctor address unknown
+// ModuleClub.cro +0x008044
 AcNpcSpTotakeke::AcNpcSpTotakeke()
 {
 }

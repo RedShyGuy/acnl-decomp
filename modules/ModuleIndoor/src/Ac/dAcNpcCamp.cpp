@@ -1,7 +1,7 @@
 #include "Ac/dAcNpc.h"
 #include "Ac/dAcNpcCamp.h"
 
-// ctor address unknown
+// ModuleIndoor.cro +0x058E18
 AcNpcCamp::AcNpcCamp()
 {
 }

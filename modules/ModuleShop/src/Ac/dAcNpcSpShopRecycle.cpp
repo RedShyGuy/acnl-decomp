@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSpShop.h"
 #include "Ac/dAcNpcSpShopRecycle.h"
 
-// ctor address unknown
+// ModuleShop.cro +0x01684C
 AcNpcSpShopRecycle::AcNpcSpShopRecycle()
 {
 }
@@ -11,3 +11,12 @@ AcNpcSpShopRecycle::~AcNpcSpShopRecycle()
 {
 }
 
+// ModuleShop.cro +0x016360 slot 0x180
+AcNpcSpShop::ShopNpcTalkRecept* AcNpcSpShopRecycle::GetShopRecept()
+{
+}
+
+// ModuleShop.cro +0x022CE4 slot 0x184
+const AcNpcSpShop::ShopNpcTalkRecept* AcNpcSpShopRecycle::GetShopRecept() const
+{
+}

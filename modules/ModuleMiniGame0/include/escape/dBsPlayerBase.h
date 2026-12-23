@@ -9,9 +9,15 @@ namespace escape {
 class BsPlayerBase : public ::UtlBase<Base>
 {
 public:
-    BsPlayerBase(); // ctor address unknown
+    BsPlayerBase(); // ModuleMiniGame0.cro +0x02387C (import thunk 0x00150E68)
     virtual ~BsPlayerBase(); // ModuleMiniGame0.cro +0x023B78 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleMiniGame0.cro +0x023814 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleMiniGame0.cro +0x01E604 slot 0x30
+    virtual bool StartInitialize(); // ModuleMiniGame0.cro +0x01CBA8 slot 0x40
+    virtual oml::framework::Result UpdateInitialize(); // ModuleMiniGame0.cro +0x01CBA0 slot 0x44
+    virtual bool EndInitialize(); // ModuleMiniGame0.cro +0x01C9AC slot 0x48
+    virtual bool StartFinalize(); // ModuleMiniGame0.cro +0x01CC9C slot 0x4C
+    virtual oml::framework::Result UpdateFinalize(); // ModuleMiniGame0.cro +0x01CC94 slot 0x50
+    virtual bool EndFinalize(); // ModuleMiniGame0.cro +0x01CBB0 slot 0x54
 };
 } // namespace escape

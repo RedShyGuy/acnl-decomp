@@ -3,7 +3,7 @@
 #include "Ac/dAcInsectFieldFlyPursue.h"
 #include "Ac/dAcIsFdHornet.h"
 
-// ctor address unknown
+// ModuleOutdoor.cro +0x010428
 AcIsFdHornet::AcIsFdHornet()
 {
 }
@@ -13,3 +13,17 @@ AcIsFdHornet::~AcIsFdHornet()
 {
 }
 
+// ModuleOutdoor.cro +0x07D724 slot 0x8C
+u32 AcIsFdHornet::vf_0x8C()
+{
+}
+
+// ModuleOutdoor.cro +0x07D700 slot 0x48
+const char* AcIsFdHornet::vf_0x48()
+{
+}
+
+// ModuleOutdoor.cro +0x01017C slot 0x70
+void AcIsFdHornet::SetupModel()
+{
+}

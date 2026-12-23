@@ -8,7 +8,7 @@ class AcNpcSpTunekichiEvent : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpTunekichiEvent(); // ctor address unknown
+    AcNpcSpTunekichiEvent(); // ModuleRealVillage.cro +0x00DA34 (import thunk 0x00150CE0)
     virtual ~AcNpcSpTunekichiEvent(); // ModuleRealVillage.cro +0x00DBF8 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleRealVillage.cro +0x00D8E4 slot 0x24
 };

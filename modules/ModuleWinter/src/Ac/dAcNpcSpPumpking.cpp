@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpPumpking.h"
 
-// ctor address unknown
+// ModuleWinter.cro +0x0102C0
 AcNpcSpPumpking::AcNpcSpPumpking()
 {
 }

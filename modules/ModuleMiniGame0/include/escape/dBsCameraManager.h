@@ -9,9 +9,15 @@ namespace escape {
 class BsCameraManager : public ::UtlBase<Base>
 {
 public:
-    BsCameraManager(); // ctor address unknown
+    BsCameraManager(); // ModuleMiniGame0.cro +0x02E880 (import thunk 0x00150E98)
     virtual ~BsCameraManager(); // ModuleMiniGame0.cro +0x02E8D4 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleMiniGame0.cro +0x02E868 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleMiniGame0.cro +0x02E844 slot 0x30
+    virtual bool StartInitialize(); // ModuleMiniGame0.cro +0x02E804 slot 0x40
+    virtual oml::framework::Result UpdateInitialize(); // ModuleMiniGame0.cro +0x02E7FC slot 0x44
+    virtual bool EndInitialize(); // ModuleMiniGame0.cro +0x02E7E0 slot 0x48
+    virtual bool StartFinalize(); // ModuleMiniGame0.cro +0x02E82C slot 0x4C
+    virtual oml::framework::Result UpdateFinalize(); // ModuleMiniGame0.cro +0x02E824 slot 0x50
+    virtual bool EndFinalize(); // ModuleMiniGame0.cro +0x02E80C slot 0x54
 };
 } // namespace escape

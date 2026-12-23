@@ -25,9 +25,6 @@ const s32 COUNT_1_FRAME = 90;
 const s32 COUNT_END_FRAME = 120;
 } // namespace
 
-// 0x007EC088
-template oml::framework::Process* oml::framework::Process::Create<AcPhotoMgr>();
-
 // 0x0018E2D4
 AcPhotoMgr::AcPhotoMgr()
     : m_State(STATE_ORDER), m_NextState(STATE_NONE), m_Timer(0), m_UnknownE8(0), m_IsReactionOpen(false),

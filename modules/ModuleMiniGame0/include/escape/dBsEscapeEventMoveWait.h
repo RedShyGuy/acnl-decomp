@@ -8,7 +8,7 @@ namespace escape {
 class BsEscapeEventMoveWait : public ::escape::BsEscapeEventBase
 {
 public:
-    BsEscapeEventMoveWait(); // ctor address unknown
+    BsEscapeEventMoveWait(); // ModuleMiniGame0.cro +0x085B3C (import thunk 0x00150F50)
     virtual ~BsEscapeEventMoveWait(); // ModuleMiniGame0.cro +0x085B6C slot 0x00
 };
 } // namespace escape

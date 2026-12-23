@@ -8,6 +8,6 @@ class AcNpcSpRakosuke : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpRakosuke(); // ctor address unknown
+    AcNpcSpRakosuke(); // ModuleOutdoor.cro +0x0335A0 (import thunk 0x001508E0)
     virtual ~AcNpcSpRakosuke(); // ModuleOutdoor.cro +0x033828 slot 0x00
 };

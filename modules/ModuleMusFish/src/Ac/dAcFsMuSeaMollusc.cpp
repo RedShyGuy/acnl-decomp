@@ -2,7 +2,7 @@
 #include "Ac/dAcFishMuseumBase.h"
 #include "Ac/dAcFsMuSeaMollusc.h"
 
-// ctor address unknown
+// ModuleMusFish.cro +0x014E54
 AcFsMuSeaMollusc::AcFsMuSeaMollusc()
 {
 }
@@ -17,3 +17,12 @@ bool AcFsMuSeaMollusc::CanCalc() const
 {
 }
 
+// ModuleMusFish.cro +0x01AA10 slot 0x48
+const char* AcFsMuSeaMollusc::vf_0x48()
+{
+}
+
+// ModuleMusFish.cro +0x014CDC slot 0x70
+void AcFsMuSeaMollusc::SetupModel()
+{
+}

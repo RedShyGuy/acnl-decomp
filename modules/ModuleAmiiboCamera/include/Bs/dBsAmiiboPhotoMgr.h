@@ -8,7 +8,7 @@ class BsAmiiboPhotoMgr : public ::Base
 {
 public:
     class CstmCamera;
-    BsAmiiboPhotoMgr(); // ctor address unknown
+    BsAmiiboPhotoMgr(); // ModuleAmiiboCamera.cro +0x0038C4 (import thunk 0x001509E0)
     virtual ~BsAmiiboPhotoMgr(); // ModuleAmiiboCamera.cro +0x003924 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleAmiiboCamera.cro +0x002F2C slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleAmiiboCamera.cro +0x003884 slot 0x18

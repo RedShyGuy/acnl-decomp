@@ -12,4 +12,5 @@ public:
     virtual oml::framework::Result Initialize(); // ModuleClub.cro +0x01061C slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleClub.cro +0x01098C slot 0x18
     virtual oml::framework::Result Calc(); // ModuleClub.cro +0x010964 slot 0x24
+    virtual void ApplyDirection(); // ModuleClub.cro +0x010178 slot 0x4C
 };

@@ -8,8 +8,14 @@
 class AcStrcFieldObj : public ::UtlBase<AcStrc>
 {
 public:
-    AcStrcFieldObj(); // ctor address unknown
+    AcStrcFieldObj(); // ModuleOutdoor.cro +0x028F18 (import thunk 0x001507E0)
     virtual ~AcStrcFieldObj(); // ModuleOutdoor.cro +0x029058 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleOutdoor.cro +0x028B60 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x028B2C slot 0x30
+    virtual bool StartInitialize(); // ModuleOutdoor.cro +0x02830C slot 0xD8
+    virtual oml::framework::Result UpdateInitialize(); // ModuleOutdoor.cro +0x027E7C slot 0xDC
+    virtual bool EndInitialize(); // ModuleOutdoor.cro +0x026F2C slot 0xE0
+    virtual bool StartFinalize(); // ModuleOutdoor.cro +0x0289EC slot 0xE4
+    virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x0289E8 slot 0xE8
+    virtual bool EndFinalize(); // ModuleOutdoor.cro +0x02880C slot 0xEC
 };

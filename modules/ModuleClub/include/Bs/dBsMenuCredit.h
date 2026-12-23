@@ -9,7 +9,7 @@
 class BsMenuCredit : public ::MenuBase, public ::state::Mode<BsMenuCredit>
 {
 public:
-    BsMenuCredit(); // ctor address unknown
+    BsMenuCredit(); // ModuleClub.cro +0x0043FC (import thunk 0x00150648)
     virtual ~BsMenuCredit(); // ModuleClub.cro +0x004650 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleClub.cro +0x003CD4 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleClub.cro +0x00438C slot 0x18

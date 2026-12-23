@@ -1,6 +1,6 @@
 #include "Ac/dAcNpcSpKotobukiHideAndSeek.h"
 
-// ctor address unknown
+// ModuleTour.cro +0x00AD74
 AcNpcSpKotobukiHideAndSeek::AcNpcSpKotobukiHideAndSeek()
 {
 }

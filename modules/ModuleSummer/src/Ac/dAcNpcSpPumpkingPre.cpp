@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpPumpkingPre.h"
 
-// ctor address unknown
+// ModuleSummer.cro +0x0035C4
 AcNpcSpPumpkingPre::AcNpcSpPumpkingPre()
 {
 }

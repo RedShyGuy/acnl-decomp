@@ -466,10 +466,6 @@ bool BsNpcMgr::LoadAccessory(u8 kind)
     return true;
 }
 
-// the factory of the process table
-// 0x007F34A8
-template oml::framework::Process* oml::framework::Process::Create<BsNpcMgr>();
-
 namespace {
 // a unit of the block a villager may stand on: not more than 2 below the reference height and free (a callback of the
 // unit searches; name is ours)

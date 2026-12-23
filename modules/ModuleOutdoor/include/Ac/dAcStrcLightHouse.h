@@ -8,8 +8,14 @@
 class AcStrcLightHouse : public ::UtlBase<AcStrc>
 {
 public:
-    AcStrcLightHouse(); // ctor address unknown
+    AcStrcLightHouse(); // ModuleOutdoor.cro +0x037164 (import thunk 0x001509C8)
     virtual ~AcStrcLightHouse(); // ModuleOutdoor.cro +0x037264 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleOutdoor.cro +0x036F70 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x036ED4 slot 0x30
+    virtual bool StartInitialize(); // ModuleOutdoor.cro +0x036C4C slot 0xD8
+    virtual oml::framework::Result UpdateInitialize(); // ModuleOutdoor.cro +0x0367B4 slot 0xDC
+    virtual bool EndInitialize(); // ModuleOutdoor.cro +0x036134 slot 0xE0
+    virtual bool StartFinalize(); // ModuleOutdoor.cro +0x036EC0 slot 0xE4
+    virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x036EBC slot 0xE8
+    virtual bool EndFinalize(); // ModuleOutdoor.cro +0x036CF4 slot 0xEC
 };

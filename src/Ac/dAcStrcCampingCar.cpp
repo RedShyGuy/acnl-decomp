@@ -452,6 +452,3 @@ oml::framework::Result AcStrcCampingCar::Calc()
     m_Flags |= FLAG_HIDDEN;
     return oml::framework::RESULT_SUCCESS;
 }
-
-// 0x007EFFDC
-template oml::framework::Process* oml::framework::Process::Create<AcStrcCampingCar>();

@@ -3,7 +3,7 @@
 #include "Ac/dAcInsectFieldBase.h"
 #include "Ac/dAcIsFdCastOffSkin.h"
 
-// ctor address unknown
+// ModuleOutdoor.cro +0x04EA90
 AcIsFdCastOffSkin::AcIsFdCastOffSkin()
 {
 }
@@ -18,3 +18,17 @@ oml::framework::Result AcIsFdCastOffSkin::Draw()
 {
 }
 
+// ModuleOutdoor.cro +0x07E1FC slot 0x8C
+u32 AcIsFdCastOffSkin::vf_0x8C()
+{
+}
+
+// ModuleOutdoor.cro +0x07E1D8 slot 0x48
+const char* AcIsFdCastOffSkin::vf_0x48()
+{
+}
+
+// ModuleOutdoor.cro +0x04E5FC slot 0x70
+void AcIsFdCastOffSkin::SetupModel()
+{
+}

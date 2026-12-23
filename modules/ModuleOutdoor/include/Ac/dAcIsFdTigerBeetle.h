@@ -22,7 +22,7 @@ public:
     // chosen by the word at +4 of the insect's entry in the table 0x869890 (slot 0xD0); fields not typed yet
     struct Param;
 
-    AcIsFdTigerBeetle(); // ModuleOutdoor.cro +0x051D00
+    AcIsFdTigerBeetle(); // ModuleOutdoor.cro +0x051D00 (import thunk 0x00150A40)
     virtual ~AcIsFdTigerBeetle(); // ModuleOutdoor.cro +0x051DC8 slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x05113C, the table gets it from the import table of static.crs)
@@ -44,6 +44,9 @@ public:
     f32 m_Unknown258;               // 0x258 result of 0x002C3C6C (slot 0xB8)
     u8 m_Unknown25C;                // 0x25C
     u8 m_Unknown25D;                // 0x25D slot 0xDC does nothing while it is 0
+    virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07E2A8 slot 0x8C
+    virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07E284 slot 0x48
+    virtual void SetupModel(); // ModuleOutdoor.cro +0x05184C slot 0x70
 };
 ASSERT_OFFSET(AcIsFdTigerBeetle, m_pParam, 0x230);
 ASSERT_OFFSET(AcIsFdTigerBeetle, m_Unknown25D, 0x25D);

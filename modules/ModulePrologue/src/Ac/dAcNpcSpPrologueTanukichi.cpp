@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpPrologueTanukichi.h"
 
-// ctor address unknown
+// ModulePrologue.cro +0x00563C
 AcNpcSpPrologueTanukichi::AcNpcSpPrologueTanukichi()
 {
 }

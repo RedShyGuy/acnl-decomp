@@ -7,6 +7,6 @@
 class AcNpcSpShopTubukichi : public ::AcNpcSpShopKodanuki
 {
 public:
-    AcNpcSpShopTubukichi(); // ctor address unknown
+    AcNpcSpShopTubukichi(); // ModuleShop.cro +0x021B3C (import thunk 0x00150C78)
     virtual ~AcNpcSpShopTubukichi(); // ModuleShop.cro +0x021B64 slot 0x00
 };

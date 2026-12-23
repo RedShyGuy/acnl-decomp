@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpFrankrin.h"
 
-// ctor address unknown
+// ModuleWinter.cro +0x00E108
 AcNpcSpFrankrin::AcNpcSpFrankrin()
 {
 }

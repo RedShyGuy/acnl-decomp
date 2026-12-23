@@ -2,7 +2,7 @@
 #include "Ac/dAcStrc.h"
 #include "Ac/dAcStrcBoat.h"
 
-// ctor address unknown
+// ModuleOutdoor.cro +0x006F64
 AcStrcBoat::AcStrcBoat()
 {
 }
@@ -22,3 +22,32 @@ oml::framework::Result AcStrcBoat::Draw()
 {
 }
 
+// ModuleOutdoor.cro +0x005C90 slot 0xD8
+bool AcStrcBoat::StartInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x005AE0 slot 0xDC
+oml::framework::Result AcStrcBoat::UpdateInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x005658 slot 0xE0
+bool AcStrcBoat::EndInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x005FAC slot 0xE4
+bool AcStrcBoat::StartFinalize()
+{
+}
+
+// ModuleOutdoor.cro +0x005FA8 slot 0xE8
+oml::framework::Result AcStrcBoat::UpdateFinalize()
+{
+}
+
+// ModuleOutdoor.cro +0x005E68 slot 0xEC
+bool AcStrcBoat::EndFinalize()
+{
+}

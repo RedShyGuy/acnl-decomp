@@ -8,6 +8,6 @@ class AcNpcSpMaster : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpMaster(); // ctor address unknown
+    AcNpcSpMaster(); // ModuleCafe.cro +0x005394 (import thunk 0x001506D0)
     virtual ~AcNpcSpMaster(); // ModuleCafe.cro +0x0055E8 slot 0x00
 };

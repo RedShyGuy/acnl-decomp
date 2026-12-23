@@ -8,7 +8,7 @@ class AcNpcPlayerGhost : public ::AcNpc
 {
 public:
     class TalkRecept;
-    AcNpcPlayerGhost(); // ctor address unknown
+    AcNpcPlayerGhost(); // ModulePlayerGhost.cro +0x001940 (import thunk 0x001509A0)
     virtual ~AcNpcPlayerGhost(); // ModulePlayerGhost.cro +0x001A58 slot 0x00
     virtual oml::framework::Result Initialize(); // ModulePlayerGhost.cro +0x002034 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModulePlayerGhost.cro +0x0020D0 slot 0x18

@@ -17,3 +17,18 @@ AcIsFdDragonfly::AcIsFdDragonfly()
 AcIsFdDragonfly::~AcIsFdDragonfly()
 {
 }
+
+// ModuleOutdoor.cro +0x07DF74 slot 0x8C
+u32 AcIsFdDragonfly::vf_0x8C()
+{
+}
+
+// ModuleOutdoor.cro +0x07DF50 slot 0x48
+const char* AcIsFdDragonfly::vf_0x48()
+{
+}
+
+// ModuleOutdoor.cro +0x02EA44 slot 0x70
+void AcIsFdDragonfly::SetupModel()
+{
+}

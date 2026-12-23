@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSpShop.h"
 #include "Ac/dAcNpcSpShopCamp.h"
 
-// ctor address unknown
+// ModuleAutoCamp.cro +0x007D84
 AcNpcSpShopCamp::AcNpcSpShopCamp()
 {
 }
@@ -16,3 +16,12 @@ oml::framework::Result AcNpcSpShopCamp::Calc()
 {
 }
 
+// ModuleAutoCamp.cro +0x0077CC slot 0x180
+AcNpcSpShop::ShopNpcTalkRecept* AcNpcSpShopCamp::GetShopRecept()
+{
+}
+
+// ModuleAutoCamp.cro +0x00B190 slot 0x184
+const AcNpcSpShop::ShopNpcTalkRecept* AcNpcSpShopCamp::GetShopRecept() const
+{
+}

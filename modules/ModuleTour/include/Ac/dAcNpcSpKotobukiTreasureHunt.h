@@ -7,5 +7,5 @@ class AcNpcSpKotobukiTreasureHunt
 {
 public:
     class TalkRecept;
-    AcNpcSpKotobukiTreasureHunt(); // ctor address unknown
+    AcNpcSpKotobukiTreasureHunt(); // ModuleTour.cro +0x00AFE0 (import thunk 0x00150D88)
 };

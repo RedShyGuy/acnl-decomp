@@ -2,7 +2,7 @@
 #include "Ac/dAcStrc.h"
 #include "Ac/dAcStrcScreen.h"
 
-// ctor address unknown
+// ModuleOutdoor.cro +0x01734C
 AcStrcScreen::AcStrcScreen()
 {
 }
@@ -22,3 +22,32 @@ oml::framework::Result AcStrcScreen::Draw()
 {
 }
 
+// ModuleOutdoor.cro +0x016FDC slot 0xD8
+bool AcStrcScreen::StartInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x016B48 slot 0xDC
+oml::framework::Result AcStrcScreen::UpdateInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x016588 slot 0xE0
+bool AcStrcScreen::EndInitialize()
+{
+}
+
+// ModuleOutdoor.cro +0x017248 slot 0xE4
+bool AcStrcScreen::StartFinalize()
+{
+}
+
+// ModuleOutdoor.cro +0x017244 slot 0xE8
+oml::framework::Result AcStrcScreen::UpdateFinalize()
+{
+}
+
+// ModuleOutdoor.cro +0x0170A4 slot 0xEC
+bool AcStrcScreen::EndFinalize()
+{
+}

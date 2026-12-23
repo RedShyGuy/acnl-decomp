@@ -7,5 +7,5 @@ class AcNpcSpKotobukiFlower
 {
 public:
     class TalkRecept;
-    AcNpcSpKotobukiFlower(); // ctor address unknown
+    AcNpcSpKotobukiFlower(); // ModuleTour.cro +0x0094E8 (import thunk 0x00150CC0)
 };

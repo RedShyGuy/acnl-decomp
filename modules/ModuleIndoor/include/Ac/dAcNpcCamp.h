@@ -8,6 +8,6 @@ class AcNpcCamp : public ::AcNpc
 {
 public:
     class CampTalkRcpt;
-    AcNpcCamp(); // ctor address unknown
+    AcNpcCamp(); // ModuleIndoor.cro +0x058E18 (import thunk 0x00150E08)
     virtual ~AcNpcCamp(); // ModuleIndoor.cro +0x058F90 slot 0x00
 };

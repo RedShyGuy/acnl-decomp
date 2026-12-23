@@ -12,6 +12,3 @@ void AcVersatileFlow::SetFlow(const char* name)
 {
     static_cast<VersatileFlowTalkRecept*>(m_pRecept)->m_FlowName.format("%s", name);
 }
-
-// 0x007EF558
-template oml::framework::Process* oml::framework::Process::Create<AcVersatileFlow>();

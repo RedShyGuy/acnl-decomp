@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpResetsanIn.h"
 
-// ctor address unknown
+// ModuleReMoCnt.cro +0x003E6C
 AcNpcSpResetsanIn::AcNpcSpResetsanIn()
 {
 }

@@ -11,8 +11,10 @@
 class AcFsMuSoftShelledTurtle : public ::AcFishMuseumRiver, public ::ObjectState<AcFsMuSoftShelledTurtle>
 {
 public:
-    AcFsMuSoftShelledTurtle(); // ctor address unknown
+    AcFsMuSoftShelledTurtle(); // ModuleMusFish.cro +0x017630 (import thunk 0x00150D08)
     virtual ~AcFsMuSoftShelledTurtle(); // ModuleMusFish.cro +0x00EA30 slot 0x00
     // the place of the fish in the museum (g_FishMuseumPlaceFuncs)
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleMusFish +0x01738C, the table gets it from the import table of static.crs)
+    virtual const char* vf_0x48(); // ModuleMusFish.cro +0x01AAC0 slot 0x48
+    virtual void SetupModel(); // ModuleMusFish.cro +0x0174E0 slot 0x70
 };

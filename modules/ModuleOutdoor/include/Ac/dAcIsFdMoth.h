@@ -12,10 +12,13 @@
 class AcIsFdMoth : public ::AcInsectFieldFly, public ::ResourceGetSklVis, public ::ObjectState<AcIsFdMoth>
 {
 public:
-    AcIsFdMoth(); // ctor address unknown
+    AcIsFdMoth(); // ModuleOutdoor.cro +0x005528 (import thunk 0x001504B8)
     virtual ~AcIsFdMoth(); // ModuleOutdoor.cro +0x0055E8 slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x004A50, the table gets it from the import table of static.crs)
     // the place of an insect from the net states (g_InsectNetPlaceFuncs)
     static void PlaceFromNet(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x005380, the table gets it from the import table of static.crs)
+    virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07D248 slot 0x8C
+    virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07D224 slot 0x48
+    virtual void SetupModel(); // ModuleOutdoor.cro +0x00528C slot 0x70
 };

@@ -8,7 +8,7 @@ namespace escape {
 class BsEscapeStageFish : public ::esc::BsEscModelBase
 {
 public:
-    BsEscapeStageFish(); // ctor address unknown
+    BsEscapeStageFish(); // ModuleMiniGame0.cro +0x045690 (import thunk 0x00150EE8)
     virtual ~BsEscapeStageFish(); // ModuleMiniGame0.cro +0x04578C slot 0x00
 };
 } // namespace escape

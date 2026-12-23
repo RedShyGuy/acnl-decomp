@@ -51,9 +51,6 @@ const BsMenuBook::Info BsMenuBook::s_StateInfos[8] = {
     {"Idle", &BsMenuBook::Trans_Idle, &BsMenuBook::State_Idle},
 };
 
-// 0x007EC1B8
-template oml::framework::Process* oml::framework::Process::Create<BsMenuBook>();
-
 // 0x00190FDC (name is ours)
 void BsMenuBook::UpdateIconSelection()
 {

@@ -8,7 +8,7 @@ namespace escape {
 class BsEscapeEventSelectMoveDir : public ::escape::BsEscapeEventBase
 {
 public:
-    BsEscapeEventSelectMoveDir(); // ctor address unknown
+    BsEscapeEventSelectMoveDir(); // ModuleMiniGame0.cro +0x09E168 (import thunk 0x00150F68)
     virtual ~BsEscapeEventSelectMoveDir(); // ModuleMiniGame0.cro +0x09E198 slot 0x00
 };
 } // namespace escape

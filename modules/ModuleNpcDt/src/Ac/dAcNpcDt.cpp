@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcNml.h"
 #include "Ac/dAcNpcDt.h"
 
-// ctor address unknown
+// ModuleNpcDt.cro +0x006644
 AcNpcDt::AcNpcDt()
 {
 }

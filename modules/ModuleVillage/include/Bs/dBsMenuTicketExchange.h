@@ -9,7 +9,7 @@
 class BsMenuTicketExchange : public ::MenuBase, public ::state::Mode<BsMenuTicketExchange>
 {
 public:
-    BsMenuTicketExchange(); // ctor address unknown
+    BsMenuTicketExchange(); // ModuleVillage.cro +0x003C78 (import thunk 0x00150CA8)
     virtual ~BsMenuTicketExchange(); // ModuleVillage.cro +0x003E24 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleVillage.cro +0x0037D8 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleVillage.cro +0x003B0C slot 0x18

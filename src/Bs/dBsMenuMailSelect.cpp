@@ -24,9 +24,6 @@ const BsMenuMailSelect::Info BsMenuMailSelect::s_StateInfos[6] = {
     {"何もしない", &BsMenuMailSelect::Trans_None, &BsMenuMailSelect::State_None},
 };
 
-// 0x007F0228
-template oml::framework::Process* oml::framework::Process::Create<BsMenuMailSelect>();
-
 // 0x0031FFE0 入場
 void BsMenuMailSelect::Trans_In()
 {

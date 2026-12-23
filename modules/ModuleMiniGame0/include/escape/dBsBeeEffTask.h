@@ -8,7 +8,13 @@ namespace escape {
 class BsBeeEffTask : public ::esc::BsEscModelBase
 {
 public:
-    BsBeeEffTask(); // ctor address unknown
+    BsBeeEffTask(); // ModuleMiniGame0.cro +0x017118 (import thunk 0x00150E50)
     virtual ~BsBeeEffTask(); // ModuleMiniGame0.cro +0x0171D0 slot 0x00
+    virtual bool StartInitialize(); // ModuleMiniGame0.cro +0x0113E4 slot 0x40
+    virtual oml::framework::Result UpdateInitialize(); // ModuleMiniGame0.cro +0x0113DC slot 0x44
+    virtual bool EndInitialize(); // ModuleMiniGame0.cro +0x0113D4 slot 0x48
+    virtual bool StartFinalize(); // ModuleMiniGame0.cro +0x0114F8 slot 0x4C
+    virtual oml::framework::Result UpdateFinalize(); // ModuleMiniGame0.cro +0x0114F0 slot 0x50
+    virtual bool EndFinalize(); // ModuleMiniGame0.cro +0x06F940 slot 0x54
 };
 } // namespace escape

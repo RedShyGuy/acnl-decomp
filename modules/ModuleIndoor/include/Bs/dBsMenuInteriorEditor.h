@@ -9,7 +9,7 @@
 class BsMenuInteriorEditor : public ::MenuBase, public ::state::Mode<BsMenuInteriorEditor>
 {
 public:
-    BsMenuInteriorEditor(); // ctor address unknown
+    BsMenuInteriorEditor(); // ModuleIndoor.cro +0x03E260 (import thunk 0x00150CA0)
     virtual ~BsMenuInteriorEditor(); // ModuleIndoor.cro +0x02F624 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleIndoor.cro +0x03DED4 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleIndoor.cro +0x03E1B0 slot 0x18

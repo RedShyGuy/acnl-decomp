@@ -12,8 +12,12 @@
 class AcIsMuAnt : public ::AcInsectMuseumBase, public ::ResourceGetMaterial, public ::ObjectState<AcIsMuAnt>
 {
 public:
-    AcIsMuAnt(); // ctor address unknown
+    AcIsMuAnt(); // ModuleMusIns.cro +0x01114C (import thunk 0x00150DF8)
     virtual ~AcIsMuAnt(); // ModuleMusIns.cro +0x011200 slot 0x00
     // the place of the insect in the museum (g_InsectMuseumPlaceFuncs)
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleMusIns +0x010EF0, the table gets it from the import table of static.crs)
+    virtual u32 vf_0x8C(); // ModuleMusIns.cro +0x011F5C slot 0x8C
+    virtual const char* vf_0x48(); // ModuleMusIns.cro +0x011F38 slot 0x48
+    virtual const char* GetModelPath() const; // ModuleMusIns.cro +0x011F64 slot 0x68
+    virtual void SetupModel(); // ModuleMusIns.cro +0x010FE4 slot 0x70
 };

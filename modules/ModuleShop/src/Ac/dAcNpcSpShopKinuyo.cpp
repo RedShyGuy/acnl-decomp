@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSpShop.h"
 #include "Ac/dAcNpcSpShopKinuyo.h"
 
-// ctor address unknown
+// ModuleShop.cro +0x00DD68
 AcNpcSpShopKinuyo::AcNpcSpShopKinuyo()
 {
 }
@@ -16,3 +16,12 @@ oml::framework::Result AcNpcSpShopKinuyo::Calc()
 {
 }
 
+// ModuleShop.cro +0x00D6EC slot 0x180
+AcNpcSpShop::ShopNpcTalkRecept* AcNpcSpShopKinuyo::GetShopRecept()
+{
+}
+
+// ModuleShop.cro +0x022C8C slot 0x184
+const AcNpcSpShop::ShopNpcTalkRecept* AcNpcSpShopKinuyo::GetShopRecept() const
+{
+}

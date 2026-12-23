@@ -8,6 +8,8 @@ class AcNpcSpShopIsland : public ::AcNpcSpShop
 {
 public:
     class TalkRecept;
-    AcNpcSpShopIsland(); // ctor address unknown
+    AcNpcSpShopIsland(); // ModuleTour.cro +0x00806C (import thunk 0x00150A90)
     virtual ~AcNpcSpShopIsland(); // ModuleTour.cro +0x008280 slot 0x00
+    virtual ShopNpcTalkRecept* GetShopRecept(); // ModuleTour.cro +0x007FF0 slot 0x180
+    virtual const ShopNpcTalkRecept* GetShopRecept() const; // ModuleTour.cro +0x00D140 slot 0x184
 };

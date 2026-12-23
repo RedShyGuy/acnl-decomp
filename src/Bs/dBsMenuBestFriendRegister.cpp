@@ -154,9 +154,6 @@ const BsMenuBestFriendRegister::Info BsMenuBestFriendRegister::s_StateInfos[19] 
     {"Idle", &BsMenuBestFriendRegister::Trans_Idle, &BsMenuBestFriendRegister::State_Idle},
 };
 
-// 0x007F291C
-template oml::framework::Process* oml::framework::Process::Create<BsMenuBestFriendRegister>();
-
 // 0x00336AC4 (name is ours)
 void BsMenuBestFriendRegister::SetupLayout()
 {

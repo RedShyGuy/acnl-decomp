@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpSecretaryOut.h"
 
-// ctor address unknown
+// ModulePrologue.cro +0x003180
 AcNpcSpSecretaryOut::AcNpcSpSecretaryOut()
 {
 }

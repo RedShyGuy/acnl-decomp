@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpPyontarou.h"
 
-// ctor address unknown
+// ModuleSummer.cro +0x001C40
 AcNpcSpPyontarou::AcNpcSpPyontarou()
 {
 }

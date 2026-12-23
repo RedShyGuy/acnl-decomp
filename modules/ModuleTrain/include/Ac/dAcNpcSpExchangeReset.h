@@ -8,7 +8,7 @@ class AcNpcSpExchangeReset : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpExchangeReset(); // ctor address unknown
+    AcNpcSpExchangeReset(); // ModuleTrain.cro +0x009CCC (import thunk 0x00150C30)
     virtual ~AcNpcSpExchangeReset(); // ModuleTrain.cro +0x009D78 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleTrain.cro +0x009B8C slot 0x24
 };

@@ -208,6 +208,3 @@ ModelEffectContainer* BsModelEffectMgr::FindEffect(s32 index, s32 serial)
     }
     return NULL;
 }
-
-// 0x007F0388
-template oml::framework::Process* oml::framework::Process::Create<BsModelEffectMgr>();

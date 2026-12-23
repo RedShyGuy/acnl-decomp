@@ -9,7 +9,7 @@
 class BsMenuAudioPlayerMgr : public ::MenuBase, public ::state::Mode<BsMenuAudioPlayerMgr>
 {
 public:
-    BsMenuAudioPlayerMgr(); // ctor address unknown
+    BsMenuAudioPlayerMgr(); // ModuleIndoor.cro +0x03CC00 (import thunk 0x00150C98)
     virtual ~BsMenuAudioPlayerMgr(); // ModuleIndoor.cro +0x03CC60 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleIndoor.cro +0x03C9A4 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleIndoor.cro +0x03CAD4 slot 0x18

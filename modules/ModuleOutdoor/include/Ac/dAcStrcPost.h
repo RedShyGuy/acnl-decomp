@@ -8,8 +8,14 @@
 class AcStrcPost : public ::UtlBase<AcStrc>
 {
 public:
-    AcStrcPost(); // ctor address unknown
+    AcStrcPost(); // ModuleOutdoor.cro +0x008BDC (import thunk 0x00150500)
     virtual ~AcStrcPost(); // ModuleOutdoor.cro +0x008C30 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleOutdoor.cro +0x0086D0 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x008638 slot 0x30
+    virtual bool StartInitialize(); // ModuleOutdoor.cro +0x008408 slot 0xD8
+    virtual oml::framework::Result UpdateInitialize(); // ModuleOutdoor.cro +0x0083EC slot 0xDC
+    virtual bool EndInitialize(); // ModuleOutdoor.cro +0x00802C slot 0xE0
+    virtual bool StartFinalize(); // ModuleOutdoor.cro +0x008628 slot 0xE4
+    virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x00860C slot 0xE8
+    virtual bool EndFinalize(); // ModuleOutdoor.cro +0x008604 slot 0xEC
 };

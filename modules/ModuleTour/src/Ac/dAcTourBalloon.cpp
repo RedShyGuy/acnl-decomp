@@ -2,7 +2,7 @@
 #include "Other/dActor.h"
 #include "Ac/dAcTourBalloon.h"
 
-// ctor address unknown
+// ModuleTour.cro +0x003D58
 AcTourBalloon::AcTourBalloon()
 {
 }
@@ -32,3 +32,32 @@ oml::framework::Result AcTourBalloon::Draw()
 {
 }
 
+// ModuleTour.cro +0x002D8C slot 0x44
+bool AcTourBalloon::StartInitialize()
+{
+}
+
+// ModuleTour.cro +0x002D5C slot 0x48
+oml::framework::Result AcTourBalloon::UpdateInitialize()
+{
+}
+
+// ModuleTour.cro +0x0029C8 slot 0x4C
+bool AcTourBalloon::EndInitialize()
+{
+}
+
+// ModuleTour.cro +0x002DC4 slot 0x50
+bool AcTourBalloon::StartFinalize()
+{
+}
+
+// ModuleTour.cro +0x002DBC slot 0x54
+oml::framework::Result AcTourBalloon::UpdateFinalize()
+{
+}
+
+// ModuleTour.cro +0x002D94 slot 0x58
+bool AcTourBalloon::EndFinalize()
+{
+}

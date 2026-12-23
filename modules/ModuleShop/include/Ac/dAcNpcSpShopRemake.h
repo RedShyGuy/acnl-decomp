@@ -8,7 +8,9 @@ class AcNpcSpShopRemake : public ::AcNpcSpShop
 {
 public:
     class TalkRecept;
-    AcNpcSpShopRemake(); // ctor address unknown
+    AcNpcSpShopRemake(); // ModuleShop.cro +0x010E64 (import thunk 0x00150AA0)
     virtual ~AcNpcSpShopRemake(); // ModuleShop.cro +0x01108C slot 0x00
     virtual oml::framework::Result Calc(); // ModuleShop.cro +0x010CE0 slot 0x24
+    virtual ShopNpcTalkRecept* GetShopRecept(); // ModuleShop.cro +0x010CD4 slot 0x180
+    virtual const ShopNpcTalkRecept* GetShopRecept() const; // ModuleShop.cro +0x022CA8 slot 0x184
 };

@@ -8,7 +8,7 @@ class AcNpcSpSecretaryEvent : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpSecretaryEvent(); // ctor address unknown
+    AcNpcSpSecretaryEvent(); // ModuleRealVillage.cro +0x00C4CC (import thunk 0x00150CD8)
     virtual ~AcNpcSpSecretaryEvent(); // ModuleRealVillage.cro +0x00C690 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleRealVillage.cro +0x00C480 slot 0x24
 };

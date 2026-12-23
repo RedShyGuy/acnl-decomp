@@ -8,7 +8,7 @@ namespace escape {
 class BsEscapeEventBattleEnd : public ::escape::BsEscapeEventBase
 {
 public:
-    BsEscapeEventBattleEnd(); // ctor address unknown
+    BsEscapeEventBattleEnd(); // ModuleMiniGame0.cro +0x08B664 (import thunk 0x00150F58)
     virtual ~BsEscapeEventBattleEnd(); // ModuleMiniGame0.cro +0x08B698 slot 0x00
 };
 } // namespace escape

@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpSecretaryAnniversary.h"
 
-// ctor address unknown
+// ModuleCeremony.cro +0x003660
 AcNpcSpSecretaryAnniversary::AcNpcSpSecretaryAnniversary()
 {
 }

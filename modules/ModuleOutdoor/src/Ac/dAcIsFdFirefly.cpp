@@ -3,7 +3,7 @@
 #include "Ac/dAcInsectFieldFly.h"
 #include "Ac/dAcIsFdFirefly.h"
 
-// ctor address unknown
+// ModuleOutdoor.cro +0x01A044
 AcIsFdFirefly::AcIsFdFirefly()
 {
 }
@@ -13,3 +13,17 @@ AcIsFdFirefly::~AcIsFdFirefly()
 {
 }
 
+// ModuleOutdoor.cro +0x07D964 slot 0x8C
+u32 AcIsFdFirefly::vf_0x8C()
+{
+}
+
+// ModuleOutdoor.cro +0x07D940 slot 0x48
+const char* AcIsFdFirefly::vf_0x48()
+{
+}
+
+// ModuleOutdoor.cro +0x019D8C slot 0x70
+void AcIsFdFirefly::SetupModel()
+{
+}

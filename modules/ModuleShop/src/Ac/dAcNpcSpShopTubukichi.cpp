@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSpShopKodanuki.h"
 #include "Ac/dAcNpcSpShopTubukichi.h"
 
-// ctor address unknown
+// ModuleShop.cro +0x021B3C
 AcNpcSpShopTubukichi::AcNpcSpShopTubukichi()
 {
 }

@@ -4,7 +4,7 @@ A definition in the sources names its address in the comment above it ("// 0x004
 header in the comment behind it. Functions without one are looked up by their name in
 config/<version>/symbols.json. Used by match.py, report_data.py and export_ghidra.py.
 """
-import bisect, glob, json, os, re, subprocess
+import bisect, glob, json, os, re, struct, subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
@@ -325,6 +325,12 @@ THUNKS_BY_FUNC = {}
 FOLDED = set()
 # key -> addresses of further identical copies of the function ("// 0x... (copy)" lines)
 COPIES = {}
+# name of a function template instance (without parameters) -> address, for instances that a file creates by
+# taking their address in a table ("{&Process::Create<BsRoot>, ...}, // 0x007F2F3C (instance)")
+INSTANCES = {}
+# the same with the template arguments as written (scopes kept): two instances whose arguments differ only in
+# their scope (Create<demo::Proc>, Create<fgobj::Proc>) share a key of INSTANCES
+INSTANCES_FULL = {}
 # repository-relative source path -> address of ARMCC's static initializer of the file
 # ("// 0x... (static initializer)" on a line of its own)
 STATIC_INITS = {}
@@ -350,6 +356,14 @@ def source_addresses():
                          for m in re.finditer(r'template\s+class\s+([\w:]+?)\s*<(.*)>\s*;', text)]
             for line in text.splitlines():
                 st = line.strip()
+                # a function template instantiated through its address in a table of this file:
+                # "{&Process::Create<BsRoot>, &Process::Destroy}, // 0x007F2F3C (instance)"
+                mi = re.search(r'&\s*((?:\w+::)*\w+\s*<.*?>)\s*[,})].*//\s*0x([0-9A-Fa-f]{6,8})\s*\(instance\)', line)
+                if mi:
+                    instance_address = int(mi.group(2), 16) & ~1
+                    INSTANCES_FULL[re.sub(r'\s+', '', mi.group(1))] = instance_address
+                    INSTANCES[re.sub(r'\s+', '', template_args_norm(mi.group(1)))] = instance_address
+                    continue
                 if body_of is not None and st:
                     if st == '}':
                         empty.add(body_of)
@@ -595,6 +609,11 @@ def header_addresses():
                     pending_address, pending_del, pending_thunks = None, None, []
                     m = re.match(r'\s*0x([0-9A-Fa-f]{8})(?![0-9A-Fa-f])', comment)
                     if m:
+                        address = int(m.group(1), 16) & ~1
+                    # a function of a CRO module that code.bin calls through its static.crs import thunk:
+                    # "X(); // ModuleShop.cro +0x0070E8 (import thunk 0x001508F8)" (the calls go to the thunk)
+                    m = re.search(r'\(import thunk 0x([0-9A-Fa-f]{8})\)', comment)
+                    if m and address is None:
                         address = int(m.group(1), 16) & ~1
                     if address is None or '(' not in decl or decl.startswith(('typedef', 'using', 'return')):
                         continue
@@ -930,3 +949,52 @@ def veneer_target(mem, target, plain_branch=False):
         else:
             break
     return target
+
+
+def static_imports(version):
+    """the places of code.bin that the module loader patches ({place: (module, offset in the .cro file)}): static.crs
+    has an import table like a CRO; until a module is loaded the words point to the "unresolved import" stub"""
+    romfs = os.path.join(ROOT, 'orig', version, 'romfs')
+    path = os.path.join(romfs, 'static.crs')
+    if not os.path.exists(path):
+        return {}
+    d = open(path, 'rb').read()
+    u = lambda b, o: struct.unpack_from('<I', b, o)[0]
+    cstr = lambda b, o: b[o:b.find(b'\0', o)].decode()
+    static_segments = [0x00100000, 0x0083A000, 0x00946000, 0x00946000]
+    out = {}
+    table, count = u(d, 0xF0), u(d, 0xF4)
+    for i in range(count):
+        name_offset, indexed, indexed_num, anonymous, anonymous_num = struct.unpack_from('<5I', d, table + i * 20)
+        module = cstr(d, name_offset)
+        cro = os.path.join(romfs, module + '.cro')
+        mb = open(cro, 'rb').read() if os.path.exists(cro) else None
+        if mb is None:
+            continue
+        # both kinds name the module's place as "segment index | offset << 4"
+        encoded_places = [(u(mb, u(mb, 0xD8) + index * 4), patches)
+                          for index, patches in (struct.unpack_from('<2I', d, indexed + k * 8) for k in range(indexed_num))]
+        encoded_places += [struct.unpack_from('<2I', d, anonymous + k * 8) for k in range(anonymous_num)]
+        for encoded, patches in encoded_places:
+            source = struct.unpack_from('<I', mb, u(mb, 0xC8) + (encoded & 0xF) * 12)[0] + (encoded >> 4)
+            while True:
+                t, _, last, _, _, addend = struct.unpack_from('<IBBBBI', d, patches)
+                out[static_segments[t & 0xF] + (t >> 4)] = (module, source + addend)
+                if last:
+                    break
+                patches += 12
+    return out
+
+
+def module_vtables(version):
+    """{(module, offset of the vtable's address point in the .cro file): class name} of the classes of the modules
+    (config/<version>/modules/<Module>.json gives the start of the vtable, the address point is behind offset_to_top
+    and the typeinfo; only the primary vtables, offset_to_top 0)"""
+    out = {}
+    for path in glob.glob(os.path.join(ROOT, 'config', version, 'modules', '*.json')):
+        j = json.load(open(path, encoding='utf-8'))
+        for c in j.get('classes', []):
+            for vt in c.get('vtables', []):
+                if int(str(vt.get('offset_to_top', 0)), 0) == 0:
+                    out[(j['module'], vt['offset'] + 8)] = norm(c['name'])
+    return out

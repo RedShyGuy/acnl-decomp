@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSpShop.h"
 #include "Ac/dAcNpcSpShopGrace.h"
 
-// ctor address unknown
+// ModuleShop.cro +0x00A194
 AcNpcSpShopGrace::AcNpcSpShopGrace()
 {
 }
@@ -11,3 +11,12 @@ AcNpcSpShopGrace::~AcNpcSpShopGrace()
 {
 }
 
+// ModuleShop.cro +0x009DB4 slot 0x180
+AcNpcSpShop::ShopNpcTalkRecept* AcNpcSpShopGrace::GetShopRecept()
+{
+}
+
+// ModuleShop.cro +0x022C24 slot 0x184
+const AcNpcSpShop::ShopNpcTalkRecept* AcNpcSpShopGrace::GetShopRecept() const
+{
+}

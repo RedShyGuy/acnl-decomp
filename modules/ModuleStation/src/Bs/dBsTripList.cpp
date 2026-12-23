@@ -2,7 +2,7 @@
 #include "Other/dMenuBase.h"
 #include "Bs/dBsTripList.h"
 
-// ctor address unknown
+// ModuleStation.cro +0x002A88
 BsTripList::BsTripList()
 {
 }

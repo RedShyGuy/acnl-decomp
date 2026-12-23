@@ -1,6 +1,6 @@
 #include "Ac/dAcNpcSpKotobukiFossilDig.h"
 
-// ctor address unknown
+// ModuleTour.cro +0x00AB24
 AcNpcSpKotobukiFossilDig::AcNpcSpKotobukiFossilDig()
 {
 }

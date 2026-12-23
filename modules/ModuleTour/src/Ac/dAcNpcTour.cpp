@@ -1,7 +1,7 @@
 #include "Ac/dAcNpc.h"
 #include "Ac/dAcNpcTour.h"
 
-// ctor address unknown
+// ModuleTour.cro +0x00CE14
 AcNpcTour::AcNpcTour()
 {
 }

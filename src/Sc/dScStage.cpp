@@ -763,7 +763,3 @@ bool ScStage::LoadCampingCarData()
     isLoaded = LoadCampingCarInfo(camp->campground.campingCars[0], 0) & isLoaded;
     return LoadCampingCarInfo(camp->campground.campingCars[1], 1) & isLoaded;
 }
-
-// the factory of the process
-// 0x007F31BC
-template oml::framework::Process* oml::framework::Process::Create<ScStage>();

@@ -7,5 +7,5 @@ class AcNpcSpExhibitionIn
 {
 public:
     class TalkRecept;
-    AcNpcSpExhibitionIn(); // ctor address unknown
+    AcNpcSpExhibitionIn(); // ModuleExhibition.cro +0x005A08 (import thunk 0x00150BB0)
 };

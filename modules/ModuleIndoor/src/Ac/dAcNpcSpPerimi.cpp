@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSpPostOffice.h"
 #include "Ac/dAcNpcSpPerimi.h"
 
-// ctor address unknown
+// ModuleIndoor.cro +0x012B68
 AcNpcSpPerimi::AcNpcSpPerimi()
 {
 }

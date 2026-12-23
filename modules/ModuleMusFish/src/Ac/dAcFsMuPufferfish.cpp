@@ -2,7 +2,7 @@
 #include "Ac/dAcFishMuseumSea.h"
 #include "Ac/dAcFsMuPufferfish.h"
 
-// ctor address unknown
+// ModuleMusFish.cro +0x013F74
 AcFsMuPufferfish::AcFsMuPufferfish()
 {
 }
@@ -12,3 +12,12 @@ AcFsMuPufferfish::~AcFsMuPufferfish()
 {
 }
 
+// ModuleMusFish.cro +0x01A9B8 slot 0x48
+const char* AcFsMuPufferfish::vf_0x48()
+{
+}
+
+// ModuleMusFish.cro +0x013BE0 slot 0x70
+void AcFsMuPufferfish::SetupModel()
+{
+}

@@ -8,8 +8,14 @@
 class AcStrcGeyser : public ::UtlBase<AcStrc>
 {
 public:
-    AcStrcGeyser(); // ctor address unknown
+    AcStrcGeyser(); // ModuleOutdoor.cro +0x014B78 (import thunk 0x00150630)
     virtual ~AcStrcGeyser(); // ModuleOutdoor.cro +0x014C1C slot 0x00
     virtual oml::framework::Result Calc(); // ModuleOutdoor.cro +0x014A1C slot 0x24
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x014990 slot 0x30
+    virtual bool StartInitialize(); // ModuleOutdoor.cro +0x0146B0 slot 0xD8
+    virtual oml::framework::Result UpdateInitialize(); // ModuleOutdoor.cro +0x01421C slot 0xDC
+    virtual bool EndInitialize(); // ModuleOutdoor.cro +0x013C34 slot 0xE0
+    virtual bool StartFinalize(); // ModuleOutdoor.cro +0x01497C slot 0xE4
+    virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x014978 slot 0xE8
+    virtual bool EndFinalize(); // ModuleOutdoor.cro +0x0147B8 slot 0xEC
 };

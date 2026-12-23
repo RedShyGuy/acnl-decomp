@@ -162,9 +162,6 @@ inline void UpdatePlaying(AcFtrAudio* ftr)
 // 0x0094E758
 SvFgName AcFtrAudio::s_RequestedMusic;
 
-// 0x007EBD18
-template oml::framework::Process* oml::framework::Process::Create<AcFtrAudio>();
-
 // 0x005781E0 slot 0x00 (a nop that falls into AcFtr::~AcFtr)
 // 0x005782B0 (deleting dtor)
 // 0x00771C54 (thunk 104)

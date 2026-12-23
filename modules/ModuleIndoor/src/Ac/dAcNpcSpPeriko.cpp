@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSpPostOffice.h"
 #include "Ac/dAcNpcSpPeriko.h"
 
-// ctor address unknown
+// ModuleIndoor.cro +0x0126C0
 AcNpcSpPeriko::AcNpcSpPeriko()
 {
 }

@@ -7,5 +7,5 @@ class AcNpcSpKotobukiMaze
 {
 public:
     class TalkRecept;
-    AcNpcSpKotobukiMaze(); // ctor address unknown
+    AcNpcSpKotobukiMaze(); // ModuleTour.cro +0x008614 (import thunk 0x00150BC0)
 };

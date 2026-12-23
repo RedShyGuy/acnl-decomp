@@ -9,7 +9,7 @@ class AcNpcSpKappei : public ::AcNpcSp
 public:
     class AsyncAction;
     class TalkRecept;
-    AcNpcSpKappei(); // ctor address unknown
+    AcNpcSpKappei(); // ModuleKappei.cro +0x001E70 (import thunk 0x001506C8)
     virtual ~AcNpcSpKappei(); // ModuleKappei.cro +0x0020A4 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleKappei.cro +0x0028CC slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleKappei.cro +0x002968 slot 0x18

@@ -56,9 +56,6 @@ BsMenuItemChange::ActionFunc BsMenuItemChange::s_Actions[ACTION_NUM] = {
     &BsMenuItemChange::Action_Release, &BsMenuItemChange::Action_Discard, &BsMenuItemChange::Action_Quit,
 };
 
-// 0x007F01E0
-template oml::framework::Process* oml::framework::Process::Create<BsMenuItemChange>();
-
 // 0x002AE840 (name is ours)
 void BsMenuItemChange::PutNewItem()
 {

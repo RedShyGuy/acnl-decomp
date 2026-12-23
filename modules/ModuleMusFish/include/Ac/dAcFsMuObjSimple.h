@@ -10,7 +10,7 @@
 class AcFsMuObjSimple : public ::Actor, public ::ResourceLoadAsyncSkeletal
 {
 public:
-    AcFsMuObjSimple(); // ctor address unknown
+    AcFsMuObjSimple(); // ModuleMusFish.cro +0x00A8CC (import thunk 0x00150830)
     virtual ~AcFsMuObjSimple(); // ModuleMusFish.cro +0x00A958 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleMusFish.cro +0x00A618 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleMusFish.cro +0x00A89C slot 0x18

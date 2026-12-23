@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpCleaning.h"
 
-// ctor address unknown
+// ModuleRealVillage.cro +0x003AB8
 AcNpcSpCleaning::AcNpcSpCleaning()
 {
 }

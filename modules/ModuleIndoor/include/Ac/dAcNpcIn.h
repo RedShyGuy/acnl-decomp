@@ -8,6 +8,6 @@ class AcNpcIn : public ::AcNpcNml
 {
 public:
     class InTalkRcpt;
-    AcNpcIn(); // ctor address unknown
+    AcNpcIn(); // ModuleIndoor.cro +0x051000 (import thunk 0x00150DB8)
     virtual ~AcNpcIn(); // ModuleIndoor.cro +0x0511AC slot 0x00
 };

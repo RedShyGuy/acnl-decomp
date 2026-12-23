@@ -7,5 +7,5 @@ class AcNpcSpKotobukiBorrowingRace
 {
 public:
     class TalkRecept;
-    AcNpcSpKotobukiBorrowingRace(); // ctor address unknown
+    AcNpcSpKotobukiBorrowingRace(); // ModuleTour.cro +0x00B238 (import thunk 0x00150DA0)
 };

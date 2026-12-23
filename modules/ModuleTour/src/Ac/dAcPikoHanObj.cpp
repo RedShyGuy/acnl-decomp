@@ -3,7 +3,7 @@
 #include "Object/dObjectState.h"
 #include "Ac/dAcPikoHanObj.h"
 
-// ctor address unknown
+// ModuleTour.cro +0x0027D0
 AcPikoHanObj::AcPikoHanObj()
 {
 }

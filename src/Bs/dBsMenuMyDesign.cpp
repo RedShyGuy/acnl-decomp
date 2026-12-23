@@ -1757,6 +1757,3 @@ BsMenuMyDesign::~BsMenuMyDesign()
 {
     // (only the members are destroyed)
 }
-
-// 0x007EEAF0
-template oml::framework::Process* oml::framework::Process::Create<BsMenuMyDesign>();

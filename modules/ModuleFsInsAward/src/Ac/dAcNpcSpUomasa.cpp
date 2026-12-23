@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpUomasa.h"
 
-// ctor address unknown
+// ModuleFsInsAward.cro +0x0024B4
 AcNpcSpUomasa::AcNpcSpUomasa()
 {
 }

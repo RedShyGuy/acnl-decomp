@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpKappeisKidOne.h"
 
-// ctor address unknown
+// ModuleTour.cro +0x008F58
 AcNpcSpKappeisKidOne::AcNpcSpKappeisKidOne()
 {
 }

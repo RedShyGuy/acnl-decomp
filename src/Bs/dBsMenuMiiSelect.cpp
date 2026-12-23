@@ -73,9 +73,6 @@ const BsMenuMiiSelect::Info BsMenuMiiSelect::s_StateInfos[7] = {
     {"待機", &BsMenuMiiSelect::Trans_Idle, &BsMenuMiiSelect::State_Idle},
 };
 
-// 0x007EFA94
-template oml::framework::Process* oml::framework::Process::Create<BsMenuMiiSelect>();
-
 // 0x00288904 (name from the table)
 void BsMenuMiiSelect::State_Idle()
 {

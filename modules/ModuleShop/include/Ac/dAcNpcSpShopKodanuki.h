@@ -10,4 +10,6 @@ public:
     class TalkRecept;
     AcNpcSpShopKodanuki(); // ctor address unknown
     virtual ~AcNpcSpShopKodanuki(); // ModuleShop.cro +0x01AAC0 slot 0x00
+    virtual ShopNpcTalkRecept* GetShopRecept(); // ModuleShop.cro +0x01A42C slot 0x180
+    virtual const ShopNpcTalkRecept* GetShopRecept() const; // ModuleShop.cro +0x022DF8 slot 0x184
 };

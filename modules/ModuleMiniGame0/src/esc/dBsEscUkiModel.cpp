@@ -2,7 +2,7 @@
 #include "esc/dBsEscUkiModel.h"
 
 namespace esc {
-// ctor address unknown
+// ModuleMiniGame0.cro +0x011164
 esc::BsEscUkiModel::BsEscUkiModel()
 {
 }

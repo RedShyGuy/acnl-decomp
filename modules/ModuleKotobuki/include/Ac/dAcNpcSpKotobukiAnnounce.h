@@ -8,7 +8,7 @@ class AcNpcSpKotobukiAnnounce : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpKotobukiAnnounce(); // ctor address unknown
+    AcNpcSpKotobukiAnnounce(); // ModuleKotobuki.cro +0x002A9C (import thunk 0x00150D10)
     virtual ~AcNpcSpKotobukiAnnounce(); // ModuleKotobuki.cro +0x002C64 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleKotobuki.cro +0x0030F0 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleKotobuki.cro +0x00318C slot 0x18

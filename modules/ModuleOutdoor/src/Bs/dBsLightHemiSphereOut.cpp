@@ -21,3 +21,7 @@ oml::framework::Result BsLightHemiSphereOut::Calc()
 {
 }
 
+// ModuleOutdoor.cro +0x05DDE4 slot 0x4C
+void BsLightHemiSphereOut::ApplyDirection()
+{
+}

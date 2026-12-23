@@ -1,7 +1,7 @@
 #include "Other/dBase.h"
 #include "Bs/dBsInsectMuseumMgr.h"
 
-// ctor address unknown
+// ModuleMusIns.cro +0x00FFF4
 BsInsectMuseumMgr::BsInsectMuseumMgr()
 {
 }

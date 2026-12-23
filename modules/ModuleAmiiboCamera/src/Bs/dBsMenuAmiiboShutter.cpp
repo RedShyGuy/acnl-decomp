@@ -1,7 +1,7 @@
 #include "Other/dBase.h"
 #include "Bs/dBsMenuAmiiboShutter.h"
 
-// ctor address unknown
+// ModuleAmiiboCamera.cro +0x00DC34
 BsMenuAmiiboShutter::BsMenuAmiiboShutter()
 {
 }

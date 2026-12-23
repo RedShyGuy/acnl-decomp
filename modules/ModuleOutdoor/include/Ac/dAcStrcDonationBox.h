@@ -8,8 +8,14 @@
 class AcStrcDonationBox : public ::UtlBase<AcStrc>
 {
 public:
-    AcStrcDonationBox(); // ctor address unknown
+    AcStrcDonationBox(); // ModuleOutdoor.cro +0x0537B0 (import thunk 0x00150AB0)
     virtual ~AcStrcDonationBox(); // ModuleOutdoor.cro +0x0538BC slot 0x00
     virtual oml::framework::Result Calc(); // ModuleOutdoor.cro +0x0535AC slot 0x24
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x053588 slot 0x30
+    virtual bool StartInitialize(); // ModuleOutdoor.cro +0x0531CC slot 0xD8
+    virtual oml::framework::Result UpdateInitialize(); // ModuleOutdoor.cro +0x052EF8 slot 0xDC
+    virtual bool EndInitialize(); // ModuleOutdoor.cro +0x0529A8 slot 0xE0
+    virtual bool StartFinalize(); // ModuleOutdoor.cro +0x0533B4 slot 0xE4
+    virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x0532EC slot 0xE8
+    virtual bool EndFinalize(); // ModuleOutdoor.cro +0x0532E4 slot 0xEC
 };

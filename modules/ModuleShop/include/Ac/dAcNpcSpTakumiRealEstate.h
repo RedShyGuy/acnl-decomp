@@ -8,6 +8,6 @@ class AcNpcSpTakumiRealEstate : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpTakumiRealEstate(); // ctor address unknown
+    AcNpcSpTakumiRealEstate(); // ModuleShop.cro +0x0223D8 (import thunk 0x00150D28)
     virtual ~AcNpcSpTakumiRealEstate(); // ModuleShop.cro +0x022558 slot 0x00
 };

@@ -9,7 +9,7 @@ class AcNpcSpJonny : public ::AcNpcSp
 public:
     class MyModel;
     class TalkRecept;
-    AcNpcSpJonny(); // ctor address unknown
+    AcNpcSpJonny(); // ModuleRealVillage.cro +0x002F0C (import thunk 0x001505F8)
     virtual ~AcNpcSpJonny(); // ModuleRealVillage.cro +0x0030A8 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleRealVillage.cro +0x002EB4 slot 0x24
 };

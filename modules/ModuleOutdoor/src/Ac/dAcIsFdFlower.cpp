@@ -3,7 +3,7 @@
 #include "Ac/dAcInsectFieldBase.h"
 #include "Ac/dAcIsFdFlower.h"
 
-// ctor address unknown
+// ModuleOutdoor.cro +0x00F930
 AcIsFdFlower::AcIsFdFlower()
 {
 }
@@ -13,3 +13,17 @@ AcIsFdFlower::~AcIsFdFlower()
 {
 }
 
+// ModuleOutdoor.cro +0x07D6F8 slot 0x8C
+u32 AcIsFdFlower::vf_0x8C()
+{
+}
+
+// ModuleOutdoor.cro +0x07D6D4 slot 0x48
+const char* AcIsFdFlower::vf_0x48()
+{
+}
+
+// ModuleOutdoor.cro +0x00F54C slot 0x70
+void AcIsFdFlower::SetupModel()
+{
+}

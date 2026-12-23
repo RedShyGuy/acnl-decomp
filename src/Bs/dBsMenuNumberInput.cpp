@@ -41,9 +41,6 @@ const BsMenuNumberInput::Info BsMenuNumberInput::s_StateInfos[6] = {
     {"待機", &BsMenuNumberInput::Trans_Idle, &BsMenuNumberInput::State_Idle},
 };
 
-// 0x007F09CC
-template oml::framework::Process* oml::framework::Process::Create<BsMenuNumberInput>();
-
 // 0x002C8CE8 待機
 void BsMenuNumberInput::State_Idle()
 {

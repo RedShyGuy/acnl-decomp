@@ -54,9 +54,6 @@ const BsMenuFriendChatLog::Info BsMenuFriendChatLog::s_StateInfos[5] = {
     {"Idle", &BsMenuFriendChatLog::Trans_Idle, &BsMenuFriendChatLog::State_Idle},
 };
 
-// 0x007F183C
-template oml::framework::Process* oml::framework::Process::Create<BsMenuFriendChatLog>();
-
 // 0x002F18EC (name is ours)
 void BsMenuFriendChatLog::SetupTexts()
 {

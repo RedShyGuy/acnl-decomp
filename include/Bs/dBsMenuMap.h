@@ -33,7 +33,16 @@ public:
     };
 
     // (inlined in Create<BsMenuMap> 0x007F3A4C)
-    BsMenuMap();
+    BsMenuMap()
+        : m_Unknown0x38(0), m_Unknown0x39(1), m_IsSelectPending(false), m_PendingIsDecided(0), m_Mode(MODE_VILLAGE),
+          m_PendingGroup(0)
+    {
+        m_Unknown0x3A[0] = 0;
+        m_Unknown0x3A[1] = 0;
+        m_Unknown0x3A[2] = 0;
+        m_Unknown0x3A[3] = 0;
+        s_pInstance = this;
+    }
     ~BsMenuMap(); // 0x006D27E8 slot 0x00
     // 0x006D27B4 slot 0x04 (deleting dtor)
     oml::framework::Result Initialize(); // 0x006D2144 slot 0x0C

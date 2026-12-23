@@ -2,7 +2,7 @@
 #include "Other/dActor.h"
 #include "Ac/dAcAutoCampBird.h"
 
-// ctor address unknown
+// ModuleAutoCamp.cro +0x003FD4
 AcAutoCampBird::AcAutoCampBird()
 {
 }
@@ -37,3 +37,32 @@ bool AcAutoCampBird::Unk0()
 {
 }
 
+// ModuleAutoCamp.cro +0x0017C8 slot 0x44
+bool AcAutoCampBird::StartInitialize()
+{
+}
+
+// ModuleAutoCamp.cro +0x0016EC slot 0x48
+oml::framework::Result AcAutoCampBird::UpdateInitialize()
+{
+}
+
+// ModuleAutoCamp.cro +0x000FBC slot 0x4C
+bool AcAutoCampBird::EndInitialize()
+{
+}
+
+// ModuleAutoCamp.cro +0x001A98 slot 0x50
+bool AcAutoCampBird::StartFinalize()
+{
+}
+
+// ModuleAutoCamp.cro +0x001A90 slot 0x54
+oml::framework::Result AcAutoCampBird::UpdateFinalize()
+{
+}
+
+// ModuleAutoCamp.cro +0x00196C slot 0x58
+bool AcAutoCampBird::EndFinalize()
+{
+}

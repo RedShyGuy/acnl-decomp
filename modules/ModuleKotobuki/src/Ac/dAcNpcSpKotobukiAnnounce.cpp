@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpKotobukiAnnounce.h"
 
-// ctor address unknown
+// ModuleKotobuki.cro +0x002A9C
 AcNpcSpKotobukiAnnounce::AcNpcSpKotobukiAnnounce()
 {
 }

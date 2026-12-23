@@ -8,8 +8,14 @@
 class AcStrcDemoPier : public ::UtlBase<AcStrc>
 {
 public:
-    AcStrcDemoPier(); // ctor address unknown
+    AcStrcDemoPier(); // ModuleOutdoor.cro +0x0240C8 (import thunk 0x001507D0)
     virtual ~AcStrcDemoPier(); // ModuleOutdoor.cro +0x0241C0 slot 0x00
     virtual oml::framework::Result Calc(); // ModuleOutdoor.cro +0x024070 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x02404C slot 0x30
+    virtual bool StartInitialize(); // ModuleOutdoor.cro +0x023D00 slot 0xD8
+    virtual oml::framework::Result UpdateInitialize(); // ModuleOutdoor.cro +0x023A54 slot 0xDC
+    virtual bool EndInitialize(); // ModuleOutdoor.cro +0x023614 slot 0xE0
+    virtual bool StartFinalize(); // ModuleOutdoor.cro +0x024044 slot 0xE4
+    virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x023F68 slot 0xE8
+    virtual bool EndFinalize(); // ModuleOutdoor.cro +0x023F60 slot 0xEC
 };

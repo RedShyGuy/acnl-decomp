@@ -8,7 +8,7 @@ class AcNpcSpKameyama : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpKameyama(); // ctor address unknown
+    AcNpcSpKameyama(); // ModuleFsInsAward.cro +0x004760 (import thunk 0x001508C8)
     virtual ~AcNpcSpKameyama(); // ModuleFsInsAward.cro +0x004920 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleFsInsAward.cro +0x004CE8 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleFsInsAward.cro +0x004D84 slot 0x18

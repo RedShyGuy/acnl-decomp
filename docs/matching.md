@@ -35,6 +35,18 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
   template is defined outside its class; a body in the class makes it inline, and the instantiation produces
   nothing. Member templates whose instances the original has as copies are defined behind the class in the
   header (`oml::framework::Process::Create<T>`).
+- The factories `Process::Create<T>` are instantiated implicitly by the process table (src/Other/dProcessTables.cpp
+  includes the headers of all process classes and takes `&Create<T>`); in the original they lie together in the
+  template area and call the constructors that are defined in a .cpp or in a CRO module (through the import
+  thunk) out of line, and inline only constructors that the header defines. A constructor that the original has
+  only inside its factory belongs in the header; one with an own copy belongs in the .cpp. The address of such an
+  implicit instance is written behind the table entry: `{&Process::Create<BsRoot>, ...}, // 0x007F2F3C (instance)`.
+- A module function that code.bin calls through its static.crs import thunk is declared with the thunk:
+  `X(); // ModuleShop.cro +0x0070E8 (import thunk 0x001508F8)` (calls are compared with the thunk).
+- The vtable of a module class that code.bin stores (the factories of module processes): the original's literal is
+  a place that static.crs patches when the module is loaded (it holds the "unresolved import" stub 0x7B2C88).
+  match.py reads the import table of static.crs and accepts our `vtable for X` there if the patched place is the
+  address point of X's primary vtable in the module (config/<version>/modules/<Module>.json).
 - An inline virtual destructor (or any inline virtual function) is emitted with the vtable in every file that
   needs the vtable, which is a file that constructs the class. Its copy only exists once such a constructor or
   factory is written.

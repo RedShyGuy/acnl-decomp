@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpSeiichi.h"
 
-// ctor address unknown
+// ModuleDream.cro +0x006F70
 AcNpcSpSeiichi::AcNpcSpSeiichi()
 {
 }

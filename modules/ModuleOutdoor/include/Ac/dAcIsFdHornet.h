@@ -12,7 +12,7 @@
 class AcIsFdHornet : public ::AcInsectFieldFlyPursue, public ::ResourceGetSklVisMat, public ::ObjectState<AcIsFdHornet>
 {
 public:
-    AcIsFdHornet(); // ctor address unknown
+    AcIsFdHornet(); // ModuleOutdoor.cro +0x010428 (import thunk 0x001505A0)
     virtual ~AcIsFdHornet(); // ModuleOutdoor.cro +0x01052C slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x00FC24, the table gets it from the import table of static.crs)
@@ -21,4 +21,7 @@ public:
     {
         // empty (in the original too)
     }
+    virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07D724 slot 0x8C
+    virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07D700 slot 0x48
+    virtual void SetupModel(); // ModuleOutdoor.cro +0x01017C slot 0x70
 };

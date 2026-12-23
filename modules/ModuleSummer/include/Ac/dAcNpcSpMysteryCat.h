@@ -8,7 +8,7 @@ class AcNpcSpMysteryCat : public ::AcNpcSp
 {
 public:
     class TalkRecept;
-    AcNpcSpMysteryCat(); // ctor address unknown
+    AcNpcSpMysteryCat(); // ModuleSummer.cro +0x002DF0 (import thunk 0x00150A78)
     virtual ~AcNpcSpMysteryCat(); // ModuleSummer.cro +0x003084 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleSummer.cro +0x003BE8 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleSummer.cro +0x003C84 slot 0x18

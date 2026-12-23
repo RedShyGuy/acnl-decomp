@@ -31,3 +31,12 @@ oml::framework::Result BsLightDiffuseOutObj::Draw()
 {
 }
 
+// ModuleOutdoor.cro +0x05DC34 slot 0x5C
+void BsLightDiffuseOutObj::UpdateRotation()
+{
+}
+
+// ModuleOutdoor.cro +0x05DC30 slot 0x60
+void BsLightDiffuseOutObj::UpdateColors()
+{
+}

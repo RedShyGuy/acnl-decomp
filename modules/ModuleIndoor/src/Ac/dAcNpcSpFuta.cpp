@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSpFuta.h"
 
-// ctor address unknown
+// ModuleIndoor.cro +0x009254
 AcNpcSpFuta::AcNpcSpFuta()
 {
 }

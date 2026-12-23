@@ -1,7 +1,7 @@
 #include "Ac/dAcNpcNml.h"
 #include "Ac/dAcNpcIn.h"
 
-// ctor address unknown
+// ModuleIndoor.cro +0x051000
 AcNpcIn::AcNpcIn()
 {
 }

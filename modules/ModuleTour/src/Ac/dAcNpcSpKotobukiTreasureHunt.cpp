@@ -1,6 +1,6 @@
 #include "Ac/dAcNpcSpKotobukiTreasureHunt.h"
 
-// ctor address unknown
+// ModuleTour.cro +0x00AFE0
 AcNpcSpKotobukiTreasureHunt::AcNpcSpKotobukiTreasureHunt()
 {
 }

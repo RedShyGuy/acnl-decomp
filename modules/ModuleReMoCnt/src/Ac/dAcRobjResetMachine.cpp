@@ -2,7 +2,7 @@
 #include "Other/dActor.h"
 #include "Ac/dAcRobjResetMachine.h"
 
-// ctor address unknown
+// ModuleReMoCnt.cro +0x00532C
 AcRobjResetMachine::AcRobjResetMachine()
 {
 }
@@ -22,3 +22,32 @@ oml::framework::Result AcRobjResetMachine::Draw()
 {
 }
 
+// ModuleReMoCnt.cro +0x004EBC slot 0x44
+bool AcRobjResetMachine::StartInitialize()
+{
+}
+
+// ModuleReMoCnt.cro +0x004DD0 slot 0x48
+oml::framework::Result AcRobjResetMachine::UpdateInitialize()
+{
+}
+
+// ModuleReMoCnt.cro +0x004AD4 slot 0x4C
+bool AcRobjResetMachine::EndInitialize()
+{
+}
+
+// ModuleReMoCnt.cro +0x00510C slot 0x50
+bool AcRobjResetMachine::StartFinalize()
+{
+}
+
+// ModuleReMoCnt.cro +0x005104 slot 0x54
+oml::framework::Result AcRobjResetMachine::UpdateFinalize()
+{
+}
+
+// ModuleReMoCnt.cro +0x005014 slot 0x58
+bool AcRobjResetMachine::EndFinalize()
+{
+}

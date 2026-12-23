@@ -11,7 +11,7 @@
 class BsMenuItemMannequin : public ::MenuBase, public ::script::ITalkRecept, public ::state::Mode<BsMenuItemMannequin>
 {
 public:
-    BsMenuItemMannequin(); // ctor address unknown
+    BsMenuItemMannequin(); // ModuleIndoor.cro +0x039E74 (import thunk 0x00150C10)
     virtual ~BsMenuItemMannequin(); // ModuleIndoor.cro +0x030510 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleIndoor.cro +0x0399E4 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleIndoor.cro +0x039E28 slot 0x18

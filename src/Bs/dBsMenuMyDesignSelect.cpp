@@ -522,6 +522,3 @@ BsMenuMyDesignSelect::~BsMenuMyDesignSelect()
 {
     // (only the members are destroyed)
 }
-
-// 0x007F1E88
-template oml::framework::Process* oml::framework::Process::Create<BsMenuMyDesignSelect>();
