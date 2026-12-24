@@ -10,6 +10,11 @@
 class AcFtrTVFlip : public ::AcFtrTV
 {
 public:
-    AcFtrTVFlip(); // ctor address unknown
     virtual ~AcFtrTVFlip(); // ModuleFtr.cro +0x004D1C slot 0x00
+
+    // the members of the module class are not known yet; the factory sizes and constructs them
+    u8 m_Unknown8DC[0x4];
+    MaterialDayNightList m_DayNight8E0; // 0x8E0 (constructed by the factory)
 };
+ASSERT_OFFSET(AcFtrTVFlip, m_DayNight8E0, 0x8E0);
+ASSERT_SIZE(AcFtrTVFlip, 0x988);

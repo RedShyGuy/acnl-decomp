@@ -485,13 +485,13 @@ const IntSegmentFunc s_IntSegmentFuncs[3] = {CalcStepSegment<IntKeyF32>, CalcSte
 // 0x004D5FB4 (name after fefates)
 f32 nw::anim::res::ResAnimCurveData::NormalizeFrame(f32 frame) const
 {
-    if (startFrame > frame) {
-        return s_PreRepeatFuncs[preRepeatMethod](frame, startFrame, endFrame);
+    if (startFrame <= frame) {
+        if (endFrame > frame) {
+            return frame;
+        }
+        return s_PostRepeatFuncs[postRepeatMethod](frame, startFrame, endFrame);
     }
-    if (endFrame > frame) {
-        return frame;
-    }
-    return s_PostRepeatFuncs[postRepeatMethod](frame, startFrame, endFrame);
+    return s_PreRepeatFuncs[preRepeatMethod](frame, startFrame, endFrame);
 }
 
 // 0x004D526C | nintendogs:bytes [tier A]

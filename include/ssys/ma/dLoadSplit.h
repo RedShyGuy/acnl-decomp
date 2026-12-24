@@ -62,7 +62,7 @@ public:
     {
         return m_State == STATE_DONE || m_State == STATE_ERROR || m_State == STATE_CANCELED;
     }
-    bool IsSucceeded() const { return m_State == STATE_DONE; } // 0x0056B7E4
+    bool IsSucceeded() const; // 0x0056B7E4
 
     static void SetDefaultChunkSize(u32 size); // 0x0056B570
 

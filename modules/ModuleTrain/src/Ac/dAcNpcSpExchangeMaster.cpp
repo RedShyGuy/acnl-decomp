@@ -28,7 +28,7 @@ oml::framework::Result AcNpcSpExchangeMaster::Calc()
 }
 
 // ModuleTrain.cro +0x00C074 slot 0x3C
-bool AcNpcSpExchangeMaster::Unk0()
+u32 AcNpcSpExchangeMaster::GetTypeMask()
 {
 }
 

@@ -168,5 +168,3 @@ ASSERT_OFFSET(ScStage, m_HasArea, 0xD88);
 ASSERT_OFFSET(ScStage, m_AreaCenter, 0xDA4);
 ASSERT_SIZE(ScStage, 0xDB0);
 
-// the frames of the stage scene (ScStage counts them; the field objects start animations with it; name is ours)
-extern s32 g_StageFrameCounter;

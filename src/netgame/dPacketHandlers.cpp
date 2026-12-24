@@ -67,13 +67,13 @@ namespace packet {
 // the game packets of the network game itself
 
 // 0x00181494 (name is ours)
-void OnUnknown0(u32, const void*, u32, u32, u32)
+void OnUnknown0(PlayerNo, const void*, u32, u32, u8)
 {
     // empty (in the original too)
 }
 
 // 0x0018610C (name is ours)
-void OnPlayerStage(u32, const void* data, u32, u32, u32)
+void OnPlayerStage(PlayerNo, const void* data, u32, u32, u8)
 {
     NetGameMgr* const* instance = &NetGameMgr::s_pInstance;
     const StageMgr::PlayerStageUpdatePacket packet = *static_cast<const StageMgr::PlayerStageUpdatePacket*>(data);
@@ -94,13 +94,13 @@ void OnPlayerStage(u32, const void* data, u32, u32, u32)
 }
 
 // 0x001876B4 (name is ours)
-void OnPlayerStageAck(u32 sender, const void*, u32, u32, u32)
+void OnPlayerStageAck(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_StageMgr.m_LeaveConfirm.Add(static_cast<PlayerNo>(sender));
+    NetGameMgr::s_pInstance->m_StageMgr.m_LeaveConfirm.Add(sender);
 }
 
 // 0x00187624 (name is ours)
-void OnTransition(u32, const void* data, u32, u32, u32)
+void OnTransition(PlayerNo, const void* data, u32, u32, u8)
 {
     NetGameMgr* const* instance = &NetGameMgr::s_pInstance;
     const StageMgr::CurrentTransition received = *static_cast<const StageMgr::CurrentTransition*>(data);
@@ -119,58 +119,58 @@ void OnTransition(u32, const void* data, u32, u32, u32)
 }
 
 // 0x00187814 (name is ours)
-void OnTransitionsDone(u32, const void*, u32, u32, u32)
+void OnTransitionsDone(PlayerNo, const void*, u32, u32, u8)
 {
     NetGameMgr::s_pInstance->m_StageMgr.ClearCurrentTransition();
 }
 
 // 0x00187E30 (name is ours)
-void OnTransitionStart(u32 sender, const void*, u32, u32, u32)
+void OnTransitionStart(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_StageMgr.m_ArriveConfirm.Add(static_cast<PlayerNo>(sender));
+    NetGameMgr::s_pInstance->m_StageMgr.m_ArriveConfirm.Add(sender);
 }
 
 // 0x00187938 (name is ours)
-void OnNeedsController(u32 sender, const void*, u32, u32, u32)
+void OnNeedsController(PlayerNo sender, const void*, u32, u32, u8)
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     PacketQueue& queue = mgr->m_PacketQueue;
-    mgr->m_TransitionMgr.m_ExitingPlayer = static_cast<PlayerNo>(sender);
+    mgr->m_TransitionMgr.m_ExitingPlayer = sender;
     mgr->m_TransitionMgr.m_State = 0;
     queue.BeginPacket();
-    queue.EndPacket(PACKET_NEEDS_CONTROLLER_ACK, static_cast<PlayerNo>(sender));
+    queue.EndPacket(PACKET_NEEDS_CONTROLLER_ACK, sender);
 }
 
 // 0x00187828 (name is ours)
-void OnNeedsControllerAck(u32 sender, const void*, u32, u32, u32)
+void OnNeedsControllerAck(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_StageMgr.m_Players.Add(static_cast<PlayerNo>(sender));
+    NetGameMgr::s_pInstance->m_StageMgr.m_Players.Add(sender);
 }
 
 // 0x00187B88 (name is ours)
-void OnLeaveWithoutControl(u32 sender, const void*, u32, u32, u32)
+void OnLeaveWithoutControl(PlayerNo sender, const void*, u32, u32, u8)
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     PacketQueue& queue = mgr->m_PacketQueue;
-    mgr->m_StageMgr.unk_0x20 = static_cast<PlayerNo>(sender);
+    mgr->m_StageMgr.unk_0x20 = sender;
     queue.BeginPacket();
-    queue.EndPacket(PACKET_LEAVE_WITHOUT_CONTROL_ACK, static_cast<PlayerNo>(sender));
+    queue.EndPacket(PACKET_LEAVE_WITHOUT_CONTROL_ACK, sender);
 }
 
 // 0x00187B54 (name is ours)
-void OnLeaveWithoutControlAck(u32, const void*, u32, u32, u32)
+void OnLeaveWithoutControlAck(PlayerNo, const void*, u32, u32, u8)
 {
     NetGameMgr::s_pInstance->m_StageMgr.unk_0x23 = true;
 }
 
 // 0x00187B6C (name is ours)
-void OnAskController(u32 sender, const void*, u32, u32, u32)
+void OnAskController(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_PayloadC.m_Player = static_cast<PlayerNo>(sender);
+    NetGameMgr::s_pInstance->m_PayloadC.m_Player = sender;
 }
 
 // 0x001878C4 (name is ours)
-void OnAskHost(u32 sender, const void*, u32, u32, u32)
+void OnAskHost(PlayerNo sender, const void*, u32, u32, u8)
 {
     NetGameMgr* const* instance = &NetGameMgr::s_pInstance;
     const stage::Name stage = (*instance)->m_StageMgr.GetNextStage();
@@ -181,11 +181,11 @@ void OnAskHost(u32 sender, const void*, u32, u32, u32)
     if (payload.m_Size != 0) {
         queue.AddPacketData(payload.m_pBuffer, payload.m_Size);
     }
-    queue.EndPacket(PACKET_PAYLOAD_B, static_cast<PlayerNo>(sender));
+    queue.EndPacket(PACKET_PAYLOAD_B, sender);
 }
 
 // 0x001874B0 (name is ours)
-void OnPayloadB(u32, const void* data, u32 size, u32, u32)
+void OnPayloadB(PlayerNo, const void* data, u32 size, u32, u8)
 {
     PayloadB& payload = NetGameMgr::s_pInstance->m_PayloadB;
     payload.Set(data, size);
@@ -193,39 +193,39 @@ void OnPayloadB(u32, const void* data, u32 size, u32, u32)
 }
 
 // 0x00187578 (name is ours)
-void OnTransitionRequest(u32 sender, const void* data, u32, u32, u32)
+void OnTransitionRequest(PlayerNo sender, const void* data, u32, u32, u8)
 {
     const StageMgr::TransitionRequest request = *static_cast<const StageMgr::TransitionRequest*>(data);
     StageMgr& stageMgr = NetGameMgr::s_pInstance->m_StageMgr;
     if (request.isDone) {
-        stageMgr.FinishTransition(static_cast<PlayerNo>(sender));
+        stageMgr.FinishTransition(sender);
     } else {
-        stageMgr.RequestTransition(static_cast<PlayerNo>(sender), static_cast<stage::Name>(request.stage));
+        stageMgr.RequestTransition(sender, static_cast<stage::Name>(request.stage));
     }
 }
 
 // 0x001874DC (name is ours)
-void OnPayloadD(u32 sender, const void* data, u32 size, u32, u32)
+void OnPayloadD(PlayerNo sender, const void* data, u32 size, u32, u8)
 {
     NetGameMgr* const* instance = &NetGameMgr::s_pInstance;
     PayloadD& payload = (*instance)->m_PayloadD;
     payload.Set(data, size);
-    payload.Apply(sender, (*instance)->m_StageMgr.m_Stages.GetStage(static_cast<PlayerNo>(sender)));
+    payload.Apply(sender, (*instance)->m_StageMgr.m_Stages.GetStage(sender));
     payload.Reset();
 }
 
 // 0x00187870 (name is ours)
-void OnPayloadE(u32 sender, const void* data, u32 size, u32, u32)
+void OnPayloadE(PlayerNo sender, const void* data, u32 size, u32, u8)
 {
     NetGameMgr* const* instance = &NetGameMgr::s_pInstance;
     PayloadE& payload = (*instance)->m_PayloadE;
     payload.Set(data, size);
-    payload.Apply(sender, (*instance)->m_StageMgr.m_Stages.GetStage(static_cast<PlayerNo>(sender)));
+    payload.Apply(sender, (*instance)->m_StageMgr.m_Stages.GetStage(sender));
     payload.Reset();
 }
 
 // 0x0018743C (name is ours)
-void OnPayloadA(u32 sender, const void* data, u32 size, u32, u32)
+void OnPayloadA(PlayerNo sender, const void* data, u32 size, u32, u8)
 {
     NetGameMgr* const* instance = &NetGameMgr::s_pInstance;
     const PlayerNo myNo = (*instance)->GetMyPlayerNo();
@@ -236,7 +236,7 @@ void OnPayloadA(u32 sender, const void* data, u32 size, u32, u32)
 }
 
 // 0x00187844 (name is ours)
-void OnPayloadC(u32, const void* data, u32 size, u32, u32)
+void OnPayloadC(PlayerNo, const void* data, u32 size, u32, u8)
 {
     PayloadC& payload = NetGameMgr::s_pInstance->m_PayloadC;
     payload.Set(data, size);
@@ -244,24 +244,24 @@ void OnPayloadC(u32, const void* data, u32 size, u32, u32)
 }
 
 // 0x00185B78 (name is ours)
-void OnLockRequest(u32 sender, const void* data, u32, u32, u32)
+void OnLockRequest(PlayerNo sender, const void* data, u32, u32, u8)
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     const LockMgr::Cmd cmd = *static_cast<const LockMgr::Cmd*>(data);
     LockMgr& lock = mgr->m_LockMgr;
-    lock.m_ReqCmdBit.Add(static_cast<PlayerNo>(sender));
-    lock.SetNextCmd(static_cast<PlayerNo>(sender), cmd);
+    lock.m_ReqCmdBit.Add(sender);
+    lock.SetNextCmd(sender, cmd);
 }
 
 // 0x00187064 (name is ours)
-void OnLockAnswer(u32 sender, const void* data, u32, u32, u32)
+void OnLockAnswer(PlayerNo sender, const void* data, u32, u32, u8)
 {
     const LockMgr::RequestHandleState state = *static_cast<const LockMgr::RequestHandleState*>(data);
-    NetGameMgr::s_pInstance->m_LockMgr.SetRequestHandleState(static_cast<PlayerNo>(sender), state);
+    NetGameMgr::s_pInstance->m_LockMgr.SetRequestHandleState(sender, state);
 }
 
 // 0x0018463C (name is ours)
-void OnLockCmd(u32, const void* data, u32, u32, u32)
+void OnLockCmd(PlayerNo, const void* data, u32, u32, u8)
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     // the command (bits 0-4) and its issuer (bits 5-7)
@@ -273,13 +273,13 @@ void OnLockCmd(u32, const void* data, u32, u32, u32)
 }
 
 // 0x00184F20 (name is ours)
-void OnLockCanceled(u32 sender, const void*, u32, u32, u32)
+void OnLockCanceled(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_LockMgr.SetRequestHandleState(static_cast<PlayerNo>(sender), LockMgr::REQUEST_HANDLE_STATE_NONE);
+    NetGameMgr::s_pInstance->m_LockMgr.SetRequestHandleState(sender, LockMgr::REQUEST_HANDLE_STATE_NONE);
 }
 
 // 0x00186E60 (name is ours)
-void OnEntryData(u32, const void* data, u32 size, u32, u32)
+void OnEntryData(PlayerNo, const void* data, u32 size, u32, u8)
 {
     // the players the host sent it to (EntryData::SendToGuests), then the sections
     MachineBitTable targets;
@@ -289,30 +289,30 @@ void OnEntryData(u32, const void* data, u32 size, u32, u32)
 }
 
 // 0x001879E4 (name is ours)
-void OnEntryFlag(u32 sender, const void* data, u32, u32, u32)
+void OnEntryFlag(PlayerNo sender, const void* data, u32, u32, u8)
 {
     NetGameMgr* const* instance = &NetGameMgr::s_pInstance;
     NetGameMgr::EntryData& entry = (*instance)->m_EntryData;
-    u8* flag = entry.GetFlag(static_cast<PlayerNo>(sender));
+    u8* flag = entry.GetFlag(sender);
     if (flag != NULL) {
         std::memcpy(flag, data, NetGameMgr::EntryData::s_PlayerFlagSize);
     }
-    entry.ApplyFlag(static_cast<PlayerNo>(sender));
+    entry.ApplyFlag(sender);
     if (GetNetgameType() == TYPE_RANDOM_MATCH) {
         IslandMgr& island = (*instance)->m_IslandMgr;
         if (island.m_State == 51) {
-            island.m_Confirms[1].Add(static_cast<PlayerNo>(sender));
+            island.m_Confirms[1].Add(sender);
         }
     } else {
         NetGameMgr::SaveDemoMgr& save = (*instance)->m_SaveDemoMgr;
         if (save.m_State == NetGameMgr::SaveDemoMgr::STATE_WAIT_GUESTS) {
-            save.m_Confirm.Add(static_cast<PlayerNo>(sender));
+            save.m_Confirm.Add(sender);
         }
     }
 }
 
 // 0x00187550 (name is ours)
-void OnSaveBlock(u32, const void*, u32, u32, u32)
+void OnSaveBlock(PlayerNo, const void*, u32, u32, u8)
 {
     NetGameMgr* const* instance = &NetGameMgr::s_pInstance;
     const PlayerNo myNo = (*instance)->GetMyPlayerNo();
@@ -320,25 +320,25 @@ void OnSaveBlock(u32, const void*, u32, u32, u32)
 }
 
 // 0x00185248 (name is ours)
-void OnLeaveReady(u32 sender, const void*, u32, u32, u32)
+void OnLeaveReady(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_LeaveMgr.m_Confirm.Add(static_cast<PlayerNo>(sender));
+    NetGameMgr::s_pInstance->m_LeaveMgr.m_Confirm.Add(sender);
 }
 
 // 0x001842E8 (name is ours)
-void OnLockCancel(u32, const void*, u32, u32, u32)
+void OnLockCancel(PlayerNo, const void*, u32, u32, u8)
 {
     NetGameMgr::s_pInstance->m_LockMgr.m_Action = LockMgr::ACTION_CANCEL;
 }
 
 // 0x00186C6C (name is ours)
-void OnLockResult(u32, const void* data, u32, u32, u32)
+void OnLockResult(PlayerNo, const void* data, u32, u32, u8)
 {
     NetGameMgr::s_pInstance->m_LockMgr.m_State = *static_cast<const LockMgr::State*>(data);
 }
 
 // 0x001862A4 (name is ours)
-void OnLockExec(u32, const void*, u32, u32, u32)
+void OnLockExec(PlayerNo, const void*, u32, u32, u8)
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     LockMgr& lock = mgr->m_LockMgr;
@@ -353,57 +353,57 @@ void OnLockExec(u32, const void*, u32, u32, u32)
 }
 
 // 0x001851F4 (name is ours)
-void OnLockDone(u32 sender, const void*, u32, u32, u32)
+void OnLockDone(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_LockMgr.m_HandleCmdBit.Remove(static_cast<PlayerNo>(sender));
+    NetGameMgr::s_pInstance->m_LockMgr.m_HandleCmdBit.Remove(sender);
 }
 
 // 0x00184B68 (name is ours)
-void OnEntryFinishedHost(u32, const void*, u32, u32, u32)
+void OnEntryFinishedHost(PlayerNo, const void*, u32, u32, u8)
 {
     NetGameMgr::s_pInstance->m_Mgr8.m_Flag = true;
 }
 
 // 0x001842C8 (name is ours)
-void OnEntryFinishedGuest(u32 sender, const void*, u32, u32, u32)
+void OnEntryFinishedGuest(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_Mgr8.SetData(static_cast<PlayerNo>(sender), true);
+    NetGameMgr::s_pInstance->m_Mgr8.SetData(sender, true);
 }
 
 // 0x00185DA0 (name is ours)
-void OnSessionOpen(u32, const void*, u32, u32, u32)
+void OnSessionOpen(PlayerNo, const void*, u32, u32, u8)
 {
     const PlayerNo myNo = GetMyPlayerNo();
     NetGameMgr::s_pInstance->m_LeaveMgr.m_GuestConfirm.Add(myNo);
 }
 
 // 0x00185DC4 (name is ours)
-void OnLeaveConfirm(u32 sender, const void*, u32, u32, u32)
+void OnLeaveConfirm(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_LeaveMgr.m_GuestConfirm.Add(static_cast<PlayerNo>(sender));
+    NetGameMgr::s_pInstance->m_LeaveMgr.m_GuestConfirm.Add(sender);
 }
 
 // 0x001879A0 (name is ours)
-void OnSessionOpenRandomMatch(u32, const void*, u32, u32, u32)
+void OnSessionOpenRandomMatch(PlayerNo, const void*, u32, u32, u8)
 {
     const PlayerNo myNo = GetMyPlayerNo();
     NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[6].Add(myNo);
 }
 
 // 0x001879C8 (name is ours)
-void OnLeaveConfirmRandomMatch(u32 sender, const void*, u32, u32, u32)
+void OnLeaveConfirmRandomMatch(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[6].Add(static_cast<PlayerNo>(sender));
+    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[6].Add(sender);
 }
 
 // 0x00182544 (name is ours)
-void OnSaveEnd(u32 sender, const void*, u32, u32, u32)
+void OnSaveEnd(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_SaveDemoMgr.m_Confirm.Add(static_cast<PlayerNo>(sender));
+    NetGameMgr::s_pInstance->m_SaveDemoMgr.m_Confirm.Add(sender);
 }
 
 // 0x00185ED0 (name is ours)
-void OnSaveConfirmed(u32, const void*, u32, u32, u32)
+void OnSaveConfirmed(PlayerNo, const void*, u32, u32, u8)
 {
     NetGameMgr* const* instance = &NetGameMgr::s_pInstance;
     const PlayerNo myNo = (*instance)->GetMyPlayerNo();
@@ -411,7 +411,7 @@ void OnSaveConfirmed(u32, const void*, u32, u32, u32)
 }
 
 // 0x00188090 (name is ours)
-void OnRetire(u32, const void*, u32, u32, u32)
+void OnRetire(PlayerNo, const void*, u32, u32, u8)
 {
     NetGameMgr* const* instance = &NetGameMgr::s_pInstance;
     const PlayerNo myNo = (*instance)->GetMyPlayerNo();
@@ -419,25 +419,25 @@ void OnRetire(u32, const void*, u32, u32, u32)
 }
 
 // 0x001877E0 (name is ours)
-void OnRetireReady(u32 sender, const void*, u32, u32, u32)
+void OnRetireReady(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[5].Add(static_cast<PlayerNo>(sender));
+    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[5].Add(sender);
 }
 
 // 0x0018829C (name is ours)
-void OnNewHost(u32, const void*, u32, u32, u32)
+void OnNewHost(PlayerNo, const void*, u32, u32, u8)
 {
     NetGameMgr::s_pInstance->m_IslandMgr.unk_0x13E = true;
 }
 
 // 0x00187E78 (name is ours)
-void OnRejoined(u32 sender, const void*, u32, u32, u32)
+void OnRejoined(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[1].Add(static_cast<PlayerNo>(sender));
+    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[1].Add(sender);
 }
 
 // 0x0018668C (name is ours)
-void OnTourSplit(u32, const void* data, u32, u32, u32)
+void OnTourSplit(PlayerNo, const void* data, u32, u32, u8)
 {
     NetGameMgr* const* instance = &NetGameMgr::s_pInstance;
     // the players that stay (bits 0-7), that depart (bits 8-15) and the tour (bits 16-23; IslandMgr state 9)
@@ -463,13 +463,13 @@ void OnTourSplit(u32, const void* data, u32, u32, u32)
 }
 
 // 0x001870A4 (name is ours)
-void OnTourGuestReady(u32 sender, const void*, u32, u32, u32)
+void OnTourGuestReady(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[1].Add(static_cast<PlayerNo>(sender));
+    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[1].Add(sender);
 }
 
 // 0x00187F98 (name is ours)
-void OnTourLeaving(u32, const void* data, u32, u32, u32)
+void OnTourLeaving(PlayerNo, const void* data, u32, u32, u8)
 {
     NetGameMgr* const* instance = &NetGameMgr::s_pInstance;
     IslandMgr& island = (*instance)->m_IslandMgr;
@@ -483,19 +483,19 @@ void OnTourLeaving(u32, const void* data, u32, u32, u32)
 }
 
 // 0x00187084 (name is ours)
-void OnTourResult(u32, const void*, u32, u32, u32)
+void OnTourResult(PlayerNo, const void*, u32, u32, u8)
 {
     NetGameMgr::s_pInstance->m_IslandMgr.unk_0x147 = true;
 }
 
 // 0x00187530 (name is ours)
-void OnTourPlayerLeft(u32, const void*, u32, u32, u32)
+void OnTourPlayerLeft(PlayerNo, const void*, u32, u32, u8)
 {
     NetGameMgr::s_pInstance->m_IslandMgr.unk_0x145 = true;
 }
 
 // 0x00188310 (name is ours)
-void OnTourAllStay(u32, const void*, u32, u32, u32)
+void OnTourAllStay(PlayerNo, const void*, u32, u32, u8)
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     mgr->m_StageMgr.SetStages(mgr->m_Bits[0], stage::NAME_PREPARE_TOUR);
@@ -504,7 +504,7 @@ void OnTourAllStay(u32, const void*, u32, u32, u32)
 }
 
 // 0x001860C4 (name is ours)
-void OnGateRandomMatch(u32, const void* data, u32, u32, u32)
+void OnGateRandomMatch(PlayerNo, const void* data, u32, u32, u8)
 {
     // the flag (bits 8-15) and whether it closes (bits 0-7; RequestOpen/CloseGateRandomMatch)
     const u16 value = *static_cast<const u16*>(data);
@@ -518,7 +518,7 @@ void OnGateRandomMatch(u32, const void* data, u32, u32, u32)
 }
 
 // 0x001880DC (name is ours)
-void OnTourStart(u32, const void*, u32, u32, u32)
+void OnTourStart(PlayerNo, const void*, u32, u32, u8)
 {
     IslandMgr& island = NetGameMgr::s_pInstance->m_IslandMgr;
     island.StartTelopTimer();
@@ -526,19 +526,19 @@ void OnTourStart(u32, const void*, u32, u32, u32)
 }
 
 // 0x00186BFC (name is ours)
-void OnSaveCommitStart(u32, const void*, u32, u32, u32)
+void OnSaveCommitStart(PlayerNo, const void*, u32, u32, u8)
 {
     NetGameMgr::s_pInstance->m_SaveDemoMgr.m_IsDone = true;
 }
 
 // 0x00186E5C (name is ours)
-void OnUnknown95(u32, const void*, u32, u32, u32)
+void OnUnknown95(PlayerNo, const void*, u32, u32, u8)
 {
     // empty (in the original too)
 }
 
 // 0x001869C0 (name is ours)
-void OnTourData(u32, const void* data, u32, u32, u32)
+void OnTourData(PlayerNo, const void* data, u32, u32, u8)
 {
     TourData::Params params;
     std::memcpy(&params, data, sizeof(params));
@@ -555,50 +555,50 @@ void OnTourData(u32, const void* data, u32, u32, u32)
 }
 
 // 0x0018666C (name is ours)
-void OnTourArrive(u32, const void*, u32, u32, u32)
+void OnTourArrive(PlayerNo, const void*, u32, u32, u8)
 {
     NetGameMgr::s_pInstance->m_IslandMgr.unk_0x147 = true;
 }
 
 // 0x00187DEC (name is ours)
-void OnTourDataAck(u32 sender, const void*, u32, u32, u32)
+void OnTourDataAck(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[1].Add(static_cast<PlayerNo>(sender));
+    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[1].Add(sender);
 }
 
 // 0x00187FEC (name is ours)
-void OnDepartForIsland(u32, const void*, u32, u32, u32)
+void OnDepartForIsland(PlayerNo, const void*, u32, u32, u8)
 {
     NetGameMgr::s_pInstance->m_IslandMgr.m_State = 2;
 }
 
 // 0x001875C4 (name is ours)
-void OnIslandArrive(u32, const void*, u32, u32, u32)
+void OnIslandArrive(PlayerNo, const void*, u32, u32, u8)
 {
     stage::GetTransitionMgr()->Transition(stage::NAME_SEA_DEPARTURE, 0, 0, 1, 1);
     NetGameMgr::s_pInstance->m_IslandMgr.m_State = 1;
 }
 
 // 0x0018760C (name is ours)
-void OnSeaDepartureDone(u32 sender, const void*, u32, u32, u32)
+void OnSeaDepartureDone(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[2].Add(static_cast<PlayerNo>(sender));
+    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[2].Add(sender);
 }
 
 // 0x00187E48 (name is ours)
-void OnSeaReturnDone(u32 sender, const void*, u32, u32, u32)
+void OnSeaReturnDone(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[2].Add(static_cast<PlayerNo>(sender));
+    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[2].Add(sender);
 }
 
 // 0x001880BC (name is ours)
-void OnRetireFromIsland(u32, const void*, u32, u32, u32)
+void OnRetireFromIsland(PlayerNo, const void*, u32, u32, u8)
 {
     NetGameMgr::s_pInstance->m_IslandMgr.m_State = 6;
 }
 
 // 0x00188124 (name is ours)
-void OnTripRequest(u32 sender, const void* data, u32, u32, u32)
+void OnTripRequest(PlayerNo sender, const void* data, u32, u32, u8)
 {
     // the tour (bits 0-7) and the choice (bits 8-15; IslandMgr::ChooseTour / ChooseLeaveIsland)
     const u16 value = *static_cast<const u16*>(data);
@@ -606,11 +606,11 @@ void OnTripRequest(u32 sender, const void* data, u32, u32, u32)
     island.m_TourName = value;
     island.m_ChosenTrip = static_cast<IslandMgr::TourDeskSelection>(value >> 8);
     island.m_State = 8;
-    island.m_TripRequestPlayer = static_cast<PlayerNo>(sender);
+    island.m_TripRequestPlayer = sender;
 }
 
 // 0x00187A94 (name is ours)
-void OnTripSelected(u32, const void* data, u32, u32, u32)
+void OnTripSelected(PlayerNo, const void* data, u32, u32, u8)
 {
     // the choice (bits 0-7) and the player that asked for it (bits 8-15)
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
@@ -622,25 +622,25 @@ void OnTripSelected(u32, const void* data, u32, u32, u32)
 }
 
 // 0x00188170 (name is ours)
-void OnTripGuestReady(u32 sender, const void*, u32, u32, u32)
+void OnTripGuestReady(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[3].Add(static_cast<PlayerNo>(sender));
+    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[3].Add(sender);
 }
 
 // 0x00188108 (name is ours)
-void OnTripGuestNotReady(u32 sender, const void*, u32, u32, u32)
+void OnTripGuestNotReady(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[3].Remove(static_cast<PlayerNo>(sender));
+    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[3].Remove(sender);
 }
 
 // 0x001882F0 (name is ours)
-void OnTripCancelRequest(u32, const void*, u32, u32, u32)
+void OnTripCancelRequest(PlayerNo, const void*, u32, u32, u8)
 {
     NetGameMgr::s_pInstance->m_IslandMgr.m_State = 12;
 }
 
 // 0x00188028 (name is ours)
-void OnTripCancel(u32, const void*, u32, u32, u32)
+void OnTripCancel(PlayerNo, const void*, u32, u32, u8)
 {
     NetGameMgr* const* instance = &NetGameMgr::s_pInstance;
     IslandMgr& island = (*instance)->m_IslandMgr;
@@ -656,15 +656,15 @@ void OnTripCancel(u32, const void*, u32, u32, u32)
 }
 
 // 0x00188340 (name is ours)
-void OnTripCancelAck(u32 sender, const void*, u32, u32, u32)
+void OnTripCancelAck(PlayerNo sender, const void*, u32, u32, u8)
 {
     IslandMgr& island = NetGameMgr::s_pInstance->m_IslandMgr;
-    island.m_Confirms[4].Add(static_cast<PlayerNo>(sender));
-    island.m_Confirms[3].Remove(static_cast<PlayerNo>(sender));
+    island.m_Confirms[4].Add(sender);
+    island.m_Confirms[3].Remove(sender);
 }
 
 // 0x00186C84 (name is ours)
-void OnSessionClosedForIsland(u32 sender, const void* data, u32, u32, u32)
+void OnSessionClosedForIsland(PlayerNo sender, const void* data, u32, u32, u8)
 {
     u8 isClosed = 0;
     isClosed = *static_cast<const u8*>(data);
@@ -676,7 +676,7 @@ void OnSessionClosedForIsland(u32 sender, const void* data, u32, u32, u32)
 }
 
 // 0x00187E08 (name is ours)
-void OnTripLeaveIsland(u32, const void*, u32, u32, u32)
+void OnTripLeaveIsland(PlayerNo, const void*, u32, u32, u8)
 {
     IslandMgr& island = NetGameMgr::s_pInstance->m_IslandMgr;
     island.m_ChosenTrip = IslandMgr::TOUR_DESK_SELECTION_NONE;
@@ -796,13 +796,13 @@ inline void ApplyStageEntries(NetGameMgr* mgr, PlayerNo myNo, const u8*& p, u32&
 }
 
 // 0x00181410 (name is ours)
-void OnSystemUnknown0(u32, const void*, u32, u32)
+void OnSystemUnknown0(PlayerNo, const void*, u32)
 {
     // empty (in the original too)
 }
 
 // 0x00187E94 (name is ours)
-void OnSystemPlayersFull(u32 sender, const void* data, u32 size, u32)
+void OnSystemPlayersFull(PlayerNo sender, const void* data, u32 size)
 {
     if (sender != PLAYER_NO_HOST || data == NULL || size == 0) {
         return;
@@ -817,16 +817,16 @@ void OnSystemPlayersFull(u32 sender, const void* data, u32 size, u32)
     mgr->m_CriticalSection.lock();
     if (newNum != 0) {
         mgr->AssignPlayer(mgr->m_IslandMgr.m_IsRejoining);
-        mgr->m_Bits[5].Add(static_cast<PlayerNo>(sender));
-        mgr->m_ExistingPlayers.Add(static_cast<PlayerNo>(sender));
-    } else if (mgr->m_Bits[5].IsSet(static_cast<PlayerNo>(sender))) {
-        mgr->m_ExistingPlayers.Add(static_cast<PlayerNo>(sender));
+        mgr->m_Bits[5].Add(sender);
+        mgr->m_ExistingPlayers.Add(sender);
+    } else if (mgr->m_Bits[5].IsSet(sender)) {
+        mgr->m_ExistingPlayers.Add(sender);
     }
     mgr->m_CriticalSection.unlock();
 }
 
 // 0x00188200 (name is ours)
-void OnSystemPlayers(u32 sender, const void* data, u32 size, u32)
+void OnSystemPlayers(PlayerNo sender, const void* data, u32 size)
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     if (mgr->GetMyPlayerNo() != PLAYER_NO_HOST || sender >= PLAYER_NO_MAX || data == NULL || size == 0) {
@@ -836,51 +836,51 @@ void OnSystemPlayers(u32 sender, const void* data, u32 size, u32)
     std::memcpy(stations, data, sizeof(stations));
     mgr->m_CriticalSection.lock();
     if (mgr->m_AvatarMgr.HasSameStations(stations)) {
-        mgr->m_Entry.Remove(static_cast<PlayerNo>(sender));
+        mgr->m_Entry.Remove(sender);
     }
     mgr->m_CriticalSection.unlock();
 }
 
 // 0x00185CC0 (name is ours)
-void OnSystemPlayerAdded(u32 sender, const void*, u32 size, u32)
+void OnSystemPlayerAdded(PlayerNo sender, const void*, u32 size)
 {
     if (sender >= PLAYER_NO_MAX || size != 0) {
         return;
     }
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     mgr->m_CriticalSection.lock();
-    if (mgr->m_Bits[5].IsSet(static_cast<PlayerNo>(sender))) {
+    if (mgr->m_Bits[5].IsSet(sender)) {
         mgr->m_CriticalSection.unlock();
         return;
     }
-    mgr->m_Bits[5].Add(static_cast<PlayerNo>(sender));
-    mgr->m_Bits[6].Add(static_cast<PlayerNo>(sender));
+    mgr->m_Bits[5].Add(sender);
+    mgr->m_Bits[6].Add(sender);
     mgr->m_CriticalSection.unlock();
 }
 
 // 0x001876CC (name is ours)
-void OnSystemPlayerRemoved(u32 sender, const void*, u32 size, u32)
+void OnSystemPlayerRemoved(PlayerNo sender, const void*, u32 size)
 {
     if (sender >= PLAYER_NO_MAX || size != 0) {
         return;
     }
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     mgr->m_CriticalSection.lock();
-    mgr->m_Bits[4].Remove(static_cast<PlayerNo>(sender));
+    mgr->m_Bits[4].Remove(sender);
     mgr->m_CriticalSection.unlock();
 }
 
 // 0x001877FC (name is ours)
-void OnSystemEntryAck(u32, const void*, u32, u32)
+void OnSystemEntryAck(PlayerNo, const void*, u32)
 {
     NetGameMgr::s_pInstance->m_JoinMgr.m_IsEntryAcked = true;
 }
 
 // 0x00186EA8 (name is ours)
-void OnSystemTownData(u32 sender, const void* data, u32 size, u32)
+void OnSystemTownData(PlayerNo sender, const void* data, u32 size)
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
-    const PlayerNo no = static_cast<PlayerNo>(sender);
+    const PlayerNo no = sender;
     const PlayerNo myNo = mgr->m_MyPlayerNo;
     const u8* p = static_cast<const u8*>(data);
     PlayerSetSaveNo(sender, static_cast<u8>(sender + 3), NULL);
@@ -918,11 +918,11 @@ void OnSystemTownData(u32 sender, const void* data, u32 size, u32)
 }
 
 // 0x00185574 (name is ours)
-void OnSystemLockRequestRandomMatch(u32 sender, const void* data, u32, u32)
+void OnSystemLockRequestRandomMatch(PlayerNo sender, const void* data, u32)
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     LockMgr& lock = mgr->m_LockMgr;
-    const PlayerNo no = static_cast<PlayerNo>(sender);
+    const PlayerNo no = sender;
     if (*static_cast<const u8*>(data) != 0) {
         lock.SetNextCmd(no, LockMgr::CMD_RANDOM_MATCH_ENTRY);
         lock.m_ReqCmdBit.Add(no);
@@ -934,7 +934,7 @@ void OnSystemLockRequestRandomMatch(u32 sender, const void* data, u32, u32)
 }
 
 // 0x00186AF4 (name is ours)
-void OnSystemLockResultRandomMatch(u32 sender, const void* data, u32, u32)
+void OnSystemLockResultRandomMatch(PlayerNo sender, const void* data, u32)
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     const PlayerNo myNo = mgr->m_MyPlayerNo;
@@ -954,7 +954,7 @@ void OnSystemLockResultRandomMatch(u32 sender, const void* data, u32, u32)
         }
         lock.m_SuccessfulCmd = LockMgr::CMD_FRIEND_MATCH_ENTRY;
         lock.m_SourcePlayer = myNo;
-        NetGameMgr::s_pInstance->m_Bits[2].Add(static_cast<PlayerNo>(sender));
+        NetGameMgr::s_pInstance->m_Bits[2].Add(sender);
         return;
     }
     if ((result & LockMgr::RESULT_GATE_CLOSED) != 0) {
@@ -967,7 +967,7 @@ void OnSystemLockResultRandomMatch(u32 sender, const void* data, u32, u32)
 }
 
 // 0x00187ADC (name is ours)
-void OnSystemClock(u32, const void* data, u32, u32)
+void OnSystemClock(PlayerNo, const void* data, u32)
 {
     s64 clock;
     std::memcpy(&clock, data, sizeof(clock));
@@ -980,15 +980,15 @@ void OnSystemClock(u32, const void* data, u32, u32)
 }
 
 // 0x00186D94 (name is ours)
-void OnSystemEntryDone(u32 sender, const void*, u32, u32)
+void OnSystemEntryDone(PlayerNo sender, const void*, u32)
 {
-    NetGameMgr::s_pInstance->m_Mgr8.SetData(static_cast<PlayerNo>(sender), 1);
+    NetGameMgr::s_pInstance->m_Mgr8.SetData(sender, 1);
 }
 
 // 0x00186DB4 (name is ours)
-void OnSystemPlayerData(u32 sender, const void* data, u32, u32)
+void OnSystemPlayerData(PlayerNo sender, const void* data, u32)
 {
-    const PlayerNo no = static_cast<PlayerNo>(sender);
+    const PlayerNo no = sender;
     const u8* p = static_cast<const u8*>(data);
     PlayerSetSaveNo(sender, static_cast<u8>(sender + 3), NULL);
     SvPlayer* player = SvGetNetPlayer(no);
@@ -1004,7 +1004,7 @@ void OnSystemPlayerData(u32 sender, const void* data, u32, u32)
 }
 
 // 0x001870C0 (name is ours)
-void OnSystemSaveData(u32, const void* data, u32 size, u32)
+void OnSystemSaveData(PlayerNo, const void* data, u32 size)
 {
     u32 offset = *static_cast<const u32*>(data);
     const u8* p = static_cast<const u8*>(data) + sizeof(offset);
@@ -1049,13 +1049,13 @@ void OnSystemSaveData(u32, const void* data, u32 size, u32)
 }
 
 // 0x00182518 (name is ours)
-void OnSystemEntryStart(u32, const void*, u32, u32)
+void OnSystemEntryStart(PlayerNo, const void*, u32)
 {
     NetGameMgr::s_pInstance->m_JoinMgr.m_IsEntryStarted = true;
 }
 
 // 0x00187BE4 (name is ours)
-void OnSystemRandomMatchData(u32, const void* data, u32, u32)
+void OnSystemRandomMatchData(PlayerNo, const void* data, u32)
 {
     const u8* p = static_cast<const u8*>(data);
     const u32 saveNo = *p++;
@@ -1093,7 +1093,7 @@ void OnSystemRandomMatchData(u32, const void* data, u32, u32)
 }
 
 // 0x00187720 (name is ours)
-void OnSystemStages(u32, const void* data, u32, u32)
+void OnSystemStages(PlayerNo, const void* data, u32)
 {
     const u8* p = static_cast<const u8*>(data);
     u32 rest = 0;
@@ -1102,13 +1102,13 @@ void OnSystemStages(u32, const void* data, u32, u32)
 }
 
 // 0x00187E60 (name is ours)
-void OnSystemEntryReady(u32, const void*, u32, u32)
+void OnSystemEntryReady(PlayerNo, const void*, u32)
 {
     NetGameMgr::s_pInstance->m_JoinMgr.m_IsEntryReady = true;
 }
 
 // 0x0018818C (name is ours)
-void OnSystemIslandData(u32, const void* data, u32, u32)
+void OnSystemIslandData(PlayerNo, const void* data, u32)
 {
     const u8* p = static_cast<const u8*>(data);
     if (g_pUnknown954238 != NULL) {
@@ -1123,59 +1123,59 @@ void OnSystemIslandData(u32, const void* data, u32, u32)
 
 
 // 0x00185D48 (name is ours)
-void OnSystemLeaverConfirmed(u32, const void*, u32, u32)
+void OnSystemLeaverConfirmed(PlayerNo, const void*, u32)
 {
     NetGameMgr::s_pInstance->m_LeaveMgr.unk_0x253E = true;
 }
 
 // 0x0018622C (name is ours)
-void OnSystemLeaveExchange(u32, const void*, u32, u32)
+void OnSystemLeaveExchange(PlayerNo, const void*, u32)
 {
     NetGameMgr::s_pInstance->m_LeaveMgr.unk_0x253D = true;
 }
 
 // 0x00187980 (name is ours)
-void OnSystemLeaverConfirmedRandomMatch(u32, const void*, u32, u32)
+void OnSystemLeaverConfirmedRandomMatch(PlayerNo, const void*, u32)
 {
     NetGameMgr::s_pInstance->m_IslandMgr.unk_0x142 = true;
 }
 
 // 0x00186AD4 (name is ours)
-void OnSystemTourDataRequest(u32, const void*, u32, u32)
+void OnSystemTourDataRequest(PlayerNo, const void*, u32)
 {
     NetGameMgr::s_pInstance->m_IslandMgr.unk_0x141 = true;
 }
 
 // 0x0018800C (name is ours)
-void OnSystemLeaveConfirmHostLeaving(u32 sender, const void*, u32, u32)
+void OnSystemLeaveConfirmHostLeaving(PlayerNo sender, const void*, u32)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[6].Add(static_cast<PlayerNo>(sender));
+    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[6].Add(sender);
 }
 
 // 0x001865FC (name is ours)
-void OnSystemSaveReady(u32 sender, const void*, u32, u32)
+void OnSystemSaveReady(PlayerNo sender, const void*, u32)
 {
-    NetGameMgr::s_pInstance->m_SaveDemoMgr.m_Confirm.Add(static_cast<PlayerNo>(sender));
+    NetGameMgr::s_pInstance->m_SaveDemoMgr.m_Confirm.Add(sender);
 }
 
 // 0x00186D7C (name is ours)
-void OnSystemSaveDone(u32, const void*, u32, u32)
+void OnSystemSaveDone(PlayerNo, const void*, u32)
 {
     NetGameMgr::s_pInstance->m_SaveDemoMgr.m_IsDone = true;
 }
 
 // 0x001850F8 (name is ours)
-void OnSystemSaveBlock(u32, const void* data, u32, u32)
+void OnSystemSaveBlock(PlayerNo, const void* data, u32)
 {
     std::memcpy(&NetGameMgr::s_pInstance->m_SaveBlock, data, sizeof(SaveBlock));
     NetGameMgr::s_pInstance->unk_0x132B2 = true;
 }
 
 // 0x00187BC0 (name is ours)
-void OnSystemLeaveDone(u32 sender, const void*, u32, u32)
+void OnSystemLeaveDone(PlayerNo sender, const void*, u32)
 {
     if (sender < PLAYER_NO_MAX) {
-        NetGameMgr::s_pInstance->m_LeaveMgr.m_HostConfirm.Add(static_cast<PlayerNo>(sender));
+        NetGameMgr::s_pInstance->m_LeaveMgr.m_HostConfirm.Add(sender);
     }
 }
 } // namespace packet
@@ -1258,41 +1258,41 @@ void RequestFishReleaseFinish(BsFishFieldMgr::OwnershipPacket* packet)
 }
 
 // 0x00185EF8 (name is ours)
-void OnPlayerState0(u32 sender, const void* data, u32, u32, u32 stage)
+void OnPlayerState0(PlayerNo sender, const void* data, u32, u32, u8 stage)
 {
     std::memcpy(&s_ReceivedPlayerState, data, sizeof(PlayerState));
-    AcPlayer::ReceiveState(static_cast<PlayerNo>(sender), stage, &s_ReceivedPlayerState);
+    AcPlayer::ReceiveState(sender, stage, &s_ReceivedPlayerState);
 }
 
 // 0x00185F28 (name is ours)
-void OnPlayerState1(u32 sender, const void* data, u32, u32, u32 stage)
+void OnPlayerState1(PlayerNo sender, const void* data, u32, u32, u8 stage)
 {
     std::memcpy(&s_ReceivedPlayerState, data, sizeof(PlayerState));
-    AcPlayer::ReceiveState(static_cast<PlayerNo>(sender), stage, &s_ReceivedPlayerState);
+    AcPlayer::ReceiveState(sender, stage, &s_ReceivedPlayerState);
 }
 
 // 0x00185F58 (name is ours)
-void OnPlayerState2(u32 sender, const void* data, u32, u32, u32 stage)
+void OnPlayerState2(PlayerNo sender, const void* data, u32, u32, u8 stage)
 {
     std::memcpy(&s_ReceivedPlayerState, data, sizeof(PlayerState));
-    AcPlayer::ReceiveState(static_cast<PlayerNo>(sender), stage, &s_ReceivedPlayerState);
+    AcPlayer::ReceiveState(sender, stage, &s_ReceivedPlayerState);
 }
 
 // 0x00185F88 (name is ours)
-void OnPlayerState3(u32 sender, const void* data, u32, u32, u32 stage)
+void OnPlayerState3(PlayerNo sender, const void* data, u32, u32, u8 stage)
 {
     std::memcpy(&s_ReceivedPlayerState, data, sizeof(PlayerState));
-    AcPlayer::ReceiveState(static_cast<PlayerNo>(sender), stage, &s_ReceivedPlayerState);
+    AcPlayer::ReceiveState(sender, stage, &s_ReceivedPlayerState);
 }
 
 // 0x00182530 (name is ours)
-void OnDemo(u32 sender, const void* data, u32 size, u32 target, u32 stage)
+void OnDemo(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage)
 {
     demo::ProcessPacket(sender, static_cast<const u8*>(data), size, target, stage);
 }
 
 // 0x001832D8 (name is ours)
-void OnFgobj(u32, const void* data, u32, u32, u32)
+void OnFgobj(PlayerNo, const void* data, u32, u32, u8)
 {
     fgobj::Packet packet;
     nnnstdMemCpy(&packet, data, sizeof(packet));
@@ -1300,7 +1300,7 @@ void OnFgobj(u32, const void* data, u32, u32, u32)
 }
 
 // 0x00185E4C (name is ours)
-void OnShowInsect(u32 sender, const void* data, u32, u32, u32)
+void OnShowInsect(PlayerNo sender, const void* data, u32, u32, u8)
 {
     if (BsShowMgr::s_pInstance != NULL && BsInsectFieldMgr::s_pInstance != NULL) {
         BsShowMgr::s_pInstance->OnInsectPacket(sender, static_cast<const BsShowMgr::InsectPacket*>(data));
@@ -1311,12 +1311,12 @@ void OnShowInsect(u32 sender, const void* data, u32, u32, u32)
     *reinterpret_cast<u16*>(&packet) = *static_cast<const u16*>(data);
     if (packet.step == BsShowMgr::InsectPacket::STEP_REQUEST) {
         packet.step = BsShowMgr::InsectPacket::STEP_REQUEST_LOCAL;
-        EnqueuePacket(PACKET_SHOW_INSECT, static_cast<PlayerNo>(sender), &packet, sizeof(packet));
+        EnqueuePacket(PACKET_SHOW_INSECT, sender, &packet, sizeof(packet));
     }
 }
 
 // 0x001855E8 (name is ours)
-void OnFishOwnership(u32 sender, const void* data, u32, u32, u32)
+void OnFishOwnership(PlayerNo sender, const void* data, u32, u32, u8)
 {
     BsFishFieldMgr::OwnershipPacket packet;
     *reinterpret_cast<u16*>(&packet) = *static_cast<const u16*>(data);
@@ -1437,7 +1437,7 @@ void OnFishOwnership(u32 sender, const void* data, u32, u32, u32)
 }
 
 // 0x00184A50 (name is ours)
-void OnShow(u32 sender, const void* data, u32, u32, u32)
+void OnShow(PlayerNo sender, const void* data, u32, u32, u8)
 {
     if (BsShowMgr::s_pInstance == NULL || !IsCatchStage()) {
         return;
@@ -1454,13 +1454,13 @@ void OnShow(u32 sender, const void* data, u32, u32, u32)
         BsShowMgr::Hide(sender);
         break;
     case 1:
-        BsShowMgr::InitializeFromPacket(static_cast<PlayerNo>(sender), packet);
+        BsShowMgr::InitializeFromPacket(sender, packet);
         break;
     }
 }
 
 // 0x00185AD0 (name is ours)
-void OnCockroachGone(u32 sender, const void* data, u32, u32, u32 stage)
+void OnCockroachGone(PlayerNo sender, const void* data, u32, u32, u8 stage)
 {
     const u8 index = *static_cast<const u8*>(data);
     BsCockroachMgr* mgr = BsCockroachMgr::s_pInstance;
@@ -1475,7 +1475,7 @@ void OnCockroachGone(u32 sender, const void* data, u32, u32, u32 stage)
 }
 
 // 0x00186614 (name is ours)
-void OnPikoHanTime(u32, const void* data, u32, u32, u32)
+void OnPikoHanTime(PlayerNo, const void* data, u32, u32, u8)
 {
     const u32 word = *static_cast<const u32*>(data);
     const u8 bytes0 = word;
@@ -1486,19 +1486,19 @@ void OnPikoHanTime(u32, const void* data, u32, u32, u32)
 }
 
 // 0x00185B64 (name is ours)
-void OnNpcNet(u32 sender, const void* data, u32 size, u32 target, u32 stage)
+void OnNpcNet(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage)
 {
     NpcNetPacketMgr::OnPacket(sender, static_cast<const NpcNetPacketMgr::Packet*>(data), size, target, stage);
 }
 
 // 0x00186058 (name is ours)
-void OnUnknown65(u32 sender, const void* data, u32 size, u32 target, u32 stage)
+void OnUnknown65(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage)
 {
     ReceiveNpcSubPacket(sender, static_cast<const u8*>(data), size, target, stage);
 }
 
 // 0x0018333C (name is ours)
-void OnShopItemBought(u32, const void* data, u32, u32, u32)
+void OnShopItemBought(PlayerNo, const void* data, u32, u32, u8)
 {
     ShopItemBoughtPacket packet;
     std::memcpy(&packet, data, sizeof(packet));
@@ -1506,21 +1506,21 @@ void OnShopItemBought(u32, const void* data, u32, u32, u32)
 }
 
 // 0x001849AC (name is ours)
-void OnTourScore(u32, const void* data, u32, u32, u32)
+void OnTourScore(PlayerNo, const void* data, u32, u32, u8)
 {
     const TourResult::ScorePacket* packet = static_cast<const TourResult::ScorePacket*>(data);
     TourResult::s_pInstance->ChangeScore(static_cast<PlayerNo>(packet->player), packet->score, packet->item);
 }
 
 // 0x00184300 (name is ours)
-void OnTourFinished(u32, const void* data, u32, u32, u32)
+void OnTourFinished(PlayerNo, const void* data, u32, u32, u8)
 {
     const s32 value = *static_cast<const s32*>(data);
     TourResult::s_pInstance->m_FinishTime = value <= 0 ? 1 : value + 1;
 }
 
 // 0x0018624C (name is ours)
-void OnTourHutMarked(u32, const void*, u32, u32, u32 stage)
+void OnTourHutMarked(PlayerNo, const void*, u32, u32, u8 stage)
 {
     TourResult* result = TourResult::s_pInstance;
     if (TourData::s_pInstance != NULL && GetTourType(TourData::s_pInstance->m_Tour) == isfactory::TOUR_TYPE_FOSSIL_DIG) {
@@ -1531,7 +1531,7 @@ void OnTourHutMarked(u32, const void*, u32, u32, u32 stage)
 }
 
 // 0x0018520C (name is ours)
-void OnTrample(u32, const void* data, u32, u32, u32)
+void OnTrample(PlayerNo, const void* data, u32, u32, u8)
 {
     fgobj::TramplePacket packet;
     nnnstdMemCpy(&packet, data, sizeof(packet));
@@ -1539,7 +1539,7 @@ void OnTrample(u32, const void* data, u32, u32, u32)
 }
 
 // 0x00186024 (name is ours)
-void OnBytePair(u32, const void* data, u32, u32, u32)
+void OnBytePair(PlayerNo, const void* data, u32, u32, u8)
 {
     fgobj::BytePairPacket packet;
     nnnstdMemCpy(&packet, data, sizeof(packet));
@@ -1547,7 +1547,7 @@ void OnBytePair(u32, const void* data, u32, u32, u32)
 }
 
 // 0x00185DDC (name is ours)
-void OnWater(u32, const void* data, u32, u32, u32)
+void OnWater(PlayerNo, const void* data, u32, u32, u8)
 {
     fgobj::WaterPacket packet;
     nnnstdMemCpy(&packet, data, sizeof(packet));
@@ -1555,7 +1555,7 @@ void OnWater(u32, const void* data, u32, u32, u32)
 }
 
 // 0x00185BB8 (name is ours)
-void OnItemOnFtr(u32, const void* data, u32, u32, u32 stage)
+void OnItemOnFtr(PlayerNo, const void* data, u32, u32, u8 stage)
 {
     ftr::ItemOnFtrPacket packet;
     std::memcpy(&packet, data, sizeof(packet));
@@ -1563,7 +1563,7 @@ void OnItemOnFtr(u32, const void* data, u32, u32, u32 stage)
 }
 
 // 0x00183314 (name is ours)
-void OnFtrPlace(u32, const void* data, u32, u32, u32 stage)
+void OnFtrPlace(PlayerNo, const void* data, u32, u32, u8 stage)
 {
     ftr::FtrPlacePacket packet;
     std::memcpy(&packet, data, sizeof(packet));
@@ -1571,7 +1571,7 @@ void OnFtrPlace(u32, const void* data, u32, u32, u32 stage)
 }
 
 // 0x00184324 (name is ours)
-void OnFtrRemove(u32, const void* data, u32, u32, u32 stage)
+void OnFtrRemove(PlayerNo, const void* data, u32, u32, u8 stage)
 {
     ftr::FtrRemovePacket packet;
     std::memcpy(&packet, data, sizeof(packet));
@@ -1579,76 +1579,76 @@ void OnFtrRemove(u32, const void* data, u32, u32, u32 stage)
 }
 
 // 0x0018527C (name is ours)
-void OnFtrMusicState(u32, const void* data, u32, u32, u32)
+void OnFtrMusicState(PlayerNo, const void* data, u32, u32, u8)
 {
     const ftr::FtrMusicStatePacket packet = *static_cast<const ftr::FtrMusicStatePacket*>(data);
     ftr::ReceiveFtrMusicState(&packet);
 }
 
 // 0x00181414 (name is ours)
-void OnRoomMusicStart(u32, const void* data, u32, u32, u32)
+void OnRoomMusicStart(PlayerNo, const void* data, u32, u32, u8)
 {
     const ftr::RoomMusicStartPacket packet = *static_cast<const ftr::RoomMusicStartPacket*>(data);
     ftr::ReceiveRoomMusicStart(&packet);
 }
 
 // 0x00185D68 (name is ours)
-void OnRoomMusicTime(u32, const void* data, u32, u32, u32)
+void OnRoomMusicTime(PlayerNo, const void* data, u32, u32, u8)
 {
     const ftr::RoomMusicTimePacket packet = *static_cast<const ftr::RoomMusicTimePacket*>(data);
     ftr::ReceiveRoomMusicTime(&packet);
 }
 
 // 0x001842A8 (name is ours)
-void OnSongStop(u32, const void* data, u32, u32, u32)
+void OnSongStop(PlayerNo, const void* data, u32, u32, u8)
 {
     const ftr::SongStopPacket packet = *static_cast<const ftr::SongStopPacket*>(data);
     ftr::ReceiveSongStop(&packet);
 }
 
 // 0x00184B88 (name is ours)
-void OnRoomPlaylist(u32 sender, const void* data, u32, u32, u32)
+void OnRoomPlaylist(PlayerNo sender, const void* data, u32, u32, u8)
 {
     const ftr::RoomPlaylistPacket packet = *static_cast<const ftr::RoomPlaylistPacket*>(data);
     ftr::ReceiveRoomPlaylist(&packet, sender);
 }
 
 // 0x00185BE0 (name is ours)
-void OnRoomMusic(u32, const void* data, u32, u32, u32)
+void OnRoomMusic(PlayerNo, const void* data, u32, u32, u8)
 {
     const ftr::RoomMusicPacket packet = *static_cast<const ftr::RoomMusicPacket*>(data);
     ftr::ReceiveRoomMusic(&packet);
 }
 
 // 0x0018145C (name is ours)
-void OnOrgelSpot(u32, const void* data, u32, u32, u32)
+void OnOrgelSpot(PlayerNo, const void* data, u32, u32, u8)
 {
     const ftr::OrgelSpotPacket packet = *static_cast<const ftr::OrgelSpotPacket*>(data);
     ftr::ReceiveOrgelSpot(&packet);
 }
 
 // 0x00185260 (name is ours)
-void OnSeatRequest(u32 sender, const void* data, u32, u32, u32)
+void OnSeatRequest(PlayerNo sender, const void* data, u32, u32, u8)
 {
     const ftr::SeatRequestPacket packet = *static_cast<const ftr::SeatRequestPacket*>(data);
     ftr::ReceiveSeatRequest(&packet, sender);
 }
 
 // 0x00187978 (name is ours)
-void OnSeatAllowed(u32, const void*, u32, u32, u32)
+void OnSeatAllowed(PlayerNo, const void*, u32, u32, u8)
 {
     ftr::SetSeatAnswer(true);
 }
 
 // 0x00184B14 (name is ours)
-void OnFtrSwitchOn(u32, const void* data, u32, u32, u32)
+void OnFtrSwitchOn(PlayerNo, const void* data, u32, u32, u8)
 {
     const ftr::FtrSwitchOnPacket packet = *static_cast<const ftr::FtrSwitchOnPacket*>(data);
     ftr::ReceiveFtrSwitchOn(&packet);
 }
 
 // 0x00186C14 (name is ours)
-void OnRoomWallpaper(u32, const void* data, u32, u32, u32 stage)
+void OnRoomWallpaper(PlayerNo, const void* data, u32, u32, u8 stage)
 {
     RoomCovering covering;
     std::memcpy(&covering, data, sizeof(covering));
@@ -1660,7 +1660,7 @@ void OnRoomWallpaper(u32, const void* data, u32, u32, u32 stage)
 }
 
 // 0x0018606C (name is ours)
-void OnRoomFlooring(u32, const void* data, u32, u32, u32 stage)
+void OnRoomFlooring(PlayerNo, const void* data, u32, u32, u8 stage)
 {
     RoomCovering covering;
     std::memcpy(&covering, data, sizeof(covering));
@@ -1672,7 +1672,7 @@ void OnRoomFlooring(u32, const void* data, u32, u32, u32 stage)
 }
 
 // 0x00185B30 (name is ours)
-void OnUnknown122(u32, const void* data, u32, u32, u32 stage)
+void OnUnknown122(PlayerNo, const void* data, u32, u32, u8 stage)
 {
     SvFgName item;
     item.SetWord(*static_cast<const u32*>(data));
@@ -1680,7 +1680,7 @@ void OnUnknown122(u32, const void* data, u32, u32, u32 stage)
 }
 
 // 0x00184B34 (name is ours)
-void OnUnknown123(u32, const void* data, u32, u32, u32 stage)
+void OnUnknown123(PlayerNo, const void* data, u32, u32, u8 stage)
 {
     SvFgName item;
     item.SetWord(*static_cast<const u32*>(data));
@@ -1688,7 +1688,7 @@ void OnUnknown123(u32, const void* data, u32, u32, u32 stage)
 }
 
 // 0x00185E18 (name is ours)
-void OnUnknown124(u32, const void* data, u32, u32, u32 stage)
+void OnUnknown124(PlayerNo, const void* data, u32, u32, u8 stage)
 {
     SvFgName item;
     item.SetWord(*static_cast<const u32*>(data));
@@ -1696,7 +1696,7 @@ void OnUnknown124(u32, const void* data, u32, u32, u32 stage)
 }
 
 // 0x00184EEC (name is ours)
-void OnUnknown125(u32, const void* data, u32, u32, u32 stage)
+void OnUnknown125(PlayerNo, const void* data, u32, u32, u8 stage)
 {
     SvFgName item;
     item.SetWord(*static_cast<const u32*>(data));
@@ -1704,7 +1704,7 @@ void OnUnknown125(u32, const void* data, u32, u32, u32 stage)
 }
 
 // 0x001845F0 (name is ours)
-void OnUnknown126(u32, const void* data, u32, u32 target, u32)
+void OnUnknown126(PlayerNo, const void* data, u32, u32 target, u8)
 {
     if (data == NULL || target != PLAYER_NO_TARGET_ALL) {
         return;
@@ -1719,7 +1719,7 @@ void OnUnknown126(u32, const void* data, u32, u32 target, u32)
 }
 
 // 0x00183E2C (name is ours)
-void OnProfile(u32 sender, const void* data, u32 size, u32, u32)
+void OnProfile(PlayerNo sender, const void* data, u32 size, u32, u8)
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     if (mgr == NULL) {
@@ -1734,13 +1734,13 @@ void OnProfile(u32 sender, const void* data, u32 size, u32, u32)
         return;
     }
     std::memcpy(profiles.m_Profiles[sender], data, size);
-    script::WordCPtrSv name(GetSvPlayer(static_cast<PlayerNo>(sender))->playerInfo.playerData.playerName, 9);
+    script::WordCPtrSv name(GetSvPlayer(sender)->playerInfo.playerData.playerName, 9);
     static_cast<script::IWord&>(profiles.m_Names[sender]).Copy(name);
     player.flags |= NetGameMgr::Mgr8B8::PLAYER_FLAG_RECEIVED;
 }
 
 // 0x00184F3C (name is ours)
-void OnUnknown128(u32, const void* data, u32, u32 target, u32)
+void OnUnknown128(PlayerNo, const void* data, u32, u32 target, u8)
 {
     if (data == NULL || target != PLAYER_NO_TARGET_ALL) {
         return;
@@ -1768,7 +1768,7 @@ void OnUnknown128(u32, const void* data, u32, u32 target, u32)
 }
 
 // 0x00184544 (name is ours)
-void OnBoardMessage(u32 sender, const void* data, u32 size, u32, u32)
+void OnBoardMessage(PlayerNo sender, const void* data, u32 size, u32, u8)
 {
     SvBulletinBoardMessage message;
     std::memcpy(&message, data, size);
@@ -1777,7 +1777,7 @@ void OnBoardMessage(u32 sender, const void* data, u32 size, u32, u32)
 }
 
 // 0x001849C8 (name is ours)
-void OnBoardRemove(u32 sender, const void* data, u32 size, u32, u32)
+void OnBoardRemove(PlayerNo sender, const void* data, u32 size, u32, u8)
 {
     u32 index = *static_cast<const u32*>(data);
     GetGardenData()->townData.bulletinBoard.RemoveMessage(index);
@@ -1785,16 +1785,16 @@ void OnBoardRemove(u32 sender, const void* data, u32 size, u32, u32)
 }
 
 // 0x00184EB0 (name is ours)
-void OnDirectPlace(u32, const void* data, u32, u32, u32)
+void OnDirectPlace(PlayerNo, const void* data, u32, u32, u8)
 {
     fgobj::DirectPlacePacket packet;
     nnnstdMemCpy(&packet, data, sizeof(packet));
     packet.Place();
 }
 // 0x005C74B0 (name is ours)
-void OnPlayerMii(u32 sender, const void* data, u32, u32, u32)
+void OnPlayerMii(PlayerNo sender, const void* data, u32, u32, u8)
 {
-    SvPlayer* player = SvGetNetPlayer(static_cast<PlayerNo>(sender));
+    SvPlayer* player = SvGetNetPlayer(sender);
     if (player != NULL) {
         std::memcpy(&player->playerMii, data, sizeof(SvPlayerMii));
         Func583828(&player->playerMii);
@@ -1803,7 +1803,7 @@ void OnPlayerMii(u32 sender, const void* data, u32, u32, u32)
 
 // (the lamps of the houses) bit 15: on, bits 8..14: the index (below 10: a counter of the room of the stage)
 // 0x001E72D4 (name is ours)
-void OnLamp(u32, const void* data, u32, u32, u32 stage)
+void OnLamp(PlayerNo, const void* data, u32, u32, u8 stage)
 {
     const u16 value = *static_cast<const u16*>(data);
     const u32 index = (value >> 8) & 0x7F;
@@ -1831,7 +1831,7 @@ void OnLamp(u32, const void* data, u32, u32, u32 stage)
 }
 
 // 0x006A5CA4 (name is ours)
-void OnDonation(u32, const void* data, u32, u32, u32)
+void OnDonation(PlayerNo, const void* data, u32, u32, u8)
 {
     if (data != NULL) {
         NextPwpAccessor::Get()->Pay(*static_cast<const u32*>(data));
@@ -1878,7 +1878,7 @@ inline bool IsSameNpc(const SvNpcRef& a, const SvNpcRef& b)
 } // namespace
 
 // 0x0018675C (name is ours)
-void OnFishingConvention(u32, const void* data, u32, u32 target, u32)
+void OnFishingConvention(PlayerNo, const void* data, u32, u32 target, u8)
 {
     if (data == NULL || target != PLAYER_NO_TARGET_ALL) {
         return;
@@ -1920,7 +1920,7 @@ void OnFishingConvention(u32, const void* data, u32, u32 target, u32)
 }
 
 // 0x001862F0 (name is ours)
-void OnInsectConvention(u32, const void* data, u32, u32 target, u32)
+void OnInsectConvention(PlayerNo, const void* data, u32, u32 target, u8)
 {
     if (data == NULL || target != PLAYER_NO_TARGET_ALL) {
         return;
@@ -2023,7 +2023,7 @@ inline u32 GetOccupancyIndex(u8 structure)
 } // namespace
 
 // 0x001833C8 (name is ours)
-void OnOccupancy(u32 sender, const void* data, u32, u32 target, u32)
+void OnOccupancy(PlayerNo sender, const void* data, u32, u32 target, u8)
 {
     if (data == NULL) {
         return;
@@ -2042,23 +2042,23 @@ void OnOccupancy(u32 sender, const void* data, u32, u32 target, u32)
         answer.structure = packet.structure;
         answer.kind = OccupancyPacket::KIND_GRANTED;
         answer.player = packet.player;
-        EnqueuePacket(PACKET_OCCUPANCY, static_cast<PlayerNo>(sender), &answer, sizeof(answer));
+        EnqueuePacket(PACKET_OCCUPANCY, sender, &answer, sizeof(answer));
     } else if (packet.kind == OccupancyPacket::KIND_LEAVE) {
         BsStrcMgr::SetUnknown998C70(GetOccupancyIndex(packet.structure), packet.player, OccupancyPacket::KIND_FREE);
         answer.structure = packet.structure;
         answer.kind = OccupancyPacket::KIND_FREE;
         answer.player = packet.player;
-        EnqueuePacket(PACKET_OCCUPANCY, static_cast<PlayerNo>(sender), &answer, sizeof(answer));
+        EnqueuePacket(PACKET_OCCUPANCY, sender, &answer, sizeof(answer));
     } else {
         answer.structure = packet.structure;
         answer.kind = OccupancyPacket::KIND_IN_USE;
         answer.player = packet.player;
-        EnqueuePacket(PACKET_OCCUPANCY, static_cast<PlayerNo>(sender), &answer, sizeof(answer));
+        EnqueuePacket(PACKET_OCCUPANCY, sender, &answer, sizeof(answer));
     }
 }
 
 // 0x00184DCC (name is ours)
-void OnWeeding(u32, const void* data, u32, u32 target, u32)
+void OnWeeding(PlayerNo, const void* data, u32, u32 target, u8)
 {
     if (data == NULL || target != PLAYER_NO_TARGET_ALL) {
         return;
@@ -2089,7 +2089,7 @@ void OnWeeding(u32, const void* data, u32, u32 target, u32)
 }
 
 // 0x00184668 (name is ours)
-void OnTourBalloon(u32, const void* data, u32, u32 target, u32)
+void OnTourBalloon(PlayerNo, const void* data, u32, u32 target, u8)
 {
     if (data == NULL || target != PLAYER_NO_TARGET_ALL) {
         return;
@@ -2138,7 +2138,7 @@ void OnTourBalloon(u32, const void* data, u32, u32 target, u32)
 }
 
 // 0x00183EE4 (name is ours)
-void OnMannequinOutfit(u32, const void* data, u32, u32, u32)
+void OnMannequinOutfit(PlayerNo, const void* data, u32, u32, u8)
 {
     AcFtrMannequin::OutfitPacket packet;
     nnnstdMemCpy(&packet, data, sizeof(packet));

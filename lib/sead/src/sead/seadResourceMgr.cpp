@@ -6,6 +6,7 @@
 #include "sead/seadResourceMgr_SingletonDisposer_.h"
 
 #include <new>
+#include "sead/seadResourceFactory.h"
 
 namespace sead {
 // 0x009763E8
@@ -82,5 +83,17 @@ sead::ResourceFactory* sead::ResourceMgr::setDefaultFactory(ResourceFactory* fac
     mDefaultFactory = factory;
     registerFactory(mDefaultFactory, "");
     return previous;
+}
+
+// 0x00540B30 slot 0x00 | slot vf_0x00 of sead::IDisposer
+// 0x00540AC8 (deleting dtor)
+sead::ResourceMgr::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this != ResourceMgr::s_pSingletonDisposer) {
+        return;
+    }
+    ResourceMgr::s_pSingletonDisposer = NULL;
+    ResourceMgr::s_pInstance->~ResourceMgr();
+    ResourceMgr::s_pInstance = NULL;
 }
 } // namespace sead

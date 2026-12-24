@@ -332,13 +332,13 @@ public:
     static const u32 s_TourCountdownSounds[6]; // 0x00857BD4
     static const u32 s_WeedCountdownSounds[6]; // 0x00857BEC
     static const u32 s_CountdownSounds[6]; // 0x00857C04
+    // the global state
+    static State s_State;
     static const wchar_t* s_AmPm[2];
     static const char* s_KindPanes[KIND_NUM];
     static const char* s_CountNames[KIND_NUM][3];
     static const char* s_BellPanes[3];
 
-    // the global state
-    static State s_State;
     // the net state of the timers
     static const u32 STATE_ID = netgame::STATE_TIME_BEL_WINDOW;
     // the end of the timer (MODE_WEED: an hour after the start; the end of the hour when no weeds are left)

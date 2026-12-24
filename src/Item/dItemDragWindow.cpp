@@ -1,4 +1,5 @@
 #include "Item/dItemDragWindow.h"
+#include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 #include "Camera/camera_Api.h"
 
@@ -109,7 +110,7 @@ void ItemDragWindow::GetItemName(script::IWord* word, u32 slot)
         word->Copy(SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_PRESENT)).GetName(NULL));
         return;
     case SvPlayerInventory::ITEM_APPEARANCE_MAIL: {
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL) {
             SvPlayerUnk8D84* present = &player->unk_0x8D84;
             if (present->unk_0x6C.IsEmpty() ||
@@ -149,7 +150,7 @@ void ItemDragWindow::SetupChara()
     m_pCharaPane->AppendChild(m_CharaLayout.GetRootPane());
     m_pBellPane = m_Layout.FindPane("N_bell");
     m_pBellText = m_Layout.FindTextBox("T_bell_00");
-    m_ShownBells = g_PlayerWork.own.pPlayer->pocketMoney.Get();
+    m_ShownBells = PlayerGetOwnSvPlayer()->pocketMoney.Get();
     m_Bells = m_ShownBells;
     {
         script::NumberFormat format;
@@ -188,7 +189,7 @@ void ItemDragWindow::RequestLetterIn()
 // 0x0026D9F4 (name is ours)
 void ItemDragWindow::UpdateBells()
 {
-    const s32 bells = g_PlayerWork.own.pPlayer->pocketMoney.Get();
+    const s32 bells = PlayerGetOwnSvPlayer()->pocketMoney.Get();
     if (m_Bells != bells) {
         m_Bells = bells;
         s32 difference = bells - m_ShownBells;
@@ -552,7 +553,7 @@ void ItemDragWindow::UpdateCharaPose()
 {
     // the frame of the pose after the held tool
     f32 frame = 0.0f;
-    switch (g_PlayerWork.own.pPlayer->playerAppearance.playerOutfit.GetHeldItem()->GetKind()) {
+    switch (PlayerGetOwnSvPlayer()->playerAppearance.playerOutfit.GetHeldItem()->GetKind()) {
     case item::KIND_WATERING_CAN:
         frame = 5.0f;
         break;

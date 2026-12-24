@@ -183,6 +183,16 @@ void SoundFurnitureMgr::Unregister(u32 index)
     }
 }
 
+// 0x002D20D4
+// 0x002D2090 (deleting dtor)
+SoundFurnitureMgr::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this == s_pSingletonDisposer) {
+        s_pSingletonDisposer = NULL;
+        s_pInstance = NULL;
+    }
+}
+
 // 0x002D2108
 void SoundFurnitureMgr::AddToGroup(u32 soundId)
 {

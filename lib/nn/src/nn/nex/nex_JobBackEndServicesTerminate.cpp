@@ -14,7 +14,7 @@ void nn::nex::JobBackEndServicesTerminate::StepLogoutComplete()
         // (the failure was logged)
     }
     CallContext::State state = static_cast<CallContext::State>(m_CallContext.m_State);
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         pContext->SetStateImpl(state, result, true);
     }
@@ -59,7 +59,7 @@ void nn::nex::JobBackEndServicesTerminate::StepInitLogoutIfRequired()
         return;
     }
     qResult result(RESULT_SUCCESS);
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         pContext->SetStateImpl(CallContext::STATE_SUCCESS, result, true);
     }

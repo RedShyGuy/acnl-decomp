@@ -539,7 +539,7 @@ public:
 
     static Impl* s_pInstance;
     static u32 s_ServerSetting0;
-    static u32 s_ServerSetting1;
+    static s32 s_ServerSetting1;
     static u32 s_ServerSetting2;
     static sead::ExpHeap* s_pNexHeap;
     // (0x00954698) the station id of index 253 (set by a static initializer)

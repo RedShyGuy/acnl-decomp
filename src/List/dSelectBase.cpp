@@ -1,4 +1,5 @@
 #include "List/dSelectBase.h"
+#include "Player/dPlayerWork.h"
 
 #include "Other/dPaneVisible.h"
 #include "Item/item_Api.h"
@@ -288,7 +289,7 @@ void SelectBase::SetNames(script::WordFix<33>* words, const u16* ids, u32 num)
 // 0x001B062C
 s32 SelectBase::CollectIds(u16* ids, u8 kind, bool isDesignerOnly)
 {
-    const SvPlayerUnlockedItems* items = &g_pSvCurrentPlayer->unlockedItems;
+    const SvPlayerUnlockedItems* items = &PlayerGetOwnSvPlayer()->unlockedItems;
     SvItemKindList list;
     list.Clear();
     if (isDesignerOnly) {

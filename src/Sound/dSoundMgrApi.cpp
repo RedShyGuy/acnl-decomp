@@ -1,4 +1,5 @@
 #include "Sound/dSoundMgr.h"
+#include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 #include "Audio/bgm/dBgmMgr.h"
 #include "Audio/bgm/dBgmRequestMgr.h"
@@ -1195,7 +1196,7 @@ bool SoundMgr::SIsChimeStage(stage::Name stage)
     }
     SoundMgr* mgr = s_pInstance;
     if (mgr->GetStageSoundKind(stage) != 0) {
-        SvPlayer* player = g_pSvCurrentPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player == NULL) {
             return true;
         }

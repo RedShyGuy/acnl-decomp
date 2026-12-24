@@ -134,7 +134,7 @@ void nn::nex::JobCTRLogin::StepLogin()
 // 0x00357CDC | fefates:bytes [tier B]
 void nn::nex::JobCTRLogin::StepWaitingForGameLogin()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }
@@ -165,7 +165,7 @@ void nn::nex::JobCTRLogin::StepGetGameAuthentication()
         Complete(qResult(RESULT_REQUEST_FAILED));
         return;
     }
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }
@@ -193,7 +193,7 @@ void nn::nex::JobCTRLogin::StepRequestAuthenticationToken()
         Complete(qResult(RESULT_REQUEST_FAILED));
         return;
     }
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }
@@ -207,7 +207,7 @@ void nn::nex::JobCTRLogin::StepRequestAuthenticationToken()
 // 0x003580B8 (name is ours)
 void nn::nex::JobCTRLogin::StepWaitingForGameAuthentication()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }
@@ -246,7 +246,7 @@ void nn::nex::JobCTRLogin::StepWaitingForGameAuthentication()
 // 0x00358324 | fefates:bytes [tier B]
 void nn::nex::JobCTRLogin::StepWaitingForRequestAuthenticationToken()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }

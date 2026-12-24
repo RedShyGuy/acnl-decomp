@@ -32,7 +32,7 @@ oml::framework::Result BsInsectMuseumMgr::Draw()
 }
 
 // ModuleMusIns.cro +0x011F20 slot 0x3C
-bool BsInsectMuseumMgr::Unk0()
+u32 BsInsectMuseumMgr::GetTypeMask()
 {
 }
 

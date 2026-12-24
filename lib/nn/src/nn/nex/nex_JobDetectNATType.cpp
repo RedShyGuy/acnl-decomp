@@ -79,7 +79,7 @@ const wchar_t* g_NATTypeNames[4] = {L"Unknown (u)", L"Endpoint-Independent (ei)"
 // 0x00389C54 (name is ours)
 void nn::nex::JobDetectNATType::Start()
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext == NULL) {
         SetToComplete();
         return;
@@ -124,7 +124,7 @@ void nn::nex::JobDetectNATType::Start()
 void nn::nex::JobDetectNATType::SendRequests()
 {
     if (RootTransport::GetInstance() == NULL) {
-        CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+        CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
         if (pContext != NULL) {
             pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(RESULT_FAILURE), false);
         }
@@ -299,7 +299,7 @@ bool nn::nex::JobDetectNATType::UpdateNATProperties()
 // 0x0038A95C (name is ours)
 void nn::nex::JobDetectNATType::Finish()
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext == NULL) {
         SetToComplete();
         return;

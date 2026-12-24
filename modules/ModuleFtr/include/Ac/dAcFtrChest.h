@@ -10,6 +10,14 @@
 class AcFtrChest : public ::AcFtr
 {
 public:
-    AcFtrChest(); // ctor address unknown
     virtual ~AcFtrChest(); // ModuleFtr.cro +0x001F18 slot 0x00
+    virtual void vf_0x10C(); // ModuleFtr.cro +0x000F30 slot 0x10C
+
+    // the members of the module class are not known yet; the factory sizes and constructs them
+    u8 m_Unknown834[0x8];
+    Timer m_Timer83C; // 0x83C (constructed by the factory)
+    Timer m_Timer844; // 0x844 (constructed by the factory)
 };
+ASSERT_OFFSET(AcFtrChest, m_Timer83C, 0x83C);
+ASSERT_OFFSET(AcFtrChest, m_Timer844, 0x844);
+ASSERT_SIZE(AcFtrChest, 0x850);

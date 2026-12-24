@@ -32,7 +32,7 @@ void nn::nex::JobBackEndServicesLoginWithData::CompleteJob(nn::nex::qResult resu
             return;
         }
     }
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         if (m_pResult != NULL) {
             *m_pResult = m_Result;

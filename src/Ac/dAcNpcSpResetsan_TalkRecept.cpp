@@ -1,5 +1,6 @@
 // The talk of Mr. Resetti (AcNpcSpResetsan::TalkRecept); its tables and the hook are in dAcNpcSpResetsan.cpp.
 #include <string.h>
+#include "Player/dPlayerWork.h"
 #include "Ac/dAcNpcSpResetsan.h"
 #include "Ac/dAcNpcSpResetsanExtern.h"
 #include "Ac/dAcNpcSpResetsanInline.h"
@@ -130,10 +131,10 @@ s32 AcNpcSpResetsan::TalkRecept::vf_0x154(u32* index, u32 param)
     if (name == NULL || !name->isEqual(sead::SafeStringBase<char>(FILE_RESET)) || param != BRANCH_PARAM) {
         return RESULT_NONE;
     }
-    if (g_pSvCurrentPlayer == NULL) {
+    if (PlayerGetOwnSvPlayer() == NULL) {
         *index = 0;
     } else {
-        const u32 count = g_pSvCurrentPlayer->playerFlags.unk_0x0_0;
+        const u32 count = PlayerGetOwnSvPlayer()->playerFlags.unk_0x0_0;
         *index = count > VISIT_INDEX_MAX ? VISIT_INDEX_MAX : count;
     }
     return RESULT_DONE;

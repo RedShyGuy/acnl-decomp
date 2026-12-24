@@ -36,7 +36,7 @@ void nn::nex::JobNNIDLogin::StepGameLogin()
 // 0x0035D3AC | fefates:bytes [tier B]
 void nn::nex::JobNNIDLogin::StepWaitingForGameLogin()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }

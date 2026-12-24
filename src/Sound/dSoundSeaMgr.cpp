@@ -13,6 +13,17 @@
 // 0x0079178C (static initializer)
 
 namespace {
+// 0x001DA8D0
+// 0x001DA86C (deleting dtor)
+SoundSeaMgr::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this == s_pSingletonDisposer) {
+        s_pSingletonDisposer = NULL;
+        s_pInstance->~SoundSeaMgr();
+        s_pInstance = NULL;
+    }
+}
+
 // the village: where the sound starts and how far it is to full volume; [0..1] the sea, [2..3] the wind on the cliff,
 // each per ocean side
 // 0x00985110

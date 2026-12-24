@@ -1,6 +1,7 @@
 // The talk of Shrunk before Club LOL (AcNpcSpPreSisyo::TalkRecept): the flows and the Signature Sheet of the petition for
 // Club LOL (SvClubLol).
 #include "Ac/dAcNpcSpPreSisyo.h"
+#include "Player/dPlayerWork.h"
 #include "stage/stage_Api.h"
 #include "Sv/dSvApi.h"
 #include "Sv/dSvFgName.h"
@@ -54,7 +55,7 @@ s32 AcNpcSpPreSisyo::TalkRecept::vf_0x140(u16 /* param0 */, u16 /* param1 */)
 // 0x0027ED00
 s32 AcNpcSpPreSisyo::TalkRecept::vf_0x144(u32* index, u32 param)
 {
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     *index = 1;
     if (param != BRANCH_PARAM) {
         return 0;

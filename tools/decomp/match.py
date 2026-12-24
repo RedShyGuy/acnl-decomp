@@ -125,6 +125,18 @@ class Names:
             for path, address in addresses.STATIC_INITS.items():
                 if source.endswith('/' + path) or source.endswith('/' + os.path.splitext(path)[0]):
                     return address, name, None
+            # a --multifile group (cmake/multifile_groups.txt) is one object named after its last file; ARMCC names
+            # the initializer after the first one: __sti___<length>_<file name with "." as "_">
+            m = re.match(r'__sti___(\d+)_(.+)$', symbol)
+            if m:
+                file = m.group(2)
+                hits = [(path, address) for path, address in addresses.STATIC_INITS.items()
+                        if os.path.basename(path).replace('.', '_') == file]
+                folder = os.path.dirname(source)
+                near = [h for h in hits if folder.endswith('/' + os.path.dirname(h[0]))]
+                for found in (near, hits):
+                    if len(found) == 1:
+                        return found[0][1], name, None
             return None, name, None
         thunk = re.match(r'_ZThn(\d+)_', symbol)
         if thunk:

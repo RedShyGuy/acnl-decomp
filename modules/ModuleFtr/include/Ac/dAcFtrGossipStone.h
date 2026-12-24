@@ -10,6 +10,11 @@
 class AcFtrGossipStone : public ::AcFtrTrigger
 {
 public:
-    AcFtrGossipStone(); // ctor address unknown
     virtual ~AcFtrGossipStone(); // ModuleFtr.cro +0x01683C slot 0x00
+    virtual void vf_0x120(); // ModuleFtr.cro +0x016560 slot 0x120
+    virtual void vf_0x124(); // ModuleFtr.cro +0x0164B8 slot 0x124
+
+    // the members of the module class are not known yet; the factory sizes and constructs them
+    u8 m_Unknown840[0x8];
 };
+ASSERT_SIZE(AcFtrGossipStone, 0x848);

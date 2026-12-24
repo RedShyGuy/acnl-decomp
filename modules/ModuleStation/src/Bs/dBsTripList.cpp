@@ -33,7 +33,7 @@ oml::framework::Result BsTripList::Draw()
 }
 
 // ModuleStation.cro +0x00A498 slot 0x3C
-bool BsTripList::Unk0()
+u32 BsTripList::GetTypeMask()
 {
 }
 

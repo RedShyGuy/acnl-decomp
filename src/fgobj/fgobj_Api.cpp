@@ -1,4 +1,5 @@
 #include "Audio/dAudioObjPlayer.h"
+#include "Player/dPlayerWork.h"
 #include "ftr/dFtrApi.h"
 #include "Player/dPlayerApi.h"
 #include "Bs/dBsTourMgr.h"
@@ -722,7 +723,7 @@ bool fgobj::PlaceAction::HitCoinStone()
                 name = i < 6 ? s_LuckyStoneItems[i] : static_cast<u16>(SvFgName::NAME_GOLD_NUGGET);
             } else {
                 s32 level = 1;
-                if (netgame::GetNetgameType() != netgame::TYPE_DREAM && g_PlayerWork.own.pPlayer != NULL) {
+                if (netgame::GetNetgameType() != netgame::TYPE_DREAM && PlayerGetOwnSvPlayer() != NULL) {
                     if (g_Unk954F88 == 0) {
                         level = 2;
                     } else if (g_Unk954F88 == 1) {
@@ -790,7 +791,7 @@ bool HitCoinStone(s32 x, s32 z)
 {
     if (!s_CoinStone.isStarted) {
         s_CoinStone.isStarted = true;
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL && player->playerAppearance.playerOutfit.GetHeldItem()->IsName(SvFgName::NAME_SILVER_SHOVEL) &&
             !(GetRandomF(100.0f) > LUCKY_STONE_PERCENT)) {
             s_CoinStone.isLucky = true;

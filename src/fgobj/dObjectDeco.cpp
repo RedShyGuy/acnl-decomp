@@ -3,6 +3,7 @@
 #include "fgobj/dProc.h"
 #include "fgobj/fgobj_Globals.h"
 #include "nw/gfx/gfx_Api.h"
+#include "Other/dFrameCounter.h"
 
 namespace fgobj {
 namespace {

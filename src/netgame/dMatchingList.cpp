@@ -113,6 +113,17 @@ void netgame::MatchingList::RequestSearch()
     }
 }
 
+// 0x006206B4 slot 0x00 (name after the RTTI)
+// 0x0062064C (deleting dtor)
+netgame::MatchingList::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this == s_pSingletonDisposer) {
+        s_pSingletonDisposer = NULL;
+        s_pInstance->~MatchingList();
+        s_pInstance = NULL;
+    }
+}
+
 // 0x00620714 (name is ours)
 void netgame::MatchingList::Reset()
 {

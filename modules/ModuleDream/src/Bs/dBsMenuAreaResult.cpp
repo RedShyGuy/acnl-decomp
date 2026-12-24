@@ -33,7 +33,7 @@ oml::framework::Result BsMenuAreaResult::Draw()
 }
 
 // ModuleDream.cro +0x00A110 slot 0x3C
-bool BsMenuAreaResult::Unk0()
+u32 BsMenuAreaResult::GetTypeMask()
 {
 }
 

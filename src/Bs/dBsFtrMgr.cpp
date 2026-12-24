@@ -936,10 +936,10 @@ SvFgName BsFtrMgr::GetSongItem()
 // 0x006922C8
 g3d::ResourceLoader* BsFtrMgr::GetTvReceptorLoader()
 {
-    if (!m_IsTvEnabled) {
-        return NULL;
+    if (m_IsTvEnabled) {
+        return &m_TvMgr.m_ReceptorLoader;
     }
-    return &m_TvMgr.m_ReceptorLoader;
+    return NULL;
 }
 
 // 0x006922E0
@@ -1744,7 +1744,7 @@ void BsFtrMgr::FindNearestTvAndTheremin(nn::math::VEC3* tvPosition, u8* channel,
     *distance = 0.0f;
     *thereminIndex = -1;
     const u32 num = stage::GetMaxFurniture(stage::GetCurrent());
-    const nn::math::VEC3* player = PlayerGetMapPosition(4, true);
+    const nn::math::VEC3* player = PlayerGetMapPosition(netgame::PLAYER_NO_MY_NO, true);
     if (player == NULL) {
         return;
     }
@@ -1776,7 +1776,7 @@ void BsFtrMgr::FindNearestTvAndTheremin(nn::math::VEC3* tvPosition, u8* channel,
             actor->GetWorldPosition(&position, AcFtr::WORLD_POSITION_MODE_DRAW);
             if (netgame::IsMultiPlayer()) {
                 for (u32 p = 0; p < 4; p++) {
-                    const nn::math::VEC3* other = PlayerGetMapPosition(p, true);
+                    const nn::math::VEC3* other = PlayerGetMapPosition(static_cast<netgame::PlayerNo>(p), true);
                     if (other == NULL) {
                         continue;
                     }

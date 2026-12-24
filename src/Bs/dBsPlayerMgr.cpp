@@ -23,6 +23,7 @@
 #include "sead/seadSafeStringBase.h"
 #include "stage/stage_Api.h"
 #include "stage/stage_Extern.h"
+#include "Other/dFrameCounter.h"
 
 
 // 0x00951378 (name is ours)
@@ -227,7 +228,7 @@ oml::framework::Result BsPlayerMgr::Draw()
 // 0x001C4BF8 slot 0x24
 oml::framework::Result BsPlayerMgr::Calc()
 {
-    if ((netgame::g_FrameCounter & 0x1FF) == 0) {
+    if ((g_FrameCounter & 0x1FF) == 0) {
         Func5C78E8();
     }
     g_PlayerWork.stage.beanLandList.Update();

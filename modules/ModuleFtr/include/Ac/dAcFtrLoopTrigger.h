@@ -10,6 +10,11 @@
 class AcFtrLoopTrigger : public ::AcFtr
 {
 public:
-    AcFtrLoopTrigger(); // ctor address unknown
     virtual ~AcFtrLoopTrigger(); // ModuleFtr.cro +0x016C04 slot 0x00
+
+    // the members of the module class are not known yet; the factory sizes and constructs them
+    u8 m_Unknown834[0x4];
+    Timer m_Timer838; // 0x838 (constructed by the factory)
 };
+ASSERT_OFFSET(AcFtrLoopTrigger, m_Timer838, 0x838);
+ASSERT_SIZE(AcFtrLoopTrigger, 0x840);

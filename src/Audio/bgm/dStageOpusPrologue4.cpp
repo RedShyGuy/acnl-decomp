@@ -1,4 +1,5 @@
 #include "Audio/bgm/dStageOpusPrologue4.h"
+#include "Player/dPlayerWork.h"
 #include "Audio/bgm/dBgmMgr.h"
 #include "Audio/bgm/dBgmRequestMgr.h"
 #include "Audio/bgm/dBgmTrackMixer.h"
@@ -13,7 +14,7 @@
 void audio::bgm::StageOpusPrologue4::Initialize()
 {
     m_BgmId = STRM_BGM_PROLOGUE_09;
-    if (g_pSvCurrentPlayer != NULL && g_pSvCurrentPlayer->playerFlags.houseLocationChosen) {
+    if (PlayerGetOwnSvPlayer() != NULL && PlayerGetOwnSvPlayer()->playerFlags.houseLocationChosen) {
         m_BgmId = STRM_BGM_PROLOGUE_11;
         m_IsHouseChosen = 1;
     }
@@ -61,7 +62,7 @@ void audio::bgm::StageOpusPrologue4::ReadyKeep()
         m_KeepsMix21 = 0;
         return;
     }
-    if (g_pSvCurrentPlayer == NULL) {
+    if (PlayerGetOwnSvPlayer() == NULL) {
         return;
     }
     if (!m_IsHouseChosen) {
@@ -72,7 +73,7 @@ void audio::bgm::StageOpusPrologue4::ReadyKeep()
 // 0x00588934
 void audio::bgm::StageOpusPrologue4::EnterKeep()
 {
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL || player->playerFlags.houseLocationChosen) {
         GetTrackMixer()->m_IsSequenceAlt = 1;
     } else {

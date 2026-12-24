@@ -10,6 +10,11 @@
 class AcFtrSwitch : public ::AcFtr
 {
 public:
-    AcFtrSwitch(); // ctor address unknown
     virtual ~AcFtrSwitch(); // ModuleFtr.cro +0x0048B8 slot 0x00
+
+    // the members of the module class are not known yet; the factory sizes and constructs them
+    u8 m_Unknown834[0x4];
+    MaterialDayNightList m_MaterialDayNightList838; // 0x838 (constructed by the factory)
 };
+ASSERT_OFFSET(AcFtrSwitch, m_MaterialDayNightList838, 0x838);
+ASSERT_SIZE(AcFtrSwitch, 0x8E0);

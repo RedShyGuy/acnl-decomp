@@ -10,6 +10,11 @@
 class AcFtrFlipSwitch : public ::AcFtr
 {
 public:
-    AcFtrFlipSwitch(); // ctor address unknown
     virtual ~AcFtrFlipSwitch(); // ModuleFtr.cro +0x00E004 slot 0x00
+
+    // the members of the module class are not known yet; the factory sizes and constructs them
+    u8 m_Unknown834[0x4];
+    Timer m_Timer838; // 0x838 (constructed by the factory)
 };
+ASSERT_OFFSET(AcFtrFlipSwitch, m_Timer838, 0x838);
+ASSERT_SIZE(AcFtrFlipSwitch, 0x840);

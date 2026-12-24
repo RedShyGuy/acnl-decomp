@@ -10,6 +10,6 @@
 class AcFtrTheremin : public ::AcFtr
 {
 public:
-    AcFtrTheremin(); // ctor address unknown
     virtual ~AcFtrTheremin(); // ModuleFtr.cro +0x009D9C slot 0x00
 };
+ASSERT_SIZE(AcFtrTheremin, 0x838);

@@ -10,6 +10,11 @@
 class AcFtrTelephone : public ::AcFtr
 {
 public:
-    AcFtrTelephone(); // ctor address unknown
     virtual ~AcFtrTelephone(); // ModuleFtr.cro +0x00DB98 slot 0x00
+    virtual void vf_0x10C(); // ModuleFtr.cro +0x00F300 slot 0x10C
+    virtual void vf_0x110(); // ModuleFtr.cro +0x00D530 slot 0x110
+
+    // the members of the module class are not known yet; the factory sizes and constructs them
+    u8 m_Unknown834[0xC];
 };
+ASSERT_SIZE(AcFtrTelephone, 0x840);

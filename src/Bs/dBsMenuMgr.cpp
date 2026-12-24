@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMgr.h"
+#include "Player/dPlayerWork.h"
 #include "Bs/dBsTimeBelWindow.h"
 #include "Bs/dBsBalloonChat.h"
 
@@ -45,113 +46,117 @@
 #include "ssys/st/dList.h"
 #include "stage/stage_Api.h"
 
-// the data of the menus (one block in the original, names are ours)
+// the data of the menus (one block in the original, names are ours; every variable has an initializer: ARMCC
+// puts the ones without one behind the others, the original has them in the order of the class)
 // 0x00950D1C
 u8 BsMenuMgr::s_Unknown950D1C = 1;
 // 0x00950D1D
-u8 BsMenuMgr::s_IsPocketSlotSet;
+u8 BsMenuMgr::s_IsPocketSlotSet = 0;
 // 0x00950D1E
-u8 BsMenuMgr::s_RequestState;
+u8 BsMenuMgr::s_RequestState = 0;
 // 0x00950D1F
 u8 BsMenuMgr::s_RequestedMenu = MENU_NONE;
 // 0x00950D20
-u8 BsMenuMgr::s_RequestParam;
+u8 BsMenuMgr::s_RequestParam = 0;
 // 0x00950D21
-u8 BsMenuMgr::s_IsMelodyChanged;
+u8 BsMenuMgr::s_IsMelodyChanged = 0;
 // 0x00950D22
 u8 BsMenuMgr::s_Unknown950D22 = 1;
 // 0x00950D23
-u8 BsMenuMgr::s_Unknown950D23;
+u8 BsMenuMgr::s_Unknown950D23 = 0;
 // 0x00950D24
 u8 BsMenuMgr::s_Unknown950D24 = 11;
 // 0x00950D25
 u8 BsMenuMgr::s_Unknown950D25 = 2;
 // 0x00950D26
-u8 BsMenuMgr::s_Unknown950D26;
+u8 BsMenuMgr::s_Unknown950D26 = 0;
 // 0x00950D27
-u8 BsMenuMgr::s_Unknown950D27;
+u8 BsMenuMgr::s_Unknown950D27 = 0;
 // 0x00950D28
-u8 BsMenuMgr::s_Unknown950D28;
+u8 BsMenuMgr::s_Unknown950D28 = 0;
 // 0x00950D29
 u8 BsMenuMgr::s_RoomMgrState = 2;
 // 0x00950D2A
-u8 BsMenuMgr::s_RoomMgrKind;
+u8 BsMenuMgr::s_RoomMgrKind = 0;
 // 0x00950D2B
-u8 BsMenuMgr::s_Unknown950D2B;
+u8 BsMenuMgr::s_Unknown950D2B = 0;
 // 0x00950D2C
-u8 BsMenuMgr::s_Unknown950D2C;
+u8 BsMenuMgr::s_Unknown950D2C = 0;
 // 0x00950D2D
-u8 BsMenuMgr::s_IsBingoNumberPunched;
+u8 BsMenuMgr::s_IsBingoNumberPunched = 0;
 // 0x00950D2E
-u8 BsMenuMgr::s_IsBingoCloseRequested;
+u8 BsMenuMgr::s_IsBingoCloseRequested = 0;
 // 0x00950D2F
-u8 BsMenuMgr::s_Unknown950D2F;
+u8 BsMenuMgr::s_Unknown950D2F = 0;
 // 0x00950D30
-u8 BsMenuMgr::s_IsCreditsEnd;
+u8 BsMenuMgr::s_IsCreditsEnd = 0;
 // 0x00950D31
-u8 BsMenuMgr::s_IsBoardClosed;
+u8 BsMenuMgr::s_IsBoardClosed = 0;
 // 0x00950D32
-u8 BsMenuMgr::s_IsBoardWriteChosen;
+u8 BsMenuMgr::s_IsBoardWriteChosen = 0;
 // 0x00950D33
-u8 BsMenuMgr::s_Unknown950D33;
+u8 BsMenuMgr::s_Unknown950D33 = 0;
 // 0x00950D34
-u8 BsMenuMgr::s_Unknown950D34;
+u8 BsMenuMgr::s_Unknown950D34 = 0;
 // 0x00950D35
 u8 BsMenuMgr::s_SelectedSlot = 0xFF;
 // 0x00950D36
-bool BsMenuMgr::s_Unknown950D36;
+bool BsMenuMgr::s_Unknown950D36 = false;
 // 0x00950D37
-u8 BsMenuMgr::s_Unknown950D37;
+u8 BsMenuMgr::s_Unknown950D37 = 0;
 // 0x00950D38
-u8 BsMenuMgr::s_Unknown950D38;
+u8 BsMenuMgr::s_Unknown950D38 = 0;
 // 0x00950D39
-u8 BsMenuMgr::s_Unknown950D39;
+u8 BsMenuMgr::s_Unknown950D39 = 0;
 // 0x00950D3A
-u8 BsMenuMgr::s_Unknown950D3A;
+u8 BsMenuMgr::s_Unknown950D3A = 0;
 // 0x00950D3B
-u8 BsMenuMgr::s_Result;
+u8 BsMenuMgr::s_Result = 0;
 // 0x00950D3C
-u8 BsMenuMgr::s_Unknown950D3C;
+u8 BsMenuMgr::s_Unknown950D3C = 0;
 // 0x00950D3D
-u8 BsMenuMgr::s_Unknown950D3D;
+u8 BsMenuMgr::s_Unknown950D3D = 0;
 // 0x00950D3E
-u8 BsMenuMgr::s_Unknown950D3E;
+u8 BsMenuMgr::s_Unknown950D3E = 0;
 // 0x00950D3F
-u8 BsMenuMgr::s_Unknown950D3F;
+u8 BsMenuMgr::s_Unknown950D3F = 0;
 // 0x00950D40
-u8 BsMenuMgr::s_Unknown950D40;
+u8 BsMenuMgr::s_Unknown950D40 = 0;
 // 0x00950D42
-u16 BsMenuMgr::s_DisabledPocketSlots;
+u16 BsMenuMgr::s_DisabledPocketSlots = 0;
 // 0x00950D44
-u16 BsMenuMgr::s_PocketItemMask;
+u16 BsMenuMgr::s_PocketItemMask = 0;
 // 0x00950D48
-u32 BsMenuMgr::s_Unknown950D48;
+u32 BsMenuMgr::s_Unknown950D48 = 0;
 // 0x00950D4C
-BsMenuMgr* BsMenuMgr::s_pInstance;
+BsMenuMgr* BsMenuMgr::s_pInstance = NULL;
 // 0x00950D50
 s32 BsMenuMgr::s_SantaBagIndex = -1;
 // 0x00950D54
-const SvPlayer* BsMenuMgr::s_pPassportPlayer;
+const SvPlayer* BsMenuMgr::s_pPassportPlayer = NULL;
 // 0x00950D58
-u32 BsMenuMgr::s_Unknown950D58;
+u32 BsMenuMgr::s_Unknown950D58 = 0;
 // 0x00950D5C
-ssys::ma::lyt::ArcResAccReader* BsMenuMgr::s_pIconReader;
+ssys::ma::lyt::ArcResAccReader* BsMenuMgr::s_pIconReader = NULL;
 // 0x00950D60
-s32 BsMenuMgr::s_PocketSlot;
+s32 BsMenuMgr::s_PocketSlot = 0;
 // 0x00950D64
-u32 BsMenuMgr::s_Unknown950D64;
+u32 BsMenuMgr::s_Unknown950D64 = 0;
+// (0x00950D68 is BsMenuTab::s_Flags (libgarden), defined in dBsMenuTab.cpp; in the original it lies in this block, so
+// the words behind it belong to a class declared after BsMenuTab - unknown which, the offsets from 0x00950D6C on
+// are 4 bytes short; defining s_Flags here puts it behind all BsMenuMgr statics instead, tested)
 // 0x00950D6C
-s32 BsMenuMgr::s_MenuArg;
+s32 BsMenuMgr::s_MenuArg = 0;
 // 0x00950D70
-u32 BsMenuMgr::s_Unknown950D70;
+u32 BsMenuMgr::s_Unknown950D70 = 0;
 // 0x00950D74
 SvFgName BsMenuMgr::s_Item;
 // 0x00950D78
-u32 BsMenuMgr::s_Unknown950D78;
+u32 BsMenuMgr::s_Unknown950D78 = 0;
 // 0x00950D7C
-u32 BsMenuMgr::s_Unknown950D7C;
+u32 BsMenuMgr::s_Unknown950D7C = 0;
 // 0x00950D80
-u32 BsMenuMgr::s_Unknown950D80;
+u32 BsMenuMgr::s_Unknown950D80 = 0;
 // (initial value from .data)
 // 0x00950D8C
 u32 BsMenuMgr::s_MenuParam = 0x4F;
@@ -259,9 +264,9 @@ static const BsMenuMgr::Info s_BsMenuMgrStateInfos[2] = {
 };
 
 // 0x006D2810
-bool BsMenuMgr::OpenMenu(u32 menu, u32 arg)
+bool BsMenuMgr::OpenMenu(Menu menu, u32 arg)
 {
-    const bool result = CreateMenuProcess(static_cast<Menu>(menu), 0);
+    const bool result = CreateMenuProcess(menu, 0);
     if (result) {
         s_MenuArg = arg;
     }
@@ -324,6 +329,12 @@ void BsMenuMgr::UpdateRequest(oml::framework::Process* parent)
     }
 }
 
+// 0x006D29B4 | libgarden
+BsMenuMgr* BsMenuMgr::Get()
+{
+    return s_pInstance;
+}
+
 // 0x006D29C4
 bool BsMenuMgr::OpenEdit(u32 slot, u32 patternType)
 {
@@ -336,9 +347,9 @@ bool BsMenuMgr::OpenEdit(u32 slot, u32 patternType)
 }
 
 // 0x006D2A08
-bool BsMenuMgr::OpenMenuForResult(u32 menu)
+bool BsMenuMgr::OpenMenuForResult(Menu menu)
 {
-    const bool result = CreateMenuProcess(static_cast<Menu>(menu), 0);
+    const bool result = CreateMenuProcess(menu, 0);
     if (result) {
         s_MenuArg = NO_MENU_ARG;
         s_Result = RESULT_NONE;
@@ -465,7 +476,7 @@ void BsMenuMgr::UpdateMap()
             return;
         }
         if (!demo::CheckOrder(demo::REVOKED_PLAYER_CONTROL, false)) {
-            SvPlayer* player = g_PlayerWork.own.pPlayer;
+            SvPlayer* player = PlayerGetOwnSvPlayer();
             if (m_Unknown0x3A) {
                 if (m_pBsMenuMap == NULL && !m_Unknown0x3C && m_pRoomMgr == NULL) {
                     s_Unknown950D25 = 1;
@@ -1228,10 +1239,10 @@ bool BsMenuMgr::Func6D406C(bool isNext)
 }
 
 // 0x006D40AC
-bool BsMenuMgr::Func6D40AC(u32 menu)
+bool BsMenuMgr::Func6D40AC(Menu menu)
 {
     s_Unknown950D2C = 0;
-    const bool result = CreateMenuProcess(static_cast<Menu>(menu), 0);
+    const bool result = CreateMenuProcess(menu, 0);
     if (result) {
         s_MenuArg = NO_MENU_ARG;
     }
@@ -1442,9 +1453,9 @@ bool BsMenuMgr::OpenModelHomeBoard(u8 a, u32 b, u8 c)
 }
 
 // 0x006D448C
-bool BsMenuMgr::Func6D448C(u32 menu, u32 arg)
+bool BsMenuMgr::Func6D448C(Menu menu, u32 arg)
 {
-    const bool result = CreateMenuProcess(static_cast<Menu>(menu), 0);
+    const bool result = CreateMenuProcess(menu, 0);
     if (result) {
         s_MenuArg = arg;
     }

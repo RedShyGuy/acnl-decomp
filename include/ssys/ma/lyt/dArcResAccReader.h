@@ -18,7 +18,8 @@ namespace lyt {
 class ArcResAccReader : public ::ssys::ma::lyt::ArcResAcc
 {
 public:
-    ArcResAccReader() : m_pArc(NULL) {} // 0x00120D68 | libgarden [tier A]
+    // (defined in the .cpp: the original calls it everywhere)
+    ArcResAccReader(); // 0x00120D68 | libgarden [tier A]
     virtual ~ArcResAccReader(); // 0x005689D8 slot 0x00 | libgarden
 
     // async; true when the archive is there (on the device heap; defaults 0x80 and 512 KB)

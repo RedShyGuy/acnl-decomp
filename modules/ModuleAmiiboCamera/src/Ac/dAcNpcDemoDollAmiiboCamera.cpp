@@ -32,7 +32,7 @@ oml::framework::Result AcNpcDemoDollAmiiboCamera::Draw()
 }
 
 // ModuleAmiiboCamera.cro +0x012624 slot 0x3C
-bool AcNpcDemoDollAmiiboCamera::Unk0()
+u32 AcNpcDemoDollAmiiboCamera::GetTypeMask()
 {
 }
 

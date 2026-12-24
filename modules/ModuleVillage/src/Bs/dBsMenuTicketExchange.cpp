@@ -33,7 +33,7 @@ oml::framework::Result BsMenuTicketExchange::Draw()
 }
 
 // ModuleVillage.cro +0x01BBC4 slot 0x3C
-bool BsMenuTicketExchange::Unk0()
+u32 BsMenuTicketExchange::GetTypeMask()
 {
 }
 

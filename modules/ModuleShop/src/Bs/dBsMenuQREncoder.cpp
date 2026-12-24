@@ -33,7 +33,7 @@ oml::framework::Result BsMenuQREncoder::Draw()
 }
 
 // ModuleShop.cro +0x0230A0 slot 0x3C
-bool BsMenuQREncoder::Unk0()
+u32 BsMenuQREncoder::GetTypeMask()
 {
 }
 

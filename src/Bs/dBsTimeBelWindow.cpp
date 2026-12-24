@@ -1,4 +1,5 @@
 #include "Bs/dBsTimeBelWindow.h"
+#include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 #include "Npc/dNpcTalkRecept.h"
 #include "applet/dErrEulaMgr.h"
@@ -255,7 +256,7 @@ void BsTimeBelWindow::MoneyCounter::SetKind(u8 kind)
     }
     m_Kind = kind;
     f32 frame = 0.0f;
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         m_Value = 0;
     } else {
@@ -429,17 +430,16 @@ void BsTimeBelWindow::Stop()
 // 0x00290544 (name is ours)
 void BsTimeBelWindow::StartTimer(u32 minutes)
 {
-    State& state = s_State;
-    switch (state.mode) {
+    switch (s_State.mode) {
     case MODE_NONE:
         break;
     case MODE_WEED:
-        if (state.counts[0] != 0) {
+        if (s_State.counts[0] != 0) {
             return;
         }
         break;
     case MODE_TIMER:
-        if (!state.isEnded) {
+        if (!s_State.isEnded) {
             return;
         }
         break;
@@ -456,8 +456,8 @@ void BsTimeBelWindow::StartTimer(u32 minutes)
         }
         return;
     }
-    state.nextMode = MODE_TIMER;
-    if (!state.isReceiving) {
+    s_State.nextMode = MODE_TIMER;
+    if (!s_State.isReceiving) {
         s_EndDate = *time::GetCurrentDate();
         time::AddMinutes(&s_EndDate, minutes);
     }
@@ -468,23 +468,21 @@ void BsTimeBelWindow::StartTimer(u32 minutes)
 // 0x00290690 (name is ours)
 void BsTimeBelWindow::ResetUnlessSaving()
 {
-    State& state = s_State;
-    if (state.isSaving) {
-        state.isSaving = false;
-    } else if (state.mode == MODE_WEED || state.mode == MODE_HIDE_AND_SEEK) {
-        state.nextMode = MODE_NONE;
-        state.mode = MODE_NONE;
+    if (s_State.isSaving) {
+        s_State.isSaving = false;
+    } else if (s_State.mode == MODE_WEED || s_State.mode == MODE_HIDE_AND_SEEK) {
+        s_State.nextMode = MODE_NONE;
+        s_State.mode = MODE_NONE;
     }
 }
 
 // 0x002906C4 (name is ours)
 void BsTimeBelWindow::AddCount2()
 {
-    State& state = s_State;
-    if (state.mode == MODE_TIMER && !state.isEnded) {
-        state.counts[2]++;
-        if (state.counts[2] >= 1000) {
-            state.counts[2] = 999;
+    if (s_State.mode == MODE_TIMER && !s_State.isEnded) {
+        s_State.counts[2]++;
+        if (s_State.counts[2] > 999) {
+            s_State.counts[2] = 999;
         }
     }
 }
@@ -607,10 +605,9 @@ void BsTimeBelWindow::FinishTour()
 // 0x00290BF4 (name is ours)
 void BsTimeBelWindow::UpdateClock()
 {
-    State& state = s_State;
     Packet packet;
     packet.Load(netgame::GetState(STATE_ID));
-    if (state.mode == MODE_NONE) {
+    if (s_State.mode == MODE_NONE) {
         if (stage::GetCurrent() == stage::NAME_AMIIBO_CAMERA) {
             m_Date = *time::GetRealDate();
         } else {
@@ -618,11 +615,11 @@ void BsTimeBelWindow::UpdateClock()
         }
         return;
     }
-    if (state.isEnded) {
+    if (s_State.isEnded) {
         return;
     }
-    if (state.mode == MODE_WEED) {
-        if (m_Date.hour == 1 || state.counts[0] <= 0) {
+    if (s_State.mode == MODE_WEED) {
+        if (m_Date.hour == 1 || s_State.counts[0] <= 0) {
             return;
         }
         m_Date = *time::GetCurrentDate();
@@ -630,18 +627,18 @@ void BsTimeBelWindow::UpdateClock()
         if (m_StartDate.milliSecond > m_Date.milliSecond) {
             time::AddSeconds(&m_Date, -1);
         }
-        state.seconds = m_Date.minute;
+        s_State.seconds = m_Date.minute;
         const bool isEnded = Func2FB6DC(*time::GetCurrentDate(), m_EndDate);
         if (isEnded) {
             time::SetHour(&m_Date, 1);
             time::SetMinute(&m_Date, 0);
             time::SetSecond(&m_Date, 0);
             s_EndDate = m_Date;
-            state.seconds = 60;
+            s_State.seconds = 60;
         } else if (m_Date.hour > 0) {
             time::SetMinute(&m_Date, 0);
             time::SetSecond(&m_Date, 0);
-            state.seconds = 60;
+            s_State.seconds = 60;
         }
         if (netgame::IsMultiPlayer()) {
             if (netgame::IsHost()) {
@@ -651,10 +648,10 @@ void BsTimeBelWindow::UpdateClock()
                     SvPlayer* player = SvGetCurrentPlayer();
                     if (m_Date.hour != 0) {
                         player->specialMail.unk_0x3C = 60;
-                        state.seconds = 60;
+                        s_State.seconds = 60;
                     } else {
                         player->specialMail.unk_0x3C = m_Date.minute;
-                        state.seconds = m_Date.minute;
+                        s_State.seconds = m_Date.minute;
                     }
                     SetColonVisible(true);
                 }
@@ -663,7 +660,7 @@ void BsTimeBelWindow::UpdateClock()
                 time::SetMinute(&m_Date, 0);
                 time::SetSecond(&m_Date, 0);
                 s_EndDate = m_Date;
-                state.seconds = 60;
+                s_State.seconds = 60;
                 SetColonVisible(true);
             }
         } else if (isEnded) {
@@ -671,10 +668,10 @@ void BsTimeBelWindow::UpdateClock()
             SvPlayer* player = SvGetCurrentPlayer();
             if (m_Date.hour != 0) {
                 player->specialMail.unk_0x3C = 60;
-                state.seconds = 60;
+                s_State.seconds = 60;
             } else {
                 player->specialMail.unk_0x3C = m_Date.minute;
-                state.seconds = m_Date.minute;
+                s_State.seconds = m_Date.minute;
             }
         }
     } else {
@@ -684,49 +681,49 @@ void BsTimeBelWindow::UpdateClock()
         if (now->milliSecond > m_Date.milliSecond) {
             time::AddSeconds(&m_Date, -1);
         }
-        state.isEnded = Func2FB6DC(*now, m_EndDate);
-        if (state.isEnded) {
+        s_State.isEnded = Func2FB6DC(*now, m_EndDate);
+        if (s_State.isEnded) {
             time::SetMinute(&m_Date, 0);
             time::SetSecond(&m_Date, 0);
         }
-        const BsTelop::TelopName telop = state.mode == MODE_HIDE_AND_SEEK ? BsTelop::TELOP_HIDE_AND_SEEK_TIME_UP
+        const BsTelop::TelopName telop = s_State.mode == MODE_HIDE_AND_SEEK ? BsTelop::TELOP_HIDE_AND_SEEK_TIME_UP
                                                                           : BsTelop::TELOP_TIMER_TIME_UP;
         bool isTelop = false;
         if (netgame::IsMultiPlayer()) {
             if (netgame::IsHost()) {
-                if (state.isEnded && packet.GetMode() != Packet::PACKET_MODE_ENDED) {
+                if (s_State.isEnded && packet.GetMode() != Packet::PACKET_MODE_ENDED) {
                     packet.SetMode(Packet::PACKET_MODE_ENDED);
                     netgame::UpdateState(STATE_ID, &packet, true);
                     isTelop = true;
                 }
             } else if (packet.GetMode() != Packet::PACKET_MODE_ENDED) {
-                if (state.isEnded) {
-                    state.isEnded = false;
+                if (s_State.isEnded) {
+                    s_State.isEnded = false;
                 }
             } else {
-                if (!state.isEnded) {
+                if (!s_State.isEnded) {
                     time::SetMinute(&m_Date, 0);
                     time::SetSecond(&m_Date, 0);
-                    state.isEnded = true;
+                    s_State.isEnded = true;
                 }
                 isTelop = true;
             }
-        } else if (state.isEnded) {
+        } else if (s_State.isEnded) {
             isTelop = true;
         }
-        if (isTelop && state.mode != MODE_TOUR) {
-            if (state.mode == MODE_HIDE_AND_SEEK) {
+        if (isTelop && s_State.mode != MODE_TOUR) {
+            if (s_State.mode == MODE_HIDE_AND_SEEK) {
                 audio::bgm::GetStageOpusMgr()->ResetHide();
             }
             BsTelop::ShowTelop(telop);
         }
-        state.seconds = m_Date.minute * 60 + m_Date.second;
+        s_State.seconds = m_Date.minute * 60 + m_Date.second;
     }
-    if (!state.isEnded || state.mode == MODE_TOUR) {
+    if (!s_State.isEnded || s_State.mode == MODE_TOUR) {
         return;
     }
     SoundMgr::PlaySound(SE_SYS_TIMER_TIMEUP);
-    if (state.mode != MODE_TIMER) {
+    if (s_State.mode != MODE_TIMER) {
         return;
     }
     ShowTimerResult();
@@ -735,21 +732,19 @@ void BsTimeBelWindow::UpdateClock()
 // 0x002912B8 (name is ours)
 bool BsTimeBelWindow::ShowMoney(u8 kind)
 {
-    State& state = s_State;
-    if (state.isMoneyShown) {
+    if (s_State.isMoneyShown) {
         return false;
     }
-    state.isMoneyShown = true;
-    state.moneyKind = kind;
+    s_State.isMoneyShown = true;
+    s_State.moneyKind = kind;
     return true;
 }
 
 // 0x002912E4 (name is ours)
 void BsTimeBelWindow::UpdateCounters()
 {
-    State& state = s_State;
-    const bool isWait = state.isShown && state::Mode<BsTimeBelWindow>::GetState() == &BsTimeBelWindow::State_Wait;
-    if (state.mode == MODE_TOUR) {
+    const bool isWait = s_State.isShown && state::Mode<BsTimeBelWindow>::GetState() == &BsTimeBelWindow::State_Wait;
+    if (s_State.mode == MODE_TOUR) {
         s32 score = TourResult::s_pInstance->GetMyScore();
         if (score > m_Max) {
             score = m_Max;
@@ -782,7 +777,7 @@ void BsTimeBelWindow::UpdateCounters()
                     // (the original resets the frame of the hide-and-seek marks here)
                     m_HideMarks[i].m_Frame = 0;
                 }
-                const bool isShown = state.isShown;
+                const bool isShown = s_State.isShown;
                 Mark& mark = m_Marks[i];
                 if (!mark.m_IsActive) {
                     if (mark.m_Frame >= 8) {
@@ -815,7 +810,7 @@ void BsTimeBelWindow::UpdateCounters()
                 if (!isWait) {
                     m_HideMarks[i].m_Frame = 0;
                 }
-                const bool isShown = state.isShown;
+                const bool isShown = s_State.isShown;
                 Mark& mark = m_HideMarks[i];
                 if (!mark.m_IsActive) {
                     if (mark.m_Frame >= 8) {
@@ -856,7 +851,7 @@ void BsTimeBelWindow::UpdateCounters()
             const s32 target = total - (score - number.m_SavedScore);
             number.m_Target = target;
             if (target != number.m_Value) {
-                if (!state.isShown) {
+                if (!s_State.isShown) {
                     number.m_Value = target;
                 } else if (number.m_IsTour) {
                     s32 step = static_cast<u32>(target - number.m_Value) / 15;
@@ -876,17 +871,17 @@ void BsTimeBelWindow::UpdateCounters()
         m_TimerLayout.m_IsAnimationChanged = true;
         return;
     }
-    if (state.mode == MODE_NONE || state.mode == MODE_HIDE_AND_SEEK) {
+    if (s_State.mode == MODE_NONE || s_State.mode == MODE_HIDE_AND_SEEK) {
         return;
     }
     Packet packet;
     packet.Load(netgame::GetState(STATE_ID));
-    if (state.mode == MODE_WEED && state.counts[0] > 0 && !state.isEnded) {
+    if (s_State.mode == MODE_WEED && s_State.counts[0] > 0 && !s_State.isEnded) {
         if (netgame::IsMultiPlayer()) {
             if (netgame::IsHost()) {
                 if (!IsSaveIoOnWholeFile() && ++m_SyncCounter > 10) {
-                    state.counts[0] = Func114B08();
-                    if (state.mode != MODE_WEED || state.counts[0] == 0) {
+                    s_State.counts[0] = Func114B08();
+                    if (s_State.mode != MODE_WEED || s_State.counts[0] == 0) {
                         s_EndDate = m_Date;
                         BsTelop::ShowTelop(BsTelop::TELOP_WEEDING_STOP);
                         SoundMgr::PlaySound(SE_SYS_TIMER_TIMEUP);
@@ -894,15 +889,15 @@ void BsTimeBelWindow::UpdateCounters()
                         SvPlayer* player = SvGetCurrentPlayer();
                         if (m_Date.hour != 0) {
                             player->specialMail.unk_0x3C = 60;
-                            state.seconds = 60;
+                            s_State.seconds = 60;
                         } else {
                             player->specialMail.unk_0x3C = m_Date.minute;
-                            state.seconds = m_Date.minute;
+                            s_State.seconds = m_Date.minute;
                         }
                     }
-                    if (packet.GetCount(0) != state.counts[0]) {
-                        packet.SetCount(state.mode == MODE_WEED ? state.counts[0] : 0);
-                        if (state.mode != MODE_WEED || state.counts[0] == 0) {
+                    if (packet.GetCount(0) != s_State.counts[0]) {
+                        packet.SetCount(s_State.mode == MODE_WEED ? s_State.counts[0] : 0);
+                        if (s_State.mode != MODE_WEED || s_State.counts[0] == 0) {
                             time::SvTimeSet(reinterpret_cast<SvTime*>(packet.m_Time), m_Date);
                         }
                         netgame::UpdateState(STATE_ID, &packet, true);
@@ -910,8 +905,8 @@ void BsTimeBelWindow::UpdateCounters()
                     m_SyncCounter = 0;
                 }
             } else {
-                state.counts[0] = packet.GetCount(0);
-                if (state.mode != MODE_WEED || state.counts[0] == 0) {
+                s_State.counts[0] = packet.GetCount(0);
+                if (s_State.mode != MODE_WEED || s_State.counts[0] == 0) {
                     BsTelop::ShowTelop(BsTelop::TELOP_WEEDING_STOP);
                     SoundMgr::PlaySound(SE_SYS_TIMER_TIMEUP);
                     SetColonVisible(true);
@@ -920,8 +915,8 @@ void BsTimeBelWindow::UpdateCounters()
                 }
             }
         } else if (!IsSaveIoOnWholeFile() && ++m_SyncCounter > 10) {
-            state.counts[0] = Func114B08();
-            if (state.mode != MODE_WEED || state.counts[0] == 0) {
+            s_State.counts[0] = Func114B08();
+            if (s_State.mode != MODE_WEED || s_State.counts[0] == 0) {
                 s_EndDate = m_Date;
                 BsTelop::ShowTelop(BsTelop::TELOP_WEEDING_STOP);
                 SoundMgr::PlaySound(SE_SYS_TIMER_TIMEUP);
@@ -929,14 +924,14 @@ void BsTimeBelWindow::UpdateCounters()
                 SvPlayer* player = SvGetCurrentPlayer();
                 if (m_Date.hour != 0) {
                     player->specialMail.unk_0x3C = 60;
-                    state.seconds = 60;
+                    s_State.seconds = 60;
                 } else {
                     player->specialMail.unk_0x3C = m_Date.minute;
-                    state.seconds = m_Date.minute;
+                    s_State.seconds = m_Date.minute;
                 }
             }
         }
-    } else if (state.mode != MODE_WEED && state.isEnded) {
+    } else if (s_State.mode != MODE_WEED && s_State.isEnded) {
         return;
     }
     if (!isWait) {
@@ -945,25 +940,25 @@ void BsTimeBelWindow::UpdateCounters()
         m_NumberB.m_Frame = 0;
     }
     if (m_pCountA != NULL) {
-        if (m_NumberA.m_Target != state.counts[0] && m_NumberA.m_FrameMax <= m_NumberA.m_Frame) {
-            m_NumberA.m_Target = state.counts[0];
-            m_NumberA.m_Step = state.counts[0] - m_NumberA.m_Value;
+        if (m_NumberA.m_Target != s_State.counts[0] && m_NumberA.m_FrameMax <= m_NumberA.m_Frame) {
+            m_NumberA.m_Target = s_State.counts[0];
+            m_NumberA.m_Step = s_State.counts[0] - m_NumberA.m_Value;
         }
         m_NumberA.Update();
         m_TimerLayout.m_IsAnimationChanged = true;
     }
     if (m_pCountB != NULL) {
-        if (m_NumberB.m_Target != state.counts[1] && m_NumberB.m_FrameMax <= m_NumberB.m_Frame) {
-            m_NumberB.m_Target = state.counts[1];
-            m_NumberB.m_Step = state.counts[1] - m_NumberB.m_Value;
+        if (m_NumberB.m_Target != s_State.counts[1] && m_NumberB.m_FrameMax <= m_NumberB.m_Frame) {
+            m_NumberB.m_Target = s_State.counts[1];
+            m_NumberB.m_Step = s_State.counts[1] - m_NumberB.m_Value;
         }
         m_NumberB.Update();
         m_TimerLayout.m_IsAnimationChanged = true;
     }
     if (m_pCountC != NULL) {
-        if (m_NumberC.m_Target != state.counts[2] && m_NumberC.m_FrameMax <= m_NumberC.m_Frame) {
-            m_NumberC.m_Target = state.counts[2];
-            m_NumberC.m_Step = state.counts[2] - m_NumberC.m_Value;
+        if (m_NumberC.m_Target != s_State.counts[2] && m_NumberC.m_FrameMax <= m_NumberC.m_Frame) {
+            m_NumberC.m_Target = s_State.counts[2];
+            m_NumberC.m_Step = s_State.counts[2] - m_NumberC.m_Value;
         }
         m_NumberC.Update();
         m_TimerLayout.m_IsAnimationChanged = true;
@@ -973,11 +968,10 @@ void BsTimeBelWindow::UpdateCounters()
 // 0x00291B6C (name is ours)
 void BsTimeBelWindow::AddCount0()
 {
-    State& state = s_State;
-    if (state.mode == MODE_TIMER && !state.isEnded) {
-        state.counts[0]++;
-        if (state.counts[0] >= 1000) {
-            state.counts[0] = 999;
+    if (s_State.mode == MODE_TIMER && !s_State.isEnded) {
+        s_State.counts[0]++;
+        if (s_State.counts[0] > 999) {
+            s_State.counts[0] = 999;
         }
     }
 }
@@ -991,23 +985,22 @@ s32 BsTimeBelWindow::GetWeedMinutes()
 // 0x00291BC4 (name is ours)
 void BsTimeBelWindow::State_Wait()
 {
-    State& state = s_State;
     if (!Func566AD0()) {
         return;
     }
     if (stage::GetCurrent() == stage::NAME_AMIIBO_CAMERA) {
-        state.isShown = true;
+        s_State.isShown = true;
         return;
     }
-    if (state.mode != MODE_NONE) {
-        if (state.isEnded && state.mode != MODE_TOUR) {
+    if (s_State.mode != MODE_NONE) {
+        if (s_State.isEnded && s_State.mode != MODE_TOUR) {
             if (++m_WaitCounter > 150) {
-                state.nextMode = MODE_NONE;
+                s_State.nextMode = MODE_NONE;
                 return;
             }
         }
-        if (state.isShown) {
-            if (demo::CheckOrder(demo::REVOKED_PLAYER_CONTROL, false) && state.mode != MODE_TOUR) {
+        if (s_State.isShown) {
+            if (demo::CheckOrder(demo::REVOKED_PLAYER_CONTROL, false) && s_State.mode != MODE_TOUR) {
                 Change(&BsTimeBelWindow::State_TimerOut);
                 return;
             }
@@ -1042,18 +1035,18 @@ void BsTimeBelWindow::State_Wait()
     if (stage::GetCurrent() == stage::NAME_TOUR_DESK || stage::GetCurrent() == stage::NAME_LOBBY_ISLAND ||
         demo::CheckOrder(demo::REVOKED_PLAYER_CONTROL, false) || netgame::GetNetgameType() == netgame::TYPE_DREAM ||
         !PlayerIsFishing()) {
-        if (state.isShown) {
+        if (s_State.isShown) {
             Change(&BsTimeBelWindow::State_ClockOut);
         }
         return;
     }
     if (m_WaitCounter > 45) {
-        if (!state.isShown) {
+        if (!s_State.isShown) {
             Change(&BsTimeBelWindow::State_ClockIn);
         }
         return;
     }
-    if (BsMenuMgr::s_pInstance->IsHold(input) && state.isShown) {
+    if (BsMenuMgr::s_pInstance->IsHold(input) && s_State.isShown) {
         Change(&BsTimeBelWindow::State_ClockOut);
     }
 }
@@ -1128,7 +1121,6 @@ void BsTimeBelWindow::DrawHour12()
 // 0x002920C4 (name is ours)
 void BsTimeBelWindow::UpdateNet()
 {
-    State& state = s_State;
     Packet packet;
     packet.Load(netgame::GetState(STATE_ID));
     if (netgame::IsHost()) {
@@ -1142,7 +1134,7 @@ void BsTimeBelWindow::UpdateNet()
             }
             packet.ClearRequest();
         } else {
-            switch (state.mode) {
+            switch (s_State.mode) {
             case MODE_NONE:
                 if (packet.GetCommand() == Packet::COMMAND_NONE && packet.GetMode() == Packet::PACKET_MODE_NONE) {
                     return;
@@ -1150,7 +1142,7 @@ void BsTimeBelWindow::UpdateNet()
                 packet.Clear();
                 break;
             case MODE_TIMER:
-                if (state.isEnded) {
+                if (s_State.isEnded) {
                     return;
                 }
                 if (packet.GetCommand() == Packet::COMMAND_TIMER && packet.GetMode() == Packet::PACKET_MODE_STARTED) {
@@ -1163,7 +1155,7 @@ void BsTimeBelWindow::UpdateNet()
                 packet.SetCommand(Packet::COMMAND_TIMER);
                 break;
             case MODE_WEED:
-                if (state.isEnded && state.counts[0] <= 0) {
+                if (s_State.isEnded && s_State.counts[0] <= 0) {
                     return;
                 }
                 if (packet.GetCommand() == Packet::COMMAND_WEED && packet.GetMode() == Packet::PACKET_MODE_STARTED) {
@@ -1171,7 +1163,7 @@ void BsTimeBelWindow::UpdateNet()
                 }
                 packet.ClearPlayers();
                 time::SvTimeSet(reinterpret_cast<SvTime*>(packet.m_Time), m_EndDate);
-                packet.SetCount(state.mode == MODE_WEED ? state.counts[0] : 0);
+                packet.SetCount(s_State.mode == MODE_WEED ? s_State.counts[0] : 0);
                 packet.SetMode(Packet::PACKET_MODE_STARTED);
                 packet.SetCommand(Packet::COMMAND_WEED);
                 break;
@@ -1182,10 +1174,10 @@ void BsTimeBelWindow::UpdateNet()
         netgame::UpdateState(STATE_ID, &packet, true);
         return;
     }
-    state.isReceiving = true;
+    s_State.isReceiving = true;
     const u32 command = packet.GetCommand();
     const u32 mode = packet.GetMode();
-    switch (state.mode) {
+    switch (s_State.mode) {
     case MODE_NONE:
         if (command == Packet::COMMAND_NONE || packet.GetMode() != Packet::PACKET_MODE_STARTED) {
             break;
@@ -1197,9 +1189,9 @@ void BsTimeBelWindow::UpdateNet()
             }
         } else if (command == Packet::COMMAND_WEED) {
             StartWeeding();
-            state.counts[0] = packet.GetCount(0);
+            s_State.counts[0] = packet.GetCount(0);
             if (packet.IsForMe()) {
-                if (state.counts[0] != 0) {
+                if (s_State.counts[0] != 0) {
                     BsTelop::ShowTelop(BsTelop::TELOP_WEEDING_START);
                 } else {
                     BsTelop::ShowTelop(BsTelop::TELOP_WEEDING_STOP);
@@ -1209,14 +1201,14 @@ void BsTimeBelWindow::UpdateNet()
         } else {
             StartTourInline(packet.GetMinutes());
         }
-        state.isCountdown = packet.IsForMe();
+        s_State.isCountdown = packet.IsForMe();
         break;
     case MODE_TIMER:
-        if (state.isEnded) {
+        if (s_State.isEnded) {
             if (command == Packet::COMMAND_TIMER && mode == Packet::PACKET_MODE_STARTED) {
                 StartTimer(packet.GetMinutes());
                 s_EndDate = time::SvTimeToParameters(reinterpret_cast<const SvTime*>(packet.m_Time));
-                state.isCountdown = packet.IsForMe();
+                s_State.isCountdown = packet.IsForMe();
             }
             break;
         }
@@ -1238,7 +1230,7 @@ void BsTimeBelWindow::UpdateNet()
             break;
         }
         if (packet.GetFlag()) {
-            if (state.isEnded) {
+            if (s_State.isEnded) {
                 break;
             }
             EndWeeding();
@@ -1250,10 +1242,10 @@ void BsTimeBelWindow::UpdateNet()
             break;
         }
         if (mode == Packet::PACKET_MODE_STOPPED) {
-            if (state.isEnded) {
+            if (s_State.isEnded) {
                 break;
             }
-            state.counts[0] = packet.GetCount(0);
+            s_State.counts[0] = packet.GetCount(0);
             EndWeeding();
             m_Date = s_EndDate = time::SvTimeToParameters(reinterpret_cast<const SvTime*>(packet.m_Time));
             break;
@@ -1263,7 +1255,7 @@ void BsTimeBelWindow::UpdateNet()
         }
         break;
     case MODE_TOUR:
-        if (state.isEnded) {
+        if (s_State.isEnded) {
             break;
         }
         if (command != Packet::COMMAND_TOUR) {
@@ -1278,7 +1270,7 @@ void BsTimeBelWindow::UpdateNet()
         }
         break;
     }
-    state.isReceiving = false;
+    s_State.isReceiving = false;
 }
 
 // 0x002927F8 (name is ours)
@@ -1294,17 +1286,16 @@ u8 BsTimeBelWindow::GetMoneyKind()
 // 0x00292824 (name is ours)
 void BsTimeBelWindow::Setup(bool isStart)
 {
-    State& state = s_State;
     bool isSend = false;
     m_EndDate = s_EndDate;
     m_StartDate = s_StartDate;
     Packet packet;
     packet.Load(netgame::GetState(STATE_ID));
-    if (state.mode != MODE_NONE) {
+    if (s_State.mode != MODE_NONE) {
         m_pColon = m_TimerLayout.FindTextBox("T_cnm_00");
         m_pColonShadow = m_TimerLayout.FindTextBox("S_cnm_00");
-        state.isCountdown = isStart;
-        if (state.mode == MODE_TOUR) {
+        s_State.isCountdown = isStart;
+        if (s_State.mode == MODE_TOUR) {
             const u8 tourKinds[isfactory::TOUR_TYPE_NUM] = {
                 KIND_HIDE_AND_SEEK, KIND_NONE, KIND_FISH, KIND_BUG,    KIND_BALLOON, KIND_TREASURE,
                 KIND_NONE,          KIND_NONE, KIND_NONE, KIND_FOSSIL, KIND_DIVE,    KIND_NONE,
@@ -1331,10 +1322,10 @@ void BsTimeBelWindow::Setup(bool isStart)
             m_NumberA.m_Sound = tourSounds[type];
         } else {
             const u8 modeKinds[MODE_NUM] = {KIND_NUM, KIND_NONE, KIND_FISH_BUG, KIND_WEED, KIND_NUM};
-            m_Kind = modeKinds[state.mode];
+            m_Kind = modeKinds[s_State.mode];
         }
-        state.hasCounter = m_Kind != KIND_NONE;
-        state.isLimited = m_Kind == KIND_BALLOON || m_Kind == KIND_TREASURE;
+        s_State.hasCounter = m_Kind != KIND_NONE;
+        s_State.isLimited = m_Kind == KIND_BALLOON || m_Kind == KIND_TREASURE;
         const s32 digits[KIND_NUM] = {0, 2, 3, 3, 4, 3, 2, 3, 6, 0, 0};
         const s32 kindDigits = digits[m_Kind];
         m_pMinutes = m_TimerLayout.FindTextBox("T_tim_00");
@@ -1377,8 +1368,8 @@ void BsTimeBelWindow::Setup(bool isStart)
         } else if (m_Kind == KIND_TREASURE) {
             start = TourData::s_pInstance->m_TreasurePairNum;
         } else {
-            if (state.mode == MODE_WEED) {
-                start = state.counts[0];
+            if (s_State.mode == MODE_WEED) {
+                start = s_State.counts[0];
                 if (start == 0) {
                     m_Date = s_EndDate;
                     m_EndDate = m_Date;
@@ -1387,16 +1378,16 @@ void BsTimeBelWindow::Setup(bool isStart)
                         SvPlayer* player = SvGetCurrentPlayer();
                         const s32 minutes = m_Date.hour != 0 ? 60 : m_Date.minute;
                         player->specialMail.unk_0x3C = minutes;
-                        state.seconds = minutes;
+                        s_State.seconds = minutes;
                     }
                 }
-                state.isCountdown = false;
+                s_State.isCountdown = false;
             } else {
-                if (state.mode == MODE_TIMER) {
+                if (s_State.mode == MODE_TIMER) {
                     if (isStart) {
-                        state.counts[0] = 0;
-                        state.counts[1] = 0;
-                        state.counts[2] = 0;
+                        s_State.counts[0] = 0;
+                        s_State.counts[1] = 0;
+                        s_State.counts[2] = 0;
                     }
                     if ((!netgame::IsMultiPlayer() || packet.IsForMe()) && isStart) {
                         BsTelop::ShowTelop(BsTelop::TELOP_TIMER_START);
@@ -1416,7 +1407,7 @@ void BsTimeBelWindow::Setup(bool isStart)
                 m_NumberB.m_Value = 0;
             }
         }
-        const bool isTour = state.mode == MODE_TOUR && TourData::s_pInstance->m_Unknown1D == 1;
+        const bool isTour = s_State.mode == MODE_TOUR && TourData::s_pInstance->m_Unknown1D == 1;
         sead::FixedSafeString<256> name;
         const char* const* names = s_CountNames[m_Kind];
         if (names[0] == NULL) {
@@ -1443,7 +1434,7 @@ void BsTimeBelWindow::Setup(bool isStart)
         m_BlinkCounter = 60;
         SetColonVisible(true);
         m_TimerLayout.m_IsAnimationChanged = true;
-        if (isStart && state.mode != MODE_TOUR && packet.IsForMe()) {
+        if (isStart && s_State.mode != MODE_TOUR && packet.IsForMe()) {
             SoundMgr::PlaySound(SE_SYS_TIMER_START);
         }
     } else {
@@ -1457,23 +1448,23 @@ void BsTimeBelWindow::Setup(bool isStart)
         m_pColonShadow = m_ClockLayout.FindTextBox("S_coron_00");
     }
     m_WaitCounter = 0;
-    state.isEnded = false;
-    if (isStart && state.mode != MODE_NONE && netgame::IsMultiPlayer() && netgame::IsHost()) {
+    s_State.isEnded = false;
+    if (isStart && s_State.mode != MODE_NONE && netgame::IsMultiPlayer() && netgame::IsHost()) {
         packet.SetPlayers();
         packet.SetFlag(false);
         packet.ClearCounts();
-        if (state.mode == MODE_NONE || state.mode == MODE_HIDE_AND_SEEK) {
+        if (s_State.mode == MODE_NONE || s_State.mode == MODE_HIDE_AND_SEEK) {
             packet.ClearCommand();
             packet.ClearMode();
         } else {
             packet.SetMode(Packet::PACKET_MODE_STARTED);
             time::SvTimeSet(reinterpret_cast<SvTime*>(packet.m_Time), m_EndDate);
-            if (state.mode == MODE_TIMER) {
+            if (s_State.mode == MODE_TIMER) {
                 packet.SetCommand(Packet::COMMAND_TIMER);
                 packet.SetMinutes(m_StartDate.minute);
-            } else if (state.mode == MODE_WEED) {
+            } else if (s_State.mode == MODE_WEED) {
                 packet.SetCommand(Packet::COMMAND_WEED);
-                packet.SetCount(state.counts[0]);
+                packet.SetCount(s_State.counts[0]);
             } else {
                 packet.SetCommand(Packet::COMMAND_TOUR);
                 packet.SetMinutes(m_StartDate.minute);
@@ -1515,9 +1506,8 @@ void BsTimeBelWindow::HideMoneyOfTalk(NpcTalkRecept* recept)
 // 0x00293264 (name is ours)
 bool BsTimeBelWindow::HideMoney()
 {
-    State& state = s_State;
-    if (state.isMoneyShown) {
-        state.isMoneyShown = false;
+    if (s_State.isMoneyShown) {
+        s_State.isMoneyShown = false;
         return true;
     }
     return false;
@@ -1526,11 +1516,10 @@ bool BsTimeBelWindow::HideMoney()
 // 0x00293288 (name is ours)
 void BsTimeBelWindow::AddCount1()
 {
-    State& state = s_State;
-    if (state.mode == MODE_TIMER && !state.isEnded) {
-        state.counts[1]++;
-        if (state.counts[1] >= 1000) {
-            state.counts[1] = 999;
+    if (s_State.mode == MODE_TIMER && !s_State.isEnded) {
+        s_State.counts[1]++;
+        if (s_State.counts[1] > 999) {
+            s_State.counts[1] = 999;
         }
     }
 }
@@ -1538,10 +1527,9 @@ void BsTimeBelWindow::AddCount1()
 // 0x002932C4 (name is ours)
 void BsTimeBelWindow::StopLocal()
 {
-    State& state = s_State;
-    state.nextMode = MODE_NONE;
-    state.mode = MODE_NONE;
-    state.isEnded = true;
+    s_State.nextMode = MODE_NONE;
+    s_State.mode = MODE_NONE;
+    s_State.isEnded = true;
 }
 
 // 0x002932E4 (name is ours)
@@ -1558,29 +1546,27 @@ bool BsTimeBelWindow::IsWeeding()
 // 0x00293348 (name is ours)
 bool BsTimeBelWindow::ShowMoneyAtOnce(u8 kind)
 {
-    State& state = s_State;
-    if (state.isMoneyShown) {
+    if (s_State.isMoneyShown) {
         return false;
     }
-    state.isMoneyAtOnce = true;
-    state.isMoneyShown = true;
-    state.moneyKind = kind;
+    s_State.isMoneyAtOnce = true;
+    s_State.isMoneyShown = true;
+    s_State.moneyKind = kind;
     return true;
 }
 
 // 0x00293378 (name is ours)
 bool BsTimeBelWindow::ChangeMoney(u8 kind)
 {
-    State& state = s_State;
-    if (state.isMoneyShown) {
-        if (kind != state.moneyKind) {
-            state.moneyKind = kind;
+    if (s_State.isMoneyShown) {
+        if (kind != s_State.moneyKind) {
+            s_State.moneyKind = kind;
             return true;
         }
         return false;
     }
-    state.isMoneyShown = true;
-    state.moneyKind = kind;
+    s_State.isMoneyShown = true;
+    s_State.moneyKind = kind;
     return true;
 }
 
@@ -1659,21 +1645,20 @@ s32 BsTimeBelWindow::GetTourSeconds()
 // 0x002935BC (name is ours)
 void BsTimeBelWindow::EndWeeding()
 {
-    State& state = s_State;
     if (IsRemote()) {
         return;
     }
     if (netgame::IsMultiPlayer() && netgame::IsHost()) {
         SendMode(Packet::PACKET_MODE_STOPPED);
     }
-    if (state.mode == MODE_WEED && state.counts[0] > 0) {
-        state.nextMode = MODE_NONE;
+    if (s_State.mode == MODE_WEED && s_State.counts[0] > 0) {
+        s_State.nextMode = MODE_NONE;
         BsTelop::ShowTelop(BsTelop::TELOP_WEEDING_STOP_2);
         SoundMgr::PlaySound(SE_SYS_TIMER_TIMEUP);
-        state.isEnded = true;
+        s_State.isEnded = true;
         return;
     }
-    state.nextMode = MODE_NONE;
+    s_State.nextMode = MODE_NONE;
 }
 
 // 0x002936A0 (name is ours)
@@ -1733,28 +1718,27 @@ void BsTimeBelWindow::ClearPlayersOfPacket()
 // 0x00293854 (name is ours)
 void BsTimeBelWindow::StartWeeding()
 {
-    State& state = s_State;
     if (IsRemote()) {
         return;
     }
-    if (state.mode != MODE_NONE && state.mode != MODE_TIMER) {
+    if (s_State.mode != MODE_NONE && s_State.mode != MODE_TIMER) {
         return;
     }
-    state.nextMode = MODE_WEED;
-    if (state.isReceiving) {
+    s_State.nextMode = MODE_WEED;
+    if (s_State.isReceiving) {
         s_StartDate = s_EndDate;
         time::AddHours(&s_StartDate, -1);
-        state.counts[0] = 0;
-        state.counts[1] = 0;
+        s_State.counts[0] = 0;
+        s_State.counts[1] = 0;
         return;
     }
-    state.counts[0] = Func114B08();
-    state.counts[1] = 0;
+    s_State.counts[0] = Func114B08();
+    s_State.counts[1] = 0;
     const nn::fnd::DateTimeParameters* now = time::GetCurrentDate();
     s_EndDate = *now;
     s_StartDate = *now;
     time::AddHours(&s_EndDate, 1);
-    if (state.counts[0] != 0) {
+    if (s_State.counts[0] != 0) {
         BsTelop::ShowTelop(BsTelop::TELOP_WEEDING_START);
         return;
     }
@@ -1797,7 +1781,6 @@ oml::framework::Result BsTimeBelWindow::Draw()
 // 0x00293ACC slot 0x0C | slot vf_0x0C of oml::framework::Process
 oml::framework::Result BsTimeBelWindow::Initialize()
 {
-    State& state = s_State;
     if (stage::IsKind(stage::KIND_SCREEN, stage::GetCurrent()) || netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         if (stage::GetCurrent() != stage::NAME_AMIIBO_CAMERA) {
             m_IsDisabled = true;
@@ -1805,13 +1788,13 @@ oml::framework::Result BsTimeBelWindow::Initialize()
         }
     }
     m_IsDisabled = false;
-    state.isShown = false;
+    s_State.isShown = false;
     m_ResAcc.SetData(s_File.m_pData, ".");
-    if (state.mode == MODE_TOUR) {
+    if (s_State.mode == MODE_TOUR) {
         if (BsTourMgr::GetState() != BsTourMgr::STATE_PLAY ||
             ::GetTourType(TourData::s_pInstance->m_Tour) == isfactory::TOUR_TYPE_NONE) {
             StopInline();
-            state.isEnded = false;
+            s_State.isEnded = false;
         }
     }
     m_IsTour = stage::IsKind(stage::KIND_TOUR, stage::GetCurrent()) ||
@@ -1941,12 +1924,12 @@ oml::framework::Result BsTimeBelWindow::Initialize()
         timeSet->SetTranslate(position->m_Translate);
     }
     m_Money.Setup(&m_ResAcc, &m_ClockLayout);
-    if (state.mode == MODE_HIDE_AND_SEEK && !state.isEnded) {
+    if (s_State.mode == MODE_HIDE_AND_SEEK && !s_State.isEnded) {
         if (stage::GetPrevious() == stage::NAME_MINI_GAME_0 || stage::GetPrevious() == stage::NAME_MINI_GAME_1) {
             if (Func2FB6DC(*time::GetCurrentDate(), s_EndDate)) {
-                state.nextMode = MODE_NONE;
-                state.mode = MODE_NONE;
-                state.isEnded = true;
+                s_State.nextMode = MODE_NONE;
+                s_State.mode = MODE_NONE;
+                s_State.isEnded = true;
             }
         }
     }
@@ -1955,28 +1938,27 @@ oml::framework::Result BsTimeBelWindow::Initialize()
     m_ClockIn.SetFrame(0.0f);
     m_ClockLayout.ssys::ma::lyt::Layout::Animate();
     m_ClockLayout.UnbindAnimation(&m_ClockIn, m_pClockGroup, false);
-    state.isShown = false;
+    s_State.isShown = false;
     m_BlinkCounter = 0;
     UpdateClock();
     m_IsAm = true;
-    if (state.mode == MODE_NONE) {
+    if (s_State.mode == MODE_NONE) {
         DrawClock();
     } else {
         DrawTimer();
     }
     DrawDate();
     Start("BsTimeBelWindow", s_StateInfos, 5);
-    state.pWindow = this;
+    s_State.pWindow = this;
     return oml::framework::RESULT_SUCCESS;
 }
 
 // 0x002947AC (name is ours)
 void BsTimeBelWindow::PlayCountdownSound()
 {
-    State& state = s_State;
     const s32 second = m_Date.second;
     const s32 minute = m_Date.hour != 0 ? 60 : m_Date.minute;
-    if (state.mode == MODE_WEED) {
+    if (s_State.mode == MODE_WEED) {
         if (minute == 60) {
             return;
         }
@@ -1984,28 +1966,28 @@ void BsTimeBelWindow::PlayCountdownSound()
         return;
     }
     u32 sound;
-    if (state.mode != MODE_WEED) {
+    if (s_State.mode != MODE_WEED) {
         if (minute == 0) {
             if (second <= 10) {
                 SoundMgr::PlaySound(SE_SYS_TIMER_COUNT);
                 return;
             }
         } else if (minute == 1 && second == 0) {
-            if (state.mode == MODE_TOUR) {
+            if (s_State.mode == MODE_TOUR) {
                 return;
             }
-            state.isCountdown = true;
+            s_State.isCountdown = true;
             SoundMgr::PlaySound(SE_SYS_TIMER_NOTICE);
             return;
         }
-        if (state.mode == MODE_TOUR) {
+        if (s_State.mode == MODE_TOUR) {
             if (minute == 0 && second >= 24 && second <= 29) {
                 sound = s_TourCountdownSounds[second - 24];
                 goto play;
             }
             goto countdown;
         }
-        if (state.mode != MODE_WEED) {
+        if (s_State.mode != MODE_WEED) {
             goto countdown;
         }
     }
@@ -2014,12 +1996,12 @@ void BsTimeBelWindow::PlayCountdownSound()
         goto play;
     }
 countdown:
-    if (!state.isCountdown || second < 54 || second > 59) {
+    if (!s_State.isCountdown || second < 54 || second > 59) {
         return;
     }
     sound = s_CountdownSounds[second - 54];
     if (second == 54) {
-        state.isCountdown = false;
+        s_State.isCountdown = false;
     }
 play:
     if (sound != 0) {
@@ -2038,7 +2020,6 @@ void BsTimeBelWindow::CancelHideAndSeek()
 // 0x00294918 slot 0x24 | slot vf_0x24 of oml::framework::Process
 oml::framework::Result BsTimeBelWindow::Calc()
 {
-    State& state = s_State;
     if (m_IsDisabled) {
         if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
             return oml::framework::RESULT_SUCCESS;
@@ -2049,15 +2030,15 @@ oml::framework::Result BsTimeBelWindow::Calc()
         if (netgame::IsMultiPlayer() && !netgame::IsHost()) {
             return oml::framework::RESULT_SUCCESS;
         }
-        if (state.mode == MODE_NONE) {
+        if (s_State.mode == MODE_NONE) {
             return oml::framework::RESULT_SUCCESS;
         }
         if (!Func2FB6DC(*time::GetCurrentDate(), s_EndDate)) {
             return oml::framework::RESULT_SUCCESS;
         }
-        state.nextMode = MODE_NONE;
-        state.mode = MODE_NONE;
-        state.isEnded = true;
+        s_State.nextMode = MODE_NONE;
+        s_State.mode = MODE_NONE;
+        s_State.isEnded = true;
         if (netgame::IsMultiPlayer()) {
             Packet packet;
             packet.Load(netgame::GetState(STATE_ID));
@@ -2068,19 +2049,19 @@ oml::framework::Result BsTimeBelWindow::Calc()
     }
     m_ClockLayout.m_IsAnimationChanged = false;
     m_TimerLayout.m_IsAnimationChanged = false;
-    if (state.nextMode != MODE_NUM) {
-        if (state.isShown) {
+    if (s_State.nextMode != MODE_NUM) {
+        if (s_State.isShown) {
             if (state::Mode<BsTimeBelWindow>::GetState() == &BsTimeBelWindow::State_Wait) {
-                if (state.mode != MODE_NONE) {
+                if (s_State.mode != MODE_NONE) {
                     Change(&BsTimeBelWindow::State_TimerOut);
                 } else {
                     Change(&BsTimeBelWindow::State_ClockOut);
                 }
             }
         } else {
-            state.mode = state.nextMode;
+            s_State.mode = s_State.nextMode;
             Setup(true);
-            state.nextMode = MODE_NUM;
+            s_State.nextMode = MODE_NUM;
         }
     }
     if (netgame::IsMultiPlayer()) {
@@ -2088,7 +2069,7 @@ oml::framework::Result BsTimeBelWindow::Calc()
     }
     const nn::fnd::DateTimeParameters date = m_Date;
     UpdateClock();
-    if (state.mode != MODE_NONE) {
+    if (s_State.mode != MODE_NONE) {
         if (date.minute != m_Date.minute || date.second != m_Date.second) {
             DrawTimer();
             if (date.second != m_Date.second) {
@@ -2110,8 +2091,8 @@ oml::framework::Result BsTimeBelWindow::Calc()
     UpdateCounters();
     m_Money.Update();
     Call();
-    if ((!state.isEnded || m_BlinkCounter <= 12) &&
-        !(state.mode == MODE_WEED && (state.counts[0] <= 0 || m_Date.hour == 1)) && state.isShown) {
+    if ((!s_State.isEnded || m_BlinkCounter <= 12) &&
+        !(s_State.mode == MODE_WEED && (s_State.counts[0] <= 0 || m_Date.hour == 1)) && s_State.isShown) {
         if (--m_BlinkCounter <= 0) {
             m_BlinkCounter = 30;
             SetColonVisible(true);
@@ -2146,20 +2127,19 @@ bool BsTimeBelWindow::LoadArchive()
 // 0x00294DC8 slot 0x18 | slot vf_0x18 of oml::framework::Process
 oml::framework::Result BsTimeBelWindow::Finalize()
 {
-    State& state = s_State;
-    state.pWindow = NULL;
+    s_State.pWindow = NULL;
     if (m_IsDisabled) {
         return oml::framework::RESULT_SUCCESS;
     }
     m_ClockLayout.UnbindAllAnimation();
     m_TimerLayout.UnbindAllAnimation();
-    state.isMoneyAtOnce = false;
-    state.isMoneyShown = false;
-    state.isShown = false;
-    if (state.isEnded && !(state.mode == MODE_WEED && state.counts[0] != 0)) {
-        state.nextMode = MODE_NONE;
-        state.mode = MODE_NONE;
-        state.isEnded = false;
+    s_State.isMoneyAtOnce = false;
+    s_State.isMoneyShown = false;
+    s_State.isShown = false;
+    if (s_State.isEnded && !(s_State.mode == MODE_WEED && s_State.counts[0] != 0)) {
+        s_State.nextMode = MODE_NONE;
+        s_State.mode = MODE_NONE;
+        s_State.isEnded = false;
     }
     m_ResAcc.Clear();
     return oml::framework::RESULT_SUCCESS;
@@ -2168,8 +2148,7 @@ oml::framework::Result BsTimeBelWindow::Finalize()
 // 0x00294E4C (name is ours)
 void BsTimeBelWindow::StopTimer()
 {
-    State& state = s_State;
-    if (state.mode != MODE_TIMER || state.isEnded) {
+    if (s_State.mode != MODE_TIMER || s_State.isEnded) {
         return;
     }
     if (IsRemote()) {
@@ -2181,7 +2160,7 @@ void BsTimeBelWindow::StopTimer()
         netgame::UpdateState(STATE_ID, &packet, true);
         return;
     }
-    state.isEnded = true;
+    s_State.isEnded = true;
     BsTelop::ShowTelop(BsTelop::TELOP_TIMER_STOP);
     SoundMgr::PlaySound(SE_SYS_TIMER_STOP);
     if (netgame::IsMultiPlayer() && netgame::IsHost()) {
@@ -2328,7 +2307,6 @@ void BsTimeBelWindow::MoneyProc::Trans_Out()
 // 0x00295570 (name is ours)
 void BsTimeBelWindow::MoneyProc::Update()
 {
-    State& state = s_State;
     const bool isWait = GetState() == &MoneyProc::State_Wait;
     for (u32 i = 0; i < 5; i++) {
         if (BsMenuMgr::IsMenuOpen(s_MenuKinds[i])) {
@@ -2338,11 +2316,11 @@ void BsTimeBelWindow::MoneyProc::Update()
             goto update;
         }
     }
-    if (state.isMoneyAtOnce) {
-        state.isMoneyAtOnce = false;
+    if (s_State.isMoneyAtOnce) {
+        s_State.isMoneyAtOnce = false;
         m_IsShown = true;
         SetFlagVisible(m_pPane, true);
-        m_Counter.SetKind(state.moneyKind);
+        m_Counter.SetKind(s_State.moneyKind);
         MoneyCounter& counter = m_Counter;
         counter.m_pLayout->BindAnimation(&counter.m_AnimIn, counter.m_pGroup, false);
         counter.m_AnimIn.SetLastFrame();
@@ -2350,13 +2328,13 @@ void BsTimeBelWindow::MoneyProc::Update()
         counter.m_pLayout->UnbindAnimation(&counter.m_AnimIn, counter.m_pGroup, false);
         m_pLayout->m_IsAnimationChanged = true;
     } else if (g3d::IsRendering() != true || BsMenuMgr::IsMenuOpen(BsMenuMgr::MENU_CATALOG)) {
-        if (m_IsShown == state.isMoneyShown) {
-            if (m_IsShown && isWait && state.moneyKind != m_Counter.m_Kind) {
+        if (m_IsShown == s_State.isMoneyShown) {
+            if (m_IsShown && isWait && s_State.moneyKind != m_Counter.m_Kind) {
                 Change(&MoneyProc::State_Out);
             }
         } else if (isWait) {
             if (!m_IsShown) {
-                m_Counter.SetKind(state.moneyKind);
+                m_Counter.SetKind(s_State.moneyKind);
             }
             if (m_IsShown) {
                 Change(&MoneyProc::State_Out);
@@ -2369,7 +2347,7 @@ void BsTimeBelWindow::MoneyProc::Update()
     }
 update:
     if (GetState() == &MoneyProc::State_Wait) {
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL) {
             m_Counter.m_Target = GetMoneyOfKind(player, m_Counter.m_Kind, m_Counter.m_Target);
             if (m_Counter.m_Value != m_Counter.m_Target) {

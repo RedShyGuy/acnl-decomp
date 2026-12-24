@@ -2,12 +2,25 @@
 #include "script/dIMailRecept.h"
 
 #include <new>
+#include "script/dMailMgr_SingletonDisposer_.h"
 
 namespace script {
 // 0x0095EEE4
 MailMgr* MailMgr::s_pInstance = NULL;
 // 0x0095EEE8
 MailMgr::SingletonDisposer_* MailMgr::s_pSingletonDisposer = NULL;
+
+// 0x005F5758 slot 0x00 (name after sead)
+// 0x005F56F0 (deleting dtor)
+script::MailMgr::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this != MailMgr::s_pSingletonDisposer) {
+        return;
+    }
+    MailMgr::s_pSingletonDisposer = NULL;
+    MailMgr::s_pInstance->~MailMgr();
+    MailMgr::s_pInstance = NULL;
+}
 
 // 0x005F57B8 (name is ours)
 void MailMgr::End()

@@ -1,4 +1,5 @@
 #include "Ac/dAcNpcSp.h"
+#include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 #include "Ac/dAcPlayer.h"
 #include "Bs/dBsNpcMgr.h"
@@ -226,7 +227,7 @@ bool AcNpcSp::TurnToReturnAngle()
 // 0x00605AF4 (name is ours)
 void AcNpcSp::Func605AF4()
 {
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL && player->playerFlags.finishedFirstDay) {
         m_IsGst = true;
     }

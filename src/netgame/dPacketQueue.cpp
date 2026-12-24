@@ -5,6 +5,7 @@
 #include "sead/seadHeap.h"
 #include "stage/stage_Api.h"
 #include <string.h>
+#include "Other/dFrameCounter.h"
 
 namespace netgame {
 namespace {
@@ -153,10 +154,10 @@ s8 netgame::PacketQueue::GetSystemPacketKind(u32 kind)
 }
 
 // 0x00628BFC (name is ours)
-void netgame::PacketQueue::DispatchSystemPacket(u32 sender, const void* data, u32 size, u32 kind)
+void netgame::PacketQueue::DispatchSystemPacket(PlayerNo sender, const void* data, u32 size, u32 kind)
 {
     if (kind < SYSTEM_PACKET_NUM && s_SystemPacketHandlers[kind] != NULL) {
-        s_SystemPacketHandlers[kind](sender, data, size, kind);
+        s_SystemPacketHandlers[kind](sender, data, size);
     }
 }
 
@@ -184,7 +185,7 @@ void netgame::PacketQueue::DispatchPackets(const void* data, u32 size)
             return;
         }
         if (header.id < PACKET_NUM && s_PacketHandlers[header.id] != NULL) {
-            s_PacketHandlers[header.id](header.sender, it, packetSize, header.target, header.stage);
+            s_PacketHandlers[header.id](static_cast<PlayerNo>(header.sender), it, packetSize, header.target, header.stage);
             it += packetSize;
             position += packetSize;
         }
@@ -347,7 +348,7 @@ void netgame::PacketQueue::Process()
                     }
                     data += sizeof(PacketHeader);
                     if (header.id < PACKET_NUM && s_PacketHandlers[header.id] != NULL) {
-                        s_PacketHandlers[header.id](header.sender, data, size, header.target, header.stage);
+                        s_PacketHandlers[header.id](static_cast<PlayerNo>(header.sender), data, size, header.target, header.stage);
                         data += size;
                         offset += size;
                     }

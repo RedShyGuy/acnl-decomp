@@ -2305,7 +2305,7 @@ CameraGame::CameraGame()
         if (stage::IsKind(stage::KIND_PLAYER_HOUSE, stage::GetCurrent())) {
             m_FloorY = Func6FB64C();
         } else {
-            const nn::math::VEC3* position = PlayerGetMapPosition(4, true);
+            const nn::math::VEC3* position = PlayerGetMapPosition(netgame::PLAYER_NO_MY_NO, true);
             if (position != NULL) {
                 m_FloorY = position->y;
             }

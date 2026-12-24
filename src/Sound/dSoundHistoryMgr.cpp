@@ -45,6 +45,16 @@ void SoundHistoryMgr::Add(u32 soundId, u8 frames)
     m_Entries[oldest].frames = frames;
 }
 
+// 0x002A3910
+// 0x002A38CC (deleting dtor)
+SoundHistoryMgr::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this == s_pSingletonDisposer) {
+        s_pSingletonDisposer = NULL;
+        s_pInstance = NULL;
+    }
+}
+
 // 0x002A3944
 void SoundHistoryMgr::Add(u32 soundId, u8 frames, f32 value)
 {

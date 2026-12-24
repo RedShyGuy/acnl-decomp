@@ -61,7 +61,7 @@ nn::nex::DataStorePostHttpEventListener::~DataStorePostHttpEventListener()
 // 0x003C1D00 slot 0x08 | fefates:bytes-fuzzy
 void nn::nex::DataStorePostHttpEventListener::PrepareRequest(nn::nex::HttpConnection* pConnection)
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         return;
     }
     pConnection->m_ThreadPriority = m_ThreadPriority;
@@ -103,7 +103,7 @@ void nn::nex::DataStorePostHttpEventListener::PrepareRequest(nn::nex::HttpConnec
 // 0x003C20F8 slot 0x0C | fefates:bytes
 unsigned int nn::nex::DataStorePostHttpEventListener::PostChunkedBuffer(nn::nex::HttpConnection* pConnection, unsigned char* pBuffer, unsigned int size, bool* pIsLast)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext == NULL) {
         return 0;
     }

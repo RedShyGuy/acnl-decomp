@@ -703,8 +703,8 @@ void SvNpc::Func5B8CE4(s32 value)
 // 0x0030C798 (name is ours)
 void Func30C798(u8* counter, SvNpc* npc, SvPlayer* player)
 {
-    SvPlayer* target = player != NULL ? player : g_pSvCurrentPlayer;
-    SvPlayer* other = player != NULL ? player : g_pSvCurrentPlayer;
+    SvPlayer* target = player != NULL ? player : PlayerGetOwnSvPlayer();
+    SvPlayer* other = player != NULL ? player : PlayerGetOwnSvPlayer();
     s32 delta = 0;
     *counter = 0;
     if (npc->npc.Func302050() && other != NULL &&

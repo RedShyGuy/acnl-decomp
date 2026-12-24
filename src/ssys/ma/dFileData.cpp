@@ -41,6 +41,17 @@ bool ssys::ma::FileData::Load(const sead::SafeStringBase<char>& path, sead::Heap
     return Load(path.getCString(), heap, alignment);
 }
 
+// 0x0012D3A0
+ssys::ma::FileData::FileData() : m_pHeap(NULL), m_pData(NULL), m_Size(0), m_IsLoaded(false)
+{
+}
+
+// 0x0013C988
+ssys::ma::FileData::~FileData()
+{
+    // empty (in the original too)
+}
+
 // 0x0056AF74 (name is ours)
 void ssys::ma::FileData::Clear()
 {

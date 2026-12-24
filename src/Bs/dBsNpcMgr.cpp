@@ -1,4 +1,5 @@
 #include "Bs/dBsNpcMgr.h"
+#include "Player/dPlayerWork.h"
 #include "Other/dAddressBook.h"
 #include "Player/dPlayerApi.h"
 #include "Npc/dNpcFeeling.h"
@@ -1383,7 +1384,7 @@ void BsNpcMgr::Func69993C()
 // 0x0069995C
 bool BsNpcMgr::CreateWalkingVillagers()
 {
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL && player->playerFlags.unk_0x2B_7) {
         return true;
     }
@@ -1487,7 +1488,7 @@ bool BsNpcMgr::CreateWalkingVillagers()
             const s32 day = date->month * 100 + date->day;
             const s32 clock = date->hour * 100 + date->minute;
             const bool isCountdown = day == 1231 ? clock >= 2350 : (day == 101 && clock < 200);
-            SvPlayer* current = g_pSvCurrentPlayer;
+            SvPlayer* current = PlayerGetOwnSvPlayer();
             if (isCountdown && current != NULL && current->playerFlags.finishedFirstDay) {
                 s32 blockX;
                 s32 blockZ;
@@ -2340,7 +2341,7 @@ void BsNpcMgr::CreatePrologueNpcs()
 // 0x0069BEC8
 void BsNpcMgr::CreateResetsan()
 {
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return;
     }
@@ -2403,7 +2404,7 @@ bool BsNpcMgr::CreateRequestedNpc()
             }
         }
     }
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return false;
     }
@@ -3769,7 +3770,7 @@ void BsNpcMgr::Func6A0C98(BitSet32* set)
     BitSet32 states;
     states.Init(24, false);
     Func30A270(&states, 2);
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL || !(reinterpret_cast<const u8*>(player)[0x5701] & 2)) {
         Func51DD94(&states);
     }
@@ -3897,7 +3898,7 @@ void BsNpcMgr::Func6A10D8(BitSet32* set)
     switch (stage::GetCurrent()) {
     case stage::NAME_DOWNTOWN: {
         state = 7;
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player == NULL || !(reinterpret_cast<const u8*>(player)[0x5701] & 2)) {
             return;
         }
@@ -4091,7 +4092,7 @@ void BsNpcMgr::Func6A19A4(BitSet32* set)
     if (!Func51D0CC()) {
         return;
     }
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL || !(reinterpret_cast<const u8*>(player)[0x5701] & 2)) {
         return;
     }
@@ -4200,7 +4201,7 @@ void BsNpcMgr::Func6A1F94(BitSet32* set)
     BitSet32 states;
     states.Init(24, false);
     Func30A270(&states, 2);
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL || !(reinterpret_cast<const u8*>(player)[0x5701] & 2)) {
         Func51DD94(&states);
     }
@@ -4406,7 +4407,7 @@ bool BsNpcMgr::CreateCafeGuest()
     if (netgame::IsMultiPlayer()) {
         return true;
     }
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL && !(reinterpret_cast<const u8*>(player)[0x5701] & 2)) {
         return true;
     }

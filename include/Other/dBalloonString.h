@@ -31,8 +31,8 @@ public:
 
     // (true; adds the string to the renderer when it is shown)
     bool Func21348C(); // 0x0021348C
-    // (inline; a copy for ToolBank) destroys the string in place (the memory is freed by the caller)
-    void Destroy() { this->~BalloonString(); } // 0x0021350C
+    // destroys the string in place (the memory is freed by the caller; ToolBank calls it)
+    void Destroy(); // 0x0021350C
     // the string is released in direction (60 frames)
     void Release(math::Angle16 direction); // 0x00213790
 

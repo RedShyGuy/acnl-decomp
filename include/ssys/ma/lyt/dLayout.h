@@ -65,7 +65,8 @@ public:
     // the projection matrix of the layout rectangle
     void UpdateProj(); // 0x00569288 slot 0x18 (name after libgarden)
 
-    void UnbindAllAnimation() { m_Layout.nw::lyt::Layout::UnbindAllAnimation(); } // 0x00133A70 | libgarden [tier A]
+    // (defined in the .cpp: the original calls it everywhere)
+    void UnbindAllAnimation(); // 0x00133A70 | libgarden [tier A]
     nw::lyt::Group* FindGroup(const char* name) // 0x004B5648 | libgarden [tier A]
     {
         return m_Layout.GetGroupContainer()->FindGroupByName(name);

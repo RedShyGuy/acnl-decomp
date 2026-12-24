@@ -27,7 +27,7 @@ oml::framework::Result AcNpcSpPlSelect::Calc()
 }
 
 // ModulePlSelect.cro +0x0049E8 slot 0x3C
-bool AcNpcSpPlSelect::Unk0()
+u32 AcNpcSpPlSelect::GetTypeMask()
 {
 }
 

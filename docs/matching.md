@@ -11,7 +11,11 @@ rule is a hint where to look, it never justifies writing code that is wrong or u
     C++: --cpp --no_exceptions --rtti     C: --c99     *Thumb.cpp: --thumb
 
 A file with ARM and Thumb functions (like the original dSvShopZakka.cpp) switches with `#pragma thumb` and
-`#pragma arm`; only files that are Thumb code from the start to the end are `*Thumb.cpp`.
+`#pragma arm`; only files that are Thumb code from the start to the end are `*Thumb.cpp` (data alone does not
+make a file ARM: a file with Thumb functions and a table is `*Thumb.cpp`). An inline function of a header that uses a
+builtin of the compiler (`memcpy`, as `SvFgName::GetWord`) is inlined only into functions of the instruction set the
+header was read in, which is the state at the top of the file; the other state calls an out-of-line copy (simple
+inline functions are inlined into both).
 
 `--no_allow_fpreg_for_nonfpdata`: the SDK modules of nn never move integers through VFP registers, pia
 and nex do. CMakeLists.txt sets it for `lib/nn/src` except `nn/math`, `nn/nex` and `nn/pia`. Other
@@ -24,9 +28,53 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
   original header and out of line in ours.
 - The `.data`/`.bss` globals of one source file are addressed over one base literal, the start of that
   file's section. Two functions that use the same base with different offsets come from the same file.
+- Functions of several of our files that use the same base: if their code interleaves in the original (the
+  functions of one file lie between those of the other), the original had one source file, so the files are
+  merged in address order (sead's `SingletonDisposer_` belongs in the file of its singleton, a nested class like
+  `LoadSplitMgr::Thread` in the file of its owner, the free functions of `lyt_Api` in `dLayoutMgr.cpp`). If their
+  code lies apart, the original compiled them together with `--multifile`: they are a group in
+  `cmake/multifile_groups.txt` (LoadSplitMgr and LoadSplit share the block 0x976C50). CMake compiles a group
+  from its last file with the others in front of it; ARMCC names the group's one static initializer after the
+  first file, so a group can hold at most one file with an initializer of the original. In a group ARMCC
+  inlines across the files, in either order. Open: the original's `LoadSplitMgr::Initialize` 0x567AA4 calls
+  `LoadSplit::SetDefaultChunkSize` 0x56B570 although both address the block 0x976C50; ARMCC inlines the setter in
+  the group in either order and also when the files are one, so the original must have prevented it in another way.
+  `--no_autoinline` reproduces that call, but for the whole tree it costs about 2000 matches (2026-12-23: nn, nw
+  and sead lose most); the files that win with it (netgame `dStateFunctions.cpp` +52, `dBsHandItem.cpp` +14,
+  `dSoundMgrApi.cpp` +12) are more likely files whose helpers were in another file of the original (measured
+  again 2026-12-24 after the reorganisation: 563 gained, 2792 lost; no library, directory or address range
+  gains as a whole). Likewise
+  dAcPlayer.cpp and dAcPlayerAction.cpp share one block of data in the original (0x94EEC4..0x94EFA4, their
+  variables alternate), but compiled together they lose 14 matches: the original calls `GetPlayerActionInfo`
+  0x64FE68 from the other file instead of inlining it.
+- More calls the original makes and we inline, still open (2026-12-23; scratchpad tool inlined2.py lists them per
+  object): nex's `MemoryManager::Allocate` 0x361FA0 is called 376 times from the core blob although it uses the
+  blob's data base 0x96C910; with `-O2` or `-Ospace` ARMCC keeps 266-297 of these calls, but nex compiled that way
+  loses 400-650 matches, so nex stays `-O3 -Otime`. In dSvCensus.cpp the original calls all 167 `Add...Total`
+  functions (the per-player functions end with `b Add...Total`); ARMCC inlines them in one file in any order and
+  also when their address is taken, so they were compiled apart from their callers. Their clamp is also not yet
+  matched: the original computes the sum's low word into a new register (`adds r1, r0, r5; asr r3, r0, #31; adc r0,
+  r3, r5, asr #31`) and loads the maximum twice (`ldr r3, =max` for the test, `ldrlt r1, =max` for the result); the
+  second load needs the maximum as a literal or template constant (an inline function's parameter is kept in a
+  register), the register order was not found yet.
+- Open (2026-12-24): before a call with two constant arguments ARMCC sets r1 first (`mov r1, #0; mov r0, #4; bl`),
+  in our build nearly always (584 of 610 calls). The original has 119 calls that set r0 first, 96 of them calls of
+  `PlayerGetActor(PLAYER_NO_MAX, false)` 0x5C3EA0 in dPlayerApi (none of those callers matches; 24 other callers of
+  the same function set r1 first). Not the cause: default arguments, an inline wrapper, the types of the parameters
+  (enum, u8, u32), a static member, the line layout, `--debug`, the order of the declarations, the stack arguments
+  of the following call.
+- In a `--multifile` compilation ARMCC compares the tokens of every template body across the files (error #1176
+  "had a different meaning"). `offsetof` of ARMCC's C headers names the namespace `std::` or `::std::` depending
+  on the header read last, so a layout check in a template body differs between files: templates keep their
+  checks at their explicit instantiation (`BlockingQueueBase<CriticalSection>::CheckLayout`).
 - `bl X; pop {..., pc}` instead of the tail call `b X`: X is an inline function (header) or a template
   that was emitted in this file but not inlined. `b X` is an ordinary function.
 - Functions that the original always calls belong in the .cpp, not inline in the header.
+- A large inline helper shared by two thin wrappers is kept out of line, and ARMCC inlines the wrappers
+  instead (their callers then call the helper). If the original's wrappers contain the whole body, the original
+  had no shared helper: write the body in each function (`BsHandItem::Item::MoveNpc`/`MoveNpc2`,
+  `CalcNpcTarget`/`CalcNpc2Target`, +14 in dBsHandItem.cpp). The same goes for the reloads: the copied body
+  of `CalcNpcTarget` loads `m_Npc` again for the hand, like `CalcNpc2Target`.
 - ARMCC does not inline a function whose body comes after the call in the file. A template member that the
   original calls out of line from a file can be declared in the class and defined in that file behind its
   callers, next to its explicit instantiation (`nn::Result::ConstRange<...>::Includes` in nfp/CTR/CTR_Api.cpp).
@@ -104,7 +152,9 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
    `L"Ra"`/`L"Rp"`/`L"Pl"` with 6, `L"sid"`/`L"PID"` with 8 lie in three different places).
 2. In a class: variables with an explicit initializer (also `= 0`, `= false`, `= NULL`), then statics with
    an initializer, then the uninitialised, constructed or dynamically initialised ones and guards.
-3. By scope: global scope, static class members in the order of the class definition, nested
+3. By scope: global scope, static class members in the order of their declarations in the class definitions
+   (classes in the order in which the translation unit declares them; the order of the definitions in the .cpp
+   does not matter, so a wrong order inside a class is fixed by reordering the declarations), nested
    namespaces and classes before the variables of the enclosing namespace, namespace variables in the
    order of their definition, the unnamed namespace last.
 4. An unreferenced external variable gets a section of its own. A gap in the middle of the original
@@ -134,6 +184,12 @@ section after the gap has a different offset.
 - `nop` in a destructor chain or a function: the call of an empty function that is defined out of line
   in a .cpp (armlink removed the call).
 - A missing empty base destructor: `virtual ~X() {}` inline in the header.
+- A class whose empty destructor the original calls (a `nop` behind the construction of a local, a
+  temporary built on the stack before an assignment, the destructor as argument of `__aeabi_vec_ctor` /
+  `__aeabi_vec_dtor`) has a user destructor defined in its .cpp: `SvFgName::~SvFgName` 0x2F776C (+63).
+  It also makes ARMCC build `x = T()` as a real temporary (`SvFgName(ID)` on the stack, `operator=`,
+  destructor); a trivial destructor lets ARMCC assign the fields of `T()` directly. Open: the exchange
+  bank of the player heads resets its `PlayerHeadBankKeyword` field by field in the original (7 functions).
 - Any statement in a destructor body keeps the vptr store, even one that compiles to nothing
   (`(void)0`, a call of an empty inline function); an empty body or a lone `;` drops it. The original
   had debug code there whose release form is `(void)0`; we write `NEX_DEBUG_ONLY();` (`nex_Debug.h`,
@@ -169,10 +225,66 @@ section after the gap has a different offset.
 
 ## Expressions
 
+- A member of a global struct read as `g_X.a.b` folds the whole offset into the literal (`ldr r0, =g_X+0x...`).
+  Where the original loads the address of the sub-object and keeps the offset in the load (`ldr r0, =&g_X.a;
+  ldr r0, [r0, #off]`), the source reads it over a local pointer to the sub-object (also inside an inline
+  function). Example: `PlayerGetOwnSvPlayer()` in Player/dPlayerWork.h (310 sites over `&g_PlayerWork.own`, 14
+  direct reads in dSvApi.cpp/dPlayerApi.cpp).
+
+- An `Angle16` argument copied over the stack (`strh rX, [sp, #n]` ... `ldr r1, [sp, #n]`) is an `Angle16`
+  object such as `actor->m_Rotation.y`; `math::Angle16::Make(static_cast<u16>(value))` gives `uxth r1, r0`.
 - `ldrb; ands r0, r0, #1; movne r0, #1` for a returned bit is `if (flags & 1) { return true; } return false;`
   (`return flags & 1;` gives `and r0, r0, #1`).
 - `mov r1, #a; movne r1, #b` is a default with an `if` (`u16 bits = A; if (x) { bits = B; }`);
   `x ? B : A` gives `moveq; movne`.
+- Loop and compare signs: `blt/ble/bgt` compare signed, `bcc/bls/bhi` unsigned. An enum without negative values
+  is unsigned in ARMCC, so `for (s32 i = 0; i < SOME_NUM; ...)` against an enumerator compares unsigned; the
+  original's `blt` needs a signed bound (an `s32` constant or `sead::CheckedArray::size()`, SoundMgr::Pause).
+- Float compares after `vcmpe`: `bls` and `ble` differ only for unordered values, so the operator does not
+  decide which one ARMCC picks; the shape of the `if` does. `if (a && !(h > l)) return; Block();` gives `bls`,
+  `if (!a || h > l) Block();` gives `ble` (AStarForeachPreSisyoCB, FollowerAStarForeachCB).
+- With an early return, the conditional instructions of the `if` body come first: `if (x) { return &a; } return NULL;`
+  gives `addne; moveq`, `if (!x) { return NULL; } return &a;` gives `moveq; addne` (BsFtrMgr::GetTvReceptorLoader,
+  GetPlayerActionInfo, AcFtr::Timer::Tick).
+- A clamp `x++; if (x > 999) { x = 999; }` gives `ldrge; str` (the store unconditional); `if (x >= 1000) { x = 999; }`
+  gives `ldrge; strge` (BsTimeBelWindow::AddCount0..2).
+- A range check with a table: `if (i >= 6) { return 0; } return table[i];` gives `ldrcc; movcs; addcc; ldrhcc`,
+  `return i < 6 ? table[i] : 0;` puts the `movcs` last (the gene getters of dFlowerGenes, SvShopZakka::GetNumItems).
+- A constant loaded unconditionally but stored conditionally (`mov r2, #0; strbcc r2, [r0, r1]`) went through a
+  parameter of an inlined function: `Mgr8::Clear(no)` is `SetData(no, 0)`; writing the `if` again gives `movcc`.
+- `movcs r0, #0; and r0, r0, #255` (the truncation after the select) is `if (x >= K) { x = 0; } return x;` with
+  a local of the loaded type; a second `return 0` gives `andcc` (AcFtr::GetRoomParam0).
+- Stores through a local reference (`State& s = s_State; s.a = ...`) are scheduled differently from stores to the
+  global itself (BsTimeBelWindow::StopLocal).
+- An argument loaded from memory is set before an object pointer that comes from an inline member getter
+  (`Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_Id)`: `ldr r1` first), but after a direct field
+  access (`->m_pCallContextRegister`: `ldr r0` first).
+- A hand-written inline `operator=` that only calls the base (`base_type::operator=(other); return *this;`) makes
+  ARMCC set r0 before r1 for the base call; the implicit one sets r1 first like the original (nex `qVector`:
+  the DDL `operator=` match without the hand-written one; `qList` shows no difference and keeps its own).
+- An empty enumeration as a parameter type makes ARMCC assume a small range and drop masks of high bits
+  (`name & ~0x8000` in `SvFgName(SvFgName::ID)`); the original's `bic` shows that its enumeration covers them.
+- A small member function that the original calls instead of inlining, and whose only copy lies in its own class's
+  code region (between the functions of its .cpp), was a normal function of that .cpp, not an inline function of
+  the header: define it there (`BsMenuMgr::Get` 0x6D29B4, `LoadSplit::IsSucceeded` 0x56B7E4).
+  Copies in the collection areas (0x72xxxx–0x78xxxx, 0x13xxxx) say nothing about the file. Open:
+  `script::ChoiceStandard::Stop` 0x5E5458 is called by the menus' `Build…Choices` but inlined by
+  `TalkSystem::StopChoice` 0x6044E8 (moving it into the .cpp loses StopChoice); maybe the script files were one
+  `--multifile` group, or armlink folded two functions with the same body.
+- Open: in many `Player*` functions of dPlayerApi the original sets r0 (`mov r0, #4`) before r1 (`mov r1, #0`) for
+  `PlayerGetActor(PLAYER_NO_MAX, false)`; a direct call always sets r1 first, whatever the parameter types or
+  optimisation options. r0 comes first when the player number is the parameter of an inlined function with its own
+  body (`static inline void F(PlayerNo p) { AcPlayer* a = PlayerGetActor(p, false); if (a == NULL) return; ... }`
+  called as `F(4)`, or `inline bool Get(PlayerNo p, AcPlayer*& out)`), not with a one-line helper
+  (`inline AcPlayer* G(PlayerNo p) { return PlayerGetActor(p, false); }`) and not through a default argument.
+- Open: in all 79 `ChoiceSeq` tag handlers `m_Frame.InsertWord(GetInsert()->GetX(), tag)` the original sets
+  `add r0, r4, #100` (the frame) before `mov r2, r5` (the tag); ARMCC sets r2 first for every form tried (member or
+  base class frame, getter, reference or pointer parameters, locals, inline helper, member function pointer).
+- An `and rX, rY, #255` that the original lacks shows that a parameter is byte-sized: the caller has extended a
+  `u8` or a byte-ranged enum argument, so the callee need not mask it (`static_cast<PlayerNo>(u32)` masks). The packet
+  handlers take `(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage)`, the system packet handlers
+  `(PlayerNo sender, const void* data, u32 size)` (the original's `DispatchSystemPacket` jumps with `bx r3`, so there
+  is no fourth argument), the `PlayerStartTransaction*` wrappers a `u8` kind.
 - `ldrb; cmp r0, #1` for a `bool` member is `m_IsJoined == true` (pia `Mesh`).
 - `ldrh a; ldrh b; ldr base; add a, b; add base` is `base + (a + b)` (pia `LocalMessage::SetData`).
 - Member function pointers: copied through a parameter of an inline function (`SetStep(&X::F, "X::F")`)

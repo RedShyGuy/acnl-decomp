@@ -64,8 +64,8 @@ bool HasFutureLetter(); // 0x001BB504
 // the letter is copied into a free place of the letter pool (false: the pool is full)
 bool AddLetterToPool(const SvMail* letter); // 0x001BB528
 // PACKET_TOWN_MAIL (the host): a letter of a guest for the pool; the answer is a State
-void OnTownMailEntry(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x001BB568
-void OnTownMail(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x001BB56C
+void OnTownMailEntry(netgame::PlayerNo sender, const void* data, u32 size, u32 target, u8 stage); // 0x001BB568
+void OnTownMail(netgame::PlayerNo sender, const void* data, u32 size, u32 target, u8 stage); // 0x001BB56C
 // the letter pool is full (always false for a guest)
 bool IsLetterPoolFull(); // 0x001BB620
 // FLAG_DELIVERABLE
@@ -80,7 +80,7 @@ bool HasUndeliverableLetter(); // 0x001BB790
 // one step of the sending of a guest (true: done)
 bool UpdateTownMailSend(); // 0x001BB7A8
 // PACKET_TOWN_MAIL_RESULT (a guest): the answer of the host becomes the state
-void OnTownMailResult(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x001BB8A4
+void OnTownMailResult(netgame::PlayerNo sender, const void* data, u32 size, u32 target, u8 stage); // 0x001BB8A4
 // the date the letter to the future self arrives (the time becomes 6:00)
 void SetFutureLetterDate(const nn::fnd::DateTimeParameters* date); // 0x001BB8C0
 const nn::fnd::DateTimeParameters* GetFutureLetterDate(); // 0x001BB904

@@ -14,7 +14,7 @@ public:
     virtual oml::framework::Result Finalize(); // ModuleMuseum.cro +0x0029A8 slot 0x18
     virtual oml::framework::Result Calc(); // ModuleMuseum.cro +0x0023D4 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleMuseum.cro +0x0023CC slot 0x30
-    virtual bool Unk0(); // ModuleMuseum.cro +0x0027B0 slot 0x3C
+    u32 GetTypeMask(); // ModuleMuseum.cro +0x0027B0 slot 0x3C
     virtual bool StartInitialize(); // ModuleMuseum.cro +0x0023AC slot 0x40
     virtual oml::framework::Result UpdateInitialize(); // ModuleMuseum.cro +0x002394 slot 0x44
     virtual bool EndInitialize(); // ModuleMuseum.cro +0x001F08 slot 0x48

@@ -1,4 +1,5 @@
 #include "Other/dRandomPlacer.h"
+#include "Player/dPlayerWork.h"
 
 #include "Bs/dBsGrowUp.h"
 #include "fgobj/fgobj_Extern.h"
@@ -90,7 +91,7 @@ u8 GetTownStateOrDefault()
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return 10;
     }
-    return g_PlayerWork.own.pPlayer != NULL ? g_Unk954F88 : 11;
+    return PlayerGetOwnSvPlayer() != NULL ? g_Unk954F88 : 11;
 }
 
 namespace {

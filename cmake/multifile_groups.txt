@@ -1,0 +1,9 @@
+# Source files the original compiled together in one ARMCC call with --multifile.
+#
+# One group per line: repository-relative paths in the order of the command line (the first file is the primary
+# one; ARMCC names the group's one static initializer after it). The group becomes one object, built from its last
+# file with the others passed in front of it. docs/matching.md lists the evidence a group needs: functions of several
+# files that address one block of data through a shared base literal, and at most one static initializer.
+
+# ssys: LoadSplit's statics lie in LoadSplitMgr's block 0x976C50 (one static initializer, 0x790BF4)
+src/ssys/ma/dLoadSplitMgr.cpp src/ssys/ma/dLoadSplit.cpp

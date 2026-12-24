@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMyDesignKeep.h"
+#include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 
 #include "Bs/dBsMenuBg.h"
@@ -43,7 +44,7 @@ const s32 ICON_TEXTURE_SIZE = 32;
 // the designs of the current player
 inline SvPlayerDesigns* GetDesigns()
 {
-    return &g_PlayerWork.own.pPlayer->designs;
+    return &PlayerGetOwnSvPlayer()->designs;
 }
 
 // (inline) design is put at a node index: a stored slot or a design of the player
@@ -482,7 +483,7 @@ oml::framework::Result BsMenuMyDesignKeep::Initialize()
     // the creators of the stored designs get the current town
     svholder::MyDesign* storage = SvGetMyDesign();
     storage->Func76FF2C();
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     SvPersonalId id;
     Func30F66C(player, &id);
     for (u32 holder = 0; holder < svholder::MyDesign::HOLDER_NUM; holder++) {
@@ -639,7 +640,7 @@ SvMyDesign* BsMenuMyDesignKeep::GetDesign(s32 index)
         return m_Stock.GetDesign(index);
     }
     if (IsPlayerIndex(index)) {
-        SvPlayerDesigns* designs = &g_PlayerWork.own.pPlayer->designs;
+        SvPlayerDesigns* designs = &PlayerGetOwnSvPlayer()->designs;
         return designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(index)));
     }
     // 0x00993724 (guard 0x00951000)

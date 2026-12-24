@@ -20,7 +20,7 @@ nn::nex::qResult nn::nex::JobWaitForNotification::Initialize(unsigned int callCo
     ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     m_CallContextId = callContextId;
     m_Timeout = timeout;
-    ProtocolCallContext* pContext = static_cast<ProtocolCallContext*>(Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId));
+    ProtocolCallContext* pContext = static_cast<ProtocolCallContext*>(Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId));
     Credentials* pCredentials = pContext->m_pCredentials;
     m_pManager = new NotificationEventManager(NULL);
     m_pManager->m_Unknown0x80 = true;
@@ -46,7 +46,7 @@ nn::nex::qResult nn::nex::JobWaitForNotification::Initialize(unsigned int callCo
 // 0x0039D0FC (name is ours)
 void nn::nex::JobWaitForNotification::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         if (result) {
             if (m_pOutEvent != NULL) {
@@ -63,7 +63,7 @@ void nn::nex::JobWaitForNotification::CompleteJob(const nn::nex::qResult& result
 // 0x0039D190 (name is ours)
 void nn::nex::JobWaitForNotification::WaitForEvent()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }

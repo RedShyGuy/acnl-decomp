@@ -95,7 +95,7 @@ void SvTownShops::Clear()
 // 0x001CDEF0 (name is ours)
 void SvUpdateShopsUnk17A50()
 {
-    if (g_pSvCurrentPlayer != NULL && g_pSvCurrentPlayer->playerFlags.finishedFirstDay) {
+    if (PlayerGetOwnSvPlayer() != NULL && PlayerGetOwnSvPlayer()->playerFlags.finishedFirstDay) {
         const nn::fnd::DateTimeParameters* date = time::GetCurrentDate();
         if (static_cast<u32>(date->hour - 7) < 15) {
             GetGardenData()->townData.shops.unk_0x17A50 = 1;
@@ -290,7 +290,7 @@ enum ReTailCategory {
 // (inline) the player of this console has finished the first day (true without a player)
 inline bool HasOwnPlayerFinishedFirstDay()
 {
-    const SvPlayer* player = g_PlayerWork.own.pPlayer;
+    const SvPlayer* player = PlayerGetOwnSvPlayer();
     return player == NULL || player->playerFlags.finishedFirstDay;
 }
 } // namespace
@@ -1718,7 +1718,7 @@ s32 SvReTailShop::GetSellerVillager(u32 slot) const
 const SvPlayerId* SvReTailShop::GetSellerId(u32 slot) const
 {
     if (slot >= 8 || GetSellerKind(slot) != SELLER_PLAYER) {
-        return &g_pSvCurrentPlayer->playerInfo.playerData;
+        return &PlayerGetOwnSvPlayer()->playerInfo.playerData;
     }
     const s8 seller = static_cast<s8>(sellers[slot]);
     const u8 player = (seller >= 0 && seller < 4) ? seller : -1;

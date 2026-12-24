@@ -60,7 +60,8 @@
 #include "Sv/dSvNpcGifts2.h"
 #include <string.h>
 
-// The ARM part of the daily functions of the villagers (Sv/dSvNpcMove.h; all names are ours unless noted).
+// The daily functions of the villagers (Sv/dSvNpcMove.h; all names are ours unless noted). The file has no ARM code
+// and is compiled as Thumb.
 
 // one bit per letter of a villager (set by Func1138BC)
 // 0x00AD655C
@@ -69,11 +70,6 @@ u16 g_UnknownAD655C[10];
 // (the static initializer 0x00784E40 builds the globals of several files; TODO(merge): the method 0x00113704)
 // 0x00AD6584
 sead::Delegate1<SvNpc, script::Phrase*> g_NpcPhraseDelegate;
-
-// the Thumb part of the file
-#pragma thumb
-
-// The Thumb part of the daily functions of the villagers (Sv/dSvNpcMove.h; all names are ours unless noted).
 
 namespace {
 // (inline, like BitSet32::Add/Remove) a place of the set is set / cleared
@@ -227,5 +223,3 @@ void Func11438C(SvFgName* items, const SvFgName* item)
         break;
     }
 }
-
-#pragma arm

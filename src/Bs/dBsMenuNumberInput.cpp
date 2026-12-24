@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuNumberInput.h"
+#include "Player/dPlayerWork.h"
 
 #include "Bs/dBsHandCursor.h"
 #include "Bs/dBsMenuMgr.h"
@@ -242,7 +243,7 @@ void BsMenuNumberInput::SetupKind()
         break;
     case ComTitle::KIND_BELLS_2: {
         // at most the bells of the wallet
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         // (the argument of a removed debug output)
         const s32 limit = NextPwpAccessor::Get()->GetRemainingBells();
         const s32 wallet = player != NULL ? GetBellsInPockets(&player->inventory) : 0;

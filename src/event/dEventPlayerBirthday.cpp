@@ -1,4 +1,5 @@
 #include "event/dEventPlayerBirthday.h"
+#include "Player/dPlayerWork.h"
 #include "Sv/dSvApi.h"
 #include "event/event_Api.h"
 #include "event/event_Extern.h"
@@ -14,7 +15,7 @@ event::EventPlayerBirthday::EventPlayerBirthday()
 // 0x007545BC slot 0x00 (name is ours)
 bool event::EventPlayerBirthday::IsActive(const nn::fnd::DateTimeParameters& date) const
 {
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return false;
     }
@@ -28,7 +29,7 @@ bool event::EventPlayerBirthday::IsActive(const nn::fnd::DateTimeParameters& dat
 // 0x00754648 slot 0x04 (name is ours)
 bool event::EventPlayerBirthday::IsOnDate(s32 year, s32 month, s32 day) const
 {
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return false;
     }

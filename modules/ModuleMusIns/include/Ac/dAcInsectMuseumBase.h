@@ -68,7 +68,7 @@ class AcInsectMuseumBase : public ::AcInsectCommon
 public:
     AcInsectMuseumBase(); // ctor address unknown
     virtual ~AcInsectMuseumBase(); // ModuleMusIns.cro +0x0104D4 slot 0x00
-    virtual bool Unk0(); // ModuleMusIns.cro +0x011F30 slot 0x3C
+    u32 GetTypeMask(); // ModuleMusIns.cro +0x011F30 slot 0x3C
     virtual void SetupInsect(); // ModuleMusIns.cro +0x010170 slot 0x98
     virtual void CleanupInsect(); // ModuleMusIns.cro +0x0101CC slot 0x9C
     virtual const char* GetModelPath() const; // ModuleMusIns.cro +0x011ED8 slot 0x68

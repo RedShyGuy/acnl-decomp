@@ -81,8 +81,8 @@ public:
     FieldAttribute GetAttribute() const { return m_Attribute; } // 0x0075E644
     // the same, inline (strcbld reads the attribute directly; name is ours)
     FieldAttribute GetAttributeInline() const { return m_Attribute; }
-    // (its calls were replaced by its instruction)
-    void SetAttribute(FieldAttribute attribute) { m_Attribute = attribute; }
+    // (defined in the .cpp; armlink replaced its calls by its instruction)
+    void SetAttribute(FieldAttribute attribute); // 0x0060DBA0 (name is ours)
     u8 GetKind() const { return m_Flags & FLAG_KIND_MASK; } // 0x0075E838
     bool IsFlat() const { return (m_Flags & FLAG_FLAT) >> 6; } // 0x0075E8A4
     bool IsUnknownFlag80() const { return (m_Flags & FLAG_UNKNOWN_80) >> 7; } // 0x0075E8D4
@@ -136,7 +136,8 @@ public:
     u8 GetKind(s32 unitX, s32 unitZ) { return GetUnit(unitX, unitZ)->GetKind(); }           // 0x0075E818
     bool IsFlat(s32 unitX, s32 unitZ) { return GetUnit(unitX, unitZ)->IsFlat(); }          // 0x0075E884
     bool IsUnknownFlag80(s32 unitX, s32 unitZ) { return GetUnit(unitX, unitZ)->IsUnknownFlag80(); } // 0x0075E8B4
-    void SetAttribute(s32 unitX, s32 unitZ, FieldAttribute attribute) { GetUnit(unitX, unitZ)->SetAttribute(attribute); } // 0x0060DB7C
+    // (defined in the .cpp: the original calls it everywhere)
+    void SetAttribute(s32 unitX, s32 unitZ, FieldAttribute attribute); // 0x0060DB7C
     void SetUnit(s32 unitX, s32 unitZ, const JmpUnit& unit) { *GetUnit(unitX, unitZ) = unit; } // 0x0060DD3C
     void CopyUnit(JmpUnit* out, s32 unitX, s32 unitZ) { *out = *GetUnit(unitX, unitZ); } // 0x007677C4
     // (inline copies in the shared code; names are ours) the triangle of a side of the unit (unitX, unitZ inside the

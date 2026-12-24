@@ -1,4 +1,5 @@
 #include "Npc/dNpcNetShareInfo.h"
+#include "Player/dPlayerWork.h"
 #include "event/event_Extern.h"
 #include "Player/dPlayerApi.h"
 #include "Bs/dBsBalloonChat.h"
@@ -506,7 +507,7 @@ void BsBalloonChat::Balloon::Update()
         break;
     default:
         if (PlayerIsShown(m_Speaker & 0xFF)) {
-            speaker = PlayerGetMapPosition(m_Speaker & 0xFF, true);
+            speaker = PlayerGetMapPosition(static_cast<netgame::PlayerNo>(m_Speaker & 0xFF), true);
         } else {
             s32 player = m_Speaker;
             if (player == 0) {
@@ -933,10 +934,10 @@ void BsBalloonChat::UpdateItem()
 {
     if (g_BalloonItemFromPocket) {
         // the first item of the pockets
-        if (g_PlayerWork.own.pPlayer == NULL) {
+        if (PlayerGetOwnSvPlayer() == NULL) {
             return;
         }
-        const SvFgName item(*g_PlayerWork.own.pPlayer->inventory.GetItem(0, NULL));
+        const SvFgName item(*PlayerGetOwnSvPlayer()->inventory.GetItem(0, NULL));
         if (m_ItemFunc != NULL) {
             if (g_BalloonItem.IsEmpty() || m_Balloons[0].m_IsActive ||
                 demo::CheckOrder(demo::REVOKED_PLAYER_CONTROL, false)) {
@@ -1385,7 +1386,7 @@ void BsBalloonChat::OffSign::Update()
     if (!(m_Flags & FLAG_OFF) || IsHidden() || !PlayerIsShown(m_Player)) {
         return;
     }
-    const nn::math::VEC3* player = PlayerGetMapPosition(m_Player, true);
+    const nn::math::VEC3* player = PlayerGetMapPosition(static_cast<netgame::PlayerNo>(m_Player), true);
     m_Flags |= FLAG_IN_VIEW;
     // (the result is not used)
     netgame::GetMyPlayerNo();

@@ -10,6 +10,6 @@
 class AcFtrInstrument : public ::AcFtr
 {
 public:
-    AcFtrInstrument(); // ctor address unknown
     virtual ~AcFtrInstrument(); // ModuleFtr.cro +0x00E664 slot 0x00
 };
+ASSERT_SIZE(AcFtrInstrument, 0x838);

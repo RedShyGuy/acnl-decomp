@@ -23,6 +23,7 @@ public:
         }
         return mBuffer[0];
     }
+    s32 size() const { return N; }
 
     T mBuffer[N];
 };

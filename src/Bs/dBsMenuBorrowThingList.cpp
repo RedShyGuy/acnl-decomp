@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuBorrowThingList.h"
+#include "Player/dPlayerWork.h"
 
 #include "font/dMgr.h"
 #include "netgame/netgame_Api.h"
@@ -89,7 +90,7 @@ void BsMenuBorrowThingList::Trans_In()
     m_InAnim.ssys::ma::lyt::FrameCtrl::SetFrame(0.0f);
     SetupTexts();
     // the items in the pockets are checked
-    const SvPlayerInventory* pockets = &g_PlayerWork.own.pPlayer->inventory;
+    const SvPlayerInventory* pockets = &PlayerGetOwnSvPlayer()->inventory;
     for (s32 i = 0; i < ITEM_NUM; i++) {
         const SvFgName item = TourData::Func76FC98(&TourData::s_pInstance->m_Seed, netgame::GetMyPlayerNo(), i);
         for (u32 slot = 0; slot < POCKET_NUM; slot++) {

@@ -1,4 +1,5 @@
 #include "Player/dPlayerApi.h"
+#include "Player/dPlayerWork.h"
 #include "ftr/dFtrApi.h"
 #include "Ac/dAcPlayer.h"
 #include "Ac/dAcPlayer_ActionPosition.h"
@@ -1133,7 +1134,7 @@ bool BsMenuItem::BuildChoices(u32 slot)
                                 script::ChoiceItem::KIND_SELECT_ITEM);
             num = 1;
         } else {
-            SvPlayer* player = g_PlayerWork.own.pPlayer;
+            SvPlayer* player = PlayerGetOwnSvPlayer();
             if (player != NULL && !player->unk_0x8D84.unk_0x6C.IsEmpty() &&
                 Func2FE704(item, &player->unk_0x8D84.unk_0x6C)) {
                 choices[0].SetLabel(file, SYS_2D_UI_OPEN, 0, 0, ACTION_OPEN_GIFT, script::ChoiceItem::KIND_SELECT_ITEM);

@@ -10,6 +10,6 @@
 class AcFtrRoller : public ::AcFtr
 {
 public:
-    AcFtrRoller(); // ctor address unknown
     virtual ~AcFtrRoller(); // ModuleFtr.cro +0x0045C8 slot 0x00
 };
+ASSERT_SIZE(AcFtrRoller, 0x838);

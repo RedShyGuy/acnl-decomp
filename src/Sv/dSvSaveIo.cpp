@@ -1,4 +1,5 @@
 #include "Sv/dSvSaveIo.h"
+#include "Player/dPlayerWork.h"
 
 #include "Bs/dBsPartsSaveMgr.h"
 #include "Sv/dSvApi.h"
@@ -165,7 +166,7 @@ s32 SvSaveIo::WritePlayer()
         saveNo = netgame::GetSaveNo();
     }
     const u32 size = sizeof(SvPlayer);
-    void* data = SvPrepareSaveWrite(g_PlayerWork.own.pPlayer, size, SvGetPlayerOffset(saveNo));
+    void* data = SvPrepareSaveWrite(PlayerGetOwnSvPlayer(), size, SvGetPlayerOffset(saveNo));
     return WriteFile(g_SvGardenPlusFileName, SvGetPlayerOffset(saveNo), data, size, false);
 }
 

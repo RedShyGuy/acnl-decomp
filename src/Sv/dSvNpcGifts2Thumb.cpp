@@ -1,5 +1,6 @@
-// The data of the replies of the villagers to the letters of a player (Sv/dSvNpcGifts2.h; a file of its own, otherwise
-// GCC folds the table into AnswerPlayerLetters).
+// The Thumb helpers of the replies of the villagers to the letters of a player and their data (Sv/dSvNpcGifts2.h; all
+// names are ours). The file has no ARM code, so it is compiled as Thumb: the inline functions of the headers
+// (SvFgName::GetWord) are inlined only into code of the instruction set they were read in.
 
 #include "Sv/dSvNpcGifts2.h"
 #include "Bs/dBsNpcMgrExtern.h"
@@ -13,9 +14,6 @@ extern const s32 s_ReplyPresentChances[2][6] = {
     {60, 50, 40, 30, 30, 30},
     {30, 20, 10, 5, 5, 5},
 };
-
-// The Thumb helpers of the replies of the villagers to the letters of a player (Sv/dSvNpcGifts2.h; all names are ours).
-#pragma thumb
 
 // 0x001141A4 (name is ours)
 void ClearPlayerLetters(SvNpcPlayerLetter* letters)
@@ -47,5 +45,3 @@ SvFgName PickReplyPresent(const SvFgName* exclude)
     }
     return set.PickFgName();
 }
-
-#pragma arm

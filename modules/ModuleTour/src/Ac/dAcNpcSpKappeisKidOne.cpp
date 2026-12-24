@@ -22,7 +22,7 @@ oml::framework::Result AcNpcSpKappeisKidOne::Finalize()
 }
 
 // ModuleTour.cro +0x00D224 slot 0x3C
-bool AcNpcSpKappeisKidOne::Unk0()
+u32 AcNpcSpKappeisKidOne::GetTypeMask()
 {
 }
 

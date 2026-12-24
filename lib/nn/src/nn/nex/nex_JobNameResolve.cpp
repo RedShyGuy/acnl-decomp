@@ -41,7 +41,7 @@ void nn::nex::JobNameResolve::Resolve(int unused)
 // 0x0037117C | fefates:bytes [tier B]
 void nn::nex::JobNameResolve::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         pContext->SetStateImpl(result.m_Code >= 0 ? CallContext::STATE_SUCCESS : CallContext::STATE_FAILURE, result, true);
     }
@@ -51,7 +51,7 @@ void nn::nex::JobNameResolve::CompleteJob(const nn::nex::qResult& result)
 // 0x003711E0 (name is ours)
 void nn::nex::JobNameResolve::Start()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -85,7 +85,7 @@ void nn::nex::JobNameResolve::WaitForThread()
 void nn::nex::JobNameResolve::WaitForResolution()
 {
     ScopedCS lock(m_Lock);
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         if (m_Result.m_Code == qResult::FAILURE) {
             SetStepInline(&JobNameResolve::WaitForThread, "");
         } else {

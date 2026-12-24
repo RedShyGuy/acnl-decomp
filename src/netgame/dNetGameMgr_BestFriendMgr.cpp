@@ -1,4 +1,5 @@
 #include "netgame/dGameGlobals.h"
+#include "Player/dPlayerWork.h"
 #include "netgame/dGameFunctions.h"
 #include "netgame/dNetGameMgr.h"
 
@@ -462,7 +463,7 @@ bool netgame::NetGameMgr::BestFriendMgr::SendText(const sead::SafeStringBase<wch
     if (m_SendState != SEND_STATE_IDLE || !netgame::IsConnectedBestFriend()) {
         return false;
     }
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return false;
     }

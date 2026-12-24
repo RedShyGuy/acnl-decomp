@@ -1,4 +1,5 @@
 #include "Audio/bgm/dStageOpusPrologue2.h"
+#include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 #include "Audio/bgm/dBgmMgr.h"
 #include "Audio/bgm/dBgmRequestMgr.h"
@@ -15,7 +16,7 @@
 void audio::bgm::StageOpusPrologue2::Initialize()
 {
     m_IsArrival = PlayerGetArrivalType() == PLAYER_ARRIVAL_UNKNOWN_1;
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     m_IsNamedArrival = m_IsArrival & player->playerFlags.playerSetNameAndTownName;
     if (m_IsNamedArrival) {
         GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_21);

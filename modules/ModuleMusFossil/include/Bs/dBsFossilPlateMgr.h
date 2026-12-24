@@ -14,7 +14,7 @@ public:
     virtual oml::framework::Result Finalize(); // ModuleMusFossil.cro +0x001080 slot 0x18
     virtual oml::framework::Result Calc(); // ModuleMusFossil.cro +0x000A0C slot 0x24
     virtual oml::framework::Result Draw(); // ModuleMusFossil.cro +0x000A04 slot 0x30
-    virtual bool Unk0(); // ModuleMusFossil.cro +0x000E90 slot 0x3C
+    u32 GetTypeMask(); // ModuleMusFossil.cro +0x000E90 slot 0x3C
     virtual bool StartInitialize(); // ModuleMusFossil.cro +0x0009E4 slot 0x40
     virtual oml::framework::Result UpdateInitialize(); // ModuleMusFossil.cro +0x0009CC slot 0x44
     virtual bool EndInitialize(); // ModuleMusFossil.cro +0x0003C8 slot 0x48

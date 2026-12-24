@@ -17,7 +17,7 @@ public:
     virtual oml::framework::Result Finalize(); // ModuleOutdoor.cro +0x0832F4 slot 0x18
     virtual oml::framework::Result Calc(); // ModuleOutdoor.cro +0x05C380 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x05C34C slot 0x30
-    virtual bool Unk0(); // ModuleOutdoor.cro +0x07E670 slot 0x3C
+    u32 GetTypeMask(); // ModuleOutdoor.cro +0x07E670 slot 0x3C
     virtual bool StartInitialize(); // ModuleOutdoor.cro +0x05BEAC slot 0x78
     virtual oml::framework::Result UpdateInitialize(); // ModuleOutdoor.cro +0x05BE4C slot 0x7C
     virtual bool EndInitialize(); // ModuleOutdoor.cro +0x05BAD4 slot 0x80

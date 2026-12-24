@@ -45,7 +45,7 @@ nn::nex::qResult nn::nex::JobDataStoreUpdateObject::Initialize(unsigned int call
             m_pData = pData;
         }
     }
-    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId))->m_pCredentials);
+    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId))->m_pCredentials);
     SetStep(Step(&JobDataStoreUpdateObject::StepLogicServerPrepareUpdateObject, ""));
     bool isSuccess = true;
     return qResult(isSuccess);
@@ -54,7 +54,7 @@ nn::nex::qResult nn::nex::JobDataStoreUpdateObject::Initialize(unsigned int call
 // 0x003B3B08 | fefates:bytes [tier B]
 void nn::nex::JobDataStoreUpdateObject::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         if (result) {
             pContext->SignalSuccess(result);
@@ -70,7 +70,7 @@ void nn::nex::JobDataStoreUpdateObject::CompleteJob(const nn::nex::qResult& resu
 // 0x003B3B88 | fefates:bytes [tier B]
 void nn::nex::JobDataStoreUpdateObject::StepFileServerPostObject()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -99,7 +99,7 @@ void nn::nex::JobDataStoreUpdateObject::StepFileServerPostObject()
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
     SetToSuspended();
     ResumeOnCallCompletion(&m_ProtocolCallContext, new Step(&JobDataStoreUpdateObject::StepLogicServerCompleteUpdateObject, ""));
 }
@@ -107,7 +107,7 @@ void nn::nex::JobDataStoreUpdateObject::StepFileServerPostObject()
 // 0x003B3EA4 | fefates:bytes [tier B]
 void nn::nex::JobDataStoreUpdateObject::StepLogicServerPrepareUpdateObject()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -116,7 +116,7 @@ void nn::nex::JobDataStoreUpdateObject::StepLogicServerPrepareUpdateObject()
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
     SetToSuspended();
     ResumeOnCallCompletion(&m_ProtocolCallContext, new Step(&JobDataStoreUpdateObject::StepFileServerPostObject, ""));
 }
@@ -124,7 +124,7 @@ void nn::nex::JobDataStoreUpdateObject::StepLogicServerPrepareUpdateObject()
 // 0x003B3FB8 | fefates:bytes [tier B]
 void nn::nex::JobDataStoreUpdateObject::StepLogicServerCompleteUpdateObject()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -141,7 +141,7 @@ void nn::nex::JobDataStoreUpdateObject::StepLogicServerCompleteUpdateObject()
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
     SetToSuspended();
     ResumeOnCallCompletion(&m_ProtocolCallContext, new Step(&JobDataStoreUpdateObject::StepWaitingLogicServerCompleteUpdateObject, ""));
 }
@@ -149,7 +149,7 @@ void nn::nex::JobDataStoreUpdateObject::StepLogicServerCompleteUpdateObject()
 // 0x003B4130 | fefates:bytes [tier B]
 void nn::nex::JobDataStoreUpdateObject::StepWaitingLogicServerCompleteUpdateObject()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }

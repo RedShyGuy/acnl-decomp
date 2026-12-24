@@ -26,7 +26,7 @@
 // 0x00791AE8 (static initializer)
 
 // 0x0095059C
-BsLightMgr* BsLightMgr::s_pInstance;
+BsLightMgr* BsLightMgr::s_pInstance = NULL;
 // 0x009505A0
 BsLightMgr::LightMgrHioNode s_LightMgrHioNode;
 // 0x0098C29C

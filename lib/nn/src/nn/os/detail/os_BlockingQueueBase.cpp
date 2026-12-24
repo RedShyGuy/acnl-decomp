@@ -134,6 +134,14 @@ uptr BlockingQueueBase<LockT>::Dequeue()
 template class BlockingQueueBase<nn::os::CriticalSection>;
 ASSERT_SIZE(BlockingQueueBase<CriticalSection>, 0x34);
 
+template <>
+inline void BlockingQueueBase<CriticalSection>::CheckLayout()
+{
+    ASSERT_OFFSET(BlockingQueueBase, mLock, 0x14);
+    ASSERT_OFFSET(BlockingQueueBase, mSize, 0x20);
+    ASSERT_OFFSET(BlockingQueueBase, mNumEnqueueWaiters, 0x30);
+}
+
 } // namespace detail
 } // namespace os
 } // namespace nn

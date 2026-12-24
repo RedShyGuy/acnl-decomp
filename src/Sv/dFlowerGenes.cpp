@@ -65,49 +65,70 @@ u16 GetFlowerOfGenes(u8 fgKind, u8 genes)
 u16 GetLilyGenes(u16 name)
 {
     const u32 index = name - SvFgName::NAME_WHITE_LILIES_00BE;
-    return index < 6 ? flower::s_LilyGenes[index] : 0;
+    if (index >= 6) {
+        return 0;
+    }
+    return flower::s_LilyGenes[index];
 }
 
 // 0x001BA210 (name is ours)
 u16 GetRoseGenes(u16 name)
 {
     const u32 index = name - SvFgName::NAME_RED_ROSES_00B2;
-    return index < 8 ? flower::s_RoseGenes[index] : 0;
+    if (index >= 8) {
+        return 0;
+    }
+    return flower::s_RoseGenes[index];
 }
 
 // 0x001BA230 (name is ours)
 u16 GetPansyGenes(u16 name)
 {
     const u32 index = name - SvFgName::NAME_WHITE_PANSIES_00A6;
-    return index < 6 ? flower::s_PansyGenes[index] : 0;
+    if (index >= 6) {
+        return 0;
+    }
+    return flower::s_PansyGenes[index];
 }
 
 // 0x001BA250 (name is ours)
 u16 GetTulipGenes(u16 name)
 {
     const u32 index = name - SvFgName::NAME_RED_TULIPS_009F;
-    return index < 7 ? flower::s_TulipGenes[index] : 0;
+    if (index >= 7) {
+        return 0;
+    }
+    return flower::s_TulipGenes[index];
 }
 
 // 0x001BA270 (name is ours)
 u16 GetCosmosGenes(u16 name)
 {
     const u32 index = name - SvFgName::NAME_WHITE_COSMOS_00AC;
-    return index < 6 ? flower::s_CosmosGenes[index] : 0;
+    if (index >= 6) {
+        return 0;
+    }
+    return flower::s_CosmosGenes[index];
 }
 
 // 0x001BA290 (name is ours)
 u16 GetVioletGenes(u16 name)
 {
     const u32 index = name - SvFgName::NAME_PURPLE_VIOLETS_00C4;
-    return index < 4 ? flower::s_VioletGenes[index] : 0;
+    if (index >= 4) {
+        return 0;
+    }
+    return flower::s_VioletGenes[index];
 }
 
 // 0x001BA2B0 (name is ours)
 u16 GetCarnationGenes(u16 name)
 {
     const u32 index = name - SvFgName::NAME_RED_CARNATIONS_00BB;
-    return index < 3 ? flower::s_CarnationGenes[index] : 0;
+    if (index >= 3) {
+        return 0;
+    }
+    return flower::s_CarnationGenes[index];
 }
 
 // 0x001BA2D0 (name is ours)

@@ -22,7 +22,7 @@ oml::framework::Result AcNpcSpDream::Finalize()
 }
 
 // ModuleDream.cro +0x00A140 slot 0x3C
-bool AcNpcSpDream::Unk0()
+u32 AcNpcSpDream::GetTypeMask()
 {
 }
 

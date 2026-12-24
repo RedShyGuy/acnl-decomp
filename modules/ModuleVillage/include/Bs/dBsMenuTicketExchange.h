@@ -15,7 +15,7 @@ public:
     virtual oml::framework::Result Finalize(); // ModuleVillage.cro +0x003B0C slot 0x18
     virtual oml::framework::Result Calc(); // ModuleVillage.cro +0x0039F0 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleVillage.cro +0x003768 slot 0x30
-    virtual bool Unk0(); // ModuleVillage.cro +0x01BBC4 slot 0x3C
+    u32 GetTypeMask(); // ModuleVillage.cro +0x01BBC4 slot 0x3C
     virtual void FUN_006ab3d8(); // ModuleVillage.cro +0x019524 slot 0x40
     virtual void OnClose(); // ModuleVillage.cro +0x019530 slot 0x44
     virtual void FUN_006ab3f4(bool value); // ModuleVillage.cro +0x01953C slot 0x48

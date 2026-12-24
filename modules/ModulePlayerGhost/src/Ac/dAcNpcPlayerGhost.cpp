@@ -22,7 +22,7 @@ oml::framework::Result AcNpcPlayerGhost::Finalize()
 }
 
 // ModulePlayerGhost.cro +0x001D18 slot 0x3C
-bool AcNpcPlayerGhost::Unk0()
+u32 AcNpcPlayerGhost::GetTypeMask()
 {
 }
 

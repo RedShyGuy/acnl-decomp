@@ -1,4 +1,5 @@
 #include "Bs/dBsEventMgr.h"
+#include "Player/dPlayerWork.h"
 #include "Audio/bgm/dBgmTrackMixer.h"
 #include "Camera/camera_Api.h"
 #include "demo/demo_Api.h"
@@ -43,7 +44,7 @@ inline void StartAnnouncement(BsEventMgr* mgr)
 // the player of the game has finished the first day
 inline bool HasFinishedFirstDay()
 {
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     return player != NULL && player->playerFlags.finishedFirstDay;
 }
 

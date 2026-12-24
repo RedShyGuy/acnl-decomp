@@ -42,9 +42,7 @@
 #include "field/dBgJmpData.h"
 #include "Sv/dSvDayChange.h"
 #include "Other/dHelpers30.h"
-
-// 0x00952684
-s32 g_StageFrameCounter;
+#include "Other/dFrameCounter.h"
 
 namespace {
 // the parameters of nngxGetCmdlistParameteri that EndInitialize reads (as in gx_Cmdlist.cpp)
@@ -466,8 +464,8 @@ bool ScStage::EndInitialize()
             case 0x200B:
             case 0x200D:
             case 0x200E:
-                if (g_PlayerWork.own.pPlayer != NULL) {
-                    camp->campground.unk_0xA = !HasPlayerMetSpNpc(&npcId, g_PlayerWork.own.pPlayer);
+                if (PlayerGetOwnSvPlayer() != NULL) {
+                    camp->campground.unk_0xA = !HasPlayerMetSpNpc(&npcId, PlayerGetOwnSvPlayer());
                 }
                 break;
             default:
@@ -497,7 +495,7 @@ bool ScStage::EndInitialize()
 
     stage::GetCurrent(); // (the result is not used)
     stage::Build(this);
-    Func60D024();
+    ResetStageFrameCounter();
     demo::StartFirstOrder();
     // (the values are not used)
     GLint name;

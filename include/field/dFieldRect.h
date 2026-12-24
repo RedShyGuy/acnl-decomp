@@ -35,7 +35,8 @@ struct FieldRect {
         : min(min_.x, min_.y), max(max_.x, max_.y)
     {
     }
-    FieldRect(const FieldRect& other) : min(other.min.x, other.min.y), max(other.max.x, other.max.y) {} // 0x0052F8D0
+    // (defined in the .cpp: the original calls it everywhere)
+    FieldRect(const FieldRect& other); // 0x0052F8D0
     ~FieldRect() {} // 0x0052F92C
 
     FieldRect& operator=(const FieldRect& other) // 0x0052F930

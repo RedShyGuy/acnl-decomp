@@ -50,7 +50,8 @@ public:
                      s32 fromLabel); // 0x005DDD64
     void SetupBbs(IWord* body, const char* bodyFile, s32 labelA); // 0x005DDED0
     // the letter is written (copy in the shared area)
-    bool IsDone() const { return m_Status == STATUS_DONE; } // 0x00303C18
+    // (defined in the .cpp: the original calls it everywhere)
+    bool IsDone() const; // 0x00303C18
 
     IWord* m_pToWord;                   // 0x04 the addressee is written here
     IWord* m_pBodyWord;                 // 0x08 the text

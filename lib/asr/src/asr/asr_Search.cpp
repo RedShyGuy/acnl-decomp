@@ -323,7 +323,7 @@ void GetResults(Recognizer* rec, s16* words, s32* scores, s32* num, s32* outScor
             s32 level = rec->vad.relativeLevel * 10;
             s32 quality = rec->search.busyFrames * -100 / rec->wordNum + 350;
             s32 value = quality + level + relative + separation - 525;
-            if (value >= 32768) {
+            if (value > 32767) {
                 value = 32767;
             } else if (value <= -32768) {
                 value = -32768;

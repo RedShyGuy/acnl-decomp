@@ -37,42 +37,6 @@ inline void InitPlayerActionState(void* state)
     }
 }
 
-// (inline) a cleared record (stage: none, no owner)
-inline void InitNpcRecordState(void* state)
-{
-    NpcNetPacketMgr::Record value;
-    value.Clear();
-    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
-}
-
-// (inline) the stored balloon: it ends s_ChatFrames frames from now; the players without their bit in g_PlayerFlags get
-// a bit; the text is copied (NULL: none). A NULL value clears the time.
-inline void UpdateChatState(void* state, const void* value)
-{
-    BsBalloonChat::StoredChatState* stored = static_cast<BsBalloonChat::StoredChatState*>(state);
-    const BsBalloonChat::ChatState* chat = static_cast<const BsBalloonChat::ChatState*>(value);
-    if (chat == NULL) {
-        time::SvTimeClear(&stored->time);
-        return;
-    }
-    time::SvTimeSetNow(&stored->time);
-    time::SvTimeAdd(&stored->time, 0, 0, 0, BsBalloonChat::s_ChatFrames / 30);
-    stored->value = chat->value;
-    stored->kind = chat->kind;
-    stored->playerFlags = 0;
-    for (u32 i = 0; i < netgame::PLAYER_NO_MAX; i++) {
-        if ((netgame::g_PlayerFlags & (1 << i)) == 0) {
-            stored->playerFlags |= 1 << i;
-        }
-    }
-    script::WordPtrSv text(stored->text, sizeof(stored->text) / sizeof(stored->text[0]));
-    if (chat->text != NULL) {
-        static_cast<script::IWord&>(text).Copy(*chat->text);
-    } else {
-        static_cast<script::IWord&>(text).Clear();
-    }
-}
-
 } // namespace
 
 namespace netgame {
@@ -124,13 +88,6 @@ void InitFishState(void* state)
     *static_cast<BsFishFieldMgr::NetFishState*>(state) = value;
 }
 
-// 0x0017C74C (name is ours)
-// a cleared state
-void InitCockroachState(void* state)
-{
-    *static_cast<BsCockroachMgr::NetState*>(state) = BsCockroachMgr::NetState();
-}
-
 // 0x0012EC60 (name is ours)
 void UpdateTimeBelWindowState(void* state, const void* value)
 {
@@ -159,28 +116,115 @@ void InitCockroachState0(void* state)
     InitCockroachState(state);
 }
 
+// The stored balloon of a player: it ends s_ChatFrames frames from now; the players without their bit in
+// g_PlayerFlags get a bit; the text is copied (NULL: none). A NULL value clears the time. (The four functions have the
+// same body in the original; a shared helper would be too large for ARMCC to inline.)
 // 0x00180D0C (name is ours)
 void UpdateChatState0(void* state, const void* value)
 {
-    UpdateChatState(state, value);
+    BsBalloonChat::StoredChatState* stored = static_cast<BsBalloonChat::StoredChatState*>(state);
+    const BsBalloonChat::ChatState* chat = static_cast<const BsBalloonChat::ChatState*>(value);
+    if (chat == NULL) {
+        time::SvTimeClear(&stored->time);
+        return;
+    }
+    time::SvTimeSetNow(&stored->time);
+    time::SvTimeAdd(&stored->time, 0, 0, 0, BsBalloonChat::s_ChatFrames / 30);
+    stored->value = chat->value;
+    stored->kind = chat->kind;
+    stored->playerFlags = 0;
+    for (u32 i = 0; i < netgame::PLAYER_NO_MAX; i++) {
+        if ((netgame::g_PlayerFlags & (1 << i)) == 0) {
+            stored->playerFlags |= 1 << i;
+        }
+    }
+    script::WordPtrSv text(stored->text, sizeof(stored->text) / sizeof(stored->text[0]));
+    if (chat->text != NULL) {
+        static_cast<script::IWord&>(text).Copy(*chat->text);
+    } else {
+        static_cast<script::IWord&>(text).Clear();
+    }
 }
 
 // 0x00180DFC (name is ours)
 void UpdateChatState1(void* state, const void* value)
 {
-    UpdateChatState(state, value);
+    BsBalloonChat::StoredChatState* stored = static_cast<BsBalloonChat::StoredChatState*>(state);
+    const BsBalloonChat::ChatState* chat = static_cast<const BsBalloonChat::ChatState*>(value);
+    if (chat == NULL) {
+        time::SvTimeClear(&stored->time);
+        return;
+    }
+    time::SvTimeSetNow(&stored->time);
+    time::SvTimeAdd(&stored->time, 0, 0, 0, BsBalloonChat::s_ChatFrames / 30);
+    stored->value = chat->value;
+    stored->kind = chat->kind;
+    stored->playerFlags = 0;
+    for (u32 i = 0; i < netgame::PLAYER_NO_MAX; i++) {
+        if ((netgame::g_PlayerFlags & (1 << i)) == 0) {
+            stored->playerFlags |= 1 << i;
+        }
+    }
+    script::WordPtrSv text(stored->text, sizeof(stored->text) / sizeof(stored->text[0]));
+    if (chat->text != NULL) {
+        static_cast<script::IWord&>(text).Copy(*chat->text);
+    } else {
+        static_cast<script::IWord&>(text).Clear();
+    }
 }
 
 // 0x00180EEC (name is ours)
 void UpdateChatState2(void* state, const void* value)
 {
-    UpdateChatState(state, value);
+    BsBalloonChat::StoredChatState* stored = static_cast<BsBalloonChat::StoredChatState*>(state);
+    const BsBalloonChat::ChatState* chat = static_cast<const BsBalloonChat::ChatState*>(value);
+    if (chat == NULL) {
+        time::SvTimeClear(&stored->time);
+        return;
+    }
+    time::SvTimeSetNow(&stored->time);
+    time::SvTimeAdd(&stored->time, 0, 0, 0, BsBalloonChat::s_ChatFrames / 30);
+    stored->value = chat->value;
+    stored->kind = chat->kind;
+    stored->playerFlags = 0;
+    for (u32 i = 0; i < netgame::PLAYER_NO_MAX; i++) {
+        if ((netgame::g_PlayerFlags & (1 << i)) == 0) {
+            stored->playerFlags |= 1 << i;
+        }
+    }
+    script::WordPtrSv text(stored->text, sizeof(stored->text) / sizeof(stored->text[0]));
+    if (chat->text != NULL) {
+        static_cast<script::IWord&>(text).Copy(*chat->text);
+    } else {
+        static_cast<script::IWord&>(text).Clear();
+    }
 }
 
 // 0x00180FDC (name is ours)
 void UpdateChatState3(void* state, const void* value)
 {
-    UpdateChatState(state, value);
+    BsBalloonChat::StoredChatState* stored = static_cast<BsBalloonChat::StoredChatState*>(state);
+    const BsBalloonChat::ChatState* chat = static_cast<const BsBalloonChat::ChatState*>(value);
+    if (chat == NULL) {
+        time::SvTimeClear(&stored->time);
+        return;
+    }
+    time::SvTimeSetNow(&stored->time);
+    time::SvTimeAdd(&stored->time, 0, 0, 0, BsBalloonChat::s_ChatFrames / 30);
+    stored->value = chat->value;
+    stored->kind = chat->kind;
+    stored->playerFlags = 0;
+    for (u32 i = 0; i < netgame::PLAYER_NO_MAX; i++) {
+        if ((netgame::g_PlayerFlags & (1 << i)) == 0) {
+            stored->playerFlags |= 1 << i;
+        }
+    }
+    script::WordPtrSv text(stored->text, sizeof(stored->text) / sizeof(stored->text[0]));
+    if (chat->text != NULL) {
+        static_cast<script::IWord&>(text).Copy(*chat->text);
+    } else {
+        static_cast<script::IWord&>(text).Clear();
+    }
 }
 
 // 0x001810CC (name is ours)
@@ -528,64 +572,86 @@ void InitNpcRecordState25(void* state)
     InitNpcRecordStateFromMgr(state, 25);
 }
 
+// The records without NpcNetPacketMgr: a cleared record (stage: none, no owner). (Each function has the body in the
+// original; a shared helper would not be inlined at that many call sites.)
 // 0x001820C8 (name is ours)
 void InitNpcRecordState26(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x0018212C (name is ours)
 void InitNpcRecordState27(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182190 (name is ours)
 void InitNpcRecordState28(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x001821F4 (name is ours)
 void InitNpcRecordState29(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182258 (name is ours)
 void InitNpcRecordState30(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x001822BC (name is ours)
 void InitNpcRecordState31(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182320 (name is ours)
 void InitNpcRecordState32(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182384 (name is ours)
 void InitNpcRecordState33(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x001823E8 (name is ours)
 void InitNpcRecordState34(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x0018255C (name is ours)
 void InitNpcRecordState21(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x001825C0 (name is ours)
@@ -651,151 +717,201 @@ void InitNpcRecordState9(void* state)
 // 0x00182610 (name is ours)
 void InitNpcRecordState35(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182674 (name is ours)
 void InitNpcRecordState36(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x001826D8 (name is ours)
 void InitNpcRecordState37(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x0018273C (name is ours)
 void InitNpcRecordState38(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x001827A0 (name is ours)
 void InitNpcRecordState39(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182804 (name is ours)
 void InitNpcRecordState40(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182868 (name is ours)
 void InitNpcRecordState41(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x001828CC (name is ours)
 void InitNpcRecordState42(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182930 (name is ours)
 void InitNpcRecordState43(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182994 (name is ours)
 void InitNpcRecordState44(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x001829F8 (name is ours)
 void InitNpcRecordState45(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182A5C (name is ours)
 void InitNpcRecordState46(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182AC0 (name is ours)
 void InitNpcRecordState47(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182B24 (name is ours)
 void InitNpcRecordState48(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182B88 (name is ours)
 void InitNpcRecordState49(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182BEC (name is ours)
 void InitNpcRecordState50(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182C50 (name is ours)
 void InitNpcRecordState51(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182CB4 (name is ours)
 void InitNpcRecordState52(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182D18 (name is ours)
 void InitNpcRecordState53(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182D7C (name is ours)
 void InitNpcRecordState54(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182DE0 (name is ours)
 void InitNpcRecordState55(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182E44 (name is ours)
 void InitNpcRecordState56(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182EA8 (name is ours)
 void InitNpcRecordState57(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182F0C (name is ours)
 void InitNpcRecordState58(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182F70 (name is ours)
 void InitNpcRecordState59(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00182FD4 (name is ours)
@@ -1059,7 +1175,9 @@ void InitInsectState9(void* state)
 // 0x00183FA8 (name is ours)
 void InitNpcRecordState14(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x0018400C (name is ours)
@@ -1413,19 +1531,25 @@ void InitInsectState11(void* state)
 // 0x001843C0 (name is ours)
 void InitNpcRecordState16(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00184424 (name is ours)
 void InitNpcRecordState17(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00184488 (name is ours)
 void InitNpcRecordState15(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x001844EC (name is ours)
@@ -1671,7 +1795,9 @@ void InitCockroachState47(void* state)
 // 0x00184914 (name is ours)
 void InitNpcRecordState18(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00184978 (name is ours)
@@ -1683,13 +1809,17 @@ void UpdateNpcRecordState60(void* state, const void* value)
 // 0x00184BCC (name is ours)
 void InitNpcRecordState19(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00184C30 (name is ours)
 void InitNpcRecordState20(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00184C94 (name is ours)
@@ -1737,7 +1867,9 @@ void UpdateNpcRecordState13(void* state, const void* value)
 // 0x00185068 (name is ours)
 void InitNpcRecordState60(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x001850CC (name is ours)
@@ -1749,49 +1881,65 @@ void UpdateNpcRecordState61(void* state, const void* value)
 // 0x001852B8 (name is ours)
 void InitNpcRecordState22(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x0018531C (name is ours)
 void InitNpcRecordState23(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00185380 (name is ours)
 void InitNpcRecordState24(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x001853E4 (name is ours)
 void InitNpcRecordState10(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00185448 (name is ours)
 void InitNpcRecordState11(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x001854AC (name is ours)
 void InitNpcRecordState12(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00185510 (name is ours)
 void InitNpcRecordState13(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00185C24 (name is ours)
 void InitNpcRecordState61(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x00185C88 (name is ours)
@@ -1803,7 +1951,9 @@ void UpdateNpcRecordState62(void* state, const void* value)
 // 0x001861C4 (name is ours)
 void InitNpcRecordState62(void* state)
 {
-    InitNpcRecordState(state);
+    NpcNetPacketMgr::Record value;
+    value.Clear();
+    *static_cast<NpcNetPacketMgr::Record*>(state) = value;
 }
 
 // 0x0018655C (name is ours)

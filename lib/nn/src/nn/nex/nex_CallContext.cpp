@@ -46,7 +46,7 @@ bool nn::nex::CallContext::InitiateCall()
     if (!SetCallInProgressState()) {
         return false;
     }
-    m_Id = Core::GetInstance()->m_pCallContextRegister->Register(this);
+    m_Id = Core::GetInstance()->GetCallContextRegister()->Register(this);
     return true;
 }
 
@@ -59,7 +59,7 @@ void nn::nex::CallContext::SetStateImpl(nn::nex::CallContext::State state, nn::n
             m_Result = qResult(RESULT_FAILURE);
         }
         if (m_State == STATE_CALL_IN_PROGRESS && m_Id != 0) {
-            Core::GetInstance()->m_pCallContextRegister->Unregister(m_Id);
+            Core::GetInstance()->GetCallContextRegister()->Unregister(m_Id);
             m_Id = 0;
         }
         BeginTransition(state, result, isSignaled);
@@ -189,10 +189,10 @@ bool nn::nex::CallContext::Cancel(nn::nex::CallContext::State state)
 {
     ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     qVector<u32> ids;
-    Core::GetInstance()->m_pCallContextRegister->GetAssociatedId(m_Id, &ids);
+    Core::GetInstance()->GetCallContextRegister()->GetAssociatedId(m_Id, &ids);
     bool isCancelled = CancelImpl(state);
     for (u32* pId = ids.begin(); pId != ids.end(); pId++) {
-        CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(*pId);
+        CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(*pId);
         if (pContext != NULL) {
             pContext->Cancel(STATE_CANCELLED);
         }
@@ -223,7 +223,7 @@ nn::nex::CallContext::~CallContext()
             Cancel(STATE_CANCELLED);
         }
         if (m_Id != 0) {
-            Core::GetInstance()->m_pCallContextRegister->Unregister(m_Id);
+            Core::GetInstance()->GetCallContextRegister()->Unregister(m_Id);
             m_Id = 0;
         }
     }

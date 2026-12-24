@@ -41,7 +41,7 @@ inline void ComputeSignature(const Buffer& message, const String& key, Buffer* p
 void nn::nex::JobDataStoreHpp::StepWaitingForHttp()
 {
     int result;
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         result = RESULT_CANCELLED;
     } else {
         if (m_CallContext.m_State != CallContext::STATE_SUCCESS) {
@@ -141,7 +141,7 @@ void nn::nex::JobDataStoreHpp::PrepareRequestHeaders()
 // 0x003792DC | fefates:bytes [tier B]
 void nn::nex::JobDataStoreHpp::StepRetrieveGameAuthToken()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -150,7 +150,7 @@ void nn::nex::JobDataStoreHpp::StepRetrieveGameAuthToken()
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_CallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_CallContext.m_Id);
     SetToSuspended();
     ResumeOnCallCompletion(&m_CallContext, new Step(&JobDataStoreHpp::StepWaitingRetrieveGameAuthToken, ""));
 }
@@ -158,7 +158,7 @@ void nn::nex::JobDataStoreHpp::StepRetrieveGameAuthToken()
 // 0x00379400 | fefates:bytes [tier B]
 void nn::nex::JobDataStoreHpp::StepWaitingRetrieveGameAuthToken()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -172,7 +172,7 @@ void nn::nex::JobDataStoreHpp::StepWaitingRetrieveGameAuthToken()
 // 0x003794BC | fefates:bytes [tier B]
 void nn::nex::JobDataStoreHpp::StepHttp()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -195,7 +195,7 @@ void nn::nex::JobDataStoreHpp::StepHttp()
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_CallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_CallContext.m_Id);
     SetToSuspended();
     ResumeOnCallCompletion(&m_CallContext, new Step(&JobDataStoreHpp::StepWaitingForHttp, ""));
 }
@@ -203,7 +203,7 @@ void nn::nex::JobDataStoreHpp::StepHttp()
 // 0x003CC5B0 | fefates:bytes [tier B]
 void nn::nex::JobDataStoreHpp::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         if (result) {
             pContext->SignalSuccess(result);

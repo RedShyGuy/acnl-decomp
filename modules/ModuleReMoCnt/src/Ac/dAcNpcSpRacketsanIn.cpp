@@ -22,7 +22,7 @@ oml::framework::Result AcNpcSpRacketsanIn::Finalize()
 }
 
 // ModuleReMoCnt.cro +0x005624 slot 0x3C
-bool AcNpcSpRacketsanIn::Unk0()
+u32 AcNpcSpRacketsanIn::GetTypeMask()
 {
 }
 

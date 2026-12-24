@@ -1,6 +1,7 @@
 // Mr. Resetti (AcNpcSpResetsan): the steps of the initialization are Thumb code (at the end of the file), the
 // talk is in dAcNpcSpResetsan_TalkRecept.cpp.
 #include "Ac/dAcNpcSpResetsan.h"
+#include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 #include "Ac/dAcNpcSpResetsanExtern.h"
 #include "Ac/dAcNpcSpResetsanInline.h"
@@ -143,7 +144,7 @@ bool AcNpcSpResetsan::EndInitialize()
         m_HeadCtrl.m_Unknown8C = 1;
         m_HeadCtrl.LookAtNothing(1);
         ChangeState(STATE_WAIT);
-        if (g_pSvCurrentPlayer != NULL && !g_pSvCurrentPlayer->playerFlags.unk_0x6_0) {
+        if (PlayerGetOwnSvPlayer() != NULL && !PlayerGetOwnSvPlayer()->playerFlags.unk_0x6_0) {
             // (the player has not met him yet)
             m_Recept.m_Name = NAME_UNKNOWN;
         }

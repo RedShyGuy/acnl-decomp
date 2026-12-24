@@ -84,10 +84,19 @@ public:
         MENU_ITEM_CHANGE_THROW_2 = 76,
         MENU_ITEM_MANNEQUIN = 77,
         MENU_MY_DESIGN_SELECT_FIRST = 78, // 78..92 BsMenuMyDesignSelect
+        MENU_MY_DESIGN_SELECT_UNKNOWN_79 = 79,
+        MENU_MY_DESIGN_SELECT_UNKNOWN_80 = 80,
+        MENU_MY_DESIGN_SELECT_UNKNOWN_81 = 81,
+        MENU_MY_DESIGN_SELECT_UNKNOWN_82 = 82,
+        MENU_MY_DESIGN_SELECT_UNKNOWN_83 = 83,
         MENU_MY_DESIGN_SELECT_SPECIAL_ONLY = 85, // only special designs
         // the designs shown on the field or worn are disabled; the chosen design may come off
         MENU_MY_DESIGN_SELECT_FIELD = 86,
         MENU_MY_DESIGN_SELECT_OWN_NORMAL = 87,   // only normal designs of the player
+        MENU_MY_DESIGN_SELECT_UNKNOWN_88 = 88,
+        MENU_MY_DESIGN_SELECT_UNKNOWN_89 = 89,
+        MENU_MY_DESIGN_SELECT_UNKNOWN_90 = 90,
+        MENU_MY_DESIGN_SELECT_UNKNOWN_91 = 91,
         MENU_MY_DESIGN_KEEP = 93,
         MENU_MY_DESIGN_DREAM_PRESENT = 94,
         MENU_MAIL_SELECT = 95,
@@ -192,8 +201,8 @@ public:
     static bool CreateNextMenuProcess(Menu menu); // 0x006D31AC
     bool IsPressed(unsigned long input); // 0x006D4C24 | libgarden [tier A]
 
-    // (libgarden; the original calls the copy instead of inlining it)
-    static BsMenuMgr* Get() { return s_pInstance; } // 0x006D29B4
+    // (libgarden; defined in the .cpp: the original calls it from the other files)
+    static BsMenuMgr* Get(); // 0x006D29B4
 
     // the inline input tests of the menus (names are ours; no input while the error applet blocks it)
     bool IsTrigOrRepeat(u32 input) const
@@ -259,14 +268,14 @@ public:
     static void ResetMenus(); // 0x006D401C
 
     // the menu process with its argument (s_MenuArg)
-    static bool OpenMenu(u32 menu, u32 arg); // 0x006D2810
+    static bool OpenMenu(Menu menu, u32 arg); // 0x006D2810
     // (copies of OpenMenu)
     static bool Func6D3B20(u8 menu, u32 arg); // 0x006D3B20
-    static bool Func6D448C(u32 menu, u32 arg); // 0x006D448C
+    static bool Func6D448C(Menu menu, u32 arg); // 0x006D448C
     // the menu with s_MenuArg = -1 and s_Result reset
-    static bool OpenMenuForResult(u32 menu); // 0x006D2A08
+    static bool OpenMenuForResult(Menu menu); // 0x006D2A08
     static bool OpenNextMenu(Menu menu); // 0x006D35D8
-    static bool Func6D40AC(u32 menu); // 0x006D40AC
+    static bool Func6D40AC(Menu menu); // 0x006D40AC
     static bool Func6D3F8C(u32 menu, u32 arg, bool isNext); // 0x006D3F8C
 
     // the pocket slot the menus work on (>= 20: none) and its item

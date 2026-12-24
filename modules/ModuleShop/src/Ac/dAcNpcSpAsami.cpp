@@ -22,7 +22,7 @@ oml::framework::Result AcNpcSpAsami::Finalize()
 }
 
 // ModuleShop.cro +0x0230D0 slot 0x3C
-bool AcNpcSpAsami::Unk0()
+u32 AcNpcSpAsami::GetTypeMask()
 {
 }
 

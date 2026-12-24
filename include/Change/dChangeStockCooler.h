@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "Player/dPlayerWork.h"
 #include "Change/dChangeListBase.h"
 #include "Item/dItemDragIconGroup.h"
 #include "Item/dItemDragIconNode.h"
@@ -48,7 +49,7 @@ public:
     }
     const SvFgName* GetItem(s32 index) // 0x0071F9A8
     {
-        return Func720E88(g_PlayerWork.own.pPlayer->islandBox, GetSlot(index) + (m_Pages[m_Holder] - 1) * ICON_NUM);
+        return Func720E88(PlayerGetOwnSvPlayer()->islandBox, GetSlot(index) + (m_Pages[m_Holder] - 1) * ICON_NUM);
     }
     // (inline) the slot of a node index (-1: not an icon)
     s32 GetSlot(s32 index) const

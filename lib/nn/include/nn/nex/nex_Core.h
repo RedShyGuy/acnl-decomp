@@ -39,6 +39,8 @@ public:
     void SetInterrupted(bool isInterrupted); // 0x003CDB08 (name is ours)
     // (inline; the name is from the strings of the conditions in the binary)
     bool GetTerminateImmediately() const { return m_IsInterrupted; }
+    // (inline; the callers load their argument before the register, as for a member call: name is ours)
+    CallContextRegister* GetCallContextRegister() const { return m_pCallContextRegister; }
 
     Scheduler* m_pScheduler;                          // 0x0C
     CallContextRegister* m_pCallContextRegister;      // 0x10

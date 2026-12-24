@@ -10,6 +10,9 @@
 class AcFtrMiniGameWiiU : public ::AcFtrMonitor
 {
 public:
-    AcFtrMiniGameWiiU(); // ctor address unknown
     virtual ~AcFtrMiniGameWiiU(); // ModuleFtr.cro +0x018D74 slot 0x00
+    virtual void vf_0x11C(); // ModuleFtr.cro +0x018B84 slot 0x11C
+    virtual void vf_0x120(); // ModuleFtr.cro +0x018B98 slot 0x120
+    virtual void vf_0x124(); // ModuleFtr.cro +0x018940 slot 0x124
 };
+ASSERT_SIZE(AcFtrMiniGameWiiU, 0x8E0);

@@ -150,6 +150,17 @@ void SoundMgr::Setup(sead::Heap* heap, const sead::SafeStringBase<char>& archive
 const u32 SoundMgr::s_ResetStopSounds[2] = {SE_ENV_THUNDER_OUTDOOR, SE_ENV_THUNDER_INDOOR};
 // 0x0083C3B8
 const f32 SoundMgr::s_SystemSoundVolumes[12] = {1.0f, 0.96f, 0.85f, 0.7f, 0.55f, 0.44f, 0.4f, 0.44f, 0.55f, 0.7f, 0.85f, 0.96f};
+// 0x006B3C0C
+// 0x006B3BBC (deleting dtor)
+SoundMgr::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this == s_pSingletonDisposer) {
+        s_pSingletonDisposer = NULL;
+        s_pInstance->~SoundMgr();
+        s_pInstance = NULL;
+    }
+}
+
 // 0x0083C3E8
 const f32 SoundMgr::s_SystemSoundPitches[12] = {1.005f, 1.0043f, 1.0025f, 1.0f,    0.9975f, 0.9957f,
                                                  0.995f, 0.9957f, 0.9975f, 1.0f,    1.0025f, 1.0043f};
@@ -484,7 +495,7 @@ void SoundMgr::Pause(u32 flag)
     if (m_PauseFlags & flag) {
         return;
     }
-    for (u32 i = 0; i < PLAYER_NUM; i++) {
+    for (s32 i = 0; i < m_PlayerPauseFlags.size(); i++) {
         if (s_PlayerPauseMasks[i] & flag) {
             m_VolumeMgr.PausePlayer(i);
             m_PlayerPauseFlags[i] |= flag;
@@ -509,7 +520,7 @@ void SoundMgr::Pause2()
 void SoundMgr::Unpause(u32 flag)
 {
     if (m_PauseFlags & flag) {
-        for (u32 i = 0; i < PLAYER_NUM; i++) {
+        for (s32 i = 0; i < m_PlayerPauseFlags.size(); i++) {
             if (m_PlayerPauseFlags[i] & flag) {
                 if (m_PlayerPauseFlags[i] == flag) {
                     m_VolumeMgr.UnpausePlayer(i, 30);
@@ -1629,7 +1640,7 @@ void SoundMgr::StopAll()
     m_BgmMgr.Stop(0);
     m_BgmMgr.StopJingle(0);
     m_BgmMgr.StopObjSong(0);
-    for (u32 i = 0; i < PLAYER_NUM; i++) {
+    for (s32 i = 0; i < m_PlayerPauseFlags.size(); i++) {
         m_pSoundPlayers[i]->StopAllSound(0);
     }
     SoundDataLoadMgr::s_pInstance->UnloadHeaps();

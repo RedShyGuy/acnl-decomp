@@ -126,7 +126,7 @@ nn::nex::qResult nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::Initiali
         InitializeState(&m_State);
     }
     m_NewState = m_State;
-    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId))->m_pCredentials);
+    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId))->m_pCredentials);
     StepSequenceJob::SetStep(StepSequenceJob::Step(&JobDataStoreReceiveNewArrivedObjects::StepCheckNotification, ""));
     bool isSuccess = true;
     return qResult(isSuccess);
@@ -160,7 +160,7 @@ nn::nex::qResult nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::Initiali
         m_State = *pState;
     }
     m_NewState = m_State;
-    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId))->m_pCredentials);
+    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId))->m_pCredentials);
     StepSequenceJob::SetStep(StepSequenceJob::Step(&JobDataStoreReceiveNewArrivedObjects::StepCheckNotification, ""));
     bool isSuccess = true;
     return qResult(isSuccess);
@@ -169,7 +169,7 @@ nn::nex::qResult nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::Initiali
 template <typename Traits>
 void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         if (result) {
             pContext->SignalSuccess(result);
@@ -185,7 +185,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::CompleteJob(const nn
 template <typename Traits>
 void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepCheckNotification()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -200,7 +200,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepCheckNotificatio
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
     Job::SetToSuspended();
     StepSequenceJob::ResumeOnCallCompletion(&m_ProtocolCallContext,
                                             new StepSequenceJob::Step(&JobDataStoreReceiveNewArrivedObjects::StepWaitingCheckNotification, ""));
@@ -209,7 +209,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepCheckNotificatio
 template <typename Traits>
 void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingCheckNotification()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -270,7 +270,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingCheckNoti
 template <typename Traits>
 void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepGetNewArrivedNotifications()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -281,7 +281,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepGetNewArrivedNot
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
     Job::SetToSuspended();
     StepSequenceJob::ResumeOnCallCompletion(&m_ProtocolCallContext,
                                             new StepSequenceJob::Step(&JobDataStoreReceiveNewArrivedObjects::StepWaitingGetNewArrivedNotifications, ""));
@@ -290,7 +290,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepGetNewArrivedNot
 template <typename Traits>
 void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingGetNewArrivedNotifications()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -313,7 +313,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingGetNewArr
 template <typename Traits>
 void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepGetSpecificMeta()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -331,7 +331,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepGetSpecificMeta(
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
     Job::SetToSuspended();
     StepSequenceJob::ResumeOnCallCompletion(&m_ProtocolCallContext,
                                             new StepSequenceJob::Step(&JobDataStoreReceiveNewArrivedObjects::StepWaitingGetSpecificMeta, ""));
@@ -340,7 +340,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepGetSpecificMeta(
 template <typename Traits>
 void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingGetSpecificMeta()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -354,7 +354,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingGetSpecif
 template <typename Traits>
 void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepGetObject()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -375,7 +375,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepGetObject()
         m_NewState.m_LastNotificationId = m_Notifications.at(m_NotificationIndex).m_NotificationId;
         UpdateChecksum(&m_NewState);
         m_pEventListener->UpdateState(&m_NewState, NULL, m_NewState.m_LastNotificationId);
-        if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+        if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
             CompleteJob(qResult(RESULT_CANCELLED));
             return;
         }
@@ -384,7 +384,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepGetObject()
     }
     m_pEventListener->BeginObject(metaInfo.m_DataId, metaInfo.m_Size, metaInfo.m_OwnerId, metaInfo.m_DataType, metaInfo.m_Version,
                                   m_Notifications.at(m_NotificationIndex).m_NotificationId);
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -398,7 +398,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepGetObject()
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
     Job::SetToSuspended();
     StepSequenceJob::ResumeOnCallCompletion(&m_ProtocolCallContext, new StepSequenceJob::Step(&JobDataStoreReceiveNewArrivedObjects::StepWaitingGetObject, ""));
 }
@@ -406,7 +406,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepGetObject()
 template <typename Traits>
 void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingGetObject()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL || m_ProtocolCallContext.m_State == CallContext::STATE_CANCELLED) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL || m_ProtocolCallContext.m_State == CallContext::STATE_CANCELLED) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }

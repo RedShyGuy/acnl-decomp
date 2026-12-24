@@ -33,7 +33,7 @@ public:
         m_pStreamManager = NULL;
         // the calls of the secure connection are cancelled
         if (pCredentials != NULL && pCredentials->m_pConnection != NULL) {
-            Core::GetInstance()->m_pCallContextRegister->CancelCallContexts(pCredentials->m_pConnection, 0);
+            Core::GetInstance()->GetCallContextRegister()->CancelCallContexts(pCredentials->m_pConnection, 0);
         }
         SetStep(Step(&JobBackEndServicesLogout::DisconnectFromSecureConnectionService, ""));
     }

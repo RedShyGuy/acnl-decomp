@@ -166,7 +166,7 @@ void nn::nex::ConnectionManager::Receive(nn::nex::ConnectionOrientedStream* pStr
 void nn::nex::ConnectionManager::DisconnectCompletion(nn::nex::EndPoint* pEndPoint, nn::nex::qResult result, const nn::nex::UserContext* pContext)
 {
     ScopedCS lock(Scheduler::GetInstance()->m_Lock);
-    CallContext* pCallContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(pContext->m_Value);
+    CallContext* pCallContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(pContext->m_Value);
     if (pCallContext != NULL) {
         pCallContext->SetStateImpl(result.m_Code >= 0 ? CallContext::STATE_SUCCESS : CallContext::STATE_FAILURE, result, true);
     }

@@ -347,6 +347,17 @@ void SoundRoomMusicPlayer::Load(u32 song)
     }
 }
 
+// 0x00322BB8
+// 0x00322AE0 (deleting dtor)
+SoundRoomMusicPlayer::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this == s_pSingletonDisposer) {
+        s_pSingletonDisposer = NULL;
+        s_pInstance->~SoundRoomMusicPlayer();
+        s_pInstance = NULL;
+    }
+}
+
 // 0x00322C88
 void SoundRoomMusicPlayer::Start(u32 tick)
 {

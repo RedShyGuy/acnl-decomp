@@ -2,7 +2,7 @@
 #include "ftr/dHousePartsTexLoader.h"
 
 namespace ftr {
-// ctor address unknown
+// ModuleFtr.cro +0x01AC30
 ftr::HousePartsTexLoader::HousePartsTexLoader()
 {
 }

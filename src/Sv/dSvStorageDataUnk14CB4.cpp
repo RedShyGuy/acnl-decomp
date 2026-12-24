@@ -1,4 +1,5 @@
 #include "Sv/dSvShared.h"
+#include "Player/dPlayerWork.h"
 
 #include <string.h>
 
@@ -112,7 +113,7 @@ void SvStorageDataUnk14CB4::SetUnk1A0(s64 unk0, u32 unk64, bool isUnk0Kept)
     ClearUnk1A0();
     ClearUnk208();
     unk_0x1A0.unk_0x0 = 3;
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     netgame::AssignPersonalId(&unk_0x1A0.unk_0x4, &player->playerInfo);
     const nn::fnd::DateTimeParameters* date = time::GetRealDate();
     unk_0x1A0.unk_0x32.Set(date->year, date->month, date->day);

@@ -2,6 +2,7 @@
 // throwing, planting, burying, displaying a pattern, shaking, cutting, digging) and changes that are made directly
 // (the name of the file and all names but GetShake are ours).
 #include "Bs/dBsInsectFieldMgr.h"
+#include "Player/dPlayerWork.h"
 #include "ftr/dFtrApi.h"
 #include "fgobj/dPlace.h"
 #include "fgobj/fgobj_Api.h"
@@ -61,7 +62,7 @@ inline bool CanReleaseBees()
     if (netgame::IsMultiPlayer()) {
         return false;
     }
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL || !player->playerFlags.finishedFirstDay) {
         return false;
     }
@@ -105,7 +106,7 @@ inline PlaceType GetRockPlaceType(const SvFgName* fg, SvFgName* after)
 // a pick-up with full pockets waits for a confirmation (not for a pattern)
 inline PlaceType GetPickUpType(const SvFgName& item, PlaceType type)
 {
-    if (!item.IsPattern() && g_PlayerWork.own.pPlayer->inventory.FindEmptySlot() < 0) {
+    if (!item.IsPattern() && PlayerGetOwnSvPlayer()->inventory.FindEmptySlot() < 0) {
         if (type == PLACE_TYPE_PICK_UP) {
             return PLACE_TYPE_PICK_UP_FULL;
         }
@@ -299,7 +300,7 @@ s32 RequestDig(const SvFgName* fg, s32 x, s32 z)
             }
         }
     }
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     switch (type) {
     case PLACE_TYPE_NONE:
         type = PLACE_TYPE_HIT_ITEM;
@@ -501,7 +502,7 @@ s32 RequestThrowSwap(const SvFgName* item)
 // 0x0059A58C (name is ours)
 bool FindHoleAroundPlayer(s32* x, s32* z)
 {
-    if (g_PlayerWork.own.pPlayer->playerAppearance.playerOutfit.GetHeldItem()->GetKind() != item::KIND_SHOVEL) {
+    if (PlayerGetOwnSvPlayer()->playerAppearance.playerOutfit.GetHeldItem()->GetKind() != item::KIND_SHOVEL) {
         return false;
     }
     AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
@@ -986,7 +987,7 @@ bool GetStumpOfTree(SvFgName* item)
 {
     const item::ParamFgEntry* param = item::GetParamFgEntry(*item);
     SvFgName stump(static_cast<SvFgName::ID>(static_cast<u32>(param->unk_0x0) < item::FG_NUM ? param->unk_0x0 : 0));
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL || !player->playerAppearance.playerOutfit.GetHeldItem()->IsName(SvFgName::NAME_SILVER_AXE)) {
         if (GetRandom(100) >= SPECIAL_STUMP_CHANCE) {
             *item = stump;

@@ -99,7 +99,7 @@ void AcPhotoMgr::BeginTalk()
     m_pOwner->Next(true);
     if (!m_IsReactionOpen) {
         bool isOpen = false;
-        const SvPlayer* player = g_PlayerWork.own.pPlayer;
+        const SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL && player->emotes.HasAny()) {
             isOpen = BsMenuMgr::OpenReaction(0, false);
         }

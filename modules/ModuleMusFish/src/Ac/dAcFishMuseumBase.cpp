@@ -23,7 +23,7 @@ void AcFishMuseumBase::HandleCalcResult(oml::framework::Result)
 }
 
 // ModuleMusFish.cro +0x01AAF4 slot 0x3C
-bool AcFishMuseumBase::Unk0()
+u32 AcFishMuseumBase::GetTypeMask()
 {
 }
 

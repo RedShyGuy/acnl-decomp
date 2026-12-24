@@ -1,4 +1,5 @@
 #include "Audio/bgm/dBgmMgr.h"
+#include "Player/dPlayerWork.h"
 #include "event/event_Extern.h"
 #include "Bs/dBsNpcMgrExtern.h"
 #include "Audio/bgm/dBgmClock.h"
@@ -344,7 +345,7 @@ u8 audio::bgm::StageOpusMgr::SelectOpus(stage::Name stage)
     if (stage == stage::NAME_VILLAGE_PROLOGUE || stage == stage::NAME_STATION_PROLOGUE_DEMO) {
         return 41;
     }
-    SvPlayer* current = g_pSvCurrentPlayer;
+    SvPlayer* current = PlayerGetOwnSvPlayer();
     if (current != NULL && !current->playerFlags.chooseHouseLocation &&
         (stage == stage::NAME_VILLAGE || stage == stage::NAME_DOWNTOWN)) {
         return 42;
@@ -571,7 +572,7 @@ void audio::bgm::StageOpusMgr::StopOffice()
         return;
     }
     StageOpusOffice* opus = static_cast<StageOpusOffice*>(m_pOpus);
-    if (g_pSvCurrentPlayer != NULL && !g_pSvCurrentPlayer->playerFlags.finishedFirstDay) {
+    if (PlayerGetOwnSvPlayer() != NULL && !PlayerGetOwnSvPlayer()->playerFlags.finishedFirstDay) {
         GetRequestMgr()->SetFade(KIND_SHOP, STRM_BGM_IND_OFFICE, 180, 0, 0);
         opus->m_IsPlantDemo = 1;
     }

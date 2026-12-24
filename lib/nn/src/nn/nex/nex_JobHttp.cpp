@@ -52,7 +52,7 @@ nn::nex::qResult nn::nex::JobHttp::Initialize(unsigned int callContextId, const 
 // 0x003D1930 | fefates:bytes-fuzzy [tier B]
 void nn::nex::JobHttp::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         pContext->SetStateImpl(result.m_Code >= 0 ? CallContext::STATE_SUCCESS : CallContext::STATE_FAILURE, result, true);
     }
@@ -83,7 +83,7 @@ nn::nex::qResult nn::nex::JobHttp::StartConnection()
         return result;
     }
     m_pListener->PrepareRequest(m_pConnection);
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         return qResult(RESULT_CANCELLED);
     }
     result = m_pConnection->Start();
@@ -96,7 +96,7 @@ nn::nex::qResult nn::nex::JobHttp::StartConnection()
 // 0x003D1B68 (name is ours)
 void nn::nex::JobHttp::StepTransfer()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -120,7 +120,7 @@ void nn::nex::JobHttp::StepTransfer()
             CompleteJob(qResult(RESULT_CANCELLED));
             return;
         }
-        if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+        if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
             CompleteJob(qResult(RESULT_CANCELLED));
             return;
         }
@@ -164,7 +164,7 @@ void nn::nex::JobHttp::StepTransfer()
             return;
         }
         m_pListener->ProcessResponseHeader(m_pConnection, statusCode);
-        if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+        if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
             CompleteJob(qResult(RESULT_CANCELLED));
             return;
         }
@@ -186,7 +186,7 @@ nn::nex::qResult nn::nex::JobHttp::ReceiveBody()
     if (m_Buffer.begin() != m_Buffer.end()) {
         // the rest of the last part
         bool isTaken = m_pListener->ProcessResponse(m_Buffer.begin(), m_Buffer.size());
-        if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+        if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
             return qResult(RESULT_CANCELLED);
         }
         if (!isTaken) {
@@ -209,7 +209,7 @@ nn::nex::qResult nn::nex::JobHttp::ReceiveBody()
             return qResult(RESULT_WAITING);
         }
         bool isTaken = m_pListener->ProcessResponse(m_Buffer.begin(), m_Buffer.size());
-        if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+        if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
             return qResult(RESULT_CANCELLED);
         }
         if (!isTaken) {
@@ -222,7 +222,7 @@ nn::nex::qResult nn::nex::JobHttp::ReceiveBody()
 // 0x003D217C (name is ours)
 void nn::nex::JobHttp::StepStart()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }

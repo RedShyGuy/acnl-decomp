@@ -1,4 +1,5 @@
 #include "Item/dItemDragIconNode.h"
+#include "Player/dPlayerWork.h"
 
 #include "Item/item_Api.h"
 #include "Other/dFormatBuffer.h"
@@ -56,7 +57,7 @@ void ItemDragIconNode::SetItem(const SvFgName& item, s32 mode)
     if (mode == ICON_MODE_PRESENT) {
         icon = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_PRESENT)).GetIconName();
     } else if (mode == ICON_MODE_VILLAGER_PRESENT_IF) {
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (!player->unk_0x8D84.unk_0x6C.IsEmpty() && Func2FE704(&item, &player->unk_0x8D84.unk_0x6C)) {
             icon = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_PRESENT_FOR_ANOTHER_VILLAGER_SPRITE)).GetIconName();
         } else {
@@ -100,7 +101,7 @@ void ItemDragIconNode::SetItem(const SvFgName& item, s32 mode)
         } else if (kind == item::KIND_KABU) {
             SetNumber(iconId - 108);
         } else if (kind == item::KIND_SIGNATURE_QUEST) {
-            SetNumber(Func7580CC(&g_PlayerWork.own.pPlayer->unk_0x8E08));
+            SetNumber(Func7580CC(&PlayerGetOwnSvPlayer()->unk_0x8E08));
         } else if (kind == item::KIND_MT_FRUIT || kind == item::KIND_GOOD_MT_FRUIT) {
             SetNumber(item.Func76C9CC());
         } else if (kind == item::KIND_PAPER) {

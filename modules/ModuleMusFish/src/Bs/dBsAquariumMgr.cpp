@@ -33,7 +33,7 @@ oml::framework::Result BsAquariumMgr::Draw()
 }
 
 // ModuleMusFish.cro +0x01AAE4 slot 0x3C
-bool BsAquariumMgr::Unk0()
+u32 BsAquariumMgr::GetTypeMask()
 {
 }
 

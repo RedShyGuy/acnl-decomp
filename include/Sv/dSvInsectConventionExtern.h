@@ -47,7 +47,7 @@ struct BitSet32 {
     BitSet32() {}
     // num places with the set ones in bits
     BitSet32(u32 num, u32 bits); // 0x00116ED6 (Thumb)
-    // a bit is set / cleared / all places are set or none (src/Sv/dSvNpcGiftsThumb.cpp) / a copy (two copies; not written)
+    // a bit is set / cleared / all places are set or none (src/Sv/dSvNpcGifts.cpp) / a copy (two copies; not written)
     // / a random set index (src/Other/dHelpers2F.cpp)
     void Add(u32 index); // 0x00116E48 (Thumb)
     void Remove(u32 index); // 0x00116E66 (Thumb)

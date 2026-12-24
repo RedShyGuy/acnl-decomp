@@ -244,6 +244,12 @@ void ssys::ma::LoadSplit::Prepare()
     }
 }
 
+// 0x0056B7E4 (name is ours)
+bool ssys::ma::LoadSplit::IsSucceeded() const
+{
+    return m_State == STATE_DONE;
+}
+
 // 0x0056B7F8 (name is ours)
 bool ssys::ma::LoadSplit::OpenFile()
 {

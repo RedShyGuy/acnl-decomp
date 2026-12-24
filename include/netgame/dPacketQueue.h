@@ -25,8 +25,8 @@ public:
     typedef void (*StateInitFunction)(void* state);
     // writes the new value into the copy of the state
     typedef void (*StateUpdateFunction)(void* state, const void* value);
-    typedef void (*PacketHandler)(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-    typedef void (*SystemPacketHandler)(u32 sender, const void* data, u32 size, u32 kind);
+    typedef void (*PacketHandler)(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+    typedef void (*SystemPacketHandler)(PlayerNo sender, const void* data, u32 size);
 
     // the header in front of a packet
     struct PacketHeader
@@ -65,7 +65,7 @@ public:
     // the packets of a received block to their handlers
     static void DispatchPackets(const void* data, u32 size); // 0x00628C20
     static s8 GetSystemPacketKind(u32 kind); // 0x00628BE4
-    static void DispatchSystemPacket(u32 sender, const void* data, u32 size, u32 kind); // 0x00628BFC
+    static void DispatchSystemPacket(PlayerNo sender, const void* data, u32 size, u32 kind); // 0x00628BFC
 
     // the packets of the other stations of the last frame
     void Process(); // 0x00627904

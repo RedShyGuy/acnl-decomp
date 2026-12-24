@@ -12,9 +12,7 @@ void netgame::NetGameMgr::Mgr8::SetData(PlayerNo no, u8 value)
 // 0x00617B60 (name is ours)
 void netgame::NetGameMgr::Mgr8::Clear(PlayerNo no)
 {
-    if (no < PLAYER_NO_MAX) {
-        m_Data[no] = 0;
-    }
+    SetData(no, 0);
 }
 
 // 0x00617B70 | libgarden

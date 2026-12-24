@@ -8,6 +8,6 @@ namespace ftr {
 class BaseModelResLoader : public ::g3d::ResourceLoader
 {
 public:
-    BaseModelResLoader(); // ctor address unknown
+    BaseModelResLoader(); // ModuleFtr.cro +0x01A1EC (import thunk 0x00150580)
 };
 } // namespace ftr

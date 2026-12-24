@@ -3,6 +3,7 @@
 #include "Bs/dBsFtrMgrExtern.h"
 #include "Other/dWorldCurve.h"
 #include "field/dFdInfo.h"
+#include "netgame/netgame_Api.h"
 #include "nw/ut/ut_FloatColor.h"
 #include "ssys/ma/ma_Math.h"
 #include "time/time_Api.h"
@@ -47,7 +48,7 @@ oml::framework::Result BsLightSpot::Calc()
     m_Position.y = FdInfo::UNIT_WORLD_SIZE_XF;
     m_Position.z = FdInfo::UNIT_WORLD_SIZE_XF;
     ssys::ma::RotateY(&m_Position, math::Angle16::Make(static_cast<u16>(angle)));
-    const nn::math::VEC3* player = PlayerGetMapPosition(4, true);
+    const nn::math::VEC3* player = PlayerGetMapPosition(netgame::PLAYER_NO_MY_NO, true);
     if (player != NULL) {
         m_Position.x += player->x;
         m_Position.y += player->y;

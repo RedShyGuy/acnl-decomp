@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuSignList.h"
+#include "Player/dPlayerWork.h"
 #include "Ac/dAcNpcNml_TalkRcpt.h"
 #include "Ac/dAcNpcNml_TalkRcptExtern.h"
 
@@ -41,7 +42,7 @@ const u32 PERSONALITY_TOWN_TITLE = 7;
 // (inline) the petition of a villager of the current player
 inline SvPlayerUnk8E08* GetPetition()
 {
-    return &g_PlayerWork.own.pPlayer->unk_0x8E08;
+    return &PlayerGetOwnSvPlayer()->unk_0x8E08;
 }
 } // namespace
 
@@ -156,7 +157,7 @@ void BsMenuSignList::SetupLiveVenuePetition()
     script::WordFix<75> word;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::WordFix<9> town;
-    MakeTownName(&town, &g_PlayerWork.own.pPlayer->playerInfo.townData);
+    MakeTownName(&town, &PlayerGetOwnSvPlayer()->playerInfo.townData);
     script::UiMgr::s_pInstance->GetPhrase()->SetWord2BC(town, 0);
     script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_SIGN_LIVE_VENUE, 0);
     script::UiMgr::s_pInstance->End();

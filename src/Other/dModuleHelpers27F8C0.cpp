@@ -1,4 +1,5 @@
 #include "Other/dModuleHelpers27F8C0.h"
+#include "Player/dPlayerWork.h"
 #include "Bs/dBsSvMgr.h"
 #include "Other/dOrderList.h"
 #include "Player/player_Extern.h"
@@ -55,7 +56,7 @@ void Func27F8C0(nn::math::VEC3* out, const nn::math::VEC3* target, const nn::mat
 s32 Func27F978(s32* slot)
 {
     *slot = -1;
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return 8;
     }
@@ -103,7 +104,7 @@ s32 Func27F978(s32* slot)
 // 0x0027FCC4 (name is ours)
 s32 Func27FCC4()
 {
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return -1;
     }

@@ -10,7 +10,7 @@
 // 0x009506A0
 const char* BsLightPointBase::s_FileName = "Environment/PointLight.bcres";
 // 0x009506A4
-BsLightPointBase* BsLightPointBase::s_pInstance;
+BsLightPointBase* BsLightPointBase::s_pInstance = NULL;
 // 0x009506A8
 f32 BsLightPointBase::s_GrowSpeed = 10.0f;
 // 0x009506AC
@@ -96,7 +96,7 @@ oml::framework::Result BsLightPointBase::Initialize()
         return oml::framework::RESULT_FAIL;
     }
     m_Light.Initialize(&m_Allocator);
-    m_HioParam = m_Param;
+    m_HioNode.m_Param = m_Param;
     m_AttenuationEnd = m_Param.distanceAttenuationEnd;
     m_IsOn = true;
     ApplyParam();

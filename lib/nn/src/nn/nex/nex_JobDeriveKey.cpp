@@ -20,7 +20,7 @@ void nn::nex::JobDeriveKey::Execute()
     if (m_Iteration == 0 && m_pKeyCache != NULL) {
         Key key;
         if (m_pKeyCache->RetrieveKey(m_Iterations, m_Password, &key)) {
-            CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallId);
+            CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallId);
             if (pContext != NULL) {
                 *m_pKey = key;
                 pContext->SetStateImpl(CallContext::STATE_SUCCESS, qResult(RESULT_SUCCESS), true);
@@ -45,7 +45,7 @@ void nn::nex::JobDeriveKey::Execute()
     }
     if (m_Iteration == m_Iterations) {
         Key key(m_Data.m_pData + m_Data.m_HeaderSize, m_Data.m_ContentSize);
-        CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallId);
+        CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallId);
         if (pContext != NULL) {
             *m_pKey = key;
             pContext->SetStateImpl(CallContext::STATE_SUCCESS, qResult(RESULT_SUCCESS), true);

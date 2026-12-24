@@ -10,6 +10,9 @@
 class BsLightHemiSphereCatalog : public ::BsLightHemiSphereBase
 {
 public:
+    BsLightHemiSphereCatalog()
+    {
+    }
     virtual ~BsLightHemiSphereCatalog(); // 0x00336488 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x00336464 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Initialize(); // 0x003363AC slot 0x0C | slot vf_0x0C of oml::framework::Process

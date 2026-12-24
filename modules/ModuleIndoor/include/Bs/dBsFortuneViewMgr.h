@@ -14,7 +14,7 @@ public:
     virtual oml::framework::Result Finalize(); // ModuleIndoor.cro +0x05F968 slot 0x18
     virtual oml::framework::Result Calc(); // ModuleIndoor.cro +0x021CBC slot 0x24
     virtual oml::framework::Result Draw(); // ModuleIndoor.cro +0x021C04 slot 0x30
-    virtual bool Unk0(); // ModuleIndoor.cro +0x05A838 slot 0x3C
+    u32 GetTypeMask(); // ModuleIndoor.cro +0x05A838 slot 0x3C
     virtual bool StartInitialize(); // ModuleIndoor.cro +0x021834 slot 0x40
     virtual oml::framework::Result UpdateInitialize(); // ModuleIndoor.cro +0x021474 slot 0x44
     virtual bool EndInitialize(); // ModuleIndoor.cro +0x021258 slot 0x48

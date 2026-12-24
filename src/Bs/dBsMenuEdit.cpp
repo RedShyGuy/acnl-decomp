@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuEdit.h"
+#include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 
 #include "Bs/dBsCommonDialog.h"
@@ -312,7 +313,7 @@ BsMenuEdit::BsMenuEdit()
     s_Settings.specialSlot = (request >> 8) & 0xF;
     s_Settings.designSlot = request & 0xF;
     s_Settings.isSpecial = (request & 0x1000) >> 12;
-    s_EditDesign.Assign(g_pSvCurrentPlayer->designs.GetDesign(s_Settings.designSlot));
+    s_EditDesign.Assign(PlayerGetOwnSvPlayer()->designs.GetDesign(s_Settings.designSlot));
     if (s_Settings.isSpecial) {
         m_CanvasWidth = 64;
         m_CanvasHeight = 64;
@@ -1629,7 +1630,7 @@ void BsMenuEdit::State_ButtonsIn()
     if (m_ComButton.m_Control.IsBusy() || !static_cast<BsMenuBg*>(BsMenuMgr::Get()->m_pBsMenuBg)->IsChangeDone()) {
         return;
     }
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (m_ModelView == 0) {
         m_IsModelReady = true;
         g3d::BeginRender();

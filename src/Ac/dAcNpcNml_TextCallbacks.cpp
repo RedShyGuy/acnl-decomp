@@ -285,7 +285,7 @@ void SelectTextDreamField(SearchCandCore* cand)
     cand->Add(0);
     SvPlayer* player;
     SvNpc* npc;
-    if (g_NpcNmlTalkValues.villagerId != 0xFFFF && (player = g_PlayerWork.own.pPlayer) != NULL &&
+    if (g_NpcNmlTalkValues.villagerId != 0xFFFF && (player = PlayerGetOwnSvPlayer()) != NULL &&
         (npc = Func119114(GetGardenPlus()->data.npcData.villagers.npcs, g_NpcNmlTalkValues.villagerId)) != NULL) {
         const u16 villagerId = npc->npc.villagerId;
         if (Func10E35C(villagerId) && Func76EA14(player, villagerId)) {
@@ -424,7 +424,7 @@ bool RemoveHistoryItems(SvFgNameSet* set, const SvNpcHomeHistory* history)
 SvFgName PickApproachCItem(SvNpc* npc, const SvNpcHomeHistory* history, bool isFromPockets, const SvFgName* notItem,
                            u8* slotOut)
 {
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     bool isNoInsect = false;
     bool isNoFish = false;
     bool isNoFurniture = false;

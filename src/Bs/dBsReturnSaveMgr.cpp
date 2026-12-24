@@ -1,4 +1,5 @@
 #include "Bs/dBsReturnSaveMgr.h"
+#include "Player/dPlayerWork.h"
 #include "Bs/dBsTimeBelWindow.h"
 #include "Bs/dBsReturnSaveMgrExtern.h"
 #include "Player/dPlayerApi.h"
@@ -235,12 +236,12 @@ void BsReturnSaveMgr::UpdateLoad()
 oml::framework::Result BsReturnSaveMgr::Initialize()
 {
     DataStore::createInstance(NULL);
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     for (u32 i = 0; i < 10; i++) {
         m_Designs.patterns[i].Assign(&player->designs.patterns[i]);
     }
     std::memcpy(m_Designs.patternOrder, player->designs.patternOrder, sizeof(m_Designs.patternOrder));
-    m_PlayerUnk8F99 = g_PlayerWork.own.pPlayer->unk_0x8F99;
+    m_PlayerUnk8F99 = PlayerGetOwnSvPlayer()->unk_0x8F99;
     const SvStorageDataUnk14CB4* storage = GetStorage(&GetGardenPlus()->sharedData);
     m_StorageUnk214 = storage->unk_0x214;
     std::memcpy(&m_StorageUnk208, &storage->unk_0x208, sizeof(m_StorageUnk208));

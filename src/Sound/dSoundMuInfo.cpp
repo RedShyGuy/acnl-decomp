@@ -7,6 +7,16 @@ SoundMuInfo* SoundMuInfo::s_pInstance = NULL;
 // 0x0094E0E4
 SoundMuInfo::SingletonDisposer_* SoundMuInfo::s_pSingletonDisposer = NULL;
 
+// 0x001DA100
+// 0x001DA0BC (deleting dtor)
+SoundMuInfo::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this == s_pSingletonDisposer) {
+        s_pSingletonDisposer = NULL;
+        s_pInstance = NULL;
+    }
+}
+
 // 0x0083C4C0
 const SoundMuInfo::Song SoundMuInfo::s_Songs[SONG_NUM] = {
     {"mu01_Sanbika", 0, 0x0, 1.0f, 0x0, 0x810, 0x1020},

@@ -10,6 +10,11 @@
 class AcFtrRemakeOrgel : public ::AcFtr
 {
 public:
-    AcFtrRemakeOrgel(); // ctor address unknown
     virtual ~AcFtrRemakeOrgel(); // ModuleFtr.cro +0x0183D0 slot 0x00
+
+    // the members of the module class are not known yet; the factory sizes and constructs them
+    u8 m_Unknown834[0x10];
+    Timer m_Timer844; // 0x844 (constructed by the factory)
 };
+ASSERT_OFFSET(AcFtrRemakeOrgel, m_Timer844, 0x844);
+ASSERT_SIZE(AcFtrRemakeOrgel, 0x850);

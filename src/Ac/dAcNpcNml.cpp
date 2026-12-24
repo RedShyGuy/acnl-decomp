@@ -1,6 +1,7 @@
 // The villagers (AcNpcNml): the steps of the initialization are Thumb code (at the end of the file), the talk is in
 // dAcNpcNml_TalkRcpt.cpp.
 #include "Ac/dAcNpcNml.h"
+#include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 #include "Ac/dAcNpcNml_TalkRcpt.h"
 #include "Ac/dAcNpcNmlExtern.h"
@@ -623,7 +624,7 @@ bool AcNpcNml::FeelingCtrl::CanShow()
     if (m_IsBlocked || netgame::IsMultiplePlayer() || netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return false;
     }
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL) {
         // the villager of the house of the stage (in its house the feeling is always shown)
         const s32 villager = Func31336C(stage::GetCurrent());

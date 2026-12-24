@@ -1720,7 +1720,7 @@ void netgame::IslandMgr::StartIslandReturn(bool isLeaving)
 
 // 0x0061F5F4 (name is ours)
 // the handler of packet 101 (PACKET_ISLAND_ARRIVED): a nop in front of Func61F5F8
-void packet::OnIslandArrived(u32, const void*, u32, u32, u32)
+void packet::OnIslandArrived(PlayerNo, const void*, u32, u32, u8)
 {
     Func61F5F8();
 }

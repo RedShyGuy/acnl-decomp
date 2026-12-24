@@ -66,6 +66,7 @@
 #include "Particle/dParticleId.h"
 #include "field/dStrcMap.h"
 #include "stage/dTransitionMgr.h"
+#include "Other/dFrameCounter.h"
 
 // 0x0094EEB0
 AcPlayer::CreateArg AcPlayer::s_CreateArg = {netgame::PLAYER_NO_MY_NO, 0};
@@ -559,10 +560,10 @@ f32 AcPlayer::Func6508A4Entry()
 // 0x0064FE68 (name is ours)
 const PlayerActionInfo* GetPlayerActionInfo(u8 action)
 {
-    if (action >= PLAYER_ACTION_NUM) {
-        return NULL;
+    if (action < PLAYER_ACTION_NUM) {
+        return &s_PlayerActionInfos[action];
     }
-    return &s_PlayerActionInfos[action];
+    return NULL;
 }
 
 // 0x0064DB90 | libgarden [tier A]
@@ -969,7 +970,7 @@ bool AcPlayer::Func64EA60()
     m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_87);
     m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_62);
     m_ActionFlags.Clear(ACTION_FLAG_CAMERA_CHANGED);
-    m_ActionFlags.Set(ACTION_FLAG_UNKNOWN_28, !((m_PlayerNo ^ netgame::g_FrameCounter) & 1));
+    m_ActionFlags.Set(ACTION_FLAG_UNKNOWN_28, !((m_PlayerNo ^ g_FrameCounter) & 1));
     m_Unknown1544 = 0;
     if (isControlled) {
         if (!stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent())) {

@@ -10,6 +10,6 @@
 class AcFtrPushcart : public ::AcFtr
 {
 public:
-    AcFtrPushcart(); // ctor address unknown
     virtual ~AcFtrPushcart(); // ModuleFtr.cro +0x009B44 slot 0x00
 };
+ASSERT_SIZE(AcFtrPushcart, 0x838);

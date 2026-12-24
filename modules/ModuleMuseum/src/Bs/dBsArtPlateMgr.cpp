@@ -33,7 +33,7 @@ oml::framework::Result BsArtPlateMgr::Draw()
 }
 
 // ModuleMuseum.cro +0x0027B0 slot 0x3C
-bool BsArtPlateMgr::Unk0()
+u32 BsArtPlateMgr::GetTypeMask()
 {
 }
 

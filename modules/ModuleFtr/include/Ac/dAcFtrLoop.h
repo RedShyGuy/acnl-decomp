@@ -10,6 +10,6 @@
 class AcFtrLoop : public ::AcFtr
 {
 public:
-    AcFtrLoop(); // ctor address unknown
     virtual ~AcFtrLoop(); // ModuleFtr.cro +0x01E828 slot 0x00
 };
+ASSERT_SIZE(AcFtrLoop, 0x838);

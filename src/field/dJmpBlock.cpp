@@ -20,6 +20,18 @@ f32 JmpBlock::GetHeight(s32 unitX, s32 unitZ)
     return static_cast<f32>(height);
 }
 
+// 0x0060DB7C
+void JmpBlock::SetAttribute(s32 unitX, s32 unitZ, FieldAttribute attribute)
+{
+    GetUnit(unitX, unitZ)->SetAttribute(attribute);
+}
+
+// 0x0060DBA0 (name is ours)
+void JmpUnit::SetAttribute(FieldAttribute attribute)
+{
+    m_Attribute = attribute;
+}
+
 // 0x006A9DCC (name is ours)
 void JmpBlock::SetUnits(const void* data, u32 size)
 {

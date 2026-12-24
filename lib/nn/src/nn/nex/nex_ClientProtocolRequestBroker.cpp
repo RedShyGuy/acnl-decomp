@@ -147,14 +147,14 @@ nn::nex::qResult nn::nex::ClientProtocolRequestBroker::vf_0x38()
 void nn::nex::ClientProtocolRequestBroker::PeerDisconnected(nn::nex::EndPoint* pEndPoint)
 {
     ScopedCS lock(Scheduler::GetInstance()->m_Lock);
-    Core::GetInstance()->m_pCallContextRegister->CancelCallContexts(pEndPoint, pEndPoint->m_ConnectionId);
+    Core::GetInstance()->GetCallContextRegister()->CancelCallContexts(pEndPoint, pEndPoint->m_ConnectionId);
 }
 
 // 0x003BC318 slot 0x40 (name is ours)
 void nn::nex::ClientProtocolRequestBroker::FaultDetection(nn::nex::EndPoint* pEndPoint, unsigned int error)
 {
     ScopedCS lock(Scheduler::GetInstance()->m_Lock);
-    Core::GetInstance()->m_pCallContextRegister->CancelCallContexts(pEndPoint, pEndPoint->m_ConnectionId);
+    Core::GetInstance()->GetCallContextRegister()->CancelCallContexts(pEndPoint, pEndPoint->m_ConnectionId);
 }
 
 // 0x003BC634 | fefates:callgraph [tier C]

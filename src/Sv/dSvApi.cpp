@@ -1,4 +1,5 @@
 #include "Sv/dSvApi.h"
+#include "Player/dPlayerWork.h"
 #include "Bs/dBsPartsSaveMgr.h"
 #include "Sv/dSvSave.h"
 
@@ -9,8 +10,6 @@ SvSaveMemory g_SvSaveMemory;
 u8 g_SvIsSaveMemoryValid;
 // 0x0095CFA1
 u8 g_SvIsSaveMemoryLocked;
-// 0x00AB014C
-SvPlayer* g_pSvCurrentPlayer;
 
 // 0x002FB344 (name is ours)
 SvGardenPlus* GetGardenPlus()
@@ -53,7 +52,7 @@ SvPlayer* SvGetCurrentPlayer()
     if (IsSaveIoOnMainData()) {
         return NULL;
     }
-    return g_pSvCurrentPlayer;
+    return g_PlayerWork.own.pPlayer;
 }
 
 // 0x002FBA60 | libgarden [tier A]
@@ -96,7 +95,7 @@ SvPlayer* SvGetNetPlayer(netgame::PlayerNo player)
     }
     u32 no = player < 4 ? player & 3 : netgame::GetMyPlayerNo();
     if (netgame::GetMyPlayerNo() == no) {
-        return g_pSvCurrentPlayer;
+        return g_PlayerWork.own.pPlayer;
     }
     PlayerSaveNumber save = SvGetPlayerSaveNo(static_cast<netgame::PlayerNo>(no));
     if (save == PLAYER_SAVE_NUMBER_INVALID) {
@@ -207,7 +206,7 @@ svholder::MyDesign* SvGetMyDesignAlways()
 // 0x005C7ED8 (name is ours)
 u32 SvGetCurrentTownSlot()
 {
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return 0;
     }

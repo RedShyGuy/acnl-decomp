@@ -2,6 +2,12 @@
 
 namespace imgdb {
 
+// 0x0013F9A0
+imgdb::ImageDbRecordLink::ImageDbRecordLink()
+{
+    std::memset(this, 0, sizeof(*this));
+}
+
 // 0x005AAF38 | nintendogs:callgraph [tier C]
 void imgdb::ImageDbRecordLink::Initialize()
 {

@@ -1,4 +1,5 @@
 #include "Npc/dNpcTalkRecept.h"
+#include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 #include "Ac/dAcNpc.h"
 #include "Audio/bgm/dBgmTrackMixer.h"
@@ -872,8 +873,8 @@ void NpcTalkRecept::OnMessageStart(script::TalkLabel* message)
         SearchCand<256> cand;
         cand.Clear();
         u8 playerSex = 0;
-        if (g_PlayerWork.own.pPlayer != NULL) {
-            playerSex = (g_PlayerWork.own.pPlayer->playerInfo.playerData.gender & 1) != 0 ? 2 : 1;
+        if (PlayerGetOwnSvPlayer() != NULL) {
+            playerSex = (PlayerGetOwnSvPlayer()->playerInfo.playerData.gender & 1) != 0 ? 2 : 1;
         }
         for (s32 i = 0; i < num; i++) {
             attribute = script::TalkAttribute(talk, i);
@@ -1873,7 +1874,7 @@ bool NpcTalkRecept::Abort()
 // 0x00239354 (name is ours)
 bool NpcTalkRecept::SetDreamAddress()
 {
-    const SvDreamAddress* address = &g_PlayerWork.own.pPlayer->dreamCode;
+    const SvDreamAddress* address = &PlayerGetOwnSvPlayer()->dreamCode;
     if (!Func771358(address)) {
         return false;
     }

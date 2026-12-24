@@ -10,7 +10,8 @@ namespace imgdb {
 class ImageDbRecordLink
 {
 public:
-    ImageDbRecordLink() { std::memset(this, 0, sizeof(*this)); } // 0x0013F9A0 | nintendogs:callgraph [tier C]
+    // (defined in the .cpp: the original calls it everywhere)
+    ImageDbRecordLink(); // 0x0013F9A0 | nintendogs:callgraph [tier C]
 
     void Initialize();
     void SetImageKind(ImageKind kind);

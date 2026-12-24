@@ -10,6 +10,6 @@
 class AcFtrUmbrella : public ::AcFtr
 {
 public:
-    AcFtrUmbrella(); // ctor address unknown
     virtual ~AcFtrUmbrella(); // ModuleFtr.cro +0x00A31C slot 0x00
 };
+ASSERT_SIZE(AcFtrUmbrella, 0x838);

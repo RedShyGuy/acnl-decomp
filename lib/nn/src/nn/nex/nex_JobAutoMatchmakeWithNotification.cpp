@@ -24,7 +24,7 @@ const u32 NOTIFICATION_TIMEOUT_MS = 0x7FFFFFFF;
 // 0x00380920 (name is ours)
 void nn::nex::JobAutoMatchmakeWithNotification::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         if (result) {
             *m_pSession = m_Session;
@@ -42,7 +42,7 @@ void nn::nex::JobAutoMatchmakeWithNotification::CompleteJob(const nn::nex::qResu
 // 0x003809C4 (name is ours)
 void nn::nex::JobAutoMatchmakeWithNotification::ProcessNotification()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -83,7 +83,7 @@ void nn::nex::JobAutoMatchmakeWithNotification::ProcessNotification()
 // 0x00380BB8 (name is ours)
 void nn::nex::JobAutoMatchmakeWithNotification::CallAutoMatchmake()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -92,13 +92,13 @@ void nn::nex::JobAutoMatchmakeWithNotification::CallAutoMatchmake()
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
     m_NotificationContext.Reset();
     if (!JobWaitForNotification::WaitForNotification(&m_NotificationContext, NOTIFICATION_TYPE, 0, NOTIFICATION_TIMEOUT_MS, &m_pFilter, &m_Event)) {
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_NotificationContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_NotificationContext.m_Id);
     SetToSuspended();
     ResumeOnCallCompletion(&m_ProtocolCallContext, new Step(&JobAutoMatchmakeWithNotification::WaitForAutoMatchmake, ""));
 }
@@ -106,7 +106,7 @@ void nn::nex::JobAutoMatchmakeWithNotification::CallAutoMatchmake()
 // 0x00380D0C (name is ours)
 void nn::nex::JobAutoMatchmakeWithNotification::WaitForAutoMatchmake()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -123,7 +123,7 @@ void nn::nex::JobAutoMatchmakeWithNotification::WaitForAutoMatchmake()
 // 0x00380E08 (name is ours)
 void nn::nex::JobAutoMatchmakeWithNotification::CallGetMatchmakeSession()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -133,7 +133,7 @@ void nn::nex::JobAutoMatchmakeWithNotification::CallGetMatchmakeSession()
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
     SetToSuspended();
     ResumeOnCallCompletion(&m_ProtocolCallContext, new Step(&JobAutoMatchmakeWithNotification::ProcessMatchmakeSession, ""));
 }
@@ -141,7 +141,7 @@ void nn::nex::JobAutoMatchmakeWithNotification::CallGetMatchmakeSession()
 // 0x00380F28 (name is ours)
 void nn::nex::JobAutoMatchmakeWithNotification::ProcessMatchmakeSession()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }

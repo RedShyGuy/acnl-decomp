@@ -1118,7 +1118,7 @@ void SvPlayerUnk8D84::Func5BEB3C(SvPlayer* player)
 void SvPlayerUnk8D84::Func5BEBCC()
 {
     ClearRequestHead(this);
-    for (u32 i = 0; i < 2; i++) {
+    for (s32 i = 0; i < 2; i++) {
         (&(&mini1)[i])->Func30836C();
     }
     unk_0x6C = SvFgName::s_Empty;
@@ -1306,7 +1306,7 @@ void SvPlayerUnk8EBE::Func5BF314(u16 villagerId)
 // 0x005BF34C (name is ours)
 void SvPlayerUnk8EBE::Func5BF34C()
 {
-    for (u32 i = 0; i < 11; i++) {
+    for (s32 i = 0; i < 11; i++) {
         villagerIds[i] = 0xFFFF;
     }
 }
@@ -1678,7 +1678,7 @@ void svqst::TimeCapsule::Func5BADA0(s32 days)
             if (days != 0) {
                 goto check_date;
             }
-            SvPlayer* player = g_PlayerWork.own.pPlayer;
+            SvPlayer* player = PlayerGetOwnSvPlayer();
             SvTimeCapsuleList* capsules = &GetGardenPlus()->data.npcData.villagers.unk_0x17448;
             if (player != NULL &&
                 Func318ED4(capsules, &capsule->npc, player) == this &&
@@ -1737,7 +1737,7 @@ void svqst::TimeCapsule::Func5BADA0(s32 days)
         if (!netgame::IsHost()) {
             return;
         }
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         SvTimeCapsuleList* capsules = &GetGardenPlus()->data.npcData.villagers.unk_0x17448;
         const bool isFound = Func5BA798(&x, &z);
         if (player == NULL ||
@@ -2482,7 +2482,7 @@ bool SvNpcDataUnk1764E::Func309DC8() const
 // 0x00309DDC
 bool SvNpcDataUnk173A4::Func309DDC()
 {
-    const SvPlayer* player = g_pSvCurrentPlayer;
+    const SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL || !IsSamePlayer(&player->playerInfo.playerData, &unk_0x0)) {
         return false;
     }

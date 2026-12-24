@@ -2,6 +2,11 @@
 
 namespace ssys {
 namespace st {
+// 0x0012651C
+ssys::st::List::List() : m_pFirst(NULL), m_pLast(NULL)
+{
+}
+
 // links node in front of before (an empty list gets before itself, as in the original)
 // 0x0056BEC0 (name is ours)
 void ssys::st::List::Insert(ListNode* before, ListNode* node)

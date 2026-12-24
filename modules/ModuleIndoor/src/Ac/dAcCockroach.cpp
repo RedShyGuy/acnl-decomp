@@ -44,7 +44,7 @@ oml::framework::Result AcCockroach::Draw()
 }
 
 // ModuleIndoor.cro +0x05AA5C slot 0x3C
-bool AcCockroach::Unk0()
+u32 AcCockroach::GetTypeMask()
 {
 }
 

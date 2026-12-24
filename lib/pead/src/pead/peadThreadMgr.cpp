@@ -67,6 +67,18 @@ void pead::ThreadMgr::initMainThread_(Heap* heap)
     mThreadPtrTLS.SetValue(reinterpret_cast<uptr>(mainThread));
 }
 
+// 0x0053DDEC slot 0x00 | slot vf_0x00 of pead::IDisposer
+// 0x0053DD94 (deleting dtor)
+pead::ThreadMgr::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this != ThreadMgr::s_pSingletonDisposer) {
+        return;
+    }
+    ThreadMgr::s_pSingletonDisposer = NULL;
+    ThreadMgr::s_pInstance->~ThreadMgr();
+    ThreadMgr::s_pInstance = NULL;
+}
+
 // 0x0053DE3C (name is ours)
 void pead::ThreadMgr::destroy()
 {

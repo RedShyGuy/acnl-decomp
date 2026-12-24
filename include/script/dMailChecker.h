@@ -184,7 +184,7 @@ public:
     {
         typedef void (Evaluator::*CheckFunc)();
         static const u8 KIND_NONE = 3;
-        static const u32 CHECK_NUM = 5;
+        static const s32 CHECK_NUM = 5;
 
         // (inline in MailChecker)
         Evaluator(const WordCPtr& header, Splitter* pSplitter, const WordCPtr& text)

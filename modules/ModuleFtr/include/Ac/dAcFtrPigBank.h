@@ -10,6 +10,6 @@
 class AcFtrPigBank : public ::AcFtr
 {
 public:
-    AcFtrPigBank(); // ctor address unknown
     virtual ~AcFtrPigBank(); // ModuleFtr.cro +0x00676C slot 0x00
 };
+ASSERT_SIZE(AcFtrPigBank, 0x838);

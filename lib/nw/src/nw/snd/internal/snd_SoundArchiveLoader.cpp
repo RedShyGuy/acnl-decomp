@@ -264,7 +264,7 @@ bool nw::snd::internal::SoundArchiveLoader::LoadSequenceSound(u32 soundId, Sound
         if (!m_pSoundArchive->ReadSequenceSoundInfo(soundId, &info)) {
             return false;
         }
-        for (int i = 0; i < 4; ++i) {
+        for (u32 i = 0; i < 4; ++i) {
             const u32 bankId = info.bankIds[i];
             if (bankId != 0xFFFFFFFF && !LoadBank(bankId, pAllocator, loadFlag, loadBlockSize)) {
                 return false;
@@ -453,7 +453,7 @@ bool nw::snd::internal::SoundArchiveLoader::IsSequenceSoundDataLoaded(u32 soundI
         if (!m_pSoundArchive->ReadSequenceSoundInfo(soundId, &info)) {
             return false;
         }
-        for (int i = 0; i < 4; ++i) {
+        for (u32 i = 0; i < 4; ++i) {
             const u32 bankId = info.bankIds[i];
             if (bankId != 0xFFFFFFFF && !IsBankDataLoaded(bankId, loadFlag)) {
                 return false;

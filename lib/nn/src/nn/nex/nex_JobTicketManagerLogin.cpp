@@ -16,7 +16,7 @@ namespace nex {
 void nn::nex::JobTicketManagerLogin::CompleteJob(nn::nex::CallContext::State state, nn::nex::qResult result)
 {
     SetToComplete();
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         pContext->SetStateImpl(state, result, true);
     }

@@ -19,6 +19,12 @@ IMailRecept::~IMailRecept()
 {
     // (only the members are destroyed)
 }
+// 0x00303C18
+bool script::IMailRecept::IsDone() const
+{
+    return m_Status == STATUS_DONE;
+}
+
 // 0x005DDD64 (name is ours)
 void IMailRecept::SetupRandom(IWord* to, IWord* body, IWord* from, s32* toResult, const char* toFile, s32 toLabel,
                               const char* bodyFile, s32 labelA, s32 labelB, s32 labelC, const char* fromFile,

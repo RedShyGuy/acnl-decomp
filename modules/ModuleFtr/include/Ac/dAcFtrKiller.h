@@ -10,6 +10,9 @@
 class AcFtrKiller : public ::AcFtr
 {
 public:
-    AcFtrKiller(); // ctor address unknown
     virtual ~AcFtrKiller(); // ModuleFtr.cro +0x0045A4 slot 0x00
+
+    // the members of the module class are not known yet; the factory sizes and constructs them
+    u8 m_Unknown834[0xC];
 };
+ASSERT_SIZE(AcFtrKiller, 0x840);

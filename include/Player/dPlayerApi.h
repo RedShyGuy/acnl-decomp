@@ -378,7 +378,7 @@ bool PlayerStartChangeEquipSantaBag(u8 isEquip); // 0x005C70B8
 // the own player starts TALK (isTalk) or rests (name is ours)
 void PlayerStartTalkOrRest(bool isTalk); // 0x005C7124
 // the own player holds the item out (TRANSACTION_PASS; kind: PlayerTransKind; name is ours)
-void PlayerStartTransactionPass(u32 kind, const SvFgName* item); // 0x005C7174
+void PlayerStartTransactionPass(u8 kind, const SvFgName* item); // 0x005C7174
 // the own player plays LOAN_COMPLETE_1 and then the delay of the fanfare (not while swimming; ModulePrologue,
 // ModuleWinter; name is ours)
 bool PlayerStartLoanCompleteAnim(); // 0x005C71A8
@@ -462,7 +462,7 @@ bool PlayerStartCockroachesGoneAnnouncement(); // 0x005C836C
 // NpcLockPlayerPermitBit; Func5C7A4C clears it)
 bool Func5C83F0(); // 0x005C83F0
 // the own player takes the item (TRANSACTION_RECEIVE_2; kind: PlayerTransKind; name is ours)
-void PlayerStartTransactionReceive2(u32 kind); // 0x005C8430
+void PlayerStartTransactionReceive2(u8 kind); // 0x005C8430
 // the shared state of the player (below 4) is set to its state with another stage, position, rotation and action
 // (PlayerMakeState): the own player's in PlayerWork::states, the others' in g_PlayerSentState (NULL for a wrong
 // player; when a player went through a door; name is ours)
@@ -583,10 +583,10 @@ bool PlayerIsBusyForReaction(); // 0x005C777C
 void PlayerEndDemoOrder5(); // 0x005C2884
 // the own player puts away what it got in a transaction with kind (PLAYER_TRANS_KIND_*), TALK follows if isTalkAfter
 // (AcPlayer::StartTransactionPutaway; name is ours)
-void PlayerStartTransactionPutaway(u32 kind, bool isTalkAfter); // 0x005C7E24
+void PlayerStartTransactionPutaway(u8 kind, bool isTalkAfter); // 0x005C7E24
 // the own player walks to target (NULL: stays) and receives something in a transaction with kind
 // (AcPlayer::StartTransactionReceive; name is ours)
-void PlayerStartTransactionReceive(u32 kind, const nn::math::VEC3* target); // 0x005C7E58
+void PlayerStartTransactionReceive(u8 kind, const nn::math::VEC3* target); // 0x005C7E58
 // the own player takes medicine (false while swimming; AcPlayer::StartUseMedicine; name is ours)
 bool PlayerStartUseMedicine(u8 isCured); // 0x005C8C40
 // the sound of changing into item (-1: none, the item is not a usual one; name after the address)
@@ -596,11 +596,11 @@ s32 Func536740(const SvFgName* item); // 0x00536740
 // the head position of the actor of the player (the actor's DemoActor::vf_0x5C; NULL without it; name after the address)
 const nn::math::VEC3* Func5C22E4(netgame::PlayerNo player, bool unknown); // 0x005C22E4
 // the map position of the actor of the player (AcPlayer::m_MapPositionF; NULL without it; name is ours)
-const nn::math::VEC3* PlayerGetMapPosition(u32 player, bool unknown); // 0x005C2308
+const nn::math::VEC3* PlayerGetMapPosition(netgame::PlayerNo player, bool unknown); // 0x005C2308
 // the house of a player of the town or of a visitor (NULL: none)
 SvPlayerHouse* PlayerGetHouse(SvPlayer* player); // 0x005C2320
 bool PlayerIsBirthdayBlowout(); // 0x005C23E0
-bool PlayerIsSwimming(u32 player); // 0x005C2410
+bool PlayerIsSwimming(netgame::PlayerNo player); // 0x005C2410
 bool PlayerStartBoxing(const nn::math::VEC3* target); // 0x005C2438
 bool PlayerStartFtrBedLiedownPrepare(const nn::math::VEC3* position, math::Angle16 angle, u8 unknown); // 0x005C2508
 bool PlayerStartCoffeeServe2(u8 unknown); // 0x005C256C
@@ -619,12 +619,12 @@ s32 PlayerGetActorNum(); // 0x005C2850
 u32 PlayerGetBoatSeatOfIndex(u32 index); // 0x005C28A0
 // the shared graphics file of the body model of the players (g_PlayerCommonModelLoader)
 g3d::ResourceLoader* PlayerGetBodyResource(); // 0x005C2938
-const nn::math::VEC3* PlayerGetFloatPosition(u32 player, bool unknown); // 0x005C2944
+const nn::math::VEC3* PlayerGetFloatPosition(netgame::PlayerNo player, bool unknown); // 0x005C2944
 stage::Name PlayerGetEntranceTarget(); // 0x005C29C0
 bool PlayerIsFortuneSeizaWait(); // 0x005C2A08
 bool Func5C2A38(u16* value); // 0x005C2A38
 bool PlayerGetSittingPosition(nn::math::VEC3* position, u32 player); // 0x005C2AD0
-bool PlayerIsExitConnectionWalk(u32 player); // 0x005C2B6C
+bool PlayerIsExitConnectionWalk(netgame::PlayerNo player); // 0x005C2B6C
 bool PlayerStartWarming(); // 0x005C2B98
 bool PlayerChangeShoes(const SvFgName* item, u32 unknown); // 0x005C2BF0
 bool PlayerChangeSocks(const SvFgName* item, u32 unknown); // 0x005C2C58
@@ -816,7 +816,7 @@ bool PlayerHasBoatSeat(netgame::PlayerNo player); // 0x005C9C70
 void PlayerClearBoatSeat(); // 0x005C771C
 // packet PACKET_BOAT_SEAT: the host gives a seat to a guest that asks for one, the others set or clear it
 // (name is ours)
-void PlayerHandleBoatSeatPacket(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x005C0B1C
+void PlayerHandleBoatSeatPacket(netgame::PlayerNo sender, const void* data, u32 size, u32 target, u8 stage); // 0x005C0B1C
 // the own player asks for a seat in the boat when it has none (the host or a single player takes one, a guest sends
 // packet 56; AcPlayer::BeginBoatSitPrepare; name is ours)
 void PlayerRequestBoatSeat(); // 0x005C4558

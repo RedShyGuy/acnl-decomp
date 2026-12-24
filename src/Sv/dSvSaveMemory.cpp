@@ -1,4 +1,5 @@
 #include "Sv/dSvSaveMemory.h"
+#include "Player/dPlayerWork.h"
 #include "Bs/dBsTimeBelWindow.h"
 #include "Sv/dSvTownTune.h"
 
@@ -231,7 +232,7 @@ void SvRestoreAfterNetVisit(SvGardenPlus* data)
     event::Update(&date, false, false);
     netgame::Func582F4C();
     netgame::Func30048C(1, 1);
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     GetGardenDataInline()->townData.shops.nooksHomes.Func2FC8A4(&player->unk_0x8F0A);
     SvGetCurrentPlayer()->unk_0x8F0A = SvFgName::s_Empty;
     SoundMgr::SUpdateTownMelody();

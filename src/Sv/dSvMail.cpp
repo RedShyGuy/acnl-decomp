@@ -738,7 +738,7 @@ void SvMail::Func5BBEFC()
             break;
         }
     }
-    if (GetGardenPlus()->data.players.GetIndex(g_PlayerWork.own.pPlayer) == static_cast<u32>(owner)) {
+    if (GetGardenPlus()->data.players.GetIndex(PlayerGetOwnSvPlayer()) == static_cast<u32>(owner)) {
         SvNpc* npc = FindNpc(npcData->villagers.npcs, &capsule->npc);
         if (npc != NULL) {
             npc->Func112FB0(-4, NULL, 1);

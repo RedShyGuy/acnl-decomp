@@ -8,6 +8,16 @@ const Vector2i& Vector2i::Zero()
     return s_Zero;
 }
 
+// 0x0052F76C
+Vector2i::Vector2i(const Vector2i& other) : x(other.x), y(other.y)
+{
+}
+
+// 0x0052F788
+Vector2i::Vector2i() : x(0), y(0)
+{
+}
+
 // 0x0052F7F0 | libgarden [tier A]
 FieldRect::iterator& FieldRect::iterator::operator++()
 {
@@ -29,6 +39,11 @@ void FieldRect::Include(const Vector2i& pos)
     min.y = min.y < pos.y ? min.y : pos.y;
     max.x = max.x > pos.x ? max.x : pos.x;
     max.y = max.y > pos.y ? max.y : pos.y;
+}
+
+// 0x0052F8D0
+FieldRect::FieldRect(const FieldRect& other) : min(other.min.x, other.min.y), max(other.max.x, other.max.y)
+{
 }
 
 // 0x00748EA4 | libgarden [tier A]

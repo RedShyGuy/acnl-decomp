@@ -33,7 +33,7 @@ oml::framework::Result BsBuoyMgr::Draw()
 }
 
 // ModuleOutdoor.cro +0x07E638 slot 0x3C
-bool BsBuoyMgr::Unk0()
+u32 BsBuoyMgr::GetTypeMask()
 {
 }
 

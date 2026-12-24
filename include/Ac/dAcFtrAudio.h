@@ -56,11 +56,6 @@ public:
     static const u64 START_TIME_NONE = static_cast<u64>(-1);
 
     // (inline in Process::Create<AcFtrAudio> 0x007EBD18)
-    AcFtrAudio()
-    {
-        m_DayNight.m_Num = 0;
-        m_MenuTimer.Clear();
-    }
     ~AcFtrAudio(); // 0x005781E0 slot 0x00
     // 0x005782B0 slot 0x04 (deleting dtor)
     void vf_0x50(u8 message, netgame::PlayerNo player); // 0x0018C884 slot 0x50

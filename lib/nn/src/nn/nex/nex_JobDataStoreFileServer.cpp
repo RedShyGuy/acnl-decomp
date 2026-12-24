@@ -43,7 +43,7 @@ nn::nex::qResult nn::nex::JobDataStoreFileServer::Initialize(unsigned int callCo
 // 0x0039C638 | fefates:bytes [tier B]
 void nn::nex::JobDataStoreFileServer::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         if (result) {
             pContext->SignalSuccess(result);
@@ -59,7 +59,7 @@ void nn::nex::JobDataStoreFileServer::CompleteJob(const nn::nex::qResult& result
 // 0x0039C6B8 | fefates:bytes [tier B]
 void nn::nex::JobDataStoreFileServer::PrepareRequest(nn::nex::HttpConnection* pConnection)
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -79,7 +79,7 @@ void nn::nex::JobDataStoreFileServer::PrepareRequest(nn::nex::HttpConnection* pC
 // 0x00772358 (thunk)
 bool nn::nex::JobDataStoreFileServer::ProcessResponse(const unsigned char* pData, unsigned int size)
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return false;
     }
@@ -103,7 +103,7 @@ bool nn::nex::JobDataStoreFileServer::ProcessResponse(const unsigned char* pData
 // 0x00772448 (thunk)
 unsigned int nn::nex::JobDataStoreFileServer::PostChunkedBuffer(nn::nex::HttpConnection* pConnection, unsigned char* pBuffer, unsigned int size, bool* pIsLast)
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return 0;
     }
@@ -113,7 +113,7 @@ unsigned int nn::nex::JobDataStoreFileServer::PostChunkedBuffer(nn::nex::HttpCon
 // 0x0039C924 | fefates:bytes [tier B]
 void nn::nex::JobDataStoreFileServer::StepWaitingForHttp()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -161,7 +161,7 @@ void nn::nex::JobDataStoreFileServer::StepWaitingForHttp()
 // 0x007724E0 (thunk)
 void nn::nex::JobDataStoreFileServer::ProcessResponseHeader(nn::nex::HttpConnection* pConnection, int statusCode)
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -177,7 +177,7 @@ void nn::nex::JobDataStoreFileServer::ProcessResponseHeader(nn::nex::HttpConnect
 // 0x0039CCBC | fefates:bytes [tier B]
 void nn::nex::JobDataStoreFileServer::StepHttp()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -193,7 +193,7 @@ void nn::nex::JobDataStoreFileServer::StepHttp()
         return;
     }
     // the request is cancelled with the call of the caller
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_CallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_CallContext.m_Id);
     SetToSuspended();
     ResumeOnCallCompletion(&m_CallContext, new Step(&JobDataStoreFileServer::StepWaitingForHttp, ""));
 }

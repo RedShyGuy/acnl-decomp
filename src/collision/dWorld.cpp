@@ -32,7 +32,7 @@ void collision::World::Add(Body* body)
 void collision::World::Clear()
 {
     m_Num = 0;
-    for (u32 i = 0; i < BODY_NUM; i++) {
+    for (s32 i = 0; i < BODY_NUM; i++) {
         m_pBodies[i] = NULL;
     }
 }

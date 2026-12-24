@@ -11,7 +11,8 @@ namespace st {
 class ListNode
 {
 public:
-    ListNode() : m_pPrev(NULL), m_pNext(NULL) {} // 0x00133B64
+    // (defined in the .cpp: the original calls it everywhere)
+    ListNode(); // 0x00133B64
     virtual ~ListNode(); // 0x0056BF98 slot 0x00
 
     ListNode* GetPrev() const { return m_pPrev; } // (name is ours)

@@ -8,6 +8,6 @@ namespace ftr {
 class MannequinResLoader : public ::g3d::ResourceLoader
 {
 public:
-    MannequinResLoader(); // ctor address unknown
+    MannequinResLoader(); // ModuleFtr.cro +0x01A81C (import thunk 0x001504A0)
 };
 } // namespace ftr

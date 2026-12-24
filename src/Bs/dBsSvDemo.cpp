@@ -1,4 +1,5 @@
 #include "Bs/dBsSvDemo.h"
+#include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 
 #include "Audio/bgm/dBgmMgr.h"
@@ -38,7 +39,7 @@ void BsSvDemo::State_Wait()
         return;
     }
     s32 number;
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL && !player->playerFlags.finishedFirstDay) {
         number = 17;
     } else {
@@ -390,7 +391,7 @@ void BsSvDemo::Enter_CannotSave4()
 // 0x006A3538 (name is ours)
 void BsSvDemo::Enter_LockSucceeded()
 {
-    for (u32 i = 0; i < netgame::PLAYER_NO_MAX; i++) {
+    for (s32 i = 0; i < netgame::PLAYER_NO_MAX; i++) {
         if (netgame::GetMyPlayerNo() != i && netgame::IsInSession(static_cast<netgame::PlayerNo>(i & 0xFF), true)) {
             SvCountVisit();
         }

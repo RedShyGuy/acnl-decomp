@@ -33,7 +33,7 @@ oml::framework::Result BsMenuMapModelHome::Draw()
 }
 
 // ModuleExhibition.cro +0x006F58 slot 0x3C
-bool BsMenuMapModelHome::Unk0()
+u32 BsMenuMapModelHome::GetTypeMask()
 {
 }
 

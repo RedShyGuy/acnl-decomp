@@ -33,7 +33,16 @@ public:
     // the state of a cockroach in the netgame (4 bytes; one netgame state each)
     struct NetState
     {
-        NetState(); // 0x0029EF84
+        // (inline: the netgame state functions build it in place; the copy is for the vector constructor of
+        // BsCockroachMgr)
+        NetState() // 0x0029EF84
+        {
+            u8* bytes = reinterpret_cast<u8*>(this);
+            bytes[0] = 0;
+            bytes[1] = 0;
+            bytes[2] = 0;
+            bytes[3] = 0;
+        }
         void Reset(); // 0x0029EF64
 
         u32 unknown0 : 2;

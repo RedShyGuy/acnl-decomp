@@ -70,7 +70,7 @@ void nn::nex::CallContextRegister::CancelCallContexts(void* pOwner, unsigned int
         if (pCallContext->m_State == CallContext::STATE_CALL_IN_PROGRESS &&
             (pCallContext->m_pOwner == pOwner || (ownerId != 0 && pCallContext->m_OwnerId == ownerId))) {
             qVector<u32> ids;
-            Core::GetInstance()->m_pCallContextRegister->GetAssociatedId(pCallContext->m_Id, &ids);
+            Core::GetInstance()->GetCallContextRegister()->GetAssociatedId(pCallContext->m_Id, &ids);
             cancelledIds.insert(cancelledIds.end(), ids.begin(), ids.end());
             qMap<u32, CallContext*>::iterator current = it;
             ++it;
@@ -80,7 +80,7 @@ void nn::nex::CallContextRegister::CancelCallContexts(void* pOwner, unsigned int
         }
     }
     for (u32* pId = cancelledIds.begin(); pId != cancelledIds.end(); pId++) {
-        CallContext* pCallContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(*pId);
+        CallContext* pCallContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(*pId);
         if (pCallContext != NULL) {
             pCallContext->Cancel(CallContext::STATE_CANCELLED);
         }
@@ -98,7 +98,7 @@ void nn::nex::CallContextRegister::CheckExpiredCalls(int unused)
         if (pCallContext->m_State == CallContext::STATE_CALL_IN_PROGRESS && pCallContext->m_Deadline.m_Value != 0 &&
             pCallContext->m_Deadline.m_Value < now.m_Value) {
             qVector<u32> ids;
-            Core::GetInstance()->m_pCallContextRegister->GetAssociatedId(pCallContext->m_Id, &ids);
+            Core::GetInstance()->GetCallContextRegister()->GetAssociatedId(pCallContext->m_Id, &ids);
             cancelledIds.insert(cancelledIds.end(), ids.begin(), ids.end());
             qMap<u32, CallContext*>::iterator current = it;
             ++it;
@@ -108,7 +108,7 @@ void nn::nex::CallContextRegister::CheckExpiredCalls(int unused)
         }
     }
     for (u32* pId = cancelledIds.begin(); pId != cancelledIds.end(); pId++) {
-        CallContext* pCallContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(*pId);
+        CallContext* pCallContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(*pId);
         if (pCallContext != NULL) {
             pCallContext->Cancel(CallContext::STATE_CANCELLED);
         }

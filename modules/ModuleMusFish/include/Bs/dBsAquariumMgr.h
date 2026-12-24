@@ -14,7 +14,7 @@ public:
     virtual oml::framework::Result Finalize(); // ModuleMusFish.cro +0x01E8B0 slot 0x18
     virtual oml::framework::Result Calc(); // ModuleMusFish.cro +0x008260 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleMusFish.cro +0x008078 slot 0x30
-    virtual bool Unk0(); // ModuleMusFish.cro +0x01AAE4 slot 0x3C
+    u32 GetTypeMask(); // ModuleMusFish.cro +0x01AAE4 slot 0x3C
     virtual bool StartInitialize(); // ModuleMusFish.cro +0x007DEC slot 0x40
     virtual oml::framework::Result UpdateInitialize(); // ModuleMusFish.cro +0x007DE4 slot 0x44
     virtual bool EndInitialize(); // ModuleMusFish.cro +0x0077E4 slot 0x48

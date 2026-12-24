@@ -61,7 +61,6 @@ public:
     bool IsInDone(); // 0x006D2718
     void StartIn(); // 0x006D2744
 
-    static BsMenuMap* s_pInstance; // 0x00950C4C
     // the map process has finished its Initialize (set by the map processes)
     static u8 s_IsLoaded; // 0x00950C30
     // the map processes (only the one of m_Mode exists)
@@ -71,6 +70,7 @@ public:
     static BsMenuMapLobby* s_pLobby; // 0x00950C40
     static BsMenuMapModelHome* s_pModelHome; // 0x00950C44
     static BsMenuMapShoppingStreet* s_pShoppingStreet; // 0x00950C48
+    static BsMenuMap* s_pInstance; // 0x00950C4C
 
     u8 m_Unknown0x38;       // 0x38
     u8 m_Unknown0x39;       // 0x39 (1 after the constructor)

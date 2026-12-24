@@ -1,4 +1,5 @@
 #include "Other/dReactionDragIconNode.h"
+#include "Player/dPlayerWork.h"
 
 #include "Other/dFormatBuffer.h"
 #include "Other/dPaneVisible.h"
@@ -59,8 +60,8 @@ void ReactionDragIconNode::UpdateIcon()
             }
         }
     }
-    if (isShown && g_pSvCurrentPlayer != NULL && m_pReactionAnim != NULL) {
-        const s32 index = g_pSvCurrentPlayer->emotes.GetListIndex(m_Index);
+    if (isShown && PlayerGetOwnSvPlayer() != NULL && m_pReactionAnim != NULL) {
+        const s32 index = PlayerGetOwnSvPlayer()->emotes.GetListIndex(m_Index);
         if (index != -1) {
             SetFlagVisible(GetIconPane(), true);
             m_IsActive = true;
@@ -112,7 +113,7 @@ void ReactionDragIconNode::GetName(script::IWord* word)
             }
         }
     } else {
-        player = g_pSvCurrentPlayer;
+        player = PlayerGetOwnSvPlayer();
         if (player == NULL) {
             return;
         }

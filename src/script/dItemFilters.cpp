@@ -259,7 +259,7 @@ bool FilterCandy(const SvFgName* item, u32 appearance)
 bool FilterQ01RequestedItem(const SvFgName* item, u32 appearance)
 {
     if (appearance == APPEARANCE_DEFAULT && !item->Func769190()) {
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL) {
             switch (player->unk_0x8D4C.unk_0xE) {
             case Q01_REQUEST_ITEM_0:

@@ -21,7 +21,7 @@ const int PUBLIC_PORT_TIMEOUT = 5000;
 // 0x0037F2D4 (name is ours)
 void nn::nex::JobCheckAndRelay::Fail()
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(qResult::FAILURE), false);
     }
@@ -31,7 +31,7 @@ void nn::nex::JobCheckAndRelay::Fail()
 // 0x0037F350 (name is ours)
 void nn::nex::JobCheckAndRelay::WaitForPublicPort()
 {
-    if (RootTransport::GetInstance() == NULL || Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL ||
+    if (RootTransport::GetInstance() == NULL || Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL ||
         m_Deadline < SystemClock::GetTime()) {
         SetStepInline(&JobCheckAndRelay::Fail, "");
         return;
@@ -55,7 +55,7 @@ void nn::nex::JobCheckAndRelay::WaitForProbes()
         SetStepInline(&JobCheckAndRelay::Fail, "");
         return;
     }
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext == NULL) {
         SetStepInline(&JobCheckAndRelay::Fail, "");
         return;
@@ -106,12 +106,12 @@ void nn::nex::JobCheckAndRelay::WaitForProbes()
 // 0x0037F768 (name is ours)
 void nn::nex::JobCheckAndRelay::CheckPublicPort()
 {
-    if (Network::GetInstance() != NULL && Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) != NULL) {
+    if (Network::GetInstance() != NULL && Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) != NULL) {
         NATRelayInterface* pInterface = Network::GetInstance()->m_pNATTraversalEngine->m_pRelayInterface;
         if (pInterface != NULL) {
             InetAddress address;
             pInterface->CheckCurrentPublicPort(&m_Context, address, true);
-            Core::GetInstance()->m_pCallContextRegister->m_Associations.insert(std::pair<const u32, u32>(m_CallContextId, m_Context.m_Id));
+            Core::GetInstance()->GetCallContextRegister()->m_Associations.insert(std::pair<const u32, u32>(m_CallContextId, m_Context.m_Id));
             SetStepInline(&JobCheckAndRelay::WaitForPublicPort, "");
             m_Deadline = SystemClock::GetTime() + PUBLIC_PORT_TIMEOUT;
             return;
@@ -124,7 +124,7 @@ void nn::nex::JobCheckAndRelay::CheckPublicPort()
 void nn::nex::JobCheckAndRelay::SendProbeRequest()
 {
     if (Network::GetInstance() != NULL && RootTransport::GetInstance() != NULL &&
-        Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) != NULL) {
+        Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) != NULL) {
         NATTraversalEngine* pEngine = Network::GetInstance()->m_pNATTraversalEngine;
         NATRelayInterface* pInterface = pEngine->m_pRelayInterface;
         if (pInterface != NULL) {

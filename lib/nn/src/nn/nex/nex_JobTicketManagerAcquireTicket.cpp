@@ -21,7 +21,7 @@ namespace {
 // (inline) the call context of the caller succeeds
 inline void SignalSuccess(u32 callContextId)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(callContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(callContextId);
     if (pContext != NULL) {
         pContext->SetStateImpl(CallContext::STATE_SUCCESS, qResult(qResult::SUCCESS), true);
     }

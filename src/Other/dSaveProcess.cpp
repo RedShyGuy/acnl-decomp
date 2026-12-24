@@ -1,4 +1,5 @@
 #include "Other/dSaveProcess.h"
+#include "Player/dPlayerWork.h"
 
 #include "Bs/dBsPartsSaveMgr.h"
 #include "Other/dHeapInit.h"
@@ -145,7 +146,7 @@ void SvPrepareSaveAmiibo()
 void SvPrepareSavePlayer()
 {
     const PlayerSaveNumber saveNo = SvGetPlayerSaveNo();
-    g_PlayerWork.own.pPlayer->UpdateChecksums(saveNo);
+    PlayerGetOwnSvPlayer()->UpdateChecksums(saveNo);
 }
 
 // 0x001D3C34 (name is ours)

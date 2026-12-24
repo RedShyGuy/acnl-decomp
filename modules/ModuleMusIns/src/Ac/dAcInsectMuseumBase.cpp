@@ -12,7 +12,7 @@ AcInsectMuseumBase::~AcInsectMuseumBase()
 }
 
 // ModuleMusIns.cro +0x011F30 slot 0x3C
-bool AcInsectMuseumBase::Unk0()
+u32 AcInsectMuseumBase::GetTypeMask()
 {
 }
 

@@ -32,7 +32,7 @@ oml::framework::Result AcNpcSpExhibition::Draw()
 }
 
 // ModuleDowntownEx.cro +0x001CBC slot 0x3C
-bool AcNpcSpExhibition::Unk0()
+u32 AcNpcSpExhibition::GetTypeMask()
 {
 }
 

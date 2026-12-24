@@ -15,8 +15,9 @@ class Allocator;
 class FileData
 {
 public:
-    FileData() : m_pHeap(NULL), m_pData(NULL), m_Size(0), m_IsLoaded(false) {} // 0x0012D3A0
-    ~FileData() {} // 0x0013C988
+    // (defined in the .cpp: the original calls them everywhere)
+    FileData(); // 0x0012D3A0
+    ~FileData(); // 0x0013C988
     // forgets the buffer (does not free it)
     void Clear(); // 0x0056AF74
 

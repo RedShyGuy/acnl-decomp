@@ -1,4 +1,5 @@
 #include "Sv/dSvMyDesign.h"
+#include "Player/dPlayerWork.h"
 
 #include <string.h>
 #include "netgame/dAvatarId.h"
@@ -518,8 +519,8 @@ void SvMyDesign::FillUnusedParts()
 // 0x001B42E8
 void SvMyDesign::SetCreatorToCurrentPlayer()
 {
-    if (g_pSvCurrentPlayer != NULL) {
-        netgame::AssignPersonalId(&creatorData, &g_pSvCurrentPlayer->playerInfo);
+    if (PlayerGetOwnSvPlayer() != NULL) {
+        netgame::AssignPersonalId(&creatorData, &PlayerGetOwnSvPlayer()->playerInfo);
     }
 }
 
@@ -807,10 +808,10 @@ bool SvMyDesign::IsWearable() const
 // 0x0070C898
 bool SvMyDesign::IsCreatedByCurrentPlayer() const
 {
-    if (g_pSvCurrentPlayer == NULL) {
+    if (PlayerGetOwnSvPlayer() == NULL) {
         return false;
     }
-    return g_pSvCurrentPlayer->playerInfo.IsSamePersonalId(&creatorData);
+    return PlayerGetOwnSvPlayer()->playerInfo.IsSamePersonalId(&creatorData);
 }
 
 // 0x0070C8C4

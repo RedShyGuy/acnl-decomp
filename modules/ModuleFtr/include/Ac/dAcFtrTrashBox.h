@@ -10,6 +10,11 @@
 class AcFtrTrashBox : public ::AcFtr
 {
 public:
-    AcFtrTrashBox(); // ctor address unknown
     virtual ~AcFtrTrashBox(); // ModuleFtr.cro +0x00A2C8 slot 0x00
+
+    // the members of the module class are not known yet; the factory sizes and constructs them
+    u8 m_Unknown834[0x4];
+    Timer m_Timer838; // 0x838 (constructed by the factory)
 };
+ASSERT_OFFSET(AcFtrTrashBox, m_Timer838, 0x838);
+ASSERT_SIZE(AcFtrTrashBox, 0x840);

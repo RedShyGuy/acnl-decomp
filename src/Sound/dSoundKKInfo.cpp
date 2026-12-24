@@ -7,6 +7,16 @@ SoundKKInfo* SoundKKInfo::s_pInstance = NULL;
 // 0x0094E008
 SoundKKInfo::SingletonDisposer_* SoundKKInfo::s_pSingletonDisposer = NULL;
 
+// 0x001D9AD4
+// 0x001D9A90 (deleting dtor)
+SoundKKInfo::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this == s_pSingletonDisposer) {
+        s_pSingletonDisposer = NULL;
+        s_pInstance = NULL;
+    }
+}
+
 // 0x0083B980
 const SoundKKInfo::Song SoundKKInfo::s_Songs[SONG_NUM] = {
     {"kk01_Sanbika", 4, 3, 2, 0x1E5F, 0xFB4, 32, 40, 16},

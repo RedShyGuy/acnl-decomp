@@ -13,7 +13,8 @@ class FieldBuilder
 {
 public:
     // (inline in the constructors of the builders; a copy)
-    explicit FieldBuilder(Field* field) : m_pField(field) {} // 0x00201138
+    // (defined in the .cpp: the original calls it everywhere)
+    explicit FieldBuilder(Field* field); // 0x00201138
     virtual ~FieldBuilder();
     // the grounds of the blocks (BgInfo::SetName)
     virtual void SetupBlocks() = 0;  // slot 0x08

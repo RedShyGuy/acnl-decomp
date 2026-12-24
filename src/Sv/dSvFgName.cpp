@@ -1,4 +1,5 @@
 #include "Sv/dSvFgName.h"
+#include "Player/dPlayerWork.h"
 #include "Item/item_Api.h"
 #include "Bs/dBsFtrMgrExtern.h"
 #include "Sv/dFlowerGenes.h"
@@ -575,6 +576,15 @@ SvFgName::SvFgName(SvFgName::ID name)
     if (group < 2) {
         (this->*s_InitFlagsFunctions[group])();
     }
+}
+
+// 0x002FC18C
+SvFgName::SvFgName() : id(NAME_EMPTY), flags(0) {}
+
+// 0x002F776C
+SvFgName::~SvFgName()
+{
+    // empty (in the original too)
 }
 
 // 0x002FC9C4
@@ -2759,7 +2769,7 @@ design:
                 index = fabric >= 40 ? fabric - 40 : fabric % 10;
             }
         }
-        const SvPlayer* player = g_pSvCurrentPlayer;
+        const SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player == NULL) {
             return false;
         }

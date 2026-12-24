@@ -20,6 +20,17 @@ SoundBarcarollePlayer* SoundBarcarollePlayer::s_pInstance = NULL;
 // 0x0094DCBC
 SoundBarcarollePlayer::SingletonDisposer_* SoundBarcarollePlayer::s_pSingletonDisposer = NULL;
 
+// 0x0032B704
+// 0x0032B698 (deleting dtor)
+SoundBarcarollePlayer::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this == s_pSingletonDisposer) {
+        s_pSingletonDisposer = NULL;
+        s_pInstance->~SoundBarcarollePlayer();
+        s_pInstance = NULL;
+    }
+}
+
 // 0x0032BDBC
 SoundBarcarollePlayer::SoundBarcarollePlayer()
     : m_State(STATE_NONE), m_NoteIndex(-1), m_Index(-1), m_BaseIndex(0), m_Frames(0), m_NoteKind(-1), m_Phrase(-1), _1EB8(0),

@@ -32,7 +32,7 @@ oml::framework::Result BsObjControl::Draw()
 }
 
 // ModuleFtr.cro +0x01EB6C slot 0x3C
-bool BsObjControl::Unk0()
+u32 BsObjControl::GetTypeMask()
 {
 }
 

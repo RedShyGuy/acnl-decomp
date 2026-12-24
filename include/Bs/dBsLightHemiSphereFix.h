@@ -10,6 +10,9 @@
 class BsLightHemiSphereFix : public ::BsLightHemiSphereBase
 {
 public:
+    BsLightHemiSphereFix()
+    {
+    }
     virtual ~BsLightHemiSphereFix(); // 0x00305D2C slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x00305D04 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Initialize(); // 0x0030571C slot 0x0C | slot vf_0x0C of oml::framework::Process

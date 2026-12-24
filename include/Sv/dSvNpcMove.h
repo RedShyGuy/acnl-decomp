@@ -56,7 +56,7 @@ struct SvNpcDataUnk1764E;
 void Func310C48(SvNpc* list, const SvNpc* npc); // 0x00310C48 (Thumb)
 // (Thumb; names are ours) the places of the kept villagers SvNpcData::unk_0x1976C as two rows of two (row 0: the two
 // places of Func310C48): the place / the place is cleared (ClearVillager; nothing out of range); in
-// src/Sv/dSvNpcGiftsThumb.cpp / src/Sv/dSvNpcMove.cpp
+// src/Sv/dSvNpcGifts.cpp / src/Sv/dSvNpcMoveThumb.cpp
 SvNpc* GetKeptVillager(SvNpc* list, s32 row, s32 index); // 0x0011B424 (Thumb)
 void ClearKeptVillager(SvNpc* list, u32 row, u32 index); // 0x00114178 (Thumb)
 // (Thumb, name is ours) a villager is kept in the place (row, index; nothing out of range) when Func3111FC or

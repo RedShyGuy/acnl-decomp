@@ -32,8 +32,6 @@ namespace {
 const u8 HAND_GRAB_TIMER = 12;
 // the sound of the talk window of the warnings
 const u8 TALK_OPEN_SOUND = 2;
-// the player PlayerIsSwimming tests
-const u32 PLAYER_SELF = 4;
 } // namespace
 
 // 0x0084B8DC
@@ -580,16 +578,16 @@ void BsMenuItemChange::SetupDisabledSlots()
             if (item->IsEmpty()) {
                 isDisabled = false;
             } else if (m_ItemWindow.Func26FE64(item)) {
-                isDisabled = PlayerIsSwimming(PLAYER_SELF);
+                isDisabled = PlayerIsSwimming(netgame::PLAYER_NO_MY_NO);
             } else if (m_ItemWindow.Func76B74C(slot)) {
-                isDisabled = PlayerIsSwimming(PLAYER_SELF);
+                isDisabled = PlayerIsSwimming(netgame::PLAYER_NO_MY_NO);
             } else if (m_ItemWindow.IsFishOutdoors(item) && m_CanRelease) {
                 isDisabled = false;
             } else if (m_ItemWindow.IsInsectOutdoors(item)) {
-                isDisabled = PlayerIsSwimming(PLAYER_SELF);
+                isDisabled = PlayerIsSwimming(netgame::PLAYER_NO_MY_NO);
             } else if (!item->IsEmpty() && stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) &&
                        item->GetKind() == item::KIND_SNOW_CRYSTAL) {
-                isDisabled = PlayerIsSwimming(PLAYER_SELF);
+                isDisabled = PlayerIsSwimming(netgame::PLAYER_NO_MY_NO);
             }
             if (m_Kind == BsMenuMgr::MENU_ITEM_CHANGE_THROW_SWAP && !item->IsEmpty() &&
                 stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) && (Func76D49C(item) || item->Func769190())) {

@@ -19,12 +19,6 @@ public:
     template <typename It>
     qVector(It first, It last) : base_type(first, last) {}
     ~qVector() {}
-
-    qVector& operator=(const qVector& other)
-    {
-        base_type::operator=(other);
-        return *this;
-    }
 };
 } // namespace nex
 } // namespace nn

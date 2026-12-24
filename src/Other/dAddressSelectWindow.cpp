@@ -1,4 +1,5 @@
 #include "Other/dAddressSelectWindow.h"
+#include "Player/dPlayerWork.h"
 
 #include <string.h>
 #include <new>
@@ -126,7 +127,7 @@ void AddressSelectWindow::ChangePage()
 // 0x002ED1A4 (name is ours)
 void AddressSelectWindow::BuildEntries()
 {
-    SvPlayer* me = g_PlayerWork.own.pPlayer;
+    SvPlayer* me = PlayerGetOwnSvPlayer();
     SvGardenData* garden = &GetGardenPlus()->data;
     SvPlayerData* players = &garden->players;
     const u32 playerNum = players->CountValid();

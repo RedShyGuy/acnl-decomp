@@ -11,6 +11,7 @@
 #include "demo/demo_Api.h"
 #include "field/dFdInfo.h"
 #include "netgame/dPacketId.h"
+#include "netgame/dStateFunctions.h"
 #include "netgame/netgame_Api.h"
 #include "Other/dActor.h"
 #include "Other/dHeapInit.h"
@@ -113,16 +114,6 @@ void BsCockroachMgr::NetState::Reset()
 {
     isCreated = 0;
     unknown26 = NET_STATE_UNKNOWN_26;
-}
-
-// 0x0029EF84 (name is ours)
-BsCockroachMgr::NetState::NetState()
-{
-    u8* bytes = reinterpret_cast<u8*>(this);
-    bytes[0] = 0;
-    bytes[1] = 0;
-    bytes[2] = 0;
-    bytes[3] = 0;
 }
 
 // 0x001BEFA8 (name is ours)
@@ -481,3 +472,14 @@ BsCockroachMgr::~BsCockroachMgr()
 {
     // (only the members are destroyed)
 }
+
+namespace netgame {
+
+// 0x0017C74C (name is ours)
+// a cleared state (the state functions call it: in the original not in their file, which file is unknown)
+void InitCockroachState(void* state)
+{
+    *static_cast<BsCockroachMgr::NetState*>(state) = BsCockroachMgr::NetState();
+}
+
+} // namespace netgame

@@ -13,7 +13,7 @@ namespace {
 // (inline) the call context of the job is still registered
 inline bool IsCallContextRegistered(u32 id)
 {
-    return Core::GetInstance()->m_pCallContextRegister->GetCallContext(id) != NULL;
+    return Core::GetInstance()->GetCallContextRegister()->GetCallContext(id) != NULL;
 }
 
 // (inline) the object of the holder is released and deleted
@@ -51,7 +51,7 @@ void nn::nex::JobManageAccount::CompleteJob()
 void nn::nex::JobManageAccount::CompleteJobImpl(nn::nex::CallContext::State state, nn::nex::qResult result)
 {
     SetToComplete();
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         pContext->SetStateImpl(state, result, true);
     }

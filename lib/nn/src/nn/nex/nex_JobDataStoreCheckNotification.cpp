@@ -46,7 +46,7 @@ nn::nex::qResult nn::nex::JobDataStoreCheckNotification::Initialize(unsigned int
     m_GetsUrl = getsUrl;
     m_pIsLogicServerError = pIsLogicServerError;
     *pIsLogicServerError = false;
-    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId))->m_pCredentials);
+    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId))->m_pCredentials);
     if (m_GetsUrl || String::IsEqual(m_Url.m_pString, L"") || String::IsEqual(m_Url.m_pString, L"invalidurl") || m_Interval == 0) {
         SetStep(Step(&JobDataStoreCheckNotification::StepLogicServerGetNotificationUrl, ""));
     } else {
@@ -59,7 +59,7 @@ nn::nex::qResult nn::nex::JobDataStoreCheckNotification::Initialize(unsigned int
 // 0x003BF9D0 | fefates:bytes [tier B]
 void nn::nex::JobDataStoreCheckNotification::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         if (result) {
             if (m_IsInvalid) {
@@ -85,12 +85,12 @@ void nn::nex::JobDataStoreCheckNotification::CompleteJob(const nn::nex::qResult&
 // 0x00772670 (thunk)
 void nn::nex::JobDataStoreCheckNotification::PrepareRequest(nn::nex::HttpConnection* pConnection)
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
     pConnection->m_ThreadPriority = m_ThreadPriority;
-    if (m_UrlInfo.m_RootCaCert.size() != 0) {
+    if (!m_UrlInfo.m_RootCaCert.empty()) {
         pConnection->AddRootCa(m_UrlInfo.m_RootCaCert.begin(), m_UrlInfo.m_RootCaCert.size());
     }
 }
@@ -99,7 +99,7 @@ void nn::nex::JobDataStoreCheckNotification::PrepareRequest(nn::nex::HttpConnect
 // 0x007726F8 (thunk)
 bool nn::nex::JobDataStoreCheckNotification::ProcessResponse(const unsigned char* pData, unsigned int size)
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return false;
     }
@@ -122,7 +122,7 @@ void nn::nex::JobDataStoreCheckNotification::ProcessResponseHeader(nn::nex::Http
 // 0x003BFC04 (name is ours)
 void nn::nex::JobDataStoreCheckNotification::StepLogicServerGetNotificationUrl()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -137,7 +137,7 @@ void nn::nex::JobDataStoreCheckNotification::StepLogicServerGetNotificationUrl()
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
     SetToSuspended();
     ResumeOnCallCompletion(&m_ProtocolCallContext, new Step(&JobDataStoreCheckNotification::StepWaitingLogicServerGetNotificationUrl, ""));
 }
@@ -145,7 +145,7 @@ void nn::nex::JobDataStoreCheckNotification::StepLogicServerGetNotificationUrl()
 // 0x003BFD94 | fefates:bytes [tier B]
 void nn::nex::JobDataStoreCheckNotification::StepFileServerCheckNotificationFile()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -156,7 +156,7 @@ void nn::nex::JobDataStoreCheckNotification::StepFileServerCheckNotificationFile
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
     SetToSuspended();
     ResumeOnCallCompletion(&m_ProtocolCallContext, new Step(&JobDataStoreCheckNotification::StepWaitingFileServerCheckNotificationFile, ""));
 }
@@ -164,7 +164,7 @@ void nn::nex::JobDataStoreCheckNotification::StepFileServerCheckNotificationFile
 // 0x003BFECC | fefates:bytes [tier B]
 void nn::nex::JobDataStoreCheckNotification::StepWaitingLogicServerGetNotificationUrl()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -185,7 +185,7 @@ void nn::nex::JobDataStoreCheckNotification::StepWaitingLogicServerGetNotificati
 // 0x003C006C | fefates:bytes [tier B]
 void nn::nex::JobDataStoreCheckNotification::StepWaitingFileServerCheckNotificationFile()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }

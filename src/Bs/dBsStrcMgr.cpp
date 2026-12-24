@@ -1,4 +1,5 @@
 #include "Bs/dBsStrcMgr.h"
+#include "Player/dPlayerWork.h"
 #include "Sv/dSvHolder.h"
 #include "Other/dAddressBook.h"
 #include "Other/dAutoCampBook.h"
@@ -1196,7 +1197,7 @@ bool BsStrcMgr::Func6DCC34()
     if (items != NULL && GetGardenPlus()->data.townData.shops.campground.campingCars[1] == NPC_ID_SP_FIRST + 9) {
         return false;
     }
-    const SvPlayer* player = g_PlayerWork.own.pPlayer;
+    const SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return false;
     }

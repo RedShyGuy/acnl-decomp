@@ -12,6 +12,11 @@ u32 ArcResAccReader::s_DefaultAlignment = 0x80;
 // 0x00976C38
 u32 ArcResAccReader::s_DefaultChunkSize = 0x80000;
 
+// 0x00120D68 | libgarden [tier A]
+ssys::ma::lyt::ArcResAccReader::ArcResAccReader() : m_pArc(NULL)
+{
+}
+
 // 0x00133A20 | libgarden [tier A]
 void ssys::ma::lyt::ArcResAccReader::Clear()
 {

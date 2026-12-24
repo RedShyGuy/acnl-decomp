@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMyDesign.h"
+#include "Player/dPlayerWork.h"
 #include "ftr/dFtrApi.h"
 #include "Player/dPlayerApi.h"
 #include "Camera/camera_Api.h"
@@ -120,7 +121,7 @@ const s32 BUTTON_CURSOR_TIMER = 11;
 // the designs of the current player
 inline SvPlayerDesigns* GetDesigns()
 {
-    return &g_PlayerWork.own.pPlayer->designs;
+    return &PlayerGetOwnSvPlayer()->designs;
 }
 
 } // namespace

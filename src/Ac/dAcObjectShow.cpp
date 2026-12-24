@@ -575,7 +575,7 @@ void AcObjectShow::ReleaseFish(const SvFgName* item, const nn::math::VEC3* posit
     } else {
         m_TargetPosition = m_StartPosition;
     }
-    const bool isSwimming = PlayerIsSwimming(m_Player);
+    const bool isSwimming = PlayerIsSwimming(static_cast<netgame::PlayerNo>(m_Player));
     if (isSwimming) {
         // (in front of the swimming player)
         nn::math::VEC3 point = m_TargetPosition;

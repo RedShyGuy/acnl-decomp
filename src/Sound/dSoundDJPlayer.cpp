@@ -111,6 +111,17 @@ f32 s_UnusedSixthOfUnit = static_cast<f32>(static_cast<u16>(FdInfo::UNIT_WORLD_S
 // 0x0094DD18
 SoundDJPlayer::StartPosition SoundDJPlayer::s_StartPosition;
 
+// 0x0024565C
+// 0x00245604 (deleting dtor)
+SoundDJPlayer::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this == s_pSingletonDisposer) {
+        s_pSingletonDisposer = NULL;
+        s_pInstance->~SoundDJPlayer();
+        s_pInstance = NULL;
+    }
+}
+
 // 0x00246D30
 SoundDJPlayer::SoundDJPlayer()
     : m_IsInitialized(false), m_State(STATE_NONE), m_DateState(0), m_Song(255), m_NextSong(255), m_HandleIndex(0),

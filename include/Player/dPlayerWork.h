@@ -273,6 +273,15 @@ ASSERT_OFFSET(PlayerWork, allocator, 0x2A9FC);
 ASSERT_SIZE(PlayerWork, 0x2AA0C);
 extern PlayerWork g_PlayerWork;
 
+// the player of this console (PlayerWork::own; name is ours). The original reads it over the address of own,
+// which keeps the offset 0x234 in the load; only some functions of dPlayerApi.cpp and dSvApi.cpp read the member
+// directly.
+inline SvPlayer* PlayerGetOwnSvPlayer()
+{
+    const PlayerOwnWork* own = &g_PlayerWork.own;
+    return own->pPlayer;
+}
+
 // resets the work of all players (the title and the save data apply it)
 void PlayerResetAll(); // 0x005C06A4
 // resets the flags of unkFlags, the work of the own player and of the stage (from a Thumb veneer)

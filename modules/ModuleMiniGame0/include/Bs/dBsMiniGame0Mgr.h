@@ -15,7 +15,7 @@ public:
     virtual oml::framework::Result Finalize(); // ModuleMiniGame0.cro +0x0D7A74 slot 0x18
     virtual oml::framework::Result Calc(); // ModuleMiniGame0.cro +0x004900 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleMiniGame0.cro +0x0048A8 slot 0x30
-    virtual bool Unk0(); // ModuleMiniGame0.cro +0x0B7470 slot 0x3C
+    u32 GetTypeMask(); // ModuleMiniGame0.cro +0x0B7470 slot 0x3C
     virtual bool StartInitialize(); // ModuleMiniGame0.cro +0x001C1C slot 0x40
     virtual oml::framework::Result UpdateInitialize(); // ModuleMiniGame0.cro +0x001980 slot 0x44
     virtual bool EndInitialize(); // ModuleMiniGame0.cro +0x001860 slot 0x48

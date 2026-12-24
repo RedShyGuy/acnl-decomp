@@ -97,7 +97,7 @@ void SoundTv07Hero::UpdateProgram(s32 frame)
         m_ChangeCount = 1;
     } else if (m_ChangeCount == 1 && GetRandom(2) == 0) {
         m_ChangeCount++;
-    } else if (m_ChangeCount >= 1) {
+    } else if (m_ChangeCount > 0) {
         m_ChangeCount = 0;
         m_IsTrackMuted ^= 1;
     }

@@ -68,7 +68,7 @@ nn::nex::qResult nn::nex::JobDataStorePostObject<Traits>::Initialize(unsigned in
             m_pData = pData;
         }
     }
-    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId))->m_pCredentials);
+    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId))->m_pCredentials);
     StepSequenceJob::SetStep(StepSequenceJob::Step(&JobDataStorePostObject::StepLogicServerPreparePostObject, ""));
     bool isSuccess = true;
     return qResult(isSuccess);
@@ -77,7 +77,7 @@ nn::nex::qResult nn::nex::JobDataStorePostObject<Traits>::Initialize(unsigned in
 template <typename Traits>
 void nn::nex::JobDataStorePostObject<Traits>::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         if (result) {
             *m_pDataId = m_ReqPostInfo.m_DataId;
@@ -94,7 +94,7 @@ void nn::nex::JobDataStorePostObject<Traits>::CompleteJob(const nn::nex::qResult
 template <typename Traits>
 void nn::nex::JobDataStorePostObject<Traits>::StepLogicServerPreparePostObject()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -103,7 +103,7 @@ void nn::nex::JobDataStorePostObject<Traits>::StepLogicServerPreparePostObject()
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
     Job::SetToSuspended();
     StepSequenceJob::ResumeOnCallCompletion(&m_ProtocolCallContext, new StepSequenceJob::Step(&JobDataStorePostObject::StepFileServerPostObject, ""));
 }
@@ -111,7 +111,7 @@ void nn::nex::JobDataStorePostObject<Traits>::StepLogicServerPreparePostObject()
 template <typename Traits>
 void nn::nex::JobDataStorePostObject<Traits>::StepFileServerPostObject()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -136,7 +136,7 @@ void nn::nex::JobDataStorePostObject<Traits>::StepFileServerPostObject()
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
     Job::SetToSuspended();
     StepSequenceJob::ResumeOnCallCompletion(&m_ProtocolCallContext, new StepSequenceJob::Step(&JobDataStorePostObject::StepLogicServerCompletePostObject, ""));
 }
@@ -144,7 +144,7 @@ void nn::nex::JobDataStorePostObject<Traits>::StepFileServerPostObject()
 template <typename Traits>
 void nn::nex::JobDataStorePostObject<Traits>::StepLogicServerCompletePostObject()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -164,7 +164,7 @@ void nn::nex::JobDataStorePostObject<Traits>::StepLogicServerCompletePostObject(
         CompleteJob(m_PostResult ? m_PostResult : qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
     Job::SetToSuspended();
     StepSequenceJob::ResumeOnCallCompletion(&m_ProtocolCallContext, new StepSequenceJob::Step(&JobDataStorePostObject::StepWaitingLogicServerCompletePostObject, ""));
 }
@@ -172,7 +172,7 @@ void nn::nex::JobDataStorePostObject<Traits>::StepLogicServerCompletePostObject(
 template <typename Traits>
 void nn::nex::JobDataStorePostObject<Traits>::StepWaitingLogicServerCompletePostObject()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }

@@ -1,4 +1,5 @@
 #include "script/dTalkSeq.h"
+#include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 #include "weather/weather_Api.h"
 #include "script/dChoiceStandardWin.h"
@@ -1474,7 +1475,7 @@ void TalkSeq::Tag10_13(const Tag* tag)
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL && player->playerInfo.IsValid()) {
         index = GetTanLevel(&player->playerAppearance);
-        if (index >= 8) {
+        if (index > 7) {
             index = 7;
         } else if (index < 0) {
             index = 0;
@@ -1568,7 +1569,7 @@ void TalkSeq::Tag10_20(const Tag* tag)
     u16 labels[3];
     GetTagArgs(tag, labels, 3);
     u32 index = 2;
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL && player->playerFlags.hasBeeSting) {
         index = player->HasHatOrAccessoryFlag20() ? 1 : 0;
     }

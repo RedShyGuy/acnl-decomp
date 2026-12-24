@@ -37,7 +37,7 @@ u32 g_MaxNATCheckAttempts = 3;
 // 0x003796CC (name is ours)
 void nn::nex::JobNATCheckBase::Finish()
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     m_Socket.Close();
     if (pContext == NULL) {
         if (m_ResolveContext.m_State == CallContext::STATE_CALL_IN_PROGRESS) {
@@ -71,7 +71,7 @@ void nn::nex::JobNATCheckBase::Finish()
 // 0x0037986C (name is ours)
 void nn::nex::JobNATCheckBase::ReceiveReplies()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         SetStep(Step(&JobNATCheckBase::Finish, ""));
         return;
     }
@@ -107,7 +107,7 @@ void nn::nex::JobNATCheckBase::ReceiveReplies()
 // 0x00379A8C (name is ours)
 void nn::nex::JobNATCheckBase::WaitForURLs()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         SetStep(Step(&JobNATCheckBase::Finish, ""));
         return;
     }
@@ -134,7 +134,7 @@ void nn::nex::JobNATCheckBase::Start()
         SetStep(Step(&JobNATCheckBase::Finish, ""));
         return;
     }
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         SetStep(Step(&JobNATCheckBase::Finish, ""));
         return;
     }
@@ -154,7 +154,7 @@ void nn::nex::JobNATCheckBase::Start()
     JobNameResolve* pJob = new JobNameResolve(g_NameResolutionThreadPriority, g_NameResolutionCoreNo, &RootTransport::InitializeNATCheckURLs);
     pJob->Initialize(m_ResolveContext.m_Id);
     Scheduler::GetInstance()->Queue(pJob, true);
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_ResolveContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ResolveContext.m_Id);
     SetToSuspended();
     ResumeOnCallCompletion(&m_ResolveContext, new Step(&JobNATCheckBase::WaitForURLs, ""));
 }
@@ -186,7 +186,7 @@ bool nn::nex::JobNATCheckBase::InitializeSocket()
 // 0x00393374 slot 0x34 (name is ours)
 void nn::nex::JobCheckPublicAddress::StartCheck()
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext == NULL) {
         SetStep(Step(&JobNATCheckBase::Finish, ""));
         return;
@@ -206,7 +206,7 @@ void nn::nex::JobCheckPublicAddress::SendRequests()
         SetStep(Step(&JobNATCheckBase::Finish, ""));
         return;
     }
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         SetStep(Step(&JobNATCheckBase::Finish, ""));
         return;
     }
@@ -237,7 +237,7 @@ void nn::nex::JobCheckPublicAddress::SendRequests()
 // 0x003986C4 slot 0x34 (name is ours)
 void nn::nex::JobCheckNATProperties::StartCheck()
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext == NULL) {
         SetStep(Step(&JobNATCheckBase::Finish, ""));
         return;
@@ -257,7 +257,7 @@ void nn::nex::JobCheckNATProperties::SendRequests()
         SetStep(Step(&JobNATCheckBase::Finish, ""));
         return;
     }
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         SetStep(Step(&JobNATCheckBase::Finish, ""));
         return;
     }

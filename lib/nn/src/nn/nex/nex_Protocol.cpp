@@ -28,7 +28,7 @@ nn::nex::CallContext* nn::nex::Protocol::RetrieveCallContext(nn::nex::Message* p
 {
     u32 callId;
     pMessage->ExtractPrimitive(&callId);
-    return Core::GetInstance()->m_pCallContextRegister->GetCallContext(callId);
+    return Core::GetInstance()->GetCallContextRegister()->GetCallContext(callId);
 }
 
 // 0x003D5A30 | mk7dlp:bytes [tier A]

@@ -9,7 +9,7 @@ namespace nex {
 // 0x0039C274 (name is ours)
 void nn::nex::JobCallContextCallback::ProcessCallResult()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -19,7 +19,7 @@ void nn::nex::JobCallContextCallback::ProcessCallResult()
 // 0x0039C2F8 | fefates:bytes [tier B]
 void nn::nex::JobCallContextCallback::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         if (result.m_Code >= 0) {
             pContext->SetStateImpl(CallContext::STATE_SUCCESS, result, true);
@@ -38,7 +38,7 @@ void nn::nex::JobCallContextCallback::CompleteJob(const nn::nex::qResult& result
 // 0x0039C3B8 (name is ours)
 void nn::nex::JobCallContextCallback::WaitForCall()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }

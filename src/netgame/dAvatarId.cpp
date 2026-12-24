@@ -155,7 +155,7 @@ s32 netgame::AvatarIdList::Find(const AvatarId& id) const
     if (!id.IsValid()) {
         return -1;
     }
-    for (s32 i = 0; i < NUM; i++) {
+    for (u32 i = 0; i < NUM; i++) {
         if (m_Ids[i].IsValid() && m_Ids[i] == id) {
             return i;
         }

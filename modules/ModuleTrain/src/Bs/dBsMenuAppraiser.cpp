@@ -33,7 +33,7 @@ oml::framework::Result BsMenuAppraiser::Draw()
 }
 
 // ModuleTrain.cro +0x00C044 slot 0x3C
-bool BsMenuAppraiser::Unk0()
+u32 BsMenuAppraiser::GetTypeMask()
 {
 }
 

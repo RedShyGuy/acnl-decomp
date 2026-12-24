@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string.h>
+
 #include "decomp.h"
 
 // eleven flags in two bytes (no RTTI; name is ours): bits outside of 0..10 are ignored (an inline function of the
@@ -8,11 +10,8 @@ struct BitFlag11
 {
     static const u32 BIT_NUM = 11;
 
-    BitFlag11()
-    {
-        m_Bits[0] = 0;
-        m_Bits[1] = 0;
-    }
+    // (the two bytes cleared as one halfword: InitPlayerState 0x00186A78)
+    BitFlag11() { memset(m_Bits, 0, sizeof(m_Bits)); }
 
     void Set(u32 bit, bool on); // 0x003169F4
     // (inline)

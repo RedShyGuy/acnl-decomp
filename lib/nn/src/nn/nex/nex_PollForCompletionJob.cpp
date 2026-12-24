@@ -14,7 +14,7 @@ const int POLL_TIME = 100;
 // 0x00397A04 | fefates:bytes [tier B]
 void nn::nex::PollForCompletionJob::CompleteJob(nn::nex::qResult result)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         pContext->SetStateImpl(result.m_Code >= 0 ? CallContext::STATE_SUCCESS : CallContext::STATE_FAILURE, result, true);
     }

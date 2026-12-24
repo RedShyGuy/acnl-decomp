@@ -33,7 +33,7 @@ void esc::AcNpcEscape::OnNotify()
 }
 
 // ModuleMiniGame0.cro +0x0B74B0 slot 0x3C
-bool esc::AcNpcEscape::Unk0()
+u32 esc::AcNpcEscape::GetTypeMask()
 {
 }
 

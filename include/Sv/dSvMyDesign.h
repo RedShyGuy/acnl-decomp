@@ -138,14 +138,15 @@ struct SvMyDesign {
     // the special shape: the first column and row of each part, the masked pixels (bit x of row part * 32 + y) and the
     // origin of each part
     static const u8 s_SpecialPartOffsets[4][2];
+    // the kind of each color (UpdateMainColors)
+    static const u8 s_ColorKinds[256];
     static const u32 s_SpecialMask[128];
+    // the pixels of each pattern type
+    static const u16 s_PixelCounts[12];
     static const u32 s_SpecialPartOrigins[4][2];
     // the colors (RGBA4, alpha 0) and the palettes (12 x 15 colors)
     static u16 s_Colors[256];
     static u8 s_Palettes[12][15];
-    // the kind of each color (UpdateMainColors) and the pixels of each pattern type
-    static const u8 s_ColorKinds[256];
-    static const u16 s_PixelCounts[12];
 
     /* 0x0000 */ char16 title[0x15];
     /* 0x002A */ SvPersonalId creatorData;

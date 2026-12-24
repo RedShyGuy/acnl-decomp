@@ -160,7 +160,7 @@ bool PlayerStartMenuShowOff(const SvFgName* item)
 }
 
 // 0x005C0B1C (name is ours)
-void PlayerHandleBoatSeatPacket(u32 sender, const void* data, u32 /* size */, u32 /* target */, u32 /* stage */)
+void PlayerHandleBoatSeatPacket(netgame::PlayerNo sender, const void* data, u32 /* size */, u32 /* target */, u8 /* stage */)
 {
     const BoatSeatPacket* packet = static_cast<const BoatSeatPacket*>(data);
     const u32 player = packet->player;
@@ -171,7 +171,7 @@ void PlayerHandleBoatSeatPacket(u32 sender, const void* data, u32 /* size */, u3
         answer.player = player;
         answer.seat = seat;
         answer.kind = BoatSeatPacket::KIND_SET;
-        netgame::EnqueuePacket(netgame::PACKET_BOAT_SEAT, static_cast<netgame::PlayerNo>(sender), &answer,
+        netgame::EnqueuePacket(netgame::PACKET_BOAT_SEAT, sender, &answer,
                                sizeof(answer));
         break;
     }
@@ -234,7 +234,7 @@ bool PlayerPutAwayTool(PlayerPocketSlot* pocketSlot)
     if (IsSaveIoOnMainData()) {
         return false;
     }
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return false;
     }
@@ -290,7 +290,7 @@ SvFgName PlayerSwapTool(PlayerPocketSlot* pocketSlot, bool isNext)
     if (IsSaveIoOnMainData()) {
         return SvFgName::s_Empty;
     }
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return SvFgName::s_Empty;
     }
@@ -354,7 +354,7 @@ SvFgName PlayerSwapNextTool(PlayerPocketSlot* pocketSlot)
 // 0x005C116C (name is ours)
 bool PlayerIsMale()
 {
-    const SvPlayer* player = g_PlayerWork.own.pPlayer;
+    const SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return true;
     }
@@ -1006,9 +1006,9 @@ const nn::math::VEC3* Func5C22E4(netgame::PlayerNo player, bool unknown)
 }
 
 // 0x005C2308 (name is ours)
-const nn::math::VEC3* PlayerGetMapPosition(u32 player, bool unknown)
+const nn::math::VEC3* PlayerGetMapPosition(netgame::PlayerNo player, bool unknown)
 {
-    AcPlayer* actor = PlayerGetActor(static_cast<netgame::PlayerNo>(player), unknown);
+    AcPlayer* actor = PlayerGetActor(player, unknown);
     if (actor == NULL) {
         return NULL;
     }
@@ -1049,9 +1049,9 @@ bool PlayerIsBirthdayBlowout()
 }
 
 // 0x005C2410 (name is ours)
-bool PlayerIsSwimming(u32 player)
+bool PlayerIsSwimming(netgame::PlayerNo player)
 {
-    AcPlayer* actor = PlayerGetActor(static_cast<netgame::PlayerNo>(player), true);
+    AcPlayer* actor = PlayerGetActor(player, true);
     if (actor == NULL) {
         return false;
     }
@@ -1277,9 +1277,9 @@ g3d::ResourceLoader* PlayerGetBodyResource()
 
 // 0x005C2944 (name is ours)
 // the position of the float of the fishing rod of the player (NULL: no tool bank)
-const nn::math::VEC3* PlayerGetFloatPosition(u32 player, bool unknown)
+const nn::math::VEC3* PlayerGetFloatPosition(netgame::PlayerNo player, bool unknown)
 {
-    AcPlayer* actor = PlayerGetActor(static_cast<netgame::PlayerNo>(player), unknown);
+    AcPlayer* actor = PlayerGetActor(player, unknown);
     if (actor == NULL) {
         return NULL;
     }
@@ -1369,9 +1369,9 @@ bool PlayerGetSittingPosition(nn::math::VEC3* position, u32 player)
 }
 
 // 0x005C2B6C (name is ours)
-bool PlayerIsExitConnectionWalk(u32 player)
+bool PlayerIsExitConnectionWalk(netgame::PlayerNo player)
 {
-    AcPlayer* actor = PlayerGetActor(static_cast<netgame::PlayerNo>(player), false);
+    AcPlayer* actor = PlayerGetActor(player, false);
     if (actor == NULL) {
         return false;
     }
@@ -1555,7 +1555,7 @@ bool PlayerReceiveTool(const SvFgName* item)
 // 0x005C75F4 (name is ours)
 PlayerToolReceiveMode PlayerGetToolReceiveMode()
 {
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return PLAYER_TOOL_RECEIVE_NONE;
     }
@@ -2471,7 +2471,7 @@ inline void AddDesignPart(AcPlayer::ActionChangeOutfitItem* items, u32* itemNum,
 // wear or the held item indoors
 bool PlayerTakeOffDesigns(const BitFlag10* designs)
 {
-    const SvPlayer* player = g_PlayerWork.own.pPlayer;
+    const SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return false;
     }
@@ -3226,7 +3226,7 @@ inline SvPlayer* GetSvPlayerOf(u32 player)
 {
     const u32 no = GetPlayerIndex(player);
     if (netgame::GetMyPlayerNo() == no) {
-        return g_PlayerWork.own.pPlayer;
+        return PlayerGetOwnSvPlayer();
     }
     const PlayerSaveNumber save = GetSaveNoOf(GetPlayerIndex(no));
     if (save == PLAYER_SAVE_NUMBER_INVALID) {
@@ -3389,7 +3389,7 @@ bool PlayerStartFtrChairSitdownPrepare(const nn::math::VEC3* position, math::Ang
 bool PlayerWearDesignHat(u32 slot, u32 hatType)
 {
     SvFgName item;
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (slot < 10 && player != NULL) {
         const SvMyDesign* design = player->designs.GetDesign(slot);
         if (hatType - SvMyDesign::PATTERN_TYPE_HORNED_HAT > 1) {
@@ -3531,8 +3531,8 @@ bool PlayerSetOwnOutfitItems(const SvFgName& hat, const SvFgName& accessory, con
 void PlayerPutOnPajamas()
 {
     bool isBlue = true;
-    if (g_pSvCurrentPlayer != NULL) {
-        isBlue = (g_pSvCurrentPlayer->playerInfo.playerData.gender & 1) == 0;
+    if (PlayerGetOwnSvPlayer() != NULL) {
+        isBlue = (PlayerGetOwnSvPlayer()->playerInfo.playerData.gender & 1) == 0;
     }
     const SvFgName hat(static_cast<SvFgName::ID>(isBlue ? SvFgName::NAME_BLUE_NIGHTCAP : SvFgName::NAME_PINK_NIGHTCAP));
     const SvFgName topWear(static_cast<SvFgName::ID>(isBlue ? SvFgName::NAME_BLUE_PJ_SHIRT : SvFgName::NAME_PINK_PJ_SHIRT));
@@ -3567,7 +3567,7 @@ inline SvPlayer* GetNetOrOwnPlayer(u32 no)
     if (IsSaveIoOnMainData()) {
         return NULL;
     }
-    return g_PlayerWork.own.pPlayer;
+    return PlayerGetOwnSvPlayer();
 }
 
 } // namespace
@@ -3985,7 +3985,7 @@ void PlayerStartTalkOrRest(bool isTalk)
 }
 
 // 0x005C7174 (name is ours)
-void PlayerStartTransactionPass(u32 kind, const SvFgName* item)
+void PlayerStartTransactionPass(u8 kind, const SvFgName* item)
 {
     AcPlayer* actor = PlayerGetActor(netgame::PLAYER_NO_MY_NO, false);
     if (actor != NULL) {
@@ -4011,7 +4011,7 @@ bool PlayerStartLoanCompleteAnim()
 // 0x005C7230 (name after the address)
 void Func5C7230()
 {
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL) {
         Func23DBA8(player);
         g_PlayerWork.own.date = *time::GetCurrentDate();
@@ -4233,7 +4233,7 @@ bool PlayerIsAnimationDone()
 // 0x005C7D28 (name is ours)
 bool PlayerTakeDesignUmbrella(u32 slot)
 {
-    if (g_PlayerWork.own.pPlayer == NULL) {
+    if (PlayerGetOwnSvPlayer() == NULL) {
         return false;
     }
     SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_DESIGN_UMBRELLA));
@@ -4279,7 +4279,7 @@ namespace {
 // the hat of design slot of the own player (PlayerWearDesignHat; hatType as there)
 inline SvFgName MakeDesignHat(u32 slot, u32 hatType)
 {
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (slot >= 10 || player == NULL) {
         return SvFgName::s_Empty;
     }
@@ -4306,10 +4306,10 @@ inline SvFgName MakeDesignHat(u32 slot, u32 hatType)
 // 0x005C855C (name is ours; inline in PlayerWearDesign)
 inline SvFgName PlayerMakeDesignItem(u32 slot)
 {
-    if (slot >= 10 || g_PlayerWork.own.pPlayer == NULL) {
+    if (slot >= 10 || PlayerGetOwnSvPlayer() == NULL) {
         return SvFgName::s_Empty;
     }
-    const u8 type = g_PlayerWork.own.pPlayer->designs.GetDesign(slot)->patternType;
+    const u8 type = PlayerGetOwnSvPlayer()->designs.GetDesign(slot)->patternType;
     if (static_cast<u32>(type - SvMyDesign::PATTERN_TYPE_HORNED_HAT) <= 1u) {
         return MakeDesignHat(slot, SvMyDesign::PATTERN_TYPE_FROM_DESIGN);
     }
@@ -4411,7 +4411,7 @@ bool Func5C83F0()
 }
 
 // 0x005C8430 (name is ours)
-void PlayerStartTransactionReceive2(u32 kind)
+void PlayerStartTransactionReceive2(u8 kind)
 {
     AcPlayer* actor = PlayerGetActor(netgame::PLAYER_NO_MY_NO, false);
     if (actor != NULL) {
@@ -5111,10 +5111,10 @@ f32 GetDoorExitBrightness(u32 kind, f32 frame)
     if (frame > end) {
         return 1.0f;
     }
-    if (frame < start) {
-        return 0.0f;
+    if (frame >= start) {
+        return CalcClampedRatio(frame, start, end);
     }
-    return CalcClampedRatio(frame, start, end);
+    return 0.0f;
 }
 
 // 0x005C7F80 (name is ours)
@@ -5131,7 +5131,7 @@ bool PlayerIsTransactionPassDone()
 }
 
 // 0x005C7E24 (name is ours)
-void PlayerStartTransactionPutaway(u32 kind, bool isTalkAfter)
+void PlayerStartTransactionPutaway(u8 kind, bool isTalkAfter)
 {
     AcPlayer* player = PlayerGetActor(netgame::PLAYER_NO_MY_NO, false);
     if (player != NULL) {
@@ -5140,7 +5140,7 @@ void PlayerStartTransactionPutaway(u32 kind, bool isTalkAfter)
 }
 
 // 0x005C7E58 (name is ours)
-void PlayerStartTransactionReceive(u32 kind, const nn::math::VEC3* target)
+void PlayerStartTransactionReceive(u8 kind, const nn::math::VEC3* target)
 {
     AcPlayer* player = PlayerGetActor(netgame::PLAYER_NO_MY_NO, false);
     if (player != NULL) {
@@ -5167,7 +5167,7 @@ SvFgName PlayerMakeDesignClothes(u32 slot, u32 clothesType)
     if (slot >= 10) {
         return SvFgName::s_Empty;
     }
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return SvFgName::s_Empty;
     }

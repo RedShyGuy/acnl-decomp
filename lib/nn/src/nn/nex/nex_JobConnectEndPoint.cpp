@@ -134,7 +134,7 @@ void nn::nex::JobConnectEndPoint::TryNextURL()
 // 0x003884C8 slot 0x30 | fefates:bytes
 void nn::nex::JobConnectEndPoint::CheckExceptions()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL || Core::GetInstance()->m_IsInterrupted || m_IsCancelled) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL || Core::GetInstance()->m_IsInterrupted || m_IsCancelled) {
         SetStepInline(&JobConnectEndPoint::CancelledJob, "");
     }
 }
@@ -144,7 +144,7 @@ void nn::nex::JobConnectEndPoint::FailJob()
 {
     ReportNATTraversalResult(false);
     int code = m_IsFault8 ? RESULT_CONNECTION_REFUSED : RESULT_TRANSPORT_CLOSED;
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(code), true);
     }
@@ -199,7 +199,7 @@ void nn::nex::JobConnectEndPoint::CancelledJob()
         m_pEndPoint->m_pStream->CloseEndPoint(m_pEndPoint);
         m_pEndPoint = NULL;
     }
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         pContext->SetStateImpl(CallContext::STATE_CANCELLED, qResult(RESULT_CANCELLED), true);
     }
@@ -226,7 +226,7 @@ void nn::nex::JobConnectEndPoint::SucceededJob()
     }
     *m_ppEndPoint = m_pEndPoint;
     m_pEndPoint = NULL;
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         pContext->SetStateImpl(CallContext::STATE_SUCCESS, qResult(qResult::SUCCESS), true);
     }
@@ -332,7 +332,7 @@ void nn::nex::JobConnectEndPoint::WaitForURLResolution()
 // 0x00388F8C slot 0x10 | fefates:bytes
 void nn::nex::JobConnectEndPoint::TestSuspendedJobState()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) != NULL && Core::GetInstance()->m_IsInterrupted) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) != NULL && Core::GetInstance()->m_IsInterrupted) {
         // nothing to do in this build
     }
 }

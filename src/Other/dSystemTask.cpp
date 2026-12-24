@@ -39,6 +39,7 @@
 #include "Sv/dSvProc.h"
 #include "time/time_Api.h"
 #include <new>
+#include "Other/dFrameCounter.h"
 
 namespace {
 // the size of the heap "SystemDebugRootHeap"
@@ -90,7 +91,7 @@ void SystemTask::calc()
         return;
     }
     sead::ScopedCurrentHeapSetter setter(g_SystemTaskState.systemHeap);
-    netgame::g_FrameCounter++;
+    g_FrameCounter++;
     netgame::NetGameMgr::s_pInstance->CheckError();
     if (!applet::ErrEulaMgr::IsInputBlocked()) {
         g_TouchState.Update();

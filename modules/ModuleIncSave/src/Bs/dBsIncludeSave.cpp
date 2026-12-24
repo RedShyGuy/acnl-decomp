@@ -35,7 +35,7 @@ oml::framework::Result BsIncludeSave::Draw()
 }
 
 // ModuleIncSave.cro +0x017CE0 slot 0x3C
-bool BsIncludeSave::Unk0()
+u32 BsIncludeSave::GetTypeMask()
 {
 }
 

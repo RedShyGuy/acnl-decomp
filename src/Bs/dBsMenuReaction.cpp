@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuReaction.h"
+#include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 
 #include <new>
@@ -430,7 +431,7 @@ void BsMenuReaction::Trans_Main()
 bool BsMenuReaction::React(s32 index)
 {
     bool result = false;
-    SvPlayer* player = m_IsCamera ? GetCameraPlayer() : g_pSvCurrentPlayer;
+    SvPlayer* player = m_IsCamera ? GetCameraPlayer() : PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return false;
     }
@@ -536,7 +537,7 @@ void BsMenuReaction::Trans_ButtonOut()
 void BsMenuReaction::UpdateFromCamera()
 {
     ambcam::Unknown1ED34* camera = ambcam::g_pUnknown1ED34;
-    SvPlayer* player = m_IsCamera ? GetCameraPlayer() : g_pSvCurrentPlayer;
+    SvPlayer* player = m_IsCamera ? GetCameraPlayer() : PlayerGetOwnSvPlayer();
     m_NameIndex = -1;
     m_PendingNameIndex = -1;
     if (camera->Func14FFC0() && player != NULL) {
@@ -604,7 +605,7 @@ oml::framework::Result BsMenuReaction::Initialize()
         g_FormatBuffer.format("%s_%s.bclan", "react", "to_L");
         m_ToLeftAnim.Initialize(g_FormatBuffer.getCString(), &m_Reader);
         // the page of the player
-        SvPlayer* player = m_IsCamera ? GetCameraPlayer() : g_pSvCurrentPlayer;
+        SvPlayer* player = m_IsCamera ? GetCameraPlayer() : PlayerGetOwnSvPlayer();
         if (player != NULL) {
             m_IsFirstPage = player->emotePage != 0;
         }

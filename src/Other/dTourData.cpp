@@ -10,10 +10,22 @@
 #include "stage/stage_Extern.h"
 #include "Sv/dSvFgNameSet.h"
 #include "Sv/dSvShopZakkaExtern.h"
+#include "sead/seadIDisposer.h"
+#include "Other/dTourData_SingletonDisposer_.h"
 
 // (name is ours)
 // 0x0095D6F0
 TourData* TourData::s_pInstance;
+
+// (inline in TourData::createInstance 0x006C4634)
+TourData::SingletonDisposer_::SingletonDisposer_()
+{
+}
+
+// 0x006C492C slot 0x00 | slot vf_0x00 of sead::IDisposer
+TourData::SingletonDisposer_::~SingletonDisposer_()
+{
+}
 
 // 0x006C5CD0 (name is ours)
 TourData::Params::Params()

@@ -11,7 +11,8 @@ namespace st {
 class List
 {
 public:
-    List() : m_pFirst(NULL), m_pLast(NULL) {} // 0x0012651C
+    // (defined in the .cpp: the original calls it everywhere)
+    List(); // 0x0012651C
     virtual ~List(); // 0x0056BF90 slot 0x00
 
     ListNode* GetFirst() const { return m_pFirst; }

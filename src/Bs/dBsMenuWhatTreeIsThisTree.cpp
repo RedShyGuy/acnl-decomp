@@ -236,12 +236,12 @@ void BsMenuWhatTreeIsThisTree::RollMayorTookOffice()
 // 0x0033BF40 (name from the state table)
 void BsMenuWhatTreeIsThisTree::State_RollWait()
 {
-    for (u32 i = 0; i < LINE_NUM; i++) {
+    for (s32 i = 0; i < LINE_NUM; i++) {
         if (!m_Lines[i].IsIdle()) {
             return;
         }
     }
-    for (u32 i = 0; i < HEADING_NUM; i++) {
+    for (s32 i = 0; i < HEADING_NUM; i++) {
         if (!m_Headings[i].IsIdle()) {
             return;
         }
@@ -450,10 +450,10 @@ void BsMenuWhatTreeIsThisTree::RollVisitors()
 // 0x0033D1B8 slot 0x30 (name after libgarden)
 oml::framework::Result BsMenuWhatTreeIsThisTree::Draw()
 {
-    for (u32 i = 0; i < LINE_NUM; i++) {
+    for (s32 i = 0; i < LINE_NUM; i++) {
         m_Lines[i].Draw();
     }
-    for (u32 i = 0; i < HEADING_NUM; i++) {
+    for (s32 i = 0; i < HEADING_NUM; i++) {
         m_Headings[i].Draw();
     }
     m_Licence.Draw();
@@ -474,7 +474,7 @@ oml::framework::Result BsMenuWhatTreeIsThisTree::Initialize()
     font::Mgr* fonts = font::Mgr::s_pInstance;
     m_Reader.GetResourceAccessorVRAM()->RegistFont(fonts->GetFontName(font::GARDEN_MSG_16)->getCString(),
                                                    fonts->GetFont(font::GARDEN_MSG_16));
-    for (u32 i = 0; i < LINE_NUM; i++) {
+    for (s32 i = 0; i < LINE_NUM; i++) {
         RollTextHistory& line = m_Lines[i];
         line.m_Layout.SetArcResAccReader(&m_Reader);
         line.m_Layout.Build("crdt_history.bclyt", NULL, CMD_CACHE_SIZE);
@@ -487,7 +487,7 @@ oml::framework::Result BsMenuWhatTreeIsThisTree::Initialize()
         line.m_Layout.BindAnimation(&line.m_FadeOutAnim, line.m_Layout.FindGroup("G_name_00"), false);
         line.StartStates();
     }
-    for (u32 i = 0; i < HEADING_NUM; i++) {
+    for (s32 i = 0; i < HEADING_NUM; i++) {
         RollTextDate& heading = m_Headings[i];
         heading.m_Layout.SetArcResAccReader(&m_Reader);
         heading.m_Layout.Build("crdt_time.bclyt", NULL, CMD_CACHE_SIZE);
@@ -517,10 +517,10 @@ oml::framework::Result BsMenuWhatTreeIsThisTree::Calc()
         StopSelf();
     }
     Call();
-    for (u32 i = 0; i < LINE_NUM; i++) {
+    for (s32 i = 0; i < LINE_NUM; i++) {
         m_Lines[i].Calc();
     }
-    for (u32 i = 0; i < HEADING_NUM; i++) {
+    for (s32 i = 0; i < HEADING_NUM; i++) {
         m_Headings[i].Calc();
     }
     m_FrameCount++;
@@ -532,10 +532,10 @@ oml::framework::Result BsMenuWhatTreeIsThisTree::Calc()
 oml::framework::Result BsMenuWhatTreeIsThisTree::Finalize()
 {
     m_Reader.Clear();
-    for (u32 i = 0; i < LINE_NUM; i++) {
+    for (s32 i = 0; i < LINE_NUM; i++) {
         m_Lines[i].Finalize();
     }
-    for (u32 i = 0; i < HEADING_NUM; i++) {
+    for (s32 i = 0; i < HEADING_NUM; i++) {
         m_Headings[i].Finalize();
     }
     m_Licence.Finalize();

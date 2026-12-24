@@ -54,6 +54,7 @@
 #include "sead/seadHeapMgr.h"
 #include "stage/stage_Extern.h"
 #include <float.h>
+#include "Other/dFrameCounter.h"
 
 namespace ftr {
 
@@ -2609,7 +2610,7 @@ bool IsNextToWallItem(s32 x, s32 z)
 }
 
 // 0x004E83B8 (name is ours)
-void ReceiveSeatRelease(u32 sender, const void* data, u32 size, u32 target, u32 stage)
+void ReceiveSeatRelease(netgame::PlayerNo sender, const void* data, u32 size, u32 target, u8 stage)
 {
     (void)data;
     (void)size;
@@ -2972,7 +2973,7 @@ void SetOrgelMusicState(AcFtr* ftr, u32 state, u64 startTime)
     }
     // the id of the request: the player (2 bits) and the frame (14 bits)
     const u16 id = static_cast<u16>(((netgame::GetMyPlayerNo() << 30) >> 16) |
-                                    ((static_cast<u32>(netgame::g_FrameCounter) << 18) >> 18));
+                                    ((static_cast<u32>(g_FrameCounter) << 18) >> 18));
     // (the states of AcFtrAudio::MusicState)
     if (state == AcFtrAudio::MUSIC_STATE_PLAY || state == AcFtrAudio::MUSIC_STATE_NEXT) {
         // the other music boxes of the stage are switched
@@ -3042,7 +3043,7 @@ bool SetRoomPlaylist(const s32* songs, stage::Name stage, bool isPlaylist)
 }
 
 // 0x004E92FC (name is ours)
-void ReceiveSeatDenied(u32 sender, const void* data, u32 size, u32 target, u32 stage)
+void ReceiveSeatDenied(netgame::PlayerNo sender, const void* data, u32 size, u32 target, u8 stage)
 {
     (void)sender;
     (void)data;

@@ -15,7 +15,7 @@ public:
     virtual oml::framework::Result Finalize(); // ModuleStation.cro +0x002638 slot 0x18
     virtual oml::framework::Result Calc(); // ModuleStation.cro +0x002414 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleStation.cro +0x001F90 slot 0x30
-    virtual bool Unk0(); // ModuleStation.cro +0x00A498 slot 0x3C
+    u32 GetTypeMask(); // ModuleStation.cro +0x00A498 slot 0x3C
     virtual void FUN_006ab3d8(); // ModuleStation.cro +0x009550 slot 0x40
     virtual void OnClose(); // ModuleStation.cro +0x00955C slot 0x44
     virtual void FUN_006ab3f4(bool value); // ModuleStation.cro +0x009568 slot 0x48

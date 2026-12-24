@@ -225,7 +225,7 @@ void DecodeAdpcmData(const u8* src, s16* dst, const AdpcmParam& param, AdpcmCont
             s32 sample = (history1 * coefficient1 + history2 * coefficient2 + (static_cast<s32>(nibbles[i] << 28) >> shift) + 1024) >> 11;
             if (sample < -32768) {
                 sample = -32768;
-            } else if (sample >= 32768) {
+            } else if (sample > 32767) {
                 sample = 32767;
             }
             history2 = history1;

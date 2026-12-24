@@ -1061,7 +1061,7 @@ struct SvVillagers {
     void Func5B7F10(u32 player, u16 year); // 0x005B7F10
     // (ARM; the moved-in villagers, Func10F134 and more with days at least 1) / (ARM) / (ARM, the time capsules)
     bool Func5B7F24(s32 days); // 0x005B7F24
-    // (Thumb, src/Sv/dSvNpcGiftsThumb.cpp; name is ours) another villager can come to the town: unk_0x196F4 is 0xFFFF and fewer
+    // (Thumb, src/Sv/dSvNpcGifts.cpp; name is ours) another villager can come to the town: unk_0x196F4 is 0xFFFF and fewer
     // than ten of the villagers, unk_0x1767A (with unk_0x172F4_4), the kept villager unk_0x1976C[2] (with Func3111FC) and
     // unk_0x185F6 are set
     bool HasRoomForVillager(); // 0x00118BDC (Thumb)
@@ -1079,7 +1079,7 @@ struct SvVillagers {
     // the ten fields of the bits at 0x1E of the records of the villagers on the field are cleared (after days also the bits of
     // Func51E8B8); with Func51D728 the bit 18 is set (npcs is not used)
     void ResetNpcNmlRecordBits(s32 days); // 0x0010D8CC (Thumb)
-    // (Thumb, src/Sv/dSvNpcDayThumb.cpp) called by Func3110F4 with the villagers and the leaving villager / its id: the
+    // (Thumb, src/Sv/dSvNpcDay.cpp) called by Func3110F4 with the villagers and the leaving villager / its id: the
     // players with a record at the villager get its letter NPC_LETTER_MOVE (npcs is not used) / the id goes to the front of
     // SvNpcData::unk_0x1765A, the list of the villagers that left (newest first)
     void SendMoveOutLetters(SvNpc* npc); // 0x0010EDD0 (Thumb)
@@ -1168,7 +1168,7 @@ struct SvVillagers {
 ASSERT_SIZE(SvVillagers, 0x19768);
 
 struct SvNpcData {
-    // (the constructor of the save data builds it; src/Sv/dSvNpcMove.cpp)
+    // (the constructor of the save data builds it; src/Sv/dSvNpcMoveThumb.cpp)
     SvNpcData(); // 0x00112598 (Thumb)
 
     // the checksum of the data behind it (names are ours; isLogged: passed, not used)

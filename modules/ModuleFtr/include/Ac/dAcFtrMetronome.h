@@ -10,6 +10,9 @@
 class AcFtrMetronome : public ::AcFtrLoop
 {
 public:
-    AcFtrMetronome(); // ctor address unknown
     virtual ~AcFtrMetronome(); // ModuleFtr.cro +0x00D468 slot 0x00
+
+    // the members of the module class are not known yet; the factory sizes and constructs them
+    u8 m_Unknown834[0x14];
 };
+ASSERT_SIZE(AcFtrMetronome, 0x848);

@@ -1,4 +1,5 @@
 #include "Ac/dAcNpcNml_TalkRcpt.h"
+#include "Player/dPlayerWork.h"
 #include "Other/dAddressBook.h"
 #include "ftr/dFtrApi.h"
 #include "Player/dPlayerApi.h"
@@ -203,7 +204,7 @@ inline const SvNpcHomeHistory* FindHomeHistoryOf(const NpcTalkRecept* recept)
     if (recept->m_pNpc == NULL) {
         return NULL;
     }
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return NULL;
     }
@@ -2085,7 +2086,7 @@ SvNpcHomeHistory* AcNpcNml::TalkRcpt::GetHomeHistory() const
     if (m_pNpc == NULL) {
         return NULL;
     }
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return NULL;
     }
@@ -2114,7 +2115,7 @@ s32 AcNpcNml::TalkRcpt::OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& n
             node.GetParam(&menu);
             if (menu == MENU_POCKETS) {
                 SvNpc* npc = m_pNpc != NULL ? GetNml(m_pNpc)->m_pSvNpc : NULL;
-                SvPlayer* player = g_PlayerWork.own.pPlayer;
+                SvPlayer* player = PlayerGetOwnSvPlayer();
                 BsMenuMgr::s_DisabledPocketSlots =
                     Func757270(&GetGardenPlus()->data.npcData.villagers.unk_0x17448, player, npc);
             } else if (menu == MENU_7) {
@@ -2248,7 +2249,7 @@ s32 AcNpcNml::TalkRcpt::OnBranch(u32* index, const libms::FlowNodeBranch& node)
     const SvNpcHomeHistory* history = NULL;
     NpcNmlRecord* record = NULL;
     if (npc != NULL) {
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         svNpc = GetNml(npc)->m_pSvNpc;
         history = player != NULL && svNpc != NULL ? Func309D90(svNpc, &player->playerInfo) : NULL;
         record = GetNml(npc)->m_pRecord;
@@ -2459,7 +2460,7 @@ s32 AcNpcNml::TalkRcpt::OnBranch(u32* index, const libms::FlowNodeBranch& node)
         }
         return RESULT_DONE;
     case 72: {
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         *index = svNpc != NULL && Func11A7AC(svNpc) != NULL && player != NULL &&
                          IsSameTown(player->playerInfo.townData, svNpc->npc.townData1)
                      ? 0
@@ -2578,7 +2579,7 @@ s32 AcNpcNml::TalkRcpt::BranchRe(u32* index, const libms::FlowNodeBranch& node)
             return RESULT_DONE;
         case 2: {
             *index = 1;
-            SvPlayer* player = g_PlayerWork.own.pPlayer;
+            SvPlayer* player = PlayerGetOwnSvPlayer();
             if (Func309C6C(33, time::GetCurrentDate())) {
                 SvNpcHomeHistory* history = GetHomeHistory();
                 if (history != NULL && !history->flags.unk_0x7_2 && player != NULL &&
@@ -2620,7 +2621,7 @@ s32 AcNpcNml::TalkRcpt::BranchRe(u32* index, const libms::FlowNodeBranch& node)
             } else if (state == 0) {
                 SvNpcData* npcData = GetGardenData()->GetNpcData();
                 SvNpc* npc = m_pNpc != NULL ? GetNml(m_pNpc)->m_pSvNpc : NULL;
-                const s32 villager = Func11954C(npcData->villagers.npcs, npc, g_PlayerWork.own.pPlayer);
+                const s32 villager = Func11954C(npcData->villagers.npcs, npc, PlayerGetOwnSvPlayer());
                 if (villager != -1) {
                     svqst::TimeCapsule* capsule = Func5BBD70(&npcData->villagers.unk_0x17448, villager);
                     switch (capsule->unk_0x9) {
@@ -2702,7 +2703,7 @@ void AcNpcNml::TalkRcpt::GetNumber(script::WordNumDigit* number, s32 digits, u32
         SvFgName item(static_cast<SvFgName::ID>(m_Work.item.itemId));
         s32 price = item.GetItemPrice();
         u32 mood = 0;
-        if (netgame::GetNetgameType() != netgame::TYPE_DREAM && g_PlayerWork.own.pPlayer != NULL) {
+        if (netgame::GetNetgameType() != netgame::TYPE_DREAM && PlayerGetOwnSvPlayer() != NULL) {
             if (g_Unk954F88 == 0) {
                 mood = 1;
             } else if (g_Unk954F88 == 1) {
@@ -2720,7 +2721,7 @@ void AcNpcNml::TalkRcpt::GetNumber(script::WordNumDigit* number, s32 digits, u32
         SvFgName item(static_cast<SvFgName::ID>(m_Work.item.itemId));
         s32 price = item.GetItemPrice() / 4;
         u32 mood = 0;
-        if (netgame::GetNetgameType() != netgame::TYPE_DREAM && g_PlayerWork.own.pPlayer != NULL) {
+        if (netgame::GetNetgameType() != netgame::TYPE_DREAM && PlayerGetOwnSvPlayer() != NULL) {
             if (g_Unk954F88 == 0) {
                 mood = 1;
             } else if (g_Unk954F88 == 1) {
@@ -2732,7 +2733,7 @@ void AcNpcNml::TalkRcpt::GetNumber(script::WordNumDigit* number, s32 digits, u32
         if (index < 5) {
             price = static_cast<s32>((s_WantFactors[index][mood] + 1.0f) * static_cast<f32>(price));
         }
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         const u32 max = player != NULL ? GetBellsPocketsCanTake(&player->inventory, 1) : WANT_PRICE_MAX;
         if (price < WANT_PRICE_MIN) {
             price = WANT_PRICE_MIN;
@@ -2860,7 +2861,7 @@ void AcNpcNml::TalkRcpt::GetWord2AC(script::IWord* word, u32 index, u32 subIndex
         }
         break;
     case 3: {
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL) {
             const u8 value = player->specialMail.harvestDish;
             script::StrMgr::s_pInstance->GetString(word, "STR_Harvest", (value & 7) * 5 + ((value & 0x38) >> 3));
@@ -2923,7 +2924,7 @@ void AcNpcNml::TalkRcpt::vf_0x104()
             record->unk_0x3 |= 4;
         }
         // the first talk with the villager of the dream town
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         SvGardenPlus* plus = GetGardenPlus();
         const u16 villagerId = npc->m_Info.villager.id;
         SvNpc* townNpc = Func119114(plus->data.npcData.villagers.npcs, villagerId);
@@ -2946,7 +2947,7 @@ void AcNpcNml::TalkRcpt::vf_0x104()
         bool isFlowSet = false;
         SvNpcHomeHistory* history = GetHomeHistory();
         const bool isMarked = history != NULL && history->unk_0xBC_7;
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         // Bean Day: the player wears an ogre mask or (PlayerGetHeldTool) beans
         bool isBeanDay = false;
         bool isMask = false;
@@ -3030,7 +3031,7 @@ void AcNpcNml::TalkRcpt::vf_0x104()
                     break;
                 }
                 if (!isEvent && FindBirthdayVillager(GetNml(m_pNpc)->m_VillagerIndex) < 0) {
-                    s32 index = Func11954C(npcs, svNpc, g_PlayerWork.own.pPlayer);
+                    s32 index = Func11954C(npcs, svNpc, PlayerGetOwnSvPlayer());
                     if (index != -1) {
                         svqst::TimeCapsule* capsule = Func5BBD70(&GetGardenData()->GetNpcData()->villagers.unk_0x17448, index);
                         g_NpcNmlTalkValues.unk_0x1C = Func5666E4() >= 0.5f;
@@ -3163,7 +3164,7 @@ void AcNpcNml::TalkRcpt::Func6365DC()
         SvFgNameSet set;
         set.AddOfKind(item::KIND_TOPS, item::GROUP_CLOTHES, false);
         set.KeepClothesSex(item::CLOTHES_SEX_ANY);
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL && !player->playerAppearance.playerOutfit.GetTopWear()->IsEmpty()) {
             set.RemoveFgName(player->playerAppearance.playerOutfit.GetTopWear());
         }
@@ -3234,7 +3235,7 @@ void AcNpcNml::TalkRcpt::OnMessageStart(script::TalkLabel* message)
 // 0x00636C88 slot 0x48
 void AcNpcNml::TalkRcpt::GetTag5_32(script::IWord* word, u32 index)
 {
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     switch (index) {
     case 1: {
         if (player == NULL) {
@@ -3397,7 +3398,7 @@ s32 AcNpcNml::TalkRcpt::EventQ12Con(libms::Flow* flow, const libms::FlowNodeEven
     if (low != 0) {
         return result;
     }
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return result;
     }
@@ -3432,7 +3433,7 @@ s32 AcNpcNml::TalkRcpt::EventQ12Req(libms::Flow* flow, const libms::FlowNodeEven
     if (low != 0) {
         return result;
     }
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return result;
     }
@@ -3463,7 +3464,7 @@ void AcNpcNml::TalkRcpt::Func637350(u32 kind, u8* topic)
     m_Work.approachC.unk_0x6 = 0xFF;
     m_Work.approachC.unk_0x7 = 0xFF;
     SvNpc* svNpc = m_pNpc != NULL ? GetNml(m_pNpc)->m_pSvNpc : NULL;
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     u8 result = TOPIC_NONE;
     if (player == NULL || svNpc == NULL) {
         return;
@@ -3529,7 +3530,7 @@ void AcNpcNml::TalkRcpt::Func637350(u32 kind, u8* topic)
 // 0x0063767C
 void AcNpcNml::TalkRcpt::Func63767C()
 {
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL || !player->playerFlags.hasBeeSting) {
         return;
     }
@@ -3670,14 +3671,14 @@ s32 AcNpcNml::TalkRcpt::BranchEvXmas(u32* index, const libms::FlowNodeBranch& no
         break;
     }
     case 4: {
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         *index = player != NULL && Func76EFB0(player) ? 0 : 1;
         result = script::IFlowRecept::RESULT_DONE;
         break;
     }
     case 5: {
         *index = 1;
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL && m_pNpc != NULL &&
             (player->specialMail.unk_0x34 & (1 << (GetNml(m_pNpc)->m_VillagerIndex + 10))) != 0) {
             *index = 0;
@@ -3687,7 +3688,7 @@ s32 AcNpcNml::TalkRcpt::BranchEvXmas(u32* index, const libms::FlowNodeBranch& no
     }
     case 6: {
         *index = 1;
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL && m_pNpc != NULL &&
             (player->specialMail.unk_0x34 & (1 << (GetNml(m_pNpc)->m_VillagerIndex + 20))) != 0) {
             *index = 0;
@@ -3698,7 +3699,7 @@ s32 AcNpcNml::TalkRcpt::BranchEvXmas(u32* index, const libms::FlowNodeBranch& no
     case 7: {
         // the player carries the Santa bag
         *index = 1;
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL && player->playerAppearance.playerOutfit.GetHeldItem()->IsName(SvFgName::NAME_SANTA_BAG)) {
             *index = 0;
         }
@@ -3910,7 +3911,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ02Req(u32* index, const libms::FlowNodeBranch& no
         switch (node.GetParam()) {
         case 0: {
             // 0: one of the player flags unk_0xC_6 / unk_0xC_7 is set (meaning open), else 1
-            SvPlayer* player = g_PlayerWork.own.pPlayer;
+            SvPlayer* player = PlayerGetOwnSvPlayer();
             *index = player != NULL && (player->playerFlags.unk_0xC_6 || player->playerFlags.unk_0xC_7) ? 0 : 1;
             result = script::IFlowRecept::RESULT_DONE;
             break;
@@ -4010,7 +4011,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ05Con(u32* index, const libms::FlowNodeBranch& no
     s32 result = script::IFlowRecept::RESULT_NONE;
     if (node.GetId() == BRANCH_103 && node.GetParam() == 0) {
         SvNpc* npc = m_pNpc != NULL ? GetNml(m_pNpc)->m_pSvNpc : NULL;
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (npc != NULL && player != NULL && player->unk_0x8D6C.unk_0x8 == 5 && player->unk_0x8D6C.unk_0x9 == 0 &&
             Func6466D4(index, npc)) {
             result = script::IFlowRecept::RESULT_DONE;
@@ -4227,7 +4228,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ08Q09Req(u32* index, const libms::FlowNodeBranch&
             *index = 0;
             s32 villagerIndex = GetNml(m_pNpc)->m_VillagerIndex;
             NpcNmlRecord* record = Func2FE4A0(villagerIndex);
-            SvPlayer* player = g_PlayerWork.own.pPlayer;
+            SvPlayer* player = PlayerGetOwnSvPlayer();
             if (record == NULL || player == NULL) {
                 break;
             }
@@ -4341,7 +4342,7 @@ s32 AcNpcNml::TalkRcpt::EventQ03Give(libms::Flow* flow, const libms::FlowNodeEve
     // NNPC_Q03_Give: the villager opens the present of the letter; it gives back the attached item (80 %) or an item
     // of PickVillagerGift
     SvFgName attached(SvFgName::NAME_EMPTY);
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL) {
         SvMail* mail = GetMailboxLetter(player->letters, m_Work.letter.letterIndex);
         if (mail != NULL) {
@@ -4628,7 +4629,7 @@ s32 AcNpcNml::TalkRcpt::EventQ06BGive(libms::Flow* flow, const libms::FlowNodeEv
         }
     } else if (low == 3) {
         // the money in the inventory of the player
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         m_Work.shirt.price = player != NULL ? GetBellsInPockets(&player->inventory) : 0;
         result = RESULT_DONE;
     }
@@ -4652,7 +4653,7 @@ s32 AcNpcNml::TalkRcpt::EventQ06BOpen(libms::Flow* flow, const libms::FlowNodeEv
         break;
     case 1: {
         // the money in the pockets
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         m_Work.item.itemId = player != NULL ? GetBellsInPockets(&player->inventory) : 0;
         result = script::IFlowRecept::RESULT_DONE;
         break;
@@ -4910,7 +4911,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ01Give(u32* index, const libms::FlowNodeBranch& n
         break;
     case BRANCH_100:
         if (node.GetParam() == 1) {
-            SvPlayer* player = g_PlayerWork.own.pPlayer;
+            SvPlayer* player = PlayerGetOwnSvPlayer();
             if (player != NULL) {
                 *index = player->unk_0x8D4C.unk_0xE;
                 result = script::IFlowRecept::RESULT_DONE;
@@ -5108,7 +5109,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ03ReqB(u32* index, const libms::FlowNodeBranch& n
     case 0: {
         // 0: the time capsule exists (it gets the state 9), 1: not
         *index = 1;
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         SvNpc* svNpc = m_pNpc != NULL ? GetNml(m_pNpc)->m_pSvNpc : NULL;
         if (svNpc != NULL) {
             s32 value = -2;
@@ -5177,7 +5178,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ04ReqB(u32* index, const libms::FlowNodeBranch& n
     // NNPC_Q04_ReqB: 0 if Func7579F0 of unk_0x8DFA of the player is false, else 1 (also without a player)
     s32 result = script::IFlowRecept::RESULT_NONE;
     if (node.GetId() == BRANCH_96 && node.GetParam() == 0) {
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         *index = 1;
         if (player != NULL) {
             if (!Func7579F0(&player->unk_0x8DFA)) {
@@ -5199,7 +5200,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ05Give(u32* index, const libms::FlowNodeBranch& n
         switch (node.GetParam()) {
         case 1: {
             SvNpc* svNpc = m_pNpc != NULL ? GetNml(m_pNpc)->m_pSvNpc : NULL;
-            SvPlayer* player = g_PlayerWork.own.pPlayer;
+            SvPlayer* player = PlayerGetOwnSvPlayer();
             if (svNpc == NULL || player == NULL) {
                 break;
             }
@@ -5232,7 +5233,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ05Give(u32* index, const libms::FlowNodeBranch& n
             result = script::IFlowRecept::RESULT_DONE;
             break;
         case 3: {
-            SvPlayer* player = g_PlayerWork.own.pPlayer;
+            SvPlayer* player = PlayerGetOwnSvPlayer();
             if (player == NULL) {
                 break;
             }
@@ -5260,7 +5261,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ05Give(u32* index, const libms::FlowNodeBranch& n
             if (netgame::IsMultiplePlayer()) {
                 return script::IFlowRecept::RESULT_DONE;
             }
-            SvPlayer* player = g_PlayerWork.own.pPlayer;
+            SvPlayer* player = PlayerGetOwnSvPlayer();
             if (player == NULL) {
                 return script::IFlowRecept::RESULT_DONE;
             }
@@ -5282,7 +5283,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ05Give(u32* index, const libms::FlowNodeBranch& n
         case 5: {
             // a free item index of the room for the item, chosen at random
             SvNpc* svNpc = m_pNpc != NULL ? GetNml(m_pNpc)->m_pSvNpc : NULL;
-            SvPlayer* player = g_PlayerWork.own.pPlayer;
+            SvPlayer* player = PlayerGetOwnSvPlayer();
             if (svNpc == NULL || player == NULL) {
                 break;
             }
@@ -5358,7 +5359,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ05Give(u32* index, const libms::FlowNodeBranch& n
             break;
         case 7: {
             *index = 1;
-            SvPlayer* player = g_PlayerWork.own.pPlayer;
+            SvPlayer* player = PlayerGetOwnSvPlayer();
             if (player != NULL) {
                 SvFgName item(player->unk_0x8D6C.unk_0xC);
                 if (item.IsUsual() && item.Func30B658() && !item.Func76BFD8()) {
@@ -5370,7 +5371,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ05Give(u32* index, const libms::FlowNodeBranch& n
         }
         case 8: {
             *index = 1;
-            SvPlayer* player = g_PlayerWork.own.pPlayer;
+            SvPlayer* player = PlayerGetOwnSvPlayer();
             if (player != NULL) {
                 SvFgName item(player->unk_0x8D6C.unk_0xC);
                 if (item.IsUsual() && item.GetFtrShape() >= 3) {
@@ -5382,7 +5383,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ05Give(u32* index, const libms::FlowNodeBranch& n
         }
         case 9: {
             *index = 1;
-            SvPlayer* player = g_PlayerWork.own.pPlayer;
+            SvPlayer* player = PlayerGetOwnSvPlayer();
             if (player != NULL) {
                 SvFgName item(player->unk_0x8D6C.unk_0xC);
                 if (item.IsUsual() && item.GetFtrShape() == 0) {
@@ -5503,7 +5504,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ06BGive(u32* index, const libms::FlowNodeBranch& 
     case BRANCH_35: {
         // 0: the player has the bells for the price
         *index = 1;
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL && GetBellsInPockets(&player->inventory) >= m_Work.shirt.price) {
             *index = 0;
         }
@@ -5738,7 +5739,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ06BOpen(u32* index, const libms::FlowNodeBranch& 
     s32 result = RESULT_NONE;
     switch (node.GetId()) {
     case BRANCH_35: {
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         *index = 1;
         if (player != NULL && GetBellsInPockets(&player->inventory) >= m_Work.item.itemId) {
             *index = 0;
@@ -5762,7 +5763,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ06BOpen(u32* index, const libms::FlowNodeBranch& 
             break;
         case 2: {
             SvNpc* npc = GetSvNpc();
-            SvPlayer* player = g_PlayerWork.own.pPlayer;
+            SvPlayer* player = PlayerGetOwnSvPlayer();
             *index = 1;
             if (player != NULL && npc != NULL && npc->npc.GetNpcGender() == (player->playerInfo.playerData.gender & 1)) {
                 *index = 0;
@@ -5869,7 +5870,7 @@ s32 AcNpcNml::TalkRcpt::EventApproach(libms::Flow* flow, const libms::FlowNodeEv
 
     m_Unknown2D0 = 11;
     SvNpc* npc = GetSvNpc();
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (npc == NULL || player == NULL) {
         return result;
     }
@@ -6009,7 +6010,7 @@ s32 AcNpcNml::TalkRcpt::EventApproach(libms::Flow* flow, const libms::FlowNodeEv
             bool isDummyFtrBlocked = false;
             bool isInsectBlocked = false;
             bool isFishBlocked = false;
-            SvPlayer* current = g_PlayerWork.own.pPlayer;
+            SvPlayer* current = PlayerGetOwnSvPlayer();
             if (current != NULL && npc != NULL) {
                 const SvPlayerUnk8D4C* entry = Func76EC30(current, npc);
                 if (entry != NULL && entry->unk_0x9 == 0) {
@@ -6124,7 +6125,7 @@ s32 AcNpcNml::TalkRcpt::EventApBNickname(libms::Flow* flow, const libms::FlowNod
     case 1: {
         // a new nickname that passes the check of the texts
         result = RESULT_WAIT;
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player == NULL) {
             break;
         }
@@ -6511,8 +6512,8 @@ s32 AcNpcNml::TalkRcpt::BranchApproach(u32* index, const libms::FlowNodeBranch& 
     s32 result = RESULT_NONE;
     AcNpcNml* actor = static_cast<AcNpcNml*>(m_pNpc);
     SvNpcHomeHistory* history = NULL;
-    if (g_PlayerWork.own.pPlayer != NULL && actor->m_pSvNpc != NULL) {
-        history = Func30A1C4(actor->m_pSvNpc, &g_PlayerWork.own.pPlayer->playerInfo);
+    if (PlayerGetOwnSvPlayer() != NULL && actor->m_pSvNpc != NULL) {
+        history = Func30A1C4(actor->m_pSvNpc, &PlayerGetOwnSvPlayer()->playerInfo);
     }
     const bool isOut = actor->m_Index == PROC_AC_NPC_OUT && history != NULL;
     if (node.GetId() != BRANCH_96) {
@@ -6524,7 +6525,7 @@ s32 AcNpcNml::TalkRcpt::BranchApproach(u32* index, const libms::FlowNodeBranch& 
         result = RESULT_DONE;
         break;
     case 1:
-        if (isOut && actor->m_pSvNpc->Func11AFA0(&g_PlayerWork.own.pPlayer->playerInfo)) {
+        if (isOut && actor->m_pSvNpc->Func11AFA0(&PlayerGetOwnSvPlayer()->playerInfo)) {
             history->unk_0xB8_1 = true;
             *index = 0;
         } else {
@@ -6534,9 +6535,9 @@ s32 AcNpcNml::TalkRcpt::BranchApproach(u32* index, const libms::FlowNodeBranch& 
         break;
     case 2: {
         *index = 1;
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (isOut && player != NULL && !player->unk_0x8F77.unk_0x11_0 && Func2FF638(100) < 20 &&
-            netgame::GetNetgameType() != netgame::TYPE_DREAM && g_PlayerWork.own.pPlayer != NULL) {
+            netgame::GetNetgameType() != netgame::TYPE_DREAM && PlayerGetOwnSvPlayer() != NULL) {
             switch (g_Unk954F88) {
             case 2:
                 if (GetSvNpc()->npc.GetNpcGender() == (player->playerInfo.playerData.gender & 1)) {
@@ -6631,7 +6632,7 @@ s32 AcNpcNml::TalkRcpt::BranchApproach(u32* index, const libms::FlowNodeBranch& 
             if (!Func762ACC(record->unk_0x24 == 17)) {
                 return result;
             }
-            SvPlayer* player = g_PlayerWork.own.pPlayer;
+            SvPlayer* player = PlayerGetOwnSvPlayer();
             AcNpcNml* npc = static_cast<AcNpcNml*>(m_pNpc);
             if (player == NULL || npc == NULL) {
                 return result;
@@ -6668,7 +6669,7 @@ s32 AcNpcNml::TalkRcpt::BranchApproach(u32* index, const libms::FlowNodeBranch& 
         case 30:
         case 31:
         case 32:
-            if (!Func5BD720(g_PlayerWork.own.pPlayer)) {
+            if (!Func5BD720(PlayerGetOwnSvPlayer())) {
                 return result;
             }
             topic = APPROACH_TOPIC_UNKNOWN_9;
@@ -6723,7 +6724,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ03GiveC(u32* index, const libms::FlowNodeBranch& 
         result = RESULT_DONE;
         break;
     case 3: {
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL && player->inventory.FindEmptySlot() >= 0) {
             *index = 0;
         } else {
@@ -6877,7 +6878,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ11After(u32* index, const libms::FlowNodeBranch& 
     }
     const u32 param = node.GetParam();
     SvNpcSickness* data = &GetGardenPlus()->data.npcData.villagers.sickness;
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return result;
     }
@@ -6977,7 +6978,7 @@ void AcNpcNml::TalkRcpt::NumberQ06B(script::WordNumDigit* number, s32 digits, u3
     }
     price -= hha::GetFengShuiCounts(4)->counts[0];
     f32 rate = 0.9f;
-    if (netgame::GetNetgameType() != netgame::TYPE_DREAM && g_PlayerWork.own.pPlayer != NULL) {
+    if (netgame::GetNetgameType() != netgame::TYPE_DREAM && PlayerGetOwnSvPlayer() != NULL) {
         if (g_Unk954F88 == 6) {
             rate = 0.7f;
         } else if (g_Unk954F88 == 7) {
@@ -7111,7 +7112,7 @@ void AcNpcNml::TalkRcpt::Func63E9A8(s32* num)
             }
             switch (i) {
             case 5: {
-                SvPlayerInventory* inventory = &g_PlayerWork.own.pPlayer->inventory;
+                SvPlayerInventory* inventory = &PlayerGetOwnSvPlayer()->inventory;
                 for (u32 slot = 0; slot < 16; slot++) {
                     if (inventory->GetAppearance(slot) != 0) {
                         continue;
@@ -7144,7 +7145,7 @@ void AcNpcNml::TalkRcpt::Func63E9A8(s32* num)
                 goto general;
             }
             case 2: {
-                SvPlayer* player = g_PlayerWork.own.pPlayer;
+                SvPlayer* player = PlayerGetOwnSvPlayer();
                 if (player == NULL) {
                     break;
                 }
@@ -7180,7 +7181,7 @@ void AcNpcNml::TalkRcpt::Func63E9A8(s32* num)
                 goto general;
             }
             case 1: {
-                SvPlayer* player = g_PlayerWork.own.pPlayer;
+                SvPlayer* player = PlayerGetOwnSvPlayer();
                 if (player == NULL) {
                     break;
                 }
@@ -7243,7 +7244,7 @@ void AcNpcNml::TalkRcpt::Func63E9A8(s32* num)
                 break;
             }
             case 3: {
-                SvPlayer* player = g_PlayerWork.own.pPlayer;
+                SvPlayer* player = PlayerGetOwnSvPlayer();
                 const u32 index = Func7577F4(capsules, svNpc, player);
                 if (index >= 8) {
                     break;
@@ -7269,7 +7270,7 @@ void AcNpcNml::TalkRcpt::Func63E9A8(s32* num)
                 break;
             }
             case 4: {
-                SvPlayer* player = g_PlayerWork.own.pPlayer;
+                SvPlayer* player = PlayerGetOwnSvPlayer();
                 if (player == NULL) {
                     break;
                 }
@@ -7297,7 +7298,7 @@ void AcNpcNml::TalkRcpt::Func63E9A8(s32* num)
     }
 
     if (IsBitSet(bits, 3)) {
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         const s32 index = Func11954C(npcs, svNpc, player);
         if (index != -1) {
             SvTimeCapsuleList* capsules = &npcData->villagers.unk_0x17448;
@@ -7313,7 +7314,7 @@ void AcNpcNml::TalkRcpt::Func63E9A8(s32* num)
         }
     }
 
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL) {
         SvClubLol* club = &GetGardenPlus()->data.townData.shops.clubLol;
         if (club != NULL && club->CanSign()) {
@@ -7359,7 +7360,7 @@ void AcNpcNml::TalkRcpt::Func63F90C(u8* topic, s32* index)
     // unk_0xBC_7 of the record; else the topic selectors of Func644380 (mode 3 with several players, 0 for the
     // villager unk_0x19766 of the town with unk_0xB8_1 and without unk_0xBC_2 in its record and
     // Func11AF60 < 0, else 1)
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL) {
         const SvPlayerFlags& flags = player->playerFlags;
         const s32 chance = player->unk_0x8F77.unk_0x11_7 ? 15 : 50;
@@ -7405,7 +7406,7 @@ void AcNpcNml::TalkRcpt::Func63F90C(u8* topic, s32* index)
         mode = 1;
         AcNpcNml* npc = static_cast<AcNpcNml*>(m_pNpc);
         if (npc != NULL && static_cast<s8>(GetGardenPlus()->data.npcData.villagers.unk_0x19762) == npc->m_VillagerIndex) {
-            SvPlayer* current = g_PlayerWork.own.pPlayer;
+            SvPlayer* current = PlayerGetOwnSvPlayer();
             if (current != NULL && npc->m_pSvNpc != NULL) {
                 const SvNpcHomeHistory* history = Func309D90(npc->m_pSvNpc, &current->playerInfo);
                 if (history != NULL && history->unk_0xB8_1 && !history->unk_0xBC_2 && npc->m_pSvNpc != NULL &&
@@ -7637,7 +7638,7 @@ s32 AcNpcNml::TalkRcpt::BranchReMoveout(u32* index, const libms::FlowNodeBranch&
     switch (node.GetParam()) {
     case 0: {
         *index = 1;
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         result = RESULT_DONE;
         if (player == NULL) {
             break;
@@ -7695,7 +7696,7 @@ s32 AcNpcNml::TalkRcpt::BranchReMoveout(u32* index, const libms::FlowNodeBranch&
     }
     case 4: {
         *index = 1;
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         SvNpc* npc = GetSvNpc();
         if (player != NULL && npc != NULL) {
             const SvNpcHomeHistory* home = Func11A7AC(npc);
@@ -7852,7 +7853,7 @@ void AcNpcNml::TalkRcpt::Func640918(u8 value)
     SvFgName item;
     if (value == 1) {
         SvNpc* npc = GetSvNpc();
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (npc != NULL && player != NULL) {
             const SvNpcHomeHistory* history = Func309D90(npc, &player->playerInfo);
             SvFgNameSet set;
@@ -7899,7 +7900,7 @@ void AcNpcNml::TalkRcpt::Func640918(u8 value)
     } else if (value == 2) {
         SvFgNameSet set;
         s32 chance = 60;
-        if (netgame::GetNetgameType() != netgame::TYPE_DREAM && g_PlayerWork.own.pPlayer != NULL) {
+        if (netgame::GetNetgameType() != netgame::TYPE_DREAM && PlayerGetOwnSvPlayer() != NULL) {
             if (g_Unk954F88 == 6) {
                 chance = 70;
             } else if (g_Unk954F88 == 7) {
@@ -7989,7 +7990,7 @@ void AcNpcNml::TalkRcpt::Func6410CC(u8 capsuleIndex, s32 letterIndex)
 {
     // the time capsule of the index (player * 2 + slot) and the letter of the current player in it (-1: it is searched)
     svqst::TimeCapsule* capsule = Func31954C(&GetGardenPlus()->data.npcData.villagers.unk_0x17448, capsuleIndex);
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (letterIndex == -1) {
         letterIndex = Func75713C(capsule, player);
     }
@@ -8116,7 +8117,7 @@ void AcNpcNml::TalkRcpt::Func641474(u8* topic, s32* index)
             break;
         }
         *index = recordIndex;
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player == NULL) {
             break;
         }
@@ -8141,7 +8142,7 @@ void AcNpcNml::TalkRcpt::Func641474(u8* topic, s32* index)
     case 6: {
         // the ordinances: three messages each (no ordinance: 1); +2 without PlayerIsOwnSaveValid, +1 if the player is not the
         // mayor
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         s32 message = 1;
         const SvTownFlags& flags = GetGardenPlus()->data.townData.townFlags;
         if (flags.earlyBirdOrdinance) {
@@ -8354,7 +8355,7 @@ void AcNpcNml::TalkRcpt::Func641C34(u8* topic, s32* index)
         *index = 1;
         return;
     }
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL && IsSameTown(GetGardenPlus()->data.townData.townData1, player->townData2)) {
         *index = 50;
     } else {
@@ -8438,7 +8439,7 @@ s32 AcNpcNml::TalkRcpt::BranchEvCarnival(u32* index, const libms::FlowNodeBranch
     case 3: {
         // the player wears the Festivale outfit (accessory and tank dress, or tank and pants): 0
         *index = 1;
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL) {
             const SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
             if (outfit->GetHat()->IsName(SvFgName::NAME_FESTIVALE_ACCESSORY)) {
@@ -8517,7 +8518,7 @@ s32 AcNpcNml::TalkRcpt::BranchEvSetsubun(u32* index, const libms::FlowNodeBranch
     case 0: {
         // the player wears an ogre mask: 0
         *index = 1;
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL) {
             const SvFgName* hat = player->playerAppearance.playerOutfit.GetHat();
             SvFgName red(SvFgName::NAME_RED_OGRE_MASK);
@@ -8537,7 +8538,7 @@ s32 AcNpcNml::TalkRcpt::BranchEvSetsubun(u32* index, const libms::FlowNodeBranch
     case 1: {
         // the player holds beans: 0
         *index = 1;
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL) {
             SvFgName beans(SvFgName::NAME_BEANS);
             if (Func2FE704(player->playerAppearance.playerOutfit.GetHeldItem(), &beans)) {
@@ -8608,7 +8609,7 @@ s32 AcNpcNml::TalkRcpt::BranchSpPrologue(u32* index, const libms::FlowNodeBranch
     }
     // 0: unk_0x8F28 of the player is at least 14
     *index = 1;
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL && player->unk_0x8F28 >= 14) {
         *index = 0;
     }
@@ -8649,7 +8650,7 @@ s32 AcNpcNml::TalkRcpt::EventEvAprilfool(libms::Flow* flow, const libms::FlowNod
     } else if (kind == 1) {
         // a random other villager of the town (with unk_0x11_6 of the player: only the ones in the bits unk_0x12_1 and
         // the one unk_0x11_2) and its profile as words
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL && ITalkRecept::m_pOwner != NULL) {
             void* npcs = GetGardenPlus()->data.npcData.villagers.npcs;
             BitSet32 villagers;
@@ -8858,7 +8859,7 @@ void AcNpcNml::TalkRcpt::Func642DF4(u8* topic, s32* index)
             topics.Remove(0);
         }
         topics.Remove(1);
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL) {
             SvFgName item(*player->playerAppearance.playerOutfit.GetHeldItem());
             if (!item.IsEmpty()) {
@@ -9135,7 +9136,7 @@ s32 AcNpcNml::TalkRcpt::BranchEvCountdown(u32* index, const libms::FlowNodeBranc
             break;
         case 5: {
             // 0: the player wears a hat with the value 63 of Func769264 (meaning unknown)
-            SvPlayer* player = g_PlayerWork.own.pPlayer;
+            SvPlayer* player = PlayerGetOwnSvPlayer();
             if (player == NULL) {
                 return result;
             }
@@ -9183,7 +9184,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ06ATimeover(u32* index, const libms::FlowNodeBran
             SvPlayerUnk8D84* data = Func51D0E8();
             data->unk_0x9 = 4;
             SvNpc* npc = m_pNpc != NULL ? static_cast<AcNpcNml*>(m_pNpc)->m_pSvNpc : NULL;
-            SvPlayer* player = g_PlayerWork.own.pPlayer;
+            SvPlayer* player = PlayerGetOwnSvPlayer();
             if (player != NULL && npc != NULL) {
                 SvPlayerInventory* inventory = &player->inventory;
                 for (u32 i = 0; i < POCKET_SLOT_NUM; i++) {
@@ -9208,7 +9209,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ06ATimeover(u32* index, const libms::FlowNodeBran
         case 1: {
             // 0: the pockets hold the item unk_0x6C of the request (its slot goes into m_Work.q06a.index)
             *index = 1;
-            SvPlayerInventory* inventory = &g_PlayerWork.own.pPlayer->inventory;
+            SvPlayerInventory* inventory = &PlayerGetOwnSvPlayer()->inventory;
             SvPlayerUnk8D84* data = Func51D0E8();
             for (u32 i = 0; i < POCKET_SLOT_NUM; i++) {
                 if (Func2FE704(inventory->GetItem(i), &data->unk_0x6C)) {
@@ -9382,7 +9383,7 @@ void AcNpcNml::TalkRcpt::FlowEndQ03Give()
 // 0x00643DE8
 void AcNpcNml::TalkRcpt::FlowEndQ11Sick()
 {
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL) {
         GetGardenData()->GetNpcData()->villagers.sickness.AddVisitor(&player->playerInfo);
     }
@@ -9453,7 +9454,7 @@ void AcNpcNml::TalkRcpt::Func644010(u8* topic, s32* index)
     // the free topic of the approach C (Func637350: 0 present, 1 sell, 2 trade, 3 want, 4 none) by the weights of the
     // state of the player: bit 0 no item of the pockets the villager may want, bit 1 no empty pocket slot, bit 2 less
     // than APPROACH_SELL_MONEY bells; with full pockets and no such item the topic comes from Func644380 (mode 2)
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return;
     }
@@ -9701,7 +9702,7 @@ SvMail* AcNpcNml::TalkRcpt::vf_0x28(const libms::FlowNodeEvent& node)
     (void)node;
     const sead::FixedSafeString<32>* name = GetFlowName();
     if (name != NULL && name->include(sead::SafeStringBase<char>("NNPC_Q03_Give"))) {
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL) {
             return GetMailboxLetter(player->letters, m_Work.letter.letterIndex);
         }
@@ -9972,7 +9973,7 @@ void AcNpcNml::TalkRcpt::Func644AA0(const script::ChoiceItem* item, s32 cursor)
                     if (!Func762ACC(npc->m_pRecord->unk_0x24 == 17)) {
                         break;
                     }
-                    SvPlayer* current = g_PlayerWork.own.pPlayer;
+                    SvPlayer* current = PlayerGetOwnSvPlayer();
                     AcNpcNml* self = static_cast<AcNpcNml*>(m_pNpc);
                     if (current == NULL || self == NULL) {
                         break;
@@ -10009,7 +10010,7 @@ void AcNpcNml::TalkRcpt::Func644AA0(const script::ChoiceItem* item, s32 cursor)
                 case 30:
                 case 31:
                 case 32:
-                    if (Func5BD720(g_PlayerWork.own.pPlayer)) {
+                    if (Func5BD720(PlayerGetOwnSvPlayer())) {
                         IFlowRecept::GetOwner()->RequestJump("NNPC_Q12_Req", static_cast<const char*>(NULL));
                         return;
                     }
@@ -10021,7 +10022,7 @@ void AcNpcNml::TalkRcpt::Func644AA0(const script::ChoiceItem* item, s32 cursor)
         }
         // the time of the Signature Sheet is over
         {
-            SvPlayerUnk8E08* data = &g_PlayerWork.own.pPlayer->unk_0x8E08;
+            SvPlayerUnk8E08* data = &PlayerGetOwnSvPlayer()->unk_0x8E08;
             if (data->Func309DC8() && data->unk_0x9 < 3 && Func758108(data, m_pNpc) && data->unk_0x9 == 2) {
                 IFlowRecept::GetOwner()->RequestJump("NNPC_Q12_Timeover", static_cast<const char*>(NULL));
                 return;
@@ -10084,7 +10085,7 @@ void AcNpcNml::TalkRcpt::Func644AA0(const script::ChoiceItem* item, s32 cursor)
         if (IsSameNpc(*second, svNpc->npc)) {
             IFlowRecept::GetOwner()->RequestJump("NNPC_Q06_B_Give", static_cast<const char*>(NULL));
             g_NpcNmlTalkItem = SvFgName::s_Empty;
-            SvPlayer* player = g_PlayerWork.own.pPlayer;
+            SvPlayer* player = PlayerGetOwnSvPlayer();
             if (player == NULL) {
                 return;
             }
@@ -10121,7 +10122,7 @@ void AcNpcNml::TalkRcpt::Func644AA0(const script::ChoiceItem* item, s32 cursor)
         return;
     }
     case CHOICE_Q12_END: {
-        SvPlayerUnk8E08* data = &g_PlayerWork.own.pPlayer->unk_0x8E08;
+        SvPlayerUnk8E08* data = &PlayerGetOwnSvPlayer()->unk_0x8E08;
         if (data->Func309DC8() && data->unk_0x9 < 3 && Func758108(data, m_pNpc)) {
             IFlowRecept::GetOwner()->RequestJump("NNPC_Q12_End", static_cast<const char*>(NULL));
             return;
@@ -10137,14 +10138,14 @@ void AcNpcNml::TalkRcpt::Func644AA0(const script::ChoiceItem* item, s32 cursor)
             if (bits.bytes[0] & 8) {
                 // a time capsule only counts while it holds a letter
                 SvTimeCapsuleList* capsules = &npcData->villagers.unk_0x17448;
-                const u32 slot = Func7577F4(capsules, svNpc, g_PlayerWork.own.pPlayer);
+                const u32 slot = Func7577F4(capsules, svNpc, PlayerGetOwnSvPlayer());
                 if (slot >= 8 || !(Func31954C(capsules, slot))->Func318FB4()) {
                     bits.bytes[0] &= ~8;
                 }
             }
             switch (Func11B58E(&bits)) {
             case 1: {
-                SvPlayer* player = g_PlayerWork.own.pPlayer;
+                SvPlayer* player = PlayerGetOwnSvPlayer();
                 if (player == NULL) {
                     break;
                 }
@@ -10290,7 +10291,7 @@ void AcNpcNml::TalkRcpt::Func644AA0(const script::ChoiceItem* item, s32 cursor)
             }
         }
         // the Signature Sheet
-        SvPlayerUnk8E08* data = &g_PlayerWork.own.pPlayer->unk_0x8E08;
+        SvPlayerUnk8E08* data = &PlayerGetOwnSvPlayer()->unk_0x8E08;
         if (data->Func309DC8() && data->unk_0x9 < 3 && Func758108(data, m_pNpc)) {
             IFlowRecept::GetOwner()->RequestJump("NNPC_Q12_Con", static_cast<const char*>(NULL));
             return;
@@ -10305,7 +10306,7 @@ void AcNpcNml::TalkRcpt::Func644AA0(const script::ChoiceItem* item, s32 cursor)
         if (svNpc == NULL) {
             break;
         }
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         SvTimeCapsuleList* capsules = &GetGardenPlus()->data.npcData.villagers.unk_0x17448;
         svqst::TimeCapsule* capsule = Func318ED4(capsules, &svNpc->npc, player);
         if (capsule == NULL) {
@@ -10412,7 +10413,7 @@ void AcNpcNml::TalkRcpt::Func64660C(u8 value)
         return;
     }
     SvNpcData* data = GetGardenData()->GetNpcData();
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     AcNpcNml* npc = static_cast<AcNpcNml*>(m_pNpc);
     if (player != NULL) {
         if (npc->m_pSvNpc != NULL) {
@@ -10430,7 +10431,7 @@ void AcNpcNml::TalkRcpt::Func64660C(u8 value)
 // 0x006466D4
 bool AcNpcNml::TalkRcpt::Func6466D4(u32* index, SvNpc* npc)
 {
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return false;
     }
@@ -10612,7 +10613,7 @@ void AcNpcNml::TalkRcpt::Slot108Q12End(const Event* event)
                 Func2BFF98(inventory, i, &SvFgName::s_Empty, 0, 1);
             }
         }
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         SvNpc* npc = GetSvNpc();
         if (player == NULL && npc == NULL) {
             return;
@@ -10672,14 +10673,14 @@ void AcNpcNml::TalkRcpt::MessageApDStay(script::TalkLabel* message)
 // 0x00646F24
 void AcNpcNml::TalkRcpt::MessageRe7days(script::TalkLabel* message)
 {
-    if (g_PlayerWork.own.pPlayer != NULL && g_PlayerWork.own.pPlayer->playerFlags.hasBeeSting) {
+    if (PlayerGetOwnSvPlayer() != NULL && PlayerGetOwnSvPlayer()->playerFlags.hasBeeSting) {
         NpcNmlRecord* record = static_cast<AcNpcNml*>(m_pNpc)->m_pRecord;
         if (record != NULL) {
             record->bits1E |= 0x10;
         }
     }
     SvNpcHomeHistory* history = GetHomeHistory();
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (history == NULL || player == NULL) {
         return;
     }
@@ -10715,7 +10716,7 @@ void AcNpcNml::TalkRcpt::MessageFlowQ06BGive(script::TalkLabel* message)
 {
     g_NpcNmlTalkItem = Func51D0E8()->unk_0x6C;
     g_NpcNmlTalkValues.unk_0x0 = 0;
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return;
     }
@@ -11216,14 +11217,14 @@ void AcNpcNml::TalkRcpt::MessageApCTrade(script::TalkLabel* message)
 // 0x00648388
 void AcNpcNml::TalkRcpt::MessageRe30days(script::TalkLabel* message)
 {
-    if (g_PlayerWork.own.pPlayer != NULL && g_PlayerWork.own.pPlayer->playerFlags.hasBeeSting) {
+    if (PlayerGetOwnSvPlayer() != NULL && PlayerGetOwnSvPlayer()->playerFlags.hasBeeSting) {
         NpcNmlRecord* record = static_cast<AcNpcNml*>(m_pNpc)->m_pRecord;
         if (record != NULL) {
             record->bits1E |= 0x10;
         }
     }
     SvNpcHomeHistory* history = GetHomeHistory();
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (history == NULL || player == NULL) {
         return;
     }
@@ -11269,7 +11270,7 @@ void AcNpcNml::TalkRcpt::MessageReFirstB(script::TalkLabel* message)
 void AcNpcNml::TalkRcpt::MessageReFirstC(script::TalkLabel* message)
 {
     SvNpc* npc = GetSvNpc();
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     SvNpcHomeHistory* history = GetHomeHistory();
     if (npc == NULL || player == NULL || history == NULL) {
         return;
@@ -11359,7 +11360,7 @@ void AcNpcNml::TalkRcpt::MessageReFirstD(script::TalkLabel* message)
     }
     // state: 0 the record is the current player, 1/2 a player of this town / not, +2 the villager knows the
     // current player
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     s32 state;
     if (found != -1) {
         const SvNpcHomeHistory* history = Func1198E8(npc, found);
@@ -11566,7 +11567,7 @@ void AcNpcNml::TalkRcpt::MessageSpMuseum(script::TalkLabel* message)
 // 0x00648E3C
 void AcNpcNml::TalkRcpt::MessageFlowEvPcbday(script::TalkLabel* message)
 {
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     script::TalkSystem* owner = ITalkRecept::m_pOwner;
     if (player == NULL || owner == NULL) {
         return;
@@ -11655,7 +11656,7 @@ void AcNpcNml::TalkRcpt::Slot108Q11After(const Event* event)
     m_ItemCtrl.m_Item = item;
     m_ItemCtrl.m_Wrap = 0;
     Func64C9AC(&item, 0, true);
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL) {
         GetGardenData()->GetNpcData()->villagers.sickness.SetRewarded(&player->playerInfo);
     }
@@ -11665,7 +11666,7 @@ void AcNpcNml::TalkRcpt::Slot108Q11After(const Event* event)
 void AcNpcNml::TalkRcpt::MessageApALetter(script::TalkLabel* message)
 {
     SvNpc* npc = GetSvNpc();
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (npc != NULL && player != NULL) {
         m_pMail = npc->Func113840(player);
     }
@@ -11720,7 +11721,7 @@ void AcNpcNml::TalkRcpt::MessageReBeeface(script::TalkLabel* message)
 // 0x006493F4
 void AcNpcNml::TalkRcpt::MessageReSitting(script::TalkLabel* message)
 {
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL && player->playerFlags.hasBeeSting) {
         NpcNmlRecord* record = static_cast<AcNpcNml*>(m_pNpc)->m_pRecord;
         if (record != NULL) {
@@ -11796,7 +11797,7 @@ void AcNpcNml::TalkRcpt::MessageApDFortune(script::TalkLabel* message)
     if (owner == NULL) {
         g_NpcNmlTalkValues.unk_0x10 = 0;
         g_NpcNmlTalkValues.unk_0xC = 0;
-    } else if (netgame::GetNetgameType() != 3 && g_PlayerWork.own.pPlayer != NULL) {
+    } else if (netgame::GetNetgameType() != 3 && PlayerGetOwnSvPlayer() != NULL) {
         switch (g_Unk954F88) {
         case 4:
             g_NpcNmlTalkValues.unk_0xC = owner->GetTextIndexByNumber(1);
@@ -11818,7 +11819,7 @@ void AcNpcNml::TalkRcpt::MessageApDFortune(script::TalkLabel* message)
             bool isAdded = false;
             if (npc != NULL) {
                 const s32 num = Func119928(npc);
-                SvPlayer* player = g_PlayerWork.own.pPlayer;
+                SvPlayer* player = PlayerGetOwnSvPlayer();
                 if (player != NULL) {
                     const SvPlayerUnk8D4C* data = Func76EC30(player, npc);
                     if (data != NULL && data->unk_0x9 == 0) {
@@ -12023,7 +12024,7 @@ void AcNpcNml::TalkRcpt::Func649E30(u32 index)
         items.Func302978(6);
         items.Func302A90(10);
         items.KeepClothesSex(item::CLOTHES_SEX_ANY);
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL && !player->playerAppearance.playerOutfit.GetTopWear()->IsEmpty()) {
             items.RemoveFgName(player->playerAppearance.playerOutfit.GetTopWear());
         }
@@ -12240,7 +12241,7 @@ void AcNpcNml::TalkRcpt::MessageReTalkative(script::TalkLabel* message)
 // 0x0064A5D8
 void AcNpcNml::TalkRcpt::MessageFlowQ04WalkingB(script::TalkLabel* message)
 {
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL) {
         SetTownVillagerWord(player->unk_0x8DFA.villager, 0);
     }
@@ -12274,7 +12275,7 @@ void AcNpcNml::TalkRcpt::Func64A658(s32* topic)
         topics.Remove(19);
         topics.Remove(20);
     }
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL) {
         if (!player->playerFlags.unk_0x14_6) {
             topics.Remove(21);
@@ -12319,7 +12320,7 @@ bool AcNpcNml::TalkRcpt::Func64A828(u8* topic, s32* index, AcNpcNml* npc)
     // 15 a place of BsNpcMgr, 16/17 Re-Tail, 18 the station, 19 the island storage bin, 20 the police station,
     // 21 the cafe, 22/23 the town hall of the mayor / of another player). Without a structure the topic of
     // Func64A0A0 (topic 11). false: no structure was found
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return false;
     }
@@ -12594,7 +12595,7 @@ void AcNpcNml::TalkRcpt::Func64AFA4(s32* index)
     //  11 visiting another town: its first player has playerFlags.unk_0x8_1, 12..15 the birthday of that player (next
     //  month, in two to seven days, tomorrow, today)
     //  16/17 an entry of storageBox.unk_0x14CB4 (unk_0x0 3) with this villager, without / with a marked record
-    SvPlayer* me = g_PlayerWork.own.pPlayer;
+    SvPlayer* me = PlayerGetOwnSvPlayer();
     if (me == NULL) {
         return;
     }
@@ -12992,7 +12993,7 @@ void AcNpcNml::TalkRcpt::Func64BF18(s32* index)
     // of letter 4 from another town, 10..12 someone of another town with unk_0xB6_6 by Func1141BC(unk_0xB9_1), 13 the
     // town of the villager (status.unk_0x1_0)
     SvNpc* npc = GetSvNpc();
-    const SvPersonalId* me = &g_PlayerWork.own.pPlayer->playerInfo;
+    const SvPersonalId* me = &PlayerGetOwnSvPlayer()->playerInfo;
     SvPlayerData* players = &GetGardenPlus()->data.players;
     if (npc == NULL) {
         *index = 1;
@@ -13306,7 +13307,7 @@ void AcNpcNml::TalkRcpt::Func64CA10(s32* index)
     SvFgName shirt(npc->shirt);
     if (shirt.Func30F704()) {
         const SvPersonalId* creator = &npc->pattern.creatorData;
-        if (creator->playerData.pid == g_PlayerWork.own.pPlayer->playerInfo.playerData.pid) {
+        if (creator->playerData.pid == PlayerGetOwnSvPlayer()->playerInfo.playerData.pid) {
             kind = 11;
         } else if (Func2FF70C(&GetGardenPlus()->data.players, &creator->playerData)) {
             kind = 12;
@@ -13362,7 +13363,7 @@ void AcNpcNml::TalkRcpt::Func64CA10(s32* index)
 // 0x0064CC08
 void AcNpcNml::TalkRcpt::MessageReNewyearPatrick(script::TalkLabel* message)
 {
-    if (g_PlayerWork.own.pPlayer != NULL && g_PlayerWork.own.pPlayer->playerFlags.hasBeeSting) {
+    if (PlayerGetOwnSvPlayer() != NULL && PlayerGetOwnSvPlayer()->playerFlags.hasBeeSting) {
         NpcNmlRecord* record = static_cast<AcNpcNml*>(m_pNpc)->m_pRecord;
         if (record != NULL) {
             record->bits1E |= 0x10;
@@ -13579,7 +13580,7 @@ bool AcNpcNml::TalkRcpt::Func761A88()
     if (event::IsInPartOfDay(part) && part == 5) {
         return false;
     }
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return false;
     }
@@ -13624,7 +13625,7 @@ bool AcNpcNml::TalkRcpt::Func761C8C(bool flag)
     if (!Func762ACC(flag)) {
         return false;
     }
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     const u32 saveNo = SvGetPlayerSaveNo(netgame::PLAYER_NO_MY_NO);
     if (GetGardenPlus()->data.townData.playerHouses.Get(saveNo)->GetRoomSize(0) < 3) {
         if (player == NULL || !player->playerFlags.isabelleWallpaperGiftForGettingHouse) {
@@ -13653,7 +13654,7 @@ bool AcNpcNml::TalkRcpt::Func761D7C()
     if (netgame::IsMultiPlayer() || g_Byte0x951155 != 0) {
         return false;
     }
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL || player->inventory.FindEmptySlot() < 0) {
         return false;
     }
@@ -13847,7 +13848,7 @@ bool AcNpcNml::TalkRcpt::Func762990()
     }
     AcNpcNml* nml = GetNml(m_pNpc);
     SvTimeCapsuleList* capsules = &GetGardenPlus()->data.npcData.villagers.unk_0x17448;
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (Func757254(capsules, nml, player)) {
         return false;
     }
@@ -13908,7 +13909,7 @@ u8 AcNpcNml::TalkRcpt::GetVoice()
 // 0x00762C64
 bool AcNpcNml::TalkRcpt::Func762C64(s32* index, SvNpc* npc, SvNpcHomeHistory* history)
 {
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (index == NULL || npc == NULL || history == NULL || player == NULL) {
         return false;
     }

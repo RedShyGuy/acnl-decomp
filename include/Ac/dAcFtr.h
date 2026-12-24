@@ -363,6 +363,9 @@ public:
     {
         static const u32 ITEM_NUM = 5;
 
+        MaterialDayNightList() : m_Num(0)
+        {
+        }
         bool Set(bool isNight, bool fade, bool flag); // 0x0057662C
         bool Setup(const nw::gfx::res::ResModelData* model, bool isNight); // 0x00576688
         void Update(); // 0x005767B4
@@ -376,6 +379,7 @@ public:
     // a countdown (AcFtrAudio)
     struct Timer
     {
+        Timer(); // 0x005762AC (folded) (armlink folded it with Clear, the same code)
         bool Tick(); // 0x00576284
         void Set(u32 count); // 0x005762A0
         void Clear(); // 0x005762AC
@@ -706,7 +710,7 @@ public:
     g3d::MorphSkeletalAnim m_SkeletalAnim;            // 0x2C8
     nn::math::VEC3 m_CenterPosition;                  // 0x2E0 the center of the model on the floor
     nn::math::VEC3 m_Scale;                           // 0x2EC
-    u64 m_MusicStartTime __attribute__((packed, aligned(4))); // 0x2F8 (SetMusicState; ARMCC aligns it to 4)
+    u64 m_MusicStartTime; // 0x2F8 (SetMusicState)
     AudioObjFurnitureBase* m_pAudio;                  // 0x300
     s32 m_FtrIndex;                                   // 0x304 the index of the furniture actor (-1: none)
     bool m_IsAnimKept;                                // 0x308 (AcFtrChair: the animation goes on this frame, see
@@ -804,7 +808,7 @@ ASSERT_OFFSET(AcFtr, m_IsOn, 0x7A3);
 ASSERT_OFFSET(AcFtr, m_Layer, 0x7B4);
 ASSERT_OFFSET(AcFtr, m_HeightMode, 0x7FD);
 ASSERT_OFFSET(AcFtr, m_804, 0x804);
-ASSERT_SIZE(AcFtr, 0x834);
+ASSERT_SIZE(AcFtr, 0x838); // (8-byte aligned through m_MusicStartTime; the derived classes use the 4 bytes behind it)
 ASSERT_SIZE(AcFtr::FtrUnitList, 0xD8);
 ASSERT_SIZE(AcFtr::Slot, 0x14);
 ASSERT_SIZE(AcFtr::MaterialDayNight, 0x20);

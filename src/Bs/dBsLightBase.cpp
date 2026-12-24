@@ -38,3 +38,8 @@ const char* BsLightBase::GetName()
 {
     return s_Name;
 }
+
+// 0x001C2D20
+BsLightBase::BsLightBase() : m_SceneIndex(0)
+{
+}

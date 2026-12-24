@@ -33,6 +33,16 @@ NpcNetShareInfo* NpcNetShareInfo::createInstance(sead::Heap* heap)
     return s_pInstance;
 }
 
+// 0x0029D5E8 slot 0x00
+// 0x0029D5A4 (deleting dtor)
+NpcNetShareInfo::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this == s_pSingletonDisposer) {
+        s_pSingletonDisposer = NULL;
+        s_pInstance = NULL;
+    }
+}
+
 // 0x0071F6A0 (name is ours)
 bool NpcNetShareInfo::IsOwnPlayerUnk34Set() const
 {

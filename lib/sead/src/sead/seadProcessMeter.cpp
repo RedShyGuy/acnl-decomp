@@ -20,4 +20,16 @@ sead::ProcessMeter* sead::ProcessMeter::createInstance(Heap* heap)
     }
     return s_pInstance;
 }
+
+// 0x005410DC slot 0x00 | slot vf_0x00 of sead::IDisposer
+// 0x00541098 (deleting dtor)
+sead::ProcessMeter::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this != ProcessMeter::s_pSingletonDisposer) {
+        return;
+    }
+    ProcessMeter::s_pSingletonDisposer = NULL;
+    ProcessMeter::s_pInstance->~ProcessMeter();
+    ProcessMeter::s_pInstance = NULL;
+}
 } // namespace sead

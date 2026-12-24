@@ -247,3 +247,13 @@ void SoundSeqParser::ParseData(Entry* entries, const u8* data, u32 mode, s32 ent
         }
     }
 }
+
+// 0x00278D60
+// 0x00278D1C (deleting dtor)
+SoundSeqParser::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this == s_pSingletonDisposer) {
+        s_pSingletonDisposer = NULL;
+        s_pInstance = NULL;
+    }
+}

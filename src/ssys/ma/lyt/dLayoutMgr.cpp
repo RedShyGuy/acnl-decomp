@@ -14,12 +14,20 @@
 #include "ssys/ma/dVramHeap.h"
 #include "ssys/ma/lyt/dLayout.h"
 #include "ssys/ma/lyt/lyt_Api.h"
+#include "Other/dHeapUtil.h"
+#include "sead/seadExpHeap.h"
 
 namespace ssys {
 namespace ma {
 namespace lyt {
 // 0x00976C40
 LayoutMgr* LayoutMgr::s_pInstance = NULL;
+
+// the allocators of the layouts (names are ours)
+// 0x00976C44
+Allocator* s_pAllocator = NULL;
+// 0x00976C48
+Allocator* s_pDeviceAllocator = NULL;
 
 // the depth buffer of the screens (PICA DEPTHBUFFER_FORMAT 3 = 24 bits depth, 8 bits stencil); DrawBegin reads the
 // format from memory (names are ours)
@@ -32,8 +40,6 @@ struct DepthBufferInfo
 extern const DepthBufferInfo s_DepthBufferInfo = {0, 3};
 
 namespace {
-
-
 // the render state of the layouts: no culling, no stencil and depth test, color writes only
 // 0x008AF3A8
 const u32 s_RenderStateCommands[16] = {
@@ -52,6 +58,12 @@ const u32 VERTEX_DATA_SIZE = 2496;
 // the depth offset of the layouts (in units of the depth buffer)
 const f32 POLYGON_OFFSET_UNIT = 0.0f;
 } // namespace
+
+// 0x00133A78 | libgarden [tier A]
+LayoutMgr* ssys::ma::lyt::LayoutMgr::Get()
+{
+    return s_pInstance;
+}
 
 // 0x005684C0 (name is ours)
 void ssys::ma::lyt::LayoutMgr::DrawTopLeft()
@@ -96,10 +108,33 @@ bool ssys::ma::lyt::LayoutMgr::Initialize(VramHeap* vramHeap)
     return true;
 }
 
+// 0x0056A838 | libgarden [tier A]
+Allocator* GetAllocator()
+{
+    return s_pAllocator;
+}
+
 // 0x0056A848 (name is ours)
 void ssys::ma::lyt::LayoutMgr::Create(sead::Heap* heap)
 {
     s_pInstance = new (heap, 4) LayoutMgr;
+}
+
+// 0x0056A8AC (name after libgarden)
+Allocator* GetDeviceAllocator()
+{
+    return s_pDeviceAllocator;
+}
+
+// 0x0056A8BC (name is ours)
+void InitializeHeap(u32 size, sead::Heap* parent)
+{
+    sead::ExpHeap* heap = HeapUtil::CreateExpHeapWithCName(size, parent, "2D_UI_Heap", 4);
+    heap->mFlag |= sead::Heap::FLAG_ENABLE_LOCK;
+    s_pAllocator = new (heap, 4) Allocator();
+    s_pAllocator->SetHeap(heap);
+    s_pDeviceAllocator = new (heap, 4) Allocator();
+    s_pDeviceAllocator->SetHeap(heap);
 }
 
 // 0x0056A954 | libgarden [tier A]

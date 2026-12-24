@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMyDesignDreamPresent.h"
+#include "Player/dPlayerWork.h"
 #include "event/event_Extern.h"
 #include "Player/dPlayerApi.h"
 
@@ -288,7 +289,7 @@ void BsMenuMyDesignDreamPresent::Trans_PresentOut()
     ButtonActionControl* buttons = &m_Buttons.m_Control;
     if (buttons->GetPressedIndex() == Control2Button::BUTTON_RIGHT) {
         // the design of the slot comes off if the player wears it
-        PlayerTakeOffDesign(g_PlayerWork.own.pPlayer->designs.GetOrderedIndex(static_cast<u8>(m_SelectedSlot)));
+        PlayerTakeOffDesign(PlayerGetOwnSvPlayer()->designs.GetOrderedIndex(static_cast<u8>(m_SelectedSlot)));
     }
     if (buttons->GetPressedIndex() == Control2Button::BUTTON_RIGHT) {
         ButtonActionControl::DisableHandCursor();
@@ -670,7 +671,7 @@ oml::framework::Result BsMenuMyDesignDreamPresent::Initialize()
             MyDesignDragIconNode* node = &m_SlotNodes[i];
             node->Setup(i, &m_Reader);
             node->m_Texture = nw::gfx::res::ResImageTexture::CreateDynamic(description, &m_Allocator);
-            SvPlayerDesigns* designs = &g_PlayerWork.own.pPlayer->designs;
+            SvPlayerDesigns* designs = &PlayerGetOwnSvPlayer()->designs;
             node->m_pDesign = designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(i)));
             node->Refresh();
             node->MyDesignDragIconNode::SetSounds(false);

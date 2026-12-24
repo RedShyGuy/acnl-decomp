@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "Player/dPlayerWork.h"
 #include "env/dEnvironment.h"
 #include "netgame/netgame_Api.h"
 #include "stage/stage_Api.h"
@@ -50,7 +51,7 @@ extern u8 g_Unk954F88;
 // the special state of the town for the items of trees and coin stones (g_Unk954F88; meaning unknown)
 inline bool IsTownState(u8 value)
 {
-    return netgame::GetNetgameType() != netgame::TYPE_DREAM && g_PlayerWork.own.pPlayer != NULL && g_Unk954F88 == value;
+    return netgame::GetNetgameType() != netgame::TYPE_DREAM && PlayerGetOwnSvPlayer() != NULL && g_Unk954F88 == value;
 }
 // the pointer 0x009B5A24 is set (meaning unknown)
 bool Func6A7480(); // 0x006A7480

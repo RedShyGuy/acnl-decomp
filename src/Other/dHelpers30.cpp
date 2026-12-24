@@ -184,7 +184,7 @@ bool Func30929C()
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return false;
     }
-    const SvPlayer* player = g_pSvCurrentPlayer;
+    const SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL && !player->playerFlags.finishedFirstDay) {
         return false;
     }

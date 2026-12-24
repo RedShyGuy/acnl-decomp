@@ -41,7 +41,7 @@ nn::nex::qResult nn::nex::JobRetrieveGameAuthToken::Initialize(unsigned int call
 // 0x003B45B8 | fefates:bytes [tier B]
 void nn::nex::JobRetrieveGameAuthToken::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         if (result) {
             char* pKey = NULL;
@@ -59,7 +59,7 @@ void nn::nex::JobRetrieveGameAuthToken::CompleteJob(const nn::nex::qResult& resu
 // 0x003B465C | fefates:bytes [tier B]
 void nn::nex::JobRetrieveGameAuthToken::StepDeriveKey()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -74,7 +74,7 @@ void nn::nex::JobRetrieveGameAuthToken::StepDeriveKey()
 // 0x003B473C | fefates:bytes [tier B]
 void nn::nex::JobRetrieveGameAuthToken::StepDummyToComplete()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }

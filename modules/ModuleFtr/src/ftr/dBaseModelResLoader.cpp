@@ -2,7 +2,7 @@
 #include "ftr/dBaseModelResLoader.h"
 
 namespace ftr {
-// ctor address unknown
+// ModuleFtr.cro +0x01A1EC
 ftr::BaseModelResLoader::BaseModelResLoader()
 {
 }

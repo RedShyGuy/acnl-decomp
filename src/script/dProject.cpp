@@ -1,11 +1,24 @@
 #include "script/dProject.h"
 #include "script/dProject_SearchContentFolder.h"
+#include "script/dProject_SingletonDisposer_.h"
 
 namespace script {
 // 0x0095EED4
 Project* Project::s_pInstance;
 // 0x0095EED8 (name is ours)
 Project::SingletonDisposer_* Project::s_pSingletonDisposer;
+
+// 0x005F7DC0 slot 0x00 (name after sead)
+// 0x005F7D5C (deleting dtor)
+script::Project::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this != Project::s_pSingletonDisposer) {
+        return;
+    }
+    Project::s_pSingletonDisposer = NULL;
+    Project::s_pInstance->~Project();
+    Project::s_pInstance = NULL;
+}
 
 // 0x0075D7F8 (name is ours)
 bool Project::GetFileName(sead::BufferedSafeStringBase<char>* fileName, const char* name)

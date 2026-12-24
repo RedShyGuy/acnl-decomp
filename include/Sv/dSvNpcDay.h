@@ -66,7 +66,7 @@ struct NpcDayState {
     /* 0x1 */ u8 unk_0x1;
     /* 0x2 */ bool unk_0x2; // (read before Func30C97C, which clears it)
     /* 0x3 */ u8 unk_0x3;
-    /* 0x4 */ u16 unk_0x4; // a bit for each villager (the mask of GetNpcDayStateMask, dSvDayChangeBThumb.cpp)
+    /* 0x4 */ u16 unk_0x4; // a bit for each villager (the mask of GetNpcDayStateMask, dSvDayChangeB.cpp)
     /* 0x6 */ u8 pad_0x6[2];
     /* 0x8 */ u32 unk_0x8; // a bit for each villager (Func319650)
 };

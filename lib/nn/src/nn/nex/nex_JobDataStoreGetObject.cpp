@@ -64,7 +64,7 @@ nn::nex::qResult nn::nex::JobDataStoreGetObject<Traits>::Initialize(unsigned int
     m_BufferSize = bufferSize;
     m_GetsMeta = getsMeta;
     m_pSize = pSize;
-    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId))->m_pCredentials);
+    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId))->m_pCredentials);
     if (pReqGetInfo != NULL) {
         // the request of the caller: no PrepareGetObject
         m_ReqGetInfo = *pReqGetInfo;
@@ -79,7 +79,7 @@ nn::nex::qResult nn::nex::JobDataStoreGetObject<Traits>::Initialize(unsigned int
 template <typename Traits>
 void nn::nex::JobDataStoreGetObject<Traits>::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         if (result) {
             if (m_pSize != NULL) {
@@ -98,7 +98,7 @@ void nn::nex::JobDataStoreGetObject<Traits>::CompleteJob(const nn::nex::qResult&
 template <typename Traits>
 void nn::nex::JobDataStoreGetObject<Traits>::PrepareRequest(nn::nex::HttpConnection* pConnection)
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -113,7 +113,7 @@ void nn::nex::JobDataStoreGetObject<Traits>::PrepareRequest(nn::nex::HttpConnect
         String::ReleaseCopy(pKey);
         String::ReleaseCopy(pValue);
     }
-    if (m_ReqGetInfo.m_RootCaCert.size() != 0) {
+    if (!m_ReqGetInfo.m_RootCaCert.empty()) {
         pConnection->AddRootCa(m_ReqGetInfo.m_RootCaCert.begin(), m_ReqGetInfo.m_RootCaCert.size());
     }
 }
@@ -121,7 +121,7 @@ void nn::nex::JobDataStoreGetObject<Traits>::PrepareRequest(nn::nex::HttpConnect
 template <typename Traits>
 bool nn::nex::JobDataStoreGetObject<Traits>::ProcessResponse(const unsigned char* pData, unsigned int size)
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         return false;
     }
     if (m_pListener != NULL) {
@@ -130,12 +130,12 @@ bool nn::nex::JobDataStoreGetObject<Traits>::ProcessResponse(const unsigned char
             TDataId dataId = m_Param.m_DataId;
             if (m_GetsMeta) {
                 m_pListener->BeginInternal(dataId, m_ReqGetInfo.m_Size, m_AdditionalMeta.m_OwnerId, m_AdditionalMeta.m_DataType, m_AdditionalMeta.m_Version, true);
-                if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+                if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
                     return false;
                 }
             }
             m_pListener->Begin(dataId, m_ReqGetInfo.m_Size);
-            if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+            if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
                 return false;
             }
         }
@@ -161,7 +161,7 @@ bool nn::nex::JobDataStoreGetObject<Traits>::ProcessResponse(const unsigned char
 template <typename Traits>
 void nn::nex::JobDataStoreGetObject<Traits>::ProcessResponseHeader(nn::nex::HttpConnection* pConnection, int statusCode)
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         return;
     }
     String contentLength;
@@ -182,7 +182,7 @@ void nn::nex::JobDataStoreGetObject<Traits>::ProcessResponseHeader(nn::nex::Http
 template <typename Traits>
 void nn::nex::JobDataStoreGetObject<Traits>::StepProcessMetaBinary()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -196,12 +196,12 @@ void nn::nex::JobDataStoreGetObject<Traits>::StepProcessMetaBinary()
             m_IsFirst = false;
             TDataId dataId = m_Param.m_DataId;
             m_pListener->BeginInternal(dataId, metaBinary.size(), m_AdditionalMeta.m_OwnerId, m_AdditionalMeta.m_DataType, m_AdditionalMeta.m_Version, false);
-            if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+            if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
                 CompleteJob(qResult(RESULT_CANCELLED));
                 return;
             }
             m_pListener->Begin(dataId, metaBinary.size());
-            if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+            if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
                 CompleteJob(qResult(RESULT_CANCELLED));
                 return;
             }
@@ -230,7 +230,7 @@ void nn::nex::JobDataStoreGetObject<Traits>::StepProcessMetaBinary()
 template <typename Traits>
 void nn::nex::JobDataStoreGetObject<Traits>::StepFileServerGetObject()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -247,7 +247,7 @@ void nn::nex::JobDataStoreGetObject<Traits>::StepFileServerGetObject()
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
     Job::SetToSuspended();
     StepSequenceJob::ResumeOnCallCompletion(&m_ProtocolCallContext, new StepSequenceJob::Step(&JobDataStoreGetObject::StepWaitingFileServerGetObject, ""));
 }
@@ -255,7 +255,7 @@ void nn::nex::JobDataStoreGetObject<Traits>::StepFileServerGetObject()
 template <typename Traits>
 void nn::nex::JobDataStoreGetObject<Traits>::StepWaitingFileServerGetObject()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -279,7 +279,7 @@ void nn::nex::JobDataStoreGetObject<Traits>::StepWaitingFileServerGetObject()
 template <typename Traits>
 void nn::nex::JobDataStoreGetObject<Traits>::StepLogicServerPrepareGetObject()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -294,7 +294,7 @@ void nn::nex::JobDataStoreGetObject<Traits>::StepLogicServerPrepareGetObject()
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
     Job::SetToSuspended();
     StepSequenceJob::ResumeOnCallCompletion(&m_ProtocolCallContext, new StepSequenceJob::Step(&JobDataStoreGetObject::StepWaitingLogicServerPrepareGetObject, ""));
 }
@@ -302,7 +302,7 @@ void nn::nex::JobDataStoreGetObject<Traits>::StepLogicServerPrepareGetObject()
 template <typename Traits>
 void nn::nex::JobDataStoreGetObject<Traits>::StepWaitingLogicServerPrepareGetObject()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }

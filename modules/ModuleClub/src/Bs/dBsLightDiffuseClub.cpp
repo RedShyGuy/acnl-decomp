@@ -27,7 +27,7 @@ oml::framework::Result BsLightDiffuseClub::Calc()
 }
 
 // ModuleClub.cro +0x010FF4 slot 0x3C
-bool BsLightDiffuseClub::Unk0()
+u32 BsLightDiffuseClub::GetTypeMask()
 {
 }
 

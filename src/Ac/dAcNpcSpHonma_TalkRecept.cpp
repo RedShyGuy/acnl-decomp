@@ -1,5 +1,6 @@
 // The talk of Lyle (AcNpcSpHonma::TalkRecept).
 #include "Ac/dAcNpcSpHonma.h"
+#include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 #include "Ac/dAcNpcSpHonmaExtern.h"
 #include "hha/dHha.h"
@@ -798,7 +799,7 @@ inline s32 AcNpcSpHonma::TalkRecept::CommentPoints(u16 item, u8 kind)
 // 0x001EED38
 s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
 {
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return RESULT_NONE;
     }

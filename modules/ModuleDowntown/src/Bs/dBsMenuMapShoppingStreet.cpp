@@ -33,7 +33,7 @@ oml::framework::Result BsMenuMapShoppingStreet::Draw()
 }
 
 // ModuleDowntown.cro +0x010A1C slot 0x3C
-bool BsMenuMapShoppingStreet::Unk0()
+u32 BsMenuMapShoppingStreet::GetTypeMask()
 {
 }
 

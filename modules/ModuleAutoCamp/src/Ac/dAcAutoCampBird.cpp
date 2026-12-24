@@ -33,7 +33,7 @@ oml::framework::Result AcAutoCampBird::Draw()
 }
 
 // ModuleAutoCamp.cro +0x00B5C8 slot 0x3C
-bool AcAutoCampBird::Unk0()
+u32 AcAutoCampBird::GetTypeMask()
 {
 }
 

@@ -9,7 +9,7 @@ namespace nex {
 
 inline void JobWaitForResult::CompleteJob(nn::nex::qResult result)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         pContext->SetStateImpl(result.m_Code >= 0 ? CallContext::STATE_SUCCESS : CallContext::STATE_FAILURE, result, true);
     }
@@ -19,7 +19,7 @@ inline void JobWaitForResult::CompleteJob(nn::nex::qResult result)
 // 0x0036D7B0 (name is ours)
 void nn::nex::JobWaitForResult::WaitForResult()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }

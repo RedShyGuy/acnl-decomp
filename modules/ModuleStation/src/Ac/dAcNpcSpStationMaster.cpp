@@ -22,7 +22,7 @@ oml::framework::Result AcNpcSpStationMaster::Finalize()
 }
 
 // ModuleStation.cro +0x00A4C8 slot 0x3C
-bool AcNpcSpStationMaster::Unk0()
+u32 AcNpcSpStationMaster::GetTypeMask()
 {
 }
 

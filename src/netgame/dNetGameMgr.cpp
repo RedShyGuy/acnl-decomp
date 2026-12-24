@@ -20,15 +20,19 @@
 #include "netgame/dSaveBlock.h"
 #include "netgame/netgame_Api.h"
 #include "time/time_Api.h"
+#include <new>
+#include "sead/seadNew.h"
+#include "netgame/dNetGameMgr_SingletonDisposer_.h"
+#include "Other/dFrameCounter.h"
 
 namespace netgame {
-
-// 0x00952680 (name is ours)
-s32 g_FrameCounter;
 
 // (name after libgarden)
 // 0x00954648
 NetGameMgr* netgame::NetGameMgr::s_pInstance;
+
+// 0x0095464C
+netgame::NetGameMgr::SingletonDisposer_* netgame::NetGameMgr::s_pSingletonDisposer;
 
 // 0x00617BF8 (name is ours)
 bool netgame::NetGameMgr::IsEntering(PlayerNo player)
@@ -204,6 +208,23 @@ bool netgame::NetGameMgr::InitNetForConnect()
         net::Net::s_Instance.ClearError();
     }
     return isInitialized;
+}
+
+// 0x00618294 (name after sead)
+netgame::NetGameMgr* netgame::NetGameMgr::createInstance(sead::Heap* heap)
+{
+    if (s_pInstance == NULL) {
+        u8* buffer = new (heap, 4) u8[sizeof(NetGameMgr)];
+        NetGameMgr* instance = NULL;
+        if (buffer == NULL) {
+            s_pSingletonDisposer = NULL;
+        } else {
+            s_pSingletonDisposer = new (buffer) SingletonDisposer_(heap);
+            instance = new (buffer) NetGameMgr();
+        }
+        s_pInstance = instance;
+    }
+    return s_pInstance;
 }
 
 // 0x00618318 | libgarden
@@ -450,6 +471,17 @@ void netgame::NetGameMgr::OnSessionStarted(u32 unknown, bool isRestart)
     m_PacketQueue.ClearAllStates();
     OnPlayerAssigned();
     m_IsSessionClosedForIsland = unknown;
+}
+
+// 0x00618BF4 slot 0x00 (name after the RTTI)
+// 0x00618BA4 (deleting dtor)
+netgame::NetGameMgr::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this == s_pSingletonDisposer) {
+        s_pSingletonDisposer = NULL;
+        s_pInstance->~NetGameMgr();
+        s_pInstance = NULL;
+    }
 }
 
 // 0x00618C3C (name is ours)

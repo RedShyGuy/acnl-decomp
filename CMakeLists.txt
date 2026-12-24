@@ -59,13 +59,13 @@ endforeach()
 
 # Thumb code (*Thumb.cpp: part of the C library and of the game)
 file(GLOB_RECURSE thumb_sources "${CMAKE_SOURCE_DIR}/lib/*Thumb.cpp" "${CMAKE_SOURCE_DIR}/src/*Thumb.cpp")
-set_source_files_properties(${thumb_sources} PROPERTIES COMPILE_OPTIONS "--thumb")
+set_property(SOURCE ${thumb_sources} APPEND PROPERTY COMPILE_OPTIONS "--thumb")
 
 # The modules of nn that came compiled with the system's library keep integers out of the VFP registers;
 # pia and nex (and the game) use them to move words.
 file(GLOB_RECURSE nofpreg_sources "${CMAKE_SOURCE_DIR}/lib/nn/src/*.cpp" "${CMAKE_SOURCE_DIR}/lib/nn/src/*.c")
 list(FILTER nofpreg_sources EXCLUDE REGEX "/nn/(math|nex|pia)/")
-set_source_files_properties(${nofpreg_sources} PROPERTIES COMPILE_OPTIONS "--no_allow_fpreg_for_nonfpdata")
+set_property(SOURCE ${nofpreg_sources} APPEND PROPERTY COMPILE_OPTIONS "--no_allow_fpreg_for_nonfpdata")
 
 # The C library defines the functions that ARMCC's standard headers declare in namespace std. Like ARM's own
 # library sources it turns off the using-declarations that bring them into the global namespace.

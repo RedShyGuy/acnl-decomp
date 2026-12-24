@@ -129,7 +129,7 @@ inline void CountLetterAtPostOffice(const SvMail* letter)
 inline void FinishSentLetter(u32 i)
 {
     {
-        script::WordCounter counter(GetMailBody(GetMailboxLetter(g_PlayerWork.own.pPlayer->letters, i)));
+        script::WordCounter counter(GetMailBody(GetMailboxLetter(PlayerGetOwnSvPlayer()->letters, i)));
         counter.Reset();
         counter.Count();
         if (counter.m_Count >= BADGE_MIN_CHARACTERS) {
@@ -146,7 +146,7 @@ inline void AddLettersToPoolInline()
         if ((g_TownMailSendState.letterMask & (1 << i)) == 0) {
             continue;
         }
-        SvMail* letter = GetMailboxLetter(g_PlayerWork.own.pPlayer->letters, i);
+        SvMail* letter = GetMailboxLetter(PlayerGetOwnSvPlayer()->letters, i);
         if (IsLetterPoolFullInline()) {
             continue;
         }
@@ -175,7 +175,7 @@ inline void SendFirstLetter()
 {
     for (u32 i = 0; i < LETTER_NUM; i++) {
         if (g_TownMailSendState.letterMask & (1 << i)) {
-            SvMail* letter = GetMailboxLetter(g_PlayerWork.own.pPlayer->letters, i);
+            SvMail* letter = GetMailboxLetter(PlayerGetOwnSvPlayer()->letters, i);
             g_TownMailSendState.state = TownMailSendState::STATE_WAIT;
             netgame::EnqueuePacket(netgame::PACKET_TOWN_MAIL, netgame::PLAYER_NO_HOST, letter, sizeof(SvMail));
             return;
@@ -202,7 +202,7 @@ void OnTownMailSent()
         if ((g_TownMailSendState.letterMask & (1 << i)) == 0) {
             continue;
         }
-        SvMail* letter = GetMailboxLetter(g_PlayerWork.own.pPlayer->letters, i);
+        SvMail* letter = GetMailboxLetter(PlayerGetOwnSvPlayer()->letters, i);
         CountLetterAtPostOffice(letter);
         g_TownMailSendState.flags |= TownMailSendState::FLAG_SENT;
         FinishSentLetter(i);
@@ -266,13 +266,13 @@ bool AddLetterToPool(const SvMail* letter)
 
 // (a nop that falls into OnTownMail)
 // 0x001BB568 (name is ours)
-void OnTownMailEntry(u32 sender, const void* data, u32 size, u32 target, u32 stage)
+void OnTownMailEntry(netgame::PlayerNo sender, const void* data, u32 size, u32 target, u8 stage)
 {
     OnTownMail(sender, data, size, target, stage);
 }
 
 // 0x001BB56C (name is ours)
-void OnTownMail(u32 sender, const void* data, u32, u32, u32)
+void OnTownMail(netgame::PlayerNo sender, const void* data, u32, u32, u8)
 {
     SvMail letter;
     u8 result;
@@ -285,7 +285,7 @@ void OnTownMail(u32 sender, const void* data, u32, u32, u32)
             result = TownMailSendState::STATE_ADDED;
         }
     }
-    netgame::EnqueuePacket(netgame::PACKET_TOWN_MAIL_RESULT, static_cast<netgame::PlayerNo>(sender), &result,
+    netgame::EnqueuePacket(netgame::PACKET_TOWN_MAIL_RESULT, sender, &result,
                            sizeof(result));
 }
 
@@ -356,7 +356,7 @@ bool UpdateTownMailSend()
 }
 
 // 0x001BB8A4 (name is ours)
-void OnTownMailResult(u32, const void* data, u32, u32, u32)
+void OnTownMailResult(netgame::PlayerNo, const void* data, u32, u32, u8)
 {
     g_TownMailSendState.state = *static_cast<const u8*>(data);
 }
@@ -405,7 +405,7 @@ void SendTownMail(u32 mask)
         if ((g_TownMailSendState.letterMask & bit) == 0) {
             continue;
         }
-        const Receiver receiver = GetReceiver(GetMailboxLetter(g_PlayerWork.own.pPlayer->letters, i));
+        const Receiver receiver = GetReceiver(GetMailboxLetter(PlayerGetOwnSvPlayer()->letters, i));
         if (receiver == RECEIVER_OTHER_TOWN || receiver == RECEIVER_UNKNOWN) {
             g_TownMailSendState.letterMask &= ~bit;
             if (g_TownMailSendState.flags & TownMailSendState::FLAG_UNDELIVERABLE) {
@@ -459,7 +459,7 @@ void SendTownMail(u32 mask)
         if ((g_TownMailSendState.letterMask & bit) == 0) {
             continue;
         }
-        SvMail* letter = GetMailboxLetter(g_PlayerWork.own.pPlayer->letters, i);
+        SvMail* letter = GetMailboxLetter(PlayerGetOwnSvPlayer()->letters, i);
         const Receiver receiver = GetReceiver(letter);
         if (DeliverPoolLetter(letter)) {
             g_TownMailSendState.flags |= TownMailSendState::FLAG_SENT;

@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMyDesignSelect.h"
+#include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 
 #include "Bank/bank_Extern.h"
@@ -41,7 +42,7 @@ const s32 ICON_TEXTURE_SIZE = 32;
 // the designs of the current player
 inline SvPlayerDesigns* GetDesigns()
 {
-    return &g_PlayerWork.own.pPlayer->designs;
+    return &PlayerGetOwnSvPlayer()->designs;
 }
 } // namespace
 
@@ -275,7 +276,7 @@ void BsMenuMyDesignSelect::State_Undress()
 // 0x00319C7C マイデザインを脱ぐ
 void BsMenuMyDesignSelect::Trans_Undress()
 {
-    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL) {
         PlayerTakeOffDesign(player->designs.GetOrderedIndex(static_cast<u8>(m_Selected)));
     }
@@ -394,7 +395,7 @@ oml::framework::Result BsMenuMyDesignSelect::Finalize()
     if (m_Buttons.m_Control.GetDecidedIndex() != Control2Button::BUTTON_RIGHT) {
         BsMenuMgr::s_Result = 0;
     } else {
-        BsMenuMgr::s_Unknown950DB0 = g_PlayerWork.own.pPlayer->designs.GetOrderedIndex(static_cast<u8>(m_Selected));
+        BsMenuMgr::s_Unknown950DB0 = PlayerGetOwnSvPlayer()->designs.GetOrderedIndex(static_cast<u8>(m_Selected));
         BsMenuMgr::s_Result = 1;
     }
     return oml::framework::RESULT_SUCCESS;

@@ -3010,11 +3010,11 @@ oml::framework::Result AcFtr::Draw()
 // 0x00576284
 bool AcFtr::Timer::Tick()
 {
-    if (m_Count != 0) {
-        m_Count--;
-        return false;
+    if (m_Count == 0) {
+        return true;
     }
-    return true;
+    m_Count--;
+    return false;
 }
 
 // 0x005762A0
@@ -3024,11 +3024,16 @@ void AcFtr::Timer::Set(u32 count)
     m_Count = count;
 }
 
+// 0x005762AC (folded)
+AcFtr::Timer::Timer() : m_Max(0), m_Count(0)
+{
+}
+
 // 0x005762AC
 void AcFtr::Timer::Clear()
 {
-    m_Count = 0;
     m_Max = 0;
+    m_Count = 0;
 }
 
 // 0x005762BC
@@ -3785,9 +3790,9 @@ u8 AcFtr::GetRoomParam0()
     if (m_pRoomParam == NULL) {
         return 0xFF;
     }
-    const s8 value = m_pRoomParam[0];
+    s8 value = m_pRoomParam[0];
     if (static_cast<u32>(value) >= 0xFF) {
-        return 0;
+        value = 0;
     }
     return value;
 }

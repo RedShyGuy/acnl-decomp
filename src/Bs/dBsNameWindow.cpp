@@ -22,7 +22,7 @@
 // 0x00951134 (name is ours)
 u8 g_NameWindowKeptKind = BsNameWindow::KIND_NUM;
 // 0x00951138
-BsNameWindow* BsNameWindow::s_pInstance;
+BsNameWindow* BsNameWindow::s_pInstance = NULL;
 // 0x0095113C (name is ours)
 s32 g_NameWindowStopCount;
 // the typed name

@@ -50,6 +50,17 @@ void SoundRiverMgr::destroyInstance()
     }
 }
 
+// 0x00247364
+// 0x00247310 (deleting dtor)
+SoundRiverMgr::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this == s_pSingletonDisposer) {
+        s_pSingletonDisposer = NULL;
+        s_pInstance->~SoundRiverMgr();
+        s_pInstance = NULL;
+    }
+}
+
 // 0x002473B0
 u32 SoundRiverMgr::Register(SoundObjRiver* obj)
 {

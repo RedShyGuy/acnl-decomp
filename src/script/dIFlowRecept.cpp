@@ -1,4 +1,5 @@
 #include "Bs/dBsNameWindow.h"
+#include "Player/dPlayerWork.h"
 #include "Other/dTownMailSend.h"
 #include "Player/dPlayerApi.h"
 #include "Bs/dBsTimeBelWindow.h"
@@ -1031,14 +1032,14 @@ s32 IFlowRecept::EventMenu(libms::Flow* flow, const libms::FlowNodeEvent& node)
     }
     case 24:
         if (m_EventState == 0) {
-            BsMenuMgr::OpenMenuForResult(66);
+            BsMenuMgr::OpenMenuForResult(BsMenuMgr::MENU_SEND_MAIL_LAND);
             m_EventState = 1;
             return RESULT_WAIT;
         }
         return WaitMenuClosed(m_EventState);
     case 27:
         if (m_EventState == 0) {
-            BsMenuMgr::OpenMenuForResult(67);
+            BsMenuMgr::OpenMenuForResult(BsMenuMgr::MENU_SEND_MAIL_ME);
             m_EventState = 1;
             return RESULT_WAIT;
         }
@@ -1207,7 +1208,7 @@ s32 IFlowRecept::BranchBirthday(u32* index, const libms::FlowNodeBranch& node)
 {
     node.GetCaseNum();
     u32 value = 1;
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL) {
         const nn::fnd::DateTimeParameters* date = time::GetCurrentDate();
         if (player->birthDay == 29 && player->birthMonth == 2 && !event::IsLeapYear(date->year)) {
@@ -1439,7 +1440,7 @@ s32 IFlowRecept::BranchBeeSting(u32* index, const libms::FlowNodeBranch& node)
 {
     node.GetCaseNum();
     u32 value = 2;
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL && player->playerFlags.hasBeeSting) {
         value = player->HasHatOrAccessoryFlag20() ? 1 : 0;
     }
@@ -1452,7 +1453,7 @@ s32 IFlowRecept::BranchGender(u32* index, const libms::FlowNodeBranch& node)
 {
     node.GetCaseNum();
     u32 value = 0;
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL && player->playerInfo.IsValid() && (player->playerInfo.playerData.gender & 1)) {
         value = 1;
     }
@@ -1468,7 +1469,7 @@ s32 IFlowRecept::Branch43(u32* index, const libms::FlowNodeBranch& node)
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL && player->playerInfo.IsValid()) {
         u32 result = GetTanLevel(&player->playerAppearance);
-        if (result >= 8) {
+        if (result > 7) {
             result = 7;
         }
         value = result;
@@ -1484,7 +1485,7 @@ s32 IFlowRecept::BranchMeowCoupons(u32* index, const libms::FlowNodeBranch& node
     u32 param;
     node.GetParam(&param);
     u32 value = 1;
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL && player->meowCouponData.meowCoupons.Get() != 0) {
         value = 0;
     }
@@ -1608,7 +1609,7 @@ s32 IFlowRecept::Branch53(u32* index, const libms::FlowNodeBranch& node)
 s32 IFlowRecept::Branch46(u32* index, const libms::FlowNodeBranch& node)
 {
     (void)node;
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     return SelectCase(index, player != NULL && player->playerInfo.IsValid() && player->playerFlags.playerSetNameAndTownName);
 }
 
@@ -1705,7 +1706,7 @@ s32 IFlowRecept::BranchLeapDayBirthday(u32* index, const libms::FlowNodeBranch& 
 {
     node.GetCaseNum();
     u32 value = 1;
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL && player->birthDay == 29 && player->birthMonth == 2) {
         value = 0;
     }
@@ -1751,7 +1752,9 @@ s32 IFlowRecept::EventMenu2(libms::Flow* flow, const libms::FlowNodeEvent& node)
     case 8:
     case 9:
         if (m_EventState == 0) {
-            BsMenuMgr::OpenMenu(param < 3 ? 55 + param : 59 + (param - 8), BsMenuMgr::s_MenuParam);
+            BsMenuMgr::OpenMenu(static_cast<BsMenuMgr::Menu>(param < 3 ? BsMenuMgr::MENU_ATM_FIRST + param
+                                                                       : BsMenuMgr::MENU_ATM_FIRST + 4 + (param - 8)),
+                                BsMenuMgr::s_MenuParam);
             m_EventState = 1;
             return RESULT_WAIT;
         }
@@ -1929,46 +1932,48 @@ s32 IFlowRecept::EventMenu3(libms::Flow* flow, const libms::FlowNodeEvent& node)
     case 0:
         switch (param) {
         case 0:
-            BsMenuMgr::Func6D448C(78, menuParam);
+            BsMenuMgr::Func6D448C(BsMenuMgr::MENU_MY_DESIGN_SELECT_FIRST, menuParam);
             break;
         case 1:
-            BsMenuMgr::Func6D448C(88, menuParam);
+            BsMenuMgr::Func6D448C(BsMenuMgr::MENU_MY_DESIGN_SELECT_UNKNOWN_88, menuParam);
             break;
         case 2:
-            BsMenuMgr::Func6D448C(93, menuParam);
+            BsMenuMgr::Func6D448C(BsMenuMgr::MENU_MY_DESIGN_KEEP, menuParam);
             break;
         case 3:
-            BsMenuMgr::Func6D448C(89, menuParam);
+            BsMenuMgr::Func6D448C(BsMenuMgr::MENU_MY_DESIGN_SELECT_UNKNOWN_89, menuParam);
             break;
         case 4:
-            BsMenuMgr::Func6D448C(83, menuParam);
+            BsMenuMgr::Func6D448C(BsMenuMgr::MENU_MY_DESIGN_SELECT_UNKNOWN_83, menuParam);
             break;
         case 5:
-            BsMenuMgr::Func6D448C(90, menuParam);
+            BsMenuMgr::Func6D448C(BsMenuMgr::MENU_MY_DESIGN_SELECT_UNKNOWN_90, menuParam);
             break;
         case 6:
-            BsMenuMgr::Func6D448C(79, menuParam);
+            BsMenuMgr::Func6D448C(BsMenuMgr::MENU_MY_DESIGN_SELECT_UNKNOWN_79, menuParam);
             break;
         case 7:
-            BsMenuMgr::Func6D448C(80, menuParam);
+            BsMenuMgr::Func6D448C(BsMenuMgr::MENU_MY_DESIGN_SELECT_UNKNOWN_80, menuParam);
             break;
         case 8:
-            BsMenuMgr::Func6D448C(91, menuParam);
+            BsMenuMgr::Func6D448C(BsMenuMgr::MENU_MY_DESIGN_SELECT_UNKNOWN_91, menuParam);
             break;
         case 9:
             BsMenuMgr::Func6D4308();
             break;
         case 10:
-            BsMenuMgr::Func6D448C(81, menuParam);
+            BsMenuMgr::Func6D448C(BsMenuMgr::MENU_MY_DESIGN_SELECT_UNKNOWN_81, menuParam);
             break;
         case 11:
-            BsMenuMgr::Func6D448C(82, menuParam);
+            BsMenuMgr::Func6D448C(BsMenuMgr::MENU_MY_DESIGN_SELECT_UNKNOWN_82, menuParam);
             break;
         case 12:
-            BsMenuMgr::Func6D448C(Func150280() ? 85 : 87, BsMenuMgr::s_MenuParam);
+            BsMenuMgr::Func6D448C(Func150280() ? BsMenuMgr::MENU_MY_DESIGN_SELECT_SPECIAL_ONLY
+                                                 : BsMenuMgr::MENU_MY_DESIGN_SELECT_OWN_NORMAL,
+                                  BsMenuMgr::s_MenuParam);
             // fall through
         case 13:
-            BsMenuMgr::Func6D448C(86, BsMenuMgr::s_MenuParam);
+            BsMenuMgr::Func6D448C(BsMenuMgr::MENU_MY_DESIGN_SELECT_FIELD, BsMenuMgr::s_MenuParam);
             break;
         }
         m_EventState++;
@@ -2076,7 +2081,7 @@ s32 IFlowRecept::Branch47(u32* index, const libms::FlowNodeBranch& node)
 {
     node.GetCaseNum();
     u32 value = 0;
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL && player->playerInfo.IsValid() && player->unk_0x8F77.unk_0x4_2) {
         value = 1;
     }
@@ -2190,7 +2195,7 @@ s32 IFlowRecept::Branch85(u32* index, const libms::FlowNodeBranch& node)
 s32 IFlowRecept::Branch81(u32* index, const libms::FlowNodeBranch& node)
 {
     (void)node;
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     *index = player != NULL && player->playerFlags.unk_0x8_0 ? 1 : 0;
     return RESULT_DONE;
 }
@@ -2309,7 +2314,7 @@ s32 IFlowRecept::Branch50(u32* index, const libms::FlowNodeBranch& node)
 {
     node.GetCaseNum();
     u32 value = 1;
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL && static_cast<s32>(player->unk_0x8F38) >= 7) {
         value = 0;
     }
@@ -2329,7 +2334,7 @@ s32 IFlowRecept::Branch51(u32* index, const libms::FlowNodeBranch& node)
 {
     node.GetCaseNum();
     u32 value = 1;
-    SvPlayer* player = g_pSvCurrentPlayer;
+    SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL && static_cast<s32>(player->unk_0x8F38) >= 30) {
         value = 0;
     }

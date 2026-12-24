@@ -123,7 +123,7 @@ bool SvPlayerInventory::SetItem(unsigned int index, const SvFgName& item, ItemAp
     SvFgName newItem(item);
     if (item::IsMoney(newItem)) {
         // money picked up into the pockets of the current player counts as earned bells
-        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL && &player->inventory == this && newItem.GetUnkFlag0()) {
             s32 price = item::GetPrice(newItem);
             GetCensus()->AddBellsEarned(price);
@@ -172,7 +172,7 @@ bool Func2BFF98(SvPlayerInventory* inventory, u32 slot, const SvFgName* item, u3
         unlockedItems->Unlock(oldItem, false);
         unlockedItems->Unlock(*item, false);
     }
-    SvPlayer* own = g_PlayerWork.own.pPlayer;
+    SvPlayer* own = PlayerGetOwnSvPlayer();
     if (own != NULL && &own->inventory == inventory) {
         Func5C7230();
         if (netgame::GetNetgameType() != netgame::TYPE_DREAM && inventory->HasAmuletInPockets()) {

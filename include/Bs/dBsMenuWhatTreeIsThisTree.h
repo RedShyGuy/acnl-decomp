@@ -26,8 +26,8 @@ struct SvDate;
 class BsMenuWhatTreeIsThisTree : public ::MenuBase, public ::state::Mode<BsMenuWhatTreeIsThisTree>
 {
 public:
-    static const u32 HEADING_NUM = 5;
-    static const u32 LINE_NUM = 12;
+    static const s32 HEADING_NUM = 5;
+    static const s32 LINE_NUM = 12;
     static const s32 PLAYER_NUM = 4;
     static const s32 VILLAGER_NUM = 10;
 
@@ -60,7 +60,7 @@ private:
     // (inline) the first idle heading / line (-1: none; a copy of the line search lies in the area 0x0072xxxx)
     s32 FindIdleHeading() const
     {
-        for (u32 i = 0; i < HEADING_NUM; i++) {
+        for (s32 i = 0; i < HEADING_NUM; i++) {
             if (m_Headings[i].IsIdle()) {
                 return i;
             }
@@ -69,7 +69,7 @@ private:
     }
     s32 FindIdleLine() const // 0x0072668C
     {
-        for (u32 i = 0; i < LINE_NUM; i++) {
+        for (s32 i = 0; i < LINE_NUM; i++) {
             if (m_Lines[i].IsIdle()) {
                 return i;
             }

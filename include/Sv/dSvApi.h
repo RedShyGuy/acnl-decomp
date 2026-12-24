@@ -30,9 +30,6 @@ extern u8 g_SvIsSaveMemoryValid;
 // (name is ours) while it is set the flows do not change the save data
 extern u8 g_SvIsSaveMemoryLocked;
 
-// the player of this console (NULL until the save code sets it)
-extern SvPlayer* g_pSvCurrentPlayer;
-
 
 // the save I/O (object 0x00952490, names are ours): whether it is working on these parts of the save file. The
 // access functions call them; only the player functions use the result.

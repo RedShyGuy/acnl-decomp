@@ -22,7 +22,7 @@ oml::framework::Result BsLightDiffuseDarkroom::Calc()
 }
 
 // ModuleIndoor.cro +0x05939C slot 0x3C
-bool BsLightDiffuseDarkroom::Unk0()
+u32 BsLightDiffuseDarkroom::GetTypeMask()
 {
 }
 

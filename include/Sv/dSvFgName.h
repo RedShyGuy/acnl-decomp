@@ -24,8 +24,12 @@ public:
 #include "Sv/dSvFgNameList.inc"
     };
 
-    // an item ID as the game passes it to the constructor (bit 15 is dropped)
-    enum ID {};
+    // an item ID as the game passes it to the constructor (bit 15 is dropped). The enumerators are unknown; the
+    // range covers bit 15 (with an empty enumeration ARMCC assumes a small range and drops the constructor's
+    // `& ~0x8000`, the original keeps it: 0x002FCC14; name is ours)
+    enum ID {
+        ID_MAX = 0xFFFF
+    };
 
     // the usual items: GetIndex counts from USUAL_BEGIN (names are ours)
     static const u16 USUAL_BEGIN = 0x2000;
@@ -67,10 +71,12 @@ public:
         FG_KIND_INVALID,
     };
 
-    // the empty item (inline after libgarden's SvFgName header)
-    SvFgName() : id(NAME_EMPTY), flags(0) {} // 0x002FC18C
+    // the empty item (the original calls it; defined in the .cpp)
+    SvFgName(); // 0x002FC18C
     explicit SvFgName(SvFgName::ID); // 0x002FCC14 | libgarden [tier A]
     SvFgName(const SvFgName& other); // 0x002FC9C4
+    // empty; the original calls it (armlink replaced most calls by nop, arrays pass it to __aeabi_vec_ctor/dtor)
+    ~SvFgName(); // 0x002F776C
     SvFgName& operator=(const SvFgName& other); // 0x002FC978
     // the item as one word (name in the low, flags in the high half) and back: the action data of the players keep
     // items as words (names are ours; a load / store of the word in the original)

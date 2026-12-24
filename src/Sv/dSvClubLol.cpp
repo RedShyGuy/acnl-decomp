@@ -1,6 +1,7 @@
 // Club LOL of the town (SvClubLol, Sv/dSvTown.h; names are ours).
 
 #include "Ac/dAcFtr.h"
+#include "Player/dPlayerWork.h"
 #include "Npc/dNpcId.h"
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
@@ -125,7 +126,7 @@ bool SvClubLol::Func717BD4()
     if (time::IsDateChanged() || !IsOpenHour()) {
         return false;
     }
-    const SvPlayer* player = g_pSvCurrentPlayer;
+    const SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL && !player->playerFlags.finishedFirstDay) {
         return false;
     }
@@ -142,7 +143,7 @@ bool SvClubLol::Func717BD4()
 s32 SvClubLol::GetSignatureCount() const
 {
     s32 count = 0;
-    for (u32 i = 0; i < SIGNATURE_NUM; i++) {
+    for (s32 i = 0; i < SIGNATURE_NUM; i++) {
         if (petitionSignatures[i] != SIGNATURE_NONE) {
             count++;
         }
@@ -156,20 +157,20 @@ bool SvClubLol::CanSign()
     if (!netgame::IsHost()) {
         return false;
     }
-    const SvPlayer* player = g_pSvCurrentPlayer;
+    const SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return false;
     }
     if (!player->playerFlags.playerSetNameAndTownName || !player->playerFlags.unk_0x13_7 || unlockState >= 2) {
         return false;
     }
-    return GetSignatureCount() < static_cast<s32>(SIGNATURE_NUM);
+    return GetSignatureCount() < SIGNATURE_NUM;
 }
 
 // 0x00717DA4 (name is ours)
 bool SvClubLol::HasSigned(u16 villagerId)
 {
-    for (u32 i = 0; i < SIGNATURE_NUM; i++) {
+    for (s32 i = 0; i < SIGNATURE_NUM; i++) {
         if (petitionSignatures[i] == villagerId) {
             return true;
         }
@@ -180,7 +181,7 @@ bool SvClubLol::HasSigned(u16 villagerId)
 // 0x00717A74
 u32 SvClubLol::Func717A74()
 {
-    const SvPlayer* player = g_pSvCurrentPlayer;
+    const SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL && !player->playerFlags.finishedFirstDay) {
         return 104;
     }

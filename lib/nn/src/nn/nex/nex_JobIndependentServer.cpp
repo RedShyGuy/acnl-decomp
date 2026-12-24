@@ -76,7 +76,7 @@ void nn::nex::JobIndependentServer::Start()
 // 0x00396A60 (name is ours)
 void nn::nex::JobIndependentServer::WaitForLogin()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }
@@ -120,7 +120,7 @@ void nn::nex::JobIndependentServer::RequestGameAuthentication()
         CompleteJob(qResult(RESULT_REQUEST_FAILED));
         return;
     }
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }
@@ -146,7 +146,7 @@ void nn::nex::JobIndependentServer::RequestServiceLocator()
         CompleteJob(qResult(RESULT_REQUEST_FAILED));
         return;
     }
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }
@@ -157,7 +157,7 @@ void nn::nex::JobIndependentServer::RequestServiceLocator()
 // 0x00396EE4 (name is ours)
 void nn::nex::JobIndependentServer::WaitForGameAuthentication()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }
@@ -193,7 +193,7 @@ void nn::nex::JobIndependentServer::WaitForGameAuthentication()
 // 0x00397108 (name is ours)
 void nn::nex::JobIndependentServer::WaitForServiceLocator()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }
@@ -231,7 +231,7 @@ void nn::nex::JobIndependentServer::WaitForServiceLocator()
 // 0x00397320 (name is ours)
 void nn::nex::JobIndependentServer::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         IndependentServer* pServer = m_pServer;
         if (pServer->m_LastErrorCode == 0) {

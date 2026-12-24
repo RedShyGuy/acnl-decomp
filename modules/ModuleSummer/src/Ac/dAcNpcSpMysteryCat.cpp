@@ -22,7 +22,7 @@ oml::framework::Result AcNpcSpMysteryCat::Finalize()
 }
 
 // ModuleSummer.cro +0x003940 slot 0x3C
-bool AcNpcSpMysteryCat::Unk0()
+u32 AcNpcSpMysteryCat::GetTypeMask()
 {
 }
 

@@ -2,7 +2,7 @@
 #include "ftr/dMannequinResLoader.h"
 
 namespace ftr {
-// ctor address unknown
+// ModuleFtr.cro +0x01A81C
 ftr::MannequinResLoader::MannequinResLoader()
 {
 }

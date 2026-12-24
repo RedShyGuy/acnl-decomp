@@ -18,6 +18,12 @@ const nn::math::MTX34* BalloonString::vf_0x0C(const nn::math::MTX34* matrix)
 {
 }
 
+// 0x0021350C (name is ours)
+void BalloonString::Destroy()
+{
+    this->~BalloonString();
+}
+
 // 0x00213518 slot 0x10 | virtual slot, introduced by BalloonString
 void BalloonString::vf_0x10()
 {

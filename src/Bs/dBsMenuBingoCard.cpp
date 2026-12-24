@@ -197,7 +197,7 @@ s32 BsMenuBingoCard::CountBingos()
 // 0x002872E4 (name from the table)
 void BsMenuBingoCard::State_Bingo()
 {
-    for (s32 i = 0; i < MASS_NUM; i++) {
+    for (u32 i = 0; i < MASS_NUM; i++) {
         BingoMassBase* mass = m_Masses[i];
         mass->m_LoopAnim.IncreaseFrame();
         mass->m_Layout.ssys::ma::lyt::Layout::Animate();

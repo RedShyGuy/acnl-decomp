@@ -8,6 +8,6 @@ namespace ftr {
 class HousePartsTexLoader : public ::g3d::ResourceLoader
 {
 public:
-    HousePartsTexLoader(); // ctor address unknown
+    HousePartsTexLoader(); // ModuleFtr.cro +0x01AC30 (import thunk 0x00150858)
 };
 } // namespace ftr

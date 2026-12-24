@@ -34,6 +34,8 @@ public:
     oml::framework::Result Calc(); // 0x001FDD90 slot 0x24
     oml::framework::Result Draw(); // 0x001FD6D0 slot 0x30
 
+    // the labels (SYS_2D_UI) of the names of the positions (-1: none)
+    static const s32 s_PositionLabels[MelodyIcon::POSITION_NUM]; // 0x0084C440
     // the note of the town tune of a position of an icon (SoundMelody) and the other way round
     static const u8 s_PositionToNote[MelodyIcon::POSITION_NUM]; // 0x0084C480
     static const u8 s_NoteToPosition[SoundMelodyPlayerBase::NOTE_NUM]; // 0x0084C490
@@ -59,8 +61,6 @@ private:
     void Trans_Wait(); // 0x001FD448 アクション待機処理
 
     static const Info s_StateInfos[6]; // 0x0084C4A0
-    // the labels (SYS_2D_UI) of the names of the positions (-1: none)
-    static const s32 s_PositionLabels[MelodyIcon::POSITION_NUM]; // 0x0084C440
 
 public:
     ssys::ma::lyt::ArcResAccReader m_Reader;            // 0x004C Layout/melody/melody.arc

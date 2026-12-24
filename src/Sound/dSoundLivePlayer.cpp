@@ -83,6 +83,17 @@ u32 SoundLivePlayer::s_LookaheadTicks = 1;
 // 0x0094E078
 u32 SoundLivePlayer::s_TicksPerBeat = 48;
 
+// 0x002A45C4
+// 0x002A452C (deleting dtor)
+SoundLivePlayer::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this == s_pSingletonDisposer) {
+        s_pSingletonDisposer = NULL;
+        s_pInstance->~SoundLivePlayer();
+        s_pInstance = NULL;
+    }
+}
+
 // 0x002A5088
 SoundLivePlayer::SoundLivePlayer()
     : m_IsPlaying(false), m_Song(0xFFFFFFFF), m_SoundId(0xFFFFFFFF), m_Tempo(120), m_LengthMs(0), m_EndMs(0), m_IntroFrames(0),

@@ -33,7 +33,7 @@ oml::framework::Result BsMiniGame0Mgr::Draw()
 }
 
 // ModuleMiniGame0.cro +0x0B7470 slot 0x3C
-bool BsMiniGame0Mgr::Unk0()
+u32 BsMiniGame0Mgr::GetTypeMask()
 {
 }
 

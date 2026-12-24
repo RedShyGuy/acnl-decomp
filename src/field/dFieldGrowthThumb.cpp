@@ -756,7 +756,7 @@ void CountPlantsAround(RandomPlacerUsual& usual, const RandomPlacer::Info& info,
     if (xEnd >= RandomPlacer::UNIT_X_END) {
         xEnd = RandomPlacer::UNIT_X_END - 1;
     }
-    if (zEnd >= 80) {
+    if (zEnd > 79) {
         zEnd = 79;
     }
     counts[0] = 0;

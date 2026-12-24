@@ -49,9 +49,10 @@ enum FieldName
 // a position in blocks or units (x, z); the original passes it by reference and calls its copy constructor and
 // destructor (so it has them; the destructor calls were removed by armlink)
 struct Vector2i {
-    Vector2i() : x(0), y(0) {} // 0x0052F788
+    // (defined in dFieldRect.cpp, where the original has its copies: the original calls them everywhere)
+    Vector2i(); // 0x0052F788
     Vector2i(s32 x_, s32 y_) : x(x_), y(y_) {} // 0x0052F780
-    Vector2i(const Vector2i& other) : x(other.x), y(other.y) {} // 0x0052F76C
+    Vector2i(const Vector2i& other); // 0x0052F76C
     ~Vector2i() {} // 0x0052F798
 
     Vector2i& operator=(const Vector2i& other) // 0x0052F79C

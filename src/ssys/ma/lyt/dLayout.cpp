@@ -34,6 +34,12 @@ inline u16 ClampScissor(f32 value, u16 size)
 }
 } // namespace
 
+// 0x00133A70 | libgarden [tier A]
+void ssys::ma::lyt::Layout::UnbindAllAnimation()
+{
+    m_Layout.nw::lyt::Layout::UnbindAllAnimation();
+}
+
 // 0x00569118 | libgarden [tier A]
 void ssys::ma::lyt::Layout::BindAnimation(Animation* anim, const nw::lyt::Group* group, bool recursive)
 {

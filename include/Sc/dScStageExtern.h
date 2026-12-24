@@ -23,7 +23,6 @@ s32 Func725C1C(const SvTownDataUnk1C7A8* data); // 0x00725C1C (the number of ent
 bool Func725CB4(const SvTownDataUnk1C7A8* data, s32 index); // 0x00725CB4
 u32 Func725C48(const SvTownDataUnk1C7A8* data, s32 index); // 0x00725C48 (a player; the low byte is used)
 u32 Func725C54(const SvTownDataUnk1C7A8* data, s32 index); // 0x00725C54 (the design of the player)
-void Func60D024(); // 0x0060D024 (after stage::Build)
 
 void Func319770(s32 x, s32 z, u8 layer, u32 value, u32 stage); // 0x00319770
 

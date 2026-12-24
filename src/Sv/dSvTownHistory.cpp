@@ -8,7 +8,7 @@ namespace {
 // the kind of a structure (KIND_NUM: none)
 inline s8 GetKindOfStructure(u32 structure)
 {
-    for (u32 i = 0; i < SvTownHistory::STRUCTURE_KIND_NUM; i++) {
+    for (s32 i = 0; i < SvTownHistory::STRUCTURE_KIND_NUM; i++) {
         if (SvTownHistory::s_StructureKinds[i].structure == structure) {
             return SvTownHistory::s_StructureKinds[i].kind;
         }
@@ -80,7 +80,7 @@ const SvTownHistory::Entry* SvTownHistory::GetEntry(s32 index) const
 // 0x0070CDA8 (name is ours)
 u8 SvTownHistory::GetStructureOfKind(s8 kind) const
 {
-    for (u32 i = 0; i < STRUCTURE_KIND_NUM; i++) {
+    for (s32 i = 0; i < STRUCTURE_KIND_NUM; i++) {
         if (s_StructureKinds[i].kind == kind) {
             return s_StructureKinds[i].structure;
         }

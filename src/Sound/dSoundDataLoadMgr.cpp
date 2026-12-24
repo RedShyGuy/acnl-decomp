@@ -62,10 +62,21 @@ void SoundDataLoadMgr::Initialize()
 // 0x001238D4
 void SoundDataLoadMgr::CreateHeaps(sead::Heap* heap)
 {
-    for (u32 i = 0; i < 2; i++) {
+    for (s32 i = 0; i < 2; i++) {
         if (m_pHeaps[i] == NULL) {
             m_pHeaps[i] = new (heap, 32) sead::AudioSoundHeapCtr(s_HeapSizes[i], heap);
         }
+    }
+}
+
+// 0x002BD010
+// 0x002BCFAC (deleting dtor)
+SoundDataLoadMgr::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this == s_pSingletonDisposer) {
+        s_pSingletonDisposer = NULL;
+        s_pInstance->~SoundDataLoadMgr();
+        s_pInstance = NULL;
     }
 }
 
@@ -76,7 +87,7 @@ void SoundDataLoadMgr::CreateStageHeaps(bool all)
     if (heap == NULL) {
         return;
     }
-    for (u32 i = all ? 2 : 4; i <= 4; i++) {
+    for (s32 i = all ? 2 : 4; i <= 4; i++) {
         if (m_pHeaps[i] == NULL) {
             m_pHeaps[i] = new (heap, 32) sead::AudioSoundHeapCtr(s_HeapSizes[i], heap);
         }
@@ -98,7 +109,7 @@ void SoundDataLoadMgr::DestroyStageHeaps()
 // 0x0013E404
 void SoundDataLoadMgr::Finalize()
 {
-    for (u32 i = 0; i < HEAP_OWN_NUM; i++) {
+    for (s32 i = 0; i < HEAP_OWN_NUM; i++) {
         if (m_pHeaps[i] != NULL) {
             m_Requests[i].Cancel();
             m_pHeaps[i]->Destroy();

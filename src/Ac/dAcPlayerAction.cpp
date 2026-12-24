@@ -119,6 +119,7 @@
 #include <float.h>
 #include "field/dStrcMap.h"
 #include "Other/dHelpers30.h"
+#include "Other/dFrameCounter.h"
 
 namespace {
 // (the globals of the file that the static initializer computes from the size of a unit; names are ours; the
@@ -720,7 +721,7 @@ void AcPlayer::UpdateIdle()
     if (demo::CheckOrder(demo::REVOKED_PLAYER_CONTROL)) {
         HideItemName();
     } else if (m_ItemNameTimer == 0 &&
-               ((netgame::g_FrameCounter & 15) == 0 || m_ItemNamePosition.x != m_Position.x ||
+               ((g_FrameCounter & 15) == 0 || m_ItemNamePosition.x != m_Position.x ||
                 m_ItemNamePosition.y != m_Position.y || m_ItemNamePosition.z != m_Position.z)) {
         SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY));
         s32 x = 0;
@@ -1010,7 +1011,7 @@ void AcPlayer::UpdateModel()
         return;
     }
     if (!isControlled && m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
-        const bool isEvaluate = (m_PlayerNo ^ netgame::g_FrameCounter) & 1;
+        const bool isEvaluate = (m_PlayerNo ^ g_FrameCounter) & 1;
         m_Model.Update(isEvaluate, false);
         if (isEvaluate) {
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_29);

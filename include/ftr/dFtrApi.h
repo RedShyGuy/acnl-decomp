@@ -794,8 +794,8 @@ bool IsNextToWallItem(s32 x, s32 z); // 0x004E82DC
 void ClearSeatRequest(u32 player, bool unused); // 0x004E83C0
 // the handlers of netgame::PACKET_SEAT_RELEASE (ClearSeatRequest of the sender) and netgame::PACKET_SEAT_DENIED
 // (SetSeatAnswer(false)); the handler of netgame::PACKET_SEAT_ALLOWED is 0x00187978
-void ReceiveSeatRelease(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x004E83B8
-void ReceiveSeatDenied(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x004E92FC
+void ReceiveSeatRelease(netgame::PlayerNo sender, const void* data, u32 size, u32 target, u8 stage); // 0x004E83B8
+void ReceiveSeatDenied(netgame::PlayerNo sender, const void* data, u32 size, u32 target, u8 stage); // 0x004E92FC
 // the answer of the host to the request of the own player
 void SetSeatAnswer(bool isAllowed); // 0x004E9304
 // (a house room or a museum showroom) the start time of the room music of stage: offline and on the host it is set

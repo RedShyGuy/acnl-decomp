@@ -103,7 +103,7 @@ Impl* net::nex::Impl::s_pInstance;
 // 0x00954688
 u32 net::nex::Impl::s_ServerSetting0;
 // 0x0095468C
-u32 net::nex::Impl::s_ServerSetting1;
+s32 net::nex::Impl::s_ServerSetting1;
 // 0x00954690
 u32 net::nex::Impl::s_ServerSetting2;
 // 0x00954694

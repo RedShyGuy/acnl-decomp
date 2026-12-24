@@ -162,7 +162,7 @@ s32 Func7188D4()
     }
     return GetGardenPlus()->data.townData.shops.shopZakka.IsNightOwlOrdinance() ? 16 : 14;
 open:
-    if (g_PlayerWork.own.pPlayer != NULL && !g_PlayerWork.own.pPlayer->playerFlags.finishedFirstDay) {
+    if (PlayerGetOwnSvPlayer() != NULL && !PlayerGetOwnSvPlayer()->playerFlags.finishedFirstDay) {
         return 20;
     }
     return -1;

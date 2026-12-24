@@ -18,12 +18,13 @@ public:
     class AmbientCatalogLightHioNode : public ::sead::hostio::Node
     {
     public:
-        AmbientCatalogLightHioNode() {}
+        AmbientCatalogLightHioNode() : m_Unknown1C(true) {}
         // (the code is shared with other nodes)
+
+        u8 m_Unknown04[0x18]; // 0x04 (the host I/O; the factory clears it)
+        bool m_Unknown1C;     // 0x1C
     };
 
-    // (inline in the factory)
-    BsLightAmbientCatalog() : m_Unknown60(true) {}
     virtual ~BsLightAmbientCatalog(); // 0x00325398 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x00325374 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Initialize(); // 0x0032525C slot 0x0C | slot vf_0x0C of oml::framework::Process
@@ -42,9 +43,6 @@ public:
     g3d::AmbientLight m_Light;              // 0x18
     BsLightAmbientParam m_Param;            // 0x2C
     AmbientCatalogLightHioNode m_HioNode;   // 0x44
-    u8 _unk48[0x18];                        // (the host I/O; cleared)
-    bool m_Unknown60;                       // 0x60 (the factory clears the object first)
-    u8 _pad61[3];
 };
 ASSERT_OFFSET(BsLightAmbientCatalog, m_Param, 0x2C);
 ASSERT_OFFSET(BsLightAmbientCatalog, m_HioNode, 0x44);

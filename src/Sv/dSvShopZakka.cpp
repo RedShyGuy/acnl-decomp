@@ -563,7 +563,7 @@ bool SvShopZakka::IsTimeServiceNow() const
     if (IsRenovationDay() || !IsOpen()) {
         return false;
     }
-    const SvPlayer* player = g_PlayerWork.own.pPlayer;
+    const SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL && !player->playerFlags.finishedFirstDay) {
         return false;
     }

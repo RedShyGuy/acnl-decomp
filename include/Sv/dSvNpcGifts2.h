@@ -15,6 +15,6 @@ void ClearPlayerLetters(SvNpcPlayerLetter* letters); // 0x001141A4 (Thumb)
 // (20 %), clothes (15 %) or fruit (10 %), not the given item
 SvFgName PickReplyPresent(const SvFgName* exclude); // 0x00105D08 (Thumb)
 
-// (src/Sv/dSvNpcGifts2.cpp) the chance in percent of a present with the reply by the band of unk_0xB9_1 of the
+// (src/Sv/dSvNpcGifts2Thumb.cpp) the chance in percent of a present with the reply by the band of unk_0xB9_1 of the
 // record (Func1141BC): [0] the kinds BD, MOVEIN, WINTER, LONG and RND, [1] the kind SHORT
 extern const s32 s_ReplyPresentChances[2][6];

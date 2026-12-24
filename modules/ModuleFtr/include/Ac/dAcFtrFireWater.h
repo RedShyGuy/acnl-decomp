@@ -10,6 +10,15 @@
 class AcFtrFireWater : public ::AcFtr
 {
 public:
-    AcFtrFireWater(); // ctor address unknown
     virtual ~AcFtrFireWater(); // ModuleFtr.cro +0x00A738 slot 0x00
+
+    // the members of the module class are not known yet; the factory sizes and constructs them
+    u8 m_Unknown834[0x4];
+    MaterialDayNightList m_MaterialDayNightList838; // 0x838 (constructed by the factory)
+    Timer m_Timer8DC; // 0x8DC (constructed by the factory)
+    Timer m_Timer8E4; // 0x8E4 (constructed by the factory)
 };
+ASSERT_OFFSET(AcFtrFireWater, m_MaterialDayNightList838, 0x838);
+ASSERT_OFFSET(AcFtrFireWater, m_Timer8DC, 0x8DC);
+ASSERT_OFFSET(AcFtrFireWater, m_Timer8E4, 0x8E4);
+ASSERT_SIZE(AcFtrFireWater, 0x8F0);

@@ -117,6 +117,18 @@ void sead::AudioMgr::finalize()
     mIsInitialized = false;
 }
 
+// 0x00560A98 slot 0x00
+// 0x00560A40 (deleting dtor)
+sead::AudioMgr::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (this != AudioMgr::s_pSingletonDisposer) {
+        return;
+    }
+    AudioMgr::s_pSingletonDisposer = NULL;
+    AudioMgr::s_pInstance->~AudioMgr();
+    AudioMgr::s_pInstance = NULL;
+}
+
 // 0x00560AE8 (name is ours)
 void sead::AudioMgr::calc()
 {

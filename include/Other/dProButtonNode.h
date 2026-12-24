@@ -98,14 +98,14 @@ private:
 
     typedef ::state::Mode<ProButtonNode>::Info StateInfo;
     static const StateInfo s_StateInfos[5];
+    // 0x00950950 the pane of the editing cursor of each part per pattern type
+    static const char* s_CursorPaneNames[PATTERN_TYPE_NUM][PART_NUM];
     // 0x009509B0 the icons of the parts on the button
     static const char* s_IconNames[PART_NUM];
     // 0x009509C0 the buttons of the front and the back (one-piece, body)
     static const char* s_BodyButtonNames[2][2];
     // 0x009509D0 the buttons of the sleeves (long, short)
     static const char* s_SleeveButtonNames[2][2];
-    // 0x00950950 the pane of the editing cursor of each part per pattern type
-    static const char* s_CursorPaneNames[PATTERN_TYPE_NUM][PART_NUM];
 
 public:
     ssys::ma::HeapAllocator m_Allocator;                // 0x0104 "ProButtonNode" (the textures of the parts)

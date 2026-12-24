@@ -25,7 +25,7 @@ public:
     // called by Update for a pair of bodies
     typedef void (*Callback)(Body* a, Body* b);
 
-    static const u32 BODY_NUM = 100;
+    static const s32 BODY_NUM = 100;
 
     World(); // 0x006F8BE4
     ~World(); // 0x006F8C28

@@ -458,7 +458,7 @@ struct SvTownHistory {
         u8 structure; // StructureId
         s8 kind;      // Kind
     };
-    static const u32 STRUCTURE_KIND_NUM = 18;
+    static const s32 STRUCTURE_KIND_NUM = 18;
 
     static const u32 HISTORY_NUM = 35;
 
@@ -552,7 +552,10 @@ struct SvShopZakka {
     template <u32 ROW>
     u8 GetNumItems() const
     {
-        return nooklingState < 5 ? s_NumItems[ROW][nooklingState] : 0;
+        if (nooklingState >= 5) {
+            return 0;
+        }
+        return s_NumItems[ROW][nooklingState];
     }
     u8 GetNumItems8() const; // 0x00712284
 
@@ -586,7 +589,7 @@ struct SvClubLol {
     // the gyroids) / the state (0: unk_0x1 = 0, 1: unk_0x1 = 5, 2: unk_0x1 = 0 and two town flags)
     void Clear(); // 0x0010A3FC (Thumb)
     void SetUnlockState(u8 state); // 0x00305254
-    static const u32 SIGNATURE_NUM = 6;
+    static const s32 SIGNATURE_NUM = 6;
     static const u16 SIGNATURE_NONE = 0xFFFF;
     // the number of the signatures (name is ours) / all signatures are cleared (0xFFFF) / (names after the addresses,
     // meanings unknown)

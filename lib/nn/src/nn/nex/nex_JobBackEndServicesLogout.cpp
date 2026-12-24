@@ -15,7 +15,7 @@ void nn::nex::JobBackEndServicesLogout::CompleteLogout()
 {
     m_pBackEndServices->PostLogoutCleanup();
     SetToComplete();
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         pContext->SetStateImpl(CallContext::STATE_SUCCESS, qResult(RESULT_SUCCESS), true);
     }
@@ -26,7 +26,7 @@ void nn::nex::JobBackEndServicesLogout::CompleteLogoutFailure()
 {
     m_pBackEndServices->PostLogoutCleanup();
     SetToComplete();
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(RESULT_FAILURE), false);
     }

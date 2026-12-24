@@ -45,12 +45,9 @@ private:
     volatile s32 mNumDequeueWaiters;    // 0x2C, threads in Dequeue
     volatile s32 mNumEnqueueWaiters;    // 0x30, threads in Enqueue or Jam
 
-    static void CheckLayout()
-    {
-        ASSERT_OFFSET(BlockingQueueBase, mLock, 0x14);
-        ASSERT_OFFSET(BlockingQueueBase, mSize, 0x20);
-        ASSERT_OFFSET(BlockingQueueBase, mNumEnqueueWaiters, 0x30);
-    }
+    // the layout check of the one instance (os_BlockingQueueBase.cpp): offsetof differs from header to header in
+    // ARMCC's C library (std:: or ::std::), so a check in the template's body would differ between the files
+    static void CheckLayout();
 };
 
 } // namespace detail

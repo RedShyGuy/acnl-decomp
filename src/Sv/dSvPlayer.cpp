@@ -560,7 +560,7 @@ void SvPlayer::Clear(bool keepBunnyDayYear)
     activity.ClearCounts();
     inventory.Clear();
     pocketMoney.Set(0);
-    if (g_pSvCurrentPlayer != NULL && &g_pSvCurrentPlayer->inventory == &inventory) {
+    if (PlayerGetOwnSvPlayer() != NULL && &PlayerGetOwnSvPlayer()->inventory == &inventory) {
         Func5C7230();
     }
     bankAmount.Set(0);
@@ -1159,7 +1159,7 @@ bool SvPlayerBadges::IsLevelReached(u8 index) const
         return false;
     }
     const u32 level = badges[index];
-    const SvPlayer* player = g_pSvCurrentPlayer;
+    const SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL) {
         return false;
     }
@@ -1190,7 +1190,7 @@ bool SvPlayerBadges::IsLevelReached(u8 index) const
     case 5:
         return GetUnlockedPercentOfKind(&player->unlockedItems, item::KIND_DIVE_FISH) >= threshold;
     case 10:
-        return g_pSvCurrentPlayer->bankAmount.Get() >= threshold;
+        return PlayerGetOwnSvPlayer()->bankAmount.Get() >= threshold;
     case 11:
         return threshold != 0 && threshold <= unk_0xE0.Get();
     case 18:

@@ -10,140 +10,140 @@
 namespace netgame {
 namespace packet {
 // the game packets: (sender, data, size, target, stage of the sender)
-void OnUnknown0(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnPlayerStage(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnPlayerStageAck(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTransition(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTransitionsDone(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTransitionStart(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnNeedsController(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnNeedsControllerAck(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnLeaveWithoutControl(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnLeaveWithoutControlAck(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnAskController(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnAskHost(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnPayloadB(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTransitionRequest(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnPayloadD(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnPayloadE(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnPayloadA(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnPayloadC(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnLockRequest(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnLockAnswer(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnLockCmd(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnLockCanceled(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnEntryData(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnEntryFlag(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnSaveBlock(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnLeaveReady(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnLockCancel(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnLockResult(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnLockExec(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnLockDone(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnEntryFinishedHost(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnEntryFinishedGuest(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnSessionOpen(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnLeaveConfirm(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnSessionOpenRandomMatch(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnLeaveConfirmRandomMatch(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnSaveEnd(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnSaveConfirmed(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnRetire(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnRetireReady(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnNewHost(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnRejoined(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTourSplit(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTourGuestReady(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTourLeaving(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTourResult(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTourPlayerLeft(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTourAllStay(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnGateRandomMatch(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTourStart(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnSaveCommitStart(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnUnknown95(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTourData(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTourArrive(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTourDataAck(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnDepartForIsland(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnIslandArrive(u32 sender, const void* data, u32 size, u32 target, u32 stage);
+void OnUnknown0(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnPlayerStage(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnPlayerStageAck(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTransition(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTransitionsDone(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTransitionStart(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnNeedsController(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnNeedsControllerAck(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnLeaveWithoutControl(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnLeaveWithoutControlAck(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnAskController(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnAskHost(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnPayloadB(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTransitionRequest(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnPayloadD(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnPayloadE(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnPayloadA(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnPayloadC(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnLockRequest(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnLockAnswer(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnLockCmd(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnLockCanceled(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnEntryData(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnEntryFlag(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnSaveBlock(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnLeaveReady(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnLockCancel(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnLockResult(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnLockExec(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnLockDone(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnEntryFinishedHost(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnEntryFinishedGuest(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnSessionOpen(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnLeaveConfirm(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnSessionOpenRandomMatch(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnLeaveConfirmRandomMatch(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnSaveEnd(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnSaveConfirmed(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnRetire(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnRetireReady(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnNewHost(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnRejoined(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTourSplit(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTourGuestReady(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTourLeaving(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTourResult(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTourPlayerLeft(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTourAllStay(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnGateRandomMatch(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTourStart(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnSaveCommitStart(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnUnknown95(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTourData(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTourArrive(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTourDataAck(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnDepartForIsland(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnIslandArrive(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
 // (src/netgame/dIslandMgr.cpp)
-void OnIslandArrived(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnSeaDepartureDone(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnSeaReturnDone(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnRetireFromIsland(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTripRequest(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTripSelected(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTripGuestReady(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTripGuestNotReady(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTripCancelRequest(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTripCancel(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTripCancelAck(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnSessionClosedForIsland(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTripLeaveIsland(u32 sender, const void* data, u32 size, u32 target, u32 stage);
+void OnIslandArrived(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnSeaDepartureDone(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnSeaReturnDone(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnRetireFromIsland(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTripRequest(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTripSelected(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTripGuestReady(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTripGuestNotReady(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTripCancelRequest(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTripCancel(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTripCancelAck(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnSessionClosedForIsland(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTripLeaveIsland(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
 
 // the game packets of the other systems
-void OnPlayerState0(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnPlayerState1(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnPlayerState2(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnPlayerState3(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnDemo(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnFgobj(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnShowInsect(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnFishOwnership(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnShow(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnCockroachGone(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnPikoHanTime(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnNpcNet(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnUnknown65(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnShopItemBought(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTourScore(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTourFinished(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTourHutMarked(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnTrample(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnBytePair(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnWater(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnItemOnFtr(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnFtrPlace(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnFtrRemove(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnFtrMusicState(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnRoomMusicStart(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnRoomMusicTime(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnSongStop(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnRoomPlaylist(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnRoomMusic(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnOrgelSpot(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnSeatRequest(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnSeatAllowed(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnFtrSwitchOn(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnRoomWallpaper(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnRoomFlooring(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnUnknown122(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnUnknown123(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnUnknown124(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnUnknown125(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnUnknown126(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnProfile(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnUnknown128(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnBoardMessage(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnBoardRemove(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnDirectPlace(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnPlayerMii(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnLamp(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnDonation(u32 sender, const void* data, u32 size, u32 target, u32 stage);
+void OnPlayerState0(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnPlayerState1(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnPlayerState2(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnPlayerState3(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnDemo(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnFgobj(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnShowInsect(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnFishOwnership(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnShow(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnCockroachGone(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnPikoHanTime(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnNpcNet(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnUnknown65(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnShopItemBought(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTourScore(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTourFinished(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTourHutMarked(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnTrample(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnBytePair(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnWater(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnItemOnFtr(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnFtrPlace(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnFtrRemove(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnFtrMusicState(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnRoomMusicStart(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnRoomMusicTime(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnSongStop(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnRoomPlaylist(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnRoomMusic(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnOrgelSpot(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnSeatRequest(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnSeatAllowed(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnFtrSwitchOn(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnRoomWallpaper(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnRoomFlooring(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnUnknown122(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnUnknown123(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnUnknown124(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnUnknown125(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnUnknown126(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnProfile(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnUnknown128(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnBoardMessage(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnBoardRemove(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnDirectPlace(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnPlayerMii(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnLamp(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
+void OnDonation(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
 // 76/77: a player or a villager takes a place of the Fishing Tourney / the Bug-Off
-void OnFishingConvention(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x0018675C (name is ours)
-void OnInsectConvention(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x001862F0 (name is ours)
+void OnFishingConvention(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage); // 0x0018675C (name is ours)
+void OnInsectConvention(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage); // 0x001862F0 (name is ours)
 // 93: a player enters or leaves a building; the host gives a building with one visitor at a time to one player
-void OnOccupancy(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x001833C8 (name is ours)
+void OnOccupancy(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage); // 0x001833C8 (name is ours)
 // 94: the weeding of the town starts or ends (BsTimeBelWindow::MODE_WEED)
-void OnWeeding(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x00184DCC (name is ours)
+void OnWeeding(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage); // 0x00184DCC (name is ours)
 // 104: the balloons of the Balloon-Hunt Tour (BsTourBalloonMgr::Packet)
-void OnTourBalloon(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x00184668 (name is ours)
+void OnTourBalloon(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage); // 0x00184668 (name is ours)
 // 105: the outfit of a mannequin (AcFtrMannequin::OutfitPacket)
-void OnMannequinOutfit(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x00183EE4 (name is ours)
+void OnMannequinOutfit(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage); // 0x00183EE4 (name is ours)
 // (src/Sv/dSvMyDesignId.cpp)
-void OnDesign(u32 sender, const void* data, u32 size, u32 target, u32 stage);
+void OnDesign(PlayerNo sender, const void* data, u32 size, u32 target, u8 stage);
 
 // the fish of BsFishFieldMgr: a request of the host when all players have the release of a fish
 // (BsFishFieldMgr::OwnershipPacket::TYPE_FINISH_RELEASE)
@@ -178,32 +178,32 @@ void EntryLoadNpcShareInfo(u32 no, void* data, u32 size);
 void EntryLoadUnknownA83000(u32 no, void* data, u32 size);
 
 // the system packets: (sender, data, size, kind)
-void OnSystemUnknown0(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemPlayersFull(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemPlayers(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemPlayerAdded(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemPlayerRemoved(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemEntryAck(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemTownData(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemLockRequestRandomMatch(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemLockResultRandomMatch(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemClock(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemEntryDone(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemPlayerData(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemSaveData(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemEntryStart(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemRandomMatchData(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemStages(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemEntryReady(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemIslandData(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemLeaverConfirmed(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemLeaveExchange(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemLeaverConfirmedRandomMatch(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemTourDataRequest(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemLeaveConfirmHostLeaving(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemSaveReady(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemSaveDone(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemSaveBlock(u32 sender, const void* data, u32 size, u32 kind);
-void OnSystemLeaveDone(u32 sender, const void* data, u32 size, u32 kind);
+void OnSystemUnknown0(PlayerNo sender, const void* data, u32 size);
+void OnSystemPlayersFull(PlayerNo sender, const void* data, u32 size);
+void OnSystemPlayers(PlayerNo sender, const void* data, u32 size);
+void OnSystemPlayerAdded(PlayerNo sender, const void* data, u32 size);
+void OnSystemPlayerRemoved(PlayerNo sender, const void* data, u32 size);
+void OnSystemEntryAck(PlayerNo sender, const void* data, u32 size);
+void OnSystemTownData(PlayerNo sender, const void* data, u32 size);
+void OnSystemLockRequestRandomMatch(PlayerNo sender, const void* data, u32 size);
+void OnSystemLockResultRandomMatch(PlayerNo sender, const void* data, u32 size);
+void OnSystemClock(PlayerNo sender, const void* data, u32 size);
+void OnSystemEntryDone(PlayerNo sender, const void* data, u32 size);
+void OnSystemPlayerData(PlayerNo sender, const void* data, u32 size);
+void OnSystemSaveData(PlayerNo sender, const void* data, u32 size);
+void OnSystemEntryStart(PlayerNo sender, const void* data, u32 size);
+void OnSystemRandomMatchData(PlayerNo sender, const void* data, u32 size);
+void OnSystemStages(PlayerNo sender, const void* data, u32 size);
+void OnSystemEntryReady(PlayerNo sender, const void* data, u32 size);
+void OnSystemIslandData(PlayerNo sender, const void* data, u32 size);
+void OnSystemLeaverConfirmed(PlayerNo sender, const void* data, u32 size);
+void OnSystemLeaveExchange(PlayerNo sender, const void* data, u32 size);
+void OnSystemLeaverConfirmedRandomMatch(PlayerNo sender, const void* data, u32 size);
+void OnSystemTourDataRequest(PlayerNo sender, const void* data, u32 size);
+void OnSystemLeaveConfirmHostLeaving(PlayerNo sender, const void* data, u32 size);
+void OnSystemSaveReady(PlayerNo sender, const void* data, u32 size);
+void OnSystemSaveDone(PlayerNo sender, const void* data, u32 size);
+void OnSystemSaveBlock(PlayerNo sender, const void* data, u32 size);
+void OnSystemLeaveDone(PlayerNo sender, const void* data, u32 size);
 } // namespace packet
 } // namespace netgame

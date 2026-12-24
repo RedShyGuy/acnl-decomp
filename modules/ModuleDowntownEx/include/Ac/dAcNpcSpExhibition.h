@@ -13,5 +13,5 @@ public:
     virtual oml::framework::Result Finalize(); // ModuleDowntownEx.cro +0x0020E4 slot 0x18
     virtual oml::framework::Result Calc(); // ModuleDowntownEx.cro +0x000838 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleDowntownEx.cro +0x000780 slot 0x30
-    virtual bool Unk0(); // ModuleDowntownEx.cro +0x001CBC slot 0x3C
+    u32 GetTypeMask(); // ModuleDowntownEx.cro +0x001CBC slot 0x3C
 };

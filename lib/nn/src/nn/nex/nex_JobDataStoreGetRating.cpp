@@ -30,7 +30,7 @@ nn::nex::qResult nn::nex::JobDataStoreGetRating::Initialize(unsigned int callCon
     m_pClient = pClient;
     m_pRatingMaps = pRatings;
     m_pResults = pResults;
-    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId))->m_pCredentials);
+    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId))->m_pCredentials);
     SetStep(Step(&JobDataStoreGetRating::StepGetRatings, ""));
     bool isSuccess = true;
     return qResult(isSuccess);
@@ -48,7 +48,7 @@ nn::nex::qResult nn::nex::JobDataStoreGetRating::Initialize(unsigned int callCon
     m_pResults = NULL;
     m_IsSingle = true;
     m_AccessPassword = accessPassword;
-    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId))->m_pCredentials);
+    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId))->m_pCredentials);
     SetStep(Step(&JobDataStoreGetRating::StepGetRatings, ""));
     bool isSuccess = true;
     return qResult(isSuccess);
@@ -57,7 +57,7 @@ nn::nex::qResult nn::nex::JobDataStoreGetRating::Initialize(unsigned int callCon
 // 0x00398DC8 | fefates:bytes [tier B]
 void nn::nex::JobDataStoreGetRating::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         if (result) {
             if (m_pResults != NULL) {
@@ -76,7 +76,7 @@ void nn::nex::JobDataStoreGetRating::CompleteJob(const nn::nex::qResult& result)
 // 0x0039906C (name is ours)
 void nn::nex::JobDataStoreGetRating::StepGetRatings()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -85,7 +85,7 @@ void nn::nex::JobDataStoreGetRating::StepGetRatings()
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
-    Core::GetInstance()->m_pCallContextRegister->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
+    Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ProtocolCallContext.m_Id);
     SetToSuspended();
     ResumeOnCallCompletion(&m_ProtocolCallContext, new Step(&JobDataStoreGetRating::StepConvertType, ""));
 }
@@ -93,7 +93,7 @@ void nn::nex::JobDataStoreGetRating::StepGetRatings()
 // 0x00399194 | fefates:bytes [tier B]
 void nn::nex::JobDataStoreGetRating::StepConvertType()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }

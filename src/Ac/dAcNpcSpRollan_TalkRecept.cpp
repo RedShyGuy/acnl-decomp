@@ -1,5 +1,6 @@
 // The talk of Saharah (AcNpcSpRollan::TalkRecept).
 #include "Ac/dAcNpcSpRollan.h"
+#include "Player/dPlayerWork.h"
 #include "ftr/dFtrApi.h"
 #include "Ac/dAcPlayer.h"
 #include "Ac/dAcNpcSpMaikoExtern.h"
@@ -541,7 +542,7 @@ void AcNpcSpRollan::TalkRecept::Redecorate()
     s32 chance = (hha::GetFengShuiCounts(netgame::PLAYER_NO_MY_NO)->counts[1] +
                   hha::GetFengShuiCounts(netgame::PLAYER_NO_MY_NO)->counts[2]) / 10 + 30;
     // (IsTownState with one test of the conditions)
-    const bool hasTownState = netgame::GetNetgameType() != netgame::TYPE_DREAM && g_PlayerWork.own.pPlayer != NULL;
+    const bool hasTownState = netgame::GetNetgameType() != netgame::TYPE_DREAM && PlayerGetOwnSvPlayer() != NULL;
     if (hasTownState && g_Unk954F88 == 6) {
         chance += 50;
     } else if (hasTownState && g_Unk954F88 == 7) {

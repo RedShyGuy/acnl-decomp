@@ -222,7 +222,7 @@ void MailChecker::Comparer::Set(const IWord& word)
 // 0x00311F6C (name is ours)
 void MailChecker::Evaluator::Evaluate()
 {
-    for (u32 i = 0; i < CHECK_NUM; i++) {
+    for (s32 i = 0; i < CHECK_NUM; i++) {
         (this->*s_Checks[i])();
         if (m_IsDone) {
             return;

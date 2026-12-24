@@ -18,7 +18,7 @@ nn::nex::JobLogin::~JobLogin()
 // 0x003D5064 | mk7dlp:callseq [tier A]
 void nn::nex::JobLogin::Complete(const nn::nex::qResult& result)
 {
-    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     m_pBackEndServices->m_LoginResult = result;
     if (pContext != NULL) {
         if (result) {
