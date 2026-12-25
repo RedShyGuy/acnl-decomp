@@ -50,11 +50,9 @@ void AcInsectCommon::OnCalc()
 // 0x0024F8CC slot 0x58
 void AcInsectCommon::Setup()
 {
-    const u8 id = static_cast<u8>(GetArg());
-    m_InsectId = id;
-    const BsInsectFieldMgr::InsectParam& param = g_InsectParams[id];
-    m_ShadowSize = param.shadowSize;
-    m_ShadowSize2 = param.shadowSize;
+    m_InsectId = GetArg();
+    const BsInsectFieldMgr::InsectParam& param = g_InsectParams[m_InsectId];
+    m_ShadowSize2 = m_ShadowSize = param.shadowSize;
     m_ViewSphere.radius = param.viewRadius;
     m_ViewRadiusSq = param.viewRadius * param.viewRadius;
     m_Fear.Setup(static_cast<f32>(param.fearRadius), this, param.calmLevel, param.scaredLevel);

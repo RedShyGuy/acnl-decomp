@@ -153,18 +153,15 @@ public:
     virtual bool IsReady() const; // 0x0075C064 slot 0x38
 
     // (inline, copies in the shared areas; the menus call these instead of the virtual functions; names are ours)
-    void CallBegin(Phrase* phrase, IRecept* recept, SeqEngine* seq) // 0x005D5548
-    {
-        Begin(phrase, recept, seq);
-    }
+    void CallBegin(Phrase* phrase, IRecept* recept, SeqEngine* seq); // 0x005D5548
     // (the items stay / no longer stay shown after the choice; names are ours)
     void Hold() { SetHold(true); } // 0x005D5538
     void Unhold() { SetHold(false); } // 0x005D5554
     bool CallIsWindowClosed() { return IsWindowClosed(); } // 0x0075AB28
-    bool CallIsIdle() const { return IsIdle(); } // 0x0075AB64
+    bool CallIsIdle() const; // 0x0075AB64
     bool CallIsChosen() const { return IsChosen(); } // 0x0075AB70
-    s32 CallGetCursor() const { return GetCursor(); } // 0x0075AB34
-    const ChoiceItem* CallGetChosenItem() { return GetChosenItem(); } // 0x0075AB40
+    s32 CallGetCursor() const; // 0x0075AB34
+    const ChoiceItem* CallGetChosenItem(); // 0x0075AB40
 
     // (the state functions)
     void EnterIdle(); // 0x005E52EC
@@ -194,26 +191,9 @@ public:
             m_CancelMode = CANCEL_NONE;
         }
     }
-    void Stop() { m_State = STATE_IDLE; } // 0x005E5458
-    void SetItem(s32 index, const ChoiceItemData* data) // 0x005E5464
-    {
-        if (index >= 0 && m_ItemNum > index) {
-            m_pItems[index].Set(data);
-        }
-    }
-    void Start(s32 num, s32 cancel) // 0x005E5490
-    {
-        Reset();
-        m_State = STATE_READY;
-        m_Num = num;
-        if (cancel >= 0 && num >= cancel) {
-            m_CancelIndex = cancel;
-            m_CancelMode = CANCEL_INDEX;
-        } else {
-            m_CancelMode = CANCEL_NONE;
-        }
-        m_IsSet = 1;
-    }
+    void Stop(); // 0x005E5458
+    void SetItem(s32 index, const ChoiceItemData* data); // 0x005E5464
+    void Start(s32 num, s32 cancel); // 0x005E5490
     void Start() // 0x005E54D4
     {
         Reset();

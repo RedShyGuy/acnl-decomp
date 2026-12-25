@@ -847,3 +847,15 @@ lyt::TextArea::~TextArea()
         m_pCursor = NULL;
     }
 }
+
+// 0x00747A60
+f32 lyt::TextArea::GetCharWidth(u16 c)
+{
+    if (c < ' ') {
+        return 0.0f;
+    }
+    if (m_Writer.m_IsWidthFixed) {
+        return m_Writer.m_FixedWidth;
+    }
+    return m_Writer.m_pFont->GetCharWidth(c) * m_Writer.m_ScaleH;
+}

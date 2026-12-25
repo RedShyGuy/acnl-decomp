@@ -21,7 +21,7 @@ const f32 SCREEN_HALF_WIDTH = 160.0f;
 void IconBase::SetVisible(bool isVisible)
 {
     if (m_pAllPane != NULL) {
-        m_pAllPane->m_Flag = (m_pAllPane->m_Flag & ~nw::lyt::Pane::FLAG_VISIBLE) | isVisible;
+        nw::ut::SetBit(&m_pAllPane->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, isVisible);
     }
 }
 

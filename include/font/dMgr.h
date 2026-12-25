@@ -49,24 +49,7 @@ public:
         // goes on loading; true when the font is ready
         bool Load(); // 0x0052EE18
         // frees the font and the file and forgets the name
-        void Unload() // 0x00132C60
-        {
-            m_Font.ReleaseResource();
-            if (m_Font.m_pTextureObjects != NULL) {
-                m_pHeap->free(m_Font.m_pTextureObjects);
-            }
-            if (m_UseLoadSplit) {
-                m_LoadSplit.Reset();
-            } else {
-                m_File.Unload();
-            }
-            m_IsFileLoaded = false;
-            m_Path.clear();
-            m_FileName.clear();
-            m_Flag = false;
-            m_State = STATE_NONE;
-            m_pHeap = NULL;
-        }
+        void Unload(); // 0x00132C60
         bool IsReady() const { return m_State == STATE_READY; }
         const nw::font::Font* GetFont() const { return IsReady() ? &m_Font : NULL; }
 

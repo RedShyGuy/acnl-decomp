@@ -283,3 +283,21 @@ bool Field::PlaceItem(const SvFgName& fg, s32 blockX, s32 blockZ, s32 unitX, s32
     }
     return bg->SetFg(fg, unitX, unitZ, layer);
 }
+
+// 0x00748F70
+s32 Field::GetBlockWidth() const
+{
+    return m_BlockBounds.GetWidth();
+}
+
+// 0x00748FC4
+s32 Field::GetBlockHeight() const
+{
+    return m_BlockBounds.GetHeight();
+}
+
+// 0x00753838
+const SvFgName* BgInfo::GetFg(s32 unitX, s32 unitZ, u8 layer) const
+{
+    return const_cast<BgInfo*>(this)->GetFg(unitX, unitZ, layer);
+}

@@ -29,13 +29,7 @@ public:
     // adjusts the heap if it is an ExpHeap
     u32 Adjust(); // 0x00567DC8
     // destroys the heap
-    void DestroyHeap() // 0x002F72D4
-    {
-        if (m_pHeap != NULL) {
-            m_pHeap->destroy();
-            m_pHeap = NULL;
-        }
-    }
+    void DestroyHeap(); // 0x002F72D4
 };
 ASSERT_SIZE(HeapAllocator, 0x8);
 } // namespace ma

@@ -105,9 +105,9 @@ struct SvRoom {
     // the item at the unit x, z of a layer (0: roomItems 10 x 10, 1: roomItemsPlacedOnOtherRoomItems 8 x 8; nothing
     // outside of them; name is ours)
     void SetItem(const SvFgName& item, u32 x, u32 z, u32 layer); // 0x002D5624
-    // (inline copies; names are ours; the original calls them for each use)
-    const SvFgName* GetWallpaper() const { return &wallpaper; } // 0x00720FD4
-    const SvFgName* GetFlooring() const { return &flooring; } // 0x007210A8
+    // (names are ours; the original calls GetWallpaper and GetFlooring for each use, the others are inline copies)
+    const SvFgName* GetWallpaper() const; // 0x00720FD4
+    const SvFgName* GetFlooring() const; // 0x007210A8
     bool HasNextSong() const { return nextSong.GetKind() == item::KIND_MUSIC; } // 0x00720FE0
     s16 GetLampCount(u32 kind) const { return flags.lampCounts[kind]; } // 0x00720F90
 };

@@ -570,3 +570,14 @@ BsMenuWhatTreeIsThisTree::~BsMenuWhatTreeIsThisTree()
 {
     // (only the members are destroyed)
 }
+
+// 0x0072668C
+s32 BsMenuWhatTreeIsThisTree::FindIdleLine() const
+{
+    for (s32 i = 0; i < LINE_NUM; i++) {
+        if (m_Lines[i].IsIdle()) {
+            return i;
+        }
+    }
+    return -1;
+}

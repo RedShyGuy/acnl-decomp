@@ -43,8 +43,8 @@ public:
 
     // (inline; a copy for the game)
     ssys::ma::HeapAllocator* GetHeapAllocator() { return &m_HeapAllocator; } // 0x00746E84
-    // (inline; a copy for the game) the end frame of the evaluator
-    f32 GetEndFrame() { return GetAnimObject()->m_AnimFrameController.m_EndFrame; } // 0x00746D70
+    // the end frame of the evaluator (the original calls it)
+    f32 GetEndFrame(); // 0x00746D70
     // (inline; a copy for the game) the last frame step passed frame (in the direction of the speed, also over the
     // wrap of a loop; without a step: the frame is frame and the speed is not zero)
     bool IsFramePassed(f32 frame); // 0x00746C44

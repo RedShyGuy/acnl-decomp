@@ -43,10 +43,7 @@ public:
     // the item is put into the slot of a node index (false: it cannot be stored)
     bool SetItem(s32 index, const SvFgName* item); // 0x002CC470
     // (inline copies) the node index is one of the icons / the item of a node index
-    bool IsIconIndex(s32 index) const // 0x0071F97C
-    {
-        return m_FirstIconIndex <= index && index < m_FirstIconIndex + ICON_NUM;
-    }
+    bool IsIconIndex(s32 index) const; // 0x0071F97C
     const SvFgName* GetItem(s32 index) // 0x0071F9A8
     {
         return Func720E88(PlayerGetOwnSvPlayer()->islandBox, GetSlot(index) + (m_Pages[m_Holder] - 1) * ICON_NUM);

@@ -287,7 +287,7 @@ void AddressSelectWindow::UpdateCursor()
         g_FormatBuffer.format("%s_%02d", "N_slct_cntnt", m_Cursor);
         nw::lyt::Pane* row = m_Layout.FindPane(g_FormatBuffer.getCString());
         m_pCursorPane->m_Translate.y = row->m_Translate.y;
-        m_pCursorPane->m_Flag &= ~nw::lyt::Pane::FLAG_MTX_CONDITION_MASK;
+        nw::ut::ClearBits(&m_pCursorPane->m_Flag, nw::lyt::Pane::FLAG_MTX_CONDITION_MASK);
         m_ShownCursor = m_Cursor;
     }
 }

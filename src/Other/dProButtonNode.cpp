@@ -152,7 +152,7 @@ void ProButtonNode::SetupParts(ssys::ma::lyt::ArcResAccReader* reader)
         part->SetOkSoundEnabled(true);
         nw::lyt::Pane* button = m_ProLayout.FindPane(s_SleeveButtonNames[m_SleeveKind][i - 2]);
         button->m_Translate.x -= sleeveBase->m_Translate.x;
-        button->m_Flag &= ~nw::lyt::Pane::FLAG_MTX_CONDITION_MASK;
+        nw::ut::ClearBits(&button->m_Flag, nw::lyt::Pane::FLAG_MTX_CONDITION_MASK);
         button->m_pParent->RemoveChild(button);
         sleeveBase->AppendChild(button);
         m_PartGroup.AddNode(part, button);

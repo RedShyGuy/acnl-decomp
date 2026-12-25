@@ -51,10 +51,7 @@ public:
     void StartIn(); // 0x006A47D8
     void StartOut(); // 0x006A4BA0
     // the window is coming in or going out (copy in the common area)
-    bool IsBusy() const // 0x0076718C (name is ours)
-    {
-        return GetState() == &ComTitle::State_Out || GetState() == &ComTitle::State_In;
-    }
+    bool IsBusy() const; // 0x0076718C (name is ours)
     // all contents hidden, the title text boxes of the region
     void ResetPanes(); // 0x006A482C
 

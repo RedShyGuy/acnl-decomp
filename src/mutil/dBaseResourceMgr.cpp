@@ -157,4 +157,16 @@ ResourceKey BaseResourceMgr<LoaderWrapper, 20u>::Load(const char* name)
 {
     return LoadImpl(name);
 }
+
+// 0x00756AF0
+bool ResourceKey::operator==(const ResourceKey& other) const
+{
+    return m_Hash == other.m_Hash;
+}
+
+// 0x00756AE0
+bool ResourceKey::IsValid() const
+{
+    return m_Hash != 0;
+}
 } // namespace mutil

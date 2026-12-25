@@ -49,13 +49,7 @@ public:
     // the disabled look of the button index (it is inactive then)
     void SetButtonDisabled(s32 index, bool disabled); // 0x002CD23C
     // (copy for the game) the index of the button chosen (2: none yet)
-    u8 GetDecidedIndex() const // 0x0071FBC8
-    {
-        if (m_pCurrent != NULL && IsSelectOkDone()) {
-            return m_pCurrent->m_Index;
-        }
-        return 2;
-    }
+    u8 GetDecidedIndex() const; // 0x0071FBC8
     // (copy for the game) the index of the button whose ok animation runs (2: none; name is ours)
     u8 GetSelectingOkIndex() const // 0x0071FB08
     {
@@ -65,10 +59,7 @@ public:
         return 2;
     }
     // (copy for the game) the buttons come in or go out
-    bool IsBusy() const // 0x0071FB44
-    {
-        return GetState() == &ControlButtonBase::State_Out || GetState() == &ControlButtonBase::State_In;
-    }
+    bool IsBusy() const; // 0x0071FB44
 
     // the states (the names in the comments are the debug names of the binary)
     void State_Idle(); // 0x002CD198 (waiting)

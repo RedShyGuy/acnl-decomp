@@ -305,3 +305,9 @@ ItemSelectNameWindow::~ItemSelectNameWindow()
 {
     // (only the members are destroyed)
 }
+
+// 0x00724BD0
+bool ItemSelectNameWindow::IsWaiting() const
+{
+    return GetState() == &ItemSelectNameWindow::State_Wait;
+}

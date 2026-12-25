@@ -72,8 +72,6 @@ public:
 } // namespace
 
 namespace {
-// the items of the bulletin board of the Nooklings (the labels are the level + 5, + 8 or the time service labels)
-const char* const NOTICE_FILE = "BBS_Kodanuki";
 
 // the bells spent that end a level / the value of a level after a renewal (unk_0x10)
 // 0x00890760
@@ -211,7 +209,7 @@ void SvShopZakka::Upgrade(u8 level)
     }
     NoticeRenewal notice;
     SvBulletinBoardMessage message;
-    notice.Write(&message, NOTICE_FILE, nooklingStateUnknown + 8, &date, NULL, NULL);
+    notice.Write(&message, "BBS_Kodanuki", nooklingStateUnknown + 8, &date, NULL, NULL);
     GetGardenData()->townData.bulletinBoard.Func302120(&message);
 }
 
@@ -332,7 +330,7 @@ void SvShopZakka::PostNotices()
             nn::fnd::DateTimeParameters date;
             time::Func3004A8(&date);
             const nn::fnd::DateTimeParameters noticeDate = date;
-            notice.Write(&message, NOTICE_FILE, nooklingState + 5, &noticeDate, NULL, NULL);
+            notice.Write(&message, "BBS_Kodanuki", nooklingState + 5, &noticeDate, NULL, NULL);
             GetGardenData()->townData.bulletinBoard.Func302120(&message);
         }
     }
@@ -348,7 +346,7 @@ void SvShopZakka::PostNotices()
         nn::fnd::DateTimeParameters date;
         time::Func3004A8(&date);
         const nn::fnd::DateTimeParameters noticeDate = date;
-        notice.Write(&message, NOTICE_FILE, label, &noticeDate, NULL, NULL);
+        notice.Write(&message, "BBS_Kodanuki", label, &noticeDate, NULL, NULL);
         GetGardenData()->townData.bulletinBoard.Func302120(&message);
     }
 }

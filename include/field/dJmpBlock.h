@@ -44,16 +44,7 @@ public:
     ~JmpUnit() {} // 0x0060DD38
 
     // 0x0060DD60 (copy)
-    JmpUnit& operator=(const JmpUnit& other) // 0x0060DCE4
-    {
-        m_Heights[SIDE_NORTH] = other.m_Heights[SIDE_NORTH];
-        m_Heights[SIDE_WEST] = other.m_Heights[SIDE_WEST];
-        m_Heights[SIDE_SOUTH] = other.m_Heights[SIDE_SOUTH];
-        m_Heights[SIDE_EAST] = other.m_Heights[SIDE_EAST];
-        m_Attribute = other.m_Attribute;
-        m_Flags = other.m_Flags;
-        return *this;
-    }
+    JmpUnit& operator=(const JmpUnit& other); // 0x0060DCE4
 
     // the unit is raised by height (each corner height of the four triangles; name is ours)
     void AddHeight(s32 height) // 0x0060DC04
@@ -132,7 +123,7 @@ public:
     {
         return &m_Units[unitZ & (UNIT_BASE_NUM - 1)][unitX & (UNIT_BASE_NUM - 1)];
     }
-    FieldAttribute GetAttribute(s32 unitX, s32 unitZ) { return GetUnit(unitX, unitZ)->GetAttribute(); } // 0x0075E624
+    FieldAttribute GetAttribute(s32 unitX, s32 unitZ); // 0x0075E624
     u8 GetKind(s32 unitX, s32 unitZ) { return GetUnit(unitX, unitZ)->GetKind(); }           // 0x0075E818
     bool IsFlat(s32 unitX, s32 unitZ) { return GetUnit(unitX, unitZ)->IsFlat(); }          // 0x0075E884
     bool IsUnknownFlag80(s32 unitX, s32 unitZ) { return GetUnit(unitX, unitZ)->IsUnknownFlag80(); } // 0x0075E8B4

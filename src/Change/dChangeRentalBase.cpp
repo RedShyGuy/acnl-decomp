@@ -165,8 +165,3 @@ ChangeRentalBase::~ChangeRentalBase()
     // (only the members are destroyed)
 }
 
-// 0x0071DC60 slot 0x14
-bool ChangeRentalBase::IsIdle() const
-{
-    return GetState() == &ChangeRentalBase::State_Idle;
-}

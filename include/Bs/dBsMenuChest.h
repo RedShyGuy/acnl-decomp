@@ -5,6 +5,7 @@
 #include "Item/dItemSelectNameWindow.h"
 #include "Other/dCabinet.h"
 #include "Other/dDragIconControl.h"
+#include "Bs/dBsMenuTab.h"
 #include "Other/dMenuBase.h"
 #include "script/dChoiceStandardItem.h"
 #include "state/dMode.h"
@@ -27,6 +28,14 @@ public:
     oml::framework::Result Initialize(); // 0x001C3C70 slot 0x0C
     oml::framework::Result Finalize(); // 0x001C424C slot 0x18
     oml::framework::Result Calc(); // 0x001C3FF8 slot 0x24
+    // (inline, name is ours) the menu goes out with the tab menu
+    void CheckTabMenuOut()
+    {
+        if ((BsMenuTab::s_Flags & BsMenuTab::MENU_OUT) && !FUN_006ab450()) {
+            Change(&BsMenuChest::State_Out);
+            FUN_006ab3f4(true);
+        }
+    }
     oml::framework::Result Draw(); // 0x001C3C24 slot 0x30
 
 private:

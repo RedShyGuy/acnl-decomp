@@ -27,21 +27,7 @@ public:
     // (a copy of an inline function outside the code of this file in the original)
     bool Load(const sead::SafeStringBase<char>& path, sead::Heap* heap, s32 alignment);
     // frees the buffer
-    void Unload() // 0x00139490
-    {
-        if (m_IsLoaded) {
-            if (m_pHeap != NULL) {
-                sead::ScopedCurrentHeapSetter setter(m_pHeap);
-                sead::FileDeviceMgr::s_pInstance->unload(m_pData);
-            }
-        } else if (m_pHeap != NULL && m_Size != 0) {
-            m_pHeap->free(m_pData);
-        }
-        m_pHeap = NULL;
-        m_pData = NULL;
-        m_Size = 0;
-        m_IsLoaded = false;
-    }
+    void Unload(); // 0x00139490
 
     sead::Heap* m_pHeap;  // 0x0
     u8* m_pData;          // 0x4

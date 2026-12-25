@@ -493,7 +493,7 @@ void BsMenuBestFriendList::SetupScrollBar()
     m_ScrollBar.m_IsScrollByPad = true;
     // the rows start one step higher
     m_pListPane->m_Translate.y -= space;
-    m_pListPane->m_Flag &= ~nw::lyt::Pane::FLAG_MTX_CONDITION_MASK;
+    nw::ut::ClearBits(&m_pListPane->m_Flag, nw::lyt::Pane::FLAG_MTX_CONDITION_MASK);
 }
 
 // 0x00309E58 Logon

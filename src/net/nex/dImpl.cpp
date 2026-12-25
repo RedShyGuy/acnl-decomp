@@ -121,8 +121,6 @@ u64 net::nex::Impl::s_SocketMemory[0x50000 / sizeof(u64)] __attribute__((aligned
 
 namespace {
 const wchar_t* const ACCESS_KEY = L"d6f08b40";
-// the access key of the independent server
-const char* const INDEPENDENT_ACCESS_KEY = "2c10f49b";
 } // namespace
 
 // 0x0050D2E8 (name is ours)
@@ -1449,7 +1447,7 @@ bool net::nex::Impl::RequestServiceToken()
 {
     bool isSuccess = false;
     nn::nex::ProtocolCallContext context;
-    if (m_pIndependentServer->RequestServiceToken(&context, GAME_SERVER_ID, INDEPENDENT_ACCESS_KEY, s_ServiceToken, true)) {
+    if (m_pIndependentServer->RequestServiceToken(&context, GAME_SERVER_ID, "2c10f49b", s_ServiceToken, true)) {
         context.Wait(0xFFFFFFFF);
         if (context.GetOutcome()) {
             s_HasServiceToken = true;
@@ -1694,9 +1692,6 @@ void net::nex::Impl::ScanLocal(u8 mode, ScanBufBase** results, u32 resultNum, u3
 namespace net {
 namespace nex {
 namespace {
-// the passphrase and application data of the local sessions
-const char* const LOCAL_PASSPHRASE = "kpuapgcdumjbpadqdgxyheiyormpwoks";
-const char* const LOCAL_APPLICATION_DATA = "sulpobiimairomustub";
 
 // (inline) the session info of the pia session with the session id
 inline nn::pia::session::ISessionInfo* FindSessionInfo(u32 sessionId)
@@ -1845,8 +1840,8 @@ s32 net::nex::Impl::JoinLocalSession(u32 sessionId)
     }
     nn::pia::local::UdsJoinSessionSetting setting;
     setting.m_pSessionInfo = info;
-    setting.SetPassphrase(LOCAL_PASSPHRASE, 33);
-    setting.SetApplicationData(LOCAL_APPLICATION_DATA, 20);
+    setting.SetPassphrase("kpuapgcdumjbpadqdgxyheiyormpwoks", 33);
+    setting.SetApplicationData("sulpobiimairomustub", 20);
     nn::Result result = JoinSessionImpl(setting);
     if (result.IsSuccess()) {
         if (nn::pia::session::Session::s_pInstance != NULL) {
@@ -1928,7 +1923,7 @@ s32 net::nex::Impl::CreateLocalSession(u8 mode, const void* data, u32 dataSize)
         networkSetting.m_LocalCommunicationId =
             nn::pia::local::LocalNetwork::s_pInstance->CreateLocalCommunicationId(LOCAL_COMMUNICATION_ID_0, false);
     }
-    memcpy(networkSetting.m_Passphrase, LOCAL_PASSPHRASE, 33);
+    memcpy(networkSetting.m_Passphrase, "kpuapgcdumjbpadqdgxyheiyormpwoks", 33);
     networkSetting.m_PassphraseSize = 33;
     if (nn::pia::local::LocalNetwork::s_pInstance->GetBeaconApplicationDataSizeMax() >= dataSize) {
         memcpy(networkSetting.m_ApplicationData, data, dataSize);
@@ -1937,7 +1932,7 @@ s32 net::nex::Impl::CreateLocalSession(u8 mode, const void* data, u32 dataSize)
     nn::pia::local::UdsCreateSessionSetting setting;
     setting.SetCreateNetworkSetting(networkSetting);
     setting.m_Unknown0x6 = 4;
-    setting.SetApplicationData(LOCAL_APPLICATION_DATA, 20);
+    setting.SetApplicationData("sulpobiimairomustub", 20);
     if (CreateSessionAsync(setting)) {
         m_IsSessionOpen = true;
         nn::pia::local::LocalNetwork::s_pInstance->GetChannel();

@@ -7,10 +7,6 @@
 
 namespace fgobj {
 namespace {
-// the model and the texture animation in FgObjAnim.bcres
-const char* const DECO_MODEL_NAME = "fg_treeB_d";
-const char* const DECO_MODEL_NAME_TEXTURED = "fg_treeB_d_t";
-const char* const DECO_ANIM_NAME = "fg_treeB_d";
 // the buffer option of the model (nw::gfx::Model::Description::bufferOption)
 const u32 DECO_BUFFER_OPTION = 16;
 } // namespace
@@ -39,7 +35,7 @@ s32 fgobj::ObjectDeco::Execute()
 // 0x00591E18 (name is ours)
 void fgobj::ObjectDeco::Setup(const SvFgName& item, const s32* x, const s32* z, bool isTextured)
 {
-    const char* name = isTextured ? DECO_MODEL_NAME_TEXTURED : DECO_MODEL_NAME;
+    const char* name = isTextured ? "fg_treeB_d_t" : "fg_treeB_d";
     const void* model;
     if (s_IsOutdoor && s_pProc != NULL) {
         model = nw::gfx::GetModel(reinterpret_cast<const void* const*>(&s_pProc->m_AnimLoader.m_GraphicsFile), name);
@@ -51,7 +47,7 @@ void fgobj::ObjectDeco::Setup(const SvFgName& item, const s32* x, const s32* z, 
     UpdateMatrix(true, 0.0f);
     const void* anim;
     if (s_IsOutdoor && s_pProc != NULL) {
-        anim = s_pProc->m_AnimLoader.m_GraphicsFile.GetTextureAnims(DECO_ANIM_NAME);
+        anim = s_pProc->m_AnimLoader.m_GraphicsFile.GetTextureAnims("fg_treeB_d");
     } else {
         anim = NULL;
     }

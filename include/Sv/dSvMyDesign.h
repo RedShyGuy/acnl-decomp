@@ -88,7 +88,7 @@ struct SvMyDesign {
     // the parts that the pattern type does not use are filled with color 12
     void FillUnusedParts(); // 0x001B406C
     // (copy for the game, name is ours) the parts 2..4 get the color index 12
-    void FillExtraParts() { std::memset(patternData2, 0xCC, 3 * sizeof(patternData2)); } // 0x001401E0
+    void FillExtraParts() { std::memset(&pattern[128], 0xCC, 3 * 128 * sizeof(u32)); } // 0x001401E0
     // the current player becomes the creator
     void SetCreatorToCurrentPlayer(); // 0x001B42E8
     // the template of the design id (with the creator "Name" of the town of the region; kind: not read, the town flag
@@ -155,10 +155,10 @@ struct SvMyDesign {
     /* 0x0068 */ u8 tenConstant; // seems to always be 0x0A
     /* 0x0069 */ u8 patternType;
     /* 0x006A */ u16 pad_0x6A; // Zero Padding; Always 0x0000
-    /* 0x006C */ u8 patternData1[0x200]; // mandatory
-    /* 0x026C */ u8 patternData2[0x200]; // optional
-    /* 0x046C */ u8 patternData3[0x200]; // optional
-    /* 0x066C */ u8 patternData4[0x200]; // optional
+    // the four parts of the pattern (research: patternData1..4; the second to fourth part are used by the clothes):
+    // 32x32 color indices of four bits each, part * 128 + y * 4 + x / 8 (the words make the design word-aligned: the
+    // original copies it with __rt_memcpy_w)
+    /* 0x006C */ u32 pattern[4 * 128];
     /* 0x086C */ u8 isGuestDesign; // a design of a player changed on this machine as a guest of a network game (kind 0 of FindDesignId)
     /* 0x086D */ u8 pad_0x86D[3];
 };

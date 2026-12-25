@@ -807,14 +807,6 @@ HumanModel::HumanModel(bool isNpc)
     }
 }
 
-// 0x001ACFCC
-// 0x001ACF5C (deleting dtor)
-HumanModel::~HumanModel()
-{
-    // (the derived destructors call FinalizeModel, the copy here has it inlined)
-    FinalizeModel();
-}
-
 // 0x0070B694
 bool HumanModel::GetBoneMatrix(nn::math::MTX34* out, s32 boneIdx, bool isCurved) const
 {
@@ -925,4 +917,55 @@ bool HumanModel::HeadCtrl::IsInView(const nn::math::VEC3* from, const math::Angl
     angle.value = static_cast<u16>(-(m_Yaw + rotation->y.value));
     RotateY(&diff, angle);
     return diff.z >= nn::math::CosIdx(static_cast<u16>(maxAngle)) * distance;
+}
+
+// 0x0070B674
+bool HumanModel::IsAnimFinished(u32 idx)
+{
+    if (idx >= ANIM_SLOT_NUM) {
+        return false;
+    }
+    return m_Anim.m_Anims[idx].IsFinished();
+}
+
+// 0x0070B7FC
+f32 HumanModel::GetAnimFrame(u32 idx)
+{
+    if (idx >= ANIM_SLOT_NUM) {
+        return 0.0f;
+    }
+    return m_Anim.m_Anims[idx].GetFrame();
+}
+
+// 0x0070B820
+bool HumanModel::IsAnimFramePassed(u32 idx, f32 frame)
+{
+    if (idx >= ANIM_SLOT_NUM) {
+        return false;
+    }
+    return m_Anim.m_Anims[idx].IsFramePassed(frame);
+}
+
+// 0x0070B970
+bool HumanModel::IsArmAnimPlaying() const
+{
+    return m_ArmFlags == 0 && m_AnimIds[ANIM_SLOT_ARMS] < ANIM_COUNT;
+}
+
+// 0x0070B848
+u8 HumanModel::GetAnimPlayMode(u32 idx)
+{
+    if (idx >= ANIM_SLOT_NUM) {
+        return 0;
+    }
+    return m_Anim.m_Anims[idx].m_PlayMode;
+}
+
+// 0x0070B794
+f32 HumanModel::GetAnimSpeed(u32 idx)
+{
+    if (idx >= ANIM_SLOT_NUM) {
+        return 0.0f;
+    }
+    return m_Anim.m_Anims[idx].GetSpeed();
 }

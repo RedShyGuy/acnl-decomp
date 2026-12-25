@@ -6,6 +6,12 @@ AudioObj1::AudioObj1() : m_IsStarted(false)
 {
 }
 
+// 0x00250B1C (name is ours)
+AudioObj1::~AudioObj1()
+{
+    // (only the members are destroyed)
+}
+
 // 0x00250910 (name is ours)
 void AudioObj1::Start(const nn::math::VEC3* world)
 {

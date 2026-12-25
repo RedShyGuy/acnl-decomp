@@ -165,7 +165,7 @@ bool BsMenuMyDesignKeep::CanDrop(s32 /* src */, s32 dst)
 // 0x002DB484 基底監視
 void BsMenuMyDesignKeep::State_Watch()
 {
-    if (m_Stock.state::Mode<ChangeListBase>::GetState() == &ChangeListBase::State_Main && m_Control.IsSelectOkDone()) {
+    if (m_Stock.IsMainState() && m_Control.IsSelectOkDone()) {
         m_Control.Reset();
         Change(&BsMenuMyDesignKeep::State_Main);
     }

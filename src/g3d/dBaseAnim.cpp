@@ -43,4 +43,10 @@ g3d::BaseAnim::~BaseAnim()
     // (only the members are destroyed)
 }
 
+// 0x00746D70
+f32 g3d::BaseAnim::GetEndFrame()
+{
+    return GetAnimObject()->m_AnimFrameController.m_EndFrame;
+}
+
 } // namespace g3d

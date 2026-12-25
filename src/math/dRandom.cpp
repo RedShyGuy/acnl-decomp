@@ -42,4 +42,14 @@ s32 math::Random::GetS32(s32 max)
 {
     return static_cast<s32>(GetF32() * static_cast<f32>(max));
 }
+
+// 0x0013C938
+f32 math::Random::GetF32()
+{
+    Step();
+    u32 bits = 0x3F800000 | (m_State >> 9);
+    f32 value;
+    memcpy(&value, &bits, sizeof(value));
+    return value - 1.0f;
+}
 } // namespace math

@@ -63,5 +63,79 @@ ssys::st::List::~List()
     // empty (in the original too)
 }
 
+// 0x0013F860
+void ssys::st::List::PushBack(ListNode* node)
+{
+    if (node->m_pNext != NULL || node->m_pPrev != NULL) {
+        return;
+    }
+    if (m_pFirst == NULL) {
+        m_pFirst = node;
+        m_pLast = node;
+        node->m_pPrev = NULL;
+        m_pFirst->m_pNext = NULL;
+        return;
+    }
+    m_pLast->m_pNext = node;
+    node->m_pPrev = m_pLast;
+    m_pLast = node;
+    node->m_pNext = NULL;
+}
+
+// 0x0013F72C
+void ssys::st::List::Erase(ListNode* node)
+{
+    ListNode* prev = node->m_pPrev;
+    ListNode* next = node->m_pNext;
+    if (prev == NULL && next == NULL) {
+        // the only node (or not in the list)
+        if (m_pFirst == node && m_pLast == node) {
+            m_pFirst = NULL;
+            m_pLast = NULL;
+        }
+        return;
+    }
+    if (prev != NULL) {
+        prev->m_pNext = next;
+    } else if (m_pFirst == node) {
+        m_pFirst = next;
+    }
+    if (next != NULL) {
+        next->m_pPrev = prev;
+    } else if (m_pLast == node) {
+        m_pLast = prev;
+    }
+    node->m_pPrev = NULL;
+    node->m_pNext = NULL;
+}
+
+// 0x00133B34
+void ssys::st::List::Clear()
+{
+    ListNode* node = m_pFirst;
+    while (node != NULL) {
+        ListNode* next = node->m_pNext;
+        node->m_pNext = NULL;
+        node->m_pPrev = NULL;
+        node = next;
+    }
+    m_pFirst = NULL;
+    m_pLast = NULL;
+}
+
+// 0x00139764
+bool ssys::st::List::Contains(const ListNode* node) const
+{
+    if (node == NULL) {
+        return false;
+    }
+    for (ListNode* it = m_pFirst; it != NULL; it = it->m_pNext) {
+        if (it == node) {
+            return true;
+        }
+    }
+    return false;
+}
+
 } // namespace st
 } // namespace ssys

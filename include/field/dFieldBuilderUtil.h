@@ -44,10 +44,7 @@ public:
     void Unload(); // 0x0020106C
     // the items of the ground bg are copied to out (0: no file, none or out is too small)
     u32 GetItems(FgDataItem* out, u32 size, u32 bg) const; // 0x00201070
-    bool IsLoaded() const // 0x00713150
-    {
-        return m_File.m_pData != NULL;
-    }
+    bool IsLoaded() const; // 0x00713150
 
     ::ssys::ma::LoadSplit m_File; // 0x00
 };

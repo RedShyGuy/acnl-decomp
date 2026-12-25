@@ -34,8 +34,6 @@ public:
     virtual ~CecAllocator(); // 0x004DC2A8 slot 0x08
 };
 
-// the HMAC key of the message box
-const char* const HMAC_KEY = "ne2seon7xy1ars3duofzxjbmykufd0n8";
 
 // reads the header values of a message (the original keeps the calls of a removed debug output; name
 // is ours)
@@ -180,7 +178,7 @@ u8 OpenBox(bool create)
         param.name = name;
         param.nameSize = nameWord.GetLength() * 2;
         g_GameIcon.LoadCecMessageBoxIcon(s_pHeap);
-        param.hmacKey = HMAC_KEY;
+        param.hmacKey = "ne2seon7xy1ars3duofzxjbmykufd0n8";
         param.icon = g_GameIcon.m_BoxIcon.m_pData;
         param.iconSize = g_GameIcon.m_BoxIcon.m_Size;
         param.inBoxSize = 0xEC000;

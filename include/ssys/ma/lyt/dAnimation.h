@@ -23,16 +23,7 @@ public:
     // the animation name of resAcc; false if there is none
     bool Initialize(const char* name, const ResAccInterface* resAcc); // 0x0056A0CC | libgarden [tier A]
     // whether a one-shot animation has reached its end
-    bool IsDone() const // 0x00750DEC | libgarden [tier A]
-    {
-        if (m_Loop == LOOP_FLAG_ONCE) {
-            return m_Frame >= m_FrameCount - 1.0f;
-        }
-        if (m_Loop == (LOOP_FLAG_ONCE | LOOP_FLAG_REVERSE)) {
-            return !(m_Frame > 0.0f);
-        }
-        return false;
-    }
+    bool IsDone() const; // 0x00750DEC | libgarden [tier A]
     void IncreaseFrame(); // 0x0056A02C | libgarden [tier A]
     // deletes the transform and the links (name is ours)
     void Finalize(); // 0x00569FB0

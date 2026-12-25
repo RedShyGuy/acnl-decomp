@@ -133,7 +133,7 @@ inline bool CanBury(const SvFgName* item, s32* x, s32* z)
 } // namespace
 
 // 0x009509EC
-BsMenuItem* BsMenuItem::s_pInstance;
+BsMenuItem* BsMenuItem::s_pInstance = NULL;
 
 // 0x009509FC
 BsMenuItem::ActionFunc BsMenuItem::s_Actions[ACTION_NUM] = {

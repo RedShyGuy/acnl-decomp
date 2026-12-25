@@ -757,4 +757,10 @@ void SetOffset(const s64* offset)
     }
     SetCurrentDate(s_CurrentDate);
 }
+
+// 0x002FB394
+const nn::fnd::DateTimeParameters* GetCurrentDate()
+{
+    return &s_CurrentDate;
+}
 } // namespace time

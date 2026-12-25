@@ -7,3 +7,7 @@
 
 # ssys: LoadSplit's statics lie in LoadSplitMgr's block 0x976C50 (one static initializer, 0x790BF4)
 src/ssys/ma/dLoadSplitMgr.cpp src/ssys/ma/dLoadSplit.cpp
+
+# script: TalkSystem inlines ChoiceStandard::Stop/SetItem/Start (StopChoice 0x6044E8, SetChoiceItem, StartChoice),
+# which every other file calls
+src/script/dChoiceStandard.cpp src/script/dTalkSystem.cpp

@@ -2923,3 +2923,12 @@ bool AcPlayer::EndFinalize()
 }
 
 #pragma arm
+
+// 0x0064FE40
+void AcPlayer::StopMove()
+{
+    m_ActionFlags.Clear(ACTION_FLAG_MOVING);
+    m_TargetSpeed = 0.0f;
+    m_SpeedStep = 0.0f;
+    m_Speed = 0.0f;
+}

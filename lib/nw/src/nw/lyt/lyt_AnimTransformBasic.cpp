@@ -213,7 +213,7 @@ void nw::lyt::AnimTransformBasic::Animate(u32 idx, Pane* pPane)
                 const f32 value = GetHermiteCurveValue(m_Frame, GetKeys<res::HermiteKey>(animTarget), animTarget.keyNum);
                 (&pPane->m_Translate.x)[animTarget.target] = value;
                 if (animTarget.target < Pane::ANIMTARGET_PANE_SIZE_X) {
-                    pPane->m_Flag &= ~Pane::FLAG_MTX_CONDITION_MASK;
+                    nw::ut::ClearBits(&pPane->m_Flag, Pane::FLAG_MTX_CONDITION_MASK);
                 }
             }
             break;
@@ -221,7 +221,7 @@ void nw::lyt::AnimTransformBasic::Animate(u32 idx, Pane* pPane)
             for (int j = 0; j < animInfo.num; ++j) {
                 const res::AnimationTarget& animTarget = *reinterpret_cast<const res::AnimationTarget*>(reinterpret_cast<uptr>(&animInfo) + animTargetOffsets[j]);
                 const u16 value = GetStepCurveValue(m_Frame, GetKeys<res::StepKey>(animTarget), animTarget.keyNum);
-                pPane->m_Flag = (pPane->m_Flag & ~Pane::FLAG_VISIBLE) | (value != 0 ? Pane::FLAG_VISIBLE : 0);
+                nw::ut::SetBit(&pPane->m_Flag, Pane::FLAG_BIT_VISIBLE, value != 0);
             }
             break;
         case res::ANIMKIND_VERTEX_COLOR:

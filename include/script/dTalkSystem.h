@@ -190,19 +190,7 @@ struct TalkLabel
     // the index, the number and the label from each other (in message); false if there is no text
     bool Resolve(libms::Message* message); // 0x005E24E0
     // whether the label ends the talk (the number 0 or the label "000", or no label at all)
-    bool IsEnd() const // 0x0075BD34
-    {
-        if ((m_Flags & FLAG_NUMBER) != 0 && m_Number != -1) {
-            return m_Number == 0;
-        }
-        if ((m_Flags & FLAG_LABEL) != 0 && !m_Label.isEmpty()) {
-            return m_Label.isEqual(s_EndLabel);
-        }
-        if ((m_Flags & FLAG_INDEX) != 0 && m_Index != -1) {
-            return false;
-        }
-        return true;
-    }
+    bool IsEnd() const; // 0x0075BD34
 
     // the index, the number or the label is set (name is ours)
     bool HasLabel() const // 0x0075BCAC
@@ -517,19 +505,10 @@ public:
     {
         return m_State == STATE_KEEP;
     }
-    bool IsPageWait() const // 0x0075DDB4
-    {
-        return m_State == STATE_PAGE;
-    }
+    bool IsPageWait() const; // 0x0075DDB4
     // the talk is over: idle and the next message is the end (both are evaluated; name is ours)
-    bool IsFinished() const // 0x0075E10C
-    {
-        return (m_State == STATE_IDLE) & m_pJump->IsEnd();
-    }
-    bool IsClosed() const // 0x0075DDE4
-    {
-        return m_State == STATE_CLOSED;
-    }
+    bool IsFinished() const; // 0x0075E10C
+    bool IsClosed() const; // 0x0075DDE4
     // the next message is the end
     bool IsJumpEnd() const // 0x0075BD2C
     {
@@ -559,28 +538,9 @@ public:
         return m_pMessage->m_Number;
     }
     // the index of the text with the numbered label (label "%03d") of the message file (-1: none; name is ours)
-    s32 GetTextIndexByNumber(s32 number) // 0x0075DEB4
-    {
-        s32 index = -1;
-        if (m_Message.IsInitialized()) {
-            FormatLabelNumber(&TalkLabel::s_LabelBuffer, number);
-            if (!TalkLabel::s_LabelBuffer.isEmpty()) {
-                const s32 found = m_Message.GetTextIndex(TalkLabel::s_LabelBuffer.getCString());
-                if (found >= 0) {
-                    index = found;
-                }
-            }
-        }
-        return index;
-    }
+    s32 GetTextIndexByNumber(s32 number); // 0x0075DEB4
     // whether the message may be quit now
-    bool CanQuit(bool isForced) const // 0x0075DFA4
-    {
-        if (isForced) {
-            return (m_State == STATE_WRITE || m_State == STATE_PAGE || m_State == STATE_KEEP) && m_Flags == 0;
-        }
-        return m_State == STATE_WRITE || m_State == STATE_PAGE || m_State == STATE_CHOICE || m_State == STATE_KEEP;
-    }
+    bool CanQuit(bool isForced) const; // 0x0075DFA4
     // (inline) whether the jump goes on to another message (not the end, or the end of another file)
     bool IsJumpPending() const
     {

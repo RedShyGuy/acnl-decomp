@@ -49,7 +49,7 @@ public:
                 pPane->m_Translate.x = base.x;
                 pPane->m_Translate.y = base.y;
                 pPane->m_Translate.z = base.z;
-                pPane->m_Flag &= ~nw::lyt::Pane::FLAG_MTX_CONDITION_MASK;
+                nw::ut::ClearBits(&pPane->m_Flag, nw::lyt::Pane::FLAG_MTX_CONDITION_MASK);
             }
         }
 

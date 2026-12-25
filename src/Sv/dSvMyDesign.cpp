@@ -50,7 +50,7 @@ const u8 PATTERN_FILL = 0xCC;
 // the color index at x, y of part
 inline u32 GetColorIndex(const SvMyDesign* design, u32 x, u32 y, u32 part)
 {
-    const u32* words = reinterpret_cast<const u32*>(design->patternData1);
+    const u32* words = design->pattern;
     const u32 word = words[part * WORDS_PER_PART + (y & 31) * WORDS_PER_ROW + ((x & 31) >> 3)];
     return (word >> ((x & 7) * 4)) & 15;
 }
@@ -186,7 +186,7 @@ void SvMyDesign::UpdateMainColors()
 void SvMyDesign::ResetPattern()
 {
     SetPalette(0);
-    std::memset(patternData1, PATTERN_FILL, sizeof(patternData1) * 4);
+    std::memset(pattern, PATTERN_FILL, sizeof(pattern));
 }
 
 // 0x001B3730
@@ -222,8 +222,9 @@ void SvMyDesign::LoadColorTables()
 // 0x001B3884
 void SvMyDesign::CopyFirstPart(const SvMyDesign* src)
 {
-    std::memset(patternData1, PATTERN_FILL, sizeof(patternData1) * 4);
-    std::memcpy(static_cast<void*>(this), src, offsetof(SvMyDesign, patternData2));
+    std::memset(pattern, PATTERN_FILL, sizeof(pattern));
+    // (everything up to the end of the first part)
+    std::memcpy(static_cast<void*>(this), src, offsetof(SvMyDesign, pattern) + WORDS_PER_PART * sizeof(u32));
     isGuestDesign = false;
 }
 
@@ -263,7 +264,7 @@ u16 SvMyDesign::GetColorValue(u32 color, bool isOpaque)
 // 0x001B4E48
 void SvMyDesign::SetPixel(u32 colorIndex, u32 x, u32 y, u32 part)
 {
-    u32* words = reinterpret_cast<u32*>(patternData1);
+    u32* words = pattern;
     u32& word = words[(part & 3) * WORDS_PER_PART + (y & 31) * WORDS_PER_ROW + ((x & 31) >> 3)];
     const u32 shift = (x & 7) * 4;
     word = (word & ~(15 << shift)) | ((colorIndex & 15) << shift);
@@ -555,8 +556,7 @@ void SvMyDesign::Clear()
     std::memset(palette, 0, sizeof(palette));
     mainColors = 0;
     tenConstant = 0;
-    // (all four parts)
-    std::memset(patternData1, 0, 4 * sizeof(patternData1));
+    std::memset(pattern, 0, sizeof(pattern));
     isGuestDesign = 0;
 }
 

@@ -12,7 +12,7 @@
 // Instantiations found in the binary:
 //   InOutWindowInButton<3>  typeinfo 0x008CC9FC  vtable 0x008F5018
 //   InOutWindowInButton<4>  typeinfo 0x008CCA08  vtable 0x008F5064
-template <u32 N>
+template <s32 N>
 class InOutWindowInButton : public ::InOutWindow
 {
 public:
@@ -34,7 +34,7 @@ public:
     ButtonActionControl m_Control;      // 0x1B0 + N * 0xE0
 };
 
-template <u32 N>
+template <s32 N>
 bool InOutWindowInButton<N>::Finalize()
 {
     m_Control.UnselectActive();
@@ -42,7 +42,7 @@ bool InOutWindowInButton<N>::Finalize()
     return InOutWindow::Finalize();
 }
 
-template <u32 N>
+template <s32 N>
 void InOutWindowInButton<N>::SetupExtra(const InitArg& arg)
 {
     ButtonActionControl::PrefixedDescription desc = {{NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL}, NULL};
@@ -70,13 +70,13 @@ void InOutWindowInButton<N>::SetupExtra(const InitArg& arg)
     SetupButtons();
 }
 
-template <u32 N>
+template <s32 N>
 void InOutWindowInButton<N>::SetupButtons()
 {
     // empty (in the original too)
 }
 
-template <u32 N>
+template <s32 N>
 InOutWindowInButton<N>::~InOutWindowInButton()
 {
     // (only the members are destroyed)

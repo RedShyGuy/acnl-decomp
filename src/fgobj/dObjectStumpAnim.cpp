@@ -22,8 +22,6 @@ const u8 STUMP_ANIM_DELAY = 30;
 const u8 STUMP_ANIM_FLIGHT_FRAMES = 15;
 const f32 STUMP_ANIM_START_SPEED_Y = 4.0f;
 const f32 STUMP_ANIM_GRAVITY = 0.5f;
-// the bone of the effects and the offsets of the bushes by size
-const char* const EFFECT_BONE_NAME = "j_main";
 const f32 SMALL_BUSH_EFFECT_OFFSET_Y = 15.0f;
 const f32 BUSH_EFFECT_OFFSET_Z = 10.0f;
 const f32 BUSH_EFFECT_OFFSET_Y = 5.0f;
@@ -33,9 +31,6 @@ const f32 SMALL_AZALEA_SCALE = 0.7f;
 const f32 SMALL_BUSH_INTERVAL = 3.0f;
 const f32 EFFECT_RATE = 3.0f;
 const f32 LEAF_EFFECT_SCALE = 0.5f;
-// the animations of the bushes by size
-const char* const BUSH_ANIM_NAME_1 = "fg_bush_1";
-const char* const BUSH_ANIM_NAME_2 = "fg_bush_2";
 // the season parts (env::GetCurrentSeasonValue(SEASON_COLUMN_BUSH)) in which the bushes bloom
 const s32 HOLLY_SEASON_END = 14;
 const u32 AZALEA_SEASON_START = 3;
@@ -61,7 +56,7 @@ const s32 fgobj::ObjectStumpAnim::s_LeafEffects[5][18] = {
 // 0x00596010 (name is ours)
 bool fgobj::ObjectStumpAnim::GetEffectPosition(nn::math::VEC3* out) const
 {
-    s32 bone = m_Model.GetBoneIndex(EFFECT_BONE_NAME);
+    s32 bone = m_Model.GetBoneIndex("j_main");
     if (bone < 0) {
         return false;
     }
@@ -194,7 +189,7 @@ void fgobj::ObjectStumpAnim::Setup(const SvFgName& item, const s32* x, const s32
     const char* name = fgModel->name;
     fgModel->nameEnd = 0;
     if (m_Item.IsBush()) {
-        name = param->size >= 2 ? BUSH_ANIM_NAME_2 : BUSH_ANIM_NAME_1;
+        name = param->size >= 2 ? "fg_bush_2" : "fg_bush_1";
     }
     const void* anim = GetFgSkeletalAnim(name, ObjectSwing::ANIMATION_SHAKE_M);
     m_SkeletalAnim.Build(&m_Model, nw::anim::res::ResAnim(anim), &m_Allocator, 0);

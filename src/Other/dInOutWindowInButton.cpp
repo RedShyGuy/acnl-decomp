@@ -4,21 +4,21 @@
 // 3 buttons lies in front of InOutWindow::Finalize and falls into it.
 
 // 0x007D28C0
-template void InOutWindowInButton<3u>::SetupExtra(const InOutWindow::InitArg& arg);
+template void InOutWindowInButton<3>::SetupExtra(const InOutWindow::InitArg& arg);
 // 0x007D2A70
-template void InOutWindowInButton<3u>::SetupButtons();
+template void InOutWindowInButton<3>::SetupButtons();
 // 0x001CBD24
-template bool InOutWindowInButton<3u>::Finalize();
+template bool InOutWindowInButton<3>::Finalize();
 // 0x007D2AB4
 // 0x007D2A74 (deleting dtor)
-template InOutWindowInButton<3u>::~InOutWindowInButton();
+template InOutWindowInButton<3>::~InOutWindowInButton();
 
 // 0x007D2AF0
-template void InOutWindowInButton<4u>::SetupExtra(const InOutWindow::InitArg& arg);
+template void InOutWindowInButton<4>::SetupExtra(const InOutWindow::InitArg& arg);
 // 0x007D2CA0
-template void InOutWindowInButton<4u>::SetupButtons();
+template void InOutWindowInButton<4>::SetupButtons();
 // 0x007D2CA4
-template bool InOutWindowInButton<4u>::Finalize();
+template bool InOutWindowInButton<4>::Finalize();
 // 0x007D2D08
 // 0x007D2CC8 (deleting dtor)
-template InOutWindowInButton<4u>::~InOutWindowInButton();
+template InOutWindowInButton<4>::~InOutWindowInButton();

@@ -20,8 +20,8 @@ public:
     virtual ~ChangeRentalBase() = 0; // 0x002B7FB4 slot 0x00
     virtual void Finalize(); // 0x002B7BA0 slot 0x0C
     virtual void Update(); // 0x002B7E48 slot 0x10
-    // whether nothing is going on
-    virtual bool IsIdle() const; // 0x0071DC60 slot 0x14
+    // whether nothing is going on (inline: the copy lies with the other inline copies)
+    virtual bool IsIdle() const { return IsState(&ChangeRentalBase::State_Idle); } // 0x0071DC60 slot 0x14
     // builds the layout and the button over several frames (true when done)
     virtual bool Initialize(); // 0x002B7BC8 slot 0x18
 

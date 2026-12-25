@@ -13,7 +13,7 @@ public:
     explicit FlowNodeBranch(const FlowNode& node);
     virtual ~FlowNodeBranch();
 
-    u16 GetCaseNum() const { return m_pNode->value2; } // 0x007569BC (name is ours)
+    u16 GetCaseNum() const; // 0x007569BC (name is ours)
 };
 ASSERT_SIZE(FlowNodeBranch, 0x8);
 

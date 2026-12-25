@@ -16,7 +16,7 @@ UiMgr::SingletonDisposer_* UiMgr::s_pSingletonDisposer = NULL;
 
 // 0x005EB1D4 slot 0x00 (name after sead)
 // 0x005EB134 (deleting dtor)
-script::UiMgr::SingletonDisposer_::~SingletonDisposer_()
+UiMgr::SingletonDisposer_::~SingletonDisposer_()
 {
     if (this != UiMgr::s_pSingletonDisposer) {
         return;
@@ -55,6 +55,45 @@ bool UiMgr::ReadWordNumbered(IWord* word, const char* name, u32 number, u32 isCo
         m_System.m_Text.Clear();
     }
     if (isFound && m_System.m_pSeq->Run(word, &m_System.m_Text, isColored)) {
+        result = true;
+    }
+    return result;
+}
+
+// 0x005EB3C8
+void UiMgr::Begin(IUiRecept* recept)
+{
+    m_pRecept = recept;
+    m_System.m_pRecept = recept;
+    if (recept != NULL) {
+        recept->m_pOwner = &m_System;
+    }
+    m_System.m_Unknown0x10 = 1;
+    *m_System.m_pDate = *time::GetCurrentDate();
+    Insert* insert = m_System.m_pPhrase->GetInsert();
+    if (insert != NULL) {
+        insert->Clear();
+    }
+    m_System.m_Text.Clear();
+}
+
+// 0x005EB3AC
+void UiMgr::End()
+{
+    IUiRecept* recept = m_System.m_pRecept;
+    if (recept != NULL) {
+        recept->m_pOwner = NULL;
+        m_System.m_pRecept = NULL;
+    }
+    m_pRecept = NULL;
+}
+
+// 0x005EB434
+bool UiMgr::ReadWord(IWord* word, const char* label, u32 index, u32 isColored)
+{
+    bool result = false;
+    if (StrMgr::s_pInstance->GetString(&m_System.m_Text, label, index) &&
+        m_System.m_pSeq->Run(word, &m_System.m_Text, isColored)) {
         result = true;
     }
     return result;

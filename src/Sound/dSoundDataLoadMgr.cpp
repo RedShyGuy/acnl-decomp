@@ -201,3 +201,18 @@ s32 SoundDataLoadMgr::GetLevel(u32 index)
     }
     return m_pHeaps[index]->GetCurrentLevel();
 }
+
+// 0x0071DF9C
+bool SoundDataLoadMgr::IsBusy(u32 index) const
+{
+    if (index >= HEAP_NUM || m_pHeaps[index] == NULL) {
+        return false;
+    }
+    return m_Requests[index].IsBusy();
+}
+
+// 0x0071DF8C
+bool SoundDataLoadMgr::IsLoaded(u32 itemId, u32 loadFlag) const
+{
+    return static_cast<nw::snd::internal::SoundArchiveLoader*>(m_pPlayer->m_pSoundDataMgr)->IsDataLoaded(itemId, loadFlag);
+}

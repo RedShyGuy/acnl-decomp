@@ -29,10 +29,7 @@ public:
 
     // the item of a unit of the block (NULL outside of the block or without the layer)
     SvFgName* GetFg(s32 unitX, s32 unitZ, u8 layer); // 0x0075383C
-    const SvFgName* GetFg(s32 unitX, s32 unitZ, u8 layer) const // 0x00753838
-    {
-        return const_cast<BgInfo*>(this)->GetFg(unitX, unitZ, layer);
-    }
+    const SvFgName* GetFg(s32 unitX, s32 unitZ, u8 layer) const; // 0x00753838
     // places an item, not while the save data is written; false if the unit has no item
     bool SetFg(const SvFgName& fg, s32 unitX, s32 unitZ, u8 layer); // 0x0057C7C8
 
@@ -83,8 +80,8 @@ public:
 
     const FieldRect& GetBlockBounds() const { return m_BlockBounds; }
     const FieldRect& GetUnitBounds() const { return m_UnitBounds; }
-    s32 GetBlockWidth() const { return m_BlockBounds.GetWidth(); }   // 0x00748F70
-    s32 GetBlockHeight() const { return m_BlockBounds.GetHeight(); } // 0x00748FC4
+    s32 GetBlockWidth() const; // 0x00748F70
+    s32 GetBlockHeight() const; // 0x00748FC4
     s32 GetUnitWidth() const { return m_UnitBounds.GetWidth(); }     // 0x007539AC
     s32 GetUnitHeight() const { return m_UnitBounds.GetHeight(); }   // 0x007539B4
 

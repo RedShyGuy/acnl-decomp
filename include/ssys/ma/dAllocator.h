@@ -20,11 +20,7 @@ public:
     void* Alloc(size_t size, u8 alignment); // 0x0056B21C slot 0x08
     void Free(void* p); // 0x0056B20C slot 0x0C
 
-    bool SetHeap(sead::Heap* heap) // 0x0012D3B8 (name after libgarden)
-    {
-        m_pHeap = heap;
-        return true;
-    }
+    bool SetHeap(sead::Heap* heap); // 0x0012D3B8 (name after libgarden)
 
     sead::Heap* m_pHeap; // 0x4
 };

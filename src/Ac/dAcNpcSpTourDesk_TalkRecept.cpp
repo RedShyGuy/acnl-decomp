@@ -24,8 +24,6 @@
 #include "Sv/dSvPlayer.h"
 
 namespace {
-// the flow of Leilani
-const char* const FLOW_FILE = "NPC_Kappei_Wife";
 // the number of the message of the end of the tour (EVENT_DESK_END_TOUR)
 const s32 MESSAGE_END_TOUR = 20;
 // the index of the word with the name of the tour
@@ -145,7 +143,7 @@ s32 AcNpcSpTourDesk::TalkRecept::OnEvent(libms::Flow* flow, const libms::FlowNod
                 m_Async.m_Step = 0;
                 NextEventState();
             }
-            result = StartMessageWithCheck(MESSAGE_END_TOUR, FLOW_FILE, &m_Async, true, true, 1);
+            result = StartMessageWithCheck(MESSAGE_END_TOUR, "NPC_Kappei_Wife", &m_Async, true, true, 1);
             if (result == RESULT_DONE && !m_Async.m_Result && netgame::IsHost()) {
                 netgame::NetGameMgr::s_pInstance->unk_0x132B5 = 0;
             }
@@ -300,7 +298,7 @@ void AcNpcSpTourDesk::TalkRecept::vf_0x134()
 void AcNpcSpTourDesk::TalkRecept::vf_0x104()
 {
     UpdateName();
-    SetStart(FLOW_FILE, FLOW_FILE);
+    SetStart("NPC_Kappei_Wife", "NPC_Kappei_Wife");
 }
 
 // 0x00282ECC

@@ -72,8 +72,6 @@ const char* BsSkb::s_PageLabels[10] = {
 };
 
 namespace {
-// the label file of the dialogs and the buttons
-const char* const MESSAGE_FILE = "SYS_2D_UI";
 // the stage on which the key sets are read into the stage heap
 const stage::Name STAGE_KEY_SET_IN_STAGE_HEAP = static_cast<stage::Name>(63);
 // the frames of the page arrows of the grid
@@ -829,7 +827,7 @@ void BsSkb::Enter_NgError()
     g_CommonDialogArg.openSound = CommonDialogArg::OPEN_SOUND_ERROR;
     if (m_IsRandomMatch != true) {
         g_CommonDialogArg.kind = ComDialogA::KIND_ONE_BUTTON;
-        g_CommonDialogArg.pFile = MESSAGE_FILE;
+        g_CommonDialogArg.pFile = "SYS_2D_UI";
         g_CommonDialogArg.labels[3] = SYS_2D_UI_BUTTON_OK;
         g_CommonDialogArg.labels[0] = m_ErrorLabel;
         g_CommonDialogArg.isLast = true;
@@ -1155,7 +1153,7 @@ void BsSkb::Enter_WarningWait()
 void BsSkb::Enter_WaitCancel()
 {
     g_CommonDialogArg.kind = ComDialogA::KIND_TWO_BUTTONS;
-    g_CommonDialogArg.pFile = MESSAGE_FILE;
+    g_CommonDialogArg.pFile = "SYS_2D_UI";
     g_CommonDialogArg.isCentered = true;
     g_CommonDialogArg.isLast = true;
     g_CommonDialogArg.isIconShown = false;
@@ -1198,7 +1196,7 @@ void BsSkb::State_Preview1()
     }
     m_pButton2->m_Control.ResetSelectAll();
     m_pButton2->m_Control.Reset();
-    m_pButton2->m_Control.SetText(SYS_2D_UI_BUTTON_REWRITE, SYS_2D_UI_BUTTON_DONE, MESSAGE_FILE);
+    m_pButton2->m_Control.SetText(SYS_2D_UI_BUTTON_REWRITE, SYS_2D_UI_BUTTON_DONE, "SYS_2D_UI");
     m_pButton2->m_Control.SetButtonOkSound(SE_SYS_DECIDE_L, 1);
     Change(&BsSkb::State_Preview2);
 }
@@ -1267,7 +1265,7 @@ void BsSkb::State_Rewrite1()
     case 0:
         m_pButton2->m_Control.ResetSelectAll();
         m_pButton2->m_Control.Reset();
-        m_pButton2->m_Control.SetText(SYS_2D_UI_BUTTON_QUIT, SYS_2D_UI_BUTTON_CHECK, MESSAGE_FILE);
+        m_pButton2->m_Control.SetText(SYS_2D_UI_BUTTON_QUIT, SYS_2D_UI_BUTTON_CHECK, "SYS_2D_UI");
         m_pButton2->m_Control.SetSeOk(m_CancelSe, m_OkSe);
         Change(&BsSkb::State_Rewrite2);
         break;
@@ -1601,7 +1599,7 @@ oml::framework::Result BsSkb::Initialize()
             if (BsMenuMgr::Func6D39E8()) {
                 label = g_Unknown98D508[0];
             }
-            control.SetText(label, MESSAGE_FILE);
+            control.SetText(label, "SYS_2D_UI");
             control.SetSeOk(m_OkSe);
             control.SetButtonDisabled(0, true);
             if (g_Unknown95F320 != 0) {
@@ -1623,7 +1621,7 @@ oml::framework::Result BsSkb::Initialize()
                 left = g_Unknown98D508[0];
                 right = g_Unknown98D508[1];
             }
-            control.SetText(left, right, MESSAGE_FILE);
+            control.SetText(left, right, "SYS_2D_UI");
             control.SetSeOk(m_CancelSe, m_OkSe);
             control.SetButtonDisabled(1, true);
             if (g_Unknown95F320 != 0) {
@@ -1647,7 +1645,7 @@ oml::framework::Result BsSkb::Initialize()
                 middle = g_Unknown98D508[1];
                 right = g_Unknown98D508[2];
             }
-            control.SetText(left, middle, right, MESSAGE_FILE);
+            control.SetText(left, middle, right, "SYS_2D_UI");
             control.SetSeOk(m_CancelSe, m_CancelSe, m_OkSe);
             control.SetButtonDisabled(2, true);
             control.SetInput(0, 0, 0);

@@ -76,7 +76,7 @@ public:
     // of the current icon, the drop target while nothing is chosen
     s32 GetDropTargetIndex() const; // 0x0071BA88
     void GetCurrentPosition(nn::math::VEC3* pos); // 0x0071BA9C
-    s32 GetCurrentIndex() const { return m_pCurrent != NULL ? m_pCurrent->m_Index : -1; } // 0x0071BAD4
+    s32 GetCurrentIndex() const; // 0x0071BAD4
     s32 GetHoverIndex() const; // 0x0071BDF8
     // (names are ours) the index whose name the name window shows (-1: none; current: shown now, pending: the one that
     // waits for the window); the name window follows func (true: the name of *current is to be opened)

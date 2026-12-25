@@ -128,7 +128,7 @@ bool netgame::NetGameMgr::StopNetAndConnection()
         PlayerSetSaveNo(0, saveNo, NULL);
     }
     for (s32 i = 1; i < PLAYER_NO_MAX; i++) {
-        PlayerClearSaveNo(i);
+        PlayerClearSaveNo(static_cast<PlayerNo>(i));
     }
     FiniNet();
     m_ConnectMgr.Clear();
@@ -461,10 +461,11 @@ void netgame::NetGameMgr::OnSessionStarted(u32 unknown, bool isRestart)
         LoadNpcInfo(&m_NpcInfo, PLAYER_NO_0);
     } else {
         for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
-            if (i == 0) {
+            const PlayerNo no = static_cast<PlayerNo>(i);
+            if (no == PLAYER_NO_0) {
                 PlayerSetSaveNo(0, 7, SvGetCurrentPlayer());
             } else {
-                PlayerClearSaveNo(i);
+                PlayerClearSaveNo(no);
             }
         }
     }
@@ -637,7 +638,7 @@ void netgame::NetGameMgr::AssignPlayer(bool keepsPlayers)
         if (i == myNo) {
             PlayerSetSaveNo(i, i + 3, player);
         } else {
-            PlayerClearSaveNo(i);
+            PlayerClearSaveNo(static_cast<PlayerNo>(i));
         }
     }
 }
@@ -692,10 +693,11 @@ bool netgame::NetGameMgr::CreateSession(const char16* text, u32 length, u16 para
     m_AvatarMgr.Start();
     m_StageMgr.Reset();
     for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
-        if (i == 0) {
+        const PlayerNo no = static_cast<PlayerNo>(i);
+        if (no == PLAYER_NO_0) {
             PlayerSetSaveNo(0, saveNo, SvGetCurrentPlayer());
         } else {
-            PlayerClearSaveNo(i);
+            PlayerClearSaveNo(no);
         }
     }
     m_PacketQueue.ClearAllStates();
@@ -748,7 +750,7 @@ bool netgame::NetGameMgr::StopNet()
         PlayerSetSaveNo(0, saveNo, NULL);
     }
     for (s32 i = 1; i < PLAYER_NO_MAX; i++) {
-        PlayerClearSaveNo(i);
+        PlayerClearSaveNo(static_cast<PlayerNo>(i));
     }
     FiniNet();
     return true;
@@ -936,7 +938,7 @@ void netgame::NetGameMgr::ResetSession()
         PlayerSetSaveNo(0, saveNo, NULL);
     }
     for (s32 i = 1; i < PLAYER_NO_MAX; i++) {
-        PlayerClearSaveNo(i);
+        PlayerClearSaveNo(static_cast<PlayerNo>(i));
     }
     FiniNet();
 }

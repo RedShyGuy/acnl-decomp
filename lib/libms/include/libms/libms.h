@@ -21,11 +21,11 @@ public:
     void Initialize(const void* data);
     void Finalize();
 
-    bool IsInitialized() const { return m_pBinary != NULL; } // 0x00139FF8 (name is ours)
+    bool IsInitialized() const; // 0x00139FF8 (name is ours)
     const void* GetAttribute(s32 index) { return LMS_GetAttribute(m_pBinary, index); } // 0x00159A7C (name is ours)
     bool GetLabel(s32 index, char* label) { return LMS_GetLabelByIndex(m_pBinary, index, label); } // 0x00159CE0 (name is ours)
     const void* GetText(s32 index) { return LMS_GetText(m_pBinary, index); } // 0x00159D94 (name is ours)
-    const void* GetTextByLabel(const char* label) { return LMS_GetTextByLabel(m_pBinary, label); } // 0x00159DD8 (name is ours)
+    const void* GetTextByLabel(const char* label); // 0x00159DD8 (name is ours)
     s32 GetTextIndex(const char* label) { return LMS_GetTextIndexByLabel(m_pBinary, label); } // 0x00159E34 (name is ours)
     s32 GetTextNum() { return LMS_GetTextNum(m_pBinary); } // 0x00159F14 (name is ours)
 

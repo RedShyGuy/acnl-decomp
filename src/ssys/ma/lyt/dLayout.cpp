@@ -90,6 +90,13 @@ void ssys::ma::lyt::Layout::UpdateParallax()
     m_IsViewUpdated = false;
 }
 
+// (its copy lies in front of nw::lyt::GroupContainer::FindGroupByName and falls into it)
+// 0x004B5648 | libgarden [tier A]
+nw::lyt::Group* ssys::ma::lyt::Layout::FindGroup(const char* name, bool /* isRequired */)
+{
+    return m_Layout.GetGroupContainer()->FindGroupByName(name);
+}
+
 // 0x00569274 | libgarden [tier A]
 nw::lyt::Pane* ssys::ma::lyt::Layout::FindPane(const char* name)
 {
@@ -121,7 +128,7 @@ void ssys::ma::lyt::Layout::SetGroupVisible(const char* groupName, bool visible)
     nw::lyt::Group::PaneLinkList& paneList = group->GetPaneList();
     for (nw::lyt::Group::PaneLinkList::iterator it = paneList.begin(); it != paneList.end(); ++it) {
         nw::lyt::Pane* pane = nw::lyt::Group::PaneLinkList::GetPointerFromNode(it.GetNode())->m_pTarget;
-        pane->m_Flag = (pane->m_Flag & ~nw::lyt::Pane::FLAG_VISIBLE) | visible;
+        nw::ut::SetBit(&pane->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, visible);
     }
 }
 
@@ -340,6 +347,20 @@ ssys::ma::lyt::Layout::~Layout()
     if (m_Cmdlist != 0) {
         nngxDeleteCmdlists(1, &m_Cmdlist);
     }
+}
+
+// 0x00750C5C
+void ssys::ma::lyt::Layout::ScreenToLayout(const nn::math::VEC2& screen, nn::math::VEC2* pos)
+{
+    nw::ut::Rect rect = m_Layout.GetLayoutRect();
+    f32 centerX = (rect.left + rect.right) * 0.5f;
+    f32 centerY = (rect.top + rect.bottom) * 0.5f;
+    pos->x = screen.x - centerX + rect.left;
+    pos->y = rect.top - (screen.y - centerY);
+    nn::math::VEC3 vec(pos->x, pos->y, 0.0f);
+    nn::math::ARMv6::VEC3TransformAsm(&vec, &m_DrawInfo.m_ViewMtx, &vec);
+    pos->x = vec.x;
+    pos->y = vec.y;
 }
 
 } // namespace lyt

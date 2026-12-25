@@ -94,7 +94,7 @@ bool lyt::TextAreaEx::IsIndicatorVisible()
 // 0x005015F0 slot 0x54
 void lyt::TextAreaEx::SetIndicatorVisible(bool visible)
 {
-    m_pIndicatorPane->m_Flag = (m_pIndicatorPane->m_Flag & ~nw::lyt::Pane::FLAG_VISIBLE) | visible;
+    nw::ut::SetBit(&m_pIndicatorPane->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, visible);
 }
 
 // 0x00501608 slot 0x38

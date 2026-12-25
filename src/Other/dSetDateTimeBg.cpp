@@ -2,11 +2,6 @@
 
 #include "ssys/ma/lyt/dArcResAccReader.h"
 
-namespace {
-// the group of the in and out animations
-const char* const INOUT_GROUP = "G_inout_00";
-} // namespace
-
 // 0x008542C0
 const SetDateTimeBg::Info SetDateTimeBg::s_StateInfos[4] = {
     {"Idle", &SetDateTimeBg::Trans_Idle, &SetDateTimeBg::State_Idle},
@@ -44,7 +39,7 @@ void SetDateTimeBg::Trans_Neutral()
 void SetDateTimeBg::State_In()
 {
     if (m_InAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_InAnim, m_Layout.FindGroup(INOUT_GROUP), false);
+        m_Layout.UnbindAnimation(&m_InAnim, m_Layout.FindGroup("G_inout_00"), false);
         Change(&SetDateTimeBg::State_Neutral);
         return;
     }
@@ -55,7 +50,7 @@ void SetDateTimeBg::State_In()
 // 0x00244D08 (name from the state table)
 void SetDateTimeBg::Trans_In()
 {
-    m_Layout.BindAnimation(&m_InAnim, m_Layout.FindGroup(INOUT_GROUP), false);
+    m_Layout.BindAnimation(&m_InAnim, m_Layout.FindGroup("G_inout_00"), false);
     m_InAnim.SetFrame(0.0f);
     m_LoopAnim.SetFrame(0.0f);
     m_Layout.Animate();
@@ -65,7 +60,7 @@ void SetDateTimeBg::Trans_In()
 void SetDateTimeBg::State_Out()
 {
     if (m_OutAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_OutAnim, m_Layout.FindGroup(INOUT_GROUP), false);
+        m_Layout.UnbindAnimation(&m_OutAnim, m_Layout.FindGroup("G_inout_00"), false);
         // (back to Neutral, in the original too)
         Change(&SetDateTimeBg::State_Neutral);
         return;
@@ -77,7 +72,7 @@ void SetDateTimeBg::State_Out()
 // 0x00244DE8 (name from the state table)
 void SetDateTimeBg::Trans_Out()
 {
-    m_Layout.BindAnimation(&m_OutAnim, m_Layout.FindGroup(INOUT_GROUP), false);
+    m_Layout.BindAnimation(&m_OutAnim, m_Layout.FindGroup("G_inout_00"), false);
     m_OutAnim.SetFrame(0.0f);
     m_Layout.Animate();
 }

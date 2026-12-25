@@ -22,7 +22,7 @@ inline void SetPaneTranslate(nw::lyt::Pane* pane, f32 x, f32 y, f32 z)
     pane->m_Translate.x = x;
     pane->m_Translate.y = y;
     pane->m_Translate.z = z;
-    pane->m_Flag &= ~nw::lyt::Pane::FLAG_MTX_CONDITION_MASK;
+    nw::ut::ClearBits(&pane->m_Flag, nw::lyt::Pane::FLAG_MTX_CONDITION_MASK);
 }
 
 // (inline) a text box gets a renderer as its tag processor and room for its text

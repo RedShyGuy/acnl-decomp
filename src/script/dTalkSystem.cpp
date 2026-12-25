@@ -1079,4 +1079,62 @@ bool TalkSystem::GetTextByNumber(IWord* word, s32 number)
     word->Copy(WordRes(static_cast<const char16*>(text)));
     return true;
 }
+
+// 0x0075E10C
+bool TalkSystem::IsFinished() const
+{
+    return (m_State == STATE_IDLE) & m_pJump->IsEnd();
+}
+
+// 0x0075DFA4
+bool TalkSystem::CanQuit(bool isForced) const
+{
+    if (isForced) {
+        return (m_State == STATE_WRITE || m_State == STATE_PAGE || m_State == STATE_KEEP) && m_Flags == 0;
+    }
+    return m_State == STATE_WRITE || m_State == STATE_PAGE || m_State == STATE_CHOICE || m_State == STATE_KEEP;
+}
+
+// 0x0075DDE4
+bool TalkSystem::IsClosed() const
+{
+    return m_State == STATE_CLOSED;
+}
+
+// 0x0075DEB4
+s32 TalkSystem::GetTextIndexByNumber(s32 number)
+{
+    s32 index = -1;
+    if (m_Message.IsInitialized()) {
+        FormatLabelNumber(&TalkLabel::s_LabelBuffer, number);
+        if (!TalkLabel::s_LabelBuffer.isEmpty()) {
+            const s32 found = m_Message.GetTextIndex(TalkLabel::s_LabelBuffer.getCString());
+            if (found >= 0) {
+                index = found;
+            }
+        }
+    }
+    return index;
+}
+
+// 0x0075DDB4
+bool TalkSystem::IsPageWait() const
+{
+    return m_State == STATE_PAGE;
+}
+
+// 0x0075BD34
+bool TalkLabel::IsEnd() const
+{
+    if ((m_Flags & FLAG_NUMBER) != 0 && m_Number != -1) {
+        return m_Number == 0;
+    }
+    if ((m_Flags & FLAG_LABEL) != 0 && !m_Label.isEmpty()) {
+        return m_Label.isEqual(s_EndLabel);
+    }
+    if ((m_Flags & FLAG_INDEX) != 0 && m_Index != -1) {
+        return false;
+    }
+    return true;
+}
 } // namespace script

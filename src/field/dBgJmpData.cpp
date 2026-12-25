@@ -4,11 +4,6 @@
 #include "Sv/dSvBgName.h"
 #include "sead/seadExpHeap.h"
 
-namespace {
-const char* const OUTDOOR_PATH = "Bg/Data/grd_jmp.bin";
-const char* const INDOOR_PATH = "Bg/Data/idr_jmp.bin";
-} // namespace
-
 // 0x001C2674 (name is ours)
 BgJmpData::~BgJmpData()
 {
@@ -26,7 +21,7 @@ BgJmpData* BgJmpData::GetInstance()
 // 0x001C2410 (name is ours)
 bool BgJmpData::LoadIndoor(sead::Heap* heap)
 {
-    if (m_Indoor.m_pData == NULL && !m_Indoor.Load(sead::SafeStringBase<char>(INDOOR_PATH), heap, 4)) {
+    if (m_Indoor.m_pData == NULL && !m_Indoor.Load(sead::SafeStringBase<char>("Bg/Data/idr_jmp.bin"), heap, 4)) {
         return false;
     }
     return true;
@@ -39,7 +34,7 @@ bool BgJmpData::ReadOutdoor()
     if (heap == NULL) {
         return true;
     }
-    return m_Outdoor.Read(sead::SafeStringBase<char>(OUTDOOR_PATH), heap, 4);
+    return m_Outdoor.Read(sead::SafeStringBase<char>("Bg/Data/grd_jmp.bin"), heap, 4);
 }
 
 // 0x001C24D8 (name is ours)
@@ -48,7 +43,7 @@ bool BgJmpData::ReadIndoor(sead::Heap* heap)
     if (heap == NULL) {
         return true;
     }
-    return m_Indoor.Read(sead::SafeStringBase<char>(INDOOR_PATH), heap, 4);
+    return m_Indoor.Read(sead::SafeStringBase<char>("Bg/Data/idr_jmp.bin"), heap, 4);
 }
 
 // 0x001C2530 (name is ours)
@@ -57,7 +52,7 @@ bool BgJmpData::LoadIndoorBuffered(sead::Heap* heap)
     if (heap == NULL) {
         return true;
     }
-    return m_Indoor.LoadBuffered(sead::SafeStringBase<char>(INDOOR_PATH), heap, 4);
+    return m_Indoor.LoadBuffered(sead::SafeStringBase<char>("Bg/Data/idr_jmp.bin"), heap, 4);
 }
 
 // (falls into LoadSplit::Reset)

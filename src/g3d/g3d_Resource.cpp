@@ -25,8 +25,6 @@ const u32 MESH_NODE_NAME_LENGTH = 64;
 // a color component of 0..255 as a float
 const f32 COLOR_COMPONENT_SCALE = 1.0f / 255.0f;
 
-// the table set whose tables ResolveLookupTable resolves without resolveAll
-const char* const TAKUMI_TABLE_SET = "Lut_Takumi";
 } // namespace
 
 // 0x004F1110 (name is ours)
@@ -39,7 +37,7 @@ void ResolveLookupTable(nw::gfx::res::ResLightingLookupTableData* sampler, bool 
     if (table->target.ToPtr() != NULL) {
         return;
     }
-    if (!resolveAll && std::strcmp(TAKUMI_TABLE_SET, table->path.To<char>()) != 0) {
+    if (!resolveAll && std::strcmp("Lut_Takumi", table->path.To<char>()) != 0) {
         return;
     }
     nonameg3d::Char key(table->tableName.To<char>());

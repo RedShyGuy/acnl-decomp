@@ -15,4 +15,10 @@ libms::FlowNodeBranch::~FlowNodeBranch()
     // empty (in the original too)
 }
 
+// 0x007569BC (name is ours)
+u16 libms::FlowNodeBranch::GetCaseNum() const
+{
+    return m_pNode->value2;
+}
+
 } // namespace libms

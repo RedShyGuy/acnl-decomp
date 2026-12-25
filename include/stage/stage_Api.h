@@ -433,24 +433,11 @@ namespace detail {
 extern const u32 s_Kinds[NAME_MAX];
 } // namespace detail
 
-// libgarden (the functions in the shared area are inline copies; NOIPA: the original calls them every time, GCC would treat
-// them as pure and merge the calls)
-inline Name GetCurrent() // 0x002F7384 | libgarden [tier A]
-{
-    return s_Current;
-}
-inline bool IsKind(u32 kind, Name name) // 0x002F7414 | libgarden [tier A]
-{
-    if (name != NAME_NONE && (kind & ~detail::s_Kinds[name]) == 0) {
-        return true;
-    }
-    return false;
-}
-// the field of the field table
-inline Field* GetField(FieldName name) // 0x002FE95C | libgarden [tier A]
-{
-    return Field::s_pFields[name];
-}
+// libgarden; the field of the field table (the original calls these three everywhere, also from this file: they are
+// not inline; their code lies in the shared area 0x2F7xxx, the file there is unknown)
+Name GetCurrent(); // 0x002F7384 | libgarden [tier A]
+bool IsKind(u32 kind, Name name); // 0x002F7414 | libgarden [tier A]
+Field* GetField(FieldName name); // 0x002FE95C | libgarden [tier A]
 const char* GetName(Name name); // 0x005B4BE4 | libgarden [tier A]
 Name GetNext(); // 0x005B4C08 | libgarden [tier A]
 
@@ -555,38 +542,12 @@ const Info* GetInfo(Name name); // 0x005B57A8
 u32 GetFurnitureCapacity(Name name); // 0x005B74E0
 bool IsOwnHouseRoom(Name name); // 0x005B74F8
 
-// (inline; copies of the original)
-inline Name GetPrevious() // 0x0030426C
-{
-    return s_Previous;
-}
+// (the original calls these three)
+Name GetPrevious(); // 0x0030426C
 // sets the offsets that are not zero
-inline void SetOffset(s8 x, s8 z) // 0x0030048C
-{
-    if (x != 0) {
-        s_OffsetX = x;
-    }
-    if (z != 0) {
-        s_OffsetZ = z;
-    }
-}
+void SetOffset(s8 x, s8 z); // 0x0030048C
 // the position of the NPC house among the NPC houses; -1 for another stage
-inline s32 GetNpcHouseIndex(Name name) // 0x0031336C
-{
-    if (!IsKind(KIND_NPC_HOUSE, name)) {
-        return -1;
-    }
-    s32 count = 0;
-    for (Name i = NAME_VILLAGE; i < NAME_MAX; i = static_cast<Name>(i + 1)) {
-        if (i == name) {
-            return count;
-        }
-        if (IsKind(KIND_NPC_HOUSE, i)) {
-            count++;
-        }
-    }
-    return -1;
-}
+s32 GetNpcHouseIndex(Name name); // 0x0031336C
 // the definition of a stage that is no NAME_CURRENT (out of range: the village)
 inline const Info* GetInfoOf(Name name)
 {

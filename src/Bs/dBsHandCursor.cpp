@@ -19,8 +19,6 @@ const BsHandCursor::StateInfo BsHandCursor::s_StateInfos[6] = {
 namespace {
 const u32 CMD_CACHE_SIZE = 0xC00;
 const u8 LAYER = 163;
-// the group of the animations
-const char* const GROUP_NAME = "A00_cursol";
 // m_HandMode: the cursor follows the circle pad
 const u8 HAND_MODE_STICK = 1;
 // the movement of a frame and the limits of the position
@@ -157,7 +155,7 @@ void BsHandCursor::Release(bool isDisable)
 void BsHandCursor::State_Grip()
 {
     if (m_GripAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_GripAnim, m_Layout.FindGroup(GROUP_NAME), false);
+        m_Layout.UnbindAnimation(&m_GripAnim, m_Layout.FindGroup("A00_cursol"), false);
         m_Layout.Animate();
         Change(&BsHandCursor::State_GripWait);
         return;
@@ -170,7 +168,7 @@ void BsHandCursor::State_Grip()
 void BsHandCursor::Enter_Grip()
 {
     m_IsMovable = false;
-    m_Layout.BindAnimation(&m_GripAnim, m_Layout.FindGroup(GROUP_NAME), false);
+    m_Layout.BindAnimation(&m_GripAnim, m_Layout.FindGroup("A00_cursol"), false);
     m_GripAnim.SetFrame(0.0f);
 }
 
@@ -178,7 +176,7 @@ void BsHandCursor::Enter_Grip()
 void BsHandCursor::State_Click()
 {
     if (m_ClickAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_ClickAnim, m_Layout.FindGroup(GROUP_NAME), false);
+        m_Layout.UnbindAnimation(&m_ClickAnim, m_Layout.FindGroup("A00_cursol"), false);
         m_Layout.Animate();
         m_IsMovable = true;
         Change(&BsHandCursor::State_Select);
@@ -192,7 +190,7 @@ void BsHandCursor::State_Click()
 void BsHandCursor::Enter_Click()
 {
     m_IsMovable = false;
-    m_Layout.BindAnimation(&m_ClickAnim, m_Layout.FindGroup(GROUP_NAME), false);
+    m_Layout.BindAnimation(&m_ClickAnim, m_Layout.FindGroup("A00_cursol"), false);
     m_ClickAnim.SetFrame(0.0f);
     m_Layout.Animate();
 }
@@ -217,7 +215,7 @@ void BsHandCursor::Enter_Select()
 void BsHandCursor::State_Release()
 {
     if (m_ReleaseAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_ReleaseAnim, m_Layout.FindGroup(GROUP_NAME), false);
+        m_Layout.UnbindAnimation(&m_ReleaseAnim, m_Layout.FindGroup("A00_cursol"), false);
         m_Layout.Animate();
         if (m_IsDisableAfterRelease) {
             Hide();
@@ -238,7 +236,7 @@ void BsHandCursor::Enter_Release()
         m_Layout.UnbindAnimation(&m_GripWaitAnim);
     }
     m_IsMovable = false;
-    m_Layout.BindAnimation(&m_ReleaseAnim, m_Layout.FindGroup(GROUP_NAME), false);
+    m_Layout.BindAnimation(&m_ReleaseAnim, m_Layout.FindGroup("A00_cursol"), false);
     m_ReleaseAnim.SetFrame(0.0f);
     m_Layout.Animate();
 }

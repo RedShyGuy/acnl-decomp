@@ -67,7 +67,7 @@ void MapIcon::SetType(u8 type)
     }
     m_Layout.BindAnimation(&m_KindAnim, kindGroup, false);
     m_KindAnim.SetFrame(static_cast<f32>(m_Frame));
-    m_pIconPane->m_Flag = (m_pIconPane->m_Flag & ~nw::lyt::Pane::FLAG_VISIBLE) | nw::lyt::Pane::FLAG_VISIBLE;
+    nw::ut::SetBit(&m_pIconPane->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, true);
     static_cast<ssys::ma::lyt::Base2D&>(m_Layout).Animate();
     if (s_BoundingNames[type] == NULL) {
         m_pBoundingPane = NULL;
@@ -174,13 +174,13 @@ void MapIcon::Setup(ssys::ma::lyt::ArcResAccReader* reader, u8 kind, u8 isUpperS
     std::sprintf(name, "%s_pos.bclan", s_LayoutNames[m_Kind]);
     m_PositionAnim.Initialize(name, reader);
     nw::lyt::Pane* root = m_Layout.GetRootPane();
-    root->m_Flag = (root->m_Flag & ~nw::lyt::Pane::FLAG_INFLUENCED_ALPHA) | nw::lyt::Pane::FLAG_INFLUENCED_ALPHA;
+    nw::ut::SetBit(&root->m_Flag, nw::lyt::Pane::FLAG_BIT_INFLUENCED_ALPHA, true);
     m_pAllPane = root;
     if (root != NULL) {
-        root->m_Flag &= ~nw::lyt::Pane::FLAG_VISIBLE;
+        nw::ut::SetBit(&root->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, false);
     }
     m_pIconPane = m_Layout.FindPane("N_All");
-    m_pIconPane->m_Flag &= ~nw::lyt::Pane::FLAG_VISIBLE;
+    nw::ut::SetBit(&m_pIconPane->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, false);
     m_IsSoundEnabled = 1;
     m_TouchSe = SE_SYS_MAP_ICON_ACTIVE;
     m_DecideSe = SE_SYS_MAP_ICON_SELECTED;

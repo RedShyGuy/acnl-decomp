@@ -172,8 +172,7 @@ void CommonScrollBar::SetArrowNg(bool isNg, s32 index)
 // 0x00298310
 void CommonScrollBar::UpdateAllVisible()
 {
-    m_pAll->m_Flag = (m_pAll->m_Flag & ~nw::lyt::Pane::FLAG_VISIBLE) |
-                     (static_cast<u32>(m_ItemNum) > static_cast<u32>(m_VisibleNum - 1) ? 1 : 0);
+    nw::ut::SetBit(&m_pAll->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, static_cast<u32>(m_ItemNum) > static_cast<u32>(m_VisibleNum - 1));
 }
 
 // 0x00298340 slot 0x0C
@@ -817,7 +816,7 @@ void CommonScrollBar::Process()
     UpdateDrag();
     if (m_ThumbMove != 0.0f) {
         m_pThumb->m_Translate.y += m_ThumbMove;
-        m_pThumb->m_Flag &= ~nw::lyt::Pane::FLAG_MTX_CONDITION_MASK;
+        nw::ut::ClearBits(&m_pThumb->m_Flag, nw::lyt::Pane::FLAG_MTX_CONDITION_MASK);
         m_Layout.Animate();
         UpdateContents();
     }

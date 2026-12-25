@@ -1,6 +1,23 @@
 #include "script/dWordCPtr.h"
 
 namespace script {
+// 0x005FEA2C (name is ours)
+void WordCPtr::Set(const char16* word, u32 size)
+{
+    m_pWord = word;
+    m_Size = size;
+}
+
+// 0x005FEA38
+WordCPtr::WordCPtr(const char16* word, u32 size) : m_pWord(word), m_Size(size)
+{
+}
+
+// 0x005FEA50
+WordCPtr::WordCPtr() : m_pWord(NULL), m_Size(0)
+{
+}
+
 // 0x005FEA70 slot 0x00
 // 0x005FEA6C (deleting dtor)
 WordCPtr::~WordCPtr()

@@ -42,16 +42,7 @@ public:
         return length;
     }
     // whether the text is empty (no text, no size or the end at the start; name is ours)
-    bool IsEmpty() const // 0x0075C908
-    {
-        const char16* text = GetWord();
-        u32 size = GetSize();
-        bool isEmpty = true;
-        if (text != NULL && size != 0 && *text != 0) {
-            isEmpty = false;
-        }
-        return isEmpty;
-    }
+    bool IsEmpty() const; // 0x0075C908
     // whether the text has tags (name is ours)
     bool HasTag() const; // 0x0075C82C
     // the text is cleared through the slot Clear (name is ours; called by ClearNpcHomeHistory 0x308394)

@@ -567,7 +567,7 @@ void BsMenuMyDesign::Trans_Main()
     m_ClearsTabFlag = true;
     m_HoverSlot = -1;
     m_Choice.m_Window.m_IsCursorRestored = true;
-    if (m_Control.m_pFunc != &ButtonActionControl::FUN_002f7300) {
+    if (m_Control.m_pFunc != &ButtonActionControl::State_Custom) {
         if (m_Control.IsSelectOkDone() && m_Control.m_pDropTarget != NULL) {
             m_Control.EndDrag(true, SE_SYS_ITEM_ICON_SET);
         } else {

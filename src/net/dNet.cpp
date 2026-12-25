@@ -365,4 +365,31 @@ net::Net::~Net()
 {
     Finalize();
 }
+
+// 0x00747C44 | libgarden
+bool net::Net::IsError() const
+{
+    if (m_pFramework == NULL) {
+        return false;
+    }
+    return m_pFramework->IsError();
+}
+
+// 0x00747BDC
+s64 net::Net::GetSessionTime() const
+{
+    if (m_pFramework == NULL) {
+        return 0;
+    }
+    return m_pFramework->GetSessionTime();
+}
+
+// 0x00747BB4
+u8 net::Net::GetErrorLevel() const
+{
+    if (m_pFramework == NULL) {
+        return 0;
+    }
+    return m_pFramework->GetErrorLevel();
+}
 } // namespace net

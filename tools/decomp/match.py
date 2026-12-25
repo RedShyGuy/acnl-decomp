@@ -39,6 +39,8 @@ NOPS = (0xE320F000, 0xE1A00000)
 BX_LR = 0xE12FFF1E
 R_ABS32, R_THM_CALL, R_CALL, R_JUMP24, R_REL32 = 2, 10, 28, 29, 3
 SHN_ABS = 0xFFF1
+# symbols armlink defines: __dso_handle is the start of the image (the static initializers pass it to __aeabi_atexit)
+LINKER_SYMBOLS = {'__dso_handle': 0x00100000}
 
 
 class Function:
@@ -338,6 +340,8 @@ class Matcher:
                 if base is not None:
                     return base + symbol.value
             return address
+        if symbol.name in LINKER_SYMBOLS:
+            return LINKER_SYMBOLS[symbol.name]
         if symbol.name:
             address = self.names.variable(symbol.name)
             if address is None and symbol.type != elf32.STT_OBJECT:

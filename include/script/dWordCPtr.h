@@ -10,14 +10,10 @@ namespace script {
 class WordCPtr : public ::script::IWord
 {
 public:
-    WordCPtr() : m_pWord(NULL), m_Size(0) {} // 0x005FEA50
-    WordCPtr(const char16* word, u32 size) : m_pWord(word), m_Size(size) {} // 0x005FEA38
-    // (inline, name is ours) the word points to other characters
-    void Set(const char16* word, u32 size) // 0x005FEA2C
-    {
-        m_pWord = word;
-        m_Size = size;
-    }
+    WordCPtr(); // 0x005FEA50
+    WordCPtr(const char16* word, u32 size); // 0x005FEA38
+    // the word points to other characters (name is ours)
+    void Set(const char16* word, u32 size); // 0x005FEA2C
     virtual ~WordCPtr(); // 0x005FEA70 slot 0x00
     // 0x005FEA6C slot 0x04 (deleting dtor)
     virtual char16* GetWord(); // 0x005EB12C slot 0x08

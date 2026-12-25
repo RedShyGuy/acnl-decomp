@@ -91,6 +91,18 @@ ssys::ma::lyt::Animation::~Animation()
     Finalize();
 }
 
+// 0x00750DEC | libgarden [tier A]
+bool ssys::ma::lyt::Animation::IsDone() const
+{
+    if (m_Loop == LOOP_FLAG_ONCE) {
+        return m_Frame >= m_FrameCount - 1.0f;
+    }
+    if (m_Loop == (LOOP_FLAG_ONCE | LOOP_FLAG_REVERSE)) {
+        return !(m_Frame > 0.0f);
+    }
+    return false;
+}
+
 } // namespace lyt
 } // namespace ma
 } // namespace ssys

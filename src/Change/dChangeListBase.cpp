@@ -363,9 +363,3 @@ ChangeListBase::~ChangeListBase()
     // (only the members are destroyed)
 }
 
-// 0x00719520 slot 0x14
-bool ChangeListBase::IsIdle() const
-{
-    return state::Mode<ChangeListBase>::GetState() == &ChangeListBase::State_Main &&
-           state::Mode<ChangeRentalBase>::GetState() == &ChangeRentalBase::State_Idle;
-}

@@ -10,8 +10,6 @@
 #include "Sv/dSvSave.h"
 
 namespace {
-// the layouts of the list
-const char* const LAYOUT_NAME = "cng_base";
 // the heap and the textures of the icons (32x32, RGBA4)
 const u32 ICON_HEAP_SIZE = 0x3000;
 const s32 ICON_TEXTURE_SIZE = 32;
@@ -138,7 +136,7 @@ void ChangeStockMyDesign::SetDesign(s32 index, const SvMyDesign* design)
 // 0x002F93C0 (name after the RTTI)
 ChangeStockMyDesign::ChangeStockMyDesign() : m_FirstIconIndex(0), m_IsSetUp(false)
 {
-    m_pLayoutName = LAYOUT_NAME;
+    m_pLayoutName = "cng_base";
     m_pSubLayoutName = "cng_dsgn";
     m_ppGroupNames = s_HolderGroups3;
     m_pPaneName = "N_desgn_pos_00";

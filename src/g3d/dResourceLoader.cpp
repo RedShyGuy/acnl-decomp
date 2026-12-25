@@ -10,8 +10,6 @@
 
 namespace g3d {
 namespace {
-// the shader whose materials get the shader program of their texture coordinators
-const char* const DEFAULT_SHADER_NAME = "DefaultShader";
 // the bit of RESULT_SHADER_NOT_FOUND in the setup result
 const u32 SHADER_NOT_FOUND_BIT = nw::gfx::res::RESULT_SHADER_NOT_FOUND & ~nw::gfx::RESULT_FAILURE_MASK;
 } // namespace
@@ -53,7 +51,7 @@ void g3d::ResourceLoader::InitializeCgfx(nw::os::IAllocator* allocator, Resource
             const nw::gfx::res::ResReferenceShaderData* shader = static_cast<const nw::gfx::res::ResReferenceShaderData*>(
                 nw::gfx::res::DynamicCastData<nw::gfx::res::ResShaderData>(material->shader.ToPtr(),
                                                                             nw::gfx::res::ResShader::TYPE_REFERENCE));
-            if (shader == NULL || std::strcmp(shader->path.To<char>(), DEFAULT_SHADER_NAME) != 0) {
+            if (shader == NULL || std::strcmp(shader->path.To<char>(), "DefaultShader") != 0) {
                 continue;
             }
             // (image 0x0090CD4C)

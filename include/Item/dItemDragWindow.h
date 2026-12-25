@@ -125,28 +125,21 @@ public:
         }
         return &m_Icons[slot];
     }
-    // (inline, copies in the shared area) the item of the pocket slot; whether slot is a pocket slot (the parts of the
-    // window have the indices 16..18); whether the window waits; whether it comes in or goes out
-    const SvFgName* GetItem(u32 slot) // 0x007250B8
-    {
-        return SvGetCurrentPlayer()->inventory.GetItem(slot);
-    }
+    // the item of the pocket slot (the original calls it)
+    const SvFgName* GetItem(u32 slot); // 0x007250B8
     // (a nop at the end falls into SvPlayerInventory::GetAppearance)
-    SvPlayerInventory::ItemAppearance GetAppearance(u32 slot) // 0x00725210
-    {
-        return SvGetCurrentPlayer()->inventory.GetAppearance(slot);
-    }
+    SvPlayerInventory::ItemAppearance GetAppearance(u32 slot); // 0x00725210
     // the first empty pocket slot (-1: none; a nop at the end falls into SvPlayerInventory::FindEmptySlot)
     s32 FindEmptySlot() // 0x00724E50
     {
         return SvGetCurrentPlayer()->inventory.FindEmptySlot();
     }
-    bool IsPocketSlot(u32 slot) const { return slot <= 15; } // 0x0071975C
-    bool IsWaiting() const { return GetState() == &ItemDragWindow::State_Wait; } // 0x0071976C
-    bool IsMoving() const // 0x007197BC
-    {
-        return (GetState() == &ItemDragWindow::State_ItemWinOut) | (GetState() == &ItemDragWindow::State_ItemWinIn);
-    }
+    // whether slot is a pocket slot (the parts of the window have the indices 16..18); whether the window waits;
+    // whether it comes in or goes out (functions of dItemDragWindow.cpp: every menu calls them, and they read its
+    // constants)
+    bool IsPocketSlot(u32 slot) const; // 0x0071975C
+    bool IsWaiting() const; // 0x0071976C
+    bool IsMoving() const; // 0x007197BC
 
 private:
     // the player figure, the wallet and the stage button (the window with the figure)

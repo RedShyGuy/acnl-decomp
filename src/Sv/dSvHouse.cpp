@@ -477,3 +477,15 @@ bool SvRoom::IsUpgrading() const
 {
     return flags.isRoomUpgrading != 0;
 }
+
+// 0x007210A8
+const SvFgName* SvRoom::GetFlooring() const
+{
+    return &flooring;
+}
+
+// 0x00720FD4
+const SvFgName* SvRoom::GetWallpaper() const
+{
+    return &wallpaper;
+}

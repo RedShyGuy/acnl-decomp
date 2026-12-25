@@ -107,6 +107,6 @@ void RollText::SetY(f32 y)
 {
     nw::lyt::Pane* root = m_Layout.GetRootPane();
     root->m_Translate.y = y;
-    root->m_Flag &= ~nw::lyt::Pane::FLAG_MTX_CONDITION_MASK;
+    nw::ut::ClearBits(&root->m_Flag, nw::lyt::Pane::FLAG_MTX_CONDITION_MASK);
     m_Layout.Animate();
 }

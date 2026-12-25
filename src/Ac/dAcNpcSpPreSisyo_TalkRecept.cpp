@@ -9,9 +9,6 @@
 #include "Sv/dSvGardenPlus.h"
 
 namespace {
-// the flows: in the town / on Main Street
-const char* const FILE_VISIT = "NPC_Shisho_Visit";
-const char* const FILE_DOWNTOWN = "NPC_Shisho_Downtown";
 // the parameter of the branches 96 and 97
 const u32 BRANCH_PARAM = 0;
 // the branch 97: the signatures of the petition
@@ -37,11 +34,11 @@ void AcNpcSpPreSisyo::TalkRecept::vf_0x104()
     UpdateName();
     switch (stage::GetCurrent()) {
     case stage::NAME_DOWNTOWN:
-        SetStart(FILE_DOWNTOWN, FILE_DOWNTOWN);
+        SetStart("NPC_Shisho_Downtown", "NPC_Shisho_Downtown");
         break;
     case stage::NAME_VILLAGE:
     default:
-        SetStart(FILE_VISIT, FILE_VISIT);
+        SetStart("NPC_Shisho_Visit", "NPC_Shisho_Visit");
         break;
     }
 }

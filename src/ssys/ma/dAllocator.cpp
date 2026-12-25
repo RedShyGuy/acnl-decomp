@@ -26,5 +26,12 @@ ssys::ma::Allocator::~Allocator()
     // empty (in the original too)
 }
 
+// 0x0012D3B8 (name after libgarden)
+bool ssys::ma::Allocator::SetHeap(sead::Heap* heap)
+{
+    m_pHeap = heap;
+    return true;
+}
+
 } // namespace ma
 } // namespace ssys

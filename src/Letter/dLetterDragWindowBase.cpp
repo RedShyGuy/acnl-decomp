@@ -230,3 +230,15 @@ void LetterDragWindowBase::Draw()
     m_Layout.Animate();
     m_Control.DrawDraggedIcons();
 }
+
+// 0x00724C3C
+bool LetterDragWindowBase::IsLetterSlot(u32 slot) const
+{
+    return m_FirstSlot <= slot && slot < m_FirstSlot + LETTER_NUM;
+}
+
+// 0x002E3B18
+void LetterDragWindowBase::UpdateLetterIcon(u32 slot)
+{
+    m_Nodes[slot - m_FirstSlot].Update();
+}

@@ -29,17 +29,6 @@
 #include "time/time_Api.h"
 
 namespace {
-// the flows of Lyle
-const char* const FILE_VIP = "NPC_Honma_Vip";
-const char* const FILE_EXHIBITION = "NPC_Honma_Exhibition";
-const char* const FILE_COMMENTARY = "NPC_Honma_Commentary";
-const char* const FILE_THEME = "NPC_Honma_Theme";
-const char* const FILE_3P = "NPC_Honma_3P";
-// the string lists of the words
-const char* const STR_SELECT_SPNPC = "STR_Select_SPnpc";
-const char* const STR_COLOR = "STR_Color";
-const char* const STR_ITEM_SERIES = "STR_Item_series";
-const char* const STR_SPNPC_HONMA_HRA = "STR_SPNpc_honma_HRA";
 
 // the message of a theme: the chosen theme (m_Theme) + 13. The flows NPC_Honma_Vip and NPC_Honma_Exhibition both use it,
 // but only NPC_Honma_Exhibition has the explanations of the themes at 14..21 (NPC_Honma_Vip has other texts there).
@@ -308,12 +297,12 @@ void AcNpcSpHonma::TalkRecept::vf_0x104()
     UpdateName();
     SvPlayer* player = SvGetCurrentPlayer();
     if (stage::GetCurrent() == stage::NAME_REAL_ESTATE_AGENCY) {
-        SetStart(FILE_EXHIBITION, FILE_EXHIBITION);
+        SetStart("NPC_Honma_Exhibition", "NPC_Honma_Exhibition");
     } else {
         if (player != NULL) {
             player->playerFlags.unk_0xE_5 = 1;
         }
-        SetStart(FILE_VIP, FILE_VIP);
+        SetStart("NPC_Honma_Vip", "NPC_Honma_Vip");
     }
     m_Page = 0;
     m_IsFirstPage = true;
@@ -334,16 +323,16 @@ s32 AcNpcSpHonma::TalkRecept::vf_0x140(u16 param0, u16 param1)
     if (name == NULL) {
         return RESULT_NONE;
     }
-    if (name->compare(sead::SafeStringBase<char>(FILE_VIP)) == 0) {
+    if (name->compare(sead::SafeStringBase<char>("NPC_Honma_Vip")) == 0) {
         return EventVip(param0, param1);
     }
-    if (name->compare(sead::SafeStringBase<char>(FILE_EXHIBITION)) == 0) {
+    if (name->compare(sead::SafeStringBase<char>("NPC_Honma_Exhibition")) == 0) {
         return EventExhibition(param0, param1);
     }
-    if (name->compare(sead::SafeStringBase<char>(FILE_COMMENTARY)) == 0) {
+    if (name->compare(sead::SafeStringBase<char>("NPC_Honma_Commentary")) == 0) {
         return EventCommentary(param0, param1);
     }
-    if (name->compare(sead::SafeStringBase<char>(FILE_THEME)) == 0) {
+    if (name->compare(sead::SafeStringBase<char>("NPC_Honma_Theme")) == 0) {
         return EventTheme(param0, param1);
     }
     return RESULT_NONE;
@@ -376,7 +365,7 @@ s32 AcNpcSpHonma::TalkRecept::SetupThemeChoice()
                 }
                 const s32 number = i + m_Page * THEME_CHOICE_THEMES + skip + STR_SELECT_SPNPC_QUIT_CHALLENGE;
                 script::ChoiceItemData data;
-                data.SetLabel(STR_SELECT_SPNPC, number, 0, 0, i + m_Page * THEME_CHOICE_THEMES + skip, 0);
+                data.SetLabel("STR_Select_SPnpc", number, 0, 0, i + m_Page * THEME_CHOICE_THEMES + skip, 0);
                 if (static_cast<u32>(number - STR_SELECT_SPNPC_THEME_HARMONIOUS) <=
                     STR_SELECT_SPNPC_THEME_QUIRKY - STR_SELECT_SPNPC_THEME_HARMONIOUS) {
                     data.SetPunctuation(2);
@@ -394,12 +383,12 @@ s32 AcNpcSpHonma::TalkRecept::SetupThemeChoice()
             }
             {
                 script::ChoiceItemData data;
-                data.SetLabel(STR_SELECT_SPNPC, STR_SELECT_SPNPC_CHOOSE_ANOTHER, 0, 0, THEME_CHOICE_ANOTHER, 0);
+                data.SetLabel("STR_Select_SPnpc", STR_SELECT_SPNPC_CHOOSE_ANOTHER, 0, 0, THEME_CHOICE_ANOTHER, 0);
                 talk->SetChoiceItem(THEME_CHOICE_THEMES, &data);
             }
             {
                 script::ChoiceItemData data;
-                data.SetLabel(STR_SELECT_SPNPC, STR_SELECT_SPNPC_NEVER_MIND, 0, 0, 0, 0);
+                data.SetLabel("STR_Select_SPnpc", STR_SELECT_SPNPC_NEVER_MIND, 0, 0, 0, 0);
                 talk->SetChoiceItem(THEME_CHOICE_CANCEL, &data);
             }
         }
@@ -424,7 +413,7 @@ s32 AcNpcSpHonma::TalkRecept::vf_0x144(u32* index, u32 param)
     if (name == NULL) {
         return RESULT_NONE;
     }
-    if (name->compare(sead::SafeStringBase<char>(FILE_VIP)) == 0) {
+    if (name->compare(sead::SafeStringBase<char>("NPC_Honma_Vip")) == 0) {
         if (param == 0 || param != BRANCH_FIRST_TIME) {
             return RESULT_NONE;
         }
@@ -436,13 +425,13 @@ s32 AcNpcSpHonma::TalkRecept::vf_0x144(u32* index, u32 param)
         }
         return RESULT_DONE;
     }
-    if (name->compare(sead::SafeStringBase<char>(FILE_EXHIBITION)) == 0) {
+    if (name->compare(sead::SafeStringBase<char>("NPC_Honma_Exhibition")) == 0) {
         return BranchExhibition(index, param);
     }
-    if (name->compare(sead::SafeStringBase<char>(FILE_COMMENTARY)) == 0) {
+    if (name->compare(sead::SafeStringBase<char>("NPC_Honma_Commentary")) == 0) {
         return BranchCommentary(index, param);
     }
-    if (name->compare(sead::SafeStringBase<char>(FILE_THEME)) == 0 && param == BRANCH_FIRST_TIME) {
+    if (name->compare(sead::SafeStringBase<char>("NPC_Honma_Theme")) == 0 && param == BRANCH_FIRST_TIME) {
         *index = m_Theme != 0 ? 0 : 1;
         return RESULT_DONE;
     }
@@ -453,7 +442,7 @@ s32 AcNpcSpHonma::TalkRecept::vf_0x144(u32* index, u32 param)
 s32 AcNpcSpHonma::TalkRecept::vf_0x14C(u32* index, u32 param)
 {
     const sead::FixedSafeString<32>* name = GetFlowName();
-    if (name != NULL && name->compare(sead::SafeStringBase<char>(FILE_COMMENTARY)) == 0) {
+    if (name != NULL && name->compare(sead::SafeStringBase<char>("NPC_Honma_Commentary")) == 0) {
         return BranchCommentary98(index, param);
     }
     return RESULT_NONE;
@@ -463,7 +452,7 @@ s32 AcNpcSpHonma::TalkRecept::vf_0x14C(u32* index, u32 param)
 s32 AcNpcSpHonma::TalkRecept::vf_0x15C(u32* index, u32 param)
 {
     const sead::FixedSafeString<32>* name = GetFlowName();
-    if (name == NULL || name->compare(sead::SafeStringBase<char>(FILE_COMMENTARY)) != 0 ||
+    if (name == NULL || name->compare(sead::SafeStringBase<char>("NPC_Honma_Commentary")) != 0 ||
         param != BRANCH_COMMENTARY_102_POINTS) {
         return RESULT_NONE;
     }
@@ -539,7 +528,7 @@ s32 AcNpcSpHonma::TalkRecept::EventVip(u16 param0, u16 /* param1 */)
             const s32 theme = ITalkRecept::m_pOwner->m_pChoice->CallGetChosenItem()->m_Data;
             m_Theme = theme;
             m_ThemeMessage = theme + THEME_MESSAGE_OFFSET;
-            sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_VIP)));
+            sead::FixedSafeString<32> file((sead::SafeStringBase<char>("NPC_Honma_Vip")));
             if (GetFlowSeq(this) != NULL) {
                 GetFlowSeq(this)->StartMessage(file, m_ThemeMessage);
             }
@@ -549,7 +538,7 @@ s32 AcNpcSpHonma::TalkRecept::EventVip(u16 param0, u16 /* param1 */)
             break;
         }
         case 1: {
-            sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_VIP)));
+            sead::FixedSafeString<32> file((sead::SafeStringBase<char>("NPC_Honma_Vip")));
             if (GetFlowSeq(this) != NULL) {
                 result = GetFlowSeq(this)->StartMessage(file, m_ThemeMessage);
                 if (result == RESULT_DONE) {
@@ -601,7 +590,7 @@ s32 AcNpcSpHonma::TalkRecept::EventTheme(u16 param0, u16 /* param1 */)
             const s32 theme = ITalkRecept::m_pOwner->m_pChoice->CallGetChosenItem()->m_Data;
             m_Theme = theme;
             m_ThemeMessage = theme + THEME_MESSAGE_OFFSET;
-            sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_EXHIBITION)));
+            sead::FixedSafeString<32> file((sead::SafeStringBase<char>("NPC_Honma_Exhibition")));
             if (GetFlowSeq(this) != NULL) {
                 GetFlowSeq(this)->StartMessage(file, m_ThemeMessage);
             }
@@ -611,7 +600,7 @@ s32 AcNpcSpHonma::TalkRecept::EventTheme(u16 param0, u16 /* param1 */)
             break;
         }
         case 1: {
-            sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_EXHIBITION)));
+            sead::FixedSafeString<32> file((sead::SafeStringBase<char>("NPC_Honma_Exhibition")));
             if (GetFlowSeq(this) != NULL) {
                 result = GetFlowSeq(this)->StartMessage(file, m_ThemeMessage);
                 if (result == RESULT_DONE) {
@@ -626,7 +615,7 @@ s32 AcNpcSpHonma::TalkRecept::EventTheme(u16 param0, u16 /* param1 */)
             script::TalkSystem* talk = ITalkRecept::m_pOwner;
             if (talk != NULL && talk->IsChoiceEnded()) {
                 // the name of the chosen theme (m_Theme 0 is "quit the challenge")
-                SetPhraseWord(STR_SELECT_SPNPC, m_Theme + STR_SELECT_SPNPC_QUIT_CHALLENGE, WORD_THEME);
+                SetPhraseWord("STR_Select_SPnpc", m_Theme + STR_SELECT_SPNPC_QUIT_CHALLENGE, WORD_THEME);
                 result = RESULT_DONE;
             }
             break;
@@ -660,7 +649,7 @@ s32 AcNpcSpHonma::TalkRecept::EventTheme(u16 param0, u16 /* param1 */)
 inline s32 AcNpcSpHonma::TalkRecept::CommentItem(u16 item, u8 kind, u8 value)
 {
     script::FlowSeq* seq = GetFlowSeq(this);
-    sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_COMMENTARY)));
+    sead::FixedSafeString<32> file((sead::SafeStringBase<char>("NPC_Honma_Commentary")));
     if (seq == NULL) {
         return RESULT_WAIT;
     }
@@ -670,7 +659,7 @@ inline s32 AcNpcSpHonma::TalkRecept::CommentItem(u16 item, u8 kind, u8 value)
         case hha::COMMENT_KIND_THEME: {
             SvFgName name(static_cast<SvFgName::ID>(item));
             SetItemWord(&name, WORD_ITEM);
-            SetPhraseWord(STR_SELECT_SPNPC, value + STR_SELECT_SPNPC_THEME_HARMONIOUS, WORD_THEME);
+            SetPhraseWord("STR_Select_SPnpc", value + STR_SELECT_SPNPC_THEME_HARMONIOUS, WORD_THEME);
             break;
         }
         case hha::COMMENT_KIND_FULL_SET: {
@@ -683,7 +672,7 @@ inline s32 AcNpcSpHonma::TalkRecept::CommentItem(u16 item, u8 kind, u8 value)
             m_Message = NPC_HONMA_COMMENTARY_COLOR;
             SvFgName name(static_cast<SvFgName::ID>(item));
             SetItemWord(&name, WORD_ITEM);
-            SetPhraseWord(STR_COLOR, value - 1, WORD_COLOR);
+            SetPhraseWord("STR_Color", value - 1, WORD_COLOR);
             break;
         }
         case hha::COMMENT_KIND_LUCKY: {
@@ -702,21 +691,21 @@ inline s32 AcNpcSpHonma::TalkRecept::CommentItem(u16 item, u8 kind, u8 value)
             m_Message = NPC_HONMA_COMMENTARY_SERIES_3;
             SvFgName name(static_cast<SvFgName::ID>(item));
             SetItemWord(&name, WORD_ITEM);
-            SetPhraseWord(STR_ITEM_SERIES, Func769B68(&name), WORD_SERIES);
+            SetPhraseWord("STR_Item_series", Func769B68(&name), WORD_SERIES);
             break;
         }
         case hha::COMMENT_KIND_SERIES_2: {
             m_Message = NPC_HONMA_COMMENTARY_SERIES_2;
             SvFgName name(static_cast<SvFgName::ID>(item));
             SetItemWord(&name, WORD_ITEM);
-            SetPhraseWord(STR_ITEM_SERIES, Func769B68(&name), WORD_SERIES);
+            SetPhraseWord("STR_Item_series", Func769B68(&name), WORD_SERIES);
             break;
         }
         case hha::COMMENT_KIND_SERIES_1: {
             m_Message = NPC_HONMA_COMMENTARY_SERIES_1;
             SvFgName name(static_cast<SvFgName::ID>(item));
             SetItemWord(&name, WORD_ITEM);
-            SetPhraseWord(STR_ITEM_SERIES, Func769B68(&name), WORD_SERIES);
+            SetPhraseWord("STR_Item_series", Func769B68(&name), WORD_SERIES);
             break;
         }
         case hha::COMMENT_KIND_COLLECTION: {
@@ -749,7 +738,7 @@ inline s32 AcNpcSpHonma::TalkRecept::CommentItem(u16 item, u8 kind, u8 value)
 inline s32 AcNpcSpHonma::TalkRecept::CommentPoints(u16 item, u8 kind)
 {
     script::FlowSeq* seq = GetFlowSeq(this);
-    sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_COMMENTARY)));
+    sead::FixedSafeString<32> file((sead::SafeStringBase<char>("NPC_Honma_Commentary")));
     if (seq == NULL) {
         return RESULT_NONE;
     }
@@ -815,7 +804,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
         return CommentPoints(hha->hhaItem4, hha->houseUnk8);
     case EVENT_COMMENTARY_BONUS: {
         script::FlowSeq* seq = GetFlowSeq(this);
-        sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_COMMENTARY)));
+        sead::FixedSafeString<32> file((sead::SafeStringBase<char>("NPC_Honma_Commentary")));
         if (seq == NULL) {
             return RESULT_NONE;
         }
@@ -905,7 +894,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
                         m_Message = NPC_HONMA_COMMENTARY_DEDUCTION_FLOOR;
                     } else {
                         m_Message = NPC_HONMA_COMMENTARY_DEDUCTION_FLOOR_ROOM;
-                        SetPhraseWord(STR_SPNPC_HONMA_HRA, GetRoomWord(hha->houseUnk10), WORD_ROOM);
+                        SetPhraseWord("STR_SPNpc_honma_HRA", GetRoomWord(hha->houseUnk10), WORD_ROOM);
                     }
                 }
                 break;
@@ -917,7 +906,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
                         m_Message = NPC_HONMA_COMMENTARY_DEDUCTION_WALL;
                     } else {
                         m_Message = NPC_HONMA_COMMENTARY_DEDUCTION_WALL_ROOM;
-                        SetPhraseWord(STR_SPNPC_HONMA_HRA, GetRoomWord(hha->houseUnk10), WORD_ROOM);
+                        SetPhraseWord("STR_SPNpc_honma_HRA", GetRoomWord(hha->houseUnk10), WORD_ROOM);
                     }
                 }
                 break;
@@ -946,7 +935,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
     }
     case EVENT_COMMENTARY_NECESSITIES: {
         script::FlowSeq* seq = GetFlowSeq(this);
-        sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_COMMENTARY)));
+        sead::FixedSafeString<32> file((sead::SafeStringBase<char>("NPC_Honma_Commentary")));
         if (seq == NULL) {
             return RESULT_NONE;
         }
@@ -1007,7 +996,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
                             m_Message = NPC_HONMA_COMMENTARY_DEDUCTION_FLOOR;
                         } else {
                             m_Message = NPC_HONMA_COMMENTARY_DEDUCTION_FLOOR_ROOM;
-                            SetPhraseWord(STR_SPNPC_HONMA_HRA, GetRoomWord(hha->houseUnk10), WORD_ROOM);
+                            SetPhraseWord("STR_SPNpc_honma_HRA", GetRoomWord(hha->houseUnk10), WORD_ROOM);
                         }
                     }
                 } else {
@@ -1017,7 +1006,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
                             m_Message = NPC_HONMA_COMMENTARY_DEDUCTION_WALL;
                         } else {
                             m_Message = NPC_HONMA_COMMENTARY_DEDUCTION_WALL_ROOM;
-                            SetPhraseWord(STR_SPNPC_HONMA_HRA, GetRoomWord(hha->houseUnk10), WORD_ROOM);
+                            SetPhraseWord("STR_SPNpc_honma_HRA", GetRoomWord(hha->houseUnk10), WORD_ROOM);
                         }
                     }
                 }
@@ -1042,7 +1031,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
     }
     case EVENT_COMMENTARY_ADVICE: {
         script::FlowSeq* seq = GetFlowSeq(this);
-        sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_COMMENTARY)));
+        sead::FixedSafeString<32> file((sead::SafeStringBase<char>("NPC_Honma_Commentary")));
         if (seq == NULL) {
             return RESULT_NONE;
         }
@@ -1084,7 +1073,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
     }
     case EVENT_COMMENTARY_THEME_BONUS: {
         script::FlowSeq* seq = GetFlowSeq(this);
-        sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_COMMENTARY)));
+        sead::FixedSafeString<32> file((sead::SafeStringBase<char>("NPC_Honma_Commentary")));
         if (seq == NULL) {
             return RESULT_NONE;
         }
@@ -1173,7 +1162,7 @@ s32 AcNpcSpHonma::TalkRecept::EventExhibition(u16 param0, u16 /* param1 */)
             const s32 theme = ITalkRecept::m_pOwner->m_pChoice->CallGetChosenItem()->m_Data;
             m_Theme = theme;
             m_ThemeMessage = theme + THEME_MESSAGE_OFFSET;
-            sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_EXHIBITION)));
+            sead::FixedSafeString<32> file((sead::SafeStringBase<char>("NPC_Honma_Exhibition")));
             if (GetFlowSeq(this) != NULL) {
                 GetFlowSeq(this)->StartMessage(file, m_ThemeMessage);
             }
@@ -1183,7 +1172,7 @@ s32 AcNpcSpHonma::TalkRecept::EventExhibition(u16 param0, u16 /* param1 */)
             break;
         }
         case 1: {
-            sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_EXHIBITION)));
+            sead::FixedSafeString<32> file((sead::SafeStringBase<char>("NPC_Honma_Exhibition")));
             if (GetFlowSeq(this) != NULL) {
                 result = GetFlowSeq(this)->StartMessage(file, m_ThemeMessage);
                 if (result == RESULT_DONE) {
@@ -1197,7 +1186,7 @@ s32 AcNpcSpHonma::TalkRecept::EventExhibition(u16 param0, u16 /* param1 */)
             result = RESULT_WAIT;
             script::TalkSystem* talk = ITalkRecept::m_pOwner;
             if (talk != NULL && talk->IsChoiceEnded()) {
-                SetPhraseWord(STR_SELECT_SPNPC, m_Theme + STR_SELECT_SPNPC_QUIT_CHALLENGE, WORD_THEME);
+                SetPhraseWord("STR_Select_SPnpc", m_Theme + STR_SELECT_SPNPC_QUIT_CHALLENGE, WORD_THEME);
                 result = RESULT_DONE;
             }
             break;
@@ -1222,7 +1211,7 @@ s32 AcNpcSpHonma::TalkRecept::EventExhibition(u16 param0, u16 /* param1 */)
         if (player->lyleFlag.hasAskedWhatsNew) {
             story += STORY_NUM;
         }
-        sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_3P)));
+        sead::FixedSafeString<32> file((sead::SafeStringBase<char>("NPC_Honma_3P")));
         const s32 result = GetFlowSeq(this)->StartMessage(file, s_StoryMessages[story]);
         if (result == RESULT_DONE) {
             player->lyleFlag.hasAskedWhatsNew = 1;
@@ -1275,7 +1264,7 @@ s32 AcNpcSpHonma::TalkRecept::EventExhibition(u16 param0, u16 /* param1 */)
     }
     case EVENT_EXHIBITION_GOLD_MESSAGE: {
         script::FlowSeq* seq = GetFlowSeq(this);
-        sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_EXHIBITION)));
+        sead::FixedSafeString<32> file((sead::SafeStringBase<char>("NPC_Honma_Exhibition")));
         if (seq == NULL) {
             return RESULT_WAIT;
         }
@@ -1332,7 +1321,7 @@ s32 AcNpcSpHonma::TalkRecept::EventExhibition(u16 param0, u16 /* param1 */)
     }
     case EVENT_EXHIBITION_POINTS: {
         script::FlowSeq* seq = GetFlowSeq(this);
-        sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_EXHIBITION)));
+        sead::FixedSafeString<32> file((sead::SafeStringBase<char>("NPC_Honma_Exhibition")));
         if (seq == NULL) {
             return RESULT_WAIT;
         }
@@ -1406,7 +1395,7 @@ s32 AcNpcSpHonma::TalkRecept::BranchCommentary(u32* index, u32 param)
             script::StrMgr* mgr = script::StrMgr::s_pInstance;
             if (mgr != NULL) {
                 script::WordRes word;
-                mgr->Find(&word, STR_SPNPC_HONMA_HRA, room);
+                mgr->Find(&word, "STR_SPNpc_honma_HRA", room);
                 SetTag5_32(word, WORD_ROOM);
             }
         }
@@ -1425,7 +1414,7 @@ s32 AcNpcSpHonma::TalkRecept::BranchCommentary(u32* index, u32 param)
             script::StrMgr* mgr = script::StrMgr::s_pInstance;
             if (mgr != NULL) {
                 script::WordRes word;
-                mgr->Find(&word, STR_SPNPC_HONMA_HRA, room);
+                mgr->Find(&word, "STR_SPNpc_honma_HRA", room);
                 SetTag5_32(word, WORD_ROOM);
             }
         }
@@ -1445,7 +1434,7 @@ s32 AcNpcSpHonma::TalkRecept::BranchCommentary(u32* index, u32 param)
         script::StrMgr* mgr = script::StrMgr::s_pInstance;
         if (mgr != NULL) {
             script::WordRes word;
-            mgr->Find(&word, STR_SPNPC_HONMA_HRA, room);
+            mgr->Find(&word, "STR_SPNpc_honma_HRA", room);
             SetTag5_32(word, WORD_ROOM);
         }
         break;
@@ -1464,7 +1453,7 @@ s32 AcNpcSpHonma::TalkRecept::BranchCommentary(u32* index, u32 param)
             script::StrMgr* mgr = script::StrMgr::s_pInstance;
             if (mgr != NULL) {
                 script::WordRes word;
-                mgr->Find(&word, STR_SPNPC_HONMA_HRA, room);
+                mgr->Find(&word, "STR_SPNpc_honma_HRA", room);
                 SetTag5_32(word, WORD_ROOM);
             }
         }
@@ -1613,7 +1602,7 @@ s32 AcNpcSpHonma::TalkRecept::BranchExhibition(u32* index, u32 param)
             *index = 0;
             break;
         }
-        SetPhraseWord(STR_SELECT_SPNPC, hha->currentHouseTheme + STR_SELECT_SPNPC_THEME_HARMONIOUS, WORD_THEME);
+        SetPhraseWord("STR_Select_SPnpc", hha->currentHouseTheme + STR_SELECT_SPNPC_THEME_HARMONIOUS, WORD_THEME);
         *index = 1;
         break;
     }
@@ -1716,7 +1705,7 @@ s32 AcNpcSpHonma::TalkRecept::BranchExhibition(u32* index, u32 param)
         if (player->hhaUnk2 & LAST_THEME_SET) {
             theme = player->hhaUnk2 & LAST_THEME_MASK;
         }
-        SetPhraseWord(STR_SELECT_SPNPC, theme + STR_SELECT_SPNPC_THEME_HARMONIOUS, WORD_THEME);
+        SetPhraseWord("STR_Select_SPnpc", theme + STR_SELECT_SPNPC_THEME_HARMONIOUS, WORD_THEME);
         break;
     }
     default:
@@ -1786,7 +1775,7 @@ s32 AcNpcSpHonma::TalkRecept::BranchCommentary98(u32* index, u32 param)
         if (player->hhaUnk2 & LAST_THEME_SET) {
             theme = player->hhaUnk2 & LAST_THEME_MASK;
         }
-        SetPhraseWord(STR_SELECT_SPNPC, theme + STR_SELECT_SPNPC_THEME_HARMONIOUS, WORD_THEME);
+        SetPhraseWord("STR_Select_SPnpc", theme + STR_SELECT_SPNPC_THEME_HARMONIOUS, WORD_THEME);
         return RESULT_DONE;
     }
     case BRANCH_COMMENTARY_98_INTERIOR: {
@@ -1824,7 +1813,7 @@ s32 AcNpcSpHonma::TalkRecept::BranchCommentary98(u32* index, u32 param)
         script::StrMgr* mgr = script::StrMgr::s_pInstance;
         if (mgr != NULL) {
             script::WordRes word;
-            mgr->Find(&word, STR_SPNPC_HONMA_HRA, room);
+            mgr->Find(&word, "STR_SPNpc_honma_HRA", room);
             SetTag5_32(word, WORD_ROOM);
         }
         return RESULT_DONE;

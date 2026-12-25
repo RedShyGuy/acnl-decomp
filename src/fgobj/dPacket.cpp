@@ -185,7 +185,7 @@ PlaceRequest::State GetPlaceRequestState(s32 handle)
 }
 
 // 0x0059FC7C (name after libgarden)
-s32 RequestPlace(PlaceType type, const SvFgName& replace, const SvFgName& fg1, const SvFgName& fg2, u8 x, u8 z, u8 layer, u8 treeFallDir,
+s32 RequestPlace(PlaceType type, const SvFgName& replace, const SvFgName& fg1, const SvFgName& fg2, s32 x, s32 z, u8 layer, u8 treeFallDir,
                  u8 shakeType, bool fellTree, u8 treeCutCount)
 {
     s32 handle;

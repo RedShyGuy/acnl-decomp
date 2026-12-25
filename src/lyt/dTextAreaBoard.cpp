@@ -40,7 +40,7 @@ void lyt::TextAreaBoard::SetupTextBoxes()
 {
     for (s32 i = 0; i < TEXT_BOX_NUM; i++) {
         m_pTextBoxes[i] = m_Layout.FindTextBox(s_TextBoxNames[i]);
-        m_pTextBoxes[i]->m_Flag &= ~nw::lyt::Pane::FLAG_VISIBLE;
+        nw::ut::SetBit(&m_pTextBoxes[i]->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, false);
     }
     m_LineWidth = m_pTextBoxes[0]->m_Size.width;
     m_LineText0.SetTextBoxes(m_pTextBoxes[0], NULL);
@@ -56,7 +56,7 @@ void lyt::TextAreaBoard::SetupTextBoxes()
     m_pMessage = &BsMenuBbsEditer::s_pInstance->m_Message;
     FormatLines(true);
     for (s32 i = LINE_NUM; i < TEXT_BOX_NUM; i++) {
-        m_pTextBoxes[i]->m_Flag = (m_pTextBoxes[i]->m_Flag & ~nw::lyt::Pane::FLAG_VISIBLE) | nw::lyt::Pane::FLAG_VISIBLE;
+        nw::ut::SetBit(&m_pTextBoxes[i]->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, true);
     }
     m_PageMover.Stop();
 }
@@ -135,7 +135,7 @@ void lyt::TextAreaBoard::vf_0x58(bool isShown, bool isEditing)
         FormatLines(isEditing);
     }
     for (s32 i = 0; i < LINE_NUM; i++) {
-        m_pTextBoxes[i]->m_Flag = (m_pTextBoxes[i]->m_Flag & ~nw::lyt::Pane::FLAG_VISIBLE) | isShown;
+        nw::ut::SetBit(&m_pTextBoxes[i]->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, isShown);
     }
 }
 

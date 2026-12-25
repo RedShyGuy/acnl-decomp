@@ -4,11 +4,6 @@
 #include "Other/dFormatBuffer.h"
 #include "sead/seadFixedSafeString.h"
 
-namespace {
-// the prefix of the animations of the group
-const char* const ICON_ANIM_PREFIX = "item_icon";
-} // namespace
-
 // 0x002CDFF4 (name is ours)
 void ItemDragIconGroup::Setup(const SetupArg& arg)
 {
@@ -21,15 +16,15 @@ void ItemDragIconGroup::Setup(const SetupArg& arg)
         "item_icon_catch.bclan",
     };
     DragIconGroup::Setup(setupArg);
-    g_FormatBuffer.format("%s_%s.bclan", ICON_ANIM_PREFIX, "ng");
+    g_FormatBuffer.format("%s_%s.bclan", "item_icon", "ng");
     m_Extra.Initialize(g_FormatBuffer.getCString(), arg.resAcc);
-    g_FormatBuffer.format("%s_%s.bclan", ICON_ANIM_PREFIX, "present");
+    g_FormatBuffer.format("%s_%s.bclan", "item_icon", "present");
     m_Anims[0].Initialize(g_FormatBuffer.getCString(), arg.resAcc);
-    g_FormatBuffer.format("%s_%s.bclan", ICON_ANIM_PREFIX, "present_01");
+    g_FormatBuffer.format("%s_%s.bclan", "item_icon", "present_01");
     m_Anims[1].Initialize(g_FormatBuffer.getCString(), arg.resAcc);
-    g_FormatBuffer.format("%s_%s.bclan", ICON_ANIM_PREFIX, "wrapping");
+    g_FormatBuffer.format("%s_%s.bclan", "item_icon", "wrapping");
     m_Anims[2].Initialize(g_FormatBuffer.getCString(), arg.resAcc);
-    g_FormatBuffer.format("%s_%s.bclan", ICON_ANIM_PREFIX, "out_icon");
+    g_FormatBuffer.format("%s_%s.bclan", "item_icon", "out_icon");
     m_Anims[3].Initialize(g_FormatBuffer.getCString(), arg.resAcc);
 }
 

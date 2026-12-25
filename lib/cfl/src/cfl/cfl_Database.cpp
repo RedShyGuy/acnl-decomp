@@ -50,11 +50,6 @@ u8 s_Axis[8] = {0, 0, 0, 1, 2, 0, 0, 0};
 const u8 s_DefaultAxis[8] = {0, 0, 0, 1, 2, 0, 0, 0};
 
 namespace {
-const char* const DATABASE_ARCHIVE = "$CFLDB:";
-const char* const DATABASE_PATH = "$CFLDB:/CFL_DB.dat";
-const char* const OLD_DATABASE_PATH = "$CFLDB:/CFL_OldDB.dat";
-const char* const RESOURCE_ARCHIVE = "$CFLRES:";
-const char* const RESOURCE_PATH = "$CFLRES:/CFL_Res.dat";
 
 const u32 MAGIC_CFOG = 0x474F4643;
 const u32 MAGIC_CFHE = 0x45484643;
@@ -185,7 +180,7 @@ s32 CFLi_MountNandContent()
     if (size > sizeof(s_ResourceMountBuffer)) {
         nndbgPanic();
     }
-    nn::Result result = nn::fs::MountContent(RESOURCE_ARCHIVE, nn::fs::MEDIA_TYPE_NAND, RESOURCE_CONTENT_ID, 0, 2, 2,
+    nn::Result result = nn::fs::MountContent("$CFLRES:", nn::fs::MEDIA_TYPE_NAND, RESOURCE_CONTENT_ID, 0, 2, 2,
                                              s_ResourceMountBuffer, sizeof(s_ResourceMountBuffer), false);
     if (result.IsSuccess()) {
         s_NandContentMounted = true;
@@ -230,7 +225,7 @@ s32 CFLi_MountNandSharedExt()
     if (s_DatabaseMounted) {
         return CFL_RESULT_SUCCESS;
     }
-    nn::Result result = nn::fs::MountSharedExtSaveData(DATABASE_ARCHIVE, 0xF000000B);
+    nn::Result result = nn::fs::MountSharedExtSaveData("$CFLDB:", 0xF000000B);
     if (result.IsSuccess()) {
         s_DatabaseMounted = true;
         return CFL_RESULT_SUCCESS;
@@ -243,7 +238,7 @@ s32 CFLi_MountNandSharedExt()
 void CFLi_UnmountNandContent()
 {
     if (s_NandContentMounted) {
-        nn::fs::Unmount(RESOURCE_ARCHIVE);
+        nn::fs::Unmount("$CFLRES:");
         s_NandContentMounted = false;
     }
 }
@@ -268,7 +263,7 @@ void CFLi_InitializeResLoader()
 // 0x00155564 | nintendogs:bytes [confirmed by mk7dlp] [tier A]
 void CFLi_InitializeResourceDevice(void** buffer, u32* bufferSize)
 {
-    s_pResourceDevice = CFLi_InitializeDevice(buffer, bufferSize, RESOURCE_PATH, CFLi_GetDeviceInterfaceFile());
+    s_pResourceDevice = CFLi_InitializeDevice(buffer, bufferSize, "$CFLRES:/CFL_Res.dat", CFLi_GetDeviceInterfaceFile());
 }
 
 // 0x00135EF8 | nintendogs:bytes [confirmed by mk7dlp] [tier A]
@@ -286,7 +281,7 @@ void CFLi_InitializeDatabase(void** buffer, u32* bufferSize)
     if (s_pMemoryDatabase != NULL) {
         iface = &s_MemoryDeviceInterface;
     }
-    s_pDatabaseDevice = CFLi_InitializeDevice(buffer, bufferSize, DATABASE_PATH, iface);
+    s_pDatabaseDevice = CFLi_InitializeDevice(buffer, bufferSize, "$CFLDB:/CFL_DB.dat", iface);
 
     CFLiDatabase* db = static_cast<CFLiDatabase*>(CFLi_AllocateAlignedBuffer(buffer, bufferSize, sizeof(CFLiDatabase)));
     s_pDatabase = db;
@@ -347,10 +342,10 @@ void CFLi_FinalizeDatabase(bool keep)
         }
         db = s_pDatabase;
         if (db != NULL && !CFLi_GetFileBroken(1) && !CFLi_GetFileBroken(0)) {
-            if (db->restored || !CFLi_FileExists(OLD_DATABASE_PATH)) {
-                CFLi_CopyFile(OLD_DATABASE_PATH, DATABASE_PATH, -1);
+            if (db->restored || !CFLi_FileExists("$CFLDB:/CFL_OldDB.dat")) {
+                CFLi_CopyFile("$CFLDB:/CFL_OldDB.dat", "$CFLDB:/CFL_DB.dat", -1);
             } else if (db->written) {
-                CFLi_CopyFile(OLD_DATABASE_PATH, DATABASE_PATH, offsetof(CFLiDatabase, written));
+                CFLi_CopyFile("$CFLDB:/CFL_OldDB.dat", "$CFLDB:/CFL_DB.dat", offsetof(CFLiDatabase, written));
             }
         }
     }
@@ -359,7 +354,7 @@ void CFLi_FinalizeDatabase(bool keep)
     s_pDatabaseDevice->iface->Destroy(s_pDatabaseDevice);
     s_pDatabaseDevice = NULL;
     if (s_DatabaseMounted) {
-        nn::fs::Unmount(DATABASE_ARCHIVE);
+        nn::fs::Unmount("$CFLDB:");
         s_DatabaseMounted = false;
     }
 }
@@ -389,8 +384,8 @@ s32 CFLi_BootLoadDatabaseAsync(CFLiSequenceCallback callback)
 s32 CFLi_LoadBackupedDatabase()
 {
     s32 status = CFL_RESULT_4;
-    if (s_DatabaseMounted && CFLi_FileExists(OLD_DATABASE_PATH)) {
-        status = CFLi_CopyFile(DATABASE_PATH, OLD_DATABASE_PATH, -1);
+    if (s_DatabaseMounted && CFLi_FileExists("$CFLDB:/CFL_OldDB.dat")) {
+        status = CFLi_CopyFile("$CFLDB:/CFL_DB.dat", "$CFLDB:/CFL_OldDB.dat", -1);
         if (status == CFL_RESULT_SUCCESS) {
             CFLi_GetManager()->flags &= 4;
             status = CFL_RESULT_4;
@@ -527,7 +522,7 @@ void CFLi_BootLoadDatabaseOpened(CFLiDevice* device, s32)
         } else if (!s_DatabaseRepairable) {
             CFLi_GetManager()->status = CFL_RESULT_INVALID_DATA;
             CFLi_SetFileBroken(1);
-        } else if (CFLi_FileExists(OLD_DATABASE_PATH) || s_Restoring) {
+        } else if (CFLi_FileExists("$CFLDB:/CFL_OldDB.dat") || s_Restoring) {
             CFLi_GetManager()->status = CFL_RESULT_4;
             CFLi_SetFileBroken(1);
         } else {
@@ -676,7 +671,7 @@ s32 CFLi_FormatDatabase(CFLiSequenceCallback callback)
     if (CFL_IsAvailable()) {
         CFLiDatabase* db = s_pDatabase;
         if (db != NULL) {
-            CFLi_DeleteFile(OLD_DATABASE_PATH);
+            CFLi_DeleteFile("$CFLDB:/CFL_OldDB.dat");
             CFLi_GetManager()->flags &= 4;
             InitializeOfficial(&db->official);
             std::memset(&db->recent, 0, sizeof(db->recent));
@@ -1252,7 +1247,7 @@ u32 CFL_GetResFileSize()
         return s_ResFileSize;
     }
     nn::fs::FileInputStream stream;
-    nn::Result result = stream.TryInitialize(RESOURCE_PATH);
+    nn::Result result = stream.TryInitialize("$CFLRES:/CFL_Res.dat");
     if (result.IsSuccess()) {
         s64 fileSize;
         nn::err::CTR::ThrowFatalErrAllIfFailure(stream.FileBase::TryGetSize(&fileSize));
@@ -1274,7 +1269,7 @@ s32 CFL_LoadResFile(void* buffer)
         return status;
     }
     nn::fs::FileInputStream stream;
-    nn::Result result = stream.TryInitialize(RESOURCE_PATH);
+    nn::Result result = stream.TryInitialize("$CFLRES:/CFL_Res.dat");
     if (result.IsSuccess()) {
         s64 fileSize;
         nn::err::CTR::ThrowFatalErrAllIfFailure(stream.FileBase::TryGetSize(&fileSize));

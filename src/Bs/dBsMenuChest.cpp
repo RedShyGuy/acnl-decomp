@@ -269,7 +269,7 @@ bool BsMenuChest::CanDrop(s32, s32)
 // 0x001C3944 上部基底監視
 void BsMenuChest::State_UpperWatch()
 {
-    if (m_pStock->::state::Mode<ChangeListBase>::GetState() == &ChangeListBase::State_Main &&
+    if (m_pStock->IsMainState() &&
         m_Control.IsSelectOkDone()) {
         m_Control.Reset();
         Change(&BsMenuChest::State_Main);
@@ -414,10 +414,7 @@ oml::framework::Result BsMenuChest::Initialize()
 // 0x001C3FF8 slot 0x24
 oml::framework::Result BsMenuChest::Calc()
 {
-    if ((BsMenuTab::s_Flags & BsMenuTab::MENU_OUT) && !FUN_006ab450()) {
-        Change(&BsMenuChest::State_Out);
-        FUN_006ab3f4(true);
-    }
+    CheckTabMenuOut();
     ButtonActionControl* button = &m_pStock->m_Button;
     const bool isBusy = m_IsBusy || button->IsSelectOkDone() || button->IsSelectOkOngoing();
     DragIconControl* control = &m_Control;

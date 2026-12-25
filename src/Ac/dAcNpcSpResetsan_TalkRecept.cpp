@@ -16,9 +16,6 @@
 #include "Sv/dSvPlayer.h"
 
 namespace {
-// the flows of Resetti
-const char* const FILE_RESET = "NPC_Reset";
-const char* const FILE_RESET_GREET = "NPC_Reset_Greet";
 // the camera setting while he comes up and leaves on PlayerSelect
 const u8 CAMERA_SETTING_PL_SELECT = 8;
 } // namespace
@@ -44,9 +41,9 @@ void AcNpcSpResetsan::TalkRecept::vf_0x104()
     const bool isMob = IsEqualString(m_pNpc->m_Info.model, "mob");
     audio::bgm::GetFieldMusic()->RequestFieldBgm(isMob);
     if (player->playerFlags.unk_0x17_6 || player->playerFlags.unk_0xF_2) {
-        SetStart(FILE_RESET, FILE_RESET);
+        SetStart("NPC_Reset", "NPC_Reset");
     } else {
-        SetStart(FILE_RESET_GREET, FILE_RESET_GREET);
+        SetStart("NPC_Reset_Greet", "NPC_Reset_Greet");
         player->playerFlags.unk_0xF_2 = 1;
     }
 }
@@ -103,7 +100,7 @@ found:
 s32 AcNpcSpResetsan::TalkRecept::vf_0x148(u32* index, u32 param)
 {
     const sead::FixedSafeString<32>* name = GetFlowName();
-    if (name == NULL || !name->isEqual(sead::SafeStringBase<char>(FILE_RESET)) || param != BRANCH_PARAM) {
+    if (name == NULL || !name->isEqual(sead::SafeStringBase<char>("NPC_Reset")) || param != BRANCH_PARAM) {
         return RESULT_NONE;
     }
     m_IsCountDone = true;
@@ -128,7 +125,7 @@ s32 AcNpcSpResetsan::TalkRecept::vf_0x148(u32* index, u32 param)
 s32 AcNpcSpResetsan::TalkRecept::vf_0x154(u32* index, u32 param)
 {
     const sead::FixedSafeString<32>* name = GetFlowName();
-    if (name == NULL || !name->isEqual(sead::SafeStringBase<char>(FILE_RESET)) || param != BRANCH_PARAM) {
+    if (name == NULL || !name->isEqual(sead::SafeStringBase<char>("NPC_Reset")) || param != BRANCH_PARAM) {
         return RESULT_NONE;
     }
     if (PlayerGetOwnSvPlayer() == NULL) {

@@ -379,3 +379,9 @@ PostDragWindow::~PostDragWindow()
 {
     // (only the members are destroyed)
 }
+
+// 0x007198E8
+bool PostDragWindow::IsLetterSlot(u32 slot) const
+{
+    return m_FirstSlot <= slot && slot < m_FirstSlot + LETTER_NUM;
+}

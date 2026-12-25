@@ -95,6 +95,24 @@ inline void ItemDragWindow::SetPartsActive(bool active)
     m_Parts[2].m_IsActive = false;
 }
 
+// 0x0071975C (name is ours)
+bool ItemDragWindow::IsPocketSlot(u32 slot) const
+{
+    return slot <= 15;
+}
+
+// 0x0071976C (name is ours)
+bool ItemDragWindow::IsWaiting() const
+{
+    return IsState(&ItemDragWindow::State_Wait);
+}
+
+// 0x007197BC (name is ours)
+bool ItemDragWindow::IsMoving() const
+{
+    return IsState(&ItemDragWindow::State_ItemWinOut) | IsState(&ItemDragWindow::State_ItemWinIn);
+}
+
 // 0x0026D494 (name is ours)
 void ItemDragWindow::GetItemName(script::IWord* word, u32 slot)
 {
@@ -749,7 +767,7 @@ void ItemDragWindow::Draw()
 // 0x0026F098 (name is ours)
 void ItemDragWindow::EndDrag()
 {
-    if (m_Control.m_pFunc != &ButtonActionControl::FUN_002f7300) {
+    if (m_Control.m_pFunc != &ButtonActionControl::State_Custom) {
         if (m_Control.IsSelectOkDone() && m_Control.m_pDropTarget != NULL) {
             m_Control.EndDrag(true, SE_SYS_ITEM_ICON_SET);
         } else {
@@ -1102,4 +1120,16 @@ ItemDragWindow::~ItemDragWindow()
 void ItemDragWindow::State_Wait()
 {
     m_Control.Update();
+}
+
+// 0x007250B8
+const SvFgName* ItemDragWindow::GetItem(u32 slot)
+{
+    return SvGetCurrentPlayer()->inventory.GetItem(slot);
+}
+
+// 0x00725210
+SvPlayerInventory::ItemAppearance ItemDragWindow::GetAppearance(u32 slot)
+{
+    return SvGetCurrentPlayer()->inventory.GetAppearance(slot);
 }

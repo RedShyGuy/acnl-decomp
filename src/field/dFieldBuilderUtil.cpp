@@ -125,3 +125,9 @@ template BlockItemsSetter ForEachBlock<BlockItemsSetter>(const FieldRect& rect, 
 template BlockHeightsSetter ForEachBlock<BlockHeightsSetter>(const FieldRect& rect, BlockHeightsSetter function);
 // 0x0080E78C
 template BlockItemsCleaner ForEachBlock<BlockItemsCleaner>(const FieldRect& rect, BlockItemsCleaner function);
+
+// 0x00713150
+bool FgDataLoader::IsLoaded() const
+{
+    return m_File.m_pData != NULL;
+}

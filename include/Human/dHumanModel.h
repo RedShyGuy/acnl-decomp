@@ -163,8 +163,9 @@ public:
     virtual void vf_0x14() = 0; // slot 0x14
     // the face control of the derived classes (NULL: none)
     virtual HumanFaceAnimControl* GetFaceCtrl(); // 0x001AC280 slot 0x18
-    virtual ~HumanModel(); // 0x001ACFCC slot 0x1C
     // 0x001ACF5C slot 0x20 (deleting dtor)
+    // (inline: the derived destructors have it inlined)
+    virtual ~HumanModel() { FinalizeModel(); } // 0x001ACFCC slot 0x1C
     // the world matrix of the model
     virtual void SetMtx(const nn::math::MTX34* mtx) = 0; // slot 0x24
     virtual bool vf_0x28(); // 0x0070B840 slot 0x28
@@ -206,44 +207,15 @@ public:
     void ClearRootTranslation(); // 0x001AC01C
     void ClearRootRotation(); // 0x001AC13C
 
-    // (inline; copies for the game)
-    bool IsAnimFinished(u32 idx) // 0x0070B674
-    {
-        if (idx >= ANIM_SLOT_NUM) {
-            return false;
-        }
-        return m_Anim.m_Anims[idx].IsFinished();
-    }
-    f32 GetAnimSpeed(u32 idx) // 0x0070B794
-    {
-        if (idx >= ANIM_SLOT_NUM) {
-            return 0.0f;
-        }
-        return m_Anim.m_Anims[idx].GetSpeed();
-    }
-    f32 GetAnimFrame(u32 idx) // 0x0070B7FC
-    {
-        if (idx >= ANIM_SLOT_NUM) {
-            return 0.0f;
-        }
-        return m_Anim.m_Anims[idx].GetFrame();
-    }
+    // the animation of slot idx: finished, speed, frame (IsAnimFinished, GetAnimFrame, IsAnimFramePassed and
+    // IsArmAnimPlaying: the original calls them; the others are inline with copies for the game)
+    bool IsAnimFinished(u32 idx); // 0x0070B674
+    f32 GetAnimSpeed(u32 idx); // 0x0070B794
+    f32 GetAnimFrame(u32 idx); // 0x0070B7FC
     // the last frame step of slot idx passed frame (see g3d::BaseAnim::IsFramePassed)
-    bool IsAnimFramePassed(u32 idx, f32 frame) // 0x0070B820
-    {
-        if (idx >= ANIM_SLOT_NUM) {
-            return false;
-        }
-        return m_Anim.m_Anims[idx].IsFramePassed(frame);
-    }
+    bool IsAnimFramePassed(u32 idx, f32 frame); // 0x0070B820
     // the play mode of slot idx (g3d::FrameController::PlayMode)
-    u8 GetAnimPlayMode(u32 idx) // 0x0070B848
-    {
-        if (idx >= ANIM_SLOT_NUM) {
-            return 0;
-        }
-        return m_Anim.m_Anims[idx].m_PlayMode;
-    }
+    u8 GetAnimPlayMode(u32 idx); // 0x0070B848
     // (the height of the bone base over the bone Lfoot1 in the resource times 2/27; meaning unknown)
     f32 Func70B860() const; // 0x0070B860
     // the world matrix of a bone (isCurved: in the curved world on the stages with a world curve; false: no bone)
@@ -251,10 +223,7 @@ public:
     // the world position of a bone (isCurved: in the curved world)
     bool GetBonePosition(nn::math::VEC3* out, s32 boneIdx, bool isCurved) const; // 0x0070B7B8
     // the arm animation plays
-    bool IsArmAnimPlaying() const // 0x0070B970
-    {
-        return m_ArmFlags == 0 && m_AnimIds[ANIM_SLOT_ARMS] < ANIM_COUNT;
-    }
+    bool IsArmAnimPlaying() const; // 0x0070B970
     // the animation of slot idx still morphs
     bool IsAnimMorphing(u32 idx) const; // 0x0070B99C
 

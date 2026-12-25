@@ -111,13 +111,6 @@ SoundObjBase::SoundObjBase()
 {
 }
 
-// 0x0020B570
-// 0x0020B56C (deleting dtor)
-SoundObjBase::~SoundObjBase()
-{
-    // empty (in the original too)
-}
-
 // 0x0020AA88
 void SoundObjBase::Start(const nn::math::VEC3*, const nn::math::VEC3* relative)
 {

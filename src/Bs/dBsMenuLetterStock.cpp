@@ -47,9 +47,7 @@ const BsMenuLetterStock::Info BsMenuLetterStock::s_StateInfos[7] = {
 // (inline) the stock and the window rest
 inline bool BsMenuLetterStock::IsIdle()
 {
-    return m_Stock.::state::Mode<ChangeListBase>::GetState() == &ChangeListBase::State_Main &&
-           m_Stock.::state::Mode<ChangeRentalBase>::GetState() == &ChangeRentalBase::State_Idle &&
-           m_Window.GetState() == &LetterDragStockWindow::State_None;
+    return m_Stock.IsIdle() && m_Window.GetState() == &LetterDragStockWindow::State_None;
 }
 
 // (inline) the icon of a node index
@@ -226,7 +224,7 @@ void BsMenuLetterStock::State_LetterChoice()
 // 0x002C8000 上部基底監視
 void BsMenuLetterStock::State_UpperWatch()
 {
-    if (m_Stock.::state::Mode<ChangeListBase>::GetState() == &ChangeListBase::State_Main &&
+    if (m_Stock.IsMainState() &&
         m_Control.IsSelectOkDone()) {
         m_Control.Reset();
         Change(&BsMenuLetterStock::State_Main);

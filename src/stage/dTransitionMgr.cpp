@@ -681,4 +681,16 @@ bool TransitionMgr::TransitionByEntrance(Name stage, u32 index, u8 typeA, u8 fad
     }
     return TransitionTo(static_cast<Name>(target), &position, &rotation, m_Entrance.action, typeA, faderA, typeB, faderB);
 }
+
+// 0x00308154 | libgarden [tier A]
+TransitionMgr* GetTransitionMgr()
+{
+    return &s_TransitionMgr;
+}
+
+// 0x00304A60 | libgarden [tier A]
+bool Transition(Name stage, u8 typeA, u8 faderA, u8 typeB, u8 faderB)
+{
+    return s_TransitionMgr.Transition(stage, typeA, faderA, typeB, faderB);
+}
 } // namespace stage

@@ -126,7 +126,7 @@ public:
     void ResetSelectAll(); // 0x002F732C
     // the hand cursor of the menus is disabled (name is ours)
     static void DisableHandCursor(); // 0x002F7634
-    bool IsSelectingOk() const { return (m_Flags & IS_SELECTING_OK) != 0; } // 0x00724488
+    bool IsSelectingOk() const; // 0x00724488
     bool IsCurrentPressed() const // 0x00724478
     {
         if (m_pCurrent == NULL) {
@@ -214,6 +214,8 @@ public:
     bool IsSelectOkOngoing() const { return m_pFunc == &ButtonActionControl::State_Selecting; }
 
     void State_Selecting(); // 0x002F6928 | libgarden [tier A]
+    // the state of a derived control: runs its FUN_002f7300 (the dragging of DragIconControl; name is ours)
+    void State_Custom(); // 0x002F617C
     // the input of the buttons (name is ours)
     void State_Normal(); // 0x002F6AA4
 

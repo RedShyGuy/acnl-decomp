@@ -776,7 +776,10 @@ u8 BsStrcMgr::Func6DED28()
 // 0x006DED30
 bool BsStrcMgr::IsMultiplayer()
 {
-    return netgame::IsMultiplePlayer();
+    if (netgame::IsMultiplePlayer()) {
+        return true;
+    }
+    return false;
 }
 
 // 0x006DED44

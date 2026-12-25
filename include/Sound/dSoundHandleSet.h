@@ -52,6 +52,14 @@ template <s32 N>
 class SoundHandleSet : public SoundHandleSetBase
 {
 public:
+    // the sounds of all handles are detached (before the handles are destroyed)
+    ~SoundHandleSet()
+    {
+        for (s32 i = 0; i < N; i++) {
+            m_Handles[i].DetachSound();
+        }
+    }
+
     // a free handle, else the one with the lowest priority if the new sound's priority is not lower (-1: none)
     s32 FindFreeIndex(u32 soundId);
     // the same as a handle (NULL: none)

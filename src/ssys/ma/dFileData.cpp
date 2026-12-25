@@ -67,5 +67,22 @@ bool ssys::ma::FileData::Load(const char* path, Allocator* allocator, s32 alignm
     return Load(path, allocator->m_pHeap, alignment);
 }
 
+// 0x00139490
+void ssys::ma::FileData::Unload()
+{
+    if (m_IsLoaded) {
+        if (m_pHeap != NULL) {
+            sead::ScopedCurrentHeapSetter setter(m_pHeap);
+            sead::FileDeviceMgr::s_pInstance->unload(m_pData);
+        }
+    } else if (m_pHeap != NULL && m_Size != 0) {
+        m_pHeap->free(m_pData);
+    }
+    m_pHeap = NULL;
+    m_pData = NULL;
+    m_Size = 0;
+    m_IsLoaded = false;
+}
+
 } // namespace ma
 } // namespace ssys

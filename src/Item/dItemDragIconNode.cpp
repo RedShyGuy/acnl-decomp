@@ -24,8 +24,6 @@ namespace {
 const u8 ICON_LAYER = 158;
 // the size of the command cache of the layout of an icon
 const u32 ICON_CMD_CACHE_SIZE = 0x1000;
-// the icon when the archive has no texture of the item
-const char* const MISSING_ICON = "icn_000.bclim";
 
 // the texture of the item icon is replaced (the picture of the icon layout)
 inline void SetIconTexture(nw::lyt::Material* material, const nw::lyt::TextureInfo& texture)
@@ -84,7 +82,7 @@ void ItemDragIconNode::SetItem(const SvFgName& item, s32 mode)
         SetIconTexture(material, texture);
     } else {
         SetIconTexture(material,
-                       m_pReader->GetResourceAccessorVRAM()->nw::lyt::ArcResourceAccessor::GetTexture(MISSING_ICON));
+                       m_pReader->GetResourceAccessorVRAM()->nw::lyt::ArcResourceAccessor::GetTexture("icn_000.bclim"));
     }
 
     SetFlagVisible(m_pNumberPane, false);

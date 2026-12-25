@@ -244,3 +244,18 @@ void ControlButtonBase::State_Select()
 {
     ButtonActionControl::Update();
 }
+
+// 0x0071FB44
+bool ControlButtonBase::IsBusy() const
+{
+    return GetState() == &ControlButtonBase::State_Out || GetState() == &ControlButtonBase::State_In;
+}
+
+// 0x0071FBC8
+u8 ControlButtonBase::GetDecidedIndex() const
+{
+    if (m_pCurrent != NULL && IsSelectOkDone()) {
+        return m_pCurrent->m_Index;
+    }
+    return 2;
+}

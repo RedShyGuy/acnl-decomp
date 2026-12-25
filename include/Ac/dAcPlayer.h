@@ -773,14 +773,8 @@ public:
     bool RotateXTo(math::Angle16 target, s16 step); // 0x00654BB0
     // m_Rotation.y turns to target by step (UpdateRotationY; true when it is already there; name is ours)
     bool TurnYTo(math::Angle16 target, s16 step); // 0x00654BFC
-    // (inline; the copy 0x0064FE40 is called) stops walking
-    void StopMove() // 0x0064FE40
-    {
-        m_ActionFlags.Clear(ACTION_FLAG_MOVING);
-        m_TargetSpeed = 0.0f;
-        m_SpeedStep = 0.0f;
-        m_Speed = 0.0f;
-    }
+    // stops walking (the original calls it everywhere)
+    void StopMove(); // 0x0064FE40
     // (the own player) the fanfare for an item that was got (PlayerSimpleMessage::FANFARE_GET_1), once per message;
     // with fadeHornet the music of the hornets fades out first
     void StartFanfareGet(bool fadeHornet); // 0x0064E850

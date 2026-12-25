@@ -114,7 +114,7 @@ nw::lyt::Material::Material(const res::Material* pRes, const ResBlockSet& resBlo
     const bool allocBlendMode = resNum.blendMode != 0;
 
     ReserveMem(texMapNum, texSRTNum, texCoordGenNum, tevStageNum, allocAlpCmp, allocBlendMode);
-    m_Flag = (m_Flag & ~FLAG_TEXTURE_ONLY) | (((pRes->flags & (1 << 11)) != 0) << 1);
+    ut::SetBit(&m_Flag, FLAG_BIT_TEXTURE_ONLY, (pRes->flags & (1 << 11)) != 0);
 
     if (m_pMem == NULL) {
         return;

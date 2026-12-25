@@ -137,4 +137,12 @@ RenderGardenFit::~RenderGardenFit()
 {
     // (only the base is destroyed)
 }
+
+// 0x0075BDAC
+f32 RenderGarden::MeasureWidth() const
+{
+    const char16* begin = m_Main.m_pText;
+    const char16* end = m_Main.m_pBuf[m_Main.m_Count - 1].pText;
+    return Chip::MeasureWidth(m_pTextBox, &begin, &end);
+}
 } // namespace script

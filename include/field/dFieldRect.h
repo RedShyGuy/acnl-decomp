@@ -48,14 +48,7 @@ struct FieldRect {
         return *this;
     }
     // moves the rectangle (name is ours)
-    FieldRect& operator+=(const Vector2i& offset) // 0x0052F954
-    {
-        min.x += offset.x;
-        min.y += offset.y;
-        max.x += offset.x;
-        max.y += offset.y;
-        return *this;
-    }
+    FieldRect& operator+=(const Vector2i& offset); // 0x0052F954
     // sets the bounds (name is ours)
     void Set(const Vector2i& min_, const Vector2i& max_) // 0x0052F834
     {
@@ -70,15 +63,9 @@ struct FieldRect {
     iterator begin() const; // 0x00748F3C | libgarden [tier A]
     iterator end() const;   // 0x00748F04 | libgarden [tier A]
 
-    s32 GetWidth() const { return (max.x - min.x) + 1; }  // 0x00748F74
+    s32 GetWidth() const; // 0x00748F74
     s32 GetHeight() const { return (max.y - min.y) + 1; } // 0x00748FC8
-    bool Contains(const Vector2i& pos) const // 0x00748F88
-    {
-        if (min.x <= pos.x && pos.x <= max.x && min.y <= pos.y && pos.y <= max.y) {
-            return true;
-        }
-        return false;
-    }
+    bool Contains(const Vector2i& pos) const; // 0x00748F88
     // the index of a position relative to the minimum (libgarden: ToIndex)
     s32 ToIndex(s32 x, s32 z) const { return z * GetWidth() + x; }
 

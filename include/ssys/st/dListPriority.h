@@ -13,18 +13,7 @@ class ListPriority : public ::ssys::st::List
 {
 public:
     // links node in front of the first node it goes before (at the end if there is none)
-    bool InsertByPriority(ListNodePriorityBase* node) // 0x001263BC
-    {
-        if (m_pFirst != NULL && node->IsBefore(m_pLast)) {
-            ListNode* position = node->FindInsertPosition(m_pFirst);
-            if (position != NULL) {
-                Insert(position, node);
-                return true;
-            }
-        }
-        PushBack(node);
-        return true;
-    }
+    bool InsertByPriority(ListNodePriorityBase* node); // 0x001263BC
 };
 } // namespace st
 } // namespace ssys

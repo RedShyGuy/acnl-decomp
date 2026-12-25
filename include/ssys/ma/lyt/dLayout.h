@@ -67,10 +67,10 @@ public:
 
     // (defined in the .cpp: the original calls it everywhere)
     void UnbindAllAnimation(); // 0x00133A70 | libgarden [tier A]
-    nw::lyt::Group* FindGroup(const char* name) // 0x004B5648 | libgarden [tier A]
-    {
-        return m_Layout.GetGroupContainer()->FindGroupByName(name);
-    }
+    // isRequired: false where a missing group is expected (InOutWindow tries a second name); the release build
+    // does not use it (the original passes it in r2, libgarden lists only the name)
+    // (defined in the .cpp: the other files call it, ssys inlines it)
+    nw::lyt::Group* FindGroup(const char* name, bool isRequired = true); // 0x004B5648 | libgarden [tier A]
     nw::lyt::Pane* FindPane(const char* name); // 0x00569274 | libgarden [tier A]
     nw::lyt::Picture* FindPicture(const char* name); // 0x0056950C | libgarden [tier A]
     nw::lyt::TextBox* FindTextBox(const char* name); // 0x00569568 | libgarden [tier A]
@@ -92,18 +92,7 @@ public:
     void Draw(const nw::lyt::DrawInfo& drawInfo); // 0x005699AC
 
     // the position in the layout of a position on the screen (y down, origin top left; name is ours)
-    void ScreenToLayout(const nn::math::VEC2& screen, nn::math::VEC2* pos) // 0x00750C5C
-    {
-        nw::ut::Rect rect = m_Layout.GetLayoutRect();
-        f32 centerX = (rect.left + rect.right) * 0.5f;
-        f32 centerY = (rect.top + rect.bottom) * 0.5f;
-        pos->x = screen.x - centerX + rect.left;
-        pos->y = rect.top - (screen.y - centerY);
-        nn::math::VEC3 vec(pos->x, pos->y, 0.0f);
-        nn::math::ARMv6::VEC3TransformAsm(&vec, &m_DrawInfo.m_ViewMtx, &vec);
-        pos->x = vec.x;
-        pos->y = vec.y;
-    }
+    void ScreenToLayout(const nn::math::VEC2& screen, nn::math::VEC2* pos); // 0x00750C5C
 
     void SetArcResAccReader(ArcResAccReader* reader) { m_pArcReader = reader; }
     DummyLayout& GetLayout() { return m_Layout; }

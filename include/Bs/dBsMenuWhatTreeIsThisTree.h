@@ -67,15 +67,7 @@ private:
         }
         return -1;
     }
-    s32 FindIdleLine() const // 0x0072668C
-    {
-        for (s32 i = 0; i < LINE_NUM; i++) {
-            if (m_Lines[i].IsIdle()) {
-                return i;
-            }
-        }
-        return -1;
-    }
+    s32 FindIdleLine() const; // 0x0072668C
     // (inline) an idle heading / line starts to roll at the height
     void StartHeading(const script::IWord* word);
     void StartLine(const script::IWord* word, f32 y);

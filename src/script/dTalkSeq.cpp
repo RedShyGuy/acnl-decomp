@@ -2534,4 +2534,13 @@ void TalkSeq::TagGeneric_5(const Tag* tag)
 {
     m_Timer.waitOverride = -1.0f;
 }
+
+// 0x0075B01C
+void GetTagArgs(const Tag* tag, u16* args, u32 num)
+{
+    const u16* param = reinterpret_cast<const u16*>(tag->args);
+    for (u32 i = 0; i < num; i++) {
+        args[i] = param[i];
+    }
+}
 } // namespace script

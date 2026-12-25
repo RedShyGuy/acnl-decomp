@@ -117,13 +117,7 @@ public:
         }
         return m_pFramework->GetErrorKind();
     }
-    u8 GetErrorLevel() const // 0x00747BB4
-    {
-        if (m_pFramework == NULL) {
-            return 0;
-        }
-        return m_pFramework->GetErrorLevel();
-    }
+    u8 GetErrorLevel() const; // 0x00747BB4
     bool IsInitialized(bool ignoresBlock) const // 0x00747BC8
     {
         if (m_pFramework == NULL) {
@@ -131,13 +125,7 @@ public:
         }
         return m_pFramework->IsInitialized(ignoresBlock);
     }
-    s64 GetSessionTime() const // 0x00747BDC
-    {
-        if (m_pFramework == NULL) {
-            return 0;
-        }
-        return m_pFramework->GetSessionTime();
-    }
+    s64 GetSessionTime() const; // 0x00747BDC
     const nn::pia::StationId& GetHostStationId() const // 0x00747BF4
     {
         if (m_pFramework == NULL) {
@@ -160,13 +148,7 @@ public:
         }
         return m_pFramework->HasNotification(1);
     }
-    bool IsError() const // 0x00747C44 | libgarden
-    {
-        if (m_pFramework == NULL) {
-            return false;
-        }
-        return m_pFramework->IsError();
-    }
+    bool IsError() const; // 0x00747C44 | libgarden
     bool IsLoggedIn(bool ignoresBlock) const // 0x00747C58
     {
         if (m_pFramework == NULL) {

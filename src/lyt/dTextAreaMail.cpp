@@ -163,11 +163,11 @@ void lyt::TextAreaMail::vf_0x58(bool isShown, bool isEditing)
 // 0x0050260C
 void lyt::TextAreaMail::SetPartsVisible(bool isHeader, bool isBody, bool isFooter)
 {
-    m_pTextBoxes[0]->m_Flag = (m_pTextBoxes[0]->m_Flag & ~nw::lyt::Pane::FLAG_VISIBLE) | isHeader;
+    nw::ut::SetBit(&m_pTextBoxes[0]->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, isHeader);
     for (s32 i = 1; i < TEXT_BOX_NUM - 1; i++) {
-        m_pTextBoxes[i]->m_Flag = (m_pTextBoxes[i]->m_Flag & ~nw::lyt::Pane::FLAG_VISIBLE) | isBody;
+        nw::ut::SetBit(&m_pTextBoxes[i]->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, isBody);
     }
-    m_pTextBoxes[TEXT_BOX_NUM - 1]->m_Flag = (m_pTextBoxes[TEXT_BOX_NUM - 1]->m_Flag & ~nw::lyt::Pane::FLAG_VISIBLE) | isFooter;
+    nw::ut::SetBit(&m_pTextBoxes[TEXT_BOX_NUM - 1]->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, isFooter);
 }
 
 // 0x005026B8
@@ -245,7 +245,7 @@ void lyt::TextAreaMail::SetupTextBoxes()
     SetupPaper();
     for (s32 i = 0; i < TEXT_BOX_NUM; i++) {
         m_pTextBoxes[i] = m_Layout.FindTextBox(s_TextBoxNames[i]);
-        m_pTextBoxes[i]->m_Flag &= ~nw::lyt::Pane::FLAG_VISIBLE;
+        nw::ut::SetBit(&m_pTextBoxes[i]->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, false);
     }
     m_HeaderText.SetTextBoxes(m_pTextBoxes[0], NULL);
     m_LineText0.SetTextBoxes(m_pTextBoxes[1], NULL);
@@ -257,7 +257,7 @@ void lyt::TextAreaMail::SetupTextBoxes()
     m_FooterText.SetTextBoxes(m_pTextBoxes[7], NULL);
     m_LineWidth = m_pTextBoxes[0]->m_Size.width;
     FormatLines(true);
-    m_pTextBoxes[0]->m_Flag = (m_pTextBoxes[0]->m_Flag & ~nw::lyt::Pane::FLAG_VISIBLE) | nw::lyt::Pane::FLAG_VISIBLE;
+    nw::ut::SetBit(&m_pTextBoxes[0]->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, true);
     m_pTextBoxes[TEXT_BOX_NUM - 1]->m_Flag =
         (m_pTextBoxes[TEXT_BOX_NUM - 1]->m_Flag & ~nw::lyt::Pane::FLAG_VISIBLE) | nw::lyt::Pane::FLAG_VISIBLE;
 }
@@ -461,7 +461,7 @@ void lyt::TextAreaMail::Setup(ssys::ma::lyt::ArcResAccReader* arcReader, ssys::m
     char name[64];
     std::sprintf(name, "%s.bclyt", GetLayoutName());
     Build(arcReader, name, 0x7000);
-    FindPane("P_black")->m_Flag &= ~nw::lyt::Pane::FLAG_VISIBLE;
+    nw::ut::SetBit(&FindPane("P_black")->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, false);
     m_pPagePane = FindPane("N_set");
     m_pIndicatorPane = FindPane("N_ltr_edit");
     SetupTextBoxes();

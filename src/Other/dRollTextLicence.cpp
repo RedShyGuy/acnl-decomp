@@ -6,11 +6,6 @@
 #include "ssys/ma/lyt/dArcResAccReader.h"
 #include "ssys/ma/lyt/dLayoutMgr.h"
 
-namespace {
-// the group of all animations
-const char* const LICENCE_GROUP = "G_licence_00";
-} // namespace
-
 // 0x0087AD3C
 const RollTextLicence::Info RollTextLicence::s_StateInfos[5] = {
     {"Idle", &RollTextLicence::Trans_Idle, &RollTextLicence::State_Idle},
@@ -41,7 +36,7 @@ inline void RollTextLicence::SetText(u32 label)
 
 inline void RollTextLicence::StartAnimation(ssys::ma::lyt::Animation* anim)
 {
-    m_Layout.BindAnimation(anim, m_Layout.FindGroup(LICENCE_GROUP), false);
+    m_Layout.BindAnimation(anim, m_Layout.FindGroup("G_licence_00"), false);
     anim->SetFrame(0.0f);
     m_Layout.Animate();
 }
@@ -49,7 +44,7 @@ inline void RollTextLicence::StartAnimation(ssys::ma::lyt::Animation* anim)
 inline bool RollTextLicence::UpdateAnimation(ssys::ma::lyt::Animation* anim)
 {
     if (anim->IsDone()) {
-        m_Layout.UnbindAnimation(anim, m_Layout.FindGroup(LICENCE_GROUP), false);
+        m_Layout.UnbindAnimation(anim, m_Layout.FindGroup("G_licence_00"), false);
         return true;
     }
     anim->IncreaseFrame();

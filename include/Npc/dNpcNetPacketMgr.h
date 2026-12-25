@@ -61,7 +61,7 @@ public:
             counter = 0;
             stage = ::stage::NAME_MAX;
         }
-        void Clear() { ClearInline(); } // 0x002069EC
+        void Clear(); // 0x002069EC
         // nobody owns the record (inline, the copy lies in another file)
         void Reset() // 0x00206A10
         {

@@ -105,19 +105,7 @@ public:
     static bool IsAttributeADOrPart95E93E2(const nn::math::VEC3& wpos, FieldName field); // 0x006C61DC
     static bool IsAttributeAD_B1(const nn::math::VEC3& wpos, FieldName field); // 0x006C6C5C
     static bool IsAttribute02_03_04_A2_A5_F8(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, FieldName field); // 0x006C658C
-    static bool IsAttribute02_03_04_A2_A5_F8(s32 x, s32 z, FieldName field) // 0x002FCAFC
-    {
-        s32 blockX = 0;
-        s32 blockZ = 0;
-        s32 unitX = 0;
-        s32 unitZ = 0;
-        ToBlockAndLocalUnit(blockX, blockZ, unitX, unitZ, x, z);
-        FieldAttribute attribute = GetAttribute(blockX, blockZ, unitX, unitZ, field);
-        return attribute == FIELD_ATTRIBUTE_FLOOR_02 || attribute == FIELD_ATTRIBUTE_FLOOR_F8 ||
-               attribute == FIELD_ATTRIBUTE_UNKNOWN_04 || attribute == FIELD_ATTRIBUTE_UNKNOWN_03 ||
-               attribute == FIELD_ATTRIBUTE_UNKNOWN_A2 || attribute == FIELD_ATTRIBUTE_UNKNOWN_A3 ||
-               attribute == FIELD_ATTRIBUTE_UNKNOWN_A4 || attribute == FIELD_ATTRIBUTE_UNKNOWN_A5;
-    }
+    static bool IsAttribute02_03_04_A2_A5_F8(s32 x, s32 z, FieldName field); // 0x002FCAFC
     // the table 95EB3C, 2 north 03
     static u8 Get95EB3C(const nn::math::VEC3& wpos, FieldName field);                         // 0x006C62AC
     static u8 Get95EB3C(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, FieldName field);       // 0x006C6334

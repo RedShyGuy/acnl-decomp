@@ -1781,3 +1781,22 @@ void SoundMgr::SetFx7(bool isOn)
         m_FxMgr.FadeOut(7, 60);
     }
 }
+
+// 0x007680A0
+bool SoundMgr::IsPaused() const
+{
+    u32 flags = m_PauseFlags;
+    if (flags & PAUSE_FLAG_20) {
+        flags ^= PAUSE_FLAG_20;
+    }
+    if (flags & PAUSE_FLAG_10) {
+        return flags != PAUSE_FLAG_10;
+    }
+    return flags != 0;
+}
+
+// 0x00767F20
+nw::snd::SoundPlayer* SoundMgr::GetSoundPlayer(u32 index)
+{
+    return m_pSoundPlayers[index];
+}

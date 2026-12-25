@@ -28,8 +28,6 @@ const u32 DESCRIPTION_260 = 260;
 const u32 DESCRIPTION_261 = 261;
 // the description of a wait that timed out
 const u32 DESCRIPTION_TIMEOUT = 0x3FE;
-// the service of the service locator request
-const char* const SERVICE_LOCATOR_PREFIX = "0000";
 // the network error codes of rejected authentications (by HTTP status / by result)
 const u32 HTTP_ERROR_CODE_BASE = 23000;
 const u32 RESPONSE_ERROR_CODE_BASE = 20000;
@@ -133,7 +131,7 @@ void nn::nex::JobIndependentServer::RequestServiceLocator()
 {
     char keyHash[12] = {0};
     char service[8];
-    std::memcpy(service, SERVICE_LOCATOR_PREFIX, sizeof(service));
+    std::memcpy(service, "0000", sizeof(service));
     m_Event.Initialize(nn::os::RESET_TYPE_ONESHOT);
     m_Event.ClearSignal();
     std::strncpy(keyHash, m_pAccessKey, 8);

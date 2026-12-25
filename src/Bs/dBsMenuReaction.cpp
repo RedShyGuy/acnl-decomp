@@ -227,7 +227,7 @@ void BsMenuReaction::State_None()
 // 0x0025D6B8 ページ切り替え
 void BsMenuReaction::State_PageChange()
 {
-    if (m_Control.m_pFunc == &ButtonActionControl::FUN_002f7300) {
+    if (m_Control.m_pFunc == &ButtonActionControl::State_Custom) {
         m_IsBusy = true;
     }
     if (!m_pPageAnim->IsDone()) {

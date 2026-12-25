@@ -130,7 +130,7 @@ void ToolButtonNode::State_In()
     // the button shows its own icon while the window is open
     m_pIcon->m_Size = m_IconSize;
     m_pIcon->m_Rotate = m_IconRotate;
-    m_pIcon->m_Flag &= ~nw::lyt::Pane::FLAG_MTX_CONDITION_MASK;
+    nw::ut::ClearBits(&m_pIcon->m_Flag, nw::lyt::Pane::FLAG_MTX_CONDITION_MASK);
     m_pIconMaterial->SetTexMap(0, &m_IconTexMap);
     std::memcpy(m_pIconMaterial->GetTexSRTAry(), m_IconTexSRT, sizeof(m_IconTexSRT));
     m_pIconMaterial->SetCacheDirty();
@@ -197,7 +197,7 @@ void ToolButtonNode::UpdateIcon()
     nw::lyt::Picture* icon = m_Layout.FindPicture(g_FormatBuffer.getCString());
     nw::lyt::Material* material = icon->GetMaterial(0);
     m_pIcon->m_Rotate = icon->m_Rotate;
-    m_pIcon->m_Flag &= ~nw::lyt::Pane::FLAG_MTX_CONDITION_MASK;
+    nw::ut::ClearBits(&m_pIcon->m_Flag, nw::lyt::Pane::FLAG_MTX_CONDITION_MASK);
     m_pIcon->m_Size = icon->m_Size;
     m_pIconMaterial->SetTexMap(0, &material->GetTexMapAry()[0]);
     *m_pIconMaterial->GetTexSRTAry() = *static_cast<const nw::lyt::Material*>(material)->GetTexSRTAry();

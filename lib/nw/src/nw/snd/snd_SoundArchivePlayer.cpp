@@ -28,16 +28,6 @@ const u32 BUFFER_ALIGNMENT = 32;
 const int SOUND_PRIORITY_MAX = 127;
 // the volumes of the sound archive (127: 1.0)
 const f32 VOLUME_STEP = 1.0f / 127;
-// the file types the files hook is asked for (strings 0x8B6244..)
-const char* const ITEM_TYPE_SEQ = "seq";
-const char* const ITEM_TYPE_WSD = "wsd";
-const char* const ITEM_TYPE_STM = "stm";
-const char* const FILE_TYPE_SEQ = "bxseq";
-const char* const FILE_TYPE_WSD = "bxwsd";
-const char* const FILE_TYPE_BANK = "bxbnk";
-const char* const FILE_TYPE_WARC = "bxwar";
-const char* const FILE_TYPE_STM = "bxstm";
-const char* const FILE_TYPE_STP = "bxstp";
 
 // (name is ours) whether p is beyond the end of the buffer
 inline bool IsOverBuffer(const void* p, const void* pEnd)
@@ -271,9 +261,9 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::PrepareWaveSou
     if (m_pFilesHook != NULL) {
         const char* pLabel = m_pSoundArchive->GetItemLabel(pSound->m_Id);
         if (pLabel != NULL) {
-            pWaveSoundFile = m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_WSD, FILE_TYPE_WSD, 0) : NULL;
+            pWaveSoundFile = m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, "wsd", "bxwsd", 0) : NULL;
             const void* pWaveArchiveFile =
-                m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_WSD, FILE_TYPE_WARC, 0) : NULL;
+                m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, "wsd", "bxwar", 0) : NULL;
             if (pWaveSoundFile != NULL && pWaveArchiveFile != NULL) {
                 internal::WaveArchiveFileReader reader(pWaveArchiveFile, false);
                 pWaveFile = reader.GetWaveFile(pInfo->index);
@@ -386,7 +376,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
             switch (soundType) {
             case SoundArchive::SOUND_TYPE_SEQ: {
                 const bool isFound = m_pFilesHook->IsEnabled() &&
-                                     m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_SEQ, FILE_TYPE_SEQ, 0) != NULL;
+                                     m_pFilesHook->GetFileAddress(pLabel, "seq", "bxseq", 0) != NULL;
                 isHookDisabled = !isFound;
                 break;
             }
@@ -395,7 +385,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
                 break;
             case SoundArchive::SOUND_TYPE_WAVE: {
                 const bool isFound = m_pFilesHook->IsEnabled() &&
-                                     m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_WSD, FILE_TYPE_WSD, 0) != NULL;
+                                     m_pFilesHook->GetFileAddress(pLabel, "wsd", "bxwsd", 0) != NULL;
                 isHookDisabled = !isFound;
                 break;
             }
@@ -712,7 +702,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::PrepareStreamS
         const char* pLabel = m_pSoundArchive->GetItemLabel(pSound->m_Id);
         if (m_pFilesHook->IsEnabled()) {
             pStream = m_pFilesHook->OpenFileStream(pStreamBuffer, STREAM_FILE_STREAM_BUFFER_SIZE, pCacheBuffer, cacheSize,
-                                                   pLabel, FILE_TYPE_STM);
+                                                   pLabel, "bxstm");
         }
     }
     if (pStream == NULL) {
@@ -751,7 +741,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::PrepareStreamS
         if (m_pFilesHook != NULL) {
             const char* pLabel = m_pSoundArchive->GetItemLabel(pSound->m_Id);
             if (pLabel != NULL && m_pFilesHook->IsEnabled()) {
-                pPrefetchData = m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_STM, FILE_TYPE_STP, 0);
+                pPrefetchData = m_pFilesHook->GetFileAddress(pLabel, "stm", "bxstp", 0);
             }
         }
         if (pPrefetchData == NULL) {
@@ -800,7 +790,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::PrepareSequenc
     if (m_pFilesHook != NULL) {
         const char* pLabel = m_pSoundArchive->GetItemLabel(pSound->m_Id);
         if (pLabel != NULL) {
-            pSeqFile = m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_SEQ, FILE_TYPE_SEQ, 0) : NULL;
+            pSeqFile = m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, "seq", "bxseq", 0) : NULL;
         }
     }
     u32 seqOffset = pInfo->startOffset;
@@ -847,9 +837,9 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::PrepareSequenc
                     m_pFilesHook->m_IsEnabled = true;
                 }
                 const void* pBankFile =
-                    m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_SEQ, FILE_TYPE_BANK, i) : NULL;
+                    m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, "seq", "bxbnk", i) : NULL;
                 const void* pWarcFile =
-                    m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, ITEM_TYPE_SEQ, FILE_TYPE_WARC, i) : NULL;
+                    m_pFilesHook->IsEnabled() ? m_pFilesHook->GetFileAddress(pLabel, "seq", "bxwar", i) : NULL;
                 if (!isEnabled) {
                     m_pSoundArchive->m_pInfoHook->m_IsEnabled = false;
                     m_pFilesHook->m_IsEnabled = false;

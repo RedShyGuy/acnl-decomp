@@ -1105,4 +1105,60 @@ bool stage::NpcInfo::IsSame(const NpcInfo& other) const
     }
     return false;
 }
+
+// 0x002F7384 | libgarden [tier A]
+Name GetCurrent()
+{
+    return s_Current;
+}
+
+// 0x002F7414 | libgarden [tier A]
+bool IsKind(u32 kind, Name name)
+{
+    if (name != NAME_NONE && (kind & ~detail::s_Kinds[name]) == 0) {
+        return true;
+    }
+    return false;
+}
+
+// 0x002FE95C | libgarden [tier A]
+Field* GetField(FieldName name)
+{
+    return Field::s_pFields[name];
+}
+
+// 0x0031336C
+s32 GetNpcHouseIndex(Name name)
+{
+    if (!IsKind(KIND_NPC_HOUSE, name)) {
+        return -1;
+    }
+    s32 count = 0;
+    for (Name i = NAME_VILLAGE; i < NAME_MAX; i = static_cast<Name>(i + 1)) {
+        if (i == name) {
+            return count;
+        }
+        if (IsKind(KIND_NPC_HOUSE, i)) {
+            count++;
+        }
+    }
+    return -1;
+}
+
+// 0x0030426C
+Name GetPrevious()
+{
+    return s_Previous;
+}
+
+// 0x0030048C
+void SetOffset(s8 x, s8 z)
+{
+    if (x != 0) {
+        s_OffsetX = x;
+    }
+    if (z != 0) {
+        s_OffsetZ = z;
+    }
+}
 } // namespace stage

@@ -74,12 +74,9 @@ inline void Unfreeze() // 0x0012D488
     s_State.flags &= ~FLAG_FROZEN;
 }
 
-// the date of the game (NOIPA: GCC would see that it returns a constant address and merge the calls; the
-// original calls it every time)
-inline const nn::fnd::DateTimeParameters* GetCurrentDate() // 0x002FB394
-{
-    return &s_CurrentDate;
-}
+// the date of the game (the original calls it everywhere, also from this file: not inline; its code lies in the
+// shared area 0x2FBxxx, the file there is unknown)
+const nn::fnd::DateTimeParameters* GetCurrentDate(); // 0x002FB394
 const nn::fnd::DateTimeParameters* GetRealDate(); // 0x0056C8FC
 s64 GetNow(); // 0x0056C010
 s64 GetRealNow(); // 0x0056C448

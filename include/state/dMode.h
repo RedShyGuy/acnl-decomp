@@ -157,6 +157,9 @@ public:
         }
     }
     Func GetState() const { return m_Callback; }
+    // (inline, name is ours) the state is func (the original passes the member function pointer, so a caller keeps
+    // it as a constant in .constdata; a plain comparison with GetState() needs none)
+    bool IsState(Func func) const { return m_Callback == func; }
 
     Func m_Callback;          // 0x0C
     u32 m_CallbackCounter;    // 0x14

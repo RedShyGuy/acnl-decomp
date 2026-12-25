@@ -121,3 +121,21 @@ JmpBlock::~JmpBlock()
 {
     // (only the members are destroyed)
 }
+
+// 0x0075E624
+FieldAttribute JmpBlock::GetAttribute(s32 unitX, s32 unitZ)
+{
+    return GetUnit(unitX, unitZ)->GetAttribute();
+}
+
+// 0x0060DCE4
+JmpUnit& JmpUnit::operator=(const JmpUnit& other)
+{
+    m_Heights[SIDE_NORTH] = other.m_Heights[SIDE_NORTH];
+    m_Heights[SIDE_WEST] = other.m_Heights[SIDE_WEST];
+    m_Heights[SIDE_SOUTH] = other.m_Heights[SIDE_SOUTH];
+    m_Heights[SIDE_EAST] = other.m_Heights[SIDE_EAST];
+    m_Attribute = other.m_Attribute;
+    m_Flags = other.m_Flags;
+    return *this;
+}

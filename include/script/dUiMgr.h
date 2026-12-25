@@ -25,40 +25,10 @@ public:
     UiMgr() : m_pRecept(NULL) {}
 
     // the recept of the next texts (NULL: none)
-    void Begin(IUiRecept* recept) // 0x005EB3C8
-    {
-        m_pRecept = recept;
-        m_System.m_pRecept = recept;
-        if (recept != NULL) {
-            recept->m_pOwner = &m_System;
-        }
-        m_System.m_Unknown0x10 = 1;
-        *m_System.m_pDate = *time::GetCurrentDate();
-        Insert* insert = m_System.m_pPhrase->GetInsert();
-        if (insert != NULL) {
-            insert->Clear();
-        }
-        m_System.m_Text.Clear();
-    }
-    void End() // 0x005EB3AC
-    {
-        IUiRecept* recept = m_System.m_pRecept;
-        if (recept != NULL) {
-            recept->m_pOwner = NULL;
-            m_System.m_pRecept = NULL;
-        }
-        m_pRecept = NULL;
-    }
+    void Begin(IUiRecept* recept); // 0x005EB3C8
+    void End(); // 0x005EB3AC
     // the string of the list and index of the string lists with the inserted words into word; true: found
-    bool ReadWord(IWord* word, const char* label, u32 index, u32 isColored) // 0x005EB434
-    {
-        bool result = false;
-        if (StrMgr::s_pInstance->GetString(&m_System.m_Text, label, index) &&
-            m_System.m_pSeq->Run(word, &m_System.m_Text, isColored)) {
-            result = true;
-        }
-        return result;
-    }
+    bool ReadWord(IWord* word, const char* label, u32 index, u32 isColored); // 0x005EB434
     // the string of the list and label with the inserted words into word; true: found
     bool ReadWordByLabel(IWord* word, const char* name, const char* label, u32 isColored); // 0x005EB26C
     // the string of the list and number (label "%03d") with the inserted words into word; true: found

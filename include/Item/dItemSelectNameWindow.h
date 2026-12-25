@@ -48,8 +48,8 @@ public:
     void Update(); // 0x0031F1DC
     // the own archive itm_slct_win.arc is read
     bool ReadArchive(); // 0x0031F264
-    // (inline, copy in the shared area) whether the window waits
-    bool IsWaiting() const { return GetState() == &ItemSelectNameWindow::State_Wait; } // 0x00724BD0
+    // whether the window waits (the original calls it)
+    bool IsWaiting() const; // 0x00724BD0
 
 private:
     // the window fits the text

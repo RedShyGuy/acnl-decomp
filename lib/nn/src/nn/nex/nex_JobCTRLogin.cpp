@@ -25,8 +25,6 @@ const u32 DESCRIPTION_260 = 260;
 const u32 DESCRIPTION_261 = 261;
 // the description of a wait that timed out
 const u32 DESCRIPTION_TIMEOUT = 0x3FE;
-// the service of the service locator request
-const char* const SERVICE_LOCATOR_PREFIX = "0000";
 
 // a waiting request: completed when the timeout passed, else checked again later
 inline void WaitOrTimeOut(JobLogin* pJob)
@@ -181,7 +179,7 @@ void nn::nex::JobCTRLogin::StepRequestAuthenticationToken()
 {
     char keyHash[12] = {0};
     char service[8];
-    std::memcpy(service, SERVICE_LOCATOR_PREFIX, sizeof(service));
+    std::memcpy(service, "0000", sizeof(service));
     InitializeEvent();
     std::strncpy(keyHash, m_pKeyHash, 8);
     nn::Result result = nn::friends::CTR::detail::RequestServiceLocatorWithoutLogin(&m_Event, m_Unknown0xE4, keyHash, service, 0, 0);

@@ -48,11 +48,7 @@ public:
     void Update(); // 0x002BACB8
     bool Finalize(); // 0x002BAC6C
     // the name pane N_itm_nm_00 / the window N_slct_win are shown
-    void SetNameVisible(bool visible) // 0x002BA070
-    {
-        m_IsNameVisible = visible;
-        SetFlagVisible(m_Layout.FindPane("N_itm_nm_00"), m_IsNameVisible);
-    }
+    void SetNameVisible(bool visible); // 0x002BA070
     void SetWindowVisible(bool visible)
     {
         m_IsWindowVisible = visible;

@@ -12,8 +12,6 @@ BsTourFieldResMgr* BsTourFieldResMgr::s_pInstance;
 
 namespace {
 
-// the texture of the bald grass
-const char* const GRASS_BALDNESS_PATH = "Bg/Outdoor/Textures/GrassBaldness.bcres";
 
 // the key of a resource path (the CRC of the path)
 inline mutil::ResourceKey MakeKey(const char* path)
@@ -36,7 +34,7 @@ bool BsTourFieldResMgr::EndInitialize()
 oml::framework::Result BsTourFieldResMgr::UpdateInitialize()
 {
     sead::Heap* heap = HeapInit::s_pStageHeap;
-    bool isLoaded = m_TextureMgr.Load(GRASS_BALDNESS_PATH).IsValid();
+    bool isLoaded = m_TextureMgr.Load("Bg/Outdoor/Textures/GrassBaldness.bcres").IsValid();
     // (the image of the array at 0x00857D48)
     const char* const names[FG_DATA_NUM] = {
         "FgDataTour/Default.bin", "FgDataTour/A0.bin", "FgDataTour/C0.bin", "FgDataTour/F0.bin",
@@ -110,7 +108,7 @@ FgDataLoader* BsTourFieldResMgr::GetFgData(const char* name)
 // 0x002CB144
 g3d::ResourceLoader* BsTourFieldResMgr::GetGrassBaldness()
 {
-    return m_TextureMgr.Get(MakeKey(GRASS_BALDNESS_PATH));
+    return m_TextureMgr.Get(MakeKey("Bg/Outdoor/Textures/GrassBaldness.bcres"));
 }
 
 // 0x002CB220

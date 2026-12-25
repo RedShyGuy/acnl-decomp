@@ -709,7 +709,10 @@ oml::framework::Result AcObjectBase::Calc()
 // 0x001F53EC slot 0x2C
 bool AcObjectBase::CanDraw() const
 {
-    return Actor::CanDraw();
+    if (Actor::CanDraw()) {
+        return true;
+    }
+    return false;
 }
 
 // 0x001F5400 slot 0x18

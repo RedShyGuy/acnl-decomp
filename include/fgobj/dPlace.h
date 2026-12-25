@@ -128,8 +128,9 @@ s32 FindPendingRequest(); // 0x0059F730
 void ConfirmPendingRequest(const SvFgName* item, s32 index, bool isUnknown); // 0x0059F7A4
 // the initiatives of the current player for the item planted by the request index (seeds, saplings, manure, fruit)
 void AddPlantingInitiative(s32 index); // 0x0059F9C0
-// a request of this console for a change at the unit x, z (handle, -1: none free; libgarden)
-s32 RequestPlace(PlaceType type, const SvFgName& replace, const SvFgName& fg1, const SvFgName& fg2, u8 x, u8 z, u8 layer, u8 treeFallDir,
+// a request of this console for a change at the unit x, z (handle, -1: none free; libgarden, but x and z are
+// s32: every caller passes them as words without narrowing them)
+s32 RequestPlace(PlaceType type, const SvFgName& replace, const SvFgName& fg1, const SvFgName& fg2, s32 x, s32 z, u8 layer, u8 treeFallDir,
                  u8 shakeType, bool fellTree, u8 treeCutCount); // 0x0059FC7C
 // the state of the request of handle (libgarden); a finished request is freed (not the pending types), a successful
 // plant or bury counts for the initiatives in the village, a successful THROW_SWAP_AFTER_PICK_UP cancels the pending

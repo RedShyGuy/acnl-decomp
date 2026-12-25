@@ -368,7 +368,7 @@ void nw::lyt::Pane::CalculateMtx(const DrawInfo& drawInfo)
 
             if (m_Rotate.x != 0.0f || m_Rotate.y != 0.0f) {
                 if (((m_Flag & FLAG_MTX_CONDITION_MASK) >> 4) != mtxCondition) {
-                    m_Flag = (m_Flag & ~FLAG_MTX_CONDITION_MASK) | (mtxCondition << 4);
+                    ut::SetBits(&m_Flag, FLAG_BIT_MTX_CONDITION, 2, mtxCondition);
 
                     f32 sinx, cosx, siny, cosy, sinz, cosz;
                     nn::math::SinCosFIdx(&sinx, &cosx, DegToFIdx(m_Rotate.x));
@@ -393,7 +393,7 @@ void nw::lyt::Pane::CalculateMtx(const DrawInfo& drawInfo)
                 }
             } else if (m_Rotate.z != 0.0f) {
                 if (((m_Flag & FLAG_MTX_CONDITION_MASK) >> 4) != mtxCondition) {
-                    m_Flag = (m_Flag & ~FLAG_MTX_CONDITION_MASK) | (mtxCondition << 4);
+                    ut::SetBits(&m_Flag, FLAG_BIT_MTX_CONDITION, 2, mtxCondition);
 
                     f32 sinz, cosz;
                     nn::math::SinCosFIdx(&sinz, &cosz, DegToFIdx(m_Rotate.z));

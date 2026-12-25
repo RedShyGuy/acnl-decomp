@@ -19,79 +19,17 @@ public:
     ListNode* GetLast() const { return m_pLast; }
 
     // appends an unlinked node
-    void PushBack(ListNode* node) // 0x0013F860
-    {
-        if (node->m_pNext != NULL || node->m_pPrev != NULL) {
-            return;
-        }
-        if (m_pFirst == NULL) {
-            m_pFirst = node;
-            m_pLast = node;
-            node->m_pPrev = NULL;
-            m_pFirst->m_pNext = NULL;
-            return;
-        }
-        m_pLast->m_pNext = node;
-        node->m_pPrev = m_pLast;
-        m_pLast = node;
-        node->m_pNext = NULL;
-    }
+    void PushBack(ListNode* node); // 0x0013F860
     void PushFront(ListNode* node);               // 0x0056BF38
     void Insert(ListNode* before, ListNode* node); // 0x0056BEC0
 
-    void Erase(ListNode* node) // 0x0013F72C
-    {
-        ListNode* prev = node->m_pPrev;
-        ListNode* next = node->m_pNext;
-        if (prev == NULL && next == NULL) {
-            // the only node (or not in the list)
-            if (m_pFirst == node && m_pLast == node) {
-                m_pFirst = NULL;
-                m_pLast = NULL;
-            }
-            return;
-        }
-        if (prev != NULL) {
-            prev->m_pNext = next;
-        } else if (m_pFirst == node) {
-            m_pFirst = next;
-        }
-        if (next != NULL) {
-            next->m_pPrev = prev;
-        } else if (m_pLast == node) {
-            m_pLast = prev;
-        }
-        node->m_pPrev = NULL;
-        node->m_pNext = NULL;
-    }
+    void Erase(ListNode* node); // 0x0013F72C
 
     // whether node is in the list
-    bool Contains(const ListNode* node) const // 0x00139764
-    {
-        if (node == NULL) {
-            return false;
-        }
-        for (ListNode* it = m_pFirst; it != NULL; it = it->m_pNext) {
-            if (it == node) {
-                return true;
-            }
-        }
-        return false;
-    }
+    bool Contains(const ListNode* node) const; // 0x00139764
 
     // unlinks all nodes
-    void Clear() // 0x00133B34
-    {
-        ListNode* node = m_pFirst;
-        while (node != NULL) {
-            ListNode* next = node->m_pNext;
-            node->m_pNext = NULL;
-            node->m_pPrev = NULL;
-            node = next;
-        }
-        m_pFirst = NULL;
-        m_pLast = NULL;
-    }
+    void Clear(); // 0x00133B34
 
     ListNode* m_pFirst;  // 0x4 (names after libgarden)
     ListNode* m_pLast;  // 0x8

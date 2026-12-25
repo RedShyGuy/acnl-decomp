@@ -859,8 +859,6 @@ void UpdateCaughtInsectSize(const SvFgName& insect)
 namespace {
 // the receiver kind of a letter to the future (SvMailPerson::SetKindFuture)
 const u8 MAIL_PERSON_KIND_FUTURE = 6;
-// the file and the labels of the default texts of the letters of the player
-const char* const DEFAULT_LETTER_FILE = "Mail_SP_First";
 const s32 DEFAULT_LETTER_LABEL = 3;
 const s32 DEFAULT_FUTURE_LETTER_LABEL = 4;
 
@@ -891,10 +889,10 @@ void SvPlayerLetterTexts::SetDefault()
         Func56DE5C(&name, netgame::PLAYER_NO_MY_NO);
         adapt.GetPhrase()->SetWord2B4(name, 0);
     }
-    adapt.LoadPlayerTexts(&mail, DEFAULT_LETTER_FILE, DEFAULT_LETTER_LABEL, false, NULL);
+    adapt.LoadPlayerTexts(&mail, "Mail_SP_First", DEFAULT_LETTER_LABEL, false, NULL);
     SetLetterTextsFrom(this, &mail);
     SvPlayer* player = SvGetCurrentPlayer();
-    adapt.LoadPlayerTexts(&mail, DEFAULT_LETTER_FILE, DEFAULT_FUTURE_LETTER_LABEL, true,
+    adapt.LoadPlayerTexts(&mail, "Mail_SP_First", DEFAULT_FUTURE_LETTER_LABEL, true,
                           player != NULL ? &player->playerInfo : NULL);
     SetLetterTextsFrom(this, &mail);
     adapt.End();

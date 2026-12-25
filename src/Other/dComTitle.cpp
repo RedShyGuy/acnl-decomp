@@ -389,3 +389,9 @@ ComTitle::~ComTitle()
 {
     // (only the members are destroyed)
 }
+
+// 0x0076718C (name is ours)
+bool ComTitle::IsBusy() const
+{
+    return GetState() == &ComTitle::State_Out || GetState() == &ComTitle::State_In;
+}

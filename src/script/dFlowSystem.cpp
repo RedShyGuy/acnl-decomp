@@ -155,4 +155,10 @@ FlowSystem::FlowSystem(nn::fnd::DateTimeParameters* pDate)
     }
 }
 
+// 0x0075DD30
+bool FlowSystem::IsFinished() const
+{
+    return m_pCurrent == NULL && m_Message.m_State == FlowMessage::STATE_NONE;
+}
+
 } // namespace script

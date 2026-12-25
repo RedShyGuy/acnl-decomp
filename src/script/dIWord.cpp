@@ -24,4 +24,16 @@ bool IWord::IsSv() const
 {
     return false;
 }
+
+// 0x0075C908
+bool IWord::IsEmpty() const
+{
+    const char16* text = GetWord();
+    u32 size = GetSize();
+    bool isEmpty = true;
+    if (text != NULL && size != 0 && *text != 0) {
+        isEmpty = false;
+    }
+    return isEmpty;
+}
 } // namespace script

@@ -5,12 +5,6 @@
 
 namespace net {
 namespace nex {
-namespace {
-// the keys of the encryption of the uploaded data
-const char* const UPLOAD_KEY = "gvskivgchsuj7ifc";
-const char* const UPLOAD_KEY_2 = "smzglqryoieeblrd";
-} // namespace
-
 // 0x00954678
 u32 net::nex::System::s_FrameCount;
 // 0x0095467C
@@ -390,7 +384,7 @@ void net::nex::System::StateConnectedNex()
         return;
     case Command::UPLOAD_DATA:
         if (m_Impl.HasDataStore() && param.upload.data != NULL && param.upload.size != 0) {
-            nn::crypto::EncryptAndGenerateAes128Ccm(param.upload.work, param.upload.data, param.upload.size, UPLOAD_KEY);
+            nn::crypto::EncryptAndGenerateAes128Ccm(param.upload.work, param.upload.data, param.upload.size, "gvskivgchsuj7ifc");
             if (m_Impl.UploadData(param.upload.work, param.upload.size + 32, param.upload.dataId,
                                   static_cast<const Impl::UploadInfo*>(param.upload.info), NULL, 0)) {
                 CmdSuccess();
@@ -428,7 +422,7 @@ void net::nex::System::StateConnectedNex()
         if (m_Impl.HasDataStore()) {
             u32 size;
             if (m_Impl.DownloadData(param.download.dataId, param.download.work, param.download.size + 32, &size) && size != 0 &&
-                nn::crypto::DecryptAndVerifyAes128Ccm(param.download.buffer, param.download.work, size, UPLOAD_KEY)) {
+                nn::crypto::DecryptAndVerifyAes128Ccm(param.download.buffer, param.download.work, size, "gvskivgchsuj7ifc")) {
                 *param.download.length = size - 32;
                 CmdSuccess();
                 return;
@@ -457,7 +451,7 @@ void net::nex::System::StateConnectedNex()
         return;
     case Command::UPLOAD_DATA_2:
         if (m_Impl.HasDataStore() && param.upload.data != NULL && param.upload.size != 0) {
-            nn::crypto::EncryptAndGenerateAes128Ccm(param.upload.work, param.upload.data, param.upload.size, UPLOAD_KEY_2);
+            nn::crypto::EncryptAndGenerateAes128Ccm(param.upload.work, param.upload.data, param.upload.size, "smzglqryoieeblrd");
             if (m_Impl.UploadData(param.upload.work, param.upload.size + 32, NULL,
                                   static_cast<const Impl::UploadInfo*>(param.upload.info), NULL, 0)) {
                 CmdSuccess();

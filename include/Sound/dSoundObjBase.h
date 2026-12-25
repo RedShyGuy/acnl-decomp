@@ -28,8 +28,8 @@ public:
     };
 
     SoundObjBase(); // 0x0020B4D4
-    virtual ~SoundObjBase(); // 0x0020B570 slot 0x00
     // 0x0020B56C slot 0x04 (deleting dtor)
+    virtual ~SoundObjBase() {} // 0x0020B570 slot 0x00
     // the first position of the object (the stage decides the type)
     virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x0020AA88 slot 0x08
     virtual void Stop(); // 0x0020B498 slot 0x0C

@@ -541,3 +541,10 @@ const char* ItemSelectWindow::GetName(Func func) const
 
 // 0x00819D80
 template void state::Mode<ItemSelectWindow>::Change(Func func);
+
+// 0x002BA070
+void ItemSelectWindow::SetNameVisible(bool visible)
+{
+    m_IsNameVisible = visible;
+    SetFlagVisible(m_Layout.FindPane("N_itm_nm_00"), m_IsNameVisible);
+}

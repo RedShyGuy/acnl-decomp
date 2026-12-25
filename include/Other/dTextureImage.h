@@ -33,10 +33,7 @@ struct TextureImage16 : public TextureImage
     TextureImage16(u16* data, u32 width, u32 height) : TextureImage(data, width, height) {}
 
     // (copy for the game) the pixel at x, y
-    u16 GetPixel(u32 x, u32 y) const // 0x0070E454
-    {
-        return m_pData[GetIndex(x, y)];
-    }
+    u16 GetPixel(u32 x, u32 y) const; // 0x0070E454
     // the color of the pixel at x, y (the low four bits, the alpha, are kept)
     void SetColor(u32 x, u32 y, u16 color); // 0x001C5184
     void SetPixel(u32 x, u32 y, u16 value); // 0x001C51B0

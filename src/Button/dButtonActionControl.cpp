@@ -91,6 +91,12 @@ void ButtonActionControl::CheckInputForNodeOk()
     }
 }
 
+// 0x002F617C
+void ButtonActionControl::State_Custom()
+{
+    FUN_002f7300();
+}
+
 // 0x002F6188 slot 0x10 (name after libgarden)
 void ButtonActionControl::Process()
 {
@@ -703,7 +709,7 @@ s32 ButtonActionControl::GetPressedIndex() const
 // 0x00724214 | libgarden [tier A]
 s32 ButtonActionControl::GetSelectedIndex() const
 {
-    if (m_pFunc == &ButtonActionControl::FUN_002f7300) {
+    if (m_pFunc == &ButtonActionControl::State_Custom) {
         return -1;
     }
     if (m_pCurrent != NULL) {
@@ -735,4 +741,10 @@ void ButtonActionControl::DisableHandCursor()
 {
     BsMenuMgr::Get()->m_HandMode = 0;
     BsMenuMgr::Get()->m_pBsHandCursor->Disable();
+}
+
+// 0x00724488
+bool ButtonActionControl::IsSelectingOk() const
+{
+    return (m_Flags & IS_SELECTING_OK) != 0;
 }

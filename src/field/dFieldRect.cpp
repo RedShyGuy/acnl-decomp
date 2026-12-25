@@ -83,3 +83,28 @@ FieldRect::iterator FieldRect::begin() const
     it.m_Position.y = min.y;
     return it;
 }
+
+// 0x00748F88
+bool FieldRect::Contains(const Vector2i& pos) const
+{
+    if (min.x <= pos.x && pos.x <= max.x && min.y <= pos.y && pos.y <= max.y) {
+        return true;
+    }
+    return false;
+}
+
+// 0x00748F74
+s32 FieldRect::GetWidth() const
+{
+    return (max.x - min.x) + 1;
+}
+
+// 0x0052F954
+FieldRect& FieldRect::operator+=(const Vector2i& offset)
+{
+    min.x += offset.x;
+    min.y += offset.y;
+    max.x += offset.x;
+    max.y += offset.y;
+    return *this;
+}

@@ -77,10 +77,7 @@ public:
         }
     }
     // no flow and no message runs (name is ours)
-    bool IsFinished() const // 0x0075DD30
-    {
-        return m_pCurrent == NULL && m_Message.m_State == FlowMessage::STATE_NONE;
-    }
+    bool IsFinished() const; // 0x0075DD30
     FlowSeq* GetCurrent() { return m_pCurrent; } // 0x00600CB8
     nn::fnd::DateTimeParameters* GetDate() { return m_pDate; } // 0x00600D80
     // (inline) the state machine

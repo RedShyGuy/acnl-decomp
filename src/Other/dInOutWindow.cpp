@@ -49,7 +49,7 @@ void InOutWindow::Setup(const InitArg& arg)
     m_InAnim.Initialize(g_FormatBuffer.getCString(), reader);
     g_FormatBuffer.format("%s_%s.bclan", name, "out");
     m_OutAnim.Initialize(g_FormatBuffer.getCString(), reader);
-    m_pGroup = m_Layout.FindGroup("G_inout_00");
+    m_pGroup = m_Layout.FindGroup("G_inout_00", false);
     if (m_pGroup == NULL) {
         m_pGroup = m_Layout.FindGroup("G_inout");
     }

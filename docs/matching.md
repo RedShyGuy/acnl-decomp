@@ -10,6 +10,13 @@ rule is a hint where to look, it never justifies writing code that is wrong or u
     --debug --no_debug_macros --no_multibyte_chars
     C++: --cpp --no_exceptions --rtti     C: --c99     *Thumb.cpp: --thumb
 
+Open: the original calls `sprintf`, `swprintf` and `vsnprintf` of the C library itself (sead, pia, mw, imgdb,
+nw::ut), where our ARMCC calls `__2sprintf` (with references to the `_printf_*` parts it needs) and
+`__c89vsnprintf`. `--library_interface=aeabi_clib` gives the plain names but also turns `__hardfp_sinf`/`floorf`
+into `sinf`/`floorf` and changes the ctype tests (`__rt_ctype_table`), which the original has (measured: 9 lost);
+rvct30/31/40 and their `_c90` variants keep a specialised sprintf. Declaring the functions in a namespace or calling
+them as `std::` does not change it.
+
 A file with ARM and Thumb functions (like the original dSvShopZakka.cpp) switches with `#pragma thumb` and
 `#pragma arm`; only files that are Thumb code from the start to the end are `*Thumb.cpp` (data alone does not
 make a file ARM: a file with Thumb functions and a table is `*Thumb.cpp`). An inline function of a header that uses a
@@ -70,6 +77,22 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
 - `bl X; pop {..., pc}` instead of the tail call `b X`: X is an inline function (header) or a template
   that was emitted in this file but not inlined. `b X` is an ordinary function.
 - Functions that the original always calls belong in the .cpp, not inline in the header.
+  Many small helpers that have copies in the shared areas are called by every user in the original, also by the
+  functions of their own file (`stage::GetCurrent` from about 800 functions, `stage::IsKind`, `time::GetCurrentDate`,
+  `ssys::ma::lyt::Animation::IsDone`, `HeapAllocator::DestroyHeap`, the `HumanModel::GetAnim*` getters, `UiMgr::Begin`/
+  `End`/`ReadWord`, `ItemDragWindow::IsMoving`): ARMCC inlines every inline function of a header, so they are declared in
+  the header and defined at the end of their .cpp (behind their callers there). Finder: scratchpad `calledinl.py` (header
+  functions with an address that the original calls with `bl`, by the number of callers that do not match). About +450.
+  - A function that becomes smaller this way may now be inlined into its only caller of the file, which the original
+    calls (open: `AcPlayer::EndWalk` in `EndNetWalk`, `fgobj::RequestThrow` and `PlaceHole` in their `…Entry`
+    functions, the `WordCPtr` constructor in `WordCPtrSv`).
+- A function inlined by one file but called by all others was defined in a file of the same `--multifile` group as
+  the inlining one: `ChoiceStandard::Stop`/`SetItem`/`Start` are inlined by `TalkSystem::StopChoice`/`SetChoiceItem`/
+  `StartChoice` and called by the menus, so dChoiceStandard.cpp and dTalkSystem.cpp are one group
+  (`cmake/multifile_groups.txt`).
+- Parameters that the callers pass as whole words without narrowing them are words in the original, whatever another
+  source says: `fgobj::RequestPlace` takes x and z as `s32` (libgarden: `u8`); with `u8` ARMCC masks them with
+  `and #255` in every caller.
 - A large inline helper shared by two thin wrappers is kept out of line, and ARMCC inlines the wrappers
   instead (their callers then call the helper). If the original's wrappers contain the whole body, the original
   had no shared helper: write the body in each function (`BsHandItem::Item::MoveNpc`/`MoveNpc2`,
@@ -160,6 +183,16 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
 4. An unreferenced external variable gets a section of its own. A gap in the middle of the original
    data means its only user was removed by armlink.
 5. Zero-initialised objects larger than 8 bytes go to `.bss`, also with `= {0}`.
+6. Unnamed constants in `.constdata` (member function pointers, the images of local aggregates) follow rule 1
+   and, inside a size class, the order of their first use in the translation unit; the constants of inline
+   functions defined in headers come first, in the order of the definitions (a used `void SetX() { m_p = &A::X; }`
+   in a class body puts `&A::X` before every constant of the .cpp). The uses in the functions of one file share one
+   constant; each file of a `--multifile` group and a template body have their own (ButtonActionControl's
+   constructor has a second `&State_Normal` at 0x858274), and a comparison with a member function pointer
+   (`m_p == &A::X`) needs none. With `--multifile` the files count in the order of the command line.
+   Functions of several files that load the same unnamed constant from the original's `.rodata` were one
+   compilation (scratchpad tool mfconst.py lists them; mfcmp.py compiles a group in every order and compares
+   its `.constdata` with the original).
 
 `const nn::Handle X;` is initialised dynamically; a constant handle is an aggregate
 (`const nn::HandleValue X = {0};`).
@@ -233,6 +266,23 @@ section after the gap has a different offset.
 
 - An `Angle16` argument copied over the stack (`strh rX, [sp, #n]` ... `ldr r1, [sp, #n]`) is an `Angle16`
   object such as `actor->m_Rotation.y`; `math::Angle16::Make(static_cast<u16>(value))` gives `uxth r1, r0`.
+- `push {r4, lr}; bl f; cmp r0, #0; movne r0, #1; pop {r4, pc}` for a bool function that forwards another bool
+  function is `if (f()) { return true; } return false;`; `return f();`, `return f() ? true : false;`,
+  `return f() != false;` and `return !!f();` all give the tail call `b f` (Base::CanCalc, BsScene::CanDraw).
+- `push {r4, lr}` in a function without a call: the original called a function of one instruction and armlink put
+  that instruction in place of the `bl` (`mov r0, #1` for Process::CanCalc). The source has the call; where we
+  inline the callee (a header inline function), the original saw no body.
+- Bits of a byte flag cleared with `and rX, rX, #imm8` (`#254`, `#207`) instead of `bic rX, rX, #1`: the mask was
+  made in the type of the field before it was applied (`const T mask = T(~(1 << pos)); *bits &= mask;`). A mask
+  of type `int` (`m_Flag &= ~FLAG_X`, also over an inline function with a mask parameter) gives `bic`. The layout
+  code clears pane and material flags only this way (595 sites, no `bic` at Pane+0xB7), and sets a bit as
+  `and #254; orr #1` also for a constant true: `nw::ut::SetBit`/`SetBits`/`ClearBits` in nw/ut/ut_Bit.h. Bitfields
+  and plain `&= ~X` keep `bic` (906 sites).
+- Open: `~TextAreaOneLine` (0x507C54) is called by the destructors of Chat/Birth/Friend/Comment and by its own
+  deleting destructor's neighbours, but inlined into `~TextAreaOneLineComTitle` and into its own deleting
+  destructor; all of them lie interleaved in one block. ARMCC inlines a base destructor into every derived one of
+  the same compilation (explicit or implicit, before or after its definition, also with `--multifile`), so no
+  layout of our files gives both; the same holds for `g3d::Model::~Model` (inlined only into SkeletalModel).
 - `ldrb; ands r0, r0, #1; movne r0, #1` for a returned bit is `if (flags & 1) { return true; } return false;`
   (`return flags & 1;` gives `and r0, r0, #1`).
 - `mov r1, #a; movne r1, #b` is a default with an `if` (`u16 bits = A; if (x) { bits = B; }`);
@@ -267,10 +317,9 @@ section after the gap has a different offset.
 - A small member function that the original calls instead of inlining, and whose only copy lies in its own class's
   code region (between the functions of its .cpp), was a normal function of that .cpp, not an inline function of
   the header: define it there (`BsMenuMgr::Get` 0x6D29B4, `LoadSplit::IsSucceeded` 0x56B7E4).
-  Copies in the collection areas (0x72xxxx–0x78xxxx, 0x13xxxx) say nothing about the file. Open:
-  `script::ChoiceStandard::Stop` 0x5E5458 is called by the menus' `Build…Choices` but inlined by
-  `TalkSystem::StopChoice` 0x6044E8 (moving it into the .cpp loses StopChoice); maybe the script files were one
-  `--multifile` group, or armlink folded two functions with the same body.
+  Copies in the collection areas (0x72xxxx–0x78xxxx, 0x13xxxx) say nothing about the file.
+  (`script::ChoiceStandard::Stop`, called by the menus and inlined by `TalkSystem::StopChoice`: a `--multifile` group,
+  see “Files”.)
 - Open: in many `Player*` functions of dPlayerApi the original sets r0 (`mov r0, #4`) before r1 (`mov r1, #0`) for
   `PlayerGetActor(PLAYER_NO_MAX, false)`; a direct call always sets r1 first, whatever the parameter types or
   optimisation options. r0 comes first when the player number is the parameter of an inlined function with its own
@@ -287,6 +336,12 @@ section after the gap has a different offset.
   is no fourth argument), the `PlayerStartTransaction*` wrappers a `u8` kind.
 - `ldrb; cmp r0, #1` for a `bool` member is `m_IsJoined == true` (pia `Mesh`).
 - `ldrh a; ldrh b; ldr base; add a, b; add base` is `base + (a + b)` (pia `LocalMessage::SetData`).
+- A member function pointer `{fn, 0}` to a three-instruction function `ldr r1, [r0]; ldr r1, [r1, #N]; bx r1`:
+  ARMCC represents a pointer to a virtual function as `{N, 1}`, so the original pointed to a non-virtual function
+  that calls the virtual one (`ButtonActionControl::State_Custom` 0x2F617C calls slot 0x38; `SvStep<…>::Step_*`).
+- A namespace-scope `const char* const X = "...";` is a pointer object in `.constdata` that every use loads
+  (`ldr rX, =obj; ldr rY, [rX]`); a string written in the call is addressed pc-relative (`add rY, pc, #n`) or
+  through its own literal. The original wrote the strings in the calls (ItemDragIconGroup "item_icon").
 - Member function pointers: copied through a parameter of an inline function (`SetStep(&X::F, "X::F")`)
   they move with `ldm/stm` or `vldm/vstm`; `static_cast<F>(&X::F)` written in the function itself gives
   `ldrd/strd` from the constant. pia's `SetStep` stores through an inline member of the step

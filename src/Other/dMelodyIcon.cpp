@@ -40,7 +40,7 @@ void MelodyIcon::SetPosition(u8 position, bool isSound, bool isMoved)
     m_Position = position;
     if (isMoved) {
         m_pPositionPane->m_Translate.y = m_BottomY + position * POSITION_STEP;
-        m_pPositionPane->m_Flag &= ~nw::lyt::Pane::FLAG_MTX_CONDITION_MASK;
+        nw::ut::ClearBits(&m_pPositionPane->m_Flag, nw::lyt::Pane::FLAG_MTX_CONDITION_MASK);
     }
     m_Layout.BindAnimation(&m_KindAnim);
     m_KindAnim.SetFrame(m_Position);

@@ -62,7 +62,10 @@ void BsScene::HandleInitializationResult(oml::framework::Result result)
 // 0x00607924 slot 0x14
 bool BsScene::CanFinalize() const
 {
-    return Base::CanFinalize();
+    if (Base::CanFinalize()) {
+        return true;
+    }
+    return false;
 }
 
 // 0x00607198 slot 0x1C
@@ -196,7 +199,10 @@ void BsScene::HandleCalcResult(oml::framework::Result result)
 // 0x00607898 slot 0x2C
 bool BsScene::CanDraw() const
 {
-    return Base::CanDraw();
+    if (Base::CanDraw()) {
+        return true;
+    }
+    return false;
 }
 
 // 0x006078AC slot 0x34

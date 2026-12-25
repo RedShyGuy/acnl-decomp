@@ -30,8 +30,6 @@ namespace {
 // the command cache sizes of the layouts
 const u32 DATE_CMD_CACHE_SIZE = 0x5000;
 const u32 TIME_CMD_CACHE_SIZE = 0x4500;
-// the group of the in and out animations
-const char* const INOUT_GROUP = "G_inout_00";
 // the frames of the title icons (ComTitle::Set)
 const s32 TITLE_ICON_CLOCK = 36;
 const s32 TITLE_ICON_BIRTHDAY = 34;
@@ -383,7 +381,7 @@ void BsMenuSetupTime::AttachPane(nw::lyt::Pane* parent, nw::lyt::Pane* pane)
         return;
     }
     pane->m_Translate.x = 0.0f;
-    pane->m_Flag &= ~nw::lyt::Pane::FLAG_MTX_CONDITION_MASK;
+    nw::ut::ClearBits(&pane->m_Flag, nw::lyt::Pane::FLAG_MTX_CONDITION_MASK);
     if (pane->m_pParent != NULL) {
         pane->m_pParent->RemoveChild(pane);
     }
@@ -766,7 +764,7 @@ void BsMenuSetupTime::State_DateIn()
         m_DateInAnim.IncreaseFrame();
         return;
     }
-    m_DateLayout.UnbindAnimation(&m_DateInAnim, m_DateLayout.FindGroup(INOUT_GROUP), false);
+    m_DateLayout.UnbindAnimation(&m_DateInAnim, m_DateLayout.FindGroup("G_inout_00"), false);
     Change(&BsMenuSetupTime::State_CommonButtonIn);
 }
 
@@ -777,7 +775,7 @@ void BsMenuSetupTime::State_TimeIn()
         m_TimeInAnim.IncreaseFrame();
         return;
     }
-    m_TimeLayout.UnbindAnimation(&m_TimeInAnim, m_TimeLayout.FindGroup(INOUT_GROUP), false);
+    m_TimeLayout.UnbindAnimation(&m_TimeInAnim, m_TimeLayout.FindGroup("G_inout_00"), false);
     Change(&BsMenuSetupTime::State_CommonButtonIn);
 }
 
@@ -787,7 +785,7 @@ void BsMenuSetupTime::Trans_DateIn()
     m_IsDate = 1;
     SetFlagVisible(m_DateLayout.FindPane("N_all_00"), true);
     SetFlagVisible(m_TimeLayout.FindPane("N_all_00"), false);
-    m_DateLayout.BindAnimation(&m_DateInAnim, m_DateLayout.FindGroup(INOUT_GROUP), false);
+    m_DateLayout.BindAnimation(&m_DateInAnim, m_DateLayout.FindGroup("G_inout_00"), false);
     m_DateInAnim.SetFrame(0.0f);
     SetupDate();
     for (s32 i = 0; i < static_cast<s32>(BUTTON_NUM); i++) {
@@ -815,7 +813,7 @@ void BsMenuSetupTime::Trans_TimeIn()
     m_IsDate = 0;
     SetFlagVisible(m_DateLayout.FindPane("N_all_00"), false);
     SetFlagVisible(m_TimeLayout.FindPane("N_all_00"), true);
-    m_TimeLayout.BindAnimation(&m_TimeInAnim, m_TimeLayout.FindGroup(INOUT_GROUP), false);
+    m_TimeLayout.BindAnimation(&m_TimeInAnim, m_TimeLayout.FindGroup("G_inout_00"), false);
     m_TimeInAnim.SetFrame(0.0f);
     SetupTime();
     for (s32 i = 0; i < static_cast<s32>(BUTTON_NUM); i++) {
@@ -846,7 +844,7 @@ void BsMenuSetupTime::State_DateOut()
         m_DateOutAnim.IncreaseFrame();
         return;
     }
-    m_DateLayout.UnbindAnimation(&m_DateOutAnim, m_DateLayout.FindGroup(INOUT_GROUP), false);
+    m_DateLayout.UnbindAnimation(&m_DateOutAnim, m_DateLayout.FindGroup("G_inout_00"), false);
     Apply();
     switch (m_SetupKind) {
     case BsMenuMgr::MENU_SETUP_TIME_CLOCK:
@@ -879,7 +877,7 @@ void BsMenuSetupTime::State_TimeOut()
         m_TimeOutAnim.IncreaseFrame();
         return;
     }
-    m_TimeLayout.UnbindAnimation(&m_TimeOutAnim, m_TimeLayout.FindGroup(INOUT_GROUP), false);
+    m_TimeLayout.UnbindAnimation(&m_TimeOutAnim, m_TimeLayout.FindGroup("G_inout_00"), false);
     Apply();
     if (m_SetupKind == BsMenuMgr::MENU_SETUP_TIME_CLOCK) {
         if (BsMenuMgr::s_Result != 1) {
@@ -912,7 +910,7 @@ void BsMenuSetupTime::State_TimeOut()
 // 0x0028C84C (name from the state table)
 void BsMenuSetupTime::Trans_DateOut()
 {
-    m_DateLayout.BindAnimation(&m_DateOutAnim, m_DateLayout.FindGroup(INOUT_GROUP), false);
+    m_DateLayout.BindAnimation(&m_DateOutAnim, m_DateLayout.FindGroup("G_inout_00"), false);
     m_DateOutAnim.SetFrame(0.0f);
     if (m_SetupKind != BsMenuMgr::MENU_SETUP_TIME_CLOCK) {
         m_Bg.Change(&SetDateTimeBg::State_Out);
@@ -926,7 +924,7 @@ void BsMenuSetupTime::Trans_DateOut()
 // 0x0028C8F4 (name from the state table)
 void BsMenuSetupTime::Trans_TimeOut()
 {
-    m_TimeLayout.BindAnimation(&m_TimeOutAnim, m_TimeLayout.FindGroup(INOUT_GROUP), false);
+    m_TimeLayout.BindAnimation(&m_TimeOutAnim, m_TimeLayout.FindGroup("G_inout_00"), false);
     m_TimeOutAnim.SetFrame(0.0f);
     if (BsMenuMgr::s_Result == 1) {
         m_Bg.Change(&SetDateTimeBg::State_Out);

@@ -3,6 +3,7 @@
 #include "decomp.h"
 #include "nw/lyt/lyt_TexMap.h"
 #include "nw/lyt/lyt_Types.h"
+#include "nw/ut/ut_Bit.h"
 #include "nw/ut/ut_Color8.h"
 
 namespace nw {
@@ -36,12 +37,19 @@ public:
         u32 blendMode : 1;
         u32 reserve : 21;
     };
+    // the positions of the bits of m_Flag (names are ours)
+    enum FlagBit
+    {
+        FLAG_BIT_USER_ALLOCATED,
+        FLAG_BIT_TEXTURE_ONLY,
+        FLAG_BIT_CACHE_VALID
+    };
     // the bits of m_Flag
     enum Flag
     {
-        FLAG_USER_ALLOCATED = 1 << 0,   // not deleted with its pane
-        FLAG_TEXTURE_ONLY = 1 << 1,     // drawn without a texture combiner of its own (res bit 11)
-        FLAG_CACHE_VALID = 1 << 2       // the texture coordinates of the pane are up to date
+        FLAG_USER_ALLOCATED = 1 << FLAG_BIT_USER_ALLOCATED, // not deleted with its pane
+        FLAG_TEXTURE_ONLY = 1 << FLAG_BIT_TEXTURE_ONLY,     // drawn without a texture combiner of its own (res bit 11)
+        FLAG_CACHE_VALID = 1 << FLAG_BIT_CACHE_VALID        // the texture coordinates of the pane are up to date
     };
 
     // the parts
@@ -110,8 +118,8 @@ public:
     bool IsUserAllocated() const { return (m_Flag & FLAG_USER_ALLOCATED) != 0; }
     bool IsTextureOnly() const { return (m_Flag & FLAG_TEXTURE_ONLY) != 0; }
     bool IsCacheValid() const { return (m_Flag & FLAG_CACHE_VALID) != 0; }
-    void SetCacheDirty() { m_Flag &= ~FLAG_CACHE_VALID; }
-    void SetCacheValid() { m_Flag |= FLAG_CACHE_VALID; }
+    void SetCacheDirty() { ut::SetBit(&m_Flag, FLAG_BIT_CACHE_VALID, false); }
+    void SetCacheValid() { ut::SetBit(&m_Flag, FLAG_BIT_CACHE_VALID, true); }
 
 protected:
     void Init(); // 0x004BE114 | nintendogs:bytes [tier A]

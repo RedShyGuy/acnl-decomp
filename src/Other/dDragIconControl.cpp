@@ -65,7 +65,7 @@ void DragIconControl::Process()
                 // the icon flies back
                 node->ResetDragAnimation();
                 GetCurrentIcon()->OnDropTargetLeave();
-                m_pFunc = &ButtonActionControl::FUN_002f7300;
+                m_pFunc = &ButtonActionControl::State_Custom;
                 SoundMgr::PlaySound(SE_SYS_ITEM_ICON_SET, GetCurrentIcon()->GetPan());
                 return;
             }
@@ -106,7 +106,7 @@ void DragIconControl::Process()
             node->RewindDragAnimation();
             node->Select(false, false);
             GetCurrentIcon()->OnDropTargetLeave();
-            m_pFunc = &ButtonActionControl::FUN_002f7300;
+            m_pFunc = &ButtonActionControl::State_Custom;
             SoundMgr::PlaySound(SE_SYS_ITEM_ICON_SET, GetCurrentIcon()->GetPan());
             return;
         }
@@ -388,7 +388,7 @@ void DragIconControl::CheckInputForNodeTouch()
             node->RewindDragAnimation();
             node->Select(false, false);
             GetCurrentIcon()->OnDropTargetLeave();
-            m_pFunc = &ButtonActionControl::FUN_002f7300;
+            m_pFunc = &ButtonActionControl::State_Custom;
             GetHandCursor()->Release(false);
             SoundMgr::PlaySound(SE_SYS_ITEM_ICON_SET, GetCurrentIcon()->GetPan());
             return;
@@ -442,7 +442,7 @@ void DragIconControl::EndDrag(bool keep, SeID se)
             SoundMgr::PlaySound(se, GetCurrentIcon()->GetPan());
         }
         if (keep) {
-            m_pFunc = &ButtonActionControl::FUN_002f7300;
+            m_pFunc = &ButtonActionControl::State_Custom;
         } else {
             GetCurrentIcon()->SetAttached(true);
             Reset();
@@ -831,4 +831,10 @@ s32 DragIconControl::GetNameIndex(s32 current, s32 pending)
         return GetSelectedIndex();
     }
     return current;
+}
+
+// 0x0071BAD4
+s32 DragIconControl::GetCurrentIndex() const
+{
+    return m_pCurrent != NULL ? m_pCurrent->m_Index : -1;
 }

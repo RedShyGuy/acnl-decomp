@@ -326,22 +326,9 @@ public:
     static bool s_IsLiveRequested;
 
     // a pause reason other than 0x20 (and other than 0x10 alone) is set
-    bool IsPaused() const // 0x007680A0
-    {
-        u32 flags = m_PauseFlags;
-        if (flags & PAUSE_FLAG_20) {
-            flags ^= PAUSE_FLAG_20;
-        }
-        if (flags & PAUSE_FLAG_10) {
-            return flags != PAUSE_FLAG_10;
-        }
-        return flags != 0;
-    }
+    bool IsPaused() const; // 0x007680A0
 
-    nw::snd::SoundPlayer* GetSoundPlayer(u32 index) // 0x00767F20
-    {
-        return m_pSoundPlayers[index];
-    }
+    nw::snd::SoundPlayer* GetSoundPlayer(u32 index); // 0x00767F20
 
     // the sound in the handle (only with the audio player)
     nw::snd::SoundStartable::StartResult StartSound(nw::snd::SoundHandle* handle, u32 soundId); // 0x006B2884

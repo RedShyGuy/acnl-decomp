@@ -31,12 +31,7 @@ public:
     // the text buffer into the text boxes
     void CommitText(); // 0x005E3A64 | libgarden [tier A]
     // (inline) the width of the written text in the text box (name is ours)
-    f32 MeasureWidth() const // 0x0075BDAC
-    {
-        const char16* begin = m_Main.m_pText;
-        const char16* end = m_Main.m_pBuf[m_Main.m_Count - 1].pText;
-        return Chip::MeasureWidth(m_pTextBox, &begin, &end);
-    }
+    f32 MeasureWidth() const; // 0x0075BDAC
 
     RenderMain m_Main;             // 0x00
     RenderTrace m_Trace;           // 0x44

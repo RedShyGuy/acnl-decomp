@@ -14,14 +14,7 @@ public:
 
     u32 GetU32(); // 0x00566974
     // a value in [0, 1) from the upper 23 bits of the state (inline; the copy lies in the shared code)
-    f32 GetF32() // 0x0013C938
-    {
-        Step();
-        u32 bits = 0x3F800000 | (m_State >> 9);
-        f32 value;
-        memcpy(&value, &bits, sizeof(value));
-        return value - 1.0f;
-    }
+    f32 GetF32(); // 0x0013C938
     // a value in [0, max)
     s32 GetS32(s32 max); // 0x005669B0
     // sets the state (name is ours; the static initializers 0x00785418 (object 0x00953BEC) and 0x007A04C4 (g_Random,

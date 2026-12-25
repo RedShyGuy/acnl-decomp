@@ -15,9 +15,6 @@
 namespace ftr {
 namespace {
 
-// the format of the texture paths (the model name and the metal / the fabric index)
-const char* const BODY_PATH_FORMAT = "Ftr/Remake/Texture/%s_base_%02d.bcres";
-const char* const FABRIC_PATH_FORMAT = "Ftr/Remake/Texture/%s_fabric_%02d.bcres";
 // the alignment of the texture files
 const u32 TEXTURE_ALIGNMENT = 128;
 // the height the first texture of a tops / dress fabric gets (meaning unknown)
@@ -97,7 +94,7 @@ bool RemakeTexLoader::LoadBody(const SvFgName* item, sead::Heap* heap)
     }
     {
         sead::StringFormatter formatter(&path);
-        formatter.append(BODY_PATH_FORMAT).append(name).appendValue(Func76CF84(item)).flush();
+        formatter.append("Ftr/Remake/Texture/%s_base_%02d.bcres").append(name).appendValue(Func76CF84(item)).flush();
     }
     return g3d::ResourceLoader::Load(path, heap, TEXTURE_ALIGNMENT);
 }
@@ -124,7 +121,7 @@ bool RemakeTexLoader::LoadFabric(const SvFgName* item, sead::Heap* heap, bool fl
         }
         {
             sead::StringFormatter formatter(&path);
-            formatter.append(FABRIC_PATH_FORMAT).append(name).appendValue(index).flush();
+            formatter.append("Ftr/Remake/Texture/%s_fabric_%02d.bcres").append(name).appendValue(index).flush();
         }
         result = g3d::ResourceLoader::Load(path, heap, TEXTURE_ALIGNMENT);
         break;
@@ -191,7 +188,7 @@ bool RemakeTexLoader::LoadBodyAsync(const SvFgName* item, sead::Heap* heap)
     if (Func769B88(item)) {
         {
             sead::StringFormatter formatter(&path);
-            formatter.append(BODY_PATH_FORMAT).append(name).appendValue(Func76CF84(item)).flush();
+            formatter.append("Ftr/Remake/Texture/%s_base_%02d.bcres").append(name).appendValue(Func76CF84(item)).flush();
         }
         result = LoadAsync(path, heap, TEXTURE_ALIGNMENT);
     }
@@ -220,7 +217,7 @@ bool RemakeTexLoader::LoadFabricAsync(const SvFgName* item, sead::Heap* heap, bo
         }
         {
             sead::StringFormatter formatter(&path);
-            formatter.append(FABRIC_PATH_FORMAT).append(name).appendValue(index).flush();
+            formatter.append("Ftr/Remake/Texture/%s_fabric_%02d.bcres").append(name).appendValue(index).flush();
         }
         result = LoadAsync(path, heap, TEXTURE_ALIGNMENT);
         break;

@@ -64,6 +64,15 @@ void ssys::ma::lyt::FrameCtrl::SetPlayParametersNoUpdate(f32 frameCount, f32 fra
     m_PrevFrame = frame;
 }
 
+// 0x00569FF0
+void ssys::ma::lyt::FrameCtrl::SetLastFrame()
+{
+    SetFrame(m_FrameCount - 1.0f);
+    if (m_pAnimTransform != NULL) {
+        m_pAnimTransform->SetFrame(m_Frame);
+    }
+}
+
 } // namespace lyt
 } // namespace ma
 } // namespace ssys

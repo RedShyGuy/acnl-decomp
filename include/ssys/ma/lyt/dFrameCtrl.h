@@ -30,13 +30,7 @@ public:
 
     void SetFirstFrame() { SetFrame(0.0f); }
     void SetFrameR(f32 r) { SetFrame(m_FrameCount - r); }
-    void SetLastFrame() // 0x00569FF0
-    {
-        SetFrame(m_FrameCount - 1.0f);
-        if (m_pAnimTransform != NULL) {
-            m_pAnimTransform->SetFrame(m_Frame);
-        }
-    }
+    void SetLastFrame(); // 0x00569FF0
     // the frame the animation starts at: 0, or the end when it runs backwards (name is ours; the game calls the copy)
     f32 GetStartFrame() const // 0x00750DB8
     {

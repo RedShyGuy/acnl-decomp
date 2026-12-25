@@ -41,13 +41,7 @@ public:
         return song < SONG_NUM ? s_Songs[song]._C : 1.0f;
     }
     // the sequence of a song (-1: none)
-    u32 GetSoundId(u32 song) const // 0x0070F8A0
-    {
-        if (song >= SONG_NUM) {
-            return 0xFFFFFFFF;
-        }
-        return song + SEQ_BGM_MU01_SANBIKA;
-    }
+    u32 GetSoundId(u32 song) const; // 0x0070F8A0
     // a position past the loop end goes back into the loop
     u32 WrapPosition(u32 song, u32 position) const // 0x0070F8B8
     {

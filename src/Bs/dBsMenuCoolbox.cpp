@@ -54,8 +54,7 @@ const BsMenuCoolbox::Info BsMenuCoolbox::s_StateInfos[6] = {
 // (inline) the stock and the window rest
 inline bool BsMenuCoolbox::IsIdle()
 {
-    return m_Stock.::state::Mode<ChangeListBase>::GetState() == &ChangeListBase::State_Main &&
-           m_Stock.::state::Mode<ChangeRentalBase>::GetState() == &ChangeRentalBase::State_Idle && !m_Window.IsMoving();
+    return m_Stock.IsIdle() && !m_Window.IsMoving();
 }
 
 // (inline) the node index of an empty slot on the side of a node index (-1: none)
@@ -284,7 +283,7 @@ bool BsMenuCoolbox::CanDrop(s32, s32)
 // 0x0021E050 上部基底監視
 void BsMenuCoolbox::State_UpperWatch()
 {
-    if (m_Stock.::state::Mode<ChangeListBase>::GetState() == &ChangeListBase::State_Main &&
+    if (m_Stock.IsMainState() &&
         m_Control.IsSelectOkDone()) {
         m_Control.Reset();
         Change(&BsMenuCoolbox::State_Main);

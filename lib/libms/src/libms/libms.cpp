@@ -98,4 +98,16 @@ void libms::Project::Finalize()
     }
 }
 
+// 0x00139FF8 (name is ours)
+bool libms::Message::IsInitialized() const
+{
+    return m_pBinary != NULL;
+}
+
+// 0x00159DD8 (name is ours)
+const void* libms::Message::GetTextByLabel(const char* label)
+{
+    return LMS_GetTextByLabel(m_pBinary, label);
+}
+
 } // namespace libms

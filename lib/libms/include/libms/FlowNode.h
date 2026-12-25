@@ -21,19 +21,13 @@ public:
     // (the one-line getters are inline; the original has out-of-line copies of them per class)
     u8 GetType() const { return m_pNode->type; } // 0x00756A9C (name is ours)
     // (events, branches)
-    u8 GetKind() const { return m_pNode->kind; } // 0x00756AA8 (name is ours)
-    u32 GetParam() const { return m_pNode->param; } // 0x00756AB4 (name is ours)
+    u8 GetKind() const; // 0x00756AA8 (name is ours)
+    u32 GetParam() const; // 0x00756AB4 (name is ours)
     // 0x00756AD0 (copy)
     void GetParam(u32* param) const { *param = m_pNode->param; } // 0x00756AC0 (name is ours)
     // the two halves of the parameter
-    void GetParams(u16* low, u16* high) const // 0x00756A84 (name is ours)
-    {
-        u32 param = m_pNode->param;
-        *low = param;
-        *high = param >> 16;
-    }
-    // 0x007569C8 (copy)
-    u16 GetId() const { return m_pNode->value; } // 0x00756988 (name is ours)
+    void GetParams(u16* low, u16* high) const; // 0x00756A84 (name is ours)
+    u16 GetId() const; // 0x00756988 (name is ours)
 
 protected:
     const LMS_FlowNode* m_pNode;  // +0x04

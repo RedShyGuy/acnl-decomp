@@ -37,9 +37,6 @@ const u8 WAIT_LAYER = 162;
 const u8 BUTTON_LAYER = 161;
 // the input of the buttons (ButtonActionControl::Flag2: touch and the shortcuts of the nodes)
 const u16 BUTTON_FLAGS2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_NODE_SHORTCUT;
-// the label files of the buttons
-const char* const BUTTON_FILE = "SYS_2D_UI";
-const char* const DIALOG_BUTTON_FILE = "SYS_2D_Dialog_Button";
 // the number of digits of the inserted numbers
 const u32 NUMBER_DIGITS = 10;
 } // namespace
@@ -162,7 +159,7 @@ void ComDialogA::SetupLayout()
         m_pOneButton->Initialize();
         m_pOneButton->m_pLayout = &m_DialogLayout;
         m_pOneButton->SetDecide(true);
-        m_pOneButton->SetText(g_CommonDialogArg.labels[3], BUTTON_FILE);
+        m_pOneButton->SetText(g_CommonDialogArg.labels[3], "SYS_2D_UI");
         m_pOneButton->SetPane(m_DialogLayout.FindPane("N_pos_C"));
         m_pOneButton->m_Flags2 = BUTTON_FLAGS2;
         m_pOneButton->SetInput(g_CommonDialogArg.input == 0 ? 1 : 2);
@@ -173,7 +170,7 @@ void ComDialogA::SetupLayout()
         m_pTwoButtons->Initialize();
         m_pTwoButtons->m_pLayout = &m_DialogLayout;
         m_pTwoButtons->SetDecide(false, true);
-        m_pTwoButtons->SetText(g_CommonDialogArg.labels[1], g_CommonDialogArg.labels[3], BUTTON_FILE);
+        m_pTwoButtons->SetText(g_CommonDialogArg.labels[1], g_CommonDialogArg.labels[3], "SYS_2D_UI");
         nw::lyt::Pane* right = m_DialogLayout.FindPane("N_pos_R");
         m_pTwoButtons->SetPanes(m_DialogLayout.FindPane("N_pos_L"), right);
         m_pTwoButtons->m_Flags2 = BUTTON_FLAGS2;
@@ -222,12 +219,12 @@ void ComDialogA::Open()
     const s32 right = g_CommonDialogArg.labels[3];
     switch (g_CommonDialogArg.kind) {
     case KIND_ONE_BUTTON:
-        m_pOneButton->SetText(right, BUTTON_FILE);
+        m_pOneButton->SetText(right, "SYS_2D_UI");
         m_pOneButton->ResetSelectAll();
         m_pOneButton->Reset();
         break;
     case KIND_TWO_BUTTONS:
-        m_pTwoButtons->SetText(g_CommonDialogArg.labels[1], right, BUTTON_FILE);
+        m_pTwoButtons->SetText(g_CommonDialogArg.labels[1], right, "SYS_2D_UI");
         m_pTwoButtons->ResetSelectAll();
         m_pTwoButtons->Reset();
         break;
@@ -575,15 +572,15 @@ void ComDialogA::SetupButtons()
     if (isLastPage) {
         m_InfoKind = m_Text.m_Info.kind;
         if (m_InfoKind == 1) {
-            m_pOneButton->SetText(m_Text.GetButtonLabel(0), DIALOG_BUTTON_FILE);
+            m_pOneButton->SetText(m_Text.GetButtonLabel(0), "SYS_2D_Dialog_Button");
         } else if (m_InfoKind == 2) {
             const s32 second = m_Text.GetButtonLabel(1);
-            m_pTwoButtons->SetText(m_Text.GetButtonLabel(0), second, DIALOG_BUTTON_FILE);
+            m_pTwoButtons->SetText(m_Text.GetButtonLabel(0), second, "SYS_2D_Dialog_Button");
         } else {
-            m_pOneButton->SetText(script::DialogCompo::GetCloseLabel(), DIALOG_BUTTON_FILE);
+            m_pOneButton->SetText(script::DialogCompo::GetCloseLabel(), "SYS_2D_Dialog_Button");
         }
     } else {
-        m_pOneButton->SetText(script::DialogCompo::GetNextLabel(), DIALOG_BUTTON_FILE);
+        m_pOneButton->SetText(script::DialogCompo::GetNextLabel(), "SYS_2D_Dialog_Button");
     }
     m_pRender->SetText(&m_Text.m_PageText);
     m_pRender->CommitText();

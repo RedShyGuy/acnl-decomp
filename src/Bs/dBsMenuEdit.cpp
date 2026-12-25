@@ -63,8 +63,6 @@ const u16 SPECIAL_OUTSIDE_INDEX = 12;
 const s16 MODEL_ROTATE_SPEED = 0x111;
 // the size of the grid picture with the smallest pixels
 const f32 GRID_SIZE_SMALL = 156.0f;
-// the label file of the dialogs and of the common buttons
-const char* const MESSAGE_FILE = "SYS_2D_UI";
 // the length of the title in the regions with wide characters (Japan, Korea; the index of GetRegionIndex)
 const u16 TITLE_LENGTH_SHORT = 12;
 const u16 TITLE_LENGTH = 20;
@@ -446,7 +444,7 @@ oml::framework::Result BsMenuEdit::Initialize()
         }
         m_Control.m_Flags2 = ButtonActionControl::ENABLE_TOUCH;
         m_ComButton.Setup();
-        m_ComButton.m_Control.SetText(SYS_2D_UI_BUTTON_QUIT, SYS_2D_UI_BUTTON_DONE, MESSAGE_FILE);
+        m_ComButton.m_Control.SetText(SYS_2D_UI_BUTTON_QUIT, SYS_2D_UI_BUTTON_DONE, "SYS_2D_UI");
         m_ComButton.m_Control.SetDecide(false, true);
         m_ComButton.m_Control.SetSeOk(SE_SYS_CANCEL, SE_SYS_DECIDE_L);
         m_ComButton.m_Control.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_NODE_SHORTCUT;
@@ -2067,7 +2065,7 @@ void BsMenuEdit::Enter_FirstNoticeIn()
     BsMenuMgr::Func6D32D0();
     CommonDialogArg& arg = g_CommonDialogArg;
     arg.kind = 0;
-    arg.pFile = MESSAGE_FILE;
+    arg.pFile = "SYS_2D_UI";
     arg.labels[0] = s_EditNoticeLabels[0][m_Notice];
     arg.labels[3] = s_EditNoticeLabels[1][m_Notice];
     arg.isCentered = true;
@@ -2122,7 +2120,7 @@ void BsMenuEdit::Enter_CancelConfirmIn()
 {
     CommonDialogArg& arg = g_CommonDialogArg;
     arg.kind = 1;
-    arg.pFile = MESSAGE_FILE;
+    arg.pFile = "SYS_2D_UI";
     arg.labels[3] = SYS_2D_UI_EDIT_QUIT_CONFIRM_QUIT;
     arg.labels[0] = SYS_2D_UI_EDIT_QUIT_CONFIRM;
     arg.labels[1] = SYS_2D_UI_EDIT_QUIT_CONFIRM_DONT_QUIT;

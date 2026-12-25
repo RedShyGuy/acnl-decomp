@@ -14,8 +14,9 @@ class SoundHandle;
 class AudioObj1
 {
 public:
-    // (the destructor is the one of SoundObj<1>, a copy at 0x00250B1C)
     AudioObj1(); // 0x00250ACC
+    // (defined in the .cpp: the owners call it)
+    ~AudioObj1(); // 0x00250B1C
     // starts at world (relative to the camera)
     void Start(const nn::math::VEC3* world); // 0x00250910
     void Stop(); // 0x00250A9C

@@ -280,4 +280,24 @@ void font::Mgr::SyncJisLevel1Font()
         s_pInstance->m_JisLevel1Font.Sync();
     }
 }
+
+// 0x00132C60
+void font::Mgr::FontData::Unload()
+{
+    m_Font.ReleaseResource();
+    if (m_Font.m_pTextureObjects != NULL) {
+        m_pHeap->free(m_Font.m_pTextureObjects);
+    }
+    if (m_UseLoadSplit) {
+        m_LoadSplit.Reset();
+    } else {
+        m_File.Unload();
+    }
+    m_IsFileLoaded = false;
+    m_Path.clear();
+    m_FileName.clear();
+    m_Flag = false;
+    m_State = STATE_NONE;
+    m_pHeap = NULL;
+}
 } // namespace font

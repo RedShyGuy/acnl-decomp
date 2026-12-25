@@ -96,8 +96,9 @@ public:
     // the model goes into the first sort group (after slot 0x4C)
     void vf_0x14(); // 0x004EE434 slot 0x14
     HumanFaceAnimControl* GetFaceCtrl(); // 0x0020630C slot 0x18
-    virtual ~NpcModelBase(); // 0x00206954 slot 0x1C
     // 0x002068B8 slot 0x20 (deleting dtor)
+    // (inline: the derived destructors have it inlined)
+    virtual ~NpcModelBase() {} // 0x00206954 slot 0x1C
     // the world matrix (scaled by m_Scale in y and z), turned with the curve of the world at the root
     void SetMtx(const nn::math::MTX34* mtx); // 0x00204228 slot 0x24
     // (Unload)

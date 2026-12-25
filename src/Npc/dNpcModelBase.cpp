@@ -710,13 +710,6 @@ NpcModelBase::NpcModelBase() : HumanModel(true)
     m_Item380 = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY));
 }
 
-// 0x00206954
-// 0x002068B8 (deleting dtor)
-NpcModelBase::~NpcModelBase()
-{
-    // (only the members are destroyed)
-}
-
 // 0x004EE434
 void NpcModelBase::vf_0x14()
 {

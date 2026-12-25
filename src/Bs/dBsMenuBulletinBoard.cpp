@@ -137,10 +137,10 @@ void BsMenuBulletinBoard::ResetPapers()
 {
     nw::lyt::Pane* pane = m_PaperLayout.FindPane(g_BoardPaperPaneNames[0]);
     pane->m_Translate.x = 0.0f;
-    pane->m_Flag &= ~nw::lyt::Pane::FLAG_MTX_CONDITION_MASK;
+    nw::ut::ClearBits(&pane->m_Flag, nw::lyt::Pane::FLAG_MTX_CONDITION_MASK);
     pane = m_PaperLayout.FindPane(g_BoardPaperPaneNames[1]);
     pane->m_Translate.x = SECOND_PAPER_X;
-    pane->m_Flag &= ~nw::lyt::Pane::FLAG_MTX_CONDITION_MASK;
+    nw::ut::ClearBits(&pane->m_Flag, nw::lyt::Pane::FLAG_MTX_CONDITION_MASK);
     m_PaperLayout.Animate();
 }
 

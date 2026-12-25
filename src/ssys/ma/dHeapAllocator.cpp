@@ -60,5 +60,14 @@ ssys::ma::HeapAllocator::~HeapAllocator()
     }
 }
 
+// 0x002F72D4
+void ssys::ma::HeapAllocator::DestroyHeap()
+{
+    if (m_pHeap != NULL) {
+        m_pHeap->destroy();
+        m_pHeap = NULL;
+    }
+}
+
 } // namespace ma
 } // namespace ssys

@@ -84,7 +84,7 @@ void lyt::Object::TruncateText(wchar_t* dst, int dstLength, const wchar_t* src, 
 void lyt::Object::SetPaneVisible(bool visible, nw::lyt::Pane* pane)
 {
     if (pane->IsVisible() != visible) {
-        pane->m_Flag = (pane->m_Flag & ~nw::lyt::Pane::FLAG_VISIBLE) | visible;
+        nw::ut::SetBit(&pane->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, visible);
         for (nw::lyt::Pane::PaneList::iterator it = pane->m_ChildList.begin(); it != pane->m_ChildList.end(); ++it) {
             SetPaneVisible(visible, nw::lyt::Pane::FromLink(it.GetNode()));
         }

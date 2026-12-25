@@ -59,16 +59,7 @@ public:
     virtual void ApplyText(u16 length); // 0x0050ACD8 slot 0x34
 
     // (inline) the width of a character with the writer of the text area (0 for control characters)
-    f32 GetCharWidth(u16 c) // 0x00747A60
-    {
-        if (c < ' ') {
-            return 0.0f;
-        }
-        if (m_Writer.m_IsWidthFixed) {
-            return m_Writer.m_FixedWidth;
-        }
-        return m_Writer.m_pFont->GetCharWidth(c) * m_Writer.m_ScaleH;
-    }
+    f32 GetCharWidth(u16 c); // 0x00747A60
 
     // the text manager gets the initial text of the keyboard
     void LoadInitialText(); // 0x0050ABBC

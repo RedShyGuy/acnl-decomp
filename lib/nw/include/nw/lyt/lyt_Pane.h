@@ -6,6 +6,7 @@
 #include "nn/math/math_Vector3.h"
 #include "nw/lyt/internal/lyt_PaneBase.h"
 #include "nw/lyt/lyt_Types.h"
+#include "nw/ut/ut_Bit.h"
 #include "nw/ut/ut_Color8.h"
 #include "nw/ut/ut_LinkList.h"
 #include "nw/ut/ut_Rect.h"
@@ -42,16 +43,27 @@ class Pane : public ::nw::lyt::internal::PaneBase
 public:
     typedef ut::LinkList<Pane, 4> PaneList;
 
+    // the positions of the bits of m_Flag (names are ours)
+    enum FlagBit
+    {
+        FLAG_BIT_VISIBLE,
+        FLAG_BIT_INFLUENCED_ALPHA,
+        FLAG_BIT_LOCATION_ADJUST,
+        FLAG_BIT_USER_ALLOCATED,
+        FLAG_BIT_MTX_CONDITION,                // two bits
+        FLAG_BIT_USER_MTX = FLAG_BIT_MTX_CONDITION + 2,
+        FLAG_BIT_USER_GLOBAL_MTX
+    };
     // the bits of m_Flag (also in res::Pane)
     enum Flag
     {
-        FLAG_VISIBLE = 1 << 0,
-        FLAG_INFLUENCED_ALPHA = 1 << 1,        // the alpha of the children is multiplied with it
-        FLAG_LOCATION_ADJUST = 1 << 2,         // the size is scaled with DrawInfo::m_LocationAdjustScale
-        FLAG_USER_ALLOCATED = 1 << 3,          // not deleted with its parent / layout
-        FLAG_MTX_CONDITION_MASK = 3 << 4,      // the last form of the matrix (MTX_CONDITION_*)
-        FLAG_USER_MTX = 1 << 6,                // m_Mtx is not calculated
-        FLAG_USER_GLOBAL_MTX = 1 << 7          // m_GlbMtx is not calculated
+        FLAG_VISIBLE = 1 << FLAG_BIT_VISIBLE,
+        FLAG_INFLUENCED_ALPHA = 1 << FLAG_BIT_INFLUENCED_ALPHA,  // the alpha of the children is multiplied with it
+        FLAG_LOCATION_ADJUST = 1 << FLAG_BIT_LOCATION_ADJUST,    // the size is scaled with DrawInfo::m_LocationAdjustScale
+        FLAG_USER_ALLOCATED = 1 << FLAG_BIT_USER_ALLOCATED,      // not deleted with its parent / layout
+        FLAG_MTX_CONDITION_MASK = 3 << FLAG_BIT_MTX_CONDITION,   // the last form of the matrix (MTX_CONDITION_*)
+        FLAG_USER_MTX = 1 << FLAG_BIT_USER_MTX,                  // m_Mtx is not calculated
+        FLAG_USER_GLOBAL_MTX = 1 << FLAG_BIT_USER_GLOBAL_MTX     // m_GlbMtx is not calculated
     };
     // the scale m_Mtx was made with (it is kept while the condition stays)
     enum MtxCondition
@@ -117,19 +129,19 @@ public:
     void SetTranslate(const nn::math::VEC3& value) // 0x004B7850 (name is ours)
     {
         m_Translate = value;
-        m_Flag &= ~FLAG_MTX_CONDITION_MASK;
+        ut::ClearBits(&m_Flag, FLAG_MTX_CONDITION_MASK);
     }
     // (inline, name is ours)
     void SetScale(const nn::math::VEC2& value)
     {
         m_Scale = value;
-        m_Flag &= ~FLAG_MTX_CONDITION_MASK;
+        ut::ClearBits(&m_Flag, FLAG_MTX_CONDITION_MASK);
     }
     // (inline, name is ours)
     void SetRotate(const nn::math::VEC3& value)
     {
         m_Rotate = value;
-        m_Flag &= ~FLAG_MTX_CONDITION_MASK;
+        ut::ClearBits(&m_Flag, FLAG_MTX_CONDITION_MASK);
     }
     void SetName(const char* name); // 0x004B7E34 (name is ours)
     // the commands of the pane and its visible children
@@ -150,7 +162,7 @@ public:
     void SetVisible(bool visible)
     {
         if (IsVisible() != visible) {
-            m_Flag = (m_Flag & ~FLAG_VISIBLE) | visible;
+            ut::SetBit(&m_Flag, FLAG_BIT_VISIBLE, visible);
         }
     }
     bool IsUserAllocated() const { return (m_Flag & FLAG_USER_ALLOCATED) != 0; }

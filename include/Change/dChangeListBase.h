@@ -36,7 +36,13 @@ public:
     ~ChangeListBase(); // 0x00268A7C slot 0x00
     void Finalize(); // 0x00267D88 slot 0x0C
     void Update(); // 0x0026879C slot 0x10
-    bool IsIdle() const; // 0x00719520 slot 0x14
+    // (inline: the copy lies with the other inline copies)
+    bool IsIdle() const // 0x00719520 slot 0x14
+    {
+        return IsMainState() && ChangeRentalBase::IsIdle();
+    }
+    // (inline, name is ours) the list waits for input (no holder or page change)
+    bool IsMainState() const { return state::Mode<ChangeListBase>::IsState(&ChangeListBase::State_Main); }
     bool Initialize(); // 0x00267DC4 slot 0x18
     // both layouts are animated, the window is registered
     virtual void Draw(); // 0x00267D14 slot 0x1C

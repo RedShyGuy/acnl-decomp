@@ -110,7 +110,7 @@ public:
     // (inline) the root pane of the child goes below the pane of this layout
     void AttachChild(const char* paneName, Object* child) // 0x00747968
     {
-        child->GetRootPane()->m_Flag = (child->GetRootPane()->m_Flag & ~nw::lyt::Pane::FLAG_INFLUENCED_ALPHA) | nw::lyt::Pane::FLAG_INFLUENCED_ALPHA;
+        nw::ut::SetBit(&child->GetRootPane()->m_Flag, nw::lyt::Pane::FLAG_BIT_INFLUENCED_ALPHA, true);
         std::strncpy(child->m_ParentPaneName, paneName, 16);
         child->m_pParent = this;
         m_pChildren->PushBack(child);

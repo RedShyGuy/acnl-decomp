@@ -16,7 +16,10 @@ void MenuBase::HandleFinalizationResult(oml::framework::Result result)
 // 0x006AB3C4 slot 0x20 (name after libgarden)
 bool MenuBase::CanCalc() const
 {
-    return Base::CanCalc();
+    if (Base::CanCalc()) {
+        return true;
+    }
+    return false;
 }
 
 // 0x006AB3D8 slot 0x40 (name after libgarden)
@@ -113,7 +116,10 @@ bool MenuBase::CanInitialize() const
 // 0x006AB494 slot 0x14 (name after libgarden)
 bool MenuBase::CanFinalize() const
 {
-    return Base::CanFinalize();
+    if (Base::CanFinalize()) {
+        return true;
+    }
+    return false;
 }
 
 // 0x006AB4A8 (name after libgarden)

@@ -19,13 +19,7 @@ class TalkMeasure;
 class Insert;
 
 // (inline) the u16 parameters of a tag (name is ours)
-inline void GetTagArgs(const Tag* tag, u16* args, u32 num) // 0x0075B01C
-{
-    const u16* param = reinterpret_cast<const u16*>(tag->args);
-    for (u32 i = 0; i < num; i++) {
-        args[i] = param[i];
-    }
-}
+void GetTagArgs(const Tag* tag, u16* args, u32 num); // 0x0075B01C
 
 // The engine that writes a talk message: the characters at the speed of the talk into the main renderer, the rubies
 // with TalkRuby, the inserted words, and the tags of the talk (branches by the state of the game, choices, sounds,

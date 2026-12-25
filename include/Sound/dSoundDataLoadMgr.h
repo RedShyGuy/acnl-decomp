@@ -52,17 +52,8 @@ public:
     // the current level of the heap (-1: none)
     s32 GetLevel(u32 index); // 0x00139A70
 
-    bool IsLoaded(u32 itemId, u32 loadFlag = 0xFFFFFFFF) const // 0x0071DF8C
-    {
-        return static_cast<nw::snd::internal::SoundArchiveLoader*>(m_pPlayer->m_pSoundDataMgr)->IsDataLoaded(itemId, loadFlag);
-    }
-    bool IsBusy(u32 index) const // 0x0071DF9C
-    {
-        if (index >= HEAP_NUM || m_pHeaps[index] == NULL) {
-            return false;
-        }
-        return m_Requests[index].IsBusy();
-    }
+    bool IsLoaded(u32 itemId, u32 loadFlag = 0xFFFFFFFF) const; // 0x0071DF8C
+    bool IsBusy(u32 index) const; // 0x0071DF9C
     bool HasHeap(u32 index) const // 0x0071DFCC
     {
         if (index >= HEAP_NUM) {

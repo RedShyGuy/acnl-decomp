@@ -135,15 +135,9 @@ extern TransitionMgr s_TransitionMgr;
 extern nn::math::VEC3 s_HouseStartPosition;
 extern math::Angle16Vec3 s_ZeroRotation;
 
-// libgarden (copies in the shared area)
-inline TransitionMgr* GetTransitionMgr() // 0x00308154 | libgarden [tier A]
-{
-    return &s_TransitionMgr;
-}
-inline bool Transition(Name stage, u8 typeA, u8 faderA, u8 typeB, u8 faderB) // 0x00304A60 | libgarden [tier A]
-{
-    return s_TransitionMgr.Transition(stage, typeA, faderA, typeB, faderB);
-}
+// libgarden (GetTransitionMgr: the original calls it; Transition: copies in the shared area)
+TransitionMgr* GetTransitionMgr(); // 0x00308154 | libgarden [tier A]
+bool Transition(Name stage, u8 typeA, u8 faderA, u8 typeB, u8 faderB); // 0x00304A60 | libgarden [tier A]
 // (name is ours) the transition into the first mini game; the first two arguments are unused
 bool TransitionToMiniGame0(u32 arg0, u32 arg1, u8 type, u8 typeB, u8 faderB); // 0x005B6CF0
 } // namespace stage

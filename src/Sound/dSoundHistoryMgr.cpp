@@ -27,8 +27,8 @@ SoundHistoryMgr* SoundHistoryMgr::createInstance(sead::Heap* heap)
 // 0x002A3818
 void SoundHistoryMgr::Add(u32 soundId, u8 frames)
 {
-    s32 oldest = -1;
     u32 fewest = 255;
+    s32 oldest = -1;
     for (s32 i = 0; i < 10; i++) {
         if (m_Entries[i].soundId == 0xFFFFFFFF) {
             m_Entries[i].soundId = soundId;

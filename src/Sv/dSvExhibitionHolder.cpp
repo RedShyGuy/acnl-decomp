@@ -18,10 +18,6 @@ SvExhibitionHolder g_SvExhibitionHolder;
 // (constructs g_SvExhibitionHolder and registers its destructor)
 // 0x0079C740 (static initializer)
 
-namespace {
-const char* const EXHIBITION_FILE_NAME = "/exhibition.dat";
-} // namespace
-
 // 0x002CDA88 (name is ours)
 void SvExhibitionHolder::SetLoaded(bool isNew)
 {
@@ -47,7 +43,7 @@ void SvExhibitionHolder::SetNoCommit()
 // 0x002CDAEC (name is ours)
 s32 SvExhibitionHolder::Read()
 {
-    return SvSaveIo::ReadFile(EXHIBITION_FILE_NAME, 0, m_pData, sizeof(SvExhibition));
+    return SvSaveIo::ReadFile("/exhibition.dat", 0, m_pData, sizeof(SvExhibition));
 }
 
 // 0x002CDB08 (name is ours)
@@ -59,7 +55,7 @@ s32 SvExhibitionHolder::WriteFile()
 // 0x002CDB14 (name is ours)
 s32 SvExhibitionHolder::Write()
 {
-    return SvSaveIo::WriteFile(EXHIBITION_FILE_NAME, 0, m_pData, sizeof(SvExhibition), true);
+    return SvSaveIo::WriteFile("/exhibition.dat", 0, m_pData, sizeof(SvExhibition), true);
 }
 
 // 0x002CDB40 (name is ours)

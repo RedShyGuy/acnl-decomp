@@ -1148,3 +1148,18 @@ FieldAttribute FdInfo::GetPartAttribute(const nn::math::VEC3& wpos, FieldName fi
     }
     return FIELD_ATTRIBUTE_UNKNOWN_00;
 }
+
+// 0x002FCAFC
+bool FdInfo::IsAttribute02_03_04_A2_A5_F8(s32 x, s32 z, FieldName field)
+{
+    s32 blockX = 0;
+    s32 blockZ = 0;
+    s32 unitX = 0;
+    s32 unitZ = 0;
+    ToBlockAndLocalUnit(blockX, blockZ, unitX, unitZ, x, z);
+    FieldAttribute attribute = GetAttribute(blockX, blockZ, unitX, unitZ, field);
+    return attribute == FIELD_ATTRIBUTE_FLOOR_02 || attribute == FIELD_ATTRIBUTE_FLOOR_F8 ||
+           attribute == FIELD_ATTRIBUTE_UNKNOWN_04 || attribute == FIELD_ATTRIBUTE_UNKNOWN_03 ||
+           attribute == FIELD_ATTRIBUTE_UNKNOWN_A2 || attribute == FIELD_ATTRIBUTE_UNKNOWN_A3 ||
+           attribute == FIELD_ATTRIBUTE_UNKNOWN_A4 || attribute == FIELD_ATTRIBUTE_UNKNOWN_A5;
+}

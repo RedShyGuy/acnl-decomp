@@ -347,3 +347,9 @@ bool IsRecordControlledHere(const NpcNetPacketMgr::Record* record)
     }
     return false;
 }
+
+// 0x002069EC
+void NpcNetPacketMgr::Record::Clear()
+{
+    ClearInline();
+}

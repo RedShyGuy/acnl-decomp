@@ -123,8 +123,6 @@ const f32 DEPTH_OFFSET_BIAS_GRASS = -2.0f;
 const f32 MAP_DEPTH_SCALE = -1.0f / (CAMERA_FAR - CAMERA_NEAR);
 const f32 MAP_DEPTH_SHIFT = 1.3f;
 const f32 MAP_DEPTH_BIAS = MAP_DEPTH_SCALE * MAP_DEPTH_SHIFT;
-// the material of the grass of the outdoor blocks
-const char* const GRASS_MATERIAL_NAME = "m_grass";
 // the GL types of the vertex attributes (names after the OpenGL ES API)
 enum GLType
 {
@@ -417,7 +415,7 @@ inline u32* PutMeshes(u32* command, const TSource& source, const s32* meshes, s3
         if (IS_GRASS_TEST) {
             const nw::gfx::res::ResMaterialData* material =
                 nw::gfx::res::ResModel(source.Get()).GetMaterial(mesh->materialIndex).ptr();
-            const bool isGrass = strcmp(material->name.To<char>(), GRASS_MATERIAL_NAME) == 0;
+            const bool isGrass = strcmp(material->name.To<char>(), "m_grass") == 0;
             bias = isGrass ? DEPTH_OFFSET_BIAS_GRASS : DEPTH_OFFSET_BIAS;
         }
         command = maker.MakeCommand<IS_ENABLED_OFFSET>(command, source, mesh, entry, j, bias);

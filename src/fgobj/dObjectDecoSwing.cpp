@@ -5,8 +5,6 @@
 
 namespace fgobj {
 namespace {
-// the skeletal animation of the decoration in FgObjAnim.bcres
-const char* const DECO_SWING_ANIM_NAME = "fg_treeB_4";
 // the fade: the frame of its start and the alpha step
 const u8 FADE_START_FRAME = 10;
 const u8 FADE_ALPHA_STEP = 25;
@@ -21,7 +19,7 @@ fgobj::ObjectDecoSwing* fgobj::ObjectDecoSwing::Create(const SvFgName& item, con
     }
     deco->Setup(item, x, z, true);
     deco->m_IsCut = animation >= ObjectSwing::ANIMATION_CUT0_L;
-    const void* anim = GetFgSkeletalAnim(DECO_SWING_ANIM_NAME, animation);
+    const void* anim = GetFgSkeletalAnim("fg_treeB_4", animation);
     deco->m_SkeletalAnim.Build(&deco->m_Model, nw::anim::res::ResAnim(anim), &deco->m_Allocator, 0);
     deco->m_Model.SetSkeletalAnim(&deco->m_SkeletalAnim);
     deco->m_FadeFrame = static_cast<u32>(deco->m_SkeletalAnim.GetEndFrame());

@@ -38,15 +38,6 @@ const s16 BAMBOO_SOUND_VALUE_OFFSET = 1;
 // the value of the sound of the leaves of a bush that fall all at once
 const s16 FALL_ALL_SOUND_VALUE = 4;
 
-// the bones of the effects
-const char* const EFFECT_BONE_NAME = "j_main";
-// the special models of the bushes (GetModel)
-const char* const BUSH_B_MODEL_NAME = "fg_bushB_2";
-const char* const BUSH_C_MODEL_NAME = "fg_bushC_2";
-const char* const BUSH_D_MODEL_NAME = "fg_bushD_2";
-// the animations of the bushes by size
-const char* const BUSH_ANIM_NAME_1 = "fg_bush_1";
-const char* const BUSH_ANIM_NAME_2 = "fg_bush_2";
 } // namespace
 
 // the bones of the effects of the cedars by size - 1
@@ -219,7 +210,7 @@ bool fgobj::ObjectSwing::GetEffectPosition(nn::math::VEC3* out) const
     if (fgKind == SvFgName::FG_KIND_CEDAR_TREE) {
         bone = m_Model.GetBoneIndex(s_SwingCedarBones[size - 1]);
     } else {
-        bone = m_Model.GetBoneIndex(EFFECT_BONE_NAME);
+        bone = m_Model.GetBoneIndex("j_main");
     }
     if (bone < 0) {
         return false;
@@ -479,7 +470,7 @@ void fgobj::ObjectSwing::Setup(const SvFgName& item, s32 x, s32 z, u8 kind)
     const char* name = fgModel->name;
     fgModel->nameEnd = 0;
     if (m_Item.IsBush()) {
-        name = param->size >= 2 ? BUSH_ANIM_NAME_2 : BUSH_ANIM_NAME_1;
+        name = param->size >= 2 ? "fg_bush_2" : "fg_bush_1";
     }
     const void* anim = GetFgSkeletalAnim(name, animation);
     m_SkeletalAnim.Build(&m_Model, nw::anim::res::ResAnim(anim), &m_Allocator, 0);
@@ -703,11 +694,11 @@ const void* GetAnimModel(const ObjectBase* object)
     if (SvFgName::IsBushFgKind(fgKind) && weather::IsSnowCoverSeason()) {
         isSpecial = true;
         if (item.IsName(SvFgName::NAME_PINK_AZALEA_BUSH) || item.IsName(SvFgName::NAME_WHITE_AZALEA_BUSH)) {
-            name = BUSH_B_MODEL_NAME;
+            name = "fg_bushB_2";
         } else if (item.IsName(SvFgName::NAME_BLUE_HYDRANGEA_BUSH) || item.IsName(SvFgName::NAME_PINK_HYDRANGEA_BUSH)) {
-            name = BUSH_C_MODEL_NAME;
+            name = "fg_bushC_2";
         } else if (item.IsName(SvFgName::NAME_RED_HIBISCUS_BUSH) || item.IsName(SvFgName::NAME_YELLOW_HIBISCUS_BUSH)) {
-            name = BUSH_D_MODEL_NAME;
+            name = "fg_bushD_2";
         }
     }
     return GetFgAnimModel(name, isSpecial);

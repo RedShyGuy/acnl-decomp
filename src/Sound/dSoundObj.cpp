@@ -237,7 +237,6 @@ template void SoundObj<1>::StopSounds(s32 fadeFrames);
 // 0x008215E8
 // 0x002D5FB4 (copy)
 // 0x002D60BC (copy)
-// 0x00250B1C (copy)
 // 0x00821594 (deleting dtor)
 template SoundObj<1>::~SoundObj();
 // (0x00250ACC is the constructor of AudioObj1 with this one inline)

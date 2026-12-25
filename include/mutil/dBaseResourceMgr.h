@@ -31,13 +31,10 @@ public:
     void Clear(); // 0x005B24E0
     ResourceKey& operator=(const ResourceKey& other); // 0x005B2514
     // (a copy in the shared area of the inline functions)
-    bool operator==(const ResourceKey& other) const // 0x00756AF0
-    {
-        return m_Hash == other.m_Hash;
-    }
+    bool operator==(const ResourceKey& other) const; // 0x00756AF0
 
-    // whether the key belongs to a file (a copy in the shared area)
-    bool IsValid() const { return m_Hash != 0; } // 0x00756AE0
+    // whether the key belongs to a file (the original calls it)
+    bool IsValid() const; // 0x00756AE0
 
     u32 m_Hash;  // 0x0
     bool m_Flag; // 0x4 (always false in the known code)

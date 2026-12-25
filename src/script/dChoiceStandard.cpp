@@ -324,4 +324,57 @@ void ChoiceStandard::Unused5E55B4()
 {
     // empty (in the original too)
 }
+
+// 0x0075AB40
+const ChoiceItem* ChoiceStandard::CallGetChosenItem()
+{
+    return GetChosenItem();
+}
+
+// 0x0075AB34
+s32 ChoiceStandard::CallGetCursor() const
+{
+    return GetCursor();
+}
+
+// 0x005D5548
+void ChoiceStandard::CallBegin(Phrase* phrase, IRecept* recept, SeqEngine* seq)
+{
+    Begin(phrase, recept, seq);
+}
+
+// 0x005E5490
+void ChoiceStandard::Start(s32 num, s32 cancel)
+{
+    Reset();
+    m_State = STATE_READY;
+    m_Num = num;
+    if (cancel >= 0 && num >= cancel) {
+        m_CancelIndex = cancel;
+        m_CancelMode = CANCEL_INDEX;
+    } else {
+        m_CancelMode = CANCEL_NONE;
+    }
+    m_IsSet = 1;
+}
+
+// 0x005E5464
+void ChoiceStandard::SetItem(s32 index, const ChoiceItemData* data)
+{
+    if (index >= 0 && m_ItemNum > index) {
+        m_pItems[index].Set(data);
+    }
+}
+
+// 0x005E5458
+void ChoiceStandard::Stop()
+{
+    m_State = STATE_IDLE;
+}
+
+// 0x0075AB64
+bool ChoiceStandard::CallIsIdle() const
+{
+    return IsIdle();
+}
 } // namespace script
