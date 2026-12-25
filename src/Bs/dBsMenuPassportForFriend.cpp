@@ -110,8 +110,8 @@ void BsMenuPassportForFriend::State_Neutral()
     if (m_Passport.IsBadgeSelected()) {
         return;
     }
-    if (m_Passport.GetState() != &Passport::State_NeutralProfile &&
-        m_Passport.GetState() != &Passport::State_NeutralBadge) {
+    if (!m_Passport.IsState(&Passport::State_NeutralProfile) &&
+        !m_Passport.IsState(&Passport::State_NeutralBadge)) {
         return;
     }
     m_Buttons.Update();

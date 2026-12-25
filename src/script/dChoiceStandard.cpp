@@ -377,4 +377,10 @@ bool ChoiceStandard::CallIsIdle() const
 {
     return IsIdle();
 }
+
+// 0x0075AB28
+bool ChoiceStandard::CallIsWindowClosed()
+{
+    return IsWindowClosed();
+}
 } // namespace script

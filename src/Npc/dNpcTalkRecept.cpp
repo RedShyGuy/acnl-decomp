@@ -271,7 +271,7 @@ inline void NpcTalkRecept::Join()
     m_TalkCtrl.m_IsLookEnabled = false;
     m_TalkCtrl.m_LookKind = TalkCtrl::LOOK_KIND_NONE;
     m_pNpc->vf_0x124();
-    m_pNpc->m_Audio.Func20B2C4(true);
+    m_pNpc->m_Audio.SetIsIgnoreMaster(true);
 }
 
 // (the target of the look changes)
@@ -1968,7 +1968,8 @@ bool NpcTalkRecept::SetItemWord(const SvFgName* item, u32 index)
 // 0x00239730 (name is ours)
 bool NpcTalkRecept::SetTownVillagerWord(s32 villager, u32 index)
 {
-    const SvNpc* npc = static_cast<const SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, villager));
+    SvGardenPlus* plus = GetGardenPlus();
+    const SvNpc* npc = static_cast<const SvNpc*>(event::Func300928(plus->data.npcData.villagers.npcs, villager));
     if (npc == NULL || !npc->npc.Func302050()) {
         return false;
     }

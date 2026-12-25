@@ -234,7 +234,8 @@ void AddressSelectWindow::Refresh()
                 node.m_SeOk = m_IsChangeAddressee == 1 ? SE_SYS_WIN_LETTER_DECIDE_ADDRESS : SE_SYS_WIN_SELECT_ITEM_DECIDE;
                 node.m_OkSoundEnabled = true;
             } else if (entry < ENTRY_CANCEL) {
-                const void* npc = event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, entry - ENTRY_VILLAGER);
+                SvGardenPlus* plus = GetGardenPlus();
+                const void* npc = event::Func300928(plus->data.npcData.villagers.npcs, entry - ENTRY_VILLAGER);
                 script::WordFix<9> word;
                 Func56E310(&word, npc);
                 m_pRenders[i]->SetText(&word);
@@ -422,7 +423,7 @@ void AddressSelectWindow::Draw()
 // 0x002EE298 (name is ours)
 bool AddressSelectWindow::IsClosed() const
 {
-    return GetState() == &AddressSelectWindow::State_End;
+    return IsState(&AddressSelectWindow::State_End);
 }
 
 // 0x002EE2E8 (name is ours)

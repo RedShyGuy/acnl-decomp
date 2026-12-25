@@ -130,7 +130,7 @@ void TourResult::RemoveRentalItems(bool keepTourItems)
             outfit->heldItem = SvFgName::s_Empty;
         }
         if (IsRentalItem(outfit->GetTopWear())) {
-            Func27B1EC(outfit);
+            outfit->RestoreUnderTopWear();
         }
     }
     RemoveRentalItemsFromPockets(keepTourItems);

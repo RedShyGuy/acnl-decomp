@@ -443,8 +443,8 @@ void BsMenuPassport::UpdateWindow()
         m_IsWindowUpdateSkipped = false;
         return;
     }
-    if (state::Mode<BsMenuPassport>::GetState() == &BsMenuPassport::State_DialogIn || state::Mode<BsMenuPassport>::GetState() == &BsMenuPassport::State_Dialog ||
-        state::Mode<BsMenuPassport>::GetState() == &BsMenuPassport::State_PlusDialog) {
+    if (state::Mode<BsMenuPassport>::IsState(&BsMenuPassport::State_DialogIn) || state::Mode<BsMenuPassport>::IsState(&BsMenuPassport::State_Dialog) ||
+        state::Mode<BsMenuPassport>::IsState(&BsMenuPassport::State_PlusDialog)) {
         return;
     }
     if (m_pWindow == NULL) {

@@ -23,13 +23,7 @@ public:
     void Set(const void* pAnimResBuf); // 0x004B510C | nintendogs:bytes [tier A]
 
     // (inline)
-    void Init() // 0x004B51B4 (name is ours)
-    {
-        m_pFileHeader = NULL;
-        m_pResBlock = NULL;
-        m_pTagBlock = NULL;
-        m_pShareBlock = NULL;
-    }
+    void Init(); // 0x004B51B4 (name is ours)
     const ut::BinaryFileHeader* GetFileHeader() const { return m_pFileHeader; }
     const res::AnimationBlock* GetResourceBlock() const { return m_pResBlock; }
     const res::AnimationTagBlock* GetTagBlock() const { return m_pTagBlock; }

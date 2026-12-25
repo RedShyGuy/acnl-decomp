@@ -165,7 +165,7 @@ void BlackToBtn::Finalize()
 // 0x0018F4F0 (name is ours)
 bool BlackToBtn::IsChecking() const
 {
-    return GetState() == &BlackToBtn::State_Check;
+    return IsState(&BlackToBtn::State_Check);
 }
 
 // 0x0018F540 (name after the RTTI)

@@ -139,3 +139,9 @@ JmpUnit& JmpUnit::operator=(const JmpUnit& other)
     m_Flags = other.m_Flags;
     return *this;
 }
+
+// 0x0060DD3C
+void JmpBlock::SetUnit(s32 unitX, s32 unitZ, const JmpUnit& unit)
+{
+    *GetUnit(unitX, unitZ) = unit;
+}

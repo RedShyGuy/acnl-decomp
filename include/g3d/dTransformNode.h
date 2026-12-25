@@ -17,7 +17,7 @@ namespace g3d {
 class TransformNode
 {
 public:
-    TransformNode() : m_pNode(NULL) {} // 0x004EEB74
+    TransformNode(); // 0x004EEB74
     virtual ~TransformNode(); // 0x004EEB9C slot 0x00
     // 0x004EEB88 (deleting dtor)
     // the world matrix of the node

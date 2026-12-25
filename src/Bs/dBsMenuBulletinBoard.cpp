@@ -651,7 +651,7 @@ oml::framework::Result BsMenuBulletinBoard::Calc()
     m_ScrollBar.Process();
     bool isScrolling = false;
     if (m_ScrollBar.m_IsPadModeEntered == 1 || m_ScrollBar.IsArrowHeld() || m_ScrollBar.m_IsDragging == 1 ||
-        state::Mode<BsMenuBulletinBoard>::GetState() == &BsMenuBulletinBoard::State_Scroll) {
+        state::Mode<BsMenuBulletinBoard>::IsState(&BsMenuBulletinBoard::State_Scroll)) {
         // the buttons are left alone while the papers move
         m_Control.ButtonActionControl::Reset();
         m_Control.UnselectActive();
@@ -663,7 +663,7 @@ oml::framework::Result BsMenuBulletinBoard::Calc()
         m_Button.ControlButtonBase::Update();
     }
     const bool isButtonDone = m_Button.IsSelectOkDone() || m_Button.IsSelectOkOngoing();
-    if (state::Mode<BsMenuBulletinBoard>::GetState() != &BsMenuBulletinBoard::State_WindowOut &&
+    if (!state::Mode<BsMenuBulletinBoard>::IsState(&BsMenuBulletinBoard::State_WindowOut) &&
         m_Button.IsSelectOkDone()) {
         BsHandCursor* handCursor = BsMenuMgr::Get()->m_pBsHandCursor;
         handCursor->m_IsLocked = true;

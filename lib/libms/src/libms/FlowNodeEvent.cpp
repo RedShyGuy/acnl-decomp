@@ -15,4 +15,11 @@ libms::FlowNodeEvent::~FlowNodeEvent()
     // empty (in the original too)
 }
 
+// the id of the event
+// 0x00756988 (name is ours)
+u16 libms::FlowNodeEvent::GetId() const
+{
+    return m_pNode->value;
+}
+
 } // namespace libms

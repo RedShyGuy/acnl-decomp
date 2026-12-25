@@ -343,7 +343,7 @@ void BsMenuAtm::Trans_WindowIn()
 // 0x006F69D0 (name is ours)
 void TenkeyPad::StartIn()
 {
-    if (GetState() == &TenkeyPad::State_Wait) {
+    if (IsState(&TenkeyPad::State_Wait)) {
         Change(&TenkeyPad::State_In);
     }
 }
@@ -359,7 +359,7 @@ void BsMenuAtm::Trans_WindowOut()
 // 0x006F6A44 (name is ours)
 void TenkeyPad::StartOut()
 {
-    if (GetState() == &TenkeyPad::State_Wait || GetState() == &TenkeyPad::State_Select) {
+    if (IsState(&TenkeyPad::State_Wait) || IsState(&TenkeyPad::State_Select)) {
         Change(&TenkeyPad::State_Out);
     }
 }

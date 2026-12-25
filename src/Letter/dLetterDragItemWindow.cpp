@@ -118,7 +118,7 @@ void LetterDragItemWindow::Update()
 // 0x0031F84C (name is ours)
 bool LetterDragItemWindow::IsBusy()
 {
-    return !(GetState() == &LetterDragItemWindow::State_Wait);
+    return !(IsState(&LetterDragItemWindow::State_Wait));
 }
 
 // 0x0031F8A8 (name is ours)

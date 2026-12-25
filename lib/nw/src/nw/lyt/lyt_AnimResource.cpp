@@ -113,5 +113,14 @@ u16 nw::lyt::AnimResource::CalcAnimationNum(Group* pGroup, bool bRecursive) cons
     return linkNum;
 }
 
+// 0x004B51B4 (name is ours)
+void nw::lyt::AnimResource::Init()
+{
+    m_pFileHeader = NULL;
+    m_pResBlock = NULL;
+    m_pTagBlock = NULL;
+    m_pShareBlock = NULL;
+}
+
 } // namespace lyt
 } // namespace nw

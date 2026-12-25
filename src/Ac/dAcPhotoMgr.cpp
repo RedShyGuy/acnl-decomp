@@ -127,7 +127,7 @@ void AcPhotoMgr::UpdatePassport()
 // 0x0018DDF8 (name is ours)
 void AcPhotoMgr::UpdateClose()
 {
-    if (BsMenuMgr::IsIdle()) {
+    if (BsMenuMgr::IsAllMenusClosed()) {
         m_NextState = STATE_END;
     }
 }
@@ -227,7 +227,7 @@ void AcPhotoMgr::UpdateOpenPassport()
     if (m_IsReactionOpen) {
         BsMenuMgr::OpenNextPassportForPhoto();
         m_NextState = STATE_WAIT_PASSPORT;
-    } else if (BsMenuMgr::IsIdle()) {
+    } else if (BsMenuMgr::IsAllMenusClosed()) {
         BsMenuMgr::OpenPassportForPhoto();
         m_NextState = STATE_WAIT_PASSPORT;
     }

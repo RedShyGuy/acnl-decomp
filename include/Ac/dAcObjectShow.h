@@ -24,7 +24,7 @@ class AcObjectShow : public ::Actor, public ::ResourceGetSklMat
 {
 public:
     AcObjectShow(); // 0x001F7958
-    // (both entries call the body with the VTT argument at 0x001F7A9C; GCC writes it as the base-object destructor)
+    // (both entries call the body with the VTT argument at 0x001F7A9C)
     virtual ~AcObjectShow(); // 0x001F7A8C slot 0x00
     // 0x001F7A78 slot 0x04 (deleting dtor)
     // 0x00778B0C (thunk)

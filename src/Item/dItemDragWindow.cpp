@@ -199,7 +199,7 @@ void ItemDragWindow::UpdateIcons()
 // 0x0026D9A0 (name is ours)
 void ItemDragWindow::RequestLetterIn()
 {
-    if (GetState() == &ItemDragWindow::State_Wait) {
+    if (IsState(&ItemDragWindow::State_Wait)) {
         Change(&ItemDragWindow::State_LetterIn);
     }
 }
@@ -253,7 +253,7 @@ bool ItemDragWindow::IsFishOutdoors(const SvFgName* item)
 // 0x0026DBA8 (name is ours)
 void ItemDragWindow::RequestLetterOut()
 {
-    if (GetState() == &ItemDragWindow::State_Wait) {
+    if (IsState(&ItemDragWindow::State_Wait)) {
         Change(&ItemDragWindow::State_LetterOut);
     }
 }
@@ -552,7 +552,7 @@ void ItemDragWindow::SetIconSelected(u32 slot, bool selected)
 // 0x0026E978 (name is ours)
 void ItemDragWindow::RequestIconChange()
 {
-    if (GetState() == &ItemDragWindow::State_Wait) {
+    if (IsState(&ItemDragWindow::State_Wait)) {
         Change(&ItemDragWindow::State_IconChange);
     }
 }
@@ -961,7 +961,7 @@ bool ItemDragWindow::Setup(u8 kind, bool isMulti)
 // 0x0026FC64 (name is ours)
 void ItemDragWindow::RequestItemWinIn()
 {
-    if (GetState() == &ItemDragWindow::State_Wait) {
+    if (IsState(&ItemDragWindow::State_Wait)) {
         Change(&ItemDragWindow::State_ItemWinIn);
     }
 }
@@ -1052,7 +1052,7 @@ bool ItemDragWindow::Func26FEA0(const SvFgName* item, bool isLocked)
 // 0x0026FF2C (name is ours)
 void ItemDragWindow::RequestItemWinOut()
 {
-    if (GetState() == &ItemDragWindow::State_Wait) {
+    if (IsState(&ItemDragWindow::State_Wait)) {
         Change(&ItemDragWindow::State_ItemWinOut);
     }
 }

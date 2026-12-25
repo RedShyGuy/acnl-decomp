@@ -23,6 +23,7 @@
 #include "stage/stage_Api.h"
 #include "decomp.h"
 #include "hha/dHha.h"
+#include "Sv/dSvDayChange.h"
 
 namespace {
 // (inline) the place of an item of a donated kind in the arrays (-1 for other kinds)
@@ -513,4 +514,10 @@ bool SvMuseum::HasDonationInRoom(u8 room)
                HasDonationOfKindInRoom(this, item::KIND_SCULPTURE, 8, room);
     }
     return false;
+}
+
+// 0x006BD164
+void Func6BD164(SvMuseum*, s32)
+{
+    // empty (in the original too)
 }

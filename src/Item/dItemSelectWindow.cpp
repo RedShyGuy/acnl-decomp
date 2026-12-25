@@ -505,7 +505,7 @@ void ItemSelectWindow::SetupButtons()
 // 0x002BB054 (name is ours)
 void ItemSelectWindow::Open(s32 cancel)
 {
-    if (GetState() == &ItemSelectWindow::State_Wait) {
+    if (IsState(&ItemSelectWindow::State_Wait)) {
         m_CancelIndex = cancel;
         Change(&ItemSelectWindow::State_SelectIn);
     }

@@ -99,6 +99,11 @@ s32 FieldRect::GetWidth() const
     return (max.x - min.x) + 1;
 }
 
+// 0x0052F8F4
+FieldRect::FieldRect() : min(0, 0), max(0, 0)
+{
+}
+
 // 0x0052F954
 FieldRect& FieldRect::operator+=(const Vector2i& offset)
 {

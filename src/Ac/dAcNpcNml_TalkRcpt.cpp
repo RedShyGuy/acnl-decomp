@@ -5080,7 +5080,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ03GiveAB(u32* index, const libms::FlowNodeBranch&
             }
         }
         if (player != NULL) {
-            Func2C0608(player->letters, m_Work.letter.letterIndex);
+            ClearMailboxLetter(player->letters, m_Work.letter.letterIndex);
         }
         break;
     }
@@ -5088,7 +5088,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ03GiveAB(u32* index, const libms::FlowNodeBranch&
         result = BranchQ03GiveC(index, node);
         SvPlayer* player = SvGetCurrentPlayer();
         if (player != NULL) {
-            Func2C0608(player->letters, m_Work.letter.letterIndex);
+            ClearMailboxLetter(player->letters, m_Work.letter.letterIndex);
         }
         break;
     }
@@ -8795,8 +8795,9 @@ bool AcNpcNml::TalkRcpt::Func642BBC(s32* value, u32 kind)
     }
     const SvNpc* npc;
     if (kind == 3) {
+        SvGardenPlus* plus = GetGardenPlus();
         npc = static_cast<const SvNpc*>(
-            event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, stage::GetNpcHouseIndex(stage::GetCurrent())));
+            event::Func300928(plus->data.npcData.villagers.npcs, stage::GetNpcHouseIndex(stage::GetCurrent())));
     } else {
         if (m_pNpc == NULL) {
             return result;
@@ -9371,7 +9372,7 @@ void AcNpcNml::TalkRcpt::FlowEndQ03Give()
     SvPlayer* player = SvGetCurrentPlayer();
     const s32 letter = Func75713C(capsule, player);
     if (letter != -1) {
-        Func2C0608(player->letters, letter);
+        ClearMailboxLetter(player->letters, letter);
     }
     capsule->unk_0x9 = 9;
     if (kind == 1) {
@@ -10906,7 +10907,7 @@ void AcNpcNml::TalkRcpt::Slot108Q03ReqB(const Event* event)
     m_ItemCtrl.m_Wrap = 0;
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL && m_Work.letter.letterIndex != 0xFF) {
-        Func2C0608(player->letters, m_Work.letter.letterIndex);
+        ClearMailboxLetter(player->letters, m_Work.letter.letterIndex);
     }
 }
 
@@ -10921,7 +10922,7 @@ void AcNpcNml::TalkRcpt::Slot108Q03ReqC(const Event* event)
     // (the original compares the byte with -1, which is always true)
     const u8 letterIndex = m_Work.letter.letterIndex;
     if (static_cast<s32>(letterIndex) != -1) {
-        Func2C0608(SvGetCurrentPlayer()->letters, letterIndex);
+        ClearMailboxLetter(SvGetCurrentPlayer()->letters, letterIndex);
     }
     Func5BBD70(&GetGardenData()->GetNpcData()->villagers.unk_0x17448, m_Work.letter.index)->unk_0x9 = 9;
 }

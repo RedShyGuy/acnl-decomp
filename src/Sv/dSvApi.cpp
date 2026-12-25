@@ -2,6 +2,8 @@
 #include "Player/dPlayerWork.h"
 #include "Bs/dBsPartsSaveMgr.h"
 #include "Sv/dSvSave.h"
+#include "Bs/dBsStrcMgrExtern.h"
+#include "Sv/dSvHolder.h"
 
 // the objects that the access functions read (they belong to other files of the game)
 // 0x0095CF94
@@ -212,4 +214,11 @@ u32 SvGetCurrentTownSlot()
     }
     const u32 slot = player->townSlot & 3;
     return slot < 4 ? slot : 0;
+}
+
+// (forwards to SvGetExhibition)
+// 0x00537D80
+SvExhibition* Func537D80()
+{
+    return SvGetExhibition();
 }

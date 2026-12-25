@@ -114,16 +114,7 @@ struct ItemSet {
 
     bool Has(u32 index) const { return index < ITEM_NUM && (bits[index >> 3] & (1 << (index & 7))) != 0; }
     // the number of items in the set (an inline copy in the shared code)
-    u32 GetNum() const // 0x007709D0
-    {
-        u32 num = 0;
-        for (u32 i = 0; i < ITEM_NUM; i++) {
-            if (Has(i)) {
-                num++;
-            }
-        }
-        return num;
-    }
+    u32 GetNum() const; // 0x007709D0
     void Add(const SvFgName* item)
     {
         if (item->IsUsual()) {

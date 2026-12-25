@@ -17,14 +17,7 @@ public:
     virtual ~ArcResAcc(); // 0x0056A610 slot 0x00
 
     // false if an archive is set already or it is not valid
-    bool SetData(const void* arcData, const char* rootName) // 0x0056A580 | libgarden [tier A]
-    {
-        if (m_pData != NULL) {
-            return false;
-        }
-        m_pData = arcData;
-        return m_ArcResourceAccessor.Attach(const_cast<void*>(arcData), rootName);
-    }
+    bool SetData(const void* arcData, const char* rootName); // 0x0056A580 | libgarden [tier A]
     ArcResourceAccessorVRAM* GetResourceAccessorVRAM() { return &m_ArcResourceAccessor; }
     // loads all textures (the .bclim files of the timg directory); false if there is no such directory (name is ours)
     bool LoadTextures(); // 0x0056A3C4

@@ -442,6 +442,8 @@ u32 GetMiiMaskMii(const SvFgName* item); // 0x0076BE38
 item::ParamKind GetItemParamKind(const SvFgName* item); // 0x00311840
 // the part of the outfit the item is worn as (item::ClothesPart; name is ours)
 item::ClothesPart GetItemClothesPart(const SvFgName* item); // 0x0076BB44
+// the parameters of the item have the kind 30 (the clothes that cover the bottoms; name after the address)
+bool Func76B014(const SvFgName* item); // 0x0076B014
 bool Func76B29C(const SvFgName* item); // 0x0076B29C
 bool Func76B4D8(const SvFgName* item); // 0x0076B4D8
 bool Func76B814(const SvFgName* item); // 0x0076B814

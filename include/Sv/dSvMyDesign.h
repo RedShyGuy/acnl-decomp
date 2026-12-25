@@ -129,9 +129,9 @@ struct SvMyDesign {
     // the RGBA4 value of color (opaque: alpha 15)
     static u16 GetColorValue(u32 color, bool isOpaque); // 0x001B42C4
 
-    // (inline copies for the game) the color of palette index; the region of part for patternType (false: the part is
+    // the color of palette index (the original calls it); (inline copies for the game) the region of part for patternType (false: the part is
     // not used); the design has the special shape
-    u8 GetColor(u32 index) const { return palette[index]; } // 0x0070C32C
+    u8 GetColor(u32 index) const; // 0x0070C32C
     inline bool GetPartRegion(PartRegion* region, u32 part) const; // 0x0070C338
     bool IsSpecial() const { return patternType == PATTERN_TYPE_SPECIAL; } // 0x0070C438
 

@@ -17,17 +17,18 @@
 
 // The info table of the initiatives and the tests whether an initiative may be offered on a day (names of the tests are
 // ours, after the initiatives; the code of the tests lies spread over the program). townSlot is the place of the player
-// in its town (SvPlayer::townSlot).
+// in its town (SvPlayer::townSlot). The tests return a number, not a bool: the flags are returned as the bits read.
 
 namespace {
 // (inline) the player of a town slot of the town
-inline SvPlayer* GetTownPlayer(u8 townSlot)
+inline SvPlayer* GetTownPlayer(u32 townSlot)
 {
-    return Func302030(&GetGardenPlus()->data.players, townSlot);
+    SvGardenData* data = &GetGardenPlus()->data;
+    return Func302030(&data->players, townSlot);
 }
 
 // (inline) the player of the town slot has met Kapp'n (unlockedKappn)
-inline bool HasUnlockedKappn(u8 townSlot)
+inline u32 HasUnlockedKappn(u32 townSlot)
 {
     SvPlayer* player = GetTownPlayer(townSlot);
     if (player == NULL) {
@@ -37,7 +38,7 @@ inline bool HasUnlockedKappn(u8 townSlot)
 }
 
 // (inline) the house of the player of the town slot has reached the level 2 (SvPlayerHouse::GetLevel)
-inline bool HasBiggerHouse(u8 townSlot)
+inline u32 HasBiggerHouse(u32 townSlot)
 {
     return GetGardenPlus()->data.townData.playerHouses.Get(townSlot)->GetLevel() >= 2;
 }
@@ -45,28 +46,33 @@ inline bool HasBiggerHouse(u8 townSlot)
 // (inline) not Weeding Day and Leif's shop is open (SvLeifShop::unlockStatus >= 2)
 inline bool IsLeifShopTest(const nn::fnd::DateTimeParameters* date)
 {
-    return !IsEventOnDate(event::EVENT_ID_WEEDING_DAY, *date, true) &&
-           GetGardenPlus()->data.townData.shops.leif.unlockStatus >= 2;
+    if (IsEventOnDate(event::EVENT_ID_WEEDING_DAY, *date, true)) {
+        return false;
+    }
+    SvTownShops* shops = &GetGardenPlus()->data.townData.shops;
+    const SvLeifShop* leif = &shops->leif;
+    return leif->unlockStatus >= 2;
 }
 } // namespace
 
 // 0x00171178
-bool IsFashionForwardAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsFashionForwardAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     return HasBiggerHouse(townSlot);
 }
 
 // 0x00179584
-bool IsCouponKickoffAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsCouponKickoffAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
     return true;
 }
 
 // 0x0017C120
 // (at least 50 in the town and not offered to a player of an earlier town slot)
-bool IsGardenGroomingAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsGardenGroomingAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
-    if (GetGardenPlus()->data.townData.dayInfo.unk_0xE < 50) {
+    SvGardenData* data = &GetGardenPlus()->data;
+    if (data->townData.dayInfo.unk_0xE < 50) {
         return false;
     }
     SvPlayerData* players = &GetGardenPlus()->data.players;
@@ -80,62 +86,64 @@ bool IsGardenGroomingAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
 }
 
 // 0x0017948C
-bool IsClearWaterAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsClearWaterAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
     return true;
 }
 
 // 0x001663E0
 // (the next public works project needs at least 10000 bells)
-bool IsPublicWorksAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsPublicWorksAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
     return static_cast<u32>(NextPwpAccessor::Get()->GetRemainingBells()) >= 10000;
 }
 
 // 0x0016F0AC
-bool IsRainmakerAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsRainmakerAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
     return true;
 }
 
 // 0x001750BC
-bool IsTPCRefreshAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsTPCRefreshAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
     return true;
 }
 
 // 0x001710AC
-bool IsLookFabulousAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsLookFabulousAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
-    return GetGardenPlus()->data.townData.shops.shampoodle.unlockStatus >= 2;
+    const SvShampoodleShop* shop = &GetGardenPlus()->data.townData.shops.shampoodle;
+    return shop->unlockStatus >= 2;
 }
 
 // 0x0016F008
-bool IsIslandTimeAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsIslandTimeAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     return HasUnlockedKappn(townSlot);
 }
 
 // 0x00179FA4
-bool IsFossilRecordAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsFossilRecordAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
     return true;
 }
 
 // 0x00170FB4
-bool IsRetailTherapyAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsRetailTherapyAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
-    return GetGardenPlus()->data.townData.shops.shopZakka.nooklingState >= 4;
+    const SvShopZakka* shop = &GetGardenPlus()->data.townData.shops.shopZakka;
+    return shop->nooklingState >= 4;
 }
 
 // 0x001710E0
-bool IsProDesignAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsProDesignAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
     return true;
 }
 
 // 0x00168F34
-bool IsGameOnAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsGameOnAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     SvPlayer* player = GetTownPlayer(townSlot);
     if (player == NULL) {
@@ -145,14 +153,14 @@ bool IsGameOnAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
 }
 
 // 0x0016CC2C
-bool IsReelEmAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsReelEmAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
     return true;
 }
 
 // 0x00169E50
 // (March to November, else after meeting Kapp'n)
-bool IsBugBossAvailable(const nn::fnd::DateTimeParameters* date, u8 townSlot)
+u32 IsBugBossAvailable(const nn::fnd::DateTimeParameters* date, u32 townSlot)
 {
     if (static_cast<u32>(date->month - 3) <= 8) {
         return true;
@@ -161,13 +169,13 @@ bool IsBugBossAvailable(const nn::fnd::DateTimeParameters* date, u8 townSlot)
 }
 
 // 0x00169DE8
-bool IsDiveDeepAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsDiveDeepAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     return HasUnlockedKappn(townSlot);
 }
 
 // 0x00168F68
-bool IsRideTheRailsAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsRideTheRailsAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     SvPlayer* player = GetTownPlayer(townSlot);
     if (player == NULL) {
@@ -177,7 +185,7 @@ bool IsRideTheRailsAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
 }
 
 // 0x00169E98
-bool IsHostTheMostAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsHostTheMostAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     SvPlayer* player = GetTownPlayer(townSlot);
     if (player == NULL) {
@@ -188,14 +196,14 @@ bool IsHostTheMostAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
 
 // 0x00168F10
 // (October 1 to 25)
-bool IsStockpileSweetsAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsStockpileSweetsAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return static_cast<u8>(date->month) == 10 && date->day <= 25;
 }
 
 // 0x00169ECC
 // (on a Monday: one of the seven days of the week has the value 5 of Func75EAF4)
-bool IsInteriorDesignAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsInteriorDesignAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     nn::fnd::DateTimeParameters day = *date;
     if (static_cast<u8>(day.dayOfWeek) == nn::fnd::DAY_OF_WEEK_MONDAY) {
@@ -210,7 +218,7 @@ bool IsInteriorDesignAvailable(const nn::fnd::DateTimeParameters* date, u8)
 }
 
 // 0x00166404
-bool IsEquityBuildingAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsEquityBuildingAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     SvPlayer* player = GetTownPlayer(townSlot);
     if (player == NULL) {
@@ -220,20 +228,21 @@ bool IsEquityBuildingAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
 }
 
 // 0x00165EDC
-bool IsArtAppreciationAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsArtAppreciationAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
-    return GetGardenPlus()->data.townData.museum.GetArtPercent() < 80;
+    SvGardenData* data = &GetGardenPlus()->data;
+    return data->townData.museum.GetArtPercent() < 80;
 }
 
 // 0x0017654C
-bool IsTreeHuggerAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsTreeHuggerAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return IsLeifShopTest(date);
 }
 
 // 0x0016EF50
 // (July to August 25)
-bool IsCicadaResearchAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsCicadaResearchAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     if (date->month == 7) {
         return true;
@@ -246,14 +255,14 @@ bool IsCicadaResearchAvailable(const nn::fnd::DateTimeParameters* date, u8)
 
 // 0x00169F48
 // (September 16 to 22)
-bool IsSalmonAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsSalmonAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return static_cast<u8>(date->month) == 9 && static_cast<u32>(date->day - 16) <= 6;
 }
 
 // 0x00171144
 // (June to August 9)
-bool IsGiantSnakeheadAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsGiantSnakeheadAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     const s32 month = date->month;
     if (static_cast<u32>(month - 6) < 2) {
@@ -267,7 +276,7 @@ bool IsGiantSnakeheadAvailable(const nn::fnd::DateTimeParameters* date, u8)
 
 // 0x00169E1C
 // (May to September 24)
-bool IsNibbleFishAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsNibbleFishAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     const s32 month = date->month;
     if (static_cast<u32>(month - 5) < 4) {
@@ -280,7 +289,7 @@ bool IsNibbleFishAvailable(const nn::fnd::DateTimeParameters* date, u8)
 }
 
 // 0x00179FAC
-bool IsOutsideOptionsAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsOutsideOptionsAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     SvPlayer* player = GetTownPlayer(townSlot);
     if (player == NULL) {
@@ -290,14 +299,15 @@ bool IsOutsideOptionsAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
 }
 
 // 0x0017C100
-bool IsShipItAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsShipItAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
-    return GetGardenPlus()->data.townData.shops.shopZakka.nooklingState != 0;
+    const SvShopZakka* shop = &GetGardenPlus()->data.townData.shops.shopZakka;
+    return shop->nooklingState != 0;
 }
 
 // 0x001764D4
 // (not in August, October and December)
-bool IsFortuneSeekerAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsFortuneSeekerAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     const s32 month = date->month;
     if (month == 8 || month == 10 || month == 12) {
@@ -307,227 +317,235 @@ bool IsFortuneSeekerAvailable(const nn::fnd::DateTimeParameters* date, u8)
 }
 
 // 0x0016EE20
-bool IsStrikeItRichAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsStrikeItRichAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
     return true;
 }
 
 // 0x001710D0
-bool IsLuckyItemAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsLuckyItemAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
     return true;
 }
 
 // 0x001728F4
-bool IsInvestInYourselfAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsInvestInYourselfAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
     return true;
 }
 
 // 0x00175050
-bool IsBandedDragonflyAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsBandedDragonflyAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsInsectFieldMgr::CanAppear(item::INSECT_ID_BANDED_DRAGONFLY, BsInsectFieldMgr::APPEAR_MODE_DRY, date);
 }
 
 // 0x0016EF0C
-bool IsPetaltailDragonflyAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsPetaltailDragonflyAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsInsectFieldMgr::CanAppear(item::INSECT_ID_PETALTAIL_DRAGONFLY, BsInsectFieldMgr::APPEAR_MODE_DRY, date);
 }
 
 // 0x00179574
-bool IsTarantulaAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsTarantulaAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsInsectFieldMgr::CanAppear(item::INSECT_ID_TARANTULA, BsInsectFieldMgr::APPEAR_MODE_DRY, date);
 }
 
 // 0x0017107C
-bool IsScorpionAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsScorpionAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsInsectFieldMgr::CanAppear(item::INSECT_ID_SCORPION, BsInsectFieldMgr::APPEAR_MODE_DRY, date);
 }
 
 // 0x0017102C
-bool IsWalkingLeafAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsWalkingLeafAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsInsectFieldMgr::CanAppear(item::INSECT_ID_WALKING_LEAF, BsInsectFieldMgr::APPEAR_MODE_ANY, date);
 }
 
 // 0x00179494
-bool IsBirdwingButterflyAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsBirdwingButterflyAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsInsectFieldMgr::CanAppear(item::INSECT_ID_BIRDWING_BUTTERFLY, BsInsectFieldMgr::APPEAR_MODE_DRY, date);
 }
 
 // 0x00172890
-bool IsDivingBeetleAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsDivingBeetleAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsInsectFieldMgr::CanAppear(item::INSECT_ID_DIVING_BEETLE, BsInsectFieldMgr::APPEAR_MODE_ANY, date);
 }
 
 // 0x0016CC34
-bool IsStringfishAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsStringfishAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsFishFieldMgr::CanAppear(item::FISH_ID_STRINGFISH, true, true, false, date);
 }
 
 // 0x00179520
-bool IsKoiAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsKoiAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsFishFieldMgr::CanAppear(item::FISH_ID_KOI, true, true, false, date);
 }
 
 // 0x0017108C
-bool IsSoftShelledTurtleAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsSoftShelledTurtleAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsFishFieldMgr::CanAppear(item::FISH_ID_SOFT_SHELLED_TURTLE, true, true, false, date);
 }
 
 // 0x00179500
-bool IsKingSalmonAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsKingSalmonAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsFishFieldMgr::CanAppear(item::FISH_ID_KING_SALMON, true, true, false, date);
 }
 
 // 0x001728A0
-bool IsMittenCrabAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsMittenCrabAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsFishFieldMgr::CanAppear(item::FISH_ID_MITTEN_CRAB, true, true, false, date);
 }
 
 // 0x0016CC54
-bool IsPikeAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsPikeAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsFishFieldMgr::CanAppear(item::FISH_ID_PIKE, true, true, false, date);
 }
 
 // 0x0016EE98
-bool IsDoradoAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsDoradoAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsFishFieldMgr::CanAppear(item::FISH_ID_DORADO, true, true, false, date);
 }
 
 // 0x0016EE28
-bool IsSaddledBichirAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsSaddledBichirAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsFishFieldMgr::CanAppear(item::FISH_ID_SADDLED_BICHIR, true, true, false, date);
 }
 
 // 0x0017652C
-bool IsCoelacanthAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsCoelacanthAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsFishFieldMgr::CanAppear(item::FISH_ID_COELACANTH, true, false, true, date);
 }
 
 // 0x0017103C
-bool IsTunaAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsTunaAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsFishFieldMgr::CanAppear(item::FISH_ID_TUNA, true, false, false, date);
 }
 
 // 0x00175030
-bool IsNapoleonfishAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsNapoleonfishAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsFishFieldMgr::CanAppear(item::FISH_ID_NAPOLEONFISH, true, false, false, date);
 }
 
 // 0x0017100C
-bool IsBlueMarlinAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsBlueMarlinAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsFishFieldMgr::CanAppear(item::FISH_ID_BLUE_MARLIN, true, false, false, date);
 }
 
 // 0x0017105C
-bool IsOceanSunfishAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsOceanSunfishAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsFishFieldMgr::CanAppear(item::FISH_ID_OCEAN_SUNFISH, true, false, false, date);
 }
 
 // 0x0016EEB8
-bool IsOarfishAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsOarfishAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsFishFieldMgr::CanAppear(item::FISH_ID_OARFISH, true, false, false, date);
 }
 
 // 0x0016EF1C
-bool IsMorayEelAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsMorayEelAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsFishFieldMgr::CanAppear(item::FISH_ID_MORAY_EEL, true, false, false, date);
 }
 
 // 0x00175060
-bool IsSpiderCrabAvailable(const nn::fnd::DateTimeParameters* date, u8 townSlot)
+u32 IsSpiderCrabAvailable(const nn::fnd::DateTimeParameters* date, u32 townSlot)
 {
-    return HasUnlockedKappn(townSlot) && BsFishFieldMgr::CanAppear(item::FISH_ID_SPIDER_CRAB, false, false, false, date);
+    if (!HasUnlockedKappn(townSlot)) {
+        return false;
+    }
+    return BsFishFieldMgr::CanAppear(item::FISH_ID_SPIDER_CRAB, false, false, false, date);
 }
 
 // 0x001794A4
-bool IsHorseshoeCrabAvailable(const nn::fnd::DateTimeParameters* date, u8 townSlot)
+u32 IsHorseshoeCrabAvailable(const nn::fnd::DateTimeParameters* date, u32 townSlot)
 {
-    return HasUnlockedKappn(townSlot) &&
-           BsFishFieldMgr::CanAppear(item::FISH_ID_HORSESHOE_CRAB, false, false, false, date);
+    if (!HasUnlockedKappn(townSlot)) {
+        return false;
+    }
+    return BsFishFieldMgr::CanAppear(item::FISH_ID_HORSESHOE_CRAB, false, false, false, date);
 }
 
 // 0x00179540
-bool IsHQHornedBeetleAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsHQHornedBeetleAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     return HasUnlockedKappn(townSlot);
 }
 
 // 0x0017C1C4
-bool IsHQStagBeetleAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsHQStagBeetleAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     return HasUnlockedKappn(townSlot);
 }
 
 // 0x0016EED8
-bool IsSharkAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsSharkAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     return HasUnlockedKappn(townSlot);
 }
 
 // 0x00170FD8
-bool IsGiantIsopodAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsGiantIsopodAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     return HasUnlockedKappn(townSlot);
 }
 
 // 0x00172840
 // (the value 2 of Func75EAF4 on the day and unk_0x0_5 of the town flags below 4)
-bool IsInGoodGracieAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsInGoodGracieAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
-    return event::Func75EAF4(&GetGardenPlus()->data.townData.unk_0x1AE50, *date) == 2 &&
-           GetGardenPlus()->data.townData.townFlags.unk_0x0_5 < 4;
+    if (event::Func75EAF4(&GetGardenPlus()->data.townData.unk_0x1AE50, *date) != 2) {
+        return false;
+    }
+    SvGardenData* data = &GetGardenPlus()->data;
+    return data->townData.townFlags.unk_0x0_5 < 4;
 }
 
 // 0x00174FD8
-bool IsCurbAppealAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsCurbAppealAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     return HasBiggerHouse(townSlot);
 }
 
 // 0x001764F8
-bool IsSouvenirSalesAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsSouvenirSalesAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     return HasUnlockedKappn(townSlot);
 }
 
 // 0x00175160
-bool IsPayItForwardAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsPayItForwardAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
     return true;
 }
 
 // 0x0017113C
-bool IsShellingOutAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsShellingOutAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
     return true;
 }
 
 // 0x0016EF80
 // (the café is built and the low four bits of SvPlayerSpecialMail::unk_0x56 are at least 7)
-bool IsBaristaBoosterAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsBaristaBoosterAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     SvPlayer* player = GetTownPlayer(townSlot);
     if (player == NULL) {
@@ -540,19 +558,21 @@ bool IsBaristaBoosterAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
 }
 
 // 0x00170F8C
-bool IsKeeeHaMoataAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsKeeeHaMoataAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
-    return GetGardenPlus()->data.townData.shops.fortuneTellerUnlockStatus != 0;
+    const SvTownShops* shops = &GetGardenPlus()->data.townData.shops;
+    return shops->fortuneTellerUnlockStatus != 0;
 }
 
 // 0x00175008
-bool IsDreamSharingAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsDreamSharingAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
-    return GetGardenPlus()->data.townData.shops.dreamSuiteUnlockStatus != 0;
+    const SvTownShops* shops = &GetGardenPlus()->data.townData.shops;
+    return shops->dreamSuiteUnlockStatus != 0;
 }
 
 // 0x001710E8
-bool IsPaybackTimeAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsPaybackTimeAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     SvPlayer* player = GetTownPlayer(townSlot);
     if (player == NULL) {
@@ -563,43 +583,46 @@ bool IsPaybackTimeAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
 
 // 0x0016CC18
 // (on a Sunday)
-bool IsTurnipProfitAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsTurnipProfitAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return static_cast<u8>(date->dayOfWeek) == nn::fnd::DAY_OF_WEEK_SUNDAY;
 }
 
 // 0x0016CC74
-bool IsCashForClutterAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsCashForClutterAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
     return true;
 }
 
 // 0x00171124
-bool IsLocalFruitAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsLocalFruitAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
     return Func114BE8() >= 5;
 }
 
 // 0x001764A8
-bool IsBugBoostAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsBugBoostAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
-    return GetGardenPlus()->data.townData.museum.GetInsectPercent() < 80;
+    SvGardenData* data = &GetGardenPlus()->data;
+    return data->townData.museum.GetInsectPercent() < 80;
 }
 
 // 0x001727B4
-bool IsFishItForwardAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsFishItForwardAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
-    return GetGardenPlus()->data.townData.museum.GetFishPercent() < 80;
+    SvGardenData* data = &GetGardenPlus()->data;
+    return data->townData.museum.GetFishPercent() < 80;
 }
 
 // 0x0017647C
-bool IsFossilBossAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsFossilBossAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
-    return GetGardenPlus()->data.townData.museum.GetFossilPercent() < 80;
+    SvGardenData* data = &GetGardenPlus()->data;
+    return data->townData.museum.GetFossilPercent() < 80;
 }
 
 // 0x0016EE48
-bool IsJokesOnYouAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsJokesOnYouAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     SvPlayer* player = GetTownPlayer(townSlot);
     if (player == NULL) {
@@ -612,34 +635,34 @@ bool IsJokesOnYouAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
 }
 
 // 0x0016EFD4
-bool IsTropicalShopAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsTropicalShopAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     return HasUnlockedKappn(townSlot);
 }
 
 // 0x00172824
 // (a Sunday in August)
-bool IsPyrotechnicProAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsPyrotechnicProAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return static_cast<u8>(date->month) == 8 && static_cast<u8>(date->dayOfWeek) == nn::fnd::DAY_OF_WEEK_SUNDAY;
 }
 
 // 0x00174FD0
-bool IsGoodFitAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsGoodFitAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
     return true;
 }
 
 // 0x0016F06C
 // (Club LOL is open, on a Saturday)
-bool IsLocalMusicAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsLocalMusicAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
-    return GetGardenPlus()->data.townData.shops.clubLol.unlockState >= 2 &&
-           static_cast<u8>(date->dayOfWeek) == nn::fnd::DAY_OF_WEEK_SATURDAY;
+    const SvTownShops* shops = &GetGardenPlus()->data.townData.shops;
+    return shops->clubLol.unlockState >= 2 && static_cast<u8>(date->dayOfWeek) == nn::fnd::DAY_OF_WEEK_SATURDAY;
 }
 
 // 0x0016CC7C
-bool IsSmallTalkAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsSmallTalkAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     SvPlayer* player = GetTownPlayer(townSlot);
     if (player == NULL) {
@@ -649,13 +672,13 @@ bool IsSmallTalkAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
 }
 
 // 0x001728C0
-bool IsIslandImportAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsIslandImportAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     return HasUnlockedKappn(townSlot);
 }
 
 // 0x001710D8
-bool IsRockOnAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsRockOnAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
     return true;
 }
@@ -663,7 +686,7 @@ bool IsRockOnAvailable(const nn::fnd::DateTimeParameters*, u8)
 // 0x001750C4
 // (the Reset Center is built, the player has met Resetti (unk_0x6_0), Func751014 holds, it rained yesterday, no meteor shower and
 // a fine day)
-bool IsResettiOutreachAvailable(const nn::fnd::DateTimeParameters* date, u8 townSlot)
+u32 IsResettiOutreachAvailable(const nn::fnd::DateTimeParameters* date, u32 townSlot)
 {
     if (!Func751014(date, 1)) {
         return false;
@@ -675,7 +698,8 @@ bool IsResettiOutreachAvailable(const nn::fnd::DateTimeParameters* date, u8 town
     if (player == NULL || !player->playerFlags.unk_0x6_0) {
         return false;
     }
-    if (!GetGardenPlus()->data.townData.dayInfo.HasFlag(SvTownDayInfo::FLAG_RAINED_YESTERDAY)) {
+    SvGardenData* data = &GetGardenPlus()->data;
+    if (!data->townData.dayInfo.HasFlag(SvTownDayInfo::FLAG_RAINED_YESTERDAY)) {
         return false;
     }
     if (weather::IsMeteorShowerDay()) {
@@ -686,64 +710,71 @@ bool IsResettiOutreachAvailable(const nn::fnd::DateTimeParameters* date, u8 town
 
 // 0x0016EF3C
 // (in November)
-bool IsMushroomAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsMushroomAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return static_cast<u8>(date->month) == 11;
 }
 
 // 0x00175168
-bool IsSnagASnowflakeAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsSnagASnowflakeAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return BsInsectFieldMgr::CanAppear(item::INSECT_ID_SNOWFLAKE, BsInsectFieldMgr::APPEAR_MODE_SNOW, date);
 }
 
 // 0x0017958C
-bool IsTropicalGardenAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsTropicalGardenAvailable(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
-    return HasUnlockedKappn(townSlot) && Func114C04();
+    if (!HasUnlockedKappn(townSlot)) {
+        return false;
+    }
+    return Func114C04();
 }
 
 // 0x00114CE4
 // (the ARM entry of the Thumb test)
-bool IsGreenThumbAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsGreenThumbAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
     return Func114CF0();
 }
 
 // 0x00179FE4
-bool IsFlowerPowerAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsFlowerPowerAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return IsLeifShopTest(date);
 }
 
 // 0x005D09BC
-bool IsHappiestHomesAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsHappiestHomesAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
     return IsSharedPlayerIdSet();
 }
 
 // 0x00172794
-bool IsSlingshotSniperAvailable(const nn::fnd::DateTimeParameters*, u8)
+u32 IsSlingshotSniperAvailable(const nn::fnd::DateTimeParameters*, u32)
 {
-    return GetGardenPlus()->data.townData.shops.shopZakka.nooklingState != 0;
+    const SvShopZakka* shop = &GetGardenPlus()->data.townData.shops.shopZakka;
+    return shop->nooklingState != 0;
 }
 
 // 0x00169D9C
-bool IsAxeCollectorAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsAxeCollectorAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
     return IsLeifShopTest(date);
 }
 
 // 0x001727E0
 // (not Weeding Day and Nookling store state at least 4)
-bool IsFertileLandAvailable(const nn::fnd::DateTimeParameters* date, u8)
+u32 IsFertileLandAvailable(const nn::fnd::DateTimeParameters* date, u32)
 {
-    return !IsEventOnDate(event::EVENT_ID_WEEDING_DAY, *date, true) &&
-           GetGardenPlus()->data.townData.shops.shopZakka.nooklingState >= 4;
+    if (IsEventOnDate(event::EVENT_ID_WEEDING_DAY, *date, true)) {
+        return false;
+    }
+    const SvShopZakka* shop = &GetGardenPlus()->data.townData.shops.shopZakka;
+    return shop->nooklingState >= 4;
 }
 
 // 0x001728FC
-bool IsFashionForward2Available(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsFashionForward2Available(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     SvPlayer* player = GetTownPlayer(townSlot);
     if (player == NULL) {
@@ -753,7 +784,7 @@ bool IsFashionForward2Available(const nn::fnd::DateTimeParameters*, u8 townSlot)
 }
 
 // 0x0016F03C
-bool IsSmallTalk2Available(const nn::fnd::DateTimeParameters*, u8 townSlot)
+u32 IsSmallTalk2Available(const nn::fnd::DateTimeParameters*, u32 townSlot)
 {
     return !HasBiggerHouse(townSlot);
 }

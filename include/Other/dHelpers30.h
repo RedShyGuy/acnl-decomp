@@ -4,6 +4,7 @@
 #include "nn/fnd/fnd_DateTime.h"
 #include "Sv/dSvCommon.h"
 #include "Sv/dSvFgName.h"
+#include "Other/dSmallBitArray.h"
 
 // Game helpers of the area 0x30.. (names are ours unless noted).
 struct SvFgName;
@@ -20,14 +21,6 @@ bool IsDateInRange(nn::fnd::DateTimeParameters date, nn::fnd::DateTimeParameters
 
 struct SvGracieShop;
 
-// A small array of bits on the stack of the daily update (0x107540..; template and names are ours): a bit is set or
-// cleared; an index from N on does nothing. ARMCC made one out-of-line copy per N.
-template <s32 N>
-struct SmallBitArray {
-    void Set(s32 index, bool isSet);
-
-    u8 bits[(N + 7) / 8];
-};
 
 struct SvMonthDay;
 // the month and the day of a date are copied (the local array of 0x104B54; Thumb callers)

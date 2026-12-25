@@ -2236,7 +2236,7 @@ void BsMenuItem::Action_WearMannequin()
         break;
     }
     SvPlayer* player = SvGetCurrentPlayer();
-    Func27B318(&player->playerAppearance.playerOutfit, player->mannequins.Get(index), true);
+    player->playerAppearance.playerOutfit.SwapWithMannequin(player->mannequins.Get(index), true);
     Change(&BsMenuItem::State_Main);
 }
 

@@ -245,8 +245,9 @@ public:
     bool RequestCancel(); // 0x006D46D0
 
     // whether no menu is open or requested
-    // 0x006D2890 (copy)
     static bool IsIdle(); // 0x006D51AC
+    // the same test as IsIdle, called by the menu states of BsMenuMain/BsMenuTab (name is ours)
+    static bool IsAllMenusClosed(); // 0x006D2890
     // (its code lies in front of IsIdle and falls into it)
     static bool IsMenuIdle(); // 0x006D51A8
     static bool IsCancelPressed(); // 0x006D2834

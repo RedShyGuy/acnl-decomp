@@ -511,3 +511,9 @@ u32 HashPersonalId(const SvPersonalId* id)
 {
     return CalcCrc32(id, sizeof(SvPersonalId));
 }
+
+// 0x00313AE0 (name is ours)
+u32 HashTownId(const SvTownId* town)
+{
+    return CalcCrc32(town, sizeof(SvTownId));
+}

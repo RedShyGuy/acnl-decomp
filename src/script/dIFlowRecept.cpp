@@ -400,10 +400,10 @@ s32 IFlowRecept::OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node)
         VisitorLocalInfo::Flags* flags = visitor->GetFlags();
         switch (node.GetId()) {
         case 64:
-            Func2BBDE8(flags, node.GetParam(), true);
+            flags->Set(node.GetParam(), true);
             return RESULT_DONE;
         case 65:
-            Func2BBDE8(flags, node.GetParam(), false);
+            flags->Set(node.GetParam(), false);
             return RESULT_DONE;
         }
     }

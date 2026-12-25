@@ -1517,7 +1517,8 @@ void AcPlayer::UpdateFtrBedStandup()
         return;
     }
     nn::math::VEC3 position;
-    math::Angle16 sideAngle = {0};
+    math::Angle16 sideAngle;
+    sideAngle.value = 0;
     GetBedSidePosition(&position, &sideAngle, &bed, angle, isRightSide);
     s32 x;
     s32 z;
@@ -4441,7 +4442,8 @@ void AcPlayer::EndFtrBedStandup(PlayerAction::Name, PlayerState* state)
     const bool isRightSide = data->unknown5 != 0;
     const bool isPlace = data->unknown6 == 2;
     nn::math::VEC3 position;
-    math::Angle16 sideAngle = {0};
+    math::Angle16 sideAngle;
+    sideAngle.value = 0;
     GetBedSidePosition(&position, &sideAngle, &bed, angle, isRightSide);
 
     const math::Angle16Vec3 rotation = {{0}, sideAngle, {0}};
@@ -5552,7 +5554,8 @@ bool AcPlayer::TryStartMoveFtr(bool isCheckOnly)
         position = m_Position;
     }
     entry = m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) ? ftr::g_Touch.Get(0) : NULL;
-    math::Angle16 angle = {0};
+    math::Angle16 angle;
+    angle.value = 0;
     if (entry != NULL) {
         angle.value = entry->angle;
     }
@@ -15020,7 +15023,8 @@ void AcPlayer::BeginFtrBedStandupPrepare(const PlayerState*)
     PlayAnim(HumanAnimName::BED_SLEEP_WAIT_1, 1, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         nn::math::VEC3 side;
-        math::Angle16 sideAngle = {0};
+        math::Angle16 sideAngle;
+        sideAngle.value = 0;
         GetBedSidePosition(&side, &sideAngle, &position, angle, isRightSide);
         if (stage::IsOutdoorField()) {
             m_Unknown844 = RequestPitfallOrUnknown1EAt(&side);
@@ -17681,7 +17685,8 @@ bool AcPlayer::TryStartPressAction(bool isCheckOnly)
             s32 x;
             s32 z;
             nn::math::VEC3 position;
-            math::Angle16 angle = {0};
+            math::Angle16 angle;
+            angle.value = 0;
             if (FindFtrSwitchHigh(&x, &z, &position, &angle)) {
                 if (isCheckOnly || StartFtrSwitchHigh(x, z, &position, &angle)) {
                     return true;
@@ -20295,7 +20300,8 @@ void AcPlayer::BeanHit(sead::ptcl::EmitterInstance* emitter, sead::ptcl::PtclIns
     if (emitter->mEmitterSet != NULL) {
         thrower = reinterpret_cast<Actor*>(emitter->mEmitterSet->field_0xF8);
     }
-    math::Angle16 angle = {0};
+    math::Angle16 angle;
+    angle.value = 0;
     if (thrower != NULL) {
         angle = thrower->m_Rotation.y;
     }
@@ -24600,7 +24606,7 @@ void AcPlayer::ApplySvChangeOutfitIndoorThink(netgame::PlayerNo player, const Pl
     const bool flag = data->unknown1 != 0;
     SvPlayer* sv = SvGetNetPlayer(player);
     if (sv != NULL && index < 4) {
-        Func27B318(&sv->playerAppearance.playerOutfit, sv->mannequins.Get(index), flag);
+        sv->playerAppearance.playerOutfit.SwapWithMannequin(sv->mannequins.Get(index), flag);
     }
 }
 

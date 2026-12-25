@@ -67,6 +67,11 @@ void g3d::TransformNode::SetMatrix(const nn::math::MTX34& matrix)
     transform.EnableFlags(nw::gfx::CalculatedTransform::FLAG_IS_DIRTY);
 }
 
+// 0x004EEB74
+g3d::TransformNode::TransformNode() : m_pNode(NULL)
+{
+}
+
 // 0x004EEB9C slot 0x00
 // 0x004EEB88 (deleting dtor)
 g3d::TransformNode::~TransformNode()

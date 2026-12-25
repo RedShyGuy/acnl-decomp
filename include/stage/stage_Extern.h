@@ -206,6 +206,8 @@ bool IsPlayerHouseStructure(u8 structure); // 0x006CB82C
 bool IsPlayerHouseStructureOf(u8 structure, u32 townSlot); // 0x006CB854
 // the structure is a villager house (table 0x88F4F4: STRUCTURE_VILLAGER_1_HOUSE..10; name is ours)
 bool IsVillagerHouseStructure(u8 structure); // 0x006CB77C
+// a villager house whose villager exists and has Func11B244 (name after the address)
+bool Func6CCABC(u8 structure); // 0x006CCABC
 // the model name of the Nookling General Stores on Main Street ("shop" .. "depart")
 const char* GetShopName(); // 0x006DD8A0
 // the name of the building of Shampoodle ("cut" or the renovation "rebuilding_01"; in the file of BsStrcMgr)

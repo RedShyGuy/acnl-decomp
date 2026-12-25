@@ -244,3 +244,9 @@ void audio::bgm::UpdateWeather()
     }
     s_WeatherDate = date;
 }
+
+// 0x007540A4
+bool audio::bgm::TrackMixer::IsMixActive(u8 index) const
+{
+    return (m_ActiveMixes & (1ull << index)) != 0;
+}

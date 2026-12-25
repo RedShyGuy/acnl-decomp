@@ -67,7 +67,7 @@ void SetKeptVillager(SvNpc* list, const SvNpc* npc, u32 row, u32 index); // 0x00
 // (ARM, in another part, 0x313xxx) the villager id has an entry and the low four bits of VillagerEntry::kinds are 0
 bool Func313844(u16 villagerId); // 0x00313844
 // (ARM, template copy, in another part) the 33 bits of a five-byte bit set are all set (on) or all cleared
-// (the array is returned; defined in src/Sv/dSvBbsNotice.cpp next to SmallBitArrayInit<N>)
+// (the array is returned; defined in src/Sv/dSvBbsNotice.cpp, the copy of the constructor SmallBitArray<N>(bool))
 u8* Func81501C(u8* bits, bool on); // 0x0081501C
 struct SvPlayerData;
 // (ARM, in another part) the player whose request data (unk_0x8E08 / unk_0x8D84 of the index / unk_0x8D4C / unk_0x8D5C /

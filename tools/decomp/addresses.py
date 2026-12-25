@@ -344,6 +344,7 @@ def source_addresses():
     for d in ('src', 'lib', 'modules'):
         for path in (glob.glob(os.path.join(ROOT, d, '**', '*.cpp'), recursive=True) + glob.glob(os.path.join(ROOT, d, '**', '*.c'), recursive=True)):
             ns, pending, sig, body_of, pending_del = [], None, None, None, None
+            pending_vtt = None
             pending_local = None
             pending_symbol = None
             pending_thunks = []
@@ -402,6 +403,12 @@ def source_addresses():
                         pending_copies.append(int(m.group(1), 16) & ~1)
                         if pending is None:
                             pending, sig = -1, ''
+                    elif re.search(r'\(vtt body\)', st):
+                        # the body of a destructor of a class with a virtual base that takes the VTT argument
+                        # (D2, ARMCC's base-object variant); the complete destructor falls into it or calls it
+                        pending_vtt = int(m.group(1), 16) & ~1
+                        if pending is None:
+                            pending, sig = -1, ''
                     elif 'deleting' in st:
                         # the deleting destructor (D0); the line of the complete destructor may come before or after
                         pending_del, sig = int(m.group(1), 16) & ~1, ''
@@ -444,6 +451,7 @@ def source_addresses():
                     sig_text = sig
                     pending_addr, pending, sig = pending, None, None
                     del_addr, pending_del = pending_del, None
+                    vtt_addr, pending_vtt = pending_vtt, None
                     thunk_addrs, pending_thunks = pending_thunks, []
                     copy_addrs, pending_copies = pending_copies, []
                     if not parsed:
@@ -461,6 +469,8 @@ def source_addresses():
                             for short, arg in instances:
                                 full = full.replace(f'{short}<{p}>', f'{short}<{arg}>')
                     key = sig_key(full, params, const)
+                    if vtt_addr is not None:
+                        VTT_BODIES[key] = vtt_addr
                     if del_addr is not None:
                         deleting[key] = del_addr
                         DELETING_CANDIDATES.setdefault(key, []).append((scoped_names(full), del_addr))
@@ -478,6 +488,9 @@ def source_addresses():
                         if key in out and out[key] != pending_addr:
                             dup.add(key)
                         out[key] = pending_addr
+                        fkey = (os.path.splitext(os.path.relpath(path, ROOT))[0].replace(os.sep, '/'), key)
+                        # (None: overloads of the file share the key)
+                        BY_FILE[fkey] = pending_addr if BY_FILE.get(fkey, pending_addr) == pending_addr else None
                         tkey = typed_key(full, params, const)
                         DUP_CANDIDATES.setdefault(tkey, []).append((scoped_names(full + '(' + ','.join(params) + ')'), pending_addr))
                         ADDR_SCOPES[pending_addr] = scoped_names(full + '(' + ','.join(params) + ')')
@@ -534,6 +547,11 @@ def source_addresses():
     return out, empty, deleting
 
 
+# (source file without extension, key) -> address of the definitions (for names that several files define, the
+# static functions of the two zlib copies)
+BY_FILE = {}
+# key -> the body with the VTT argument of a destructor ("// 0x... (vtt body)" over the definition)
+VTT_BODIES = {}
 # key -> further copies of inline functions of the headers ("// 0x... (copy)" in the line before the
 # declaration, filled by header_addresses)
 HEADER_COPIES = {}

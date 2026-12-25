@@ -11,3 +11,30 @@ src/ssys/ma/dLoadSplitMgr.cpp src/ssys/ma/dLoadSplit.cpp
 # script: TalkSystem inlines ChoiceStandard::Stop/SetItem/Start (StopChoice 0x6044E8, SetChoiceItem, StartChoice),
 # which every other file calls
 src/script/dChoiceStandard.cpp src/script/dTalkSystem.cpp
+
+# g3d: Func() inlines the constructor of TransformNode, which every other derived class calls
+# (AmbientLight, FragmentLight, HemiSphereLight, SkeletalModel, Fog, Model, Camera)
+src/g3d/dTransformNode.cpp src/g3d/dFunc.cpp
+
+# script: WordCPtrSv inlines the constructor of WordCPtr, which every other file calls
+src/script/dWordCPtr.cpp src/script/dWordCPtrSv.cpp
+
+# stage: the code of TransitionMgr and of the command functions follows that of stage_Api, and the command
+# tables lie behind s_Names in the block 0x958340 (TransitionMgr uses s_pShopNameA/B and s_ZeroRotation of it)
+src/stage/stage_Api.cpp src/stage/dTransitionMgr.cpp src/stage/stage_Command.cpp
+
+# AcNpcSpTourDesk: the code of the talk recept and the async action lies between that of the NPC, and
+# netgame::g_TourStatus, used only by the other files, lies in the NPC's block 0x94EE00
+src/Ac/dAcNpcSpTourDesk.cpp src/Ac/dAcNpcSpTourDesk_AsyncAction.cpp src/Ac/dAcNpcSpTourDesk_TalkRecept.cpp
+
+# NpcTalkRecept: the code of TalkCtrl lies between that of NpcTalkRecept, and g_Unknown9548A6, used only by
+# TalkCtrl, lies in its block
+src/Npc/dNpcTalkRecept.cpp src/Npc/dNpcTalkRecept_TalkCtrl.cpp
+
+# cfl: s_NetMagicN of the database block 0x9761AE is used only by cfl_Net (a group of all cfl files inlines
+# across them, which the original does not)
+lib/cfl/src/cfl/cfl_Database.cpp lib/cfl/src/cfl/cfl_Net.cpp
+
+# g3d Model/SkeletalModel: ~SkeletalModel inlines ~Model (it goes on to ~TransformNode), every other file
+# calls ~Model (0x4F1B34)
+src/g3d/dModel.cpp src/g3d/dSkeletalModel.cpp

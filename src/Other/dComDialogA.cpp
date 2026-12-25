@@ -284,7 +284,7 @@ void ComDialogA::Draw()
 // 0x001AA430
 void ComDialogA::StartIn()
 {
-    if (GetState() == &ComDialogA::State_Idle) {
+    if (IsState(&ComDialogA::State_Idle)) {
         Change(&ComDialogA::State_In);
     }
 }
@@ -292,7 +292,7 @@ void ComDialogA::StartIn()
 // 0x001AA484
 void ComDialogA::StartOut()
 {
-    if (GetState() != &ComDialogA::State_Idle) {
+    if (!IsState(&ComDialogA::State_Idle)) {
         return;
     }
     if (m_IsIconShown) {
@@ -305,7 +305,7 @@ void ComDialogA::StartOut()
 // 0x001A9394
 void ComDialogA::Close()
 {
-    if (GetState() == &ComDialogA::State_Idle || GetState() == &ComDialogA::State_Wait) {
+    if (IsState(&ComDialogA::State_Idle) || IsState(&ComDialogA::State_Wait)) {
         if (m_Kind == KIND_ONE_BUTTON) {
             BsMenuMgr::s_Result = 1;
         } else if (m_Kind == KIND_TWO_BUTTONS) {

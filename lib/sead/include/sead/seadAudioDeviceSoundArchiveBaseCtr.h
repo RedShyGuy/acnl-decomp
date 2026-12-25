@@ -29,10 +29,11 @@ public:
     {
         return getTypeInfoStatic();
     }
-    // the type information of the class (inline everywhere; name is ours); the static object of
-    // FsSoundArchive is at 0x0098358C, the one of RomSoundArchive at 0x00983594 (guards 4 bytes before)
+    // the type information of the class (inline everywhere; name is ours)
     static const RuntimeTypeInfo::Interface* getTypeInfoStatic()
     {
+        // 0x0098358C (guard 0x00983588) [<nw::snd::FsSoundArchive>]
+        // 0x00983594 (guard 0x00983590) [<nw::snd::RomSoundArchive>]
         static const RuntimeTypeInfo::Derive<AudioSoundArchiveBaseCtr> s_TypeInfo;
         return &s_TypeInfo;
     }

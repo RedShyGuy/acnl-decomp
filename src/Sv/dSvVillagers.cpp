@@ -1344,7 +1344,7 @@ void SvVillagers::UpdateVillagersStayAtHome()
     Func30B458(0);
     NpcNetShareInfo* info = NpcNetShareInfo::s_pInstance;
     if (info != NULL) {
-        Func814E7C(info->villagersInTown, false);
+        info->villagersInTown.SetAll(false);
     }
     BitSet32 free(10, 0);
     s32 num = 0;
@@ -1388,7 +1388,7 @@ void SvVillagers::UpdateVillagersStayAtHome()
         }
         if (npc->unk_0x250E == 0) {
             if (info != NULL) {
-                Func814E98(info->villagersInTown, i);
+                info->villagersInTown.On(i);
             }
             npc->unk_0x250F = 0;
             num++;
@@ -1412,7 +1412,7 @@ void SvVillagers::UpdateVillagersStayAtHome()
             free.Remove(index);
             num--;
             if (info != NULL) {
-                Func814EC0(info->villagersInTown, index);
+                info->villagersInTown.Off(index);
             }
         }
     }

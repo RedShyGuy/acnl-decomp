@@ -27,7 +27,6 @@ public:
     void GetParam(u32* param) const { *param = m_pNode->param; } // 0x00756AC0 (name is ours)
     // the two halves of the parameter
     void GetParams(u16* low, u16* high) const; // 0x00756A84 (name is ours)
-    u16 GetId() const; // 0x00756988 (name is ours)
 
 protected:
     const LMS_FlowNode* m_pNode;  // +0x04

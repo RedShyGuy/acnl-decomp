@@ -942,3 +942,12 @@ u8 ChoosePattern(const nn::fnd::DateTimeParameters& date)
     return 0;
 }
 } // namespace weather
+
+namespace weather {
+// (the town slot is not used; armlink made the body a nop that falls into IsSnowCoverDate)
+// 0x00630240 (name is ours)
+u32 IsSnowCoverDateEntry(const nn::fnd::DateTimeParameters* date, u32)
+{
+    return IsSnowCoverDate(*date);
+}
+} // namespace weather

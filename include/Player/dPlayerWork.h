@@ -170,14 +170,6 @@ ASSERT_SIZE(PlayerStageWork::UnitMarks, 0x621);
 ASSERT_OFFSET(PlayerStageWork, beanLandList, 0x1280);
 ASSERT_SIZE(PlayerStageWork, 0x143C);
 
-// an outfit of the work (the outfit with a byte behind it)
-struct PlayerWorkOutfit
-{
-    SvPlayerOutfit outfit; // 0x00
-    u8 pad_0x21;           // 0x21
-};
-ASSERT_SIZE(PlayerWorkOutfit, 0x22);
-
 // the work of the own player (+0x234: the player of this console)
 struct PlayerOwnWork
 {
@@ -196,7 +188,7 @@ struct PlayerOwnWork
     SvFgName unk_0x3C[4];                 // 0x03C
     SvPlayerInventory storedInventories[2]; // 0x04C the pockets of the own player (PlayerStoreInventory)
     SvPlayerInventory unk_0xEC;           // 0x0EC (Func5C6C4C copies storedInventories[0] into it)
-    PlayerWorkOutfit outfits[4];          // 0x13C the outfits of the players (Func5C9D54 copies one into a player)
+    SvPlayerOutfit outfits[4];            // 0x13C the outfits of the players (Func5C9D54 copies one into a player)
     BitFlag2 unk_0x1C4[4];                // 0x1C4
     BitFlag2 storedInventoryFlags;        // 0x1C8 one bit per stored inventory
     BitFlag4 unk_0x1C9;                   // 0x1C9 (Func5C9D54: one bit per player)

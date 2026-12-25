@@ -35,6 +35,7 @@
 #include "Ac/dAcNpcNml_TalkRcpt.h"
 #include <string.h>
 #include "Bank/bank_Extern.h"
+#include "Sv/dSvProcExtern.h"
 
 namespace {
 // the icon files of the items, by ParamItemEntry::iconID (name is ours)
@@ -1828,6 +1829,12 @@ item::ModelID SvFgName::GetModelID() const
     return entry->modelID < item::MODEL_ID_COUNT ? static_cast<item::ModelID>(entry->modelID) : item::MODEL_ID_DEFAULT;
 }
 
+// 0x0076D690 (name is ours)
+bool SvFgName::GetUnkFlag0() const
+{
+    return flags & 1;
+}
+
 // 0x0076D664
 bool SvFgName::Func76D664() const
 {
@@ -2832,3 +2839,15 @@ bool SvFgName::Func1126A0() const
 }
 
 #pragma arm
+
+// 0x0076981C
+u16 Func76981C(const SvFgName& item)
+{
+    return item.flags & 0x3FFF;
+}
+
+// 0x0076BD80
+u16 Func76BD80(const SvFgName* item)
+{
+    return item->flags & 0x3FFF;
+}

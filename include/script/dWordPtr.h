@@ -29,11 +29,7 @@ public:
         m_pBuffer = buffer;
         m_Size = size;
     }
-    void Set(const WordPtr& word) // 0x005FDA58
-    {
-        m_pBuffer = word.m_pBuffer;
-        m_Size = word.m_Size;
-    }
+    void Set(const WordPtr& word); // 0x005FDA58
 
     char16* m_pBuffer;  // 0x4
     u32 m_Size;         // 0x8

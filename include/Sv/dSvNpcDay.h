@@ -73,10 +73,6 @@ struct NpcDayState {
 ASSERT_SIZE(NpcDayState, 0xC);
 extern NpcDayState g_NpcDayState;
 struct SvNpcDataUnk173F0;
-// (ARM, template copies of a bit array of 10 bits in u8[2]; names after the address)
-void Func814E7C(u8* bits, bool on); // 0x00814E7C (all bits)
-void Func814E98(u8* bits, s32 index); // 0x00814E98 (set a bit)
-void Func814EC0(u8* bits, s32 index); // 0x00814EC0 (clear a bit)
 // (ARM) the index 0..2 of the villager in unk_0x56 of the record, 3 if it is not there
 u32 Func757A98(const SvNpcDataUnk173F0* data, s32 villager); // 0x00757A98
 void Func1ADB80(); // 0x001ADB80 (ARM)

@@ -3692,7 +3692,6 @@ public:
     u8 m_Unknown8E2[2];                                // 0x8E2
     StampEntry m_Stamps[3];                            // 0x8E4
     SvPlayerOutfit m_Outfit;                           // 0x920
-    u8 m_Unknown941;                                   // 0x941
     u8 m_HairStyle;                                    // 0x942 (GetValidHairStyle of the appearance)
     u32 m_HairColor;                                   // 0x944 (of the appearance)
     u32 m_EyeColor;                                    // 0x948 (of the appearance)

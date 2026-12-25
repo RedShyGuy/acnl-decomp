@@ -62,7 +62,7 @@ inline void BsMenuMailbox::UpdateIcon(s32 slot)
 // 0x0021ED24 入場
 void BsMenuMailbox::State_In()
 {
-    if (m_LetterWindow.::state::Mode<LetterDragPostWindow>::GetState() == &LetterDragPostWindow::State_Wait &&
+    if (m_LetterWindow.::state::Mode<LetterDragPostWindow>::IsState(&LetterDragPostWindow::State_Wait) &&
         !m_Post.m_IsBusy) {
         bool isFull;
         if (MoveLetter(&isFull)) {
@@ -85,7 +85,7 @@ void BsMenuMailbox::OnClose()
 // 0x0021EE08 退場
 void BsMenuMailbox::State_Out()
 {
-    if (m_LetterWindow.::state::Mode<LetterDragPostWindow>::GetState() == &LetterDragPostWindow::State_Wait &&
+    if (m_LetterWindow.::state::Mode<LetterDragPostWindow>::IsState(&LetterDragPostWindow::State_Wait) &&
         !m_Post.m_IsBusy) {
         Stop();
         Change(&BsMenuMailbox::State_None);

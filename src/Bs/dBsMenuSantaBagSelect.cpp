@@ -64,7 +64,7 @@ void BsMenuSantaBagSelect::Trans_Neutral()
 // 0x0031BFC0 In
 void BsMenuSantaBagSelect::State_In()
 {
-    if (!m_Title.IsBusy() && m_Window.GetState() != &SantaBagWindow::State_In) {
+    if (!m_Title.IsBusy() && !m_Window.IsState(&SantaBagWindow::State_In)) {
         Change(&BsMenuSantaBagSelect::State_CommonButtonIn);
     }
 }
@@ -79,7 +79,7 @@ void BsMenuSantaBagSelect::Trans_In()
 // 0x0031C150 Out
 void BsMenuSantaBagSelect::State_Out()
 {
-    if (!m_Title.IsBusy() && m_Window.GetState() != &SantaBagWindow::State_Out) {
+    if (!m_Title.IsBusy() && !m_Window.IsState(&SantaBagWindow::State_Out)) {
         Change(&BsMenuSantaBagSelect::State_Idle);
         StopSelf();
     }

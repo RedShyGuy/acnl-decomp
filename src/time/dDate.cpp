@@ -261,3 +261,11 @@ void time::Func3140E4(nn::fnd::DateTimeParameters* date)
 {
     time::Func30A5AC(date, -date->dayOfWeek, 0, 0, 0);
 }
+
+// (an entry that sets the arguments and falls into Func303850; not in the file of Func303850, which ARMCC would
+// inline)
+// 0x00303844
+s32 SvTime::Func303844(const nn::fnd::DateTimeParameters* date) const
+{
+    return Func303850(date, 1, 0);
+}

@@ -948,7 +948,7 @@ oml::framework::Result BsMenuCatalog::Draw()
     if (m_Kind == KIND_CATALOG) {
         ssys::ma::lyt::LayoutMgr::Get()->Register(&m_BookLayout, true);
     }
-    if (m_pList != NULL && ::state::Mode<BsMenuCatalog>::GetState() != &BsMenuCatalog::State_ListInit) {
+    if (m_pList != NULL && !::state::Mode<BsMenuCatalog>::IsState(&BsMenuCatalog::State_ListInit)) {
         ssys::ma::lyt::LayoutMgr::Get()->Register(&m_ListLayout, true);
         m_pList->Draw();
     }
@@ -1045,7 +1045,7 @@ oml::framework::Result BsMenuCatalog::Calc()
     }
     Control2Button* control = &m_Buttons.m_Control;
     CatalogBase* list = m_pList;
-    if (list != NULL && ::state::Mode<BsMenuCatalog>::GetState() != &BsMenuCatalog::State_ListInit) {
+    if (list != NULL && !::state::Mode<BsMenuCatalog>::IsState(&BsMenuCatalog::State_ListInit)) {
         // the list and the buttons do not take input at the same time
         const bool isBusy = list->IsDeciding() || list->m_IsListFading || m_IsDecided;
         if (isBusy) {

@@ -18,13 +18,7 @@ public:
     void Invoke(AcNpc* npc); // 0x006960E4 slot 0x00
 
     // the position at index (zero after the last; inline, the copy lies in the shared code)
-    nn::math::VEC3 GetPosition(s32 index) const // 0x00766FC4
-    {
-        if (index < m_Num) {
-            return m_Positions[index];
-        }
-        return VEC3_ZERO;
-    }
+    nn::math::VEC3 GetPosition(s32 index) const; // 0x00766FC4
     s32 GetNum() const { return m_Num; }
 
     AcNpc* m_pExclude;                          // 0x04

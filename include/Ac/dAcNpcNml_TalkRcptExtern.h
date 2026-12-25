@@ -330,7 +330,6 @@ svqst::TimeCapsule* Func5BBD14(SvTimeCapsuleList* capsules, SvPlayer* player); /
 // the time capsule index (player * 2 + slot; >= 8: the array itself)
 svqst::TimeCapsule* Func5BBD70(SvTimeCapsuleList* capsules, u32 index); // 0x005BBD70
 // clears letters[index]
-void Func2C0608(SvMail* letters, u32 index); // 0x002C0608
 // (Thumb) bytes 6 and 7 of the entry of a villager (0: no entry)
 u8 Func112FF6(const VillagerEntry* entry); // 0x00112FF6
 u8 Func112FFE(const VillagerEntry* entry); // 0x00112FFE

@@ -1527,6 +1527,30 @@ u32 SetupVertexAttributeCommand(CommandBufferInfo& info, res::ResSeparateDataSha
     return size;
 }
 
+// 0x004B234C (name is ours)
+VertexAttributeIterator& nw::gfx::internal::VertexAttributeIterator::operator++()
+{
+    if (m_pInterleaved != NULL) {
+        ++m_SubIndex;
+        if (m_SubIndex < m_pInterleaved->attributeCount) {
+            return *this;
+        }
+        m_pInterleaved = NULL;
+        m_SubIndex = -1;
+    }
+    ++m_Index;
+    if (m_Index >= m_pShape->vertexAttributes.count) {
+        m_Index = -1;
+        return *this;
+    }
+    const res::ResVertexAttributeData* pAttribute = GetAttribute(m_Index);
+    if (pAttribute->flags & res::ResVertexAttributeData::FLAG_INTERLEAVED) {
+        m_pInterleaved = static_cast<const res::ResInterleavedVertexStreamData*>(pAttribute);
+        m_SubIndex = 0;
+    }
+    return *this;
+}
+
 } // namespace internal
 } // namespace gfx
 } // namespace nw

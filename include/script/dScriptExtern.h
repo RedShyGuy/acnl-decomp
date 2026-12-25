@@ -120,7 +120,6 @@ bool Func23CB14(u32* value); // 0x0023CB14
 bool Func23CBC0(); // 0x0023CBC0
 bool Func23CBF0(); // 0x0023CBF0
 void Func23CC08(u32 value); // 0x0023CC08
-void Func2BBDE8(void* flags, u32 index, bool value); // 0x002BBDE8
 // item into the pockets (SvPlayerInventory::AddItem with appearance)
 bool Func2BFDE0(SvPlayerInventory* inventory, const SvFgName* item, u32 appearance, u32 c); // 0x002BFDE0
 bool Func2BFF98(SvPlayerInventory* inventory, u32 slot, const SvFgName* item, u32 a, u32 b); // 0x002BFF98

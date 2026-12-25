@@ -10,7 +10,7 @@ namespace netgame {
 class MachineBitTable
 {
 public:
-    MachineBitTable() : m_Bit(0), m_Count(0) {} // 0x00625768
+    MachineBitTable(); // 0x00625768
     // (the set must not be full)
     void Add(PlayerNo no); // 0x0062557C | libgarden
     // the players of the mask

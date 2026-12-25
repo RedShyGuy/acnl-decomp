@@ -66,7 +66,7 @@ oml::framework::Result BsDemoCancelMgr::Calc()
     if (m_Time < m_Limit) {
         m_Time++;
     }
-    if (BsMenuMgr::Get() == NULL || BsMenuMgr::IsIdle()) {
+    if (BsMenuMgr::Get() == NULL || BsMenuMgr::IsAllMenusClosed()) {
         return oml::framework::RESULT_SUCCESS;
     }
     // (an open menu is cancelled)

@@ -628,7 +628,8 @@ bool AcNpcNml::FeelingCtrl::CanShow()
     if (player != NULL) {
         // the villager of the house of the stage (in its house the feeling is always shown)
         const s32 villager = Func31336C(stage::GetCurrent());
-        void* npc = event::Func300928(&GetGardenPlus()->data.npcData.villagers.npcs, villager);
+        SvGardenPlus* plus = GetGardenPlus();
+        void* npc = event::Func300928(&plus->data.npcData.villagers.npcs, villager);
         if (npc == NULL || !static_cast<SvNpc*>(npc)->Func11A3A8()) {
             const SvPlayerUnk8F77& unk = player->unk_0x8F77;
             const bool isSame = unk.unk_0x11_6 && !unk.unk_0x11_7 && villager == unk.unk_0x11_2;

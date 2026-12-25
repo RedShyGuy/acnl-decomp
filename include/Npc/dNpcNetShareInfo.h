@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "Sound/dSoundSongQueue.h"
+#include "Other/dSmallBitArray.h"
 
 namespace sead { class Heap; }
 
@@ -56,7 +57,7 @@ public:
     u8 unk_0x83;                             // 0x83 Func51DFB8(0, 1) of the host
     s8 villagerUnk78[VILLAGER_NUM];          // 0x84 byte 78 of the host's villager entries
     s8 villagerUnk79[VILLAGER_NUM];          // 0x8E byte 79 of the host's villager entries
-    u8 villagersInTown[2];                   // 0x98 one bit per villager: in the town (BsNpcMgr, online)
+    SmallBitArray<10> villagersInTown;       // 0x98 one bit per villager: in the town (BsNpcMgr, online)
     s8 aprilFoolsVillager;                   // 0x9A the villager that stays at home on April Fools' Day (-1: none chosen)
     s8 unk_0x9B;                             // 0x9B (sub-packet of PACKET_UNKNOWN_65, Func3054F8)
     u8 unk_0x9C;                             // 0x9C 1: (BsNpcMgr, the secretary)

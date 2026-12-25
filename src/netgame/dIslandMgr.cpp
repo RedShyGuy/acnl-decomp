@@ -1736,7 +1736,8 @@ void Func61F5F8()
         math::Angle16Vec3 rotation = {0, 0, 0};
         stage::GetTransitionMgr()->TransitionTo(stage::NAME_TOUR_DESK, &start, &rotation, PLAYER_ACTION_EXIT_CONNECTION_WALK, 0, 0, 1, 1);
     } else {
-        math::Angle16 rotation = {0};
+        math::Angle16 rotation;
+        rotation.value = 0;
         stage::GetTransitionMgr()->TransitionWithStartPositions(stage::NAME_TOUR_DESK, PLAYER_ACTION_EXIT_CONNECTION_WALK, PLAYER_ACTION_HIDE, PLAYER_ACTION_IDLE,
                                                                 PLAYER_ACTION_2, &position, &rotation, &s_TourDeskPositions[1], &rotation,
                                                                 &s_TourDeskPositions[2], &rotation, &s_TourDeskPositions[3], &rotation, 0, 0, 1, 1);

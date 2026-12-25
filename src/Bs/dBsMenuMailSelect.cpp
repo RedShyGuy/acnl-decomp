@@ -42,7 +42,7 @@ void BsMenuMailSelect::Trans_Out()
 void BsMenuMailSelect::State_In()
 {
     if (!m_Title.IsBusy() &&
-        m_LetterWindow.::state::Mode<LetterDragPostWindow>::GetState() == &LetterDragPostWindow::State_Wait) {
+        m_LetterWindow.::state::Mode<LetterDragPostWindow>::IsState(&LetterDragPostWindow::State_Wait)) {
         Change(&BsMenuMailSelect::State_ButtonIn);
     }
 }
@@ -51,7 +51,7 @@ void BsMenuMailSelect::State_In()
 void BsMenuMailSelect::State_Out()
 {
     if (!m_Title.IsBusy() &&
-        m_LetterWindow.::state::Mode<LetterDragPostWindow>::GetState() == &LetterDragPostWindow::State_Wait) {
+        m_LetterWindow.::state::Mode<LetterDragPostWindow>::IsState(&LetterDragPostWindow::State_Wait)) {
         Stop();
         BsMenuTab::s_Flags &= ~BsMenuTab::MENU_IN_DONE;
         Change(&BsMenuMailSelect::State_None);

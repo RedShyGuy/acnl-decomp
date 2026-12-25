@@ -8,6 +8,7 @@
 #include "ssys/ma/ma_Math.h"
 #include "nn/math/math_Api.h"
 #include "sead/seadMathCalcCommon.h"
+#include "Bs/dBsNpcMgrExtern.h"
 
 // 0x0075AA70 (name is ours)
 void PlayerAction::CompactXZ::GetPosition(nn::math::VEC3* out) const
@@ -173,3 +174,8 @@ PlayerAnnouncement::PlayerAnnouncement(u8 file, u8 message1, u16 anim1, u8 isLoo
     this->waitFrames = waitFrames;
 }
 
+// 0x005D4C4C
+void Func5D4C4C()
+{
+    // empty (in the original too)
+}

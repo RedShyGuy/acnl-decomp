@@ -41,6 +41,20 @@ R_ABS32, R_THM_CALL, R_CALL, R_JUMP24, R_REL32 = 2, 10, 28, 29, 3
 SHN_ABS = 0xFFF1
 # symbols armlink defines: __dso_handle is the start of the image (the static initializers pass it to __aeabi_atexit)
 LINKER_SYMBOLS = {'__dso_handle': 0x00100000}
+# entries of ARM's C library that are the same function as another one (the division returns the remainder in
+# r1 / r2-r3 anyway; ARMCC calls the C89 variant of vsnprintf, which the library implements with vsnprintf)
+RUNTIME_ALIASES = {
+    '__aeabi_idivmod': '__aeabi_idiv',
+    '__aeabi_uidivmod': '__aeabi_uidiv',
+    '__aeabi_ldivmod': '_ll_sdiv',
+    '__aeabi_uldivmod': '_ll_udiv',
+    '__c89vsnprintf': 'vsnprintf',
+    '__c89vsprintf': 'vsprintf',
+    '__c89vswprintf': 'vswprintf',
+    '__2sprintf': 'sprintf',
+    '__2snprintf': 'snprintf',
+    '__2printf': 'printf',
+}
 
 
 class Function:
@@ -114,13 +128,17 @@ class Names:
 
     def function(self, symbol, obj_name=''):
         """(address or None, name, key of the source definition)"""
-        cached = self.cache.get(symbol)
+        # (a C name can be a static function of several files)
+        ck = symbol if symbol.startswith('_Z') else (symbol, obj_name)
+        cached = self.cache.get(ck)
         if cached is None or symbol.startswith('__sti__'):
             cached = self._function(symbol, obj_name)
-            self.cache[symbol] = cached
+            self.cache[ck] = cached
         return cached
 
     def _function(self, symbol, obj_name):
+        if symbol in RUNTIME_ALIASES:
+            return self.function(RUNTIME_ALIASES[symbol], obj_name)[0], symbol, None
         name = self.demangle(symbol)
         if symbol.startswith('__sti__'):
             source = re.sub(r'\.(?:o|obj)$', '', obj_name.replace(os.sep, '/'))
@@ -146,6 +164,8 @@ class Names:
         parsed = addresses.split_signature(name)
         key = addresses.sig_key(*parsed) if parsed else None
         deleting = re.search(r'D0E', symbol) is not None and '::~' in name
+        if not thunk and re.search(r'D2E', symbol) and '::~' in name and key in addresses.VTT_BODIES:
+            return addresses.VTT_BODIES[key], name + ' [vtt body]', key
         if thunk:
             offset = int(thunk.group(1))
             address = None
@@ -176,12 +196,47 @@ class Names:
         else:
             compact = re.sub(r'\s+', '', name)
             address = next((a for k, a in self.by_source.items() if k[0] == compact), None)
+        if address is None and obj_name:
+            # a name that several files define (static functions): the definition in the file of the object
+            source = re.sub(r'\.(?:o|obj)$', '', obj_name.replace(os.sep, '/'))
+            source = source.split('.dir/', 1)[-1]
+            if key is not None:
+                address = addresses.BY_FILE.get((source, key))
+            else:
+                compact = re.sub(r'\s+', '', name)
+                address = next((a for (f, k), a in addresses.BY_FILE.items() if f == source and k[0] == compact), None)
         if address is None:
             address = self.by_name.get(addresses.norm(name))
         return address, name, key
 
+    def scoped_variable(self, name, context):
+        """the address of the static name of the function context (its demangled name), from the longest scope"""
+        guard = name.startswith('_ZGV')
+        if guard:
+            name = name[len('_ZGV'):]
+        scopes = addresses.norm(context.split('(')[0]).split('::')[:-1]
+        for n in range(len(scopes), 0, -1):
+            short = '::'.join(scopes[:n] + [name])
+            address = self.variables.get('guard variable for ' + short if guard else short)
+            if address is not None:
+                return address
+        return None
+
     def variable(self, symbol):
-        return self.variables.get(addresses.norm(self.demangle(symbol)))
+        name = addresses.norm(self.demangle(symbol))
+        address = self.variables.get(name)
+        m = re.match(r'(guardvariablefor)?(.*?)::[\w~]+\([^()]*\)(?:const)?::(\w+)$', name) if address is None else None
+        if m:
+            # the static of a function: the sources name it after the enclosing class (an inline function of a
+            # header, "a::B::f()::s_x" as "a::B::s_x") or after the namespaces (a .cpp, "a::s_x"); the
+            # longest name that is known
+            guard, scopes = m.group(1), m.group(2).split('::')
+            for n in range(len(scopes), -1, -1):
+                short = '::'.join(scopes[:n] + [m.group(3)])
+                address = self.variables.get('guard variable for ' + short if guard else short)
+                if address is not None:
+                    break
+        return address
 
 
 class Matcher:
@@ -241,10 +296,21 @@ class Matcher:
                 addend = struct.unpack_from('<i', section.data, o)[0]
                 word = struct.unpack_from('<I', theirs, o - start)[0]
                 target = self.symbol_address(obj, symbol)
-                if symbol.type == elf32.STT_SECTION and target is None and obj.elf.sections[symbol.shndx].name.startswith('.const'):
+                if (target is None and 0 < symbol.shndx < len(obj.elf.sections)
+                        and obj.elf.sections[symbol.shndx].name.startswith('.const')
+                        and (symbol.type == elf32.STT_SECTION or symbol.bind == 0)):
+                    # a constant of ours without an address: a table, a construction vtable of a VTT
                     ok = self.data_matches(obj, symbol.shndx, symbol.value + addend, word, depth + 1)
+                elif target is None and symbol.name.startswith(('_ZTV', '_ZTI')):
+                    candidates = self.names.class_data(self.names.demangle(symbol.name), self.mem,
+                                                       self.vptr_offset(symbol.name))
+                    ok = any((c + addend) & 0xFFFFFFFF == word for c in candidates) if candidates else None
                 elif target is None:
                     ok = None
+                elif symbol.name.startswith('_ZTv'):
+                    # a virtual thunk: the original's word is a thunk that adjusts this and branches to the function
+                    ok = (self.virtual_thunk_to(word & ~1) in self.branch_chain(target & ~1)
+                          or self.is_thunk_copy(word & ~1, target & ~1) or None)
                 elif symbol.type == elf32.STT_FUNC or self.mem.in_text(target):
                     ok = (target + addend) & ~1 == word & ~1
                 else:
@@ -258,6 +324,65 @@ class Matcher:
                 return False
             o += 1
         return None if unknown else True
+
+    def virtual_thunk_to(self, address):
+        """the function that ARMCC's virtual thunk at address branches to (ldr rX, [r0]; ldr rX, [rX, #-n];
+        add r0, r0, rX; b f), None if it is no such thunk"""
+        if not self.mem.in_text(address):
+            return None
+        w = [self.mem.u32(address + 4 * i) for i in range(4)]
+        r = w[0] >> 12 & 0xF
+        if (w[0] & 0xFFFF0FFF != 0xE5900000 or w[1] & 0xFFF0F000 != 0xE5100000 | r << 12
+                or w[1] >> 16 & 0xF != r or w[2] != 0xE0800000 | r or w[3] >> 24 != 0xEA):
+            return None
+        return addresses.arm_branch_target(address + 12, w[3])
+
+    def is_thunk_copy(self, address, function):
+        """whether the code at address is a copy of the short function at function behind the this-adjustment of
+        a virtual thunk (ARMCC copies small bodies into the thunk: push; ldr; ldr; add; bl f; pop; b g)"""
+        if not (self.mem.in_text(address) and self.mem.in_text(function)):
+            return False
+        ours = [self.mem.u32(address + 4 * i) for i in range(24)]
+        for i in range(len(ours) - 3):
+            r = ours[i] >> 12 & 0xF
+            if (ours[i] & 0xFFFF0FFF == 0xE5900000 and ours[i + 1] & 0xFFF0F000 == 0xE5100000 | r << 12
+                    and ours[i + 2] == 0xE0800000 | r):
+                break
+        else:
+            return False
+        body = [(address + 4 * j, ours[j]) for j in range(len(ours)) if not i <= j < i + 3]
+        places = [function + 4 * k for k in range(len(body))]
+        first, second = self.mem.u32(function), self.mem.u32(function + 4)
+        if first & 0xFF7F0000 == 0xE51F0000 and second >> 16 == 0xE92D:
+            places[0], places[1] = places[1], places[0]     # the function loads a literal before its push
+        for k, (place, w) in enumerate(body):
+            theirs = self.mem.u32(places[k])
+            mine = addresses.arm_branch_target(place, w)
+            if mine is not None:
+                other = addresses.arm_branch_target(places[k], theirs)
+                if other is None or w >> 24 != theirs >> 24 or mine not in self.branch_chain(other):
+                    return False
+                if w >> 24 == 0xEA:
+                    return True                 # the tail call ends both
+            elif w & 0xFF7F0000 == 0xE51F0000 and (w ^ theirs) & 0xFF7FF000 == 0:
+                # a literal load: its own pool, the same value
+                def literal(at, word):
+                    return self.mem.u32(at + 8 + (word & 0xFFF if word & 0x800000 else -(word & 0xFFF)))
+                if literal(place, w) != literal(places[k], theirs):
+                    return False
+            elif w != theirs:
+                return False
+            elif w & 0x0FFFFFFF == 0x012FFF1E or w & 0xFFFF8000 == 0xE8BD8000:
+                return True                     # bx lr / pop {..., pc}
+        return False
+
+    def branch_chain(self, address):
+        """address and the functions it only branches to (a function that is just \"b f\": ARMCC's thunks go to f
+        directly)"""
+        out = [address]
+        while len(out) < 4 and self.mem.in_text(out[-1]) and self.mem.u32(out[-1]) >> 24 == 0xEA:
+            out.append(addresses.arm_branch_target(out[-1], self.mem.u32(out[-1])))
+        return out
 
     def pmf_matches(self, obj, index, start, actual):
         """whether ours at start of section index is a member function pointer {function, 0} and the original's at
@@ -319,14 +444,24 @@ class Matcher:
             obj.bases[index] = base
         return obj.bases[index]
 
-    def variable_at(self, obj, index, value):
-        """the original address of the variable of ours that starts at value in section index (None if none)"""
+    def variable_at(self, obj, index, value, context=None):
+        """the original address of the place value in section index: the start of a variable of ours or a place in
+        it (a member of a global object; None if no variable with a known address holds it)"""
+        inside = None
         for s in obj.elf.symbols:
-            if s.shndx == index and s.type == elf32.STT_OBJECT and s.value == value and s.size:
-                address = self.names.variable(s.name)
+            if s.shndx == index and s.type == elf32.STT_OBJECT and s.size and s.value <= value < s.value + s.size:
+                address = None
+                if s.bind == 0 and context and '::' not in s.name and (s.name.startswith('_ZGV') or not s.name.startswith('_Z')):
+                    # ARMCC names the static of a function of a .cpp without its scopes ("s_Identity", the guard
+                    # "_ZGVs_Identity"): looked up in the scopes of the function that uses it
+                    address = self.names.scoped_variable(s.name, context)
+                if address is None:
+                    address = self.names.variable(s.name)
                 if address is not None:
-                    return address
-        return None
+                    if s.value == value:
+                        return address
+                    inside = address + (value - s.value)
+        return inside
 
     def symbol_address(self, obj, symbol):
         """the original address of what a relocation refers to (None if it is not known)"""
@@ -372,6 +507,9 @@ class Matcher:
                 if word in NOPS and target == place + 4:
                     return True, name
                 callee = self.bodies.get(symbol.name)
+                if callee is not None and callee.thumb and callee.data[:2] == b'\x70\x47':
+                    # our own empty Thumb function ("bx lr", __cxa_guard_release of clib)
+                    return word in NOPS, name
                 body = list(self.words(callee)) if callee is not None else None
                 if body is None and target is not None and self.mem.in_text(target):
                     # the callee is in another unit (__cxa_guard_release of clib): the original's body tells
@@ -404,7 +542,8 @@ class Matcher:
             if symbol.type == elf32.STT_SECTION:
                 # the literal of a variable: the original has a gap in the section where ours has none (a
                 # variable used only by functions armlink removed), so the base of the section does not tell
-                variable = self.variable_at(obj, symbol.shndx, symbol.value + addend)
+                variable = self.variable_at(obj, symbol.shndx, symbol.value + addend,
+                                            self.names.demangle(function.symbol))
                 if variable is not None:
                     return variable == actual, name
                 section = obj.elf.sections[symbol.shndx]
@@ -439,6 +578,12 @@ class Matcher:
                 # so the one at the literal is compared on its own
                 if self.pmf_matches(obj, symbol.shndx, symbol.value + addend, actual):
                     return True, name
+            if (target is None and symbol.name.startswith('_ZTT') and 0 < symbol.shndx < len(obj.elf.sections)
+                    and obj.elf.sections[symbol.shndx].data):
+                # a VTT of ours: its vtable and construction vtables at the original's literal
+                ok = self.data_matches(obj, symbol.shndx, symbol.value + addend, actual)
+                if ok is not None:
+                    return ok, name
             if target is None and symbol.name and name.startswith('vtable for ') and place in self.imports():
                 # the vtable of a class of a module: the original's word is a place that the module loader patches
                 module, offset = self.imports()[place]
@@ -512,6 +657,8 @@ class Matcher:
                 return 'prefix', size / original, []
             bad, open_ = [], []
             for o, t, x in function.relocs:
+                if t == 0:
+                    continue                    # R_ARM_NONE: ARMCC asks the linker for parts of printf
                 ok, name = self.check_reloc(function, o, t, x, address)
                 if not ok:
                     (open_ if ok is None else bad).append(f'+0x{o:X} {name}')

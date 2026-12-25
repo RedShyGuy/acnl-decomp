@@ -620,7 +620,7 @@ struct SvPlayerFeatures {
 };
 ASSERT_SIZE(SvPlayerFeatures, 0x6);
 
-#pragma pack(push, 1)
+// (not packed: 0x22 with the tail padding, as in the arrays of PlayerWork and the copies of ShopNpcTalkRecept)
 struct SvPlayerOutfit {
     // the items in their order (the slots of AcPlayer::ActionChangeOutfit; names are ours)
     enum Slot {
@@ -637,6 +637,10 @@ struct SvPlayerOutfit {
 
     // (game code) all items empty, unk_0x20 = 1 (PlayerModel builds its copy with it)
     SvPlayerOutfit(); // 0x0027B9E4
+    // (inline; the copy is the element destructor of the arrays of PlayerWork; only the members are destroyed)
+    ~SvPlayerOutfit() // 0x0027BA9C
+    {
+    }
     // (game code) the outfit of the items (underTopWear empty, unk_0x20 = 1)
     SvPlayerOutfit(const SvFgName& hat, const SvFgName& accessory, const SvFgName& topWear, const SvFgName& bottomWear,
                    const SvFgName& socks, const SvFgName& shoes, const SvFgName& heldItem); // 0x0027B964
@@ -644,6 +648,13 @@ struct SvPlayerOutfit {
     void Clear(); // 0x0027B138
     // (game code) the tops are set (underTopWear is cleared; a wet suit is handled apart; name is ours)
     void SetTopWear(const SvFgName& item); // 0x0027B1F4
+    // (game code; name is ours) the tops below the wet suit are worn again (SetTopWear with underTopWear)
+    void RestoreUnderTopWear(); // 0x0027B1EC
+    // (game code; name is ours) the outfit and the mannequin swap their clothes (the shoes and the socks only with
+    // withShoes); a Mii mask stays on when the mannequin has neither a hat nor an accessory
+    void SwapWithMannequin(SvMannequin* mannequin, bool withShoes); // 0x0027B318
+    // (game code; name after the address) SvFgName::Func6BC820 for the items of the outfit
+    void Func27B744(u32 value); // 0x0027B744
     // (game code, Thumb) the copy of all items (the member-wise copy; written out so that the one copy can be emitted)
     SvPlayerOutfit& operator=(const SvPlayerOutfit& other) // 0x0010AC4D
     {
@@ -686,16 +697,13 @@ struct SvPlayerOutfit {
     /* 0x001C */ SvFgName heldItem; // Item ID < 0xXXXX
     /* 0x0020 */ u8 unk_0x20; // Inverted gender(?): 1 for male, 0 for female. Default = 1 in PlayerConstructor (EUR 1.5 0x20D27C)
 };
-#pragma pack(pop)
-ASSERT_SIZE(SvPlayerOutfit, 0x21);
+ASSERT_SIZE(SvPlayerOutfit, 0x22);
 
-#pragma pack(push, 1)
 struct SvPlayerAppearance {
     /* 0x0000 */ SvPlayerFeatures playerFeatures;
     /* 0x0006 */ SvPlayerOutfit playerOutfit;
 };
-#pragma pack(pop)
-ASSERT_SIZE(SvPlayerAppearance, 0x27);
+ASSERT_SIZE(SvPlayerAppearance, 0x28);
 // the hair style (below 34), the eye color (below 6) and the hair color (below 16) of an appearance (0 otherwise;
 // inline functions with copies in the shared code; names are ours)
 u8 GetValidHairStyle(const SvPlayerAppearance* appearance); // 0x00713768
@@ -1321,7 +1329,6 @@ struct SvPlayerUnk0 {
 
     /* 0x0000 */ u32 checksum1; // Checksum of the first 0x6b84 of player data
     /* 0x0004 */ SvPlayerAppearance playerAppearance;
-    /* 0x002B */ u8 pad_0x2B;
     /* 0x002C */ SvPlayerDesigns designs; // 10 Patterns and their order (the u16 at 0x5496 is its tail padding)
     /* 0x5498 */ SvPlayerMii playerMii;
     /* 0x5541 */ u8 pad_0x5541; // Not Verified: U8 Zero Padding; Always 0x00
@@ -1414,13 +1421,7 @@ struct SvPlayer : SvPlayerUnk0 {
     void AddSavings(u32 value); // 0x00305B84
     void SubSavings(u32 value); // 0x00614804
     // the loan still to pay: 0 when the house upgrade is finished (copy in the common area, always called; name is ours)
-    u32 GetDebt() const // 0x0076F0E8
-    {
-        if (unk_0x8F77.unk_0xC_4 || playerFlags.houseUpgradeFinished) {
-            return 0;
-        }
-        return debtAmount.Get();
-    }
+    u32 GetDebt() const; // 0x0076F0E8
     void AddMedals(u32 value); // 0x006BE928
     // (a copy in the collection area; name is ours) debtAmount (unlike GetDebt also after the upgrade)
     u32 GetDebtAmount() const; // 0x0076E7C0
@@ -1555,7 +1556,7 @@ u32 Func76E7CC(SvPlayer* player); // 0x0076E7CC
 // the amiibo Camera stage takes it, else the first player)
 SvPlayer* Func27AC0C(SvPlayerData* players); // 0x0027AC0C
 // the player of an index of the town (NULL: index >= 4)
-SvPlayer* Func302030(SvPlayerData* players, u32 index); // 0x00302030
+SvPlayer* Func302030(SvPlayerData* players, u8 index); // 0x00302030
 // (game code, not decompiled yet; name is ours) a random player id: 0x8000 | a random value below 0x8000
 u16 MakeRandomPlayerPid(); // 0x0027AA1C
 void Func58381C(SvPlayer* player); // 0x0058381C
@@ -1579,9 +1580,10 @@ void Func24E2D0(SvEmoticons* emoticons); // 0x0024E2D0
 void Func24CE90(SvPlayerSpecialMail* mail); // 0x0024CE90
 void Func20C3D8(SvPlayerUnk8EE0* data); // 0x0020C3D8
 void Func6CD8A4(SvFgName* dressers); // 0x006CD8A4
-// (game code, not decompiled yet; name is ours) points towards the mayor permit (up to 100; with isBonus 2 more; nothing
-// before the name of the player is set or after the permit); false: none were added
-bool AddPermitPoints(SvPlayer* player, u32 points, bool isBonus); // 0x00312558
+// (name is ours) points towards the mayor permit; false: none were added (before the name of the player is set, after
+// the permit, or for none). Before Isabelle explained the permit only the points of the villagers count (at most 50),
+// afterwards up to 100, the points of the villagers 2 more (isFromVillager: the villager code passes true)
+bool AddPermitPoints(SvPlayer* player, s32 points, bool isFromVillager); // 0x00312558
 // one point (an entry that sets the arguments and falls into AddPermitPoints; name is ours)
 bool AddPermitPoint(SvPlayer* player); // 0x0031254C
 void Func20CBD8(SvPlayer* player, const SvTownId* town, u32 b, u8 c); // 0x0020CBD8

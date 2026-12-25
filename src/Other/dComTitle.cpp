@@ -320,7 +320,7 @@ void BsMenuNumberInput::Trans_WindowIn()
 // 0x006A47D8 (name is ours)
 void ComTitle::StartIn()
 {
-    if (GetState() == &ComTitle::State_Wait) {
+    if (IsState(&ComTitle::State_Wait)) {
         Change(&ComTitle::State_In);
     }
 }
@@ -378,7 +378,7 @@ void BsMenuNumberInput::Trans_WindowOut()
 // 0x006A4BA0 (name is ours)
 void ComTitle::StartOut()
 {
-    if (GetState() == &ComTitle::State_Wait) {
+    if (IsState(&ComTitle::State_Wait)) {
         Change(&ComTitle::State_Out);
     }
 }
@@ -393,5 +393,5 @@ ComTitle::~ComTitle()
 // 0x0076718C (name is ours)
 bool ComTitle::IsBusy() const
 {
-    return GetState() == &ComTitle::State_Out || GetState() == &ComTitle::State_In;
+    return IsState(&ComTitle::State_Out) || IsState(&ComTitle::State_In);
 }

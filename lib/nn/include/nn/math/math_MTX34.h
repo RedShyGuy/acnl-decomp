@@ -30,7 +30,7 @@ public:
     // calls the copy out of line elsewhere)
     static const MTX34& Identity() // 0x0047E49C | nintendogs:callgraph [tier A]
     {
-        // 0x00AF91F4
+        // 0x00AF91F4 (guard 0x009832C0)
         static const MTX34 s_Identity(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
         return s_Identity;
     }

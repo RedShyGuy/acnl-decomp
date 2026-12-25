@@ -70,26 +70,37 @@ u32 GetRegionIndex()
     return REGION_INDEX_JAPAN;
 }
 
-template <s32 N>
-void SmallBitArray<N>::Set(s32 index, bool isSet)
-{
-    u8* byte = &bits[index / 8];
-    const u32 mask = 1u << (index & 7);
-    if (isSet) {
-        if (static_cast<u32>(index) < static_cast<u32>(N)) {
-            *byte |= mask;
-        }
-    } else {
-        if (static_cast<u32>(index) < static_cast<u32>(N)) {
-            *byte &= ~mask;
-        }
-    }
-}
-
+// the ARM copies of the members of SmallBitArray (Other/dSmallBitArray.h)
 // 0x00301504 (name is ours)
 template void SmallBitArray<28>::Set(s32 index, bool isSet);
 // 0x00301B84 (name is ours)
 template void SmallBitArray<18>::Set(s32 index, bool isSet);
+// 0x00814E7C (name is ours)
+template void SmallBitArray<10>::SetAll(bool isSet);
+// 0x00814E98 (name is ours)
+template void SmallBitArray<10>::On(s32 index);
+// 0x00814EC0 (name is ours)
+template void SmallBitArray<10>::Off(s32 index);
+// 0x00814EE8 (name is ours)
+template void SmallBitArray<18>::SetAll(bool isSet);
+// 0x00814F08 (name is ours)
+template SmallBitArray<18>::SmallBitArray(bool isSet);
+// 0x00814F38 (name is ours)
+template void SmallBitArray<23>::SetAll(bool isSet);
+// 0x00814F58 (name is ours)
+template void SmallBitArray<23>::Set(s32 index, bool isSet);
+// 0x00814FB0 (name is ours)
+template SmallBitArray<23>::SmallBitArray(bool isSet);
+// 0x00814FE0 (name is ours)
+template void SmallBitArray<28>::SetAll(bool isSet);
+// 0x00814FF8 (name is ours)
+template SmallBitArray<28>::SmallBitArray(bool isSet);
+// 0x0082A608 (name is ours)
+template bool SmallBitArray<18>::Get(s32 index) const;
+// 0x0082A630 (name is ours)
+template bool SmallBitArray<23>::Get(s32 index) const;
+// 0x0082A658 (name is ours)
+template bool SmallBitArray<28>::Get(s32 index) const;
 
 // (the local array of 18 month days of 0x104B54; out-of-line copy of the operator)
 // 0x00301B64

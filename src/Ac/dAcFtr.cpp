@@ -584,7 +584,8 @@ void AcFtr::SetupLight()
     if (stage::IsKind(stage::KIND_NPC_HOUSE, stage)) {
         m_CanSwitch = false;
         const s32 index = stage::GetNpcHouseIndex(stage::GetCurrent());
-        const SvNpc* npc = static_cast<const SvNpc*>(event::Func300928(&GetGardenPlus()->data.npcData.villagers.npcs, index));
+        SvGardenPlus* plus = GetGardenPlus();
+        const SvNpc* npc = static_cast<const SvNpc*>(event::Func300928(&plus->data.npcData.villagers.npcs, index));
         const bool isAtHome = npc != NULL && npc->unk_0x250F == 2;
         m_WasOn = isAtHome;
         m_IsOn = isAtHome;

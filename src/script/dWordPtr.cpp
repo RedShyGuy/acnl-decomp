@@ -103,4 +103,11 @@ u32 WordPtr::GetSize() const
 {
     return m_Size;
 }
+
+// 0x005FDA58
+void WordPtr::Set(const WordPtr& word)
+{
+    m_pBuffer = word.m_pBuffer;
+    m_Size = word.m_Size;
+}
 } // namespace script

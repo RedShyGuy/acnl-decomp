@@ -30,17 +30,7 @@ public:
     virtual bool IsSv() const; // 0x0075C8C4 slot 0x2C
 
     // the number of characters before the end of the text (name is ours)
-    u32 GetLength() const // 0x0075C7B4
-    {
-        u32 size = GetSize();
-        const char16* text = GetWord();
-        s32 count = (text + size - 1) - text + 1;
-        u32 length = 0;
-        for (s32 i = 1; i < count && *text != 0; i++, text++) {
-            length++;
-        }
-        return length;
-    }
+    u32 GetLength() const; // 0x0075C7B4
     // whether the text is empty (no text, no size or the end at the start; name is ours)
     bool IsEmpty() const; // 0x0075C908
     // whether the text has tags (name is ours)

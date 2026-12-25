@@ -50,6 +50,8 @@ AcInsectFieldBase::AcInsectFieldBase()
 {
 }
 
+// (both entries call the body with the VTT argument)
+// 0x002C41B8 (vtt body)
 // 0x002C41A8 slot 0x00
 // 0x002C4194 slot 0x04 (deleting dtor)
 AcInsectFieldBase::~AcInsectFieldBase()

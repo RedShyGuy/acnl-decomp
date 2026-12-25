@@ -124,7 +124,8 @@ struct SvInitiative {
 // text are the entries id - 1 of STR_LifeSupport_Title/STR_LifeSupport_Explain.
 struct SvInitiativeInfo {
     // whether the initiative may be offered on a day (to a player of a town slot)
-    typedef bool (*IsAvailableFunc)(const nn::fnd::DateTimeParameters* date, u8 townSlot);
+    // (a number, not a bool: the tests return flag bits as read)
+    typedef u32 (*IsAvailableFunc)(const nn::fnd::DateTimeParameters* date, u32 townSlot);
 
     // the list that offers the initiative: the tutorial (SvPlayerInitiative::tutorialInitiative), the two weekly ones, the
     // two lists of the days (SvPlayerInitiative::dailyInitiatives[0]/[1]); KIND_NONE: only SvInitiative::None

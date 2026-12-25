@@ -63,3 +63,9 @@ ChangeStockRental::~ChangeStockRental()
 {
     // (only the members are destroyed)
 }
+
+// 0x0071FA48
+bool ChangeStockRental::IsIconIndex(s32 index) const
+{
+    return m_FirstIconIndex <= index && index < m_FirstIconIndex + ICON_NUM;
+}

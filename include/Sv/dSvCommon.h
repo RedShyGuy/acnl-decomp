@@ -46,6 +46,8 @@ struct SvTime {
 
     // the days between a time and a date (the last two arguments are always 1)
     s32 Func303850(const nn::fnd::DateTimeParameters* date, s32 a, s32 b) const; // 0x00303850
+    // (name after the address) Func303850 with the arguments 1 and 0
+    s32 Func303844(const nn::fnd::DateTimeParameters* date) const; // 0x00303844
     // (game code, not decompiled yet; name after the address) a comparison of the time with another time (a, b: two values;
     // the result -1/0/1 like Func303850)
     s32 Func75A408(s64 other, s32 a, s32 b) const; // 0x0075A408

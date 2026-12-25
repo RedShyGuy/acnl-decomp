@@ -570,5 +570,16 @@ nw::gfx::Model::~Model()
     }
 }
 
+// 0x004AAEAC (name is ours)
+ut::internal::ResArray<res::ResMesh, ut::internal::ResArrayClassTraits> nw::gfx::Model::GetResMeshes() const
+{
+    if (m_ResMeshes.m_pBegin != m_ResMeshes.m_pEnd) {
+        return m_ResMeshes;
+    }
+    const res::ResModelData* pResource = GetResModel().ptr();
+    return ut::internal::ResArray<res::ResMesh, ut::internal::ResArrayClassTraits>(pResource->meshes.array.To<ut::Offset>(),
+                                                                                   pResource->meshes.count);
+}
+
 } // namespace gfx
 } // namespace nw

@@ -234,7 +234,7 @@ void BsMenuBingoCard::State_PushHole()
     if (static_cast<u32>(m_ReachNum) < REACH_SOUND_MAX && m_ReachNum != CountReaches()) {
         SoundMgr::PlaySound(SE_SYS_BINGO_REACH, 0.0f);
     }
-    Change(&BsMenuBingoCard::State_Out);
+    Change(&BsMenuBingoCard::State_Idle);
 }
 
 // 0x00287494 (name from the table)
@@ -450,8 +450,8 @@ oml::framework::Result BsMenuBingoCard::Calc()
 {
     Call();
     // the card of kind 104 goes out when the game asks for it
-    if (state::Mode<BsMenuBingoCard>::GetState() != &BsMenuBingoCard::State_Out &&
-        state::Mode<BsMenuBingoCard>::GetState() != &BsMenuBingoCard::State_In &&
+    if (!state::Mode<BsMenuBingoCard>::IsState(&BsMenuBingoCard::State_Out) &&
+        !state::Mode<BsMenuBingoCard>::IsState(&BsMenuBingoCard::State_In) &&
         m_Kind == BsMenuMgr::MENU_BINGO_CARD_0 && BsMenuMgr::s_IsBingoCloseRequested) {
         Change(&BsMenuBingoCard::State_Out);
     }

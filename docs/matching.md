@@ -76,6 +76,10 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
   checks at their explicit instantiation (`BlockingQueueBase<CriticalSection>::CheckLayout`).
 - `bl X; pop {..., pc}` instead of the tail call `b X`: X is an inline function (header) or a template
   that was emitted in this file but not inlined. `b X` is an ordinary function.
+  A second cause: a local whose address is taken (`GLint isRunning; nngxGetCmdlistParameteri(..., &isRunning)`)
+  stays live to the end of its scope, so ARMCC makes no tail call while it is in function scope. In the original
+  such a local sits in a block of its own (sead `DoubleCmdGameFrameworkCtrNw4c::swapBuffer_`,
+  `UlcdDoubleCmdGameFrameworkCtrNw4c::swapBuffer_`).
 - Functions that the original always calls belong in the .cpp, not inline in the header.
   Many small helpers that have copies in the shared areas are called by every user in the original, also by the
   functions of their own file (`stage::GetCurrent` from about 800 functions, `stage::IsKind`, `time::GetCurrentDate`,
@@ -85,11 +89,13 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
   functions with an address that the original calls with `bl`, by the number of callers that do not match). About +450.
   - A function that becomes smaller this way may now be inlined into its only caller of the file, which the original
     calls (open: `AcPlayer::EndWalk` in `EndNetWalk`, `fgobj::RequestThrow` and `PlaceHole` in their `…Entry`
-    functions, the `WordCPtr` constructor in `WordCPtrSv`).
+    functions).
 - A function inlined by one file but called by all others was defined in a file of the same `--multifile` group as
   the inlining one: `ChoiceStandard::Stop`/`SetItem`/`Start` are inlined by `TalkSystem::StopChoice`/`SetChoiceItem`/
   `StartChoice` and called by the menus, so dChoiceStandard.cpp and dTalkSystem.cpp are one group
-  (`cmake/multifile_groups.txt`).
+  (`cmake/multifile_groups.txt`). The same for a base constructor that one derived constructor inlines and all others
+  call: `g3d::Func()` inlines `TransformNode()` (dTransformNode.cpp + dFunc.cpp), `WordCPtrSv` inlines
+  `WordCPtr(const char16*, u32)` (dWordCPtr.cpp + dWordCPtrSv.cpp).
 - Parameters that the callers pass as whole words without narrowing them are words in the original, whatever another
   source says: `fgobj::RequestPlace` takes x and z as `s32` (libgarden: `u8`); with `u8` ARMCC masks them with
   `and #255` in every caller.
@@ -98,10 +104,33 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
   had no shared helper: write the body in each function (`BsHandItem::Item::MoveNpc`/`MoveNpc2`,
   `CalcNpcTarget`/`CalcNpc2Target`, +14 in dBsHandItem.cpp). The same goes for the reloads: the copied body
   of `CalcNpcTarget` loads `m_Npc` again for the hand, like `CalcNpc2Target`.
-- ARMCC does not inline a function whose body comes after the call in the file. A template member that the
-  original calls out of line from a file can be declared in the class and defined in that file behind its
-  callers, next to its explicit instantiation (`nn::Result::ConstRange<...>::Includes` in nfp/CTR/CTR_Api.cpp).
+- The order of the definitions in a file does not decide inlining: with -O3 -Otime ARMCC inlines a small function
+  of the same file also when its body comes after the call (tested; sorting dAcPlayerAction.cpp by the original
+  addresses changed no function). What decides is whether the body is visible in the translation unit at all: a
+  function the original calls from other files is defined in its .cpp, not inline in the header. A template member
+  that the original calls out of line is declared in the class and defined outside it, next to its explicit
+  instantiation (`nn::Result::ConstRange<...>::Includes` in nfp/CTR/CTR_Api.cpp).
   Never force it with `noinline` or similar attributes.
+- A function that the original calls at some call sites and inlines at others was inline in its header: ARMCC
+  decides per call site. Moving it into its .cpp loses the inlining sites (tested: `nw::lyt::Pane::SetTranslate`,
+  inlined in `BsHandCursor::SetPosition` and `BsMenuBulletinBoard`, called from DragIconNode; the nex `GetInstance`
+  functions; `~NpcSimpleModel`, inlined into the destructors of its derived classes). Only functions that every
+  caller in other files calls belong into the .cpp.
+- Multifile groups from the data: ARMCC puts a variable that its own translation unit never uses into a section of
+  its own. When the original has such a variable inside the block of another file, the file that uses it was in
+  the same translation unit: stage_Api.cpp + dTransitionMgr.cpp + stage_Command.cpp (s_pShopNameA/B and
+  s_ZeroRotation in the stage block 0x958340, +17), cfl_Database.cpp + cfl_Net.cpp (s_NetMagicN), the TourDesk and
+  NpcTalkRecept files. A group of all cfl files was worse (-12: ARMCC then inlines across files where the original
+  calls). Variables only next to a block are no evidence (neighbouring translation units).
+- Open: the order ARMCC gives the variables of a section. Small ones (up to 8 bytes) come first, larger ones in the
+  order of their definitions in small tests, but in stage_Api.o the 16-byte command tables come before s_Infos
+  although they are defined after it, and the original .bss of BsFlag/FlagFunctor follows neither the definition
+  order nor the order of its static initializer. Many near matches only differ in such data offsets.
+- A template defined in the ARM part of a file and used in a `#pragma thumb` function is not inlined there: the
+  Thumb code calls a copy, ARM code inlines it (SmallBitArray<N>, the day change calls the copies 0x814E7C.. through
+  veneers).
+- `memset(p, on ? 0xFF : 0, n)` becomes one call; the original's copies write `if (on) memset(p, 0xFF, n); else
+  memset(p, 0, n);`, where ARMCC inlines the zero case (SmallBitArray<N>::SetAll).
 - ARMCC emits an explicit instantiation (`template X* X::Create<T>();`) of a member template only when the
   template is defined outside its class; a body in the class makes it inline, and the instantiation produces
   nothing. Member templates whose instances the original has as copies are defined behind the class in the
@@ -168,6 +197,10 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
   `ldr rX, =value` and put `LTORG` where the original has its pools; armasm reuses an earlier pool entry
   in range. ac-decomp keeps its assembly files (`__exception.s`, `targsupp.s`) in `src/` beside the C
   sources in the same way.
+  sead's `seadMathCtrAsm.s` (41 *CalcCtr functions, one `AREA`): four functions share the 0.0 of one
+  pool (behind Matrix34::inverseTranspose), and some pools are not in the order of the first use, so the
+  literals there are labelled words (`L_<address>` + `DCD`) at the place of the original pool; `vldr.f32
+  sX, =value` would put them in the order of use. The tables they read stay C++ (`seadMathTables.cpp`).
 
 ## Data order inside a section
 
@@ -193,6 +226,12 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
    Functions of several files that load the same unnamed constant from the original's `.rodata` were one
    compilation (scratchpad tool mfconst.py lists them; mfcmp.py compiles a group in every order and compares
    its `.constdata` with the original).
+
+A variable of another class in the middle of a block was defined in the file of the block: `BsMenuTab::s_Flags`
+0x950D68 lies between the BsMenuMgr statics, defined in dBsMenuMgr.cpp with `= 0`, and the BsMenuMgr words behind it
+have no initializer (rule 2: the initialised ones of every class of a size class come before the uninitialised ones).
+Compiling dBsMenuMgr.cpp and dBsMenuTab.cpp as one `--multifile` group gives the same data but makes ARMCC inline
+`Mode<BsMenuTab>::Change` in nine states that call it in the original (+39 / -9 against +46 / 0).
 
 `const nn::Handle X;` is initialised dynamically; a constant handle is an aggregate
 (`const nn::HandleValue X = {0};`).
@@ -263,6 +302,32 @@ section after the gap has a different offset.
   ldr r0, [r0, #off]`), the source reads it over a local pointer to the sub-object (also inside an inline
   function). Example: `PlayerGetOwnSvPlayer()` in Player/dPlayerWork.h (310 sites over `&g_PlayerWork.own`, 14
   direct reads in dSvApi.cpp/dPlayerApi.cpp).
+- The same for the result of a call: `&GetGardenPlus()->data.townData.townFlags` folds into one literal
+  (`ldr r1, =0x621CF; add r0, r0, r1`); the original's `add r0, r0, #0x80; ldr r1, =0x6214F; add r0, r0, r1`
+  comes from a local `SvGardenData* data = &GetGardenPlus()->data;` (also inside an inline function, not from an
+  inline function that returns the address directly). 174 of the 967 calls of `GetGardenPlus` in the original have
+  the separate `+0x80` (VisitorLocalInfo::GetTownFlags/SetupTownFlags).
+  The same holds one level deeper: `add r0, #0x62000; add r0, #0x250; ldrb r0, [r0, #20]` is a local pointer to
+  `shops` or `shops.shopZakka` (base + 0x62250), a chain `+0x62250, +0x4494, [#16]` two pointers (`shops`, then
+  `&shops->leif`); the folded form is a literal (`ldr r1, =K; ldrb r0, [r0, r1]`). The initiative tests in
+  dSvInitiativeInfo.cpp are written with such locals.
+- `and r1, rX, #255` right before a call (after the other arguments are built) narrows a wider value to an `u8`
+  parameter of the callee: 38 of the 52 callers of `Func302030(SvPlayerData*, u8)` do it. A narrowing at the top
+  of the function (`and r4, r1, #255`) is a wider parameter of an inline helper that takes an `u8`.
+- A bit field returned as `bool` gives `and r0, r0, #0x80; lsr r0, r0, #7`; `lsr r0, r0, #7` alone is the bit
+  returned from a function with an integer return type (the initiative tests return `u32`).
+- `return a && f();` normalizes the result of `f` (`cmp r0, #0; movne r0, #1`); the original's tail call `b f`
+  comes from `if (!a) { return false; } return f();`.
+- A struct with alignment 2 and an odd payload (SvPlayerOutfit: 8 SvFgName + u8 = 0x21) is 0x22 bytes with its
+  tail padding: `__aeabi_vec_dtor` with an element size of 34, and the next member 0x22 behind it. A byte "pad"
+  member behind such a struct is its tail padding, not a field.
+- ARMCC tail-calls a void member function at the end of a void function (`b`), whatever its return type;
+  VisitorLocalInfo::SetupFlags/ResetFlags call `Flags::ClearAll` 0x002BBA7C with `push; bl; pop` in the original
+  (open).
+- The guard variables of the function statics of one file are in the original not in the order of their
+  functions (VisitorLocalInfo: the guard of GetFlags before those of GetByte41/GetByte42, ours in the order of the
+  functions; open). The class statics `s_pInstance`/`s_pSingletonDisposer` lie before the guards, so they have
+  `= NULL` (rule 2 of the data order).
 
 - An `Angle16` argument copied over the stack (`strh rX, [sp, #n]` ... `ldr r1, [sp, #n]`) is an `Angle16`
   object such as `actor->m_Rotation.y`; `math::Angle16::Make(static_cast<u16>(value))` gives `uxth r1, r0`.
@@ -360,6 +425,21 @@ section after the gap has a different offset.
   variable can change the weight; a value compared after being stored in a named variable is loaded first
   (`cmp r1, r0` with the field in r1).
 - The arguments of a call are evaluated from right to left.
+- A pointer argument built from a call and two `add`s (`bl GetGardenPlus; add r0, #0x29000; mov r1, rI; add r0,
+  #0x2A4; bl Func300928`) comes from a named local (`SvGardenPlus* plus = GetGardenPlus();`): without it the two
+  `add`s stand together before the `mov`; an inline helper does not split them (tested). When the other argument is
+  itself a call (`stage::GetNpcHouseIndex(...)`), it is evaluated first and the split comes without a local
+  (AcFtrAudio::BeginSubTalk). Matches: BsNpcMgr::SetupAccessory, Func5BE63C.
+- Constant arguments are set from right to left (`mov r1, #0; mov r0, #4; bl f`). The opposite order
+  (`mov r0, #4; mov r1, #0`) after the parameters of the caller were saved comes from an inlined forwarder
+  `g(a, b) { return f(a, b); }`: its parameters are assigned in order. Example: the functions of dPlayerApi.cpp
+  get the own player over `PlayerGetActorEntry` (0x5C3E9C, armlink replaced its tail call by a nop); calls with
+  a variable player or `includeHidden = true` and a few calls at the very start of a function without
+  parameters call `PlayerGetActor` directly (both give the same code otherwise). Open: AcPlayer::StingByBee,
+  PlayerStartScorpionBiteFaint and PlayerStartPutawayHeldItem (in dAcPlayerAction) have the order too, but
+  other files call 0x5C3E9C out of line, so the forwarder is not a header inline.
+- `Angle16 a = {0};` clears the object as a word (`str`, the padding of the aggregate too); `Angle16 a;
+  a.value = 0;` stores the half word (`strh`) like the original in AcPlayer/dPlayerApi/ftr (no function lost).
 
 ## IPC commands (nn::os::detail, `os_IpcCommand.h`)
 
@@ -391,6 +471,21 @@ section after the gap has a different offset.
 - A constant bound to a `const T&` parameter (nex `qResult(const int&)`) is loaded from an object when it
   is a `const int` variable or a `static const` member; the original folds it or makes a temporary on
   the stack, so such constants are enumerators (nex result codes, `qResult::SUCCESS`).
+- State tests of `state::Mode<T>`: the original compares the current state with a member function pointer
+  that it loads from `.constdata` (`ldr rX, =block; ldr [rX]; ldr [rX, #4]` and the full PMF comparison with
+  `orr; tst #1`). That is `IsState(&T::State_X)` (the pointer is a by-value parameter of an inline function);
+  `GetState() == &T::State_X` folds the constant (`cmp; cmpeq #0`). The PMFs of a file stand in `.constdata`
+  in the order ARMCC first needs them, so a missing `IsState` also moves the other constants of the file
+  (BsMenuBingoCard: `Calc` takes `State_Out`/`State_In` first).
+- Open: in some files the PMF constants of the original do not follow the order of our functions.
+  BsMenuBingoCard: Out, In, WaitDecideNumber, PushHoleCenter, PushHole, Bingo, Idle (ours by first use:
+  Out, Bingo, Idle, WaitDecideNumber, PushHoleCenter, PushHole, In). BsMenuSetupTime: the block 0x854230 starts
+  with SetDateTimeBg In, Out, Neutral, and `SetDateTimeBg::State_In`/`State_Out` (0x244C94/0x244D74, code far
+  from BsMenuSetupTime) load `State_Neutral` from it, so SetDateTimeBg and BsMenuSetupTime were one
+  translation unit; the same holds for BingoMassBase/BingoMassCenter (0x213B9C/0x283880) and the block
+  0x849190 of BsMenuBingoCard. A test group of both files gives the right number of constants but not their
+  order (ARMCC numbers them by first use in source order, tested), so the original had more or other
+  functions in front; not grouped yet.
 
 ## String literals
 

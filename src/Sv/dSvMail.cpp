@@ -94,7 +94,8 @@ void SvMail::InitPlayerLetter(const SvFgName& paper)
 // 0x005CC804 (name is ours)
 void SvMail::SetReceiverNpc(s32 npcIndex)
 {
-    void* npc = event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, npcIndex);
+    SvGardenPlus* plus = GetGardenPlus();
+    void* npc = event::Func300928(plus->data.npcData.villagers.npcs, npcIndex);
     if (npc != NULL && static_cast<const SvNpcRef*>(npc)->Func302050()) {
         receiver.kind = 2;
         // (the person holds a villager reference in place of the player)
@@ -766,6 +767,12 @@ SvMail* GetMailboxLetter(SvMail* letters, u32 index)
     return letters;
 }
 
+// 0x002C0608 (name is ours)
+void ClearMailboxLetter(SvMail* letters, u32 index)
+{
+    letters[index].Clear();
+}
+
 // 0x0071E954
 s32 Func71E954(const SvMail* letters)
 {
@@ -799,4 +806,10 @@ SvMailMelody& SvMailMelody::operator=(const SvMailMelody& other)
     data[0] = other.data[0];
     data[1] = other.data[1];
     return *this;
+}
+
+// 0x00759DF0 (name is ours)
+u32 SvMail::GetStatus() const
+{
+    return letterFlag & 7;
 }

@@ -382,7 +382,7 @@ void BsMenuBook::Trans_In()
 // 0x00191F80 Out
 void BsMenuBook::State_Out()
 {
-    if (m_BaseOutAnim.IsDone() && m_Content.GetState() != &ExplainBookContent::State_Out) {
+    if (m_BaseOutAnim.IsDone() && !m_Content.IsState(&ExplainBookContent::State_Out)) {
         m_BaseLayout.UnbindAnimation(&m_BaseOutAnim, m_BaseLayout.FindGroup("G_inout"), false);
         BsMenuTab::s_Flags &= ~(BsMenuTab::MENU_IN | BsMenuTab::MENU_IN_DONE);
         StopSelf();
@@ -415,8 +415,8 @@ void BsMenuBook::State_IconFadeIn()
     s32 doneNum = 0;
     for (s32 i = 0; i < ICON_NUM; i++) {
         m_Icons[i].Update();
-        if (m_Icons[i].GetState() != &BookIconBase::State_FadeIn &&
-            m_Icons[i].GetState() != &BookIconBase::State_FadeOut) {
+        if (!m_Icons[i].IsState(&BookIconBase::State_FadeIn) &&
+            !m_Icons[i].IsState(&BookIconBase::State_FadeOut)) {
             doneNum++;
         }
     }
@@ -448,12 +448,12 @@ void BsMenuBook::State_IconFadeOut()
     s32 doneNum = 0;
     for (s32 i = 0; i < ICON_NUM; i++) {
         m_Icons[i].Update();
-        if (m_Icons[i].GetState() != &BookIconBase::State_FadeIn &&
-            m_Icons[i].GetState() != &BookIconBase::State_FadeOut) {
+        if (!m_Icons[i].IsState(&BookIconBase::State_FadeIn) &&
+            !m_Icons[i].IsState(&BookIconBase::State_FadeOut)) {
             doneNum++;
         }
     }
-    if (doneNum == ICON_NUM && m_Content.GetState() != &ExplainBookContent::State_Out) {
+    if (doneNum == ICON_NUM && !m_Content.IsState(&ExplainBookContent::State_Out)) {
         Change(&BsMenuBook::State_IconFadeIn);
     }
 }
@@ -481,7 +481,7 @@ void BsMenuBook::Trans_IconFadeOut()
 // 0x001927B8 ExplainWindowIn
 void BsMenuBook::State_ExplainWindowIn()
 {
-    if (m_Content.GetState() != &ExplainBookContent::State_In) {
+    if (!m_Content.IsState(&ExplainBookContent::State_In)) {
         Change(&BsMenuBook::State_Neutral);
     }
 }

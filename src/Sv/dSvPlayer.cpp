@@ -1095,6 +1095,151 @@ void Func27B07C(SvPlayerData* players, s32 days, const nn::fnd::DateTimeParamete
     }
 }
 
+// 0x0027B138 (name is ours)
+void SvPlayerOutfit::Clear()
+{
+    hat = SvFgName::s_Empty;
+    accessory = SvFgName::s_Empty;
+    topWear = SvFgName::s_Empty;
+    underTopWear = SvFgName::s_Empty;
+    bottomWear = SvFgName::s_Empty;
+    socks = SvFgName::s_Empty;
+    shoes = SvFgName::s_Empty;
+    heldItem = SvFgName::s_Empty;
+    unk_0x20 = 1;
+}
+
+// 0x0027B1AC (name after the address)
+void SvPlayerOutfit::Func27B1AC()
+{
+    if (GetItemParamKind(GetTopWear()) == item::PARAM_KIND_DANDELION_PUFFS) {
+        bottomWear = SvFgName::s_Empty;
+    }
+}
+
+// 0x0027B1EC (name is ours)
+void SvPlayerOutfit::RestoreUnderTopWear()
+{
+    SetTopWear(underTopWear);
+}
+
+// 0x0027B1F4 (name is ours)
+void SvPlayerOutfit::SetTopWear(const SvFgName& item)
+{
+    SvFgName current(topWear);
+    const item::Kind currentKind = current.GetKind();
+    SvFgName next(item);
+    if (next.GetKind() == item::KIND_TOPS_WET_SUIT) {
+        // a wet suit goes over the tops, which are kept below it
+        if (currentKind == item::KIND_TOPS_WET_SUIT) {
+            topWear = item;
+        } else if (GetItemClothesPart(&current) == item::CLOTHES_PART_TOPS) {
+            underTopWear = topWear;
+            topWear = item;
+        } else {
+            topWear = item;
+            underTopWear = SvFgName(SvFgName::s_Empty);
+        }
+    } else {
+        if (GetItemClothesPart(&next) != item::CLOTHES_PART_TOPS && currentKind == item::KIND_TOPS_WET_SUIT) {
+            // the wet suit comes off: the tops below it are worn again
+            topWear = underTopWear;
+        } else {
+            topWear = item;
+        }
+        underTopWear = SvFgName::s_Empty;
+    }
+}
+
+// 0x0027B318 (name is ours)
+void SvPlayerOutfit::SwapWithMannequin(SvMannequin* mannequin, bool withShoes)
+{
+    // 0x00AD65C0 (guard 0x0095D2F4)
+    static SvMannequin s_Mannequin;
+    s_Mannequin = *mannequin;
+    bool takesHat = true;
+    if (IsMiiMask(GetHat())) {
+        // a Mii mask stays on when the mannequin has neither a hat nor an accessory
+        if (!s_Mannequin.GetHat()->IsEmpty() || !s_Mannequin.GetAccessory()->IsEmpty()) {
+            mannequin->hat = SvFgName::s_Empty;
+            mannequin->accessory = SvFgName::s_Empty;
+        } else {
+            takesHat = false;
+        }
+    } else {
+        mannequin->hat = *GetHat();
+        mannequin->accessory = *GetAccessory();
+    }
+    if (Func76B014(GetTopWear())) {
+        mannequin->topWear = *GetUnderTopWear();
+        mannequin->bottomWear = *GetBottomWear();
+    } else {
+        mannequin->topWear = *GetTopWear();
+        mannequin->bottomWear = *GetShownBottomWear();
+    }
+    if (withShoes) {
+        mannequin->shoes = *GetShoes();
+        if (Func76B014(GetTopWear())) {
+            mannequin->socks = *GetSocks();
+        } else {
+            mannequin->socks = *GetShownSocks();
+        }
+    }
+
+    if (takesHat) {
+        hat = *s_Mannequin.GetHat();
+        accessory = *s_Mannequin.GetAccessory();
+    }
+    if (Func76B014(GetTopWear())) {
+        underTopWear = *s_Mannequin.GetTops();
+    } else {
+        SetTopWear(*s_Mannequin.GetTops());
+    }
+    bottomWear = *s_Mannequin.GetBottom();
+    if (withShoes) {
+        shoes = *s_Mannequin.GetShoes();
+        socks = *s_Mannequin.GetSocks();
+    }
+}
+
+// 0x0027B744 (name after the address; SvFgName::Func6BC820 for the items of the outfit: a Mii mask comes off, the
+// hat, the tops and the held item go through SvFgName::Func76C010, a Santa sack in the hand becomes its dust)
+void SvPlayerOutfit::Func27B744(u32 value)
+{
+    if (IsMiiMask(GetHat())) {
+        hat = SvFgName::s_Empty;
+    }
+    if (!GetHat()->IsEmpty()) {
+        hat = GetHat()->Func76C010(value);
+    }
+    if (!GetTopWear()->IsEmpty()) {
+        SetTopWear(GetTopWear()->Func76C010(value));
+    }
+    if (!GetHeldItem()->IsEmpty()) {
+        heldItem = GetHeldItem()->Func76C010(value);
+    }
+    if (GetHeldItem()->GetKind() == item::KIND_SANTA_SACK) {
+        SvFgName item(*GetHeldItem());
+        item.ChangeKind(item::KIND_SANTA_SACK, item::KIND_SANTA_SACK_DUST);
+        heldItem = item;
+    }
+}
+
+// 0x0027B964 (name is ours)
+SvPlayerOutfit::SvPlayerOutfit(const SvFgName& hat, const SvFgName& accessory, const SvFgName& topWear,
+                               const SvFgName& bottomWear, const SvFgName& socks, const SvFgName& shoes,
+                               const SvFgName& heldItem)
+    : hat(hat), accessory(accessory), topWear(topWear), underTopWear(SvFgName::s_Empty), bottomWear(bottomWear),
+      socks(socks), shoes(shoes), heldItem(heldItem), unk_0x20(1)
+{
+}
+
+// 0x0027B9E4 (name is ours)
+SvPlayerOutfit::SvPlayerOutfit()
+{
+    Clear();
+}
+
 // 0x002FF70C (name is ours)
 bool Func2FF70C(SvPlayerData* players, const SvPlayerId* player)
 {
@@ -1988,4 +2133,40 @@ void SvPlayerDesigns::SwapOrder(u32 a, u32 b)
 u8 SvPlayerDesigns::GetOrderedIndex(u32 place) const
 {
     return patternOrder[place];
+}
+
+// 0x0076F0E8
+u32 SvPlayer::GetDebt() const
+{
+    if (unk_0x8F77.unk_0xC_4 || playerFlags.houseUpgradeFinished) {
+        return 0;
+    }
+    return debtAmount.Get();
+}
+
+// 0x00312558 (name is ours)
+bool AddPermitPoints(SvPlayer* player, s32 points, bool isFromVillager)
+{
+    SvPlayerFlags* flags = &player->playerFlags;
+    if (!flags->playerSetNameAndTownName || points <= 0 || flags->permitFinished) {
+        return false;
+    }
+    u32 total = flags->GetPermitPoints() + points;
+    if (flags->knowsPermitRequirements) {
+        if (isFromVillager) {
+            total += 2;
+        }
+        if (total > 100) {
+            total = 100;
+        }
+    } else {
+        if (!isFromVillager) {
+            return false;
+        }
+        if (total > 50) {
+            total = 50;
+        }
+    }
+    flags->SetPermitPoints(total);
+    return true;
 }

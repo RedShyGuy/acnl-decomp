@@ -14,6 +14,7 @@ public:
     virtual ~FlowNodeBranch();
 
     u16 GetCaseNum() const; // 0x007569BC (name is ours)
+    u16 GetId() const; // 0x007569C8 (name is ours)
 };
 ASSERT_SIZE(FlowNodeBranch, 0x8);
 

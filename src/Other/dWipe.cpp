@@ -142,13 +142,13 @@ bool Wipe::Setup(bool isBottomScreen)
 // 0x0052C1B8 (name is ours)
 bool Wipe::IsWiping() const
 {
-    return GetState() == &Wipe::State_Out || GetState() == &Wipe::State_In;
+    return IsState(&Wipe::State_Out) || IsState(&Wipe::State_In);
 }
 
 // 0x0052C254 (name is ours)
 void Wipe::StartIn(u32 kind)
 {
-    if (GetState() != &Wipe::State_Wait) {
+    if (!IsState(&Wipe::State_Wait)) {
         return;
     }
     m_Layout.BindAnimation(&m_KindAnim, m_Layout.FindGroup("A00_Wipe"), false);
@@ -161,7 +161,7 @@ void Wipe::StartIn(u32 kind)
 // 0x0052C338 (name is ours)
 void Wipe::StartOut(u32 kind)
 {
-    if (GetState() != &Wipe::State_Wait) {
+    if (!IsState(&Wipe::State_Wait)) {
         return;
     }
     m_Layout.BindAnimation(&m_KindAnim, m_Layout.FindGroup("A00_Wipe"), false);

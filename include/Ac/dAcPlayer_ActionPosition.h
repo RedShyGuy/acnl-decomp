@@ -186,7 +186,7 @@ ASSERT_SIZE(AcPlayer::ActionHalloweenChange, 0x6);
 struct AcPlayer::ActionChangeOutfitIndoorThink
 {
     u8 mannequin; // 0x0 the index in SvPlayer::mannequins (4 and above: nothing)
-    u8 unknown1;  // 0x1 (the flag of Func27B318)
+    u8 unknown1;  // 0x1 (withShoes of SvPlayerOutfit::SwapWithMannequin)
 };
 ASSERT_SIZE(AcPlayer::ActionChangeOutfitIndoorThink, 0x2);
 

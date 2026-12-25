@@ -1474,8 +1474,8 @@ AcFsFdShadow::AcFsFdShadow() : m_TargetAngle(0)
     // (m_Alpha is set by OnModelCreated)
 }
 
-// (both entries call the body with the VTT argument at 0x001EDA60 (0x001EDA58 falls into it), which GCC writes as the
-// base-object destructor; check.py does not compare that variant)
+// (both entries call the body with the VTT argument; the complete destructor falls into it)
+// 0x001EDA60 (vtt body)
 // 0x001EDA58 slot 0x00
 // 0x001EDA44 slot 0x04 (deleting dtor)
 AcFsFdShadow::~AcFsFdShadow()

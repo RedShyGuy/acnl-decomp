@@ -33,7 +33,7 @@ const BsMenuRentalHaniwa::Info BsMenuRentalHaniwa::s_StateInfos[4] = {
 // (inline) the box and the window rest
 inline bool BsMenuRentalHaniwa::IsIdle()
 {
-    return m_Stock.GetState() == &ChangeRentalBase::State_Idle && !m_Window.IsMoving();
+    return m_Stock.IsState(&ChangeRentalBase::State_Idle) && !m_Window.IsMoving();
 }
 
 // (inline) the item is put into the slot of a node index and its icon is drawn again

@@ -420,7 +420,7 @@ bool Order5Finish(Order*)
 // 0x00165B58 (name is ours)
 bool PlayerThinkStart(Order* order)
 {
-    if (BsMenuMgr::Get() == NULL || !BsMenuMgr::Get()->IsIdle() || !PlayerStartThink()) {
+    if (BsMenuMgr::Get() == NULL || !BsMenuMgr::Get()->IsAllMenusClosed() || !PlayerStartThink()) {
         return false;
     }
     if (order->m_Param != BsMenuMgr::MENU_NO_PROCESS) {

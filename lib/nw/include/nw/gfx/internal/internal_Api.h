@@ -76,28 +76,7 @@ public:
     }
 
     // to the next attribute (past the last: the end)
-    VertexAttributeIterator& operator++() // 0x004B234C (name is ours)
-    {
-        if (m_pInterleaved != NULL) {
-            ++m_SubIndex;
-            if (m_SubIndex < m_pInterleaved->attributeCount) {
-                return *this;
-            }
-            m_pInterleaved = NULL;
-            m_SubIndex = -1;
-        }
-        ++m_Index;
-        if (m_Index >= m_pShape->vertexAttributes.count) {
-            m_Index = -1;
-            return *this;
-        }
-        const res::ResVertexAttributeData* pAttribute = GetAttribute(m_Index);
-        if (pAttribute->flags & res::ResVertexAttributeData::FLAG_INTERLEAVED) {
-            m_pInterleaved = static_cast<const res::ResInterleavedVertexStreamData*>(pAttribute);
-            m_SubIndex = 0;
-        }
-        return *this;
-    }
+    VertexAttributeIterator& operator++(); // 0x004B234C (name is ours)
 
 private:
     const res::ResVertexAttributeData* GetAttribute(int index) const

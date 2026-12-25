@@ -3,11 +3,12 @@
 namespace {
 // (inline in the original) a counter plus a value: above the maximum it becomes the maximum for a positive value,
 // else 0 (the sum is compared unsigned, so a negative result also counts as above it)
-inline u32 AddClamped(u32 counter, s32 value, u32 max)
+template <u32 MAX>
+inline u32 AddClamped(u32 counter, s32 value)
 {
     u32 sum = counter + value;
-    if (sum > max) {
-        sum = value > 0 ? max : 0;
+    if (sum > MAX) {
+        sum = value > 0 ? MAX : 0;
     }
     return sum;
 }
@@ -219,7 +220,7 @@ void SvPlayerFlags::InitValue(u32 index)
         unk_0x9_4 = 0;
         break;
     case PLAYER_FLAG_UNK_0x9_5:
-        unk_0x9_5 = 0;
+        SetUnk_0x9_5(0);
         break;
     case PLAYER_FLAG_RESET_PENDING:
         resetPending = 0;
@@ -480,7 +481,7 @@ void SvPlayerFlags::InitValue(u32 index)
         unk_0x16_3 = 0;
         break;
     case PLAYER_FLAG_UNK_0x16_4:
-        unk_0x16_4 = 0;
+        SetUnk_0x16_4(0);
         break;
     case PLAYER_FLAG_UNK_0x17_3:
         unk_0x17_3 = 0;
@@ -489,7 +490,7 @@ void SvPlayerFlags::InitValue(u32 index)
         unk_0x17_6 = 0;
         break;
     case PLAYER_FLAG_UNK_0x17_7:
-        unk_0x17_7 = 0;
+        SetUnk_0x17_7(0);
         break;
     case PLAYER_FLAG_UNK_0x18_3:
         unk_0x18_3 = 0;
@@ -498,7 +499,7 @@ void SvPlayerFlags::InitValue(u32 index)
         unk_0x18_4 = 0;
         break;
     case PLAYER_FLAG_UNK_0x18_5:
-        unk_0x18_5 = 0;
+        SetUnk_0x18_5(0);
         break;
     case PLAYER_FLAG_UNK_0x19_1:
         unk_0x19_1 = 0;
@@ -525,25 +526,25 @@ void SvPlayerFlags::InitValue(u32 index)
         tomNookToldYouFirstPayment = 0;
         break;
     case PLAYER_FLAG_PERMIT_POINTS:
-        permitPoints = 0;
+        SetPermitPoints(0);
         break;
     case PLAYER_FLAG_UNK_0x1B_3:
         unk_0x1B_3 = 0;
         break;
     case PLAYER_FLAG_UNK_0x1B_4:
-        unk_0x1B_4 = 0;
+        SetUnk_0x1B_4(0);
         break;
     case PLAYER_FLAG_UNK_0x1C_3:
-        unk_0x1C_3 = 0;
+        SetUnk_0x1C_3(0);
         break;
     case PLAYER_FLAG_UNK_0x1D_2:
-        unk_0x1D_2 = 0;
+        SetUnk_0x1D_2(0);
         break;
     case PLAYER_FLAG_UNK_0x1E_1:
         unk_0x1E_1 = 0;
         break;
     case PLAYER_FLAG_UNK_0x1E_5:
-        unk_0x1E_5 = 0;
+        SetUnk_0x1E_5(0);
         break;
     case PLAYER_FLAG_UNK_0x1F_1:
         unk_0x1F_1 = 0;
@@ -735,10 +736,10 @@ void SvPlayerFlags::InitValue(u32 index)
         unk_0x28_1 = 0;
         break;
     case PLAYER_FLAG_UNK_0x28_2:
-        unk_0x28_2 = 0;
+        SetUnk_0x28_2(0);
         break;
     case PLAYER_FLAG_UNK_0x29_4:
-        unk_0x29_4 = 0;
+        SetUnk_0x29_4(0);
         break;
     case PLAYER_FLAG_UNK_0x2A_6:
         unk_0x2A_6 = 0;
@@ -925,73 +926,73 @@ bool SvPlayerFlags::AddValue(u32 index, s32 value)
 {
     switch (index) {
     case PLAYER_FLAG_UNK_0x0_0:
-        unk_0x0_0 = AddClamped(unk_0x0_0, value, 15);
+        unk_0x0_0 = AddClamped<15>(unk_0x0_0, value);
         break;
     case PLAYER_FLAG_UNK_0x1_3:
-        unk_0x1_3 = AddClamped(unk_0x1_3, value, 31);
+        unk_0x1_3 = AddClamped<31>(unk_0x1_3, value);
         break;
     case PLAYER_FLAG_UNK_0x6_1:
-        unk_0x6_1 = AddClamped(unk_0x6_1, value, 10);
+        unk_0x6_1 = AddClamped<10>(unk_0x6_1, value);
         break;
     case PLAYER_FLAG_UNK_0x9_5:
-        unk_0x9_5 = AddClamped(unk_0x9_5, value, 15);
+        SetUnk_0x9_5(AddClamped<15>(GetUnk_0x9_5(), value));
         break;
     case PLAYER_FLAG_UNK_0xA_2:
-        unk_0xA_2 = AddClamped(unk_0xA_2, value, 9);
+        unk_0xA_2 = AddClamped<9>(unk_0xA_2, value);
         break;
     case PLAYER_FLAG_UNK_0xC_0:
-        unk_0xC_0 = AddClamped(unk_0xC_0, value, 31);
+        unk_0xC_0 = AddClamped<31>(unk_0xC_0, value);
         break;
     case PLAYER_FLAG_BEFRIEND_SABLE:
-        befriendSable = AddClamped(befriendSable, value, 10);
+        befriendSable = AddClamped<10>(befriendSable, value);
         break;
     case PLAYER_FLAG_UNK_0x11_4:
-        unk_0x11_4 = AddClamped(unk_0x11_4, value, 14);
+        unk_0x11_4 = AddClamped<14>(unk_0x11_4, value);
         break;
     case PLAYER_FLAG_UNK_0x16_4:
-        unk_0x16_4 = AddClamped(unk_0x16_4, value, 127);
+        SetUnk_0x16_4(AddClamped<127>(GetUnk_0x16_4(), value));
         break;
     case PLAYER_FLAG_UNK_0x17_3:
-        unk_0x17_3 = AddClamped(unk_0x17_3, value, 5);
+        unk_0x17_3 = AddClamped<5>(unk_0x17_3, value);
         break;
     case PLAYER_FLAG_UNK_0x17_7:
-        unk_0x17_7 = AddClamped(unk_0x17_7, value, 15);
+        SetUnk_0x17_7(AddClamped<15>(GetUnk_0x17_7(), value));
         break;
     case PLAYER_FLAG_UNK_0x18_5:
-        unk_0x18_5 = AddClamped(unk_0x18_5, value, 14);
+        SetUnk_0x18_5(AddClamped<14>(GetUnk_0x18_5(), value));
         break;
     case PLAYER_FLAG_PERMIT_POINTS:
-        permitPoints = AddClamped(permitPoints, value, 100);
+        SetPermitPoints(AddClamped<100>(GetPermitPoints(), value));
         break;
     case PLAYER_FLAG_UNK_0x1B_4:
-        unk_0x1B_4 = AddClamped(unk_0x1B_4, value, 127);
+        SetUnk_0x1B_4(AddClamped<127>(GetUnk_0x1B_4(), value));
         break;
     case PLAYER_FLAG_UNK_0x1C_3:
-        unk_0x1C_3 = AddClamped(unk_0x1C_3, value, 127);
+        SetUnk_0x1C_3(AddClamped<127>(GetUnk_0x1C_3(), value));
         break;
     case PLAYER_FLAG_UNK_0x1D_2:
-        unk_0x1D_2 = AddClamped(unk_0x1D_2, value, 127);
+        SetUnk_0x1D_2(AddClamped<127>(GetUnk_0x1D_2(), value));
         break;
     case PLAYER_FLAG_UNK_0x1E_1:
-        unk_0x1E_1 = AddClamped(unk_0x1E_1, value, 8);
+        unk_0x1E_1 = AddClamped<8>(unk_0x1E_1, value);
         break;
     case PLAYER_FLAG_UNK_0x1E_5:
-        unk_0x1E_5 = AddClamped(unk_0x1E_5, value, 8);
+        SetUnk_0x1E_5(AddClamped<8>(GetUnk_0x1E_5(), value));
         break;
     case PLAYER_FLAG_UNK_0x21_5:
-        unk_0x21_5 = AddClamped(unk_0x21_5, value, 7);
+        unk_0x21_5 = AddClamped<7>(unk_0x21_5, value);
         break;
     case PLAYER_FLAG_UNK_0x22_1:
-        unk_0x22_1 = AddClamped(unk_0x22_1, value, 127);
+        unk_0x22_1 = AddClamped<127>(unk_0x22_1, value);
         break;
     case PLAYER_FLAG_UNK_0x28_2:
-        unk_0x28_2 = AddClamped(unk_0x28_2, value, 1023);
+        SetUnk_0x28_2(AddClamped<1023>(GetUnk_0x28_2(), value));
         break;
     case PLAYER_FLAG_UNK_0x29_4:
-        unk_0x29_4 = AddClamped(unk_0x29_4, value, 1023);
+        SetUnk_0x29_4(AddClamped<1023>(GetUnk_0x29_4(), value));
         break;
     case PLAYER_FLAG_UNK_0x2C_1:
-        unk_0x2C_1 = AddClamped(unk_0x2C_1, value, 3);
+        unk_0x2C_1 = AddClamped<3>(unk_0x2C_1, value);
         break;
     default:
         return false;
@@ -1009,7 +1010,7 @@ void SvPlayerFlags::SetUnk_0x31_5(u32 isSet)
 // (no caller in code.bin; maybe a CRO module) unk_0x17_7 plus a value, clamped like AddValue (0..15)
 void SvPlayerFlags::AddUnk_0x17_7(s32 value)
 {
-    unk_0x17_7 = AddClamped(unk_0x17_7, value, 15);
+    SetUnk_0x17_7(AddClamped<15>(GetUnk_0x17_7(), value));
 }
 
 // 0x001E29AC (name is ours)
@@ -1224,7 +1225,7 @@ bool SvPlayerFlags::SetValue(u32 index, u32 value)
         unk_0x9_4 = value != 0;
         break;
     case PLAYER_FLAG_UNK_0x9_5:
-        unk_0x9_5 = value;
+        SetUnk_0x9_5(value);
         break;
     case PLAYER_FLAG_RESET_PENDING:
         resetPending = value != 0;
@@ -1485,7 +1486,7 @@ bool SvPlayerFlags::SetValue(u32 index, u32 value)
         unk_0x16_3 = value != 0;
         break;
     case PLAYER_FLAG_UNK_0x16_4:
-        unk_0x16_4 = value;
+        SetUnk_0x16_4(value);
         break;
     case PLAYER_FLAG_UNK_0x17_3:
         unk_0x17_3 = value;
@@ -1494,7 +1495,7 @@ bool SvPlayerFlags::SetValue(u32 index, u32 value)
         unk_0x17_6 = value != 0;
         break;
     case PLAYER_FLAG_UNK_0x17_7:
-        unk_0x17_7 = value;
+        SetUnk_0x17_7(value);
         break;
     case PLAYER_FLAG_UNK_0x18_3:
         unk_0x18_3 = value != 0;
@@ -1503,7 +1504,7 @@ bool SvPlayerFlags::SetValue(u32 index, u32 value)
         unk_0x18_4 = value != 0;
         break;
     case PLAYER_FLAG_UNK_0x18_5:
-        unk_0x18_5 = value;
+        SetUnk_0x18_5(value);
         break;
     case PLAYER_FLAG_UNK_0x19_1:
         unk_0x19_1 = value != 0;
@@ -1530,25 +1531,25 @@ bool SvPlayerFlags::SetValue(u32 index, u32 value)
         tomNookToldYouFirstPayment = value != 0;
         break;
     case PLAYER_FLAG_PERMIT_POINTS:
-        permitPoints = value;
+        SetPermitPoints(value);
         break;
     case PLAYER_FLAG_UNK_0x1B_3:
         unk_0x1B_3 = value != 0;
         break;
     case PLAYER_FLAG_UNK_0x1B_4:
-        unk_0x1B_4 = value;
+        SetUnk_0x1B_4(value);
         break;
     case PLAYER_FLAG_UNK_0x1C_3:
-        unk_0x1C_3 = value;
+        SetUnk_0x1C_3(value);
         break;
     case PLAYER_FLAG_UNK_0x1D_2:
-        unk_0x1D_2 = value;
+        SetUnk_0x1D_2(value);
         break;
     case PLAYER_FLAG_UNK_0x1E_1:
         unk_0x1E_1 = value;
         break;
     case PLAYER_FLAG_UNK_0x1E_5:
-        unk_0x1E_5 = value;
+        SetUnk_0x1E_5(value);
         break;
     case PLAYER_FLAG_UNK_0x1F_1:
         unk_0x1F_1 = value != 0;
@@ -1740,10 +1741,10 @@ bool SvPlayerFlags::SetValue(u32 index, u32 value)
         unk_0x28_1 = value != 0;
         break;
     case PLAYER_FLAG_UNK_0x28_2:
-        unk_0x28_2 = value;
+        SetUnk_0x28_2(value);
         break;
     case PLAYER_FLAG_UNK_0x29_4:
-        unk_0x29_4 = value;
+        SetUnk_0x29_4(value);
         break;
     case PLAYER_FLAG_UNK_0x2A_6:
         unk_0x2A_6 = value != 0;
@@ -2067,7 +2068,7 @@ u32 SvPlayerFlags::GetValue(u32 index) const
     case PLAYER_FLAG_UNK_0x9_4:
         return unk_0x9_4;
     case PLAYER_FLAG_UNK_0x9_5:
-        return unk_0x9_5;
+        return GetUnk_0x9_5();
     case PLAYER_FLAG_RESET_PENDING:
         return resetPending;
     case PLAYER_FLAG_UNK_0xA_2:
@@ -2241,19 +2242,19 @@ u32 SvPlayerFlags::GetValue(u32 index) const
     case PLAYER_FLAG_UNK_0x16_3:
         return unk_0x16_3;
     case PLAYER_FLAG_UNK_0x16_4:
-        return unk_0x16_4;
+        return GetUnk_0x16_4();
     case PLAYER_FLAG_UNK_0x17_3:
         return unk_0x17_3;
     case PLAYER_FLAG_UNK_0x17_6:
         return unk_0x17_6;
     case PLAYER_FLAG_UNK_0x17_7:
-        return unk_0x17_7;
+        return GetUnk_0x17_7();
     case PLAYER_FLAG_UNK_0x18_3:
         return unk_0x18_3;
     case PLAYER_FLAG_UNK_0x18_4:
         return unk_0x18_4;
     case PLAYER_FLAG_UNK_0x18_5:
-        return unk_0x18_5;
+        return GetUnk_0x18_5();
     case PLAYER_FLAG_UNK_0x19_1:
         return unk_0x19_1;
     case PLAYER_FLAG_UNK_0x19_2:
@@ -2271,19 +2272,19 @@ u32 SvPlayerFlags::GetValue(u32 index) const
     case PLAYER_FLAG_TOM_NOOK_TOLD_YOU_FIRST_PAYMENT:
         return tomNookToldYouFirstPayment;
     case PLAYER_FLAG_PERMIT_POINTS:
-        return permitPoints;
+        return GetPermitPoints();
     case PLAYER_FLAG_UNK_0x1B_3:
         return unk_0x1B_3;
     case PLAYER_FLAG_UNK_0x1B_4:
-        return unk_0x1B_4;
+        return GetUnk_0x1B_4();
     case PLAYER_FLAG_UNK_0x1C_3:
-        return unk_0x1C_3;
+        return GetUnk_0x1C_3();
     case PLAYER_FLAG_UNK_0x1D_2:
-        return unk_0x1D_2;
+        return GetUnk_0x1D_2();
     case PLAYER_FLAG_UNK_0x1E_1:
         return unk_0x1E_1;
     case PLAYER_FLAG_UNK_0x1E_5:
-        return unk_0x1E_5;
+        return GetUnk_0x1E_5();
     case PLAYER_FLAG_UNK_0x1F_1:
         return unk_0x1F_1;
     case PLAYER_FLAG_HAS_CLUB_TORTIMER_MEMBERSHIP:
@@ -2411,9 +2412,9 @@ u32 SvPlayerFlags::GetValue(u32 index) const
     case PLAYER_FLAG_UNK_0x28_1:
         return unk_0x28_1;
     case PLAYER_FLAG_UNK_0x28_2:
-        return unk_0x28_2;
+        return GetUnk_0x28_2();
     case PLAYER_FLAG_UNK_0x29_4:
-        return unk_0x29_4;
+        return GetUnk_0x29_4();
     case PLAYER_FLAG_UNK_0x2A_6:
         return unk_0x2A_6;
     case PLAYER_FLAG_UNK_0x2A_7:

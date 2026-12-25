@@ -1073,7 +1073,7 @@ void BsMenuBestFriendList::State_DialogOut()
 // 0x0030F404 LogonWait
 void BsMenuBestFriendList::State_LogonWait()
 {
-    if (m_WaitIcon.GetState() == &WaitIcon::State_In) {
+    if (m_WaitIcon.IsState(&WaitIcon::State_In)) {
         return;
     }
     if (netgame::IsConnectedBestFriend()) {
@@ -1693,8 +1693,8 @@ oml::framework::Result BsMenuBestFriendList::Initialize()
 oml::framework::Result BsMenuBestFriendList::Calc()
 {
     // the menu closes with the others (not while it goes in or out)
-    if (state::Mode<BsMenuBestFriendList>::GetState() != &BsMenuBestFriendList::State_In &&
-        state::Mode<BsMenuBestFriendList>::GetState() != &BsMenuBestFriendList::State_Out &&
+    if (!state::Mode<BsMenuBestFriendList>::IsState(&BsMenuBestFriendList::State_In) &&
+        !state::Mode<BsMenuBestFriendList>::IsState(&BsMenuBestFriendList::State_Out) &&
         (BsMenuTab::s_Flags & BsMenuTab::MENU_OUT)) {
         Change(&BsMenuBestFriendList::State_Out);
     }

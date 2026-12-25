@@ -159,7 +159,7 @@ void BsSkb::OnClose()
         static_cast<lyt::TextAreaMail*>(m_pTextArea)->StoreText(false);
     }
     m_Unknown0x11C5 = true;
-    if (::state::Mode<BsSkb>::GetState() != &BsSkb::State_KeySetLoad) {
+    if (!::state::Mode<BsSkb>::IsState(&BsSkb::State_KeySetLoad)) {
         Change(&BsSkb::State_ButtonOut);
     }
 }
@@ -623,7 +623,7 @@ void BsSkb::Close()
     SetInputEnabled(true);
     BsMenuTab::s_Flags &= ~BsMenuTab::FLAG_40;
     m_Unknown0x11C5 = true;
-    if (::state::Mode<BsSkb>::GetState() != &BsSkb::State_KeySetLoad) {
+    if (!::state::Mode<BsSkb>::IsState(&BsSkb::State_KeySetLoad)) {
         StopSelf();
     }
 }

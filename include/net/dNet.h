@@ -75,13 +75,7 @@ public:
             m_pFramework->Update();
         }
     }
-    bool IsLocal() const // 0x00126DA4
-    {
-        if (m_pFramework == NULL) {
-            return false;
-        }
-        return m_pFramework->IsLocal();
-    }
+    bool IsLocal() const; // 0x00126DA4
     u32 GetFrameCount() const // 0x00747B18
     {
         if (m_pFramework == NULL) {
@@ -89,13 +83,7 @@ public:
         }
         return m_pFramework->GetFrameCount();
     }
-    const nn::pia::StationId& GetLocalStationId() const // 0x00747B2C
-    {
-        if (m_pFramework == NULL) {
-            return s_InvalidStationId;
-        }
-        return m_pFramework->GetLocalStationId();
-    }
+    const nn::pia::StationId& GetLocalStationId() const; // 0x00747B2C
     bool IsParticipant(const nn::pia::StationId& stationId) const // 0x00747B48
     {
         if (stationId == nn::pia::StationId(0xFFFFFFFD, 0xFFFFFFFF) || m_pFramework == NULL) {
@@ -118,13 +106,7 @@ public:
         return m_pFramework->GetErrorKind();
     }
     u8 GetErrorLevel() const; // 0x00747BB4
-    bool IsInitialized(bool ignoresBlock) const // 0x00747BC8
-    {
-        if (m_pFramework == NULL) {
-            return false;
-        }
-        return m_pFramework->IsInitialized(ignoresBlock);
-    }
+    bool IsInitialized(bool ignoresBlock) const; // 0x00747BC8
     s64 GetSessionTime() const; // 0x00747BDC
     const nn::pia::StationId& GetHostStationId() const // 0x00747BF4
     {
@@ -156,13 +138,7 @@ public:
         }
         return m_pFramework->IsLoggedIn(ignoresBlock);
     }
-    bool IsHost() const // 0x00747C6C
-    {
-        if (m_pFramework == NULL) {
-            return false;
-        }
-        return m_pFramework->IsHost();
-    }
+    bool IsHost() const; // 0x00747C6C
     bool IsInternet(bool ignoresBlock) const // 0x00747C80
     {
         if (m_pFramework == NULL) {

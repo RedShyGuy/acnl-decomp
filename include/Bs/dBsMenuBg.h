@@ -54,10 +54,7 @@ public:
     // the menu)
     void StartChange(s8 kind, u8 frames); // 0x00695E90
     // (copy for the game) the change of the upper screen has ended
-    bool IsChangeDone() const // 0x00766F70
-    {
-        return ::state::Mode<BsMenuBg>::GetState() != &BsMenuBg::State_ChangeTop;
-    }
+    bool IsChangeDone() const; // 0x00766F70
     // (inline) the background does not change
     bool IsWaiting() const { return ::state::Mode<BsMenuBg>::GetState() == &BsMenuBg::State_Wait; }
     static BsMenuBg* GetInstance() { return s_pInstance; } // 0x006952A8

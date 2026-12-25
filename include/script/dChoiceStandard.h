@@ -157,7 +157,7 @@ public:
     // (the items stay / no longer stay shown after the choice; names are ours)
     void Hold() { SetHold(true); } // 0x005D5538
     void Unhold() { SetHold(false); } // 0x005D5554
-    bool CallIsWindowClosed() { return IsWindowClosed(); } // 0x0075AB28
+    bool CallIsWindowClosed(); // 0x0075AB28
     bool CallIsIdle() const; // 0x0075AB64
     bool CallIsChosen() const { return IsChosen(); } // 0x0075AB70
     s32 CallGetCursor() const; // 0x0075AB34

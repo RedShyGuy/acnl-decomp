@@ -330,6 +330,107 @@ struct SvPlayerFlags {
     void SetUnk_0xA_6(u32 isSet); // 0x001E29AC
     void SetUnk_0x31_5(u32 isSet); // 0x001E1E50
     void AddUnk_0x17_7(s32 value); // 0x001E1E68
+    // (the counters that cross a byte are two fields, a low and a high part: the original reads and writes them byte
+    // by byte; names are ours, after the fields)
+    u32 GetUnk_0x9_5() const
+    {
+        return unk_0x9_5Low + (unk_0x9_5High << 3);
+    }
+    void SetUnk_0x9_5(u32 value)
+    {
+        byte0x9 = (byte0x9 & ~0xE0) | ((value & 0x7) << 5);
+        byte0xA = (byte0xA & ~0x1) | ((value & 0x8) >> 3);
+    }
+    u32 GetUnk_0x16_4() const
+    {
+        return unk_0x16_4Low + (unk_0x16_4High << 4);
+    }
+    void SetUnk_0x16_4(u32 value)
+    {
+        byte0x16 = (byte0x16 & ~0xF0) | ((value & 0xF) << 4);
+        byte0x17 = (byte0x17 & ~0x7) | ((value & 0x70) >> 4);
+    }
+    u32 GetUnk_0x17_7() const
+    {
+        return unk_0x17_7Low + (unk_0x17_7High << 1);
+    }
+    void SetUnk_0x17_7(u32 value)
+    {
+        byte0x17 = (byte0x17 & ~0x80) | ((value & 0x1) << 7);
+        byte0x18 = (byte0x18 & ~0x7) | ((value & 0xE) >> 1);
+    }
+    u32 GetUnk_0x18_5() const
+    {
+        return unk_0x18_5Low + (unk_0x18_5High << 3);
+    }
+    void SetUnk_0x18_5(u32 value)
+    {
+        byte0x18 = (byte0x18 & ~0xE0) | ((value & 0x7) << 5);
+        byte0x19 = (byte0x19 & ~0x1) | ((value & 0x8) >> 3);
+    }
+    u32 GetPermitPoints() const
+    {
+        return permitPointsLow + (permitPointsHigh << 7);
+    }
+    void SetPermitPoints(u32 value)
+    {
+        byte0x1A = (byte0x1A & ~0xFE) | ((value & 0x7F) << 1);
+        byte0x1B = (byte0x1B & ~0x7) | ((value & 0x380) >> 7);
+    }
+    u32 GetUnk_0x1B_4() const
+    {
+        return unk_0x1B_4Low + (unk_0x1B_4High << 4);
+    }
+    void SetUnk_0x1B_4(u32 value)
+    {
+        byte0x1B = (byte0x1B & ~0xF0) | ((value & 0xF) << 4);
+        byte0x1C = (byte0x1C & ~0x7) | ((value & 0x70) >> 4);
+    }
+    u32 GetUnk_0x1C_3() const
+    {
+        return unk_0x1C_3Low + (unk_0x1C_3High << 5);
+    }
+    void SetUnk_0x1C_3(u32 value)
+    {
+        byte0x1C = (byte0x1C & ~0xF8) | ((value & 0x1F) << 3);
+        byte0x1D = (byte0x1D & ~0x3) | ((value & 0x60) >> 5);
+    }
+    u32 GetUnk_0x1D_2() const
+    {
+        return unk_0x1D_2Low + (unk_0x1D_2High << 6);
+    }
+    void SetUnk_0x1D_2(u32 value)
+    {
+        byte0x1D = (byte0x1D & ~0xFC) | ((value & 0x3F) << 2);
+        byte0x1E = (byte0x1E & ~0x1) | ((value & 0x40) >> 6);
+    }
+    u32 GetUnk_0x1E_5() const
+    {
+        return unk_0x1E_5Low + (unk_0x1E_5High << 3);
+    }
+    void SetUnk_0x1E_5(u32 value)
+    {
+        byte0x1E = (byte0x1E & ~0xE0) | ((value & 0x7) << 5);
+        byte0x1F = (byte0x1F & ~0x1) | ((value & 0x8) >> 3);
+    }
+    u32 GetUnk_0x28_2() const
+    {
+        return unk_0x28_2Low + (unk_0x28_2High << 6);
+    }
+    void SetUnk_0x28_2(u32 value)
+    {
+        byte0x28 = (byte0x28 & ~0xFC) | ((value & 0x3F) << 2);
+        byte0x29 = (byte0x29 & ~0xF) | ((value & 0x3C0) >> 6);
+    }
+    u32 GetUnk_0x29_4() const
+    {
+        return unk_0x29_4Low + (unk_0x29_4High << 4);
+    }
+    void SetUnk_0x29_4(u32 value)
+    {
+        byte0x29 = (byte0x29 & ~0xF0) | ((value & 0xF) << 4);
+        byte0x2A = (byte0x2A & ~0x3F) | ((value & 0x3F0) >> 4);
+    }
 
     /* 0x0000.0 */ u8 unk_0x0_0 : 4;
     /* 0x0000.4 */ u8 playerSetNameAndTownName : 1; // most likely player set their name and townname
@@ -393,16 +494,27 @@ struct SvPlayerFlags {
     /* 0x0008.5 */ u8 unk_0x8_5 : 1;
     /* 0x0008.6 */ u8 unk_0x8_6 : 1;
     /* 0x0008.7 */ u8 unk_0x8_7 : 1;
-    /* 0x0009.0 */ u8 unk_0x9_0 : 1;
-    /* 0x0009.1 */ u8 unk_0x9_1 : 1;
-    /* 0x0009.2 */ u8 unk_0x9_2 : 1;
-    /* 0x0009.3 */ u8 unk_0x9_3 : 1;
-    /* 0x0009.4 */ u8 unk_0x9_4 : 1;
-    /* 0x0009.5 */ u16 unk_0x9_5 : 4;
-    /* 0x000A.1 */ u8 resetPending : 1;
-    /* 0x000A.2 */ u8 unk_0xA_2 : 4; // Villager related
-    /* 0x000A.6 */ u8 unk_0xA_6 : 1; // isabelle welcomed you in your tent (actually also gets set when placing any item in house for first time, if never been in tent)
-    /* 0x000A.7 */ u8 peteIntroduction : 1;
+    union {
+        struct {
+            /* 0x0009.0 */ u8 unk_0x9_0 : 1;
+            /* 0x0009.1 */ u8 unk_0x9_1 : 1;
+            /* 0x0009.2 */ u8 unk_0x9_2 : 1;
+            /* 0x0009.3 */ u8 unk_0x9_3 : 1;
+            /* 0x0009.4 */ u8 unk_0x9_4 : 1;
+            /* 0x0009.5 */ u8 unk_0x9_5Low : 3;
+        };
+        u8 byte0x9;
+    };
+    union {
+        struct {
+            /* 0x000A.0 */ u8 unk_0x9_5High : 1;
+            /* 0x000A.1 */ u8 resetPending : 1;
+            /* 0x000A.2 */ u8 unk_0xA_2 : 4; // Villager related
+            /* 0x000A.6 */ u8 unk_0xA_6 : 1; // isabelle welcomed you in your tent (actually also gets set when placing any item in house for first time, if never been in tent)
+            /* 0x000A.7 */ u8 peteIntroduction : 1;
+        };
+        u8 byte0xA;
+    };
     /* 0x000B.0 */ u8 unk_0xB_0 : 1; // Reese and Tommy conversation (ReTail)
     /* 0x000B.1 */ u8 unk_0xB_1 : 1;
     /* 0x000B.2 */ u8 unk_0xB_2 : 1;
@@ -481,39 +593,97 @@ struct SvPlayerFlags {
     /* 0x0015.5 */ u8 kickIntroduced : 1;
     /* 0x0015.6 */ u8 unk_0x15_6 : 1;
     /* 0x0015.7 */ u8 unk_0x15_7 : 1;
-    /* 0x0016.0 */ u8 unk_0x16_0 : 1;
-    /* 0x0016.1 */ u8 unk_0x16_1 : 1;
-    /* 0x0016.2 */ u8 unk_0x16_2 : 1;
-    /* 0x0016.3 */ u8 unk_0x16_3 : 1;
-    /* 0x0016.4 */ u16 unk_0x16_4 : 7;
-    /* 0x0017.3 */ u8 unk_0x17_3 : 3;
-    /* 0x0017.6 */ u8 unk_0x17_6 : 1;
-    /* 0x0017.7 */ u16 unk_0x17_7 : 4; // Gets set and unset at a new day
-    /* 0x0018.3 */ u8 unk_0x18_3 : 1;
-    /* 0x0018.4 */ u8 unk_0x18_4 : 1;
-    /* 0x0018.5 */ u16 unk_0x18_5 : 4;
-    /* 0x0019.1 */ u8 unk_0x19_1 : 1;
-    /* 0x0019.2 */ u8 unk_0x19_2 : 1;
-    /* 0x0019.3 */ u8 unk_0x19_3 : 1;
-    /* 0x0019.4 */ u8 unk_0x19_4 : 1;
-    /* 0x0019.5 */ u8 unk_0x19_5 : 1;
-    /* 0x0019.6 */ u8 unk_0x19_6 : 1;
-    /* 0x0019.7 */ u8 knowsPermitRequirements : 1; // Isabelle explained how to obtain mayor permit
-    /* 0x001A.0 */ u8 tomNookToldYouFirstPayment : 1;
-    /* 0x001A.1 */ u16 permitPoints : 10; // counter (the research read its bits as 1, 2, 4, ..., 512 points)
-    /* 0x001B.3 */ u8 unk_0x1B_3 : 1;
-    /* 0x001B.4 */ u16 unk_0x1B_4 : 7;
-    /* 0x001C.3 */ u16 unk_0x1C_3 : 7;
-    /* 0x001D.2 */ u16 unk_0x1D_2 : 7;
-    /* 0x001E.1 */ u8 unk_0x1E_1 : 4; // Gets set and unset at a new day
-    /* 0x001E.5 */ u16 unk_0x1E_5 : 4; // Gets set and unset at a new day
-    /* 0x001F.1 */ u8 unk_0x1F_1 : 1;
-    /* 0x001F.2 */ u8 hasClubTortimerMembership : 1;
-    /* 0x001F.3 */ u8 clubTortimerFirstAsked : 1; // Kappn asks user for the first time
-    /* 0x001F.4 */ u8 clubTortimerRulesExplained : 1;
-    /* 0x001F.5 */ u8 unk_0x1F_5 : 1;
-    /* 0x001F.6 */ u8 bestFriendListExplained : 1; // the intro of the best friend list was shown
-    /* 0x001F.7 */ u8 unk_0x1F_7 : 1;
+    union {
+        struct {
+            /* 0x0016.0 */ u8 unk_0x16_0 : 1;
+            /* 0x0016.1 */ u8 unk_0x16_1 : 1;
+            /* 0x0016.2 */ u8 unk_0x16_2 : 1;
+            /* 0x0016.3 */ u8 unk_0x16_3 : 1;
+            /* 0x0016.4 */ u8 unk_0x16_4Low : 4;
+        };
+        u8 byte0x16;
+    };
+    union {
+        struct {
+            /* 0x0017.0 */ u8 unk_0x16_4High : 3;
+            /* 0x0017.3 */ u8 unk_0x17_3 : 3;
+            /* 0x0017.6 */ u8 unk_0x17_6 : 1;
+            /* 0x0017.7 */ u8 unk_0x17_7Low : 1; // Gets set and unset at a new day
+        };
+        u8 byte0x17;
+    };
+    union {
+        struct {
+            /* 0x0018.0 */ u8 unk_0x17_7High : 3;
+            /* 0x0018.3 */ u8 unk_0x18_3 : 1;
+            /* 0x0018.4 */ u8 unk_0x18_4 : 1;
+            /* 0x0018.5 */ u8 unk_0x18_5Low : 3;
+        };
+        u8 byte0x18;
+    };
+    union {
+        struct {
+            /* 0x0019.0 */ u8 unk_0x18_5High : 1;
+            /* 0x0019.1 */ u8 unk_0x19_1 : 1;
+            /* 0x0019.2 */ u8 unk_0x19_2 : 1;
+            /* 0x0019.3 */ u8 unk_0x19_3 : 1;
+            /* 0x0019.4 */ u8 unk_0x19_4 : 1;
+            /* 0x0019.5 */ u8 unk_0x19_5 : 1;
+            /* 0x0019.6 */ u8 unk_0x19_6 : 1;
+            /* 0x0019.7 */ u8 knowsPermitRequirements : 1; // Isabelle explained how to obtain mayor permit
+        };
+        u8 byte0x19;
+    };
+    union {
+        struct {
+            /* 0x001A.0 */ u8 tomNookToldYouFirstPayment : 1;
+            /* 0x001A.1 */ u8 permitPointsLow : 7; // counter (the research read its bits as 1, 2, 4, ..., 512 points)
+        };
+        u8 byte0x1A;
+    };
+    union {
+        struct {
+            /* 0x001B.0 */ u8 permitPointsHigh : 3;
+            /* 0x001B.3 */ u8 unk_0x1B_3 : 1;
+            /* 0x001B.4 */ u8 unk_0x1B_4Low : 4;
+        };
+        u8 byte0x1B;
+    };
+    union {
+        struct {
+            /* 0x001C.0 */ u8 unk_0x1B_4High : 3;
+            /* 0x001C.3 */ u8 unk_0x1C_3Low : 5;
+        };
+        u8 byte0x1C;
+    };
+    union {
+        struct {
+            /* 0x001D.0 */ u8 unk_0x1C_3High : 2;
+            /* 0x001D.2 */ u8 unk_0x1D_2Low : 6;
+        };
+        u8 byte0x1D;
+    };
+    union {
+        struct {
+            /* 0x001E.0 */ u8 unk_0x1D_2High : 1;
+            /* 0x001E.1 */ u8 unk_0x1E_1 : 4; // Gets set and unset at a new day
+            /* 0x001E.5 */ u8 unk_0x1E_5Low : 3; // Gets set and unset at a new day
+        };
+        u8 byte0x1E;
+    };
+    union {
+        struct {
+            /* 0x001F.0 */ u8 unk_0x1E_5High : 1;
+            /* 0x001F.1 */ u8 unk_0x1F_1 : 1;
+            /* 0x001F.2 */ u8 hasClubTortimerMembership : 1;
+            /* 0x001F.3 */ u8 clubTortimerFirstAsked : 1; // Kappn asks user for the first time
+            /* 0x001F.4 */ u8 clubTortimerRulesExplained : 1;
+            /* 0x001F.5 */ u8 unk_0x1F_5 : 1;
+            /* 0x001F.6 */ u8 bestFriendListExplained : 1; // the intro of the best friend list was shown
+            /* 0x001F.7 */ u8 unk_0x1F_7 : 1;
+        };
+        u8 byte0x1F;
+    };
     /* 0x0020.0 */ u8 hasDugUpFossil : 1; // the message of the first fossil was shown (UpdateDigOutItem)
     /* 0x0020.1 */ u8 unk_0x20_1 : 1; // lyle talked to you at your house for becoming VIP
     /* 0x0020.2 */ u8 unk_0x20_2 : 1; // maybe after first day??
@@ -568,12 +738,29 @@ struct SvPlayerFlags {
     /* 0x0027.5 */ u8 unk_0x27_5 : 1; // isabelle wants to hold ceremony for becoming major | received tpc?
     /* 0x0027.6 */ u8 buildingSecretStorage : 1; // Next day secret storage will be built (1 = will be built -> afterwards 0 when built)
     /* 0x0027.7 */ u8 unlockedSecretStorage : 1;
-    /* 0x0028.0 */ u8 unk_0x28_0 : 1;
-    /* 0x0028.1 */ u8 unk_0x28_1 : 1; // Talking to harvey for the first time
-    /* 0x0028.2 */ u16 unk_0x28_2 : 10;
-    /* 0x0029.4 */ u16 unk_0x29_4 : 10;
-    /* 0x002A.6 */ u8 unk_0x2A_6 : 1;
-    /* 0x002A.7 */ u8 unk_0x2A_7 : 1;
+    union {
+        struct {
+            /* 0x0028.0 */ u8 unk_0x28_0 : 1;
+            /* 0x0028.1 */ u8 unk_0x28_1 : 1; // Talking to harvey for the first time
+            /* 0x0028.2 */ u8 unk_0x28_2Low : 6;
+        };
+        u8 byte0x28;
+    };
+    union {
+        struct {
+            /* 0x0029.0 */ u8 unk_0x28_2High : 4;
+            /* 0x0029.4 */ u8 unk_0x29_4Low : 4;
+        };
+        u8 byte0x29;
+    };
+    union {
+        struct {
+            /* 0x002A.0 */ u8 unk_0x29_4High : 6;
+            /* 0x002A.6 */ u8 unk_0x2A_6 : 1;
+            /* 0x002A.7 */ u8 unk_0x2A_7 : 1;
+        };
+        u8 byte0x2A;
+    };
     /* 0x002B.0 */ u8 unk_0x2B_0 : 1;
     /* 0x002B.1 */ u8 unk_0x2B_1 : 1;
     /* 0x002B.2 */ u8 unk_0x2B_2 : 1;

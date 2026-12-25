@@ -188,7 +188,7 @@ oml::framework::Result BsMenuNumberInput::Calc()
         cursor->Disable();
     }
     m_Tenkey.Update();
-    if (::state::Mode<BsMenuNumberInput>::GetState() == &BsMenuNumberInput::State_Wait &&
+    if (::state::Mode<BsMenuNumberInput>::IsState(&BsMenuNumberInput::State_Wait) &&
         (m_Kind == ComTitle::KIND_PIN || m_Kind == ComTitle::KIND_ADDRESS)) {
         // OK only with all digits
         const s8 digits = m_Kind == ComTitle::KIND_PIN ? PIN_DIGITS : ADDRESS_DIGITS;

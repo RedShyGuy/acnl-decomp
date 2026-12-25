@@ -248,7 +248,7 @@ void ControlButtonBase::State_Select()
 // 0x0071FB44
 bool ControlButtonBase::IsBusy() const
 {
-    return GetState() == &ControlButtonBase::State_Out || GetState() == &ControlButtonBase::State_In;
+    return IsState(&ControlButtonBase::State_Out) || IsState(&ControlButtonBase::State_In);
 }
 
 // 0x0071FBC8

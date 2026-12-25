@@ -497,10 +497,7 @@ public:
     {
         return m_WaitIconTime != 0;
     }
-    bool IsIdle() const // 0x0075DD78
-    {
-        return m_State == STATE_IDLE;
-    }
+    bool IsIdle() const; // 0x0075DD78
     bool IsKept() const // 0x0075DD8C
     {
         return m_State == STATE_KEEP;
@@ -510,10 +507,7 @@ public:
     bool IsFinished() const; // 0x0075E10C
     bool IsClosed() const; // 0x0075DDE4
     // the next message is the end
-    bool IsJumpEnd() const // 0x0075BD2C
-    {
-        return m_pJump->IsEnd();
-    }
+    bool IsJumpEnd() const; // 0x0075BD2C
     // the file and the index of the current message, the number of texts of its file
     const sead::FixedSafeString<32>* GetMessageFile() const // 0x0075DDD8
     {
@@ -524,19 +518,13 @@ public:
         return m_pMessage->m_Index;
     }
     // no choice runs (any more; name is ours)
-    bool IsChoiceEnded() const // 0x0075DEA0
-    {
-        return m_IsChoice == 0;
-    }
+    bool IsChoiceEnded() const; // 0x0075DEA0
     s32 GetTextNum() // 0x0075E138
     {
         return m_Message.GetTextNum();
     }
     // the number of the label of the current message
-    s32 GetMessageNumber() const // 0x0075DF98
-    {
-        return m_pMessage->m_Number;
-    }
+    s32 GetMessageNumber() const; // 0x0075DF98
     // the index of the text with the numbered label (label "%03d") of the message file (-1: none; name is ours)
     s32 GetTextIndexByNumber(s32 number); // 0x0075DEB4
     // whether the message may be quit now

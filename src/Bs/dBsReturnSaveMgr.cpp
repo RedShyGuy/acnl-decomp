@@ -1,7 +1,6 @@
 #include "Bs/dBsReturnSaveMgr.h"
 #include "Player/dPlayerWork.h"
 #include "Bs/dBsTimeBelWindow.h"
-#include "Bs/dBsReturnSaveMgrExtern.h"
 #include "Player/dPlayerApi.h"
 #include "Bs/dBsSvMgr.h"
 #include "Other/dDataStore.h"
@@ -265,7 +264,7 @@ oml::framework::Result BsReturnSaveMgr::Finalize()
     }
     PlayerPutOnPajamas();
     netgame::Func3043F4(&netgame::g_UnknownA83000);
-    Func2C2CF4(VisitorLocalInfo::s_pInstance);
+    VisitorLocalInfo::s_pInstance->ResetByte42();
     BsTimeBelWindow::EndWeedingEvent();
     DataStore::deleteInstance();
     return oml::framework::RESULT_SUCCESS;

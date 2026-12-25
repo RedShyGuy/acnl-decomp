@@ -140,7 +140,7 @@ void ChoiceStandardWin::OnDecide()
 {
     if (m_IsEndRequested) {
         m_Window.Close();
-    } else if (m_Window.GetState() == &SelectWindow::State_Select) {
+    } else if (m_Window.IsState(&SelectWindow::State_Select)) {
         m_Window.Change(&SelectWindow::State_Close);
     }
 }

@@ -147,6 +147,50 @@ void SvTownDataUnk1C7A8::Func32CE3C()
     time::SvTimeSet(&unk_0x0, today);
 }
 
+// 0x00725C1C
+s32 SvTownDataUnk1C7A8::GetDesignNum() const
+{
+    s32 num = 0;
+    for (s32 i = 0; i < 10; i++) {
+        if (static_cast<u32>(designPlayers[i]) < netgame::PLAYER_NO_MAX) {
+            num++;
+        }
+    }
+    return num;
+}
+
+// 0x00725C48
+s32 SvTownDataUnk1C7A8::GetDesignPlayer(s32 index) const
+{
+    return designPlayers[index];
+}
+
+// 0x00725C54
+s32 SvTownDataUnk1C7A8::GetDesign(s32 index) const
+{
+    return designs[index];
+}
+
+// 0x00725C60
+bool SvTownDataUnk1C7A8::HasOtherPlayerDesign() const
+{
+    const s32 own = SvGetPlayerSaveNo();
+    if (own < netgame::PLAYER_NO_MAX) {
+        for (s32 i = 0; i < 10; i++) {
+            if (static_cast<u32>(designPlayers[i]) < netgame::PLAYER_NO_MAX && designPlayers[i] != own) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// 0x00725CB4
+bool SvTownDataUnk1C7A8::IsDesignUsed(s32 index) const
+{
+    return static_cast<u32>(designPlayers[index]) < netgame::PLAYER_NO_MAX;
+}
+
 // 0x004DE31C
 void Func4DE31C(u32 unknown)
 {
@@ -165,11 +209,11 @@ void Func4DE31C(u32 unknown)
         }
         if (unknown != 0) {
             player->unk_0x8F77.unk_0x1D_1 = 0;
-            player->playerFlags.unk_0x28_2 = 0;
+            player->playerFlags.SetUnk_0x28_2(0);
         } else {
             player->unk_0x8F77.unk_0x1D_2 = 0;
             player->unk_0x8F77.unk_0x1D_3 = 0;
-            player->playerFlags.unk_0x29_4 = 0;
+            player->playerFlags.SetUnk_0x29_4(0);
         }
     }
 }

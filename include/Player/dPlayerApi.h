@@ -119,7 +119,8 @@ void PlayerStartAtchPose(u8 direction); // 0x005C0A48
 // the own player shows an item off from the menu (false: swimming or not started; name is ours)
 bool PlayerStartMenuShowOff(const SvFgName* item); // 0x005C0AC0
 AcPlayer* PlayerGetActor(netgame::PlayerNo player, bool includeHidden); // 0x005C3EA0 | libgarden [tier A]
-// PlayerGetActor with a removed call in front (falls into it)
+// forwards to PlayerGetActor (the tail call was replaced by a nop, so it falls into it); the functions of
+// dPlayerApi.cpp call this one
 AcPlayer* PlayerGetActorEntry(netgame::PlayerNo player, bool includeHidden); // 0x005C3E9C
 bool Func5C3F40(); // 0x005C3F40
 bool PlayerIsFishing(); // 0x005C3F4C
@@ -321,7 +322,7 @@ void PlayerPutOnPajamas(); // 0x001EDB70
 void PlayerCopySavedState(u32 from, u32 to); // 0x005C660C
 // PlayerOwnWork::unk_0x1C[0][to] becomes unk_0x3C[from], bit 0 of unk_0x1C4[to] is set (IslandMgr; meaning unknown)
 void Func5C664C(u32 from, u32 to); // 0x005C664C
-// the rental items (IsRentalItem) of the four players go: a held one, and tops for the tops below (Func27B1EC; names
+// the rental items (IsRentalItem) of the four players go: a held one, and tops for the tops below (SvPlayerOutfit::RestoreUnderTopWear; names
 // are ours)
 void PlayerRemoveRentalItems(); // 0x005C6688
 // the loader of Player/legs_tex/Common.bcres (g_PlayerLegsTexLoader; name is ours)

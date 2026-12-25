@@ -420,7 +420,7 @@ oml::framework::Result BsTelop::Initialize()
 oml::framework::Result BsTelop::Calc()
 {
     Call();
-    if (Mode::GetState() == &BsTelop::State_Wait) {
+    if (Mode::IsState(&BsTelop::State_Wait)) {
         return oml::framework::RESULT_SUCCESS;
     }
     // (the place while the 3D scene is rendered)

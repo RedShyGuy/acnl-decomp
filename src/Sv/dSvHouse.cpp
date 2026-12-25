@@ -19,6 +19,7 @@
 #include "Other/dCatalogList.h"
 #include "Other/dPlayerScoreRecord.h"
 #include "script/dScriptExtern.h"
+#include "Sv/dSvNpcMove.h"
 
 // 0x0072108C (name is ours)
 u8 SvPlayerHouse::GetRoomSize(u32 room) const
@@ -488,4 +489,54 @@ const SvFgName* SvRoom::GetFlooring() const
 const SvFgName* SvRoom::GetWallpaper() const
 {
     return &wallpaper;
+}
+
+// 0x00720FE0
+bool SvRoom::HasNextSong() const
+{
+    return nextSong.GetKind() == item::KIND_MUSIC;
+}
+
+// (returns the house unchanged)
+// 0x007172B0
+SvPlayerHouse* Func7172B0(SvPlayerHouse* house)
+{
+    return house;
+}
+
+// 0x007210A0
+u8 Func7210A0(const SvRoom* room)
+{
+    return room->flags.roomSize;
+}
+
+// 0x00726180
+u8 Func726180(const SvPlayerHouse* house)
+{
+    return house->exterior1.houseSize;
+}
+
+// 0x00725E34
+SvFgName SvPlayerHouse::GetDoorItem() const
+{
+    const u32 first = exterior2.houseDoorShape == 0 ? SvFgName::NAME_ARCHED_CIRCLE_DOOR : SvFgName::NAME_BASIC_DOOR;
+    return SvFgName(static_cast<SvFgName::ID>(first + exterior1.houseDoor));
+}
+
+// 0x00725E5C
+SvFgName SvPlayerHouse::GetMailboxItem() const
+{
+    return SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_RED_MAILBOX + exterior1.houseMailBox));
+}
+
+// 0x00725E6C
+SvFgName SvPlayerHouse::GetRoofItem() const
+{
+    return SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_RED_ROOF + exterior1.houseRoof));
+}
+
+// 0x00725E7C
+SvFgName SvPlayerHouse::GetWallItem() const
+{
+    return SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_BRICK_EXTERIOR + exterior1.houseBrick));
 }

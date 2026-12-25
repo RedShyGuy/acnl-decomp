@@ -358,7 +358,7 @@ void BuryTimeCapsule(s32 index, s32 x, s32 z)
     svqst::TimeCapsule* capsule = CapsuleAt(GetTimeCapsules(), letter->letterType & 7);
     capsule->unitX = x;
     capsule->unitZ = z;
-    Func2C0608(player->letters, index);
+    ClearMailboxLetter(player->letters, index);
 }
 
 // 0x005BC160 (name is ours)
@@ -995,7 +995,8 @@ u32 Func5BE604(u32 value)
 // 0x005BE63C (name is ours)
 u32 Func5BE63C(u32 villagerIndex)
 {
-    SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, villagerIndex));
+    SvGardenPlus* plus = GetGardenPlus();
+    SvNpc* npc = static_cast<SvNpc*>(event::Func300928(plus->data.npcData.villagers.npcs, villagerIndex));
     if (npc == NULL) {
         return 33;
     }
@@ -1074,7 +1075,8 @@ bool SvPlayerUnk8D84::Func5BE840(AcNpc* npc, u32 value)
     // (by day: 5:00 to 21:59)
     const u8 kind = static_cast<u32>(now->hour - 5) < 17 ? 2 : 4;
     Func6148BC(&mini1, &svNpc->npc);
-    SvNpc* other = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, value));
+    SvGardenPlus* plus = GetGardenPlus();
+    SvNpc* other = static_cast<SvNpc*>(event::Func300928(plus->data.npcData.villagers.npcs, value));
     if (other == NULL) {
         return false;
     }

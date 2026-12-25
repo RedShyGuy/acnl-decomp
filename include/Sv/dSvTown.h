@@ -329,6 +329,13 @@ struct SvTownDataUnk1C7A8 {
     }
 
     void Func32CE3C(); // 0x0032CE3C
+    // the designs of the fireworks show (copies in the collection area; names are ours): the entries with a player
+    // (below 4), the player and the design of an entry, an entry of another player than the own one, an entry is used
+    s32 GetDesignNum() const; // 0x00725C1C
+    s32 GetDesignPlayer(s32 index) const; // 0x00725C48
+    s32 GetDesign(s32 index) const; // 0x00725C54
+    bool HasOtherPlayerDesign() const; // 0x00725C60
+    bool IsDesignUsed(s32 index) const; // 0x00725CB4
 
     /* 0x0000 */ SvTime unk_0x0;
     // the designs of the fireworks show (BsFireworkMgr, Func725C1C..Func725CB4; names are ours): for ten entries the

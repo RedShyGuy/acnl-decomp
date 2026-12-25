@@ -44,10 +44,13 @@ void sead::UlcdDoubleCmdGameFrameworkCtrNw4c::swapBuffer_()
         return;
     }
     nngxBindCmdlist(mCmdLists[1 - mCmdListIndex]);
-    GLint isRunning;
-    nngxGetCmdlistParameteri(0x201, &isRunning);
-    if (isRunning != 0) {
-        nngxWaitCmdlistDone();
+    {
+        // (in a block of its own: the call at the end is a tail call)
+        GLint isRunning;
+        nngxGetCmdlistParameteri(0x201, &isRunning);
+        if (isRunning != 0) {
+            nngxWaitCmdlistDone();
+        }
     }
     nngxStopCmdlist();
     nngxClearCmdlist();

@@ -25,7 +25,7 @@ void BsMenuSantaBagView::Close()
 // 0x002DE3B0 (name is ours)
 void BsMenuSantaBagView::Step_In()
 {
-    if (!m_Button.IsBusy() && m_Window.GetState() != &SantaBagWindow::State_In) {
+    if (!m_Button.IsBusy() && !m_Window.IsState(&SantaBagWindow::State_In)) {
         m_Button.m_Flags &= ~ButtonActionControl::DISABLED;
         m_Step = STEP_MAIN;
         m_Window.ChangeInline(&SantaBagWindow::State_Neutral);
@@ -35,7 +35,7 @@ void BsMenuSantaBagView::Step_In()
 // 0x002DE528 (name is ours)
 void BsMenuSantaBagView::Step_Out()
 {
-    if (!m_Button.IsBusy() && m_Window.GetState() != &SantaBagWindow::State_Out) {
+    if (!m_Button.IsBusy() && !m_Window.IsState(&SantaBagWindow::State_Out)) {
         StopSelf();
         m_Step = STEP_DONE;
     }

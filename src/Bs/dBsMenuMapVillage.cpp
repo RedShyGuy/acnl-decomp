@@ -601,11 +601,11 @@ oml::framework::Result BsMenuMapVillage::Initialize()
 // 0x002B3B9C (name is ours)
 void BsMenuMapVillage::Close()
 {
-    if (state::Mode<BsMenuMapVillage>::GetState() != &BsMenuMapVillage::State_In) {
-        if (state::Mode<BsMenuMapVillage>::GetState() == &BsMenuMapVillage::State_Out) {
+    if (!state::Mode<BsMenuMapVillage>::IsState(&BsMenuMapVillage::State_In)) {
+        if (state::Mode<BsMenuMapVillage>::IsState(&BsMenuMapVillage::State_Out)) {
             return;
         }
-        if (state::Mode<BsMenuMapVillage>::GetState() == &BsMenuMapVillage::State_ListProc) {
+        if (state::Mode<BsMenuMapVillage>::IsState(&BsMenuMapVillage::State_ListProc)) {
             // the list goes out first
             m_IsCloseRequested = 1;
         }

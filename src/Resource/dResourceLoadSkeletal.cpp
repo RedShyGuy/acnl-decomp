@@ -9,8 +9,8 @@ ResourceLoadSkeletal::ResourceLoadSkeletal()
     m_pResourceLoader = &m_Loader;
 }
 
-// (both entries call the body with the VTT argument at 0x00321F30, which GCC writes as the base-object destructor;
-// check.py does not compare that variant)
+// (both entries call the body with the VTT argument)
+// 0x00321F30 (vtt body)
 // 0x00321F20 slot 0x00
 // 0x00321F0C (deleting dtor)
 ResourceLoadSkeletal::~ResourceLoadSkeletal()

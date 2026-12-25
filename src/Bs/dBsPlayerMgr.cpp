@@ -178,7 +178,7 @@ void BsPlayerMgr::GiveTourItems()
             }
             SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
             if (IsRentalItem(outfit->GetTopWear())) {
-                Func27B1EC(outfit);
+                outfit->RestoreUnderTopWear();
             }
             if (IsRentalItem(outfit->GetHeldItem())) {
                 outfit->heldItem = SvFgName::s_Empty;
@@ -188,12 +188,12 @@ void BsPlayerMgr::GiveTourItems()
                 SvFgName worn(*outfit->GetTopWear());
                 if (worn.GetKind() == item::KIND_TOPS_WET_SUIT) {
                     if (item.GetKind() != item::KIND_TOPS_WET_SUIT) {
-                        Func27B1EC(outfit);
+                        outfit->RestoreUnderTopWear();
                         Func2BFDE0(&player->inventory, &worn, 0, 1);
-                        Func27B1F4(outfit, &item);
+                        outfit->SetTopWear(item);
                     }
                 } else {
-                    Func27B1F4(outfit, &item);
+                    outfit->SetTopWear(item);
                 }
             } else if (part == item::CLOTHES_PART_TOOL) {
                 outfit->heldItem = item;

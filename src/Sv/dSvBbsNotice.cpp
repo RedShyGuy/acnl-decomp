@@ -160,73 +160,16 @@ void UnbindStrcBbsNotice(sead::Delegate1<StrcBbsNotice, script::Phrase*>* delega
     delegate->mMethod = g_StrcBbsNoticeNone;
 }
 
-// ---- the members of SmallBitArray that the notices use (ARM copies of each N) ----
-
-template <s32 N>
-SmallBitArray<N>* SmallBitArrayInit(SmallBitArray<N>* bits, bool isSet)
-{
-    std::memset(bits->bits, isSet ? 0xFF : 0, sizeof(bits->bits));
-    return bits;
-}
-
-template <s32 N>
-void SmallBitArraySetAll(SmallBitArray<N>* bits, bool isSet)
-{
-    std::memset(bits->bits, isSet ? 0xFF : 0, sizeof(bits->bits));
-}
-
-template <s32 N>
-void SmallBitArraySet(SmallBitArray<N>* bits, s32 index, bool isSet)
-{
-    u8* byte = &bits->bits[index / 8];
-    const u32 mask = 1u << (index & 7);
-    if (isSet) {
-        if (static_cast<u32>(index) < static_cast<u32>(N)) {
-            *byte |= mask;
-        }
-    } else {
-        if (static_cast<u32>(index) < static_cast<u32>(N)) {
-            *byte &= ~mask;
-        }
-    }
-}
-
-template <s32 N>
-bool SmallBitArrayGet(const SmallBitArray<N>* bits, s32 index)
-{
-    if (static_cast<u32>(index) >= static_cast<u32>(N)) {
-        return false;
-    }
-    return (bits->bits[index / 8] >> (index & 7)) & 1;
-}
-
-// 0x00814FB0 (name is ours)
-template SmallBitArray<23>* SmallBitArrayInit<23>(SmallBitArray<23>* bits, bool isSet);
-// 0x00814FF8 (name is ours)
-template SmallBitArray<28>* SmallBitArrayInit<28>(SmallBitArray<28>* bits, bool isSet);
-// 0x00814F08 (name is ours)
-template SmallBitArray<18>* SmallBitArrayInit<18>(SmallBitArray<18>* bits, bool isSet);
-// 0x00814F38 (name is ours)
-template void SmallBitArraySetAll<23>(SmallBitArray<23>* bits, bool isSet);
-// 0x00814FE0 (name is ours)
-template void SmallBitArraySetAll<28>(SmallBitArray<28>* bits, bool isSet);
-// 0x00814EE8 (name is ours)
-template void SmallBitArraySetAll<18>(SmallBitArray<18>* bits, bool isSet);
-// 0x00814F58 (name is ours)
-template void SmallBitArraySet<23>(SmallBitArray<23>* bits, s32 index, bool isSet);
-// 0x0082A630 (name is ours)
-template bool SmallBitArrayGet<23>(const SmallBitArray<23>* bits, s32 index);
-// 0x0082A658 (name is ours)
-template bool SmallBitArrayGet<28>(const SmallBitArray<28>* bits, s32 index);
-// 0x0082A608 (name is ours)
-template bool SmallBitArrayGet<18>(const SmallBitArray<18>* bits, s32 index);
-
-// (the same template copy as SmallBitArrayInit<N> for a five-byte array, N = 33..40; Func30E90C fills 33 bits into the
+// (the same template copy as the constructor SmallBitArray<N>(bool) for a five-byte array, N = 33..40; Func30E90C fills 33 bits into the
 // first five bytes of its Bits64, so it stays a function on bytes until Bits64 is merged with SmallBitArray<33>)
 // 0x0081501C (name is ours)
 u8* Func81501C(u8* bits, bool on)
 {
-    std::memset(bits, on ? 0xFF : 0, 5);
+    if (on) {
+        std::memset(bits, 0xFF, 5);
+    } else {
+        std::memset(bits, 0, 5);
+    }
     return bits;
 }
 
@@ -300,24 +243,22 @@ void PostEventNotices(s32 days, const nn::fnd::DateTimeParameters* today)
     event::AddDays(&end, 1);
 
     // the fixed days in [start, end)
-    SmallBitArray<23> dateBits;
-    SmallBitArrayInit(&dateBits, false);
-    SmallBitArraySetAll(&dateBits, false);
+    SmallBitArray<23> dateBits(false);
+    dateBits.SetAll(false);
     for (s32 i = 0; i < BBS_DATE_NOTICE_NUM; i++) {
         const BbsDateNotice& notice = g_BbsDateNotices[i];
         if (notice.region == REGION_INDEX_OTHER || notice.region == region) {
             const nn::fnd::DateTimeParameters date =
                 event::MakeDateTime(start.year, notice.month, notice.day, today->hour, 0, 0, 0);
             if (IsDateInRange(date, start, end)) {
-                SmallBitArraySet(&dateBits, i, true);
+                dateBits.Set(i, true);
             }
         }
     }
 
     // the events in [start, end) plus the days before them (the first six are always checked)
-    SmallBitArray<28> eventBits;
-    SmallBitArrayInit(&eventBits, false);
-    SmallBitArraySetAll(&eventBits, false);
+    SmallBitArray<28> eventBits(false);
+    eventBits.SetAll(false);
     const s32 span = time::Func2FD4D8(&end, &start, true);
     for (s32 i = 6; i < BBS_EVENT_NOTICE_NUM; i++) {
         const BbsEventNotice& notice = g_BbsEventNotices[i];
@@ -342,9 +283,8 @@ void PostEventNotices(s32 days, const nn::fnd::DateTimeParameters* today)
     // the days of the year: Sunday before the first Sunday of August (the fireworks), Halloween notice on the Monday
     // near October 24th, the Monday after November 19th (Harvest Festival), February 29th, the birthdays
     sead::CheckedArray<SvMonthDay, 18> monthDays;
-    SmallBitArray<18> dayBits;
-    SmallBitArrayInit(&dayBits, false);
-    SmallBitArraySetAll(&dayBits, false);
+    SmallBitArray<18> dayBits(false);
+    dayBits.SetAll(false);
     {
         nn::fnd::DateTimeParameters date = MakeDay(today->year, 8, 1);
         if (date.dayOfWeek != 0) {
@@ -435,7 +375,7 @@ void PostEventNotices(s32 days, const nn::fnd::DateTimeParameters* today)
         const s32 day = start.day;
         // the fixed days
         for (s32 i = 0; i < BBS_DATE_NOTICE_NUM; i++) {
-            if (!SmallBitArrayGet(&dateBits, i)) {
+            if (!dateBits.Get(i)) {
                 continue;
             }
             const BbsDateNotice& notice = g_BbsDateNotices[i];
@@ -446,7 +386,7 @@ void PostEventNotices(s32 days, const nn::fnd::DateTimeParameters* today)
         }
         // the days before the events
         for (s32 i = 0; i < BBS_EVENT_NOTICE_NUM; i++) {
-            if (!SmallBitArrayGet(&eventBits, i)) {
+            if (!eventBits.Get(i)) {
                 continue;
             }
             const BbsEventNotice& notice = g_BbsEventNotices[i];
@@ -516,7 +456,7 @@ void PostEventNotices(s32 days, const nn::fnd::DateTimeParameters* today)
         }
         // the days of the year
         for (s32 i = 0; i < 18; i++) {
-            if (!SmallBitArrayGet(&dayBits, i)) {
+            if (!dayBits.Get(i)) {
                 continue;
             }
             if (!Func768A44(&monthDays[i], start.month, start.day)) {

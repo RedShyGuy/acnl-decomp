@@ -127,9 +127,7 @@ public:
     s32 m_ItemZ;                        // 0x290
     s32 m_ItemIndex;                    // 0x294 FindShopItemIndex of the unit (AcNpcSpShop::vf_0x178: < 0 = no item)
     SvPlayerOutfit m_PlayerOutfit;      // 0x298 the outfit of the player at the start of a message
-    u8 _2B9;
     SvPlayerOutfit m_PlayerOutfitCopy;  // 0x2BA (the same copy)
-    u8 _2DB;
     bool m_Unknown2DC;                  // 0x2DC set: AcNpcSpShop::vf_0x54/vf_0x5C/vf_0x60 return NULL (the modules set it)
     bool m_IsWallpaperShown;            // 0x2DD ShowItem put the wallpaper on the wall
     bool m_IsCarpetShown;               // 0x2DE ShowItem put the carpet on the floor

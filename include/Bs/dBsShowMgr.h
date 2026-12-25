@@ -71,10 +71,8 @@ public:
         u16 _unk12;
     };
 
-    // the parameters of the showing (Insect/InsectFishShowParam.bin)
-    class ShowParamAccess;
-    // the parameters of the insects of the field (Insect/InsectFieldParameter.bin; their parts in the globals g_pInsectParam*)
-    class InsectFdParamAccess;
+    // (the holders of the parameter files ShowParamAccess and InsectFdParamAccess are in the unnamed namespace of
+    // dBsShowMgr.cpp)
 
     // the fish and insects of the show parameters (while an insect is in the hand: its own table)
     static const u32 SHOW_PARAM_NUM = 107;
@@ -134,8 +132,6 @@ public:
     void OnInsectPacket(u8 sender, const InsectPacket* packet); // 0x006DAC44
 
     static BsShowMgr* s_pInstance;
-    static ShowParamAccess* s_pShowParam;
-    static InsectFdParamAccess* s_pInsectFdParam;
 
     ssys::ma::HeapAllocator m_Allocator;              // 0x014 "BsShowMgr"
     AcObjectShow* m_Shows[netgame::PLAYER_NO_MAX];       // 0x01C one per player

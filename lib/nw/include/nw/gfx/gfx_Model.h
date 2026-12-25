@@ -99,15 +99,7 @@ public:
     };
 
     // (inline) the copies of the meshes, else the meshes of the resource (the copy is for the game)
-    ut::internal::ResArray<res::ResMesh, ut::internal::ResArrayClassTraits> GetResMeshes() const // 0x004AAEAC (name is ours)
-    {
-        if (m_ResMeshes.m_pBegin != m_ResMeshes.m_pEnd) {
-            return m_ResMeshes;
-        }
-        const res::ResModelData* pResource = GetResModel().ptr();
-        return ut::internal::ResArray<res::ResMesh, ut::internal::ResArrayClassTraits>(pResource->meshes.array.To<ut::Offset>(),
-                                                                                       pResource->meshes.count);
-    }
+    ut::internal::ResArray<res::ResMesh, ut::internal::ResArrayClassTraits> GetResMeshes() const; // 0x004AAEAC (name is ours)
 
     res::ResModel GetResModel() const { return res::ResModel(GetResSceneObject().ptr()); }
     u32 GetBufferOption() const { return m_BufferOption; }

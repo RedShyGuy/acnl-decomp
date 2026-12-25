@@ -50,4 +50,7 @@ void netgame::MachineBitTable::Reset()
     m_Bit = 0;
     m_Count = 0;
 }
+
+// 0x00625768 | libgarden
+netgame::MachineBitTable::MachineBitTable() : m_Bit(0), m_Count(0) {}
 } // namespace netgame

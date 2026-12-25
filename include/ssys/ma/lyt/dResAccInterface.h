@@ -18,10 +18,7 @@ public:
 
     nw::lyt::ResourceAccessor* GetResourceAccessor() const { return m_pResourceAccessor; }
     // (name is ours)
-    void* GetResource(u32 type, const char* name) const // 0x00568A08
-    {
-        return m_pResourceAccessor->GetResource(type, name, NULL);
-    }
+    void* GetResource(u32 type, const char* name) const; // 0x00568A08
 
     nw::lyt::ResourceAccessor* m_pResourceAccessor; // 0x4
     const void* m_pData;                            // 0x8 the archive

@@ -30,7 +30,7 @@ struct FieldRect {
         Vector2i m_Position;      // 0x8
     };
 
-    FieldRect() : min(0, 0), max(0, 0) {} // 0x0052F8F4
+    FieldRect(); // 0x0052F8F4
     FieldRect(const Vector2i& min_, const Vector2i& max_) // 0x0052F8AC
         : min(min_.x, min_.y), max(max_.x, max_.y)
     {

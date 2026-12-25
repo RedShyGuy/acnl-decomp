@@ -157,10 +157,10 @@ bool WaitIcon::Initialize()
 // 0x006C9980 (name is ours)
 void WaitIcon::Show()
 {
-    if (GetState() == &WaitIcon::State_Idle) {
+    if (IsState(&WaitIcon::State_Idle)) {
         m_Frame = 0.0f;
         Change(&WaitIcon::State_In);
-    } else if (GetState() == &WaitIcon::State_Out) {
+    } else if (IsState(&WaitIcon::State_Out)) {
         // (the original subtracts the frame of In, not of Out)
         m_Frame = m_OutAnim.GetFrameCount() - 1.0f - m_InAnim.GetFrame();
         m_Frame = m_Frame > 0.0f ? m_Frame : 0.0f;
@@ -190,10 +190,10 @@ void WaitIcon::Calc()
 // 0x006C9BA0 (name is ours)
 void WaitIcon::Hide()
 {
-    if (GetState() == &WaitIcon::State_Wait) {
+    if (IsState(&WaitIcon::State_Wait)) {
         m_Frame = 0.0f;
         Change(&WaitIcon::State_Out);
-    } else if (GetState() == &WaitIcon::State_In) {
+    } else if (IsState(&WaitIcon::State_In)) {
         m_Frame = m_InAnim.GetFrameCount() - 1.0f - m_OutAnim.GetFrame();
         m_Frame = m_Frame > 0.0f ? m_Frame : 0.0f;
         Change(&WaitIcon::State_Out);

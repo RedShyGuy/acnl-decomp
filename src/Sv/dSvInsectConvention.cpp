@@ -550,7 +550,8 @@ void SvInsectConvention::AdvanceTime(bool a, bool b, bool c)
             if (index == -2) {
                 index = -1;
             }
-            SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, index));
+            SvGardenPlus* plus = GetGardenPlus();
+            SvNpc* npc = static_cast<SvNpc*>(event::Func300928(plus->data.npcData.villagers.npcs, index));
             if (npc != NULL) {
                 VillagerCatchAtTime(&npc->npc, &step, c);
             }
@@ -623,7 +624,8 @@ void SvInsectConvention::Start()
             return;
         }
         villagers.Remove(index);
-        SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, index));
+        SvGardenPlus* plus = GetGardenPlus();
+        SvNpc* npc = static_cast<SvNpc*>(event::Func300928(plus->data.npcData.villagers.npcs, index));
         if (npc != NULL && !VillagerCatch(&npc->npc)) {
             villagers.Add(index);
         }

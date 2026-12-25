@@ -1684,3 +1684,15 @@ const hha::FengShuiCounts* GetFengShuiAverage()
 {
     return &hha::g_FengShuiAverage;
 }
+
+// 0x007709D0
+u32 hha::ItemSet::GetNum() const
+{
+    u32 num = 0;
+    for (u32 i = 0; i < ITEM_NUM; i++) {
+        if (Has(i)) {
+            num++;
+        }
+    }
+    return num;
+}

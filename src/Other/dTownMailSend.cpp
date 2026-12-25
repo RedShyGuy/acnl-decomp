@@ -136,7 +136,7 @@ inline void FinishSentLetter(u32 i)
             AddBadgeValue(SV_BADGE_VALUE_LETTERS, 1);
         }
     }
-    Func2C0608(SvGetCurrentPlayer()->letters, i);
+    ClearMailboxLetter(SvGetCurrentPlayer()->letters, i);
     g_TownMailSendState.letterMask &= ~(1 << i);
 }
 
@@ -230,7 +230,7 @@ void PostLetterToFutureSelf()
     mailbox->SetFutureDate(g_FutureLetterDate);
     if (mailbox->futureLetter.letterForFutureSelf.Func759120()) {
         mailbox->SetFutureLetter(GetMailboxLetter(letters, g_TownMailSendState.chosenLetter));
-        Func2C0608(letters, g_TownMailSendState.chosenLetter);
+        ClearMailboxLetter(letters, g_TownMailSendState.chosenLetter);
     } else {
         // the two letters change places
         SvMail letter;

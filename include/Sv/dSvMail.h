@@ -33,6 +33,8 @@ bool Func7596D0(const SvMail* mail, u32 a); // 0x007596D0
 // shared area) / the letter of the index becomes a copy of mail (game code, not decompiled yet)
 SvMail* GetMailboxLetter(SvMail* letters, u32 index); // 0x002C05F8
 void SetMailboxLetter(SvMail* letters, u32 index, const SvMail* mail); // 0x002C0550
+// (name is ours) the letter of the index becomes empty (no test of the index)
+void ClearMailboxLetter(SvMail* letters, u32 index);
 
 #pragma pack(push, 1)
 struct SvMailPerson {

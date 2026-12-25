@@ -118,14 +118,14 @@ oml::framework::Result BsMenuRoomMgr::Finalize()
 void BsMenuRoomMgr::Close()
 {
     if (m_pLightSwitch != NULL) {
-        if (m_pLightSwitch->state::Mode<BsMenuRoomLightSwitch>::GetState() != &BsMenuRoomLightSwitch::State_Out) {
+        if (!m_pLightSwitch->state::Mode<BsMenuRoomLightSwitch>::IsState(&BsMenuRoomLightSwitch::State_Out)) {
             m_pLightSwitch->ChangeInline(&BsMenuRoomLightSwitch::State_Out);
         }
     } else if (m_pModelHomeBoard != NULL) {
         m_pModelHomeBoard->Close();
     } else if (m_pCamper == NULL) {
         m_IsDone = 1;
-    } else if (m_pCamper->state::Mode<BsMenuCamper>::GetState() != &BsMenuCamper::State_Out) {
+    } else if (!m_pCamper->state::Mode<BsMenuCamper>::IsState(&BsMenuCamper::State_Out)) {
         m_pCamper->m_IsCloseRequested = 1;
         m_pCamper->ChangeInline(&BsMenuCamper::State_Out);
     }

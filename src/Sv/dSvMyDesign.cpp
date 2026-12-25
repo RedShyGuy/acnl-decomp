@@ -898,3 +898,16 @@ void Func27A698(SvDesignStand* stands, s32 days)
         }
     }
 }
+
+// 0x0070C32C
+u8 SvMyDesign::GetColor(u32 index) const
+{
+    return palette[index];
+}
+
+// (the original calls it from the destructors of the classes with a design)
+// 0x0013AB74
+SvMyDesign::~SvMyDesign()
+{
+    // empty (in the original too)
+}

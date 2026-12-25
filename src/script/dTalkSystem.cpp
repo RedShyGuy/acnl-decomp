@@ -1137,4 +1137,28 @@ bool TalkLabel::IsEnd() const
     }
     return true;
 }
+
+// 0x0075DF98
+s32 TalkSystem::GetMessageNumber() const
+{
+    return m_pMessage->m_Number;
+}
+
+// 0x0075DEA0
+bool TalkSystem::IsChoiceEnded() const
+{
+    return m_IsChoice == 0;
+}
+
+// 0x0075BD2C
+bool TalkSystem::IsJumpEnd() const
+{
+    return m_pJump->IsEnd();
+}
+
+// 0x0075DD78
+bool TalkSystem::IsIdle() const
+{
+    return m_State == STATE_IDLE;
+}
 } // namespace script

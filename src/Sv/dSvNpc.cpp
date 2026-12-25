@@ -2804,3 +2804,10 @@ s32 SvNpc::Func319CC8(s32 index)
 }
 
 #pragma arm
+
+// (not in the file of AddPermitPoints, which ARMCC would inline)
+// 0x0031254C (name is ours)
+bool AddPermitPoint(SvPlayer* player)
+{
+    return AddPermitPoints(player, 1, false);
+}

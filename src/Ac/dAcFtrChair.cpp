@@ -137,7 +137,8 @@ void AcFtrChair::UpdateSitDown()
             return;
         }
         FtrUnitList units;
-        math::Angle16 angle = {0};
+        math::Angle16 angle;
+        angle.value = 0;
         GetUnits(&units, NULL, &angle, NULL);
         for (u32 i = 0; i < units.num; i++) {
             const s32 unitX = units.GetUnit(i)->x;

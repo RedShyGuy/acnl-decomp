@@ -416,7 +416,7 @@ bool BsSnowBallMgr::CreateSnowBalls()
     const nn::fnd::DateTimeParameters* date = time::GetCurrentDate();
     for (s32 i = 0; i < SNOWMAN_NUM; i++) {
         SvSnowman* snowman = GetSnowman(GetGardenPlus()->data.townData, i);
-        if (((snowman->topSnowBallSize & SNOWMAN_FLAG_BUILT) && !Func303844(&snowman->dayOfDeath, date)) ||
+        if (((snowman->topSnowBallSize & SNOWMAN_FLAG_BUILT) && snowman->dayOfDeath.Func303844(date) == 0) ||
             (snowman->topSnowBallSize & SNOWMAN_FLAG_UNKNOWN_3)) {
             s_Places[0].isValid = false;
             s_Places[1].isValid = false;

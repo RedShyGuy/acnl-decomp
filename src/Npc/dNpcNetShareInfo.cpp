@@ -77,8 +77,7 @@ NpcNetShareInfo::NpcNetShareInfo()
     unk_0x3A = 0;
     unk_0x3B = 0;
     unk_0x68 = 0;
-    villagersInTown[0] = 0;
-    villagersInTown[1] = 0;
+    villagersInTown.SetAll(false);
     aprilFoolsVillager = -1;
     unk_0x9B = -1;
     unk_0x9C = 0;
@@ -119,8 +118,7 @@ void NpcNetShareInfo::Reset()
             villagerUnk79[i] = 0;
         }
     }
-    villagersInTown[0] = 0;
-    villagersInTown[1] = 0;
+    villagersInTown.SetAll(false);
     unk_0x9B = -1;
     unk_0x9C = 0;
     unk_0x9E = 0;

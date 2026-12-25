@@ -66,13 +66,13 @@ void SelectWindow::State_Open()
 // 0x007131DC (name is ours)
 bool SelectWindow::IsClosed()
 {
-    return GetState() == &SelectWindow::State_Select;
+    return IsState(&SelectWindow::State_Select);
 }
 
 // 0x0071322C (name is ours)
 bool SelectWindow::IsBusy()
 {
-    return GetState() == &SelectWindow::State_Close || GetState() == &SelectWindow::State_Open;
+    return IsState(&SelectWindow::State_Close) || IsState(&SelectWindow::State_Open);
 }
 
 // 0x00818154 (name is ours)

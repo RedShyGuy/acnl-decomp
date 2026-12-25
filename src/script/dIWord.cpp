@@ -36,4 +36,17 @@ bool IWord::IsEmpty() const
     }
     return isEmpty;
 }
+
+// 0x0075C7B4
+u32 IWord::GetLength() const
+{
+    u32 size = GetSize();
+    const char16* text = GetWord();
+    s32 count = (text + size - 1) - text + 1;
+    u32 length = 0;
+    for (s32 i = 1; i < count && *text != 0; i++, text++) {
+        length++;
+    }
+    return length;
+}
 } // namespace script

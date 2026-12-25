@@ -273,6 +273,12 @@ bool SvGardenPlus::IsVersionValid()
     return data.header.IsSaveVerifier2Valid() && data.header.IsSaveVerifier1Valid();
 }
 
+// 0x00758C0C (name is ours)
+u32 SvGetGardenDataSaveSize()
+{
+    return sizeof(SvGardenData) + offsetof(SvSharedData, unk_0x181E0);
+}
+
 // 0x00758C38 (name is ours)
 void SvGardenPlus::UpdateChecksums()
 {

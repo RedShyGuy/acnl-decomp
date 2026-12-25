@@ -470,12 +470,12 @@ LifeSupportWindow::~LifeSupportWindow()
 // 0x00776BC0 (thunk)
 bool LifeSupportWindow::IsInDone() const
 {
-    return GetState() != &LifeSupportWindow::State_In && GetState() != &LifeSupportWindow::State_StampDemo;
+    return !IsState(&LifeSupportWindow::State_In) && !IsState(&LifeSupportWindow::State_StampDemo);
 }
 
 // 0x0071FEE0 (copy in the area of the inline functions; the original calls it)
 // 0x00776C48 (thunk)
 bool LifeSupportWindow::IsOutDone() const
 {
-    return GetState() != &LifeSupportWindow::State_Out;
+    return !IsState(&LifeSupportWindow::State_Out);
 }

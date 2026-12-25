@@ -16,6 +16,7 @@ public:
 
     virtual ~FlowNodeEvent();
 
+    u16 GetId() const; // 0x00756988 (name is ours)
     bool HasNext() const { return m_pNode->next != NONE; } // 0x00756994 (name is ours)
     u16 GetNext() const { return m_pNode->next; } // 0x007569B0 (name is ours)
 };

@@ -763,4 +763,10 @@ const nn::fnd::DateTimeParameters* GetCurrentDate()
 {
     return &s_CurrentDate;
 }
+
+// 0x0012D470
+bool IsFrozen()
+{
+    return (s_State.flags & FLAG_FROZEN) != 0;
+}
 } // namespace time

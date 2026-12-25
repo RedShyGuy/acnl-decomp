@@ -437,7 +437,7 @@ void AtmWindow::SetupTexts()
 // 0x006CEDE8 (name is ours)
 void AtmWindow::StartIn()
 {
-    if (GetState() == &AtmWindow::State_Wait) {
+    if (IsState(&AtmWindow::State_Wait)) {
         Change(&AtmWindow::State_In);
     }
 }
@@ -445,7 +445,7 @@ void AtmWindow::StartIn()
 // 0x006CEE3C (name is ours)
 void AtmWindow::StartOut()
 {
-    if (GetState() == &AtmWindow::State_Wait) {
+    if (IsState(&AtmWindow::State_Wait)) {
         Change(&AtmWindow::State_Out);
     }
 }

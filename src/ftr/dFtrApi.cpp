@@ -485,7 +485,8 @@ bool Touch::CanPlaceTurned()
 // 0x004E1D7C (name is ours)
 bool Touch::CanPlace()
 {
-    math::Angle16 angle = {0};
+    math::Angle16 angle;
+    angle.value = 0;
     return CanPlaceAt(&angle);
 }
 

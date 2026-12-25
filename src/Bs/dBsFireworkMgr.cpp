@@ -157,7 +157,7 @@ void BsFireworkMgr::ChooseShots()
     random.init(((((day.year << 9) + (day.month << 5) + day.day) << 8) + (day.hour << 16) + (day.minute << 8)) + townId);
     SvTownDataUnk1C7A8* designs = &GetGardenPlus()->data.townData.unk_0x1C7A8;
     if (Func309C6C(event::EVENT_ID_FIREWORKS_SHOW, time::GetCurrentDate())) {
-        const bool hasDesigns = Func725C1C(designs) > 0;
+        const bool hasDesigns = designs->GetDesignNum() > 0;
         s32 wait = 0;
         u8 lastParam = 0;
         s32 i = 0;
@@ -175,11 +175,11 @@ void BsFireworkMgr::ChooseShots()
                     m_ShotKinds[0] = SHOT_DESIGN_SHOW;
                     lastParam = 4;
                     m_ShotParams[0] = 4;
-                    wait = Func725C1C(designs) * DESIGN_SHOW_SLOTS;
+                    wait = designs->GetDesignNum() * DESIGN_SHOW_SLOTS;
                     i = 1;
                     continue;
                 }
-            } else if (static_cast<u32>(i - DESIGN_SLOT_FIRST) < DESIGN_SLOT_NUM && Func725C1C(designs) != 0 &&
+            } else if (static_cast<u32>(i - DESIGN_SLOT_FIRST) < DESIGN_SLOT_NUM && designs->GetDesignNum() != 0 &&
                        random.getU32(1000) < static_cast<u32>(s_Param.designPerMille)) {
                 m_ShotKinds[i] = SHOT_DESIGN;
                 lastParam = 4;
@@ -329,7 +329,7 @@ inline void FlashLight(s32 kind, u32 particleId)
 void BsFireworkMgr::FireDesign(s32 index)
 {
     SvTownDataUnk1C7A8* designs = &GetGardenPlus()->data.townData.unk_0x1C7A8;
-    if (!Func725CB4(designs, index)) {
+    if (!designs->IsDesignUsed(index)) {
         return;
     }
     const s32 slot = FindFree(m_Timers, m_Effects);
@@ -339,17 +339,17 @@ void BsFireworkMgr::FireDesign(s32 index)
     m_Positions[slot] = s_Positions[3];
     m_Timers[slot] = FIREWORK_FRAMES;
     StartEffect(&m_Effects[slot], PARTICLE_CG_ENV_FIREWORKS_MD, &m_Positions[slot]);
-    const u32 player = Func725C48(&GetGardenPlus()->data.townData.unk_0x1C7A8, index);
-    const u32 design = Func725C54(&GetGardenPlus()->data.townData.unk_0x1C7A8, index);
+    const u32 player = GetGardenPlus()->data.townData.unk_0x1C7A8.GetDesignPlayer(index);
+    const u32 design = GetGardenPlus()->data.townData.unk_0x1C7A8.GetDesign(index);
     SvPlayer* svPlayer = GetGardenPlus()->data.players.Get(player & 0xFF);
     if (svPlayer != NULL && svPlayer->playerInfo.IsValid()) {
         const SvMyDesign* myDesign = svPlayer->designs.GetDesign(design);
         env::StartFlash(SvFgName::Func6BBA4C(myDesign->mainColors & 0xF) & 0xFF, FLASH_FRAMES, 40, 90);
     }
     if (PlayerIsOwnSaveValid() && !GetGardenData()->townData.townFlags.unk_0xE_1) {
-        for (s32 i = 0; i < Func725C1C(&GetGardenPlus()->data.townData.unk_0x1C7A8); i++) {
-            if (Func725CB4(&GetGardenPlus()->data.townData.unk_0x1C7A8, i)) {
-                GetCensus()->AddFireworkDesignsGivenToIsabelleForSlot(Func725C48(&GetGardenPlus()->data.townData.unk_0x1C7A8, i), 1);
+        for (s32 i = 0; i < GetGardenPlus()->data.townData.unk_0x1C7A8.GetDesignNum(); i++) {
+            if (GetGardenPlus()->data.townData.unk_0x1C7A8.IsDesignUsed(i)) {
+                GetCensus()->AddFireworkDesignsGivenToIsabelleForSlot(GetGardenPlus()->data.townData.unk_0x1C7A8.GetDesignPlayer(i), 1);
             }
         }
         GetGardenData()->townData.townFlags.unk_0xE_1 = true;
@@ -607,7 +607,7 @@ oml::framework::Result BsFireworkMgr::Calc()
                 // a random design (random numbers of the slot and the time)
                 const nn::fnd::DateTimeParameters* date = time::GetCurrentDate();
                 math::Random random((slot + 256) * (slot + 4096) + date->hour + (date->year * 1000 + date->minute * 3125 * 64));
-                const s32 count = Func725C1C(&GetGardenPlus()->data.townData.unk_0x1C7A8);
+                const s32 count = GetGardenPlus()->data.townData.unk_0x1C7A8.GetDesignNum();
                 FireDesign(static_cast<s32>(random.GetF32() * static_cast<f32>(count)));
                 break;
             }
@@ -727,13 +727,13 @@ oml::framework::Result BsFireworkMgr::Calc()
             m_DesignIndex = 0;
         }
     } else if (m_IsDesignShow) {
-        if (Func725CB4(&GetGardenPlus()->data.townData.unk_0x1C7A8, m_DesignIndex)) {
+        if (GetGardenPlus()->data.townData.unk_0x1C7A8.IsDesignUsed(m_DesignIndex)) {
             FireDesign(m_DesignIndex);
         }
         m_DesignTimer = DESIGN_FRAMES;
         m_DesignIndex++;
         if (m_DesignIndex >= DESIGN_SHOW_MAX ||
-            m_DesignIndex >= Func725C1C(&GetGardenPlus()->data.townData.unk_0x1C7A8)) {
+            m_DesignIndex >= GetGardenPlus()->data.townData.unk_0x1C7A8.GetDesignNum()) {
             m_IsDesignShow = false;
             m_DesignIndex = 0;
         }

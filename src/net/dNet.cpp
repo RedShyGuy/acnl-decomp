@@ -392,4 +392,40 @@ u8 net::Net::GetErrorLevel() const
     }
     return m_pFramework->GetErrorLevel();
 }
+
+// 0x00747C6C
+bool net::Net::IsHost() const
+{
+    if (m_pFramework == NULL) {
+        return false;
+    }
+    return m_pFramework->IsHost();
+}
+
+// 0x00126DA4
+bool net::Net::IsLocal() const
+{
+    if (m_pFramework == NULL) {
+        return false;
+    }
+    return m_pFramework->IsLocal();
+}
+
+// 0x00747BC8
+bool net::Net::IsInitialized(bool ignoresBlock) const
+{
+    if (m_pFramework == NULL) {
+        return false;
+    }
+    return m_pFramework->IsInitialized(ignoresBlock);
+}
+
+// 0x00747B2C
+const nn::pia::StationId& net::Net::GetLocalStationId() const
+{
+    if (m_pFramework == NULL) {
+        return s_InvalidStationId;
+    }
+    return m_pFramework->GetLocalStationId();
+}
 } // namespace net

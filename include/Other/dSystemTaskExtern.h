@@ -16,6 +16,10 @@ bool IsAppletCloseRequested(); // 0x005CF6A4
 bool Func5CF6D8(); // 0x005CF6D8
 // byte 3 of the applet state (0x005CF6C4 sets it; meaning unknown)
 bool Func5CF6F8(); // 0x005CF6F8
+// byte 0 of the applet state (meaning unknown; UlcdFramework::swapBuffer_ draws its own command list then)
+bool Func5CF874(); // 0x005CF874
+// (called by UlcdFramework::swapBuffer_ between two frames; purpose not checked)
+void Func5CF954(); // 0x005CF954
 // (on g_UnknownAC2930 with a reason 0..2; the first call records the system tick and counts under a lock)
 void Func11F1F4(UnknownAC2930* object, u32 reason); // 0x0011F1F4
 

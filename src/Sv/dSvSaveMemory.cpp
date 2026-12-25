@@ -191,7 +191,7 @@ void Func5CB2EC()
     if (time::SvTimeIsValid(&g_SvSaveMemory.pData->data.townData.unk_0x1E43C)) {
         time::SetCurrentDate(time::SvTimeToParameters(&GetGardenDataInline()->townData.unk_0x1E43C));
     }
-    VisitorLocalInfo::s_pInstance->Func2C2B34();
+    VisitorLocalInfo::s_pInstance->SetupByte42();
     AttachStageHeap();
     Func6A6EE0();
     BgJmpData::GetInstance()->UnloadIndoor();
@@ -220,8 +220,8 @@ void Func5CB49C()
 void SvRestoreAfterNetVisit(SvGardenPlus* data)
 {
     (void)data;
-    VisitorLocalInfo::s_pInstance->Func2C2B04();
-    VisitorLocalInfo::s_pInstance->Func2C2CDC();
+    VisitorLocalInfo::s_pInstance->ResetTownFlags();
+    VisitorLocalInfo::s_pInstance->ResetFlags();
     BsTimeBelWindow::StopLocal();
     AttachStageHeap();
     Func6A6EE0();
@@ -260,8 +260,8 @@ void Func5CB690()
     RebuildStrcUnitMaps();
     SoundMgr::SUpdateTownMelody();
     Func2FC0DC(Func2FC0D0());
-    VisitorLocalInfo::s_pInstance->Func2C2B10();
-    VisitorLocalInfo::s_pInstance->Func2C2ADC();
+    VisitorLocalInfo::s_pInstance->SetupFlags();
+    VisitorLocalInfo::s_pInstance->SetupTownHash();
     netgame::packet::ResetFishOwnership();
 }
 
@@ -274,7 +274,7 @@ void Func5CB7A4()
 // 0x005CB7CC (name is ours)
 void Func5CB7CC()
 {
-    VisitorLocalInfo::s_pInstance->Func2C2AA8();
+    VisitorLocalInfo::s_pInstance->SetupTownFlags();
 }
 
 namespace {

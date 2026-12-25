@@ -1521,7 +1521,7 @@ bool SvTownShopsUnk13428::IsRemakeUnlocked() const
         return false;
     }
     const SvPlayerFlags& flags = player->playerFlags;
-    if (!flags.finishedFirstDay || !flags.unk_0xB_0 || !flags.cyrusIntroduced || flags.unk_0x17_7 < 7) {
+    if (!flags.finishedFirstDay || !flags.unk_0xB_0 || !flags.cyrusIntroduced || flags.GetUnk_0x17_7() < 7) {
         return false;
     }
     if (player->bellsFromReeseAmount.Get() < 100000) {
@@ -1553,7 +1553,7 @@ bool SvTownShopsUnk13428::CanUnlockRemake() const
         return false;
     }
     const SvPlayerFlags& flags = player->playerFlags;
-    if (!flags.finishedFirstDay || !flags.unk_0xB_0 || flags.cyrusIntroduced || flags.unk_0x17_7 < 7) {
+    if (!flags.finishedFirstDay || !flags.unk_0xB_0 || flags.cyrusIntroduced || flags.GetUnk_0x17_7() < 7) {
         return false;
     }
     if (player->bellsFromReeseAmount.Get() < 100000) {

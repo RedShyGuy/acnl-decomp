@@ -70,7 +70,7 @@ public:
         return m_Nodes[slot - m_FirstSlot].m_pMail;
     }
     bool IsLetterSlot(u32 slot) const; // 0x00724C3C
-    s32 GetLetterIndex(u32 slot) const { return slot - m_FirstSlot; } // 0x00724C58
+    s32 GetLetterIndex(u32 slot) const; // 0x00724C58
     void UpdateLetterIcon(u32 slot); // 0x002E3B18
     void SetLetterDisabled(u32 slot, bool disabled) // 0x002E3B7C
     {

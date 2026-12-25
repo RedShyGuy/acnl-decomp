@@ -199,7 +199,7 @@ bool Fade::Setup(bool isBottomScreen)
 // 0x0052AE10 (name is ours)
 void Fade::StartIn(u32 kind, u32 isLow)
 {
-    if (GetState() != &Fade::State_Wait) {
+    if (!IsState(&Fade::State_Wait)) {
         return;
     }
     m_Layout.BindAnimation(&m_KindAnim, m_Layout.FindGroup("A00_Fade"), false);
@@ -216,13 +216,13 @@ void Fade::StartIn(u32 kind, u32 isLow)
 // 0x0052AF1C (name is ours)
 bool Fade::IsFading() const
 {
-    return GetState() == &Fade::State_Out || GetState() == &Fade::State_In;
+    return IsState(&Fade::State_Out) || IsState(&Fade::State_In);
 }
 
 // 0x0052AFB8 (name is ours)
 void Fade::StartOut(u32 kind, u32 isLow)
 {
-    if (GetState() != &Fade::State_Wait) {
+    if (!IsState(&Fade::State_Wait)) {
         return;
     }
     m_Layout.BindAnimation(&m_KindAnim, m_Layout.FindGroup("A00_Fade"), false);

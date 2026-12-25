@@ -43,7 +43,6 @@
 
 // (game code that is not decompiled yet; names after the addresses)
 bool Func6CC2AC(); // 0x006CC2AC
-bool Func6CCABC(u8 structure); // 0x006CCABC
 
 namespace {
 // the command cache size of the map layout
@@ -231,7 +230,8 @@ const script::IWord* BsMenuMapBase::GetMapNameText(u32 index)
 const script::IWord* BsMenuMapBase::GetHouseOwnerText(s32 index)
 {
     if (m_HouseIcons[index].m_IsVillager) {
-        const void* npc = event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, index - 4);
+        SvGardenPlus* plus = GetGardenPlus();
+        const void* npc = event::Func300928(plus->data.npcData.villagers.npcs, index - 4);
         script::WordFix<9> name;
         Func56E310(&name, npc);
         static_cast<script::IWord&>(m_Text).Copy(name);

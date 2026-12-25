@@ -317,7 +317,8 @@ inline bool ObjTalkRecept::SetVillagerIdWordInline(u16 villagerId, u32 index)
 // 0x0023BC24 (name is ours)
 bool ObjTalkRecept::SetTownVillagerWord(s32 villager, u32 index)
 {
-    const SvNpc* npc = static_cast<const SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, villager));
+    SvGardenPlus* plus = GetGardenPlus();
+    const SvNpc* npc = static_cast<const SvNpc*>(event::Func300928(plus->data.npcData.villagers.npcs, villager));
     if (npc == NULL || !npc->npc.Func302050()) {
         return false;
     }

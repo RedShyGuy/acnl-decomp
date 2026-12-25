@@ -743,7 +743,7 @@ bool BsTimeBelWindow::ShowMoney(u8 kind)
 // 0x002912E4 (name is ours)
 void BsTimeBelWindow::UpdateCounters()
 {
-    const bool isWait = s_State.isShown && state::Mode<BsTimeBelWindow>::GetState() == &BsTimeBelWindow::State_Wait;
+    const bool isWait = s_State.isShown && state::Mode<BsTimeBelWindow>::IsState(&BsTimeBelWindow::State_Wait);
     if (s_State.mode == MODE_TOUR) {
         s32 score = TourResult::s_pInstance->GetMyScore();
         if (score > m_Max) {
@@ -2051,7 +2051,7 @@ oml::framework::Result BsTimeBelWindow::Calc()
     m_TimerLayout.m_IsAnimationChanged = false;
     if (s_State.nextMode != MODE_NUM) {
         if (s_State.isShown) {
-            if (state::Mode<BsTimeBelWindow>::GetState() == &BsTimeBelWindow::State_Wait) {
+            if (state::Mode<BsTimeBelWindow>::IsState(&BsTimeBelWindow::State_Wait)) {
                 if (s_State.mode != MODE_NONE) {
                     Change(&BsTimeBelWindow::State_TimerOut);
                 } else {
@@ -2307,7 +2307,7 @@ void BsTimeBelWindow::MoneyProc::Trans_Out()
 // 0x00295570 (name is ours)
 void BsTimeBelWindow::MoneyProc::Update()
 {
-    const bool isWait = GetState() == &MoneyProc::State_Wait;
+    const bool isWait = IsState(&MoneyProc::State_Wait);
     for (u32 i = 0; i < 5; i++) {
         if (BsMenuMgr::IsMenuOpen(s_MenuKinds[i])) {
             if (m_IsShown && isWait) {
@@ -2346,7 +2346,7 @@ void BsTimeBelWindow::MoneyProc::Update()
         Change(&MoneyProc::State_Out);
     }
 update:
-    if (GetState() == &MoneyProc::State_Wait) {
+    if (IsState(&MoneyProc::State_Wait)) {
         SvPlayer* player = PlayerGetOwnSvPlayer();
         if (player != NULL) {
             m_Counter.m_Target = GetMoneyOfKind(player, m_Counter.m_Kind, m_Counter.m_Target);

@@ -39,10 +39,7 @@ public:
     // the design at a node index is replaced by design
     void SetDesign(s32 index, const SvMyDesign* design); // 0x002F91BC
     // (inline copies) the node index is one of the icons / a design is stored there / the design stored there
-    bool IsIconIndex(s32 index) const // 0x007244E4
-    {
-        return m_FirstIconIndex <= index && index < m_FirstIconIndex + ICON_NUM;
-    }
+    bool IsIconIndex(s32 index) const; // 0x007244E4
     bool HasDesign(s32 index); // 0x00724510
     SvMyDesign* GetDesign(s32 index); // 0x0072457C
     // (inline) the slot of a node index (-1: not an icon)

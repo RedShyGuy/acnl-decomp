@@ -141,6 +141,8 @@ template void state::Mode<BsMenuChest>::Change(Func func);
 template const char* state::Mode<BookIconBase>::GetName(Func func) const;
 // 0x0082AB30 slot 0x08
 template const char* state::Mode<BsHandCursor>::GetName(Func func) const;
+// 0x00817D20
+template void state::Mode<BsHandCursor>::Change(Func func);
 // 0x0082ABA8 slot 0x08
 template const char* state::Mode<BsMenuBbsMgr>::GetName(Func func) const;
 // 0x0082AC20 slot 0x08
@@ -403,6 +405,8 @@ template void state::Mode<BsSkb>::Change(Func func);
 template const char* state::Mode<BsSvMgr>::GetName(Func func) const;
 // 0x0082D0B0 slot 0x08
 template const char* state::Mode<BsTelop>::GetName(Func func) const;
+// 0x0081C104
+template void state::Mode<BsTelop>::Change(Func func);
 // 0x0082D128 slot 0x08
 template const char* state::Mode<Caution>::GetName(Func func) const;
 // 0x0082D1A0 slot 0x08

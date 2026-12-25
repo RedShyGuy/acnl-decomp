@@ -16,9 +16,8 @@ public:
     void Start(const nn::math::VEC3* world); // 0x001C0DCC
     void SetHumAlwaysMadeUp(bool isAlwaysMadeUp); // 0x001C0E04
     void Walk(f32 speed, u32 walkSound, u32 groundValue); // 0x001C0E0C
-    // (a flag of the sound object; forced off on the title screen; meaning unknown; the entry is a nop that falls into
-    // the function)
-    void Func20B2C4(bool on); // 0x0020B2C4
+    // SoundObjBase::SetIsIgnoreMaster of m_Obj (armlink made the body a nop that falls into it)
+    void SetIsIgnoreMaster(bool isIgnoreMaster); // 0x0020B2C4
     void SetFootstepVariable(s32 value); // 0x001C0E44
     // a sound that goes on while it is held in every frame / a sound that starts (SoundObj<2>, the results are dropped)
     void HoldSound(u32 soundId); // 0x001C0E54

@@ -59,4 +59,3 @@ void Func6FC05C(s32 x, s32 z, Field* field); // 0x006FC05C
 // comparisons of a time of the save data with the current date / a date (BsSnowBallMgr: the age of a snowman, 4 and more
 // melts it; the snowballs are not placed when a snowman fails the test with the current date)
 u32 Func75A338(const SvTime* time); // 0x0075A338
-bool Func303844(const SvTime* time, const nn::fnd::DateTimeParameters* date); // 0x00303844

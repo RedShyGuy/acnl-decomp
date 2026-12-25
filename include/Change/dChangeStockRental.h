@@ -44,10 +44,7 @@ public:
     // the item is put into the slot of a node index (false: it cannot be stored)
     bool SetItem(s32 index, const SvFgName* item); // 0x002CCFB0
     // (inline copies) the node index is one of the icons / the item of a node index
-    bool IsIconIndex(s32 index) const // 0x0071FA48
-    {
-        return m_FirstIconIndex <= index && index < m_FirstIconIndex + ICON_NUM;
-    }
+    bool IsIconIndex(s32 index) const; // 0x0071FA48
     // (inline copy) the item of a node index
     const SvFgName* GetItem(s32 index) const // 0x0071FA70
     {

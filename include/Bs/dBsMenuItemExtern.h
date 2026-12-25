@@ -28,6 +28,3 @@ u16 Func76A3EC(SvFgName item); // 0x0076A3EC
 s32 Func2C0284(SvPlayerInventory* inventory, u32 bells); // 0x002C0284
 // a bingo card is used
 void Func24C24C(SvPlayerSpecialMail* mail); // 0x0024C24C
-// the outfit of a mannequin is put on
-void Func27B318(SvPlayerOutfit* outfit, SvMannequin* mannequin, bool flag); // 0x0027B318
-// (a mannequin of a player by index: SvPlayerMannequins::Get, Sv/dSvPlayer.h)

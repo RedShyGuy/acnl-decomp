@@ -62,8 +62,8 @@ AcFishFieldBase::AcFishFieldBase() : m_IsNetStateWritten(false), m_pNetState(NUL
 {
 }
 
-// (both entries call the body with the VTT argument at 0x0027E2BC, which GCC writes as the base-object destructor;
-// check.py does not compare that variant)
+// (both entries call the body with the VTT argument)
+// 0x0027E2BC (vtt body)
 // 0x0027E2AC slot 0x00
 // 0x0027E298 slot 0x04 (deleting dtor)
 // 0x00775604 (thunk)

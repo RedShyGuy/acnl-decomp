@@ -205,12 +205,12 @@ CensusWindow::~CensusWindow()
 // 0x00776B10 (thunk)
 bool CensusWindow::IsInDone() const
 {
-    return GetState() != &CensusWindow::State_In;
+    return !IsState(&CensusWindow::State_In);
 }
 
 // 0x00712EC8 (copy in the area of the inline functions; the original calls it)
 // 0x00776B68 (thunk)
 bool CensusWindow::IsOutDone() const
 {
-    return GetState() != &CensusWindow::State_Out;
+    return !IsState(&CensusWindow::State_Out);
 }

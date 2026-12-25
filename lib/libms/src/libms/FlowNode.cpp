@@ -20,13 +20,6 @@ u32 libms::FlowNode::GetParam() const
     return m_pNode->param;
 }
 
-// 0x00756988 (name is ours)
-// 0x007569C8 (copy)
-u16 libms::FlowNode::GetId() const
-{
-    return m_pNode->value;
-}
-
 // 0x00756A84 (name is ours)
 void libms::FlowNode::GetParams(u16* low, u16* high) const
 {

@@ -318,3 +318,9 @@ void BsMenuBg::Enter_ChangeTop()
     }
     m_TopLayout.BindAnimation(&m_TopChangeAnim);
 }
+
+// 0x00766F70
+bool BsMenuBg::IsChangeDone() const
+{
+    return !::state::Mode<BsMenuBg>::IsState(&BsMenuBg::State_ChangeTop);
+}

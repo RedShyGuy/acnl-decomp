@@ -1317,12 +1317,12 @@ void Passport::ResetCommentControl()
 // 0x00776CA0 (thunk)
 bool Passport::IsInDone() const
 {
-    return GetState() != &Passport::State_In && GetState() != &Passport::State_CommentFadeIn;
+    return !IsState(&Passport::State_In) && !IsState(&Passport::State_CommentFadeIn);
 }
 
 // 0x00767D34 (copy in the area of the inline functions; the original calls it)
 // 0x00776D28 (thunk)
 bool Passport::IsOutDone() const
 {
-    return GetState() != &Passport::State_Out && GetState() != &Passport::State_CommentFadeOut;
+    return !IsState(&Passport::State_Out) && !IsState(&Passport::State_CommentFadeOut);
 }

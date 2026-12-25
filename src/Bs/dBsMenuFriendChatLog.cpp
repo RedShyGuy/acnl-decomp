@@ -186,7 +186,8 @@ void BsMenuFriendChatLog::Trans_In()
 // 0x002F1FB0 Out
 void BsMenuFriendChatLog::State_Out()
 {
-    if (!m_ListOutAnim.IsDone() || !m_BaseOutAnim.IsDone() || m_Button.m_Control.IsBusy()) {
+    // (the original tests the in animation of the list here, not the out animation of the base that it plays)
+    if (!m_ListOutAnim.IsDone() || !m_ListInAnim.IsDone() || m_Button.m_Control.IsBusy()) {
         m_ListOutAnim.IncreaseFrame();
         m_ListLayout.Animate();
         m_BaseOutAnim.IncreaseFrame();

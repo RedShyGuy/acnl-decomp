@@ -129,7 +129,7 @@ public:
     bool IsUnknownFlag80(s32 unitX, s32 unitZ) { return GetUnit(unitX, unitZ)->IsUnknownFlag80(); } // 0x0075E8B4
     // (defined in the .cpp: the original calls it everywhere)
     void SetAttribute(s32 unitX, s32 unitZ, FieldAttribute attribute); // 0x0060DB7C
-    void SetUnit(s32 unitX, s32 unitZ, const JmpUnit& unit) { *GetUnit(unitX, unitZ) = unit; } // 0x0060DD3C
+    void SetUnit(s32 unitX, s32 unitZ, const JmpUnit& unit); // 0x0060DD3C
     void CopyUnit(JmpUnit* out, s32 unitX, s32 unitZ) { *out = *GetUnit(unitX, unitZ); } // 0x007677C4
     // (inline copies in the shared code; names are ours) the triangle of a side of the unit (unitX, unitZ inside the
     // block) in world units: JmpUnit::GetTriangle* moved to the center of the unit (the movement test of bgcheck)

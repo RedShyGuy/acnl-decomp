@@ -26,8 +26,14 @@ u32 GetRandom(u32 max)
     return static_cast<s32>(math::g_Random.GetF32() * static_cast<s32>(max));
 }
 
-// 0x005666E4 (armlink removed a call at the start; the body is that of GetRandomF01 0x005666E8)
+// 0x005666E4 (a tail call of GetRandomF01 directly behind it, which armlink made a nop)
 f32 Func5666E4()
+{
+    return GetRandomF01();
+}
+
+// 0x005666E8 (name is ours)
+f32 GetRandomF01()
 {
     return math::g_Random.GetF32();
 }

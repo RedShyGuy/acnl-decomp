@@ -925,7 +925,7 @@ NpcModelBase* AcNpc::vf_0xF4()
 // 0x00579EB8 slot 0xA4
 void AcNpc::vf_0xA4()
 {
-    m_Audio.Func20B2C4(false);
+    m_Audio.SetIsIgnoreMaster(false);
 }
 
 // 0x00579EC8 slot 0xD4
@@ -1097,7 +1097,7 @@ bool AcNpc::vf_0x134()
 // 0x0057A514 slot 0xA0
 void AcNpc::vf_0xA0()
 {
-    m_Audio.Func20B2C4(true);
+    m_Audio.SetIsIgnoreMaster(true);
 }
 
 // 0x0057A524 (name is ours)

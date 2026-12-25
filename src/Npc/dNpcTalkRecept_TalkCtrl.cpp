@@ -156,7 +156,7 @@ inline void NpcTalkRecept::Release()
     m_Flags.Set(FLAG_UNKNOWN_1, true);
     m_Flags.Set(FLAG_UNKNOWN_3, false);
     m_pNpc->vf_0x128();
-    m_pNpc->m_Audio.Func20B2C4(false);
+    m_pNpc->m_Audio.SetIsIgnoreMaster(false);
     m_pHook = NULL;
     m_pHookRecept = NULL;
 }

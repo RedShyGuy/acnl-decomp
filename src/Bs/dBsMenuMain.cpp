@@ -113,7 +113,7 @@ void BsMenuMain::UpdateFilter()
     if (stage::GetNext() != stage::NAME_NONE) {
         return;
     }
-    if (::state::Mode<BsMenuMain>::GetState() == &BsMenuMain::State_FilterOut || ::state::Mode<BsMenuMain>::GetState() == &BsMenuMain::State_FilterIn) {
+    if (::state::Mode<BsMenuMain>::IsState(&BsMenuMain::State_FilterOut) || ::state::Mode<BsMenuMain>::IsState(&BsMenuMain::State_FilterIn)) {
         return;
     }
     if (stage::IsKind(stage::KIND_MODEL_HOUSE, stage::GetCurrent())) {
@@ -205,7 +205,7 @@ void BsMenuMain::Trans_Save()
 // 0x001A0868 家具配置IN
 void BsMenuMain::State_FurnitureArrangeIn()
 {
-    if (BsMenuMgr::s_pInstance->m_pRoomMgr != NULL || !BsMenuMgr::IsIdle()) {
+    if (BsMenuMgr::s_pInstance->m_pRoomMgr != NULL || !BsMenuMgr::IsAllMenusClosed()) {
         return;
     }
     if (m_IsEditorNg) {
@@ -222,7 +222,7 @@ void BsMenuMain::State_FurnitureArrangeIn()
 // 0x001A0908 letter Open
 void BsMenuMain::State_LetterOpen()
 {
-    if (BsMenuMgr::IsIdle()) {
+    if (BsMenuMgr::IsAllMenusClosed()) {
         BsMenuMgr::CreateMenuProcess(BsMenuMgr::MENU_LETTER_MGR, 1);
         BsMenuMgr::s_Unknown950D27 = 0;
         Change(&BsMenuMain::State_SelectWait);
@@ -304,7 +304,7 @@ void BsMenuMain::UpdateRequests()
     }
     // the room menu: the chosen button opens its menu
     BsMenuRoomLightSwitch* room = BsMenuRoomLightSwitch::s_pInstance;
-    if (room != NULL && room->IsDecided() && ::state::Mode<BsMenuMain>::GetState() == &BsMenuMain::State_SelectWait) {
+    if (room != NULL && room->IsDecided() && ::state::Mode<BsMenuMain>::IsState(&BsMenuMain::State_SelectWait)) {
         if (room->m_Selected != BsMenuRoomLightSwitch::RoomButton::KIND_SECRET_STORAGE) {
             m_IsEditorNg = room->m_IsEditorNg;
             Change(&BsMenuMain::State_FurnitureArrangeIn);
@@ -318,7 +318,7 @@ void BsMenuMain::UpdateRequests()
 void BsMenuMain::State_FilterIn()
 {
     BsMenuMgr* mgr = BsMenuMgr::s_pInstance;
-    if (mgr->m_pBsMenuMap == NULL && mgr->m_pRoomMgr == NULL && BsMenuMgr::IsIdle()) {
+    if (mgr->m_pBsMenuMap == NULL && mgr->m_pRoomMgr == NULL && BsMenuMgr::IsAllMenusClosed()) {
         if (m_IsSaving == true) {
             Change(&BsMenuMain::State_Save);
         } else {
@@ -330,7 +330,7 @@ void BsMenuMain::State_FilterIn()
 // 0x001A0CAC back item
 void BsMenuMain::State_BackItem()
 {
-    if (BsMenuMgr::IsIdle()) {
+    if (BsMenuMgr::IsAllMenusClosed()) {
         BsMenuMgr::s_Unknown950D24 = BsMenuTab::REQUEST_ALL_TOP_TABS_IN;
         BsMenuMgr::CreateMenuProcess(BsMenuMgr::MENU_ITEM, 1);
         BsMenuMgr::s_Unknown950D27 = 0;
@@ -412,7 +412,7 @@ void BsMenuMain::State_LetterWrite()
 // 0x001A0EF8 design Open
 void BsMenuMain::State_DesignOpen()
 {
-    if (BsMenuMgr::IsIdle()) {
+    if (BsMenuMgr::IsAllMenusClosed()) {
         BsMenuMgr::CreateMenuProcess(BsMenuMgr::MENU_MY_DESIGN, 1);
         BsMenuMgr::s_Unknown950D26 = 0;
         Change(&BsMenuMain::State_SelectWait);
@@ -464,7 +464,7 @@ void BsMenuMain::Trans_FurnitureArrangeMessage()
 void BsMenuMain::State_StorageIn()
 {
     BsMenuMgr* mgr = BsMenuMgr::s_pInstance;
-    if (mgr->m_pBsMenuMap == NULL && mgr->m_pRoomMgr == NULL && BsMenuMgr::IsIdle() && BsMenuMgr::OpenChest1()) {
+    if (mgr->m_pBsMenuMap == NULL && mgr->m_pRoomMgr == NULL && BsMenuMgr::IsAllMenusClosed() && BsMenuMgr::OpenChest1()) {
         Change(&BsMenuMain::State_Storage);
     }
 }
@@ -550,7 +550,7 @@ void BsMenuMain::State_BackItemAndLetter()
         }
         return;
     }
-    if (BsMenuMgr::IsIdle()) {
+    if (BsMenuMgr::IsAllMenusClosed()) {
         BsMenuMgr::CreateMenuProcess(BsMenuMgr::MENU_ITEM, 1);
         m_IsSubMenuStarted = true;
     }
@@ -559,7 +559,7 @@ void BsMenuMain::State_BackItemAndLetter()
 // 0x001A126C EditOpen
 void BsMenuMain::State_EditOpen()
 {
-    if (BsMenuMgr::IsIdle()) {
+    if (BsMenuMgr::IsAllMenusClosed()) {
         BsMenuMgr::OpenEdit(BsMenuMgr::s_Unknown950DB0, EDIT_PATTERN_TYPE);
         BsMenuMgr::s_Unknown950D26 = DESIGN_REQUEST_DESIGN;
         Change(&BsMenuMain::State_SelectWait);
@@ -624,7 +624,7 @@ void BsMenuMain::Trans_RequestSaveDemo()
 // 0x001A13E0 wrapping Open
 void BsMenuMain::State_WrappingOpen()
 {
-    if (BsMenuMgr::IsIdle()) {
+    if (BsMenuMgr::IsAllMenusClosed()) {
         BsMenuMgr::Func6D3D90(BsMenuMgr::s_DisabledPocketSlots, BsMenuMgr::MENU_ITEM_SELECT_WRAP,
                               BsMenuMgr::s_MenuParam);
         BsMenuMgr::s_Unknown950D27 = 0;

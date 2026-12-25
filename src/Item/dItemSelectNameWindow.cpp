@@ -309,5 +309,5 @@ ItemSelectNameWindow::~ItemSelectNameWindow()
 // 0x00724BD0
 bool ItemSelectNameWindow::IsWaiting() const
 {
-    return GetState() == &ItemSelectNameWindow::State_Wait;
+    return IsState(&ItemSelectNameWindow::State_Wait);
 }

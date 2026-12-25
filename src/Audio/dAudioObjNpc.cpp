@@ -99,3 +99,9 @@ void AudioObjNpc::StopSounds(s32 fadeFrames)
 AudioObjNpc::AudioObjNpc() : m_MaxSpeed(1.0f), m_IsStarted(false)
 {
 }
+
+// 0x0020B2C4 (name is ours, after the function it falls into)
+void AudioObjNpc::SetIsIgnoreMaster(bool isIgnoreMaster)
+{
+    m_Obj.SetIsIgnoreMaster(isIgnoreMaster);
+}

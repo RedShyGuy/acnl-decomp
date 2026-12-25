@@ -31,8 +31,7 @@
 #include "ssys/ma/lyt/dLayoutMgr.h"
 #include "stage/stage_Api.h"
 
-// 0x00950D68
-u32 BsMenuTab::s_Flags;
+// (s_Flags 0x00950D68 is defined in dBsMenuMgr.cpp: it lies in the middle of the BsMenuMgr block)
 // 0x00950D88
 bool BsMenuTab::s_WasBackPressed;
 // 0x00951070
@@ -223,8 +222,8 @@ void BsMenuTab::ApplyRequest()
     BsMenuMgr::s_Unknown950D24 = REQUEST_NONE;
     switch (request) {
     case REQUEST_TAB_OUT:
-        if (::state::Mode<BsMenuTab>::GetState() != &BsMenuTab::State_ExitIslandPressed &&
-            ::state::Mode<BsMenuTab>::GetState() != &BsMenuTab::State_TabOut) {
+        if (!::state::Mode<BsMenuTab>::IsState(&BsMenuTab::State_ExitIslandPressed) &&
+            !::state::Mode<BsMenuTab>::IsState(&BsMenuTab::State_TabOut)) {
             m_CurrentTab = TAB_NONE;
             Change(&BsMenuTab::State_TabOut);
         }
@@ -356,7 +355,7 @@ void BsMenuTab::UpdateButtons()
         m_ButtonControl1.Update();
         m_ButtonControl2.Update();
     }
-    if (::state::Mode<BsMenuTab>::GetState() != &BsMenuTab::State_TabSelection || m_CurrentTab != TAB_NONE) {
+    if (!::state::Mode<BsMenuTab>::IsState(&BsMenuTab::State_TabSelection) || m_CurrentTab != TAB_NONE) {
         return;
     }
     if (g_pUnknown950D98 != NULL || (!Func5C382C() && m_TabSelection != 0)) {
@@ -423,7 +422,7 @@ bool BsMenuTab::CheckInput()
 // 0x006D5F34 | libgarden [tier A]
 void BsMenuTab::State_MenuIn()
 {
-    if (AnimateOut() && BsMenuMgr::IsIdle() && (s_Flags & FLAG_MAP_4) != 0) {
+    if (AnimateOut() && BsMenuMgr::IsAllMenusClosed() && (s_Flags & FLAG_MAP_4) != 0) {
         Change(&BsMenuTab::State_SwitchMenu);
     }
 }
@@ -558,7 +557,7 @@ void BsMenuTab::Trans_MenuIn()
     }
     m_BoundTabAnimsBits |= TabBit(TAB_PLUS) | TabBit(TAB_POST) | TabBit(TAB_CALL);
     BindOut();
-    if (BsMenuMgr::IsIdle()) {
+    if (BsMenuMgr::IsAllMenusClosed()) {
         if (BsMenuMgr::s_pInstance->m_pBsMenuMap == NULL) {
             s_Flags = (s_Flags & ~FLAG_MAP_2) | FLAG_MAP_4;
         } else {
@@ -597,7 +596,7 @@ void BsMenuTab::Trans_TabSelection()
 // 0x006D6690 | libgarden [tier A]
 void BsMenuTab::State_MenuOut()
 {
-    if (AnimateTabOut(TAB_BACK) && BsMenuMgr::IsIdle()) {
+    if (AnimateTabOut(TAB_BACK) && BsMenuMgr::IsAllMenusClosed()) {
         s_WasBackPressed = false;
         BsMenuBg::s_pInstance->ChangeBg(TAB_BACK);
         Change(&BsMenuTab::State_TabMapSyncEnter);
@@ -1046,7 +1045,7 @@ void BsMenuTab::BindOut()
 // 0x006D77E4
 void BsMenuTab::State_Back()
 {
-    if (AnimateOut() && BsMenuMgr::IsIdle()) {
+    if (AnimateOut() && BsMenuMgr::IsAllMenusClosed()) {
         SetPaneX(m_pChatScrn, m_ChatX);
         SetPaneX(m_pManp, m_ManpX);
         m_CurrentTab = TAB_BACK;
@@ -1101,7 +1100,7 @@ void BsMenuTab::State_AllTopTabsIn()
 // 0x006D7A48 | libgarden [tier A]
 void BsMenuTab::State_TabChatExit()
 {
-    if (AnimateOut() && BsMenuMgr::IsIdle() && (s_Flags & FLAG_MAP_4) != 0) {
+    if (AnimateOut() && BsMenuMgr::IsAllMenusClosed() && (s_Flags & FLAG_MAP_4) != 0) {
         m_ButtonControl2.Reset();
         Change(&BsMenuTab::State_TabAppearWait);
     }
@@ -1671,7 +1670,7 @@ void BsMenuTab::CheckFriendOnline()
 // 0x006D8F18
 void BsMenuTab::State_SwitchLowerMenu()
 {
-    if (AnimateOut() && BsMenuMgr::IsIdle()) {
+    if (AnimateOut() && BsMenuMgr::IsAllMenusClosed()) {
         m_ButtonControl2.Reset();
         Change(&BsMenuTab::State_TabAppearWait);
     }

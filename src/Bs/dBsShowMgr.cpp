@@ -49,14 +49,12 @@ const u8* g_pInsectFieldParam028;
 
 // 0x0095164C
 BsShowMgr* BsShowMgr::s_pInstance;
-// 0x00951650
-BsShowMgr::ShowParamAccess* BsShowMgr::s_pShowParam;
-// 0x00951654
-BsShowMgr::InsectFdParamAccess* BsShowMgr::s_pInsectFdParam;
+namespace {
 
-// (RTTI N12_GLOBAL__N_115ShowParamAccessE; in the anonymous namespace of the original)
+// the parameters of the showing (Insect/InsectFishShowParam.bin)
+// (RTTI N12_GLOBAL__N_115ShowParamAccessE)
 // vtable 0x00855268 (vptr 0x00855270), offset_to_top 0, 3 entries
-class BsShowMgr::ShowParamAccess : public sead::hostio::Node
+class ShowParamAccess : public sead::hostio::Node
 {
 public:
     ShowParamAccess() : m_pData(NULL) {}
@@ -66,9 +64,10 @@ public:
     const u8* m_pData;         // 0x14
 };
 
-// (RTTI N12_GLOBAL__N_119InsectFdParamAccessE; in the anonymous namespace of the original)
+// the parameters of the insects of the field (Insect/InsectFieldParameter.bin; their parts in the globals g_pInsectParam*)
+// (RTTI N12_GLOBAL__N_119InsectFdParamAccessE)
 // vtable 0x0085527C (vptr 0x00855284), offset_to_top 0, 4 entries
-class BsShowMgr::InsectFdParamAccess : public sead::hostio::Node
+class InsectFdParamAccess : public sead::hostio::Node
 {
 public:
     InsectFdParamAccess() {}
@@ -77,6 +76,13 @@ public:
 
     u8* m_pData; // 0x04
 };
+
+// 0x00951650
+ShowParamAccess* s_pShowParam;
+// 0x00951654
+InsectFdParamAccess* s_pInsectFdParam;
+
+} // namespace
 
 namespace {
 
@@ -104,7 +110,7 @@ inline const BsShowMgr::ShowParam* GetShowParam(u32 id)
     if (id >= BsShowMgr::SHOW_PARAM_NUM) {
         id = 0;
     }
-    return reinterpret_cast<const BsShowMgr::ShowParam*>(BsShowMgr::s_pShowParam->m_pData + SHOW_PARAM_OFFSET) + id;
+    return reinterpret_cast<const BsShowMgr::ShowParam*>(s_pShowParam->m_pData + SHOW_PARAM_OFFSET) + id;
 }
 
 // the table of the insects in the hand (by item::ToInsectFishID)
@@ -780,16 +786,18 @@ BsShowMgr::~BsShowMgr()
     // (only the members are destroyed)
 }
 
+namespace {
+
 // 0x004DD484
 // 0x004DD458 (deleting dtor)
-BsShowMgr::ShowParamAccess::~ShowParamAccess()
+ShowParamAccess::~ShowParamAccess()
 {
     m_File.Unload();
 }
 
 // 0x004DD554
 // 0x004DD4B0 (deleting dtor)
-BsShowMgr::InsectFdParamAccess::~InsectFdParamAccess()
+InsectFdParamAccess::~InsectFdParamAccess()
 {
     g_pInsectFieldParam3F8 = NULL;
     g_pInsectFieldParam1B8 = NULL;
@@ -803,3 +811,5 @@ BsShowMgr::InsectFdParamAccess::~InsectFdParamAccess()
     g_pInsectEscapeParam = NULL;
     ::operator delete(m_pData); // (the global one, not that of Process)
 }
+
+} // namespace

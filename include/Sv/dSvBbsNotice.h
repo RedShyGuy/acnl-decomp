@@ -142,21 +142,6 @@ void BindStrcBbsNotice(sead::Delegate1<StrcBbsNotice, script::Phrase*>* delegate
                                        void (StrcBbsNotice::*method)(script::Phrase*)); // 0x003022BC
 void UnbindStrcBbsNotice(sead::Delegate1<StrcBbsNotice, script::Phrase*>* delegate); // 0x003022CC
 
-// TODO(merge): the other members of SmallBitArray (Other/dHelpers30.h): the constructor, SetAll and Get (the ARM copies
-// of each N, called through veneers from Thumb), and Set for N = 23 (SmallBitArray<N>::Set is only instantiated for
-// 28 and 18 in dHelpers30.cpp)
-// all bits are set or cleared (the constructor; returns the array)
-template <s32 N>
-SmallBitArray<N>* SmallBitArrayInit(SmallBitArray<N>* bits, bool isSet);
-// all bits are set or cleared
-template <s32 N>
-void SmallBitArraySetAll(SmallBitArray<N>* bits, bool isSet);
-// a bit is set or cleared (an index from N on does nothing)
-template <s32 N>
-void SmallBitArraySet(SmallBitArray<N>* bits, s32 index, bool isSet);
-// the bit (false from N on)
-template <s32 N>
-bool SmallBitArrayGet(const SmallBitArray<N>* bits, s32 index);
 
 // ---- the functions of the day change (Thumb) ----
 

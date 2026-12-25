@@ -21,4 +21,11 @@ u16 libms::FlowNodeBranch::GetCaseNum() const
     return m_pNode->value2;
 }
 
+// the condition of the branch
+// 0x007569C8 (name is ours)
+u16 libms::FlowNodeBranch::GetId() const
+{
+    return m_pNode->value;
+}
+
 } // namespace libms

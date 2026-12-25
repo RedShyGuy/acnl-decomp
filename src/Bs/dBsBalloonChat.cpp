@@ -891,7 +891,8 @@ bool BsBalloonChat::Receive(const char16* text, u8 player, u8 kind, u32 value)
 // 0x00215D14 (name is ours)
 void BsBalloonChat::ShowVillager(s32 villager, s32 reply)
 {
-    const void* npc = event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, villager);
+    SvGardenPlus* plus = GetGardenPlus();
+    const void* npc = event::Func300928(plus->data.npcData.villagers.npcs, villager);
     if (npc == NULL) {
         return;
     }

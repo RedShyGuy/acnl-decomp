@@ -83,10 +83,7 @@ public:
     void Reset(); // 0x0058D370
     void UpdateVolumes(); // 0x0058D218
     void Update(); // 0x0058D3F4
-    bool IsMixActive(u8 index) const // 0x007540A4
-    {
-        return (m_ActiveMixes & (1ull << index)) != 0;
-    }
+    bool IsMixActive(u8 index) const; // 0x007540A4
 
     static const Mix s_Mixes[MIX_NUM + 1];
     static const u64 s_KeepMask;

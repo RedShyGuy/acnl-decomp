@@ -38,6 +38,16 @@ ssys::ma::lyt::ArcResAcc::~ArcResAcc()
     // (only the members are destroyed)
 }
 
+// 0x0056A580 | libgarden [tier A]
+bool ssys::ma::lyt::ArcResAcc::SetData(const void* arcData, const char* rootName)
+{
+    if (m_pData != NULL) {
+        return false;
+    }
+    m_pData = arcData;
+    return m_ArcResourceAccessor.Attach(const_cast<void*>(arcData), rootName);
+}
+
 } // namespace lyt
 } // namespace ma
 } // namespace ssys

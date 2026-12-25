@@ -47,7 +47,7 @@ const BsMenuLetterStock::Info BsMenuLetterStock::s_StateInfos[7] = {
 // (inline) the stock and the window rest
 inline bool BsMenuLetterStock::IsIdle()
 {
-    return m_Stock.IsIdle() && m_Window.GetState() == &LetterDragStockWindow::State_None;
+    return m_Stock.IsIdle() && m_Window.IsState(&LetterDragStockWindow::State_None);
 }
 
 // (inline) the icon of a node index

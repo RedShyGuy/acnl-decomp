@@ -660,7 +660,7 @@ void BsSvMgr::SaveStep::Step_BackInOwnTown()
         SvAddActivity(SV_ACTIVITY_BACK_IN_OWN_TOWN, 1);
         AddBadgeValue(SV_BADGE_VALUE_TRAVEL, 1);
     }
-    VisitorLocalInfo::s_pInstance->Func2C2B28();
+    VisitorLocalInfo::s_pInstance->ResetTownHash();
     Next();
 }
 
@@ -1291,7 +1291,7 @@ void BsSvMgr::SaveStep::Step_InitializeNetSaveTour()
             if (player != NULL) {
                 SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
                 if (IsRentalItem(outfit->GetTopWear())) {
-                    Func27B1EC(outfit);
+                    outfit->RestoreUnderTopWear();
                     s_Unknown9516CF = 1;
                 }
             }
@@ -1335,7 +1335,7 @@ void BsSvMgr::SaveStep::Step_InitializeNetSaveRandomMatch()
         if (player != NULL) {
             SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
             if (IsRentalItem(outfit->GetTopWear())) {
-                Func27B1EC(outfit);
+                outfit->RestoreUnderTopWear();
                 s_Unknown9516CF = 1;
             }
         }
@@ -1359,7 +1359,7 @@ void BsSvMgr::SaveStep::Step_RestorePlayerState()
         SvPlayer* player = SvGetCurrentPlayer();
         if (player != NULL) {
             SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_RENTAL_WET_SUIT));
-            Func27B1F4(&player->playerAppearance.playerOutfit, &item);
+            player->playerAppearance.playerOutfit.SetTopWear(item);
         }
         s_Unknown9516CF = 0;
     }

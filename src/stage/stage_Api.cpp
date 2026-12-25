@@ -390,10 +390,11 @@ namespace {
 // a fifth of a field unit, as a whole number (read nowhere)
 // 0x00958358
 f32 s_UnitFifth = static_cast<u16>(FdInfo::UNIT_WORLD_SIZE_XF * 0.2f);
+} // namespace
 
 // the processes of a stage (command 0)
 // 0x005B4950
-bool CreateProcesses(const Command* command)
+bool detail::CreateProcesses(const Command* command)
 {
     if (command == NULL) {
         return false;
@@ -405,138 +406,6 @@ bool CreateProcesses(const Command* command)
     }
     return true;
 }
-
-// the actors of a stage (command 1)
-// 0x005B7588
-bool CreateActors(const Command* command)
-{
-    if (command == NULL) {
-        return false;
-    }
-    const ActorEntry* entries = static_cast<const ActorEntry*>(command->data);
-    for (s32 i = 0; i < command->count; i++) {
-        const ActorEntry& entry = entries[i];
-        nn::math::VEC3_ position = entry.position;
-        math::Angle16Vec3 rotation = entry.rotation;
-        if (Actor::Create(static_cast<ProcName>(entry.name), s_pParent, entry.arg, &position, &rotation) == NULL) {
-            return false;
-        }
-    }
-    return true;
-}
-
-// the special NPCs of a stage (command 3)
-// 0x005B7564
-bool CreateSpecialNpcs(const Command* command)
-{
-    if (command != NULL && BsNpcMgr::s_pInstance != NULL) {
-        return BsNpcMgr::s_pInstance->CreateSpecialNpcs(command);
-    }
-    return false;
-}
-
-// moves the position to the side (along the X axis turned by the rotation)
-inline void AddArrivalOffset(nn::math::VEC3_* position, const math::Angle16Vec3& rotation, f32 side)
-{
-    nn::math::VEC3_ offset;
-    offset.x = side;
-    offset.y = 0.0f;
-    offset.z = 0.0f;
-    RotateY(&offset, rotation.y);
-    position->x += offset.x;
-    position->y += offset.y;
-    position->z += offset.z;
-}
-
-// places the player (command 2): at the start of the transition, or else at the start of the stage definition; in a
-// multiplayer game the players stand side by side
-// 0x005B7634
-bool PlacePlayer(const Command* command)
-{
-    if (command == NULL) {
-        return false;
-    }
-    const PlayerStart* start = static_cast<const PlayerStart*>(command->data);
-    if (start == NULL) {
-        return false;
-    }
-    nn::math::VEC3_ position = start->position;
-    math::Angle16Vec3 rotation = start->rotation;
-    u32 action = start->action;
-    if (!s_TransitionMgr.m_IsWithoutPosition) {
-        position = s_TransitionMgr.m_Position;
-        math::Angle16Vec3 transitionRotation = s_TransitionMgr.m_Rotation;
-        rotation = transitionRotation;
-        action = s_TransitionMgr.m_Action;
-    }
-    Name current = s_Current;
-    Name previous = s_Previous;
-    if (netgame::IsMultiplePlayer()) {
-        if (action == PLAYER_ACTION_EXIT_CONNECTION_WALK_SLOW || action == PLAYER_ACTION_EXIT_CONNECTION_WALK ||
-            action == PLAYER_ACTION_EXIT_CONNECTION_RUN || action == PLAYER_ACTION_EXIT_CONNECTION_STAIR_UP ||
-            action == PLAYER_ACTION_EXIT_CONNECTION_STAIR_DOWN) {
-            u32 player = netgame::GetMyPlayerNo() & 3;
-            if (current == NAME_TOUR_DESK) {
-                if (previous == NAME_LOBBY_ISLAND) {
-                    // 0x0088AC18
-                    const f32 offsets[] = {-16.0f, 16.0f, -48.0f, 48.0f};
-                    AddArrivalOffset(&position, rotation, offsets[player]);
-                }
-            } else if (current == NAME_DOWNTOWN || IsKind(KIND_TRAIN_STATION_ENVIRONMENT, current)) {
-                // 0x0088AC28
-                const f32 offsets[] = {-16.0f, 16.0f, -48.0f, 48.0f};
-                AddArrivalOffset(&position, rotation, offsets[player]);
-            } else if (IsKind(KIND_OUTDOOR, current)) {
-                // 0x0088AC38
-                const f32 offsets[] = {10.0f, -10.0f, 30.0f, -30.0f};
-                AddArrivalOffset(&position, rotation, offsets[player]);
-            } else if (IsKind(KIND_PLAYER_HOUSE, current) && (action == PLAYER_ACTION_EXIT_CONNECTION_STAIR_UP ||
-                                                               action == PLAYER_ACTION_EXIT_CONNECTION_STAIR_DOWN)) {
-                // 0x0088AC48
-                const f32 offsets[] = {0.0f, -0.5f, 0.5f, 1.0f};
-                AddArrivalOffset(&position, rotation, offsets[player]);
-            } else if (IsKind(KIND_RV_CAR_ENVIRONMENT, current)) {
-                // 0x0088AC58
-                const f32 offsets[] = {0.0f, -0.5f, 0.5f, 1.0f};
-                AddArrivalOffset(&position, rotation, offsets[player]);
-            } else {
-                // 0x0088AC68
-                const f32 offsets[] = {8.0f, -8.0f, 17.0f, -17.0f};
-                AddArrivalOffset(&position, rotation, offsets[player]);
-            }
-        }
-    }
-    if (!PlayerSetStart(netgame::PLAYER_NO_MY_NO, &position, &rotation, action, 0)) {
-        return false;
-    }
-    if (current == NAME_VILLAGE && previous == NAME_DOWNTOWN && action == PLAYER_ACTION_EXIT_CONNECTION_RUN) {
-        PlayerSetArrivalType(PLAYER_ARRIVAL_DOWNTOWN);
-    }
-    return true;
-}
-
-// the command functions of the stages
-// 0x0095888C
-CommandFunc s_BuildFunctions[] = {CreateProcesses, CreateActors, NULL, CreateSpecialNpcs};
-// 0x0095889C
-CommandFunc s_MiniGame0Functions[] = {CreateProcesses, CreateActors, NULL, CreateSpecialNpcs};
-// 0x009588AC
-CommandFunc s_MiniGame1Functions[] = {CreateProcesses, CreateActors, NULL, CreateSpecialNpcs};
-// only the player of a stage definition
-// 0x0088AC78
-const CommandFunc s_PlayerFunctions[] = {NULL, NULL, PlacePlayer, NULL};
-
-// whether the stage is one of the rooms of the house of the village player
-inline bool IsHouseRoomOf(u8 player, Name name)
-{
-    for (s32 i = 0; i < 6; i += 2) {
-        if (detail::s_HouseRooms[player][i] == name || detail::s_HouseRooms[player][i + 1] == name) {
-            return true;
-        }
-    }
-    return false;
-}
-} // namespace
 
 // 0x005B49AC (name is ours)
 ScStage* GetScene()
@@ -656,7 +525,7 @@ bool BuildMiniGame0(oml::framework::Process* parent)
     ResetStageList();
     const Info* info = GetInfoOf(s_Current);
     SetupField();
-    RunCommands(info, s_MiniGame0Functions, NULL);
+    RunCommands(info, detail::s_MiniGame0Functions, NULL);
     return true;
 }
 
@@ -668,7 +537,7 @@ bool BuildMiniGame1(oml::framework::Process* parent)
     ResetStageList();
     const Info* info = GetInfoOf(s_Current);
     SetupField();
-    RunCommands(info, s_MiniGame1Functions, NULL);
+    RunCommands(info, detail::s_MiniGame1Functions, NULL);
     return true;
 }
 
@@ -837,7 +706,7 @@ bool IsInOwnHouse()
         return true;
     }
     PlayerSaveNumber player = SvGetPlayerSaveNo(netgame::PLAYER_NO_MY_NO);
-    if (SvIsValidPlayerSaveNo(player) && IsHouseRoomOf(player, current)) {
+    if (SvIsValidPlayerSaveNo(player) && detail::IsHouseRoomOf(player, current)) {
         u32 owner = GetHouseOwner(current);
         if (owner < 4) {
             u8 size = GetGardenPlus()->data.townData.playerHouses.Get(owner)->exterior1.houseSize;
@@ -881,7 +750,7 @@ bool IsInPrivateRoom()
         return false;
     }
     PlayerSaveNumber player = SvGetPlayerSaveNo(netgame::PLAYER_NO_MY_NO);
-    if (SvIsValidPlayerSaveNo(player) && IsHouseRoomOf(player, current)) {
+    if (SvIsValidPlayerSaveNo(player) && detail::IsHouseRoomOf(player, current)) {
         return true;
     }
     if (IsOwnShowroom(current)) {
@@ -991,7 +860,7 @@ bool IsInOwnRoom()
         return false;
     }
     PlayerSaveNumber player = SvGetPlayerSaveNo(netgame::PLAYER_NO_MY_NO);
-    if (SvIsValidPlayerSaveNo(player) && IsHouseRoomOf(player, current)) {
+    if (SvIsValidPlayerSaveNo(player) && detail::IsHouseRoomOf(player, current)) {
         return true;
     }
     if (IsOwnShowroom(current)) {
@@ -1015,7 +884,7 @@ bool Build(ScStage* scene)
     const Info* info = GetInfoOf(s_Current);
     SetupField();
     if (IsKind(KIND_KOTOBUKI, s_Current)) {
-        RunCommands(&detail::s_KotobukiInfo, s_BuildFunctions, NULL);
+        RunCommands(&detail::s_KotobukiInfo, detail::s_BuildFunctions, NULL);
     }
     const Info* playerInfo = GetInfoOf(s_Current);
     if (IsKind(KIND_INDOOR, s_Current)) {
@@ -1024,15 +893,15 @@ bool Build(ScStage* scene)
     oml::framework::Process* playerMgr = ProcMgr::Create(PROC_BS_PLAYER_MGR, s_pParent, 0, PROC_TYPE_BASE);
     if (playerMgr != NULL) {
         bool isPlaced = false;
-        if (RunCommands(playerInfo, s_PlayerFunctions, &isPlaced) && isPlaced) {
+        if (RunCommands(playerInfo, detail::s_PlayerFunctions, &isPlaced) && isPlaced) {
             static_cast<BsPlayerMgr*>(playerMgr)->PlaceOtherPlayers();
         }
     }
-    RunCommands(&detail::s_CommonInfo, s_BuildFunctions, NULL);
+    RunCommands(&detail::s_CommonInfo, detail::s_BuildFunctions, NULL);
     if (IsKind(KIND_INDOOR, s_Current)) {
-        RunCommands(&detail::s_IndoorInfo, s_BuildFunctions, NULL);
+        RunCommands(&detail::s_IndoorInfo, detail::s_BuildFunctions, NULL);
     }
-    RunCommands(info, s_BuildFunctions, NULL);
+    RunCommands(info, detail::s_BuildFunctions, NULL);
     return true;
 }
 
@@ -1059,25 +928,6 @@ const Info* GetInfo(Name name)
         name = s_Current;
     }
     return GetInfoOf(name);
-}
-
-// 0x005B74E0 (name is ours)
-u32 GetFurnitureCapacity(Name name)
-{
-    if (name < NAME_MAX) {
-        return detail::s_FurnitureCapacities[name];
-    }
-    return 0;
-}
-
-// 0x005B74F8 (name is ours)
-bool IsOwnHouseRoom(Name name)
-{
-    PlayerSaveNumber player = SvGetPlayerSaveNo(netgame::PLAYER_NO_MY_NO);
-    if (SvIsValidPlayerSaveNo(player) && IsHouseRoomOf(player, name)) {
-        return true;
-    }
-    return false;
 }
 
 // 0x0071C63C (name is ours)

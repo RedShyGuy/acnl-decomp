@@ -85,7 +85,7 @@ void BsHandCursor::MoveByStick()
 // 0x001F9E40 (name is ours)
 bool BsHandCursor::SetPressed(bool pressed)
 {
-    if (Mode::GetState() != &BsHandCursor::State_Select && Mode::GetState() != &BsHandCursor::State_Wait) {
+    if (!Mode::IsState(&BsHandCursor::State_Select) && !Mode::IsState(&BsHandCursor::State_Wait)) {
         return false;
     }
     if (pressed) {
@@ -140,7 +140,7 @@ void BsHandCursor::Grip()
 // 0x001FA040 (name is ours)
 bool BsHandCursor::IsIdle()
 {
-    return Mode::GetState() == &BsHandCursor::State_Select || Mode::GetState() == &BsHandCursor::State_Wait;
+    return Mode::IsState(&BsHandCursor::State_Select) || Mode::IsState(&BsHandCursor::State_Wait);
 }
 
 // 0x001FA0C4 (name is ours)

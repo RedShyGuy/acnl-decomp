@@ -8,7 +8,8 @@
 class UlcdFramework : public ::sead::UlcdDoubleCmdGameFrameworkCtrNw4c
 {
 public:
-    explicit UlcdFramework(const CreateArg& arg); // ctor candidate(s) 0x0011D148 (unverified)
+    // the instance is kept in s_pInstance (name is ours)
+    explicit UlcdFramework(const CreateArg& arg); // 0x0011D148
     // whether the class is the one of typeInfo or derives from it (the sead pattern; names are ours)
     virtual bool isKindOf(const sead::RuntimeTypeInfo::Interface* typeInfo) const // 0x00718F28
     {
@@ -28,18 +29,32 @@ public:
         static const sead::RuntimeTypeInfo::Derive<sead::UlcdDoubleCmdGameFrameworkCtrNw4c> s_TypeInfo;
         return &s_TypeInfo;
     }
-    virtual ~UlcdFramework(); // 0x0024F380 slot 0x08 | mk7dlp:bytes
-    // 0x0024F354 slot 0x0C | slot vf_0x0C of sead::Framework (deleting dtor)
-    virtual void vf_0x28(); // 0x0024F1D4 slot 0x28 | virtual slot, introduced by sead::Framework
-    virtual void waitStartDisplayLoop_(); // 0x00543044 slot 0x58 | slot vf_0x58 of sead::GameFramework
-    virtual void procFrame_(); // 0x0054DAEC slot 0x64 | slot vf_0x64 of sead::GameFrameworkCtrNw4c
-    virtual void procDraw_(); // 0x0024F238 slot 0x68 | slot vf_0x68 of sead::GameFrameworkCtrNw4c
-    virtual void swapBuffer_(); // 0x0024EFF4 slot 0x78 | slot vf_0x78 of sead::GameFrameworkCtrNw4c
-    virtual void waitForVBlank_(); // 0x0024F18C slot 0x7C | slot vf_0x7C of sead::GameFrameworkCtrNw4c
-    virtual void clearFrameBuffers_(int); // 0x0024F1C0 slot 0x80 | slot vf_0x80 of sead::GameFrameworkCtrNw4c
+    virtual ~UlcdFramework(); // 0x0024F380 slot 0x08
+    // 0x0024F354 slot 0x0C (deleting dtor)
+    // a command list of its own for the drawing between two frames (128 bytes of commands, 8 requests)
+    virtual void initRun_(sead::Heap* heap); // 0x0024F1D4 slot 0x28
+    // (in the code of sead: a nop that falls into the function of the base)
+    virtual void waitStartDisplayLoop_(); // 0x00543044 slot 0x58
+    virtual void procFrame_(); // 0x0054DAEC slot 0x64
+    virtual void procDraw_(); // 0x0024F238 slot 0x68
+    // like the one of sead, but not while the applet closes the game or holds it (Func5CF6F8), and with the shadow
+    // map, the Mii library and the own command list between the frames, then the screens of the TV furniture
+    virtual void swapBuffer_(); // 0x0024EFF4 slot 0x78
+    // a requested display mode is set (m_RequestedDisplayMode)
+    virtual void waitForVBlank_(); // 0x0024F18C slot 0x7C
+    // the frame buffers are cleared only while m_IsRendering3D is set
+    virtual void clearFrameBuffers_(int methodType); // 0x0024F1C0 slot 0x80
+
+    // the own command list is run between two frames, to the frame buffer of the method type 3 (inline; name is ours)
+    void runOwnCmdlist_();
 
     // (names are ours) the instance
     static UlcdFramework* GetInstance(); // 0x0024F17C
 
-    bool m_IsRendering3D; // 0x168 set by g3d::BeginRender
+    bool m_IsRendering3D;         // 0x168 set by g3d::BeginRender (1 at the start)
+    u8 m_Unknown169;              // 0x169
+    GLuint m_Cmdlist;             // 0x16C the command list of initRun_
+    s32 m_RequestedDisplayMode;   // 0x170 for the next V-Blank: > 0 the 3D mode, < 0 the 2D mode, 0 none (name is ours)
+
+    static UlcdFramework* s_pInstance; // 0x009539D8
 };

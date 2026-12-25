@@ -481,11 +481,11 @@ bool ScStage::EndInitialize()
     // on the day of the fireworks show the players in unk_0x1C7A8 get the initiative
     if (!stage::IsKind(stage::KIND_INCLUDE_SAVE, stage::GetCurrent()) &&
         Func309C6C(event::EVENT_ID_FIREWORKS_SHOW, time::GetCurrentDate()) && PlayerIsOwnSaveValid()) {
-        for (s32 i = 0; i < Func725C1C(&GetGardenPlus()->data.townData.unk_0x1C7A8); i++) {
-            if (!Func725CB4(&GetGardenPlus()->data.townData.unk_0x1C7A8, i)) {
+        for (s32 i = 0; i < GetGardenPlus()->data.townData.unk_0x1C7A8.GetDesignNum(); i++) {
+            if (!GetGardenPlus()->data.townData.unk_0x1C7A8.IsDesignUsed(i)) {
                 continue;
             }
-            const u32 slot = Func725C48(&GetGardenPlus()->data.townData.unk_0x1C7A8, i);
+            const u32 slot = GetGardenPlus()->data.townData.unk_0x1C7A8.GetDesignPlayer(i);
             SvPlayer* player = GetGardenData()->players.Get(slot & 0xFF);
             if (player != NULL && player->playerInfo.IsValid()) {
                 player->initiative.AddProgress(SvInitiative::PyrotechnicPro, 1);

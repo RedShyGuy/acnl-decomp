@@ -17,7 +17,8 @@ class SoundHandle
 public:
     // (inline)
     SoundHandle() : m_pSound(NULL) {}
-    ~SoundHandle() { DetachSound(); }
+    // (the copy is the element destructor of the handle arrays, passed to __aeabi_vec_dtor)
+    ~SoundHandle() { DetachSound(); } // 0x00138BDC
     // (name is ours)
     bool IsAttached() const { return m_pSound != NULL; }
     // (inline; the calls on the attached sound, names after BasicSound)

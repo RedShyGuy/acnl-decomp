@@ -91,8 +91,6 @@ void Func5D0334(); // 0x005D0334
 // (called by the steps of the saves of the network game; names after the addresses)
 struct SvPlayerOutfit;
 class SvFgName;
-void Func27B1EC(SvPlayerOutfit* outfit); // 0x0027B1EC
-void Func27B1F4(SvPlayerOutfit* outfit, const SvFgName* item); // 0x0027B1F4
 // (the exhibition steps: an object of the exhibition (pointer at 0x00953630) is set up; the callbacks of its save)
 extern void* g_pUnknown953630;
 void Func2E1DE4(void* object); // 0x002E1DE4

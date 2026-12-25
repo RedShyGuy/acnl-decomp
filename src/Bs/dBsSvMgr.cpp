@@ -853,3 +853,9 @@ bool IsSaveIoOnMainData()
     const u32 size = SvGetGardenDataSaveSize();
     return SvSaveIo::IsSaving() && SvSaveIo::GetOffset() == 0 && SvSaveIo::GetSize() == size;
 }
+
+// 0x00607C5C
+void BsSvMgr::Enter_Wait()
+{
+    // empty (in the original too)
+}

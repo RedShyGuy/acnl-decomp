@@ -242,3 +242,9 @@ void LetterDragWindowBase::UpdateLetterIcon(u32 slot)
 {
     m_Nodes[slot - m_FirstSlot].Update();
 }
+
+// 0x00724C58
+s32 LetterDragWindowBase::GetLetterIndex(u32 slot) const
+{
+    return slot - m_FirstSlot;
+}

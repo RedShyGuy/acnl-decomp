@@ -14,3 +14,12 @@ void BsNpcMgr::NpcPosGetCB::Invoke(AcNpc* npc)
         m_Num++;
     }
 }
+
+// 0x00766FC4
+nn::math::VEC3 BsNpcMgr::NpcPosGetCB::GetPosition(s32 index) const
+{
+    if (index < m_Num) {
+        return m_Positions[index];
+    }
+    return VEC3_ZERO;
+}

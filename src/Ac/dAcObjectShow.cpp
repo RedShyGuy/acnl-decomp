@@ -109,6 +109,8 @@ AcObjectShow::AcObjectShow()
 {
 }
 
+// (both entries call the body with the VTT argument)
+// 0x001F7A9C (vtt body)
 // 0x001F7A8C slot 0x00
 // 0x001F7A78 slot 0x04 (deleting dtor)
 // 0x00778B0C (thunk)
@@ -708,7 +710,8 @@ void AcObjectShow::CreateInsect()
     }
     const u32 arg = AcObjectBase::MakeCreateArg(m_Id, 0, 0, 1, netgame::GetMyPlayerNo() == m_Player);
     nn::math::VEC3 position;
-    math::Angle16 angle = {0};
+    math::Angle16 angle;
+    angle.value = 0;
     PlayerGetPositionAndAngle(&position, &angle, m_Player, true);
     const math::Angle16Vec3 rotation = {{0}, angle, {0}};
     {

@@ -280,11 +280,11 @@ void BsMenuModelHomeBoard::SetupInfoTexts()
 void BsMenuModelHomeBoard::Close()
 {
     s_IsCloseRequested = 1;
-    if (state::Mode<BsMenuModelHomeBoard>::GetState() == &BsMenuModelHomeBoard::State_BoardIn) {
+    if (state::Mode<BsMenuModelHomeBoard>::IsState(&BsMenuModelHomeBoard::State_BoardIn)) {
         Change(&BsMenuModelHomeBoard::State_BoardOut);
         return;
     }
-    if (state::Mode<BsMenuModelHomeBoard>::GetState() != &BsMenuModelHomeBoard::State_Wait) {
+    if (!state::Mode<BsMenuModelHomeBoard>::IsState(&BsMenuModelHomeBoard::State_Wait)) {
         return;
     }
     BsHandCursor* cursor = BsMenuMgr::Get()->m_pBsHandCursor;

@@ -4,6 +4,7 @@
 #include "sead/seadHeap.h"
 #include "sead/seadThread.h"
 #include "sead/seadTickSpan.h"
+#include "Sv/dSvSaveIo.h"
 
 namespace ssys {
 namespace ma {
@@ -279,3 +280,9 @@ void ssys::ma::LoadSplit::OnReset()
 
 } // namespace ma
 } // namespace ssys
+
+// 0x0056B888
+void Func56B888()
+{
+    // empty (in the original too)
+}

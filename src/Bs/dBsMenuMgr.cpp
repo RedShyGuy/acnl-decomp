@@ -142,21 +142,22 @@ ssys::ma::lyt::ArcResAccReader* BsMenuMgr::s_pIconReader = NULL;
 s32 BsMenuMgr::s_PocketSlot = 0;
 // 0x00950D64
 u32 BsMenuMgr::s_Unknown950D64 = 0;
-// (0x00950D68 is BsMenuTab::s_Flags (libgarden), defined in dBsMenuTab.cpp; in the original it lies in this block, so
-// the words behind it belong to a class declared after BsMenuTab - unknown which, the offsets from 0x00950D6C on
-// are 4 bytes short; defining s_Flags here puts it behind all BsMenuMgr statics instead, tested)
+// BsMenuTab::s_Flags (libgarden) lies in this block: it has an initializer, the following words have none, so it lies
+// between them
+// 0x00950D68
+u32 BsMenuTab::s_Flags = 0;
 // 0x00950D6C
-s32 BsMenuMgr::s_MenuArg = 0;
+s32 BsMenuMgr::s_MenuArg;
 // 0x00950D70
-u32 BsMenuMgr::s_Unknown950D70 = 0;
+u32 BsMenuMgr::s_Unknown950D70;
 // 0x00950D74
 SvFgName BsMenuMgr::s_Item;
 // 0x00950D78
-u32 BsMenuMgr::s_Unknown950D78 = 0;
+u32 BsMenuMgr::s_Unknown950D78;
 // 0x00950D7C
-u32 BsMenuMgr::s_Unknown950D7C = 0;
+u32 BsMenuMgr::s_Unknown950D7C;
 // 0x00950D80
-u32 BsMenuMgr::s_Unknown950D80 = 0;
+u32 BsMenuMgr::s_Unknown950D80;
 // (initial value from .data)
 // 0x00950D8C
 u32 BsMenuMgr::s_MenuParam = 0x4F;
@@ -292,8 +293,13 @@ void AddToMenuList(ssys::st::ListNode* node)
 }
 
 // 0x006D51AC
-// 0x006D2890 (copy)
 bool BsMenuMgr::IsIdle()
+{
+    return s_RequestState == REQUEST_NONE && g_MenuList.GetFirst() == NULL;
+}
+
+// 0x006D2890 (name is ours)
+bool BsMenuMgr::IsAllMenusClosed()
 {
     return s_RequestState == REQUEST_NONE && g_MenuList.GetFirst() == NULL;
 }

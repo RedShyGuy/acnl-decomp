@@ -356,3 +356,12 @@ const KindParamEntry* GetKindParamEntry(const SvFgName& item)
     return NULL;
 }
 } // namespace item
+
+namespace item {
+// (armlink made the body a nop that falls into SvFgName::GetItemPrice)
+// 0x003055C4 (name is ours)
+s32 GetPrice(const SvFgName& item)
+{
+    return item.GetItemPrice();
+}
+} // namespace item

@@ -1,5 +1,6 @@
 // Queries of the structures of the town (names are ours).
 
+#include "Bs/dBsNpcMgrExtern.h"
 #include "Bs/dBsStrcMgrExtern.h"
 #include "Other/dAddressBook.h"
 #include "Other/dDayHelpers2.h"
@@ -9,6 +10,7 @@
 #include "Sv/dSvStrc.h"
 #include "Sv/dSvTown.h"
 #include "decomp.h"
+#include "event/event_Extern.h"
 #include "field/dFieldBuilderUtil.h"
 #include "field/dStrcMap.h"
 #include "field/field_Extern.h"
@@ -148,6 +150,12 @@ const char* g_StructureModelGroups[STRUCTURE_NUM] = {
     "fobj", "fobj", "fobj", "fobj", "fobj", "fobj", "fobj", "fobj", "fobj", "fobj", "fobjSp", "fobjSp",
 };
 
+// the house of the player of each town slot
+// 0x0088F4DC
+const u8 g_PlayerHouseStructures[4] = {
+    STRUCTURE_PLAYER_1_HOUSE, STRUCTURE_PLAYER_2_HOUSE, STRUCTURE_PLAYER_3_HOUSE, STRUCTURE_PLAYER_4_HOUSE,
+};
+
 // the variants of the train station and of the town hall
 // 0x0088F4E0
 const u8 g_StationStructures[4] = {
@@ -157,6 +165,14 @@ const u8 g_StationStructures[4] = {
 // 0x0088F4E4
 const u8 g_TownHallStructures[4] = {
     STRUCTURE_TOWN_HALL_CLASSIC, STRUCTURE_TOWN_HALL_ZEN, STRUCTURE_TOWN_HALL_FAIRY_TALE, STRUCTURE_TOWN_HALL_MODERN,
+};
+
+// the houses of the villagers (the villager of a house is structure - STRUCTURE_VILLAGER_1_HOUSE)
+// 0x0088F4F4
+const u8 g_VillagerHouseStructures[10] = {
+    STRUCTURE_VILLAGER_1_HOUSE, STRUCTURE_VILLAGER_2_HOUSE, STRUCTURE_VILLAGER_3_HOUSE, STRUCTURE_VILLAGER_4_HOUSE,
+    STRUCTURE_VILLAGER_5_HOUSE, STRUCTURE_VILLAGER_6_HOUSE, STRUCTURE_VILLAGER_7_HOUSE, STRUCTURE_VILLAGER_8_HOUSE,
+    STRUCTURE_VILLAGER_9_HOUSE, STRUCTURE_VILLAGER_10_HOUSE,
 };
 
 namespace {
@@ -258,11 +274,53 @@ bool Func5CAF84(u8 id)
     return std::strcmp(g_StructureModelGroups[id], "fobj") == 0;
 }
 
+// 0x006CB77C (name is ours)
+bool IsVillagerHouseStructure(u8 structure)
+{
+    for (u32 i = 0; i < 10; i++) {
+        if (g_VillagerHouseStructures[i] == structure) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// 0x006CB818
+bool Func6CB818(u8 structure)
+{
+    return static_cast<u32>(structure - STRUCTURE_EXHIBITION_EAST_FIRST) <= 47;
+}
+
+// 0x006CB82C (name is ours)
+bool IsPlayerHouseStructure(u8 structure)
+{
+    return structure == STRUCTURE_PLAYER_1_HOUSE || structure == STRUCTURE_PLAYER_2_HOUSE ||
+           structure == STRUCTURE_PLAYER_3_HOUSE || structure == STRUCTURE_PLAYER_4_HOUSE;
+}
+
+// 0x006CB854 (name is ours)
+bool IsPlayerHouseStructureOf(u8 structure, u32 townSlot)
+{
+    return g_PlayerHouseStructures[townSlot] == structure;
+}
+
 // (!weather::IsSnowCoverSeason())
 // 0x006CC54C
 bool Func6CC54C()
 {
     return !weather::IsSnowCoverSeason();
+}
+
+// a villager house whose villager exists and has Func11B244
+// 0x006CCABC
+bool Func6CCABC(u8 structure)
+{
+    if (!IsVillagerHouseStructure(structure)) {
+        return false;
+    }
+    const SvNpc* npc = static_cast<const SvNpc*>(
+        event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, structure - STRUCTURE_VILLAGER_1_HOUSE));
+    return npc != NULL && Func11B244(npc);
 }
 
 // 0x006CC580

@@ -919,3 +919,10 @@ bool NoticeTimeService::Write(SvBulletinBoardMessage* message, const char* file,
 }
 } // namespace
 #pragma arm
+
+// (forwards to SvFgNameSet::AddFurnitureOfTownGroup)
+// 0x00304A5C
+void Func304A5C(SvFgNameSet* set, u32 a)
+{
+    set->AddFurnitureOfTownGroup(a);
+}

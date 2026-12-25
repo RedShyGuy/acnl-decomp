@@ -429,7 +429,8 @@ void BsNpcMgr::SetupAccessory()
     // the birthday party of the player in the house of a villager
     if (stage::IsKind(stage::KIND_NPC_HOUSE, stage::GetCurrent()) && event::IsActive(event::EVENT_ID_PLAYER_BIRTHDAY)) {
         const s32 index = stage::GetNpcHouseIndex(stage::GetCurrent());
-        void* npc = event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, index);
+        SvGardenPlus* plus = GetGardenPlus();
+        void* npc = event::Func300928(plus->data.npcData.villagers.npcs, index);
         if (npc != NULL && static_cast<SvNpc*>(npc)->Func11A3A8()) {
             m_AccessoryKind = 0;
         }
@@ -941,8 +942,9 @@ bool IsPlaceMethod0Object(const AddressBook::Entry* entry)
 {
     const u8 kind = entry->structure;
     if (IsVillagerHouseStructure(kind)) {
+        SvGardenPlus* plus = GetGardenPlus();
         const SvNpc* npc =
-            static_cast<const SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, kind - 8));
+            static_cast<const SvNpc*>(event::Func300928(plus->data.npcData.villagers.npcs, kind - 8));
         if (npc == NULL) {
             return false;
         }
@@ -1413,7 +1415,7 @@ bool BsNpcMgr::CreateWalkingVillagers()
             continue;
         }
         if (netgame::IsMultiPlayer()) {
-            if (online == NULL || static_cast<u32>(i) >= 10 || !((online->villagersInTown[i / 8] >> (i % 8)) & 1)) {
+            if (online == NULL || !online->villagersInTown.Get(i)) {
                 continue;
             }
         }
@@ -3016,7 +3018,7 @@ bool BsNpcMgr::Func69ED50(BitSet32* set, bool isControlled)
             }
             if (npc->Func309B70(0)) {
                 if (Func11972C(npcs, i, 0)) {
-                    if (online != NULL && !(static_cast<u32>(i) < 10 && ((online->villagersInTown[i / 8] >> (i % 8)) & 1))) {
+                    if (online != NULL && !online->villagersInTown.Get(i)) {
                         Func113A14(npc, 2);
                     }
                 } else {

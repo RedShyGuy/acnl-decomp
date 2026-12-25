@@ -73,7 +73,7 @@ void BsMenuSendMailLand::Trans_DeliveryWait()
 // 0x002DEAA4 入場
 void BsMenuSendMailLand::State_In()
 {
-    if (m_LetterWindow.::state::Mode<LetterDragPostWindow>::GetState() == &LetterDragPostWindow::State_Wait &&
+    if (m_LetterWindow.::state::Mode<LetterDragPostWindow>::IsState(&LetterDragPostWindow::State_Wait) &&
         !m_Post.m_IsBusy) {
         Change(&BsMenuSendMailLand::State_ButtonIn);
     }
@@ -111,7 +111,7 @@ void BsMenuSendMailLand::UpdateIcon(s32 slot)
 // 0x002DEC28 退場
 void BsMenuSendMailLand::State_Out()
 {
-    if (m_LetterWindow.::state::Mode<LetterDragPostWindow>::GetState() == &LetterDragPostWindow::State_Wait &&
+    if (m_LetterWindow.::state::Mode<LetterDragPostWindow>::IsState(&LetterDragPostWindow::State_Wait) &&
         !m_Post.m_IsBusy) {
         Stop();
         Change(&BsMenuSendMailLand::State_None);

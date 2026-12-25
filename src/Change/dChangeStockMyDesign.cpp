@@ -166,3 +166,9 @@ SvMyDesign* ChangeStockMyDesign::GetDesign(s32 index)
     const s32 slot = GetSlot(index);
     return SvGetMyDesignAlways()->GetDesign(m_Holder, m_Pages[m_Holder] - 1, slot);
 }
+
+// 0x007244E4
+bool ChangeStockMyDesign::IsIconIndex(s32 index) const
+{
+    return m_FirstIconIndex <= index && index < m_FirstIconIndex + ICON_NUM;
+}
