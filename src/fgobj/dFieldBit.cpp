@@ -33,4 +33,11 @@ void fgobj::FieldBit::Reset(s32 x, s32 z)
         m_Bits[index >> 5] &= ~(1 << (index & 31));
     }
 }
+
+// 0x00754CB0
+bool fgobj::FieldBit::IsSet(s32 x, s32 z) const
+{
+    s32 index = x + z * WIDTH;
+    return (m_Bits[index >> 5] & (1 << (index & 31))) != 0;
+}
 } // namespace fgobj

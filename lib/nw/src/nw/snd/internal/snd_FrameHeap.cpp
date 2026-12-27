@@ -204,6 +204,12 @@ nw::snd::internal::FrameHeap::~FrameHeap()
     Destroy();
 }
 
+// 0x00139D74
+int nw::snd::internal::FrameHeap::GetCurrentLevel() const
+{
+    return m_SectionList.size() - 1;
+}
+
 } // namespace internal
 } // namespace snd
 } // namespace nw

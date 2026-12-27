@@ -33,4 +33,10 @@ void imgdb::SysMakerNote::SetDistinctionTypeBit(DistinctionTypeBit bit)
     m_DistinctionTypeBit = bit;
 }
 
+// 0x007550AC
+DistinctionTypeBit imgdb::SysMakerNote::GetDistinctionTypeBit() const
+{
+    return static_cast<DistinctionTypeBit>(m_DistinctionTypeBit);
+}
+
 } // namespace imgdb

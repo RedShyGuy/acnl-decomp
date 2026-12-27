@@ -1,4 +1,5 @@
 #include "Bs/dBsSeadParticleDrawBase.h"
+#include "nn/nstd/nstd_String.h"
 #include "Bs/dBsCamera.h"
 #include "Bs/dBsSeadParticleDrawBaseHioNode.h"
 #include "g3d/g3d_System.h"
@@ -67,7 +68,7 @@ void BsSeadParticleDrawBase::Render(nw::gfx::MeshRenderer* /*renderer*/)
     const nw::gfx::Camera* camera = nw::gfx::DynamicCast<nw::gfx::Camera>(BsCamera::s_pInstance->m_MainG3dCamera.m_pNode);
     const sead::Matrix34<f32> view = *static_cast<const sead::Matrix34<f32>*>(&camera->m_ViewMatrix);
     u32* command = SeadParticle::GetInstance()->m_pSystem->beginRenderBillboard(start, view);
-    std::memcpy(command, m_pCommandBuffer, m_CommandWords * sizeof(u32));
+    nnnstdMemCpy(command, m_pCommandBuffer, m_CommandWords * sizeof(u32));
     command += m_CommandWords;
     command = SeadParticle::GetInstance()->m_pSystem->endRender(command);
     nngxMoveCommandbufferPointer((reinterpret_cast<uptr>(command) - reinterpret_cast<uptr>(start)) & ~3);

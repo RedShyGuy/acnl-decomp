@@ -108,14 +108,7 @@ public:
     void SetText(const wchar_t* text, const char* paneName, bool isFit, u16 length, int lineNum); // 0x0050A0E4
 
     // (inline) the root pane of the child goes below the pane of this layout
-    void AttachChild(const char* paneName, Object* child) // 0x00747968
-    {
-        nw::ut::SetBit(&child->GetRootPane()->m_Flag, nw::lyt::Pane::FLAG_BIT_INFLUENCED_ALPHA, true);
-        std::strncpy(child->m_ParentPaneName, paneName, 16);
-        child->m_pParent = this;
-        m_pChildren->PushBack(child);
-        GetRootPane()->FindPaneByName(paneName, true)->AppendChild(child->GetRootPane());
-    }
+    void AttachChild(const char* paneName, Object* child); // 0x00747968
     // (inline)
     void DetachChild(Object* child) // 0x007479D8
     {
@@ -123,10 +116,7 @@ public:
         child->ClearParent();
     }
     // (inline)
-    nw::lyt::Pane* FindPane(const char* name) // 0x00747A30
-    {
-        return GetRootPane()->FindPaneByName(name, true);
-    }
+    nw::lyt::Pane* FindPane(const char* name); // 0x00747A30
     nw::lyt::Pane* GetRootPane() { return m_Layout.GetRootPane(); }
     // (inline) the object is calculated and drawn or not; an attached one shows or hides its root pane with it
     void SetEnabled(bool enabled)

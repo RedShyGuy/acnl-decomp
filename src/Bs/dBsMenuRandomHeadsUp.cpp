@@ -48,22 +48,27 @@ void BsMenuRandomHeadsUp::UpdateTexts()
     m_Message.CommitText();
 }
 
-// 0x002F32C8 (name from the table)
-void BsMenuRandomHeadsUp::State_TextIn()
-{
-    if (!m_InAnim.IsDone()) {
-        m_InAnim.IncreaseFrame();
-        return;
-    }
-    m_Layout.UnbindAnimation(&m_InAnim, m_Layout.FindGroup("G_inout_00"), false);
-    Change(&BsMenuRandomHeadsUp::State_NextMessage);
-}
-
 // 0x002F3334 (name from the table)
 void BsMenuRandomHeadsUp::Trans_TextIn()
 {
     m_Layout.BindAnimation(&m_InAnim, m_Layout.FindGroup("G_inout_00"), false);
     m_InAnim.ssys::ma::lyt::FrameCtrl::SetFrame(0.0f);
+}
+
+// 0x002F3434 (name from the table)
+void BsMenuRandomHeadsUp::Trans_TextOut()
+{
+    m_Layout.BindAnimation(&m_OutAnim, m_Layout.FindGroup("G_inout_00"), false);
+    m_OutAnim.ssys::ma::lyt::FrameCtrl::SetFrame(0.0f);
+}
+
+// 0x002F3480 (name from the table)
+void BsMenuRandomHeadsUp::State_NextMessage()
+{
+    if (--m_Timer > 0) {
+        return;
+    }
+    Change(&BsMenuRandomHeadsUp::State_TextOut);
 }
 
 // 0x002F3380 (name from the table)
@@ -84,20 +89,15 @@ void BsMenuRandomHeadsUp::State_TextOut()
     Change(&BsMenuRandomHeadsUp::State_TextIn);
 }
 
-// 0x002F3434 (name from the table)
-void BsMenuRandomHeadsUp::Trans_TextOut()
+// 0x002F32C8 (name from the table)
+void BsMenuRandomHeadsUp::State_TextIn()
 {
-    m_Layout.BindAnimation(&m_OutAnim, m_Layout.FindGroup("G_inout_00"), false);
-    m_OutAnim.ssys::ma::lyt::FrameCtrl::SetFrame(0.0f);
-}
-
-// 0x002F3480 (name from the table)
-void BsMenuRandomHeadsUp::State_NextMessage()
-{
-    if (--m_Timer > 0) {
+    if (!m_InAnim.IsDone()) {
+        m_InAnim.IncreaseFrame();
         return;
     }
-    Change(&BsMenuRandomHeadsUp::State_TextOut);
+    m_Layout.UnbindAnimation(&m_InAnim, m_Layout.FindGroup("G_inout_00"), false);
+    Change(&BsMenuRandomHeadsUp::State_NextMessage);
 }
 
 // 0x002F34B0 (name from the table)

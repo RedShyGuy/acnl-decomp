@@ -1,4 +1,5 @@
 #include "sead/ptcl/seadGpuPtcle.h"
+#include "nn/nstd/nstd_String.h"
 #include "nn/gr/CTR/CTR_Api.h"
 #include "nn/gx/gx_Api.h"
 #include "nn/gxlow/CTR/CTR_Api.h"
@@ -208,16 +209,16 @@ u32* sead::ptcl::GpuPtcle::PreDraw(u32* cmd)
     out[4] = s_PointViewport.y;
     out[5] = s_PointViewport.x;
     cmd += 6;
-    memcpy(cmd, mShaderCmd, mShaderCmdSize);
+    nnnstdMemCpy(cmd, mShaderCmd, mShaderCmdSize);
     cmd = reinterpret_cast<u32*>(reinterpret_cast<u8*>(cmd) + (mShaderCmdSize & ~3));
-    memcpy(cmd, mPostCmd, mPostCmdSize);
+    nnnstdMemCpy(cmd, mPostCmd, mPostCmdSize);
     return reinterpret_cast<u32*>(reinterpret_cast<u8*>(cmd) + (mPostCmdSize & ~3));
 }
 
 // 0x0055CD64 | mk7dlp:bytes [tier B]
 u32* sead::ptcl::GpuPtcle::PostDraw(u32* cmd)
 {
-    memcpy(cmd, mPostCmd, mPostCmdSize);
+    std::memcpy(cmd, mPostCmd, mPostCmdSize);
     return reinterpret_cast<u32*>(reinterpret_cast<u8*>(cmd) + (mPostCmdSize & ~3));
 }
 

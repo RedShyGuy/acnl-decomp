@@ -93,6 +93,19 @@ void ItemSelectNameWindow::Trans_Wait()
     // empty (in the original too)
 }
 
+// 0x0031EBFC Select In
+void ItemSelectNameWindow::State_SelectIn()
+{
+    if (m_InAnim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_InAnim, m_Layout.FindGroup("G_name"), false);
+        m_Layout.Animate();
+        Change(&ItemSelectNameWindow::State_Wait);
+        return;
+    }
+    m_InAnim.IncreaseFrame();
+    m_Layout.Animate();
+}
+
 // 0x0031EA18 (name is ours)
 void ItemSelectNameWindow::Open(const SvFgName* item, nw::lyt::Pane* pane)
 {
@@ -149,19 +162,6 @@ void ItemSelectNameWindow::SetName(const script::IWord* word, nw::lyt::Pane* pan
         return;
     }
     Change(&ItemSelectNameWindow::State_SelectIn);
-}
-
-// 0x0031EBFC Select In
-void ItemSelectNameWindow::State_SelectIn()
-{
-    if (m_InAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_InAnim, m_Layout.FindGroup("G_name"), false);
-        m_Layout.Animate();
-        Change(&ItemSelectNameWindow::State_Wait);
-        return;
-    }
-    m_InAnim.IncreaseFrame();
-    m_Layout.Animate();
 }
 
 // 0x0031EC74 Select In

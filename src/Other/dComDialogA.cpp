@@ -281,82 +281,6 @@ void ComDialogA::Draw()
     ssys::ma::lyt::LayoutMgr::Get()->Register(&m_DialogLayout, true);
 }
 
-// 0x001AA430
-void ComDialogA::StartIn()
-{
-    if (IsState(&ComDialogA::State_Idle)) {
-        Change(&ComDialogA::State_In);
-    }
-}
-
-// 0x001AA484
-void ComDialogA::StartOut()
-{
-    if (!IsState(&ComDialogA::State_Idle)) {
-        return;
-    }
-    if (m_IsIconShown) {
-        Change(&ComDialogA::State_IconOut);
-    } else {
-        Change(&ComDialogA::State_Out);
-    }
-}
-
-// 0x001A9394
-void ComDialogA::Close()
-{
-    if (IsState(&ComDialogA::State_Idle) || IsState(&ComDialogA::State_Wait)) {
-        if (m_Kind == KIND_ONE_BUTTON) {
-            BsMenuMgr::s_Result = 1;
-        } else if (m_Kind == KIND_TWO_BUTTONS) {
-            BsMenuMgr::s_Result = 0;
-        }
-        if (m_IsIconShown) {
-            Change(&ComDialogA::State_IconOut);
-        } else {
-            Change(&ComDialogA::State_Out);
-        }
-        return;
-    }
-    m_IsCloseRequested = true;
-}
-
-// 0x0070B5D4
-u8 ComDialogA::GetDecidedIndex() const
-{
-    if (m_pOneButton != NULL) {
-        return m_pOneButton->GetDecidedIndex();
-    }
-    if (m_pTwoButtons != NULL) {
-        return m_pTwoButtons->GetDecidedIndex();
-    }
-    return 0;
-}
-
-// 0x0070B518
-u8 ComDialogA::GetSelectingOkIndex() const
-{
-    if (m_pOneButton != NULL) {
-        return m_pOneButton->GetSelectingOkIndex();
-    }
-    if (m_pTwoButtons != NULL) {
-        return m_pTwoButtons->GetSelectingOkIndex();
-    }
-    return 0;
-}
-
-// 0x0070B60C
-bool ComDialogA::IsSelectOkDone() const
-{
-    if (m_pOneButton != NULL) {
-        return m_pOneButton->IsSelectOkDone();
-    }
-    if (m_pTwoButtons != NULL) {
-        return m_pTwoButtons->IsSelectOkDone();
-    }
-    return false;
-}
-
 // 0x001A7E0C
 void ComDialogA::Compose()
 {
@@ -399,6 +323,105 @@ void ComDialogA::Compose()
     }
     SetupButtons();
     m_NextState = &ComDialogA::State_Wait;
+}
+
+// 0x001A81B0
+void ComDialogA::State_In()
+{
+    if (!m_InAnim.IsDone()) {
+        m_InAnim.IncreaseFrame();
+        return;
+    }
+    m_DialogLayout.Animate();
+    m_DialogLayout.UnbindAnimation(&m_InAnim, m_DialogLayout.FindGroup("G_dialog_A"), false);
+    if (!m_IsBlackShown) {
+        m_DialogLayout.UnbindAnimation(&m_InAnim, m_DialogLayout.FindGroup("G_black"), false);
+    }
+    if (m_pOneButton != NULL) {
+        m_pOneButton->SetFlags(ButtonActionControl::DISABLED, false);
+    }
+    if (m_pTwoButtons != NULL) {
+        m_pTwoButtons->SetFlags(ButtonActionControl::DISABLED, false);
+    }
+    m_IsBlackShown = true;
+    if (m_IsIconShown) {
+        Change(&ComDialogA::State_IconIn);
+    } else if (m_NextState != NULL) {
+        Change(m_NextState);
+    } else {
+        Change(&ComDialogA::State_Idle);
+    }
+}
+
+// 0x001AA430
+void ComDialogA::StartIn()
+{
+    if (IsState(&ComDialogA::State_Idle)) {
+        Change(&ComDialogA::State_In);
+    }
+}
+
+// 0x0070B5D4
+u8 ComDialogA::GetDecidedIndex() const
+{
+    if (m_pOneButton != NULL) {
+        return m_pOneButton->GetDecidedIndex();
+    }
+    if (m_pTwoButtons != NULL) {
+        return m_pTwoButtons->GetDecidedIndex();
+    }
+    return 0;
+}
+
+// 0x0070B518
+u8 ComDialogA::GetSelectingOkIndex() const
+{
+    if (m_pOneButton != NULL) {
+        return m_pOneButton->GetSelectingOkIndex();
+    }
+    if (m_pTwoButtons != NULL) {
+        return m_pTwoButtons->GetSelectingOkIndex();
+    }
+    return 0;
+}
+
+// 0x0070B60C
+bool ComDialogA::IsSelectOkDone() const
+{
+    if (m_pOneButton != NULL) {
+        return m_pOneButton->IsSelectOkDone();
+    }
+    if (m_pTwoButtons != NULL) {
+        return m_pTwoButtons->IsSelectOkDone();
+    }
+    return false;
+}
+
+// 0x001A7FDC
+void ComDialogA::State_Wait()
+{
+    if ((m_pOneButton != NULL || m_pTwoButtons != NULL) &&
+        (m_pOneButton != NULL ? m_pOneButton : static_cast<ControlButtonBase*>(m_pTwoButtons))->IsSelectOkDone()) {
+        const bool isLastPage = m_Text.IsLastPage();
+        m_Text.IsFirstPage();
+        if (isLastPage) {
+            u8 pressed = 0;
+            if (m_pOneButton != NULL || m_pTwoButtons != NULL) {
+                pressed = (m_pOneButton != NULL ? m_pOneButton : static_cast<ControlButtonBase*>(m_pTwoButtons))
+                              ->GetDecidedIndex();
+            }
+            g_DialogTextRequest.pressed = pressed;
+            BsMenuMgr::s_Result = pressed;
+            m_IsDecided = true;
+            Change(&ComDialogA::State_Idle);
+        } else {
+            Change(&ComDialogA::State_PageChange);
+        }
+        return;
+    }
+    if (m_IsCloseRequested) {
+        Close();
+    }
 }
 
 // 0x001A8834
@@ -617,31 +640,21 @@ void ComDialogA::Enter_Idle()
     // empty (in the original too)
 }
 
-// 0x001A7FDC
-void ComDialogA::State_Wait()
+// 0x001A8540
+void ComDialogA::State_Out()
 {
-    if ((m_pOneButton != NULL || m_pTwoButtons != NULL) &&
-        (m_pOneButton != NULL ? m_pOneButton : static_cast<ControlButtonBase*>(m_pTwoButtons))->IsSelectOkDone()) {
-        const bool isLastPage = m_Text.IsLastPage();
-        m_Text.IsFirstPage();
-        if (isLastPage) {
-            u8 pressed = 0;
-            if (m_pOneButton != NULL || m_pTwoButtons != NULL) {
-                pressed = (m_pOneButton != NULL ? m_pOneButton : static_cast<ControlButtonBase*>(m_pTwoButtons))
-                              ->GetDecidedIndex();
-            }
-            g_DialogTextRequest.pressed = pressed;
-            BsMenuMgr::s_Result = pressed;
-            m_IsDecided = true;
-            Change(&ComDialogA::State_Idle);
-        } else {
-            Change(&ComDialogA::State_PageChange);
-        }
+    if (!m_pOutAnim->IsDone()) {
+        m_pOutAnim->IncreaseFrame();
         return;
     }
-    if (m_IsCloseRequested) {
-        Close();
+    m_DialogLayout.Animate();
+    m_DialogLayout.UnbindAnimation(m_pOutAnim, m_DialogLayout.FindGroup("G_dialog_A"), false);
+    if (g_CommonDialogArg.isLast == 1) {
+        m_DialogLayout.UnbindAnimation(m_pOutAnim, m_DialogLayout.FindGroup("G_black"), false);
     }
+    SetFlagVisible(m_DialogLayout.FindPane("N_anime_00"), false);
+    m_IsCloseRequested = false;
+    Change(&ComDialogA::State_Idle);
 }
 
 // 0x001A80C8
@@ -676,31 +689,18 @@ void ComDialogA::Enter_Wait()
     }
 }
 
-// 0x001A81B0
-void ComDialogA::State_In()
+// 0x001A84B8
+void ComDialogA::State_IconIn()
 {
-    if (!m_InAnim.IsDone()) {
-        m_InAnim.IncreaseFrame();
-        return;
-    }
-    m_DialogLayout.Animate();
-    m_DialogLayout.UnbindAnimation(&m_InAnim, m_DialogLayout.FindGroup("G_dialog_A"), false);
-    if (!m_IsBlackShown) {
-        m_DialogLayout.UnbindAnimation(&m_InAnim, m_DialogLayout.FindGroup("G_black"), false);
-    }
-    if (m_pOneButton != NULL) {
-        m_pOneButton->SetFlags(ButtonActionControl::DISABLED, false);
-    }
-    if (m_pTwoButtons != NULL) {
-        m_pTwoButtons->SetFlags(ButtonActionControl::DISABLED, false);
-    }
-    m_IsBlackShown = true;
-    if (m_IsIconShown) {
-        Change(&ComDialogA::State_IconIn);
-    } else if (m_NextState != NULL) {
-        Change(m_NextState);
-    } else {
+    if (m_WaitInAnim.IsDone()) {
+        m_WaitLayout.UnbindAnimation(&m_WaitInAnim);
         Change(&ComDialogA::State_Idle);
+    } else {
+        m_WaitInAnim.IncreaseFrame();
+        m_WaitLayout.Animate();
+    }
+    if (g_Unknown952674 != 0) {
+        SoundMgr::SSetHeldSoundPan(g_Unknown952674, 0.0f);
     }
 }
 
@@ -728,21 +728,20 @@ void ComDialogA::Enter_In()
     g_DialogTextRequest.pressed = -1;
 }
 
-// 0x001A8540
-void ComDialogA::State_Out()
+// 0x001A8854
+void ComDialogA::State_IconOut()
 {
-    if (!m_pOutAnim->IsDone()) {
-        m_pOutAnim->IncreaseFrame();
-        return;
+    if (m_WaitOutAnim.IsDone()) {
+        m_WaitLayout.UnbindAnimation(&m_WaitOutAnim);
+        m_IsIconShown = false;
+        Change(&ComDialogA::State_Out);
+    } else {
+        m_WaitOutAnim.IncreaseFrame();
+        m_WaitLayout.Animate();
     }
-    m_DialogLayout.Animate();
-    m_DialogLayout.UnbindAnimation(m_pOutAnim, m_DialogLayout.FindGroup("G_dialog_A"), false);
-    if (g_CommonDialogArg.isLast == 1) {
-        m_DialogLayout.UnbindAnimation(m_pOutAnim, m_DialogLayout.FindGroup("G_black"), false);
+    if (g_Unknown952674 != 0) {
+        SoundMgr::SSetHeldSoundPan(g_Unknown952674, 0.0f);
     }
-    SetFlagVisible(m_DialogLayout.FindPane("N_anime_00"), false);
-    m_IsCloseRequested = false;
-    Change(&ComDialogA::State_Idle);
 }
 
 // 0x001A86BC
@@ -762,18 +761,16 @@ void ComDialogA::Enter_Out()
     }
 }
 
-// 0x001A84B8
-void ComDialogA::State_IconIn()
+// 0x001AA484
+void ComDialogA::StartOut()
 {
-    if (m_WaitInAnim.IsDone()) {
-        m_WaitLayout.UnbindAnimation(&m_WaitInAnim);
-        Change(&ComDialogA::State_Idle);
-    } else {
-        m_WaitInAnim.IncreaseFrame();
-        m_WaitLayout.Animate();
+    if (!IsState(&ComDialogA::State_Idle)) {
+        return;
     }
-    if (g_Unknown952674 != 0) {
-        SoundMgr::SSetHeldSoundPan(g_Unknown952674, 0.0f);
+    if (m_IsIconShown) {
+        Change(&ComDialogA::State_IconOut);
+    } else {
+        Change(&ComDialogA::State_Out);
     }
 }
 
@@ -787,20 +784,23 @@ void ComDialogA::Enter_IconIn()
     m_WaitLayout.Animate();
 }
 
-// 0x001A8854
-void ComDialogA::State_IconOut()
+// 0x001A9394
+void ComDialogA::Close()
 {
-    if (m_WaitOutAnim.IsDone()) {
-        m_WaitLayout.UnbindAnimation(&m_WaitOutAnim);
-        m_IsIconShown = false;
-        Change(&ComDialogA::State_Out);
-    } else {
-        m_WaitOutAnim.IncreaseFrame();
-        m_WaitLayout.Animate();
+    if (IsState(&ComDialogA::State_Idle) || IsState(&ComDialogA::State_Wait)) {
+        if (m_Kind == KIND_ONE_BUTTON) {
+            BsMenuMgr::s_Result = 1;
+        } else if (m_Kind == KIND_TWO_BUTTONS) {
+            BsMenuMgr::s_Result = 0;
+        }
+        if (m_IsIconShown) {
+            Change(&ComDialogA::State_IconOut);
+        } else {
+            Change(&ComDialogA::State_Out);
+        }
+        return;
     }
-    if (g_Unknown952674 != 0) {
-        SoundMgr::SSetHeldSoundPan(g_Unknown952674, 0.0f);
-    }
+    m_IsCloseRequested = true;
 }
 
 // 0x001A88EC
@@ -838,4 +838,10 @@ void ComDialogA::Enter_PageChange()
     if (m_pTwoButtons != NULL) {
         m_pTwoButtons->SetFlags(ButtonActionControl::DISABLED);
     }
+}
+
+// 0x0070B550
+bool ComDialogA::IsBusy() const
+{
+    return GetState() != &ComDialogA::State_Idle && GetState() != &ComDialogA::State_Wait;
 }

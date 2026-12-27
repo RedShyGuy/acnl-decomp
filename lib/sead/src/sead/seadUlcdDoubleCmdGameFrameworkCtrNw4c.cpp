@@ -30,13 +30,6 @@ sead::MethodTreeMgr* sead::UlcdDoubleCmdGameFrameworkCtrNw4c::createMethodTreeMg
     return new (heap, 4) UlcdMethodTreeMgr();
 }
 
-// 0x0054DF5C slot 0x08
-// 0x0054E1B4 (deleting dtor)
-sead::UlcdDoubleCmdGameFrameworkCtrNw4c::~UlcdDoubleCmdGameFrameworkCtrNw4c()
-{
-    // empty (in the original too)
-}
-
 // 0x0054DF94 slot 0x78 | nintendogs:callseq
 void sead::UlcdDoubleCmdGameFrameworkCtrNw4c::swapBuffer_()
 {

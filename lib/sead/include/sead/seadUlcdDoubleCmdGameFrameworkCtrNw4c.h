@@ -33,8 +33,9 @@ public:
         return &s_TypeInfo;
     }
     // (the original falls into the destructor of DoubleCmdGameFrameworkCtrNw4c with a nop)
-    virtual ~UlcdDoubleCmdGameFrameworkCtrNw4c(); // 0x0054DF5C slot 0x08
     // 0x0054E1B4 slot 0x0C (deleting dtor)
+    // (inline: the game's UlcdFramework calls the base destructor directly)
+    virtual ~UlcdDoubleCmdGameFrameworkCtrNw4c() {} // 0x0054DF5C slot 0x08
     virtual FrameBuffer* getMethodFrameBuffer(s32 methodType) const; // 0x0074E5FC slot 0x18
     virtual MethodTreeMgr* createMethodTreeMgr_(Heap* heap); // 0x00549000 slot 0x30
     virtual void procDraw_(); // 0x0054E098 slot 0x68 | slot vf_0x68 of sead::GameFrameworkCtrNw4c

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nstd/nstd_String.h"
 #include "nn/pia/local/local_LocalNetwork.h"
 #include "nn/pia/local/local_LocalSessionInfo.h"
 #include "nn/pia/local/local_UdsNetworkDescription.h"
@@ -78,8 +79,8 @@ public:
         for (u32 i = 0; i < pBuffer->m_InfoNum; i++) {
             LocalStationInfo& info = pBuffer->m_pInfos[i];
             info.m_Role = m_StationInfos[i].m_Role;
-            std::memcpy(info.m_UserName, m_StationInfos[i].m_UserName, sizeof(info.m_UserName));
-            std::memcpy(info.m_ScrambledLocalFriendCode, m_StationInfos[i].m_ScrambledLocalFriendCode, sizeof(info.m_ScrambledLocalFriendCode));
+            nnnstdMemCpy(info.m_UserName, m_StationInfos[i].m_UserName, sizeof(info.m_UserName));
+            nnnstdMemCpy(info.m_ScrambledLocalFriendCode, m_StationInfos[i].m_ScrambledLocalFriendCode, sizeof(info.m_ScrambledLocalFriendCode));
         }
         return nn::Result();
     }

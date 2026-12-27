@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuEdit.h"
+#include "nn/nstd/nstd_String.h"
 #include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 
@@ -629,7 +630,7 @@ oml::framework::Result BsMenuEdit::Draw()
     m_pNaviPicture->GetMaterial(0)->SetTexMap(0, &naviMap);
     m_Texture ^= 1;
     m_pPixels = GetPixels(m_Textures[m_Texture]);
-    std::memcpy(m_pPixels, GetPixels(m_Textures[m_Texture ^ 1]), m_CanvasBytes);
+    nnnstdMemCpy(m_pPixels, GetPixels(m_Textures[m_Texture ^ 1]), m_CanvasBytes);
 
     if (!m_ToolButton.m_IsAttached) {
         ssys::ma::lyt::LayoutMgr::Get()->Register(&m_ToolButton.m_Layout, true);
@@ -788,7 +789,7 @@ void BsMenuEdit::SaveUndo()
 {
     const u8 previous = m_UndoTexture;
     m_UndoTexture ^= 1;
-    std::memcpy(m_pUndoPixels[m_UndoTexture], m_pUndoPixels[previous], m_CanvasBytes);
+    nnnstdMemCpy(m_pUndoPixels[m_UndoTexture], m_pUndoPixels[previous], m_CanvasBytes);
     nw::lyt::Size& size = m_pUndoPicture->m_Size;
     size.width = size.width < 0.0f ? -size.width : size.width;
     m_Buttons[BUTTON_UNDO].m_SeOk = SE_SYS_EDIT_UNDO;
@@ -866,7 +867,7 @@ void BsMenuEdit::SetupCanvas()
     for (s32 i = 0; i < 2; i++) {
         m_UndoTextures[i] = nw::gfx::res::ResImageTexture::CreateDynamic(description, &m_Allocator);
         m_pUndoPixels[i] = GetPixels(m_UndoTextures[i]);
-        std::memcpy(m_pUndoPixels[i], m_pPixels, m_CanvasBytes);
+        nnnstdMemCpy(m_pUndoPixels[i], m_pPixels, m_CanvasBytes);
     }
     SetFlagVisible(m_pFacePicture, false);
 }
@@ -951,7 +952,7 @@ void BsMenuEdit::ApplyCanvas()
 void BsMenuEdit::LoadCanvas()
 {
     s_EditDesign.WriteToTexture(m_UndoTextures[m_UndoTexture].ptr(), static_cast<u8>(m_EditedPart));
-    std::memcpy(m_pPixels, m_pUndoPixels[m_UndoTexture], m_CanvasBytes);
+    nnnstdMemCpy(m_pPixels, m_pUndoPixels[m_UndoTexture], m_CanvasBytes);
     if (s_Settings.isSpecial) {
         DrawSpecialFrame(m_pPixels);
     }
@@ -1260,7 +1261,7 @@ void BsMenuEdit::ToolFill()
         }
         SoundMgr::PlaySound(SE_SYS_EDIT_PAINT_ALL, 0.0f);
     }
-    std::memcpy(m_pUndoPixels[m_UndoTexture], m_pPixels, m_CanvasBytes);
+    nnnstdMemCpy(m_pUndoPixels[m_UndoTexture], m_pPixels, m_CanvasBytes);
     s_EditDesign.ReadFromTexture(m_UndoTextures[m_UndoTexture].ptr(), static_cast<u8>(m_EditedPart));
 }
 
@@ -1287,7 +1288,7 @@ void BsMenuEdit::ToolBucket()
         FloodFill(x, y, target);
         SoundMgr::PlaySound(SE_SYS_EDIT_PAINT_REGION, GetTouchPan());
     }
-    std::memcpy(m_pUndoPixels[m_UndoTexture], m_pPixels, m_CanvasBytes);
+    nnnstdMemCpy(m_pUndoPixels[m_UndoTexture], m_pPixels, m_CanvasBytes);
     s_EditDesign.ReadFromTexture(m_UndoTextures[m_UndoTexture].ptr(), static_cast<u8>(m_EditedPart));
 }
 
@@ -1338,14 +1339,14 @@ void BsMenuEdit::ToolLine()
         MoveToPixelCorner(&end, x, y, m_SizeKind);
         m_pLinePoints[1]->SetTranslate(end);
         // the line is drawn again on the pixels before it
-        std::memcpy(m_pPixels, m_pUndoPixels[m_UndoTexture], m_CanvasBytes);
+        nnnstdMemCpy(m_pPixels, m_pUndoPixels[m_UndoTexture], m_CanvasBytes);
         PlotLine(s_LineStartX, s_LineStartY, x, y, &BsMenuEdit::PlotBlock<1>);
         ApplyCanvas();
     } else {
         if (!g_TouchState.prevIsTouch || !m_IsDrawing) {
             return;
         }
-        std::memcpy(m_pUndoPixels[m_UndoTexture], m_pPixels, m_CanvasBytes);
+        nnnstdMemCpy(m_pUndoPixels[m_UndoTexture], m_pPixels, m_CanvasBytes);
         s_EditDesign.ReadFromTexture(m_UndoTextures[m_UndoTexture].ptr(), static_cast<u8>(m_EditedPart));
         SetFlagVisible(m_LineLayout.GetRootPane(), false);
         m_IsDrawing = false;
@@ -1682,7 +1683,7 @@ void BsMenuEdit::State_Watch()
                 m_Buttons[BUTTON_UNDO].m_SeOk = size.width < 0.0f ? SE_SYS_EDIT_REDO : SE_SYS_EDIT_UNDO;
                 m_Buttons[BUTTON_UNDO].m_OkSoundEnabled = true;
                 m_UndoTexture ^= 1;
-                std::memcpy(m_pPixels, m_pUndoPixels[m_UndoTexture], m_CanvasBytes);
+                nnnstdMemCpy(m_pPixels, m_pUndoPixels[m_UndoTexture], m_CanvasBytes);
             }
             s_EditDesign.ReadFromTexture(m_UndoTextures[m_UndoTexture].ptr(), static_cast<u8>(m_EditedPart));
             break;

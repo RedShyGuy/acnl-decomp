@@ -540,7 +540,8 @@ nn::Result nn::pia::session::Session::BrowseSessionAsync(const SessionSearchCrit
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    result = m_pBrowseMatchmakeJob->Startup(&m_CallContext, m_pMatchmakeSessions[m_CurrentIndex], pCriteria);
+    CommonMatchmakeSession* pMatchmakeSession = m_pMatchmakeSessions[m_CurrentIndex];
+    result = m_pBrowseMatchmakeJob->Startup(&m_CallContext, pMatchmakeSession, pCriteria);
     if (result.IsSuccess()) {
         m_pBrowseMatchmakeJob->Ready(false);
         m_AsyncType = ASYNC_TYPE_BROWSE;
@@ -1579,6 +1580,30 @@ nn::pia::session::Session::Status nn::pia::session::Session::GetStatus() const
     default:
         return STATUS_NONE;
     }
+}
+
+// 0x00734908
+bool nn::pia::session::Session::IsCloseParticipationAsyncCompleted() const
+{
+    return m_AsyncType == ASYNC_TYPE_CLOSE_PARTICIPATION && m_CallContext.IsFinished();
+}
+
+// 0x007348D8
+bool nn::pia::session::Session::IsOpenParticipationAsyncCompleted() const
+{
+    return m_AsyncType == ASYNC_TYPE_OPEN_PARTICIPATION && m_CallContext.IsFinished();
+}
+
+// 0x00734874
+nn::Result nn::pia::session::Session::GetCloseParticipationAsyncResult() const
+{
+    return GetAsyncResult(ASYNC_TYPE_CLOSE_PARTICIPATION);
+}
+
+// 0x0073483C
+nn::Result nn::pia::session::Session::GetOpenParticipationAsyncResult() const
+{
+    return GetAsyncResult(ASYNC_TYPE_OPEN_PARTICIPATION);
 }
 
 } // namespace session

@@ -57,3 +57,9 @@ u16 TextureImage16::GetPixel(u32 x, u32 y) const
 {
     return m_pData[GetIndex(x, y)];
 }
+
+// 0x006A3704
+void TextureImage8::SetPixel(u32 x, u32 y, u8 value)
+{
+    static_cast<u8*>(static_cast<void*>(m_pData))[GetIndex(x, y)] = value;
+}

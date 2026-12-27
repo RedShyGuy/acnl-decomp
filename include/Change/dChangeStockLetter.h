@@ -18,7 +18,7 @@ struct SvMail;
 class ChangeStockLetter : public ::ChangeListBase, public ::state::Mode<ChangeStockLetter>
 {
 public:
-    static const s32 ICON_NUM = 10;
+    static const u32 ICON_NUM = 10;
 
     ChangeStockLetter(); // 0x002CCA88 (name after the RTTI)
     // 0x002CCB80 (deleting dtor)
@@ -33,10 +33,7 @@ public:
     void UpdateIcon(s32 index); // 0x002CC77C
     SvMail* GetLetter(s32 index); // 0x002CC9BC
     // (inline copy) the node index is one of the icons
-    bool IsIconIndex(s32 index) const // 0x0071FA1C
-    {
-        return m_FirstIconIndex <= index && index < m_FirstIconIndex + ICON_NUM;
-    }
+    bool IsIconIndex(s32 index) const; // 0x0071FA1C
     // (inline) the slot of a node index (-1: not an icon)
     s32 GetSlot(s32 index) const
     {

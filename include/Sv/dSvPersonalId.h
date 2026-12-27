@@ -38,7 +38,7 @@ struct SvPlayerId {
     /* 0x0015 */ u8 pad_0x15;
 
     // (copy for the game; name is ours) a player is set (pid != 0)
-    bool IsValid() const { return pid != 0; } // 0x0071ABF0
+    bool IsValid() const; // 0x0071ABF0
 };
 ASSERT_SIZE(SvPlayerId, 0x16);
 

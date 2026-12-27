@@ -66,14 +66,7 @@ public:
     void GetTextGlobalMtx(nn::math::MTX34* pMtx) const; // 0x0073E6C4 | nintendogs:bytes [tier A]
 
     // (inline, a copy out of line for the game; name is ours)
-    void SetTextPositionH(u8 pos) // 0x004BC270 (name is ours)
-    {
-        const bool isChanged = (m_TextPosition % 3) != pos;
-        m_IsTextChanged |= isChanged;
-        if (isChanged) {
-            m_TextPosition = (m_TextPosition / 3) * 3 + pos;
-        }
-    }
+    void SetTextPositionH(u8 pos); // 0x004BC270 (name is ours)
     // (inline)
     void SetTagProcessor(TagProcessor* pTagProcessor)
     {

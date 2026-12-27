@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string.h>
+#include "nn/nstd/nstd_String.h"
 
 #include "decomp.h"
 #include "nn/math/math_MTX34.h"
@@ -35,7 +36,7 @@ inline void SetupDynamicResSceneObject(ResSceneObjectData* pResource, u32 typeIn
             length = DYNAMIC_RESOURCE_NAME_MAX;
         }
         char* pName = static_cast<char*>(pAllocator->Alloc(length + 1, 4));
-        std::memcpy(pName, name, length);
+        nnnstdMemCpy(pName, name, length);
         pName[length] = 0;
         pResource->name.Set(pName);
     } else {

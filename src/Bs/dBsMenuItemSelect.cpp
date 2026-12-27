@@ -55,28 +55,12 @@ void BsMenuItemSelect::Trans_Idle()
     // empty (in the original too)
 }
 
-// 0x002B0134 (name from the table)
-void BsMenuItemSelect::State_ButtonIn()
-{
-    if (!m_Button.m_Control.IsBusy()) {
-        Change(&BsMenuItemSelect::State_Wait);
-    }
-}
-
 // 0x002B0168 (name from the table)
 void BsMenuItemSelect::Trans_ButtonIn()
 {
     ControlButtonBase& buttons = m_Button.m_Control;
     buttons.StartIn();
     buttons.SetButtonDisabled(Control2Button::BUTTON_RIGHT, true);
-}
-
-// 0x002B0190 (name from the table)
-void BsMenuItemSelect::State_ButtonOut()
-{
-    if (!m_Button.m_Control.IsBusy()) {
-        Change(&BsMenuItemSelect::State_Out);
-    }
 }
 
 // 0x002B01C4 (name from the table)
@@ -87,18 +71,6 @@ void BsMenuItemSelect::Trans_ButtonOut()
         m_NameWindow.Hide();
     }
     m_Button.m_Control.StartOut();
-}
-
-// 0x002B0204 (name from the table)
-void BsMenuItemSelect::State_ErrorIn()
-{
-    if (BsMenuTab::s_Flags & BsMenuTab::MENU_OUT) {
-        Change(&BsMenuItemSelect::State_ButtonOut);
-        return;
-    }
-    if (BsCommonDialog::GetInstance() != NULL) {
-        Change(&BsMenuItemSelect::State_ErrorWait);
-    }
 }
 
 // 0x002B0250 (name from the table)
@@ -118,14 +90,6 @@ void BsMenuItemSelect::Trans_ErrorIn()
     BsMenuMgr::Func6D406C(true);
 }
 
-// 0x002B02BC (name from the table)
-void BsMenuItemSelect::State_In()
-{
-    if (!m_Title.IsBusy() && !m_Window.IsMoving()) {
-        Change(&BsMenuItemSelect::State_ButtonIn);
-    }
-}
-
 // 0x002B0300 (name from the table)
 void BsMenuItemSelect::State_Wrapping()
 {
@@ -133,6 +97,14 @@ void BsMenuItemSelect::State_Wrapping()
         if (++m_WrapTimer > WRAP_WAIT_FRAMES) {
             Change(&BsMenuItemSelect::State_ButtonOut);
         }
+    }
+}
+
+// 0x002B02BC (name from the table)
+void BsMenuItemSelect::State_In()
+{
+    if (!m_Title.IsBusy() && !m_Window.IsMoving()) {
+        Change(&BsMenuItemSelect::State_ButtonIn);
     }
 }
 
@@ -160,6 +132,31 @@ void BsMenuItemSelect::Trans_Wrapping()
     m_WrapTimer = 0;
 }
 
+// 0x002B04F4 (name from the table)
+void BsMenuItemSelect::State_Out()
+{
+    if (!m_Title.IsBusy() && !m_Window.IsMoving()) {
+        Change(&BsMenuItemSelect::State_Idle);
+        StopSelf();
+    }
+}
+
+// 0x002B0134 (name from the table)
+void BsMenuItemSelect::State_ButtonIn()
+{
+    if (!m_Button.m_Control.IsBusy()) {
+        Change(&BsMenuItemSelect::State_Wait);
+    }
+}
+
+// 0x002B0190 (name from the table)
+void BsMenuItemSelect::State_ButtonOut()
+{
+    if (!m_Button.m_Control.IsBusy()) {
+        Change(&BsMenuItemSelect::State_Out);
+    }
+}
+
 // 0x002B0484 (name from the table)
 void BsMenuItemSelect::State_ErrorWait()
 {
@@ -174,15 +171,6 @@ void BsMenuItemSelect::State_ErrorWait()
     buttons->UnselectCurrent();
     buttons->Reset();
     Change(&BsMenuItemSelect::State_Wait);
-}
-
-// 0x002B04F4 (name from the table)
-void BsMenuItemSelect::State_Out()
-{
-    if (!m_Title.IsBusy() && !m_Window.IsMoving()) {
-        Change(&BsMenuItemSelect::State_Idle);
-        StopSelf();
-    }
 }
 
 // 0x002B0544 (name from the table)
@@ -307,6 +295,18 @@ void BsMenuItemSelect::State_Wait()
         }
     }
     Change(&BsMenuItemSelect::State_ButtonOut);
+}
+
+// 0x002B0204 (name from the table)
+void BsMenuItemSelect::State_ErrorIn()
+{
+    if (BsMenuTab::s_Flags & BsMenuTab::MENU_OUT) {
+        Change(&BsMenuItemSelect::State_ButtonOut);
+        return;
+    }
+    if (BsCommonDialog::GetInstance() != NULL) {
+        Change(&BsMenuItemSelect::State_ErrorWait);
+    }
 }
 
 // 0x002B0A0C (name from the table)

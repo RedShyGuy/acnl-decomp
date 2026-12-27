@@ -1,6 +1,7 @@
 #include "netgame/dGameGlobals.h"
 #include "fgobj/fgobj_Extern.h"
 #include "script/dScriptExtern.h"
+#include "event/event_Extern.h"
 
 namespace netgame {
 // (bits 0..3: the chat of a player is on, 4..7: set by BsBalloonChat from the other players; the static initializer of
@@ -21,9 +22,16 @@ SvFgName Unknown954238::Items::GetIslandShopItem(u32 index) const
         return SvFgName::s_Empty;
     }
     if (index == 3 && GetNetgameType() != TYPE_RANDOM_MATCH && !IsMultiplePlayer()) {
-        return SvFgName(SvFgName::NAME_CLUB_TORTIMER_FORM_SPRITE);
+        return SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_CLUB_TORTIMER_FORM_SPRITE));
     }
     // (the words are SvFgName)
     return *reinterpret_cast<const SvFgName*>(&words[index]);
 }
 } // namespace netgame
+
+namespace event {
+// (the original addresses it directly in event_Api, BsEventMgr, BsNpcMgr and the day change: it is defined in a
+// file that does not use it, between the data of AcFtrBed and AcNpcSpTourDesk; which one is not known)
+// 0x0094EDF8
+u8 g_Unknown94EDF8;
+} // namespace event

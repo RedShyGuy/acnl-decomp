@@ -67,7 +67,7 @@ public:
     {
         return (GetState() == &ItemSelectWindow::State_SelectOut) | (GetState() == &ItemSelectWindow::State_SelectIn);
     }
-    bool IsWaiting() const { return GetState() == &ItemSelectWindow::State_Wait; } // 0x0071DE5C
+    bool IsWaiting() const; // 0x0071DE5C
 
 private:
     // the rows of the choices, the sizes of the window and the name window

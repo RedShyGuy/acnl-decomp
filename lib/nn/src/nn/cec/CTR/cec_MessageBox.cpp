@@ -1120,7 +1120,8 @@ nn::Result nn::cec::CTR::MessageBox::ReadMessageBoxInfo(MessageBoxInfo* info, u3
     }
     u32 readSize = 0;
     memset(info, 0, sizeof(MessageBoxInfo));
-    nn::Result result = OpenAndReadFile(reinterpret_cast<u8*>(info), sizeof(MessageBoxInfo), &readSize, programId, CEC_PATH_MBOX_INFO, OPEN_READ | OPEN_CHECK);
+    u32 flags = OPEN_READ | OPEN_CHECK;
+    nn::Result result = OpenAndReadFile(reinterpret_cast<u8*>(info), sizeof(MessageBoxInfo), &readSize, programId, CEC_PATH_MBOX_INFO, flags);
     if (result.GetDescription() == DESCRIPTION_INVALID_HANDLE) {
         return result;
     }

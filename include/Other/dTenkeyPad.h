@@ -63,10 +63,7 @@ public:
     void StartIn(); // 0x006F69D0
     void StartOut(); // 0x006F6A44
     // the pad is coming in or going out (copy in the common area)
-    bool IsBusy() const // 0x00771B84
-    {
-        return (GetState() == &TenkeyPad::State_Out) | (GetState() == &TenkeyPad::State_In);
-    }
+    bool IsBusy() const; // 0x00771B84
 
 private:
     // the buttons B_nmBtn_nn with the animations nmbr_key_*

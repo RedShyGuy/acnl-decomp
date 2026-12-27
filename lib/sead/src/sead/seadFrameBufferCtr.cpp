@@ -1,4 +1,5 @@
 #include "sead/seadFrameBufferCtr.h"
+#include "nn/nstd/nstd_String.h"
 #include "nn/gx/gx_Api.h"
 #include "sead/seadCommandBufferCtr.h"
 
@@ -39,7 +40,7 @@ void sead::FrameBufferCtr::clearImpl_(u32 flags, const Color4f& color, f32 depth
     if (flags & 4) {
         mask |= nn::gr::CTR::FrameBuffer::STENCIL_BUFFER_BIT;
     }
-    std::memcpy(&mGrFrameBuffer.m_ColorBuffer.m_ClearColorR, &color, sizeof(Color4f));
+    nnnstdMemCpy(&mGrFrameBuffer.m_ColorBuffer.m_ClearColorR, &color, sizeof(Color4f));
     mGrFrameBuffer.m_DepthStencilBuffer.m_ClearDepth = depth;
     mGrFrameBuffer.m_DepthStencilBuffer.m_ClearStencil = stencil;
     nngxFlush3DCommand();

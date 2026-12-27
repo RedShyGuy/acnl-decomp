@@ -137,8 +137,8 @@ public:
         s32 GetCount(u32 player) const; // 0x001CE500
         void ClearCommand(); // 0x001CE544
         void SetMinutes(u32 minutes); // 0x001CE554
-        u32 GetRequest() const { return (m_Bytes[0] << 26) >> 30; } // 0x0070EFD4
-        u32 GetMode() const { return m_Word >> 30; } // 0x0070EFE4
+        u32 GetRequest() const; // 0x0070EFD4
+        u32 GetMode() const; // 0x0070EFE4
         u32 GetFlag() const { return (m_Half & 0x8000) >> 15; } // 0x0070EFF0
         bool IsForMe() const; // 0x0070F000
         u32 GetCommand() const { return (m_Word << 5) >> 28; } // 0x0070F034

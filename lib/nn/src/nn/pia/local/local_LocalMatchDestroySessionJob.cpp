@@ -53,16 +53,16 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchDestroySessionJob::Wait
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
-// 0x00422DC4
-void nn::pia::local::LocalMatchDestroySessionJob::vf_0x24()
-{
-    SetStep(&LocalMatchDestroySessionJob::DestroyLocalNetwork, "LocalMatchDestroySessionJob::DestroyLocalNetwork");
-}
-
 // 0x00422E20
 void nn::pia::local::LocalMatchDestroySessionJob::vf_0x20()
 {
     SetStep(&DestroySessionJob::MeshCleanup, "DestroySessionJob::MeshCleanup");
+}
+
+// 0x00422DC4
+void nn::pia::local::LocalMatchDestroySessionJob::vf_0x24()
+{
+    SetStep(&LocalMatchDestroySessionJob::DestroyLocalNetwork, "LocalMatchDestroySessionJob::DestroyLocalNetwork");
 }
 
 // 0x00422E68

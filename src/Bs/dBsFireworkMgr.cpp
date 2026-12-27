@@ -357,7 +357,7 @@ void BsFireworkMgr::FireDesign(s32 index)
     if (PlayerIsOwnSaveValid()) {
         SvPlayer* owner = GetGardenData()->players.Get(player & 0xFF);
         if (owner != NULL && owner->playerInfo.IsValid()) {
-            owner->initiative.AddProgress(SvInitiative::PyrotechnicPro, 1);
+            owner->AddInitiativeProgress(SvInitiative::PyrotechnicPro, 1);
         }
     }
     StartSound(SE_ENV_FIREWORKS_BURST_S, slot);

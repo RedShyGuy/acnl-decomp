@@ -47,6 +47,34 @@ void nn::pia::session::LeaveWithHostMigrationJob::CleanupStatus()
     m_IsWaitingResponse = false;
 }
 
+// 0x00443468 (name is ours)
+bool nn::pia::session::LeaveWithHostMigrationJob::Startup(nn::pia::common::CallContext* pCallContext)
+{
+    if (m_IsRunning) {
+        return false;
+    }
+    common::Time now;
+    now.SetNow();
+    m_Deadline = now + common::TimeSpan(common::TimeSpan::GetTicksPerMSec().GetTick() * m_TimeoutMSec);
+    if (pCallContext != NULL) {
+        m_pCallContext = pCallContext;
+        pCallContext->InitiateCall();
+    }
+    m_IsRunning = true;
+    Mesh::s_pInstance->EndMonitoring(Mesh::DISCONNECT_REASON_LEAVE);
+    Reset(true);
+    SetStep(&LeaveWithHostMigrationJob::CheckHostMigrationProcess, "LeaveWithHostMigrationJob::CheckHostMigrationProcess");
+    return true;
+}
+
+// 0x00442EE8 | fefates:bytes [tier B]
+void nn::pia::session::LeaveWithHostMigrationJob::ReceiveMigrationResponse(nn::pia::StationIndex stationIndex)
+{
+    if (stationIndex <= STATION_INDEX_MAX) {
+        m_IsWaitingResponses[stationIndex] = false;
+    }
+}
+
 // 0x00442E20
 nn::pia::common::ExecuteResult nn::pia::session::LeaveWithHostMigrationJob::WaitMigrationResponse()
 {
@@ -60,29 +88,6 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveWithHostMigrationJob::Wait
     }
     m_IsWaitingResponse = false;
     SetStep(&LeaveWithHostMigrationJob::CleanupMesh, "LeaveWithHostMigrationJob::CleanupMesh");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-}
-
-// 0x00442EE8 | fefates:bytes [tier B]
-void nn::pia::session::LeaveWithHostMigrationJob::ReceiveMigrationResponse(nn::pia::StationIndex stationIndex)
-{
-    if (stationIndex <= STATION_INDEX_MAX) {
-        m_IsWaitingResponses[stationIndex] = false;
-    }
-}
-
-// 0x00442F00
-nn::pia::common::ExecuteResult nn::pia::session::LeaveWithHostMigrationJob::WaitHostMigrationProcess()
-{
-    if (Mesh::s_pInstance->m_pProcessHostMigrationJob->m_IsRunning) {
-        // a migration of the stations runs already
-        if (common::Scheduler::s_pInstance->m_DispatchTime < m_Deadline) {
-            return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-        }
-        SetStep(&LeaveWithHostMigrationJob::CleanupMesh, "LeaveWithHostMigrationJob::CleanupMesh");
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    SetStep(&LeaveWithHostMigrationJob::SendStartMigrationMessage, "LeaveWithHostMigrationJob::SendStartMigrationMessage");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
@@ -104,6 +109,21 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveWithHostMigrationJob::Chec
             SetStep(&LeaveWithHostMigrationJob::SendStartMigrationMessage, "LeaveWithHostMigrationJob::SendStartMigrationMessage");
         }
     }
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+}
+
+// 0x00442F00
+nn::pia::common::ExecuteResult nn::pia::session::LeaveWithHostMigrationJob::WaitHostMigrationProcess()
+{
+    if (Mesh::s_pInstance->m_pProcessHostMigrationJob->m_IsRunning) {
+        // a migration of the stations runs already
+        if (common::Scheduler::s_pInstance->m_DispatchTime < m_Deadline) {
+            return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+        }
+        SetStep(&LeaveWithHostMigrationJob::CleanupMesh, "LeaveWithHostMigrationJob::CleanupMesh");
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    SetStep(&LeaveWithHostMigrationJob::SendStartMigrationMessage, "LeaveWithHostMigrationJob::SendStartMigrationMessage");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
@@ -131,18 +151,6 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveWithHostMigrationJob::Send
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
-// 0x00443334
-nn::pia::common::ExecuteResult nn::pia::session::LeaveWithHostMigrationJob::SendStartMultiMigrationMessage()
-{
-    if (Mesh::s_pInstance->m_pMeshProtocol->SendMultiMigrationRanking(m_IsWaitingResponses)) {
-        m_IsWaitingResponse = true;
-        SetStep(&LeaveWithHostMigrationJob::WaitMigrationResponse, "LeaveWithHostMigrationJob::WaitMigrationResponse");
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-    }
-    SetStep(&LeaveWithHostMigrationJob::CleanupMesh, "LeaveWithHostMigrationJob::CleanupMesh");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-}
-
 // 0x00443420 | fefates:bytes [tier B]
 void nn::pia::session::LeaveWithHostMigrationJob::Cleanup()
 {
@@ -156,24 +164,16 @@ void nn::pia::session::LeaveWithHostMigrationJob::Cleanup()
     m_Deadline = common::Time();
 }
 
-// 0x00443468 (name is ours)
-bool nn::pia::session::LeaveWithHostMigrationJob::Startup(nn::pia::common::CallContext* pCallContext)
+// 0x00443334
+nn::pia::common::ExecuteResult nn::pia::session::LeaveWithHostMigrationJob::SendStartMultiMigrationMessage()
 {
-    if (m_IsRunning) {
-        return false;
+    if (Mesh::s_pInstance->m_pMeshProtocol->SendMultiMigrationRanking(m_IsWaitingResponses)) {
+        m_IsWaitingResponse = true;
+        SetStep(&LeaveWithHostMigrationJob::WaitMigrationResponse, "LeaveWithHostMigrationJob::WaitMigrationResponse");
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
-    common::Time now;
-    now.SetNow();
-    m_Deadline = now + common::TimeSpan(common::TimeSpan::GetTicksPerMSec().GetTick() * m_TimeoutMSec);
-    if (pCallContext != NULL) {
-        m_pCallContext = pCallContext;
-        pCallContext->InitiateCall();
-    }
-    m_IsRunning = true;
-    Mesh::s_pInstance->EndMonitoring(Mesh::DISCONNECT_REASON_LEAVE);
-    Reset(true);
-    SetStep(&LeaveWithHostMigrationJob::CheckHostMigrationProcess, "LeaveWithHostMigrationJob::CheckHostMigrationProcess");
-    return true;
+    SetStep(&LeaveWithHostMigrationJob::CleanupMesh, "LeaveWithHostMigrationJob::CleanupMesh");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
 // 0x00443570 | fefates:bytes [tier B]

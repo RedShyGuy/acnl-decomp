@@ -1,4 +1,5 @@
 #include "g3d/dSkeletalModel.h"
+#include "nn/nstd/nstd_String.h"
 #include <string.h>
 #include "g3d/dBaseAnim.h"
 #include "g3d/dGroupSkeletalAnim.h"
@@ -73,8 +74,8 @@ void g3d::SkeletalModel::CopyWorldPose(const SkeletalModel& other)
     const nw::gfx::Skeleton::MatrixArray* otherMatrices =
         static_cast<const nw::gfx::Skeleton*>(other.GetSkeletalModel()->GetSkeleton())->GetWorldMatrices();
     // (only 36 bytes of each transform: so in the original)
-    std::memcpy(static_cast<void*>(transforms->begin()), otherTransforms->begin(), transforms->size() * WORLD_TRANSFORM_COPY_SIZE);
-    std::memcpy(static_cast<void*>(matrices->begin()), otherMatrices->begin(), transforms->size() * sizeof(nn::math::MTX34));
+    nnnstdMemCpy(static_cast<void*>(transforms->begin()), otherTransforms->begin(), transforms->size() * WORLD_TRANSFORM_COPY_SIZE);
+    nnnstdMemCpy(static_cast<void*>(matrices->begin()), otherMatrices->begin(), transforms->size() * sizeof(nn::math::MTX34));
 }
 
 // 0x004EDE00 (name is ours)

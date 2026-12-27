@@ -33,8 +33,9 @@ public:
     WordFix() : WordPtr(m_Buffer, N)
     {
         std::memset(m_Buffer, 0, sizeof(m_Buffer));
-        for (u32 i = 0; i < N; i++) {
-            m_Buffer[i] = WORD_NULL_CHAR;
+        char16* p = m_Buffer;
+        for (u32 i = N; i != 0; i--) {
+            *p++ = WORD_NULL_CHAR;
         }
     }
     virtual ~WordFix() {}

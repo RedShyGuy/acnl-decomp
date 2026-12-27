@@ -216,3 +216,12 @@ bool SoundDataLoadMgr::IsLoaded(u32 itemId, u32 loadFlag) const
 {
     return static_cast<nw::snd::internal::SoundArchiveLoader*>(m_pPlayer->m_pSoundDataMgr)->IsDataLoaded(itemId, loadFlag);
 }
+
+// 0x0071DFCC
+bool SoundDataLoadMgr::HasHeap(u32 index) const
+{
+    if (index >= HEAP_NUM) {
+        return false;
+    }
+    return m_pHeaps[index] != NULL;
+}

@@ -69,3 +69,12 @@ bool ChangeStockRental::IsIconIndex(s32 index) const
 {
     return m_FirstIconIndex <= index && index < m_FirstIconIndex + ICON_NUM;
 }
+
+// 0x0071FA70
+const SvFgName* ChangeStockRental::GetItem(s32 index) const
+{
+    if (netgame::GetNetgameType() == netgame::TYPE_DREAM || stage::IsKind(stage::KIND_ISLAND, stage::GetCurrent())) {
+        return Func2D5D3C(GetSlot(index));
+    }
+    return TourData::s_pInstance->Func76F648(GetSlot(index));
+}

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nstd/nstd_String.h"
 #include "nn/pia/local/local_LocalAroundNetworkSearchManager.h"
 #include "nn/pia/local/local_LocalNetworkTypes.h"
 #include "nn/pia/local/local_UdsNetworkDescription.h"
@@ -44,7 +45,7 @@ public:
             if (m_Statuses[i].m_LifeTime == 0) {
                 continue;
             }
-            std::memcpy(static_cast<UdsAroundNetworkInfo*>(pBuffer) + num, m_Statuses[i].m_pInfo, sizeof(UdsAroundNetworkInfo));
+            nnnstdMemCpy(static_cast<UdsAroundNetworkInfo*>(pBuffer) + num, m_Statuses[i].m_pInfo, sizeof(UdsAroundNetworkInfo));
             num++;
         }
         *pNum = num;

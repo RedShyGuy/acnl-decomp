@@ -118,6 +118,8 @@ struct SvGardenData {
     bool IsValid(bool isLogged); // 0x00758F94
     // the villagers
     SvNpcData* GetNpcData(); // 0x002FB32C (name is ours)
+    // the house of the player (SvPlayerHouseList::Get; name is ours)
+    SvPlayerHouse* GetPlayerHouse(u32 index) { return townData.playerHouses.Get(index); }
     // (game code of the file of the save data in memory; names are ours) everything is cleared / set up again after
     // a load / the play time goes up (at most to the largest time) / the time 0x1AE6E becomes the current date
     void Clear(); // 0x005CBD3C

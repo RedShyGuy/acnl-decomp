@@ -709,7 +709,7 @@ bool IsInOwnHouse()
     if (SvIsValidPlayerSaveNo(player) && detail::IsHouseRoomOf(player, current)) {
         u32 owner = GetHouseOwner(current);
         if (owner < 4) {
-            u8 size = GetGardenPlus()->data.townData.playerHouses.Get(owner)->exterior1.houseSize;
+            u8 size = GetGardenPlus()->data.GetPlayerHouse(owner)->exterior1.houseSize;
             if (size != 0 && size != 8) {
                 return true;
             }

@@ -29,7 +29,7 @@ set(CMAKE_CXX_COMPILER "${ARMCC_DIR}/bin/armcc${_exe}")
 set(CMAKE_ASM_COMPILER "${ARMCC_DIR}/bin/armasm${_exe}")
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 
-# The options of the original as far as they are known (docs/armcc_roadmap.md has the measurements):
+# The options of the original as far as they are known (docs/matching.md has the measurements):
 #   -O3 -Otime               the loop unrolling and the inlining of the original
 #   --split_sections         one section per function (the original's functions are ordered one by one)
 #   --signed_chars           the original reads char with ldrsb

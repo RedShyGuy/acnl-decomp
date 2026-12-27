@@ -20,15 +20,22 @@ inline s32 GetElapsedMSec(const common::Time& time)
 }
 } // namespace
 
-inline void nn::pia::local::LocalDestroyNetworkJob::StartCancel()
+// 0x0041E344 (name is ours)
+nn::Result nn::pia::local::LocalDestroyNetworkJob::Startup(nn::pia::common::CallContext* pCallContext, bool isHostMigration)
 {
-    if (m_pBackgroundCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
-        m_pBackgroundCallContext->Cancel();
+    if (!LocalNetwork::s_pInstance->IsHost()) {
+        return common::RESULT_INVALID_STATE;
     }
-    if (m_IsHostMigration) {
-        LocalNetwork::s_pInstance->m_pMigrationManager->m_State = LocalMigrationManager::MIGRATION_STATE_NONE;
+    m_pCallContext = pCallContext;
+    pCallContext->Reset();
+    m_pCallContext->InitiateCall();
+    m_IsHostMigration = isHostMigration;
+    if (isHostMigration) {
+        LocalNetwork::s_pInstance->m_pMigrationManager->m_State = LocalMigrationManager::MIGRATION_STATE_HOST_LEAVING;
+        LocalNetwork::s_pInstance->m_pMigrationManager->m_IsHostLeaving = true;
     }
-    SetStep(&LocalDestroyNetworkJob::WaitForCancel, "LocalDestroyNetworkJob::WaitForCancel");
+    SetStep(&LocalDestroyNetworkJob::TryPrepareDestroyNetwork, "LocalDestroyNetworkJob::TryPrepareDestroyNetwork");
+    return nn::Result();
 }
 
 // 0x0041DA0C
@@ -74,6 +81,17 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalDestroyNetworkJob::WaitDestr
         LocalNetwork::s_pInstance->m_pMigrationManager->m_State = LocalMigrationManager::MIGRATION_STATE_NONE;
     }
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+}
+
+inline void nn::pia::local::LocalDestroyNetworkJob::StartCancel()
+{
+    if (m_pBackgroundCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
+        m_pBackgroundCallContext->Cancel();
+    }
+    if (m_IsHostMigration) {
+        LocalNetwork::s_pInstance->m_pMigrationManager->m_State = LocalMigrationManager::MIGRATION_STATE_NONE;
+    }
+    SetStep(&LocalDestroyNetworkJob::WaitForCancel, "LocalDestroyNetworkJob::WaitForCancel");
 }
 
 // 0x0041DBE0
@@ -144,21 +162,6 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalDestroyNetworkJob::WaitUntil
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
-// 0x0041E14C
-nn::pia::common::ExecuteResult nn::pia::local::LocalDestroyNetworkJob::WaitUntilAllClientsReceiveUpdateSessionMessage()
-{
-    if (m_pCallContext->IsCancelRequested()) {
-        StartCancel();
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    if (LocalNetwork::s_pInstance->m_pNetworkManager->IsWaitingUpdateSessionAckMessage() && GetElapsedMSec(m_UpdateSessionTime) <= TIMEOUT_MSEC) {
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-    }
-    m_StartTime.SetNow();
-    SetStep(&LocalDestroyNetworkJob::SendDestroyNetworkMessage, "LocalDestroyNetworkJob::SendDestroyNetworkMessage");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-}
-
 // 0x0041E2DC (name is ours)
 void nn::pia::local::LocalDestroyNetworkJob::Cleanup()
 {
@@ -175,22 +178,19 @@ void nn::pia::local::LocalDestroyNetworkJob::Cleanup()
     }
 }
 
-// 0x0041E344 (name is ours)
-nn::Result nn::pia::local::LocalDestroyNetworkJob::Startup(nn::pia::common::CallContext* pCallContext, bool isHostMigration)
+// 0x0041E14C
+nn::pia::common::ExecuteResult nn::pia::local::LocalDestroyNetworkJob::WaitUntilAllClientsReceiveUpdateSessionMessage()
 {
-    if (!LocalNetwork::s_pInstance->IsHost()) {
-        return common::RESULT_INVALID_STATE;
+    if (m_pCallContext->IsCancelRequested()) {
+        StartCancel();
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
-    m_pCallContext = pCallContext;
-    pCallContext->Reset();
-    m_pCallContext->InitiateCall();
-    m_IsHostMigration = isHostMigration;
-    if (isHostMigration) {
-        LocalNetwork::s_pInstance->m_pMigrationManager->m_State = LocalMigrationManager::MIGRATION_STATE_HOST_LEAVING;
-        LocalNetwork::s_pInstance->m_pMigrationManager->m_IsHostLeaving = true;
+    if (LocalNetwork::s_pInstance->m_pNetworkManager->IsWaitingUpdateSessionAckMessage() && GetElapsedMSec(m_UpdateSessionTime) <= TIMEOUT_MSEC) {
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
-    SetStep(&LocalDestroyNetworkJob::TryPrepareDestroyNetwork, "LocalDestroyNetworkJob::TryPrepareDestroyNetwork");
-    return nn::Result();
+    m_StartTime.SetNow();
+    SetStep(&LocalDestroyNetworkJob::SendDestroyNetworkMessage, "LocalDestroyNetworkJob::SendDestroyNetworkMessage");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
 // 0x0041E408

@@ -171,7 +171,8 @@ void AcInsectFieldBase::EnterLink(Link* link)
 // 0x002C3340 slot 0xC0 (name is ours)
 bool AcInsectFieldBase::RequestResource(const char* path)
 {
-    return BsInsectFieldMgr::s_pInstance->RequestResource(m_InsectId, path);
+    BsInsectFieldMgr* mgr = BsInsectFieldMgr::s_pInstance;
+    return mgr->RequestResource(m_InsectId, path);
 }
 
 // 0x002C335C slot 0x28
@@ -414,7 +415,8 @@ bool AcInsectFieldBase::LoadFile(const char* path)
     if (!RequestResource(path)) {
         return false;
     }
-    BsInsectFieldMgr::s_pInstance->GetResource(&m_pResourceLoader, m_InsectId);
+    BsInsectFieldMgr* mgr = BsInsectFieldMgr::s_pInstance;
+    mgr->GetResource(&m_pResourceLoader, m_InsectId);
     return true;
 }
 

@@ -33,23 +33,6 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessDestroyMeshJob::CleanupM
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
-// 0x0043F57C
-nn::pia::common::ExecuteResult nn::pia::session::ProcessDestroyMeshJob::SendDestroyResponse()
-{
-    Mesh* pMesh = Mesh::s_pInstance;
-    if (pMesh->m_HostStationIndex > STATION_INDEX_MAX || pMesh->m_pMeshProtocol->SendDestroyResponse(pMesh->m_HostStationIndex) ||
-        common::Scheduler::s_pInstance->m_DispatchTime >= m_Deadline) {
-        SetStep(&ProcessDestroyMeshJob::CleanupMesh, "ProcessDestroyMeshJob::CleanupMesh");
-    }
-    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-}
-
-// 0x0043F624 (name is ours)
-void nn::pia::session::ProcessDestroyMeshJob::Cleanup()
-{
-    m_IsRunning = false;
-}
-
 // 0x0043F630 | fefates:bytes-fuzzy [tier B]
 bool nn::pia::session::ProcessDestroyMeshJob::Startup()
 {
@@ -87,6 +70,23 @@ bool nn::pia::session::ProcessDestroyMeshJob::Startup()
     Reset(true);
     SetStep(&ProcessDestroyMeshJob::SendDestroyResponse, "ProcessDestroyMeshJob::SendDestroyResponse");
     return true;
+}
+
+// 0x0043F624 (name is ours)
+void nn::pia::session::ProcessDestroyMeshJob::Cleanup()
+{
+    m_IsRunning = false;
+}
+
+// 0x0043F57C
+nn::pia::common::ExecuteResult nn::pia::session::ProcessDestroyMeshJob::SendDestroyResponse()
+{
+    Mesh* pMesh = Mesh::s_pInstance;
+    if (pMesh->m_HostStationIndex > STATION_INDEX_MAX || pMesh->m_pMeshProtocol->SendDestroyResponse(pMesh->m_HostStationIndex) ||
+        common::Scheduler::s_pInstance->m_DispatchTime >= m_Deadline) {
+        SetStep(&ProcessDestroyMeshJob::CleanupMesh, "ProcessDestroyMeshJob::CleanupMesh");
+    }
+    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
 // 0x0043F7FC | fefates:bytes [tier B]

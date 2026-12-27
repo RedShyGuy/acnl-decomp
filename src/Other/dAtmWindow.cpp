@@ -98,9 +98,9 @@ void AtmWindow::Apply()
         player->PayDebt(m_Input);
         GetCensus()->AddBellsSpent(m_Input);
         GetCensus()->AddLoanPaid(m_Input);
-        player->initiative.AddProgress(SvInitiative::PaybackTime, m_Input);
+        player->AddInitiativeProgress(SvInitiative::PaybackTime, m_Input);
         if (player->GetDebt() == 0) {
-            SvGetCurrentPlayer()->initiative.AddProgress(SvInitiative::EquityBuilding, 1);
+            SvGetCurrentPlayer()->AddInitiativeProgress(SvInitiative::EquityBuilding, 1);
         }
         break;
     case KIND_DONATION:
@@ -111,9 +111,9 @@ void AtmWindow::Apply()
         if (PlayerIsOwnSaveValid()) {
             // (the argument of a removed debug output)
             if (NextPwpAccessor::Get()->GetRemainingBells() != 0) {
-                player->initiative.AddProgress(SvInitiative::PublicWorks, m_Input);
+                player->AddInitiativeProgress(SvInitiative::PublicWorks, m_Input);
             } else {
-                player->initiative.AddProgress(SvInitiative::PublicWorks, SvGetInitiativeInfo(SvInitiative::PublicWorks)->goal);
+                player->AddInitiativeProgress(SvInitiative::PublicWorks, SvGetInitiativeInfo(SvInitiative::PublicWorks)->goal);
             }
         }
         if (netgame::IsMultiplePlayer()) {
@@ -455,4 +455,10 @@ void AtmWindow::StartOut()
 AtmWindow::~AtmWindow()
 {
     // (only the members are destroyed)
+}
+
+// 0x0077004C
+bool AtmWindow::IsBusy() const
+{
+    return (GetState() == &AtmWindow::State_Out) | (GetState() == &AtmWindow::State_In);
 }

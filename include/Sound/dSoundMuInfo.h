@@ -32,10 +32,7 @@ public:
     static SoundMuInfo* createInstance(sead::Heap* heap); // 0x001234A4
 
     // (copies in the shared area)
-    u32 GetUpbeatTicks(u32 song) const // 0x0070F854
-    {
-        return song < SONG_NUM ? s_Songs[song]._8 : 0;
-    }
+    u32 GetUpbeatTicks(u32 song) const; // 0x0070F854
     f32 GetTempoRatio(u32 song) const // 0x0070F878
     {
         return song < SONG_NUM ? s_Songs[song]._C : 1.0f;
@@ -43,24 +40,12 @@ public:
     // the sequence of a song (-1: none)
     u32 GetSoundId(u32 song) const; // 0x0070F8A0
     // a position past the loop end goes back into the loop
-    u32 WrapPosition(u32 song, u32 position) const // 0x0070F8B8
-    {
-        if (song < SONG_NUM) {
-            const Song& info = s_Songs[song];
-            if (position >= info.loopEnd) {
-                position = (position - info.loopStart) % (info.loopEnd - info.loopStart) + info.loopStart;
-            }
-        }
-        return position;
-    }
+    u32 WrapPosition(u32 song, u32 position) const; // 0x0070F8B8
     u32 GetFadeTick(u32 song) const // 0x0070F8FC
     {
         return song < SONG_NUM ? s_Songs[song]._18 : 0x1020;
     }
-    u8 GetGridKind(u32 song) const // 0x0070F924
-    {
-        return song < SONG_NUM ? s_Songs[song]._4 : 0;
-    }
+    u8 GetGridKind(u32 song) const; // 0x0070F924
     // the song of a sequence (-1: none)
     u32 GetSong(u32 soundId) const // 0x0070F948
     {

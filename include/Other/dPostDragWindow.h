@@ -55,7 +55,7 @@ public:
     // (inline copy) whether the slot is a letter
     bool IsLetterSlot(u32 slot) const; // 0x007198E8
     // (inline copies) the index of the letter of the slot; the back button was chosen
-    u32 GetLetterIndex(u32 slot) const { return slot - m_FirstSlot; } // 0x00719914
+    u32 GetLetterIndex(u32 slot) const; // 0x00719914
     bool IsBackDecided() const { return m_Button.GetDecidedIndex() == 0; } // 0x00719928
     // the OK button is disabled (or not; armlink moved it in front of ControlButtonBase::SetButtonDisabled, into which
     // it falls)

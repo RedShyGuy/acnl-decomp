@@ -1,6 +1,6 @@
 # Animal Crossing: New Leaf - Welcome amiibo (USA 1.5) decompilation.
 #
-# Configure (ARMCC 4.1 [Build 1049]; the only toolchain, see docs/armcc_roadmap.md):
+# Configure (ARMCC 4.1 [Build 1049]; the only toolchain, see docs/matching.md):
 #   cmake -B build/armcc -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/armcc.cmake -DARMCC_DIR=<installation>
 #
 # Targets:

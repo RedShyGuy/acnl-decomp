@@ -1,4 +1,5 @@
 #include "Bs/dBsGrRenderer.h"
+#include "nn/nstd/nstd_String.h"
 #include "Bs/dBsGrRenderer_Functor.h"
 #include "g3d/g3d_System.h"
 #include "Other/dHeapInit.h"
@@ -23,7 +24,7 @@ inline void DrawList(sead::PtrArray<BsGrRenderer::Functor>* list, nw::gfx::MeshR
         BsGrRenderer::Functor* functor = NULL;
         if (list->mPtrNum > 0) {
             functor = static_cast<BsGrRenderer::Functor*>(list->mPtrs[0]);
-            std::memmove(&list->mPtrs[0], &list->mPtrs[1], (list->mPtrNum - 1) * sizeof(void*));
+            nnnstdMemMove(&list->mPtrs[0], &list->mPtrs[1], (list->mPtrNum - 1) * sizeof(void*));
             list->mPtrNum--;
         }
         if (functor != NULL) {

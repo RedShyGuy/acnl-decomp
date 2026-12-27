@@ -23,6 +23,52 @@ const BsMenuChat::Info BsMenuChat::s_StateInfos[6] = {
     {"window Out wait", &BsMenuChat::Trans_WindowOutWait, &BsMenuChat::State_WindowOutWait},
 };
 
+// 0x001938DC Wait
+void BsMenuChat::Trans_Wait()
+{
+    // empty (in the original too)
+}
+
+// 0x001938E0 window In
+void BsMenuChat::State_WindowIn()
+{
+    if ((BsMenuTab::s_Flags & BsMenuTab::FLAG_80) != 0) {
+        m_pSkb->SetInputEnabled(false);
+        Change(&BsMenuChat::State_Wait);
+    }
+}
+
+// 0x00193920 window In
+void BsMenuChat::Trans_WindowIn()
+{
+    m_pSkb = static_cast<BsSkb*>(ProcMgr::Create(PROC_BS_SKB, this, 0, PROC_TYPE_BASE));
+    BsMenuTab::s_Flags &= ~BsMenuTab::FLAG_80;
+}
+
+// 0x00193960 window Out
+void BsMenuChat::State_WindowOut()
+{
+    if (BsSkb::s_pInstance == NULL) {
+        Stop();
+    }
+}
+
+// 0x00193A18 window Out
+void BsMenuChat::Trans_WindowOut()
+{
+    if (m_pSkb != NULL && BsSkb::s_pInstance != NULL) {
+        m_pSkb->OnClose();
+    }
+}
+
+// 0x00193A48 window Out wait
+void BsMenuChat::State_WindowOutWait()
+{
+    if (m_pSkb != NULL && BsSkb::s_pInstance != NULL) {
+        Change(&BsMenuChat::State_WindowOut);
+    }
+}
+
 // 0x001937F4 Wait
 void BsMenuChat::State_Wait()
 {
@@ -55,36 +101,6 @@ void BsMenuChat::State_Wait()
     }
 }
 
-// 0x001938DC Wait
-void BsMenuChat::Trans_Wait()
-{
-    // empty (in the original too)
-}
-
-// 0x001938E0 window In
-void BsMenuChat::State_WindowIn()
-{
-    if ((BsMenuTab::s_Flags & BsMenuTab::FLAG_80) != 0) {
-        m_pSkb->SetInputEnabled(false);
-        Change(&BsMenuChat::State_Wait);
-    }
-}
-
-// 0x00193920 window In
-void BsMenuChat::Trans_WindowIn()
-{
-    m_pSkb = static_cast<BsSkb*>(ProcMgr::Create(PROC_BS_SKB, this, 0, PROC_TYPE_BASE));
-    BsMenuTab::s_Flags &= ~BsMenuTab::FLAG_80;
-}
-
-// 0x00193960 window Out
-void BsMenuChat::State_WindowOut()
-{
-    if (BsSkb::s_pInstance == NULL) {
-        Stop();
-    }
-}
-
 // 0x0019397C send
 void BsMenuChat::State_Send()
 {
@@ -97,22 +113,6 @@ void BsMenuChat::State_Send()
     }
     sys::g_pTextManager->SetText(NULL, -1);
     Change(&BsMenuChat::State_SendWait);
-}
-
-// 0x00193A18 window Out
-void BsMenuChat::Trans_WindowOut()
-{
-    if (m_pSkb != NULL && BsSkb::s_pInstance != NULL) {
-        m_pSkb->OnClose();
-    }
-}
-
-// 0x00193A48 window Out wait
-void BsMenuChat::State_WindowOutWait()
-{
-    if (m_pSkb != NULL && BsSkb::s_pInstance != NULL) {
-        Change(&BsMenuChat::State_WindowOut);
-    }
 }
 
 // 0x00193A84 send Wait

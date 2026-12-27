@@ -139,12 +139,6 @@ bool Wipe::Setup(bool isBottomScreen)
     return true;
 }
 
-// 0x0052C1B8 (name is ours)
-bool Wipe::IsWiping() const
-{
-    return IsState(&Wipe::State_Out) || IsState(&Wipe::State_In);
-}
-
 // 0x0052C254 (name is ours)
 void Wipe::StartIn(u32 kind)
 {
@@ -156,6 +150,12 @@ void Wipe::StartIn(u32 kind)
     m_Layout.Animate();
     m_Layout.UnbindAnimation(&m_KindAnim, m_Layout.FindGroup("A00_Wipe"), false);
     Change(&Wipe::State_In);
+}
+
+// 0x0052C1B8 (name is ours)
+bool Wipe::IsWiping() const
+{
+    return IsState(&Wipe::State_Out) || IsState(&Wipe::State_In);
 }
 
 // 0x0052C338 (name is ours)

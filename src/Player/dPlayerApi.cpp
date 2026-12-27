@@ -1031,7 +1031,7 @@ SvPlayerHouse* PlayerGetHouse(SvPlayer* player)
                 candidate = NULL;
             }
             if (candidate == player) {
-                return GetGardenData()->townData.playerHouses.Get(save);
+                return GetGardenData()->GetPlayerHouse(save);
             }
         }
     }
@@ -2676,7 +2676,7 @@ SvPlayerHouse* PlayerGetHouse(const SvPlayer* player)
             }
         }
         if (entry == player) {
-            return GetGardenPlus()->data.townData.playerHouses.Get(save);
+            return GetGardenPlus()->data.GetPlayerHouse(save);
         }
     }
     return NULL;
@@ -3219,7 +3219,7 @@ SvPlayerHouse* PlayerGetOwnHouse()
     if (!SvIsValidPlayerSaveNo(save)) {
         return NULL;
     }
-    return GetGardenData()->townData.playerHouses.Get(save);
+    return GetGardenData()->GetPlayerHouse(save);
 }
 
 namespace {
@@ -4221,7 +4221,7 @@ SvPlayerHouse* PlayerGetOwnHouse2()
     if (!SvIsValidPlayerSaveNo(save)) {
         return NULL;
     }
-    return GetGardenPlus()->data.townData.playerHouses.Get(save);
+    return GetGardenPlus()->data.GetPlayerHouse(save);
 }
 
 // 0x005C7CE0 (name is ours)

@@ -614,5 +614,26 @@ net::nex::Framework::~Framework()
 {
     Finalize();
 }
+
+// 0x001329E4
+void net::nex::Framework::Finalize()
+{
+    if ((m_ConnectFlags & CONNECT_FLAG_INDEPENDENT) || m_State == UNINITIALIZED) {
+        return;
+    }
+    if (m_pCommandThread != NULL) {
+        m_pCommandThread->quitAndWaitDoneSingleThread(false);
+        delete m_pCommandThread;
+        m_pCommandThread = NULL;
+    }
+    if (m_pPacer != NULL) {
+        ::delete m_pPacer;
+        m_pPacer = NULL;
+    }
+    m_pSystem->Stop();
+    delete m_pSystem;
+    m_pSystem = NULL;
+    m_State = UNINITIALIZED;
+}
 } // namespace nex
 } // namespace net

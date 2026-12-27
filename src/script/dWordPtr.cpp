@@ -110,4 +110,16 @@ void WordPtr::Set(const WordPtr& word)
     m_pBuffer = word.m_pBuffer;
     m_Size = word.m_Size;
 }
+
+// 0x005FDA6C
+WordPtr::WordPtr() : m_pBuffer(NULL), m_Size(0)
+{
+}
+
+// 0x005FDA4C
+void WordPtr::Set(char16* buffer, u32 size)
+{
+    m_pBuffer = buffer;
+    m_Size = size;
+}
 } // namespace script

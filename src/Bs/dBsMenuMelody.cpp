@@ -184,66 +184,6 @@ void BsMenuMelody::InitializeAnimations()
     m_SelectAnim.Initialize("mld_icn_select.bclan", &m_Reader);
 }
 
-// 0x001FD1B8 再生
-void BsMenuMelody::State_Play()
-{
-    const s32 index = SoundMgr::SGetMelodyNoteIndex();
-    if (m_IsPlayStarted && !SoundMgr::SIsMelodyBusy()) {
-        MelodyIcon& last = m_Icons[ICON_NUM - 1];
-        if (!last.m_pSingAnims[last.m_Position]->m_IsBound) {
-            // the tune has ended
-            m_TouchedIcon = -1;
-            ButtonActionControl* control = &m_Button.m_Control;
-            control->Reset();
-            control->UnselectActive();
-            control->m_Flags &= ~ButtonActionControl::DISABLED;
-            m_Button.m_Control.SetButtonDisabled(Control2Button::BUTTON_LEFT, false);
-            m_Button.m_Control.SetButtonDisabled(Control2Button::BUTTON_RIGHT, false);
-            Change(&BsMenuMelody::State_Wait);
-            return;
-        }
-    }
-    if (m_TouchedIcon != index) {
-        m_TouchedIcon = index;
-        if (index != -1) {
-            // the icon of the note sings
-            m_IsPlayStarted = true;
-            MelodyIcon& icon = m_Icons[index];
-            icon.m_Layout.BindAnimation(icon.m_pSingAnims[icon.m_Position]);
-            icon.m_pSingAnims[icon.m_Position]->SetFrame(0.0f);
-        }
-    }
-    for (s32 i = 0; i < static_cast<s32>(ICON_NUM); i++) {
-        MelodyIcon& icon = m_Icons[i];
-        if (icon.m_pSingAnims[icon.m_Position]->IsDone()) {
-            if (icon.m_pSingAnims[icon.m_Position]->m_IsBound) {
-                icon.m_Layout.UnbindAnimation(icon.m_pSingAnims[icon.m_Position]);
-            }
-        } else {
-            icon.m_pSingAnims[icon.m_Position]->IncreaseFrame();
-            icon.m_Layout.Animate();
-        }
-    }
-}
-
-// 0x001FD35C アクション待機処理
-void BsMenuMelody::State_Wait()
-{
-    ButtonActionControl* control = &m_Button.m_Control;
-    if (control->IsSelectOkDone()) {
-        if (m_Button.m_Control.GetDecidedIndex() == BUTTON_PLAY) {
-            Change(&BsMenuMelody::State_Play);
-        } else {
-            Change(&BsMenuMelody::State_ButtonOut);
-        }
-        return;
-    }
-    if (control->IsSelectOkDone() || control->IsSelectOkOngoing()) {
-        return;
-    }
-    UpdateTouch();
-}
-
 // 0x001FD3E0 再生
 void BsMenuMelody::Trans_Play()
 {
@@ -262,30 +202,6 @@ void BsMenuMelody::Trans_Wait()
     // empty (in the original too)
 }
 
-// 0x001FD44C 汎用ボタンの入場
-void BsMenuMelody::State_ButtonIn()
-{
-    if (!m_Button.m_Control.IsBusy() && m_PlayInAnim.IsDone()) {
-        m_PlayLayout.UnbindAnimation(&m_PlayInAnim);
-        m_Button.m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
-        Change(&BsMenuMelody::State_Wait);
-        return;
-    }
-    m_PlayInAnim.IncreaseFrame();
-    m_PlayLayout.Animate();
-}
-
-// 0x001FD4C8 村メロ編集ウィンドウの入場
-void BsMenuMelody::State_WindowIn()
-{
-    if (m_InAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_InAnim);
-        Change(&BsMenuMelody::State_ButtonIn);
-        return;
-    }
-    m_InAnim.IncreaseFrame();
-}
-
 // 0x001FD518 汎用ボタンの入場
 void BsMenuMelody::Trans_ButtonIn()
 {
@@ -301,19 +217,6 @@ void BsMenuMelody::Trans_WindowIn()
     m_Layout.BindAnimation(&m_InAnim);
     m_InAnim.SetFrame(0.0f);
     BsMenuTab::s_Flags |= BsMenuTab::DO_NOT_UPDATE_BUTTONS;
-}
-
-// 0x001FD59C 汎用ボタンの退場
-void BsMenuMelody::State_ButtonOut()
-{
-    if (!m_Button.m_Control.IsBusy() && m_PlayOutAnim.IsDone()) {
-        // (the original unbinds it from the editor, not from the play button)
-        m_Layout.UnbindAnimation(&m_PlayOutAnim);
-        Change(&BsMenuMelody::State_WindowOut);
-        return;
-    }
-    m_PlayOutAnim.IncreaseFrame();
-    m_PlayLayout.Animate();
 }
 
 // 0x001FD608 村メロ編集ウィンドウの退場
@@ -474,6 +377,103 @@ oml::framework::Result BsMenuMelody::Calc()
     Call();
     m_Layout.Animate();
     return oml::framework::RESULT_SUCCESS;
+}
+
+// 0x001FD4C8 村メロ編集ウィンドウの入場
+void BsMenuMelody::State_WindowIn()
+{
+    if (m_InAnim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_InAnim);
+        Change(&BsMenuMelody::State_ButtonIn);
+        return;
+    }
+    m_InAnim.IncreaseFrame();
+}
+
+// 0x001FD1B8 再生
+void BsMenuMelody::State_Play()
+{
+    const s32 index = SoundMgr::SGetMelodyNoteIndex();
+    if (m_IsPlayStarted && !SoundMgr::SIsMelodyBusy()) {
+        MelodyIcon& last = m_Icons[ICON_NUM - 1];
+        if (!last.m_pSingAnims[last.m_Position]->m_IsBound) {
+            // the tune has ended
+            m_TouchedIcon = -1;
+            ButtonActionControl* control = &m_Button.m_Control;
+            control->Reset();
+            control->UnselectActive();
+            control->m_Flags &= ~ButtonActionControl::DISABLED;
+            m_Button.m_Control.SetButtonDisabled(Control2Button::BUTTON_LEFT, false);
+            m_Button.m_Control.SetButtonDisabled(Control2Button::BUTTON_RIGHT, false);
+            Change(&BsMenuMelody::State_Wait);
+            return;
+        }
+    }
+    if (m_TouchedIcon != index) {
+        m_TouchedIcon = index;
+        if (index != -1) {
+            // the icon of the note sings
+            m_IsPlayStarted = true;
+            MelodyIcon& icon = m_Icons[index];
+            icon.m_Layout.BindAnimation(icon.m_pSingAnims[icon.m_Position]);
+            icon.m_pSingAnims[icon.m_Position]->SetFrame(0.0f);
+        }
+    }
+    for (s32 i = 0; i < static_cast<s32>(ICON_NUM); i++) {
+        MelodyIcon& icon = m_Icons[i];
+        if (icon.m_pSingAnims[icon.m_Position]->IsDone()) {
+            if (icon.m_pSingAnims[icon.m_Position]->m_IsBound) {
+                icon.m_Layout.UnbindAnimation(icon.m_pSingAnims[icon.m_Position]);
+            }
+        } else {
+            icon.m_pSingAnims[icon.m_Position]->IncreaseFrame();
+            icon.m_Layout.Animate();
+        }
+    }
+}
+
+// 0x001FD44C 汎用ボタンの入場
+void BsMenuMelody::State_ButtonIn()
+{
+    if (!m_Button.m_Control.IsBusy() && m_PlayInAnim.IsDone()) {
+        m_PlayLayout.UnbindAnimation(&m_PlayInAnim);
+        m_Button.m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        Change(&BsMenuMelody::State_Wait);
+        return;
+    }
+    m_PlayInAnim.IncreaseFrame();
+    m_PlayLayout.Animate();
+}
+
+// 0x001FD59C 汎用ボタンの退場
+void BsMenuMelody::State_ButtonOut()
+{
+    if (!m_Button.m_Control.IsBusy() && m_PlayOutAnim.IsDone()) {
+        // (the original unbinds it from the editor, not from the play button)
+        m_Layout.UnbindAnimation(&m_PlayOutAnim);
+        Change(&BsMenuMelody::State_WindowOut);
+        return;
+    }
+    m_PlayOutAnim.IncreaseFrame();
+    m_PlayLayout.Animate();
+}
+
+// 0x001FD35C アクション待機処理
+void BsMenuMelody::State_Wait()
+{
+    ButtonActionControl* control = &m_Button.m_Control;
+    if (control->IsSelectOkDone()) {
+        if (m_Button.m_Control.GetDecidedIndex() == BUTTON_PLAY) {
+            Change(&BsMenuMelody::State_Play);
+        } else {
+            Change(&BsMenuMelody::State_ButtonOut);
+        }
+        return;
+    }
+    if (control->IsSelectOkDone() || control->IsSelectOkOngoing()) {
+        return;
+    }
+    UpdateTouch();
 }
 
 // 0x001FDE88 (name after the RTTI)

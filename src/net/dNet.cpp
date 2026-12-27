@@ -428,4 +428,21 @@ const nn::pia::StationId& net::Net::GetLocalStationId() const
     }
     return m_pFramework->GetLocalStationId();
 }
+
+// 0x001257BC (always called in the original)
+void net::Net::Update()
+{
+    if (m_pFramework != NULL) {
+        m_pFramework->Update();
+    }
+}
+
+// 0x00747BF4
+const nn::pia::StationId& net::Net::GetHostStationId() const
+{
+    if (m_pFramework == NULL) {
+        return s_InvalidStationId;
+    }
+    return m_pFramework->GetHostStationId();
+}
 } // namespace net

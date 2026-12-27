@@ -62,15 +62,7 @@ public:
 
     void AddHandle(s32 handle); // 0x005B57D0
     // whether the handle was added (an inline function of the original; its copy lies in the shared code)
-    bool HasHandle(s32 handle) const // 0x00756CEC (name is ours)
-    {
-        for (s32 i = 0; i < m_HandleCount; i++) {
-            if (m_Handles[i] == handle) {
-                return true;
-            }
-        }
-        return false;
-    }
+    bool HasHandle(s32 handle) const; // 0x00756CEC (name is ours)
     void RemoveHandle(s32 handle); // 0x005B5998
     bool TransitionToReturnPoint(u8 typeA, u8 faderA, u8 typeB, u8 faderB); // 0x005B57EC
     void SetReturnPoint(const nn::math::VEC3_& position, u32 action, u16 rotationY); // 0x005B5A5C
@@ -124,7 +116,7 @@ public:
     math::Angle16Vec3 m_Rotation;   // 0x54
     u8 _pad5A[2];
     u32 m_Action;                   // 0x5C
-    s32 m_HandleCount;              // 0x60
+    u32 m_HandleCount;              // 0x60
     s32 m_Handles[HANDLE_MAX];      // 0x64 (-1: free)
     u8 m_Structure;                 // 0x74 the structure the transition leaves to (0xFC: none)
 };

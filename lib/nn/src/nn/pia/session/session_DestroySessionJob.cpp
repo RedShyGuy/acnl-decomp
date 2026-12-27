@@ -11,31 +11,40 @@
 namespace nn {
 namespace pia {
 namespace session {
-// 0x004389D4
-nn::pia::common::ExecuteResult nn::pia::session::DestroySessionJob::DestroyMesh()
+
+// 0x00438D8C (name is ours)
+nn::Result nn::pia::session::DestroySessionJob::Startup(nn::pia::common::CallContext* pCallContext)
 {
-    if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
-        m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = NULL;
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    if (m_pCallContext != NULL) {
+        return common::RESULT_INVALID_STATE;
     }
-    if (m_pCallContext != NULL && m_pCallContext->m_State == common::CallContext::STATE_CALL_CANCEL) {
-        m_pCallContext = NULL;
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    Session* pSession = Session::s_pInstance;
+    if (pSession->m_IsHostMigrationEnabled) {
+        return common::RESULT_INVALID_STATE;
     }
-    Mesh::s_pInstance->m_IsMonitoringDataSent = true;
-    if (m_IsJointSessionJobRunning) {
-        vf_0x20();
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    if (pSession->GetStatus() == Session::STATUS_DISCONNECTED_5) {
+        return common::RESULT_NOT_IN_SESSION;
     }
-    nn::Result result = Mesh::s_pInstance->DestroyMesh(&m_CallContext);
+    nn::Result result = vf_0x1C();
     if (result.IsFailure()) {
-        m_Result = result;
-        vf_0x20();
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+        return result;
     }
-    SetStep(&DestroySessionJob::WaitDestroyMesh, "DestroySessionJob::WaitDestroyMesh");
-    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    SetStep(&DestroySessionJob::WaitForcedTerminatingOfJointSessionJob, "DestroySessionJob::WaitForcedTerminatingOfJointSessionJob");
+    m_pCallContext = pCallContext;
+    pCallContext->InitiateCall();
+    m_Result = nn::Result();
+    m_IsJointSessionJobRunning = false;
+    Reset(true);
+    common::Time now;
+    now.SetNow();
+    m_StartTime = now;
+    // the joint session job stops
+    JointSessionJob* pJointSessionJob = Session::s_pInstance->m_pJointSessionJob;
+    if (pJointSessionJob != NULL) {
+        pJointSessionJob->m_IsFailed = true;
+        pJointSessionJob->m_FailureResult = common::RESULT_CANCELED;
+    }
+    return nn::Result();
 }
 
 // 0x00438B18
@@ -103,40 +112,31 @@ void nn::pia::session::DestroySessionJob::Cleanup()
     m_CallContext.Reset();
     m_Result = nn::Result();
 }
-
-// 0x00438D8C (name is ours)
-nn::Result nn::pia::session::DestroySessionJob::Startup(nn::pia::common::CallContext* pCallContext)
+// 0x004389D4
+nn::pia::common::ExecuteResult nn::pia::session::DestroySessionJob::DestroyMesh()
 {
-    if (m_pCallContext != NULL) {
-        return common::RESULT_INVALID_STATE;
+    if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
+        m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
+        m_pCallContext = NULL;
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
-    Session* pSession = Session::s_pInstance;
-    if (pSession->m_IsHostMigrationEnabled) {
-        return common::RESULT_INVALID_STATE;
+    if (m_pCallContext != NULL && m_pCallContext->m_State == common::CallContext::STATE_CALL_CANCEL) {
+        m_pCallContext = NULL;
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
-    if (pSession->GetStatus() == Session::STATUS_DISCONNECTED_5) {
-        return common::RESULT_NOT_IN_SESSION;
+    Mesh::s_pInstance->m_IsMonitoringDataSent = true;
+    if (m_IsJointSessionJobRunning) {
+        vf_0x20();
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
-    nn::Result result = vf_0x1C();
+    nn::Result result = Mesh::s_pInstance->DestroyMesh(&m_CallContext);
     if (result.IsFailure()) {
-        return result;
+        m_Result = result;
+        vf_0x20();
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
-    SetStep(&DestroySessionJob::WaitForcedTerminatingOfJointSessionJob, "DestroySessionJob::WaitForcedTerminatingOfJointSessionJob");
-    m_pCallContext = pCallContext;
-    pCallContext->InitiateCall();
-    m_Result = nn::Result();
-    m_IsJointSessionJobRunning = false;
-    Reset(true);
-    common::Time now;
-    now.SetNow();
-    m_StartTime = now;
-    // the joint session job stops
-    JointSessionJob* pJointSessionJob = Session::s_pInstance->m_pJointSessionJob;
-    if (pJointSessionJob != NULL) {
-        pJointSessionJob->m_IsFailed = true;
-        pJointSessionJob->m_FailureResult = common::RESULT_CANCELED;
-    }
-    return nn::Result();
+    SetStep(&DestroySessionJob::WaitDestroyMesh, "DestroySessionJob::WaitDestroyMesh");
+    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
 // 0x00438EC8

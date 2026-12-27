@@ -34,6 +34,41 @@ nn::pia::common::ExecuteResult nn::pia::session::DestroyMeshJob::CleanupMesh()
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
+// 0x00431444 | fefates:bytes-fuzzy [tier B]
+bool nn::pia::session::DestroyMeshJob::Startup(nn::pia::common::CallContext* pCallContext, bool isSystem)
+{
+    if (m_IsRunning) {
+        return false;
+    }
+    if (pCallContext != NULL) {
+        m_pCallContext = pCallContext;
+        pCallContext->InitiateCall();
+    }
+    common::Time now;
+    now.SetNow();
+    m_Deadline = now + common::TimeSpan(common::TimeSpan::GetTicksPerMSec().GetTick() * m_TimeoutMSec);
+    m_IsRunning = true;
+    m_IsSystem = isSystem;
+    Mesh::s_pInstance->EndMonitoring(isSystem ? Mesh::s_pInstance->m_DisconnectReason : Mesh::DISCONNECT_REASON_LEAVE);
+    Reset(true);
+    SetStep(&DestroyMeshJob::SendDestroyMesh, "DestroyMeshJob::SendDestroyMesh");
+    return true;
+}
+
+// 0x004312D4 | fefates:bytes [tier B]
+bool nn::pia::session::DestroyMeshJob::AssociateSystemWith(nn::pia::common::CallContext* pCallContext)
+{
+    if (!m_IsRunning || !m_IsSystem) {
+        return false;
+    }
+    if (pCallContext != NULL) {
+        m_pCallContext = pCallContext;
+        pCallContext->InitiateCall();
+    }
+    m_IsSystem = false;
+    return true;
+}
+
 // 0x004311B4
 nn::pia::common::ExecuteResult nn::pia::session::DestroyMeshJob::SendDestroyMesh()
 {
@@ -54,36 +89,6 @@ nn::pia::common::ExecuteResult nn::pia::session::DestroyMeshJob::SendDestroyMesh
     m_IsWaitingResponse = true;
     SetStep(&DestroyMeshJob::WaitDestroyResponse, "DestroyMeshJob::WaitDestroyResponse");
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-}
-
-// 0x004312D4 | fefates:bytes [tier B]
-bool nn::pia::session::DestroyMeshJob::AssociateSystemWith(nn::pia::common::CallContext* pCallContext)
-{
-    if (!m_IsRunning || !m_IsSystem) {
-        return false;
-    }
-    if (pCallContext != NULL) {
-        m_pCallContext = pCallContext;
-        pCallContext->InitiateCall();
-    }
-    m_IsSystem = false;
-    return true;
-}
-
-// 0x00431318 | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::session::DestroyMeshJob::WaitDestroyResponse()
-{
-    for (int i = 0; i < 12; i++) {
-        if (m_IsWaitingStation[i]) {
-            if (common::Scheduler::s_pInstance->m_DispatchTime < m_Deadline) {
-                return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-            }
-            break;
-        }
-    }
-    m_IsWaitingResponse = false;
-    SetStep(&DestroyMeshJob::CleanupMesh, "DestroyMeshJob::CleanupMesh");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
 // 0x004313D4 | fefates:bytes [tier B]
@@ -110,25 +115,20 @@ void nn::pia::session::DestroyMeshJob::Cleanup()
     m_IsSystem = false;
 }
 
-// 0x00431444 | fefates:bytes-fuzzy [tier B]
-bool nn::pia::session::DestroyMeshJob::Startup(nn::pia::common::CallContext* pCallContext, bool isSystem)
+// 0x00431318 | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::session::DestroyMeshJob::WaitDestroyResponse()
 {
-    if (m_IsRunning) {
-        return false;
+    for (int i = 0; i < 12; i++) {
+        if (m_IsWaitingStation[i]) {
+            if (common::Scheduler::s_pInstance->m_DispatchTime < m_Deadline) {
+                return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+            }
+            break;
+        }
     }
-    if (pCallContext != NULL) {
-        m_pCallContext = pCallContext;
-        pCallContext->InitiateCall();
-    }
-    common::Time now;
-    now.SetNow();
-    m_Deadline = now + common::TimeSpan(common::TimeSpan::GetTicksPerMSec().GetTick() * m_TimeoutMSec);
-    m_IsRunning = true;
-    m_IsSystem = isSystem;
-    Mesh::s_pInstance->EndMonitoring(isSystem ? Mesh::s_pInstance->m_DisconnectReason : Mesh::DISCONNECT_REASON_LEAVE);
-    Reset(true);
-    SetStep(&DestroyMeshJob::SendDestroyMesh, "DestroyMeshJob::SendDestroyMesh");
-    return true;
+    m_IsWaitingResponse = false;
+    SetStep(&DestroyMeshJob::CleanupMesh, "DestroyMeshJob::CleanupMesh");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
 // 0x00431540 | fefates:bytes [tier B]

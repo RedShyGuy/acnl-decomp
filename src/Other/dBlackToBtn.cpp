@@ -28,13 +28,6 @@ const BlackToBtn::Info BlackToBtn::s_StateInfos[4] = {
     {"アウトアニメ", &BlackToBtn::Trans_Out, &BlackToBtn::State_Out},
 };
 
-// 0x0018EF64 (name is ours)
-void BlackToBtn::Open()
-{
-    m_IsShown = true;
-    Change(&BlackToBtn::State_In);
-}
-
 // 0x0018EF84 インアニメ
 void BlackToBtn::State_In()
 {
@@ -57,12 +50,6 @@ void BlackToBtn::Trans_In()
     m_pButton->m_Control.SetButtonInactive(0, true);
 }
 
-// 0x0018F068 (name is ours)
-void BlackToBtn::Close()
-{
-    Change(&BlackToBtn::State_Out);
-}
-
 // 0x0018F080 アウトアニメ
 void BlackToBtn::State_Out()
 {
@@ -73,6 +60,19 @@ void BlackToBtn::State_Out()
         return;
     }
     m_OutAnim.IncreaseFrame();
+}
+
+// 0x0018EF64 (name is ours)
+void BlackToBtn::Open()
+{
+    m_IsShown = true;
+    Change(&BlackToBtn::State_In);
+}
+
+// 0x0018F068 (name is ours)
+void BlackToBtn::Close()
+{
+    Change(&BlackToBtn::State_Out);
 }
 
 // 0x0018F0F0 アウトアニメ

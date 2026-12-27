@@ -291,6 +291,16 @@ void BsTelop::SetupText(bool isSilent)
     m_pTextPane->SetTranslate(translate);
 }
 
+// 0x0060C238
+void BsTelop::State_Wait()
+{
+    if (s_TelopState.next != TELOP_NONE && !IsBlocked(s_TelopState.next)) {
+        m_Render.SetTextBoxes(m_pTextBox, NULL);
+        SetupText(false);
+        Change(&BsTelop::State_In);
+    }
+}
+
 // 0x0060C1C8
 void BsTelop::State_Show()
 {
@@ -304,16 +314,6 @@ void BsTelop::State_Show()
     }
     if (s_TelopState.isChangeRequested || IsBlocked(s_TelopState.current)) {
         Change(&BsTelop::State_Out);
-    }
-}
-
-// 0x0060C238
-void BsTelop::State_Wait()
-{
-    if (s_TelopState.next != TELOP_NONE && !IsBlocked(s_TelopState.next)) {
-        m_Render.SetTextBoxes(m_pTextBox, NULL);
-        SetupText(false);
-        Change(&BsTelop::State_In);
     }
 }
 

@@ -145,3 +145,54 @@ void JmpBlock::SetUnit(s32 unitX, s32 unitZ, const JmpUnit& unit)
 {
     *GetUnit(unitX, unitZ) = unit;
 }
+
+// 0x007677C4
+void JmpBlock::CopyUnit(JmpUnit* out, s32 unitX, s32 unitZ)
+{
+    *out = *GetUnit(unitX, unitZ);
+}
+
+// 0x0075E8A4
+bool JmpUnit::IsFlat() const
+{
+    return (m_Flags & FLAG_FLAT) >> 6;
+}
+
+// 0x0075E884
+bool JmpBlock::IsFlat(s32 unitX, s32 unitZ)
+{
+    return GetUnit(unitX, unitZ)->IsFlat();
+}
+
+// 0x0075E844
+s32 JmpUnit::GetHeightNorth() const
+{
+    return (m_Heights[SIDE_NORTH] & 0x1F) << 3;
+}
+
+// 0x0075E874
+s32 JmpUnit::GetHeightEast() const
+{
+    return (m_Heights[SIDE_EAST] & 0x1F) << 3;
+}
+
+// 0x0075E864
+s32 JmpUnit::GetHeightWest() const
+{
+    return (m_Heights[SIDE_WEST] & 0x1F) << 3;
+}
+
+// 0x0075E854
+s32 JmpUnit::GetHeightSouth() const
+{
+    return (m_Heights[SIDE_SOUTH] & 0x1F) << 3;
+}
+
+// 0x0060DC04
+void JmpUnit::AddHeight(s32 height)
+{
+    m_Heights[SIDE_NORTH] = AddCornerHeights(m_Heights[SIDE_NORTH], height);
+    m_Heights[SIDE_WEST] = AddCornerHeights(m_Heights[SIDE_WEST], height);
+    m_Heights[SIDE_SOUTH] = AddCornerHeights(m_Heights[SIDE_SOUTH], height);
+    m_Heights[SIDE_EAST] = AddCornerHeights(m_Heights[SIDE_EAST], height);
+}

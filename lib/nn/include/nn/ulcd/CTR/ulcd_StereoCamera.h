@@ -50,7 +50,7 @@ public:
     }
 
     f32 GetParallaxLimitOnScreen() const; // 0x0073751C (name is ours)
-    f32 GetParallaxScale() const { return m_EyeOffset / m_BasePlaneWidth; } // 0x00737560 (name is ours)
+    f32 GetParallaxScale() const; // 0x00737560 (name is ours)
 
     // (inline; names are ours)
     f32 GetBasePlaneDistance() const { return m_BasePlaneDistance; }

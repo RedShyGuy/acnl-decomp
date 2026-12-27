@@ -550,7 +550,7 @@ u8* StrcDataMgr::GetModelHouseData(u8 structure)
 // 0x001B1740 (name is ours)
 u8* StrcDataMgr::GetPlayerHouseData(u32 index)
 {
-    return GetHouseData(GetGardenPlus()->data.townData.playerHouses.Get(index));
+    return GetHouseData(GetGardenPlus()->data.GetPlayerHouse(index));
 }
 
 // 0x001B17C4 (name is ours)

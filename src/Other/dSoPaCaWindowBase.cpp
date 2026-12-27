@@ -6,3 +6,8 @@ SoPaCaWindowBase::~SoPaCaWindowBase()
 {
     // empty (in the original too)
 }
+
+// 0x002BCEF4
+SoPaCaWindowBase::SoPaCaWindowBase() : m_IsLocked(false), m_IsDecided(false)
+{
+}

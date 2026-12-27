@@ -126,11 +126,7 @@ public:
 
     // (inline, copies out of line for the game; names are ours)
     void PrependChild(Pane* pChild); // 0x004B7828 (name is ours)
-    void SetTranslate(const nn::math::VEC3& value) // 0x004B7850 (name is ours)
-    {
-        m_Translate = value;
-        ut::ClearBits(&m_Flag, FLAG_MTX_CONDITION_MASK);
-    }
+    void SetTranslate(const nn::math::VEC3& value); // 0x004B7850 (name is ours)
     // (inline, name is ours)
     void SetScale(const nn::math::VEC2& value)
     {

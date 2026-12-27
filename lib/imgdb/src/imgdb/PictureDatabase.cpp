@@ -410,4 +410,53 @@ int imgdb::PictureDatabase::GetEmptyRecordNum() const
     return num;
 }
 
+// 0x00755A58
+PictureDbRecord* imgdb::PictureDatabase::GetRecord(int index) const
+{
+    return &m_pRecords[index];
+}
+
+// 0x00755994
+bool imgdb::PictureDatabase::IsInitialized() const
+{
+    return m_pAllocator != NULL;
+}
+
+// 0x0013F8D4 (name is ours)
+void imgdb::PictureDatabase::Finalize()
+{
+    if (m_pAllocator == NULL)
+    {
+        return;
+    }
+    if (m_pPictureData != NULL)
+    {
+        m_pAllocator->Free(m_pPictureData);
+        m_pPictureData = NULL;
+        m_PictureSize = 0;
+        m_PictureCapacity = 0;
+    }
+    if (m_pLegacyData != NULL)
+    {
+        m_pAllocator->Free(m_pLegacyData);
+        m_pLegacyData = NULL;
+        m_LegacySize = 0;
+        m_LegacyCapacity = 0;
+    }
+    if (m_pValidityData != NULL)
+    {
+        m_pAllocator->Free(m_pValidityData);
+        m_pValidityData = NULL;
+        m_ValiditySize = 0;
+    }
+    if (m_pRecords != NULL)
+    {
+        m_pAllocator->Free(m_pRecords);
+        m_pRecords = NULL;
+    }
+    m_pAllocator = NULL;
+    m_Storage = STORAGE_TYPE_TWL_NAND;
+    m_RecordNum = 0;
+}
+
 } // namespace imgdb

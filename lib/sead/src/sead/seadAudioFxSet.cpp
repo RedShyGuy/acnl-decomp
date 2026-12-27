@@ -98,4 +98,10 @@ sead::AudioFxSet::~AudioFxSet()
         mMemoryMgr = NULL;
     }
 }
+
+// 0x0074CAC0 (name is ours)
+s32 sead::AudioFxSet::getNum(s32 bus) const
+{
+    return mNum[bus];
+}
 } // namespace sead

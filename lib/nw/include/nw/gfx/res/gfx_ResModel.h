@@ -68,10 +68,7 @@ public:
     // (inline) the same code as GetMaterial(const char*): an inline function of the header whose copy
     // ARMCC put with the other inline copies (GetMaterial is a function of ResModel.cpp); the game
     // calls both (name is ours)
-    ResMaterial FindMaterial(const char* name) const // 0x0073C7B0 (name is ours)
-    {
-        return ResMaterial(ptr()->materials.GetData(name));
-    }
+    ResMaterial FindMaterial(const char* name) const; // 0x0073C7B0 (name is ours)
 };
 ASSERT_SIZE(ResModel, 0x4);
 } // namespace res

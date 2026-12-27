@@ -97,6 +97,30 @@ nn::pia::common::ExecuteResult nn::pia::session::CreateMeshJob::SetupMeshStatus(
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
+// 0x00430EEC | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::session::CreateMeshJob::SetupSystemProtocols()
+{
+    if (m_pCallContext != NULL && m_pCallContext->IsCancelRequested()) {
+        if (!m_pCallContext->IsFinished()) {
+            m_pCallContext->SignalCancel();
+        }
+        m_pCallContext = NULL;
+        Cleanup();
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    nn::Result result = Mesh::s_pInstance->SetupProtocols();
+    if (result.IsFailure()) {
+        if (m_pCallContext != NULL) {
+            m_pCallContext->SignalFailure(result);
+            m_pCallContext = NULL;
+        }
+        Cleanup();
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    SetStep(&CreateMeshJob::SetupLocalStation, "CreateMeshJob::SetupLocalStation");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE_FOREGROUND);
+}
+
 // 0x00430D18
 nn::pia::common::ExecuteResult nn::pia::session::CreateMeshJob::SetupLocalStation()
 {
@@ -138,30 +162,6 @@ nn::pia::common::ExecuteResult nn::pia::session::CreateMeshJob::SetupLocalStatio
     transport::IdentificationInfoTable::s_pInstance->AddToTable(pLocalStation, &info);
     transport::StationManager::s_pInstance->m_Unknown0xA8 = Mesh::s_pInstance->m_HostStationIndex;
     SetStep(&CreateMeshJob::SetupMeshStatus, "CreateMeshJob::SetupMeshStatus");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE_FOREGROUND);
-}
-
-// 0x00430EEC | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::session::CreateMeshJob::SetupSystemProtocols()
-{
-    if (m_pCallContext != NULL && m_pCallContext->IsCancelRequested()) {
-        if (!m_pCallContext->IsFinished()) {
-            m_pCallContext->SignalCancel();
-        }
-        m_pCallContext = NULL;
-        Cleanup();
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-    nn::Result result = Mesh::s_pInstance->SetupProtocols();
-    if (result.IsFailure()) {
-        if (m_pCallContext != NULL) {
-            m_pCallContext->SignalFailure(result);
-            m_pCallContext = NULL;
-        }
-        Cleanup();
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-    SetStep(&CreateMeshJob::SetupLocalStation, "CreateMeshJob::SetupLocalStation");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE_FOREGROUND);
 }
 

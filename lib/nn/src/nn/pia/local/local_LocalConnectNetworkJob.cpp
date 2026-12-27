@@ -19,6 +19,23 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalConnectNetworkJob::WaitForCa
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
+// 0x0041D880 (name is ours)
+nn::Result nn::pia::local::LocalConnectNetworkJob::Startup(nn::pia::common::CallContext* pCallContext, const nn::pia::local::LocalConnectNetworkSetting* pSetting)
+{
+    nn::Result result = LocalNetwork::s_pInstance->m_pBackgroundProcessJob->StartupConnectNetwork(m_pBackgroundCallContext, pSetting);
+    if (result.IsFailure()) {
+        return result;
+    }
+    m_pCallContext = pCallContext;
+    pCallContext->Reset();
+    m_pCallContext->InitiateCall();
+    LocalNetwork::s_pInstance->m_pBackgroundProcessJob->Ready(true);
+    LocalNetwork::s_pInstance->m_IsScanned = false;
+    LocalNetwork::s_pInstance->m_pNetworkManager->m_IsSessionStarted = true;
+    SetStep(&LocalConnectNetworkJob::WaitConnectNetwork, "LocalConnectNetworkJob::WaitConnectNetwork");
+    return nn::Result();
+}
+
 // 0x0041D624 | fefates:bytes [tier B]
 nn::pia::common::ExecuteResult nn::pia::local::LocalConnectNetworkJob::ProcessSucceeded()
 {
@@ -32,6 +49,18 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalConnectNetworkJob::ProcessSu
     m_pCallContext->SignalSuccess(nn::SuccessResult());
     m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+}
+
+// 0x0041D844 (name is ours)
+void nn::pia::local::LocalConnectNetworkJob::Cleanup()
+{
+    m_pBackgroundCallContext->Cancel();
+    if (m_pCallContext != NULL) {
+        if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
+            m_pCallContext->SignalFailure(common::RESULT_CANCELED);
+        }
+        m_pCallContext = NULL;
+    }
 }
 
 // 0x0041D6C4
@@ -65,35 +94,6 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalConnectNetworkJob::WaitConne
     default:
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
-}
-
-// 0x0041D844 (name is ours)
-void nn::pia::local::LocalConnectNetworkJob::Cleanup()
-{
-    m_pBackgroundCallContext->Cancel();
-    if (m_pCallContext != NULL) {
-        if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
-            m_pCallContext->SignalFailure(common::RESULT_CANCELED);
-        }
-        m_pCallContext = NULL;
-    }
-}
-
-// 0x0041D880 (name is ours)
-nn::Result nn::pia::local::LocalConnectNetworkJob::Startup(nn::pia::common::CallContext* pCallContext, const nn::pia::local::LocalConnectNetworkSetting* pSetting)
-{
-    nn::Result result = LocalNetwork::s_pInstance->m_pBackgroundProcessJob->StartupConnectNetwork(m_pBackgroundCallContext, pSetting);
-    if (result.IsFailure()) {
-        return result;
-    }
-    m_pCallContext = pCallContext;
-    pCallContext->Reset();
-    m_pCallContext->InitiateCall();
-    LocalNetwork::s_pInstance->m_pBackgroundProcessJob->Ready(true);
-    LocalNetwork::s_pInstance->m_IsScanned = false;
-    LocalNetwork::s_pInstance->m_pNetworkManager->m_IsSessionStarted = true;
-    SetStep(&LocalConnectNetworkJob::WaitConnectNetwork, "LocalConnectNetworkJob::WaitConnectNetwork");
-    return nn::Result();
 }
 
 // 0x0041D948

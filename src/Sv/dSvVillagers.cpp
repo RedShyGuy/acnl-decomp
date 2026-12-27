@@ -2350,7 +2350,7 @@ void SvVillagers::MarkTopVillagersOfYear()
 {
     SvPlayer* player = Func3091F0(Func3091E4());
     const s32 hour = time::GetCurrentDate()->hour;
-    SvPlayerHouse* house = GetGardenPlus()->data.townData.playerHouses.Get(SvGetPlayerSaveNo());
+    SvPlayerHouse* house = GetGardenPlus()->data.GetPlayerHouse(SvGetPlayerSaveNo());
     house = Func7172B0(house);
     if (player == NULL || !player->playerFlags.unk_0x12_1 || Func726180(house) == 0 || hour < 6 || hour > 23 ||
         time::GetCurrentDate()->year == player->unk_0x8F2A) {

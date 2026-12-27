@@ -48,7 +48,7 @@ struct TalkAttribute
 {
     static const u8 SPEAKER_NUM = 39;  // (kind: the speaker of the attribute)
 
-    TalkAttribute() : pData(NULL), speaker(SPEAKER_NUM) {} // 0x005EA860
+    TalkAttribute(); // 0x005EA860
     // the attribute of the message of the index in the message file of the talk
     TalkAttribute(TalkSystem* talk, s32 index); // 0x005EA834
     void SetSpeaker(u8 kind) { speaker = kind; } // 0x005EA82C
@@ -193,11 +193,7 @@ struct TalkLabel
     bool IsEnd() const; // 0x0075BD34
 
     // the index, the number or the label is set (name is ours)
-    bool HasLabel() const // 0x0075BCAC
-    {
-        return ((m_Flags & FLAG_INDEX) != 0 && m_Index != -1) || ((m_Flags & FLAG_NUMBER) != 0 && m_Number != -1) ||
-               ((m_Flags & FLAG_LABEL) != 0 && !m_Label.isEmpty());
-    }
+    bool HasLabel() const; // 0x0075BCAC
 
     // (inline copies; names are ours) a file is set / the label is set from a text ("051")
     bool HasFile() const // 0x0075BD04
@@ -493,15 +489,11 @@ public:
     void CheckNet(u8 state); // 0x00604068
     void Finish(); // 0x0060342C
     // the state (copies in the shared area; names are ours)
-    bool IsWaitIconActive() const // 0x0075DD68
-    {
-        return m_WaitIconTime != 0;
-    }
+    bool IsWaitIconActive() const; // 0x0075DD68
     bool IsIdle() const; // 0x0075DD78
-    bool IsKept() const // 0x0075DD8C
-    {
-        return m_State == STATE_KEEP;
-    }
+    bool IsKept() const; // 0x0075DD8C
+    // (name is ours; no caller in code.bin)
+    bool IsChoosing() const; // 0x0075DDA0
     bool IsPageWait() const; // 0x0075DDB4
     // the talk is over: idle and the next message is the end (both are evaluated; name is ours)
     bool IsFinished() const; // 0x0075E10C
@@ -513,16 +505,10 @@ public:
     {
         return &m_pMessage->m_File;
     }
-    s32 GetMessageIndex() const // 0x0075DE94
-    {
-        return m_pMessage->m_Index;
-    }
+    s32 GetMessageIndex() const; // 0x0075DE94
     // no choice runs (any more; name is ours)
     bool IsChoiceEnded() const; // 0x0075DEA0
-    s32 GetTextNum() // 0x0075E138
-    {
-        return m_Message.GetTextNum();
-    }
+    s32 GetTextNum(); // 0x0075E138
     // the number of the label of the current message
     s32 GetMessageNumber() const; // 0x0075DF98
     // the index of the text with the numbered label (label "%03d") of the message file (-1: none; name is ours)

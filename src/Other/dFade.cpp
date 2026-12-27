@@ -213,12 +213,6 @@ void Fade::StartIn(u32 kind, u32 isLow)
     }
 }
 
-// 0x0052AF1C (name is ours)
-bool Fade::IsFading() const
-{
-    return IsState(&Fade::State_Out) || IsState(&Fade::State_In);
-}
-
 // 0x0052AFB8 (name is ours)
 void Fade::StartOut(u32 kind, u32 isLow)
 {
@@ -234,6 +228,12 @@ void Fade::StartOut(u32 kind, u32 isLow)
     } else {
         Change(&Fade::State_Out);
     }
+}
+
+// 0x0052AF1C (name is ours)
+bool Fade::IsFading() const
+{
+    return IsState(&Fade::State_Out) || IsState(&Fade::State_In);
 }
 
 // 0x0052B114

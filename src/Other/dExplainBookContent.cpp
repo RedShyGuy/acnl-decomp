@@ -170,18 +170,6 @@ void ExplainBookContent::Trans_FadeIn()
     m_FadeInAnim.SetFrame(0.0f);
 }
 
-// 0x002E26B4 FadeOut
-void ExplainBookContent::State_FadeOut()
-{
-    if (m_FadeOutAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_FadeOutAnim, m_Layout.FindGroup("G_fade_00"), false);
-        Change(&ExplainBookContent::State_FadeIn);
-        return;
-    }
-    m_FadeOutAnim.IncreaseFrame();
-    m_Layout.Animate();
-}
-
 // 0x002E2728 Neutral
 void ExplainBookContent::State_Neutral()
 {
@@ -266,6 +254,18 @@ void ExplainBookContent::State_Out()
         m_IsShown = false;
     }
     Change(&ExplainBookContent::State_Idle);
+}
+
+// 0x002E26B4 FadeOut
+void ExplainBookContent::State_FadeOut()
+{
+    if (m_FadeOutAnim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_FadeOutAnim, m_Layout.FindGroup("G_fade_00"), false);
+        Change(&ExplainBookContent::State_FadeIn);
+        return;
+    }
+    m_FadeOutAnim.IncreaseFrame();
+    m_Layout.Animate();
 }
 
 // 0x002E2B78 Out

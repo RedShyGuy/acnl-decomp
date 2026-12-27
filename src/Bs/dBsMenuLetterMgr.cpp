@@ -58,6 +58,39 @@ void BsMenuLetterMgr::Trans_Wait()
     // empty (in the original too)
 }
 
+// 0x00288634 slot 0x0C
+oml::framework::Result BsMenuLetterMgr::Initialize()
+{
+    s_pInstance = this;
+    Start("BsMenuLetterMgr", s_StateInfos, 6);
+    m_pLetter = NULL;
+    m_pEditer = NULL;
+    m_Unknown0x398 = false;
+    m_IsEditDone = false;
+    m_IsLetterClosed = false;
+    m_IsEditing = false;
+    m_TextCheck = BsSkb::TEXT_CHECK_NONE;
+    Change(!BsMenuMgr::s_Unknown950D1C ? &BsMenuLetterMgr::State_InitEdit : &BsMenuLetterMgr::State_InitLetter);
+    BsMenuTab::s_Flags &= ~BsMenuTab::MENU_IN_DONE;
+    return oml::framework::RESULT_SUCCESS;
+}
+
+// 0x0028835C 手紙
+void BsMenuLetterMgr::Trans_Letter()
+{
+    // empty (in the original too)
+}
+
+// 0x0028847C 手紙作成の初期化
+void BsMenuLetterMgr::State_InitEdit()
+{
+    m_pEditer = static_cast<BsMenuLetterEditer*>(ProcMgr::Create(PROC_BS_MENU_LETTER_EDITER, this, 0, PROC_TYPE_BASE));
+    if (m_pEditer != NULL) {
+        BsMenuBg::s_pInstance->ChangeBg(BsMenuTab::TAB_BACK);
+        Change(&BsMenuLetterMgr::State_Edit);
+    }
+}
+
 // 0x00288314 手紙
 void BsMenuLetterMgr::State_Letter()
 {
@@ -68,10 +101,18 @@ void BsMenuLetterMgr::State_Letter()
     }
 }
 
-// 0x0028835C 手紙
-void BsMenuLetterMgr::Trans_Letter()
+// 0x00288458 手紙作成
+void BsMenuLetterMgr::Trans_Edit()
 {
-    // empty (in the original too)
+    m_IsEditDone = false;
+    m_IsEditing = true;
+    m_IsLetterClosed = false;
+}
+
+// 0x00288470 手紙の初期化
+void BsMenuLetterMgr::Trans_InitLetter()
+{
+    m_IsLetterClosed = false;
 }
 
 // 0x00288360 手紙作成
@@ -95,39 +136,6 @@ void BsMenuLetterMgr::State_Edit()
     BsMenuBg::s_pInstance->ChangeBg(BsMenuTab::TAB_ITEM);
     StopSelf();
     Change(&BsMenuLetterMgr::State_End);
-}
-
-// 0x00288410 手紙の初期化
-void BsMenuLetterMgr::State_InitLetter()
-{
-    m_pLetter = ProcMgr::Create(PROC_BS_MENU_LETTER, this, 0, PROC_TYPE_BASE);
-    if (m_pLetter != NULL) {
-        Change(&BsMenuLetterMgr::State_Letter);
-    }
-}
-
-// 0x00288458 手紙作成
-void BsMenuLetterMgr::Trans_Edit()
-{
-    m_IsEditDone = false;
-    m_IsEditing = true;
-    m_IsLetterClosed = false;
-}
-
-// 0x00288470 手紙の初期化
-void BsMenuLetterMgr::Trans_InitLetter()
-{
-    m_IsLetterClosed = false;
-}
-
-// 0x0028847C 手紙作成の初期化
-void BsMenuLetterMgr::State_InitEdit()
-{
-    m_pEditer = static_cast<BsMenuLetterEditer*>(ProcMgr::Create(PROC_BS_MENU_LETTER_EDITER, this, 0, PROC_TYPE_BASE));
-    if (m_pEditer != NULL) {
-        BsMenuBg::s_pInstance->ChangeBg(BsMenuTab::TAB_BACK);
-        Change(&BsMenuLetterMgr::State_Edit);
-    }
 }
 
 // 0x002884D8 手紙作成の初期化
@@ -157,25 +165,13 @@ oml::framework::Result BsMenuLetterMgr::Draw()
     return oml::framework::RESULT_SUCCESS;
 }
 
-// 0x00288634 slot 0x0C
-oml::framework::Result BsMenuLetterMgr::Initialize()
+// 0x00288410 手紙の初期化
+void BsMenuLetterMgr::State_InitLetter()
 {
-    s_pInstance = this;
-    Start("BsMenuLetterMgr", s_StateInfos, 6);
-    m_pLetter = NULL;
-    m_pEditer = NULL;
-    m_Unknown0x398 = false;
-    m_IsEditDone = false;
-    m_IsLetterClosed = false;
-    m_IsEditing = false;
-    m_TextCheck = BsSkb::TEXT_CHECK_NONE;
-    if (BsMenuMgr::s_Unknown950D1C) {
-        Change(&BsMenuLetterMgr::State_InitLetter);
-    } else {
-        Change(&BsMenuLetterMgr::State_InitEdit);
+    m_pLetter = ProcMgr::Create(PROC_BS_MENU_LETTER, this, 0, PROC_TYPE_BASE);
+    if (m_pLetter != NULL) {
+        Change(&BsMenuLetterMgr::State_Letter);
     }
-    BsMenuTab::s_Flags &= ~BsMenuTab::MENU_IN_DONE;
-    return oml::framework::RESULT_SUCCESS;
 }
 
 // 0x00288738 slot 0x24

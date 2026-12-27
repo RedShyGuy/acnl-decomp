@@ -65,21 +65,12 @@ public:
 
     // (inline, copies in the shared areas) the letter of the slot (no range check); whether the slot is a letter; the
     // index of the letter of the slot; the icon of the slot is updated / disabled / gets its sounds
-    SvMail* GetNodeMail(u32 slot) // 0x00724C20
-    {
-        return m_Nodes[slot - m_FirstSlot].m_pMail;
-    }
+    SvMail* GetNodeMail(u32 slot); // 0x00724C20
     bool IsLetterSlot(u32 slot) const; // 0x00724C3C
     s32 GetLetterIndex(u32 slot) const; // 0x00724C58
     void UpdateLetterIcon(u32 slot); // 0x002E3B18
-    void SetLetterDisabled(u32 slot, bool disabled) // 0x002E3B7C
-    {
-        m_Nodes[slot - m_FirstSlot].SetDisabled(disabled);
-    }
-    void SetLetterSounds(u32 slot, bool isOn) // 0x002E3D24
-    {
-        m_Nodes[slot - m_FirstSlot].SetSounds(isOn);
-    }
+    void SetLetterDisabled(u32 slot, bool disabled); // 0x002E3B7C
+    void SetLetterSounds(u32 slot, bool isOn); // 0x002E3D24
 
     const char* m_pLayoutName;                   // 0x0004 the layout of the window
     const char* m_pButtonName;                   // 0x0008 the panes of the icons ("<name>_NN")

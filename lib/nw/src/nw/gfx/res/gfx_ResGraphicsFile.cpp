@@ -123,6 +123,12 @@ void* nw::gfx::res::ResGraphicsFile::GetSkeletalAnims(const char* name) const
     return ptr()->skeletalAnims.GetData(name);
 }
 
+// 0x00317EB0
+void* nw::gfx::res::ResGraphicsFile::GetModels(int index) const
+{
+    return m_pData->models.GetData(index);
+}
+
 } // namespace res
 } // namespace gfx
 } // namespace nw

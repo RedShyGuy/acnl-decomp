@@ -1,4 +1,5 @@
 #include "Other/dFlagFunctor.h"
+#include "nn/nstd/nstd_String.h"
 #include "Bs/dBsCamera.h"
 #include "Bs/dBsGrRenderer.h"
 #include "g3d/g3d_System.h"
@@ -394,7 +395,7 @@ void FlagFunctor::Draw(nw::gfx::MeshRenderer* renderer, const nn::math::MTX34& v
     renderer->ActivateMaterial(mesh, m_Model.GetModel());
 
     u32* command = sead::getCurrentCommand();
-    std::memcpy(command, m_SetupCommand.pCommand, m_SetupCommand.num * sizeof(u32));
+    nnnstdMemCpy(command, m_SetupCommand.pCommand, m_SetupCommand.num * sizeof(u32));
     sead::moveCommandBufferPointer(command, command + m_SetupCommand.num);
     renderer->ActivateVertexAttribute(mesh);
     g3d::GetRenderContext()->SetModelMatrixForModel(model);

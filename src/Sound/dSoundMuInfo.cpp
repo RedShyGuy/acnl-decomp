@@ -135,3 +135,27 @@ u32 SoundMuInfo::GetSoundId(u32 song) const
     }
     return song + SEQ_BGM_MU01_SANBIKA;
 }
+
+// 0x0070F924
+u8 SoundMuInfo::GetGridKind(u32 song) const
+{
+    return song < SONG_NUM ? s_Songs[song]._4 : 0;
+}
+
+// 0x0070F8B8
+u32 SoundMuInfo::WrapPosition(u32 song, u32 position) const
+{
+    if (song < SONG_NUM) {
+        const Song& info = s_Songs[song];
+        if (position >= info.loopEnd) {
+            position = (position - info.loopStart) % (info.loopEnd - info.loopStart) + info.loopStart;
+        }
+    }
+    return position;
+}
+
+// 0x0070F854
+u32 SoundMuInfo::GetUpbeatTicks(u32 song) const
+{
+    return song < SONG_NUM ? s_Songs[song]._8 : 0;
+}

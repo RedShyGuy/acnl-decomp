@@ -38,17 +38,7 @@ public:
     void Add(u32 soundId, u8 frames, f32 value); // 0x002A3944
     void Update(); // 0x002A3A90
     // (copies in the shared area)
-    bool Contains(u32 soundId) const // 0x0071CC58
-    {
-        if (m_EntryCount != 0) {
-            for (s32 i = 0; i < 10; i++) {
-                if (m_Entries[i].soundId == soundId) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
+    bool Contains(u32 soundId) const; // 0x0071CC58
     // how many entries the sound has
     s32 Count(u32 soundId) const // 0x0071CC10
     {

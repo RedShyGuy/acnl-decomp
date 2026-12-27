@@ -684,8 +684,8 @@ void CountBellsSpent(u32 bells)
     AddBadgeValue(SV_BADGE_VALUE_BELLS_SPENT, bells);
     SvAddActivity(SV_ACTIVITY_BELLS_SPENT, bells);
     if (SvGetInitiativeInfo(SvInitiative::RetailTherapy)->goal <= bells) {
-        SvGetCurrentPlayer()->initiative.AddProgress(SvInitiative::RetailTherapy,
-                                                     SvGetInitiativeInfo(SvInitiative::RetailTherapy)->goal);
+        const s32 goal = SvGetInitiativeInfo(SvInitiative::RetailTherapy)->goal;
+        SvGetCurrentPlayer()->AddInitiativeProgress(SvInitiative::RetailTherapy, goal);
     }
 }
 

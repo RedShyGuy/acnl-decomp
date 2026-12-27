@@ -36,3 +36,9 @@ void SoundDataLoadRequest::Cancel()
     m_pHeap = NULL;
     m_ItemId = 0xFFFFFFFF;
 }
+
+// 0x0013CEF0
+bool SoundDataLoadRequest::IsBusy() const
+{
+    return m_State == STATE_QUEUED || m_State == STATE_LOADING;
+}

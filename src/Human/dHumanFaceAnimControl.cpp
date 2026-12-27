@@ -279,3 +279,28 @@ HumanFaceAnimControl::~HumanFaceAnimControl()
 {
     // (only the members are destroyed)
 }
+
+// 0x00724BA4
+u16 HumanFaceAnimControl::GetDefaultAnimIdA()
+{
+    return Func770970(&g_HumanAnimTable, m_DefaultAnimIdA)->anim1.IsValid() ? m_DefaultAnimIdA
+                                                                             : static_cast<u16>(HumanAnimName::ANIM_F7);
+}
+
+// 0x00724B54
+u16 HumanFaceAnimControl::GetAnimIdA()
+{
+    if (m_SlotA.m_AnimId == HumanAnimName::COUNT) {
+        return HumanAnimName::COUNT;
+    }
+    return m_SlotA.m_AnimId;
+}
+
+// 0x00724B04
+bool HumanFaceAnimControl::IsDefaultAnimA()
+{
+    if (m_SlotA.m_AnimId == HumanAnimName::COUNT) {
+        return false;
+    }
+    return GetDefaultAnimIdA() == m_SlotA.m_AnimId;
+}

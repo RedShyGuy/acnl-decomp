@@ -10,7 +10,8 @@ namespace inet {
 nn::Result nn::pia::inet::NexMatchClearSystemPasswordJob::vf_0x1C()
 {
     session::Session* pSession = session::Session::s_pInstance;
-    m_pSession = static_cast<NexMatchmakeSession*>(pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex]);
+    session::CommonMatchmakeSession* const& pMatchmakeSession = pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex];
+    m_pSession = static_cast<NexMatchmakeSession*>(pMatchmakeSession);
     SetStep(&NexMatchClearSystemPasswordJob::ClearMatchmakeSystemPassword, "NexMatchClearSystemPasswordJob::ClearMatchmakeSystemPassword");
     return nn::Result();
 }

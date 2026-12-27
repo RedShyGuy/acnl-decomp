@@ -515,7 +515,7 @@ bool AcPlayer::EndInitialize()
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && netgame::GetNetgameType() != netgame::TYPE_DREAM) {
         player = SvGetNetPlayer(static_cast<netgame::PlayerNo>(m_PlayerNo));
         if ((player != NULL && Func23DF58(player)) || Func23E810(player) || Func23E79C(player)) {
-            player->initiative.AddProgress(SvInitiative::LuckyItem, 1);
+            player->AddInitiativeProgress(SvInitiative::LuckyItem, 1);
         }
     }
     return true;
@@ -1870,7 +1870,8 @@ bool AcPlayer::UnlockItem(const SvFgName* item)
     if (player == NULL) {
         return false;
     }
-    return player->unlockedItems.Unlock(*item, true);
+    SvPlayerUnlockedItems* unlockedItems = &player->unlockedItems;
+    return unlockedItems->Unlock(*item, true);
 }
 
 // 0x00650E88 (name is ours)
@@ -2633,7 +2634,8 @@ void AcPlayer::UnlockItem(const SvFgName& item)
 {
     SvPlayer* player = SvGetNetPlayer(static_cast<netgame::PlayerNo>(m_PlayerNo));
     if (player != NULL) {
-        player->unlockedItems.Unlock(item, true);
+        SvPlayerUnlockedItems* unlockedItems = &player->unlockedItems;
+        unlockedItems->Unlock(item, true);
     }
 }
 

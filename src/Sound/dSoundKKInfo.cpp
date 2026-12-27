@@ -170,3 +170,66 @@ s32 SoundKKInfo::ConvertKey(u32 key) const
     }
     return 0;
 }
+
+// 0x0070F824
+u8 SoundKKInfo::GetBeatsPerBar(u32 song) const
+{
+    if (song == 90 || song >= SONG_NUM) {
+        return 4;
+    }
+    return s_Songs[song]._4;
+}
+
+// 0x0070F664
+u32 SoundKKInfo::GetEndTick(u32 song) const
+{
+    return song < SONG_NUM ? s_Songs[song]._8 : 0x1E5F;
+}
+
+// 0x0070F7F8
+u8 SoundKKInfo::GetKey(u32 song) const
+{
+    if (song > SONG_NUM) {
+        return 3;
+    }
+    if (song == SONG_NUM) {
+        return 2;
+    }
+    return s_Songs[song]._5;
+}
+
+// 0x0070F708
+u8 SoundKKInfo::GetFinBeats(u32 song) const
+{
+    return song < SONG_NUM ? s_Songs[song]._12 : 16;
+}
+
+// 0x0070F6DC
+u8 SoundKKInfo::GetIntroBeats(u32 song) const
+{
+    if (song > SONG_NUM) {
+        return 32;
+    }
+    if (song == SONG_NUM) {
+        return 16;
+    }
+    return s_Songs[song]._10;
+}
+
+// 0x0070F6B0
+u8 SoundKKInfo::GetMainBeats(u32 song) const
+{
+    if (song > SONG_NUM) {
+        return 40;
+    }
+    if (song == SONG_NUM) {
+        return 36;
+    }
+    return s_Songs[song]._11;
+}
+
+// 0x0070F68C
+u8 SoundKKInfo::Get6(u32 song) const
+{
+    return song < SONG_NUM ? s_Songs[song]._6 : 2;
+}

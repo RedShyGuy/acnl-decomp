@@ -129,20 +129,6 @@ void BsMenuMiiSelect::SetupRoom(s32 room)
     }
 }
 
-// 0x00288B74 (name from the table)
-void BsMenuMiiSelect::State_ButtonIn()
-{
-    if (m_Button.m_Control.IsBusy()) {
-        return;
-    }
-    BsMenuTab::s_Flags |= BsMenuTab::MENU_IN_DONE;
-    m_RoomControl.m_Flags &= ~ButtonActionControl::DISABLED;
-    m_MiiControl.m_Flags &= ~ButtonActionControl::DISABLED;
-    m_NameMii = -1;
-    m_NextNameMii = -1;
-    Change(&BsMenuMiiSelect::State_Select);
-}
-
 // 0x00288BEC (name from the table)
 void BsMenuMiiSelect::State_WindowIn()
 {
@@ -176,14 +162,6 @@ void BsMenuMiiSelect::Trans_WindowIn()
     m_Layout.UnbindAnimation(&m_ColorAnim, m_Layout.FindGroup("G_color"), false);
 }
 
-// 0x00288D74 (name from the table)
-void BsMenuMiiSelect::State_ButtonOut()
-{
-    if (!m_Button.m_Control.IsBusy()) {
-        Change(&BsMenuMiiSelect::State_WindowOut);
-    }
-}
-
 // 0x00288DA8 (name from the table)
 void BsMenuMiiSelect::State_WindowOut()
 {
@@ -196,6 +174,28 @@ void BsMenuMiiSelect::State_WindowOut()
     }
     m_OutAnim.IncreaseFrame();
     m_Layout.m_IsAnimationChanged = true;
+}
+
+// 0x00288B74 (name from the table)
+void BsMenuMiiSelect::State_ButtonIn()
+{
+    if (m_Button.m_Control.IsBusy()) {
+        return;
+    }
+    BsMenuTab::s_Flags |= BsMenuTab::MENU_IN_DONE;
+    m_RoomControl.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_MiiControl.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_NameMii = -1;
+    m_NextNameMii = -1;
+    Change(&BsMenuMiiSelect::State_Select);
+}
+
+// 0x00288D74 (name from the table)
+void BsMenuMiiSelect::State_ButtonOut()
+{
+    if (!m_Button.m_Control.IsBusy()) {
+        Change(&BsMenuMiiSelect::State_WindowOut);
+    }
 }
 
 // 0x00288E3C (name from the table)

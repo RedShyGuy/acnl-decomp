@@ -1629,7 +1629,8 @@ void netgame::IslandMgr::StartTourTransition()
             Reset();
         }
     }
-    NetGameMgr::s_pInstance->unk_0x132B6 = false;
+    NetGameMgr* mgr = NetGameMgr::s_pInstance;
+    mgr->unk_0x132B6 = false;
 }
 
 // 0x0061F168 (name is ours)

@@ -68,7 +68,7 @@ public:
     void Func2B8E78(u32 kind, const SvFgName* item); // 0x002B8E78
     // (inline, copies in the shared area; names are ours) the icon is shown; no animation runs
     bool IsIconVisible() { return GetIconPane()->IsVisible(); } // 0x0071DD48
-    bool IsAnimationDone() const { return m_AnimState == ANIM_STATE_NONE; } // 0x0071DD34
+    bool IsAnimationDone() const; // 0x0071DD34
 
     ssys::ma::lyt::ArcResAccReader* m_pReader;    // 0x130 the archive of the window (the textures)
     ::Layout m_IconLayout;                       // 0x134 item_icon.bclyt

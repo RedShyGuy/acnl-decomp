@@ -194,16 +194,6 @@ void AddressSelectWindow::BuildEntries()
     }
 }
 
-// 0x002ED7B8 (name is ours)
-void AddressSelectWindow::Open(nw::lyt::Pane* parent)
-{
-    if (!m_IsOpen) {
-        m_pParentPane = parent;
-        Refresh();
-        Change(&AddressSelectWindow::State_SelectIn);
-    }
-}
-
 // 0x002ED7F0 (name is ours)
 void AddressSelectWindow::Refresh()
 {
@@ -401,6 +391,16 @@ void AddressSelectWindow::State_Select()
         m_IsCanceled = true;
         SetFlagVisible(m_pCursorPane, false);
         Change(&AddressSelectWindow::State_SelectOut);
+    }
+}
+
+// 0x002ED7B8 (name is ours)
+void AddressSelectWindow::Open(nw::lyt::Pane* parent)
+{
+    if (!m_IsOpen) {
+        m_pParentPane = parent;
+        Refresh();
+        Change(&AddressSelectWindow::State_SelectIn);
     }
 }
 

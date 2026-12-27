@@ -113,3 +113,18 @@ FieldRect& FieldRect::operator+=(const Vector2i& offset)
     max.y += offset.y;
     return *this;
 }
+
+// 0x00748FC8
+s32 FieldRect::GetHeight() const
+{
+    return (max.y - min.y) + 1;
+}
+
+// 0x0052F834
+void FieldRect::Set(const Vector2i& min_, const Vector2i& max_)
+{
+    min.x = min_.x;
+    min.y = min_.y;
+    max.x = max_.x;
+    max.y = max_.y;
+}

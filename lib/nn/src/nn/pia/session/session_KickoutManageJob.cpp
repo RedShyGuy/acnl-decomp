@@ -41,6 +41,51 @@ nn::Result nn::pia::session::KickoutManageJob::StartKickout(nn::pia::StationInde
     return common::RESULT_BUFFER_IS_FULL;
 }
 
+// 0x00438610 | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::session::KickoutManageJob::ClientWaitLeaveMesh()
+{
+    if (!m_CallContext.IsFinished()) {
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    }
+    SetStep(&KickoutManageJob::ClientFinalize, "KickoutManageJob::ClientFinalize");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+}
+
+// 0x00438528
+nn::pia::common::ExecuteResult nn::pia::session::KickoutManageJob::ClientFinalize()
+{
+    Mesh::s_pInstance->m_DisconnectReason = Mesh::DISCONNECT_REASON_BY_HOST;
+    Mesh::s_pInstance->EndMonitoring(Mesh::DISCONNECT_REASON_BY_HOST);
+    if (m_IsJoinCanceled && Mesh::s_pInstance->m_pJoinMeshJob->IsRunning()) {
+        Mesh::s_pInstance->m_pJoinMeshJob->Cleanup(m_Result);
+        Mesh::s_pInstance->m_pJoinMeshJob->Reset(true);
+    }
+    ClearStationIndices();
+    if (m_CallContext.GetState() != common::CallContext::STATE_CALL_IN_PROGRESS) {
+        m_CallContext.SignalCancel();
+    }
+    if (m_pCallContext != NULL) {
+        if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
+            m_pCallContext->SignalSuccess(nn::SuccessResult());
+        }
+        m_pCallContext = NULL;
+    }
+    m_IsJoinCanceled = false;
+    return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+}
+
+// 0x00438608 slot 0x18 (name is ours)
+void nn::pia::session::KickoutManageJob::StartupImpl()
+{
+    // empty (in the original too)
+}
+
+// 0x0043860C slot 0x1C (name is ours)
+void nn::pia::session::KickoutManageJob::OnKickout(const nn::pia::common::StationAddress&)
+{
+    // empty (in the original too)
+}
+
 // 0x00438374 (name is ours)
 bool nn::pia::session::KickoutManageJob::ReceiveKickoutNotice(KickoutReason reason)
 {
@@ -80,51 +125,6 @@ bool nn::pia::session::KickoutManageJob::ReceiveKickoutNotice(KickoutReason reas
         m_Reason = static_cast<KickoutReason>(0);
     }
     return true;
-}
-
-// 0x00438528
-nn::pia::common::ExecuteResult nn::pia::session::KickoutManageJob::ClientFinalize()
-{
-    Mesh::s_pInstance->m_DisconnectReason = Mesh::DISCONNECT_REASON_BY_HOST;
-    Mesh::s_pInstance->EndMonitoring(Mesh::DISCONNECT_REASON_BY_HOST);
-    if (m_IsJoinCanceled && Mesh::s_pInstance->m_pJoinMeshJob->IsRunning()) {
-        Mesh::s_pInstance->m_pJoinMeshJob->Cleanup(m_Result);
-        Mesh::s_pInstance->m_pJoinMeshJob->Reset(true);
-    }
-    ClearStationIndices();
-    if (m_CallContext.GetState() != common::CallContext::STATE_CALL_IN_PROGRESS) {
-        m_CallContext.SignalCancel();
-    }
-    if (m_pCallContext != NULL) {
-        if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
-            m_pCallContext->SignalSuccess(nn::SuccessResult());
-        }
-        m_pCallContext = NULL;
-    }
-    m_IsJoinCanceled = false;
-    return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-}
-
-// 0x00438608 slot 0x18 (name is ours)
-void nn::pia::session::KickoutManageJob::StartupImpl()
-{
-    // empty (in the original too)
-}
-
-// 0x0043860C slot 0x1C (name is ours)
-void nn::pia::session::KickoutManageJob::OnKickout(const nn::pia::common::StationAddress&)
-{
-    // empty (in the original too)
-}
-
-// 0x00438610 | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::session::KickoutManageJob::ClientWaitLeaveMesh()
-{
-    if (!m_CallContext.IsFinished()) {
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-    }
-    SetStep(&KickoutManageJob::ClientFinalize, "KickoutManageJob::ClientFinalize");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
 // 0x00438690 | fefates:bytes [tier B]

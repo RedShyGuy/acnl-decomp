@@ -136,12 +136,6 @@ oml::framework::Result BsNameWindow::Finalize()
     return oml::framework::RESULT_SUCCESS;
 }
 
-// 0x001FE57C (name is ours)
-void BsNameWindow::UpdateStart()
-{
-    m_UpdateFunc = &BsNameWindow::UpdateInput;
-}
-
 // 0x001FE594 (name is ours)
 void BsNameWindow::OpenKeyboard()
 {
@@ -218,6 +212,12 @@ void BsNameWindow::OpenKeyboard()
     sys::g_IsBufferOwned = false;
     m_pKeyboard = static_cast<BsSkb*>(ProcMgr::Create(PROC_BS_SKB, 0, PROC_TYPE_BASE));
     m_UpdateFunc = &BsNameWindow::UpdateStart;
+}
+
+// 0x001FE57C (name is ours)
+void BsNameWindow::UpdateStart()
+{
+    m_UpdateFunc = &BsNameWindow::UpdateInput;
 }
 
 // 0x001FE86C (name is ours)

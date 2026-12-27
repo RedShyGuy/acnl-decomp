@@ -55,6 +55,17 @@ bool TotakekeLiveCamera::UnloadShots()
     return true;
 }
 
+// 0x002EC67C (name is ours)
+void TotakekeLiveCamera::Start()
+{
+    m_RecentShots.Clear();
+    m_pUpdate = &TotakekeLiveCamera::UpdateFirst;
+    m_TurnAngle = 0;
+    m_Mark = -1;
+    m_Frame = 0;
+    camera::SetTargetInterface(this, 11, 0);
+}
+
 // 0x002EC404 (name is ours)
 void TotakekeLiveCamera::StartShot(CameraGame::Placement* placement)
 {
@@ -91,17 +102,6 @@ void TotakekeLiveCamera::StartShot(CameraGame::Placement* placement)
     }
     m_pUpdate = &TotakekeLiveCamera::UpdateLive;
     camera::SkipTransition();
-}
-
-// 0x002EC67C (name is ours)
-void TotakekeLiveCamera::Start()
-{
-    m_RecentShots.Clear();
-    m_pUpdate = &TotakekeLiveCamera::UpdateFirst;
-    m_TurnAngle = 0;
-    m_Mark = -1;
-    m_Frame = 0;
-    camera::SetTargetInterface(this, 11, 0);
 }
 
 // 0x002EC6B4 (name is ours)

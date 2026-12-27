@@ -133,7 +133,7 @@ struct SvMyDesign {
     // not used); the design has the special shape
     u8 GetColor(u32 index) const; // 0x0070C32C
     inline bool GetPartRegion(PartRegion* region, u32 part) const; // 0x0070C338
-    bool IsSpecial() const { return patternType == PATTERN_TYPE_SPECIAL; } // 0x0070C438
+    bool IsSpecial() const; // 0x0070C438
 
     // the special shape: the first column and row of each part, the masked pixels (bit x of row part * 32 + y) and the
     // origin of each part

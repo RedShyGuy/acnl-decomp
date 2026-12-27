@@ -48,7 +48,8 @@ nn::Result nn::pia::transport::StationProtocolManager::CreateInstance()
 // 0x0045BFC8 | fefates:bytes [tier B]
 nn::pia::transport::RttProtocol* nn::pia::transport::StationProtocolManager::GetRttProtocol()
 {
-    return Transport::s_pInstance->m_ProtocolManager.GetProtocol<RttProtocol>(m_RttProtocolId, PROTOCOL_TYPE_RTT);
+    Transport* transport = Transport::s_pInstance;
+    return transport->m_ProtocolManager.GetProtocol<RttProtocol>(m_RttProtocolId, PROTOCOL_TYPE_RTT);
 }
 
 // 0x0045BFE4 | fefates:callgraph [tier C]
@@ -63,13 +64,15 @@ void nn::pia::transport::StationProtocolManager::DestroyInstance()
 // 0x0045C00C | fefates:bytes [tier B]
 nn::pia::transport::StationProtocol* nn::pia::transport::StationProtocolManager::GetStationProtocol()
 {
-    return Transport::s_pInstance->m_ProtocolManager.GetProtocol<StationProtocol>(m_StationProtocolId, PROTOCOL_TYPE_STATION);
+    Transport* transport = Transport::s_pInstance;
+    return transport->m_ProtocolManager.GetProtocol<StationProtocol>(m_StationProtocolId, PROTOCOL_TYPE_STATION);
 }
 
 // 0x0045C028 | fefates:bytes [tier B]
 nn::pia::transport::StationProtocolReliable* nn::pia::transport::StationProtocolManager::GetStationProtocolReliable()
 {
-    return Transport::s_pInstance->m_ProtocolManager.GetProtocol<StationProtocolReliable>(m_StationProtocolReliableId, PROTOCOL_TYPE_STATION);
+    Transport* transport = Transport::s_pInstance;
+    return transport->m_ProtocolManager.GetProtocol<StationProtocolReliable>(m_StationProtocolReliableId, PROTOCOL_TYPE_STATION);
 }
 
 // 0x0045C044 | fefates:bytes [tier B]

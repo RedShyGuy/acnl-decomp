@@ -1,4 +1,5 @@
 #include "field/dFieldBuilderUtil.h"
+#include "nn/nstd/nstd_String.h"
 #include "field/dJmpBlock.h"
 #include "Other/dSaveProcess.h"
 #include "sead/seadSafeStringBase.h"
@@ -45,7 +46,7 @@ u32 FgDataLoader::GetItems(FgDataItem* out, u32 size, u32 bg) const
     if (size < num * sizeof(FgDataItem)) {
         return 0;
     }
-    std::memcpy(out, data + start + index * sizeof(FgDataItem), num * sizeof(FgDataItem));
+    nnnstdMemCpy(out, data + start + index * sizeof(FgDataItem), num * sizeof(FgDataItem));
     return num;
 }
 

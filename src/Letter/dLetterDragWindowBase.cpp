@@ -248,3 +248,21 @@ s32 LetterDragWindowBase::GetLetterIndex(u32 slot) const
 {
     return slot - m_FirstSlot;
 }
+
+// 0x002E3B7C
+void LetterDragWindowBase::SetLetterDisabled(u32 slot, bool disabled)
+{
+    m_Nodes[slot - m_FirstSlot].SetDisabled(disabled);
+}
+
+// 0x00724C20
+SvMail* LetterDragWindowBase::GetNodeMail(u32 slot)
+{
+    return m_Nodes[slot - m_FirstSlot].m_pMail;
+}
+
+// 0x002E3D24
+void LetterDragWindowBase::SetLetterSounds(u32 slot, bool isOn)
+{
+    m_Nodes[slot - m_FirstSlot].SetSounds(isOn);
+}

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nstd/nstd_String.h"
 #include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
@@ -32,7 +33,7 @@ public:
         *command++ = m_ColorR | (m_ColorG << 8) | (m_ColorB << 16);
         *command++ = PICA_COMMAND_HEADER(REG_FOG_COLOR);
         if (m_IsEnable) {
-            memcpy(command, m_LutCommands, sizeof(m_LutCommands));
+            nnnstdMemCpy(command, m_LutCommands, sizeof(m_LutCommands));
             command += LUT_COMMAND_COUNT;
         }
         return command;

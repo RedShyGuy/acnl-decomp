@@ -58,3 +58,10 @@ SvBestFriend* SvBestFriendList::GetFriend(u32 index)
     }
     return &entries[index];
 }
+
+// 0x0071E12C
+u32 SvBestFriendList::CalcChecksum() const
+{
+    const u32* data = &checksum + 1;
+    return SvCalcChecksum(data, sizeof(*this) - sizeof(checksum));
+}

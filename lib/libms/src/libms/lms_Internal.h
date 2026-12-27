@@ -1,8 +1,27 @@
 #pragma once
 
-// helpers that ARMCC inlined into the LMS functions (names are ours)
+// what the LMS functions share; the inline helpers are inlined into them in the original (names are ours)
 
 #include "libms/lms_Api.h"
+
+// the allocator of LMS_SetMemFuncs
+struct LMSi_MemFuncTable
+{
+    LMS_AllocFunc alloc;  // +0x00
+    LMS_FreeFunc free;    // +0x04
+};
+
+extern "C" LMSi_MemFuncTable LMSi_MemFuncs;
+
+// FLW3 starts with u16 nodeNum, u16 branchNum and padding to 16 bytes; the u16 branch tables follow the nodes
+inline s32 LMSi_GetFlowNodeNum(LMS_FlowBinary* flow)
+{
+    if (flow->flw3 == -1)
+    {
+        return LMS_ERROR_NO_FLOW_NODES;
+    }
+    return *reinterpret_cast<const u16*>(flow->common.blocks[flow->flw3].data);
+}
 
 // the label hash table of LBL1 and FEN1: u32 bucketNum, {u32 labelNum, u32 offset}[bucketNum], then per label
 // u8 length, the characters (no terminator) and the u32 value

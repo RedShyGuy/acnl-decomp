@@ -1,4 +1,5 @@
 #include "Bs/dBsShadowViewMgr.h"
+#include "nn/nstd/nstd_String.h"
 #include "Bs/dBsCamera.h"
 #include "Bs/dBsLightExtern.h"
 #include "Bs/dBsShadowExtern.h"
@@ -111,7 +112,7 @@ void BsShadowViewMgr::DrawFunc(nw::gfx::MeshRenderer* /*renderer*/, void* userDa
     g3d::SetFogDirty();
     u32* start;
     nngxGetCmdlistParameteri(CMDLIST_CURRENT_ADDRESS, reinterpret_cast<GLint*>(&start));
-    std::memcpy(start, mgr->m_pCommands, mgr->m_CommandWords * sizeof(u32));
+    nnnstdMemCpy(start, mgr->m_pCommands, mgr->m_CommandWords * sizeof(u32));
     u32* command = start + mgr->m_CommandWords;
     command = mgr->PutShadows(command);
     command = nn::gr::CTR::Vertex::MakeDisableAttrCommand(command);

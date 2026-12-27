@@ -18,5 +18,11 @@ nw::lyt::DrawInfo::~DrawInfo()
     // empty (in the original too)
 }
 
+// 0x00148D3C
+void nw::lyt::DrawInfo::SetProjectionMtx(const nn::math::MTX44& mtx)
+{
+    nn::math::ARMv6::MTX44CopyAsm(&m_ProjMtx, &mtx);
+}
+
 } // namespace lyt
 } // namespace nw

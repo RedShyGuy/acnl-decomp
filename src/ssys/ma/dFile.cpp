@@ -65,5 +65,10 @@ u32 ssys::ma::File::Read(u8* buffer, u32 size)
     return readSize;
 }
 
+// 0x0013C9D8
+ssys::ma::File::~File()
+{
+}
+
 } // namespace ma
 } // namespace ssys

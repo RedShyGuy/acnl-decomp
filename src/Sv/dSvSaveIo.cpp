@@ -561,3 +561,16 @@ u32 SvSaveIo::GetOffset()
 {
     return s_State.offset;
 }
+
+// 0x001B9D2C
+void SvSaveIo::EndAccess()
+{
+    switch (s_State.device) {
+    case DEVICE_SDMC:
+        Func56B888();
+        break;
+    case DEVICE_SAVE_DATA:
+        Unmount();
+        break;
+    }
+}

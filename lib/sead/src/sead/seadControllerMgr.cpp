@@ -75,3 +75,14 @@ template sead::TaskBase* sead::TaskFactory<sead::ControllerMgr>(const sead::Task
 // the type information of the classes below CalculateTask
 // 0x00828BCC (name is ours)
 template bool sead::RuntimeTypeInfo::Derive<sead::CalculateTask>::isDerived(const sead::RuntimeTypeInfo::Interface*) const;
+
+// 0x0074B404 | nintendogs:bytes [tier A]
+sead::ControlDevice* sead::ControllerMgr::getControlDevice(ControllerDefine::DeviceId id) const
+{
+    for (ControlDevice* device = mDevices.front(); device != mDevices.endObj(); device = mDevices.next(device)) {
+        if (device->mId == id) {
+            return device;
+        }
+    }
+    return NULL;
+}

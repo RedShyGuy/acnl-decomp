@@ -118,7 +118,7 @@ inline void CountLetterAtPostOffice(const SvMail* letter)
         SvPlayer* player = SvGetCurrentPlayer();
         if (player != NULL) {
             if (PlayerIsOwnSaveValid() && !letter->attachedItem.IsEmpty()) {
-                player->initiative.AddProgress(SvInitiative::PayItForward, 1);
+                player->AddInitiativeProgress(SvInitiative::PayItForward, 1);
             }
             GetCensus()->AddLettersSent(1);
         }

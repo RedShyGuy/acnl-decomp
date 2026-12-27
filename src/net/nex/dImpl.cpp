@@ -3051,5 +3051,25 @@ void net::nex::Impl::FinalizeDataStore()
     }
     nn::http::Finalize();
 }
+
+// 0x00747F40
+nn::pia::StationId net::nex::Impl::GetLocalStationId() const
+{
+    nn::pia::session::Session* session = nn::pia::session::Session::s_pInstance;
+    return session != NULL ? session->m_LocalStationId : s_InvalidStationId;
+}
+
+// 0x00747F04 (libgarden name)
+bool net::nex::Impl::IsNexSessionHost() const
+{
+    return m_pMatchmakeExtension != NULL && nn::pia::session::Session::s_pInstance != NULL &&
+           nn::pia::session::Session::s_pInstance->IsHost();
+}
+
+// 0x00747AE4
+const wchar_t* net::nex::Impl::UploadInfo::GetName() const
+{
+    return m_Name[0] != 0 ? m_Name : NULL;
+}
 } // namespace nex
 } // namespace net

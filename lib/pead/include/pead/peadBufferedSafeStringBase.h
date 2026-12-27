@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nstd/nstd_String.h"
 #include "pead/peadSafeStringBase.h"
 
 #include <stdarg.h>
@@ -61,7 +62,7 @@ public:
         if (length >= mBufferSize) {
             length = mBufferSize - 1;
         }
-        std::memcpy(dst, srcTop, length * sizeof(T));
+        nnnstdMemCpy(dst, srcTop, length * sizeof(T));
         dst[length] = SafeStringBase<T>::s_NullChar;
         return length;
     }
@@ -80,7 +81,7 @@ public:
         if (length >= mBufferSize) {
             length = mBufferSize - 1;
         }
-        std::memcpy(dst, srcTop, length * sizeof(T));
+        nnnstdMemCpy(dst, srcTop, length * sizeof(T));
         dst[length] = SafeStringBase<T>::s_NullChar;
         return length;
     }
@@ -104,7 +105,7 @@ public:
         if (length <= 0) {
             return 0;
         }
-        std::memcpy(getMutableStringTop() + at, src.getCString(), length * sizeof(T));
+        nnnstdMemCpy(getMutableStringTop() + at, src.getCString(), length * sizeof(T));
         if (at + length > oldLength) {
             getMutableStringTop()[at + length] = SafeStringBase<T>::s_NullChar;
         }
@@ -172,7 +173,7 @@ public:
         if (length >= rest) {
             length = rest - 1;
         }
-        std::memcpy(dst, srcTop, length * sizeof(T));
+        nnnstdMemCpy(dst, srcTop, length * sizeof(T));
         dst[length] = SafeStringBase<T>::s_NullChar;
         return length;
     }

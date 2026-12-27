@@ -71,6 +71,12 @@ nw::gfx::res::ResMaterial nw::gfx::res::ResModel::GetMaterial(int index) const
     return ResMaterial(ptr()->materials.GetData(index));
 }
 
+// 0x0073C7B0 (name is ours)
+ResMaterial nw::gfx::res::ResModel::FindMaterial(const char* name) const
+{
+    return ResMaterial(ptr()->materials.GetData(name));
+}
+
 } // namespace res
 } // namespace gfx
 } // namespace nw

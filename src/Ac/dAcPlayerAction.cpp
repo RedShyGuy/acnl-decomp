@@ -1997,7 +1997,7 @@ void AcPlayer::OnCatchJunk(const SvFgName& item)
     }
     AddPermitPoint(player);
     if (IsNetPlayerSaveValid(static_cast<netgame::PlayerNo>(m_PlayerNo))) {
-        player->initiative.AddProgress(SvInitiative::ClearWater, 1);
+        player->AddInitiativeProgress(SvInitiative::ClearWater, 1);
     }
     GetCensus()->AddJunkCatch(item::GetIndex(item), 1);
 }
@@ -9168,7 +9168,7 @@ void AcPlayer::OnOutfitChanged(bool isUncounted)
     }
     SvPlayer* player = SvGetNetPlayerEntry(static_cast<netgame::PlayerNo>(m_PlayerNo));
     if ((player != NULL && Func23DF58(player)) || Func23E810(player) || Func23E79C(player)) {
-        player->initiative.AddProgress(SvInitiative::LuckyItem, 1);
+        player->AddInitiativeProgress(SvInitiative::LuckyItem, 1);
     }
 }
 
@@ -13794,7 +13794,8 @@ bool AcPlayer::StartCeremonyTreeHold(const math::Angle16* angle, const nn::math:
     PlayerState* state = GetScratchState();
     ActionCeremonyTreeHold* data = state->GetActionData<ActionCeremonyTreeHold>();
     data->position.Set(static_cast<const nn::math::VEC3&>(m_Position));
-    data->angle = static_cast<u8>((m_Rotation.y.value + angle->value) >> 8);
+    s32 rotation = m_Rotation.y.value + angle->value;
+    data->angle = static_cast<u8>(rotation >> 8);
     if (position != NULL) {
         data->position.Set(*position);
     }

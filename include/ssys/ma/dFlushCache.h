@@ -41,31 +41,7 @@ public:
         }
 
         // the index of the first range that range overlaps or that lies behind it
-        u32 FindIndex(const Range& range) const // 0x0013D7C0
-        {
-            if (m_Count == 0) {
-                return 0;
-            }
-            u32 low = 0;
-            u32 high = m_Count - 1;
-            for (;;) {
-                u32 mid = (low + high) >> 1;
-                if (range.end < m_Ranges[mid].start) {
-                    if (mid == low) {
-                        return mid;
-                    }
-                    high = mid - 1;
-                } else {
-                    if (m_Ranges[mid].end >= range.start) {
-                        return mid;
-                    }
-                    if (mid == high) {
-                        return mid + 1;
-                    }
-                    low = mid + 1;
-                }
-            }
-        }
+        u32 FindIndex(const Range& range) const; // 0x0013D7C0
         // the index of the range that contains address, or of the first range behind it
         u32 FindStartIndex(const Range& range) const // 0x0013D6D0
         {
@@ -155,12 +131,7 @@ public:
     void FlushRange(uptr address, u32 size); // 0x00567010
     void FlushAll(); // 0x00567264
 
-    static void Add(uptr address, u32 size) // 0x0012D2A8
-    {
-        if (s_pInstance != NULL) {
-            s_pInstance->AddRange(address, size);
-        }
-    }
+    static void Add(uptr address, u32 size); // 0x0012D2A8
     // Add behind a call that armlink removed (a nop that falls into Add; name is ours)
     static void AddEntry(uptr address, u32 size); // 0x0012D2A4
     // without an instance all of device memory is flushed

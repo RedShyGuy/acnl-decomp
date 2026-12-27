@@ -107,10 +107,16 @@ bool ItemDragWindow::IsWaiting() const
     return IsState(&ItemDragWindow::State_Wait);
 }
 
-// 0x007197BC (name is ours)
-bool ItemDragWindow::IsMoving() const
+// 0x0026EB7C letter in
+void ItemDragWindow::State_LetterIn()
 {
-    return IsState(&ItemDragWindow::State_ItemWinOut) | IsState(&ItemDragWindow::State_ItemWinIn);
+    if (m_LetterInAnim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_LetterInAnim);
+        Change(&ItemDragWindow::State_Wait);
+        return;
+    }
+    m_LetterInAnim.IncreaseFrame();
+    m_Layout.m_IsAnimationChanged = true;
 }
 
 // 0x0026D494 (name is ours)
@@ -196,12 +202,17 @@ void ItemDragWindow::UpdateIcons()
     }
 }
 
-// 0x0026D9A0 (name is ours)
-void ItemDragWindow::RequestLetterIn()
+// 0x0026EBD4 item win in
+void ItemDragWindow::State_ItemWinIn()
 {
-    if (IsState(&ItemDragWindow::State_Wait)) {
-        Change(&ItemDragWindow::State_LetterIn);
+    if (m_InAnim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_InAnim);
+        m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        Change(&ItemDragWindow::State_Wait);
+        return;
     }
+    m_InAnim.IncreaseFrame();
+    m_Layout.m_IsAnimationChanged = true;
 }
 
 // 0x0026D9F4 (name is ours)
@@ -250,12 +261,19 @@ bool ItemDragWindow::IsFishOutdoors(const SvFgName* item)
     return kind == item::KIND_FISH || kind == item::KIND_DIVE_FISH;
 }
 
-// 0x0026DBA8 (name is ours)
-void ItemDragWindow::RequestLetterOut()
+// 0x0026ECF4 letter out
+void ItemDragWindow::State_LetterOut()
 {
-    if (IsState(&ItemDragWindow::State_Wait)) {
-        Change(&ItemDragWindow::State_LetterOut);
+    if (m_LetterOutAnim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_LetterOutAnim);
+        SetPartsActive(true);
+        m_IsLetterShown = false;
+        SetFlagVisible(m_pCharaPane, true);
+        Change(&ItemDragWindow::State_Wait);
+        return;
     }
+    m_LetterOutAnim.IncreaseFrame();
+    m_Layout.m_IsAnimationChanged = true;
 }
 
 // 0x0026DBFC 待機
@@ -275,6 +293,190 @@ void ItemDragWindow::UpdateIcon(u32 slot)
         return;
     }
     node->SetItem(*item, SvGetCurrentPlayer()->inventory.GetAppearance(slot));
+}
+
+// 0x0026ED8C item win out
+void ItemDragWindow::State_ItemWinOut()
+{
+    if (m_pOutAnim->IsDone()) {
+        m_Layout.UnbindAnimation(m_pOutAnim);
+        Change(&ItemDragWindow::State_Wait);
+        return;
+    }
+    m_pOutAnim->IncreaseFrame();
+    m_Layout.m_IsAnimationChanged = true;
+}
+
+// 0x0026E80C (name is ours)
+nw::lyt::Pane* ItemDragWindow::GetIconParentPane(u32 slot)
+{
+    return GetIconNode(slot)->GetParentPane();
+}
+
+// 0x0026E85C (name is ours)
+bool ItemDragWindow::IsInsectOutdoors(const SvFgName* item)
+{
+    if (!stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent())) {
+        return false;
+    }
+    return item->GetKind() == item::KIND_INSECT;
+}
+
+// 0x0026E894 (name after the address)
+bool ItemDragWindow::Func26E894(const SvFgName* item)
+{
+    bool result = false;
+    if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent()) && item->Func30B658()) {
+        result = Func76B29C(item);
+    }
+    return result;
+}
+
+// 0x0026E8DC (name is ours)
+void ItemDragWindow::SetIconSelected(u32 slot, bool selected)
+{
+    ItemDragIconNode* node = GetIconNode(slot);
+    if (selected) {
+        node->m_IsPressed = true;
+        node->Animate(node->m_TouchOk, true);
+        node->Animate(node->m_SelectOk, node->m_IsPressed);
+        node->m_IsActive = false;
+    } else {
+        node->Select(false, false);
+        node->m_IsActive = true;
+    }
+}
+
+// 0x0026EE7C icon change
+void ItemDragWindow::State_IconChange()
+{
+    if (PlayerIsChangeToolDone()) {
+        Change(&ItemDragWindow::State_IconChange1);
+    }
+}
+
+// 0x0026EEAC icon change1
+void ItemDragWindow::State_IconChange1()
+{
+    if (m_CharaSet00Anim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_CharaSet00Anim, m_CharaLayout.FindGroup("G_chara"), false);
+        UpdateCharaPose();
+        Change(&ItemDragWindow::State_IconChange2);
+        return;
+    }
+    m_CharaSet00Anim.IncreaseFrame();
+    m_Layout.m_IsAnimationChanged = true;
+}
+
+// 0x0026EA34 (name is ours)
+void ItemDragWindow::UpdateCharaPose()
+{
+    // the frame of the pose after the held tool
+    f32 frame = 0.0f;
+    switch (PlayerGetOwnSvPlayer()->playerAppearance.playerOutfit.GetHeldItem()->GetKind()) {
+    case item::KIND_WATERING_CAN:
+        frame = 5.0f;
+        break;
+    case item::KIND_AXE:
+        frame = 2.0f;
+        break;
+    case item::KIND_NET:
+        frame = 3.0f;
+        break;
+    case item::KIND_ROD:
+        frame = 4.0f;
+        break;
+    case item::KIND_SHOVEL:
+        frame = 1.0f;
+        break;
+    case item::KIND_SLINGSHOT:
+        frame = 7.0f;
+        break;
+    case item::KIND_HAMMER:
+        frame = 9.0f;
+        break;
+    case item::KIND_MEGAPHONE:
+        frame = 6.0f;
+        break;
+    case item::KIND_UMBRELLA:
+    case item::KIND_MY_DESIGN_OBJECT:
+        frame = 8.0f;
+        break;
+    default:
+        break;
+    }
+    m_Layout.BindAnimation(&m_CharaPoseAnim, m_CharaLayout.FindGroup("G_chara"), false);
+    m_CharaPoseAnim.SetFrame(frame);
+    m_Layout.Animate();
+    m_Layout.UnbindAnimation(&m_CharaPoseAnim, m_CharaLayout.FindGroup("G_chara"), false);
+}
+
+// 0x0026E9CC (name is ours)
+void ItemDragWindow::StartItemWinInWithLetter()
+{
+    Change(&ItemDragWindow::State_ItemWinIn);
+    SetPartsActive(false);
+    m_IsLetterShown = true;
+    SetFlagVisible(m_pCharaPane, false);
+}
+
+// 0x007197BC (name is ours)
+bool ItemDragWindow::IsMoving() const
+{
+    return IsState(&ItemDragWindow::State_ItemWinOut) | IsState(&ItemDragWindow::State_ItemWinIn);
+}
+
+// 0x0026EC40 letter in
+void ItemDragWindow::Trans_LetterIn()
+{
+    m_Layout.BindAnimation(&m_LetterInAnim);
+    m_LetterInAnim.SetFrame(0.0f);
+    m_Layout.m_IsAnimationChanged = true;
+    SetPartsActive(false);
+    m_IsLetterShown = true;
+    SetFlagVisible(m_pCharaPane, false);
+}
+
+// 0x0026ECBC item win in
+void ItemDragWindow::Trans_ItemWinIn()
+{
+    m_Layout.BindAnimation(&m_InAnim);
+    m_InAnim.SetFrame(0.0f);
+    m_Layout.m_IsAnimationChanged = true;
+}
+
+// 0x0026D9A0 (name is ours)
+void ItemDragWindow::RequestLetterIn()
+{
+    if (IsState(&ItemDragWindow::State_Wait)) {
+        Change(&ItemDragWindow::State_LetterIn);
+    }
+}
+
+// 0x0026DBA8 (name is ours)
+void ItemDragWindow::RequestLetterOut()
+{
+    if (IsState(&ItemDragWindow::State_Wait)) {
+        Change(&ItemDragWindow::State_LetterOut);
+    }
+}
+
+// 0x0026EDDC letter out
+void ItemDragWindow::Trans_LetterOut()
+{
+    m_Layout.BindAnimation(&m_LetterOutAnim);
+    m_LetterOutAnim.SetFrame(0.0f);
+    m_Layout.m_IsAnimationChanged = true;
+}
+
+// 0x0026EE0C item win out
+void ItemDragWindow::Trans_ItemWinOut()
+{
+    m_pOutAnim = m_IsLetterShown ? &m_OutWithLetterAnim : &m_OutAnim;
+    m_Layout.BindAnimation(m_pOutAnim);
+    m_pOutAnim->SetFrame(0.0f);
+    m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_Layout.m_IsAnimationChanged = true;
 }
 
 // 0x0026DCA0 (name is ours)
@@ -509,44 +711,10 @@ bool ItemDragWindow::Equip(u32 slot, OutfitAccessor* outfit, bool isMenuUpdate, 
     return true;
 }
 
-// 0x0026E80C (name is ours)
-nw::lyt::Pane* ItemDragWindow::GetIconParentPane(u32 slot)
+// 0x0026EEA8 icon change
+void ItemDragWindow::Trans_IconChange()
 {
-    return GetIconNode(slot)->GetParentPane();
-}
-
-// 0x0026E85C (name is ours)
-bool ItemDragWindow::IsInsectOutdoors(const SvFgName* item)
-{
-    if (!stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent())) {
-        return false;
-    }
-    return item->GetKind() == item::KIND_INSECT;
-}
-
-// 0x0026E894 (name after the address)
-bool ItemDragWindow::Func26E894(const SvFgName* item)
-{
-    bool result = false;
-    if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent()) && item->Func30B658()) {
-        result = Func76B29C(item);
-    }
-    return result;
-}
-
-// 0x0026E8DC (name is ours)
-void ItemDragWindow::SetIconSelected(u32 slot, bool selected)
-{
-    ItemDragIconNode* node = GetIconNode(slot);
-    if (selected) {
-        node->m_IsPressed = true;
-        node->Animate(node->m_TouchOk, true);
-        node->Animate(node->m_SelectOk, node->m_IsPressed);
-        node->m_IsActive = false;
-    } else {
-        node->Select(false, false);
-        node->m_IsActive = true;
-    }
+    // empty (in the original too)
 }
 
 // 0x0026E978 (name is ours)
@@ -555,174 +723,6 @@ void ItemDragWindow::RequestIconChange()
     if (IsState(&ItemDragWindow::State_Wait)) {
         Change(&ItemDragWindow::State_IconChange);
     }
-}
-
-// 0x0026E9CC (name is ours)
-void ItemDragWindow::StartItemWinInWithLetter()
-{
-    Change(&ItemDragWindow::State_ItemWinIn);
-    SetPartsActive(false);
-    m_IsLetterShown = true;
-    SetFlagVisible(m_pCharaPane, false);
-}
-
-// 0x0026EA34 (name is ours)
-void ItemDragWindow::UpdateCharaPose()
-{
-    // the frame of the pose after the held tool
-    f32 frame = 0.0f;
-    switch (PlayerGetOwnSvPlayer()->playerAppearance.playerOutfit.GetHeldItem()->GetKind()) {
-    case item::KIND_WATERING_CAN:
-        frame = 5.0f;
-        break;
-    case item::KIND_AXE:
-        frame = 2.0f;
-        break;
-    case item::KIND_NET:
-        frame = 3.0f;
-        break;
-    case item::KIND_ROD:
-        frame = 4.0f;
-        break;
-    case item::KIND_SHOVEL:
-        frame = 1.0f;
-        break;
-    case item::KIND_SLINGSHOT:
-        frame = 7.0f;
-        break;
-    case item::KIND_HAMMER:
-        frame = 9.0f;
-        break;
-    case item::KIND_MEGAPHONE:
-        frame = 6.0f;
-        break;
-    case item::KIND_UMBRELLA:
-    case item::KIND_MY_DESIGN_OBJECT:
-        frame = 8.0f;
-        break;
-    default:
-        break;
-    }
-    m_Layout.BindAnimation(&m_CharaPoseAnim, m_CharaLayout.FindGroup("G_chara"), false);
-    m_CharaPoseAnim.SetFrame(frame);
-    m_Layout.Animate();
-    m_Layout.UnbindAnimation(&m_CharaPoseAnim, m_CharaLayout.FindGroup("G_chara"), false);
-}
-
-// 0x0026EB7C letter in
-void ItemDragWindow::State_LetterIn()
-{
-    if (m_LetterInAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_LetterInAnim);
-        Change(&ItemDragWindow::State_Wait);
-        return;
-    }
-    m_LetterInAnim.IncreaseFrame();
-    m_Layout.m_IsAnimationChanged = true;
-}
-
-// 0x0026EBD4 item win in
-void ItemDragWindow::State_ItemWinIn()
-{
-    if (m_InAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_InAnim);
-        m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
-        Change(&ItemDragWindow::State_Wait);
-        return;
-    }
-    m_InAnim.IncreaseFrame();
-    m_Layout.m_IsAnimationChanged = true;
-}
-
-// 0x0026EC40 letter in
-void ItemDragWindow::Trans_LetterIn()
-{
-    m_Layout.BindAnimation(&m_LetterInAnim);
-    m_LetterInAnim.SetFrame(0.0f);
-    m_Layout.m_IsAnimationChanged = true;
-    SetPartsActive(false);
-    m_IsLetterShown = true;
-    SetFlagVisible(m_pCharaPane, false);
-}
-
-// 0x0026ECBC item win in
-void ItemDragWindow::Trans_ItemWinIn()
-{
-    m_Layout.BindAnimation(&m_InAnim);
-    m_InAnim.SetFrame(0.0f);
-    m_Layout.m_IsAnimationChanged = true;
-}
-
-// 0x0026ECF4 letter out
-void ItemDragWindow::State_LetterOut()
-{
-    if (m_LetterOutAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_LetterOutAnim);
-        SetPartsActive(true);
-        m_IsLetterShown = false;
-        SetFlagVisible(m_pCharaPane, true);
-        Change(&ItemDragWindow::State_Wait);
-        return;
-    }
-    m_LetterOutAnim.IncreaseFrame();
-    m_Layout.m_IsAnimationChanged = true;
-}
-
-// 0x0026ED8C item win out
-void ItemDragWindow::State_ItemWinOut()
-{
-    if (m_pOutAnim->IsDone()) {
-        m_Layout.UnbindAnimation(m_pOutAnim);
-        Change(&ItemDragWindow::State_Wait);
-        return;
-    }
-    m_pOutAnim->IncreaseFrame();
-    m_Layout.m_IsAnimationChanged = true;
-}
-
-// 0x0026EDDC letter out
-void ItemDragWindow::Trans_LetterOut()
-{
-    m_Layout.BindAnimation(&m_LetterOutAnim);
-    m_LetterOutAnim.SetFrame(0.0f);
-    m_Layout.m_IsAnimationChanged = true;
-}
-
-// 0x0026EE0C item win out
-void ItemDragWindow::Trans_ItemWinOut()
-{
-    m_pOutAnim = m_IsLetterShown ? &m_OutWithLetterAnim : &m_OutAnim;
-    m_Layout.BindAnimation(m_pOutAnim);
-    m_pOutAnim->SetFrame(0.0f);
-    m_Control.m_Flags |= ButtonActionControl::DISABLED;
-    m_Layout.m_IsAnimationChanged = true;
-}
-
-// 0x0026EE7C icon change
-void ItemDragWindow::State_IconChange()
-{
-    if (PlayerIsChangeToolDone()) {
-        Change(&ItemDragWindow::State_IconChange1);
-    }
-}
-
-// 0x0026EEA8 icon change
-void ItemDragWindow::Trans_IconChange()
-{
-    // empty (in the original too)
-}
-
-// 0x0026EEAC icon change1
-void ItemDragWindow::State_IconChange1()
-{
-    if (m_CharaSet00Anim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_CharaSet00Anim, m_CharaLayout.FindGroup("G_chara"), false);
-        UpdateCharaPose();
-        Change(&ItemDragWindow::State_IconChange2);
-        return;
-    }
-    m_CharaSet00Anim.IncreaseFrame();
-    m_Layout.m_IsAnimationChanged = true;
 }
 
 // 0x0026EF24 icon change2
@@ -1132,4 +1132,20 @@ const SvFgName* ItemDragWindow::GetItem(u32 slot)
 SvPlayerInventory::ItemAppearance ItemDragWindow::GetAppearance(u32 slot)
 {
     return SvGetCurrentPlayer()->inventory.GetAppearance(slot);
+}
+
+// 0x00270080
+// 0x00719858 (copy)
+ItemDragIconNode* ItemDragWindow::GetIconNode(u32 slot)
+{
+    if (m_IsMulti) {
+        return &m_MultiIcons[slot];
+    }
+    return &m_Icons[slot];
+}
+
+// 0x00724E50
+s32 ItemDragWindow::FindEmptySlot()
+{
+    return SvGetCurrentPlayer()->inventory.FindEmptySlot();
 }

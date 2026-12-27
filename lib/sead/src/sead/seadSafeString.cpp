@@ -1,4 +1,5 @@
 #include "sead/seadSafeStringBase.h"
+#include "nn/nstd/nstd_String.h"
 #include "sead/seadBufferedSafeStringBase.h"
 #include "sead/seadFixedSafeStringBase.h"
 #include "sead/seadFixedSafeString.h"
@@ -390,13 +391,13 @@ s32 sead::BufferedSafeStringBase<char>::replaceStringImpl(char* dst, s32* length
         if (dst != src) {
             *truncated = dstSize < srcLength + 1;
             if (*truncated) {
-                std::memcpy(dst, src, maxLength);
+                nnnstdMemCpy(dst, src, maxLength);
                 dst[maxLength] = 0;
                 if (length != NULL) {
                     *length = maxLength;
                 }
             } else {
-                std::memcpy(dst, src, srcLength + 1);
+                nnnstdMemCpy(dst, src, srcLength + 1);
                 if (length != NULL) {
                     *length = srcLength;
                 }
@@ -445,7 +446,7 @@ s32 sead::BufferedSafeStringBase<char>::replaceStringImpl(char* dst, s32* length
                     copyLength = newLength;
                 }
                 if (copyLength > 0) {
-                    std::memcpy(dst + j - newLength + 1, newTop, copyLength);
+                    nnnstdMemCpy(dst + j - newLength + 1, newTop, copyLength);
                     count++;
                 }
                 j = start;
@@ -469,7 +470,7 @@ s32 sead::BufferedSafeStringBase<char>::replaceStringImpl(char* dst, s32* length
                 copyLength = newLength;
             }
             if (copyLength > 0) {
-                std::memcpy(dst + j, newTop, copyLength);
+                nnnstdMemCpy(dst + j, newTop, copyLength);
                 count++;
             } else if (newLength == 0) {
                 count++;

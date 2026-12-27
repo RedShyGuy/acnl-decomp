@@ -12,6 +12,12 @@
 #include "Sv/dSvPlayer.h"
 #include "time/time_Api.h"
 
+namespace event {
+// (the manager of the running event; its data lies between that of BsDemoCancelMgr and fgobj)
+// 0x0094FE58
+BsEventMgr* g_pEventMgr;
+} // namespace event
+
 namespace {
 
 // the frames between two checks of the event

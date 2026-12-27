@@ -911,3 +911,9 @@ SvMyDesign::~SvMyDesign()
 {
     // empty (in the original too)
 }
+
+// 0x0070C438
+bool SvMyDesign::IsSpecial() const
+{
+    return patternType == PATTERN_TYPE_SPECIAL;
+}

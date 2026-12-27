@@ -12,18 +12,6 @@
 namespace nn {
 namespace pia {
 namespace session {
-// 0x00437CF4
-nn::pia::common::ExecuteResult nn::pia::session::CreateSessionJob::CreateMesh()
-{
-    nn::Result result = Mesh::s_pInstance->CreateMesh(&m_CallContext);
-    if (result.IsFailure()) {
-        Session::s_pInstance->m_pMeshLayerController->vf_0x14();
-        return vf_0x24(result);
-    }
-    Mesh::s_pInstance->m_IsMonitoringDataSent = true;
-    SetStep(&CreateSessionJob::WaitCreateMesh, "CreateSessionJob::WaitCreateMesh");
-    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-}
 
 // 0x00437DB0
 nn::pia::common::ExecuteResult nn::pia::session::CreateSessionJob::MeshStartup()
@@ -47,6 +35,18 @@ nn::pia::common::ExecuteResult nn::pia::session::CreateSessionJob::MeshStartup()
     }
     SetStep(&CreateSessionJob::CreateMesh, "CreateSessionJob::CreateMesh");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+}
+// 0x00437CF4
+nn::pia::common::ExecuteResult nn::pia::session::CreateSessionJob::CreateMesh()
+{
+    nn::Result result = Mesh::s_pInstance->CreateMesh(&m_CallContext);
+    if (result.IsFailure()) {
+        Session::s_pInstance->m_pMeshLayerController->vf_0x14();
+        return vf_0x24(result);
+    }
+    Mesh::s_pInstance->m_IsMonitoringDataSent = true;
+    SetStep(&CreateSessionJob::WaitCreateMesh, "CreateSessionJob::WaitCreateMesh");
+    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
 // 0x00437ED4

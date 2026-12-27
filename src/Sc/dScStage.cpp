@@ -488,7 +488,7 @@ bool ScStage::EndInitialize()
             const u32 slot = GetGardenPlus()->data.townData.unk_0x1C7A8.GetDesignPlayer(i);
             SvPlayer* player = GetGardenData()->players.Get(slot & 0xFF);
             if (player != NULL && player->playerInfo.IsValid()) {
-                player->initiative.AddProgress(SvInitiative::PyrotechnicPro, 1);
+                player->AddInitiativeProgress(SvInitiative::PyrotechnicPro, 1);
             }
         }
     }
@@ -760,4 +760,16 @@ bool ScStage::LoadCampingCarData()
     }
     isLoaded = LoadCampingCarInfo(camp->campground.campingCars[0], 0) & isLoaded;
     return LoadCampingCarInfo(camp->campground.campingCars[1], 1) & isLoaded;
+}
+
+// 0x0075E9AC
+const NpcCampingCarInfo* ScStage::GetCurrentCampingCarInfo() const
+{
+    return GetCurrentCampingCarInfoImpl();
+}
+
+// 0x0075E984
+const NpcCampingCarInfo* ScStage::GetCampingCarInfo(u32 index) const
+{
+    return GetCampingCarInfoImpl(index);
 }

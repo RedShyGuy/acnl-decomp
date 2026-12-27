@@ -55,7 +55,7 @@ nn::pia::local::LocalMessage::LocalMessage(u8* pBuffer, u32 bufferSize)
 // 0x0072FBB0 | fefates:bytes [tier B]
 void nn::pia::local::LocalMessage::GetData(void* pData, int offset, u16 size) const
 {
-    std::memcpy(pData, m_pBuffer + m_HeaderSize + offset, size);
+    nnnstdMemCpy(pData, m_pBuffer + m_HeaderSize + offset, size);
 }
 
 } // namespace local

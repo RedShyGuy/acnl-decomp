@@ -58,54 +58,11 @@ oml::framework::Result BsCommonDialog::Finalize()
     return oml::framework::RESULT_SUCCESS;
 }
 
-// 0x00251CD0 slot 0x24
-oml::framework::Result BsCommonDialog::Calc()
-{
-    if ((BsMenuTab::s_Flags & BsMenuTab::MENU_OUT) != 0) {
-        Change(&BsCommonDialog::State_Out);
-    }
-    Call();
-    m_Dialog.Calc();
-    return oml::framework::RESULT_SUCCESS;
-}
-
 // 0x00251B5C slot 0x30
 oml::framework::Result BsCommonDialog::Draw()
 {
     m_Dialog.Draw();
     return oml::framework::RESULT_SUCCESS;
-}
-
-// 0x00251940 slot 0x44
-void BsCommonDialog::OnClose()
-{
-    Change(&BsCommonDialog::State_Out);
-}
-
-// 0x00251908
-void BsCommonDialog::ShowNext()
-{
-    m_Dialog.Open();
-    Change(&BsCommonDialog::State_In);
-}
-
-// 0x00251B34
-void BsCommonDialog::Close()
-{
-    m_Dialog.Close();
-    Change(&BsCommonDialog::State_WaitClose);
-}
-
-// 0x00251E24
-void BsCommonDialog::CloseLater()
-{
-    Change(&BsCommonDialog::State_WaitClose);
-}
-
-// 0x00251E40
-void BsCommonDialog::GoOut()
-{
-    Change(&BsCommonDialog::State_Out);
 }
 
 // 0x00251930
@@ -120,6 +77,29 @@ void BsCommonDialog::State_In()
     if (!m_Dialog.IsBusy()) {
         Change(&BsCommonDialog::State_Wait);
     }
+}
+
+// 0x00251CD0 slot 0x24
+oml::framework::Result BsCommonDialog::Calc()
+{
+    if ((BsMenuTab::s_Flags & BsMenuTab::MENU_OUT) != 0) {
+        Change(&BsCommonDialog::State_Out);
+    }
+    Call();
+    m_Dialog.Calc();
+    return oml::framework::RESULT_SUCCESS;
+}
+
+// 0x00251940 slot 0x44
+void BsCommonDialog::OnClose()
+{
+    Change(&BsCommonDialog::State_Out);
+}
+
+// 0x00251E40
+void BsCommonDialog::GoOut()
+{
+    Change(&BsCommonDialog::State_Out);
 }
 
 // 0x001AA408
@@ -140,6 +120,26 @@ void BsCommonDialog::State_Out()
         }
         Change(&BsCommonDialog::State_Idle);
     }
+}
+
+// 0x00251908
+void BsCommonDialog::ShowNext()
+{
+    m_Dialog.Open();
+    Change(&BsCommonDialog::State_In);
+}
+
+// 0x00251B34
+void BsCommonDialog::Close()
+{
+    m_Dialog.Close();
+    Change(&BsCommonDialog::State_WaitClose);
+}
+
+// 0x00251E24
+void BsCommonDialog::CloseLater()
+{
+    Change(&BsCommonDialog::State_WaitClose);
 }
 
 // 0x00251B18

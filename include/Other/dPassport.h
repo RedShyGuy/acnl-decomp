@@ -102,7 +102,7 @@ public:
     // ButtonActionControl::ResetSelectAll and falls into it)
     void ResetCommentControl(); // 0x002F7304
     // (copy for the variants of the menu) a badge is under the cursor
-    bool IsBadgeSelected() const { return m_BadgeCursor != BADGE_NUM + 1; } // 0x00767C94
+    bool IsBadgeSelected() const; // 0x00767C94
     // the profile side for the photo of the passport (smaller, other layer)
     void SetPhotoMode(); // 0x006B12B0
 

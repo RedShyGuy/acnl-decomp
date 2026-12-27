@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nstd/nstd_String.h"
 #include "nn/gr/CTR/CTR_Api.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
 #include "nn/gr/CTR/detail/gr_CommandHeader.h"
@@ -122,7 +123,7 @@ public:
         if (m_CommandCacheSize == 0) {
             m_CommandCacheSize = MakeEnableAttrCommand_(m_CommandCache) - m_CommandCache;
         }
-        memcpy(command, m_CommandCache, m_CommandCacheSize * sizeof(u32));
+        nnnstdMemCpy(command, m_CommandCache, m_CommandCacheSize * sizeof(u32));
         return command + m_CommandCacheSize;
     }
     // no attribute enabled, like a new one (inline, e.g. in sead::ptcl::PtclRenderer::beginStripeCalc; the

@@ -528,7 +528,7 @@ void EvaluateColor(RoomPoints* points, SvRoom* room, u32 saveNo)
 void EvaluateHappyItems(u32* points, u32 saveNo)
 {
     ItemSet items;
-    SvPlayerHouse* house = GetGardenPlus()->data.townData.playerHouses.Get(saveNo);
+    SvPlayerHouse* house = GetGardenPlus()->data.GetPlayerHouse(saveNo);
     HappyItemAdder add = {&items, saveNo};
     for (u32 i = 0; i < 6; i++) {
         SvRoom* room = static_cast<SvRoom*>(Func30521C(house, static_cast<u8>(i)));
@@ -557,7 +557,7 @@ void Evaluate(SvHhaEvaluation* evaluation, u32 saveNo)
 {
     bool isFulfilled[ADVICE_NUM + 1] = {0};
     RoomPoints rooms[6];
-    SvPlayerHouse* house = GetGardenPlus()->data.townData.playerHouses.Get(saveNo);
+    SvPlayerHouse* house = GetGardenPlus()->data.GetPlayerHouse(saveNo);
     for (u32 i = 0; i < 6; i++) {
         RoomPoints* points = &rooms[i];
         points->Reset();
@@ -687,7 +687,7 @@ void EvaluateAll()
         }
 
         // the floor units of the furniture in the impressive room
-        SvPlayerHouse* house = GetGardenPlus()->data.townData.playerHouses.Get(saveNo);
+        SvPlayerHouse* house = GetGardenPlus()->data.GetPlayerHouse(saveNo);
         SvRoom* room = static_cast<SvRoom*>(Func30521C(house, evaluation->houseUnk1));
         u32 left;
         u32 top;
@@ -753,7 +753,7 @@ void EvaluateThemeChallenge(SvHhaEvaluation* evaluation, u32 saveNo)
     isFulfilled[ADVICE_THEMES] = false;
     isFulfilled[ADVICE_NECESSITIES] = false;
     isFulfilled[ADVICE_NEATNESS] = true;
-    SvPlayerHouse* house = GetGardenPlus()->data.townData.playerHouses.Get(saveNo);
+    SvPlayerHouse* house = GetGardenPlus()->data.GetPlayerHouse(saveNo);
 
     // the parts of the exterior of the theme
     u16 exteriorIds[5];
@@ -1661,7 +1661,7 @@ void RecountFengShui(s32 days)
         const u8 saveNo = static_cast<u8>(i);
         FengShuiCounts* counts = &g_FengShuiCounts[saveNo];
         *counts = FengShuiCounts();
-        SvPlayerHouse* house = GetGardenPlus()->data.townData.playerHouses.Get(saveNo);
+        SvPlayerHouse* house = GetGardenPlus()->data.GetPlayerHouse(saveNo);
         for (u32 j = 0; j < 6; j++) {
             const u8 roomIndex = static_cast<u8>(j);
             SvRoom* room = static_cast<SvRoom*>(Func30521C(house, roomIndex));

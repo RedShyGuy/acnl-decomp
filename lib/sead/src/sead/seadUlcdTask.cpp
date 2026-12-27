@@ -44,8 +44,7 @@ void sead::UlcdTask::pauseDrawRec(bool pause)
 void sead::UlcdTask::attachDrawImpl()
 {
     DualScreenTask::attachDrawImpl();
-    CriticalSection* criticalSection = &getMethodTreeMgr()->mCriticalSection;
-    criticalSection->lock();
+    ScopedLock lock(&getMethodTreeMgr()->mCriticalSection);
     TaskBase* parentTask = parent() != NULL ? parent()->val() : NULL;
     if (mTag != TAG_SYSTEM) {
         if (parentTask != NULL) {
@@ -56,7 +55,6 @@ void sead::UlcdTask::attachDrawImpl()
     } else {
         attachMethodWithCheck(UlcdMethodTreeMgr::METHOD_RIGHT_SYS_DRAW, &mDrawRightNode);
     }
-    criticalSection->unlock();
 }
 
 // 0x00561834 slot 0x48 | nintendogs:bytes

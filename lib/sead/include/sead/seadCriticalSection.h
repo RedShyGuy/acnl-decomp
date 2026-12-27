@@ -50,7 +50,7 @@ public:
 class ScopedLock
 {
 public:
-    explicit ScopedLock(CriticalSection* lock) : mLock(lock) { mLock->lock(); }
+    explicit ScopedLock(CriticalSection* lock) : mLock(lock) { lock->lock(); }
     ~ScopedLock() { mLock->unlock(); }
 
     CriticalSection* mLock;

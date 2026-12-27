@@ -5168,3 +5168,16 @@ bool BsNpcMgr::CreatePlayerGhostInHouse()
 }
 
 #pragma arm
+
+// 0x00767028
+bool BsNpcMgr::IsActorUnit(s32 x, s32 z) const
+{
+    const s32 num = m_ActorUnits.GetSize();
+    const ActorUnit* unit = m_ActorUnits.first;
+    for (s32 i = 0; i < num; i++, unit++) {
+        if (unit->x == x && unit->z == z) {
+            return true;
+        }
+    }
+    return false;
+}

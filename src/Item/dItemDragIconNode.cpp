@@ -274,3 +274,9 @@ ItemDragIconNode::~ItemDragIconNode()
 {
     // (only the members are destroyed)
 }
+
+// 0x0071DD34
+bool ItemDragIconNode::IsAnimationDone() const
+{
+    return m_AnimState == ANIM_STATE_NONE;
+}

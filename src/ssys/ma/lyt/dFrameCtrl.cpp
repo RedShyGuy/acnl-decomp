@@ -73,6 +73,37 @@ void ssys::ma::lyt::FrameCtrl::SetLastFrame()
     }
 }
 
+// 0x00750DB8
+f32 ssys::ma::lyt::FrameCtrl::GetStartFrame() const
+{
+    if ((m_Loop & LOOP_FLAG_REVERSE) == 0) {
+        return 0.0f;
+    }
+    f32 frame = m_FrameCount;
+    if ((m_Loop & LOOP_FLAG_ONCE) != 0) {
+        frame -= 1.0f;
+    }
+    return frame;
+}
+
+// 0x00750CF4
+bool ssys::ma::lyt::FrameCtrl::IsFramePassed(f32 frame) const
+{
+    if (m_PrevFrame == m_Frame) {
+        return m_Frame == frame;
+    }
+    if (m_Loop & LOOP_FLAG_REVERSE) {
+        if (m_PrevFrame > m_Frame) {
+            return m_PrevFrame > frame && m_Frame <= frame;
+        }
+        return m_Frame <= frame || m_PrevFrame > frame;
+    }
+    if (m_PrevFrame < m_Frame) {
+        return m_PrevFrame < frame && m_Frame >= frame;
+    }
+    return m_Frame >= frame || m_PrevFrame < frame;
+}
+
 } // namespace lyt
 } // namespace ma
 } // namespace ssys

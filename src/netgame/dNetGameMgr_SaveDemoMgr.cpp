@@ -164,7 +164,8 @@ void netgame::NetGameMgr::SaveDemoMgr::AdvanceAfterPackets()
     if (m_State == STATE_WAIT_PACKETS) {
         m_State = STATE_WAIT_HOST;
     } else if (m_State == STATE_WAIT_SENT) {
-        NetGameMgr::s_pInstance->m_PacketQueue.m_IsClosed = true;
+        NetGameMgr* mgr = NetGameMgr::s_pInstance;
+        mgr->m_PacketQueue.m_IsClosed = true;
         m_State = STATE_WAIT_DISCONNECT;
     }
 }

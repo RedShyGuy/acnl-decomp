@@ -11,7 +11,8 @@ namespace inet {
 nn::Result nn::pia::inet::NexMatchUpdateSessionSettingJob::vf_0x1C(const nn::pia::session::CreateSessionSetting* pSetting)
 {
     session::Session* pSession = session::Session::s_pInstance;
-    m_pSession = static_cast<NexMatchmakeSession*>(pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex]);
+    session::CommonMatchmakeSession* pMatchmakeSession = pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex];
+    m_pSession = static_cast<NexMatchmakeSession*>(pMatchmakeSession);
     m_pSession->SetSessionSetting(reinterpret_cast<const NexUpdateSessionSetting*>(pSetting));
     SetStep(&NexMatchUpdateSessionSettingJob::UpdateSessionSetting, "NexMatchUpdateSessionSettingJob::UpdateSessionSetting");
     return nn::Result();

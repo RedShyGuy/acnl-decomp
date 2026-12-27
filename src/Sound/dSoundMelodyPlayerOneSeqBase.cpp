@@ -91,3 +91,9 @@ void SoundMelodyPlayerOneSeqBase::StopDoorChime()
         m_Handle.Stop(0);
     }
 }
+
+// 0x0013F63C
+void SoundMelodyPlayerOneSeqBase::StopSound()
+{
+    m_Handle.Stop(0);
+}

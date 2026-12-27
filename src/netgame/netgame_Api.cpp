@@ -436,7 +436,8 @@ bool RequestLock0()
 // 0x00626D44 (name is ours)
 void SetJoinFinished()
 {
-    NetGameMgr::s_pInstance->m_JoinMgr.unk_0xF = true;
+    NetGameMgr* mgr = NetGameMgr::s_pInstance;
+    mgr->m_JoinMgr.unk_0xF = true;
 }
 
 // 0x00626D5C (name is ours)
@@ -453,7 +454,8 @@ void ConfirmSave()
 // 0x00626DC8 (name is ours)
 void SetLockUnlocked()
 {
-    NetGameMgr::s_pInstance->m_LockMgr.m_Unlocked = true;
+    NetGameMgr* mgr = NetGameMgr::s_pInstance;
+    mgr->m_LockMgr.m_Unlocked = true;
 }
 
 // 0x00626DE0 (name is ours)
@@ -487,7 +489,8 @@ bool CanSendToAll(PlayerNo player)
 // 0x00626E84 (name is ours)
 void ClearLockSource()
 {
-    NetGameMgr::s_pInstance->m_LockMgr.m_SourcePlayer = PLAYER_NO_INVALID;
+    NetGameMgr* mgr = NetGameMgr::s_pInstance;
+    mgr->m_LockMgr.m_SourcePlayer = PLAYER_NO_INVALID;
 }
 
 // 0x0062712C (name is ours)
@@ -744,7 +747,8 @@ void OnSessionEnd(PlayerNo /* player */, const MachineBitTable* /* others */)
 // 0x0062777C (name is ours)
 void SetJoinAck()
 {
-    NetGameMgr::s_pInstance->m_JoinMgr.unk_0xD = true;
+    NetGameMgr* mgr = NetGameMgr::s_pInstance;
+    mgr->m_JoinMgr.unk_0xD = true;
 }
 
 // 0x006278C8 (name is ours)

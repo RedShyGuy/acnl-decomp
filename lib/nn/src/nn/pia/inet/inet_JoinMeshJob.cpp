@@ -18,16 +18,21 @@ namespace {
 const u64 TABLE_TRACE_FLAG = 0x80000000ULL;
 } // namespace
 
-// (inline)
-inline void nn::pia::inet::JoinMeshJob::SetLeaveStep()
+// 0x003E2B1C
+nn::pia::common::ExecuteResult nn::pia::inet::JoinMeshJob::WaitCheckKickoutJob()
 {
-    session::Mesh* pMesh = session::Mesh::s_pInstance;
-    if (session::Mesh::s_pInstance->m_IsHostMigrationEnabled && pMesh->m_LocalStationIndex <= STATION_INDEX_MAX &&
-        pMesh->m_LocalStationIndex == pMesh->m_HostStationIndex) {
-        SetStep(&JoinMeshJob::LeaveMeshWithHostMigration, "JoinMeshJob::LeaveMeshWithHostMigration");
-    } else {
-        SetStep(&JoinMeshJob::LeaveMesh, "JoinMeshJob::LeaveMesh");
+    if (m_pCallContext != NULL && m_pCallContext->IsCancelRequested()) {
+        SetLeaveStep();
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
+    if (CheckTransportConnectionStatus()) {
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    if (session::Mesh::s_pInstance->m_pKickoutManageJob->IsRunning()) {
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    }
+    SetStep(&JoinMeshJob::CompleteProcess, "JoinMeshJob::CompleteProcess");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
 // 0x003E26BC | slot vf_0x1C of nn::pia::session::JoinMeshJob
@@ -47,26 +52,35 @@ bool nn::pia::inet::JoinMeshJob::StartupImpl()
     return true;
 }
 
-// 0x003E276C
-nn::pia::common::ExecuteResult nn::pia::inet::JoinMeshJob::WaitBandWidthCheck()
+// 0x003E2C88
+nn::pia::common::ExecuteResult nn::pia::inet::JoinMeshJob::WaitCheckHostConnection()
 {
-    transport::BandwidthCheckerProtocol* pChecker = session::Mesh::s_pInstance->m_pBandwidthCheckerProtocol;
     if (m_pCallContext != NULL && m_pCallContext->IsCancelRequested()) {
-        pChecker->Cancel();
         SetLeaveStep();
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
-    if (CheckTransportConnectionStatus() || (!session::Mesh::s_pInstance->m_IsHostMigrationEnabled && CheckConnectionStateWithHostStation())) {
-        pChecker->Cancel();
+    if (CheckTransportConnectionStatus()) {
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
-    if (!pChecker->IsCheckDone()) {
+    session::Mesh* pMesh = session::Mesh::s_pInstance;
+    if (pMesh->m_pProcessHostMigrationJob->m_IsRunning || pMesh->m_pKickoutManageJob->IsRunning()) {
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
-    if (session::Mesh::s_pInstance->m_IsHostMigrationEnabled) {
-        SetStep(&JoinMeshJob::WaitCheckHostConnection, "JoinMeshJob::WaitCheckHostConnection");
+    transport::Station* pHost = transport::StationManager::s_pInstance->GetStation(session::Mesh::s_pInstance->m_HostStationIndex);
+    if (pHost == NULL || pHost->m_State != transport::Station::STATION_STATE_CONNECTED) {
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    }
+    SetStep(&JoinMeshJob::CompleteProcess, "JoinMeshJob::CompleteProcess");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+}
+
+// 0x003E2E68 | virtual slot, introduced by nn::pia::session::JoinMeshJob
+nn::pia::common::ExecuteResult nn::pia::inet::JoinMeshJob::ProceedToCompleteProcess()
+{
+    if (session::Mesh::s_pInstance->m_IsBandwidthCheckEnabled) {
+        SetStep(&JoinMeshJob::StartBandWidthCheck, "JoinMeshJob::StartBandWidthCheck");
     } else {
-        SetStep(&JoinMeshJob::WaitCheckKickoutJob, "JoinMeshJob::WaitCheckKickoutJob");
+        SetStep(&JoinMeshJob::CompleteProcess, "JoinMeshJob::CompleteProcess");
     }
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
@@ -105,43 +119,16 @@ nn::pia::common::ExecuteResult nn::pia::inet::JoinMeshJob::StartBandWidthCheck()
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
-// 0x003E2B1C
-nn::pia::common::ExecuteResult nn::pia::inet::JoinMeshJob::WaitCheckKickoutJob()
+// (inline)
+inline void nn::pia::inet::JoinMeshJob::SetLeaveStep()
 {
-    if (m_pCallContext != NULL && m_pCallContext->IsCancelRequested()) {
-        SetLeaveStep();
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    if (CheckTransportConnectionStatus()) {
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-    if (session::Mesh::s_pInstance->m_pKickoutManageJob->IsRunning()) {
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-    }
-    SetStep(&JoinMeshJob::CompleteProcess, "JoinMeshJob::CompleteProcess");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-}
-
-// 0x003E2C88
-nn::pia::common::ExecuteResult nn::pia::inet::JoinMeshJob::WaitCheckHostConnection()
-{
-    if (m_pCallContext != NULL && m_pCallContext->IsCancelRequested()) {
-        SetLeaveStep();
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    if (CheckTransportConnectionStatus()) {
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
     session::Mesh* pMesh = session::Mesh::s_pInstance;
-    if (pMesh->m_pProcessHostMigrationJob->m_IsRunning || pMesh->m_pKickoutManageJob->IsRunning()) {
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    if (session::Mesh::s_pInstance->m_IsHostMigrationEnabled && pMesh->m_LocalStationIndex <= STATION_INDEX_MAX &&
+        pMesh->m_LocalStationIndex == pMesh->m_HostStationIndex) {
+        SetStep(&JoinMeshJob::LeaveMeshWithHostMigration, "JoinMeshJob::LeaveMeshWithHostMigration");
+    } else {
+        SetStep(&JoinMeshJob::LeaveMesh, "JoinMeshJob::LeaveMesh");
     }
-    transport::Station* pHost = transport::StationManager::s_pInstance->GetStation(session::Mesh::s_pInstance->m_HostStationIndex);
-    if (pHost == NULL || pHost->m_State != transport::Station::STATION_STATE_CONNECTED) {
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-    }
-    SetStep(&JoinMeshJob::CompleteProcess, "JoinMeshJob::CompleteProcess");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
 // 0x003E2E4C | slot vf_0x20 of nn::pia::session::JoinMeshJob
@@ -150,13 +137,26 @@ void nn::pia::inet::JoinMeshJob::SetHostInfoToMonitoringData(const nn::pia::tran
     common::g_SessionBeginMonitoringContent.m_Unknown0x168 = common::hashWithMd5(info.m_PublicLocation.m_PrincipalId);
 }
 
-// 0x003E2E68 | virtual slot, introduced by nn::pia::session::JoinMeshJob
-nn::pia::common::ExecuteResult nn::pia::inet::JoinMeshJob::ProceedToCompleteProcess()
+// 0x003E276C
+nn::pia::common::ExecuteResult nn::pia::inet::JoinMeshJob::WaitBandWidthCheck()
 {
-    if (session::Mesh::s_pInstance->m_IsBandwidthCheckEnabled) {
-        SetStep(&JoinMeshJob::StartBandWidthCheck, "JoinMeshJob::StartBandWidthCheck");
+    transport::BandwidthCheckerProtocol* pChecker = session::Mesh::s_pInstance->m_pBandwidthCheckerProtocol;
+    if (m_pCallContext != NULL && m_pCallContext->IsCancelRequested()) {
+        pChecker->Cancel();
+        SetLeaveStep();
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    if (CheckTransportConnectionStatus() || (!session::Mesh::s_pInstance->m_IsHostMigrationEnabled && CheckConnectionStateWithHostStation())) {
+        pChecker->Cancel();
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    if (!pChecker->IsCheckDone()) {
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    }
+    if (session::Mesh::s_pInstance->m_IsHostMigrationEnabled) {
+        SetStep(&JoinMeshJob::WaitCheckHostConnection, "JoinMeshJob::WaitCheckHostConnection");
     } else {
-        SetStep(&JoinMeshJob::CompleteProcess, "JoinMeshJob::CompleteProcess");
+        SetStep(&JoinMeshJob::WaitCheckKickoutJob, "JoinMeshJob::WaitCheckKickoutJob");
     }
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }

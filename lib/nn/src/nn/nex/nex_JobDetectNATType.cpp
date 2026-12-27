@@ -76,6 +76,69 @@ u32 g_LastPublicPort;
 // 0x0096CE2C
 const wchar_t* g_NATTypeNames[4] = {L"Unknown (u)", L"Endpoint-Independent (ei)", L"Address-Dependent (ad)", L"Address and Port-Dependent (apd)"};
 
+// 0x0038A95C (name is ours)
+void nn::nex::JobDetectNATType::Finish()
+{
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
+    if (pContext == NULL) {
+        SetToComplete();
+        return;
+    }
+    if (RootTransport::GetInstance() == NULL) {
+        pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(RESULT_FAILURE), false);
+        SetToComplete();
+        return;
+    }
+    m_Socket.Close();
+    bool isSuccess;
+    switch (m_Mode) {
+    case MODE_PROPERTIES:
+        isSuccess = UpdateNATProperties();
+        break;
+    case MODE_TESTS:
+        if (m_RunsTwice) {
+            // the tests run a second time
+            m_Servers.clear();
+            m_LocalAddress.SetAddress(L"");
+            m_LocalAddress.SetPortNumber(0);
+            m_TestRetryCount = 0;
+            m_RoundTripTime = 0;
+            m_TestState = TEST_NONE;
+            m_pMappingName = g_NATTypeNames[NAME_UNKNOWN];
+            m_pFilteringName = g_NATTypeNames[NAME_UNKNOWN];
+            m_ReplyDeadline = Time(0);
+            m_SentTime = Time(0);
+            m_RunsTwice = false;
+            SetStep(Step(&JobDetectNATType::Start, ""));
+            return;
+        }
+        // (the results of the comparisons are not used: a removed trace of the type of the NAT)
+        static_cast<void>(IsKnownType(m_pMappingName));
+        static_cast<void>(IsKnownType(m_pFilteringName));
+        static_cast<void>(IsDependentType(m_pMappingName));
+        isSuccess = true;
+        break;
+    case MODE_PORT_PREDICTION:
+        if (!m_RequestsRelayProbe) {
+            NATProperties properties = RootTransport::GetInstance()->GetNATProperties();
+            properties.m_PublicPort = m_Replies[0].m_Message.m_Port;
+            properties.m_PrivatePort = m_LocalAddress.GetPortNumber();
+            RootTransport::GetInstance()->SetNATProperties(properties);
+        }
+        isSuccess = true;
+        break;
+    default:
+        isSuccess = false;
+        break;
+    }
+    if (isSuccess) {
+        pContext->SetStateImpl(CallContext::STATE_SUCCESS, qResult(RESULT_SUCCESS), true);
+    } else {
+        pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(RESULT_FAILURE), false);
+    }
+    SetToComplete();
+}
+
 // 0x00389C54 (name is ours)
 void nn::nex::JobDetectNATType::Start()
 {
@@ -118,6 +181,224 @@ void nn::nex::JobDetectNATType::Start()
     }
     pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(RESULT_FAILURE), false);
     SetToComplete();
+}
+
+// 0x0038A5DC (name is ours)
+void nn::nex::JobDetectNATType::PredictPort()
+{
+    InetAddress address(m_Replies[0].m_Message.m_Address, static_cast<u16>(m_Replies[0].m_Message.m_Port));
+    m_PredictedURL.SetInetAddress(&address);
+    u32 increment = RootTransport::GetInstance()->GetNATProperties().m_PortIncrement;
+    u16 port = m_PredictedURL.GetPortNumber() + increment;
+    if (port >= MAX_PORT) {
+        port = MAX_PORT;
+    }
+    m_PredictedURL.SetPortNumber(port);
+    if (m_RequestsRelayProbe) {
+        qList<StationURL> targets;
+        targets.push_back(m_TargetURL);
+        m_pRelayInterface->RelayProbeRequest(targets, m_PredictedURL);
+    }
+    SetStep(Step(&JobDetectNATType::Finish, ""));
+}
+
+// 0x0038B62C (name is ours)
+void nn::nex::JobDetectNATType::StartTests()
+{
+    if (m_Servers.size() == 0) {
+        SetStep(Step(&JobDetectNATType::Finish, ""));
+        return;
+    }
+    m_Target = m_Servers.front();
+    m_RoundTripTime = REPLY_TIME;
+    m_TestState = TEST_MAPPING;
+    SetStep(Step(&JobDetectNATType::SendTestRequest, ""));
+}
+
+// 0x0038A7AC (name is ours)
+bool nn::nex::JobDetectNATType::UpdateNATProperties()
+{
+    if (RootTransport::GetInstance() == NULL) {
+        return false;
+    }
+    u32 port = m_Replies[0].m_Message.m_Port;
+    if (port == 0 || m_Replies[2].m_Message.m_Port == 0) {
+        return false;
+    }
+    m_Properties.SetPrivateAddress(m_LocalAddress.GetAddressStr());
+    m_Properties.m_PrivatePort = m_LocalAddress.GetPortNumber();
+    m_PublicAddress.SetAddress(m_Replies[2].m_Message.m_Address);
+    m_PublicAddress.SetPortNumber(m_Replies[2].m_Message.m_Port);
+    m_Properties.SetPublicAddress(m_PublicAddress.GetAddressStr());
+    m_Properties.m_PublicPort = m_PublicAddress.GetPortNumber();
+    m_Properties.m_NatFiltering = m_Replies[1].m_Message.m_Port != 0 ? NAT_FILTERING_INDEPENDENT : NAT_FILTERING_DEPENDENT;
+    if (m_Replies[0].m_Message.m_Port == m_Replies[2].m_Message.m_Port) {
+        m_Properties.m_NatMapping = NAT_MAPPING_INDEPENDENT;
+    } else {
+        m_Properties.m_NatMapping = NAT_MAPPING_DEPENDENT;
+        u32 first = m_Replies[0].m_Message.m_Port;
+        u32 last = m_Replies[2].m_Message.m_Port;
+        m_Properties.m_PortIncrement = first > last ? first - last : last - first;
+        if (m_LocalAddress.GetPortNumber() == m_Replies[2].m_Message.m_Port) {
+            m_Properties.m_IsPortPreserved = true;
+            m_Properties.m_PortIncrement = 1;
+        }
+    }
+    RootTransport::GetInstance()->SetNATProperties(m_Properties);
+    return true;
+}
+
+// 0x0038B0B0 (name is ours)
+void nn::nex::JobDetectNATType::SendTestRequest()
+{
+    m_TestMessage.m_Type = m_TestState;
+    m_TestMessage.m_Unknown0xC = m_PublicAddress.GetAddress();
+    m_TestMessage.ToNetworkByteOrder();
+    m_Socket.SendTo(reinterpret_cast<u8*>(&m_TestMessage), sizeof(m_TestMessage), &m_Target);
+    m_SentTime = Time::GetTime();
+    // the reply is due after 1.25 round trip times
+    u32 timeout = m_RoundTripTime + m_RoundTripTime / 4;
+    if (timeout < MIN_TEST_REPLY_TIME) {
+        timeout = MIN_TEST_REPLY_TIME;
+    }
+    m_ReplyDeadline = Time::ConvertTimeoutToDeadline(timeout);
+    SetStep(Step(&JobDetectNATType::WaitForTestReply, ""));
+}
+
+// 0x00389F90 (name is ours)
+void nn::nex::JobDetectNATType::ProcessTestReply(const nn::nex::NATCheckMessage& reply)
+{
+    if (reply.m_Type != m_TestState) {
+        return;
+    }
+    InetAddress address;
+    address.SetAddress(reply.m_Address);
+    address.SetPortNumber(reply.m_Port);
+    switch (m_TestState) {
+    case TEST_NONE:
+        break;
+    case TEST_MAPPING:
+        m_RoundTripTime = static_cast<u32>(Time::GetTime().m_Value) - static_cast<u32>(m_SentTime.m_Value);
+        m_PublicAddress = address;
+        if (m_PublicAddress.GetPortNumber() == m_LocalAddress.GetPortNumber()) {
+            m_IsPortPreserved = true;
+        }
+        if (m_RunsTwice) {
+            m_FirstRunPorts[0] = address.GetPortNumber();
+        } else {
+            m_SecondRunPorts[0] = address.GetPortNumber();
+        }
+        if (m_PublicAddress == m_LocalAddress) {
+            // no NAT
+            m_pMappingName = g_NATTypeNames[NAME_ENDPOINT_INDEPENDENT];
+            m_pFilteringName = g_NATTypeNames[NAME_ENDPOINT_INDEPENDENT];
+            SetStep(Step(&JobDetectNATType::Finish, ""));
+        } else {
+            SetStep(Step(&JobDetectNATType::StartFilteringTestPort, ""));
+        }
+        break;
+    case TEST_FILTERING_PORT:
+        m_pFilteringName = g_NATTypeNames[NAME_ENDPOINT_INDEPENDENT];
+        SetStep(Step(&JobDetectNATType::StartMappingTestAddress, ""));
+        break;
+    case TEST_FILTERING_ADDRESS:
+        m_pFilteringName = g_NATTypeNames[NAME_ADDRESS_DEPENDENT];
+        SetStep(Step(&JobDetectNATType::StartMappingTestAddress, ""));
+        break;
+    case TEST_MAPPING_ADDRESS:
+        if (address.GetPortNumber() == m_PublicAddress.GetPortNumber()) {
+            if (m_RunsTwice) {
+                m_FirstRunPorts[1] = address.GetPortNumber();
+            } else {
+                m_SecondRunPorts[1] = address.GetPortNumber();
+            }
+            m_pMappingName = g_NATTypeNames[NAME_ENDPOINT_INDEPENDENT];
+            SetStep(Step(&JobDetectNATType::Finish, ""));
+        } else {
+            m_PublicAddress = address;
+            SetStep(Step(&JobDetectNATType::StartMappingTestPort, ""));
+        }
+        break;
+    case TEST_MAPPING_PORT:
+        if (m_RunsTwice) {
+            m_FirstRunPorts[1] = address.GetPortNumber();
+        } else {
+            m_SecondRunPorts[1] = address.GetPortNumber();
+        }
+        m_pMappingName = address.GetPortNumber() == m_PublicAddress.GetPortNumber() ? g_NATTypeNames[NAME_ADDRESS_DEPENDENT] : g_NATTypeNames[NAME_ADDRESS_AND_PORT_DEPENDENT];
+        m_PublicAddress = address;
+        SetStep(Step(&JobDetectNATType::Finish, ""));
+        break;
+    }
+}
+
+// 0x0038A2F8 (name is ours)
+void nn::nex::JobDetectNATType::ProcessTestTimeout()
+{
+    switch (m_TestState) {
+    case TEST_NONE:
+        break;
+    case TEST_MAPPING:
+        // the server does not reply: the next one with the port of the target
+        m_Servers.erase(m_Servers.begin());
+        while (m_Servers.begin() != m_Servers.end() && m_Servers.front().GetPortNumber() != m_Target.GetPortNumber()) {
+            m_Servers.erase(m_Servers.begin());
+        }
+        m_TestRetryCount = 0;
+        SetStep(Step(&JobDetectNATType::StartTests, ""));
+        break;
+    case TEST_FILTERING_PORT:
+        if (m_TestRetryCount >= MAX_TEST_RETRY_COUNT) {
+            m_TestRetryCount = 0;
+            SetStep(Step(&JobDetectNATType::StartFilteringTestAddress, ""));
+        } else {
+            SetStep(Step(&JobDetectNATType::StartFilteringTestPort, ""));
+        }
+        break;
+    case TEST_FILTERING_ADDRESS:
+        if (m_TestRetryCount >= MAX_TEST_RETRY_COUNT) {
+            m_pFilteringName = g_NATTypeNames[NAME_ADDRESS_AND_PORT_DEPENDENT];
+            m_TestRetryCount = 0;
+            SetStep(Step(&JobDetectNATType::StartMappingTestAddress, ""));
+        } else {
+            SetStep(Step(&JobDetectNATType::StartFilteringTestAddress, ""));
+        }
+        break;
+    case TEST_MAPPING_ADDRESS:
+        if (m_TestRetryCount >= MAX_TEST_RETRY_COUNT) {
+            m_TestRetryCount = 0;
+            SetStep(Step(&JobDetectNATType::Finish, ""));
+        } else {
+            SetStep(Step(&JobDetectNATType::StartMappingTestAddress, ""));
+        }
+        break;
+    case TEST_MAPPING_PORT:
+        if (m_TestRetryCount >= MAX_TEST_RETRY_COUNT) {
+            m_TestRetryCount = 0;
+            SetStep(Step(&JobDetectNATType::Finish, ""));
+        } else {
+            SetStep(Step(&JobDetectNATType::StartMappingTestPort, ""));
+        }
+        break;
+    }
+}
+
+// 0x0038AFFC (name is ours)
+void nn::nex::JobDetectNATType::WaitForTestReply()
+{
+    u32 size = 0;
+    if (m_Socket.RecvFrom(reinterpret_cast<u8*>(&m_Received), sizeof(m_Received), &size, &m_ReplyAddress) == Socket::RESULT_SUCCESS) {
+        m_TestRetryCount = 0;
+        m_Received.ToHostByteOrder();
+        ProcessTestReply(m_Received);
+        return;
+    }
+    if (m_ReplyDeadline < Time::GetTime()) {
+        m_TestRetryCount++;
+        ProcessTestTimeout();
+        return;
+    }
+    SetToWaiting(TEST_WAIT_TIME);
 }
 
 // 0x0038B16C (name is ours)
@@ -242,287 +523,6 @@ void nn::nex::JobDetectNATType::ReceiveReplies()
         return;
     }
     SetStep(Step(&JobDetectNATType::Finish, ""));
-}
-
-// 0x0038A5DC (name is ours)
-void nn::nex::JobDetectNATType::PredictPort()
-{
-    InetAddress address(m_Replies[0].m_Message.m_Address, static_cast<u16>(m_Replies[0].m_Message.m_Port));
-    m_PredictedURL.SetInetAddress(&address);
-    u32 increment = RootTransport::GetInstance()->GetNATProperties().m_PortIncrement;
-    u16 port = m_PredictedURL.GetPortNumber() + increment;
-    if (port >= MAX_PORT) {
-        port = MAX_PORT;
-    }
-    m_PredictedURL.SetPortNumber(port);
-    if (m_RequestsRelayProbe) {
-        qList<StationURL> targets;
-        targets.push_back(m_TargetURL);
-        m_pRelayInterface->RelayProbeRequest(targets, m_PredictedURL);
-    }
-    SetStep(Step(&JobDetectNATType::Finish, ""));
-}
-
-// 0x0038A7AC (name is ours)
-bool nn::nex::JobDetectNATType::UpdateNATProperties()
-{
-    if (RootTransport::GetInstance() == NULL) {
-        return false;
-    }
-    u32 port = m_Replies[0].m_Message.m_Port;
-    if (port == 0 || m_Replies[2].m_Message.m_Port == 0) {
-        return false;
-    }
-    m_Properties.SetPrivateAddress(m_LocalAddress.GetAddressStr());
-    m_Properties.m_PrivatePort = m_LocalAddress.GetPortNumber();
-    m_PublicAddress.SetAddress(m_Replies[2].m_Message.m_Address);
-    m_PublicAddress.SetPortNumber(m_Replies[2].m_Message.m_Port);
-    m_Properties.SetPublicAddress(m_PublicAddress.GetAddressStr());
-    m_Properties.m_PublicPort = m_PublicAddress.GetPortNumber();
-    m_Properties.m_NatFiltering = m_Replies[1].m_Message.m_Port != 0 ? NAT_FILTERING_INDEPENDENT : NAT_FILTERING_DEPENDENT;
-    if (m_Replies[0].m_Message.m_Port == m_Replies[2].m_Message.m_Port) {
-        m_Properties.m_NatMapping = NAT_MAPPING_INDEPENDENT;
-    } else {
-        m_Properties.m_NatMapping = NAT_MAPPING_DEPENDENT;
-        u32 first = m_Replies[0].m_Message.m_Port;
-        u32 last = m_Replies[2].m_Message.m_Port;
-        m_Properties.m_PortIncrement = first > last ? first - last : last - first;
-        if (m_LocalAddress.GetPortNumber() == m_Replies[2].m_Message.m_Port) {
-            m_Properties.m_IsPortPreserved = true;
-            m_Properties.m_PortIncrement = 1;
-        }
-    }
-    RootTransport::GetInstance()->SetNATProperties(m_Properties);
-    return true;
-}
-
-// 0x0038A95C (name is ours)
-void nn::nex::JobDetectNATType::Finish()
-{
-    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
-    if (pContext == NULL) {
-        SetToComplete();
-        return;
-    }
-    if (RootTransport::GetInstance() == NULL) {
-        pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(RESULT_FAILURE), false);
-        SetToComplete();
-        return;
-    }
-    m_Socket.Close();
-    bool isSuccess;
-    switch (m_Mode) {
-    case MODE_PROPERTIES:
-        isSuccess = UpdateNATProperties();
-        break;
-    case MODE_TESTS:
-        if (m_RunsTwice) {
-            // the tests run a second time
-            m_Servers.clear();
-            m_LocalAddress.SetAddress(L"");
-            m_LocalAddress.SetPortNumber(0);
-            m_TestRetryCount = 0;
-            m_RoundTripTime = 0;
-            m_TestState = TEST_NONE;
-            m_pMappingName = g_NATTypeNames[NAME_UNKNOWN];
-            m_pFilteringName = g_NATTypeNames[NAME_UNKNOWN];
-            m_ReplyDeadline = Time(0);
-            m_SentTime = Time(0);
-            m_RunsTwice = false;
-            SetStep(Step(&JobDetectNATType::Start, ""));
-            return;
-        }
-        // (the results of the comparisons are not used: a removed trace of the type of the NAT)
-        static_cast<void>(IsKnownType(m_pMappingName));
-        static_cast<void>(IsKnownType(m_pFilteringName));
-        static_cast<void>(IsDependentType(m_pMappingName));
-        isSuccess = true;
-        break;
-    case MODE_PORT_PREDICTION:
-        if (!m_RequestsRelayProbe) {
-            NATProperties properties = RootTransport::GetInstance()->GetNATProperties();
-            properties.m_PublicPort = m_Replies[0].m_Message.m_Port;
-            properties.m_PrivatePort = m_LocalAddress.GetPortNumber();
-            RootTransport::GetInstance()->SetNATProperties(properties);
-        }
-        isSuccess = true;
-        break;
-    default:
-        isSuccess = false;
-        break;
-    }
-    if (isSuccess) {
-        pContext->SetStateImpl(CallContext::STATE_SUCCESS, qResult(RESULT_SUCCESS), true);
-    } else {
-        pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(RESULT_FAILURE), false);
-    }
-    SetToComplete();
-}
-
-// 0x0038B62C (name is ours)
-void nn::nex::JobDetectNATType::StartTests()
-{
-    if (m_Servers.size() == 0) {
-        SetStep(Step(&JobDetectNATType::Finish, ""));
-        return;
-    }
-    m_Target = m_Servers.front();
-    m_RoundTripTime = REPLY_TIME;
-    m_TestState = TEST_MAPPING;
-    SetStep(Step(&JobDetectNATType::SendTestRequest, ""));
-}
-
-// 0x0038B0B0 (name is ours)
-void nn::nex::JobDetectNATType::SendTestRequest()
-{
-    m_TestMessage.m_Type = m_TestState;
-    m_TestMessage.m_Unknown0xC = m_PublicAddress.GetAddress();
-    m_TestMessage.ToNetworkByteOrder();
-    m_Socket.SendTo(reinterpret_cast<u8*>(&m_TestMessage), sizeof(m_TestMessage), &m_Target);
-    m_SentTime = Time::GetTime();
-    // the reply is due after 1.25 round trip times
-    u32 timeout = m_RoundTripTime + m_RoundTripTime / 4;
-    if (timeout < MIN_TEST_REPLY_TIME) {
-        timeout = MIN_TEST_REPLY_TIME;
-    }
-    m_ReplyDeadline = Time::ConvertTimeoutToDeadline(timeout);
-    SetStep(Step(&JobDetectNATType::WaitForTestReply, ""));
-}
-
-// 0x0038AFFC (name is ours)
-void nn::nex::JobDetectNATType::WaitForTestReply()
-{
-    u32 size = 0;
-    if (m_Socket.RecvFrom(reinterpret_cast<u8*>(&m_Received), sizeof(m_Received), &size, &m_ReplyAddress) == Socket::RESULT_SUCCESS) {
-        m_TestRetryCount = 0;
-        m_Received.ToHostByteOrder();
-        ProcessTestReply(m_Received);
-        return;
-    }
-    if (m_ReplyDeadline < Time::GetTime()) {
-        m_TestRetryCount++;
-        ProcessTestTimeout();
-        return;
-    }
-    SetToWaiting(TEST_WAIT_TIME);
-}
-
-// 0x00389F90 (name is ours)
-void nn::nex::JobDetectNATType::ProcessTestReply(const nn::nex::NATCheckMessage& reply)
-{
-    if (reply.m_Type != m_TestState) {
-        return;
-    }
-    InetAddress address;
-    address.SetAddress(reply.m_Address);
-    address.SetPortNumber(reply.m_Port);
-    switch (m_TestState) {
-    case TEST_NONE:
-        break;
-    case TEST_MAPPING:
-        m_RoundTripTime = static_cast<u32>(Time::GetTime().m_Value) - static_cast<u32>(m_SentTime.m_Value);
-        m_PublicAddress = address;
-        if (m_PublicAddress.GetPortNumber() == m_LocalAddress.GetPortNumber()) {
-            m_IsPortPreserved = true;
-        }
-        if (m_RunsTwice) {
-            m_FirstRunPorts[0] = address.GetPortNumber();
-        } else {
-            m_SecondRunPorts[0] = address.GetPortNumber();
-        }
-        if (m_PublicAddress == m_LocalAddress) {
-            // no NAT
-            m_pMappingName = g_NATTypeNames[NAME_ENDPOINT_INDEPENDENT];
-            m_pFilteringName = g_NATTypeNames[NAME_ENDPOINT_INDEPENDENT];
-            SetStep(Step(&JobDetectNATType::Finish, ""));
-        } else {
-            SetStep(Step(&JobDetectNATType::StartFilteringTestPort, ""));
-        }
-        break;
-    case TEST_FILTERING_PORT:
-        m_pFilteringName = g_NATTypeNames[NAME_ENDPOINT_INDEPENDENT];
-        SetStep(Step(&JobDetectNATType::StartMappingTestAddress, ""));
-        break;
-    case TEST_FILTERING_ADDRESS:
-        m_pFilteringName = g_NATTypeNames[NAME_ADDRESS_DEPENDENT];
-        SetStep(Step(&JobDetectNATType::StartMappingTestAddress, ""));
-        break;
-    case TEST_MAPPING_ADDRESS:
-        if (address.GetPortNumber() == m_PublicAddress.GetPortNumber()) {
-            if (m_RunsTwice) {
-                m_FirstRunPorts[1] = address.GetPortNumber();
-            } else {
-                m_SecondRunPorts[1] = address.GetPortNumber();
-            }
-            m_pMappingName = g_NATTypeNames[NAME_ENDPOINT_INDEPENDENT];
-            SetStep(Step(&JobDetectNATType::Finish, ""));
-        } else {
-            m_PublicAddress = address;
-            SetStep(Step(&JobDetectNATType::StartMappingTestPort, ""));
-        }
-        break;
-    case TEST_MAPPING_PORT:
-        if (m_RunsTwice) {
-            m_FirstRunPorts[1] = address.GetPortNumber();
-        } else {
-            m_SecondRunPorts[1] = address.GetPortNumber();
-        }
-        m_pMappingName = address.GetPortNumber() == m_PublicAddress.GetPortNumber() ? g_NATTypeNames[NAME_ADDRESS_DEPENDENT] : g_NATTypeNames[NAME_ADDRESS_AND_PORT_DEPENDENT];
-        m_PublicAddress = address;
-        SetStep(Step(&JobDetectNATType::Finish, ""));
-        break;
-    }
-}
-
-// 0x0038A2F8 (name is ours)
-void nn::nex::JobDetectNATType::ProcessTestTimeout()
-{
-    switch (m_TestState) {
-    case TEST_NONE:
-        break;
-    case TEST_MAPPING:
-        // the server does not reply: the next one with the port of the target
-        m_Servers.erase(m_Servers.begin());
-        while (m_Servers.begin() != m_Servers.end() && m_Servers.front().GetPortNumber() != m_Target.GetPortNumber()) {
-            m_Servers.erase(m_Servers.begin());
-        }
-        m_TestRetryCount = 0;
-        SetStep(Step(&JobDetectNATType::StartTests, ""));
-        break;
-    case TEST_FILTERING_PORT:
-        if (m_TestRetryCount >= MAX_TEST_RETRY_COUNT) {
-            m_TestRetryCount = 0;
-            SetStep(Step(&JobDetectNATType::StartFilteringTestAddress, ""));
-        } else {
-            SetStep(Step(&JobDetectNATType::StartFilteringTestPort, ""));
-        }
-        break;
-    case TEST_FILTERING_ADDRESS:
-        if (m_TestRetryCount >= MAX_TEST_RETRY_COUNT) {
-            m_pFilteringName = g_NATTypeNames[NAME_ADDRESS_AND_PORT_DEPENDENT];
-            m_TestRetryCount = 0;
-            SetStep(Step(&JobDetectNATType::StartMappingTestAddress, ""));
-        } else {
-            SetStep(Step(&JobDetectNATType::StartFilteringTestAddress, ""));
-        }
-        break;
-    case TEST_MAPPING_ADDRESS:
-        if (m_TestRetryCount >= MAX_TEST_RETRY_COUNT) {
-            m_TestRetryCount = 0;
-            SetStep(Step(&JobDetectNATType::Finish, ""));
-        } else {
-            SetStep(Step(&JobDetectNATType::StartMappingTestAddress, ""));
-        }
-        break;
-    case TEST_MAPPING_PORT:
-        if (m_TestRetryCount >= MAX_TEST_RETRY_COUNT) {
-            m_TestRetryCount = 0;
-            SetStep(Step(&JobDetectNATType::Finish, ""));
-        } else {
-            SetStep(Step(&JobDetectNATType::StartMappingTestPort, ""));
-        }
-        break;
-    }
 }
 
 // 0x0038B6D8 (name is ours)

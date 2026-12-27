@@ -1,4 +1,5 @@
 #include "sead/seadPtrArrayImpl.h"
+#include "nn/nstd/nstd_String.h"
 #include "sead/seadNew.h"
 #include "sead/seadRandom.h"
 
@@ -102,7 +103,7 @@ void sead::PtrArrayImpl::insert(s32 pos, void* ptr)
         return;
     }
     if (mPtrNum > pos) {
-        std::memmove(&mPtrs[pos + 1], &mPtrs[pos], (mPtrNum - pos) * sizeof(void*));
+        nnnstdMemMove(&mPtrs[pos + 1], &mPtrs[pos], (mPtrNum - pos) * sizeof(void*));
     }
     mPtrs[pos] = ptr;
     mPtrNum++;
@@ -119,7 +120,7 @@ void sead::PtrArrayImpl::erase(s32 pos, s32 count)
         return;
     }
     if (mPtrNum > end) {
-        std::memmove(&mPtrs[pos], &mPtrs[end], (mPtrNum - end) * sizeof(void*));
+        nnnstdMemMove(&mPtrs[pos], &mPtrs[end], (mPtrNum - end) * sizeof(void*));
     }
     mPtrNum -= count;
 }

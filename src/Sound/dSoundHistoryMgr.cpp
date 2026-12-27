@@ -114,3 +114,16 @@ void SoundHistoryMgr::Update()
         }
     }
 }
+
+// 0x0071CC58
+bool SoundHistoryMgr::Contains(u32 soundId) const
+{
+    if (m_EntryCount != 0) {
+        for (s32 i = 0; i < 10; i++) {
+            if (m_Entries[i].soundId == soundId) {
+                return true;
+            }
+        }
+    }
+    return false;
+}

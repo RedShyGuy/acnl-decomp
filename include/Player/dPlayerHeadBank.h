@@ -83,10 +83,7 @@ public:
                   HumanResTextureAnimBank* textureAnimBankA0, HumanResTextureAnimBank* textureAnimBankA1,
                   HumanResTextureAnimBank* textureAnimBankB0, HumanResTextureAnimBank* textureAnimBankB1); // 0x002723EC
     // (inline, copy emitted with the face control) the fallback animation of the face of the shown slot ends
-    void EndFaceFallback(bool force) // 0x0031DEC0
-    {
-        m_FaceAnimControls[GetCurrentSlot()].EndFallbackB(true, force);
-    }
+    void EndFaceFallback(bool force); // 0x0031DEC0
 
     // (inline) no banks, no player
     void ClearBanks()

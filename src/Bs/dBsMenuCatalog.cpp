@@ -180,7 +180,7 @@ void BsMenuCatalog::Order()
             } else {
                 Func2C02C8(&player->inventory, price);
                 GetCensus()->AddBellsSpent(price);
-                player->initiative.AddProgress(SvInitiative::ShipIt, 1);
+                player->AddInitiativeProgress(SvInitiative::ShipIt, 1);
                 SvMail mail;
                 SvFgName paper(ORDER_PAPER);
                 s_OrderedItem = item;
@@ -200,7 +200,7 @@ void BsMenuCatalog::Order()
             const SvFgName* item = list->m_Selected != -1 ? &list->m_Items[list->m_Selected] : &SvFgName::s_Empty;
             if (Func332DD4(&player->unk_0x9604, &player->playerInfo, item)) {
                 Func2C02C8(&player->inventory, price);
-                player->initiative.AddProgress(SvInitiative::ShipIt, 1);
+                player->AddInitiativeProgress(SvInitiative::ShipIt, 1);
                 GetCensus()->AddBellsSpent(price);
                 arg.labels[0] = SYS_2D_UI_CATALOG_ORDER_PLACED;
                 s_Param.isOrdered = true;
@@ -859,10 +859,10 @@ void BsMenuCatalog::Trans_Searching()
     arg.pFile = "SYS_2D_UI";
     arg.labels[0] = SYS_2D_UI_CATALOG_SEARCHING;
     arg.labels[3] = SYS_2D_UI_CATALOG_SEARCH_QUIT;
-    arg.okSe = SE_SYS_CANCEL;
     arg.isCentered = true;
     arg.isLast = true;
     arg.isIconShown = true;
+    arg.okSe = SE_SYS_CANCEL;
     arg.input = true;
     BsMenuMgr::Func6D406C(true);
     g_Unknown952674 = SE_SYS_WAITING_PROCESS;

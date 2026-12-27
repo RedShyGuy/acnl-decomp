@@ -54,13 +54,7 @@ public:
 
     bool IsLoaded(u32 itemId, u32 loadFlag = 0xFFFFFFFF) const; // 0x0071DF8C
     bool IsBusy(u32 index) const; // 0x0071DF9C
-    bool HasHeap(u32 index) const // 0x0071DFCC
-    {
-        if (index >= HEAP_NUM) {
-            return false;
-        }
-        return m_pHeaps[index] != NULL;
-    }
+    bool HasHeap(u32 index) const; // 0x0071DFCC
 
     static SoundDataLoadMgr* s_pInstance;
     static SingletonDisposer_* s_pSingletonDisposer;

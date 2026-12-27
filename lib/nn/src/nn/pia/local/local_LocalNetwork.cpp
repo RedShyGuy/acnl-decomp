@@ -979,6 +979,12 @@ u8 nn::pia::local::LocalNetwork::GetConnectedNodeNum() const
     return m_pNetworkManager->GetConnectedNodeNum();
 }
 
+// 0x0072FF24 (name is ours)
+u32 nn::pia::local::LocalNetwork::CreateLocalCommunicationId(u32 uniqueId, bool isDemo) const
+{
+    return m_pNetworkManager->CreateLocalCommunicationId(uniqueId, isDemo);
+}
+
 } // namespace local
 } // namespace pia
 } // namespace nn

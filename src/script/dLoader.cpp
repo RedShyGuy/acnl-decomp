@@ -19,13 +19,6 @@ bool script::Loader::Load(const sead::SafeStringBase<char>& path, sead::Heap* he
     return true;
 }
 
-// 0x005F1C04 slot 0x00 (name after the RTTI)
-// 0x005F1BF4 (deleting dtor)
-script::Loader::LoadSplit::~LoadSplit()
-{
-    // (only the bases are destroyed)
-}
-
 // 0x005F1BD8 slot 0x0C (name is ours)
 void script::Loader::LoadSplit::OnReset()
 {

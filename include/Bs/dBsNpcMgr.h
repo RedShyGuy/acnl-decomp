@@ -201,17 +201,7 @@ public:
     bool AddActorUnit(Actor* actor); // 0x00697B0C
     bool RemoveActorUnit(Actor* actor); // 0x00698960
     // an actor of m_ActorUnits stands on the unit (the copy of an inline function; name is ours)
-    bool IsActorUnit(s32 x, s32 z) const // 0x00767028
-    {
-        const s32 num = m_ActorUnits.GetSize();
-        const ActorUnit* unit = m_ActorUnits.first;
-        for (s32 i = 0; i < num; i++, unit++) {
-            if (unit->x == x && unit->z == z) {
-                return true;
-            }
-        }
-        return false;
-    }
+    bool IsActorUnit(s32 x, s32 z) const; // 0x00767028
     // (only ModuleIndoor; meaning unknown) not online, no special character 0x2000/0x2010 in the right camping car, the
     // player has a name and finished the first day, and flag 65 of SvPlayerUnk8F77 is not set
     static bool Func697C40(); // 0x00697C40

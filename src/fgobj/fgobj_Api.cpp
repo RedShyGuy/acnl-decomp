@@ -757,7 +757,7 @@ bool fgobj::PlaceAction::HitCoinStone()
                 GetObjectPosition(&from, replace, pos.x, pos.y, false);
                 from.y += DROP_START_HEIGHT;
                 if (PlaceThrow(item, dropX, dropZ, false, 0.0f, &from)) {
-                    SvGetCurrentPlayer()->initiative.AddProgress(SvInitiative::StrikeItRich, 1);
+                    SvGetCurrentPlayer()->AddInitiativeProgress(SvInitiative::StrikeItRich, 1);
                 }
             }
             return true;

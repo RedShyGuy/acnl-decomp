@@ -53,10 +53,12 @@ void imgdb::ImageInfo::SetFileName(const char* name)
     CopyStrToBuf(m_FileName, sizeof(m_FileName), name);
 }
 
-// (in upper case; the original measures the string first and does not use the length)
+// in upper case (the length of the string is measured, but not used)
 // 0x005B0CA8 | nintendogs:bytes [tier B]
 void imgdb::ImageInfo::CopyStrToBuf(char* buffer, int size, const char* string)
 {
+    std::strlen(string);
+#pragma unroll(2)
     for (int i = 0; i < size; i++)
     {
         s8 c = string[i];
@@ -74,9 +76,12 @@ void imgdb::ImageInfo::SetFileName(const wchar_t* name)
     CopyStrToBuf(m_FileName, sizeof(m_FileName), name);
 }
 
+// (like the char version)
 // 0x005B0D74 | nintendogs:callgraph [tier C]
 void imgdb::ImageInfo::CopyStrToBuf(char* buffer, int size, const wchar_t* string)
 {
+    std::wcslen(string);
+#pragma unroll(2)
     for (int i = 0; i < size; i++)
     {
         u16 c = string[i];

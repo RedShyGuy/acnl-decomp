@@ -24,8 +24,9 @@ public:
     public:
         // (inline; the base is value-initialized: cleared first)
         LoadSplit() : dLoadSplit(), m_IsBorrowed(0) {}
-        virtual ~LoadSplit(); // 0x005F1C04 slot 0x00
         // 0x005F1BF4 slot 0x04 (deleting dtor)
+        // (inline: TalkFile's destructor calls the base destructor directly)
+        virtual ~LoadSplit() {} // 0x005F1C04 slot 0x00 (name after the RTTI)
         // the buffer is forgotten when it is not ours
         virtual void OnReset(); // 0x005F1BD8 slot 0x0C
 

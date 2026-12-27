@@ -79,7 +79,7 @@ nn::Result nn::pia::local::UdsNetworkManager::Initialize(nn::pia::local::LocalNe
     }
     if (m_pUserName == NULL && pUdsSetting->m_pUserName != NULL) {
         m_pUserName = common::NewObject<nn::cfg::CTR::UserName>();
-        std::memcpy(m_pUserName, pUdsSetting->m_pUserName, sizeof(nn::cfg::CTR::UserName));
+        nnnstdMemCpy(m_pUserName, pUdsSetting->m_pUserName, sizeof(nn::cfg::CTR::UserName));
     }
     if (m_pSystemData == NULL) {
         // with the host migration the system data are larger
@@ -420,7 +420,7 @@ void nn::pia::local::UdsNetworkManager::SetSystemDataToBeacon(void* pBeacon)
     data.m_Unknown0x0 = m_Unknown0x1238;
     data.m_SessionId = m_SessionId;
     data.m_ApplicationVersion = GetApplicationVersion();
-    std::memcpy(pBeacon, &data, sizeof(data));
+    nnnstdMemCpy(pBeacon, &data, sizeof(data));
 }
 
 // 0x00417C40
@@ -475,7 +475,7 @@ nn::Result nn::pia::local::UdsNetworkManager::SetApplicationData(const void* pDa
     }
     common::CriticalSection::ScopedLock lock(m_ApplicationDataCriticalSection);
     SetSystemDataToBeacon(m_pApplicationData);
-    std::memcpy(m_pApplicationData + GetBeaconSystemDataSize(), pData, size);
+    nnnstdMemCpy(m_pApplicationData + GetBeaconSystemDataSize(), pData, size);
     nn::Result result = nn::uds::CTR::SetApplicationData(m_pApplicationData, GetBeaconSystemDataSize() + size);
     if (result.IsFailure()) {
         if (result == nn::uds::CTR::RESULT_NOT_AUTHORIZED_STATE) {

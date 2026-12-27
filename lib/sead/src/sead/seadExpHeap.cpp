@@ -1,4 +1,5 @@
 #include "sead/RuntimeTypeInfo/seadDerive.h"
+#include "nn/nstd/nstd_String.h"
 #include "sead/seadHeap.h"
 #include "sead/seadExpHeap.h"
 #include "sead/seadHeapMgr.h"
@@ -108,7 +109,7 @@ void* moveTo(ExpHeap* heap, void* ptr, u8* memory, u32 newSize, s32 alignment, u
     if (newMemory == NULL) {
         return NULL;
     }
-    std::memcpy(newMemory, memory, copySize);
+    nnnstdMemCpy(newMemory, memory, copySize);
     heap->free(ptr);
     return newMemory;
 }

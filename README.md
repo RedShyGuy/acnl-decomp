@@ -16,8 +16,8 @@ and cfl. Every known function of them is written; new functions found to belong 
 
 Then the game itself: the main program (`src/`) and the CRO modules (`modules/`). The whole tree compiles with ARMCC;
 the work now is to make each function match the original byte for byte, while keeping the source clean (no tricks
-that only exist to get a match). [docs/armcc_roadmap.md](docs/armcc_roadmap.md) has the plan and
-[docs/matching.md](docs/matching.md) what the code generation of ARMCC tells about the source.
+that only exist to get a match). [docs/matching.md](docs/matching.md) collects what the code generation of
+ARMCC tells about the source.
 
 ## Setup
 
@@ -94,7 +94,7 @@ tools/analysis/     binary analysis: RTTI, vtables, xrefs, CRO parsing, hand nam
 tools/decomp/       match, permute, progress, decomp.dev report, data extraction, Ghidra export
 tools/build/        build steps (pica_build.py: picasso shader sources into C++ arrays, message label enums)
 cmake/              toolchain (armcc) and build helpers
-docs/               naming.md, matching.md, armcc_roadmap.md, cro.md, save_format.md
+docs/               naming.md, matching.md, cro.md, save_format.md
 report/             the decomp.dev report (generated with tools/decomp/decompdev_report.py after a full match run)
 ```
 

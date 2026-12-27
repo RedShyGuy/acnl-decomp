@@ -16,7 +16,9 @@ public:
     static const u16 NONE = 0xFFFF;
 
     explicit FlowNode(const LMS_FlowNode* node);
-    virtual ~FlowNode();
+    // 0x005B22DC (deleting dtor)
+    // (inline: the destructors of the node types are empty)
+    virtual ~FlowNode() {} // 0x005B22E0
 
     // (the one-line getters are inline; the original has out-of-line copies of them per class)
     u8 GetType() const { return m_pNode->type; } // 0x00756A9C (name is ours)

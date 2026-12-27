@@ -49,6 +49,68 @@ nn::pia::common::ExecuteResult nn::pia::transport::ProcessConnectionRequestJob::
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
+// 0x0045EEF4 | fefates:bytes [tier B]
+bool nn::pia::transport::ProcessConnectionRequestJob::Startup(nn::pia::transport::Station* pStation, int timeoutMSec, bool isInverseConnection)
+{
+    if (pStation == NULL) {
+        return false;
+    }
+    m_pStation = pStation;
+    pStation->Trace(TRACE_FLAG_STATION);
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
+    if (m_pStation->m_State == Station::STATION_STATE_REQUESTED && !isInverseConnection) {
+        // connect back to the station
+        ConnectStationJob* pConnectJob = m_pStation->m_pConnectStationJob;
+        StationConnectionInfo info;
+        if (StationConnectionInfoTable::s_pInstance->GetStationConnectionInfo(m_pStation, &info).IsSuccess()) {
+            if (pConnectJob->Startup(m_pCallContext, m_pStation, info, true, timeoutMSec).IsSuccess()) {
+                pConnectJob->Ready(false);
+            }
+        }
+    } else if (m_pStation->m_State != Station::STATION_STATE_REQUESTED && !isInverseConnection) {
+        return false;
+    }
+    m_TimeoutMSec = timeoutMSec;
+    m_pStation->m_State = Station::STATION_STATE_CONNECTING;
+    m_Deadline = common::Scheduler::s_pInstance->m_DispatchTime + common::TimeSpan(common::TimeSpan::GetTicksPerMSec().GetTick() * m_TimeoutMSec);
+    m_AckId = 0;
+    m_IsRelay = false;
+    Reset(true);
+    SetStep(&ProcessConnectionRequestJob::ConnectToRequesterStation, "ProcessConnectionRequestJob::ConnectToRequesterStation");
+    return true;
+}
+
+// 0x0045EC7C | fefates:bytes [tier B]
+bool nn::pia::transport::ProcessConnectionRequestJob::StartupRelayConnection(nn::pia::transport::Station* pStation, int timeoutMSec, bool isInverseConnection)
+{
+    if (pStation == NULL) {
+        return false;
+    }
+    m_pStation = pStation;
+    pStation->Trace(TRACE_FLAG_STATION);
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
+    if (m_pStation->m_State == Station::STATION_STATE_REQUESTED && !isInverseConnection) {
+        // connect back to the station
+        ConnectStationJob* pConnectJob = m_pStation->m_pConnectStationJob;
+        StationConnectionInfo info;
+        if (StationConnectionInfoTable::s_pInstance->GetStationConnectionInfo(m_pStation, &info).IsSuccess()) {
+            if (pConnectJob->StartupRelayConnection(m_pCallContext, m_pStation, info, true, timeoutMSec).IsSuccess()) {
+                pConnectJob->Ready(false);
+            }
+        }
+    } else if (m_pStation->m_State != Station::STATION_STATE_REQUESTED && !isInverseConnection) {
+        return false;
+    }
+    m_TimeoutMSec = timeoutMSec;
+    m_pStation->m_State = Station::STATION_STATE_CONNECTING;
+    m_Deadline = common::Scheduler::s_pInstance->m_DispatchTime + common::TimeSpan(common::TimeSpan::GetTicksPerMSec().GetTick() * m_TimeoutMSec);
+    m_AckId = 0;
+    m_IsRelay = true;
+    Reset(true);
+    SetStep(&ProcessConnectionRequestJob::WaitInverseConnection, "ProcessConnectionRequestJob::WaitInverseConnection");
+    return true;
+}
+
 // 0x0045E9EC | fefates:bytes [tier B]
 nn::pia::common::ExecuteResult nn::pia::transport::ProcessConnectionRequestJob::WaitInverseConnection()
 {
@@ -105,44 +167,6 @@ nn::pia::common::ExecuteResult nn::pia::transport::ProcessConnectionRequestJob::
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
-// 0x0045EC7C | fefates:bytes [tier B]
-bool nn::pia::transport::ProcessConnectionRequestJob::StartupRelayConnection(nn::pia::transport::Station* pStation, int timeoutMSec, bool isInverseConnection)
-{
-    if (pStation == NULL) {
-        return false;
-    }
-    m_pStation = pStation;
-    pStation->Trace(TRACE_FLAG_STATION);
-    m_pCallContext->SignalSuccess(nn::SuccessResult());
-    if (m_pStation->m_State == Station::STATION_STATE_REQUESTED && !isInverseConnection) {
-        // connect back to the station
-        ConnectStationJob* pConnectJob = m_pStation->m_pConnectStationJob;
-        StationConnectionInfo info;
-        if (StationConnectionInfoTable::s_pInstance->GetStationConnectionInfo(m_pStation, &info).IsSuccess()) {
-            if (pConnectJob->StartupRelayConnection(m_pCallContext, m_pStation, info, true, timeoutMSec).IsSuccess()) {
-                pConnectJob->Ready(false);
-            }
-        }
-    } else if (m_pStation->m_State != Station::STATION_STATE_REQUESTED && !isInverseConnection) {
-        return false;
-    }
-    m_TimeoutMSec = timeoutMSec;
-    m_pStation->m_State = Station::STATION_STATE_CONNECTING;
-    m_Deadline = common::Scheduler::s_pInstance->m_DispatchTime + common::TimeSpan(common::TimeSpan::GetTicksPerMSec().GetTick() * m_TimeoutMSec);
-    m_AckId = 0;
-    m_IsRelay = true;
-    Reset(true);
-    SetStep(&ProcessConnectionRequestJob::WaitInverseConnection, "ProcessConnectionRequestJob::WaitInverseConnection");
-    return true;
-}
-
-// 0x0045EE2C | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::transport::ProcessConnectionRequestJob::ConnectToRequesterStation()
-{
-    SetStep(&ProcessConnectionRequestJob::WaitInverseConnection, "ProcessConnectionRequestJob::WaitInverseConnection");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-}
-
 // 0x0045EE98 | fefates:bytes [tier B]
 void nn::pia::transport::ProcessConnectionRequestJob::Cleanup()
 {
@@ -159,35 +183,11 @@ void nn::pia::transport::ProcessConnectionRequestJob::Cleanup()
     }
 }
 
-// 0x0045EEF4 | fefates:bytes [tier B]
-bool nn::pia::transport::ProcessConnectionRequestJob::Startup(nn::pia::transport::Station* pStation, int timeoutMSec, bool isInverseConnection)
+// 0x0045EE2C | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::transport::ProcessConnectionRequestJob::ConnectToRequesterStation()
 {
-    if (pStation == NULL) {
-        return false;
-    }
-    m_pStation = pStation;
-    pStation->Trace(TRACE_FLAG_STATION);
-    m_pCallContext->SignalSuccess(nn::SuccessResult());
-    if (m_pStation->m_State == Station::STATION_STATE_REQUESTED && !isInverseConnection) {
-        // connect back to the station
-        ConnectStationJob* pConnectJob = m_pStation->m_pConnectStationJob;
-        StationConnectionInfo info;
-        if (StationConnectionInfoTable::s_pInstance->GetStationConnectionInfo(m_pStation, &info).IsSuccess()) {
-            if (pConnectJob->Startup(m_pCallContext, m_pStation, info, true, timeoutMSec).IsSuccess()) {
-                pConnectJob->Ready(false);
-            }
-        }
-    } else if (m_pStation->m_State != Station::STATION_STATE_REQUESTED && !isInverseConnection) {
-        return false;
-    }
-    m_TimeoutMSec = timeoutMSec;
-    m_pStation->m_State = Station::STATION_STATE_CONNECTING;
-    m_Deadline = common::Scheduler::s_pInstance->m_DispatchTime + common::TimeSpan(common::TimeSpan::GetTicksPerMSec().GetTick() * m_TimeoutMSec);
-    m_AckId = 0;
-    m_IsRelay = false;
-    Reset(true);
-    SetStep(&ProcessConnectionRequestJob::ConnectToRequesterStation, "ProcessConnectionRequestJob::ConnectToRequesterStation");
-    return true;
+    SetStep(&ProcessConnectionRequestJob::WaitInverseConnection, "ProcessConnectionRequestJob::WaitInverseConnection");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
 // 0x0045F0A4 | fefates:bytes [tier B]

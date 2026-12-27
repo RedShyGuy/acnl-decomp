@@ -693,4 +693,15 @@ bool Transition(Name stage, u8 typeA, u8 faderA, u8 typeB, u8 faderB)
 {
     return s_TransitionMgr.Transition(stage, typeA, faderA, typeB, faderB);
 }
+
+// 0x00756CEC (name is ours)
+bool TransitionMgr::HasHandle(s32 handle) const
+{
+    for (u32 i = 0; i < m_HandleCount; i++) {
+        if (m_Handles[i] == handle) {
+            return true;
+        }
+    }
+    return false;
+}
 } // namespace stage

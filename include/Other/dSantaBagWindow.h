@@ -48,7 +48,7 @@ public:
     // the icons follow the panes of the window
     void UpdatePositions(); // 0x002757EC
     // (inline copy) whether an item is being chosen
-    s8 IsSelecting() const { return m_IsSelecting; } // 0x00719948
+    s8 IsSelecting() const; // 0x00719948
     // (inline copy) no item is chosen (BsMenuMgr::s_SantaBagIndex)
     bool IsNoneChosen() const { return BsMenuMgr::s_SantaBagIndex == -1; } // 0x00719954
     // the window, the icons of the items and the name window are drawn / updated (defined with ItemSelectNameWindow:

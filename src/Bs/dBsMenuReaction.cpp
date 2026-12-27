@@ -101,26 +101,6 @@ inline SvPlayer* BsMenuReaction::GetCameraPlayer()
     return player;
 }
 
-// 0x0025D28C 入場
-void BsMenuReaction::State_In()
-{
-    if (m_IsClosed) {
-        Stop();
-        Change(&BsMenuReaction::State_None);
-        return;
-    }
-    bool isButtonsDone = true;
-    if (m_pCameraButtons != NULL) {
-        isButtonsDone = !m_pCameraButtons->IsBusy();
-    }
-    if (m_InAnim.IsDone() && isButtonsDone) {
-        m_Layout.UnbindAnimation(&m_InAnim);
-        Change(&BsMenuReaction::State_ButtonIn);
-    } else {
-        m_InAnim.IncreaseFrame();
-    }
-}
-
 // 0x0025D330 入場
 void BsMenuReaction::Trans_In()
 {
@@ -187,24 +167,6 @@ void BsMenuReaction::OnClose()
     m_IsClosed = true;
 }
 
-// 0x0025D5B8 退場
-void BsMenuReaction::State_Out()
-{
-    bool isButtonsDone = true;
-    if (m_pCameraButtons != NULL) {
-        isButtonsDone = !m_pCameraButtons->IsBusy();
-    }
-    if (m_OutAnim.IsDone() && isButtonsDone) {
-        m_Layout.UnbindAnimation(&m_OutAnim);
-        BsMenuTab::s_Flags &= ~(BsMenuTab::MENU_IN | BsMenuTab::MENU_IN_DONE);
-        BsMenuMgr::s_pInstance->m_pBsMenuReaction = NULL;
-        Change(&BsMenuReaction::State_None);
-        Stop();
-    } else {
-        m_OutAnim.IncreaseFrame();
-    }
-}
-
 // 0x0025D654 退場
 void BsMenuReaction::Trans_Out()
 {
@@ -222,6 +184,131 @@ void BsMenuReaction::Trans_Out()
 void BsMenuReaction::State_None()
 {
     // empty (in the original too)
+}
+
+// 0x0025DEE0 何もしない
+void BsMenuReaction::Trans_None()
+{
+    // empty (in the original too)
+}
+
+// 0x0025DEE4 ページ切り替え
+void BsMenuReaction::Trans_PageChange()
+{
+    if (m_IsCamera && m_NameWindow.m_IsShown == true) {
+        m_NameWindow.Hide();
+    }
+    m_Layout.BindAnimation(m_pPageAnim);
+    m_pPageAnim->SetFrame(0.0f);
+    m_IconGroup.m_IsDropEnabled = false;
+    m_PageGroup.m_IsDropEnabled = false;
+}
+
+// 0x0025DF64 監視処理
+void BsMenuReaction::Trans_Main()
+{
+    m_IsBusy = false;
+    m_PageRepeat = PAGE_REPEAT_DELAY;
+    m_PageButton = -1;
+}
+
+// 0x0025DFA0 (name is ours)
+bool BsMenuReaction::React(s32 index)
+{
+    bool result = false;
+    SvPlayer* player = m_IsCamera ? GetCameraPlayer() : PlayerGetOwnSvPlayer();
+    if (player == NULL) {
+        return false;
+    }
+    if (m_IsCamera == true) {
+        ambcam::g_pUnknown1ED34->Func14FFB8(player->emotes.emoticons[index]);
+        m_HasCameraReaction = true;
+        if (m_pCameraButtons != NULL) {
+            m_pCameraButtons->Func14FFB0(true);
+        }
+        m_NameIndex = index;
+    } else if (PlayerCanUseReaction()) {
+        BsMenuTab::s_Flags |= BsMenuTab::FLAG_NO_DEMO_CHECK;
+        result = PlayerDoEmoticon(player->emotes.emoticons[index], 1, 0, 0, 0);
+    }
+    return result;
+}
+
+// 0x0025E0E8 (name is ours)
+void BsMenuReaction::UpdateName()
+{
+    if (m_IsCamera != true) {
+        if (!m_Control.UpdateNameWindow(&m_NameWindow, &m_NameIndex, &m_PendingNameIndex,
+                                        &DragIconControl::GetNameIndex)) {
+            return;
+        }
+        if (!m_IsEnabled || m_NameIndex >= REACTION_NUM) {
+            m_PendingNameIndex = -1;
+            m_NameIndex = -1;
+            return;
+        }
+        script::WordFix<32> word;
+        m_Nodes[m_NameIndex].GetName(&word);
+        m_NameWindow.Open(&word, m_Nodes[m_NameIndex].GetParentPane(), &VEC3_ZERO);
+        m_NameTimer = 0;
+        return;
+    }
+    // the reaction of the camera, on its page
+    if (m_IsEnabled && m_NameIndex != -1 && m_NameIndex < REACTION_NUM &&
+        (m_IsFirstPage ? m_NameIndex < PAGE_REACTION_NUM : m_NameIndex >= PAGE_REACTION_NUM)) {
+        if (m_PendingNameIndex == m_NameIndex) {
+            return;
+        }
+        if (m_NameWindow.m_IsShown == true) {
+            m_NameWindow.Hide();
+        }
+        script::WordFix<32> word;
+        m_Nodes[m_NameIndex].GetName(&word);
+        m_NameWindow.Open(&word, m_Nodes[m_NameIndex].GetParentPane(), &VEC3_ZERO);
+        m_PendingNameIndex = m_NameIndex;
+        return;
+    }
+    if (m_NameWindow.m_IsShown == true) {
+        m_NameWindow.Hide();
+    }
+}
+
+// 0x0025D28C 入場
+void BsMenuReaction::State_In()
+{
+    if (m_IsClosed) {
+        Stop();
+        Change(&BsMenuReaction::State_None);
+        return;
+    }
+    bool isButtonsDone = true;
+    if (m_pCameraButtons != NULL) {
+        isButtonsDone = !m_pCameraButtons->IsBusy();
+    }
+    if (m_InAnim.IsDone() && isButtonsDone) {
+        m_Layout.UnbindAnimation(&m_InAnim);
+        Change(&BsMenuReaction::State_ButtonIn);
+    } else {
+        m_InAnim.IncreaseFrame();
+    }
+}
+
+// 0x0025D5B8 退場
+void BsMenuReaction::State_Out()
+{
+    bool isButtonsDone = true;
+    if (m_pCameraButtons != NULL) {
+        isButtonsDone = !m_pCameraButtons->IsBusy();
+    }
+    if (m_OutAnim.IsDone() && isButtonsDone) {
+        m_Layout.UnbindAnimation(&m_OutAnim);
+        BsMenuTab::s_Flags &= ~(BsMenuTab::MENU_IN | BsMenuTab::MENU_IN_DONE);
+        BsMenuMgr::s_pInstance->m_pBsMenuReaction = NULL;
+        Change(&BsMenuReaction::State_None);
+        Stop();
+    } else {
+        m_OutAnim.IncreaseFrame();
+    }
 }
 
 // 0x0025D6B8 ページ切り替え
@@ -255,6 +342,42 @@ void BsMenuReaction::State_PageChange()
         }
     }
     Change(&BsMenuReaction::State_Main);
+}
+
+// 0x0025E3FC ボタン入場
+void BsMenuReaction::State_ButtonIn()
+{
+    if (m_IsClosed) {
+        Stop();
+        Change(&BsMenuReaction::State_None);
+        return;
+    }
+    if (!m_Button.m_Control.IsBusy()) {
+        Change(&BsMenuReaction::State_Main);
+    }
+}
+
+// 0x0025E464 ボタン入場
+void BsMenuReaction::Trans_ButtonIn()
+{
+    if (!m_IsButtonHidden) {
+        m_Button.m_Control.StartIn();
+    }
+    BsMenuTab::s_Flags |= BsMenuTab::MENU_IN_DONE;
+}
+
+// 0x0025E49C (name is ours)
+bool BsMenuReaction::CanDrop(s32, s32)
+{
+    return false;
+}
+
+// 0x0025E4A4 ボタン退場
+void BsMenuReaction::State_ButtonOut()
+{
+    if (!m_Button.m_Control.IsBusy()) {
+        Change(&BsMenuReaction::State_Out);
+    }
 }
 
 // 0x0025D87C 監視処理
@@ -398,129 +521,6 @@ void BsMenuReaction::State_Main()
             m_IconGroup.m_IsEnabled = true;
             m_IsReacting = false;
         }
-    }
-}
-
-// 0x0025DEE0 何もしない
-void BsMenuReaction::Trans_None()
-{
-    // empty (in the original too)
-}
-
-// 0x0025DEE4 ページ切り替え
-void BsMenuReaction::Trans_PageChange()
-{
-    if (m_IsCamera && m_NameWindow.m_IsShown == true) {
-        m_NameWindow.Hide();
-    }
-    m_Layout.BindAnimation(m_pPageAnim);
-    m_pPageAnim->SetFrame(0.0f);
-    m_IconGroup.m_IsDropEnabled = false;
-    m_PageGroup.m_IsDropEnabled = false;
-}
-
-// 0x0025DF64 監視処理
-void BsMenuReaction::Trans_Main()
-{
-    m_IsBusy = false;
-    m_PageRepeat = PAGE_REPEAT_DELAY;
-    m_PageButton = -1;
-}
-
-// 0x0025DFA0 (name is ours)
-bool BsMenuReaction::React(s32 index)
-{
-    bool result = false;
-    SvPlayer* player = m_IsCamera ? GetCameraPlayer() : PlayerGetOwnSvPlayer();
-    if (player == NULL) {
-        return false;
-    }
-    if (m_IsCamera == true) {
-        ambcam::g_pUnknown1ED34->Func14FFB8(player->emotes.emoticons[index]);
-        m_HasCameraReaction = true;
-        if (m_pCameraButtons != NULL) {
-            m_pCameraButtons->Func14FFB0(true);
-        }
-        m_NameIndex = index;
-    } else if (PlayerCanUseReaction()) {
-        BsMenuTab::s_Flags |= BsMenuTab::FLAG_NO_DEMO_CHECK;
-        result = PlayerDoEmoticon(player->emotes.emoticons[index], 1, 0, 0, 0);
-    }
-    return result;
-}
-
-// 0x0025E0E8 (name is ours)
-void BsMenuReaction::UpdateName()
-{
-    if (m_IsCamera != true) {
-        if (!m_Control.UpdateNameWindow(&m_NameWindow, &m_NameIndex, &m_PendingNameIndex,
-                                        &DragIconControl::GetNameIndex)) {
-            return;
-        }
-        if (!m_IsEnabled || m_NameIndex >= REACTION_NUM) {
-            m_PendingNameIndex = -1;
-            m_NameIndex = -1;
-            return;
-        }
-        script::WordFix<32> word;
-        m_Nodes[m_NameIndex].GetName(&word);
-        m_NameWindow.Open(&word, m_Nodes[m_NameIndex].GetParentPane(), &VEC3_ZERO);
-        m_NameTimer = 0;
-        return;
-    }
-    // the reaction of the camera, on its page
-    if (m_IsEnabled && m_NameIndex != -1 && m_NameIndex < REACTION_NUM &&
-        (m_IsFirstPage ? m_NameIndex < PAGE_REACTION_NUM : m_NameIndex >= PAGE_REACTION_NUM)) {
-        if (m_PendingNameIndex == m_NameIndex) {
-            return;
-        }
-        if (m_NameWindow.m_IsShown == true) {
-            m_NameWindow.Hide();
-        }
-        script::WordFix<32> word;
-        m_Nodes[m_NameIndex].GetName(&word);
-        m_NameWindow.Open(&word, m_Nodes[m_NameIndex].GetParentPane(), &VEC3_ZERO);
-        m_PendingNameIndex = m_NameIndex;
-        return;
-    }
-    if (m_NameWindow.m_IsShown == true) {
-        m_NameWindow.Hide();
-    }
-}
-
-// 0x0025E3FC ボタン入場
-void BsMenuReaction::State_ButtonIn()
-{
-    if (m_IsClosed) {
-        Stop();
-        Change(&BsMenuReaction::State_None);
-        return;
-    }
-    if (!m_Button.m_Control.IsBusy()) {
-        Change(&BsMenuReaction::State_Main);
-    }
-}
-
-// 0x0025E464 ボタン入場
-void BsMenuReaction::Trans_ButtonIn()
-{
-    if (!m_IsButtonHidden) {
-        m_Button.m_Control.StartIn();
-    }
-    BsMenuTab::s_Flags |= BsMenuTab::MENU_IN_DONE;
-}
-
-// 0x0025E49C (name is ours)
-bool BsMenuReaction::CanDrop(s32, s32)
-{
-    return false;
-}
-
-// 0x0025E4A4 ボタン退場
-void BsMenuReaction::State_ButtonOut()
-{
-    if (!m_Button.m_Control.IsBusy()) {
-        Change(&BsMenuReaction::State_Out);
     }
 }
 

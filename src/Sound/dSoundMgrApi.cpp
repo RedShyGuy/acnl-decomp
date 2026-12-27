@@ -107,7 +107,8 @@ void SoundMgr::SUnpause10(u32 arg)
 // 0x005838CC
 void SoundMgr::SPlayBgm(u32 soundId)
 {
-    s_pInstance->m_BgmMgr.Play(soundId);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_BgmMgr.Play(soundId);
 }
 
 // 0x00583920
@@ -133,13 +134,15 @@ void SoundMgr::SPlayMelody(u32 soundId, const u8* notes)
 // 0x00583DA8
 void SoundMgr::SStopJingle(s32 fadeFrames)
 {
-    s_pInstance->m_BgmMgr.StopJingle(fadeFrames);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_BgmMgr.StopJingle(fadeFrames);
 }
 
 // 0x00583DCC
 void SoundMgr::SStopSub(s32 fadeFrames)
 {
-    s_pInstance->m_BgmMgr.StopSub(fadeFrames);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_BgmMgr.StopSub(fadeFrames);
 }
 
 // 0x00583DE8
@@ -181,7 +184,8 @@ void SoundMgr::SPlaySystemSound(u32 soundId, f32 pan)
 // 0x00583EAC
 void SoundMgr::SPlayJingle(u32 soundId)
 {
-    s_pInstance->m_BgmMgr.PlayJingle(soundId);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_BgmMgr.PlayJingle(soundId);
 }
 
 // 0x00583ECC
@@ -193,7 +197,8 @@ void SoundMgr::SStartJinglePrepared()
 // 0x00583F08
 void SoundMgr::SStopSubNow(s32 fadeFrames)
 {
-    s_pInstance->m_BgmMgr.StopSubNow(fadeFrames);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_BgmMgr.StopSubNow(fadeFrames);
 }
 
 // 0x00583F28
@@ -223,7 +228,8 @@ void SoundMgr::SLoadStageGroups(stage::Name stage)
 // 0x00583FE4
 void SoundMgr::SSetEnvPosition(s32 x, s32 y)
 {
-    s_pInstance->m_EnvMgr.SetPosition(x, y);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_EnvMgr.SetPosition(x, y);
 }
 
 // 0x00584004
@@ -251,13 +257,15 @@ void SoundMgr::SPlayTimeChime()
 // 0x005840A8
 void SoundMgr::SSetBoost(bool isBoost)
 {
-    s_pInstance->m_BgmMgr.SetBoost(isBoost);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_BgmMgr.SetBoost(isBoost);
 }
 
 // 0x005840C4
 void SoundMgr::SSetPrologueStep(u8 step)
 {
-    s_pInstance->m_BgmMgr.SetPrologueStep(step);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_BgmMgr.SetPrologueStep(step);
 }
 
 // 0x005840E0
@@ -288,7 +296,8 @@ void SoundMgr::SPlaySymbolTree()
 // 0x00584158
 void SoundMgr::SSetDowntownLevel(u8 level)
 {
-    s_pInstance->m_BgmMgr.SetDowntownLevel(level);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_BgmMgr.SetDowntownLevel(level);
 }
 
 // 0x00584174
@@ -459,7 +468,8 @@ u32 SoundMgr::SGetJingleId()
 // 0x00584500
 void SoundMgr::SPlayEditorNote(u32 soundId, u8 note)
 {
-    s_pInstance->m_MelodyMgr.PlayEditorNote(soundId, &note);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_MelodyMgr.PlayEditorNote(soundId, &note);
 }
 
 // 0x0058452C
@@ -483,7 +493,8 @@ void SoundMgr::SStopBgm()
 // 0x00584580
 void SoundMgr::SStopObjSong(s32 fadeFrames)
 {
-    s_pInstance->m_BgmMgr.StopObjSong(fadeFrames);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_BgmMgr.StopObjSong(fadeFrames);
 }
 
 // 0x0058459C
@@ -525,7 +536,8 @@ void SoundMgr::SStartSubPrepared()
 // 0x00584658
 void SoundMgr::SPlayObjSong(u32 song)
 {
-    s_pInstance->m_BgmMgr.PlayObjSong(song);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_BgmMgr.PlayObjSong(song);
 }
 
 // 0x00584674
@@ -1044,7 +1056,8 @@ void SoundMgr::SPlaySystemSoundChecked(u32 soundId, s16 value, f32 pan)
 // 0x0058DEE4
 void SoundMgr::SStopBgmFade(s32 fadeFrames)
 {
-    s_pInstance->m_BgmMgr.Stop(fadeFrames);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_BgmMgr.Stop(fadeFrames);
 }
 
 // 0x0058DF00
@@ -1101,13 +1114,15 @@ SoundMgr::InterfaceState SoundMgr::s_Interface = {0, 0, 0, 0, 0, 0, 1};
 // 0x005838E8
 void SoundMgr::SSetSpeechMood(u32 mood)
 {
-    s_pInstance->m_DoubutsugoMgr.SetMood(mood);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_DoubutsugoMgr.SetMood(mood);
 }
 
 // 0x00583904
 void SoundMgr::SSetSpeechVoices(const sead::CheckedArray<u8, 4>& voices)
 {
-    s_pInstance->m_DoubutsugoMgr.SetVoices(voices);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_DoubutsugoMgr.SetVoices(voices);
 }
 
 // 0x00583934
@@ -1115,7 +1130,8 @@ void SoundMgr::SPlaySharedSound(u32 soundId, const nn::math::VEC3* world, const 
 {
     nn::math::VEC3 relative;
     ToCameraSpace(&relative, world);
-    s_pInstance->m_SharedObjMgr.PlaySound(soundId, world, &relative, owner, isIgnoreMaster);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_SharedObjMgr.PlaySound(soundId, world, &relative, owner, isIgnoreMaster);
 }
 
 // 0x00583984
@@ -1123,7 +1139,8 @@ void SoundMgr::SPlaySharedSoundWithValue(u32 soundId, const nn::math::VEC3* worl
 {
     nn::math::VEC3 relative;
     ToCameraSpace(&relative, world);
-    s_pInstance->m_SharedObjMgr.PlaySoundWithValue(soundId, world, &relative, owner, value, isIgnoreMaster);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_SharedObjMgr.PlaySoundWithValue(soundId, world, &relative, owner, value, isIgnoreMaster);
 }
 
 // 0x00583E30
@@ -1147,7 +1164,8 @@ void SoundMgr::SStartJinglePreparedEntry()
 // 0x00583EE4
 void SoundMgr::SStopSharedSounds(s32 fadeFrames)
 {
-    s_pInstance->m_SharedObjMgr.StopSounds(fadeFrames);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_SharedObjMgr.StopSounds(fadeFrames);
 }
 
 // 0x00583F5C
@@ -1161,7 +1179,8 @@ void SoundMgr::SSetSharedSoundPosition(const nn::math::VEC3* world, const void* 
 // 0x00583FC8
 void SoundMgr::SSetSpeechCharFrames(u32 frames)
 {
-    s_pInstance->m_DoubutsugoMgr.SetCharFrames(frames);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_DoubutsugoMgr.SetCharFrames(frames);
 }
 
 // 0x005840A0
@@ -1179,13 +1198,15 @@ bool SoundMgr::SIsSharedSoundUsedBy(const void* owner)
 // 0x0058418C
 void SoundMgr::SSetSharedVolumeScale(const void* owner, f32 scale)
 {
-    s_pInstance->m_SharedObjMgr.SetVolumeScale(owner, scale);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_SharedObjMgr.SetVolumeScale(owner, scale);
 }
 
 // 0x005843E8
 void SoundMgr::SWriteSharedVariable(u32 soundId, const void* owner, s16 value, s32 variable)
 {
-    s_pInstance->m_SharedObjMgr.WriteVariable(soundId, owner, value, variable);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_SharedObjMgr.WriteVariable(soundId, owner, value, variable);
 }
 
 // 0x00584434
@@ -1217,7 +1238,8 @@ bool SoundMgr::SIsChimeStage(stage::Name stage)
 // 0x005845B4
 void SoundMgr::SPlaySpeechChar(u32 c, f32 pan)
 {
-    s_pInstance->m_DoubutsugoMgr.PlayChar(c, pan);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_DoubutsugoMgr.PlayChar(c, pan);
 }
 
 // 0x005845E8
@@ -1241,7 +1263,8 @@ void SoundMgr::SSetSpeechFilter(bool isOn)
 // 0x00584754
 void SoundMgr::SPlaySpeechLongChar(u32 c, f32 pan)
 {
-    s_pInstance->m_DoubutsugoMgr.PlayLongChar(c, pan);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_DoubutsugoMgr.PlayLongChar(c, pan);
 }
 
 // 0x00584790
@@ -1523,13 +1546,15 @@ void SoundMgr::SHoldSharedSound(u32 soundId, const nn::math::VEC3* world, const 
 {
     nn::math::VEC3 relative;
     ToCameraSpace(&relative, world);
-    s_pInstance->m_SharedObjMgr.HoldSound(soundId, world, &relative, owner);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_SharedObjMgr.HoldSound(soundId, world, &relative, owner);
 }
 
 // 0x0058DFE0
 void SoundMgr::SQueueSpeechChar(u16 c, s32 level)
 {
-    s_pInstance->m_DoubutsugoMgr.Queue(c, level);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_DoubutsugoMgr.Queue(c, level);
 }
 
 // 0x0058E000
@@ -1543,7 +1568,8 @@ void SoundMgr::SOnGameLoaded()
 // 0x0058E058
 void SoundMgr::SStopSharedSoundsOf(const void* owner, s32 fadeFrames)
 {
-    s_pInstance->m_SharedObjMgr.StopSounds(owner, fadeFrames);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_SharedObjMgr.StopSounds(owner, fadeFrames);
 }
 
 // 0x0058E078

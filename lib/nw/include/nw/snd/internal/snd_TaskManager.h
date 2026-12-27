@@ -37,6 +37,8 @@ public:
     void AppendTask(Task* pTask, TaskPriority priority); // 0x004C688C | nintendogs:bytes [tier A]
     // the first task of a priority (NULL: none), taken out if isRemove
     Task* GetNextTask(TaskPriority priority, bool isRemove); // 0x004C6A3C | nintendogs:bytes [tier A]
+    // the tasks with the id are removed (canceled); what the stream loader calls (name is ours)
+    void CancelTaskById(u32 id); // 0x004C6A9C (name is ours)
     // the tasks with the id are removed (canceled)
     void RemoveTaskById(u32 id); // 0x004C6AA0 | nintendogs:bytes [tier A]
     // runs the next task, the highest priority first

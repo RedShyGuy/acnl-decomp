@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nstd/nstd_String.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
 #include "nn/gr/CTR/gr_Types.h"
 #include "nn/gx/gx_Api.h"
@@ -36,7 +37,7 @@ public:
             m_Unknown5 = other.m_Unknown5;
             m_Width = other.m_Width;
             m_Height = other.m_Height;
-            std::memcpy(&m_ClearColorR, &other.m_ClearColorR, sizeof(f32) * 4);
+            nnnstdMemCpy(&m_ClearColorR, &other.m_ClearColorR, sizeof(f32) * 4);
             return *this;
         }
 

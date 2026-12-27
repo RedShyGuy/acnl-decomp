@@ -207,7 +207,7 @@ void nw::snd::internal::driver::StreamSoundLoader::WaitFinalize()
 // 0x004CF22C | fefates:bytes [tier B]
 void nw::snd::internal::driver::StreamSoundLoader::CancelRequest()
 {
-    TaskManager::GetInstance().RemoveTaskById(reinterpret_cast<u32>(this));
+    TaskManager::GetInstance().CancelTaskById(reinterpret_cast<u32>(this));
 }
 
 // 0x004CF244 | fefates:bytes
@@ -315,7 +315,7 @@ void nw::snd::internal::driver::StreamSoundLoader::Update()
 // 0x004CF8F8 | fefates:bytes [tier B]
 void nw::snd::internal::driver::StreamSoundLoader::Finalize()
 {
-    TaskManager::GetInstance().RemoveTaskById(reinterpret_cast<u32>(this));
+    TaskManager::GetInstance().CancelTaskById(reinterpret_cast<u32>(this));
 }
 
 // 0x004CF910 | fefates:bytes [tier B]

@@ -71,17 +71,7 @@ public:
     // the mount count drops; at 0 the archive is unmounted
     static void Unmount(); // 0x001B8E7C
     // the access of a function that mounted ends (the archive is unmounted, nothing for the SD card)
-    static void EndAccess() // 0x001B9D2C
-    {
-        switch (s_State.device) {
-        case DEVICE_SDMC:
-            Func56B888();
-            break;
-        case DEVICE_SAVE_DATA:
-            Unmount();
-            break;
-        }
-    }
+    static void EndAccess(); // 0x001B9D2C
     // ... the same if the archive is mounted (nothing for DEVICE_SAVE_DATA_2)
     static void EndAccessIfMounted(); // 0x001B9D58
     // the save data is committed (with updateSecureValue: the secure value goes up and is written with the commit)

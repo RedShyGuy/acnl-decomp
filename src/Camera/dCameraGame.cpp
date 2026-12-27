@@ -1359,7 +1359,7 @@ void CameraGame::BeginStateManualOverview()
     FieldName field = GetFieldName(current);
     if (static_cast<u32>(field - FIELD_NAME_PLAYER_HOUSE_0_1F) <
         FIELD_NAME_PLAYER_HOUSE_3_BACK - FIELD_NAME_PLAYER_HOUSE_0_1F + 1) {
-        u8 size = GetGardenData()->townData.playerHouses.Get(Func6FB278(field))->GetRoomSize(Func6FBC1C(field));
+        u8 size = GetGardenData()->GetPlayerHouse(Func6FB278(field))->GetRoomSize(Func6FBC1C(field));
         if (size <= 2) {
             index = 101;
             m_pZoomSettings = s_ZoomSettings[6];

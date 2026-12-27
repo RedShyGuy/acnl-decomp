@@ -1,4 +1,5 @@
 #include "Bs/dBsShadowMapMgr.h"
+#include "nn/nstd/nstd_String.h"
 #include "Ac/dAcRobjTrain.h"
 #include "Ac/dAcStrc.h"
 #include "Bs/dBsCamera.h"
@@ -172,7 +173,7 @@ inline s32 CollectMeshes(const nw::gfx::res::ResModelData* model, s32* meshes)
         s32 j;
         for (j = 0; j < num; j++) {
             if (order[j].priority < priority) {
-                memmove(&order[j + 1], &order[j], (num - j) * sizeof(MeshOrder));
+                nnnstdMemMove(&order[j + 1], &order[j], (num - j) * sizeof(MeshOrder));
                 order[j].priority = priority;
                 order[j].index = i;
                 break;
@@ -932,7 +933,7 @@ void BsShadowMapMgr::DrawCasters()
     u32* command;
     nngxGetCmdlistParameteri(CMDLIST_CURRENT_ADDRESS, reinterpret_cast<GLint*>(&command));
     u32* start = command;
-    memcpy(command, m_pCommands, m_CommandWords * sizeof(u32));
+    nnnstdMemCpy(command, m_pCommands, m_CommandWords * sizeof(u32));
     command += m_CommandWords;
     command = GrShader::PutMatrixUniform(command, s_ShadowMapShader.m_pFloatUniforms[GrShader::FLOAT_UNIFORM_TEX_MTX_0], &matrix);
     if (s_pBlockEntries != NULL) {
@@ -944,7 +945,7 @@ void BsShadowMapMgr::DrawCasters()
             for (s32 i = 0; i < m_StrcNum; i++) {
                 if (s_pStrcEntries[i].words != 0 && strcMgr->IsShadowCaster(i)) {
                     const CommandEntry& entry = s_pStrcEntries[i];
-                    memcpy(command, entry.command, entry.words * sizeof(u32));
+                    nnnstdMemCpy(command, entry.command, entry.words * sizeof(u32));
                     command += entry.words;
                 }
             }
@@ -955,7 +956,7 @@ void BsShadowMapMgr::DrawCasters()
                                              &g_pTrain->m_ShadowMatrix);
         const sead::ShrinkBuffer* buffer = s_pTrainBuffer;
         if (buffer->mWordNum != 0) {
-            memcpy(command, buffer->mBuffer, buffer->mWordNum * sizeof(u32));
+            nnnstdMemCpy(command, buffer->mBuffer, buffer->mWordNum * sizeof(u32));
             command += buffer->mWordNum;
         }
     }

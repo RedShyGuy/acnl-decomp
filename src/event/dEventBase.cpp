@@ -121,8 +121,8 @@ bool event::EventBase::GetStartDate(nn::fnd::DateTimeParameters* date) const
 bool event::EventBase::IsInTime(nn::fnd::DateTimeParameters* date) const
 {
     Time now = ToTime(*date);
-    const Time& start = m_Times.start2.value == TIME_NONE.value ? m_Times.start : m_Times.start2;
-    const Time& end = m_Times.end2.value == TIME_NONE.value ? m_Times.end : m_Times.end2;
+    const Time& start = m_Times.start2.value == TIME_NONE ? m_Times.start : m_Times.start2;
+    const Time& end = m_Times.end2.value == TIME_NONE ? m_Times.end : m_Times.end2;
     if (ToDayTime(start.value, start.GetHour()) > ToDayTime(now.value, now.GetHour())) {
         return false;
     }
@@ -133,7 +133,7 @@ bool event::EventBase::IsInTime(nn::fnd::DateTimeParameters* date) const
 bool event::EventBase::IsAfterEnd(nn::fnd::DateTimeParameters* date) const
 {
     Time now = ToTime(*date);
-    const Time& end = m_Times.end2.value == TIME_NONE.value ? m_Times.end : m_Times.end2;
+    const Time& end = m_Times.end2.value == TIME_NONE ? m_Times.end : m_Times.end2;
     return ToDayEndTime(end.value) <= ToDayTime(now.value, now.GetHour());
 }
 
@@ -141,7 +141,7 @@ bool event::EventBase::IsAfterEnd(nn::fnd::DateTimeParameters* date) const
 bool event::EventBase::IsBeforeStart(nn::fnd::DateTimeParameters* date) const
 {
     Time now = ToTime(*date);
-    const Time& start = m_Times.start2.value == TIME_NONE.value ? m_Times.start : m_Times.start2;
+    const Time& start = m_Times.start2.value == TIME_NONE ? m_Times.start : m_Times.start2;
     return ToDayTime(now.value, now.GetHour()) < ToDayTime(start.value, start.GetHour());
 }
 

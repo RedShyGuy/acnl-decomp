@@ -148,7 +148,7 @@ public:
     }
     u32 GetSessionId() const; // 0x0072FBDC (name is ours)
     u8 GetChannel() const { return m_pNetworkManager->GetChannel(); } // 0x0072FCF0 (name is ours)
-    u32 CreateLocalCommunicationId(u32 uniqueId, bool isDemo) const { return m_pNetworkManager->CreateLocalCommunicationId(uniqueId, isDemo); } // 0x0072FF24 (name is ours)
+    u32 CreateLocalCommunicationId(u32 uniqueId, bool isDemo) const; // 0x0072FF24 (name is ours)
     u32 GetBeaconApplicationDataSizeMax() const; // 0x0072FFB8 (name is ours)
     u8 GetConnectedNodeNum() const; // 0x00730F68 (name is ours)
 

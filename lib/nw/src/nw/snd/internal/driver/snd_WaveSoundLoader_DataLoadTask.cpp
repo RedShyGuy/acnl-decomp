@@ -43,8 +43,8 @@ void nw::snd::internal::driver::WaveSoundLoader::DataLoadTask::Execute()
         }
         pWaveFile = Util::GetWaveFileOfWaveSound(m_Arg.loadInfoWsd.address, m_Arg.index, *m_Arg.soundArchive, dataManager);
     }
-    m_pWaveFile = pWaveFile;
     m_pWaveSoundFile = m_Arg.loadInfoWsd.address;
+    m_pWaveFile = pWaveFile;
     m_pPlayerHeap->m_State = PlayerHeap::STATE_TASK_FINISHED;
     dataManager.Finalize();
     m_IsSucceeded = true;

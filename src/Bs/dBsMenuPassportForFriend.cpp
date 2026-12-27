@@ -261,7 +261,8 @@ void BsMenuPassportForFriend::State_DeleteFriend()
 // 0x003349F8 DeleteFriend
 void BsMenuPassportForFriend::Trans_DeleteFriend()
 {
-    netgame::NetGameMgr::s_pInstance->m_FriendListMgr.RemoveBestFriend(g_BestFriendIndex);
+    netgame::NetGameMgr* mgr = netgame::NetGameMgr::s_pInstance;
+    mgr->m_FriendListMgr.RemoveBestFriend(g_BestFriendIndex);
 }
 
 // 0x00334A1C SetNextDialog

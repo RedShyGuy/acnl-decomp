@@ -102,12 +102,7 @@ public:
 
 protected:
     // the global position of a pane (inline; the copy is called from CommonScrollBarWidth)
-    nn::math::VEC3 GetGlobalPosition(const nw::lyt::Pane* pane) const // 0x0071B95C
-    {
-        nn::math::VEC3 pos(0.0f, 0.0f, 0.0f);
-        nn::math::ARMv6::VEC3TransformAsm(&pos, &pane->m_GlbMtx, &pos);
-        return pos;
-    }
+    nn::math::VEC3 GetGlobalPosition(const nw::lyt::Pane* pane) const; // 0x0071B95C
 
     // the cursor keys move the selection (or the scroll)
     void UpdatePad(); // 0x00297E3C

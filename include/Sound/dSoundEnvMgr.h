@@ -78,10 +78,7 @@ public:
     virtual void calc(); // 0x001D9548 slot 0x1C
 
     // it rains (the state, not the weather)
-    bool IsRaining() const // 0x0070F628
-    {
-        return m_RainState == RAIN_START || m_RainState == RAIN_RAIN || m_RainState == RAIN_HEAVY;
-    }
+    bool IsRaining() const; // 0x0070F628
     void SetRainState(s32 state); // 0x001D8494
     // the sea on the boat back from the island
     void StartSea(); // 0x001D849C

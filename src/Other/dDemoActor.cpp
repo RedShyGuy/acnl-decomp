@@ -268,3 +268,47 @@ bool DemoActor::vf_0x48(DemoActor*)
 {
     return false;
 }
+
+// 0x007706B8
+bool DemoActor::IsFlag2() const
+{
+    return (m_Flags & FLAG_UNKNOWN_2) >> 2;
+}
+
+// 0x0077077C
+bool DemoActor::IsTurnedTo(DemoActor* actor, s16 min, s16 max)
+{
+    const nn::math::VEC3_* other = actor->vf_0x58();
+    const nn::math::VEC3_* self = vf_0x58();
+    if (other == NULL || self == NULL) {
+        return false;
+    }
+    const s16 angle = CalcAngleY(other, self).value - actor->m_Rotation.y.value;
+    return angle >= min && max >= angle;
+}
+
+// 0x007706C8
+bool DemoActor::IsInReach(DemoActor* actor)
+{
+    if (m_ReachDistanceSq == 0.0f) {
+        return false;
+    }
+    const nn::math::VEC3_* other = actor->vf_0x58();
+    const nn::math::VEC3_* self = vf_0x58();
+    if (other == NULL || self == NULL) {
+        return false;
+    }
+    const f32 dx = other->x - self->x;
+    const f32 dy = other->y - self->y;
+    const f32 dz = other->z - self->z;
+    if (-m_ReachHeight > dy || dy > m_ReachHeight) {
+        return false;
+    }
+    return dx * dx + dz * dz < m_ReachDistanceSq;
+}
+
+// 0x007706A8
+bool DemoActor::IsFlag3() const
+{
+    return (m_Flags & FLAG_UNKNOWN_3) >> 3;
+}

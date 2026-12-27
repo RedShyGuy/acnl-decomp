@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nstd/nstd_String.h"
 #include "nn/Result.h"
 #include "nn/cec/CTR/cec_MessageId.h"
 #include "nn/cec/CTR/cec_Types.h"
@@ -55,7 +56,7 @@ public:
             size = m_BodySize;
         }
         if (m_Body != NULL) {
-            memcpy(buffer, m_Body, size);
+            nnnstdMemCpy(buffer, m_Body, size);
         }
         return m_BodySize;
     }

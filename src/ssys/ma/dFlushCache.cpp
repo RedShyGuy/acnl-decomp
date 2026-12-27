@@ -228,5 +228,40 @@ void ssys::ma::FlushCache::Flush(uptr address, u32 size)
     nngxUpdateBuffer(reinterpret_cast<const void*>(memoryStart), nn::os::GetDeviceMemorySize());
 }
 
+// 0x0012D2A8
+void ssys::ma::FlushCache::Add(uptr address, u32 size)
+{
+    if (s_pInstance != NULL) {
+        s_pInstance->AddRange(address, size);
+    }
+}
+
+// 0x0013D7C0
+u32 ssys::ma::FlushCache::RangeList::FindIndex(const Range& range) const
+{
+    if (m_Count == 0) {
+        return 0;
+    }
+    u32 low = 0;
+    u32 high = m_Count - 1;
+    for (;;) {
+        u32 mid = (low + high) >> 1;
+        if (range.end < m_Ranges[mid].start) {
+            if (mid == low) {
+                return mid;
+            }
+            high = mid - 1;
+        } else {
+            if (m_Ranges[mid].end >= range.start) {
+                return mid;
+            }
+            if (mid == high) {
+                return mid + 1;
+            }
+            low = mid + 1;
+        }
+    }
+}
+
 } // namespace ma
 } // namespace ssys

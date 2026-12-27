@@ -206,7 +206,7 @@ public:
     struct UploadInfo
     {
         // the name (NULL: none)
-        const wchar_t* GetName() const { return m_Name[0] != 0 ? m_Name : NULL; } // 0x00747AE4
+        const wchar_t* GetName() const; // 0x00747AE4
 
         wchar_t m_Name[19];          // 0x00 (none: "unknown@JohnDoe")
         u16 m_DataType;              // 0x26 (0xFFFF: none)
@@ -409,16 +409,8 @@ public:
     // the stations of the session (the rest of out is cleared); their number
     u8 GetInfo(ParticipantInfo* out, size_t count) const; // 0x00747D88 | libgarden (name)
     bool HasDataStore() const { return m_pDataStore != NULL; } // 0x00747EF4
-    bool IsNexSessionHost() const // 0x00747F04 (libgarden name)
-    {
-        return m_pMatchmakeExtension != NULL && nn::pia::session::Session::s_pInstance != NULL &&
-               nn::pia::session::Session::s_pInstance->IsHost();
-    }
-    nn::pia::StationId GetLocalStationId() const // 0x00747F40
-    {
-        nn::pia::session::Session* session = nn::pia::session::Session::s_pInstance;
-        return session != NULL ? session->m_LocalStationId : s_InvalidStationId;
-    }
+    bool IsNexSessionHost() const; // 0x00747F04 (libgarden name)
+    nn::pia::StationId GetLocalStationId() const; // 0x00747F40
     nn::pia::StationId GetHostStationId() const // 0x00747F68
     {
         nn::pia::session::Session* session = nn::pia::session::Session::s_pInstance;

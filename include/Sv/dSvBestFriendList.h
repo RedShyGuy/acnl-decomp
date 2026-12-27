@@ -55,10 +55,7 @@ struct SvBestFriendList {
     bool Update(SvPlayer* player, const netgame::FriendId* id); // 0x002BEBC8
 
     // the checksum of the rest of the file (copies in the shared area; names are ours, isLogged is not used)
-    u32 CalcChecksum() const // 0x0071E12C
-    {
-        return SvCalcChecksum(&checksum + 1, sizeof(*this) - sizeof(checksum));
-    }
+    u32 CalcChecksum() const; // 0x0071E12C
     bool IsChecksumValid(bool isLogged) const // 0x0071E144
     {
         (void)isLogged;

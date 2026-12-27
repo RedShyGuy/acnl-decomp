@@ -1019,3 +1019,18 @@ void netgame::NetGameMgr::BuildKeptVillagerBlock()
 {
     m_SaveBlock.BuildFromKeptVillager();
 }
+
+// 0x0075EFD0
+bool netgame::NetGameMgr::IsExisting(PlayerNo player) const
+{
+    return m_Bits[1].IsSet(player);
+}
+
+// 0x0075FA14
+bool netgame::NetGameMgr::Receiver::WasHandled(u8 no) const
+{
+    if (no < PLAYER_NO_MAX) {
+        return m_WasHandled[no];
+    }
+    return false;
+}

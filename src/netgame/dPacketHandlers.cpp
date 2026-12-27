@@ -160,7 +160,8 @@ void OnLeaveWithoutControl(PlayerNo sender, const void*, u32, u32, u8)
 // 0x00187B54 (name is ours)
 void OnLeaveWithoutControlAck(PlayerNo, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_StageMgr.unk_0x23 = true;
+    NetGameMgr* mgr = NetGameMgr::s_pInstance;
+    mgr->m_StageMgr.unk_0x23 = true;
 }
 
 // 0x00187B6C (name is ours)
@@ -328,7 +329,8 @@ void OnLeaveReady(PlayerNo sender, const void*, u32, u32, u8)
 // 0x001842E8 (name is ours)
 void OnLockCancel(PlayerNo, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_LockMgr.m_Action = LockMgr::ACTION_CANCEL;
+    NetGameMgr* mgr = NetGameMgr::s_pInstance;
+    mgr->m_LockMgr.m_Action = LockMgr::ACTION_CANCEL;
 }
 
 // 0x00186C6C (name is ours)
@@ -528,7 +530,8 @@ void OnTourStart(PlayerNo, const void*, u32, u32, u8)
 // 0x00186BFC (name is ours)
 void OnSaveCommitStart(PlayerNo, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_SaveDemoMgr.m_IsDone = true;
+    NetGameMgr* mgr = NetGameMgr::s_pInstance;
+    mgr->m_SaveDemoMgr.m_IsDone = true;
 }
 
 // 0x00186E5C (name is ours)
@@ -563,7 +566,8 @@ void OnTourArrive(PlayerNo, const void*, u32, u32, u8)
 // 0x00187DEC (name is ours)
 void OnTourDataAck(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[1].Add(sender);
+    NetGameMgr* mgr = NetGameMgr::s_pInstance;
+    mgr->m_IslandMgr.m_Confirms[1].Add(sender);
 }
 
 // 0x00187FEC (name is ours)
@@ -582,13 +586,15 @@ void OnIslandArrive(PlayerNo, const void*, u32, u32, u8)
 // 0x0018760C (name is ours)
 void OnSeaDepartureDone(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[2].Add(sender);
+    NetGameMgr* mgr = NetGameMgr::s_pInstance;
+    mgr->m_IslandMgr.m_Confirms[2].Add(sender);
 }
 
 // 0x00187E48 (name is ours)
 void OnSeaReturnDone(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[2].Add(sender);
+    NetGameMgr* mgr = NetGameMgr::s_pInstance;
+    mgr->m_IslandMgr.m_Confirms[2].Add(sender);
 }
 
 // 0x001880BC (name is ours)
@@ -624,13 +630,15 @@ void OnTripSelected(PlayerNo, const void* data, u32, u32, u8)
 // 0x00188170 (name is ours)
 void OnTripGuestReady(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[3].Add(sender);
+    NetGameMgr* mgr = NetGameMgr::s_pInstance;
+    mgr->m_IslandMgr.m_Confirms[3].Add(sender);
 }
 
 // 0x00188108 (name is ours)
 void OnTripGuestNotReady(PlayerNo sender, const void*, u32, u32, u8)
 {
-    NetGameMgr::s_pInstance->m_IslandMgr.m_Confirms[3].Remove(sender);
+    NetGameMgr* mgr = NetGameMgr::s_pInstance;
+    mgr->m_IslandMgr.m_Confirms[3].Remove(sender);
 }
 
 // 0x001882F0 (name is ours)
@@ -873,7 +881,8 @@ void OnSystemPlayerRemoved(PlayerNo sender, const void*, u32 size)
 // 0x001877FC (name is ours)
 void OnSystemEntryAck(PlayerNo, const void*, u32)
 {
-    NetGameMgr::s_pInstance->m_JoinMgr.m_IsEntryAcked = true;
+    NetGameMgr* mgr = NetGameMgr::s_pInstance;
+    mgr->m_JoinMgr.m_IsEntryAcked = true;
 }
 
 // 0x00186EA8 (name is ours)
@@ -1051,7 +1060,8 @@ void OnSystemSaveData(PlayerNo, const void* data, u32 size)
 // 0x00182518 (name is ours)
 void OnSystemEntryStart(PlayerNo, const void*, u32)
 {
-    NetGameMgr::s_pInstance->m_JoinMgr.m_IsEntryStarted = true;
+    NetGameMgr* mgr = NetGameMgr::s_pInstance;
+    mgr->m_JoinMgr.m_IsEntryStarted = true;
 }
 
 // 0x00187BE4 (name is ours)
@@ -1104,7 +1114,8 @@ void OnSystemStages(PlayerNo, const void* data, u32)
 // 0x00187E60 (name is ours)
 void OnSystemEntryReady(PlayerNo, const void*, u32)
 {
-    NetGameMgr::s_pInstance->m_JoinMgr.m_IsEntryReady = true;
+    NetGameMgr* mgr = NetGameMgr::s_pInstance;
+    mgr->m_JoinMgr.m_IsEntryReady = true;
 }
 
 // 0x0018818C (name is ours)
@@ -1161,7 +1172,8 @@ void OnSystemSaveReady(PlayerNo sender, const void*, u32)
 // 0x00186D7C (name is ours)
 void OnSystemSaveDone(PlayerNo, const void*, u32)
 {
-    NetGameMgr::s_pInstance->m_SaveDemoMgr.m_IsDone = true;
+    NetGameMgr* mgr = NetGameMgr::s_pInstance;
+    mgr->m_SaveDemoMgr.m_IsDone = true;
 }
 
 // 0x001850F8 (name is ours)

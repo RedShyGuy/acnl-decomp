@@ -1,4 +1,5 @@
 #include "Sv/dSvShared.h"
+#include "nn/nstd/nstd_String.h"
 
 #include <string.h>
 
@@ -25,7 +26,7 @@ bool SvStorageDataUnk14ED4::TakeOver(const SvStorageDataUnk14ED4& other)
     if (!Func7596D0(&other.mail, 0)) {
         return false;
     }
-    std::memcpy(this, &other, sizeof(SvStorageDataUnk14ED4));
+    nnnstdMemCpy(this, &other, sizeof(SvStorageDataUnk14ED4));
     return true;
 }
 

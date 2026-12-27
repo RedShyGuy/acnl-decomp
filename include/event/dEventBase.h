@@ -11,6 +11,8 @@ union Time
 {
     Time() {}
     Time(s32 hour, s32 minute) : value(hour << 8 | minute) {}
+    // a time from its value (TIME_NONE)
+    Time(u16 raw) : value(raw) {}
 
     s8 GetHour() const { return parts.hour; }
 
@@ -23,7 +25,8 @@ union Time
 };
 ASSERT_SIZE(Time, 2);
 
-const Time TIME_NONE = Time(0xFF, 0xFF);
+// no time (a value: the original compares with the constant and has no object of it)
+const u16 TIME_NONE = 0xFFFF;
 const u16 DAY_START = 6 << 8;
 // the times before 6:00 belong to the day before
 const u16 NEXT_DAY = 24 << 8;

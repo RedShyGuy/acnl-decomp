@@ -82,8 +82,8 @@ public:
     const FieldRect& GetUnitBounds() const { return m_UnitBounds; }
     s32 GetBlockWidth() const; // 0x00748F70
     s32 GetBlockHeight() const; // 0x00748FC4
-    s32 GetUnitWidth() const { return m_UnitBounds.GetWidth(); }     // 0x007539AC
-    s32 GetUnitHeight() const { return m_UnitBounds.GetHeight(); }   // 0x007539B4
+    s32 GetUnitWidth() const; // 0x007539AC
+    s32 GetUnitHeight() const; // 0x007539B4
 
     // the block (NULL outside of the field)
     BgInfo* GetBg(s32 blockX, s32 blockZ); // 0x00316F40

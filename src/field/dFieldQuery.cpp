@@ -337,7 +337,7 @@ SvPlayerHouse* GetHouseOfStage(stage::Name name)
 {
     const FieldName field = GetFieldName(name);
     if (IsPlayerHouseField(field)) {
-        return GetGardenData()->townData.playerHouses.Get(g_FieldHouses[field]);
+        return GetGardenData()->GetPlayerHouse(g_FieldHouses[field]);
     }
     if (stage::IsKind(stage::KIND_MODEL_HOUSE, name)) {
         ModelHouseData* house = static_cast<ModelHouseData*>(Func6CC658(stage::GetLastStructure()));
@@ -677,7 +677,7 @@ SvRoom* Func6FA758(u32 stage)
     if (IsPlayerHouseField(field)) {
         const u8 house = g_FieldHouses[field];
         const u8 room = g_FieldRooms[field];
-        return GetGardenData()->townData.playerHouses.Get(house)->GetRoom(room);
+        return GetGardenData()->GetPlayerHouse(house)->GetRoom(room);
     }
     if (stage::IsKind(stage::KIND_MUSEUM_SHOWROOM, static_cast<stage::Name>(stage))) {
         const u8 index = stage - stage::NAME_MUSEUM_SHOWROOM_1;
@@ -1257,7 +1257,7 @@ bool GetEastDoorUnitBounds(s32* minX, s32* minZ, s32* maxX, s32* maxZ, stage::Na
     const u32 room = Func6FBB80(stage);
     if (room == SV_ROOM_MAIN) {
         const u32 owner = GetHouseOwnerOf(stage);
-        SvPlayerHouse* house = GetGardenData()->townData.playerHouses.Get(owner);
+        SvPlayerHouse* house = GetGardenData()->GetPlayerHouse(owner);
         if (!Func305240(house->GetRoom(SV_ROOM_RIGHT))) {
             return false;
         }
@@ -1280,7 +1280,7 @@ bool GetWestDoorUnitBounds(s32* minX, s32* minZ, s32* maxX, s32* maxZ, stage::Na
     const u32 room = Func6FBB80(stage);
     if (room == SV_ROOM_MAIN) {
         const u32 owner = GetHouseOwnerOf(stage);
-        SvPlayerHouse* house = GetGardenData()->townData.playerHouses.Get(owner);
+        SvPlayerHouse* house = GetGardenData()->GetPlayerHouse(owner);
         if (!Func305240(house->GetRoom(SV_ROOM_LEFT))) {
             return false;
         }
@@ -1310,7 +1310,7 @@ bool GetNorthDoorUnitBounds(s32* minX, s32* minZ, s32* maxX, s32* maxZ, stage::N
         return false;
     }
     const u32 owner = GetHouseOwnerOf(stage);
-    SvPlayerHouse* house = GetGardenData()->townData.playerHouses.Get(owner);
+    SvPlayerHouse* house = GetGardenData()->GetPlayerHouse(owner);
     if (!Func305240(house->GetRoom(SV_ROOM_BACK))) {
         return false;
     }

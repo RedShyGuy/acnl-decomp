@@ -157,4 +157,16 @@ void DialogCompo::Compose(const Arg& arg)
     m_PageNum = analyze.m_PageNum;
     PutPage();
 }
+
+// 0x0075ABC4
+bool DialogCompo::IsLastPage() const
+{
+    return m_Page >= m_PageNum - 1;
+}
+
+// 0x0075ABE0
+bool DialogCompo::IsFirstPage() const
+{
+    return m_Page <= 0;
+}
 } // namespace script

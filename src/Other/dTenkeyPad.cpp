@@ -370,3 +370,9 @@ TenkeyPad::~TenkeyPad()
 {
     // (only the members are destroyed)
 }
+
+// 0x00771B84
+bool TenkeyPad::IsBusy() const
+{
+    return (GetState() == &TenkeyPad::State_Out) | (GetState() == &TenkeyPad::State_In);
+}

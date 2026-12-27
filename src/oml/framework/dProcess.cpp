@@ -135,5 +135,11 @@ void* oml::framework::Process::operator new(size_t size) throw()
     return p;
 }
 
+// 0x005220DC slot 0x18
+Result oml::framework::Process::Finalize()
+{
+    return RESULT_SUCCESS;
+}
+
 } // namespace framework
 } // namespace oml

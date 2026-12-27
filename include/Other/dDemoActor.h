@@ -62,8 +62,8 @@ public:
 
     u32 GetId() const { return m_Node.m_Id; } // 0x00770834
     // (inline copies for the game) the flags
-    bool IsFlag3() const { return (m_Flags & FLAG_UNKNOWN_3) >> 3; } // 0x007706A8
-    bool IsFlag2() const { return (m_Flags & FLAG_UNKNOWN_2) >> 2; } // 0x007706B8
+    bool IsFlag3() const; // 0x007706A8
+    bool IsFlag2() const; // 0x007706B8
     // 0, 1 or 2 by the state flags
     u32 GetState() const // 0x00770804
     {
@@ -73,35 +73,9 @@ public:
         return (m_Flags & FLAG_STATE_1) ? 1 : 2;
     }
     // actor is within m_ReachDistanceSq and m_ReachHeight of this one
-    bool IsInReach(DemoActor* actor) // 0x007706C8
-    {
-        if (m_ReachDistanceSq == 0.0f) {
-            return false;
-        }
-        const nn::math::VEC3_* other = actor->vf_0x58();
-        const nn::math::VEC3_* self = vf_0x58();
-        if (other == NULL || self == NULL) {
-            return false;
-        }
-        const f32 dx = other->x - self->x;
-        const f32 dy = other->y - self->y;
-        const f32 dz = other->z - self->z;
-        if (-m_ReachHeight > dy || dy > m_ReachHeight) {
-            return false;
-        }
-        return dx * dx + dz * dz < m_ReachDistanceSq;
-    }
+    bool IsInReach(DemoActor* actor); // 0x007706C8
     // actor is turned towards this one (its angle to this one minus its rotation within min..max)
-    bool IsTurnedTo(DemoActor* actor, s16 min, s16 max) // 0x0077077C
-    {
-        const nn::math::VEC3_* other = actor->vf_0x58();
-        const nn::math::VEC3_* self = vf_0x58();
-        if (other == NULL || self == NULL) {
-            return false;
-        }
-        const s16 angle = CalcAngleY(other, self).value - actor->m_Rotation.y.value;
-        return angle >= min && max >= angle;
-    }
+    bool IsTurnedTo(DemoActor* actor, s16 min, s16 max); // 0x0077077C
 
     void SetFlag2(); // 0x006E4FFC
     void SetIndex(u32 index); // 0x006E500C

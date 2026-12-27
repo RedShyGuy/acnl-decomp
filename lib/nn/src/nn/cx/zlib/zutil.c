@@ -15,6 +15,7 @@
 struct internal_state      {int dummy;}; /* for buggy compilers */
 #endif
 
+// 0x008C88D4 [symbol nncxZlib_z_errmsg]
 const char * const z_errmsg[10] = {
 "need dictionary",     /* Z_NEED_DICT       2  */
 "stream end",          /* Z_STREAM_END      1  */

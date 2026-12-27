@@ -218,41 +218,6 @@ void BsMenuBingoCard::Trans_Bingo()
     SoundMgr::PlaySound(SE_SYS_BINGO_CLEAR, 0.0f);
 }
 
-// 0x002873F0 (name from the table)
-void BsMenuBingoCard::State_PushHole()
-{
-    UpdateMasses();
-    if (!BsMenuMgr::s_IsBingoNumberPunched) {
-        return;
-    }
-    const s32 bingos = CountBingos();
-    if (bingos != 0) {
-        Change(&BsMenuBingoCard::State_Bingo);
-        GetCensus()->AddTotalBingoWins(bingos);
-        return;
-    }
-    if (static_cast<u32>(m_ReachNum) < REACH_SOUND_MAX && m_ReachNum != CountReaches()) {
-        SoundMgr::PlaySound(SE_SYS_BINGO_REACH, 0.0f);
-    }
-    Change(&BsMenuBingoCard::State_Idle);
-}
-
-// 0x00287494 (name from the table)
-void BsMenuBingoCard::State_In()
-{
-    if (m_BaseInAnim.IsDone() && m_ScreenInAnim.IsDone()) {
-        m_BaseLayout.UnbindAnimation(&m_BaseInAnim, m_BaseLayout.FindGroup("G_inout_00"), false);
-        m_ScreenLayout.UnbindAnimation(&m_ScreenInAnim, m_ScreenLayout.FindGroup("G_inout_00"), false);
-        Change(&BsMenuBingoCard::State_WaitDecideNumber);
-        return;
-    }
-    m_BaseInAnim.IncreaseFrame();
-    m_BaseLayout.ssys::ma::lyt::Layout::Animate();
-    m_ScreenInAnim.IncreaseFrame();
-    m_ScreenLayout.ssys::ma::lyt::Layout::Animate();
-    UpdateMassPositions();
-}
-
 // 0x00287570 (name from the table)
 void BsMenuBingoCard::Trans_PushHole()
 {
@@ -318,55 +283,12 @@ void BsMenuBingoCard::Trans_Out()
     SoundMgr::PlaySound(SE_SYS_BINGO_CARD_CLOSE, 0.0f);
 }
 
-// 0x002878E8 (name from the table)
-void BsMenuBingoCard::State_PushHoleCenter()
-{
-    UpdateMasses();
-    if (m_Masses[CENTER]->m_Number == 0) {
-        Change(&BsMenuBingoCard::State_WaitDecideNumber);
-    }
-}
-
 // 0x0028791C (name from the table)
 void BsMenuBingoCard::Trans_PushHoleCenter()
 {
     for (s32 i = 0; i < MASS_NUM; i++) {
         m_Masses[i]->m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
     }
-}
-
-// 0x00287948 (name from the table)
-void BsMenuBingoCard::State_WaitDecideNumber()
-{
-    if (!Func2FC0D0()->isBingoNumberDrawn) {
-        return;
-    }
-    u32 index = Func2FC0D0()->bingoDrawnIndex;
-    s_DrawnIndex = index;
-    if (index == CENTER) {
-        // the center first: all numbers are wrong
-        for (s32 i = 0; i < MASS_NUM - 1; i++) {
-            m_Normals[i].m_Node.m_IsOkAlt = true;
-            m_Normals[i].m_Node.m_SeOk = SE_SYS_BINGO_CARD_NUM_INVALID;
-            m_Normals[i].m_Node.m_OkSoundEnabled = true;
-        }
-        Change(&BsMenuBingoCard::State_PushHoleCenter);
-        return;
-    }
-    // only the field of the drawn number is right (m_Normals skips the center)
-    if (index > CENTER) {
-        index--;
-    }
-    for (u32 i = 0; i < MASS_NUM - 1; i++) {
-        m_Normals[i].m_Node.m_IsOkAlt = i != index;
-        if (i == index) {
-            m_Normals[i].m_Node.m_SeOk = SE_SYS_BINGO_CARD_NUM_OPEN;
-        } else {
-            m_Normals[i].m_Node.m_SeOk = SE_SYS_BINGO_CARD_NUM_INVALID;
-        }
-        m_Normals[i].m_Node.m_OkSoundEnabled = true;
-    }
-    Change(&BsMenuBingoCard::State_PushHole);
 }
 
 // 0x00287A2C (name from the table)
@@ -456,6 +378,84 @@ oml::framework::Result BsMenuBingoCard::Calc()
         Change(&BsMenuBingoCard::State_Out);
     }
     return oml::framework::RESULT_SUCCESS;
+}
+
+// 0x00287494 (name from the table)
+void BsMenuBingoCard::State_In()
+{
+    if (m_BaseInAnim.IsDone() && m_ScreenInAnim.IsDone()) {
+        m_BaseLayout.UnbindAnimation(&m_BaseInAnim, m_BaseLayout.FindGroup("G_inout_00"), false);
+        m_ScreenLayout.UnbindAnimation(&m_ScreenInAnim, m_ScreenLayout.FindGroup("G_inout_00"), false);
+        Change(&BsMenuBingoCard::State_WaitDecideNumber);
+        return;
+    }
+    m_BaseInAnim.IncreaseFrame();
+    m_BaseLayout.ssys::ma::lyt::Layout::Animate();
+    m_ScreenInAnim.IncreaseFrame();
+    m_ScreenLayout.ssys::ma::lyt::Layout::Animate();
+    UpdateMassPositions();
+}
+
+// 0x002878E8 (name from the table)
+void BsMenuBingoCard::State_PushHoleCenter()
+{
+    UpdateMasses();
+    if (m_Masses[CENTER]->m_Number == 0) {
+        Change(&BsMenuBingoCard::State_WaitDecideNumber);
+    }
+}
+
+// 0x00287948 (name from the table)
+void BsMenuBingoCard::State_WaitDecideNumber()
+{
+    if (!Func2FC0D0()->isBingoNumberDrawn) {
+        return;
+    }
+    u32 index = Func2FC0D0()->bingoDrawnIndex;
+    s_DrawnIndex = index;
+    if (index == CENTER) {
+        // the center first: all numbers are wrong
+        for (s32 i = 0; i < MASS_NUM - 1; i++) {
+            m_Normals[i].m_Node.m_IsOkAlt = true;
+            m_Normals[i].m_Node.m_SeOk = SE_SYS_BINGO_CARD_NUM_INVALID;
+            m_Normals[i].m_Node.m_OkSoundEnabled = true;
+        }
+        Change(&BsMenuBingoCard::State_PushHoleCenter);
+        return;
+    }
+    // only the field of the drawn number is right (m_Normals skips the center)
+    if (index > CENTER) {
+        index--;
+    }
+    for (u32 i = 0; i < MASS_NUM - 1; i++) {
+        m_Normals[i].m_Node.m_IsOkAlt = i != index;
+        if (i == index) {
+            m_Normals[i].m_Node.m_SeOk = SE_SYS_BINGO_CARD_NUM_OPEN;
+        } else {
+            m_Normals[i].m_Node.m_SeOk = SE_SYS_BINGO_CARD_NUM_INVALID;
+        }
+        m_Normals[i].m_Node.m_OkSoundEnabled = true;
+    }
+    Change(&BsMenuBingoCard::State_PushHole);
+}
+
+// 0x002873F0 (name from the table)
+void BsMenuBingoCard::State_PushHole()
+{
+    UpdateMasses();
+    if (!BsMenuMgr::s_IsBingoNumberPunched) {
+        return;
+    }
+    const s32 bingos = CountBingos();
+    if (bingos != 0) {
+        Change(&BsMenuBingoCard::State_Bingo);
+        GetCensus()->AddTotalBingoWins(bingos);
+        return;
+    }
+    if (static_cast<u32>(m_ReachNum) < REACH_SOUND_MAX && m_ReachNum != CountReaches()) {
+        SoundMgr::PlaySound(SE_SYS_BINGO_REACH, 0.0f);
+    }
+    Change(&BsMenuBingoCard::State_Idle);
 }
 
 // 0x00288050 (name after the RTTI)

@@ -52,14 +52,6 @@ inline bool RollTextLicence::UpdateAnimation(ssys::ma::lyt::Animation* anim)
     return false;
 }
 
-// 0x002A289C (name from the state table)
-void RollTextLicence::State_In()
-{
-    if (UpdateAnimation(&m_InAnim)) {
-        Change(&RollTextLicence::State_FadeOut);
-    }
-}
-
 // 0x002A2914 (name from the state table)
 void RollTextLicence::Trans_In()
 {
@@ -76,6 +68,14 @@ void RollTextLicence::State_Out()
     }
     if (UpdateAnimation(&m_OutAnim)) {
         Change(&RollTextLicence::State_Idle);
+    }
+}
+
+// 0x002A289C (name from the state table)
+void RollTextLicence::State_In()
+{
+    if (UpdateAnimation(&m_InAnim)) {
+        Change(&RollTextLicence::State_FadeOut);
     }
 }
 
@@ -98,14 +98,6 @@ void RollTextLicence::Trans_Idle()
     // empty (in the original too)
 }
 
-// 0x002A2B60 (name from the state table)
-void RollTextLicence::State_FadeIn()
-{
-    if (UpdateAnimation(&m_FadeInAnim)) {
-        Change(&RollTextLicence::State_Out);
-    }
-}
-
 // 0x002A2BD8 (name from the state table)
 void RollTextLicence::Trans_FadeIn()
 {
@@ -122,6 +114,14 @@ void RollTextLicence::State_FadeOut()
     }
     if (UpdateAnimation(&m_FadeOutAnim)) {
         Change(&RollTextLicence::State_FadeIn);
+    }
+}
+
+// 0x002A2B60 (name from the state table)
+void RollTextLicence::State_FadeIn()
+{
+    if (UpdateAnimation(&m_FadeInAnim)) {
+        Change(&RollTextLicence::State_Out);
     }
 }
 

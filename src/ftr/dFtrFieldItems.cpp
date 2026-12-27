@@ -42,8 +42,8 @@ void ftr::MoveFgItem(Field* src, Field* dst, stage::Name srcStage, stage::Name d
     src->PlaceItem(SvFgName::s_Empty, srcX, srcZ, 0);
     if (GetShapeOf(entry) == AcFtr::SHAPE_2X1) {
         // (item is read again after the unit was emptied, as in the original)
-        dst->PlaceItem(*item, dstX + dx, dstZ + dz, 0);
-        src->PlaceItem(SvFgName::s_Empty, srcX + dx, srcZ + dz, 0);
+        dst->PlaceItem(*item, dx + dstX, dz + dstZ, 0);
+        src->PlaceItem(SvFgName::s_Empty, dx + srcX, dz + srcZ, 0);
     }
     Func319770(dstX, dstZ, 0, Func583604(srcX, srcZ, 0, srcStage), dstStage);
 }

@@ -1,4 +1,5 @@
 #include <string.h>
+#include "nn/nstd/nstd_String.h"
 
 #include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gr/CTR/detail/gr_CommandHeader.h"
@@ -1198,7 +1199,7 @@ __asm u32* FastWordCopyAsm_78(u32* /*pDst*/, u32* /*pSrc*/)
 // 0x004B22E4 | nintendogs:bytes [tier A]
 void ClearVertexAttribute()
 {
-    std::memcpy(nn::gx::detail::s_pCommandBufferCurrent, s_ClearVertexAttributeCommand, sizeof(s_ClearVertexAttributeCommand));
+    nnnstdMemCpy(nn::gx::detail::s_pCommandBufferCurrent, s_ClearVertexAttributeCommand, sizeof(s_ClearVertexAttributeCommand));
     nn::gx::detail::s_pCommandBufferCurrent += sizeof(s_ClearVertexAttributeCommand) / sizeof(u32);
 }
 

@@ -83,6 +83,162 @@ bool LifeSupportWindow::IsInitiativeSelected()
     return false;
 }
 
+// 0x002CF014 slot 0x0C
+// 0x00776764 (thunk)
+void LifeSupportWindow::StartIn()
+{
+    Change(&LifeSupportWindow::State_In);
+}
+
+// 0x002CE7B4 Neutral
+void LifeSupportWindow::Trans_Neutral()
+{
+    m_List.m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_IsDecided = false;
+}
+
+// 0x0071FE5C (copy in the area of the inline functions; the original calls it)
+// 0x00776BC0 (thunk)
+bool LifeSupportWindow::IsInDone() const
+{
+    return !IsState(&LifeSupportWindow::State_In) && !IsState(&LifeSupportWindow::State_StampDemo);
+}
+
+// 0x002CE868 In
+void LifeSupportWindow::Trans_In()
+{
+    m_List.SetupItems();
+    m_List.m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    if (IsInitiativeSelected()) {
+        const s32 selected = g_LifeSupportSetting.selected;
+        nw::lyt::Pane* cursor = m_List.m_pCursor;
+        if (cursor->m_pParent != NULL) {
+            cursor->m_pParent->RemoveChild(cursor);
+        }
+        m_List.m_ButtonPanes[selected]->PrependChild(m_List.m_pCursor);
+        m_List.m_Layout.Animate();
+        m_List.m_Control.UnselectActive();
+        m_List.m_Control.ButtonActionControl::Reset();
+        if (static_cast<u32>(g_LifeSupportSetting.selected) < static_cast<u32>(m_List.GetButtonNum())) {
+            ShowChosen(m_List.m_Buttons[g_LifeSupportSetting.selected]);
+            m_List.m_Layout.Animate();
+        }
+    }
+    if (BsTimeBelWindow::IsMoneyShown()) {
+        g_SavedMoneyKind = BsTimeBelWindow::GetMoneyKind();
+        BsTimeBelWindow::ChangeMoney(BsTimeBelWindow::MONEY_KIND_MEOW_COUPONS);
+    } else {
+        BsTimeBelWindow::ShowMoney(BsTimeBelWindow::MONEY_KIND_MEOW_COUPONS);
+    }
+    if (g_Unknown954378 != 0) {
+        m_List.m_InOut.SetInEnd();
+        m_List.m_InOut.m_State = InOutAnimation::STATE_IN;
+        if (IsInitiativeSelected()) {
+            m_Explain.SetInitiative(g_LifeSupportSetting.selected);
+            m_Explain.SetInEnd();
+        }
+        return;
+    }
+    m_List.StartAnimation(InOutWindow::ANIM_IN);
+    if (IsInitiativeSelected()) {
+        m_Explain.SetInitiative(g_LifeSupportSetting.selected);
+        m_Explain.StartAnimation(InOutWindow::ANIM_IN);
+    }
+}
+
+// 0x002CEF1C ExplainOut
+void LifeSupportWindow::State_ExplainOut()
+{
+    if (m_Explain.UpdateAnimation()) {
+        Change(&LifeSupportWindow::State_Out);
+    }
+}
+
+// 0x002CED10 Out
+void LifeSupportWindow::State_Out()
+{
+    bool isDone;
+    if (g_Unknown954378 != 0) {
+        isDone = m_List.m_InOut.Update();
+    } else {
+        isDone = m_List.UpdateAnimation() & m_Explain.UpdateAnimation();
+    }
+    if (!isDone) {
+        return;
+    }
+    if (g_SavedMoneyKind != BsTimeBelWindow::MONEY_KIND_NONE) {
+        BsTimeBelWindow::ChangeMoney(g_SavedMoneyKind);
+        g_SavedMoneyKind = BsTimeBelWindow::MONEY_KIND_NONE;
+    } else {
+        BsTimeBelWindow::HideMoney();
+    }
+    Change(&LifeSupportWindow::State_Idle);
+}
+
+// 0x002CE7CC In
+void LifeSupportWindow::State_In()
+{
+    bool isDone;
+    if (g_Unknown954378 != 0) {
+        isDone = m_List.m_InOut.Update();
+        if (IsInitiativeSelected()) {
+            isDone &= m_Explain.m_InOut.Update();
+        }
+    } else {
+        isDone = m_List.UpdateAnimation();
+        if (IsInitiativeSelected()) {
+            isDone &= m_Explain.UpdateAnimation();
+        }
+    }
+    if (isDone) {
+        Change(&LifeSupportWindow::State_ExplainWait);
+    }
+}
+
+// 0x002CEDA4 ExplainIn
+void LifeSupportWindow::Trans_ExplainIn()
+{
+    m_Explain.StartAnimation(InOutWindow::ANIM_IN);
+}
+
+// 0x002CEDB4 Stamp Demo
+void LifeSupportWindow::Trans_StampDemo()
+{
+    ssys::ma::lyt::Animation* stamp = &m_List.m_StampAnim;
+    for (u32 i = 0; i < ContentList::ITEM_NUM; i++) {
+        if (m_List.m_IsNewStamp[i]) {
+            m_List.m_Layout.BindAnimation(stamp, m_List.m_StampGroups[i], false);
+            stamp->SetFrame(0.0f);
+            m_List.m_Layout.Animate();
+        }
+    }
+    if (IsInitiativeSelected()) {
+        LifeSupportExplainWindow* explain = &m_Explain;
+        if (explain->m_IsNewStamp) {
+            explain->m_Layout.BindAnimation(&explain->m_StampAnim, explain->m_pStampGroup, false);
+            explain->m_StampAnim.SetFrame(0.0f);
+            explain->m_Layout.Animate();
+        }
+    }
+    SoundMgr::PlaySound(SE_SYS_LIFE_SUP_ITEM_STAMP, 0.0f);
+    m_IsDecided = true;
+}
+
+// 0x002CEEA0 Out
+void LifeSupportWindow::Trans_Out()
+{
+    m_List.m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    if (g_Unknown954378 != 0) {
+        m_List.m_InOut.SetInEnd();
+        m_List.m_InOut.SetState(InOutAnimation::STATE_OUT);
+        return;
+    }
+    if (IsInitiativeSelected()) {
+        m_Explain.StartAnimation(InOutWindow::ANIM_OUT);
+    }
+    m_List.StartAnimation(InOutWindow::ANIM_OUT);
+}
+
 // 0x002CE554 Neutral
 void LifeSupportWindow::State_Neutral()
 {
@@ -136,73 +292,10 @@ void LifeSupportWindow::State_Neutral()
     }
 }
 
-// 0x002CE7B4 Neutral
-void LifeSupportWindow::Trans_Neutral()
+// 0x002CEF50 ExplainOut
+void LifeSupportWindow::Trans_ExplainOut()
 {
-    m_List.m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
-    m_IsDecided = false;
-}
-
-// 0x002CE7CC In
-void LifeSupportWindow::State_In()
-{
-    bool isDone;
-    if (g_Unknown954378 != 0) {
-        isDone = m_List.m_InOut.Update();
-        if (IsInitiativeSelected()) {
-            isDone &= m_Explain.m_InOut.Update();
-        }
-    } else {
-        isDone = m_List.UpdateAnimation();
-        if (IsInitiativeSelected()) {
-            isDone &= m_Explain.UpdateAnimation();
-        }
-    }
-    if (isDone) {
-        Change(&LifeSupportWindow::State_ExplainWait);
-    }
-}
-
-// 0x002CE868 In
-void LifeSupportWindow::Trans_In()
-{
-    m_List.SetupItems();
-    m_List.m_Control.m_Flags |= ButtonActionControl::DISABLED;
-    if (IsInitiativeSelected()) {
-        const s32 selected = g_LifeSupportSetting.selected;
-        nw::lyt::Pane* cursor = m_List.m_pCursor;
-        if (cursor->m_pParent != NULL) {
-            cursor->m_pParent->RemoveChild(cursor);
-        }
-        m_List.m_ButtonPanes[selected]->PrependChild(m_List.m_pCursor);
-        m_List.m_Layout.Animate();
-        m_List.m_Control.UnselectActive();
-        m_List.m_Control.ButtonActionControl::Reset();
-        if (static_cast<u32>(g_LifeSupportSetting.selected) < static_cast<u32>(m_List.GetButtonNum())) {
-            ShowChosen(m_List.m_Buttons[g_LifeSupportSetting.selected]);
-            m_List.m_Layout.Animate();
-        }
-    }
-    if (BsTimeBelWindow::IsMoneyShown()) {
-        g_SavedMoneyKind = BsTimeBelWindow::GetMoneyKind();
-        BsTimeBelWindow::ChangeMoney(BsTimeBelWindow::MONEY_KIND_MEOW_COUPONS);
-    } else {
-        BsTimeBelWindow::ShowMoney(BsTimeBelWindow::MONEY_KIND_MEOW_COUPONS);
-    }
-    if (g_Unknown954378 != 0) {
-        m_List.m_InOut.SetInEnd();
-        m_List.m_InOut.m_State = InOutAnimation::STATE_IN;
-        if (IsInitiativeSelected()) {
-            m_Explain.SetInitiative(g_LifeSupportSetting.selected);
-            m_Explain.SetInEnd();
-        }
-        return;
-    }
-    m_List.StartAnimation(InOutWindow::ANIM_IN);
-    if (IsInitiativeSelected()) {
-        m_Explain.SetInitiative(g_LifeSupportSetting.selected);
-        m_Explain.StartAnimation(InOutWindow::ANIM_IN);
-    }
+    m_Explain.StartAnimation(InOutWindow::ANIM_OUT);
 }
 
 // 0x002CEA44 ExplainIn
@@ -217,6 +310,20 @@ void LifeSupportWindow::State_ExplainIn()
         BsMenuPassport::s_pInstance->OpenIntroDialog(id == SvInitiative::FashionForward);
     }
     Change(&LifeSupportWindow::State_Neutral);
+}
+
+// 0x002CEFE8 ExplainWait
+void LifeSupportWindow::Trans_ExplainWait()
+{
+    m_IsDecided = true;
+}
+
+// 0x002CEFF4 slot 0x24
+// 0x00776744 (thunk)
+void LifeSupportWindow::Draw()
+{
+    m_List.InOutWindow::Draw();
+    m_Explain.InOutWindow::Draw();
 }
 
 // 0x002CEAC4 Stamp Demo
@@ -283,85 +390,6 @@ void LifeSupportWindow::State_StampDemo()
     Change(&LifeSupportWindow::State_Neutral);
 }
 
-// 0x002CED10 Out
-void LifeSupportWindow::State_Out()
-{
-    bool isDone;
-    if (g_Unknown954378 != 0) {
-        isDone = m_List.m_InOut.Update();
-    } else {
-        isDone = m_List.UpdateAnimation() & m_Explain.UpdateAnimation();
-    }
-    if (!isDone) {
-        return;
-    }
-    if (g_SavedMoneyKind != BsTimeBelWindow::MONEY_KIND_NONE) {
-        BsTimeBelWindow::ChangeMoney(g_SavedMoneyKind);
-        g_SavedMoneyKind = BsTimeBelWindow::MONEY_KIND_NONE;
-    } else {
-        BsTimeBelWindow::HideMoney();
-    }
-    Change(&LifeSupportWindow::State_Idle);
-}
-
-// 0x002CEDA4 ExplainIn
-void LifeSupportWindow::Trans_ExplainIn()
-{
-    m_Explain.StartAnimation(InOutWindow::ANIM_IN);
-}
-
-// 0x002CEDB4 Stamp Demo
-void LifeSupportWindow::Trans_StampDemo()
-{
-    ssys::ma::lyt::Animation* stamp = &m_List.m_StampAnim;
-    for (u32 i = 0; i < ContentList::ITEM_NUM; i++) {
-        if (m_List.m_IsNewStamp[i]) {
-            m_List.m_Layout.BindAnimation(stamp, m_List.m_StampGroups[i], false);
-            stamp->SetFrame(0.0f);
-            m_List.m_Layout.Animate();
-        }
-    }
-    if (IsInitiativeSelected()) {
-        LifeSupportExplainWindow* explain = &m_Explain;
-        if (explain->m_IsNewStamp) {
-            explain->m_Layout.BindAnimation(&explain->m_StampAnim, explain->m_pStampGroup, false);
-            explain->m_StampAnim.SetFrame(0.0f);
-            explain->m_Layout.Animate();
-        }
-    }
-    SoundMgr::PlaySound(SE_SYS_LIFE_SUP_ITEM_STAMP, 0.0f);
-    m_IsDecided = true;
-}
-
-// 0x002CEEA0 Out
-void LifeSupportWindow::Trans_Out()
-{
-    m_List.m_Control.m_Flags |= ButtonActionControl::DISABLED;
-    if (g_Unknown954378 != 0) {
-        m_List.m_InOut.SetInEnd();
-        m_List.m_InOut.SetState(InOutAnimation::STATE_OUT);
-        return;
-    }
-    if (IsInitiativeSelected()) {
-        m_Explain.StartAnimation(InOutWindow::ANIM_OUT);
-    }
-    m_List.StartAnimation(InOutWindow::ANIM_OUT);
-}
-
-// 0x002CEF1C ExplainOut
-void LifeSupportWindow::State_ExplainOut()
-{
-    if (m_Explain.UpdateAnimation()) {
-        Change(&LifeSupportWindow::State_Out);
-    }
-}
-
-// 0x002CEF50 ExplainOut
-void LifeSupportWindow::Trans_ExplainOut()
-{
-    m_Explain.StartAnimation(InOutWindow::ANIM_OUT);
-}
-
 // 0x002CEF60 ExplainWait
 void LifeSupportWindow::State_ExplainWait()
 {
@@ -376,32 +404,38 @@ void LifeSupportWindow::State_ExplainWait()
     }
 }
 
-// 0x002CEFE8 ExplainWait
-void LifeSupportWindow::Trans_ExplainWait()
-{
-    m_IsDecided = true;
-}
-
-// 0x002CEFF4 slot 0x24
-// 0x00776744 (thunk)
-void LifeSupportWindow::Draw()
-{
-    m_List.InOutWindow::Draw();
-    m_Explain.InOutWindow::Draw();
-}
-
-// 0x002CF014 slot 0x0C
-// 0x00776764 (thunk)
-void LifeSupportWindow::StartIn()
-{
-    Change(&LifeSupportWindow::State_In);
-}
-
 // 0x002CF02C slot 0x14
 // 0x00776780 (thunk)
 void LifeSupportWindow::StartOut()
 {
     Change(&LifeSupportWindow::State_Out);
+}
+
+// 0x002CF210 slot 0x28
+// 0x00776834 (thunk)
+bool LifeSupportWindow::Finalize()
+{
+    const bool isListDone = m_List.ContentList::Finalize();
+    const bool isExplainDone = m_Explain.LifeSupportExplainWindow::Finalize();
+    if (!(isExplainDone & isListDone)) {
+        return false;
+    }
+    m_Reader.Clear();
+    return true;
+}
+
+// 0x002CF300 (name after the RTTI)
+LifeSupportWindow::LifeSupportWindow() : m_IsRefreshRequested(false)
+{
+}
+
+// 0x002CF4AC slot 0x00
+// 0x00776924 (deleting thunk)
+// 0x002CF494 (deleting dtor)
+// 0x002CF4A4 (thunk)
+LifeSupportWindow::~LifeSupportWindow()
+{
+    // (only the members are destroyed)
 }
 
 // 0x002CF04C slot 0x1C
@@ -437,40 +471,6 @@ bool LifeSupportWindow::Setup()
     Start("LifeSupportWindow", s_StateInfos, 8);
     Change(&LifeSupportWindow::State_Idle);
     return true;
-}
-
-// 0x002CF210 slot 0x28
-// 0x00776834 (thunk)
-bool LifeSupportWindow::Finalize()
-{
-    const bool isListDone = m_List.ContentList::Finalize();
-    const bool isExplainDone = m_Explain.LifeSupportExplainWindow::Finalize();
-    if (!(isExplainDone & isListDone)) {
-        return false;
-    }
-    m_Reader.Clear();
-    return true;
-}
-
-// 0x002CF300 (name after the RTTI)
-LifeSupportWindow::LifeSupportWindow() : m_IsRefreshRequested(false)
-{
-}
-
-// 0x002CF4AC slot 0x00
-// 0x00776924 (deleting thunk)
-// 0x002CF494 (deleting dtor)
-// 0x002CF4A4 (thunk)
-LifeSupportWindow::~LifeSupportWindow()
-{
-    // (only the members are destroyed)
-}
-
-// 0x0071FE5C (copy in the area of the inline functions; the original calls it)
-// 0x00776BC0 (thunk)
-bool LifeSupportWindow::IsInDone() const
-{
-    return !IsState(&LifeSupportWindow::State_In) && !IsState(&LifeSupportWindow::State_StampDemo);
 }
 
 // 0x0071FEE0 (copy in the area of the inline functions; the original calls it)

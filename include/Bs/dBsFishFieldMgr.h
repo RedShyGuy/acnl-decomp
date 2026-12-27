@@ -63,11 +63,7 @@ public:
             Reset();
         }
         // no fish, owned by the stage
-        void Reset() // 0x001AF338
-        {
-            id = item::FISH_ID_INVALID;
-            owner = OWNER_STAGE;
-        }
+        void Reset(); // 0x001AF338
 
         u64 id : 7;       // item::FishID (FISH_ID_INVALID: none)
         u64 state : 4;    // AcFsFdShadow::StateId (GetInitialState when the fish is created)

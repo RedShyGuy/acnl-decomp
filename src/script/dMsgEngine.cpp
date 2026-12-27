@@ -214,4 +214,10 @@ bool PutTag(char16** dst, char16* const* last, const Tag* tag)
     *dst = end;
     return true;
 }
+
+// 0x0075B938
+void Tag::GetArg(u8* value) const
+{
+    *value = *reinterpret_cast<const u8*>(args);
+}
 } // namespace script

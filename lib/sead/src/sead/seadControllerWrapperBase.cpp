@@ -1,4 +1,5 @@
 #include "sead/RuntimeTypeInfo/seadDerive.h"
+#include "nn/nstd/nstd_String.h"
 #include "sead/seadControllerBase.h"
 #include "sead/seadControllerWrapperBase.h"
 
@@ -21,8 +22,8 @@ void sead::ControllerWrapperBase::setController(Controller* controller, bool cop
     controller->mWrappers.pushBack(this);
     mController = controller;
     if (copyRepeat) {
-        std::memcpy(mPadRepeatDelays, controller->mPadRepeatDelays, sizeof(mPadRepeatDelays));
-        std::memcpy(mPadRepeatPulses, controller->mPadRepeatPulses, sizeof(mPadRepeatPulses));
+        nnnstdMemCpy(mPadRepeatDelays, controller->mPadRepeatDelays, sizeof(mPadRepeatDelays));
+        nnnstdMemCpy(mPadRepeatPulses, controller->mPadRepeatPulses, sizeof(mPadRepeatPulses));
     }
 }
 

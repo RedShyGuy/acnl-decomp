@@ -64,42 +64,6 @@ void BsMenuMailSelect::State_None()
     // empty (in the original too)
 }
 
-// 0x002B183C 監視処理
-void BsMenuMailSelect::State_Main()
-{
-    DragIconControl* control = &m_Control;
-    if (control->UpdateNameWindow(&m_NameWindow, &m_NameIndex, &m_PendingNameIndex, &DragIconControl::GetNameIndex)) {
-        SvMail* mail = m_LetterWindow.GetMail(m_NameIndex);
-        if (mail != NULL) {
-            script::WordFix<40> name;
-            mail->GetSenderName(&name);
-            m_NameWindow.Open(&name, m_LetterWindow.GetIconParentPane(m_NameIndex), &VEC3_ZERO);
-        } else {
-            m_PendingNameIndex = -1;
-            m_NameIndex = -1;
-        }
-    }
-    ControlButtonBase* buttons = &m_Button.m_Control;
-    if (control->IsSelectOkDone()) {
-        m_LetterWindow.SetNodeActive(m_SelectedIndex, false);
-        control->DragIconControl::Reset();
-        m_LetterWindow.SelectNode(m_SelectedIndex, true);
-    } else if (control->IsSelectingOk()) {
-        // another letter is chosen
-        if (m_SelectedIndex != -1) {
-            m_LetterWindow.SelectNode(m_SelectedIndex, false);
-            m_LetterWindow.SetNodeActive(m_SelectedIndex, true);
-        }
-        m_SelectedIndex = control->GetSelectedIndex();
-        m_LetterWindow.ShowDropMarker(m_SelectedIndex);
-        buttons->SetButtonDisabled(Control2Button::BUTTON_RIGHT, false);
-    }
-    if (buttons->IsSelectOkDone()) {
-        m_IsDecided = true;
-        Change(&BsMenuMailSelect::State_ButtonOut);
-    }
-}
-
 // 0x002B1A44 何もしない
 void BsMenuMailSelect::Trans_None()
 {
@@ -136,6 +100,42 @@ void BsMenuMailSelect::State_ButtonOut()
 {
     if (!m_Button.m_Control.IsBusy()) {
         Change(&BsMenuMailSelect::State_Out);
+    }
+}
+
+// 0x002B183C 監視処理
+void BsMenuMailSelect::State_Main()
+{
+    DragIconControl* control = &m_Control;
+    if (control->UpdateNameWindow(&m_NameWindow, &m_NameIndex, &m_PendingNameIndex, &DragIconControl::GetNameIndex)) {
+        SvMail* mail = m_LetterWindow.GetMail(m_NameIndex);
+        if (mail != NULL) {
+            script::WordFix<40> name;
+            mail->GetSenderName(&name);
+            m_NameWindow.Open(&name, m_LetterWindow.GetIconParentPane(m_NameIndex), &VEC3_ZERO);
+        } else {
+            m_PendingNameIndex = -1;
+            m_NameIndex = -1;
+        }
+    }
+    ControlButtonBase* buttons = &m_Button.m_Control;
+    if (control->IsSelectOkDone()) {
+        m_LetterWindow.SetNodeActive(m_SelectedIndex, false);
+        control->DragIconControl::Reset();
+        m_LetterWindow.SelectNode(m_SelectedIndex, true);
+    } else if (control->IsSelectingOk()) {
+        // another letter is chosen
+        if (m_SelectedIndex != -1) {
+            m_LetterWindow.SelectNode(m_SelectedIndex, false);
+            m_LetterWindow.SetNodeActive(m_SelectedIndex, true);
+        }
+        m_SelectedIndex = control->GetSelectedIndex();
+        m_LetterWindow.ShowDropMarker(m_SelectedIndex);
+        buttons->SetButtonDisabled(Control2Button::BUTTON_RIGHT, false);
+    }
+    if (buttons->IsSelectOkDone()) {
+        m_IsDecided = true;
+        Change(&BsMenuMailSelect::State_ButtonOut);
     }
 }
 

@@ -32,34 +32,9 @@ public:
     void SetFrameR(f32 r) { SetFrame(m_FrameCount - r); }
     void SetLastFrame(); // 0x00569FF0
     // the frame the animation starts at: 0, or the end when it runs backwards (name is ours; the game calls the copy)
-    f32 GetStartFrame() const // 0x00750DB8
-    {
-        if ((m_Loop & LOOP_FLAG_REVERSE) == 0) {
-            return 0.0f;
-        }
-        f32 frame = m_FrameCount;
-        if ((m_Loop & LOOP_FLAG_ONCE) != 0) {
-            frame -= 1.0f;
-        }
-        return frame;
-    }
+    f32 GetStartFrame() const; // 0x00750DB8
     // whether the last step reached or passed the frame (across the wrap, too; name is ours, the game calls the copy)
-    bool IsFramePassed(f32 frame) const // 0x00750CF4
-    {
-        if (m_PrevFrame == m_Frame) {
-            return m_Frame == frame;
-        }
-        if (m_Loop & LOOP_FLAG_REVERSE) {
-            if (m_PrevFrame > m_Frame) {
-                return m_PrevFrame > frame && m_Frame <= frame;
-            }
-            return m_Frame <= frame || m_PrevFrame > frame;
-        }
-        if (m_PrevFrame < m_Frame) {
-            return m_PrevFrame < frame && m_Frame >= frame;
-        }
-        return m_Frame >= frame || m_PrevFrame < frame;
-    }
+    bool IsFramePassed(f32 frame) const; // 0x00750CF4
     nw::lyt::AnimTransform* GetAnimTransform() const { return m_pAnimTransform; }
     f32 GetFrame() const { return m_Frame; }
     f32 GetFrameCount() const { return m_FrameCount; }

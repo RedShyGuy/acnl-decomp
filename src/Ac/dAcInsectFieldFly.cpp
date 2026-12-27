@@ -140,13 +140,6 @@ AcInsectFieldFly::AcInsectFieldFly() : m_IsDirectionBlocked(false), m_IsGroundRe
 {
 }
 
-// 0x002A8A24 slot 0x00
-// 0x002A8A0C slot 0x04 (deleting dtor)
-AcInsectFieldFly::~AcInsectFieldFly()
-{
-    // (only the bases are destroyed)
-}
-
 // 0x002A8860 slot 0x64
 void AcInsectFieldFly::Move()
 {

@@ -47,24 +47,6 @@ void CensusWindow::Trans_Neutral()
     m_List.m_ScrollBar.SetFrozen(false);
 }
 
-// 0x001FF040 In
-void CensusWindow::State_In()
-{
-    m_List.SetScissor(m_BG.m_Layout.FindPane("N_frame_00"));
-    bool isBgDone;
-    bool isListDone;
-    if (g_Unknown954378 != 0) {
-        isBgDone = m_BG.m_InOut.Update();
-        isListDone = m_List.m_InOut.Update();
-    } else {
-        isBgDone = m_BG.UpdateAnimation();
-        isListDone = m_List.UpdateAnimation();
-    }
-    if (isListDone & isBgDone) {
-        Change(&CensusWindow::State_Neutral);
-    }
-}
-
 // 0x001FF0D4 In
 void CensusWindow::Trans_In()
 {
@@ -75,24 +57,6 @@ void CensusWindow::Trans_In()
     }
     m_BG.StartAnimation(InOutWindow::ANIM_IN);
     m_List.StartAnimation(InOutWindow::ANIM_IN);
-}
-
-// 0x001FF12C Out
-void CensusWindow::State_Out()
-{
-    m_List.SetScissor(m_BG.m_Layout.FindPane("N_frame_00"));
-    bool isBgDone;
-    bool isListDone;
-    if (g_Unknown954378 != 0) {
-        isBgDone = m_BG.m_InOut.Update();
-        isListDone = m_List.m_InOut.Update();
-    } else {
-        isBgDone = m_BG.UpdateAnimation();
-        isListDone = m_List.UpdateAnimation();
-    }
-    if (isListDone & isBgDone) {
-        Change(&CensusWindow::State_Idle);
-    }
 }
 
 // 0x001FF1C0 Out
@@ -119,6 +83,42 @@ void CensusWindow::StartIn()
 void CensusWindow::StartOut()
 {
     Change(&CensusWindow::State_Out);
+}
+
+// 0x001FF12C Out
+void CensusWindow::State_Out()
+{
+    m_List.SetScissor(m_BG.m_Layout.FindPane("N_frame_00"));
+    bool isBgDone;
+    bool isListDone;
+    if (g_Unknown954378 != 0) {
+        isBgDone = m_BG.m_InOut.Update();
+        isListDone = m_List.m_InOut.Update();
+    } else {
+        isBgDone = m_BG.UpdateAnimation();
+        isListDone = m_List.UpdateAnimation();
+    }
+    if (isListDone & isBgDone) {
+        Change(&CensusWindow::State_Idle);
+    }
+}
+
+// 0x001FF040 In
+void CensusWindow::State_In()
+{
+    m_List.SetScissor(m_BG.m_Layout.FindPane("N_frame_00"));
+    bool isBgDone;
+    bool isListDone;
+    if (g_Unknown954378 != 0) {
+        isBgDone = m_BG.m_InOut.Update();
+        isListDone = m_List.m_InOut.Update();
+    } else {
+        isBgDone = m_BG.UpdateAnimation();
+        isListDone = m_List.UpdateAnimation();
+    }
+    if (isListDone & isBgDone) {
+        Change(&CensusWindow::State_Neutral);
+    }
 }
 
 // 0x001FF250 slot 0x1C

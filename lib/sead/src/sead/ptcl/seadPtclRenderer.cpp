@@ -1,4 +1,5 @@
 #include "sead/ptcl/seadPtclRenderer.h"
+#include "nn/nstd/nstd_String.h"
 #include "nn/gr/CTR/CTR_Api.h"
 #include "nn/gr/CTR/gr_Combiner.h"
 #include "nn/gr/CTR/gr_RenderState.h"
@@ -142,7 +143,7 @@ u32 s_CombinerTbl[8][10] = {
 u32* sead::ptcl::PtclRenderer::beginRender(u32* cmd, const Matrix44<f32>& proj, const Matrix34<f32>& view,
                                            const Matrix34<f32>& billboard)
 {
-    memcpy(cmd, s_RenderBeginCmd, sizeof(s_RenderBeginCmd));
+    nnnstdMemCpy(cmd, s_RenderBeginCmd, sizeof(s_RenderBeginCmd));
     cmd += 82;
     cmd[0] = 0x80000000 | mProj.m_Start;
     cmd[1] = 0xF02C0;
@@ -276,14 +277,14 @@ u32* sead::ptcl::PtclRenderer::beginStripeCalc(u32* cmd)
 // 0x00556A78 (name is ours)
 u32* sead::ptcl::PtclRenderer::beginRenderBillboard(u32* cmd, const Matrix34<f32>& billboard)
 {
-    memcpy(cmd, s_RenderBeginCmd, sizeof(s_RenderBeginCmd));
+    nnnstdMemCpy(cmd, s_RenderBeginCmd, sizeof(s_RenderBeginCmd));
     return putBillboard_(cmd + 82, billboard);
 }
 
 // 0x00556B40 | mk7dlp:bytes [tier B]
 u32* sead::ptcl::PtclRenderer::endCalc(u32* cmd)
 {
-    memcpy(cmd, mEndCalcCmd, mNumEndCalcCmd * sizeof(u32));
+    nnnstdMemCpy(cmd, mEndCalcCmd, mNumEndCalcCmd * sizeof(u32));
     return cmd + mNumEndCalcCmd;
 }
 
@@ -294,7 +295,7 @@ u32* sead::ptcl::PtclRenderer::beginCalc(u32* cmd)
         return cmd;
     }
     mCalcState = CALC_STATE_CPU;
-    memcpy(cmd, mBeginCalcCmd, mNumBeginCalcCmd * sizeof(u32));
+    nnnstdMemCpy(cmd, mBeginCalcCmd, mNumBeginCalcCmd * sizeof(u32));
     EmitterCalc::s_CurrentState.combinerType = 28;
     EmitterCalc::s_CurrentState.blendType = 4;
     EmitterCalc::s_CurrentState.depthAlphaType = 0;

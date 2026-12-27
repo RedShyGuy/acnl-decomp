@@ -314,3 +314,9 @@ SantaBagWindow::~SantaBagWindow()
 {
     // (only the members are destroyed)
 }
+
+// 0x00719948
+s8 SantaBagWindow::IsSelecting() const
+{
+    return m_IsSelecting;
+}

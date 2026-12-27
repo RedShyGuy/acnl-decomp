@@ -57,10 +57,7 @@ public:
     void StartIn(); // 0x006CEDE8
     void StartOut(); // 0x006CEE3C
     // the window is coming in or going out (copy in the common area)
-    bool IsBusy() const // 0x0077004C
-    {
-        return (GetState() == &AtmWindow::State_Out) | (GetState() == &AtmWindow::State_In);
-    }
+    bool IsBusy() const; // 0x0077004C
 
 private:
     // the numbers of the three lines

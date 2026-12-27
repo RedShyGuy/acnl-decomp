@@ -50,7 +50,7 @@ public:
     // reference symbols)
     void* GetTextures(int index) const; // 0x004A6CEC (name is ours)
     // (inline; a copy for the game; name is ours) the model at index
-    void* GetModels(int index) const { return m_pData->models.GetData(index); } // 0x00317EB0
+    void* GetModels(int index) const; // 0x00317EB0
     // (inline; name is ours) the model of the name (NULL: none)
     void* GetModels(const char* name) const { return m_pData->models.GetData(name); }
     // (inline; name is ours) the texture animation of the name (NULL: none)

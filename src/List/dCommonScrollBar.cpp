@@ -918,3 +918,11 @@ s32 CommonScrollBar::GetHeldArrow() const
     }
     return -1;
 }
+
+// 0x0071B95C
+nn::math::VEC3 CommonScrollBar::GetGlobalPosition(const nw::lyt::Pane* pane) const
+{
+    nn::math::VEC3 pos(0.0f, 0.0f, 0.0f);
+    nn::math::ARMv6::VEC3TransformAsm(&pos, &pane->m_GlbMtx, &pos);
+    return pos;
+}

@@ -58,10 +58,7 @@ public:
     void Reset(); // 0x00139588
     // reads the next piece
     void Update(); // 0x0056B5C4
-    bool IsFinished() const // 0x0056B5A0
-    {
-        return m_State == STATE_DONE || m_State == STATE_ERROR || m_State == STATE_CANCELED;
-    }
+    bool IsFinished() const; // 0x0056B5A0
     bool IsSucceeded() const; // 0x0056B7E4
 
     static void SetDefaultChunkSize(u32 size); // 0x0056B570

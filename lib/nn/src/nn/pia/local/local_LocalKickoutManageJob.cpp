@@ -8,7 +8,8 @@ namespace local {
 void nn::pia::local::LocalKickoutManageJob::StartupImpl()
 {
     // a lost connection is not taken for a host that left
-    LocalNetwork::s_pInstance->m_Unknown0x99 = true;
+    LocalNetwork* localNetwork = LocalNetwork::s_pInstance;
+    localNetwork->m_Unknown0x99 = true;
 }
 
 // 0x0041C378

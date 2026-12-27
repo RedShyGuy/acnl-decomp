@@ -32,26 +32,16 @@ const PostDragWindow::Info PostDragWindow::s_StateInfos[6] = {
     {"監視", &PostDragWindow::Trans_Wait, &PostDragWindow::State_Wait},
 };
 
-// 0x00273E74 (name is ours)
-void PostDragWindow::StartButtonOut()
+// 0x0027481C (name is ours)
+void PostDragWindow::StartIn()
 {
-    Change(&PostDragWindow::State_ButtonOut);
+    Change(&PostDragWindow::State_In);
 }
 
-// 0x00273E8C 入場
-void PostDragWindow::State_In()
+// 0x00274928 (name is ours)
+void PostDragWindow::StartOut()
 {
-    if (m_InAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_InAnim);
-        m_IsBusy = false;
-        if (m_IsPlayerMailbox) {
-            Change(&PostDragWindow::State_Wait);
-        } else {
-            Change(&PostDragWindow::State_None);
-        }
-        return;
-    }
-    m_InAnim.IncreaseFrame();
+    Change(&PostDragWindow::State_Out);
 }
 
 // 0x00273F0C 入場
@@ -62,16 +52,10 @@ void PostDragWindow::Trans_In()
     m_IsBusy = true;
 }
 
-// 0x00273F44 退場
-void PostDragWindow::State_Out()
+// 0x00274A1C (name is ours)
+void PostDragWindow::StartButtonIn()
 {
-    if (m_OutAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_OutAnim);
-        m_IsBusy = false;
-        Change(&PostDragWindow::State_None);
-        return;
-    }
-    m_OutAnim.IncreaseFrame();
+    Change(&PostDragWindow::State_ButtonIn);
 }
 
 // 0x00273F9C 退場
@@ -106,13 +90,10 @@ void PostDragWindow::Trans_Wait()
     // empty (in the original too)
 }
 
-// 0x00273FEC ボタン入場
-void PostDragWindow::State_ButtonIn()
+// 0x00273E74 (name is ours)
+void PostDragWindow::StartButtonOut()
 {
-    if (!m_Button.IsBusy()) {
-        m_IsBusy = false;
-        Change(&PostDragWindow::State_Wait);
-    }
+    Change(&PostDragWindow::State_ButtonOut);
 }
 
 // 0x00274030 ボタン入場
@@ -128,13 +109,20 @@ nw::lyt::Pane* PostDragWindow::GetParentPane(u32 slot)
     return m_Nodes[slot - m_FirstSlot].GetParentPane();
 }
 
-// 0x00274080 ボタン退場
-void PostDragWindow::State_ButtonOut()
+// 0x00273E8C 入場
+void PostDragWindow::State_In()
 {
-    if (!m_Button.IsBusy()) {
+    if (m_InAnim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_InAnim);
         m_IsBusy = false;
-        Change(&PostDragWindow::State_None);
+        if (m_IsPlayerMailbox) {
+            Change(&PostDragWindow::State_Wait);
+        } else {
+            Change(&PostDragWindow::State_None);
+        }
+        return;
     }
+    m_InAnim.IncreaseFrame();
 }
 
 // 0x002740C4 ボタン退場
@@ -273,10 +261,16 @@ void BsMenuMailbox::Trans_In()
     m_Post.StartIn();
 }
 
-// 0x0027481C (name is ours)
-void PostDragWindow::StartIn()
+// 0x00273F44 退場
+void PostDragWindow::State_Out()
 {
-    Change(&PostDragWindow::State_In);
+    if (m_OutAnim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_OutAnim);
+        m_IsBusy = false;
+        Change(&PostDragWindow::State_None);
+        return;
+    }
+    m_OutAnim.IncreaseFrame();
 }
 
 // 0x00274834 (name is ours)
@@ -322,10 +316,13 @@ LetterDragIconNode* PostDragWindow::GetNode(u32 slot)
     return &m_Nodes[0];
 }
 
-// 0x00274928 (name is ours)
-void PostDragWindow::StartOut()
+// 0x00273FEC ボタン入場
+void PostDragWindow::State_ButtonIn()
 {
-    Change(&PostDragWindow::State_Out);
+    if (!m_Button.IsBusy()) {
+        m_IsBusy = false;
+        Change(&PostDragWindow::State_Wait);
+    }
 }
 
 // 0x00274940 (name is ours)
@@ -347,10 +344,13 @@ void PostDragWindow::SetMail(u32 slot, SvMail* mail)
     UpdateIcon(slot);
 }
 
-// 0x00274A1C (name is ours)
-void PostDragWindow::StartButtonIn()
+// 0x00274080 ボタン退場
+void PostDragWindow::State_ButtonOut()
 {
-    Change(&PostDragWindow::State_ButtonIn);
+    if (!m_Button.IsBusy()) {
+        m_IsBusy = false;
+        Change(&PostDragWindow::State_None);
+    }
 }
 
 // 0x00274A34 (name is ours)
@@ -384,4 +384,10 @@ PostDragWindow::~PostDragWindow()
 bool PostDragWindow::IsLetterSlot(u32 slot) const
 {
     return m_FirstSlot <= slot && slot < m_FirstSlot + LETTER_NUM;
+}
+
+// 0x00719914
+u32 PostDragWindow::GetLetterIndex(u32 slot) const
+{
+    return slot - m_FirstSlot;
 }

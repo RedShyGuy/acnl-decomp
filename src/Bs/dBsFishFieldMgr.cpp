@@ -1675,3 +1675,10 @@ BsFishFieldMgr::~BsFishFieldMgr()
 {
     // (only the members are destroyed)
 }
+
+// 0x001AF338
+void BsFishFieldMgr::NetFishState::Reset()
+{
+    id = item::FISH_ID_INVALID;
+    owner = OWNER_STAGE;
+}

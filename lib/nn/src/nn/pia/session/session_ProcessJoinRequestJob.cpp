@@ -33,6 +33,17 @@ const u32 RESPONSE_BUFFER_SIZE = 1450;
 const int RESPONSE_PART_STATION_NUM = 9;
 } // namespace
 
+// 0x0043F8DC
+nn::pia::common::ExecuteResult nn::pia::session::ProcessJoinRequestJob::JoinSucceeded()
+{
+    if (!m_IsCanceled) {
+        Mesh::s_pInstance->m_StationNum++;
+        Mesh::s_pInstance->m_pMeshProtocol->SendStationDataList(true);
+    }
+    SetStep(&ProcessJoinRequestJob::InitialStep, "ProcessJoinRequestJob::InitialStep");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+}
+
 // 0x0043F848 | fefates:bytes [tier B]
 nn::pia::common::ExecuteResult nn::pia::session::ProcessJoinRequestJob::InitialStep()
 {
@@ -49,39 +60,41 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessJoinRequestJob::InitialS
     return common::ExecuteResult(common::ExecuteResult::STATE_SUSPEND);
 }
 
-// 0x0043F8DC
-nn::pia::common::ExecuteResult nn::pia::session::ProcessJoinRequestJob::JoinSucceeded()
+// 0x004400B8
+nn::pia::common::ExecuteResult nn::pia::session::ProcessJoinRequestJob::CheckApprovalJoin()
 {
-    if (!m_IsCanceled) {
-        Mesh::s_pInstance->m_StationNum++;
-        Mesh::s_pInstance->m_pMeshProtocol->SendStationDataList(true);
-    }
-    SetStep(&ProcessJoinRequestJob::InitialStep, "ProcessJoinRequestJob::InitialStep");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-}
-
-// 0x0043F96C | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::session::ProcessJoinRequestJob::WaitResponseAck()
-{
-    bool isResending = false;
-    for (u32 i = 0; i < RESPONSE_PART_NUM; i++) {
-        isResending |= transport::ResendingMessageManager::s_pInstance->CheckNowResending(m_ResponseAckIds[i]);
-    }
-    if (!isResending) {
-        // all parts arrived
-        SetStep(&ProcessJoinRequestJob::JoinSucceeded, "ProcessJoinRequestJob::JoinSucceeded");
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    if (common::Scheduler::s_pInstance->m_DispatchTime >= m_Deadline || m_IsCanceled) {
-        for (u32 i = 0; i < RESPONSE_PART_NUM; i++) {
-            transport::ResendingMessageManager::s_pInstance->StopResending(m_ResponseAckIds[i]);
-            m_ResponseAckIds[i] = 0;
-        }
-        m_Deadline = common::Time();
+    // (a trace call of the address was removed by the linker here)
+    m_IsProcessing = true;
+    transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(m_JoiningStationAddress);
+    if (pStation == NULL || pStation->m_State != transport::Station::STATION_STATE_CONNECTED) {
         SetStep(&ProcessJoinRequestJob::InitialStep, "ProcessJoinRequestJob::InitialStep");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
-    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    u8 reason = Mesh::s_pInstance->CheckApprovalJoin(pStation);
+    if (reason != REJECT_REASON_NONE) {
+        m_RejectReason = reason;
+        SetStep(&ProcessJoinRequestJob::SendDenyingJoinResponse, "ProcessJoinRequestJob::SendDenyingJoinResponse");
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    // the application decides after the identification info
+    if (Mesh::s_pInstance->m_JoinApprovalCallback != NULL) {
+        transport::Station::IdentificationInfo identificationInfo;
+        if (transport::IdentificationInfoTable::s_pInstance->GetIdentificationInfo(pStation, &identificationInfo).IsFailure()) {
+            SetStep(&ProcessJoinRequestJob::InitialStep, "ProcessJoinRequestJob::InitialStep");
+            return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+        }
+        if (!Mesh::s_pInstance->m_JoinApprovalCallback(&identificationInfo) ||
+            (Session::s_pInstance != NULL && !Session::s_pInstance->IsJoinable(0))) {
+            m_RejectReason = REJECT_REASON_APPLICATION;
+            // the number of rejected joins (0 stays for none)
+            u8 rejectedNum = common::g_SessionStateMonitoringContent.m_Unknown0x3C8;
+            common::g_SessionStateMonitoringContent.m_Unknown0x3C8 = rejectedNum == 0xFF ? 1 : rejectedNum + 1;
+            SetStep(&ProcessJoinRequestJob::SendDenyingJoinResponse, "ProcessJoinRequestJob::SendDenyingJoinResponse");
+            return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+        }
+    }
+    SetStep(&ProcessJoinRequestJob::SendJoinResponse, "ProcessJoinRequestJob::SendJoinResponse");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
 // 0x0043FAC4
@@ -189,41 +202,28 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessJoinRequestJob::SendJoin
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
-// 0x004400B8
-nn::pia::common::ExecuteResult nn::pia::session::ProcessJoinRequestJob::CheckApprovalJoin()
+// 0x0043F96C | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::session::ProcessJoinRequestJob::WaitResponseAck()
 {
-    // (a trace call of the address was removed by the linker here)
-    m_IsProcessing = true;
-    transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(m_JoiningStationAddress);
-    if (pStation == NULL || pStation->m_State != transport::Station::STATION_STATE_CONNECTED) {
+    bool isResending = false;
+    for (u32 i = 0; i < RESPONSE_PART_NUM; i++) {
+        isResending |= transport::ResendingMessageManager::s_pInstance->CheckNowResending(m_ResponseAckIds[i]);
+    }
+    if (!isResending) {
+        // all parts arrived
+        SetStep(&ProcessJoinRequestJob::JoinSucceeded, "ProcessJoinRequestJob::JoinSucceeded");
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    if (common::Scheduler::s_pInstance->m_DispatchTime >= m_Deadline || m_IsCanceled) {
+        for (u32 i = 0; i < RESPONSE_PART_NUM; i++) {
+            transport::ResendingMessageManager::s_pInstance->StopResending(m_ResponseAckIds[i]);
+            m_ResponseAckIds[i] = 0;
+        }
+        m_Deadline = common::Time();
         SetStep(&ProcessJoinRequestJob::InitialStep, "ProcessJoinRequestJob::InitialStep");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
-    u8 reason = Mesh::s_pInstance->CheckApprovalJoin(pStation);
-    if (reason != REJECT_REASON_NONE) {
-        m_RejectReason = reason;
-        SetStep(&ProcessJoinRequestJob::SendDenyingJoinResponse, "ProcessJoinRequestJob::SendDenyingJoinResponse");
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    // the application decides after the identification info
-    if (Mesh::s_pInstance->m_JoinApprovalCallback != NULL) {
-        transport::Station::IdentificationInfo identificationInfo;
-        if (transport::IdentificationInfoTable::s_pInstance->GetIdentificationInfo(pStation, &identificationInfo).IsFailure()) {
-            SetStep(&ProcessJoinRequestJob::InitialStep, "ProcessJoinRequestJob::InitialStep");
-            return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-        }
-        if (!Mesh::s_pInstance->m_JoinApprovalCallback(&identificationInfo) ||
-            (Session::s_pInstance != NULL && !Session::s_pInstance->IsJoinable(0))) {
-            m_RejectReason = REJECT_REASON_APPLICATION;
-            // the number of rejected joins (0 stays for none)
-            u8 rejectedNum = common::g_SessionStateMonitoringContent.m_Unknown0x3C8;
-            common::g_SessionStateMonitoringContent.m_Unknown0x3C8 = rejectedNum == 0xFF ? 1 : rejectedNum + 1;
-            SetStep(&ProcessJoinRequestJob::SendDenyingJoinResponse, "ProcessJoinRequestJob::SendDenyingJoinResponse");
-            return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-        }
-    }
-    SetStep(&ProcessJoinRequestJob::SendJoinResponse, "ProcessJoinRequestJob::SendJoinResponse");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
 // 0x00440320 | fefates:bytes [tier B]

@@ -304,7 +304,7 @@ oml::framework::Result BsHandItem::Initialize()
 // 0x001900D8 slot 0x24
 oml::framework::Result BsHandItem::Calc()
 {
-    for (Item* item = m_Items; item != m_Items + ITEM_NUM; item++) {
+    for (Item* item = m_Items.mBuffer; item != m_Items.mBuffer + ITEM_NUM; item++) {
         if (item->m_State != Item::STATE_NONE) {
             (item->*Item::s_StateFuncs[item->m_State].update)();
         }

@@ -92,7 +92,7 @@ public:
 
     // the animation starts again
     void start(); // 0x00555CDC | mk7dlp
-    bool isValidModel() const { return mData->field_0x88 != NULL || mData->mModel != NULL; } // 0x0074ECC8 | mk7dlp
+    bool isValidModel() const; // 0x0074ECC8 | mk7dlp
     // the settings of no model
     void reset_(); // 0x00555B7C
     // the file names of the paths

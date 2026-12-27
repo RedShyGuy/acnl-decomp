@@ -118,22 +118,13 @@ public:
 
     // (inline, copies in the shared areas) the icon of the pocket slot
     // 0x00719858 (copy)
-    ItemDragIconNode* GetIconNode(u32 slot) // 0x00270080
-    {
-        if (m_IsMulti) {
-            return &m_MultiIcons[slot];
-        }
-        return &m_Icons[slot];
-    }
+    ItemDragIconNode* GetIconNode(u32 slot); // 0x00270080
     // the item of the pocket slot (the original calls it)
     const SvFgName* GetItem(u32 slot); // 0x007250B8
     // (a nop at the end falls into SvPlayerInventory::GetAppearance)
     SvPlayerInventory::ItemAppearance GetAppearance(u32 slot); // 0x00725210
     // the first empty pocket slot (-1: none; a nop at the end falls into SvPlayerInventory::FindEmptySlot)
-    s32 FindEmptySlot() // 0x00724E50
-    {
-        return SvGetCurrentPlayer()->inventory.FindEmptySlot();
-    }
+    s32 FindEmptySlot(); // 0x00724E50
     // whether slot is a pocket slot (the parts of the window have the indices 16..18); whether the window waits;
     // whether it comes in or goes out (functions of dItemDragWindow.cpp: every menu calls them, and they read its
     // constants)

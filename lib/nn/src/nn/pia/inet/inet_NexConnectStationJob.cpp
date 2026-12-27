@@ -116,17 +116,6 @@ nn::Result nn::pia::inet::NexConnectStationJob::StartupImpl(nn::pia::common::Cal
     return nn::Result();
 }
 
-// 0x004004FC | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::inet::NexConnectStationJob::tryCurrentAddress()
-{
-    m_pStation->m_StationAddress = m_CurrentLocation.m_StationAddress;
-    m_pStation->m_StationAddress.Trace(0x10000);
-    NexFacade::s_pInstance->m_pNatTraverser->ReportNatTraversalResult(m_CurrentLocation, nn::Result(), !m_IsInverseConnection);
-    NexFacade::s_pInstance->m_pNatTraverser->m_pProtocol->ResetProbeStatus(m_CurrentLocation, m_IsInverseConnection);
-    SetStep(&ConnectStationJob::SendConnectionRequest, "ConnectStationJob::SendConnectionRequest");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-}
-
 // 0x004005CC | fefates:bytes [tier B]
 nn::pia::common::ExecuteResult nn::pia::inet::NexConnectStationJob::testCurrentAddress()
 {
@@ -194,30 +183,6 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexConnectStationJob::prepareNatTr
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
-// 0x00400A24 | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::inet::NexConnectStationJob::resolveCurrentAddress()
-{
-    if (NexFacade::s_pInstance->m_pNatTraverser->CheckLatestStationLocation(m_CurrentLocation) && m_pStation->m_StationIndex == STATION_INDEX_254) {
-        transport::StationConnectionInfoTable::s_pInstance->m_HostAddress = m_CurrentLocation.m_StationAddress;
-        transport::StationConnectionInfoTable::s_pInstance->m_HostAddress.Trace(0x8000);
-    }
-    SetStep(&NexConnectStationJob::tryCurrentAddress, "NexConnectStationJob::tryCurrentAddress");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-}
-
-// (inline; name is ours)
-inline void nn::pia::inet::NexConnectStationJob::SetNatTraversalTime()
-{
-    if (!m_CurrentLocation.m_ProbeRequestInitiation) {
-        NatTraversalTime* pTime = NexFacade::s_pInstance->m_pNatTraverser->m_pProtocol->m_TraversalTimeList.Find(m_CurrentLocation);
-        if (pTime != NULL) {
-            common::Time now;
-            now.SetNow();
-            pTime->m_Unknown0x38 = (now - pTime->m_Unknown0x30).GetTick() / common::TimeSpan::GetTicksPerMSec().GetTick();
-        }
-    }
-}
-
 // 0x00400AE8
 nn::pia::common::ExecuteResult nn::pia::inet::NexConnectStationJob::waitForNatTraversalStarted()
 {
@@ -270,6 +235,41 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexConnectStationJob::waitForNatTr
     NexFacade::s_pInstance->m_pNatTraverser->ReportNatTraversalResult(m_CurrentLocation, common::RESULT_STATION_CONNECTION_FAILED_F2, false);
     NexFacade::s_pInstance->m_pNatTraverser->ClearNatTraversal(m_CurrentLocation, true);
     SetStep(&ConnectStationJob::ConnectionFailed, "ConnectStationJob::ConnectionFailed");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+}
+
+// 0x00400A24 | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::inet::NexConnectStationJob::resolveCurrentAddress()
+{
+    if (NexFacade::s_pInstance->m_pNatTraverser->CheckLatestStationLocation(m_CurrentLocation) && m_pStation->m_StationIndex == STATION_INDEX_254) {
+        transport::StationConnectionInfoTable::s_pInstance->m_HostAddress = m_CurrentLocation.m_StationAddress;
+        transport::StationConnectionInfoTable::s_pInstance->m_HostAddress.Trace(0x8000);
+    }
+    SetStep(&NexConnectStationJob::tryCurrentAddress, "NexConnectStationJob::tryCurrentAddress");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+}
+
+// (inline; name is ours)
+inline void nn::pia::inet::NexConnectStationJob::SetNatTraversalTime()
+{
+    if (!m_CurrentLocation.m_ProbeRequestInitiation) {
+        NatTraversalTime* pTime = NexFacade::s_pInstance->m_pNatTraverser->m_pProtocol->m_TraversalTimeList.Find(m_CurrentLocation);
+        if (pTime != NULL) {
+            common::Time now;
+            now.SetNow();
+            pTime->m_Unknown0x38 = (now - pTime->m_Unknown0x30).GetTick() / common::TimeSpan::GetTicksPerMSec().GetTick();
+        }
+    }
+}
+
+// 0x004004FC | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::inet::NexConnectStationJob::tryCurrentAddress()
+{
+    m_pStation->m_StationAddress = m_CurrentLocation.m_StationAddress;
+    m_pStation->m_StationAddress.Trace(0x10000);
+    NexFacade::s_pInstance->m_pNatTraverser->ReportNatTraversalResult(m_CurrentLocation, nn::Result(), !m_IsInverseConnection);
+    NexFacade::s_pInstance->m_pNatTraverser->m_pProtocol->ResetProbeStatus(m_CurrentLocation, m_IsInverseConnection);
+    SetStep(&ConnectStationJob::SendConnectionRequest, "ConnectStationJob::SendConnectionRequest");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 

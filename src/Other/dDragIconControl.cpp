@@ -48,6 +48,127 @@ f32 g_DragIconCursorDistance = 0.0f;
 // 0x00954414
 f32 g_DragIconReturnSpeed = 40.0f;
 
+// 0x0029ABB4
+void DragIconControl::InitializeDrag()
+{
+    m_Flags = 0x20C;
+    m_Flags2 = ENABLE_TOUCH | ENABLE_CURSOR | ENABLE_NODE_SHORTCUT;
+    m_CursorTimer = 7;
+    BsMenuMgr::Get()->m_HandMode = 1;
+    GetHandCursor()->Disable();
+    BsMenuMgr::s_pInstance->m_HandGrabTimer = m_CursorTimer;
+    BsMenuMgr* mgr = BsMenuMgr::Get();
+    mgr->m_pBsHandCursor->Disable();
+    mgr->m_HandMode = 0;
+}
+
+// 0x0029AC1C slot 0x24
+void DragIconControl::CheckRelease()
+{
+    if (!m_IsDragging) {
+        ButtonActionControl::CheckRelease();
+    }
+}
+
+// 0x0029B5C0 slot 0x34
+void DragIconControl::OnBegin()
+{
+    if (m_pCurrent != NULL) {
+        GetCurrentIcon()->ResetDragAnimation();
+    }
+    if (m_pDropTarget != NULL) {
+        m_pDropTarget->ResetDragAnimation();
+    }
+    m_pDropTarget = NULL;
+}
+
+// 0x0029B5EC slot 0x18
+bool DragIconControl::CheckInputForNode()
+{
+    if (m_IsDragging) {
+        return false;
+    }
+    return ButtonActionControl::CheckInputForNode();
+}
+
+// 0x0029B604
+void DragIconControl::UpdateItemWindow(script::ChoiceStandardItem* choice)
+{
+    bool isNameVisible;
+    if (!BsMenuMgr::Get()->m_HandMode) {
+        isNameVisible = true;
+    } else {
+        isNameVisible = (IsSelectOkDone() || IsSelectOkOngoing()) && m_pDropTarget != NULL;
+    }
+    choice->m_Window.SetNameVisible(isNameVisible);
+    choice->m_Window.m_pAttachPane = m_pCurrent != NULL ? GetCurrentIcon()->GetParentPane() : NULL;
+    nn::math::VEC3 position;
+    if (m_pCurrent != NULL) {
+        const nw::lyt::Pane* pane = GetCurrentIcon()->GetIconPane();
+        position.x = pane->m_GlbMtx.m[0][3];
+        position.y = pane->m_GlbMtx.m[1][3];
+        position.z = pane->m_GlbMtx.m[2][3];
+    }
+    choice->m_Window.m_AttachPosition = position;
+}
+
+// 0x0029B760 slot 0x38
+void DragIconControl::FUN_002f7300()
+{
+    if (m_pCurrent != NULL) {
+        GetCurrentIcon()->FollowParentPane();
+    } else if (m_pDropTarget == NULL) {
+        if (GetHandCursor()->IsIdle()) {
+            m_IsDragging = false;
+            m_pFunc = &ButtonActionControl::State_Normal;
+        }
+        return;
+    }
+    nn::math::VEC3& offset = GetCurrentIcon()->m_Offset;
+    const f32 length = std::sqrt(offset.x * offset.x + offset.y * offset.y + offset.z * offset.z);
+    if (length == 0.0f) {
+        // it arrived
+        if (m_pDropTarget != NULL) {
+            m_pDropTarget->SetAttached(true);
+            m_pDropTarget->OnDropTargetLeave();
+            m_pDropTarget = NULL;
+        }
+        if (m_pCurrent != NULL) {
+            GetCurrentIcon()->SetAttached(true);
+            m_pCurrent = NULL;
+        }
+        if (GetHandCursor()->IsIdle()) {
+            m_pFunc = &ButtonActionControl::State_Normal;
+        }
+        m_IsDragging = false;
+        return;
+    }
+    if (g_DragIconReturnSpeed > length) {
+        offset.x = 0.0f;
+        offset.y = 0.0f;
+        offset.z = 0.0f;
+        return;
+    }
+    const f32 scale = (length - g_DragIconReturnSpeed) / length;
+    offset.x *= scale;
+    offset.y *= scale;
+    offset.z *= scale;
+}
+
+// 0x0029B6E8 slot 0x2C
+void DragIconControl::SelectCurrent()
+{
+    if (m_pCanDrop == NULL || m_pDropTarget == NULL ||
+        m_pCanDrop(GetCurrentIcon()->m_Index, m_pDropTarget->m_Index)) {
+        ButtonActionControl::SelectCurrent();
+        return;
+    }
+    // not allowed: the icon flies back
+    GetCurrentIcon()->Select(false, false);
+    m_Flags |= OK_DONE;
+    m_pFunc = &ButtonActionControl::State_Selecting;
+}
+
 // 0x0029A330 slot 0x10
 void DragIconControl::Process()
 {
@@ -240,28 +361,6 @@ HOLD:
         GetCurrentIcon()->TouchSelect(isTouch, true);
     }
     m_pTouchedIcon = isTouch ? GetCurrentIcon() : NULL;
-}
-
-// 0x0029ABB4
-void DragIconControl::InitializeDrag()
-{
-    m_Flags = 0x20C;
-    m_Flags2 = ENABLE_TOUCH | ENABLE_CURSOR | ENABLE_NODE_SHORTCUT;
-    m_CursorTimer = 7;
-    BsMenuMgr::Get()->m_HandMode = 1;
-    GetHandCursor()->Disable();
-    BsMenuMgr::s_pInstance->m_HandGrabTimer = m_CursorTimer;
-    BsMenuMgr* mgr = BsMenuMgr::Get();
-    mgr->m_pBsHandCursor->Disable();
-    mgr->m_HandMode = 0;
-}
-
-// 0x0029AC1C slot 0x24
-void DragIconControl::CheckRelease()
-{
-    if (!m_IsDragging) {
-        ButtonActionControl::CheckRelease();
-    }
 }
 
 // 0x0029AC30 slot 0x20
@@ -462,105 +561,6 @@ void DragIconControl::EndDrag(bool keep, SeID se)
     }
     Reset();
     UnselectActive();
-}
-
-// 0x0029B5C0 slot 0x34
-void DragIconControl::OnBegin()
-{
-    if (m_pCurrent != NULL) {
-        GetCurrentIcon()->ResetDragAnimation();
-    }
-    if (m_pDropTarget != NULL) {
-        m_pDropTarget->ResetDragAnimation();
-    }
-    m_pDropTarget = NULL;
-}
-
-// 0x0029B5EC slot 0x18
-bool DragIconControl::CheckInputForNode()
-{
-    if (m_IsDragging) {
-        return false;
-    }
-    return ButtonActionControl::CheckInputForNode();
-}
-
-// 0x0029B604
-void DragIconControl::UpdateItemWindow(script::ChoiceStandardItem* choice)
-{
-    bool isNameVisible;
-    if (!BsMenuMgr::Get()->m_HandMode) {
-        isNameVisible = true;
-    } else {
-        isNameVisible = (IsSelectOkDone() || IsSelectOkOngoing()) && m_pDropTarget != NULL;
-    }
-    choice->m_Window.SetNameVisible(isNameVisible);
-    choice->m_Window.m_pAttachPane = m_pCurrent != NULL ? GetCurrentIcon()->GetParentPane() : NULL;
-    nn::math::VEC3 position;
-    if (m_pCurrent != NULL) {
-        const nw::lyt::Pane* pane = GetCurrentIcon()->GetIconPane();
-        position.x = pane->m_GlbMtx.m[0][3];
-        position.y = pane->m_GlbMtx.m[1][3];
-        position.z = pane->m_GlbMtx.m[2][3];
-    }
-    choice->m_Window.m_AttachPosition = position;
-}
-
-// 0x0029B6E8 slot 0x2C
-void DragIconControl::SelectCurrent()
-{
-    if (m_pCanDrop == NULL || m_pDropTarget == NULL ||
-        m_pCanDrop(GetCurrentIcon()->m_Index, m_pDropTarget->m_Index)) {
-        ButtonActionControl::SelectCurrent();
-        return;
-    }
-    // not allowed: the icon flies back
-    GetCurrentIcon()->Select(false, false);
-    m_Flags |= OK_DONE;
-    m_pFunc = &ButtonActionControl::State_Selecting;
-}
-
-// 0x0029B760 slot 0x38
-void DragIconControl::FUN_002f7300()
-{
-    if (m_pCurrent != NULL) {
-        GetCurrentIcon()->FollowParentPane();
-    } else if (m_pDropTarget == NULL) {
-        if (GetHandCursor()->IsIdle()) {
-            m_IsDragging = false;
-            m_pFunc = &ButtonActionControl::State_Normal;
-        }
-        return;
-    }
-    nn::math::VEC3& offset = GetCurrentIcon()->m_Offset;
-    const f32 length = std::sqrt(offset.x * offset.x + offset.y * offset.y + offset.z * offset.z);
-    if (length == 0.0f) {
-        // it arrived
-        if (m_pDropTarget != NULL) {
-            m_pDropTarget->SetAttached(true);
-            m_pDropTarget->OnDropTargetLeave();
-            m_pDropTarget = NULL;
-        }
-        if (m_pCurrent != NULL) {
-            GetCurrentIcon()->SetAttached(true);
-            m_pCurrent = NULL;
-        }
-        if (GetHandCursor()->IsIdle()) {
-            m_pFunc = &ButtonActionControl::State_Normal;
-        }
-        m_IsDragging = false;
-        return;
-    }
-    if (g_DragIconReturnSpeed > length) {
-        offset.x = 0.0f;
-        offset.y = 0.0f;
-        offset.z = 0.0f;
-        return;
-    }
-    const f32 scale = (length - g_DragIconReturnSpeed) / length;
-    offset.x *= scale;
-    offset.y *= scale;
-    offset.z *= scale;
 }
 
 // 0x0029B984

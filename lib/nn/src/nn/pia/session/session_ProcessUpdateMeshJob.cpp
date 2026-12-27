@@ -301,25 +301,96 @@ bool nn::pia::session::ProcessUpdateMeshJob::UpdateStations()
     return true;
 }
 
-// 0x0043B7BC
-nn::pia::common::ExecuteResult nn::pia::session::ProcessUpdateMeshJob::UpdateFailed()
+// 0x0043D490 | fefates:bytes-fuzzy [tier B]
+u32 nn::pia::session::ProcessUpdateMeshJob::UpdateStationDataList(const unsigned char* pData, unsigned int)
 {
-    Mesh* pMesh = Mesh::s_pInstance;
-    if (m_IsJoining) {
-        // the join fails: leave the mesh
-        if (m_CallContext.GetState() != common::CallContext::STATE_CALL_IN_PROGRESS && pMesh->m_pLeaveMeshJob->Startup(&m_CallContext)) {
-            Mesh::s_pInstance->m_pLeaveMeshJob->Ready(false);
-            SetStep(&ProcessUpdateMeshJob::WaitLeaveMesh, "ProcessUpdateMeshJob::WaitLeaveMesh");
-            return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-        }
-        Mesh::s_pInstance->m_DisconnectReason = Mesh::DISCONNECT_REASON_LEAVE;
-        Mesh::s_pInstance->EndMonitoring(Mesh::DISCONNECT_REASON_LEAVE);
-    } else {
-        pMesh->m_DisconnectReason = Mesh::DISCONNECT_REASON_6;
-        pMesh->EndMonitoring(Mesh::DISCONNECT_REASON_6);
+    u32 infoSize = m_pStationConnectionInfos->GetSerializedSize();
+    u32 entrySize = infoSize + (3 - (infoSize & 3)) + 1;
+    u8 hostEntry = pData[2];
+    u8 stationNum = pData[1];
+    u32 version = common::deserializeU32(pData + 4);
+    if (m_StationNumMax < stationNum || version <= m_Version) {
+        return UPDATE_STATE_INVALID;
     }
-    SetStep(&ProcessUpdateMeshJob::CleanupByProcessFailure, "ProcessUpdateMeshJob::CleanupByProcessFailure");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    const u8* pEntries = pData + STATION_DATA_LIST_HEADER_SIZE;
+    u8 partNum = pData[8];
+    if (partNum == 1) {
+        if (m_IsPartReceived[0] || m_IsPartReceived[1]) {
+            if (m_PartVersion > version) {
+                return UPDATE_STATE_OLD;
+            }
+            ClearPartData();
+        }
+        for (int i = 0; i < stationNum; i++) {
+            const u8* pEntry = pEntries + entrySize * i;
+            StationIndex stationIndex = static_cast<StationIndex>(pEntry[infoSize]);
+            m_pNewStationConnectionInfos[i].Deserialize(pEntry);
+            m_pNewStationIndices[i] = stationIndex;
+        }
+    } else if (partNum == 2) {
+        u8 partIndex = pData[9];
+        if (m_IsPartReceived[0] || m_IsPartReceived[1]) {
+            if (m_PartStationNum != stationNum || m_PartHostEntry != hostEntry || m_PartVersion != version || m_PartNum != partNum) {
+                if (m_PartVersion >= version) {
+                    return UPDATE_STATE_OLD;
+                }
+                m_PartVersion = version;
+                m_IsPartReceived[0] = false;
+                m_IsPartReceived[1] = false;
+                m_PartStationNum = stationNum;
+                m_PartHostEntry = hostEntry;
+                m_PartNum = partNum;
+            }
+            if (m_IsPartReceived[partIndex]) {
+                return UPDATE_STATE_PART_PENDING;
+            }
+        } else {
+            m_PartStationNum = stationNum;
+            m_PartVersion = version;
+            m_PartHostEntry = hostEntry;
+            m_PartNum = partNum;
+        }
+        u8 entryNum = pData[10];
+        u8 firstEntry = pData[11];
+        for (int i = 0; i < entryNum; i++) {
+            const u8* pEntry = pEntries + entrySize * i;
+            m_pNewStationConnectionInfos[firstEntry + i].Deserialize(pEntry);
+            m_pNewStationIndices[firstEntry + i] = static_cast<StationIndex>(pEntry[infoSize]);
+        }
+        m_IsPartReceived[partIndex] = true;
+        if (!m_IsPartReceived[0] || !m_IsPartReceived[1]) {
+            return UPDATE_STATE_PART_PENDING;
+        }
+        ClearPartData();
+    } else {
+        return UPDATE_STATE_INVALID;
+    }
+    if (!m_IsApplied) {
+        return UPDATE_STATE_NOT_APPLIED;
+    }
+    UpdateDataTakeover(stationNum);
+    m_IsApplied = UpdateStations();
+    CalcTimeLimit(false);
+    m_ReportSequence = 0;
+    m_DirectionsVersion = 0;
+    m_Version = version;
+    for (u32 i = 0; i < m_StationNumMax; i++) {
+        m_pConnectionFailureReasons[i] = 0;
+    }
+    m_NextFailureNoticeTime = common::Scheduler::s_pInstance->m_DispatchTime;
+    m_IsSameVersion = false;
+    if (m_IsApplied) {
+        if (Mesh::s_pInstance->m_RelayMode == RELAY_MODE_RELAY) {
+            SetStep(&ProcessUpdateMeshJob::WaitDirectConnection, "ProcessUpdateMeshJob::WaitDirectConnection");
+        } else if (Mesh::s_pInstance->m_RelayMode == RELAY_MODE_DIRECT_REPORT) {
+            SetStep(&ProcessUpdateMeshJob::SendConnectionReport, "ProcessUpdateMeshJob::SendConnectionReport");
+        } else {
+            SetStep(&ProcessUpdateMeshJob::CheckConnectionAll, "ProcessUpdateMeshJob::CheckConnectionAll");
+        }
+    } else {
+        SetStep(&ProcessUpdateMeshJob::UpdateFailed, "ProcessUpdateMeshJob::UpdateFailed");
+    }
+    return UPDATE_STATE_ACCEPTED;
 }
 
 // 0x0043B8E0 | fefates:bytes-fuzzy [tier B]
@@ -348,30 +419,6 @@ void nn::pia::session::ProcessUpdateMeshJob::CalcTimeLimit(bool isSameVersion)
     if (!isSameVersion && !m_IsJoining) {
         m_Deadline += common::TimeSpan(common::TimeSpan::GetTicksPerMSec().GetTick() * m_ShortTimeLimitMSec);
     }
-}
-
-// 0x0043BA24
-nn::pia::common::ExecuteResult nn::pia::session::ProcessUpdateMeshJob::WaitLeaveMesh()
-{
-    if (m_CallContext.GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-    }
-    SetStep(&ProcessUpdateMeshJob::CleanupByProcessFailure, "ProcessUpdateMeshJob::CleanupByProcessFailure");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-}
-
-// 0x0043BAA8 | fefates:bytes [tier B]
-void nn::pia::session::ProcessUpdateMeshJob::ClearStationIndex(nn::pia::StationIndex stationIndex)
-{
-    if (stationIndex < STATION_NUM_MAX) {
-        ReleaseCallContext(stationIndex);
-    }
-}
-
-// 0x0043BACC
-void nn::pia::session::ProcessUpdateMeshJob::SetMonitoringData()
-{
-    common::g_SessionStateMonitoringContent.m_Unknown0x344 = m_SameVersionUpdateNum;
 }
 
 // 0x0043BAE0
@@ -460,6 +507,54 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessUpdateMeshJob::CheckConn
     m_IsProcessing = false;
     ClearPartData();
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+}
+
+// 0x0043BAA8 | fefates:bytes [tier B]
+void nn::pia::session::ProcessUpdateMeshJob::ClearStationIndex(nn::pia::StationIndex stationIndex)
+{
+    if (stationIndex < STATION_NUM_MAX) {
+        ReleaseCallContext(stationIndex);
+    }
+}
+
+// 0x0043BACC
+void nn::pia::session::ProcessUpdateMeshJob::SetMonitoringData()
+{
+    common::g_SessionStateMonitoringContent.m_Unknown0x344 = m_SameVersionUpdateNum;
+}
+
+// 0x0043C678
+nn::pia::common::ExecuteResult nn::pia::session::ProcessUpdateMeshJob::SendConnectionReport()
+{
+    Mesh* pMesh = Mesh::s_pInstance;
+    if (common::Scheduler::s_pInstance->m_DispatchTime >= m_Deadline) {
+        pMesh->m_pJoinMeshJob->m_Result = common::RESULT_TIMEOUT;
+        SetStep(&ProcessUpdateMeshJob::UpdateFailed, "ProcessUpdateMeshJob::UpdateFailed");
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    if (pMesh->m_LocalStationIndex > STATION_INDEX_MAX || pMesh->m_HostStationIndex > STATION_INDEX_MAX) {
+        SetStep(&ProcessUpdateMeshJob::UpdateFailed, "ProcessUpdateMeshJob::UpdateFailed");
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    u32 noRouteBitmap = 0;
+    u32 sequence = m_ReportSequence + 1;
+    if (pMesh->m_pMeshProtocol->SendConnectionReport(pMesh->m_HostStationIndex, m_Version, sequence, &noRouteBitmap)) {
+        m_ReportSequence = sequence;
+        SetStep(&ProcessUpdateMeshJob::StartRelayConnection, "ProcessUpdateMeshJob::StartRelayConnection");
+    } else if (noRouteBitmap != 0 && common::Scheduler::s_pInstance->m_DispatchTime >= m_DirectConnectionDeadline) {
+        // the stations without a round trip time are asked now and then
+        for (int i = 0; i <= STATION_INDEX_MAX; i++) {
+            if (noRouteBitmap & 1) {
+                Mesh::s_pInstance->m_pMeshProtocol->SendConnectionCheck(static_cast<StationIndex>(i));
+            }
+            noRouteBitmap >>= 1;
+            if (noRouteBitmap == 0) {
+                break;
+            }
+        }
+        m_DirectConnectionDeadline = GetTimeAfter(CONNECTION_CHECK_INTERVAL_MSEC);
+    }
+    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
 // 0x0043BF90 | fefates:bytes [tier B]
@@ -605,38 +700,35 @@ void nn::pia::session::ProcessUpdateMeshJob::UpdateDataTakeover(unsigned int sta
     }
 }
 
-// 0x0043C678
-nn::pia::common::ExecuteResult nn::pia::session::ProcessUpdateMeshJob::SendConnectionReport()
+// 0x0043BA24
+nn::pia::common::ExecuteResult nn::pia::session::ProcessUpdateMeshJob::WaitLeaveMesh()
+{
+    if (m_CallContext.GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    }
+    SetStep(&ProcessUpdateMeshJob::CleanupByProcessFailure, "ProcessUpdateMeshJob::CleanupByProcessFailure");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+}
+
+// 0x0043B7BC
+nn::pia::common::ExecuteResult nn::pia::session::ProcessUpdateMeshJob::UpdateFailed()
 {
     Mesh* pMesh = Mesh::s_pInstance;
-    if (common::Scheduler::s_pInstance->m_DispatchTime >= m_Deadline) {
-        pMesh->m_pJoinMeshJob->m_Result = common::RESULT_TIMEOUT;
-        SetStep(&ProcessUpdateMeshJob::UpdateFailed, "ProcessUpdateMeshJob::UpdateFailed");
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    if (pMesh->m_LocalStationIndex > STATION_INDEX_MAX || pMesh->m_HostStationIndex > STATION_INDEX_MAX) {
-        SetStep(&ProcessUpdateMeshJob::UpdateFailed, "ProcessUpdateMeshJob::UpdateFailed");
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    u32 noRouteBitmap = 0;
-    u32 sequence = m_ReportSequence + 1;
-    if (pMesh->m_pMeshProtocol->SendConnectionReport(pMesh->m_HostStationIndex, m_Version, sequence, &noRouteBitmap)) {
-        m_ReportSequence = sequence;
-        SetStep(&ProcessUpdateMeshJob::StartRelayConnection, "ProcessUpdateMeshJob::StartRelayConnection");
-    } else if (noRouteBitmap != 0 && common::Scheduler::s_pInstance->m_DispatchTime >= m_DirectConnectionDeadline) {
-        // the stations without a round trip time are asked now and then
-        for (int i = 0; i <= STATION_INDEX_MAX; i++) {
-            if (noRouteBitmap & 1) {
-                Mesh::s_pInstance->m_pMeshProtocol->SendConnectionCheck(static_cast<StationIndex>(i));
-            }
-            noRouteBitmap >>= 1;
-            if (noRouteBitmap == 0) {
-                break;
-            }
+    if (m_IsJoining) {
+        // the join fails: leave the mesh
+        if (m_CallContext.GetState() != common::CallContext::STATE_CALL_IN_PROGRESS && pMesh->m_pLeaveMeshJob->Startup(&m_CallContext)) {
+            Mesh::s_pInstance->m_pLeaveMeshJob->Ready(false);
+            SetStep(&ProcessUpdateMeshJob::WaitLeaveMesh, "ProcessUpdateMeshJob::WaitLeaveMesh");
+            return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
         }
-        m_DirectConnectionDeadline = GetTimeAfter(CONNECTION_CHECK_INTERVAL_MSEC);
+        Mesh::s_pInstance->m_DisconnectReason = Mesh::DISCONNECT_REASON_LEAVE;
+        Mesh::s_pInstance->EndMonitoring(Mesh::DISCONNECT_REASON_LEAVE);
+    } else {
+        pMesh->m_DisconnectReason = Mesh::DISCONNECT_REASON_6;
+        pMesh->EndMonitoring(Mesh::DISCONNECT_REASON_6);
     }
-    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    SetStep(&ProcessUpdateMeshJob::CleanupByProcessFailure, "ProcessUpdateMeshJob::CleanupByProcessFailure");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
 // 0x0043C88C
@@ -856,98 +948,6 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessUpdateMeshJob::WaitDirec
     m_DirectConnectionDeadline = common::Scheduler::s_pInstance->m_DispatchTime;
     SetStep(&ProcessUpdateMeshJob::SendConnectionReport, "ProcessUpdateMeshJob::SendConnectionReport");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-}
-
-// 0x0043D490 | fefates:bytes-fuzzy [tier B]
-u32 nn::pia::session::ProcessUpdateMeshJob::UpdateStationDataList(const unsigned char* pData, unsigned int)
-{
-    u32 infoSize = m_pStationConnectionInfos->GetSerializedSize();
-    u32 entrySize = infoSize + (3 - (infoSize & 3)) + 1;
-    u8 hostEntry = pData[2];
-    u8 stationNum = pData[1];
-    u32 version = common::deserializeU32(pData + 4);
-    if (m_StationNumMax < stationNum || version <= m_Version) {
-        return UPDATE_STATE_INVALID;
-    }
-    const u8* pEntries = pData + STATION_DATA_LIST_HEADER_SIZE;
-    u8 partNum = pData[8];
-    if (partNum == 1) {
-        if (m_IsPartReceived[0] || m_IsPartReceived[1]) {
-            if (m_PartVersion > version) {
-                return UPDATE_STATE_OLD;
-            }
-            ClearPartData();
-        }
-        for (int i = 0; i < stationNum; i++) {
-            const u8* pEntry = pEntries + entrySize * i;
-            StationIndex stationIndex = static_cast<StationIndex>(pEntry[infoSize]);
-            m_pNewStationConnectionInfos[i].Deserialize(pEntry);
-            m_pNewStationIndices[i] = stationIndex;
-        }
-    } else if (partNum == 2) {
-        u8 partIndex = pData[9];
-        if (m_IsPartReceived[0] || m_IsPartReceived[1]) {
-            if (m_PartStationNum != stationNum || m_PartHostEntry != hostEntry || m_PartVersion != version || m_PartNum != partNum) {
-                if (m_PartVersion >= version) {
-                    return UPDATE_STATE_OLD;
-                }
-                m_PartVersion = version;
-                m_IsPartReceived[0] = false;
-                m_IsPartReceived[1] = false;
-                m_PartStationNum = stationNum;
-                m_PartHostEntry = hostEntry;
-                m_PartNum = partNum;
-            }
-            if (m_IsPartReceived[partIndex]) {
-                return UPDATE_STATE_PART_PENDING;
-            }
-        } else {
-            m_PartStationNum = stationNum;
-            m_PartVersion = version;
-            m_PartHostEntry = hostEntry;
-            m_PartNum = partNum;
-        }
-        u8 entryNum = pData[10];
-        u8 firstEntry = pData[11];
-        for (int i = 0; i < entryNum; i++) {
-            const u8* pEntry = pEntries + entrySize * i;
-            m_pNewStationConnectionInfos[firstEntry + i].Deserialize(pEntry);
-            m_pNewStationIndices[firstEntry + i] = static_cast<StationIndex>(pEntry[infoSize]);
-        }
-        m_IsPartReceived[partIndex] = true;
-        if (!m_IsPartReceived[0] || !m_IsPartReceived[1]) {
-            return UPDATE_STATE_PART_PENDING;
-        }
-        ClearPartData();
-    } else {
-        return UPDATE_STATE_INVALID;
-    }
-    if (!m_IsApplied) {
-        return UPDATE_STATE_NOT_APPLIED;
-    }
-    UpdateDataTakeover(stationNum);
-    m_IsApplied = UpdateStations();
-    CalcTimeLimit(false);
-    m_ReportSequence = 0;
-    m_DirectionsVersion = 0;
-    m_Version = version;
-    for (u32 i = 0; i < m_StationNumMax; i++) {
-        m_pConnectionFailureReasons[i] = 0;
-    }
-    m_NextFailureNoticeTime = common::Scheduler::s_pInstance->m_DispatchTime;
-    m_IsSameVersion = false;
-    if (m_IsApplied) {
-        if (Mesh::s_pInstance->m_RelayMode == RELAY_MODE_RELAY) {
-            SetStep(&ProcessUpdateMeshJob::WaitDirectConnection, "ProcessUpdateMeshJob::WaitDirectConnection");
-        } else if (Mesh::s_pInstance->m_RelayMode == RELAY_MODE_DIRECT_REPORT) {
-            SetStep(&ProcessUpdateMeshJob::SendConnectionReport, "ProcessUpdateMeshJob::SendConnectionReport");
-        } else {
-            SetStep(&ProcessUpdateMeshJob::CheckConnectionAll, "ProcessUpdateMeshJob::CheckConnectionAll");
-        }
-    } else {
-        SetStep(&ProcessUpdateMeshJob::UpdateFailed, "ProcessUpdateMeshJob::UpdateFailed");
-    }
-    return UPDATE_STATE_ACCEPTED;
 }
 
 // 0x0043D91C

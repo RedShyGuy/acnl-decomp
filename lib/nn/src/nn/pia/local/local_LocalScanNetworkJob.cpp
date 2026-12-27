@@ -18,6 +18,34 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalScanNetworkJob::WaitForCance
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
+// 0x0041A290 | fefates:bytes-fuzzy [tier B]
+nn::Result nn::pia::local::LocalScanNetworkJob::Startup(nn::pia::common::CallContext* pCallContext, const nn::pia::local::LocalScanNetworkSetting* pSetting)
+{
+    nn::Result result = LocalNetwork::s_pInstance->m_pBackgroundProcessJob->StartupScanNetwork(m_pBackgroundCallContext, pSetting);
+    if (result.IsFailure()) {
+        return result;
+    }
+    m_pCallContext = pCallContext;
+    pCallContext->Reset();
+    m_pCallContext->InitiateCall();
+    LocalNetwork::s_pInstance->m_pBackgroundProcessJob->Ready(true);
+    LocalNetwork::s_pInstance->m_IsScanned = false;
+    SetStep(&LocalScanNetworkJob::WaitScanNetwork, "LocalScanNetworkJob::WaitScanNetwork");
+    return nn::Result();
+}
+
+// 0x0041A254 (name is ours)
+void nn::pia::local::LocalScanNetworkJob::Cleanup()
+{
+    m_pBackgroundCallContext->Cancel();
+    if (m_pCallContext != NULL) {
+        if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
+            m_pCallContext->SignalFailure(common::RESULT_INVALID_STATE_103);
+        }
+        m_pCallContext = NULL;
+    }
+}
+
 // 0x0041A13C
 nn::pia::common::ExecuteResult nn::pia::local::LocalScanNetworkJob::WaitScanNetwork()
 {
@@ -44,34 +72,6 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalScanNetworkJob::WaitScanNetw
     default:
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
-}
-
-// 0x0041A254 (name is ours)
-void nn::pia::local::LocalScanNetworkJob::Cleanup()
-{
-    m_pBackgroundCallContext->Cancel();
-    if (m_pCallContext != NULL) {
-        if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
-            m_pCallContext->SignalFailure(common::RESULT_INVALID_STATE_103);
-        }
-        m_pCallContext = NULL;
-    }
-}
-
-// 0x0041A290 | fefates:bytes-fuzzy [tier B]
-nn::Result nn::pia::local::LocalScanNetworkJob::Startup(nn::pia::common::CallContext* pCallContext, const nn::pia::local::LocalScanNetworkSetting* pSetting)
-{
-    nn::Result result = LocalNetwork::s_pInstance->m_pBackgroundProcessJob->StartupScanNetwork(m_pBackgroundCallContext, pSetting);
-    if (result.IsFailure()) {
-        return result;
-    }
-    m_pCallContext = pCallContext;
-    pCallContext->Reset();
-    m_pCallContext->InitiateCall();
-    LocalNetwork::s_pInstance->m_pBackgroundProcessJob->Ready(true);
-    LocalNetwork::s_pInstance->m_IsScanned = false;
-    SetStep(&LocalScanNetworkJob::WaitScanNetwork, "LocalScanNetworkJob::WaitScanNetwork");
-    return nn::Result();
 }
 
 // 0x0041A340

@@ -131,6 +131,56 @@ void BsMenuBg::Setup()
     m_TopLayout.Animate();
 }
 
+// 0x0069562C
+void BsMenuBg::Reset()
+{
+    m_IsTopShown = false;
+    m_TopKind = 0;
+    m_MenuKind = -1;
+    ChangeBg(-1);
+}
+
+// 0x006952B8
+void BsMenuBg::State_Wait()
+{
+    // empty (in the original too)
+}
+
+// 0x006952BC
+void BsMenuBg::Enter_Wait()
+{
+    // empty (in the original too)
+}
+
+// 0x006956B4
+void BsMenuBg::State_ChangeBg()
+{
+    if (!m_ChangeAnim.IsDone()) {
+        m_ChangeAnim.IncreaseFrame();
+        return;
+    }
+    // the new pattern becomes the one of P_base_00
+    m_Layout.UnbindAnimation(&m_KindAnim, m_Layout.FindGroup("G_base_01"), false);
+    m_Layout.UnbindAnimation(&m_ChangeAnim, m_Layout.FindGroup("G_base_01"), false);
+    m_Layout.BindAnimation(&m_KindAnim, m_Layout.FindGroup("G_base_00"), false);
+    m_KindAnim.SetFrame(m_KindFrame);
+    m_Layout.Animate();
+    m_Layout.UnbindAnimation(&m_KindAnim, m_Layout.FindGroup("G_base_00"), false);
+    SetFlagVisible(m_pBase1, false);
+    Change(&BsMenuBg::State_Wait);
+}
+
+// 0x00695E90
+void BsMenuBg::StartChange(s8 kind, u8 frames)
+{
+    if (m_TopKind == kind) {
+        return;
+    }
+    m_TopKind = kind;
+    m_TopFrames = frames;
+    Change(&BsMenuBg::State_ChangeTop);
+}
+
 // 0x006952C0
 void BsMenuBg::UpdateStageFrame()
 {
@@ -162,56 +212,6 @@ void BsMenuBg::ChangeBg(long kind)
     m_Layout.UnbindAnimation(&m_ChangeAnim, m_Layout.FindGroup("G_base_01"), false);
     m_MenuKind = kind;
     Change(&BsMenuBg::State_ChangeBg);
-}
-
-// 0x0069562C
-void BsMenuBg::Reset()
-{
-    m_IsTopShown = false;
-    m_TopKind = 0;
-    m_MenuKind = -1;
-    ChangeBg(-1);
-}
-
-// 0x00695E90
-void BsMenuBg::StartChange(s8 kind, u8 frames)
-{
-    if (m_TopKind == kind) {
-        return;
-    }
-    m_TopKind = kind;
-    m_TopFrames = frames;
-    Change(&BsMenuBg::State_ChangeTop);
-}
-
-// 0x006952B8
-void BsMenuBg::State_Wait()
-{
-    // empty (in the original too)
-}
-
-// 0x006952BC
-void BsMenuBg::Enter_Wait()
-{
-    // empty (in the original too)
-}
-
-// 0x006956B4
-void BsMenuBg::State_ChangeBg()
-{
-    if (!m_ChangeAnim.IsDone()) {
-        m_ChangeAnim.IncreaseFrame();
-        return;
-    }
-    // the new pattern becomes the one of P_base_00
-    m_Layout.UnbindAnimation(&m_KindAnim, m_Layout.FindGroup("G_base_01"), false);
-    m_Layout.UnbindAnimation(&m_ChangeAnim, m_Layout.FindGroup("G_base_01"), false);
-    m_Layout.BindAnimation(&m_KindAnim, m_Layout.FindGroup("G_base_00"), false);
-    m_KindAnim.SetFrame(m_KindFrame);
-    m_Layout.Animate();
-    m_Layout.UnbindAnimation(&m_KindAnim, m_Layout.FindGroup("G_base_00"), false);
-    SetFlagVisible(m_pBase1, false);
-    Change(&BsMenuBg::State_Wait);
 }
 
 // 0x006957C8
@@ -323,4 +323,10 @@ void BsMenuBg::Enter_ChangeTop()
 bool BsMenuBg::IsChangeDone() const
 {
     return !::state::Mode<BsMenuBg>::IsState(&BsMenuBg::State_ChangeTop);
+}
+
+// 0x006952A8
+BsMenuBg* BsMenuBg::GetInstance()
+{
+    return s_pInstance;
 }

@@ -3,67 +3,15 @@
 
 // The WordFix and WordKey instances (one copy of each member per size; the constructors only where ARMCC made a
 // copy, the other users have them inline; name of the file is ours).
-
 namespace script {
-// 0x005F56CC (name is ours)
-WordInfo::WordInfo() : color(4), begin(-1), buf(-1)
-{
-}
-
-// 0x005F565C (name is ours)
-WordInfo& WordInfo::operator=(const WordInfo& info)
-{
-    color = info.color;
-    begin = info.begin;
-    buf = info.buf;
-    return *this;
-}
-
-// 0x005F56AC (name is ours)
-void WordInfo::Reset()
-{
-    color = 4;
-    begin = -1;
-    buf = -1;
-}
-
-// 0x005F56C4 (name is ours)
-void WordInfo::SetColor(u8 c)
-{
-    color = c;
-}
-
-// 0x0081E1C0 slot 0x00
-// 0x0081E1B0 (deleting dtor)
-template script::WordFix<1u>::~WordFix();
-// 0x0081E13C slot 0x14
-template void script::WordFix<1u>::Copy(const IWord& src);
-// 0x0081E18C slot 0x1C
-template void script::WordFix<1u>::Clear();
-// 0x0081E134 slot 0x24
-template WordInfo* script::WordFix<1u>::GetInfo();
-// 0x0082DAA8 slot 0x28
-template const WordInfo* script::WordFix<1u>::GetInfo() const;
-
-// 0x0081E814 slot 0x00
-// 0x0081E804 (deleting dtor)
-template script::WordFix<2u>::~WordFix();
-// 0x0081E790 slot 0x14
-template void script::WordFix<2u>::Copy(const IWord& src);
-// 0x0081E7E0 slot 0x1C
-template void script::WordFix<2u>::Clear();
-// 0x0081E788 slot 0x24
-template WordInfo* script::WordFix<2u>::GetInfo();
-// 0x0082DAE8 slot 0x28
-template const WordInfo* script::WordFix<2u>::GetInfo() const;
-
-// 0x0081F050
+// 0x0081F048
 template <>
 WordFix<4u>::WordFix() : WordPtr(m_Buffer, 4)
 {
     std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    for (u32 i = 0; i < 4; i++) {
-        m_Buffer[i] = WORD_NULL_CHAR;
+    char16* p = m_Buffer;
+    for (u32 i = 4; i != 0; i--) {
+        *p++ = WORD_NULL_CHAR;
     }
 }
 // 0x0081F0B4 slot 0x00
@@ -95,8 +43,9 @@ template <>
 WordFix<9u>::WordFix() : WordPtr(m_Buffer, 9)
 {
     std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    for (u32 i = 0; i < 9; i++) {
-        m_Buffer[i] = WORD_NULL_CHAR;
+    char16* p = m_Buffer;
+    for (u32 i = 9; i != 0; i--) {
+        *p++ = WORD_NULL_CHAR;
     }
 }
 // 0x0030094C slot 0x00
@@ -128,8 +77,9 @@ template <>
 WordFix<11u>::WordFix() : WordPtr(m_Buffer, 11)
 {
     std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    for (u32 i = 0; i < 11; i++) {
-        m_Buffer[i] = WORD_NULL_CHAR;
+    char16* p = m_Buffer;
+    for (u32 i = 11; i != 0; i--) {
+        *p++ = WORD_NULL_CHAR;
     }
 }
 // 0x0081D80C slot 0x00
@@ -149,8 +99,9 @@ template <>
 WordFix<12u>::WordFix() : WordPtr(m_Buffer, 12)
 {
     std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    for (u32 i = 0; i < 12; i++) {
-        m_Buffer[i] = WORD_NULL_CHAR;
+    char16* p = m_Buffer;
+    for (u32 i = 12; i != 0; i--) {
+        *p++ = WORD_NULL_CHAR;
     }
 }
 // 0x0081DA30 slot 0x00
@@ -164,27 +115,6 @@ template void script::WordFix<12u>::Clear();
 template WordInfo* script::WordFix<12u>::GetInfo();
 // 0x0082DA48 slot 0x28
 template const WordInfo* script::WordFix<12u>::GetInfo() const;
-
-// 0x0081DABC
-template <>
-WordFix<13u>::WordFix() : WordPtr(m_Buffer, 13)
-{
-    std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    for (u32 i = 0; i < 13; i++) {
-        m_Buffer[i] = WORD_NULL_CHAR;
-    }
-}
-// 0x0081DB34 slot 0x00
-// 0x0081DB24 (deleting dtor)
-template script::WordFix<13u>::~WordFix();
-// 0x0081DA48 slot 0x14
-template void script::WordFix<13u>::Copy(const IWord& src);
-// 0x0081DA98 slot 0x1C
-template void script::WordFix<13u>::Clear();
-// 0x0081DA40 slot 0x24
-template WordInfo* script::WordFix<13u>::GetInfo();
-// 0x0082DA50 slot 0x28
-template const WordInfo* script::WordFix<13u>::GetInfo() const;
 
 // 0x0081DBC4 slot 0x00
 // 0x0081DBA0 (deleting dtor)
@@ -222,18 +152,6 @@ template WordInfo* script::WordFix<16u>::GetInfo();
 // 0x0082DA70 slot 0x28
 template const WordInfo* script::WordFix<16u>::GetInfo() const;
 
-// 0x0081DE28 slot 0x00
-// 0x0081DE18 (deleting dtor)
-template script::WordFix<17u>::~WordFix();
-// 0x0081DDA4 slot 0x14
-template void script::WordFix<17u>::Copy(const IWord& src);
-// 0x0081DDF4 slot 0x1C
-template void script::WordFix<17u>::Clear();
-// 0x0081DD9C slot 0x24
-template WordInfo* script::WordFix<17u>::GetInfo();
-// 0x0082DA78 slot 0x28
-template const WordInfo* script::WordFix<17u>::GetInfo() const;
-
 // 0x0081DF58 slot 0x00
 // 0x0081DF34 (deleting dtor)
 template script::WordFix<18u>::~WordFix();
@@ -263,8 +181,9 @@ template <>
 WordFix<20u>::WordFix() : WordPtr(m_Buffer, 20)
 {
     std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    for (u32 i = 0; i < 20; i++) {
-        m_Buffer[i] = WORD_NULL_CHAR;
+    char16* p = m_Buffer;
+    for (u32 i = 20; i != 0; i--) {
+        *p++ = WORD_NULL_CHAR;
     }
 }
 // 0x0081E2CC slot 0x00
@@ -284,8 +203,9 @@ template <>
 WordFix<21u>::WordFix() : WordPtr(m_Buffer, 21)
 {
     std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    for (u32 i = 0; i < 21; i++) {
-        m_Buffer[i] = WORD_NULL_CHAR;
+    char16* p = m_Buffer;
+    for (u32 i = 21; i != 0; i--) {
+        *p++ = WORD_NULL_CHAR;
     }
 }
 // 0x0081E3D4 slot 0x00
@@ -299,27 +219,6 @@ template void script::WordFix<21u>::Clear();
 template WordInfo* script::WordFix<21u>::GetInfo();
 // 0x0082DAB8 slot 0x28
 template const WordInfo* script::WordFix<21u>::GetInfo() const;
-
-// 0x0081E470
-template <>
-WordFix<22u>::WordFix() : WordPtr(m_Buffer, 22)
-{
-    std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    for (u32 i = 0; i < 22; i++) {
-        m_Buffer[i] = WORD_NULL_CHAR;
-    }
-}
-// 0x0081E4FC slot 0x00
-// 0x0081E4EC (deleting dtor)
-template script::WordFix<22u>::~WordFix();
-// 0x0081E3FC slot 0x14
-template void script::WordFix<22u>::Copy(const IWord& src);
-// 0x0081E44C slot 0x1C
-template void script::WordFix<22u>::Clear();
-// 0x0081E3F4 slot 0x24
-template WordInfo* script::WordFix<22u>::GetInfo();
-// 0x0082DAC0 slot 0x28
-template const WordInfo* script::WordFix<22u>::GetInfo() const;
 
 // 0x0081E58C slot 0x00
 // 0x0081E568 (deleting dtor)
@@ -344,18 +243,6 @@ template void script::WordFix<25u>::Clear();
 template WordInfo* script::WordFix<25u>::GetInfo();
 // 0x0082DAD8 slot 0x28
 template const WordInfo* script::WordFix<25u>::GetInfo() const;
-
-// 0x0081E778 slot 0x00
-// 0x0081E768 (deleting dtor)
-template script::WordFix<29u>::~WordFix();
-// 0x0081E6F4 slot 0x14
-template void script::WordFix<29u>::Copy(const IWord& src);
-// 0x0081E744 slot 0x1C
-template void script::WordFix<29u>::Clear();
-// 0x0081E6EC slot 0x24
-template WordInfo* script::WordFix<29u>::GetInfo();
-// 0x0082DAE0 slot 0x28
-template const WordInfo* script::WordFix<29u>::GetInfo() const;
 
 // 0x0081E8A4 slot 0x00
 // 0x0081E880 (deleting dtor)
@@ -386,8 +273,9 @@ template <>
 WordFix<33u>::WordFix() : WordPtr(m_Buffer, 33)
 {
     std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    for (u32 i = 0; i < 33; i++) {
-        m_Buffer[i] = WORD_NULL_CHAR;
+    char16* p = m_Buffer;
+    for (u32 i = 33; i != 0; i--) {
+        *p++ = WORD_NULL_CHAR;
     }
 }
 // 0x002FEB08 slot 0x00
@@ -402,27 +290,6 @@ template void script::WordFix<33u>::Clear();
 template WordInfo* script::WordFix<33u>::GetInfo();
 // 0x0082DB00 slot 0x28
 template const WordInfo* script::WordFix<33u>::GetInfo() const;
-
-// 0x0081EB68
-template <>
-WordFix<36u>::WordFix() : WordPtr(m_Buffer, 36)
-{
-    std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    for (u32 i = 0; i < 36; i++) {
-        m_Buffer[i] = WORD_NULL_CHAR;
-    }
-}
-// 0x0081EBDC slot 0x00
-// 0x0081EBCC (deleting dtor)
-template script::WordFix<36u>::~WordFix();
-// 0x0081EAF4 slot 0x14
-template void script::WordFix<36u>::Copy(const IWord& src);
-// 0x0081EB44 slot 0x1C
-template void script::WordFix<36u>::Clear();
-// 0x0081EAEC slot 0x24
-template WordInfo* script::WordFix<36u>::GetInfo();
-// 0x0082DB10 slot 0x28
-template const WordInfo* script::WordFix<36u>::GetInfo() const;
 
 // 0x0030505C slot 0x00
 // 0x0081EC48 (deleting dtor)
@@ -460,34 +327,14 @@ template WordInfo* script::WordFix<41u>::GetInfo();
 // 0x0082DB30 slot 0x28
 template const WordInfo* script::WordFix<41u>::GetInfo() const;
 
-// 0x0081EF64
-template <>
-WordFix<45u>::WordFix() : WordPtr(m_Buffer, 45)
-{
-    std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    for (u32 i = 0; i < 45; i++) {
-        m_Buffer[i] = WORD_NULL_CHAR;
-    }
-}
-// 0x0081EFDC slot 0x00
-// 0x0081EFCC (deleting dtor)
-template script::WordFix<45u>::~WordFix();
-// 0x0081EEF0 slot 0x14
-template void script::WordFix<45u>::Copy(const IWord& src);
-// 0x0081EF40 slot 0x1C
-template void script::WordFix<45u>::Clear();
-// 0x0081EEE8 slot 0x24
-template WordInfo* script::WordFix<45u>::GetInfo();
-// 0x0082DB40 slot 0x28
-template const WordInfo* script::WordFix<45u>::GetInfo() const;
-
 // 0x0081F120
 template <>
 WordFix<50u>::WordFix() : WordPtr(m_Buffer, 50)
 {
     std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    for (u32 i = 0; i < 50; i++) {
-        m_Buffer[i] = WORD_NULL_CHAR;
+    char16* p = m_Buffer;
+    for (u32 i = 50; i != 0; i--) {
+        *p++ = WORD_NULL_CHAR;
     }
 }
 // 0x0081F1A4 slot 0x00
@@ -502,25 +349,14 @@ template WordInfo* script::WordFix<50u>::GetInfo();
 // 0x0082DB50 slot 0x28
 template const WordInfo* script::WordFix<50u>::GetInfo() const;
 
-// 0x0081F2F0 slot 0x00
-// 0x0081F2E0 (deleting dtor)
-template script::WordFix<57u>::~WordFix();
-// 0x0081F26C slot 0x14
-template void script::WordFix<57u>::Copy(const IWord& src);
-// 0x0081F2BC slot 0x1C
-template void script::WordFix<57u>::Clear();
-// 0x0081F264 slot 0x24
-template WordInfo* script::WordFix<57u>::GetInfo();
-// 0x0082DB60 slot 0x28
-template const WordInfo* script::WordFix<57u>::GetInfo() const;
-
 // 0x0081F35C
 template <>
 WordFix<60u>::WordFix() : WordPtr(m_Buffer, 60)
 {
     std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    for (u32 i = 0; i < 60; i++) {
-        m_Buffer[i] = WORD_NULL_CHAR;
+    char16* p = m_Buffer;
+    for (u32 i = 60; i != 0; i--) {
+        *p++ = WORD_NULL_CHAR;
     }
 }
 // 0x0081F3E0 slot 0x00
@@ -540,8 +376,9 @@ template <>
 WordFix<64u>::WordFix() : WordPtr(m_Buffer, 64)
 {
     std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    for (u32 i = 0; i < 64; i++) {
-        m_Buffer[i] = WORD_NULL_CHAR;
+    char16* p = m_Buffer;
+    for (u32 i = 64; i != 0; i--) {
+        *p++ = WORD_NULL_CHAR;
     }
 }
 // 0x0081F4CC slot 0x00
@@ -580,13 +417,14 @@ template WordInfo* script::WordFix<69u>::GetInfo();
 // 0x0082DB80 slot 0x28
 template const WordInfo* script::WordFix<69u>::GetInfo() const;
 
-// 0x0081F65C
+// 0x0081F654
 template <>
 WordFix<70u>::WordFix() : WordPtr(m_Buffer, 70)
 {
     std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    for (u32 i = 0; i < 70; i++) {
-        m_Buffer[i] = WORD_NULL_CHAR;
+    char16* p = m_Buffer;
+    for (u32 i = 70; i != 0; i--) {
+        *p++ = WORD_NULL_CHAR;
     }
 }
 // 0x0081F6D8 slot 0x00
@@ -613,18 +451,6 @@ template WordInfo* script::WordFix<75u>::GetInfo();
 // 0x0082DB90 slot 0x28
 template const WordInfo* script::WordFix<75u>::GetInfo() const;
 
-// 0x0081F824 slot 0x00
-// 0x0081F814 (deleting dtor)
-template script::WordFix<85u>::~WordFix();
-// 0x0081F7A0 slot 0x14
-template void script::WordFix<85u>::Copy(const IWord& src);
-// 0x0081F7F0 slot 0x1C
-template void script::WordFix<85u>::Clear();
-// 0x0081F798 slot 0x24
-template WordInfo* script::WordFix<85u>::GetInfo();
-// 0x0082DB98 slot 0x28
-template const WordInfo* script::WordFix<85u>::GetInfo() const;
-
 // 0x0081F954 slot 0x00
 // 0x0081F930 (deleting dtor)
 template script::WordFix<94u>::~WordFix();
@@ -648,27 +474,6 @@ template void script::WordFix<100u>::Clear();
 template WordInfo* script::WordFix<100u>::GetInfo();
 // 0x0082DA10 slot 0x28
 template const WordInfo* script::WordFix<100u>::GetInfo() const;
-
-// 0x0081D570
-template <>
-WordFix<109u>::WordFix() : WordPtr(m_Buffer, 109)
-{
-    std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    for (u32 i = 0; i < 109; i++) {
-        m_Buffer[i] = WORD_NULL_CHAR;
-    }
-}
-// 0x0081D5E8 slot 0x00
-// 0x0081D5D8 (deleting dtor)
-template script::WordFix<109u>::~WordFix();
-// 0x0081D4FC slot 0x14
-template void script::WordFix<109u>::Copy(const IWord& src);
-// 0x0081D54C slot 0x1C
-template void script::WordFix<109u>::Clear();
-// 0x0081D4F4 slot 0x24
-template WordInfo* script::WordFix<109u>::GetInfo();
-// 0x0082DA18 slot 0x28
-template const WordInfo* script::WordFix<109u>::GetInfo() const;
 
 // 0x0081D718 slot 0x00
 // 0x0081D6F4 (deleting dtor)
@@ -766,18 +571,6 @@ template WordInfo* script::WordFix<350u>::GetInfo();
 // 0x0082DB08 slot 0x28
 template const WordInfo* script::WordFix<350u>::GetInfo() const;
 
-// 0x0081ECF8 slot 0x00
-// 0x0081ECE8 (deleting dtor)
-template script::WordFix<400u>::~WordFix();
-// 0x0081EC74 slot 0x14
-template void script::WordFix<400u>::Copy(const IWord& src);
-// 0x0081ECC4 slot 0x1C
-template void script::WordFix<400u>::Clear();
-// 0x0081EC6C slot 0x24
-template WordInfo* script::WordFix<400u>::GetInfo();
-// 0x0082DB20 slot 0x28
-template const WordInfo* script::WordFix<400u>::GetInfo() const;
-
 // 0x0081EEC8 slot 0x00
 // 0x0081EEA4 (deleting dtor)
 template script::WordFix<450u>::~WordFix();
@@ -801,18 +594,6 @@ template void script::WordFix<512u>::Clear();
 template WordInfo* script::WordFix<512u>::GetInfo();
 // 0x0082DB58 slot 0x28
 template const WordInfo* script::WordFix<512u>::GetInfo() const;
-
-// 0x0081DC70 slot 0x00
-// 0x0081DC60 (deleting dtor)
-template script::WordFix<1536u>::~WordFix();
-// 0x0081DBEC slot 0x14
-template void script::WordFix<1536u>::Copy(const IWord& src);
-// 0x0081DC3C slot 0x1C
-template void script::WordFix<1536u>::Clear();
-// 0x0081DBE4 slot 0x24
-template WordInfo* script::WordFix<1536u>::GetInfo();
-// 0x0082DA60 slot 0x28
-template const WordInfo* script::WordFix<1536u>::GetInfo() const;
 
 // 0x0081FD60
 template script::WordKey<9u, int>::WordKey();

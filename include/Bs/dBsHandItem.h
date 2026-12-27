@@ -4,6 +4,7 @@
 #include "Ac/dAcNpcHandle.h"
 #include "nn/math/math_Vector3.h"
 #include "Other/dBase.h"
+#include "sead/seadCheckedArray.h"
 #include "Sv/dSvFgName.h"
 
 class AcNpc;
@@ -231,7 +232,7 @@ public:
 
     static BsHandItem* s_pInstance;
 
-    Item m_Items[ITEM_NUM];        // 0x014
+    sead::CheckedArray<Item, ITEM_NUM> m_Items; // 0x014
     nn::math::VEC3 m_FreePosition; // 0x1F4 STATE_TO_FREE
     bool m_HasFreePosition;        // 0x200
 };

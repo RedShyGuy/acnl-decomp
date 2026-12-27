@@ -74,15 +74,9 @@ public:
     static sead::ExpHeap* CreateIslandFieldHeap(sead::Heap* parent); // 0x0010C40C | libgarden [tier A]
 
     // the camping car info of camping car index (NULL: none; ARMCC embeds it in this file and calls its copy elsewhere)
-    const NpcCampingCarInfo* GetCampingCarInfo(u32 index) const // 0x0075E984
-    {
-        return GetCampingCarInfoImpl(index);
-    }
+    const NpcCampingCarInfo* GetCampingCarInfo(u32 index) const; // 0x0075E984
     // the camping car info of the camping car of the current stage (CampingCarA/B; NULL on the other stages)
-    const NpcCampingCarInfo* GetCurrentCampingCarInfo() const // 0x0075E9AC
-    {
-        return GetCurrentCampingCarInfoImpl();
-    }
+    const NpcCampingCarInfo* GetCurrentCampingCarInfo() const; // 0x0075E9AC
 
     // (called by ModuleIncSave; empty)
     static void Func613000(); // 0x00613000

@@ -48,16 +48,6 @@ inline void BsHandCursor::ShowOpenHand()
     m_Layout.UnbindAnimation(&m_ReleaseAnim);
 }
 
-inline void BsHandCursor::Hide()
-{
-    m_IsEnabled = false;
-    m_IsMovable = false;
-    UnbindAll();
-    BsMenuMgr::Get()->m_HandMode = 0;
-    ShowOpenHand();
-    Change(&BsHandCursor::State_Wait);
-}
-
 // 0x001F9D4C (name is ours)
 void BsHandCursor::MoveByStick()
 {
@@ -80,28 +70,6 @@ void BsHandCursor::MoveByStick()
     }
     m_pPane->SetTranslate(nn::math::VEC3(m_Position.x, m_Position.y, 0.0f));
     m_Layout.Animate();
-}
-
-// 0x001F9E40 (name is ours)
-bool BsHandCursor::SetPressed(bool pressed)
-{
-    if (!Mode::IsState(&BsHandCursor::State_Select) && !Mode::IsState(&BsHandCursor::State_Wait)) {
-        return false;
-    }
-    if (pressed) {
-        m_Layout.BindAnimation(&m_KeepAnim);
-        m_KeepAnim.SetLastFrame();
-        m_Layout.Animate();
-        m_Layout.UnbindAnimation(&m_KeepAnim);
-        Change(&BsHandCursor::State_Wait);
-    } else {
-        m_Layout.BindAnimation(&m_KeepAnim);
-        m_KeepAnim.SetFrame(0.0f);
-        m_Layout.Animate();
-        m_Layout.UnbindAnimation(&m_KeepAnim);
-        Change(&BsHandCursor::State_Select);
-    }
-    return true;
 }
 
 // 0x001F9F68
@@ -130,6 +98,51 @@ void BsHandCursor::SetPosition(const nn::math::VEC3* pos)
     m_Layout.Animate();
 }
 
+// 0x001FA148
+void BsHandCursor::State_Grip()
+{
+    if (m_GripAnim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_GripAnim, m_Layout.FindGroup("A00_cursol"), false);
+        m_Layout.Animate();
+        Change(&BsHandCursor::State_GripWait);
+        return;
+    }
+    m_GripAnim.IncreaseFrame();
+    m_Layout.Animate();
+}
+
+// 0x001F9E40 (name is ours)
+bool BsHandCursor::SetPressed(bool pressed)
+{
+    if (!Mode::IsState(&BsHandCursor::State_Select) && !Mode::IsState(&BsHandCursor::State_Wait)) {
+        return false;
+    }
+    if (pressed) {
+        m_Layout.BindAnimation(&m_KeepAnim);
+        m_KeepAnim.SetLastFrame();
+        m_Layout.Animate();
+        m_Layout.UnbindAnimation(&m_KeepAnim);
+        Change(&BsHandCursor::State_Wait);
+    } else {
+        m_Layout.BindAnimation(&m_KeepAnim);
+        m_KeepAnim.SetFrame(0.0f);
+        m_Layout.Animate();
+        m_Layout.UnbindAnimation(&m_KeepAnim);
+        Change(&BsHandCursor::State_Select);
+    }
+    return true;
+}
+
+inline void BsHandCursor::Hide()
+{
+    m_IsEnabled = false;
+    m_IsMovable = false;
+    UnbindAll();
+    BsMenuMgr::Get()->m_HandMode = 0;
+    ShowOpenHand();
+    Change(&BsHandCursor::State_Wait);
+}
+
 // 0x001F9FC4 (name is ours)
 void BsHandCursor::Grip()
 {
@@ -149,19 +162,6 @@ void BsHandCursor::Release(bool isDisable)
     UnbindAll();
     m_IsDisableAfterRelease = isDisable;
     Change(&BsHandCursor::State_Release);
-}
-
-// 0x001FA148
-void BsHandCursor::State_Grip()
-{
-    if (m_GripAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_GripAnim, m_Layout.FindGroup("A00_cursol"), false);
-        m_Layout.Animate();
-        Change(&BsHandCursor::State_GripWait);
-        return;
-    }
-    m_GripAnim.IncreaseFrame();
-    m_Layout.Animate();
 }
 
 // 0x001FA1C4

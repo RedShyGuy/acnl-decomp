@@ -22,6 +22,10 @@ public:
     TTreeNode* parent() const { return static_cast<TTreeNode*>(mParent); }
     T val() const { return mData; }
 
+    // the typed forms of the TreeNode functions
+    void pushBackChild(TTreeNode* node) { TreeNode::pushBackChild(node); }
+    void pushFrontChild(TTreeNode* node) { TreeNode::pushFrontChild(node); }
+
     T mData; // 0x10
 };
 } // namespace sead

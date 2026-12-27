@@ -58,8 +58,8 @@ public:
     ~DialogCompo(); // 0x005D5EE4
 
     // (copies for the game, names are ours) the current page is the last / the first one
-    bool IsLastPage() const { return m_Page >= m_PageNum - 1; } // 0x0075ABC4
-    bool IsFirstPage() const { return m_Page <= 0; } // 0x0075ABE0
+    bool IsLastPage() const; // 0x0075ABC4
+    bool IsFirstPage() const; // 0x0075ABE0
     // the label of the button of a page that is not the last / of the last page without own labels
     static s32 GetNextLabel() // 0x0075ABF4
     {

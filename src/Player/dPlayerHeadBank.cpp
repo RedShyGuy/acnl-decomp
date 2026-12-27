@@ -395,3 +395,9 @@ PlayerHeadBank::~PlayerHeadBank()
 {
     ClearBanks();
 }
+
+// 0x0031DEC0
+void PlayerHeadBank::EndFaceFallback(bool force)
+{
+    m_FaceAnimControls[GetCurrentSlot()].EndFallbackB(true, force);
+}

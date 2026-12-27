@@ -215,7 +215,8 @@ void BsSvMgr::SaveStep::Step_WaitDemoEnd()
 // 0x00609660 (name is ours, "ネットホストセーブ終了設定 / ネットビジターセーブ終了設定")
 void BsSvMgr::SaveStep::Step_SetNetSaveEnd()
 {
-    netgame::NetGameMgr::s_pInstance->m_JoinMgr.unk_0x16 = true;
+    netgame::NetGameMgr* mgr = netgame::NetGameMgr::s_pInstance;
+    mgr->m_JoinMgr.unk_0x16 = true;
     Next();
 }
 
@@ -992,7 +993,8 @@ void BsSvMgr::SaveStep::Step_AppearFromPlayerHouse()
 // 0x0060AB64 (name is ours, "人数変化設定")
 void BsSvMgr::SaveStep::Step_SetPlayerCountChange()
 {
-    netgame::NetGameMgr::s_pInstance->m_NewPlayerJoined = true;
+    netgame::NetGameMgr* mgr = netgame::NetGameMgr::s_pInstance;
+    mgr->m_NewPlayerJoined = true;
     Next();
 }
 
@@ -1116,7 +1118,8 @@ void BsSvMgr::SaveStep::Step_CountVisitsHost()
 // 0x0060AE68 (name is ours, "退場中解除設定")
 void BsSvMgr::SaveStep::Step_ClearLeaving()
 {
-    netgame::NetGameMgr::s_pInstance->unk_0x132B7 = true;
+    netgame::NetGameMgr* mgr = netgame::NetGameMgr::s_pInstance;
+    mgr->unk_0x132B7 = true;
     Next();
 }
 
@@ -1191,7 +1194,8 @@ void BsSvMgr::SaveStep::Step_WaitCommitVisitor()
 // 0x0060AFB8 (name is ours, "中断デモ終了")
 void BsSvMgr::SaveStep::Step_EndInterruptDemo()
 {
-    netgame::NetGameMgr::s_pInstance->m_SaveDemoMgr.m_CanDisconnect = 1;
+    netgame::NetGameMgr* mgr = netgame::NetGameMgr::s_pInstance;
+    mgr->m_SaveDemoMgr.m_CanDisconnect = 1;
     Next();
 }
 

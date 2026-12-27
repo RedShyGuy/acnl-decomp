@@ -30,7 +30,7 @@ bool Func2D5D4C(u32 slot, const SvFgName* item); // 0x002D5D4C
 class ChangeStockRental : public ::ChangeRentalBase
 {
 public:
-    static const s32 ICON_NUM = 8;
+    static const u32 ICON_NUM = 8;
 
     ChangeStockRental(); // 0x002CD054 (name after the RTTI)
     // 0x002CD0BC (deleting dtor)
@@ -46,13 +46,7 @@ public:
     // (inline copies) the node index is one of the icons / the item of a node index
     bool IsIconIndex(s32 index) const; // 0x0071FA48
     // (inline copy) the item of a node index
-    const SvFgName* GetItem(s32 index) const // 0x0071FA70
-    {
-        if (netgame::GetNetgameType() == netgame::TYPE_DREAM || stage::IsKind(stage::KIND_ISLAND, stage::GetCurrent())) {
-            return Func2D5D3C(GetSlot(index));
-        }
-        return TourData::s_pInstance->Func76F648(GetSlot(index));
-    }
+    const SvFgName* GetItem(s32 index) const; // 0x0071FA70
     // (inline) the slot of a node index (-1: not an icon)
     s32 GetSlot(s32 index) const
     {

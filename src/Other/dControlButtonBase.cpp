@@ -53,20 +53,6 @@ void ControlButtonBase::SetButtonDisabled(s32 index, bool disabled)
     m_pButtons[index].SetDisabled(disabled);
 }
 
-// 0x002CD270
-void ControlButtonBase::State_In()
-{
-    bool isBusy = false;
-    for (s32 i = 0; i < m_ButtonNum; i++) {
-        isBusy |= m_pButtons[i].IsBusy();
-    }
-    if (isBusy) {
-        return;
-    }
-    SetFlags(DISABLED, false);
-    Change(&ControlButtonBase::State_Select);
-}
-
 // 0x002CD2E0
 void ControlButtonBase::Enter_In()
 {
@@ -75,19 +61,6 @@ void ControlButtonBase::Enter_In()
     }
     Reset();
     m_pCurrent = NULL;
-}
-
-// 0x002CD338
-void ControlButtonBase::State_Out()
-{
-    bool isBusy = false;
-    for (s32 i = 0; i < m_ButtonNum; i++) {
-        isBusy |= m_pButtons[i].IsBusy();
-    }
-    if (isBusy) {
-        return;
-    }
-    Change(&ControlButtonBase::State_Idle);
 }
 
 // 0x002CD39C
@@ -141,30 +114,12 @@ bool ControlButtonBase::Initialize()
     return Initialize(messageName, message, rubyName, ruby);
 }
 
-// 0x002CD630
-void ControlButtonBase::SetIn()
-{
-    for (s32 i = m_FirstVisible; i < m_ButtonNum; i++) {
-        m_pButtons[i].SetIn();
-    }
-    Change(&ControlButtonBase::State_Select);
-}
-
 // 0x002CD6AC
 void ControlButtonBase::Finalize()
 {
     for (s32 i = 0; i < m_ButtonNum; i++) {
         m_pButtons[i].Finalize();
     }
-}
-
-// 0x002CD6EC
-void ControlButtonBase::SetOut()
-{
-    for (s32 i = m_FirstVisible; i < m_ButtonNum; i++) {
-        m_pButtons[i].SetOut();
-    }
-    Change(&ControlButtonBase::State_Idle);
 }
 
 // 0x002CD748 slot 0x08 | slot vf_0x08 of ButtonActionControl
@@ -203,6 +158,51 @@ bool ControlButtonBase::StartOut()
 {
     Change(&ControlButtonBase::State_Out);
     return true;
+}
+
+// 0x002CD270
+void ControlButtonBase::State_In()
+{
+    bool isBusy = false;
+    for (s32 i = 0; i < m_ButtonNum; i++) {
+        isBusy |= m_pButtons[i].IsBusy();
+    }
+    if (isBusy) {
+        return;
+    }
+    SetFlags(DISABLED, false);
+    Change(&ControlButtonBase::State_Select);
+}
+
+// 0x002CD338
+void ControlButtonBase::State_Out()
+{
+    bool isBusy = false;
+    for (s32 i = 0; i < m_ButtonNum; i++) {
+        isBusy |= m_pButtons[i].IsBusy();
+    }
+    if (isBusy) {
+        return;
+    }
+    Change(&ControlButtonBase::State_Idle);
+}
+
+// 0x002CD630
+void ControlButtonBase::SetIn()
+{
+    for (s32 i = m_FirstVisible; i < m_ButtonNum; i++) {
+        m_pButtons[i].SetIn();
+    }
+    Change(&ControlButtonBase::State_Select);
+}
+
+// 0x002CD6EC
+void ControlButtonBase::SetOut()
+{
+    for (s32 i = m_FirstVisible; i < m_ButtonNum; i++) {
+        m_pButtons[i].SetOut();
+    }
+    Change(&ControlButtonBase::State_Idle);
 }
 
 // 0x002CD944 (name is ours)

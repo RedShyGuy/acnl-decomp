@@ -596,3 +596,9 @@ void SoundEnvMgr::Stop()
     m_HeavyRainRange.to = 0;
     m_PositionY = -1;
 }
+
+// 0x0070F628
+bool SoundEnvMgr::IsRaining() const
+{
+    return m_RainState == RAIN_START || m_RainState == RAIN_RAIN || m_RainState == RAIN_HEAVY;
+}

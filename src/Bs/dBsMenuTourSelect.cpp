@@ -42,18 +42,6 @@ const BsMenuTourSelect::Info BsMenuTourSelect::s_StateInfos[9] = {
     {"無処理", &BsMenuTourSelect::Trans_None, &BsMenuTourSelect::State_None},
 };
 
-// 0x002B4FAC 入場処理
-void BsMenuTourSelect::State_In()
-{
-    if (!m_List.m_IsAnimating && m_InAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_InAnim);
-        Change(&BsMenuTourSelect::State_ButtonIn);
-        return;
-    }
-    m_InAnim.IncreaseFrame();
-    m_Layout.m_IsAnimationChanged = true;
-}
-
 // 0x002B5014 入場処理
 void BsMenuTourSelect::Trans_In()
 {
@@ -62,22 +50,6 @@ void BsMenuTourSelect::Trans_In()
     m_InAnim.SetFrame(0.0f);
     m_Layout.m_IsAnimationChanged = true;
     SoundMgr::PlaySound(SE_SYS_TOUR_LIST_OPEN, 0.0f);
-}
-
-// 0x002B5074 退場処理
-void BsMenuTourSelect::State_Out()
-{
-    if (!m_List.m_IsAnimating && m_OutAnim.IsDone() && m_TopOutAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_OutAnim);
-        m_TopLayout.UnbindAnimation(&m_TopOutAnim);
-        Change(&BsMenuTourSelect::State_None);
-        Stop();
-        return;
-    }
-    m_OutAnim.IncreaseFrame();
-    m_TopOutAnim.IncreaseFrame();
-    m_Layout.m_IsAnimationChanged = true;
-    m_TopLayout.m_IsAnimationChanged = true;
 }
 
 // 0x002B5118 退場処理
@@ -137,33 +109,6 @@ void BsMenuTourSelect::State_None()
     // empty (in the original too)
 }
 
-// 0x002B5430 待機処理
-void BsMenuTourSelect::State_Wait()
-{
-    Control2Button& buttons = m_Button.m_Control;
-    if (BsMenuMgr::Get()->m_pBsHandCursor->m_IsEnabled == 1) {
-        buttons.SetInput(BUTTON_INPUT_QUIT, 0);
-    } else {
-        buttons.SetInput(BUTTON_INPUT_QUIT, BUTTON_INPUT_CONFIRM);
-    }
-    m_Layout.m_IsAnimationChanged = true;
-    const s32 selected = m_List.m_Selected;
-    if (m_SelectedTour != selected) {
-        // another tour: its description comes in
-        const s32 previous = m_SelectedTour;
-        m_SelectedTour = selected;
-        if (previous == -1) {
-            Change(&BsMenuTourSelect::State_WindowIn);
-        } else {
-            Change(&BsMenuTourSelect::State_DescriptionOut);
-        }
-        return;
-    }
-    if (buttons.IsSelectOkDone()) {
-        Change(&BsMenuTourSelect::State_ButtonOut);
-    }
-}
-
 // 0x002B550C 無処理
 void BsMenuTourSelect::Trans_None()
 {
@@ -193,27 +138,6 @@ void BsMenuTourSelect::InitializeAnimations()
     m_TopFadeOutAnim.Initialize(g_FormatBuffer.getCString(), &m_Reader);
 }
 
-// 0x002B5680 ボタン入場処理
-void BsMenuTourSelect::State_ButtonIn()
-{
-    if (!m_Button.m_Control.IsBusy()) {
-        m_IsDecided = false;
-        Change(&BsMenuTourSelect::State_Wait);
-    }
-}
-
-// 0x002B56C4 ウィンドウ入場
-void BsMenuTourSelect::State_WindowIn()
-{
-    if (m_TopInAnim.IsDone()) {
-        m_TopLayout.UnbindAnimation(&m_TopInAnim);
-        Change(&BsMenuTourSelect::State_Wait);
-        return;
-    }
-    m_TopInAnim.IncreaseFrame();
-    m_TopLayout.m_IsAnimationChanged = true;
-}
-
 // 0x002B571C ボタン入場処理
 void BsMenuTourSelect::Trans_ButtonIn()
 {
@@ -238,6 +162,82 @@ void BsMenuTourSelect::State_ButtonOut()
     if (!m_Button.m_Control.IsBusy()) {
         Change(&BsMenuTourSelect::State_Out);
     }
+}
+
+// 0x002B4FAC 入場処理
+void BsMenuTourSelect::State_In()
+{
+    if (!m_List.m_IsAnimating && m_InAnim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_InAnim);
+        Change(&BsMenuTourSelect::State_ButtonIn);
+        return;
+    }
+    m_InAnim.IncreaseFrame();
+    m_Layout.m_IsAnimationChanged = true;
+}
+
+// 0x002B5680 ボタン入場処理
+void BsMenuTourSelect::State_ButtonIn()
+{
+    if (!m_Button.m_Control.IsBusy()) {
+        m_IsDecided = false;
+        Change(&BsMenuTourSelect::State_Wait);
+    }
+}
+
+// 0x002B5074 退場処理
+void BsMenuTourSelect::State_Out()
+{
+    if (!m_List.m_IsAnimating && m_OutAnim.IsDone() && m_TopOutAnim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_OutAnim);
+        m_TopLayout.UnbindAnimation(&m_TopOutAnim);
+        Change(&BsMenuTourSelect::State_None);
+        Stop();
+        return;
+    }
+    m_OutAnim.IncreaseFrame();
+    m_TopOutAnim.IncreaseFrame();
+    m_Layout.m_IsAnimationChanged = true;
+    m_TopLayout.m_IsAnimationChanged = true;
+}
+
+// 0x002B5430 待機処理
+void BsMenuTourSelect::State_Wait()
+{
+    Control2Button& buttons = m_Button.m_Control;
+    if (BsMenuMgr::Get()->m_pBsHandCursor->m_IsEnabled == 1) {
+        buttons.SetInput(BUTTON_INPUT_QUIT, 0);
+    } else {
+        buttons.SetInput(BUTTON_INPUT_QUIT, BUTTON_INPUT_CONFIRM);
+    }
+    m_Layout.m_IsAnimationChanged = true;
+    const s32 selected = m_List.m_Selected;
+    if (m_SelectedTour != selected) {
+        // another tour: its description comes in
+        const s32 previous = m_SelectedTour;
+        m_SelectedTour = selected;
+        if (previous == -1) {
+            Change(&BsMenuTourSelect::State_WindowIn);
+        } else {
+            Change(&BsMenuTourSelect::State_DescriptionOut);
+        }
+        return;
+    }
+    if (buttons.IsSelectOkDone()) {
+        Change(&BsMenuTourSelect::State_ButtonOut);
+    }
+}
+
+// 0x002B56C4 ウィンドウ入場
+void BsMenuTourSelect::State_WindowIn()
+{
+    if (m_TopInAnim.IsDone()) {
+        m_TopLayout.UnbindAnimation(&m_TopInAnim);
+        Change(&BsMenuTourSelect::State_Wait);
+        return;
+    }
+    m_TopInAnim.IncreaseFrame();
+    m_TopLayout.m_IsAnimationChanged = true;
 }
 
 // 0x002B57D0 説明文入場処理

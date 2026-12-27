@@ -393,13 +393,7 @@ public:
             }
             return NULL;
         }
-        bool WasHandled(u8 no) const // 0x0075FA14
-        {
-            if (no < PLAYER_NO_MAX) {
-                return m_WasHandled[no];
-            }
-            return false;
-        }
+        bool WasHandled(u8 no) const; // 0x0075FA14
         // the packet behind the first two bytes of the buffer, if there is one
         const void* GetPacket(u8 from) // 0x0075FA28 | libgarden
         {
@@ -492,7 +486,7 @@ public:
     bool IsAdmitted(PlayerNo player) const; // 0x0075F02C | libgarden
     bool IsMultiPlayer() const; // 0x0075F064 | libgarden
     bool IsInSession(PlayerNo player, bool skipSelf) const; // 0x00760658 | libgarden
-    bool IsExisting(PlayerNo player) const { return m_Bits[1].IsSet(player); } // 0x0075EFD0
+    bool IsExisting(PlayerNo player) const; // 0x0075EFD0
     bool IsStageControl() const; // 0x0075EE90
     bool IsStageControl(stage::Name stage) const; // 0x0075EE14
     bool WritePacketHead(u8** buffer, PlayerNo player, bool isSystem, u32 kind); // 0x0075EF1C

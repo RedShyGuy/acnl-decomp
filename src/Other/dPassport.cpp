@@ -246,57 +246,11 @@ void Passport::FitText(nw::lyt::TextBox* textBox, const script::IWord* word)
     textBox->SetFontSize(nw::lyt::Size(size.width * scale, size.height));
 }
 
-// 0x006ADEE4 (name is ours)
-void Passport::UpdateBadges()
+// 0x006B068C slot 0x0C
+// 0x007769D4 (thunk)
+void Passport::StartIn()
 {
-    if (m_BadgeControl.IsSelectOkDone() || m_BadgeControl.IsSelectOkOngoing()) {
-        return;
-    }
-    ButtonActionControl* tab = &BsMenuMgr::s_pInstance->m_pBsMenuTab->m_ButtonControl1;
-    if (tab->IsSelectOkDone() || tab->IsSelectOkOngoing() || m_IsSideLocked == true || m_IsLocked) {
-        return;
-    }
-    if (m_BadgeCursor == BADGE_NONE) {
-        for (s32 i = 0; i < BADGE_NUM; i++) {
-            BadgeIcon* icon = &m_Badges[i];
-            if (icon->m_pRoot->IsVisible()) {
-                icon->m_Control.ButtonActionControl::Update();
-                icon->m_Layout.Animate();
-            }
-            if (icon->m_Control.IsSelectOkDone() || icon->m_Control.IsSelectOkOngoing()) {
-                m_BadgeCursor = i;
-                BsMenuTab::s_Flags |= BsMenuTab::DO_NOT_UPDATE_BUTTONS;
-                m_IsDecided = true;
-                return;
-            }
-        }
-        return;
-    }
-    BadgeIcon* icon = &m_Badges[m_BadgeCursor];
-    if (icon->m_pRoot->IsVisible()) {
-        icon->m_Control.ButtonActionControl::Update();
-        icon->m_Layout.Animate();
-    }
-    if (!m_Badges[m_BadgeCursor].m_Control.IsSelectOkDone()) {
-        return;
-    }
-    m_Badges[m_BadgeCursor].m_Control.Reset();
-    m_Badges[m_BadgeCursor].m_Control.UnselectActive();
-    nw::lyt::Pane* parent = m_Panes[PANE_BADGE_CURSOR]->m_pParent;
-    if (parent != NULL) {
-        parent->RemoveChild(m_Panes[PANE_BADGE_CURSOR]);
-    }
-    if (m_ChosenBadge != BADGE_NONE) {
-        m_Badges[m_ChosenBadge].m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
-        m_Badges[m_ChosenBadge].m_Layout.Animate();
-    }
-    m_ChosenBadge = m_BadgeCursor;
-    m_BadgeCursor = BADGE_NONE;
-    m_Badges[m_ChosenBadge].m_Control.m_Flags |= ButtonActionControl::DISABLED;
-    SetFlagVisible(m_Panes[PANE_BADGE_CURSOR], true);
-    m_Badges[m_ChosenBadge].m_pRoot->InsertChild(m_Badges[m_ChosenBadge].m_pRing, m_Panes[PANE_BADGE_CURSOR]);
-    Change(&Passport::State_PlayBadgeSelectAmime);
-    m_BadgeLayout.Animate();
+    Change(&Passport::State_In);
 }
 
 // 0x006AE1AC (name is ours)
@@ -324,74 +278,18 @@ void Passport::State_NeutralBadge()
     UpdateSideButton();
 }
 
-// 0x006AE2D4 (name is ours)
-void Passport::UpdateSideButton()
+// 0x00767CB0 (copy in the area of the inline functions; the original calls it)
+// 0x00776CA0 (thunk)
+bool Passport::IsInDone() const
 {
-    if (m_BadgeCursor != BADGE_NONE) {
-        return;
-    }
-    ButtonActionControl* tab = &BsMenuMgr::s_pInstance->m_pBsMenuTab->m_ButtonControl1;
-    if (tab->IsSelectOkDone() || tab->IsSelectOkOngoing() || m_IsSideLocked == true || m_IsLocked) {
-        return;
-    }
-    ButtonActionControl* control = &m_BadgeControl;
-    control->ButtonActionControl::Update();
-    if (control->IsSelectingOk()) {
-        BsMenuTab::s_Flags |= BsMenuTab::DO_NOT_UPDATE_BUTTONS;
-        m_IsDecided = true;
-        return;
-    }
-    if (control->IsSelectOkDone()) {
-        if (m_Panes[PANE_BADGE_EXPLAIN]->IsVisible()) {
-            Change(&Passport::State_ExplainOut);
-        } else {
-            Change(&Passport::State_ChangeProfile);
-        }
-        control->Reset();
-        control->UnselectCurrent();
-        control->ResetSelectAll();
-    }
-    if (m_BadgeControl.m_pCurrent != NULL) {
-        m_BadgeLayout.Animate();
-    }
+    return !IsState(&Passport::State_In) && !IsState(&Passport::State_CommentFadeIn);
 }
 
-// 0x006AE438 In
-void Passport::State_In()
+// 0x006B06C4 slot 0x14
+// 0x007769F0 (thunk)
+void Passport::StartOut()
 {
-    bool isDone;
-    if (g_Unknown954378 != 0) {
-        if (m_Panes[PANE_BADGE]->IsVisible()) {
-            isDone = m_BadgeInOut.Update();
-        } else {
-            isDone = m_ProfileInOut.Update();
-        }
-        if (m_HasComment) {
-            isDone &= m_Comment.UpdateAnimation();
-        }
-    } else {
-        isDone = m_Comment.UpdateAnimation();
-        isDone &= m_ProfileAnims[PROFILE_ANIM_IN].IsDone();
-        isDone &= m_BadgeAnims[BADGE_ANIM_IN].IsDone();
-        m_ProfileAnims[PROFILE_ANIM_IN].IncreaseFrame();
-        m_ProfileLayout.Animate();
-        m_BadgeAnims[BADGE_ANIM_IN].IncreaseFrame();
-        m_BadgeLayout.Animate();
-    }
-    if (!isDone) {
-        return;
-    }
-    if (m_ProfileAnims[PROFILE_ANIM_IN].m_IsBound) {
-        m_ProfileLayout.UnbindAnimation(&m_ProfileAnims[PROFILE_ANIM_IN], m_pProfileGroup, false);
-    }
-    if (m_BadgeAnims[BADGE_ANIM_IN].m_IsBound) {
-        m_BadgeLayout.UnbindAnimation(&m_BadgeAnims[BADGE_ANIM_IN], m_pBadgeGroup, false);
-    }
-    if (g_Unknown954378 == 0 && m_HasComment == true) {
-        Change(&Passport::State_CommentFadeIn);
-    } else {
-        Change(&Passport::State_NeutralProfile);
-    }
+    Change(&Passport::State_Out);
 }
 
 // 0x006AE5B0 In
@@ -462,16 +360,15 @@ void Passport::SetPlayerName(const void* player, bool isMayor)
     m_PlayerText.CommitText();
 }
 
-// 0x006AE9DC ExplainIn
-void Passport::State_ExplainIn()
+// 0x00767D34 (copy in the area of the inline functions; the original calls it)
+// 0x00776D28 (thunk)
+bool Passport::IsOutDone() const
 {
-    if (m_BadgeExplain.UpdateAnimation()) {
-        Change(&Passport::State_NeutralBadge);
-    }
+    return !IsState(&Passport::State_Out) && !IsState(&Passport::State_CommentFadeOut);
 }
 
-// 0x006AEA10 Out
-void Passport::State_Out()
+// 0x006AE438 In
+void Passport::State_In()
 {
     bool isDone;
     if (g_Unknown954378 != 0) {
@@ -483,41 +380,29 @@ void Passport::State_Out()
         if (m_HasComment) {
             isDone &= m_Comment.UpdateAnimation();
         }
-        if (m_Panes[PANE_BADGE_EXPLAIN]->IsVisible()) {
-            isDone &= m_BadgeExplain.m_InOut.Update();
-        }
     } else {
         isDone = m_Comment.UpdateAnimation();
-        isDone &= m_BadgeExplain.UpdateAnimation();
-        isDone &= m_ProfileAnims[PROFILE_ANIM_OUT].IsDone();
-        isDone &= m_BadgeAnims[BADGE_ANIM_OUT].IsDone();
-        m_ProfileAnims[PROFILE_ANIM_OUT].IncreaseFrame();
+        isDone &= m_ProfileAnims[PROFILE_ANIM_IN].IsDone();
+        isDone &= m_BadgeAnims[BADGE_ANIM_IN].IsDone();
+        m_ProfileAnims[PROFILE_ANIM_IN].IncreaseFrame();
         m_ProfileLayout.Animate();
-        m_BadgeAnims[BADGE_ANIM_OUT].IncreaseFrame();
+        m_BadgeAnims[BADGE_ANIM_IN].IncreaseFrame();
         m_BadgeLayout.Animate();
     }
     if (!isDone) {
         return;
     }
-    if (m_ProfileAnims[PROFILE_ANIM_OUT].m_IsBound) {
-        m_ProfileLayout.UnbindAnimation(&m_ProfileAnims[PROFILE_ANIM_OUT], m_pProfileGroup, false);
+    if (m_ProfileAnims[PROFILE_ANIM_IN].m_IsBound) {
+        m_ProfileLayout.UnbindAnimation(&m_ProfileAnims[PROFILE_ANIM_IN], m_pProfileGroup, false);
     }
-    if (m_BadgeAnims[BADGE_ANIM_OUT].m_IsBound) {
-        m_BadgeLayout.UnbindAnimation(&m_BadgeAnims[BADGE_ANIM_OUT], m_pBadgeGroup, false);
+    if (m_BadgeAnims[BADGE_ANIM_IN].m_IsBound) {
+        m_BadgeLayout.UnbindAnimation(&m_BadgeAnims[BADGE_ANIM_IN], m_pBadgeGroup, false);
     }
-    ResetBadgeCursor();
-    m_ProfileControl.UnselectActive();
-    m_Comment.m_Control.UnselectActive();
-    m_BadgeControl.UnselectActive();
-    for (u32 i = 0; i < BADGE_NUM; i++) {
-        m_Badges[i].m_Control.Reset();
-        m_Badges[i].m_Control.UnselectActive();
+    if (g_Unknown954378 == 0 && m_HasComment == true) {
+        Change(&Passport::State_CommentFadeIn);
+    } else {
+        Change(&Passport::State_NeutralProfile);
     }
-    if (g_SavedMoneyKind != BsTimeBelWindow::MONEY_KIND_NONE && g_Unknown951014 != 0) {
-        BsTimeBelWindow::ShowMoney(g_SavedMoneyKind);
-        g_SavedMoneyKind = BsTimeBelWindow::MONEY_KIND_NONE;
-    }
-    Change(&Passport::State_Idle);
 }
 
 // 0x006AEC28 ExplainIn
@@ -577,6 +462,14 @@ void Passport::SetTownName(const void* town)
     m_TownText.CommitText();
 }
 
+// 0x006AE9DC ExplainIn
+void Passport::State_ExplainIn()
+{
+    if (m_BadgeExplain.UpdateAnimation()) {
+        Change(&Passport::State_NeutralBadge);
+    }
+}
+
 // 0x006AEFAC (name is ours)
 void Passport::UpdateProfileButtons()
 {
@@ -609,15 +502,6 @@ void Passport::UpdateProfileButtons()
     }
     if (m_ProfileControl.m_pCurrent != NULL) {
         m_ProfileLayout.Animate();
-    }
-}
-
-// 0x006AF12C ExplainOut
-void Passport::State_ExplainOut()
-{
-    if (m_BadgeExplain.UpdateAnimation()) {
-        SetFlagVisible(m_Panes[PANE_BADGE_EXPLAIN], false);
-        Change(&Passport::State_ChangeProfile);
     }
 }
 
@@ -690,57 +574,139 @@ void Passport::SetupBadgeButton()
     m_BadgeControl.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_CURSOR;
 }
 
-// 0x006AF5E8 ChangeBadge
-void Passport::State_ChangeBadge()
+// 0x006ADEE4 (name is ours)
+void Passport::UpdateBadges()
 {
-    ssys::ma::lyt::Animation* profileAnim = &m_ProfileAnims[PROFILE_ANIM_CHANGE_00];
-    ::Layout* profile = &m_ProfileLayout;
-    if (!profileAnim->IsDone()) {
-        profileAnim->IncreaseFrame();
-        profile->Animate();
+    if (m_BadgeControl.IsSelectOkDone() || m_BadgeControl.IsSelectOkOngoing()) {
         return;
     }
-    ssys::ma::lyt::Animation* badgeAnim = &m_BadgeAnims[BADGE_ANIM_CHANGE_01];
-    ::Layout* badge = &m_BadgeLayout;
-    if (badgeAnim->IsDone()) {
-        profileAnim->SetFrame(0.0f);
-        profile->Animate();
-        profile->UnbindAnimation(profileAnim, profile->FindGroup("G_change_00"), false);
-        badge->UnbindAnimation(badgeAnim, badge->FindGroup("G_change_00"), false);
-        if (BsTimeBelWindow::IsMoneyShown()) {
-            g_SavedMoneyKind = BsTimeBelWindow::GetMoneyKind();
-            BsTimeBelWindow::HideMoney();
-        }
-        Change(&Passport::State_NeutralBadge);
+    ButtonActionControl* tab = &BsMenuMgr::s_pInstance->m_pBsMenuTab->m_ButtonControl1;
+    if (tab->IsSelectOkDone() || tab->IsSelectOkOngoing() || m_IsSideLocked == true || m_IsLocked) {
         return;
     }
-    if (!m_IsBadgeSide) {
-        m_IsBadgeSide = true;
-        UpdateBadgeSide();
+    if (m_BadgeCursor == BADGE_NONE) {
         for (s32 i = 0; i < BADGE_NUM; i++) {
-            if (m_Badges[i].m_Level != BadgeExplainWindow::LEVEL_NONE) {
-                SetFlagVisible(m_Badges[i].m_pRoot, true);
+            BadgeIcon* icon = &m_Badges[i];
+            if (icon->m_pRoot->IsVisible()) {
+                icon->m_Control.ButtonActionControl::Update();
+                icon->m_Layout.Animate();
+            }
+            if (icon->m_Control.IsSelectOkDone() || icon->m_Control.IsSelectOkOngoing()) {
+                m_BadgeCursor = i;
+                BsMenuTab::s_Flags |= BsMenuTab::DO_NOT_UPDATE_BUTTONS;
+                m_IsDecided = true;
+                return;
             }
         }
+        return;
     }
-    badgeAnim->IncreaseFrame();
-    badge->Animate();
+    BadgeIcon* icon = &m_Badges[m_BadgeCursor];
+    if (icon->m_pRoot->IsVisible()) {
+        icon->m_Control.ButtonActionControl::Update();
+        icon->m_Layout.Animate();
+    }
+    if (!m_Badges[m_BadgeCursor].m_Control.IsSelectOkDone()) {
+        return;
+    }
+    m_Badges[m_BadgeCursor].m_Control.Reset();
+    m_Badges[m_BadgeCursor].m_Control.UnselectActive();
+    nw::lyt::Pane* parent = m_Panes[PANE_BADGE_CURSOR]->m_pParent;
+    if (parent != NULL) {
+        parent->RemoveChild(m_Panes[PANE_BADGE_CURSOR]);
+    }
+    if (m_ChosenBadge != BADGE_NONE) {
+        m_Badges[m_ChosenBadge].m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        m_Badges[m_ChosenBadge].m_Layout.Animate();
+    }
+    m_ChosenBadge = m_BadgeCursor;
+    m_BadgeCursor = BADGE_NONE;
+    m_Badges[m_ChosenBadge].m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    SetFlagVisible(m_Panes[PANE_BADGE_CURSOR], true);
+    m_Badges[m_ChosenBadge].m_pRoot->InsertChild(m_Badges[m_ChosenBadge].m_pRing, m_Panes[PANE_BADGE_CURSOR]);
+    Change(&Passport::State_PlayBadgeSelectAmime);
+    m_BadgeLayout.Animate();
 }
 
-// 0x006AF770 CommentFadeIn
-void Passport::State_CommentFadeIn()
+// 0x006AE2D4 (name is ours)
+void Passport::UpdateSideButton()
 {
-    if (m_Comment.UpdateAnimation()) {
-        Change(&Passport::State_NeutralProfile);
+    if (m_BadgeCursor != BADGE_NONE) {
+        return;
+    }
+    ButtonActionControl* tab = &BsMenuMgr::s_pInstance->m_pBsMenuTab->m_ButtonControl1;
+    if (tab->IsSelectOkDone() || tab->IsSelectOkOngoing() || m_IsSideLocked == true || m_IsLocked) {
+        return;
+    }
+    ButtonActionControl* control = &m_BadgeControl;
+    control->ButtonActionControl::Update();
+    if (control->IsSelectingOk()) {
+        BsMenuTab::s_Flags |= BsMenuTab::DO_NOT_UPDATE_BUTTONS;
+        m_IsDecided = true;
+        return;
+    }
+    if (control->IsSelectOkDone()) {
+        if (m_Panes[PANE_BADGE_EXPLAIN]->IsVisible()) {
+            Change(&Passport::State_ExplainOut);
+        } else {
+            Change(&Passport::State_ChangeProfile);
+        }
+        control->Reset();
+        control->UnselectCurrent();
+        control->ResetSelectAll();
+    }
+    if (m_BadgeControl.m_pCurrent != NULL) {
+        m_BadgeLayout.Animate();
     }
 }
 
-// 0x006AF7A0 ExplainFadeIn
-void Passport::State_ExplainFadeIn()
+// 0x006AEA10 Out
+void Passport::State_Out()
 {
-    if (m_BadgeExplain.UpdateAnimation()) {
-        Change(&Passport::State_NeutralBadge);
+    bool isDone;
+    if (g_Unknown954378 != 0) {
+        if (m_Panes[PANE_BADGE]->IsVisible()) {
+            isDone = m_BadgeInOut.Update();
+        } else {
+            isDone = m_ProfileInOut.Update();
+        }
+        if (m_HasComment) {
+            isDone &= m_Comment.UpdateAnimation();
+        }
+        if (m_Panes[PANE_BADGE_EXPLAIN]->IsVisible()) {
+            isDone &= m_BadgeExplain.m_InOut.Update();
+        }
+    } else {
+        isDone = m_Comment.UpdateAnimation();
+        isDone &= m_BadgeExplain.UpdateAnimation();
+        isDone &= m_ProfileAnims[PROFILE_ANIM_OUT].IsDone();
+        isDone &= m_BadgeAnims[BADGE_ANIM_OUT].IsDone();
+        m_ProfileAnims[PROFILE_ANIM_OUT].IncreaseFrame();
+        m_ProfileLayout.Animate();
+        m_BadgeAnims[BADGE_ANIM_OUT].IncreaseFrame();
+        m_BadgeLayout.Animate();
     }
+    if (!isDone) {
+        return;
+    }
+    if (m_ProfileAnims[PROFILE_ANIM_OUT].m_IsBound) {
+        m_ProfileLayout.UnbindAnimation(&m_ProfileAnims[PROFILE_ANIM_OUT], m_pProfileGroup, false);
+    }
+    if (m_BadgeAnims[BADGE_ANIM_OUT].m_IsBound) {
+        m_BadgeLayout.UnbindAnimation(&m_BadgeAnims[BADGE_ANIM_OUT], m_pBadgeGroup, false);
+    }
+    ResetBadgeCursor();
+    m_ProfileControl.UnselectActive();
+    m_Comment.m_Control.UnselectActive();
+    m_BadgeControl.UnselectActive();
+    for (u32 i = 0; i < BADGE_NUM; i++) {
+        m_Badges[i].m_Control.Reset();
+        m_Badges[i].m_Control.UnselectActive();
+    }
+    if (g_SavedMoneyKind != BsTimeBelWindow::MONEY_KIND_NONE && g_Unknown951014 != 0) {
+        BsTimeBelWindow::ShowMoney(g_SavedMoneyKind);
+        g_SavedMoneyKind = BsTimeBelWindow::MONEY_KIND_NONE;
+    }
+    Change(&Passport::State_Idle);
 }
 
 // 0x006AF7D4 ChangeBadge
@@ -791,21 +757,50 @@ void Passport::SetDreamTitle()
     m_DreamShadowText.CommitText();
 }
 
-// 0x006AFAE4 CommentFadeOut
-void Passport::State_CommentFadeOut()
+// 0x006AF12C ExplainOut
+void Passport::State_ExplainOut()
 {
-    if (m_Comment.UpdateAnimation()) {
-        SetFlagVisible(m_Panes[PANE_COMMENT], false);
-        Change(&Passport::State_ChangeBadge);
+    if (m_BadgeExplain.UpdateAnimation()) {
+        SetFlagVisible(m_Panes[PANE_BADGE_EXPLAIN], false);
+        Change(&Passport::State_ChangeProfile);
     }
 }
 
-// 0x006AFB2C ExplainFadeOut
-void Passport::State_ExplainFadeOut()
+// 0x006AF5E8 ChangeBadge
+void Passport::State_ChangeBadge()
 {
-    if (m_BadgeExplain.UpdateAnimation()) {
-        Change(&Passport::State_ExplainFadeIn);
+    ssys::ma::lyt::Animation* profileAnim = &m_ProfileAnims[PROFILE_ANIM_CHANGE_00];
+    ::Layout* profile = &m_ProfileLayout;
+    if (!profileAnim->IsDone()) {
+        profileAnim->IncreaseFrame();
+        profile->Animate();
+        return;
     }
+    ssys::ma::lyt::Animation* badgeAnim = &m_BadgeAnims[BADGE_ANIM_CHANGE_01];
+    ::Layout* badge = &m_BadgeLayout;
+    if (badgeAnim->IsDone()) {
+        profileAnim->SetFrame(0.0f);
+        profile->Animate();
+        profile->UnbindAnimation(profileAnim, profile->FindGroup("G_change_00"), false);
+        badge->UnbindAnimation(badgeAnim, badge->FindGroup("G_change_00"), false);
+        if (BsTimeBelWindow::IsMoneyShown()) {
+            g_SavedMoneyKind = BsTimeBelWindow::GetMoneyKind();
+            BsTimeBelWindow::HideMoney();
+        }
+        Change(&Passport::State_NeutralBadge);
+        return;
+    }
+    if (!m_IsBadgeSide) {
+        m_IsBadgeSide = true;
+        UpdateBadgeSide();
+        for (s32 i = 0; i < BADGE_NUM; i++) {
+            if (m_Badges[i].m_Level != BadgeExplainWindow::LEVEL_NONE) {
+                SetFlagVisible(m_Badges[i].m_pRoot, true);
+            }
+        }
+    }
+    badgeAnim->IncreaseFrame();
+    badge->Animate();
 }
 
 // 0x006AFB60 NeutralProfile
@@ -890,35 +885,12 @@ void Passport::SetupProfileButton()
     m_ProfileControl.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_CURSOR;
 }
 
-// 0x006AFE3C ChangeProfile
-void Passport::State_ChangeProfile()
+// 0x006AF770 CommentFadeIn
+void Passport::State_CommentFadeIn()
 {
-    ssys::ma::lyt::Animation* badgeAnim = &m_BadgeAnims[BADGE_ANIM_CHANGE_00];
-    ::Layout* badge = &m_BadgeLayout;
-    if (!badgeAnim->IsDone()) {
-        badgeAnim->IncreaseFrame();
-        badge->Animate();
-        return;
+    if (m_Comment.UpdateAnimation()) {
+        Change(&Passport::State_NeutralProfile);
     }
-    ::Layout* profile = &m_ProfileLayout;
-    if (m_ProfileAnims[PROFILE_ANIM_CHANGE_01].IsDone()) {
-        badgeAnim->SetFrame(0.0f);
-        badge->Animate();
-        profile->UnbindAnimation(&m_ProfileAnims[PROFILE_ANIM_CHANGE_01], profile->FindGroup("G_change_00"), false);
-        badge->UnbindAnimation(badgeAnim, badge->FindGroup("G_change_00"), false);
-        if (m_HasComment == true) {
-            Change(&Passport::State_CommentFadeIn);
-        } else {
-            Change(&Passport::State_NeutralProfile);
-        }
-        return;
-    }
-    if (m_IsBadgeSide == true) {
-        m_IsBadgeSide = false;
-        UpdateBadgeSide();
-    }
-    m_ProfileAnims[PROFILE_ANIM_CHANGE_01].IncreaseFrame();
-    profile->Animate();
 }
 
 // 0x006AFF74 ChangeProfile
@@ -1013,29 +985,12 @@ void Passport::SetStarSign(const u8* date)
     profile->UnbindAnimation(&m_ProfileAnims[PROFILE_ANIM_STAR], profile->FindGroup("G_star"), false);
 }
 
-// 0x006B0470 PlayBadgeSelectAmime
-void Passport::State_PlayBadgeSelectAmime()
+// 0x006AF7A0 ExplainFadeIn
+void Passport::State_ExplainFadeIn()
 {
-    ssys::ma::lyt::Animation* anim = &m_BadgeAnims[BADGE_ANIM_SELECT_OK];
-    if (anim->IsDone()) {
-        if (m_Panes[PANE_BADGE_EXPLAIN]->IsVisible()) {
-            Change(&Passport::State_ExplainFadeOut);
-        } else {
-            Change(&Passport::State_ExplainIn);
-        }
-    } else {
-        anim->IncreaseFrame();
-        m_BadgeLayout.Animate();
+    if (m_BadgeExplain.UpdateAnimation()) {
+        Change(&Passport::State_NeutralBadge);
     }
-    if (m_ChosenBadge == BADGE_NONE) {
-        return;
-    }
-    BadgeIcon* icon = &m_Badges[m_ChosenBadge];
-    if (icon->m_pRoot->IsVisible()) {
-        icon->m_Control.ButtonActionControl::Update();
-        icon->m_Layout.Animate();
-    }
-    m_Badges[m_ChosenBadge].m_Layout.Animate();
 }
 
 // 0x006B0564 PlayBadgeSelectAmime
@@ -1068,11 +1023,13 @@ void Passport::Draw()
     }
 }
 
-// 0x006B068C slot 0x0C
-// 0x007769D4 (thunk)
-void Passport::StartIn()
+// 0x006AFAE4 CommentFadeOut
+void Passport::State_CommentFadeOut()
 {
-    Change(&Passport::State_In);
+    if (m_Comment.UpdateAnimation()) {
+        SetFlagVisible(m_Panes[PANE_COMMENT], false);
+        Change(&Passport::State_ChangeBadge);
+    }
 }
 
 // 0x006B06A4 (name is ours)
@@ -1081,11 +1038,35 @@ void Passport::DrawProfile()
     ssys::ma::lyt::LayoutMgr::Get()->Register(&m_ProfileLayout, false);
 }
 
-// 0x006B06C4 slot 0x14
-// 0x007769F0 (thunk)
-void Passport::StartOut()
+// 0x006AFE3C ChangeProfile
+void Passport::State_ChangeProfile()
 {
-    Change(&Passport::State_Out);
+    ssys::ma::lyt::Animation* badgeAnim = &m_BadgeAnims[BADGE_ANIM_CHANGE_00];
+    ::Layout* badge = &m_BadgeLayout;
+    if (!badgeAnim->IsDone()) {
+        badgeAnim->IncreaseFrame();
+        badge->Animate();
+        return;
+    }
+    ::Layout* profile = &m_ProfileLayout;
+    if (m_ProfileAnims[PROFILE_ANIM_CHANGE_01].IsDone()) {
+        badgeAnim->SetFrame(0.0f);
+        badge->Animate();
+        profile->UnbindAnimation(&m_ProfileAnims[PROFILE_ANIM_CHANGE_01], profile->FindGroup("G_change_00"), false);
+        badge->UnbindAnimation(badgeAnim, badge->FindGroup("G_change_00"), false);
+        if (m_HasComment == true) {
+            Change(&Passport::State_CommentFadeIn);
+        } else {
+            Change(&Passport::State_NeutralProfile);
+        }
+        return;
+    }
+    if (m_IsBadgeSide == true) {
+        m_IsBadgeSide = false;
+        UpdateBadgeSide();
+    }
+    m_ProfileAnims[PROFILE_ANIM_CHANGE_01].IncreaseFrame();
+    profile->Animate();
 }
 
 // 0x006B06E4 slot 0x1C
@@ -1313,16 +1294,41 @@ void Passport::ResetCommentControl()
     m_Comment.m_Control.ResetSelectAll();
 }
 
-// 0x00767CB0 (copy in the area of the inline functions; the original calls it)
-// 0x00776CA0 (thunk)
-bool Passport::IsInDone() const
+// 0x006B0470 PlayBadgeSelectAmime
+void Passport::State_PlayBadgeSelectAmime()
 {
-    return !IsState(&Passport::State_In) && !IsState(&Passport::State_CommentFadeIn);
+    ssys::ma::lyt::Animation* anim = &m_BadgeAnims[BADGE_ANIM_SELECT_OK];
+    if (anim->IsDone()) {
+        if (m_Panes[PANE_BADGE_EXPLAIN]->IsVisible()) {
+            Change(&Passport::State_ExplainFadeOut);
+        } else {
+            Change(&Passport::State_ExplainIn);
+        }
+    } else {
+        anim->IncreaseFrame();
+        m_BadgeLayout.Animate();
+    }
+    if (m_ChosenBadge == BADGE_NONE) {
+        return;
+    }
+    BadgeIcon* icon = &m_Badges[m_ChosenBadge];
+    if (icon->m_pRoot->IsVisible()) {
+        icon->m_Control.ButtonActionControl::Update();
+        icon->m_Layout.Animate();
+    }
+    m_Badges[m_ChosenBadge].m_Layout.Animate();
 }
 
-// 0x00767D34 (copy in the area of the inline functions; the original calls it)
-// 0x00776D28 (thunk)
-bool Passport::IsOutDone() const
+// 0x006AFB2C ExplainFadeOut
+void Passport::State_ExplainFadeOut()
 {
-    return !IsState(&Passport::State_Out) && !IsState(&Passport::State_CommentFadeOut);
+    if (m_BadgeExplain.UpdateAnimation()) {
+        Change(&Passport::State_ExplainFadeIn);
+    }
+}
+
+// 0x00767C94
+bool Passport::IsBadgeSelected() const
+{
+    return m_BadgeCursor != BADGE_NUM + 1;
 }

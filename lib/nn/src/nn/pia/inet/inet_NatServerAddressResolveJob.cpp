@@ -12,26 +12,22 @@ namespace {
 const s32 RESOLVE_TIMEOUT_MSEC = 30000;
 } // namespace
 
-// 0x0040C388
-nn::pia::common::ExecuteResult nn::pia::inet::NatServerAddressResolveJob::StepResolve()
+// 0x0040C554 | fefates:callgraph [tier C]
+nn::Result nn::pia::inet::NatServerAddressResolveJob::Startup(nn::pia::common::CallContext* pCallContext, nn::pia::inet::NatTraverser* pNatTraverser)
 {
-    if (m_pNatTraverser != NULL && m_pCallContext != NULL && !m_pNatTraverser->IsStartupCancelled()) {
-        common::TimeSpan timeout(common::TimeSpan::GetTicksPerMSec().GetTick() * RESOLVE_TIMEOUT_MSEC);
-        common::Time now;
-        now.SetNow();
-        m_Deadline = now + timeout;
-        m_Result = m_pNatTraverser->UpdateNatServerAddress();
-        if (m_Result.IsSuccess()) {
-            if (m_pNatTraverser->m_ServerAddresses.GetNum() == 0) {
-                m_Result = common::RESULT_NAT_SERVER_NOT_FOUND;
-            } else {
-                m_pNatTraverser->StartNatTraversal();
-            }
-        }
-        m_Deadline = common::Time();
+    if (pCallContext == NULL || pNatTraverser == NULL) {
+        return common::RESULT_INVALID_ARGUMENT;
     }
-    SetStep(&NatServerAddressResolveJob::StepComplete, "NatServerAddressResolveJob::StepComplete");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE_FOREGROUND);
+    m_pCallContext = pCallContext;
+    if (!pCallContext->InitiateCall()) {
+        return common::RESULT_INVALID_STATE;
+    }
+    m_Deadline = common::Time();
+    m_pNatTraverser = pNatTraverser;
+    m_Result = nn::Result();
+    SetStep(&NatServerAddressResolveJob::StepResolve, "NatServerAddressResolveJob::StepResolve");
+    common::StepSequenceJob::Reset(true);
+    return nn::Result();
 }
 
 // 0x0040C4A0 | fefates:bytes [tier B]
@@ -61,22 +57,26 @@ void nn::pia::inet::NatServerAddressResolveJob::CancelCleanup()
     m_pNatTraverser = NULL;
 }
 
-// 0x0040C554 | fefates:callgraph [tier C]
-nn::Result nn::pia::inet::NatServerAddressResolveJob::Startup(nn::pia::common::CallContext* pCallContext, nn::pia::inet::NatTraverser* pNatTraverser)
+// 0x0040C388
+nn::pia::common::ExecuteResult nn::pia::inet::NatServerAddressResolveJob::StepResolve()
 {
-    if (pCallContext == NULL || pNatTraverser == NULL) {
-        return common::RESULT_INVALID_ARGUMENT;
+    if (m_pNatTraverser != NULL && m_pCallContext != NULL && !m_pNatTraverser->IsStartupCancelled()) {
+        common::TimeSpan timeout(common::TimeSpan::GetTicksPerMSec().GetTick() * RESOLVE_TIMEOUT_MSEC);
+        common::Time now;
+        now.SetNow();
+        m_Deadline = now + timeout;
+        m_Result = m_pNatTraverser->UpdateNatServerAddress();
+        if (m_Result.IsSuccess()) {
+            if (m_pNatTraverser->m_ServerAddresses.GetNum() == 0) {
+                m_Result = common::RESULT_NAT_SERVER_NOT_FOUND;
+            } else {
+                m_pNatTraverser->StartNatTraversal();
+            }
+        }
+        m_Deadline = common::Time();
     }
-    m_pCallContext = pCallContext;
-    if (!pCallContext->InitiateCall()) {
-        return common::RESULT_INVALID_STATE;
-    }
-    m_Deadline = common::Time();
-    m_pNatTraverser = pNatTraverser;
-    m_Result = nn::Result();
-    SetStep(&NatServerAddressResolveJob::StepResolve, "NatServerAddressResolveJob::StepResolve");
-    common::StepSequenceJob::Reset(true);
-    return nn::Result();
+    SetStep(&NatServerAddressResolveJob::StepComplete, "NatServerAddressResolveJob::StepComplete");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE_FOREGROUND);
 }
 
 // 0x0040C5FC | fefates:bytes [tier B]

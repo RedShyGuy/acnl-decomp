@@ -1161,4 +1161,46 @@ bool TalkSystem::IsIdle() const
 {
     return m_State == STATE_IDLE;
 }
+
+// 0x0075DD8C
+bool TalkSystem::IsKept() const
+{
+    return m_State == STATE_KEEP;
+}
+
+// 0x0075DDA0 (name is ours)
+bool TalkSystem::IsChoosing() const
+{
+    return m_State == STATE_CHOICE;
+}
+
+// 0x0075DD68
+bool TalkSystem::IsWaitIconActive() const
+{
+    return m_WaitIconTime != 0;
+}
+
+// 0x0075BCAC
+bool TalkLabel::HasLabel() const
+{
+    return ((m_Flags & FLAG_INDEX) != 0 && m_Index != -1) || ((m_Flags & FLAG_NUMBER) != 0 && m_Number != -1) ||
+           ((m_Flags & FLAG_LABEL) != 0 && !m_Label.isEmpty());
+}
+
+// 0x0075E138
+s32 TalkSystem::GetTextNum()
+{
+    return m_Message.GetTextNum();
+}
+
+// 0x0075DE94
+s32 TalkSystem::GetMessageIndex() const
+{
+    return m_pMessage->m_Index;
+}
+
+// 0x005EA860
+TalkAttribute::TalkAttribute() : pData(NULL), speaker(SPEAKER_NUM)
+{
+}
 } // namespace script

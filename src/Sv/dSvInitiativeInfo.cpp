@@ -40,7 +40,7 @@ inline u32 HasUnlockedKappn(u32 townSlot)
 // (inline) the house of the player of the town slot has reached the level 2 (SvPlayerHouse::GetLevel)
 inline u32 HasBiggerHouse(u32 townSlot)
 {
-    return GetGardenPlus()->data.townData.playerHouses.Get(townSlot)->GetLevel() >= 2;
+    return GetGardenPlus()->data.GetPlayerHouse(townSlot)->GetLevel() >= 2;
 }
 
 // (inline) not Weeding Day and Leif's shop is open (SvLeifShop::unlockStatus >= 2)

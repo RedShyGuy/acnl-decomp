@@ -19,16 +19,34 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchLeaveSessionJob::Comple
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
+// 0x00420820
+void nn::pia::local::LocalMatchLeaveSessionJob::vf_0x1C()
+{
+    SetStep(&LeaveSessionJob::MeshCleanup, "LeaveSessionJob::MeshCleanup");
+}
+
+// 0x00420968
+void nn::pia::local::LocalMatchLeaveSessionJob::vf_0x20()
+{
+    SetStep(&LocalMatchLeaveSessionJob::CompleteProcess, "LocalMatchLeaveSessionJob::CompleteProcess");
+}
+
 // 0x004207C8
 void nn::pia::local::LocalMatchLeaveSessionJob::vf_0x24()
 {
     SetStep(&LeaveSessionJob::LeaveCurrentMatchmakeSession, "LeaveSessionJob::LeaveCurrentMatchmakeSession");
 }
 
-// 0x00420820
-void nn::pia::local::LocalMatchLeaveSessionJob::vf_0x1C()
+// 0x00420960
+bool nn::pia::local::LocalMatchLeaveSessionJob::vf_0x2C()
 {
-    SetStep(&LeaveSessionJob::MeshCleanup, "LeaveSessionJob::MeshCleanup");
+    return false;
+}
+
+// 0x004209BC
+void nn::pia::local::LocalMatchLeaveSessionJob::vf_0x28()
+{
+    SetStep(&LocalMatchLeaveSessionJob::RetryLeaveCurrentMatchmakeSession, "LocalMatchLeaveSessionJob::RetryLeaveCurrentMatchmakeSession");
 }
 
 // 0x00420868
@@ -47,24 +65,6 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchLeaveSessionJob::RetryL
     }
     SetStep(&LeaveSessionJob::WaitLeaveCurrentMatchmakeSession, "LeaveSessionJob::WaitLeaveCurrentMatchmakeSession");
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-}
-
-// 0x00420960
-bool nn::pia::local::LocalMatchLeaveSessionJob::vf_0x2C()
-{
-    return false;
-}
-
-// 0x00420968
-void nn::pia::local::LocalMatchLeaveSessionJob::vf_0x20()
-{
-    SetStep(&LocalMatchLeaveSessionJob::CompleteProcess, "LocalMatchLeaveSessionJob::CompleteProcess");
-}
-
-// 0x004209BC
-void nn::pia::local::LocalMatchLeaveSessionJob::vf_0x28()
-{
-    SetStep(&LocalMatchLeaveSessionJob::RetryLeaveCurrentMatchmakeSession, "LocalMatchLeaveSessionJob::RetryLeaveCurrentMatchmakeSession");
 }
 
 // 0x00420A24

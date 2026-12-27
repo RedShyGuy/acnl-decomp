@@ -121,14 +121,6 @@ void BsMenuLetterEditer::State_End()
     // empty (in the original too)
 }
 
-// 0x002DA8C8 メロディ
-void BsMenuLetterEditer::State_Melody()
-{
-    if (BsMenuMgr::s_Result != BsMenuMgr::RESULT_NONE) {
-        Change(&BsMenuLetterEditer::State_Edit);
-    }
-}
-
 // 0x002DA8F8 終了
 void BsMenuLetterEditer::Trans_End()
 {
@@ -191,14 +183,6 @@ void BsMenuLetterEditer::UpdateMelodyButton()
     m_IsAnimating = false;
 }
 
-// 0x002DAAE0 メロディの生成
-void BsMenuLetterEditer::State_OpenMelody()
-{
-    if (BsMenuMgr::OpenNextMelody1()) {
-        Change(&BsMenuLetterEditer::State_Melody);
-    }
-}
-
 // 0x002DAB0C メロディの生成
 void BsMenuLetterEditer::Trans_OpenMelody()
 {
@@ -234,6 +218,22 @@ void BsMenuLetterEditer::State_KeyboardOut()
         Change(&BsMenuLetterEditer::State_End);
     } else {
         Change(&BsMenuLetterEditer::State_OpenMelody);
+    }
+}
+
+// 0x002DAAE0 メロディの生成
+void BsMenuLetterEditer::State_OpenMelody()
+{
+    if (BsMenuMgr::OpenNextMelody1()) {
+        Change(&BsMenuLetterEditer::State_Melody);
+    }
+}
+
+// 0x002DA8C8 メロディ
+void BsMenuLetterEditer::State_Melody()
+{
+    if (BsMenuMgr::s_Result != BsMenuMgr::RESULT_NONE) {
+        Change(&BsMenuLetterEditer::State_Edit);
     }
 }
 

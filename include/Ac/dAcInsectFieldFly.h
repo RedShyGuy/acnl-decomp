@@ -15,9 +15,10 @@ class AcInsectFieldFly : public ::AcInsectFieldBase
 {
 public:
     AcInsectFieldFly(); // 0x002A89D8
-    // (both entries call the body of AcInsectFieldBase with the VTT argument)
-    virtual ~AcInsectFieldFly(); // 0x002A8A24 slot 0x00
+    // (both entries call the body of AcInsectFieldBase with the VTT argument; inline: the derived classes call that
+    // body directly)
     // 0x002A8A0C slot 0x04 (deleting dtor)
+    virtual ~AcInsectFieldFly() {} // 0x002A8A24 slot 0x00
     // AcInsectFieldBase::Move, keeping the result of UpdateGround
     void Move(); // 0x002A8860 slot 0x64
 

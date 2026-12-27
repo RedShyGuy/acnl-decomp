@@ -26,10 +26,7 @@ struct Tag
     // the first byte of the arguments (name is ours)
     // (game code, not decompiled yet; name is ours) the first byte of the arguments and num u16 values behind it
     void GetArgs(u8* first, u16* values, u32 num) const; // 0x0075B5E4
-    void GetArg(u8* value) const // 0x0075B938
-    {
-        *value = *reinterpret_cast<const u8*>(args);
-    }
+    void GetArg(u8* value) const; // 0x0075B938
 
     const char16* data;   // 0x00
     s32 group;            // 0x04 (none: 0x7FFFFFFF)

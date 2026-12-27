@@ -379,7 +379,7 @@ void SvReturnToLoad()
 void SvProc::ApplyMovePlayerPls()
 {
     SvCopyPlayer(GetGardenData()->players.Get(0), &GetMovePlayerPls()->player);
-    Func24E16C(GetGardenData()->townData.playerHouses.Get(0), &GetMovePlayerPls()->house);
+    Func24E16C(GetGardenData()->GetPlayerHouse(0), &GetMovePlayerPls()->house);
     Func6CDAB8(GetSecretStorage(GetSharedData(), 0), &GetMovePlayerPls()->unk_0xB6B0);
     if (GetMovePlayerPls()->unk_0xC8B0) {
         GetGardenData()->townData.townFlags.unk_0xD_3 = 1;

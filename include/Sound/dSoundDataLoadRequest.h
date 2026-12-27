@@ -29,10 +29,7 @@ public:
     void Request(nw::snd::SoundHeap* heap, u32 itemId); // 0x0032206C
     // takes the request out of the list of the thread
     void Cancel(); // 0x0013E474
-    bool IsBusy() const // 0x0013CEF0
-    {
-        return m_State == STATE_QUEUED || m_State == STATE_LOADING;
-    }
+    bool IsBusy() const; // 0x0013CEF0
 
     volatile u8 m_State;          // 0x0C (State; the thread changes it)
     nw::snd::SoundHeap* m_pHeap;  // 0x10

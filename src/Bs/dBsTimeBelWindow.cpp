@@ -2435,3 +2435,15 @@ BsTimeBelWindow::~BsTimeBelWindow()
 template void state::Mode<BsTimeBelWindow>::Change(Func func);
 // 0x0081CF90
 template void state::Mode<BsTimeBelWindow::MoneyProc>::Change(Func func);
+
+// 0x0070EFE4
+u32 BsTimeBelWindow::Packet::GetMode() const
+{
+    return m_Word >> 30;
+}
+
+// 0x0070EFD4
+u32 BsTimeBelWindow::Packet::GetRequest() const
+{
+    return (static_cast<u32>(m_Bytes[0]) << 26) >> 30;
+}

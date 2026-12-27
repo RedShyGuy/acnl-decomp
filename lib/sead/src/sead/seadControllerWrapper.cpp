@@ -1,4 +1,5 @@
 #include "sead/RuntimeTypeInfo/seadDerive.h"
+#include "nn/nstd/nstd_String.h"
 #include "sead/seadController.h"
 #include "sead/seadControllerWrapper.h"
 #include "sead/seadControllerWrapperBase.h"
@@ -17,7 +18,7 @@ void sead::ControllerWrapper::setPadConfig(s32 padBitMax, const u8* padConfig, b
         return;
     }
     mPadBitMax = padBitMax;
-    std::memcpy(mPadConfig, padConfig, padBitMax);
+    nnnstdMemCpy(mPadConfig, padConfig, padBitMax);
     mLeftStickCrossStartBit = -1;
     mRightStickCrossStartBit = -1;
     if (useStickCross) {
@@ -75,7 +76,7 @@ void sead::ControllerWrapper::calc(u32 prevHold, bool prevPointerOn)
 // 0x00548E10 (name is ours)
 sead::ControllerWrapper::ControllerWrapper() : ControllerWrapperBase()
 {
-    std::memcpy(mPadConfig, s_DefaultPadConfig, sizeof(mPadConfig));
+    nnnstdMemCpy(mPadConfig, s_DefaultPadConfig, sizeof(mPadConfig));
 }
 
 } // namespace sead

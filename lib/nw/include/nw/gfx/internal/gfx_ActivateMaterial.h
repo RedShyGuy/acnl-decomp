@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nstd/nstd_String.h"
 #include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/detail/gx_Context.h"
@@ -238,7 +239,7 @@ inline void PutFragmentOperation(res::ResMaterialData* pOperation)
             }
         }
     }
-    std::memcpy(nn::gx::detail::s_pCommandBufferCurrent, g_BufferAccessCommand, sizeof(g_BufferAccessCommand));
+    nnnstdMemCpy(nn::gx::detail::s_pCommandBufferCurrent, g_BufferAccessCommand, sizeof(g_BufferAccessCommand));
     nn::gx::detail::s_pCommandBufferCurrent += sizeof(g_BufferAccessCommand) / sizeof(u32);
 }
 } // namespace activation
@@ -331,7 +332,7 @@ inline void ActivateMaterial(RenderContext* pRenderContext, const Material* pMat
             const res::ResPixelBasedTextureMapperData* pMapper = pMappers->textureMappers[i].To<res::ResPixelBasedTextureMapperData>();
             if (pMapper != NULL) {
                 units |= 1 << i;
-                std::memcpy(nn::gx::detail::s_pCommandBufferCurrent, pMapper->commands, pMapper->commandSize);
+                nnnstdMemCpy(nn::gx::detail::s_pCommandBufferCurrent, pMapper->commands, pMapper->commandSize);
                 nn::gx::detail::s_pCommandBufferCurrent += pMapper->commandSize / sizeof(u32);
             }
         }

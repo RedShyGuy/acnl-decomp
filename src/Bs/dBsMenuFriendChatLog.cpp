@@ -107,6 +107,36 @@ void BsMenuFriendChatLog::SetupScrollBar()
     m_ScrollBar.m_IsScrollByPad = true;
 }
 
+// 0x002F1D80 Neutral
+void BsMenuFriendChatLog::Trans_Neutral()
+{
+    const s32 scroll = m_ScrollBar.m_Scroll;
+    const s32 prev = m_PrevHistoryNum;
+    const s32 num = netgame::NetGameMgr::s_pInstance->m_BestFriendMgr.GetHistoryCount();
+    m_HistoryNum = num;
+    m_PrevHistoryNum = num;
+    m_ScrollBar.SetItemNum(num, false);
+    m_ScrollBar.Scroll(m_HistoryNum + scroll - prev);
+    m_ScrollBar.SetFrozen(false);
+}
+
+// 0x002F1DFC In
+void BsMenuFriendChatLog::State_In()
+{
+    if (!m_ListInAnim.IsDone() || !m_BaseInAnim.IsDone() || m_Button.m_Control.IsBusy()) {
+        m_ListInAnim.IncreaseFrame();
+        m_ListLayout.Animate();
+        m_BaseInAnim.IncreaseFrame();
+        m_BaseLayout.Animate();
+        m_ScrollBar.Process();
+        m_Button.Update();
+        return;
+    }
+    m_ListLayout.UnbindAnimation(&m_ListInAnim, m_ListLayout.FindGroup("G_inout"), false);
+    m_BaseLayout.UnbindAnimation(&m_BaseInAnim, m_BaseLayout.FindGroup("G_inout"), false);
+    Change(&BsMenuFriendChatLog::State_Neutral);
+}
+
 // 0x002F1C0C Neutral
 void BsMenuFriendChatLog::State_Neutral()
 {
@@ -139,36 +169,6 @@ void BsMenuFriendChatLog::State_Neutral()
     if (m_ScrollBar.m_IsDragging == true) {
         Change(&BsMenuFriendChatLog::State_MoveScroll);
     }
-}
-
-// 0x002F1D80 Neutral
-void BsMenuFriendChatLog::Trans_Neutral()
-{
-    const s32 scroll = m_ScrollBar.m_Scroll;
-    const s32 prev = m_PrevHistoryNum;
-    const s32 num = netgame::NetGameMgr::s_pInstance->m_BestFriendMgr.GetHistoryCount();
-    m_HistoryNum = num;
-    m_PrevHistoryNum = num;
-    m_ScrollBar.SetItemNum(num, false);
-    m_ScrollBar.Scroll(m_HistoryNum + scroll - prev);
-    m_ScrollBar.SetFrozen(false);
-}
-
-// 0x002F1DFC In
-void BsMenuFriendChatLog::State_In()
-{
-    if (!m_ListInAnim.IsDone() || !m_BaseInAnim.IsDone() || m_Button.m_Control.IsBusy()) {
-        m_ListInAnim.IncreaseFrame();
-        m_ListLayout.Animate();
-        m_BaseInAnim.IncreaseFrame();
-        m_BaseLayout.Animate();
-        m_ScrollBar.Process();
-        m_Button.Update();
-        return;
-    }
-    m_ListLayout.UnbindAnimation(&m_ListInAnim, m_ListLayout.FindGroup("G_inout"), false);
-    m_BaseLayout.UnbindAnimation(&m_BaseInAnim, m_BaseLayout.FindGroup("G_inout"), false);
-    Change(&BsMenuFriendChatLog::State_Neutral);
 }
 
 // 0x002F1EF8 In

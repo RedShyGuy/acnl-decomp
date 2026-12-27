@@ -95,3 +95,9 @@ bool ChangeStockCooler::IsIconIndex(s32 index) const
 {
     return m_FirstIconIndex <= index && index < m_FirstIconIndex + ICON_NUM;
 }
+
+// 0x0071F9A8
+const SvFgName* ChangeStockCooler::GetItem(s32 index)
+{
+    return Func720E88(PlayerGetOwnSvPlayer()->islandBox, GetSlot(index) + (m_Pages[m_Holder] - 1) * ICON_NUM);
+}

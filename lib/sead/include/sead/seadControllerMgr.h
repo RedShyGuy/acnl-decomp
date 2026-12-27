@@ -73,15 +73,7 @@ public:
     // the instance callback of the task
     static void setInstance_(TaskBase* task); // 0x00541B54 | nintendogs:bytes [tier A]
     // the device of id (NULL if there is none)
-    ControlDevice* getControlDevice(ControllerDefine::DeviceId id) const // 0x0074B404 | nintendogs:bytes [tier A]
-    {
-        for (ControlDevice* device = mDevices.front(); device != mDevices.endObj(); device = mDevices.next(device)) {
-            if (device->mId == id) {
-                return device;
-            }
-        }
-        return NULL;
-    }
+    ControlDevice* getControlDevice(ControllerDefine::DeviceId id) const; // 0x0074B404 | nintendogs:bytes [tier A]
 
     // (inline, name is ours) the controller of the index (NULL: none)
     Controller* getController(s32 index) const

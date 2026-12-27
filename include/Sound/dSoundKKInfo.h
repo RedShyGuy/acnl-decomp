@@ -47,57 +47,15 @@ public:
         }
         return SEQ_BGM_KK01_SANBIKA;
     }
-    u32 GetEndTick(u32 song) const // 0x0070F664
-    {
-        return song < SONG_NUM ? s_Songs[song]._8 : 0x1E5F;
-    }
-    u8 Get6(u32 song) const // 0x0070F68C
-    {
-        return song < SONG_NUM ? s_Songs[song]._6 : 2;
-    }
-    u8 GetMainBeats(u32 song) const // 0x0070F6B0
-    {
-        if (song > SONG_NUM) {
-            return 40;
-        }
-        if (song == SONG_NUM) {
-            return 36;
-        }
-        return s_Songs[song]._11;
-    }
-    u8 GetIntroBeats(u32 song) const // 0x0070F6DC
-    {
-        if (song > SONG_NUM) {
-            return 32;
-        }
-        if (song == SONG_NUM) {
-            return 16;
-        }
-        return s_Songs[song]._10;
-    }
-    u8 GetFinBeats(u32 song) const // 0x0070F708
-    {
-        return song < SONG_NUM ? s_Songs[song]._12 : 16;
-    }
+    u32 GetEndTick(u32 song) const; // 0x0070F664
+    u8 Get6(u32 song) const; // 0x0070F68C
+    u8 GetMainBeats(u32 song) const; // 0x0070F6B0
+    u8 GetIntroBeats(u32 song) const; // 0x0070F6DC
+    u8 GetFinBeats(u32 song) const; // 0x0070F708
     // 0..23 to 0..11
     s32 ConvertKey(u32 key) const; // 0x0070F72C
-    u8 GetKey(u32 song) const // 0x0070F7F8
-    {
-        if (song > SONG_NUM) {
-            return 3;
-        }
-        if (song == SONG_NUM) {
-            return 2;
-        }
-        return s_Songs[song]._5;
-    }
-    u8 GetBeatsPerBar(u32 song) const // 0x0070F824
-    {
-        if (song == 90 || song >= SONG_NUM) {
-            return 4;
-        }
-        return s_Songs[song]._4;
-    }
+    u8 GetKey(u32 song) const; // 0x0070F7F8
+    u8 GetBeatsPerBar(u32 song) const; // 0x0070F824
 
     static const Song s_Songs[SONG_NUM];
     static SoundKKInfo* s_pInstance;

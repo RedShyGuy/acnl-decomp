@@ -303,6 +303,12 @@ f32 nn::ulcd::CTR::StereoCamera::GetParallaxLimitOnScreen() const
     return m_ParallaxLimit / s_Setting.screenWidth * 0.5f * GetSliderValue();
 }
 
+// 0x00737560 (name is ours)
+f32 nn::ulcd::CTR::StereoCamera::GetParallaxScale() const
+{
+    return m_EyeOffset / m_BasePlaneWidth;
+}
+
 } // namespace CTR
 } // namespace ulcd
 } // namespace nn

@@ -417,7 +417,7 @@ void sead::ptcl::PtclSystem::killAll()
     }
     mNumEmitterSetAlive = 0;
     mNumFreeEmitter = mNumEmitter;
-    mEmitterIx = 0;
+    mNumCalcStripe = 0;
 }
 
 // 0x0054FCC0 | mk7dlp

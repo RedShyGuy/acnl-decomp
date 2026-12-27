@@ -325,6 +325,8 @@ THUNKS_BY_FUNC = {}
 FOLDED = set()
 # key -> addresses of further identical copies of the function ("// 0x... (copy)" lines)
 COPIES = {}
+# address of such a copy -> address of the function (a call of the copy in the original is a call of the function)
+COPY_OF = {}
 # name of a function template instance (without parameters) -> address, for instances that a file creates by
 # taking their address in a table ("{&Process::Create<BsRoot>, ...}, // 0x007F2F3C (instance)")
 INSTANCES = {}
@@ -476,6 +478,9 @@ def source_addresses():
                         DELETING_CANDIDATES.setdefault(key, []).append((scoped_names(full), del_addr))
                     if copy_addrs:
                         COPIES.setdefault(key, []).extend(copy_addrs)
+                        if pending_addr >= 0:
+                            for c in copy_addrs:
+                                COPY_OF[c] = pending_addr
                     if pending_folded:
                         FOLDED.add(key)
                         pending_folded = False
@@ -736,6 +741,11 @@ SIMPLE_TYPE_SIZES = {'f32': 4, 'float': 4, 's32': 4, 'u32': 4, 'int': 4, 'unsign
                      'short': 2, 'u8': 1, 's8': 1, 'bool': 1, 'char': 1}
 
 
+# (source path without extension, normalized name) -> address, and the names several files define
+VARIABLES_BY_FILE = {}
+VARIABLES_AMBIGUOUS = set()
+
+
 def source_variables():
     """normalized qualified name -> address of the global variables defined in the sources under a
     '// 0x...' comment (e.g. "// 0x00975F84" above "AutoStackManager* Thread::s_pAutoStackManager;")"""
@@ -743,10 +753,17 @@ def source_variables():
     paths = []
     for d in ('src', 'lib', 'modules'):
         paths += (glob.glob(os.path.join(ROOT, d, '**', '*.cpp'), recursive=True) + glob.glob(os.path.join(ROOT, d, '**', '*.c'), recursive=True))
+    # the private headers of a library's sources may define data (zlib's trees.h)
+    paths += glob.glob(os.path.join(ROOT, 'lib', '*', 'src', '**', '*.h'), recursive=True)
     for path in paths:
-            ns, pending, guard, decl = [], None, None, ''
+            ns, pending, guard, decl, symbol, function = [], None, None, '', None, None
             for line in open(path, encoding='utf-8', errors='replace'):
                 st = line.strip()
+                # the function a static belongs to: the last definition that starts in the first column
+                if line[:1] not in ('', ' ', '\t', '/', '#', '{', '}', '\r', '\n') and '(' in st and not st.endswith(';'):
+                    f = re.search(r'([A-Za-z_~][\w:~<>, ]*?)\s*\(', st.split('=')[0])
+                    function = f.group(1).split()[-1] if f and f.group(1).split() else None
+                indented = line[:1] in (' ', '\t')
                 m = re.match(r'namespace\s*(\w*)\s*\{', st)
                 if m:
                     ns.append(m.group(1) or '@anon')
@@ -754,11 +771,12 @@ def source_variables():
                 if re.match(r'\}\s*//\s*namespace', st) and ns:
                     ns.pop()
                     continue
-                m = re.match(r'//\s*0x([0-9A-Fa-f]{6,8})\s*(\(.*\))?\s*$', st)
+                # "[symbol X]": the name of the object file, where a macro renames the variable (zlib prefixes)
+                m = re.match(r'//\s*0x([0-9A-Fa-f]{6,8})\s*(\(.*\))?\s*(?:\[symbol\s+(\w+)\])?\s*$', st)
                 if m and 'static initializer' in st:
                     continue                      # a function (STATIC_INITS), no variable
                 if m:
-                    pending, decl = int(m.group(1), 16), ''
+                    pending, decl, symbol = int(m.group(1), 16), '', m.group(3)
                     # a function's static whose guard ARMCC put elsewhere: "(guard 0x...)"
                     g = re.search(r'guard\s+0x([0-9A-Fa-f]{6,8})', m.group(2) or '')
                     guard = int(g.group(1), 16) if g else None
@@ -774,7 +792,12 @@ def source_variables():
                 # an initializer list over several lines ("T s_Table[] = {" ... "};")
                 if not decl.endswith(';') and '=' in decl and decl.count('{') > decl.count('}'):
                     continue
-                st, decl = decl, ''
+                # C data whose initializer starts on the next line ("local static_tree_desc d =",
+                # "local const int t[N] /* ... */" + "= {...};")
+                bare = re.sub(r'\s*(//.*|/\*.*?\*/)\s*$', '', decl)
+                if not bare.endswith(';') and (bare.endswith('=') or (bare.endswith(']') and '(' not in bare and '{' not in bare)):
+                    continue
+                st, decl = re.sub(r'/\*.*?\*/', ' ', decl), ''
                 address, pending = pending, None
                 st = re.sub(r'^template\s*<\s*>\s*', '', st)
                 if st.startswith('template'):
@@ -796,7 +819,23 @@ def source_variables():
                     continue
                 name = m.group(1)
                 full = name if not ns or name.startswith(ns[0] + '::') else '::'.join(ns + [name])
-                out[norm(full)] = address
+                if symbol:
+                    full, symbol = symbol, None
+                key = norm(full)
+                if key in out and out[key] != address:
+                    VARIABLES_AMBIGUOUS.add(key)
+                out[key] = address
+                if indented and function and '::' not in name:
+                    # the static of a function (several functions of a file can name theirs alike): also under the
+                    # scopes of the function, "a::f::s_x"
+                    qualified = function if not ns or function.startswith(ns[0] + '::') else '::'.join(ns + [function])
+                    fkey = norm(qualified + '::' + name)
+                    out[fkey] = address
+                    if guard is not None:
+                        out['guard variable for ' + fkey] = guard
+                # (a name that several files define, e.g. the static data of both zlib copies: per file)
+                fkey = (os.path.splitext(os.path.relpath(path, ROOT))[0].replace(os.sep, '/'), key)
+                VARIABLES_BY_FILE[fkey] = address
                 if guard is not None:
                     out['guard variable for ' + norm(full)] = guard
                 e = re.match(r'(?:static\s+)?(?:const\s+)?([a-z][\w ]*?)\s+[\w:]+\[(\d+)\]\s*(?:=|;)', st)

@@ -92,7 +92,7 @@ inline PlaceType GetRockPlaceType(const SvFgName* fg, SvFgName* after)
         u32 index = fg->GetOreIndex();
         *after = SvFgName(static_cast<SvFgName::ID>(s_OreRockItems[index < 6 ? index : 0]));
         if (stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent())) {
-            SvGetCurrentPlayer()->initiative.AddProgress(SvInitiative::RockOn, 1);
+            SvGetCurrentPlayer()->AddInitiativeProgress(SvInitiative::RockOn, 1);
         }
         return PLACE_TYPE_BREAK_ROCK;
     }

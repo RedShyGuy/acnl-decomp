@@ -49,6 +49,28 @@ nn::pia::common::ExecuteResult nn::pia::session::CloseParticipationJob::WaitP2PS
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
+// 0x0043F384 (name is ours)
+nn::Result nn::pia::session::CloseParticipationJob::Startup(nn::pia::common::CallContext* pCallContext, u32 sessionId,
+                                                            nn::pia::session::CommonMatchmakeSession* pSession)
+{
+    if (!common::IsValidPointer(pCallContext) || !common::IsValidPointer(pSession)) {
+        return common::RESULT_INVALID_ARGUMENT;
+    }
+    if (!pSession->vf_0x88()) {
+        return common::RESULT_INVALID_STATE;
+    }
+    if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
+        return common::RESULT_NOT_IN_SESSION;
+    }
+    m_pCallContext = pCallContext;
+    pCallContext->InitiateCall();
+    m_pSession = pSession;
+    m_SessionId = sessionId;
+    Reset(true);
+    SetStep(&CloseParticipationJob::CloseParticipation, "CloseParticipationJob::CloseParticipation");
+    return nn::Result();
+}
+
 // 0x0043F098
 nn::pia::common::ExecuteResult nn::pia::session::CloseParticipationJob::CloseParticipation()
 {
@@ -74,6 +96,21 @@ nn::pia::common::ExecuteResult nn::pia::session::CloseParticipationJob::ClosePar
     }
     SetStep(&CloseParticipationJob::WaitCloseParticipation, "CloseParticipationJob::WaitCloseParticipation");
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+}
+
+// 0x0043F340 (name is ours)
+void nn::pia::session::CloseParticipationJob::Cleanup()
+{
+    if (m_pCallContext != NULL) {
+        if (m_pCallContext->m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
+            m_pCallContext->SignalCancel();
+        }
+        m_pCallContext = NULL;
+    }
+    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
+        m_CallContext.SignalCancel();
+    }
+    m_CallContext.Reset();
 }
 
 // 0x0043F1E0
@@ -104,43 +141,6 @@ nn::pia::common::ExecuteResult nn::pia::session::CloseParticipationJob::WaitClos
     }
     m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-}
-
-// 0x0043F340 (name is ours)
-void nn::pia::session::CloseParticipationJob::Cleanup()
-{
-    if (m_pCallContext != NULL) {
-        if (m_pCallContext->m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
-            m_pCallContext->SignalCancel();
-        }
-        m_pCallContext = NULL;
-    }
-    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
-        m_CallContext.SignalCancel();
-    }
-    m_CallContext.Reset();
-}
-
-// 0x0043F384 (name is ours)
-nn::Result nn::pia::session::CloseParticipationJob::Startup(nn::pia::common::CallContext* pCallContext, u32 sessionId,
-                                                            nn::pia::session::CommonMatchmakeSession* pSession)
-{
-    if (!common::IsValidPointer(pCallContext) || !common::IsValidPointer(pSession)) {
-        return common::RESULT_INVALID_ARGUMENT;
-    }
-    if (!pSession->vf_0x88()) {
-        return common::RESULT_INVALID_STATE;
-    }
-    if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
-        return common::RESULT_NOT_IN_SESSION;
-    }
-    m_pCallContext = pCallContext;
-    pCallContext->InitiateCall();
-    m_pSession = pSession;
-    m_SessionId = sessionId;
-    Reset(true);
-    SetStep(&CloseParticipationJob::CloseParticipation, "CloseParticipationJob::CloseParticipation");
-    return nn::Result();
 }
 
 // 0x0043F474

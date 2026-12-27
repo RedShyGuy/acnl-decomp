@@ -29,22 +29,22 @@ inline common::Time GetTimeAfter(s32 msec)
 }
 } // namespace
 
-// 0x003E70C8 | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::inet::NatDetectionJob::StepPreTest()
+// 0x003E7358 (name is ours)
+nn::Result nn::pia::inet::NatDetectionJob::Startup(nn::pia::common::CallContext* pCallContext, nn::pia::inet::NatDetecter* pDetecter, nn::pia::inet::NatTraverser* pNatTraverser)
 {
-    if (m_pNatTraverser->IsStartupCancelled()) {
-        SetStep(&NatDetectionJob::StepComplete, "NatDetectionJob::StepComplete");
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE_FOREGROUND);
+    m_Deadline = common::Time();
+    m_NextSendTime = common::Time();
+    m_pDetecter = pDetecter;
+    m_pNatTraverser = pNatTraverser;
+    SetStep(&NatDetectionJob::StepPreTest, "NatDetectionJob::StepPreTest");
+    common::StepSequenceJob::Reset(true);
+    m_pCallContext = pCallContext;
+    if (!pCallContext->InitiateCall()) {
+        return common::RESULT_INVALID_STATE;
     }
-    nn::Result result = m_pDetecter->OpenSocket();
-    if (result.IsFailure()) {
-        m_pCallContext->SignalFailure(result);
-        m_pDetecter->Cleanup();
-        m_pDetecter = NULL;
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-    SetStep(&NatDetectionJob::StepStart, "NatDetectionJob::StepStart");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    m_IsSending = false;
+    m_IsReceived = false;
+    return nn::Result();
 }
 
 // 0x003E71BC | fefates:bytes [tier B]
@@ -82,6 +82,24 @@ void nn::pia::inet::NatDetectionJob::CancelCleanup()
     m_pDetecter = NULL;
 }
 
+// 0x003E70C8 | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::inet::NatDetectionJob::StepPreTest()
+{
+    if (m_pNatTraverser->IsStartupCancelled()) {
+        SetStep(&NatDetectionJob::StepComplete, "NatDetectionJob::StepComplete");
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE_FOREGROUND);
+    }
+    nn::Result result = m_pDetecter->OpenSocket();
+    if (result.IsFailure()) {
+        m_pCallContext->SignalFailure(result);
+        m_pDetecter->Cleanup();
+        m_pDetecter = NULL;
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    SetStep(&NatDetectionJob::StepStart, "NatDetectionJob::StepStart");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+}
+
 // 0x003E72EC | fefates:bytes [tier B]
 void nn::pia::inet::NatDetectionJob::stopReceivingMessage()
 {
@@ -93,30 +111,28 @@ void nn::pia::inet::NatDetectionJob::stopReceivingMessage()
     }
 }
 
-// 0x003E7358 (name is ours)
-nn::Result nn::pia::inet::NatDetectionJob::Startup(nn::pia::common::CallContext* pCallContext, nn::pia::inet::NatDetecter* pDetecter, nn::pia::inet::NatTraverser* pNatTraverser)
-{
-    m_Deadline = common::Time();
-    m_NextSendTime = common::Time();
-    m_pDetecter = pDetecter;
-    m_pNatTraverser = pNatTraverser;
-    SetStep(&NatDetectionJob::StepPreTest, "NatDetectionJob::StepPreTest");
-    common::StepSequenceJob::Reset(true);
-    m_pCallContext = pCallContext;
-    if (!pCallContext->InitiateCall()) {
-        return common::RESULT_INVALID_STATE;
-    }
-    m_IsSending = false;
-    m_IsReceived = false;
-    return nn::Result();
-}
-
 // 0x003E73F0 | fefates:bytes [tier B]
 nn::pia::common::ExecuteResult nn::pia::inet::NatDetectionJob::StepEnd()
 {
     m_IsCloseFailed = m_pDetecter->CloseSocket().IsFailure();
     SetStep(&NatDetectionJob::StepComplete, "NatDetectionJob::StepComplete");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE_FOREGROUND);
+}
+
+// 0x003E7754 | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::inet::NatDetectionJob::StepWait()
+{
+    if (m_pNatTraverser->IsStartupCancelled()) {
+        SetStep(&NatDetectionJob::StepEnd, "NatDetectionJob::StepEnd");
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    common::Time now;
+    now.SetNow();
+    if (m_NextSendTime < now) {
+        SetStep(&NatDetectionJob::StepSend, "NatDetectionJob::StepSend");
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    return common::ExecuteResult(common::ExecuteResult::STATE_WAIT, WAIT_MSEC);
 }
 
 // 0x003E7464 | fefates:bytes [tier B]
@@ -160,22 +176,6 @@ nn::pia::common::ExecuteResult nn::pia::inet::NatDetectionJob::StepSend()
     m_NextSendTime = GetTimeAfter(SEND_INTERVAL_MSEC);
     SetStep(&NatDetectionJob::StepWait, "NatDetectionJob::StepWait");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-}
-
-// 0x003E7754 | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::inet::NatDetectionJob::StepWait()
-{
-    if (m_pNatTraverser->IsStartupCancelled()) {
-        SetStep(&NatDetectionJob::StepEnd, "NatDetectionJob::StepEnd");
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    common::Time now;
-    now.SetNow();
-    if (m_NextSendTime < now) {
-        SetStep(&NatDetectionJob::StepSend, "NatDetectionJob::StepSend");
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    return common::ExecuteResult(common::ExecuteResult::STATE_WAIT, WAIT_MSEC);
 }
 
 // 0x003E785C | fefates:bytes [tier B]

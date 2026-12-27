@@ -178,7 +178,7 @@ bool Func2BFF98(SvPlayerInventory* inventory, u32 slot, const SvFgName* item, u3
         if (netgame::GetNetgameType() != netgame::TYPE_DREAM && inventory->HasAmuletInPockets()) {
             SvPlayer* player = SvGetCurrentPlayer();
             if (player != NULL) {
-                player->initiative.AddProgress(SvInitiative::LuckyItem, 1);
+                player->AddInitiativeProgress(SvInitiative::LuckyItem, 1);
             }
         }
     }

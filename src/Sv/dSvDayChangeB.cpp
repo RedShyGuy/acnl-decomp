@@ -481,7 +481,7 @@ void UpdateGrassAndHouseRoomsDay(s32 days, const nn::fnd::DateTimeParameters* to
             continue;
         }
         const s32 player = Func6FB278(name);
-        SvPlayerHouse* house = GetGardenPlus()->data.townData.playerHouses.Get(player);
+        SvPlayerHouse* house = GetGardenPlus()->data.GetPlayerHouse(player);
         const u16 bgName = Func6FB9E8(house, Func6FBC1C(name));
         bg->SetName(static_cast<SvBgName>(bgName));
         JmpBlock* jmpBlock = field->GetJmpBlock(0, 0);

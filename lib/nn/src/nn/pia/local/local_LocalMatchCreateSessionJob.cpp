@@ -1,4 +1,5 @@
 #include "nn/pia/local/local_LocalMatchCreateSessionJob.h"
+#include "nn/nstd/nstd_String.h"
 #include <string.h>
 #include "nn/pia/common/common_CallContext.h"
 #include "nn/pia/common/common_Result.h"
@@ -37,7 +38,7 @@ nn::Result nn::pia::local::LocalMatchCreateSessionJob::vf_0x1C(const nn::pia::se
     } else {
         pMatchmakeSession->m_SignatureSetting.Set(common::SignatureSetting::MODE_NONE, pMatchmakeSession->m_SignatureSetting.m_KeyBuffer, SIGNATURE_KEY_SIZE);
     }
-    memcpy(pMatchmakeSession->m_SignatureSetting.m_KeyBuffer, pLocalSetting->m_ApplicationData, size);
+    nnnstdMemCpy(pMatchmakeSession->m_SignatureSetting.m_KeyBuffer, pLocalSetting->m_ApplicationData, size);
     SetStep(&LocalMatchCreateSessionJob::CreateLocalNetwork, "LocalMatchCreateSessionJob::CreateLocalNetwork");
     return nn::Result();
 }
@@ -48,33 +49,6 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchCreateSessionJob::Compl
     m_pCallContext->SignalFailure(m_FailureResult);
     m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-}
-
-// 0x00420D40
-nn::pia::common::ExecuteResult nn::pia::local::LocalMatchCreateSessionJob::StopLocalSession()
-{
-    LocalFacade::s_pInstance->Cleanup();
-    SetStep(&LocalMatchCreateSessionJob::DestroyLocalNetwork, "LocalMatchCreateSessionJob::DestroyLocalNetwork");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-}
-
-// 0x00420DC8
-nn::pia::common::ExecuteResult nn::pia::local::LocalMatchCreateSessionJob::StartLocalSession()
-{
-    LocalNetwork* pNetwork = LocalNetwork::s_pInstance;
-    if (!pNetwork->IsHost() && !pNetwork->IsClient()) {
-        m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = NULL;
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-    nn::Result result = LocalFacade::s_pInstance->Startup();
-    if (result.IsFailure()) {
-        m_pCallContext->SignalFailure(result);
-        m_pCallContext = NULL;
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-    SetStep(&CreateSessionJob::MeshStartup, "CreateSessionJob::MeshStartup");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
 // 0x00420EB8
@@ -91,17 +65,6 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchCreateSessionJob::Creat
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     SetStep(&LocalMatchCreateSessionJob::WaitCreateLocalNetwork, "LocalMatchCreateSessionJob::WaitCreateLocalNetwork");
-    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-}
-
-// 0x00420F98
-nn::pia::common::ExecuteResult nn::pia::local::LocalMatchCreateSessionJob::DestroyLocalNetwork()
-{
-    if (m_pSession->UnregisterAsync(&m_CallContext, 0).IsFailure()) {
-        SetStep(&LocalMatchCreateSessionJob::CompleteFailure, "LocalMatchCreateSessionJob::CompleteFailure");
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    SetStep(&LocalMatchCreateSessionJob::WaitDestroyLocalNetwork, "LocalMatchCreateSessionJob::WaitDestroyLocalNetwork");
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
@@ -127,6 +90,44 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchCreateSessionJob::WaitC
             return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
         }
     }
+    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+}
+
+// 0x00420DC8
+nn::pia::common::ExecuteResult nn::pia::local::LocalMatchCreateSessionJob::StartLocalSession()
+{
+    LocalNetwork* pNetwork = LocalNetwork::s_pInstance;
+    if (!pNetwork->IsHost() && !pNetwork->IsClient()) {
+        m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
+        m_pCallContext = NULL;
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    nn::Result result = LocalFacade::s_pInstance->Startup();
+    if (result.IsFailure()) {
+        m_pCallContext->SignalFailure(result);
+        m_pCallContext = NULL;
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    SetStep(&CreateSessionJob::MeshStartup, "CreateSessionJob::MeshStartup");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+}
+
+// 0x00420D40
+nn::pia::common::ExecuteResult nn::pia::local::LocalMatchCreateSessionJob::StopLocalSession()
+{
+    LocalFacade::s_pInstance->Cleanup();
+    SetStep(&LocalMatchCreateSessionJob::DestroyLocalNetwork, "LocalMatchCreateSessionJob::DestroyLocalNetwork");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+}
+
+// 0x00420F98
+nn::pia::common::ExecuteResult nn::pia::local::LocalMatchCreateSessionJob::DestroyLocalNetwork()
+{
+    if (m_pSession->UnregisterAsync(&m_CallContext, 0).IsFailure()) {
+        SetStep(&LocalMatchCreateSessionJob::CompleteFailure, "LocalMatchCreateSessionJob::CompleteFailure");
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    SetStep(&LocalMatchCreateSessionJob::WaitDestroyLocalNetwork, "LocalMatchCreateSessionJob::WaitDestroyLocalNetwork");
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 

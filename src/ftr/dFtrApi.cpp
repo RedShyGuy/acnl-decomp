@@ -2825,8 +2825,8 @@ bool AddWallClothesInitiative(const SvFgName* item)
     }
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
-        player->initiative.AddProgress(SvInitiative::FashionForward, 1);
-        player->initiative.AddProgress(SvInitiative::FashionForward2, 1);
+        player->AddInitiativeProgress(SvInitiative::FashionForward, 1);
+        player->AddInitiativeProgress(SvInitiative::FashionForward2, 1);
     }
     return true;
 }
@@ -2945,8 +2945,9 @@ void RefreshPocketDesigns()
     if (player == NULL) {
         return;
     }
+    SvPlayerInventory* inventory = &player->inventory;
     for (u32 slot = 0; slot < SvPlayerInventory::SIZE; slot++) {
-        const SvFgName item(*player->inventory.GetItem(slot));
+        const SvFgName item(*inventory->GetItem(slot));
         SvFgName refreshed(item);
         if (!item.Func3132A8()) {
             continue;
@@ -2959,7 +2960,7 @@ void RefreshPocketDesigns()
             SvFgName shirt(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT));
             Func304E74(&shirt, design);
             refreshed.Func6BBF0C(shirt);
-            Func2BFF98(&player->inventory, slot, &refreshed, 0, 1);
+            Func2BFF98(inventory, slot, &refreshed, 0, 1);
         } else {
             refreshed.Func6BBEA8(0);
         }

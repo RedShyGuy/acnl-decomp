@@ -62,6 +62,129 @@ nn::Result nn::pia::transport::ConnectStationJob::StartupImpl(nn::pia::common::C
     return nn::Result();
 }
 
+// 0x00453D60 | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::SendRelayConnectionRequest()
+{
+    common::CallContext* pCallContext = m_pCallContext;
+    if (pCallContext != NULL && pCallContext->IsCancelRequested()) {
+        if (!pCallContext->IsFinished()) {
+            pCallContext->SignalCancel();
+        }
+        m_pCallContext = NULL;
+        GiveUpStation();
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    Station* pStation = m_pStation;
+    StationProtocol* pProtocol = pStation->m_pStationProtocol;
+    if (pProtocol == NULL || pStation->m_StationIndex > STATION_INDEX_MAX) {
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    }
+    u8 buffer[REQUEST_BUFFER_SIZE] = {0};
+    pProtocol->MakeConnectionRequestData(buffer, pStation->m_LocalConnectionId, true, m_IsInverseConnection);
+    u32 size = pProtocol->GetConnectionRequestDataSize();
+    if (ResendingMessageManager::s_pInstance
+            ->SetSendMessage(&m_AckId, buffer, size, m_pStation->m_StationIndex, m_pStation->m_StationAddress, pProtocol->m_ProtocolId, 0)
+            .IsFailure()) {
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    }
+    m_DenyReason = 0;
+    m_Deadline = common::Scheduler::s_pInstance->m_DispatchTime + common::TimeSpan(common::TimeSpan::GetTicksPerMSec().GetTick() * m_TimeoutMSec);
+    SetStep(&ConnectStationJob::WaitRequestAck, "ConnectStationJob::WaitRequestAck");
+    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+}
+
+// 0x00453898 | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::ConnectionFailed()
+{
+    GiveUpStation();
+    if (m_pCallContext != NULL && !m_pCallContext->IsFinished()) {
+        m_pCallContext->SignalFailure(common::RESULT_INVALID_STATE);
+    }
+    m_pCallContext = NULL;
+    return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+}
+
+// 0x00453AF4 | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::SendConnectionRequest()
+{
+    common::CallContext* pCallContext = m_pCallContext;
+    if (pCallContext != NULL && pCallContext->IsCancelRequested()) {
+        if (!pCallContext->IsFinished()) {
+            pCallContext->SignalCancel();
+        }
+        m_pCallContext = NULL;
+        GiveUpStation();
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    // the connection id of the packets to the station (2..255)
+    if (m_pStation->m_LocalConnectionId == 0) {
+        common::Time now;
+        now.SetNow();
+        m_pStation->m_LocalConnectionId = static_cast<u8>(static_cast<u64>(now.m_Tick) % 254 + 2);
+    }
+    if (!SendConnectionRequestMessage()) {
+        SetStep(&ConnectStationJob::ConnectionFailed, "ConnectStationJob::ConnectionFailed");
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    if (m_pStation->m_StationIndex > STATION_INDEX_MAX) {
+        m_pStation->m_LastSendTime = Transport::s_pInstance->m_DispatchTime;
+    }
+    m_DenyReason = 0;
+    m_Deadline = common::Scheduler::s_pInstance->m_DispatchTime + common::TimeSpan(common::TimeSpan::GetTicksPerMSec().GetTick() * m_TimeoutMSec);
+    SetStep(&ConnectStationJob::WaitRequestAck, "ConnectStationJob::WaitRequestAck");
+    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+}
+
+// 0x00453A50 | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::ConnectionSucceeded()
+{
+    common::CallContext* pCallContext = m_pCallContext;
+    if (pCallContext != NULL && pCallContext->IsCancelRequested()) {
+        if (!pCallContext->IsFinished()) {
+            pCallContext->SignalCancel();
+        }
+        m_pCallContext = NULL;
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    if (m_pStation->m_StationIndex <= STATION_INDEX_MAX) {
+        Transport::s_pInstance->OutputStreamUpdateEvent();
+    }
+    if (m_pCallContext != NULL && !m_pCallContext->IsFinished()) {
+        m_pCallContext->SignalSuccess(nn::SuccessResult());
+    }
+    m_pCallContext = NULL;
+    return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+}
+
+// 0x004538FC | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::WaitForConnection()
+{
+    if (m_pStation->m_State == Station::STATION_STATE_CONNECTED) {
+        SetStep(&ConnectStationJob::ConnectionSucceeded, "ConnectStationJob::ConnectionSucceeded");
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    common::CallContext* pCallContext = m_pCallContext;
+    if (pCallContext != NULL && pCallContext->IsCancelRequested()) {
+        if (!pCallContext->IsFinished()) {
+            pCallContext->SignalCancel();
+        }
+        m_pCallContext = NULL;
+        GiveUpStation();
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    if (common::Scheduler::s_pInstance->m_DispatchTime >= m_Deadline) {
+        if (pCallContext != NULL) {
+            if (!pCallContext->IsFinished()) {
+                pCallContext->SignalFailure(common::RESULT_TIMEOUT);
+            }
+            m_pCallContext = NULL;
+        }
+        GiveUpStation();
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+}
+
 // 0x00453604 | fefates:bytes [tier B]
 nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::WaitRequestAck()
 {
@@ -125,98 +248,6 @@ nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::WaitReques
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
-// 0x00453898 | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::ConnectionFailed()
-{
-    GiveUpStation();
-    if (m_pCallContext != NULL && !m_pCallContext->IsFinished()) {
-        m_pCallContext->SignalFailure(common::RESULT_INVALID_STATE);
-    }
-    m_pCallContext = NULL;
-    return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-}
-
-// 0x004538FC | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::WaitForConnection()
-{
-    if (m_pStation->m_State == Station::STATION_STATE_CONNECTED) {
-        SetStep(&ConnectStationJob::ConnectionSucceeded, "ConnectStationJob::ConnectionSucceeded");
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    common::CallContext* pCallContext = m_pCallContext;
-    if (pCallContext != NULL && pCallContext->IsCancelRequested()) {
-        if (!pCallContext->IsFinished()) {
-            pCallContext->SignalCancel();
-        }
-        m_pCallContext = NULL;
-        GiveUpStation();
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-    if (common::Scheduler::s_pInstance->m_DispatchTime >= m_Deadline) {
-        if (pCallContext != NULL) {
-            if (!pCallContext->IsFinished()) {
-                pCallContext->SignalFailure(common::RESULT_TIMEOUT);
-            }
-            m_pCallContext = NULL;
-        }
-        GiveUpStation();
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-}
-
-// 0x00453A50 | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::ConnectionSucceeded()
-{
-    common::CallContext* pCallContext = m_pCallContext;
-    if (pCallContext != NULL && pCallContext->IsCancelRequested()) {
-        if (!pCallContext->IsFinished()) {
-            pCallContext->SignalCancel();
-        }
-        m_pCallContext = NULL;
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-    if (m_pStation->m_StationIndex <= STATION_INDEX_MAX) {
-        Transport::s_pInstance->OutputStreamUpdateEvent();
-    }
-    if (m_pCallContext != NULL && !m_pCallContext->IsFinished()) {
-        m_pCallContext->SignalSuccess(nn::SuccessResult());
-    }
-    m_pCallContext = NULL;
-    return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-}
-
-// 0x00453AF4 | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::SendConnectionRequest()
-{
-    common::CallContext* pCallContext = m_pCallContext;
-    if (pCallContext != NULL && pCallContext->IsCancelRequested()) {
-        if (!pCallContext->IsFinished()) {
-            pCallContext->SignalCancel();
-        }
-        m_pCallContext = NULL;
-        GiveUpStation();
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-    // the connection id of the packets to the station (2..255)
-    if (m_pStation->m_LocalConnectionId == 0) {
-        common::Time now;
-        now.SetNow();
-        m_pStation->m_LocalConnectionId = static_cast<u8>(static_cast<u64>(now.m_Tick) % 254 + 2);
-    }
-    if (!SendConnectionRequestMessage()) {
-        SetStep(&ConnectStationJob::ConnectionFailed, "ConnectStationJob::ConnectionFailed");
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    if (m_pStation->m_StationIndex > STATION_INDEX_MAX) {
-        m_pStation->m_LastSendTime = Transport::s_pInstance->m_DispatchTime;
-    }
-    m_DenyReason = 0;
-    m_Deadline = common::Scheduler::s_pInstance->m_DispatchTime + common::TimeSpan(common::TimeSpan::GetTicksPerMSec().GetTick() * m_TimeoutMSec);
-    SetStep(&ConnectStationJob::WaitRequestAck, "ConnectStationJob::WaitRequestAck");
-    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-}
-
 // 0x00453CD0 | fefates:bytes [tier B]
 nn::Result nn::pia::transport::ConnectStationJob::StartupRelayConnection(nn::pia::common::CallContext* pCallContext, nn::pia::transport::Station* pStation, const nn::pia::transport::StationConnectionInfo& info, bool isInverseConnection, int timeoutMSec)
 {
@@ -228,37 +259,6 @@ nn::Result nn::pia::transport::ConnectStationJob::StartupRelayConnection(nn::pia
     m_pStation->m_ConnectionRoute = Station::CONNECTION_ROUTE_RELAY;
     SetStep(&ConnectStationJob::SendRelayConnectionRequest, "ConnectStationJob::SendRelayConnectionRequest");
     return nn::Result();
-}
-
-// 0x00453D60 | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::transport::ConnectStationJob::SendRelayConnectionRequest()
-{
-    common::CallContext* pCallContext = m_pCallContext;
-    if (pCallContext != NULL && pCallContext->IsCancelRequested()) {
-        if (!pCallContext->IsFinished()) {
-            pCallContext->SignalCancel();
-        }
-        m_pCallContext = NULL;
-        GiveUpStation();
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-    Station* pStation = m_pStation;
-    StationProtocol* pProtocol = pStation->m_pStationProtocol;
-    if (pProtocol == NULL || pStation->m_StationIndex > STATION_INDEX_MAX) {
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-    }
-    u8 buffer[REQUEST_BUFFER_SIZE] = {0};
-    pProtocol->MakeConnectionRequestData(buffer, pStation->m_LocalConnectionId, true, m_IsInverseConnection);
-    u32 size = pProtocol->GetConnectionRequestDataSize();
-    if (ResendingMessageManager::s_pInstance
-            ->SetSendMessage(&m_AckId, buffer, size, m_pStation->m_StationIndex, m_pStation->m_StationAddress, pProtocol->m_ProtocolId, 0)
-            .IsFailure()) {
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-    }
-    m_DenyReason = 0;
-    m_Deadline = common::Scheduler::s_pInstance->m_DispatchTime + common::TimeSpan(common::TimeSpan::GetTicksPerMSec().GetTick() * m_TimeoutMSec);
-    SetStep(&ConnectStationJob::WaitRequestAck, "ConnectStationJob::WaitRequestAck");
-    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
 // 0x00453F18 | fefates:bytes [tier B]

@@ -948,7 +948,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsAutoMatchmakeCompleted(u32* pSessionI
             if (pApplicationData != NULL && pApplicationDataSize != NULL) {
                 nex::qVector<u8> buffer;
                 buffer.assign(pSession->m_ApplicationBuffer.begin(), pSession->m_ApplicationBuffer.end());
-                std::memcpy(pApplicationData, buffer.begin(), buffer.end() - buffer.begin());
+                nnnstdMemCpy(pApplicationData, buffer.begin(), buffer.end() - buffer.begin());
                 *pApplicationDataSize = buffer.end() - buffer.begin();
             }
             if (pJointSessionId != NULL && session::Session::s_pInstance->m_pMeshLayerController->vf_0x34()) {
@@ -1786,7 +1786,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsAutoMatchmakeWithParticipantsComplete
     if (pApplicationData != NULL && pApplicationDataSize != NULL) {
         nex::qVector<u8> buffer;
         buffer.assign(m_pMatchmakeSession->m_ApplicationBuffer.begin(), m_pMatchmakeSession->m_ApplicationBuffer.end());
-        std::memcpy(pApplicationData, buffer.begin(), buffer.end() - buffer.begin());
+        nnnstdMemCpy(pApplicationData, buffer.begin(), buffer.end() - buffer.begin());
         *pApplicationDataSize = buffer.end() - buffer.begin();
     }
     if (pJointSessionId != NULL && session::Session::s_pInstance->m_pMeshLayerController->vf_0x34()) {
@@ -1859,7 +1859,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsJoinWithParticipantsCompleted(u32* pJ
         if (pApplicationData != NULL && pApplicationDataSize != NULL) {
             nex::qVector<u8> buffer;
             buffer.assign(m_pMatchmakeSession->m_ApplicationBuffer.begin(), m_pMatchmakeSession->m_ApplicationBuffer.end());
-            std::memcpy(pApplicationData, buffer.begin(), buffer.end() - buffer.begin());
+            nnnstdMemCpy(pApplicationData, buffer.begin(), buffer.end() - buffer.begin());
             *pApplicationDataSize = buffer.end() - buffer.begin();
         }
         if (pJointSessionId != NULL && session::Session::s_pInstance->m_pMeshLayerController->vf_0x34()) {
@@ -1954,7 +1954,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsCreateWithParticipantsCompleted(u32* 
         if (pApplicationData != NULL && pApplicationDataSize != NULL) {
             nex::qVector<u8> buffer;
             buffer.assign(m_pMatchmakeSession->m_ApplicationBuffer.begin(), m_pMatchmakeSession->m_ApplicationBuffer.end());
-            std::memcpy(pApplicationData, buffer.begin(), buffer.end() - buffer.begin());
+            nnnstdMemCpy(pApplicationData, buffer.begin(), buffer.end() - buffer.begin());
             *pApplicationDataSize = buffer.end() - buffer.begin();
         }
         m_pCallContext->SignalSuccess(nn::SuccessResult());

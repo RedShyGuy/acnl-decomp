@@ -36,7 +36,7 @@ void SaveHouseRoomFields()
         if (bg != NULL) {
             const s32 house = Func6FB278(field);
             const u8 room = Func6FBC1C(field);
-            SaveRoom(GetGardenData()->townData.playerHouses.Get(house)->GetRoom(room), bg);
+            SaveRoom(GetGardenData()->GetPlayerHouse(house)->GetRoom(room), bg);
         }
     }
 }

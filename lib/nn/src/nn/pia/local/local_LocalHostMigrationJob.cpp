@@ -25,111 +25,28 @@ inline LocalMigrationManager* GetMigrationManager()
 }
 } // namespace
 
+// 0x0041C1E0 | fefates:bytes [tier B]
+nn::Result nn::pia::local::LocalHostMigrationJob::Startup(nn::pia::common::CallContext* pCallContext, bool isNextHost)
+{
+    m_pCallContext = pCallContext;
+    pCallContext->Reset();
+    m_pCallContext->InitiateCall();
+    m_IsNextHost = isNextHost;
+    if (isNextHost) {
+        GetMigrationManager()->m_State = LocalMigrationManager::MIGRATION_STATE_NEW_HOST;
+    } else {
+        GetMigrationManager()->m_State = LocalMigrationManager::MIGRATION_STATE_CLIENT;
+    }
+    SetStep(&LocalHostMigrationJob::DisconnectNetwork, "LocalHostMigrationJob::DisconnectNetwork");
+    return nn::Result();
+}
+
 inline void nn::pia::local::LocalHostMigrationJob::StartCancel()
 {
     if (m_pNetworkCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         m_pNetworkCallContext->Cancel();
     }
     SetStep(&LocalHostMigrationJob::WaitForCancel, "LocalHostMigrationJob::WaitForCancel");
-}
-
-// 0x0041B000 | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::ScanNetwork()
-{
-    if (m_pCallContext->IsCancelRequested()) {
-        StartCancel();
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    if (GetElapsedMSec(m_ScanStartTime) > SCAN_NETWORK_TIMEOUT_MSEC) {
-        // the new host was not found
-        if (m_pNetworkCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
-            m_pNetworkCallContext->Cancel();
-            LocalNetwork::s_pInstance->m_pBackgroundProcessJob->m_IsCancelRequested = true;
-        }
-        HostMigrationFailureProcess();
-        m_pCallContext->SignalFailure(common::RESULT_NOT_FOUND);
-        m_pCallContext = NULL;
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-    LocalMigrationManager* pManager = GetMigrationManager();
-    u8 subId = pManager->GetSubId();
-    u32 localCommunicationId = pManager->GetLocalCommunicationId();
-    if (LocalNetwork::s_pInstance->ScanNetwork(m_pNetworkCallContext, localCommunicationId, subId).IsFailure()) {
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-    }
-    SetStep(&LocalHostMigrationJob::WaitScanNetwork, "LocalHostMigrationJob::WaitScanNetwork");
-    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-}
-
-// 0x0041B1EC | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::CreateNetwork()
-{
-    if (m_pCallContext->IsCancelRequested()) {
-        StartCancel();
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    const LocalCreateNetworkSetting* pSetting = GetMigrationManager()->GetCreateNetworkSetting();
-    if (LocalNetwork::s_pInstance->CreateNetwork(m_pNetworkCallContext, pSetting).IsFailure()) {
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-    }
-    SetStep(&LocalHostMigrationJob::WaitCreateNetwork, "LocalHostMigrationJob::WaitCreateNetwork");
-    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-}
-
-// 0x0041B310 | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::WaitForCancel()
-{
-    if (m_pNetworkCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-    }
-    HostMigrationFailureProcess();
-    m_pCallContext->SignalCancel();
-    m_pCallContext = NULL;
-    return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-}
-
-// 0x0041B360 | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::ConnectNetwork()
-{
-    if (m_pCallContext->IsCancelRequested()) {
-        StartCancel();
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    LocalNetworkDescription* pDescription = LocalNetwork::s_pInstance->GetNetworkDescription(m_NetworkIndex);
-    const LocalConnectNetworkSetting* pSetting = GetMigrationManager()->GetConnectNetworkSetting(pDescription);
-    if (LocalNetwork::s_pInstance->ConnectNetwork(m_pNetworkCallContext, pSetting).IsFailure()) {
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-    }
-    SetStep(&LocalHostMigrationJob::WaitConnectNetwork, "LocalHostMigrationJob::WaitConnectNetwork");
-    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-}
-
-// 0x0041B498
-nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::WaitScanNetwork()
-{
-    if (m_pCallContext->IsCancelRequested()) {
-        StartCancel();
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    switch (m_pNetworkCallContext->GetState()) {
-    case common::CallContext::STATE_CALL_IN_PROGRESS:
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-    case common::CallContext::STATE_CALL_SUCCESS:
-        LocalNetwork::s_pInstance->m_IsScanned = false;
-        SetStep(&LocalHostMigrationJob::SearchNewHostNetwork, "LocalHostMigrationJob::SearchNewHostNetwork");
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    case common::CallContext::STATE_CALL_FAILURE:
-    case common::CallContext::STATE_CALL_CANCEL:
-        m_pCallContext->SignalFailure(m_pNetworkCallContext->m_Result);
-        m_pCallContext = NULL;
-        HostMigrationFailureProcess();
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    default:
-        m_pCallContext->SignalFailure(common::RESULT_INVALID_STATE);
-        m_pCallContext = NULL;
-        HostMigrationFailureProcess();
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
 }
 
 // 0x0041B608
@@ -150,105 +67,16 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::Disconnect
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
-// 0x0041B760 | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::WaitAllClientsAck()
+// 0x0041B310 | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::WaitForCancel()
 {
-    if (m_pCallContext->IsCancelRequested()) {
-        StartCancel();
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    if (LocalNetwork::s_pInstance->m_pNetworkManager->IsWaitingUpdateSessionAckMessage()) {
+    if (m_pNetworkCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
-    m_pCallContext->SignalSuccess(nn::SuccessResult());
+    HostMigrationFailureProcess();
+    m_pCallContext->SignalCancel();
     m_pCallContext = NULL;
-    GetMigrationManager()->m_State = LocalMigrationManager::MIGRATION_STATE_NONE;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-}
-
-// 0x0041B83C | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::WaitCreateNetwork()
-{
-    if (m_pCallContext->IsCancelRequested()) {
-        StartCancel();
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    switch (m_pNetworkCallContext->GetState()) {
-    case common::CallContext::STATE_CALL_IN_PROGRESS:
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-    case common::CallContext::STATE_CALL_SUCCESS:
-        SetStep(&LocalHostMigrationJob::WaitUntilAllClientsConnection, "LocalHostMigrationJob::WaitUntilAllClientsConnection");
-        m_ConnectionStartTime.SetNow();
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    case common::CallContext::STATE_CALL_FAILURE:
-    case common::CallContext::STATE_CALL_CANCEL:
-        m_pCallContext->SignalFailure(m_pNetworkCallContext->m_Result);
-        m_pCallContext = NULL;
-        HostMigrationFailureProcess();
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    default:
-        m_pCallContext->SignalFailure(common::RESULT_INVALID_STATE);
-        m_pCallContext = NULL;
-        HostMigrationFailureProcess();
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-}
-
-// 0x0041B9B0 | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::WaitConnectNetwork()
-{
-    if (m_pCallContext->IsCancelRequested()) {
-        StartCancel();
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    switch (m_pNetworkCallContext->GetState()) {
-    case common::CallContext::STATE_CALL_IN_PROGRESS:
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-    case common::CallContext::STATE_CALL_SUCCESS:
-        m_pCallContext->SignalSuccess(nn::SuccessResult());
-        m_pCallContext = NULL;
-        GetMigrationManager()->m_State = LocalMigrationManager::MIGRATION_STATE_NONE;
-        GetMigrationManager()->m_MigrationResult = LocalMigrationManager::MIGRATION_RESULT_CONNECTED;
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    case common::CallContext::STATE_CALL_FAILURE:
-    case common::CallContext::STATE_CALL_CANCEL:
-        m_pCallContext->SignalFailure(m_pNetworkCallContext->m_Result);
-        m_pCallContext = NULL;
-        HostMigrationFailureProcess();
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    default:
-        m_pCallContext->SignalFailure(common::RESULT_INVALID_STATE);
-        m_pCallContext = NULL;
-        HostMigrationFailureProcess();
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-}
-
-// 0x0041BAF8 | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::SearchNewHostNetwork()
-{
-    if (m_pCallContext->IsCancelRequested()) {
-        StartCancel();
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    LocalMigrationManager* pManager = GetMigrationManager();
-    bool isFound = false;
-    for (u32 i = 0; i < LocalNetwork::s_pInstance->m_DescriptionNum; i++) {
-        LocalNetworkDescription* pDescription = LocalNetwork::s_pInstance->GetNetworkDescription(i);
-        if (pDescription == NULL) {
-            break;
-        }
-        if (pManager->IsNextNetwork(pDescription)) {
-            m_NetworkIndex = i;
-            isFound = true;
-        }
-    }
-    if (isFound) {
-        SetStep(&LocalHostMigrationJob::ConnectNetwork, "LocalHostMigrationJob::ConnectNetwork");
-    } else {
-        SetStep(&LocalHostMigrationJob::ScanNetwork, "LocalHostMigrationJob::ScanNetwork");
-    }
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
 // 0x0041BCA0 | fefates:bytes [tier B]
@@ -283,16 +111,63 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::WaitDiscon
     }
 }
 
-// 0x0041BE44 | fefates:bytes [tier B]
-void nn::pia::local::LocalHostMigrationJob::HostMigrationFailureProcess()
+// 0x0041B1EC | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::CreateNetwork()
 {
-    GetMigrationManager()->m_State = LocalMigrationManager::MIGRATION_STATE_NONE;
-    GetMigrationManager()->m_MigrationResult = LocalMigrationManager::MIGRATION_RESULT_FAILED;
-    for (u32 i = 0; i < LocalMigrationManager::NODE_NUM_MAX; i++) {
-        if ((LocalNetwork::s_pInstance->m_pNetworkManager->GetConnectedTransportIdBitmap(false) & (1 << i)) == 0) {
-            GetMigrationManager()->ClearNodeInfo(static_cast<u8>(i + 1));
-        }
+    if (m_pCallContext->IsCancelRequested()) {
+        StartCancel();
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
+    const LocalCreateNetworkSetting* pSetting = GetMigrationManager()->GetCreateNetworkSetting();
+    if (LocalNetwork::s_pInstance->CreateNetwork(m_pNetworkCallContext, pSetting).IsFailure()) {
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    }
+    SetStep(&LocalHostMigrationJob::WaitCreateNetwork, "LocalHostMigrationJob::WaitCreateNetwork");
+    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+}
+
+// 0x0041B83C | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::WaitCreateNetwork()
+{
+    if (m_pCallContext->IsCancelRequested()) {
+        StartCancel();
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    switch (m_pNetworkCallContext->GetState()) {
+    case common::CallContext::STATE_CALL_IN_PROGRESS:
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    case common::CallContext::STATE_CALL_SUCCESS:
+        SetStep(&LocalHostMigrationJob::WaitUntilAllClientsConnection, "LocalHostMigrationJob::WaitUntilAllClientsConnection");
+        m_ConnectionStartTime.SetNow();
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    case common::CallContext::STATE_CALL_FAILURE:
+    case common::CallContext::STATE_CALL_CANCEL:
+        m_pCallContext->SignalFailure(m_pNetworkCallContext->m_Result);
+        m_pCallContext = NULL;
+        HostMigrationFailureProcess();
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    default:
+        m_pCallContext->SignalFailure(common::RESULT_INVALID_STATE);
+        m_pCallContext = NULL;
+        HostMigrationFailureProcess();
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+}
+
+// 0x0041B760 | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::WaitAllClientsAck()
+{
+    if (m_pCallContext->IsCancelRequested()) {
+        StartCancel();
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    if (LocalNetwork::s_pInstance->m_pNetworkManager->IsWaitingUpdateSessionAckMessage()) {
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    }
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
+    m_pCallContext = NULL;
+    GetMigrationManager()->m_State = LocalMigrationManager::MIGRATION_STATE_NONE;
+    return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
 // 0x0041BEB8
@@ -343,6 +218,131 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::WaitUntilA
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
+// 0x0041B9B0 | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::WaitConnectNetwork()
+{
+    if (m_pCallContext->IsCancelRequested()) {
+        StartCancel();
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    switch (m_pNetworkCallContext->GetState()) {
+    case common::CallContext::STATE_CALL_IN_PROGRESS:
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    case common::CallContext::STATE_CALL_SUCCESS:
+        m_pCallContext->SignalSuccess(nn::SuccessResult());
+        m_pCallContext = NULL;
+        GetMigrationManager()->m_State = LocalMigrationManager::MIGRATION_STATE_NONE;
+        GetMigrationManager()->m_MigrationResult = LocalMigrationManager::MIGRATION_RESULT_CONNECTED;
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    case common::CallContext::STATE_CALL_FAILURE:
+    case common::CallContext::STATE_CALL_CANCEL:
+        m_pCallContext->SignalFailure(m_pNetworkCallContext->m_Result);
+        m_pCallContext = NULL;
+        HostMigrationFailureProcess();
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    default:
+        m_pCallContext->SignalFailure(common::RESULT_INVALID_STATE);
+        m_pCallContext = NULL;
+        HostMigrationFailureProcess();
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+}
+
+// 0x0041B000 | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::ScanNetwork()
+{
+    if (m_pCallContext->IsCancelRequested()) {
+        StartCancel();
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    if (GetElapsedMSec(m_ScanStartTime) > SCAN_NETWORK_TIMEOUT_MSEC) {
+        // the new host was not found
+        if (m_pNetworkCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
+            m_pNetworkCallContext->Cancel();
+            LocalNetwork::s_pInstance->m_pBackgroundProcessJob->m_IsCancelRequested = true;
+        }
+        HostMigrationFailureProcess();
+        m_pCallContext->SignalFailure(common::RESULT_NOT_FOUND);
+        m_pCallContext = NULL;
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    LocalMigrationManager* pManager = GetMigrationManager();
+    u8 subId = pManager->GetSubId();
+    u32 localCommunicationId = pManager->GetLocalCommunicationId();
+    if (LocalNetwork::s_pInstance->ScanNetwork(m_pNetworkCallContext, localCommunicationId, subId).IsFailure()) {
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    }
+    SetStep(&LocalHostMigrationJob::WaitScanNetwork, "LocalHostMigrationJob::WaitScanNetwork");
+    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+}
+
+// 0x0041B498
+nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::WaitScanNetwork()
+{
+    if (m_pCallContext->IsCancelRequested()) {
+        StartCancel();
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    switch (m_pNetworkCallContext->GetState()) {
+    case common::CallContext::STATE_CALL_IN_PROGRESS:
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    case common::CallContext::STATE_CALL_SUCCESS:
+        LocalNetwork::s_pInstance->m_IsScanned = false;
+        SetStep(&LocalHostMigrationJob::SearchNewHostNetwork, "LocalHostMigrationJob::SearchNewHostNetwork");
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    case common::CallContext::STATE_CALL_FAILURE:
+    case common::CallContext::STATE_CALL_CANCEL:
+        m_pCallContext->SignalFailure(m_pNetworkCallContext->m_Result);
+        m_pCallContext = NULL;
+        HostMigrationFailureProcess();
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    default:
+        m_pCallContext->SignalFailure(common::RESULT_INVALID_STATE);
+        m_pCallContext = NULL;
+        HostMigrationFailureProcess();
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+}
+
+// 0x0041BE44 | fefates:bytes [tier B]
+void nn::pia::local::LocalHostMigrationJob::HostMigrationFailureProcess()
+{
+    GetMigrationManager()->m_State = LocalMigrationManager::MIGRATION_STATE_NONE;
+    GetMigrationManager()->m_MigrationResult = LocalMigrationManager::MIGRATION_RESULT_FAILED;
+    for (u32 i = 0; i < LocalMigrationManager::NODE_NUM_MAX; i++) {
+        if ((LocalNetwork::s_pInstance->m_pNetworkManager->GetConnectedTransportIdBitmap(false) & (1 << i)) == 0) {
+            GetMigrationManager()->ClearNodeInfo(static_cast<u8>(i + 1));
+        }
+    }
+}
+
+// 0x0041BAF8 | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::SearchNewHostNetwork()
+{
+    if (m_pCallContext->IsCancelRequested()) {
+        StartCancel();
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    LocalMigrationManager* pManager = GetMigrationManager();
+    bool isFound = false;
+    for (u32 i = 0; i < LocalNetwork::s_pInstance->m_DescriptionNum; i++) {
+        LocalNetworkDescription* pDescription = LocalNetwork::s_pInstance->GetNetworkDescription(i);
+        if (pDescription == NULL) {
+            break;
+        }
+        if (pManager->IsNextNetwork(pDescription)) {
+            m_NetworkIndex = i;
+            isFound = true;
+        }
+    }
+    if (isFound) {
+        SetStep(&LocalHostMigrationJob::ConnectNetwork, "LocalHostMigrationJob::ConnectNetwork");
+    } else {
+        SetStep(&LocalHostMigrationJob::ScanNetwork, "LocalHostMigrationJob::ScanNetwork");
+    }
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+}
+
 // 0x0041C18C | fefates:bytes [tier B]
 void nn::pia::local::LocalHostMigrationJob::Cleanup()
 {
@@ -357,20 +357,20 @@ void nn::pia::local::LocalHostMigrationJob::Cleanup()
     m_IsNextHost = false;
 }
 
-// 0x0041C1E0 | fefates:bytes [tier B]
-nn::Result nn::pia::local::LocalHostMigrationJob::Startup(nn::pia::common::CallContext* pCallContext, bool isNextHost)
+// 0x0041B360 | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::ConnectNetwork()
 {
-    m_pCallContext = pCallContext;
-    pCallContext->Reset();
-    m_pCallContext->InitiateCall();
-    m_IsNextHost = isNextHost;
-    if (isNextHost) {
-        GetMigrationManager()->m_State = LocalMigrationManager::MIGRATION_STATE_NEW_HOST;
-    } else {
-        GetMigrationManager()->m_State = LocalMigrationManager::MIGRATION_STATE_CLIENT;
+    if (m_pCallContext->IsCancelRequested()) {
+        StartCancel();
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
-    SetStep(&LocalHostMigrationJob::DisconnectNetwork, "LocalHostMigrationJob::DisconnectNetwork");
-    return nn::Result();
+    LocalNetworkDescription* pDescription = LocalNetwork::s_pInstance->GetNetworkDescription(m_NetworkIndex);
+    const LocalConnectNetworkSetting* pSetting = GetMigrationManager()->GetConnectNetworkSetting(pDescription);
+    if (LocalNetwork::s_pInstance->ConnectNetwork(m_pNetworkCallContext, pSetting).IsFailure()) {
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    }
+    SetStep(&LocalHostMigrationJob::WaitConnectNetwork, "LocalHostMigrationJob::WaitConnectNetwork");
+    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
 // 0x0041C284 | fefates:bytes [tier B]

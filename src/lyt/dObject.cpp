@@ -418,4 +418,20 @@ int lyt::Object::CreatePaneAnmObjects(nw::lyt::Pane* pane, const nw::lyt::AnimRe
     return num;
 }
 
+// 0x00747A30
+nw::lyt::Pane* lyt::Object::FindPane(const char* name)
+{
+    return GetRootPane()->FindPaneByName(name, true);
+}
+
+// 0x00747968
+void lyt::Object::AttachChild(const char* paneName, Object* child)
+{
+    nw::ut::SetBit(&child->GetRootPane()->m_Flag, nw::lyt::Pane::FLAG_BIT_INFLUENCED_ALPHA, true);
+    std::strncpy(child->m_ParentPaneName, paneName, 16);
+    child->m_pParent = this;
+    m_pChildren->PushBack(child);
+    GetRootPane()->FindPaneByName(paneName, true)->AppendChild(child->GetRootPane());
+}
+
 } // namespace lyt

@@ -10,7 +10,7 @@
 class SoPaCaWindowBase
 {
 public:
-    SoPaCaWindowBase() : m_IsLocked(false), m_IsDecided(false) {} // 0x002BCEF4
+    SoPaCaWindowBase(); // 0x002BCEF4
     // 0x002BCF10 (deleting dtor)
     virtual ~SoPaCaWindowBase(); // 0x002BCF14 slot 0x00
 

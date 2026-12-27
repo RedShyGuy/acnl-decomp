@@ -86,7 +86,8 @@ BsFogMgr* BsFogMgr::GetInstance()
 oml::framework::Result BsFogMgr::Draw()
 {
     if (stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent())) {
-        m_Fogs[0].AddToScene(0);
+        g3d::Fog* fog = &m_Fogs[0];
+        fog->AddToScene(0);
     }
     return oml::framework::RESULT_SUCCESS;
 }

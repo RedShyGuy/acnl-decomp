@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nstd/nstd_String.h"
 #include "nn/cfg/CTR/cfg_Types.h"
 #include "nn/pia/local/local_LocalMigrationManager.h"
 #include "nn/pia/local/local_LocalNetworkManager.h"
@@ -122,7 +123,7 @@ public:
             pThis->m_ApplicationDataCriticalSection.Unlock();
             return NULL;
         }
-        std::memcpy(m_pSystemData, m_pApplicationData, GetBeaconSystemDataSize());
+        nnnstdMemCpy(m_pSystemData, m_pApplicationData, GetBeaconSystemDataSize());
         const LocalBeaconSystemData* pSystemData = m_pSystemData;
         pThis->m_ApplicationDataCriticalSection.Unlock();
         return pSystemData;

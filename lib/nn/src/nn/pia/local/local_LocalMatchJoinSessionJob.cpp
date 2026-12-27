@@ -1,4 +1,5 @@
 #include "nn/pia/local/local_LocalMatchJoinSessionJob.h"
+#include "nn/nstd/nstd_String.h"
 #include <string.h>
 #include "nn/pia/common/common_CallContext.h"
 #include "nn/pia/common/common_Result.h"
@@ -43,7 +44,7 @@ nn::Result nn::pia::local::LocalMatchJoinSessionJob::vf_0x30(const nn::pia::sess
     } else {
         pMatchmakeSession->m_SignatureSetting.Set(common::SignatureSetting::MODE_NONE, pMatchmakeSession->m_SignatureSetting.m_KeyBuffer, SIGNATURE_KEY_SIZE);
     }
-    memcpy(pMatchmakeSession->m_SignatureSetting.m_KeyBuffer, pLocalSetting->m_ApplicationData, size);
+    nnnstdMemCpy(pMatchmakeSession->m_SignatureSetting.m_KeyBuffer, pLocalSetting->m_ApplicationData, size);
     SetStep(&LocalMatchJoinSessionJob::JoinMatchmakeSession, "LocalMatchJoinSessionJob::JoinMatchmakeSession");
     return nn::Result();
 }

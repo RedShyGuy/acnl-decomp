@@ -18,7 +18,7 @@ class File
 {
 public:
     File() : m_pDevice(NULL) {} // 0x00133A88
-    ~File() {} // 0x0013C9D8
+    ~File(); // 0x0013C9D8
 
     // opens path for reading (false if a file is open already or it fails)
     bool Open(const sead::SafeStringBase<char>& path); // 0x0056B074

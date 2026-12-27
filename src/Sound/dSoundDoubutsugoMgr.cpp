@@ -59,7 +59,8 @@ void SoundDoubutsugoMgr::Reset()
 {
     m_IsSpeaking = false;
     const VoiceParam* param = m_pParam;
-    m_Pitch = param->pitchMax + 1.0f;
+    f32 pitchMax = param->pitchMax;
+    m_Pitch = pitchMax + 1.0f;
     if (param->isStartMid == 1) {
         m_StepFrame = m_StepRiseFrames;
     } else {

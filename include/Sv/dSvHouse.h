@@ -109,7 +109,7 @@ struct SvRoom {
     const SvFgName* GetWallpaper() const; // 0x00720FD4
     const SvFgName* GetFlooring() const; // 0x007210A8
     bool HasNextSong() const; // 0x00720FE0
-    s16 GetLampCount(u32 kind) const { return flags.lampCounts[kind]; } // 0x00720F90
+    s16 GetLampCount(u32 kind) const; // 0x00720F90
 };
 ASSERT_SIZE(SvRoom, 0x302);
 

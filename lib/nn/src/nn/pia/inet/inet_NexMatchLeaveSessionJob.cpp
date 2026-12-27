@@ -28,10 +28,26 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchLeaveSessionJob::CompleteP
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
-// 0x00404104
-void nn::pia::inet::NexMatchLeaveSessionJob::vf_0x24()
+// 0x004045E0
+nn::pia::common::ExecuteResult nn::pia::inet::NexMatchLeaveSessionJob::WaitGetMatchmakeSessionOwners()
 {
-    SetStep(&NexMatchLeaveSessionJob::CompleteProcess, "NexMatchLeaveSessionJob::CompleteProcess");
+    session::Session* pSession = session::Session::s_pInstance;
+    NexMatchmakeSession* pMatchmakeSession = static_cast<NexMatchmakeSession*>(pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex]);
+    if (pSession->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
+        m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
+        m_pCallContext = NULL;
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    u32 ownerPrincipalId;
+    if (pMatchmakeSession->IsGetOwnerCompleted(&ownerPrincipalId)) {
+        if (m_CallContext.m_Result.IsFailure()) {
+            SetStep(&NexMatchLeaveSessionJob::GetMatchmakeSessionOwners, "NexMatchLeaveSessionJob::GetMatchmakeSessionOwners");
+        }
+        // the owner of the other session stays
+        pSession->m_pStationIdStatusTable->SetUnknown0x10(StationId(ownerPrincipalId, 0), 1);
+        SetStep(&NexMatchLeaveSessionJob::GetMatchmakeSessionOwners, "NexMatchLeaveSessionJob::GetMatchmakeSessionOwners");
+    }
+    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
 // 0x00404158
@@ -77,17 +93,6 @@ inline bool nn::pia::inet::NexMatchLeaveSessionJob::SetJoinedSessionAsOther()
     return false;
 }
 
-// 0x004042A4
-void nn::pia::inet::NexMatchLeaveSessionJob::vf_0x1C()
-{
-    session::Session* pSession = session::Session::s_pInstance;
-    if (pSession->m_SessionIds[pSession->m_CurrentIndex == 0 ? 1 : 0] != 0 || SetJoinedSessionAsOther()) {
-        SetStep(&LeaveSessionJob::LeaveBufferMatchmakeSession, "LeaveSessionJob::LeaveBufferMatchmakeSession");
-        return;
-    }
-    SetStep(&LeaveSessionJob::LeaveCurrentMatchmakeSession, "LeaveSessionJob::LeaveCurrentMatchmakeSession");
-}
-
 // 0x004043FC
 nn::pia::common::ExecuteResult nn::pia::inet::NexMatchLeaveSessionJob::MigrateMatchmakeSessionOwner()
 {
@@ -125,26 +130,21 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchLeaveSessionJob::MigrateMa
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
-// 0x004045E0
-nn::pia::common::ExecuteResult nn::pia::inet::NexMatchLeaveSessionJob::WaitGetMatchmakeSessionOwners()
+// 0x004042A4
+void nn::pia::inet::NexMatchLeaveSessionJob::vf_0x1C()
 {
     session::Session* pSession = session::Session::s_pInstance;
-    NexMatchmakeSession* pMatchmakeSession = static_cast<NexMatchmakeSession*>(pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex]);
-    if (pSession->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
-        m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = NULL;
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    if (pSession->m_SessionIds[pSession->m_CurrentIndex == 0 ? 1 : 0] != 0 || SetJoinedSessionAsOther()) {
+        SetStep(&LeaveSessionJob::LeaveBufferMatchmakeSession, "LeaveSessionJob::LeaveBufferMatchmakeSession");
+        return;
     }
-    u32 ownerPrincipalId;
-    if (pMatchmakeSession->IsGetOwnerCompleted(&ownerPrincipalId)) {
-        if (m_CallContext.m_Result.IsFailure()) {
-            SetStep(&NexMatchLeaveSessionJob::GetMatchmakeSessionOwners, "NexMatchLeaveSessionJob::GetMatchmakeSessionOwners");
-        }
-        // the owner of the other session stays
-        pSession->m_pStationIdStatusTable->SetUnknown0x10(StationId(ownerPrincipalId, 0), 1);
-        SetStep(&NexMatchLeaveSessionJob::GetMatchmakeSessionOwners, "NexMatchLeaveSessionJob::GetMatchmakeSessionOwners");
-    }
-    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    SetStep(&LeaveSessionJob::LeaveCurrentMatchmakeSession, "LeaveSessionJob::LeaveCurrentMatchmakeSession");
+}
+
+// 0x004047B8
+void nn::pia::inet::NexMatchLeaveSessionJob::vf_0x30()
+{
+    SetStep(&NexMatchLeaveSessionJob::MigrateMatchmakeSessionOwner, "NexMatchLeaveSessionJob::MigrateMatchmakeSessionOwner");
 }
 
 // 0x0040470C
@@ -164,19 +164,6 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchLeaveSessionJob::WaitMigra
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
-// 0x004047B8
-void nn::pia::inet::NexMatchLeaveSessionJob::vf_0x30()
-{
-    SetStep(&NexMatchLeaveSessionJob::MigrateMatchmakeSessionOwner, "NexMatchLeaveSessionJob::MigrateMatchmakeSessionOwner");
-}
-
-// 0x00404818
-bool nn::pia::inet::NexMatchLeaveSessionJob::vf_0x2C()
-{
-    session::Session* pSession = session::Session::s_pInstance;
-    return pSession->m_SessionIds[pSession->m_CurrentIndex] == 0;
-}
-
 // 0x00404840
 void nn::pia::inet::NexMatchLeaveSessionJob::vf_0x20()
 {
@@ -186,6 +173,19 @@ void nn::pia::inet::NexMatchLeaveSessionJob::vf_0x20()
         return;
     }
     SetStep(&LeaveSessionJob::MeshCleanup, "LeaveSessionJob::MeshCleanup");
+}
+
+// 0x00404818
+bool nn::pia::inet::NexMatchLeaveSessionJob::vf_0x2C()
+{
+    session::Session* pSession = session::Session::s_pInstance;
+    return pSession->m_SessionIds[pSession->m_CurrentIndex] == 0;
+}
+
+// 0x00404104
+void nn::pia::inet::NexMatchLeaveSessionJob::vf_0x24()
+{
+    SetStep(&NexMatchLeaveSessionJob::CompleteProcess, "NexMatchLeaveSessionJob::CompleteProcess");
 }
 
 // 0x0040498C

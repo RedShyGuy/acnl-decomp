@@ -76,12 +76,36 @@ void BsMenuItemChange::Trans_Idle()
     // empty (in the original too)
 }
 
-// 0x002AE8B0 (name from the table)
-void BsMenuItemChange::State_ButtonIn()
+// 0x002AFA78 (name after the RTTI)
+oml::framework::Result BsMenuItemChange::Calc()
 {
-    if (!m_Button.m_Control.IsBusy()) {
-        Change(&BsMenuItemChange::State_Wait);
+    // the menu tab closes the menu
+    if ((BsMenuTab::s_Flags & BsMenuTab::MENU_OUT) && !FUN_006ab450()) {
+        Change(&BsMenuItemChange::State_ButtonOut);
+        BsMenuMgr::s_Result = false;
+        FUN_006ab3f4(true);
     }
+    m_Choice.Run();
+    m_NameWindow.Update();
+    ButtonActionControl* button = &m_Button.m_Control;
+    const bool isBusy = m_IsDecided || button->IsSelectOkDone() || button->IsSelectOkOngoing();
+    DragIconControl* control = &m_ItemWindow.m_Control;
+    if (isBusy) {
+        control->m_Flags |= ButtonActionControl::DISABLED;
+    } else {
+        control->m_Flags &= ~ButtonActionControl::DISABLED;
+    }
+    m_ItemWindow.Update();
+    const bool isDisabled =
+        control->IsSelectOkDone() || control->IsSelectOkOngoing() || control->m_IsDragging || m_IsDecided;
+    if (isDisabled) {
+        button->m_Flags |= ButtonActionControl::DISABLED;
+    } else {
+        button->m_Flags &= ~ButtonActionControl::DISABLED;
+    }
+    m_Button.Update();
+    Call();
+    return oml::framework::RESULT_SUCCESS;
 }
 
 // 0x002AE8E4 (name from the table)
@@ -90,11 +114,11 @@ void BsMenuItemChange::Trans_ButtonIn()
     m_Button.m_Control.StartIn();
 }
 
-// 0x002AE8F0 (name from the table)
-void BsMenuItemChange::State_ButtonOut()
+// 0x002AEE50 (name from the table)
+void BsMenuItemChange::State_In()
 {
-    if (!m_Button.m_Control.IsBusy()) {
-        Change(&BsMenuItemChange::State_Out);
+    if (!m_ItemWindow.IsMoving()) {
+        Change(&BsMenuItemChange::State_ButtonIn);
     }
 }
 
@@ -170,99 +194,11 @@ bool BsMenuItemChange::BuildChoices(u32 slot)
     return true;
 }
 
-// 0x002AEE18 (name is ours)
-void BsMenuItemChange::Action_Bury()
+// 0x002AE8B0 (name from the table)
+void BsMenuItemChange::State_ButtonIn()
 {
-    fgobj::FinishPendingRequest(m_ItemWindow.GetItem(m_Slot));
-    PutNewItem();
-    Change(&BsMenuItemChange::State_Out);
-}
-
-// 0x002AEE50 (name from the table)
-void BsMenuItemChange::State_In()
-{
-    if (!m_ItemWindow.IsMoving()) {
-        Change(&BsMenuItemChange::State_ButtonIn);
-    }
-}
-
-// 0x002AEE80 (name from the table)
-void BsMenuItemChange::Trans_In()
-{
-    BsMenuBg::s_pInstance->ChangeBg(BsMenuTab::TAB_ITEM);
-    m_ItemWindow.RequestItemWinIn();
-}
-
-// 0x002AEEA8 (name is ours)
-void BsMenuItemChange::Action_Plant()
-{
-    m_PlantHandle = fgobj::RequestPlant(m_ItemWindow.GetItem(m_Slot));
-    if (m_PlantHandle == -1) {
-        m_Message = SYS_ERROR_CANNOT_PLANT;
-        Change(&BsMenuItemChange::State_Warning);
-        return;
-    }
-    if (m_Kind == BsMenuMgr::MENU_ITEM_CHANGE_PENDING || m_Kind == BsMenuMgr::MENU_ITEM_CHANGE_THROW_SWAP) {
-        fgobj::CancelPendingRequest();
-    }
-    Change(&BsMenuItemChange::State_PlantWait);
-}
-
-// 0x002AEF14 (name is ours)
-void BsMenuItemChange::Action_Swap()
-{
-    const SvFgName* item = m_ItemWindow.GetItem(m_Slot);
-    if (stage::IsKind(stage::KIND_PLAYER_HOUSE, stage::GetCurrent()) && item->Func30B658()) {
-        BsMenuMgr::s_Result = false;
-        Change(&BsMenuItemChange::State_Out);
-        return;
-    }
-    item = m_ItemWindow.GetItem(m_Slot);
-    switch (m_Kind) {
-    case BsMenuMgr::MENU_ITEM_CHANGE_PENDING:
-        m_PlaceHandle = fgobj::FinishPendingRequest(item);
-        break;
-    case BsMenuMgr::MENU_ITEM_CHANGE_THROW_SWAP:
-        m_PlaceHandle = fgobj::RequestThrowSwap(item);
-        if (m_PlaceHandle == -1) {
-            m_Message = SYS_ERROR_NO_ROOM;
-            Change(&BsMenuItemChange::State_Warning);
-            return;
-        }
-        PutNewItem();
-        Change(&BsMenuItemChange::State_ThrowWait);
-        return;
-    case BsMenuMgr::MENU_ITEM_CHANGE_THROW:
-    case BsMenuMgr::MENU_ITEM_CHANGE_THROW_2:
-        m_PlaceHandle = fgobj::RequestThrow(item);
-        if (m_PlaceHandle == -1) {
-            m_Message = SYS_ERROR_NO_ROOM;
-            Change(&BsMenuItemChange::State_Warning);
-            return;
-        }
-        PutNewItem();
-        Change(&BsMenuItemChange::State_ThrowWait);
-        return;
-    }
-    if (m_PlaceHandle == -1) {
-        return;
-    }
-    PutNewItem();
-    Change(&BsMenuItemChange::State_Out);
-}
-
-// 0x002AF048 (name from the table)
-void BsMenuItemChange::State_PlantWait()
-{
-    SvGetCurrentPlayer();
-    const fgobj::PlaceRequest::State state = fgobj::GetPlaceRequestState(m_PlantHandle);
-    if (state == fgobj::PlaceRequest::STATE_SUCCESS) {
-        PutNewItem();
-        BsMenuMgr::CountPlanted(m_ItemWindow.GetItem(m_Slot));
-        Change(&BsMenuItemChange::State_Out);
-    } else if (state == fgobj::PlaceRequest::STATE_FAIL) {
-        m_Message = SYS_ERROR_CANNOT_PLANT;
-        Change(&BsMenuItemChange::State_Warning);
+    if (!m_Button.m_Control.IsBusy()) {
+        Change(&BsMenuItemChange::State_Wait);
     }
 }
 
@@ -275,35 +211,27 @@ void BsMenuItemChange::State_Out()
     }
 }
 
-// 0x002AF100 (name from the table)
-void BsMenuItemChange::State_ThrowWait()
+// 0x002AEE80 (name from the table)
+void BsMenuItemChange::Trans_In()
 {
-    const fgobj::PlaceRequest::State state = fgobj::GetPlaceRequestState(m_PlaceHandle);
-    if (state == fgobj::PlaceRequest::STATE_SUCCESS) {
+    BsMenuBg::s_pInstance->ChangeBg(BsMenuTab::TAB_ITEM);
+    m_ItemWindow.RequestItemWinIn();
+}
+
+// 0x002AE8F0 (name from the table)
+void BsMenuItemChange::State_ButtonOut()
+{
+    if (!m_Button.m_Control.IsBusy()) {
         Change(&BsMenuItemChange::State_Out);
-    } else if (state == fgobj::PlaceRequest::STATE_FAIL) {
-        m_Message = SYS_ERROR_NO_SPACE;
-        Change(&BsMenuItemChange::State_Warning);
     }
 }
 
-// 0x002AF158 (name from the table)
-void BsMenuItemChange::Trans_PlantWait()
+// 0x002AEE18 (name is ours)
+void BsMenuItemChange::Action_Bury()
 {
-    // empty (in the original too)
-}
-
-// 0x002AF15C (name from the table)
-void BsMenuItemChange::Trans_Out()
-{
-    BsMenuBg::s_pInstance->ChangeBg(BsMenuTab::TAB_BACK);
-    m_ItemWindow.RequestItemWinOut();
-}
-
-// 0x002AF184 (name from the table)
-void BsMenuItemChange::Trans_ThrowWait()
-{
-    // empty (in the original too)
+    fgobj::FinishPendingRequest(m_ItemWindow.GetItem(m_Slot));
+    PutNewItem();
+    Change(&BsMenuItemChange::State_Out);
 }
 
 // 0x002AF188 (name is ours)
@@ -364,6 +292,98 @@ void BsMenuItemChange::State_Wait()
     }
 }
 
+// 0x002AEF14 (name is ours)
+void BsMenuItemChange::Action_Swap()
+{
+    const SvFgName* item = m_ItemWindow.GetItem(m_Slot);
+    if (stage::IsKind(stage::KIND_PLAYER_HOUSE, stage::GetCurrent()) && item->Func30B658()) {
+        BsMenuMgr::s_Result = false;
+        Change(&BsMenuItemChange::State_Out);
+        return;
+    }
+    item = m_ItemWindow.GetItem(m_Slot);
+    switch (m_Kind) {
+    case BsMenuMgr::MENU_ITEM_CHANGE_PENDING:
+        m_PlaceHandle = fgobj::FinishPendingRequest(item);
+        break;
+    case BsMenuMgr::MENU_ITEM_CHANGE_THROW_SWAP:
+        m_PlaceHandle = fgobj::RequestThrowSwap(item);
+        if (m_PlaceHandle == -1) {
+            m_Message = SYS_ERROR_NO_ROOM;
+            Change(&BsMenuItemChange::State_Warning);
+            return;
+        }
+        PutNewItem();
+        Change(&BsMenuItemChange::State_ThrowWait);
+        return;
+    case BsMenuMgr::MENU_ITEM_CHANGE_THROW:
+    case BsMenuMgr::MENU_ITEM_CHANGE_THROW_2:
+        m_PlaceHandle = fgobj::RequestThrow(item);
+        if (m_PlaceHandle == -1) {
+            m_Message = SYS_ERROR_NO_ROOM;
+            Change(&BsMenuItemChange::State_Warning);
+            return;
+        }
+        PutNewItem();
+        Change(&BsMenuItemChange::State_ThrowWait);
+        return;
+    }
+    if (m_PlaceHandle == -1) {
+        return;
+    }
+    PutNewItem();
+    Change(&BsMenuItemChange::State_Out);
+}
+
+// 0x002AF158 (name from the table)
+void BsMenuItemChange::Trans_PlantWait()
+{
+    // empty (in the original too)
+}
+
+// 0x002AF15C (name from the table)
+void BsMenuItemChange::Trans_Out()
+{
+    BsMenuBg::s_pInstance->ChangeBg(BsMenuTab::TAB_BACK);
+    m_ItemWindow.RequestItemWinOut();
+}
+
+// 0x002AF184 (name from the table)
+void BsMenuItemChange::Trans_ThrowWait()
+{
+    // empty (in the original too)
+}
+
+// 0x002AEEA8 (name is ours)
+void BsMenuItemChange::Action_Plant()
+{
+    m_PlantHandle = fgobj::RequestPlant(m_ItemWindow.GetItem(m_Slot));
+    if (m_PlantHandle == -1) {
+        m_Message = SYS_ERROR_CANNOT_PLANT;
+        Change(&BsMenuItemChange::State_Warning);
+        return;
+    }
+    if (m_Kind == BsMenuMgr::MENU_ITEM_CHANGE_PENDING || m_Kind == BsMenuMgr::MENU_ITEM_CHANGE_THROW_SWAP) {
+        fgobj::CancelPendingRequest();
+    }
+    Change(&BsMenuItemChange::State_PlantWait);
+}
+
+// 0x002AF048 (name from the table)
+void BsMenuItemChange::State_PlantWait()
+{
+    SvGetCurrentPlayer();
+    const fgobj::PlaceRequest::State state = fgobj::GetPlaceRequestState(m_PlantHandle);
+    if (state == fgobj::PlaceRequest::STATE_SUCCESS) {
+        PutNewItem();
+        BsMenuMgr::CountPlanted(m_ItemWindow.GetItem(m_Slot));
+        Change(&BsMenuItemChange::State_Out);
+    } else if (state == fgobj::PlaceRequest::STATE_FAIL) {
+        m_Message = SYS_ERROR_CANNOT_PLANT;
+        Change(&BsMenuItemChange::State_Warning);
+    }
+}
+
 // 0x002AF454 (name from the table)
 void BsMenuItemChange::Trans_Wait()
 {
@@ -375,6 +395,18 @@ void BsMenuItemChange::Trans_Wait()
         m_ItemWindow.m_MultiIconGroup.HideMarker();
     } else {
         m_ItemWindow.m_IconGroup.HideMarker();
+    }
+}
+
+// 0x002AF100 (name from the table)
+void BsMenuItemChange::State_ThrowWait()
+{
+    const fgobj::PlaceRequest::State state = fgobj::GetPlaceRequestState(m_PlaceHandle);
+    if (state == fgobj::PlaceRequest::STATE_SUCCESS) {
+        Change(&BsMenuItemChange::State_Out);
+    } else if (state == fgobj::PlaceRequest::STATE_FAIL) {
+        m_Message = SYS_ERROR_NO_SPACE;
+        Change(&BsMenuItemChange::State_Warning);
     }
 }
 
@@ -408,15 +440,6 @@ void BsMenuItemChange::Action_Release()
     Change(&BsMenuItemChange::State_Out);
 }
 
-// 0x002AF570 (name from the table)
-void BsMenuItemChange::State_Warning()
-{
-    if (m_pOwner->IsFinished()) {
-        script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
-        Change(&BsMenuItemChange::State_Wait);
-    }
-}
-
 // 0x002AF5B8 (name from the table)
 void BsMenuItemChange::Trans_Warning()
 {
@@ -428,20 +451,13 @@ void BsMenuItemChange::Trans_Warning()
     m_pOwner->Next(true);
 }
 
-// 0x002AF61C (name is ours)
-void BsMenuItemChange::Action_Discard()
+// 0x002AF570 (name from the table)
+void BsMenuItemChange::State_Warning()
 {
-    SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
-    if (m_Kind == BsMenuMgr::MENU_ITEM_CHANGE_PENDING || m_Kind == BsMenuMgr::MENU_ITEM_CHANGE_THROW_SWAP) {
-        fgobj::CancelPendingRequest();
+    if (m_pOwner->IsFinished()) {
+        script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
+        Change(&BsMenuItemChange::State_Wait);
     }
-    BsMenuMgr::s_Result = true;
-    Func2BFF98(inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
-    m_ItemWindow.UpdateIcon(m_Slot);
-    SoundMgr::PlaySound(SE_SYS_ERASE, m_ItemWindow.m_Control.GetCurrentPan());
-    SvFgName item(BsMenuMgr::s_Item);
-    Func2BFF98(inventory, m_Slot, &item, 0, 1);
-    Change(&BsMenuItemChange::State_Out);
 }
 
 // 0x002AF6E0 (name from the table)
@@ -522,36 +538,20 @@ oml::framework::Result BsMenuItemChange::Initialize()
     return oml::framework::RESULT_SUCCESS;
 }
 
-// 0x002AFA78 (name after the RTTI)
-oml::framework::Result BsMenuItemChange::Calc()
+// 0x002AF61C (name is ours)
+void BsMenuItemChange::Action_Discard()
 {
-    // the menu tab closes the menu
-    if ((BsMenuTab::s_Flags & BsMenuTab::MENU_OUT) && !FUN_006ab450()) {
-        Change(&BsMenuItemChange::State_ButtonOut);
-        BsMenuMgr::s_Result = false;
-        FUN_006ab3f4(true);
+    SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
+    if (m_Kind == BsMenuMgr::MENU_ITEM_CHANGE_PENDING || m_Kind == BsMenuMgr::MENU_ITEM_CHANGE_THROW_SWAP) {
+        fgobj::CancelPendingRequest();
     }
-    m_Choice.Run();
-    m_NameWindow.Update();
-    ButtonActionControl* button = &m_Button.m_Control;
-    const bool isBusy = m_IsDecided || button->IsSelectOkDone() || button->IsSelectOkOngoing();
-    DragIconControl* control = &m_ItemWindow.m_Control;
-    if (isBusy) {
-        control->m_Flags |= ButtonActionControl::DISABLED;
-    } else {
-        control->m_Flags &= ~ButtonActionControl::DISABLED;
-    }
-    m_ItemWindow.Update();
-    const bool isDisabled =
-        control->IsSelectOkDone() || control->IsSelectOkOngoing() || control->m_IsDragging || m_IsDecided;
-    if (isDisabled) {
-        button->m_Flags |= ButtonActionControl::DISABLED;
-    } else {
-        button->m_Flags &= ~ButtonActionControl::DISABLED;
-    }
-    m_Button.Update();
-    Call();
-    return oml::framework::RESULT_SUCCESS;
+    BsMenuMgr::s_Result = true;
+    Func2BFF98(inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
+    m_ItemWindow.UpdateIcon(m_Slot);
+    SoundMgr::PlaySound(SE_SYS_ERASE, m_ItemWindow.m_Control.GetCurrentPan());
+    SvFgName item(BsMenuMgr::s_Item);
+    Func2BFF98(inventory, m_Slot, &item, 0, 1);
+    Change(&BsMenuItemChange::State_Out);
 }
 
 // 0x002AFC70 (name after the RTTI)

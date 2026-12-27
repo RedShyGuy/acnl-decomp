@@ -98,13 +98,13 @@ inline bool AddSeedInitiative(const PlaceRequest& request)
     const item::Kind kind = request.fg2.GetKind();
     if (kind == item::KIND_SEED || request.fg2.IsName(SvFgName::NAME_FLOWER_SEED_SPRITE)) {
         if (!netgame::IsMultiplePlayer() || netgame::IsHost()) {
-            SvGetCurrentPlayer()->initiative.AddProgress(SvInitiative::FlowerPower, 1);
+            SvGetCurrentPlayer()->AddInitiativeProgress(SvInitiative::FlowerPower, 1);
         }
         return true;
     }
     if (kind == item::KIND_SEEDLING || kind == item::KIND_SEEDLING_BUSH || request.fg2.IsName(SvFgName::NAME_BASIC_SAPLING_SPRITE) ||
         request.fg2.IsName(SvFgName::NAME_CEDAR_SAPLING_SPRITE) || request.fg2.IsName(SvFgName::NAME_PALM_SAPLING_SPRITE)) {
-        SvGetCurrentPlayer()->initiative.AddProgress(SvInitiative::TreeHugger, 1);
+        SvGetCurrentPlayer()->AddInitiativeProgress(SvInitiative::TreeHugger, 1);
         return true;
     }
     return false;
@@ -120,7 +120,7 @@ void AddPlantingInitiative(s32 index)
     }
     const item::Kind planted = request.fg2.GetKind();
     if (planted == item::KIND_MANURE) {
-        SvGetCurrentPlayer()->initiative.AddProgress(SvInitiative::FertileLand, 1);
+        SvGetCurrentPlayer()->AddInitiativeProgress(SvInitiative::FertileLand, 1);
         return;
     }
     if (planted != item::KIND_FRUIT && planted != item::KIND_GOOD_FRUIT) {
@@ -137,11 +137,11 @@ void AddPlantingInitiative(s32 index)
     }
     if (Func2FE704(&townFruit, &fruit)) {
         if (!netgame::IsMultiplePlayer() || netgame::IsHost()) {
-            SvGetCurrentPlayer()->initiative.AddProgress(SvInitiative::GreenThumb, 1);
+            SvGetCurrentPlayer()->AddInitiativeProgress(SvInitiative::GreenThumb, 1);
         }
     } else if (request.fg2.IsName(SvFgName::NAME_COCONUT) || request.fg2.IsName(SvFgName::NAME_BANANA)) {
         if (GetGroundKind(request.pos.x, request.pos.y, FIELD_NAME_TOWN) == GROUND_KIND_SAND) {
-            SvGetCurrentPlayer()->initiative.AddProgress(SvInitiative::TropicalGarden, 1);
+            SvGetCurrentPlayer()->AddInitiativeProgress(SvInitiative::TropicalGarden, 1);
         }
     }
 }

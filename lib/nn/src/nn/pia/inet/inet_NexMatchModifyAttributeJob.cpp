@@ -10,7 +10,8 @@ namespace inet {
 nn::Result nn::pia::inet::NexMatchModifyAttributeJob::vf_0x1C()
 {
     session::Session* pSession = session::Session::s_pInstance;
-    m_pSession = pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex];
+    session::CommonMatchmakeSession* const& pMatchmakeSession = pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex];
+    m_pSession = pMatchmakeSession;
     SetStep(&NexMatchModifyAttributeJob::ModifyAttribute, "NexMatchModifyAttributeJob::ModifyAttribute");
     return nn::Result();
 }

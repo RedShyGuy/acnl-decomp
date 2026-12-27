@@ -73,6 +73,7 @@ class Object:
         self.name = name
         self.elf = elf32.Elf(path)
         self.bases = {}                         # section index -> original address of the section (None: unknown)
+        self.static_bases = {}                  # (section index, function) -> base from its statics (match.static_base)
         self.functions = []
         by_section = collections.defaultdict(list)
         for s in self.elf.symbols:
@@ -214,7 +215,8 @@ class Names:
         guard = name.startswith('_ZGV')
         if guard:
             name = name[len('_ZGV'):]
-        scopes = addresses.norm(context.split('(')[0]).split('::')[:-1]
+        # (from the function itself: statics of several functions of a file can have one name)
+        scopes = addresses.norm(context.split('(')[0]).split('::')
         for n in range(len(scopes), 0, -1):
             short = '::'.join(scopes[:n] + [name])
             address = self.variables.get('guard variable for ' + short if guard else short)
@@ -222,9 +224,13 @@ class Names:
                 return address
         return None
 
-    def variable(self, symbol):
+    def variable(self, symbol, obj_name=None):
         name = addresses.norm(self.demangle(symbol))
         address = self.variables.get(name)
+        if name in addresses.VARIABLES_AMBIGUOUS and obj_name:
+            # a name of several files (static data): the definition in the file of the object
+            source = re.sub(r'\.(?:o|obj)$', '', obj_name.replace(os.sep, '/')).split('.dir/', 1)[-1]
+            address = addresses.VARIABLES_BY_FILE.get((source, name), address)
         m = re.match(r'(guardvariablefor)?(.*?)::[\w~]+\([^()]*\)(?:const)?::(\w+)$', name) if address is None else None
         if m:
             # the static of a function: the sources name it after the enclosing class (an inline function of a
@@ -430,7 +436,7 @@ class Matcher:
             base = None
             for s in obj.elf.symbols:
                 if s.shndx == index and s.type == elf32.STT_OBJECT:
-                    address = self.names.variable(s.name)
+                    address = self.names.variable(s.name, obj.name)
                     if address is not None:
                         base = address - s.value
                         break
@@ -444,10 +450,36 @@ class Matcher:
             obj.bases[index] = base
         return obj.bases[index]
 
+    def static_base(self, obj, index, context):
+        """the original address of a section whose function statics share their names (several functions of a file
+        with a static "s_Id"): ARMCC names them without their function, so the statics of the function context fix
+        the base where every one of them agrees with a place of that name"""
+        key = (index, context)
+        if key in obj.static_bases:
+            return obj.static_bases[key]
+        places = collections.defaultdict(list)
+        for s in obj.elf.symbols:
+            if s.shndx == index and s.type == elf32.STT_OBJECT and s.size and s.bind == 0 and '::' not in s.name:
+                places[s.name].append(s.value)
+        bases = None
+        if any(len(v) > 1 for v in places.values()):
+            for name, values in places.items():
+                address = self.names.scoped_variable(name, context)
+                if address is None:
+                    continue
+                these = {address - v for v in values}
+                bases = these if bases is None else bases & these
+        result = next(iter(bases)) if bases and len(bases) == 1 else None
+        obj.static_bases[key] = result
+        return result
+
     def variable_at(self, obj, index, value, context=None):
         """the original address of the place value in section index: the start of a variable of ours or a place in
         it (a member of a global object; None if no variable with a known address holds it)"""
         inside = None
+        base = self.static_base(obj, index, context) if context else None
+        if base is not None:
+            return base + value
         for s in obj.elf.symbols:
             if s.shndx == index and s.type == elf32.STT_OBJECT and s.size and s.value <= value < s.value + s.size:
                 address = None
@@ -456,7 +488,7 @@ class Matcher:
                     # "_ZGVs_Identity"): looked up in the scopes of the function that uses it
                     address = self.names.scoped_variable(s.name, context)
                 if address is None:
-                    address = self.names.variable(s.name)
+                    address = self.names.variable(s.name, obj.name)
                 if address is not None:
                     if s.value == value:
                         return address
@@ -478,7 +510,7 @@ class Matcher:
         if symbol.name in LINKER_SYMBOLS:
             return LINKER_SYMBOLS[symbol.name]
         if symbol.name:
-            address = self.names.variable(symbol.name)
+            address = self.names.variable(symbol.name, obj.name)
             if address is None and symbol.type != elf32.STT_OBJECT:
                 address = self.names.function(symbol.name, obj.name)[0]
             if address is not None:
@@ -523,7 +555,8 @@ class Matcher:
                 return (body in ([word, BX_LR], [BX_LR]) and (word in NOPS or len(body) == 2) if body else None), name
             if target is None:
                 return None, name
-            return target in (actual, addresses.veneer_target(self.mem, actual)), name
+            # (the original may call another copy of the same function, "// 0x... (copy)")
+            return target in (actual, addresses.veneer_target(self.mem, actual), addresses.COPY_OF.get(actual)), name
         if rtype == R_THM_CALL:
             target = self.symbol_address(obj, symbol)
             hi, lo = struct.unpack_from('<HH', self.mem.mem, place - self.mem.base)

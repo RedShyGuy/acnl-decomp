@@ -538,8 +538,8 @@ void nn::pia::transport::StationProtocol::MakeConnectionResponseData(unsigned ch
 {
     Station::IdentificationInfo info;
     IdentificationInfoTable::s_pInstance->GetLocalIdentificationInfo(&info);
-    pData[1] = 0;
     pData[0] = isRelay ? MESSAGE_TYPE_RELAY_CONNECTION_RESPONSE : MESSAGE_TYPE_CONNECTION_RESPONSE;
+    pData[1] = 0;
     pData[2] = VERSION;
     pData[3] = info.m_Unknown0x44;
     memcpy(pData + 4, &info.m_PlayerName, sizeof(info.m_PlayerName));

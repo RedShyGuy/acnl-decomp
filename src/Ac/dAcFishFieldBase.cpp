@@ -280,7 +280,8 @@ void AcFishFieldBase::ReleaseNetState(u32 index)
 // 0x0027DFE0 (name is ours)
 bool AcFishFieldBase::IsOthersFish() const
 {
-    return BsFishFieldMgr::s_pInstance->IsOthersFish(m_NetIndex, NULL);
+    BsFishFieldMgr* mgr = BsFishFieldMgr::s_pInstance;
+    return mgr->IsOthersFish(m_NetIndex, NULL);
 }
 
 // 0x0027DFFC (name is ours)

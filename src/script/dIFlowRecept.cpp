@@ -931,7 +931,8 @@ void IFlowRecept::SetSelectedPocketItem(const SvFgName* item)
     SvPlayer* player = SvGetCurrentPlayer();
     u8 slot = BsMenuMgr::s_SelectedSlot;
     if (slot < SvPlayerInventory::SIZE && player != NULL) {
-        Func2BFF98(&player->inventory, slot, item, 0, 1);
+        SvPlayerInventory* inventory = &player->inventory;
+        Func2BFF98(inventory, slot, item, 0, 1);
     }
 }
 
@@ -1175,7 +1176,8 @@ void IFlowRecept::ClearSelectedPocketItem()
     SvPlayer* player = SvGetCurrentPlayer();
     u8 slot = BsMenuMgr::s_SelectedSlot;
     if (slot < SvPlayerInventory::SIZE && player != NULL) {
-        Func2BFF98(&player->inventory, slot, &SvFgName::s_Empty, 0, 1);
+        SvPlayerInventory* inventory = &player->inventory;
+        Func2BFF98(inventory, slot, &SvFgName::s_Empty, 0, 1);
     }
 }
 
@@ -2071,7 +2073,8 @@ void IFlowRecept::SetPocketItemAndNotify(const SvFgName* item, u32 b)
 {
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
-        Func2BFDE0(&player->inventory, item, b, 1);
+        SvPlayerInventory* inventory = &player->inventory;
+        Func2BFDE0(inventory, item, b, 1);
         PlayerUpdateCensusPicturesReceived();
     }
 }

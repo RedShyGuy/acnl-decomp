@@ -123,4 +123,36 @@ imgdb::JpegDecoder::~JpegDecoder()
     GetAllocator()->Free(m_pWork);
 }
 
+// 0x00754D28
+u32 imgdb::JpegDecoder::GetHeight() const
+{
+    if (m_ShrinkLevel == 0)
+    {
+        return m_Decoder.GetLastHeight();
+    }
+    return (m_Decoder.GetLastHeight() + (1 << m_ShrinkLevel) - 1) >> m_ShrinkLevel;
+}
+
+// 0x00754CE8
+u32 imgdb::JpegDecoder::GetWidth() const
+{
+    if (m_ShrinkLevel == 0)
+    {
+        return m_Decoder.GetLastWidth();
+    }
+    return (m_Decoder.GetLastWidth() + (1 << m_ShrinkLevel) - 1) >> m_ShrinkLevel;
+}
+
+// 0x0073731C
+u32 imgdb::JpegDecoder::GetRealHeight() const
+{
+    return m_Decoder.GetLastHeight();
+}
+
+// 0x007372EC
+u32 imgdb::JpegDecoder::GetRealWidth() const
+{
+    return m_Decoder.GetLastWidth();
+}
+
 } // namespace imgdb

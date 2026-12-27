@@ -20,25 +20,11 @@ public:
     bool Decode(nn::jpeg::CTR::PixelFormat format, bool isThumbnail);
 
     const void* GetOutput() const { return m_pOutput; }
-    u32 GetRealWidth() const { return m_Decoder.GetLastWidth(); } // 0x007372EC
-    u32 GetRealHeight() const { return m_Decoder.GetLastHeight(); } // 0x0073731C
+    u32 GetRealWidth() const; // 0x007372EC
+    u32 GetRealHeight() const; // 0x0073731C
     // the size after shrinking
-    u32 GetWidth() const // 0x00754CE8
-    {
-        if (m_ShrinkLevel == 0)
-        {
-            return m_Decoder.GetLastWidth();
-        }
-        return (m_Decoder.GetLastWidth() + (1 << m_ShrinkLevel) - 1) >> m_ShrinkLevel;
-    }
-    u32 GetHeight() const // 0x00754D28
-    {
-        if (m_ShrinkLevel == 0)
-        {
-            return m_Decoder.GetLastHeight();
-        }
-        return (m_Decoder.GetLastHeight() + (1 << m_ShrinkLevel) - 1) >> m_ShrinkLevel;
-    }
+    u32 GetWidth() const; // 0x00754CE8
+    u32 GetHeight() const; // 0x00754D28
 
 private:
     void ReleaseOutput()

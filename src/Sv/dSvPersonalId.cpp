@@ -517,3 +517,9 @@ u32 HashTownId(const SvTownId* town)
 {
     return CalcCrc32(town, sizeof(SvTownId));
 }
+
+// 0x0071ABF0
+bool SvPlayerId::IsValid() const
+{
+    return pid != 0;
+}

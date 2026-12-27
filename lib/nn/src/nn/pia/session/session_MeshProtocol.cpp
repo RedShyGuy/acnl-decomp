@@ -1,4 +1,5 @@
 #include "nn/pia/session/session_MeshProtocol.h"
+#include "nn/nstd/nstd_String.h"
 #include "nn/pia/common/common_Api.h"
 #include "nn/pia/common/common_NewArray.h"
 #include "nn/pia/common/common_Result.h"
@@ -1009,7 +1010,7 @@ u32 nn::pia::session::MeshProtocol::MakeJoinResponseData(nn::pia::StationIndex s
         pData[5] = 0;
         pData[6] = stationNum;
         pData[7] = 0;
-        memcpy(pData + 8, pBuffer + 8, offset - 8);
+        nnnstdMemCpy(pData + 8, pBuffer + 8, offset - 8);
         pSizes[0] = offset;
         return 1;
     }
@@ -1031,7 +1032,7 @@ u32 nn::pia::session::MeshProtocol::MakeJoinResponseData(nn::pia::StationIndex s
         pPart[4] = static_cast<u8>(partNum);
         pPart[6] = partStationNum;
         u32 size = partStationNum * entrySize + (i == 0 ? 12 : 8);
-        memcpy(ppData[i], pPart, size);
+        nnnstdMemCpy(ppData[i], pPart, size);
         pSizes[i] = size;
         restNum = static_cast<u8>(restNum - partStationNum);
         position = position + size - 8;

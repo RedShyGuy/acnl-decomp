@@ -20,7 +20,9 @@ public:
     virtual void Finalize(); // 0x005A57C8
     virtual void Update(const void* data, size_t size); // 0x005A5734
     virtual void GetHash(void* output) { *static_cast<u16*>(output) = m_Crc; } // 0x005A57BC
-    virtual ~Crc16Context();
+    // 0x005A57D8
+    // 0x005A57D4 (deleting dtor)
+    virtual ~Crc16Context() {} // empty (in the original too)
     virtual size_t GetSize() const { return sizeof(m_Crc); } // 0x005A572C slot 0x20
 
     static void MakeTable();
@@ -47,11 +49,12 @@ inline void Crc16Context::Finalize()
 
 inline void Crc16Context::Update(const void* data, size_t size)
 {
+    const u16* table = s_Table;
     const u8* p = static_cast<const u8*>(data);
     u16 crc = m_Crc;
     for (size_t i = 0; i < size; i++)
     {
-        crc = s_Table[(p[i] ^ crc) & 0xFF] ^ (crc >> 8);
+        crc = table[(p[i] ^ crc) & 0xFF] ^ (crc >> 8);
     }
     m_Crc = crc;
 }

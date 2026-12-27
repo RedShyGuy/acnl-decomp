@@ -56,10 +56,7 @@ public:
     // (inline)
     bool IsValid() const { return m_pFrameHeap != NULL; }
     // the level of the current section (name is ours)
-    int GetCurrentLevel() const // 0x00139D74
-    {
-        return m_SectionList.size() - 1;
-    }
+    int GetCurrentLevel() const; // 0x00139D74
 
     bool NewSection(); // 0x0013F4D8 | nintendogs:bytes [tier A]
     void ClearSection(); // 0x00141964 | nintendogs:bytes [tier A]

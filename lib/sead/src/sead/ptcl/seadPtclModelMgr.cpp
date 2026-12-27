@@ -146,5 +146,11 @@ void sead::ptcl::PtclModelMgr::updateFileNames_()
     }
     extractFileName_(&mNameG, mPathG);
 }
+
+// 0x0074ECC8 | mk7dlp
+bool sead::ptcl::PtclModelMgr::isValidModel() const
+{
+    return mData->field_0x88 != NULL || mData->mModel != NULL;
+}
 } // namespace ptcl
 } // namespace sead

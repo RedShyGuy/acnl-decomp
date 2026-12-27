@@ -19,6 +19,35 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalCreateNetworkJob::WaitForCan
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
+// 0x0041AE74 (name is ours)
+nn::Result nn::pia::local::LocalCreateNetworkJob::Startup(nn::pia::common::CallContext* pCallContext, const nn::pia::local::LocalCreateNetworkSetting* pSetting)
+{
+    nn::Result result = LocalNetwork::s_pInstance->m_pBackgroundProcessJob->StartupCreateNetwork(m_pBackgroundCallContext, pSetting);
+    if (result.IsFailure()) {
+        return result;
+    }
+    m_pCallContext = pCallContext;
+    pCallContext->Reset();
+    m_pCallContext->InitiateCall();
+    LocalNetwork::s_pInstance->m_pBackgroundProcessJob->Ready(true);
+    LocalNetwork::s_pInstance->m_IsScanned = false;
+    LocalNetwork::s_pInstance->m_pNetworkManager->m_IsSessionStarted = true;
+    SetStep(&LocalCreateNetworkJob::WaitCreateNetwork, "LocalCreateNetworkJob::WaitCreateNetwork");
+    return nn::Result();
+}
+
+// 0x0041AE38 (name is ours)
+void nn::pia::local::LocalCreateNetworkJob::Cleanup()
+{
+    m_pBackgroundCallContext->Cancel();
+    if (m_pCallContext != NULL) {
+        if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
+            m_pCallContext->SignalFailure(common::RESULT_CANCELED);
+        }
+        m_pCallContext = NULL;
+    }
+}
+
 // 0x0041AD10 | fefates:bytes [tier B]
 nn::pia::common::ExecuteResult nn::pia::local::LocalCreateNetworkJob::WaitCreateNetwork()
 {
@@ -45,35 +74,6 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalCreateNetworkJob::WaitCreate
     default:
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
-}
-
-// 0x0041AE38 (name is ours)
-void nn::pia::local::LocalCreateNetworkJob::Cleanup()
-{
-    m_pBackgroundCallContext->Cancel();
-    if (m_pCallContext != NULL) {
-        if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
-            m_pCallContext->SignalFailure(common::RESULT_CANCELED);
-        }
-        m_pCallContext = NULL;
-    }
-}
-
-// 0x0041AE74 (name is ours)
-nn::Result nn::pia::local::LocalCreateNetworkJob::Startup(nn::pia::common::CallContext* pCallContext, const nn::pia::local::LocalCreateNetworkSetting* pSetting)
-{
-    nn::Result result = LocalNetwork::s_pInstance->m_pBackgroundProcessJob->StartupCreateNetwork(m_pBackgroundCallContext, pSetting);
-    if (result.IsFailure()) {
-        return result;
-    }
-    m_pCallContext = pCallContext;
-    pCallContext->Reset();
-    m_pCallContext->InitiateCall();
-    LocalNetwork::s_pInstance->m_pBackgroundProcessJob->Ready(true);
-    LocalNetwork::s_pInstance->m_IsScanned = false;
-    LocalNetwork::s_pInstance->m_pNetworkManager->m_IsSessionStarted = true;
-    SetStep(&LocalCreateNetworkJob::WaitCreateNetwork, "LocalCreateNetworkJob::WaitCreateNetwork");
-    return nn::Result();
 }
 
 // 0x0041AF3C

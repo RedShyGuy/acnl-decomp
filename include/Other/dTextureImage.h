@@ -55,9 +55,6 @@ struct TextureImage8 : public TextureImage
     {
         return static_cast<const u8*>(static_cast<const void*>(m_pData))[GetIndex(x, y)];
     }
-    void SetPixel(u32 x, u32 y, u8 value) // 0x006A3704
-    {
-        static_cast<u8*>(static_cast<void*>(m_pData))[GetIndex(x, y)] = value;
-    }
+    void SetPixel(u32 x, u32 y, u8 value); // 0x006A3704
 };
 ASSERT_SIZE(TextureImage8, 0xC);

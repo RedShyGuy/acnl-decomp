@@ -28,14 +28,6 @@ void BsMenuAtm::Trans_Idle()
     // empty (in the original too)
 }
 
-// 0x006D1934 button In
-void BsMenuAtm::State_ButtonIn()
-{
-    if (!m_Button.m_Control.IsBusy()) {
-        Change(&BsMenuAtm::State_Wait);
-    }
-}
-
 // 0x006D1968 window In
 void BsMenuAtm::State_WindowIn()
 {
@@ -50,20 +42,28 @@ void BsMenuAtm::Trans_ButtonIn()
     m_Button.m_Control.StartIn();
 }
 
-// 0x006D19B8 button Out
-void BsMenuAtm::State_ButtonOut()
-{
-    if (!m_Button.m_Control.IsBusy()) {
-        Change(&BsMenuAtm::State_WindowOut);
-    }
-}
-
 // 0x006D19EC window Out
 void BsMenuAtm::State_WindowOut()
 {
     if (!m_Tenkey.IsBusy() && !m_Window.IsBusy()) {
         Change(&BsMenuAtm::State_Idle);
         StopSelf();
+    }
+}
+
+// 0x006D1934 button In
+void BsMenuAtm::State_ButtonIn()
+{
+    if (!m_Button.m_Control.IsBusy()) {
+        Change(&BsMenuAtm::State_Wait);
+    }
+}
+
+// 0x006D19B8 button Out
+void BsMenuAtm::State_ButtonOut()
+{
+    if (!m_Button.m_Control.IsBusy()) {
+        Change(&BsMenuAtm::State_WindowOut);
     }
 }
 

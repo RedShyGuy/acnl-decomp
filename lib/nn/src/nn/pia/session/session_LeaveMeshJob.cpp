@@ -31,94 +31,6 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveMeshJob::LeaveSuccess()
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
-// 0x0042C4C0 | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::session::LeaveMeshJob::SendLeaveRequest()
-{
-    Mesh::s_pInstance->m_pMeshProtocol->SendLeaveRequest();
-    Mesh::s_pInstance->m_pMeshProtocol->m_pLeaveMeshJob = this;
-    m_IsWaitingResponse = true;
-    SetStep(&LeaveMeshJob::WaitLeaveResponse, "LeaveMeshJob::WaitLeaveResponse");
-    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-}
-
-// 0x0042C544 | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::session::LeaveMeshJob::WaitLeaveResponse()
-{
-    if (m_IsWaitingResponse) {
-        if (common::Scheduler::s_pInstance->m_DispatchTime < m_Deadline && transport::StationManager::s_pInstance->m_pLocalStation != NULL) {
-            return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-        }
-        // no response: leave anyway
-        m_IsWaitingResponse = false;
-        SetStep(&LeaveMeshJob::LeaveSuccess, "LeaveMeshJob::LeaveSuccess");
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    SetStep(&LeaveMeshJob::StartDisconnectStations, "LeaveMeshJob::StartDisconnectStations");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-}
-
-// 0x0042C660 | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::session::LeaveMeshJob::WaitLeavingProcess()
-{
-    transport::StationManager* pManager = transport::StationManager::s_pInstance;
-    for (transport::Station** it = pManager->m_ActiveStations.Begin(); it != pManager->m_ActiveStations.End(); it++) {
-        if ((*it)->m_State == transport::Station::STATION_STATE_CONNECTED && *it != pManager->m_pLocalStation) {
-            if (common::Scheduler::s_pInstance->m_DispatchTime < m_Deadline) {
-                return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-            }
-            break;
-        }
-    }
-    SetStep(&LeaveMeshJob::LeaveSuccess, "LeaveMeshJob::LeaveSuccess");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-}
-
-// 0x0042C744 | fefates:bytes [tier B]
-bool nn::pia::session::LeaveMeshJob::RegisterExtraCallback(nn::pia::common::CallContext* pCallContext)
-{
-    if (m_pExtraCallContext != NULL) {
-        return false;
-    }
-    m_pExtraCallContext = pCallContext;
-    pCallContext->InitiateCall();
-    return true;
-}
-
-// 0x0042C76C | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::session::LeaveMeshJob::StartDisconnectStations()
-{
-    transport::Station* pLocalStation = transport::StationManager::s_pInstance->m_pLocalStation;
-    if (pLocalStation == NULL) {
-        SetStep(&LeaveMeshJob::LeaveSuccess, "LeaveMeshJob::LeaveSuccess");
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    for (transport::Station** it = transport::StationManager::s_pInstance->m_ActiveStations.Begin();
-         it != transport::StationManager::s_pInstance->m_ActiveStations.End(); it++) {
-        if (*it == pLocalStation) {
-            continue;
-        }
-        if (Mesh::s_pInstance->CheckStationIndexIsValid((*it)->m_StationIndex)) {
-            Mesh::s_pInstance->UnfixDisconnectedId((*it)->m_StationIndex);
-        }
-        transport::DisconnectStationJob* pJob = (*it)->m_pDisconnectStationJob;
-        if (pJob != NULL && pJob->Startup(*it).IsSuccess()) {
-            pJob->Ready(false);
-        } else {
-            (*it)->Trace(TRACE_FLAG);
-        }
-    }
-    SetStep(&LeaveMeshJob::WaitLeavingProcess, "LeaveMeshJob::WaitLeavingProcess");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-}
-
-// 0x0042C8EC | fefates:bytes [tier B]
-void nn::pia::session::LeaveMeshJob::Cleanup()
-{
-    m_IsWaitingResponse = false;
-    m_Deadline = common::Time();
-    SignalSuccessToCallers();
-}
-
 // 0x0042C950 (name is ours)
 bool nn::pia::session::LeaveMeshJob::Startup(nn::pia::common::CallContext* pCallContext)
 {
@@ -147,6 +59,94 @@ bool nn::pia::session::LeaveMeshJob::Startup(nn::pia::common::CallContext* pCall
         pMigrationJob->m_IsCancelRequested = true;
     }
     return true;
+}
+
+// 0x0042C4C0 | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::session::LeaveMeshJob::SendLeaveRequest()
+{
+    Mesh::s_pInstance->m_pMeshProtocol->SendLeaveRequest();
+    Mesh::s_pInstance->m_pMeshProtocol->m_pLeaveMeshJob = this;
+    m_IsWaitingResponse = true;
+    SetStep(&LeaveMeshJob::WaitLeaveResponse, "LeaveMeshJob::WaitLeaveResponse");
+    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+}
+
+// 0x0042C544 | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::session::LeaveMeshJob::WaitLeaveResponse()
+{
+    if (m_IsWaitingResponse) {
+        if (common::Scheduler::s_pInstance->m_DispatchTime < m_Deadline && transport::StationManager::s_pInstance->m_pLocalStation != NULL) {
+            return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+        }
+        // no response: leave anyway
+        m_IsWaitingResponse = false;
+        SetStep(&LeaveMeshJob::LeaveSuccess, "LeaveMeshJob::LeaveSuccess");
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    SetStep(&LeaveMeshJob::StartDisconnectStations, "LeaveMeshJob::StartDisconnectStations");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+}
+
+// 0x0042C744 | fefates:bytes [tier B]
+bool nn::pia::session::LeaveMeshJob::RegisterExtraCallback(nn::pia::common::CallContext* pCallContext)
+{
+    if (m_pExtraCallContext != NULL) {
+        return false;
+    }
+    m_pExtraCallContext = pCallContext;
+    pCallContext->InitiateCall();
+    return true;
+}
+
+// 0x0042C660 | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::session::LeaveMeshJob::WaitLeavingProcess()
+{
+    transport::StationManager* pManager = transport::StationManager::s_pInstance;
+    for (transport::Station** it = pManager->m_ActiveStations.Begin(); it != pManager->m_ActiveStations.End(); it++) {
+        if ((*it)->m_State == transport::Station::STATION_STATE_CONNECTED && *it != pManager->m_pLocalStation) {
+            if (common::Scheduler::s_pInstance->m_DispatchTime < m_Deadline) {
+                return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+            }
+            break;
+        }
+    }
+    SetStep(&LeaveMeshJob::LeaveSuccess, "LeaveMeshJob::LeaveSuccess");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+}
+
+// 0x0042C8EC | fefates:bytes [tier B]
+void nn::pia::session::LeaveMeshJob::Cleanup()
+{
+    m_IsWaitingResponse = false;
+    m_Deadline = common::Time();
+    SignalSuccessToCallers();
+}
+
+// 0x0042C76C | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::session::LeaveMeshJob::StartDisconnectStations()
+{
+    transport::Station* pLocalStation = transport::StationManager::s_pInstance->m_pLocalStation;
+    if (pLocalStation == NULL) {
+        SetStep(&LeaveMeshJob::LeaveSuccess, "LeaveMeshJob::LeaveSuccess");
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    for (transport::Station** it = transport::StationManager::s_pInstance->m_ActiveStations.Begin();
+         it != transport::StationManager::s_pInstance->m_ActiveStations.End(); it++) {
+        if (*it == pLocalStation) {
+            continue;
+        }
+        if (Mesh::s_pInstance->CheckStationIndexIsValid((*it)->m_StationIndex)) {
+            Mesh::s_pInstance->UnfixDisconnectedId((*it)->m_StationIndex);
+        }
+        transport::DisconnectStationJob* pJob = (*it)->m_pDisconnectStationJob;
+        if (pJob != NULL && pJob->Startup(*it).IsSuccess()) {
+            pJob->Ready(false);
+        } else {
+            (*it)->Trace(TRACE_FLAG);
+        }
+    }
+    SetStep(&LeaveMeshJob::WaitLeavingProcess, "LeaveMeshJob::WaitLeavingProcess");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
 // 0x0042CAA8 | fefates:bytes [tier B]

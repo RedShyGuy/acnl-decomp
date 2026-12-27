@@ -57,39 +57,22 @@ nn::pia::common::ExecuteResult nn::pia::session::JoinSessionJob::MeshStartup()
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
-// 0x00431704
-nn::pia::common::ExecuteResult nn::pia::session::JoinSessionJob::WaitJoinMesh()
+// 0x00431EB0
+nn::pia::common::ExecuteResult nn::pia::session::JoinSessionJob::JoinMesh()
 {
-    if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
-        m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = NULL;
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    if (IsCancelRequested()) {
+        return vf_0x38(common::RESULT_CANCELED);
     }
-    if (!Mesh::s_pInstance->IsJoinMeshAsyncCompleted()) {
-        if (m_IsHostLeft || m_Unknown0xB9 || IsCancelRequested()) {
-            Mesh::s_pInstance->CancelJoinMeshAsync();
-        }
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-    }
-    nn::Result result = Mesh::s_pInstance->GetJoinMeshAsyncResult();
+    nn::Result result = Mesh::s_pInstance->JoinMeshAsync(m_ConnectionInfo);
     if (result.IsFailure()) {
-        // a join that was canceled because the host left failed
-        if (result == common::RESULT_CANCELED) {
-            if (m_IsHostLeft) {
-                result = common::RESULT_JOIN_FAILED;
-            }
-            if (m_Unknown0xB9) {
-                result = common::RESULT_JOIN_FAILED;
-            }
-        }
+        common::g_SessionBeginMonitoringContent.m_JoinPhase = Session::GetJoinMeshJobPhase();
+        Session::s_pInstance->m_pMeshLayerController->vf_0x14();
         return vf_0x38(result);
     }
-    if (Mesh::s_pInstance->CheckJoined().IsFailure()) {
-        m_Result = common::RESULT_JOIN_FAILED;
-        return vf_0x38(common::RESULT_NOT_JOINED);
-    }
-    SetStep(&JoinSessionJob::CompleteProcess, "JoinSessionJob::CompleteProcess");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    Mesh::s_pInstance->m_IsMonitoringDataSent = true;
+    SetStep(&JoinSessionJob::WaitJoinMesh, "JoinSessionJob::WaitJoinMesh");
+    m_Phase = 2;
+    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
 // 0x0043186C
@@ -132,61 +115,39 @@ nn::pia::common::ExecuteResult nn::pia::session::JoinSessionJob::CompleteFailure
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
-// 0x00431A24
-nn::pia::common::ExecuteResult nn::pia::session::JoinSessionJob::CompleteProcess()
+// 0x00431704
+nn::pia::common::ExecuteResult nn::pia::session::JoinSessionJob::WaitJoinMesh()
 {
-    if (IsCancelRequested()) {
-        m_Result = common::RESULT_CANCELED;
-        SetStep(&JoinSessionJob::LeaveMesh, "JoinSessionJob::LeaveMesh");
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
+        m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
+        m_pCallContext = NULL;
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
-    if (m_IsHostLeft || m_Unknown0xB9) {
-        m_Result = common::RESULT_JOIN_FAILED;
-        SetStep(&JoinSessionJob::LeaveMesh, "JoinSessionJob::LeaveMesh");
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    m_IsJoined = true;
-    Session* pSession = Session::s_pInstance;
-    // a joint session if the other session is joined too
-    if (pSession->m_SessionIds[pSession->m_CurrentIndex == 0 ? 1 : 0] != 0) {
-        pSession->m_State = 4;
-        if (pSession->IsUsingStationIdTable()) {
-            Session* pSession2 = Session::s_pInstance;
-            transport::Transport::s_pInstance->m_pStationIdTable->SetEntryNumMax(
-                pSession2->m_StationIdEntryNumMax[pSession2->m_CurrentIndex == 0 ? 1 : 0]);
+    if (!Mesh::s_pInstance->IsJoinMeshAsyncCompleted()) {
+        if (m_IsHostLeft || m_Unknown0xB9 || IsCancelRequested()) {
+            Mesh::s_pInstance->CancelJoinMeshAsync();
         }
-    } else {
-        pSession->m_State = 2;
-        if (pSession->IsUsingStationIdTable()) {
-            Session* pSession2 = Session::s_pInstance;
-            transport::Transport::s_pInstance->m_pStationIdTable->SetEntryNumMax(pSession2->m_StationIdEntryNumMax[pSession2->m_CurrentIndex]);
-        }
-    }
-    pSession->m_DisconnectState = 1;
-    common::SessionBeginMonitoringContent& content = common::g_SessionBeginMonitoringContent;
-    if (!pSession->SetupStationIdsAsClient()) {
-        m_Result = common::RESULT_JOIN_FAILED;
-        content.m_JoinPhase = Session::GetJoinMeshJobPhase();
-        SetStep(&JoinSessionJob::LeaveMesh, "JoinSessionJob::LeaveMesh");
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
-    if (pSession->IsUsingStationIdTable()) {
-        pSession->m_Unknown0xB2 = false;
-        pSession->m_pStationIdStatusTable->RemoveLostStations();
-        pSession->m_pStationIdStatusTable->NotifyStations();
+    nn::Result result = Mesh::s_pInstance->GetJoinMeshAsyncResult();
+    if (result.IsFailure()) {
+        // a join that was canceled because the host left failed
+        if (result == common::RESULT_CANCELED) {
+            if (m_IsHostLeft) {
+                result = common::RESULT_JOIN_FAILED;
+            }
+            if (m_Unknown0xB9) {
+                result = common::RESULT_JOIN_FAILED;
+            }
+        }
+        return vf_0x38(result);
     }
-    m_pCallContext->SignalSuccess(nn::SuccessResult());
-    m_pCallContext = NULL;
-    s32 msec = (common::Scheduler::s_pInstance->m_DispatchTime - m_StartTime).m_Tick / common::TimeSpan::GetTicksPerMSec().m_Tick;
-    if (msec >= 0) {
-        content.m_Unknown0x180 = msec;
+    if (Mesh::s_pInstance->CheckJoined().IsFailure()) {
+        m_Result = common::RESULT_JOIN_FAILED;
+        return vf_0x38(common::RESULT_NOT_JOINED);
     }
-    content.m_JoinPhase = 0xFF;
-    content.m_JoinResult = 0;
-    content.m_HostPrincipalId = 0xFFFFFFFF;
-    Mesh::s_pInstance->m_IsMonitoringDataSent = false;
-    Mesh::s_pInstance->SendMonitoringData(false);
-    return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    SetStep(&JoinSessionJob::CompleteProcess, "JoinSessionJob::CompleteProcess");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
 // 0x00431CAC (name is ours)
@@ -293,30 +254,69 @@ nn::Result nn::pia::session::JoinSessionJob::Startup(nn::pia::common::CallContex
     return nn::Result();
 }
 
-// 0x00431EB0
-nn::pia::common::ExecuteResult nn::pia::session::JoinSessionJob::JoinMesh()
-{
-    if (IsCancelRequested()) {
-        return vf_0x38(common::RESULT_CANCELED);
-    }
-    nn::Result result = Mesh::s_pInstance->JoinMeshAsync(m_ConnectionInfo);
-    if (result.IsFailure()) {
-        common::g_SessionBeginMonitoringContent.m_JoinPhase = Session::GetJoinMeshJobPhase();
-        Session::s_pInstance->m_pMeshLayerController->vf_0x14();
-        return vf_0x38(result);
-    }
-    Mesh::s_pInstance->m_IsMonitoringDataSent = true;
-    SetStep(&JoinSessionJob::WaitJoinMesh, "JoinSessionJob::WaitJoinMesh");
-    m_Phase = 2;
-    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-}
-
 // 0x00431FC8
 nn::pia::common::ExecuteResult nn::pia::session::JoinSessionJob::LeaveMesh()
 {
     Mesh::s_pInstance->LeaveMeshAsync();
     SetStep(&JoinSessionJob::WaitLeaveMesh, "JoinSessionJob::WaitLeaveMesh");
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+}
+
+// 0x00431A24
+nn::pia::common::ExecuteResult nn::pia::session::JoinSessionJob::CompleteProcess()
+{
+    if (IsCancelRequested()) {
+        m_Result = common::RESULT_CANCELED;
+        SetStep(&JoinSessionJob::LeaveMesh, "JoinSessionJob::LeaveMesh");
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    if (m_IsHostLeft || m_Unknown0xB9) {
+        m_Result = common::RESULT_JOIN_FAILED;
+        SetStep(&JoinSessionJob::LeaveMesh, "JoinSessionJob::LeaveMesh");
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    m_IsJoined = true;
+    Session* pSession = Session::s_pInstance;
+    // a joint session if the other session is joined too
+    if (pSession->m_SessionIds[pSession->m_CurrentIndex == 0 ? 1 : 0] != 0) {
+        pSession->m_State = 4;
+        if (pSession->IsUsingStationIdTable()) {
+            Session* pSession2 = Session::s_pInstance;
+            transport::Transport::s_pInstance->m_pStationIdTable->SetEntryNumMax(
+                pSession2->m_StationIdEntryNumMax[pSession2->m_CurrentIndex == 0 ? 1 : 0]);
+        }
+    } else {
+        pSession->m_State = 2;
+        if (pSession->IsUsingStationIdTable()) {
+            Session* pSession2 = Session::s_pInstance;
+            transport::Transport::s_pInstance->m_pStationIdTable->SetEntryNumMax(pSession2->m_StationIdEntryNumMax[pSession2->m_CurrentIndex]);
+        }
+    }
+    pSession->m_DisconnectState = 1;
+    common::SessionBeginMonitoringContent& content = common::g_SessionBeginMonitoringContent;
+    if (!pSession->SetupStationIdsAsClient()) {
+        m_Result = common::RESULT_JOIN_FAILED;
+        content.m_JoinPhase = Session::GetJoinMeshJobPhase();
+        SetStep(&JoinSessionJob::LeaveMesh, "JoinSessionJob::LeaveMesh");
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    }
+    if (pSession->IsUsingStationIdTable()) {
+        pSession->m_Unknown0xB2 = false;
+        pSession->m_pStationIdStatusTable->RemoveLostStations();
+        pSession->m_pStationIdStatusTable->NotifyStations();
+    }
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
+    m_pCallContext = NULL;
+    s32 msec = (common::Scheduler::s_pInstance->m_DispatchTime - m_StartTime).m_Tick / common::TimeSpan::GetTicksPerMSec().m_Tick;
+    if (msec >= 0) {
+        content.m_Unknown0x180 = msec;
+    }
+    content.m_JoinPhase = 0xFF;
+    content.m_JoinResult = 0;
+    content.m_HostPrincipalId = 0xFFFFFFFF;
+    Mesh::s_pInstance->m_IsMonitoringDataSent = false;
+    Mesh::s_pInstance->SendMonitoringData(false);
+    return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
 // 0x00432030

@@ -184,16 +184,16 @@ public:
     nn::Result GetCreateSessionAsyncResult() const { return GetAsyncResult(ASYNC_TYPE_CREATE); } // 0x00734764
     nn::Result GetModifyAttributeAsyncResult() const { return GetAsyncResult(ASYNC_TYPE_MODIFY_ATTRIBUTE); } // 0x007347CC
     nn::Result GetAutoMatchmakeAsyncResult() const { return GetAsyncResult(ASYNC_TYPE_AUTO_MATCHMAKE); } // 0x00734834
-    nn::Result GetOpenParticipationAsyncResult() const { return GetAsyncResult(ASYNC_TYPE_OPEN_PARTICIPATION); } // 0x0073483C
-    nn::Result GetCloseParticipationAsyncResult() const { return GetAsyncResult(ASYNC_TYPE_CLOSE_PARTICIPATION); } // 0x00734874
+    nn::Result GetOpenParticipationAsyncResult() const; // 0x0073483C
+    nn::Result GetCloseParticipationAsyncResult() const; // 0x00734874
     bool IsJoinSessionAsyncCompleted() const { return m_AsyncType == ASYNC_TYPE_JOIN && m_CallContext.IsFinished(); } // 0x0073476C
     bool IsLeaveSessionAsyncCompleted() const { return m_AsyncType == ASYNC_TYPE_LEAVE && m_CallContext.IsFinished(); } // 0x0073479C
     bool IsBrowseSessionAsyncCompleted() const { return m_AsyncType == ASYNC_TYPE_BROWSE && m_CallContext.IsFinished(); } // 0x007347D4
     bool IsCreateSessionAsyncCompleted() const { return m_AsyncType == ASYNC_TYPE_CREATE && m_CallContext.IsFinished(); } // 0x00734804
     bool IsModifyAttributeAsyncCompleted() const { return m_AsyncType == ASYNC_TYPE_MODIFY_ATTRIBUTE && m_CallContext.IsFinished(); } // 0x00734844
     bool IsAutoMatchmakeAsyncCompleted() const { return m_AsyncType == ASYNC_TYPE_AUTO_MATCHMAKE && m_CallContext.IsFinished(); } // 0x007348A8
-    bool IsOpenParticipationAsyncCompleted() const { return m_AsyncType == ASYNC_TYPE_OPEN_PARTICIPATION && m_CallContext.IsFinished(); } // 0x007348D8
-    bool IsCloseParticipationAsyncCompleted() const { return m_AsyncType == ASYNC_TYPE_CLOSE_PARTICIPATION && m_CallContext.IsFinished(); } // 0x00734908
+    bool IsOpenParticipationAsyncCompleted() const; // 0x007348D8
+    bool IsCloseParticipationAsyncCompleted() const; // 0x00734908
 
     // the stations
     bool AddStation(transport::StationIdTable::Entry entry, u32 sessionId); // 0x0044ACD0

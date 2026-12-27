@@ -83,26 +83,10 @@ public:
     bool UpdateTalk(); // 0x001AC6D0
 
     // (inline; copies for the game) the default animation of the first slot (ANIM_F7 if it has no face animation)
-    u16 GetDefaultAnimIdA() // 0x00724BA4
-    {
-        return Func770970(&g_HumanAnimTable, m_DefaultAnimIdA)->anim1.IsValid() ? m_DefaultAnimIdA
-                                                                                 : static_cast<u16>(HumanAnimName::ANIM_F7);
-    }
+    u16 GetDefaultAnimIdA(); // 0x00724BA4
     // the first slot plays its default animation
-    bool IsDefaultAnimA() // 0x00724B04
-    {
-        if (m_SlotA.m_AnimId == HumanAnimName::COUNT) {
-            return false;
-        }
-        return GetDefaultAnimIdA() == m_SlotA.m_AnimId;
-    }
-    u16 GetAnimIdA() // 0x00724B54
-    {
-        if (m_SlotA.m_AnimId == HumanAnimName::COUNT) {
-            return HumanAnimName::COUNT;
-        }
-        return m_SlotA.m_AnimId;
-    }
+    bool IsDefaultAnimA(); // 0x00724B04
+    u16 GetAnimIdA(); // 0x00724B54
     // the animation of the second slot has ended (or there is none)
     bool IsSlotBFinished() // 0x00724B6C
     {

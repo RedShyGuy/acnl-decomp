@@ -4087,10 +4087,7 @@ bool AcFtr::CanCarry()
     if (GetLayerOf(this) != 0) {
         return false;
     }
-    if (m_pEntry == NULL) {
-        return false;
-    }
-    return Func7493C4(m_pEntry) == FTR_TYPE_UNKNOWN_1;
+    return m_pEntry != NULL && Func7493C4(m_pEntry) == FTR_TYPE_UNKNOWN_1;
 }
 
 // 0x00752298

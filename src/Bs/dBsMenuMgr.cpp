@@ -683,8 +683,8 @@ void BsMenuMgr::Func6D32D0()
     g_CommonDialogArg.labels[3] = -1;
     g_CommonDialogArg.okSe = static_cast<SeID>(-1);
     g_CommonDialogArg.cancelSe = static_cast<SeID>(-1);
-    g_CommonDialogArg.number = 0;
     g_CommonDialogArg.wordKind = CommonDialogArg::WORD_KIND_NONE;
+    g_CommonDialogArg.number = 0;
     g_CommonDialogArg.pFile = NULL;
     g_CommonDialogArg.pPerson = NULL;
     g_CommonDialogArg.pItem = NULL;

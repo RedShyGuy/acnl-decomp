@@ -71,10 +71,7 @@ public:
     void Close(); // 0x001A9394
 
     // (copies for the game) the window is busy (not idle and not waiting) / the button decided / the decision is done
-    bool IsBusy() const // 0x0070B550
-    {
-        return GetState() != &ComDialogA::State_Idle && GetState() != &ComDialogA::State_Wait;
-    }
+    bool IsBusy() const; // 0x0070B550
     u8 GetDecidedIndex() const; // 0x0070B5D4
     // the button whose ok animation runs (name is ours)
     u8 GetSelectingOkIndex() const; // 0x0070B518

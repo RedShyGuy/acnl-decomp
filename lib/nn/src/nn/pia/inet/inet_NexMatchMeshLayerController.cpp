@@ -33,7 +33,8 @@ nn::Result nn::pia::inet::NexMatchMeshLayerController::StartupMesh(nn::pia::sess
 // 0x0040FC18
 void nn::pia::inet::NexMatchMeshLayerController::vf_0x38()
 {
-    NexFacade::s_pInstance->m_pNatTraverser->m_pProtocol->m_Unknown0x4C5 = true;
+    NexFacade* nexFacade = NexFacade::s_pInstance;
+    nexFacade->m_pNatTraverser->m_pProtocol->m_Unknown0x4C5 = true;
 }
 
 // 0x0040FC38 (name is ours)

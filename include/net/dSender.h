@@ -32,13 +32,7 @@ public:
             m_Section.Exit();
         }
 
-        bool IsSent() // 0x00748298
-        {
-            m_Section.Enter();
-            bool isSent = m_IsSent;
-            m_Section.Exit();
-            return isSent;
-        }
+        bool IsSent(); // 0x00748298
 
         nn::os::CriticalSection m_Section; // 0x0C
         nn::pia::StationId m_StationId;    // 0x18

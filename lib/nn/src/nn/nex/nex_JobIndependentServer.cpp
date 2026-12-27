@@ -126,32 +126,6 @@ void nn::nex::JobIndependentServer::RequestGameAuthentication()
     m_Event.Close();
 }
 
-// 0x00396D58 (name is ours)
-void nn::nex::JobIndependentServer::RequestServiceLocator()
-{
-    char keyHash[12] = {0};
-    char service[8];
-    std::memcpy(service, "0000", sizeof(service));
-    m_Event.Initialize(nn::os::RESET_TYPE_ONESHOT);
-    m_Event.ClearSignal();
-    std::strncpy(keyHash, m_pAccessKey, 8);
-    nn::Result result = nn::friends::CTR::detail::RequestServiceLocatorWithoutLogin(&m_Event, m_GameServerId, keyHash, service, 0, 0);
-    if (IsSuccess(result)) {
-        SetStep(Step(&JobIndependentServer::WaitForServiceLocator, ""));
-        return;
-    }
-    if (result.GetPrintableBits() != RESULT_FRIENDS_BUSY) {
-        CompleteJob(qResult(RESULT_REQUEST_FAILED));
-        return;
-    }
-    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
-        SetToComplete();
-        return;
-    }
-    SetToWaiting(WAIT_TIME);
-    m_Event.Close();
-}
-
 // 0x00396EE4 (name is ours)
 void nn::nex::JobIndependentServer::WaitForGameAuthentication()
 {
@@ -186,6 +160,32 @@ void nn::nex::JobIndependentServer::WaitForGameAuthentication()
     }
     m_Event.Close();
     SetStep(Step(&JobIndependentServer::RequestServiceLocator, ""));
+}
+
+// 0x00396D58 (name is ours)
+void nn::nex::JobIndependentServer::RequestServiceLocator()
+{
+    char keyHash[12] = {0};
+    char service[8];
+    std::memcpy(service, "0000", sizeof(service));
+    m_Event.Initialize(nn::os::RESET_TYPE_ONESHOT);
+    m_Event.ClearSignal();
+    std::strncpy(keyHash, m_pAccessKey, 8);
+    nn::Result result = nn::friends::CTR::detail::RequestServiceLocatorWithoutLogin(&m_Event, m_GameServerId, keyHash, service, 0, 0);
+    if (IsSuccess(result)) {
+        SetStep(Step(&JobIndependentServer::WaitForServiceLocator, ""));
+        return;
+    }
+    if (result.GetPrintableBits() != RESULT_FRIENDS_BUSY) {
+        CompleteJob(qResult(RESULT_REQUEST_FAILED));
+        return;
+    }
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
+        SetToComplete();
+        return;
+    }
+    SetToWaiting(WAIT_TIME);
+    m_Event.Close();
 }
 
 // 0x00397108 (name is ours)

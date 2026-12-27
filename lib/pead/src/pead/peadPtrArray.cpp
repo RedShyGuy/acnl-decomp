@@ -1,4 +1,5 @@
 #include "pead/peadHeapMgr.h"
+#include "nn/nstd/nstd_String.h"
 #include "pead/peadPtrArray.h"
 
 #include <string.h>
@@ -74,7 +75,7 @@ void pead::PtrArrayImpl::erase(int index, int num)
         return;
     }
     if (mPtrNum > end) {
-        std::memmove(&mPtrs[index], &mPtrs[end], (mPtrNum - end) * sizeof(void*));
+        nnnstdMemMove(&mPtrs[index], &mPtrs[end], (mPtrNum - end) * sizeof(void*));
     }
     mPtrNum -= num;
 }
@@ -89,7 +90,7 @@ void pead::PtrArrayImpl::insert(int index, void* ptr)
         return;
     }
     if (mPtrNum > index) {
-        std::memmove(&mPtrs[index + 1], &mPtrs[index], (mPtrNum - index) * sizeof(void*));
+        nnnstdMemMove(&mPtrs[index + 1], &mPtrs[index], (mPtrNum - index) * sizeof(void*));
     }
     mPtrs[index] = ptr;
     mPtrNum++;

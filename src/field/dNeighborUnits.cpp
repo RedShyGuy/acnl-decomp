@@ -144,3 +144,15 @@ NeighborUnits8::~NeighborUnits8()
 {
     // empty (in the original too)
 }
+
+// 0x0075A92C
+bool NeighborUnits4::IsAllBlocked() const
+{
+    s32 num = 0;
+    for (s32 i = 0; i < NUM; i++) {
+        if (m_IsFree[i]) {
+            num++;
+        }
+    }
+    return num == 0;
+}

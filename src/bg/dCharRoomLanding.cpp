@@ -149,7 +149,7 @@ void CharRoomLanding::Initialize(g3d::ResourceLoader* room, g3d::ResourceLoader*
         bool isExtra = false;
         if (stage::IsKind(stage::KIND_PLAYER_HOUSE, stage::GetCurrent())) {
             const u8 index = Func6FB278(GetFieldName(stage::GetCurrent()));
-            if (GetGardenPlus()->data.townData.playerHouses.Get(index)->exterior1.houseSize == HOUSE_SIZE_EXTRA_LANDING) {
+            if (GetGardenPlus()->data.GetPlayerHouse(index)->exterior1.houseSize == HOUSE_SIZE_EXTRA_LANDING) {
                 isExtra = true;
             }
         }

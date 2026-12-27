@@ -86,9 +86,8 @@ void nw::snd::internal::driver::HardwareManager::Initialize()
         return;
     }
     for (int i = 0; i < AUX_BUS_COUNT; ++i) {
-        const nn::snd::CTR::AuxBusId bus = static_cast<nn::snd::CTR::AuxBusId>(i);
-        nn::snd::CTR::GetAuxCallback(bus, &m_OldAuxCallbacks[i], &m_OldAuxCallbackArgs[i]);
-        nn::snd::CTR::RegisterAuxCallback(bus, NULL, 0);
+        nn::snd::CTR::GetAuxCallback(static_cast<nn::snd::CTR::AuxBusId>(i), &m_OldAuxCallbacks[i], &m_OldAuxCallbackArgs[i]);
+        nn::snd::CTR::RegisterAuxCallback(static_cast<nn::snd::CTR::AuxBusId>(i), NULL, 0);
     }
     for (int i = 0; i < BIQUAD_FILTER_TYPE_COUNT; ++i) {
         m_BiquadFilterCallbacks[i] = NULL;
@@ -137,9 +136,8 @@ bool nw::snd::internal::driver::HardwareManager::AppendEffect(AuxBus bus, nn::sn
         FinalizeEffect(bus);
     }
     m_AuxFadeVolumes[bus].SetTarget(1.0f, 0);
-    const nn::snd::CTR::AuxBusId busId = static_cast<nn::snd::CTR::AuxBusId>(bus);
-    nn::snd::CTR::SetAuxReturnVolume(busId, 1.0f);
-    if (!pEffect->Attach(busId)) {
+    nn::snd::CTR::SetAuxReturnVolume(static_cast<nn::snd::CTR::AuxBusId>(bus), 1.0f);
+    if (!pEffect->Attach(static_cast<nn::snd::CTR::AuxBusId>(bus))) {
         return false;
     }
     if (!pEffect->SetParam(param)) {
@@ -164,9 +162,8 @@ bool nw::snd::internal::driver::HardwareManager::AppendEffect(AuxBus bus, nn::sn
         FinalizeEffect(bus);
     }
     m_AuxFadeVolumes[bus].SetTarget(1.0f, 0);
-    const nn::snd::CTR::AuxBusId busId = static_cast<nn::snd::CTR::AuxBusId>(bus);
-    nn::snd::CTR::SetAuxReturnVolume(busId, 1.0f);
-    if (!pEffect->Attach(busId)) {
+    nn::snd::CTR::SetAuxReturnVolume(static_cast<nn::snd::CTR::AuxBusId>(bus), 1.0f);
+    if (!pEffect->Attach(static_cast<nn::snd::CTR::AuxBusId>(bus))) {
         return false;
     }
     if (!pEffect->SetParam(param)) {
@@ -187,9 +184,8 @@ bool nw::snd::internal::driver::HardwareManager::AppendEffect(AuxBus bus, nn::sn
         FinalizeEffect(bus);
     }
     m_AuxFadeVolumes[bus].SetTarget(1.0f, 0);
-    const nn::snd::CTR::AuxBusId busId = static_cast<nn::snd::CTR::AuxBusId>(bus);
-    nn::snd::CTR::SetAuxReturnVolume(busId, 1.0f);
-    return nn::snd::CTR::SetEffect(busId, pEffect);
+    nn::snd::CTR::SetAuxReturnVolume(static_cast<nn::snd::CTR::AuxBusId>(bus), 1.0f);
+    return nn::snd::CTR::SetEffect(static_cast<nn::snd::CTR::AuxBusId>(bus), pEffect);
 }
 
 // 0x004CD0F0 (name after the other AppendEffect)
@@ -199,9 +195,8 @@ bool nw::snd::internal::driver::HardwareManager::AppendEffect(AuxBus bus, nn::sn
         FinalizeEffect(bus);
     }
     m_AuxFadeVolumes[bus].SetTarget(1.0f, 0);
-    const nn::snd::CTR::AuxBusId busId = static_cast<nn::snd::CTR::AuxBusId>(bus);
-    nn::snd::CTR::SetAuxReturnVolume(busId, 1.0f);
-    return nn::snd::CTR::SetEffect(busId, pEffect);
+    nn::snd::CTR::SetAuxReturnVolume(static_cast<nn::snd::CTR::AuxBusId>(bus), 1.0f);
+    return nn::snd::CTR::SetEffect(static_cast<nn::snd::CTR::AuxBusId>(bus), pEffect);
 }
 
 // 0x004CD154 | nintendogs:callseq [tier A]
@@ -211,12 +206,12 @@ bool nw::snd::internal::driver::HardwareManager::AppendEffect(AuxBus bus, FxBase
         FinalizeEffect(bus);
     }
     m_AuxFadeVolumes[bus].SetTarget(1.0f, 0);
-    const nn::snd::CTR::AuxBusId busId = static_cast<nn::snd::CTR::AuxBusId>(bus);
-    nn::snd::CTR::SetAuxReturnVolume(busId, 1.0f);
-    if (m_FxLists[bus].empty()) {
-        nn::snd::CTR::RegisterAuxCallback(busId, AuxCallbackFunc, bus);
+    nn::snd::CTR::SetAuxReturnVolume(static_cast<nn::snd::CTR::AuxBusId>(bus), 1.0f);
+    ut::LinkList<FxBase, 4>& list = m_FxLists[bus];
+    if (list.empty()) {
+        nn::snd::CTR::RegisterAuxCallback(static_cast<nn::snd::CTR::AuxBusId>(bus), AuxCallbackFunc, bus);
     }
-    m_FxLists[bus].PushBack(pEffect);
+    list.PushBack(pEffect);
     return true;
 }
 

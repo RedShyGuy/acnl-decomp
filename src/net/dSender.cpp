@@ -98,4 +98,11 @@ net::Sender::~Sender()
 {
     // (only the members are destroyed)
 }
+
+// 0x00748298
+bool net::Sender::Handle::IsSent()
+{
+    nn::os::CriticalSection::ScopedLock lock(m_Section);
+    return m_IsSent;
+}
 } // namespace net

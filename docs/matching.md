@@ -10,6 +10,24 @@ rule is a hint where to look, it never justifies writing code that is wrong or u
     --debug --no_debug_macros --no_multibyte_chars
     C++: --cpp --no_exceptions --rtti     C: --c99     *Thumb.cpp: --thumb
 
+Optimization levels, matching functions per library in the first samples (2026-12-21):
+
+| Library | -O3 -Otime | -O2 -Otime | -O3 -Ospace | -O2 -Ospace |
+|---|---|---|---|---|
+| nn | 66 | 67 | 51 | 49 |
+| nw | 20 | 18 | 10 | 9 |
+| sead | 16 | 15 | 16 | 15 |
+| pead | 82 | 74 | 60 | 61 |
+| imgdb | 56 | 50 | 44 | 44 |
+| mw | 24 | 17 | 11 | 11 |
+| cfl | 15 | 14 | 11 | 10 |
+| libms | 31 | 29 | 23 | 23 |
+| asr | 22 | 2 | 2 | 1 |
+| game | 12 | 10 | 10 | 8 |
+
+`-O3 -Otime` is used for everything (nn is undecided, parts of it may be `-O2`). `--debug` (486 functions) and
+`--fpmode=fast` (529 functions) change nothing.
+
 Open: the original calls `sprintf`, `swprintf` and `vsnprintf` of the C library itself (sead, pia, mw, imgdb,
 nw::ut), where our ARMCC calls `__2sprintf` (with references to the `_printf_*` parts it needs) and
 `__c89vsnprintf`. `--library_interface=aeabi_clib` gives the plain names but also turns `__hardfp_sinf`/`floorf`
@@ -33,6 +51,18 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
 - ARMCC inlines only within a file, but there it inlines a lot. A call that the original inlines and we
   do not (or the other way round) usually means the function is in the wrong file, or is `inline` in the
   original header and out of line in ours.
+- Order of the definitions (2026-12-26, tested with a small file): ARMCC creates the `{fn, 0}` constants of member
+  function pointers (`Change(&X::State_Y)`, `IsState(&X::State_Y)`) in `.constdata` in the order of their first use
+  in the source text, whatever the flags. The code itself it emits in the order of the declarations of the class
+  (without `--split_sections`; with it, the sections are sorted by name). So the order of the functions in the
+  original binary is the order of the declarations, and the order of the definitions in the original .cpp shows
+  only in the constant block: there the definitions are ordered so that the first uses come in the order of the
+  original's block (BsMenuMyDesignDreamPresent: the state functions in the order of the state table). Tool:
+  `tools/decomp/reorder_defs.py` (plans and applies the reorder; it stops where the order inside one function is wrong, as in
+  State_SlotOut, whose branch for the right button comes first in the original). An `inline` member function
+  of the header creates its constants before those of the .cpp even when it is never used (tested), so a block that
+  starts with constants no function of the .cpp uses first (WaitIcon, CatalogBase: In and Out) points to such a
+  function of the original header. Applied 2026-12-26 to 73 files (+35 matches, none lost).
 - The `.data`/`.bss` globals of one source file are addressed over one base literal, the start of that
   file's section. Two functions that use the same base with different offsets come from the same file.
 - Functions of several of our files that use the same base: if their code interleaves in the original (the
@@ -54,6 +84,24 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
   dAcPlayer.cpp and dAcPlayerAction.cpp share one block of data in the original (0x94EEC4..0x94EFA4, their
   variables alternate), but compiled together they lose 14 matches: the original calls `GetPlayerActionInfo`
   0x64FE68 from the other file instead of inlining it.
+- libms (2026-12-26): the C functions of the original lie in alphabetical order across what were our files
+  lms_Common/Flow/Message/Project (LMS_CloseFlow, LMS_GetAttribute, LMS_GetBranchCases, LMS_GetColor, ...,
+  LMSi_SearchBlockByName at 0x159A5C-0x15A4FC), and neighbours call each other instead of inlining
+  (LMSi_GetBlock calls LMSi_MemCmp, the wrapper LMS_GetBlock 0x15A308 is a tail call by `nop`). So libms has one
+  file per function, named after it (`lib/libms/src/libms/LMS_*.cpp`, `LMSi_*.cpp`); +5 matches. The two functions
+  the original inlines are in the file of their caller: LMS_GetFlowNode with LMS_GetBranchCases (both match),
+  LMS_GetText with LMS_GetTextByLabel. LMS_GetAttribute, LMS_GetTextByLabel and the label searches differ only in
+  register choice (tried: C instead of C++, operand orders, offset variables,
+  helpers with a block index; the hash index loop is `for (;;) { s8 c = label[i]; if (c == 0) break; ... }`).
+  Compiler of libms (2026-12-26): of the 4.1 builds tested (514, 561, 631, 713, 791, ... 1454) 631 and later give
+  the same 59 matches. LMS_GetTextIndexByLabel/LMS_GetFlowEntryIndex push their registers before the first test in
+  the original (`push; mov r4, #0; mov r9, r1; ldr; cmn; beq <pop>`): 514/561 do that, 631 and later move the early
+  return in front of the push (`bxeq lr`), while the rest of the code matches only 631 and later. So libms was very
+  likely built with a 4.1 build between 562 and 630 (none public; RVCT 4.0 patches 591/650/697 are older 4.0 builds).
+  The scored source search tools/decomp/permsearch.py (equivalent rewrites of one function, scored against the original)
+  found `const LMS_BinaryBlock* blocks = flow->common.blocks;` for LMS_GetFlowNode and, in LMS_GetBranchCases, the
+  block pointer taken after LMSi_GetFlowNodeNum and before the node (the original loads blocks and flw3 with one
+  `ldm` and computes the block before the -1 test). 61 of 67 match.
 - More calls the original makes and we inline, still open (2026-12-23; scratchpad tool inlined2.py lists them per
   object): nex's `MemoryManager::Allocate` 0x361FA0 is called 376 times from the core blob although it uses the
   blob's data base 0x96C910; with `-O2` or `-Ospace` ARMCC keeps 266-297 of these calls, but nex compiled that way
@@ -122,6 +170,13 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
   s_ZeroRotation in the stage block 0x958340, +17), cfl_Database.cpp + cfl_Net.cpp (s_NetMagicN), the TourDesk and
   NpcTalkRecept files. A group of all cfl files was worse (-12: ARMCC then inlines across files where the original
   calls). Variables only next to a block are no evidence (neighbouring translation units).
+- ARMCC addresses every variable of its translation unit through the base of the section, also in a `--multifile`
+  group (all files share one `.data`; tested). A literal that is the address of the variable itself (odd for a
+  `bool`) means the variable is in a section of its own or defined in another translation unit.
+  - Open: the `SoundMgr` flags of the Sea/River/RoomMusic facades (0x0094F454..56) are loaded that way in
+    dSoundMgrApi, while the Live pair (0x0094F452/53) and the Barcarolle pair (0x0094F448/49) are each one base with
+    `[r0, #1]`: so they were defined outside the facade's file (the pairs as small objects of two flags). Which file
+    defined them is not known; 12 facade functions differ only by that.
 - Open: the order ARMCC gives the variables of a section. Small ones (up to 8 bytes) come first, larger ones in the
   order of their definitions in small tests, but in stage_Api.o the 16-byte command tables come before s_Infos
   although they are defined after it, and the original .bss of BsFlag/FlagFunctor follows neither the definition
@@ -157,6 +212,24 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
   unused return value counts too (`ReleaseRef` returns nothing).
 - The nex blobs (`*_Blob.cpp`) are real: the static initializers of the original are named after them
   (`__sti___25_RendezVousClient_Blob_cpp`).
+- Open (2026-12-25): nop entries that fall into a larger function of the same file, called from other files:
+  0x4C6A9C in front of `nw::snd TaskManager::RemoveTaskById` (written as `CancelTaskById`, the stream loader calls
+  it), 0x2E98F0 in front of `~SoundObjWithMelody` (the destructor of `AudioObjDoor`), 0x624AF8 `~AvatarInfoBase` in
+  front of `~Principal`. ARMCC inlines the larger function into the wrapper in every order of the definitions
+  (a later definition is inlined too), so the wrapper only matches where its callee is not in the compilation.
+- A function whose start lies before its `push` (ARMCC moves the argument setup of the first call in front of
+  it: `mov r2, #N; add r1, r0, #24; push`): symbols.json may name the `push`, then the function and the one in
+  front of it have wrong sizes (`WordFix<4>()`/`<70>()`).
+- A copy of a whole small struct with its padding (`ldm/stm` inline, `ldrd/ldr/str/strd` out of line) is
+  `std::memcpy(this, &other, sizeof(*this))` in its assignment (`script::WordInfo`); memberwise copies give
+  `ldrb/strb` and `ldr/str`.
+- Filling an array in a loop that ARMCC unrolls twice and counts down (`subs; strh [rX, #2]; strh [rX, #4]!`) is
+  `T* p = a; for (u32 i = N; i != 0; i--) { *p++ = v; }`; `a[i] = v` over an index unrolls fully (small N) or
+  keeps two counters.
+- Which instances of a template see a helper's body tells their file: the WordFix instances whose Copy/Clear/
+  constructor inline the WordInfo functions (sizes 1, 2, 13, 17, 22, 29, 36, 45, 57, 85, 109, 400, 1536) were made
+  in the file of WordInfo, the others call them. Only the sizes with an explicit constructor specialization get
+  their code there in our build (explicit instantiations of inline members emit nothing).
 - Open in nex (2026-12-22): the original never inlines `nex::Job::SetState` 0x3CC750 (45 callers, also
   `SetToReady` in the same file), our build inlines it at every call; tested with 3 to 100 callers, with
   `--multifile` over separate files and with `-O2`, `-Ospace`, `--no_inline` (worse: the original inlines
@@ -201,6 +274,15 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
   pool (behind Matrix34::inverseTranspose), and some pools are not in the order of the first use, so the
   literals there are labelled words (`L_<address>` + `DCD`) at the place of the original pool; `vldr.f32
   sX, =value` would put them in the order of use. The tables they read stay C++ (`seadMathTables.cpp`).
+
+- Missing starts behind a function (2026-12-27): a function whose bytes equal the start of the original (match.py
+  `prefix`) and whose original continues behind a return, an unconditional branch or a literal with an instruction
+  (`bx lr`, a `nop` entry, `push`, a tail-called handler) ends there: no branch of ours goes past our end, so the rest
+  is another function that symbols.json did not know. 287 such starts were added (scratchpad hi/prefscan.py); 286
+  functions matched with them. The rest of the `prefix` list continues into data or with a fall-through.
+- A call of a known copy of a function (`// 0x... (copy)`) counts as a call of the function (match.py
+  `addresses.COPY_OF`): ARMCC emitted the copies and armlink's choice of one per caller depends on the layout of the
+  original files (SvPlayerHouseList::Get 0x3180C8, ItemDragWindow::GetIconNode 0x719858).
 
 ## Data order inside a section
 
@@ -438,6 +520,39 @@ section after the gap has a different offset.
   parameters call `PlayerGetActor` directly (both give the same code otherwise). Open: AcPlayer::StingByBee,
   PlayerStartScorpionBiteFaint and PlayerStartPutawayHeldItem (in dAcPlayerAction) have the order too, but
   other files call 0x5C3E9C out of line, so the forwarder is not a header inline.
+- A virtual call with a constant argument: a direct `m_p->F(1)` loads the vtable first (`ldr r1, [r0]; ldr r2, [r1,
+  #n]; mov r1, #1`); the same call inside an inlined member function of the caller that gets the value as a
+  parameter (`void Helper(u32 i) { m_r = m_p->F(i); }`, `Helper(1)`) sets the argument first and loads the vtable
+  into r2 (`mov r1, #1; ldr r2, [r0]; ldr r2, [r2, #n]`), like the original's 22 InsertSearcher::Tag18_* (helper
+  `SearchTag5_32`). A forwarder on the callee's class or a free function does not do it (tested). Likewise
+  `TTreeNode<T>::pushBackChild(TTreeNode*)` forwards to `TreeNode::pushBackChild` (MethodTreeNode: the `this`
+  adjustment comes before the null test of the argument).
+- A converted value used by several calls (`sxtb r0, r4; mov r4, r0` before the first call) is written as the
+  cast at each use (`SetAuxReturnVolume(static_cast<AuxBusId>(bus), 1.0f); return SetEffect(static_cast<AuxBusId>
+  (bus), pEffect);`); a local `const AuxBusId busId = static_cast<AuxBusId>(bus);` converts into the callee-saved
+  register first (`sxtb r4, r4; mov r0, r4`). Matches: the six nw::snd HardwareManager::AppendEffect/Initialize.
+  The permuter has this as the rewrite `castuse`.
+- The instance of a singleton in a local first (`SoundMgr* mgr = s_pInstance; mgr->m_BgmMgr.StopJingle(frames);`,
+  `NetGameMgr* mgr = NetGameMgr::s_pInstance;`) loads the instance into a free register before the arguments
+  (`ldr r2, =s_pInstance; mov r1, r0; ldr r2, [r2]; add r0, r2, #n`) and puts stack arguments last; the direct form
+  `s_pInstance->m_X.F(a)` moves the arguments first. A member function of the class that forwards gives the same code.
+  The original has both forms, even in one file: tested over all singletons (1324 functions), the local matched in 75
+  (SoundMgr facade, netgame packet handlers and API, a few pia/sead/game functions) and lost 59 elsewhere; only the
+  functions that match have it. Script: scratchpad hi/mgrlocal3.py (2026-12-27).
+- An address of a member as an argument: `SvPlayerInventory* inventory = &player->inventory; F(inventory, ...)`
+  (likewise `unlockedItems->Unlock`) adds the offset before the other arguments (`add r0, #0x6000; add r0, #0xBD0;
+  mov r3, #0`); `F(&player->inventory, ...)` splits the two `add`s around them. Matches: IFlowRecept::Clear/
+  SetSelectedPocketItem/SetPocketItemAndNotify, ftr::RefreshPocketDesigns, the three AcPlayer::UnlockItem. Not general:
+  the same change lost in BsMenuMyDesign::Action_Wear* and found nothing in 9 other functions.
+- An element of a member array with the base added first (`rsb r1, r1, r1, lsl #4; add r0, r0, #20; add r0, r0, r1,
+  lsl #3`) is an access through `sead::CheckedArray<T, N>::operator[]` (its index test folds into the caller's own
+  `index < N`); a plain array adds the index first. BsHandItem::m_Items (8 functions); pointer loops go over `mBuffer`.
+- A forwarder at the level of the containing object: `SvGardenData::GetPlayerHouse(i) { return
+  townData.playerHouses.Get(i); }` and `SvPlayer::AddInitiativeProgress(id, v) { initiative.AddProgress(id, v); }`
+  set the arguments before the second `add` of the offset (`mov r1, r4; add r0, #0x5C000; pop; add r0, #0x1880`);
+  a forwarder on SvTownData does the same but cannot fold the offset of GardenPlus->data.townData. When an argument
+  is a call (`SvGetInitiativeInfo(id)->goal`), it is evaluated first only from a local before the call
+  (CountBellsSpent).
 - `Angle16 a = {0};` clears the object as a word (`str`, the padding of the aggregate too); `Angle16 a;
   a.value = 0;` stores the half word (`strh`) like the original in AcPlayer/dPlayerApi/ftr (no function lost).
 

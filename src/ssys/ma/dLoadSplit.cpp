@@ -286,3 +286,9 @@ void Func56B888()
 {
     // empty (in the original too)
 }
+
+// 0x0056B5A0
+bool ssys::ma::LoadSplit::IsFinished() const
+{
+    return m_State == STATE_DONE || m_State == STATE_ERROR || m_State == STATE_CANCELED;
+}

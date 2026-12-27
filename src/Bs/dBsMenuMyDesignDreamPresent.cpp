@@ -199,7 +199,7 @@ void BsMenuMyDesignDreamPresent::Trans_PresentIn()
 void BsMenuMyDesignDreamPresent::CollectHouseDesigns()
 {
     for (u32 i = 0; i < TOWN_PLAYER_NUM; i++) {
-        SvPlayerHouse* house = GetGardenPlus()->data.townData.playerHouses.Get(static_cast<u8>(i));
+        SvPlayerHouse* house = GetGardenPlus()->data.GetPlayerHouse(static_cast<u8>(i));
         for (u32 r = 0; r < ROOM_NUM; r++) {
             void* room = Func30521C(house, static_cast<u8>(r));
             if (!Func305240(room)) {
@@ -235,29 +235,12 @@ void BsMenuMyDesignDreamPresent::State_SlotOut()
         return;
     }
     m_ScrnLayout.UnbindAnimation(&m_ScrnOutAnim);
-    if (m_Buttons.m_Control.GetPressedIndex() != Control2Button::BUTTON_RIGHT) {
-        Stop();
-        BsMenuMgr::s_Result = 0;
-        Change(&BsMenuMyDesignDreamPresent::State_None);
-        return;
-    }
-    Change(&BsMenuMyDesignDreamPresent::State_PresentIn);
-}
-
-// 0x0034088C 退場
-void BsMenuMyDesignDreamPresent::State_PresentOut()
-{
-    if (!m_ChangeOutAnim.IsDone() || m_Title.IsBusy()) {
-        m_ChangeOutAnim.IncreaseFrame();
-        return;
-    }
-    m_ChangeLayout.UnbindAnimation(&m_ChangeOutAnim);
-    if (m_Buttons.m_Control.GetPressedIndex() != Control2Button::BUTTON_RIGHT) {
-        Change(&BsMenuMyDesignDreamPresent::State_SlotIn);
+    if (m_Buttons.m_Control.GetPressedIndex() == Control2Button::BUTTON_RIGHT) {
+        Change(&BsMenuMyDesignDreamPresent::State_PresentIn);
         return;
     }
     Stop();
-    BsMenuMgr::s_Result = 1;
+    BsMenuMgr::s_Result = 0;
     Change(&BsMenuMyDesignDreamPresent::State_None);
 }
 
@@ -324,23 +307,6 @@ void BsMenuMyDesignDreamPresent::State_None()
     // empty (in the original too)
 }
 
-// 0x00340B58 ページ切り替え
-void BsMenuMyDesignDreamPresent::State_ChangePage()
-{
-    if (m_pScrollAnim->IsDone() && m_PresentControl.IsSelectOkDone()) {
-        m_ChangeLayout.UnbindAnimation(m_pScrollAnim);
-        m_PresentControl.UnselectCurrent();
-        m_PresentControl.Reset();
-        Change(&BsMenuMyDesignDreamPresent::State_PresentMain);
-        return;
-    }
-    // the designs change in the first frame
-    if (m_pScrollAnim->m_Frame == 0.0f) {
-        UpdatePage();
-    }
-    m_pScrollAnim->IncreaseFrame();
-}
-
 // 0x00340BE8 監視処理
 void BsMenuMyDesignDreamPresent::State_SlotMain()
 {
@@ -368,6 +334,23 @@ void BsMenuMyDesignDreamPresent::State_SlotMain()
         m_IsBusy = true;
         Change(&BsMenuMyDesignDreamPresent::State_ButtonOut);
     }
+}
+
+// 0x0034088C 退場
+void BsMenuMyDesignDreamPresent::State_PresentOut()
+{
+    if (!m_ChangeOutAnim.IsDone() || m_Title.IsBusy()) {
+        m_ChangeOutAnim.IncreaseFrame();
+        return;
+    }
+    m_ChangeLayout.UnbindAnimation(&m_ChangeOutAnim);
+    if (m_Buttons.m_Control.GetPressedIndex() != Control2Button::BUTTON_RIGHT) {
+        Change(&BsMenuMyDesignDreamPresent::State_SlotIn);
+        return;
+    }
+    Stop();
+    BsMenuMgr::s_Result = 1;
+    Change(&BsMenuMyDesignDreamPresent::State_None);
 }
 
 // 0x00340E5C 監視処理
@@ -403,6 +386,23 @@ void BsMenuMyDesignDreamPresent::State_PresentMain()
         m_IsBusy = true;
         Change(&BsMenuMyDesignDreamPresent::State_ButtonOut);
     }
+}
+
+// 0x00340B58 ページ切り替え
+void BsMenuMyDesignDreamPresent::State_ChangePage()
+{
+    if (m_pScrollAnim->IsDone() && m_PresentControl.IsSelectOkDone()) {
+        m_ChangeLayout.UnbindAnimation(m_pScrollAnim);
+        m_PresentControl.UnselectCurrent();
+        m_PresentControl.Reset();
+        Change(&BsMenuMyDesignDreamPresent::State_PresentMain);
+        return;
+    }
+    // the designs change in the first frame
+    if (m_pScrollAnim->m_Frame == 0.0f) {
+        UpdatePage();
+    }
+    m_pScrollAnim->IncreaseFrame();
 }
 
 // 0x003410F0 何もしない

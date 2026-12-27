@@ -68,4 +68,16 @@ const SysMakerNote* imgdb::JpegMpBaseDecoder::GetSysMakerNote() const
     return reinterpret_cast<const SysMakerNote*>(m_pDecoder->GetLastMakerNotePointer(SYS_MAKER_NOTE_INDEX));
 }
 
+// 0x00737478
+const u8* imgdb::JpegMpBaseDecoder::GetUserMakerNote() const
+{
+    return m_pDecoder->GetLastUserMakerNotePointer();
+}
+
+// 0x00737428
+size_t imgdb::JpegMpBaseDecoder::GetUserMakerNoteSize() const
+{
+    return m_pDecoder->GetLastUserMakerNoteSize();
+}
+
 } // namespace imgdb

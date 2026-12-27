@@ -13,20 +13,6 @@ const LetterDragItemWindow::Info LetterDragItemWindow::s_StateInfos[3] = {
     {"手紙選択OUT", &LetterDragItemWindow::Trans_Close, &LetterDragItemWindow::State_Close},
 };
 
-// 0x0031F3B8 手紙選択IN
-void LetterDragItemWindow::State_Open()
-{
-    if (m_InAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_InAnim);
-        m_KindAnim.SetFrame(1.0f);
-        m_Group.m_IsEnabled = true;
-        m_Group.m_IsDropEnabled = true;
-        Change(&LetterDragItemWindow::State_Wait);
-        return;
-    }
-    m_InAnim.IncreaseFrame();
-}
-
 // 0x0031F430 手紙選択IN
 void LetterDragItemWindow::Trans_Open()
 {
@@ -37,17 +23,6 @@ void LetterDragItemWindow::Trans_Open()
     m_Button.m_OkSoundEnabled = true;
     SoundMgr::PlaySound(SE_SYS_ITEM_LETTERBOX_OPEN, 0.0f);
     m_IsOpen = true;
-}
-
-// 0x0031F4A4 手紙選択OUT
-void LetterDragItemWindow::State_Close()
-{
-    if (m_OutAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_OutAnim);
-        Change(&LetterDragItemWindow::State_Wait);
-        return;
-    }
-    m_OutAnim.IncreaseFrame();
 }
 
 // 0x0031F4F8 手紙選択OUT
@@ -115,16 +90,41 @@ void LetterDragItemWindow::Update()
     Call();
 }
 
-// 0x0031F84C (name is ours)
-bool LetterDragItemWindow::IsBusy()
-{
-    return !(IsState(&LetterDragItemWindow::State_Wait));
-}
-
 // 0x0031F8A8 (name is ours)
 void LetterDragItemWindow::RequestClose()
 {
     Change(&LetterDragItemWindow::State_Close);
+}
+
+// 0x0031F3B8 手紙選択IN
+void LetterDragItemWindow::State_Open()
+{
+    if (m_InAnim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_InAnim);
+        m_KindAnim.SetFrame(1.0f);
+        m_Group.m_IsEnabled = true;
+        m_Group.m_IsDropEnabled = true;
+        Change(&LetterDragItemWindow::State_Wait);
+        return;
+    }
+    m_InAnim.IncreaseFrame();
+}
+
+// 0x0031F4A4 手紙選択OUT
+void LetterDragItemWindow::State_Close()
+{
+    if (m_OutAnim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_OutAnim);
+        Change(&LetterDragItemWindow::State_Wait);
+        return;
+    }
+    m_OutAnim.IncreaseFrame();
+}
+
+// 0x0031F84C (name is ours)
+bool LetterDragItemWindow::IsBusy()
+{
+    return !(IsState(&LetterDragItemWindow::State_Wait));
 }
 
 // 0x0031F8C8 (name is ours)

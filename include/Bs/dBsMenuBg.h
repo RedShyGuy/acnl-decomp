@@ -57,7 +57,7 @@ public:
     bool IsChangeDone() const; // 0x00766F70
     // (inline) the background does not change
     bool IsWaiting() const { return ::state::Mode<BsMenuBg>::GetState() == &BsMenuBg::State_Wait; }
-    static BsMenuBg* GetInstance() { return s_pInstance; } // 0x006952A8
+    static BsMenuBg* GetInstance(); // 0x006952A8
 
     // the panes, animations and the 3D effect of the layouts
     void Setup(); // 0x00695CF4

@@ -30,17 +30,13 @@ u8 s_IsForced;
 // 0x009534E8
 u8 s_IsResetRequested;
 // 0x009534EC
-EventBase* s_pActiveEvents;
+EventBase* s_pActiveEvents = NULL;
 // 0x009534F0
-EventBase* s_pCurrentEvent;
+EventBase* s_pCurrentEvent = NULL;
 
 // the globals of the game the events use (names are ours)
 // 0x00A84AEC
 UnknownA84AEC g_UnknownA84AEC;
-// 0x0094FE58
-BsEventMgr* g_pEventMgr;
-// 0x0094EDF8
-u8 g_Unknown94EDF8;
 
 namespace {
 inline bool IsDream()
@@ -488,13 +484,7 @@ bool HasActiveEvent(bool withoutPersonal)
     if (IsDream()) {
         return false;
     }
-    if (s_pActiveEvents == NULL) {
-        return false;
-    }
-    if (withoutPersonal && s_pActiveEvents->m_Info.id >= EVENT_ID_PLAYER_BIRTHDAY) {
-        return false;
-    }
-    return true;
+    return s_pActiveEvents != NULL && (!withoutPersonal || s_pActiveEvents->m_Info.id < EVENT_ID_PLAYER_BIRTHDAY);
 }
 
 // 0x0058F6AC (name is ours)
@@ -563,7 +553,10 @@ void RequestReset()
 // 0x0058F7E8 (name is ours)
 bool IsNotDream()
 {
-    return !IsDream();
+    if (IsDream()) {
+        return false;
+    }
+    return true;
 }
 
 // 0x0058F800 (name is ours)
@@ -850,9 +843,12 @@ bool IsEventInDays(u32 id, nn::fnd::DateTimeParameters date, s32 from, s32 to, s
 // 0x0030F6DC (name is ours)
 void event::Func30F6DC(SvDate* date, const nn::fnd::DateTimeParameters* from)
 {
-    date->year = from->year;
-    date->month = from->month;
-    date->day = from->day;
+    const u16 year = from->year;
+    const u8 month = from->month;
+    const u8 day = from->day;
+    date->year = year;
+    date->month = month;
+    date->day = day;
 }
 
 // 0x00314104 (name is ours)

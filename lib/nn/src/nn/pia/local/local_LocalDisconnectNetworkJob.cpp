@@ -8,12 +8,15 @@
 namespace nn {
 namespace pia {
 namespace local {
-inline void nn::pia::local::LocalDisconnectNetworkJob::StartCancel()
+
+// 0x00420648
+nn::Result nn::pia::local::LocalDisconnectNetworkJob::Startup(nn::pia::common::CallContext* pCallContext)
 {
-    if (m_pBackgroundCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
-        m_pBackgroundCallContext->Cancel();
-    }
-    SetStep(&LocalDisconnectNetworkJob::WaitForCancel, "LocalDisconnectNetworkJob::WaitForCancel");
+    m_pCallContext = pCallContext;
+    pCallContext->Reset();
+    m_pCallContext->InitiateCall();
+    SetStep(&LocalDisconnectNetworkJob::TryPrepareDisconnectNetwork, "LocalDisconnectNetworkJob::TryPrepareDisconnectNetwork");
+    return nn::Result();
 }
 
 // 0x00420304
@@ -56,6 +59,25 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalDisconnectNetworkJob::WaitDi
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
 }
+inline void nn::pia::local::LocalDisconnectNetworkJob::StartCancel()
+{
+    if (m_pBackgroundCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
+        m_pBackgroundCallContext->Cancel();
+    }
+    SetStep(&LocalDisconnectNetworkJob::WaitForCancel, "LocalDisconnectNetworkJob::WaitForCancel");
+}
+
+// 0x0042060C (name is ours)
+void nn::pia::local::LocalDisconnectNetworkJob::Cleanup()
+{
+    m_pBackgroundCallContext->Cancel();
+    if (m_pCallContext != NULL) {
+        if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
+            m_pCallContext->SignalFailure(common::RESULT_CANCELED);
+        }
+        m_pCallContext = NULL;
+    }
+}
 
 // 0x004204A0
 nn::pia::common::ExecuteResult nn::pia::local::LocalDisconnectNetworkJob::TryPrepareDisconnectNetwork()
@@ -75,28 +97,6 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalDisconnectNetworkJob::TryPre
     LocalNetwork::s_pInstance->m_pBackgroundProcessJob->Ready(true);
     SetStep(&LocalDisconnectNetworkJob::WaitDisconnectNetwork, "LocalDisconnectNetworkJob::WaitDisconnectNetwork");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-}
-
-// 0x0042060C (name is ours)
-void nn::pia::local::LocalDisconnectNetworkJob::Cleanup()
-{
-    m_pBackgroundCallContext->Cancel();
-    if (m_pCallContext != NULL) {
-        if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
-            m_pCallContext->SignalFailure(common::RESULT_CANCELED);
-        }
-        m_pCallContext = NULL;
-    }
-}
-
-// 0x00420648
-nn::Result nn::pia::local::LocalDisconnectNetworkJob::Startup(nn::pia::common::CallContext* pCallContext)
-{
-    m_pCallContext = pCallContext;
-    pCallContext->Reset();
-    m_pCallContext->InitiateCall();
-    SetStep(&LocalDisconnectNetworkJob::TryPrepareDisconnectNetwork, "LocalDisconnectNetworkJob::TryPrepareDisconnectNetwork");
-    return nn::Result();
 }
 
 // 0x004206C0

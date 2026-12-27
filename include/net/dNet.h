@@ -69,12 +69,7 @@ public:
         }
         return m_pFramework->DisconnectAll();
     }
-    void Update() // 0x001257BC (always called in the original)
-    {
-        if (m_pFramework != NULL) {
-            m_pFramework->Update();
-        }
-    }
+    void Update(); // 0x001257BC (always called in the original)
     bool IsLocal() const; // 0x00126DA4
     u32 GetFrameCount() const // 0x00747B18
     {
@@ -108,13 +103,7 @@ public:
     u8 GetErrorLevel() const; // 0x00747BB4
     bool IsInitialized(bool ignoresBlock) const; // 0x00747BC8
     s64 GetSessionTime() const; // 0x00747BDC
-    const nn::pia::StationId& GetHostStationId() const // 0x00747BF4
-    {
-        if (m_pFramework == NULL) {
-            return s_InvalidStationId;
-        }
-        return m_pFramework->GetHostStationId();
-    }
+    const nn::pia::StationId& GetHostStationId() const; // 0x00747BF4
     // half the round trip time to the station
     u32 GetLatency(const nn::pia::StationId& stationId) const // 0x00747C10
     {

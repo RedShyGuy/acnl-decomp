@@ -412,10 +412,16 @@ void InsertSearcher::Tag5_31(const Tag* tag)
     }
 }
 
+// (inline in the Tag18 functions)
+inline void InsertSearcher::SearchTag5_32(u32 index)
+{
+    m_pResult = m_pInsert->GetTag5_32(index);
+}
+
 // 0x005E6328
 void InsertSearcher::Tag5_32(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(0);
+    SearchTag5_32(0);
 }
 
 // 0x005E5DF0
@@ -579,13 +585,13 @@ void InsertSearcher::Tag18_0(const Tag* tag)
 // 0x005E6980
 void InsertSearcher::Tag18_1(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(1);
+    SearchTag5_32(1);
 }
 
 // 0x005E679C
 void InsertSearcher::Tag18_2(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(2);
+    SearchTag5_32(2);
 }
 
 // 0x005E6B70
@@ -621,13 +627,13 @@ void InsertSearcher::Tag18_7(const Tag* tag)
 // 0x005E6B80
 void InsertSearcher::Tag18_8(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(3);
+    SearchTag5_32(3);
 }
 
 // 0x005E6C20
 void InsertSearcher::Tag18_9(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(4);
+    SearchTag5_32(4);
 }
 
 // 0x005E6B04
@@ -651,31 +657,31 @@ void InsertSearcher::Tag18_12(const Tag* tag)
 // 0x005E6804
 void InsertSearcher::Tag18_13(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(6);
+    SearchTag5_32(6);
 }
 
 // 0x005E6AC0
 void InsertSearcher::Tag18_14(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(7);
+    SearchTag5_32(7);
 }
 
 // 0x005E6008
 void InsertSearcher::Tag18_15(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(8);
+    SearchTag5_32(8);
 }
 
 // 0x005E5B7C
 void InsertSearcher::Tag18_16(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(9);
+    SearchTag5_32(9);
 }
 
 // 0x005E6828
 void InsertSearcher::Tag18_17(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(10);
+    SearchTag5_32(10);
 }
 
 // 0x005E6728
@@ -693,13 +699,13 @@ void InsertSearcher::Tag18_19(const Tag* tag)
 // 0x005E6164
 void InsertSearcher::Tag18_20(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(11);
+    SearchTag5_32(11);
 }
 
 // 0x005E6598
 void InsertSearcher::Tag18_21(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(12);
+    SearchTag5_32(12);
 }
 
 // 0x005E6718
@@ -723,61 +729,61 @@ void InsertSearcher::Tag18_24(const Tag* tag)
 // 0x005E6550
 void InsertSearcher::Tag18_25(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(13);
+    SearchTag5_32(13);
 }
 
 // 0x005E6574
 void InsertSearcher::Tag18_26(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(14);
+    SearchTag5_32(14);
 }
 
 // 0x005E66D0
 void InsertSearcher::Tag18_27(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(15);
+    SearchTag5_32(15);
 }
 
 // 0x005E650C
 void InsertSearcher::Tag18_28(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(16);
+    SearchTag5_32(16);
 }
 
 // 0x005E66F4
 void InsertSearcher::Tag18_29(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(17);
+    SearchTag5_32(17);
 }
 
 // 0x005E67C0
 void InsertSearcher::Tag18_30(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(18);
+    SearchTag5_32(18);
 }
 
 // 0x005E5FE4
 void InsertSearcher::Tag18_31(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(19);
+    SearchTag5_32(19);
 }
 
 // 0x005E63E8
 void InsertSearcher::Tag18_32(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(20);
+    SearchTag5_32(20);
 }
 
 // 0x005E6778
 void InsertSearcher::Tag18_33(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(21);
+    SearchTag5_32(21);
 }
 
 // 0x005E66AC
 void InsertSearcher::Tag18_34(const Tag* tag)
 {
-    m_pResult = m_pInsert->GetTag5_32(22);
+    SearchTag5_32(22);
 }
 
 // 0x005E5AD0

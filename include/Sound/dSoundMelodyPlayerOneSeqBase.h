@@ -30,10 +30,7 @@ public:
     // stops the sound of the door chime of the convenience store
     void StopDoorChime(); // 0x003434BC
 
-    void StopSound() // 0x0013F63C
-    {
-        m_Handle.Stop(0);
-    }
+    void StopSound(); // 0x0013F63C
 
     const u8* m_pNotes;            // 0x04
     nw::snd::SoundHandle m_Handle; // 0x08

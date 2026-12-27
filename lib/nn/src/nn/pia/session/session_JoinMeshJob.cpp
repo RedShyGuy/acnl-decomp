@@ -95,6 +95,13 @@ void nn::pia::session::JoinMeshJob::CleanupImpl()
     // empty (in the original too)
 }
 
+// 0x0042BC08 slot 0x24 (name is ours)
+nn::pia::common::ExecuteResult nn::pia::session::JoinMeshJob::ProceedToCompleteProcess()
+{
+    SetStep(&JoinMeshJob::CompleteProcess, "JoinMeshJob::CompleteProcess");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+}
+
 // 0x0042A19C slot 0x18 | fefates:bytes-fuzzy
 bool nn::pia::session::JoinMeshJob::StartupImpl()
 {
@@ -103,46 +110,46 @@ bool nn::pia::session::JoinMeshJob::StartupImpl()
     return true;
 }
 
-// 0x0042A1FC
-nn::pia::common::ExecuteResult nn::pia::session::JoinMeshJob::WaitLeaveMesh()
+// 0x0042B294
+nn::pia::common::ExecuteResult nn::pia::session::JoinMeshJob::StartConnectingToHost()
 {
-    if (!m_CallContext.IsFinished()) {
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-    }
-    SetStep(&JoinMeshJob::CompleteCancelWithLeaveMesh, "JoinMeshJob::CompleteCancelWithLeaveMesh");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-}
-
-// 0x0042A284
-nn::pia::common::ExecuteResult nn::pia::session::JoinMeshJob::WaitRequestAck()
-{
-    if (!transport::ResendingMessageManager::s_pInstance->CheckNowResending(m_AckId)) {
-        // acked
-        m_AckId = 0;
-        SetStep(&JoinMeshJob::WaitJoinResponse, "JoinMeshJob::WaitJoinResponse");
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
     if (CheckContextCallCanncelled()) {
-        transport::ResendingMessageManager::s_pInstance->StopResending(m_AckId);
-        m_AckId = 0;
-        ClearWaitingFlags();
         m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
-    if (CheckTransportConnectionStatus() || CheckConnectionStateWithHostStation()) {
-        transport::ResendingMessageManager::s_pInstance->StopResending(m_AckId);
-        m_AckId = 0;
-        ClearWaitingFlags();
+    m_Phase = PHASE_CONNECTING_TO_HOST;
+    transport::Station* pStation = transport::StationManager::s_pInstance->CreateStation();
+    if (!pStation->Startup(Mesh::s_pInstance->m_pStationProtocol)) {
+        SignalFailureToCaller(common::RESULT_JOIN_FAILED);
+        pStation->Cleanup();
+        pStation->CleanupJobs();
+        transport::StationManager::s_pInstance->DestroyStation(pStation);
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
-    if (m_IsWaitingResponse) {
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    pStation->m_StationIndex = Mesh::s_pInstance->m_HostStationIndex;
+    pStation->m_StationAddress = m_pStationConnectionInfos->m_PublicLocation.m_StationAddress;
+    transport::StationConnectionInfoTable::s_pInstance->AddToTable(pStation, *m_pStationConnectionInfos);
+    common::Time now;
+    now.SetNow();
+    pStation->m_LocalConnectionId = static_cast<u8>(static_cast<u64>(now.m_Tick) % 254 + 2);
+    transport::ConnectStationJob* pJob = pStation->m_pConnectStationJob;
+    if (pJob->GetState() != common::Job::EXECUTE_STATE_IDLE && pJob->GetState() != common::Job::EXECUTE_STATE_FINISHED) {
+        pJob->Cleanup();
+        pJob->Reset(true);
     }
-    // the response came before the ack
-    transport::ResendingMessageManager::s_pInstance->StopResending(m_AckId);
-    m_AckId = 0;
-    SetStep(&JoinMeshJob::AnalyzeJoinResponse, "JoinMeshJob::AnalyzeJoinResponse");
-    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    if (pJob->Startup(m_pConnectCallContext, pStation, *m_pStationConnectionInfos, false, pStation->m_pStationProtocol->m_ProcessTimeoutMSec).IsFailure()) {
+        SignalFailureToCaller(common::RESULT_JOIN_FAILED);
+        transport::StationConnectionInfoTable::s_pInstance->EraseFromTable(pStation);
+        pStation->Cleanup();
+        pStation->CleanupJobs();
+        transport::StationManager::s_pInstance->DestroyStation(pStation);
+        CancelConnectingToHost();
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    pStation->m_State = transport::Station::STATION_STATE_2;
+    pJob->Ready(false);
+    SetStep(&JoinMeshJob::WaitUntilConnectToHost, "JoinMeshJob::WaitUntilConnectToHost");
+    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
 // 0x0042A414
@@ -163,6 +170,49 @@ nn::pia::common::ExecuteResult nn::pia::session::JoinMeshJob::CompleteProcess()
     common::g_SessionBeginMonitoringContent.m_JoinPhase = 0xFF;
     transport::Transport::s_pInstance->SetMonitoringNetworkRtt(true);
     Mesh::s_pInstance->SetSessionBeginMonitoringData();
+    return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+}
+
+// 0x0042B580
+nn::pia::common::ExecuteResult nn::pia::session::JoinMeshJob::WaitUntilConnectToHost()
+{
+    if (CheckContextCallCanncelled()) {
+        m_pCallContext = NULL;
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    common::CallContext* pConnectCallContext = m_pConnectCallContext;
+    if (!pConnectCallContext->IsFinished()) {
+        if (CheckTransportConnectionStatus()) {
+            return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+        }
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    }
+    nn::Result connectResult = pConnectCallContext->m_Result;
+    if (connectResult.IsSuccess()) {
+        if (transport::StationManager::s_pInstance->GetStation(Mesh::s_pInstance->m_HostStationIndex) != NULL) {
+            SetStep(&JoinMeshJob::SendJoinRequest, "JoinMeshJob::SendJoinRequest");
+            return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+        }
+        SignalFailureToCaller(common::RESULT_JOIN_FAILED);
+        CancelConnectingToHost();
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    nn::Result result;
+    if (connectResult == common::RESULT_CONNECTION_REFUSED) {
+        result = common::RESULT_JOIN_REFUSED;
+    } else if (connectResult == common::RESULT_INCOMPATIBLE_VERSION || connectResult == common::RESULT_STATION_CONNECTION_FAILED_E7 ||
+               connectResult == common::RESULT_STATION_CONNECTION_FAILED_EA || connectResult == common::RESULT_STATION_CONNECTION_FAILED_EB ||
+               connectResult == common::RESULT_STATION_CONNECTION_FAILED_EC || connectResult == common::RESULT_STATION_CONNECTION_FAILED_ED ||
+               connectResult == common::RESULT_STATION_CONNECTION_FAILED_F2) {
+        result = connectResult;
+    } else {
+        result = common::RESULT_JOIN_FAILED;
+    }
+    if (IsStationConnectionFailure(result)) {
+        NotifyEvent(Mesh::EVENT_TYPE_CONNECTION_FAILED);
+    }
+    SignalFailureToCaller(result);
+    CancelConnectingToHost();
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
@@ -203,25 +253,6 @@ nn::pia::common::ExecuteResult nn::pia::session::JoinMeshJob::SendJoinRequest()
         m_IsPartPending[i] = true;
     }
     SetStep(&JoinMeshJob::WaitRequestAck, "JoinMeshJob::WaitRequestAck");
-    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-}
-
-// 0x0042A7AC | fefates:bytes [tier B]
-nn::pia::common::ExecuteResult nn::pia::session::JoinMeshJob::WaitJoinResponse()
-{
-    if (!m_IsWaitingResponse) {
-        SetStep(&JoinMeshJob::AnalyzeJoinResponse, "JoinMeshJob::AnalyzeJoinResponse");
-        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-    }
-    if (CheckContextCallCanncelled()) {
-        m_IsWaitingResponse = false;
-        m_pCallContext = NULL;
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-    if (CheckTransportConnectionStatus() || CheckConnectionStateWithHostStation()) {
-        m_IsWaitingResponse = false;
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
@@ -413,6 +444,63 @@ bool nn::pia::session::JoinMeshJob::ParseJoinResponse(const u8* pData, u32)
     return true;
 }
 
+// 0x0042A7AC | fefates:bytes [tier B]
+nn::pia::common::ExecuteResult nn::pia::session::JoinMeshJob::WaitJoinResponse()
+{
+    if (!m_IsWaitingResponse) {
+        SetStep(&JoinMeshJob::AnalyzeJoinResponse, "JoinMeshJob::AnalyzeJoinResponse");
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    if (CheckContextCallCanncelled()) {
+        m_IsWaitingResponse = false;
+        m_pCallContext = NULL;
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    if (CheckTransportConnectionStatus() || CheckConnectionStateWithHostStation()) {
+        m_IsWaitingResponse = false;
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+}
+
+// 0x0042B28C (name is ours)
+nn::pia::session::JoinMeshJob::Phase nn::pia::session::JoinMeshJob::GetPhase() const
+{
+    return m_Phase;
+}
+
+// 0x0042A284
+nn::pia::common::ExecuteResult nn::pia::session::JoinMeshJob::WaitRequestAck()
+{
+    if (!transport::ResendingMessageManager::s_pInstance->CheckNowResending(m_AckId)) {
+        // acked
+        m_AckId = 0;
+        SetStep(&JoinMeshJob::WaitJoinResponse, "JoinMeshJob::WaitJoinResponse");
+        return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+    }
+    if (CheckContextCallCanncelled()) {
+        transport::ResendingMessageManager::s_pInstance->StopResending(m_AckId);
+        m_AckId = 0;
+        ClearWaitingFlags();
+        m_pCallContext = NULL;
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    if (CheckTransportConnectionStatus() || CheckConnectionStateWithHostStation()) {
+        transport::ResendingMessageManager::s_pInstance->StopResending(m_AckId);
+        m_AckId = 0;
+        ClearWaitingFlags();
+        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
+    }
+    if (m_IsWaitingResponse) {
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    }
+    // the response came before the ack
+    transport::ResendingMessageManager::s_pInstance->StopResending(m_AckId);
+    m_AckId = 0;
+    SetStep(&JoinMeshJob::AnalyzeJoinResponse, "JoinMeshJob::AnalyzeJoinResponse");
+    return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
+}
+
 // 0x0042B08C
 nn::pia::common::ExecuteResult nn::pia::session::JoinMeshJob::AnalyzeJoinResponse()
 {
@@ -450,97 +538,6 @@ nn::pia::common::ExecuteResult nn::pia::session::JoinMeshJob::AnalyzeJoinRespons
         Mesh::s_pInstance->SetSessionBeginMonitoringData();
         m_pCallContext = NULL;
     }
-    CancelConnectingToHost();
-    return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-}
-
-// 0x0042B28C (name is ours)
-nn::pia::session::JoinMeshJob::Phase nn::pia::session::JoinMeshJob::GetPhase() const
-{
-    return m_Phase;
-}
-
-// 0x0042B294
-nn::pia::common::ExecuteResult nn::pia::session::JoinMeshJob::StartConnectingToHost()
-{
-    if (CheckContextCallCanncelled()) {
-        m_pCallContext = NULL;
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-    m_Phase = PHASE_CONNECTING_TO_HOST;
-    transport::Station* pStation = transport::StationManager::s_pInstance->CreateStation();
-    if (!pStation->Startup(Mesh::s_pInstance->m_pStationProtocol)) {
-        SignalFailureToCaller(common::RESULT_JOIN_FAILED);
-        pStation->Cleanup();
-        pStation->CleanupJobs();
-        transport::StationManager::s_pInstance->DestroyStation(pStation);
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-    pStation->m_StationIndex = Mesh::s_pInstance->m_HostStationIndex;
-    pStation->m_StationAddress = m_pStationConnectionInfos->m_PublicLocation.m_StationAddress;
-    transport::StationConnectionInfoTable::s_pInstance->AddToTable(pStation, *m_pStationConnectionInfos);
-    common::Time now;
-    now.SetNow();
-    pStation->m_LocalConnectionId = static_cast<u8>(static_cast<u64>(now.m_Tick) % 254 + 2);
-    transport::ConnectStationJob* pJob = pStation->m_pConnectStationJob;
-    if (pJob->GetState() != common::Job::EXECUTE_STATE_IDLE && pJob->GetState() != common::Job::EXECUTE_STATE_FINISHED) {
-        pJob->Cleanup();
-        pJob->Reset(true);
-    }
-    if (pJob->Startup(m_pConnectCallContext, pStation, *m_pStationConnectionInfos, false, pStation->m_pStationProtocol->m_ProcessTimeoutMSec).IsFailure()) {
-        SignalFailureToCaller(common::RESULT_JOIN_FAILED);
-        transport::StationConnectionInfoTable::s_pInstance->EraseFromTable(pStation);
-        pStation->Cleanup();
-        pStation->CleanupJobs();
-        transport::StationManager::s_pInstance->DestroyStation(pStation);
-        CancelConnectingToHost();
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-    pStation->m_State = transport::Station::STATION_STATE_2;
-    pJob->Ready(false);
-    SetStep(&JoinMeshJob::WaitUntilConnectToHost, "JoinMeshJob::WaitUntilConnectToHost");
-    return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-}
-
-// 0x0042B580
-nn::pia::common::ExecuteResult nn::pia::session::JoinMeshJob::WaitUntilConnectToHost()
-{
-    if (CheckContextCallCanncelled()) {
-        m_pCallContext = NULL;
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-    common::CallContext* pConnectCallContext = m_pConnectCallContext;
-    if (!pConnectCallContext->IsFinished()) {
-        if (CheckTransportConnectionStatus()) {
-            return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-        }
-        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
-    }
-    nn::Result connectResult = pConnectCallContext->m_Result;
-    if (connectResult.IsSuccess()) {
-        if (transport::StationManager::s_pInstance->GetStation(Mesh::s_pInstance->m_HostStationIndex) != NULL) {
-            SetStep(&JoinMeshJob::SendJoinRequest, "JoinMeshJob::SendJoinRequest");
-            return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
-        }
-        SignalFailureToCaller(common::RESULT_JOIN_FAILED);
-        CancelConnectingToHost();
-        return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
-    }
-    nn::Result result;
-    if (connectResult == common::RESULT_CONNECTION_REFUSED) {
-        result = common::RESULT_JOIN_REFUSED;
-    } else if (connectResult == common::RESULT_INCOMPATIBLE_VERSION || connectResult == common::RESULT_STATION_CONNECTION_FAILED_E7 ||
-               connectResult == common::RESULT_STATION_CONNECTION_FAILED_EA || connectResult == common::RESULT_STATION_CONNECTION_FAILED_EB ||
-               connectResult == common::RESULT_STATION_CONNECTION_FAILED_EC || connectResult == common::RESULT_STATION_CONNECTION_FAILED_ED ||
-               connectResult == common::RESULT_STATION_CONNECTION_FAILED_F2) {
-        result = connectResult;
-    } else {
-        result = common::RESULT_JOIN_FAILED;
-    }
-    if (IsStationConnectionFailure(result)) {
-        NotifyEvent(Mesh::EVENT_TYPE_CONNECTION_FAILED);
-    }
-    SignalFailureToCaller(result);
     CancelConnectingToHost();
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
@@ -646,10 +643,13 @@ bool nn::pia::session::JoinMeshJob::CheckTransportConnectionStatus()
     return true;
 }
 
-// 0x0042BC08 slot 0x24 (name is ours)
-nn::pia::common::ExecuteResult nn::pia::session::JoinMeshJob::ProceedToCompleteProcess()
+// 0x0042A1FC
+nn::pia::common::ExecuteResult nn::pia::session::JoinMeshJob::WaitLeaveMesh()
 {
-    SetStep(&JoinMeshJob::CompleteProcess, "JoinMeshJob::CompleteProcess");
+    if (!m_CallContext.IsFinished()) {
+        return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
+    }
+    SetStep(&JoinMeshJob::CompleteCancelWithLeaveMesh, "JoinMeshJob::CompleteCancelWithLeaveMesh");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 

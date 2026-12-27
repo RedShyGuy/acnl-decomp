@@ -100,6 +100,14 @@ void nw::snd::internal::TaskManager::RemoveTaskById(u32 id)
     }
 }
 
+// (armlink replaced the tail call with a nop: it falls into RemoveTaskById; open: our compilation inlines
+// RemoveTaskById here, the original calls it)
+// 0x004C6A9C (name is ours)
+void nw::snd::internal::TaskManager::CancelTaskById(u32 id)
+{
+    RemoveTaskById(id);
+}
+
 // 0x004C6B2C | nintendogs:bytes [tier A]
 void nw::snd::internal::TaskManager::WaitTask()
 {

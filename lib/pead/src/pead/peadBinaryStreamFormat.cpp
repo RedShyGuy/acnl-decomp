@@ -1,4 +1,5 @@
 #include "pead/peadBinaryStreamFormat.h"
+#include "nn/nstd/nstd_String.h"
 #include "pead/peadBufferedSafeStringBase.h"
 #include "pead/peadStreamSrc.h"
 
@@ -76,7 +77,7 @@ f32 pead::BinaryStreamFormat::readF32(StreamSrc* src, Endian::Types endian)
     src->read(&value, sizeof(value));
     u32 bits = Endian::toHostU32(endian, value);
     f32 result;
-    std::memcpy(&result, &bits, sizeof(result));
+    nnnstdMemCpy(&result, &bits, sizeof(result));
     return result;
 }
 
@@ -178,7 +179,7 @@ void pead::BinaryStreamFormat::writeS64(StreamSrc* src, Endian::Types endian, s6
 void pead::BinaryStreamFormat::writeF32(StreamSrc* src, Endian::Types endian, f32 value)
 {
     u32 bits;
-    std::memcpy(&bits, &value, sizeof(bits));
+    nnnstdMemCpy(&bits, &value, sizeof(bits));
     u32 bytes = Endian::fromHostU32(endian, bits);
     src->write(&bytes, sizeof(bytes));
 }

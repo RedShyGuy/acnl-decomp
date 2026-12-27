@@ -7,13 +7,6 @@ libms::FlowNode::FlowNode(const LMS_FlowNode* node) : m_pNode(node)
 {
 }
 
-// 0x005B22E0
-// 0x005B22DC (deleting dtor)
-libms::FlowNode::~FlowNode()
-{
-    // empty (in the original too)
-}
-
 // 0x00756AB4 (name is ours)
 u32 libms::FlowNode::GetParam() const
 {

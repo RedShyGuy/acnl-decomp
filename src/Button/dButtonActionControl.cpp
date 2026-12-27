@@ -748,3 +748,44 @@ bool ButtonActionControl::IsSelectingOk() const
 {
     return (m_Flags & IS_SELECTING_OK) != 0;
 }
+
+// 0x00724478
+bool ButtonActionControl::IsCurrentPressed() const
+{
+    if (m_pCurrent == NULL) {
+        return false;
+    }
+    return m_pCurrent->m_IsPressed;
+}
+
+// 0x007243A4
+bool ButtonActionControl::IsPrevPressed() const
+{
+    if ((m_CursorInput & 0x21000) != 0) {
+        if (BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x1000) || BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x20000)) {
+            return true;
+        }
+    }
+    if ((m_CursorInput & 0x4400) != 0) {
+        if (BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x400) || BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x4000)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// 0x007242D0
+bool ButtonActionControl::IsNextPressed() const
+{
+    if ((m_CursorInput & 0x42000) != 0) {
+        if (BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x2000) || BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x40000)) {
+            return true;
+        }
+    }
+    if ((m_CursorInput & 0x10800) != 0) {
+        if (BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x800) || BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x10000)) {
+            return true;
+        }
+    }
+    return false;
+}

@@ -751,7 +751,7 @@ void SvMail::Func5BBEFC()
 // 0x005BC13C
 SvFgName SvMail::GetTimeCapsuleItem() const
 {
-    SvFgName item(SvFgName::NAME_TIME_CAPSULE);
+    SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_TIME_CAPSULE));
     item.Func6BB828(letterType & 7);
     return item;
 }

@@ -1,4 +1,5 @@
 #include <string.h>
+#include "nn/nstd/nstd_String.h"
 
 #include "nw/gfx/gfx_ShaderBinaryInfo_SafeBuffer.h"
 
@@ -12,7 +13,7 @@ int nw::gfx::ShaderBinaryInfo::SafeBuffer::Write(const u32* pData, int size)
         m_IsOverflow = true;
         return -1;
     }
-    std::memcpy(m_pCurrent, pData, size);
+    nnnstdMemCpy(m_pCurrent, pData, size);
     m_pCurrent += size;
     return size;
 }

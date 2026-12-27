@@ -15,7 +15,7 @@ public:
     // (its copy is the element constructor of the handle arrays)
     SoundHandle() : nw::snd::SoundHandle() {} // 0x00132E58
     // (name is ours; a copy that the game calls)
-    bool isAttached() const { return m_pSound != NULL; } // 0x0074A85C
+    bool isAttached() const; // 0x0074A85C
     // (name is ours; a copy that the game calls)
     u32 getId() const { return GetId(); } // 0x0074A848
     void pause(int fadeFrames); // 0x00540BA8 | mk7dlp:bytes [tier B]

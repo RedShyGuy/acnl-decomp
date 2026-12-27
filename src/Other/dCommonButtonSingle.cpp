@@ -297,3 +297,9 @@ CommonButtonSingle::~CommonButtonSingle()
     m_TouchOk.Finalize();
     m_SelectOk.Finalize();
 }
+
+// 0x0072122C
+bool CommonButtonSingle::IsBusy() const
+{
+    return m_pState != &CommonButtonSingle::State_Idle;
+}

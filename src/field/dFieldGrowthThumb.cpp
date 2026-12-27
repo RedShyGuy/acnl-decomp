@@ -2189,7 +2189,7 @@ void GrowTownField(s32 days, const nn::fnd::DateTimeParameters* today, const nn:
                     continue;
                 }
                 svPlayer->playerFlags.unk_0x19_5 = 0;
-                svPlayer->initiative.AddProgress(SvInitiative::GardenGrooming,
+                svPlayer->AddInitiativeProgress(SvInitiative::GardenGrooming,
                                                  SvGetInitiativeInfo(SvInitiative::GardenGrooming)->goal);
             }
         }

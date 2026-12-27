@@ -80,20 +80,20 @@ void BsMenuNumberInput::Trans_ButtonIn()
     m_Button.m_Control.StartIn();
 }
 
-// 0x002C8DA0 button Out
-void BsMenuNumberInput::State_ButtonOut()
-{
-    if (!m_Button.m_Control.IsBusy()) {
-        Change(&BsMenuNumberInput::State_WindowOut);
-    }
-}
-
 // 0x002C8DD4 window Out
 void BsMenuNumberInput::State_WindowOut()
 {
     if (!m_Title.IsBusy() && !m_Tenkey.IsBusy()) {
         Change(&BsMenuNumberInput::State_Idle);
         StopSelf();
+    }
+}
+
+// 0x002C8DA0 button Out
+void BsMenuNumberInput::State_ButtonOut()
+{
+    if (!m_Button.m_Control.IsBusy()) {
+        Change(&BsMenuNumberInput::State_WindowOut);
     }
 }
 

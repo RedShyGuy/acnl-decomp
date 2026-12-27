@@ -494,6 +494,13 @@ void nw::lyt::Pane::PrependChild(Pane* pChild)
     pChild->m_pParent = this;
 }
 
+// 0x004B7850 (name is ours)
+void nw::lyt::Pane::SetTranslate(const nn::math::VEC3& value)
+{
+    m_Translate = value;
+    ut::ClearBits(&m_Flag, FLAG_MTX_CONDITION_MASK);
+}
+
 // 0x004B7420 | mk7dlp:bytes [tier B]
 void nw::lyt::Pane::InsertChild(Pane* pNext, Pane* pChild)
 {

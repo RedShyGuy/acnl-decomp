@@ -32,4 +32,10 @@ void sead::SoundHandle::setVolume(f32 volume, int frames)
         m_pSound->SetVolume(volume, frames);
     }
 }
+
+// 0x0074A85C
+bool sead::SoundHandle::isAttached() const
+{
+    return m_pSound != NULL;
+}
 } // namespace sead

@@ -47,8 +47,7 @@ void sead::DualScreenTask::pauseDrawRec(bool pause)
 // 0x00544A74 slot 0x3C
 void sead::DualScreenTask::attachCalcImpl()
 {
-    CriticalSection* criticalSection = &getMethodTreeMgr()->mCriticalSection;
-    criticalSection->lock();
+    ScopedLock lock(&getMethodTreeMgr()->mCriticalSection);
     TaskBase* parentTask = parent() != NULL ? parent()->val() : NULL;
     if (mTag != TAG_SYSTEM) {
         if (parentTask != NULL) {
@@ -59,14 +58,12 @@ void sead::DualScreenTask::attachCalcImpl()
     } else {
         attachMethodWithCheck(DualScreenMethodTreeMgr::METHOD_SYS_CALC, &mCalcNode);
     }
-    criticalSection->unlock();
 }
 
 // 0x00544B00 slot 0x40 | nintendogs:bytes-fuzzy
 void sead::DualScreenTask::attachDrawImpl()
 {
-    CriticalSection* criticalSection = &getMethodTreeMgr()->mCriticalSection;
-    criticalSection->lock();
+    ScopedLock lock(&getMethodTreeMgr()->mCriticalSection);
     TaskBase* parentTask = parent() != NULL ? parent()->val() : NULL;
     if (mTag != TAG_SYSTEM) {
         if (parentTask != NULL) {
@@ -80,7 +77,6 @@ void sead::DualScreenTask::attachDrawImpl()
         attachMethodWithCheck(DualScreenMethodTreeMgr::METHOD_TOP_SYS_DRAW, &mDrawTopNode);
         attachMethodWithCheck(DualScreenMethodTreeMgr::METHOD_BTM_SYS_DRAW, &mDrawBtmNode);
     }
-    criticalSection->unlock();
 }
 
 // 0x00544BD0 slot 0x44

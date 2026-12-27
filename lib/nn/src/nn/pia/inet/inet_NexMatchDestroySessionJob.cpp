@@ -24,16 +24,16 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchDestroySessionJob::Complet
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
-// 0x0040BD48
-void nn::pia::inet::NexMatchDestroySessionJob::vf_0x24()
-{
-    SetStep(&NexMatchDestroySessionJob::CompleteProcess, "NexMatchDestroySessionJob::CompleteProcess");
-}
-
 // 0x0040BD9C
 void nn::pia::inet::NexMatchDestroySessionJob::vf_0x20()
 {
     SetStep(&NexMatchDestroySessionJob::UnregisterBufferMatchmakeSession, "NexMatchDestroySessionJob::UnregisterBufferMatchmakeSession");
+}
+
+// 0x0040BD48
+void nn::pia::inet::NexMatchDestroySessionJob::vf_0x24()
+{
+    SetStep(&NexMatchDestroySessionJob::CompleteProcess, "NexMatchDestroySessionJob::CompleteProcess");
 }
 
 // 0x0040BE00

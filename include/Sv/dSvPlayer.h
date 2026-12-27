@@ -1423,6 +1423,8 @@ struct SvPlayer : SvPlayerUnk0 {
     // the loan still to pay: 0 when the house upgrade is finished (copy in the common area, always called; name is ours)
     u32 GetDebt() const; // 0x0076F0E8
     void AddMedals(u32 value); // 0x006BE928
+    // progress of a Badge of the player (SvPlayerInitiative::AddProgress; name is ours)
+    void AddInitiativeProgress(u32 id, s32 value) { initiative.AddProgress(id, value); }
     // (a copy in the collection area; name is ours) debtAmount (unlike GetDebt also after the upgrade)
     u32 GetDebtAmount() const; // 0x0076E7C0
     // (open) only SvApplyGameStart: the bee sting is gone, the flags 0x20.3/0x18.3/0x26.7 are reset under conditions

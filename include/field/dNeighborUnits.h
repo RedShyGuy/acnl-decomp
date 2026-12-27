@@ -27,16 +27,7 @@ public:
     bool GetUnit(s32* x, s32* z, u8 index) const; // 0x005D2C9C
 
     // no neighbour passed the test (inline, the copy lies in the shared code)
-    bool IsAllBlocked() const // 0x0075A92C
-    {
-        s32 num = 0;
-        for (s32 i = 0; i < NUM; i++) {
-            if (m_IsFree[i]) {
-                num++;
-            }
-        }
-        return num == 0;
-    }
+    bool IsAllBlocked() const; // 0x0075A92C
 
     // the offsets of the neighbours: +z, -x, -z, +x
     static s32 s_OffsetX[NUM];

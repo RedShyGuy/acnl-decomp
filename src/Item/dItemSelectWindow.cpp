@@ -203,21 +203,6 @@ void ItemSelectWindow::Trans_Wait()
     // empty (in the original too)
 }
 
-// 0x002BA0A8 Select In
-void ItemSelectWindow::State_SelectIn()
-{
-    if (m_InNameAnim.IsDone() && m_InWindowAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_InNameAnim, m_Layout.FindGroup("G_name"), false);
-        m_Layout.UnbindAnimation(&m_InWindowAnim, m_Layout.FindGroup("G_W_slct"), false);
-        s_Cursor = 0;
-        Change(&ItemSelectWindow::State_Select);
-        return;
-    }
-    m_InNameAnim.IncreaseFrame();
-    m_InWindowAnim.IncreaseFrame();
-    m_Layout.Animate();
-}
-
 // 0x002BA17C Select In
 void ItemSelectWindow::Trans_SelectIn()
 {
@@ -260,54 +245,6 @@ void ItemSelectWindow::MoveCursor(s32 row)
 void ItemSelectWindow::State_End()
 {
     // empty (in the original too)
-}
-
-// 0x002BA3AC Select Out
-void ItemSelectWindow::State_SelectOut()
-{
-    if (m_OutNameAnim.IsDone() && m_OutWindowAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_OutNameAnim, m_Layout.FindGroup("G_name"), false);
-        m_Layout.UnbindAnimation(&m_OutWindowAnim, m_Layout.FindGroup("G_W_slct"), false);
-        if (m_IsFlipped == 1) {
-            SetBasePositionV(m_pWindow, 0, -(m_pWindow->m_Size.height * m_pWindow->m_Scale.y));
-            m_IsFlipped = false;
-            if (m_IsTabBlocked) {
-                BsMenuTab::s_Flags &= ~BsMenuTab::DO_NOT_UPDATE_BUTTONS;
-            }
-            m_Control.ResetSelectAll();
-        }
-        if (!m_IsNameVisible) {
-            SetNameVisible(true);
-        }
-        if (!m_IsWindowVisible) {
-            SetWindowVisible(true);
-        }
-        SetFlagVisible(m_pAll, false);
-        m_pAll->CalculateMtx(m_Layout.m_DrawInfo);
-        m_Layout.m_AnimateDone = true;
-        m_Control.Reset();
-        if (m_IsCursorRestored) {
-            if (m_HandMode == 1 && !g_TouchState.isTouch) {
-                BsMenuMgr::Get()->m_HandMode = 1;
-                BsMenuMgr::Get()->m_pBsHandCursor->Enable();
-            } else {
-                BsMenuMgr::Get()->m_HandMode = 0;
-            }
-        } else {
-            BsMenuMgr::Get()->m_HandMode = 0;
-            BsMenuMgr::Get()->m_pBsHandCursor->Disable();
-        }
-        m_IsCursorRestored = true;
-        m_KeepCursorMask = 0;
-        for (s32 i = 0; i < CHOICE_NUM; i++) {
-            m_Texts[i].sound = SE_SYS_WIN_SELECT_ITEM_DECIDE;
-        }
-        Change(&ItemSelectWindow::State_Wait);
-        return;
-    }
-    m_OutNameAnim.IncreaseFrame();
-    m_OutWindowAnim.IncreaseFrame();
-    m_Layout.Animate();
 }
 
 // 0x002BA650 選択終了
@@ -370,6 +307,69 @@ void ItemSelectWindow::State_Select()
         m_CurrentRow = s_Cursor;
         MoveCursor(s_Cursor);
     }
+}
+
+// 0x002BA0A8 Select In
+void ItemSelectWindow::State_SelectIn()
+{
+    if (m_InNameAnim.IsDone() && m_InWindowAnim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_InNameAnim, m_Layout.FindGroup("G_name"), false);
+        m_Layout.UnbindAnimation(&m_InWindowAnim, m_Layout.FindGroup("G_W_slct"), false);
+        s_Cursor = 0;
+        Change(&ItemSelectWindow::State_Select);
+        return;
+    }
+    m_InNameAnim.IncreaseFrame();
+    m_InWindowAnim.IncreaseFrame();
+    m_Layout.Animate();
+}
+
+// 0x002BA3AC Select Out
+void ItemSelectWindow::State_SelectOut()
+{
+    if (m_OutNameAnim.IsDone() && m_OutWindowAnim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_OutNameAnim, m_Layout.FindGroup("G_name"), false);
+        m_Layout.UnbindAnimation(&m_OutWindowAnim, m_Layout.FindGroup("G_W_slct"), false);
+        if (m_IsFlipped == 1) {
+            SetBasePositionV(m_pWindow, 0, -(m_pWindow->m_Size.height * m_pWindow->m_Scale.y));
+            m_IsFlipped = false;
+            if (m_IsTabBlocked) {
+                BsMenuTab::s_Flags &= ~BsMenuTab::DO_NOT_UPDATE_BUTTONS;
+            }
+            m_Control.ResetSelectAll();
+        }
+        if (!m_IsNameVisible) {
+            SetNameVisible(true);
+        }
+        if (!m_IsWindowVisible) {
+            SetWindowVisible(true);
+        }
+        SetFlagVisible(m_pAll, false);
+        m_pAll->CalculateMtx(m_Layout.m_DrawInfo);
+        m_Layout.m_AnimateDone = true;
+        m_Control.Reset();
+        if (m_IsCursorRestored) {
+            if (m_HandMode == 1 && !g_TouchState.isTouch) {
+                BsMenuMgr::Get()->m_HandMode = 1;
+                BsMenuMgr::Get()->m_pBsHandCursor->Enable();
+            } else {
+                BsMenuMgr::Get()->m_HandMode = 0;
+            }
+        } else {
+            BsMenuMgr::Get()->m_HandMode = 0;
+            BsMenuMgr::Get()->m_pBsHandCursor->Disable();
+        }
+        m_IsCursorRestored = true;
+        m_KeepCursorMask = 0;
+        for (s32 i = 0; i < CHOICE_NUM; i++) {
+            m_Texts[i].sound = SE_SYS_WIN_SELECT_ITEM_DECIDE;
+        }
+        Change(&ItemSelectWindow::State_Wait);
+        return;
+    }
+    m_OutNameAnim.IncreaseFrame();
+    m_OutWindowAnim.IncreaseFrame();
+    m_Layout.Animate();
 }
 
 // 0x002BA8E0 選択待ち
@@ -547,4 +547,10 @@ void ItemSelectWindow::SetNameVisible(bool visible)
 {
     m_IsNameVisible = visible;
     SetFlagVisible(m_Layout.FindPane("N_itm_nm_00"), m_IsNameVisible);
+}
+
+// 0x0071DE5C
+bool ItemSelectWindow::IsWaiting() const
+{
+    return IsState(&ItemSelectWindow::State_Wait);
 }

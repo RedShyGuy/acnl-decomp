@@ -2,6 +2,7 @@
 #include "Player/dPlayerWork.h"
 #include "Bs/dBsTimeBelWindow.h"
 #include "Sv/dSvTownTune.h"
+#include "nn/nstd/nstd_String.h"
 
 #include <string.h>
 
@@ -74,7 +75,7 @@ void* SvPrepareSaveWrite(const void* data, u32 size, u32 offset)
         return const_cast<void*>(data);
     }
     u8* part = reinterpret_cast<u8*>(g_SvSaveMemory.pCopy) + offset;
-    std::memcpy(part, data, size);
+    nnnstdMemCpy(part, data, size);
     SvGardenPlus* copy = g_SvSaveMemory.pCopy;
     copy->data.UpdateChecksums();
     copy->sharedData.UpdateChecksums();

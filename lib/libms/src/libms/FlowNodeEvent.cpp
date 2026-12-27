@@ -22,4 +22,10 @@ u16 libms::FlowNodeEvent::GetId() const
     return m_pNode->value;
 }
 
+// 0x00756994 (name is ours)
+bool libms::FlowNodeEvent::HasNext() const
+{
+    return m_pNode->next != NONE;
+}
+
 } // namespace libms

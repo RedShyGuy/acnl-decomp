@@ -127,13 +127,7 @@ public:
     // the hand cursor of the menus is disabled (name is ours)
     static void DisableHandCursor(); // 0x002F7634
     bool IsSelectingOk() const; // 0x00724488
-    bool IsCurrentPressed() const // 0x00724478
-    {
-        if (m_pCurrent == NULL) {
-            return false;
-        }
-        return m_pCurrent->m_IsPressed;
-    }
+    bool IsCurrentPressed() const; // 0x00724478
     // (name is ours) the index of the button under the hand cursor that is active or pressed (-1: none)
     s32 GetCursorHoverIndex() const // 0x0071BA1C
     {
@@ -163,34 +157,8 @@ public:
         return prev;
     }
     // the cursor keys towards the next / previous button (two pairs of pad bits, each enabled by m_CursorInput)
-    bool IsNextPressed() const // 0x007242D0
-    {
-        if ((m_CursorInput & 0x42000) != 0) {
-            if (BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x2000) || BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x40000)) {
-                return true;
-            }
-        }
-        if ((m_CursorInput & 0x10800) != 0) {
-            if (BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x800) || BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x10000)) {
-                return true;
-            }
-        }
-        return false;
-    }
-    bool IsPrevPressed() const // 0x007243A4
-    {
-        if ((m_CursorInput & 0x21000) != 0) {
-            if (BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x1000) || BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x20000)) {
-                return true;
-            }
-        }
-        if ((m_CursorInput & 0x4400) != 0) {
-            if (BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x400) || BsMenuMgr::s_pInstance->IsTrigOrRepeat(0x4000)) {
-                return true;
-            }
-        }
-        return false;
-    }
+    bool IsNextPressed() const; // 0x007242D0
+    bool IsPrevPressed() const; // 0x007243A4
 
     // (libgarden)
     void SetFlags(u32 flags, bool set = true)

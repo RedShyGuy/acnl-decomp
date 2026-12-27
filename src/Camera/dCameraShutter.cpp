@@ -62,3 +62,15 @@ void CameraShutter::Calc()
     m_Anim.IncreaseFrame();
     m_Layout.Animate();
 }
+
+// 0x00750DE4
+bool CameraShutter::IsDone() const
+{
+    return m_Anim.IsDone();
+}
+
+// 0x00714324
+bool CameraShutter::IsActive() const
+{
+    return m_Anim.m_IsBound;
+}

@@ -63,7 +63,7 @@ public:
     // updates the text and animates the layout of the button
     void AnimateLayout(); // 0x002E0E94
     // whether an in/out animation runs
-    bool IsBusy() const { return m_pState != &CommonButtonSingle::State_Idle; } // 0x0072122C
+    bool IsBusy() const; // 0x0072122C
 
     void State_In(); // 0x002E07B8
     void State_Out(); // 0x002E0878

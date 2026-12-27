@@ -1,4 +1,5 @@
 #include "sead/ptcl/seadPtclResource.h"
+#include "nn/nstd/nstd_String.h"
 #include "nn/gx/detail/gx_Context.h"
 #include "nn/gx/gx_Api.h"
 #include "nn/gxlow/CTR/CTR_Api.h"
@@ -69,19 +70,19 @@ void* sead::ptcl::PtclResource::createEmtpryData(Heap* heap, s32 num)
     u8* data = new (heap, 128) u8[size];
     memset(data, 0, size);
     ResourceHeader* header = reinterpret_cast<ResourceHeader*>(data);
-    memcpy(header->magic, "SPBD", 4);
+    nnnstdMemCpy(header->magic, "SPBD", 4);
     header->version = 11;
     header->numEmitterSet = num;
     header->strTblOffset = strTblOffset;
     char* strTbl = reinterpret_cast<char*>(data) + strTblOffset;
     // ("reserved for the editor")
-    memcpy(strTbl, "エディタ予約", 18);
+    nnnstdMemCpy(strTbl, "エディタ予約", 18);
     u32 nameOffset = 19;
     for (s32 i = 0; i < num; i++) {
         header->sets[i].nameOffset = nameOffset;
         FixedSafeString<64> name;
         name.format("set%02d", i);
-        memcpy(strTbl + nameOffset, name.getCString(), name.getLength());
+        nnnstdMemCpy(strTbl + nameOffset, name.getCString(), name.getLength());
         nameOffset += name.getLength() + 1;
     }
     return data;

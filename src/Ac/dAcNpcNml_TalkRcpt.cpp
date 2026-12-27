@@ -12367,7 +12367,7 @@ bool AcNpcNml::TalkRcpt::Func64A828(u8* topic, s32* index, AcNpcNml* npc)
         case STRUCTURE_PLAYER_3_HOUSE:
         case STRUCTURE_PLAYER_4_HOUSE: {
             // by the size of the house (exterior1.houseSize)
-            switch (GetGardenPlus()->data.townData.playerHouses.Get(static_cast<u8>(kind))->exterior1.houseSize) {
+            switch (GetGardenPlus()->data.GetPlayerHouse(static_cast<u8>(kind))->exterior1.houseSize) {
             case 0:
                 message = 5;
                 break;
@@ -13628,7 +13628,7 @@ bool AcNpcNml::TalkRcpt::Func761C8C(bool flag)
     }
     SvPlayer* player = PlayerGetOwnSvPlayer();
     const u32 saveNo = SvGetPlayerSaveNo(netgame::PLAYER_NO_MY_NO);
-    if (GetGardenPlus()->data.townData.playerHouses.Get(saveNo)->GetRoomSize(0) < 3) {
+    if (GetGardenPlus()->data.GetPlayerHouse(saveNo)->GetRoomSize(0) < 3) {
         if (player == NULL || !player->playerFlags.isabelleWallpaperGiftForGettingHouse) {
             return false;
         }

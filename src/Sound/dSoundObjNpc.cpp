@@ -100,7 +100,8 @@ void SoundObjNpc::SetNpc(u16 npcId)
 // 0x001DA3E8
 void SoundObjNpc::RequestBgmFadeIn()
 {
-    SoundMgr::s_pInstance->m_BgmMgr.m_IsFadeInRequested = true;
+    SoundMgr* mgr = SoundMgr::s_pInstance;
+    mgr->m_BgmMgr.m_IsFadeInRequested = true;
 }
 
 // 0x001DA400

@@ -301,3 +301,15 @@ const SvFgName* BgInfo::GetFg(s32 unitX, s32 unitZ, u8 layer) const
 {
     return const_cast<BgInfo*>(this)->GetFg(unitX, unitZ, layer);
 }
+
+// 0x007539B4
+s32 Field::GetUnitHeight() const
+{
+    return m_UnitBounds.GetHeight();
+}
+
+// 0x007539AC
+s32 Field::GetUnitWidth() const
+{
+    return m_UnitBounds.GetWidth();
+}

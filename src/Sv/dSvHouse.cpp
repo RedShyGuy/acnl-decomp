@@ -97,7 +97,7 @@ void SvPlayerHouse::Reset(u32)
 // 0x001DEE04
 void SvClearFirstHouseCockroaches()
 {
-    GetGardenData()->townData.playerHouses.Get(0)->GetCockroachData()->Clear();
+    GetGardenData()->GetPlayerHouse(0)->GetCockroachData()->Clear();
 }
 
 // 0x003180E4
@@ -539,4 +539,10 @@ SvFgName SvPlayerHouse::GetRoofItem() const
 SvFgName SvPlayerHouse::GetWallItem() const
 {
     return SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_BRICK_EXTERIOR + exterior1.houseBrick));
+}
+
+// 0x00720F90
+s16 SvRoom::GetLampCount(u32 kind) const
+{
+    return flags.lampCounts[kind];
 }
