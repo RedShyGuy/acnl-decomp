@@ -6,31 +6,6 @@
 // 0x0094EFE8
 Actor::CreateArg Actor::s_CreateArg;
 
-// 0x0057C550
-Actor::Actor()
-{
-    m_Rotation.x.value = 0;
-    m_Rotation.y.value = 0;
-    m_Rotation.z.value = 0;
-    m_BackupRotation.x.value = 0;
-    m_BackupRotation.y.value = 0;
-    m_BackupRotation.z.value = 0;
-    m_PrevRotation.x.value = 0;
-    m_PrevRotation.y.value = 0;
-    m_PrevRotation.z.value = 0;
-    m_Speed = 0.0f;
-    m_Unk = 0;
-    if (s_CreateArg.pPosition != NULL) {
-        m_Position = *s_CreateArg.pPosition;
-        m_BackupPosition = m_Position;
-    }
-    if (s_CreateArg.pRotation != NULL) {
-        m_Rotation = *s_CreateArg.pRotation;
-        m_BackupRotation = m_Rotation;
-        m_PrevRotation = m_Rotation;
-    }
-}
-
 // 0x0057C654 slot 0x00
 // 0x0057C640 (deleting dtor)
 Actor::~Actor()

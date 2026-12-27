@@ -111,13 +111,6 @@ DragIconGroup::DragIconGroup()
 {
 }
 
-// 0x0022CB94 slot 0x00
-// 0x0022CB84 (deleting dtor)
-DragIconGroup::~DragIconGroup()
-{
-    // (only the members are destroyed)
-}
-
 // 0x0056A0C4 (name is ours)
 void DragIconGroup::InitializeExtra(const char* name, const ssys::ma::lyt::ResAccInterface* resAcc)
 {

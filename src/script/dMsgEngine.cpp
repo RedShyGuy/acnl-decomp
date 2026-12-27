@@ -60,13 +60,6 @@ MsgEngine::MsgEngine() : m_pCur(NULL), m_pEnd(NULL), m_StackNum(0)
     }
 }
 
-// 0x00602558 slot 0x00
-// 0x00602548 (deleting dtor)
-MsgEngine::~MsgEngine()
-{
-    // empty (in the original too)
-}
-
 // 0x006024E4 slot 0x08
 void MsgEngine::Begin()
 {

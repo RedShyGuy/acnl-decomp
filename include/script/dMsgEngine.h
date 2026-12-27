@@ -55,7 +55,7 @@ public:
     };
 
     MsgEngine(); // 0x006024F0
-    virtual ~MsgEngine(); // 0x00602558 slot 0x00
+    virtual ~MsgEngine() {} // 0x00602558 slot 0x00
     // 0x00602548 slot 0x04 (deleting dtor)
     virtual void Begin(); // 0x006024E4 slot 0x08
     virtual void End(); // 0x00602478 slot 0x0C

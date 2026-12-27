@@ -15,13 +15,6 @@ WordPtr::WordPtr(char16* buffer, u32 size) : m_pBuffer(buffer), m_Size(size)
 // 0x008916F4
 extern const char16 WORD_NULL_CHAR = 0;
 
-// 0x00308368 slot 0x00 | libgarden
-// 0x005FDA88 (deleting dtor)
-WordPtr::~WordPtr()
-{
-    // empty (in the original too)
-}
-
 // 0x005FD5F0 slot 0x18
 void WordPtr::Append(const IWord& src)
 {

@@ -160,7 +160,8 @@ def run_compile(flags, text, srcdir, work, idx):
         global FAILS
         FAILS += 1
         if FAILS <= 2:
-            print('compile failed:', (r.stdout + r.stderr)[:400])
+            errs = [l for l in (r.stdout + r.stderr).splitlines() if ': Error' in l or 'Fatal' in l]
+            print('compile failed:', '\n'.join(errs[:3]) or (r.stdout + r.stderr)[-400:])
         return None
     return o
 

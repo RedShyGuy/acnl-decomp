@@ -39,6 +39,13 @@ into `sinf`/`floorf` and changes the ctype tests (`__rt_ctype_table`), which the
 rvct30/31/40 and their `_c90` variants keep a specialised sprintf. Declaring the functions in a namespace or calling
 them as `std::` does not change it.
 
+Deleting destructors (2026-12-27): about 870 deleting destructors of the original call the complete destructor
+(`push {r4, lr}; bl ~X; pop; b operator delete`) where ours inline it. That is mostly a symptom: the original's
+complete destructor is much bigger (it inlines the destructors of members and bases that ours calls, e.g.
+`~SoundTvBase` 416 bytes against our 172), and ARMCC inlines only small ones into the deleting destructor. Fix the
+complete destructor first. (Flags do not help: on the Sound files `-O2 -Otime`, `-O3 -Ospace` and
+`-O3 --no_autoinline` all lose more than they gain.)
+
 A file with ARM and Thumb functions (like the original dSvShopZakka.cpp) switches with `#pragma thumb` and
 `#pragma arm`; only files that are Thumb code from the start to the end are `*Thumb.cpp` (data alone does not
 make a file ARM: a file with Thumb functions and a table is `*Thumb.cpp`). An inline function of a header that uses a
@@ -297,6 +304,17 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
   there on: the process tables of ProcessManager (0x9762B4) are their own file `dProcessManagerTables.cpp`.
 - libms: the C++ wrappers at 0x159xxx fall into their C functions; a wrapper in the file of its C function is
   inlined into it, so they are defined in `libms.cpp`.
+
+- Which callees the original inlines: scratchpad ourcalls.py lists the functions that our non-matching functions
+  call and the original does not call there (counted per callee); `find_refs.py` then counts the original's calls
+  of the callee. A callee that the original calls almost nowhere is inline in its header (`~WordPtr`, `~MsgEngine`,
+  `ObjectResource()`, `Actor()`, `ResourceGetSklVis()`, `~DragIconGroup`: +137, a few callers that call the
+  out-of-line copy are lost). It does not pay when the callers differ for other reasons too (tested and taken back:
+  the constructors of ResourceLoadAsyncSkeletal, ResourceGetSkeletal, VisibilityAnim, AcInsectFieldBase,
+  AcInsectFieldFly: +1, -5).
+- Class templates are defined in their header: the members of `SoundObj<N>` were in dSoundObj.cpp with explicit
+  instantiations; in the header the users inline the destructor as the original does (+15, -2; the explicit
+  instantiations with their addresses stay in the .cpp).
 
 ## Data order inside a section
 

@@ -12,7 +12,7 @@ class WordPtr : public ::script::IWord
 public:
     WordPtr(); // 0x005FDA6C
     WordPtr(char16* buffer, u32 size); // 0x003081E8 (the stub name of symbols.json is WordPtr())
-    virtual ~WordPtr(); // 0x00308368 slot 0x00 | libgarden
+    virtual ~WordPtr() {} // 0x00308368 slot 0x00 | libgarden
     // 0x005FDA88 slot 0x04 (deleting dtor)
     virtual char16* GetWord() // 0x005FDA64 slot 0x08 | libgarden
     {

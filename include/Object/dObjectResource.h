@@ -22,7 +22,7 @@ struct MTX34;
 class ObjectResource
 {
 public:
-    ObjectResource(); // 0x00270C48
+    ObjectResource() : m_pResourceLoader(NULL), m_BufferOption(0) {} // 0x00270C48
     virtual ~ObjectResource(); // 0x00270CA8 slot 0x00
     // 0x00270C70 (deleting dtor)
 

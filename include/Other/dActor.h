@@ -76,3 +76,27 @@ void CalcThrowSpeed(nn::math::VEC3* out, const nn::math::VEC3* from, const nn::m
 // out: distance from from towards to in xz, with the height of to (from itself when they meet) (name is ours)
 void CalcPositionTowards(nn::math::VEC3_* out, const nn::math::VEC3_* from, const nn::math::VEC3_* to,
                 f32 distance); // 0x005D4F1C
+
+inline Actor::Actor()
+{
+    m_Rotation.x.value = 0;
+    m_Rotation.y.value = 0;
+    m_Rotation.z.value = 0;
+    m_BackupRotation.x.value = 0;
+    m_BackupRotation.y.value = 0;
+    m_BackupRotation.z.value = 0;
+    m_PrevRotation.x.value = 0;
+    m_PrevRotation.y.value = 0;
+    m_PrevRotation.z.value = 0;
+    m_Speed = 0.0f;
+    m_Unk = 0;
+    if (s_CreateArg.pPosition != NULL) {
+        m_Position = *s_CreateArg.pPosition;
+        m_BackupPosition = m_Position;
+    }
+    if (s_CreateArg.pRotation != NULL) {
+        m_Rotation = *s_CreateArg.pRotation;
+        m_BackupRotation = m_Rotation;
+        m_PrevRotation = m_Rotation;
+    }
+}

@@ -501,6 +501,8 @@ def mutate(text, names, rnd):
                     continue
                 bad = set()
                 for n, par, sl in nodes(tree):
+                    if n.kind == 'call':
+                        bad.add(id(n.a[0]))  # the callee (a bound member function cannot be named)
                     if n.kind == 'assign':
                         bad.update(id(x) for x, _, _ in nodes(n.a[1]))
                     if (n.kind == 'un' and n.a[0] in ('&', '++', '--')) or n.kind == 'post':

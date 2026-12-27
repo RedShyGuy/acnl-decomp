@@ -2,12 +2,6 @@
 
 #include "g3d/dResourceLoader.h"
 
-// 0x002D17A8 (name is ours)
-ResourceGetSklVis::ResourceGetSklVis()
-{
-    // (only the members are constructed)
-}
-
 // 0x002D13E4 slot 0x08 (name is ours)
 bool ResourceGetSklVis::Create(const char* path)
 {

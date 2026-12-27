@@ -3,11 +3,6 @@
 #include "sead/seadHeapMgr.h"
 #include "sead/seadSafeStringBase.h"
 
-// 0x00270C48 (name is ours)
-ObjectResource::ObjectResource() : m_pResourceLoader(NULL), m_BufferOption(0)
-{
-}
-
 // 0x00270CA8 slot 0x00
 // 0x00270C70 (deleting dtor)
 ObjectResource::~ObjectResource()
