@@ -25,4 +25,6 @@ public:
     virtual void FUN_006ab3fc(bool value); // ModuleTrain.cro +0x00C028 slot 0x58
     virtual bool FUN_006ab3ec(); // ModuleTrain.cro +0x00C018 slot 0x5C
     virtual bool FUN_00767b30(); // ModuleTrain.cro +0x00C098 slot 0x60
+    u8 m_Unknown4C[0x24C]; // 0x4C the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsMenuAppraiser, 0x298);

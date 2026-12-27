@@ -7,7 +7,7 @@
 
 // the state of CFL (one group of globals in the original; names are ours)
 // 0x00976294
-bool s_HDMode = false;
+u8 s_HDMode = false;
 // 0x00976295
 bool s_RandomInitialized = false;
 // 0x00976298
@@ -65,7 +65,7 @@ bool CFL_IsAvailable()
 }
 
 // 0x001555C0 | nintendogs:callgraph [tier C]
-bool CFLi_IsHDModeEnabled()
+u8 CFLi_IsHDModeEnabled()
 {
     return s_HDMode;
 }

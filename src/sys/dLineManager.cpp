@@ -69,7 +69,7 @@ s32 sys::LineManager::GetLineStartChecked(s32 line)
     if (line < 0 || line > m_LineNum - 1) {
         return -1;
     }
-    const u16 start = GetLineStart(line);
+    const s32 start = GetLineStart(line);
     if (line != 0 && start <= 0) {
         return -1;
     }

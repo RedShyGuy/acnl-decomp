@@ -18,4 +18,6 @@ public:
     virtual bool StartFinalize(); // ModuleIndoor.cro +0x0137A4 slot 0x50
     virtual oml::framework::Result UpdateFinalize(); // ModuleIndoor.cro +0x01379C slot 0x54
     virtual bool EndFinalize(); // ModuleIndoor.cro +0x0136C8 slot 0x58
+    u8 m_Unknown48[0x5FC]; // 0x48 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcRobjRailway, 0x644);

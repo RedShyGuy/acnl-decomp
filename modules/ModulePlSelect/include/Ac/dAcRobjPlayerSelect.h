@@ -20,4 +20,6 @@ public:
     virtual bool StartFinalize(); // ModulePlSelect.cro +0x0045E0 slot 0x50
     virtual oml::framework::Result UpdateFinalize(); // ModulePlSelect.cro +0x0045D8 slot 0x54
     virtual bool EndFinalize(); // ModulePlSelect.cro +0x0044F8 slot 0x58
+    u8 m_Unknown48[0x3E4]; // 0x48 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcRobjPlayerSelect, 0x42C);

@@ -25,5 +25,7 @@ public:
     virtual bool StartFinalize(); // ModuleIndoor.cro +0x00A140 slot 0x50
     virtual oml::framework::Result UpdateFinalize(); // ModuleIndoor.cro +0x00A138 slot 0x54
     virtual bool EndFinalize(); // ModuleIndoor.cro +0x009FD0 slot 0x58
+    u8 m_Unknown4B4[0x1C]; // 0x4B4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcRobjTrain, 0x4D0);
 ASSERT_OFFSET(AcRobjTrain, m_ShadowMatrix, 0x484);

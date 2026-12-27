@@ -142,7 +142,7 @@ struct SvSharedData;
 // (game code, not decompiled yet; name is ours) the mailbox of the current player (NULL: not a player of the town)
 SvMailbox* GetCurrentMailbox(SvSharedData* shared); // 0x001DF990
 // the mailbox of the player of an index of the town (name is ours)
-SvMailbox* GetMailbox(SvSharedData* shared, u32 index); // 0x001DF830
+SvMailbox* GetMailbox(SvSharedData* shared, u8 index); // 0x001DF830
 // (name is ours) the secret storage of the player of an index of the town
 SvSecretStorage* GetSecretStorage(SvSharedData* shared, u32 index); // 0x001DF90C
 // (name is ours; no caller in code.bin) the mailbox, the secret storage and the tourney records of a player of the town

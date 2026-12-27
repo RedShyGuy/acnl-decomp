@@ -18,4 +18,6 @@ public:
     virtual bool StartFinalize(); // ModuleReMoCnt.cro +0x000EA0 slot 0x50
     virtual oml::framework::Result UpdateFinalize(); // ModuleReMoCnt.cro +0x000E98 slot 0x54
     virtual bool EndFinalize(); // ModuleReMoCnt.cro +0x000DC0 slot 0x58
+    u8 m_Unknown48[0x508]; // 0x48 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcRobjResetTV, 0x550);

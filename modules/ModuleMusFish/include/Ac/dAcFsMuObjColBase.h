@@ -16,4 +16,6 @@ public:
     virtual void CleanupFish(); // ModuleMusFish.cro +0x013104 slot 0x98
     virtual const char* vf_0x48(); // ModuleMusFish.cro +0x01A98C slot 0x48
     virtual void SetupModel(); // ModuleMusFish.cro +0x01322C slot 0x70
+    u8 m_Unknown228[0xA4]; // 0x228 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcFsMuObjColBase, 0x2CC);

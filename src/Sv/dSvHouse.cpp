@@ -184,7 +184,7 @@ void SvPlayerHouseList::SetUpNewAll()
 }
 
 // 0x002EC314
-void SvPlayerHouseList::SetUpNewOf(u32 index)
+void SvPlayerHouseList::SetUpNewOf(u8 index)
 {
     if (index < 4) {
         houses[index].SetUpNew(index);
@@ -193,7 +193,7 @@ void SvPlayerHouseList::SetUpNewOf(u32 index)
 
 // 0x0030F770 (name is ours)
 // 0x003180C8 (copy)
-SvPlayerHouse* SvPlayerHouseList::Get(u32 index)
+SvPlayerHouse* SvPlayerHouseList::Get(u8 index)
 {
     if (index >= 4) {
         return &houses[0];

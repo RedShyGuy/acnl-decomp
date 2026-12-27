@@ -10,4 +10,6 @@ public:
     class TalkRecept;
     AcNpcSpTakumiRealEstate(); // ModuleShop.cro +0x0223D8 (import thunk 0x00150D28)
     virtual ~AcNpcSpTakumiRealEstate(); // ModuleShop.cro +0x022558 slot 0x00
+    u8 m_Unknown1DD4[0x750]; // 0x1DD4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcSpTakumiRealEstate, 0x2524);

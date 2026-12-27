@@ -19,4 +19,6 @@ public:
     virtual u32 vf_0x8C(); // ModuleMusIns.cro +0x011ABC slot 0x8C
     virtual const char* vf_0x48(); // ModuleMusIns.cro +0x011A98 slot 0x48
     virtual void SetupModel(); // ModuleMusIns.cro +0x003AC4 slot 0x70
+    u8 m_Unknown2E4[0xC]; // 0x2E4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcIsMuCicada, 0x2F0);

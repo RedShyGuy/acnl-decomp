@@ -18,4 +18,6 @@ public:
     virtual oml::framework::Result Finalize(); // ModuleVillage.cro +0x018334 slot 0x18
     virtual oml::framework::Result Calc(); // ModuleVillage.cro +0x018324 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleVillage.cro +0x01818C slot 0x30
+    u8 m_Unknown104[0x23F4]; // 0x104 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsTitle, 0x24F8);

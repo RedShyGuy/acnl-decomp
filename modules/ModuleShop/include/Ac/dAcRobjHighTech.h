@@ -20,4 +20,6 @@ public:
     virtual bool StartFinalize(); // ModuleShop.cro +0x0044F0 slot 0x50
     virtual oml::framework::Result UpdateFinalize(); // ModuleShop.cro +0x0044E8 slot 0x54
     virtual bool EndFinalize(); // ModuleShop.cro +0x004404 slot 0x58
+    u8 m_Unknown48[0x2D8]; // 0x48 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcRobjHighTech, 0x320);

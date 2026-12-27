@@ -16,11 +16,11 @@ using namespace cfl::detail;
 bool s_EnableSpecialMii = false;
 // a missing or broken database may be restored or formatted (nothing in the program clears it)
 // 0x009761AD
-bool s_DatabaseRepairable = true;
+u8 s_DatabaseRepairable = true;
 // 0x009761AE
 bool s_NetMagicN = false;
 // 0x009761AF
-bool s_DatabaseMounted = false;
+u8 s_DatabaseMounted = false;
 // 0x009761B0
 bool s_Restoring = false;
 // 0x009761B4
@@ -159,13 +159,13 @@ void CFLi_DrawDoneDefault()
 }
 
 // 0x00155648 (name is ours)
-bool CFLi_IsNandSharedExtMounted()
+u8 CFLi_IsNandSharedExtMounted()
 {
     return s_DatabaseMounted;
 }
 
 // 0x001555B0 (name is ours)
-bool CFLi_IsDatabaseRepairable()
+u8 CFLi_IsDatabaseRepairable()
 {
     return s_DatabaseRepairable;
 }

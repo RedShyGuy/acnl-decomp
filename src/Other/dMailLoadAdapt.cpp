@@ -149,7 +149,7 @@ bool MailLoadAdapt::LoadNpcRandom(SvMail* mail, const char* toFile, s32 toLabel,
 // 0x0022E604 (name is ours)
 void MailLoadAdapt::End()
 {
-    script::MailMgr::s_pInstance->End();
+    script::MailMgr::s_pInstance->End(this);
 }
 
 // 0x0022E618 (name is ours)

@@ -18,4 +18,6 @@ public:
     virtual bool StartFinalize(); // ModuleOutdoor.cro +0x01E0E8 slot 0x4C
     virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x01E0C8 slot 0x50
     virtual bool EndFinalize(); // ModuleOutdoor.cro +0x01E0A4 slot 0x54
+    u8 m_Unknown14[0x224]; // 0x14 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsVrboxForest, 0x238);

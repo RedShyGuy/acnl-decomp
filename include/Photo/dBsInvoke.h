@@ -16,5 +16,7 @@ public:
     virtual oml::framework::Result Finalize(); // 0x005B477C slot 0x18 | slot vf_0x18 of oml::framework::Process
     virtual oml::framework::Result Calc(); // 0x005B46EC slot 0x24 | slot vf_0x24 of oml::framework::Process
     virtual oml::framework::Result Draw(); // 0x005B46A8 slot 0x30 | slot vf_0x30 of oml::framework::Process
+    u8 m_Unknown14[0x3F8]; // 0x14 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsInvoke, 0x40C);
 } // namespace photo

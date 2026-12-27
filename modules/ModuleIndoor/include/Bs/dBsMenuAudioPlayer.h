@@ -24,4 +24,6 @@ public:
     virtual void FUN_006ab3fc(bool value); // ModuleIndoor.cro +0x055C88 slot 0x58
     virtual bool FUN_006ab3ec(); // ModuleIndoor.cro +0x055C78 slot 0x5C
     virtual bool FUN_00767b30(); // ModuleIndoor.cro +0x05AFBC slot 0x60
+    u8 m_Unknown4C[0x2E88]; // 0x4C the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsMenuAudioPlayer, 0x2ED4);

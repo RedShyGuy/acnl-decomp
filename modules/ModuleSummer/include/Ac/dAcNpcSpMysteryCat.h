@@ -13,4 +13,6 @@ public:
     virtual oml::framework::Result Initialize(); // ModuleSummer.cro +0x003BE8 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleSummer.cro +0x003C84 slot 0x18
     u32 GetTypeMask(); // ModuleSummer.cro +0x003940 slot 0x3C
+    u8 m_Unknown1DD4[0x1BC8]; // 0x1DD4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcSpMysteryCat, 0x399C);

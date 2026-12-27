@@ -24,6 +24,7 @@ public:
         MIX_UNKNOWN_8 = 8,    // the stage music of demos and ceremonies (Award, Barcarolle, CafeStaff, ComeHomeDemo,
                               // EntryDemo, PlantDemo, Prologue1, Result, RetireDemo; StageOpusMgr)
         MIX_UNKNOWN_9 = 9,    // StageOpusMgr::AddMix9 (with the fade of the event)
+        MIX_MINI_GAME_PAUSE = 11, // while a mini game scene is paused (ScStageMiniGame0::PauseMiniGame)
         MIX_SUB = 16,         // the sub music (StartSub)
         MIX_SUB_FADED = 17,   // after the sub music (FadeSubToMix17)
         MIX_UNKNOWN_21 = 21,  // AddMix21, the field music, Ceremony, ChipTutorial, Prologue2/4, Station, Tour

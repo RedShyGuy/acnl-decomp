@@ -1,11 +1,6 @@
 #include "Bs/dBsLightHemiSphereBase.h"
 #include "Bs/dBsLightHemiSphereOut.h"
 
-// ctor address unknown
-BsLightHemiSphereOut::BsLightHemiSphereOut()
-{
-}
-
 // ModuleOutdoor.cro +0x05E124 slot 0x00
 BsLightHemiSphereOut::~BsLightHemiSphereOut()
 {

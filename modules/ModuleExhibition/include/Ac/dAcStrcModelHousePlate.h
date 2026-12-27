@@ -21,4 +21,6 @@ public:
     virtual bool StartFinalize(); // ModuleExhibition.cro +0x0060C8 slot 0x84
     virtual oml::framework::Result UpdateFinalize(); // ModuleExhibition.cro +0x0060C0 slot 0x88
     virtual bool EndFinalize(); // ModuleExhibition.cro +0x006068 slot 0x8C
+    u8 m_UnknownE4[0x34]; // 0xE4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcStrcModelHousePlate, 0x118);

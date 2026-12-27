@@ -68,8 +68,9 @@ found:
 // 0x002139BC (name is ours)
 bool BankTableBase::Free(BankHandle* handle)
 {
+    const BankTableBase* table = handle->m_pTable;
     const u32 index = handle->m_Index;
-    if (handle->m_pTable != this || index >= m_Size || !CheckBit(index)) {
+    if (table != this || index >= m_Size || !CheckBit(index)) {
         return true;
     }
     if (!Release(index)) {

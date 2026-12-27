@@ -20,4 +20,6 @@ public:
     virtual bool StartFinalize(); // ModuleMuseum.cro +0x001314 slot 0x50
     virtual oml::framework::Result UpdateFinalize(); // ModuleMuseum.cro +0x00130C slot 0x54
     virtual bool EndFinalize(); // ModuleMuseum.cro +0x001230 slot 0x58
+    u8 m_Unknown48[0x3A8]; // 0x48 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcRobjPoster, 0x3F0);

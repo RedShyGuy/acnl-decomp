@@ -15,4 +15,6 @@ public:
     virtual oml::framework::Result Finalize(); // ModuleIndoor.cro +0x02061C slot 0x18
     virtual oml::framework::Result Calc(); // ModuleIndoor.cro +0x020580 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleIndoor.cro +0x0204C4 slot 0x30
+    u8 m_Unknown4C[0x46C]; // 0x4C the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsMenuNfcReader, 0x4B8);

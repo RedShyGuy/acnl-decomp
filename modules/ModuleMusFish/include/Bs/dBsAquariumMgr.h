@@ -21,4 +21,6 @@ public:
     virtual bool StartFinalize(); // ModuleMusFish.cro +0x008070 slot 0x4C
     virtual oml::framework::Result UpdateFinalize(); // ModuleMusFish.cro +0x008068 slot 0x50
     virtual bool EndFinalize(); // ModuleMusFish.cro +0x007FB0 slot 0x54
+    u8 m_Unknown14[0x3B4]; // 0x14 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsAquariumMgr, 0x3C8);

@@ -163,7 +163,7 @@ bool SvExhibition::IsAnyOwnPlayerBit2Set() const
 }
 
 // 0x0071E484 (name is ours)
-const SvExhibitionSection* SvExhibition::GetSection(u32 section) const
+const SvExhibitionSection* SvExhibition::GetSection(u8 section) const
 {
     if (section >= SECTION_NUM) {
         return &sections[0];

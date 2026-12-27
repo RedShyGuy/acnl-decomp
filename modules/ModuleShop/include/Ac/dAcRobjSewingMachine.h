@@ -18,4 +18,6 @@ public:
     virtual bool StartFinalize(); // ModuleShop.cro +0x01B688 slot 0x50
     virtual oml::framework::Result UpdateFinalize(); // ModuleShop.cro +0x01B680 slot 0x54
     virtual bool EndFinalize(); // ModuleShop.cro +0x01B538 slot 0x58
+    u8 m_Unknown48[0x5B8]; // 0x48 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcRobjSewingMachine, 0x600);

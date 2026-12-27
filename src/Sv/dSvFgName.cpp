@@ -951,7 +951,9 @@ u16 SvFgName::GetNameOfKind(u8 kind, u32 index)
 // 0x006BA6AC
 void SvFgName::ClearBuried()
 {
-    SetCommonBits(this, GetCommonBits(this) & ~2);
+    u32 bits = GetCommonBits(this);
+    bits &= ~2;
+    SetCommonBits(this, bits);
 }
 
 // 0x006BA6C8
@@ -1738,7 +1740,9 @@ SvFgName SvFgName::Func6BC580(u32 amount, bool roundUp, u32* rest)
 // 0x006BC70C
 void SvFgName::Func6BC70C()
 {
-    SetCommonBits(this, GetCommonBits(this) & ~1);
+    u32 bits = GetCommonBits(this);
+    bits &= ~1;
+    SetCommonBits(this, bits);
 }
 
 // 0x006BC728
@@ -2120,7 +2124,9 @@ bool SvFgName::HasPerfectFruitAt(u32 index) const
 // 0x002FF668 (name is ours)
 void SvFgName::SetBuried()
 {
-    SetCommonBits(this, GetCommonBits(this) | 2);
+    u32 bits = GetCommonBits(this);
+    bits |= 2;
+    SetCommonBits(this, bits);
 }
 
 // 0x002FCEBC (name is ours)
@@ -2268,15 +2274,7 @@ u32 SvFgName::GetClothesSex() const
 // 0x00303184 (name is ours)
 bool SvFgName::IsNotDressOrBottoms() const
 {
-    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
-    u32 paramKind = 0;
-    if (entry != NULL) {
-        paramKind = entry->paramKind;
-        if (paramKind >= item::PARAM_KIND_NUM) {
-            paramKind = 0;
-        }
-    }
-    switch (paramKind) {
+    switch (GetItemParamKind(this)) {
     case item::PARAM_KIND_DRESS_LONG_SLEEVES:
     case item::PARAM_KIND_DRESS_SHORT_SLEEVES:
     case item::PARAM_KIND_DRESS_SLEEVELESS:
@@ -2293,15 +2291,7 @@ bool SvFgName::IsNotDressOrBottoms() const
 // 0x00303238
 bool SvFgName::Func303238() const
 {
-    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
-    u32 paramKind = 0;
-    if (entry != NULL) {
-        paramKind = entry->paramKind;
-        if (paramKind >= item::PARAM_KIND_NUM) {
-            paramKind = 0;
-        }
-    }
-    switch (paramKind) {
+    switch (GetItemParamKind(this)) {
     case item::PARAM_KIND_ACCESSORY:
     case item::PARAM_KIND_HEADWEAR_NO_HEAD:
     case item::PARAM_KIND_HEADWEAR_BALD_EAR_1:
@@ -2508,6 +2498,20 @@ bool SvFgName::Func3107F4() const
         return true;
     }
     return Func749288(entry);
+}
+
+// 0x00311840 (name is ours)
+item::ParamKind GetItemParamKind(const SvFgName* item)
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
+    if (entry == NULL) {
+        return item::PARAM_KIND_NONE;
+    }
+    const u8 kind = entry->paramKind;
+    if (kind >= item::PARAM_KIND_NUM) {
+        return item::PARAM_KIND_NONE;
+    }
+    return static_cast<item::ParamKind>(kind);
 }
 
 // 0x00311860 (name is ours)

@@ -108,7 +108,7 @@ SvPlayer* SvGetNetPlayer(netgame::PlayerNo player)
 
 // 0x001DF830 (name is ours)
 // 0x0070FA20 (copy)
-SvMailbox* GetMailbox(SvSharedData* shared, u32 index)
+SvMailbox* GetMailbox(SvSharedData* shared, u8 index)
 {
     return &shared->storageBox.playerMailBoxLetters[index];
 }

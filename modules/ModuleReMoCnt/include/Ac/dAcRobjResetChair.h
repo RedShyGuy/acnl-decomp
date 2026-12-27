@@ -20,4 +20,6 @@ public:
     virtual bool StartFinalize(); // ModuleReMoCnt.cro +0x001ED8 slot 0x50
     virtual oml::framework::Result UpdateFinalize(); // ModuleReMoCnt.cro +0x001ED0 slot 0x54
     virtual bool EndFinalize(); // ModuleReMoCnt.cro +0x001D6C slot 0x58
+    u8 m_Unknown48[0x4EC]; // 0x48 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcRobjResetChair, 0x534);

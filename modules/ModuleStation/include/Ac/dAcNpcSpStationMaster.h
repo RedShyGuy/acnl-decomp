@@ -14,4 +14,6 @@ public:
     virtual oml::framework::Result Initialize(); // ModuleStation.cro +0x00B918 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleStation.cro +0x00B9B4 slot 0x18
     u32 GetTypeMask(); // ModuleStation.cro +0x00A4C8 slot 0x3C
+    u8 m_Unknown1DD4[0x84C]; // 0x1DD4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcSpStationMaster, 0x2620);

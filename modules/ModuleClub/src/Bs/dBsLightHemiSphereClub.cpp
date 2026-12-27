@@ -1,11 +1,6 @@
 #include "Bs/dBsLightHemiSphereBase.h"
 #include "Bs/dBsLightHemiSphereClub.h"
 
-// ctor address unknown
-BsLightHemiSphereClub::BsLightHemiSphereClub()
-{
-}
-
 // ModuleClub.cro +0x0109C4 slot 0x00
 BsLightHemiSphereClub::~BsLightHemiSphereClub()
 {

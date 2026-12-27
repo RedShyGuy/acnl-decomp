@@ -14,4 +14,6 @@ public:
     virtual oml::framework::Result Initialize(); // ModuleKappei.cro +0x0028CC slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleKappei.cro +0x002968 slot 0x18
     u32 GetTypeMask(); // ModuleKappei.cro +0x0024C4 slot 0x3C
+    u8 m_Unknown1DD4[0x914]; // 0x1DD4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcSpKappei, 0x26E8);

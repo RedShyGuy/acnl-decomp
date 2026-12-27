@@ -158,8 +158,7 @@ oml::framework::Result ScStage::Calc()
     }
     Func52E654();
     Func4DEC78();
-    std::memset(g_PlayerWork.stage.unitMarks[0].bits, 0, sizeof(g_PlayerWork.stage.unitMarks[0].bits));
-    g_PlayerWork.stage.unitMarks[0].isSet = false;
+    g_PlayerWork.stage.unitMarks[0].Clear();
     g_StageFrameCounter++;
     time::Update();
     if (m_IsGameStage) {

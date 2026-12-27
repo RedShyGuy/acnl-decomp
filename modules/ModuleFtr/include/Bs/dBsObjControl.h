@@ -14,4 +14,6 @@ public:
     virtual oml::framework::Result Calc(); // ModuleFtr.cro +0x009614 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleFtr.cro +0x008E1C slot 0x30
     u32 GetTypeMask(); // ModuleFtr.cro +0x01EB6C slot 0x3C
+    u8 m_Unknown14[0x1088]; // 0x14 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsObjControl, 0x109C);

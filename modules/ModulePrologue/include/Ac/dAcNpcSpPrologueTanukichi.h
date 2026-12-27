@@ -13,4 +13,6 @@ public:
     virtual oml::framework::Result Initialize(); // ModulePrologue.cro +0x007110 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModulePrologue.cro +0x0071AC slot 0x18
     u32 GetTypeMask(); // ModulePrologue.cro +0x006C0C slot 0x3C
+    u8 m_Unknown1DD4[0x77C]; // 0x1DD4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcSpPrologueTanukichi, 0x2550);

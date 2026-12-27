@@ -20,4 +20,6 @@ public:
     virtual bool StartFinalize(); // ModuleVillage.cro +0x001658 slot 0x4C
     virtual oml::framework::Result UpdateFinalize(); // ModuleVillage.cro +0x001650 slot 0x50
     virtual bool EndFinalize(); // ModuleVillage.cro +0x0015EC slot 0x54
+    u8 m_Unknown14[0x588]; // 0x14 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsVillageBalloonMgr, 0x59C);

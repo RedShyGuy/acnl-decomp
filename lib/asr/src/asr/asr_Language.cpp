@@ -584,12 +584,12 @@ s32 RuleConvert(RuleSet* rules, const u16* text, s32 beam, s32 threshold, u16* o
 }
 
 // 0x0015A724
-s32 WesternConvertWide(WesternTables* tables, const u16* text, s32 variants, u16* out, s32* num, s32* size)
+s8 WesternConvertWide(WesternTables* tables, const u16* text, s32 variants, u16* out, s32* num, s32* size)
 {
     const WesternInfo* info = tables->info;
     u8 language = info->language;
     s32 scoreList[10];
-    s32 isOk;
+    s8 isOk;
     bool isFound = false;
     if (tables->isLexicon != 0) {
         BitWriterClear(&tables->writer);

@@ -7,7 +7,6 @@
 class BsLightDiffuseOutObj : public ::BsLightDiffuseBase
 {
 public:
-    BsLightDiffuseOutObj(); // ctor address unknown
     virtual ~BsLightDiffuseOutObj(); // ModuleOutdoor.cro +0x05DDC4 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleOutdoor.cro +0x05DCB0 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleOutdoor.cro +0x05DD80 slot 0x18

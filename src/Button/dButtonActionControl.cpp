@@ -23,7 +23,7 @@ const s32 REPEAT_DELAY = 3;
 
 // read by GetPressedIndex and IsSelectOkDone, but never written (name is ours)
 // 0x00951878
-u32 g_ButtonActionControlUnknown;
+u32 g_ButtonActionControlUnknown = 0;
 
 // 0x002F5EFC slot 0x1C (name after libgarden)
 void ButtonActionControl::CheckInputForNodeOk()

@@ -21,4 +21,6 @@ public:
     virtual bool StartFinalize(); // ModuleClub.cro +0x00E274 slot 0x4C
     virtual oml::framework::Result UpdateFinalize(); // ModuleClub.cro +0x00E26C slot 0x50
     virtual bool EndFinalize(); // ModuleClub.cro +0x00E07C slot 0x54
+    u8 m_Unknown14[0x8FC]; // 0x14 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsClub444ViewMgr, 0x910);

@@ -8,7 +8,6 @@ namespace escape {
 class BsEscapeEventCombineTime : public ::escape::BsEscapeEventBase
 {
 public:
-    BsEscapeEventCombineTime(); // ctor address unknown
     virtual ~BsEscapeEventCombineTime(); // ModuleMiniGame0.cro +0x096EC0 slot 0x00
 };
 } // namespace escape

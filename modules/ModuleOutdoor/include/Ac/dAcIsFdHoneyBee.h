@@ -21,4 +21,6 @@ public:
     virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07DA38 slot 0x8C
     virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07DA14 slot 0x48
     virtual void SetupModel(); // ModuleOutdoor.cro +0x01F8A0 slot 0x70
+    u8 m_Unknown23C[0x48]; // 0x23C the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcIsFdHoneyBee, 0x284);

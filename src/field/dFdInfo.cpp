@@ -740,7 +740,7 @@ bool FdInfo::HasPartIn89166C(s32 x, s32 z, FieldName field)
 // 0x006C6D28 (name is ours)
 bool FdInfo::HasPartIn89166C(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, FieldName field)
 {
-    FieldAttributeParts parts = GetAttributeParts(GetAttribute(blockX, blockZ, unitX, unitZ, field));
+    const FieldAttributeParts parts = GetAttributeParts(GetAttribute(blockX, blockZ, unitX, unitZ, field));
     return Contains(s_Attributes89166C, parts.parts[JmpUnit::SIDE_SOUTH]) ||
            Contains(s_Attributes89166C, parts.parts[JmpUnit::SIDE_NORTH]) ||
            Contains(s_Attributes89166C, parts.parts[JmpUnit::SIDE_WEST]) ||
@@ -759,7 +759,7 @@ bool FdInfo::HasPart95E93E(const nn::math::VEC3& wpos, FieldName field)
     if (fieldObj != NULL) {
         JmpBlock* block = fieldObj->GetJmpBlock(blockX, blockZ);
         if (block != NULL) {
-            FieldAttributeParts parts = GetAttributeParts(block->GetAttribute(unitX, unitZ));
+            const FieldAttributeParts parts = GetAttributeParts(block->GetAttribute(unitX, unitZ));
             u8 north = GetAttribute95E93E(parts.parts[JmpUnit::SIDE_NORTH]);
             u8 south = GetAttribute95E93E(parts.parts[JmpUnit::SIDE_SOUTH]);
             return (south | north) != 0;
@@ -780,7 +780,7 @@ bool FdInfo::HasPart95E93E(s32 x, s32 z, FieldName field)
     if (fieldObj != NULL) {
         JmpBlock* block = fieldObj->GetJmpBlock(blockX, blockZ);
         if (block != NULL) {
-            FieldAttributeParts parts = GetAttributeParts(block->GetAttribute(unitX, unitZ));
+            const FieldAttributeParts parts = GetAttributeParts(block->GetAttribute(unitX, unitZ));
             u8 north = GetAttribute95E93E(parts.parts[JmpUnit::SIDE_NORTH]);
             u8 south = GetAttribute95E93E(parts.parts[JmpUnit::SIDE_SOUTH]);
             return (south | north) != 0;
@@ -814,7 +814,7 @@ bool FdInfo::HasPartIn891697(s32 x, s32 z, FieldName field)
 // 0x006C75D4 (name is ours)
 bool FdInfo::HasPartIn891697(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, FieldName field)
 {
-    FieldAttributeParts parts = GetAttributeParts(GetAttribute(blockX, blockZ, unitX, unitZ, field));
+    const FieldAttributeParts parts = GetAttributeParts(GetAttribute(blockX, blockZ, unitX, unitZ, field));
     return Contains(s_Attributes891697, parts.parts[JmpUnit::SIDE_SOUTH]) ||
            Contains(s_Attributes891697, parts.parts[JmpUnit::SIDE_NORTH]) ||
            Contains(s_Attributes891697, parts.parts[JmpUnit::SIDE_WEST]) ||
@@ -1034,7 +1034,7 @@ bool FdInfo::IsAttributeIn89166C(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, F
 // 0x006C90B0 (name is ours)
 bool FdInfo::IsNorthPart0F(s32 x, s32 z, FieldName field)
 {
-    FieldAttributeParts parts = GetAttributeParts(GetAttribute(x, z, field));
+    const FieldAttributeParts parts = GetAttributeParts(GetAttribute(x, z, field));
     return parts.parts[JmpUnit::SIDE_NORTH] == FIELD_ATTRIBUTE_UNKNOWN_0F;
 }
 
@@ -1113,7 +1113,7 @@ FieldAttribute FdInfo::GetPartAttribute(const nn::math::VEC3& wpos, FieldName fi
         JmpBlock* block = fieldObj->GetJmpBlock(blockX, blockZ);
         if (block != NULL) {
             FieldAttribute attribute = block->GetAttribute(unitX, unitZ);
-            FieldAttributeParts parts = GetAttributeParts(attribute);
+            const FieldAttributeParts parts = GetAttributeParts(attribute);
             nn::math::VEC3 center;
             ToCenterWorld(&center, blockX, blockZ, unitX, unitZ);
             // the triangle of the position: the diagonals of the unit separate them

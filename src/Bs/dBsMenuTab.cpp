@@ -1819,9 +1819,10 @@ void BsMenuTab::UpdatePlusOn()
 // 0x006D939C slot 0x30 | libgarden
 oml::framework::Result BsMenuTab::Draw()
 {
-    if (m_Active) {
-        ssys::ma::lyt::LayoutMgr::Get()->Register(&m_MenuTab, true);
+    if (!m_Active) {
+        return oml::framework::RESULT_SUCCESS;
     }
+    ssys::ma::lyt::LayoutMgr::Get()->Register(&m_MenuTab, true);
     return oml::framework::RESULT_SUCCESS;
 }
 

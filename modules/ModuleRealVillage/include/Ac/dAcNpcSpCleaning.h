@@ -13,4 +13,6 @@ public:
     virtual oml::framework::Result Initialize(); // ModuleRealVillage.cro +0x0117B8 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleRealVillage.cro +0x011854 slot 0x18
     u32 GetTypeMask(); // ModuleRealVillage.cro +0x010E1C slot 0x3C
+    u8 m_Unknown1DD4[0x770]; // 0x1DD4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcSpCleaning, 0x2544);

@@ -130,7 +130,7 @@ bool HasSnowedYesterday(const nn::fnd::DateTimeParameters* date)
 // 0x007101C8 (name is ours)
 u8 SvAcreGrass::GetSlot(u32 x, u32 z) const
 {
-    return slots[z * ACRE_UNIT_NUM + x];
+    return slots[z][x];
 }
 
 // 0x00614384 (name is ours)

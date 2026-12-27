@@ -23,7 +23,8 @@ public:
 
     // the recept of the next letter (the critical section is locked until End)
     void Begin(IMailRecept* recept); // 0x00601E28
-    void End(); // 0x005F57B8
+    // (the recept of Begin; End does not read it)
+    void End(IMailRecept* recept); // 0x005F57B8
     // the letter of the recept is written (IMailRecept::m_Status: the result)
     void Run(); // 0x005F57C8
     MailChecker* GetChecker() { return m_pChecker; } // 0x005F56E8

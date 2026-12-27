@@ -113,7 +113,7 @@ inline void ApplyActiveCamera(nw::gfx::SceneEnvironment& environment, int camera
 } // namespace
 
 // 0x00953A30
-bool s_IsRendering = false;
+u8 s_IsRendering = false;
 // the flag of the UlcdFramework before BeginRender
 // 0x00953A31
 bool s_WasRendering3D = false;
@@ -485,7 +485,7 @@ void RenderScene(nw::gfx::SceneContext* sceneContext, nw::gfx::Camera* camera)
 }
 
 // 0x004EEBAC (name is ours)
-bool IsRendering()
+u8 IsRendering()
 {
     return s_IsRendering;
 }

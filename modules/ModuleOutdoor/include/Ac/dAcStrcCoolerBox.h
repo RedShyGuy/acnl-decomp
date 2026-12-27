@@ -21,4 +21,6 @@ public:
     virtual bool StartFinalize(); // ModuleOutdoor.cro +0x034378 slot 0xE4
     virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x034374 slot 0xE8
     virtual bool EndFinalize(); // ModuleOutdoor.cro +0x034280 slot 0xEC
+    u8 m_Unknown190[0x3BC]; // 0x190 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcStrcCoolerBox, 0x54C);

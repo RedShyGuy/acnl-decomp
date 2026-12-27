@@ -633,7 +633,7 @@ void SeqEngine::InsertTag5_22OrTag5_23(Phrase* phrase, const Tag* tag)
 }
 
 // 0x005F352C
-void SeqEngine::InsertWord2AC(Phrase* phrase, const Tag* tag, u32 kind, u32 color)
+void SeqEngine::InsertWord2AC(Phrase* phrase, const Tag* tag, u8 kind, u32 color)
 {
     if (color != InsertFrame::COLOR_NONE) {
         m_Frame.color = color;

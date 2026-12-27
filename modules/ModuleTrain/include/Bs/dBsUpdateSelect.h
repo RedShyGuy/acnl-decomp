@@ -17,4 +17,6 @@ public:
     virtual oml::framework::Result Finalize(); // ModuleTrain.cro +0x005EE4 slot 0x18
     virtual oml::framework::Result Calc(); // ModuleTrain.cro +0x005E40 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleTrain.cro +0x005AE0 slot 0x30
+    u8 m_UnknownB4[0x44]; // 0xB4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsUpdateSelect, 0xF8);

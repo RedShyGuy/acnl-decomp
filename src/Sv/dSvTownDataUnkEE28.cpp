@@ -89,7 +89,8 @@ inline u32 GetGroupOfRank(u32 ranks, u32 rank)
     if ((ranks & 3) == rank) {
         return item::GROUP_TOWN_1;
     }
-    if (((ranks >> 2) & 3) == rank) {
+    ranks >>= 2;
+    if ((ranks & 3) == rank) {
         return item::GROUP_TOWN_0;
     }
     return 0;

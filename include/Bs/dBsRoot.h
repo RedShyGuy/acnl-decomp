@@ -10,8 +10,7 @@
 class BsRoot : public ::Base
 {
 public:
-    // (inline in its factory Process::Create<BsRoot> 0x007F2F3C)
-    BsRoot() {}
+    // (no constructor of its own: its factory Process::Create<BsRoot> 0x007F2F3C clears the object first)
     virtual ~BsRoot(); // 0x005BFFE4 slot 0x00
     // 0x005BFFD4 slot 0x04 (deleting dtor)
     virtual oml::framework::Result Initialize(); // 0x005BFF1C slot 0x0C | slot vf_0x0C of oml::framework::Process

@@ -12,4 +12,6 @@ public:
     virtual ~AcNpcApril(); // ModuleIndoor.cro +0x00552C slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleIndoor.cro +0x05FBF4 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleIndoor.cro +0x05FC90 slot 0x18
+    u8 m_Unknown1038[0x2F0]; // 0x1038 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcApril, 0x1328);

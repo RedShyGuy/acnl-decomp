@@ -13,4 +13,6 @@ public:
     virtual oml::framework::Result Initialize(); // ModuleCafe.cro +0x00CAAC slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleCafe.cro +0x00CB48 slot 0x18
     u32 GetTypeMask(); // ModuleCafe.cro +0x00AF80 slot 0x3C
+    u8 m_Unknown1DD4[0x75C]; // 0x1DD4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcSpCafeTalk, 0x2530);

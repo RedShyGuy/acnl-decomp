@@ -15,5 +15,7 @@ public:
     virtual oml::framework::Result Calc(); // ModuleMiniGame0.cro +0x00E6B8 slot 0x24
     virtual void OnNotify(); // ModuleMiniGame0.cro +0x007D34 slot 0x38
     u32 GetTypeMask(); // ModuleMiniGame0.cro +0x0B74B0 slot 0x3C
+    u8 m_UnknownB0C[0xAC4]; // 0xB0C the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcEscape, 0x15D0);
 } // namespace esc

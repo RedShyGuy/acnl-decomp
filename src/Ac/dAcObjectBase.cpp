@@ -396,9 +396,9 @@ bool AcObjectBase::FindInsectUnit(s32* unit, InsectUnitTest isUnit, u8 id, s32 t
 }
 
 // 0x001F491C (name is ours)
-u32 AcObjectBase::MakeCreateArg(u8 id, u8 serial, u8 index, s32 value3, s32 value4)
+u32 AcObjectBase::MakeCreateArg(u32 id, u8 serial, u8 index, s32 value3, s32 value4)
 {
-    return id | serial << 8 | (index & 0xF) << 16 | value3 << 20 | value4 << 20;
+    return (id & 0xFF) | serial << 8 | (index & 0xF) << 16 | value3 << 20 | value4 << 20;
 }
 
 // 0x001F493C (name is ours)

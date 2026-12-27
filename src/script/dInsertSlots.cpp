@@ -482,7 +482,7 @@ IWord* Insert::GetTag5_32(u32 index)
 }
 
 // 0x0075CA3C slot 0x2AC
-IWord* Insert::GetWord2AC(u32 index, u32 subIndex)
+IWord* Insert::GetWord2AC(u8 index, u32 subIndex)
 {
     return &m_Word2AC[index][subIndex];
 }

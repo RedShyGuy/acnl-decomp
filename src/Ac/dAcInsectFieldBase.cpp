@@ -633,11 +633,12 @@ f32 AcInsectFieldBase::GetShadowOffset() const
 // 0x0071F8AC (name is ours)
 s16 AcInsectFieldBase::GetEscapeAngle(bool always) const
 {
-    if (!always && m_Fear.m_ThreatDistanceSq >= m_Fear.m_RadiusSq) {
-        return m_PrevRotation.y.value;
+    if (always || m_Fear.m_ThreatDistanceSq < m_Fear.m_RadiusSq) {
+        const math::Angle16 angle =
+            math::Angle16::Atan2(m_Position.x - m_Fear.m_ThreatPosition.x, m_Position.z - m_Fear.m_ThreatPosition.z);
+        return angle.value;
     }
-    return math::Angle16::Atan2(m_Position.x - m_Fear.m_ThreatPosition.x, m_Position.z - m_Fear.m_ThreatPosition.z)
-        .value;
+    return m_PrevRotation.y.value;
 }
 
 // 0x002C2F40 (name is ours)

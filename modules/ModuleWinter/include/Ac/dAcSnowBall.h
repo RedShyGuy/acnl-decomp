@@ -19,4 +19,6 @@ public:
     virtual bool StartFinalize(); // ModuleWinter.cro +0x0028E4 slot 0x84
     virtual oml::framework::Result UpdateFinalize(); // ModuleWinter.cro +0x0028DC slot 0x88
     virtual bool EndFinalize(); // ModuleWinter.cro +0x00271C slot 0x8C
+    u8 m_Unknown68[0x548]; // 0x68 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcSnowBall, 0x5B0);

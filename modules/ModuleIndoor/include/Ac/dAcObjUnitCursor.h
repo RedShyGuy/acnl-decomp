@@ -20,4 +20,6 @@ public:
     virtual bool StartFinalize(); // ModuleIndoor.cro +0x01A0AC slot 0x50
     virtual oml::framework::Result UpdateFinalize(); // ModuleIndoor.cro +0x01A0A4 slot 0x54
     virtual bool EndFinalize(); // ModuleIndoor.cro +0x01A090 slot 0x58
+    u8 m_Unknown48[0x1F18]; // 0x48 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcObjUnitCursor, 0x1F60);

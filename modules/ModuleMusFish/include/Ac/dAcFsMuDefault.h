@@ -13,4 +13,6 @@ public:
     virtual ~AcFsMuDefault(); // ModuleMusFish.cro +0x004DD8 slot 0x00
     virtual const char* vf_0x48(); // ModuleMusFish.cro +0x01A47C slot 0x48
     virtual void SetupModel(); // ModuleMusFish.cro +0x004D6C slot 0x70
+    u8 m_Unknown21C[0x20]; // 0x21C the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcFsMuDefault, 0x23C);

@@ -7,7 +7,7 @@
 class BsLightHemiSphereClub : public ::BsLightHemiSphereBase
 {
 public:
-    BsLightHemiSphereClub(); // ctor address unknown
+    BsLightHemiSphereClub() {} // (inline in its factory, as in the original)
     virtual ~BsLightHemiSphereClub(); // ModuleClub.cro +0x0109C4 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleClub.cro +0x01061C slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleClub.cro +0x01098C slot 0x18

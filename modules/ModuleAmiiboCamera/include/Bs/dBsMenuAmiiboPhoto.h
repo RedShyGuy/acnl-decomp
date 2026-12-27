@@ -26,4 +26,6 @@ public:
     virtual void FUN_006ab3fc(bool value); // ModuleAmiiboCamera.cro +0x011320 slot 0x58
     virtual bool FUN_006ab3ec(); // ModuleAmiiboCamera.cro +0x011310 slot 0x5C
     virtual bool FUN_00767b30(); // ModuleAmiiboCamera.cro +0x01262C slot 0x60
+    u8 m_UnknownC8[0x7258]; // 0xC8 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsMenuAmiiboPhoto, 0x7320);

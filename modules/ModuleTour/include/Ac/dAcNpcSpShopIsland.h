@@ -12,4 +12,6 @@ public:
     virtual ~AcNpcSpShopIsland(); // ModuleTour.cro +0x008280 slot 0x00
     virtual ShopNpcTalkRecept* GetShopRecept(); // ModuleTour.cro +0x007FF0 slot 0x180
     virtual const ShopNpcTalkRecept* GetShopRecept() const; // ModuleTour.cro +0x00D140 slot 0x184
+    u8 m_Unknown3280[0x7CC]; // 0x3280 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcSpShopIsland, 0x3A4C);

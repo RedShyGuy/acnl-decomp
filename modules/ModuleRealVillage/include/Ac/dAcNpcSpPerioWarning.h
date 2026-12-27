@@ -10,4 +10,6 @@ public:
     class TalkRecept;
     AcNpcSpPerioWarning(); // ModuleRealVillage.cro +0x0083C4 (import thunk 0x00150BD8)
     virtual ~AcNpcSpPerioWarning(); // ModuleRealVillage.cro +0x008548 slot 0x00
+    u8 m_Unknown1DD4[0x750]; // 0x1DD4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcSpPerioWarning, 0x2524);

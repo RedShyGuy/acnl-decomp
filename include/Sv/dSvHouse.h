@@ -217,12 +217,12 @@ struct SvPlayerHouseList {
     SvPlayerHouseList(); // 0x002EC3D8
 
     // the house of the player (the first one for an index of 4 or more)
-    SvPlayerHouse* Get(u32 index); // 0x0030F770 (name is ours)
+    SvPlayerHouse* Get(u8 index); // 0x0030F770 (name is ours)
     // (names are ours) all houses are reset (SvGardenData::SetupNewTown) / set up new (SvGardenData::Clear) / the house
     // of a removed player is set up new (nothing for an index of 4 or more)
     void ResetAll(); // 0x002EC334
     void SetUpNewAll(); // 0x002EC368
-    void SetUpNewOf(u32 index); // 0x002EC314
+    void SetUpNewOf(u8 index); // 0x002EC314
 
     /* 0x0000 */ SvPlayerHouse houses[4];
 };

@@ -33,7 +33,7 @@ inline const MuseumRoom* GetCurrentRoom()
 AcInsectFishPlate::State AcInsectFishPlate::s_State = {false, NULL, -1};
 
 // 0x002C4A8C
-u32 AcInsectFishPlate::MakeArg(bool isInsect, u32 part, u32 room)
+u32 AcInsectFishPlate::MakeArg(u32 isInsect, u32 part, u32 room)
 {
     return (isInsect & 1) | ((part & 7) << 1) | ((room & 0xF) << 4);
 }

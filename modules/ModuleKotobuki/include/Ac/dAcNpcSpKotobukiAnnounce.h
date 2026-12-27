@@ -13,4 +13,6 @@ public:
     virtual oml::framework::Result Initialize(); // ModuleKotobuki.cro +0x0030F0 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleKotobuki.cro +0x00318C slot 0x18
     u32 GetTypeMask(); // ModuleKotobuki.cro +0x002DE4 slot 0x3C
+    u8 m_Unknown1DD4[0x768]; // 0x1DD4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcSpKotobukiAnnounce, 0x253C);

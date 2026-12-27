@@ -6,7 +6,6 @@
 nw::snd::SoundArchive::StreamTrackInfo::StreamTrackInfo()
     : volume(0), pan(0), span(0), flags(0), mainSend(127), lpfFreq(64), biquadType(0), biquadValue(0), channelCount(0)
 {
-    std::memset(globalChannelIndex, 0xFF, sizeof(globalChannelIndex));
-    fxSend[0] = 0;
-    fxSend[1] = 0;
+    std::memset(globalChannelIndex, -1, sizeof(globalChannelIndex));
+    std::memset(fxSend, 0, sizeof(fxSend));
 }

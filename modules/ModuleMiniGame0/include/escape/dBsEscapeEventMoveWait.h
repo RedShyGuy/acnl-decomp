@@ -10,5 +10,7 @@ class BsEscapeEventMoveWait : public ::escape::BsEscapeEventBase
 public:
     BsEscapeEventMoveWait(); // ModuleMiniGame0.cro +0x085B3C (import thunk 0x00150F50)
     virtual ~BsEscapeEventMoveWait(); // ModuleMiniGame0.cro +0x085B6C slot 0x00
+    u8 m_UnknownA8[0x4]; // 0xA8 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsEscapeEventMoveWait, 0xAC);
 } // namespace escape

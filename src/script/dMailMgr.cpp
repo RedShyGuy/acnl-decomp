@@ -22,7 +22,7 @@ script::MailMgr::SingletonDisposer_::~SingletonDisposer_()
 }
 
 // 0x005F57B8 (name is ours)
-void MailMgr::End()
+void MailMgr::End(IMailRecept* /* recept */)
 {
     m_pRecept = NULL;
     m_CriticalSection.unlock();

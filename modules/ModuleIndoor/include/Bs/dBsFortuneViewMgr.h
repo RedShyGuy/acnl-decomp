@@ -21,4 +21,6 @@ public:
     virtual bool StartFinalize(); // ModuleIndoor.cro +0x021B20 slot 0x4C
     virtual oml::framework::Result UpdateFinalize(); // ModuleIndoor.cro +0x0219B8 slot 0x50
     virtual bool EndFinalize(); // ModuleIndoor.cro +0x0219B0 slot 0x54
+    u8 m_Unknown14[0x34A0]; // 0x14 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsFortuneViewMgr, 0x34B4);

@@ -16,4 +16,6 @@ public:
     virtual oml::framework::Result Finalize(); // ModuleMusFish.cro +0x00A89C slot 0x18
     virtual oml::framework::Result Calc(); // ModuleMusFish.cro +0x00A798 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleMusFish.cro +0x00A5F4 slot 0x30
+    u8 m_Unknown194[0x48]; // 0x194 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcFsMuObjSimple, 0x1DC);

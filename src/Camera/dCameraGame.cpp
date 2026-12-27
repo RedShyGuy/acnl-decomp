@@ -39,12 +39,6 @@
 // states and the title flight)
 // 0x00791EA8 (static initializer)
 
-// (game flags, see camera_Extern.h; defined here until their owner is written)
-// 0x0094EDD0
-u8 g_Unknown94EDD0;
-// 0x0094EDD1
-u8 g_Unknown94EDD1;
-
 // 0x00951884
 CameraGame* CameraGame::s_pInstance = NULL;
 // 0x00951888

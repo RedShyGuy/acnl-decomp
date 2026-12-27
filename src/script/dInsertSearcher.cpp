@@ -832,7 +832,7 @@ void InsertSearcher::OnTagGroup20(const Tag* tag)
 }
 
 // 0x005E59E0
-void InsertSearcher::SearchWord2AC(u32 kind, u32 index)
+void InsertSearcher::SearchWord2AC(u8 kind, u32 index)
 {
     if (IsIndex(index, 10)) {
         m_pResult = m_pInsert->GetWord2AC(kind, index);

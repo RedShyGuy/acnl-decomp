@@ -87,11 +87,11 @@ bool nn::snd::CTR::DspFxReverb::Attach(AuxBusId bus)
     if (bus != AUX_BUS_0 && bus != AUX_BUS_1) {
         return false;
     }
-    const bool result = DspFxManager::GetInstance()->Attach(DspFxManager::DSP_EFFECT_TYPE_REVERB, bus);
-    if (result) {
+    if (DspFxManager::GetInstance()->Attach(DspFxManager::DSP_EFFECT_TYPE_REVERB, bus)) {
         m_AuxBus = bus;
+        return true;
     }
-    return result;
+    return false;
 }
 
 // 0x00460EBC | fefates:bytes [tier B]

@@ -24,7 +24,7 @@ SvFgBlock* SvTownMap::Func2FAECC(s32 x, s32 z)
 SvAcreGrass* SvTownMap::GetGrassToday(u32 x, u32 z)
 {
     if (x >= ITEM_ACRE_COLUMN_NUM || z >= ITEM_ACRE_ROW_NUM) {
-        return &mapGrassToday[0];
+        return &mapGrassToday[0][0];
     }
-    return &mapGrassToday[z * ITEM_ACRE_COLUMN_NUM + x];
+    return &mapGrassToday[z][x];
 }

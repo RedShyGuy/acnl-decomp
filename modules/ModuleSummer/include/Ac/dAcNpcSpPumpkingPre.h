@@ -10,4 +10,6 @@ public:
     class TalkRecept;
     AcNpcSpPumpkingPre(); // ModuleSummer.cro +0x0035C4 (import thunk 0x00150B20)
     virtual ~AcNpcSpPumpkingPre(); // ModuleSummer.cro +0x003768 slot 0x00
+    u8 m_Unknown1DD4[0x758]; // 0x1DD4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcSpPumpkingPre, 0x252C);

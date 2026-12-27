@@ -124,7 +124,7 @@ void SvMuseum::RemovePlayer(u32 saveNo)
 }
 
 // 0x006BCED8 (name is ours)
-SvMuseumExhibit* SvMuseum::GetExhibit(u32 index)
+SvMuseumExhibit* SvMuseum::GetExhibit(u8 index)
 {
     if (index >= 4) {
         return &exhibits[0];
@@ -133,7 +133,7 @@ SvMuseumExhibit* SvMuseum::GetExhibit(u32 index)
 }
 
 // 0x0076DE58 (name is ours)
-const SvMuseumExhibit* SvMuseum::GetExhibit(u32 index) const
+const SvMuseumExhibit* SvMuseum::GetExhibit(u8 index) const
 {
     if (index >= 4) {
         return &exhibits[0];

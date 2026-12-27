@@ -24,4 +24,6 @@ public:
     virtual void FUN_006ab3fc(bool value); // ModuleClub.cro +0x010C84 slot 0x58
     virtual bool FUN_006ab3ec(); // ModuleClub.cro +0x010C74 slot 0x5C
     virtual bool FUN_00767b30(); // ModuleClub.cro +0x0110EC slot 0x60
+    u8 m_Unknown4C[0x4FE8]; // 0x4C the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsMenuCredit, 0x5034);

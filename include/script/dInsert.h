@@ -203,7 +203,7 @@ public:
     virtual IWord* GetTag5_36(); // 0x0075CC7C slot 0x2A0
     virtual IWord* GetTag5_37(); // 0x0075CC54 slot 0x2A4
     virtual IWord* GetTag5_32(u32 index); // 0x0075CB04 slot 0x2A8
-    virtual IWord* GetWord2AC(u32 index, u32 subIndex); // 0x0075CA3C slot 0x2AC
+    virtual IWord* GetWord2AC(u8 index, u32 subIndex); // 0x0075CA3C slot 0x2AC
     // the empty word (TalkInsert has its own)
     virtual IWord* GetWord2B0(); // 0x0075CBBC slot 0x2B0
     virtual IWord* GetWord2B4(u32 index); // 0x0075CC04 slot 0x2B4

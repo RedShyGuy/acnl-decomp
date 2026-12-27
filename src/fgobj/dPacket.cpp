@@ -16,6 +16,13 @@
 #include "Sv/dSvPlayer.h"
 
 namespace fgobj {
+// the resources of the field items (names are ours; in the original they are in the data block of this file, which
+// GetFgLut addresses too)
+// 0x009536F0
+ssys::ma::FileData* s_pFgParam;
+// 0x009536F4
+g3d::ResourceLoader* s_pFgLut;
+
 namespace {
 // the drop offset of an object that falls without a unit (GetUnitOfDirection gives none)
 const u8 DROP_OFFSET_NONE = 255;
@@ -242,6 +249,12 @@ bool LoadResources()
         }
     }
     return true;
+}
+
+// 0x00595874 | libgarden [tier A]
+g3d::ResourceLoader* GetFgLut()
+{
+    return s_pFgLut;
 }
 
 // 0x0059FFC0 | libgarden [tier A]

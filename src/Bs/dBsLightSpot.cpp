@@ -15,9 +15,10 @@ const char* BsLightSpot::s_Name = "スポットライト";
 oml::framework::Result BsLightSpot::Draw()
 {
     BsLightBase::Draw();
-    if (IsEnabled()) {
-        m_Light.AddToScene(m_SceneIndex);
+    if (!IsEnabled()) {
+        return oml::framework::RESULT_SUCCESS;
     }
+    m_Light.AddToScene(m_SceneIndex);
     return oml::framework::RESULT_SUCCESS;
 }
 

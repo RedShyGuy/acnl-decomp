@@ -509,9 +509,10 @@ void BsMenuRoomLightSwitch::Trans_Interrupt()
 // 0x00327CE8 slot 0x30
 oml::framework::Result BsMenuRoomLightSwitch::Draw()
 {
-    if (m_IsVisible) {
-        ssys::ma::lyt::LayoutMgr::Get()->Register(&m_Layout, true);
+    if (!m_IsVisible) {
+        return oml::framework::RESULT_SUCCESS;
     }
+    ssys::ma::lyt::LayoutMgr::Get()->Register(&m_Layout, true);
     return oml::framework::RESULT_SUCCESS;
 }
 

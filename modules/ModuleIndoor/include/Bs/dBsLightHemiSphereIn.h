@@ -7,7 +7,7 @@
 class BsLightHemiSphereIn : public ::BsLightHemiSphereBase
 {
 public:
-    BsLightHemiSphereIn(); // ctor address unknown
+    BsLightHemiSphereIn() {} // (inline in its factory, as in the original)
     virtual ~BsLightHemiSphereIn(); // ModuleIndoor.cro +0x039200 slot 0x00
     virtual void ApplyDirection(); // ModuleIndoor.cro +0x038E64 slot 0x4C
 };

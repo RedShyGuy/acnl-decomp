@@ -15,4 +15,6 @@ public:
     virtual oml::framework::Result Calc(); // ModuleShop.cro +0x00D6F8 slot 0x24
     virtual ShopNpcTalkRecept* GetShopRecept(); // ModuleShop.cro +0x00D6EC slot 0x180
     virtual const ShopNpcTalkRecept* GetShopRecept() const; // ModuleShop.cro +0x022C8C slot 0x184
+    u8 m_Unknown3280[0x860]; // 0x3280 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcSpShopKinuyo, 0x3AE0);

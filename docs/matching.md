@@ -288,6 +288,16 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
   `addresses.COPY_OF`): ARMCC emitted the copies and armlink's choice of one per caller depends on the layout of the
   original files (SvPlayerHouseList::Get 0x3180C8, ItemDragWindow::GetIconNode 0x719858).
 
+- Module classes (2026-12-27): a factory `Process::Create<T>` passes the size of T to `operator new`
+  (`mov r0, #size` or a literal behind the code). Until a module class is decompiled, it ends with
+  `u8 m_UnknownXXX[N]; // 0xXXX the members of the module class (not decompiled yet)` up to that size and an
+  `ASSERT_SIZE` with the size of the original (303 classes; replace the block by the members when the module is
+  decompiled).
+- A data block that the original addresses from a variable in the middle of ours belongs to another file from
+  there on: the process tables of ProcessManager (0x9762B4) are their own file `dProcessManagerTables.cpp`.
+- libms: the C++ wrappers at 0x159xxx fall into their C functions; a wrapper in the file of its C function is
+  inlined into it, so they are defined in `libms.cpp`.
+
 ## Data order inside a section
 
 1. By size class: 1, 2, 4, 6, 8 bytes, then the larger ones (nex `StationURL` keys: `L"R"` with 4 bytes,
@@ -345,6 +355,10 @@ Not reproducible: the gaps of rule 4 in `nex_Core_Blob` (the 0xFF byte at 0x96C9
 60000 at 0x96CA14, …), applet 0x975AD0, gxlow 0x97E8C8 (`"gsp::Lcd"`), fs 0x975F14, cec 0x975BB7/0x975BBE, pia 0x97F9F8. Their
 variables were used only by functions armlink removed; every access through the base of such a
 section after the gap has a different offset.
+
+- A flag that the original reads with `ldrb` and no normalization (cfl `s_HDMode`/`s_DatabaseRepairable`/
+  `s_DatabaseMounted`, g3d `s_IsRendering`) is `u8`, and so is the getter that returns it (C-library style);
+  with `--signed_chars` a `bool` is read with `ldrsb`.
 
 ## Destructors and empty functions
 
@@ -520,6 +534,18 @@ section after the gap has a different offset.
   `UnitList<RegexToken>::Iterator`) gives a different register choice than the original (`ldr ip` and
   both constants first); a non-template iterator gives the original's code. Not solved.
 
+- `if (Attach(...)) { m_X = b; return true; } return false;` gives the original's `movne r0, #1`; returning
+  the result of the call does not (nn::snd DspFxReverb::Attach).
+- An early return with the same result (`if (!x) { return SUCCESS; } ...; return SUCCESS;`) gives the
+  original's `moveq r0, #2` before the branch (three Draw functions).
+- A `const` local copy of a returned struct is read with `ldrb`; a non-`const` one with `ldr; and #255`
+  (FieldAttributeParts in dFdInfo).
+- `memset(x, 0, 2)` gives one `strh`, `memset(x, -1, n)` gives `mvn r2, #0` (StreamTrackInfo).
+- A parameter that the original masks first (`and r0, #255`) is a `u32` that the function narrows
+  (AcInsectFishPlate::MakeArg, AcObjectBase::MakeCreateArg).
+- An argument that the callee does not read (`this` in r1 for MailMgr::End) is an unused parameter of the
+  callee.
+
 ## Registers
 
 - Registers follow the weight of a value (number of uses): more uses, lower register. A named local
@@ -647,3 +673,10 @@ section after the gap has a different offset.
 - Enumerations are as wide as their values need: a 16-bit enumeration has an enumerator above 0xFF.
 - Iterators returned by value: `for (It it = l.Begin(); it != l.End(); ++it)` computes the end every
   time; `It end = l.End();` before the loop computes it once.
+- Open: the order of the null member function pointer constants of `state::Mode` in the factory block
+  0x887F80 (BsMenuMapVillage +20, ModelHomeBoard +76, SvMgr +124, Atm +156, NumberInput +164, Letter +172,
+  LetterEditer +180, LetterMgr +188, BbsEditer +196); ours follows the order of the includes.
+- Open: 37 functions start with a `nop` in the original (a removed call of an empty, unknown function, e.g.
+  ftr::GetSeatPermission); left as they are.
+- Open: ScStageMiniGame0/1 factories (store order around the vptr), AcSimpleTalk<T>::GetActorIndex (extra push),
+  BsSvMgr save steps (GetTalk addressing), StageOpusShopBase::Setup (s_TownState through s_ClockState - 20).

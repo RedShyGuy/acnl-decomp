@@ -12,4 +12,6 @@ public:
     virtual oml::framework::Result Initialize(); // ModuleMusFish.cro +0x016960 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleMusFish.cro +0x016D1C slot 0x18
     virtual oml::framework::Result Calc(); // ModuleMusFish.cro +0x016CE8 slot 0x24
+    u8 m_Unknown14[0x118]; // 0x14 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsSealifeMuseumMgr, 0x12C);

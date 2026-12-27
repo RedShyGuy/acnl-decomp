@@ -14,4 +14,6 @@ public:
     virtual oml::framework::Result Calc(); // ModuleMusIns.cro +0x00FF04 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleMusIns.cro +0x00FC28 slot 0x30
     u32 GetTypeMask(); // ModuleMusIns.cro +0x011F20 slot 0x3C
+    u8 m_Unknown14[0x174]; // 0x14 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsInsectMuseumMgr, 0x188);

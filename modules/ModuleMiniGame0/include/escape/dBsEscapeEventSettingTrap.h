@@ -8,7 +8,6 @@ namespace escape {
 class BsEscapeEventSettingTrap : public ::escape::BsEscapeEventBase
 {
 public:
-    BsEscapeEventSettingTrap(); // ctor address unknown
     virtual ~BsEscapeEventSettingTrap(); // ModuleMiniGame0.cro +0x09727C slot 0x00
 };
 } // namespace escape

@@ -13,4 +13,6 @@ public:
     virtual oml::framework::Result Initialize(); // ModuleReMoCnt.cro +0x005A3C slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleReMoCnt.cro +0x005AD8 slot 0x18
     u32 GetTypeMask(); // ModuleReMoCnt.cro +0x005624 slot 0x3C
+    u8 m_Unknown1DD4[0x750]; // 0x1DD4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcSpRacketsanIn, 0x2524);

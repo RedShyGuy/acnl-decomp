@@ -1,11 +1,6 @@
 #include "Bs/dBsLightHemiSphereIn.h"
 #include "Bs/dBsLightHemiSphereDarkroom.h"
 
-// ctor address unknown
-BsLightHemiSphereDarkroom::BsLightHemiSphereDarkroom()
-{
-}
-
 // ModuleIndoor.cro +0x0412AC slot 0x00
 BsLightHemiSphereDarkroom::~BsLightHemiSphereDarkroom()
 {

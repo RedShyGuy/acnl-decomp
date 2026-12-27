@@ -47,7 +47,7 @@ public:
     void vf_0x50(u8 message, netgame::PlayerNo player); // 0x002C4DE8 slot 0x50
 
     // the argument of a plate (only called by the museum modules ModuleMusIns / ModuleMusFish)
-    static u32 MakeArg(bool isInsect, u32 part, u32 room); // 0x002C4A8C
+    static u32 MakeArg(u32 isInsect, u32 part, u32 room); // 0x002C4A8C
     // the number of the creatures in the room of the current plate (-1: no plate is talked to)
     static s32 GetItemNum(); // 0x002C4AA4
     // the item of a creature in the room of the current plate (empty: not donated or no plate)

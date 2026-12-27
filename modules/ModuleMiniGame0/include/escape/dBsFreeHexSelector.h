@@ -19,5 +19,7 @@ public:
     virtual bool StartFinalize(); // ModuleMiniGame0.cro +0x04589C slot 0x4C
     virtual oml::framework::Result UpdateFinalize(); // ModuleMiniGame0.cro +0x045894 slot 0x50
     virtual bool EndFinalize(); // ModuleMiniGame0.cro +0x04588C slot 0x54
+    u8 m_Unknown14[0x44]; // 0x14 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsFreeHexSelector, 0x58);
 } // namespace escape

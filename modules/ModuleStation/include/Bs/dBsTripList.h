@@ -25,4 +25,6 @@ public:
     virtual void FUN_006ab3fc(bool value); // ModuleStation.cro +0x009570 slot 0x58
     virtual bool FUN_006ab3ec(); // ModuleStation.cro +0x009560 slot 0x5C
     virtual bool FUN_00767b30(); // ModuleStation.cro +0x00A4EC slot 0x60
+    u8 m_Unknown4C[0x7734]; // 0x4C the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsTripList, 0x7780);

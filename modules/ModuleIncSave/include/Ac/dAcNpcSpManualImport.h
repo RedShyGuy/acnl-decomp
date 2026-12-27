@@ -14,4 +14,6 @@ public:
     virtual oml::framework::Result Finalize(); // ModuleIncSave.cro +0x018E48 slot 0x18
     virtual oml::framework::Result Calc(); // ModuleIncSave.cro +0x0074BC slot 0x24
     u32 GetTypeMask(); // ModuleIncSave.cro +0x017D10 slot 0x3C
+    u8 m_Unknown1DD4[0x7D4]; // 0x1DD4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcSpManualImport, 0x25A8);

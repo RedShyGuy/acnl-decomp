@@ -3,11 +3,6 @@
 #include "escape/dBsEscapeEventBase.h"
 
 namespace escape {
-// ctor address unknown
-escape::BsEscapeEventBase::BsEscapeEventBase()
-{
-}
-
 // ModuleMiniGame0.cro +0x0431CC slot 0x00
 escape::BsEscapeEventBase::~BsEscapeEventBase()
 {

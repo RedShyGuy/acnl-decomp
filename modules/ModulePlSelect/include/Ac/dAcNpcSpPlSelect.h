@@ -14,4 +14,6 @@ public:
     virtual oml::framework::Result Finalize(); // ModulePlSelect.cro +0x005044 slot 0x18
     virtual oml::framework::Result Calc(); // ModulePlSelect.cro +0x0039A0 slot 0x24
     u32 GetTypeMask(); // ModulePlSelect.cro +0x0049E8 slot 0x3C
+    u8 m_Unknown1DD4[0xAB4]; // 0x1DD4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcSpPlSelect, 0x2888);

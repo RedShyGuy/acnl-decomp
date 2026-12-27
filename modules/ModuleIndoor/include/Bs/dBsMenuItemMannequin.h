@@ -18,4 +18,6 @@ public:
     virtual oml::framework::Result Calc(); // ModuleIndoor.cro +0x039C7C slot 0x24
     virtual oml::framework::Result Draw(); // ModuleIndoor.cro +0x0399A8 slot 0x30
     virtual void OnClose(); // ModuleIndoor.cro +0x039220 slot 0x44
+    u8 m_UnknownC8[0xA1A0]; // 0xC8 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsMenuItemMannequin, 0xA268);

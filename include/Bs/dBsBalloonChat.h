@@ -289,6 +289,7 @@ public:
     u32 m_OffSignNum;                              // 0x2084
     OffSign* m_pOffSigns;                          // 0x2088 (netgame::TYPE_RANDOM_MATCH)
     ssys::ma::lyt::ArcResAccReader m_Reader2;      // 0x208C (not used)
+    u8 m_Unknown22D4[0x3C]; // 0x22D4 the members of the module class (not decompiled yet)
 };
 ASSERT_OFFSET(BsBalloonChat::Balloon, m_Layout, 0x2C);
 ASSERT_OFFSET(BsBalloonChat::Balloon, m_NameWidth, 0x388);
@@ -302,4 +303,4 @@ ASSERT_OFFSET(BsBalloonChat::StoredChatState, text, 0xE);
 ASSERT_OFFSET(BsBalloonChat, m_Balloons, 0x464);
 ASSERT_OFFSET(BsBalloonChat, m_ItemLayout, 0x1E5C);
 ASSERT_OFFSET(BsBalloonChat, m_OffSignNum, 0x2084);
-ASSERT_SIZE(BsBalloonChat, 0x22D4);
+ASSERT_SIZE(BsBalloonChat, 0x2310);

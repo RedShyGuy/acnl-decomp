@@ -69,13 +69,11 @@ bool AcInsectFieldFly::IsUnitFree(s32 x, s32 z, f32 height) const
 // 0x002A85C0 (name is ours)
 bool AcInsectFieldFly::SetEscapeTarget()
 {
-    math::Angle16 angle;
-    angle.value = GetEscapeAngle(true);
-    return SetTargetNeighbor(angle);
+    return SetTargetNeighbor(GetEscapeAngle(true));
 }
 
 // 0x002A85E0 (name is ours)
-bool AcInsectFieldFly::SetTargetNeighbor(math::Angle16 angle)
+bool AcInsectFieldFly::SetTargetNeighbor(s16 angle)
 {
     u8 freeMask = 0;
     Field* field = FdInfo::GetCurrentField();
@@ -91,7 +89,7 @@ bool AcInsectFieldFly::SetTargetNeighbor(math::Angle16 angle)
     if (freeMask == 0) {
         return false;
     }
-    u32 direction = ((angle.value + 0x1000) & 0xE000) >> 13;
+    u32 direction = ((angle + 0x1000) & 0xE000) >> 13;
     u32 target = static_cast<u32>(-1);
     m_IsDirectionBlocked = (freeMask & (1 << direction)) == 0;
     if (m_IsDirectionBlocked) {

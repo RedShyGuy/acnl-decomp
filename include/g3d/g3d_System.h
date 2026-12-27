@@ -117,7 +117,7 @@ bool LoadSystemResources(); // 0x004EFBD0
 // the frame begins / ends for the renderer (meanwhile BsCamera uses its second camera, CameraCatalog)
 void BeginRender(); // 0x004F0998
 void EndRender(); // 0x004F0638
-bool IsRendering(); // 0x004EEBAC
+u8 IsRendering();   // 0x004EEBAC
 // the scene of the screen (drawMode as ssys::ma::lyt::Layout) when rendering
 void Draw(u32 drawMode); // 0x004EB3D8
 // the first scene (while the engine renders: graphic::ClearShadowLists instead)

@@ -1,11 +1,6 @@
 #include "Bs/dBsLightDiffuseBase.h"
 #include "Bs/dBsLightDiffuseInBg.h"
 
-// ctor address unknown
-BsLightDiffuseInBg::BsLightDiffuseInBg()
-{
-}
-
 // ModuleIndoor.cro +0x038AD0 slot 0x00
 BsLightDiffuseInBg::~BsLightDiffuseInBg()
 {

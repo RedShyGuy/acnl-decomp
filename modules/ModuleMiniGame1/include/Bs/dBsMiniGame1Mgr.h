@@ -21,4 +21,6 @@ public:
     virtual bool StartFinalize(); // ModuleMiniGame1.cro +0x0107FC slot 0x4C
     virtual oml::framework::Result UpdateFinalize(); // ModuleMiniGame1.cro +0x0107F4 slot 0x50
     virtual bool EndFinalize(); // ModuleMiniGame1.cro +0x0106EC slot 0x54
+    u8 m_Unknown14[0xC14C]; // 0x14 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsMiniGame1Mgr, 0xC160);

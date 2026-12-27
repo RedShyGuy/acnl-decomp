@@ -75,23 +75,12 @@ CoinStone s_CoinStone;
 PlaceRequest s_PlaceRequests[PLACE_REQUEST_NUM];
 // 0x009B51C4
 UnitLock s_UnitLocks[UNIT_LOCK_NUM];
-// (names are ours)
-// 0x009536F0
-ssys::ma::FileData* s_pFgParam;
-// 0x009536F4
-g3d::ResourceLoader* s_pFgLut;
 // (name after libgarden)
 // 0x009B5264
 PlaceAction s_PlaceActions[PLACE_ACTION_NUM];
 // (name is ours)
 // 0x009B5524
 u32 s_TreeCutCounters[320];
-
-// 0x00595874 | libgarden [tier A]
-g3d::ResourceLoader* GetFgLut()
-{
-    return s_pFgLut;
-}
 
 // 0x0059A950 (name is ours)
 bool IsGrownTreeOfSize2(const SvFgName* item)

@@ -18,4 +18,6 @@ public:
     virtual bool StartFinalize(); // ModuleClub.cro +0x004E30 slot 0x50
     virtual oml::framework::Result UpdateFinalize(); // ModuleClub.cro +0x004E28 slot 0x54
     virtual bool EndFinalize(); // ModuleClub.cro +0x004D50 slot 0x58
+    u8 m_Unknown48[0x2F4]; // 0x48 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcRobjSpeaker, 0x33C);

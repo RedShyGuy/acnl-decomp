@@ -16,4 +16,6 @@ public:
     virtual oml::framework::Result Finalize(); // ModuleTrain.cro +0x00D208 slot 0x18
     virtual oml::framework::Result Calc(); // ModuleTrain.cro +0x00A7D8 slot 0x24
     u32 GetTypeMask(); // ModuleTrain.cro +0x00C074 slot 0x3C
+    u8 m_Unknown1DD8[0x7A8]; // 0x1DD8 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcSpExchangeMaster, 0x2580);

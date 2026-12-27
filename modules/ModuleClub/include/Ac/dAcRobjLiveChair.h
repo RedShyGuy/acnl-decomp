@@ -20,4 +20,6 @@ public:
     virtual bool StartFinalize(); // ModuleClub.cro +0x008784 slot 0x50
     virtual oml::framework::Result UpdateFinalize(); // ModuleClub.cro +0x00877C slot 0x54
     virtual bool EndFinalize(); // ModuleClub.cro +0x0086AC slot 0x58
+    u8 m_Unknown48[0x288]; // 0x48 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcRobjLiveChair, 0x2D0);

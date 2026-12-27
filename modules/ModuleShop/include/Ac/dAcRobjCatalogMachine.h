@@ -21,4 +21,6 @@ public:
     virtual bool StartFinalize(); // ModuleShop.cro +0x021ED0 slot 0x84
     virtual oml::framework::Result UpdateFinalize(); // ModuleShop.cro +0x021EC8 slot 0x88
     virtual bool EndFinalize(); // ModuleShop.cro +0x021EA4 slot 0x8C
+    u8 m_Unknown16C[0x50]; // 0x16C the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcRobjCatalogMachine, 0x1BC);

@@ -25,4 +25,6 @@ public:
     virtual void FUN_006ab3fc(bool value); // ModuleDream.cro +0x00A078 slot 0x58
     virtual bool FUN_006ab3ec(); // ModuleDream.cro +0x00A068 slot 0x5C
     virtual bool FUN_00767b30(); // ModuleDream.cro +0x00A244 slot 0x60
+    u8 m_Unknown4C[0xA7B4]; // 0x4C the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsMenuAreaResult, 0xA800);

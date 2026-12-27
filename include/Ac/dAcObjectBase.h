@@ -110,7 +110,7 @@ public:
     static bool IsInViewArea(const nn::math::VEC3_* position, const nn::math::VEC3* curved,
                              nw::math::SPHERE* sphere, f32 radius); // 0x001F42B0
     // the argument of the process of a fish or insect
-    static u32 MakeCreateArg(u8 id, u8 serial, u8 index, s32 value3, s32 value4); // 0x001F491C
+    static u32 MakeCreateArg(u32 id, u8 serial, u8 index, s32 value3, s32 value4); // 0x001F491C
     // the argument of the process of an insect or fish in the museum: the id (ModuleMusIns and ModuleMusFish import it)
     static u32 MakeMuseumCreateArg(u32 id); // 0x001F3E8C
     // a unit for a new fish of the field that isUnit accepts (out: unit x and z), tried tries times on random blocks

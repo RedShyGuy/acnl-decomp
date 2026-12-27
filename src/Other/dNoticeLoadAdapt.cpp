@@ -61,7 +61,7 @@ void NoticeLoadAdapt::Load(SvBulletinBoardMessage* message, const char* file, s3
 // 0x003028D0 (name is ours)
 void NoticeLoadAdapt::End()
 {
-    script::MailMgr::s_pInstance->End();
+    script::MailMgr::s_pInstance->End(this);
 }
 
 // 0x003028E8 slot 0x00

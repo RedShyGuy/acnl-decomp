@@ -130,7 +130,7 @@ struct SvExhibition
     bool IsAnyOwnPlayerBit3Set() const; // 0x0071E39C
     bool IsAnyOwnPlayerBit2Set() const; // 0x0071E404
     // the section (the first one for section >= 3)
-    const SvExhibitionSection* GetSection(u32 section) const; // 0x0071E484
+    const SvExhibitionSection* GetSection(u8 section) const; // 0x0071E484
 
     u32 checksum;                              // 0x000000
     u8 unk_0x4[0x2584];                        // 0x000004

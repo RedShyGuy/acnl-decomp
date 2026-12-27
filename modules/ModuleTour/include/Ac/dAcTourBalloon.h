@@ -20,4 +20,6 @@ public:
     virtual bool StartFinalize(); // ModuleTour.cro +0x002DC4 slot 0x50
     virtual oml::framework::Result UpdateFinalize(); // ModuleTour.cro +0x002DBC slot 0x54
     virtual bool EndFinalize(); // ModuleTour.cro +0x002D94 slot 0x58
+    u8 m_Unknown48[0x170]; // 0x48 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcTourBalloon, 0x1B8);

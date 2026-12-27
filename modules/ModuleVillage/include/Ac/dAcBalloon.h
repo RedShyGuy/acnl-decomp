@@ -21,4 +21,6 @@ public:
     virtual bool StartFinalize(); // ModuleVillage.cro +0x01A03C slot 0x50
     virtual oml::framework::Result UpdateFinalize(); // ModuleVillage.cro +0x01A034 slot 0x54
     virtual bool EndFinalize(); // ModuleVillage.cro +0x019FF0 slot 0x58
+    u8 m_Unknown48[0x334]; // 0x48 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcBalloon, 0x37C);

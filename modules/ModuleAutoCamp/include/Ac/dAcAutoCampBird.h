@@ -21,4 +21,6 @@ public:
     virtual bool StartFinalize(); // ModuleAutoCamp.cro +0x001A98 slot 0x50
     virtual oml::framework::Result UpdateFinalize(); // ModuleAutoCamp.cro +0x001A90 slot 0x54
     virtual bool EndFinalize(); // ModuleAutoCamp.cro +0x00196C slot 0x58
+    u8 m_Unknown48[0x1DC]; // 0x48 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcAutoCampBird, 0x224);

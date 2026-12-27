@@ -7,7 +7,6 @@
 class BsLightDiffuseInBg : public ::BsLightDiffuseBase
 {
 public:
-    BsLightDiffuseInBg(); // ctor address unknown
     virtual ~BsLightDiffuseInBg(); // ModuleIndoor.cro +0x038AD0 slot 0x00
     virtual oml::framework::Result Initialize(); // ModuleIndoor.cro +0x03890C slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleIndoor.cro +0x038A8C slot 0x18

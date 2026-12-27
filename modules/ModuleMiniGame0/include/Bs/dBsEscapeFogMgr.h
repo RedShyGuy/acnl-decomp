@@ -14,4 +14,6 @@ public:
     virtual oml::framework::Result Calc(); // ModuleMiniGame0.cro +0x001700 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleMiniGame0.cro +0x0016A8 slot 0x30
     u32 GetTypeMask(); // ModuleMiniGame0.cro +0x0B6974 slot 0x3C
+    u8 m_Unknown14[0x38]; // 0x14 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsEscapeFogMgr, 0x4C);

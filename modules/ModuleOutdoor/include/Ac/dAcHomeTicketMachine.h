@@ -24,4 +24,6 @@ public:
     virtual bool StartFinalize(); // ModuleOutdoor.cro +0x05C1C0 slot 0x84
     virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x05C1B8 slot 0x88
     virtual bool EndFinalize(); // ModuleOutdoor.cro +0x05BFA8 slot 0x8C
+    u8 m_Unknown16C[0x1BC]; // 0x16C the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcHomeTicketMachine, 0x328);

@@ -100,9 +100,10 @@ public:
     u32 m_Unknown14;                       // 0x014 (unused)
     ssys::ma::HeapAllocator m_Allocator;   // 0x018 "BsSnowBallMgr"
     g3d::ResourceLoader m_Loader;          // 0x020 Other/snowball.bcres
+    u8 m_Unknown128[0x8]; // 0x128 the members of the module class (not decompiled yet)
 };
 ASSERT_OFFSET(BsSnowBallMgr, m_Allocator, 0x18);
-ASSERT_SIZE(BsSnowBallMgr, 0x128);
+ASSERT_SIZE(BsSnowBallMgr, 0x130);
 
 // the snowball and snowman actors (AcSnowBall of ModuleWinter; BsSnowBallMgr::Index; they enter themselves)
 extern Actor* g_SnowBalls[BsSnowBallMgr::INDEX_NUM];

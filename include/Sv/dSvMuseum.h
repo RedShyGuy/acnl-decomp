@@ -56,9 +56,9 @@ struct SvMuseum {
     // (names are ours) the donations and the exhibition rooms are cleared (also when the town data is cleared)
     void Init(); // 0x006BD128
     // the exhibition room (the first one for an index of 4 or more)
-    SvMuseumExhibit* GetExhibit(u32 index); // 0x006BCED8 (name is ours)
+    SvMuseumExhibit* GetExhibit(u8 index); // 0x006BCED8 (name is ours)
     // (a copy of it in the shared code, used on the constant museum)
-    const SvMuseumExhibit* GetExhibit(u32 index) const; // 0x0076DE58
+    const SvMuseumExhibit* GetExhibit(u8 index) const; // 0x0076DE58
     // a player of a save number is removed: the donations of the player get the donor DONOR_FORMER, the exhibition
     // rooms of the player are cleared (SvGardenData::RemovePlayer)
     void RemovePlayer(u32 saveNo); // 0x006BCCBC

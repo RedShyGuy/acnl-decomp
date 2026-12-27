@@ -148,7 +148,7 @@ private:
     void Tag20_2(const Tag* tag); // 0x005E6C44
     void Tag20_3(const Tag* tag); // 0x005E6CD4
     void OnTagGroup20(const Tag* tag); // 0x005E634C
-    void SearchWord2AC(u32 kind, u32 index); // 0x005E59E0
+    void SearchWord2AC(u8 kind, u32 index); // 0x005E59E0
     // the word of tag 5, group 32 (name is ours)
     void SearchTag5_32(u32 index);
     static const TagFunc s_Group4Funcs[21];

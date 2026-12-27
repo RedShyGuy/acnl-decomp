@@ -14,4 +14,6 @@ public:
     virtual oml::framework::Result Calc(); // ModuleAutoCamp.cro +0x009B20 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleAutoCamp.cro +0x009980 slot 0x30
     u32 GetTypeMask(); // ModuleAutoCamp.cro +0x00B590 slot 0x3C
+    u8 m_Unknown14[0xC0]; // 0x14 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsAutoCampBirdMgr, 0xD4);

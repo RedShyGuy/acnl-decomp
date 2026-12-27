@@ -63,7 +63,7 @@ struct CFLiRandom
 };
 
 // globals (names are ours)
-extern bool s_HDMode;
+extern u8 s_HDMode;
 extern s32 s_AsyncStatus;
 extern s32 s_LastReason;
 extern u32 s_Flags;
@@ -105,7 +105,7 @@ void CFLi_SetWorking(bool working);
 void CFLi_EndWorkingReason(s32 status, s32 reason);
 void CFLi_SetIconDrawDoneCallback(CFLiDrawDoneCallback callback);
 void CFLi_SetModelDrawDoneCallback(CFLiDrawDoneCallback callback);
-bool CFLi_IsHDModeEnabled();
+u8 CFLi_IsHDModeEnabled();
 
 // Mii data
 bool CFLi_IsHomeAuthorID(const CFLiAuthorID* id);

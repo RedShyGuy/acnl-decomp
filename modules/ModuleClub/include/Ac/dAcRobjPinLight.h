@@ -18,4 +18,6 @@ public:
     virtual bool StartFinalize(); // ModuleClub.cro +0x005444 slot 0x50
     virtual oml::framework::Result UpdateFinalize(); // ModuleClub.cro +0x00543C slot 0x54
     virtual bool EndFinalize(); // ModuleClub.cro +0x005428 slot 0x58
+    u8 m_Unknown48[0x64]; // 0x48 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcRobjPinLight, 0xAC);

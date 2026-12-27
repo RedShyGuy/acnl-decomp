@@ -229,7 +229,7 @@ s32 KoreanLoad(u8, const File* file, KoreanTables* tables); // 0x0015A500
 s32 ChineseLoad(u8, const File* file, ChineseTables* tables); // 0x0015A678
 
 s32 RuleConvert(RuleSet* rules, const u16* text, s32 beam, s32 threshold, u16* out, s32* scores, s32* num, u32* size); // 0x00163F44
-s32 WesternConvertWide(WesternTables* tables, const u16* text, s32 variants, u16* out, s32* num, s32* size); // 0x0015A724
+s8 WesternConvertWide(WesternTables* tables, const u16* text, s32 variants, u16* out, s32* num, s32* size); // 0x0015A724
 
 // Western languages
 const u8* LanguageWesternGetPhoneMap(void* tables); // 0x001592E0

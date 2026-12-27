@@ -10,4 +10,6 @@ public:
     class TalkRecept;
     AcNpcSpFuta(); // ModuleIndoor.cro +0x009254 (import thunk 0x00150558)
     virtual ~AcNpcSpFuta(); // ModuleIndoor.cro +0x00944C slot 0x00
+    u8 m_Unknown1DD4[0x794]; // 0x1DD4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcSpFuta, 0x2568);

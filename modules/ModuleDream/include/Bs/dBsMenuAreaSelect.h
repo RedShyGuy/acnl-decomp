@@ -15,4 +15,6 @@ public:
     virtual oml::framework::Result Finalize(); // ModuleDream.cro +0x008710 slot 0x18
     virtual oml::framework::Result Calc(); // ModuleDream.cro +0x0085B8 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleDream.cro +0x008270 slot 0x30
+    u8 m_Unknown4C[0xA300]; // 0x4C the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsMenuAreaSelect, 0xA34C);

@@ -131,7 +131,7 @@ struct SvAcreGrass {
     // (name is ours) the counter of a slot (x, z 0..15)
     u8 GetSlot(u32 x, u32 z) const; // 0x007101C8
 
-    /* 0x0000 */ u8 slots[0x100];
+    /* 0x0000 */ u8 slots[16][16]; // [z][x]
 };
 ASSERT_SIZE(SvAcreGrass, 0x100);
 
@@ -148,7 +148,7 @@ struct SvTownMap {
     /* 0x0003 */ u8 pad_0x3;
     /* 0x0004 */ SvBgName townAcres[0x2A]; // 42 acres in total; 7 columns, 6 rows. Game reads Acre IDs as u16; ctor sets each to 265 (0x109)
     /* 0x0058 */ SvFgBlock townItems[20]; // Items only cover map acres (5*4)
-    /* 0x5058 */ SvAcreGrass mapGrassToday[20]; // Grass deterioration only affects map acres
+    /* 0x5058 */ SvAcreGrass mapGrassToday[4][5]; // [z][x]; Grass deterioration only affects map acres
     /* 0x6458 */ u8 unk_0x6458[0x28]; // Town data ctor never initializes this, so likely not used.
     /* 0x6480 */ u8 mapGrass[0x3000];
     /* 0x9480 */ u8 unk_0x9480[0x1000]; // Town data actually includes it with MapGrass (0x8000 in total)

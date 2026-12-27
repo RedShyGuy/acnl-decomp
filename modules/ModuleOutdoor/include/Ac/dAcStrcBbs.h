@@ -20,4 +20,6 @@ public:
     virtual bool StartFinalize(); // ModuleOutdoor.cro +0x07B6AC slot 0xE4
     virtual oml::framework::Result UpdateFinalize(); // ModuleOutdoor.cro +0x07B5D0 slot 0xE8
     virtual bool EndFinalize(); // ModuleOutdoor.cro +0x07B5C8 slot 0xEC
+    u8 m_Unknown8C[0x2D8]; // 0x8C the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcStrcBbs, 0x364);

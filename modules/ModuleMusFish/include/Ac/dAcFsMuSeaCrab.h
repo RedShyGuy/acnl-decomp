@@ -18,4 +18,6 @@ public:
     virtual bool CanCalc() const; // ModuleMusFish.cro +0x0068DC slot 0x20
     virtual const char* vf_0x48(); // ModuleMusFish.cro +0x01A4E8 slot 0x48
     virtual void SetupModel(); // ModuleMusFish.cro +0x006E9C slot 0x70
+    u8 m_Unknown228[0xC0]; // 0x228 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcFsMuSeaCrab, 0x2E8);

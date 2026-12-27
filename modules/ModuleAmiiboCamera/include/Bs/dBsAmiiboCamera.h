@@ -16,4 +16,6 @@ public:
     virtual oml::framework::Result Calc(); // ModuleAmiiboCamera.cro +0x002508 slot 0x24
     virtual oml::framework::Result Draw(); // ModuleAmiiboCamera.cro +0x00205C slot 0x30
     u32 GetTypeMask(); // ModuleAmiiboCamera.cro +0x0125BC slot 0x3C
+    u8 m_Unknown18[0xA4]; // 0x18 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(BsAmiiboCamera, 0xBC);

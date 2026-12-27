@@ -120,9 +120,8 @@ SvSharedDataUnk0::SvSharedDataUnk0()
 // 0x001E0910 (name is ours)
 void SvAcreGrass::IncrementSlot(s32 x, s32 z)
 {
-    u8* slot = &slots[z * 16 + x];
-    if (*slot < 255) {
-        (*slot)++;
+    if (slots[z][x] < 255) {
+        slots[z][x]++;
     }
 }
 

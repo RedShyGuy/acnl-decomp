@@ -13,4 +13,6 @@ public:
     virtual oml::framework::Result Initialize(); // ModuleCeremony.cro +0x003EA0 slot 0x0C
     virtual oml::framework::Result Finalize(); // ModuleCeremony.cro +0x003F3C slot 0x18
     u32 GetTypeMask(); // ModuleCeremony.cro +0x003BBC slot 0x3C
+    u8 m_Unknown1DD4[0x768]; // 0x1DD4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcSpSecretaryAnniversary, 0x253C);

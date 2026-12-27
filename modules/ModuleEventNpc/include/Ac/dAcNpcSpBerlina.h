@@ -14,4 +14,6 @@ public:
     virtual oml::framework::Result Finalize(); // ModuleEventNpc.cro +0x00215C slot 0x18
     virtual oml::framework::Result Calc(); // ModuleEventNpc.cro +0x001A30 slot 0x24
     u32 GetTypeMask(); // ModuleEventNpc.cro +0x001F5C slot 0x3C
+    u8 m_Unknown1DD4[0x788]; // 0x1DD4 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcNpcSpBerlina, 0x255C);

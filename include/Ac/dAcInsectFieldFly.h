@@ -29,7 +29,7 @@ public:
     bool SetEscapeTarget(); // 0x002A85C0
     // flies to one of the eight neighbours of its unit whose next two units are free, near the direction of angle
     // (false: none is free)
-    bool SetTargetNeighbor(math::Angle16 angle); // 0x002A85E0
+    bool SetTargetNeighbor(s16 angle);           // 0x002A85E0
 
     // the neighbours of SetTargetNeighbor and the units behind them, turning from +z over +x
     static const s8 s_NeighborX[8];

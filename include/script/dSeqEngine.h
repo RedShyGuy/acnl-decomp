@@ -96,7 +96,7 @@ public:
     void InsertWord280(Phrase* phrase, const Tag* tag, u32 isColor); // 0x005F31CC
     void InsertWord2DC(Phrase* phrase, const Tag* tag, u32 isColor); // 0x005F3238
     void InsertWord2D8(Phrase* phrase, const Tag* tag, u32 isColor); // 0x005F3950
-    void InsertWord2AC(Phrase* phrase, const Tag* tag, u32 kind, u32 color); // 0x005F352C
+    void InsertWord2AC(Phrase* phrase, const Tag* tag, u8 kind, u32 color); // 0x005F352C
     // a word of the Insert by the region of the game (0, Japan: the second one)
     void InsertTag5_24OrWord278(Phrase* phrase, const Tag* tag); // 0x005F2AC4
     void InsertTag5_22OrTag5_23(Phrase* phrase, const Tag* tag); // 0x005F34CC

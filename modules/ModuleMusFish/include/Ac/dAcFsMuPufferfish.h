@@ -17,4 +17,6 @@ public:
     static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleMusFish +0x013A78, the table gets it from the import table of static.crs)
     virtual const char* vf_0x48(); // ModuleMusFish.cro +0x01A9B8 slot 0x48
     virtual void SetupModel(); // ModuleMusFish.cro +0x013BE0 slot 0x70
+    u8 m_Unknown228[0x120]; // 0x228 the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcFsMuPufferfish, 0x348);

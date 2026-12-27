@@ -21,4 +21,6 @@ public:
     virtual bool StartFinalize(); // ModuleIndoor.cro +0x01AD30 slot 0x84
     virtual oml::framework::Result UpdateFinalize(); // ModuleIndoor.cro +0x01AD28 slot 0x88
     virtual bool EndFinalize(); // ModuleIndoor.cro +0x01AC24 slot 0x8C
+    u8 m_Unknown16C[0x358]; // 0x16C the members of the module class (not decompiled yet)
 };
+ASSERT_SIZE(AcRobjCoolerBox, 0x4C4);
