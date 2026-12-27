@@ -49,12 +49,6 @@ struct BorrowingItemsSetter
 } // namespace
 
 namespace ishutfact2 {
-// 0x001BAABC slot 0x00
-// 0x001BAAAC (deleting dtor)
-ishutfact2::BorrowingBuilder::~BorrowingBuilder()
-{
-    // empty (in the original too)
-}
 
 // 0x001BA62C slot 0x1C (name is ours)
 void ishutfact2::BorrowingBuilder::Setup1C()

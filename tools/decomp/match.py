@@ -556,7 +556,12 @@ class Matcher:
             if target is None:
                 return None, name
             # (the original may call another copy of the same function, "// 0x... (copy)")
-            return target in (actual, addresses.veneer_target(self.mem, actual), addresses.COPY_OF.get(actual)), name
+            # (or a nop in front of it: the original's callee begins with a call that armlink removed, e.g. the
+            # entry 0x0012624C of FileData::Load)
+            entry = actual
+            while entry < target and self.mem.in_text(entry) and self.mem.u32(entry) in NOPS:
+                entry += 4
+            return target in (actual, entry, addresses.veneer_target(self.mem, actual), addresses.COPY_OF.get(actual)), name
         if rtype == R_THM_CALL:
             target = self.symbol_address(obj, symbol)
             hi, lo = struct.unpack_from('<HH', self.mem.mem, place - self.mem.base)
@@ -630,6 +635,11 @@ class Matcher:
                 if symbol.type == elf32.STT_FUNC or self.mem.in_text(target):
                     actual &= ~1                # (bit 0: Thumb code)
                     addend &= ~1
+                    # (the original may take the address of another copy of the function, "// 0x... (copy)",
+                    # or of ARMCC's helper "b f", e.g. the element destructor of __aeabi_vec_dtor)
+                    if not addend and target in (addresses.COPY_OF.get(actual),
+                                                 addresses.veneer_target(self.mem, actual, True)):
+                        return True, name
                 return (target + addend) & 0xFFFFFFFF == actual, name
             if 0 < symbol.shndx < len(obj.elf.sections):
                 # constants without a name: strings, tables
@@ -681,12 +691,17 @@ class Matcher:
         ours, theirs = self.masked(function, address, size // 4)
         for o in self.linked_calls(function, address):
             theirs[o // 4] = ours[o // 4]
+        if size % 4:
+            # (the last halfword of Thumb code)
+            ours.append(bytes(function.data[size & ~3:size]))
+            theirs.append(self.original(address + (size & ~3), size % 4))
         if size >= original or ours != theirs:
             end = original // 4
             whole = [self.mem.u32(address + 4 * i) for i in range(end)]
             whole[:min(end, len(theirs))] = theirs[:end]
         if ours == theirs:
-            if size < original:
+            # (armlink fills the gap to the next aligned section with 0xFF: not part of the function)
+            if size < original and not (original - size < 8 and set(self.original(address + size, original - size)) == {0xFF}):
                 return 'prefix', size / original, []
             bad, open_ = [], []
             for o, t, x in function.relocs:

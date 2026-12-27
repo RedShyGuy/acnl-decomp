@@ -38,7 +38,7 @@ public:
     };
 
     SelectWindow(); // 0x0020A254
-    virtual ~SelectWindow(); // 0x0020A454 slot 0x00
+    virtual ~SelectWindow() {} // 0x0020A454 slot 0x00
     // 0x0020A3A8 slot 0x04 (deleting dtor)
     virtual const char* GetName(Func func) const; // 0x0082AD88 slot 0x08
 

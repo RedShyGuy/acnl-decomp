@@ -10,13 +10,6 @@ void g3d::ResourceSet::SetHeaps(ssys::ma::VramHeap* heap0, ssys::ma::VramHeap* h
     m_pHeaps[2] = heap2;
 }
 
-// 0x004EB764 slot 0x00
-// 0x004EB6F4 (deleting dtor)
-g3d::ResourceSet::~ResourceSet()
-{
-    Cleanup();
-}
-
 // 0x004EB4FC (name is ours)
 u32 g3d::ResourceSet::GetMaxSkeletalAnimMemberCount() const
 {

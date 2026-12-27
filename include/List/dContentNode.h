@@ -18,7 +18,7 @@ class ContentNode : public ::ssys::st::ListNode
 {
 public:
     ContentNode(); // 0x001C8764
-    virtual ~ContentNode(); // 0x001C8788 slot 0x00
+    virtual ~ContentNode() {} // 0x001C8788 slot 0x00
     // 0x001C8784 slot 0x04 (deleting dtor)
 
     nw::lyt::Pane* m_pPane;          // 0x0C

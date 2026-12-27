@@ -450,13 +450,6 @@ void AtmWindow::StartOut()
     }
 }
 
-// 0x006CEF18 slot 0x00
-// 0x006CEE90 (deleting dtor)
-AtmWindow::~AtmWindow()
-{
-    // (only the members are destroyed)
-}
-
 // 0x0077004C
 bool AtmWindow::IsBusy() const
 {

@@ -30,12 +30,3 @@ void Control1Button::SetPane(nw::lyt::Pane* value)
 {
     m_pButtons->SetPane(value);
 }
-
-// 0x00268CE4 slot 0x00
-// 0x00775F48 (thunk)
-// 0x00775F04 (deleting thunk)
-// 0x00268C9C (deleting dtor)
-Control1Button::~Control1Button()
-{
-    // (only the members are destroyed)
-}

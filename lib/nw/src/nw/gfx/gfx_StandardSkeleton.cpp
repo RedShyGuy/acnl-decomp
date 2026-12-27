@@ -67,13 +67,6 @@ nw::gfx::StandardSkeleton* nw::gfx::StandardSkeleton::Create(res::ResSkeleton re
                                           worldMatrices, skinningMatrices);
 }
 
-// 0x0049CCA0 slot 0x00 (name is ours)
-// 0x0049CBA4 (deleting dtor)
-nw::gfx::StandardSkeleton::~StandardSkeleton()
-{
-    // empty (in the original too: only the arrays)
-}
-
 } // namespace gfx
 
 namespace ut {

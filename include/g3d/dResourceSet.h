@@ -25,7 +25,11 @@ public:
         m_pHeaps[2] = NULL;
     }
     // cleans the file up
-    virtual ~ResourceSet(); // 0x004EB764 slot 0x00
+    // 0x004EB6F4 (deleting dtor)
+    virtual ~ResourceSet() // 0x004EB764 slot 0x00
+    {
+        Cleanup();
+    }
     // 0x004EB6F4 (deleting dtor)
 
     // the heaps of the MemoryMgr while the file is set up or cleaned up (NULL: the current one)

@@ -11,6 +11,6 @@ class SoundObjFall : public ::SoundObjHold
 public:
     // 0x0020B610
     // 0x0020B5BC (deleting dtor)
-    virtual ~SoundObjFall();
+    virtual ~SoundObjFall() {} // 0x0020B610
     virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x0020B574 slot 0x08
 };

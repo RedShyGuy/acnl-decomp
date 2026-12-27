@@ -18,7 +18,8 @@ public:
     static const u8 BIQUAD_FILTER_TYPE_NONE = 255; // (name is ours)
 
     BasicSoundPlayer(); // 0x004CE550 | fefates:bytes [tier B]
-    virtual ~BasicSoundPlayer(); // 0x004CE5FC slot 0x00
+    // 0x004CE5EC (deleting dtor)
+    virtual ~BasicSoundPlayer() {} // 0x004CE5FC slot 0x00
 
     virtual void Initialize(); // 0x004CE4C8 slot 0x08 | fefates:bytes
     virtual void Finalize(); // 0x004CE53C slot 0x0C | fefates:callgraph

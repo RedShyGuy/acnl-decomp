@@ -37,7 +37,11 @@ public:
     {
         new (mDelegateHolder) Delegate<MethodTreeNode>();
     }
-    virtual ~MethodTreeNode(); // 0x00545410 slot 0x00 | slot vf_0x00 of sead::IDisposer
+    // 0x005453E4 (deleting dtor)
+    virtual ~MethodTreeNode() // 0x00545410 slot 0x00 | slot vf_0x00 of sead::IDisposer
+    {
+        detachAll();
+    }
     // 0x005453E4 slot 0x04 | slot vf_0x04 of sead::IDisposer (deleting dtor)
     // whether the class is the one of typeInfo or derives from it
     virtual bool isKindOf(const RuntimeTypeInfo::Interface* typeInfo) const // 0x0074C368 (name is ours)

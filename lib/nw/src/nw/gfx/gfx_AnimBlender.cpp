@@ -43,12 +43,5 @@ u32 nw::gfx::AnimBlender::TryBind(AnimGroup* pAnimGroup)
     return RESULT_SUCCESS;
 }
 
-// 0x0048C59C slot 0x00 | nintendogs:bytes
-// 0x0048C560 (deleting dtor)
-nw::gfx::AnimBlender::~AnimBlender()
-{
-    // empty (in the original too: only the array)
-}
-
 } // namespace gfx
 } // namespace nw

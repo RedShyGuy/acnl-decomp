@@ -16,9 +16,18 @@ public:
     void Set(const char16* word, u32 size); // 0x005FEA2C
     virtual ~WordCPtr(); // 0x005FEA70 slot 0x00
     // 0x005FEA6C slot 0x04 (deleting dtor)
-    virtual char16* GetWord(); // 0x005EB12C slot 0x08
-    virtual const char16* GetWord() const; // 0x0075DD28 slot 0x0C
-    virtual u32 GetSize() const; // 0x0075DD20 slot 0x10
+    virtual char16* GetWord() // 0x005EB12C slot 0x08
+    {
+        return NULL;
+    }
+    virtual const char16* GetWord() const // 0x0075DD28 slot 0x0C
+    {
+        return m_pWord;
+    }
+    virtual u32 GetSize() const // 0x0075DD20 slot 0x10
+    {
+        return m_Size;
+    }
     virtual void Copy(const IWord& src); // 0x005EB120 slot 0x14
     virtual void Append(const IWord& src); // 0x005EB11C slot 0x18
     virtual void Clear(); // 0x005EB128 slot 0x1C

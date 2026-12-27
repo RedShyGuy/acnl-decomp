@@ -24,7 +24,10 @@ public:
     virtual bool IsPlaying(); // 0x0032DCB8 slot 0x28
     virtual bool IsPlaying(u32 soundId); // 0x0032DC74 slot 0x2C
     virtual void StartSound(u32 soundId); // 0x0032DD58 slot 0x30
-    virtual void SetKind(u32 kind); // 0x0032DD88 slot 0x3C
+    virtual void SetKind(u32 kind) // 0x0032DD88 slot 0x3C
+    {
+        m_Obj.SetKind(kind);
+    }
     virtual void TurnOn(); // 0x0032DD90 slot 0x40
     virtual void TurnOff(); // 0x0032DC6C slot 0x44
     virtual void HoldSound(u32 soundId); // 0x0032DD10 slot 0x48
@@ -32,10 +35,19 @@ public:
     virtual bool IsMusicLoaded(); // 0x0072648C slot 0x54
     virtual void PlayMusic(s8 isFromStart, u32 milliSeconds); // 0x0033209C slot 0x58
     virtual void StopMusic(s32 fadeFrames); // 0x00332054 slot 0x60
-    virtual bool IsMusicStopped(); // 0x0072642C slot 0x64
-    virtual bool IsMusicPlaying(); // 0x00726408 slot 0x68
+    virtual bool IsMusicStopped() // 0x0072642C slot 0x64
+    {
+        return m_Obj.IsMusicStopped();
+    }
+    virtual bool IsMusicPlaying() // 0x00726408 slot 0x68
+    {
+        return m_Obj.IsMusicPlaying();
+    }
     virtual u32 GetMusicSong(); // 0x007264BC slot 0x6C
-    virtual bool IsMusicFinished(); // 0x00726458 slot 0x70
+    virtual bool IsMusicFinished() // 0x00726458 slot 0x70
+    {
+        return m_Obj.IsMusicFinished();
+    }
 
     SoundObjFurnitureAudio m_Obj; // 0x08
 };

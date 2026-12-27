@@ -16,7 +16,8 @@ class NetworkDescriptionReader
 {
 public:
     explicit NetworkDescriptionReader(const nn::nwm::BssDescription* bss) : m_pBss(bss) {}
-    virtual ~NetworkDescriptionReader(); // 0x00468AF8 slot 0x00
+    // 0x00468AF4 (deleting dtor)
+    virtual ~NetworkDescriptionReader() {} // 0x00468AF8 slot 0x00
 
     nn::Result GetNetworkDescription(nn::uds::CTR::NetworkDescription* network); // 0x004689FC | fefates:bytes [tier B]
     // nodes: NODE_MAX entries

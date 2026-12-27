@@ -97,10 +97,4 @@ bool RenderTrace::IsContinue()
     return true;
 }
 
-// 0x005DFE60 slot 0x00
-// 0x005DFE50 (deleting dtor)
-RenderTrace::~RenderTrace()
-{
-    // empty (in the original too)
-}
 } // namespace script

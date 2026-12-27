@@ -21,15 +21,6 @@ enum MaikoBranch
     BRANCH_NOT_STATION = 10,      // 1: the stage is not the train station
 };
 
-// 0x0023B2D4 (a nop that falls into the destructor of NpcTalkRecept)
-// 0x001F24F4 (deleting dtor)
-// 0x00773608 (thunk)
-// 0x007735F4 (deleting thunk)
-AcNpcSpMaiko::TalkRecept::~TalkRecept()
-{
-    // (only the bases are destroyed)
-}
-
 // 0x001F21C0
 void AcNpcSpMaiko::TalkRecept::vf_0x104()
 {

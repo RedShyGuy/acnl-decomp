@@ -27,8 +27,18 @@ public:
     {
     }
     // 0x0033E598 (deleting dtor)
-    ~LifeSupportExplainWindow(); // 0x0033E5E4 slot 0x00
-    bool Finalize(); // 0x0033E55C slot 0x18
+    ~LifeSupportExplainWindow() {} // 0x0033E5E4 slot 0x00
+    bool Finalize() // 0x0033E55C slot 0x18
+    {
+        if (!InOutWindow::Finalize()) {
+            return false;
+        }
+        m_Title.Clear();
+        m_Coupons.Clear();
+        m_Text.Clear();
+        m_Count.Clear();
+        return true;
+    }
     void Setup(const InitArg& arg); // 0x0033DDDC slot 0x28
 
     // the initiative at an index of the player (SvPlayerInitiative, as in ContentList)

@@ -57,15 +57,6 @@ inline bool IsBlockedUnit(const Field* field, s32 x, s32 z)
 }
 } // namespace
 
-// 0x00210430 (a b into the destructor of NpcTalkRecept)
-// 0x00210420 (deleting dtor)
-// 0x00773624 (thunk)
-// 0x00773610 (deleting thunk)
-AcNpcSpRollan::TalkRecept::~TalkRecept()
-{
-    // (only the bases are destroyed)
-}
-
 // 0x0020EDF4
 void AcNpcSpRollan::TalkRecept::vf_0x104()
 {

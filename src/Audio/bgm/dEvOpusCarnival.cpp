@@ -23,10 +23,3 @@ void audio::bgm::EvOpusCarnival::End(bool)
     m_State = STATE_IDLE;
     GetRequestMgr()->Remove(KIND_CARNIVAL, m_BgmId);
 }
-
-// 0x005868D8
-// 0x005868D4 (deleting dtor)
-audio::bgm::EvOpusCarnival::~EvOpusCarnival()
-{
-    // empty (in the original too)
-}

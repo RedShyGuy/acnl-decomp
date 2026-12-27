@@ -33,13 +33,6 @@ void ssys::ma::lyt::LayoutList::DrawSave()
     }
 }
 
-// 0x0056859C slot 0x00
-// 0x00568598 (deleting dtor)
-ssys::ma::lyt::LayoutList::~LayoutList()
-{
-    // empty (in the original too)
-}
-
 } // namespace lyt
 } // namespace ma
 } // namespace ssys

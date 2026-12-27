@@ -25,24 +25,6 @@ WordCPtr::~WordCPtr()
     // empty (in the original too)
 }
 
-// 0x005EB12C slot 0x08
-char16* WordCPtr::GetWord()
-{
-    return NULL;
-}
-
-// 0x0075DD28 slot 0x0C
-const char16* WordCPtr::GetWord() const
-{
-    return m_pWord;
-}
-
-// 0x0075DD20 slot 0x10
-u32 WordCPtr::GetSize() const
-{
-    return m_Size;
-}
-
 // 0x005EB120 slot 0x14
 void WordCPtr::Copy(const IWord&)
 {

@@ -18,7 +18,8 @@ public:
 
     // (inline)
     explicit StrNicknameEngine(const IWord* pWord) : m_pWord(pWord), m_pDst(NULL), m_pLast(NULL), m_IsError(0), m_IsValid(0) {}
-    virtual ~StrNicknameEngine();
+    // 0x005E8F48 (deleting dtor)
+    virtual ~StrNicknameEngine() {} // 0x005E8F58 slot 0x00
     virtual void Begin(); // 0x005E8F28 slot 0x08
     virtual bool IsContinue(); // 0x005E8F34 slot 0x10
     virtual void OnChar(const CharInfo* info); // 0x005E880C slot 0x14

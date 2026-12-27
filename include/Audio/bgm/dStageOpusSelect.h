@@ -11,7 +11,8 @@ class StageOpusSelect : public ::audio::bgm::StageOpusBase
 {
 public:
     StageOpusSelect() {}
-    virtual ~StageOpusSelect();
+    // 0x00587624 (deleting dtor)
+    virtual ~StageOpusSelect() {} // 0x00587628
     virtual void OnStart(); // 0x005875B8 slot 0x0C
     virtual void OnStop(); // 0x005875F0 slot 0x10
     virtual void Leave(stage::Name next); // 0x00587594 slot 0x2C

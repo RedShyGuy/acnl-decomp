@@ -27,7 +27,8 @@ class AcFishCommon : public ::AcObjectBase
 public:
     AcFishCommon(); // 0x001E96A0
     // (the vtable entry 0x0057C650 is a nop that falls into ~Actor)
-    virtual ~AcFishCommon(); // 0x0057C650 slot 0x00
+    // 0x001E96DC slot 0x04 (deleting dtor)
+    virtual ~AcFishCommon() {} // 0x0057C650 slot 0x00
     // 0x001E96DC slot 0x04 (deleting dtor)
     SvFgName GetItem() const; // 0x00712548 slot 0x44
     void Setup(); // 0x001E928C slot 0x58

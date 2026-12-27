@@ -12,7 +12,7 @@ class ContainTagEngine : public ::script::MsgEngine
 {
 public:
     ContainTagEngine() : m_HasTag(0), m_HasTagEnd(0) {}
-    virtual ~ContainTagEngine(); // 0x005E71BC slot 0x00
+    virtual ~ContainTagEngine() {} // 0x005E71BC slot 0x00
     // 0x005E71AC slot 0x04 (deleting dtor)
     virtual bool IsContinue(); // 0x005E7190 slot 0x10
     virtual void OnTag(const Tag* tag); // 0x005E7184 slot 0x18

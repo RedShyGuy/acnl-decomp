@@ -25,13 +25,6 @@ SoundMelodyMgr::SoundMelodyMgr() : m_Melody(s_DefaultMelodies[0]), m_Delay(0), m
 {
 }
 
-// 0x002771F0
-// 0x0027718C (deleting dtor)
-SoundMelodyMgr::~SoundMelodyMgr()
-{
-    // (only the members are destroyed)
-}
-
 // 0x004DBB90
 void SoundMelodyMgr::initialize(sead::AudioMgr*, sead::Heap*)
 {

@@ -41,9 +41,6 @@ u8 g_Unknown9510F1 = 0;
 // (an object of other game code; BsSvMgr sets the byte at +0xA10)
 // 0x0094F4C8
 u8* g_pUnknown94F4C8;
-// (an object of the exhibition code; BsSvMgr sets it up)
-// 0x00953630
-void* g_pUnknown953630;
 // (globals of another file of the game; the step "preparation of the save" of BsSvMgr reads/sets them)
 // (a pointer of another file; BsSvMgr::Finalize reads it)
 // 0x0094FD5C

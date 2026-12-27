@@ -21,7 +21,27 @@ public:
 
     DuckingFader() : m_State(STATE_NONE) {} // 0x0012F968
     virtual ~DuckingFader();
-    virtual f32 Update(); // 0x001FFFC8 slot 0x0C
+    virtual f32 Update() // 0x001FFFC8 slot 0x0C
+    {
+        f32 value = SoundFaderEx::Update();
+        if (m_Value == 1.0f)
+        {
+            m_State = STATE_NONE;
+        }
+        else if (m_Target == 1.0f)
+        {
+            m_State = m_Delay > 0 ? STATE_UP_WAIT : STATE_UP;
+        }
+        else if (m_Delay > 0)
+        {
+            m_State = STATE_DOWN_WAIT;
+        }
+        else
+        {
+            m_State = m_Frames > 0 ? STATE_DOWN : STATE_DUCKED;
+        }
+        return value;
+    }
 
     s32 GetState() const { return m_State; }
 

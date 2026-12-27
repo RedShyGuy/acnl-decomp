@@ -16,7 +16,7 @@ class GraphicsContext
 public:
     // depth test and write on, blending on, color mask all, alpha test and stencil test off
     GraphicsContext(); // 0x0012091C
-    virtual ~GraphicsContext(); // 0x00545D38 slot 0x00
+    virtual ~GraphicsContext() {} // 0x00545D38 slot 0x00
     // 0x00545D28 slot 0x04 (deleting dtor)
 
     void apply() const; // 0x00121664 | nintendogs:bytes [tier A]

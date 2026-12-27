@@ -11,7 +11,7 @@ class DataStoreChangeMetaParam : public ::nn::nex::_DDL_DataStoreChangeMetaParam
 {
 public:
     DataStoreChangeMetaParam(); // 0x003B2084
-    virtual ~DataStoreChangeMetaParam(); // 0x003B22E0 slot 0x00
+    virtual ~DataStoreChangeMetaParam() {} // 0x003B22E0 slot 0x00
     // 0x003B22D0 slot 0x04 (deleting dtor)
 };
 ASSERT_SIZE(DataStoreChangeMetaParam, 0x110);

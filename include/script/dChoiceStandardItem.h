@@ -20,7 +20,10 @@ public:
     virtual ~ChoiceStandardItem(); // 0x005E954C slot 0x00
     // 0x005E953C slot 0x04 (deleting dtor)
     bool IsWindowClosed(); // 0x0071DD68 slot 0x10
-    virtual s32 GetCursor() const; // 0x0075C200 slot 0x18
+    virtual s32 GetCursor() const // 0x0075C200 slot 0x18
+    {
+        return m_Window.m_Cursor;
+    }
     virtual bool IsCancelPressed() const; // 0x0075C210 slot 0x20
     virtual s32 GetCancelValue() const; // 0x0075C208 slot 0x24
     virtual void OnSetup(); // 0x005E933C slot 0x30

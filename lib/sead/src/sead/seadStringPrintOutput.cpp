@@ -14,4 +14,5 @@ sead::StringPrintOutput::~StringPrintOutput()
 {
     // empty (in the original too)
 }
+
 } // namespace sead

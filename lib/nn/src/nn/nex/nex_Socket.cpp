@@ -141,15 +141,5 @@ s32 nn::nex::Socket::RecvFrom(unsigned char* pBuffer, unsigned int size, unsigne
     }
 }
 
-// 0x003D0FF8 slot 0x00
-// 0x003D0F78 (deleting dtor)
-nn::nex::Socket::~Socket()
-{
-    Close();
-    if (SocketDriver::s_pInstance != NULL) {
-        SocketDriver::s_pInstance->Delete(m_pSocket);
-    }
-}
-
 } // namespace nex
 } // namespace nn

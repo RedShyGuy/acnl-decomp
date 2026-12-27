@@ -13,7 +13,8 @@ class EvOpusXmasEve : public ::audio::bgm::EvOpusBase
 {
 public:
     EvOpusXmasEve() {}
-    virtual ~EvOpusXmasEve();
+    // 0x00586170 (deleting dtor)
+    virtual ~EvOpusXmasEve() {} // 0x00586174
     virtual bool HasBgm() const // 0x00753D74 slot 0x2C
     {
         return true;

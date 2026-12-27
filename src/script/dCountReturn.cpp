@@ -9,10 +9,4 @@ void CountReturn::OnChar(const CharInfo* info)
     }
 }
 
-// 0x005D9198 slot 0x00
-// 0x005D9188 (deleting dtor)
-CountReturn::~CountReturn()
-{
-    // (only the base is destroyed)
-}
 } // namespace script

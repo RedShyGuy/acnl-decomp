@@ -19,13 +19,6 @@ void ssys::ma::Allocator::Free(void* p)
     m_pHeap->free(p);
 }
 
-// 0x0056B23C slot 0x00 | libgarden
-// 0x0056B238 (deleting dtor)
-ssys::ma::Allocator::~Allocator()
-{
-    // empty (in the original too)
-}
-
 // 0x0012D3B8 (name after libgarden)
 bool ssys::ma::Allocator::SetHeap(sead::Heap* heap)
 {

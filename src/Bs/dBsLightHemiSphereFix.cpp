@@ -78,10 +78,3 @@ const char* BsLightHemiSphereFix::GetName()
 {
     return s_Name;
 }
-
-// 0x00305D2C
-// 0x00305D04 (deleting dtor)
-BsLightHemiSphereFix::~BsLightHemiSphereFix()
-{
-    // (only the members are destroyed)
-}

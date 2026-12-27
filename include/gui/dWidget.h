@@ -32,7 +32,11 @@ public:
 
     // (inline) the widget goes to the end of the list
     Widget() : m_IsHolding(false) { s_List.PushBack(this); }
-    virtual ~Widget(); // 0x004FED24 slot 0x00
+    // 0x004FECF4 (deleting dtor)
+    virtual ~Widget() // 0x004FED24 slot 0x00
+    {
+        s_List.Erase(this);
+    }
     // 0x004FECF4 slot 0x04 (deleting dtor)
     // the input of the frame
     virtual void Update() = 0; // slot 0x08

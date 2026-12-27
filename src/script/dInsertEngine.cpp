@@ -23,12 +23,6 @@ void InsertEngine::OnTag(const Tag* tag)
     }
 }
 
-// 0x005E3750 slot 0x00
-// 0x005E3740 (deleting dtor)
-InsertEngine::~InsertEngine()
-{
-    // empty (in the original too)
-}
 // 0x005E2DA0
 void InsertEngine::TagYear(const Tag* tag)
 {

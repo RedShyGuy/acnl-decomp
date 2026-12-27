@@ -181,12 +181,5 @@ nw::gfx::AnimGroup::AnimGroup(anim::res::ResAnimGroup resAnimGroup, SceneNode* p
 {
 }
 
-// 0x004B38EC slot 0x00 | nintendogs:bytes
-// 0x004B3808 (deleting dtor)
-nw::gfx::AnimGroup::~AnimGroup()
-{
-    // empty (in the original too: only the arrays)
-}
-
 } // namespace gfx
 } // namespace nw

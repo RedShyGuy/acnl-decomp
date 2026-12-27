@@ -8,11 +8,4 @@ libms::FlowNodeMessage::FlowNodeMessage(const FlowNode& node) : FlowNode(node)
 {
 }
 
-// 0x005B2244
-// 0x005B2240 (deleting dtor)
-libms::FlowNodeMessage::~FlowNodeMessage()
-{
-    // empty (in the original too)
-}
-
 } // namespace libms

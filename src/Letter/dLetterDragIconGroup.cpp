@@ -36,12 +36,3 @@ LetterDragIconGroup::LetterDragIconGroup()
 {
     // (only the base is constructed)
 }
-
-// 0x002F9B38
-// 0x002F9AE0 (deleting dtor)
-// 0x00774234 (thunk)
-// 0x007741DC (deleting thunk)
-LetterDragIconGroup::~LetterDragIconGroup()
-{
-    // (only the base is destroyed)
-}

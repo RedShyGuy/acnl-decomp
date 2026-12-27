@@ -268,13 +268,6 @@ ItemDragIconNode::ItemDragIconNode()
     m_pChangeAnims[2] = NULL;
 }
 
-// 0x002B9AD8 slot 0x00
-// 0x002B9A80 (deleting dtor)
-ItemDragIconNode::~ItemDragIconNode()
-{
-    // (only the members are destroyed)
-}
-
 // 0x0071DD34
 bool ItemDragIconNode::IsAnimationDone() const
 {

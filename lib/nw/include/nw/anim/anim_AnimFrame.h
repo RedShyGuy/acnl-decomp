@@ -13,7 +13,8 @@ class AnimFrame
 public:
     // (inline)
     AnimFrame() : m_Frame(0.0f), m_PrevFrame(0.0f) {}
-    virtual ~AnimFrame();
+    // 0x004D61C4 (deleting dtor)
+    virtual ~AnimFrame() {} // 0x004D61C8 slot 0x00 (name is ours)
 
     // (inline) a new frame; the current one becomes the previous one
     void UpdateFrame(f32 frame)

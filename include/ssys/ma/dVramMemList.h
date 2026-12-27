@@ -12,7 +12,8 @@ class VramMemList : public ::ssys::st::ListPriority
 {
 public:
     VramMemList() {} // (inline in the constructor of VramExpHeap)
-    virtual ~VramMemList(); // 0x00567AA0 slot 0x00
+    // 0x00567A9C (deleting dtor)
+    virtual ~VramMemList() {} // 0x00567AA0 slot 0x00
 };
 ASSERT_SIZE(VramMemList, 0xC);
 } // namespace ma

@@ -253,16 +253,6 @@ void nw::font::RectDrawer::DrawEnd(u32 flags)
     nn::gx::detail::s_pCommandBufferCurrent = DrawEnd(nn::gx::detail::s_pCommandBufferCurrent, flags);
 }
 
-// 0x004D8524 slot 0x18
-u32* nw::font::RectDrawer::DrawEnd(u32* pCommand, u32 flags)
-{
-    if ((flags & 1) == 0) {
-        std::memcpy(pCommand, m_DrawCommandCache.m_pBuffer, m_DrawCommandCache.m_Size);
-        pCommand += m_DrawCommandCache.m_Size / sizeof(u32);
-    }
-    return pCommand;
-}
-
 // 0x004D6EF4 (name is ours)
 void nw::font::RectDrawer::Initialize(void* pBuffer, const void* pShaderBinary, u32 size)
 {

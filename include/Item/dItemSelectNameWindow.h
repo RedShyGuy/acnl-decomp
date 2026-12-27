@@ -29,7 +29,7 @@ class ItemSelectNameWindow : public ::state::Mode<ItemSelectNameWindow>
 public:
     ItemSelectNameWindow(); // 0x0031F2A8
     // 0x0031F33C (deleting dtor)
-    virtual ~ItemSelectNameWindow(); // 0x0031F37C slot 0x00
+    virtual ~ItemSelectNameWindow() {} // 0x0031F37C slot 0x00
 
     // the name of item shows at pane (a present only says so)
     void Open(const SvFgName* item, nw::lyt::Pane* pane); // 0x0031EA18

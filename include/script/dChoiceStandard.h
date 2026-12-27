@@ -132,7 +132,10 @@ public:
     // slot 0x04 (deleting dtor)
     // the choices start with the phrase, the recept and the sequence of the message
     virtual void Begin(Phrase* phrase, IRecept* recept, SeqEngine* seq); // 0x005E5328 slot 0x08
-    virtual bool IsIdle() const; // 0x0075C024 slot 0x0C
+    virtual bool IsIdle() const // 0x0075C024 slot 0x0C
+    {
+        return m_State == STATE_IDLE;
+    }
     // whether the window of the choices is closed (name is ours)
     virtual bool IsWindowClosed() = 0; // slot 0x10
     // the item that was chosen (the cancel item when canceled)

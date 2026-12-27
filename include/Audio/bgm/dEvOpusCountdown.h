@@ -13,7 +13,8 @@ class EvOpusCountdown : public ::audio::bgm::EvOpusBase
 {
 public:
     EvOpusCountdown() {}
-    virtual ~EvOpusCountdown();
+    // 0x005870DC (deleting dtor)
+    virtual ~EvOpusCountdown() {} // 0x005870E0
 
     virtual void OnStart(); // 0x00586DEC slot 0x0C
     virtual void OnStop(); // 0x00587088 slot 0x10

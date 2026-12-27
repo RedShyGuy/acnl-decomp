@@ -14,7 +14,7 @@ public:
     // (inline in CensusWindow)
     CensusBG() {}
     // 0x006A3738 (deleting dtor)
-    ~CensusBG(); // 0x006A375C slot 0x00
+    ~CensusBG() {} // 0x006A375C slot 0x00
     void Setup(const InitArg& arg); // 0x002B8030 slot 0x28
 
     InOutAnimation m_InOut;                    // 0x1B0

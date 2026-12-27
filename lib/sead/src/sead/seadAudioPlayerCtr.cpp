@@ -60,13 +60,13 @@ void sead::AudioPlayerCtr::initialize()
 // 0x00543298 slot 0x20 (name is ours)
 bool sead::AudioPlayerCtr::startSound(nw::snd::SoundHandle* handle, const char* label)
 {
-    return SoundArchivePlayer::StartSound(handle, label, NULL) == START_SUCCESS;
+    return SoundArchivePlayer::StartSound(handle, label, NULL).IsSuccess();
 }
 
 // 0x005432B8 slot 0x1C (name is ours)
 bool sead::AudioPlayerCtr::startSound(nw::snd::SoundHandle* handle, u32 soundId)
 {
-    return SoundArchivePlayer::StartSound(handle, soundId, NULL) == START_SUCCESS;
+    return SoundArchivePlayer::StartSound(handle, soundId, NULL).IsSuccess();
 }
 
 // 0x005432D8 (name is ours)
@@ -110,7 +110,7 @@ nw::snd::SoundStartable::StartResult sead::AudioPlayerCtr::detail_SetupSound(nw:
                                                                              const StartInfo* pStartInfo)
 {
     if (AudioMgr::s_pInstance->mResetter->isResetting()) {
-        return static_cast<StartResult>(128);
+        return START_ERR_RESETTING;
     }
     return SoundArchivePlayer::detail_SetupSound(pHandle, soundId, isHold, pStartInfo);
 }
@@ -233,13 +233,13 @@ void sead::AudioPlayerCtr::finalize()
 // 0x00543920 slot 0x28 (name is ours)
 bool sead::AudioPlayerCtr::holdSound(nw::snd::SoundHandle* handle, const char* label)
 {
-    return SoundArchivePlayer::HoldSound(handle, label, NULL) == START_SUCCESS;
+    return SoundArchivePlayer::HoldSound(handle, label, NULL).IsSuccess();
 }
 
 // 0x00543940 slot 0x24 (name is ours)
 bool sead::AudioPlayerCtr::holdSound(nw::snd::SoundHandle* handle, u32 soundId)
 {
-    return SoundArchivePlayer::HoldSound(handle, soundId, NULL) == START_SUCCESS;
+    return SoundArchivePlayer::HoldSound(handle, soundId, NULL).IsSuccess();
 }
 
 // 0x0054A20C (name is ours)

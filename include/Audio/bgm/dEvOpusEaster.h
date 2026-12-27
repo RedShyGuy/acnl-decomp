@@ -13,7 +13,8 @@ class EvOpusEaster : public ::audio::bgm::EvOpusBase
 {
 public:
     EvOpusEaster() {}
-    virtual ~EvOpusEaster();
+    // 0x00584BD8 (deleting dtor)
+    virtual ~EvOpusEaster() {} // 0x00584BDC
     virtual bool HasBgm() const // 0x00753D40 slot 0x2C
     {
         return true;

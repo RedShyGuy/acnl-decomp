@@ -80,11 +80,4 @@ s32 fgobj::ObjectStump::Execute()
     return EXECUTE_CONTINUE;
 }
 
-// 0x0059347C slot 0x00
-// 0x0059344C (deleting dtor)
-fgobj::ObjectStump::~ObjectStump()
-{
-    // (only the base is destroyed)
-}
-
 } // namespace fgobj

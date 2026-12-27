@@ -16,7 +16,8 @@ class Allocator : public ::nw::os::IAllocator
 {
 public:
     Allocator() : m_pHeap(NULL) {} // 0x00120DD0
-    virtual ~Allocator(); // 0x0056B23C slot 0x00 | libgarden
+    // 0x0056B238 (deleting dtor)
+    virtual ~Allocator() {} // 0x0056B23C slot 0x00 | libgarden
     void* Alloc(size_t size, u8 alignment); // 0x0056B21C slot 0x08
     void Free(void* p); // 0x0056B20C slot 0x0C
 

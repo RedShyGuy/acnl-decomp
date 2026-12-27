@@ -18,10 +18,3 @@ nw::font::TagProcessorBase<wchar_t>::Operation script::Chip::MeasureProcessor::C
     ctx->str = reinterpret_cast<const wchar_t*>(reinterpret_cast<const u8*>(ctx->str) + (tag.length & ~1u) - sizeof(char16));
     return OPERATION_DEFAULT;
 }
-
-// 0x005EAAA8 slot 0x00
-// 0x005EAAA4 (deleting dtor)
-script::Chip::MeasureProcessor::~MeasureProcessor()
-{
-    // empty (in the original too)
-}

@@ -27,7 +27,8 @@ class AcInsectCommon : public ::AcObjectBase
 {
 public:
     AcInsectCommon(); // 0x0024F9BC
-    virtual ~AcInsectCommon(); // 0x0024FA60 slot 0x00
+    // 0x0024FA20 slot 0x04 (deleting dtor)
+    virtual ~AcInsectCommon() {} // 0x0024FA60 slot 0x00
     // 0x0024FA20 slot 0x04 (deleting dtor)
     // the fear is updated first (m_IsFearUpdated)
     virtual bool CanCalc() const; // 0x0024F7F4 slot 0x20

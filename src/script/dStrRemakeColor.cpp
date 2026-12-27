@@ -55,10 +55,4 @@ bool StrRemakeColor::IsContinue()
     return m_IsStop == 0;
 }
 
-// 0x005E7004 slot 0x00
-// 0x005E6FF4 (deleting dtor)
-StrRemakeColor::~StrRemakeColor()
-{
-    // (only the base is destroyed)
-}
 } // namespace script

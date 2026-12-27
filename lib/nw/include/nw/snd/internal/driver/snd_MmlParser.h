@@ -143,7 +143,8 @@ public:
 
     // (inline)
     MmlParser() {}
-    virtual ~MmlParser(); // 0x004D48F4 slot 0x00
+    // 0x004D48F0 (deleting dtor)
+    virtual ~MmlParser() {} // 0x004D48F4 slot 0x00
 
     // a command with its arguments
     virtual void CommandProc(MmlSequenceTrack* pTrack, u32 command, s32 commandArg1, s32 commandArg2) const; // 0x00741818 slot 0x08 | nintendogs:callseq

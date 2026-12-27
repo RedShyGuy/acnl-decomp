@@ -38,3 +38,13 @@ lib/cfl/src/cfl/cfl_Database.cpp lib/cfl/src/cfl/cfl_Net.cpp
 # g3d Model/SkeletalModel: ~SkeletalModel inlines ~Model (it goes on to ~TransformNode), every other file
 # calls ~Model (0x4F1B34)
 src/g3d/dModel.cpp src/g3d/dSkeletalModel.cpp
+
+# address books: the counters of DowntownBook, TourIslandBook and the four Exhibition*Book (0x94EFF0..0x94F00B)
+# and the tables of the Exhibition West/North/East books (0x94F08C..) lie in one block, which all their functions
+# address through the base 0x94EFF0; the entries of VillageSpBook (0x986DF0) lie between those of DowntownBook and
+# TourIslandBook; the places of the Exhibition structures (0x94F00C) lie in front of the tables, whose units the
+# group's static initializer 0x7956DC copies from them
+src/Other/dDowntownBook.cpp src/Other/dVillageSpBook.cpp src/Other/dTourIslandBook.cpp src/Exhibition/dExhibitionEntranceBook.cpp src/Exhibition/dExhibitionOtherNorthBook.cpp src/Exhibition/dExhibitionOtherWestBook.cpp src/Exhibition/dExhibitionOtherEastBook.cpp src/Exhibition/dExhibitionPlaces.cpp src/Exhibition/dExhibitionWestBook.cpp src/Exhibition/dExhibitionNorthBook.cpp src/Exhibition/dExhibitionEastBook.cpp
+
+# the save thread: the globals of dSvProc (0x95D35C..) are one block, which SaveProcess addresses through its base
+src/Sv/dSvProc.cpp src/Other/dSaveProcess.cpp

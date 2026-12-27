@@ -34,15 +34,6 @@ ToolButtonNode::ToolButtonNode()
     m_pLayout = &m_Layout;
 }
 
-// 0x0027C760 slot 0x00
-// 0x00775EA4 (thunk)
-// 0x00775E40 (deleting thunk)
-// 0x0027C6FC (deleting dtor)
-ToolButtonNode::~ToolButtonNode()
-{
-    // (only the members are destroyed)
-}
-
 // 0x0027BC00
 void ToolButtonNode::Setup(const SetupArg& arg)
 {

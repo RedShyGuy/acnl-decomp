@@ -19,7 +19,8 @@ public:
         m_Mode.Initialize(cipher, pNonce, nonceSize, adataSize, pdataSize, macSize);
     }
 
-    virtual ~CcmEncryptor();
+    // 0x00483270 (deleting dtor)
+    virtual ~CcmEncryptor() {} // 0x00483274
     virtual void Finalize() { m_Mode.Finalize(); } // 0x00483268
     virtual size_t vf_0x0C() const { return 13; } // 0x00737598
     virtual size_t vf_0x10() const { return 1; } // 0x00737590

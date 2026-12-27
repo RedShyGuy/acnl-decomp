@@ -35,10 +35,3 @@ void audio::bgm::StageOpusSelect::OnStop()
 {
     GetRequestMgr()->SetFade(KIND_SHOP, STRM_BGM_PLAYERSELECT, 0, 0, 0);
 }
-
-// 0x00587628
-// 0x00587624 (deleting dtor)
-audio::bgm::StageOpusSelect::~StageOpusSelect()
-{
-    // empty (in the original too)
-}

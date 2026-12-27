@@ -18,7 +18,8 @@ class Gyroscope : public ::nn::hid::CTR::HidBase
 {
 public:
     Gyroscope() {}
-    virtual ~Gyroscope();
+    // 0x00354698 (deleting dtor)
+    virtual ~Gyroscope() {} // 0x003546C8 slot 0x00
 
     nn::hidlow::CTR::GyroscopeLowLifoRing* m_pRing; // 0x8 (name is ours)
 };

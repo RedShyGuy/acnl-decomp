@@ -25,11 +25,10 @@ sead::ProcessMeter* sead::ProcessMeter::createInstance(Heap* heap)
 // 0x00541098 (deleting dtor)
 sead::ProcessMeter::SingletonDisposer_::~SingletonDisposer_()
 {
-    if (this != ProcessMeter::s_pSingletonDisposer) {
-        return;
+    if (this == ProcessMeter::s_pSingletonDisposer) {
+        ProcessMeter::s_pSingletonDisposer = NULL;
+        ProcessMeter::s_pInstance->~ProcessMeter();
+        ProcessMeter::s_pInstance = NULL;
     }
-    ProcessMeter::s_pSingletonDisposer = NULL;
-    ProcessMeter::s_pInstance->~ProcessMeter();
-    ProcessMeter::s_pInstance = NULL;
 }
 } // namespace sead

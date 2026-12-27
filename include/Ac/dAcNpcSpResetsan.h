@@ -95,7 +95,9 @@ public:
         explicit TalkRecept(AcNpc* npc) : NpcSpTalkRecept(npc, -1) { m_Unknown275 = false; }
         // (the destructor is the one of NpcTalkRecept)
         // 0x00280F18 slot 0x04 (deleting dtor)
-        ~TalkRecept();
+        // 0x00773854 (thunk)
+        // 0x00773840 (deleting thunk)
+        ~TalkRecept() {} // 0x00280F28 (a b into the destructor of NpcTalkRecept)
         // the name and the music; the flow NPC_Reset_Greet the first time, else NPC_Reset
         void vf_0x104(); // 0x00280118 slot 0x104
         // the event 7 and the branch 96 by the flow (s_EventTable / s_BranchTable)

@@ -57,10 +57,3 @@ void script::DialogCompo::PageAnalyze::OnTag(const Tag* tag)
         break;
     }
 }
-
-// 0x005D94FC slot 0x00 (name is ours)
-// 0x005D94EC (deleting dtor)
-script::DialogCompo::PageAnalyze::~PageAnalyze()
-{
-    // empty (in the original too)
-}

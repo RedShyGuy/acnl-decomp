@@ -44,7 +44,7 @@ public:
         static_cast<ButtonEx::Description&>(m_Desc2) = m_Desc;
         SetRepeatDefaultSounds(&m_Desc2, desc);
     }
-    ~RepeatButtonEx(); // 0x004FB890 slot 0x00
+    ~RepeatButtonEx() {} // 0x004FB890 slot 0x00
     // 0x004FB860 slot 0x04 (deleting dtor)
     u32 GetKind() const { return KIND_REPEAT_BUTTON_EX; } // 0x00747590 slot 0x0C
     void UpdateIdle(); // 0x004FB568 slot 0x28

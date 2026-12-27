@@ -11,7 +11,7 @@ class EpenthesisEngine : public ::script::MsgEngine
 {
 public:
     explicit EpenthesisEngine(bool isE) : m_IsE(isE), m_IsMatch(0), m_IsDone(0) {}
-    virtual ~EpenthesisEngine(); // 0x005E729C slot 0x00
+    virtual ~EpenthesisEngine() {} // 0x005E729C slot 0x00
     // 0x005E728C slot 0x04 (deleting dtor)
     virtual bool IsContinue(); // 0x005E7278 slot 0x10
     virtual void OnChar(const CharInfo* info); // 0x005E71CC slot 0x14

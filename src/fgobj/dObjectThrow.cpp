@@ -99,11 +99,4 @@ s32 fgobj::ObjectThrow::Execute()
     return EXECUTE_FINISHED;
 }
 
-// 0x00594C20 slot 0x00
-// 0x00594BF0 (deleting dtor)
-fgobj::ObjectThrow::~ObjectThrow()
-{
-    // (only the base is destroyed)
-}
-
 } // namespace fgobj

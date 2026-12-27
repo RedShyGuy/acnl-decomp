@@ -13,7 +13,8 @@ class EvOpusHide : public ::audio::bgm::EvOpusBase
 {
 public:
     EvOpusHide() : m_IsStarted(0), m_IsWaiting(0), m_IsResumed(0), _B(0) {}
-    virtual ~EvOpusHide();
+    // 0x00584B54 (deleting dtor)
+    virtual ~EvOpusHide() {} // 0x00584B58
 
     virtual void Reset() // 0x00584A08 slot 0x00
     {

@@ -13,7 +13,8 @@ class EvOpusNewYear : public ::audio::bgm::EvOpusBase
 {
 public:
     EvOpusNewYear() {}
-    virtual ~EvOpusNewYear();
+    // 0x00586168 (deleting dtor)
+    virtual ~EvOpusNewYear() {} // 0x0058616C
 
     virtual void OnStart(); // 0x0058605C slot 0x0C
     virtual void OnStop(); // 0x0058611C slot 0x10

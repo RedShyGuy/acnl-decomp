@@ -139,10 +139,3 @@ MyDesignDragIconNode::MyDesignDragIconNode()
 {
     m_pLayout = &m_IconLayout;
 }
-
-// 0x003210F8 slot 0x00
-// 0x003210B0 (deleting dtor)
-MyDesignDragIconNode::~MyDesignDragIconNode()
-{
-    // (only the members are destroyed)
-}

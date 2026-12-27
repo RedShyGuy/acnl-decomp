@@ -123,7 +123,11 @@ public:
 
     BasicSound(); // 0x004C57E4 (name is ours)
     virtual const TypeInfo* GetRuntimeTypeInfo() const; // 0x0073F2E8 slot 0x00 (name after nw::gfx)
-    virtual ~BasicSound(); // 0x004C58C8 slot 0x04
+    // 0x004C58B0 (deleting dtor)
+    virtual ~BasicSound() // 0x004C58C8 slot 0x04
+    {
+        m_State = STATE_DESTRUCTED;
+    }
 
     virtual void Initialize(); // 0x004C49AC slot 0x0C | fefates:bytes
     virtual void Finalize(); // 0x004C5604 slot 0x10 | fefates:bytes

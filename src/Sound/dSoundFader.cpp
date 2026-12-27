@@ -1,12 +1,5 @@
 #include "Sound/dSoundFader.h"
 
-// 0x0013E1A8
-// 0x001B0B48 (deleting dtor)
-SoundFader::~SoundFader()
-{
-    // empty (in the original too)
-}
-
 // 0x0012F8A4
 void SoundFader::Reset(f32 value)
 {

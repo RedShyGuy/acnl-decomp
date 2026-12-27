@@ -13,7 +13,8 @@ class EvOpusFireworks : public ::audio::bgm::EvOpusBase
 {
 public:
     EvOpusFireworks() {}
-    virtual ~EvOpusFireworks();
+    // 0x005870E4 (deleting dtor)
+    virtual ~EvOpusFireworks() {} // 0x005870E8
     virtual bool HasBgm() const // 0x00753E38 slot 0x2C
     {
         return true;

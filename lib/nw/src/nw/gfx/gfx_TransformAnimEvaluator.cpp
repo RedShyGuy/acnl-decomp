@@ -201,13 +201,6 @@ nw::gfx::TransformAnimEvaluator::TransformAnimEvaluator(os::IAllocator* pAllocat
 {
 }
 
-// 0x004A1C2C slot 0x00 | slot vf_0x00 of nw::gfx::BaseAnimEvaluator
-// 0x004A1B40 (deleting dtor)
-nw::gfx::TransformAnimEvaluator::~TransformAnimEvaluator()
-{
-    // empty (in the original too: only the members)
-}
-
 // 0x0073BA54 | nintendogs:bytes [tier A]
 const anim::AnimResult* nw::gfx::TransformAnimEvaluator::GetResultCommon(void* pTarget, int memberIdx, bool isComplete) const
 {

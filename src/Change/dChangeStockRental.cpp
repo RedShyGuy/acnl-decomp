@@ -57,13 +57,6 @@ ChangeStockRental::ChangeStockRental() : m_FirstIconIndex(0), m_IsSetUp(false)
     m_pLayoutName = "cng_rntl";
 }
 
-// 0x002CD108 slot 0x00
-// 0x002CD0BC (deleting dtor)
-ChangeStockRental::~ChangeStockRental()
-{
-    // (only the members are destroyed)
-}
-
 // 0x0071FA48
 bool ChangeStockRental::IsIconIndex(s32 index) const
 {

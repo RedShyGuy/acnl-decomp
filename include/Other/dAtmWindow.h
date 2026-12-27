@@ -41,7 +41,7 @@ public:
     {
     }
     // 0x006CEE90 (deleting dtor)
-    virtual ~AtmWindow(); // 0x006CEF18 slot 0x00
+    virtual ~AtmWindow() {} // 0x006CEF18 slot 0x00
 
     // the transaction of the kind with m_Input
     void Apply(); // 0x006CDBA8

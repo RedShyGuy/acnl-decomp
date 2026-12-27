@@ -17,12 +17,6 @@ inline nn::math::VEC3 GetGlobalPosition(const nw::lyt::Pane* pane)
 
 } // namespace
 
-// 0x001FFA34 slot 0x60
-nw::lyt::Pane* DragIconNode::GetParentPane()
-{
-    return m_pParentPane;
-}
-
 // 0x001FFA3C slot 0x5C
 void DragIconNode::SetParentPane(nw::lyt::Pane* pane)
 {
@@ -105,17 +99,6 @@ void DragIconNode::SetAttached(bool attach)
             m_pIconGroup->m_pLayout->m_IsAnimationChanged = true;
         }
         m_ParentPosition = GetGlobalPosition(m_pParentPane);
-    }
-}
-
-// 0x001FFD84 slot 0x54
-void DragIconNode::Release()
-{
-    if (m_IsAttached) {
-        m_pParentPane->RemoveChild(GetIconPane());
-    }
-    if (m_pLayout != NULL) {
-        m_pLayout->UnbindAllAnimation();
     }
 }
 

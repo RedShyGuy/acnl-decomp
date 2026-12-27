@@ -26,7 +26,8 @@ public:
         : m_pInsert(pInsert), m_Kind(10), m_Group(GROUP_ANY), m_Index(INDEX_ANY), m_pResult(NULL), m_ArgIndex(ARG_ANY)
     {
     }
-    virtual ~InsertSearcher();
+    // 0x005E6E5C (deleting dtor)
+    virtual ~InsertSearcher() {} // 0x005E6E6C slot 0x00
     virtual bool IsContinue(); // 0x005E6E48 slot 0x10
     virtual void OnTag(const Tag* tag); // 0x005E6DA8 slot 0x18
 

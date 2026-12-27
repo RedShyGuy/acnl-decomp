@@ -56,13 +56,6 @@ void ssys::st::List::PushFront(ListNode* node)
     node->m_pPrev = NULL;
 }
 
-// 0x0056BF90 slot 0x00
-// 0x0056BF8C (deleting dtor)
-ssys::st::List::~List()
-{
-    // empty (in the original too)
-}
-
 // 0x0013F860
 void ssys::st::List::PushBack(ListNode* node)
 {

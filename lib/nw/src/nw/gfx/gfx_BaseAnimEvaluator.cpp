@@ -100,12 +100,5 @@ u32 nw::gfx::BaseAnimEvaluator::TryBind(AnimGroup* pAnimGroup)
     return bindCount == 0 ? RESULT_BIND_NONE : RESULT_BIND_PARTIAL;
 }
 
-// 0x0049D324 slot 0x00 | nintendogs:bytes
-// 0x0049D2A8 (deleting dtor)
-nw::gfx::BaseAnimEvaluator::~BaseAnimEvaluator()
-{
-    // empty (in the original too: only the members)
-}
-
 } // namespace gfx
 } // namespace nw

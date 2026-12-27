@@ -12,12 +12,11 @@ Project::SingletonDisposer_* Project::s_pSingletonDisposer;
 // 0x005F7D5C (deleting dtor)
 script::Project::SingletonDisposer_::~SingletonDisposer_()
 {
-    if (this != Project::s_pSingletonDisposer) {
-        return;
+    if (this == Project::s_pSingletonDisposer) {
+        Project::s_pSingletonDisposer = NULL;
+        Project::s_pInstance->~Project();
+        Project::s_pInstance = NULL;
     }
-    Project::s_pSingletonDisposer = NULL;
-    Project::s_pInstance->~Project();
-    Project::s_pInstance = NULL;
 }
 
 // 0x0075D7F8 (name is ours)

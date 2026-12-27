@@ -186,15 +186,6 @@ const u16 AcNpcSpHonma::TalkRecept::s_GoldExteriors[5] = {
     SvFgName::NAME_GOLDEN_FENCE, SvFgName::NAME_GOLDEN_MAILBOX,
 };
 
-// 0x001F1CA0 (a b into the destructor of NpcTalkRecept)
-// 0x001F1C74 (deleting dtor)
-// 0x007735CC (thunk)
-// 0x007735A0 (deleting thunk)
-AcNpcSpHonma::TalkRecept::~TalkRecept()
-{
-    // (only the bases are destroyed)
-}
-
 // 0x0029DFE8 slot 0x120 | slot 0x0C of script::IFlowRecept (a nop that falls into NpcSpTalkRecept::OnBranch)
 // 0x00773598 (thunk)
 s32 AcNpcSpHonma::TalkRecept::OnBranch(u32* index, const libms::FlowNodeBranch& node)

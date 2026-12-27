@@ -29,7 +29,9 @@ public:
 
     ChangeStockCooler(); // 0x002CC5D8 (name after the RTTI)
     // 0x002CC694 (deleting dtor)
-    ~ChangeStockCooler(); // 0x002CC6E4 slot 0x00
+    // 0x007761CC (thunk)
+    // 0x0077617C (deleting thunk)
+    ~ChangeStockCooler() {} // 0x002CC6E4 slot 0x00
     // the items of the current page
     void UpdateList(); // 0x002CC4EC slot 0x20
     // the node index of the first empty slot of the current page (-1: none)

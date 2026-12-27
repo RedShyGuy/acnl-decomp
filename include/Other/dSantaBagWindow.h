@@ -36,7 +36,7 @@ public:
 
     SantaBagWindow(); // 0x00275DC4 (name after the RTTI)
     // 0x00275EA4 (deleting dtor)
-    virtual ~SantaBagWindow(); // 0x00275F50 slot 0x00
+    virtual ~SantaBagWindow() {} // 0x00275F50 slot 0x00
 
     // the archives are read (the icons from the item window of BsMenuMgr::s_pIconReader when it is set; true: done)
     bool ReadArchive(); // 0x00274D10

@@ -562,15 +562,6 @@ BsMenuWhatTreeIsThisTree::BsMenuWhatTreeIsThisTree()
 {
 }
 
-// 0x0033DAA0 (name after the RTTI)
-// 0x0033D9EC (deleting dtor)
-// 0x00777F44 (thunk)
-// 0x00777E90 (deleting thunk)
-BsMenuWhatTreeIsThisTree::~BsMenuWhatTreeIsThisTree()
-{
-    // (only the members are destroyed)
-}
-
 // 0x0072668C
 s32 BsMenuWhatTreeIsThisTree::FindIdleLine() const
 {

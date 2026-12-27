@@ -17,7 +17,7 @@ public:
         : AcNpcDemoDollBase(model, &m_Recept), m_pNpcModel(model), m_Recept(this)
     {
     }
-    virtual ~AcNpcTopsChangeDemoDollSpBase(); // 0x00343C98 slot 0x00
+    virtual ~AcNpcTopsChangeDemoDollSpBase() {} // 0x00343C98 slot 0x00
     // 0x00343C4C slot 0x04 (deleting dtor)
     bool EndInitialize(); // 0x00343B88 slot 0x80
     // the dolls of the demo are numbered

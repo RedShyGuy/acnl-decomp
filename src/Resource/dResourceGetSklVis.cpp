@@ -8,13 +8,6 @@ ResourceGetSklVis::ResourceGetSklVis()
     // (only the members are constructed)
 }
 
-// 0x002D1864 slot 0x00
-// 0x002D180C (deleting dtor)
-ResourceGetSklVis::~ResourceGetSklVis()
-{
-    // (only the members are destroyed)
-}
-
 // 0x002D13E4 slot 0x08 (name is ours)
 bool ResourceGetSklVis::Create(const char* path)
 {

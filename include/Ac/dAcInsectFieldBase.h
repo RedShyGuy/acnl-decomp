@@ -67,7 +67,9 @@ public:
 
     AcInsectFieldBase(); // 0x002C413C
     // (both entries call the body with the VTT argument at 0x002C41B8)
-    virtual ~AcInsectFieldBase(); // 0x002C41A8 slot 0x00
+    // 0x002C41B8 (vtt body)
+    // 0x002C4194 slot 0x04 (deleting dtor)
+    virtual ~AcInsectFieldBase() {} // 0x002C41A8 slot 0x00
     // 0x002C4194 slot 0x04 (deleting dtor)
     // false unless STATE_FREE (a copy of another console follows its net state: SyncNetState)
     virtual bool CanCalc() const; // 0x002C2E7C slot 0x20
@@ -207,7 +209,12 @@ public:
     struct Link
     {
         Link() : pInsect(NULL), pNext(NULL) {} // 0x002C40BC
-        ~Link(); // 0x002C40CC
+        ~Link() // 0x002C40CC
+        {
+            if (pInsect != NULL) {
+                pInsect->LeaveLink(this);
+            }
+        }
 
         AcInsectFieldBase* pInsect; // 0x0
         Link* pNext;                // 0x4 the next link of the insect

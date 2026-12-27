@@ -7,14 +7,6 @@
 namespace nn {
 namespace fs {
 
-// 0x0011F63C (the base object destructor of ARMCC, called with a flag in r1)
-// 0x00346004 slot 0x00
-// 0x00345FF0 slot 0x04 (deleting dtor)
-nn::fs::FileStream::~FileStream()
-{
-    // ~FileBase closes the file
-}
-
 // 0x0013E6D8 slot 0x28 (falls through into FileBase::TryRead)
 nn::Result nn::fs::FileStream::TryRead(s32* readSize, void* buffer, size_t size)
 {
@@ -89,12 +81,6 @@ nn::Result nn::fs::FileStream::TrySetSize(s64 size)
 nn::Result nn::fs::FileStream::TrySetPosition(s64 position)
 {
     return FileBase::TrySetPosition(position);
-}
-
-// 0x003498BC slot 0x44 (falls through into FileBase::TryFlush)
-nn::Result nn::fs::FileStream::TryFlush()
-{
-    return FileBase::TryFlush();
 }
 
 } // namespace fs

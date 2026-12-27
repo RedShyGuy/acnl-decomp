@@ -25,7 +25,14 @@ public:
     LetterDragIconNode(); // 0x002E3D78
     // 0x002E3DC0 (deleting dtor)
     ~LetterDragIconNode(); // 0x002E3E20 slot 0x00
-    void SetSounds(bool isOn); // 0x002E3D44 slot 0x50
+    void SetSounds(bool isOn) // 0x002E3D44 slot 0x50
+    {
+        m_Se = SE_SYS_ITEM_ICON_ACTIVE;
+        m_SoundEnabled = true;
+        m_SoundMode = true;
+        m_SeOk = isOn ? SE_SYS_ITEM_ICON_SELECTED : SE_SYS_ITEM_ICON_MARKING_ON;
+        m_OkSoundEnabled = true;
+    }
 
     // the icon is shown and usable (or hidden and unusable)
     void SetIconVisible(bool visible); // 0x002E3908

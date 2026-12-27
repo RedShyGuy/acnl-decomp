@@ -878,13 +878,6 @@ CommonScrollBar::CommonScrollBar(void* container)
 {
 }
 
-// 0x0029A2C4 slot 0x00 | libgarden
-// 0x0029A254 (deleting dtor)
-CommonScrollBar::~CommonScrollBar()
-{
-    // (only the members are destroyed)
-}
-
 // 0x00724988 (name is ours)
 bool CommonScrollBar::IsArrowHeld() const
 {

@@ -13,7 +13,8 @@ class ImageFileWriter : private FileWriter
 public:
     ImageFileWriter(Allocator& allocator, StorageType storage, const ImageInfo& info, bool isLegacy, const void* data,
                     u32 size);
-    virtual ~ImageFileWriter();
+    // 0x005A9B90 (deleting dtor)
+    virtual ~ImageFileWriter() {} // 0x005A9B94
 
     Result WriteImage();
 

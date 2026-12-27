@@ -200,12 +200,11 @@ bool StrMgr::SceneGroup::Load(const oml::framework::Process* scene)
 // 0x005F3E78 (deleting dtor)
 script::StrMgr::SingletonDisposer_::~SingletonDisposer_()
 {
-    if (this != StrMgr::s_pSingletonDisposer) {
-        return;
+    if (this == StrMgr::s_pSingletonDisposer) {
+        StrMgr::s_pSingletonDisposer = NULL;
+        StrMgr::s_pInstance->~StrMgr();
+        StrMgr::s_pInstance = NULL;
     }
-    StrMgr::s_pSingletonDisposer = NULL;
-    StrMgr::s_pInstance->~StrMgr();
-    StrMgr::s_pInstance = NULL;
 }
 
 // 0x0075BDE8 (name is ours)

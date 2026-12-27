@@ -45,17 +45,17 @@ inline SvBulletinBoard* GetBoard()
 }
 } // namespace
 
-// the panes of the papers
-// 0x00950770
-const char* g_BoardPaperPaneNames[BsMenuBulletinBoard::PAPER_NUM] = {"N_ppr_00", "N_ppr_01"};
+// the button texts
+// 0x00950758
+const char* g_BoardTitleNames[BsMenuBulletinBoard::BUTTON_NUM] = {"T_TR_00", "T_WR_00"};
 // the buttons and their groups
 // 0x00950760
 const char* g_BoardButtonNames[BsMenuBulletinBoard::BUTTON_NUM] = {"B_TRbtn", "B_WRbtn"};
 // 0x00950768
 const char* g_BoardButtonGroupNames[BsMenuBulletinBoard::BUTTON_NUM] = {"G_TRbtn", "G_WRbtn"};
-// the button texts
-// 0x00950758
-const char* g_BoardTitleNames[BsMenuBulletinBoard::BUTTON_NUM] = {"T_TR_00", "T_WR_00"};
+// the panes of the papers
+// 0x00950770
+const char* g_BoardPaperPaneNames[BsMenuBulletinBoard::PAPER_NUM] = {"N_ppr_00", "N_ppr_01"};
 // the text boxes of the two papers
 // 0x00950778
 const char* g_BoardTextBoxNames[BsMenuBulletinBoard::PAPER_NUM * BsMenuBulletinBoard::TEXT_BOX_NUM] = {

@@ -11,7 +11,7 @@ class ElisionEngine : public ::script::MsgEngine
 {
 public:
     ElisionEngine() : m_IsElision(0), m_IsDone(0) {}
-    virtual ~ElisionEngine(); // 0x005E4174 slot 0x00
+    virtual ~ElisionEngine() {} // 0x005E4174 slot 0x00
     // 0x005E4164 slot 0x04 (deleting dtor)
     virtual bool IsContinue(); // 0x005E4150 slot 0x10
     virtual void OnChar(const CharInfo* info); // 0x005E40EC slot 0x14

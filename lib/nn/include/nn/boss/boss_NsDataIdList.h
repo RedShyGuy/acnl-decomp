@@ -11,7 +11,8 @@ class NsDataIdList
 {
 public:
     NsDataIdList(unsigned* pIds, unsigned short capacity); // 0x0046ADE8 | nintendogs:bytes [tier A]
-    virtual ~NsDataIdList();
+    // 0x0046AE14 (deleting dtor)
+    virtual ~NsDataIdList() {} // 0x0046AE18
 
     // the id at index, 0xFFFFFFFF past the end
     u32 GetNsDataId(unsigned short index); // 0x0046ADBC | nintendogs:bytes [tier A]

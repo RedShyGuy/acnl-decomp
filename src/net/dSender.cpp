@@ -93,12 +93,6 @@ net::Sender::Sender() : m_Section(nn::os::CriticalSection::InitializeTag())
     }
 }
 
-// 0x0051B564 (name is ours)
-net::Sender::~Sender()
-{
-    // (only the members are destroyed)
-}
-
 // 0x00748298
 bool net::Sender::Handle::IsSent()
 {

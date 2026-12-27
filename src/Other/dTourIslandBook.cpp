@@ -1,7 +1,7 @@
 #include "Other/dTourIslandBook.h"
 
 // 0x0094EFF8
-u32 TourIslandBook::s_Num = 0;
+u32 TourIslandBook::s_Num;
 
 // 0x00986E00
 AddressBook::Entry TourIslandBook::s_Entries[TourIslandBook::ENTRY_NUM];

@@ -34,7 +34,7 @@ class SelectBase : public ::CatalogBase
 {
 public:
     SelectBase(); // 0x001B087C
-    virtual ~SelectBase(); // 0x001B099C slot 0x00
+    virtual ~SelectBase() {} // 0x001B099C slot 0x00
     // 0x001B08E0 slot 0x04 (deleting dtor)
     void Finalize(); // 0x001B032C slot 0x0C
     void Update(); // 0x001B03B8 slot 0x10

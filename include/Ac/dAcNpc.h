@@ -169,7 +169,7 @@ public:
 
     AcNpc(NpcTalkRecept* recept, HumanModel* model); // 0x0057BF80
     AcNpc(); // (placeholder for the derived classes that are not decompiled yet)
-    virtual ~AcNpc(); // 0x0057C3E0 slot 0x00 | slot vf_0x00 of oml::framework::Process
+    virtual ~AcNpc() {} // 0x0057C3E0 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x0057C348 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     void HandleInitializationResult(oml::framework::Result result); // 0x0010C669 slot 0x10
     oml::framework::Result Calc(); // 0x0057AF5C slot 0x24

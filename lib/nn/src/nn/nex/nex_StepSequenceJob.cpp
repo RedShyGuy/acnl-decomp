@@ -7,12 +7,6 @@
 
 namespace nn {
 namespace nex {
-// 0x0037DB14 slot 0x00
-// 0x0037DB10 (deleting dtor)
-nn::nex::StepSequenceJob::Step::~Step()
-{
-    // nothing to do
-}
 
 // 0x0037DBC8 | fefates:bytes [tier B]
 nn::nex::StepSequenceJob::StepSequenceJob(nn::nex::Job::JobType type, const nn::nex::DebugString& debugString)

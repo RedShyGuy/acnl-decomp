@@ -686,13 +686,6 @@ DragIconControl::DragIconControl()
 {
 }
 
-// 0x0029BDEC slot 0x00
-// 0x0029BDD0 (deleting dtor)
-DragIconControl::~DragIconControl()
-{
-    // (only the members are destroyed)
-}
-
 // 0x002F7594
 void DragIconControl::Finalize()
 {

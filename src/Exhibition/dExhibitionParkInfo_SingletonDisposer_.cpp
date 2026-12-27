@@ -6,8 +6,5 @@ ExhibitionParkInfo::SingletonDisposer_::SingletonDisposer_()
 {
 }
 
-// 0x002E129C slot 0x00 | slot vf_0x00 of sead::IDisposer
-ExhibitionParkInfo::SingletonDisposer_::~SingletonDisposer_()
-{
-}
+// (the destructor is in dExhibitionParkInfo.cpp, next to the statics it clears)
 

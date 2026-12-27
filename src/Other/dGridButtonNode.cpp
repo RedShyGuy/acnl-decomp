@@ -58,10 +58,3 @@ void GridButtonNode::Toggle()
     SetSeOk(SE_SYS_EDIT_GRID_ON);
     SetOkSoundEnabled(true);
 }
-
-// 0x0026BBD0 slot 0x00
-// 0x0026BB6C (deleting dtor)
-GridButtonNode::~GridButtonNode()
-{
-    // (only the members are destroyed)
-}

@@ -18,7 +18,7 @@ public:
     Derive() {}
     virtual bool isDerived(const Interface* typeInfo) const
     {
-        if (this == typeInfo) {
+        if (typeInfo == this) {
             return true;
         }
         return BaseType::getTypeInfoStatic()->isDerived(typeInfo);

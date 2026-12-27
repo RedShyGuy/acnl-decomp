@@ -2711,14 +2711,3 @@ BsMenuItem::BsMenuItem()
       m_DisabledSlots(0), m_pLetterWindow(NULL), m_pShowOff(NULL), m_pAddressWindow(NULL), m_InitStep(0)
 {
 }
-
-// 0x001A0480 slot 0x00 | slot vf_0x00 of oml::framework::Process
-// 0x001A03E8 (deleting dtor)
-// 0x00774B98 (thunk 164)
-// 0x00774B00 (deleting thunk 164)
-// 0x00776F54 (thunk 40)
-// 0x00776EBC (deleting thunk 40)
-BsMenuItem::~BsMenuItem()
-{
-    // (only the members are destroyed)
-}

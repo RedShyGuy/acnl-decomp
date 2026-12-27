@@ -21,7 +21,8 @@ public:
     // (inline, cfl) a path in the multibyte encoding of the C library
     nn::Result TryInitialize(const char* path) { return FileBase::TryInitialize(path, OPEN_MODE_WRITE); }
 
-    virtual ~FileOutputStream(); // 0x00346510 slot 0x00
+    // 0x003464D0 slot 0x04 (deleting dtor)
+    virtual ~FileOutputStream() {} // 0x00346510 slot 0x00
     virtual nn::Result TrySeek(s64 offset, PositionBase base); // 0x00346498 slot 0x08
     virtual void Seek(s64 offset, PositionBase base); // 0x003463E8 slot 0x0C
     virtual nn::Result TryGetPosition(s64* position) const { return FileBase::TryGetPosition(position); } // 0x007268F0 slot 0x10

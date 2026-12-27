@@ -6,12 +6,6 @@ SelectWindow::SelectWindow()
 {
 }
 
-// 0x0020A454 slot 0x00 (name after the RTTI)
-// 0x0020A3A8 (deleting dtor)
-SelectWindow::~SelectWindow()
-{
-}
-
 // 0x0082AD88 slot 0x08
 const char* SelectWindow::GetName(Func func) const
 {

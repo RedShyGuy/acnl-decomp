@@ -52,13 +52,6 @@ bool IsDirectionPressed()
            BsMenuMgr::s_pInstance->IsPressed(BsMenuMgr::INPUT_CPAD_LEFT) || BsMenuMgr::s_pInstance->IsPressed(BsMenuMgr::INPUT_DPAD_RIGHT) || BsMenuMgr::s_pInstance->IsPressed(BsMenuMgr::INPUT_CPAD_RIGHT);
 }
 
-// 0x004FED24 slot 0x00
-// 0x004FECF4 (deleting dtor)
-Widget::~Widget()
-{
-    s_List.Erase(this);
-}
-
 // 0x004FED50
 void SetCallback(Callback callback, void* user)
 {

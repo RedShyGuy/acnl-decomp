@@ -20,10 +20,4 @@ bool DialogCompo::TextRecept::ProcessTag94(const Tag* tag)
     return seq->m_IsSuccess;
 }
 
-// 0x005D920C slot 0x00 (name after the RTTI)
-// 0x005D9208 (deleting dtor)
-DialogCompo::TextRecept::~TextRecept()
-{
-    // empty (in the original too)
-}
 } // namespace script

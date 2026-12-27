@@ -13,7 +13,8 @@ class DrawListNode : public ::ssys::st::ListNode
 {
 public:
     DrawListNode() {}
-    virtual ~DrawListNode(); // 0x00594EDC slot 0x00 | slot vf_0x00 of ssys::st::ListNode
+    // 0x00594ED8 (deleting dtor)
+    virtual ~DrawListNode() {} // 0x00594EDC slot 0x00 | slot vf_0x00 of ssys::st::ListNode
 
     /* 0xC */ ObjectBase* m_pObject;
 };

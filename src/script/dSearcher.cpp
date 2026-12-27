@@ -92,10 +92,4 @@ Searcher::Searcher()
 {
 }
 
-// 0x005FDE34 slot 0x00
-// 0x005FDE24 (deleting dtor)
-Searcher::~Searcher()
-{
-    // (only the base is destroyed)
-}
 } // namespace script

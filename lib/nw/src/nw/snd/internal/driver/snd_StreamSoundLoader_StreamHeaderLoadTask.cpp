@@ -8,12 +8,6 @@ namespace nw {
 namespace snd {
 namespace internal {
 namespace driver {
-// 0x004CF724 slot 0x00
-// 0x004CF714 (deleting dtor)
-nw::snd::internal::driver::StreamSoundLoader::StreamHeaderLoadTask::~StreamHeaderLoadTask()
-{
-    // empty (in the original too)
-}
 
 // 0x004CF680 slot 0x08 | fefates:bytes
 void nw::snd::internal::driver::StreamSoundLoader::StreamHeaderLoadTask::Execute()

@@ -19,7 +19,8 @@ class MmlSequenceTrackAllocator : public ::nw::snd::internal::driver::SequenceTr
 public:
     // (inline; name is ours)
     explicit MmlSequenceTrackAllocator(MmlParser* pParser) : m_pParser(pParser) {}
-    virtual ~MmlSequenceTrackAllocator(); // 0x004D3C54 slot 0x00
+    // 0x004D3C50 (deleting dtor)
+    virtual ~MmlSequenceTrackAllocator() {} // 0x004D3C54 slot 0x00
 
     virtual SequenceTrack* AllocTrack(SequenceSoundPlayer* pPlayer); // 0x004D3BDC slot 0x08 | nintendogs:bytes-fuzzy
     virtual void FreeTrack(SequenceTrack* pTrack); // 0x004D3C14 slot 0x0C | fefates:bytes

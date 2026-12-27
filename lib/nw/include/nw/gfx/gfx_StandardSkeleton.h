@@ -23,7 +23,8 @@ public:
           m_OriginalBones(resSkeleton)
     {
     }
-    virtual ~StandardSkeleton();
+    // 0x0049CBA4 (deleting dtor)
+    virtual ~StandardSkeleton() {} // 0x0049CCA0 slot 0x00 (name is ours)
 
     virtual const TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x0073A840 slot 0x08
     virtual TransformArray* GetLocalTransforms();

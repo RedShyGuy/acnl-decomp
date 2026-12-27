@@ -2200,14 +2200,13 @@ bool PlayerStartCrackerSetoff()
 // a mosquito stings the own player (STING_MOSQUITO; not while swimming)
 bool PlayerStartStingMosquito()
 {
-    if (!PlayerCanStartPoseTalk(PLAYER_TALK_POSE_STAND | PLAYER_TALK_POSE_NET, false) && !PlayerIsStandingNpcEmoticon()) {
-        return false;
+    if (PlayerCanStartPoseTalk(PLAYER_TALK_POSE_STAND | PLAYER_TALK_POSE_NET, false) || PlayerIsStandingNpcEmoticon()) {
+        AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MAX, false);
+        if (actor != NULL && !actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
+            return actor->DoAction(PlayerAction::STING_MOSQUITO);
+        }
     }
-    AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MAX, false);
-    if (actor == NULL || actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
-        return false;
-    }
-    return actor->DoAction(PlayerAction::STING_MOSQUITO);
+    return false;
 }
 
 // 0x005C3B2C (name is ours)

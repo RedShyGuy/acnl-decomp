@@ -14,12 +14,11 @@ MailMgr::SingletonDisposer_* MailMgr::s_pSingletonDisposer = NULL;
 // 0x005F56F0 (deleting dtor)
 script::MailMgr::SingletonDisposer_::~SingletonDisposer_()
 {
-    if (this != MailMgr::s_pSingletonDisposer) {
-        return;
+    if (this == MailMgr::s_pSingletonDisposer) {
+        MailMgr::s_pSingletonDisposer = NULL;
+        MailMgr::s_pInstance->~MailMgr();
+        MailMgr::s_pInstance = NULL;
     }
-    MailMgr::s_pSingletonDisposer = NULL;
-    MailMgr::s_pInstance->~MailMgr();
-    MailMgr::s_pInstance = NULL;
 }
 
 // 0x005F57B8 (name is ours)

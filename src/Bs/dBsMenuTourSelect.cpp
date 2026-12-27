@@ -72,10 +72,10 @@ void BsMenuTourSelect::SetupDescription(bool isWindowIn)
     m_Title.CommitText();
     script::WordFix<350> message;
     script::StrMgr::s_pInstance->GetString(&message, "SYS_Tour_Promotion",
-                                           lyt::Func76FD78(lyt::g_pUnknown95D734, m_SelectedTour));
+                                           lyt::Func76FD78(::TourList::s_pInstance, m_SelectedTour));
     m_Message.SetText(&message);
     m_Message.CommitText();
-    const u32 minutes = lyt::Func76FDD0(lyt::g_pUnknown95D734, m_SelectedTour);
+    const u32 minutes = lyt::Func76FDD0(::TourList::s_pInstance, m_SelectedTour);
     if (minutes != 0) {
         script::WordNumDigit number;
         number.Func5E3D08(minutes);
@@ -91,7 +91,7 @@ void BsMenuTourSelect::SetupDescription(bool isWindowIn)
     m_Time.SetText(&m_TimeWord);
     m_Time.CommitText();
     // the stars of the difficulty
-    const u32 difficulty = lyt::Func76FCEC(lyt::g_pUnknown95D734, m_SelectedTour);
+    const u32 difficulty = lyt::Func76FCEC(::TourList::s_pInstance, m_SelectedTour);
     for (u32 i = 0; i < STAR_NUM; i++) {
         const bool isShown = i < difficulty;
         SetFlagVisible(m_pStars[i], isShown);

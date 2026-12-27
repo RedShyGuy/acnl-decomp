@@ -60,6 +60,10 @@ endforeach()
 # Thumb code (*Thumb.cpp: part of the C library and of the game)
 file(GLOB_RECURSE thumb_sources "${CMAKE_SOURCE_DIR}/lib/*Thumb.cpp" "${CMAKE_SOURCE_DIR}/src/*Thumb.cpp")
 set_property(SOURCE ${thumb_sources} APPEND PROPERTY COMPILE_OPTIONS "--thumb")
+# The Thumb code of the C library was compiled for size (-O2 -Ospace: the deleting destructors of the type_info
+# classes call the complete ones, +21 functions; the Thumb code of the game is -O3 -Otime like the rest)
+file(GLOB_RECURSE clib_thumb_sources "${CMAKE_SOURCE_DIR}/lib/clib/*Thumb.cpp")
+set_property(SOURCE ${clib_thumb_sources} APPEND PROPERTY COMPILE_OPTIONS -O2 -Ospace)
 
 # The modules of nn that came compiled with the system's library keep integers out of the VFP registers;
 # pia and nex (and the game) use them to move words.

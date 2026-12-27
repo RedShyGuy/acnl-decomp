@@ -125,7 +125,9 @@ public:
         }
         // (the destructor is the one of NpcTalkRecept)
         // 0x001F1C74 slot 0x04 (deleting dtor)
-        ~TalkRecept();
+        // 0x007735CC (thunk)
+        // 0x007735A0 (deleting thunk)
+        ~TalkRecept() {} // 0x001F1CA0 (a b into the destructor of NpcTalkRecept)
         // the name; the flow NPC_Honma_Exhibition in the real estate agency, else NPC_Honma_Vip
         void vf_0x104(); // 0x001EDE2C slot 0x104
         // (only the call of the base; a nop that falls into NpcSpTalkRecept::OnBranch)

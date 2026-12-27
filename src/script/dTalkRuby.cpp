@@ -43,10 +43,4 @@ bool TalkRuby::IsContinue()
     return m_Timer.Step(m_IsFast);
 }
 
-// 0x005FE290 slot 0x00
-// 0x005FE280 (deleting dtor)
-TalkRuby::~TalkRuby()
-{
-    // empty (in the original too)
-}
 } // namespace script

@@ -22,7 +22,7 @@ public:
     typedef void (Searcher::*TagFunc)(const Tag* tag);
 
     Searcher(); // 0x005FDDE0 (name after the RTTI)
-    virtual ~Searcher(); // 0x005FDE34 slot 0x00
+    virtual ~Searcher() {} // 0x005FDE34 slot 0x00
     // 0x005FDE24 slot 0x04 (deleting dtor)
     virtual void Begin(); // 0x005FDDC8 slot 0x08
     virtual void End(); // 0x005FDD54 slot 0x0C

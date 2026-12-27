@@ -13,7 +13,7 @@ class MiiIcon : public ::ssys::st::ListNode
 {
 public:
     MiiIcon(); // 0x004E1084
-    virtual ~MiiIcon();
+    virtual ~MiiIcon() {} // 0x004E10CC slot 0x00
     // 0x004E10C8 (deleting dtor)
 
     // the icon of a Mii given by its data (CFL source 5)

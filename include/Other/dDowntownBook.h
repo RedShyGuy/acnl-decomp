@@ -26,7 +26,9 @@ public:
     // the entry of the side of the town (the first entry of side 0 when index is too large)
     Entry Get(u32 index); // 0x00712F1C slot 0x14
 
-    static u32 s_Nums[SIDE_NUM];
+    // the numbers of entries of side 0 and side 1 (two variables: they lie in front of the arrays of the block)
+    static u32 s_Num0;
+    static u32 s_Num1;
     static Entry s_Entries[SIDE_NUM][ENTRY_NUM];
 };
 
@@ -34,10 +36,10 @@ inline u32 DowntownBook::GetNum()
 {
     const u8 side = GetGardenPlus()->data.townData.townMap.oceanSide;
     if (side == 0) {
-        return s_Nums[0];
+        return s_Num0;
     }
     if (side == 1) {
-        return s_Nums[1];
+        return s_Num1;
     }
     return 0;
 }

@@ -172,7 +172,10 @@ public:
 
     explicit NpcDemoDollTalkRecept(AcNpc* npc); // 0x0032A760
     NpcDemoDollTalkRecept(); // (placeholder for the derived classes that are not decompiled yet)
-    virtual ~NpcDemoDollTalkRecept(); // 0x0032A860 slot 0x00 | slot vf_0x00 of script::ITalkRecept
+    // 0x0032A7FC (deleting dtor)
+    // 0x00773CE4 (thunk)
+    // 0x00773C80 (deleting thunk)
+    virtual ~NpcDemoDollTalkRecept() {} // 0x0032A860 slot 0x00 | slot vf_0x00 of script::ITalkRecept
     // 0x0032A7FC slot 0x04 | slot vf_0x04 of script::ITalkRecept (deleting dtor)
     virtual void GetTag5_7(script::IWord* word); // 0x0071C110 slot 0x30
     virtual void GetWord238(script::IWord* word); // 0x00329090 slot 0x34

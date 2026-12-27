@@ -698,13 +698,6 @@ u32 nw::snd::internal::driver::MmlParser::ParseAllocTrack(const void* pBase, u32
     return offset + 3;
 }
 
-// 0x004D48F4 slot 0x00
-// 0x004D48F0 (deleting dtor)
-nw::snd::internal::driver::MmlParser::~MmlParser()
-{
-    // empty (in the original too)
-}
-
 } // namespace driver
 } // namespace internal
 } // namespace snd

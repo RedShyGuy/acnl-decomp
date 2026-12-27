@@ -14,7 +14,10 @@ public:
 
     // a new animation starts TTL_STICK_1 again on the right arm
     bool PlayAnim(u16 id, u32 playMode, u32 flags, f32 frame, f32 speed, f32 duration, bool* changed, u8 morphType); // 0x002BB4CC slot 0x00
-    virtual ~NpcKotobukiModel(); // 0x002BB58C slot 0x1C
-    // 0x002BB57C slot 0x20 (deleting dtor)
+    // 0x002BB57C (deleting dtor)
+    virtual ~NpcKotobukiModel() // 0x002BB58C slot 0x1C
+    {
+        // (only the base is destroyed)
+    }
 };
 ASSERT_SIZE(NpcKotobukiModel, 0x4D4);

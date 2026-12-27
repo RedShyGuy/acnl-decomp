@@ -12,7 +12,7 @@ class SoPaCaWindowBase
 public:
     SoPaCaWindowBase(); // 0x002BCEF4
     // 0x002BCF10 (deleting dtor)
-    virtual ~SoPaCaWindowBase(); // 0x002BCF14 slot 0x00
+    virtual ~SoPaCaWindowBase() {} // 0x002BCF14 slot 0x00
 
     // the window comes in
     virtual void StartIn() = 0; // slot 0x08

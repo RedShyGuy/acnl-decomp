@@ -1,12 +1,6 @@
 #include "sead/seadLookAtCamera.h"
 
 namespace sead {
-// 0x00540F04 slot 0x08
-// 0x00540F00 (deleting dtor)
-sead::LookAtCamera::~LookAtCamera()
-{
-    // empty (in the original too)
-}
 
 // 0x0074A9DC slot 0x10 | mk7dlp:bytes
 void sead::LookAtCamera::doUpdateMatrix(Matrix34<f32>* dst) const

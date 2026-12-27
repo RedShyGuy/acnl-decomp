@@ -27,8 +27,10 @@ public:
     Control2Button() : ControlButtonBase(m_Buttons, 2) {}
     // 0x00775FCC (thunk)
     // 0x00775F88 (deleting thunk)
+    // 0x00775FCC (thunk)
+    // 0x00775F88 (deleting thunk)
     // 0x00268F38 (deleting dtor)
-    ~Control2Button(); // 0x00268F80 slot 0x00
+    ~Control2Button() {} // 0x00268F80 slot 0x00
 
     // the ok sounds of the buttons
     void SetSeOk(SeID a, SeID b); // 0x00268D28

@@ -86,18 +86,6 @@ void WordPtr::Clear()
     std::fill(m_pBuffer, m_pBuffer + m_Size, 0);
 }
 
-// 0x005FDA64 slot 0x08 | libgarden
-char16* WordPtr::GetWord()
-{
-    return m_pBuffer;
-}
-
-// 0x0075DC78 slot 0x0C | libgarden
-const char16* WordPtr::GetWord() const
-{
-    return m_pBuffer;
-}
-
 // 0x0075DC60 slot 0x10 | libgarden
 u32 WordPtr::GetSize() const
 {

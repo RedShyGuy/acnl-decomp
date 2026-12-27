@@ -11,7 +11,7 @@ class PeriodCountEngine : public ::script::MsgEngine
 {
 public:
     PeriodCountEngine() : m_Count(0), m_IsStop(0) {}
-    virtual ~PeriodCountEngine(); // 0x005E87FC slot 0x00
+    virtual ~PeriodCountEngine() {} // 0x005E87FC slot 0x00
     // 0x005E87EC slot 0x04 (deleting dtor)
     virtual bool IsContinue(); // 0x005E87D8 slot 0x10
     virtual void OnChar(const CharInfo* info); // 0x005E879C slot 0x14

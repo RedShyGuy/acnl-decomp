@@ -23,13 +23,6 @@ sead::GraphicsContext::GraphicsContext()
     mRenderState.m_StencilTest.m_Mask = 0xFFFFFFFF;
 }
 
-// 0x00545D38 slot 0x00
-// 0x00545D28 (deleting dtor)
-sead::GraphicsContext::~GraphicsContext()
-{
-    // empty (in the original too)
-}
-
 // 0x00121664 | nintendogs:bytes [tier A]
 void sead::GraphicsContext::apply() const
 {

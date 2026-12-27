@@ -14,10 +14,4 @@ void PatchimTargetEngine::OnChar(const CharInfo* info)
     m_LastChar = c;
 }
 
-// 0x005E9DC0 slot 0x00
-// 0x005E9DB0 (deleting dtor)
-PatchimTargetEngine::~PatchimTargetEngine()
-{
-    // (only the base is destroyed)
-}
 } // namespace script

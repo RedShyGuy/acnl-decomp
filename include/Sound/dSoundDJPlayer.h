@@ -46,9 +46,11 @@ public:
     };
 
     SoundDJPlayer(); // 0x00246D30
-    // 0x00246E94
     // 0x00246E34 (deleting dtor)
-    virtual ~SoundDJPlayer();
+    virtual ~SoundDJPlayer() // 0x00246E94
+    {
+        Finalize();
+    }
     virtual f32 GetTempo(); // 0x00714954 slot 0x08
     virtual s16 GetBeat(); // 0x0071494C slot 0x0C
     virtual s32 GetTicksPerBeat(); // 0x007147F4 slot 0x10

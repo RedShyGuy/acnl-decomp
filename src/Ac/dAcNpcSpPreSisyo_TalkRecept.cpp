@@ -19,15 +19,6 @@ const u32 SIGNATURES_ALL = 2;
 const s32 SIGNATURE_NUM = 6;
 } // namespace
 
-// 0x0027EEE8 (a b into the destructor of NpcTalkRecept)
-// 0x0027EED8 (deleting dtor)
-// 0x00773838 (thunk)
-// 0x00773824 (deleting thunk)
-AcNpcSpPreSisyo::TalkRecept::~TalkRecept()
-{
-    // (only the bases are destroyed)
-}
-
 // 0x0027EC88
 void AcNpcSpPreSisyo::TalkRecept::vf_0x104()
 {

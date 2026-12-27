@@ -15,7 +15,8 @@ class AnimBlender : public AnimObject
 public:
     // (inline)
     AnimBlender(os::IAllocator* pAllocator, int animType) : AnimObject(pAllocator, animType) {}
-    virtual ~AnimBlender();
+    // 0x0048C560 (deleting dtor)
+    virtual ~AnimBlender() {} // 0x0048C59C slot 0x00 | nintendogs:bytes
 
     virtual const TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x00737868 slot 0x08
     virtual u32 TryBind(AnimGroup* pAnimGroup);

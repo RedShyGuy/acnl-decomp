@@ -30,13 +30,6 @@ u32 g_HeapFillValues[HeapBase::FILL_TYPE_COUNT] = {0xC3C3C3C3, 0xF3F3F3F3, 0xD3D
 // constructs s_RootList
 // 0x007931F4 (static initializer)
 
-// 0x0048BA90 slot 0x00
-// 0x0048BA80 (deleting dtor)
-nw::ut::HeapBase::~HeapBase()
-{
-    // empty (in the original too)
-}
-
 // 0x0013EE80 | nintendogs:bytes [tier A]
 void nw::ut::HeapBase::Initialize(u32 signature, void* pHeapStart, void* pHeapEnd, u16 option)
 {

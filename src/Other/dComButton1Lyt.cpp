@@ -32,10 +32,3 @@ void ComButton1Lyt::Update()
 {
     m_Control.Update();
 }
-
-// 0x0022C33C slot 0x00
-// 0x0022C2C8 (deleting dtor)
-ComButton1Lyt::~ComButton1Lyt()
-{
-    // (only the members are destroyed)
-}

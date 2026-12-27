@@ -12,7 +12,7 @@ class StrRemakeColor : public ::script::MsgEngine
 {
 public:
     StrRemakeColor() : m_pDst(NULL), m_pDstLast(NULL), m_Line(0), m_CurLine(0), m_IsStop(0), m_IsFull(0) {}
-    virtual ~StrRemakeColor(); // 0x005E7004 slot 0x00
+    virtual ~StrRemakeColor() {} // 0x005E7004 slot 0x00
     // 0x005E6FF4 slot 0x04 (deleting dtor)
     virtual void End(); // 0x005E6ED4 slot 0x0C
     virtual bool IsContinue(); // 0x005E6FE0 slot 0x10

@@ -29,12 +29,4 @@ RenderBase::RenderBase(u32 length, u32 tagNum)
     Clear();
 }
 
-// 0x005D6D30 slot 0x00
-// 0x005D6CF0 (deleting dtor)
-RenderBase::~RenderBase()
-{
-    delete[] m_pBuf2;
-    delete[] m_pBuf;
-    delete[] m_pText;
-}
 } // namespace script

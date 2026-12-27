@@ -16,7 +16,10 @@ public:
     // (inline in the derived destructors)
     virtual ~EmulationDevice() {}
     // (shared by the derived classes)
-    virtual void Enable(); // 0x00377650 slot 0x08
+    virtual void Enable() // 0x00377650 slot 0x08
+    {
+        m_IsEnabled = true;
+    }
 
     bool m_IsEnabled;    // 0x04
     u32 m_Unknown0x08;   // 0x08

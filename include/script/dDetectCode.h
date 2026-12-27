@@ -12,7 +12,7 @@ class DetectCode : public ::script::MsgEngine
 {
 public:
     DetectCode() : m_Target(0), m_Count(0), m_pFound(NULL), m_IsFound(0) {}
-    virtual ~DetectCode(); // 0x005D5CEC slot 0x00
+    virtual ~DetectCode() {} // 0x005D5CEC slot 0x00
     // 0x005D5CDC slot 0x04 (deleting dtor)
     virtual bool IsContinue(); // 0x005D5CC8 slot 0x10
     virtual void OnChar(const CharInfo* info); // 0x005D5C98 slot 0x14

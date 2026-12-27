@@ -13,7 +13,8 @@ class EvOpusHalloween : public ::audio::bgm::EvOpusBase
 {
 public:
     EvOpusHalloween() {}
-    virtual ~EvOpusHalloween();
+    // 0x005870EC (deleting dtor)
+    virtual ~EvOpusHalloween() {} // 0x005870F0
     virtual bool HasBgm() const // 0x00753E4C slot 0x2C
     {
         return true;

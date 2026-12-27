@@ -13,7 +13,8 @@ class script::Chip::MeasureProcessor : public ::nw::font::TagProcessorBase<wchar
 public:
     // (inline)
     explicit MeasureProcessor(const nn::math::VEC2& scale) : m_Scale(scale) {}
-    virtual ~MeasureProcessor();
+    // 0x005EAAA4 (deleting dtor)
+    virtual ~MeasureProcessor() {} // 0x005EAAA8 slot 0x00
     virtual Operation CalcRect(nw::ut::Rect* pRect, u16 code, nw::font::PrintContext<wchar_t>* ctx); // 0x005EA9F0 slot 0x0C
 
     nn::math::VEC2 m_Scale; // 0x4 the scale of the writer for the scale 100 %

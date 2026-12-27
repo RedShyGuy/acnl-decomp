@@ -66,10 +66,3 @@ void BingoMassCenter::SetNumber(u32 number)
     }
     m_Number = number;
 }
-
-// 0x00283AD0 (name after the RTTI)
-// 0x00283A64 (deleting dtor)
-BingoMassCenter::~BingoMassCenter()
-{
-    // (only the members are destroyed)
-}

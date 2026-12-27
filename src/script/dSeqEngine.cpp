@@ -95,10 +95,4 @@ SeqEngine::SeqEngine() : m_IsCapitalNext(0), m_CapitalState(0), m_Frame(this)
     m_Frame.lastChar = 0;
 }
 
-// 0x006026F8 slot 0x00
-// 0x006026E8 (deleting dtor)
-SeqEngine::~SeqEngine()
-{
-    // empty (in the original too)
-}
 } // namespace script

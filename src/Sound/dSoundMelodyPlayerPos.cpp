@@ -7,13 +7,6 @@ SoundMelodyPlayerPos::SoundMelodyPlayerPos() : m_pObj(NULL), m_ObjVolume(0.0f), 
 {
 }
 
-// 0x0013E56C (falls into ~SoundMelodyPlayerBase)
-// 0x003222B0 (deleting dtor)
-SoundMelodyPlayerPos::~SoundMelodyPlayerPos()
-{
-    // empty (in the original too)
-}
-
 inline void SoundMelodyPlayerPos::ApplyObj()
 {
     if (m_pObj != NULL) {

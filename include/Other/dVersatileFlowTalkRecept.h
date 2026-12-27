@@ -13,7 +13,10 @@ class VersatileFlowTalkRecept : public ::ObjTalkRecept
 {
 public:
     explicit VersatileFlowTalkRecept(DemoActor* actor); // 0x00335DB8
-    virtual ~VersatileFlowTalkRecept(); // 0x00335E58 slot 0x00
+    // 0x00335E34 (deleting dtor)
+    // 0x00773D8C (thunk)
+    // 0x00773D68 (deleting thunk)
+    virtual ~VersatileFlowTalkRecept() {} // 0x00335E58 slot 0x00
     // 0x00335E34 slot 0x04 (deleting dtor)
     // the flow m_FlowName (file and label), if it is set
     void SetupTalk(); // 0x00335D68 slot 0x104

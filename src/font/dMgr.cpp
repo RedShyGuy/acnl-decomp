@@ -109,12 +109,11 @@ void font::Mgr::Calc()
 // 0x0052ECAC (deleting dtor)
 font::Mgr::SingletonDisposer_::~SingletonDisposer_()
 {
-    if (this != Mgr::s_pSingletonDisposer) {
-        return;
+    if (this == Mgr::s_pSingletonDisposer) {
+        Mgr::s_pSingletonDisposer = NULL;
+        Mgr::s_pInstance->~Mgr();
+        Mgr::s_pInstance = NULL;
     }
-    Mgr::s_pSingletonDisposer = NULL;
-    Mgr::s_pInstance->~Mgr();
-    Mgr::s_pInstance = NULL;
 }
 
 // 0x0052ED44 (name is ours)

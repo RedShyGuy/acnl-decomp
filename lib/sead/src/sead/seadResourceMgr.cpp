@@ -89,11 +89,10 @@ sead::ResourceFactory* sead::ResourceMgr::setDefaultFactory(ResourceFactory* fac
 // 0x00540AC8 (deleting dtor)
 sead::ResourceMgr::SingletonDisposer_::~SingletonDisposer_()
 {
-    if (this != ResourceMgr::s_pSingletonDisposer) {
-        return;
+    if (this == ResourceMgr::s_pSingletonDisposer) {
+        ResourceMgr::s_pSingletonDisposer = NULL;
+        ResourceMgr::s_pInstance->~ResourceMgr();
+        ResourceMgr::s_pInstance = NULL;
     }
-    ResourceMgr::s_pSingletonDisposer = NULL;
-    ResourceMgr::s_pInstance->~ResourceMgr();
-    ResourceMgr::s_pInstance = NULL;
 }
 } // namespace sead

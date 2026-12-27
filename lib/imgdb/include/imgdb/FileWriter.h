@@ -12,7 +12,8 @@ class FileWriter : private nn::util::ADLFireWall::NonCopyable<FileWriter>
 {
 public:
     explicit FileWriter(Allocator& allocator);
-    virtual ~FileWriter();
+    // 0x005A49E8 (deleting dtor)
+    virtual ~FileWriter() {} // 0x005A49EC
 
     virtual bool Write(StorageType storage, const wchar_t* path, const void* data, u32 size);
 

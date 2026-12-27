@@ -176,7 +176,7 @@ public:
     static const int NAME_MAX = 64;
 
     ArcResourceAccessor(); // 0x0012BF18
-    virtual ~ArcResourceAccessor(); // 0x004B6D04 slot 0x00 (name is ours)
+    virtual ~ArcResourceAccessor() {} // 0x004B6D04 slot 0x00 (name is ours)
     // 0x004B6CD8 (deleting dtor)
     virtual void* GetResource(u32 resType, const char* name, u32* pSize); // 0x004B6BCC slot 0x08 (name is ours)
     virtual font::Font* GetFont(const char* name); // 0x004B6C84 slot 0x0C (name is ours)

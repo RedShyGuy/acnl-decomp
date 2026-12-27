@@ -22,10 +22,4 @@ bool CmpFuzzyEngine::EngineB::IsContinue()
     return m_IsContinue;
 }
 
-// 0x005E5908 slot 0x00
-// 0x005E58F8 (deleting dtor)
-CmpFuzzyEngine::EngineB::~EngineB()
-{
-    // (only the base is destroyed)
-}
 } // namespace script

@@ -28,10 +28,4 @@ bool KappeiNoteEngine::IsContinue()
     return m_IsStop == 0;
 }
 
-// 0x005E7344 slot 0x00
-// 0x005E7334 (deleting dtor)
-KappeiNoteEngine::~KappeiNoteEngine()
-{
-    // (only the base is destroyed)
-}
 } // namespace script

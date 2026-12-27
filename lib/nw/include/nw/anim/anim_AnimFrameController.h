@@ -18,7 +18,8 @@ public:
         : m_Speed(1.0f), m_StartFrame(0.0f), m_EndFrame(1.0f), m_PlayPolicy(PlayPolicy_Onetime), m_pUserData(NULL)
     {
     }
-    virtual ~AnimFrameController();
+    // 0x004D5244 (deleting dtor)
+    virtual ~AnimFrameController() {} // 0x004D5254 slot 0x00 (name is ours)
 
     // (inline)
     f32 GetFrame() const { return m_Frame.GetFrame(); }

@@ -77,7 +77,11 @@ public:
 
     BsMenuItem(); // 0x001A02B4
     // 0x001A03E8 (deleting dtor)
-    ~BsMenuItem(); // 0x001A0480 slot 0x00
+    // 0x00774B98 (thunk 164)
+    // 0x00774B00 (deleting thunk 164)
+    // 0x00776F54 (thunk 40)
+    // 0x00776EBC (deleting thunk 40)
+    ~BsMenuItem() {} // 0x001A0480 slot 0x00
     oml::framework::Result Initialize(); // 0x0019F90C slot 0x0C
     oml::framework::Result Finalize(); // 0x0019FFEC slot 0x18
     oml::framework::Result Calc(); // 0x0019FCF8 slot 0x24

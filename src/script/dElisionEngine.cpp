@@ -37,10 +37,4 @@ bool ElisionEngine::IsContinue()
     return m_IsDone == 0;
 }
 
-// 0x005E4174 slot 0x00
-// 0x005E4164 (deleting dtor)
-ElisionEngine::~ElisionEngine()
-{
-    // (only the base is destroyed)
-}
 } // namespace script

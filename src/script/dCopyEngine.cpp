@@ -45,10 +45,4 @@ bool CopyEngine::IsContinue()
     return isContinue;
 }
 
-// 0x005D5B88 slot 0x00
-// 0x005D5B78 (deleting dtor)
-CopyEngine::~CopyEngine()
-{
-    // (only the base is destroyed)
-}
 } // namespace script

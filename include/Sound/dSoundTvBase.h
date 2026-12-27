@@ -45,7 +45,16 @@ public:
     // 0x001DBBF8 (deleting dtor)
     virtual ~SoundTvBase();
     // starts the object (the programs set their sound data first)
-    virtual void Start(); // 0x001DB544 slot 0x08
+    virtual void Start() // 0x001DB544 slot 0x08
+    {
+        if (m_State == STATE_NONE) {
+            m_Obj.m_VolumeScale = 0.0f;
+            m_Obj.Start(&s_Origin, &s_Origin);
+            m_FilterFader.Reset(0.0f);
+            m_VolumeFader.Reset(0.0f);
+            m_State = STATE_STARTED;
+        }
+    }
     // the sound data is loaded
     virtual void OnLoaded(); // 0x001DB7CC slot 0x0C
     // the timeline of the program

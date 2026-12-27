@@ -7,4 +7,5 @@ sead::Camera::~Camera()
 {
     // empty (in the original too)
 }
+
 } // namespace sead

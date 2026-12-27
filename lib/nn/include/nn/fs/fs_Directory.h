@@ -13,7 +13,11 @@ class Directory : public ::nn::util::ADLFireWall::NonCopyable<nn::fs::Directory>
 {
 public:
     Directory() {} // inline (symbols.json: ctor candidates 0x005AC08C, 0x005B0AC0, 0x005B0B54, unverified)
-    virtual ~Directory(); // 0x00349908 slot 0x00, 0x003498E0 slot 0x04 (deleting) | fefates:bytes
+    // 0x003498E0 slot 0x04 (deleting dtor) | fefates:bytes
+    virtual ~Directory() // 0x00349908 slot 0x00, 0x003498E0 slot 0x04 (deleting) | fefates:bytes
+    {
+        Finalize();
+    }
 };
 ASSERT_SIZE(Directory, 0x8);
 } // namespace fs

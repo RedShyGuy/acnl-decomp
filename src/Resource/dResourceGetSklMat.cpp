@@ -8,13 +8,6 @@ ResourceGetSklMat::ResourceGetSklMat()
     // (only the members are constructed)
 }
 
-// 0x002D1380 slot 0x00
-// 0x002D1328 (deleting dtor)
-ResourceGetSklMat::~ResourceGetSklMat()
-{
-    // (only the members are destroyed)
-}
-
 // 0x002D0F90 slot 0x08 (name is ours)
 bool ResourceGetSklMat::Create(const char* path)
 {

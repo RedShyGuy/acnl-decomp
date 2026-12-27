@@ -8,13 +8,6 @@ SoundHandleBindSeq::SoundHandleBindSeq()
     // (only the members are constructed)
 }
 
-// 0x002E83C0
-// 0x002E8394 (deleting dtor)
-SoundHandleBindSeq::~SoundHandleBindSeq()
-{
-    // (only the members are destroyed)
-}
-
 // 0x002E82EC
 void SoundHandleBindSeq::BindSequence()
 {

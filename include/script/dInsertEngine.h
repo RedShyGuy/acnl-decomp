@@ -15,7 +15,8 @@ class InsertEngine : public ::script::MsgEngine
 public:
     // (inline)
     InsertEngine(Insert* pInsert, bool isLineFeedUpdate) : m_pInsert(pInsert), m_IsLineFeedUpdate(isLineFeedUpdate) {}
-    virtual ~InsertEngine();
+    // 0x005E3740 (deleting dtor)
+    virtual ~InsertEngine() {} // 0x005E3750 slot 0x00
     virtual void OnChar(const CharInfo* info); // 0x005E27B4 slot 0x14
     virtual void OnTag(const Tag* tag); // 0x005E36EC slot 0x18
 

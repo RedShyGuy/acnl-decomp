@@ -34,6 +34,7 @@ nn::pia::local::LocalSessionSearchCriteria::~LocalSessionSearchCriteria()
 {
     // empty (in the original too)
 }
+
 } // namespace local
 } // namespace pia
 } // namespace nn

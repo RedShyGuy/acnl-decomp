@@ -1190,20 +1190,6 @@ bool Passport::ReadArchive()
     return m_Reader.ReadArc("Layout/passWin/m_psprt.arc") && m_KeyReader.ReadArc("Layout/Key/key16.arc");
 }
 
-// 0x006B1030 slot 0x20
-// 0x00776A0C (thunk)
-void Passport::Update()
-{
-    SimpleCommentWindow* comment = &m_Comment;
-    if (!m_Comment.m_IsTextChecked && comment->m_TextCheck.IsDone()) {
-        comment->m_Render.SetText(&comment->m_Comment);
-        comment->m_Render.CommitText();
-        comment->m_IsTextChecked = true;
-    }
-    Call();
-    m_BadgeExplain.ExplainWindow::Update();
-}
-
 // 0x006B1124 slot 0x28
 // 0x006B111C (thunk)
 bool Passport::Finalize()

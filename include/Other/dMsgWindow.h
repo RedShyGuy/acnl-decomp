@@ -26,7 +26,7 @@ public:
     static const u32 EXTRA_TEXT_BOX_NUM = 5;
 
     MsgWindow(); // 0x006E751C
-    virtual ~MsgWindow(); // 0x006E7754 slot 0x00
+    virtual ~MsgWindow() {} // 0x006E7754 slot 0x00
     // 0x006E76A8 (deleting dtor)
     virtual const char* GetName(Func func) const; // 0x0082D7B8 slot 0x08
 

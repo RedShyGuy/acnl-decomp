@@ -8,13 +8,6 @@ ButtonBase::ButtonBase() : m_State(STATE_IDLE), m_IsActive(true), m_pDesc(NULL),
 {
 }
 
-// 0x004F3AF8 slot 0x00
-// 0x004F3AC8 (deleting dtor)
-ButtonBase::~ButtonBase()
-{
-    // (only the base is destroyed)
-}
-
 // 0x004F372C slot 0x14
 void ButtonBase::SetVisible(bool visible, bool playAnimation)
 {

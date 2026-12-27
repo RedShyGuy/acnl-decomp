@@ -9,7 +9,8 @@ class SoundFader
 {
 public:
     SoundFader() : m_Value(0.0f), m_Target(0.0f), m_Step(0.0f), m_Frames(-1) {} // 0x0012F8B8
-    virtual ~SoundFader();
+    // 0x001B0B48 (deleting dtor)
+    virtual ~SoundFader() {} // 0x0013E1A8
     // the value and the target, no movement
     virtual void Reset(f32 value); // 0x0012F8A4 slot 0x08
     // one frame; returns the value

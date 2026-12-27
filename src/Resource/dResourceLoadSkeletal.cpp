@@ -10,13 +10,6 @@ ResourceLoadSkeletal::ResourceLoadSkeletal()
 }
 
 // (both entries call the body with the VTT argument)
-// 0x00321F30 (vtt body)
-// 0x00321F20 slot 0x00
-// 0x00321F0C (deleting dtor)
-ResourceLoadSkeletal::~ResourceLoadSkeletal()
-{
-    // (only the members are destroyed)
-}
 
 // 0x00321E2C slot 0x0C (name is ours)
 void ResourceLoadSkeletal::Destroy()

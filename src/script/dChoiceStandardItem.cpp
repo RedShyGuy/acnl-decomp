@@ -128,12 +128,6 @@ bool ChoiceStandardItem::IsWindowClosed()
     return m_Window.IsClosed();
 }
 
-// 0x0075C200 slot 0x18 (name is ours)
-s32 ChoiceStandardItem::GetCursor() const
-{
-    return m_Window.m_Cursor;
-}
-
 // 0x0075C210 slot 0x20 (name is ours)
 bool ChoiceStandardItem::IsCancelPressed() const
 {

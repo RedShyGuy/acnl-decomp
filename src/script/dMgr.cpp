@@ -99,11 +99,10 @@ void Mgr::deleteInstance()
 // 0x005EA3CC (deleting dtor)
 script::Mgr::SingletonDisposer_::~SingletonDisposer_()
 {
-    if (this != Mgr::s_pSingletonDisposer) {
-        return;
+    if (this == Mgr::s_pSingletonDisposer) {
+        Mgr::s_pSingletonDisposer = NULL;
+        Mgr::s_pInstance = NULL;
     }
-    Mgr::s_pSingletonDisposer = NULL;
-    Mgr::s_pInstance = NULL;
 }
 
 // 0x005EA444 (name is ours)

@@ -19,7 +19,8 @@ public:
     };
 
     SoundMelodyPlayerOneSeqBase(); // 0x00136128
-    virtual ~SoundMelodyPlayerOneSeqBase(); // 0x0034350C slot 0x00
+    // 0x003434E8 (deleting dtor)
+    virtual ~SoundMelodyPlayerOneSeqBase() {} // 0x0034350C slot 0x00
     // starts the sequence with the notes
     virtual void Setup(); // 0x0034337C slot 0x08
 

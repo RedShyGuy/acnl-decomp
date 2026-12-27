@@ -351,28 +351,10 @@ CatalogBase::CatalogBase()
 {
 }
 
-// 0x001C5CF4 slot 0x00
-// 0x001C5C50 (deleting dtor)
-CatalogBase::~CatalogBase()
-{
-    // (only the members are destroyed)
-}
-
 // 0x002988A0 slot 0x38 (falls into CommonScrollBar::Scroll)
 void CatalogBase::InitializeScroll()
 {
     m_ScrollBar.Scroll(0);
-}
-
-// 0x00299F00 slot 0x48
-void CatalogBase::ApplyScroll()
-{
-    // one frame of the scroll bar without the cursor keys and without input
-    m_ScrollBar.m_IsPadEnabled = false;
-    m_ScrollBar.SetFrozen(true);
-    m_ScrollBar.Process();
-    m_ScrollBar.m_IsPadEnabled = true;
-    m_ScrollBar.SetFrozen(false);
 }
 
 // 0x002F88F4 slot 0x0C

@@ -19,7 +19,7 @@ public:
     SoundMelodyMgr(); // 0x001289F0
     // 0x002771F0
     // 0x0027718C (deleting dtor)
-    virtual ~SoundMelodyMgr();
+    virtual ~SoundMelodyMgr() {} // 0x002771F0
     virtual void initialize(sead::AudioMgr* mgr, sead::Heap* heap); // 0x004DBB90 slot 0x14
     virtual void calc(); // 0x002770E8 slot 0x1C
 

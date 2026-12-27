@@ -14,7 +14,8 @@ class BeaconReader : public ::nn::nwm::CTR::BssReader
 public:
     BeaconReader() : m_pData(NULL), m_Size(0) {}
     // 0x003E23BC slot 0x00 (deleting dtor 0x003E23B8)
-    virtual ~BeaconReader();
+    // 0x003E23B8 (deleting dtor)
+    virtual ~BeaconReader() {} // 0x003E23BC slot 0x00
     virtual const u8* GetIePointer() const; // 0x0072ECCC slot 0x08 (name is ours)
     virtual u32 GetIeSize() const; // 0x0072ECDC slot 0x0C (name is ours)
 

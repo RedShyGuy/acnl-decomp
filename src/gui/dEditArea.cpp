@@ -186,10 +186,4 @@ EditArea::EditArea(const Description& desc, lyt::TextArea* textArea)
     sys::g_pTextManager->m_pSoundPane = textArea->m_pCursorPane;
 }
 
-// 0x00500198 slot 0x00
-// 0x00500168 (deleting dtor)
-EditArea::~EditArea()
-{
-    // (only the base is destroyed)
-}
 } // namespace gui

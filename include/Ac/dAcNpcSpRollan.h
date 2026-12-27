@@ -49,7 +49,9 @@ public:
         }
         // (the destructor is the one of NpcTalkRecept)
         // 0x00210420 slot 0x04 (deleting dtor)
-        ~TalkRecept();
+        // 0x00773624 (thunk)
+        // 0x00773610 (deleting thunk)
+        ~TalkRecept() {} // 0x00210430 (a b into the destructor of NpcTalkRecept)
         // the name, the flow of m_Mode and the two flags of the main room of the house of the current player
         void vf_0x104(); // 0x0020EDF4 slot 0x104
         // the item event with the target 1: the 3,000 bells

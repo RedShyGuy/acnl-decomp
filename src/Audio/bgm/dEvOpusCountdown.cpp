@@ -102,10 +102,3 @@ void audio::bgm::EvOpusCountdown::End(bool isReplaced)
     }
     Stop();
 }
-
-// 0x005870E0
-// 0x005870DC (deleting dtor)
-audio::bgm::EvOpusCountdown::~EvOpusCountdown()
-{
-    // empty (in the original too)
-}

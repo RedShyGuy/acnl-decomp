@@ -11,13 +11,6 @@ namespace {
 const u32 DECO_BUFFER_OPTION = 16;
 } // namespace
 
-// 0x00592074 slot 0x00
-// 0x00592030 (deleting dtor)
-fgobj::ObjectDeco::~ObjectDeco()
-{
-    // (only the members are destroyed)
-}
-
 // 0x00591FFC slot 0x10
 bool fgobj::ObjectDeco::vf_0x10()
 {

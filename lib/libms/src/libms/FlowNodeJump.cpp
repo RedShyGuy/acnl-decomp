@@ -8,11 +8,4 @@ libms::FlowNodeJump::FlowNodeJump(const FlowNode& node) : FlowNode(node)
 {
 }
 
-// 0x005B2194
-// 0x005B2190 (deleting dtor)
-libms::FlowNodeJump::~FlowNodeJump()
-{
-    // empty (in the original too)
-}
-
 } // namespace libms

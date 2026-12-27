@@ -42,7 +42,7 @@ public:
     {
     }
     // 0x006F6ACC (deleting dtor)
-    virtual ~TenkeyPad(); // 0x006F6B4C slot 0x00
+    virtual ~TenkeyPad() {} // 0x006F6B4C slot 0x00
 
     // the digits after the press of the buttons: 0 for C, one less for B (the press is being chosen)
     s8 GetNextDigitNum(); // 0x006F5EBC

@@ -11,7 +11,7 @@ class PatchimTargetEngine : public ::script::MsgEngine
 {
 public:
     PatchimTargetEngine() : m_LastChar(0) {}
-    virtual ~PatchimTargetEngine(); // 0x005E9DC0 slot 0x00
+    virtual ~PatchimTargetEngine() {} // 0x005E9DC0 slot 0x00
     // 0x005E9DB0 slot 0x04 (deleting dtor)
     virtual void OnChar(const CharInfo* info); // 0x005E9D84 slot 0x14
 

@@ -11,7 +11,7 @@ class MoveFromTalkReceptBase : public ::script::ITalkRecept, public ::script::IF
 {
 public:
     MoveFromTalkReceptBase(); // ctor address unknown
-    virtual ~MoveFromTalkReceptBase(); // 0x00330CC0 slot 0x00 | slot vf_0x00 of script::ITalkRecept
+    virtual ~MoveFromTalkReceptBase() {} // 0x00330CC0 slot 0x00 | slot vf_0x00 of script::ITalkRecept
     // 0x00330C94 slot 0x04 | slot vf_0x04 of script::ITalkRecept (deleting dtor)
     virtual void Slot94(); // 0x00330B38 slot 0x94
     virtual void OnMessageStart(script::TalkLabel* message); // 0x00330430 slot 0x9C

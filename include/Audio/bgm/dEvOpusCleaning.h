@@ -14,7 +14,8 @@ class EvOpusCleaning : public ::audio::bgm::EvOpusBase
 {
 public:
     EvOpusCleaning() : m_IsActive(0), m_IsStageStopped(0) {}
-    virtual ~EvOpusCleaning();
+    // 0x005869C8 (deleting dtor)
+    virtual ~EvOpusCleaning() {} // 0x005869CC
 
     virtual void Reset() // 0x005868F8 slot 0x00
     {

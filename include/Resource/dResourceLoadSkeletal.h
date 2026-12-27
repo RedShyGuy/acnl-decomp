@@ -15,7 +15,8 @@ class ResourceLoadSkeletal : public ::ResourceGetSkeletal
 {
 public:
     ResourceLoadSkeletal(); // 0x00321E5C
-    virtual ~ResourceLoadSkeletal(); // 0x00321F20 slot 0x00
+    // 0x00321F30 (vtt body)
+    virtual ~ResourceLoadSkeletal() {} // 0x00321F20 slot 0x00
     // 0x00321F0C (deleting dtor)
     // (the file is unloaded as well)
     void Destroy(); // 0x00321E2C slot 0x0C

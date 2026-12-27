@@ -72,7 +72,7 @@ public:
         m_Timer.time = 0.0f;
     }
 
-    virtual ~TalkRuby(); // 0x005FE290 slot 0x00
+    virtual ~TalkRuby() {} // 0x005FE290 slot 0x00
     // 0x005FE280 slot 0x04 (deleting dtor)
     virtual void Begin(); // 0x005FE204 slot 0x08
     virtual void End(); // 0x005FE1F4 slot 0x0C

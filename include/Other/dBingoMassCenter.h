@@ -16,7 +16,7 @@ public:
 
     // (inline in the constructor of BsMenuBingoCard)
     BingoMassCenter() {}
-    ~BingoMassCenter(); // 0x00283AD0 slot 0x00
+    ~BingoMassCenter() {} // 0x00283AD0 slot 0x00
     // 0x00283A64 slot 0x04 (deleting dtor)
     // (inline: BsMenuBingoCard::Initialize has it embedded)
     void Setup(ssys::ma::lyt::ArcResAccReader* reader) // 0x002839C4 slot 0x08

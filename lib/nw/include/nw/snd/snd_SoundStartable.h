@@ -15,8 +15,8 @@ class SoundHandle;
 class SoundStartable
 {
 public:
-    // the results of starting a sound (names are ours, after the code that returns them)
-    enum StartResult
+    // the codes of a StartResult (names are ours, after the code that returns them)
+    enum StartCode
     {
         START_SUCCESS = 0,
         START_ERR_LOW_PRIORITY = 1,           // the players play sounds of a higher priority
@@ -31,7 +31,24 @@ public:
         START_ERR_INVALID_PLAYER = 14,
         START_ERR_INVALID_START_LABEL = 15,   // no start label of the sequence
         START_ERR_INVALID_WARC = 18,          // the wave archive of a bank (Util::GetWaveArchiveOfBank)
+        START_ERR_RESETTING = 128,            // sead::AudioPlayerCtr while its audio is reset
         START_ERR_UNKNOWN = 255,
+    };
+
+    // the result of starting a sound: a class around its code. The callers read the code from the low byte of r0
+    // (tst r0, #255) and the functions of nw that pass a result on mask it (and r0, r0, #255), both as with a
+    // returned one-byte class (names are ours)
+    class StartResult
+    {
+    public:
+        StartResult(StartCode code) : m_Code(code) {}
+        StartCode GetCode() const { return m_Code; }
+        bool IsSuccess() const { return m_Code == START_SUCCESS; }
+        bool operator==(StartCode code) const { return m_Code == code; }
+        bool operator!=(StartCode code) const { return m_Code != code; }
+
+    private:
+        StartCode m_Code;
     };
 
     // how a sound starts (names are ours)

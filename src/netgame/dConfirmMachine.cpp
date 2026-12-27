@@ -23,13 +23,6 @@ void netgame::ConfirmMachine::Update(PlayerNo player, bool isOpen)
     }
 }
 
-// 0x00624A08 slot 0x00 (name after libgarden)
-// 0x00624A04 (deleting dtor)
-netgame::ConfirmMachine::~ConfirmMachine()
-{
-    // empty (in the original too)
-}
-
 // 0x0075F814 (name is ours)
 bool netgame::ConfirmMachine::IsComplete() const
 {

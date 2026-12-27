@@ -299,13 +299,6 @@ ItemSelectNameWindow::ItemSelectNameWindow()
 {
 }
 
-// 0x0031F37C
-// 0x0031F33C (deleting dtor)
-ItemSelectNameWindow::~ItemSelectNameWindow()
-{
-    // (only the members are destroyed)
-}
-
 // 0x00724BD0
 bool ItemSelectNameWindow::IsWaiting() const
 {

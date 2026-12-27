@@ -28,10 +28,4 @@ void CatEngine::Cat(IWord* dst, const IWord* src)
     engine.Copy(&rest, src);
 }
 
-// 0x005FEB74 slot 0x00
-// 0x005FEB64 (deleting dtor)
-CatEngine::~CatEngine()
-{
-    // (only the base is destroyed)
-}
 } // namespace script

@@ -18,12 +18,11 @@ UiMgr::SingletonDisposer_* UiMgr::s_pSingletonDisposer = NULL;
 // 0x005EB134 (deleting dtor)
 UiMgr::SingletonDisposer_::~SingletonDisposer_()
 {
-    if (this != UiMgr::s_pSingletonDisposer) {
-        return;
+    if (this == UiMgr::s_pSingletonDisposer) {
+        UiMgr::s_pSingletonDisposer = NULL;
+        UiMgr::s_pInstance->~UiMgr();
+        UiMgr::s_pInstance = NULL;
     }
-    UiMgr::s_pSingletonDisposer = NULL;
-    UiMgr::s_pInstance->~UiMgr();
-    UiMgr::s_pInstance = NULL;
 }
 
 // 0x005EB26C (name is ours)

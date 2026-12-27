@@ -18,14 +18,6 @@ WordNumDigit::~WordNumDigit()
     // empty (in the original too)
 }
 
-// 0x005E3DD4 slot 0x1C
-void WordNumDigit::Clear()
-{
-    WordPtr::Clear();
-    m_Info.Reset();
-    m_Kind = 0;
-    m_Value = 0;
-}
 } // namespace script
 
 // 0x00312CD4 (name is ours)

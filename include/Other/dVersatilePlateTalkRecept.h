@@ -13,7 +13,10 @@ class VersatilePlateTalkRecept : public ::ObjTalkRecept
 {
 public:
     explicit VersatilePlateTalkRecept(DemoActor* actor); // 0x0033EF4C
-    virtual ~VersatilePlateTalkRecept(); // 0x0033EFF4 slot 0x00
+    // 0x0033EFD0 (deleting dtor)
+    // 0x00773DC8 (thunk)
+    // 0x00773DA4 (deleting thunk)
+    virtual ~VersatilePlateTalkRecept() {} // 0x0033EFF4 slot 0x00
     // 0x0033EFD0 slot 0x04 (deleting dtor)
     // the file m_File and, with an actor, the message m_Number, if the file is set
     void SetupTalk(); // 0x0033EEE8 slot 0x104

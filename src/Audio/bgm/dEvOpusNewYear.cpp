@@ -50,10 +50,3 @@ void audio::bgm::EvOpusNewYear::End(bool isReplaced)
     m_Fade = isReplaced ? 20 : 0;
     Stop();
 }
-
-// 0x0058616C
-// 0x00586168 (deleting dtor)
-audio::bgm::EvOpusNewYear::~EvOpusNewYear()
-{
-    // empty (in the original too)
-}

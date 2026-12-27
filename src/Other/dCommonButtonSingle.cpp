@@ -26,6 +26,21 @@ const f32 CURSOR_OFFSET_RATE = 0.2f;
 // 0x009AC084
 ssys::ma::LoadSplit CommonButtonSingle::s_Archive;
 
+// 0x002E0ED4
+void CommonButtonSingle::StartIn()
+{
+    if (!m_IsBack) {
+        m_Garden.SetText(&m_Word);
+        m_Garden.CommitText();
+    }
+    if (!m_IsDisabled) {
+        ButtonActionNode::Select(false);
+    }
+    m_ButtonLayout.BindAnimation(&m_InAnim);
+    m_InAnim.SetFrame(0.0f);
+    m_pState = &CommonButtonSingle::State_In;
+}
+
 // 0x002E0778
 void CommonButtonSingle::StartOut()
 {
@@ -257,21 +272,6 @@ void CommonButtonSingle::AnimateLayout()
         m_Garden.CommitText();
     }
     m_ButtonLayout.Animate();
-}
-
-// 0x002E0ED4
-void CommonButtonSingle::StartIn()
-{
-    if (!m_IsBack) {
-        m_Garden.SetText(&m_Word);
-        m_Garden.CommitText();
-    }
-    if (!m_IsDisabled) {
-        ButtonActionNode::Select(false);
-    }
-    m_ButtonLayout.BindAnimation(&m_InAnim);
-    m_InAnim.SetFrame(0.0f);
-    m_pState = &CommonButtonSingle::State_In;
 }
 
 // 0x002E0F5C

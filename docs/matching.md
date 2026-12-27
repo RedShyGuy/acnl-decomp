@@ -25,7 +25,11 @@ Optimization levels, matching functions per library in the first samples (2026-1
 | asr | 22 | 2 | 2 | 1 |
 | game | 12 | 10 | 10 | 8 |
 
-`-O3 -Otime` is used for everything (nn is undecided, parts of it may be `-O2`). `--debug` (486 functions) and
+`-O3 -Otime` is used for everything (nn is undecided, parts of it may be `-O2`) except the Thumb code of the C
+library (`lib/clib/**/*Thumb.cpp`), which is `-O2 -Ospace`: only then the deleting destructors of the type_info
+classes call the complete ones and the derived destructors call `~__class_type_info` (116 instead of 107 functions
+of clib; `-O3 -Ospace` 115, `-O1 -Ospace` 109; the ARM files of clib lose with it, 113, and the Thumb files of the
+game too). `--debug` (486 functions) and
 `--fpmode=fast` (529 functions) change nothing.
 
 Open: the original calls `sprintf`, `swprintf` and `vsnprintf` of the C library itself (sead, pia, mw, imgdb,
@@ -326,6 +330,17 @@ points to `.data` + offset where one of our variables starts refers to that vari
 compares it with the variable's address, because a gap of the original (rule 4) moves everything
 behind it.
 
+
+Examples of these rules: `BsBalloonChat::s_pInstance = NULL` puts the pointer in front of `g_BalloonItem` (a
+constructed object), as in the original; `g_FlagCenterKind0`, the names of the bulletin board and
+`s_ResourceFileNames` of nw::lyt were defined in the order of their addresses (rule 3, the definitions of one
+namespace); the allocator of dNetCec is a variable of `net::cec` (its class is in the unnamed namespace, the
+variable is not: a nested namespace would put it in front of the pointers), and the unused `f32` of dSvFgName.cpp is
+in the unnamed namespace (it lies behind the statics of SvFgName, but the static initializer computes it first,
+so it is defined first). A block of one file that another file addresses through its base (the save thread:
+dSvProc.cpp and dSaveProcess.cpp, whose functions read `g_SvIdentity` and its file name, rule 4) is one
+`--multifile` group.
+
 Not reproducible: the gaps of rule 4 in `nex_Core_Blob` (the 0xFF byte at 0x96C910, 1000 at 0x96C988,
 60000 at 0x96CA14, …), applet 0x975AD0, gxlow 0x97E8C8 (`"gsp::Lcd"`), fs 0x975F14, cec 0x975BB7/0x975BBE, pia 0x97F9F8. Their
 variables were used only by functions armlink removed; every access through the base of such a
@@ -333,6 +348,10 @@ section after the gap has a different offset.
 
 ## Destructors and empty functions
 
+- `match.py` accepts the address of another copy of a function (`// 0x... (copy)`) or of ARMCC's helper `b f`
+  as a literal (the element destructor of `__aeabi_vec_dtor`: 0x001CC0BC for `WordFix<33u>`, 0x006EF8AC for
+  `RenderGarden`), and a call of a `nop` in front of the callee (an entry whose first call armlink removed, e.g.
+  0x0012624C in front of `FileData::Load`, 0x002E98F0 in front of `~SoundObjWithMelody`).
 - A vptr store in an apparently empty destructor: a member with an inline empty user destructor, or
   macro code that is empty in the release build.
 - `nop` in a destructor chain or a function: the call of an empty function that is defined out of line

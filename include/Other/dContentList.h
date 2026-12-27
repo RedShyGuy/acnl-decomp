@@ -42,7 +42,7 @@ public:
         }
     }
     // 0x001C8670 (deleting dtor)
-    ~ContentList(); // 0x001C86EC slot 0x00
+    ~ContentList() {} // 0x001C86EC slot 0x00
     bool Finalize(); // 0x001C85F4 slot 0x18
     void Setup(const InitArg& arg); // 0x001C7F84 slot 0x28
     const char* GetButtonGroupName() { return "G_btn"; } // 0x0070E6B4 slot 0x34

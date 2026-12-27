@@ -15,13 +15,6 @@ const RollTextLicence::Info RollTextLicence::s_StateInfos[5] = {
     {"Out", &RollTextLicence::Trans_Out, &RollTextLicence::State_Out},
 };
 
-// 0x002A30F4 (name after the RTTI)
-// 0x002A30A4 (deleting dtor)
-RollTextLicence::~RollTextLicence()
-{
-    // (only the members are destroyed)
-}
-
 inline void RollTextLicence::SetText(u32 label)
 {
     script::WordFix<TEXT_LENGTH> text;

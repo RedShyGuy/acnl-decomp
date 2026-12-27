@@ -14,8 +14,14 @@ public:
     WordPtr(char16* buffer, u32 size); // 0x003081E8 (the stub name of symbols.json is WordPtr())
     virtual ~WordPtr(); // 0x00308368 slot 0x00 | libgarden
     // 0x005FDA88 slot 0x04 (deleting dtor)
-    virtual char16* GetWord(); // 0x005FDA64 slot 0x08 | libgarden
-    virtual const char16* GetWord() const; // 0x0075DC78 slot 0x0C | libgarden
+    virtual char16* GetWord() // 0x005FDA64 slot 0x08 | libgarden
+    {
+        return m_pBuffer;
+    }
+    virtual const char16* GetWord() const // 0x0075DC78 slot 0x0C | libgarden
+    {
+        return m_pBuffer;
+    }
     virtual u32 GetSize() const; // 0x0075DC60 slot 0x10 | libgarden
     // copies a text (without tags into a word of the save data; a save text with tags clears the word)
     virtual void Copy(const IWord& src); // 0x005FD774 slot 0x14

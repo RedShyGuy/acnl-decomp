@@ -19,7 +19,7 @@ public:
     // (inline in BsMenuPassport)
     ChangeMenuWindow() : m_CanUseCensus(true), m_IsShown(true) {}
     // 0x002B7984 (deleting dtor)
-    ~ChangeMenuWindow(); // 0x002B79E0 slot 0x00
+    ~ChangeMenuWindow() {} // 0x002B79E0 slot 0x00
     bool ReadArchive(); // 0x002B7948 slot 0x1C
     ssys::ma::lyt::ArcResAccReader* GetReader(); // 0x002B793C slot 0x20
     void SetupExtra(const InitArg& arg); // 0x002B75F4 slot 0x2C

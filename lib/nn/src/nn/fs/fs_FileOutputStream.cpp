@@ -60,12 +60,5 @@ nn::Result nn::fs::FileOutputStream::TryFlush()
     return FileBase::TryFlush();
 }
 
-// 0x00346510 slot 0x00
-// 0x003464D0 slot 0x04 (deleting dtor)
-nn::fs::FileOutputStream::~FileOutputStream()
-{
-    // ~FileBase closes the file
-}
-
 } // namespace fs
 } // namespace nn

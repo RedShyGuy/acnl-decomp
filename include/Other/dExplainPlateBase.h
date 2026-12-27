@@ -27,7 +27,7 @@ class ExplainPlateBase
 public:
     ExplainPlateBase(); // 0x002B84BC
     // 0x002B84F4 (deleting dtor)
-    virtual ~ExplainPlateBase(); // 0x002B851C slot 0x00
+    virtual ~ExplainPlateBase() {} // 0x002B851C slot 0x00
     // the input of the plate (empty here)
     virtual void Update(); // 0x002B84B8 slot 0x08
     // the button of the plate (empty here; isFish: the fish panes, else the insect panes)

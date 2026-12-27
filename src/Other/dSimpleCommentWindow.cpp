@@ -105,10 +105,3 @@ bool SimpleCommentWindow::Finalize()
     m_Render.Clear();
     return result;
 }
-
-// 0x002FEE30 slot 0x00
-// 0x002FECA0 (deleting dtor)
-SimpleCommentWindow::~SimpleCommentWindow()
-{
-    // (only the members are destroyed)
-}

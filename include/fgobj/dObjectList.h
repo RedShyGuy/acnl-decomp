@@ -11,6 +11,7 @@ class ObjectList : public ::ssys::st::ListPriority
 {
 public:
     ObjectList() {}
-    virtual ~ObjectList(); // 0x00592564 slot 0x00 | slot vf_0x00 of ssys::st::List
+    // 0x00592560 (deleting dtor)
+    virtual ~ObjectList() {} // 0x00592564 slot 0x00 | slot vf_0x00 of ssys::st::List
 };
 } // namespace fgobj

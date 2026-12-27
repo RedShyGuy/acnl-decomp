@@ -46,7 +46,7 @@ public:
     typedef bool (*SendFunction)(const nn::pia::StationId* stationId, const void* data, u32 size);
 
     Sender(); // 0x0051B4B0
-    ~Sender(); // 0x0051B564
+    ~Sender() {} // 0x0051B564
 
     // a request to send the data to the station (NULL if none is free)
     Handle* Send(const nn::pia::StationId* stationId, const void* data, u32 size); // 0x0051B40C

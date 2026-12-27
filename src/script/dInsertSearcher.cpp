@@ -3,12 +3,6 @@
 #include "script/dSeqEngine.h"
 
 namespace script {
-// 0x005E6E6C slot 0x00
-// 0x005E6E5C (deleting dtor)
-InsertSearcher::~InsertSearcher()
-{
-    // empty (in the original too)
-}
 
 // 0x005E6D3C
 IWord* InsertSearcher::Search(const char16* const* text, u8 kind, u8 argIndex, s32 group, s32 index)

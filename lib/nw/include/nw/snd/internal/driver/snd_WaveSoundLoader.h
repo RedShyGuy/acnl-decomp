@@ -51,7 +51,8 @@ public:
     public:
         // (inline)
         DataLoadTask() : m_pWaveSoundFile(NULL), m_pWaveFile(NULL) {}
-        virtual ~DataLoadTask(); // 0x004C9BB8 slot 0x00
+        // 0x004CD9A8 (deleting dtor)
+        virtual ~DataLoadTask() {} // 0x004C9BB8 slot 0x00
 
         virtual void Execute(); // 0x004CD88C slot 0x08 | fefates:bytes
 

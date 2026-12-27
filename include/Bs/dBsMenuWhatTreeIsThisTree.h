@@ -50,7 +50,10 @@ public:
     };
 
     BsMenuWhatTreeIsThisTree(); // 0x0033D89C (name after the RTTI)
-    ~BsMenuWhatTreeIsThisTree(); // 0x0033DAA0
+    // 0x0033D9EC (deleting dtor)
+    // 0x00777F44 (thunk)
+    // 0x00777E90 (deleting thunk)
+    ~BsMenuWhatTreeIsThisTree() {} // 0x0033DAA0
     oml::framework::Result Initialize(); // 0x0033D220 slot 0x0C
     oml::framework::Result Finalize(); // 0x0033D6CC slot 0x18
     oml::framework::Result Calc(); // 0x0033D5A8 slot 0x24

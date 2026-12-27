@@ -38,10 +38,16 @@ public:
     // 0x004BA000 (deleting dtor)
     // the command buffer is released as well
     virtual void Finalize(); // 0x004BA244 slot 0x08 (name is ours)
-    virtual void DrawBegin(u32 flags); // 0x004D8658 slot 0x0C (name is ours)
+    virtual void DrawBegin(u32 flags) // 0x004D8658 slot 0x0C (name is ours)
+    {
+        RectDrawer::DrawBegin(flags);
+    }
     // the textures are reset first
     virtual u32* DrawBegin(u32* pCommand, u32 flags); // 0x004D8594 slot 0x10 (name is ours)
-    virtual void DrawEnd(u32 flags); // 0x004D8558 slot 0x14 (name is ours)
+    virtual void DrawEnd(u32 flags) // 0x004D8558 slot 0x14 (name is ours)
+    {
+        RectDrawer::DrawEnd(flags);
+    }
     // the pending quads are drawn first
     virtual u32* DrawEnd(u32* pCommand, u32 flags); // 0x004D84F4 slot 0x18 (name is ours)
 

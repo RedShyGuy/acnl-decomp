@@ -785,13 +785,6 @@ AcObjectBase::AcObjectBase()
     m_IsUpdateFramesHidden = false;
 }
 
-// 0x001F5664 slot 0x00
-// 0x001F5654 slot 0x04 (deleting dtor)
-AcObjectBase::~AcObjectBase()
-{
-    // (only the bases are destroyed)
-}
-
 // 0x0071272C (name is ours)
 f32 AcObjectBase::GetGroundHeight() const
 {

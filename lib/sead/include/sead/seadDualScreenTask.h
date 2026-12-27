@@ -15,7 +15,7 @@ class DualScreenTask : public ::sead::TaskBase
 {
 public:
     DualScreenTask(const TaskConstructArg& arg, const char* name); // 0x001259E4
-    virtual ~DualScreenTask(); // 0x00544F68 slot 0x00 | nintendogs:bytes
+    virtual ~DualScreenTask() {} // 0x00544F68 slot 0x00 | nintendogs:bytes
     // 0x00544EFC slot 0x04 (deleting dtor)
     // whether the class is the one of typeInfo or derives from it
     virtual bool isKindOf(const RuntimeTypeInfo::Interface* typeInfo) const // 0x0074BF14 (name is ours)

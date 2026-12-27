@@ -95,10 +95,4 @@ void sead::MethodTreeNode::detachAll()
     mCriticalSection = NULL;
 }
 
-// 0x00545410 slot 0x00 | slot vf_0x00 of sead::IDisposer
-// 0x005453E4 (deleting dtor)
-sead::MethodTreeNode::~MethodTreeNode()
-{
-    detachAll();
-}
 } // namespace sead

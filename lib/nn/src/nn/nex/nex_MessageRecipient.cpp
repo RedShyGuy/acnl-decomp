@@ -2,6 +2,7 @@
 
 namespace nn {
 namespace nex {
+
 // 0x00382714 slot 0x00
 // 0x00382710 (deleting dtor)
 nn::nex::MessageRecipient::~MessageRecipient()

@@ -31,7 +31,7 @@ public:
         {
         }
         Step(const Step& other) : m_pFunction(other.m_pFunction), m_pName(other.m_pName) {}
-        virtual ~Step(); // 0x0037DB14 slot 0x00
+        virtual ~Step() {} // 0x0037DB14 slot 0x00
         // 0x0037DB10 slot 0x04 (deleting dtor)
 
         Function m_pFunction; // 0x04

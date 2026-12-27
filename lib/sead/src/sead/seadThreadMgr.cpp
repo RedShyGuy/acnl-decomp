@@ -26,12 +26,11 @@ sead::ThreadMgr::ThreadMgr() : mList(), mListCS(), mMainThread(NULL), mThreadPtr
 // 0x00562A5C (deleting dtor)
 sead::ThreadMgr::SingletonDisposer_::~SingletonDisposer_()
 {
-    if (this != ThreadMgr::s_pSingletonDisposer) {
-        return;
+    if (this == ThreadMgr::s_pSingletonDisposer) {
+        ThreadMgr::s_pSingletonDisposer = NULL;
+        ThreadMgr::s_pInstance->~ThreadMgr();
+        ThreadMgr::s_pInstance = NULL;
     }
-    ThreadMgr::s_pSingletonDisposer = NULL;
-    ThreadMgr::s_pInstance->~ThreadMgr();
-    ThreadMgr::s_pInstance = NULL;
 }
 
 // 0x00562B14 slot 0x04 | slot vf_0x04 of sead::ThreadMgr

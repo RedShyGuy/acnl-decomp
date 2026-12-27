@@ -26,10 +26,4 @@ bool CmpEngine::Compare(const IWord* a, const IWord* b)
     return false;
 }
 
-// 0x0060080C slot 0x00
-// 0x006007FC (deleting dtor)
-CmpEngine::~CmpEngine()
-{
-    // (only the base is destroyed)
-}
 } // namespace script

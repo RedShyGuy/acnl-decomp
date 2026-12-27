@@ -36,13 +36,6 @@ SoundEnvMgr::SoundEnvMgr()
     m_TourFaders[1].SoundFader::Reset(1.0f);
 }
 
-// 0x001D9A2C
-// 0x001D99C8 (deleting dtor)
-SoundEnvMgr::~SoundEnvMgr()
-{
-    // (only the members are destroyed)
-}
-
 // 0x001D8494
 void SoundEnvMgr::SetRainState(s32 state)
 {

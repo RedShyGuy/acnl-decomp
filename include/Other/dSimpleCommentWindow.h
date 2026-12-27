@@ -23,7 +23,7 @@ public:
     // (inline in Passport)
     SimpleCommentWindow() : m_Render(33), m_IsTextChecked(true) {}
     // 0x002FECA0 (deleting dtor)
-    ~SimpleCommentWindow(); // 0x002FEE30 slot 0x00
+    ~SimpleCommentWindow() {} // 0x002FEE30 slot 0x00
     void Update(); // 0x002FEC4C slot 0x10
     bool Finalize(); // 0x002FEC78 slot 0x18
     void Setup(const InitArg& arg); // 0x002FE984 slot 0x28

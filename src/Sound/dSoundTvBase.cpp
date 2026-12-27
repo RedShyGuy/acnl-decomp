@@ -23,18 +23,6 @@ SoundTvBase::~SoundTvBase()
     Stop();
 }
 
-// 0x001DB544
-void SoundTvBase::Start()
-{
-    if (m_State == STATE_NONE) {
-        m_Obj.m_VolumeScale = 0.0f;
-        m_Obj.Start(&s_Origin, &s_Origin);
-        m_FilterFader.Reset(0.0f);
-        m_VolumeFader.Reset(0.0f);
-        m_State = STATE_STARTED;
-    }
-}
-
 // 0x001DB5A4
 void SoundTvBase::UpdateProgram(s32 frame)
 {

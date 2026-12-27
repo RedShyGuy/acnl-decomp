@@ -12,7 +12,7 @@ class CmpEngine : public ::script::MsgEngine
 {
 public:
     CmpEngine() {}
-    virtual ~CmpEngine(); // 0x0060080C slot 0x00
+    virtual ~CmpEngine() {} // 0x0060080C slot 0x00
     // 0x006007FC slot 0x04 (deleting dtor)
 
     bool Compare(const IWord* a, const IWord* b); // 0x006006E4 (name is ours)

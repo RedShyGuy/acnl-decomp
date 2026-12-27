@@ -12,7 +12,7 @@ class CountCode : public ::script::MsgEngine
 {
 public:
     CountCode(bool unknown, bool isCountReturn) : m_Unknown0x60(unknown), m_IsCountReturn(isCountReturn), m_Count(0) {}
-    virtual ~CountCode(); // 0x00600854 slot 0x00
+    virtual ~CountCode() {} // 0x00600854 slot 0x00
     // 0x00600844 slot 0x04 (deleting dtor)
     virtual void OnChar(const CharInfo* info); // 0x0060081C slot 0x14
     virtual void OnTag(const Tag* tag); // 0x00600840 slot 0x18

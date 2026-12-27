@@ -57,7 +57,8 @@ public:
     };
 
     SoundVolumeMgr(); // 0x00128A5C
-    virtual ~SoundVolumeMgr();
+    // 0x0027A360 (deleting dtor)
+    virtual ~SoundVolumeMgr() {} // 0x0027A3AC
     // the faders, the ducking and the volumes of the players
     virtual void calc(); // 0x0027A03C slot 0x1C
 

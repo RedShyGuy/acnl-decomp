@@ -12,7 +12,8 @@ class SoundHandleBindSeq : public ::sead::SoundHandle
 {
 public:
     SoundHandleBindSeq();
-    virtual ~SoundHandleBindSeq();
+    // 0x002E8394 (deleting dtor)
+    virtual ~SoundHandleBindSeq() {} // 0x002E83C0
     // the handle of the sequence is bound when the sound is a sequence
     void BindSequence(); // 0x002E82EC
 

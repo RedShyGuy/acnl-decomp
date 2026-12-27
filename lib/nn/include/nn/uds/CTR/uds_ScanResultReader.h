@@ -16,7 +16,8 @@ class ScanResultReader
 public:
     // the results of a scan in the buffer (inline; pia local)
     explicit ScanResultReader(const void* pBuffer) : m_pBuffer(pBuffer), m_pCurrent(NULL) {}
-    virtual ~ScanResultReader(); // 0x004685D8 slot 0x00
+    // 0x004685D4 (deleting dtor)
+    virtual ~ScanResultReader() {} // 0x004685D8 slot 0x00
 
     // the next network; its reader has no description at the end
     NetworkDescriptionReader GetNextDescription(); // 0x00468578 | fefates:bytes [tier B]

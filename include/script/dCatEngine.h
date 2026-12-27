@@ -12,7 +12,7 @@ class CatEngine : public ::script::MsgEngine
 {
 public:
     CatEngine() {}
-    virtual ~CatEngine(); // 0x005FEB74 slot 0x00
+    virtual ~CatEngine() {} // 0x005FEB74 slot 0x00
     // 0x005FEB64 slot 0x04 (deleting dtor)
 
     void Cat(IWord* dst, const IWord* src); // 0x005FEA74 (name is ours)

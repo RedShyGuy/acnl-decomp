@@ -12,7 +12,7 @@ class TextAreaTagProcessor : public ::nw::font::TagProcessorBase<wchar_t>
 {
 public:
     TextAreaTagProcessor() {}
-    virtual ~TextAreaTagProcessor(); // 0x00507E64 slot 0x00
+    virtual ~TextAreaTagProcessor() {} // 0x00507E64 slot 0x00
     // 0x00507E60 slot 0x04 (deleting dtor)
     Operation Process(u16 code, nw::font::PrintContext<wchar_t>* pContext); // 0x00507D30 slot 0x08
     Operation CalcRect(nw::ut::Rect* pRect, u16 code, nw::font::PrintContext<wchar_t>* pContext); // 0x00507E38 slot 0x0C

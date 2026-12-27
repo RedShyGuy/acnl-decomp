@@ -13,7 +13,8 @@ class EvOpusNewYearNext : public ::audio::bgm::EvOpusBase
 {
 public:
     EvOpusNewYearNext() {}
-    virtual ~EvOpusNewYearNext();
+    // 0x00587964 (deleting dtor)
+    virtual ~EvOpusNewYearNext() {} // 0x00587968
     virtual bool HasBgm() const // 0x00753EE4 slot 0x2C
     {
         return true;

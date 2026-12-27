@@ -26,7 +26,8 @@ public:
         static const RuntimeTypeInfo::Root s_TypeInfo;
         return &s_TypeInfo;
     }
-    virtual ~AudioSoundArchiveBaseCtr(); // 0x0054D63C slot 0x08
+    // 0x0054D638 (deleting dtor)
+    virtual ~AudioSoundArchiveBaseCtr() {} // 0x0054D63C slot 0x08
     // opens the archive (arg: the path or the data; name of open from the reference symbols)
     virtual bool open(const void* arg) = 0; // slot 0x10
     virtual void close() = 0; // slot 0x14

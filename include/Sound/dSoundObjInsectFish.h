@@ -15,7 +15,7 @@ public:
     SoundObjInsectFish(); // 0x002E92B4
     // 0x002E9378
     // 0x002E9324 (deleting dtor)
-    virtual ~SoundObjInsectFish();
+    virtual ~SoundObjInsectFish() {} // 0x002E9378
     virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x002E91C0 slot 0x10
     virtual sead::SoundHandle* StartSound(u32 soundId); // 0x002E9298 slot 0x1C
     virtual sead::SoundHandle* HoldSound(u32 soundId); // 0x002E91A4 slot 0x24

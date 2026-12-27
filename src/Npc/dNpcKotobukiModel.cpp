@@ -19,10 +19,3 @@ bool NpcKotobukiModel::PlayAnim(u16 id, u32 playMode, u32 flags, f32 frame, f32 
     }
     return result;
 }
-
-// 0x002BB58C
-// 0x002BB57C (deleting dtor)
-NpcKotobukiModel::~NpcKotobukiModel()
-{
-    // (only the base is destroyed)
-}

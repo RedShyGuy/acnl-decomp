@@ -186,7 +186,7 @@ bool g_BalloonItemChanged;
 // 0x0094FD81 (name is ours)
 bool g_BalloonItemFromPocket;
 // 0x0094FD84
-BsBalloonChat* BsBalloonChat::s_pInstance;
+BsBalloonChat* BsBalloonChat::s_pInstance = NULL;
 // 0x0094FD88 (name is ours)
 SvFgName g_BalloonItem;
 // where the sign "Off" is

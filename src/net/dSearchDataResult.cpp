@@ -78,13 +78,6 @@ void* net::SearchDataResult::GetMetaBinaryBuffer()
     return NULL;
 }
 
-// 0x0050D1B0 (name is ours)
-// 0x0050D1A8 (deleting dtor)
-net::SearchDataResult::~SearchDataResult()
-{
-    // empty (in the original too)
-}
-
 // 0x00747AFC (name is ours)
 u32 net::SearchDataResult::GetMetaBinarySize()
 {

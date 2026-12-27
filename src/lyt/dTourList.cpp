@@ -5,11 +5,6 @@
 #include "script/dStrMgr.h"
 #include "ssys/ma/lyt/dArcResAccReader.h"
 
-namespace lyt {
-// (a global of the tour code)
-// 0x0095D734
-void* g_pUnknown95D734 = NULL;
-} // namespace lyt
 
 // 0x0050C51C slot 0x30
 void lyt::TourList::InitializeContents(ssys::ma::lyt::ArcResAccReader* arcReader)
@@ -80,21 +75,14 @@ void lyt::TourList::InitializeContents(ssys::ma::lyt::ArcResAccReader* arcReader
 // 0x0050C90C slot 0x34
 bool lyt::TourList::SetupItems()
 {
-    if (g_pUnknown95D734 == NULL) {
+    if (::TourList::s_pInstance == NULL) {
         m_ItemNum = 0;
         return true;
     }
-    m_ItemNum = Func76FD4C(g_pUnknown95D734);
+    m_ItemNum = Func76FD4C(::TourList::s_pInstance);
     for (u32 i = 0; i < static_cast<u32>(m_ItemNum); i++) {
-        const u32 id = Func76FD78(g_pUnknown95D734, i);
+        const u32 id = Func76FD78(::TourList::s_pInstance, i);
         script::StrMgr::s_pInstance->GetString(&m_Names[i], "STR_Tour_name", id);
     }
     return true;
-}
-
-// 0x0050C9E0 slot 0x00
-// 0x0050C9A0 (deleting dtor)
-lyt::TourList::~TourList()
-{
-    // (only the members and the base are destroyed)
 }

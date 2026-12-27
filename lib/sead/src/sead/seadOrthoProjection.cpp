@@ -31,13 +31,6 @@ sead::OrthoProjection::OrthoProjection()
 {
 }
 
-// 0x00546324 slot 0x08
-// 0x00546320 (deleting dtor)
-sead::OrthoProjection::~OrthoProjection()
-{
-    // empty (in the original too)
-}
-
 // 0x0074C560 slot 0x10 (name is ours)
 s32 sead::OrthoProjection::getProjectionType() const
 {

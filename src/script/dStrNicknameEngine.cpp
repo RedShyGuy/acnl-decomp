@@ -172,10 +172,4 @@ bool StrNicknameEngine::IsContinue()
     return !m_IsError;
 }
 
-// 0x005E8F58 slot 0x00
-// 0x005E8F48 (deleting dtor)
-StrNicknameEngine::~StrNicknameEngine()
-{
-    // empty (in the original too)
-}
 } // namespace script

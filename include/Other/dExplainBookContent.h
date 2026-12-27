@@ -35,7 +35,7 @@ class ExplainBookContent : public ::state::Mode<ExplainBookContent>
 public:
     ExplainBookContent(); // 0x002E2F40 (name after the RTTI)
     // 0x002E301C (deleting dtor)
-    virtual ~ExplainBookContent(); // 0x002E30A4 slot 0x00
+    virtual ~ExplainBookContent() {} // 0x002E30A4 slot 0x00
 
     // the layout, the animations, the text boxes and the labels; the state machine starts idle
     void Setup(ssys::ma::lyt::ArcResAccReader* reader); // 0x002E2BF4

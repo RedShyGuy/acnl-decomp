@@ -31,9 +31,12 @@ public:
     SoundConductor(); // 0x00276880
     // 0x0027693C
     // 0x002768FC (deleting dtor)
-    virtual ~SoundConductor();
+    virtual ~SoundConductor() {} // 0x0027693C
     virtual f32 GetTempo(); // 0x00719AC8 slot 0x08
-    virtual s16 GetBeat(); // 0x00719AC0 slot 0x0C
+    virtual s16 GetBeat() // 0x00719AC0 slot 0x0C
+    {
+        return m_Beat;
+    }
     virtual s32 GetTicksPerBeat(); // 0x00719A60 slot 0x10
     virtual s32 GetFramesPerBeat(); // 0x00719A68 slot 0x14
     virtual s16 GetTickInBeat(); // 0x0027645C slot 0x18

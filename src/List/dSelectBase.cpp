@@ -346,10 +346,3 @@ SelectBase::SelectBase() : m_pNodes(NULL), m_pCursorPane(NULL), m_Selected(-1)
 {
     m_LayoutName = "ctlg_cntnt_00";
 }
-
-// 0x001B099C slot 0x00
-// 0x001B08E0 (deleting dtor)
-SelectBase::~SelectBase()
-{
-    // (only the members are destroyed)
-}

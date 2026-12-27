@@ -36,13 +36,13 @@ u64 s_InterruptReceiverStorage[sizeof(nn::gxlow::CTR::InterruptReceiver) / sizeo
 
 namespace detail {
 // 0x0097E8C0
-bool s_IsInitialized;
+bool s_IsInitialized = false;
 // 0x0097E8C1
-bool s_IsAppletMode;
+bool s_IsAppletMode = false;
 // 0x0097E8C2
-bool s_IsFatalErrMode;
+bool s_IsFatalErrMode = false;
 // 0x0097E8C3
-bool s_IsSrvInitialized;
+bool s_IsSrvInitialized = false;
 // 0x0097E8C4
 const char* s_GpuServiceName = "gsp::Gpu";
 // 0x0097E8C8

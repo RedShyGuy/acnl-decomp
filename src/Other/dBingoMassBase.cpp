@@ -72,10 +72,3 @@ void BingoMassBase::SetNumber(u32 number)
     m_Text.SetText(&word);
     m_Text.CommitText();
 }
-
-// 0x00213DBC (name after the RTTI)
-// 0x00213D50 (deleting dtor)
-BingoMassBase::~BingoMassBase()
-{
-    // (only the members are destroyed)
-}

@@ -41,12 +41,23 @@ public:
     // the sounds of the icon (derived classes; the argument selects their kind)
     virtual void SetSounds(bool isOn); // 0x001FFEE4 slot 0x50
     // the icon leaves the parent pane; the animations of its layout are unbound
-    virtual void Release(); // 0x001FFD84 slot 0x54
+    virtual void Release() // 0x001FFD84 slot 0x54
+    {
+        if (m_IsAttached) {
+            m_pParentPane->RemoveChild(GetIconPane());
+        }
+        if (m_pLayout != NULL) {
+            m_pLayout->UnbindAllAnimation();
+        }
+    }
     // while the icon is dragged it is drawn on its own at its position (LayoutMgr)
     virtual void DrawDragged(); // 0x001FFBEC slot 0x58
     // the pane the icon rests on (the icon moves there)
     virtual void SetParentPane(nw::lyt::Pane* pane); // 0x001FFA3C slot 0x5C
-    virtual nw::lyt::Pane* GetParentPane(); // 0x001FFA34 slot 0x60
+    virtual nw::lyt::Pane* GetParentPane() // 0x001FFA34 slot 0x60
+    {
+        return m_pParentPane;
+    }
     // the dragged icon is over this one (marker and sound) / no longer
     virtual void OnDropTargetEnter(); // 0x001FFB40 slot 0x64
     virtual void OnDropTargetLeave(); // 0x001FFBDC slot 0x68

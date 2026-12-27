@@ -23,7 +23,7 @@ public:
               m_IsFound(false)
         {
         }
-        virtual ~EngineB(); // 0x005E9938 slot 0x00
+        virtual ~EngineB() {} // 0x005E9938 slot 0x00
         // 0x005E9928 slot 0x04 (deleting dtor)
         virtual void End(); // 0x005E98CC slot 0x0C
         virtual bool IsContinue(); // 0x005E9920 slot 0x10
@@ -47,7 +47,7 @@ public:
     {
     public:
         EngineA() {}
-        virtual ~EngineA(); // 0x005E97B8 slot 0x00
+        virtual ~EngineA() {} // 0x005E97B8 slot 0x00
         // 0x005E97A4 slot 0x04 (deleting dtor)
         virtual bool IsContinue(); // 0x005E979C slot 0x10
         virtual void OnChar(const CharInfo* info); // 0x005E96F4 slot 0x14

@@ -39,13 +39,6 @@ nw::lyt::AnimTransform* ssys::ma::lyt::DummyLayout::CreateAnimTransform(const vo
     return animTrans;
 }
 
-// 0x004BAA64 slot 0x00
-// 0x00568798 (deleting dtor)
-ssys::ma::lyt::DummyLayout::~DummyLayout()
-{
-    // empty (in the original too)
-}
-
 } // namespace lyt
 } // namespace ma
 } // namespace ssys

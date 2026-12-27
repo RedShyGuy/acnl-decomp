@@ -26,7 +26,9 @@ public:
 
     LetterDragIconGroup(); // 0x002F9AC0
     // 0x002F9AE0 (deleting dtor)
-    ~LetterDragIconGroup(); // 0x002F9B38 slot 0x00
+    // 0x00774234 (thunk)
+    // 0x007741DC (deleting thunk)
+    ~LetterDragIconGroup() {} // 0x002F9B38 slot 0x00
 
     void Setup(const SetupArg& arg); // 0x002F9828
     // the icon gets the animations of the group and rests on pane

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstring>
+
 #include "decomp.h"
 
 namespace nonameg3d {
@@ -12,7 +14,10 @@ public:
     // (inline)
     explicit Char(const char* name = NULL) : m_pName(name) {}
     // strcmp of the names
-    virtual s32 Compare(const Char& other) const; // 0x002FA8C8 slot 0x00
+    virtual s32 Compare(const Char& other) const // 0x002FA8C8 slot 0x00
+    {
+        return std::strcmp(m_pName, other.m_pName);
+    }
 
     const char* m_pName; // 0x4
 };

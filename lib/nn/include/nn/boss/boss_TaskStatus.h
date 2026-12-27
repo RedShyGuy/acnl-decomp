@@ -12,7 +12,8 @@ class TaskStatus
 {
 public:
     TaskStatus(); // 0x0046AD08 | fefates:bytes [tier B]
-    virtual ~TaskStatus();
+    // 0x0046AD30 (deleting dtor)
+    virtual ~TaskStatus() {} // 0x0046AD34
 
     nn::Result GetProperty(nn::boss::PropertyType type, void* pValue, unsigned int size); // 0x0046AA78 | fefates:bytes-fuzzy [tier B]
 

@@ -40,10 +40,4 @@ bool DetectCode::IsContinue()
     return m_IsFound == 0;
 }
 
-// 0x005D5CEC slot 0x00
-// 0x005D5CDC (deleting dtor)
-DetectCode::~DetectCode()
-{
-    // (only the base is destroyed)
-}
 } // namespace script

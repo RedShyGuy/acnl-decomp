@@ -133,13 +133,6 @@ fgobj::ObjectBase::ObjectBase()
     }
 }
 
-// 0x00591BA0 (name is ours)
-// 0x00591B70 (deleting dtor)
-fgobj::ObjectBase::~ObjectBase()
-{
-    // (only the members are destroyed)
-}
-
 // 0x005908B0 slot 0x08 (name is ours)
 bool fgobj::ObjectBase::IsBefore(const ::ssys::st::ListNode* other) const
 {

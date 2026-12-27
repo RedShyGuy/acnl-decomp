@@ -1093,16 +1093,6 @@ void CameraGame::UpdateStateDefault()
     }
 }
 
-// 0x001A3E10 (name is ours)
-void CameraGame::BeginStateManual()
-{
-    m_pSetRotation = &CameraGame::SetRoomDirection;
-    Setting setting;
-    GetSetting(&setting, m_pZoomSettings[m_ZoomIndex >= 3 ? 1 : m_ZoomIndex], NULL);
-    SetSetting(&setting, m_NextTransition);
-    m_ReturnState = STATE_MANUAL;
-}
-
 // 0x001A3E78 (name is ours)
 void CameraGame::BeginStateDefault()
 {
@@ -1115,6 +1105,16 @@ void CameraGame::BeginStateDefault()
         GetSetting(&setting, m_pZoomSettings[m_ZoomIndex >= 3 ? 1 : m_ZoomIndex], NULL);
     }
     SetSetting(&setting, m_NextTransition);
+}
+
+// 0x001A3E10 (name is ours)
+void CameraGame::BeginStateManual()
+{
+    m_pSetRotation = &CameraGame::SetRoomDirection;
+    Setting setting;
+    GetSetting(&setting, m_pZoomSettings[m_ZoomIndex >= 3 ? 1 : m_ZoomIndex], NULL);
+    SetSetting(&setting, m_NextTransition);
+    m_ReturnState = STATE_MANUAL;
 }
 
 // 0x001A3F10 (name is ours)

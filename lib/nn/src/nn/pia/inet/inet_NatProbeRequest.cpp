@@ -21,6 +21,7 @@ nn::pia::inet::NatProbeRequest::~NatProbeRequest()
 {
     // empty (in the original too)
 }
+
 } // namespace inet
 } // namespace pia
 } // namespace nn

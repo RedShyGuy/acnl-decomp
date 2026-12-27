@@ -22,6 +22,7 @@ sead::AudioSettingParameter::~AudioSettingParameter()
 {
     // empty (in the original too)
 }
+
 } // namespace sead
 
 // the type information of the classes below TaskParameter

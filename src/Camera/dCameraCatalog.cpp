@@ -11,13 +11,6 @@ CameraCatalog::CameraCatalog()
     Set(s_DefaultSetting);
 }
 
-// 0x0022C07C
-// 0x0022C078 (deleting dtor)
-CameraCatalog::~CameraCatalog()
-{
-    // empty (in the original too)
-}
-
 // 0x0071430C (name is ours)
 const g3d::Camera::PerspectiveParam* CameraCatalog::InitPerspectiveParam()
 {

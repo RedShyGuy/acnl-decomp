@@ -177,12 +177,6 @@ void nw::lyt::Drawer::Finalize()
     Layout::FreeDeviceMemory(pCommandBuffer);
 }
 
-// 0x004D8658 slot 0x0C (name is ours)
-void nw::lyt::Drawer::DrawBegin(u32 flags)
-{
-    RectDrawer::DrawBegin(flags);
-}
-
 // 0x004D8594 slot 0x10 (name is ours)
 u32* nw::lyt::Drawer::DrawBegin(u32* pCommand, u32 flags)
 {
@@ -193,12 +187,6 @@ u32* nw::lyt::Drawer::DrawBegin(u32* pCommand, u32 flags)
     m_IsBlendDefault = true;
     pCommand = SetUpTextures(pCommand, NULL, false);
     return RectDrawer::DrawBegin(pCommand, flags);
-}
-
-// 0x004D8558 slot 0x14 (name is ours)
-void nw::lyt::Drawer::DrawEnd(u32 flags)
-{
-    RectDrawer::DrawEnd(flags);
 }
 
 // 0x004D84F4 slot 0x18 (name is ours)

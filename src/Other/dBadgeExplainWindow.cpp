@@ -86,10 +86,3 @@ bool BadgeExplainWindow::Finalize()
     m_Title.Clear();
     return result;
 }
-
-// 0x002D6B88 slot 0x00
-// 0x002D6B54 (deleting dtor)
-BadgeExplainWindow::~BadgeExplainWindow()
-{
-    // (only the members are destroyed)
-}

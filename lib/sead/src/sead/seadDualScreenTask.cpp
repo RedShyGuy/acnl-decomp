@@ -157,10 +157,4 @@ void sead::DualScreenTask::pauseDraw(bool pause)
     }
 }
 
-// 0x00544F68 slot 0x00 | nintendogs:bytes
-// 0x00544EFC (deleting dtor)
-sead::DualScreenTask::~DualScreenTask()
-{
-    // (only the members are destroyed)
-}
 } // namespace sead

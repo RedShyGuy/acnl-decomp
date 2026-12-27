@@ -45,15 +45,3 @@ bool audio::bgm::OpusBase::Start()
     OnStart();
     return true;
 }
-
-// 0x0058CD20
-bool audio::bgm::OpusBase::Stop()
-{
-    if (m_IsPlaying != 1) {
-        return false;
-    }
-    m_IsPlaying = 0;
-    OnStop();
-    m_IsSwitching = 0;
-    return true;
-}

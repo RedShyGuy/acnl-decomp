@@ -532,7 +532,6 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
         }
 
         // the data of the sound
-        StartResult result;
         switch (soundType) {
         case SoundArchive::SOUND_TYPE_SEQ: {
             SoundArchive::SequenceSoundInfo info;
@@ -547,7 +546,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
                     }
                 }
             }
-            result = PrepareSequenceSoundImpl(pSequenceSound, &soundInfo, &info, startOffsetType, startOffset, pSeqSoundInfo);
+            const StartResult result = PrepareSequenceSoundImpl(pSequenceSound, &soundInfo, &info, startOffsetType, startOffset, pSeqSoundInfo);
             if (result != START_SUCCESS) {
                 pSound->Finalize();
                 return result;
@@ -574,8 +573,8 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
                     pInfo2 = &info2;
                 }
             }
-            result = PrepareStreamSoundImpl(pStreamSound, &soundInfo, &info, pInfo2, startOffsetType, startOffset,
-                                            pStreamSoundInfo);
+            const StartResult result = PrepareStreamSoundImpl(pStreamSound, &soundInfo, &info, pInfo2, startOffsetType,
+                                                              startOffset, pStreamSoundInfo);
             if (result != START_SUCCESS) {
                 pSound->Finalize();
                 return result;
@@ -588,7 +587,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundArchivePlayer::detail_SetupSo
                 pSound->Finalize();
                 return START_ERR_INVALID_SOUND;
             }
-            result = PrepareWaveSoundImpl(pWaveSound, &soundInfo, &info, startOffsetType, startOffset, pWaveSoundInfo);
+            const StartResult result = PrepareWaveSoundImpl(pWaveSound, &soundInfo, &info, startOffsetType, startOffset, pWaveSoundInfo);
             if (result != START_SUCCESS) {
                 pSound->Finalize();
                 return result;

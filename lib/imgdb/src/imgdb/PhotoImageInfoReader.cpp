@@ -19,11 +19,4 @@ imgdb::PhotoImageInfoReader::PhotoImageInfoReader(Allocator& allocator, StorageT
 {
 }
 
-// 0x005AB504
-// 0x005AB4AC (deleting dtor)
-imgdb::PhotoImageInfoReader::~PhotoImageInfoReader()
-{
-    // (only the base is destroyed)
-}
-
 } // namespace imgdb

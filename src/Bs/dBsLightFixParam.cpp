@@ -46,10 +46,3 @@ const char* BsLightFixParam::GetName()
 {
     return s_Name;
 }
-
-// 0x00285A40
-// 0x00285A1C (deleting dtor)
-BsLightFixParam::~BsLightFixParam()
-{
-    // (only the members are destroyed)
-}

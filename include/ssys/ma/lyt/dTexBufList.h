@@ -15,7 +15,11 @@ class TexBufList : public ::ssys::st::List
 {
 public:
     TexBufList() {} // (inline)
-    virtual ~TexBufList(); // 0x0056860C slot 0x00
+    // 0x005685A0 (deleting dtor)
+    virtual ~TexBufList() // 0x0056860C slot 0x00
+    {
+        DeleteAll();
+    }
 
     // (inline)
     void DeleteAll()

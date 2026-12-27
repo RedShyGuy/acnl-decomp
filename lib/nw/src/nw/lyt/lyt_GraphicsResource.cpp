@@ -10,6 +10,18 @@
 namespace nw {
 namespace lyt {
 namespace {
+// the files of the resources (GetResourcePath)
+// 0x0097F4D4 (name is ours)
+bool s_IsResourcePathInitialized = false;
+// 0x0097F4D8 (name is ours)
+const wchar_t* s_ResourceRootPath = L"rom:";
+// 0x0097F4DC (name is ours)
+const wchar_t* s_ResourceFileNames[GraphicsResource::RESOURCE_MAX] = {
+    L"/shader/nwfont_RectDrawerShader.shbin",
+    L"/shader/nwfont_TextWriterShader.shbin",
+    L"/shader/nwlyt_PaneShader.shbin",
+    L"/shader/nwlyt_ConstColorShader.shbin",
+};
 // the uniforms of the pane shader (the order of GraphicsResource::Uniform)
 // 0x0097F4EC (name is ours)
 const char* s_UniformNames[GraphicsResource::UNIFORM_MAX] = {
@@ -92,19 +104,6 @@ const char* s_UniformNames[GraphicsResource::UNIFORM_MAX] = {
     "dmp_FragOperation.enableAlphaTest",
     "dmp_FragOperation.alphaRefValue",
     "dmp_FragOperation.alphaTestFunc",
-};
-
-// the files of the resources (GetResourcePath)
-// 0x0097F4D4 (name is ours)
-bool s_IsResourcePathInitialized = false;
-// 0x0097F4D8 (name is ours)
-const wchar_t* s_ResourceRootPath = L"rom:";
-// 0x0097F4DC (name is ours)
-const wchar_t* s_ResourceFileNames[GraphicsResource::RESOURCE_MAX] = {
-    L"/shader/nwfont_RectDrawerShader.shbin",
-    L"/shader/nwfont_TextWriterShader.shbin",
-    L"/shader/nwlyt_PaneShader.shbin",
-    L"/shader/nwlyt_ConstColorShader.shbin",
 };
 // 0x00AEFF68 (name is ours)
 wchar_t s_ResourcePaths[GraphicsResource::RESOURCE_MAX][256];

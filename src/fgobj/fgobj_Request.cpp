@@ -1230,17 +1230,16 @@ bool IsLargeFgAt(s32 x, s32 z)
 bool FindRafflesiaPosition(nn::math::VEC3* out)
 {
     Field* field = FdInfo::GetCurrentField();
-    if (field == NULL) {
-        return false;
-    }
-    const s32 width = field->GetUnitWidth();
-    const s32 height = field->GetUnitHeight();
-    for (u32 z = 0; z < static_cast<u32>(height); z++) {
-        for (u32 x = 0; x < static_cast<u32>(width); x++) {
-            const SvFgName* fg = field->GetFg(x, z, 0);
-            if (fg != NULL && fg->IsName(SvFgName::NAME_RAFFLESIA)) {
-                GetObjectPosition(out, *fg, x, z, false);
-                return true;
+    if (field != NULL) {
+        const s32 width = field->GetUnitWidth();
+        const s32 height = field->GetUnitHeight();
+        for (u32 z = 0; z < static_cast<u32>(height); z++) {
+            for (u32 x = 0; x < static_cast<u32>(width); x++) {
+                const SvFgName* fg = field->GetFg(x, z, 0);
+                if (fg != NULL && fg->IsName(SvFgName::NAME_RAFFLESIA)) {
+                    GetObjectPosition(out, *fg, x, z, false);
+                    return true;
+                }
             }
         }
     }

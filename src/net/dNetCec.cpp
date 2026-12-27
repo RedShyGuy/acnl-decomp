@@ -63,10 +63,8 @@ nn::cec::CTR::MessageBox* s_pMessageBox;
 // 0x00954604
 sead::ExpHeap* s_pHeap;
 
-namespace {
 // 0x00954608
 CecAllocator s_Allocator;
-} // namespace
 // (builds s_Allocator)
 // 0x00785428 (static initializer)
 

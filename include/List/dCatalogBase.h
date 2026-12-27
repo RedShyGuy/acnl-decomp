@@ -53,7 +53,7 @@ public:
     {
         return new (ssys::ma::lyt::GetAllocator()->m_pHeap, 4) T();
     }
-    virtual ~CatalogBase(); // 0x001C5CF4 slot 0x00
+    virtual ~CatalogBase() {} // 0x001C5CF4 slot 0x00
     // 0x001C5C50 slot 0x04 (deleting dtor)
     const char* GetName(Func func) const; // 0x0082AA40 slot 0x08
     virtual void Finalize(); // 0x002F88F4 slot 0x0C
@@ -100,7 +100,15 @@ public:
     // sets m_ItemNum
     virtual void UpdateItemNum(); // 0x001C5948 slot 0x44
     // the scroll bar takes over a new scroll without input
-    virtual void ApplyScroll(); // 0x00299F00 slot 0x48
+    virtual void ApplyScroll() // 0x00299F00 slot 0x48
+    {
+        // one frame of the scroll bar without the cursor keys and without input
+        m_ScrollBar.m_IsPadEnabled = false;
+        m_ScrollBar.SetFrozen(true);
+        m_ScrollBar.Process();
+        m_ScrollBar.m_IsPadEnabled = true;
+        m_ScrollBar.SetFrozen(false);
+    }
     virtual void OnEnterIn(); // 0x001C5AD4 slot 0x4C
     virtual void UpdateIn(); // 0x001C5A6C slot 0x50
     virtual void OnEnterOut(); // 0x001C5B60 slot 0x54

@@ -48,7 +48,7 @@ public:
     {
     public:
         EngineB() : m_pInfo(NULL), m_Unknown0x64(0), m_IsContinue(false), m_IsMatch(false), m_IsEqual(false) {}
-        virtual ~EngineB(); // 0x005E5908 slot 0x00
+        virtual ~EngineB() {} // 0x005E5908 slot 0x00
         // 0x005E58F8 slot 0x04 (deleting dtor)
         virtual bool IsContinue(); // 0x005E58F0 slot 0x10
         virtual void OnChar(const CharInfo* info); // 0x005E57D8 slot 0x14

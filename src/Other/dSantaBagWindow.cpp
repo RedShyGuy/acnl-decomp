@@ -308,13 +308,6 @@ SantaBagWindow::SantaBagWindow()
 {
 }
 
-// 0x00275F50 slot 0x00
-// 0x00275EA4 (deleting dtor)
-SantaBagWindow::~SantaBagWindow()
-{
-    // (only the members are destroyed)
-}
-
 // 0x00719948
 s8 SantaBagWindow::IsSelecting() const
 {

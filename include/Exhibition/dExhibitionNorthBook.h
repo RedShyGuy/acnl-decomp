@@ -5,7 +5,7 @@
 
 // RTTI 19ExhibitionNorthBook @ 0x008CC9F0
 // vtable 0x008F4FF0 (vptr 0x008F4FF8), offset_to_top 0, 8 entries
-// The book of the north section of the Happy Home Showcase (ADDRESS_BOOK_EXHIBITION_NORTH): a fixed table of its 16 structures (without units). Names are ours.
+// The book of the north section of the Happy Home Showcase (ADDRESS_BOOK_EXHIBITION_NORTH): a fixed table of its 16 structures (their units come from g_ExhibitionPlaces). Names are ours.
 class ExhibitionNorthBook : public ::AddressBook
 {
 public:

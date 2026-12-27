@@ -586,13 +586,6 @@ nw::lyt::ArcResourceAccessor::ArcResourceAccessor() : m_pArchive(NULL)
 {
 }
 
-// 0x004B6D04 slot 0x00 (name is ours)
-// 0x004B6CD8 (deleting dtor)
-nw::lyt::ArcResourceAccessor::~ArcResourceAccessor()
-{
-    // nothing to do: the members are destroyed by the compiler
-}
-
 // 0x004B6C20 (name is ours)
 bool nw::lyt::ArcResourceAccessor::Attach(void* pArchive, const char* rootDirectory)
 {

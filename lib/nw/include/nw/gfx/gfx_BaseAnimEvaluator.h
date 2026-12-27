@@ -21,7 +21,8 @@ class BaseAnimEvaluator : public AnimObject
 public:
     // (inline)
     BaseAnimEvaluator(os::IAllocator* pAllocator, int animType) : AnimObject(pAllocator, animType), m_IsCacheDirty(true), m_IsCacheExternal(false), m_UseCacheFrame(false) {}
-    virtual ~BaseAnimEvaluator();
+    // 0x0049D2A8 (deleting dtor)
+    virtual ~BaseAnimEvaluator() {} // 0x0049D324 slot 0x00 | nintendogs:bytes
 
     virtual const TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x0073A864 slot 0x08
     virtual u32 TryBind(AnimGroup* pAnimGroup);

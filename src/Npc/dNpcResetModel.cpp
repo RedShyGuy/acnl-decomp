@@ -35,13 +35,6 @@ void NpcResetModel::vf_0x14()
     }
 }
 
-// 0x002305D4
-// 0x002305A4 (deleting dtor)
-NpcResetModel::~NpcResetModel()
-{
-    // (only the members are destroyed)
-}
-
 // 0x002301FC
 void NpcResetModel::SetMtx(const nn::math::MTX34* mtx)
 {

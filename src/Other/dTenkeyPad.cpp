@@ -364,13 +364,6 @@ void TenkeyPad::StartOut()
     }
 }
 
-// 0x006F6B4C slot 0x00
-// 0x006F6ACC (deleting dtor)
-TenkeyPad::~TenkeyPad()
-{
-    // (only the members are destroyed)
-}
-
 // 0x00771B84
 bool TenkeyPad::IsBusy() const
 {

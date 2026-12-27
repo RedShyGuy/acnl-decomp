@@ -13,13 +13,6 @@ SoundObjInsectFish::SoundObjInsectFish() : m_Kind(0), m_SizeScale(1.0f), m_IsMov
     m_Priority = 6;
 }
 
-// 0x002E9378
-// 0x002E9324 (deleting dtor)
-SoundObjInsectFish::~SoundObjInsectFish()
-{
-    // (only the base is destroyed)
-}
-
 // 0x002E8A84 (name is ours)
 void SoundObjInsectFish::Start(const nn::math::VEC3* world, const nn::math::VEC3* relative, u16 kind, f32 sizeScale)
 {

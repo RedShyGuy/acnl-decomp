@@ -55,13 +55,6 @@ AcFishCommon::AcFishCommon()
     m_TurnBend2 = 0;
 }
 
-// 0x0057C650 slot 0x00
-// 0x001E96DC slot 0x04 (deleting dtor)
-AcFishCommon::~AcFishCommon()
-{
-    // (only the bases are destroyed)
-}
-
 // 0x00712548 slot 0x44 (name is ours)
 SvFgName AcFishCommon::GetItem() const
 {

@@ -14,13 +14,6 @@ f32 RollText::s_Speed;
 // 0x0095435C
 f32 RollText::s_FadeOutY;
 
-// 0x006B25CC (name after the RTTI)
-// 0x006B2594 (deleting dtor)
-RollText::~RollText()
-{
-    // (only the members are destroyed)
-}
-
 // 0x006B2210 (name is ours)
 void RollText::StartStates()
 {

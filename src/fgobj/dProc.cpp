@@ -87,13 +87,6 @@ fgobj::Proc::Proc()
     m_pSettingModels[0] = NULL;
 }
 
-// 0x0059F64C slot 0x00 | slot vf_0x00 of oml::framework::Process
-// 0x0059F57C (deleting dtor)
-fgobj::Proc::~Proc()
-{
-    // (only the members are destroyed)
-}
-
 // 0x0059573C (name is ours)
 bool fgobj::Proc::UnitArea::Contains(s32 x, s32 z) const
 {

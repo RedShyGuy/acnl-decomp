@@ -60,7 +60,8 @@ public:
     };
 
     AcObjectBase(); // 0x001F55A8
-    virtual ~AcObjectBase(); // 0x001F5664 slot 0x00
+    // 0x001F5654 slot 0x04 (deleting dtor)
+    virtual ~AcObjectBase() {} // 0x001F5664 slot 0x00
     // 0x001F5654 slot 0x04 (deleting dtor)
     // the first frame: Setup, then (again until it exists) the model, then OnInitialized
     virtual oml::framework::Result Initialize(); // 0x001F5258 slot 0x0C

@@ -29,7 +29,7 @@ class MyDesignDragIconNode : public ::DragIconNode
 public:
     MyDesignDragIconNode(); // 0x0032106C
     // 0x003210B0 (deleting dtor)
-    ~MyDesignDragIconNode(); // 0x003210F8 slot 0x00
+    ~MyDesignDragIconNode() {} // 0x003210F8 slot 0x00
 
     // the sounds (isOn: the ok sound of choosing the icon, else the one of marking it)
     void SetSounds(bool isOn); // 0x00321038 slot 0x50

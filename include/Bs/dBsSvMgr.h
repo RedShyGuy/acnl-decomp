@@ -91,9 +91,9 @@ void Func5D0334(); // 0x005D0334
 // (called by the steps of the saves of the network game; names after the addresses)
 struct SvPlayerOutfit;
 class SvFgName;
-// (the exhibition steps: an object of the exhibition (pointer at 0x00953630) is set up; the callbacks of its save)
-extern void* g_pUnknown953630;
-void Func2E1DE4(void* object); // 0x002E1DE4
+class ExhibitionParkInfo;
+// (the exhibition steps: the ExhibitionParkInfo is set up; the callbacks of its save)
+void Func2E1DE4(ExhibitionParkInfo* info); // 0x002E1DE4
 void Func5378CC(); // 0x005378CC
 void Func5D0A80(); // 0x005D0A80
 void Func537F90(); // 0x00537F90
@@ -123,7 +123,7 @@ public:
         script::TalkSystem* GetTalk() const { return m_pOwner->m_pOwner; }
         // (inline) the state of the players before a save of the network game (name is ours)
         inline static void UpdatePlayersForSave();
-        virtual ~SaveStep(); // 0x0060B8C4 slot 0x00
+        virtual ~SaveStep() {} // 0x0060B8C4 slot 0x00
         // 0x0060B8AC slot 0x04 (deleting dtor)
         void EndSave(); // 0x0060B7E4 slot 0x0C
         void EndLoad(bool isLast); // 0x0060B700 slot 0x10

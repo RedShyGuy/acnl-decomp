@@ -293,6 +293,7 @@ template const WordInfo* script::WordFix<33u>::GetInfo() const;
 
 // 0x0030505C slot 0x00
 // 0x0081EC48 (deleting dtor)
+// 0x0056E570 (copy)
 template script::WordFix<38u>::~WordFix();
 // 0x0081EBF4 slot 0x14
 template void script::WordFix<38u>::Copy(const IWord& src);

@@ -516,7 +516,7 @@ public:
     s32 m_SystemSoundFrames;                 // 0xCCC the frames since the last system sound (0: one this frame)
     nw::snd::SoundArchive::SoundInfo m_SoundInfo;     // 0xCD0 (ReadSoundParam)
     nw::snd::SoundArchive::Sound3DInfo m_Sound3DInfo; // 0xCE8 (ReadSoundParam)
-    u8 m_LastStartResult;                    // 0xCF4 StartResult of StartSoundChecked
+    u8 m_LastStartResult;                    // 0xCF4 StartCode of StartSoundChecked
     u8 _CF5[0xCF8 - 0xCF5];                  // 0xCF5
     const nn::math::VEC3* m_pListenerPos;    // 0xCF8
     bool m_IsBgmDucked;                      // 0xCFC by SE_SYS_PUBLIC_SET_PLACE

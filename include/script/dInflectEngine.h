@@ -12,7 +12,7 @@ class InflectEngine : public ::script::MsgEngine
 {
 public:
     explicit InflectEngine(IWord* word) : m_pWord(word) {}
-    virtual ~InflectEngine(); // 0x005E41D8 slot 0x00
+    virtual ~InflectEngine() {} // 0x005E41D8 slot 0x00
     // 0x005E41C8 slot 0x04 (deleting dtor)
     virtual void OnTag(const Tag* tag); // 0x005E4184 slot 0x18
 

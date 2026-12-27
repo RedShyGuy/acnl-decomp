@@ -11,7 +11,8 @@ class FlowNodeMessage : public FlowNode
 {
 public:
     explicit FlowNodeMessage(const FlowNode& node);
-    virtual ~FlowNodeMessage();
+    // 0x005B2240 (deleting dtor)
+    virtual ~FlowNodeMessage() {} // 0x005B2244
 
     bool HasNext() const { return m_pNode->next != NONE; } // 0x00756A24 (name is ours)
     u16 GetNext() const { return m_pNode->next; } // 0x00756A40 (name is ours)

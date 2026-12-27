@@ -60,7 +60,14 @@ public:
     virtual void DrawBegin(u32 flags); // 0x004D865C slot 0x0C
     virtual u32* DrawBegin(u32* pCommand, u32 flags); // 0x004D85E4 slot 0x10
     virtual void DrawEnd(u32 flags); // 0x004D855C slot 0x14
-    virtual u32* DrawEnd(u32* pCommand, u32 flags); // 0x004D8524 slot 0x18
+    virtual u32* DrawEnd(u32* pCommand, u32 flags) // 0x004D8524 slot 0x18
+    {
+        if ((flags & 1) == 0) {
+            std::memcpy(pCommand, m_DrawCommandCache.m_pBuffer, m_DrawCommandCache.m_Size);
+            pCommand += m_DrawCommandCache.m_Size / sizeof(u32);
+        }
+        return pCommand;
+    }
 
     // the buffers and the shader (the vertex buffer is not written)
     void Initialize(void* pVertexBuffer, void* pCommandBuffer, const void* pShaderBinary, u32 size); // 0x004D6F9C | nintendogs:bytes [tier A]

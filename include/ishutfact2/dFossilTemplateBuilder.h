@@ -24,7 +24,8 @@ public:
             m_Keys[i] = keys[i];
         }
     }
-    ~FossilTemplateBuilder();
+    // 0x001BAD68 (deleting dtor)
+    ~FossilTemplateBuilder() {} // 0x001BAD78 slot 0x00
 
     void Setup1C();
     void SetupGrass();

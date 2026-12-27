@@ -5,7 +5,7 @@
 
 // RTTI 18ExhibitionEastBook @ 0x008CC82C
 // vtable 0x008F46CC (vptr 0x008F46D4), offset_to_top 0, 8 entries
-// The book of the east section of the Happy Home Showcase (ADDRESS_BOOK_EXHIBITION_EAST): a fixed table of its 16 structures (without units). Names are ours.
+// The book of the east section of the Happy Home Showcase (ADDRESS_BOOK_EXHIBITION_EAST): a fixed table of its 16 structures (their units come from g_ExhibitionPlaces). Names are ours.
 class ExhibitionEastBook : public ::AddressBook
 {
 public:

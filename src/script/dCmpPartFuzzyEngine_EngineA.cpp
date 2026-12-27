@@ -41,10 +41,4 @@ bool CmpPartFuzzyEngine::EngineA::IsContinue()
     return m_B.m_IsEqual;
 }
 
-// 0x005E97B8 slot 0x00
-// 0x005E97A4 (deleting dtor)
-CmpPartFuzzyEngine::EngineA::~EngineA()
-{
-    // (only the members and the base are destroyed)
-}
 } // namespace script

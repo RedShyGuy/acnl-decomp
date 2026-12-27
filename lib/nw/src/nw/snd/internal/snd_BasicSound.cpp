@@ -582,13 +582,6 @@ nw::snd::internal::BasicSound::BasicSound()
 {
 }
 
-// 0x004C58C8 slot 0x04
-// 0x004C58B0 (deleting dtor)
-nw::snd::internal::BasicSound::~BasicSound()
-{
-    m_State = STATE_DESTRUCTED;
-}
-
 // 0x00137B28 | nintendogs:callgraph [tier A]
 void nw::snd::internal::BasicSound::DetachGeneralHandle()
 {

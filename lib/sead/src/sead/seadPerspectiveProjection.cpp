@@ -21,13 +21,6 @@ sead::PerspectiveProjection::PerspectiveProjection()
     setFovy(3.14159265f / 4.0f);
 }
 
-// 0x0054B5B8 slot 0x08
-// 0x0054B5B4 (deleting dtor)
-sead::PerspectiveProjection::~PerspectiveProjection()
-{
-    // empty (in the original too)
-}
-
 // 0x0074D8E8 slot 0x10 (name is ours)
 s32 sead::PerspectiveProjection::getProjectionType() const
 {

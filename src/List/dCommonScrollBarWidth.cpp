@@ -194,10 +194,3 @@ void CommonScrollBarWidth::OnDragMove(const nn::math::VEC2& pos)
 CommonScrollBarWidth::CommonScrollBarWidth(void* container) : CommonScrollBar(container)
 {
 }
-
-// 0x0031DC48 slot 0x00
-// 0x0031DBD8 (deleting dtor)
-CommonScrollBarWidth::~CommonScrollBarWidth()
-{
-    // (only the members are destroyed)
-}

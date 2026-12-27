@@ -11,7 +11,7 @@ class KappeiNoteEngine : public ::script::MsgEngine
 {
 public:
     KappeiNoteEngine() : m_Count(0), m_IsStop(0) {}
-    virtual ~KappeiNoteEngine(); // 0x005E7344 slot 0x00
+    virtual ~KappeiNoteEngine() {} // 0x005E7344 slot 0x00
     // 0x005E7334 slot 0x04 (deleting dtor)
     virtual bool IsContinue(); // 0x005E7320 slot 0x10
     virtual void OnChar(const CharInfo* info); // 0x005E72AC slot 0x14

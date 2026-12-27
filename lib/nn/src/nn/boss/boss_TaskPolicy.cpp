@@ -64,12 +64,5 @@ nn::boss::TaskPolicy::TaskPolicy()
     memset(&m_Config, 0, sizeof(m_Config));
 }
 
-// 0x0046AA74
-// 0x0046AA70 (deleting dtor)
-nn::boss::TaskPolicy::~TaskPolicy()
-{
-    // nothing to do: the members and bases are destroyed by the compiler
-}
-
 } // namespace boss
 } // namespace nn

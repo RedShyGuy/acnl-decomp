@@ -81,15 +81,6 @@ ChangeStockCooler::ChangeStockCooler() : m_FirstIconIndex(0), m_IsSetUp(false)
     m_pPaneName = "N_itm_pos_00";
 }
 
-// 0x002CC6E4 slot 0x00
-// 0x002CC694 (deleting dtor)
-// 0x007761CC (thunk)
-// 0x0077617C (deleting thunk)
-ChangeStockCooler::~ChangeStockCooler()
-{
-    // (only the members are destroyed)
-}
-
 // 0x0071F97C
 bool ChangeStockCooler::IsIconIndex(s32 index) const
 {

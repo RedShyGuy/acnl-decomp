@@ -13,7 +13,8 @@ class TransformAnimBlendOpStandard : public TransformAnimBlendOp
 public:
     // (inline)
     TransformAnimBlendOpStandard() {}
-    virtual ~TransformAnimBlendOpStandard();
+    // 0x004A4770 (deleting dtor)
+    virtual ~TransformAnimBlendOpStandard() {} // 0x004A4774 slot 0x00 (name is ours)
     virtual bool Blend(anim::AnimResult* pDst, f32* pDstWeights, const anim::AnimResult* pSrc, const f32* pSrcWeights) const;
     virtual bool PostBlend(anim::AnimResult* pResult, const f32* pWeights) const;
     virtual bool Override(anim::AnimResult* pDst, const anim::AnimResult* pSrc) const;

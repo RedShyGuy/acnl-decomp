@@ -1744,13 +1744,6 @@ AcNpc::AcNpc(NpcTalkRecept* recept, HumanModel* model)
     m_FootMark.Initialize(16);
 }
 
-// 0x0057C3E0
-// 0x0057C348 (deleting dtor)
-AcNpc::~AcNpc()
-{
-    // (only the members are destroyed)
-}
-
 // 0x003064C4 slot 0x80
 bool AcNpc::EndInitialize()
 {

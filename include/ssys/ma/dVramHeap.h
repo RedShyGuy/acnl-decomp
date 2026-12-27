@@ -29,7 +29,8 @@ public:
     // shrinks the block at address from oldSize to newSize
     virtual bool Resize(uptr address, u32 oldSize, u32 newSize) = 0;  // slot 0x1C
     virtual void Dump() = 0;                                          // slot 0x20
-    virtual ~VramHeap();                                              // 0x0056B1F0 slot 0x24
+    // 0x0056B1D0 (deleting dtor)
+    virtual ~VramHeap() {}                                              // 0x0056B1F0 slot 0x24
 
     sead::CriticalSection m_CriticalSection; // 0x0C
 };

@@ -89,10 +89,3 @@ void SetDateTimeBg::Initialize(ssys::ma::lyt::ArcResAccReader* reader)
     m_LoopAnim.SetFrame(0.0f);
     Start("SetDateTimeBg", s_StateInfos, 4);
 }
-
-// 0x00244F88 (name after the RTTI)
-// 0x00244F50 (deleting dtor)
-SetDateTimeBg::~SetDateTimeBg()
-{
-    // (only the members are destroyed)
-}

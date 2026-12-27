@@ -122,16 +122,6 @@ void LetterDragIconNode::Setup(s32 index, ssys::ma::lyt::Animation* iconAnim, ss
     SetSounds(true);
 }
 
-// 0x002E3D44 slot 0x50
-void LetterDragIconNode::SetSounds(bool isOn)
-{
-    m_Se = SE_SYS_ITEM_ICON_ACTIVE;
-    m_SoundEnabled = true;
-    m_SoundMode = true;
-    m_SeOk = isOn ? SE_SYS_ITEM_ICON_SELECTED : SE_SYS_ITEM_ICON_MARKING_ON;
-    m_OkSoundEnabled = true;
-}
-
 // 0x002E3D78 (name after the RTTI)
 LetterDragIconNode::LetterDragIconNode()
     : m_pReader(NULL), m_pIconAnim(NULL), m_CanAttach(false), m_IsAlwaysDropTarget(false), m_pMail(NULL)

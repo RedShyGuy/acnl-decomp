@@ -12,7 +12,8 @@ class ConfirmMachine : public ::netgame::MachineBitTable
 {
 public:
     ConfirmMachine() {}
-    virtual ~ConfirmMachine(); // 0x00624A08 slot 0x00
+    // 0x00624A04 (deleting dtor)
+    virtual ~ConfirmMachine() {} // 0x00624A08 slot 0x00
     // the player answered: all the others that take part are still open
     void Update(PlayerNo player, bool isOpen); // 0x00624948
     bool IsComplete() const; // 0x0075F814

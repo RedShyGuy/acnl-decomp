@@ -14,7 +14,7 @@ public:
     // (inline in the owners)
     ComButtonLytBase() {}
     // 0x002B82C8 (deleting dtor)
-    virtual ~ComButtonLytBase(); // 0x002B82F0 slot 0x00
+    virtual ~ComButtonLytBase() {} // 0x002B82F0 slot 0x00
 
     // the layout is animated and drawn on the bottom screen
     void Draw(); // 0x002B827C

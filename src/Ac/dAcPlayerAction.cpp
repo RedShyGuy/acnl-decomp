@@ -24361,8 +24361,10 @@ bool AcPlayer::WishOnShootingStar()
 // 0x0068CEB0 (name is ours)
 bool AcPlayer::IsMuseumExhibitionRoom()
 {
-    return stage::IsKind(stage::KIND_MUSEUM, stage::GetCurrent()) && stage::GetCurrent() != stage::NAME_MUSEUM_ENTRANCE &&
-           !stage::IsKind(stage::KIND_MUSEUM_SHOWROOM, stage::GetCurrent());
+    if (!stage::IsKind(stage::KIND_MUSEUM, stage::GetCurrent())) {
+        return false;
+    }
+    return stage::GetCurrent() != stage::NAME_MUSEUM_ENTRANCE && !stage::IsKind(stage::KIND_MUSEUM_SHOWROOM, stage::GetCurrent());
 }
 
 // 0x0068CEFC

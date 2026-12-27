@@ -226,10 +226,3 @@ MapIcon::MapIcon()
     : m_Frame(0), m_IsVillager(0), m_Kind(0), m_IsLoop(0), m_IsUpperScreen(0), m_pIconPane(NULL)
 {
 }
-
-// 0x0060F1DC slot 0x00
-// 0x0060F160 (deleting dtor)
-MapIcon::~MapIcon()
-{
-    // (only the members are destroyed)
-}

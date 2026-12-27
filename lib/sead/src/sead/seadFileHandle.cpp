@@ -1,14 +1,6 @@
 #include "sead/seadFileHandle.h"
 
 namespace sead {
-// 0x0053F1B4 slot 0x00
-// 0x0053F184 (deleting dtor)
-sead::FileHandle::~FileHandle()
-{
-    if (mOriginalDevice != NULL) {
-        mOriginalDevice->tryClose(this);
-    }
-}
 
 // 0x0053F054 (name is ours)
 bool sead::FileHandle::close()

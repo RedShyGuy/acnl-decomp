@@ -12,7 +12,8 @@ class PhotoImageInfoReader : private PhotoFileReader
 {
 public:
     PhotoImageInfoReader(Allocator& allocator, StorageType storage, const ImageInfo& info, bool isLegacy);
-    virtual ~PhotoImageInfoReader();
+    // 0x005AB4AC (deleting dtor)
+    virtual ~PhotoImageInfoReader() {} // 0x005AB504
 
     Result ReadImage();
 

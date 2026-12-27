@@ -12,7 +12,7 @@ class CatRepelTagEngine : public ::script::MsgEngine
 {
 public:
     CatRepelTagEngine() {}
-    virtual ~CatRepelTagEngine(); // 0x005E7F3C slot 0x00
+    virtual ~CatRepelTagEngine() {} // 0x005E7F3C slot 0x00
     // 0x005E7F2C slot 0x04 (deleting dtor)
 
     void Cat(IWord* dst, const IWord* src); // 0x005E7D90 (name is ours)

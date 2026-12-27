@@ -35,13 +35,6 @@ void nw::snd::internal::driver::MmlSequenceTrackAllocator::FreeTrack(SequenceTra
     m_TrackPool.FreeImpl(pTrack);
 }
 
-// 0x004D3C54 slot 0x00
-// 0x004D3C50 (deleting dtor)
-nw::snd::internal::driver::MmlSequenceTrackAllocator::~MmlSequenceTrackAllocator()
-{
-    // empty (in the original too)
-}
-
 // 0x004D4A74 | fefates:callgraph [tier C]
 u32 nw::snd::internal::driver::MmlSequenceTrackAllocator::Create(void* pMemory, unsigned long size)
 {

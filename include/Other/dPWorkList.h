@@ -27,7 +27,7 @@ public:
 
     // (inline, in CatalogBase::Create<PWorkList>)
     PWorkList() { m_TextLength = 38; }
-    virtual ~PWorkList(); // 0x006EF868 slot 0x00
+    virtual ~PWorkList() {} // 0x006EF868 slot 0x00
     // 0x006EF828 slot 0x04 (deleting dtor)
     void Finalize(); // 0x006EF6F4 slot 0x0C
     s32 GetSelectedId() const { return m_Selected != -1 ? m_Ids[m_Selected] : -1; } // 0x00770CD8 slot 0x20

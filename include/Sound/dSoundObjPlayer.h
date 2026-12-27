@@ -11,9 +11,11 @@ class SoundObjPlayer : public ::SoundObj<4>
 {
 public:
     SoundObjPlayer(); // 0x002785A0
-    // 0x00278700
     // 0x00278608 (deleting dtor)
-    virtual ~SoundObjPlayer();
+    virtual ~SoundObjPlayer() // 0x00278700
+    {
+        Stop();
+    }
     virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x00278354 slot 0x08
     virtual void Stop(); // 0x0027853C slot 0x0C
     virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x00278448 slot 0x10

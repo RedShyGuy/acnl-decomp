@@ -744,15 +744,6 @@ NpcDemoDollTalkRecept::NpcDemoDollTalkRecept()
 {
 }
 
-// 0x0032A860
-// 0x0032A7FC (deleting dtor)
-// 0x00773CE4 (thunk)
-// 0x00773C80 (deleting thunk)
-NpcDemoDollTalkRecept::~NpcDemoDollTalkRecept()
-{
-    // (only the members are destroyed)
-}
-
 // 0x0032A890
 void NpcDemoDollTalkRecept::operator delete(void* ptr)
 {

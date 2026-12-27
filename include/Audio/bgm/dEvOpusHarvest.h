@@ -22,7 +22,8 @@ public:
     };
 
     EvOpusHarvest() : m_CookBgmId(SEQ_BGM_EVT_HARVEST_COOK), m_IsCookAccepted(0) {}
-    virtual ~EvOpusHarvest();
+    // 0x00585FF4 (deleting dtor)
+    virtual ~EvOpusHarvest() {} // 0x00585FF8
 
     virtual void Reset() // 0x00585FB0 slot 0x00
     {

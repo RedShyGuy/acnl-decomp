@@ -251,13 +251,6 @@ TalkInsert::TalkInsert(TalkSystem* pOwner) : Insert(pOwner->m_pMeasure), m_pOwne
 {
 }
 
-// 0x005D8F20 slot 0x00 (name after the RTTI)
-// 0x005D8E50 (deleting dtor)
-TalkInsert::~TalkInsert()
-{
-    // (only the members are destroyed)
-}
-
 // 0x0075B948 slot 0x23C (name is ours)
 IWord* TalkInsert::GetWeekday()
 {

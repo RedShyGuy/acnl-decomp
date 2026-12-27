@@ -58,10 +58,3 @@ void audio::bgm::EvOpusHide::End(bool)
 {
     m_IsStarted = 0;
 }
-
-// 0x00584B58
-// 0x00584B54 (deleting dtor)
-audio::bgm::EvOpusHide::~EvOpusHide()
-{
-    // empty (in the original too)
-}

@@ -37,7 +37,7 @@ public:
         static const RuntimeTypeInfo::Derive<Projection> s_TypeInfo;
         return &s_TypeInfo;
     }
-    virtual ~OrthoProjection(); // 0x00546324 slot 0x08
+    virtual ~OrthoProjection() {} // 0x00546324 slot 0x08
     // 0x00546320 slot 0x0C (deleting dtor)
     virtual s32 getProjectionType() const; // 0x0074C560 slot 0x10
     virtual void doUpdateMatrix(Matrix44<f32>* dst) const; // 0x0074C494 slot 0x14

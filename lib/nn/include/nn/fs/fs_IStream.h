@@ -12,7 +12,8 @@ namespace fs {
 class IStream : public ::nn::fs::IInputStream, public ::nn::fs::IOutputStream
 {
 public:
-    virtual ~IStream(); // 0x003498DC slot 0x00, 0x003498D8 slot 0x04 (deleting)
+    // 0x003498D8 slot 0x04 (deleting dtor)
+    virtual ~IStream() {} // 0x003498DC slot 0x00, 0x003498D8 slot 0x04 (deleting)
 };
 } // namespace fs
 } // namespace nn

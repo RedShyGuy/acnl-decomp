@@ -38,7 +38,7 @@ public:
     // (inline in Passport)
     BadgeExplainWindow() : m_pAll(NULL), m_pBronze(NULL), m_pSilver(NULL), m_pGold(NULL), m_Title(30), m_Text(111, 10) {}
     // 0x002D6B54 (deleting dtor)
-    ~BadgeExplainWindow(); // 0x002D6B88 slot 0x00
+    ~BadgeExplainWindow() {} // 0x002D6B88 slot 0x00
     bool Finalize(); // 0x002D6B2C slot 0x18
     void Setup(const InitArg& arg); // 0x002D6570 slot 0x28
 

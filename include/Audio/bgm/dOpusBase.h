@@ -19,7 +19,16 @@ public:
     }
     // starts the music (not while the time chime plays, except at midnight of New Year's Day)
     virtual bool Start(); // 0x0058CCA4 slot 0x04
-    virtual bool Stop(); // 0x0058CD20 slot 0x08
+    virtual bool Stop() // 0x0058CD20 slot 0x08
+    {
+        if (m_IsPlaying != 1) {
+            return false;
+        }
+        m_IsPlaying = 0;
+        OnStop();
+        m_IsSwitching = 0;
+        return true;
+    }
     virtual void OnStart(); // 0x0058CC9C slot 0x0C
     virtual void OnStop(); // 0x0058CCA0 slot 0x10
     virtual ~OpusBase() {}

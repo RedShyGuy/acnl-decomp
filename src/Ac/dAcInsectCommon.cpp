@@ -16,13 +16,6 @@ AcInsectCommon::AcInsectCommon()
 {
 }
 
-// 0x0024FA60 slot 0x00
-// 0x0024FA20 slot 0x04 (deleting dtor)
-AcInsectCommon::~AcInsectCommon()
-{
-    // (only the members and the bases are destroyed)
-}
-
 // 0x0024F7F4 slot 0x20
 bool AcInsectCommon::CanCalc() const
 {

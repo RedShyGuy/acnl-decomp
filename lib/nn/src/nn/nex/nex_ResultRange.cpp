@@ -2,6 +2,7 @@
 
 namespace nn {
 namespace nex {
+
 // 0x0035BA7C slot 0x00
 // 0x0035BA78 (deleting dtor)
 nn::nex::ResultRange::~ResultRange()

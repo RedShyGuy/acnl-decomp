@@ -15,7 +15,8 @@ class DisposeCallback
 public:
     // (inline)
     DisposeCallback() {}
-    virtual ~DisposeCallback(); // 0x004CCD88 slot 0x00
+    // 0x004CCD84 (deleting dtor)
+    virtual ~DisposeCallback() {} // 0x004CCD88 slot 0x00
 
     // the data from pStart up to pEnd goes away
     virtual void InvalidateData(const void* pStart, const void* pEnd) = 0; // slot 0x08

@@ -61,7 +61,7 @@ public:
         static const RuntimeTypeInfo::Derive<GameFramework> s_TypeInfo;
         return &s_TypeInfo;
     }
-    virtual ~GameFrameworkCtrNw4c(); // 0x0054B11C slot 0x08
+    virtual ~GameFrameworkCtrNw4c() {} // 0x0054B11C slot 0x08
     // 0x0054B100 slot 0x0C (deleting dtor)
     virtual FrameBuffer* getMethodFrameBuffer(s32 methodType) const; // 0x0074D250 slot 0x18
     virtual void initRun_(Heap* heap); // 0x0054AEF0 slot 0x28

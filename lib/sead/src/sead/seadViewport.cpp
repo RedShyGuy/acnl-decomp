@@ -45,6 +45,7 @@ sead::Viewport::~Viewport()
 {
     // empty (in the original too)
 }
+
 } // namespace sead
 
 // 0x0074FFEC (name is ours)

@@ -15,10 +15,4 @@ bool CopyRepelTagEngine::IsContinue()
     return m_IsFull == 0;
 }
 
-// 0x005E9B8C slot 0x00
-// 0x005E9B7C (deleting dtor)
-CopyRepelTagEngine::~CopyRepelTagEngine()
-{
-    // (only the base is destroyed)
-}
 } // namespace script

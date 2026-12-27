@@ -34,13 +34,6 @@ NpcModelBase* AcNpcTopsChangeDemoDollSpBase::vf_0xF4()
     return m_pNpcModel;
 }
 
-// 0x00343C98
-// 0x00343C4C (deleting dtor)
-AcNpcTopsChangeDemoDollSpBase::~AcNpcTopsChangeDemoDollSpBase()
-{
-    // (only the members are destroyed)
-}
-
 // 0x00726818
 bool AcNpcTopsChangeDemoDollSpBase::vf_0xA8(u16* index)
 {

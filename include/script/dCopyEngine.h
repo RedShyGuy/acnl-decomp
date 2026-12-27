@@ -12,7 +12,7 @@ class CopyEngine : public ::script::MsgEngine
 {
 public:
     CopyEngine() : m_pLimit(NULL), m_pStop(NULL) {}
-    virtual ~CopyEngine(); // 0x005D5B88 slot 0x00
+    virtual ~CopyEngine() {} // 0x005D5B88 slot 0x00
     // 0x005D5B78 slot 0x04 (deleting dtor)
     virtual bool IsContinue(); // 0x005D5B58 slot 0x10
 

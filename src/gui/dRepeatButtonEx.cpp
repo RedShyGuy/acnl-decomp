@@ -19,10 +19,4 @@ void RepeatButtonEx::UpdatePressed()
     UpdatePressedImpl();
 }
 
-// 0x004FB890 slot 0x00
-// 0x004FB860 (deleting dtor)
-RepeatButtonEx::~RepeatButtonEx()
-{
-    // (only the base is destroyed)
-}
 } // namespace gui

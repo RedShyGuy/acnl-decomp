@@ -12,7 +12,7 @@ class script::DialogCompo::TextRecept : public ::script::IUiRecept
 public:
     // (inline)
     explicit TextRecept(DialogCompo* pCompo) : m_pCompo(pCompo) {}
-    virtual ~TextRecept(); // 0x005D920C slot 0x00
+    virtual ~TextRecept() {} // 0x005D920C slot 0x00
     // 0x005D9208 slot 0x04 (deleting dtor)
     virtual bool ProcessTag94(const Tag* tag); // 0x005D91D8 slot 0x94
     virtual bool ProcessTag98(const Tag* tag); // 0x005D91A8 slot 0x98

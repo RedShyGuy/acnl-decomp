@@ -39,14 +39,6 @@ void ButtonActionNode::Initialize(ButtonActionNode::Info const& info)
     m_pCursorCallback = info.cursorCallback;
 }
 
-// 0x002B7040 slot 0x24 (name after libgarden)
-void ButtonActionNode::BeginSelectOk()
-{
-    BindAnimation(m_TouchOk);
-    BindAnimation(m_SelectOk);
-    PlayOkSound();
-}
-
 // 0x002B7070 slot 0x2C (name after libgarden)
 bool ButtonActionNode::IsOkOngoing() const
 {
@@ -85,28 +77,6 @@ void ButtonActionNode::DoOk()
         m_SelectOk.IncreaseFrame();
     }
     m_pLayout->m_IsAnimationChanged = 1;
-}
-
-// 0x002B71AC slot 0x34 (name after libgarden)
-void ButtonActionNode::Animate(ssys::ma::lyt::Animation& anim, bool set)
-{
-    BindAnimation(anim);
-    if (set && anim.GetAnimTransform() != NULL) {
-        anim.SetLastFrame();
-        m_pLayout->m_IsAnimationChanged = 1;
-    }
-    m_pLayout->Animate();
-    UnbindAnimation(anim);
-}
-
-// 0x002B7234 slot 0x20 (name after libgarden)
-void ButtonActionNode::Select(bool select, bool sound)
-{
-    if (select && sound) {
-        PlaySound();
-    }
-    m_IsPressed = select;
-    Animate(m_Select, select);
 }
 
 // 0x002B7278 (name is ours)

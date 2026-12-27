@@ -83,12 +83,11 @@ void sead::FileDeviceMgr::mount(FileDevice* device, const SafeStringBase<char>& 
 // 0x00542D28 (deleting dtor)
 sead::FileDeviceMgr::SingletonDisposer_::~SingletonDisposer_()
 {
-    if (this != FileDeviceMgr::s_pSingletonDisposer) {
-        return;
+    if (this == FileDeviceMgr::s_pSingletonDisposer) {
+        FileDeviceMgr::s_pSingletonDisposer = NULL;
+        FileDeviceMgr::s_pInstance->~FileDeviceMgr();
+        FileDeviceMgr::s_pInstance = NULL;
     }
-    FileDeviceMgr::s_pSingletonDisposer = NULL;
-    FileDeviceMgr::s_pInstance->~FileDeviceMgr();
-    FileDeviceMgr::s_pInstance = NULL;
 }
 
 // 0x00542E80 | nintendogs:bytes [tier A]

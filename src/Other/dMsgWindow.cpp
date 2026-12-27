@@ -16,13 +16,6 @@ MsgWindow::MsgWindow()
     }
 }
 
-// 0x006E7754 slot 0x00
-// 0x006E76A8 (deleting dtor)
-MsgWindow::~MsgWindow()
-{
-    // (only the members are destroyed)
-}
-
 // 0x0082D7B8 slot 0x08
 const char* MsgWindow::GetName(Func func) const
 {

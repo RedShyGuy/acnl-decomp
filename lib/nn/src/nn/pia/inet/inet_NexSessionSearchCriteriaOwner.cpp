@@ -3,6 +3,7 @@
 namespace nn {
 namespace pia {
 namespace inet {
+
 // 0x00411154
 // 0x00411150 (deleting dtor)
 nn::pia::inet::NexSessionSearchCriteriaOwner::~NexSessionSearchCriteriaOwner()

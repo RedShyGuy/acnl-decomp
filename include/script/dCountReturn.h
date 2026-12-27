@@ -12,7 +12,7 @@ class CountReturn : public ::script::MsgEngine
 {
 public:
     CountReturn() : m_Count(0) {}
-    virtual ~CountReturn(); // 0x005D9198 slot 0x00
+    virtual ~CountReturn() {} // 0x005D9198 slot 0x00
     // 0x005D9188 slot 0x04 (deleting dtor)
     virtual void OnChar(const CharInfo* info); // 0x005D916C slot 0x14
 

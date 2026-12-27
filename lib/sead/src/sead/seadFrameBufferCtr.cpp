@@ -20,13 +20,6 @@ sead::FrameBufferCtr::FrameBufferCtr(const nn::gr::CTR::FrameBuffer& frameBuffer
     mGrFrameBuffer = frameBuffer;
 }
 
-// 0x00544FF0 slot 0x08
-// 0x00544FD4 (deleting dtor)
-sead::FrameBufferCtr::~FrameBufferCtr()
-{
-    // (only the bases are destroyed)
-}
-
 // 0x00726B48 slot 0x14 (name is ours)
 void sead::FrameBufferCtr::clearImpl_(u32 flags, const Color4f& color, f32 depth, u8 stencil)
 {

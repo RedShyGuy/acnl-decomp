@@ -110,7 +110,7 @@ public:
     typedef void (*DrawFunc)(ObjectBase* object, nw::gfx::MeshRenderer* renderer);
 
     ObjectBase(); // 0x00591A04
-    virtual ~ObjectBase(); // 0x00591BA0 slot 0x00
+    virtual ~ObjectBase() {} // 0x00591BA0 slot 0x00
     // 0x00591B70 (deleting dtor)
     // the object goes in front of other when its sort key is not larger
     bool IsBefore(const ::ssys::st::ListNode* other) const; // 0x005908B0 slot 0x08

@@ -29,7 +29,23 @@ public:
     {
         mSubsets.initOffset(offsetof(AudioSubsetBase, mNode));
     }
-    virtual ~AudioMgr(); // 0x00560C0C slot 0x04
+    // 0x00560B78 (deleting dtor)
+    virtual ~AudioMgr() // 0x00560C0C slot 0x04
+    {
+        finalize();
+        if (mIsSystemOwner && mSystem != NULL) {
+            delete mSystem;
+            mSystem = NULL;
+        }
+        if (mIsPlayerOwner && mPlayer != NULL) {
+            delete mPlayer;
+            mPlayer = NULL;
+        }
+        if (mIsResetterOwner && mResetter != NULL) {
+            delete mResetter;
+            mResetter = NULL;
+        }
+    }
     // 0x00560B78 slot 0x08 (deleting dtor)
 
     static AudioMgr* createInstance(Heap* heap); // 0x00125F10

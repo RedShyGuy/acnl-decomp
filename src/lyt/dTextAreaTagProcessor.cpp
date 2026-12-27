@@ -56,10 +56,3 @@ lyt::TextAreaTagProcessor::Operation lyt::TextAreaTagProcessor::CalcRect(nw::ut:
     pContext->str += 2;
     return OPERATION_DEFAULT;
 }
-
-// 0x00507E64 slot 0x00
-// 0x00507E60 (deleting dtor)
-lyt::TextAreaTagProcessor::~TextAreaTagProcessor()
-{
-    // empty (in the original too)
-}

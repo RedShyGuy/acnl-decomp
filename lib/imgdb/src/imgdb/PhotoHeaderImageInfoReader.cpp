@@ -20,11 +20,4 @@ imgdb::PhotoHeaderImageInfoReader::PhotoHeaderImageInfoReader(Allocator& allocat
 {
 }
 
-// 0x005ABF1C
-// 0x005ABEC4 (deleting dtor)
-imgdb::PhotoHeaderImageInfoReader::~PhotoHeaderImageInfoReader()
-{
-    // (only the base is destroyed)
-}
-
 } // namespace imgdb

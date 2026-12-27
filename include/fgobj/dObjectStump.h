@@ -19,7 +19,7 @@ public:
     // the stump of item at the unit x, z that flies off in the direction of angle
     static ObjectStump* Create(const SvFgName& item, const s32* x, const s32* z, const math::Angle16* angle); // 0x00593328
 
-    virtual ~ObjectStump(); // 0x0059347C slot 0x00
+    virtual ~ObjectStump() {} // 0x0059347C slot 0x00
     // 0x0059344C (deleting dtor)
     s32 Execute(); // 0x00593438 slot 0x20
 

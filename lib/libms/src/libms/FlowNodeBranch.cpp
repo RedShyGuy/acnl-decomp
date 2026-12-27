@@ -8,13 +8,6 @@ libms::FlowNodeBranch::FlowNodeBranch(const FlowNode& node) : FlowNode(node)
 {
 }
 
-// 0x005B2218
-// 0x005B2214 (deleting dtor)
-libms::FlowNodeBranch::~FlowNodeBranch()
-{
-    // empty (in the original too)
-}
-
 // 0x007569BC (name is ours)
 u16 libms::FlowNodeBranch::GetCaseNum() const
 {

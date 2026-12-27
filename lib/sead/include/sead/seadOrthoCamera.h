@@ -38,7 +38,7 @@ public:
         static const RuntimeTypeInfo::Derive<LookAtCamera> s_TypeInfo;
         return &s_TypeInfo;
     }
-    virtual ~OrthoCamera(); // 0x00540678 slot 0x08
+    virtual ~OrthoCamera() {} // 0x00540678 slot 0x08
     // 0x00540674 slot 0x0C (deleting dtor)
 
     // the same as the constructor for an existing camera

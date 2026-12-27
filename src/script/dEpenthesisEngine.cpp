@@ -46,10 +46,4 @@ bool EpenthesisEngine::IsContinue()
     return m_IsDone == 0;
 }
 
-// 0x005E729C slot 0x00
-// 0x005E728C (deleting dtor)
-EpenthesisEngine::~EpenthesisEngine()
-{
-    // (only the base is destroyed)
-}
 } // namespace script

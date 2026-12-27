@@ -27,7 +27,7 @@ public:
     {
     public:
         List() : m_pMenu(NULL) {}
-        virtual ~List(); // 0x006AB408 slot 0x00 (name after libgarden)
+        virtual ~List() {} // 0x006AB408 slot 0x00 (name after libgarden)
         // 0x006AB404 slot 0x04 (deleting dtor)
 
         MenuBase* m_pMenu; // 0x0C (name after libgarden)

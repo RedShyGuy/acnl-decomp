@@ -26,7 +26,10 @@ public:
     {
     public:
         explicit TalkRecept(AcNpc* npc) : NpcSpTalkRecept(npc, STR_SPNPC_NAME_SHRUNK) { m_Unknown275 = false; }
-        ~TalkRecept();
+        // 0x0027EED8 (deleting dtor)
+        // 0x00773838 (thunk)
+        // 0x00773824 (deleting thunk)
+        ~TalkRecept() {} // 0x0027EEE8 (a b into the destructor of NpcTalkRecept)
         // the name, then the start of the flow of the stage
         void vf_0x104(); // 0x0027EC88 slot 0x104
         // the events that hand the Signature Sheet over (Event::KIND_NPC_PASS/KIND_PLAYER_PASS/KIND_PLAYER_PUT_AWAY/

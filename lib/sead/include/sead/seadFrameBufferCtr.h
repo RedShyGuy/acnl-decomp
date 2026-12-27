@@ -15,7 +15,7 @@ class FrameBufferCtr : public ::sead::FrameBuffer
 public:
     FrameBufferCtr(const nn::gr::CTR::FrameBuffer& frameBuffer, const Vector2<f32>& virtualSize, f32 x, f32 y,
                    f32 width, f32 height); // 0x0011E900
-    virtual ~FrameBufferCtr(); // 0x00544FF0 slot 0x08
+    virtual ~FrameBufferCtr() {} // 0x00544FF0 slot 0x08
     // 0x00544FD4 slot 0x0C (deleting dtor)
     virtual void clearImpl_(u32 flags, const Color4f& color, f32 depth, u8 stencil); // 0x00726B48 slot 0x14
     virtual void bindImpl_() const; // 0x0074C014 slot 0x1C | nintendogs:callseq

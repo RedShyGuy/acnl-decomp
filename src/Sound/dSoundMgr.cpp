@@ -73,7 +73,7 @@ SoundMgr::SoundMgr()
     : m_pHeap(NULL), m_pMicHeap(NULL), m_GroupBaseLevel(0), m_pWorkBuffer(NULL), m_pAudioPlayer(NULL), m_pPlayer(NULL),
       m_pArchive(NULL), m_IsInitialized(false), m_IsStopped(false), m_PauseFlags(0), m_SkipIntervalTick(0),
       m_CurrentStage(0), m_PrevStage(0), m_State(0), _CBC(0), m_StageGroup(0xFFFFFFFF), m_IsPlantTree(false),
-      _CC5(false), m_SystemSoundRepeat(0), m_SystemSoundFrames(0), m_LastStartResult(255), m_pListenerPos(NULL),
+      _CC5(false), m_SystemSoundRepeat(0), m_SystemSoundFrames(0), m_LastStartResult(nw::snd::SoundStartable::START_ERR_UNKNOWN), m_pListenerPos(NULL),
       m_IsBgmDucked(false), m_IsSpeechMuted(false), m_IsSystemMuted(false), m_IsEventMuted(false),
       m_IsPreviewActive(false), _D04(0), m_GroundCover(0), m_FadeState(0), m_FadeTimer(0), m_FadeFrames(0)
 {
@@ -179,10 +179,12 @@ const sead::SafeStringBase<char> s_PatchSoundRoot("patch://Sound/");
 // 0x007859B4 (static initializer)
 
 // 0x006B2884
+// (the original passes the result of the four wrappers on without masking it, as if it were not a one-byte
+// class; nw masks it in the same situation, see SoundStartable::StartResult)
 nw::snd::SoundStartable::StartResult SoundMgr::StartSound(nw::snd::SoundHandle* handle, u32 soundId)
 {
     if (m_pPlayer == NULL) {
-        return static_cast<nw::snd::SoundStartable::StartResult>(0);
+        return nw::snd::SoundStartable::START_SUCCESS;
     }
     return static_cast<nw::snd::SoundArchivePlayer*>(m_pPlayer)->StartSound(handle, soundId, NULL);
 }
@@ -210,7 +212,7 @@ nw::snd::SoundStartable::StartResult SoundMgr::StartSound(nw::snd::SoundHandle* 
                                                           const nw::snd::SoundStartable::StartInfo* info)
 {
     if (m_pPlayer == NULL) {
-        return static_cast<nw::snd::SoundStartable::StartResult>(0);
+        return nw::snd::SoundStartable::START_SUCCESS;
     }
     return static_cast<nw::snd::SoundArchivePlayer*>(m_pPlayer)->StartSound(handle, soundId, info);
 }
@@ -219,7 +221,7 @@ nw::snd::SoundStartable::StartResult SoundMgr::StartSound(nw::snd::SoundHandle* 
 nw::snd::SoundStartable::StartResult SoundMgr::PrepareSound(nw::snd::SoundHandle* handle, u32 soundId)
 {
     if (m_pPlayer == NULL) {
-        return static_cast<nw::snd::SoundStartable::StartResult>(0);
+        return nw::snd::SoundStartable::START_SUCCESS;
     }
     return static_cast<nw::snd::SoundArchivePlayer*>(m_pPlayer)->PrepareSound(handle, soundId, NULL);
 }
@@ -229,7 +231,7 @@ nw::snd::SoundStartable::StartResult SoundMgr::PrepareSound(nw::snd::SoundHandle
                                                             const nw::snd::SoundStartable::StartInfo* info)
 {
     if (m_pPlayer == NULL) {
-        return static_cast<nw::snd::SoundStartable::StartResult>(0);
+        return nw::snd::SoundStartable::START_SUCCESS;
     }
     return static_cast<nw::snd::SoundArchivePlayer*>(m_pPlayer)->PrepareSound(handle, soundId, info);
 }
@@ -240,8 +242,8 @@ bool SoundMgr::StartSoundChecked(nw::snd::SoundHandle* handle, u32 soundId)
     if (m_pPlayer == NULL) {
         return false;
     }
-    m_LastStartResult = static_cast<nw::snd::SoundArchivePlayer*>(m_pPlayer)->StartSound(handle, soundId, NULL);
-    return m_LastStartResult == 0;
+    m_LastStartResult = static_cast<nw::snd::SoundArchivePlayer*>(m_pPlayer)->StartSound(handle, soundId, NULL).GetCode();
+    return m_LastStartResult == nw::snd::SoundStartable::START_SUCCESS;
 }
 
 // 0x0013CFDC
@@ -1417,8 +1419,8 @@ bool SoundMgr::StartSoundChecked(nw::snd::SoundHandle* handle, u32 soundId,
     if (m_pPlayer == NULL) {
         return false;
     }
-    m_LastStartResult = static_cast<nw::snd::SoundArchivePlayer*>(m_pPlayer)->StartSound(handle, soundId, info);
-    return m_LastStartResult == 0;
+    m_LastStartResult = static_cast<nw::snd::SoundArchivePlayer*>(m_pPlayer)->StartSound(handle, soundId, info).GetCode();
+    return m_LastStartResult == nw::snd::SoundStartable::START_SUCCESS;
 }
 
 // 0x006B4D24

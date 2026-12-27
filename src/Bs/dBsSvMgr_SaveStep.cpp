@@ -1,3 +1,4 @@
+#include "Exhibition/dExhibitionParkInfo.h"
 #include "Bs/dBsCockroachMgr.h"
 #include "Player/dPlayerApi.h"
 #include "Bs/dBsTimeBelWindow.h"
@@ -49,13 +50,6 @@ inline void BsSvMgr::SaveStep::UpdatePlayersForSave()
     PlayerStoreInventory1();
     PlayerRestoreHeldItems0();
     PlayerRestoreInventory0();
-}
-
-// 0x0060B8C4
-// 0x0060B8AC (deleting dtor)
-BsSvMgr::SaveStep::~SaveStep()
-{
-    // (only the members are destroyed)
 }
 
 // 0x0060B7E4 (name is ours)
@@ -782,7 +776,7 @@ void BsSvMgr::SaveStep::Step_DeleteReconfirmChoice()
 // 0x0060A5D8 (name is ours, "展示場データクラスの初期化")
 void BsSvMgr::SaveStep::Step_InitializeExhibition()
 {
-    Func2E1DE4(g_pUnknown953630);
+    Func2E1DE4(ExhibitionParkInfo::s_pInstance);
     Next();
 }
 

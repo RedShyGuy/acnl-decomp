@@ -56,7 +56,8 @@ public:
     };
 
     SeqEngine(); // 0x00602690 (name is ours)
-    virtual ~SeqEngine();
+    // 0x006026E8 (deleting dtor)
+    virtual ~SeqEngine() {} // 0x006026F8 slot 0x00
 
     // the text and the state are reset
     void Reset(); // 0x00602614

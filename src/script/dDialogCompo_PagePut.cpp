@@ -23,10 +23,3 @@ void script::DialogCompo::PagePut::OnTag(const Tag* tag)
         m_IsOk = 0;
     }
 }
-
-// 0x005D9988 slot 0x00 (name is ours)
-// 0x005D9978 (deleting dtor)
-script::DialogCompo::PagePut::~PagePut()
-{
-    // empty (in the original too)
-}

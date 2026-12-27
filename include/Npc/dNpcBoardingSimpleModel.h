@@ -19,8 +19,11 @@ public:
         : m_Offset(VEC3_ZERO), m_pActor(NULL), m_pBoat(NULL), m_pCarrier(NULL), m_BoatAngle(0), m_IsTurning(false)
     {
     }
-    virtual ~NpcBoardingSimpleModel(); // 0x00331D94 slot 0x1C
-    // 0x00331D84 slot 0x20 (deleting dtor)
+    // 0x00331D84 (deleting dtor)
+    virtual ~NpcBoardingSimpleModel() // 0x00331D94 slot 0x1C
+    {
+        // (only the base is destroyed)
+    }
     // the model sits at m_Offset on the boat or the carrier (none: at mtx)
     void SetMtx(const nn::math::MTX34* mtx); // 0x00331B84 slot 0x24
 

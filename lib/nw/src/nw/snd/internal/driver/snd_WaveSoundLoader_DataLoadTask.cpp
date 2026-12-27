@@ -9,12 +9,6 @@ namespace nw {
 namespace snd {
 namespace internal {
 namespace driver {
-// 0x004C9BB8 slot 0x00
-// 0x004CD9A8 (deleting dtor)
-nw::snd::internal::driver::WaveSoundLoader::DataLoadTask::~DataLoadTask()
-{
-    // (only the base is destroyed)
-}
 
 // 0x004CD88C slot 0x08 | fefates:bytes
 void nw::snd::internal::driver::WaveSoundLoader::DataLoadTask::Execute()

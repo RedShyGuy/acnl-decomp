@@ -309,13 +309,6 @@ void AcNpcSp::vf_0x118()
     }
 }
 
-// 0x00605F00 slot 0x00
-// 0x00605E38 (deleting dtor)
-AcNpcSp::~AcNpcSp()
-{
-    // (only the members are destroyed)
-}
-
 // 0x0075E148 slot 0xB4
 u32 AcNpcSp::vf_0xB4()
 {

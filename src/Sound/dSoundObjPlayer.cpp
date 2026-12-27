@@ -7,13 +7,6 @@ SoundObjPlayer::SoundObjPlayer() : m_IsListener(false)
     m_Priority = 0;
 }
 
-// 0x00278700
-// 0x00278608 (deleting dtor)
-SoundObjPlayer::~SoundObjPlayer()
-{
-    Stop();
-}
-
 // 0x00278354
 void SoundObjPlayer::Start(const nn::math::VEC3* world, const nn::math::VEC3* relative)
 {

@@ -36,7 +36,14 @@ public:
     {
         m_pSocket = SocketDriver::s_pInstance != NULL ? SocketDriver::s_pInstance->Create() : NULL;
     }
-    virtual ~Socket(); // 0x003D0FF8 slot 0x00
+    // 0x003D0F78 (deleting dtor)
+    virtual ~Socket() // 0x003D0FF8 slot 0x00
+    {
+        Close();
+        if (SocketDriver::s_pInstance != NULL) {
+            SocketDriver::s_pInstance->Delete(m_pSocket);
+        }
+    }
     // 0x003D0F78 slot 0x04 (deleting dtor)
     // binds the socket to the port of the address (the port is updated)
     virtual bool Bind(nn::nex::InetAddress* pAddress, bool unknown); // 0x003D0C08 slot 0x08 | fefates:callseq-callee

@@ -17,9 +17,13 @@ const u32 ACRE_STRC_NUM = 20;
 } // namespace
 
 // 0x0094EFF0
-u32 DowntownBook::s_Nums[DowntownBook::SIDE_NUM];
+u32 DowntownBook::s_Num0;
+// 0x0094EFF4
+u32 DowntownBook::s_Num1;
 // 0x00986A30
 AddressBook::Entry DowntownBook::s_Entries[DowntownBook::SIDE_NUM][DowntownBook::ENTRY_NUM];
+// the units of the tables of the Exhibition West/North/East books (the group of the address books)
+// 0x007956DC (static initializer)
 
 // 0x001FFA1C (name is ours)
 DowntownBook::DowntownBook()
@@ -37,8 +41,8 @@ DowntownBook::~DowntownBook()
 // 0x001FF730
 void DowntownBook::Build()
 {
-    s_Nums[0] = 0;
-    s_Nums[1] = 0;
+    s_Num0 = 0;
+    s_Num1 = 0;
     u32 width = DEFAULT_WIDTH;
     u32 height = DEFAULT_HEIGHT;
     const stage::Info* info = stage::GetInfo(stage::NAME_DOWNTOWN);
@@ -58,13 +62,13 @@ void DowntownBook::Build()
         for (u32 i = 0; i < num; i++) {
             const u16 structure = strcs[i].structure;
             const Vector2i unit = FdInfo::ToUnit(*it, Vector2i(strcs[i].unitX, strcs[i].unitZ));
-            const u32 index = s_Nums[0];
+            const u32 index = s_Num0;
             Entry& entry = s_Entries[0][index];
             entry.unitX = unit.x;
             entry.unitZ = unit.y;
             entry.structure = structure;
             entry.index = index;
-            s_Nums[0] = index + 1;
+            s_Num0 = index + 1;
         }
     }
 
@@ -76,13 +80,13 @@ void DowntownBook::Build()
         for (u32 i = 0; i < num; i++) {
             const u16 structure = strcs[i].structure;
             const Vector2i unit = FdInfo::ToUnit(*it, Vector2i(strcs[i].unitX, strcs[i].unitZ));
-            const u32 index = s_Nums[1];
+            const u32 index = s_Num1;
             Entry& entry = s_Entries[1][index];
             entry.unitX = unit.x;
             entry.unitZ = unit.y;
             entry.structure = structure;
             entry.index = index;
-            s_Nums[1] = index + 1;
+            s_Num1 = index + 1;
         }
     }
 }
@@ -90,6 +94,6 @@ void DowntownBook::Build()
 // 0x001FFA04
 void DowntownBook::Reset()
 {
-    s_Nums[0] = 0;
-    s_Nums[1] = 0;
+    s_Num0 = 0;
+    s_Num1 = 0;
 }

@@ -44,10 +44,3 @@ void audio::bgm::EvOpusCleaning::End(bool)
 {
     m_IsActive = 0;
 }
-
-// 0x005869CC
-// 0x005869C8 (deleting dtor)
-audio::bgm::EvOpusCleaning::~EvOpusCleaning()
-{
-    // empty (in the original too)
-}

@@ -39,13 +39,6 @@ SoundDoubutsugoMgr::SoundDoubutsugoMgr()
     Reset();
 }
 
-// 0x002E829C
-// 0x002E824C (deleting dtor)
-SoundDoubutsugoMgr::~SoundDoubutsugoMgr()
-{
-    // (only the members are destroyed)
-}
-
 void SoundDoubutsugoMgr::UpdateParam()
 {
     const VoiceParam* param = s_pVoiceParams[m_Voice][m_Mood];

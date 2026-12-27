@@ -11,7 +11,7 @@ class CameraCatalog : public ::CameraBase
 {
 public:
     CameraCatalog(); // 0x0022C010
-    ~CameraCatalog(); // 0x0022C07C slot 0x00
+    ~CameraCatalog() {} // 0x0022C07C slot 0x00
     // 0x0022C078 (deleting dtor)
     // (both slots: the fixed projection)
     const g3d::Camera::PerspectiveParam* InitPerspectiveParam(); // 0x0071430C slot 0x08

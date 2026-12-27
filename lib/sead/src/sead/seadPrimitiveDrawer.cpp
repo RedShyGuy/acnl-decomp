@@ -77,6 +77,7 @@ sead::PrimitiveDrawer::~PrimitiveDrawer()
 {
     // empty (in the original too)
 }
+
 } // namespace sead
 
 // 0x00814484 (name is ours)

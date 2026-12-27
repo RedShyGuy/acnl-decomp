@@ -14,13 +14,6 @@ SoundMelodyPlayerOneSeqBase::SoundMelodyPlayerOneSeqBase()
 {
 }
 
-// 0x0034350C
-// 0x003434E8 (deleting dtor)
-SoundMelodyPlayerOneSeqBase::~SoundMelodyPlayerOneSeqBase()
-{
-    // (only the members are destroyed)
-}
-
 // 0x003432A4
 void SoundMelodyPlayerOneSeqBase::Stop(int fadeFrames)
 {

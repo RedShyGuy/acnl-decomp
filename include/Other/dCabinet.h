@@ -28,7 +28,9 @@ public:
     // (inline in the derived constructors)
     Cabinet() : m_IsSetUp(false), m_FirstIconIndex(0) {}
     // 0x0060CCC0 (deleting dtor)
-    ~Cabinet(); // 0x0060CD10 slot 0x00
+    // 0x0077634C (thunk)
+    // 0x007762FC (deleting thunk)
+    ~Cabinet() {} // 0x0060CD10 slot 0x00
 
     // the items of the current page
     void UpdateList() = 0; // slot 0x20

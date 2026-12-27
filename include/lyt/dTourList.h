@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "Other/dTourList.h"
 #include "List/dInstSelect.h"
 #include "script/dWordFix.h"
 
@@ -19,7 +20,7 @@ public:
         m_LayoutName = "tour_list_cntnt";
         m_TextBoxName = "T_tour";
     }
-    virtual ~TourList(); // 0x0050C9E0 slot 0x00
+    virtual ~TourList() {} // 0x0050C9E0 slot 0x00
     // 0x0050C9A0 slot 0x04 (deleting dtor)
     s32 GetSelectedId() const { return m_Selected; } // 0x00747AC4 slot 0x20
     void InitializeContents(ssys::ma::lyt::ArcResAccReader* arcReader); // 0x0050C51C slot 0x30
@@ -31,10 +32,9 @@ public:
 ASSERT_OFFSET(TourList, m_Names, 0x12CC);
 ASSERT_SIZE(TourList, 0x3BCC);
 
-// (the tours of the game code, not decompiled: the manager and its number of tours / the ID of a tour)
-extern void* g_pUnknown95D734;
-u32 Func76FD4C(void* manager); // 0x0076FD4C
-u32 Func76FD78(void* manager, u32 index); // 0x0076FD78
+// (the tours of the game code, not decompiled: the number of tours of the manager / the ID of a tour)
+u32 Func76FD4C(::TourList* manager); // 0x0076FD4C
+u32 Func76FD78(::TourList* manager, u32 index); // 0x0076FD78
 // (the number of the index-th tour of the manager; -1: none)
-s8 Func76FCAC(void* manager, u32 index); // 0x0076FCAC
+s8 Func76FCAC(::TourList* manager, u32 index); // 0x0076FCAC
 } // namespace lyt

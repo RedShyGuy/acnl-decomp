@@ -16,7 +16,7 @@ class LayoutList : public ::ssys::st::List
 public:
     // (inline)
     LayoutList() {}
-    virtual ~LayoutList(); // 0x0056859C slot 0x00
+    virtual ~LayoutList() {} // 0x0056859C slot 0x00
     // 0x00568598 (deleting dtor)
     // DrawSave of all nodes
     virtual void DrawSave(); // 0x00568568 slot 0x08

@@ -18,10 +18,4 @@ void InflectEngine::OnTag(const Tag* tag)
     info->buf = buf;
 }
 
-// 0x005E41D8 slot 0x00
-// 0x005E41C8 (deleting dtor)
-InflectEngine::~InflectEngine()
-{
-    // (only the base is destroyed)
-}
 } // namespace script

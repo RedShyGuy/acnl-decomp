@@ -22,7 +22,8 @@ public:
             m_Entries[i] = entries[i];
         }
     }
-    ~BorrowingBuilder();
+    // 0x001BAAAC (deleting dtor)
+    ~BorrowingBuilder() {} // 0x001BAABC slot 0x00
 
     void Setup1C();
 

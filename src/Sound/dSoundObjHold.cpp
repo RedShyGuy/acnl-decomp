@@ -8,13 +8,6 @@ SoundObjHold::SoundObjHold() : m_SoundId(0xFFFFFFFF), m_IsFrozen(false), m_Froze
     m_Priority = 5;
 }
 
-// 0x0020B918
-// 0x0020B8C4 (deleting dtor)
-SoundObjHold::~SoundObjHold()
-{
-    // (only the base is destroyed)
-}
-
 // 0x0020B660
 void SoundObjHold::Start(const nn::math::VEC3* world, const nn::math::VEC3* relative, u32 soundId)
 {

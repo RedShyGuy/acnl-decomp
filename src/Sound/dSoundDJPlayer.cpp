@@ -133,13 +133,6 @@ SoundDJPlayer::SoundDJPlayer()
 {
 }
 
-// 0x00246E94
-// 0x00246E34 (deleting dtor)
-SoundDJPlayer::~SoundDJPlayer()
-{
-    Finalize();
-}
-
 // 0x00245104
 SoundDJPlayer* SoundDJPlayer::createInstance(sead::Heap* heap)
 {

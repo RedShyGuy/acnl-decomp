@@ -6,8 +6,5 @@ applet::ErrEulaMgr::SingletonDisposer_::SingletonDisposer_()
 {
 }
 
-// 0x005CF004 slot 0x00 | slot vf_0x00 of sead::IDisposer
-applet::ErrEulaMgr::SingletonDisposer_::~SingletonDisposer_()
-{
-}
+// (the destructor is in dErrEulaMgr.cpp, next to the statics it clears)
 

@@ -29,7 +29,8 @@ public:
     };
 
     SoundBgmMgr(); // 0x001286DC
-    virtual ~SoundBgmMgr();
+    // 0x001D83EC (deleting dtor)
+    virtual ~SoundBgmMgr() {} // 0x001D8440
     virtual void calc(); // 0x001D7DE4 slot 0x1C
 
     // the BGM (mode 1: prepare only; param 1: keep the variant/volume)

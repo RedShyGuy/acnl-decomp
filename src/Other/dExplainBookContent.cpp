@@ -324,10 +324,3 @@ ExplainBookContent::ExplainBookContent()
       m_SizeText(15), m_Item(static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY)), m_IsShown(false)
 {
 }
-
-// 0x002E30A4 slot 0x00
-// 0x002E301C (deleting dtor)
-ExplainBookContent::~ExplainBookContent()
-{
-    // (only the members are destroyed)
-}

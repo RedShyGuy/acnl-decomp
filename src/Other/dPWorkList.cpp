@@ -7,13 +7,6 @@
 // 0x007F4EE8
 template CatalogBase* CatalogBase::Create<PWorkList>();
 
-// 0x006EF868 slot 0x00
-// 0x006EF828 (deleting dtor)
-PWorkList::~PWorkList()
-{
-    // (only the members and the base are destroyed)
-}
-
 // 0x006EF6F4 slot 0x0C
 void PWorkList::Finalize()
 {

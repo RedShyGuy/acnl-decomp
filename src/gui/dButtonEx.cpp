@@ -325,10 +325,4 @@ ButtonEx::ButtonEx(const Description& desc) : m_Desc(desc), m_IsReset(true)
     SetDescription(&m_Desc, s_DefaultSounds);
 }
 
-// 0x004FFAEC slot 0x00
-// 0x004FFABC (deleting dtor)
-ButtonEx::~ButtonEx()
-{
-    // (only the base is destroyed)
-}
 } // namespace gui

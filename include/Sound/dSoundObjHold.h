@@ -13,7 +13,7 @@ public:
     SoundObjHold(); // 0x0020B83C
     // 0x0020B918
     // 0x0020B8C4 (deleting dtor)
-    virtual ~SoundObjHold();
+    virtual ~SoundObjHold() {} // 0x0020B918
     virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x0020B690 slot 0x10
 
     void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative, u32 soundId); // 0x0020B660

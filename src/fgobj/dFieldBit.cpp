@@ -3,6 +3,7 @@
 #include <string.h>
 
 namespace fgobj {
+
 // 0x005A3234
 // 0x005A3230 (deleting dtor)
 fgobj::FieldBit::~FieldBit()

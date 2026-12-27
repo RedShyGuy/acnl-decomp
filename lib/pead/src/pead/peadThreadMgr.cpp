@@ -71,12 +71,11 @@ void pead::ThreadMgr::initMainThread_(Heap* heap)
 // 0x0053DD94 (deleting dtor)
 pead::ThreadMgr::SingletonDisposer_::~SingletonDisposer_()
 {
-    if (this != ThreadMgr::s_pSingletonDisposer) {
-        return;
+    if (this == ThreadMgr::s_pSingletonDisposer) {
+        ThreadMgr::s_pSingletonDisposer = NULL;
+        ThreadMgr::s_pInstance->~ThreadMgr();
+        ThreadMgr::s_pInstance = NULL;
     }
-    ThreadMgr::s_pSingletonDisposer = NULL;
-    ThreadMgr::s_pInstance->~ThreadMgr();
-    ThreadMgr::s_pInstance = NULL;
 }
 
 // 0x0053DE3C (name is ours)

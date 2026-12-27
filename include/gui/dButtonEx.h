@@ -35,7 +35,7 @@ public:
     };
 
     explicit ButtonEx(const Description& desc); // 0x004FFA10
-    ~ButtonEx(); // 0x004FFAEC slot 0x00
+    ~ButtonEx() {} // 0x004FFAEC slot 0x00
     // 0x004FFABC slot 0x04 (deleting dtor)
     void Update(); // 0x004FF530 slot 0x08
     u32 GetKind() const { return KIND_BUTTON_EX; } // 0x00747860 slot 0x0C

@@ -34,10 +34,3 @@ void PlayerBoardingModel::SetMtx(const nn::math::MTX34* mtx)
         PlayerModel::SetMtx(mtx);
     }
 }
-
-// 0x002FABB4
-// 0x002FABA4 (deleting dtor)
-PlayerBoardingModel::~PlayerBoardingModel()
-{
-    // (only the base is destroyed)
-}

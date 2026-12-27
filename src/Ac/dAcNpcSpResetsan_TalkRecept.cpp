@@ -20,15 +20,6 @@ namespace {
 const u8 CAMERA_SETTING_PL_SELECT = 8;
 } // namespace
 
-// 0x00280F28 (a b into the destructor of NpcTalkRecept)
-// 0x00280F18 (deleting dtor)
-// 0x00773854 (thunk)
-// 0x00773840 (deleting thunk)
-AcNpcSpResetsan::TalkRecept::~TalkRecept()
-{
-    // (only the bases are destroyed)
-}
-
 // 0x00280118
 void AcNpcSpResetsan::TalkRecept::vf_0x104()
 {

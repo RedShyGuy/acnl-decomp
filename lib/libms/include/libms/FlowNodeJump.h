@@ -11,7 +11,8 @@ class FlowNodeJump : public FlowNode
 {
 public:
     explicit FlowNodeJump(const FlowNode& node);
-    virtual ~FlowNodeJump();
+    // 0x005B2190 (deleting dtor)
+    virtual ~FlowNodeJump() {} // 0x005B2194
 
     bool HasNext() const { return m_pNode->next != NONE; } // 0x00756938 (name is ours)
     // the next node, or the entry node in the other file

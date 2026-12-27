@@ -13,7 +13,13 @@ class FileHandle : public ::sead::HandleBase
 {
 public:
     FileHandle() : HandleBase(), mDivSize(0) {}
-    virtual ~FileHandle(); // 0x0053F1B4 slot 0x00
+    // 0x0053F184 (deleting dtor)
+    virtual ~FileHandle() // 0x0053F1B4 slot 0x00
+    {
+        if (mOriginalDevice != NULL) {
+            mOriginalDevice->tryClose(this);
+        }
+    }
     // 0x0053F184 slot 0x04 (deleting dtor)
 
     bool close(); // 0x0053F054

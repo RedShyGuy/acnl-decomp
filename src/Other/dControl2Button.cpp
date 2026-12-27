@@ -56,12 +56,3 @@ void Control2Button::SetPanes(nw::lyt::Pane* a, nw::lyt::Pane* b)
         m_pButtons[i].SetPane(values[i]);
     }
 }
-
-// 0x00268F80 slot 0x00
-// 0x00775FCC (thunk)
-// 0x00775F88 (deleting thunk)
-// 0x00268F38 (deleting dtor)
-Control2Button::~Control2Button()
-{
-    // (only the members are destroyed)
-}

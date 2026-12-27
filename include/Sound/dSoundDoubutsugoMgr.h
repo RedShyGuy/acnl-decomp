@@ -88,7 +88,7 @@ public:
     SoundDoubutsugoMgr(); // 0x00128D1C
     // 0x002E829C
     // 0x002E824C (deleting dtor)
-    virtual ~SoundDoubutsugoMgr();
+    virtual ~SoundDoubutsugoMgr() {} // 0x002E829C
     virtual void calc(); // 0x002E7C3C slot 0x1C
 
     // the mood of the speaker (0..5)

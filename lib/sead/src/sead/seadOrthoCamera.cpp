@@ -34,12 +34,6 @@ sead::OrthoCamera::OrthoCamera(const Vector2<f32>& pos, f32 distance)
 {
 }
 
-// 0x00540678 slot 0x08
-// 0x00540674 (deleting dtor)
-sead::OrthoCamera::~OrthoCamera()
-{
-    // empty (in the original too)
-}
 } // namespace sead
 
 // the type information of the classes below LookAtCamera

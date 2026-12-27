@@ -7,11 +7,6 @@ MoveFromTalkReceptBase::MoveFromTalkReceptBase() : IFlowRecept(this)
 {
 }
 
-// 0x00330CC0 slot 0x00 | slot vf_0x00 of script::ITalkRecept
-MoveFromTalkReceptBase::~MoveFromTalkReceptBase()
-{
-}
-
 // 0x00330B38 slot 0x94
 void MoveFromTalkReceptBase::Slot94()
 {

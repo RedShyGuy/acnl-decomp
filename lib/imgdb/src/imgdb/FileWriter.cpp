@@ -82,11 +82,4 @@ imgdb::FileWriter::FileWriter(Allocator& allocator) : m_pAllocator(&allocator), 
 {
 }
 
-// 0x005A49EC
-// 0x005A49E8 (deleting dtor)
-imgdb::FileWriter::~FileWriter()
-{
-    // empty (in the original too)
-}
-
 } // namespace imgdb

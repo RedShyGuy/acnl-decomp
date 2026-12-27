@@ -9,12 +9,6 @@ namespace nw {
 namespace snd {
 namespace internal {
 namespace driver {
-// 0x004D265C slot 0x00
-// 0x004D264C (deleting dtor)
-nw::snd::internal::driver::SequenceSoundLoader::DataLoadTask::~DataLoadTask()
-{
-    // empty (in the original too)
-}
 
 // 0x004D240C slot 0x08 | fefates:bytes
 void nw::snd::internal::driver::SequenceSoundLoader::DataLoadTask::Execute()

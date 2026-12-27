@@ -74,7 +74,8 @@ public:
     };
 
     SoundEnvMgr(); // 0x00128868
-    virtual ~SoundEnvMgr();
+    // 0x001D99C8 (deleting dtor)
+    virtual ~SoundEnvMgr() {} // 0x001D9A2C
     virtual void calc(); // 0x001D9548 slot 0x1C
 
     // it rains (the state, not the weather)

@@ -2,6 +2,7 @@
 
 namespace nn {
 namespace nex {
+
 // 0x0039842C slot 0x00
 // 0x00398428 (deleting dtor)
 nn::nex::DataStoreRatingTarget::~DataStoreRatingTarget()

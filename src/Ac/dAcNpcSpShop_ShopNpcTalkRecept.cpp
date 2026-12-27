@@ -55,15 +55,6 @@ AcNpcSpShop::ShopNpcTalkRecept::ShopNpcTalkRecept()
 {
 }
 
-// 0x001C0770 slot 0x00 | slot vf_0x00 of script::ITalkRecept
-// 0x001C06C0 slot 0x04 | slot vf_0x04 of script::ITalkRecept (deleting dtor)
-// 0x007734EC (thunk)
-// 0x0077343C (deleting thunk)
-AcNpcSpShop::ShopNpcTalkRecept::~ShopNpcTalkRecept()
-{
-    // (only the members are destroyed)
-}
-
 // 0x001BF850 slot 0x11C
 // 0x001BF848 (thunk)
 s32 AcNpcSpShop::ShopNpcTalkRecept::OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node)

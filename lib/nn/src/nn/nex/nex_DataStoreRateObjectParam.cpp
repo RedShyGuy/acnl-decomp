@@ -2,6 +2,7 @@
 
 namespace nn {
 namespace nex {
+
 // 0x003B24B4 slot 0x00
 // 0x003B24B0 (deleting dtor)
 nn::nex::DataStoreRateObjectParam::~DataStoreRateObjectParam()

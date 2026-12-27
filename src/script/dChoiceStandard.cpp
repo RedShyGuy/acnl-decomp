@@ -75,12 +75,6 @@ void ChoiceStandard::Begin(Phrase* phrase, IRecept* recept, SeqEngine* seq)
     m_NextState = STATE_SETUP;
 }
 
-// 0x0075C024 slot 0x0C (name is ours)
-bool ChoiceStandard::IsIdle() const
-{
-    return m_State == STATE_IDLE;
-}
-
 // 0x0075C06C slot 0x14 (name is ours)
 const ChoiceItem* ChoiceStandard::GetChosenItem()
 {

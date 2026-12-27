@@ -25,7 +25,8 @@ public:
     class Builder;
 
     explicit TransformAnimEvaluator(os::IAllocator* pAllocator);
-    virtual ~TransformAnimEvaluator();
+    // 0x004A1B40 (deleting dtor)
+    virtual ~TransformAnimEvaluator() {} // 0x004A1C2C slot 0x00 | slot vf_0x00 of nw::gfx::BaseAnimEvaluator
 
     virtual const TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x0073C190 slot 0x08
     virtual u32 TryBind(AnimGroup* pAnimGroup);

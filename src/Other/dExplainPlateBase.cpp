@@ -52,10 +52,3 @@ void ExplainPlateBase::Update()
 ExplainPlateBase::ExplainPlateBase() : m_pRootPane(NULL), m_Name(21), m_Index(0)
 {
 }
-
-// 0x002B851C slot 0x00
-// 0x002B84F4 (deleting dtor)
-ExplainPlateBase::~ExplainPlateBase()
-{
-    // (only the members are destroyed)
-}

@@ -922,13 +922,6 @@ MiiIcon::MiiIcon()
 {
 }
 
-// 0x004E10CC slot 0x00
-// 0x004E10C8 (deleting dtor)
-MiiIcon::~MiiIcon()
-{
-    // empty (in the original too)
-}
-
 // 0x004E10D0 (name is ours)
 void AddToScene()
 {

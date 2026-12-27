@@ -6,13 +6,6 @@ SoundObjExtVolume::SoundObjExtVolume()
     // (only the members are constructed)
 }
 
-// 0x002D247C
-// 0x002D23E8 (deleting dtor)
-SoundObjExtVolume::~SoundObjExtVolume()
-{
-    // (only the members are destroyed)
-}
-
 // 0x002D2198
 void SoundObjExtVolume::Start(const nn::math::VEC3* world, const nn::math::VEC3* relative)
 {

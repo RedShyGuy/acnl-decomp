@@ -26,7 +26,7 @@ public:
 
     MapIcon(); // 0x0060F098 (name after the RTTI)
     // 0x0060F160 slot 0x04 (deleting dtor)
-    virtual ~MapIcon(); // 0x0060F1DC slot 0x00
+    virtual ~MapIcon() {} // 0x0060F1DC slot 0x00
     void Animate(); // 0x0060EC68 slot 0x0C
     void Draw(); // 0x0060EF54 slot 0x10
     void Update(); // 0x0060EF94 slot 0x14

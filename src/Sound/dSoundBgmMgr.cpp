@@ -61,13 +61,6 @@ SoundBgmMgr::SoundBgmMgr()
     m_VolumeFader.SoundFader::Reset(1.0f);
 }
 
-// 0x001D8440
-// 0x001D83EC (deleting dtor)
-SoundBgmMgr::~SoundBgmMgr()
-{
-    // (only the members are destroyed)
-}
-
 s32 SoundBgmMgr::GetMuseumRoom(stage::Name stage)
 {
     switch (stage) {

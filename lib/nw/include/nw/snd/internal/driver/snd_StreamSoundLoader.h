@@ -108,7 +108,8 @@ public:
     public:
         // (inline)
         StreamHeaderLoadTask() {}
-        virtual ~StreamHeaderLoadTask(); // 0x004CF724 slot 0x00
+        // 0x004CF714 (deleting dtor)
+        virtual ~StreamHeaderLoadTask() {} // 0x004CF724 slot 0x00
 
         virtual void Execute(); // 0x004CF680 slot 0x08 | fefates:bytes
 

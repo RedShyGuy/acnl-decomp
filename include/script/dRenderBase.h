@@ -28,7 +28,13 @@ public:
     };
 
     RenderBase(u32 length, u32 tagNum); // 0x005D6C38 (name is ours)
-    virtual ~RenderBase();
+    // 0x005D6CF0 (deleting dtor)
+    virtual ~RenderBase() // 0x005D6D30 slot 0x00
+    {
+        delete[] m_pBuf2;
+        delete[] m_pBuf;
+        delete[] m_pText;
+    }
     // the text is emptied, every position is the start (name is ours)
     void Clear(); // 0x005D6BA4 (name is ours)
 

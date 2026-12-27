@@ -16,7 +16,7 @@ public:
           m_PageNum(0)
     {
     }
-    virtual ~PageAnalyze(); // 0x005D94FC slot 0x00
+    virtual ~PageAnalyze() {} // 0x005D94FC slot 0x00
     // 0x005D94EC slot 0x04 (deleting dtor)
     virtual void OnChar(const CharInfo* info); // 0x005D930C slot 0x14
     virtual void OnTag(const Tag* tag); // 0x005D93A0 slot 0x18

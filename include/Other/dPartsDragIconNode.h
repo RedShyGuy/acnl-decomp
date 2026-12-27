@@ -12,7 +12,7 @@ class PartsDragIconNode : public ::DragIconNode
 public:
     PartsDragIconNode(); // 0x002D0688
     // 0x002D06A0 (deleting dtor)
-    ~PartsDragIconNode(); // 0x001FFF90 slot 0x00
+    ~PartsDragIconNode() {} // 0x001FFF90 slot 0x00
     // (the copies are inline in the shared area)
     nw::lyt::Pane* GetIconPane() { return m_pPane; } // 0x0072032C slot 0x40
     void SetAttached(bool attach); // 0x002D0680 slot 0x44

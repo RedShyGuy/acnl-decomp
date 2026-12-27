@@ -27,7 +27,7 @@ public:
 
     // (inline in the constructors of the derived classes and of BsMenuBingoCard)
     BingoMassBase() : m_Number(0), m_Index(0), m_Text(3) {}
-    virtual ~BingoMassBase(); // 0x00213DBC slot 0x00
+    virtual ~BingoMassBase() {} // 0x00213DBC slot 0x00
     // 0x00213D50 slot 0x04 (deleting dtor)
     // the layout and its animations, then SetupButton
     virtual void Setup(ssys::ma::lyt::ArcResAccReader* reader) = 0; // slot 0x08

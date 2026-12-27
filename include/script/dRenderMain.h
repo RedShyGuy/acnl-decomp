@@ -19,7 +19,12 @@ public:
     };
 
     RenderMain(u32 textLength, u32 storeNum, u32 tagNum); // 0x005D7338 | libgarden [tier A]
-    virtual ~RenderMain();
+    // 0x005D73D8 (deleting dtor)
+    virtual ~RenderMain() // 0x005D7434 slot 0x00
+    {
+        delete[] m_pStore;
+        m_pStore = NULL;
+    }
     virtual Operation Process(u16 code, Context* ctx); // 0x005D704C slot 0x08
     virtual Operation CalcRect(nw::ut::Rect* pRect, u16 code, Context* ctx); // 0x005D71C8 slot 0x0C
 

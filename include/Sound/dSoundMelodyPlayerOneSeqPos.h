@@ -15,7 +15,7 @@ public:
     SoundMelodyPlayerOneSeqPos(); // 0x00342BD8
     // 0x00342C40
     // 0x00342C18 (deleting dtor)
-    virtual ~SoundMelodyPlayerOneSeqPos();
+    virtual ~SoundMelodyPlayerOneSeqPos() {} // 0x00342C40
 
     // the values of the object, then SoundMelodyPlayerOneSeqBase::Update
     void Update(); // 0x00343424

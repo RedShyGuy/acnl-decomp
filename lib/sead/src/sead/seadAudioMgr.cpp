@@ -121,12 +121,11 @@ void sead::AudioMgr::finalize()
 // 0x00560A40 (deleting dtor)
 sead::AudioMgr::SingletonDisposer_::~SingletonDisposer_()
 {
-    if (this != AudioMgr::s_pSingletonDisposer) {
-        return;
+    if (this == AudioMgr::s_pSingletonDisposer) {
+        AudioMgr::s_pSingletonDisposer = NULL;
+        AudioMgr::s_pInstance->~AudioMgr();
+        AudioMgr::s_pInstance = NULL;
     }
-    AudioMgr::s_pSingletonDisposer = NULL;
-    AudioMgr::s_pInstance->~AudioMgr();
-    AudioMgr::s_pInstance = NULL;
 }
 
 // 0x00560AE8 (name is ours)
@@ -148,22 +147,4 @@ void sead::AudioMgr::calc()
     }
 }
 
-// 0x00560C0C slot 0x04
-// 0x00560B78 (deleting dtor)
-sead::AudioMgr::~AudioMgr()
-{
-    finalize();
-    if (mIsSystemOwner && mSystem != NULL) {
-        delete mSystem;
-        mSystem = NULL;
-    }
-    if (mIsPlayerOwner && mPlayer != NULL) {
-        delete mPlayer;
-        mPlayer = NULL;
-    }
-    if (mIsResetterOwner && mResetter != NULL) {
-        delete mResetter;
-        mResetter = NULL;
-    }
-}
 } // namespace sead

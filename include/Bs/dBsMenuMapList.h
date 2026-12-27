@@ -61,7 +61,7 @@ public:
 
     BsMenuMapList(); // 0x002250CC
     // 0x002251FC slot 0x04 (deleting dtor)
-    virtual ~BsMenuMapList(); // 0x002252D0 slot 0x00
+    virtual ~BsMenuMapList() {} // 0x002252D0 slot 0x00
 
     void Setup(::Layout* layout, ssys::ma::lyt::ArcResAccReader* reader, u8 iconKind); // 0x00224874
     void SetupIcons(); // 0x0022466C

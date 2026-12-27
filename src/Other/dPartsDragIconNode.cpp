@@ -3,13 +3,6 @@
 #include "Sound/dSoundLabel.h"
 #include "Sound/dSoundMgr.h"
 
-// 0x001FFF90 (a nop that falls into DragIconNode::~DragIconNode)
-// 0x002D06A0 (deleting dtor)
-PartsDragIconNode::~PartsDragIconNode()
-{
-    // (only the base is destroyed)
-}
-
 // 0x002D05E4
 nw::lyt::Pane* PartsDragIconNode::GetParentPane()
 {

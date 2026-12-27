@@ -47,7 +47,7 @@ public:
 
     ItemDragIconNode(); // 0x002B9A0C
     // 0x002B9A80 (deleting dtor)
-    ~ItemDragIconNode(); // 0x002B9AD8 slot 0x00
+    ~ItemDragIconNode() {} // 0x002B9AD8 slot 0x00
     void FUN_002b72e0(); // 0x002B972C slot 0x10 (name after libgarden)
     void SetSounds(bool isOn); // 0x002B99D8 slot 0x50
     // the layout of the icon is built from the archive of the window; the button gets index

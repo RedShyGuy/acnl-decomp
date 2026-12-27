@@ -86,10 +86,3 @@ bool ChangeMenuWindow::ReadArchive()
 {
     return m_Reader.ReadArc("Layout/passWin/m_pset.arc");
 }
-
-// 0x002B79E0 slot 0x00
-// 0x002B7984 (deleting dtor)
-ChangeMenuWindow::~ChangeMenuWindow()
-{
-    // (only the members are destroyed)
-}

@@ -34,7 +34,7 @@ public:
 
     DragIconControl(); // 0x0029BD7C
     // 0x0029BDD0 (deleting dtor)
-    ~DragIconControl(); // 0x0029BDEC slot 0x00
+    ~DragIconControl() {} // 0x0029BDEC slot 0x00
 
     // the buttons and the marker animations of the groups
     void Update(); // 0x0029BCB4 slot 0x08

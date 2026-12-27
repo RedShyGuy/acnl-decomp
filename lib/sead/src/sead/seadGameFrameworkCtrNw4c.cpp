@@ -327,13 +327,6 @@ void sead::GameFrameworkCtrNw4c::procDraw_()
     mTopFrameBuffer->bind();
 }
 
-// 0x0054B11C slot 0x08
-// 0x0054B100 (deleting dtor)
-sead::GameFrameworkCtrNw4c::~GameFrameworkCtrNw4c()
-{
-    // empty (in the original too)
-}
-
 // 0x0054CFE0 slot 0x30
 sead::MethodTreeMgr* sead::GameFrameworkCtrNw4c::createMethodTreeMgr_(Heap* heap)
 {

@@ -15,7 +15,8 @@ class NsData
 {
 public:
     NsData(); // 0x0046CED8 | nintendogs:bytes [tier A]
-    virtual ~NsData();
+    // 0x0046CF1C (deleting dtor)
+    virtual ~NsData() {} // 0x0046CF20
 
     nn::Result Initialize(unsigned serialId); // 0x0046C854 | nintendogs:bytes [tier A]
     nn::Result GetReadFlag(bool* pFlag); // 0x0046C874 | nintendogs:bytes [tier A]

@@ -24,8 +24,11 @@ public:
     void vf_0x0C(); // 0x002304F0 slot 0x0C
     void vf_0x10(); // 0x0023052C slot 0x10
     void vf_0x14(); // 0x00230370 slot 0x14
-    virtual ~NpcResetModel(); // 0x002305D4 slot 0x1C
-    // 0x002305A4 slot 0x20 (deleting dtor)
+    // 0x002305A4 (deleting dtor)
+    virtual ~NpcResetModel() // 0x002305D4 slot 0x1C
+    {
+        // (only the members are destroyed)
+    }
     // the object gets a matrix made of some elements of the one of the NPC (x axis = (1, 0, 0), then the rotation
     // about x from m11 / m21)
     void SetMtx(const nn::math::MTX34* mtx); // 0x002301FC slot 0x24

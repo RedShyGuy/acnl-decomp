@@ -20,7 +20,8 @@ public:
     };
 
     EvOpusCarnival() {}
-    virtual ~EvOpusCarnival();
+    // 0x005868D4 (deleting dtor)
+    virtual ~EvOpusCarnival() {} // 0x005868D8
 
     virtual void Reset() // 0x00586888 slot 0x00
     {

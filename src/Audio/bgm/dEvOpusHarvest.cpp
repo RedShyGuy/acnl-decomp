@@ -23,10 +23,3 @@ void audio::bgm::EvOpusHarvest::End(bool)
         GetRequestMgr()->Remove(KIND_JINGLE_B, m_CookBgmId);
     }
 }
-
-// 0x00585FF8
-// 0x00585FF4 (deleting dtor)
-audio::bgm::EvOpusHarvest::~EvOpusHarvest()
-{
-    // empty (in the original too)
-}

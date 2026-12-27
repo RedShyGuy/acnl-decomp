@@ -12,7 +12,8 @@ class TaskPolicy
 {
 public:
     TaskPolicy(); // 0x0046AA4C | tier C
-    virtual ~TaskPolicy();
+    // 0x0046AA70 (deleting dtor)
+    virtual ~TaskPolicy() {} // 0x0046AA74
 
     nn::Result SetProperty(nn::boss::PropertyType type, const void* pValue, unsigned size); // 0x0046A8B8 | nintendogs:bytes-fuzzy [tier A]
     nn::Result InitializeWithSecInterval(unsigned interval, unsigned count); // 0x0046AA14 | nintendogs:bytes [tier A]

@@ -41,7 +41,7 @@ public:
         static const RuntimeTypeInfo::Derive<Camera> s_TypeInfo;
         return &s_TypeInfo;
     }
-    virtual ~LookAtCamera(); // 0x00540F04 slot 0x08
+    virtual ~LookAtCamera() {} // 0x00540F04 slot 0x08
     // 0x00540F00 slot 0x0C (deleting dtor)
     // the view matrix (unchanged if the position is the point looked at)
     virtual void doUpdateMatrix(Matrix34<f32>* dst) const; // 0x0074A9DC slot 0x10 | mk7dlp:bytes

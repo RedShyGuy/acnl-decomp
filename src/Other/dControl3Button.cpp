@@ -45,12 +45,3 @@ void Control3Button::SetPanes(nw::lyt::Pane* a, nw::lyt::Pane* b, nw::lyt::Pane*
         m_pButtons[i].SetPane(values[i]);
     }
 }
-
-// 0x002691C0 slot 0x00
-// 0x00776050 (thunk)
-// 0x0077600C (deleting thunk)
-// 0x00269178 (deleting dtor)
-Control3Button::~Control3Button()
-{
-    // (only the members are destroyed)
-}

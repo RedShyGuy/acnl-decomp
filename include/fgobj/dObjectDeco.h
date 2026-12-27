@@ -12,7 +12,7 @@ namespace fgobj {
 class ObjectDeco : public ::fgobj::ObjectExe
 {
 public:
-    virtual ~ObjectDeco(); // 0x00592074 slot 0x00
+    virtual ~ObjectDeco() {} // 0x00592074 slot 0x00
     // 0x00592030 (deleting dtor)
     bool vf_0x10(); // 0x00591FFC slot 0x10
     s32 Execute(); // 0x00592004 slot 0x20

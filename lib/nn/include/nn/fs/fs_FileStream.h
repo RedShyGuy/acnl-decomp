@@ -19,7 +19,9 @@ class FileStream : public ::nn::fs::IStream, public ::nn::fs::detail::FileBase, 
 public:
     FileStream() {}
 
-    virtual ~FileStream(); // 0x00346004 slot 0x00 (calls 0x0011F63C)
+    // 0x0011F63C (the base object destructor of ARMCC, called with a flag in r1)
+    // 0x00345FF0 slot 0x04 (deleting dtor)
+    virtual ~FileStream() {} // 0x00346004 slot 0x00 (calls 0x0011F63C)
     virtual nn::Result TrySeek(s64 offset, PositionBase base); // 0x00345FC0 slot 0x08
     virtual void Seek(s64 offset, PositionBase base); // 0x00345F10 slot 0x0C
     virtual nn::Result TryGetPosition(s64* position) const { return FileBase::TryGetPosition(position); } // 0x00726850 slot 0x10
@@ -48,7 +50,10 @@ public:
     virtual void SetSize(s64 size); // 0x00345F9C slot 0x38
     virtual nn::Result TrySetSize(s64 size); // 0x00349714 slot 0x3C
     virtual void Flush(); // 0x00345F3C slot 0x40
-    virtual nn::Result TryFlush(); // 0x003498BC slot 0x44
+    virtual nn::Result TryFlush() // 0x003498BC slot 0x44
+    {
+        return FileBase::TryFlush();
+    }
 };
 ASSERT_SIZE(FileStream, 0x1C);
 } // namespace fs

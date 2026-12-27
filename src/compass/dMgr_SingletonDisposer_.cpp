@@ -6,8 +6,5 @@ compass::Mgr::SingletonDisposer_::SingletonDisposer_()
 {
 }
 
-// 0x00615F50 slot 0x00 | slot vf_0x00 of sead::IDisposer
-compass::Mgr::SingletonDisposer_::~SingletonDisposer_()
-{
-}
+// (the destructor is in dMgr.cpp, next to the statics it clears)
 

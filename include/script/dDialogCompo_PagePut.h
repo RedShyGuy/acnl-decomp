@@ -12,7 +12,7 @@ class script::DialogCompo::PagePut : public ::script::MsgEngine
 public:
     // (inline)
     PagePut() : m_IsOk(1), m_pWord(NULL), m_pWrite(NULL), m_pLast(NULL), m_IsSuccess(1) {}
-    virtual ~PagePut(); // 0x005D9988 slot 0x00
+    virtual ~PagePut() {} // 0x005D9988 slot 0x00
     // 0x005D9978 slot 0x04 (deleting dtor)
     virtual void OnChar(const CharInfo* info); // 0x005D98EC slot 0x14
     virtual void OnTag(const Tag* tag); // 0x005D9924 slot 0x18

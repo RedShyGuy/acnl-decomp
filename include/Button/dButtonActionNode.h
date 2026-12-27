@@ -47,12 +47,33 @@ public:
     virtual bool IsTouch() const; // 0x0071DAE0 slot 0x14 (name after libgarden)
     virtual bool IsCursorHover() const; // 0x0071DB38 slot 0x18 (name after libgarden)
     virtual void TouchSelect(bool touch, bool sound); // 0x002B7350 slot 0x1C (name after libgarden)
-    virtual void Select(bool select, bool sound); // 0x002B7234 slot 0x20 (name after libgarden)
-    virtual void BeginSelectOk(); // 0x002B7040 slot 0x24 (name after libgarden)
+    virtual void Select(bool select, bool sound) // 0x002B7234 slot 0x20 (name after libgarden)
+    {
+        if (select && sound) {
+            PlaySound();
+        }
+        m_IsPressed = select;
+        Animate(m_Select, select);
+    }
+    virtual void BeginSelectOk() // 0x002B7040 slot 0x24 (name after libgarden)
+    {
+        BindAnimation(m_TouchOk);
+        BindAnimation(m_SelectOk);
+        PlayOkSound();
+    }
     virtual void EndSelectOk(); // 0x002B70F8 slot 0x28 (name after libgarden)
     virtual bool IsOkOngoing() const; // 0x002B7070 slot 0x2C (name after libgarden)
     virtual void DoOk(); // 0x002B7174 slot 0x30 (name after libgarden)
-    virtual void Animate(ssys::ma::lyt::Animation& anim, bool set); // 0x002B71AC slot 0x34 (name after libgarden)
+    virtual void Animate(ssys::ma::lyt::Animation& anim, bool set) // 0x002B71AC slot 0x34 (name after libgarden)
+    {
+        BindAnimation(anim);
+        if (set && anim.GetAnimTransform() != NULL) {
+            anim.SetLastFrame();
+            m_pLayout->m_IsAnimationChanged = 1;
+        }
+        m_pLayout->Animate();
+        UnbindAnimation(anim);
+    }
     virtual void PlayOkSound(); // 0x0071DB84 slot 0x38 (name after libgarden)
     virtual void PlaySound(); // 0x0071D9F8 slot 0x3C (name after libgarden)
 

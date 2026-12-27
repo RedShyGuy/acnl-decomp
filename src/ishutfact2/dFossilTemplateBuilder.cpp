@@ -139,12 +139,6 @@ template ishutfact2::FossilItemsSetter ForEachBlock<ishutfact2::FossilItemsSette
                                                                                   ishutfact2::FossilItemsSetter function);
 
 namespace ishutfact2 {
-// 0x001BAD78 slot 0x00
-// 0x001BAD68 (deleting dtor)
-ishutfact2::FossilTemplateBuilder::~FossilTemplateBuilder()
-{
-    // empty (in the original too)
-}
 
 // 0x001BAC8C slot 0x1C (name is ours)
 void ishutfact2::FossilTemplateBuilder::Setup1C()

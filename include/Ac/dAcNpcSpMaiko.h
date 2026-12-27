@@ -27,7 +27,9 @@ public:
         explicit TalkRecept(AcNpc* npc) : NpcSpTalkRecept(npc, STR_SPNPC_NAME_KATIE), m_Unknown275(0) {}
         // (the destructor is the one of NpcTalkRecept: the vtable has 0x0023B2D4)
         // 0x001F24F4 slot 0x04 (deleting dtor)
-        ~TalkRecept();
+        // 0x00773608 (thunk)
+        // 0x007735F4 (deleting thunk)
+        ~TalkRecept() {} // 0x0023B2D4 (a nop that falls into the destructor of NpcTalkRecept)
         // the name, then the start of the flow NPC_Maiko
         void vf_0x104(); // 0x001F21C0 slot 0x104
         // the event 7: 0 sets AcNpcSpMaiko::m_Unknown2520, 1 clears it and ends the guard of BsNpcMgr

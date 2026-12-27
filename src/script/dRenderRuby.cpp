@@ -71,10 +71,4 @@ RenderBase::Operation RenderRuby::CalcRect(nw::ut::Rect* pRect, u16 code, Contex
     return nw::font::TagProcessorBase<wchar_t>::CalcRect(pRect, code, ctx);
 }
 
-// 0x005D7FC4 slot 0x00
-// 0x005D7F84 (deleting dtor)
-RenderRuby::~RenderRuby()
-{
-    // (only the base is destroyed)
-}
 } // namespace script

@@ -34,7 +34,7 @@ public:
 
     ChangeStockRental(); // 0x002CD054 (name after the RTTI)
     // 0x002CD0BC (deleting dtor)
-    ~ChangeStockRental(); // 0x002CD108 slot 0x00
+    ~ChangeStockRental() {} // 0x002CD108 slot 0x00
 
     // the icon of a node index is drawn again / its parent pane
     void UpdateIcon(s32 index); // 0x002CCC48

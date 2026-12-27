@@ -63,7 +63,7 @@ public:
     };
 
     CommonScrollBar(void* container); // 0x0029A0EC | libgarden [tier A]
-    virtual ~CommonScrollBar(); // 0x0029A2C4 slot 0x00 | libgarden
+    virtual ~CommonScrollBar() {} // 0x0029A2C4 slot 0x00 | libgarden
     // 0x0029A254 slot 0x04 (deleting dtor)
     // a touch on the bar (not the thumb): the thumb jumps there and is dragged
     virtual void OnTouchTrack(const nn::math::VEC2& pos); // 0x002991CC slot 0x08

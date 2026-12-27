@@ -26,7 +26,7 @@ public:
     static const s32 SCROLL_MARGIN = 5;
 
     EditArea(const Description& desc, lyt::TextArea* textArea); // 0x00500054
-    ~EditArea(); // 0x00500198 slot 0x00
+    ~EditArea() {} // 0x00500198 slot 0x00
     // 0x00500168 slot 0x04 (deleting dtor)
     u32 GetKind() const { return KIND_TOUCH_ON_BUTTON; } // 0x0074756C slot 0x0C
     void UpdateIdle(); // 0x004FFB18 slot 0x28

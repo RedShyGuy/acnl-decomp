@@ -26,11 +26,4 @@ imgdb::ImageFileWriter::ImageFileWriter(Allocator& allocator, StorageType storag
 {
 }
 
-// 0x005A9B94
-// 0x005A9B90 (deleting dtor)
-imgdb::ImageFileWriter::~ImageFileWriter()
-{
-    // empty (in the original too)
-}
-
 } // namespace imgdb

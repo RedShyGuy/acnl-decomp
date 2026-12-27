@@ -3,6 +3,7 @@
 namespace nn {
 namespace pia {
 namespace common {
+
 // 0x00427510
 // 0x0042750C (deleting dtor)
 nn::pia::common::StepSequenceJob::Step::~Step()

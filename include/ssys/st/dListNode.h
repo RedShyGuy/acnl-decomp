@@ -13,7 +13,8 @@ class ListNode
 public:
     // (defined in the .cpp: the original calls it everywhere)
     ListNode(); // 0x00133B64
-    virtual ~ListNode(); // 0x0056BF98 slot 0x00
+    // 0x0056BF94 (deleting dtor)
+    virtual ~ListNode() {} // 0x0056BF98 slot 0x00
 
     ListNode* GetPrev() const { return m_pPrev; } // (name is ours)
     ListNode* GetNext() const { return m_pNext; } // (name is ours)

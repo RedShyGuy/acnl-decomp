@@ -2,12 +2,6 @@
 
 namespace nw {
 namespace gfx {
-// 0x004A4774 slot 0x00 (name is ours)
-// 0x004A4770 (deleting dtor)
-nw::gfx::TransformAnimBlendOpStandard::~TransformAnimBlendOpStandard()
-{
-    // empty (in the original too)
-}
 
 // 0x0073C5CC slot 0x08 | nintendogs:callseq [tier A]
 bool nw::gfx::TransformAnimBlendOpStandard::Blend(anim::AnimResult* pDst, f32* /*pDstWeights*/, const anim::AnimResult* pSrc, const f32* pSrcWeights) const

@@ -8,13 +8,6 @@ SoundMelodyPlayerOneSeqPos::SoundMelodyPlayerOneSeqPos()
 {
 }
 
-// 0x00342C40
-// 0x00342C18 (deleting dtor)
-SoundMelodyPlayerOneSeqPos::~SoundMelodyPlayerOneSeqPos()
-{
-    // empty (in the original too)
-}
-
 // 0x00343424
 void SoundMelodyPlayerOneSeqPos::Update()
 {

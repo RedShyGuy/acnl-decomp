@@ -40,7 +40,8 @@ public:
     };
 
     AnimGroup(anim::res::ResAnimGroup resAnimGroup, SceneNode* pSceneNode, os::IAllocator* pAllocator); // 0x004B3784 | nintendogs:callgraph [tier A]
-    virtual ~AnimGroup();
+    // 0x004B3808 (deleting dtor)
+    virtual ~AnimGroup() {} // 0x004B38EC slot 0x00 | nintendogs:bytes
 
     // the arrays (the original values only if useOriginalValue)
     u32 Initialize(bool useOriginalValue);

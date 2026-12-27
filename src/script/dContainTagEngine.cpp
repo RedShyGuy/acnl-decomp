@@ -19,10 +19,4 @@ bool ContainTagEngine::IsContinue()
     return !(m_HasTag || m_HasTagEnd);
 }
 
-// 0x005E71BC slot 0x00
-// 0x005E71AC (deleting dtor)
-ContainTagEngine::~ContainTagEngine()
-{
-    // (only the base is destroyed)
-}
 } // namespace script

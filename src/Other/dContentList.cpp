@@ -141,10 +141,3 @@ bool ContentList::Finalize()
     }
     return true;
 }
-
-// 0x001C86EC slot 0x00
-// 0x001C8670 (deleting dtor)
-ContentList::~ContentList()
-{
-    // (only the members are destroyed)
-}

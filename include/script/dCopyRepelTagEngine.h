@@ -12,7 +12,7 @@ class CopyRepelTagEngine : public ::script::MsgEngine
 {
 public:
     CopyRepelTagEngine() : m_pDst(NULL), m_pDstLast(NULL), m_IsFull(0) {}
-    virtual ~CopyRepelTagEngine(); // 0x005E9B8C slot 0x00
+    virtual ~CopyRepelTagEngine() {} // 0x005E9B8C slot 0x00
     // 0x005E9B7C slot 0x04 (deleting dtor)
     virtual bool IsContinue(); // 0x005E9B68 slot 0x10
     virtual void OnChar(const CharInfo* info); // 0x005E9B40 slot 0x14

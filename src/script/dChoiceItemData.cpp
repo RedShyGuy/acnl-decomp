@@ -123,4 +123,5 @@ ChoiceItemData::~ChoiceItemData()
 {
     // empty (in the original too)
 }
+
 } // namespace script

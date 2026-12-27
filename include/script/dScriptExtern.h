@@ -111,7 +111,6 @@ bool Func150290(); // 0x00150290
 // a byte of a CRO module (the original loads a pointer the module loader sets)
 extern u8 g_ModuleStandIndex;
 
-extern void* g_pObject94FD54;
 extern u8 g_Byte0x951155;
 
 s32 Func23C368(u32 value); // 0x0023C368
@@ -127,7 +126,7 @@ void Func2C00A8(SvPlayerInventory* inventory, u32 value); // 0x002C00A8
 void Func2C02C8(SvPlayerInventory* inventory, u32 value); // 0x002C02C8
 bool Func305240(void* entry); // 0x00305240
 bool Func350D40(); // 0x00350D40
-s32 Func606170(void* object, u32* index, const libms::FlowNodeBranch& node); // 0x00606170
+s32 Func606170(BossMgr* object, u32* index, const libms::FlowNodeBranch& node); // 0x00606170
 bool Func720FC0(void* entry); // 0x00720FC0
 bool Func758CDC(SvGardenData* data); // 0x00758CDC
 bool Func769774(const SvFgName* item); // 0x00769774

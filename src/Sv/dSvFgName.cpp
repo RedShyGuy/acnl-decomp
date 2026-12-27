@@ -555,12 +555,17 @@ const char* const s_IconNames[ICON_COUNT] = {
 };
 } // namespace
 
+namespace {
+// (FdInfo::UNIT_WORLD_SIZE_XF / 5, through u16; nothing in code.bin reads it; it lies behind the statics of SvFgName,
+// so it is in the unnamed namespace, and the static initializer computes it first)
+// 0x0095D004
+f32 s_Unknown95D004 = static_cast<f32>(static_cast<u16>(FdInfo::UNIT_WORLD_SIZE_XF * 0.2f));
+} // namespace
+
 // 0x0095CFFC
 SvFgName SvFgName::s_Empty;
 // 0x0095D000
 SvFgName SvFgName::s_MultispaceFurniture(SvFgName::NAME_MULTISPACE_FURNITURE);
-// 0x0095D004
-f32 g_Unknown95D004 = static_cast<f32>(static_cast<u16>(FdInfo::UNIT_WORLD_SIZE_XF * 0.2f));
 
 // the constructors of the globals of the file (GCC initializes s_Empty constantly)
 // 0x00787DC4 (static initializer)
@@ -2714,11 +2719,8 @@ namespace item {
 bool IsMoney(const SvFgName& item)
 {
     const ParamItemEntry* entry = GetParamItemEntry(item);
-    if (entry == NULL) {
-        return false;
-    }
     // (the kind without the default of GetKind: a kind from KIND_END on is no money)
-    return entry->kind < KIND_END && entry->kind == KIND_MONEY;
+    return entry != NULL && entry->kind < KIND_END && entry->kind == KIND_MONEY;
 }
 } // namespace item
 

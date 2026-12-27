@@ -11,7 +11,7 @@ class CommonScrollBarWidth : public ::CommonScrollBar
 {
 public:
     CommonScrollBarWidth(void* container); // 0x0031DBC0
-    virtual ~CommonScrollBarWidth(); // 0x0031DC48 slot 0x00
+    virtual ~CommonScrollBarWidth() {} // 0x0031DC48 slot 0x00
     // 0x0031DBD8 slot 0x04 (deleting dtor)
     void OnTouchTrack(const nn::math::VEC2& pos); // 0x0031D7D0 slot 0x08
     void UpdateTouch(); // 0x0031D4DC slot 0x0C

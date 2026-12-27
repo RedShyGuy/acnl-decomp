@@ -45,12 +45,3 @@ ItemMultiDragIconGroup::ItemMultiDragIconGroup()
 {
     // (only the base is constructed)
 }
-
-// 0x00330380
-// 0x00330328 (deleting dtor)
-// 0x007742E0 (thunk)
-// 0x00774288 (deleting thunk)
-ItemMultiDragIconGroup::~ItemMultiDragIconGroup()
-{
-    // (only the base is destroyed)
-}

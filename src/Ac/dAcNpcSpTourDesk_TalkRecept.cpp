@@ -182,7 +182,7 @@ s32 AcNpcSpTourDesk::TalkRecept::OnEvent(libms::Flow* flow, const libms::FlowNod
         case 2:
             return RESULT_WAIT;
         case 1:
-            m_Tour = lyt::Func76FCAC(lyt::g_pUnknown95D734, BsMenuMgr::s_Unknown950D48);
+            m_Tour = lyt::Func76FCAC(::TourList::s_pInstance, BsMenuMgr::s_Unknown950D48);
             SetTourWord(this, m_Tour);
             break;
         }

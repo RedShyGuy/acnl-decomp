@@ -38,11 +38,10 @@ void sead::GlobalRandom::deleteInstance()
 // 0x00540E88 (deleting dtor)
 sead::GlobalRandom::SingletonDisposer_::~SingletonDisposer_()
 {
-    if (this != GlobalRandom::s_pSingletonDisposer) {
-        return;
+    if (this == GlobalRandom::s_pSingletonDisposer) {
+        GlobalRandom::s_pSingletonDisposer = NULL;
+        GlobalRandom::s_pInstance->~GlobalRandom();
+        GlobalRandom::s_pInstance = NULL;
     }
-    GlobalRandom::s_pSingletonDisposer = NULL;
-    GlobalRandom::s_pInstance->~GlobalRandom();
-    GlobalRandom::s_pInstance = NULL;
 }
 } // namespace sead

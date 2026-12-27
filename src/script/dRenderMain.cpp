@@ -148,11 +148,4 @@ RenderMain::RenderMain(u32 textLength, u32 storeNum, u32 tagNum)
     ResetStore();
 }
 
-// 0x005D7434 slot 0x00
-// 0x005D73D8 (deleting dtor)
-RenderMain::~RenderMain()
-{
-    delete[] m_pStore;
-    m_pStore = NULL;
-}
 } // namespace script

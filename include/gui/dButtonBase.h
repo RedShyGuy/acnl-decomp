@@ -65,7 +65,7 @@ public:
     };
 
     ButtonBase(); // 0x004F3A64
-    ~ButtonBase(); // 0x004F3AF8 slot 0x00
+    ~ButtonBase() {} // 0x004F3AF8 slot 0x00
     // 0x004F3AC8 slot 0x04 (deleting dtor)
     // enabled (STATE_IDLE) or disabled (STATE_DISABLED); with playAnimation the disabling animation is played,
     // otherwise the animation of STATE_IDLE is set; keepAnimation: the animations are not touched; STATE_LOCKED stays

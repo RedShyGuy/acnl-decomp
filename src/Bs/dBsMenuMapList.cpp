@@ -532,10 +532,3 @@ BsMenuMapList::BsMenuMapList()
       m_SelectedRow(-1), m_SelectedKind(0), m_SelectedId(-1)
 {
 }
-
-// 0x002252D0 (name after the RTTI)
-// 0x002251FC (deleting dtor)
-BsMenuMapList::~BsMenuMapList()
-{
-    // (only the members are destroyed)
-}

@@ -1,6 +1,7 @@
 #include "sead/seadProjection.h"
 
 namespace sead {
+
 // 0x0053F248 slot 0x08
 // 0x0053F244 (deleting dtor)
 sead::Projection::~Projection()

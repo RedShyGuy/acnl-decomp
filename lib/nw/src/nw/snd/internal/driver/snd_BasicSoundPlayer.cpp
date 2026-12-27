@@ -59,13 +59,6 @@ nw::snd::internal::driver::BasicSoundPlayer::BasicSoundPlayer()
     m_Event.Signal();
 }
 
-// 0x004CE5FC slot 0x00
-// 0x004CE5EC (deleting dtor)
-nw::snd::internal::driver::BasicSoundPlayer::~BasicSoundPlayer()
-{
-    // empty (in the original too)
-}
-
 // 0x007414CC | nintendogs:bytes [tier A]
 f32 nw::snd::internal::driver::BasicSoundPlayer::GetFxSend(AuxBus bus) const
 {

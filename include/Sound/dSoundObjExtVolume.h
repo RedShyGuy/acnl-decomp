@@ -13,7 +13,7 @@ public:
     SoundObjExtVolume(); // 0x002D237C
     // 0x002D247C
     // 0x002D23E8 (deleting dtor)
-    virtual ~SoundObjExtVolume();
+    virtual ~SoundObjExtVolume() {} // 0x002D247C
     virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x002D2198 slot 0x08
     virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x002D2260 slot 0x10
     virtual void SetSoundVolume(f32 volume, s32 index); // 0x002D2238 slot 0x34

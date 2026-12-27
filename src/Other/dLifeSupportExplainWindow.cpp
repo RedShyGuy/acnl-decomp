@@ -139,23 +139,3 @@ void LifeSupportExplainWindow::SetCoupons(u32 coupons)
     m_Coupons.SetText(&text);
     m_Coupons.CommitText();
 }
-
-// 0x0033E55C slot 0x18
-bool LifeSupportExplainWindow::Finalize()
-{
-    if (!InOutWindow::Finalize()) {
-        return false;
-    }
-    m_Title.Clear();
-    m_Coupons.Clear();
-    m_Text.Clear();
-    m_Count.Clear();
-    return true;
-}
-
-// 0x0033E5E4 slot 0x00
-// 0x0033E598 (deleting dtor)
-LifeSupportExplainWindow::~LifeSupportExplainWindow()
-{
-    // (only the members are destroyed)
-}

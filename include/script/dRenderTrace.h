@@ -25,7 +25,8 @@ public:
         : m_pMain(pMain), m_pSub(pSub), m_pTextBox(NULL), m_pTextBoxSub(NULL), m_LineNum(0)
     {
     }
-    virtual ~RenderTrace();
+    // 0x005DFE50 (deleting dtor)
+    virtual ~RenderTrace() {} // 0x005DFE60 slot 0x00
     virtual void Begin(); // 0x005DFE20 slot 0x08
     virtual void End(); // 0x005DFD58 slot 0x0C
     virtual bool IsContinue(); // 0x005DFE48 slot 0x10

@@ -78,13 +78,6 @@ Palette::Palette()
 {
 }
 
-// 0x00611AC8 slot 0x00
-// 0x00611A00 (deleting dtor)
-Palette::~Palette()
-{
-    // (only the members are destroyed)
-}
-
 inline void Palette::UpdatePageText()
 {
     m_PageString.format(L"%02d/16", m_SamplePalette);

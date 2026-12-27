@@ -51,13 +51,6 @@ SoundConductor::SoundConductor()
 {
 }
 
-// 0x0027693C
-// 0x002768FC (deleting dtor)
-SoundConductor::~SoundConductor()
-{
-    // (only the members are destroyed)
-}
-
 // 0x00276060
 void SoundConductor::Start()
 {
@@ -327,12 +320,6 @@ s32 SoundConductor::GetFramesPerBeat()
 s32 SoundConductor::GetFramesToBeat()
 {
     return m_FramesToBeat;
-}
-
-// 0x00719AC0
-s16 SoundConductor::GetBeat()
-{
-    return m_Beat;
 }
 
 // 0x00719AC8

@@ -74,12 +74,5 @@ nn::boss::TaskStatus::TaskStatus()
     memset(&m_Info, 0, sizeof(m_Info));
 }
 
-// 0x0046AD34
-// 0x0046AD30 (deleting dtor)
-nn::boss::TaskStatus::~TaskStatus()
-{
-    // nothing to do: the members and bases are destroyed by the compiler
-}
-
 } // namespace boss
 } // namespace nn

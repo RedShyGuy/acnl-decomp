@@ -51,13 +51,6 @@ AcInsectFieldBase::AcInsectFieldBase()
 }
 
 // (both entries call the body with the VTT argument)
-// 0x002C41B8 (vtt body)
-// 0x002C41A8 slot 0x00
-// 0x002C4194 slot 0x04 (deleting dtor)
-AcInsectFieldBase::~AcInsectFieldBase()
-{
-    // (only the bases are destroyed)
-}
 
 // 0x002C2E7C slot 0x20
 bool AcInsectFieldBase::CanCalc() const
@@ -568,14 +561,6 @@ void AcInsectFieldBase::Move()
         Update(matrix);
     } else if (m_IsUpdateFramesHidden) {
         UpdateFrames();
-    }
-}
-
-// 0x002C40CC (name is ours)
-AcInsectFieldBase::Link::~Link()
-{
-    if (pInsect != NULL) {
-        pInsect->LeaveLink(this);
     }
 }
 

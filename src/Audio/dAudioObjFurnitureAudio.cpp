@@ -88,12 +88,6 @@ void AudioObjFurnitureAudio::StartSound(u32 soundId)
     m_Obj.StartSound(soundId);
 }
 
-// 0x0032DD88
-void AudioObjFurnitureAudio::SetKind(u32 kind)
-{
-    m_Obj.SetKind(kind);
-}
-
 // 0x0032DD90
 void AudioObjFurnitureAudio::TurnOn()
 {
@@ -136,26 +130,8 @@ void AudioObjFurnitureAudio::StopMusic(s32 fadeFrames)
     m_Obj.StopMusic(fadeFrames);
 }
 
-// 0x0072642C
-bool AudioObjFurnitureAudio::IsMusicStopped()
-{
-    return m_Obj.IsMusicStopped();
-}
-
-// 0x00726408
-bool AudioObjFurnitureAudio::IsMusicPlaying()
-{
-    return m_Obj.IsMusicPlaying();
-}
-
 // 0x007264BC
 u32 AudioObjFurnitureAudio::GetMusicSong()
 {
     return m_Obj.GetMusicSong();
-}
-
-// 0x00726458
-bool AudioObjFurnitureAudio::IsMusicFinished()
-{
-    return m_Obj.IsMusicFinished();
 }

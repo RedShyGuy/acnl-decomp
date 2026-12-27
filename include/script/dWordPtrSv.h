@@ -20,7 +20,7 @@ public:
     WordPtrSv(char16 (&buffer)[9]); // 0x00308854
     WordPtrSv(char16 (&buffer)[11]); // 0x0030827C
     WordPtrSv(char16 (&buffer)[17]); // 0x005B8168
-    virtual ~WordPtrSv(); // 0x003082F4 slot 0x00 | slot vf_0x00 of script::WordPtr
+    virtual ~WordPtrSv() {} // 0x003082F4 slot 0x00 | slot vf_0x00 of script::WordPtr
     // 0x00605378 slot 0x04 (deleting dtor)
     virtual bool IsSv() const; // 0x0075E140 slot 0x2C
 

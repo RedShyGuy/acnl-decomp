@@ -27,10 +27,4 @@ void CatRepelTagEngine::Cat(IWord* dst, const IWord* src)
     engine.Copy(&rest, src);
 }
 
-// 0x005E7F3C slot 0x00
-// 0x005E7F2C (deleting dtor)
-CatRepelTagEngine::~CatRepelTagEngine()
-{
-    // (only the base is destroyed)
-}
 } // namespace script

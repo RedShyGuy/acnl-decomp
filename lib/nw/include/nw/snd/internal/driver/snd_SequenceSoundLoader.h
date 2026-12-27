@@ -76,7 +76,8 @@ public:
                 m_Result.warcIsIndividual[i] = false;
             }
         }
-        virtual ~DataLoadTask(); // 0x004D265C slot 0x00
+        // 0x004D264C (deleting dtor)
+        virtual ~DataLoadTask() {} // 0x004D265C slot 0x00
 
         virtual void Execute(); // 0x004D240C slot 0x08 | fefates:bytes
 

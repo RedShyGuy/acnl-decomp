@@ -15,7 +15,7 @@ class ResourceGetSklMat : public ::ResourceGetSkeletal
 {
 public:
     ResourceGetSklMat(); // 0x002D12C4
-    virtual ~ResourceGetSklMat(); // 0x002D1380 slot 0x00
+    virtual ~ResourceGetSklMat() {} // 0x002D1380 slot 0x00
     // 0x002D1328 (deleting dtor)
     // (the material animation stops at its first frame)
     bool Create(const char* path); // 0x002D0F90 slot 0x08

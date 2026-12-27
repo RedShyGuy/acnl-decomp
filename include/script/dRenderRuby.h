@@ -15,7 +15,8 @@ class RenderRuby : public ::script::RenderBase
 public:
     // (inline)
     RenderRuby(u32 length, u32 tagNum, RenderMain* pMain) : RenderBase(length, tagNum), m_pMain(pMain), m_Index(0) {}
-    virtual ~RenderRuby();
+    // 0x005D7F84 (deleting dtor)
+    virtual ~RenderRuby() {} // 0x005D7FC4 slot 0x00
     virtual Operation Process(u16 code, Context* ctx); // 0x005D7E68 slot 0x08
     virtual Operation CalcRect(nw::ut::Rect* pRect, u16 code, Context* ctx); // 0x005D7F24 slot 0x0C
 

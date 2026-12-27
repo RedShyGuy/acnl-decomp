@@ -15,7 +15,7 @@ class TalkInsert : public ::script::Insert
 {
 public:
     explicit TalkInsert(TalkSystem* pOwner); // 0x005D8D44 (name after the RTTI)
-    virtual ~TalkInsert(); // 0x005D8F20 slot 0x00
+    virtual ~TalkInsert() {} // 0x005D8F20 slot 0x00
     // 0x005D8E50 slot 0x04 (deleting dtor)
     virtual void Clear(); // 0x005D8C10 slot 0x008
     virtual void ClearExtra(); // 0x005D89F4 slot 0x048

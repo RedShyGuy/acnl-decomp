@@ -50,10 +50,3 @@ void NpcBoardingSimpleModel::StartTurning()
     m_BoatAngle = m_pBoat->m_Rotation.y.value;
     m_IsTurning = true;
 }
-
-// 0x00331D94
-// 0x00331D84 (deleting dtor)
-NpcBoardingSimpleModel::~NpcBoardingSimpleModel()
-{
-    // (only the base is destroyed)
-}

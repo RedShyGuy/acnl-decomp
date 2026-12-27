@@ -1,3 +1,4 @@
+#include "Other/dBossMgr.h"
 #include "Bs/dBsNameWindow.h"
 #include "Player/dPlayerWork.h"
 #include "Other/dTownMailSend.h"
@@ -922,7 +923,7 @@ s32 IFlowRecept::BranchNookling(u32* index, const libms::FlowNodeBranch& node)
 // 0x005DB258 (name is ours)
 s32 IFlowRecept::Branch107(u32* index, const libms::FlowNodeBranch& node)
 {
-    return Func606170(g_pObject94FD54, index, node);
+    return Func606170(BossMgr::s_pInstance, index, node);
 }
 
 // 0x005DB268 (name is ours)

@@ -2294,14 +2294,14 @@ bool StopFtrAt(s32 x, s32 z)
 // 0x004E750C (name is ours)
 bool IsOddHutOfFossilTour(stage::Name stage)
 {
-    if (!IsTourStage()) {
-        return false;
+    if (IsTourStage()) {
+        TourData* tour = TourData::s_pInstance;
+        if (tour != NULL && stage::IsOddIslandHut(stage) &&
+            GetTourType(tour->m_Tour) == isfactory::TOUR_TYPE_FOSSIL_DIG) {
+            return true;
+        }
     }
-    TourData* tour = TourData::s_pInstance;
-    if (tour == NULL || !stage::IsOddIslandHut(stage)) {
-        return false;
-    }
-    return GetTourType(tour->m_Tour) == isfactory::TOUR_TYPE_FOSSIL_DIG;
+    return false;
 }
 
 // 0x004E7560 (name is ours)
@@ -2406,14 +2406,14 @@ void PlaceItemOnFtr(stage::Name stage, const SvFgName* item, s32 x, s32 z, bool 
 // 0x004E79CC (name is ours)
 bool IsEvenHutOfFossilTour(stage::Name stage)
 {
-    if (!IsTourStage()) {
-        return false;
+    if (IsTourStage()) {
+        TourData* tour = TourData::s_pInstance;
+        if (tour != NULL && stage::IsEvenIslandHut(stage) &&
+            GetTourType(tour->m_Tour) == isfactory::TOUR_TYPE_FOSSIL_DIG) {
+            return true;
+        }
     }
-    TourData* tour = TourData::s_pInstance;
-    if (tour == NULL || !stage::IsEvenIslandHut(stage)) {
-        return false;
-    }
-    return GetTourType(tour->m_Tour) == isfactory::TOUR_TYPE_FOSSIL_DIG;
+    return false;
 }
 
 // 0x004E7A20 (name is ours)

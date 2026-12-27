@@ -23,4 +23,5 @@ CapitalTopEngine::~CapitalTopEngine()
 {
     // empty (in the original too)
 }
+
 } // namespace script

@@ -21,13 +21,6 @@ SoundVolumeMgr::SoundVolumeMgr() : _1F0(0), m_IsSeOff(false), m_IsBgmOff(false)
     m_DuckHandles.allocBuffer(30, NULL, 4);
 }
 
-// 0x0027A3AC
-// 0x0027A360 (deleting dtor)
-SoundVolumeMgr::~SoundVolumeMgr()
-{
-    // (only the members are destroyed)
-}
-
 // 0x00279CAC
 void SoundVolumeMgr::Initialize()
 {

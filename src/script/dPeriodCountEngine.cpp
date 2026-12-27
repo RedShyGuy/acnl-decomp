@@ -25,10 +25,4 @@ bool PeriodCountEngine::IsContinue()
     return m_IsStop == 0;
 }
 
-// 0x005E87FC slot 0x00
-// 0x005E87EC (deleting dtor)
-PeriodCountEngine::~PeriodCountEngine()
-{
-    // (only the base is destroyed)
-}
 } // namespace script

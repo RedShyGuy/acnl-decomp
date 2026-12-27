@@ -32,7 +32,7 @@ public:
 
     typedef LinkList<HeapBase, 4> HeapList;
 
-    virtual ~HeapBase(); // 0x0048BA90 slot 0x00
+    virtual ~HeapBase() {} // 0x0048BA90 slot 0x00
     // 0x0048BA80 slot 0x04 (deleting dtor)
 
     // the heap whose memory contains the address, the innermost one (NULL: none in the list)

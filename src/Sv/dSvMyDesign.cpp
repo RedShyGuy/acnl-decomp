@@ -906,6 +906,7 @@ u8 SvMyDesign::GetColor(u32 index) const
 }
 
 // (the original calls it from the destructors of the classes with a design)
+
 // 0x0013AB74
 SvMyDesign::~SvMyDesign()
 {

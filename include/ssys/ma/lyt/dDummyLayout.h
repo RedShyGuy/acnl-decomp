@@ -15,7 +15,8 @@ class DummyLayout : public ::nw::lyt::Layout
 {
 public:
     DummyLayout() {} // (inline)
-    virtual ~DummyLayout(); // 0x004BAA64 slot 0x00 (falls into the destructor of nw::lyt::Layout)
+    // 0x00568798 (deleting dtor)
+    virtual ~DummyLayout() {} // 0x004BAA64 slot 0x00 (falls into the destructor of nw::lyt::Layout)
 
     using nw::lyt::Layout::CreateAnimTransform;
     nw::lyt::AnimTransform* CreateAnimTransform(const void* animResBuf, nw::lyt::ResourceAccessor* pResAcsr); // 0x00568770 slot 0x10

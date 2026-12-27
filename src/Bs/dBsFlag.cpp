@@ -38,6 +38,9 @@ const f32 CLOTH_COLOR_SCALE = 0.85f;
 
 } // namespace
 
+// the center of the sphere of KIND_0
+// 0x0098BEE8 (name is ours)
+nn::math::VEC3 g_FlagCenterKind0(14.5f, -18.0f, 0.0f);
 // the values of the flag created next
 // 0x0098BEF4 (name is ours)
 nn::math::VEC3 g_FlagCreatePosition(1915.0f, 192.0f, 536.0f);
@@ -45,9 +48,6 @@ nn::math::VEC3 g_FlagCreatePosition(1915.0f, 192.0f, 536.0f);
 nn::math::VEC3 g_FlagCreateOffset(VEC3_ZERO);
 // 0x009502E0 (name is ours)
 math::Angle16Vec3 g_FlagCreateRotation = {{0}, {0}, {0}};
-// the center of the sphere of KIND_0
-// 0x0098BEE8 (name is ours)
-nn::math::VEC3 g_FlagCenterKind0(14.5f, -18.0f, 0.0f);
 
 // 0x005BF404 (name is ours)
 oml::framework::Process* BsFlag::Create(const nn::math::VEC3* position, const nn::math::VEC3* offset,

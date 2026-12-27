@@ -12,7 +12,7 @@ namespace fgobj {
 class ObjectThrow : public ::fgobj::ObjectMove
 {
 public:
-    virtual ~ObjectThrow(); // 0x00594C20 slot 0x00
+    virtual ~ObjectThrow() {} // 0x00594C20 slot 0x00
     // 0x00594BF0 (deleting dtor)
     // Update; outdoors without other players the kinds of thrown items start the ants / the search for the
     // Rafflesia of BsInsectFieldMgr

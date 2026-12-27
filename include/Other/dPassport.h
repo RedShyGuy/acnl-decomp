@@ -89,7 +89,18 @@ public:
     bool IsOutDone() const; // 0x00767D34 slot 0x18
     // 0x006B06DC (thunk)
     bool Setup(); // 0x006B06E4 slot 0x1C
-    void Update(); // 0x006B1030 slot 0x20
+    // 0x00776A0C (thunk)
+    void Update() // 0x006B1030 slot 0x20
+    {
+        SimpleCommentWindow* comment = &m_Comment;
+        if (!m_Comment.m_IsTextChecked && comment->m_TextCheck.IsDone()) {
+            comment->m_Render.SetText(&comment->m_Comment);
+            comment->m_Render.CommitText();
+            comment->m_IsTextChecked = true;
+        }
+        Call();
+        m_BadgeExplain.ExplainWindow::Update();
+    }
     void Draw(); // 0x006B05F0 slot 0x24
     // 0x006B111C (thunk)
     bool Finalize(); // 0x006B1124 slot 0x28
