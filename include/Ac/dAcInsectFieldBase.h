@@ -66,11 +66,8 @@ public:
     };
 
     AcInsectFieldBase(); // 0x002C413C
-    // (both entries call the body with the VTT argument at 0x002C41B8)
-    // 0x002C41B8 (vtt body)
-    // 0x002C4194 slot 0x04 (deleting dtor)
-    virtual ~AcInsectFieldBase() {} // 0x002C41A8 slot 0x00
-    // 0x002C4194 slot 0x04 (deleting dtor)
+    // (in the .cpp: the derived insects call its body with the VTT argument)
+    virtual ~AcInsectFieldBase();
     // false unless STATE_FREE (a copy of another console follows its net state: SyncNetState)
     virtual bool CanCalc() const; // 0x002C2E7C slot 0x20
     // the stage control shares the net state; a catchable insect enters the collision world of the net

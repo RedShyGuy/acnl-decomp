@@ -27,11 +27,6 @@ inline u16 ReadNextChar(CharStrmReader* pReader)
 // TagProcessorBase
 
 template <typename T>
-TagProcessorBase<T>::~TagProcessorBase()
-{
-}
-
-template <typename T>
 typename TagProcessorBase<T>::Operation TagProcessorBase<T>::Process(u16 code, PrintContext<T>* pContext)
 {
     switch (code) {
@@ -412,6 +407,8 @@ template TagProcessorBase<wchar_t>::Operation TagProcessorBase<wchar_t>::CalcRec
 // 0x007EA284 (deleting dtor)
 template TagProcessorBase<wchar_t>::~TagProcessorBase();
 
+// 0x009830BC
+template TagProcessorBase<wchar_t> TextWriterBase<wchar_t>::s_DefaultTagProcessor;
 // 0x007E9CE8 | libgarden [tier A]
 template TextWriterBase<wchar_t>::TextWriterBase();
 // 0x004D6EEC | nintendogs:callseq-callee [tier C]

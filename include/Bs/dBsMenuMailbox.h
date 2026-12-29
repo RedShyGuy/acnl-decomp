@@ -27,7 +27,15 @@ public:
 
     BsMenuMailbox(); // 0x00220048 (name after the RTTI)
     // 0x0022010C (deleting dtor)
-    virtual ~BsMenuMailbox(); // 0x0022011C slot 0x00
+    // 0x0022010C (deleting dtor)
+    // 0x007771D4 (thunk 40)
+    // 0x007771C0 (deleting thunk 40)
+    // 0x00774C40 (thunk 164)
+    // 0x00774C2C (deleting thunk 164)
+    virtual ~BsMenuMailbox() // 0x0022011C slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     oml::framework::Result Initialize(); // 0x0021FBBC slot 0x0C
     oml::framework::Result Finalize(); // 0x0021FF88 slot 0x18
     oml::framework::Result Calc(); // 0x0021FDA0 slot 0x24
@@ -42,6 +50,12 @@ private:
     SvMail* GetMail(s32 slot); // 0x0021FFEC
     // (inline) the icon of a slot is updated
     void UpdateIcon(s32 slot);
+    // (inline) the letters wait and the mailbox is not busy (name is ours)
+    bool IsIdle()
+    {
+        return m_LetterWindow.::state::Mode<LetterDragPostWindow>::IsState(&LetterDragPostWindow::State_Wait) &&
+               !m_Post.m_IsBusy;
+    }
     // the first letter of the mailbox flies into the first free slot of the letters (true); false: no letter left or no
     // room (isFull)
     bool MoveLetter(bool* isFull); // 0x0021F4C4

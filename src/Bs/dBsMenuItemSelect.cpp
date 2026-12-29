@@ -538,12 +538,3 @@ BsMenuItemSelect::BsMenuItemSelect()
       m_ErrorLabel(-1), m_IsMulti(BsMenuMgr::s_Unknown950D36), m_IsDecided(true), m_TitleKind(-1), m_WrapTimer(0)
 {
 }
-
-// 0x002B15E8 (name after the RTTI)
-// 0x002B15D8 (deleting dtor)
-// 0x007776E4 (thunk)
-// 0x007776D0 (deleting thunk)
-BsMenuItemSelect::~BsMenuItemSelect()
-{
-    // (only the members are destroyed)
-}

@@ -97,9 +97,12 @@ void nn::nex::StringStream::Clear()
 
 // 0x00361408 | mk7dlp:bytes [tier A]
 nn::nex::StringStream::StringStream()
-    : m_pBuffer(m_InlineBuffer), m_Capacity(INLINE_LENGTH), m_IsHex(false), m_ShowsBase(true), m_Unknown0x212(true)
+    : m_pBuffer(m_InlineBuffer), m_Capacity(INLINE_LENGTH)
 {
     m_InlineBuffer[0] = L'\0';
+    m_IsHex = false;
+    m_ShowsBase = true;
+    m_Unknown0x212 = true;
     m_pCursor = m_InlineBuffer;
 }
 

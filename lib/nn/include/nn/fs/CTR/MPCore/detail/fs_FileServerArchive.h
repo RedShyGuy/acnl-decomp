@@ -39,6 +39,7 @@ public:
     virtual nn::Result GetFreeBytes(s64* freeBytes); // 0x003480E8 slot 0x2C
     virtual void DeleteObject(); // 0x00348098 slot 0x30 | nintendogs:bytes
     // 0x00348938 slot 0x34 | nintendogs:bytes
+    // 0x003488DC (deleting dtor)
     virtual ~FileServerArchive()
     {
         if (mArchive != 0) {

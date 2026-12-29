@@ -107,7 +107,7 @@ void CommonButtonSingle::SetText(s32 index, const char* label)
     }
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&m_Word, label, index, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
 }
 
 // 0x002E0948

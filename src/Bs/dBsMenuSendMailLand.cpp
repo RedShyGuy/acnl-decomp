@@ -527,12 +527,3 @@ BsMenuSendMailLand::BsMenuSendMailLand()
     : m_PlacedMask(0), m_NameIndex(-1), m_PendingNameIndex(-1), m_SelectedIndex(0), m_InitStep(0), m_IsBusy(true)
 {
 }
-
-// 0x002DFFEC slot 0x00
-// 0x002DFFDC (deleting dtor)
-// 0x007779D0 (thunk)
-// 0x007779BC (deleting thunk)
-BsMenuSendMailLand::~BsMenuSendMailLand()
-{
-    // (only the members are destroyed)
-}

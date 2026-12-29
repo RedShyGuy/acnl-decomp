@@ -44,7 +44,7 @@ public:
 
     // (inline)
     TagProcessorBase() {}
-    virtual ~TagProcessorBase(); // slot 0x00
+    virtual ~TagProcessorBase() {} // slot 0x00
     // the control character is processed
     virtual Operation Process(u16 code, PrintContext<T>* pContext); // slot 0x08
     // the control character is processed and its rectangle is calculated

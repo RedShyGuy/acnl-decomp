@@ -97,7 +97,7 @@ void CensusContentList::SetHeaderText()
     script::WordFix<64> text;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", SYS_2D_UI_CENSUS_HEADER, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_HeaderText.SetText(&text);
     m_HeaderText.CommitText();
 }
@@ -162,7 +162,7 @@ void CensusContentList::SetRow(s32 index, s32 row)
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2C0(name, 0);
     }
     script::UiMgr::s_pInstance->ReadWord(&title, "STR_Kokusei_Title", GetCensusTitleIndex(value), 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     Row* rowData = &m_Rows[row];
     nw::lyt::TextBox* titleBox = rowData->m_Title.m_pTextBox;
     titleBox->SetFontSize(rowData->m_TitleFontSize);

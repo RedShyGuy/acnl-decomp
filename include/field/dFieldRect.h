@@ -10,8 +10,10 @@ struct FieldRect {
     class iterator
     {
     public:
-        iterator() : m_pRect(NULL), m_pEnd(NULL), m_Position(0, 0) {} // 0x0052F7D4
-        ~iterator() {} // 0x0052F7EC
+        // (out of line in dFieldRect.cpp: the original calls them; armlink put nops in the place of the calls of the
+        // empty destructor)
+        iterator();
+        ~iterator();
 
         // (two copies: const and not const)
         const Vector2i& operator*() const { return m_Position; } // 0x00748F64
@@ -80,12 +82,4 @@ inline FieldRect operator-(const FieldRect& rect, const Vector2i& offset) // 0x0
     return result;
 }
 // the rectangle moved by the offset (name is ours)
-inline FieldRect operator+(const FieldRect& rect, const Vector2i& offset) // 0x00749024
-{
-    FieldRect result;
-    result.min.x = rect.min.x + offset.x;
-    result.min.y = rect.min.y + offset.y;
-    result.max.x = rect.max.x + offset.x;
-    result.max.y = rect.max.y + offset.y;
-    return result;
-}
+FieldRect operator+(const FieldRect& rect, const Vector2i& offset); // 0x00749024

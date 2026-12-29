@@ -754,7 +754,7 @@ void BsMenuBulletinBoard::SetupTexts()
         script::WordFix<32> text;
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", s_TitleLabels[i], 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         m_pTitles[i]->SetText(&text);
         m_pTitles[i]->CommitText();
     }

@@ -370,7 +370,8 @@ void UiSeq::Tag5_3(const Tag* tag)
 // 0x005EC86C
 void UiSeq::Tag5_4(const Tag* tag)
 {
-    InsertWord228(m_pOwner->m_pPhrase, tag, m_IsColored);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord228(phrase, tag, m_IsColored);
 }
 
 // 0x005EB79C
@@ -400,7 +401,8 @@ void UiSeq::Tag5_7(const Tag* tag)
 // 0x005EC274
 void UiSeq::Tag5_8(const Tag* tag)
 {
-    InsertWord238(m_pOwner->m_pPhrase, tag, m_IsColored);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord238(phrase, tag, m_IsColored);
 }
 
 // 0x005EB69C
@@ -517,7 +519,8 @@ void UiSeq::TagAmPm(const Tag* tag)
 // 0x005ECEB8
 void UiSeq::TagPartOfDay(const Tag* tag)
 {
-    InsertTag5_22OrTag5_23(m_pOwner->m_pPhrase, tag);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertTag5_22OrTag5_23(phrase, tag);
 }
 
 // 0x005EC030
@@ -532,25 +535,29 @@ void UiSeq::Tag5_24(const Tag* tag)
 // 0x005EC880
 void UiSeq::Tag5_25(const Tag* tag)
 {
-    InsertTag5_24OrWord278(m_pOwner->m_pPhrase, tag);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertTag5_24OrWord278(phrase, tag);
 }
 
 // 0x005EC5F0
 void UiSeq::TagTownFruit(const Tag* tag)
 {
-    InsertTownFruit(m_pOwner->m_pPhrase, tag, m_IsColored);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertTownFruit(phrase, tag, m_IsColored);
 }
 
 // 0x005ECE2C
 void UiSeq::Tag5_27(const Tag* tag)
 {
-    InsertWord280(m_pOwner->m_pPhrase, tag, m_IsColored);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord280(phrase, tag, m_IsColored);
 }
 
 // 0x005ECDA8
 void UiSeq::Tag5_28(const Tag* tag)
 {
-    InsertWord284(m_pOwner->m_pPhrase, tag, m_IsColored);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord284(phrase, tag, m_IsColored);
 }
 
 // 0x005EB604
@@ -598,7 +605,8 @@ void UiSeq::Tag5_33(const Tag* tag)
 // 0x005EC3E8
 void UiSeq::Tag5_34(const Tag* tag)
 {
-    InsertWord298(m_pOwner->m_pPhrase, tag, m_IsColored);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord298(phrase, tag, m_IsColored);
 }
 
 // 0x005EC9F0
@@ -761,25 +769,29 @@ void UiSeq::OnTagGroup14(const Tag* tag)
 // 0x005EC618
 void UiSeq::Tag17_0(const Tag* tag)
 {
-    InsertWord2B4(m_pOwner->m_pPhrase, tag, m_IsColored);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2B4(phrase, tag, m_IsColored);
 }
 
 // 0x005EC604
 void UiSeq::Tag17_1(const Tag* tag)
 {
-    InsertWord2B8(m_pOwner->m_pPhrase, tag, m_IsColored);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2B8(phrase, tag, m_IsColored);
 }
 
 // 0x005ECCE4
 void UiSeq::Tag17_2(const Tag* tag)
 {
-    InsertWord2BC(m_pOwner->m_pPhrase, tag, m_IsColored);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2BC(phrase, tag, m_IsColored);
 }
 
 // 0x005ECCD0
 void UiSeq::Tag17_3(const Tag* tag)
 {
-    InsertWord2C0(m_pOwner->m_pPhrase, tag, m_IsColored);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2C0(phrase, tag, m_IsColored);
 }
 
 // 0x005ECF0C
@@ -803,7 +815,8 @@ void UiSeq::Tag17_5(const Tag* tag)
 // 0x005ECCBC
 void UiSeq::Tag17_6(const Tag* tag)
 {
-    InsertWord2CC(m_pOwner->m_pPhrase, tag, m_IsColored);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2CC(phrase, tag, m_IsColored);
 }
 
 // 0x005ECA5C
@@ -827,13 +840,15 @@ void UiSeq::Tag17_8(const Tag* tag)
 // 0x005ECFF0
 void UiSeq::Tag17_9(const Tag* tag)
 {
-    InsertWord2D8(m_pOwner->m_pPhrase, tag, m_IsColored);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2D8(phrase, tag, m_IsColored);
 }
 
 // 0x005ECE40
 void UiSeq::Tag17_10(const Tag* tag)
 {
-    InsertWord2DC(m_pOwner->m_pPhrase, tag, m_IsColored);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2DC(phrase, tag, m_IsColored);
 }
 
 // 0x005EC308
@@ -850,7 +865,8 @@ void UiSeq::OnTagGroup17(const Tag* tag)
 // 0x005ECB6C
 void UiSeq::Tag18_0(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 0, 7);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 0, 7);
 }
 
 // 0x005ECD5C
@@ -871,31 +887,36 @@ void UiSeq::Tag18_2(const Tag* tag)
 // 0x005ECF90
 void UiSeq::Tag18_3(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 1, 7);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 1, 7);
 }
 
 // 0x005ECF6C
 void UiSeq::Tag18_4(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 2, 7);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 2, 7);
 }
 
 // 0x005EC658
 void UiSeq::Tag18_5(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 3, 7);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 3, 7);
 }
 
 // 0x005ECB90
 void UiSeq::Tag18_6(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 4, 7);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 4, 7);
 }
 
 // 0x005ECD38
 void UiSeq::Tag18_7(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 5, 7);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 5, 7);
 }
 
 // 0x005ECFB4
@@ -913,19 +934,22 @@ void UiSeq::Tag18_9(const Tag* tag)
 // 0x005ECEE8
 void UiSeq::Tag18_10(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 6, 7);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 6, 7);
 }
 
 // 0x005ED04C
 void UiSeq::Tag18_11(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 7, 7);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 7, 7);
 }
 
 // 0x005EC590
 void UiSeq::Tag18_12(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 13, 7);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 13, 7);
 }
 
 // 0x005ECBB4
@@ -961,13 +985,15 @@ void UiSeq::Tag18_17(const Tag* tag)
 // 0x005EC9CC
 void UiSeq::Tag18_18(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 8, 7);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 8, 7);
 }
 
 // 0x005EC67C
 void UiSeq::Tag18_19(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 9, 7);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 9, 7);
 }
 
 // 0x005EC238
@@ -988,19 +1014,22 @@ void UiSeq::Tag18_21(const Tag* tag)
 // 0x005EC9A8
 void UiSeq::Tag18_22(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 10, 7);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 10, 7);
 }
 
 // 0x005EC6DC
 void UiSeq::Tag18_23(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 11, 7);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 11, 7);
 }
 
 // 0x005EC700
 void UiSeq::Tag18_24(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 12, 7);
+    UiPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 12, 7);
 }
 
 // 0x005EC724

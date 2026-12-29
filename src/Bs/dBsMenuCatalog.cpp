@@ -405,7 +405,7 @@ void BsMenuCatalog::SetupAnims()
     }
     m_UnitRender.SetText(&word);
     m_UnitRender.CommitText();
-    ui->End();
+    ui->End(NULL);
     m_pPriceText->SetTextPositionH(PRICE_POSITION_RIGHT);
 }
 
@@ -1140,13 +1140,4 @@ BsMenuCatalog::BsMenuCatalog()
       m_IsSearch(false), m_pSearch(NULL)
 {
     m_ItemIdList.Clear();
-}
-
-// 0x0021D380 slot 0x00
-// 0x0021D370 (deleting dtor)
-// 0x0077718C (thunk)
-// 0x00777178 (deleting thunk)
-BsMenuCatalog::~BsMenuCatalog()
-{
-    // (only the members are destroyed)
 }

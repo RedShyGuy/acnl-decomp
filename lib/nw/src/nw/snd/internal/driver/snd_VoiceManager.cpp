@@ -68,7 +68,7 @@ void nw::snd::internal::driver::VoiceManager::Initialize(void* pMemory, u32 size
 // 0x004CE8F0 | nintendogs:callgraph [tier A]
 nw::snd::internal::driver::VoiceManager& nw::snd::internal::driver::VoiceManager::GetInstance()
 {
-    // 0x00AF0CB4
+    // 0x00AF0CB4 (guard 0x0097F678)
     static VoiceManager s_VoiceManager;
     return s_VoiceManager;
 }

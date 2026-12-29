@@ -14,6 +14,10 @@ class SoundHandle : public ::nw::snd::SoundHandle
 public:
     // (its copy is the element constructor of the handle arrays)
     SoundHandle() : nw::snd::SoundHandle() {} // 0x00132E58
+    // (the same code as the destructor of nw: armlink keeps one copy, the element destructor of the handle arrays
+    // of both)
+    // 0x00138BDC (folded)
+    ~SoundHandle() {}
     // (name is ours; a copy that the game calls)
     bool isAttached() const; // 0x0074A85C
     // (name is ours; a copy that the game calls)

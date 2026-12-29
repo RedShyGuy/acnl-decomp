@@ -57,6 +57,7 @@ void nn::nex::JobDataStoreFileServer::CompleteJob(const nn::nex::qResult& result
 }
 
 // 0x0039C6B8 | fefates:bytes [tier B]
+// 0x00772274 (thunk 104)
 void nn::nex::JobDataStoreFileServer::PrepareRequest(nn::nex::HttpConnection* pConnection)
 {
     if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {

@@ -27,7 +27,13 @@ public:
     static const s32 NO_MASS = MASS_NUM;
 
     BsMenuBingoCard(); // 0x002880C4
-    ~BsMenuBingoCard(); // 0x00288208 slot 0x00
+    // 0x002881F8 (deleting dtor)
+    // 0x007775F0 (thunk)
+    // 0x007775DC (deleting thunk)
+    ~BsMenuBingoCard() // 0x00288208 slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     // 0x002881F8 slot 0x04 (deleting dtor)
     oml::framework::Result Initialize(); // 0x00287AF4 slot 0x0C
     oml::framework::Result Finalize(); // 0x00288050 slot 0x18

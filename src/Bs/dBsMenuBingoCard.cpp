@@ -481,12 +481,3 @@ bool BsMenuBingoCard::IsOpen()
 BsMenuBingoCard::BsMenuBingoCard() : m_ActiveMass(NO_MASS), m_Unknown0x8384(0), m_ReachNum(0)
 {
 }
-
-// 0x00288208 (name after the RTTI)
-// 0x002881F8 (deleting dtor)
-// 0x007775F0 (thunk)
-// 0x007775DC (deleting thunk)
-BsMenuBingoCard::~BsMenuBingoCard()
-{
-    // (only the members are destroyed)
-}

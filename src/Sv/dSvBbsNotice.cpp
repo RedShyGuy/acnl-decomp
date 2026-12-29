@@ -87,16 +87,17 @@ BbsDateNotice g_BbsDateNotices[BBS_DATE_NOTICE_NUM] = {
     BbsDateNotice(5, 14, 40, REGION_INDEX_KOREA),   // Teacher's Day
 };
 
-// the notices before events (event, days before, BBS_Event label, region; the indices 0..5 are always checked, see
+// the notices before events (event, days before (-1: the day after), BBS_Event label, region; the indices 0..5 are
+// always checked, see
 // PostEventNotices)
 // 0x00AD64CC
 BbsEventNotice g_BbsEventNotices[BBS_EVENT_NOTICE_NUM] = {
     BbsEventNotice(event::EVENT_ID_FISHING_TOURNEY, 5, 8, REGION_INDEX_OTHER),
     BbsEventNotice(event::EVENT_ID_FISHING_TOURNEY, 1, 9, REGION_INDEX_OTHER),
-    BbsEventNotice(event::EVENT_ID_FISHING_TOURNEY, 1, 64, REGION_INDEX_OTHER),
+    BbsEventNotice(event::EVENT_ID_FISHING_TOURNEY, -1, 64, REGION_INDEX_OTHER),
     BbsEventNotice(event::EVENT_ID_BUG_OFF, 5, 10, REGION_INDEX_OTHER),
     BbsEventNotice(event::EVENT_ID_BUG_OFF, 1, 11, REGION_INDEX_OTHER),
-    BbsEventNotice(event::EVENT_ID_BUG_OFF, 1, 65, REGION_INDEX_OTHER),
+    BbsEventNotice(event::EVENT_ID_BUG_OFF, -1, 65, REGION_INDEX_OTHER),
     BbsEventNotice(event::EVENT_ID_FESTIVALE, 7, 13, REGION_INDEX_OTHER),
     BbsEventNotice(event::EVENT_ID_BUNNY_DAY, 6, 14, REGION_INDEX_OTHER),
     BbsEventNotice(event::EVENT_ID_BUNNY_DAY, 1, 15, REGION_INDEX_OTHER),

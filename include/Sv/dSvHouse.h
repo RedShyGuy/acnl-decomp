@@ -93,6 +93,10 @@ struct SvRoom {
     // (game code, not decompiled yet; names are ours)
     void SetWallpaper(const SvFgName& item); // 0x002D52FC
     void SetFlooring(const SvFgName& item); // 0x002D5750
+    // (names are ours) the parameter of the wallpaper / flooring (RoomCovering::param); armlink put their only
+    // instruction in the place of the calls and removed them (no address)
+    void SetWallpaperParam(u8 param);
+    void SetFlooringParam(u8 param);
     // (the lamps, env) the count of a lamp kind is counted up / down to 0, then the lamp color is updated
     void TurnOnLamp(u32 kind); // 0x002D52D0
     void TurnOffLamp(u32 kind); // 0x002D52E4

@@ -30,11 +30,8 @@ public:
         u8 value; // 0x1 the value of the kind (AcStrcGetKindValue)
     };
 
-    // (code.bin calls it through the static.crs thunk 0x001500D8; the address is not written as the address of the
-    // declaration, because check.py would then compare the stub of the module with the thunk)
-    AcStrc(); // ModuleOutdoor.cro +0x04B970
-    // (code.bin: through the static.crs thunk 0x001500E0)
-    virtual ~AcStrc(); // ModuleOutdoor.cro +0x04B92C slot 0x00
+    AcStrc(); // ModuleOutdoor.cro +0x04B970 (import thunk 0x001500D8)
+    virtual ~AcStrc(); // ModuleOutdoor.cro +0x04B92C slot 0x00 (import thunk 0x001500E0)
     // (the overrides of DemoActor; the module copies of the inline slots 0x3C..0x44 of Actor/DemoActor are not listed)
     // bit 0 of the flags at 0x7C or a flag of BsStrcMgr (0x6ACD)
     bool vf_0x48(DemoActor* actor); // ModuleOutdoor.cro +0x07E778 slot 0x48

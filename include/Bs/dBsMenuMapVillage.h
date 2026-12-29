@@ -29,7 +29,13 @@ public:
     {
         m_Step = 0;
     }
-    ~BsMenuMapVillage(); // 0x002B401C slot 0x00
+    // 0x002B400C (deleting dtor)
+    // 0x007757E8 (thunk)
+    // 0x007757D4 (deleting thunk)
+    ~BsMenuMapVillage() // 0x002B401C slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     // 0x002B400C slot 0x04 (deleting dtor)
     oml::framework::Result Initialize(); // 0x002B38BC slot 0x0C
     oml::framework::Result Finalize(); // 0x002B3D68 slot 0x18

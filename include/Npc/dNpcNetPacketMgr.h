@@ -35,18 +35,15 @@ public:
     // the record of a NPC (position in units of the world, the high byte of the angle, the stage)
     struct Record
     {
-        // (inline; its copy lies in another file)
+        // (inline; its copy lies in another file; the bytes of the bit fields are cleared as a whole)
         Record() // 0x00206A2C
         {
             xLow = 0;
-            xHigh = 0;
-            zLow = 0;
+            byte0x1 = 0;
             zHigh = 0;
             angle = 0;
             stage = 0;
-            owner = 0;
-            player = 0;
-            state = 0;
+            byte0x5 = 0;
             counter = 0;
             _7[0] = 0;
             _7[1] = 0;
@@ -86,14 +83,28 @@ public:
         }
 
         u8 xLow;          // 0x0 the low 8 bits of x
-        u8 xHigh : 4;     // 0x1 the high 4 bits of x
-        u8 zLow : 4;      //     the low 4 bits of z
+        union
+        {
+            struct
+            {
+                u8 xHigh : 4; // 0x1 the high 4 bits of x
+                u8 zLow : 4;  //     the low 4 bits of z
+            };
+            u8 byte0x1;
+        };
         u8 zHigh;         // 0x2 the high 8 bits of z
         u8 angle;         // 0x3 the high byte of the angle
         u8 stage;         // 0x4 stage::Name
-        u8 owner : 3;     // 0x5 netgame::PlayerNo (the player whose game controls the NPC; 4: none)
-        u8 player : 3;    //     netgame::PlayerNo (the player who talks to the NPC; 4: none)
-        u8 state : 2;     //     State
+        union
+        {
+            struct
+            {
+                u8 owner : 3;  // 0x5 netgame::PlayerNo (the player whose game controls the NPC; 4: none)
+                u8 player : 3; //     netgame::PlayerNo (the player who talks to the NPC; 4: none)
+                u8 state : 2;  //     State
+            };
+            u8 byte0x5;
+        };
         u8 counter;       // 0x6 (counts the changes of the state)
         u8 _7[2];         // 0x7 (cleared by the constructor)
         u8 _9[0x10 - 0x9];

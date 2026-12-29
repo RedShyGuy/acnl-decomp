@@ -30,8 +30,11 @@ public:
     ASSERT_SIZE(Description, 0x34);
 
     ButtonActionControlEx(); // 0x00328338 (name after libgarden)
-    virtual ~ButtonActionControlEx(); // 0x003283AC slot 0x00 (name after libgarden)
-    // 0x00328370 slot 0x04 | slot vf_0x04 of ssys::st::List (deleting dtor)
+    // 0x00328370 (deleting dtor)
+    virtual ~ButtonActionControlEx() // 0x003283AC slot 0x00 (name after libgarden)
+    {
+        // (only the members are destroyed)
+    }
     // (libgarden declares a bool result; the code returns nothing)
     void Initialize(ButtonActionControlEx::Description const&); // 0x003281D8 | libgarden [tier A]
     void AddNode(ButtonActionNodeEx*, bool); // 0x003282D4 | libgarden [tier A]

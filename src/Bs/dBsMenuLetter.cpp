@@ -545,15 +545,6 @@ void BsMenuLetter::SetupPaper(SvMail* mail)
     m_Layout.UnbindAnimation(&m_ColorAnim, m_Layout.FindGroup("G_color"), false);
 }
 
-// 0x001FCB64 slot 0x00
-// 0x001FCB54 (deleting dtor)
-// 0x00777144 (thunk)
-// 0x00777130 (deleting thunk)
-BsMenuLetter::~BsMenuLetter()
-{
-    // (only the members are destroyed)
-}
-
 // 0x002CD8F8 button in
 void BsMenuLetter::Trans_ButtonIn()
 {

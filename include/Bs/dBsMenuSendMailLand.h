@@ -35,7 +35,13 @@ public:
 
     BsMenuSendMailLand(); // 0x002DFF2C (name after the RTTI)
     // 0x002DFFDC (deleting dtor)
-    virtual ~BsMenuSendMailLand(); // 0x002DFFEC slot 0x00
+    // 0x002DFFDC (deleting dtor)
+    // 0x007779D0 (thunk)
+    // 0x007779BC (deleting thunk)
+    virtual ~BsMenuSendMailLand() // 0x002DFFEC slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     oml::framework::Result Initialize(); // 0x002DF4DC slot 0x0C
     oml::framework::Result Finalize(); // 0x002DFA20 slot 0x18
     oml::framework::Result Calc(); // 0x002DF814 slot 0x24

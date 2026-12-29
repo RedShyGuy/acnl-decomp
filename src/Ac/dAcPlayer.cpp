@@ -232,15 +232,6 @@ AcPlayer::AcPlayer()
     m_FootMark.Initialize(16);
 }
 
-// 0x0068F210 slot 0x00 | slot vf_0x00 of oml::framework::Process
-// 0x0068F200 (deleting dtor)
-// 0x00772E9C (thunk)
-// 0x00772E88 (deleting thunk)
-AcPlayer::~AcPlayer()
-{
-    // (only the members are destroyed)
-}
-
 // 0x0064D6FC slot 0x20 | slot vf_0x20 of oml::framework::Process
 bool AcPlayer::CanCalc() const
 {

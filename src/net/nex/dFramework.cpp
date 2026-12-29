@@ -635,5 +635,14 @@ void net::nex::Framework::Finalize()
     m_pSystem = NULL;
     m_State = UNINITIALIZED;
 }
+
+// 0x007480F0
+bool net::nex::Framework::IsInitialized(bool ignoresBlock) const
+{
+    if (m_IsBlocked && !ignoresBlock) {
+        return false;
+    }
+    return m_State != UNINITIALIZED;
+}
 } // namespace nex
 } // namespace net

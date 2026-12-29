@@ -180,13 +180,13 @@ bool SvInsectConvention::EnterVillager(const SvNpcRef* npc, const SvFgName* item
 // 0x002EA860 (name is ours)
 SvNpcRef* SvInsectConvention::GetPlaceVillager(s32 place)
 {
-    return &placeVillagers[place < 3 ? place : 0];
+    return place < 3 ? &placeVillagers[place] : &placeVillagers[0];
 }
 
 // 0x002EA874 (name is ours)
 SvFgName* SvInsectConvention::GetPlaceInsect(s32 place)
 {
-    return &placeInsects[place < 3 ? place : 0];
+    return place < 3 ? &placeInsects[place] : &placeInsects[0];
 }
 
 // 0x002EA888 (name is ours)
@@ -228,7 +228,7 @@ void SvInsectConvention::EnterPlayer(const SvPersonalId* player, const SvFgName*
 // 0x002EA9FC (name is ours)
 SvPersonalId* SvInsectConvention::GetPlacePlayer(s32 place)
 {
-    return &placePlayers[place < 3 ? place : 0];
+    return place < 3 ? &placePlayers[place] : &placePlayers[0];
 }
 
 // 0x002EAA1C (name is ours)

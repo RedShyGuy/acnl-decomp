@@ -50,14 +50,7 @@ PlayerSimpleMessage::~PlayerSimpleMessage()
 void PlayerSimpleMessage::Reset()
 {
     m_File.clear();
-    m_IsActive = false;
-    m_IsMixRequested = false;
-    m_IsMixAdded = false;
-    m_Unknown79_3 = false;
-    m_IsEndCallRequested = false;
-    m_IsTimerRequested = false;
-    m_IsTimerSet = false;
-    m_Unknown79_7 = false;
+    m_Flags = 0;
     m_BeginNumber = -1;
     m_LastNumber = -1;
     m_Number = -1;

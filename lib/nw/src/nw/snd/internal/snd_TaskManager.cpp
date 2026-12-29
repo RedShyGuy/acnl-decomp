@@ -61,7 +61,7 @@ void nw::snd::internal::TaskManager::ExecuteTask()
 // 0x004C698C | nintendogs:callgraph [tier A]
 nw::snd::internal::TaskManager& nw::snd::internal::TaskManager::GetInstance()
 {
-    // 0x00AF4D00
+    // 0x00AF4D00 (guard 0x0097F688)
     static TaskManager s_TaskManager;
     return s_TaskManager;
 }

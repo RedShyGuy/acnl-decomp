@@ -622,17 +622,6 @@ BsMenuMyDesignKeep::BsMenuMyDesignKeep()
 {
 }
 
-// 0x002DCED8 slot 0x00
-// 0x002DCEC8 (deleting dtor)
-// 0x00774CD0 (thunk 164)
-// 0x00777988 (thunk 40)
-// 0x00777974 (deleting thunk 40)
-// 0x00774CBC (deleting thunk 164)
-BsMenuMyDesignKeep::~BsMenuMyDesignKeep()
-{
-    // (only the members are destroyed)
-}
-
 // 0x00721100 (name is ours)
 SvMyDesign* BsMenuMyDesignKeep::GetDesign(s32 index)
 {

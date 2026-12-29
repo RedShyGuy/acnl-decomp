@@ -26,7 +26,7 @@ void nw::snd::internal::TaskThread::ThreadFunc(uptr arg)
 // 0x004C5F70 | mk7dlp:callseq-callee [tier A]
 nw::snd::internal::TaskThread& nw::snd::internal::TaskThread::GetInstance()
 {
-    // 0x00AF4DEC
+    // 0x00AF4DEC (guard 0x0097F68C)
     static TaskThread s_TaskThread;
     return s_TaskThread;
 }

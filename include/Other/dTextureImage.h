@@ -51,10 +51,7 @@ struct TextureImage8 : public TextureImage
     }
 
     // (copies for the game) the pixel at x, y
-    u8 GetPixel(u32 x, u32 y) const // 0x00318094
-    {
-        return static_cast<const u8*>(static_cast<const void*>(m_pData))[GetIndex(x, y)];
-    }
+    u8 GetPixel(u32 x, u32 y) const; // 0x00318094
     void SetPixel(u32 x, u32 y, u8 value); // 0x006A3704
 };
 ASSERT_SIZE(TextureImage8, 0xC);

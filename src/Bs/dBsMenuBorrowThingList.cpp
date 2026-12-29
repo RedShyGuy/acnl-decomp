@@ -181,7 +181,7 @@ void BsMenuBorrowThingList::SetupTexts()
     script::WordFix<30> title;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&title, "SYS_2D_UI", SYS_2D_UI_SCAVENGER_HUNT_LIST, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_Title.SetText(&title);
     m_Title.CommitText();
     for (s32 i = 0; i < ITEM_NUM; i++) {

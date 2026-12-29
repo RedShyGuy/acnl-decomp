@@ -26,7 +26,9 @@ public:
     }
     virtual nn::Result OnStationConnectionEvent(); // 0x00416BE4 slot 0x0C
     virtual nn::Result Write(const nn::pia::common::Packet& packet); // 0x00416BF4 slot 0x10 | fefates:bytes
+    // 0x00774AF8 (thunk 1472)
     virtual u32 GetDestinationNumMax() { return 1; } // 0x007302A0 slot 0x14
+    // 0x00774AF0 (thunk 1472)
     virtual bool IsBroadcast() { return true; } // 0x00730298 slot 0x18
 };
 ASSERT_SIZE(LocalOutputStream, 0x5C4);

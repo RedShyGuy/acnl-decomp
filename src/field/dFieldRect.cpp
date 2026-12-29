@@ -18,6 +18,17 @@ Vector2i::Vector2i() : x(0), y(0)
 {
 }
 
+// 0x0052F7D4
+FieldRect::iterator::iterator() : m_pRect(NULL), m_pEnd(NULL), m_Position(0, 0)
+{
+}
+
+// 0x0052F7EC
+FieldRect::iterator::~iterator()
+{
+    // empty (in the original too)
+}
+
 // 0x0052F7F0 | libgarden [tier A]
 FieldRect::iterator& FieldRect::iterator::operator++()
 {
@@ -127,4 +138,35 @@ void FieldRect::Set(const Vector2i& min_, const Vector2i& max_)
     min.y = min_.y;
     max.x = max_.x;
     max.y = max_.y;
+}
+
+// 0x00749024
+FieldRect operator+(const FieldRect& rect, const Vector2i& offset)
+{
+    FieldRect result;
+    result.min.x = rect.min.x + offset.x;
+    result.min.y = rect.min.y + offset.y;
+    result.max.x = rect.max.x + offset.x;
+    result.max.y = rect.max.y + offset.y;
+    return result;
+}
+
+// 0x0052F79C
+Vector2i& Vector2i::operator=(const Vector2i& other)
+{
+    x = other.x;
+    y = other.y;
+    return *this;
+}
+
+// 0x00748E1C
+Vector2i Vector2i::operator-(const Vector2i& other) const
+{
+    return Vector2i(x - other.x, y - other.y);
+}
+
+// 0x00748E44
+bool Vector2i::operator!=(const Vector2i& other) const
+{
+    return !(other.x == x && other.y == y);
 }

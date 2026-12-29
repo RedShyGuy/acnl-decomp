@@ -80,7 +80,13 @@ public:
 
     BsMenuCatalog(); // 0x0021D160 (name after the RTTI)
     // 0x0021D370 (deleting dtor)
-    virtual ~BsMenuCatalog(); // 0x0021D380 slot 0x00
+    // 0x0021D370 (deleting dtor)
+    // 0x0077718C (thunk)
+    // 0x00777178 (deleting thunk)
+    virtual ~BsMenuCatalog() // 0x0021D380 slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     oml::framework::Result Initialize(); // 0x0021C82C slot 0x0C
     oml::framework::Result Finalize(); // 0x0021CFE0 slot 0x18
     oml::framework::Result Calc(); // 0x0021CCD0 slot 0x24

@@ -20,7 +20,7 @@ inline void RollTextLicence::SetText(u32 label)
     script::WordFix<TEXT_LENGTH> text;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", label, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_Text0.SetText(&text);
     m_Text0.CommitText();
     m_Text1.SetText(&text);

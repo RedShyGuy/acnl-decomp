@@ -9,6 +9,10 @@
 #include <string.h>
 #include "field/dBgJmpData.h"
 
+// (defined by game code that is not decompiled yet; the declaration names the address)
+// 0x009B4B08
+extern FgDataLoader g_FgDataLayouts[5];
+
 // 0x0012D3C4 (name is ours)
 FgDataLoader::FgDataLoader()
 {

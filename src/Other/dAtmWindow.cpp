@@ -336,17 +336,17 @@ void AtmWindow::SetupTexts()
     script::WordFix<64> word;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", s_LineLabels[0][index], 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_MessageText0.SetText(&word);
     m_MessageText0.CommitText();
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", s_LineLabels[1][index], 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_MessageText1.SetText(&word);
     m_MessageText1.CommitText();
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", s_LineLabels[2][index], 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_MessageText2.SetText(&word);
     m_MessageText2.CommitText();
     // the values of the kind
@@ -413,7 +413,7 @@ void AtmWindow::SetupTexts()
     script::UiMgr::s_pInstance->ReadWord(&unitBells, "SYS_2D_UI", SYS_2D_UI_UNIT_BELLS, 0);
     script::UiMgr::s_pInstance->ReadWord(&unitCoupons, "SYS_2D_UI", SYS_2D_UI_ATM_UNIT_COUPONS, 0);
     script::UiMgr::s_pInstance->ReadWord(&unitNone, "SYS_2D_UI", SYS_2D_UI_ATM_UNIT_NONE, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     if (m_Kind == KIND_COUPONS) {
         static_cast<script::IWord&>(word).Copy(unitCoupons);
     } else if (m_Kind == KIND_60) {

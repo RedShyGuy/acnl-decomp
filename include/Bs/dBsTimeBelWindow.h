@@ -258,7 +258,13 @@ public:
     };
 
     BsTimeBelWindow(); // 0x00295B8C
-    virtual ~BsTimeBelWindow(); // 0x00295E68 slot 0x00 | slot vf_0x00 of oml::framework::Process
+    // 0x00295E58 (deleting dtor)
+    // 0x007757C4 (thunk)
+    // 0x007757B0 (deleting thunk)
+    virtual ~BsTimeBelWindow() // 0x00295E68 slot 0x00 | slot vf_0x00 of oml::framework::Process
+    {
+        // (only the members are destroyed)
+    }
     // 0x00295E58 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Initialize(); // 0x00293ACC slot 0x0C | slot vf_0x0C of oml::framework::Process
     virtual oml::framework::Result Finalize(); // 0x00294DC8 slot 0x18 | slot vf_0x18 of oml::framework::Process

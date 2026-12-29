@@ -433,12 +433,3 @@ BsMenuLetterStock::BsMenuLetterStock()
       m_IsChildOpen(false)
 {
 }
-
-// 0x002C8B88 slot 0x00
-// 0x002C8B78 (deleting dtor)
-// 0x00777774 (thunk)
-// 0x00777760 (deleting thunk)
-BsMenuLetterStock::~BsMenuLetterStock()
-{
-    // (only the members are destroyed)
-}

@@ -20,9 +20,5 @@ public:
 ASSERT_SIZE(CmpEngine, 0x60);
 
 // (inline; name is ours)
-inline bool IsEqualWord(const IWord* a, const IWord* b) // 0x0075C8CC
-{
-    CmpEngine engine;
-    return engine.Compare(a, b);
-}
+bool IsEqualWord(const IWord* a, const IWord* b); // 0x0075C8CC
 } // namespace script

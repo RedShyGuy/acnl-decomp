@@ -177,7 +177,7 @@ void AddressSelectWindow::BuildEntries()
     script::WordFix<32> word;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_TITLE_SELECT_RECIPIENT, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_pTitleRender->SetText(&word);
     m_pTitleRender->CommitText();
     m_Page = 0;
@@ -213,7 +213,7 @@ void AddressSelectWindow::Refresh()
                 script::WordFix<21> word;
                 script::UiMgr::s_pInstance->Begin(NULL);
                 script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_FUTURE_SELF, 0);
-                script::UiMgr::s_pInstance->End();
+                script::UiMgr::s_pInstance->End(NULL);
                 m_pRenders[i]->SetText(&word);
                 node.m_SeOk = m_IsChangeAddressee == 1 ? SE_SYS_WIN_LETTER_DECIDE_ADDRESS : SE_SYS_WIN_SELECT_ITEM_DECIDE;
                 node.m_OkSoundEnabled = true;
@@ -235,7 +235,7 @@ void AddressSelectWindow::Refresh()
                 script::WordFix<11> word;
                 script::UiMgr::s_pInstance->Begin(NULL);
                 script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_QUIT, 0);
-                script::UiMgr::s_pInstance->End();
+                script::UiMgr::s_pInstance->End(NULL);
                 m_pRenders[i]->SetText(&word);
                 node.m_SeOk = SE_SYS_CANCEL;
                 node.m_OkSoundEnabled = true;

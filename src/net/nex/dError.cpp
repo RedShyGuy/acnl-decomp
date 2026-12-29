@@ -29,5 +29,14 @@ void net::nex::Error::Raise(u8 level, u32 errorCode)
         m_ErrorCode = errorCode;
     }
 }
+
+// 0x00138874
+void net::nex::Error::Clear()
+{
+    m_Level = 0;
+    m_ErrorCode = 0;
+    m_Command = Command::NONE;
+    m_Type = 6;
+}
 } // namespace nex
 } // namespace net

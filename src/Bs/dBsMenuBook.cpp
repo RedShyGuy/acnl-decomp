@@ -713,12 +713,3 @@ BsMenuBook::BsMenuBook()
     m_ColumnNums[BookIconBase::KIND_FISH] = (m_pRanges[BookIconBase::KIND_FISH]->count + 2) / ROW_NUM + 1;
     m_ColumnNums[BookIconBase::KIND_SEA_CREATURE] = (m_pRanges[BookIconBase::KIND_SEA_CREATURE]->count + 2) / ROW_NUM + 1;
 }
-
-// 0x00193644 slot 0x00
-// 0x00193634 (deleting dtor)
-// 0x00776DE8 (thunk)
-// 0x00776DD4 (deleting thunk)
-BsMenuBook::~BsMenuBook()
-{
-    // (only the members are destroyed)
-}

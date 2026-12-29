@@ -496,12 +496,3 @@ ProButtonNode::ProButtonNode()
 {
     m_pLayout = &m_ProLayout;
 }
-
-// 0x00240118 slot 0x00
-// 0x00775E30 (thunk)
-// 0x00775E1C (deleting thunk)
-// 0x00240108 (deleting dtor)
-ProButtonNode::~ProButtonNode()
-{
-    // (only the members are destroyed)
-}

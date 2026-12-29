@@ -913,7 +913,7 @@ void BsMenuBestFriendRegister::SetTitle()
     script::WordFix<40> title;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&title, "SYS_2D_UI", SYS_2D_UI_PEOPLE_HERE_TITLE, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_Title.SetText(&title);
     m_Title.CommitText();
 }
@@ -1292,13 +1292,4 @@ BsMenuBestFriendRegister::BsMenuBestFriendRegister()
       m_SelectedPlayer(-1), m_SelectedRow(-1), m_pSelected(NULL), m_Unknown0x8AB4(0), m_Title(40), m_pYesState(NULL),
       m_pNoState(NULL), m_pYesAction(NULL), m_pNoAction(NULL)
 {
-}
-
-// 0x0033AD90 slot 0x00
-// 0x0033AD80 (deleting dtor)
-// 0x00777E80 (thunk)
-// 0x00777E6C (deleting thunk)
-BsMenuBestFriendRegister::~BsMenuBestFriendRegister()
-{
-    // (only the members are destroyed)
 }

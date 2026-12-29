@@ -5255,9 +5255,6 @@ extern const u32 PLAYER_ACTION_FTR_BED_SLEEP = 130;
 // 0x00887A88
 extern const f32 PLAYER_BED_SLEEP_OFFSET = 11.0f;
 
-// 0x00A85790
-PlayerWork g_PlayerWork;
-
 // the shared graphics files of the player models (Player/LUT/LUT.bcres, Player/legs_tex/Common.bcres,
 // Player/Mii/Mii.bcres and a fourth; names are ours)
 // 0x00AB01A0

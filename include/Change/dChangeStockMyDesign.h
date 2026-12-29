@@ -22,7 +22,15 @@ public:
 
     ChangeStockMyDesign(); // 0x002F93C0 (name after the RTTI)
     // 0x002F94B8 (deleting dtor)
-    ~ChangeStockMyDesign(); // 0x002F94E0 slot 0x00
+    // 0x002F94B8 (deleting dtor)
+    // 0x007787D4 (thunk 6280)
+    // 0x00776250 (thunk 2624)
+    // 0x0077623C (deleting thunk 2624)
+    // 0x007787BC (deleting thunk 6280)
+    ~ChangeStockMyDesign() // 0x002F94E0 slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     // the icon textures and their heap (a nop at the end falls into ChangeListBase::Finalize)
     void Finalize(); // 0x00267D40 slot 0x0C
     // the icons of the current page

@@ -5,7 +5,7 @@ namespace nex {
 // 0x0036EA74 | mk7dlp:callgraph [tier A]
 nn::nex::SystemSetting::List& nn::nex::SystemSetting::GetList()
 {
-    // 0x00ADDC10 (name is ours)
+    // 0x00ADDC10 (guard 0x0096CA84) (name is ours)
     static List s_List;
     return s_List;
 }

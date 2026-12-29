@@ -758,6 +758,6 @@ void nn::pia::inet::NatTraverser::OnPropertyDetectedCallback(nn::Result, void* p
 
 // 0x007E503C
 // 0x007E5008 (deleting dtor)
-template nn::pia::common::SimpleContainer<nn::pia::common::InetAddress, 4u>::~SimpleContainer();
+template nn::pia::common::SimpleContainer<nn::pia::common::InetAddress, 4>::~SimpleContainer();
 // 0x00827FE0
-template void nn::pia::common::SimpleContainer<nn::pia::common::InetAddress, 4u>::Trace(u64) const;
+template void nn::pia::common::SimpleContainer<nn::pia::common::InetAddress, 4>::Trace(u64) const;

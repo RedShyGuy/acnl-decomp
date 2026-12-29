@@ -44,7 +44,13 @@ public:
           m_DialogStep(0), m_DecideState(0)
     {
     }
-    ~BsMenuModelHomeBoard(); // 0x00319010 slot 0x00
+    // 0x00319000 (deleting dtor)
+    // 0x00777A50 (thunk)
+    // 0x00777A3C (deleting thunk)
+    ~BsMenuModelHomeBoard() // 0x00319010 slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     // 0x00319000 slot 0x04 (deleting dtor)
     oml::framework::Result Initialize(); // 0x0031749C slot 0x0C
     oml::framework::Result Finalize(); // 0x00318AA8 slot 0x18

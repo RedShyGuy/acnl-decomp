@@ -198,9 +198,14 @@ struct SvStorageDataUnk14CB4Unk208 {
     /* 0x0000 */ SvS64 unk_0x0; // a value of SetUnk1A0; AddUnk208ToCurrentPlayer puts it into a list of the player
     /* 0x0008 */ u8 unk_0x8;
     /* 0x0009 */ u8 unk_0x9;         // 0xFF after AddUnk208ToCurrentPlayer
-    /* 0x000A */ u8 isSet : 1;       // set by SetUnk1A0
-    /* 0x000A */ u8 isUnk0Kept : 1;  // (a flag of SetUnk1A0) unk_0x0 is not put into the list of the player
-    /* 0x000A */ u8 unk_0xA_2 : 6;
+    union {
+        struct {
+            /* 0x000A */ u8 isSet : 1;      // set by SetUnk1A0
+            /* 0x000A */ u8 isUnk0Kept : 1; // (a flag of SetUnk1A0) unk_0x0 is not put into the list of the player
+            /* 0x000A */ u8 unk_0xA_2 : 6;
+        };
+        /* 0x000A */ u8 byte0xA; // (ClearUnk208 clears the byte as a whole)
+    };
     /* 0x000B */ u8 unk_0xB;
 };
 ASSERT_SIZE(SvStorageDataUnk14CB4Unk208, 0xC);

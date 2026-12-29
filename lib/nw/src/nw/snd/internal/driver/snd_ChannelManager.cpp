@@ -21,7 +21,7 @@ void nw::snd::internal::driver::ChannelManager::Initialize(void* pMemory, u32 si
 // 0x004CCB88 | nintendogs:callseq-callee [tier A]
 nw::snd::internal::driver::ChannelManager& nw::snd::internal::driver::ChannelManager::GetInstance()
 {
-    // 0x00AF0768
+    // 0x00AF0768 (guard 0x0097F668)
     static ChannelManager s_ChannelManager;
     return s_ChannelManager;
 }

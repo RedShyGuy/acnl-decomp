@@ -104,7 +104,7 @@ void BsMenuSignList::SetVillagerTitle(u32 kind, u32 index)
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2BC(name, 0);
     }
     script::UiMgr::s_pInstance->ReadWord(&word, file.getCString(), index, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_Title.SetText(&word);
     m_Title.CommitText();
 }
@@ -160,7 +160,7 @@ void BsMenuSignList::SetupLiveVenuePetition()
     MakeTownName(&town, &PlayerGetOwnSvPlayer()->playerInfo.townData);
     script::UiMgr::s_pInstance->GetPhrase()->SetWord2BC(town, 0);
     script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_SIGN_LIVE_VENUE, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_Title.SetText(&word);
     m_Title.CommitText();
 }

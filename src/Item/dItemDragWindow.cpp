@@ -126,7 +126,7 @@ void ItemDragWindow::GetItemName(script::IWord* word, u32 slot)
         script::UiMgr* ui = script::UiMgr::s_pInstance;
         ui->Begin(NULL);
         ui->ReadWord(word, "SYS_2D_UI", SYS_2D_UI_ITEM_NAME_PRESENT, 0);
-        ui->End();
+        ui->End(NULL);
         return;
     }
     switch (SvGetCurrentPlayer()->inventory.GetAppearance(slot)) {
@@ -149,7 +149,7 @@ void ItemDragWindow::GetItemName(script::IWord* word, u32 slot)
                 ui->m_System.m_pPhrase->SetWord2B8(name, 0);
             }
             ui->ReadWord(word, "SYS_2D_Mail", SYS_2D_MAIL_TO, 0);
-            ui->End();
+            ui->End(NULL);
             return;
         }
     }
@@ -158,7 +158,7 @@ void ItemDragWindow::GetItemName(script::IWord* word, u32 slot)
         script::UiMgr* ui = script::UiMgr::s_pInstance;
         ui->Begin(NULL);
         ui->ReadWord(word, "SYS_2D_UI", SYS_2D_UI_ITEM_NAME_WHAT_WAS_THIS, 0);
-        ui->End();
+        ui->End(NULL);
         return;
     }
     default:

@@ -896,10 +896,10 @@ bool AcFtrAudio::BeginOn()
     SvRoom* room = Func6FA758(stage::GetCurrent());
     if (room != NULL) {
         SvFgName song(room->playingSong);
-        if (song.GetKind() != item::KIND_MUSIC) {
-            m_IsClearRequested = true;
-        } else {
+        if (song.GetKind() == item::KIND_MUSIC) {
             m_Song = item::GetIndex(song);
+        } else {
+            m_IsClearRequested = true;
         }
         SvFgName next(room->nextSong);
         m_NextSong = next.GetKind() == item::KIND_MUSIC ? item::GetIndex(next) : -1;

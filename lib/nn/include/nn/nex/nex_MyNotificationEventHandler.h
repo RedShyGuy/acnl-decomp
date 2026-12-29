@@ -30,6 +30,7 @@ public:
     virtual void ProcessNotificationEvent(const nn::nex::NotificationEvent& event); // 0x003B9C3C slot 0x08
     virtual void FilterByParam1(unsigned int param1); // 0x003B9AD4 slot 0x0C
     // 0x003B9B84 slot 0x10
+    // 0x00778180 (thunk 4)
     virtual void FilterByParam64(unsigned long long param)
     {
         m_UsesParam64 = true;

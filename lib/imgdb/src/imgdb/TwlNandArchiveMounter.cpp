@@ -43,15 +43,6 @@ imgdb::TwlNandArchiveMounter::TwlNandArchiveMounter() : m_IsMounted(false)
 {
 }
 
-// 0x005AB848
-// 0x005AB838 (deleting dtor)
-// 0x0077854C (thunk)
-// 0x0077853C (deleting thunk)
-imgdb::TwlNandArchiveMounter::~TwlNandArchiveMounter()
-{
-    // (only the bases are destroyed)
-}
-
 // 0x00755E78 | nintendogs:bytes [tier B]
 // 0x00778670 (thunk)
 s64 imgdb::TwlNandArchiveMounter::GetFreeSize() const

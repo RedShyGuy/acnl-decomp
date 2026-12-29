@@ -21,15 +21,7 @@
 
 struct SvEmoticons {
     // (copy for the game; name is ours) the player has an emotion
-    bool HasAny() const // 0x00717478
-    {
-        for (u32 i = 0; i < 0x28; i++) {
-            if (emoticons[i] != 0) {
-                return true;
-            }
-        }
-        return false;
-    }
+    bool HasAny() const; // 0x00717478
     // (copies for the game; names are ours) the slot holds a reaction
     bool IsSet(u32 slot) const // 0x0071742C
     {

@@ -26,4 +26,11 @@ bool CmpEngine::Compare(const IWord* a, const IWord* b)
     return false;
 }
 
+// 0x0075C8CC
+bool script::IsEqualWord(const IWord* a, const IWord* b)
+{
+    CmpEngine engine;
+    return engine.Compare(a, b);
+}
+
 } // namespace script

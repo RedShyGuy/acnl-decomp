@@ -368,7 +368,8 @@ void MailMeasure::Tag5_3(const Tag* tag)
 // 0x005F2A48
 void MailMeasure::Tag5_4(const Tag* tag)
 {
-    InsertWord228(m_pOwner->m_pPhrase, tag, 0);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord228(phrase, tag, 0);
 }
 
 // 0x005DE488
@@ -392,7 +393,8 @@ void MailMeasure::Tag5_7(const Tag* tag)
 // 0x005F1E6C
 void MailMeasure::Tag5_8(const Tag* tag)
 {
-    InsertWord238(m_pOwner->m_pPhrase, tag, 0);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord238(phrase, tag, 0);
 }
 
 // 0x005FDF50
@@ -509,7 +511,8 @@ void MailMeasure::TagAmPm(const Tag* tag)
 // 0x005F34BC
 void MailMeasure::TagPartOfDay(const Tag* tag)
 {
-    InsertTag5_22OrTag5_23(m_pOwner->m_pPhrase, tag);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertTag5_22OrTag5_23(phrase, tag);
 }
 
 // 0x005DEC1C
@@ -524,25 +527,29 @@ void MailMeasure::Tag5_24(const Tag* tag)
 // 0x005F2AB4
 void MailMeasure::Tag5_25(const Tag* tag)
 {
-    InsertTag5_24OrWord278(m_pOwner->m_pPhrase, tag);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertTag5_24OrWord278(phrase, tag);
 }
 
 // 0x005F24B8
 void MailMeasure::TagTownFruit(const Tag* tag)
 {
-    InsertTownFruit(m_pOwner->m_pPhrase, tag, 0);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertTownFruit(phrase, tag, 0);
 }
 
 // 0x005F31B8
 void MailMeasure::Tag5_27(const Tag* tag)
 {
-    InsertWord280(m_pOwner->m_pPhrase, tag, 0);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord280(phrase, tag, 0);
 }
 
 // 0x005F314C
 void MailMeasure::Tag5_28(const Tag* tag)
 {
-    InsertWord284(m_pOwner->m_pPhrase, tag, 0);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord284(phrase, tag, 0);
 }
 
 // 0x005DE328
@@ -590,7 +597,8 @@ void MailMeasure::Tag5_33(const Tag* tag)
 // 0x005F228C
 void MailMeasure::Tag5_34(const Tag* tag)
 {
-    InsertWord298(m_pOwner->m_pPhrase, tag, 0);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord298(phrase, tag, 0);
 }
 
 // 0x005DF488
@@ -750,25 +758,29 @@ void MailMeasure::OnTagGroup14(const Tag* tag)
 // 0x005F2590
 void MailMeasure::Tag17_0(const Tag* tag)
 {
-    InsertWord2B4(m_pOwner->m_pPhrase, tag, 0);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2B4(phrase, tag, 0);
 }
 
 // 0x005F2524
 void MailMeasure::Tag17_1(const Tag* tag)
 {
-    InsertWord2B8(m_pOwner->m_pPhrase, tag, 0);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2B8(phrase, tag, 0);
 }
 
 // 0x005F2D40
 void MailMeasure::Tag17_2(const Tag* tag)
 {
-    InsertWord2BC(m_pOwner->m_pPhrase, tag, 0);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2BC(phrase, tag, 0);
 }
 
 // 0x005F2CD4
 void MailMeasure::Tag17_3(const Tag* tag)
 {
-    InsertWord2C0(m_pOwner->m_pPhrase, tag, 0);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2C0(phrase, tag, 0);
 }
 
 // 0x005DF834
@@ -789,7 +801,8 @@ void MailMeasure::Tag17_5(const Tag* tag)
 // 0x005F2C68
 void MailMeasure::Tag17_6(const Tag* tag)
 {
-    InsertWord2CC(m_pOwner->m_pPhrase, tag, 0);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2CC(phrase, tag, 0);
 }
 
 // 0x005DF4C0
@@ -807,13 +820,15 @@ void MailMeasure::Tag17_8(const Tag* tag)
 // 0x005F393C
 void MailMeasure::Tag17_9(const Tag* tag)
 {
-    InsertWord2D8(m_pOwner->m_pPhrase, tag, 0);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2D8(phrase, tag, 0);
 }
 
 // 0x005F3224
 void MailMeasure::Tag17_10(const Tag* tag)
 {
-    InsertWord2DC(m_pOwner->m_pPhrase, tag, 0);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2DC(phrase, tag, 0);
 }
 
 // 0x005DEE54
@@ -830,7 +845,8 @@ void MailMeasure::OnTagGroup17(const Tag* tag)
 // 0x005DF5AC
 void MailMeasure::Tag18_0(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 0, 7);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 0, 7);
 }
 
 // 0x005DF71C
@@ -848,31 +864,36 @@ void MailMeasure::Tag18_2(const Tag* tag)
 // 0x005DF8A8
 void MailMeasure::Tag18_3(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 1, 7);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 1, 7);
 }
 
 // 0x005DF884
 void MailMeasure::Tag18_4(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 2, 7);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 2, 7);
 }
 
 // 0x005DF124
 void MailMeasure::Tag18_5(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 3, 7);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 3, 7);
 }
 
 // 0x005DF5D0
 void MailMeasure::Tag18_6(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 4, 7);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 4, 7);
 }
 
 // 0x005DF6F8
 void MailMeasure::Tag18_7(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 5, 7);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 5, 7);
 }
 
 // 0x005DF8CC
@@ -890,19 +911,22 @@ void MailMeasure::Tag18_9(const Tag* tag)
 // 0x005DF810
 void MailMeasure::Tag18_10(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 6, 7);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 6, 7);
 }
 
 // 0x005DF940
 void MailMeasure::Tag18_11(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 7, 7);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 7, 7);
 }
 
 // 0x005DF024
 void MailMeasure::Tag18_12(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 13, 7);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 13, 7);
 }
 
 // 0x005DF5F4
@@ -938,13 +962,15 @@ void MailMeasure::Tag18_17(const Tag* tag)
 // 0x005DF464
 void MailMeasure::Tag18_18(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 8, 7);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 8, 7);
 }
 
 // 0x005DF148
 void MailMeasure::Tag18_19(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 9, 7);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 9, 7);
 }
 
 // 0x005DEDCC
@@ -962,19 +988,22 @@ void MailMeasure::Tag18_21(const Tag* tag)
 // 0x005DF440
 void MailMeasure::Tag18_22(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 10, 7);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 10, 7);
 }
 
 // 0x005DF1A8
 void MailMeasure::Tag18_23(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 11, 7);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 11, 7);
 }
 
 // 0x005DF1CC
 void MailMeasure::Tag18_24(const Tag* tag)
 {
-    InsertWord2AC(m_pOwner->m_pPhrase, tag, 12, 7);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertWord2AC(phrase, tag, 12, 7);
 }
 
 // 0x005DF1F0

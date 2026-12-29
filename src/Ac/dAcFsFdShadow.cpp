@@ -1478,6 +1478,10 @@ AcFsFdShadow::AcFsFdShadow() : m_TargetAngle(0)
 // 0x001EDA60 (vtt body)
 // 0x001EDA58 slot 0x00
 // 0x001EDA44 slot 0x04 (deleting dtor)
+// 0x007755E0 (thunk 208)
+// 0x007755C8 (deleting thunk 208)
+// 0x00776DC8 (thunk 396)
+// 0x00776DB0 (deleting thunk 396)
 AcFsFdShadow::~AcFsFdShadow()
 {
     // (only the members and the bases are destroyed)

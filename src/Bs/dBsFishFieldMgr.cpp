@@ -44,6 +44,10 @@
 // 0x00950278
 BsFishFieldMgr* BsFishFieldMgr::s_pInstance = NULL;
 
+// the parameters of the fish (not written as source yet; the declaration names the address)
+// 0x0086B2D0
+extern const FishParam g_FishParams[item::FISH_ID_NUM];
+
 // 0x0086D2E0
 const BsFishFieldMgr::ShadowFile BsFishFieldMgr::s_ShadowFiles[2] = {
     {"Fish/sdw_fish.bcres", 0x29D4},
@@ -179,16 +183,6 @@ inline bool IsJunk(u32 id)
 }
 
 } // namespace
-
-// (other packets of two bytes call this constructor too)
-// 0x002BBA6C (name is ours)
-BsFishFieldMgr::OwnershipPacket::OwnershipPacket()
-{
-    index = 0;
-    type = 0;
-    player = 0;
-    _unk1_6 = 0;
-}
 
 // 0x00251EB0
 void BsFishFieldMgr::GetSharedNetState(NetFishState* state, u32 index)

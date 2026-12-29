@@ -1667,7 +1667,7 @@ void OnRoomWallpaper(PlayerNo, const void* data, u32, u32, u8 stage)
     SvRoom* room = Func6FA758(stage);
     if (room != NULL) {
         room->SetWallpaper(covering.item);
-        room->flags.unk_0x20 = covering.param;
+        room->SetWallpaperParam(covering.param);
     }
 }
 
@@ -1679,7 +1679,7 @@ void OnRoomFlooring(PlayerNo, const void* data, u32, u32, u8 stage)
     SvRoom* room = Func6FA758(stage);
     if (room != NULL) {
         room->SetFlooring(covering.item);
-        room->flags.unk_0x21 = covering.param;
+        room->SetFlooringParam(covering.param);
     }
 }
 

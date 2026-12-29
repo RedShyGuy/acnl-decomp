@@ -33,7 +33,13 @@ public:
     static const u32 STAR_NUM = 2;
 
     BsMenuTourSelect(); // 0x002B6148 (name after the RTTI)
-    ~BsMenuTourSelect(); // 0x002B6430 slot 0x00
+    // 0x002B6420 (deleting dtor)
+    // 0x00777750 (thunk)
+    // 0x0077773C (deleting thunk)
+    ~BsMenuTourSelect() // 0x002B6430 slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     // 0x002B6420 slot 0x04 (deleting dtor)
     oml::framework::Result Initialize(); // 0x002B5970 slot 0x0C
     oml::framework::Result Finalize(); // 0x002B60BC slot 0x18

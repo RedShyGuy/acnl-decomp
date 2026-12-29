@@ -610,8 +610,9 @@ void BsMenuMyDesign::Action_SpreadWall()
     if (!wallpaper->IsEmpty()) {
         Func2BFDE0(inventory, wallpaper, 0, 1);
     }
+    SvPlayerDesigns* designs = &player->designs;
     SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT));
-    item.Func304EA0(0, 0, player->designs.GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
+    item.Func304EA0(0, 0, designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
     BsCharRoomViewMgr::SetWallpaper(&item, 0, true);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -776,8 +777,9 @@ void BsMenuMyDesign::Action_SpreadFloor()
     if (!flooring->IsEmpty()) {
         Func2BFDE0(inventory, flooring, 0, 1);
     }
+    SvPlayerDesigns* designs = &player->designs;
     SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT));
-    item.Func304EA0(0, 0, player->designs.GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
+    item.Func304EA0(0, 0, designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
     BsCharRoomViewMgr::SetFlooring(&item, 0, true);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -985,8 +987,9 @@ void BsMenuMyDesign::Action_SpreadWallRotated()
     if (!wallpaper->IsEmpty()) {
         Func2BFDE0(inventory, wallpaper, 0, 1);
     }
+    SvPlayerDesigns* designs = &player->designs;
     SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT));
-    item.Func304EA0(0, 0, player->designs.GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
+    item.Func304EA0(0, 0, designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
     BsCharRoomViewMgr::SetWallpaper(&item, 1, true);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -1031,8 +1034,9 @@ void BsMenuMyDesign::Action_SpreadFloorRotated()
     if (!flooring->IsEmpty()) {
         Func2BFDE0(inventory, flooring, 0, 1);
     }
+    SvPlayerDesigns* designs = &player->designs;
     SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT));
-    item.Func304EA0(0, 0, player->designs.GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
+    item.Func304EA0(0, 0, designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
     BsCharRoomViewMgr::SetFlooring(&item, 1, true);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -1746,15 +1750,4 @@ BsMenuMyDesign::BsMenuMyDesign()
       m_HoverSlot(-1), m_PlaceHandle(-1), m_Message(-1), m_HasNoMii(false), m_IsBusy(false), m_ClearsTabFlag(false),
       m_InitStep(0)
 {
-}
-
-// 0x0025B77C slot 0x00
-// 0x0025B76C (deleting dtor)
-// 0x00774C64 (thunk 164)
-// 0x0077724C (thunk 40)
-// 0x00777238 (deleting thunk 40)
-// 0x00774C50 (deleting thunk 164)
-BsMenuMyDesign::~BsMenuMyDesign()
-{
-    // (only the members are destroyed)
 }

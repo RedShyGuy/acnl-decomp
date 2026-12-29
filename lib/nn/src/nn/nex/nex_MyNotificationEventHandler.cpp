@@ -8,6 +8,7 @@ const u32 TYPE_FACTOR = 1000;
 } // namespace
 
 // 0x003B9AD4
+// 0x007780D4 (thunk 4)
 void nn::nex::MyNotificationEventHandler::FilterByParam1(unsigned int param1)
 {
     m_Param1 = param1;

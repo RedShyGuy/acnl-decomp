@@ -129,13 +129,13 @@ void lyt::TextAreaOneLineComTitle::SetTitle()
     script::WordFix<64> word;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", title, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_Title.SetText(&word);
     m_Title.CommitText();
     if (subtitle >= 0) {
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", subtitle, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         m_Subtitle.SetText(&word);
         m_Subtitle.CommitText();
     }

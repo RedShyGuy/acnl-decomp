@@ -33,22 +33,24 @@ public:
 
     u8 m_Data[0x3D0];
 };
-// (game code, not decompiled; names are ours) the check of the text of a letter (UGC)
+// (names are ours) the check of the text of a letter (UGC); written in lyt/dTextCheck.cpp except IsDone/Update
 struct TextCheck
 {
-    TextCheck(); // 0x00524C68
+    TextCheck();
+    // (empty; armlink puts nops in the place of its calls)
+    ~TextCheck();
     bool IsDone(); // 0x00524B80
-    void Start(script::IWord* text); // 0x00524BD4
+    void Start(script::IWord* text);
     // (names are ours) the check of the text begins / goes on (true: it has ended)
-    void Begin(script::IWord* text); // 0x00524C44
+    void Begin(script::IWord* text);
     bool Update(); // 0x00524BF0
     // (copies) the result is ok / the text has a number / more numbers than num
     bool IsOk(); // 0x00748C7C
     bool HasNumber(); // 0x00748C48
     bool HasMoreNumbers(s32 num); // 0x00748C90
 
-    u32 m_Unknown0x0;   // 0x0
-    u32 m_Unknown0x4;   // 0x4
+    script::IWord* m_pStartText; // 0x0 the text given to Start
+    script::IWord* m_pBeginText; // 0x4 the text given to Begin
     u8 m_Unknown0x8;    // 0x8
     u8 m_Unknown0x9;    // 0x9
     u8 m_Unknown0xA;    // 0xA

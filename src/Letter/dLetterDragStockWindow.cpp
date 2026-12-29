@@ -93,12 +93,3 @@ void LetterDragStockWindow::Update()
     LetterDragWindowBase::Update();
     Call();
 }
-
-// 0x00328E90 slot 0x14
-// 0x00328E80 (deleting dtor)
-// 0x00778CC0 (thunk)
-// 0x00778CA8 (deleting thunk)
-LetterDragStockWindow::~LetterDragStockWindow()
-{
-    // (only the members are destroyed)
-}

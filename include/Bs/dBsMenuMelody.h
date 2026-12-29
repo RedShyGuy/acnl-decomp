@@ -28,7 +28,14 @@ public:
     static const u8 BUTTON_PLAY = 100;
 
     BsMenuMelody(); // 0x001FE0BC (name after the RTTI)
-    ~BsMenuMelody();
+    // 0x001FE240 slot 0x00 (name after the RTTI)
+    // 0x001FE230 (deleting dtor)
+    // 0x00777168 (thunk)
+    // 0x00777154 (deleting thunk)
+    ~BsMenuMelody()
+    {
+        // (only the members are destroyed)
+    }
     oml::framework::Result Initialize(); // 0x001FD6FC slot 0x0C
     oml::framework::Result Finalize(); // 0x001FDE88 slot 0x18
     oml::framework::Result Calc(); // 0x001FDD90 slot 0x24

@@ -188,7 +188,7 @@ void Passport::SetCountry(const u8* country)
     } else {
         GetCountryName(&word, value);
     }
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     FitText(m_ProfileLayout.FindTextBox("T_cntry_00"), &word);
     m_CountryText.SetText(&word);
     m_CountryText.CommitText();
@@ -278,13 +278,6 @@ void Passport::State_NeutralBadge()
     UpdateSideButton();
 }
 
-// 0x00767CB0 (copy in the area of the inline functions; the original calls it)
-// 0x00776CA0 (thunk)
-bool Passport::IsInDone() const
-{
-    return !IsState(&Passport::State_In) && !IsState(&Passport::State_CommentFadeIn);
-}
-
 // 0x006B06C4 slot 0x14
 // 0x007769F0 (thunk)
 void Passport::StartOut()
@@ -354,17 +347,10 @@ void Passport::SetPlayerName(const void* player, bool isMayor)
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->GetPhrase()->SetWord2B4(name, 0);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", label, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     FitText(m_ProfileLayout.FindTextBox("T_plyr_00"), &text);
     m_PlayerText.SetText(&text);
     m_PlayerText.CommitText();
-}
-
-// 0x00767D34 (copy in the area of the inline functions; the original calls it)
-// 0x00776D28 (thunk)
-bool Passport::IsOutDone() const
-{
-    return !IsState(&Passport::State_Out) && !IsState(&Passport::State_CommentFadeOut);
 }
 
 // 0x006AE438 In
@@ -457,7 +443,7 @@ void Passport::SetTownName(const void* town)
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->GetPhrase()->SetWord2BC(name, 0);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", SYS_2D_UI_FRIEND_LOG_TOWN, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_TownText.SetText(&text);
     m_TownText.CommitText();
 }
@@ -514,7 +500,7 @@ void Passport::SetRegistration(u32 date)
     script::UiMgr::s_pInstance->GetPhrase()->SetMonth((date >> 16) & 0xFF, 0);
     script::UiMgr::s_pInstance->GetPhrase()->SetDay(date >> 24, 0);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", SYS_2D_UI_PASSPORT_REGISTERED, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     FitText(m_ProfileLayout.FindTextBox("T_rgstrtion_00"), &text);
     m_RegistrationText.SetText(&text);
     m_RegistrationText.CommitText();
@@ -538,7 +524,7 @@ void Passport::SetBirthday(const u8* date)
     script::UiMgr::s_pInstance->GetPhrase()->SetMonth(date[0], 1);
     script::UiMgr::s_pInstance->GetPhrase()->SetDay(date[1], 1);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", SYS_2D_UI_PASSPORT_BIRTHDAY, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     FitText(m_ProfileLayout.FindTextBox("T_brth_00"), &text);
     m_BirthdayText.SetText(&text);
     m_BirthdayText.CommitText();
@@ -747,7 +733,7 @@ void Passport::SetDreamTitle()
     script::WordFix<30> text;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", SYS_2D_UI_PASSPORT_DREAM_ADDRESS_TITLE, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     ::Layout* profile = &m_ProfileLayout;
     FitText(profile->FindTextBox("T_dream_00"), &text);
     FitText(profile->FindTextBox("S_dream_00"), &text);
@@ -929,7 +915,7 @@ void Passport::SetDreamAddress(const SvDreamAddress* address, bool hasAddress)
     } else {
         script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", SYS_2D_UI_PASSPORT_DREAM_ADDRESS_NONE, 0);
     }
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_NumberText.SetText(&text);
     m_NumberText.CommitText();
     m_NumberShadowText.SetText(&text);

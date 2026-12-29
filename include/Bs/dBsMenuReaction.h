@@ -34,7 +34,13 @@ public:
 
     BsMenuReaction(); // 0x0025F73C (name after the RTTI)
     // 0x0025F93C (deleting dtor)
-    virtual ~BsMenuReaction(); // 0x0025F94C slot 0x00
+    // 0x0025F93C (deleting dtor)
+    // 0x007773A4 (thunk)
+    // 0x00777390 (deleting thunk)
+    virtual ~BsMenuReaction() // 0x0025F94C slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     oml::framework::Result Initialize(); // 0x0025E6E0 slot 0x0C
     oml::framework::Result Finalize(); // 0x0025F59C slot 0x18
     oml::framework::Result Calc(); // 0x0025F1E8 slot 0x24

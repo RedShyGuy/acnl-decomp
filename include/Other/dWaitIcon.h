@@ -24,7 +24,8 @@ class WaitIcon : public ::state::Mode<WaitIcon>
 public:
     // (inline)
     WaitIcon() : m_IsActive(0), m_IsAttached(0), m_Sound(0), m_Frame(0.0f) {}
-    virtual ~WaitIcon(); // 0x006C9CA4 slot 0x00
+    virtual ~WaitIcon() {} // 0x006C9CA4 slot 0x00
+    // 0x006C9C64 slot 0x04 (deleting dtor)
     // 0x006C9C64 (deleting dtor)
     virtual const char* GetName(Func func) const; // 0x0082D470 slot 0x08
 

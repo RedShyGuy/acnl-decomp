@@ -133,9 +133,7 @@ void SvStorageDataUnk14CB4::ClearUnk208()
     unk_0x208.unk_0x0 = 0;
     unk_0x208.unk_0x8 = 0;
     unk_0x208.unk_0x9 = 0;
-    unk_0x208.isSet = 0;
-    unk_0x208.isUnk0Kept = 0;
-    unk_0x208.unk_0xA_2 = 0;
+    unk_0x208.byte0xA = 0;
     unk_0x208.unk_0xB = 0;
 }
 

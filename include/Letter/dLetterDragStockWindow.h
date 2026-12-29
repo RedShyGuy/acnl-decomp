@@ -24,7 +24,13 @@ public:
     void Update(); // 0x00328DE4 slot 0x08
     void Draw(); // 0x00328C5C slot 0x0C
     // 0x00328E80 (deleting dtor)
-    virtual ~LetterDragStockWindow(); // 0x00328E90 slot 0x14
+    // 0x00328E80 (deleting dtor)
+    // 0x00778CC0 (thunk)
+    // 0x00778CA8 (deleting thunk)
+    virtual ~LetterDragStockWindow() // 0x00328E90 slot 0x14
+    {
+        // (only the members are destroyed)
+    }
 
     // the window comes in / goes out (called by BsMenuLetterStock)
     void StartIn() { Change(&LetterDragStockWindow::State_In); }

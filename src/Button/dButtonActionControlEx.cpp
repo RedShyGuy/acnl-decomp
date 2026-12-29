@@ -51,10 +51,3 @@ ButtonActionControlEx::ButtonActionControlEx()
 {
     // (only the members are constructed)
 }
-
-// 0x003283AC slot 0x00 (name after libgarden)
-// 0x00328370 (deleting dtor)
-ButtonActionControlEx::~ButtonActionControlEx()
-{
-    // (only the members are destroyed)
-}

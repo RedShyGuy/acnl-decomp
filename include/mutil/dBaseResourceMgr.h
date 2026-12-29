@@ -26,6 +26,9 @@ public:
     ResourceKey(); // 0x005B2504
     // (the flag is not copied)
     ResourceKey(const ResourceKey& other); // 0x005B24F0
+    // empty and out of line: the destructors of the resource nodes call it, armlink replaced the calls by nop and
+    // removed its body (no address)
+    ~ResourceKey();
     // the key of a hash
     void Set(u32 hash); // 0x005B24D0
     void Clear(); // 0x005B24E0
@@ -173,13 +176,15 @@ public:
     // the resource of a key (NULL if no node has it)
     inline T* Get(ResourceKey key)
     {
+        T* resource = NULL;
         for (ResourceNode* node = static_cast<ResourceNode*>(m_UsedList.GetFirst()); node != NULL;
              node = static_cast<ResourceNode*>(node->GetNext())) {
             if (key == node->m_Key) {
-                return &node->m_Resource;
+                resource = &node->m_Resource;
+                break;
             }
         }
-        return NULL;
+        return resource;
     }
 
     ::ssys::ma::HeapAllocator m_Allocator; // 0x0

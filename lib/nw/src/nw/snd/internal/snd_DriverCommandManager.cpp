@@ -15,7 +15,7 @@ const s64 ALLOC_RETRY_SLEEP_NS = 1000000;
 // 0x001415C0 | nintendogs:callgraph [tier A]
 nw::snd::internal::DriverCommandManager& nw::snd::internal::DriverCommandManager::GetInstance()
 {
-    // 0x00AF0988
+    // 0x00AF0988 (guard 0x0097F66C)
     static DriverCommandManager s_DriverCommandManager;
     return s_DriverCommandManager;
 }
@@ -179,7 +179,7 @@ void nw::snd::internal::DriverCommandManager::RecvCommandReply()
 // 0x004C9288 | nintendogs:callgraph [tier A]
 nw::snd::internal::DriverCommandManager& nw::snd::internal::DriverCommandManager::GetInstanceForTaskThread()
 {
-    // 0x00AF0B18
+    // 0x00AF0B18 (guard 0x0097F670)
     static DriverCommandManager s_InstanceForTaskThread;
     return s_InstanceForTaskThread;
 }

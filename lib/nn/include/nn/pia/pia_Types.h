@@ -37,7 +37,7 @@ const u32 STATION_NUM_MAX = STATION_INDEX_MAX + 1;
 // The member names are ours.
 struct StationId
 {
-    StationId() : m_Low(0), m_High(0) {}
+    StationId() : m_Low(0), m_High(0) {} // 0x0044D31C
     StationId(u32 low, u32 high) : m_Low(low), m_High(high) {}
 
     bool operator==(const StationId& rhs) const { return m_Low == rhs.m_Low && m_High == rhs.m_High; }

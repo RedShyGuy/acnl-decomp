@@ -6074,9 +6074,7 @@ bool AcPlayer::ChaseRotationY(s16 target, f32 scale, s16 maxStep, s16 minStep)
         }
     }
     m_Rotation.y.value = rotation;
-    m_ActionFlags.Clear(ACTION_FLAG_TURNING);
-    m_TargetRotationY = rotation;
-    m_RotationYStep = 0;
+    ResetTurn();
     return static_cast<s16>(m_Rotation.y.value) == target;
 }
 
@@ -16980,9 +16978,7 @@ void AcPlayer::UpdateBoatSitDown()
         const nn::math::VEC3 dock = GetBoatDockPosition();
         if (WalkTo(&dock, &angle, WALK_KIND_DEFAULT, 0.0f, 0)) {
             StopMove();
-            m_ActionFlags.Clear(ACTION_FLAG_TURNING);
-            m_TargetRotationY = m_Rotation.y.value;
-            m_RotationYStep = 0;
+            ResetTurn();
             m_ActionStep = BOAT_SIT_STEP_TURN_TO_BOAT;
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_83);
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_88);
@@ -19371,9 +19367,7 @@ void AcPlayer::BeginFaintWake(const PlayerState*)
     m_Rotation.y = rotation;
     m_BackupRotation.y = rotation;
     StopMove();
-    m_ActionFlags.Clear(ACTION_FLAG_TURNING);
-    m_TargetRotationY = m_Rotation.y.value;
-    m_RotationYStep = 0;
+    ResetTurn();
 }
 
 // 0x006832EC

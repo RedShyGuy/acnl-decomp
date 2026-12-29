@@ -208,13 +208,13 @@ void SvFishingConvention::RemovePlace(u32 place)
 // 0x00300C98 (name is ours)
 SvNpcRef* SvFishingConvention::GetPlaceVillager(s32 place)
 {
-    return &placeVillagers[place < 3 ? place : 0];
+    return place < 3 ? &placeVillagers[place] : &placeVillagers[0];
 }
 
 // 0x00300E70 (name is ours)
 SvPersonalId* SvFishingConvention::GetPlacePlayer(s32 place)
 {
-    return &placePlayers[place < 3 ? place : 0];
+    return place < 3 ? &placePlayers[place] : &placePlayers[0];
 }
 
 // 0x0030096C (name is ours)

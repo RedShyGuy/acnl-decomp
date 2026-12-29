@@ -66,6 +66,9 @@ ASSERT_SIZE(SvMailPerson, 0x31);
 // the 8 bytes at the end of a letter (type and name ours): an empty constructor, copied with its own assignment
 struct SvMailMelody {
     SvMailMelody() {}
+    // (empty, in a file of its own: the original calls it from ~SvMail and armlink put a nop in the place of the
+    // call)
+    ~SvMailMelody();
     SvMailMelody& operator=(const SvMailMelody& other); // 0x00311C60
 
     /* 0x0000 */ u32 data[2];

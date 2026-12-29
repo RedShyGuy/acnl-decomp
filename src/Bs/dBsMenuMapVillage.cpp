@@ -711,12 +711,3 @@ void BsMenuMapVillage::ClearSelection()
     }
     m_SelectedHouse = -1;
 }
-
-// 0x002B401C (name after the RTTI)
-// 0x002B400C (deleting dtor)
-// 0x007757E8 (thunk)
-// 0x007757D4 (deleting thunk)
-BsMenuMapVillage::~BsMenuMapVillage()
-{
-    // (only the members are destroyed)
-}

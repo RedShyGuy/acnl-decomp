@@ -184,7 +184,11 @@ public:
     lyt::Object* m_pArrow;                              // 0x594 Key_arrow (board and letter: the scroll arrows)
     gui::TextAreaEx* m_pPageWidget;                     // 0x598 the widget of the board or the letter
     ssys::ma::lyt::ArcResAccReader m_KeyReader;         // 0x59C the archive of the current key set
-    ssys::ma::lyt::ArcResAccReader m_Readers[4];        // 0x7E4 (only made and destroyed)
+    // (only made and destroyed; four members, not an array: the original makes and destroys them one by one)
+    ssys::ma::lyt::ArcResAccReader m_UnusedReader0;     // 0x7E4
+    ssys::ma::lyt::ArcResAccReader m_UnusedReader1;     // 0xA2C
+    ssys::ma::lyt::ArcResAccReader m_UnusedReader2;     // 0xC74
+    ssys::ma::lyt::ArcResAccReader m_UnusedReader3;     // 0xEBC
     s32 m_KeySetKind;                                   // 0x1104 KeySetKind
     s32 m_RequestedKeySet;                              // 0x1108 the key set to load (KEY_SET_NONE: none)
     lyt::Object* m_pKeySetSelect;                       // 0x110C KeytopModeSelect.bclyt

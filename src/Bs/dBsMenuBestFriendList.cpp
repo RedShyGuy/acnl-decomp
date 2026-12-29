@@ -107,7 +107,7 @@ inline void ReadUiWord(script::WordFix<N>* word, s32 label)
 {
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(word, "SYS_2D_UI", label, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
 }
 
 // (inline) the font of the text box is narrowed until the word fits
@@ -1217,7 +1217,7 @@ void BsMenuBestFriendList::UpdateRows()
             script::UiMgr::s_pInstance->Begin(NULL);
             script::UiMgr::s_pInstance->GetPhrase()->SetWord2B4(name, 0);
             script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_VISITED_PLAYER_NAME, 0);
-            script::UiMgr::s_pInstance->End();
+            script::UiMgr::s_pInstance->End(NULL);
             FitText(&m_Rows[row].m_Name, &word);
         }
         {
@@ -1227,7 +1227,7 @@ void BsMenuBestFriendList::UpdateRows()
             script::UiMgr::s_pInstance->Begin(NULL);
             script::UiMgr::s_pInstance->GetPhrase()->SetWord2BC(town, 0);
             script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_VISITED_PLAYER_TOWN, 0);
-            script::UiMgr::s_pInstance->End();
+            script::UiMgr::s_pInstance->End(NULL);
             FitText(&m_Rows[row].m_Town, &word);
         }
         // the passport of a boy
@@ -1724,15 +1724,6 @@ BsMenuBestFriendList::BsMenuBestFriendList()
       m_pNoAction(NULL), m_pYesState(NULL), m_pNoState(NULL), m_pNextAction(NULL), m_OnText(15), m_OffText(15),
       m_SendToAllText(30), m_Message(60), m_IsSwitching(0), m_IsIntroDone(0)
 {
-}
-
-// 0x00313898 slot 0x00
-// 0x00313888 (deleting dtor)
-// 0x00777A2C (thunk)
-// 0x00777A18 (deleting thunk)
-BsMenuBestFriendList::~BsMenuBestFriendList()
-{
-    // (only the members are destroyed)
 }
 
 // 0x00627404 (folded) LogoffWait

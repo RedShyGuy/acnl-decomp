@@ -248,7 +248,7 @@ void BsMenuFriendChatLog::UpdateRows()
                 script::UiMgr::s_pInstance->GetPhrase()->SetWord2BC(townName, 0);
             }
             script::UiMgr::s_pInstance->ReadWord(&town, "SYS_2D_UI", SYS_2D_UI_FRIEND_LOG_TOWN, 0);
-            script::UiMgr::s_pInstance->End();
+            script::UiMgr::s_pInstance->End(NULL);
             m_Rows[i].m_Town.SetText(&town);
             m_Rows[i].m_Town.CommitText();
         }
@@ -281,7 +281,7 @@ void BsMenuFriendChatLog::SetTimeText(const Message* message, s32 row)
     if (seconds >= SECONDS_PER_DAY) {
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_FRIEND_LOG_A_WHILE_AGO, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
     } else if (seconds >= SECONDS_PER_HOUR) {
         const s32 hours = static_cast<s32>(seconds) / static_cast<s32>(SECONDS_PER_HOUR);
         script::WordNumDigit number;
@@ -289,7 +289,7 @@ void BsMenuFriendChatLog::SetTimeText(const Message* message, s32 row)
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->GetPhrase()->SetTag4_6(number, 0);
         script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_FRIEND_LOG_HOURS_AGO, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
     } else {
         const s32 minutes = static_cast<s32>(seconds) / SECONDS_PER_MINUTE;
         script::WordNumDigit number;
@@ -297,7 +297,7 @@ void BsMenuFriendChatLog::SetTimeText(const Message* message, s32 row)
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->GetPhrase()->SetTag4_6(number, 0);
         script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_FRIEND_LOG_MINUTES_AGO, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
     }
     g_FormatBuffer.format("%s_%02d", "T_stamp", row);
     nw::lyt::TextBox* textBox = m_ListLayout.FindTextBox(g_FormatBuffer.getCString());
@@ -405,13 +405,4 @@ oml::framework::Result BsMenuFriendChatLog::Finalize()
 // 0x002F2E1C
 BsMenuFriendChatLog::BsMenuFriendChatLog() : m_ScrollBar(this), m_HistoryNum(0), m_PrevHistoryNum(0)
 {
-}
-
-// 0x002F2F78 slot 0x00
-// 0x002F2F68 (deleting dtor)
-// 0x00777A08 (thunk)
-// 0x007779F4 (deleting thunk)
-BsMenuFriendChatLog::~BsMenuFriendChatLog()
-{
-    // (only the members are destroyed)
 }

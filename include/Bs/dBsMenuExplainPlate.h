@@ -38,7 +38,15 @@ public:
 
     BsMenuExplainPlate(); // 0x002D9E98 (name after the RTTI)
     // 0x002DA05C (deleting dtor)
-    virtual ~BsMenuExplainPlate(); // 0x002DA06C slot 0x00
+    // 0x002DA05C (deleting dtor)
+    // 0x00777878 (thunk 40)
+    // 0x00777864 (deleting thunk 40)
+    // 0x00774CAC (thunk 164)
+    // 0x00774C98 (deleting thunk 164)
+    virtual ~BsMenuExplainPlate() // 0x002DA06C slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     oml::framework::Result Initialize(); // 0x002D96C8 slot 0x0C
     oml::framework::Result Finalize(); // 0x002D9E30 slot 0x18
     oml::framework::Result Calc(); // 0x002D9D84 slot 0x24

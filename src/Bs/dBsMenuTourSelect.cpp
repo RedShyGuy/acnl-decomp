@@ -82,11 +82,11 @@ void BsMenuTourSelect::SetupDescription(bool isWindowIn)
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->GetPhrase()->SetTag4_6(number, 0);
         script::UiMgr::s_pInstance->ReadWord(&m_TimeWord, "SYS_2D_UI", SYS_2D_UI_TOUR_MINUTES, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
     } else {
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->ReadWord(&m_TimeWord, "SYS_2D_UI", SYS_2D_UI_TOUR_DEFAULT_TIME, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
     }
     m_Time.SetText(&m_TimeWord);
     m_Time.CommitText();
@@ -346,7 +346,7 @@ oml::framework::Result BsMenuTourSelect::Initialize()
         m_Time.SetTextBoxes(m_TopLayout.FindTextBox("T_time_00"), NULL);
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->ReadWord(&m_LevelWord, "SYS_2D_UI", SYS_2D_UI_TOUR_DIFFICULTY, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         m_Level.SetText(&m_LevelWord);
         m_Level.CommitText();
         for (u32 i = 0; i < STAR_NUM; i++) {
@@ -418,13 +418,4 @@ BsMenuTourSelect::BsMenuTourSelect()
     : m_Unknown0x624(0), m_Unknown0x628(0), m_Title(80, 5), m_Message(350, 10), m_Level(16), m_Time(11),
       m_SelectedTour(-1), m_InitStep(0), m_IsDecided(true)
 {
-}
-
-// 0x002B6430 (name after the RTTI)
-// 0x002B6420 (deleting dtor)
-// 0x00777750 (thunk)
-// 0x0077773C (deleting thunk)
-BsMenuTourSelect::~BsMenuTourSelect()
-{
-    // (only the members are destroyed)
 }

@@ -172,12 +172,3 @@ oml::framework::Result BsMenuSantaBagSelect::Finalize()
     m_Buttons.Finalize();
     return oml::framework::RESULT_SUCCESS;
 }
-
-// 0x0031C7E0 (deleting dtor)
-// 0x0031C7F0 slot 0x00
-// 0x00777A84 (deleting thunk)
-// 0x00777A98 (thunk)
-BsMenuSantaBagSelect::~BsMenuSantaBagSelect()
-{
-    // (only the members are destroyed)
-}

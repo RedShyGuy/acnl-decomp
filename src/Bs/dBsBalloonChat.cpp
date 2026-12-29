@@ -759,7 +759,7 @@ bool BsBalloonChat::ShowFriendRegist(s32 other)
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2B4(name, 0);
     }
     script::UiMgr::s_pInstance->ReadWord(&balloon->m_Message, "SYS_2D_UI", SYS_2D_UI_BALLOON_FRIEND_REGIST, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     SetPlayerName(&balloon->m_Name, player);
     balloon->Request(KIND_FRIEND_REGIST, player, &m_FriendRegistAnim, FRAMES_CHAT);
     SendState(player, NULL, KIND_FRIEND_REGIST, other);
@@ -801,7 +801,7 @@ bool BsBalloonChat::ShowItemReport(const SvFgName* item)
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->GetPhrase()->SetWord2C0(item->GetName(NULL), 0);
     script::UiMgr::s_pInstance->ReadWord(&balloon->m_Message, "STR_Tour_GetReport", REPORT_ITEM, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     SetPlayerName(&balloon->m_Name, player);
     balloon->Request(KIND_ITEM, player, &m_PlayerAnims[player], FRAMES_ITEM);
     SendState(player, NULL, KIND_ITEM, *reinterpret_cast<const u32*>(item));
@@ -826,7 +826,7 @@ bool BsBalloonChat::Receive(const char16* text, u8 player, u8 kind, u32 value)
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2C0(item.GetName(NULL), 0);
         script::UiMgr::s_pInstance->ReadWord(&balloon->m_Message, "STR_Tour_GetReport", REPORT_ITEM, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         break;
     }
     case KIND_NPC_REPORT: {
@@ -838,7 +838,7 @@ bool BsBalloonChat::Receive(const char16* text, u8 player, u8 kind, u32 value)
             script::UiMgr::s_pInstance->GetPhrase()->SetWord2B8(name, 0);
         }
         script::UiMgr::s_pInstance->ReadWord(&balloon->m_Message, "STR_Tour_GetReport", REPORT_NPC, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         break;
     }
     case KIND_FRIEND_REGIST: {
@@ -859,7 +859,7 @@ bool BsBalloonChat::Receive(const char16* text, u8 player, u8 kind, u32 value)
             script::UiMgr::s_pInstance->GetPhrase()->SetWord2B4(name, 0);
         }
         script::UiMgr::s_pInstance->ReadWord(&balloon->m_Message, "SYS_2D_UI", SYS_2D_UI_BALLOON_FRIEND_REGIST, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         break;
     }
     case KIND_REPORT:
@@ -903,7 +903,7 @@ void BsBalloonChat::ShowVillager(s32 villager, s32 reply)
     const s32 personality = Func2FE510(npc);
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&balloon->m_Message, g_ReplyFiles[personality], reply, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     {
         script::WordFix<9> name;
         Func56E310(&name, npc);
@@ -1039,7 +1039,7 @@ bool BsBalloonChat::ShowSpecialNpc(const char* model)
     const u8 number = entry->replyNumber;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWordNumbered(&balloon->m_Message, "STR_Reply_SPnpc", number, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     {
         script::WordFix<9> name;
         Func56E5BC(&name, model);
@@ -1548,7 +1548,7 @@ bool BsBalloonChat::ShowNpcReport(u16 npcId)
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2B8(name, 0);
     }
     script::UiMgr::s_pInstance->ReadWord(&balloon->m_Message, "STR_Tour_GetReport", REPORT_NPC, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     SetPlayerName(&balloon->m_Name, player);
     balloon->Request(KIND_NPC_REPORT, player, &m_PlayerAnims[player], FRAMES_ITEM);
     SendState(player, NULL, KIND_NPC_REPORT, npcId);

@@ -445,4 +445,22 @@ const nn::pia::StationId& net::Net::GetHostStationId() const
     }
     return m_pFramework->GetHostStationId();
 }
+
+// 0x00747B88
+u32 net::Net::GetErrorCode() const
+{
+    if (m_pFramework == NULL) {
+        return 0;
+    }
+    return m_pFramework->GetErrorCode();
+}
+
+// 0x00747C80
+bool net::Net::IsInternet(bool ignoresBlock) const
+{
+    if (m_pFramework == NULL) {
+        return false;
+    }
+    return m_pFramework->IsInternet(ignoresBlock);
+}
 } // namespace net

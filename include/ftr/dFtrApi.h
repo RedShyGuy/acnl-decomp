@@ -78,6 +78,13 @@ struct FtrActors
     bool Remove(AcFtr* ftr); // 0x004E9BA4
     // the actor at index (NULL: none)
     AcFtr* Get(s32 index); // 0x004E9C14
+    // (inline) no actor
+    void Clear()
+    {
+        for (u32 i = 0; i < NUM; i++) {
+            actors[i] = NULL;
+        }
+    }
     inline AcFtr* At(s32 index)
     {
         u32 num = stage::GetMaxFurniture(stage::GetCurrent());
@@ -136,6 +143,18 @@ struct UnitMap
     bool Leave(AcFtr* ftr, s32 x, s32 z, u8 layer); // 0x004E9F1C
     // (inline) GetActor (RemoveDesignObjectsOf has it inlined)
     inline AcFtr* FindActor(s32 x, s32 z, u8 layer);
+    // (inline) no actor on any unit
+    void Clear()
+    {
+        for (u32 z = 0; z < FLOOR_SIZE_Z; z++) {
+            for (u32 x = 0; x < FLOOR_SIZE_X; x++) {
+                floor[z][x] = -1;
+                if (x < TOP_SIZE && z < TOP_SIZE) {
+                    top[z][x] = -1;
+                }
+            }
+        }
+    }
 
     s8 floor[FLOOR_SIZE_Z][FLOOR_SIZE_X]; // 0x0000
     s8 top[TOP_SIZE][TOP_SIZE];           // 0x1400

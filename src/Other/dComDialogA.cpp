@@ -529,7 +529,7 @@ void ComDialogA::SetupText()
         g_CommonDialogArg.callback = NULL;
     }
     script::UiMgr::s_pInstance->ReadWord(&text, g_CommonDialogArg.pFile, g_CommonDialogArg.labels[0], 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_pRender->SetText(&text);
     m_pRender->CommitText();
     nw::lyt::TextBox* textBox = m_DialogLayout.FindTextBox("T_msg_00");

@@ -39,11 +39,43 @@ void BsMenuSendMailMe::Trans_Out()
     m_LetterWindow.RequestOut();
 }
 
+// 0x002B48F4 (name after the RTTI)
+oml::framework::Result BsMenuSendMailMe::Calc()
+{
+    // the menu tab closes the menu
+    if ((BsMenuTab::s_Flags & BsMenuTab::MENU_OUT) && !FUN_006ab450()) {
+        Change(&BsMenuSendMailMe::State_ButtonOut);
+        m_IsDecided = true;
+        FUN_006ab3f4(true);
+    }
+    ButtonActionControl* button = &m_Button.m_Control;
+    const bool isBusy = m_IsDecided || button->IsSelectOkDone() || button->IsSelectOkOngoing();
+    DragIconControl* control = &m_Control;
+    if (isBusy) {
+        control->m_Flags |= ButtonActionControl::DISABLED;
+    } else {
+        control->m_Flags &= ~ButtonActionControl::DISABLED;
+    }
+    control->DragIconControl::Update();
+    const bool isDisabled =
+        m_IsDecided || control->IsSelectOkDone() || control->IsSelectOkOngoing() || control->m_IsDragging;
+    if (isDisabled) {
+        button->m_Flags |= ButtonActionControl::DISABLED;
+    } else {
+        button->m_Flags &= ~ButtonActionControl::DISABLED;
+    }
+    m_Button.Update();
+    m_Title.Update();
+    m_LetterWindow.LetterDragPostWindow::Update();
+    Call();
+    m_NameWindow.Update();
+    return oml::framework::RESULT_SUCCESS;
+}
+
 // 0x002B4170 入場
 void BsMenuSendMailMe::State_In()
 {
-    if (!m_Title.IsBusy() &&
-        m_LetterWindow.::state::Mode<LetterDragPostWindow>::IsState(&LetterDragPostWindow::State_Wait)) {
+    if (IsIdle()) {
         Change(&BsMenuSendMailMe::State_ButtonIn);
     }
 }
@@ -51,8 +83,7 @@ void BsMenuSendMailMe::State_In()
 // 0x002B4208 退場
 void BsMenuSendMailMe::State_Out()
 {
-    if (!m_Title.IsBusy() &&
-        m_LetterWindow.::state::Mode<LetterDragPostWindow>::IsState(&LetterDragPostWindow::State_Wait)) {
+    if (IsIdle()) {
         Stop();
         BsMenuTab::s_Flags &= ~BsMenuTab::MENU_IN_DONE;
         Change(&BsMenuSendMailMe::State_None);
@@ -63,6 +94,22 @@ void BsMenuSendMailMe::State_Out()
 void BsMenuSendMailMe::State_None()
 {
     // empty (in the original too)
+}
+
+// 0x002B44EC ボタン入場
+void BsMenuSendMailMe::State_ButtonIn()
+{
+    if (!m_Button.m_Control.IsBusy()) {
+        Change(&BsMenuSendMailMe::State_Main);
+    }
+}
+
+// 0x002B4548 ボタン退場
+void BsMenuSendMailMe::State_ButtonOut()
+{
+    if (!m_Button.m_Control.IsBusy()) {
+        Change(&BsMenuSendMailMe::State_Out);
+    }
 }
 
 // 0x002B42C0 監視処理
@@ -116,28 +163,12 @@ void BsMenuSendMailMe::Trans_Main()
     m_NameIndex = -1;
 }
 
-// 0x002B44EC ボタン入場
-void BsMenuSendMailMe::State_ButtonIn()
-{
-    if (!m_Button.m_Control.IsBusy()) {
-        Change(&BsMenuSendMailMe::State_Main);
-    }
-}
-
 // 0x002B4520 ボタン入場
 void BsMenuSendMailMe::Trans_ButtonIn()
 {
     ControlButtonBase& buttons = m_Button.m_Control;
     buttons.StartIn();
     buttons.SetButtonDisabled(Control2Button::BUTTON_RIGHT, true);
-}
-
-// 0x002B4548 ボタン退場
-void BsMenuSendMailMe::State_ButtonOut()
-{
-    if (!m_Button.m_Control.IsBusy()) {
-        Change(&BsMenuSendMailMe::State_Out);
-    }
 }
 
 // 0x002B457C ボタン退場
@@ -211,39 +242,6 @@ oml::framework::Result BsMenuSendMailMe::Initialize()
     return oml::framework::RESULT_RETRY;
 }
 
-// 0x002B48F4 (name after the RTTI)
-oml::framework::Result BsMenuSendMailMe::Calc()
-{
-    // the menu tab closes the menu
-    if ((BsMenuTab::s_Flags & BsMenuTab::MENU_OUT) && !FUN_006ab450()) {
-        Change(&BsMenuSendMailMe::State_ButtonOut);
-        m_IsDecided = true;
-        FUN_006ab3f4(true);
-    }
-    ButtonActionControl* button = &m_Button.m_Control;
-    const bool isBusy = m_IsDecided || button->IsSelectOkDone() || button->IsSelectOkOngoing();
-    DragIconControl* control = &m_Control;
-    if (isBusy) {
-        control->m_Flags |= ButtonActionControl::DISABLED;
-    } else {
-        control->m_Flags &= ~ButtonActionControl::DISABLED;
-    }
-    control->DragIconControl::Update();
-    const bool isDisabled =
-        m_IsDecided || control->IsSelectOkDone() || control->IsSelectOkOngoing() || control->m_IsDragging;
-    if (isDisabled) {
-        button->m_Flags |= ButtonActionControl::DISABLED;
-    } else {
-        button->m_Flags &= ~ButtonActionControl::DISABLED;
-    }
-    m_Button.Update();
-    m_Title.Update();
-    m_LetterWindow.LetterDragPostWindow::Update();
-    Call();
-    m_NameWindow.Update();
-    return oml::framework::RESULT_SUCCESS;
-}
-
 // 0x002B4AF4 (name after the RTTI)
 oml::framework::Result BsMenuSendMailMe::Finalize()
 {
@@ -267,13 +265,4 @@ oml::framework::Result BsMenuSendMailMe::Finalize()
 BsMenuSendMailMe::BsMenuSendMailMe()
     : m_NameIndex(-1), m_PendingNameIndex(-1), m_SelectedIndex(-1), m_InitStep(0), m_IsDecided(true)
 {
-}
-
-// 0x002B4D74 (name after the RTTI)
-// 0x002B4D64 (deleting dtor)
-// 0x0077772C (thunk)
-// 0x00777718 (deleting thunk)
-BsMenuSendMailMe::~BsMenuSendMailMe()
-{
-    // (only the members are destroyed)
 }

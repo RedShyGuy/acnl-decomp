@@ -5,8 +5,7 @@ namespace imgdb {
 // 0x005B10E8 (name is ours)
 void imgdb::IndexInfo::Initialize()
 {
-    m_DirectoryIndex = 0;
-    m_FileIndex = 0;
+    *this = IndexInfo();
 }
 
 // 0x005B10F4 | nintendogs:bytes [tier B]

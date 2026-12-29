@@ -7,7 +7,7 @@ namespace driver {
 // 0x004D3A60 | fefates:bytes [tier B]
 nw::snd::internal::driver::DisposeCallbackManager& nw::snd::internal::driver::DisposeCallbackManager::GetInstance()
 {
-    // 0x00AF637C
+    // 0x00AF637C (guard 0x0098289C)
     static DisposeCallbackManager s_DisposeCallbackManager;
     return s_DisposeCallbackManager;
 }

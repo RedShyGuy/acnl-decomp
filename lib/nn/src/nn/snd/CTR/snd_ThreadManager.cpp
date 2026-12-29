@@ -32,7 +32,7 @@ nn::snd::CTR::ThreadManager::ThreadManager() : m_Tick(0)
 // 0x00461F60 | nintendogs:callgraph [confirmed by fefates] [tier A]
 ThreadManager* nn::snd::CTR::ThreadManager::GetInstance()
 {
-    // 0x00AECE38 (name is ours)
+    // 0x00AECE38 (guard 0x0097F06C) (name is ours)
     static ThreadManager s_Instance;
     return &s_Instance;
 }

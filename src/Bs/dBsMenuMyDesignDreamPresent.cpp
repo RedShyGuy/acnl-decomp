@@ -838,12 +838,3 @@ BsMenuMyDesignDreamPresent::BsMenuMyDesignDreamPresent()
       m_IsSlotScreen(true), m_IsBusy(true)
 {
 }
-
-// 0x00342794 slot 0x00
-// 0x00342784 (deleting dtor)
-// 0x00778008 (thunk)
-// 0x00777FF4 (deleting thunk)
-BsMenuMyDesignDreamPresent::~BsMenuMyDesignDreamPresent()
-{
-    // (only the members are destroyed)
-}

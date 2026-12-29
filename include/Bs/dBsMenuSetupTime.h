@@ -50,7 +50,13 @@ public:
     static const s32 YEAR_MAX = 2050;
 
     BsMenuSetupTime(); // 0x0028D358 (name after the RTTI)
-    ~BsMenuSetupTime(); // 0x0028D6E8
+    // 0x0028D6D8 (deleting dtor)
+    // 0x0077769C (thunk)
+    // 0x00777688 (deleting thunk)
+    ~BsMenuSetupTime() // 0x0028D6E8
+    {
+        // (only the members are destroyed)
+    }
     oml::framework::Result Initialize(); // 0x0028CD94 slot 0x0C
     oml::framework::Result Finalize(); // 0x0028D30C slot 0x18
     oml::framework::Result Calc(); // 0x0028D1D4 slot 0x24

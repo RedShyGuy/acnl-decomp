@@ -142,10 +142,17 @@ public:
 
         OwnershipPacket();
 
-        u8 index;      // 0x0 of the fish
-        u8 type : 4;   // 0x1 Type
-        u8 player : 2; // netgame::PlayerNo
-        u8 _unk1_6 : 2;
+        u8 index; // 0x0 of the fish
+        union
+        {
+            struct
+            {
+                u8 type : 4;   // 0x1 Type
+                u8 player : 2; // netgame::PlayerNo
+                u8 _unk1_6 : 2;
+            };
+            u8 byte0x1; // (the constructor clears the byte as a whole)
+        };
     };
 
     enum JellyfishState

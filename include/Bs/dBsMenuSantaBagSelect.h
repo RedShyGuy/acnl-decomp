@@ -19,7 +19,13 @@ public:
     // (inline in the factory 0x007F1EAC)
     BsMenuSantaBagSelect() : m_IsConfirmDisabled(false) {}
     // 0x0031C7E0 (deleting dtor)
-    virtual ~BsMenuSantaBagSelect(); // 0x0031C7F0 slot 0x00
+    // 0x0031C7E0 (deleting dtor)
+    // 0x00777A84 (deleting thunk)
+    // 0x00777A98 (thunk)
+    virtual ~BsMenuSantaBagSelect() // 0x0031C7F0 slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     oml::framework::Result Initialize(); // 0x0031C56C slot 0x0C
     oml::framework::Result Finalize(); // 0x0031C7B4 slot 0x18
     oml::framework::Result Calc(); // 0x0031C714 slot 0x24

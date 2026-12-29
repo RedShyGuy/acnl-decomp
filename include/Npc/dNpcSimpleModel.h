@@ -10,6 +10,6 @@ class NpcSimpleModel : public ::NpcModel
 public:
     // (inline)
     NpcSimpleModel() : NpcModel(false, false, false) {}
-    // 0x00270AFC slot 0x20 | slot vf_0x20 of HumanModel (deleting dtor)
-    virtual ~NpcSimpleModel() {} // 0x00270B0C slot 0x1C | slot vf_0x1C of HumanModel
+    // (in dNpcSimpleModel.cpp: the special NPCs call it)
+    virtual ~NpcSimpleModel(); // 0x00270B0C slot 0x1C | slot vf_0x1C of HumanModel
 };

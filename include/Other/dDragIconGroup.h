@@ -49,6 +49,8 @@ public:
 
     DragIconGroup(); // 0x0022CAF8
     // 0x0022CB84 (deleting dtor)
+    // 0x007741A8 (thunk 12)
+    // 0x00774194 (deleting thunk 12)
     ~DragIconGroup() {} // 0x0022CB94 slot 0x00
 
     void Setup(const SetupArg& arg); // 0x0022C94C

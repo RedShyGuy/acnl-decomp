@@ -72,7 +72,7 @@ void LifeSupportExplainWindow::SetTitle(u32 id)
     script::WordFix<94> title;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&title, "STR_LifeSupport_Title", static_cast<u8>(id - 1), 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_Title.SetText(&title);
     m_Title.CommitText();
 }
@@ -121,7 +121,7 @@ void LifeSupportExplainWindow::SetText(u32 id)
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2C0(name, 0);
     }
     script::UiMgr::s_pInstance->ReadWord(&text, "STR_LifeSupport_Explain", static_cast<u8>(id - 1), 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_Text.SetText(&text);
     m_Text.CommitText();
 }
@@ -134,7 +134,7 @@ void LifeSupportExplainWindow::SetCoupons(u32 coupons)
     number.Func312CD4(coupons, NUMBER_BASE, NUMBER_DIGITS, NUMBER_KIND);
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", SYS_2D_UI_COUPON_TIMES, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     static_cast<script::IWord&>(text).Append(number);
     m_Coupons.SetText(&text);
     m_Coupons.CommitText();

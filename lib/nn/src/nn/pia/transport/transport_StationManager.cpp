@@ -222,6 +222,6 @@ u32 nn::pia::transport::StationManager::GetParticipatingStationBitmap(bool inclu
 
 // 0x007E5074
 // 0x007E5070 (deleting dtor)
-template nn::pia::common::SimpleContainer<nn::pia::transport::Station*, 12u>::~SimpleContainer();
+template nn::pia::common::SimpleContainer<nn::pia::transport::Station*, 12>::~SimpleContainer();
 // 0x00827FE4
-template void nn::pia::common::SimpleContainer<nn::pia::transport::Station*, 12u>::Trace(u64) const;
+template void nn::pia::common::SimpleContainer<nn::pia::transport::Station*, 12>::Trace(u64) const;

@@ -29,7 +29,14 @@ class SdArchiveMounter : public Singleton<SdArchiveMounter>,
 {
 public:
     SdArchiveMounter();
-    virtual ~SdArchiveMounter();
+    // 0x005AAF28
+    // 0x005AAF18 (deleting dtor)
+    // 0x007783F4 (thunk)
+    // 0x007783E4 (deleting thunk)
+    virtual ~SdArchiveMounter()
+    {
+        // (only the bases are destroyed)
+    }
 
     virtual bool Mount();
     virtual void Unmount();
@@ -56,7 +63,14 @@ public:
     static const u32 SHARED_EXT_SAVE_DATA_ID = 0xF0000001;
 
     CtrNandArchiveMounter();
-    virtual ~CtrNandArchiveMounter();
+    // 0x005AB618
+    // 0x005AB608 (deleting dtor)
+    // 0x007784A8 (thunk)
+    // 0x00778498 (deleting thunk)
+    virtual ~CtrNandArchiveMounter()
+    {
+        // (only the bases are destroyed)
+    }
 
     virtual bool Mount();
     virtual void Unmount();
@@ -81,7 +95,14 @@ public:
     static const u32 TWL_PHOTO_ARCHIVE_ID = 0x567890AC;
 
     TwlNandArchiveMounter();
-    virtual ~TwlNandArchiveMounter();
+    // 0x005AB848
+    // 0x005AB838 (deleting dtor)
+    // 0x0077854C (thunk)
+    // 0x0077853C (deleting thunk)
+    virtual ~TwlNandArchiveMounter()
+    {
+        // (only the bases are destroyed)
+    }
 
     virtual bool Mount();
     virtual void Unmount();

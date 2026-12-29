@@ -31,7 +31,13 @@ public:
 
     BsMenuFriendChatLog(); // 0x002F2E1C (name after the RTTI)
     // 0x002F2F68 (deleting dtor)
-    virtual ~BsMenuFriendChatLog(); // 0x002F2F78 slot 0x00
+    // 0x002F2F68 (deleting dtor)
+    // 0x00777A08 (thunk)
+    // 0x007779F4 (deleting thunk)
+    virtual ~BsMenuFriendChatLog() // 0x002F2F78 slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     oml::framework::Result Initialize(); // 0x002F2990 slot 0x0C
     oml::framework::Result Finalize(); // 0x002F2DC8 slot 0x18
     oml::framework::Result Calc(); // 0x002F2D24 slot 0x24

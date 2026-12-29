@@ -83,10 +83,16 @@ public:
 
     void StartIn(); // 0x006B068C slot 0x0C
     // 0x00776CA0 (thunk)
-    bool IsInDone() const; // 0x00767CB0 slot 0x10
+    bool IsInDone() const // 0x00767CB0 slot 0x10
+    {
+        return !IsState(&Passport::State_In) && !IsState(&Passport::State_CommentFadeIn);
+    }
     void StartOut(); // 0x006B06C4 slot 0x14
     // 0x00776D28 (thunk)
-    bool IsOutDone() const; // 0x00767D34 slot 0x18
+    bool IsOutDone() const // 0x00767D34 slot 0x18
+    {
+        return !IsState(&Passport::State_Out) && !IsState(&Passport::State_CommentFadeOut);
+    }
     // 0x006B06DC (thunk)
     bool Setup(); // 0x006B06E4 slot 0x1C
     // 0x00776A0C (thunk)

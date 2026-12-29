@@ -266,12 +266,3 @@ void BsMenuNumberInput::SetupKind()
     }
     m_Tenkey.m_Max = max;
 }
-
-// 0x002C953C slot 0x00
-// 0x002C952C (deleting dtor)
-// 0x00777798 (thunk)
-// 0x00777784 (deleting thunk)
-BsMenuNumberInput::~BsMenuNumberInput()
-{
-    // (only the members are destroyed)
-}

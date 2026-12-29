@@ -100,7 +100,13 @@ public:
     // 0x00776E48 (thunk)
     // 0x00776E34 (deleting thunk)
     // 0x0019930C (deleting dtor)
-    ~BsMenuEdit(); // 0x0019931C slot 0x00
+    // 0x00776E48 (thunk)
+    // 0x00776E34 (deleting thunk)
+    // 0x0019930C (deleting dtor)
+    ~BsMenuEdit() // 0x0019931C slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     oml::framework::Result Initialize(); // 0x00196E98 slot 0x0C
     oml::framework::Result Finalize(); // 0x00197A40 slot 0x18
     oml::framework::Result Calc(); // 0x00197654 slot 0x24

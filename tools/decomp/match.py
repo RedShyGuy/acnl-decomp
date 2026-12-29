@@ -54,6 +54,7 @@ RUNTIME_ALIASES = {
     '__2sprintf': 'sprintf',
     '__2snprintf': 'snprintf',
     '__2printf': 'printf',
+    '__2swprintf': 'swprintf',
 }
 
 
@@ -537,6 +538,11 @@ class Matcher:
                 # armlink puts the only instruction of a tiny function in the place of the call, a nop for an empty
                 # one and for a branch to the function right behind it
                 if word in NOPS and target == place + 4:
+                    return True, name
+                # (also when an ARM to Thumb veneer of the target follows: armlink put the tail-calling section in
+                # front of it)
+                if (word in NOPS and target is not None and self.mem.in_text(place + 4)
+                        and addresses.veneer_target(self.mem, place + 4) == target & ~1 != place + 4):
                     return True, name
                 callee = self.bodies.get(symbol.name)
                 if callee is not None and callee.thumb and callee.data[:2] == b'\x70\x47':

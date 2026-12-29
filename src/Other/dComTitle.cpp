@@ -36,7 +36,7 @@ void ComTitle::SetText(s32 label)
     script::UiMgr* ui = script::UiMgr::s_pInstance;
     ui->Begin(NULL);
     ui->ReadWord(&word, "SYS_2D_UI", label, 0);
-    ui->End();
+    ui->End(NULL);
     m_Title.SetText(&word);
     m_Title.CommitText();
 }
@@ -182,7 +182,7 @@ void ComTitle::Set(s32 kind, s32 iconFrame, s32 label)
         m_Unit.SetTextBoxes(layout->FindTextBox("T_kabu"), layout->FindTextBox("S_kabu"));
         ui->Begin(NULL);
         ui->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_UNIT_TURNIPS, 0);
-        ui->End();
+        ui->End(NULL);
         m_Unit.SetText(&word);
         m_Unit.CommitText();
         break;
@@ -199,7 +199,7 @@ void ComTitle::Set(s32 kind, s32 iconFrame, s32 label)
         m_Unit.SetTextBoxes(layout->FindTextBox("T_bel"), layout->FindTextBox("S_bel"));
         ui->Begin(NULL);
         ui->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_UNIT_BELLS, 0);
-        ui->End();
+        ui->End(NULL);
         m_Unit.SetText(&word);
         m_Unit.CommitText();
         break;
@@ -381,13 +381,6 @@ void ComTitle::StartOut()
     if (IsState(&ComTitle::State_Wait)) {
         Change(&ComTitle::State_Out);
     }
-}
-
-// 0x006A4C6C slot 0x00
-// 0x006A4BF4 (deleting dtor)
-ComTitle::~ComTitle()
-{
-    // (only the members are destroyed)
 }
 
 // 0x0076718C (name is ours)

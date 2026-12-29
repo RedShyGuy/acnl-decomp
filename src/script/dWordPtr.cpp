@@ -12,6 +12,13 @@ WordPtr::WordPtr(char16* buffer, u32 size) : m_pBuffer(buffer), m_Size(size)
 {
 }
 
+// 0x00308368 slot 0x00
+// 0x005FDA88 (deleting dtor)
+WordPtr::~WordPtr()
+{
+    // empty (in the original too)
+}
+
 // 0x008916F4
 extern const char16 WORD_NULL_CHAR = 0;
 

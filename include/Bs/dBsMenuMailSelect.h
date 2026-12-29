@@ -22,7 +22,13 @@ public:
     static const u32 LETTER_NUM = 10;
 
     BsMenuMailSelect(); // 0x002B1FF4 (name after the RTTI)
-    ~BsMenuMailSelect(); // 0x002B21D4 slot 0x00
+    // 0x002B21C4 (deleting dtor)
+    // 0x00777708 (thunk)
+    // 0x007776F4 (deleting thunk)
+    ~BsMenuMailSelect() // 0x002B21D4 slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     // 0x002B21C4 slot 0x04 (deleting dtor)
     oml::framework::Result Initialize(); // 0x002B1B4C slot 0x0C
     oml::framework::Result Finalize(); // 0x002B1F54 slot 0x18

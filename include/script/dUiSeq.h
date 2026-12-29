@@ -19,7 +19,7 @@ public:
 
     // (inline in UiSystem)
     explicit UiSeq(UiSystem* pOwner)
-        : m_pOwner(pOwner), m_IsColored(0), m_IsOk(1), m_pResult(NULL), m_pWrite(NULL), m_pLast(NULL), m_IsSuccess(1)
+        : m_pOwner(pOwner), m_IsColored(false), m_IsOk(1), m_pResult(NULL), m_pWrite(NULL), m_pLast(NULL), m_IsSuccess(1)
     {
     }
     virtual ~UiSeq(); // 0x005ED450 slot 0x00
@@ -191,7 +191,7 @@ public:
 
 
     UiSystem* m_pOwner;  // 0x8C
-    u8 m_IsColored;      // 0x90 the inserted words get their colors
+    bool m_IsColored;    // 0x90 the inserted words get their colors
     u8 m_IsOk;           // 0x91 the result of Run
     IWord* m_pResult;    // 0x94 the word that is written
     char16* m_pWrite;    // 0x98 the end of the written text

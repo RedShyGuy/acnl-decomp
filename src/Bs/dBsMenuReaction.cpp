@@ -858,12 +858,3 @@ BsMenuReaction::BsMenuReaction()
       m_InitStep(0)
 {
 }
-
-// 0x0025F94C slot 0x00
-// 0x0025F93C (deleting dtor)
-// 0x007773A4 (thunk)
-// 0x00777390 (deleting thunk)
-BsMenuReaction::~BsMenuReaction()
-{
-    // (only the members are destroyed)
-}

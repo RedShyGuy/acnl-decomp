@@ -541,12 +541,3 @@ BsMenuMiiSelect::BsMenuMiiSelect()
     : m_pCursorPane(NULL), m_Room(0), m_SelectedMii(-1), m_NameMii(-1), m_NextNameMii(-1), m_IsConfirmDisabled(true)
 {
 }
-
-// 0x0028A118 (name after the RTTI)
-// 0x0028A108 (deleting dtor)
-// 0x00777678 (thunk)
-// 0x00777664 (deleting thunk)
-BsMenuMiiSelect::~BsMenuMiiSelect()
-{
-    // (only the members are destroyed)
-}

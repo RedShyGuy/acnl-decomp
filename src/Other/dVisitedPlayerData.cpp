@@ -24,7 +24,7 @@ void VisitedPlayerData::SetTown(const script::IWord* town)
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->GetPhrase()->SetWord2BC(*town, 0);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", SYS_2D_UI_VISITED_PLAYER_TOWN, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     FitTextWidth(m_Town.m_pTextBox, &text);
     m_Town.SetText(&text);
     m_Town.CommitText();
@@ -36,7 +36,7 @@ void VisitedPlayerData::SetOnOff(bool isOn)
     script::WordFix<8> text;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", isOn ? SYS_2D_UI_ON : SYS_2D_UI_OFF, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_OnOff.SetText(&text);
     m_OnOff.CommitText();
 }
@@ -48,7 +48,7 @@ void VisitedPlayerData::SetName(const script::IWord* name)
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->GetPhrase()->SetWord2B4(*name, 0);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", SYS_2D_UI_VISITED_PLAYER_NAME, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     FitTextWidth(m_Name.m_pTextBox, &text);
     m_Name.SetText(&text);
     m_Name.CommitText();

@@ -13,6 +13,8 @@ public:
     MoveFromTalkReceptBase(); // ctor address unknown
     virtual ~MoveFromTalkReceptBase() {} // 0x00330CC0 slot 0x00 | slot vf_0x00 of script::ITalkRecept
     // 0x00330C94 slot 0x04 | slot vf_0x04 of script::ITalkRecept (deleting dtor)
+    // 0x00773D40 (thunk 124)
+    // 0x00773D14 (deleting thunk 124)
     virtual void Slot94(); // 0x00330B38 slot 0x94
     virtual void OnMessageStart(script::TalkLabel* message); // 0x00330430 slot 0x9C
     virtual void OnEnd(); // 0x00330828 slot 0xAC

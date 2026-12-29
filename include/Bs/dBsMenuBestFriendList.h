@@ -51,7 +51,13 @@ public:
     // 0x00313888 (deleting dtor)
     // 0x00777A2C (thunk)
     // 0x00777A18 (deleting thunk)
-    virtual ~BsMenuBestFriendList(); // 0x00313898 slot 0x00
+    // 0x00313888 (deleting dtor)
+    // 0x00777A2C (thunk)
+    // 0x00777A18 (deleting thunk)
+    virtual ~BsMenuBestFriendList() // 0x00313898 slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     oml::framework::Result Initialize(); // 0x00312D7C slot 0x0C
     oml::framework::Result Finalize(); // 0x00313524 slot 0x18
     oml::framework::Result Calc(); // 0x003133E0 slot 0x24

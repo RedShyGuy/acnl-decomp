@@ -12,13 +12,7 @@ class Error
 {
 public:
     Error(); // 0x0051B790
-    void Clear() // 0x00138874
-    {
-        m_Level = 0;
-        m_ErrorCode = 0;
-        m_Command = Command::NONE;
-        m_Type = 6;
-    }
+    void Clear(); // 0x00138874
     // the error of a command (level 1 if there was none)
     void Set(Command::ID command, u8 type = 6); // 0x0051B740 | libgarden
     // a higher level replaces the error; the same level fills a missing error code

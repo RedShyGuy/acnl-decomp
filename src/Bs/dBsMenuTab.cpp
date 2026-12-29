@@ -739,7 +739,7 @@ void BsMenuTab::SetupButtons()
     script::WordFix<64> word;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_HOME, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_Render.SetText(&word);
     m_Render.CommitText();
 }

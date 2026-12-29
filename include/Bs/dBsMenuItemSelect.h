@@ -22,7 +22,13 @@ public:
     static const u32 SLOT_NUM = 16;
 
     BsMenuItemSelect(); // 0x002B13FC (name after the RTTI)
-    ~BsMenuItemSelect(); // 0x002B15E8 slot 0x00
+    // 0x002B15D8 (deleting dtor)
+    // 0x007776E4 (thunk)
+    // 0x007776D0 (deleting thunk)
+    ~BsMenuItemSelect() // 0x002B15E8 slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     // 0x002B15D8 slot 0x04 (deleting dtor)
     oml::framework::Result Initialize(); // 0x002B0A74 slot 0x0C
     oml::framework::Result Finalize(); // 0x002B0E78 slot 0x18

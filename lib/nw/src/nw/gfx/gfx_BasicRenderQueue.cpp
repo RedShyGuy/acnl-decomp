@@ -10,7 +10,8 @@ template <typename TElement, typename TContainer, typename TKeyFactory>
 const TypeInfo BasicRenderQueue<TElement, TContainer, TKeyFactory>::s_TypeInfo(NULL);
 
 // (the type info is set by a static initializer of the game)
-template const TypeInfo RenderQueue::s_TypeInfo;
+// 0x009830AC
+template const TypeInfo nw::gfx::BasicRenderQueue<nw::gfx::BasicRenderElement<unsigned long long>, nw::ut::MoveArray<nw::gfx::BasicRenderElement<unsigned long long> >, nw::gfx::BasicRenderKeyFactory<unsigned long long> >::s_TypeInfo;
 
 // 0x007E67D8 (name is ours)
 // 0x007E6754 (deleting dtor)

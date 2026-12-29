@@ -34,7 +34,15 @@ public:
 
     BsMenuMyDesignKeep(); // 0x002DCD84 (name after the RTTI)
     // 0x002DCEC8 (deleting dtor)
-    virtual ~BsMenuMyDesignKeep(); // 0x002DCED8 slot 0x00
+    // 0x002DCEC8 (deleting dtor)
+    // 0x00774CD0 (thunk 164)
+    // 0x00777988 (thunk 40)
+    // 0x00777974 (deleting thunk 40)
+    // 0x00774CBC (deleting thunk 164)
+    virtual ~BsMenuMyDesignKeep() // 0x002DCED8 slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     oml::framework::Result Initialize(); // 0x002DC520 slot 0x0C
     oml::framework::Result Finalize(); // 0x002DCB40 slot 0x18
     oml::framework::Result Calc(); // 0x002DC950 slot 0x24

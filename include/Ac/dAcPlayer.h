@@ -673,7 +673,13 @@ public:
     struct ActionTalk;
     struct ActionAxeDestroySnowball;
     AcPlayer(); // 0x0068EC58
-    virtual ~AcPlayer(); // 0x0068F210 slot 0x00 | slot vf_0x00 of oml::framework::Process
+    // 0x0068F200 (deleting dtor)
+    // 0x00772E9C (thunk)
+    // 0x00772E88 (deleting thunk)
+    virtual ~AcPlayer() // 0x0068F210 slot 0x00 | slot vf_0x00 of oml::framework::Process
+    {
+        // (only the members are destroyed)
+    }
     virtual void HandleInitializationResult(oml::framework::Result); // 0x001170A5 slot 0x10 | slot vf_0x10 of oml::framework::Process
     virtual bool CanCalc() const; // 0x0064D6FC slot 0x20 | slot vf_0x20 of oml::framework::Process
     virtual oml::framework::Result Calc(); // 0x0068DB7C slot 0x24 | slot vf_0x24 of oml::framework::Process

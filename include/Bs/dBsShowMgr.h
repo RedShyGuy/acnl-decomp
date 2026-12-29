@@ -56,10 +56,17 @@ public:
         // the request is not answered yet
         bool IsRequested() const { return step == STEP_REQUEST; } // 0x0071DF68
 
-        u8 serial;      // 0x0 BsInsectFieldMgr::ListInsectEntry::serial
-        u8 step : 4;    // 0x1 Step
-        u8 player : 2;  // the player that shows it
-        u8 _unk1_6 : 2;
+        u8 serial; // 0x0 BsInsectFieldMgr::ListInsectEntry::serial
+        union
+        {
+            struct
+            {
+                u8 step : 4;   // 0x1 Step
+                u8 player : 2; // the player that shows it
+                u8 _unk1_6 : 2;
+            };
+            u8 byte0x1; // (the constructor clears the byte as a whole)
+        };
     };
 
     // a fish or insect in Insect/InsectFishShowParam.bin (by item::ToInsectFishID)

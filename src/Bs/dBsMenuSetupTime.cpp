@@ -222,22 +222,22 @@ void BsMenuSetupTime::SetupTexts()
     script::WordFix<10> text;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", SYS_2D_UI_SETUP_TIME_YEAR, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_YearLabel.SetText(&text);
     m_YearLabel.CommitText();
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", SYS_2D_UI_SETUP_TIME_MONTH, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_MonthLabel.SetText(&text);
     m_MonthLabel.CommitText();
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", SYS_2D_UI_SETUP_TIME_DAY, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_DayLabel.SetText(&text);
     m_DayLabel.CommitText();
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", SYS_2D_UI_SETUP_TIME_DATE_SEPARATOR, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_DateSeparator0.SetText(&text);
     m_DateSeparator0.CommitText();
     m_DateSeparator1.SetText(&text);
@@ -250,12 +250,12 @@ void BsMenuSetupTime::SetupTexts()
     m_TimeSeparator.SetTextBoxes(m_TimeLayout.FindTextBox("T_btwn_00"), NULL);
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", SYS_2D_UI_SETUP_TIME_HOUR, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_HourLabel.SetText(&text);
     m_HourLabel.CommitText();
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", SYS_2D_UI_SETUP_TIME_MINUTE, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_MinuteLabel.SetText(&text);
     m_MinuteLabel.CommitText();
     script::WordCPtr colon(L":", 10);
@@ -307,7 +307,7 @@ void BsMenuSetupTime::UpdateWeekday()
         script::UiMgr::s_pInstance->ReadWord(&text, "STR_Week", STR_WEEK_CLOCK_SATURDAY, 0);
         break;
     }
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_WeekdayText.SetText(&text);
     m_WeekdayText.CommitText();
 }
@@ -1132,13 +1132,4 @@ BsMenuSetupTime::BsMenuSetupTime()
       m_YearLabel(10), m_MonthLabel(10), m_DayLabel(10), m_HourLabel(10), m_MinuteLabel(10), m_DateSeparator0(10),
       m_DateSeparator1(10), m_TimeSeparator(10)
 {
-}
-
-// 0x0028D6E8 (name after the RTTI)
-// 0x0028D6D8 (deleting dtor)
-// 0x0077769C (thunk)
-// 0x00777688 (deleting thunk)
-BsMenuSetupTime::~BsMenuSetupTime()
-{
-    // (only the members are destroyed)
 }

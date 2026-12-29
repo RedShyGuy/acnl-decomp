@@ -128,7 +128,7 @@ void Palette::Setup(ssys::ma::lyt::ArcResAccReader* reader)
     script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_EDIT_BUTTON_BACK, 0);
     m_CancelText.SetText(&word);
     m_CancelText.CommitText();
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
 
     Initialize(reader);
 

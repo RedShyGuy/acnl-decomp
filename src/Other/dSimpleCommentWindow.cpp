@@ -30,7 +30,7 @@ bool SimpleCommentWindow::SetComment(const script::IWord* comment, bool isOwn)
             script::WordFix<33> word;
             script::UiMgr::s_pInstance->Begin(NULL);
             script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_PASSPORT_INSERT_COMMENT, 0);
-            script::UiMgr::s_pInstance->End();
+            script::UiMgr::s_pInstance->End(NULL);
             m_Render.SetText(&word);
             m_Render.CommitText();
         } else {

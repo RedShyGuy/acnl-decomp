@@ -3,8 +3,9 @@
 // 0x00268C7C
 void Control1Button::SetSeOk(SeID value)
 {
-    m_pButtons->SetSeOk(value);
-    m_pButtons->SetOkSoundEnabled(true);
+    CommonButtonSingle* button = m_pButtons;
+    button->SetSeOk(value);
+    button->SetOkSoundEnabled(true);
 }
 
 // 0x002E080C (a nop entry that falls into CommonButtonSingle::SetDecide)

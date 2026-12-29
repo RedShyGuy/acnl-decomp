@@ -274,7 +274,7 @@ void BsTelop::SetupText(bool isSilent)
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2BC(name, 0);
     }
     script::UiMgr::s_pInstance->ReadWord(&m_Text, "SYS_2D_UI", s_TelopLabels[s_TelopState.current], 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     s_TelopState.next = TELOP_NONE;
     m_Render.SetText(&m_Text);
     m_Render.CommitText();

@@ -55,12 +55,7 @@ struct Vector2i {
     Vector2i(const Vector2i& other); // 0x0052F76C
     ~Vector2i() {} // 0x0052F798
 
-    Vector2i& operator=(const Vector2i& other) // 0x0052F79C
-    {
-        x = other.x;
-        y = other.y;
-        return *this;
-    }
+    Vector2i& operator=(const Vector2i& other); // 0x0052F79C
     Vector2i& operator+=(const Vector2i& other) // 0x0052F7B0
     {
         x += other.x;
@@ -73,18 +68,12 @@ struct Vector2i {
     {
         return other.x == x && other.y == y;
     }
-    Vector2i operator-(const Vector2i& other) const // 0x00748E1C
-    {
-        return Vector2i(x - other.x, y - other.y);
-    }
+    Vector2i operator-(const Vector2i& other) const; // 0x00748E1C
     Vector2i operator+(const Vector2i& other) const // 0x00748E74
     {
         return Vector2i(x + other.x, y + other.y);
     }
-    bool operator!=(const Vector2i& other) const // 0x00748E44
-    {
-        return !(other.x == x && other.y == y);
-    }
+    bool operator!=(const Vector2i& other) const; // 0x00748E44
 
     // (0, 0) (name is ours)
     static const Vector2i& Zero(); // 0x0052F720

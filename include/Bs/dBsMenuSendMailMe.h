@@ -23,7 +23,13 @@ public:
     static const u32 LETTER_NUM = 10;
 
     BsMenuSendMailMe(); // 0x002B4B94 (name after the RTTI)
-    ~BsMenuSendMailMe(); // 0x002B4D74 slot 0x00
+    // 0x002B4D64 (deleting dtor)
+    // 0x0077772C (thunk)
+    // 0x00777718 (deleting thunk)
+    ~BsMenuSendMailMe() // 0x002B4D74 slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     // 0x002B4D64 slot 0x04 (deleting dtor)
     oml::framework::Result Initialize(); // 0x002B4600 slot 0x0C
     oml::framework::Result Finalize(); // 0x002B4AF4 slot 0x18
@@ -31,6 +37,13 @@ public:
     oml::framework::Result Draw(); // 0x002B45B8 slot 0x30
 
 private:
+    // (inline) the title is not busy and the letters wait (name is ours)
+    bool IsIdle()
+    {
+        return !m_Title.IsBusy() &&
+               m_LetterWindow.::state::Mode<LetterDragPostWindow>::IsState(&LetterDragPostWindow::State_Wait);
+    }
+
     // the states (names from the table)
     void State_In(); // 0x002B4170 入場
     void Trans_In(); // 0x002B41E8 入場

@@ -13,6 +13,7 @@ class ScanResultReaderInternal : public ::nn::nwm::ScanResultReaderBase
 public:
     ScanResultReaderInternal(const void* buffer, u8* current) : ScanResultReaderBase(buffer, current) {}
     // 0x00468B00 slot 0x00
+    // 0x00468AFC (deleting dtor)
     virtual ~ScanResultReaderInternal()
     {
         // nothing to do: the members and bases are destroyed by the compiler

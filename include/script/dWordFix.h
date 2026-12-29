@@ -9,7 +9,9 @@ namespace script {
 struct WordInfo
 {
     WordInfo(); // 0x005F56CC
-    ~WordInfo() {}
+    // empty and out of line: the destructors of the WordFix instances call it, armlink replaced the calls by
+    // nop and removed its body (no address)
+    ~WordInfo();
 
     WordInfo& operator=(const WordInfo& info); // 0x005F565C
     void Reset(); // 0x005F56AC (name is ours)

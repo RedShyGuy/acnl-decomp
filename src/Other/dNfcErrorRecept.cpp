@@ -8,6 +8,8 @@ NfcErrorRecept::NfcErrorRecept() : IFlowRecept(this)
 }
 
 // 0x00270AA0 slot 0x00 | slot vf_0x00 of script::ITalkRecept
+// 0x00773810 (thunk 124)
+// 0x007737F8 (deleting thunk 124)
 NfcErrorRecept::~NfcErrorRecept()
 {
 }

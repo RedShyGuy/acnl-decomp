@@ -519,3 +519,15 @@ BsMenuCoolbox::~BsMenuCoolbox()
 {
     // (only the members are destroyed)
 }
+
+// 0x00713FDC
+const SvFgName* BsMenuCoolbox::GetItem(s32 index)
+{
+    if (m_Stock.IsIconIndex(index)) {
+        return m_Stock.GetItem(index);
+    }
+    if (m_Window.IsPocketSlot(index)) {
+        return m_Window.GetItem(index);
+    }
+    return &SvFgName::s_Empty;
+}

@@ -78,12 +78,12 @@ inline void SetRoomWallpaper(const RoomCovering* covering)
         SvRoom* room = Func6FA758(stage::GetCurrent());
         if (room != NULL) {
             room->SetWallpaper(covering->item);
-            room->flags.unk_0x20 = covering->param;
+            room->SetWallpaperParam(covering->param);
         }
     } else if (stage::IsKind(stage::KIND_MUSEUM_SHOWROOM, stage::GetCurrent())) {
         const u8 index = stage::GetCurrent() - stage::NAME_MUSEUM_SHOWROOM_1;
         GetGardenData()->townData.museum.GetExhibit(index)->museumRoom.SetWallpaper(covering->item);
-        GetGardenData()->townData.museum.GetExhibit(index)->museumRoom.flags.unk_0x20 = covering->param;
+        GetGardenData()->townData.museum.GetExhibit(index)->museumRoom.SetWallpaperParam(covering->param);
     }
 }
 inline void SetRoomFlooring(const RoomCovering* covering)
@@ -92,12 +92,12 @@ inline void SetRoomFlooring(const RoomCovering* covering)
         SvRoom* room = Func6FA758(stage::GetCurrent());
         if (room != NULL) {
             room->SetFlooring(covering->item);
-            room->flags.unk_0x21 = covering->param;
+            room->SetFlooringParam(covering->param);
         }
     } else if (stage::IsKind(stage::KIND_MUSEUM_SHOWROOM, stage::GetCurrent())) {
         const u8 index = stage::GetCurrent() - stage::NAME_MUSEUM_SHOWROOM_1;
         GetGardenData()->townData.museum.GetExhibit(index)->museumRoom.SetFlooring(covering->item);
-        GetGardenData()->townData.museum.GetExhibit(index)->museumRoom.flags.unk_0x21 = covering->param;
+        GetGardenData()->townData.museum.GetExhibit(index)->museumRoom.SetFlooringParam(covering->param);
     }
 }
 } // namespace

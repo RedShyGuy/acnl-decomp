@@ -34,7 +34,8 @@ inline common::SimpleContainer<common::InetAddress, 4>& GetServerAddresses()
 inline u16 GetRandomPort()
 {
     u16 portMin = NatDetecter::s_PortMin;
-    return portMin + s_Random.getU32(NatDetecter::s_PortMax - portMin);
+    u16 portMax = NatDetecter::s_PortMax;
+    return portMin + s_Random.getU32(portMax - portMin);
 }
 } // namespace
 

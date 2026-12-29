@@ -59,11 +59,59 @@ inline void BsMenuMailbox::UpdateIcon(s32 slot)
     }
 }
 
+// 0x0021FDA0 slot 0x24
+oml::framework::Result BsMenuMailbox::Calc()
+{
+    if ((BsMenuTab::s_Flags & BsMenuTab::MENU_OUT) && !FUN_006ab450()) {
+        Change(&BsMenuMailbox::State_Out);
+        FUN_006ab3f4(true);
+    }
+    ButtonActionControl* button = &m_Post.m_Button;
+    const bool isBusy = m_IsBusy || button->IsSelectOkDone() || button->IsSelectOkOngoing();
+    DragIconControl* control = &m_Control;
+    if (isBusy) {
+        control->m_Flags |= ButtonActionControl::DISABLED;
+    } else {
+        control->m_Flags &= ~ButtonActionControl::DISABLED;
+    }
+    control->DragIconControl::Update();
+    const bool isDisabled = m_IsBusy || control->IsSelectOkDone() || control->IsSelectOkOngoing() ||
+                            control->m_IsDragging;
+    if (isDisabled) {
+        button->m_Flags |= ButtonActionControl::DISABLED;
+    } else {
+        button->m_Flags &= ~ButtonActionControl::DISABLED;
+    }
+    m_Post.Update();
+    m_LetterWindow.LetterDragPostWindow::Update();
+    Call();
+    m_Choice.Run();
+    m_NameWindow.Update();
+    return oml::framework::RESULT_SUCCESS;
+}
+
+// 0x0021F880 (name is ours)
+void BsMenuMailbox::Action_Read()
+{
+    SvMail* mail = GetMail(m_SelectedIndex);
+    if (mail->GetStatus() == SvMail::STATUS_UNREAD) {
+        mail->MarkOpened();
+        UpdateIcon(m_SelectedIndex);
+    }
+    BsMenuMgr::OpenLetterMgr(mail, LETTER_MGR_ARG, BsMenuMgr::MENU_LETTER);
+    Change(&BsMenuMailbox::State_ChildRegisterWait);
+}
+
+// 0x0021F958 (name is ours)
+void BsMenuMailbox::Action_Cancel()
+{
+    Change(&BsMenuMailbox::State_Main);
+}
+
 // 0x0021ED24 入場
 void BsMenuMailbox::State_In()
 {
-    if (m_LetterWindow.::state::Mode<LetterDragPostWindow>::IsState(&LetterDragPostWindow::State_Wait) &&
-        !m_Post.m_IsBusy) {
+    if (IsIdle()) {
         bool isFull;
         if (MoveLetter(&isFull)) {
             m_MoveWait = MOVE_WAIT_FIRST;
@@ -85,8 +133,7 @@ void BsMenuMailbox::OnClose()
 // 0x0021EE08 退場
 void BsMenuMailbox::State_Out()
 {
-    if (m_LetterWindow.::state::Mode<LetterDragPostWindow>::IsState(&LetterDragPostWindow::State_Wait) &&
-        !m_Post.m_IsBusy) {
+    if (IsIdle()) {
         Stop();
         Change(&BsMenuMailbox::State_None);
     }
@@ -267,18 +314,6 @@ void BsMenuMailbox::Trans_ErrorMessage()
     m_pOwner->Next(true);
 }
 
-// 0x0021F880 (name is ours)
-void BsMenuMailbox::Action_Read()
-{
-    SvMail* mail = GetMail(m_SelectedIndex);
-    if (mail->GetStatus() == SvMail::STATUS_UNREAD) {
-        mail->MarkOpened();
-        UpdateIcon(m_SelectedIndex);
-    }
-    BsMenuMgr::OpenLetterMgr(mail, LETTER_MGR_ARG, BsMenuMgr::MENU_LETTER);
-    Change(&BsMenuMailbox::State_ChildRegisterWait);
-}
-
 // 0x0021F924 手紙終了待ち
 void BsMenuMailbox::State_LetterEndWait()
 {
@@ -291,12 +326,6 @@ void BsMenuMailbox::State_LetterEndWait()
 void BsMenuMailbox::Trans_LetterEndWait()
 {
     // empty (in the original too)
-}
-
-// 0x0021F958 (name is ours)
-void BsMenuMailbox::Action_Cancel()
-{
-    Change(&BsMenuMailbox::State_Main);
 }
 
 // 0x0021F974 (name is ours)
@@ -407,37 +436,6 @@ oml::framework::Result BsMenuMailbox::Initialize()
     return oml::framework::RESULT_RETRY;
 }
 
-// 0x0021FDA0 slot 0x24
-oml::framework::Result BsMenuMailbox::Calc()
-{
-    if ((BsMenuTab::s_Flags & BsMenuTab::MENU_OUT) && !FUN_006ab450()) {
-        Change(&BsMenuMailbox::State_Out);
-        FUN_006ab3f4(true);
-    }
-    ButtonActionControl* button = &m_Post.m_Button;
-    const bool isBusy = m_IsBusy || button->IsSelectOkDone() || button->IsSelectOkOngoing();
-    DragIconControl* control = &m_Control;
-    if (isBusy) {
-        control->m_Flags |= ButtonActionControl::DISABLED;
-    } else {
-        control->m_Flags &= ~ButtonActionControl::DISABLED;
-    }
-    control->DragIconControl::Update();
-    const bool isDisabled = m_IsBusy || control->IsSelectOkDone() || control->IsSelectOkOngoing() ||
-                            control->m_IsDragging;
-    if (isDisabled) {
-        button->m_Flags |= ButtonActionControl::DISABLED;
-    } else {
-        button->m_Flags &= ~ButtonActionControl::DISABLED;
-    }
-    m_Post.Update();
-    m_LetterWindow.LetterDragPostWindow::Update();
-    Call();
-    m_Choice.Run();
-    m_NameWindow.Update();
-    return oml::framework::RESULT_SUCCESS;
-}
-
 // 0x0021FF88 slot 0x18
 oml::framework::Result BsMenuMailbox::Finalize()
 {
@@ -467,15 +465,4 @@ BsMenuMailbox::BsMenuMailbox()
     : m_NameIndex(-1), m_PendingNameIndex(-1), m_SelectedIndex(-1), m_MoveWait(0), m_InitStep(0), m_IsBusy(true),
       m_IsClosed(false)
 {
-}
-
-// 0x0022011C slot 0x00
-// 0x0022010C (deleting dtor)
-// 0x007771D4 (thunk 40)
-// 0x007771C0 (deleting thunk 40)
-// 0x00774C40 (thunk 164)
-// 0x00774C2C (deleting thunk 164)
-BsMenuMailbox::~BsMenuMailbox()
-{
-    // (only the members are destroyed)
 }

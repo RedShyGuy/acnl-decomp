@@ -19,7 +19,13 @@ public:
     // (inline in the factory 0x007F37D4)
     BsMenuAtm() {}
     // 0x006D1E10 (deleting dtor)
-    virtual ~BsMenuAtm(); // 0x006D1E20 slot 0x00
+    // 0x006D1E10 (deleting dtor)
+    // 0x00778048 (thunk)
+    // 0x00778034 (deleting thunk)
+    virtual ~BsMenuAtm() // 0x006D1E20 slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     oml::framework::Result Initialize(); // 0x006D1B18 slot 0x0C
     oml::framework::Result Finalize(); // 0x006D1DD0 slot 0x18
     oml::framework::Result Calc(); // 0x006D1CE4 slot 0x24

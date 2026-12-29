@@ -38,7 +38,13 @@ public:
 
     BsMenuBook(); // 0x0019344C (name after the RTTI)
     // 0x00193634 (deleting dtor)
-    virtual ~BsMenuBook(); // 0x00193644 slot 0x00
+    // 0x00193634 (deleting dtor)
+    // 0x00776DE8 (thunk)
+    // 0x00776DD4 (deleting thunk)
+    virtual ~BsMenuBook() // 0x00193644 slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     oml::framework::Result Initialize(); // 0x00192B48 slot 0x0C
     oml::framework::Result Finalize(); // 0x001932B8 slot 0x18
     oml::framework::Result Calc(); // 0x00193164 slot 0x24

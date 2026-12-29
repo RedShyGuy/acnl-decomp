@@ -184,15 +184,6 @@ LetterDragItemWindow::LetterDragItemWindow() : m_IsOpen(false)
     m_FirstSlot = 20;
 }
 
-// 0x0031FB48 slot 0x14
-// 0x0031FB38 (deleting dtor)
-// 0x00778C68 (thunk)
-// 0x00778C50 (deleting thunk)
-LetterDragItemWindow::~LetterDragItemWindow()
-{
-    // (only the members are destroyed)
-}
-
 // 0x00320A18 slot 0x10 (name is ours; armlink removed the tail call: falls into LetterDragWindowBase::Finalize)
 void LetterDragItemWindow::Finalize()
 {

@@ -53,13 +53,13 @@ void BadgeExplainWindow::SetBadge(u8 index, u8 level, s8 isMale, ssys::ma::lyt::
     script::WordFix<30> title;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&title, isMale ? "STR_BadgeM" : "STR_BadgeF", message, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_Title.SetText(&title);
     m_Title.CommitText();
     script::WordFix<111> text;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&text, "STR_Badge_Explain", message, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_Text.SetText(&text);
     m_Text.CommitText();
     const char* pictures[3] = {"P_brnz_00", "P_slvr_00", "P_gold_00"};

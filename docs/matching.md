@@ -315,6 +315,21 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
 - Class templates are defined in their header: the members of `SoundObj<N>` were in dSoundObj.cpp with explicit
   instantiations; in the header the users inline the destructor as the original does (+15, -2; the explicit
   instantiations with their addresses stay in the .cpp).
+- Not every never-called destructor can become inline: when the class's deleting destructor is called (or its
+  callers differ for other reasons), the users that called the out-of-line copy are lost. Kept inline: `~ComTitle`,
+  `~WaitIcon`, `~ButtonActionControlTouchOkAnmSwitch`, `nw::font::TagProcessorBase<T>` (+26, -3); taken back:
+  pia `InetAddress` (called from many places), `CameraShutter`, `PhotoBoxFrame`, `ButtonActionControlEx`,
+  `BsLightFixBase`, `WordCPtr`, sead `StringPrintOutput` (+12, -30).
+- Function starts that symbols.json lacks make the original look too big ("size"/"prefix"): every address of our
+  sources that is no start is checked against the word in front of it (an unconditional return, `b`, `nop` or a
+  literal pool word = a real start; 698 added) and every function whose original returns early and pushes again
+  without a branch across (scratchpad hi/dtorstarts.py, 79 added). ARMCC may load a literal before the `push`: the
+  start is the `ldr` in front of it (0x001BA3C4, 0x0071C0D4, 0x00795FA8).
+- The script tag handlers that pass the phrase of their system read it into a local first
+  (`TalkPhrase* phrase = m_pOwner->m_pPhrase; InsertWord2AC(phrase, tag, 13, 7);`); the direct
+  `m_pOwner->m_pPhrase` argument and the inline `GetPhrase()` load it after the constants (+52). Open: the 56-byte
+  handlers `m_Frame.InsertWordEx(GetInsert()->GetX(), tag)` set `r0 = &m_Frame` before `r2 = tag` in the original;
+  no source form (locals, references, the frame as base, other compiler builds) does that.
 
 ## Data order inside a section
 
@@ -698,3 +713,124 @@ section after the gap has a different offset.
   ftr::GetSeatPermission); left as they are.
 - Open: ScStageMiniGame0/1 factories (store order around the vptr), AcSimpleTalk<T>::GetActorIndex (extra push),
   BsSvMgr save steps (GetTalk addressing), StageOpusShopBase::Setup (s_TownState through s_ClockState - 20).
+- A function-local static needs its guard in the address line (`// 0x00AF0768 (guard 0x0097F668)`), otherwise
+  match.py cannot verify the literal of the guard (nw::snd singletons, nex `SystemSetting`).
+- ARMCC calls `__ARM_common_memset4_3` for a 3-byte memset of a halfword-aligned object (clib 0x0077A638; the
+  name decides whether our call resolves, `SmallBitArray<18>`/`<23>`).
+- `addresses.py` reads arrays of pointers to members (`void (X::*const X::s_Funcs[N])()`), e.g. the update tables
+  of SoundSeaMgr/SoundHaniwaMgr/SoundBarcarollePlayer.
+- A value the original passes in a register (`mvn r2, #0` where we had `mov r2, #1`) is often a data error in the
+  source: the bulletin board notices of the tourney results come the day after (`daysBefore = -1`).
+- Open: the original returns `nn::math::VEC3` through memory in some functions (`r0` = result: the operators
+  0x750E74/0x750EA4/0x750ECC, which only dCollide.cpp and dFollower.cpp call, `CommonScrollBar::GetGlobalPosition`,
+  AcPlayer position getters), in s0-s2 elsewhere. A user copy constructor on VEC3 gives +3/-2 (the returns improve,
+  block copies like the AABB of BsWeatherGlobals get worse), an empty user destructor -40 (every destructor of a
+  class with VEC3 members changes); neither is kept. Perhaps those functions use another vector type.
+- A removed call of an empty destructor: `sub r0, r0, #k; nop` in a destructor of the original (the member at
+  that offset) means the member's class had an empty destructor *out of line in another file*: ARMCC drops a call
+  of an empty function whose body it sees, armlink replaced the call by `nop` and removed the body (no address).
+  Declare it in the class and define it empty in the class's .cpp without an address line (`mutil::ResourceKey`,
+  `bgcheck::MoveTest`, `script::WordInfo`); match.py accepts our call against the `nop`. The ResourceKey
+  functions are a file of their own (dResourceKey.cpp): the resource nodes call `ResourceKey()` and its destructor,
+  `BaseResourceMgr::Initialize` calls `Clear`.
+- The same for a non-empty destructor: a derived class whose destructor calls the base's out-of-line body (also a
+  VTT body, `AcInsectFieldBase` 0x2C41B8) needs the base destructor in the base's .cpp, not inline. A member
+  destructor the original calls (`NpcSimpleModel` 0x270B0C, in the alphabetical place of dNpcSimpleModel.cpp)
+  is defined there; the special NPCs call it, but its derived models NpcResetModel/NpcBoardingSimpleModel go on
+  to `~NpcModel` directly (open). `~LoaderWrapper` is inline (the nodes call `~LoadSplit`), `LoadSplit()` is out of
+  line (called from 42 places).
+- `WordPtr::~WordPtr` (0x308368) and `WordInfo::~WordInfo` (removed) are out of line: the WordFix instances
+  outside script call both (`nop` and `b 0x308368`). Open: the instances of script's own files (WordFix<11>,
+  <12>, <13>, ..., WordKey<9>, `ITalkRecept`, `DialogCompo`) inline both, as if the bodies were visible there;
+  one `--multifile` group of all script files is worse (1271 against 1310 in script).
+- Missing function starts behind the end of ours: `prefix` (our bytes are the start of the original's) and `size`
+  functions whose original extent has a `push` behind a return, branch or literal at our size (+0..8 for a pool).
+- Open: in about 30 `PlayAnim` calls of dAcPlayerAction (`PlayAnim(anim, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15)`)
+  the original loads `s0` after `mov r2, r3`; no build (561-1454), `--cpu`, `--fpu`, -O2/-Ospace or source form
+  (wrappers, locals, parameter types) changes the order.
+- Open: the flags of the SoundMgr facade (0x94F434..0x94F456) are addressed by their own literals in every
+  function of the facade, as variables of another file; the data of 0x94F434..0x94F43C is addressed from one base
+  by the jingle functions. The files that defined them are unknown.
+- Open: nex core `.data` (0x96C910): inside a size class the order follows the class definitions of the
+  translation unit (rule 3), in the original ObjectThreadRoot, Platform, CriticalSection, ThreadVariableList,
+  PseudoSingleton, SystemClock, CallContextRegister, Core, InetAddress, Scheduler; ours starts with SystemClock.
+- A constructor or reset that clears bit fields writes the whole byte in the original (`strb rX, [..]` with 0, no
+  `bic`): the fields share a byte that the code also names. Write it as `union { struct { the bit fields }; u8
+  byteN; };` and clear `byteN` (`NpcNetPacketMgr::Record` +53, the fish/insect packets, `PlayerSimpleMessage`
+  flags, `SvStorageDataUnk14CB4Unk208`). The packets of fish and insects share their functions (0x2BBA20..)
+  in a file of their own (dFishInsectPackets.cpp, `InsectPacket()` folded with `OwnershipPacket()`).
+- `bge`/`bxge`/`blt` on a parameter means a signed parameter, `bcs`/`bcc` an unsigned one (SvTownHistory
+  RemovePlayer/RemoveVillager take `s32`, the unit map of ftr is cleared with `u32` loops).
+- A loop that the original repeats in several functions of a file is an inline member function of the class it
+  works on (`ftr::UnitMap::Clear`, `ftr::FtrActors::Clear`): the register use of `ftr::Reset` comes out only then.
+- `MyButtonActionControl::~MyButtonActionControl` is inline (the original never calls it).
+- A small inline helper of a class is used again where the original repeats its code (`AcPlayer::ResetTurn()` in
+  `ChaseRotationY` gives the `uxth` of the original).
+- `ldrsb` on a flag means `bool` (`UiSeq::m_IsColored`), `ldrb` with `cmp` a `u8`.
+- Data that the sources do not define yet (unwritten game code) is declared `extern` with its address line in the
+  .cpp that uses it (`g_FishParams` 0x86B2D0 in dBsFishFieldMgr.cpp, `g_FgDataLayouts` 0x9B4B08 in
+  dFieldBuilderUtil.cpp): addresses.py reads variables only from .cpp files.
+- The thunks of a secondary base and the deleting destructor come from the vtables: the secondary vtable entries
+  are the thunks, the primary entry behind the complete destructor is the deleting one. Where the original has
+  `__cxa_pure_virtual` (0x11C12F) in those slots (ChangeListBase), no thunk exists.
+- addresses.py: explicit instantiations of static data members (`template T X<A>::s;`, e.g. the type info of
+  `BasicRenderQueue<...>` 0x9830AC, `TextWriterBase<wchar_t>::s_DefaultTagProcessor` 0x9830BC), template
+  arguments nested three deep, and `offsetof(` inside template arguments.
+- Open: fgobj addresses its globals from one base (0x94FE5C) in all its files and its code is interleaved
+  0x590040..0x5A3640; one `--multifile` group of all fgobj files is worse (114 against 118: it inlines the callee
+  of `SetFieldBit`).
+- `UiMgr::End` takes the recept that was given to `Begin` (`End(IUiRecept*)`, not used): the original sets `r1`
+  in front of 135 of its 136 calls (`mov r1, #0` after `Begin(NULL)`, `add r1, sp, #12` after `Begin(&recept)`).
+- The order of the constants of member function pointers can show an inline helper of the header: a constant
+  used first by an inline function of the class comes before the ones of every .cpp function
+  (`BsMenuMailbox::IsIdle`, `BsMenuSendMailMe::IsIdle`: the letter window waits and the mailbox/title is idle,
+  used by `State_In` and `State_Out`; `Calc` comes before the states).
+- armlink moves a section that ends with a tail call in front of its target, also from another object
+  (`--tailreorder`, "Tail calling Section ... placed before ..."), and turns the branch into a `nop`. A 4-byte
+  `…Entry` function (`nop` in front of its callee) is such a tail-calling function: ARMCC did not inline the
+  callee, so the callee was not visible in its translation unit (the big callees, `ResetSub`, also in the same
+  file). Where ARMCC inlines a small callee into our forwarder (`netgame::IsMultiPlayerEntry`,
+  `AcPlayer::GetStepSoundMaxSpeedEntry`), the forwarder was in another file (open: which one).
+- A destructor thunk of a secondary base that calls instead of branching (`sub r0, r0, #N; push {r4, lr};
+  bl ~X; pop {r4, pc}`, 16 bytes) belongs to a destructor that is inline in the class: ARMCC emits that form for an
+  inline destructor and `sub; b ~X` for one defined in the .cpp (tested). 38 menu classes (BsMenu*, AcPlayer,
+  ChangeStockLetter/-MyDesign, ProButtonNode, the imgdb archive mounters) have their empty destructor in the class
+  (+43). Not for BsMenuCoolbox and BsMenuRentalHaniwa: their destructor is still smaller than the original's (which
+  inlines the member destructors), so ARMCC inlines it into the deleting destructor (open).
+  Any `inline` destructor gives that thunk, also `inline X::~X()` in the .cpp. Open: `~BsMenuLetterStock` gets
+  bigger when inline (552 against 352 bytes: ARMCC inlines more member destructors into an inline destructor),
+  so one of its member destructors is probably not inline in the original.
+- The `SvUpdate...Checksum` functions (one checksum of the save data each) only branch to the checksum function of
+  the part: they are in a file of their own (dSvChecksumUpdate.cpp), otherwise ARMCC inlines the callee. The ones in
+  front of a Thumb callee end in a `nop` followed by armlink's ARM-to-Thumb veneer (`add ip, pc, #1; bx ip`); 29 such
+  veneers got their own start in symbols.json, and match.py takes a `nop` in front of a veneer of the target as the
+  branch. In the checksum functions the original keeps the data pointer and/or the calculated value in locals
+  (`const u32* data = &checksum + 1;`, `const u32 calculated = SvCalcChecksum(...); return checksum == calculated;`).
+- `g_PlayerWork` is defined in a file of its own (dPlayerWork.cpp): dPlayerApi reads its members over literals of the
+  exact member address (+10 there; open: `Func5C7230` copies the date differently then).
+- `SelectCase` of IFlowRecept takes the condition as `s32` (`cmp; movne #0; moveq #1` instead of `eor #1`).
+- `UiMgr`/`SendMailMe`: see above; `SvInsectConvention`/`SvFishingConvention::GetPlace...`: `place < 3 ?
+  &array[place] : &array[0]` (`addlt`), `Control1Button::SetSeOk` reads the button into a local,
+  `imgdb::IndexInfo::Initialize` is `*this = IndexInfo();` (one word store).
+- The deleting destructor (and the thunks) call the complete destructor instead of copying it when the destructor is
+  big enough for ARMCC; the size counts the calls of empty out-of-line destructors that armlink later replaced by
+  `nop`. A deleting destructor of 16 bytes in the original next to our copied body means such a call is missing:
+  `BsSkb` has four single readers (made and destroyed one by one, no `__aeabi_vec_ctor`) and destroys
+  `lyt::TextCheck`, whose empty destructor exists at 0x524C88 (`bx lr` behind its constructor; TextCheck is written in
+  lyt/dTextCheck.cpp except the two functions that ask ugc::Mgr). Open: `DragIconGroup` (7 calls, the original calls).
+- Empty destructors in a file of their own (no address, armlink removed them): `SvMailMelody` (~SvMail), and
+  `SvBulletinBoardMessage` (~BsMenuBbsEditer). `FieldRect::iterator` has its constructor 0x52F7D4 and empty
+  destructor 0x52F7EC in dFieldRect.cpp (the destructor of BsMenuMyDesignSelect calls it).
+- `mov r0, rX; strb rY, [r0, #k]` in the original where we store directly: a call of a tiny out-of-line setter whose
+  only instruction armlink put in the place of the call (`SvRoom::SetWallpaperParam/SetFlooringParam`, defined
+  without address in dSvHouse.cpp).
+- A loop whose base register the original computes once before the loop (`add r5, rThis, #68` then `addcc r0, r5,
+  ...`) is an inline member function of the member (`SoundHandleSet::DetachAll/StopAll/IsAnyAttached`); a loop behind
+  `mov r4, r6` is an inline member function of the class itself (`SoundObj::UpdateHandles`). Open: `SoundObj<N>::
+  StartSound/HoldSound/PrepareSound` inline `PrepareStart` in the original (we call it, three callers).
+- `sead::SoundHandle::~SoundHandle` has the same code as the one of nw: one copy at 0x138BDC is the element destructor
+  of the handle arrays of both. `// 0x... (folded)` above an inline definition in a header now registers the address
+  for calls and literals (addresses.py).
+- `BaseResourceMgr::Get` keeps the result in a variable and breaks out of the loop (`T* resource = NULL; ... break;`).
+- `pia::common::SimpleContainer<T, N>`: N is an `int` (the RTTI names `SimpleContainer<..., 4>`, mangled `Li4E`);
+  with `u32` the vtable names (`4u`) did not resolve. match.py: `__2swprintf` is `swprintf`.

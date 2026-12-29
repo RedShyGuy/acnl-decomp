@@ -9,6 +9,12 @@ WordInfo::WordInfo() : color(4), begin(-1), buf(-1)
 {
 }
 
+// (no address: armlink removed it and replaced its calls by nop)
+WordInfo::~WordInfo()
+{
+    // empty (in the original too)
+}
+
 // (the whole 12 bytes with the padding byte: the original copies them as a block)
 // 0x005F565C (name is ours)
 WordInfo& WordInfo::operator=(const WordInfo& info)

@@ -96,13 +96,16 @@ bool SvSharedData::IsValid(bool isLogged)
 // 0x00710174 (name is ours)
 void SvSharedDataUnk0::UpdateChecksum()
 {
-    checksum = SvCalcChecksum(&checksum + 1, sizeof(SvSharedDataUnk0) - sizeof(u32));
+    const u32* data = &checksum + 1;
+    checksum = SvCalcChecksum(data, sizeof(SvSharedDataUnk0) - sizeof(u32));
 }
 
 // 0x00710198 (name is ours)
 bool SvSharedDataUnk0::IsChecksumValid()
 {
-    return checksum == SvCalcChecksum(&checksum + 1, sizeof(SvSharedDataUnk0) - sizeof(u32));
+    const u32* data = &checksum + 1;
+    const u32 calculated = SvCalcChecksum(data, sizeof(SvSharedDataUnk0) - sizeof(u32));
+    return checksum == calculated;
 }
 
 // 0x007136FC (name is ours)
@@ -117,7 +120,8 @@ bool SvPlayer::IsChecksum1Valid(u32 index, bool isLogged)
 {
     (void)index;
     (void)isLogged;
-    return checksum1 == SvCalcChecksum(&checksum1 + 1, 0x6B84);
+    const u32 calculated = SvCalcChecksum(&checksum1 + 1, 0x6B84);
+    return checksum1 == calculated;
 }
 
 // 0x0076F0B4 (name is ours)
@@ -201,13 +205,16 @@ bool SvGardenDataUnk52BB0::IsChecksumValid()
 // 0x00758D18 (name is ours)
 void SvSaveHeader::UpdateChecksum()
 {
-    headerChecksum = SvCalcChecksum(&headerChecksum + 1, sizeof(SvSaveHeader) - sizeof(u32));
+    const u32* data = &headerChecksum + 1;
+    headerChecksum = SvCalcChecksum(data, sizeof(SvSaveHeader) - sizeof(u32));
 }
 
 // 0x00758D3C (name is ours)
 bool SvSaveHeader::IsChecksumValid()
 {
-    return headerChecksum == SvCalcChecksum(&headerChecksum + 1, sizeof(SvSaveHeader) - sizeof(u32));
+    const u32* data = &headerChecksum + 1;
+    const u32 calculated = SvCalcChecksum(data, sizeof(SvSaveHeader) - sizeof(u32));
+    return headerChecksum == calculated;
 }
 
 // 0x0075A2B4 (name is ours)
@@ -220,7 +227,8 @@ void SvStrcData::UpdateChecksum()
 bool SvStrcData::IsChecksumValid(bool isLogged)
 {
     (void)isLogged;
-    return checksum == SvCalcChecksum(&checksum + 1, sizeof(SvStrcData) - sizeof(u32));
+    const u32 calculated = SvCalcChecksum(&checksum + 1, sizeof(SvStrcData) - sizeof(u32));
+    return checksum == calculated;
 }
 
 // 0x00758F24 (name is ours)
@@ -312,50 +320,6 @@ void SvPrepareSaveAll()
 {
     SvGetSaveMemoryChecked()->secureValue.saveInitialized = 1;
     GetGardenPlus()->UpdateChecksums();
-}
-
-// 0x00119850 (name is ours)
-void SvUpdateNpcDataChecksum()
-{
-    GetGardenPlus()->data.npcData.UpdateChecksum();
-}
-
-// 0x0071015C (name is ours)
-void SvUpdateSharedUnk0Checksum()
-{
-    GetGardenPlus()->sharedData.unk_0x0.UpdateChecksum();
-}
-
-// 0x0071CD68 (name is ours)
-void SvUpdateCensusChecksum()
-{
-    GetGardenPlus()->sharedData.playerStats.UpdateChecksum();
-}
-
-// 0x0071E660 (name is ours)
-void SvUpdateMinigameDataChecksum()
-{
-    SvGetSaveMemoryChecked();
-    GetGardenData()->minigameData.UpdateChecksum();
-}
-
-// 0x00720894 (name is ours)
-void SvUpdateSharedUnk24Checksum()
-{
-    static_cast<SvSharedDataUnk24*>(SvGetSharedUnk24())->UpdateChecksum();
-}
-
-// 0x00720AE4 (name is ours)
-void SvUpdateUnk52BB0Checksum()
-{
-    SvGetSaveMemoryChecked();
-    GetGardenData()->unk_0x52BB0.UpdateChecksum();
-}
-
-// 0x0070FA8C (name is ours)
-void SvUpdateSharedDataChecksums()
-{
-    GetGardenPlus()->sharedData.UpdateChecksums();
 }
 
 // The checksum of the villager data is Thumb code.

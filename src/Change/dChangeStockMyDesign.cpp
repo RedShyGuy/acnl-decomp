@@ -142,17 +142,6 @@ ChangeStockMyDesign::ChangeStockMyDesign() : m_FirstIconIndex(0), m_IsSetUp(fals
     m_pPaneName = "N_desgn_pos_00";
 }
 
-// 0x002F94E0 slot 0x00
-// 0x002F94B8 (deleting dtor)
-// 0x007787D4 (thunk 6280)
-// 0x00776250 (thunk 2624)
-// 0x0077623C (deleting thunk 2624)
-// 0x007787BC (deleting thunk 6280)
-ChangeStockMyDesign::~ChangeStockMyDesign()
-{
-    // (only the members are destroyed)
-}
-
 // 0x00724510 (name is ours)
 bool ChangeStockMyDesign::HasDesign(s32 index)
 {

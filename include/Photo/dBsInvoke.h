@@ -9,7 +9,7 @@ namespace photo {
 class BsInvoke : public ::Base
 {
 public:
-    BsInvoke(); // ctor address unknown
+    BsInvoke(); // 0x005B47C4
     virtual ~BsInvoke(); // 0x005B4894 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x005B4854 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Initialize(); // 0x005B46BC slot 0x0C | slot vf_0x0C of oml::framework::Process

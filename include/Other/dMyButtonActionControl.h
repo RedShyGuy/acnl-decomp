@@ -8,6 +8,7 @@
 class MyButtonActionControl : public ::ButtonActionControl
 {
 public:
-    virtual ~MyButtonActionControl(); // 0x00328F90 slot 0x00 | slot vf_0x00 of ssys::st::List
+    // (inline: the original never calls it directly, its owners destroy the base)
     // 0x00328F80 slot 0x04 | slot vf_0x04 of ssys::st::List (deleting dtor)
+    virtual ~MyButtonActionControl() {} // 0x00328F90 slot 0x00 | slot vf_0x00 of ssys::st::List
 };

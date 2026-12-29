@@ -57,7 +57,7 @@ void ExplainBookContent::SetTimeText(s32 index)
     script::WordFix<20> word;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&word, "SYS_Referencebook", index - 1, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_TimeText.SetText(&word);
     m_TimeText.CommitText();
     FitTextBox(m_Layout.FindTextBox("T_hbtnt_01"), &word);
@@ -69,7 +69,7 @@ void ExplainBookContent::SetSeasonText(s32 index)
     script::WordFix<30> word;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&word, "SYS_Referencebook", index - 1, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_SeasonText.SetText(&word);
     m_SeasonText.CommitText();
     FitTextBox(m_Layout.FindTextBox("T_season_01"), &word);
@@ -82,7 +82,7 @@ void ExplainBookContent::SetSizeInchText(u32 size)
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->GetPhrase()->SetTag4_19(size, 0);
     script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_BOOK_SIZE_INCH, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_SizeText.SetText(&word);
     m_SizeText.CommitText();
 }
@@ -94,7 +94,7 @@ void ExplainBookContent::SetSizeMmText(u32 size)
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->GetPhrase()->SetTag4_20(size, 0);
     script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_BOOK_SIZE_MM, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_SizeText.SetText(&word);
     m_SizeText.CommitText();
 }
@@ -113,7 +113,7 @@ void ExplainBookContent::UpdateTexts()
             script::WordFix<20> word;
             script::UiMgr::s_pInstance->Begin(NULL);
             script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_BOOK_TIME, 0);
-            script::UiMgr::s_pInstance->End();
+            script::UiMgr::s_pInstance->End(NULL);
             m_TimeLabel.SetText(&word);
             m_TimeLabel.CommitText();
         }
@@ -126,7 +126,7 @@ void ExplainBookContent::UpdateTexts()
             script::WordFix<20> word;
             script::UiMgr::s_pInstance->Begin(NULL);
             script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_BOOK_LOCATION, 0);
-            script::UiMgr::s_pInstance->End();
+            script::UiMgr::s_pInstance->End(NULL);
             m_TimeLabel.SetText(&word);
             m_TimeLabel.CommitText();
         }
@@ -139,7 +139,7 @@ void ExplainBookContent::UpdateTexts()
             script::WordFix<20> word;
             script::UiMgr::s_pInstance->Begin(NULL);
             script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_BOOK_TIME, 0);
-            script::UiMgr::s_pInstance->End();
+            script::UiMgr::s_pInstance->End(NULL);
             m_TimeLabel.SetText(&word);
             m_TimeLabel.CommitText();
         }
@@ -200,7 +200,7 @@ void ExplainBookContent::SetNameText()
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2C0(name, 0);
         script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_BOOK_NAME, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         m_NameText.SetText(&word);
         m_NameText.CommitText();
     }
@@ -303,7 +303,7 @@ void ExplainBookContent::Setup(ssys::ma::lyt::ArcResAccReader* reader)
         script::WordFix<20> word;
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_BOOK_SEASON, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         m_SeasonLabel.SetText(&word);
         m_SeasonLabel.CommitText();
     }
@@ -311,7 +311,7 @@ void ExplainBookContent::Setup(ssys::ma::lyt::ArcResAccReader* reader)
         script::WordFix<20> word;
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_BOOK_RECORD_SIZE, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         m_SizeLabel.SetText(&word);
         m_SizeLabel.CommitText();
     }

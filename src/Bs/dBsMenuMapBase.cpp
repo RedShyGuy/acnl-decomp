@@ -220,7 +220,7 @@ const script::IWord* BsMenuMapBase::GetMapNameText(u32 index)
     if (index < 15) {
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->ReadWord(&word, "STR_Map_name", s_MapNameLabels[index], 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
     }
     static_cast<script::IWord&>(m_Text).Copy(word);
     return &m_Text;
@@ -250,7 +250,7 @@ const script::IWord* BsMenuMapBase::GetBuildingText(u32 index)
     if (index < 16) {
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->ReadWord(&word, "STR_Map_name", s_BuildingLabels[index], 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
     }
     static_cast<script::IWord&>(m_Text).Copy(word);
     return &m_Text;
@@ -522,7 +522,7 @@ const script::IWord* BsMenuMapBase::GetTitleText()
     script::WordFix<21> word;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&word, "STR_Map_name", STR_MAP_NAME_CAMPGROUND, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     static_cast<script::IWord&>(m_Text).Copy(word);
     return &m_Text;
 }
@@ -625,7 +625,7 @@ const script::IWord* BsMenuMapBase::GetTourText(u32 index)
     if (index < 10) {
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->ReadWord(&word, "STR_Map_name", s_TourLabels[index], 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
     }
     static_cast<script::IWord&>(m_Text).Copy(word);
     return &m_Text;

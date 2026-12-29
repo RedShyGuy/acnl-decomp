@@ -25,6 +25,6 @@ void ReadHomeText(const SvPlayer* player, u32 index, script::IWord* out)
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2BC(town, 0);
     }
     script::UiMgr::s_pInstance->ReadWord(&text, "HOME", index, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     out->Copy(text);
 }

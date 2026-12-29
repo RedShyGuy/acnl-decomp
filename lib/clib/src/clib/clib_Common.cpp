@@ -130,8 +130,8 @@ void __ARM_common_memset4_12(void* destination, int value)
     words[2] = fill;
 }
 
-// 0x0077A638 (name is ours)
-void __ARM_common_memset2_3(void* destination, int value)
+// 0x0077A638 (the name ARMCC gives the helper it calls for a 3-byte memset of a halfword-aligned object)
+void __ARM_common_memset4_3(void* destination, int value)
 {
     u32 byte = value & 0xFF;
     u32 half = byte | byte << 8;

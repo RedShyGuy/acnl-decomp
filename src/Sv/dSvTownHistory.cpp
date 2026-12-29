@@ -108,12 +108,12 @@ void SvTownHistory::AddKindToday(u32 kind)
 }
 
 // 0x001B66B8 (name is ours)
-void SvTownHistory::RemovePlayer(u32 saveNo)
+void SvTownHistory::RemovePlayer(s32 saveNo)
 {
     if (saveNo >= 4) {
         return;
     }
-    RemoveEntry(this, MatchKindAndIndex(KIND_PLAYER_MOVED_IN, static_cast<s32>(saveNo)));
+    RemoveEntry(this, MatchKindAndIndex(KIND_PLAYER_MOVED_IN, saveNo));
 }
 
 // 0x001B67AC (name is ours)
@@ -171,12 +171,12 @@ void SvTownHistory::Add(s8 kind, s8 index, const SvDate* date)
 }
 
 // 0x001B6970 (name is ours)
-void SvTownHistory::RemoveVillager(u32 index)
+void SvTownHistory::RemoveVillager(s32 index)
 {
     if (index >= 10) {
         return;
     }
-    RemoveEntry(this, MatchKindAndIndex(KIND_VILLAGER_MOVED_IN, static_cast<s32>(index)));
+    RemoveEntry(this, MatchKindAndIndex(KIND_VILLAGER_MOVED_IN, index));
 }
 
 // 0x001B6A64 (name is ours)

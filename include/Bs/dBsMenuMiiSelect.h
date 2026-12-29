@@ -39,7 +39,13 @@ public:
     ASSERT_SIZE(Room, 0x2C0);
 
     BsMenuMiiSelect(); // 0x00289F3C
-    ~BsMenuMiiSelect(); // 0x0028A118 slot 0x00
+    // 0x0028A108 (deleting dtor)
+    // 0x00777678 (thunk)
+    // 0x00777664 (deleting thunk)
+    ~BsMenuMiiSelect() // 0x0028A118 slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     // 0x0028A108 slot 0x04 (deleting dtor)
     oml::framework::Result Initialize(); // 0x002895D0 slot 0x0C
     oml::framework::Result Finalize(); // 0x00289890 slot 0x18

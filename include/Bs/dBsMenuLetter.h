@@ -39,7 +39,13 @@ public:
     {
     }
     // 0x001FCB54 (deleting dtor)
-    virtual ~BsMenuLetter(); // 0x001FCB64 slot 0x00
+    // 0x001FCB54 (deleting dtor)
+    // 0x00777144 (thunk)
+    // 0x00777130 (deleting thunk)
+    virtual ~BsMenuLetter() // 0x001FCB64 slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     oml::framework::Result Initialize(); // 0x001FBDAC slot 0x0C
     oml::framework::Result Finalize(); // 0x001FC400 slot 0x18
     oml::framework::Result Calc(); // 0x001FC33C slot 0x24

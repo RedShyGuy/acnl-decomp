@@ -48,15 +48,6 @@ imgdb::CtrNandArchiveMounter::CtrNandArchiveMounter() : m_IsMounted(false)
 {
 }
 
-// 0x005AB618
-// 0x005AB608 (deleting dtor)
-// 0x007784A8 (thunk)
-// 0x00778498 (deleting thunk)
-imgdb::CtrNandArchiveMounter::~CtrNandArchiveMounter()
-{
-    // (only the bases are destroyed)
-}
-
 // (free blocks times the block size)
 // 0x00755D70
 // 0x007785C4 (thunk)

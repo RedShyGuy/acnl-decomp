@@ -287,6 +287,13 @@ void Func56B888()
     // empty (in the original too)
 }
 
+// 0x0012D3C8
+ssys::ma::LoadSplit::LoadSplit()
+    : m_pHeap(NULL), m_pData(NULL), m_Size(0), _D8(0), m_ChunkSize(0), m_ReadSize(0), m_Alignment(0),
+      m_State(STATE_NONE), m_IsAsync(false), m_IsCancelRequested(false)
+{
+}
+
 // 0x0056B5A0
 bool ssys::ma::LoadSplit::IsFinished() const
 {

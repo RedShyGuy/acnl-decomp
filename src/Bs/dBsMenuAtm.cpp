@@ -173,12 +173,3 @@ oml::framework::Result BsMenuAtm::Finalize()
     BsMenuMgr::Get()->m_pBsHandCursor->m_IsLocked = false;
     return oml::framework::RESULT_SUCCESS;
 }
-
-// 0x006D1E20 slot 0x00
-// 0x006D1E10 (deleting dtor)
-// 0x00778048 (thunk)
-// 0x00778034 (deleting thunk)
-BsMenuAtm::~BsMenuAtm()
-{
-    // (only the members are destroyed)
-}

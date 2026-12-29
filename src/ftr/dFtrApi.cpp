@@ -322,17 +322,8 @@ void Reset()
     g_State.isArrangeDisabled = false;
     g_State.isSitDisabled = false;
     g_Touch.Clear();
-    for (s32 z = 0; z < UnitMap::FLOOR_SIZE_Z; z++) {
-        for (s32 x = 0; x < UnitMap::FLOOR_SIZE_X; x++) {
-            g_UnitMap.floor[z][x] = -1;
-            if (x < UnitMap::TOP_SIZE && z < UnitMap::TOP_SIZE) {
-                g_UnitMap.top[z][x] = -1;
-            }
-        }
-    }
-    for (u32 i = 0; i < FtrActors::NUM; i++) {
-        g_FtrActors.actors[i] = NULL;
-    }
+    g_UnitMap.Clear();
+    g_FtrActors.Clear();
 }
 
 // 0x004E193C (name is ours)
@@ -2454,17 +2445,8 @@ void SetupStageFtr()
     if (stage::IsKind(stage::KIND_POLICE, stage)) {
         return;
     }
-    for (u32 i = 0; i < FtrActors::NUM; i++) {
-        g_FtrActors.actors[i] = NULL;
-    }
-    for (s32 z = 0; z < UnitMap::FLOOR_SIZE_Z; z++) {
-        for (s32 x = 0; x < UnitMap::FLOOR_SIZE_X; x++) {
-            g_UnitMap.floor[z][x] = -1;
-            if (x < UnitMap::TOP_SIZE && z < UnitMap::TOP_SIZE) {
-                g_UnitMap.top[z][x] = -1;
-            }
-        }
-    }
+    g_FtrActors.Clear();
+    g_UnitMap.Clear();
     g_Touch.Clear();
     if (stage::IsKind(stage::KIND_OUTDOOR, stage)) {
         // the invisible seats of the campsite
@@ -3472,17 +3454,8 @@ void ResetFtrSystem()
         request.position.y = 0.0f;
         request.position.z = 0.0f;
     }
-    for (u32 i = 0; i < FtrActors::NUM; i++) {
-        g_FtrActors.actors[i] = NULL;
-    }
-    for (s32 z = 0; z < UnitMap::FLOOR_SIZE_Z; z++) {
-        for (s32 x = 0; x < UnitMap::FLOOR_SIZE_X; x++) {
-            g_UnitMap.floor[z][x] = -1;
-            if (x < UnitMap::TOP_SIZE && z < UnitMap::TOP_SIZE) {
-                g_UnitMap.top[z][x] = -1;
-            }
-        }
-    }
+    g_FtrActors.Clear();
+    g_UnitMap.Clear();
     ClearFlags();
     BsFtrMgr::s_pInstance = NULL;
     g_IsFtrAppearing = false;

@@ -344,15 +344,6 @@ BsMenuEdit::BsMenuEdit()
     m_CanvasBytes = m_CanvasWidth * m_CanvasHeight * 2;
 }
 
-// 0x0019931C slot 0x00
-// 0x00776E48 (thunk)
-// 0x00776E34 (deleting thunk)
-// 0x0019930C (deleting dtor)
-BsMenuEdit::~BsMenuEdit()
-{
-    // (only the members are destroyed)
-}
-
 // 0x00196E98 slot 0x0C
 oml::framework::Result BsMenuEdit::Initialize()
 {

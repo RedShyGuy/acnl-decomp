@@ -27,4 +27,10 @@ u8 libms::FlowNode::GetKind() const
     return m_pNode->kind;
 }
 
+// 0x00756AC0 (name is ours)
+void libms::FlowNode::GetParam(u32* param) const
+{
+    *param = m_pNode->param;
+}
+
 } // namespace libms

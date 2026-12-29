@@ -65,7 +65,7 @@ inline void BsMenuWhatTreeIsThisTree::AddLabelLine(u32 label)
     script::WordFix<RollTextHistory::TEXT_LENGTH> text;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_Tree", label, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     AddLine(&text);
 }
 
@@ -76,7 +76,7 @@ void BsMenuWhatTreeIsThisTree::RollResidents()
         script::WordFix<RollTextDate::TEXT_LENGTH> heading;
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->ReadWord(&heading, "SYS_Tree", SYS_TREE_RESIDENTS, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         StartHeading(&heading);
         m_Distance += s_Spacing.heading;
         m_SubStep++;
@@ -101,7 +101,7 @@ void BsMenuWhatTreeIsThisTree::RollResidents()
             script::UiMgr::s_pInstance->Begin(NULL);
             script::UiMgr::s_pInstance->GetPhrase()->SetWord2B4(name, 0);
             script::UiMgr::s_pInstance->ReadWord(&text, "SYS_Tree", SYS_TREE_PLAYER_NAME, 0);
-            script::UiMgr::s_pInstance->End();
+            script::UiMgr::s_pInstance->End(NULL);
             StartLine(&text, RollText::START_Y);
             m_SubStep++;
             m_Distance += s_Spacing.line;
@@ -128,7 +128,7 @@ void BsMenuWhatTreeIsThisTree::RollResidents()
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2B8(name, 0);
         script::UiMgr::s_pInstance->ReadWord(&text, "SYS_Tree", SYS_TREE_VILLAGER_NAME, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         StartLine(&text, RollText::START_Y);
         m_VillagerIndex = i + 1;
         m_SubStep++;
@@ -149,7 +149,7 @@ void BsMenuWhatTreeIsThisTree::RollTown()
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->GetPhrase()->SetWord2B4(town, 0);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_Tree", SYS_TREE_TOWN, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     StartLine(&text, RollText::START_Y);
     m_Distance = s_Spacing.group;
     m_Step++;
@@ -165,7 +165,7 @@ void BsMenuWhatTreeIsThisTree::RollHistoryTitle()
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->GetPhrase()->SetWord2B4(town, 0);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_Tree", SYS_TREE_HISTORY_TITLE, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     StartLine(&text, RollText::START_Y);
     m_Step++;
     m_SubStep = 0;
@@ -191,7 +191,7 @@ void BsMenuWhatTreeIsThisTree::RollMayor()
         script::WordFix<RollTextDate::TEXT_LENGTH> heading;
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->ReadWord(&heading, "SYS_Tree", SYS_TREE_MAYOR, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         StartHeading(&heading);
     }
     SvPlayer* mayor = Func27AC0C(&GetGardenData()->players);
@@ -202,7 +202,7 @@ void BsMenuWhatTreeIsThisTree::RollMayor()
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->GetPhrase()->SetWord2B4(name, 0);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_Tree", SYS_TREE_MAYOR_NAME, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     AddLine(&text);
     m_Step++;
     m_SubStep = 0;
@@ -227,7 +227,7 @@ void BsMenuWhatTreeIsThisTree::RollMayorTookOffice()
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->GetPhrase()->SetWord2B4(name, 0);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_Tree", SYS_TREE_MAYOR_TOOK_OFFICE, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     AddLine(&text);
     m_Step++;
     m_SubStep = 0;
@@ -282,7 +282,7 @@ void BsMenuWhatTreeIsThisTree::State_RollHistory()
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2B4(name, 0);
         script::UiMgr::s_pInstance->ReadWord(&text, "SYS_Tree", SYS_TREE_PLAYER_MOVED_IN, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         AddLine(&text);
         return;
     }
@@ -298,7 +298,7 @@ void BsMenuWhatTreeIsThisTree::State_RollHistory()
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2B8(name, 0);
         script::UiMgr::s_pInstance->ReadWord(&text, "SYS_Tree", SYS_TREE_VILLAGER_MOVED_IN, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         AddLine(&text);
         return;
     }
@@ -353,7 +353,7 @@ void BsMenuWhatTreeIsThisTree::State_RollHistory()
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2CC(name, 0);
         script::UiMgr::s_pInstance->ReadWord(&text, "SYS_Tree", SYS_TREE_PROJECT_COMPLETED, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         AddLine(&text);
         return;
     }
@@ -424,7 +424,7 @@ void BsMenuWhatTreeIsThisTree::RollVisitors()
         script::WordFix<RollTextDate::TEXT_LENGTH> heading;
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->ReadWord(&heading, "SYS_Tree", SYS_TREE_VISITORS, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         StartHeading(&heading);
     }
     script::WordFix<RollTextHistory::TEXT_LENGTH> text;
@@ -443,7 +443,7 @@ void BsMenuWhatTreeIsThisTree::RollVisitors()
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->GetPhrase()->SetTag4_6(number, 0);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_Tree", label, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     StartLine(&text, RollText::START_Y - s_Spacing.heading);
 }
 
@@ -551,7 +551,7 @@ void BsMenuWhatTreeIsThisTree::AddDate(const SvDate* date)
     script::UiMgr::s_pInstance->GetPhrase()->SetMonth(date->month, 0);
     script::UiMgr::s_pInstance->GetPhrase()->SetDay(date->day, 0);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_Tree", SYS_TREE_DATE, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     StartHeading(&text);
 }
 

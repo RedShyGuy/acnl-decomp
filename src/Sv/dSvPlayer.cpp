@@ -2170,3 +2170,14 @@ bool AddPermitPoints(SvPlayer* player, s32 points, bool isFromVillager)
     flags->SetPermitPoints(total);
     return true;
 }
+
+// 0x00717478
+bool SvEmoticons::HasAny() const
+{
+    for (u32 i = 0; i < 0x28; i++) {
+        if (emoticons[i] != 0) {
+            return true;
+        }
+    }
+    return false;
+}

@@ -610,14 +610,3 @@ BsMenuItemChange::BsMenuItemChange()
       m_DisabledMask(0), m_Unknown0xEE(0), m_Unknown0xF0(-1), m_IsDecided(true), m_WindowKind(10)
 {
 }
-
-// 0x002B003C (name after the RTTI)
-// 0x007776AC (deleting thunk 40)
-// 0x007776C0 (thunk 40)
-// 0x002B002C (deleting dtor)
-// 0x00774C88 (thunk 164)
-// 0x00774C74 (deleting thunk 164)
-BsMenuItemChange::~BsMenuItemChange()
-{
-    // (only the members are destroyed)
-}

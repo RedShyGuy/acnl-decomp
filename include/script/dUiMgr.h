@@ -26,7 +26,8 @@ public:
 
     // the recept of the next texts (NULL: none)
     void Begin(IUiRecept* recept); // 0x005EB3C8
-    void End(); // 0x005EB3AC
+    // (recept: the one given to Begin; not used)
+    void End(IUiRecept* recept); // 0x005EB3AC
     // the string of the list and index of the string lists with the inserted words into word; true: found
     bool ReadWord(IWord* word, const char* label, u32 index, u32 isColored); // 0x005EB434
     // the string of the list and label with the inserted words into word; true: found

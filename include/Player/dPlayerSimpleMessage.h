@@ -60,14 +60,21 @@ public:
     inline s32 GetBeginNumber() const; // 0x007247BC
     inline bool IsActive() const; // 0x007247B0 (name is ours)
 
-    u8 m_IsActive : 1;           // 0x79 bit 0: the message runs
-    u8 m_IsMixRequested : 1;     // 0x79 bit 1: the start adds the mix 36 of the music (TrackMixer::MIX_UNKNOWN_36)
-    u8 m_IsMixAdded : 1;         // 0x79 bit 2: the mix 36 was added
-    u8 m_Unknown79_3 : 1;        // 0x79 bit 3 (set at the start)
-    u8 m_IsEndCallRequested : 1; // 0x79 bit 4: the end calls Func150150 (ModuleOutdoor)
-    u8 m_IsTimerRequested : 1;   // 0x79 bit 5: the talk gets the timer of 180 frames
-    u8 m_IsTimerSet : 1;         // 0x79 bit 6
-    u8 m_Unknown79_7 : 1;        // 0x79 bit 7
+    union
+    {
+        struct
+        {
+            u8 m_IsActive : 1;           // 0x79 bit 0: the message runs
+            u8 m_IsMixRequested : 1;     // 0x79 bit 1: the start adds the mix 36 of the music (TrackMixer::MIX_UNKNOWN_36)
+            u8 m_IsMixAdded : 1;         // 0x79 bit 2: the mix 36 was added
+            u8 m_Unknown79_3 : 1;        // 0x79 bit 3 (set at the start)
+            u8 m_IsEndCallRequested : 1; // 0x79 bit 4: the end calls Func150150 (ModuleOutdoor)
+            u8 m_IsTimerRequested : 1;   // 0x79 bit 5: the talk gets the timer of 180 frames
+            u8 m_IsTimerSet : 1;         // 0x79 bit 6
+            u8 m_Unknown79_7 : 1;        // 0x79 bit 7
+        };
+        u8 m_Flags; // 0x79 (Reset clears the byte as a whole)
+    };
     sead::FixedSafeString<64> m_File;      // 0x7C the message file
     s32 m_BeginNumber;                     // 0xC8 the number at the begin of the talk
     s32 m_LastNumber;                      // 0xCC the number of the last jump

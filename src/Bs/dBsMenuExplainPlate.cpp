@@ -778,14 +778,3 @@ BsMenuExplainPlate::BsMenuExplainPlate()
       m_ItemKind(item::KIND_END), m_ItemIndex(0), m_IsFish(false), m_IsHandCursorDisabled(false)
 {
 }
-
-// 0x002DA06C slot 0x00
-// 0x002DA05C (deleting dtor)
-// 0x00777878 (thunk 40)
-// 0x00777864 (deleting thunk 40)
-// 0x00774CAC (thunk 164)
-// 0x00774C98 (deleting thunk 164)
-BsMenuExplainPlate::~BsMenuExplainPlate()
-{
-    // (only the members are destroyed)
-}

@@ -86,13 +86,7 @@ public:
         }
         return m_pFramework->IsParticipant(stationId);
     }
-    u32 GetErrorCode() const // 0x00747B88
-    {
-        if (m_pFramework == NULL) {
-            return 0;
-        }
-        return m_pFramework->GetErrorCode();
-    }
+    u32 GetErrorCode() const; // 0x00747B88
     u8 GetErrorKind() const // 0x00747B9C
     {
         if (m_pFramework == NULL) {
@@ -128,13 +122,7 @@ public:
         return m_pFramework->IsLoggedIn(ignoresBlock);
     }
     bool IsHost() const; // 0x00747C6C
-    bool IsInternet(bool ignoresBlock) const // 0x00747C80
-    {
-        if (m_pFramework == NULL) {
-            return false;
-        }
-        return m_pFramework->IsInternet(ignoresBlock);
-    }
+    bool IsInternet(bool ignoresBlock) const; // 0x00747C80
 
     Sender m_Sender;              // 0x00
     u32 unk_0xB4;

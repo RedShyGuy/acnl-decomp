@@ -48,7 +48,7 @@ void nw::snd::internal::driver::SoundThread::Initialize()
 // 0x004CB3E4 | nintendogs:callgraph [tier A]
 nw::snd::internal::driver::SoundThread& nw::snd::internal::driver::SoundThread::GetInstance()
 {
-    // 0x00AE58B8
+    // 0x00AE58B8 (guard 0x009761A4)
     static SoundThread s_SoundThread;
     return s_SoundThread;
 }

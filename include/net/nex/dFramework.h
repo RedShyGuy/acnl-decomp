@@ -257,13 +257,7 @@ public:
         }
     }
     u8 GetErrorLevel() const { return m_Error.m_Level; } // 0x007480E8
-    bool IsInitialized(bool ignoresBlock) const // 0x007480F0
-    {
-        if (m_IsBlocked && !ignoresBlock) {
-            return false;
-        }
-        return m_State != UNINITIALIZED;
-    }
+    bool IsInitialized(bool ignoresBlock) const; // 0x007480F0
     s64 GetSessionTime() const { return m_MatchInfo.time; } // 0x00748118
     bool IsBlocked() const { return m_IsBlocked; } // 0x00748128
     const nn::pia::StationId& GetHostStationId() const { return m_MatchInfo.hostStation; } // 0x00748134

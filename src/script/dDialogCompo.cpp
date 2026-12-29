@@ -136,7 +136,7 @@ void DialogCompo::Compose(const Arg& arg)
         }
         strMgr->GetAttribute(&m_Attribute, arg.name, arg.number);
     }
-    ui->End();
+    ui->End(&recept);
     if (!isOk) {
         return;
     }

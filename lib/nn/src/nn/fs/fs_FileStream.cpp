@@ -46,6 +46,7 @@ void nn::fs::FileStream::Flush()
 }
 
 // 0x00345F60 slot 0x30 (name is ours)
+// 0x00778060 (thunk 4)
 s32 nn::fs::FileStream::Write(const void* buffer, size_t size, bool flush)
 {
     s32 writtenSize;
@@ -54,6 +55,7 @@ s32 nn::fs::FileStream::Write(const void* buffer, size_t size, bool flush)
 }
 
 // 0x00345F9C slot 0x38 (name is ours)
+// 0x00778098 (thunk 4)
 void nn::fs::FileStream::SetSize(s64 size)
 {
     nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TrySetSize(size));
@@ -66,12 +68,14 @@ nn::Result nn::fs::FileStream::TrySeek(s64 offset, PositionBase base)
 }
 
 // 0x00345FD8 slot 0x34
+// 0x007780BC (thunk 4)
 nn::Result nn::fs::FileStream::TryWrite(s32* writtenSize, const void* buffer, size_t size, bool flush)
 {
     return FileBase::TryWrite(writtenSize, buffer, size, flush);
 }
 
 // 0x00349714 slot 0x3C (falls through into FileBase::TrySetSize)
+// 0x00778058 (thunk 4)
 nn::Result nn::fs::FileStream::TrySetSize(s64 size)
 {
     return FileBase::TrySetSize(size);

@@ -47,10 +47,3 @@ ButtonActionControlTouchOkAnmSwitch::ButtonActionControlTouchOkAnmSwitch()
 {
     // (only the members are constructed)
 }
-
-// 0x004DC22C (name after the RTTI)
-// 0x004DC200 (deleting dtor)
-ButtonActionControlTouchOkAnmSwitch::~ButtonActionControlTouchOkAnmSwitch()
-{
-    // (only the members are destroyed)
-}

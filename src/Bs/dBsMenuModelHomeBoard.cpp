@@ -81,7 +81,7 @@ inline void ReadUiWord(script::WordFix<N>* word, u32 label)
 {
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(word, "SYS_2D_UI", label, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
 }
 
 // (inline) the control is busy with a chosen button (the original asks IsSelectOkDone twice)
@@ -199,7 +199,7 @@ void BsMenuModelHomeBoard::SetupHouse()
             script::UiMgr::s_pInstance->Begin(NULL);
             script::UiMgr::s_pInstance->GetPhrase()->SetWord2B4(name, 0);
             script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_SHOWCASE_FAVORITE_OF, 0);
-            script::UiMgr::s_pInstance->End();
+            script::UiMgr::s_pInstance->End(NULL);
             m_ButtonTexts[BUTTON_TRASH].SetTextFit(&word);
         }
     } else {
@@ -235,7 +235,7 @@ void BsMenuModelHomeBoard::SetupInfoTexts()
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->GetPhrase()->SetWord2BC(town, 0);
     script::UiMgr::s_pInstance->ReadWord(&townText, "SYS_2D_UI", SYS_2D_UI_SHOWCASE_TOWN, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_InfoTexts[1].SetTextFit(&townText);
     // the player
     script::WordFix<9> name;
@@ -245,7 +245,7 @@ void BsMenuModelHomeBoard::SetupInfoTexts()
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->GetPhrase()->SetWord2B4(name, 0);
     script::UiMgr::s_pInstance->ReadWord(&nameText, "SYS_2D_UI", SYS_2D_UI_SHOWCASE_PLAYER, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_InfoTexts[2].SetTextFit(&nameText);
     // the HHA points (with the theme)
     script::WordNumDigit points;
@@ -262,7 +262,7 @@ void BsMenuModelHomeBoard::SetupInfoTexts()
     } else {
         script::UiMgr::s_pInstance->ReadWord(&pointsText, "SYS_2D_UI", SYS_2D_UI_SHOWCASE_HHA_POINTS, 0);
     }
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_InfoTexts[3].SetTextFit(&pointsText);
     // the date of the last update (year in the low half, then month and day)
     const SvDate& date = m_pHouse->updateDate;
@@ -272,7 +272,7 @@ void BsMenuModelHomeBoard::SetupInfoTexts()
     script::UiMgr::s_pInstance->GetPhrase()->SetMonth(date.month, 0);
     script::UiMgr::s_pInstance->GetPhrase()->SetDay(date.day, 0);
     script::UiMgr::s_pInstance->ReadWord(&dateText, "SYS_2D_UI", SYS_2D_UI_SHOWCASE_UPDATED, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_InfoTexts[4].SetTextFit(&dateText);
 }
 
@@ -1149,13 +1149,4 @@ void BsMenuModelHomeBoard::SetupPhoto()
         material->GetTexMapAry()[0].Set(info);
         material->SetCacheDirty();
     }
-}
-
-// 0x00319010 (name after the RTTI)
-// 0x00319000 (deleting dtor)
-// 0x00777A50 (thunk)
-// 0x00777A3C (deleting thunk)
-BsMenuModelHomeBoard::~BsMenuModelHomeBoard()
-{
-    // (only the members are destroyed)
 }

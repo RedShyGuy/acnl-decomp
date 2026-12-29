@@ -26,7 +26,13 @@ public:
     // the archive is read and the layout built (one part per call, Kind); true: done
     virtual bool Setup(ssys::ma::lyt::ArcResAccReader* reader, u32 kind); // 0x0031FE00 slot 0x14
     // 0x003201A8 (deleting dtor)
-    virtual ~LetterDragPostWindow(); // 0x003201B8 slot 0x18
+    // 0x003201A8 (deleting dtor)
+    // 0x00778C94 (thunk)
+    // 0x00778C7C (deleting thunk)
+    virtual ~LetterDragPostWindow() // 0x003201B8 slot 0x18
+    {
+        // (only the members are destroyed)
+    }
 
     // the icon of the slot is shown and usable (or hidden)
     void SetLetterVisible(u32 slot, bool visible); // 0x0031FC88

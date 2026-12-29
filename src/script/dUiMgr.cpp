@@ -77,7 +77,7 @@ void UiMgr::Begin(IUiRecept* recept)
 }
 
 // 0x005EB3AC
-void UiMgr::End()
+void UiMgr::End(IUiRecept*)
 {
     IUiRecept* recept = m_System.m_pRecept;
     if (recept != NULL) {

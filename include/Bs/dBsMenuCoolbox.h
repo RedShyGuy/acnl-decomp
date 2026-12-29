@@ -34,16 +34,7 @@ public:
 
 private:
     // (inline copy) the item of a node index (the island box or the pockets; the empty item for the others)
-    const SvFgName* GetItem(s32 index) // 0x00713FDC
-    {
-        if (m_Stock.IsIconIndex(index)) {
-            return m_Stock.GetItem(index);
-        }
-        if (m_Window.IsPocketSlot(index)) {
-            return m_Window.GetItem(index);
-        }
-        return &SvFgName::s_Empty;
-    }
+    const SvFgName* GetItem(s32 index); // 0x00713FDC
     // (inline) the node index of an empty slot on the side of a node index (-1: none)
     s32 FindEmptyIndex(s32 index);
     // (inline) the stock and the window rest

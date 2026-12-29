@@ -7,6 +7,8 @@ MoveFromTalkRecept::MoveFromTalkRecept()
 }
 
 // 0x002E5E24 slot 0x00 | slot vf_0x00 of script::ITalkRecept
+// 0x00773BB0 (thunk 124)
+// 0x00773B64 (deleting thunk 124)
 MoveFromTalkRecept::~MoveFromTalkRecept()
 {
 }

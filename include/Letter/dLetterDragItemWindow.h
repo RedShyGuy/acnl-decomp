@@ -24,7 +24,13 @@ public:
     // (armlink removed the tail call: falls into LetterDragWindowBase::Finalize)
     void Finalize(); // 0x00320A18 slot 0x10
     // 0x0031FB38 (deleting dtor)
-    virtual ~LetterDragItemWindow(); // 0x0031FB48 slot 0x14
+    // 0x0031FB38 (deleting dtor)
+    // 0x00778C68 (thunk)
+    // 0x00778C50 (deleting thunk)
+    virtual ~LetterDragItemWindow() // 0x0031FB48 slot 0x14
+    {
+        // (only the members are destroyed)
+    }
 
     // the letters come in / go out
     void RequestOpen(); // 0x0031F790

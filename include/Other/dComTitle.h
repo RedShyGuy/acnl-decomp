@@ -32,7 +32,8 @@ public:
           m_IsBells(false), m_IsAddress(false), m_Value(0), m_Decimals(0)
     {
     }
-    virtual ~ComTitle(); // 0x006A4C6C slot 0x00
+    virtual ~ComTitle() {} // 0x006A4C6C slot 0x00
+    // 0x006A4BF4 slot 0x04 (deleting dtor)
     // 0x006A4BF4 (deleting dtor)
 
     // the title text (a Sys2DUiLabel)

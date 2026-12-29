@@ -60,6 +60,37 @@ public:
         }
     }
 
+    // the sounds of all handles are detached (name is ours)
+    void DetachAll()
+    {
+        for (s32 i = 0; i < N; i++) {
+            m_Handles[i].DetachSound();
+        }
+    }
+
+    // a handle has a sound (name is ours)
+    bool IsAnyAttached() const
+    {
+        bool isAttached = false;
+        for (s32 i = 0; i < N; i++) {
+            if (m_Handles[i].IsAttached()) {
+                isAttached = true;
+                break;
+            }
+        }
+        return isAttached;
+    }
+
+    // the sounds of all handles are stopped (name is ours)
+    void StopAll(s32 fadeFrames)
+    {
+        for (s32 i = 0; i < N; i++) {
+            if (m_Handles[i].IsAttached()) {
+                m_Handles[i].Stop(fadeFrames);
+            }
+        }
+    }
+
     // a free handle, else the one with the lowest priority if the new sound's priority is not lower (-1: none)
     s32 FindFreeIndex(u32 soundId);
     // the same as a handle (NULL: none)

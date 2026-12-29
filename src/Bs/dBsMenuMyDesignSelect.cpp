@@ -512,14 +512,3 @@ BsMenuMyDesignSelect::BsMenuMyDesignSelect()
       m_DisabledMask(0), m_AllowsOthers(true), m_AllowsSpecial(true), m_IsBusy(false), m_DisabledStep(0)
 {
 }
-
-// 0x0031B8EC slot 0x00
-// 0x0031B8D4 (deleting dtor)
-// 0x00774CF4 (thunk 164)
-// 0x00777A74 (thunk 40)
-// 0x00777A60 (deleting thunk 40)
-// 0x00774CE0 (deleting thunk 164)
-BsMenuMyDesignSelect::~BsMenuMyDesignSelect()
-{
-    // (only the members are destroyed)
-}

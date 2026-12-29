@@ -578,6 +578,7 @@ def header_addresses():
             stmt = ''
             pending_copies = []
             pending_address, pending_del, pending_thunks = None, None, []
+            pending_folded = False
             for line in open(path, encoding='utf-8', errors='replace'):
                 # a member function that the compiler declares itself (C++03 has no "= default"), written as a
                 # comment: "// (implicit) ~X(); // 0x00255AA4"
@@ -588,6 +589,13 @@ def header_addresses():
                 st = code.strip()
                 if not line.strip():
                     pending_address, pending_del, pending_thunks = None, None, []
+                    pending_folded = False
+                # "// 0x... (folded)" above an inline definition: the code is the same as the one of another
+                # function at this address (the address resolves calls and literals, the body is compared there)
+                mc = re.match(r'\s*0x([0-9A-Fa-f]{8})\s*\(folded\)\s*$', comment) if not st else None
+                if mc:
+                    pending_address, pending_folded = int(mc.group(1), 16) & ~1, True
+                    continue
                 mc = re.match(r'\s*0x([0-9A-Fa-f]{8})(?![0-9A-Fa-f])(?!.*\((?:copy|guard|folded|import thunk))(.*)', comment) if not st else None
                 if mc:
                     mt = re.search(r'\((deleting )?thunk(?: (\d+))?\)', mc.group(2))
@@ -629,7 +637,9 @@ def header_addresses():
                 if st.endswith(';') or st.endswith(':') or one_line or sig_line:
                     decl, stmt = (one_line or stmt.strip().rstrip(';')), ''
                     address, del_addr, thunk_addrs = pending_address, pending_del, pending_thunks
+                    folded = pending_folded
                     pending_address, pending_del, pending_thunks = None, None, []
+                    pending_folded = False
                     m = re.match(r'\s*0x([0-9A-Fa-f]{8})(?![0-9A-Fa-f])', comment)
                     if m:
                         address = int(m.group(1), 16) & ~1
@@ -659,6 +669,8 @@ def header_addresses():
                     if key in out and out[key] != address:
                         dup.add(key)
                     out[key] = address
+                    if folded:
+                        FOLDED.add(key)
                     ms = re.search(r'0x([0-9A-Fa-f]{8}) slot 0x[0-9A-Fa-f]+ \(deleting\)', comment)
                     if ms:
                         del_addr = int(ms.group(1), 16) & ~1
@@ -682,7 +694,9 @@ def header_addresses():
 
 
 # (the qualified name may have template arguments: a static member of a specialization)
-VARIABLE_RE = re.compile(r'([A-Za-z_]\w*(?:<[^<>;=]*(?:<[^<>;=]*>[^<>;=]*)*>)?(?:::[A-Za-z_]\w*(?:<[^<>;=]*(?:<[^<>;=]*>[^<>;=]*)*>)?)*)\s*(?:\[[^\]]*\]\s*)*\s*(?:\)\s*\(.*\))?\s*(?:=.*)?;\s*(?://.*)?$')
+# template arguments nested up to three levels ("X<A<B>, C<D<E> > >")
+_TARGS = r'<[^<>;=]*(?:<[^<>;=]*(?:<[^<>;=]*>[^<>;=]*)*>[^<>;=]*)*>'
+VARIABLE_RE = re.compile(r'([A-Za-z_]\w*(?:' + _TARGS + r')?(?:::[A-Za-z_]\w*(?:' + _TARGS + r')?)*)\s*(?:\[[^\]]*\]\s*)*\s*(?:\)\s*\(.*\))?\s*(?:=.*)?;\s*(?://.*)?$')
 # a variable with constructor arguments ("Heap s_Heap(16, buffer, size);"), tried when VARIABLE_RE
 # does not match (a function pointer declarator would match this, too)
 VARIABLE_INIT_RE = re.compile(r'([A-Za-z_]\w*(?:<[^<>;=()]*>)?(?:::[A-Za-z_]\w*(?:<[^<>;=()]*>)?)*)\s*\(.*\);\s*(?://.*)?$')
@@ -800,6 +814,10 @@ def source_variables():
                 st, decl = re.sub(r'/\*.*?\*/', ' ', decl), ''
                 address, pending = pending, None
                 st = re.sub(r'^template\s*<\s*>\s*', '', st)
+                if re.match(r'template\s+[^<(]', st) and '(' not in st:
+                    # the explicit instantiation of a static data member of a class template
+                    # ("template const TypeInfo X<A>::s_TypeInfo;")
+                    st = re.sub(r'^template\s+', '', st)
                 if st.startswith('template'):
                     continue                      # an explicit instantiation (a function)
                 # a brace before "=" is a function body, after it an initializer list
@@ -815,7 +833,12 @@ def source_variables():
                 # "u8 s_Stacks[2][0x1000] DECOMP_ALIGN(8);" - the attribute is no name
                 st = re.sub(r'\s*(DECOMP_ALIGN\s*\([^)]*\)|__attribute__\s*\(\(.*?\)\))', '', st)
                 m = VARIABLE_RE.search(st) or VARIABLE_INIT_RE.search(st)
-                if not m or '(' in st.split(m.group(1))[0].replace('(*', ''):
+                # (a pointer declarator before the name: "T (*s_p)(...)", "void (X::*const X::s_Funcs[N])()")
+                # (template arguments of the type may hold parentheses: "LinkList<T, offsetof(T, m_Node)>")
+                prefix = st.split(m.group(1))[0] if m else ''
+                while re.search(r'<[^<>]*>', prefix):
+                    prefix = re.sub(r'<[^<>]*>', '', prefix)
+                if not m or '(' in re.sub(r'\(\s*(?:[A-Za-z_][\w:]*::)?\*', '', prefix):
                     continue
                 name = m.group(1)
                 full = name if not ns or name.startswith(ns[0] + '::') else '::'.join(ns + [name])

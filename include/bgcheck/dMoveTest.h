@@ -35,7 +35,9 @@ struct MoveTest
     };
 
     MoveTest(); // 0x006153BC
-    ~MoveTest() {}
+    // empty and out of line: the destructors of its owners call it, armlink replaced the calls by nop and
+    // removed its body (no address)
+    ~MoveTest();
     // forgets the hits of the last test
     void Reset(); // 0x006153A4
     // the default mask of the test

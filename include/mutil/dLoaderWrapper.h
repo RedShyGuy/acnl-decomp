@@ -13,8 +13,9 @@ class LoaderWrapper : public ::ssys::ma::LoadSplit
 public:
     // (inline: the nodes of the managers construct it)
     LoaderWrapper() {}
-    virtual ~LoaderWrapper(); // 0x005B2470 slot 0x00 | slot vf_0x00 of ssys::st::ListNode
+    // (inline: the destructors of the manager nodes call the LoadSplit destructor directly)
     // 0x005B2460 slot 0x04 | slot vf_0x04 of ssys::st::ListNode (deleting dtor)
+    virtual ~LoaderWrapper() {} // 0x005B2470 slot 0x00 | slot vf_0x00 of ssys::st::ListNode
 
     // the file is freed (for BaseResourceMgr; name is ours)
     void Unload() { Reset(); }

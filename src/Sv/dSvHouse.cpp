@@ -546,3 +546,15 @@ s16 SvRoom::GetLampCount(u32 kind) const
 {
     return flags.lampCounts[kind];
 }
+
+// (no address: armlink put the store in the place of its calls and removed it)
+void SvRoom::SetWallpaperParam(u8 param)
+{
+    flags.unk_0x20 = param;
+}
+
+// (no address: armlink put the store in the place of its calls and removed it)
+void SvRoom::SetFlooringParam(u8 param)
+{
+    flags.unk_0x21 = param;
+}

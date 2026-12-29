@@ -77,17 +77,6 @@ ChangeStockLetter::ChangeStockLetter() : m_IsSetUp(false), m_FirstIconIndex(0)
     m_pPaneName = "N_desgn_pos_00";
 }
 
-// 0x002CCB90 slot 0x00
-// 0x002CCB80 (deleting dtor)
-// 0x007787A8 (thunk 6280)
-// 0x0077622C (thunk 2624)
-// 0x00776218 (deleting thunk 2624)
-// 0x00778790 (deleting thunk 6280)
-ChangeStockLetter::~ChangeStockLetter()
-{
-    // (only the members are destroyed)
-}
-
 // 0x0071FA1C
 bool ChangeStockLetter::IsIconIndex(s32 index) const
 {

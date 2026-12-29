@@ -44,15 +44,6 @@ imgdb::SdArchiveMounter::SdArchiveMounter() : m_IsMounted(false), m_IsInserted(f
 {
 }
 
-// 0x005AAF28
-// 0x005AAF18 (deleting dtor)
-// 0x007783F4 (thunk)
-// 0x007783E4 (deleting thunk)
-imgdb::SdArchiveMounter::~SdArchiveMounter()
-{
-    // (only the bases are destroyed)
-}
-
 // (falls into nn::fs::IsSdmcInserted)
 // 0x00346284 | nintendogs:callgraph [tier C]
 bool imgdb::SdArchiveMounter::IsInsert()

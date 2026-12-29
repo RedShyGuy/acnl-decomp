@@ -195,7 +195,7 @@ inline void ShowTimerResult()
     number.Func312CD4(BsTimeBelWindow::s_State.counts[1], 2, 6, 3);
     script::UiMgr::s_pInstance->GetPhrase()->SetTag4_6(number, 2);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", SYS_2D_UI_TIMER_RESULT, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     BsBalloonChat::s_pInstance->ShowTimer(&text);
 }
 
@@ -1853,7 +1853,7 @@ oml::framework::Result BsTimeBelWindow::Initialize()
         nw::lyt::TextBox* slash = m_ClockLayout.FindTextBox("T_slsh");
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->ReadWord(&m_Word, "SYS_2D_UI", SYS_2D_UI_SETUP_TIME_DATE_SEPARATOR, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         slash->SetString(reinterpret_cast<const wchar_t*>(m_Text), 0);
     }
     m_pWeekday = m_ClockLayout.FindTextBox("T_yobi");
@@ -1865,7 +1865,7 @@ oml::framework::Result BsTimeBelWindow::Initialize()
     nw::lyt::TextBox* colonShadow = m_TimerLayout.FindTextBox("S_cnm_00");
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&m_Word, "SYS_2D_UI", SYS_2D_UI_TIME_SEPARATOR, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     colon->SetString(reinterpret_cast<const wchar_t*>(m_Text), 0);
     colonShadow->SetString(reinterpret_cast<const wchar_t*>(m_Text), 0);
     m_pAmPm = m_ClockLayout.FindTextBox("T_time_ampm_00");
@@ -2420,15 +2420,6 @@ BsTimeBelWindow::BsTimeBelWindow()
 {
     m_Unknown664[0] = 0;
     m_Unknown664[1] = 0;
-}
-
-// 0x00295E68 slot 0x00 | slot vf_0x00 of oml::framework::Process
-// 0x00295E58 (deleting dtor)
-// 0x007757C4 (thunk)
-// 0x007757B0 (deleting thunk)
-BsTimeBelWindow::~BsTimeBelWindow()
-{
-    // (only the members are destroyed)
 }
 
 // 0x0081941C

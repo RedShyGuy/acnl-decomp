@@ -2,7 +2,7 @@
 #include "photo/dBsInvoke.h"
 
 namespace photo {
-// ctor address unknown
+// 0x005B47C4
 photo::BsInvoke::BsInvoke()
 {
 }

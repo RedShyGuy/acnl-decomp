@@ -92,7 +92,7 @@ void ContentList::SetupItems()
         script::WordFix<64> title;
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->ReadWord(&title, "STR_LifeSupport_Title", static_cast<u8>(id - 1), 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         m_Items[row].m_Title.SetText(&title);
         m_Items[row].m_Title.CommitText();
         s32 limit;
@@ -115,7 +115,7 @@ void ContentList::SetupItems()
             script::WordFix<32> text;
             script::UiMgr::s_pInstance->Begin(NULL);
             script::UiMgr::s_pInstance->ReadWord(&text, "STR_LifeSupport_Limit", static_cast<u8>(limit), 0);
-            script::UiMgr::s_pInstance->End();
+            script::UiMgr::s_pInstance->End(NULL);
             m_Items[row].m_Limit.SetText(&text);
             m_Items[row].m_Limit.CommitText();
         }

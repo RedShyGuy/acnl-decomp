@@ -22,7 +22,13 @@ public:
     // (inline in the factory 0x007F09CC)
     BsMenuNumberInput() : m_IsOkDisabled(1), m_SeOk(static_cast<SeID>(0)), m_Result(0) {}
     // 0x002C952C (deleting dtor)
-    virtual ~BsMenuNumberInput(); // 0x002C953C slot 0x00
+    // 0x002C952C (deleting dtor)
+    // 0x00777798 (thunk)
+    // 0x00777784 (deleting thunk)
+    virtual ~BsMenuNumberInput() // 0x002C953C slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     oml::framework::Result Initialize(); // 0x002C8F88 slot 0x0C
     oml::framework::Result Finalize(); // 0x002C931C slot 0x18
     oml::framework::Result Calc(); // 0x002C9104 slot 0x24

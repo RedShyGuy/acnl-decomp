@@ -26,7 +26,13 @@ public:
 
     BsMenuLetterStock(); // 0x002C89F4 (name after the RTTI)
     // 0x002C8B78 (deleting dtor)
-    virtual ~BsMenuLetterStock(); // 0x002C8B88 slot 0x00
+    // 0x002C8B78 (deleting dtor)
+    // 0x00777774 (thunk)
+    // 0x00777760 (deleting thunk)
+    virtual ~BsMenuLetterStock() // 0x002C8B88 slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     oml::framework::Result Initialize(); // 0x002C8338 slot 0x0C
     oml::framework::Result Finalize(); // 0x002C8904 slot 0x18
     oml::framework::Result Calc(); // 0x002C8680 slot 0x24

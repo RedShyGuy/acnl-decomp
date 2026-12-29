@@ -288,7 +288,7 @@ oml::framework::Result BsMenuMelody::Initialize()
                 script::UiMgr::s_pInstance->ReadWord(&m_PositionNames[i], "SYS_2D_UI", s_PositionLabels[i], 0);
             }
         }
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         m_IsLetter = m_Kind == BsMenuMgr::MENU_MELODY_1;
         if (m_IsLetter) {
             SvMail* mail = GetLetterMail();
@@ -530,13 +530,4 @@ oml::framework::Result BsMenuMelody::Finalize()
 // 0x001FE0BC (name after the RTTI)
 BsMenuMelody::BsMenuMelody() : m_TouchedIcon(-1), m_InitStep(0)
 {
-}
-
-// 0x001FE240 slot 0x00 (name after the RTTI)
-// 0x001FE230 (deleting dtor)
-// 0x00777168 (thunk)
-// 0x00777154 (deleting thunk)
-BsMenuMelody::~BsMenuMelody()
-{
-    // (only the members are destroyed)
 }

@@ -29,11 +29,8 @@ public:
         STATE_CANCELING = 6,   // the thread resets it
     };
 
-    LoadSplit() // 0x0012D3C8
-        : m_pHeap(NULL), m_pData(NULL), m_Size(0), _D8(0), m_ChunkSize(0), m_ReadSize(0), m_Alignment(0),
-          m_State(STATE_NONE), m_IsAsync(false), m_IsCancelRequested(false)
-    {
-    }
+    // (out of line: the original calls it from everywhere)
+    LoadSplit(); // 0x0012D3C8
     virtual ~LoadSplit(); // 0x0013CA08 slot 0x00
     // when the file is in the buffer
     virtual void OnLoaded();  // 0x0056B854 slot 0x08

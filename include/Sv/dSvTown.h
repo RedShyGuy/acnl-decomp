@@ -31,6 +31,9 @@ void SetBits16(u16* value, u32 bits); // 0x00318394
 struct SvBulletinBoardMessage {
     // (game code of the bulletin board, not decompiled yet) cleared
     SvBulletinBoardMessage(); // 0x003011F4 (Thumb)
+    // (empty, in a file of its own: the original calls it from the destructor of BsMenuBbsEditer and armlink put a nop
+    // in the place of the call)
+    ~SvBulletinBoardMessage();
     // (game code of the bulletin board, not decompiled yet; names are ours) the town name / the player name from a word
     // (NULL: cleared) / cleared, then used with a date / cleared / the bit 0x20 of usedFlag
     void Func1186E4(const script::IWord* town); // 0x001186E4 (Thumb)
@@ -483,8 +486,9 @@ struct SvTownHistory {
     // the kind of a structure (s_StructureKinds; none: not added) with today's date
     void AddStructure(u32 structure); // 0x001B67AC
     // the entry of a player / a villager / the (first) entry of the kind of a structure is removed
-    void RemovePlayer(u32 saveNo); // 0x001B66B8
-    void RemoveVillager(u32 index); // 0x001B6970
+    // (the numbers are signed: the original compares with bge)
+    void RemovePlayer(s32 saveNo); // 0x001B66B8
+    void RemoveVillager(s32 index); // 0x001B6970
     void RemoveStructure(u32 structure); // 0x001B6A64
     // (copies in the area 0x0070Cxxx) the entry of the index (NULL behind the last) / the structure of a kind
     // (StructureId; STRUCTURE_EMPTY_SPACE: none)

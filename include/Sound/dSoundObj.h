@@ -34,8 +34,17 @@ public:
     {
         if (m_HandleSet.m_Handles[index].m_pSound != NULL) {
             SetSoundVolume(m_Volume, index);
-            SoundHandleSetBase::ApplyParam(&m_HandleSet.m_Handles[index], m_PlayerPriority, &m_HandleSet.m_Params[index], m_Pan,
+            const s32 priority = m_PlayerPriority;
+            SoundHandleSetBase::ApplyParam(&m_HandleSet.m_Handles[index], priority, &m_HandleSet.m_Params[index], m_Pan,
                                            m_SurroundPan);
+        }
+    }
+
+    // the same for all handles (name is ours)
+    void UpdateHandles()
+    {
+        for (s32 i = 0; i < T0; i++) {
+            UpdateHandle(i);
         }
     }
 
@@ -61,9 +70,7 @@ SoundObj<T0>::~SoundObj()
 template <int T0>
 void SoundObj<T0>::Stop()
 {
-    for (s32 i = 0; i < T0; i++) {
-        m_HandleSet.m_Handles[i].DetachSound();
-    }
+    m_HandleSet.DetachAll();
     SoundObjBase::Stop();
 }
 
@@ -71,22 +78,9 @@ template <int T0>
 void SoundObj<T0>::SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative)
 {
     SoundObjBase::SetPosition(world, relative);
-    bool isPlaying = false;
-    for (s32 i = 0; i < T0; i++) {
-        if (m_HandleSet.m_Handles[i].m_pSound != NULL) {
-            isPlaying = true;
-            break;
-        }
-    }
-    if (isPlaying) {
+    if (m_HandleSet.IsAnyAttached()) {
         UpdateChanged();
-        for (s32 i = 0; i < T0; i++) {
-            if (m_HandleSet.m_Handles[i].m_pSound != NULL) {
-                SetSoundVolume(m_Volume, i);
-                SoundHandleSetBase::ApplyParam(&m_HandleSet.m_Handles[i], m_PlayerPriority, &m_HandleSet.m_Params[i],
-                                               m_Pan, m_SurroundPan);
-            }
-        }
+        UpdateHandles();
     }
     m_Counter++;
 }
@@ -255,9 +249,5 @@ void SoundObj<T0>::StopSounds(s32 fadeFrames)
     if (!m_IsActive) {
         return;
     }
-    for (s32 i = 0; i < T0; i++) {
-        if (m_HandleSet.m_Handles[i].m_pSound != NULL) {
-            m_HandleSet.m_Handles[i].Stop(fadeFrames);
-        }
-    }
+    m_HandleSet.StopAll(fadeFrames);
 }

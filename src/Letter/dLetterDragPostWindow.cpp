@@ -138,12 +138,3 @@ LetterDragPostWindow::LetterDragPostWindow()
     m_pButtonName = "B_ltr";
     m_FirstSlot = 0;
 }
-
-// 0x003201B8 slot 0x18
-// 0x003201A8 (deleting dtor)
-// 0x00778C94 (thunk)
-// 0x00778C7C (deleting thunk)
-LetterDragPostWindow::~LetterDragPostWindow()
-{
-    // (only the members are destroyed)
-}

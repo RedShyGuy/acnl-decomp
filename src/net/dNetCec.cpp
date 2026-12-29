@@ -169,7 +169,7 @@ u8 OpenBox(bool create)
         script::WordFix<64> word;
         script::UiMgr::s_pInstance->Begin(NULL);
         script::UiMgr::s_pInstance->ReadWord(&word, "HOME", 3, 0);
-        script::UiMgr::s_pInstance->End();
+        script::UiMgr::s_pInstance->End(NULL);
         char16 name[64];
         script::WordPtrSv nameWord(name, 64);
         nameWord.Copy(word);

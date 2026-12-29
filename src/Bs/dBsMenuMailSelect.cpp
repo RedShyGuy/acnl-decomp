@@ -252,12 +252,3 @@ BsMenuMailSelect::BsMenuMailSelect()
     : m_NameIndex(-1), m_PendingNameIndex(-1), m_SelectedIndex(-1), m_InitStep(0), m_IsDecided(true)
 {
 }
-
-// 0x002B21D4 (name after the RTTI)
-// 0x002B21C4 (deleting dtor)
-// 0x00777708 (thunk)
-// 0x007776F4 (deleting thunk)
-BsMenuMailSelect::~BsMenuMailSelect()
-{
-    // (only the members are destroyed)
-}

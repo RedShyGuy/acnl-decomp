@@ -37,13 +37,13 @@ void BsMenuRandomHeadsUp::UpdateTexts()
     script::WordFix<128> title;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&title, "SYS_2D_Rndmatch_Title", m_Index, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_Title.SetText(&title);
     m_Title.CommitText();
     script::WordFix<450> message;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&message, "SYS_2D_Rndmatch", m_Index, 0);
-    script::UiMgr::s_pInstance->End();
+    script::UiMgr::s_pInstance->End(NULL);
     m_Message.SetText(&message);
     m_Message.CommitText();
 }

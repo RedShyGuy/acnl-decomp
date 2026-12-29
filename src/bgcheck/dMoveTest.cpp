@@ -513,6 +513,12 @@ MoveTest::MoveTest() : m_Flags(0), m_PrevFlags(0), m_HitNum(0), m_Hits()
 {
 }
 
+// (no address: armlink removed it and replaced its calls by nop)
+MoveTest::~MoveTest()
+{
+    // empty (in the original too)
+}
+
 // 0x00615238
 u32 MoveTest::GetDefaultMask()
 {

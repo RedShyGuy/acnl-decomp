@@ -179,8 +179,9 @@ inline s32 GetVisitorFlag(const VisitorLocalInfo::Flags* flags, u32 index)
     }
 }
 
-// (inline) the case 0 if the condition holds, otherwise the case 1
-inline s32 SelectCase(u32* index, bool isFirst)
+// (inline) the case 0 if the condition holds, otherwise the case 1 (the condition is an int: the original
+// tests it with cmp instead of flipping a bool)
+inline s32 SelectCase(u32* index, s32 isFirst)
 {
     *index = isFirst ? 0 : 1;
     return IFlowRecept::RESULT_DONE;
