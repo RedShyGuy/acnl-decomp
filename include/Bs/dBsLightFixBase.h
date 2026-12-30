@@ -24,8 +24,11 @@ public:
     };
 
     BsLightFixBase(); // 0x00256B44
-    virtual ~BsLightFixBase(); // 0x00256BF0 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x00256BCC slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
+    virtual ~BsLightFixBase() // 0x00256BF0 slot 0x00 | slot vf_0x00 of oml::framework::Process
+    {
+        // (only the members are destroyed)
+    }
     virtual oml::framework::Result Initialize(); // 0x00256994 slot 0x0C | slot vf_0x0C of oml::framework::Process
     virtual oml::framework::Result Finalize(); // 0x00256B08 slot 0x18 | slot vf_0x18 of oml::framework::Process
     virtual oml::framework::Result Calc(); // 0x00256ACC slot 0x24 | slot vf_0x24 of oml::framework::Process

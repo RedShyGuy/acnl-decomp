@@ -51,7 +51,7 @@ struct TalkAttribute
     TalkAttribute(); // 0x005EA860
     // the attribute of the message of the index in the message file of the talk
     TalkAttribute(TalkSystem* talk, s32 index); // 0x005EA834
-    void SetSpeaker(u8 kind) { speaker = kind; } // 0x005EA82C
+    void SetSpeaker(u8 kind); // 0x005EA82C
     // (inline)
     void Clear()
     {
@@ -200,11 +200,7 @@ struct TalkLabel
     {
         return !m_File.isEmpty();
     }
-    void SetLabel(const char* label) // 0x00316D38
-    {
-        m_Label.copy(sead::SafeStringBase<char>(label), -1);
-        m_Flags = FLAG_LABEL;
-    }
+    void SetLabel(const char* label); // 0x00316D38
 
     u32 m_Flags;                     // 0x00
     s32 m_Index;                     // 0x04 the index of the text
@@ -440,10 +436,10 @@ public:
     void Release(); // 0x006045B4
     // back to the start (no message)
     void Reset(); // 0x006047D4
-    TalkAttribute* GetAttribute() { return m_pAttribute; } // 0x006044B4
-    ChoiceStandardWin* GetChoice() { return m_pChoice; } // 0x00604940
-    TalkPhrase* GetPhrase() { return m_pPhrase; } // 0x00604948
-    TalkFiles* GetFiles() { return &m_Files; } // 0x00603E7C
+    TalkAttribute* GetAttribute(); // 0x006044B4
+    ChoiceStandardWin* GetChoice(); // 0x00604940
+    TalkPhrase* GetPhrase(); // 0x00604948
+    TalkFiles* GetFiles(); // 0x00603E7C
 
     // (the state functions)
     void EnterIdle(); // 0x006030E8
@@ -508,6 +504,8 @@ public:
     s32 GetMessageIndex() const; // 0x0075DE94
     // no choice runs (any more; name is ours)
     bool IsChoiceEnded() const; // 0x0075DEA0
+    // the window of the running choice (no caller in the main program; name is ours)
+    ChoiceStandardWin* GetChoice() const; // 0x0075E130
     s32 GetTextNum(); // 0x0075E138
     // the number of the label of the current message
     s32 GetMessageNumber() const; // 0x0075DF98

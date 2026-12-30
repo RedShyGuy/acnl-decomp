@@ -4,3 +4,10 @@
 SoPaCaWindowBase::SoPaCaWindowBase() : m_IsLocked(false), m_IsDecided(false)
 {
 }
+
+// 0x002BCF14
+// 0x002BCF10 (deleting dtor)
+SoPaCaWindowBase::~SoPaCaWindowBase()
+{
+    // empty (in the original too)
+}

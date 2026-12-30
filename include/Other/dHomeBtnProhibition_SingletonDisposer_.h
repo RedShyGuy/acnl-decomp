@@ -9,7 +9,6 @@
 class HomeBtnProhibition::SingletonDisposer_ : public ::sead::IDisposer
 {
 public:
-    SingletonDisposer_(); // ctor address unknown
-    virtual ~SingletonDisposer_(); // 0x002E32A0 slot 0x00 | slot vf_0x00 of sead::IDisposer
-    // 0x002E3248 slot 0x04 | slot vf_0x04 of sead::IDisposer (deleting dtor)
+    explicit SingletonDisposer_(sead::Heap* heap) : IDisposer(heap, sead::IDisposer::HEAP_NULL_OPTION_CURRENT_HEAP) {}
+    virtual ~SingletonDisposer_();
 };

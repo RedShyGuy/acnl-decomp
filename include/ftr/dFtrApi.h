@@ -179,7 +179,7 @@ public:
     };
     struct Entry
     {
-        Entry() {} // 0x004E1CEC
+        Entry(); // 0x004E1CEC
 
         s32 index;                     // 0x00 (-1: none; the index of the furniture actor in FtrActors)
         u8 side;                       // 0x04 Side
@@ -200,9 +200,9 @@ public:
     // the entries become empty
     void Clear(); // 0x004E1CF0
     // the entry of the furniture actor touched on layer (NULL: none, or the furniture cannot be touched now)
-    const Entry* Get(u32 layer); // 0x004E1DF0
+    const Entry* Get(u8 layer); // 0x004E1DF0
     // the furniture actor touched on layer (NULL: none)
-    AcFtr* GetActor(u32 layer); // 0x004E193C
+    AcFtr* GetActor(u8 layer); // 0x004E193C
     // the touch of the furniture actor index by the player (false: no actor)
     bool Set(s32 index, u32 side, const nn::math::VEC3* playerPosition, const nn::math::VEC3* position,
              const nn::math::VEC3* target, const nn::math::VEC3* edge, s16 angle, f32 radius); // 0x004E1BF8
@@ -266,7 +266,7 @@ ASSERT_SIZE(NetWaits, 0x14);
 struct SeatRequest
 {
     // (an empty constructor that armlink shares; the static initializer builds the array with __aeabi_vec_ctor)
-    SeatRequest() {} // 0x001AF810
+    SeatRequest(); // 0x001AF810
 
     bool isActive;                // 0x0
     u8 stage;                     // 0x1 stage::Name

@@ -241,3 +241,9 @@ bool SvSharedDataUnk0::IsTransferableIdOfConsole() const
     const u64 id = nn::cfg::CTR::GetTransferableId(TITLE_UNIQUE_ID);
     return transferableIdLow == static_cast<u32>(id) && transferableIdHigh == static_cast<u32>(id >> 32);
 }
+
+// 0x001E0928 (empty in the original too)
+SvAcreGrass::SvAcreGrass()
+{
+    // empty (in the original too)
+}

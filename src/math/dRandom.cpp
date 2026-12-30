@@ -52,4 +52,9 @@ f32 math::Random::GetF32()
     memcpy(&value, &bits, sizeof(value));
     return value - 1.0f;
 }
+
+// 0x005669D4
+math::Random::Random(u32 seed) : m_State(seed)
+{
+}
 } // namespace math

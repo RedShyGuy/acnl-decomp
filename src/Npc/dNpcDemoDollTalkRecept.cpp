@@ -860,7 +860,7 @@ bool NpcDemoDollTalkRecept::GetName(script::WordFix<9>* name, u8* mode)
 }
 
 // 0x00725AC0 slot 0x118 | virtual slot, introduced by NpcTalkRecept
-u8 NpcDemoDollTalkRecept::GetVoice()
+u32 NpcDemoDollTalkRecept::GetVoice()
 {
     u32 voice = 0;
     if (m_Voice != 0) {

@@ -100,7 +100,7 @@ bool event::EventBase::GetEndDate(nn::fnd::DateTimeParameters* date) const
         AddDays(date, 1);
     }
     time::SetHour(date, m_Times.end.GetHour());
-    time::SetMinute(date, static_cast<s8>(m_Times.end.value));
+    time::SetMinute(date, m_Times.end.GetMinute());
     return true;
 }
 
@@ -113,7 +113,7 @@ bool event::EventBase::GetStartDate(nn::fnd::DateTimeParameters* date) const
         AddDays(date, 1);
     }
     time::SetHour(date, m_Times.start.GetHour());
-    time::SetMinute(date, static_cast<s8>(m_Times.start.value));
+    time::SetMinute(date, m_Times.start.GetMinute());
     return true;
 }
 

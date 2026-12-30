@@ -47,17 +47,7 @@ public:
     virtual ~VramExpHeap();                                         // 0x00567A24 slot 0x24
 
     // one free block over all of the heap
-    void ResetFreeList() // 0x00120BF4
-    {
-        void* memory = m_pBlockHeap->tryAlloc(sizeof(VramMemBlock), 4);
-        if (memory == NULL) {
-            return;
-        }
-        VramMemBlock* block = new (memory) VramMemBlock();
-        block->m_Size = m_Size;
-        block->m_Address = m_Address;
-        m_FreeList.InsertByPriority(block);
-    }
+    void ResetFreeList(); // 0x00120BF4
     // joins block with the free blocks next to it
     void MergeFreeBlock(VramMemBlock* block); // 0x00567314
     // (inline)

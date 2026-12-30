@@ -30,8 +30,8 @@ public:
         KIND_INPUT_BUTTON = 'IPBT',
     };
 
-    // (inline) the widget goes to the end of the list
-    Widget() : m_IsHolding(false) { s_List.PushBack(this); }
+    // (inline) the widget goes to the front of the list
+    Widget() : m_IsHolding(false) { s_List.PushFront(this); }
     // 0x004FECF4 (deleting dtor)
     virtual ~Widget() // 0x004FED24 slot 0x00
     {

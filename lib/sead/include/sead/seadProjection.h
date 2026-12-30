@@ -38,8 +38,12 @@ public:
         static const RuntimeTypeInfo::Root s_TypeInfo;
         return &s_TypeInfo;
     }
-    virtual ~Projection(); // 0x0053F248 slot 0x08
-    // 0x0053F244 slot 0x0C (deleting dtor)
+    // (inline: the original never calls it, the destructors of the derived classes inline it)
+    // 0x0053F244 (deleting dtor)
+    virtual ~Projection() // 0x0053F248 slot 0x08
+    {
+        // empty (in the original too)
+    }
     // 0 perspective, 1 orthographic
     virtual s32 getProjectionType() const = 0; // slot 0x10
     virtual void doUpdateMatrix(Matrix44<f32>* dst) const = 0; // slot 0x14

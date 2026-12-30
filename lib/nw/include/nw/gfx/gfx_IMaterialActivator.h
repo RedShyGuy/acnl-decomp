@@ -16,7 +16,8 @@ class IMaterialActivator : public GfxObject
 public:
     // (inline)
     explicit IMaterialActivator(os::IAllocator* pAllocator) : GfxObject(pAllocator) {}
-    virtual ~IMaterialActivator() {}
+    // (empty and out of line: the destructors of the three activators end with a tail call of it)
+    virtual ~IMaterialActivator(); // 0x0049E9DC (name after the class)
 
     virtual const TypeInfo* GetRuntimeTypeInfo() const = 0; // slot 0x08
     virtual void Activate(RenderContext* pRenderContext, const Material* pMaterial) = 0; // slot 0x0C

@@ -648,6 +648,7 @@ def header_addresses():
                     m = re.search(r'\(import thunk 0x([0-9A-Fa-f]{8})\)', comment)
                     if m and address is None:
                         address = int(m.group(1), 16) & ~1
+                        folded = True           # (the body is module code: not compared with the thunk)
                     if address is None or '(' not in decl or decl.startswith(('typedef', 'using', 'return')):
                         continue
                     decl = re.sub(r'^(?:(?:static|virtual|inline|explicit|extern\s+"C"|DECOMP_[A-Z_]+)\s+)+', '', decl)

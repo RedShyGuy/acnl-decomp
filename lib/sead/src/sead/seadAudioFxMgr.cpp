@@ -69,4 +69,10 @@ void sead::AudioFxMgr::clearBus(AudioGlobal::AuxBus bus, s32 fadeFrames)
         }
     }
 }
+
+// 0x00138AC8
+sead::AudioFxMgr::AudioFxMgr() : mList()
+{
+    mList.initOffset(offsetof(AudioFx, mNode));
+}
 } // namespace sead

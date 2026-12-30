@@ -160,13 +160,6 @@ BsLightDiffuseBase::BsLightDiffuseBase()
 {
 }
 
-// 0x002D7744
-// 0x002D7720 (deleting dtor)
-BsLightDiffuseBase::~BsLightDiffuseBase()
-{
-    // (only the members are destroyed)
-}
-
 // 0x007210D4 (name is ours)
 bool BsLightDiffuseBase::IsLightEnabled()
 {

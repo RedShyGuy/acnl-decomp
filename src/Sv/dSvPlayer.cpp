@@ -2174,10 +2174,25 @@ bool AddPermitPoints(SvPlayer* player, s32 points, bool isFromVillager)
 // 0x00717478
 bool SvEmoticons::HasAny() const
 {
-    for (u32 i = 0; i < 0x28; i++) {
+    for (s32 i = 0; i < 0x28; i++) {
         if (emoticons[i] != 0) {
             return true;
         }
     }
     return false;
+}
+
+// 0x006F0714
+SvPlayerUnlockedItems::SvPlayerUnlockedItems()
+{
+    Clear();
+}
+
+// 0x0024AC40
+SvPlayerUnlockedItems& SvPlayerUnlockedItems::operator=(const SvPlayerUnlockedItems& other)
+{
+    for (u32 i = 0; i < 0xBA; i++) {
+        bits[i] = other.bits[i];
+    }
+    return *this;
 }

@@ -43,3 +43,8 @@ s32 SoundFaderEx::GetRemainingFrames() const
 {
     return m_Delay + m_Frames;
 }
+
+// 0x00135F64
+SoundFaderEx::SoundFaderEx() : m_Delay(0)
+{
+}

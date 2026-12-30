@@ -9,7 +9,6 @@ struct BitFlag8
     BitFlag8() : m_Bits(0) {}
 
     inline bool Test(u32 bit) const; // 0x00317B54
-    // 0x00814CD0 (copy)
     inline void Set(u32 bit, bool on); // 0x00317BE8
 
     u8 m_Bits; // 0x0
@@ -24,6 +23,8 @@ inline bool BitFlag8::Test(u32 bit) const
     return ((&m_Bits)[bit >> 3] >> (bit & 7)) & 1;
 }
 
+// 0x00317BE8
+// 0x00814CD0 (copy)
 inline void BitFlag8::Set(u32 bit, bool on)
 {
     u8* bits = &(&m_Bits)[bit >> 3];

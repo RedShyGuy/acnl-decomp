@@ -36,6 +36,7 @@ import elfmem                                   # noqa: E402
 
 BUILD_DIR = os.path.join(ROOT, 'build', 'armcc')
 NOPS = (0xE320F000, 0xE1A00000)
+THUMB_NOPS = {0xBF00, 0x46C0}          # nop, mov r8, r8
 BX_LR = 0xE12FFF1E
 R_ABS32, R_THM_CALL, R_CALL, R_JUMP24, R_REL32 = 2, 10, 28, 29, 3
 SHN_ABS = 0xFFF1
@@ -105,6 +106,7 @@ class Names:
 
     def __init__(self, version, symbols):
         self.by_name, self.starts, self.db = addresses.load_targets(version)
+        self.start_set = set(self.starts)
         self.demangled = addresses.demangle(sorted(symbols))
         self.by_source, self.empty_bodies, self.deleting = addresses.source_addresses()
         self.variables = addresses.source_variables()
@@ -522,7 +524,7 @@ class Matcher:
                 return base + symbol.value
         return None
 
-    def check_reloc(self, function, offset, rtype, index, address):
+    def check_reloc(self, function, offset, rtype, index, address, depth=0):
         """(True / False / None if it cannot be told, description) for the relocation of our word at offset"""
         obj = function.obj
         symbol = obj.elf.symbols[index]
@@ -560,23 +562,34 @@ class Matcher:
                         return word == first, name
                 return (body in ([word, BX_LR], [BX_LR]) and (word in NOPS or len(body) == 2) if body else None), name
             if target is None:
-                return None, name
+                return self.body_at(symbol.name, actual, depth), name
             # (the original may call another copy of the same function, "// 0x... (copy)")
             # (or a nop in front of it: the original's callee begins with a call that armlink removed, e.g. the
             # entry 0x0012624C of FileData::Load)
             entry = actual
             while entry < target and self.mem.in_text(entry) and self.mem.u32(entry) in NOPS:
                 entry += 4
-            return target in (actual, entry, addresses.veneer_target(self.mem, actual), addresses.COPY_OF.get(actual)), name
+            # (or our callee begins with a nop that falls into the original's target: the original calls the place
+            # behind it, e.g. 0x004D8738 behind the entry 0x004D8734 of nw::lyt::Drawer::~Drawer)
+            behind = target
+            while behind < actual and self.mem.in_text(behind) and self.mem.u32(behind) in NOPS:
+                behind += 4
+            return target in (actual, entry, addresses.veneer_target(self.mem, actual), addresses.COPY_OF.get(actual)) \
+                or behind == actual, name
         if rtype == R_THM_CALL:
             target = self.symbol_address(obj, symbol)
             hi, lo = struct.unpack_from('<HH', self.mem.mem, place - self.mem.base)
+            if hi in THUMB_NOPS and lo in THUMB_NOPS:
+                # armlink put two nops in the place of the call of an empty function (__cxa_guard_release)
+                return self.is_empty_callee(obj, symbol, target), name
             delta = (hi & 0x7FF) << 12 | (lo & 0x7FF) << 1
             delta -= (delta & 0x400000) << 1
             actual = place + 4 + delta
             if not lo & 0x1000:
                 actual &= ~3                    # blx
-            return (None if target is None else target in (actual, addresses.veneer_target(self.mem, actual))), name
+            # (a blx out of Thumb range goes to an island "b f" of armlink)
+            return (None if target is None else target in (
+                actual, addresses.veneer_target(self.mem, actual, plain_branch=not lo & 0x1000))), name
         if rtype in (R_ABS32, R_REL32):
             addend = struct.unpack_from('<i', function.data, offset)[0]
             actual = self.mem.u32(place)
@@ -637,6 +650,10 @@ class Matcher:
                 candidates = self.names.class_data(name, self.mem, self.vptr_offset(symbol.name))
                 if candidates:
                     return any((c + addend) & 0xFFFFFFFF == actual for c in candidates), name
+            if target is None and symbol.type == elf32.STT_FUNC and not addend & ~1:
+                ok = self.body_at(symbol.name, actual, depth)
+                if ok is not None:
+                    return ok, name
             if target is not None:
                 if symbol.type == elf32.STT_FUNC or self.mem.in_text(target):
                     actual &= ~1                # (bit 0: Thumb code)
@@ -657,6 +674,12 @@ class Matcher:
                         return self.original(actual, end - start) == section.data[start:end], name
                     if symbol.type != elf32.STT_OBJECT and section.name.startswith('.constdata'):
                         end = len(section.data)
+                        # (a block of only C strings: ARMCC packs the short strings of a file together, the original's
+                        # linker kept them apart, so the string at the literal is compared up to its end)
+                        parts = section.data.split(b'\0')
+                        if (section.data.endswith(b'\0') and b'\0' in section.data[start:]
+                                and all(addresses.decode_text(x) is not None for x in parts[:-1] if x)):
+                            end = section.data.index(b'\0', start) + 1
                         if not any(start <= o < end for o, _, _ in obj.elf.relocations(section)):
                             return self.original(actual, end - start) == section.data[start:end], name
             return None, name
@@ -668,19 +691,72 @@ class Matcher:
     def masked(self, function, address, count):
         """our words and the original's without what the linker fills in"""
         masks = {o: elf32.reloc_mask(t) for o, t, _ in function.relocs}
+        # (a Thumb call of ARM code: our bl is a blx in the original, bit 12 of its second halfword; check_reloc
+        # verifies the target)
+        thumb_calls = {o for o, t, _ in function.relocs if t == R_THM_CALL}
+        for o in thumb_calls:
+            if o % 4 == 0:
+                masks[o] = masks[o] | 0x10000000
         ours, theirs = [], []
         for i, w in enumerate(self.words(function)[:count]):
             keep = ~masks.get(i * 4, 0) & 0xFFFFFFFF
             if i * 4 + 2 in masks:              # a Thumb call in the middle of the word
                 keep &= 0xF800FFFF
             if i and i * 4 - 2 in masks:
-                keep &= 0xFFFFF800
+                keep &= 0xFFFFE800 if i * 4 - 2 in thumb_calls else 0xFFFFF800
             ours.append(w & keep)
             o = self.mem.u32(address + i * 4)
             if o >> 25 == 0x7D and w >> 24 == 0xEB and i * 4 in masks:
                 o = 0xEB000000              # armlink turned the bl to Thumb code into a blx
             theirs.append(o & keep)
         return ours, theirs
+
+    def body_at(self, symbol_name, actual, depth=0):
+        """True when our function without an address (an inline or implicit function, e.g. the element constructor
+        of a vec_ctor) has the same code as the original at actual, its relocation targets included"""
+        callee = self.bodies.get(symbol_name)
+        if callee is None or depth > 2 or not self.mem.in_text(actual & ~1) or callee.thumb != bool(actual & 1):
+            return None
+        address = actual & ~1
+        size = len(callee.data)
+        original = addresses.orig_size(self.names.starts, address, self.mem.text[1])
+        # (the whole function of the original: its start is known and it ends where ours ends, or armlink's fill)
+        if (size % 4 or address not in self.names.start_set or original < size
+                or (original > size and set(self.original(address + size, original - size)) != {0xFF})):
+            return None
+        ours, theirs = self.masked(callee, address, size // 4)
+        if ours != theirs:
+            return False
+        for o, t, x in callee.relocs:
+            if t == 0:
+                continue
+            ok, _ = self.check_reloc(callee, o, t, x, address, depth + 1)
+            if not ok:
+                return ok
+        return True
+
+    def is_empty_callee(self, obj, symbol, target):
+        """True when the called function is only a return (ours, or the original's for another unit)"""
+        callee = self.bodies.get(symbol.name)
+        if callee is not None:
+            if callee.thumb:
+                return callee.data[:2] == b'\x70\x47'
+            return list(self.words(callee)) == [BX_LR]
+        if target is not None and self.mem.in_text(target & ~1):
+            first = self.mem.u32(target & ~1)
+            return first == BX_LR or (target & 1 and first & 0xFFFF == 0x4770)
+        return None
+
+    def linked_thumb_nops(self, function, address):
+        """offsets of the Thumb calls that armlink replaced by two nops (an empty callee)"""
+        out = set()
+        for o, t, x in function.relocs:
+            if t != R_THM_CALL:
+                continue
+            hi, lo = struct.unpack_from('<HH', self.mem.mem, address + o - self.mem.base)
+            if hi in THUMB_NOPS and lo in THUMB_NOPS and self.check_reloc(function, o, t, x, address)[0]:
+                out.add(o)
+        return out
 
     def linked_calls(self, function, address):
         """offsets of the calls that armlink replaced by the instruction of the called function"""
@@ -697,6 +773,14 @@ class Matcher:
         ours, theirs = self.masked(function, address, size // 4)
         for o in self.linked_calls(function, address):
             theirs[o // 4] = ours[o // 4]
+        for o in self.linked_thumb_nops(function, address):
+            if o % 4 == 0:
+                theirs[o // 4] = ours[o // 4]
+            else:
+                i = o // 4
+                theirs[i] = (theirs[i] & 0xFFFF) | (ours[i] & 0xFFFF0000)
+                if i + 1 < len(theirs):
+                    theirs[i + 1] = (theirs[i + 1] & 0xFFFF0000) | (ours[i + 1] & 0xFFFF)
         if size % 4:
             # (the last halfword of Thumb code)
             ours.append(bytes(function.data[size & ~3:size]))

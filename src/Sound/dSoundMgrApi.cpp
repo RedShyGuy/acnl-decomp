@@ -1144,7 +1144,7 @@ void SoundMgr::SPlaySharedSoundWithValue(u32 soundId, const nn::math::VEC3* worl
 }
 
 // 0x00583E30
-bool SoundMgr::SIsSpeechSyllableEntry()
+bool SoundMgr::SIsSpeechSyllableEntry(const script::TalkSystem* /* talk */)
 {
     return SIsSpeechSyllable();
 }

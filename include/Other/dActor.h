@@ -40,7 +40,8 @@ public:
     virtual void OnThrownBeanLand(const nn::math::VEC3* position); // 0x0057C510 slot 0x40
 
     // the position at distance from the actor in the direction angle (with withHeight on the ground of field 0)
-    void GetPositionTo(nn::math::VEC3& out, u16 angle, f32 distance, bool withHeight) const; // 0x0076330C | libgarden [tier A]
+    // (libgarden writes the angle as u16; the original passes the Angle16 on to CalcPositionAtAngle unextended)
+    void GetPositionTo(nn::math::VEC3& out, math::Angle16 angle, f32 distance, bool withHeight) const; // 0x0076330C | libgarden [tier A]
 
     // an actor of the process class as a child of parent at position with rotation (NULL for a parent of NULL)
     static oml::framework::Process* Create(ProcName name, oml::framework::Process* parent, u32 arg,
@@ -63,7 +64,7 @@ public:
 ASSERT_SIZE(Actor, 0x48);
 
 // the position at distance from from in the direction angle (y stays; out NULL: nothing; name is ours)
-void CalcPositionAtAngle(nn::math::VEC3_* out, const nn::math::VEC3_* from, u16 angle, f32 distance); // 0x005D4EC4
+void CalcPositionAtAngle(nn::math::VEC3_* out, const nn::math::VEC3_* from, math::Angle16 angle, f32 distance); // 0x005D4EC4
 // out = from + offset turned by rotateY (a matrix of the rotation y with the translation from; out NULL: nothing;
 // a nop entry; name is ours)
 void AddRotatedOffset(nn::math::VEC3* out, const nn::math::VEC3* from, math::Angle16 rotateY,

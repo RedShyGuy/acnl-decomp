@@ -1,4 +1,5 @@
-// the tables of the EntryData (in their own file: GCC would fold them into the functions)
+// the tables of the EntryData (compiled together with dNetGameMgr_EntryData.cpp, see cmake/multifile_groups.txt:
+// the functions address them through one base literal)
 #include "netgame/dNetGameMgr.h"
 #include "netgame/dPacketHandlers.h"
 

@@ -29,8 +29,11 @@ public:
         bool m_Unknown7C;          // 0x7C
     };
 
-    virtual ~BsLightPointBase(); // 0x002AE48C slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x002AE460 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
+    virtual ~BsLightPointBase() // 0x002AE48C slot 0x00 | slot vf_0x00 of oml::framework::Process
+    {
+        // (only the members are destroyed)
+    }
     virtual oml::framework::Result Initialize(); // 0x002AE0DC slot 0x0C | slot vf_0x0C of oml::framework::Process
     virtual oml::framework::Result Finalize(); // 0x002AE414 slot 0x18 | slot vf_0x18 of oml::framework::Process
     virtual oml::framework::Result Calc(); // 0x002AE1D8 slot 0x24 | slot vf_0x24 of oml::framework::Process

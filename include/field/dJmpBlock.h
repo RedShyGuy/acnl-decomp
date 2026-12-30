@@ -41,9 +41,8 @@ public:
         m_Attribute = FIELD_ATTRIBUTE_UNKNOWN_00;
         m_Flags = 0;
     }
-    ~JmpUnit() {} // 0x0060DD38
+    ~JmpUnit(); // 0x0060DD38
 
-    // 0x0060DD60 (copy)
     JmpUnit& operator=(const JmpUnit& other); // 0x0060DCE4
 
     // the unit is raised by height (each corner height of the four triangles; name is ours)

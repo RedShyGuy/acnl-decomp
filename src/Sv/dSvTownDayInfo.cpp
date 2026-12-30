@@ -80,7 +80,7 @@ void SvTownDayInfo::SetupNewTown()
     flags = 0;
     unk_0xE = 0;
     // (one of the five native fruits)
-    townFruit = SvFgName::MakeOfKind(item::KIND_FRUIT, GetRandom(5));
+    townFruit = SvFgName(item::KIND_FRUIT, GetRandom(5));
     PlaceNewTownFruitTrees();
 }
 

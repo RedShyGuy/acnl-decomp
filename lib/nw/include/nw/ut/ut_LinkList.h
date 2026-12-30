@@ -24,6 +24,7 @@ public:
         return reinterpret_cast<LinkListNode*>(reinterpret_cast<uptr>(p) + TNodeOffset);
     }
 
+    void PushFront(T* p) { insert(begin(), GetNodeFromPointer(p)); }
     void PushBack(T* p) { insert(end(), GetNodeFromPointer(p)); }
     void Erase(T* p) { erase(GetNodeFromPointer(p)); }
 };

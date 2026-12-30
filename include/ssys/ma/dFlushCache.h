@@ -43,60 +43,9 @@ public:
         // the index of the first range that range overlaps or that lies behind it
         u32 FindIndex(const Range& range) const; // 0x0013D7C0
         // the index of the range that contains address, or of the first range behind it
-        u32 FindStartIndex(const Range& range) const // 0x0013D6D0
-        {
-            if (m_Count == 0) {
-                return 0;
-            }
-            uptr address = range.start;
-            u32 low = 0;
-            u32 high = m_Count - 1;
-            for (;;) {
-                u32 mid = (low + high) >> 1;
-                if (address < m_Ranges[mid].start) {
-                    if (mid == low) {
-                        return mid;
-                    }
-                    high = mid - 1;
-                } else {
-                    if (m_Ranges[mid].end >= address) {
-                        return mid;
-                    }
-                    if (mid == high) {
-                        return mid + 1;
-                    }
-                    low = mid + 1;
-                }
-            }
-        }
+        u32 FindStartIndex(const Range& range) const; // 0x0013D6D0
         // the index of the range that contains the end of range, or of the last range in front of it
-        u32 FindEndIndex(const Range& range) const // 0x0013D740
-        {
-            u32 count = m_Count;
-            if (count == 0) {
-                return 0;
-            }
-            uptr address = range.end;
-            u32 low = 0;
-            u32 high = count - 1;
-            for (;;) {
-                u32 mid = (low + high) >> 1;
-                if (address < m_Ranges[mid].start) {
-                    if (mid == low) {
-                        return mid == 0 ? count : mid - 1;
-                    }
-                    high = mid - 1;
-                } else {
-                    if (address <= m_Ranges[mid].end) {
-                        return mid;
-                    }
-                    if (mid == high) {
-                        return mid;
-                    }
-                    low = mid + 1;
-                }
-            }
-        }
+        u32 FindEndIndex(const Range& range) const; // 0x0013D740
         bool Intersects(const Range& range) const // 0x00748D28
         {
             const Range& found = m_Ranges[FindIndex(range)];
@@ -108,7 +57,7 @@ public:
         }
         void Add(const Range& range); // 0x00138890
         // (empty in the release build)
-        void Dump() const {} // 0x0013D7BC
+        void Dump() const; // 0x0013D7BC
 
         u32 m_Count;                  // 0x00
         bool m_IsDebug;               // 0x04

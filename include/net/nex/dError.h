@@ -18,22 +18,9 @@ public:
     // a higher level replaces the error; the same level fills a missing error code
     void Raise(u8 level, u32 errorCode); // 0x0051B764
     // clears the error unless its level is 4 or higher
-    void ClearRecoverable() // 0x0013884C
-    {
-        if (m_Level < 4) {
-            Clear();
-        }
-    }
+    void ClearRecoverable(); // 0x0013884C
     // takes the error if it is worse
-    void Merge(const Error& other) // 0x00132B88
-    {
-        if (other.m_Level > m_Level) {
-            m_Level = other.m_Level;
-            m_ErrorCode = other.m_ErrorCode;
-            m_Command = other.m_Command;
-            m_Type = other.m_Type;
-        }
-    }
+    void Merge(const Error& other); // 0x00132B88
 
     u8 m_Level;           // 0x0
     u32 m_ErrorCode;      // 0x4

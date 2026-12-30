@@ -9,5 +9,11 @@ const TypeInfo nw::gfx::IMaterialActivator::s_TypeInfo(NULL);
 // sets s_TypeInfo
 // 0x0079ED98 (static initializer)
 
+// 0x0049E9DC (name after the class)
+nw::gfx::IMaterialActivator::~IMaterialActivator()
+{
+    // empty (in the original too)
+}
+
 } // namespace gfx
 } // namespace nw

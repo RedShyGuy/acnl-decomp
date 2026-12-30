@@ -800,14 +800,6 @@ bool SvMail::Func769154(const SvFgName& item, u32 value)
     return item.Func769190();
 }
 
-// 0x00311C60
-SvMailMelody& SvMailMelody::operator=(const SvMailMelody& other)
-{
-    data[0] = other.data[0];
-    data[1] = other.data[1];
-    return *this;
-}
-
 // 0x00759DF0 (name is ours)
 u32 SvMail::GetStatus() const
 {

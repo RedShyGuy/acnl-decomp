@@ -1961,7 +1961,7 @@ bool NpcTalkRecept::SetItemWord(const SvFgName* item, u32 index)
     if (phrase == NULL) {
         return false;
     }
-    phrase->SetWord2C0(item->GetName(NULL), index);
+    phrase->SetWord2C0(script::WordFix<33>(*item, NULL), index);
     return true;
 }
 
@@ -2133,7 +2133,7 @@ bool NpcTalkRecept::SetPlayerWord(const SvPersonalId* person, u32 index)
 // 0x0023AD9C slot 0x94
 void NpcTalkRecept::Slot94()
 {
-    if (ITalkRecept::m_pOwner != NULL && SoundMgr::SIsSpeechSyllableEntry()) {
+    if (ITalkRecept::m_pOwner != NULL && SoundMgr::SIsSpeechSyllableEntry(ITalkRecept::m_pOwner)) {
         if (m_Flags.Test(FLAG_UNKNOWN_3)) {
             NpcTalkRecept** end = m_Partners.m_pEnd;
             for (NpcTalkRecept** it = m_Partners.m_pBegin; it != end; ++it) {
@@ -2291,7 +2291,7 @@ u8 NpcTalkRecept::GetMoodValue() const
 }
 
 // 0x007145A4 slot 0x118 (name is ours)
-u8 NpcTalkRecept::GetVoice()
+u32 NpcTalkRecept::GetVoice()
 {
     return 0;
 }

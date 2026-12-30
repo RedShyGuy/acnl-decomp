@@ -900,7 +900,7 @@ u8 BsInsectFieldMgr::PickInsect()
                 return item::INSECT_ID_RAINBOW_FEATHER;
             }
             if (value < 95) {
-                SvFgName feather = SvFgName::MakeOfKind(item::KIND_FEATHER, value % 7);
+                SvFgName feather(item::KIND_FEATHER, value % 7);
                 return GetInsectId(feather);
             }
         }
@@ -1471,4 +1471,17 @@ BsInsectFieldMgr::BsInsectFieldMgr()
 BsInsectFieldMgr::~BsInsectFieldMgr()
 {
     // (only the members are destroyed)
+}
+
+// 0x00206F84
+void BsInsectFieldMgr::NetInsectState::Reset()
+{
+    id = item::INSECT_ID_INVALID;
+    owner = OWNER_STAGE;
+}
+
+// 0x002AB754
+void BsInsectFieldMgr::RequestRafflesiaSearch()
+{
+    s_IsRafflesiaSearchRequested = true;
 }

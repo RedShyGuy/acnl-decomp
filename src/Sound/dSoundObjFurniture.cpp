@@ -340,3 +340,17 @@ void SoundObjFurniture::TurnOn()
         PlaySound(m_pInfo->soundOn, false);
     }
 }
+
+// 0x002D2614
+bool SoundObjFurniture::HoldLoop()
+{
+    u32 soundId = m_pInfo->soundLoop;
+    if (soundId == 0) {
+        return false;
+    }
+    if ((m_pInfo->flags & FLAG_LOOP_ONLY_ON) && !m_IsOn) {
+        return false;
+    }
+    HoldSound(soundId);
+    return true;
+}

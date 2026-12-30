@@ -34,6 +34,9 @@ public:
     };
 
     CharWriter(); // 0x004D6E38 | nintendogs:callgraph [tier A]
+    // (empty and out of line: the destructor of TextWriterBase ends with a tail call of it, which armlink replaced
+    // by a nop that falls into it)
+    ~CharWriter(); // 0x004D6EF0 (name after the class)
 
     // the scale of the font for the size
     void SetFontSize(f32 width, f32 height); // 0x004D64D0 | libgarden [tier A]

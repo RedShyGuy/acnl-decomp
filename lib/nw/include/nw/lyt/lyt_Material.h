@@ -97,7 +97,7 @@ public:
     TexSRT* GetTexSRTAry(); // 0x004BCBA8 | libgarden [tier A]
     TexCoordGen* GetTexCoordGenAry(); // 0x004BE004 | nintendogs:callseq-callee [tier A]
     // (inline, copies out of line)
-    TexMap* GetTexMapAry() { return static_cast<TexMap*>(m_pMem); } // 0x004BCBA0 (name is ours)
+    TexMap* GetTexMapAry(); // 0x004BCBA0 (name is ours)
     const TexMap* GetTexMapAry() const { return static_cast<const TexMap*>(m_pMem); } // 0x0073E858 (name is ours)
     const TexSRT* GetTexSRTAry() const; // 0x0073E860 (name is ours)
     const TexCoordGen* GetTexCoordGenAry() const; // 0x0073E900 (name is ours)

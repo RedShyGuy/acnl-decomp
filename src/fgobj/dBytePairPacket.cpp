@@ -22,4 +22,9 @@ void fgobj::BytePairPacket::Process() const
 {
     GetGardenData()->townData.dayInfo.AddBytePair(a, b);
 }
+
+// 0x0059591C
+fgobj::BytePairPacket::BytePairPacket() : a(0), b(0)
+{
+}
 } // namespace fgobj

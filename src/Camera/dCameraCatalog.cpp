@@ -11,6 +11,14 @@ CameraCatalog::CameraCatalog()
     Set(s_DefaultSetting);
 }
 
+// (out of line: BsCamera calls it)
+// 0x0022C07C slot 0x00
+// 0x0022C078 (deleting dtor)
+CameraCatalog::~CameraCatalog()
+{
+    // empty (in the original too)
+}
+
 // 0x0071430C (name is ours)
 const g3d::Camera::PerspectiveParam* CameraCatalog::InitPerspectiveParam()
 {

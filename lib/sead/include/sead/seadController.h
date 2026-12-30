@@ -38,8 +38,12 @@ public:
         static const RuntimeTypeInfo::Derive<ControllerBase> s_TypeInfo;
         return &s_TypeInfo;
     }
-    virtual ~Controller(); // 0x0053E640 slot 0x08
-    // 0x0053E63C slot 0x0C (deleting dtor)
+    // (inline: the original never calls it, the destructors of the derived classes inline it)
+    // 0x0053E63C (deleting dtor)
+    virtual ~Controller() // 0x0053E640 slot 0x08
+    {
+        // empty (in the original too)
+    }
     virtual void calc(); // 0x0053E490 slot 0x10
     virtual bool isConnected() const { return true; } // 0x00749EC8 slot 0x14
     // reads the state of the device

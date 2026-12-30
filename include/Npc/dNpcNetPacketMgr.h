@@ -60,13 +60,7 @@ public:
         }
         void Clear(); // 0x002069EC
         // nobody owns the record (inline, the copy lies in another file)
-        void Reset() // 0x00206A10
-        {
-            owner = netgame::PLAYER_NO_INVALID;
-            player = netgame::PLAYER_NO_INVALID;
-            state = STATE_0;
-            counter = 0;
-        }
+        void Reset(); // 0x00206A10
         // (an inline function of the original; its copy lies in the shared code)
         void SetPlayer(u8 no) { player = no; } // 0x00307F04
         // the unit

@@ -176,6 +176,15 @@ public:
         void AllocBuffers(sead::Heap* heap); // 0x006260A8
 
         u8* GetSendBuffer(PlayerNo no) { return m_pSendBuffers + (no - 1) * 6; }
+        // the place of a data block in the buffer (NULL: none; name is ours)
+        u8* GetData(u8 index)
+        {
+            if (index >= DATA_NUM || m_pBuffer == NULL) {
+                return NULL;
+            }
+            return m_pBuffer + s_DataOffsets[index];
+        }
+        static u32 GetDataSize(u8 index) { return s_DataSizes[index]; }
 
         static const u32 s_BufferSize;
         static const u32 s_PlayerFlagSize;
@@ -521,7 +530,7 @@ public:
     void ResetSession(); // 0x00619A88
 
     // whether the packet queue is closed
-    static s8 IsPacketQueueClosed() { return s_pInstance->m_PacketQueue.m_IsClosed; } // 0x00625568
+    static s8 IsPacketQueueClosed(); // 0x00625568
 
     static NetGameMgr* createInstance(sead::Heap* heap); // 0x00618294
 

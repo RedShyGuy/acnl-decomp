@@ -1385,7 +1385,7 @@ SvFgName BsFishFieldMgr::PickFishOfToday(const SvFgName& except)
         }
         for (s32 j = 0; j < FISH_OF_TODAY_NUM; j++) {
             if (top[j] < item::FISH_ID_EMPTY_CAN) {
-                s_FishList[j] = SvFgName::MakeOfKind(item::KIND_FISH, top[j]);
+                s_FishList[j] = SvFgName(item::KIND_FISH, top[j]);
             }
         }
         s_FishOfTodayListTime = time;

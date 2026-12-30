@@ -164,7 +164,7 @@ void ItemDragWindow::GetItemName(script::IWord* word, u32 slot)
     default:
         break;
     }
-    word->Copy(SvGetCurrentPlayer()->inventory.GetItem(slot)->GetName(NULL));
+    word->Copy(script::WordFix<33>(*SvGetCurrentPlayer()->inventory.GetItem(slot), NULL));
 }
 
 // 0x0026D7A4 (name is ours)
@@ -338,7 +338,7 @@ void ItemDragWindow::SetIconSelected(u32 slot, bool selected)
     ItemDragIconNode* node = GetIconNode(slot);
     if (selected) {
         node->m_IsPressed = true;
-        node->Animate(node->m_TouchOk, true);
+        node->Animate(node->m_TouchOk, node->m_IsPressed);
         node->Animate(node->m_SelectOk, node->m_IsPressed);
         node->m_IsActive = false;
     } else {

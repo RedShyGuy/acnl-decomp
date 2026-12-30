@@ -78,8 +78,8 @@ public:
     }
     // no flow and no message runs (name is ours)
     bool IsFinished() const; // 0x0075DD30
-    FlowSeq* GetCurrent() { return m_pCurrent; } // 0x00600CB8
-    nn::fnd::DateTimeParameters* GetDate() { return m_pDate; } // 0x00600D80
+    FlowSeq* GetCurrent(); // 0x00600CB8
+    nn::fnd::DateTimeParameters* GetDate(); // 0x00600D80
     // (inline) the state machine
     void Update() { (this->*s_StateFuncs[m_State])(); }
     // (inline) the next flow of the stack becomes the current one (none left: false)

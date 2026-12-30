@@ -55,7 +55,7 @@ public:
 
     SoundThread(); // 0x004CBB44 | nintendogs:bytes [tier A]
     // (inline; registered by the guard of GetInstance)
-    ~SoundThread() {} // 0x004CBBE4
+    ~SoundThread(); // 0x004CBBE4
 
     static SoundThread& GetInstance(); // 0x004CB3E4 | nintendogs:callgraph [tier A]
 

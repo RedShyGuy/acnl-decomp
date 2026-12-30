@@ -34,8 +34,12 @@ public:
         static const RuntimeTypeInfo::Root s_TypeInfo;
         return &s_TypeInfo;
     }
-    virtual ~LogicalFrameBuffer(); // 0x00549FD0 slot 0x08
-    // 0x00549FCC slot 0x0C (deleting dtor)
+    // (inline: the original never calls it, the destructors of the derived classes inline it)
+    // 0x00549FCC (deleting dtor)
+    virtual ~LogicalFrameBuffer() // 0x00549FD0 slot 0x08
+    {
+        // empty (in the original too)
+    }
 
     // (names are ours)
     Vector2<f32> mVirtualSize;      // 0x04

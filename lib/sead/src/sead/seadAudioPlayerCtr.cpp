@@ -263,7 +263,10 @@ u32 sead::AudioPlayerCtr::getSoundId(const char* label) const
 const char* sead::AudioPlayerCtr::getSoundLabel(u32 soundId) const
 {
     nw::snd::SoundArchive* archive = m_pSoundDataMgr->getSoundArchive();
-    if (archive == NULL || !archive->IsAvailable()) {
+    if (archive == NULL) {
+        return NULL;
+    }
+    if (!archive->IsAvailable()) {
         return NULL;
     }
     return archive->GetItemLabel(soundId);
@@ -273,7 +276,10 @@ const char* sead::AudioPlayerCtr::getSoundLabel(u32 soundId) const
 u32 sead::AudioPlayerCtr::getSoundCount() const
 {
     nw::snd::SoundArchive* archive = m_pSoundDataMgr->getSoundArchive();
-    if (archive == NULL || !archive->IsAvailable()) {
+    if (archive == NULL) {
+        return 0;
+    }
+    if (!archive->IsAvailable()) {
         return 0;
     }
     return archive->GetSoundCount();

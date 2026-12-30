@@ -35,36 +35,13 @@ public:
     typedef void (System::*StateFunction)();
 
     System(Sender* sender, SystemCallback* callback); // 0x0051897C
-    ~System() // 0x0013881C
-    {
-        s_pInstance = NULL;
-        s_FrameCount = 0;
-    }
+    ~System(); // 0x0013881C
     // the callbacks of the Impl and the state IDLE
     bool Start(); // 0x00516C24
     // back to the state NONE (the NexHeap goes)
-    void Stop() // 0x001387D4
-    {
-        if (m_State != NONE) {
-            m_Impl.DestroyNexHeap();
-            ChangeState(NONE);
-            s_FrameCount = 0;
-        }
-    }
+    void Stop(); // 0x001387D4
     // clears the error and the participants (and the requests of the sender)
-    void Reset() // 0x00138740
-    {
-        m_Error.Clear();
-        m_LocalStationId = Impl::s_InvalidStationId;
-        for (s32 i = 0; i < 4; i++) {
-            m_Participants[i].stationId = nn::pia::StationId(0xFFFFFFFD, 0xFFFFFFFF);
-            m_Participants[i].rtt = 0;
-        }
-        m_ParticipantCount = 0;
-        if (m_pSender != NULL) {
-            m_pSender->Reset();
-        }
-    }
+    void Reset(); // 0x00138740
     // a command to work on (false while one runs or after an error)
     bool SetCommand(Command* command); // 0x00516CC8
     // the state of the matchmaking for the game; the error is passed on and cleared

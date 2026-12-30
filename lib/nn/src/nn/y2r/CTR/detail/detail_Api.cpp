@@ -155,7 +155,8 @@ void SetInputLineWidth(s16 width)
 // 0x0046A24C
 size_t GetOutputBlockSize(s16 lineWidth, nn::y2r::CTR::OutputFormat format)
 {
-    size_t size = lineWidth * GetOutputFormatBytes(format) * OUTPUT_BLOCK_LINES;
+    size_t bytes = GetOutputFormatBytes(format);
+    size_t size = lineWidth * bytes * OUTPUT_BLOCK_LINES;
     if (size > MAX_OUTPUT_BLOCK_SIZE) {
         nndbgPanic();
     }
@@ -165,7 +166,8 @@ size_t GetOutputBlockSize(s16 lineWidth, nn::y2r::CTR::OutputFormat format)
 // 0x0046A298
 size_t GetOutputImageSize(s16 width, s16 height, nn::y2r::CTR::OutputFormat format)
 {
-    return width * height * GetOutputFormatBytes(format);
+    size_t bytes = GetOutputFormatBytes(format);
+    return width * height * bytes;
 }
 
 // 0x0046A2DC

@@ -36,13 +36,6 @@ void g3d::BaseAnim::ChangeAnim(nw::anim::res::ResAnim anim)
     Bind();
 }
 
-// 0x004F2DCC slot 0x00
-// 0x004F2DAC (deleting dtor)
-g3d::BaseAnim::~BaseAnim()
-{
-    // (only the members are destroyed)
-}
-
 // 0x00746D70
 f32 g3d::BaseAnim::GetEndFrame()
 {

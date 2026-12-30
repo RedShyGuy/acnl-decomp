@@ -38,5 +38,25 @@ void net::nex::Error::Clear()
     m_Command = Command::NONE;
     m_Type = 6;
 }
+
+// 0x0013884C
+void net::nex::Error::ClearRecoverable()
+{
+    if (m_Level < 4) {
+        Clear();
+    }
+}
+
+// 0x00132B88
+void net::nex::Error::Merge(const Error& other)
+{
+    if (other.m_Level > m_Level) {
+        m_Level = other.m_Level;
+        m_ErrorCode = other.m_ErrorCode;
+        m_Command = other.m_Command;
+        m_Type = other.m_Type;
+    }
+}
+
 } // namespace nex
 } // namespace net

@@ -262,5 +262,68 @@ u32 ssys::ma::FlushCache::RangeList::FindIndex(const Range& range) const
     }
 }
 
+// 0x0013D6D0
+u32 ssys::ma::FlushCache::RangeList::FindStartIndex(const Range& range) const
+{
+    if (m_Count == 0) {
+        return 0;
+    }
+    uptr address = range.start;
+    u32 low = 0;
+    u32 high = m_Count - 1;
+    for (;;) {
+        u32 mid = (low + high) >> 1;
+        if (address < m_Ranges[mid].start) {
+            if (mid == low) {
+                return mid;
+            }
+            high = mid - 1;
+        } else {
+            if (m_Ranges[mid].end >= address) {
+                return mid;
+            }
+            if (mid == high) {
+                return mid + 1;
+            }
+            low = mid + 1;
+        }
+    }
+}
+
+// 0x0013D740
+u32 ssys::ma::FlushCache::RangeList::FindEndIndex(const Range& range) const
+{
+    u32 count = m_Count;
+    if (count == 0) {
+        return 0;
+    }
+    uptr address = range.end;
+    u32 low = 0;
+    u32 high = count - 1;
+    for (;;) {
+        u32 mid = (low + high) >> 1;
+        if (address < m_Ranges[mid].start) {
+            if (mid == low) {
+                return mid == 0 ? count : mid - 1;
+            }
+            high = mid - 1;
+        } else {
+            if (address <= m_Ranges[mid].end) {
+                return mid;
+            }
+            if (mid == high) {
+                return mid;
+            }
+            low = mid + 1;
+        }
+    }
+}
+
+// 0x0013D7BC
+void ssys::ma::FlushCache::RangeList::Dump() const
+{
+    // empty (in the original too)
+}
+
 } // namespace ma
 } // namespace ssys

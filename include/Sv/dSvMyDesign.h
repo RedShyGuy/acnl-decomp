@@ -88,7 +88,7 @@ struct SvMyDesign {
     // the parts that the pattern type does not use are filled with color 12
     void FillUnusedParts(); // 0x001B406C
     // (copy for the game, name is ours) the parts 2..4 get the color index 12
-    void FillExtraParts() { std::memset(&pattern[128], 0xCC, 3 * 128 * sizeof(u32)); } // 0x001401E0
+    void FillExtraParts(); // 0x001401E0
     // the current player becomes the creator
     void SetCreatorToCurrentPlayer(); // 0x001B42E8
     // the template of the design id (with the creator "Name" of the town of the region; kind: not read, the town flag

@@ -91,6 +91,12 @@ inline bool IsSaveThreadEnded()
 }
 } // namespace
 
+// 0x00126568 (name is ours)
+bool SvIsSaveThreadAlive()
+{
+    return g_pSvProcThread != NULL;
+}
+
 // 0x00126580 (name is ours)
 void SvReleaseFinishedSaveThread()
 {

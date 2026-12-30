@@ -1,4 +1,5 @@
 #include "g3d/dAnimPack.h"
+#include "Other/dDebug.h"
 #include <new>
 #include "g3d/dModel.h"
 #include "nw/gfx/gfx_AnimOverrider.h"
@@ -48,7 +49,7 @@ g3d::AnimPack::AnimPack() : m_pAnimObject(NULL)
 // 0x004F2C88 (deleting dtor)
 g3d::AnimPack::~AnimPack()
 {
-    // empty (in the original too)
+    GAME_DEBUG_ONLY();
 }
 
 } // namespace g3d

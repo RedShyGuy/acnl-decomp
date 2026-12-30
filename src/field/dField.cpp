@@ -313,3 +313,9 @@ s32 Field::GetUnitWidth() const
 {
     return m_UnitBounds.GetWidth();
 }
+
+// 0x0057C8A8
+BgInfo::~BgInfo()
+{
+    // empty (in the original too)
+}

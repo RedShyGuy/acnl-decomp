@@ -523,3 +523,9 @@ bool SvPlayerId::IsValid() const
 {
     return pid != 0;
 }
+
+// 0x001B5138
+SvPersonalId::SvPersonalId()
+{
+    // empty (in the original too)
+}

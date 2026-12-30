@@ -1591,7 +1591,7 @@ void CameraGame::UpdateStateUnknown16()
 // 0x001A5530 (name is ours)
 f32 CameraGame::GetUnknown2()
 {
-    return 2.0f;
+    return 32.0f;
 }
 
 // 0x001A553C (name is ours)

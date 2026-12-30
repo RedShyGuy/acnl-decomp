@@ -86,5 +86,11 @@ void nw::ut::HeapBase::Finalize()
     m_Signature = 0;
 }
 
+// 0x0048BA90 slot 0x00
+nw::ut::HeapBase::~HeapBase()
+{
+    // empty (in the original too)
+}
+
 } // namespace ut
 } // namespace nw

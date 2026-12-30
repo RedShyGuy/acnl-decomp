@@ -28,8 +28,11 @@ class BaseAnim : public ::g3d::FrameController
 public:
     // (inline)
     BaseAnim() : m_pAnimObject(NULL) {}
-    virtual ~BaseAnim(); // 0x004F2DCC slot 0x00
     // 0x004F2DAC (deleting dtor)
+    virtual ~BaseAnim() // 0x004F2DCC slot 0x00
+    {
+        // (only the members are destroyed)
+    }
     nw::gfx::BaseAnimEvaluator* GetEvaluator(); // 0x004F2CB8 slot 0x08
     virtual nw::gfx::BaseAnimEvaluator* GetAnimObject() { return m_pAnimObject; } // 0x007474F8 slot 0x0C
     // another animation for the evaluator (bound again)

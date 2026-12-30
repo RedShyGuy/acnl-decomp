@@ -8,11 +8,7 @@
 #include <string.h>
 #include "decomp.h"
 #include "Item/item_Api.h"
-
-namespace script {
-template <u32 N>
-class WordFix;
-} // namespace script
+#include "script/dWordFix.h"
 
 class SvFgName
 {
@@ -103,7 +99,8 @@ public:
     // a field object: one of the names that have a FgKind
     bool IsFg() const; // 0x002FCCB8 (name is ours)
     u8 GetFgKind() const; // 0x002FCCD0 | libgarden [tier A]
-    script::WordFix<33> GetName(void* myDesign) const; // 0x002FEA78 | libgarden [tier A]
+    // the word of the name (armlink folded it with the constructor script::WordFix<33>(item, myDesign))
+    script::WordFix<33> GetName(void* myDesign) const;
     const char* GetIconName() const; // 0x005367DC | libgarden [tier A]
     s32 GetIndex() const; // 0x00769DBC | libgarden [tier A]
     // whether SvPlayerInventory::GetItem returns the item (names 0x4000..0x5FFF or the flag of its kind)
@@ -240,8 +237,9 @@ public:
     // the money item (100 .. 99,000 Bells) for an amount: roundUp the smallest at least the amount, otherwise the largest
     // at most it; the rest goes to rest (the empty item if there is none)
     static SvFgName Func6BC580(u32 amount, bool roundUp, u32* rest); // 0x006BC580
-    // the item of a kind at an index (with the default flags of its group)
-    static SvFgName MakeOfKind(u8 kind, u32 index); // 0x006BC8A4
+    // the item of a kind at an index (with the default flags of its group); a constructor: the original returns
+    // this
+    SvFgName(u8 kind, u32 index); // 0x006BC8A4 (name is ours)
     // bit 14 of the flags is cleared
     void Func6BC70C(); // 0x006BC70C
     // a Mii mask (NAME_MII_MASK) of the Mii in the item bits

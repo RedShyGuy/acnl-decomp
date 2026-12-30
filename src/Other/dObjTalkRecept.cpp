@@ -294,7 +294,7 @@ bool ObjTalkRecept::SetItemWord(const SvFgName* item, u32 index)
     if (phrase == NULL) {
         return false;
     }
-    phrase->SetWord2C0(item->GetName(NULL), index);
+    phrase->SetWord2C0(script::WordFix<33>(*item, NULL), index);
     return true;
 }
 
@@ -365,9 +365,9 @@ bool ObjTalkRecept::SetItemWordForStage(const SvFgName* item, u32 index)
         return false;
     }
     if (stage::IsKind(stage::KIND_MODEL_HOUSE, stage::GetCurrent())) {
-        phrase->SetWord2C0(item->GetName(Func6FB8CC()), index);
+        phrase->SetWord2C0(script::WordFix<33>(*item, Func6FB8CC()), index);
     } else {
-        phrase->SetWord2C0(item->GetName(NULL), index);
+        phrase->SetWord2C0(script::WordFix<33>(*item, NULL), index);
     }
     return true;
 }

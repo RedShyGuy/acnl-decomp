@@ -35,7 +35,7 @@ public:
     // from the last one by 90 or 270 degrees) and scaled; the body stays in the world
     void UpdateBox(const nn::math::VEC3& base, const math::Angle16& angle, f32 scale); // 0x006F8814
     // (inline; the copies lie in the shared code)
-    inline bool IsActive() const { return m_IsActive; } // 0x002F7364
+    bool IsActive() const; // 0x002F7364
     // leaves the world
     inline void Remove(); // 0x002F736C
 

@@ -64,12 +64,9 @@ void Initialize(); // 0x0056D064
 void Start(); // 0x0056C1DC
 void Update(); // 0x0056D2B0
 void Freeze(); // 0x0056D1C0
-// whether the time is frozen (the original calls it) / the time runs again (a copy in the shared area; names are ours)
+// whether the time is frozen / the time runs again (names are ours)
 bool IsFrozen(); // 0x0012D470
-inline void Unfreeze() // 0x0012D488
-{
-    s_State.flags &= ~FLAG_FROZEN;
-}
+void Unfreeze(); // 0x0012D488
 
 // the date of the game (the original calls it everywhere, also from this file: not inline; its code lies in the
 // shared area 0x2FBxxx, the file there is unknown)

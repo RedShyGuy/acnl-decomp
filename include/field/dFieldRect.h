@@ -41,14 +41,7 @@ struct FieldRect {
     FieldRect(const FieldRect& other); // 0x0052F8D0
     ~FieldRect() {} // 0x0052F92C
 
-    FieldRect& operator=(const FieldRect& other) // 0x0052F930
-    {
-        min.x = other.min.x;
-        min.y = other.min.y;
-        max.x = other.max.x;
-        max.y = other.max.y;
-        return *this;
-    }
+    FieldRect& operator=(const FieldRect& other); // 0x0052F930
     // moves the rectangle (name is ours)
     FieldRect& operator+=(const Vector2i& offset); // 0x0052F954
     // sets the bounds (name is ours)

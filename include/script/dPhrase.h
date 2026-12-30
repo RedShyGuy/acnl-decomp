@@ -54,7 +54,7 @@ public:
     void SetWord2B4(const IWord& word, u32 index); // 0x00300B6C
     void SetTag4_6(const WordNumDigit& number, u32 index); // 0x00312D28
     // (inline copy)
-    Insert* GetInsert() { return m_pInsert; } // 0x005F1E64
+    Insert* GetInsert(); // 0x005F1E64
 
     Insert* m_pInsert; // 0x4
 };

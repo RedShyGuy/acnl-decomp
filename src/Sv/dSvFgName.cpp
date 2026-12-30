@@ -580,7 +580,8 @@ SvFgName::SvFgName(SvFgName::ID name)
     id = name & ~0x8000;
     u32 group = (id >> 13) & 3;
     if (group < 2) {
-        (this->*s_InitFlagsFunctions[group])();
+        const InitFlagsFunction* init = &s_InitFlagsFunctions[group];
+        (this->**init)();
     }
 }
 
@@ -661,12 +662,24 @@ u8 SvFgName::GetFgKind() const
     return entry->fgKind < FG_KIND_INVALID ? entry->fgKind : 0;
 }
 
-// 0x002FEA78 | libgarden [tier A]
+// 0x002FEA78 (name is ours)
+template <>
+script::WordFix<33u>::WordFix(const SvFgName& item, void* myDesign) : WordPtr(m_Buffer, 33)
+{
+    std::memset(m_Buffer, 0, sizeof(m_Buffer));
+    char16* p = m_Buffer;
+    u32 i = 33;
+    do {
+        *p++ = WORD_NULL_CHAR;
+    } while (--i != 0);
+    item::GetName(this, item, myDesign);
+}
+
+// (armlink folded it with the constructor above: the same code)
+// 0x002FEA78 (folded)
 script::WordFix<33> SvFgName::GetName(void* myDesign) const
 {
-    script::WordFix<33> word;
-    item::GetName(&word, *this, myDesign);
-    return word;
+    return script::WordFix<33>(*this, myDesign);
 }
 
 // 0x005367DC | libgarden [tier A]
@@ -1228,7 +1241,7 @@ bool SvFgName::Func6BB2C8(u32 value)
 {
     const u32 count = Func5360A8(item::KIND_REMAKE_FOSSIL)->count;
     for (u32 i = 0; i < count; i++) {
-        const SvFgName fossil = MakeOfKind(item::KIND_REMAKE_FOSSIL, i);
+        const SvFgName fossil(item::KIND_REMAKE_FOSSIL, i);
         const item::ParamItemEntry* entry = item::GetParamItemEntry(fossil);
         u8 fossilValue = 0;
         if (entry != NULL) {
@@ -1775,16 +1788,15 @@ void SvFgName::Func6BC820(u32 value)
     Func76C010(value);
 }
 
-// 0x006BC8A4
-SvFgName SvFgName::MakeOfKind(u8 kind, u32 index)
+// 0x006BC8A4 (name is ours)
+SvFgName::SvFgName(u8 kind, u32 index) : id(NAME_EMPTY), flags(0)
 {
-    SvFgName item;
-    SetPlainName(&item, GetNameOfKind(kind, index));
-    const u32 group = (item.id >> 13) & 3;
+    SetPlainName(this, GetNameOfKind(kind, index));
+    const u32 group = (id >> 13) & 3;
     if (group < 2) {
-        (item.*s_InitFlagsFunctions[group])();
+        const InitFlagsFunction* init = &s_InitFlagsFunctions[group];
+        (this->**init)();
     }
-    return item;
 }
 
 // 0x0076B388 (name is ours)

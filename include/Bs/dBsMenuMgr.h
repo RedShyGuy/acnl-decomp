@@ -8,6 +8,7 @@
 #include "Sv/dSvFgName.h"
 #include "nn/fnd/fnd_DateTime.h"
 
+class AcPlayer;
 class BsHandCursor;
 class BsMenuBg;
 class BsMenuMain;
@@ -248,8 +249,8 @@ public:
     static bool IsIdle(); // 0x006D51AC
     // the same test as IsIdle, called by the menu states of BsMenuMain/BsMenuTab (name is ours)
     static bool IsAllMenusClosed(); // 0x006D2890
-    // (its code lies in front of IsIdle and falls into it)
-    static bool IsMenuIdle(); // 0x006D51A8
+    // (its code lies in front of IsIdle and falls into it; the player passes itself, which is not used)
+    static bool IsMenuIdle(const AcPlayer* player); // 0x006D51A8
     static bool IsCancelPressed(); // 0x006D2834
     // a menu of the kind (MenuBase::m_Kind) is open
     static bool IsMenuOpen(u8 kind); // 0x006D2A88

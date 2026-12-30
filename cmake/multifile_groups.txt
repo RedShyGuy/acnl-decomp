@@ -16,8 +16,9 @@ src/script/dChoiceStandard.cpp src/script/dTalkSystem.cpp
 # (AmbientLight, FragmentLight, HemiSphereLight, SkeletalModel, Fog, Model, Camera)
 src/g3d/dTransformNode.cpp src/g3d/dFunc.cpp
 
-# script: WordCPtrSv inlines the constructor of WordCPtr, which every other file calls
-src/script/dWordCPtr.cpp src/script/dWordCPtrSv.cpp
+# script: WordCPtrSv inlines the constructor of WordCPtr, which every other file calls, and ~WordRes the empty
+# ~WordCPtr (the other files call both)
+src/script/dWordCPtr.cpp src/script/dWordCPtrSv.cpp src/script/dWordRes.cpp
 
 # stage: the code of TransitionMgr and of the command functions follows that of stage_Api, and the command
 # tables lie behind s_Names in the block 0x958340 (TransitionMgr uses s_pShopNameA/B and s_ZeroRotation of it)
@@ -48,3 +49,11 @@ src/Other/dDowntownBook.cpp src/Other/dVillageSpBook.cpp src/Other/dTourIslandBo
 
 # the save thread: the globals of dSvProc (0x95D35C..) are one block, which SaveProcess addresses through its base
 src/Sv/dSvProc.cpp src/Other/dSaveProcess.cpp
+
+# fgobj: these files address the globals through the one base 0x94FE5C (s_pProc at +0x14). fgobj_Request does
+# too (ResetFieldBit), but with it in the group SwayFgAt inlines SwayFieldObject, which the original calls; the
+# other fgobj files call functions of the group that a group of all inlines
+src/fgobj/fgobj_Globals.cpp src/fgobj/dObjectBase.cpp src/fgobj/dObjectDeco.cpp src/fgobj/dProc.cpp src/fgobj/dObjectOther.cpp src/fgobj/dObjectStump.cpp src/fgobj/dObjectSwing.cpp src/fgobj/dObjectThrow.cpp src/fgobj/dObjectPresent.cpp src/fgobj/dObjectStumpAnim.cpp src/fgobj/fgobj_Api.cpp
+
+# netgame: EntryData::Load/Save address the three data tables through one base literal
+src/netgame/dNetGameMgr_EntryData.cpp src/netgame/dNetGameMgr_EntryDataTables.cpp

@@ -960,7 +960,7 @@ void BsBalloonChat::UpdateItem()
         }
     }
     if (g_BalloonItemChanged) {
-        m_ItemRender.SetText(&static_cast<const script::IWord&>(g_BalloonItem.GetName(NULL)));
+        m_ItemRender.SetText(&static_cast<const script::IWord&>(script::WordFix<33>(g_BalloonItem, NULL)));
         m_ItemRender.CommitText();
         f32 width = m_ItemRender.MeasureWidth() - 28.0f;
         if (width < 15.2f) {

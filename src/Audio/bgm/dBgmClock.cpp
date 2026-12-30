@@ -73,15 +73,15 @@ void audio::bgm::UpdateClock()
     s_IsHourChanged = !(previous.hour == s_LastDate.hour && previous.day == s_LastDate.day &&
                         previous.month == s_LastDate.month && previous.year == s_LastDate.year);
     s_IsTimeChanged = s_IsHourChanged || previous.second != s_LastDate.second || previous.minute != s_LastDate.minute;
-    if (!s_IsTimeChanged) {
+    if (s_IsTimeChanged) {
+        // one second later is the normal step
+        time::AddSeconds(&previous, 1);
+        s_IsClockJumped = !(previous.second == s_LastDate.second && previous.minute == s_LastDate.minute &&
+                            previous.hour == s_LastDate.hour && previous.day == s_LastDate.day &&
+                            previous.month == s_LastDate.month && previous.year == s_LastDate.year);
+    } else {
         s_IsClockJumped = false;
-        return;
     }
-    // one second later is the normal step
-    time::AddSeconds(&previous, 1);
-    s_IsClockJumped = !(previous.second == s_LastDate.second && previous.minute == s_LastDate.minute &&
-                        previous.hour == s_LastDate.hour && previous.day == s_LastDate.day &&
-                        previous.month == s_LastDate.month && previous.year == s_LastDate.year);
 }
 
 // 0x0058A160

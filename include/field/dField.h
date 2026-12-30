@@ -19,7 +19,7 @@ class BgInfo
 {
 public:
     BgInfo() : m_Name(BG_NAME_NONE) {} // 0x0057C898
-    ~BgInfo() {} // 0x0057C8A8
+    ~BgInfo(); // 0x0057C8A8
 
     // (the block position is not used)
     bool Initialize(s32 blockX, s32 blockZ); // 0x0057C860

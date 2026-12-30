@@ -116,7 +116,7 @@ void BsMenuRentalHaniwa::State_Main()
             } else {
                 pane = NULL;
             }
-            const script::WordFix<33> name = item->GetName(NULL);
+            const script::WordFix<33> name(*item, NULL);
             m_NameWindow.Open(&name, pane, &VEC3_ZERO);
         } else {
             m_PendingNameIndex = -1;

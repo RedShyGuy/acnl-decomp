@@ -69,4 +69,10 @@ void bgcheck::MoveBg::UpdateBox(const nn::math::VEC3& base, const math::Angle16&
     m_Box.SetFromBase(base, m_Size.x * scale, m_Size.z * scale, m_Size.y * scale);
 }
 
+// 0x002F7364
+bool bgcheck::MoveBg::IsActive() const
+{
+    return m_IsActive;
+}
+
 } // namespace bgcheck

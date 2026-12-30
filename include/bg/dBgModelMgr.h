@@ -27,15 +27,7 @@ public:
     // starts loading the model of the ground bgName (BgName) for block x/z
     bool Load(u32 x, u32 z, u32 bgName); // 0x0018ECF8
     // all models are unloaded and the heap is destroyed (a copy among the inline functions)
-    void Finalize() // 0x002F7274
-    {
-        for (u32 z = 0; z < BLOCK_NUM; z++) {
-            for (u32 x = 0; x < BLOCK_NUM; x++) {
-                m_Loaders[z][x].Unload();
-            }
-        }
-        m_Allocator.DestroyHeap();
-    }
+    void Finalize(); // 0x002F7274
 
     ssys::ma::HeapAllocator m_Allocator; // 0x00
     sead::CheckedArray<sead::CheckedArray<g3d::ResourceLoader, BLOCK_NUM>, BLOCK_NUM> m_Loaders; // 0x08 [z][x]

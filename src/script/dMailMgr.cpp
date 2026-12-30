@@ -59,4 +59,10 @@ void MailMgr::Begin(IMailRecept* recept)
     m_pRecept = recept;
     m_System.Reset();
 }
+
+// 0x005F56E8
+MailChecker* script::MailMgr::GetChecker()
+{
+    return m_pChecker;
+}
 } // namespace script

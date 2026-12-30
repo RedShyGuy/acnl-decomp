@@ -30,7 +30,7 @@ public:
     };
 
     // (inline; name is ours) a dictionary on its data
-    ResDicPatricia(const Data* data) : m_pData(data) {} // 0x0048B8F8
+    ResDicPatricia(const Data* data); // 0x0048B8F8
 
     // the node of the name (NULL: not found)
     const Node* Get(const char* key, u32 length) const; // 0x007376D4 | nintendogs:bytes [confirmed by mk7dlp] [tier A]

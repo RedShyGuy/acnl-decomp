@@ -14,7 +14,7 @@ const u32 ITEM_ACRE_ROW_NUM = 4;
 SvFgBlock* SvTownMap::Func2FAECC(s32 x, s32 z)
 {
     if (static_cast<u32>(x) < 5 && static_cast<u32>(z) < 4) {
-        return &townItems[z * 5 + x];
+        return &townItems[z][x];
     }
     return NULL;
 }

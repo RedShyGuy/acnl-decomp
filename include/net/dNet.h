@@ -62,13 +62,7 @@ public:
     void Finalize(); // 0x0050DB00
     bool ModifySessionAttribute(const nn::pia::StationId* stationId); // 0x0050DB4C
 
-    bool DisconnectAll() // 0x001257A4
-    {
-        if (m_pFramework == NULL) {
-            return true;
-        }
-        return m_pFramework->DisconnectAll();
-    }
+    bool DisconnectAll(); // 0x001257A4
     void Update(); // 0x001257BC (always called in the original)
     bool IsLocal() const; // 0x00126DA4
     u32 GetFrameCount() const // 0x00747B18

@@ -11,8 +11,8 @@ struct BitFlag7
     BitFlag7() : m_Bits(0) {}
 
     void Set(u32 bit, bool on); // 0x003169A4
-    // (inline) false for bits outside
-    bool Test(u32 bit) const { return bit < BIT_NUM && (((&m_Bits)[bit >> 3] >> (bit & 7)) & 1) != 0; }
+    // (inline) false for bits outside; the Thumb code calls its out-of-line copy
+    bool Test(u32 bit) const { return bit < BIT_NUM && (((&m_Bits)[bit >> 3] >> (bit & 7)) & 1) != 0; } // 0x00316984
     // (inline) sets a bit without the range test (AcPlayer::UpdateHammerSwing)
     void On(u32 bit) { (&m_Bits)[bit >> 3] |= static_cast<u8>(1 << (bit & 7)); }
     // (inline)

@@ -105,18 +105,7 @@ struct BlockNamesSetter
 {
     BlockNamesSetter(Field* field, const u16* names) : m_pField(field), m_pNames(names) {}
     // (inline everywhere; a copy)
-    void operator()(const Vector2i& block) // 0x00202B20
-    {
-        if (m_pField == NULL) {
-            return;
-        }
-        const s32 width = m_pField->GetBlockBounds().GetWidth();
-        BgInfo* bg = m_pField->GetBg(block.x, block.y);
-        if (bg == NULL) {
-            return;
-        }
-        bg->SetName(static_cast<SvBgName>(m_pNames[block.y * width + block.x]));
-    }
+    void operator()(const Vector2i& block); // 0x00202B20
 
     Field* m_pField;          // 0x0
     const u16* m_pNames; // 0x4

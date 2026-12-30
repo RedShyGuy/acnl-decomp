@@ -74,4 +74,21 @@ sead::AudioSoundDataMgrCtr::~AudioSoundDataMgrCtr()
 {
     finalize();
 }
+
+// 0x0054A280
+void sead::AudioSoundDataMgrCtr::finalize()
+{
+    if (mIsInitialized) {
+        Finalize();
+        mIsInitialized = false;
+    }
+    if (mArchive != NULL) {
+        delete mArchive;
+        mArchive = NULL;
+    }
+    if (mWorkMem != NULL) {
+        delete[] mWorkMem;
+        mWorkMem = NULL;
+    }
+}
 } // namespace sead

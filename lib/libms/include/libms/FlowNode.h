@@ -25,7 +25,6 @@ public:
     // (events, branches)
     u8 GetKind() const; // 0x00756AA8 (name is ours)
     u32 GetParam() const; // 0x00756AB4 (name is ours)
-    // 0x00756AD0 (copy)
     void GetParam(u32* param) const; // 0x00756AC0 (name is ours)
     // the two halves of the parameter
     void GetParams(u16* low, u16* high) const; // 0x00756A84 (name is ours)

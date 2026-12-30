@@ -57,7 +57,7 @@ public:
 
     // back to no letter; the date is the current one (the original enters it from MailMgr::Begin)
     void Reset(); // 0x00601E4C
-    MailPhrase* GetPhrase() { return m_pPhrase; } // 0x00601F04
+    MailPhrase* GetPhrase(); // 0x00601F04
     // the messages of the language of the console from the loaded file
     void SetupMessage(); // 0x00601F0C
 

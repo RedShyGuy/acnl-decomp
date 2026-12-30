@@ -266,7 +266,7 @@ public:
         bool Free(void* block); // 0x00694B0C
         // (inline in EndFinalize)
         inline void Finalize();
-        ~WorkPool() {} // 0x00694CC0
+        ~WorkPool(); // 0x00694CC0
 
         u32 m_BlockSize;  // 0x00
         u32 m_Num;        // 0x04

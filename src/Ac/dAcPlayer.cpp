@@ -316,7 +316,7 @@ oml::framework::Result AcPlayer::Draw()
     nn::math::VEC3 position;
     if (std::fabs(m_Unknown84C) > FLT_EPSILON) {
         position = m_Position;
-        CalcPositionAtAngle(&position, &m_BasePosition, m_Rotation.y.value, m_Unknown84C);
+        CalcPositionAtAngle(&position, &m_BasePosition, m_Rotation.y, m_Unknown84C);
         position.y = FdInfo::GetHeight(position, FIELD_NAME_CURRENT);
         shadow = &position;
     }
@@ -1358,7 +1358,7 @@ f32 AcPlayer::Func67C984()
 // 0x0064F96C (name after the address)
 void Func64F96C(nn::math::VEC3* out, const nn::math::VEC3* from, math::Angle16 angle, f32 distance, bool onGround)
 {
-    CalcPositionAtAngle(out, from, angle.value, distance);
+    CalcPositionAtAngle(out, from, angle, distance);
     if (onGround) {
         out->y = FdInfo::GetHeight(*out, FIELD_NAME_CURRENT);
     }
@@ -1462,7 +1462,7 @@ void AcPlayer::UpdateSpeed()
 void AcPlayer::SwingLargeFgAhead()
 {
     nn::math::VEC3 ahead;
-    CalcPositionAtAngle(&ahead, &m_Position, m_Rotation.y.value, 20.0f);
+    CalcPositionAtAngle(&ahead, &m_Position, m_Rotation.y, 20.0f);
     ahead.y = FdInfo::GetHeight(ahead, FIELD_NAME_CURRENT);
     s32 x;
     s32 z;
@@ -1882,10 +1882,10 @@ bool AcPlayer::StartEatItem(const SvFgName* item, SvFgName* result, u8 unknown)
     if (IsFortuneCookie(item)) {
         SvFgName eaten;
         eaten.SetWord(data->item);
-        const SvFgName fortune = SvFgName::MakeOfKind(item::KIND_PAPER_FORTUNE, GetFortuneCookieIndex(&eaten));
+        const SvFgName fortune(item::KIND_PAPER_FORTUNE, GetFortuneCookieIndex(&eaten));
         memcpy(&data->result, &fortune, sizeof(data->result));
     } else if (IsFortuneTsunekichi(item)) {
-        const SvFgName fortune = SvFgName::MakeOfKind(item::KIND_PAPER_TSUNEKICHI, GetFortuneTsunekichiIndex(item));
+        const SvFgName fortune(item::KIND_PAPER_TSUNEKICHI, GetFortuneTsunekichiIndex(item));
         memcpy(&data->result, &fortune, sizeof(data->result));
     } else if (IsEgg(item)) {
         // (a getter of the result for testing that armlink replaced by 0)
@@ -2463,20 +2463,20 @@ void AcPlayer::GetSwingPositions(nn::math::VEC3* front, nn::math::VEC3* side1, n
         return;
     }
     nn::math::VEC3 center = *head;
-    CalcPositionAtAngle(&center, &center, m_Rotation.y.value, FdInfo::UNIT_WORLD_SIZE_XF + 7.0f);
+    CalcPositionAtAngle(&center, &center, m_Rotation.y, FdInfo::UNIT_WORLD_SIZE_XF + 7.0f);
     center.y = FdInfo::GetHeight(center, FIELD_NAME_CURRENT);
     if (front != NULL) {
         *front = center;
     }
-    CalcPositionAtAngle(&center, &center, m_Rotation.y.value, -5.0f);
+    CalcPositionAtAngle(&center, &center, m_Rotation.y, -5.0f);
     center.y = FdInfo::GetHeight(center, FIELD_NAME_CURRENT);
     nn::math::VEC3 side;
-    CalcPositionAtAngle(&side, &center, static_cast<s16>(m_Rotation.y.value + 0x4000), 13.0f);
+    CalcPositionAtAngle(&side, &center, math::Angle16::Make(m_Rotation.y.value + 0x4000), 13.0f);
     side.y = FdInfo::GetHeight(side, FIELD_NAME_CURRENT);
     if (side1 != NULL) {
         *side1 = side;
     }
-    CalcPositionAtAngle(&side, &center, static_cast<s16>(m_Rotation.y.value + 0xC000), 13.0f);
+    CalcPositionAtAngle(&side, &center, math::Angle16::Make(m_Rotation.y.value + 0xC000), 13.0f);
     side.y = FdInfo::GetHeight(side, FIELD_NAME_CURRENT);
     if (side2 != NULL) {
         *side2 = side;

@@ -84,6 +84,11 @@ bool ssys::ma::lyt::Animation::Initialize(const char* name, const ResAccInterfac
     return true;
 }
 
+// 0x00126200 | libgarden [tier A]
+ssys::ma::lyt::Animation::Animation() : m_IsBound(0), m_EntryCount(0), m_pEntries(NULL), m_IsDescendingBind(false)
+{
+}
+
 // 0x0056A374 slot 0x00 | libgarden
 // 0x0056A320 (deleting dtor)
 ssys::ma::lyt::Animation::~Animation()

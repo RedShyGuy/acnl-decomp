@@ -312,7 +312,7 @@ void nw::lyt::Material::SetTexMapNum(u8 num)
 {
     if (num > 0) {
         TexMap* texMaps = GetTexMapAry();
-        for (int i = m_MemNum.texMap; i < num; ++i) {
+        for (u32 i = m_MemNum.texMap; i < num; ++i) {
             new (&texMaps[i]) TexMap();
         }
     }
@@ -744,6 +744,12 @@ void nw::lyt::Material::SetupGL(const DrawInfo& drawInfo, u8 alpha, bool bInitFr
         glBlendFunc(internal::gl::SRC_ALPHA, internal::gl::ONE_MINUS_SRC_ALPHA);
         glDisable(internal::gl::COLOR_LOGIC_OP);
     }
+}
+
+// 0x004BCBA0 (name is ours)
+TexMap* nw::lyt::Material::GetTexMapAry()
+{
+    return static_cast<TexMap*>(m_pMem);
 }
 
 } // namespace lyt

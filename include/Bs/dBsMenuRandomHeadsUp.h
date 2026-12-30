@@ -59,7 +59,7 @@ public:
     script::RenderRubySet m_Message;            // 0x51C T_msg_00_W
     sead::Random m_Random;                      // 0x61C
     s32 m_Timer;                                // 0x62C frames until the next message
-    u32 m_Index;                                // 0x630 the message (0..5)
+    s32 m_Index;                                // 0x630 the message (0..5)
 };
 ASSERT_OFFSET(BsMenuRandomHeadsUp, m_Reader, 0x38);
 ASSERT_OFFSET(BsMenuRandomHeadsUp, m_Layout, 0x280);

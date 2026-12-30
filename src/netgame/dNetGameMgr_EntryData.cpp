@@ -71,10 +71,11 @@ void netgame::NetGameMgr::EntryData::Save(u32 no)
     }
     for (s32 i = 0; i < DATA_NUM; i++) {
         DataSaveFunction function = s_DataSaveFunctions[i];
-        if (function != NULL && i < DATA_NUM && m_pBuffer != NULL) {
-            u8* data = m_pBuffer + s_DataOffsets[i];
+        if (function != NULL) {
+            const u8 index = i;
+            u8* data = GetData(index);
             if (data != NULL) {
-                function(data, no, s_DataSizes[i]);
+                function(data, no, GetDataSize(index));
             }
         }
     }
@@ -97,10 +98,11 @@ void netgame::NetGameMgr::EntryData::Load(u32 no)
     }
     for (s32 i = 0; i < DATA_NUM; i++) {
         DataLoadFunction function = s_DataLoadFunctions[i];
-        if (function != NULL && i < DATA_NUM && m_pBuffer != NULL) {
-            u8* data = m_pBuffer + s_DataOffsets[i];
+        if (function != NULL) {
+            const u8 index = i;
+            u8* data = GetData(index);
             if (data != NULL) {
-                function(no, data, s_DataSizes[i]);
+                function(no, data, GetDataSize(index));
             }
         }
     }

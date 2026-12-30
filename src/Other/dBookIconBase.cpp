@@ -184,9 +184,7 @@ void BookIconBase::SetKind(s32 kind)
         m_pGroup = m_pKindGroups[KIND_SEA_CREATURE];
         break;
     }
-    ButtonActionNode::Info info = {NULL, NULL, nn::math::VEC2(0.0f, CURSOR_OFFSET_Y), 0, 0, NULL};
-    info.pane = m_pButtonPane;
-    info.group = m_pGroup;
+    ButtonActionNode::Info info = {m_pButtonPane, m_pGroup, nn::math::VEC2(0.0f, CURSOR_OFFSET_Y), 0, 0, NULL};
     m_Button.Initialize(info);
 }
 

@@ -2,6 +2,7 @@
 
 #include "Ac/dAcFtr.h"
 #include "Other/dDayHelpers2.h"
+#include "Other/dHeapInit.h"
 #include "env/dEnvironment.h"
 #include "sead/seadFileDevice.h"
 #include "sead/seadMainFileDevice.h"
@@ -11,9 +12,6 @@
 // 0x009535EC
 ParameterFiles g_ParameterFiles;
 
-// 0x00953C88
-sead::Heap* g_pParameterFileHeap;
-
 namespace {
 // (inline) a file is loaded when it has neither data nor a device
 inline void LoadParameterFile(ParameterFiles::Index index, const char* path, s32 alignment)
@@ -21,12 +19,12 @@ inline void LoadParameterFile(ParameterFiles::Index index, const char* path, s32
     if (g_ParameterFiles.devices[index] != NULL || g_ParameterFiles.data[index] != NULL) {
         return;
     }
-    g_ParameterFiles.devices[index] = new (g_pParameterFileHeap, 32) sead::MainFileDevice(g_pParameterFileHeap);
+    g_ParameterFiles.devices[index] = new (HeapInit::s_pParameterFileHeap, 32) sead::MainFileDevice(HeapInit::s_pParameterFileHeap);
     if (g_ParameterFiles.devices[index] == NULL) {
         return;
     }
     sead::FileDevice::LoadArg arg;
-    arg.heap = g_pParameterFileHeap;
+    arg.heap = HeapInit::s_pParameterFileHeap;
     arg.bufferSizeAlignment = alignment;
     arg.path = path;
     g_ParameterFiles.data[index] = g_ParameterFiles.devices[index]->tryLoad(arg);

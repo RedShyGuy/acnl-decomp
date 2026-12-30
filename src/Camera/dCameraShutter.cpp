@@ -3,8 +3,6 @@
 #include "ssys/ma/lyt/dLayoutMgr.h"
 
 namespace {
-// the offset of the archive reader in HomeBtnProhibition (the class is not decompiled yet)
-const u32 HOME_BTN_ARC_READER_OFFSET = 0x27C;
 // the command cache of the layout
 const u32 CMD_CACHE_SIZE = 0x500;
 // the shutter is drawn above the other layouts
@@ -33,8 +31,7 @@ void CameraShutter::Register()
 // 0x0022C0D8 (name is ours)
 void CameraShutter::Initialize()
 {
-    m_ResAccReader.ShareArc(reinterpret_cast<const ssys::ma::lyt::ArcResAccReader*>(
-        reinterpret_cast<const u8*>(HomeBtnProhibition::s_pInstance) + HOME_BTN_ARC_READER_OFFSET));
+    m_ResAccReader.ShareArc(&HomeBtnProhibition::s_pInstance->m_CameraArcReader);
     m_Layout.m_pArcReader = &m_ResAccReader;
     m_Layout.Build("cmr_shutter.bclyt", NULL, CMD_CACHE_SIZE);
     m_Layout.SetLayer(SHUTTER_LAYER);

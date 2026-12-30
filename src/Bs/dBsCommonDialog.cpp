@@ -205,3 +205,16 @@ void BsCommonDialog::Enter_WaitClose()
     BsMenuTab::s_Flags &= ~BsMenuTab::MENU_OUT;
     m_Dialog.StartOut();
 }
+
+// 0x00251DD4
+bool BsCommonDialog::IsIdle() const
+{
+    return ::state::Mode<BsCommonDialog>::GetState() == &BsCommonDialog::State_Idle;
+}
+
+// 0x00251C4C
+bool BsCommonDialog::IsIdleOrWaiting() const
+{
+    return ::state::Mode<BsCommonDialog>::GetState() == &BsCommonDialog::State_Idle ||
+           ::state::Mode<BsCommonDialog>::GetState() == &BsCommonDialog::State_Wait;
+}

@@ -281,4 +281,16 @@ bool Setup()
     }
     return isReady;
 }
+
+// 0x00120F7C
+u32 script::Mgr::GetHeapSize()
+{
+    return 0x1A3200;
+}
+
+// 0x00316BE8
+TalkSystem* script::Mgr::GetTalk() const
+{
+    return m_pTalk;
+}
 } // namespace script

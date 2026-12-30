@@ -826,9 +826,11 @@ void FinishCoinStone()
         return;
     }
     Field* field = FdInfo::GetCurrentField();
-    SvFgName rock(*field->GetFg(s_CoinStone.x, s_CoinStone.z, 0));
-    rock.ClearUnique();
-    field->PlaceItem(rock, s_CoinStone.x, s_CoinStone.z, 0);
+    {
+        SvFgName rock(*field->GetFg(s_CoinStone.x, s_CoinStone.z, 0));
+        rock.ClearUnique();
+        field->PlaceItem(rock, s_CoinStone.x, s_CoinStone.z, 0);
+    }
     s_CoinStone.timer = 0;
 }
 

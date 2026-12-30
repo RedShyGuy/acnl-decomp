@@ -8,6 +8,7 @@ oml::framework::Result BsLightHemiSphereBase::Draw()
     BsLightBase::Draw();
     if (IsEnabled() && BsLightMgr::GetInstance()->RegisterHemiSphereLight(&m_Light)) {
         m_Light.AddToScene(m_SceneIndex);
+        return oml::framework::RESULT_SUCCESS;
     }
     return oml::framework::RESULT_SUCCESS;
 }
@@ -60,13 +61,6 @@ BsLightHemiSphereBase::BsLightHemiSphereBase() : m_Unknown54(true), m_Unknown55(
     m_Param._unk3 = 0;
     m_Param.lerpFactor = 0.5f;
     m_Param._unk34 = 0;
-}
-
-// 0x00325C70
-// 0x00325C4C (deleting dtor)
-BsLightHemiSphereBase::~BsLightHemiSphereBase()
-{
-    // (only the members are destroyed)
 }
 
 // 0x004EF0D8 (name is ours)

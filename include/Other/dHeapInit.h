@@ -39,6 +39,8 @@ extern sead::ExpHeap* s_pSeadParticleHeap;
 extern sead::UnitHeap* s_pParticleHandleHeap;
 extern sead::UnitHeap* s_pModelEffectUnitHeap;
 extern sead::ExpHeap* s_pModelEffectResHeap;
+// the heap of the parameter files (nothing sets it: the files go to the current heap)
+extern sead::Heap* s_pParameterFileHeap;
 extern sead::ExpHeap* s_pFaderHeap;
 extern sead::ExpHeap* s_pUgcHeap;
 extern sead::ExpHeap* s_pScriptHeap;

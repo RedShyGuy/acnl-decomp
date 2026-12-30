@@ -439,3 +439,9 @@ bool SetEffect(AuxBusId bus, FxReverb* reverb)
 
 // ARMCC's static initializer of the file: the constructors of the globals above
 // 0x00785888 (static initializer)
+
+// 0x00460CFC (name is ours)
+nn::snd::CTR::WaveBuffer::WaveBuffer()
+{
+    // empty (in the original too)
+}

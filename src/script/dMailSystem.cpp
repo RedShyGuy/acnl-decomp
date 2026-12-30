@@ -429,4 +429,10 @@ void MessageFile::Set(const sead::SafeStringBase<char>& name, const char* direct
     formatter.append("Script/%s/%s.umsbt").append(directory).appendValue(name).flush();
 }
 
+// 0x00601F04
+MailPhrase* MailSystem::GetPhrase()
+{
+    return m_pPhrase;
+}
+
 } // namespace script

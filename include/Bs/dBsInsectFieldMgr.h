@@ -84,11 +84,7 @@ public:
             bytes[5] = 0;
         }
         // no insect, owned by the stage
-        void Reset() // 0x00206F84
-        {
-            id = item::INSECT_ID_INVALID;
-            owner = OWNER_STAGE;
-        }
+        void Reset(); // 0x00206F84
 
         u64 id : 7;       // item::InsectID (INSECT_ID_INVALID: none)
         u64 state : 4;    // AcInsectFieldBase::GetNetStateValue of the insect
@@ -210,10 +206,7 @@ public:
         }
     }
     // the Rafflesia is searched for again (thrown trash; fgobj::ObjectThrow)
-    static void RequestRafflesiaSearch() // 0x002AB754
-    {
-        s_IsRafflesiaSearchRequested = true;
-    }
+    static void RequestRafflesiaSearch(); // 0x002AB754
     // the entry of the insect back into the free list
     void RemoveInsect(AcInsectFieldBase* insect); // 0x002AB768
     // a serial that no insect has

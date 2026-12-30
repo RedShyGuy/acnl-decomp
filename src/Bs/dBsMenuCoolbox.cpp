@@ -105,7 +105,7 @@ void BsMenuCoolbox::BuildChoices(s32 index)
     choice->m_Window.m_AttachPosition = position;
     const SvFgName* item = GetItem(index);
     choice->m_Window.m_CanFlip = true;
-    choice->SetTitle(item->GetName(NULL));
+    choice->SetTitle(script::WordFix<33>(*item, NULL));
     const char file[12] = "SYS_2D_UI";
     script::ChoiceItemData choices[script::ChoiceStandardItem::ITEM_NUM];
     choices[0].SetLabel(file, IsMtFruit(item) ? SYS_2D_UI_GRAB_ONE : SYS_2D_UI_GRAB_TEN, 0, 0, CHOICE_DIVIDE,
@@ -161,7 +161,7 @@ void BsMenuCoolbox::State_Main()
         if (m_Stock.IsIconIndex(m_NameIndex) || m_Window.IsPocketSlot(m_NameIndex)) {
             script::WordFix<40> name;
             if (m_Stock.IsIconIndex(m_NameIndex)) {
-                static_cast<script::IWord&>(name).Copy(m_Stock.GetItem(m_NameIndex)->GetName(NULL));
+                static_cast<script::IWord&>(name).Copy(script::WordFix<33>(*m_Stock.GetItem(m_NameIndex), NULL));
             } else {
                 m_Window.GetItemName(&name, m_NameIndex);
             }

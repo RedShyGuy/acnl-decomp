@@ -353,3 +353,12 @@ void NpcNetPacketMgr::Record::Clear()
 {
     ClearInline();
 }
+
+// 0x00206A10
+void NpcNetPacketMgr::Record::Reset()
+{
+    owner = netgame::PLAYER_NO_INVALID;
+    player = netgame::PLAYER_NO_INVALID;
+    state = STATE_0;
+    counter = 0;
+}

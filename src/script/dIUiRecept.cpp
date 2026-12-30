@@ -33,4 +33,9 @@ s32 IUiRecept::GetSpeakerSex()
 {
     return 4;
 }
+
+// 0x00600F00
+IUiRecept::IUiRecept() : m_pOwner(NULL)
+{
+}
 } // namespace script

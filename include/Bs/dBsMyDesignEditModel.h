@@ -45,7 +45,6 @@ public:
     };
     // the tops with the part animations of the mask file
     static const s32 TOPS_NUM = 6;
-    static const s32 TEXTURE_LOADER_NUM = 6;
 
     BsMyDesignEditModel(); // 0x002F5B94 (name after the RTTI)
     // 0x002F5CF0 (deleting dtor)
@@ -94,7 +93,13 @@ public:
     g3d::MaterialAnim m_MaterialAnims[TOPS_NUM];             // 0x1094 the part animations of the tops
     g3d::SkeletalAnim m_UmbrellaAnim;                        // 0x1154 (opened: frame 25)
     g3d::ResourceLoader m_PlaceholderLoader;                 // 0x116C wall_mask_00.bcres (the texture before the design)
-    item::ResLoader m_TextureLoaders[TEXTURE_LOADER_NUM];    // 0x1274 the textures of the design per model kind
+    // the textures of the design per model kind (six members: the original builds and destroys them one by one)
+    item::ResLoader m_ProHatTextureLoader;                   // 0x1274 the hats of the pro designs (horned, round)
+    item::ResLoader m_ConeCapTextureLoader;                  // 0x1388
+    item::ResLoader m_EaselTextureLoader;                    // 0x149C
+    item::ResLoader m_UmbrellaTextureLoader;                 // 0x15B0
+    item::ResLoader m_ShirtTextureLoader;                    // 0x16C4 the shirt and the tops of the pro designs
+    item::ResLoader m_SignTextureLoader;                     // 0x17D8 the design sign
     ssys::ma::HeapAllocator m_TextureAllocator;              // 0x18EC "BsMyDesignEditModelTex"
     ssys::ma::HeapAllocator m_SetupAllocator;                // 0x18F4 "BsMyDesignEditModelSetup"
     g3d::SkeletalModel m_Models[MODEL_NUM];                  // 0x18FC
@@ -115,7 +120,8 @@ ASSERT_OFFSET(BsMyDesignEditModel, m_ModelLoaders, 0x14);
 ASSERT_OFFSET(BsMyDesignEditModel, m_SignboardTextureLoader, 0xD7C);
 ASSERT_OFFSET(BsMyDesignEditModel, m_MaterialAnims, 0x1094);
 ASSERT_OFFSET(BsMyDesignEditModel, m_UmbrellaAnim, 0x1154);
-ASSERT_OFFSET(BsMyDesignEditModel, m_TextureLoaders, 0x1274);
+ASSERT_OFFSET(BsMyDesignEditModel, m_ProHatTextureLoader, 0x1274);
+ASSERT_OFFSET(BsMyDesignEditModel, m_SignTextureLoader, 0x17D8);
 ASSERT_OFFSET(BsMyDesignEditModel, m_TextureAllocator, 0x18EC);
 ASSERT_OFFSET(BsMyDesignEditModel, m_Models, 0x18FC);
 ASSERT_OFFSET(BsMyDesignEditModel, m_StandModel, 0x1998);

@@ -127,7 +127,7 @@ ASSERT_SIZE(SvTownWeather, 0xB);
 // ours, the field names after the research).
 // one byte per slot of an acre, 16*16 (the grass of the town; name is ours)
 struct SvAcreGrass {
-    SvAcreGrass() {} // 0x001E0928 (empty in the original too)
+    SvAcreGrass(); // 0x001E0928 (empty in the original too)
 
     // (name is ours) the counter of a slot (x, z) goes up by one, at most 255 (the player walked on it)
     void IncrementSlot(s32 x, s32 z); // 0x001E0910
@@ -150,7 +150,7 @@ struct SvTownMap {
     /* 0x0002 */ u8 cliffType; // [0-2]; This is unused/scrapped. All 3 cliff texture in the ROM are the exact same.; Ctor sets to 2
     /* 0x0003 */ u8 pad_0x3;
     /* 0x0004 */ SvBgName townAcres[0x2A]; // 42 acres in total; 7 columns, 6 rows. Game reads Acre IDs as u16; ctor sets each to 265 (0x109)
-    /* 0x0058 */ SvFgBlock townItems[20]; // Items only cover map acres (5*4)
+    /* 0x0058 */ SvFgBlock townItems[4][5]; // Items only cover map acres (4 rows of 5)
     /* 0x5058 */ SvAcreGrass mapGrassToday[4][5]; // [z][x]; Grass deterioration only affects map acres
     /* 0x6458 */ u8 unk_0x6458[0x28]; // Town data ctor never initializes this, so likely not used.
     /* 0x6480 */ u8 mapGrass[0x3000];
@@ -1250,6 +1250,7 @@ struct SvTownClock {
     /* 0x9 */ u8 unk_0x9[7];
 };
 ASSERT_SIZE(SvTownClock, 0x10);
+#pragma pack(pop)
 
 struct SvTownData {
     // (inline in the constructor of the save data: the members and these values)
@@ -1271,7 +1272,7 @@ struct SvTownData {
     /* 0xEE2C */ SvTownShops shops;
     /* 0x17A94 */ SvMuseum museum;
     /* 0x1AE50 */ SvTownDataUnk1AE50 unk_0x1AE50;
-    /* 0x1AE6E */ SvTime unk_0x1AE6E; // ctor sets 0x7FFFFFFFFFFFFFFF (none; the constructor sets it like a time, 0x005CEA18)
+    /* 0x1AE6E */ SvTime unk_0x1AE6E __attribute__((packed)); // ctor sets 0x7FFFFFFFFFFFFFFF (none; the constructor sets it like a time, 0x005CEA18)
     // the town tune: 16 notes of 4 bits (SoundMelody, PackMelody/UnpackMelody); read by SoundMgr::SUpdateTownMelody
     /* 0x1AE76 */ u8 townTune[0x8];
     /* 0x1AE7E */ u8 unk_0x1AE7E[0x2];
@@ -1291,7 +1292,7 @@ struct SvTownData {
     /* 0x1CA91 */ u8 unk_0x1CA91;
     /* 0x1CA92 */ SvTownDataUnk1CA92 unk_0x1CA92;
     /* 0x1DABC */ u16 unk_0x1DABC; // flags of special NPCs, set byte-wise by Func2D4BC0 (cleared as one halfword)
-    /* 0x1DABE */ SvTime unk_0x1DABE; // set to the current time when the town data is cleared
+    /* 0x1DABE */ SvTime unk_0x1DABE __attribute__((packed)); // set to the current time when the town data is cleared
     /* 0x1DAC6 */ u8 unk_0x1DAC6; // high four bits: a counter up to 10 (counted up after a load)
     /* 0x1DAC7 */ u8 unk_0x1DAC7; // bits 0 and 2 are read by netgame::JoinMgr
     /* 0x1DAC8 */ u8 unk_0x1DAC8;
@@ -1303,6 +1304,5 @@ struct SvTownData {
     /* 0x1E444 */ SvDate unk_0x1E444;
     /* 0x1E448 */ SvTownDataUnk1E448 unk_0x1E448;
 };
-#pragma pack(pop)
 ASSERT_SIZE(SvTownData, 0x1E4DC);
 

@@ -645,4 +645,10 @@ fgobj::Packet::Packet()
     param.isCutdown = 0;
     param.cutCounter = 0;
 }
+
+// 0x005A119C (only the members are destroyed)
+fgobj::Packet::~Packet()
+{
+    // empty (in the original too)
+}
 } // namespace fgobj

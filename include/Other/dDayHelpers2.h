@@ -87,9 +87,6 @@ struct ParameterFiles {
 ASSERT_SIZE(ParameterFiles, 0x40);
 
 extern ParameterFiles g_ParameterFiles;
-// the heap of the files (nothing sets it: the files go to the current heap)
-extern sead::Heap* g_pParameterFileHeap;
-
 // the files that are not loaded yet are loaded (the code calls it through the veneer 0x00304FB0)
 void LoadParameterFiles(); // 0x0061602C
 // the data of the files (NULL before LoadParameterFiles)

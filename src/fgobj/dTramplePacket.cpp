@@ -87,4 +87,15 @@ void Trample(s32 x, s32 z, bool changedUnit, bool isUnknown1, bool isUnknown2)
     ReplaceFieldItem(x, z, 0, stage::GetCurrent(), SvFgName::s_Empty);
     RefreshUnit(x, z, true);
 }
+
+// 0x00594FEC
+fgobj::TramplePacket::TramplePacket() : stage(stage::NAME_NONE), x(0), z(0)
+{
+}
+
+// 0x0059500C
+fgobj::TramplePacket::~TramplePacket()
+{
+    // empty (in the original too)
+}
 } // namespace fgobj

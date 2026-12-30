@@ -11,12 +11,7 @@ struct ReturnPoint
     {
         Clear();
     }
-    void Clear() // 0x005B4C18
-    {
-        stage = NAME_NONE;
-        action = 0;
-        isFromPlayer = false;
-    }
+    void Clear(); // 0x005B4C18
 
     Name stage;                     // 0x00 NAME_NONE: none
     nn::math::VEC3_ position;       // 0x04

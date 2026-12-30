@@ -42,7 +42,7 @@ public:
     // (names are ours)
     void SetPlayParameters(f32 frameCount, f32 frameIncrease, f32 frame, u8 loop); // 0x0056A2E0
     void SetPlayParametersNoUpdate(f32 frameCount, f32 frameIncrease, f32 frame, u8 loop); // 0x0056A62C
-    void SetFrameIncrease(f32 increase) { m_FrameIncrease = increase; } // 0x0056A658
+    void SetFrameIncrease(f32 increase); // 0x0056A658
 
     f32 m_FrameCount;                          // 0x04
     f32 m_Frame;                               // 0x08

@@ -644,5 +644,130 @@ bool net::nex::Framework::IsInitialized(bool ignoresBlock) const
     }
     return m_State != UNINITIALIZED;
 }
+
+// 0x00132994
+void net::nex::Framework::Reset()
+{
+    {
+        nn::os::CriticalSection::ScopedLock lock(m_Section);
+        m_MatchInfoThread.Clear();
+        m_MatchInfo.Clear();
+        m_ErrorThread.Clear();
+        m_Error.Clear();
+        m_pSystem->Reset();
+    }
+    m_IsInternet = false;
+}
+
+// 0x00132AC8 | libgarden
+bool net::nex::Framework::ProcessCommand(Command::ID id, const void* param)
+{
+    if (m_Command.id == Command::NONE) {
+        m_Error.ClearRecoverable();
+        if (IsError()) {
+            return false;
+        }
+        m_Command.id = id;
+        if (param != NULL) {
+            m_Command.param = *static_cast<const Command::Param*>(param);
+        }
+        m_Command.processState = 1;
+        m_Command.status = Command::NOT_DONE;
+        m_pCommandThread->sendMessage(1, sead::MessageQueue::BLOCK_TYPE_BLOCK);
+    }
+    if (m_Command.id == id && m_Command.processState == 0) {
+        u8 status = m_Command.status;
+        m_Command.id = Command::NONE;
+        if (status == Command::DONE) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// 0x00138844
+void net::nex::Framework::ClearError()
+{
+    m_Error.ClearRecoverable();
+}
+
+// 0x001364B4
+void net::nex::Framework::Update()
+{
+    nn::os::CriticalSection::ScopedLock lock(m_Section);
+    m_MatchInfo = m_MatchInfoThread;
+    if (m_ErrorThread.m_Level != 0) {
+        m_Error.Merge(m_ErrorThread);
+        m_ErrorThread.Clear();
+    }
+    if (m_Command.id != Command::NONE && m_Command.processState == 2) {
+        m_Command.processState = 0;
+    }
+}
+
+// 0x00132A90
+bool net::nex::Framework::ResetSyncClock()
+{
+    if (m_Command.id == Command::NONE && (m_IsBlocked || m_State <= LOGGED_IN)) {
+        return true;
+    }
+    return ProcessCommand(Command::RESET_SYNC_CLOCK);
+}
+
+// 0x0012C0E8
+bool net::nex::Framework::DisconnectAll()
+{
+    Command::ID id = m_Command.id;
+    if (id != Command::NONE && id != Command::LEAVE_SESSION && id != Command::LEAVE_SESSION_14 &&
+        id != Command::DISCONNECT && id != Command::DISCONNECT_DATASTORE) {
+        if (!CheckCommand()) {
+            return false;
+        }
+    }
+    if (!m_IsBlocked && m_State > LOGGED_IN) {
+        bool isDone = m_State == STATE_3 ? ProcessCommand(Command::LEAVE_SESSION_14) : ProcessCommand(Command::LEAVE_SESSION);
+        if (!isDone) {
+            return false;
+        }
+        m_State = LOGGED_IN;
+    }
+    if (m_ConnectFlags & CONNECT_FLAG_INDEPENDENT) {
+        if (!ProcessCommand(Command::DISCONNECT_INDEPENDENT)) {
+            return false;
+        }
+        m_ConnectFlags &= ~CONNECT_FLAG_INDEPENDENT;
+    }
+    if (m_ConnectFlags & CONNECT_FLAG_DATASTORE) {
+        if (!ProcessCommand(Command::DISCONNECT_DATASTORE)) {
+            return false;
+        }
+        m_ConnectFlags &= ~CONNECT_FLAG_DATASTORE;
+        if (!(m_ConnectFlags & CONNECT_FLAG_SESSION) && !(m_ConnectFlags & CONNECT_FLAG_NEX) &&
+            !(m_ConnectFlags & CONNECT_FLAG_DATASTORE)) {
+            m_State = READY;
+            Reset();
+        }
+    }
+    if (m_ConnectFlags & CONNECT_FLAG_SESSION) {
+        if (!ProcessCommand(Command::DISCONNECT)) {
+            return false;
+        }
+        if (m_IsInternet) {
+            m_ConnectFlags &= ~CONNECT_FLAG_NEX;
+        }
+        m_ConnectFlags &= ~CONNECT_FLAG_SESSION;
+        m_State = READY;
+        Reset();
+    }
+    Finalize();
+    return true;
+}
+
+// 0x0012E378
+bool net::nex::Framework::IsLocal() const
+{
+    return !m_IsBlocked && m_State > READY && !m_IsInternet;
+}
+
 } // namespace nex
 } // namespace net

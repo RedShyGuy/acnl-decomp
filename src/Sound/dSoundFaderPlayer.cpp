@@ -35,3 +35,11 @@ void SoundFaderPlayer::SetTarget(f32 target, s32 frames)
     SoundFader::SetTarget(target, frames);
     ApplyVolume();
 }
+
+// 0x004BFB04
+void SoundFaderPlayer::Initialize(nw::snd::SoundPlayer* player, f32 volume)
+{
+    SoundFader::Reset(volume);
+    m_pPlayer = player;
+    ApplyVolume();
+}

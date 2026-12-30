@@ -561,3 +561,18 @@ bool SoundLivePlayer::Play(u32 song, u32 milliSeconds)
     m_IsPlaying = isStarted;
     return isStarted;
 }
+
+// 0x002A4CF0
+void SoundLivePlayer::FreeBuffers()
+{
+    if (!m_IsAllocated) {
+        return;
+    }
+    if (m_Handle.m_pSound != NULL) {
+        m_Handle.m_pSound->Stop(0);
+    }
+    for (s32 i = 0; i < NOTE_TABLE_NUM; i++) {
+        delete[] m_pNoteTables[i];
+    }
+    m_IsAllocated = false;
+}

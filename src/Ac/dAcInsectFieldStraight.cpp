@@ -39,7 +39,7 @@ inline bool AcInsectFieldStraight::CountBlockedFrame()
 bool AcInsectFieldStraight::GetAwayAngle(math::Angle16* angle, f32 radius)
 {
     const f32 radiusSq = radius * radius;
-    if (netgame::IsMultiPlayerEntry()) {
+    if (netgame::IsMultiPlayerEntry(this)) {
         f32 sumX = 0.0f;
         f32 sumY = 0.0f;
         f32 sumZ = 0.0f;

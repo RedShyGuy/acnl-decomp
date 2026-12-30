@@ -2,13 +2,6 @@
 
 namespace sead {
 
-// 0x0053F248 slot 0x08
-// 0x0053F244 (deleting dtor)
-sead::Projection::~Projection()
-{
-    // empty (in the original too)
-}
-
 // 0x0054E1C4 (name is ours)
 void sead::Projection::swapRows01_(Matrix44<f32>* mtx)
 {

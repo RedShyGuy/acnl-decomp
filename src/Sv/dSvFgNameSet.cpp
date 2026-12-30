@@ -29,6 +29,12 @@ SvFgNameSet::SvFgNameSet()
     Clear();
 }
 
+// 0x002FC98C (name after the class)
+SvFgNameSet::~SvFgNameSet()
+{
+    // empty (in the original too)
+}
+
 // 0x0024ABA8 (folded)
 void SvFgNameSet::Clear()
 {

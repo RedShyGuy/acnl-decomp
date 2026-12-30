@@ -715,7 +715,7 @@ void SvInsectConvention::GivePrizes(s32 value)
                 continue;
             }
             SvMail mail;
-            SvFgName paper = SvFgName::MakeOfKind(item::KIND_PAPER, 16);
+            SvFgName paper(item::KIND_PAPER, 16);
             SvFgName::Name prize = SvFgName::NAME_EMPTY;
             if (i == 0) {
                 prize = SvFgName::NAME_GOLD_BUG_TROPHY;

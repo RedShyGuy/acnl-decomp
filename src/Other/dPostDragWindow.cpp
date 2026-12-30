@@ -104,7 +104,7 @@ void PostDragWindow::Trans_ButtonIn()
 }
 
 // 0x00274058 (name is ours)
-nw::lyt::Pane* PostDragWindow::GetParentPane(u32 slot)
+nw::lyt::Pane* PostDragWindow::GetParentPane(s32 slot)
 {
     return m_Nodes[slot - m_FirstSlot].GetParentPane();
 }
@@ -133,7 +133,7 @@ void PostDragWindow::Trans_ButtonOut()
 }
 
 // 0x002740EC (name is ours)
-void PostDragWindow::UpdateIcon(u32 slot)
+void PostDragWindow::UpdateIcon(s32 slot)
 {
     const u32 index = slot - m_FirstSlot;
     if (m_IsPlayerMailbox) {
@@ -308,7 +308,7 @@ void BsMenuSendMailLand::Trans_ButtonIn()
 }
 
 // 0x002748C8 (name is ours)
-LetterDragIconNode* PostDragWindow::GetNode(u32 slot)
+LetterDragIconNode* PostDragWindow::GetNode(s32 slot)
 {
     if (IsLetterSlot(slot)) {
         return &m_Nodes[slot - m_FirstSlot];
@@ -332,13 +332,13 @@ bool PostDragWindow::ReadArchive()
 }
 
 // 0x00274950 (name is ours)
-SvMail* PostDragWindow::GetMail(u32 slot)
+SvMail* PostDragWindow::GetMail(s32 slot)
 {
     return m_Nodes[slot - m_FirstSlot].m_pMail;
 }
 
 // 0x00274978 (name is ours)
-void PostDragWindow::SetMail(u32 slot, SvMail* mail)
+void PostDragWindow::SetMail(s32 slot, SvMail* mail)
 {
     m_Nodes[slot - m_FirstSlot].m_pMail = mail;
     UpdateIcon(slot);
@@ -381,13 +381,13 @@ PostDragWindow::~PostDragWindow()
 }
 
 // 0x007198E8
-bool PostDragWindow::IsLetterSlot(u32 slot) const
+bool PostDragWindow::IsLetterSlot(s32 slot) const
 {
     return m_FirstSlot <= slot && slot < m_FirstSlot + LETTER_NUM;
 }
 
 // 0x00719914
-u32 PostDragWindow::GetLetterIndex(u32 slot) const
+u32 PostDragWindow::GetLetterIndex(s32 slot) const
 {
     return slot - m_FirstSlot;
 }

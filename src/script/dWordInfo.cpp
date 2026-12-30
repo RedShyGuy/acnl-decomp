@@ -70,9 +70,10 @@ WordFix<13u>::WordFix() : WordPtr(m_Buffer, 13)
 {
     std::memset(m_Buffer, 0, sizeof(m_Buffer));
     char16* p = m_Buffer;
-    for (u32 i = 13; i != 0; i--) {
+    u32 i = 13;
+    do {
         *p++ = WORD_NULL_CHAR;
-    }
+    } while (--i != 0);
 }
 // 0x0081DB34 slot 0x00
 // 0x0081DB24 (deleting dtor)
@@ -104,9 +105,10 @@ WordFix<22u>::WordFix() : WordPtr(m_Buffer, 22)
 {
     std::memset(m_Buffer, 0, sizeof(m_Buffer));
     char16* p = m_Buffer;
-    for (u32 i = 22; i != 0; i--) {
+    u32 i = 22;
+    do {
         *p++ = WORD_NULL_CHAR;
-    }
+    } while (--i != 0);
 }
 // 0x0081E4FC slot 0x00
 // 0x0081E4EC (deleting dtor)
@@ -138,9 +140,10 @@ WordFix<36u>::WordFix() : WordPtr(m_Buffer, 36)
 {
     std::memset(m_Buffer, 0, sizeof(m_Buffer));
     char16* p = m_Buffer;
-    for (u32 i = 36; i != 0; i--) {
+    u32 i = 36;
+    do {
         *p++ = WORD_NULL_CHAR;
-    }
+    } while (--i != 0);
 }
 // 0x0081EBDC slot 0x00
 // 0x0081EBCC (deleting dtor)
@@ -160,9 +163,10 @@ WordFix<45u>::WordFix() : WordPtr(m_Buffer, 45)
 {
     std::memset(m_Buffer, 0, sizeof(m_Buffer));
     char16* p = m_Buffer;
-    for (u32 i = 45; i != 0; i--) {
+    u32 i = 45;
+    do {
         *p++ = WORD_NULL_CHAR;
-    }
+    } while (--i != 0);
 }
 // 0x0081EFDC slot 0x00
 // 0x0081EFCC (deleting dtor)
@@ -206,9 +210,10 @@ WordFix<109u>::WordFix() : WordPtr(m_Buffer, 109)
 {
     std::memset(m_Buffer, 0, sizeof(m_Buffer));
     char16* p = m_Buffer;
-    for (u32 i = 109; i != 0; i--) {
+    u32 i = 109;
+    do {
         *p++ = WORD_NULL_CHAR;
-    }
+    } while (--i != 0);
 }
 // 0x0081D5E8 slot 0x00
 // 0x0081D5D8 (deleting dtor)

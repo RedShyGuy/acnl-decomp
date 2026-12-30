@@ -27,6 +27,9 @@ namespace sead { class AudioPlayer; class AudioPlayerCtr; class ExpHeap; class H
 // animal speech, melodies, BGM, effects, environment, shared objects) and pausing (the class name and PlaySound are
 // from libgarden, everything else is ours). (being written: the members of the managers are still raw memory)
 class SoundObjBase;
+namespace script {
+class TalkSystem;
+}
 
 struct SoundSongQueueData;
 
@@ -216,7 +219,8 @@ public:
     static void SSetSpeechVoices(const sead::CheckedArray<u8, 4>& voices); // 0x00583904
     static void SPlaySharedSound(u32 soundId, const nn::math::VEC3* world, const void* owner, bool isIgnoreMaster); // 0x00583934
     static void SPlaySharedSoundWithValue(u32 soundId, const nn::math::VEC3* world, const void* owner, s16 value, bool isIgnoreMaster); // 0x00583984
-    static bool SIsSpeechSyllableEntry(); // 0x00583E30
+    // (a nop entry that falls into SIsSpeechSyllable; NpcTalkRecept passes its talk system, which is not used)
+    static bool SIsSpeechSyllableEntry(const script::TalkSystem* talk); // 0x00583E30
     static bool SIsSpeechSyllable(); // 0x00583E34
     static void SStartJinglePreparedEntry(); // 0x00583EC8
     static void SStopSharedSounds(s32 fadeFrames); // 0x00583EE4

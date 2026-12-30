@@ -42,7 +42,7 @@ public:
     bool SetSpecular1(const nw::ut::FloatColor& color); // 0x004ED7BC
     bool SetDistanceAttenuationEnd(f32 end); // 0x004ED7F0
     bool SetDistanceAttenuationStart(f32 start); // 0x004ED814
-    nw::gfx::res::ResFragmentLight& GetResLight() { return m_ResLight; } // 0x004EDA5C
+    nw::gfx::res::ResFragmentLight& GetResLight(); // 0x004EDA5C
 
     ResourceLoader m_ResourceLoader;                 // 0x00C
     nw::gfx::res::ResFragmentLight m_ResLight;       // 0x114

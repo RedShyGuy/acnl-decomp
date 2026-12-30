@@ -464,7 +464,7 @@ oml::framework::Result BsMenuBingoCard::Finalize()
     m_Reader.Clear();
     m_BaseLayout.UnbindAllAnimation();
     m_ScreenLayout.UnbindAllAnimation();
-    for (s32 i = 0; i < MASS_NUM; i++) {
+    for (u32 i = 0; i < MASS_NUM; i++) {
         m_Masses[i]->m_Layout.UnbindAllAnimation();
     }
     s_pInstance = NULL;

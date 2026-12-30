@@ -4,6 +4,7 @@
 #include "nw/snd/internal/snd_BinaryTypes.h"
 #include "nw/snd/internal/snd_SoundArchiveFile.h"
 #include "nw/snd/internal/Util/snd_BitFlag.h"
+#include "nw/snd/snd_SoundArchive.h"
 
 class nw::snd::internal::SoundArchiveFile::SoundInfo
 {
@@ -18,7 +19,7 @@ public:
         OPTION_FRONT_BYPASS = 17,
     };
 
-    u32 GetSoundType() const; // 0x0013FE44 | nintendogs:bytes [tier A]
+    SoundArchive::SoundType GetSoundType() const; // 0x0013FE44 | nintendogs:bytes [tier A]
     const WaveSoundInfo* GetWaveSoundInfo() const; // 0x0013FE74 | nintendogs:callgraph [tier A]
     const SequenceSoundInfo* GetSequenceSoundInfo() const; // 0x0013FE80 (name after GetWaveSoundInfo)
     const StreamSoundInfo* GetStreamSoundInfo() const; // 0x007403EC | nintendogs:bytes [tier C]

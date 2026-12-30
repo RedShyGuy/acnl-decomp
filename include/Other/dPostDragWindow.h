@@ -45,23 +45,23 @@ public:
     // the frame of the loop animation after the structure of the mailbox (BsStrcMgr::Func6DD968)
     void UpdateLoopAnim(); // 0x00274A34
     // the parent pane of the icon of the slot
-    nw::lyt::Pane* GetParentPane(u32 slot); // 0x00274058
+    nw::lyt::Pane* GetParentPane(s32 slot); // 0x00274058
     // the icon of the slot (the first one outside of the letters)
-    LetterDragIconNode* GetNode(u32 slot); // 0x002748C8
+    LetterDragIconNode* GetNode(s32 slot); // 0x002748C8
     // the letter of the slot (no range check)
-    SvMail* GetMail(u32 slot); // 0x00274950
+    SvMail* GetMail(s32 slot); // 0x00274950
     // the letter of the slot is set and its icon updated
-    void SetMail(u32 slot, SvMail* mail); // 0x00274978
+    void SetMail(s32 slot, SvMail* mail); // 0x00274978
     // (inline copy) whether the slot is a letter
-    bool IsLetterSlot(u32 slot) const; // 0x007198E8
+    bool IsLetterSlot(s32 slot) const; // 0x007198E8
     // (inline copies) the index of the letter of the slot; the back button was chosen
-    u32 GetLetterIndex(u32 slot) const; // 0x00719914
+    u32 GetLetterIndex(s32 slot) const; // 0x00719914
     bool IsBackDecided() const { return m_Button.GetDecidedIndex() == 0; } // 0x00719928
     // the OK button is disabled (or not; armlink moved it in front of ControlButtonBase::SetButtonDisabled, into which
     // it falls)
     void SetOkDisabled(bool disabled); // 0x002CD228
     // the icon of the slot is updated (with the letter of the mailbox of the player)
-    void UpdateIcon(u32 slot); // 0x002740EC
+    void UpdateIcon(s32 slot); // 0x002740EC
 
     // the window / the buttons come in or go out
     void StartIn(); // 0x0027481C
@@ -94,7 +94,7 @@ public:
     Control2Button m_Button;                      // 0x0458
     LetterDragIconNode m_Nodes[LETTER_NUM];       // 0x0FA0
     LetterDragIconGroup m_Group;                  // 0x2AA8
-    u32 m_FirstSlot;                              // 0x2BE8
+    s32 m_FirstSlot;                              // 0x2BE8
     s32 m_SetupStep;                              // 0x2BEC
     bool m_IsBusy;                                // 0x2BF0 an animation runs
     bool m_IsPlayerMailbox;                       // 0x2BF1 the letters are the mailbox of the current player

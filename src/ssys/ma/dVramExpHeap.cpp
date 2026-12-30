@@ -264,5 +264,18 @@ ssys::ma::VramExpHeap::~VramExpHeap()
     m_pParent = NULL;
 }
 
+// 0x00120BF4
+void ssys::ma::VramExpHeap::ResetFreeList()
+{
+    void* memory = m_pBlockHeap->tryAlloc(sizeof(VramMemBlock), 4);
+    if (memory == NULL) {
+        return;
+    }
+    VramMemBlock* block = new (memory) VramMemBlock();
+    block->m_Size = m_Size;
+    block->m_Address = m_Address;
+    m_FreeList.InsertByPriority(block);
+}
+
 } // namespace ma
 } // namespace ssys

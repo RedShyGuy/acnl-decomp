@@ -151,7 +151,7 @@ bool SvItemKindList::BuildGroup(const SvPlayerUnlockedItems* items, u8 kind, u32
         return false;
     }
     for (u32 i = 0; i < count; i++) {
-        SvFgName item = SvFgName::MakeOfKind(kind, i);
+        SvFgName item(kind, i);
         SvFgName name(static_cast<SvFgName::ID>(SvFgName::GetNameOfKind(kind, i)));
         if (IsUnlockedInline(items, name) && Func769264(&item) == group) {
             indices[num++] = i;
@@ -180,7 +180,7 @@ void SvItemKindList::RemoveGroup(u32 group)
     std::memset(kept, 0xFF, sizeof(kept));
     const u32 num = CountIndices(this);
     for (u32 i = 0; i < num; i++) {
-        SvFgName item = SvFgName::MakeOfKind(kind, indices[i]);
+        SvFgName item(kind, indices[i]);
         if (Func769264(&item) == group) {
             indices[i] = -1;
         }

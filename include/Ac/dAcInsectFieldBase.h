@@ -132,9 +132,9 @@ public:
         return m_pNetState;
     }
     // this console moves the insect: not in the net game or the stage control (the copies follow the net state)
-    static bool IsControlledHere()
+    bool IsControlledHere() const
     {
-        return !netgame::IsMultiPlayerEntry() || netgame::IsStageControlEntry();
+        return !netgame::IsMultiPlayerEntry(this) || netgame::IsStageControlEntry(this);
     }
 
     // (the kind of an item for the insects of the modules: 0 none, 1, 2 (ids 112-123), 4 (fg kind 6); meanings unknown)

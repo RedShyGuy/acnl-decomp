@@ -14,7 +14,7 @@
 class ResourceGetSklVis : public ::ResourceGetSkeletal
 {
 public:
-    ResourceGetSklVis() {} // 0x002D17A8
+    ResourceGetSklVis(); // 0x002D17A8
     virtual ~ResourceGetSklVis() {} // 0x002D1864 slot 0x00
     // 0x002D180C (deleting dtor)
     bool Create(const char* path); // 0x002D13E4 slot 0x08

@@ -157,13 +157,6 @@ void BsLightPointBase::SetEnabled(bool isEnabled)
     m_Light.GetResLight().ptr()->isLightEnabled = isEnabled;
 }
 
-// 0x002AE48C
-// 0x002AE460 (deleting dtor)
-BsLightPointBase::~BsLightPointBase()
-{
-    // (only the members are destroyed)
-}
-
 // 0x0071D8E4 (name is ours)
 bool BsLightPointBase::IsEnabled()
 {

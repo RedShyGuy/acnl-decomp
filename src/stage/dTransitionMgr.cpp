@@ -704,4 +704,12 @@ bool TransitionMgr::HasHandle(s32 handle) const
     }
     return false;
 }
+
+// 0x005B4C18
+void stage::ReturnPoint::Clear()
+{
+    stage = NAME_NONE;
+    action = 0;
+    isFromPlayer = false;
+}
 } // namespace stage

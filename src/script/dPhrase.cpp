@@ -211,4 +211,10 @@ void Phrase::SetTag4_6(const WordNumDigit& number, u32 index)
     m_pInsert->SetTag4_6(number, index);
 }
 
+// 0x005F1E64
+Insert* Phrase::GetInsert()
+{
+    return m_pInsert;
+}
+
 } // namespace script

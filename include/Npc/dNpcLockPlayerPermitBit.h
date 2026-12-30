@@ -66,14 +66,7 @@ public:
 
     static NpcLockPlayerPermitBit* createInstance(sead::Heap* heap); // 0x00331DA0
     // no lock (an inline function; its copy lies behind the disposer)
-    void Reset() // 0x00331FD4
-    {
-        m_Answered.bits = 0;
-        m_Accepted.bits = 0;
-        m_Player = netgame::PLAYER_NO_INVALID;
-        m_Index = NpcNetPacketMgr::INDEX_NONE;
-        m_State = STATE_NONE;
-    }
+    void Reset(); // 0x00331FD4
     // the answer of player to packet; when all players answered, the NPC gets the packet (all accepted) or the lock is
     // cancelled
     void Answer(const LockPacket* packet, u32 player, bool isAccepted); // 0x00331E20

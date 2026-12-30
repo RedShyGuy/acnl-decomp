@@ -918,3 +918,9 @@ bool SvMyDesign::IsSpecial() const
 {
     return patternType == PATTERN_TYPE_SPECIAL;
 }
+
+// 0x001401E0
+void SvMyDesign::FillExtraParts()
+{
+    std::memset(&pattern[128], 0xCC, 3 * 128 * sizeof(u32));
+}

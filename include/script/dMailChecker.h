@@ -201,7 +201,7 @@ public:
         }
         // (inline) all checks
         void Evaluate(); // 0x00311F6C
-        s32 GetScore() const { return m_Score; } // 0x00311FC8
+        s32 GetScore() const; // 0x00311FC8
 
         // one word of the first list of the kind is needed (+50), else the score is 0
         void CheckRequired(); // 0x005E775C
@@ -232,9 +232,9 @@ public:
 
     // the letter: its body is split into words
     void Set(const SvMail* mail); // 0x005E430C
-    Matcher* GetMatcher() { return &m_Matcher; } // 0x005E42FC
-    WordCounter* GetCounter() { return &m_Counter; } // 0x005E4304
-    Evaluator* GetEvaluator() { return &m_Evaluator; } // 0x00311F50
+    Matcher* GetMatcher(); // 0x005E42FC
+    WordCounter* GetCounter(); // 0x005E4304
+    Evaluator* GetEvaluator(); // 0x00311F50
 
     WordPtr m_Body;                         // 0x000 (m_BodyBuffer)
     WordCPtr m_BodyText;                    // 0x00C

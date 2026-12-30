@@ -124,9 +124,3 @@ BsLightFixBase::BsLightFixBase()
 {
 }
 
-// 0x00256BF0
-// 0x00256BCC (deleting dtor)
-BsLightFixBase::~BsLightFixBase()
-{
-    // (only the members are destroyed)
-}

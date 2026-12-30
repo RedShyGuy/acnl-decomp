@@ -60,18 +60,7 @@ public:
 
     void TurnOff(); // 0x002D25DC
     // true if the loop plays
-    bool HoldLoop() // 0x002D2614
-    {
-        u32 soundId = m_pInfo->soundLoop;
-        if (soundId == 0) {
-            return false;
-        }
-        if ((m_pInfo->flags & FLAG_LOOP_ONLY_ON) && !m_IsOn) {
-            return false;
-        }
-        HoldSound(soundId);
-        return true;
-    }
+    bool HoldLoop(); // 0x002D2614
     void UpdateCues(bool isLoop, f32 frame); // 0x002D265C
     // (the second argument is not used)
     void PlaySound(u32 soundId, bool isCue); // 0x002D2830

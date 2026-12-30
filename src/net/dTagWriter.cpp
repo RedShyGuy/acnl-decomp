@@ -37,4 +37,16 @@ void AddTag(TagList* tags, const wchar_t* tag)
 {
     tags->push_back(nn::nex::String(tag));
 }
+
+// 0x0050E574
+void net::TagWriter::Add(const char* tag)
+{
+    AddTag(m_pTags, tag);
+}
+
+// 0x0050E5AC
+void net::TagWriter::Add(const char* prefix, const wchar_t* text)
+{
+    AddTag(m_pTags, prefix, text);
+}
 } // namespace net

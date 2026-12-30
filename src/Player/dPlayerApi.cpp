@@ -403,8 +403,9 @@ bool PlayerRequestBedLiedown(const nn::math::VEC3* position, math::Angle16 angle
 // 0x005C1344
 void Func5C1344()
 {
-    g_PlayerWork.flags.flags0 &= ~UnknownAAEAD4::FLAG0_UNKNOWN_6;
-    g_PlayerWork.flags.flags1 &= ~UnknownAAEAD4::FLAG1_UNKNOWN_5;
+    UnknownAAEAD4* flags = &g_PlayerWork.flags;
+    flags->unknown6 = 0;
+    flags->unknown1_5 = 0;
 }
 
 // 0x005C1368 (name is ours)
@@ -818,7 +819,8 @@ bool PlayerIsInBed(u8 player)
 // 0x005C1EB0 (name after the address)
 void Func5C1EB0()
 {
-    g_PlayerWork.flags.flags0 |= UnknownAAEAD4::FLAG0_UNKNOWN_4;
+    UnknownAAEAD4* flags = &g_PlayerWork.flags;
+    flags->unknown4 = 1;
 }
 
 // 0x005C1EC8 (name is ours)
@@ -1227,7 +1229,8 @@ void Func5C281C()
 // 0x005C2834 (name is ours)
 bool Func5C2834()
 {
-    return (g_PlayerWork.flags.flags0 & UnknownAAEAD4::FLAG0_UNKNOWN_4) != 0;
+    const UnknownAAEAD4* flags = &g_PlayerWork.flags;
+    return flags->unknown4;
 }
 
 // 0x005C2850 (name is ours)
@@ -1768,7 +1771,8 @@ PlayerModel* PlayerGetModel(netgame::PlayerNo player)
 // clears what Func5C1EB0 sets
 void Func5C31E8()
 {
-    g_PlayerWork.flags.flags0 &= ~UnknownAAEAD4::FLAG0_UNKNOWN_4;
+    UnknownAAEAD4* flags = &g_PlayerWork.flags;
+    flags->unknown4 = 0;
 }
 
 // 0x005C3200 (name is ours)
@@ -3603,7 +3607,8 @@ g3d::ResourceLoader* PlayerGetLegsTexLoader()
 // 0x005C67A0 (name after the address)
 bool Func5C67A0()
 {
-    if (!(g_PlayerWork.flags.flags0 & UnknownAAEAD4::FLAG0_UNKNOWN_3)) {
+    const UnknownAAEAD4* flags = &g_PlayerWork.flags;
+    if (!flags->unknown3) {
         return false;
     }
     return Func5C6D08(netgame::PLAYER_NO_MAX);
@@ -3956,7 +3961,10 @@ void PlayerStartSlingshotShootEnd(u8 isTurn)
 bool PlayerStartBarberChangeHair(s8 hairStyle, s8 hairColor, u8 unknown7)
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
-    if (actor == NULL || actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
+    if (actor == NULL) {
+        return false;
+    }
+    if (actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
         return false;
     }
     return actor->StartBarberChangeAppearance(hairStyle, hairColor, -1, &SvFgName::s_Empty, unknown7);
@@ -3966,7 +3974,10 @@ bool PlayerStartBarberChangeHair(s8 hairStyle, s8 hairColor, u8 unknown7)
 bool PlayerStartChangeEquipSantaBag(u8 isEquip)
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
-    if (actor == NULL || actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
+    if (actor == NULL) {
+        return false;
+    }
+    if (actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
         return false;
     }
     return actor->StartChangeEquipSantaBag(isEquip);
@@ -4086,7 +4097,10 @@ void PlayerMakeState(PlayerState* out, netgame::PlayerNo player, u8 stage, const
 bool PlayerStartPostOpen2(const nn::math::VEC3* position, math::Angle16 angle)
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
-    if (actor == NULL || actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
+    if (actor == NULL) {
+        return false;
+    }
+    if (actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
         return false;
     }
     return actor->StartPostOpen2(position, angle);
@@ -4116,7 +4130,10 @@ bool PlayerIsBoatSitting(netgame::PlayerNo player)
 bool PlayerStartPostClose2(const nn::math::VEC3* position, math::Angle16 angle, u8 unknown)
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
-    if (actor == NULL || actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
+    if (actor == NULL) {
+        return false;
+    }
+    if (actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
         return false;
     }
     return actor->StartPostClose2(position, angle, unknown);
@@ -4380,7 +4397,10 @@ bool PlayerStartHalloweenChange(const SvFgName* item, u8 slot, u8 isRest)
 bool PlayerStartChangeOutfitIndoorThink(u8 mannequin, u8 unknown1)
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
-    if (actor == NULL || actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
+    if (actor == NULL) {
+        return false;
+    }
+    if (actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
         return false;
     }
     return actor->StartChangeOutfitIndoorThink(mannequin, unknown1);
@@ -4473,7 +4493,10 @@ bool PlayerIsConnectionWalk(netgame::PlayerNo player)
 bool PlayerStartBarberRestoreOutfit(const SvFgName* hat, const SvFgName* accessory)
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MAX, false);
-    if (actor == NULL || actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
+    if (actor == NULL) {
+        return false;
+    }
+    if (actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
         return false;
     }
     return actor->StartBarberRestoreOutfit(hat, accessory);

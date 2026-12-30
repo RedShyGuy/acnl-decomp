@@ -55,14 +55,14 @@ void AddRotatedOffset(nn::math::VEC3* out, const nn::math::VEC3* from, math::Ang
 }
 
 // 0x005D4EC4 (name is ours)
-void CalcPositionAtAngle(nn::math::VEC3_* out, const nn::math::VEC3_* from, u16 angle, f32 distance)
+void CalcPositionAtAngle(nn::math::VEC3_* out, const nn::math::VEC3_* from, math::Angle16 angle, f32 distance)
 {
     if (out == NULL) {
         return;
     }
-    out->x = from->x + distance * nn::math::SinIdx(angle);
+    out->x = from->x + distance * nn::math::SinIdx(angle.value);
     out->y = from->y;
-    out->z = from->z + distance * nn::math::CosIdx(angle);
+    out->z = from->z + distance * nn::math::CosIdx(angle.value);
 }
 
 // 0x005D4F1C (name is ours)

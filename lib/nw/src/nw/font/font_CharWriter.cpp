@@ -130,6 +130,12 @@ void GetVertexColors(f32 (*pVertexColors)[4], const ut::Color8* pTextColors, u8 
 }
 } // namespace internal
 
+// 0x004D6EF0 (name after the class)
+nw::font::CharWriter::~CharWriter()
+{
+    // empty (in the original too)
+}
+
 // 0x004D6E38 | nintendogs:callgraph [tier A]
 nw::font::CharWriter::CharWriter()
     : m_FixedWidth(0.0f), m_pFont(NULL), m_pTextWriterResource(NULL), m_pDispStringBuffer(NULL), m_IsWidthFixed(false), m_Alpha(0xFF)

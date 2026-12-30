@@ -115,7 +115,10 @@ s32 CompareLastUpdated(const void* a, const void* b)
     if (lhs < rhs) {
         return -1;
     }
-    return lhs != rhs;
+    if (lhs == rhs) {
+        return 0;
+    }
+    return 1;
 }
 
 // 0x00519FF0 (name is ours)

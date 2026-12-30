@@ -52,19 +52,7 @@ public:
     bool StartSound(u32 tick); // 0x002A43D4
     void UpdateCountdown(); // 0x002A4654
     void Update(); // 0x002A4764
-    void FreeBuffers() // 0x002A4CF0
-    {
-        if (!m_IsAllocated) {
-            return;
-        }
-        if (m_Handle.m_pSound != NULL) {
-            m_Handle.m_pSound->Stop(0);
-        }
-        for (s32 i = 0; i < NOTE_TABLE_NUM; i++) {
-            delete[] m_pNoteTables[i];
-        }
-        m_IsAllocated = false;
-    }
+    void FreeBuffers(); // 0x002A4CF0
     // the tick at the milliseconds from the start
     u32 CalcStartTick(u32 milliSeconds); // 0x002A4D44
     // the songs after the 91 of the archive

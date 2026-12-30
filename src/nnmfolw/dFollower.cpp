@@ -565,7 +565,8 @@ bool Follower::Follow(bool canSearch)
         action->SetStartParam(&param);
         return true;
     }
-    static s16 s_TurnStep = g_Unknown9547DE * 2; // 0x009538EC (guard 0x009538F0)
+    // 0x009538EC (guard 0x009538F0)
+    static s16 s_TurnStep = g_Unknown9547DE * 2;
     return action->RequestState11(0, reinterpret_cast<const u8*>(this), &target, NpcAction::ARRIVE_DISTANCES[1], &s_TurnStep, &param);
 }
 

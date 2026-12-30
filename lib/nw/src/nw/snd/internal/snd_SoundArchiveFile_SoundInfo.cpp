@@ -11,7 +11,7 @@ const u32 s_UserParamBits[4] = {31, 30, 29, 28};
 } // namespace
 
 // 0x0013FE44 | nintendogs:bytes [tier A]
-u32 nw::snd::internal::SoundArchiveFile::SoundInfo::GetSoundType() const
+nw::snd::SoundArchive::SoundType nw::snd::internal::SoundArchiveFile::SoundInfo::GetSoundType() const
 {
     switch (detailInfo.typeId) {
     case TYPE_STREAM_SOUND_INFO:

@@ -15,11 +15,12 @@ union Time
     Time(u16 raw) : value(raw) {}
 
     s8 GetHour() const { return parts.hour; }
+    s8 GetMinute() const { return parts.minute; }
 
     u16 value;
     struct
     {
-        u8 minute;
+        s8 minute;
         s8 hour;
     } parts;
 };

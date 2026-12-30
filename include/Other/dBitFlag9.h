@@ -14,8 +14,8 @@ struct BitFlag9
     bool Test(u32 bit) const { return (m_Bits[bit >> 3] >> (bit & 7)) & 1; }
     // (inline) sets a bit without the range test
     void On(u32 bit) { m_Bits[bit >> 3] |= static_cast<u8>(1 << (bit & 7)); }
-    // (inline; the copy 0x00814D8C is called by the Thumb code)
-    void Clear(u32 bit)
+    // (inline; the Thumb code calls its out-of-line copy)
+    void Clear(u32 bit) // 0x00814D8C
     {
         if (bit < BIT_NUM) {
             m_Bits[bit >> 3] &= static_cast<u8>(~(1 << (bit & 7)));

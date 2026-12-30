@@ -1034,3 +1034,9 @@ bool netgame::NetGameMgr::Receiver::WasHandled(u8 no) const
     }
     return false;
 }
+
+// 0x00625568
+s8 netgame::NetGameMgr::IsPacketQueueClosed()
+{
+    return s_pInstance->m_PacketQueue.m_IsClosed;
+}

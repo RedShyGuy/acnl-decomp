@@ -14,7 +14,10 @@ bool ssys::ma::lyt::DummyLayout::BindAnimationAuto(const nw::lyt::AnimResource& 
     if (groupNum == 0 || shareNum != 0) {
         return nw::lyt::Layout::BindAnimationAuto(animRes, pResAcsr);
     }
-    if (m_pRootPane == NULL || animRes.GetResourceBlock() == NULL) {
+    if (m_pRootPane == NULL) {
+        return false;
+    }
+    if (animRes.GetResourceBlock() == NULL) {
         return false;
     }
     const nw::lyt::res::AnimationGroupRef* groupRefs = animRes.GetGroupArray();

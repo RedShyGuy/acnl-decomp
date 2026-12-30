@@ -23,7 +23,7 @@ public:
         common::Packet* Get(int index); // 0x0044DD70 | fefates:bytes [tier B]
 
         PacketStream* m_pStream; // 0x0
-        s32 m_Head;              // 0x4, pushed (writer) / released (reader) position
+        volatile s32 m_Head;     // 0x4, pushed (writer) / released (reader) position
     };
 
     class Reader : public Accessor
@@ -36,7 +36,8 @@ public:
         common::Packet* PullOne(); // 0x0044DBA8 | fefates:bytes [tier B]
         void Release(); // 0x0044DC18 | fefates:bytes [tier B]
 
-        s32 m_Position; // 0x8
+        // (volatile: the original reads it again at every use)
+        volatile s32 m_Position; // 0x8
         s32 m_Count;    // 0xC
     };
 
@@ -49,7 +50,8 @@ public:
         common::Packet* Assign(); // 0x0044DC40 | fefates:bytes [tier B]
         void Push(); // 0x0044DC2C | fefates:bytes [tier B]
 
-        s32 m_Position; // 0x8
+        // (volatile: the original reads it again at every use)
+        volatile s32 m_Position; // 0x8
         s32 m_Count;    // 0xC
     };
 

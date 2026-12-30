@@ -2459,4 +2459,10 @@ bool IFlowRecept::IsSeveralSelected() const
     return BsMenuMgr::s_Unknown950D36;
 }
 
+// 0x005DDCF4
+FlowSystem* IFlowRecept::GetOwner() const
+{
+    return m_pOwner;
+}
+
 } // namespace script

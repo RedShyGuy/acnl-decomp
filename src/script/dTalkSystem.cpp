@@ -1083,7 +1083,8 @@ bool TalkSystem::GetTextByNumber(IWord* word, s32 number)
 // 0x0075E10C
 bool TalkSystem::IsFinished() const
 {
-    return (m_State == STATE_IDLE) & m_pJump->IsEnd();
+    bool isIdle = m_State == STATE_IDLE;
+    return isIdle & m_pJump->IsEnd();
 }
 
 // 0x0075DFA4
@@ -1187,6 +1188,12 @@ bool TalkLabel::HasLabel() const
            ((m_Flags & FLAG_LABEL) != 0 && !m_Label.isEmpty());
 }
 
+// 0x0075E130
+ChoiceStandardWin* TalkSystem::GetChoice() const
+{
+    return m_pChoice;
+}
+
 // 0x0075E138
 s32 TalkSystem::GetTextNum()
 {
@@ -1202,5 +1209,42 @@ s32 TalkSystem::GetMessageIndex() const
 // 0x005EA860
 TalkAttribute::TalkAttribute() : pData(NULL), speaker(SPEAKER_NUM)
 {
+}
+
+// 0x00316D38
+void TalkLabel::SetLabel(const char* label)
+{
+    m_Label.copy(sead::SafeStringBase<char>(label), -1);
+    m_Flags = FLAG_LABEL;
+}
+
+// 0x005EA82C
+void TalkAttribute::SetSpeaker(u8 kind)
+{
+    speaker = kind;
+}
+
+// 0x006044B4
+TalkAttribute* TalkSystem::GetAttribute()
+{
+    return m_pAttribute;
+}
+
+// 0x00604940
+ChoiceStandardWin* TalkSystem::GetChoice()
+{
+    return m_pChoice;
+}
+
+// 0x00604948
+TalkPhrase* TalkSystem::GetPhrase()
+{
+    return m_pPhrase;
+}
+
+// 0x00603E7C
+TalkFiles* TalkSystem::GetFiles()
+{
+    return &m_Files;
 }
 } // namespace script

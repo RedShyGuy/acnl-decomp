@@ -39,5 +39,10 @@ const nw::ut::ResDicPatricia::Node* nw::ut::ResDicPatricia::Get(const char* key,
     return NULL;
 }
 
+// 0x0048B8F8
+nw::ut::ResDicPatricia::ResDicPatricia(const Data* data) : m_pData(data)
+{
+}
+
 } // namespace ut
 } // namespace nw

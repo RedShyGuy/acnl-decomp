@@ -64,10 +64,7 @@ void lyt::TextAreaBoard::SetupTextBoxes()
 // 0x0050526C slot 0x44
 void lyt::TextAreaBoard::vf_0x44()
 {
-    s32 top = m_TopLine;
-    if (top <= 0) {
-        top = 0;
-    }
+    s32 top = m_TopLine > 0 ? m_TopLine : 0;
     m_TopLine = top;
     m_Page = top;
     m_TargetPage = top;

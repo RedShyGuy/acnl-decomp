@@ -9,7 +9,7 @@
 class SoundFaderEx : public ::SoundFader
 {
 public:
-    SoundFaderEx() : m_Delay(0) {} // 0x00135F64
+    SoundFaderEx(); // 0x00135F64
     virtual ~SoundFaderEx();
     virtual void Reset(f32 value); // 0x0012F988 slot 0x08
     virtual f32 Update(); // 0x0020A9D4 slot 0x0C

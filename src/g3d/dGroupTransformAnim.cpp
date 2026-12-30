@@ -1,4 +1,5 @@
 #include "g3d/dGroupTransformAnim.h"
+#include "Other/dDebug.h"
 
 namespace g3d {
 // 0x004F06A4 slot 0x20 (name is ours)
@@ -70,7 +71,7 @@ bool g3d::GroupTransformAnim::IsEvaluatorEnabled(s32 evaluatorIdx) const
 // 0x004F08E4 (deleting dtor)
 g3d::GroupTransformAnim::~GroupTransformAnim()
 {
-    // empty (in the original too)
+    GAME_DEBUG_ONLY();
 }
 
 } // namespace g3d

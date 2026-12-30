@@ -47,13 +47,6 @@ sead::Controller::Controller(ControllerMgr* mgr)
     mWrappers.initOffset(offsetof(ControllerWrapperBase, mNode));
 }
 
-// 0x0053E640 slot 0x08
-// 0x0053E63C (deleting dtor)
-sead::Controller::~Controller()
-{
-    // empty (in the original too)
-}
-
 // 0x005440B8 slot 0x1C
 bool sead::Controller::isIdle_()
 {

@@ -58,4 +58,10 @@ g3d::Fog::~Fog()
     // (only the base is destroyed)
 }
 
+// 0x004F12CC
+nw::gfx::res::ResFog& g3d::Fog::GetResFog()
+{
+    return m_ResFog;
+}
+
 } // namespace g3d

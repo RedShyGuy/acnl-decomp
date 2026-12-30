@@ -34,7 +34,7 @@ public:
     virtual ~OpusBase() {}
 
     u8 m_IsSwitching;   // 0x4 the music stops to switch to the music of another hour
-    u8 m_IsPlaying;     // 0x5
+    bool m_IsPlaying;   // 0x5
     u8 m_WaitsForChime; // 0x6 Start waits for the end of the time chime
 };
 ASSERT_SIZE(OpusBase, 0x8);

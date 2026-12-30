@@ -695,7 +695,10 @@ u32 IsResettiOutreachAvailable(const nn::fnd::DateTimeParameters* date, u32 town
         return false;
     }
     SvPlayer* player = GetTownPlayer(townSlot);
-    if (player == NULL || !player->playerFlags.unk_0x6_0) {
+    if (player == NULL) {
+        return false;
+    }
+    if (!player->playerFlags.unk_0x6_0) {
         return false;
     }
     SvGardenData* data = &GetGardenPlus()->data;

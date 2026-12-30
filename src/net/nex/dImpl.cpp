@@ -198,9 +198,7 @@ bool net::nex::Impl::SearchData(SearchDataResultList* results, const u16* dataTy
         if (!AcConnection::IsConnected()) {
             nn::ac::CTR::GetLastErrorCode(&errorCode);
         }
-        if (m_ErrorCallback != NULL) {
-            m_ErrorCallback(2, errorCode);
-        }
+        CallErrorCallback(2, errorCode);
         return false;
     }
     nn::nex::DataStoreSearchParam param;
@@ -260,9 +258,7 @@ bool net::nex::Impl::GetData(u64 dataId, SearchDataResultList* results, u16 data
         if (!AcConnection::IsConnected()) {
             nn::ac::CTR::GetLastErrorCode(&errorCode);
         }
-        if (m_ErrorCallback != NULL) {
-            m_ErrorCallback(2, errorCode);
-        }
+        CallErrorCallback(2, errorCode);
         return false;
     }
     nn::nex::DataStoreMetaInfo metaInfo;
@@ -286,9 +282,7 @@ bool net::nex::Impl::SearchObject(const nn::nex::DataStoreSearchParam& param, nn
         return true;
     }
     u32 errorCode = nn::nex::ErrorCodeConverter::ConvertToNetworkErrorCode(context.GetOutcome());
-    if (m_ErrorCallback != NULL) {
-        m_ErrorCallback(1, errorCode);
-    }
+    CallErrorCallback(1, errorCode);
     return false;
 }
 
@@ -319,9 +313,7 @@ bool net::nex::Impl::GetMeta(u64 dataId, nn::nex::DataStoreMetaInfo* metaInfo, u
     }
     if (reportsError) {
         u32 errorCode = nn::nex::ErrorCodeConverter::ConvertToNetworkErrorCode(context.GetOutcome());
-        if (m_ErrorCallback != NULL) {
-            m_ErrorCallback(1, errorCode);
-        }
+        CallErrorCallback(1, errorCode);
     }
     return false;
 }
@@ -623,24 +615,18 @@ bool net::nex::Impl::InitializeSocket()
 {
     u32 errorCode;
     if (!AcConnection::Connect(&errorCode)) {
-        if (m_ErrorCallback != NULL) {
-            m_ErrorCallback(3, errorCode);
-        }
+        CallErrorCallback(3, errorCode);
         return false;
     }
     if (nn::socket::GetRequiredMemorySize(SOCKET_SHARED_MEMORY_SIZE, SOCKET_SESSION_NUM) > sizeof(s_SocketMemory)) {
-        if (m_ErrorCallback != NULL) {
-            m_ErrorCallback(3, 0);
-        }
+        CallErrorCallback(3, 0);
         FinalizeSocketIfUnused();
         return false;
     }
     if (nn::socket::Initialize(reinterpret_cast<uptr>(s_SocketMemory), sizeof(s_SocketMemory), SOCKET_SHARED_MEMORY_SIZE,
                                SOCKET_SESSION_NUM)
             .IsFailure()) {
-        if (m_ErrorCallback != NULL) {
-            m_ErrorCallback(3, 0);
-        }
+        CallErrorCallback(3, 0);
         FinalizeSocketIfUnused();
         return false;
     }
@@ -756,28 +742,20 @@ bool net::nex::Impl::Login(u32 gameServerId, const wchar_t* accessKey)
     event.Initialize(nn::os::RESET_TYPE_STICKY);
     result = nn::friends::CTR::detail::Login(&event);
     if (result.IsFailure()) {
-        if (m_ErrorCallback != NULL) {
-            m_ErrorCallback(3, nn::friends::CTR::detail::ResultToErrorCode(result));
-        }
+        CallErrorCallback(3, nn::friends::CTR::detail::ResultToErrorCode(result));
     } else {
         event.Wait();
         result = nn::friends::CTR::detail::GetLastResponseResult();
         if (result.IsFailure()) {
-            if (m_ErrorCallback != NULL) {
-                m_ErrorCallback(3, nn::friends::CTR::detail::ResultToErrorCode(result));
-            }
+            CallErrorCallback(3, nn::friends::CTR::detail::ResultToErrorCode(result));
         } else if (!nn::friends::CTR::detail::HasLoggedIn()) {
             if (AcConnection::IsConnected()) {
                 u32 errorCode = nn::friends::CTR::detail::ResultToErrorCode(result);
-                if (m_ErrorCallback != NULL) {
-                    m_ErrorCallback(2, errorCode);
-                }
+                CallErrorCallback(2, errorCode);
             } else {
                 u32 errorCode;
                 nn::ac::CTR::GetLastErrorCode(&errorCode);
-                if (m_ErrorCallback != NULL) {
-                    m_ErrorCallback(2, errorCode);
-                }
+                CallErrorCallback(2, errorCode);
             }
         } else {
             nn::nex::ProtocolCallContext context;
@@ -803,21 +781,15 @@ bool net::nex::Impl::Login(u32 gameServerId, const wchar_t* accessKey)
                         return true;
                     }
                     if (AcConnection::IsConnected()) {
-                        if (m_ErrorCallback != NULL) {
-                            m_ErrorCallback(2, 0);
-                        }
+                        CallErrorCallback(2, 0);
                     } else {
                         u32 errorCode;
                         nn::ac::CTR::GetLastErrorCode(&errorCode);
-                        if (m_ErrorCallback != NULL) {
-                            m_ErrorCallback(2, errorCode);
-                        }
+                        CallErrorCallback(2, errorCode);
                     }
                 } else {
                     u32 errorCode = m_pNgsFacade->GetLastLoginErrorCode();
-                    if (m_ErrorCallback != NULL) {
-                        m_ErrorCallback(3, errorCode);
-                    }
+                    CallErrorCallback(3, errorCode);
                 }
                 nn::nex::BackEndServices::GetResultString(nn::nex::String(), outcome);
             }
@@ -1072,7 +1044,7 @@ void net::nex::Impl::LeaveSession()
     }
     nn::pia::session::Session::s_pInstance->ClearJoinApprovalCallback();
     if (nn::pia::session::Session::s_pInstance != NULL) {
-        nn::pia::session::Session::SetSyncClockRequestInterval(2000);
+        nn::pia::session::Session::s_pInstance->SetSyncClockRequestInterval(2000);
     }
     m_IsInSession = false;
     if (nn::pia::session::Session::s_pInstance != NULL) {
@@ -1141,9 +1113,7 @@ void net::nex::Impl::ReportPiaResult(u8 level, const nn::Result& result, u32 unu
             errorCode = nn::pia::util::GetErrorCode(result);
         }
     }
-    if (m_ErrorCallback != NULL) {
-        m_ErrorCallback(resultLevel, errorCode);
-    }
+    CallErrorCallback(resultLevel, errorCode);
 }
 
 // 0x00512D1C (name is ours)
@@ -1306,9 +1276,7 @@ bool net::nex::Impl::SendNotification(u32 type, u32 param1, u32 param2, const nn
     }
     nn::nex::qResult unused(static_cast<int>(0x8001000A));
     u32 errorCode = nn::nex::ErrorCodeConverter::ConvertToNetworkErrorCode(context.GetOutcome());
-    if (m_ErrorCallback != NULL) {
-        m_ErrorCallback(3, errorCode);
-    }
+    CallErrorCallback(3, errorCode);
     return false;
 }
 } // namespace nex
@@ -1407,7 +1375,7 @@ s32 net::nex::Impl::JoinSession(const nn::pia::session::JoinSessionSetting& sett
         nn::pia::transport::StationManager::s_pInstance->GetStation(nn::pia::session::Session::s_pInstance->m_HostStationId)
             ->GetPrincipalId(&m_OwnerPrincipalId);
         if (nn::pia::session::Session::s_pInstance != NULL) {
-            nn::pia::session::Session::SetSyncClockRequestInterval(500);
+            nn::pia::session::Session::s_pInstance->SetSyncClockRequestInterval(500);
         }
         return 0;
     }
@@ -1454,9 +1422,7 @@ bool net::nex::Impl::RequestServiceToken()
             isSuccess = true;
         } else {
             u32 errorCode = nn::nex::ErrorCodeConverter::ConvertToNetworkErrorCode(context.GetOutcome());
-            if (m_ErrorCallback != NULL) {
-                m_ErrorCallback(3, errorCode);
-            }
+            CallErrorCallback(3, errorCode);
         }
     }
     return isSuccess;
@@ -1498,7 +1464,7 @@ bool net::nex::Impl::CreateSessionImpl(const nn::pia::session::CreateSessionSett
 void net::nex::Impl::ResetSyncClockRequestInterval()
 {
     if (nn::pia::session::Session::s_pInstance != NULL) {
-        nn::pia::session::Session::SetSyncClockRequestInterval(2000);
+        nn::pia::session::Session::s_pInstance->SetSyncClockRequestInterval(2000);
     }
 }
 
@@ -1767,9 +1733,7 @@ bool net::nex::Impl::DeleteOwnData()
         if (!AcConnection::IsConnected()) {
             nn::ac::CTR::GetLastErrorCode(&errorCode);
         }
-        if (m_ErrorCallback != NULL) {
-            m_ErrorCallback(2, errorCode);
-        }
+        CallErrorCallback(2, errorCode);
         return false;
     }
     nn::nex::DataStoreSearchParam param;
@@ -1787,9 +1751,7 @@ bool net::nex::Impl::DeleteOwnData()
             context.Wait(0xFFFFFFFF);
             if (!context.GetOutcome()) {
                 u32 errorCode = nn::nex::ErrorCodeConverter::ConvertToNetworkErrorCode(context.GetOutcome());
-                if (m_ErrorCallback != NULL) {
-                    m_ErrorCallback(1, errorCode);
-                }
+                CallErrorCallback(1, errorCode);
                 break;
             }
         }
@@ -1845,7 +1807,7 @@ s32 net::nex::Impl::JoinLocalSession(u32 sessionId)
     nn::Result result = JoinSessionImpl(setting);
     if (result.IsSuccess()) {
         if (nn::pia::session::Session::s_pInstance != NULL) {
-            nn::pia::session::Session::SetSyncClockRequestInterval(500);
+            nn::pia::session::Session::s_pInstance->SetSyncClockRequestInterval(500);
         }
         return 0;
     }
@@ -2089,9 +2051,7 @@ bool net::nex::Impl::SendTextMessage(const u32* principalId, const wchar_t* text
         return true;
     }
     u32 errorCode = nn::nex::ErrorCodeConverter::ConvertToNetworkErrorCode(context.GetOutcome());
-    if (m_ErrorCallback != NULL) {
-        m_ErrorCallback(3, errorCode);
-    }
+    CallErrorCallback(3, errorCode);
     return false;
 }
 } // namespace nex
@@ -2138,7 +2098,7 @@ bool net::nex::Impl::JoinRandomSession(u32 attribute)
     if (m_pMatchmakeExtension == NULL || nn::pia::session::Session::s_pInstance == NULL ||
         !nn::pia::session::Session::s_pInstance->IsHost()) {
         if (nn::pia::session::Session::s_pInstance != NULL) {
-            nn::pia::session::Session::SetSyncClockRequestInterval(500);
+            nn::pia::session::Session::s_pInstance->SetSyncClockRequestInterval(500);
         }
     }
     return true;
@@ -2162,9 +2122,7 @@ bool net::nex::Impl::CallMatchmakeMethod26(const u32* principalId)
         return true;
     }
     u32 errorCode = nn::nex::ErrorCodeConverter::ConvertToNetworkErrorCode(context.GetOutcome());
-    if (m_ErrorCallback != NULL) {
-        m_ErrorCallback(3, errorCode);
-    }
+    CallErrorCallback(3, errorCode);
     return false;
 }
 } // namespace nex
@@ -2513,9 +2471,7 @@ bool net::nex::Impl::RateObject(u64 dataId, s32 rating0, s32 rating1)
         if (!AcConnection::IsConnected()) {
             nn::ac::CTR::GetLastErrorCode(&errorCode);
         }
-        if (m_ErrorCallback != NULL) {
-            m_ErrorCallback(2, errorCode);
-        }
+        CallErrorCallback(2, errorCode);
         return false;
     }
     bool isSuccess = true;
@@ -2556,9 +2512,7 @@ bool net::nex::Impl::RateObjectSlot(u64 dataId, s8 slot, s32 ratingValue)
         ReportSystemError(1);
     } else {
         u32 errorCode = nn::nex::ErrorCodeConverter::ConvertToNetworkErrorCode(outcome);
-        if (m_ErrorCallback != NULL) {
-            m_ErrorCallback(2, errorCode);
-        }
+        CallErrorCallback(2, errorCode);
     }
     return false;
 }
@@ -2576,9 +2530,7 @@ void net::nex::Impl::CheckConnection()
     if (m_IsAcConnected && !AcConnection::IsConnected()) {
         u32 errorCode;
         nn::ac::CTR::GetLastErrorCode(&errorCode);
-        if (m_ErrorCallback != NULL) {
-            m_ErrorCallback(2, errorCode);
-        }
+        CallErrorCallback(2, errorCode);
         if (!nn::nex::Core::GetInstance()->m_IsInterrupted) {
             nn::nex::Core::GetInstance()->SetInterrupted(true);
         }
@@ -2589,15 +2541,11 @@ void net::nex::Impl::CheckConnection()
         if (!result) {
             if (AcConnection::IsConnected()) {
                 u32 errorCode = nn::nex::ErrorCodeConverter::ConvertToNetworkErrorCode(result);
-                if (m_ErrorCallback != NULL) {
-                    m_ErrorCallback(2, errorCode);
-                }
+                CallErrorCallback(2, errorCode);
             } else {
                 u32 errorCode;
                 nn::ac::CTR::GetLastErrorCode(&errorCode);
-                if (m_ErrorCallback != NULL) {
-                    m_ErrorCallback(2, errorCode);
-                }
+                CallErrorCallback(2, errorCode);
             }
             if (!nn::nex::Core::GetInstance()->m_IsInterrupted) {
                 nn::nex::Core::GetInstance()->SetInterrupted(true);
@@ -2625,9 +2573,7 @@ bool net::nex::Impl::DownloadData(u64 dataId, void* buffer, u32 bufferSize, u32*
         if (!AcConnection::IsConnected()) {
             nn::ac::CTR::GetLastErrorCode(&errorCode);
         }
-        if (m_ErrorCallback != NULL) {
-            m_ErrorCallback(2, errorCode);
-        }
+        CallErrorCallback(2, errorCode);
         return false;
     }
     nn::nex::DataStoreMetaInfo metaInfo;
@@ -2655,9 +2601,7 @@ bool net::nex::Impl::GetObject(u64 dataId, void* buffer, u32 bufferSize)
         return true;
     }
     u32 errorCode = nn::nex::ErrorCodeConverter::ConvertToNetworkErrorCode(context.GetOutcome());
-    if (m_ErrorCallback != NULL) {
-        m_ErrorCallback(1, errorCode);
-    }
+    CallErrorCallback(1, errorCode);
     return false;
 }
 } // namespace nex
@@ -2681,9 +2625,7 @@ bool net::nex::Impl::CallMatchmakeMethod25(const u32* principalId, const wchar_t
     context.Wait(0xFFFFFFFF);
     if (!context.GetOutcome()) {
         u32 errorCode = nn::nex::ErrorCodeConverter::ConvertToNetworkErrorCode(context.GetOutcome());
-        if (m_ErrorCallback != NULL) {
-            m_ErrorCallback(3, errorCode);
-        }
+        CallErrorCallback(3, errorCode);
         return false;
     }
     context.Reset();
@@ -2706,9 +2648,7 @@ s32 net::nex::Impl::ResetPermission(u64 dataId, u16 dataType, TagFunction tagFun
         if (!AcConnection::IsConnected()) {
             nn::ac::CTR::GetLastErrorCode(&errorCode);
         }
-        if (m_ErrorCallback != NULL) {
-            m_ErrorCallback(2, errorCode);
-        }
+        CallErrorCallback(2, errorCode);
         return static_cast<s32>(0x80000006);
     }
     nn::nex::DataStoreChangeMetaParam param;
@@ -2739,9 +2679,7 @@ s32 net::nex::Impl::ResetPermission(u64 dataId, u16 dataType, TagFunction tagFun
         return static_cast<s32>(0x80000004);
     }
     u32 errorCode = nn::nex::ErrorCodeConverter::ConvertToNetworkErrorCode(outcome);
-    if (m_ErrorCallback != NULL) {
-        m_ErrorCallback(2, errorCode);
-    }
+    CallErrorCallback(2, errorCode);
     return static_cast<s32>(0x80000006);
 }
 } // namespace nex
@@ -2758,9 +2696,7 @@ bool net::nex::Impl::UploadData(const void* data, u32 dataSize, u64* dataId, con
         if (!AcConnection::IsConnected()) {
             nn::ac::CTR::GetLastErrorCode(&errorCode);
         }
-        if (m_ErrorCallback != NULL) {
-            m_ErrorCallback(2, errorCode);
-        }
+        CallErrorCallback(2, errorCode);
         return false;
     }
     if (dataId != NULL && *dataId != 0) {
@@ -2797,9 +2733,7 @@ bool net::nex::Impl::UploadMetaBinary(u64* dataId, const UploadInfo* info, const
         if (!AcConnection::IsConnected()) {
             nn::ac::CTR::GetLastErrorCode(&errorCode);
         }
-        if (m_ErrorCallback != NULL) {
-            m_ErrorCallback(2, errorCode);
-        }
+        CallErrorCallback(2, errorCode);
         return false;
     }
     if (dataId != NULL && *dataId != 0) {
@@ -2885,9 +2819,7 @@ net::nex::Impl::UpdateResult net::nex::Impl::UpdateObject(u64 dataId, const void
         return UPDATE_RESULT_SUCCESS;
     }
     u32 errorCode = nn::nex::ErrorCodeConverter::ConvertToNetworkErrorCode(context.GetOutcome());
-    if (m_ErrorCallback != NULL) {
-        m_ErrorCallback(1, errorCode);
-    }
+    CallErrorCallback(1, errorCode);
     return UPDATE_RESULT_FAILURE;
 }
 
@@ -2982,9 +2914,7 @@ u32 net::nex::Impl::PostObject(const void* data, u32 dataSize, const void* metaB
         return static_cast<u32>(newDataId);
     }
     u32 errorCode = nn::nex::ErrorCodeConverter::ConvertToNetworkErrorCode(context.GetOutcome());
-    if (m_ErrorCallback != NULL) {
-        m_ErrorCallback(1, errorCode);
-    }
+    CallErrorCallback(1, errorCode);
     return 0;
 }
 } // namespace nex
@@ -3070,6 +3000,15 @@ bool net::nex::Impl::IsNexSessionHost() const
 const wchar_t* net::nex::Impl::UploadInfo::GetName() const
 {
     return m_Name[0] != 0 ? m_Name : NULL;
+}
+
+// 0x0013C568
+void net::nex::Impl::DestroyNexHeap()
+{
+    if (s_pNexHeap != NULL) {
+        s_pNexHeap->destroy();
+        s_pNexHeap = NULL;
+    }
 }
 } // namespace nex
 } // namespace net

@@ -769,4 +769,10 @@ bool IsFrozen()
 {
     return (s_State.flags & FLAG_FROZEN) != 0;
 }
+
+// 0x0012D488
+void Unfreeze()
+{
+    s_State.flags &= ~FLAG_FROZEN;
+}
 } // namespace time

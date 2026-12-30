@@ -24,6 +24,7 @@ oml::framework::Result BsLightAmbientFix::Draw()
     BsLightBase::Draw();
     if (IsEnabled() && BsLightMgr::GetInstance()->RegisterAmbientLight(&m_Light)) {
         m_Light.AddToScene(m_SceneIndex);
+        return oml::framework::RESULT_SUCCESS;
     }
     return oml::framework::RESULT_SUCCESS;
 }
@@ -108,9 +109,3 @@ bool BsLightAmbientFix::IsEnabled()
     return m_Light.m_ResLight.ptr()->isLightEnabled;
 }
 
-// 0x002C768C
-// 0x002C7668 (deleting dtor)
-BsLightAmbientFix::~BsLightAmbientFix()
-{
-    // (only the members are destroyed)
-}

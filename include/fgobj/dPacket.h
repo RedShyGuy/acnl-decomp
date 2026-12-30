@@ -49,7 +49,7 @@ struct Packet {
     Packet(); // 0x005A1134 | libgarden [tier A]
     // the packet of a request of this console (libgarden)
     void Assign(const PlaceRequest& request, Type type = HANDLE_REQUEST); // 0x005A02B0
-    ~Packet() {} // 0x005A119C (only the members are destroyed)
+    ~Packet(); // 0x005A119C (only the members are destroyed)
     void Process(); // 0x0059FFC0 | libgarden [tier A]
     // a packet that places item at x, y of stage (PLACE_TYPE_FALL_ITEM from this console)
     void SetFallItem(const SvFgName* item, u8 x, u8 y, stage::Name stage); // 0x005A0204

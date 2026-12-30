@@ -11,8 +11,14 @@ struct BitFlag96
     BitFlag96() : m_Bits() {}
 
     void Set(u32 bit, bool on); // 0x00814E2C
-    // (inline)
-    bool Test(u32 bit) const { return (m_Bits[bit >> 3] >> (bit & 7)) & 1; }
+    // (inline; the Thumb code calls its out-of-line copy)
+    bool Test(u32 bit) const // 0x00316964
+    {
+        if (bit >= BIT_NUM) {
+            return false;
+        }
+        return (m_Bits[bit >> 3] >> (bit & 7)) & 1;
+    }
     // (inline)
     void On(u32 bit) { m_Bits[bit >> 3] |= 1 << (bit & 7); }
     // (inline)

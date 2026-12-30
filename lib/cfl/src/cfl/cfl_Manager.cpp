@@ -352,7 +352,8 @@ void CFLi_Initialize(void* work, u32 size)
     size -= padding + heapSize;
     work = reinterpret_cast<void*>(start + padding + heapSize);
     std::memset(heapStart, 0, heapSize);
-    static CFLiHeap s_Heap; // 0x00AE5DC0 (guard 0x009762A8)
+    // 0x00AE5DC0 (guard 0x009762A8)
+    static CFLiHeap s_Heap;
     s_Heap.Initialize(reinterpret_cast<uptr>(heapStart), heapSize, 0x100);
     manager->heap = &s_Heap;
 }

@@ -403,3 +403,9 @@ template sead::Vector2<float> sead::hostio::curveHermitSlope2DVec2_<float>(f32, 
 template f32 sead::hostio::Curve<float>::interpolateToF32(f32);
 // 0x00829E54 slot 0x04 (name is ours)
 template sead::Vector2<float> sead::hostio::Curve<float>::interpolateToVec2f(f32);
+
+// 0x0055DAFC (empty; ARMCC builds the array with it)
+sead::hostio::NonUniformSpline::Point::Point()
+{
+    // empty (in the original too)
+}

@@ -15,6 +15,9 @@ struct SvFgNameSet
     static const u32 WORD_NUM = 0xBA;
 
     SvFgNameSet(); // 0x002FC318
+    // (empty and out of line: the functions with a local set call it, armlink replaced the calls by nops; its
+    // address is unknown)
+    ~SvFgNameSet();
     // all bits are cleared (the code of SvPlayerUnlockedItems::Clear; armlink folded them)
     void Clear(); // 0x0024ABA8 (folded)
     // the bit of the item is cleared (false: not an item of the set; the code of SvPlayerUnlockedItems::Reset, armlink

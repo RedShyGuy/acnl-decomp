@@ -28,7 +28,7 @@ bool AcInsectFieldFly::IsUnitFree(s32 x, s32 z, f32 height) const
     if (FdInfo::Get95E93E(x, z, FIELD_NAME_CURRENT) == 2) {
         return false;
     }
-    if (netgame::IsMultiPlayerEntry()) {
+    if (netgame::IsMultiPlayerEntry(this)) {
         for (u32 i = 0; i < netgame::PLAYER_NO_MAX; i++) {
             const nn::math::VEC3* position = PlayerGetActorPosition(static_cast<u8>(i), true);
             if (position != NULL) {

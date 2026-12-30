@@ -87,7 +87,7 @@ public:
 
     // (the file and the entry label of FlowSystem::Start)
     void SetStart(const char* file, const char* label); // 0x005DCE44
-    FlowSystem* GetOwner() const { return m_pOwner; } // 0x005DDCF4
+    FlowSystem* GetOwner() const; // 0x005DDCF4
     // the current node is handled for the first time (it has not waited; name is ours)
     bool IsFirstCall() const; // 0x0075BAE4
     void SetSelectedPocketItem(const SvFgName* item); // 0x005DB268

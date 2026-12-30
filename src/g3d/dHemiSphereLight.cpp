@@ -99,4 +99,10 @@ g3d::HemiSphereLight::~HemiSphereLight()
     // (only the base is destroyed)
 }
 
+// 0x004EF254
+nw::gfx::res::ResHemiSphereLight& g3d::HemiSphereLight::GetResLight()
+{
+    return m_ResLight;
+}
+
 } // namespace g3d

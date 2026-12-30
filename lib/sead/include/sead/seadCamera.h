@@ -30,8 +30,12 @@ public:
         static const RuntimeTypeInfo::Root s_TypeInfo;
         return &s_TypeInfo;
     }
-    virtual ~Camera(); // 0x0055D5A0 slot 0x08
-    // 0x0055D59C slot 0x0C (deleting dtor)
+    // (inline: the original never calls it, the destructors of the derived classes inline it)
+    // 0x0055D59C (deleting dtor)
+    virtual ~Camera() // 0x0055D5A0 slot 0x08
+    {
+        // empty (in the original too)
+    }
     // computes the view matrix into dst
     virtual void doUpdateMatrix(Matrix34<f32>* dst) const = 0; // slot 0x10
 

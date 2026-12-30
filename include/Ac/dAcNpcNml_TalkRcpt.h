@@ -72,7 +72,7 @@ public:
     virtual void vf_0x104(); // 0x00635930 slot 0x104 | virtual slot, introduced by NpcTalkRecept
     virtual void vf_0x108(const Event* event); // 0x006407A4 slot 0x108 | virtual slot, introduced by NpcTalkRecept
     virtual void vf_0x10C(const Event* event); // 0x0063CE9C slot 0x10C | virtual slot, introduced by NpcTalkRecept
-    virtual u8 GetVoice(); // 0x00762BE8 slot 0x118 | virtual slot, introduced by NpcTalkRecept
+    virtual u32 GetVoice(); // 0x00762BE8 slot 0x118 | virtual slot, introduced by NpcTalkRecept
     virtual s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node); // 0x006335F8 slot 0x11C | virtual slot, introduced by NpcTalkRecept
     virtual s32 OnBranch(u32* index, const libms::FlowNodeBranch& node); // 0x00633C90 slot 0x120 | virtual slot, introduced by NpcTalkRecept
     virtual void vf_0x128(bool isLost); // 0x0064A600 slot 0x128 | virtual slot, introduced by NpcTalkRecept

@@ -85,3 +85,9 @@ void ResourceGetSklVis::SetVisibilityAnimSpeed(f32 speed)
         m_VisibilityAnim.SetSpeed(speed);
     }
 }
+
+// 0x002D17A8
+ResourceGetSklVis::ResourceGetSklVis()
+{
+    // empty (in the original too)
+}

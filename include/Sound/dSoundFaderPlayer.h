@@ -20,12 +20,7 @@ public:
     void SetTarget(f32 target, s32 frames); // 0x002BD30C
 
     // the player at the volume
-    void Initialize(nw::snd::SoundPlayer* player, f32 volume) // 0x004BFB04
-    {
-        SoundFader::Reset(volume);
-        m_pPlayer = player;
-        ApplyVolume();
-    }
+    void Initialize(nw::snd::SoundPlayer* player, f32 volume); // 0x004BFB04
     void SetScale(const f32* scale) { m_pScale = scale; }
 
 private:

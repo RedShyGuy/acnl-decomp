@@ -1895,7 +1895,7 @@ oml::framework::Result BsMenuMgr::Finalize()
 }
 
 // 0x006D51A8
-bool BsMenuMgr::IsMenuIdle()
+bool BsMenuMgr::IsMenuIdle(const AcPlayer* /* player */)
 {
     return IsIdle();
 }

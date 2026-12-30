@@ -327,7 +327,7 @@ void Reset()
 }
 
 // 0x004E193C (name is ours)
-AcFtr* Touch::GetActor(u32 layer)
+AcFtr* Touch::GetActor(u8 layer)
 {
     const Entry* entry = Get(layer);
     if (entry == NULL || entry->index == -1) {
@@ -440,8 +440,11 @@ bool Touch::Set(s32 index, u32 side, const nn::math::VEC3* playerPosition, const
     return true;
 }
 
-// 0x004E1CEC (empty, in the original too)
-// (Touch::Entry::Entry is defined inline)
+// 0x004E1CEC
+Touch::Entry::Entry()
+{
+    // empty (in the original too)
+}
 
 // 0x004E1CF0 (name is ours)
 void Touch::Clear()
@@ -504,7 +507,7 @@ bool Touch::CanRotateRight()
 }
 
 // 0x004E1DF0 (name is ours)
-const Touch::Entry* Touch::Get(u32 layer)
+const Touch::Entry* Touch::Get(u8 layer)
 {
     if (g_State.isFtrDisabled || !IsFtrStage()) {
         return NULL;
@@ -650,8 +653,8 @@ inline bool SetRoomSongs(stage::Name stage, s32 song, s32 nextSong)
     if (room == NULL) {
         return false;
     }
-    SvFgName playing = SvFgName::MakeOfKind(item::KIND_MUSIC, song);
-    SvFgName next = SvFgName::MakeOfKind(item::KIND_MUSIC, nextSong);
+    SvFgName playing(item::KIND_MUSIC, song);
+    SvFgName next(item::KIND_MUSIC, nextSong);
     room->SetSongs(playing, next);
     return true;
 }
@@ -759,8 +762,8 @@ bool StartStereoMusic(const SvFgName* song, bool isRandom, bool isAll)
                                    netgame::IsHost() ? netgame::PLAYER_NO_TARGET_ALL : netgame::PLAYER_NO_HOST, &packet,
                                    sizeof(packet));
         }
-        SvFgName playing = SvFgName::MakeOfKind(item::KIND_MUSIC, first);
-        SvFgName next = SvFgName::MakeOfKind(item::KIND_MUSIC, second);
+        SvFgName playing(item::KIND_MUSIC, first);
+        SvFgName next(item::KIND_MUSIC, second);
         if (playing.GetKind() == item::KIND_MUSIC && next.GetKind() == item::KIND_MUSIC &&
             BsFtrMgr::s_pInstance != NULL) {
             BsFtrMgr::s_pInstance->m_SongIndex = first;
@@ -1993,7 +1996,7 @@ inline SvFgName MakeSong(u32 index)
 {
     SvFgName song(SvFgName::s_Empty);
     if (index < AcFtrAudio::SONG_NUM) {
-        song = SvFgName::MakeOfKind(item::KIND_MUSIC, index);
+        song = SvFgName(item::KIND_MUSIC, index);
     }
     return song;
 }
@@ -2048,7 +2051,7 @@ inline bool PlaysPlaylistOrSong(const SvRoom* room, const SvFgName* song)
 // 0x004E6B2C (name is ours)
 void ReceiveSongStop(const SongStopPacket* packet)
 {
-    const SvFgName song = SvFgName::MakeOfKind(item::KIND_MUSIC, packet->song);
+    const SvFgName song(item::KIND_MUSIC, packet->song);
     if (song.GetKind() != item::KIND_MUSIC) {
         return;
     }
@@ -3565,4 +3568,10 @@ void OrgelSpot::Clear()
     data.unknown8 = 0.0f;
     x = 0;
     z = 0;
+}
+
+// 0x001AF810
+ftr::SeatRequest::SeatRequest()
+{
+    // empty (in the original too)
 }

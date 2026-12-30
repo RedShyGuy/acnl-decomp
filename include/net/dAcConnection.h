@@ -14,13 +14,7 @@ public:
     static const u32 ERROR_CODE_AC_FAILED = 30399;
 
     static void Create(); // 0x0050D3EC
-    static void Destroy() // 0x0012C0A4
-    {
-        if (s_pInstance != NULL) {
-            delete s_pInstance;
-            s_pInstance = NULL;
-        }
-    }
+    static void Destroy(); // 0x0012C0A4
     // connects or takes a reference to the connection; errorCode is the error code of a failure
     static bool Connect(u32* errorCode); // 0x0050D320
     // releases a reference; the last one closes the connection

@@ -4,6 +4,8 @@
 #include "script/dWordPtr.h"
 #include <string.h>
 
+class SvFgName;
+
 namespace script {
 // the additional data of the fixed words (libgarden: WordFix::Info with color, begin, buf; values as the code sets them)
 struct WordInfo
@@ -36,10 +38,14 @@ public:
     {
         std::memset(m_Buffer, 0, sizeof(m_Buffer));
         char16* p = m_Buffer;
-        for (u32 i = N; i != 0; i--) {
+        u32 i = N;
+        do {
             *p++ = WORD_NULL_CHAR;
-        }
+        } while (--i != 0);
     }
+    // the name of an item (only WordFix<33>; the same code as SvFgName::GetName, armlink folded the two: the
+    // callers of the constructor take the word from r0)
+    WordFix(const ::SvFgName& item, void* myDesign);
     virtual ~WordFix() {}
     virtual void Copy(const IWord& src)
     {
@@ -95,4 +101,6 @@ template <>
 WordFix<70u>::WordFix();
 template <>
 WordFix<109u>::WordFix();
+template <>
+WordFix<33u>::WordFix(const ::SvFgName& item, void* myDesign); // 0x002FEA78
 } // namespace script

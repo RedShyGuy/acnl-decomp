@@ -271,7 +271,7 @@ public:
     void SetDisconnected(); // 0x0044C524
     void SetDisconnectedByError(); // 0x0044C5AC
     void ClearStatus(bool keepStationIds); // 0x0044A26C
-    static void SetSyncClockRequestInterval(s32 intervalMSec); // 0x0044C0CC
+    void SetSyncClockRequestInterval(s32 intervalMSec); // 0x0044C0CC
     static void SetTransportState(bool isAvailable); // 0x0044C4B4
 
     // 0x00975A80

@@ -65,9 +65,5 @@ void SvApplyBeforeGrowup(); // 0x005CD094
 void SvApplyLoadedOrTitleDemoTown(); // 0x005CD478
 // the access to the archive ends if no save thread runs
 void SvEndAccessIfIdle(); // 0x005CDDC4
-// (copies in the shared area)
-inline bool SvIsSaveThreadAlive() // 0x00126568
-{
-    return g_pSvProcThread != NULL;
-}
+bool SvIsSaveThreadAlive(); // 0x00126568
 void SvReleaseFinishedSaveThread(); // 0x00126580

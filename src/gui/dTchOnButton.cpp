@@ -8,7 +8,7 @@ void TchOnButton::SetTouchOn(bool isTouchOn)
         isTouchOn = false;
     }
     m_IsTouchOn = isTouchOn;
-    if (isTouchOn && !m_IsHolding) {
+    if (m_IsTouchOn && !m_IsHolding) {
         SetEnabled(false, true, false);
     }
 }

@@ -309,6 +309,12 @@ f32 nn::ulcd::CTR::StereoCamera::GetParallaxScale() const
     return m_EyeOffset / m_BasePlaneWidth;
 }
 
+// (no address: armlink removed the body, see the header)
+nn::ulcd::CTR::StereoCamera::~StereoCamera()
+{
+    // empty (in the original too)
+}
+
 } // namespace CTR
 } // namespace ulcd
 } // namespace nn

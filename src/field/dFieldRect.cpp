@@ -1,5 +1,11 @@
 #include "field/dFieldRect.h"
 
+// 0x0052F798
+Vector2i::~Vector2i()
+{
+    // empty (in the original too)
+}
+
 // 0x0052F720 (name is ours)
 const Vector2i& Vector2i::Zero()
 {
@@ -169,4 +175,14 @@ Vector2i Vector2i::operator-(const Vector2i& other) const
 bool Vector2i::operator!=(const Vector2i& other) const
 {
     return !(other.x == x && other.y == y);
+}
+
+// 0x0052F930
+FieldRect& FieldRect::operator=(const FieldRect& other)
+{
+    min.x = other.min.x;
+    min.y = other.min.y;
+    max.x = other.max.x;
+    max.y = other.max.y;
+    return *this;
 }

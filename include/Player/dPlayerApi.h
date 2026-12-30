@@ -74,8 +74,37 @@ struct UnknownAAEAD4
 
     UnknownAAEAD4() : flags0(0), flags1(0) {}
 
-    u8 flags0; // 0x0
-    u8 flags1; // 0x1
+    // (the original reads and writes the bits over a pointer to the flags, the literal is the address of the flags)
+    union
+    {
+        u8 flags0; // 0x0
+        struct
+        {
+            u8 unknown0 : 1;          // 0x0.0 FLAG0_UNKNOWN_0
+            u8 stageAnnouncement : 1; // 0x0.1 FLAG0_STAGE_ANNOUNCEMENT
+            u8 shocked : 1;           // 0x0.2 FLAG0_SHOCKED
+            u8 unknown3 : 1;          // 0x0.3 FLAG0_UNKNOWN_3
+            u8 unknown4 : 1;          // 0x0.4 FLAG0_UNKNOWN_4
+            u8 unknown5 : 1;          // 0x0.5 FLAG0_UNKNOWN_5
+            u8 unknown6 : 1;          // 0x0.6 FLAG0_UNKNOWN_6
+            u8 exiting : 1;           // 0x0.7 FLAG0_EXITING
+        };
+    };
+    union
+    {
+        u8 flags1; // 0x1
+        struct
+        {
+            u8 unknown1_0 : 1; // 0x1.0 FLAG1_UNKNOWN_0
+            u8 unknown1_1 : 1; // 0x1.1 FLAG1_UNKNOWN_1
+            u8 unknown1_2 : 1; // 0x1.2 FLAG1_UNKNOWN_2
+            u8 unknown1_3 : 1; // 0x1.3 FLAG1_UNKNOWN_3
+            u8 notBusy : 1;    // 0x1.4 FLAG1_NOT_BUSY
+            u8 unknown1_5 : 1; // 0x1.5 FLAG1_UNKNOWN_5
+            u8 unknown1_6 : 1; // 0x1.6 FLAG1_UNKNOWN_6
+            u8 unknown1_7 : 1; // 0x1.7
+        };
+    };
 };
 
 // the positions where the beans of the players landed, each for some frames (game code of the player API; names are

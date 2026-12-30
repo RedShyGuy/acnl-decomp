@@ -262,9 +262,8 @@ void netgame::NetGameMgr::OnConnectBestFriend()
 // 0x0062C5E4 (name is ours)
 void netgame::NetGameMgr::BestFriendMgr::ClearReceived()
 {
-    m_CriticalSection.Enter();
+    nn::os::CriticalSection::ScopedLock lock(m_CriticalSection);
     m_Received.Clear();
-    m_CriticalSection.Exit();
 }
 
 // 0x0062C610 (name is ours)
@@ -449,12 +448,11 @@ void netgame::NetGameMgr::ClearBestFriendMessages()
 // 0x0062CD58 (name is ours)
 void netgame::NetGameMgr::BestFriendMgr::ClearAll()
 {
-    m_CriticalSection.Enter();
+    nn::os::CriticalSection::ScopedLock lock(m_CriticalSection);
     m_Received.Clear();
     m_History.Clear();
     m_HasNewMessage = false;
     m_IsHistoryCut = false;
-    m_CriticalSection.Exit();
 }
 
 // 0x0062CD94 (name is ours)

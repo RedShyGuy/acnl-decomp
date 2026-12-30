@@ -146,25 +146,37 @@ s32 Func112788(const void* npc)
 // 0x00112798 (name is ours)
 bool Func112798(const VillagerEntry* entry)
 {
-    return entry != NULL ? entry->unk21_6 : false;
+    if (entry == NULL) {
+        return false;
+    }
+    return entry->unk21_6;
 }
 
 // 0x001127A6 (name is ours)
 bool Func1127A6(const VillagerEntry* entry)
 {
-    return entry != NULL ? entry->unk21_7 : false;
+    if (entry == NULL) {
+        return false;
+    }
+    return entry->unk21_7;
 }
 
 // 0x001127B2 (name is ours)
 bool Func1127B2(const VillagerEntry* entry)
 {
-    return entry != NULL ? (entry->unk1F >> 3) & 1 : false;
+    if (entry == NULL) {
+        return false;
+    }
+    return (entry->unk1F >> 3) & 1;
 }
 
 // 0x00112E0C (name is ours)
 u8 Func112E0C(const VillagerEntry* entry)
 {
-    return entry != NULL ? entry->fashionLooks[0] : 0;
+    if (entry == NULL) {
+        return 0;
+    }
+    return entry->fashionLooks[0];
 }
 
 // 0x00112FE8 (name is ours)
@@ -177,13 +189,19 @@ s32 Func112FE8(const void* npc)
 // 0x00112FF6 (name is ours)
 u8 Func112FF6(const VillagerEntry* entry)
 {
-    return entry != NULL ? entry->unk6 : 0;
+    if (entry == NULL) {
+        return 0;
+    }
+    return entry->unk6;
 }
 
 // 0x00112FFE (name is ours)
 u8 Func112FFE(const VillagerEntry* entry)
 {
-    return entry != NULL ? entry->unk7 : 0;
+    if (entry == NULL) {
+        return 0;
+    }
+    return entry->unk7;
 }
 
 // 0x00310588 (name is ours)

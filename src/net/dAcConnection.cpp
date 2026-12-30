@@ -112,4 +112,13 @@ bool net::AcConnection::ConnectAc(u32* errorCode, nn::os::Event* disconnectEvent
     nn::ac::CTR::Finalize();
     return false;
 }
+
+// 0x0012C0A4
+void net::AcConnection::Destroy()
+{
+    if (s_pInstance != NULL) {
+        delete s_pInstance;
+        s_pInstance = NULL;
+    }
+}
 } // namespace net

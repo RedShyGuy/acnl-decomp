@@ -51,7 +51,10 @@ bool net::Net::RateObject(u64 dataId, s8 rating0, s8 rating1)
 // 0x0050D74C (name is ours)
 bool net::Net::SearchSessions(ScanBufBase** results, u32 resultNum, u32* foundNum, s8 withData, u8 mode)
 {
-    if (foundNum == NULL || m_pFramework == NULL) {
+    if (foundNum == NULL) {
+        return false;
+    }
+    if (m_pFramework == NULL) {
         return false;
     }
     return m_pFramework->SearchSessions(results, resultNum, foundNum, withData, mode);
@@ -462,5 +465,14 @@ bool net::Net::IsInternet(bool ignoresBlock) const
         return false;
     }
     return m_pFramework->IsInternet(ignoresBlock);
+}
+
+// 0x001257A4
+bool net::Net::DisconnectAll()
+{
+    if (m_pFramework == NULL) {
+        return true;
+    }
+    return m_pFramework->DisconnectAll();
 }
 } // namespace net

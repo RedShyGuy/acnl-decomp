@@ -3937,7 +3937,7 @@ inline bool AcPlayer::Func7636B4() const
 
 inline void AcPlayer::GetShakeTreePoint(nn::math::VEC3* out) const
 {
-    GetPositionTo(*out, m_Rotation.y.value, 26.0f, true);
+    GetPositionTo(*out, m_Rotation.y, 26.0f, true);
 }
 
 inline const SvFgName* AcPlayer::GetNetPlayerTool(u8 playerNo)
@@ -3953,7 +3953,7 @@ inline const SvFgName* AcPlayer::GetHeldTool()
 
 inline math::Angle16 AcPlayer::GetSlingshotAim(nn::math::VEC3* start) const
 {
-    GetPositionTo(*start, m_Rotation.y.value, SLINGSHOT_START_DISTANCE, true);
+    GetPositionTo(*start, m_Rotation.y, SLINGSHOT_START_DISTANCE, true);
     start->y = m_Position.y + SLINGSHOT_START_HEIGHT;
     s16 best = 0x7FFF;
     for (s32 i = 0; i < SLINGSHOT_TARGET_NUM; i++) {

@@ -274,13 +274,7 @@ public:
     Impl(); // 0x00516B48
     ~Impl(); // 0x0013C598
     // destroys the NexHeap
-    void DestroyNexHeap() // 0x0013C568
-    {
-        if (s_pNexHeap != NULL) {
-            s_pNexHeap->destroy();
-            s_pNexHeap = NULL;
-        }
-    }
+    void DestroyNexHeap(); // 0x0013C568
     // the DataStore client and http (a nop in the original falls into nn::http::Finalize)
     void FinalizeDataStore(); // 0x0046FEC8
     // the commands STUB_0 to STUB_5 (empty; armlink removed their calls)
@@ -436,6 +430,13 @@ public:
     static void Free(void* p); // 0x004DE280
 
 private:
+    // the error is passed to the error callback, if there is one (inline; name is ours)
+    void CallErrorCallback(u8 level, u32 errorCode)
+    {
+        if (m_ErrorCallback != NULL) {
+            m_ErrorCallback(level, errorCode);
+        }
+    }
     // the global objects of nex and the pool of received data
     bool InitializeNexGlobals(); // 0x0050F3E4
     // (inline)

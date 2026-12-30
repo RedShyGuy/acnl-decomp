@@ -401,9 +401,13 @@ int imgdb::PictureDatabase::GetEmptyRecordNum() const
         {
             continue;
         }
-        if (hasLegacyTable && m_LegacyTable.GetRecords()[i].m_IsUsed)
+        if (hasLegacyTable)
         {
-            continue;
+            const LegacyTableRecord* record = &m_LegacyTable.GetRecords()[i];
+            if (record->m_IsUsed)
+            {
+                continue;
+            }
         }
         num++;
     }

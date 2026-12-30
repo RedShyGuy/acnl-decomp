@@ -727,5 +727,37 @@ net::nex::System::System(Sender* sender, SystemCallback* callback)
     ChangeState(NONE);
     s_FrameCount = 0;
 }
+
+// 0x0013881C
+net::nex::System::~System()
+{
+    s_pInstance = NULL;
+    s_FrameCount = 0;
+}
+
+// 0x001387D4
+void net::nex::System::Stop()
+{
+    if (m_State != NONE) {
+        m_Impl.DestroyNexHeap();
+        ChangeState(NONE);
+        s_FrameCount = 0;
+    }
+}
+
+// 0x00138740
+void net::nex::System::Reset()
+{
+    m_Error.Clear();
+    m_LocalStationId = Impl::s_InvalidStationId;
+    for (s32 i = 0; i < 4; i++) {
+        m_Participants[i].stationId = nn::pia::StationId(0xFFFFFFFD, 0xFFFFFFFF);
+        m_Participants[i].rtt = 0;
+    }
+    m_ParticipantCount = 0;
+    if (m_pSender != NULL) {
+        m_pSender->Reset();
+    }
+}
 } // namespace nex
 } // namespace net

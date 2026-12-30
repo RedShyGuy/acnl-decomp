@@ -2026,7 +2026,7 @@ void BsMenuItem::Action_Open()
 // 0x00776E58 (thunk)
 void BsMenuItem::GetWord2C0(script::IWord* word, u32 /* index */)
 {
-    word->Copy(m_ItemWindow.GetItem(m_Slot)->GetName(NULL));
+    word->Copy(script::WordFix<33>(*m_ItemWindow.GetItem(m_Slot), NULL));
 }
 
 // 0x0019EC1C 子メニュー表示待ち

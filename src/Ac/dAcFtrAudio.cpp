@@ -677,7 +677,7 @@ bool AcFtrAudio::BeginSubTalk()
         }
     } else if (static_cast<u32>(m_Song) < SONG_NUM) {
         number = NPC_OBJ_COMMON_MUSIC_PLAYING;
-        song = SvFgName::MakeOfKind(item::KIND_MUSIC, m_Song);
+        song = SvFgName(item::KIND_MUSIC, m_Song);
     }
     if (song.GetKind() == item::KIND_MUSIC) {
         SetItemWord(&song, 0);
@@ -718,9 +718,9 @@ bool AcFtrAudio::BeginPlay()
         SvFgNameSet set;
         set.Func302978(item::KIND_MUSIC);
         RemoveMissingSongs(&set, owned);
-        SvFgName current = SvFgName::MakeOfKind(item::KIND_MUSIC, m_Song);
+        SvFgName current(item::KIND_MUSIC, m_Song);
         set.RemoveFgName(&current);
-        SvFgName next = SvFgName::MakeOfKind(item::KIND_MUSIC, m_NextSong);
+        SvFgName next(item::KIND_MUSIC, m_NextSong);
         set.RemoveFgName(&next);
         SvFgName picks[netgame::RoomMusic::PLAYLIST_NUM - 2];
         for (u32 i = 0; i < netgame::RoomMusic::PLAYLIST_NUM - 2; i++) {
@@ -798,10 +798,10 @@ bool AcFtrAudio::SetupAudio()
             const s32 current = record->song;
             const s32 following = record->nextSong;
             if (static_cast<u32>(current) < SONG_NUM) {
-                song = SvFgName::MakeOfKind(item::KIND_MUSIC, current);
+                song = SvFgName(item::KIND_MUSIC, current);
             }
             if (static_cast<u32>(following) < SONG_NUM) {
-                next = SvFgName::MakeOfKind(item::KIND_MUSIC, following);
+                next = SvFgName(item::KIND_MUSIC, following);
             }
         }
         ftr::StartRoomMusic(this, MUSIC_STATE_OFF, time, &song, &next, true);

@@ -406,7 +406,6 @@ ASSERT_SIZE(SvNpcStatus, 0x4);
 
 struct BitSet32;
 
-#pragma pack(push, 1)
 struct SvNpc {
     // (Thumb, name is ours) the members are built, then the villager is cleared (ClearVillager); called by the
     // constructors of SvNpcData, netgame::SaveBlock and the static initializer 0x00792BCC (__aeabi_vec_ctor)
@@ -619,7 +618,7 @@ struct SvNpc {
     /* 0x0030 */ SvMyDesign pattern;
     /* 0x08A0 */ SvTownId townId1;
     /* 0x08B6 */ u8 melody[8]; // the packed melody the villager hums (SoundMgr::SPlayPackedMelody; AcNpcNml::TalkRcpt::ProcessTag13_3); the game copies the town tune 0x6E29A or makes a random one (EUR 1.5 IDA: 0x6BBBD4)
-    /* 0x08BE */ SvTime unk_0x8BE; // ctor sets 0x7FFFFFFFFFFFFFFF (no time; the day change reads it as a time)
+    /* 0x08BE */ SvTime unk_0x8BE __attribute__((packed)); // ctor sets 0x7FFFFFFFFFFFFFFF (no time; the day change reads it as a time)
     // (two lists of four items: PlaceItemInNpcRoom 0x005B81BC takes the item out of unk_0x8C6 and puts the replaced item
     // of the room into unk_0x8D6)
     /* 0x08C6 */ SvFgName unk_0x8C6[4]; // Set to 0x00007ffe in player ctor
@@ -657,7 +656,6 @@ struct SvNpc {
     /* 0x2516 */ s8 unk_0x2516; // ctor sets to 0xFF; a villager index (-1: none; read signed, Func64BC58)
     /* 0x2517 */ u8 unk_0x2517; // ctor sets to 0
 };
-#pragma pack(pop)
 ASSERT_SIZE(SvNpc, 0x2518);
 
 namespace script {

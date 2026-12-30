@@ -70,5 +70,22 @@ ssys::ma::File::~File()
 {
 }
 
+// 0x00133A88
+ssys::ma::File::File() : m_pDevice(NULL)
+{
+}
+
+// 0x0013C990
+bool ssys::ma::File::Close()
+{
+    if (m_pDevice == NULL) {
+        return false;
+    }
+    sead::ScopedLock lock(&s_CriticalSection);
+    m_pDevice->tryClose(&m_Handle);
+    m_pDevice = NULL;
+    return true;
+}
+
 } // namespace ma
 } // namespace ssys

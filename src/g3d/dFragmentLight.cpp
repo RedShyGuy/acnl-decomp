@@ -184,4 +184,10 @@ g3d::FragmentLight::~FragmentLight()
     // (only the members and the base are destroyed)
 }
 
+// 0x004EDA5C
+nw::gfx::res::ResFragmentLight& g3d::FragmentLight::GetResLight()
+{
+    return m_ResLight;
+}
+
 } // namespace g3d

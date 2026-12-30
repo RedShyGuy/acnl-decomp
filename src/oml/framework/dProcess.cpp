@@ -141,5 +141,23 @@ Result oml::framework::Process::Finalize()
     return RESULT_SUCCESS;
 }
 
+// 0x003007B4 (name is ours)
+ProcessIndex oml::framework::Process::GetIndex() const
+{
+    return m_Index;
+}
+
+// 0x0052209C
+void oml::framework::Process::SetState(u8 state)
+{
+    m_State = state;
+}
+
+// 0x005220A4
+void oml::framework::Process::SetActivationPending(bool isPending)
+{
+    m_IsActivationPending = isPending;
+}
+
 } // namespace framework
 } // namespace oml

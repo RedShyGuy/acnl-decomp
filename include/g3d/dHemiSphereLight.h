@@ -34,7 +34,7 @@ public:
     bool SetDirection(const nn::math::VEC3& direction); // 0x004EF0C0
     bool SetLerpFactor(f32 lerpFactor); // 0x004EF150
     bool SetGroundColor(const nw::ut::FloatColor& color); // 0x004EF160
-    nw::gfx::res::ResHemiSphereLight& GetResLight() { return m_ResLight; } // 0x004EF254
+    nw::gfx::res::ResHemiSphereLight& GetResLight(); // 0x004EF254
 
     nw::gfx::res::ResHemiSphereLight m_ResLight;   // 0x0C
     nw::gfx::HemiSphereLight* m_pLight;            // 0x10

@@ -16,6 +16,9 @@ class StereoCamera
 {
 public:
     StereoCamera(); // 0x0047EFA0 | fefates:bytes [tier B]
+    // (empty and out of line: the destructors of its owners call it, armlink replaced the calls with nop and
+    // dropped the body)
+    ~StereoCamera();
 
     // reads the stereo camera settings of the system (once per process) and clears the camera
     void Initialize(); // 0x0047E788 | nintendogs:callseq [tier A]

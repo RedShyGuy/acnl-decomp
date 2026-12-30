@@ -1,4 +1,5 @@
 #include "g3d/dTransformNode.h"
+#include "Other/dDebug.h"
 #include "g3d/g3d_System.h"
 #include "nw/gfx/gfx_SceneTraverser.h"
 #include "nw/gfx/gfx_TransformNode.h"
@@ -76,7 +77,7 @@ g3d::TransformNode::TransformNode() : m_pNode(NULL)
 // 0x004EEB88 (deleting dtor)
 g3d::TransformNode::~TransformNode()
 {
-    // empty (in the original too)
+    GAME_DEBUG_ONLY();
 }
 
 // 0x004EE9EC (name is ours)

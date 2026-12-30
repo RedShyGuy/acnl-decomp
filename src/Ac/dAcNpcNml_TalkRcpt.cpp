@@ -13899,7 +13899,7 @@ bool AcNpcNml::TalkRcpt::Func762ACC(bool flag)
 }
 
 // 0x00762BE8 slot 0x118 | virtual slot, introduced by NpcTalkRecept
-u8 AcNpcNml::TalkRcpt::GetVoice()
+u32 AcNpcNml::TalkRcpt::GetVoice()
 {
     return s_PersonalityVoices[GetPersonality()];
 }

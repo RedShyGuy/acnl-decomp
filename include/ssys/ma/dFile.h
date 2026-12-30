@@ -17,22 +17,12 @@ namespace ma {
 class File
 {
 public:
-    File() : m_pDevice(NULL) {} // 0x00133A88
+    File(); // 0x00133A88
     ~File(); // 0x0013C9D8
 
     // opens path for reading (false if a file is open already or it fails)
     bool Open(const sead::SafeStringBase<char>& path); // 0x0056B074
-    bool Close() // 0x0013C990
-    {
-        if (m_pDevice == NULL) {
-            return false;
-        }
-        s_CriticalSection.lock();
-        m_pDevice->tryClose(&m_Handle);
-        m_pDevice = NULL;
-        s_CriticalSection.unlock();
-        return true;
-    }
+    bool Close(); // 0x0013C990
     u32 GetSize(); // 0x0056B024
     // the number of bytes read
     u32 Read(u8* buffer, u32 size); // 0x0056B0E4

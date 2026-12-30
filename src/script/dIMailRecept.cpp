@@ -22,7 +22,11 @@ IMailRecept::~IMailRecept()
 // 0x00303C18
 bool script::IMailRecept::IsDone() const
 {
-    return m_Status == STATUS_DONE;
+    bool isDone = true;
+    if (m_Status != STATUS_DONE) {
+        isDone = false;
+    }
+    return isDone;
 }
 
 // 0x005DDD64 (name is ours)

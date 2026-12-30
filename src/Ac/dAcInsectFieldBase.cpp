@@ -70,20 +70,19 @@ bool AcInsectFieldBase::CanCalc() const
     if (m_IsWithoutModel) {
         return true;
     }
-    switch (m_State) {
-    case STATE_LEAVING:
-        if (netgame::IsMultiPlayerEntry() && netgame::IsStageControlEntry()) {
+    if (m_State == STATE_LEAVING) {
+        if (netgame::IsMultiPlayerEntry(this) && netgame::IsStageControlEntry(this)) {
             const_cast<AcInsectFieldBase*>(this)->Stop();
         }
         return false;
-    case STATE_FREE:
-        if (netgame::IsMultiPlayerEntry() && !netgame::IsStageControlEntry() && !m_IsHeld) {
+    }
+    if (m_State == STATE_FREE) {
+        if (netgame::IsMultiPlayerEntry(this) && !netgame::IsStageControlEntry(this) && !m_IsHeld) {
             const_cast<AcInsectFieldBase*>(this)->SyncNetState();
         }
         return true;
-    default:
-        return false;
     }
+    return false;
 }
 
 // 0x002C2F3C slot 0xA8 (name is ours)
@@ -112,12 +111,12 @@ void AcInsectFieldBase::SetupInsect()
                                                                                  : INVISIBLE_FRAMES_LIMIT;
     m_InvisibleFramesLimit = limit - random;
     m_InvisibleFrames = 0;
-    if (!m_IsWithoutModel && netgame::IsMultiPlayerEntry() && !netgame::IsStageControlEntry() && GetNetState()->isShown) {
+    if (!m_IsWithoutModel && netgame::IsMultiPlayerEntry(this) && !netgame::IsStageControlEntry(this) && GetNetState()->isShown) {
         m_State = STATE_SHOWN;
         m_IsCatchable = false;
     }
     m_IsCatchable = true;
-    if (netgame::IsMultiPlayerEntry() && !netgame::IsStageControlEntry()) {
+    if (netgame::IsMultiPlayerEntry(this) && !netgame::IsStageControlEntry(this)) {
         m_IsFearUpdated = false;
     }
     m_BufferOption = nw::gfx::Material::BUFFER_MATERIAL_COLOR;
@@ -181,7 +180,7 @@ bool AcInsectFieldBase::RequestResource(const char* path)
 void AcInsectFieldBase::HandleCalcResult(oml::framework::Result result)
 {
     if (!m_IsWithoutModel) {
-        if (netgame::IsMultiPlayerEntry() && netgame::IsStageControlEntry()) {
+        if (netgame::IsMultiPlayerEntry(this) && netgame::IsStageControlEntry(this)) {
             BsInsectFieldMgr::s_pInstance->ShareNetState(m_NetIndex);
         }
         if (m_IsCatchable && !m_IsStopped) {
@@ -270,7 +269,7 @@ void AcInsectFieldBase::LeaveLink(Link* link)
 // 0x002C35F8 (name is ours)
 void AcInsectFieldBase::WriteNetState(u32 value)
 {
-    if (!netgame::IsMultiPlayerEntry() || !netgame::IsStageControlEntry()) {
+    if (!netgame::IsMultiPlayerEntry(this) || !netgame::IsStageControlEntry(this)) {
         return;
     }
     BsInsectFieldMgr::NetInsectState* state = GetNetState();
@@ -283,7 +282,7 @@ void AcInsectFieldBase::WriteNetState(u32 value)
 // 0x002C3704 (name is ours)
 void AcInsectFieldBase::Leave()
 {
-    if (!m_IsWithoutModel && netgame::IsMultiPlayerEntry() && !netgame::IsStageControlEntry()) {
+    if (!m_IsWithoutModel && netgame::IsMultiPlayerEntry(this) && !netgame::IsStageControlEntry(this)) {
         m_State = STATE_LEAVING;
         m_IsCatchable = false;
     } else {

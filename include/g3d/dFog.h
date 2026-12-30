@@ -25,7 +25,7 @@ public:
     // a linear white fog from 100 to 1000 (density 10) in the memory of allocator (NULL: the one of the engine); always
     // true
     bool Initialize(nw::os::IAllocator* allocator); // 0x004F1218
-    nw::gfx::res::ResFog& GetResFog() { return m_ResFog; } // 0x004F12CC
+    nw::gfx::res::ResFog& GetResFog(); // 0x004F12CC
 
     nw::gfx::res::ResFog m_ResFog; // 0x8 the resource of the fog
 };

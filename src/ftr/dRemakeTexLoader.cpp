@@ -127,13 +127,13 @@ bool RemakeTexLoader::LoadFabric(const SvFgName* item, sead::Heap* heap, bool fl
         break;
     }
     case FABRIC_KIND_TOPS: {
-        SvFgName tops = SvFgName::MakeOfKind(item::KIND_TOPS, item->GetFabricIndex());
+        SvFgName tops(item::KIND_TOPS, item->GetFabricIndex());
         result = item::ResLoader::Load(&tops, heap, 6, 0, NULL, true, 0);
         GetFirstTexture(this)->height = CLOTHES_TEXTURE_HEIGHT;
         break;
     }
     case FABRIC_KIND_DRESS: {
-        SvFgName dress = SvFgName::MakeOfKind(item::KIND_ONE_PIECE_OUTFIT, item->GetFabricIndex());
+        SvFgName dress(item::KIND_ONE_PIECE_OUTFIT, item->GetFabricIndex());
         result = item::ResLoader::Load(&dress, heap, 6, 0, NULL, true, 0);
         GetFirstTexture(this)->height = CLOTHES_TEXTURE_HEIGHT;
         break;
@@ -223,7 +223,7 @@ bool RemakeTexLoader::LoadFabricAsync(const SvFgName* item, sead::Heap* heap, bo
         break;
     }
     case FABRIC_KIND_TOPS: {
-        SvFgName tops = SvFgName::MakeOfKind(item::KIND_TOPS, item->GetFabricIndex());
+        SvFgName tops(item::KIND_TOPS, item->GetFabricIndex());
         result = Func536B74(&tops, heap, 6, 0, NULL, true, 0);
         if (result) {
             GetFirstTexture(this)->height = CLOTHES_TEXTURE_HEIGHT;
@@ -231,7 +231,7 @@ bool RemakeTexLoader::LoadFabricAsync(const SvFgName* item, sead::Heap* heap, bo
         break;
     }
     case FABRIC_KIND_DRESS: {
-        SvFgName dress = SvFgName::MakeOfKind(item::KIND_ONE_PIECE_OUTFIT, item->GetFabricIndex());
+        SvFgName dress(item::KIND_ONE_PIECE_OUTFIT, item->GetFabricIndex());
         result = Func536B74(&dress, heap, 6, 0, NULL, true, 0);
         if (result) {
             GetFirstTexture(this)->height = CLOTHES_TEXTURE_HEIGHT;

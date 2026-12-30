@@ -50,7 +50,7 @@ inline s32 GetFirstPlace(u8 kind)
 inline bool IsKindComplete(const SvMuseum* museum, u8 kind, u32 count)
 {
     for (u32 i = 0; i < count; i++) {
-        const SvFgName item = SvFgName::MakeOfKind(kind, i);
+        const SvFgName item(kind, i);
         if (museum->GetDonor(item) == 0) {
             return false;
         }
@@ -63,7 +63,7 @@ inline s32 CountDonated(const SvMuseum* museum, u8 kind, u32 count)
 {
     s32 donated = 0;
     for (u32 i = 0; i < count; i++) {
-        const SvFgName item = SvFgName::MakeOfKind(kind, i);
+        const SvFgName item(kind, i);
         if (museum->GetDonor(item) != 0) {
             donated++;
         }
@@ -88,7 +88,7 @@ inline s32 ToPercent(s32 donated, s32 total)
 inline void RemoveDonor(SvMuseum* museum, u8 kind, u32 count, u32 donor)
 {
     for (u32 i = 0; i < count; i++) {
-        const SvFgName item = SvFgName::MakeOfKind(kind, i);
+        const SvFgName item(kind, i);
         if (museum->GetDonor(item) == donor) {
             museum->SetFormerDonor(item);
         }
@@ -455,7 +455,7 @@ namespace {
 inline bool HasDonationOfKindInRoom(const SvMuseum* museum, u8 kind, u32 num, u8 room)
 {
     for (u32 i = 0; i < num; i++) {
-        const SvFgName item = SvFgName::MakeOfKind(kind, i);
+        const SvFgName item(kind, i);
         if (item.GetMuseumRoomOfItem() == room && museum->GetDonor(item) != 0) {
             return true;
         }
@@ -468,7 +468,7 @@ inline u32 CountDonatedOfKind(const SvMuseum* museum, u8 kind, u32 count)
 {
     u32 donated = 0;
     for (u32 i = 0; i < count; i++) {
-        const SvFgName item = SvFgName::MakeOfKind(kind, i);
+        const SvFgName item(kind, i);
         if (museum->GetDonor(item) != 0) {
             donated++;
         }

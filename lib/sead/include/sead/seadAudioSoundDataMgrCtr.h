@@ -60,21 +60,7 @@ public:
         return NULL;
     }
     // closes the archive and frees the table
-    void finalize() // 0x0054A280
-    {
-        if (mIsInitialized) {
-            Finalize();
-            mIsInitialized = false;
-        }
-        if (mArchive != NULL) {
-            delete mArchive;
-            mArchive = NULL;
-        }
-        if (mWorkMem != NULL) {
-            delete[] mWorkMem;
-            mWorkMem = NULL;
-        }
-    }
+    void finalize(); // 0x0054A280
     // the archive on the file system, on the ROM, in memory, and the table of its files
     void openFsArchive(const SafeStringBase<char>& path, Heap* heap, bool loadLabelString); // 0x0054A2D8
     void openRomArchive(const SafeStringBase<char>& path, Heap* heap, bool loadLabelString); // 0x0054A430

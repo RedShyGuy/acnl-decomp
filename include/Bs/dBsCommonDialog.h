@@ -38,15 +38,8 @@ public:
     void CloseLater(); // 0x00251E24
     void GoOut(); // 0x00251E40
     // (copies for the game) the dialog is idle (the message was answered) / idle or waiting for a button
-    bool IsIdle() const // 0x00251DD4
-    {
-        return ::state::Mode<BsCommonDialog>::GetState() == &BsCommonDialog::State_Idle;
-    }
-    bool IsIdleOrWaiting() const // 0x00251C4C
-    {
-        return ::state::Mode<BsCommonDialog>::GetState() == &BsCommonDialog::State_Idle ||
-               ::state::Mode<BsCommonDialog>::GetState() == &BsCommonDialog::State_Wait;
-    }
+    bool IsIdle() const; // 0x00251DD4
+    bool IsIdleOrWaiting() const; // 0x00251C4C
     // the open dialog (NULL: none)
     static BsCommonDialog* GetInstance(); // 0x00251930
 

@@ -48,3 +48,14 @@ bool BgModelMgr::Load(u32 x, u32 z, u32 bgName)
     }
     return m_Loaders[z][x].LoadAsync(path.getCString(), m_Allocator.m_pHeap, 128);
 }
+
+// 0x002F7274
+void BgModelMgr::Finalize()
+{
+    for (u32 z = 0; z < BLOCK_NUM; z++) {
+        for (u32 x = 0; x < BLOCK_NUM; x++) {
+            m_Loaders[z][x].Unload();
+        }
+    }
+    m_Allocator.DestroyHeap();
+}

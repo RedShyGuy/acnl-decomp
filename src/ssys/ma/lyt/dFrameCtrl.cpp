@@ -104,6 +104,12 @@ bool ssys::ma::lyt::FrameCtrl::IsFramePassed(f32 frame) const
     return m_Frame >= frame || m_PrevFrame < frame;
 }
 
+// 0x0056A658
+void ssys::ma::lyt::FrameCtrl::SetFrameIncrease(f32 increase)
+{
+    m_FrameIncrease = increase;
+}
+
 } // namespace lyt
 } // namespace ma
 } // namespace ssys

@@ -34,7 +34,7 @@ public:
     bool ReadWordByLabel(IWord* word, const char* name, const char* label, u32 isColored); // 0x005EB26C
     // the string of the list and number (label "%03d") with the inserted words into word; true: found
     bool ReadWordNumbered(IWord* word, const char* name, u32 number, u32 isColored); // 0x005EB30C
-    UiPhrase* GetPhrase() { return m_System.m_pPhrase; } // 0x005EB488
+    UiPhrase* GetPhrase(); // 0x005EB488
 
     static UiMgr* s_pInstance;
     static SingletonDisposer_* s_pSingletonDisposer;

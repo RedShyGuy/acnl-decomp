@@ -348,5 +348,16 @@ bool DeleteBox(MessageBox* box)
 {
     return box->DeleteMessageBox().IsSuccess();
 }
+
+// 0x00132954 (name is ours)
+void Destroy()
+{
+    if (s_pMessageBox != NULL) {
+        delete s_pMessageBox;
+        s_pMessageBox = NULL;
+        s_pHeap->destroy();
+        s_pHeap = NULL;
+    }
+}
 } // namespace cec
 } // namespace net

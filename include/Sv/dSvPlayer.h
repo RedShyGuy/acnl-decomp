@@ -711,16 +711,10 @@ u8 GetTanLevel(const SvPlayerAppearance* appearance); // 0x00713798
 // the bit field of the unlocked items (one bit per item index)
 struct SvPlayerUnlockedItems {
     // (inline; the copy is for the array constructor of the code 0x002D4538)
-    SvPlayerUnlockedItems() { Clear(); } // 0x006F0714
+    SvPlayerUnlockedItems(); // 0x006F0714
     // the copy word by word (a loop in the original, inline in SvFgNameSet::KeepUnlocked/RemoveUnlocked)
     SvPlayerUnlockedItems(const SvPlayerUnlockedItems& other) { *this = other; }
-    SvPlayerUnlockedItems& operator=(const SvPlayerUnlockedItems& other) // 0x0024AC40
-    {
-        for (u32 i = 0; i < 0xBA; i++) {
-            bits[i] = other.bits[i];
-        }
-        return *this;
-    }
+    SvPlayerUnlockedItems& operator=(const SvPlayerUnlockedItems& other); // 0x0024AC40
     // all bits are cleared (names are ours)
     void Clear(); // 0x0024ABA8
     // (a copy in the shared code) the bit of the item is set (false: the item has no index)
@@ -1349,7 +1343,6 @@ struct SvPlayerUnk0 {
 };
 ASSERT_SIZE(SvPlayerUnk0, 0x6B88);
 
-#pragma pack(push, 1)
 struct SvPlayer : SvPlayerUnk0 {
     // (the members are built one after the other; the constructor of the save data builds it)
     SvPlayer(); // 0x006BEBB0
@@ -1514,7 +1507,6 @@ struct SvPlayer : SvPlayerUnk0 {
     /* 0xA47A */ SvPlayerTownFruit townFruit; // the fruit of the own town (ScStage copies it to the players; a guest plants with it)
     /* 0xA47E */ u16 pad_0xA47E;
 };
-#pragma pack(pop)
 ASSERT_SIZE(SvPlayer, 0xA480);
 
 // the four players of the town (name after libgarden)

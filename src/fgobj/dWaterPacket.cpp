@@ -121,4 +121,9 @@ void Water(s32 x, s32 z, s32 area, bool isUnknown)
         netgame::EnqueuePacket(WaterPacket::PACKET_TYPE, netgame::PLAYER_NO_TARGET_ALL, &packet, sizeof(packet));
     }
 }
+
+// 0x005958B4
+fgobj::WaterPacket::WaterPacket() : stage(stage::NAME_NONE), x(0), z(0), area(0), skipMask(0)
+{
+}
 } // namespace fgobj

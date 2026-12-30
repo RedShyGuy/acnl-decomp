@@ -68,14 +68,14 @@ public:
     void SetArg(u32 arg); // 0x005220EC
 
     // (inline; copies of the original)
-    void SetState(u8 state) { m_State = state; } // 0x0052209C
-    void SetActivationPending(bool isPending) { m_IsActivationPending = isPending; } // 0x005220A4
+    void SetState(u8 state); // 0x0052209C
+    void SetActivationPending(bool isPending); // 0x005220A4
     s32 GetHandle() const { return m_Handle; } // 0x007487E4
     u8 GetState() const { return m_State; } // 0x007487EC
     bool IsStopped() const { return m_IsStopped; } // 0x007487F4
     u32 GetArg() const { return m_Arg; } // 0x007487FC
     // (the Thumb code of the game calls this copy)
-    ProcessIndex GetIndex() const { return m_Index; } // 0x003007B4 (name is ours)
+    ProcessIndex GetIndex() const; // 0x003007B4 (name is ours)
 
     s32 m_Handle;                       // 0x04 (name after libgarden) the slot in the low 10 bits
     u32 m_Arg;                          // 0x08 given to CreateProcess

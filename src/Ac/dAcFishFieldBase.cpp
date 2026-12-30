@@ -76,7 +76,7 @@ AcFishFieldBase::~AcFishFieldBase()
 // 0x0027D950 (name is ours)
 bool AcFishFieldBase::IsMyFish() const
 {
-    if (netgame::IsMultiPlayerEntry() && !BsFishFieldMgr::s_pInstance->IsMyFish(m_NetIndex)) {
+    if (netgame::IsMultiPlayerEntry(this) && !BsFishFieldMgr::s_pInstance->IsMyFish(m_NetIndex)) {
         return false;
     }
     return true;
@@ -296,8 +296,8 @@ void AcFishFieldBase::ClearFloatHandle(netgame::PlayerNo player)
 void AcFishFieldBase::StopIfControlled()
 {
     m_Speed = 0.0f;
-    if (netgame::IsMultiPlayerEntry()) {
-        if (GetOwnerOf(GetNetState()) != BsFishFieldMgr::OWNER_STAGE || !netgame::IsStageControlEntry()) {
+    if (netgame::IsMultiPlayerEntry(this)) {
+        if (GetOwnerOf(GetNetState()) != BsFishFieldMgr::OWNER_STAGE || !netgame::IsStageControlEntry(this)) {
             return;
         }
     }
@@ -334,7 +334,7 @@ void AcFishFieldBase::OnModelCreated()
 void AcFishFieldBase::ReleaseOwnNetState()
 {
     m_Speed = 0.0f;
-    if (netgame::IsMultiPlayerEntry()) {
+    if (netgame::IsMultiPlayerEntry(this)) {
         const u32 owner = GetOwnerOf(GetNetState());
         if (owner == static_cast<u32>(netgame::GetMyPlayerNo())) {
             BsFishFieldMgr::s_pInstance->ReleaseNetState(m_NetIndex);

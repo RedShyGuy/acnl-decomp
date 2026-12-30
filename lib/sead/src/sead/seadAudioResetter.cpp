@@ -51,13 +51,6 @@ void sead::AudioResetter::startStop(int fadeFrames)
     }
 }
 
-// 0x005418BC slot 0x00
-// 0x005418B8 (deleting dtor)
-sead::AudioResetter::~AudioResetter()
-{
-    // empty (in the original too)
-}
-
 // 0x0074B0F8 slot 0x18 (name is ours)
 bool sead::AudioResetter::isResetReady()
 {

@@ -14,8 +14,8 @@ const u32 CMD_CACHE_SIZE = 0x5800;
 const s32 FIRST_MESSAGE_FRAMES = 150;
 const s32 NEXT_MESSAGE_FRAMES = 300;
 // the messages: the first one, then the others in turn at random distances
-const u32 MESSAGE_NUM = 6;
-const u32 OTHER_MESSAGE_NUM = 5;
+const s32 MESSAGE_NUM = 6;
+const s32 OTHER_MESSAGE_NUM = 5;
 // the day of the game begins at 6:00
 const s32 DAY_START_HOURS = -6;
 } // namespace

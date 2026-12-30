@@ -10,7 +10,7 @@ class Random
 {
 public:
     // (a copy of the inline constructor; constexpr: g_Random is built at compile time)
-    explicit Random(u32 seed) : m_State(seed) {} // 0x005669D4
+    explicit Random(u32 seed); // 0x005669D4
 
     u32 GetU32(); // 0x00566974
     // a value in [0, 1) from the upper 23 bits of the state (inline; the copy lies in the shared code)

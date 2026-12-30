@@ -80,7 +80,7 @@ struct WaveBuffer
     };
 
     // empty, but out of line in the original (arrays of wave buffers are built with __aeabi_vec_ctor)
-    WaveBuffer() {} // 0x00460CFC (name is ours)
+    WaveBuffer(); // 0x00460CFC (name is ours)
 
     const void* m_BufferAddress;    // 0x00
     u32 m_SampleLength;             // 0x04

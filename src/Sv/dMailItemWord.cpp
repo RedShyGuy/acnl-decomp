@@ -19,7 +19,7 @@ void SetMailWordItem(script::Phrase* phrase)
 // 0x0017A3CC (name is ours)
 void SetExoticTableWord(script::Phrase* phrase)
 {
-    phrase->SetWord2C0(SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_EXOTIC_TABLE)).GetName(NULL), 0);
+    phrase->SetWord2C0(script::WordFix<33>(SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_EXOTIC_TABLE)), NULL), 0);
 }
 
 // 0x00188F10 (name is ours)

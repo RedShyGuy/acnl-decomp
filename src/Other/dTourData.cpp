@@ -260,7 +260,7 @@ void TourData::Params::SetupFlowerPicking(s32 playerNum)
         SvFgNameSet set;
         set.AddOfKind(item::KIND_SEED, item::GROUP_FLOWER_BAGS, false);
         Func30031C(&m_TourItem, 1, &set);
-        m_TourItem = SvFgName::MakeOfKind(item::KIND_FLOWER, item::GetIndex(m_TourItem));
+        m_TourItem = SvFgName(item::KIND_FLOWER, item::GetIndex(m_TourItem));
         break;
     }
     }

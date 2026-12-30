@@ -129,6 +129,7 @@ FieldAttribute JmpBlock::GetAttribute(s32 unitX, s32 unitZ)
 }
 
 // 0x0060DCE4
+// 0x0060DD60 (copy)
 JmpUnit& JmpUnit::operator=(const JmpUnit& other)
 {
     m_Heights[SIDE_NORTH] = other.m_Heights[SIDE_NORTH];
@@ -195,4 +196,10 @@ void JmpUnit::AddHeight(s32 height)
     m_Heights[SIDE_WEST] = AddCornerHeights(m_Heights[SIDE_WEST], height);
     m_Heights[SIDE_SOUTH] = AddCornerHeights(m_Heights[SIDE_SOUTH], height);
     m_Heights[SIDE_EAST] = AddCornerHeights(m_Heights[SIDE_EAST], height);
+}
+
+// 0x0060DD38
+JmpUnit::~JmpUnit()
+{
+    // empty (in the original too)
 }

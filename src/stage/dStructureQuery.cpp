@@ -218,7 +218,7 @@ bool IsStructurePlaced(u8 structure)
 }
 
 // 0x00527BD4
-bool FindStructureUnit(s32* x, s32* z, u8 structure)
+bool FindStructureUnit(s32* x, s32* z, u32 structure)
 {
     for (u32 i = 0; i < ADDRESS_BOOK_NUM; i++) {
         AddressBook* book = GetAddressBook(static_cast<u8>(i));

@@ -928,7 +928,7 @@ SvFgName BsFtrMgr::GetSongItem()
 {
     BsFtrMgr* mgr = s_pInstance;
     if (mgr != NULL && static_cast<u32>(mgr->m_SongIndex) < SONG_NUM) {
-        return SvFgName::MakeOfKind(item::KIND_MUSIC, mgr->m_SongIndex);
+        return SvFgName(item::KIND_MUSIC, mgr->m_SongIndex);
     }
     return SvFgName(SvFgName::s_Empty);
 }
@@ -1961,4 +1961,10 @@ bool DoesFtrCoverHalfway(s32 x, s32 z, const nn::math::VEC3* center, const nn::m
         }
     }
     return false;
+}
+
+// 0x00694CC0
+BsFtrMgr::WorkPool::~WorkPool()
+{
+    // empty (in the original too)
 }

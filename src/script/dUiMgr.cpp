@@ -97,4 +97,10 @@ bool UiMgr::ReadWord(IWord* word, const char* label, u32 index, u32 isColored)
     }
     return result;
 }
+
+// 0x005EB488
+UiPhrase* UiMgr::GetPhrase()
+{
+    return m_System.m_pPhrase;
+}
 } // namespace script

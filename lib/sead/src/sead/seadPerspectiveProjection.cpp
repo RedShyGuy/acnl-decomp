@@ -3,6 +3,14 @@
 #include <math.h>
 
 namespace sead {
+// (out of line: g3d::Camera calls it)
+// 0x0054B5B8 slot 0x08
+// 0x0054B5B4 slot 0x0C (deleting dtor)
+sead::PerspectiveProjection::~PerspectiveProjection()
+{
+    // empty (in the original too)
+}
+
 // 0x0054B474 (name is ours)
 void sead::PerspectiveProjection::set(f32 near, f32 far, f32 fovy, f32 aspect)
 {

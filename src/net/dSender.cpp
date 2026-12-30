@@ -4,9 +4,8 @@ namespace net {
 // 0x0051B130 (name is ours)
 void net::Sender::Release(Handle* handle)
 {
-    m_Section.Enter();
+    nn::os::CriticalSection::ScopedLock lock(m_Section);
     Free(handle);
-    m_Section.Exit();
 }
 
 // 0x0051B194 (name is ours)
@@ -98,5 +97,23 @@ bool net::Sender::Handle::IsSent()
 {
     nn::os::CriticalSection::ScopedLock lock(m_Section);
     return m_IsSent;
+}
+
+// 0x0013C5E8
+void net::Sender::Reset()
+{
+    nn::os::CriticalSection::ScopedLock lock(m_Section);
+    m_UsedList.Clear();
+    m_FreeList.Clear();
+    for (s32 i = 0; i < 3; i++) {
+        m_Handles[i].Clear();
+        m_FreeList.PushBack(&m_Handles[i]);
+    }
+}
+
+// 0x0051B564
+net::Sender::~Sender()
+{
+    // empty (in the original too)
 }
 } // namespace net

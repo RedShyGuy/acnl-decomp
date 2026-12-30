@@ -161,4 +161,16 @@ bool FlowSystem::IsFinished() const
     return m_pCurrent == NULL && m_Message.m_State == FlowMessage::STATE_NONE;
 }
 
+// 0x00600CB8
+FlowSeq* FlowSystem::GetCurrent()
+{
+    return m_pCurrent;
+}
+
+// 0x00600D80
+nn::fnd::DateTimeParameters* FlowSystem::GetDate()
+{
+    return m_pDate;
+}
+
 } // namespace script

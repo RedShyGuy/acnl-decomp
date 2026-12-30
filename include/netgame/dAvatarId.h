@@ -1,8 +1,7 @@
 #pragma once
 
 #include "decomp.h"
-
-struct SvPersonalId;
+#include "Sv/dSvPersonalId.h"
 
 namespace netgame {
 // the empty player id of the save data (0)
@@ -14,11 +13,16 @@ extern const u16 UNKNOWN_PLAYER_ID;
 // townId; the others are ours)
 struct AvatarId
 {
-    AvatarId() : playerId(INVALID_PLAYER_ID), townId(0) {} // 0x006261F8
+    AvatarId(); // 0x006261F8
     ~AvatarId(); // 0x00626214
 
     void Reset(); // 0x006261B4
-    void Set(const SvPersonalId& id); // 0x006261D0
+    explicit AvatarId(const SvPersonalId& id); // 0x006261D0 (name is ours)
+    void Set(const SvPersonalId& id)
+    {
+        playerId = id.playerData.pid;
+        townId = id.townData.tid;
+    }
     void Set(const u16& newPlayerId, const u16& newTownId); // 0x006261E4
     bool IsValid() const { return playerId != INVALID_PLAYER_ID && townId != 0; }
     bool operator==(const AvatarId& other) const { return playerId == other.playerId && townId == other.townId; }
@@ -33,7 +37,7 @@ struct Principal
 {
     Principal(); // 0x00624AE0
     ~Principal(); // 0x00624AFC
-    Principal& Set(const SvPersonalId& id, const u32& newPrincipalId); // 0x00624AC8
+    Principal(const SvPersonalId& id, const u32& newPrincipalId); // 0x00624AC8
     // the principal id of the console and the ids of the current player
     void SetFromMyself(); // 0x00624A0C
     void Reset(); // 0x006261A8

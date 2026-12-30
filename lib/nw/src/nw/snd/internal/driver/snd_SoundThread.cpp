@@ -258,6 +258,12 @@ nw::snd::internal::driver::SoundThread::SoundThread()
     std::memset(m_LoadStat.histogram, 0, sizeof(m_LoadStat.histogram));
 }
 
+// 0x004CBBE4
+nw::snd::internal::driver::SoundThread::~SoundThread()
+{
+    // empty (in the original too)
+}
+
 } // namespace driver
 } // namespace internal
 } // namespace snd

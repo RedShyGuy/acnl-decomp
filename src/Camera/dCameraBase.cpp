@@ -1,13 +1,6 @@
 #include "Camera/dCameraBase.h"
 #include "nn/math/math_Api.h"
 
-// 0x001A17B8
-// 0x001A17B4 (deleting dtor)
-CameraBase::~CameraBase()
-{
-    // empty (in the original too)
-}
-
 // 0x001A164C (name is ours)
 void CameraBase::Update()
 {

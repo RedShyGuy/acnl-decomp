@@ -80,14 +80,6 @@ extern nn::cec::CTR::MessageBox* s_pMessageBox;
 extern sead::ExpHeap* s_pHeap;
 
 // the message box and the heap go
-inline void Destroy() // 0x00132954
-{
-    if (s_pMessageBox != NULL) {
-        delete s_pMessageBox;
-        s_pMessageBox = NULL;
-        s_pHeap->destroy();
-        s_pHeap = NULL;
-    }
-}
+void Destroy(); // 0x00132954
 } // namespace cec
 } // namespace net

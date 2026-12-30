@@ -600,10 +600,10 @@ void SvReTailShop::Func24E690()
             break;
         }
         case RETAIL_CATEGORY_FURNITURE:
-            *place = SvFgName::MakeOfKind(s_ReTailFurnitureKinds[GetRandom(3)], 0);
+            *place = SvFgName(s_ReTailFurnitureKinds[GetRandom(3)], 0);
             break;
         case RETAIL_CATEGORY_CLOTHES:
-            *place = SvFgName::MakeOfKind(s_ReTailClothesKinds[GetRandom(7)], 0);
+            *place = SvFgName(s_ReTailClothesKinds[GetRandom(7)], 0);
             break;
         case RETAIL_CATEGORY_INSECT: {
             SvFgNameSet set;
@@ -630,7 +630,7 @@ void SvReTailShop::Func24E690()
             break;
         }
         case RETAIL_CATEGORY_OTHER:
-            *place = SvFgName::MakeOfKind(s_ReTailOtherKinds[GetRandom(4)], 0);
+            *place = SvFgName(s_ReTailOtherKinds[GetRandom(4)], 0);
             break;
         }
         if (num > 0) {
@@ -1340,7 +1340,10 @@ s32 SvLeifShop::Func71D078() const
 bool SvLeifShop::IsLeifShopOpenNow() const
 {
     const SvShopZakka* zakka = &GetGardenPlus()->data.townData.shops.shopZakka;
-    if (zakka == NULL || time::IsDateChanged()) {
+    if (zakka == NULL) {
+        return false;
+    }
+    if (time::IsDateChanged()) {
         return false;
     }
     return IsLeifShopOpen();

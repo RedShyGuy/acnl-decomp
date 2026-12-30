@@ -1075,7 +1075,7 @@ bool AcPlayer::StartFtrBedStandup(const nn::math::VEC3* position, math::Angle16 
     PlayerState* state = GetScratchState();
     ActionFtrBedStandup* data = state->GetActionData<ActionFtrBedStandup>();
     data->position.Set(*position);
-    data->angle = static_cast<u8>(static_cast<s16>(angle.value) >> 8);
+    data->angle = static_cast<s16>(angle.value) >> 8;
     data->unknown5 = unknown5;
     data->unknown6 = unknown6;
     data->unknown7 = unknown7;
@@ -1090,7 +1090,7 @@ bool AcPlayer::StartDoorEnter(u8 unknown0, const nn::math::VEC3_* position, cons
     ActionDoorEnter* data = state->GetActionData<ActionDoorEnter>();
     data->unknown0 = unknown0;
     data->position.Set(nn::math::VEC3(*position));
-    data->angle = static_cast<u8>(static_cast<s16>(angle->value) >> 8);
+    data->angle = static_cast<s16>(angle->value) >> 8;
     data->unknown1 = unknown1;
     data->unknown7 = 0;
     data->unknown8 = unknown8;
@@ -1157,7 +1157,7 @@ void AcPlayer::PutDownEffects()
     }
     const math::Angle16Vec3 rotate = {{0}, {m_Rotation.y.value}, {0}};
     nn::math::VEC3 position;
-    CalcPositionAtAngle(&position, &m_Position, m_Rotation.y.value, PLAYER_CONST_887AD8);
+    CalcPositionAtAngle(&position, &m_Position, m_Rotation.y, PLAYER_CONST_887AD8);
     position.y = FdInfo::GetHeight(position, FIELD_NAME_CURRENT);
     const u32 ground = GetEffectGround(&position);
     if (ground == EFFECT_GROUND_SNOW || ground == EFFECT_GROUND_SAND || ground == EFFECT_GROUND_WET_SAND) {
@@ -1171,7 +1171,7 @@ void AcPlayer::PutDownEffects()
     if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
         return;
     }
-    CalcPositionAtAngle(&position, &m_Position, m_Rotation.y.value, PLAYER_CONST_887ADC);
+    CalcPositionAtAngle(&position, &m_Position, m_Rotation.y, PLAYER_CONST_887ADC);
     position.y = FdInfo::GetHeight(position, FIELD_NAME_CURRENT);
     const GroundEffect* effect = &s_DownEffects[GetEffectGround(&position)];
     if (effect->effectId < 0) {
@@ -1194,7 +1194,7 @@ bool AcPlayer::UpdateAfterAction()
     if (isControlled && m_CurrentAction == PlayerAction::FAINT && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_56)) {
         if (!m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_40)) {
             nn::math::VEC3 behind;
-            CalcPositionAtAngle(&behind, &m_Position, m_Rotation.y.value, -8.0f);
+            CalcPositionAtAngle(&behind, &m_Position, m_Rotation.y, -8.0f);
             if (!(m_Position.y + 0.5f >= FdInfo::GetHeightOrBgHeight(behind, FIELD_NAME_CURRENT))) {
                 m_ActionFlags.On(ACTION_FLAG_UNKNOWN_40);
             }
@@ -1296,7 +1296,7 @@ bool AcPlayer::UpdateTumbleTimer()
 inline bool AcPlayer::IsUnevenAhead(f32 distance, s32 angle)
 {
     nn::math::VEC3 position;
-    CalcPositionAtAngle(&position, &m_Position, static_cast<u16>(m_Rotation.y.value + angle), distance);
+    CalcPositionAtAngle(&position, &m_Position, math::Angle16::Make(m_Rotation.y.value + angle), distance);
     position.y = FdInfo::GetHeight(position, FIELD_NAME_CURRENT);
     if (GetAttribute95E740At(position, FIELD_NAME_CURRENT) >= 0) {
         return true;
@@ -1322,7 +1322,7 @@ bool AcPlayer::StartTumble()
     const f32 distance = FdInfo::UNIT_WORLD_SIZE_XF * 0.75f;
     for (u32 i = 0; i < 3; i++) {
         nn::math::VEC3 position;
-        CalcPositionAtAngle(&position, &m_Position, static_cast<u16>(m_Rotation.y.value + s_TumbleCheckAngles[i]), distance);
+        CalcPositionAtAngle(&position, &m_Position, math::Angle16::Make(m_Rotation.y.value + s_TumbleCheckAngles[i]), distance);
         if (FdInfo::IsPart95E93ENonZero(position, FIELD_NAME_CURRENT)) {
             return false;
         }
@@ -1593,7 +1593,7 @@ void AcPlayer::UpdateDiveBegin()
         const nn::math::VEC3* head = static_cast<const nn::math::VEC3*>(vf_0x5C());
         if (head != NULL) {
             nn::math::VEC3 position = *head;
-            GetPositionTo(position, m_Rotation.y.value, PLAYER_CONST_887A44, true);
+            GetPositionTo(position, m_Rotation.y, PLAYER_CONST_887A44, true);
             position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
             m_ParticleAC8.Release();
             if (SeadParticle::Start(&m_ParticleAC8, PARTICLE_CG_PLY_SWIMDOWNSPLASH, &position, &ANGLE16_VEC3_ZERO,
@@ -2119,7 +2119,10 @@ bool AcPlayer::StartRoomEditBegin()
 bool AcPlayer::SetHeadTarget(const nn::math::VEC3* target, u32 frames, s16 divisor, s16 returnDivisor)
 {
     const PlayerActionInfo* info = GetActionInfo();
-    if (info == NULL || !info->canTurnHead) {
+    if (info == NULL) {
+        return false;
+    }
+    if (!info->canTurnHead) {
         return false;
     }
     m_Model.m_HeadCtrl.SetTarget(target, frames, divisor, returnDivisor);
@@ -2270,7 +2273,7 @@ bool AcPlayer::StartDoorKnock(const nn::math::VEC3* position, const math::Angle1
     data->isTalk = isTalk;
     data->enterUnknown1 = enterUnknown1;
     data->position.Set(*position);
-    data->angle = angle->value >> 8;
+    data->angle = static_cast<s16>(angle->value) >> 8;
     return DoAction(PlayerAction::DOOR_KNOCK, state, false);
 }
 
@@ -2616,7 +2619,7 @@ void AcPlayer::StartCameraState6()
 inline bool AcPlayer::GetRodCastPoint(nn::math::VEC3* out)
 {
     nn::math::VEC3 point;
-    GetPositionTo(point, m_Rotation.y.value, 94.0f, true);
+    GetPositionTo(point, m_Rotation.y, 94.0f, true);
     point.y = FdInfo::GetHeight(point, FIELD_NAME_CURRENT);
     if (out != NULL) {
         *out = point;
@@ -2653,7 +2656,7 @@ bool AcPlayer::StartAutocampDance(const nn::math::VEC3& position, const math::An
 {
     PlayerState* state = GetScratchState();
     ActionAutocampDance* data = state->GetActionData<ActionAutocampDance>();
-    data->angle = static_cast<u8>(static_cast<s16>(angle->value) >> 8);
+    data->angle = static_cast<s16>(angle->value) >> 8;
     data->position.Set(position);
     return DoAction(PlayerAction::AUTOCAMP_DANCE, state, false);
 }
@@ -2682,7 +2685,7 @@ bool AcPlayer::StartSignboardWait(const nn::math::VEC3& position, math::Angle16 
     PlayerState* state = GetScratchState();
     ActionSignboardWait* data = state->GetActionData<ActionSignboardWait>();
     data->position.Set(position);
-    data->angle = static_cast<u8>(static_cast<s16>(angle.value) >> 8);
+    data->angle = static_cast<s16>(angle.value) >> 8;
     data->face = face;
     return DoAction(PlayerAction::SIGNBOARD_WAIT, state, false);
 }
@@ -2719,7 +2722,7 @@ inline void AcPlayer::GetWaterHitPosition(nn::math::VEC3* out, s16 angle, const 
         return;
     }
     if (std::fabs(position.y - m_Position.y) >= 6.0f) {
-        GetPositionTo(position, angle, FdInfo::UNIT_WORLD_SIZE_ZF * 1.05f, true);
+        GetPositionTo(position, math::Angle16::Make(angle), FdInfo::UNIT_WORLD_SIZE_ZF * 1.05f, true);
     }
     position.y = GetWaterHitHeight(position, m_Position.y, m_RightHandPosition.y);
     *out = position;
@@ -2837,7 +2840,7 @@ bool AcPlayer::StartEnterConnectionStair(const nn::math::VEC3* target, const mat
     data->target[0] = static_cast<s16>(target->x * 4.0f);
     data->target[1] = static_cast<s16>(target->y * 4.0f);
     data->target[2] = static_cast<s16>(target->z * 4.0f);
-    data->angle = static_cast<u8>(static_cast<s16>(angle->value) >> 8);
+    data->angle = static_cast<s16>(angle->value) >> 8;
     data->isUp = isUp;
     return DoAction(PlayerAction::ENTER_CONNECTION_STAIR, state, false);
 }
@@ -2993,7 +2996,7 @@ void AcPlayer::UpdateSwimLimitEffects()
 {
     const math::Angle16Vec3 rotate = {{0}, m_Rotation.y, {0}};
     nn::math::VEC3 position = m_Position;
-    CalcPositionAtAngle(&position, &m_Position, m_Rotation.y.value, FdInfo::UNIT_WORLD_SIZE_HALF_XF * 0.4f);
+    CalcPositionAtAngle(&position, &m_Position, m_Rotation.y, FdInfo::UNIT_WORLD_SIZE_HALF_XF * 0.4f);
     position.y = FdInfo::GetHeight(position, FIELD_NAME_CURRENT);
     if (m_SwimLimitEffect.GetEmitterSet() != NULL) {
         position.y = FdInfo::GetHeight95E93E(position, FIELD_NAME_CURRENT) + 0.01f;
@@ -3071,7 +3074,7 @@ bool AcPlayer::StartMoveFtr(const nn::math::VEC3* position, const math::Angle16*
     PlayerState* state = GetScratchState();
     ActionMoveFtr* data = state->GetActionData<ActionMoveFtr>();
     data->position.Set(*position);
-    data->angle = static_cast<u8>(static_cast<s16>(angle->value) >> 8);
+    data->angle = static_cast<s16>(angle->value) >> 8;
     return DoAction(PlayerAction::MOVE_FTR, state, false);
 }
 
@@ -3093,7 +3096,7 @@ inline bool AcPlayer::StartFtrBedPrepare(PlayerAction::Name action, const nn::ma
     PlayerState* state = GetScratchState();
     ActionFtrBedPrepare* data = state->GetActionData<ActionFtrBedPrepare>();
     data->position.Set(*position);
-    data->angle = static_cast<u8>(static_cast<s16>(angle.value) >> 8);
+    data->angle = static_cast<s16>(angle.value) >> 8;
     data->unknown5 = unknown5;
     return DoAction(action, state, false);
 }
@@ -3121,7 +3124,7 @@ void AcPlayer::UpdateFtrBedSleep()
         return;
     }
     nn::math::VEC3 behind;
-    GetPositionTo(behind, m_Rotation.y.value, -PLAYER_BED_SLEEP_OFFSET, true);
+    GetPositionTo(behind, m_Rotation.y, -PLAYER_BED_SLEEP_OFFSET, true);
     const nn::math::VEC3 position = m_Position;
     const math::Angle16 angle = m_Rotation.y;
     if (input == 2) {
@@ -3646,7 +3649,7 @@ bool AcPlayer::CanMoveFtrFromSeat()
         return false;
     }
     nn::math::VEC3 front;
-    CalcPositionAtAngle(&front, &m_Position, m_Rotation.y.value, FdInfo::UNIT_WORLD_SIZE_ZF);
+    CalcPositionAtAngle(&front, &m_Position, m_Rotation.y, FdInfo::UNIT_WORLD_SIZE_ZF);
     front.y = FdInfo::GetHeight(front, FIELD_NAME_CURRENT);
     const void* object = ftr::GetUnitMap()->GetActorAt(&front, 1);
     if (object != NULL && !static_cast<AcFtr*>(const_cast<void*>(object))->IsRoomParamFlag2() && !static_cast<AcFtr*>(const_cast<void*>(object))->IsWallItem()) {
@@ -3676,7 +3679,7 @@ s32 AcPlayer::CheckStandupLeft(const nn::math::VEC3* position, math::Angle16 ang
 {
     nn::math::VEC3 point = *position;
     if (!m_State.flags2.Test(PlayerState::FLAG2_SITTING_STRC)) {
-        CalcPositionAtAngle(&point, position, angle.value, -GetSitdownOffset());
+        CalcPositionAtAngle(&point, position, angle, -GetSitdownOffset());
         point.y = FdInfo::GetHeight(point, FIELD_NAME_CURRENT);
     }
     return ftr::CheckStandupLeft(&point, angle);
@@ -3687,7 +3690,7 @@ s32 AcPlayer::CheckStandupRight(const nn::math::VEC3* position, math::Angle16 an
 {
     nn::math::VEC3 point = *position;
     if (!m_State.flags2.Test(PlayerState::FLAG2_SITTING_STRC)) {
-        CalcPositionAtAngle(&point, position, angle.value, -GetSitdownOffset());
+        CalcPositionAtAngle(&point, position, angle, -GetSitdownOffset());
         point.y = FdInfo::GetHeight(point, FIELD_NAME_CURRENT);
     }
     return ftr::CheckStandupRight(&point, angle);
@@ -3865,7 +3868,7 @@ bool AcPlayer::TryStartLeaveWater(u32 needButton)
     };
     for (u32 i = 0; i < 3; i++) {
         nn::math::VEC3 target;
-        CalcPositionAtAngle(&target, &m_Position, m_Rotation.y.value, distances[i]);
+        CalcPositionAtAngle(&target, &m_Position, m_Rotation.y, distances[i]);
         target.y = FdInfo::GetHeight(target, FIELD_NAME_CURRENT);
         if (CanLeaveWaterAt(&target, 15.0f)) {
             StartLeaveWater(target, m_Rotation.y);
@@ -3875,13 +3878,13 @@ bool AcPlayer::TryStartLeaveWater(u32 needButton)
     for (u32 i = 0; i < 3; i++) {
         const f32 distance = distances[i];
         nn::math::VEC3 target;
-        CalcPositionAtAngle(&target, &m_Position, m_Rotation.y.value, distance);
+        CalcPositionAtAngle(&target, &m_Position, m_Rotation.y, distance);
         target.y = FdInfo::GetHeight(target, FIELD_NAME_CURRENT);
         for (s32 angle = 0; angle < 0x10000; angle += 0x2000) {
             if (ssys::ma::GetAngleDistance(m_Rotation.y.value, static_cast<s16>(angle)) > 0x2800) {
                 continue;
             }
-            CalcPositionAtAngle(&target, &m_Position, angle, distance);
+            CalcPositionAtAngle(&target, &m_Position, math::Angle16::Make(angle), distance);
             target.y = FdInfo::GetHeight(target, FIELD_NAME_CURRENT);
             if (CanLeaveWaterAt(&target, 15.0f)) {
                 const math::Angle16 direction = {static_cast<u16>(angle)};
@@ -5643,7 +5646,7 @@ bool AcPlayer::StartGoSwim(const nn::math::VEC3& target, math::Angle16 angle)
     PlayerState* state = GetScratchState();
     ActionGoSwim* data = state->GetActionData<ActionGoSwim>();
     data->target.Set(target);
-    data->angle = static_cast<u8>(static_cast<s16>(angle.value) >> 8);
+    data->angle = static_cast<s16>(angle.value) >> 8;
     return DoAction(PlayerAction::GO_SWIM, state, false);
 }
 
@@ -5653,7 +5656,7 @@ bool AcPlayer::StartLeaveWater(const nn::math::VEC3& target, math::Angle16 angle
     PlayerState* state = GetScratchState();
     ActionLeaveWater* data = state->GetActionData<ActionLeaveWater>();
     data->target.Set(target);
-    data->angle = static_cast<u8>(static_cast<s16>(angle.value) >> 8);
+    data->angle = static_cast<s16>(angle.value) >> 8;
     return DoAction(PlayerAction::LEAVE_WATER, state, false);
 }
 
@@ -5676,7 +5679,7 @@ bool AcPlayer::StartEnterConnectionWalk(const nn::math::VEC3& position, const nn
     ActionEnterConnectionWalk* data = state->GetActionData<ActionEnterConnectionWalk>();
     data->position.Set(position);
     data->remotePosition.Set(remotePosition);
-    data->angle = static_cast<u8>(static_cast<s16>(angle->value) >> 8);
+    data->angle = static_cast<s16>(angle->value) >> 8;
     data->unknown9 = unknown9;
     if (!isWalk2) {
         return DoAction(PlayerAction::ENTER_CONNECTION_WALK, state, false);
@@ -5736,7 +5739,7 @@ bool AcPlayer::TryStartFgSitdown()
                     PlayerState* state = GetScratchState();
                     ActionFgSitdown* data = state->GetActionData<ActionFgSitdown>();
                     data->position.Set(center);
-                    data->angle = static_cast<u8>(static_cast<s16>(seatAngle.value) >> 8);
+                    data->angle = static_cast<s16>(seatAngle.value) >> 8;
                     DoAction(PlayerAction::FG_SITDOWN_PREPARE, state, false);
                     return true;
                 }
@@ -5963,7 +5966,7 @@ bool AcPlayer::StartFtrBedLiedownPrepare(const nn::math::VEC3* position, math::A
     PlayerState* state = GetScratchState();
     ActionFtrBedPrepare* data = state->GetActionData<ActionFtrBedPrepare>();
     data->position.Set(*position);
-    data->angle = static_cast<u8>(static_cast<s16>(angle.value) >> 8);
+    data->angle = static_cast<s16>(angle.value) >> 8;
     data->unknown5 = unknown5;
     return DoAction(PlayerAction::FTR_BED_LIEDOWN_PREPARE, state, false);
 }
@@ -6397,7 +6400,7 @@ bool AcPlayer::FindFgInFront(s32* outX, s32* outZ, nn::math::VEC3* outPosition, 
     const s16 offsets[3] = {0, static_cast<s16>(-spread), static_cast<s16>(spread)};
     for (const s16* offset = offsets; offset < offsets + 3; offset++) {
         nn::math::VEC3 position;
-        CalcPositionAtAngle(&position, &m_Position, static_cast<s16>(m_Rotation.y.value + *offset), distance);
+        CalcPositionAtAngle(&position, &m_Position, math::Angle16::Make(m_Rotation.y.value + *offset), distance);
         position.y = FdInfo::GetHeight(position, FIELD_NAME_CURRENT);
         if (outPosition != NULL) {
             *outPosition = position;
@@ -6439,7 +6442,7 @@ void AcPlayer::UpdateAxeReady()
         FdInfo::ToCenterWorld(&position, x, z);
         position.y = FdInfo::GetHeight(position, FIELD_NAME_CURRENT);
     } else {
-        GetPositionTo(position, m_Rotation.y.value, distance, true);
+        GetPositionTo(position, m_Rotation.y, distance, true);
         FdInfo::ToUnit(x, z, position);
     }
     const SvFgName* current = GetCurrentFieldFg(x, z, 0);
@@ -7399,7 +7402,7 @@ void AcPlayer::UpdateRaiseWateringCan()
                 distance += t * 0.4f;
             }
             nn::math::VEC3 front;
-            GetPositionTo(front, waterAngle, FdInfo::UNIT_WORLD_SIZE_ZF * distance, true);
+            GetPositionTo(front, math::Angle16::Make(waterAngle), FdInfo::UNIT_WORLD_SIZE_ZF * distance, true);
             if (FdInfo::GetHeightOrBgHeight(front, FIELD_NAME_CURRENT) - m_Position.y < 8.1f) {
                 PutWaterHitEffect(&front, waterAngle);
             }
@@ -9047,7 +9050,7 @@ bool AcPlayer::GetFrontUnit(nn::math::VEC3* center, s32* x, s32* z, nn::math::VE
 {
     const f32 distance = isFar ? FdInfo::UNIT_WORLD_SIZE_XF * 2.0f : FdInfo::UNIT_WORLD_SIZE_XF;
     nn::math::VEC3 front;
-    GetPositionTo(front, m_Rotation.y.value, distance, true);
+    GetPositionTo(front, m_Rotation.y, distance, true);
     s32 frontX;
     s32 frontZ;
     FdInfo::ToUnit(frontX, frontZ, front);
@@ -9057,7 +9060,7 @@ bool AcPlayer::GetFrontUnit(nn::math::VEC3* center, s32* x, s32* z, nn::math::VE
     bool isFarther = false;
     if (frontX == unitX && frontZ == unitZ) {
         isFarther = true;
-        GetPositionTo(front, m_Rotation.y.value, distance * 1.5f, true);
+        GetPositionTo(front, m_Rotation.y, distance * 1.5f, true);
         FdInfo::ToUnit(frontX, frontZ, front);
     }
     if (position != NULL) {
@@ -9663,7 +9666,7 @@ void AcPlayer::BeginDiveEnd(const PlayerState* state)
         if (!m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
             // the bubbles where the player comes up
             nn::math::VEC3 position = m_Position;
-            GetPositionTo(position, m_Rotation.y.value, FdInfo::UNIT_WORLD_SIZE_HALF_XF * 0.4f, true);
+            GetPositionTo(position, m_Rotation.y, FdInfo::UNIT_WORLD_SIZE_HALF_XF * 0.4f, true);
             f32 height;
             if (GetAttribute95E93EAt(position, FIELD_NAME_CURRENT) == 1) {
                 height = FdInfo::GetHeight(position, FIELD_NAME_CURRENT) - 16.0f;
@@ -10277,7 +10280,7 @@ void AcPlayer::UpdatePutawayHeldItem()
         PlayerState* next = GetScratchState();
         ActionJump* jump = next->GetActionData<ActionJump>();
         jump->target.Set(target);
-        jump->angle = static_cast<u8>(static_cast<s16>(angle.value) >> 8);
+        jump->angle = static_cast<s16>(angle.value) >> 8;
         jump->isLong = FdInfo::UNIT_WORLD_SIZE_ZF * 2.0f <
                        std::fabs(m_Position.y - FdInfo::GetHeightOrBgHeight(target, FIELD_NAME_CURRENT));
         DoAction(PlayerAction::JUMP, next, false);
@@ -10290,7 +10293,7 @@ void AcPlayer::UpdatePutawayHeldItem()
         PlayerState* next = GetScratchState();
         ActionGoSwim* swim = next->GetActionData<ActionGoSwim>();
         swim->target.Set(target);
-        swim->angle = static_cast<u8>(static_cast<s16>(angle.value) >> 8);
+        swim->angle = static_cast<s16>(angle.value) >> 8;
         DoAction(PlayerAction::GO_SWIM, next, false);
         break;
     }
@@ -10303,7 +10306,7 @@ void AcPlayer::UpdatePutawayHeldItem()
         PlayerState* next = GetScratchState();
         ActionFtrBedLiedown* liedown = next->GetActionData<ActionFtrBedLiedown>();
         liedown->position.Set(position);
-        liedown->angle = static_cast<u8>(static_cast<s16>(angle.value) >> 8);
+        liedown->angle = static_cast<s16>(angle.value) >> 8;
         liedown->unknown5 = isRightSide;
         liedown->unknown6 = unknown7;
         DoAction(PlayerAction::FTR_BED_LIEDOWN, next, false);
@@ -10673,7 +10676,7 @@ void AcPlayer::BeginAxeReady(const PlayerState* state)
 {
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         nn::math::VEC3 position;
-        GetPositionTo(position, m_Rotation.y.value, FdInfo::UNIT_WORLD_SIZE_HALF_XF, true);
+        GetPositionTo(position, m_Rotation.y, FdInfo::UNIT_WORLD_SIZE_HALF_XF, true);
         position.y = m_Position.y;
         SetupToolBody(&position, FdInfo::UNIT_WORLD_SIZE_HALF_XF * 0.8f, FdInfo::UNIT_WORLD_SIZE_XF);
         UpdateToolBody(NULL);
@@ -10975,7 +10978,7 @@ void AcPlayer::BeginRaiseWateringCan(const PlayerState* state)
         data->angle = m_Rotation.y;
     }
     nn::math::VEC3 position;
-    GetPositionTo(position, data->angle.value, FdInfo::UNIT_WORLD_SIZE_ZF * 0.95f, true);
+    GetPositionTo(position, data->angle, FdInfo::UNIT_WORLD_SIZE_ZF * 0.95f, true);
     data->position.Set(position);
 }
 
@@ -11125,7 +11128,7 @@ void AcPlayer::StartSwimLimitParticle()
         return;
     }
     nn::math::VEC3 position = m_Position;
-    CalcPositionAtAngle(&position, &m_Position, m_Rotation.y.value, FdInfo::UNIT_WORLD_SIZE_HALF_XF * 0.4f);
+    CalcPositionAtAngle(&position, &m_Position, m_Rotation.y, FdInfo::UNIT_WORLD_SIZE_HALF_XF * 0.4f);
     position.y = FdInfo::GetHeight(position, FIELD_NAME_CURRENT);
     position.y = FdInfo::GetHeight95E93E(position, FIELD_NAME_CURRENT) + 0.01f;
     const f32 ratio = static_cast<f32>(PLAYER_CONST_887A58 - m_UnknownA92) / static_cast<f32>(PLAYER_CONST_887A58);
@@ -13335,7 +13338,7 @@ void AcPlayer::BeginAxeBounce(const PlayerState*)
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         ActionAxeBounce* data = m_State.GetActionData<ActionAxeBounce>();
         nn::math::VEC3 position;
-        GetPositionTo(position, m_Rotation.y.value, -8.0f, true);
+        GetPositionTo(position, m_Rotation.y, -8.0f, true);
         data->stepBackPosition.Set(position);
         data->playerPosition.Set(static_cast<const nn::math::VEC3&>(m_Position));
     }
@@ -14158,12 +14161,12 @@ bool AcPlayer::StartCeremonyTreePut(const nn::math::VEC3* position, const math::
     ActionCeremonyTreePut* data = state->GetActionData<ActionCeremonyTreePut>();
     data->isNoTalk = isNoTalk;
     data->position.Set(static_cast<const nn::math::VEC3&>(m_Position));
-    data->angle = static_cast<u8>(m_Rotation.y.value >> 8);
+    data->angle = static_cast<s16>(m_Rotation.y.value) >> 8;
     if (position != NULL) {
         data->position.Set(*position);
     }
     if (angle != NULL) {
-        data->angle = static_cast<u8>(angle->value >> 8);
+        data->angle = static_cast<s16>(angle->value) >> 8;
     }
     return DoAction(PlayerAction::CEREMONY_TREE_PUT, state, false);
 }
@@ -14424,7 +14427,7 @@ void AcPlayer::UpdateDiveCatch()
             u32 i;
             nn::math::VEC3 place;
             for (i = 0; i < 10; i++) {
-                GetPositionTo(place, static_cast<s16>(GetRandom(0x2000) - 0x1000), FdInfo::UNIT_WORLD_SIZE_ZF, true);
+                GetPositionTo(place, math::Angle16::Make(GetRandom(0x2000) - 0x1000), FdInfo::UNIT_WORLD_SIZE_ZF, true);
                 if (Func6F9D80(&place, FdInfo::UNIT_WORLD_SIZE_HALF_XF)) {
                     break;
                 }
@@ -15002,7 +15005,7 @@ void AcPlayer::BeginAxeDestroySnowball(const PlayerState*)
                static_cast<f32>(PLAYER_CONST_887C50), 15);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         nn::math::VEC3 position;
-        GetPositionTo(position, m_Rotation.y.value, -8.0f, true);
+        GetPositionTo(position, m_Rotation.y, -8.0f, true);
         data->stepPosition.Set(position);
         data->playerPosition.Set(static_cast<const nn::math::VEC3&>(m_Position));
     }
@@ -15379,24 +15382,24 @@ void AcPlayer::BeginExitConnectionWalk(const PlayerState* state)
     switch (m_CurrentAction) {
     case PlayerAction::EXIT_CONNECTION_RUN:
         if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-            GetPositionTo(start, angle.value, -PLAYER_CONST_887D10, false);
+            GetPositionTo(start, angle, -PLAYER_CONST_887D10, false);
         } else {
-            GetPositionTo(start, angle.value, -PLAYER_CONST_887D14, false);
+            GetPositionTo(start, angle, -PLAYER_CONST_887D14, false);
         }
         m_Model.SetScale(0.82f);
         break;
     case PlayerAction::EXIT_AUTOCAMP:
         if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-            GetPositionTo(start, angle.value, -s_ExitWalkDistance, false);
+            GetPositionTo(start, angle, -s_ExitWalkDistance, false);
         } else {
-            GetPositionTo(start, angle.value, -PLAYER_CONST_887D14, false);
+            GetPositionTo(start, angle, -PLAYER_CONST_887D14, false);
         }
         break;
     default:
         if (stage::IsKind(stage::KIND_AUTO_CAMP, stage::GetCurrent())) {
-            GetPositionTo(start, angle.value, -g_ExitWalkDistanceAutoCamp, false);
+            GetPositionTo(start, angle, -g_ExitWalkDistanceAutoCamp, false);
         } else {
-            GetPositionTo(start, angle.value, -s_ExitWalkDistance, false);
+            GetPositionTo(start, angle, -s_ExitWalkDistance, false);
         }
         break;
     }
@@ -15689,7 +15692,7 @@ bool AcPlayer::StartAnimation(u16 anim, u8 pose, const math::Angle16* angle, f32
     data->se = se;
     data->seFrame = static_cast<u8>(seFrame);
     data->pose = pose;
-    data->angle = static_cast<u8>(angle->value >> 8);
+    data->angle = static_cast<u8>(static_cast<s16>(angle->value) >> 8);
     data->isCancelable = isCancelable;
     return DoAction(PlayerAction::ANIMATION, state, false);
 }
@@ -15707,7 +15710,7 @@ bool AcPlayer::StartAnimationLoop(u16 anim, u16 loopAnim, u8 pose, u8 loopCount,
     }
     data->pose = pose;
     data->loopCount = loopCount;
-    data->angle = static_cast<u8>(angle->value >> 8);
+    data->angle = static_cast<u8>(static_cast<s16>(angle->value) >> 8);
     data->isCancelable = isCancelable;
     return DoAction(PlayerAction::ANIMATION_LOOP, state, false);
 }
@@ -15960,7 +15963,7 @@ void AcPlayer::UpdateUmbrellaPutaway()
         PlayerState* next = GetScratchState();
         ActionJump* jump = next->GetActionData<ActionJump>();
         jump->target.Set(target);
-        jump->angle = static_cast<u8>(static_cast<s16>(angle.value) >> 8);
+        jump->angle = static_cast<s16>(angle.value) >> 8;
         jump->isLong = FdInfo::UNIT_WORLD_SIZE_ZF * 2.0f <
                        std::fabs(m_Position.y - FdInfo::GetHeightOrBgHeight(target, FIELD_NAME_CURRENT));
         DoAction(PlayerAction::JUMP, next, false);
@@ -15973,7 +15976,7 @@ void AcPlayer::UpdateUmbrellaPutaway()
         PlayerState* next = GetScratchState();
         ActionGoSwim* swim = next->GetActionData<ActionGoSwim>();
         swim->target.Set(target);
-        swim->angle = static_cast<u8>(static_cast<s16>(angle.value) >> 8);
+        swim->angle = static_cast<s16>(angle.value) >> 8;
         DoAction(PlayerAction::GO_SWIM, next, false);
         break;
     }
@@ -15986,7 +15989,7 @@ void AcPlayer::UpdateUmbrellaPutaway()
         PlayerState* next = GetScratchState();
         ActionFtrBedLiedown* liedown = next->GetActionData<ActionFtrBedLiedown>();
         liedown->position.Set(position);
-        liedown->angle = static_cast<u8>(static_cast<s16>(angle.value) >> 8);
+        liedown->angle = static_cast<s16>(angle.value) >> 8;
         liedown->unknown5 = isRightSide;
         liedown->unknown6 = unknown7;
         DoAction(PlayerAction::FTR_BED_LIEDOWN, next, false);
@@ -16700,7 +16703,7 @@ void AcPlayer::BeginScoopHit(const PlayerState*)
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         ActionScoopHit* data = m_State.GetActionData<ActionScoopHit>();
         nn::math::VEC3 position;
-        GetPositionTo(position, m_Rotation.y.value, -8.0f, true);
+        GetPositionTo(position, m_Rotation.y, -8.0f, true);
         data->stepBackPosition.Set(position);
         data->playerPosition.Set(static_cast<const nn::math::VEC3&>(m_Position));
     }
@@ -16804,7 +16807,7 @@ void AcPlayer::UpdateFtrBedTurnPrepare()
         PlayerState* next = GetScratchState();
         ActionFtrBedPrepare* turn = next->GetActionData<ActionFtrBedPrepare>();
         turn->position.Set(position);
-        turn->angle = static_cast<u8>(static_cast<s16>(angle.value) >> 8);
+        turn->angle = static_cast<s16>(angle.value) >> 8;
         turn->unknown5 = isRightSide;
         DoAction(PlayerAction::FTR_BED_TURN, next, false);
         break;
@@ -17239,7 +17242,7 @@ void AcPlayer::UpdateFgSitting()
     }
     const math::Angle16 angle = m_Rotation.y;
     nn::math::VEC3 front = m_Position;
-    GetPositionTo(front, angle.value, s_Unknown94EF14, true);
+    GetPositionTo(front, angle, s_Unknown94EF14, true);
     if (direction == 1) {
         PlayerState* state = GetScratchState();
         ActionFgStandupWait* data = state->GetActionData<ActionFgStandupWait>();
@@ -17491,7 +17494,7 @@ void AcPlayer::StartFaceCutoutCamera(const nn::math::VEC3* position, math::Angle
     }
     nn::math::VEC3 at = *position;
     nn::math::VEC3 front;
-    CalcPositionAtAngle(&front, &at, angle.value, FdInfo::UNIT_WORLD_SIZE_ZF);
+    CalcPositionAtAngle(&front, &at, angle, FdInfo::UNIT_WORLD_SIZE_ZF);
     front.y = FdInfo::GetHeight(front, FIELD_NAME_CURRENT);
     s32 x;
     s32 z;
@@ -17582,7 +17585,7 @@ void AcPlayer::BeginScoopDestroySnowball(const PlayerState*)
                static_cast<f32>(PLAYER_CONST_887C50), 15);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         nn::math::VEC3 position;
-        GetPositionTo(position, m_Rotation.y.value, -8.0f, true);
+        GetPositionTo(position, m_Rotation.y, -8.0f, true);
         data->stepPosition.Set(position);
         data->playerPosition.Set(static_cast<const nn::math::VEC3&>(m_Position));
     }
@@ -17745,7 +17748,7 @@ bool AcPlayer::TryStartPressAction(bool isCheckOnly)
 bool AcPlayer::FindFtrSwitchHigh(s32* x, s32* z, nn::math::VEC3* position, math::Angle16* angle)
 {
     nn::math::VEC3 front;
-    CalcPositionAtAngle(&front, &m_Position, m_Rotation.y.value, FdInfo::UNIT_WORLD_SIZE_ZF);
+    CalcPositionAtAngle(&front, &m_Position, m_Rotation.y, FdInfo::UNIT_WORLD_SIZE_ZF);
     front.y = FdInfo::GetHeight(front, FIELD_NAME_CURRENT);
     s32 unitX;
     s32 unitZ;
@@ -17837,11 +17840,11 @@ bool AcPlayer::TryStartGoSwim(u8* isNotBlocked, bool isStart, bool isCheckOnly)
     }
     if (g_Byte0x951155 == 0) {
         nn::math::VEC3 front;
-        CalcPositionAtAngle(&front, &m_Position, m_Rotation.y.value, FdInfo::UNIT_WORLD_SIZE_ZF);
+        CalcPositionAtAngle(&front, &m_Position, m_Rotation.y, FdInfo::UNIT_WORLD_SIZE_ZF);
         front.y = FdInfo::GetHeight(front, FIELD_NAME_CURRENT);
         if (IsValidGroundCircle(&front, false, 0.0f)) {
             nn::math::VEC3 target;
-            CalcPositionAtAngle(&target, &m_Position, m_Rotation.y.value, FdInfo::UNIT_WORLD_SIZE_ZF * 2.3f);
+            CalcPositionAtAngle(&target, &m_Position, m_Rotation.y, FdInfo::UNIT_WORLD_SIZE_ZF * 2.3f);
             target.y = FdInfo::GetHeight(target, FIELD_NAME_CURRENT);
             const f32 surface = FdInfo::GetSurfaceHeight(target, FIELD_NAME_CURRENT);
             bool isJump;
@@ -17851,11 +17854,11 @@ bool AcPlayer::TryStartGoSwim(u8* isNotBlocked, bool isStart, bool isCheckOnly)
                 isValid = IsValidGroundCircle(&target, true, 14.5f);
             } else {
                 isJump = false;
-                CalcPositionAtAngle(&target, &m_Position, m_Rotation.y.value, FdInfo::UNIT_WORLD_SIZE_ZF * 2.7f);
+                CalcPositionAtAngle(&target, &m_Position, m_Rotation.y, FdInfo::UNIT_WORLD_SIZE_ZF * 2.7f);
                 target.y = FdInfo::GetHeight(target, FIELD_NAME_CURRENT);
                 isValid = false;
                 if (IsValidGroundCircle(&target, true, 14.5f)) {
-                    CalcPositionAtAngle(&target, &m_Position, m_Rotation.y.value, FdInfo::UNIT_WORLD_SIZE_ZF * 3.0f);
+                    CalcPositionAtAngle(&target, &m_Position, m_Rotation.y, FdInfo::UNIT_WORLD_SIZE_ZF * 3.0f);
                     target.y = FdInfo::GetHeight(target, FIELD_NAME_CURRENT);
                     isValid = IsValidGroundCircle(&target, true, 14.5f);
                 }
@@ -19214,7 +19217,7 @@ bool AcPlayer::StartPutawayHeldItemToBed(const nn::math::VEC3* position, math::A
     ActionPutawayHeldItem* data = state->GetActionData<ActionPutawayHeldItem>();
     data->next = ActionPutawayHeldItem::NEXT_FTR_BED_LIEDOWN;
     data->position.Set(*position);
-    data->angle = static_cast<u8>(static_cast<s16>(angle.value) >> 8);
+    data->angle = static_cast<s16>(angle.value) >> 8;
     data->isRightSide = isRightSide;
     data->unknown7 = unknown7;
     return DoAction(PlayerAction::PUTAWAY_HELD_ITEM, state, false);
@@ -20059,7 +20062,7 @@ void AcPlayer::UpdatePutAwayFail()
         m_ActionStep = PUT_AWAY_FAIL_STEP_MENU;
         break;
     case PUT_AWAY_FAIL_STEP_MENU:
-        if (BsMenuMgr::IsMenuIdle()) {
+        if (BsMenuMgr::IsMenuIdle(this)) {
             bool isEnd = true;
             if (IsMenuResultZero()) {
                 if (mode == 0) {
@@ -20538,7 +20541,7 @@ bool AcPlayer::StartRodFishShow(const math::Angle16* angle, s32 x, s32 z)
 {
     PlayerState* state = GetScratchState();
     ActionRodFishShow* data = state->GetActionData<ActionRodFishShow>();
-    data->angle = angle->value >> 8;
+    data->angle = static_cast<s16>(angle->value) >> 8;
     data->unitX = x;
     data->unitZ = z;
     return DoAction(PlayerAction::ROD_FISH_SHOW, state, false);
@@ -21213,7 +21216,7 @@ bool AcPlayer::StartUmbrellaPutawayToBed(const nn::math::VEC3* position, math::A
     ActionPutawayHeldItem* data = state->GetActionData<ActionPutawayHeldItem>();
     data->next = ActionPutawayHeldItem::NEXT_FTR_BED_LIEDOWN;
     data->position.Set(*position);
-    data->angle = static_cast<u8>(static_cast<s16>(angle.value) >> 8);
+    data->angle = static_cast<s16>(angle.value) >> 8;
     data->isRightSide = isRightSide;
     data->unknown7 = unknown7;
     return DoAction(PlayerAction::UMBRELLA_PUTAWAY, state, false);
@@ -21448,7 +21451,7 @@ inline void AcPlayer::GetHammerBodyInline(nn::math::VEC3* center, f32* radius, f
     static const f32 s_HammerBodyBottom = FdInfo::UNIT_WORLD_SIZE_XF * 0.35f;
     // in front of the player, a bit to the side
     nn::math::VEC3 position;
-    GetPositionTo(position, static_cast<u16>(m_Rotation.y.value - 0x4000), PLAYER_CONST_887A68, true);
+    GetPositionTo(position, math::Angle16::Make(m_Rotation.y.value - 0x4000), PLAYER_CONST_887A68, true);
     Func64F96C(&position, &position, m_Rotation.y, PLAYER_CONST_887A6C, true);
     position.y = m_Position.y + s_HammerBodyBottom;
     *center = position;
@@ -21483,7 +21486,7 @@ bool AcPlayer::IsHammerBlocked() const
 {
     const f32 distance = FdInfo::UNIT_WORLD_SIZE_HALF_XF + FdInfo::UNIT_WORLD_SIZE_XF * 0.25f;
     nn::math::VEC3 ahead;
-    CalcPositionAtAngle(&ahead, &m_Position, m_Rotation.y.value, distance);
+    CalcPositionAtAngle(&ahead, &m_Position, m_Rotation.y, distance);
     ahead.y = FdInfo::GetHeight(ahead, FIELD_NAME_CURRENT);
     ahead.y = m_Position.y;
     const FieldAttribute here = FdInfo::GetPartAttribute(m_Position, FIELD_NAME_CURRENT);
@@ -21503,9 +21506,9 @@ bool AcPlayer::IsHammerBlocked() const
         return true;
     }
     nn::math::VEC3 side;
-    CalcPositionAtAngle(&side, &m_Position, static_cast<u16>(m_Rotation.y.value - 0x4000), FdInfo::UNIT_WORLD_SIZE_HALF_XF * 0.6f);
+    CalcPositionAtAngle(&side, &m_Position, math::Angle16::Make(m_Rotation.y.value - 0x4000), FdInfo::UNIT_WORLD_SIZE_HALF_XF * 0.6f);
     side.y = FdInfo::GetHeight(side, FIELD_NAME_CURRENT);
-    CalcPositionAtAngle(&side, &side, m_Rotation.y.value, distance);
+    CalcPositionAtAngle(&side, &side, m_Rotation.y, distance);
     side.y = FdInfo::GetHeight(side, FIELD_NAME_CURRENT);
     side.y = m_Position.y;
     return ToolBank::GetGroundHeight(&side) > side.y + FdInfo::UNIT_WORLD_SIZE_HALF_XF;
@@ -21569,7 +21572,7 @@ bool AcPlayer::StartEnterDowntown(const nn::math::VEC3& position, const math::An
     PlayerState* state = GetScratchState();
     ActionEnterConnectionWalk* data = state->GetActionData<ActionEnterConnectionWalk>();
     data->position.Set(position);
-    data->angle = static_cast<u8>(angle->value >> 8);
+    data->angle = static_cast<s16>(angle->value) >> 8;
     data->unknown9 = unknown9;
     return DoAction(PlayerAction::ENTER_DOWNTOWN, state, false);
 }
@@ -21880,14 +21883,14 @@ bool AcPlayer::TryStartExit(bool isForced)
     case stage::ENTRANCE_TYPE_SAME_FLOOR: {
         const math::Angle16 angle = point.rotation.y;
         nn::math::VEC3 target(point.position);
-        CalcPositionAtAngle(&target, &m_Position, angle.value, s_ExitWalkDistance);
+        CalcPositionAtAngle(&target, &m_Position, angle, s_ExitWalkDistance);
         StartEnterConnectionWalk(target, target, &angle, 0, false, false);
         break;
     }
     case stage::ENTRANCE_TYPE_EXIT: {
         const math::Angle16 angle = point.rotation.y;
         nn::math::VEC3 target(point.position);
-        CalcPositionAtAngle(&target, &m_Position, angle.value, s_ExitWalkDistance);
+        CalcPositionAtAngle(&target, &m_Position, angle, s_ExitWalkDistance);
         StartEnterConnectionWalk(target, target, &angle, 1, false, false);
         break;
     }
@@ -21895,10 +21898,10 @@ bool AcPlayer::TryStartExit(bool isForced)
     case stage::ENTRANCE_TYPE_TO_AUTO_CAMP: {
         const math::Angle16 angle = point.rotation.y;
         nn::math::VEC3 target(point.position);
-        CalcPositionAtAngle(&target, &m_Position, angle.value, s_ExitWalkDistance);
+        CalcPositionAtAngle(&target, &m_Position, angle, s_ExitWalkDistance);
         nn::math::VEC3 remoteTarget(target);
         if (isAutocamp) {
-            CalcPositionAtAngle(&remoteTarget, &m_Position, angle.value, PLAYER_CONST_887D14);
+            CalcPositionAtAngle(&remoteTarget, &m_Position, angle, PLAYER_CONST_887D14);
         }
         StartEnterConnectionWalk(target, remoteTarget, &angle, 1, true, isAutocamp);
         break;
@@ -21911,7 +21914,7 @@ bool AcPlayer::TryStartExit(bool isForced)
         if (GetStructureUnitPosition(&crossing, STRUCTURE_RAILROAD_CROSSING_ARMS)) {
             from.x = crossing.x;
         }
-        CalcPositionAtAngle(&target, &from, angle.value, PLAYER_CONST_887D14);
+        CalcPositionAtAngle(&target, &from, angle, PLAYER_CONST_887D14);
         StartEnterDowntown(target, &angle, 1);
         break;
     }
@@ -22642,7 +22645,7 @@ bool AcPlayer::TryStartStrcAction(bool isCheckOnly)
     // 0x0094EED4 (guard 0x0094EED0)
     static const f32 s_StrcDistance = FdInfo::UNIT_WORLD_SIZE_HALF_XF + 4.0f;
     nn::math::VEC3 front;
-    CalcPositionAtAngle(&front, &m_Position, m_Rotation.y.value, s_StrcDistance);
+    CalcPositionAtAngle(&front, &m_Position, m_Rotation.y, s_StrcDistance);
     front.y = FdInfo::GetHeight(front, FIELD_NAME_CURRENT);
     s32 x;
     s32 z;
@@ -22655,10 +22658,10 @@ bool AcPlayer::TryStartStrcAction(bool isCheckOnly)
     const f32 side = FdInfo::UNIT_WORLD_SIZE_HALF_XF * 0.7f;
     nn::math::VEC3 target;
     nn::math::VEC3 left;
-    CalcPositionAtAngle(&left, &m_Position, static_cast<u16>(m_Rotation.y.value + 0x4000), side);
+    CalcPositionAtAngle(&left, &m_Position, math::Angle16::Make(m_Rotation.y.value + 0x4000), side);
     left.y = FdInfo::GetHeight(left, FIELD_NAME_CURRENT);
     nn::math::VEC3 leftFront;
-    CalcPositionAtAngle(&leftFront, &left, m_Rotation.y.value, s_StrcDistance);
+    CalcPositionAtAngle(&leftFront, &left, m_Rotation.y, s_StrcDistance);
     leftFront.y = FdInfo::GetHeight(leftFront, FIELD_NAME_CURRENT);
     s32 sideX;
     s32 sideZ;
@@ -22667,10 +22670,10 @@ bool AcPlayer::TryStartStrcAction(bool isCheckOnly)
         target = leftFront;
     } else {
         nn::math::VEC3 right;
-        CalcPositionAtAngle(&right, &m_Position, static_cast<u16>(m_Rotation.y.value - 0x4000), side);
+        CalcPositionAtAngle(&right, &m_Position, math::Angle16::Make(m_Rotation.y.value - 0x4000), side);
         right.y = FdInfo::GetHeight(right, FIELD_NAME_CURRENT);
         nn::math::VEC3 rightFront;
-        CalcPositionAtAngle(&rightFront, &right, m_Rotation.y.value, s_StrcDistance);
+        CalcPositionAtAngle(&rightFront, &right, m_Rotation.y, s_StrcDistance);
         rightFront.y = FdInfo::GetHeight(rightFront, FIELD_NAME_CURRENT);
         FdInfo::ToUnit(sideX, sideZ, rightFront);
         if (FindStrcAtUnitInline(sideX, sideZ) != strc) {

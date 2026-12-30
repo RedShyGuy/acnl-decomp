@@ -136,3 +136,17 @@ bool FgDataLoader::IsLoaded() const
 {
     return m_File.m_pData != NULL;
 }
+
+// 0x00202B20
+void BlockNamesSetter::operator()(const Vector2i& block)
+{
+    if (m_pField == NULL) {
+        return;
+    }
+    const s32 width = m_pField->GetBlockBounds().GetWidth();
+    BgInfo* bg = m_pField->GetBg(block.x, block.y);
+    if (bg == NULL) {
+        return;
+    }
+    bg->SetName(static_cast<SvBgName>(m_pNames[block.y * width + block.x]));
+}

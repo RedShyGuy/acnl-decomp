@@ -266,7 +266,7 @@ s32 CFLi_FileDeviceClose(CFLiDevice* device)
     }
     device->status = CFL_RESULT_SUCCESS;
     device->value = 0;
-    return CFL_RESULT_SUCCESS;
+    return device->status;
 }
 
 // 0x00179E38 (name is ours)

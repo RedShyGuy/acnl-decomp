@@ -615,7 +615,7 @@ SvFgName MakeInsectItem(u8 insect, u16 unique)
     } else {
         index = 0;
     }
-    SvFgName item = SvFgName::MakeOfKind(kind, index);
+    SvFgName item(kind, index);
     if (unique == 0) {
         unique = MakeRandomSize(insect);
     }

@@ -103,7 +103,7 @@ public:
     virtual void vf_0x110(); // 0x00231454 slot 0x110 | virtual slot, introduced by NpcTalkRecept
     bool IsContinue(); // 0x00231988 slot 0x114 | slot 0x18 of script::IFlowRecept
     // the voice of the NPC
-    virtual u8 GetVoice(); // 0x007145A4 slot 0x118 (name is ours)
+    virtual u32 GetVoice(); // 0x007145A4 slot 0x118 (name is ours)
     s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node); // 0x00230708 slot 0x11C | slot 0x10 of script::IFlowRecept
     s32 OnBranch(u32* index, const libms::FlowNodeBranch& node); // 0x00230DF8 slot 0x120 | slot 0x0C of script::IFlowRecept
     void OnNode(const libms::FlowNode& node); // 0x0023AE78 slot 0x124 | slot 0x1C of script::IFlowRecept

@@ -60,7 +60,7 @@ bool IsMultiPlayer()
 
 // a second entry into IsMultiPlayer (only a nop in front of it)
 // 0x00300834 (name is ours)
-bool IsMultiPlayerEntry()
+bool IsMultiPlayerEntry(const AcObjectBase* /* object */)
 {
     return IsMultiPlayer();
 }
@@ -791,7 +791,7 @@ bool IsStageControl(stage::Name stage)
 
 // a second entry into IsStageControl (only a nop in front of it)
 // 0x0061B274 (name is ours)
-bool IsStageControlEntry()
+bool IsStageControlEntry(const AcObjectBase* /* object */)
 {
     return IsStageControl();
 }

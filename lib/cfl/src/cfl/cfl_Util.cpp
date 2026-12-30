@@ -56,8 +56,9 @@ void CFLi_PutCRC16(int crc, void* data, unsigned size)
 void CFLi_CopyString16(unsigned short* dst, const unsigned short* src, int length)
 {
     for (int i = 0; i < length; i++) {
-        dst[i] = src[i];
-        if (src[i] == 0) {
+        unsigned short c = src[i];
+        dst[i] = c;
+        if (c == 0) {
             for (int j = i + 1; j < length; j++) {
                 dst[j] = 0;
             }

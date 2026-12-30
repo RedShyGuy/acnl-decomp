@@ -361,4 +361,28 @@ void MailChecker::Set(const SvMail* mail)
     m_Splitter.Split();
     m_pMail = mail;
 }
+
+// 0x00311FC8
+s32 MailChecker::Evaluator::GetScore() const
+{
+    return m_Score;
+}
+
+// 0x00311F50
+MailChecker::Evaluator* MailChecker::GetEvaluator()
+{
+    return &m_Evaluator;
+}
+
+// 0x005E42FC
+MailChecker::Matcher* MailChecker::GetMatcher()
+{
+    return &m_Matcher;
+}
+
+// 0x005E4304
+WordCounter* MailChecker::GetCounter()
+{
+    return &m_Counter;
+}
 } // namespace script

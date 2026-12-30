@@ -13,8 +13,12 @@ class AudioResetter
 {
 public:
     AudioResetter(); // 0x00132F80
-    virtual ~AudioResetter(); // 0x005418BC slot 0x00
-    // 0x005418B8 slot 0x04 (deleting dtor)
+    // (inline: the original never calls it, the destructors of the derived classes inline it)
+    // 0x005418B8 (deleting dtor)
+    virtual ~AudioResetter() // 0x005418BC slot 0x00
+    {
+        // empty (in the original too)
+    }
     virtual void initialize(AudioMgr* mgr); // 0x00541780 slot 0x08
     virtual void calc() = 0; // slot 0x0C
     virtual void startReset(int fadeFrames); // 0x005417E8 slot 0x10

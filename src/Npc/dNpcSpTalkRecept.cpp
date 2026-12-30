@@ -27,7 +27,7 @@ NpcSpTalkRecept::NpcSpTalkRecept() : NpcTalkRecept(NULL), m_Name(-1), m_Voice(0)
 }
 
 // 0x0071C8E0 slot 0x118
-u8 NpcSpTalkRecept::GetVoice()
+u32 NpcSpTalkRecept::GetVoice()
 {
     return m_Voice;
 }

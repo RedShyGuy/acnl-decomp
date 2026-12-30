@@ -24,12 +24,11 @@ public:
         // back to no request
         void Clear()
         {
-            m_Section.Enter();
+            nn::os::CriticalSection::ScopedLock lock(m_Section);
             m_StationId = nn::pia::StationId(0xFFFFFFFD, 0xFFFFFFFF);
             m_pData = NULL;
             m_Size = 0;
             m_IsSent = false;
-            m_Section.Exit();
         }
 
         bool IsSent(); // 0x00748298
@@ -46,7 +45,7 @@ public:
     typedef bool (*SendFunction)(const nn::pia::StationId* stationId, const void* data, u32 size);
 
     Sender(); // 0x0051B4B0
-    ~Sender() {} // 0x0051B564
+    ~Sender(); // 0x0051B564
 
     // a request to send the data to the station (NULL if none is free)
     Handle* Send(const nn::pia::StationId* stationId, const void* data, u32 size); // 0x0051B40C
@@ -57,17 +56,7 @@ public:
     // sends the waiting requests until one fails
     void Process(SendFunction function); // 0x0051B194
     // all handles free
-    void Reset() // 0x0013C5E8
-    {
-        m_Section.Enter();
-        m_UsedList.Clear();
-        m_FreeList.Clear();
-        for (s32 i = 0; i < 3; i++) {
-            m_Handles[i].Clear();
-            m_FreeList.PushBack(&m_Handles[i]);
-        }
-        m_Section.Exit();
-    }
+    void Reset(); // 0x0013C5E8
 
 private:
     // the handle goes back to the free ones (the lock is held)

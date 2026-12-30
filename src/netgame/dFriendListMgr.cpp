@@ -77,8 +77,7 @@ void netgame::FriendListMgr::Refresh()
             id.localFriendCode[0] = bestFriend->localFriendCode[0];
             id.localFriendCode[1] = bestFriend->localFriendCode[1];
             AssignPersonalId(&m_PersonalIds[i], &bestFriend->personalId);
-            Principal principal;
-            principal.Set(bestFriend->personalId, id.principalId);
+            Principal principal(bestFriend->personalId, id.principalId);
             s32 index = m_OnlineFriends.search(&principal, CompareByPrincipal);
             m_BestFriendsOnline[i] = index >= 0 ? m_OnlineFriends.at(index) : NULL;
         }
@@ -173,7 +172,7 @@ void netgame::FriendListMgr::OnFriendOnline(const u32* principalId, u32 param, c
 
 inline void netgame::FriendListMgr::OnFriendOffline(const u32* principalId)
 {
-    m_CriticalSection.Enter();
+    nn::os::CriticalSection::ScopedLock lock(m_CriticalSection);
     s32 index = m_OnlineFriends.search(principalId, CompareByPrincipalId);
     if (index >= 0) {
         OnlineFriend* onlineFriend = index < m_OnlineFriends.size() ? m_OnlineFriends.at(index) : NULL;
@@ -183,7 +182,6 @@ inline void netgame::FriendListMgr::OnFriendOffline(const u32* principalId)
         }
         m_OnlineFriends.erase(index);
     }
-    m_CriticalSection.Exit();
 }
 
 // 0x006231E4 (name is ours)

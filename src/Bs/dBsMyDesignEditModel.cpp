@@ -321,12 +321,12 @@ bool BsMyDesignEditModel::EndFinalize()
         m_MaskLoader.Unload();
     }
     m_PlaceholderLoader.Unload();
-    m_TextureLoaders[0].Release();
-    m_TextureLoaders[1].Release();
-    m_TextureLoaders[2].Release();
-    m_TextureLoaders[3].Release();
-    m_TextureLoaders[4].Release();
-    m_TextureLoaders[5].Release();
+    m_ProHatTextureLoader.Release();
+    m_ConeCapTextureLoader.Release();
+    m_EaselTextureLoader.Release();
+    m_UmbrellaTextureLoader.Release();
+    m_ShirtTextureLoader.Release();
+    m_SignTextureLoader.Release();
     m_TextureAllocator.DestroyHeap();
     m_SetupAllocator.DestroyHeap();
     return true;
@@ -502,7 +502,7 @@ void BsMyDesignEditModel::SetDesign(const SvMyDesign* design, bool isBouncing)
     sead::Heap* heap = m_TextureAllocator.m_pHeap;
     if (m_Mode == MODE_SIGNBOARD) {
         // the design sign
-        item::ResLoader* loader = &m_TextureLoaders[5];
+        item::ResLoader* loader = &m_SignTextureLoader;
         if (!IsReady(*loader)) {
             loader->Load(&item, heap, 8, 0, design, true, 0);
             loader->InitializeCgfx(&m_SetupAllocator, NULL, true);
@@ -512,7 +512,7 @@ void BsMyDesignEditModel::SetDesign(const SvMyDesign* design, bool isBouncing)
         }
     } else {
         // the cone cap
-        item::ResLoader* loader = &m_TextureLoaders[1];
+        item::ResLoader* loader = &m_ConeCapTextureLoader;
         if (!IsReady(*loader)) {
             loader->Load(&item, heap, 11, 1, design, true, 0);
             loader->InitializeCgfx(&m_SetupAllocator, NULL, true);
@@ -522,7 +522,7 @@ void BsMyDesignEditModel::SetDesign(const SvMyDesign* design, bool isBouncing)
         }
         // the hats of the pro designs
         if (m_IsTailor) {
-            loader = &m_TextureLoaders[0];
+            loader = &m_ProHatTextureLoader;
             if (!IsReady(*loader)) {
                 loader->Load(&item, heap, 10, 1, design, true, 0);
                 loader->InitializeCgfx(&m_SetupAllocator, NULL, true);
@@ -534,7 +534,7 @@ void BsMyDesignEditModel::SetDesign(const SvMyDesign* design, bool isBouncing)
             }
         }
         // the umbrella
-        loader = &m_TextureLoaders[3];
+        loader = &m_UmbrellaTextureLoader;
         if (!IsReady(*loader)) {
             loader->Load(&item, heap, 3, 1, design, true, 0);
             loader->InitializeCgfx(&m_SetupAllocator, NULL, true);
@@ -543,7 +543,7 @@ void BsMyDesignEditModel::SetDesign(const SvMyDesign* design, bool isBouncing)
             SetClothTexture(&m_ModelLoaders[MODE_UMBRELLA], loader->GetGraphicsFile().GetTextures(0));
         }
         // the easel
-        loader = &m_TextureLoaders[2];
+        loader = &m_EaselTextureLoader;
         if (!IsReady(*loader)) {
             loader->Load(&item, heap, 5, 1, design, true, 0);
             loader->InitializeCgfx(&m_SetupAllocator, NULL, true);
@@ -552,7 +552,7 @@ void BsMyDesignEditModel::SetDesign(const SvMyDesign* design, bool isBouncing)
             SetClothTexture(&m_ModelLoaders[MODE_EASEL], loader->GetGraphicsFile().GetTextures(0));
         }
         // the shirt and the tops of the pro designs
-        loader = &m_TextureLoaders[4];
+        loader = &m_ShirtTextureLoader;
         if (!IsReady(*loader)) {
             loader->Load(&item, heap, 0, 0, design, true, 0);
             loader->InitializeCgfx(&m_SetupAllocator, NULL, true);

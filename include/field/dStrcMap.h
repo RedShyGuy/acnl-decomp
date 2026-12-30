@@ -172,7 +172,7 @@ void CheckProjectSite(); // 0x00244434
 // (game code of another file 0x00527BD4..0x00528EE4, not decompiled yet; names are ours) the unit of the first entry of
 // the structure in all books (false: none) / the entry is put into a map at the units of its structure / is taken out of
 // it / the units of the structure at a unit of a field are put into its jump data (isPlaced: meaning unknown)
-bool FindStructureUnit(s32* x, s32* z, u8 structure); // 0x00527BD4
+bool FindStructureUnit(s32* x, s32* z, u32 structure); // 0x00527BD4
 void RegisterStrcUnits(u32 map, s32 x, s32 z, u8 structure, s32 index); // 0x005280D8
 void Func5282E0(const Vector2i* unit, u8 structure, FieldName field, bool isPlaced); // 0x005282E0
 void UnregisterStrcUnits(u32 map, s32 x, s32 z, u8 structure); // 0x00528B64

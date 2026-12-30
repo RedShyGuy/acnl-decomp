@@ -14,10 +14,8 @@ namespace lyt {
 class Animation : public ::ssys::ma::lyt::FrameCtrl
 {
 public:
-    Animation() // 0x00126200 | libgarden [tier A]
-        : m_IsBound(0), m_EntryCount(0), m_pEntries(NULL), m_IsDescendingBind(false)
-    {
-    }
+    // (in the .cpp: the original calls it everywhere)
+    Animation(); // 0x00126200 | libgarden [tier A]
     virtual ~Animation(); // 0x0056A374 slot 0x00 | libgarden
 
     // the animation name of resAcc; false if there is none

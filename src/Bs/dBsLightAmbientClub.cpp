@@ -71,6 +71,7 @@ oml::framework::Result BsLightAmbientClub::Draw()
     BsLightBase::Draw();
     if (IsEnabled() && BsLightMgr::GetInstance()->RegisterAmbientLight(&m_Light)) {
         m_Light.AddToScene(m_SceneIndex);
+        return oml::framework::RESULT_SUCCESS;
     }
     return oml::framework::RESULT_SUCCESS;
 }

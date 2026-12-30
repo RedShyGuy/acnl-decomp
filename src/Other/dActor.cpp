@@ -97,7 +97,7 @@ void Actor::OnThrownBeanLand(const nn::math::VEC3*)
 }
 
 // 0x0076330C | libgarden [tier A]
-void Actor::GetPositionTo(nn::math::VEC3& out, u16 angle, f32 distance, bool withHeight) const
+void Actor::GetPositionTo(nn::math::VEC3& out, math::Angle16 angle, f32 distance, bool withHeight) const
 {
     CalcPositionAtAngle(&out, &m_Position, angle, distance);
     if (withHeight) {

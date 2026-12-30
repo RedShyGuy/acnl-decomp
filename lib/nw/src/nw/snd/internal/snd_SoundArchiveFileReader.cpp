@@ -36,7 +36,7 @@ nw::snd::SoundArchive::SoundType nw::snd::internal::SoundArchiveFileReader::GetS
     if (pInfo == NULL) {
         return SoundArchive::SOUND_TYPE_INVALID;
     }
-    return static_cast<SoundArchive::SoundType>(pInfo->GetSoundType());
+    return pInfo->GetSoundType();
 }
 
 // 0x0013D528 (name after SoundArchive::GetItemFileId)

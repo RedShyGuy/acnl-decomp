@@ -207,3 +207,13 @@ NpcLockPlayerPermitBit::SingletonDisposer_::~SingletonDisposer_()
         s_pInstance = NULL;
     }
 }
+
+// 0x00331FD4
+void NpcLockPlayerPermitBit::Reset()
+{
+    m_Answered.bits = 0;
+    m_Accepted.bits = 0;
+    m_Player = netgame::PLAYER_NO_INVALID;
+    m_Index = NpcNetPacketMgr::INDEX_NONE;
+    m_State = STATE_NONE;
+}

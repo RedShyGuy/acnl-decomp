@@ -104,7 +104,7 @@ void BsMenuChest::BuildChoices(s32 index)
     choice->m_Window.m_AttachPosition = position;
     const SvFgName* item = GetItem(index);
     choice->m_Window.m_CanFlip = true;
-    choice->SetTitle(item->GetName(NULL));
+    choice->SetTitle(script::WordFix<33>(*item, NULL));
     const char file[12] = "SYS_2D_UI";
     script::ChoiceItemData choices[script::ChoiceStandardItem::ITEM_NUM];
     choices[0].SetLabel(file, IsMtFruit(item) ? SYS_2D_UI_GRAB_ONE : SYS_2D_UI_GRAB_TEN, 0, 0, CHOICE_DIVIDE,
@@ -171,7 +171,7 @@ void BsMenuChest::State_Main()
             } else {
                 pane = NULL;
             }
-            const script::WordFix<33> name = item->GetName(NULL);
+            const script::WordFix<33> name(*item, NULL);
             m_NameWindow.Open(&name, pane, &VEC3_ZERO);
         } else {
             m_PendingNameIndex = -1;

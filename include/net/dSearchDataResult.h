@@ -78,22 +78,7 @@ ASSERT_SIZE(SearchDataResultList, 0x198);
 struct SearchDataParam
 {
     SearchDataParam(); // 0x0050D0C4
-    void Clear() // 0x0050D02C
-    {
-        unk_0x0 = 0;
-        unk_0x4 = 0;
-        unk_0x8 = 0;
-        unk_0xC = 0;
-        unk_0x10 = 0;
-        unk_0x14 = 0;
-        unk_0x18 = 0;
-        unk_0x1C = 0;
-        unk_0x20 = 0;
-        unk_0x26 = 0xFFFF;
-        unk_0x28 = 0;
-        unk_0x2C = 0;
-        unk_0x30 = 0;
-    }
+    void Clear(); // 0x0050D02C
 
     u32 unk_0x0;
     u32 unk_0x4;

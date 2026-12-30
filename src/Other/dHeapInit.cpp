@@ -45,6 +45,11 @@ sead::UnitHeap* s_pParticleHandleHeap = NULL;
 sead::UnitHeap* s_pModelEffectUnitHeap = NULL;
 // 0x00953C84
 sead::ExpHeap* s_pModelEffectResHeap = NULL;
+// the heap of the parameter files lies in the block of this file, so something here used it in the original (ARMCC
+// moves variables a file never uses out of its block; here it is unused, and the heaps behind it are addressed 4
+// bytes lower than in the original); nothing sets it
+// 0x00953C88 (name is ours)
+sead::Heap* s_pParameterFileHeap = NULL;
 // 0x00953C8C
 sead::ExpHeap* s_pFaderHeap = NULL;
 // 0x00953C90
@@ -191,23 +196,6 @@ inline sead::ExpHeap* CreateExpHeap(u32 size, const char* name, sead::Heap* pare
     return sead::ExpHeap::create(size, name, parent, sead::Heap::HEAP_DIRECTION_FORWARD, enableLock);
 }
 
-// the heap is destroyed and the variable cleared (inline)
-template <typename T>
-inline void DestroyHeap(T*& heap)
-{
-    heap->destroy();
-    heap = NULL;
-}
-
-// the same for a variable that may be NULL (inline)
-template <typename T>
-inline void DestroyHeapIfAny(T*& heap)
-{
-    if (heap != NULL) {
-        heap->destroy();
-    }
-    heap = NULL;
-}
 } // namespace
 
 // 0x00100400
@@ -223,84 +211,95 @@ sead::ExpHeap* CreateNoDeviceRootHeap(nn::os::MemoryBlock* block)
 // 0x00100048
 sead::ExpHeap* CreateDLLHeap(sead::Heap* parent)
 {
-    s_pDLLHeap = CreateExpHeap(0x1B8000, "DLLHeap", parent, false);
+    const u32 size = 0x1B8000;
+    s_pDLLHeap = sead::ExpHeap::create(size, "DLLHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pDLLHeap;
 }
 
 // 0x00100088
 sead::ExpHeap* CreateNetHeap(sead::Heap* parent)
 {
-    s_pNetHeap = CreateExpHeap(0x215800, "NetHeap", parent, true);
+    const u32 size = 0x215800;
+    s_pNetHeap = sead::ExpHeap::create(size, "NetHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, true);
     return s_pNetHeap;
 }
 
 // 0x001000C4
 sead::ExpHeap* CreateUgcHeap(sead::Heap* parent)
 {
-    s_pUgcHeap = CreateExpHeap(GetUgcHeapSize(), "UgcHeap", parent, false);
+    s_pUgcHeap = sead::ExpHeap::create(GetUgcHeapSize(), "UgcHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pUgcHeap;
 }
 
 // 0x00100104
 sead::ExpHeap* CreateFontHeap(sead::Heap* parent)
 {
-    s_pFontHeap = CreateExpHeap(GetFontHeapSize(), "FontHeap", parent, false);
+    s_pFontHeap =
+        sead::ExpHeap::create(GetFontHeapSize(), "FontHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pFontHeap;
 }
 
 // 0x00100148
 sead::ExpHeap* CreateSaveHeap(sead::Heap* parent)
 {
-    s_pSaveHeap = CreateExpHeap(0x8000, "SaveHeap", parent, false);
+    const u32 size = 0x8000;
+    s_pSaveHeap = sead::ExpHeap::create(size, "SaveHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pSaveHeap;
 }
 
 // 0x0010018C
 sead::ExpHeap* CreateWorkHeap(sead::Heap* parent)
 {
-    s_pWorkHeap = CreateExpHeap(0x19000, "WorkHeap", parent, false);
+    const u32 size = 0x19000;
+    s_pWorkHeap = sead::ExpHeap::create(size, "WorkHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pWorkHeap;
 }
 
 // 0x001001D0
 sead::ExpHeap* CreateFaderHeap(sead::Heap* parent)
 {
-    s_pFaderHeap = CreateExpHeap(0x400, "FaderHeap", parent, false);
+    const u32 size = 0x400;
+    s_pFaderHeap = sead::ExpHeap::create(size, "FaderHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pFaderHeap;
 }
 
 // 0x00100214
 sead::ExpHeap* CreateFieldHeap(sead::Heap* parent)
 {
-    s_pFieldHeap = CreateExpHeap(0x133000, "FieldHeap", parent, false);
+    const u32 size = 0x133000;
+    s_pFieldHeap = sead::ExpHeap::create(size, "FieldHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pFieldHeap;
 }
 
 // 0x00100260
 sead::ExpHeap* CreatePhotoHeap(sead::Heap* parent)
 {
-    s_pPhotoHeap = CreateExpHeap(GetPhotoHeapSize(), "PhotoHeap", parent, false);
+    s_pPhotoHeap =
+        sead::ExpHeap::create(GetPhotoHeapSize(), "PhotoHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pPhotoHeap;
 }
 
 // 0x001002A4
 sead::ExpHeap* CreateSoundHeap(sead::Heap* parent)
 {
-    s_pSoundHeap = CreateExpHeap(0x580000, "SoundHeap", parent, false);
+    const u32 size = 0x580000;
+    s_pSoundHeap = sead::ExpHeap::create(size, "SoundHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pSoundHeap;
 }
 
 // 0x001002E8
 sead::ExpHeap* CreateStageHeap(sead::Heap* parent)
 {
-    s_pStageHeap = CreateExpHeap(0xEB8000, "StageHeap", parent, true);
+    const u32 size = 0xEB8000;
+    s_pStageHeap = sead::ExpHeap::create(size, "StageHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, true);
     return s_pStageHeap;
 }
 
 // 0x0010032C
 sead::ExpHeap* CreateScriptHeap(sead::Heap* parent)
 {
-    s_pScriptHeap = CreateExpHeap(script::Mgr::GetHeapSize(), "ScriptHeap", parent, false);
+    s_pScriptHeap =
+        sead::ExpHeap::create(script::Mgr::GetHeapSize(), "ScriptHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     script::Mgr::CreateHeaps(s_pScriptHeap);
     return s_pScriptHeap;
 }
@@ -308,21 +307,25 @@ sead::ExpHeap* CreateScriptHeap(sead::Heap* parent)
 // 0x00100378
 sead::ExpHeap* CreateNetGameHeap(sead::Heap* parent)
 {
-    s_pNetGameHeap = CreateExpHeap(0xD4800, "NetGameHeap", parent, true);
+    const u32 size = 0xD4800;
+    s_pNetGameHeap = sead::ExpHeap::create(size, "NetGameHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, true);
     return s_pNetGameHeap;
 }
 
 // 0x001003BC
 sead::ExpHeap* CreateWeatherHeap(sead::Heap* parent)
 {
-    s_pWeatherHeap = CreateExpHeap(0x7600, "WeatherHeap", parent, false);
+    const u32 size = 0x7600;
+    s_pWeatherHeap = sead::ExpHeap::create(size, "WeatherHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pWeatherHeap;
 }
 
 // 0x00100448
 sead::ExpHeap* CreateRealEstateHeap(sead::Heap* parent)
 {
-    s_pRealEstateHeap = CreateExpHeap(0xA5000, "RealEstateHeap", parent, false);
+    const u32 size = 0xA5000;
+    s_pRealEstateHeap =
+        sead::ExpHeap::create(size, "RealEstateHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pRealEstateHeap;
 }
 
@@ -336,21 +339,27 @@ sead::UnitHeap* CreateModelEffectUnitHeap(sead::Heap* parent)
 // 0x001004DC
 sead::ExpHeap* CreateSeadParticleHeap(sead::Heap* parent)
 {
-    s_pSeadParticleHeap = CreateExpHeap(0x23FC00, "SeadParticleHeap", parent, false);
+    const u32 size = 0x23FC00;
+    s_pSeadParticleHeap =
+        sead::ExpHeap::create(size, "SeadParticleHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pSeadParticleHeap;
 }
 
 // 0x00100528
 sead::ExpHeap* CreateHumanAnimBankHeap(sead::Heap* parent)
 {
-    s_pHumanAnimBankHeap = CreateExpHeap(0x238333, "HumanAnimBankHeap", parent, false);
+    const u32 size = 0x238333;
+    s_pHumanAnimBankHeap =
+        sead::ExpHeap::create(size, "HumanAnimBankHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pHumanAnimBankHeap;
 }
 
 // 0x00100574
 sead::ExpHeap* CreateModelEffectResHeap(sead::Heap* parent)
 {
-    s_pModelEffectResHeap = CreateExpHeap(0x3C000, "ModelEffectResHeap", parent, false);
+    const u32 size = 0x3C000;
+    s_pModelEffectResHeap =
+        sead::ExpHeap::create(size, "ModelEffectResHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pModelEffectResHeap;
 }
 
@@ -363,210 +372,248 @@ sead::UnitHeap* CreateParticleHandleHeap(sead::Heap* parent)
 // 0x0010C2E4 (name is ours)
 sead::ExpHeap* CreateBgHeap(sead::Heap* parent, u32 size)
 {
-    s_pBgHeap = CreateExpHeap(size, "BgHeap", parent, false);
+    s_pBgHeap = sead::ExpHeap::create(size, "BgHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pBgHeap;
 }
 
 // 0x0010C338 (name is ours)
 sead::ExpHeap* CreateStrcHeap(sead::Heap* parent, u32 size)
 {
-    s_pStrcHeap = CreateExpHeap(size, "StrcHeap", parent, false);
+    s_pStrcHeap = sead::ExpHeap::create(size, "StrcHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pStrcHeap;
 }
 
 // 0x0010C380 (name is ours)
 sead::ExpHeap* CreateVrBoxHeap(sead::Heap* parent)
 {
-    s_pVrBoxHeap = CreateExpHeap(0x8C00, "VrBoxHeap", parent, false);
+    const u32 size = 0x8C00;
+    s_pVrBoxHeap = sead::ExpHeap::create(size, "VrBoxHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pVrBoxHeap;
 }
 
 // 0x0010C454 (name is ours)
 sead::ExpHeap* CreateMyDesignWorkHeap(sead::Heap* parent, u32 size)
 {
-    s_pMyDesignWorkHeap = CreateExpHeap(size, "MyDesignWorkHeap", parent, true);
+    s_pMyDesignWorkHeap =
+        sead::ExpHeap::create(size, "MyDesignWorkHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, true);
     return s_pMyDesignWorkHeap;
 }
 
 // 0x0010C4B4 (name is ours)
 sead::ExpHeap* CreateSoundExtStageHeap(sead::Heap* parent, u32 size)
 {
+    const u32 DEFAULT_SIZE = 0x140000;
     if (size == 0) {
-        size = 0x140000;
+        size = DEFAULT_SIZE;
     }
-    s_pSoundExtStageHeap = CreateExpHeap(size, "SoundExtStageHeap", parent, false);
+    s_pSoundExtStageHeap =
+        sead::ExpHeap::create(size, "SoundExtStageHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pSoundExtStageHeap;
 }
 
 // 0x0010C510 (name is ours)
 sead::ExpHeap* CreateVillageSeasonHeap(sead::Heap* parent)
 {
-    s_pVillageSeasonHeap = CreateExpHeap(0x1D800, "VillageSeasonHeap", parent, false);
+    const u32 size = 0x1D800;
+    s_pVillageSeasonHeap =
+        sead::ExpHeap::create(size, "VillageSeasonHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pVillageSeasonHeap;
 }
 
 // 0x0010C584 (name is ours)
 sead::ExpHeap* CreateExhibitionParkHeap(sead::Heap* parent)
 {
-    s_pExhibitionParkHeap = CreateExpHeap(0x180000, "ExhibitionParkHeap", parent, false);
+    const u32 size = 0x180000;
+    s_pExhibitionParkHeap =
+        sead::ExpHeap::create(size, "ExhibitionParkHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pExhibitionParkHeap;
 }
 
 // 0x001007C0 (name is ours)
 void DestroyDLLHeap()
 {
-    DestroyHeapIfAny(s_pDLLHeap);
+    if (s_pDLLHeap != NULL) {
+        s_pDLLHeap->destroy();
+    }
+    s_pDLLHeap = NULL;
 }
 
 // 0x001008E8 (name is ours)
 void DestroyNetHeap()
 {
-    DestroyHeap(s_pNetHeap);
+    s_pNetHeap->destroy();
+    s_pNetHeap = NULL;
 }
 
 // 0x00100900 (name is ours)
 void DestroyUgcHeap()
 {
-    DestroyHeap(s_pUgcHeap);
+    s_pUgcHeap->destroy();
+    s_pUgcHeap = NULL;
 }
 
 // 0x00100918 (name is ours)
 void DestroyFontHeap()
 {
-    DestroyHeap(s_pFontHeap);
+    s_pFontHeap->destroy();
+    s_pFontHeap = NULL;
 }
 
 // 0x00100930 (name is ours)
 void DestroySaveHeap()
 {
-    DestroyHeap(s_pSaveHeap);
+    s_pSaveHeap->destroy();
+    s_pSaveHeap = NULL;
 }
 
 // 0x00100948 (name is ours)
 void DestroyWorkHeap()
 {
-    DestroyHeap(s_pWorkHeap);
+    s_pWorkHeap->destroy();
+    s_pWorkHeap = NULL;
 }
 
 // 0x00100960 (name is ours)
 void DestroyFaderHeap()
 {
-    DestroyHeap(s_pFaderHeap);
+    s_pFaderHeap->destroy();
+    s_pFaderHeap = NULL;
 }
 
 // 0x00100978 (name is ours)
 void DestroyFieldHeap()
 {
-    DestroyHeap(s_pFieldHeap);
+    s_pFieldHeap->destroy();
+    s_pFieldHeap = NULL;
 }
 
 // 0x00100998 (name is ours)
 void DestroyPhotoHeap()
 {
-    DestroyHeap(s_pPhotoHeap);
+    s_pPhotoHeap->destroy();
+    s_pPhotoHeap = NULL;
 }
 
 // 0x001009B0 (name is ours)
 void DestroySoundHeap()
 {
-    DestroyHeap(s_pSoundHeap);
+    s_pSoundHeap->destroy();
+    s_pSoundHeap = NULL;
 }
 
 // 0x001009C8 (name is ours)
 void DestroyScriptHeap()
 {
     script::Mgr::DestroyHeaps();
-    DestroyHeap(s_pScriptHeap);
+    s_pScriptHeap->destroy();
+    s_pScriptHeap = NULL;
 }
 
 // 0x001009E4 (name is ours)
 void DestroyWeatherHeap()
 {
-    DestroyHeap(s_pWeatherHeap);
+    s_pWeatherHeap->destroy();
+    s_pWeatherHeap = NULL;
 }
 
 // 0x001009FC (name is ours)
 void DestroyRealEstateHeap()
 {
-    DestroyHeap(s_pRealEstateHeap);
+    s_pRealEstateHeap->destroy();
+    s_pRealEstateHeap = NULL;
 }
 
 // 0x00100A14 (name is ours)
 void DestroyModelEffectUnitHeap()
 {
-    DestroyHeap(s_pModelEffectUnitHeap);
+    s_pModelEffectUnitHeap->destroy();
+    s_pModelEffectUnitHeap = NULL;
 }
 
 // 0x00100A2C (name is ours)
 void DestroySeadParticleHeap()
 {
-    DestroyHeap(s_pSeadParticleHeap);
+    s_pSeadParticleHeap->destroy();
+    s_pSeadParticleHeap = NULL;
 }
 
 // 0x00100A44 (name is ours)
 void DestroyHumanAnimBankHeap()
 {
-    DestroyHeap(s_pHumanAnimBankHeap);
+    s_pHumanAnimBankHeap->destroy();
+    s_pHumanAnimBankHeap = NULL;
 }
 
 // 0x00100A5C (name is ours)
 void DestroyModelEffectResHeap()
 {
-    DestroyHeap(s_pModelEffectResHeap);
+    s_pModelEffectResHeap->destroy();
+    s_pModelEffectResHeap = NULL;
 }
 
 // 0x00100A74 (name is ours)
 void DestroyParticleHandleHeap()
 {
-    DestroyHeap(s_pParticleHandleHeap);
+    s_pParticleHandleHeap->destroy();
+    s_pParticleHandleHeap = NULL;
 }
 
 // 0x0010C320 (name is ours)
 void DestroyBgHeap()
 {
-    DestroyHeap(s_pBgHeap);
+    s_pBgHeap->destroy();
+    s_pBgHeap = NULL;
 }
 
 // 0x0010C3CC (name is ours)
 void DestroyStrcHeap()
 {
-    DestroyHeap(s_pStrcHeap);
+    s_pStrcHeap->destroy();
+    s_pStrcHeap = NULL;
 }
 
 // 0x0010C3EC (name is ours)
 void DestroyVrBoxHeap()
 {
-    DestroyHeap(s_pVrBoxHeap);
+    s_pVrBoxHeap->destroy();
+    s_pVrBoxHeap = NULL;
 }
 
 // 0x0010C49C (name is ours)
 void DestroyIslandFieldHeap()
 {
-    DestroyHeap(s_pIslandFieldHeap);
+    s_pIslandFieldHeap->destroy();
+    s_pIslandFieldHeap = NULL;
 }
 
 // 0x0010C564 (name is ours)
 void DestroyMyDesignWorkHeap()
 {
-    DestroyHeap(s_pMyDesignWorkHeap);
+    s_pMyDesignWorkHeap->destroy();
+    s_pMyDesignWorkHeap = NULL;
 }
 
 // 0x0010C5D8 (name is ours)
 void DestroySoundExtStageHeap()
 {
-    DestroyHeap(s_pSoundExtStageHeap);
+    s_pSoundExtStageHeap->destroy();
+    s_pSoundExtStageHeap = NULL;
 }
 
 // 0x0010C5F8 (name is ours)
 void DestroyVillageSeasonHeap()
 {
-    DestroyHeap(s_pVillageSeasonHeap);
+    s_pVillageSeasonHeap->destroy();
+    s_pVillageSeasonHeap = NULL;
 }
 
 // 0x0010C610 (name is ours)
 void DestroyExhibitionParkHeap()
 {
-    DestroyHeapIfAny(s_pExhibitionParkHeap);
+    if (s_pExhibitionParkHeap != NULL) {
+        s_pExhibitionParkHeap->destroy();
+    }
+    s_pExhibitionParkHeap = NULL;
 }
 } // namespace HeapInit
 

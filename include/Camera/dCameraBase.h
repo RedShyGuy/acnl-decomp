@@ -32,8 +32,12 @@ public:
         m_Rotation[0] = 0;
         m_Rotation[1] = 0;
     }
-    virtual ~CameraBase(); // 0x001A17B8 slot 0x00
+    // (inline: the original never calls it, the destructors of the derived classes inline it)
     // 0x001A17B4 (deleting dtor)
+    virtual ~CameraBase() // 0x001A17B8 slot 0x00
+    {
+        // empty (in the original too)
+    }
     // the projection of the g3d camera (BsCamera::Initialize; the game camera resets it from its defaults first)
     virtual const g3d::Camera::PerspectiveParam* InitPerspectiveParam() = 0; // slot 0x08 (name is ours)
     virtual const g3d::Camera::PerspectiveParam* GetPerspectiveParam() const = 0; // slot 0x0C (name is ours)
