@@ -873,7 +873,8 @@ void ToolBank::UpdateFloat(const Actor* actor, const nn::math::MTX34* matrix)
     if (!m_IsFloatShown) {
         return;
     }
-    sead::Matrix34CalcCtr<f32>::copy(m_RodMatrix, *matrix);
+    nn::math::MTX34* rodMatrix = &m_RodMatrix;
+    sead::Matrix34CalcCtr<f32>::copy(*rodMatrix, *matrix);
     if (actor != NULL) {
         m_ActorPosition.x = actor->m_Position.x;
         m_ActorPosition.y = actor->m_Position.y;

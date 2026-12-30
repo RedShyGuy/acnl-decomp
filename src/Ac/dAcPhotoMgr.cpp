@@ -41,6 +41,18 @@ AcPhotoMgr::~AcPhotoMgr()
     // (only the bases and the members are destroyed)
 }
 
+// 0x0018DEF0 (name is ours)
+void AcPhotoMgr::BeginShutter()
+{
+    SvPlayer* player = SvGetCurrentPlayer();
+    if (player != NULL) {
+        photo::Mgr::s_pInstance->CaptureTpcPicture(&player->hasTpcPic);
+    }
+    m_pShutterFunc = &AcPhotoMgr::CalcShutter;
+    m_Shutter.Start();
+    SoundMgr::PlaySound(SE_SYS_PHOTO_BOX_SHUTTER, 0.0f);
+}
+
 // 0x0018DBEC (name is ours)
 void AcPhotoMgr::CalcShutter()
 {
@@ -161,18 +173,6 @@ void AcPhotoMgr::BeginClose()
         BsMenuTab::s_Flags |= BsMenuTab::MENU_OUT;
         m_IsReactionOpen = false;
     }
-}
-
-// 0x0018DEF0 (name is ours)
-void AcPhotoMgr::BeginShutter()
-{
-    SvPlayer* player = SvGetCurrentPlayer();
-    if (player != NULL) {
-        photo::Mgr::s_pInstance->CaptureTpcPicture(&player->hasTpcPic);
-    }
-    m_pShutterFunc = &AcPhotoMgr::CalcShutter;
-    m_Shutter.Start();
-    SoundMgr::PlaySound(SE_SYS_PHOTO_BOX_SHUTTER, 0.0f);
 }
 
 // 0x0018DF54 (name is ours)

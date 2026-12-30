@@ -30,58 +30,58 @@ bool BsMenuMap::SelectByCursor(s32 group, bool isDecided)
     bool isSelected = false;
     switch (m_Mode) {
     case MODE_VILLAGE:
-        if (s_pVillage == NULL) {
+        if (s_pVillage != NULL) {
+            if (s_pVillage->m_IsReady) {
+                isSelected = s_pVillage->SelectByCursor(group, isDecided);
+            }
+        } else {
             return false;
         }
-        if (!s_pVillage->m_IsReady) {
-            break;
-        }
-        isSelected = s_pVillage->SelectByCursor(group, isDecided);
         break;
     case MODE_ISLAND:
-        if (s_pIsland == NULL) {
+        if (s_pIsland != NULL) {
+            if (s_pIsland->m_IsReady) {
+                isSelected = s_pIsland->m_Map.SelectByCursor(group, isDecided);
+            }
+        } else {
             return false;
         }
-        if (!s_pIsland->m_IsReady) {
-            break;
-        }
-        isSelected = s_pIsland->m_Map.SelectByCursor(group, isDecided);
         break;
     case MODE_SELECT:
-        if (s_pSelect == NULL) {
+        if (s_pSelect != NULL) {
+            if (s_pSelect->m_IsReady) {
+                isSelected = s_pSelect->m_Map.SelectByCursor(group, isDecided);
+            }
+        } else {
             return false;
         }
-        if (!s_pSelect->m_IsReady) {
-            break;
-        }
-        isSelected = s_pSelect->m_Map.SelectByCursor(group, isDecided);
         break;
     case MODE_LOBBY:
-        if (s_pLobby == NULL) {
+        if (s_pLobby != NULL) {
+            if (s_pLobby->m_IsReady) {
+                isSelected = s_pLobby->m_Map.SelectByCursor(group, isDecided);
+            }
+        } else {
             return false;
         }
-        if (!s_pLobby->m_IsReady) {
-            break;
-        }
-        isSelected = s_pLobby->m_Map.SelectByCursor(group, isDecided);
         break;
     case MODE_MODEL_HOME:
-        if (s_pModelHome == NULL) {
+        if (s_pModelHome != NULL) {
+            if (s_pModelHome->m_IsReady) {
+                isSelected = s_pModelHome->m_Map.SelectByCursor(group, isDecided);
+            }
+        } else {
             return false;
         }
-        if (!s_pModelHome->m_IsReady) {
-            break;
-        }
-        isSelected = s_pModelHome->m_Map.SelectByCursor(group, isDecided);
         break;
     case MODE_SHOPPING_STREET:
-        if (s_pShoppingStreet == NULL) {
+        if (s_pShoppingStreet != NULL) {
+            if (s_pShoppingStreet->m_IsReady) {
+                isSelected = s_pShoppingStreet->m_Map.SelectByCursor(group, isDecided);
+            }
+        } else {
             return false;
         }
-        if (!s_pShoppingStreet->m_IsReady) {
-            break;
-        }
-        isSelected = s_pShoppingStreet->m_Map.SelectByCursor(group, isDecided);
         break;
     }
     if (isSelected) {

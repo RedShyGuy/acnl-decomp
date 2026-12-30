@@ -192,37 +192,37 @@ void TalkMeasure::Tag1_(const Tag* tag)
 // 0x005E0E84
 void TalkMeasure::TagYear(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateYear(), tag);
+    FramedWord(GetInsert()->GetDateYear(), m_Frame).InsertEx(tag);
 }
 
 // 0x005E1070
 void TalkMeasure::TagMonthName(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetDateMonthName(), tag);
+    FramedWord(GetInsert()->GetDateMonthName(), m_Frame).Insert(tag);
 }
 
 // 0x005E035C
 void TalkMeasure::TagDay(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetDateDay(), tag);
+    FramedWord(GetInsert()->GetDateDay(), m_Frame).Insert(tag);
 }
 
 // 0x005E0E4C
 void TalkMeasure::TagHour(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateHour(), tag);
+    FramedWord(GetInsert()->GetDateHour(), m_Frame).InsertEx(tag);
 }
 
 // 0x005E0B18
 void TalkMeasure::TagMinute(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateMinute(), tag);
+    FramedWord(GetInsert()->GetDateMinute(), m_Frame).InsertEx(tag);
 }
 
 // 0x005E0B50
 void TalkMeasure::TagSecond(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateSecond(), tag);
+    FramedWord(GetInsert()->GetDateSecond(), m_Frame).InsertEx(tag);
 }
 
 // 0x005E0758
@@ -336,7 +336,7 @@ void TalkMeasure::Tag4_17(const Tag* tag)
 // 0x005E0AE0
 void TalkMeasure::Tag4_18(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetTag4_18(), tag);
+    FramedWord(GetInsert()->GetTag4_18(), m_Frame).InsertEx(tag);
 }
 
 // 0x005E0E00
@@ -371,25 +371,25 @@ void TalkMeasure::OnTagGroup4(const Tag* tag)
 // 0x005E05A8
 void TalkMeasure::Tag5_0(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_0(), tag);
+    FramedWord(GetInsert()->GetTag5_0(), m_Frame).Insert(tag);
 }
 
 // 0x005E0524
 void TalkMeasure::Tag5_1(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_1(), tag);
+    FramedWord(GetInsert()->GetTag5_1(), m_Frame).Insert(tag);
 }
 
 // 0x005E1150
 void TalkMeasure::Tag5_2(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_2(), tag);
+    FramedWord(GetInsert()->GetTag5_2(), m_Frame).Insert(tag);
 }
 
 // 0x005E1108
 void TalkMeasure::Tag5_3(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_3(), tag);
+    FramedWord(GetInsert()->GetTag5_3(), m_Frame).Insert(tag);
 }
 
 // 0x005E1654
@@ -402,19 +402,19 @@ void TalkMeasure::Tag5_4(const Tag* tag)
 // 0x005E03D0
 void TalkMeasure::Tag5_5(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_5(), tag);
+    FramedWord(GetInsert()->GetTag5_5(), m_Frame).Insert(tag);
 }
 
 // 0x005E05E0
 void TalkMeasure::Tag5_6(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_6(), tag);
+    FramedWord(GetInsert()->GetTag5_6(), m_Frame).Insert(tag);
 }
 
 // 0x005E0454
 void TalkMeasure::Tag5_7(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_7(), tag);
+    FramedWord(GetInsert()->GetTag5_7(), m_Frame).Insert(tag);
 }
 
 // 0x005E0F90
@@ -427,7 +427,7 @@ void TalkMeasure::Tag5_8(const Tag* tag)
 // 0x005E02D0
 void TalkMeasure::TagWeekday(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetWeekday(), tag);
+    FramedWord(GetInsert()->GetWeekday(), m_Frame).Insert(tag);
 }
 
 // 0x005E1608
@@ -442,13 +442,13 @@ void TalkMeasure::TagImpression(const Tag* tag)
 // 0x005E1D2C
 void TalkMeasure::TagConstellation(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetConstellation(), tag);
+    FramedWord(GetInsert()->GetConstellation(), m_Frame).Insert(tag);
 }
 
 // 0x005E1CF4
 void TalkMeasure::Tag5_12(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_12(), tag);
+    FramedWord(GetInsert()->GetTag5_12(), m_Frame).Insert(tag);
 }
 
 // 0x005E1140
@@ -532,7 +532,7 @@ void TalkMeasure::Tag5_21(const Tag* tag)
 // 0x005E15D0
 void TalkMeasure::TagAmPm(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetAmPm(), tag);
+    FramedWord(GetInsert()->GetAmPm(), m_Frame).Insert(tag);
 }
 
 // 0x005E1EB4
@@ -631,19 +631,19 @@ void TalkMeasure::Tag5_34(const Tag* tag)
 // 0x005E18A0
 void TalkMeasure::Tag5_35(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_35(), tag);
+    FramedWord(GetInsert()->GetTag5_35(), m_Frame).Insert(tag);
 }
 
 // 0x005E1ACC
 void TalkMeasure::Tag5_36(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_36(), tag);
+    FramedWord(GetInsert()->GetTag5_36(), m_Frame).Insert(tag);
 }
 
 // 0x005E1678
 void TalkMeasure::Tag5_37(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_37(), tag);
+    FramedWord(GetInsert()->GetTag5_37(), m_Frame).Insert(tag);
 }
 
 // 0x005E01E0
@@ -1072,7 +1072,7 @@ void TalkMeasure::Tag17_4(const Tag* tag)
 // 0x005E2000
 void TalkMeasure::Tag17_5(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag17_5(), tag);
+    FramedWord(GetInsert()->GetTag17_5(), m_Frame).Insert(tag);
 }
 
 // 0x005E1C04
@@ -1085,13 +1085,13 @@ void TalkMeasure::Tag17_6(const Tag* tag)
 // 0x005E18E4
 void TalkMeasure::Tag17_7(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag0_4(), tag);
+    FramedWord(GetInsert()->GetTag0_4(), m_Frame).Insert(tag);
 }
 
 // 0x005E1BCC
 void TalkMeasure::Tag17_8(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag17_8(), tag);
+    FramedWord(GetInsert()->GetTag17_8(), m_Frame).Insert(tag);
 }
 
 // 0x005E1FEC
@@ -1384,7 +1384,7 @@ void TalkMeasure::Tag20_2(const Tag* tag)
 // 0x005E221C
 void TalkMeasure::Tag20_3(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag20_3(), tag);
+    FramedWord(GetInsert()->GetTag20_3(), m_Frame).Insert(tag);
 }
 
 // 0x005F3B10

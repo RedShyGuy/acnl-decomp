@@ -98,31 +98,6 @@ void (svfscnve::FishingBbsNotice::*const s_FishingNoticeMethod)(script::Phrase*)
 void (svfscnve::FishingBbsNotice::*const s_FishingNoNoticeMethod)(script::Phrase*) = NULL;
 } // namespace
 
-// (inline) a place is removed: the places below move up, the last place is cleared
-inline void RemovePlaceInline(SvFishingConvention* convention, u32 place)
-{
-    switch (place) {
-    case 0:
-        netgame::AssignPersonalId(&convention->placePlayers[0], &convention->placePlayers[1]);
-        Func6148BC(&convention->placeVillagers[0], &convention->placeVillagers[1]);
-        convention->placePoints[0] = convention->placePoints[1];
-        convention->placeFish[0] = convention->placeFish[1];
-        // fall through
-    case 1:
-        netgame::AssignPersonalId(&convention->placePlayers[1], &convention->placePlayers[2]);
-        Func6148BC(&convention->placeVillagers[1], &convention->placeVillagers[2]);
-        convention->placePoints[1] = convention->placePoints[2];
-        convention->placeFish[1] = convention->placeFish[2];
-        // fall through
-    case 2:
-        ClearPersonalId(&convention->placePlayers[2]);
-        convention->placeVillagers[2].Func30836C();
-        convention->placePoints[2] = 0;
-        convention->placeFish[2] = SvFgName(SvFgName::s_Empty);
-        break;
-    }
-}
-
 // (inline) a villager is picked from the set: first one that may take part, then one of state 1 (else the others are
 // removed), then a free villager of the town (-2: none)
 inline s32 PickVillager(SvFishingConvention* convention, BitSet32* villagers, bool isFirst, bool check)
@@ -202,7 +177,26 @@ void SvFishingConvention::UpdateDaily()
 // 0x00300658 (name is ours)
 void SvFishingConvention::RemovePlace(u32 place)
 {
-    RemovePlaceInline(this, place);
+    switch (place) {
+    case 0:
+        netgame::AssignPersonalId(&placePlayers[0], &placePlayers[1]);
+        Func6148BC(&placeVillagers[0], &placeVillagers[1]);
+        placePoints[0] = placePoints[1];
+        placeFish[0] = placeFish[1];
+        // fall through
+    case 1:
+        netgame::AssignPersonalId(&placePlayers[1], &placePlayers[2]);
+        Func6148BC(&placeVillagers[1], &placeVillagers[2]);
+        placePoints[1] = placePoints[2];
+        placeFish[1] = placeFish[2];
+        // fall through
+    case 2:
+        ClearPersonalId(&placePlayers[2]);
+        placeVillagers[2].Func30836C();
+        placePoints[2] = 0;
+        placeFish[2] = SvFgName(SvFgName::s_Empty);
+        break;
+    }
 }
 
 // 0x00300C98 (name is ours)
@@ -330,7 +324,7 @@ bool SvFishingConvention::VillagerCatch(const SvNpcRef* npc)
             if (placePoints[i] >= points) {
                 isEntered = false;
             } else {
-                RemovePlaceInline(this, i);
+                RemovePlace(i);
             }
         }
     }
@@ -394,7 +388,7 @@ void SvFishingConvention::VillagerCatchAtTime(const SvNpcRef* npc, const nn::fnd
             if (placePoints[i] >= points) {
                 isEntered = false;
             } else {
-                RemovePlaceInline(this, i);
+                RemovePlace(i);
             }
         }
     }

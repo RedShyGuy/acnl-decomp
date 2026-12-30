@@ -1005,7 +1005,8 @@ inline void AcFtr::MaterialDayNight::Update()
 {
     m_DayNight.Update();
     if (m_pMaterial != NULL) {
-        g3d::SetConstantColor(m_pMaterial, nw::ut::FloatColor(1.0f, 1.0f, 1.0f, m_DayNight.m_Value), 3);
+        const nw::ut::FloatColor color(1.0f, 1.0f, 1.0f, m_DayNight.m_Value);
+        g3d::SetConstantColor(m_pMaterial, color, 3);
     }
 }
 

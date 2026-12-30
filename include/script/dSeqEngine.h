@@ -55,6 +55,18 @@ public:
         char16 lastChar;     // 0x24 the last character of the text that is no space
     };
 
+    // A word and the frame used to insert it for a tag (inline; names are ours).
+    struct FramedWord
+    {
+        FramedWord(const IWord* word, InsertFrame& frame) : word(word), frame(frame) {}
+
+        void Insert(const Tag* tag) const { frame.InsertWord(word, tag); }
+        void InsertEx(const Tag* tag) const { frame.InsertWordEx(word, tag); }
+
+        const IWord* word;
+        InsertFrame& frame;
+    };
+
     SeqEngine(); // 0x00602690 (name is ours)
     // 0x006026E8 (deleting dtor)
     virtual ~SeqEngine() {} // 0x006026F8 slot 0x00

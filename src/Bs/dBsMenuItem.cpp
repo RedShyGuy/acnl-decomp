@@ -228,268 +228,6 @@ void BsMenuItem::Trans_ShowOff()
     m_pShowOff->Open();
 }
 
-// 0x001995E0 (name is ours)
-void BsMenuItem::TakeBellsOut(u16 bagId)
-{
-    SvFgName bag(static_cast<SvFgName::ID>(bagId));
-    SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
-    const s32 slot = inventory->FindEmptySlot();
-    if (slot >= 0) {
-        Func2C02C8(inventory, bag.GetItemPrice());
-        Func2BFF98(inventory, slot, &bag, 0, 1);
-        m_ItemWindow.UpdateIcon(slot);
-        Change(&BsMenuItem::State_Main);
-    } else {
-        m_Message = SYS_ERROR_POCKETS_FULL_BELLS;
-        Change(&BsMenuItem::State_Warning);
-    }
-}
-
-// 0x0019968C slot 0x44 (the vtable of BsMenuItem; libgarden names it MenuBase::OnClose)
-void BsMenuItem::OnClose()
-{
-    Change(&BsMenuItem::State_ItemOut);
-}
-
-// 0x001996A8 (name is ours)
-void BsMenuItem::CombineMoney(u32 src, u32 dst)
-{
-    SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
-    SvFgName a(*m_ItemWindow.GetItem(src));
-    SvFgName b(*m_ItemWindow.GetItem(dst));
-    if (a.GetFgNameId() <= SvFgName::NAME_900_BELLS) {
-        // bags of hundreds
-        const s32 sum = (a.GetFgNameId() - HUNDREDS_BASE) + (b.GetFgNameId() - HUNDREDS_BASE);
-        if (sum > 10) {
-            b.SetName(SvFgName::NAME_1_000_BELLS);
-            a.SetName(static_cast<u16>(sum + HUNDREDS_BASE - 10));
-        } else {
-            b.SetName(static_cast<u16>(sum + HUNDREDS_BASE));
-            a = SvFgName::s_Empty;
-        }
-    } else {
-        // bags of thousands
-        const s32 sum = (a.GetFgNameId() - THOUSANDS_BASE) + (b.GetFgNameId() - THOUSANDS_BASE);
-        if (sum > 99) {
-            b.SetName(SvFgName::NAME_99_000_BELLS);
-            a.SetName(static_cast<u16>(sum + THOUSANDS_BASE - 99));
-        } else {
-            b.SetName(static_cast<u16>(sum + THOUSANDS_BASE));
-            a = SvFgName::s_Empty;
-        }
-    }
-    Func2BFF98(inventory, src, &a, 0, 1);
-    Func2BFF98(inventory, dst, &b, 0, 1);
-    m_ItemWindow.UpdateIcon(src);
-    m_ItemWindow.UpdateIcon(dst);
-}
-
-// 0x0019987C (name is ours)
-void BsMenuItem::CombineFruits(u32 src, u32 dst)
-{
-    SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
-    SvFgName a(*m_ItemWindow.GetItem(src));
-    SvFgName b(*m_ItemWindow.GetItem(dst));
-    const u32 countA = IsMtFruit(a) ? a.Func76C9CC() : 1;
-    const u32 countB = IsMtFruit(b) ? b.Func76C9CC() : 1;
-    b.SetName(GetBasketId(b));
-    const u32 sum = countA + countB;
-    if (sum > MT_FRUIT_MAX) {
-        b.SetMtFruitCount(MT_FRUIT_MAX);
-        if (sum == MT_FRUIT_MAX + 1) {
-            a.SetName(GetSingleFruitId(a));
-        } else {
-            a.SetName(GetBasketId(a));
-            a.SetMtFruitCount(sum - MT_FRUIT_MAX);
-        }
-    } else {
-        b.SetMtFruitCount(sum);
-        a = SvFgName::s_Empty;
-    }
-    Func2BFF98(inventory, src, &a, 0, 1);
-    Func2BFF98(inventory, dst, &b, 0, 1);
-    m_ItemWindow.UpdateIcon(src);
-    m_ItemWindow.UpdateIcon(dst);
-}
-
-// 0x00199B84 待機
-void BsMenuItem::State_Wait()
-{
-    // empty (in the original too)
-}
-
-// 0x00199B88 待機
-void BsMenuItem::Trans_Wait()
-{
-    // empty (in the original too)
-}
-
-// 0x00199B8C (name is ours)
-void BsMenuItem::Action_Eat()
-{
-    const SvFgName* item = m_ItemWindow.GetItem(m_Slot);
-    item->GetKind();
-    m_UsedItem = SvFgName::s_Empty;
-    if (PlayerStartEatItem(item, &m_UsedItem, 0)) {
-        Func2BFF98(&SvGetCurrentPlayer()->inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
-        m_ItemWindow.UpdateIcon(m_Slot);
-    }
-    Change(&BsMenuItem::State_EatWait);
-}
-
-// 0x00199C20 (name is ours)
-bool BsMenuItem::CanDrop(s32 src, s32 dst)
-{
-    BsMenuItem* instance = s_pInstance;
-    if (instance == NULL) {
-        return true;
-    }
-    if (src < 16 && dst < 16) {
-        instance->m_ItemWindow.GetItem(src);
-        s_pInstance->m_ItemWindow.GetItem(dst);
-        return false;
-    }
-    if (instance->m_pLetterWindow == NULL) {
-        return true;
-    }
-    if (!instance->m_pLetterWindow->IsLetterSlot(src)) {
-        return true;
-    }
-    if (s_pInstance->m_pLetterWindow->IsLetterSlot(dst)) {
-        return false;
-    }
-    return true;
-}
-
-// 0x00199CBC (name is ours)
-bool BsMenuItem::CanCombineFruits(u32 a, u32 b)
-{
-    if (stage::GetCurrent() == stage::NAME_ISLAND_MAZE) {
-        return false;
-    }
-    if (!m_ItemWindow.IsPocketSlot(a) || !m_ItemWindow.IsPocketSlot(b)) {
-        return false;
-    }
-    SvFgName itemA(*m_ItemWindow.GetItem(a));
-    SvFgName itemB(*m_ItemWindow.GetItem(b));
-    if (IsMtFruit(itemA)) {
-        if (itemA.Func76C9CC() >= MT_FRUIT_MAX) {
-            return false;
-        }
-    } else if (!IsFruit(itemA)) {
-        return false;
-    }
-    if (IsMtFruit(itemB)) {
-        if (itemB.Func76C9CC() >= MT_FRUIT_MAX) {
-            return false;
-        }
-    } else if (!IsFruit(itemB)) {
-        return false;
-    }
-    if (GetSingleFruitId(itemA) != GetSingleFruitId(itemB)) {
-        return false;
-    }
-    return true;
-}
-
-// 0x00199EE0 (name is ours)
-void BsMenuItem::ShowChoices()
-{
-    m_Choice.m_Window.m_IsCursorRestored = true;
-    DragIconControl* control = &m_ItemWindow.m_Control;
-    m_Choice.m_Window.m_pAttachPane = control->GetCurrentParentPane();
-    nn::math::VEC3 position;
-    control->GetCurrentPosition(&position);
-    m_Choice.m_Window.m_AttachPosition = position;
-    if (m_ItemWindow.IsPocketSlot(m_Slot)) {
-        BuildChoices(m_Slot);
-    } else if (m_Slot == ItemDragWindow::SLOT_FIGURE) {
-        BuildFigureChoices();
-    } else if (m_Slot == ItemDragWindow::SLOT_WALLET) {
-        BuildWalletChoices();
-    } else if (m_pLetterWindow != NULL && m_pLetterWindow->IsLetterSlot(m_Slot)) {
-        BuildLetterChoices(m_Slot);
-    }
-}
-
-// 0x00199FD4 アイテムＩＮ
-void BsMenuItem::State_ItemIn1()
-{
-    if (!m_ItemWindow.IsMoving()) {
-        BsMenuTab::s_Flags = (BsMenuTab::s_Flags & ~BsMenuTab::DO_NOT_UPDATE_BUTTONS) | BsMenuTab::MENU_IN_DONE;
-        m_IsOut = false;
-        Change(&BsMenuItem::State_Main);
-    }
-}
-
-// 0x0019A02C アイテムＩＮ
-void BsMenuItem::Trans_ItemIn1()
-{
-    BsMenuTab::s_Flags = (BsMenuTab::s_Flags & ~BsMenuTab::MENU_IN_DONE) | BsMenuTab::MENU_IN;
-    m_ItemWindow.RequestItemWinIn();
-}
-
-// 0x0019A04C (name is ours)
-void BsMenuItem::DropOnFigure()
-{
-    SvFgName item(*m_ItemWindow.GetItem(m_Slot));
-    OutfitAccessor outfit(&SvGetCurrentPlayer()->playerAppearance.playerOutfit);
-    if (m_ItemWindow.CanEquip(&item, &outfit) || item.GetKind() == item::KIND_SANTA_SACK) {
-        OutfitAccessor playerOutfit(&SvGetCurrentPlayer()->playerAppearance.playerOutfit);
-        if (m_ItemWindow.Equip(m_Slot, &playerOutfit, true, false)) {
-            Change(&BsMenuItem::State_MenuWait);
-        } else {
-            m_Message = m_ItemWindow.m_Message;
-            Change(&BsMenuItem::State_Warning);
-        }
-    } else if (stage::GetCurrent() != stage::NAME_ISLAND_MAZE && item.GetItemEatKind()) {
-        const SvFgName* pocket = m_ItemWindow.GetItem(m_Slot);
-        pocket->GetKind();
-        m_UsedItem = SvFgName::s_Empty;
-        if (PlayerStartEatItem(pocket, &m_UsedItem, 0)) {
-            Func2BFF98(&SvGetCurrentPlayer()->inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
-            m_ItemWindow.UpdateIcon(m_Slot);
-        }
-        Change(&BsMenuItem::State_EatWait);
-    } else if (item.GetKind() == item::KIND_MEDICINE && PlayerStartUseMedicine(true)) {
-        Func2BFF98(&SvGetCurrentPlayer()->inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
-        m_ItemWindow.UpdateIcon(m_Slot);
-        Change(&BsMenuItem::State_Main);
-    }
-}
-
-// 0x0019A258 (name is ours)
-void BsMenuItem::Action_Bury()
-{
-    SvFgName item;
-    if (m_IsFromLetter == 1) {
-        item = m_pLetterWindow->GetMail(m_Slot)->GetTimeCapsuleItem();
-    } else if (IsMtFruit(*m_ItemWindow.GetItem(m_Slot))) {
-        // one fruit of a basket
-        item = SvFgName(static_cast<SvFgName::ID>(GetSingleFruitId(*m_ItemWindow.GetItem(m_Slot))));
-    } else {
-        item = *m_ItemWindow.GetItem(m_Slot);
-    }
-    m_PlaceHandle = fgobj::RequestBury(item, m_BuryX, m_BuryZ);
-    if (m_PlaceHandle != -1) {
-        camera::EndState();
-        Change(&BsMenuItem::State_BuryWait);
-    } else {
-        m_Message = SYS_ERROR_CANNOT_BURY;
-        Change(&BsMenuItem::State_Warning);
-    }
-}
-
-// 0x0019A40C (name is ours)
-void BsMenuItem::Action_ShowOff()
-{
-    if (PlayerStartMenuShowOff(m_ItemWindow.GetItem(m_Slot))) {
-        Change(&BsMenuItem::State_ShowOffInit);
-    } else {
-        Change(&BsMenuItem::State_Main);
-    }
-}
-
 // 0x0019A45C (name is ours)
 SeID BsMenuItem::DropItem()
 {
@@ -584,6 +322,194 @@ SeID BsMenuItem::DropItem()
     return SE_SYS_ITEM_ICON_SET;
 }
 
+// 0x0019968C slot 0x44 (the vtable of BsMenuItem; libgarden names it MenuBase::OnClose)
+void BsMenuItem::OnClose()
+{
+    Change(&BsMenuItem::State_ItemOut);
+}
+
+// 0x001995E0 (name is ours)
+void BsMenuItem::TakeBellsOut(u16 bagId)
+{
+    SvFgName bag(static_cast<SvFgName::ID>(bagId));
+    SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
+    const s32 slot = inventory->FindEmptySlot();
+    if (slot >= 0) {
+        Func2C02C8(inventory, bag.GetItemPrice());
+        Func2BFF98(inventory, slot, &bag, 0, 1);
+        m_ItemWindow.UpdateIcon(slot);
+        Change(&BsMenuItem::State_Main);
+    } else {
+        m_Message = SYS_ERROR_POCKETS_FULL_BELLS;
+        Change(&BsMenuItem::State_Warning);
+    }
+}
+
+// 0x001996A8 (name is ours)
+void BsMenuItem::CombineMoney(u32 src, u32 dst)
+{
+    SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
+    SvFgName a(*m_ItemWindow.GetItem(src));
+    SvFgName b(*m_ItemWindow.GetItem(dst));
+    if (a.GetFgNameId() <= SvFgName::NAME_900_BELLS) {
+        // bags of hundreds
+        const s32 sum = (a.GetFgNameId() - HUNDREDS_BASE) + (b.GetFgNameId() - HUNDREDS_BASE);
+        if (sum > 10) {
+            b.SetName(SvFgName::NAME_1_000_BELLS);
+            a.SetName(static_cast<u16>(sum + HUNDREDS_BASE - 10));
+        } else {
+            b.SetName(static_cast<u16>(sum + HUNDREDS_BASE));
+            a = SvFgName::s_Empty;
+        }
+    } else {
+        // bags of thousands
+        const s32 sum = (a.GetFgNameId() - THOUSANDS_BASE) + (b.GetFgNameId() - THOUSANDS_BASE);
+        if (sum > 99) {
+            b.SetName(SvFgName::NAME_99_000_BELLS);
+            a.SetName(static_cast<u16>(sum + THOUSANDS_BASE - 99));
+        } else {
+            b.SetName(static_cast<u16>(sum + THOUSANDS_BASE));
+            a = SvFgName::s_Empty;
+        }
+    }
+    Func2BFF98(inventory, src, &a, 0, 1);
+    Func2BFF98(inventory, dst, &b, 0, 1);
+    m_ItemWindow.UpdateIcon(src);
+    m_ItemWindow.UpdateIcon(dst);
+}
+
+// 0x0019987C (name is ours)
+void BsMenuItem::CombineFruits(u32 src, u32 dst)
+{
+    SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
+    SvFgName a(*m_ItemWindow.GetItem(src));
+    SvFgName b(*m_ItemWindow.GetItem(dst));
+    const u32 countA = IsMtFruit(a) ? a.Func76C9CC() : 1;
+    const u32 countB = IsMtFruit(b) ? b.Func76C9CC() : 1;
+    b.SetName(GetBasketId(b));
+    const u32 sum = countA + countB;
+    if (sum > MT_FRUIT_MAX) {
+        b.SetMtFruitCount(MT_FRUIT_MAX);
+        if (sum == MT_FRUIT_MAX + 1) {
+            a.SetName(GetSingleFruitId(a));
+        } else {
+            a.SetName(GetBasketId(a));
+            a.SetMtFruitCount(sum - MT_FRUIT_MAX);
+        }
+    } else {
+        b.SetMtFruitCount(sum);
+        a = SvFgName::s_Empty;
+    }
+    Func2BFF98(inventory, src, &a, 0, 1);
+    Func2BFF98(inventory, dst, &b, 0, 1);
+    m_ItemWindow.UpdateIcon(src);
+    m_ItemWindow.UpdateIcon(dst);
+}
+
+// 0x00199B84 待機
+void BsMenuItem::State_Wait()
+{
+    // empty (in the original too)
+}
+
+// 0x00199B88 待機
+void BsMenuItem::Trans_Wait()
+{
+    // empty (in the original too)
+}
+
+// 0x00199C20 (name is ours)
+bool BsMenuItem::CanDrop(s32 src, s32 dst)
+{
+    BsMenuItem* instance = s_pInstance;
+    if (instance == NULL) {
+        return true;
+    }
+    if (src < 16 && dst < 16) {
+        instance->m_ItemWindow.GetItem(src);
+        s_pInstance->m_ItemWindow.GetItem(dst);
+        return false;
+    }
+    if (instance->m_pLetterWindow == NULL) {
+        return true;
+    }
+    if (!instance->m_pLetterWindow->IsLetterSlot(src)) {
+        return true;
+    }
+    if (s_pInstance->m_pLetterWindow->IsLetterSlot(dst)) {
+        return false;
+    }
+    return true;
+}
+
+// 0x00199CBC (name is ours)
+bool BsMenuItem::CanCombineFruits(u32 a, u32 b)
+{
+    if (stage::GetCurrent() == stage::NAME_ISLAND_MAZE) {
+        return false;
+    }
+    if (!m_ItemWindow.IsPocketSlot(a) || !m_ItemWindow.IsPocketSlot(b)) {
+        return false;
+    }
+    SvFgName itemA(*m_ItemWindow.GetItem(a));
+    SvFgName itemB(*m_ItemWindow.GetItem(b));
+    if (IsMtFruit(itemA)) {
+        if (itemA.Func76C9CC() >= MT_FRUIT_MAX) {
+            return false;
+        }
+    } else if (!IsFruit(itemA)) {
+        return false;
+    }
+    if (IsMtFruit(itemB)) {
+        if (itemB.Func76C9CC() >= MT_FRUIT_MAX) {
+            return false;
+        }
+    } else if (!IsFruit(itemB)) {
+        return false;
+    }
+    if (GetSingleFruitId(itemA) != GetSingleFruitId(itemB)) {
+        return false;
+    }
+    return true;
+}
+
+// 0x00199EE0 (name is ours)
+void BsMenuItem::ShowChoices()
+{
+    m_Choice.m_Window.m_IsCursorRestored = true;
+    DragIconControl* control = &m_ItemWindow.m_Control;
+    m_Choice.m_Window.m_pAttachPane = control->GetCurrentParentPane();
+    nn::math::VEC3 position;
+    control->GetCurrentPosition(&position);
+    m_Choice.m_Window.m_AttachPosition = position;
+    if (m_ItemWindow.IsPocketSlot(m_Slot)) {
+        BuildChoices(m_Slot);
+    } else if (m_Slot == ItemDragWindow::SLOT_FIGURE) {
+        BuildFigureChoices();
+    } else if (m_Slot == ItemDragWindow::SLOT_WALLET) {
+        BuildWalletChoices();
+    } else if (m_pLetterWindow != NULL && m_pLetterWindow->IsLetterSlot(m_Slot)) {
+        BuildLetterChoices(m_Slot);
+    }
+}
+
+// 0x00199FD4 アイテムＩＮ
+void BsMenuItem::State_ItemIn1()
+{
+    if (!m_ItemWindow.IsMoving()) {
+        BsMenuTab::s_Flags = (BsMenuTab::s_Flags & ~BsMenuTab::DO_NOT_UPDATE_BUTTONS) | BsMenuTab::MENU_IN_DONE;
+        m_IsOut = false;
+        Change(&BsMenuItem::State_Main);
+    }
+}
+
+// 0x0019A02C アイテムＩＮ
+void BsMenuItem::Trans_ItemIn1()
+{
+    BsMenuTab::s_Flags = (BsMenuTab::s_Flags & ~BsMenuTab::MENU_IN_DONE) | BsMenuTab::MENU_IN;
+    m_ItemWindow.RequestItemWinIn();
+}
+
 // 0x0019AAD8 たべる待ち
 void BsMenuItem::State_EatWait()
 {
@@ -593,16 +519,6 @@ void BsMenuItem::State_EatWait()
             m_ItemWindow.UpdateIcon(m_Slot);
         }
         Change(&BsMenuItem::State_Main);
-    }
-}
-
-// 0x0019AB50 アイテムＯＵＴ
-void BsMenuItem::State_ItemOut()
-{
-    if (!m_ItemWindow.IsMoving()) {
-        BsMenuTab::s_Flags &= ~(BsMenuTab::MENU_IN | BsMenuTab::MENU_IN_DONE);
-        StopSelf();
-        Change(&BsMenuItem::State_Wait);
     }
 }
 
@@ -656,67 +572,6 @@ void BsMenuItem::Action_Timer5()
     Change(&BsMenuItem::State_Main);
 }
 
-// 0x0019ACB0 (name is ours)
-void BsMenuItem::Action_Wear()
-{
-    OutfitAccessor outfit(&SvGetCurrentPlayer()->playerAppearance.playerOutfit);
-    if (m_ItemWindow.Equip(m_Slot, &outfit, true, false)) {
-        Change(&BsMenuItem::State_MenuWait);
-    } else {
-        m_Message = m_ItemWindow.m_Message;
-        Change(&BsMenuItem::State_Warning);
-    }
-}
-
-// 0x0019AD34 (name is ours)
-void BsMenuItem::Action_Plant()
-{
-    if (fgobj::FindHoleAroundPlayer(&m_BuryX, &m_BuryZ)) {
-        Action_Bury();
-        return;
-    }
-    m_PlaceHandle = fgobj::RequestPlant(m_ItemWindow.GetItem(m_Slot));
-    if (m_PlaceHandle != -1) {
-        camera::EndState();
-        Change(&BsMenuItem::State_PlantWait);
-    } else {
-        m_Message = SYS_ERROR_CANNOT_PLANT;
-        Change(&BsMenuItem::State_Warning);
-    }
-}
-
-// 0x0019ADC0 (name is ours)
-void BsMenuItem::Action_PutDown()
-{
-    if (stage::IsInPrivateRoom() && !stage::IsAloneInPrivateRoom()) {
-        if (stage::GetPrivateRoomState() == 2) {
-            m_Message = SYS_ERROR_PLACE_COMPANY;
-        } else if (stage::GetPrivateRoomState() == 3) {
-            m_Message = SYS_ERROR_EXHIBITION_COMPANY;
-        }
-        Change(&BsMenuItem::State_Warning);
-        return;
-    }
-    const SvFgName* item = m_ItemWindow.GetItem(m_Slot);
-    if (stage::IsKind(stage::KIND_MUSEUM_SHOWROOM, stage::GetCurrent()) && !Func769230(item) && !item->Func769190()) {
-        m_Message = SYS_ERROR_EXHIBITION_ITEM;
-        Change(&BsMenuItem::State_Warning);
-        return;
-    }
-    if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent()) && item->Func30B658()) {
-        PlaceFurniture(item);
-        return;
-    }
-    m_PlaceHandle = fgobj::RequestThrow(item);
-    if (m_PlaceHandle == -1) {
-        m_Message = SYS_ERROR_NO_SPACE;
-        Change(&BsMenuItem::State_Warning);
-        return;
-    }
-    camera::EndState();
-    Change(&BsMenuItem::State_PutWait);
-}
-
 // 0x0019AEEC (name is ours; a nop that falls into PutBellsIntoWallet)
 void BsMenuItem::Action_PutAway()
 {
@@ -748,6 +603,226 @@ bool BsMenuItem::PutBellsIntoWallet()
     m_ItemWindow.UpdateIcon(m_Slot);
     Change(&BsMenuItem::State_Main);
     return true;
+}
+
+// 0x0019B330 (name is ours)
+void BsMenuItem::Action_Timer10()
+{
+    BsTimeBelWindow::StartTimer(10);
+    Change(&BsMenuItem::State_Main);
+}
+
+// 0x0019B358 (name is ours)
+void BsMenuItem::Action_Timer15()
+{
+    BsTimeBelWindow::StartTimer(15);
+    Change(&BsMenuItem::State_Main);
+}
+
+// 0x0019B380 (name is ours)
+void BsMenuItem::Action_Quit()
+{
+    Change(&BsMenuItem::State_Main);
+}
+
+// 0x0019C4C4 植える待ち
+void BsMenuItem::State_PlantWait()
+{
+    SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
+    const fgobj::PlaceRequest::State state = fgobj::GetPlaceRequestState(m_PlaceHandle);
+    if (state == fgobj::PlaceRequest::STATE_SUCCESS) {
+        BsMenuMgr::CountPlanted(m_ItemWindow.GetItem(m_Slot));
+        Func2BFF98(inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
+        m_ItemWindow.UpdateIcon(m_Slot);
+        Change(&BsMenuItem::State_Main);
+    } else if (state == fgobj::PlaceRequest::STATE_FAIL) {
+        m_Message = SYS_ERROR_CANNOT_PLANT;
+        Change(&BsMenuItem::State_Warning);
+    }
+}
+
+// 0x0019C568 置く待ち
+void BsMenuItem::State_PutWait()
+{
+    SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
+    const fgobj::PlaceRequest::State state = fgobj::GetPlaceRequestState(m_PlaceHandle);
+    if (state == fgobj::PlaceRequest::STATE_SUCCESS) {
+        Func2BFF98(inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
+        m_ItemWindow.UpdateIcon(m_Slot);
+        m_ItemWindow.m_Control.EndDrag(true, SE_SYS_ITEM_ICON_SET);
+        Change(&BsMenuItem::State_Main);
+        BsNpcMgr::Func117AD8();
+    } else if (state == fgobj::PlaceRequest::STATE_FAIL) {
+        m_Message = SYS_ERROR_NO_SPACE;
+        Change(&BsMenuItem::State_Warning);
+    }
+}
+
+// 0x0019C61C (name is ours)
+void BsMenuItem::Action_HangOnWall()
+{
+    bool hasCompany = false;
+    const bool isAlone = IsAloneInRoom();
+    if (netgame::IsMultiPlayer() && stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent()) && !isAlone) {
+        hasCompany = true;
+    }
+    if (!isAlone || hasCompany) {
+        m_Message = SYS_ERROR_WALLPAPER_COMPANY;
+        Change(&BsMenuItem::State_Warning);
+        return;
+    }
+    if (!stage::IsInOwnHouse()) {
+        m_Message = SYS_ERROR_WALLPAPER_TENT;
+        Change(&BsMenuItem::State_Warning);
+        return;
+    }
+    const SvFgName* item = m_ItemWindow.GetItem(m_Slot);
+    SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
+    SvFgName old(*Func6FA758(stage::GetCurrent())->GetWallpaper());
+    if (!BsCharRoomViewMgr::SetWallpaper(item, true)) {
+        m_Message = SYS_ERROR_WALLPAPER_COMPANY;
+        Change(&BsMenuItem::State_Warning);
+        return;
+    }
+    if (Func76BBF0(&old)) {
+        Func2BFF98(inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
+    } else {
+        Func2BFF98(inventory, m_Slot, &old, 0, 1);
+    }
+    m_ItemWindow.UpdateIcon(m_Slot);
+    Change(&BsMenuItem::State_Main);
+}
+
+// 0x0019CBCC open letter
+void BsMenuItem::State_OpenLetter()
+{
+    if (!m_ItemWindow.IsMoving() && !m_pLetterWindow->IsBusy()) {
+        Change(&BsMenuItem::State_Main);
+    }
+}
+
+// 0x0019CC14 処理待ち
+void BsMenuItem::State_Main()
+{
+    DragIconControl* control = &m_ItemWindow.m_Control;
+    const bool isNormal = control->m_pFunc == &ButtonActionControl::State_Normal;
+    const u32 flags = BsMenuTab::s_Flags;
+    if (flags & BsMenuTab::DO_NOT_UPDATE_BUTTONS) {
+        if (!control->m_IsDragging && isNormal) {
+            BsMenuTab::s_Flags = flags & ~BsMenuTab::DO_NOT_UPDATE_BUTTONS;
+        }
+    } else if (control->m_IsDragging || !isNormal) {
+        BsMenuTab::s_Flags = flags | BsMenuTab::DO_NOT_UPDATE_BUTTONS;
+    }
+    if (control->m_pFunc == &ButtonActionControl::State_Normal) {
+        control->m_Flags &= ~ButtonActionControl::DISABLED;
+    } else {
+        control->m_Flags |= ButtonActionControl::DISABLED;
+    }
+    // the name of the item under the cursor
+    if (control->CanShowName() &&
+        (static_cast<u32>(control->GetSelectedIndex()) < 16 ||
+         (m_pLetterWindow != NULL && m_pLetterWindow->IsLetterSlot(control->GetSelectedIndex())))) {
+        const s32 index = control->GetSelectedIndex();
+        if (m_HoverSlot != index && m_NameWindow.IsWaiting()) {
+            if (m_NameWindow.m_IsShown) {
+                if (index != -1) {
+                    m_NameWindow.Hide();
+                } else {
+                    m_NameWindow.Close();
+                }
+            } else {
+                m_HoverSlot = index;
+                if (index != -1) {
+                    // 0x0098D328 (guard 0x009509F0)
+                    static nn::math::VEC3 s_NameOffset(0.0f, 0.0f, 0.0f);
+                    script::WordFix<40> name;
+                    if (m_pLetterWindow != NULL && m_pLetterWindow->IsLetterSlot(m_HoverSlot)) {
+                        m_pLetterWindow->GetNodeMail(m_HoverSlot)->GetSenderName(&name);
+                    } else {
+                        m_ItemWindow.GetItemName(&name, m_HoverSlot);
+                    }
+                    m_NameWindow.Open(&name, control->GetCurrentParentPane(), &s_NameOffset);
+                }
+            }
+        }
+    } else {
+        if (m_NameWindow.m_IsShown) {
+            m_NameWindow.Close();
+        }
+        m_HoverSlot = -1;
+    }
+    if (control->IsSelectOkDone()) {
+        m_Choice.m_Window.SetNameVisible(BsMenuMgr::Get()->m_HandMode == 0);
+        if (control->IsSelectOkDone() && control->m_pDropTarget != NULL) {
+            // an icon was dropped on another one
+            SeID sound = SE_SYS_ITEM_ICON_SET;
+            m_Slot = control->GetCurrentIndex();
+            m_DropSlot = control->GetDropTargetIndex();
+            switch (m_DropSlot) {
+            case ItemDragWindow::SLOT_WALLET:
+                if (!PutBellsIntoWallet()) {
+                    return;
+                }
+                break;
+            case ItemDragWindow::SLOT_FIGURE:
+                DropOnFigure();
+                return;
+            case ItemDragWindow::SLOT_STAGE: {
+                m_ItemWindow.GetItem(m_Slot);
+                const SvFgName* item = m_ItemWindow.GetItem(m_Slot);
+                const SvPlayerInventory::ItemAppearance appearance = m_ItemWindow.GetAppearance(m_Slot);
+                if (stage::GetCurrent() != stage::NAME_ISLAND_TREASURE_HUNT &&
+                    m_ItemWindow.Func26FEA0(item, appearance)) {
+                    Action_PutDown();
+                    return;
+                }
+                Action_Plant();
+                return;
+            }
+            default:
+                if (m_pLetterWindow != NULL && m_pLetterWindow->IsLetterSlot(m_Slot) &&
+                    m_pLetterWindow->IsLetterSlot(m_DropSlot)) {
+                    SwapLetters();
+                } else {
+                    sound = DropItem();
+                    if (sound == 0) {
+                        return;
+                    }
+                }
+                break;
+            }
+            control->EndDrag(m_DropSlot != ItemDragWindow::SLOT_WALLET, sound);
+            return;
+        }
+        m_Slot = control->GetPressedIndex();
+        if (m_Slot == LetterDragItemWindow::BUTTON_SLOT) {
+            if (m_pLetterWindow->m_IsOpen) {
+                Change(&BsMenuItem::State_CloseLetter);
+            } else {
+                Change(&BsMenuItem::State_OpenLetter);
+            }
+            return;
+        }
+    } else {
+        if (!control->IsSelectOkDone() && !control->IsSelectOkOngoing()) {
+            return;
+        }
+        if (m_NameWindow.m_IsShown) {
+            return;
+        }
+        m_Choice.m_Window.SetNameVisible(BsMenuMgr::Get()->m_HandMode == 0);
+        BsMenuTab::s_Flags |= BsMenuTab::DO_NOT_UPDATE_BUTTONS;
+        if ((control->IsSelectOkDone() || control->IsSelectOkOngoing()) && control->m_pDropTarget != NULL) {
+            return;
+        }
+        m_Slot = control->GetSelectedIndex();
+        if (!(m_pLetterWindow != NULL && m_pLetterWindow->IsLetterSlot(m_Slot)) && !m_ItemWindow.IsPocketSlot(m_Slot)) {
+            return;
+        }
+    }
+    ShowChoices();
+    Change(&BsMenuItem::State_SelectWait);
 }
 
 // 0x0019B01C 埋める待ち
@@ -802,16 +877,6 @@ void BsMenuItem::State_ShowOff()
     }
 }
 
-// 0x0019B2B0 アイテムＩＮ
-void BsMenuItem::State_ItemIn0()
-{
-    if (m_IsWithLetters == 1) {
-        Change(&BsMenuItem::State_ItemIn2);
-    } else {
-        Change(&BsMenuItem::State_ItemIn1);
-    }
-}
-
 // 0x0019B2F8 埋める待ち
 void BsMenuItem::Trans_BuryWait()
 {
@@ -828,51 +893,6 @@ void BsMenuItem::Trans_ShowOffInit()
 void BsMenuItem::Trans_ItemIn0()
 {
     // empty (in the original too)
-}
-
-// 0x0019B330 (name is ours)
-void BsMenuItem::Action_Timer10()
-{
-    BsTimeBelWindow::StartTimer(10);
-    Change(&BsMenuItem::State_Main);
-}
-
-// 0x0019B358 (name is ours)
-void BsMenuItem::Action_Timer15()
-{
-    BsTimeBelWindow::StartTimer(15);
-    Change(&BsMenuItem::State_Main);
-}
-
-// 0x0019B380 (name is ours)
-void BsMenuItem::Action_Quit()
-{
-    Change(&BsMenuItem::State_Main);
-}
-
-// 0x0019B39C (name is ours)
-void BsMenuItem::Action_RemoveHeadgear()
-{
-    SvPlayer* player = SvGetCurrentPlayer();
-    const SvFgName* headgear = player->playerAppearance.playerOutfit.GetHat();
-    if (headgear->Func30F704()) {
-        PlayerChangeHat(&SvFgName::s_Empty, 0);
-        camera::StartState2B();
-        Change(&BsMenuItem::State_MenuWait);
-        return;
-    }
-    SvPlayerInventory* inventory = &player->inventory;
-    const s32 slot = inventory->FindEmptySlot();
-    if (slot >= 0) {
-        camera::StartState2B();
-        Func2BFF98(inventory, slot, headgear, 0, 1);
-        PlayerChangeHat(&SvFgName::s_Empty, 0);
-        m_ItemWindow.UpdateIcon(slot);
-        Change(&BsMenuItem::State_MenuWait);
-        return;
-    }
-    m_Message = SYS_ERROR_POCKETS_FULL;
-    Change(&BsMenuItem::State_Warning);
 }
 
 // 0x0019B474 (name is ours)
@@ -1156,39 +1176,6 @@ bool BsMenuItem::BuildChoices(u32 slot)
     return true;
 }
 
-// 0x0019C4C4 植える待ち
-void BsMenuItem::State_PlantWait()
-{
-    SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
-    const fgobj::PlaceRequest::State state = fgobj::GetPlaceRequestState(m_PlaceHandle);
-    if (state == fgobj::PlaceRequest::STATE_SUCCESS) {
-        BsMenuMgr::CountPlanted(m_ItemWindow.GetItem(m_Slot));
-        Func2BFF98(inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
-        m_ItemWindow.UpdateIcon(m_Slot);
-        Change(&BsMenuItem::State_Main);
-    } else if (state == fgobj::PlaceRequest::STATE_FAIL) {
-        m_Message = SYS_ERROR_CANNOT_PLANT;
-        Change(&BsMenuItem::State_Warning);
-    }
-}
-
-// 0x0019C568 置く待ち
-void BsMenuItem::State_PutWait()
-{
-    SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
-    const fgobj::PlaceRequest::State state = fgobj::GetPlaceRequestState(m_PlaceHandle);
-    if (state == fgobj::PlaceRequest::STATE_SUCCESS) {
-        Func2BFF98(inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
-        m_ItemWindow.UpdateIcon(m_Slot);
-        m_ItemWindow.m_Control.EndDrag(true, SE_SYS_ITEM_ICON_SET);
-        Change(&BsMenuItem::State_Main);
-        BsNpcMgr::Func117AD8();
-    } else if (state == fgobj::PlaceRequest::STATE_FAIL) {
-        m_Message = SYS_ERROR_NO_SPACE;
-        Change(&BsMenuItem::State_Warning);
-    }
-}
-
 // 0x0019C614 植える待ち
 void BsMenuItem::Trans_PlantWait()
 {
@@ -1199,109 +1186,6 @@ void BsMenuItem::Trans_PlantWait()
 void BsMenuItem::Trans_PutWait()
 {
     // empty (in the original too)
-}
-
-// 0x0019C61C (name is ours)
-void BsMenuItem::Action_HangOnWall()
-{
-    bool hasCompany = false;
-    const bool isAlone = IsAloneInRoom();
-    if (netgame::IsMultiPlayer() && stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent()) && !isAlone) {
-        hasCompany = true;
-    }
-    if (!isAlone || hasCompany) {
-        m_Message = SYS_ERROR_WALLPAPER_COMPANY;
-        Change(&BsMenuItem::State_Warning);
-        return;
-    }
-    if (!stage::IsInOwnHouse()) {
-        m_Message = SYS_ERROR_WALLPAPER_TENT;
-        Change(&BsMenuItem::State_Warning);
-        return;
-    }
-    const SvFgName* item = m_ItemWindow.GetItem(m_Slot);
-    SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
-    SvFgName old(*Func6FA758(stage::GetCurrent())->GetWallpaper());
-    if (!BsCharRoomViewMgr::SetWallpaper(item, true)) {
-        m_Message = SYS_ERROR_WALLPAPER_COMPANY;
-        Change(&BsMenuItem::State_Warning);
-        return;
-    }
-    if (Func76BBF0(&old)) {
-        Func2BFF98(inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
-    } else {
-        Func2BFF98(inventory, m_Slot, &old, 0, 1);
-    }
-    m_ItemWindow.UpdateIcon(m_Slot);
-    Change(&BsMenuItem::State_Main);
-}
-
-// 0x0019C7B4 (name is ours)
-void BsMenuItem::Action_RemoveAccessory()
-{
-    SvPlayer* player = SvGetCurrentPlayer();
-    SvPlayerInventory* inventory = &player->inventory;
-    const s32 slot = inventory->FindEmptySlot();
-    if (slot >= 0) {
-        camera::StartState2B();
-        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetAccessory(), 0, 1);
-        PlayerChangeAccessory(&SvFgName::s_Empty, 0);
-        m_ItemWindow.UpdateIcon(slot);
-        Change(&BsMenuItem::State_MenuWait);
-        return;
-    }
-    m_Message = SYS_ERROR_POCKETS_FULL;
-    Change(&BsMenuItem::State_Warning);
-}
-
-// 0x0019C854 (name is ours)
-void BsMenuItem::Action_RemoveEquipment()
-{
-    SvPlayer* player = SvGetCurrentPlayer();
-    const SvFgName* equipment = player->playerAppearance.playerOutfit.GetHeldItem();
-    if (equipment->Func30F704()) {
-        PlayerStartChangeTool(&SvFgName::s_Empty, 0);
-        m_ItemWindow.RequestIconChange();
-        Change(&BsMenuItem::State_IconChangeWait);
-        return;
-    }
-    SvPlayerInventory* inventory = &player->inventory;
-    const s32 slot = inventory->FindEmptySlot();
-    if (slot >= 0) {
-        Func2BFF98(inventory, slot, equipment, 0, 1);
-        PlayerStartChangeTool(&SvFgName::s_Empty, 0);
-        m_ItemWindow.UpdateIcon(slot);
-        m_ItemWindow.RequestIconChange();
-        Change(&BsMenuItem::State_IconChangeWait);
-        return;
-    }
-    m_Message = SYS_ERROR_POCKETS_FULL;
-    Change(&BsMenuItem::State_Warning);
-}
-
-// 0x0019C940 (name is ours)
-void BsMenuItem::Action_Release()
-{
-    const SvFgName* item = m_ItemWindow.GetItem(m_Slot);
-    bool isReleased;
-    switch (item->GetKind()) {
-    case item::KIND_FISH:
-    case item::KIND_DIVE_FISH:
-        isReleased = PlayerStartThrowInsectfish(item, &m_ReleasePosition, true);
-        break;
-    case item::KIND_INSECT:
-    case item::KIND_SNOW_CRYSTAL:
-        isReleased = PlayerStartReleaseInsect(item, true);
-        break;
-    default:
-        Change(&BsMenuItem::State_MenuWait);
-        return;
-    }
-    if (isReleased) {
-        Func2BFF98(&SvGetCurrentPlayer()->inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
-        m_ItemWindow.UpdateIcon(m_Slot);
-    }
-    Change(&BsMenuItem::State_MenuWait);
 }
 
 // 0x0019C9F8 (name is ours)
@@ -1340,138 +1224,6 @@ bool BsMenuItem::BuildWalletChoices()
     return true;
 }
 
-// 0x0019CBCC open letter
-void BsMenuItem::State_OpenLetter()
-{
-    if (!m_ItemWindow.IsMoving() && !m_pLetterWindow->IsBusy()) {
-        Change(&BsMenuItem::State_Main);
-    }
-}
-
-// 0x0019CC14 処理待ち
-void BsMenuItem::State_Main()
-{
-    DragIconControl* control = &m_ItemWindow.m_Control;
-    const bool isNormal = control->m_pFunc == &ButtonActionControl::State_Normal;
-    const u32 flags = BsMenuTab::s_Flags;
-    if (flags & BsMenuTab::DO_NOT_UPDATE_BUTTONS) {
-        if (!control->m_IsDragging && isNormal) {
-            BsMenuTab::s_Flags = flags & ~BsMenuTab::DO_NOT_UPDATE_BUTTONS;
-        }
-    } else if (control->m_IsDragging || !isNormal) {
-        BsMenuTab::s_Flags = flags | BsMenuTab::DO_NOT_UPDATE_BUTTONS;
-    }
-    if (control->m_pFunc == &ButtonActionControl::State_Normal) {
-        control->m_Flags &= ~ButtonActionControl::DISABLED;
-    } else {
-        control->m_Flags |= ButtonActionControl::DISABLED;
-    }
-    // the name of the item under the cursor
-    if (control->CanShowName() &&
-        (static_cast<u32>(control->GetSelectedIndex()) < 16 ||
-         (m_pLetterWindow != NULL && m_pLetterWindow->IsLetterSlot(control->GetSelectedIndex())))) {
-        const s32 index = control->GetSelectedIndex();
-        if (m_HoverSlot != index && m_NameWindow.IsWaiting()) {
-            if (m_NameWindow.m_IsShown) {
-                if (index != -1) {
-                    m_NameWindow.Hide();
-                } else {
-                    m_NameWindow.Close();
-                }
-            } else {
-                m_HoverSlot = index;
-                if (index != -1) {
-                    // 0x0098D328 (guard 0x009509F0)
-                    static nn::math::VEC3 s_NameOffset(0.0f, 0.0f, 0.0f);
-                    script::WordFix<40> name;
-                    if (m_pLetterWindow != NULL && m_pLetterWindow->IsLetterSlot(m_HoverSlot)) {
-                        m_pLetterWindow->GetNodeMail(m_HoverSlot)->GetSenderName(&name);
-                    } else {
-                        m_ItemWindow.GetItemName(&name, m_HoverSlot);
-                    }
-                    m_NameWindow.Open(&name, control->GetCurrentParentPane(), &s_NameOffset);
-                }
-            }
-        }
-    } else {
-        if (m_NameWindow.m_IsShown) {
-            m_NameWindow.Close();
-        }
-        m_HoverSlot = -1;
-    }
-    if (control->IsSelectOkDone()) {
-        m_Choice.m_Window.SetNameVisible(BsMenuMgr::Get()->m_HandMode == 0);
-        if (control->IsSelectOkDone() && control->m_pDropTarget != NULL) {
-            // an icon was dropped on another one
-            SeID sound = SE_SYS_ITEM_ICON_SET;
-            m_Slot = control->GetCurrentIndex();
-            m_DropSlot = control->GetDropTargetIndex();
-            switch (m_DropSlot) {
-            case ItemDragWindow::SLOT_WALLET:
-                if (!PutBellsIntoWallet()) {
-                    return;
-                }
-                break;
-            case ItemDragWindow::SLOT_FIGURE:
-                DropOnFigure();
-                return;
-            case ItemDragWindow::SLOT_STAGE: {
-                m_ItemWindow.GetItem(m_Slot);
-                const SvFgName* item = m_ItemWindow.GetItem(m_Slot);
-                const SvPlayerInventory::ItemAppearance appearance = m_ItemWindow.GetAppearance(m_Slot);
-                if (stage::GetCurrent() != stage::NAME_ISLAND_TREASURE_HUNT &&
-                    m_ItemWindow.Func26FEA0(item, appearance)) {
-                    Action_PutDown();
-                    return;
-                }
-                Action_Plant();
-                return;
-            }
-            default:
-                if (m_pLetterWindow != NULL && m_pLetterWindow->IsLetterSlot(m_Slot) &&
-                    m_pLetterWindow->IsLetterSlot(m_DropSlot)) {
-                    SwapLetters();
-                } else {
-                    sound = DropItem();
-                    if (sound == 0) {
-                        return;
-                    }
-                }
-                break;
-            }
-            control->EndDrag(m_DropSlot != ItemDragWindow::SLOT_WALLET, sound);
-            return;
-        }
-        m_Slot = control->GetPressedIndex();
-        if (m_Slot == LetterDragItemWindow::BUTTON_SLOT) {
-            if (m_pLetterWindow->m_IsOpen) {
-                Change(&BsMenuItem::State_CloseLetter);
-            } else {
-                Change(&BsMenuItem::State_OpenLetter);
-            }
-            return;
-        }
-    } else {
-        if (!control->IsSelectOkDone() && !control->IsSelectOkOngoing()) {
-            return;
-        }
-        if (m_NameWindow.m_IsShown) {
-            return;
-        }
-        m_Choice.m_Window.SetNameVisible(BsMenuMgr::Get()->m_HandMode == 0);
-        BsMenuTab::s_Flags |= BsMenuTab::DO_NOT_UPDATE_BUTTONS;
-        if ((control->IsSelectOkDone() || control->IsSelectOkOngoing()) && control->m_pDropTarget != NULL) {
-            return;
-        }
-        m_Slot = control->GetSelectedIndex();
-        if (!(m_pLetterWindow != NULL && m_pLetterWindow->IsLetterSlot(m_Slot)) && !m_ItemWindow.IsPocketSlot(m_Slot)) {
-            return;
-        }
-    }
-    ShowChoices();
-    Change(&BsMenuItem::State_SelectWait);
-}
-
 // 0x0019D268 open letter
 void BsMenuItem::Trans_OpenLetter()
 {
@@ -1487,57 +1239,6 @@ void BsMenuItem::Trans_Main()
     m_ItemWindow.EndDrag();
     m_Slot = -1;
     m_HoverSlot = -1;
-}
-
-// 0x0019D2C0 (name is ours)
-void BsMenuItem::Action_Read()
-{
-    BsMenuTab::s_Flags |= BsMenuTab::DO_NOT_UPDATE_BUTTONS;
-    SvMail* mail = m_pLetterWindow->GetMail(m_Slot);
-    if (mail->GetStatus() == SvMail::STATUS_UNREAD) {
-        mail->MarkOpened();
-        m_pLetterWindow->UpdateLetterIcon(m_Slot);
-    }
-    m_HandMode = BsMenuMgr::Get()->m_HandMode;
-    BsMenuMgr::OpenLetterMgr(mail, 1, LETTER_MGR_KIND);
-    m_pWaitFunc = &BsMenuLetterMgr::IsOpen;
-    Change(&BsMenuItem::State_ChildMenuShowWait);
-}
-
-// 0x0019D35C (name is ours)
-void BsMenuItem::Action_RemoveShoes()
-{
-    SvPlayer* player = SvGetCurrentPlayer();
-    SvPlayerInventory* inventory = &player->inventory;
-    const s32 slot = inventory->FindEmptySlot();
-    if (slot >= 0) {
-        camera::StartState2B();
-        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetShoes(), 0, 1);
-        PlayerChangeShoes(&SvFgName::s_Empty, 0);
-        m_ItemWindow.UpdateIcon(slot);
-        Change(&BsMenuItem::State_MenuWait);
-        return;
-    }
-    m_Message = SYS_ERROR_POCKETS_FULL;
-    Change(&BsMenuItem::State_Warning);
-}
-
-// 0x0019D3FC (name is ours)
-void BsMenuItem::Action_RemoveSocks()
-{
-    SvPlayer* player = SvGetCurrentPlayer();
-    SvPlayerInventory* inventory = &player->inventory;
-    const s32 slot = inventory->FindEmptySlot();
-    if (slot >= 0) {
-        camera::StartState2B();
-        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetShownSocks(), 0, 1);
-        PlayerChangeSocks(&SvFgName::s_Empty, 0);
-        m_ItemWindow.UpdateIcon(slot);
-        Change(&BsMenuItem::State_MenuWait);
-        return;
-    }
-    m_Message = SYS_ERROR_POCKETS_FULL;
-    Change(&BsMenuItem::State_Warning);
 }
 
 // 0x0019D49C (name is ours)
@@ -1691,15 +1392,6 @@ void BsMenuItem::State_ItemIcon()
     }
 }
 
-// 0x0019DE20 アイテム一時退避
-void BsMenuItem::State_TempOut()
-{
-    if (!m_ItemWindow.IsMoving()) {
-        StopSelf();
-        Change(&BsMenuItem::State_Wait);
-    }
-}
-
 // 0x0019DE58 警告表示
 void BsMenuItem::State_Warning()
 {
@@ -1790,22 +1482,6 @@ void BsMenuItem::Action_SpreadOnFloor()
     Change(&BsMenuItem::State_Main);
 }
 
-// 0x0019E1B0 (name is ours)
-void BsMenuItem::Action_WriteLetter()
-{
-    camera::EndState();
-    if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
-        m_Message = SYS_ERROR_LETTER_DREAM;
-        Change(&BsMenuItem::State_Warning);
-    } else if (Func71E954(SvGetCurrentPlayer()->letters) < 0) {
-        m_Message = SYS_ERROR_MAIL_FULL;
-        Change(&BsMenuItem::State_Warning);
-    } else {
-        m_IsChangeAddressee = false;
-        Change(&BsMenuItem::State_AddresseeInit);
-    }
-}
-
 // 0x0019E240 (name is ours)
 void BsMenuItem::Action_Stop()
 {
@@ -1845,45 +1521,6 @@ void BsMenuItem::Trans_ItemIn2()
 void BsMenuItem::Trans_MenuWait()
 {
     // empty (in the original too)
-}
-
-// 0x0019E348 (name is ours)
-void BsMenuItem::Action_OpenPresent()
-{
-    SvPlayer* player = SvGetCurrentPlayer();
-    SvPlayerInventory* inventory = &player->inventory;
-    // whether the player has every item of the present group in the catalog
-    SvFgName first(static_cast<SvFgName::ID>(SvFgName::USUAL_BEGIN));
-    const item::ParamItemEntry* param = item::GetParamItemEntry(first);
-    bool isAllOwned = true;
-    const bool isAnyRegion = (GetGardenData()->townData.region >> 4) == 0;
-    for (u32 i = 0; i < PARAM_ITEM_NUM; i++, param++) {
-        if (param->group < ITEM_GROUP_NUM && param->group == PRESENT_GROUP &&
-            (isAnyRegion || !(param->unk_0x1B[0] & 1))) {
-            SvFgName id(static_cast<SvFgName::ID>(SvFgName::USUAL_BEGIN + i));
-            const bool isMissing = !player->unlockedItems.IsUnlocked(id);
-            if (isMissing) {
-                isAllOwned = false;
-            }
-        }
-    }
-    SvFgNameSet set;
-    if (isAllOwned) {
-        const u32 random = GetRandom(100);
-        if (random >= 95) {
-            set.SetupFgNameSet(RARE_PRESENT_GROUP);
-        } else if (random >= 50) {
-            set.SetupFgNameSet(OTHER_PRESENT_GROUP);
-        } else {
-            set.SetupFgNameSet(PRESENT_GROUP);
-        }
-    } else {
-        set.SetupFgNameSet(PRESENT_GROUP);
-    }
-    SvFgName present = set.PickFgName();
-    Func2BFF98(inventory, m_Slot, &present, 0, 1);
-    m_ItemWindow.GetIconNode(m_Slot)->Func2B8E78(0, &present);
-    Change(&BsMenuItem::State_ItemIcon);
 }
 
 // 0x0019E51C (name is ours)
@@ -1947,94 +1584,11 @@ void BsMenuItem::Action_Grab()
     Change(&BsMenuItem::State_Main);
 }
 
-// 0x0019E7F4 (name is ours)
-void BsMenuItem::Action_RemoveWetSuit()
-{
-    SvPlayer* player = SvGetCurrentPlayer();
-    SvPlayerInventory* inventory = &player->inventory;
-    const s32 slot = inventory->FindEmptySlot();
-    if (slot >= 0) {
-        camera::StartState2B();
-        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetTopWear(), 0, 1);
-        PlayerChangeTopWear(&SvFgName::s_Empty, 0);
-        m_ItemWindow.UpdateIcon(slot);
-        Change(&BsMenuItem::State_MenuWait);
-        return;
-    }
-    m_Message = SYS_ERROR_POCKETS_FULL;
-    Change(&BsMenuItem::State_Warning);
-}
-
-// 0x0019E894 (name is ours)
-void BsMenuItem::Action_Time()
-{
-    s32 message;
-    if (GetGardenPlus()->data.npcData.villagers.unk_0x173EC.unk_0x46.unk_0x9 < 4) {
-        // hide-and-seek
-        if (netgame::IsMultiPlayer() && !netgame::IsHost()) {
-            message = SYS_ERROR_STOPWATCH_HIDE_AND_SEEK_OTHER;
-        } else {
-            message = SYS_ERROR_STOPWATCH_HIDE_AND_SEEK;
-        }
-    } else if (BsTimeBelWindow::IsWeeding()) {
-        message = SYS_ERROR_STOPWATCH_WEEDS;
-    } else if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
-        message = SYS_ERROR_STOPWATCH_DREAM;
-    } else {
-        script::ChoiceStandardItem* choice = &m_TimerChoice;
-        choice->m_Window.SetNameVisible(BsMenuMgr::Get()->m_HandMode == 0);
-        DragIconControl* control = &m_ItemWindow.m_Control;
-        choice->m_Window.m_pAttachPane = control->GetCurrentParentPane();
-        nn::math::VEC3 position;
-        control->GetCurrentPosition(&position);
-        choice->m_Window.m_AttachPosition = position;
-        choice->m_Window.SetNameVisible(false);
-        const char file[12] = "SYS_2D_UI";
-        script::ChoiceItemData choices[script::ChoiceStandardItem::ITEM_NUM];
-        choices[0].SetLabel(file, SYS_2D_UI_3_MINUTES, 0, 0, TIMER_ACTION_3, script::ChoiceItem::KIND_SELECT_ITEM);
-        choices[1].SetLabel(file, SYS_2D_UI_5_MINUTES, 0, 0, TIMER_ACTION_5, script::ChoiceItem::KIND_SELECT_ITEM);
-        choices[2].SetLabel(file, SYS_2D_UI_10_MINUTES, 0, 0, TIMER_ACTION_10, script::ChoiceItem::KIND_SELECT_ITEM);
-        choices[3].SetLabel(file, SYS_2D_UI_15_MINUTES, 0, 0, TIMER_ACTION_15, script::ChoiceItem::KIND_SELECT_ITEM);
-        choices[4].SetLabel(file, SYS_2D_UI_CANCEL, 0, 0, TIMER_ACTION_CANCEL, script::ChoiceItem::KIND_CANCEL);
-        choice->Start(5, 4);
-        for (s32 i = 0; i < 5; i++) {
-            choice->SetItem(i, &choices[i]);
-        }
-        choice->Stop();
-        choice->CallBegin(NULL, NULL, NULL);
-        Change(&BsMenuItem::State_TimerSelectWait);
-        return;
-    }
-    m_Message = message;
-    Change(&BsMenuItem::State_Warning);
-}
-
-// 0x0019EB1C (name is ours)
-void BsMenuItem::Action_Open()
-{
-    SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
-    SvFgName item(*m_ItemWindow.GetItem(m_Slot));
-    if (item.Unwrap()) {
-        Func2BFF98(inventory, m_Slot, &item, 0, 1);
-        PlayerUpdateCensusPicturesReceived();
-    }
-    m_ItemWindow.GetIconNode(m_Slot)->Func2B8E78(2, &item);
-    Change(&BsMenuItem::State_ItemIcon);
-}
-
 // 0x0019EBBC slot 0x64 (name is ours)
 // 0x00776E58 (thunk)
 void BsMenuItem::GetWord2C0(script::IWord* word, u32 /* index */)
 {
     word->Copy(script::WordFix<33>(*m_ItemWindow.GetItem(m_Slot), NULL));
-}
-
-// 0x0019EC1C 子メニュー表示待ち
-void BsMenuItem::State_ChildMenuShowWait()
-{
-    if (m_pWaitFunc()) {
-        Change(&BsMenuItem::State_ChildMenuEnd);
-    }
 }
 
 // 0x0019EC4C 子メニュー表示待ち
@@ -2059,18 +1613,6 @@ void BsMenuItem::Action_Rewrite()
     Change(&BsMenuItem::State_ItemOut);
     BsMenuMgr::Get()->m_pBsHandCursor->Disable();
     BsMenuMgr::Get()->m_HandMode = 0;
-}
-
-// 0x0019ED0C (name is ours)
-void BsMenuItem::Action_OpenGift()
-{
-    SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
-    const SvPlayerInventory::ItemAppearance appearance = inventory->GetAppearance(m_Slot);
-    inventory->SetAppearance(m_Slot, SvPlayerInventory::ITEM_APPEARANCE_DEFAULT);
-    const u32 slot = m_Slot;
-    const SvFgName* item = m_ItemWindow.GetItem(slot);
-    m_ItemWindow.GetIconNode(slot)->Func2B8E78(appearance != SvPlayerInventory::ITEM_APPEARANCE_PRESENT, item);
-    Change(&BsMenuItem::State_ItemIcon);
 }
 
 // 0x0019ED90 (name is ours)
@@ -2240,23 +1782,6 @@ void BsMenuItem::Action_WearMannequin()
     Change(&BsMenuItem::State_Main);
 }
 
-// 0x0019F1C8 (name is ours)
-void BsMenuItem::Action_CheckBingoCard()
-{
-    BsMenuMgr::OpenNextBingoCard();
-    m_pWaitFunc = &BsMenuBingoCard::IsOpen;
-    Change(&BsMenuItem::State_LookInit);
-}
-
-// 0x0019F1F8 (name is ours)
-void BsMenuItem::Action_CheckSantaSack()
-{
-    BsMenuMgr::s_pIconReader = &m_ItemWindow.m_IconReader;
-    BsMenuMgr::OpenNextSantaBagView();
-    m_pWaitFunc = &BsMenuSantaBagView::IsOpen;
-    Change(&BsMenuItem::State_ChildMenuShowWait);
-}
-
 // 0x0019F23C みるinit
 void BsMenuItem::State_LookInit()
 {
@@ -2295,6 +1820,452 @@ void BsMenuItem::State_Look()
         m_pShowOff->Close();
         Change(&BsMenuItem::State_LookEnd);
     }
+}
+
+// 0x0019EC1C 子メニュー表示待ち
+void BsMenuItem::State_ChildMenuShowWait()
+{
+    if (m_pWaitFunc()) {
+        Change(&BsMenuItem::State_ChildMenuEnd);
+    }
+}
+
+// 0x0019ADC0 (name is ours)
+void BsMenuItem::Action_PutDown()
+{
+    if (stage::IsInPrivateRoom() && !stage::IsAloneInPrivateRoom()) {
+        if (stage::GetPrivateRoomState() == 2) {
+            m_Message = SYS_ERROR_PLACE_COMPANY;
+        } else if (stage::GetPrivateRoomState() == 3) {
+            m_Message = SYS_ERROR_EXHIBITION_COMPANY;
+        }
+        Change(&BsMenuItem::State_Warning);
+        return;
+    }
+    const SvFgName* item = m_ItemWindow.GetItem(m_Slot);
+    if (stage::IsKind(stage::KIND_MUSEUM_SHOWROOM, stage::GetCurrent()) && !Func769230(item) && !item->Func769190()) {
+        m_Message = SYS_ERROR_EXHIBITION_ITEM;
+        Change(&BsMenuItem::State_Warning);
+        return;
+    }
+    if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent()) && item->Func30B658()) {
+        PlaceFurniture(item);
+        return;
+    }
+    m_PlaceHandle = fgobj::RequestThrow(item);
+    if (m_PlaceHandle == -1) {
+        m_Message = SYS_ERROR_NO_SPACE;
+        Change(&BsMenuItem::State_Warning);
+        return;
+    }
+    camera::EndState();
+    Change(&BsMenuItem::State_PutWait);
+}
+
+// 0x0019AD34 (name is ours)
+void BsMenuItem::Action_Plant()
+{
+    if (fgobj::FindHoleAroundPlayer(&m_BuryX, &m_BuryZ)) {
+        Action_Bury();
+        return;
+    }
+    m_PlaceHandle = fgobj::RequestPlant(m_ItemWindow.GetItem(m_Slot));
+    if (m_PlaceHandle != -1) {
+        camera::EndState();
+        Change(&BsMenuItem::State_PlantWait);
+    } else {
+        m_Message = SYS_ERROR_CANNOT_PLANT;
+        Change(&BsMenuItem::State_Warning);
+    }
+}
+
+// 0x0019A258 (name is ours)
+void BsMenuItem::Action_Bury()
+{
+    SvFgName item;
+    if (m_IsFromLetter == 1) {
+        item = m_pLetterWindow->GetMail(m_Slot)->GetTimeCapsuleItem();
+    } else if (IsMtFruit(*m_ItemWindow.GetItem(m_Slot))) {
+        // one fruit of a basket
+        item = SvFgName(static_cast<SvFgName::ID>(GetSingleFruitId(*m_ItemWindow.GetItem(m_Slot))));
+    } else {
+        item = *m_ItemWindow.GetItem(m_Slot);
+    }
+    m_PlaceHandle = fgobj::RequestBury(item, m_BuryX, m_BuryZ);
+    if (m_PlaceHandle != -1) {
+        camera::EndState();
+        Change(&BsMenuItem::State_BuryWait);
+    } else {
+        m_Message = SYS_ERROR_CANNOT_BURY;
+        Change(&BsMenuItem::State_Warning);
+    }
+}
+
+// 0x0019ACB0 (name is ours)
+void BsMenuItem::Action_Wear()
+{
+    OutfitAccessor outfit(&SvGetCurrentPlayer()->playerAppearance.playerOutfit);
+    if (m_ItemWindow.Equip(m_Slot, &outfit, true, false)) {
+        Change(&BsMenuItem::State_MenuWait);
+    } else {
+        m_Message = m_ItemWindow.m_Message;
+        Change(&BsMenuItem::State_Warning);
+    }
+}
+
+// 0x0019B39C (name is ours)
+void BsMenuItem::Action_RemoveHeadgear()
+{
+    SvPlayer* player = SvGetCurrentPlayer();
+    const SvFgName* headgear = player->playerAppearance.playerOutfit.GetHat();
+    if (headgear->Func30F704()) {
+        PlayerChangeHat(&SvFgName::s_Empty, 0);
+        camera::StartState2B();
+        Change(&BsMenuItem::State_MenuWait);
+        return;
+    }
+    SvPlayerInventory* inventory = &player->inventory;
+    const s32 slot = inventory->FindEmptySlot();
+    if (slot >= 0) {
+        camera::StartState2B();
+        Func2BFF98(inventory, slot, headgear, 0, 1);
+        PlayerChangeHat(&SvFgName::s_Empty, 0);
+        m_ItemWindow.UpdateIcon(slot);
+        Change(&BsMenuItem::State_MenuWait);
+        return;
+    }
+    m_Message = SYS_ERROR_POCKETS_FULL;
+    Change(&BsMenuItem::State_Warning);
+}
+
+// 0x0019C7B4 (name is ours)
+void BsMenuItem::Action_RemoveAccessory()
+{
+    SvPlayer* player = SvGetCurrentPlayer();
+    SvPlayerInventory* inventory = &player->inventory;
+    const s32 slot = inventory->FindEmptySlot();
+    if (slot >= 0) {
+        camera::StartState2B();
+        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetAccessory(), 0, 1);
+        PlayerChangeAccessory(&SvFgName::s_Empty, 0);
+        m_ItemWindow.UpdateIcon(slot);
+        Change(&BsMenuItem::State_MenuWait);
+        return;
+    }
+    m_Message = SYS_ERROR_POCKETS_FULL;
+    Change(&BsMenuItem::State_Warning);
+}
+
+// 0x0019C854 (name is ours)
+void BsMenuItem::Action_RemoveEquipment()
+{
+    SvPlayer* player = SvGetCurrentPlayer();
+    const SvFgName* equipment = player->playerAppearance.playerOutfit.GetHeldItem();
+    if (equipment->Func30F704()) {
+        PlayerStartChangeTool(&SvFgName::s_Empty, 0);
+        m_ItemWindow.RequestIconChange();
+        Change(&BsMenuItem::State_IconChangeWait);
+        return;
+    }
+    SvPlayerInventory* inventory = &player->inventory;
+    const s32 slot = inventory->FindEmptySlot();
+    if (slot >= 0) {
+        Func2BFF98(inventory, slot, equipment, 0, 1);
+        PlayerStartChangeTool(&SvFgName::s_Empty, 0);
+        m_ItemWindow.UpdateIcon(slot);
+        m_ItemWindow.RequestIconChange();
+        Change(&BsMenuItem::State_IconChangeWait);
+        return;
+    }
+    m_Message = SYS_ERROR_POCKETS_FULL;
+    Change(&BsMenuItem::State_Warning);
+}
+
+// 0x0019A40C (name is ours)
+void BsMenuItem::Action_ShowOff()
+{
+    if (PlayerStartMenuShowOff(m_ItemWindow.GetItem(m_Slot))) {
+        Change(&BsMenuItem::State_ShowOffInit);
+    } else {
+        Change(&BsMenuItem::State_Main);
+    }
+}
+
+// 0x00199B8C (name is ours)
+void BsMenuItem::Action_Eat()
+{
+    const SvFgName* item = m_ItemWindow.GetItem(m_Slot);
+    item->GetKind();
+    m_UsedItem = SvFgName::s_Empty;
+    if (PlayerStartEatItem(item, &m_UsedItem, 0)) {
+        Func2BFF98(&SvGetCurrentPlayer()->inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
+        m_ItemWindow.UpdateIcon(m_Slot);
+    }
+    Change(&BsMenuItem::State_EatWait);
+}
+
+// 0x0019A04C (name is ours)
+void BsMenuItem::DropOnFigure()
+{
+    SvFgName item(*m_ItemWindow.GetItem(m_Slot));
+    OutfitAccessor outfit(&SvGetCurrentPlayer()->playerAppearance.playerOutfit);
+    if (m_ItemWindow.CanEquip(&item, &outfit) || item.GetKind() == item::KIND_SANTA_SACK) {
+        OutfitAccessor playerOutfit(&SvGetCurrentPlayer()->playerAppearance.playerOutfit);
+        if (m_ItemWindow.Equip(m_Slot, &playerOutfit, true, false)) {
+            Change(&BsMenuItem::State_MenuWait);
+        } else {
+            m_Message = m_ItemWindow.m_Message;
+            Change(&BsMenuItem::State_Warning);
+        }
+    } else if (stage::GetCurrent() != stage::NAME_ISLAND_MAZE && item.GetItemEatKind()) {
+        const SvFgName* pocket = m_ItemWindow.GetItem(m_Slot);
+        pocket->GetKind();
+        m_UsedItem = SvFgName::s_Empty;
+        if (PlayerStartEatItem(pocket, &m_UsedItem, 0)) {
+            Func2BFF98(&SvGetCurrentPlayer()->inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
+            m_ItemWindow.UpdateIcon(m_Slot);
+        }
+        Change(&BsMenuItem::State_EatWait);
+    } else if (item.GetKind() == item::KIND_MEDICINE && PlayerStartUseMedicine(true)) {
+        Func2BFF98(&SvGetCurrentPlayer()->inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
+        m_ItemWindow.UpdateIcon(m_Slot);
+        Change(&BsMenuItem::State_Main);
+    }
+}
+
+// 0x0019C940 (name is ours)
+void BsMenuItem::Action_Release()
+{
+    const SvFgName* item = m_ItemWindow.GetItem(m_Slot);
+    bool isReleased;
+    switch (item->GetKind()) {
+    case item::KIND_FISH:
+    case item::KIND_DIVE_FISH:
+        isReleased = PlayerStartThrowInsectfish(item, &m_ReleasePosition, true);
+        break;
+    case item::KIND_INSECT:
+    case item::KIND_SNOW_CRYSTAL:
+        isReleased = PlayerStartReleaseInsect(item, true);
+        break;
+    default:
+        Change(&BsMenuItem::State_MenuWait);
+        return;
+    }
+    if (isReleased) {
+        Func2BFF98(&SvGetCurrentPlayer()->inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
+        m_ItemWindow.UpdateIcon(m_Slot);
+    }
+    Change(&BsMenuItem::State_MenuWait);
+}
+
+// 0x0019D35C (name is ours)
+void BsMenuItem::Action_RemoveShoes()
+{
+    SvPlayer* player = SvGetCurrentPlayer();
+    SvPlayerInventory* inventory = &player->inventory;
+    const s32 slot = inventory->FindEmptySlot();
+    if (slot >= 0) {
+        camera::StartState2B();
+        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetShoes(), 0, 1);
+        PlayerChangeShoes(&SvFgName::s_Empty, 0);
+        m_ItemWindow.UpdateIcon(slot);
+        Change(&BsMenuItem::State_MenuWait);
+        return;
+    }
+    m_Message = SYS_ERROR_POCKETS_FULL;
+    Change(&BsMenuItem::State_Warning);
+}
+
+// 0x0019D3FC (name is ours)
+void BsMenuItem::Action_RemoveSocks()
+{
+    SvPlayer* player = SvGetCurrentPlayer();
+    SvPlayerInventory* inventory = &player->inventory;
+    const s32 slot = inventory->FindEmptySlot();
+    if (slot >= 0) {
+        camera::StartState2B();
+        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetShownSocks(), 0, 1);
+        PlayerChangeSocks(&SvFgName::s_Empty, 0);
+        m_ItemWindow.UpdateIcon(slot);
+        Change(&BsMenuItem::State_MenuWait);
+        return;
+    }
+    m_Message = SYS_ERROR_POCKETS_FULL;
+    Change(&BsMenuItem::State_Warning);
+}
+
+// 0x0019E348 (name is ours)
+void BsMenuItem::Action_OpenPresent()
+{
+    SvPlayer* player = SvGetCurrentPlayer();
+    SvPlayerInventory* inventory = &player->inventory;
+    // whether the player has every item of the present group in the catalog
+    SvFgName first(static_cast<SvFgName::ID>(SvFgName::USUAL_BEGIN));
+    const item::ParamItemEntry* param = item::GetParamItemEntry(first);
+    bool isAllOwned = true;
+    const bool isAnyRegion = (GetGardenData()->townData.region >> 4) == 0;
+    for (u32 i = 0; i < PARAM_ITEM_NUM; i++, param++) {
+        if (param->group < ITEM_GROUP_NUM && param->group == PRESENT_GROUP &&
+            (isAnyRegion || !(param->unk_0x1B[0] & 1))) {
+            SvFgName id(static_cast<SvFgName::ID>(SvFgName::USUAL_BEGIN + i));
+            const bool isMissing = !player->unlockedItems.IsUnlocked(id);
+            if (isMissing) {
+                isAllOwned = false;
+            }
+        }
+    }
+    SvFgNameSet set;
+    if (isAllOwned) {
+        const u32 random = GetRandom(100);
+        if (random >= 95) {
+            set.SetupFgNameSet(RARE_PRESENT_GROUP);
+        } else if (random >= 50) {
+            set.SetupFgNameSet(OTHER_PRESENT_GROUP);
+        } else {
+            set.SetupFgNameSet(PRESENT_GROUP);
+        }
+    } else {
+        set.SetupFgNameSet(PRESENT_GROUP);
+    }
+    SvFgName present = set.PickFgName();
+    Func2BFF98(inventory, m_Slot, &present, 0, 1);
+    m_ItemWindow.GetIconNode(m_Slot)->Func2B8E78(0, &present);
+    Change(&BsMenuItem::State_ItemIcon);
+}
+
+// 0x0019D2C0 (name is ours)
+void BsMenuItem::Action_Read()
+{
+    BsMenuTab::s_Flags |= BsMenuTab::DO_NOT_UPDATE_BUTTONS;
+    SvMail* mail = m_pLetterWindow->GetMail(m_Slot);
+    if (mail->GetStatus() == SvMail::STATUS_UNREAD) {
+        mail->MarkOpened();
+        m_pLetterWindow->UpdateLetterIcon(m_Slot);
+    }
+    m_HandMode = BsMenuMgr::Get()->m_HandMode;
+    BsMenuMgr::OpenLetterMgr(mail, 1, LETTER_MGR_KIND);
+    m_pWaitFunc = &BsMenuLetterMgr::IsOpen;
+    Change(&BsMenuItem::State_ChildMenuShowWait);
+}
+
+// 0x0019E7F4 (name is ours)
+void BsMenuItem::Action_RemoveWetSuit()
+{
+    SvPlayer* player = SvGetCurrentPlayer();
+    SvPlayerInventory* inventory = &player->inventory;
+    const s32 slot = inventory->FindEmptySlot();
+    if (slot >= 0) {
+        camera::StartState2B();
+        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetTopWear(), 0, 1);
+        PlayerChangeTopWear(&SvFgName::s_Empty, 0);
+        m_ItemWindow.UpdateIcon(slot);
+        Change(&BsMenuItem::State_MenuWait);
+        return;
+    }
+    m_Message = SYS_ERROR_POCKETS_FULL;
+    Change(&BsMenuItem::State_Warning);
+}
+
+// 0x0019E894 (name is ours)
+void BsMenuItem::Action_Time()
+{
+    s32 message;
+    if (GetGardenPlus()->data.npcData.villagers.unk_0x173EC.unk_0x46.unk_0x9 < 4) {
+        // hide-and-seek
+        if (netgame::IsMultiPlayer() && !netgame::IsHost()) {
+            message = SYS_ERROR_STOPWATCH_HIDE_AND_SEEK_OTHER;
+        } else {
+            message = SYS_ERROR_STOPWATCH_HIDE_AND_SEEK;
+        }
+    } else if (BsTimeBelWindow::IsWeeding()) {
+        message = SYS_ERROR_STOPWATCH_WEEDS;
+    } else if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
+        message = SYS_ERROR_STOPWATCH_DREAM;
+    } else {
+        script::ChoiceStandardItem* choice = &m_TimerChoice;
+        choice->m_Window.SetNameVisible(BsMenuMgr::Get()->m_HandMode == 0);
+        DragIconControl* control = &m_ItemWindow.m_Control;
+        choice->m_Window.m_pAttachPane = control->GetCurrentParentPane();
+        nn::math::VEC3 position;
+        control->GetCurrentPosition(&position);
+        choice->m_Window.m_AttachPosition = position;
+        choice->m_Window.SetNameVisible(false);
+        const char file[12] = "SYS_2D_UI";
+        script::ChoiceItemData choices[script::ChoiceStandardItem::ITEM_NUM];
+        choices[0].SetLabel(file, SYS_2D_UI_3_MINUTES, 0, 0, TIMER_ACTION_3, script::ChoiceItem::KIND_SELECT_ITEM);
+        choices[1].SetLabel(file, SYS_2D_UI_5_MINUTES, 0, 0, TIMER_ACTION_5, script::ChoiceItem::KIND_SELECT_ITEM);
+        choices[2].SetLabel(file, SYS_2D_UI_10_MINUTES, 0, 0, TIMER_ACTION_10, script::ChoiceItem::KIND_SELECT_ITEM);
+        choices[3].SetLabel(file, SYS_2D_UI_15_MINUTES, 0, 0, TIMER_ACTION_15, script::ChoiceItem::KIND_SELECT_ITEM);
+        choices[4].SetLabel(file, SYS_2D_UI_CANCEL, 0, 0, TIMER_ACTION_CANCEL, script::ChoiceItem::KIND_CANCEL);
+        choice->Start(5, 4);
+        for (s32 i = 0; i < 5; i++) {
+            choice->SetItem(i, &choices[i]);
+        }
+        choice->Stop();
+        choice->CallBegin(NULL, NULL, NULL);
+        Change(&BsMenuItem::State_TimerSelectWait);
+        return;
+    }
+    m_Message = message;
+    Change(&BsMenuItem::State_Warning);
+}
+
+// 0x0019EB1C (name is ours)
+void BsMenuItem::Action_Open()
+{
+    SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
+    SvFgName item(*m_ItemWindow.GetItem(m_Slot));
+    if (item.Unwrap()) {
+        Func2BFF98(inventory, m_Slot, &item, 0, 1);
+        PlayerUpdateCensusPicturesReceived();
+    }
+    m_ItemWindow.GetIconNode(m_Slot)->Func2B8E78(2, &item);
+    Change(&BsMenuItem::State_ItemIcon);
+}
+
+// 0x0019ED0C (name is ours)
+void BsMenuItem::Action_OpenGift()
+{
+    SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
+    const SvPlayerInventory::ItemAppearance appearance = inventory->GetAppearance(m_Slot);
+    inventory->SetAppearance(m_Slot, SvPlayerInventory::ITEM_APPEARANCE_DEFAULT);
+    const u32 slot = m_Slot;
+    const SvFgName* item = m_ItemWindow.GetItem(slot);
+    m_ItemWindow.GetIconNode(slot)->Func2B8E78(appearance != SvPlayerInventory::ITEM_APPEARANCE_PRESENT, item);
+    Change(&BsMenuItem::State_ItemIcon);
+}
+
+// 0x0019F1C8 (name is ours)
+void BsMenuItem::Action_CheckBingoCard()
+{
+    BsMenuMgr::OpenNextBingoCard();
+    m_pWaitFunc = &BsMenuBingoCard::IsOpen;
+    Change(&BsMenuItem::State_LookInit);
+}
+
+// 0x0019E1B0 (name is ours)
+void BsMenuItem::Action_WriteLetter()
+{
+    camera::EndState();
+    if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
+        m_Message = SYS_ERROR_LETTER_DREAM;
+        Change(&BsMenuItem::State_Warning);
+    } else if (Func71E954(SvGetCurrentPlayer()->letters) < 0) {
+        m_Message = SYS_ERROR_MAIL_FULL;
+        Change(&BsMenuItem::State_Warning);
+    } else {
+        m_IsChangeAddressee = false;
+        Change(&BsMenuItem::State_AddresseeInit);
+    }
+}
+
+// 0x0019F1F8 (name is ours)
+void BsMenuItem::Action_CheckSantaSack()
+{
+    BsMenuMgr::s_pIconReader = &m_ItemWindow.m_IconReader;
+    BsMenuMgr::OpenNextSantaBagView();
+    m_pWaitFunc = &BsMenuSantaBagView::IsOpen;
+    Change(&BsMenuItem::State_ChildMenuShowWait);
 }
 
 // 0x0019F38C 子メニュー終了
@@ -2357,6 +2328,35 @@ void BsMenuItem::State_AddresseeInit()
         m_pAddressWindow->m_HandMode = m_Choice.m_Window.m_HandMode;
         m_pAddressWindow->Open(m_ItemWindow.m_Control.GetCurrentParentPane());
         Change(&BsMenuItem::State_AddresseeWait);
+    }
+}
+
+// 0x0019B2B0 アイテムＩＮ
+void BsMenuItem::State_ItemIn0()
+{
+    if (m_IsWithLetters == 1) {
+        Change(&BsMenuItem::State_ItemIn2);
+    } else {
+        Change(&BsMenuItem::State_ItemIn1);
+    }
+}
+
+// 0x0019AB50 アイテムＯＵＴ
+void BsMenuItem::State_ItemOut()
+{
+    if (!m_ItemWindow.IsMoving()) {
+        BsMenuTab::s_Flags &= ~(BsMenuTab::MENU_IN | BsMenuTab::MENU_IN_DONE);
+        StopSelf();
+        Change(&BsMenuItem::State_Wait);
+    }
+}
+
+// 0x0019DE20 アイテム一時退避
+void BsMenuItem::State_TempOut()
+{
+    if (!m_ItemWindow.IsMoving()) {
+        StopSelf();
+        Change(&BsMenuItem::State_Wait);
     }
 }
 

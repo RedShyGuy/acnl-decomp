@@ -101,6 +101,18 @@ void ButtonActionNodeEx::Select(bool select, bool sound)
     Animate(m_IsBack == 1 ? m_SelectBack : m_Select, select);
 }
 
+// animates the touch and select animations of the current side (name is ours)
+static inline void AnimateTouchSelect(ButtonActionNodeEx* node, bool touch)
+{
+    if (node->m_IsBack == 1) {
+        node->Animate(node->m_TouchBack, touch);
+        node->Animate(node->m_SelectBack, touch);
+    } else {
+        node->Animate(node->m_Touch, touch);
+        node->Animate(node->m_Select, touch);
+    }
+}
+
 // 0x002E050C slot 0x1C (name after libgarden)
 void ButtonActionNodeEx::TouchSelect(bool touch, bool sound)
 {
@@ -108,13 +120,7 @@ void ButtonActionNodeEx::TouchSelect(bool touch, bool sound)
         PlaySound();
     }
     m_IsPressed = touch;
-    if (m_IsBack == 1) {
-        Animate(m_TouchBack, touch);
-        Animate(m_SelectBack, touch);
-    } else {
-        Animate(m_Touch, touch);
-        Animate(m_Select, touch);
-    }
+    AnimateTouchSelect(this, touch);
 }
 
 // 0x002E059C | libgarden [tier A]

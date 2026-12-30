@@ -266,34 +266,170 @@ void BsBalloonChat::Balloon::Move()
                                          m_Position.z - Truncate(m_Offset.z * m_Scale)));
 }
 
-// 0x00214040 (name is ours)
-void BsBalloonChat::Balloon::StateIn()
+// 0x00215670 (name is ours)
+void BsBalloonChat::UpdateFriend()
 {
-    if (m_InAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_InAnim);
-        m_IsShown = true;
-        m_StateFunc = &Balloon::StateShow;
-        m_WasShown = true;
+    if (!netgame::IsConnectedBestFriend()) {
         return;
     }
-    m_InAnim.IncreaseFrame();
+    Balloon* balloon = &m_Balloons[BALLOON_FRIEND];
+    if (balloon->m_IsActive) {
+        return;
+    }
+    netgame::NetGameMgr::BestFriendMgr::Message message;
+    if (!netgame::NetGameMgr::s_pInstance->PopBestFriendMessage(&message)) {
+        return;
+    }
+    {
+        script::WordFix<9> name;
+        MakePlayerName(&name, message.player.playerName, message.player.gender & 1);
+        static_cast<script::IWord&>(balloon->m_Name).Copy(name);
+    }
+    {
+        const script::WordCPtrSv text(message.text, 33);
+        static_cast<script::IWord&>(balloon->m_Message).Copy(text);
+    }
+    balloon->Request(message.isNotification ? KIND_TO_FRIENDS : KIND_TO_FRIEND, -1, &m_FriendAnim, FRAMES_FRIEND);
 }
 
-// 0x00214094 (name is ours)
-void BsBalloonChat::Balloon::StateOut()
+// 0x002170D8 slot 0x24
+oml::framework::Result BsBalloonChat::Calc()
 {
-    if (m_OutAnim.IsDone()) {
-        m_Layout.UnbindAnimation(&m_OutAnim);
-        m_StateFunc = &Balloon::StateStart;
-        if (!m_IsRequested) {
-            m_IsActive = false;
-        } else if (IsHidden()) {
-            m_IsShown = false;
-            m_StateFunc = &Balloon::StateShow;
+    UpdateFriend();
+    if (netgame::IsMultiPlayer()) {
+        // the states of the other players
+        for (s32 i = 0; i < 4; i++) {
+            if (netgame::GetMyPlayerNo() == i) {
+                continue;
+            }
+            const StoredChatState* state = static_cast<const StoredChatState*>(netgame::GetState(s_ChatStateIds[i]));
+            if (!time::SvTimeIsValid(&state->time) || Func316C28(&state->time) >= 1) {
+                continue;
+            }
+            const bool isOff = (state->playerFlags & (1 << netgame::GetMyPlayerNo())) != 0;
+            const u8 bit = 1 << (i + 4);
+            if (isOff) {
+                netgame::g_PlayerFlags = bit | netgame::g_PlayerFlags;
+            } else {
+                netgame::g_PlayerFlags = netgame::g_PlayerFlags & ~bit;
+            }
+            if (m_pOffSigns != NULL) {
+                OffSign* sign = static_cast<u32>(i) < m_OffSignNum ? &m_pOffSigns[i] : m_pOffSigns;
+                sign->m_Player = i;
+                sign->SetFlag(OffSign::FLAG_OFF_BY_PLAYER, isOff);
+            }
+            Balloon* balloon = &m_Balloons[i];
+            if (state->kind == KIND_CHAT_FLAGS) {
+                balloon->m_ReceivedTime.value = state->time.value;
+                continue;
+            }
+            // (only a newer one)
+            if (time::SvTimeIsValid(&balloon->m_ReceivedTime) && Func75A62C(&balloon->m_ReceivedTime, &state->time) <= 0) {
+                continue;
+            }
+            char16 text[65];
+            script::WordPtrSv word(text, 65);
+            state->CopyText(&word);
+            if (SvIsAnyPlayerSaveNo(SvGetPlayerSaveNo(static_cast<netgame::PlayerNo>(i))) &&
+                Receive(text, i, state->kind, state->value)) {
+                balloon->m_ReceivedTime.value = state->time.value;
+            }
         }
-        return;
     }
-    m_OutAnim.IncreaseFrame();
+    if (m_pOffSigns != NULL) {
+        for (u32 i = 0; i != m_OffSignNum; i++) {
+            OffSign* sign = &m_pOffSigns[i];
+            sign->Update();
+            if (sign->m_pAnim != NULL && sign->m_pAnim->IsDone()) {
+                sign->m_Layout.UnbindAnimation(sign->m_pAnim);
+                sign->m_pAnim = NULL;
+            }
+            if (sign->m_pAnim == NULL) {
+                if (sign->m_Flags & OffSign::FLAG_IN_VIEW) {
+                    if (!(sign->m_Flags & OffSign::FLAG_IS_IN)) {
+                        sign->m_pAnim = &sign->m_InAnim;
+                        sign->m_Layout.BindAnimation(&sign->m_InAnim);
+                        sign->m_InAnim.SetFrame(0.0f);
+                        sign->m_Flags |= OffSign::FLAG_IS_IN;
+                    }
+                } else if (sign->m_Flags & OffSign::FLAG_IS_IN) {
+                    sign->m_pAnim = &sign->m_OutAnim;
+                    sign->m_Layout.BindAnimation(&sign->m_OutAnim);
+                    sign->m_OutAnim.SetFrame(0.0f);
+                    sign->m_Flags &= ~OffSign::FLAG_IS_IN;
+                }
+            }
+            sign->SetFlag(OffSign::FLAG_DRAW, (sign->m_Flags & OffSign::FLAG_IN_VIEW) != 0);
+            if (sign->m_pAnim != NULL) {
+                sign->m_Flags |= OffSign::FLAG_DRAW;
+                sign->m_pAnim->IncreaseFrame();
+            }
+        }
+    }
+    UpdateItem();
+    if (BsCamera::s_pInstance == NULL) {
+        return oml::framework::RESULT_SUCCESS;
+    }
+    // the item balloon starts when the one of the player is gone
+    if (!m_Balloons[0].m_IsActive && m_IsItemShown && m_ItemFunc == NULL) {
+        MoveItemBalloon();
+        m_ItemFunc = &BsBalloonChat::UpdateItemIn;
+    }
+    Balloon* first = NULL;
+    for (s32 i = 0; i < BALLOON_NUM; i++) {
+        if (i == 0 && m_ItemFunc != NULL) {
+            (this->*m_ItemFunc)();
+            continue;
+        }
+        Balloon* balloon = &m_Balloons[i];
+        balloon->Update();
+        if (balloon->m_IsActive) {
+            first = first == NULL ? balloon : first->Insert(balloon);
+        }
+    }
+    for (Balloon* balloon = first; balloon != NULL; balloon = balloon->m_pNext) {
+        balloon->MakeRoom(NULL);
+    }
+    for (Balloon* balloon = first; balloon != NULL; balloon = balloon->m_pNext) {
+        balloon->Move();
+    }
+    return oml::framework::RESULT_SUCCESS;
+}
+
+// 0x00217618 (name is ours)
+void BsBalloonChat::UpdateItemIn()
+{
+    if (m_ItemInAnim.IsDone()) {
+        m_ItemLayout.UnbindAnimation(&m_ItemInAnim);
+        m_ItemFunc = &BsBalloonChat::UpdateItemShow;
+    } else {
+        m_ItemInAnim.IncreaseFrame();
+    }
+    MoveItemBalloon();
+}
+
+// 0x0021808C (name is ours)
+void BsBalloonChat::UpdateItemShow()
+{
+    if (!m_IsItemShown || g_BalloonItem.IsEmpty()) {
+        m_IsItemShown = false;
+        m_ItemLayout.BindAnimation(&m_ItemOutAnim);
+        m_ItemOutAnim.SetFrame(0.0f);
+        m_ItemFunc = &BsBalloonChat::UpdateItemOut;
+    }
+    MoveItemBalloon();
+}
+
+// 0x00217E60 (name is ours)
+void BsBalloonChat::UpdateItemOut()
+{
+    if (m_ItemOutAnim.IsDone()) {
+        m_ItemLayout.UnbindAnimation(&m_ItemOutAnim);
+        m_ItemFunc = NULL;
+    } else {
+        m_ItemOutAnim.IncreaseFrame();
+    }
+    MoveItemBalloon();
 }
 
 // 0x00214110 (name is ours)
@@ -444,6 +580,36 @@ void BsBalloonChat::Balloon::StateShow()
     if (!m_IsRequested) {
         m_IsActive = false;
     }
+}
+
+// 0x00214040 (name is ours)
+void BsBalloonChat::Balloon::StateIn()
+{
+    if (m_InAnim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_InAnim);
+        m_IsShown = true;
+        m_StateFunc = &Balloon::StateShow;
+        m_WasShown = true;
+        return;
+    }
+    m_InAnim.IncreaseFrame();
+}
+
+// 0x00214094 (name is ours)
+void BsBalloonChat::Balloon::StateOut()
+{
+    if (m_OutAnim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_OutAnim);
+        m_StateFunc = &Balloon::StateStart;
+        if (!m_IsRequested) {
+            m_IsActive = false;
+        } else if (IsHidden()) {
+            m_IsShown = false;
+            m_StateFunc = &Balloon::StateShow;
+        }
+        return;
+    }
+    m_OutAnim.IncreaseFrame();
 }
 
 // 0x002146B8 (name is ours)
@@ -765,32 +931,6 @@ bool BsBalloonChat::ShowFriendRegist(s32 other)
     SendState(player, NULL, KIND_FRIEND_REGIST, other);
     m_IsItemShown = false;
     return true;
-}
-
-// 0x00215670 (name is ours)
-void BsBalloonChat::UpdateFriend()
-{
-    if (!netgame::IsConnectedBestFriend()) {
-        return;
-    }
-    Balloon* balloon = &m_Balloons[BALLOON_FRIEND];
-    if (balloon->m_IsActive) {
-        return;
-    }
-    netgame::NetGameMgr::BestFriendMgr::Message message;
-    if (!netgame::NetGameMgr::s_pInstance->PopBestFriendMessage(&message)) {
-        return;
-    }
-    {
-        script::WordFix<9> name;
-        MakePlayerName(&name, message.player.playerName, message.player.gender & 1);
-        static_cast<script::IWord&>(balloon->m_Name).Copy(name);
-    }
-    {
-        const script::WordCPtrSv text(message.text, 33);
-        static_cast<script::IWord&>(balloon->m_Message).Copy(text);
-    }
-    balloon->Request(message.isNotification ? KIND_TO_FRIENDS : KIND_TO_FRIEND, -1, &m_FriendAnim, FRAMES_FRIEND);
 }
 
 // 0x002157A8 (name is ours)
@@ -1233,122 +1373,6 @@ oml::framework::Result BsBalloonChat::Initialize()
     return oml::framework::RESULT_SUCCESS;
 }
 
-// 0x002170D8 slot 0x24
-oml::framework::Result BsBalloonChat::Calc()
-{
-    UpdateFriend();
-    if (netgame::IsMultiPlayer()) {
-        // the states of the other players
-        for (s32 i = 0; i < 4; i++) {
-            if (netgame::GetMyPlayerNo() == i) {
-                continue;
-            }
-            const StoredChatState* state = static_cast<const StoredChatState*>(netgame::GetState(s_ChatStateIds[i]));
-            if (!time::SvTimeIsValid(&state->time) || Func316C28(&state->time) >= 1) {
-                continue;
-            }
-            const bool isOff = (state->playerFlags & (1 << netgame::GetMyPlayerNo())) != 0;
-            const u8 bit = 1 << (i + 4);
-            if (isOff) {
-                netgame::g_PlayerFlags = bit | netgame::g_PlayerFlags;
-            } else {
-                netgame::g_PlayerFlags = netgame::g_PlayerFlags & ~bit;
-            }
-            if (m_pOffSigns != NULL) {
-                OffSign* sign = static_cast<u32>(i) < m_OffSignNum ? &m_pOffSigns[i] : m_pOffSigns;
-                sign->m_Player = i;
-                sign->SetFlag(OffSign::FLAG_OFF_BY_PLAYER, isOff);
-            }
-            Balloon* balloon = &m_Balloons[i];
-            if (state->kind == KIND_CHAT_FLAGS) {
-                balloon->m_ReceivedTime.value = state->time.value;
-                continue;
-            }
-            // (only a newer one)
-            if (time::SvTimeIsValid(&balloon->m_ReceivedTime) && Func75A62C(&balloon->m_ReceivedTime, &state->time) <= 0) {
-                continue;
-            }
-            char16 text[65];
-            script::WordPtrSv word(text, 65);
-            state->CopyText(&word);
-            if (SvIsAnyPlayerSaveNo(SvGetPlayerSaveNo(static_cast<netgame::PlayerNo>(i))) &&
-                Receive(text, i, state->kind, state->value)) {
-                balloon->m_ReceivedTime.value = state->time.value;
-            }
-        }
-    }
-    if (m_pOffSigns != NULL) {
-        for (u32 i = 0; i != m_OffSignNum; i++) {
-            OffSign* sign = &m_pOffSigns[i];
-            sign->Update();
-            if (sign->m_pAnim != NULL && sign->m_pAnim->IsDone()) {
-                sign->m_Layout.UnbindAnimation(sign->m_pAnim);
-                sign->m_pAnim = NULL;
-            }
-            if (sign->m_pAnim == NULL) {
-                if (sign->m_Flags & OffSign::FLAG_IN_VIEW) {
-                    if (!(sign->m_Flags & OffSign::FLAG_IS_IN)) {
-                        sign->m_pAnim = &sign->m_InAnim;
-                        sign->m_Layout.BindAnimation(&sign->m_InAnim);
-                        sign->m_InAnim.SetFrame(0.0f);
-                        sign->m_Flags |= OffSign::FLAG_IS_IN;
-                    }
-                } else if (sign->m_Flags & OffSign::FLAG_IS_IN) {
-                    sign->m_pAnim = &sign->m_OutAnim;
-                    sign->m_Layout.BindAnimation(&sign->m_OutAnim);
-                    sign->m_OutAnim.SetFrame(0.0f);
-                    sign->m_Flags &= ~OffSign::FLAG_IS_IN;
-                }
-            }
-            sign->SetFlag(OffSign::FLAG_DRAW, (sign->m_Flags & OffSign::FLAG_IN_VIEW) != 0);
-            if (sign->m_pAnim != NULL) {
-                sign->m_Flags |= OffSign::FLAG_DRAW;
-                sign->m_pAnim->IncreaseFrame();
-            }
-        }
-    }
-    UpdateItem();
-    if (BsCamera::s_pInstance == NULL) {
-        return oml::framework::RESULT_SUCCESS;
-    }
-    // the item balloon starts when the one of the player is gone
-    if (!m_Balloons[0].m_IsActive && m_IsItemShown && m_ItemFunc == NULL) {
-        MoveItemBalloon();
-        m_ItemFunc = &BsBalloonChat::UpdateItemIn;
-    }
-    Balloon* first = NULL;
-    for (s32 i = 0; i < BALLOON_NUM; i++) {
-        if (i == 0 && m_ItemFunc != NULL) {
-            (this->*m_ItemFunc)();
-            continue;
-        }
-        Balloon* balloon = &m_Balloons[i];
-        balloon->Update();
-        if (balloon->m_IsActive) {
-            first = first == NULL ? balloon : first->Insert(balloon);
-        }
-    }
-    for (Balloon* balloon = first; balloon != NULL; balloon = balloon->m_pNext) {
-        balloon->MakeRoom(NULL);
-    }
-    for (Balloon* balloon = first; balloon != NULL; balloon = balloon->m_pNext) {
-        balloon->Move();
-    }
-    return oml::framework::RESULT_SUCCESS;
-}
-
-// 0x00217618 (name is ours)
-void BsBalloonChat::UpdateItemIn()
-{
-    if (m_ItemInAnim.IsDone()) {
-        m_ItemLayout.UnbindAnimation(&m_ItemInAnim);
-        m_ItemFunc = &BsBalloonChat::UpdateItemShow;
-    } else {
-        m_ItemInAnim.IncreaseFrame();
-    }
-    MoveItemBalloon();
-}
-
 // 0x00217678 (name is ours)
 bool BsBalloonChat::LoadArchive()
 {
@@ -1478,18 +1502,6 @@ oml::framework::Result BsBalloonChat::Finalize()
     return oml::framework::RESULT_SUCCESS;
 }
 
-// 0x00217E60 (name is ours)
-void BsBalloonChat::UpdateItemOut()
-{
-    if (m_ItemOutAnim.IsDone()) {
-        m_ItemLayout.UnbindAnimation(&m_ItemOutAnim);
-        m_ItemFunc = NULL;
-    } else {
-        m_ItemOutAnim.IncreaseFrame();
-    }
-    MoveItemBalloon();
-}
-
 // 0x00217EC0 (name is ours)
 void BsBalloonChat::MoveItemBalloon()
 {
@@ -1508,18 +1520,6 @@ void BsBalloonChat::MoveItemBalloon()
     position.y = position.y + -62.0f;
     position.z = BALLOON_Z;
     m_ItemLayout.GetRootPane()->SetTranslate(position);
-}
-
-// 0x0021808C (name is ours)
-void BsBalloonChat::UpdateItemShow()
-{
-    if (!m_IsItemShown || g_BalloonItem.IsEmpty()) {
-        m_IsItemShown = false;
-        m_ItemLayout.BindAnimation(&m_ItemOutAnim);
-        m_ItemOutAnim.SetFrame(0.0f);
-        m_ItemFunc = &BsBalloonChat::UpdateItemOut;
-    }
-    MoveItemBalloon();
 }
 
 // 0x00218104 (name is ours)

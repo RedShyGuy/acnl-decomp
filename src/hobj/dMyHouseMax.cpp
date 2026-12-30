@@ -90,7 +90,7 @@ void MyHouseMax::Initialize(const SvHouseExterior* exterior, const nn::math::VEC
 {
     sead::Heap* parent = HeapInit::s_pStrcHeap;
     m_Allocator.CreateExpHeap(0x1600, parent, "hobj::MyHouseMax", sead::Heap::HEAP_DIRECTION_FORWARD, false);
-    m_ResourceMgr.Initialize(parent, 0x1E400);
+    m_ResourceMgr.InitializeImpl(parent, 0x1E400);
     m_Exterior = *exterior;
     m_Door.Initialize(exterior->houseDoorShape, exterior->houseDoor, world);
 }

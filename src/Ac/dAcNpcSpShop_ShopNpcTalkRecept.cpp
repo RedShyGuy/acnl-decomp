@@ -137,22 +137,7 @@ s32 AcNpcSpShop::ShopNpcTalkRecept::OnBranch(u32* index, const libms::FlowNodeBr
 void AcNpcSpShop::ShopNpcTalkRecept::vf_0x110()
 {
     NpcTalkRecept::vf_0x110();
-    if (m_IsWallpaperShown && Func285104() != NULL) {
-        if (Func769264(&m_Item) == item::GROUP_CARD_SERIES) {
-            Func14FDC8(Func285104());
-        } else {
-            Func14FDB8(Func285104());
-        }
-        m_IsWallpaperShown = false;
-    }
-    if (m_IsCarpetShown && Func285104() != NULL && Func285104() != NULL) {
-        if (Func769264(&m_Item) == item::GROUP_CARD_SERIES) {
-            Func14FDD0(Func285104());
-        } else {
-            Func14FDC0(Func285104());
-        }
-        m_IsCarpetShown = false;
-    }
+    HideItem(false);
     m_IsLookAtItem = false;
     m_Unknown2DC = false;
     m_TalkCtrl.m_IsCameraKept = false;

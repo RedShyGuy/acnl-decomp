@@ -10369,7 +10369,8 @@ void AcNpcNml::TalkRcpt::MessageFlowQ05Req(script::TalkLabel* message)
     if (data->Func309DC8() && data->unk_0x9 == 0) {
         return;
     }
-    data->Func5BE390(GetGardenPlus()->data.npcData.villagers.Func118CB4(&npc->npc));
+    SvGardenPlus* plus = GetGardenPlus();
+    data->Func5BE390(plus->data.npcData.villagers.Func118CB4(&npc->npc));
 }
 
 // 0x0064632C

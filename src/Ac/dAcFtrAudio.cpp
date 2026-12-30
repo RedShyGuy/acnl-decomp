@@ -122,10 +122,13 @@ inline void PlayOnAnims(AcFtrAudio* ftr)
 inline void UpdateOffAnims(AcFtrAudio* ftr)
 {
     const u8 kind = ftr->GetFtrKind();
-    if (kind == AcFtr::FTR_KIND_AUDIO_39) {
+    switch (kind) {
+    case AcFtr::FTR_KIND_AUDIO_39:
         ftr->UpdateAnims(30, -10.0f);
-    } else if (kind == AcFtr::FTR_KIND_AUDIO_40) {
+        break;
+    case AcFtr::FTR_KIND_AUDIO_40:
         ftr->UpdateAnims(31, -10.0f);
+        break;
     }
 }
 

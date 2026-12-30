@@ -64,7 +64,8 @@ void DragIconGroup::Setup(const SetupArg& arg)
     m_pMarker = arg.marker;
     if (m_pMarker != NULL) {
         SetFlagVisible(m_pMarker, false);
-        m_pMarker->SetTranslate(nn::math::VEC3(0.0f, 0.0f, 0.0f));
+        nw::lyt::Pane* marker = m_pMarker;
+        marker->SetTranslate(nn::math::VEC3(0.0f, 0.0f, 0.0f));
     }
     m_pMarkerGroup = arg.markerGroup;
     if (arg.markerAnim != NULL) {

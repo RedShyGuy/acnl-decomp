@@ -121,7 +121,7 @@ inline PlaceType GetPickUpType(const SvFgName& item, PlaceType type)
 }
 
 // the chance (in percent) for a special stump (always with the silver axe)
-const u32 SPECIAL_STUMP_CHANCE = 5;
+const s32 SPECIAL_STUMP_CHANCE = 5;
 } // namespace
 
 // 0x005990AC | libgarden [tier A]
@@ -989,13 +989,13 @@ bool GetStumpOfTree(SvFgName* item)
     SvFgName stump(static_cast<SvFgName::ID>(static_cast<u32>(param->unk_0x0) < item::FG_NUM ? param->unk_0x0 : 0));
     SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player == NULL || !player->playerAppearance.playerOutfit.GetHeldItem()->IsName(SvFgName::NAME_SILVER_AXE)) {
-        if (GetRandom(100) >= SPECIAL_STUMP_CHANCE) {
+        if (static_cast<s32>(GetRandom(100)) >= SPECIAL_STUMP_CHANCE) {
             *item = stump;
             return true;
         }
     }
     // a special stump: the six forms of the tree or cedar stump
-    u32 random = GetRandom(100);
+    const s32 random = static_cast<s32>(GetRandom(100));
     if (stump.IsName(SvFgName::NAME_TREE_STUMP)) {
         if (random < 20) {
             stump = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_TREE_STUMP_HEART));

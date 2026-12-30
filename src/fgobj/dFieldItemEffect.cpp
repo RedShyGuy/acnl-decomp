@@ -17,18 +17,22 @@ namespace {
 const u32 FLOWER_STEP_NUM = SvFgName::NAME_JACOBS_LADDER_WILTED - SvFgName::NAME_RED_TULIPS_009F + 1;
 // the emit rate of the effect of a trampled flower
 const f32 TRAMPLE_EMIT_RATE = 2.0f;
+
+// the field of stage (NAME_CURRENT: the current field)
+inline Field* GetFieldOfStage(stage::Name stage)
+{
+    if (stage == stage::NAME_CURRENT) {
+        return FdInfo::GetCurrentField();
+    }
+    return stage::GetField(GetFieldName(stage));
+}
 } // namespace
 
 // 0x00168E20 (name is ours)
 void ReplaceFieldItem(s32 x, s32 z, u8 layer, stage::Name stage, const SvFgName& item)
 {
     SvFgName fg(item);
-    Field* field;
-    if (stage == stage::NAME_CURRENT) {
-        field = FdInfo::GetCurrentField();
-    } else {
-        field = stage::GetField(GetFieldName(stage));
-    }
+    Field* field = GetFieldOfStage(stage);
     if (stage::IsKind(stage::KIND_OUTDOOR, stage)) {
         const SvFgName* old = field->GetFg(x, z, 0);
         if (old == NULL) {

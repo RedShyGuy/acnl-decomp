@@ -391,7 +391,8 @@ void SelectTextFreeFNewyear(SearchCandCore* cand)
 bool IsTextOfReactionValue(const script::TalkAttribute* attribute, s32 index)
 {
     (void)attribute;
-    return index == g_NpcNmlTalkValues.unk_0x20;
+    const s32 reaction = g_NpcNmlTalkValues.unk_0x20;
+    return index == reaction;
 }
 
 // 0x0016C36C (name is ours)

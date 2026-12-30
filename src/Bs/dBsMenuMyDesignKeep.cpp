@@ -60,7 +60,7 @@ inline void SetDesignAt(ChangeStockMyDesign* stock, s32 index, const SvMyDesign*
 } // namespace
 
 // 0x00950FFC
-BsMenuMyDesignKeep* BsMenuMyDesignKeep::s_pInstance;
+BsMenuMyDesignKeep* BsMenuMyDesignKeep::s_pInstance = NULL;
 
 // 0x008532A0
 const BsMenuMyDesignKeep::Info BsMenuMyDesignKeep::s_StateInfos[9] = {

@@ -165,37 +165,37 @@ void ChoiceSeq::Tag3_(const Tag* tag)
 // 0x005FF760
 void ChoiceSeq::TagYear(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateYear(), tag);
+    FramedWord(GetInsert()->GetDateYear(), m_Frame).InsertEx(tag);
 }
 
 // 0x005FF93C
 void ChoiceSeq::TagMonthName(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetDateMonthName(), tag);
+    FramedWord(GetInsert()->GetDateMonthName(), m_Frame).Insert(tag);
 }
 
 // 0x005FEE00
 void ChoiceSeq::TagDay(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetDateDay(), tag);
+    FramedWord(GetInsert()->GetDateDay(), m_Frame).Insert(tag);
 }
 
 // 0x005FF72C
 void ChoiceSeq::TagHour(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateHour(), tag);
+    FramedWord(GetInsert()->GetDateHour(), m_Frame).InsertEx(tag);
 }
 
 // 0x005FF4DC
 void ChoiceSeq::TagMinute(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateMinute(), tag);
+    FramedWord(GetInsert()->GetDateMinute(), m_Frame).InsertEx(tag);
 }
 
 // 0x005FF510
 void ChoiceSeq::TagSecond(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateSecond(), tag);
+    FramedWord(GetInsert()->GetDateSecond(), m_Frame).InsertEx(tag);
 }
 
 // 0x005FF17C
@@ -309,7 +309,7 @@ void ChoiceSeq::Tag4_17(const Tag* tag)
 // 0x005FF4A8
 void ChoiceSeq::Tag4_18(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetTag4_18(), tag);
+    FramedWord(GetInsert()->GetTag4_18(), m_Frame).InsertEx(tag);
 }
 
 // 0x005FF6E4
@@ -344,25 +344,25 @@ void ChoiceSeq::OnTagGroup4(const Tag* tag)
 // 0x005FF028
 void ChoiceSeq::Tag5_0(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_0(), tag);
+    FramedWord(GetInsert()->GetTag5_0(), m_Frame).Insert(tag);
 }
 
 // 0x005FEFAC
 void ChoiceSeq::Tag5_1(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_1(), tag);
+    FramedWord(GetInsert()->GetTag5_1(), m_Frame).Insert(tag);
 }
 
 // 0x005FFA14
 void ChoiceSeq::Tag5_2(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_2(), tag);
+    FramedWord(GetInsert()->GetTag5_2(), m_Frame).Insert(tag);
 }
 
 // 0x005FF9C8
 void ChoiceSeq::Tag5_3(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_3(), tag);
+    FramedWord(GetInsert()->GetTag5_3(), m_Frame).Insert(tag);
 }
 
 // 0x005FFDBC
@@ -374,19 +374,19 @@ void ChoiceSeq::Tag5_4(const Tag* tag)
 // 0x005FEE6C
 void ChoiceSeq::Tag5_5(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_5(), tag);
+    FramedWord(GetInsert()->GetTag5_5(), m_Frame).Insert(tag);
 }
 
 // 0x005FF05C
 void ChoiceSeq::Tag5_6(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_6(), tag);
+    FramedWord(GetInsert()->GetTag5_6(), m_Frame).Insert(tag);
 }
 
 // 0x005FEEE8
 void ChoiceSeq::Tag5_7(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_7(), tag);
+    FramedWord(GetInsert()->GetTag5_7(), m_Frame).Insert(tag);
 }
 
 // 0x005FF85C
@@ -398,7 +398,7 @@ void ChoiceSeq::Tag5_8(const Tag* tag)
 // 0x005FED74
 void ChoiceSeq::TagWeekday(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetWeekday(), tag);
+    FramedWord(GetInsert()->GetWeekday(), m_Frame).Insert(tag);
 }
 
 // 0x005FFD74
@@ -413,13 +413,13 @@ void ChoiceSeq::TagImpression(const Tag* tag)
 // 0x00600254
 void ChoiceSeq::TagConstellation(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetConstellation(), tag);
+    FramedWord(GetInsert()->GetConstellation(), m_Frame).Insert(tag);
 }
 
 // 0x00600220
 void ChoiceSeq::Tag5_12(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_12(), tag);
+    FramedWord(GetInsert()->GetTag5_12(), m_Frame).Insert(tag);
 }
 
 // 0x005FF9FC
@@ -505,7 +505,7 @@ void ChoiceSeq::Tag5_21(const Tag* tag)
 // 0x005FFD40
 void ChoiceSeq::TagAmPm(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetAmPm(), tag);
+    FramedWord(GetInsert()->GetAmPm(), m_Frame).Insert(tag);
 }
 
 // 0x00600300
@@ -598,19 +598,19 @@ void ChoiceSeq::Tag5_34(const Tag* tag)
 // 0x005FFF18
 void ChoiceSeq::Tag5_35(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_35(), tag);
+    FramedWord(GetInsert()->GetTag5_35(), m_Frame).Insert(tag);
 }
 
 // 0x006000E8
 void ChoiceSeq::Tag5_36(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_36(), tag);
+    FramedWord(GetInsert()->GetTag5_36(), m_Frame).Insert(tag);
 }
 
 // 0x005FFDD8
 void ChoiceSeq::Tag5_37(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_37(), tag);
+    FramedWord(GetInsert()->GetTag5_37(), m_Frame).Insert(tag);
 }
 
 // 0x005FEC7C
@@ -847,7 +847,7 @@ void ChoiceSeq::Tag17_4(const Tag* tag)
 // 0x00600428
 void ChoiceSeq::Tag17_5(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag17_5(), tag);
+    FramedWord(GetInsert()->GetTag17_5(), m_Frame).Insert(tag);
 }
 
 // 0x00600150
@@ -859,13 +859,13 @@ void ChoiceSeq::Tag17_6(const Tag* tag)
 // 0x005FFF4C
 void ChoiceSeq::Tag17_7(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag0_4(), tag);
+    FramedWord(GetInsert()->GetTag0_4(), m_Frame).Insert(tag);
 }
 
 // 0x0060011C
 void ChoiceSeq::Tag17_8(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag17_8(), tag);
+    FramedWord(GetInsert()->GetTag17_8(), m_Frame).Insert(tag);
 }
 
 // 0x00600418
@@ -1148,7 +1148,7 @@ void ChoiceSeq::Tag20_2(const Tag* tag)
 // 0x00600570
 void ChoiceSeq::Tag20_3(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag20_3(), tag);
+    FramedWord(GetInsert()->GetTag20_3(), m_Frame).Insert(tag);
 }
 
 // 0x006005F8

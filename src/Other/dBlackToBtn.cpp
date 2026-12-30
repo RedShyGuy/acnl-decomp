@@ -47,7 +47,8 @@ void BlackToBtn::Trans_In()
     m_Layout.BindAnimation(&m_InAnim, m_Layout.FindGroup("G_inout"), false);
     m_InAnim.SetFrame(0.0f);
     m_pButton->m_Control.StartIn();
-    m_pButton->m_Control.SetButtonInactive(0, true);
+    ComButton1Lyt* button = m_pButton;
+    button->m_Control.SetButtonInactive(0, true);
 }
 
 // 0x0018F080 アウトアニメ

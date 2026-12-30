@@ -151,37 +151,37 @@ void MailSeq::Tag1_(const Tag* tag)
 // 0x005F6500
 void MailSeq::TagYear(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateYear(), tag);
+    FramedWord(GetInsert()->GetDateYear(), m_Frame).InsertEx(tag);
 }
 
 // 0x005F66C8
 void MailSeq::TagMonthName(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetDateMonthName(), tag);
+    FramedWord(GetInsert()->GetDateMonthName(), m_Frame).Insert(tag);
 }
 
 // 0x005F5BF0
 void MailSeq::TagDay(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetDateDay(), tag);
+    FramedWord(GetInsert()->GetDateDay(), m_Frame).Insert(tag);
 }
 
 // 0x005F64C8
 void MailSeq::TagHour(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateHour(), tag);
+    FramedWord(GetInsert()->GetDateHour(), m_Frame).InsertEx(tag);
 }
 
 // 0x005F62B0
 void MailSeq::TagMinute(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateMinute(), tag);
+    FramedWord(GetInsert()->GetDateMinute(), m_Frame).InsertEx(tag);
 }
 
 // 0x005F62E8
 void MailSeq::TagSecond(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateSecond(), tag);
+    FramedWord(GetInsert()->GetDateSecond(), m_Frame).InsertEx(tag);
 }
 
 // 0x005F5F44
@@ -295,7 +295,7 @@ void MailSeq::Tag4_17(const Tag* tag)
 // 0x005F6278
 void MailSeq::Tag4_18(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetTag4_18(), tag);
+    FramedWord(GetInsert()->GetTag4_18(), m_Frame).InsertEx(tag);
 }
 
 // 0x005F647C
@@ -330,25 +330,25 @@ void MailSeq::OnTagGroup4(const Tag* tag)
 // 0x005F5E3C
 void MailSeq::Tag5_0(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_0(), tag);
+    FramedWord(GetInsert()->GetTag5_0(), m_Frame).Insert(tag);
 }
 
 // 0x005F5DB8
 void MailSeq::Tag5_1(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_1(), tag);
+    FramedWord(GetInsert()->GetTag5_1(), m_Frame).Insert(tag);
 }
 
 // 0x005F67A8
 void MailSeq::Tag5_2(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_2(), tag);
+    FramedWord(GetInsert()->GetTag5_2(), m_Frame).Insert(tag);
 }
 
 // 0x005F6760
 void MailSeq::Tag5_3(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_3(), tag);
+    FramedWord(GetInsert()->GetTag5_3(), m_Frame).Insert(tag);
 }
 
 // 0x005F6B4C
@@ -361,19 +361,19 @@ void MailSeq::Tag5_4(const Tag* tag)
 // 0x005F5C64
 void MailSeq::Tag5_5(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_5(), tag);
+    FramedWord(GetInsert()->GetTag5_5(), m_Frame).Insert(tag);
 }
 
 // 0x005F5E74
 void MailSeq::Tag5_6(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_6(), tag);
+    FramedWord(GetInsert()->GetTag5_6(), m_Frame).Insert(tag);
 }
 
 // 0x005F5CE8
 void MailSeq::Tag5_7(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_7(), tag);
+    FramedWord(GetInsert()->GetTag5_7(), m_Frame).Insert(tag);
 }
 
 // 0x005F660C
@@ -386,7 +386,7 @@ void MailSeq::Tag5_8(const Tag* tag)
 // 0x005F5B64
 void MailSeq::TagWeekday(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetWeekday(), tag);
+    FramedWord(GetInsert()->GetWeekday(), m_Frame).Insert(tag);
 }
 
 // 0x005F6B00
@@ -401,13 +401,13 @@ void MailSeq::TagImpression(const Tag* tag)
 // 0x005F7060
 void MailSeq::TagConstellation(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetConstellation(), tag);
+    FramedWord(GetInsert()->GetConstellation(), m_Frame).Insert(tag);
 }
 
 // 0x005F7028
 void MailSeq::Tag5_12(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_12(), tag);
+    FramedWord(GetInsert()->GetTag5_12(), m_Frame).Insert(tag);
 }
 
 // 0x005F6798
@@ -491,7 +491,7 @@ void MailSeq::Tag5_21(const Tag* tag)
 // 0x005F6AC8
 void MailSeq::TagAmPm(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetAmPm(), tag);
+    FramedWord(GetInsert()->GetAmPm(), m_Frame).Insert(tag);
 }
 
 // 0x005F7124
@@ -590,19 +590,19 @@ void MailSeq::Tag5_34(const Tag* tag)
 // 0x005F6CD0
 void MailSeq::Tag5_35(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_35(), tag);
+    FramedWord(GetInsert()->GetTag5_35(), m_Frame).Insert(tag);
 }
 
 // 0x005F6EC8
 void MailSeq::Tag5_36(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_36(), tag);
+    FramedWord(GetInsert()->GetTag5_36(), m_Frame).Insert(tag);
 }
 
 // 0x005F6B70
 void MailSeq::Tag5_37(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_37(), tag);
+    FramedWord(GetInsert()->GetTag5_37(), m_Frame).Insert(tag);
 }
 
 // 0x005F5A74
@@ -781,7 +781,7 @@ void MailSeq::Tag17_4(const Tag* tag)
 // 0x005F7270
 void MailSeq::Tag17_5(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag17_5(), tag);
+    FramedWord(GetInsert()->GetTag17_5(), m_Frame).Insert(tag);
 }
 
 // 0x005F6F38
@@ -794,13 +794,13 @@ void MailSeq::Tag17_6(const Tag* tag)
 // 0x005F6D08
 void MailSeq::Tag17_7(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag0_4(), tag);
+    FramedWord(GetInsert()->GetTag0_4(), m_Frame).Insert(tag);
 }
 
 // 0x005F6F00
 void MailSeq::Tag17_8(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag17_8(), tag);
+    FramedWord(GetInsert()->GetTag17_8(), m_Frame).Insert(tag);
 }
 
 // 0x005F725C

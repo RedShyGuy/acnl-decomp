@@ -544,7 +544,10 @@ oml::framework::Result ScStage::UpdateFinalize()
     isDone &= m_BankonString.RequestCancel();
     isDone &= m_RequestedLoader.RequestCancel();
     isDone &= m_ItemIndoor.RequestCancel();
-    return isDone ? oml::framework::RESULT_SUCCESS : oml::framework::RESULT_RETRY;
+    if (!isDone) {
+        return oml::framework::RESULT_RETRY;
+    }
+    return oml::framework::RESULT_SUCCESS;
 }
 
 // 0x00612B20 slot 0x58

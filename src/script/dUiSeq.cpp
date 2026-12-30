@@ -155,37 +155,37 @@ void UiSeq::Tag1_(const Tag* tag)
 // 0x005EC168
 void UiSeq::TagYear(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateYear(), tag);
+    FramedWord(GetInsert()->GetDateYear(), m_Frame).InsertEx(tag);
 }
 
 // 0x005EC364
 void UiSeq::TagMonthName(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetDateMonthName(), tag);
+    FramedWord(GetInsert()->GetDateMonthName(), m_Frame).Insert(tag);
 }
 
 // 0x005EB728
 void UiSeq::TagDay(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetDateDay(), tag);
+    FramedWord(GetInsert()->GetDateDay(), m_Frame).Insert(tag);
 }
 
 // 0x005EC130
 void UiSeq::TagHour(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateHour(), tag);
+    FramedWord(GetInsert()->GetDateHour(), m_Frame).InsertEx(tag);
 }
 
 // 0x005EBEB0
 void UiSeq::TagMinute(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateMinute(), tag);
+    FramedWord(GetInsert()->GetDateMinute(), m_Frame).InsertEx(tag);
 }
 
 // 0x005EBEE8
 void UiSeq::TagSecond(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateSecond(), tag);
+    FramedWord(GetInsert()->GetDateSecond(), m_Frame).InsertEx(tag);
 }
 
 // 0x005EBB44
@@ -299,7 +299,7 @@ void UiSeq::Tag4_17(const Tag* tag)
 // 0x005EBE78
 void UiSeq::Tag4_18(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetTag4_18(), tag);
+    FramedWord(GetInsert()->GetTag4_18(), m_Frame).InsertEx(tag);
 }
 
 // 0x005EC0E4
@@ -395,7 +395,7 @@ void UiSeq::Tag5_6(const Tag* tag)
 // 0x005EB830
 void UiSeq::Tag5_7(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_7(), tag);
+    FramedWord(GetInsert()->GetTag5_7(), m_Frame).Insert(tag);
 }
 
 // 0x005EC274
@@ -408,7 +408,7 @@ void UiSeq::Tag5_8(const Tag* tag)
 // 0x005EB69C
 void UiSeq::TagWeekday(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetWeekday(), tag);
+    FramedWord(GetInsert()->GetWeekday(), m_Frame).Insert(tag);
 }
 
 // 0x005EC820
@@ -423,13 +423,13 @@ void UiSeq::TagImpression(const Tag* tag)
 // 0x005ECDF4
 void UiSeq::TagConstellation(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetConstellation(), tag);
+    FramedWord(GetInsert()->GetConstellation(), m_Frame).Insert(tag);
 }
 
 // 0x005ECDBC
 void UiSeq::Tag5_12(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_12(), tag);
+    FramedWord(GetInsert()->GetTag5_12(), m_Frame).Insert(tag);
 }
 
 // 0x005EC444
@@ -513,7 +513,7 @@ void UiSeq::Tag5_21(const Tag* tag)
 // 0x005EC7E8
 void UiSeq::TagAmPm(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetAmPm(), tag);
+    FramedWord(GetInsert()->GetAmPm(), m_Frame).Insert(tag);
 }
 
 // 0x005ECEB8
@@ -612,7 +612,7 @@ void UiSeq::Tag5_34(const Tag* tag)
 // 0x005EC9F0
 void UiSeq::Tag5_35(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_35(), tag);
+    FramedWord(GetInsert()->GetTag5_35(), m_Frame).Insert(tag);
 }
 
 // 0x005ECC2C
@@ -627,7 +627,7 @@ void UiSeq::Tag5_36(const Tag* tag)
 // 0x005EC890
 void UiSeq::Tag5_37(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_37(), tag);
+    FramedWord(GetInsert()->GetTag5_37(), m_Frame).Insert(tag);
 }
 
 // 0x005EB5AC
@@ -1142,7 +1142,7 @@ void UiSeq::Tag20_2(const Tag* tag)
 // 0x005ED168
 void UiSeq::Tag20_3(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag20_3(), tag);
+    FramedWord(GetInsert()->GetTag20_3(), m_Frame).Insert(tag);
 }
 
 // 0x005ED1F8

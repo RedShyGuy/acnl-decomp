@@ -108,7 +108,8 @@ void BsMenuChat::State_Send()
         return;
     }
     if (BsBalloonChat::s_pInstance != NULL) {
-        const script::WordCPtr text(reinterpret_cast<const char16*>(m_Text.getCString()), TEXT_SIZE);
+        const script::WordCPtr& text =
+            script::WordCPtr(reinterpret_cast<const char16*>(m_Text.getCString()), TEXT_SIZE);
         BsBalloonChat::s_pInstance->ShowChat(&text);
     }
     sys::g_pTextManager->SetText(NULL, -1);

@@ -71,7 +71,7 @@ public:
     // sorts the meshes with m_pCompareFunc (an exchange sort)
     void Sort(Array<Entry>& entries)
     {
-        if (entries.m_pBegin == entries.m_pEnd) {
+        if (entries.m_pEnd == entries.m_pBegin) {
             return;
         }
         for (Entry* i = entries.m_pBegin; i != entries.m_pEnd - 1; ++i) {
