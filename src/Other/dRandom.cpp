@@ -21,7 +21,7 @@ u32 Func2FF638(u32 max)
 }
 
 // 0x002FF63C (name is ours)
-u32 GetRandom(u32 max)
+s32 GetRandom(u32 max)
 {
     return static_cast<s32>(math::g_Random.GetF32() * static_cast<s32>(max));
 }

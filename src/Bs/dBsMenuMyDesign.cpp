@@ -222,87 +222,6 @@ void BsMenuMyDesign::Trans_Wait()
     // empty (in the original too)
 }
 
-// 0x0025729C (name is ours)
-void BsMenuMyDesign::Action_Redesign()
-{
-    m_Choice.m_Window.m_IsCursorRestored = false;
-    if (stage::IsKind(stage::KIND_KOTOBUKI, stage::GetCurrent())) {
-        m_Message = SYS_ERROR_DESIGN_ISLAND;
-    } else if (netgame::IsMultiPlayer()) {
-        m_Message = netgame::IsMultiplePlayer() ? SYS_ERROR_COMMUNICATION : SYS_ERROR_STATION_GATE;
-    } else {
-        SvPlayerDesigns* designs = GetDesigns();
-        if (designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())))->IsWearable()) {
-            Change(&BsMenuMyDesign::State_ProEditConfirm);
-            return;
-        }
-        designs = GetDesigns();
-        BsMenuMgr::s_Unknown950DB0 = designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex()));
-        BsMenuMgr::s_Unknown950D26 = 1;
-        Change(&BsMenuMyDesign::State_WindowOut);
-        return;
-    }
-    Change(&BsMenuMyDesign::State_Warning);
-}
-
-// 0x002573C4 Mii装備
-void BsMenuMyDesign::State_MiiEquip()
-{
-    if (!PlayerIsThink(4)) {
-        Change(&BsMenuMyDesign::State_Main);
-        return;
-    }
-    SvPlayer* player = SvGetCurrentPlayer();
-    if (!player->playerMii.hasMii) {
-        return;
-    }
-    const SvFgName* hat = player->playerAppearance.playerOutfit.GetHat();
-    const SvFgName* accessory = player->playerAppearance.playerOutfit.GetAccessory();
-    const item::Kind kind = hat->GetKind();
-    SvPlayerInventory* inventory = &player->inventory;
-    if (!(hat->IsEmpty() | kind)) {
-        // the Mii mask comes off
-        camera::StartState2B();
-        SetFlagVisible(m_pMiiLogo, false);
-        SetFlagVisible(m_pMiiPicture, true);
-        PlayerChangeHat(&SvFgName::s_Empty, 0);
-        Change(&BsMenuMyDesign::State_MiiEquipWait);
-        return;
-    }
-    // the hat and the accessory go into the pockets
-    const u32 freeNum = inventory->Func72519C();
-    u32 needed = 0;
-    bool isHatKept;
-    if (hat->IsEmpty()) {
-        isHatKept = true;
-    } else {
-        isHatKept = hat->Func30F704();
-    }
-    const bool isAccessoryEmpty = accessory->IsEmpty();
-    if (!isHatKept) {
-        needed = 1;
-    }
-    if (!isAccessoryEmpty) {
-        needed++;
-    }
-    if (freeNum < needed) {
-        m_Message = SYS_ERROR_MII_MASK_POCKETS;
-        Change(&BsMenuMyDesign::State_Warning);
-        return;
-    }
-    if (!isHatKept) {
-        Func2BFDE0(inventory, hat, 0, 1);
-    }
-    if (!isAccessoryEmpty) {
-        Func2BFDE0(inventory, accessory, 0, 1);
-    }
-    camera::StartState2B();
-    PlayerPutOnMiiMask(MII_MASK_VALUE);
-    SetFlagVisible(m_pMiiLogo, true);
-    SetFlagVisible(m_pMiiPicture, false);
-    Change(&BsMenuMyDesign::State_MiiEquipWait);
-}
-
 // 0x002575BC window in
 void BsMenuMyDesign::State_WindowIn()
 {
@@ -317,116 +236,6 @@ void BsMenuMyDesign::State_WindowIn()
     m_Layout.m_IsAnimationChanged = true;
 }
 
-// 0x00257638 Mii装備
-void BsMenuMyDesign::Trans_MiiEquip()
-{
-    // empty (in the original too)
-}
-
-// 0x0025763C window in
-void BsMenuMyDesign::Trans_WindowIn()
-{
-    BsMenuTab::s_Flags = (BsMenuTab::s_Flags & ~BsMenuTab::MENU_IN_DONE) | BsMenuTab::MENU_IN;
-    m_Layout.BindAnimation(&m_InAnim);
-    m_InAnim.SetFrame(0.0f);
-    m_Layout.m_IsAnimationChanged = true;
-}
-
-// 0x0025768C (name is ours)
-void BsMenuMyDesign::Action_Wear()
-{
-    SvPlayer* player = SvGetCurrentPlayer();
-    SvPlayerDesigns* designs = &player->designs;
-    if (!designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())))->IsWearable()) {
-        // the choices where to wear it
-        m_SubChoice.m_Window.m_pAttachPane = m_Control.GetCurrentParentPane();
-        nn::math::VEC3 position;
-        m_Control.GetCurrentPosition(&position);
-        m_SubChoice.m_Window.m_AttachPosition = position;
-        BuildWearChoices();
-        Change(&BsMenuMyDesign::State_Wear2);
-        return;
-    }
-    // a pro design: its clothes item is worn
-    const SvFgName item = PlayerMakeDesignItem(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
-    const item::ClothesPart part = GetItemClothesPart(&item);
-    SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
-    SvPlayerInventory* inventory = &player->inventory;
-    u32 freeNum;
-    if (part == item::CLOTHES_PART_TOPS) {
-        const SvFgName* tops = outfit->GetTopWear();
-        if (!tops->IsEmpty() && Func76BD8C(tops) && !tops->Func30F704()) {
-            goto replace;
-        }
-        freeNum = inventory->Func72519C();
-    } else if (part == item::CLOTHES_PART_HAT) {
-        const SvFgName* hat = outfit->GetHat();
-        if (!hat->IsEmpty() && Func76BD8C(hat) && !hat->Func30F704()) {
-            goto replace;
-        }
-        freeNum = inventory->Func72519C();
-    } else {
-        freeNum = inventory->Func72519C();
-    }
-    goto wear;
-replace:
-    // the worn item goes into the pockets
-    freeNum = inventory->Func72519C();
-    if (static_cast<s32>(freeNum) <= 0) {
-        m_Message = SYS_ERROR_DESIGN_POCKETS_FULL;
-        Change(&BsMenuMyDesign::State_Warning);
-        return;
-    }
-wear:
-    bool isBottomOff = false;
-    if (part == item::CLOTHES_PART_TOPS) {
-        const SvFgName* tops = outfit->GetTopWear();
-        const SvFgName* bottom = outfit->GetShownBottomWear();
-        if (Func76A68C(tops) || tops->IsEmpty()) {
-            if (Func76B4D8(&item)) {
-                // the design covers the bottoms: they come off as well
-                s32 needed = bottom->IsEmpty() ? 1 : 2;
-                if (tops->Func30F704() || tops->IsEmpty()) {
-                    needed--;
-                }
-                if (Func76BD8C(outfit->GetShownBottomWear()) && needed > static_cast<s32>(freeNum)) {
-                    m_Message = SYS_ERROR_DESIGN_POCKETS_FULL;
-                    Change(&BsMenuMyDesign::State_Warning);
-                    return;
-                }
-                if (!bottom->IsEmpty()) {
-                    const s32 slot = inventory->FindEmptySlot();
-                    if (!Func2BFF98(inventory, slot, bottom, 0, 1)) {
-                        Func2BFF98(inventory, slot, &SvFgName::s_Empty, 0, 1);
-                    }
-                }
-                isBottomOff = true;
-            }
-        } else if (Func76B4D8(tops) && Func76A68C(&item)) {
-            isBottomOff = true;
-        }
-        Func2BFDE0(inventory, outfit->GetTopWear(), 0, 1);
-    } else if (part == item::CLOTHES_PART_HAT) {
-        Func2BFDE0(inventory, outfit->GetHat(), 0, 1);
-    }
-    camera::StartState2B();
-    PlayerWearDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), isBottomOff);
-    Change(&BsMenuMyDesign::State_Layer1End);
-}
-
-// 0x00257A94 (name is ours)
-void BsMenuMyDesign::Action_Erase()
-{
-    m_Choice.m_Window.m_IsCursorRestored = false;
-    const s32 index = m_Control.GetPressedIndex();
-    SvPlayerDesigns* designs = GetDesigns();
-    if (designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(index)))->IsCreatedByCurrentPlayer()) {
-        Change(&BsMenuMyDesign::State_UndressForErase);
-        return;
-    }
-    Change(&BsMenuMyDesign::State_EraseConfirm);
-}
-
 // 0x00257B20 window out
 void BsMenuMyDesign::State_WindowOut()
 {
@@ -439,52 +248,6 @@ void BsMenuMyDesign::State_WindowOut()
     }
     m_OutAnim.IncreaseFrame();
     m_Layout.m_IsAnimationChanged = true;
-}
-
-// 0x00257B94 window out
-void BsMenuMyDesign::Trans_WindowOut()
-{
-    camera::EndState();
-    BsMenuTab::s_Flags &= ~BsMenuTab::MENU_OUT;
-    if (m_NameWindow.m_IsShown == 1) {
-        m_NameWindow.Hide();
-    }
-    m_IsBusy = true;
-    m_Layout.BindAnimation(&m_OutAnim);
-    m_OutAnim.SetFrame(0.0f);
-    m_Layout.m_IsAnimationChanged = true;
-}
-
-// 0x00257C00 (name is ours)
-void BsMenuMyDesign::Action_Quit()
-{
-    Change(&BsMenuMyDesign::State_Layer1End);
-}
-
-// 0x00257C1C (name is ours)
-bool BsMenuMyDesign::BuildDropChoices()
-{
-    SvPlayerDesigns* designs = GetDesigns();
-    DesignWords words(designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetDropTargetIndex()))));
-    if (BsMenuMgr::Get()->m_HandMode != 0) {
-        m_Choice.m_Window.SetNameVisible(false);
-        m_Choice.m_Window.m_CanFlip = false;
-    } else {
-        m_Choice.m_Window.SetNameVisible(true);
-        m_Choice.m_Window.m_CanFlip = false;
-        m_Choice.SetTitle(words.title);
-    }
-    script::ChoiceItemData choices[3];
-    choices[0].SetLabel("SYS_2D_UI", SYS_2D_UI_SWAP, 0, 0, DROP_SWAP, script::ChoiceItem::KIND_SELECT_ITEM);
-    choices[1].SetLabel("SYS_2D_UI", SYS_2D_UI_COPY, 0, 0, DROP_COPY, script::ChoiceItem::KIND_COPY);
-    choices[2].SetLabel("SYS_2D_UI", SYS_2D_UI_CANCEL, 0, 0, DROP_QUIT, script::ChoiceItem::KIND_CANCEL);
-    m_Choice.Start(3, 2);
-    for (u32 i = 0; i < 3; i++) {
-        m_Choice.SetItem(i, &choices[i]);
-    }
-    m_Choice.Stop();
-    m_Choice.CallBegin(NULL, NULL, NULL);
-    return true;
 }
 
 // 0x00257E20 処理待ち
@@ -560,6 +323,208 @@ void BsMenuMyDesign::State_Main()
     }
 }
 
+// 0x00258700 警告表示
+void BsMenuMyDesign::State_Warning()
+{
+    if (m_pOwner->IsFinished()) {
+        script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
+        if (m_Choice.m_Window.m_HandMode != 1) {
+            BsMenuMgr::Get()->m_pBsHandCursor->Disable();
+        } else {
+            BsMenuMgr::Get()->m_pBsHandCursor->Enable();
+        }
+        Change(&BsMenuMyDesign::State_Main);
+    }
+}
+
+// 0x0025917C Mii装備待機
+void BsMenuMyDesign::State_MiiEquipWait()
+{
+    if (!PlayerIsChangingOutfit()) {
+        Change(&BsMenuMyDesign::State_Main);
+    }
+}
+
+// 0x00259454 1階層目選択終了待ち
+void BsMenuMyDesign::State_Layer1End()
+{
+    if (m_Choice.CallIsIdle()) {
+        Change(&BsMenuMyDesign::State_Main);
+    }
+}
+
+// 0x002595E4 ドラッグ時選択処理待ち
+void BsMenuMyDesign::State_DragSelectWait()
+{
+    if (m_Choice.CallIsWindowClosed()) {
+        Change(&BsMenuMyDesign::State_Undress);
+    }
+}
+
+// 0x00257C00 (name is ours)
+void BsMenuMyDesign::Action_Quit()
+{
+    Change(&BsMenuMyDesign::State_Layer1End);
+}
+
+// 0x002583E4 (name is ours)
+void BsMenuMyDesign::Action_SpreadWall()
+{
+    SvPlayer* player = SvGetCurrentPlayer();
+    SvPlayerInventory* inventory = &player->inventory;
+    const SvFgName* wallpaper = Func6FA758(stage::GetCurrent())->GetWallpaper();
+    if (!wallpaper->IsEmpty()) {
+        Func2BFDE0(inventory, wallpaper, 0, 1);
+    }
+    SvPlayerDesigns* designs = &player->designs;
+    SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT));
+    item.Func304EA0(0, 0, designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
+    BsCharRoomViewMgr::SetWallpaper(&item, 0, true);
+    Change(&BsMenuMyDesign::State_Layer1End);
+}
+
+// 0x00258848 (name is ours)
+void BsMenuMyDesign::DecideSpread()
+{
+    const script::ChoiceItem* item = m_SubChoice.CallGetChosenItem();
+    m_SubChoice.CallGetCursor();
+    if (item->m_Data != SPREAD_QUIT) {
+        if (!CheckPrivateRoom(s_SpreadMessages[item->m_Data], SYS_ERROR_EXHIBITION_COMPANY)) {
+            return;
+        }
+        SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
+        SvRoom* room = Func6FA758(stage::GetCurrent());
+        const SvFgName flooring(*room->GetFlooring());
+        const SvFgName wallpaper(*room->GetWallpaper());
+        if (inventory->FindEmptySlot() < 0) {
+            // the item that comes off needs a free slot
+            if (((item->m_Data == SPREAD_FLOOR || item->m_Data == SPREAD_FLOOR_ROTATED) && !flooring.IsEmpty() &&
+                 !flooring.Func30F704()) ||
+                ((item->m_Data == SPREAD_WALL || item->m_Data == SPREAD_WALL_ROTATED) && !wallpaper.IsEmpty() &&
+                 !wallpaper.Func30F704())) {
+                m_Message = SYS_ERROR_DESIGN_POCKETS_FULL;
+                Change(&BsMenuMyDesign::State_Warning);
+                return;
+            }
+        }
+        camera::EndState();
+    }
+    (this->*s_SpreadActions[item->m_Data])();
+}
+
+// 0x002573C4 Mii装備
+void BsMenuMyDesign::State_MiiEquip()
+{
+    if (!PlayerIsThink(4)) {
+        Change(&BsMenuMyDesign::State_Main);
+        return;
+    }
+    SvPlayer* player = SvGetCurrentPlayer();
+    if (!player->playerMii.hasMii) {
+        return;
+    }
+    const SvFgName* hat = player->playerAppearance.playerOutfit.GetHat();
+    const SvFgName* accessory = player->playerAppearance.playerOutfit.GetAccessory();
+    const item::Kind kind = hat->GetKind();
+    SvPlayerInventory* inventory = &player->inventory;
+    if (!(hat->IsEmpty() | kind)) {
+        // the Mii mask comes off
+        camera::StartState2B();
+        SetFlagVisible(m_pMiiLogo, false);
+        SetFlagVisible(m_pMiiPicture, true);
+        PlayerChangeHat(&SvFgName::s_Empty, 0);
+        Change(&BsMenuMyDesign::State_MiiEquipWait);
+        return;
+    }
+    // the hat and the accessory go into the pockets
+    const u32 freeNum = inventory->Func72519C();
+    u32 needed = 0;
+    bool isHatKept;
+    if (hat->IsEmpty()) {
+        isHatKept = true;
+    } else {
+        isHatKept = hat->Func30F704();
+    }
+    const bool isAccessoryEmpty = accessory->IsEmpty();
+    if (!isHatKept) {
+        needed = 1;
+    }
+    if (!isAccessoryEmpty) {
+        needed++;
+    }
+    if (freeNum < needed) {
+        m_Message = SYS_ERROR_MII_MASK_POCKETS;
+        Change(&BsMenuMyDesign::State_Warning);
+        return;
+    }
+    if (!isHatKept) {
+        Func2BFDE0(inventory, hat, 0, 1);
+    }
+    if (!isAccessoryEmpty) {
+        Func2BFDE0(inventory, accessory, 0, 1);
+    }
+    camera::StartState2B();
+    PlayerPutOnMiiMask(MII_MASK_VALUE);
+    SetFlagVisible(m_pMiiLogo, true);
+    SetFlagVisible(m_pMiiPicture, false);
+    Change(&BsMenuMyDesign::State_MiiEquipWait);
+}
+
+// 0x00257638 Mii装備
+void BsMenuMyDesign::Trans_MiiEquip()
+{
+    // empty (in the original too)
+}
+
+// 0x0025763C window in
+void BsMenuMyDesign::Trans_WindowIn()
+{
+    BsMenuTab::s_Flags = (BsMenuTab::s_Flags & ~BsMenuTab::MENU_IN_DONE) | BsMenuTab::MENU_IN;
+    m_Layout.BindAnimation(&m_InAnim);
+    m_InAnim.SetFrame(0.0f);
+    m_Layout.m_IsAnimationChanged = true;
+}
+
+// 0x00257B94 window out
+void BsMenuMyDesign::Trans_WindowOut()
+{
+    camera::EndState();
+    BsMenuTab::s_Flags &= ~BsMenuTab::MENU_OUT;
+    if (m_NameWindow.m_IsShown == 1) {
+        m_NameWindow.Hide();
+    }
+    m_IsBusy = true;
+    m_Layout.BindAnimation(&m_OutAnim);
+    m_OutAnim.SetFrame(0.0f);
+    m_Layout.m_IsAnimationChanged = true;
+}
+
+// 0x00257C1C (name is ours)
+bool BsMenuMyDesign::BuildDropChoices()
+{
+    SvPlayerDesigns* designs = GetDesigns();
+    DesignWords words(designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetDropTargetIndex()))));
+    if (BsMenuMgr::Get()->m_HandMode != 0) {
+        m_Choice.m_Window.SetNameVisible(false);
+        m_Choice.m_Window.m_CanFlip = false;
+    } else {
+        m_Choice.m_Window.SetNameVisible(true);
+        m_Choice.m_Window.m_CanFlip = false;
+        m_Choice.SetTitle(words.title);
+    }
+    script::ChoiceItemData choices[3];
+    choices[0].SetLabel("SYS_2D_UI", SYS_2D_UI_SWAP, 0, 0, DROP_SWAP, script::ChoiceItem::KIND_SELECT_ITEM);
+    choices[1].SetLabel("SYS_2D_UI", SYS_2D_UI_COPY, 0, 0, DROP_COPY, script::ChoiceItem::KIND_COPY);
+    choices[2].SetLabel("SYS_2D_UI", SYS_2D_UI_CANCEL, 0, 0, DROP_QUIT, script::ChoiceItem::KIND_CANCEL);
+    m_Choice.Start(3, 2);
+    for (u32 i = 0; i < 3; i++) {
+        m_Choice.SetItem(i, &choices[i]);
+    }
+    m_Choice.Stop();
+    m_Choice.CallBegin(NULL, NULL, NULL);
+    return true;
+}
+
 // 0x00258214 処理待ち
 void BsMenuMyDesign::Trans_Main()
 {
@@ -580,41 +545,6 @@ void BsMenuMyDesign::Trans_Main()
         m_ButtonControl.m_Flags &= ~ButtonActionControl::DISABLED;
     }
     m_IsBusy = false;
-}
-
-// 0x00258318 (name is ours)
-void BsMenuMyDesign::Action_SpreadInRoom()
-{
-    if (!CheckPrivateRoom(SYS_ERROR_WALL_FLOOR_COMPANY, SYS_ERROR_EXHIBITION_COMPANY)) {
-        return;
-    }
-    if (!stage::IsInOwnHouse()) {
-        m_Message = SYS_ERROR_SPREAD_TENT;
-        Change(&BsMenuMyDesign::State_Warning);
-        return;
-    }
-    m_SubChoice.m_Window.m_pAttachPane = m_Control.GetCurrentParentPane();
-    nn::math::VEC3 position;
-    m_Control.GetCurrentPosition(&position);
-    m_SubChoice.m_Window.m_AttachPosition = position;
-    BuildSpreadChoices();
-    Change(&BsMenuMyDesign::State_Spread2);
-}
-
-// 0x002583E4 (name is ours)
-void BsMenuMyDesign::Action_SpreadWall()
-{
-    SvPlayer* player = SvGetCurrentPlayer();
-    SvPlayerInventory* inventory = &player->inventory;
-    const SvFgName* wallpaper = Func6FA758(stage::GetCurrent())->GetWallpaper();
-    if (!wallpaper->IsEmpty()) {
-        Func2BFDE0(inventory, wallpaper, 0, 1);
-    }
-    SvPlayerDesigns* designs = &player->designs;
-    SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT));
-    item.Func304EA0(0, 0, designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
-    BsCharRoomViewMgr::SetWallpaper(&item, 0, true);
-    Change(&BsMenuMyDesign::State_Layer1End);
 }
 
 // 0x002584A0 (name is ours)
@@ -659,20 +589,6 @@ void BsMenuMyDesign::State_Undress()
     }
 }
 
-// 0x00258700 警告表示
-void BsMenuMyDesign::State_Warning()
-{
-    if (m_pOwner->IsFinished()) {
-        script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
-        if (m_Choice.m_Window.m_HandMode != 1) {
-            BsMenuMgr::Get()->m_pBsHandCursor->Disable();
-        } else {
-            BsMenuMgr::Get()->m_pBsHandCursor->Enable();
-        }
-        Change(&BsMenuMyDesign::State_Main);
-    }
-}
-
 // 0x0025878C プレイヤーマイデザイン脱衣
 void BsMenuMyDesign::Trans_Undress()
 {
@@ -691,35 +607,6 @@ void BsMenuMyDesign::Trans_Warning()
     talk->SetRecept(this);
     talk->SetOpenSound(2);
     m_pOwner->Next(true);
-}
-
-// 0x00258848 (name is ours)
-void BsMenuMyDesign::DecideSpread()
-{
-    const script::ChoiceItem* item = m_SubChoice.CallGetChosenItem();
-    m_SubChoice.CallGetCursor();
-    if (item->m_Data != SPREAD_QUIT) {
-        if (!CheckPrivateRoom(s_SpreadMessages[item->m_Data], SYS_ERROR_EXHIBITION_COMPANY)) {
-            return;
-        }
-        SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
-        SvRoom* room = Func6FA758(stage::GetCurrent());
-        const SvFgName flooring(*room->GetFlooring());
-        const SvFgName wallpaper(*room->GetWallpaper());
-        if (inventory->FindEmptySlot() < 0) {
-            // the item that comes off needs a free slot
-            if (((item->m_Data == SPREAD_FLOOR || item->m_Data == SPREAD_FLOOR_ROTATED) && !flooring.IsEmpty() &&
-                 !flooring.Func30F704()) ||
-                ((item->m_Data == SPREAD_WALL || item->m_Data == SPREAD_WALL_ROTATED) && !wallpaper.IsEmpty() &&
-                 !wallpaper.Func30F704())) {
-                m_Message = SYS_ERROR_DESIGN_POCKETS_FULL;
-                Change(&BsMenuMyDesign::State_Warning);
-                return;
-            }
-        }
-        camera::EndState();
-    }
-    (this->*s_SpreadActions[item->m_Data])();
 }
 
 // 0x00258A2C (name is ours)
@@ -858,14 +745,6 @@ bool BsMenuMyDesign::BuildChoices(s32 slot)
     return true;
 }
 
-// 0x0025917C Mii装備待機
-void BsMenuMyDesign::State_MiiEquipWait()
-{
-    if (!PlayerIsChangingOutfit()) {
-        Change(&BsMenuMyDesign::State_Main);
-    }
-}
-
 // 0x002591A8 Mii装備待機
 void BsMenuMyDesign::Trans_MiiEquipWait()
 {
@@ -876,20 +755,6 @@ void BsMenuMyDesign::Trans_MiiEquipWait()
 void BsMenuMyDesign::Action_SpreadQuit()
 {
     Change(&BsMenuMyDesign::State_Layer1End);
-}
-
-// 0x002591C8 (name is ours)
-void BsMenuMyDesign::Action_DisplayOnGround()
-{
-    const s32 handle =
-        fgobj::RequestDisplayPattern(GetDesigns()->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), 4);
-    m_PlaceHandle = handle;
-    if (handle == -1) {
-        m_Message = SYS_ERROR_NO_DESIGN_SPACE;
-        Change(&BsMenuMyDesign::State_Warning);
-        return;
-    }
-    Change(&BsMenuMyDesign::State_GroundWait);
 }
 
 // 0x00259248 (name is ours)
@@ -915,14 +780,6 @@ bool BsMenuMyDesign::BuildSpreadChoices()
     return true;
 }
 
-// 0x002593CC Erase?
-void BsMenuMyDesign::State_EraseConfirm()
-{
-    if (BsCommonDialog::GetInstance() != NULL) {
-        Change(&BsMenuMyDesign::State_Erase);
-    }
-}
-
 // 0x002593F8 地面にはる待ち
 void BsMenuMyDesign::State_GroundWait()
 {
@@ -932,14 +789,6 @@ void BsMenuMyDesign::State_GroundWait()
     } else if (state == fgobj::PlaceRequest::STATE_FAIL) {
         m_Message = SYS_ERROR_NO_DESIGN_SPACE;
         Change(&BsMenuMyDesign::State_Warning);
-    }
-}
-
-// 0x00259454 1階層目選択終了待ち
-void BsMenuMyDesign::State_Layer1End()
-{
-    if (m_Choice.CallIsIdle()) {
-        Change(&BsMenuMyDesign::State_Main);
     }
 }
 
@@ -992,14 +841,6 @@ void BsMenuMyDesign::Action_SpreadWallRotated()
     item.Func304EA0(0, 0, designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
     BsCharRoomViewMgr::SetWallpaper(&item, 1, true);
     Change(&BsMenuMyDesign::State_Layer1End);
-}
-
-// 0x002595E4 ドラッグ時選択処理待ち
-void BsMenuMyDesign::State_DragSelectWait()
-{
-    if (m_Choice.CallIsWindowClosed()) {
-        Change(&BsMenuMyDesign::State_Undress);
-    }
 }
 
 // 0x00259618 ドラッグ時選択処理待ち
@@ -1077,6 +918,22 @@ void BsMenuMyDesign::State_Wear2()
     (this->*s_WearActions[item->m_Data])();
 }
 
+// 0x002599C4 ProEdit?
+void BsMenuMyDesign::State_ProEditConfirm()
+{
+    if (BsCommonDialog::GetInstance() != NULL) {
+        Change(&BsMenuMyDesign::State_ProEdit);
+    }
+}
+
+// 0x002593CC Erase?
+void BsMenuMyDesign::State_EraseConfirm()
+{
+    if (BsCommonDialog::GetInstance() != NULL) {
+        Change(&BsMenuMyDesign::State_Erase);
+    }
+}
+
 // 0x0025995C Erase
 void BsMenuMyDesign::State_Erase()
 {
@@ -1089,14 +946,6 @@ void BsMenuMyDesign::State_Erase()
         return;
     }
     Change(&BsMenuMyDesign::State_Main);
-}
-
-// 0x002599C4 ProEdit?
-void BsMenuMyDesign::State_ProEditConfirm()
-{
-    if (BsCommonDialog::GetInstance() != NULL) {
-        Change(&BsMenuMyDesign::State_ProEdit);
-    }
 }
 
 // 0x002599F0 みにつける2
@@ -1128,46 +977,86 @@ void BsMenuMyDesign::Trans_ProEditConfirm()
     BsMenuMgr::Func6D406C(true);
 }
 
-// 0x00259A6C (name is ours)
-void BsMenuMyDesign::Action_DisplayInRoom()
+// 0x0025768C (name is ours)
+void BsMenuMyDesign::Action_Wear()
 {
-    if (!CheckPrivateRoom(SYS_ERROR_PLACE_COMPANY, SYS_ERROR_EXHIBITION_COMPANY)) {
+    SvPlayer* player = SvGetCurrentPlayer();
+    SvPlayerDesigns* designs = &player->designs;
+    if (!designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())))->IsWearable()) {
+        // the choices where to wear it
+        m_SubChoice.m_Window.m_pAttachPane = m_Control.GetCurrentParentPane();
+        nn::math::VEC3 position;
+        m_Control.GetCurrentPosition(&position);
+        m_SubChoice.m_Window.m_AttachPosition = position;
+        BuildWearChoices();
+        Change(&BsMenuMyDesign::State_Wear2);
         return;
     }
-    const u8 index = SvGetCurrentPlayer()->designs.GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex()));
-    BsFtrMgr::CreateFtrArg arg;
-    switch (BsFtrMgr::FindPlaceOfMyDesignCanvas(&arg, index, false)) {
-    case BsFtrMgr::PLACE_RESULT_OK: {
-        SvPlayerDesigns* designs = GetDesigns();
-        if (designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())))->IsWearable()) {
-            // a pro design: shown on a mannequin
-            designs = GetDesigns();
-            BsFtrMgr::CreateFtrArg proArg;
-            BsFtrMgr::FindPlaceOfMyDesign(&proArg, SvFgName::NAME_IKADA_TROPHY,
-                                          designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), 1, false);
-            BsFtrMgr::CreateFtrActor(proArg);
-            Change(&BsMenuMyDesign::State_Layer1End);
-        } else {
-            m_SubChoice.m_Window.m_pAttachPane = m_Control.GetCurrentParentPane();
-            nn::math::VEC3 position;
-            m_Control.GetCurrentPosition(&position);
-            m_SubChoice.m_Window.m_AttachPosition = position;
-            BuildRoomDisplayChoices();
-            Change(&BsMenuMyDesign::State_RoomDisplay2);
+    // a pro design: its clothes item is worn
+    const SvFgName item = PlayerMakeDesignItem(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
+    const item::ClothesPart part = GetItemClothesPart(&item);
+    SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
+    SvPlayerInventory* inventory = &player->inventory;
+    u32 freeNum;
+    if (part == item::CLOTHES_PART_TOPS) {
+        const SvFgName* tops = outfit->GetTopWear();
+        if (!tops->IsEmpty() && Func76BD8C(tops) && !tops->Func30F704()) {
+            goto replace;
         }
-        break;
+        freeNum = inventory->Func72519C();
+    } else if (part == item::CLOTHES_PART_HAT) {
+        const SvFgName* hat = outfit->GetHat();
+        if (!hat->IsEmpty() && Func76BD8C(hat) && !hat->Func30F704()) {
+            goto replace;
+        }
+        freeNum = inventory->Func72519C();
+    } else {
+        freeNum = inventory->Func72519C();
     }
-    case 1:
-        m_Message = SYS_ERROR_FURNITURE_FULL;
+    goto wear;
+replace:
+    // the worn item goes into the pockets
+    freeNum = inventory->Func72519C();
+    if (static_cast<s32>(freeNum) <= 0) {
+        m_Message = SYS_ERROR_DESIGN_POCKETS_FULL;
         Change(&BsMenuMyDesign::State_Warning);
-        break;
-    case 4:
-        m_Message = SYS_ERROR_NO_ROOM;
-        Change(&BsMenuMyDesign::State_Warning);
-        break;
-    default:
-        break;
+        return;
     }
+wear:
+    bool isBottomOff = false;
+    if (part == item::CLOTHES_PART_TOPS) {
+        const SvFgName* tops = outfit->GetTopWear();
+        const SvFgName* bottom = outfit->GetShownBottomWear();
+        if (Func76A68C(tops) || tops->IsEmpty()) {
+            if (Func76B4D8(&item)) {
+                // the design covers the bottoms: they come off as well
+                s32 needed = bottom->IsEmpty() ? 1 : 2;
+                if (tops->Func30F704() || tops->IsEmpty()) {
+                    needed--;
+                }
+                if (Func76BD8C(outfit->GetShownBottomWear()) && needed > static_cast<s32>(freeNum)) {
+                    m_Message = SYS_ERROR_DESIGN_POCKETS_FULL;
+                    Change(&BsMenuMyDesign::State_Warning);
+                    return;
+                }
+                if (!bottom->IsEmpty()) {
+                    const s32 slot = inventory->FindEmptySlot();
+                    if (!Func2BFF98(inventory, slot, bottom, 0, 1)) {
+                        Func2BFF98(inventory, slot, &SvFgName::s_Empty, 0, 1);
+                    }
+                }
+                isBottomOff = true;
+            }
+        } else if (Func76B4D8(tops) && Func76A68C(&item)) {
+            isBottomOff = true;
+        }
+        Func2BFDE0(inventory, outfit->GetTopWear(), 0, 1);
+    } else if (part == item::CLOTHES_PART_HAT) {
+        Func2BFDE0(inventory, outfit->GetHat(), 0, 1);
+    }
+    camera::StartState2B();
+    PlayerWearDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), isBottomOff);
+    Change(&BsMenuMyDesign::State_Layer1End);
 }
 
 // 0x00259C74 (name is ours)
@@ -1221,6 +1110,117 @@ void BsMenuMyDesign::Action_PlaceOnWall()
     default:
         break;
     }
+}
+
+// 0x00259A6C (name is ours)
+void BsMenuMyDesign::Action_DisplayInRoom()
+{
+    if (!CheckPrivateRoom(SYS_ERROR_PLACE_COMPANY, SYS_ERROR_EXHIBITION_COMPANY)) {
+        return;
+    }
+    const u8 index = SvGetCurrentPlayer()->designs.GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex()));
+    BsFtrMgr::CreateFtrArg arg;
+    switch (BsFtrMgr::FindPlaceOfMyDesignCanvas(&arg, index, false)) {
+    case BsFtrMgr::PLACE_RESULT_OK: {
+        SvPlayerDesigns* designs = GetDesigns();
+        if (designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())))->IsWearable()) {
+            // a pro design: shown on a mannequin
+            designs = GetDesigns();
+            BsFtrMgr::CreateFtrArg proArg;
+            BsFtrMgr::FindPlaceOfMyDesign(&proArg, SvFgName::NAME_IKADA_TROPHY,
+                                          designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), 1, false);
+            BsFtrMgr::CreateFtrActor(proArg);
+            Change(&BsMenuMyDesign::State_Layer1End);
+        } else {
+            m_SubChoice.m_Window.m_pAttachPane = m_Control.GetCurrentParentPane();
+            nn::math::VEC3 position;
+            m_Control.GetCurrentPosition(&position);
+            m_SubChoice.m_Window.m_AttachPosition = position;
+            BuildRoomDisplayChoices();
+            Change(&BsMenuMyDesign::State_RoomDisplay2);
+        }
+        break;
+    }
+    case 1:
+        m_Message = SYS_ERROR_FURNITURE_FULL;
+        Change(&BsMenuMyDesign::State_Warning);
+        break;
+    case 4:
+        m_Message = SYS_ERROR_NO_ROOM;
+        Change(&BsMenuMyDesign::State_Warning);
+        break;
+    default:
+        break;
+    }
+}
+
+// 0x00258318 (name is ours)
+void BsMenuMyDesign::Action_SpreadInRoom()
+{
+    if (!CheckPrivateRoom(SYS_ERROR_WALL_FLOOR_COMPANY, SYS_ERROR_EXHIBITION_COMPANY)) {
+        return;
+    }
+    if (!stage::IsInOwnHouse()) {
+        m_Message = SYS_ERROR_SPREAD_TENT;
+        Change(&BsMenuMyDesign::State_Warning);
+        return;
+    }
+    m_SubChoice.m_Window.m_pAttachPane = m_Control.GetCurrentParentPane();
+    nn::math::VEC3 position;
+    m_Control.GetCurrentPosition(&position);
+    m_SubChoice.m_Window.m_AttachPosition = position;
+    BuildSpreadChoices();
+    Change(&BsMenuMyDesign::State_Spread2);
+}
+
+// 0x002591C8 (name is ours)
+void BsMenuMyDesign::Action_DisplayOnGround()
+{
+    const s32 handle =
+        fgobj::RequestDisplayPattern(GetDesigns()->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), 4);
+    m_PlaceHandle = handle;
+    if (handle == -1) {
+        m_Message = SYS_ERROR_NO_DESIGN_SPACE;
+        Change(&BsMenuMyDesign::State_Warning);
+        return;
+    }
+    Change(&BsMenuMyDesign::State_GroundWait);
+}
+
+// 0x0025729C (name is ours)
+void BsMenuMyDesign::Action_Redesign()
+{
+    m_Choice.m_Window.m_IsCursorRestored = false;
+    if (stage::IsKind(stage::KIND_KOTOBUKI, stage::GetCurrent())) {
+        m_Message = SYS_ERROR_DESIGN_ISLAND;
+    } else if (netgame::IsMultiPlayer()) {
+        m_Message = netgame::IsMultiplePlayer() ? SYS_ERROR_COMMUNICATION : SYS_ERROR_STATION_GATE;
+    } else {
+        SvPlayerDesigns* designs = GetDesigns();
+        if (designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())))->IsWearable()) {
+            Change(&BsMenuMyDesign::State_ProEditConfirm);
+            return;
+        }
+        designs = GetDesigns();
+        BsMenuMgr::s_Unknown950DB0 = designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex()));
+        BsMenuMgr::s_Unknown950D26 = 1;
+        Change(&BsMenuMyDesign::State_WindowOut);
+        return;
+    }
+    Change(&BsMenuMyDesign::State_Warning);
+}
+
+// 0x00257A94 (name is ours)
+void BsMenuMyDesign::Action_Erase()
+{
+    m_Choice.m_Window.m_IsCursorRestored = false;
+    const s32 index = m_Control.GetPressedIndex();
+    SvPlayerDesigns* designs = GetDesigns();
+    if (designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(index)))->IsCreatedByCurrentPlayer()) {
+        Change(&BsMenuMyDesign::State_UndressForErase);
+        return;
+    }
+    Change(&BsMenuMyDesign::State_EraseConfirm);
 }
 
 // 0x00259F1C (name is ours)

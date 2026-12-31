@@ -60,6 +60,38 @@ inline void BsMenuLetterStock::UpdateIcon(s32 index)
     }
 }
 
+// 0x002C8680 slot 0x24
+oml::framework::Result BsMenuLetterStock::Calc()
+{
+    if ((BsMenuTab::s_Flags & BsMenuTab::MENU_OUT) && !FUN_006ab450()) {
+        Change(&BsMenuLetterStock::State_Out);
+        FUN_006ab3f4(true);
+        m_IsChanged = false;
+    }
+    ButtonActionControl* button = &m_Stock.m_Button;
+    const bool isBusy = m_IsBusy || button->IsSelectOkDone() || button->IsSelectOkOngoing();
+    DragIconControl* control = &m_Control;
+    if (isBusy) {
+        control->m_Flags |= ButtonActionControl::DISABLED;
+    } else {
+        control->m_Flags &= ~ButtonActionControl::DISABLED;
+    }
+    control->DragIconControl::Update();
+    m_Window.LetterDragStockWindow::Update();
+    const bool isDisabled = m_IsBusy || control->IsSelectOkDone() || control->IsSelectOkOngoing() ||
+                            control->m_IsDragging;
+    if (isDisabled) {
+        button->m_Flags |= ButtonActionControl::DISABLED;
+    } else {
+        button->m_Flags &= ~ButtonActionControl::DISABLED;
+    }
+    m_Stock.ChangeListBase::Update();
+    Call();
+    m_NameWindow.Update();
+    m_Choice.Run();
+    return oml::framework::RESULT_SUCCESS;
+}
+
 // 0x002C76AC 入場
 void BsMenuLetterStock::State_In()
 {
@@ -367,38 +399,6 @@ oml::framework::Result BsMenuLetterStock::Initialize()
         m_InitStep++;
         break;
     }
-    return oml::framework::RESULT_SUCCESS;
-}
-
-// 0x002C8680 slot 0x24
-oml::framework::Result BsMenuLetterStock::Calc()
-{
-    if ((BsMenuTab::s_Flags & BsMenuTab::MENU_OUT) && !FUN_006ab450()) {
-        Change(&BsMenuLetterStock::State_Out);
-        FUN_006ab3f4(true);
-        m_IsChanged = false;
-    }
-    ButtonActionControl* button = &m_Stock.m_Button;
-    const bool isBusy = m_IsBusy || button->IsSelectOkDone() || button->IsSelectOkOngoing();
-    DragIconControl* control = &m_Control;
-    if (isBusy) {
-        control->m_Flags |= ButtonActionControl::DISABLED;
-    } else {
-        control->m_Flags &= ~ButtonActionControl::DISABLED;
-    }
-    control->DragIconControl::Update();
-    m_Window.LetterDragStockWindow::Update();
-    const bool isDisabled = m_IsBusy || control->IsSelectOkDone() || control->IsSelectOkOngoing() ||
-                            control->m_IsDragging;
-    if (isDisabled) {
-        button->m_Flags |= ButtonActionControl::DISABLED;
-    } else {
-        button->m_Flags &= ~ButtonActionControl::DISABLED;
-    }
-    m_Stock.ChangeListBase::Update();
-    Call();
-    m_NameWindow.Update();
-    m_Choice.Run();
     return oml::framework::RESULT_SUCCESS;
 }
 

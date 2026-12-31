@@ -7,10 +7,10 @@
 void GetVisitNpcIdxCB::Invoke(AcNpc* npc)
 {
     if (npc->m_Info.kind != stage::NpcInfo::KIND_ID) {
+        const s32 house = m_HouseIndex;
         const s32 villager = static_cast<AcNpcNml*>(npc)->m_VillagerIndex;
-        if (villager != m_HouseIndex) {
+        if (villager != house) {
             m_VisitorIndex = villager;
         }
     }
 }
-

@@ -126,9 +126,10 @@ void SoundLivePlayer::destroyInstance()
         SingletonDisposer_* disposer = s_pSingletonDisposer;
         s_pSingletonDisposer = NULL;
         disposer->~SingletonDisposer_();
-        if (s_pInstance != NULL) {
-            s_pInstance->~SoundLivePlayer();
-            ::operator delete(s_pInstance);
+        SoundLivePlayer* instance = s_pInstance;
+        if (instance != NULL) {
+            instance->~SoundLivePlayer();
+            ::operator delete(instance);
         }
         s_pInstance = NULL;
     }

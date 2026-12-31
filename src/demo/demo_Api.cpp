@@ -88,7 +88,8 @@ inline u32 ReadId(const u8* data)
 inline void SendAnswer(u32 player, u8 kind)
 {
     u8 data = kind;
-    netgame::EnqueuePacket(netgame::PACKET_DEMO, static_cast<netgame::PlayerNo>(player), &data, 1);
+    netgame::PlayerNo target = static_cast<netgame::PlayerNo>(player);
+    netgame::EnqueuePacket(netgame::PACKET_DEMO, target, &data, 1);
 }
 
 // a new order in the list

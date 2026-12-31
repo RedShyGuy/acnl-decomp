@@ -22,6 +22,9 @@ public:
     // the buttons and their state (a nop entry that falls into ControlButtonBase::Update)
     void Update(); // 0x002CD740
 
+    // whether the button takes no input
+    void SetInactive(bool inactive) { m_Control.SetButtonInactive(0, inactive); }
+
     Control1Button m_Control; // 0x398
 };
 ASSERT_SIZE(ComButton1Lyt, 0x398 + sizeof(Control1Button));

@@ -90,6 +90,78 @@ const BsMenuBulletinBoard::Info BsMenuBulletinBoard::s_StateInfos[8] = {
     {"待機", &BsMenuBulletinBoard::Trans_Idle, &BsMenuBulletinBoard::State_Idle},
 };
 
+// 0x002F0D08 slot 0x24 (name after libgarden)
+oml::framework::Result BsMenuBulletinBoard::Calc()
+{
+    const bool isControlBusy = m_Control.IsSelectOkDone() || m_Control.IsSelectOkOngoing();
+    const bool isButtonBusy = m_Button.IsSelectOkDone() || m_Button.IsSelectOkOngoing();
+    if (m_IsReady == 1) {
+        m_ScrollBar.SetFrozen(isButtonBusy | isControlBusy);
+    }
+    m_ScrollBar.Process();
+    bool isScrolling = false;
+    if (m_ScrollBar.m_IsPadModeEntered == 1 || m_ScrollBar.IsArrowHeld() || m_ScrollBar.m_IsDragging == 1 ||
+        state::Mode<BsMenuBulletinBoard>::IsState(&BsMenuBulletinBoard::State_Scroll)) {
+        // the buttons are left alone while the papers move
+        m_Control.ButtonActionControl::Reset();
+        m_Control.UnselectActive();
+        m_Button.ButtonActionControl::Reset();
+        m_Button.UnselectActive();
+        isScrolling = true;
+    }
+    if (!(isControlBusy | isScrolling) && m_IsThumbScroll == 0) {
+        m_Button.ControlButtonBase::Update();
+    }
+    const bool isButtonDone = m_Button.IsSelectOkDone() || m_Button.IsSelectOkOngoing();
+    if (!state::Mode<BsMenuBulletinBoard>::IsState(&BsMenuBulletinBoard::State_WindowOut) &&
+        m_Button.IsSelectOkDone()) {
+        BsHandCursor* handCursor = BsMenuMgr::Get()->m_pBsHandCursor;
+        handCursor->m_IsLocked = true;
+        handCursor->Disable();
+        if (m_Button.GetDecidedIndex() == 0) {
+            Change(&BsMenuBulletinBoard::State_WindowOut);
+        }
+    }
+    m_Control.SetFlags(ButtonActionControl::DISABLED, m_IsReady == 0 || (isButtonDone | isScrolling));
+    if (!(isButtonDone | isScrolling) && m_IsThumbScroll == 0) {
+        m_Control.ButtonActionControl::Update();
+    }
+    Call();
+    if (m_IsThumbScroll == 1) {
+        if (!m_ScrollBar.m_IsDragging) {
+            // the thumb was let go
+            m_ScrollDir = m_ScrollBar.m_ThumbMove < 0.0f ? PAPER_ANIM_SCROLL_LEFT : PAPER_ANIM_SCROLL_RIGHT;
+            UpdateShownMessage();
+            m_IsThumbScroll = 0;
+        }
+    } else if (m_WasDragging == 0 && m_ScrollBar.m_IsDragging) {
+        // the thumb is taken
+        const s32 current = m_Current;
+        ShowMessage(GetBoard()->GetMessage(m_Current), false);
+        if (current + 1 < SvBulletinBoard::MESSAGE_NUM) {
+            m_Current++;
+            ShowMessage(GetBoard()->GetMessage(m_Current), true);
+            m_Current = current;
+        }
+        m_IsThumbScroll = 1;
+    }
+    m_WasDragging = m_ScrollBar.m_IsDragging;
+    if (m_IsAfterAnim == 1) {
+        // (tests the animation of m_ScrollDir, in the original too)
+        if (m_PaperAnims[PAPER_ANIM_AFTER_RIGHT + m_ScrollDir].IsDone()) {
+            m_PaperLayout.UnbindAnimation(
+                &m_PaperAnims[PAPER_ANIM_AFTER_RIGHT + m_LastScrollDir],
+                m_PaperLayout.FindGroup(g_BoardPaperAnimGroups[PAPER_ANIM_AFTER_RIGHT + m_LastScrollDir]), false);
+            m_IsAfterAnim = 0;
+        } else {
+            m_PaperAnims[PAPER_ANIM_AFTER_RIGHT + m_LastScrollDir].IncreaseFrame();
+        }
+    }
+    m_BottomLayout.Animate();
+    m_PaperLayout.Animate();
+    return oml::framework::RESULT_SUCCESS;
+}
+
 // 0x002EF0AC slot 0x44 (name after libgarden)
 void BsMenuBulletinBoard::OnClose()
 {
@@ -637,78 +709,6 @@ oml::framework::Result BsMenuBulletinBoard::Initialize()
     handCursor->m_IsLocked = true;
     handCursor->Disable();
     Start("BsMenuBulletinBoard", s_StateInfos, 8);
-    return oml::framework::RESULT_SUCCESS;
-}
-
-// 0x002F0D08 slot 0x24 (name after libgarden)
-oml::framework::Result BsMenuBulletinBoard::Calc()
-{
-    const bool isControlBusy = m_Control.IsSelectOkDone() || m_Control.IsSelectOkOngoing();
-    const bool isButtonBusy = m_Button.IsSelectOkDone() || m_Button.IsSelectOkOngoing();
-    if (m_IsReady == 1) {
-        m_ScrollBar.SetFrozen(isButtonBusy | isControlBusy);
-    }
-    m_ScrollBar.Process();
-    bool isScrolling = false;
-    if (m_ScrollBar.m_IsPadModeEntered == 1 || m_ScrollBar.IsArrowHeld() || m_ScrollBar.m_IsDragging == 1 ||
-        state::Mode<BsMenuBulletinBoard>::IsState(&BsMenuBulletinBoard::State_Scroll)) {
-        // the buttons are left alone while the papers move
-        m_Control.ButtonActionControl::Reset();
-        m_Control.UnselectActive();
-        m_Button.ButtonActionControl::Reset();
-        m_Button.UnselectActive();
-        isScrolling = true;
-    }
-    if (!(isControlBusy | isScrolling) && m_IsThumbScroll == 0) {
-        m_Button.ControlButtonBase::Update();
-    }
-    const bool isButtonDone = m_Button.IsSelectOkDone() || m_Button.IsSelectOkOngoing();
-    if (!state::Mode<BsMenuBulletinBoard>::IsState(&BsMenuBulletinBoard::State_WindowOut) &&
-        m_Button.IsSelectOkDone()) {
-        BsHandCursor* handCursor = BsMenuMgr::Get()->m_pBsHandCursor;
-        handCursor->m_IsLocked = true;
-        handCursor->Disable();
-        if (m_Button.GetDecidedIndex() == 0) {
-            Change(&BsMenuBulletinBoard::State_WindowOut);
-        }
-    }
-    m_Control.SetFlags(ButtonActionControl::DISABLED, m_IsReady == 0 || (isButtonDone | isScrolling));
-    if (!(isButtonDone | isScrolling) && m_IsThumbScroll == 0) {
-        m_Control.ButtonActionControl::Update();
-    }
-    Call();
-    if (m_IsThumbScroll == 1) {
-        if (!m_ScrollBar.m_IsDragging) {
-            // the thumb was let go
-            m_ScrollDir = m_ScrollBar.m_ThumbMove < 0.0f ? PAPER_ANIM_SCROLL_LEFT : PAPER_ANIM_SCROLL_RIGHT;
-            UpdateShownMessage();
-            m_IsThumbScroll = 0;
-        }
-    } else if (m_WasDragging == 0 && m_ScrollBar.m_IsDragging) {
-        // the thumb is taken
-        const s32 current = m_Current;
-        ShowMessage(GetBoard()->GetMessage(m_Current), false);
-        if (current + 1 < SvBulletinBoard::MESSAGE_NUM) {
-            m_Current++;
-            ShowMessage(GetBoard()->GetMessage(m_Current), true);
-            m_Current = current;
-        }
-        m_IsThumbScroll = 1;
-    }
-    m_WasDragging = m_ScrollBar.m_IsDragging;
-    if (m_IsAfterAnim == 1) {
-        // (tests the animation of m_ScrollDir, in the original too)
-        if (m_PaperAnims[PAPER_ANIM_AFTER_RIGHT + m_ScrollDir].IsDone()) {
-            m_PaperLayout.UnbindAnimation(
-                &m_PaperAnims[PAPER_ANIM_AFTER_RIGHT + m_LastScrollDir],
-                m_PaperLayout.FindGroup(g_BoardPaperAnimGroups[PAPER_ANIM_AFTER_RIGHT + m_LastScrollDir]), false);
-            m_IsAfterAnim = 0;
-        } else {
-            m_PaperAnims[PAPER_ANIM_AFTER_RIGHT + m_LastScrollDir].IncreaseFrame();
-        }
-    }
-    m_BottomLayout.Animate();
-    m_PaperLayout.Animate();
     return oml::framework::RESULT_SUCCESS;
 }
 

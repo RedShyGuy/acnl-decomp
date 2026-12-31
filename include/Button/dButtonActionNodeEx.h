@@ -30,6 +30,18 @@ public:
 
     using ButtonActionNode::Select;
 
+    // the touch and select animations of the side that is shown (inline, name is ours)
+    void AnimateTouchSelect(bool touch)
+    {
+        if (m_IsBack == 1) {
+            Animate(m_TouchBack, touch);
+            Animate(m_SelectBack, touch);
+        } else {
+            Animate(m_Touch, touch);
+            Animate(m_Select, touch);
+        }
+    }
+
     ssys::ma::lyt::Animation m_TouchBack;     // 0x0E0
     ssys::ma::lyt::Animation m_SelectBack;    // 0x108
     ssys::ma::lyt::Animation m_TouchOkBack;   // 0x130

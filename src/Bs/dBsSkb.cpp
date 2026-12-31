@@ -150,17 +150,14 @@ const BsSkb::StateInfo BsSkb::s_StateInfos[28] = {
     {"idle", &BsSkb::Enter_Idle, &BsSkb::State_Idle},
 };
 
-// 0x0057C900 slot 0x44
-void BsSkb::OnClose()
+// 0x0057E044
+void BsSkb::Close()
 {
     SetInputEnabled(true);
-    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
-        sys::g_pTextManager->CommitAll(true);
-        static_cast<lyt::TextAreaMail*>(m_pTextArea)->StoreText(false);
-    }
+    BsMenuTab::s_Flags &= ~BsMenuTab::FLAG_40;
     m_Unknown0x11C5 = true;
     if (!::state::Mode<BsSkb>::IsState(&BsSkb::State_KeySetLoad)) {
-        Change(&BsSkb::State_ButtonOut);
+        StopSelf();
     }
 }
 
@@ -294,86 +291,38 @@ void BsSkb::State_Idle()
     // empty (in the original too)
 }
 
-// 0x0057CE40
-void BsSkb::State_Wait()
+// 0x0057E1E8
+void BsSkb::State_WindowIn()
 {
-    m_Result = sys::KEYBOARD_RESULT_NONE;
-    const bool isAcceptable = sys::IsTextAcceptable();
-    bool isDecided = false;
-    if (m_pButton1 != NULL) {
-        ButtonActionControl* control = &m_pButton1->m_Control;
-        if (control->IsSelectOkDone() || control->IsSelectOkOngoing()) {
-            if (m_IsResultUsed) {
-                BsMenuMgr::s_Result = 1;
-            }
-            m_Result = sys::KEYBOARD_RESULT_DONE;
-            sys::g_pTextManager->CommitAll(true);
-            isDecided = true;
-        } else if (m_IsTextAcceptable != isAcceptable) {
-            m_pButton1->m_Control.SetButtonDisabled(0, !isAcceptable);
-            m_IsTextAcceptable = isAcceptable;
-        }
-    } else if (m_pButton2 != NULL) {
-        ButtonActionControl* control = &m_pButton2->m_Control;
-        if (control->IsSelectOkDone() || control->IsSelectOkOngoing()) {
-            switch (m_pButton2->m_Control.GetSelectedIndex()) {
-            case 0:
-                if (m_IsResultUsed) {
-                    BsMenuMgr::s_Result = 0;
-                }
-                m_Result = sys::KEYBOARD_RESULT_CANCEL;
-                sys::SetFinished(true, sys::KEYBOARD_RESULT_CANCEL);
-                break;
-            case 1:
-                if (m_IsResultUsed) {
-                    BsMenuMgr::s_Result = 1;
-                }
-                m_Result = sys::KEYBOARD_RESULT_OK;
-                sys::g_pTextManager->CommitAll(true);
-                break;
-            }
-            if (IsLetterWithFrame()) {
-                BsMenuLetterEditer* letterMenu = GetLetterMenu();
-                letterMenu->m_Control.m_Flags |= ButtonActionControl::DISABLED;
-                letterMenu->m_Control.ResetSelectAll();
-            }
-            isDecided = true;
-        } else if (m_IsTextAcceptable != isAcceptable) {
-            m_pButton2->m_Control.SetButtonDisabled(1, !isAcceptable);
-            m_IsTextAcceptable = isAcceptable;
-        }
-    } else if (m_pButton3 != NULL) {
-        ButtonActionControl* control = &m_pButton3->m_Control;
-        if (control->IsSelectOkDone() || control->IsSelectOkOngoing()) {
-            if (m_IsResultUsed) {
-                BsMenuMgr::s_Result = m_pButton3->m_Control.GetDecidedIndex();
-            }
-            if (m_pButton3->m_Control.GetDecidedIndex() == 1) {
-                m_Result = sys::KEYBOARD_RESULT_UNKNOWN_5;
-                sys::g_pTextManager->CommitAll(true);
-                m_pButton3->m_Control.UnselectActive();
-                m_pButton3->m_Control.Reset();
-            } else if (m_pButton3->m_Control.GetDecidedIndex() == 5) {
-                m_Result = sys::KEYBOARD_RESULT_UNKNOWN_4;
-                m_pButton3->m_Control.UnselectActive();
-                m_pButton3->m_Control.Reset();
-            } else {
-                m_Result = sys::KEYBOARD_RESULT_UNKNOWN_3;
-                sys::SetFinished(true, sys::KEYBOARD_RESULT_UNKNOWN_3);
-            }
-            isDecided = true;
-        } else if (m_IsTextAcceptable != isAcceptable) {
-            m_pButton3->m_Control.SetButtonDisabled(2, !isAcceptable);
-            m_IsTextAcceptable = isAcceptable;
-        }
+    const nn::math::VEC3 position = m_pBg->FindPane("N_All")->m_Translate;
+    if (m_pKeySet != NULL) {
+        m_pKeySet->GetLayout()->GetRootPane()->SetTranslate(position);
     }
-    if (isDecided) {
-        SetInputEnabled(true);
-        Change(&BsSkb::State_ReturnWait);
+    m_pKeySetSelect->GetRootPane()->SetTranslate(position);
+    if (m_HasTextAnim != true) {
+        m_pTextArea->GetRootPane()->SetTranslate(position);
     }
-    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS ||
-        sys::g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS_2) {
-        m_pTextArea->vf_0x18();
+    if (m_pArrow != NULL) {
+        m_pArrow->GetRootPane()->SetTranslate(position);
+        m_pArrow->m_State = lyt::Object::STATE_CHANGED;
+    }
+    if (m_KeySetKind == KEY_SET_GRID) {
+        m_pGridArrow->GetRootPane()->SetTranslate(position);
+        m_pGridArrow->m_State = lyt::Object::STATE_CHANGED;
+    }
+    if (m_pKeySet != NULL) {
+        m_pKeySet->GetLayout()->m_State = lyt::Object::STATE_CHANGED;
+    }
+    m_pBg->m_State = lyt::Object::STATE_CHANGED;
+    m_pKeySetSelect->m_State = lyt::Object::STATE_CHANGED;
+    m_pTextArea->m_State = lyt::Object::STATE_CHANGED;
+    if (m_HasTextAnim == true) {
+        if (m_pBgInAnim->m_State == ut::FrameController::STATE_STOPPING &&
+            m_pTextInAnim->m_State == ut::FrameController::STATE_STOPPING) {
+            Change(&BsSkb::State_ButtonIn);
+        }
+    } else if (m_pBgInAnim->m_State == ut::FrameController::STATE_STOPPING) {
+        Change(&BsSkb::State_ButtonIn);
     }
 }
 
@@ -513,37 +462,27 @@ void BsSkb::CreateTextArea()
     }
 }
 
-// 0x0057DCF8
-void BsSkb::State_Write()
+// 0x0057E0C8
+void BsSkb::State_ButtonIn()
 {
-    const s8 isScrolling = static_cast<lyt::TextAreaEx*>(m_pTextArea)->m_IsScrolling;
-    if (m_IsWriting != isScrolling) {
-        SetInputEnabled(isScrolling);
-        m_IsWriting = isScrolling;
-        if (isScrolling) {
-            if (m_pButton1 != NULL) {
-                m_pButton1->m_Control.ResetSelectAll();
-            }
-            if (m_pButton2 != NULL) {
-                m_pButton2->m_Control.ResetSelectAll();
-            }
-            if (m_pButton3 != NULL) {
-                m_pButton3->m_Control.ResetSelectAll();
-            }
-        }
+    if (m_pButton1 != NULL && !m_pButton1->m_Control.IsBusy()) {
+        Change(&BsSkb::State_Wait);
+        BsMenuTab::s_Flags |= BsMenuTab::FLAG_40 | BsMenuTab::FLAG_80;
+        SetInputEnabled(false);
     }
-    if (m_pButton2->m_Control.IsSelectingOk()) {
-        SetInputEnabled(true);
-        static_cast<lyt::TextAreaEx*>(m_pTextArea)->m_Unknown0x73A = true;
-        if (IsLetterWithFrame()) {
-            BsMenuLetterEditer* letterMenu = GetLetterMenu();
-            letterMenu->m_Control.m_Flags |= ButtonActionControl::DISABLED;
-            letterMenu->m_Control.ResetSelectAll();
+    if (m_pButton2 != NULL && !m_pButton2->m_Control.IsBusy()) {
+        if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD || sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
+            Change(&BsSkb::State_Write);
+        } else {
+            Change(&BsSkb::State_Wait);
         }
-        Change(&BsSkb::State_ButtonWait);
+        BsMenuTab::s_Flags |= BsMenuTab::FLAG_40 | BsMenuTab::FLAG_80;
+        SetInputEnabled(false);
     }
-    if (sys::g_pTextManager->m_IsFull == true) {
-        Change(&BsSkb::State_WarningWait);
+    if (m_pButton3 != NULL && !m_pButton3->m_Control.IsBusy()) {
+        BsMenuTab::s_Flags |= BsMenuTab::FLAG_40 | BsMenuTab::FLAG_80;
+        SetInputEnabled(false);
+        Change(&BsSkb::State_Wait);
     }
 }
 
@@ -598,16 +537,17 @@ void BsSkb::SelectKeySetButton(s32 kind)
     sys::g_KeyboardSetting.mode = kind;
 }
 
-// 0x0057DF94
-void BsSkb::State_Preview()
+// 0x0057E52C
+void BsSkb::State_ButtonOut()
 {
-    if (m_IsMelodyPlaying == true) {
-        Change(&BsSkb::State_MelodyPlay);
-        return;
+    if (m_pButton1 != NULL && !m_pButton1->m_Control.IsBusy()) {
+        Change(&BsSkb::State_WindowOut);
     }
-    ButtonActionControl* control = &m_pButton2->m_Control;
-    if (control->IsSelectOkDone() || (control->m_pFunc == &ButtonActionControl::State_Selecting)) {
-        Change(&BsSkb::State_Rewrite0);
+    if (m_pButton2 != NULL && !m_pButton2->m_Control.IsBusy()) {
+        Change(&BsSkb::State_WindowOut);
+    }
+    if (m_pButton3 != NULL && !m_pButton3->m_Control.IsBusy()) {
+        Change(&BsSkb::State_WindowOut);
     }
 }
 
@@ -617,73 +557,146 @@ void BsSkb::Enter_Preview()
     // empty (in the original too)
 }
 
-// 0x0057E044
-void BsSkb::Close()
+// 0x0057CE40
+void BsSkb::State_Wait()
+{
+    m_Result = sys::KEYBOARD_RESULT_NONE;
+    const bool isAcceptable = sys::IsTextAcceptable();
+    bool isDecided = false;
+    if (m_pButton1 != NULL) {
+        ButtonActionControl* control = &m_pButton1->m_Control;
+        if (control->IsSelectOkDone() || control->IsSelectOkOngoing()) {
+            if (m_IsResultUsed) {
+                BsMenuMgr::s_Result = 1;
+            }
+            m_Result = sys::KEYBOARD_RESULT_DONE;
+            sys::g_pTextManager->CommitAll(true);
+            isDecided = true;
+        } else if (m_IsTextAcceptable != isAcceptable) {
+            m_pButton1->m_Control.SetButtonDisabled(0, !isAcceptable);
+            m_IsTextAcceptable = isAcceptable;
+        }
+    } else if (m_pButton2 != NULL) {
+        ButtonActionControl* control = &m_pButton2->m_Control;
+        if (control->IsSelectOkDone() || control->IsSelectOkOngoing()) {
+            switch (m_pButton2->m_Control.GetSelectedIndex()) {
+            case 0:
+                if (m_IsResultUsed) {
+                    BsMenuMgr::s_Result = 0;
+                }
+                m_Result = sys::KEYBOARD_RESULT_CANCEL;
+                sys::SetFinished(true, sys::KEYBOARD_RESULT_CANCEL);
+                break;
+            case 1:
+                if (m_IsResultUsed) {
+                    BsMenuMgr::s_Result = 1;
+                }
+                m_Result = sys::KEYBOARD_RESULT_OK;
+                sys::g_pTextManager->CommitAll(true);
+                break;
+            }
+            if (IsLetterWithFrame()) {
+                BsMenuLetterEditer* letterMenu = GetLetterMenu();
+                letterMenu->m_Control.m_Flags |= ButtonActionControl::DISABLED;
+                letterMenu->m_Control.ResetSelectAll();
+            }
+            isDecided = true;
+        } else if (m_IsTextAcceptable != isAcceptable) {
+            m_pButton2->m_Control.SetButtonDisabled(1, !isAcceptable);
+            m_IsTextAcceptable = isAcceptable;
+        }
+    } else if (m_pButton3 != NULL) {
+        ButtonActionControl* control = &m_pButton3->m_Control;
+        if (control->IsSelectOkDone() || control->IsSelectOkOngoing()) {
+            if (m_IsResultUsed) {
+                BsMenuMgr::s_Result = m_pButton3->m_Control.GetDecidedIndex();
+            }
+            if (m_pButton3->m_Control.GetDecidedIndex() == 1) {
+                m_Result = sys::KEYBOARD_RESULT_UNKNOWN_5;
+                sys::g_pTextManager->CommitAll(true);
+                m_pButton3->m_Control.UnselectActive();
+                m_pButton3->m_Control.Reset();
+            } else if (m_pButton3->m_Control.GetDecidedIndex() == 5) {
+                m_Result = sys::KEYBOARD_RESULT_UNKNOWN_4;
+                m_pButton3->m_Control.UnselectActive();
+                m_pButton3->m_Control.Reset();
+            } else {
+                m_Result = sys::KEYBOARD_RESULT_UNKNOWN_3;
+                sys::SetFinished(true, sys::KEYBOARD_RESULT_UNKNOWN_3);
+            }
+            isDecided = true;
+        } else if (m_IsTextAcceptable != isAcceptable) {
+            m_pButton3->m_Control.SetButtonDisabled(2, !isAcceptable);
+            m_IsTextAcceptable = isAcceptable;
+        }
+    }
+    if (isDecided) {
+        SetInputEnabled(true);
+        Change(&BsSkb::State_ReturnWait);
+    }
+    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS ||
+        sys::g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS_2) {
+        m_pTextArea->vf_0x18();
+    }
+}
+
+// 0x0057C900 slot 0x44
+void BsSkb::OnClose()
 {
     SetInputEnabled(true);
-    BsMenuTab::s_Flags &= ~BsMenuTab::FLAG_40;
+    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
+        sys::g_pTextManager->CommitAll(true);
+        static_cast<lyt::TextAreaMail*>(m_pTextArea)->StoreText(false);
+    }
     m_Unknown0x11C5 = true;
     if (!::state::Mode<BsSkb>::IsState(&BsSkb::State_KeySetLoad)) {
+        Change(&BsSkb::State_ButtonOut);
+    }
+}
+
+// 0x0057EB0C
+void BsSkb::State_KeySetLoad()
+{
+    const char* path;
+    if (m_RequestedKeySet == KEY_SET_QWERTY) {
+        path = "Layout/Swkbd/swkbd_qwerty.arc";
+    } else if (m_RequestedKeySet == KEY_SET_KANA) {
+        path = "Layout/Swkbd/swkbd_kana.arc";
+    } else if (m_RequestedKeySet == KEY_SET_GRID) {
+        path = "Layout/Swkbd/swkbd_grid.arc";
+    } else if (m_RequestedKeySet == KEY_SET_CELL_PHONE) {
+        path = "Layout/Swkbd/swkbd_cell.arc";
+    } else {
+        path = NULL;
+    }
+    bool isRead;
+    if (stage::GetCurrent() == STAGE_KEY_SET_IN_STAGE_HEAP) {
+        isRead = m_KeyReader.ReadArc(path, HeapInit::s_pStageHeap);
+    } else {
+        isRead = m_KeyReader.ReadArc(path);
+    }
+    if (!isRead) {
+        return;
+    }
+    if (m_Unknown0x11C5 == true) {
+        if ((BsMenuTab::s_Flags & BsMenuTab::FLAG_40) != 0) {
+            Change(&BsSkb::State_ButtonOut);
+            return;
+        }
         StopSelf();
+        return;
     }
-}
-
-// 0x0057E0C8
-void BsSkb::State_ButtonIn()
-{
-    if (m_pButton1 != NULL && !m_pButton1->m_Control.IsBusy()) {
+    const char* fontName = font::Mgr::s_pInstance->GetFontName(static_cast<font::FontID>(0))->getCString();
+    m_KeyReader.GetResourceAccessorVRAM()->RegistFont(fontName, font::Mgr::s_pInstance->GetFont(static_cast<font::FontID>(0)));
+    m_KeyReader.LoadTextures();
+    ChangeKeySet(m_RequestedKeySet);
+    SetInputEnabled(false);
+    m_RequestedKeySet = KEY_SET_NONE;
+    m_IsKeySetLoading = false;
+    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD || sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
+        Change(&BsSkb::State_Write);
+    } else {
         Change(&BsSkb::State_Wait);
-        BsMenuTab::s_Flags |= BsMenuTab::FLAG_40 | BsMenuTab::FLAG_80;
-        SetInputEnabled(false);
-    }
-    if (m_pButton2 != NULL && !m_pButton2->m_Control.IsBusy()) {
-        if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD || sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
-            Change(&BsSkb::State_Write);
-        } else {
-            Change(&BsSkb::State_Wait);
-        }
-        BsMenuTab::s_Flags |= BsMenuTab::FLAG_40 | BsMenuTab::FLAG_80;
-        SetInputEnabled(false);
-    }
-    if (m_pButton3 != NULL && !m_pButton3->m_Control.IsBusy()) {
-        BsMenuTab::s_Flags |= BsMenuTab::FLAG_40 | BsMenuTab::FLAG_80;
-        SetInputEnabled(false);
-        Change(&BsSkb::State_Wait);
-    }
-}
-
-// 0x0057E1E8
-void BsSkb::State_WindowIn()
-{
-    const nn::math::VEC3 position = m_pBg->FindPane("N_All")->m_Translate;
-    if (m_pKeySet != NULL) {
-        m_pKeySet->GetLayout()->GetRootPane()->SetTranslate(position);
-    }
-    m_pKeySetSelect->GetRootPane()->SetTranslate(position);
-    if (m_HasTextAnim != true) {
-        m_pTextArea->GetRootPane()->SetTranslate(position);
-    }
-    if (m_pArrow != NULL) {
-        m_pArrow->GetRootPane()->SetTranslate(position);
-        m_pArrow->m_State = lyt::Object::STATE_CHANGED;
-    }
-    if (m_KeySetKind == KEY_SET_GRID) {
-        m_pGridArrow->GetRootPane()->SetTranslate(position);
-        m_pGridArrow->m_State = lyt::Object::STATE_CHANGED;
-    }
-    if (m_pKeySet != NULL) {
-        m_pKeySet->GetLayout()->m_State = lyt::Object::STATE_CHANGED;
-    }
-    m_pBg->m_State = lyt::Object::STATE_CHANGED;
-    m_pKeySetSelect->m_State = lyt::Object::STATE_CHANGED;
-    m_pTextArea->m_State = lyt::Object::STATE_CHANGED;
-    if (m_HasTextAnim == true) {
-        if (m_pBgInAnim->m_State == ut::FrameController::STATE_STOPPING &&
-            m_pTextInAnim->m_State == ut::FrameController::STATE_STOPPING) {
-            Change(&BsSkb::State_ButtonIn);
-        }
-    } else if (m_pBgInAnim->m_State == ut::FrameController::STATE_STOPPING) {
-        Change(&BsSkb::State_ButtonIn);
     }
 }
 
@@ -733,17 +746,45 @@ void BsSkb::Enter_WindowIn()
     }
 }
 
-// 0x0057E52C
-void BsSkb::State_ButtonOut()
+// 0x0057EDE8
+void BsSkb::State_ReturnWait()
 {
-    if (m_pButton1 != NULL && !m_pButton1->m_Control.IsBusy()) {
-        Change(&BsSkb::State_WindowOut);
+    bool isDone = false;
+    if (m_pButton1 != NULL) {
+        isDone = m_pButton1->m_Control.IsSelectOkDone();
     }
-    if (m_pButton2 != NULL && !m_pButton2->m_Control.IsBusy()) {
-        Change(&BsSkb::State_WindowOut);
+    if (m_pButton2 != NULL) {
+        isDone = m_pButton2->m_Control.IsSelectOkDone();
     }
-    if (m_pButton3 != NULL && !m_pButton3->m_Control.IsBusy()) {
-        Change(&BsSkb::State_WindowOut);
+    if (m_pButton3 != NULL) {
+        isDone = m_pButton3->m_Control.IsSelectOkDone();
+    }
+    if (!isDone) {
+        return;
+    }
+    if (m_pButton1 != NULL) {
+        m_pButton1->m_Control.ResetSelectAll();
+        m_pButton1->m_Control.Reset();
+    }
+    if (m_pButton2 != NULL) {
+        m_pButton2->m_Control.ResetSelectAll();
+        m_pButton2->m_Control.Reset();
+    }
+    if (m_pButton3 != NULL) {
+        m_pButton3->m_Control.ResetSelectAll();
+        m_pButton3->m_Control.Reset();
+    }
+    if ((sys::g_KeyboardParam.flags & sys::KeyboardParam::FLAG_CHECK_TEXT) != 0) {
+        m_CheckText.Set(reinterpret_cast<const char16*>(sys::g_pTextBuffer), 33);
+        m_TextCheck.Begin(&m_CheckText);
+        Change(&BsSkb::State_NgCheck);
+    } else if ((sys::g_KeyboardParam.flags & sys::KeyboardParam::FLAG_CHECK_NUMBERS) != 0) {
+        m_CheckText.Set(reinterpret_cast<const char16*>(sys::g_pTextBuffer), 33);
+        m_TextCheck.Begin(&m_CheckText);
+        Change(&BsSkb::State_NgCheck2);
+    } else {
+        sys::SetFinished(true, m_Result);
+        Change(&BsSkb::State_Wait);
     }
 }
 
@@ -784,11 +825,31 @@ void BsSkb::State_WindowOut()
     StopSelf();
 }
 
-// 0x0057E750
-void BsSkb::State_NgError()
+// 0x0057F070
+void BsSkb::State_NgCheck2()
 {
-    if (BsCommonDialog::GetInstance() != NULL) {
-        Change(&BsSkb::State_NgErrorWait);
+    bool isNg;
+    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_COMMENT) {
+        isNg = m_TextCheck.HasNumber();
+        m_ErrorLabel = SYS_2D_UI_NG_NUMBERS_IN_COMMENT;
+    } else {
+        s32 maxNumbers;
+        s32 label;
+        if (m_IsRandomMatch == true) {
+            label = 0;
+            maxNumbers = 3;
+        } else {
+            label = SYS_2D_UI_NG_NUMBERS_IN_NAME;
+            maxNumbers = 5;
+        }
+        m_ErrorLabel = label;
+        isNg = m_TextCheck.HasMoreNumbers(maxNumbers);
+    }
+    if (isNg) {
+        Change(&BsSkb::State_NgError);
+    } else {
+        sys::SetFinished(true, m_Result);
+        Change(&BsSkb::State_Wait);
     }
 }
 
@@ -875,6 +936,48 @@ void BsSkb::SetupPages()
     }
 }
 
+// 0x0057E750
+void BsSkb::State_NgError()
+{
+    if (BsCommonDialog::GetInstance() != NULL) {
+        Change(&BsSkb::State_NgErrorWait);
+    }
+}
+
+// 0x0057DCF8
+void BsSkb::State_Write()
+{
+    const s8 isScrolling = static_cast<lyt::TextAreaEx*>(m_pTextArea)->m_IsScrolling;
+    if (m_IsWriting != isScrolling) {
+        SetInputEnabled(isScrolling);
+        m_IsWriting = isScrolling;
+        if (isScrolling) {
+            if (m_pButton1 != NULL) {
+                m_pButton1->m_Control.ResetSelectAll();
+            }
+            if (m_pButton2 != NULL) {
+                m_pButton2->m_Control.ResetSelectAll();
+            }
+            if (m_pButton3 != NULL) {
+                m_pButton3->m_Control.ResetSelectAll();
+            }
+        }
+    }
+    if (m_pButton2->m_Control.IsSelectingOk()) {
+        SetInputEnabled(true);
+        static_cast<lyt::TextAreaEx*>(m_pTextArea)->m_Unknown0x73A = true;
+        if (IsLetterWithFrame()) {
+            BsMenuLetterEditer* letterMenu = GetLetterMenu();
+            letterMenu->m_Control.m_Flags |= ButtonActionControl::DISABLED;
+            letterMenu->m_Control.ResetSelectAll();
+        }
+        Change(&BsSkb::State_ButtonWait);
+    }
+    if (sys::g_pTextManager->m_IsFull == true) {
+        Change(&BsSkb::State_WarningWait);
+    }
+}
+
 // 0x0057EA08
 void BsSkb::State_ButtonWait()
 {
@@ -904,123 +1007,33 @@ void BsSkb::State_ButtonWait()
     static_cast<lyt::TextAreaEx*>(m_pTextArea)->m_Unknown0x73A = false;
 }
 
-// 0x0057EB0C
-void BsSkb::State_KeySetLoad()
+// 0x0057F120
+void BsSkb::State_NgCheck()
 {
-    const char* path;
-    if (m_RequestedKeySet == KEY_SET_QWERTY) {
-        path = "Layout/Swkbd/swkbd_qwerty.arc";
-    } else if (m_RequestedKeySet == KEY_SET_KANA) {
-        path = "Layout/Swkbd/swkbd_kana.arc";
-    } else if (m_RequestedKeySet == KEY_SET_GRID) {
-        path = "Layout/Swkbd/swkbd_grid.arc";
-    } else if (m_RequestedKeySet == KEY_SET_CELL_PHONE) {
-        path = "Layout/Swkbd/swkbd_cell.arc";
-    } else {
-        path = NULL;
-    }
-    bool isRead;
-    if (stage::GetCurrent() == STAGE_KEY_SET_IN_STAGE_HEAP) {
-        isRead = m_KeyReader.ReadArc(path, HeapInit::s_pStageHeap);
-    } else {
-        isRead = m_KeyReader.ReadArc(path);
-    }
-    if (!isRead) {
+    if (!m_TextCheck.Update()) {
         return;
     }
-    if (m_Unknown0x11C5 == true) {
-        if ((BsMenuTab::s_Flags & BsMenuTab::FLAG_40) != 0) {
-            Change(&BsSkb::State_ButtonOut);
-            return;
-        }
-        StopSelf();
-        return;
-    }
-    const char* fontName = font::Mgr::s_pInstance->GetFontName(static_cast<font::FontID>(0))->getCString();
-    m_KeyReader.GetResourceAccessorVRAM()->RegistFont(fontName, font::Mgr::s_pInstance->GetFont(static_cast<font::FontID>(0)));
-    m_KeyReader.LoadTextures();
-    ChangeKeySet(m_RequestedKeySet);
-    SetInputEnabled(false);
-    m_RequestedKeySet = KEY_SET_NONE;
-    m_IsKeySetLoading = false;
-    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD || sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
-        Change(&BsSkb::State_Write);
-    } else {
-        Change(&BsSkb::State_Wait);
-    }
-}
-
-// 0x0057ECBC
-void BsSkb::State_MelodyPlay()
-{
-    const s32 noteIndex = SoundMgr::SGetMelodyNoteIndex();
-    if (m_IsMelodyStarted == true && !SoundMgr::SIsMelodyBusy()) {
-        audio::bgm::GetTrackMixer()->RemoveMix(audio::bgm::TrackMixer::MIX_MELODY);
-        m_IsMelodyPlaying = false;
-        m_pMelodyButton->SetEnabled(true, true, false);
-        m_pButton2->m_Control.SetButtonDisabled(0, false);
-        m_pButton2->m_Control.SetButtonDisabled(1, false);
-        SetInputEnabled(false);
-        m_pPageWidget->SetArrowsActive(false);
-        Change(&BsSkb::State_Preview);
-    }
-    if (m_IsMelodyStarted == false && noteIndex != -1) {
-        m_IsMelodyStarted = true;
-    }
-}
-
-// 0x0057ED94
-void BsSkb::State_PreviewEnd()
-{
-    m_pTextArea->m_State = lyt::Object::STATE_CHANGED;
-    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
-        static_cast<lyt::TextAreaMail*>(m_pTextArea)->CheckText();
-    }
-    if (m_pTextOutAnim->m_State == ut::FrameController::STATE_STOPPING) {
-        Change(&BsSkb::State_PreviewCheck);
-    }
-}
-
-// 0x0057EDE8
-void BsSkb::State_ReturnWait()
-{
-    bool isDone = false;
-    if (m_pButton1 != NULL) {
-        isDone = m_pButton1->m_Control.IsSelectOkDone();
-    }
-    if (m_pButton2 != NULL) {
-        isDone = m_pButton2->m_Control.IsSelectOkDone();
-    }
-    if (m_pButton3 != NULL) {
-        isDone = m_pButton3->m_Control.IsSelectOkDone();
-    }
-    if (!isDone) {
-        return;
-    }
-    if (m_pButton1 != NULL) {
-        m_pButton1->m_Control.ResetSelectAll();
-        m_pButton1->m_Control.Reset();
-    }
-    if (m_pButton2 != NULL) {
-        m_pButton2->m_Control.ResetSelectAll();
-        m_pButton2->m_Control.Reset();
-    }
-    if (m_pButton3 != NULL) {
-        m_pButton3->m_Control.ResetSelectAll();
-        m_pButton3->m_Control.Reset();
-    }
-    if ((sys::g_KeyboardParam.flags & sys::KeyboardParam::FLAG_CHECK_TEXT) != 0) {
-        m_CheckText.Set(reinterpret_cast<const char16*>(sys::g_pTextBuffer), 33);
-        m_TextCheck.Begin(&m_CheckText);
-        Change(&BsSkb::State_NgCheck);
+    if (!m_TextCheck.IsOk()) {
+        m_ErrorLabel = SYS_2D_UI_NG_WORDS;
+        Change(&BsSkb::State_NgError);
     } else if ((sys::g_KeyboardParam.flags & sys::KeyboardParam::FLAG_CHECK_NUMBERS) != 0) {
-        m_CheckText.Set(reinterpret_cast<const char16*>(sys::g_pTextBuffer), 33);
-        m_TextCheck.Begin(&m_CheckText);
         Change(&BsSkb::State_NgCheck2);
     } else {
         sys::SetFinished(true, m_Result);
         Change(&BsSkb::State_Wait);
     }
+}
+
+// 0x0057F1C4
+void BsSkb::State_WarningWait()
+{
+    if (!m_pOwner->IsFinished()) {
+        return;
+    }
+    script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
+    sys::g_pTextManager->m_IsFull = false;
+    SetInputEnabled(false);
+    Change(&BsSkb::State_Write);
 }
 
 // 0x0057EF78
@@ -1058,68 +1071,62 @@ void BsSkb::Enter_ReturnWait()
     // empty (in the original too)
 }
 
-// 0x0057F070
-void BsSkb::State_NgCheck2()
-{
-    bool isNg;
-    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_COMMENT) {
-        isNg = m_TextCheck.HasNumber();
-        m_ErrorLabel = SYS_2D_UI_NG_NUMBERS_IN_COMMENT;
-    } else {
-        s32 maxNumbers;
-        s32 label;
-        if (m_IsRandomMatch == true) {
-            label = 0;
-            maxNumbers = 3;
-        } else {
-            label = SYS_2D_UI_NG_NUMBERS_IN_NAME;
-            maxNumbers = 5;
-        }
-        m_ErrorLabel = label;
-        isNg = m_TextCheck.HasMoreNumbers(maxNumbers);
-    }
-    if (isNg) {
-        Change(&BsSkb::State_NgError);
-    } else {
-        sys::SetFinished(true, m_Result);
-        Change(&BsSkb::State_Wait);
-    }
-}
-
-// 0x0057F120
-void BsSkb::State_NgCheck()
-{
-    if (!m_TextCheck.Update()) {
-        return;
-    }
-    if (!m_TextCheck.IsOk()) {
-        m_ErrorLabel = SYS_2D_UI_NG_WORDS;
-        Change(&BsSkb::State_NgError);
-    } else if ((sys::g_KeyboardParam.flags & sys::KeyboardParam::FLAG_CHECK_NUMBERS) != 0) {
-        Change(&BsSkb::State_NgCheck2);
-    } else {
-        sys::SetFinished(true, m_Result);
-        Change(&BsSkb::State_Wait);
-    }
-}
-
-// 0x0057F1C4
-void BsSkb::State_WarningWait()
-{
-    if (!m_pOwner->IsFinished()) {
-        return;
-    }
-    script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
-    sys::g_pTextManager->m_IsFull = false;
-    SetInputEnabled(false);
-    Change(&BsSkb::State_Write);
-}
-
 // 0x0057F228
 void BsSkb::State_WaitCancel()
 {
     if (BsCommonDialog::GetInstance() != NULL) {
         Change(&BsSkb::State_WaitCancel2);
+    }
+}
+
+// 0x0057F378
+void BsSkb::State_PreviewCheck()
+{
+    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD) {
+        BsMenuBbsEditer::s_pInstance->m_TextCheck = TEXT_CHECK_OK;
+        Change(&BsSkb::State_Idle);
+    } else if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
+        if (static_cast<lyt::TextAreaMail*>(m_pTextArea)->CheckText()) {
+            BsMenuLetterMgr::s_pInstance->m_TextCheck = TEXT_CHECK_OK;
+            Change(&BsSkb::State_Idle);
+        }
+    }
+}
+
+// 0x0057F40C
+void BsSkb::State_Preview1()
+{
+    if (m_pButton2->m_Control.IsBusy()) {
+        return;
+    }
+    m_pButton2->m_Control.ResetSelectAll();
+    m_pButton2->m_Control.Reset();
+    m_pButton2->m_Control.SetText(SYS_2D_UI_BUTTON_REWRITE, SYS_2D_UI_BUTTON_DONE, "SYS_2D_UI");
+    m_pButton2->m_Control.SetButtonOkSound(SE_SYS_DECIDE_L, 1);
+    Change(&BsSkb::State_Preview2);
+}
+
+// 0x0057F4A0
+void BsSkb::State_Preview2()
+{
+    const nn::math::VEC3 position = m_pBg->FindPane("N_All")->m_Translate;
+    m_pKeySet->GetLayout()->GetRootPane()->SetTranslate(position);
+    m_pKeySetSelect->GetRootPane()->SetTranslate(position);
+    if (m_pArrow != NULL) {
+        m_pArrow->GetRootPane()->SetTranslate(position);
+        m_pArrow->m_State = lyt::Object::STATE_CHANGED;
+    }
+    if (m_KeySetKind == KEY_SET_GRID) {
+        m_pGridArrow->GetRootPane()->SetTranslate(position);
+        m_pGridArrow->m_State = lyt::Object::STATE_CHANGED;
+    }
+    m_pKeySet->GetLayout()->m_State = lyt::Object::STATE_CHANGED;
+    m_pBg->m_State = lyt::Object::STATE_CHANGED;
+    m_pKeySetSelect->m_State = lyt::Object::STATE_CHANGED;
+    if (m_pBgOutAnim->m_State == ut::FrameController::STATE_STOPPING) {
+        BsMenuTab::s_Flags &= ~BsMenuTab::FLAG_40;
+        m_pPageWidget->ResetArrows();
+        Change(&BsSkb::State_Preview3);
     }
 }
 
@@ -1168,63 +1175,6 @@ void BsSkb::Enter_WaitCancel()
     BsMenuMgr::Func6D406C(true);
 }
 
-// 0x0057F378
-void BsSkb::State_PreviewCheck()
-{
-    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD) {
-        BsMenuBbsEditer::s_pInstance->m_TextCheck = TEXT_CHECK_OK;
-        Change(&BsSkb::State_Idle);
-    } else if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
-        if (static_cast<lyt::TextAreaMail*>(m_pTextArea)->CheckText()) {
-            BsMenuLetterMgr::s_pInstance->m_TextCheck = TEXT_CHECK_OK;
-            Change(&BsSkb::State_Idle);
-        }
-    }
-}
-
-// 0x0057F408
-void BsSkb::Enter_PreviewCheck()
-{
-    // empty (in the original too)
-}
-
-// 0x0057F40C
-void BsSkb::State_Preview1()
-{
-    if (m_pButton2->m_Control.IsBusy()) {
-        return;
-    }
-    m_pButton2->m_Control.ResetSelectAll();
-    m_pButton2->m_Control.Reset();
-    m_pButton2->m_Control.SetText(SYS_2D_UI_BUTTON_REWRITE, SYS_2D_UI_BUTTON_DONE, "SYS_2D_UI");
-    m_pButton2->m_Control.SetButtonOkSound(SE_SYS_DECIDE_L, 1);
-    Change(&BsSkb::State_Preview2);
-}
-
-// 0x0057F4A0
-void BsSkb::State_Preview2()
-{
-    const nn::math::VEC3 position = m_pBg->FindPane("N_All")->m_Translate;
-    m_pKeySet->GetLayout()->GetRootPane()->SetTranslate(position);
-    m_pKeySetSelect->GetRootPane()->SetTranslate(position);
-    if (m_pArrow != NULL) {
-        m_pArrow->GetRootPane()->SetTranslate(position);
-        m_pArrow->m_State = lyt::Object::STATE_CHANGED;
-    }
-    if (m_KeySetKind == KEY_SET_GRID) {
-        m_pGridArrow->GetRootPane()->SetTranslate(position);
-        m_pGridArrow->m_State = lyt::Object::STATE_CHANGED;
-    }
-    m_pKeySet->GetLayout()->m_State = lyt::Object::STATE_CHANGED;
-    m_pBg->m_State = lyt::Object::STATE_CHANGED;
-    m_pKeySetSelect->m_State = lyt::Object::STATE_CHANGED;
-    if (m_pBgOutAnim->m_State == ut::FrameController::STATE_STOPPING) {
-        BsMenuTab::s_Flags &= ~BsMenuTab::FLAG_40;
-        m_pPageWidget->ResetArrows();
-        Change(&BsSkb::State_Preview3);
-    }
-}
-
 // 0x0057F5C8
 void BsSkb::State_Preview3()
 {
@@ -1241,6 +1191,44 @@ void BsSkb::State_Preview3()
         return;
     }
     Change(&BsSkb::State_Preview);
+}
+
+// 0x0057F408
+void BsSkb::Enter_PreviewCheck()
+{
+    // empty (in the original too)
+}
+
+// 0x0057DF94
+void BsSkb::State_Preview()
+{
+    if (m_IsMelodyPlaying == true) {
+        Change(&BsSkb::State_MelodyPlay);
+        return;
+    }
+    ButtonActionControl* control = &m_pButton2->m_Control;
+    if (control->IsSelectOkDone() || (control->m_pFunc == &ButtonActionControl::State_Selecting)) {
+        Change(&BsSkb::State_Rewrite0);
+    }
+}
+
+// 0x0057ECBC
+void BsSkb::State_MelodyPlay()
+{
+    const s32 noteIndex = SoundMgr::SGetMelodyNoteIndex();
+    if (m_IsMelodyStarted == true && !SoundMgr::SIsMelodyBusy()) {
+        audio::bgm::GetTrackMixer()->RemoveMix(audio::bgm::TrackMixer::MIX_MELODY);
+        m_IsMelodyPlaying = false;
+        m_pMelodyButton->SetEnabled(true, true, false);
+        m_pButton2->m_Control.SetButtonDisabled(0, false);
+        m_pButton2->m_Control.SetButtonDisabled(1, false);
+        SetInputEnabled(false);
+        m_pPageWidget->SetArrowsActive(false);
+        Change(&BsSkb::State_Preview);
+    }
+    if (m_IsMelodyStarted == false && noteIndex != -1) {
+        m_IsMelodyStarted = true;
+    }
 }
 
 // 0x0057F6A4
@@ -1294,6 +1282,18 @@ void BsSkb::State_Rewrite2()
     m_pKeySetSelect->m_State = lyt::Object::STATE_CHANGED;
     if (m_pBgInAnim->m_State == ut::FrameController::STATE_STOPPING) {
         Change(&BsSkb::State_Rewrite3);
+    }
+}
+
+// 0x0057ED94
+void BsSkb::State_PreviewEnd()
+{
+    m_pTextArea->m_State = lyt::Object::STATE_CHANGED;
+    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
+        static_cast<lyt::TextAreaMail*>(m_pTextArea)->CheckText();
+    }
+    if (m_pTextOutAnim->m_State == ut::FrameController::STATE_STOPPING) {
+        Change(&BsSkb::State_PreviewCheck);
     }
 }
 

@@ -32,6 +32,20 @@ void BsMenuSantaBagSelect::Trans_Idle()
     // empty (in the original too)
 }
 
+// 0x0031BD18 Neutral
+void BsMenuSantaBagSelect::Trans_Neutral()
+{
+    m_Window.ChangeInline(&SantaBagWindow::State_Neutral);
+}
+
+// 0x0031BFC0 In
+void BsMenuSantaBagSelect::State_In()
+{
+    if (!m_Title.IsBusy() && !m_Window.IsState(&SantaBagWindow::State_In)) {
+        Change(&BsMenuSantaBagSelect::State_CommonButtonIn);
+    }
+}
+
 // 0x0031BC48 Neutral
 void BsMenuSantaBagSelect::State_Neutral()
 {
@@ -52,20 +66,6 @@ void BsMenuSantaBagSelect::State_Neutral()
     if (m_Buttons.m_Control.IsSelectOkDone()) {
         BsMenuMgr::s_Result = m_Buttons.m_Control.GetDecidedIndex();
         Change(&BsMenuSantaBagSelect::State_CommonButtonOut);
-    }
-}
-
-// 0x0031BD18 Neutral
-void BsMenuSantaBagSelect::Trans_Neutral()
-{
-    m_Window.ChangeInline(&SantaBagWindow::State_Neutral);
-}
-
-// 0x0031BFC0 In
-void BsMenuSantaBagSelect::State_In()
-{
-    if (!m_Title.IsBusy() && !m_Window.IsState(&SantaBagWindow::State_In)) {
-        Change(&BsMenuSantaBagSelect::State_CommonButtonIn);
     }
 }
 

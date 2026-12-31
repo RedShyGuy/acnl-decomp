@@ -306,7 +306,8 @@ void LifeSupportWindow::State_ExplainIn()
     }
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL && !player->playerFlags.initiativeIntroExplained) {
-        const u32 id = player->initiative.GetInitiative(0);
+        SvPlayerInitiative* initiative = &player->initiative;
+        const u32 id = initiative->GetInitiative(0);
         BsMenuPassport::s_pInstance->OpenIntroDialog(id == SvInitiative::FashionForward);
     }
     Change(&LifeSupportWindow::State_Neutral);

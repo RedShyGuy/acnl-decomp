@@ -431,7 +431,8 @@ void SvMuseumExhibit::Clear()
     playerIndex = -1;
     museumRoom.Clear();
     exhibitPoster.Clear();
-    std::memset(exhibitTitle, 0, sizeof(exhibitTitle));
+    char16* title = exhibitTitle;
+    std::memset(title, 0, sizeof(exhibitTitle));
     const SvFgName wall(static_cast<SvFgName::ID>(SvFgName::NAME_EXHIBIT_ROOM_WALL));
     const SvFgName floor(static_cast<SvFgName::ID>(SvFgName::NAME_EXHIBIT_ROOM_FLOOR));
     museumRoom.SetWallpaper(wall);

@@ -47,7 +47,7 @@ void BlackToBtn::Trans_In()
     m_Layout.BindAnimation(&m_InAnim, m_Layout.FindGroup("G_inout"), false);
     m_InAnim.SetFrame(0.0f);
     m_pButton->m_Control.StartIn();
-    m_pButton->m_Control.SetButtonInactive(0, true);
+    m_pButton->SetInactive(true);
 }
 
 // 0x0018F080 アウトアニメ
@@ -192,7 +192,7 @@ bool BlackToBtn::IsReady()
 // 0x002CD1A0 (name is ours)
 void BlackToBtn::EnableButton()
 {
-    m_pButton->m_Control.SetButtonInactive(0, false);
+    m_pButton->SetInactive(false);
 }
 
 // 0x0056964C (name is ours)

@@ -276,32 +276,6 @@ void BsMenuModelHomeBoard::SetupInfoTexts()
     m_InfoTexts[4].SetTextFit(&dateText);
 }
 
-// 0x0031552C (name is ours)
-void BsMenuModelHomeBoard::Close()
-{
-    s_IsCloseRequested = 1;
-    if (state::Mode<BsMenuModelHomeBoard>::IsState(&BsMenuModelHomeBoard::State_BoardIn)) {
-        Change(&BsMenuModelHomeBoard::State_BoardOut);
-        return;
-    }
-    if (!state::Mode<BsMenuModelHomeBoard>::IsState(&BsMenuModelHomeBoard::State_Wait)) {
-        return;
-    }
-    BsHandCursor* cursor = BsMenuMgr::Get()->m_pBsHandCursor;
-    cursor->m_IsLocked = true;
-    cursor->Disable();
-    if (m_HasCloseButton == 1) {
-        Change(&BsMenuModelHomeBoard::State_ButtonOut);
-    } else {
-        Change(&BsMenuModelHomeBoard::State_BoardOut);
-    }
-    m_Control.ResetSelectAll();
-    m_Control.UnselectActive();
-    m_Control.ButtonActionControl::Reset();
-    m_Control.m_Flags |= ButtonActionControl::DISABLED;
-    m_Control.ButtonActionControl::Update();
-}
-
 // 0x003156B0 (name from the table)
 void BsMenuModelHomeBoard::State_BoardIn()
 {
@@ -310,7 +284,11 @@ void BsMenuModelHomeBoard::State_BoardIn()
         return;
     }
     m_Layout.UnbindAnimation(&m_InAnim, m_Layout.FindGroup("G_inout"), false);
-    Change(m_HasCloseButton == 1 ? &BsMenuModelHomeBoard::State_ButtonIn : &BsMenuModelHomeBoard::State_Wait);
+    if (m_HasCloseButton == 1) {
+        Change(&BsMenuModelHomeBoard::State_ButtonIn);
+    } else {
+        Change(&BsMenuModelHomeBoard::State_Wait);
+    }
 }
 
 // 0x0031572C (name from the table)
@@ -395,6 +373,14 @@ void BsMenuModelHomeBoard::Trans_BoardOut()
 void BsMenuModelHomeBoard::Trans_ButtonIn()
 {
     m_Button.m_Control.StartIn();
+}
+
+// 0x00316130 (name from the table)
+void BsMenuModelHomeBoard::State_ButtonOut()
+{
+    if (!m_Button.m_Control.IsBusy()) {
+        Change(&BsMenuModelHomeBoard::State_BoardOut);
+    }
 }
 
 // 0x00315D18 (name from the table)
@@ -487,11 +473,183 @@ void BsMenuModelHomeBoard::State_Wait()
     }
 }
 
-// 0x00316130 (name from the table)
-void BsMenuModelHomeBoard::State_ButtonOut()
+// 0x003164DC (name from the table)
+void BsMenuModelHomeBoard::State_EraseOut()
 {
-    if (!m_Button.m_Control.IsBusy()) {
-        Change(&BsMenuModelHomeBoard::State_BoardOut);
+    if (BsCommonDialog::GetInstance() != NULL) {
+        return;
+    }
+    const u8 step = m_DialogStep;
+    if (m_DialogResult != 0) {
+        if (step == 4) {
+            BsMenuMgr::s_Unknown950D38 = 1;
+            Change(&BsMenuModelHomeBoard::State_ButtonOut);
+            return;
+        }
+        if (step == 2 && m_pHouse->IsFavoriteMarked()) {
+            BsMenuMgr::s_Unknown950D38 = 1;
+            Change(&BsMenuModelHomeBoard::State_ButtonOut);
+            return;
+        }
+        Change(&BsMenuModelHomeBoard::State_EraseIn);
+        return;
+    }
+    if (step >= 2) {
+        BsMenuMgr::s_Unknown950D38 = 1;
+        Change(&BsMenuModelHomeBoard::State_ButtonOut);
+        return;
+    }
+    Change(&BsMenuModelHomeBoard::State_Wait);
+}
+
+// 0x003166B8 (name from the table)
+void BsMenuModelHomeBoard::State_FavoriteIn()
+{
+    if (BsCommonDialog::GetInstance() == NULL) {
+        return;
+    }
+    if (m_DialogStep == 0) {
+        Change(&BsMenuModelHomeBoard::State_FavoriteWait);
+        return;
+    }
+    if (m_DialogStep != 1) {
+        return;
+    }
+    // the result is shown: the mark and the button change
+    script::WordFix<41> word;
+    f32 frame;
+    u32 label;
+    if (m_IsMarking == 1) {
+        if (!Func5379D4()) {
+            g_CommonDialogArg.isLast = true;
+            m_Control.UnselectActive();
+            m_Control.ButtonActionControl::Reset();
+            Change(&BsMenuModelHomeBoard::State_FavoriteWait);
+            return;
+        }
+        m_IsFavorite = 1;
+        Func537F28(m_pHouse);
+        frame = ICON_FAVORITE;
+        label = SYS_2D_UI_SHOWCASE_UNFAVORITE;
+    } else {
+        m_IsFavorite = 0;
+        Func537A04(m_pHouse);
+        frame = ICON_NOT_FAVORITE;
+        label = SYS_2D_UI_SHOWCASE_MARK_FAVORITE;
+    }
+    nw::lyt::Group* group = m_Layout.FindGroup(s_IconGroups[1]);
+    m_Layout.BindAnimation(&m_IconAnims[1], group, false);
+    m_IconAnims[1].SetFrame(frame);
+    m_Layout.ssys::ma::lyt::Layout::Animate();
+    m_Layout.UnbindAnimation(&m_IconAnims[1], group, false);
+    ReadUiWord(&word, label);
+    m_ButtonTexts[BUTTON_ORDER].SetTextFit(&word);
+    g_CommonDialogArg.isLast = true;
+    Change(&BsMenuModelHomeBoard::State_FavoriteWait);
+}
+
+// 0x00316DF4 (name from the table)
+void BsMenuModelHomeBoard::State_FavoriteOut()
+{
+    if (BsCommonDialog::GetInstance() != NULL) {
+        return;
+    }
+    if (m_DialogResult != 1) {
+        Change(&BsMenuModelHomeBoard::State_Wait);
+        return;
+    }
+    // the result of the favorite mark
+    BsMenuMgr::Func6D32D0();
+    CommonDialogArg& arg = g_CommonDialogArg;
+    arg.kind = 0;
+    arg.pFile = "SYS_2D_UI";
+    arg.isCentered = true;
+    arg.isLast = false;
+    arg.isIconShown = false;
+    arg.pPerson = &m_pPlayer->playerInfo;
+    if (m_IsMarking == 1) {
+        if (Func5379D4()) {
+            arg.labels[0] = SYS_2D_UI_SHOWCASE_FAVORITE_ADDED;
+            arg.labels[3] = SYS_2D_UI_BUTTON_OK;
+            arg.number = Func537D84() - 1;
+            arg.openSound = CommonDialogArg::OPEN_SOUND_FAVORITE_ON;
+            arg.wordKind = CommonDialogArg::WORD_KIND_PERSON_NUMBER;
+        } else {
+            arg.labels[0] = SYS_2D_UI_SHOWCASE_FAVORITES_FULL;
+            arg.pPerson = NULL;
+            arg.labels[3] = SYS_2D_UI_BUTTON_OK;
+            arg.openSound = CommonDialogArg::OPEN_SOUND_ERROR;
+            arg.wordKind = CommonDialogArg::WORD_KIND_NONE;
+        }
+    } else {
+        arg.labels[0] = SYS_2D_UI_SHOWCASE_UNFAVORITED;
+        arg.labels[3] = SYS_2D_UI_BUTTON_OK;
+        arg.number = Func537D84() + 1;
+        arg.openSound = CommonDialogArg::OPEN_SOUND_FAVORITE_OFF;
+        arg.wordKind = CommonDialogArg::WORD_KIND_PERSON_NUMBER;
+    }
+    BsMenuMgr::Func6D406C(true);
+    Change(&BsMenuModelHomeBoard::State_FavoriteIn);
+}
+
+// 0x0031709C (name from the table)
+void BsMenuModelHomeBoard::State_FavoriteWait()
+{
+    m_DialogResult = BsMenuMgr::s_Result;
+    if (m_DialogStep != 0) {
+        if (m_DialogStep == 1 && BsCommonDialog::GetInstance() == NULL) {
+            m_Control.UnselectActive();
+            m_Control.ButtonActionControl::Reset();
+            Change(&BsMenuModelHomeBoard::State_Wait);
+        }
+        return;
+    }
+    if (BsMenuMgr::s_Result == BsMenuMgr::RESULT_NONE) {
+        return;
+    }
+    g_CommonDialogArg.isLast = true;
+    BsCommonDialog::GetInstance()->CloseLater();
+    Change(&BsMenuModelHomeBoard::State_FavoriteOut);
+    m_DialogStep = 1;
+}
+
+// 0x0031634C (name from the table)
+void BsMenuModelHomeBoard::State_EraseIn()
+{
+    if (BsCommonDialog::GetInstance() != NULL) {
+        Change(&BsMenuModelHomeBoard::State_EraseWait);
+    }
+}
+
+// 0x00316598 (name from the table)
+void BsMenuModelHomeBoard::State_EraseWait()
+{
+    const u8 result = BsMenuMgr::s_Result;
+    m_DialogResult = result;
+    if (result == 2) {
+        return;
+    }
+    g_CommonDialogArg.isLast = true;
+    if (result == 0) {
+        BsCommonDialog::GetInstance()->CloseLater();
+        Change(&BsMenuModelHomeBoard::State_EraseOut);
+        return;
+    }
+    if (m_DialogStep == 1) {
+        BsMenuTab::s_Flags |= BsMenuTab::FLAG_ERASE_HOUSE;
+    } else if (m_DialogStep == 3) {
+        BsMenuTab::s_Flags |= BsMenuTab::FLAG_BLOCK_PLAYER;
+    }
+    BsCommonDialog::GetInstance()->CloseLater();
+    Change(&BsMenuModelHomeBoard::State_EraseOut);
+    m_DialogStep++;
+}
+
+// 0x00316AA4 (name from the table)
+void BsMenuModelHomeBoard::State_CannotEraseIn()
+{
+    if (BsCommonDialog::GetInstance() != NULL) {
+        Change(&BsMenuModelHomeBoard::State_CannotEraseWait);
     }
 }
 
@@ -501,6 +659,32 @@ void BsMenuModelHomeBoard::State_CreateOrder()
     if (BsMenuMgr::OpenCatalog(CATALOG_ORDER)) {
         Change(&BsMenuModelHomeBoard::State_WaitOrder);
     }
+}
+
+// 0x0031552C (name is ours)
+void BsMenuModelHomeBoard::Close()
+{
+    s_IsCloseRequested = 1;
+    if (state::Mode<BsMenuModelHomeBoard>::IsState(&BsMenuModelHomeBoard::State_BoardIn)) {
+        Change(&BsMenuModelHomeBoard::State_BoardOut);
+        return;
+    }
+    if (!state::Mode<BsMenuModelHomeBoard>::IsState(&BsMenuModelHomeBoard::State_Wait)) {
+        return;
+    }
+    BsHandCursor* cursor = BsMenuMgr::Get()->m_pBsHandCursor;
+    cursor->m_IsLocked = true;
+    cursor->Disable();
+    if (m_HasCloseButton == 1) {
+        Change(&BsMenuModelHomeBoard::State_ButtonOut);
+    } else {
+        Change(&BsMenuModelHomeBoard::State_BoardOut);
+    }
+    m_Control.ResetSelectAll();
+    m_Control.UnselectActive();
+    m_Control.ButtonActionControl::Reset();
+    m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_Control.ButtonActionControl::Update();
 }
 
 // 0x00316194 (name from the table)
@@ -585,14 +769,6 @@ void BsMenuModelHomeBoard::Trans_WaitPass()
     // empty (in the original too)
 }
 
-// 0x0031634C (name from the table)
-void BsMenuModelHomeBoard::State_EraseIn()
-{
-    if (BsCommonDialog::GetInstance() != NULL) {
-        Change(&BsMenuModelHomeBoard::State_EraseWait);
-    }
-}
-
 // 0x00316378 (name from the table)
 void BsMenuModelHomeBoard::Trans_EraseIn()
 {
@@ -640,117 +816,10 @@ void BsMenuModelHomeBoard::Trans_EraseIn()
     BsMenuMgr::s_Result = BsMenuMgr::RESULT_NONE;
 }
 
-// 0x003164DC (name from the table)
-void BsMenuModelHomeBoard::State_EraseOut()
-{
-    if (BsCommonDialog::GetInstance() != NULL) {
-        return;
-    }
-    const u8 step = m_DialogStep;
-    if (m_DialogResult != 0) {
-        if (step == 4) {
-            BsMenuMgr::s_Unknown950D38 = 1;
-            Change(&BsMenuModelHomeBoard::State_ButtonOut);
-            return;
-        }
-        if (step == 2 && m_pHouse->IsFavoriteMarked()) {
-            BsMenuMgr::s_Unknown950D38 = 1;
-            Change(&BsMenuModelHomeBoard::State_ButtonOut);
-            return;
-        }
-        Change(&BsMenuModelHomeBoard::State_EraseIn);
-        return;
-    }
-    if (step >= 2) {
-        BsMenuMgr::s_Unknown950D38 = 1;
-        Change(&BsMenuModelHomeBoard::State_ButtonOut);
-        return;
-    }
-    Change(&BsMenuModelHomeBoard::State_Wait);
-}
-
 // 0x00316594 (name from the table)
 void BsMenuModelHomeBoard::Trans_EraseOut()
 {
     // empty (in the original too)
-}
-
-// 0x00316598 (name from the table)
-void BsMenuModelHomeBoard::State_EraseWait()
-{
-    const u8 result = BsMenuMgr::s_Result;
-    m_DialogResult = result;
-    if (result == 2) {
-        return;
-    }
-    g_CommonDialogArg.isLast = true;
-    if (result == 0) {
-        BsCommonDialog::GetInstance()->CloseLater();
-        Change(&BsMenuModelHomeBoard::State_EraseOut);
-        return;
-    }
-    if (m_DialogStep == 1) {
-        BsMenuTab::s_Flags |= BsMenuTab::FLAG_ERASE_HOUSE;
-    } else if (m_DialogStep == 3) {
-        BsMenuTab::s_Flags |= BsMenuTab::FLAG_BLOCK_PLAYER;
-    }
-    BsCommonDialog::GetInstance()->CloseLater();
-    Change(&BsMenuModelHomeBoard::State_EraseOut);
-    m_DialogStep++;
-}
-
-// 0x003166B8 (name from the table)
-void BsMenuModelHomeBoard::State_FavoriteIn()
-{
-    if (BsCommonDialog::GetInstance() == NULL) {
-        return;
-    }
-    if (m_DialogStep == 0) {
-        Change(&BsMenuModelHomeBoard::State_FavoriteWait);
-        return;
-    }
-    if (m_DialogStep != 1) {
-        return;
-    }
-    // the result is shown: the mark and the button change
-    script::WordFix<41> word;
-    f32 frame;
-    u32 label;
-    if (m_IsMarking == 1) {
-        if (!Func5379D4()) {
-            g_CommonDialogArg.isLast = true;
-            m_Control.UnselectActive();
-            m_Control.ButtonActionControl::Reset();
-            Change(&BsMenuModelHomeBoard::State_FavoriteWait);
-            return;
-        }
-        m_IsFavorite = 1;
-        Func537F28(m_pHouse);
-        frame = ICON_FAVORITE;
-        label = SYS_2D_UI_SHOWCASE_UNFAVORITE;
-    } else {
-        m_IsFavorite = 0;
-        Func537A04(m_pHouse);
-        frame = ICON_NOT_FAVORITE;
-        label = SYS_2D_UI_SHOWCASE_MARK_FAVORITE;
-    }
-    nw::lyt::Group* group = m_Layout.FindGroup(s_IconGroups[1]);
-    m_Layout.BindAnimation(&m_IconAnims[1], group, false);
-    m_IconAnims[1].SetFrame(frame);
-    m_Layout.ssys::ma::lyt::Layout::Animate();
-    m_Layout.UnbindAnimation(&m_IconAnims[1], group, false);
-    ReadUiWord(&word, label);
-    m_ButtonTexts[BUTTON_ORDER].SetTextFit(&word);
-    g_CommonDialogArg.isLast = true;
-    Change(&BsMenuModelHomeBoard::State_FavoriteWait);
-}
-
-// 0x00316AA4 (name from the table)
-void BsMenuModelHomeBoard::State_CannotEraseIn()
-{
-    if (BsCommonDialog::GetInstance() != NULL) {
-        Change(&BsMenuModelHomeBoard::State_CannotEraseWait);
-    }
 }
 
 // 0x00316AD0 (name from the table)
@@ -815,75 +884,10 @@ void BsMenuModelHomeBoard::Trans_CannotEraseIn()
     BsMenuMgr::s_Result = BsMenuMgr::RESULT_NONE;
 }
 
-// 0x00316DF4 (name from the table)
-void BsMenuModelHomeBoard::State_FavoriteOut()
-{
-    if (BsCommonDialog::GetInstance() != NULL) {
-        return;
-    }
-    if (m_DialogResult != 1) {
-        Change(&BsMenuModelHomeBoard::State_Wait);
-        return;
-    }
-    // the result of the favorite mark
-    BsMenuMgr::Func6D32D0();
-    CommonDialogArg& arg = g_CommonDialogArg;
-    arg.kind = 0;
-    arg.pFile = "SYS_2D_UI";
-    arg.isCentered = true;
-    arg.isLast = false;
-    arg.isIconShown = false;
-    arg.pPerson = &m_pPlayer->playerInfo;
-    if (m_IsMarking == 1) {
-        if (Func5379D4()) {
-            arg.labels[0] = SYS_2D_UI_SHOWCASE_FAVORITE_ADDED;
-            arg.labels[3] = SYS_2D_UI_BUTTON_OK;
-            arg.number = Func537D84() - 1;
-            arg.openSound = CommonDialogArg::OPEN_SOUND_FAVORITE_ON;
-            arg.wordKind = CommonDialogArg::WORD_KIND_PERSON_NUMBER;
-        } else {
-            arg.labels[0] = SYS_2D_UI_SHOWCASE_FAVORITES_FULL;
-            arg.pPerson = NULL;
-            arg.labels[3] = SYS_2D_UI_BUTTON_OK;
-            arg.openSound = CommonDialogArg::OPEN_SOUND_ERROR;
-            arg.wordKind = CommonDialogArg::WORD_KIND_NONE;
-        }
-    } else {
-        arg.labels[0] = SYS_2D_UI_SHOWCASE_UNFAVORITED;
-        arg.labels[3] = SYS_2D_UI_BUTTON_OK;
-        arg.number = Func537D84() + 1;
-        arg.openSound = CommonDialogArg::OPEN_SOUND_FAVORITE_OFF;
-        arg.wordKind = CommonDialogArg::WORD_KIND_PERSON_NUMBER;
-    }
-    BsMenuMgr::Func6D406C(true);
-    Change(&BsMenuModelHomeBoard::State_FavoriteIn);
-}
-
 // 0x00317098 (name from the table)
 void BsMenuModelHomeBoard::Trans_FavoriteOut()
 {
     // empty (in the original too)
-}
-
-// 0x0031709C (name from the table)
-void BsMenuModelHomeBoard::State_FavoriteWait()
-{
-    m_DialogResult = BsMenuMgr::s_Result;
-    if (m_DialogStep != 0) {
-        if (m_DialogStep == 1 && BsCommonDialog::GetInstance() == NULL) {
-            m_Control.UnselectActive();
-            m_Control.ButtonActionControl::Reset();
-            Change(&BsMenuModelHomeBoard::State_Wait);
-        }
-        return;
-    }
-    if (BsMenuMgr::s_Result == BsMenuMgr::RESULT_NONE) {
-        return;
-    }
-    g_CommonDialogArg.isLast = true;
-    BsCommonDialog::GetInstance()->CloseLater();
-    Change(&BsMenuModelHomeBoard::State_FavoriteOut);
-    m_DialogStep = 1;
 }
 
 // 0x00317424 (name from the table)

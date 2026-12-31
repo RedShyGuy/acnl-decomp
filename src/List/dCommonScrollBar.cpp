@@ -530,8 +530,7 @@ void CommonScrollBar::OnTouchTrack(const nn::math::VEC2& pos)
     SoundMgr::PlaySound(SE_SYS_SCROLL_BAR_COME, m_ThumbPan);
     const nn::math::VEC3 thumb = GetGlobalPosition(m_pThumb);
     MoveThumb(pos.y - thumb.y);
-    m_IsDragging = true;
-    SetThumbSelected(true);
+    StartDrag();
     m_GrabOffset = 0.0f;
 }
 

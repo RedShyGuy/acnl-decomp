@@ -108,13 +108,7 @@ void ButtonActionNodeEx::TouchSelect(bool touch, bool sound)
         PlaySound();
     }
     m_IsPressed = touch;
-    if (m_IsBack == 1) {
-        Animate(m_TouchBack, touch);
-        Animate(m_SelectBack, touch);
-    } else {
-        Animate(m_Touch, touch);
-        Animate(m_Select, touch);
-    }
+    AnimateTouchSelect(touch);
 }
 
 // 0x002E059C | libgarden [tier A]

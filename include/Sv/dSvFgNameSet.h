@@ -216,7 +216,7 @@ u32 Func76A30C(const SvFgName* item); // 0x0076A30C
 u32 Func76ABE0(const SvFgName* item); // 0x0076ABE0
 
 // a random number in [0, max) (the declaration with the address is in script/dScriptExtern.h)
-u32 GetRandom(u32 max);
+s32 GetRandom(u32 max);
 
 inline s32 SvFgNameSet::PickRandomIndex() const
 {

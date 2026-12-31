@@ -48,7 +48,7 @@ f32 Func5D2A54(u16 value); // 0x005D2A54
 f32 Func5D2B2C(u16 value); // 0x005D2B2C
 f32 Func5D2A6C(u16 value); // 0x005D2A6C
 // a random number in [0, max)
-u32 GetRandom(u32 max); // 0x002FF63C
+s32 GetRandom(u32 max); // 0x002FF63C
 
 
 // The game functions the branch tags of TalkSeq call (the tags pick a label by their result; purposes unknown unless

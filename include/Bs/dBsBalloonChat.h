@@ -232,7 +232,7 @@ public:
 
     // the own player: a chat text, the time of the stopwatch, a new best friend, a found item or villager (sent to the
     // others; true)
-    bool ShowChat(const script::IWord* text); // 0x00218104
+    bool ShowChat(const script::IWord& text); // 0x00218104
     bool ShowTimer(const script::IWord* text); // 0x00215330
     bool ShowFriendRegist(s32 player); // 0x00215508
     bool ShowItemReport(const SvFgName* item); // 0x002157A8

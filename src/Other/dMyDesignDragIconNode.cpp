@@ -69,7 +69,7 @@ void MyDesignDragIconNode::Refresh()
         m_IconLayout.Animate();
         m_IsActive = true;
         m_pDesign->DrawToTextureByPairs(m_Texture.ptr(), true);
-        UpdatePicture(&m_Texture);
+        UpdatePicture();
         const bool isWearable = m_pDesign->IsWearable();
         if (m_pWearableMark != NULL) {
             SetFlagVisible(m_pWearableMark, isWearable);

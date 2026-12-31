@@ -62,6 +62,11 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
 - ARMCC inlines only within a file, but there it inlines a lot. A call that the original inlines and we
   do not (or the other way round) usually means the function is in the wrong file, or is `inline` in the
   original header and out of line in ours.
+- Upcasts and member pointers in front of a call (2026-12-31, with pull request 5): `mov r0, <object>` before `mov r1,
+  <argument>` where our plain call has them the other way round means that the original held the object in a pointer of
+  its own (`ssys::st::List* nodes = this; nodes->PushBack(node);`) or called a small inline member of the owner
+  (`m_pButton->SetInactive(true)` for `m_pButton->m_Control.SetButtonInactive(0, true)`). Try the inline member first.
+- `GetRandom` 0x2FF63C returns `s32`: the compares of its result with a percentage are signed.
 - Order of the definitions (2026-12-26, tested with a small file): ARMCC creates the `{fn, 0}` constants of member
   function pointers (`Change(&X::State_Y)`, `IsState(&X::State_Y)`) in `.constdata` in the order of their first use
   in the source text, whatever the flags. The code itself it emits in the order of the declarations of the class

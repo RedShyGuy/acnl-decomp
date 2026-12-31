@@ -86,7 +86,8 @@ public:
     // manager, i.e. clear it first; its owners call Finalize themselves)
 
     // all is freed first, then the heap of the manager in parent (nothing without parent); some instances have
-    // copies out of line (explicit specializations in dResourceLoaderMgr.h)
+    // copies out of line (explicit specializations in dResourceLoaderMgr.h). InitializeImpl is the body for them and for
+    // the owners into which the original inlines it directly (hobj::Tent, hobj::MyHouseMax, BsTourFieldResMgr ...).
     inline void Initialize(sead::Heap* parent, u32 size) { InitializeImpl(parent, size); }
     inline void InitializeImpl(sead::Heap* parent, u32 size)
     {

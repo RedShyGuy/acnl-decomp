@@ -63,31 +63,6 @@ inline u16 GetPoints(u8 size, f32 factor, f32 random)
 }
 } // namespace
 
-// (inline) a place is removed: the places below move up, the last place is cleared
-inline void RemovePlaceInline(SvInsectConvention* convention, u32 place)
-{
-    switch (place) {
-    case 0:
-        netgame::AssignPersonalId(&convention->placePlayers[0], &convention->placePlayers[1]);
-        Func6148BC(&convention->placeVillagers[0], &convention->placeVillagers[1]);
-        convention->placePoints[0] = convention->placePoints[1];
-        convention->placeInsects[0] = convention->placeInsects[1];
-        // fall through
-    case 1:
-        netgame::AssignPersonalId(&convention->placePlayers[1], &convention->placePlayers[2]);
-        Func6148BC(&convention->placeVillagers[1], &convention->placeVillagers[2]);
-        convention->placePoints[1] = convention->placePoints[2];
-        convention->placeInsects[1] = convention->placeInsects[2];
-        // fall through
-    case 2:
-        ClearPersonalId(&convention->placePlayers[2]);
-        convention->placeVillagers[2].Func30836C();
-        convention->placePoints[2] = 0;
-        convention->placeInsects[2] = SvFgName(SvFgName::s_Empty);
-        break;
-    }
-}
-
 // 0x002EA430 (name is ours)
 void SvInsectConvention::UpdateDaily()
 {
@@ -121,7 +96,26 @@ void SvInsectConvention::UpdateDaily()
 // 0x002EA5B0 (name is ours)
 void SvInsectConvention::RemovePlace(u32 place)
 {
-    RemovePlaceInline(this, place);
+    switch (place) {
+    case 0:
+        netgame::AssignPersonalId(&placePlayers[0], &placePlayers[1]);
+        Func6148BC(&placeVillagers[0], &placeVillagers[1]);
+        placePoints[0] = placePoints[1];
+        placeInsects[0] = placeInsects[1];
+        // fall through
+    case 1:
+        netgame::AssignPersonalId(&placePlayers[1], &placePlayers[2]);
+        Func6148BC(&placeVillagers[1], &placeVillagers[2]);
+        placePoints[1] = placePoints[2];
+        placeInsects[1] = placeInsects[2];
+        // fall through
+    case 2:
+        ClearPersonalId(&placePlayers[2]);
+        placeVillagers[2].Func30836C();
+        placePoints[2] = 0;
+        placeInsects[2] = SvFgName(SvFgName::s_Empty);
+        break;
+    }
 }
 
 // 0x002EA68C (name is ours)
@@ -264,7 +258,7 @@ bool SvInsectConvention::VillagerCatch(const SvNpcRef* npc)
             if (placePoints[i] >= points) {
                 isEntered = false;
             } else {
-                RemovePlaceInline(this, i);
+                RemovePlace(i);
             }
         }
     }
@@ -362,7 +356,7 @@ void SvInsectConvention::VillagerCatchAtTime(const SvNpcRef* npc, const nn::fnd:
             if (placePoints[i] >= points) {
                 isEntered = false;
             } else {
-                RemovePlaceInline(this, i);
+                RemovePlace(i);
             }
         }
     }

@@ -613,7 +613,8 @@ bool FdInfo::HasFlag02(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, FieldName f
 bool FdInfo::IsAttribute04(s32 x, s32 z, FieldName field)
 {
     u32 attribute = s_Attribute04;
-    return static_cast<FieldAttribute>(attribute) == GetAttribute(x, z, field);
+    const FieldAttribute current = GetAttribute(x, z, field);
+    return current == static_cast<FieldAttribute>(attribute);
 }
 
 // 0x006C61DC (name is ours)

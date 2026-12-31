@@ -186,7 +186,8 @@ void SoundMicMgr::Update()
     }
     if (m_State == STATE_SAMPLING) {
         uptr last = 0;
-        if (nn::mic::CTR::GetLastSamplingAddress(&last).IsFailure()) {
+        nn::Result result = nn::mic::CTR::GetLastSamplingAddress(&last);
+        if (result.IsFailure()) {
             return;
         }
         u8* read = m_pReadPos;

@@ -362,7 +362,8 @@ bool AcNpc::vf_0xEC(const void* arg)
         m_Flags.Set(FLAG_UNKNOWN_20, true);
         m_Flags.Set(FLAG_UNKNOWN_23, true);
         if (netgame::IsMultiplePlayer()) {
-            Func29D4C8(m_pNetRecord, m_NetIndex);
+            NpcNetPacketMgr::Record* record = m_pNetRecord;
+            Func29D4C8(record, m_NetIndex);
         }
     }
     return true;

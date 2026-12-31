@@ -43,7 +43,8 @@ void ButtonActionControlEx::AddNode(ButtonActionNodeEx* node, bool updateAnimati
                                 m_SelectBack.GetAnimTransform(), m_TouchOkBack.GetAnimTransform(),
                                 m_SelectOkBack.GetAnimTransform(), m_pLayout);
     }
-    PushBack(node);
+    ssys::st::List* nodes = this;
+    nodes->PushBack(node);
 }
 
 // 0x00328338 (name after libgarden)
