@@ -14,11 +14,6 @@
 namespace nn {
 namespace nex {
 namespace {
-// the types of the requests (the replies come back with the same type)
-const u32 TYPE_ADDRESS = 0;
-const u32 TYPE_MAPPING = 101;
-const u32 TYPE_MAPPING_PORT = 102;
-const u32 TYPE_FILTERING = 103;
 // the tests of MODE_TESTS (m_TestState)
 const u32 TEST_NONE = 0;
 const u32 TEST_MAPPING = 1;
@@ -26,16 +21,6 @@ const u32 TEST_FILTERING_PORT = 2;
 const u32 TEST_FILTERING_ADDRESS = 3;
 const u32 TEST_MAPPING_ADDRESS = 4;
 const u32 TEST_MAPPING_PORT = 5;
-// the indices of g_NATTypeNames
-const int NAME_UNKNOWN = 0;
-const int NAME_ENDPOINT_INDEPENDENT = 1;
-const int NAME_ADDRESS_DEPENDENT = 2;
-const int NAME_ADDRESS_AND_PORT_DEPENDENT = 3;
-// the port of the address requests and the number of the requests of each type
-const u16 NAT_CHECK_PORT = 33334;
-const int REQUEST_COUNT = 5;
-// the time for the replies and the first round trip time of the tests (ms)
-const u32 REPLY_TIME = 2500;
 // the shortest time for a test reply (ms)
 const u32 MIN_TEST_REPLY_TIME = 625;
 // the times between the tests of the waiting steps (ms)
@@ -45,36 +30,35 @@ const int TEST_WAIT_TIME = 16;
 const u32 MAX_RETRY_COUNT = 3;
 const u32 MAX_PREDICTION_RETRY_COUNT = 4;
 const u32 MAX_TEST_RETRY_COUNT = 3;
-// the attempts to bind the socket to a port of the root transport
-const u32 BIND_ATTEMPTS = 5;
-// the values of NATProperties
-const u8 NAT_MAPPING_INDEPENDENT = 1;
-const u8 NAT_MAPPING_DEPENDENT = 2;
-const u8 NAT_FILTERING_INDEPENDENT = 1;
-const u8 NAT_FILTERING_DEPENDENT = 2;
 const u16 MAX_PORT = 0xFFFF;
 
 // (inline) the name is one of a known type
 inline bool IsKnownType(const wchar_t* pName)
 {
-    return wcscmp(pName, g_NATTypeNames[NAME_ENDPOINT_INDEPENDENT]) == 0 || wcscmp(pName, g_NATTypeNames[NAME_ADDRESS_DEPENDENT]) == 0 ||
-           wcscmp(pName, g_NATTypeNames[NAME_ADDRESS_AND_PORT_DEPENDENT]) == 0;
+    return wcscmp(pName, g_NATTypeEndpointIndependent) == 0 || wcscmp(pName, g_NATTypeAddressDependent) == 0 ||
+           wcscmp(pName, g_NATTypeAddressAndPortDependent) == 0;
 }
 
 // (inline) the name is one of a type that depends on the destination
 inline bool IsDependentType(const wchar_t* pName)
 {
-    return wcscmp(pName, g_NATTypeNames[NAME_ADDRESS_DEPENDENT]) == 0 || wcscmp(pName, g_NATTypeNames[NAME_ADDRESS_AND_PORT_DEPENDENT]) == 0;
+    return wcscmp(pName, g_NATTypeAddressDependent) == 0 || wcscmp(pName, g_NATTypeAddressAndPortDependent) == 0;
 }
 
 } // namespace
 
 // the public port of the last port prediction (name is ours)
 // 0x0096CE24
-u32 g_LastPublicPort;
+u32 g_LastPublicPort = 0;
 // (names are ours)
 // 0x0096CE2C
-const wchar_t* g_NATTypeNames[4] = {L"Unknown (u)", L"Endpoint-Independent (ei)", L"Address-Dependent (ad)", L"Address and Port-Dependent (apd)"};
+const wchar_t* g_NATTypeUnknown = L"Unknown (u)";
+// 0x0096CE30
+const wchar_t* g_NATTypeEndpointIndependent = L"Endpoint-Independent (ei)";
+// 0x0096CE34
+const wchar_t* g_NATTypeAddressDependent = L"Address-Dependent (ad)";
+// 0x0096CE38
+const wchar_t* g_NATTypeAddressAndPortDependent = L"Address and Port-Dependent (apd)";
 
 // 0x0038A95C (name is ours)
 void nn::nex::JobDetectNATType::Finish()
@@ -104,8 +88,8 @@ void nn::nex::JobDetectNATType::Finish()
             m_TestRetryCount = 0;
             m_RoundTripTime = 0;
             m_TestState = TEST_NONE;
-            m_pMappingName = g_NATTypeNames[NAME_UNKNOWN];
-            m_pFilteringName = g_NATTypeNames[NAME_UNKNOWN];
+            m_pMappingName = g_NATTypeUnknown;
+            m_pFilteringName = g_NATTypeUnknown;
             m_ReplyDeadline = Time(0);
             m_SentTime = Time(0);
             m_RunsTwice = false;
@@ -231,11 +215,11 @@ bool nn::nex::JobDetectNATType::UpdateNATProperties()
     m_PublicAddress.SetPortNumber(m_Replies[2].m_Message.m_Port);
     m_Properties.SetPublicAddress(m_PublicAddress.GetAddressStr());
     m_Properties.m_PublicPort = m_PublicAddress.GetPortNumber();
-    m_Properties.m_NatFiltering = m_Replies[1].m_Message.m_Port != 0 ? NAT_FILTERING_INDEPENDENT : NAT_FILTERING_DEPENDENT;
+    m_Properties.m_NatFiltering = m_Replies[1].m_Message.m_Port != 0 ? NATProperties::NAT_FILTERING_INDEPENDENT : NATProperties::NAT_FILTERING_DEPENDENT;
     if (m_Replies[0].m_Message.m_Port == m_Replies[2].m_Message.m_Port) {
-        m_Properties.m_NatMapping = NAT_MAPPING_INDEPENDENT;
+        m_Properties.m_NatMapping = NATProperties::NAT_MAPPING_INDEPENDENT;
     } else {
-        m_Properties.m_NatMapping = NAT_MAPPING_DEPENDENT;
+        m_Properties.m_NatMapping = NATProperties::NAT_MAPPING_DEPENDENT;
         u32 first = m_Replies[0].m_Message.m_Port;
         u32 last = m_Replies[2].m_Message.m_Port;
         m_Properties.m_PortIncrement = first > last ? first - last : last - first;
@@ -290,19 +274,19 @@ void nn::nex::JobDetectNATType::ProcessTestReply(const nn::nex::NATCheckMessage&
         }
         if (m_PublicAddress == m_LocalAddress) {
             // no NAT
-            m_pMappingName = g_NATTypeNames[NAME_ENDPOINT_INDEPENDENT];
-            m_pFilteringName = g_NATTypeNames[NAME_ENDPOINT_INDEPENDENT];
+            m_pMappingName = g_NATTypeEndpointIndependent;
+            m_pFilteringName = g_NATTypeEndpointIndependent;
             SetStep(Step(&JobDetectNATType::Finish, ""));
         } else {
             SetStep(Step(&JobDetectNATType::StartFilteringTestPort, ""));
         }
         break;
     case TEST_FILTERING_PORT:
-        m_pFilteringName = g_NATTypeNames[NAME_ENDPOINT_INDEPENDENT];
+        m_pFilteringName = g_NATTypeEndpointIndependent;
         SetStep(Step(&JobDetectNATType::StartMappingTestAddress, ""));
         break;
     case TEST_FILTERING_ADDRESS:
-        m_pFilteringName = g_NATTypeNames[NAME_ADDRESS_DEPENDENT];
+        m_pFilteringName = g_NATTypeAddressDependent;
         SetStep(Step(&JobDetectNATType::StartMappingTestAddress, ""));
         break;
     case TEST_MAPPING_ADDRESS:
@@ -312,7 +296,7 @@ void nn::nex::JobDetectNATType::ProcessTestReply(const nn::nex::NATCheckMessage&
             } else {
                 m_SecondRunPorts[1] = address.GetPortNumber();
             }
-            m_pMappingName = g_NATTypeNames[NAME_ENDPOINT_INDEPENDENT];
+            m_pMappingName = g_NATTypeEndpointIndependent;
             SetStep(Step(&JobDetectNATType::Finish, ""));
         } else {
             m_PublicAddress = address;
@@ -325,7 +309,7 @@ void nn::nex::JobDetectNATType::ProcessTestReply(const nn::nex::NATCheckMessage&
         } else {
             m_SecondRunPorts[1] = address.GetPortNumber();
         }
-        m_pMappingName = address.GetPortNumber() == m_PublicAddress.GetPortNumber() ? g_NATTypeNames[NAME_ADDRESS_DEPENDENT] : g_NATTypeNames[NAME_ADDRESS_AND_PORT_DEPENDENT];
+        m_pMappingName = address.GetPortNumber() == m_PublicAddress.GetPortNumber() ? g_NATTypeAddressDependent : g_NATTypeAddressAndPortDependent;
         m_PublicAddress = address;
         SetStep(Step(&JobDetectNATType::Finish, ""));
         break;
@@ -357,7 +341,7 @@ void nn::nex::JobDetectNATType::ProcessTestTimeout()
         break;
     case TEST_FILTERING_ADDRESS:
         if (m_TestRetryCount >= MAX_TEST_RETRY_COUNT) {
-            m_pFilteringName = g_NATTypeNames[NAME_ADDRESS_AND_PORT_DEPENDENT];
+            m_pFilteringName = g_NATTypeAddressAndPortDependent;
             m_TestRetryCount = 0;
             SetStep(Step(&JobDetectNATType::StartMappingTestAddress, ""));
         } else {
@@ -418,31 +402,31 @@ void nn::nex::JobDetectNATType::SendRequests()
     m_ReplyDeadline = Time::ConvertTimeoutToDeadline(REPLY_TIME);
     for (int i = 0; i < REQUEST_COUNT; i++) {
         InetAddress server(m_Servers.front().GetAddress(), NAT_CHECK_PORT);
-        m_Requests.push_back(Request(server, TYPE_ADDRESS));
+        m_Requests.push_back(Request(server, NATCheckMessage::TYPE_ADDRESS));
     }
     // a NAT that maps per destination is asked through the second server
     qList<InetAddress>::iterator itSecond = m_Servers.begin();
     bool usesSecond = itSecond != m_Servers.end() && ++itSecond != m_Servers.end() && m_Mode == MODE_PORT_PREDICTION &&
-                      RootTransport::GetInstance()->GetNATProperties().GetNATMapping() == NAT_MAPPING_DEPENDENT;
+                      RootTransport::GetInstance()->GetNATProperties().GetNATMapping() == NATProperties::NAT_MAPPING_DEPENDENT;
     if (usesSecond) {
         for (int i = 0; i < REQUEST_COUNT; i++) {
-            m_Requests.push_back(Request(*itSecond, TYPE_MAPPING));
+            m_Requests.push_back(Request(*itSecond, NATCheckMessage::TYPE_MAPPING));
         }
     } else {
         for (int i = 0; i < REQUEST_COUNT; i++) {
-            m_Requests.push_back(Request(m_Servers.front(), TYPE_MAPPING));
+            m_Requests.push_back(Request(m_Servers.front(), NATCheckMessage::TYPE_MAPPING));
         }
     }
     if (m_Mode == MODE_PROPERTIES) {
         qList<InetAddress>::iterator itFirst = m_Servers.begin();
         for (int i = 0; i < REQUEST_COUNT; i++) {
-            m_Requests.push_back(Request(*itFirst, TYPE_MAPPING_PORT));
+            m_Requests.push_back(Request(*itFirst, NATCheckMessage::TYPE_MAPPING_PORT));
         }
         // the filtering: a server with another address and the same port
         for (qList<InetAddress>::iterator it = ++itFirst; it != m_Servers.end(); ++it) {
             if (it->GetAddress() != m_Servers.front().GetAddress() && it->GetPortNumber() == m_Servers.front().GetPortNumber()) {
                 for (int i = 0; i < REQUEST_COUNT; i++) {
-                    m_Requests.push_back(Request(*it, TYPE_FILTERING));
+                    m_Requests.push_back(Request(*it, NATCheckMessage::TYPE_FILTERING));
                 }
                 break;
             }

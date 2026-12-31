@@ -21,13 +21,23 @@ using namespace ClientProtocolCall;
 bool nn::nex::MessageDeliveryProtocolClient::CallDeliverMessage(nn::nex::ProtocolCallContext* pContext, const nn::nex::AnyObjectHolder<nn::nex::Data, nn::nex::String>& oUserMessage)
 {
     Message message;
-    CriticalSection& lock = GetSchedulerLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_DELIVER_MESSAGE)) {
+    CallLock lock(GetSchedulerLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    oUserMessage.StreamIn(&message);
+    AddMethodID(pMessage, METHOD_DELIVER_MESSAGE);
+    oUserMessage.StreamIn(pMessage);
     s_ProtoReturnFunctions[METHOD_DELIVER_MESSAGE - 1] = ProtoReturn_DeliverMessage;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C10E0

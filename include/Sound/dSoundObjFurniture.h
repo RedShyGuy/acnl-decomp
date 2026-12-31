@@ -66,13 +66,7 @@ public:
     void PlaySound(u32 soundId, bool isCue); // 0x002D2830
     void SetKind(u32 kind); // 0x002D2F6C
     // the off sound plays on one of the handles (a copy in the shared area)
-    bool IsOffSoundPlaying() // 0x0072050C
-    {
-        if (m_pInfo == NULL || m_pInfo->soundOff == 0) {
-            return false;
-        }
-        return m_HandleSet.m_Handles[0].GetId() == m_pInfo->soundOff || m_HandleSet.m_Handles[1].GetId() == m_pInfo->soundOff;
-    }
+    bool IsOffSoundPlaying(); // 0x0072050C
     void TurnOn(); // 0x002D2FE0
 
     static const Info s_Infos[KIND_NUM];

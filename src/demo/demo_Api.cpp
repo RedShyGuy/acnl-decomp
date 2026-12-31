@@ -155,12 +155,6 @@ bool CheckOrder(OrderID id, bool checkState)
     return false;
 }
 
-// 0x00316D98 (name is ours)
-bool IsAnyOrder()
-{
-    return CheckOrder(REVOKED_PLAYER_CONTROL);
-}
-
 // 0x0052C498 (name is ours)
 void UpdateStarted()
 {
@@ -275,13 +269,6 @@ bool IsCreditsRunning()
     return CheckOrder(CREDITS) && s_State.pCurrent->m_Result != 1;
 }
 
-// 0x0052C8A4 (name is ours)
-bool IsCreditsRunningEntry()
-{
-    // (a removed call in front of IsCreditsRunning, which follows)
-    return IsCreditsRunning();
-}
-
 // 0x0052C8E4 (name is ours)
 bool EndOrder5()
 {
@@ -335,13 +322,6 @@ void StartFirstOrder()
         order->m_Result = 5;
     }
     s_State.pCurrent = order;
-}
-
-// 0x0052CB80 (name is ours)
-bool MakeOrderDefaultTalkEntry(DemoActor* actor)
-{
-    // (a removed call in front of MakeOrderDefaultTalk, which follows)
-    return MakeOrderDefaultTalk(actor);
 }
 
 // 0x0052CB84 (name is ours)

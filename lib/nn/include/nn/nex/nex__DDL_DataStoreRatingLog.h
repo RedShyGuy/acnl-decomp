@@ -24,14 +24,19 @@ public:
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
         if (!isWithoutHeader) {
-            start = DDLStructure::BeginAdd(pMessage, data.m_StructureVersion);
+            DDLStructure::AddVersion(pMessage, data.m_StructureVersion, 0);
+            start = pMessage->m_pBuffer->m_ContentSize;
+            _Type_uint32::Add(pMessage, 0);
         }
         *pMessage << data.m_IsRated;
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_Pid), sizeof(u32));
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_RatingValue), sizeof(s32));
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_LockExpirationTime), sizeof(u64));
         if (!isWithoutHeader) {
-            DDLStructure::EndAdd(pMessage, start);
+            u32 end = pMessage->m_pBuffer->m_ContentSize;
+            pMessage->SetLength(start);
+            _Type_uint32::Add(pMessage, end - start - sizeof(u32));
+            pMessage->SetLength(end);
         }
     }
     // (inline)

@@ -26,7 +26,9 @@ public:
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
         if (!isWithoutHeader) {
-            start = DDLStructure::BeginAdd(pMessage, data.m_StructureVersion);
+            DDLStructure::AddVersion(pMessage, data.m_StructureVersion, 0);
+            start = pMessage->m_pBuffer->m_ContentSize;
+            _Type_uint32::Add(pMessage, 0);
         }
         _Type_string::Add(pMessage, data.m_Url);
         _Type_qvector<DDLClassMetaType<DataStoreKeyValue> >::Add(pMessage, data.m_RequestHeaders);
@@ -34,7 +36,10 @@ public:
         _Type_qvector<_Type_byte>::Add(pMessage, data.m_RootCaCert);
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_DataId), sizeof(u64));
         if (!isWithoutHeader) {
-            DDLStructure::EndAdd(pMessage, start);
+            u32 end = pMessage->m_pBuffer->m_ContentSize;
+            pMessage->SetLength(start);
+            _Type_uint32::Add(pMessage, end - start - sizeof(u32));
+            pMessage->SetLength(end);
         }
     }
     static void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreReqGetInfo* pData); // 0x003B5A44

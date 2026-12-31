@@ -89,9 +89,9 @@ public:
     virtual void OnTag11(const script::Tag* tag); // 0x0023AE64 slot 0xD8
     virtual void OnTag12(const script::Tag* tag); // 0x006041B4 slot 0xDC
     virtual void OnTag16(const script::Tag* tag); // 0x00231174 slot 0xE0
-    virtual void OnTag13_0(const script::Tag* tag); // 0x00231F3C slot 0xE4
+    virtual void OnTag13_0(SeID sound); // 0x00231F3C slot 0xE4
     virtual void OnTag13_4(const script::Tag* tag); // 0x002389EC slot 0xEC
-    virtual void OnTag13_5(const script::Tag* tag); // 0x00238FA8 slot 0xF0
+    virtual void OnTag13_5(); // 0x00238FA8 slot 0xF0
     virtual s32 GetMood(); // 0x007144E0 slot 0xF4
     virtual void GetVoices(sead::CheckedArray<u8, 4>* voices); // 0x007144F8 slot 0xF8
     virtual void vf_0xFC(); // 0x00230600 slot 0xFC | virtual slot, introduced by NpcTalkRecept

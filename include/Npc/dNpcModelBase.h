@@ -154,7 +154,7 @@ public:
     void SetEmission(const nw::ut::FloatColor& color); // 0x00206314
     void SetAmbientAndDiffuse(f32 value); // 0x0020633C
     void SetEmission(f32 value); // 0x0020636C
-    void SetItem37C(SvFgName item); // 0x0020650C
+    void SetItem37C(const SvFgName& item); // 0x0020650C
 
     // the variant of a special model (name: the model; out: the item of "upb"; variant: ModelVariant); false: no change
     static bool ApplyModelVariant(sead::BufferedSafeStringBase<char>* name, SvFgName* out, s32 variant); // 0x0020601C

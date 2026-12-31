@@ -29,7 +29,9 @@ void nn::nex::_DDL_MatchmakeSessionSearchCriteria::Add(nn::nex::Message* pMessag
     bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
     u32 start = 0;
     if (!isWithoutHeader) {
-        start = DDLStructure::BeginAdd(pMessage, data.m_StructureVersion, REVISION);
+        DDLStructure::AddVersion(pMessage, data.m_StructureVersion, REVISION);
+        start = pMessage->m_pBuffer->m_ContentSize;
+        _Type_uint32::Add(pMessage, 0);
     }
     _Type_qvector<_Type_string>::Add(pMessage, data.m_Attributes);
     _Type_string::Add(pMessage, data.m_GameMode);
@@ -52,7 +54,10 @@ void nn::nex::_DDL_MatchmakeSessionSearchCriteria::Add(nn::nex::Message* pMessag
                 }
             }
         }
-        DDLStructure::EndAdd(pMessage, start);
+        u32 end = pMessage->m_pBuffer->m_ContentSize;
+        pMessage->SetLength(start);
+        _Type_uint32::Add(pMessage, end - start - sizeof(u32));
+        pMessage->SetLength(end);
     }
 }
 

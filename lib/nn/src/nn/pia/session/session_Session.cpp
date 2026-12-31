@@ -1606,6 +1606,15 @@ nn::Result nn::pia::session::Session::GetOpenParticipationAsyncResult() const
     return GetAsyncResult(ASYNC_TYPE_OPEN_PARTICIPATION);
 }
 
+// 0x00734714
+nn::Result nn::pia::session::Session::GetAsyncResult(AsyncType type) const
+{
+    if (m_AsyncType != type || !m_CallContext.IsFinished()) {
+        return common::RESULT_INVALID_STATE;
+    }
+    return m_CallContext.m_Result;
+}
+
 } // namespace session
 } // namespace pia
 } // namespace nn

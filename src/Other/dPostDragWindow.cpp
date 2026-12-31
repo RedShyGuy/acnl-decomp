@@ -254,13 +254,6 @@ bool PostDragWindow::Setup(u32 firstSlot, ssys::ma::lyt::ArcResAccReader* resAcc
     return false;
 }
 
-// 0x002747FC (in the file of PostDragWindow: falls into PostDragWindow::StartIn)
-void BsMenuMailbox::Trans_In()
-{
-    m_LetterWindow.RequestIn();
-    m_Post.StartIn();
-}
-
 // 0x00273F44 退場
 void PostDragWindow::State_Out()
 {
@@ -292,19 +285,6 @@ void PostDragWindow::Finalize()
 void PostDragWindow::SetOkDisabled(bool disabled)
 {
     m_Button.SetButtonDisabled(1, disabled);
-}
-
-// 0x0027490C (in the file of PostDragWindow: falls into PostDragWindow::StartOut)
-void BsMenuSendMailLand::Trans_Out()
-{
-    m_LetterWindow.RequestOut();
-    m_Post.StartOut();
-}
-
-// 0x00274A14 (in the file of PostDragWindow: falls into PostDragWindow::StartButtonIn)
-void BsMenuSendMailLand::Trans_ButtonIn()
-{
-    m_Post.StartButtonIn();
 }
 
 // 0x002748C8 (name is ours)

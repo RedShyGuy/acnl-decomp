@@ -16,33 +16,27 @@ public:
     // (inline: the original has no vtable of its own)
     virtual ~_DDL_DataStoreGetNewArrivedNotificationsParam() {}
 
-    // (inline)
-    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreGetNewArrivedNotificationsParam& data)
-    {
-        bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
-        u32 start = 0;
-        if (!isWithoutHeader) {
-            start = DDLStructure::BeginAdd(pMessage, data.m_StructureVersion);
-        }
-        pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_LastNotificationId), sizeof(u64));
-        pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_Limit), sizeof(u16));
-        if (!isWithoutHeader) {
-            DDLStructure::EndAdd(pMessage, start);
-        }
-    }
+    static void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreGetNewArrivedNotificationsParam& data); // 0x007D72C4
     // (inline)
     static inline void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreGetNewArrivedNotificationsParam* pData)
     {
         pData->m_StructureVersion = 0;
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 size = 0;
-        if (!isWithoutHeader && !DDLStructure::BeginExtract(pMessage, &pData->m_StructureVersion, &size)) {
-            return;
+        if (!isWithoutHeader) {
+            pMessage->ExtractPrimitive(&pData->m_StructureVersion);
+            if (pMessage->m_IsError) {
+                return;
+            }
+            pMessage->ExtractPrimitive(&size);
+            if (pMessage->m_IsError) {
+                return;
+            }
         }
+        u32 start = pMessage->m_Position;
         if (pMessage->m_IsError) {
             return;
         }
-        u32 start = pMessage->m_Position;
         pMessage->ExtractPrimitive(&pData->m_LastNotificationId);
         if (pMessage->m_IsError) {
             return;

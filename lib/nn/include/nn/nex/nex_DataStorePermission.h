@@ -24,10 +24,5 @@ public:
 };
 ASSERT_SIZE(DataStorePermission, 0x14);
 
-// (out of line)
-template <>
-void DDLClassMetaType<DataStorePermission>::Add(Message* pMessage, const nn::nex::DataStorePermission& value);
-template <>
-void DDLClassMetaType<DataStorePermission>::Extract(Message* pMessage, nn::nex::DataStorePermission* pValue);
 } // namespace nex
 } // namespace nn

@@ -130,3 +130,38 @@ s32 SoundObjFurnitureAudio::GetBiquadType() const
     }
     return 0;
 }
+
+// 0x00726410
+bool SoundObjFurnitureAudio::IsMusicPlaying()
+{
+    SoundRoomMusicPlayer* player = SoundRoomMusicPlayer::s_pInstance;
+    return player != NULL && player->IsPlaying();
+}
+
+// 0x00726434
+bool SoundObjFurnitureAudio::IsMusicStopped()
+{
+    SoundRoomMusicPlayer* player = SoundRoomMusicPlayer::s_pInstance;
+    return player == NULL || player->m_State == SoundRoomMusicPlayer::STATE_NONE;
+}
+
+// 0x00726460
+bool SoundObjFurnitureAudio::IsMusicFinished()
+{
+    SoundRoomMusicPlayer* player = SoundRoomMusicPlayer::s_pInstance;
+    return player != NULL && player->m_State == SoundRoomMusicPlayer::STATE_NONE && player->m_IsFinished == true;
+}
+
+// 0x00726494
+bool SoundObjFurnitureAudio::IsMusicLoaded()
+{
+    SoundRoomMusicPlayer* player = SoundRoomMusicPlayer::s_pInstance;
+    return player != NULL && player->m_State == SoundRoomMusicPlayer::STATE_LOADED;
+}
+
+// 0x007264C4
+u32 SoundObjFurnitureAudio::GetMusicSong()
+{
+    SoundRoomMusicPlayer* player = SoundRoomMusicPlayer::s_pInstance;
+    return player != NULL ? player->m_Song : 0;
+}

@@ -1,3 +1,4 @@
+#include "script/dSeqEngineWords.h"
 #include "script/dTalkSeq.h"
 #include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
@@ -516,10 +517,7 @@ void TalkSeq::TagPageBreak(const Tag* tag)
 void TalkSeq::OnTagGroup0(const Tag* tag)
 {
     if (static_cast<u32>(tag->index) < 5) {
-        TagFunc func = s_Group0Funcs[tag->index];
-        if (func != NULL) {
-            (this->*func)(tag);
-        }
+        (this->*s_Group0Funcs[tag->index])(tag);
     }
 }
 
@@ -549,168 +547,196 @@ void TalkSeq::Tag3(const Tag* tag)
 // 0x005FA7F8
 void TalkSeq::TagYear(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateYear(), tag);
+    InsertWordEx(m_Frame, m_pOwner->m_pPhrase->GetDateYear(), tag);
 }
 
 // 0x005FACE8
 void TalkSeq::TagMonthName(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetDateMonthName(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetDateMonthName(), tag);
 }
 
 // 0x005F8EEC
 void TalkSeq::TagDay(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetDateDay(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetDateDay(), tag);
 }
 
 // 0x005FA7C0
 void TalkSeq::TagHour(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateHour(), tag);
+    InsertWordEx(m_Frame, m_pOwner->m_pPhrase->GetDateHour(), tag);
 }
 
 // 0x005FA1AC
 void TalkSeq::TagMinute(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateMinute(), tag);
+    InsertWordEx(m_Frame, m_pOwner->m_pPhrase->GetDateMinute(), tag);
 }
 
 // 0x005FA1E4
 void TalkSeq::TagSecond(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateSecond(), tag);
+    InsertWordEx(m_Frame, m_pOwner->m_pPhrase->GetDateSecond(), tag);
 }
 
 // 0x005F9688
 void TalkSeq::TagNumber1(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005F96D4
 void TalkSeq::TagNumber2(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005F9720
 void TalkSeq::TagNumber3(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005F976C
 void TalkSeq::TagNumber4(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005F97B8
 void TalkSeq::TagNumber5(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005F9804
 void TalkSeq::TagNumber6(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005F9850
 void TalkSeq::TagNumber7(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005FA87C
 void TalkSeq::TagReceptYear(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetYear(index), tag);
+        InsertWordEx(m_Frame, phrase->GetYear(index), tag);
     }
 }
 
 // 0x005FAD20
 void TalkSeq::TagReceptMonth(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetMonth(index), tag);
+        InsertWord(m_Frame, phrase->GetMonth(index), tag);
     }
 }
 
 // 0x005FA21C
 void TalkSeq::TagReceptDay(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetDay(index), tag);
+        InsertWord(m_Frame, phrase->GetDay(index), tag);
     }
 }
 
 // 0x005FA830
 void TalkSeq::Tag4_16(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetTag4_16(index), tag);
+        InsertWordEx(m_Frame, phrase->GetTag4_16(index), tag);
     }
 }
 
 // 0x005FA268
 void TalkSeq::Tag4_17(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetTag4_17(index), tag);
+        InsertWordEx(m_Frame, phrase->GetTag4_17(index), tag);
     }
 }
 
 // 0x005FA174
 void TalkSeq::Tag4_18(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetTag4_18(), tag);
+    InsertWordEx(m_Frame, m_pOwner->m_pPhrase->GetTag4_18(), tag);
 }
 
 // 0x005FA774
 void TalkSeq::Tag4_19(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetTag4_19(index), tag);
+        InsertWordEx(m_Frame, phrase->GetTag4_19(index), tag);
     }
 }
 
 // 0x005FB1A4
 void TalkSeq::Tag4_20(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetTag4_20(index), tag);
+        InsertWordEx(m_Frame, phrase->GetTag4_20(index), tag);
     }
 }
 
@@ -718,39 +744,36 @@ void TalkSeq::Tag4_20(const Tag* tag)
 void TalkSeq::OnTagGroup4(const Tag* tag)
 {
     if (static_cast<u32>(tag->index) < 21) {
-        TagFunc func = s_Group4Funcs[tag->index];
-        if (func != NULL) {
-            (this->*func)(tag);
-        }
+        (this->*s_Group4Funcs[tag->index])(tag);
     }
 }
 
 // 0x005F9148
 void TalkSeq::Tag5_0(const Tag* tag)
 {
-    m_Frame.color = 1;
-    m_Frame.InsertWord(GetInsert()->GetTag5_0(), tag);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertTag5_0(phrase, tag, 1);
 }
 
 // 0x005F90BC
 void TalkSeq::Tag5_1(const Tag* tag)
 {
-    m_Frame.color = 4;
-    m_Frame.InsertWord(GetInsert()->GetTag5_1(), tag);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertTag5_1(phrase, tag, 1);
 }
 
 // 0x005FAE20
 void TalkSeq::Tag5_2(const Tag* tag)
 {
-    m_Frame.color = 4;
-    m_Frame.InsertWord(GetInsert()->GetTag5_2(), tag);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertTag5_2(phrase, tag, 1);
 }
 
 // 0x005FADD0
 void TalkSeq::Tag5_3(const Tag* tag)
 {
-    m_Frame.color = 4;
-    m_Frame.InsertWord(GetInsert()->GetTag5_3(), tag);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertTag5_3(phrase, tag, 1);
 }
 
 // 0x005FB660
@@ -763,21 +786,21 @@ void TalkSeq::Tag5_4(const Tag* tag)
 // 0x005F8F60
 void TalkSeq::Tag5_5(const Tag* tag)
 {
-    m_Frame.color = 1;
-    m_Frame.InsertWord(GetInsert()->GetTag5_5(), tag);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertTag5_5(phrase, tag, 1);
 }
 
 // 0x005F9188
 void TalkSeq::Tag5_6(const Tag* tag)
 {
-    m_Frame.color = 1;
-    m_Frame.InsertWord(GetInsert()->GetTag5_6(), tag);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertTag5_6(phrase, tag, 1);
 }
 
 // 0x005F8FEC
 void TalkSeq::Tag5_7(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_7(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_7(), tag);
 }
 
 // 0x005FA95C
@@ -790,28 +813,30 @@ void TalkSeq::Tag5_8(const Tag* tag)
 // 0x005F8630
 void TalkSeq::TagWeekday(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetWeekday(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetWeekday(), tag);
 }
 
 // 0x005FB614
 void TalkSeq::TagImpression(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetImpression(index), tag);
+        InsertWord(m_Frame, phrase->GetImpression(index), tag);
     }
 }
 
 // 0x005FBE84
 void TalkSeq::TagConstellation(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetConstellation(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetConstellation(), tag);
 }
 
 // 0x005FBE4C
 void TalkSeq::Tag5_12(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_12(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_12(), tag);
 }
 
 // 0x005FAE10
@@ -823,79 +848,95 @@ void TalkSeq::TagGenderText(const Tag* tag)
 // 0x005F8FA0
 void TalkSeq::TagDrink(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetDrink(index), tag);
+        InsertWord(m_Frame, phrase->GetDrink(index), tag);
     }
 }
 
 // 0x005F98E8
 void TalkSeq::TagObject(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetObject(index), tag);
+        InsertWord(m_Frame, phrase->GetObject(index), tag);
     }
 }
 
 // 0x005F9214
 void TalkSeq::TagSweets(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetSweets(index), tag);
+        InsertWord(m_Frame, phrase->GetSweets(index), tag);
     }
 }
 
 // 0x005F91C8
 void TalkSeq::TagSports(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetSports(index), tag);
+        InsertWord(m_Frame, phrase->GetSports(index), tag);
     }
 }
 
 // 0x005F9024
 void TalkSeq::TagHobby(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetHobby(index), tag);
+        InsertWord(m_Frame, phrase->GetHobby(index), tag);
     }
 }
 
 // 0x005F85E4
 void TalkSeq::TagFood(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetFood(index), tag);
+        InsertWord(m_Frame, phrase->GetFood(index), tag);
     }
 }
 
 // 0x005F9070
 void TalkSeq::TagMusic(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetMusic(index), tag);
+        InsertWord(m_Frame, phrase->GetMusic(index), tag);
     }
 }
 
 // 0x005FA970
 void TalkSeq::Tag5_21(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag5_21(index), tag);
+        InsertWord(m_Frame, phrase->GetTag5_21(index), tag);
     }
 }
 
 // 0x005FB5DC
 void TalkSeq::TagAmPm(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetAmPm(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetAmPm(), tag);
 }
 
 // 0x005FBF74
@@ -908,8 +949,11 @@ void TalkSeq::TagPartOfDay(const Tag* tag)
 // 0x005FA32C
 void TalkSeq::Tag5_24(const Tag* tag)
 {
-    if (*reinterpret_cast<const u8*>(tag->args) < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag5_24(), tag);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
+    if (index < 10) {
+        InsertWord(m_Frame, phrase->GetTag5_24(), tag);
     }
 }
 
@@ -944,42 +988,50 @@ void TalkSeq::Tag5_28(const Tag* tag)
 // 0x005F8598
 void TalkSeq::TagBook(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetBook(index), tag);
+        InsertWord(m_Frame, phrase->GetBook(index), tag);
     }
 }
 
 // 0x005F9934
 void TalkSeq::TagSeason(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetSeason(index), tag);
+        InsertWord(m_Frame, phrase->GetSeason(index), tag);
     }
 }
 
 // 0x005F90FC
 void TalkSeq::Tag5_31(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag5_31(index), tag);
+        InsertWord(m_Frame, phrase->GetTag5_31(index), tag);
     }
 }
 
 // 0x005FAE60
 void TalkSeq::Tag5_32(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(0), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(0), tag);
 }
 
 // 0x005F989C
 void TalkSeq::Tag5_33(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag5_33(index), tag);
+        InsertWord(m_Frame, phrase->GetTag5_33(index), tag);
     }
 }
 
@@ -993,31 +1045,27 @@ void TalkSeq::Tag5_34(const Tag* tag)
 // 0x005FB898
 void TalkSeq::Tag5_35(const Tag* tag)
 {
-    m_Frame.color = 2;
-    m_Frame.InsertWord(GetInsert()->GetTag5_35(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_35(), tag);
 }
 
 // 0x005FBC40
 void TalkSeq::Tag5_36(const Tag* tag)
 {
-    m_Frame.color = 3;
-    m_Frame.InsertWord(GetInsert()->GetTag5_36(), tag);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertTag5_36(phrase, tag, 1);
 }
 
 // 0x005FB684
 void TalkSeq::Tag5_37(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_37(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_37(), tag);
 }
 
 // 0x005F82D0
 void TalkSeq::OnTagGroup5(const Tag* tag)
 {
     if (static_cast<u32>(tag->index) < 38) {
-        TagFunc func = s_Group5Funcs[tag->index];
-        if (func != NULL) {
-            (this->*func)(tag);
-        }
+        (this->*s_Group5Funcs[tag->index])(tag);
     }
 }
 
@@ -1084,17 +1132,19 @@ void TalkSeq::TagWordRangeEnd(const Tag* tag)
 // 0x005FB6BC
 void TalkSeq::TagAutoNext(const Tag* tag)
 {
+    TalkSystem* owner = m_pOwner;
     s32 value = *reinterpret_cast<const s32*>(tag->args);
-    m_pOwner->m_AutoTime = value;
-    m_pOwner->m_IsAutoOnly = 0;
+    owner->m_AutoTime = value;
+    owner->m_IsAutoOnly = 0;
 }
 
 // 0x005FBEE4
 void TalkSeq::TagAutoNextOnly(const Tag* tag)
 {
+    TalkSystem* owner = m_pOwner;
     s32 value = *reinterpret_cast<const s32*>(tag->args);
-    m_pOwner->m_AutoTime = value;
-    m_pOwner->m_IsAutoOnly = 1;
+    owner->m_AutoTime = value;
+    owner->m_IsAutoOnly = 1;
 }
 
 // 0x005FB2C8
@@ -1184,10 +1234,7 @@ void TalkSeq::Tag7_18(const Tag* tag)
 void TalkSeq::OnTagGroup7(const Tag* tag)
 {
     if (static_cast<u32>(tag->index) < 19) {
-        TagFunc func = s_Group7Funcs[tag->index];
-        if (func != NULL) {
-            (this->*func)(tag);
-        }
+        (this->*s_Group7Funcs[tag->index])(tag);
     }
 }
 
@@ -1267,26 +1314,29 @@ void TalkSeq::TagChoiceJumpList(const Tag* tag)
 void TalkSeq::OnTagGroup8(const Tag* tag)
 {
     if (static_cast<u32>(tag->index) < 11) {
-        TagFunc func = s_Group8Funcs[tag->index];
-        if (func != NULL) {
-            (this->*func)(tag);
-        }
+        (this->*s_Group8Funcs[tag->index])(tag);
     }
 }
 
-// 0x005F8380
-void TalkSeq::Tag9(const Tag* tag)
+// (inline) one of the labels at random
+inline void TalkSeq::RandomBranch::Process(const Tag* tag)
 {
-    if (m_RandomBranch.isNoRepeat) {
-        m_RandomBranch.Branch(tag);
+    if (isNoRepeat) {
+        Branch(tag);
         return;
     }
     if (static_cast<u32>(tag->index) < 7) {
         u32 num = s_RandomBranchNums[tag->index];
         u16 labels[10];
         GetTagArgs(tag, labels, num);
-        Branch(labels[GetRandom(num)]);
+        pSeq->Branch(labels[GetRandom(num)]);
     }
+}
+
+// 0x005F8380
+void TalkSeq::Tag9(const Tag* tag)
+{
+    m_RandomBranch.Process(tag);
 }
 
 // 0x005FB320
@@ -1303,10 +1353,12 @@ void TalkSeq::Tag10_1(const Tag* tag)
 {
     u16 labels[2];
     GetTagArgs(tag, labels, 2);
-    u32 index = 0;
     SvPlayer* player = SvGetCurrentPlayer();
+    u32 index;
     if (player != NULL && player->playerInfo.IsValid()) {
         index = (player->playerInfo.playerData.gender & 1) != 0 ? 1 : 0;
+    } else {
+        index = 0;
     }
     Branch(labels[index]);
 }
@@ -1316,13 +1368,15 @@ void TalkSeq::Tag10_2(const Tag* tag)
 {
     u16 labels[10];
     GetTagArgs(tag, labels, 10);
-    s32 index = 0;
     const SvPlayerHouse* house = PlayerGetOwnHouse2();
+    s32 index;
     if (house != NULL) {
         index = house->GetLevel();
         if (static_cast<u32>(index) >= 10 || index < 0) {
             index = 0;
         }
+    } else {
+        index = 0;
     }
     Branch(labels[index]);
 }
@@ -1409,29 +1463,22 @@ void TalkSeq::TagBranchWeekday(const Tag* tag)
 {
     u16 labels[7];
     GetTagArgs(tag, labels, 7);
+    s32 day = m_pOwner->m_pDate->dayOfWeek;
     u32 index;
-    switch (m_pOwner->m_pDate->dayOfWeek) {
-    case 1:
+    if (day == 1) {
         index = 0;
-        break;
-    case 2:
+    } else if (day == 2) {
         index = 1;
-        break;
-    case 3:
+    } else if (day == 3) {
         index = 2;
-        break;
-    case 4:
+    } else if (day == 4) {
         index = 3;
-        break;
-    case 5:
+    } else if (day == 5) {
         index = 4;
-        break;
-    case 6:
+    } else if (day == 6) {
         index = 5;
-        break;
-    default:
+    } else {
         index = 6;
-        break;
     }
     Branch(labels[index]);
 }
@@ -1441,7 +1488,12 @@ void TalkSeq::Tag10_10(const Tag* tag)
 {
     u16 labels[2];
     GetTagArgs(tag, labels, 2);
-    u32 index = SvIsValidPlayerSaveNo(static_cast<PlayerSaveNumber>(netgame::GetDefaultSaveNo(4))) ? 0 : 1;
+    u32 index;
+    if (SvIsValidPlayerSaveNo(static_cast<PlayerSaveNumber>(netgame::GetDefaultSaveNo(4)))) {
+        index = 0;
+    } else {
+        index = 1;
+    }
     Branch(labels[index]);
 }
 
@@ -1458,19 +1510,15 @@ void TalkSeq::Tag10_11(const Tag* tag)
 void TalkSeq::Tag10_12(const Tag* tag)
 {
     // the parameters: a sum of bells, then the labels
-    const u8* param = reinterpret_cast<const u8*>(tag->args);
     u32 bells;
-    nnnstdMemCpy(&bells, param, sizeof(bells));
     u16 labels[2];
-    param += sizeof(bells);
-    for (u32 i = 0; i < 2; i++) {
-        nnnstdMemCpy(&labels[i], param, sizeof(u16));
-        param += sizeof(u16);
-    }
-    u32 index = 0;
+    ReadTagArgs(tag, &bells, labels, 2);
     SvPlayer* player = SvGetCurrentPlayer();
+    u32 index;
     if (player != NULL && player->playerInfo.IsValid() && bells > GetBellsInPockets(&player->inventory)) {
         index = 1;
+    } else {
+        index = 0;
     }
     Branch(labels[index]);
 }
@@ -1480,15 +1528,17 @@ void TalkSeq::Tag10_13(const Tag* tag)
 {
     u16 labels[8];
     GetTagArgs(tag, labels, 8);
-    s32 index = 0;
     SvPlayer* player = SvGetCurrentPlayer();
+    s32 index;
     if (player != NULL && player->playerInfo.IsValid()) {
         index = GetTanLevel(&player->playerAppearance);
-        if (index > 7) {
+        if (index >= 8) {
             index = 7;
         } else if (index < 0) {
             index = 0;
         }
+    } else {
+        index = 0;
     }
     Branch(labels[index]);
 }
@@ -1518,9 +1568,16 @@ void TalkSeq::Tag10_15(const Tag* tag)
 {
     u16 labels[4];
     GetTagArgs(tag, labels, 4);
-    u32 index = netgame::GetPlayerCount();
+    s32 index = netgame::GetPlayerCount();
     if (index != 0) {
-        index = index > 4 ? 0 : index - 1;
+        if (static_cast<u32>(index) > 4) {
+            index = 0;
+        } else {
+            index--;
+            if (index < 0) {
+                index = 0;
+            }
+        }
     }
     Branch(labels[index]);
 }
@@ -1539,10 +1596,10 @@ void TalkSeq::TagBranchMonth(const Tag* tag)
 {
     u16 labels[12];
     GetTagArgs(tag, labels, 12);
+    s32 month = m_pOwner->m_pDate->month;
     u32 index = 0;
-    u32 month = m_pOwner->m_pDate->month - 1;
-    if (month < 12) {
-        index = month;
+    if (static_cast<u32>(month - 1) < 12) {
+        index = month - 1;
     }
     Branch(labels[index]);
 }
@@ -1564,10 +1621,12 @@ void TalkSeq::Tag10_19(const Tag* tag)
 {
     u16 labels[2];
     GetTagArgs(tag, labels, 2);
-    u32 index = 0;
     SvPlayer* player = SvGetCurrentPlayer();
+    u32 index;
     if (player != NULL && player->playerInfo.IsValid() && !IsMiiMask(player->playerAppearance.playerOutfit.GetHat())) {
         index = 1;
+    } else {
+        index = 0;
     }
     Branch(labels[index]);
 }
@@ -1577,10 +1636,12 @@ void TalkSeq::Tag10_20(const Tag* tag)
 {
     u16 labels[3];
     GetTagArgs(tag, labels, 3);
-    u32 index = 2;
     SvPlayer* player = PlayerGetOwnSvPlayer();
+    u32 index;
     if (player != NULL && player->playerFlags.hasBeeSting) {
         index = player->HasHatOrAccessoryFlag20() ? 1 : 0;
+    } else {
+        index = 2;
     }
     Branch(labels[index]);
 }
@@ -1590,7 +1651,12 @@ void TalkSeq::TagBranchOutdoor(const Tag* tag)
 {
     u16 labels[2];
     GetTagArgs(tag, labels, 2);
-    u32 index = stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) ? 0 : 1;
+    u32 index;
+    if (stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent())) {
+        index = 0;
+    } else {
+        index = 1;
+    }
     Branch(labels[index]);
 }
 
@@ -1670,15 +1736,9 @@ void TalkSeq::Tag10_24(const Tag* tag)
 void TalkSeq::Tag10_25(const Tag* tag)
 {
     // the parameters: a value, then the labels
-    const u8* param = reinterpret_cast<const u8*>(tag->args);
     u32 value;
-    nnnstdMemCpy(&value, param, sizeof(value));
     u16 labels[3];
-    param += sizeof(value);
-    for (u32 i = 0; i < 3; i++) {
-        nnnstdMemCpy(&labels[i], param, sizeof(u16));
-        param += sizeof(u16);
-    }
+    ReadTagArgs(tag, &value, labels, 3);
     s32 result = GetStructureBuildState(value);
     u32 index;
     if (result == 2) {
@@ -1698,9 +1758,11 @@ void TalkSeq::Tag10_26(const Tag* tag)
     GetTagArgs(tag, labels, 2);
     SvPlayer* other = GetGardenPlus()->data.players.FindFirstNamedPlayer();
     SvPlayer* player = SvGetCurrentPlayer();
-    u32 index = 1;
+    u32 index;
     if (other != NULL && other->playerInfo.IsValid() && player != NULL && player->playerInfo.IsValid() && other == player) {
         index = 0;
+    } else {
+        index = 1;
     }
     Branch(labels[index]);
 }
@@ -1723,7 +1785,7 @@ void TalkSeq::Tag10_28(const Tag* tag)
 {
     ITalkRecept* recept = m_pOwner->m_pRecept;
     if (recept != NULL) {
-        Branch(recept->GetBranch10_28());
+        Branch(recept->GetBranch10_28(tag));
     }
 }
 
@@ -1790,10 +1852,7 @@ void TalkSeq::Tag10_31(const Tag* tag)
 void TalkSeq::OnTagGroup10(const Tag* tag)
 {
     if (static_cast<u32>(tag->index) < 32) {
-        TagFunc func = s_Group10Funcs[tag->index];
-        if (func != NULL) {
-            (this->*func)(tag);
-        }
+        (this->*s_Group10Funcs[tag->index])(tag);
     }
 }
 
@@ -1826,7 +1885,7 @@ void TalkSeq::TagSound(const Tag* tag)
         } else {
             ITalkRecept* recept = m_pOwner->m_pRecept;
             if (recept != NULL) {
-                recept->OnTag13_0(tag);
+                recept->OnTag13_0(sound);
             }
         }
     }
@@ -1871,7 +1930,7 @@ void TalkSeq::Tag13_5(const Tag* tag)
 {
     ITalkRecept* recept = m_pOwner->m_pRecept;
     if (recept != NULL) {
-        recept->OnTag13_5(tag);
+        recept->OnTag13_5();
     }
 }
 
@@ -1924,10 +1983,7 @@ void TalkSeq::TagSpeechFilterEnd(const Tag* tag)
 void TalkSeq::OnTagGroup13(const Tag* tag)
 {
     if (static_cast<u32>(tag->index) < 13) {
-        TagFunc func = s_Group13Funcs[tag->index];
-        if (func != NULL) {
-            (this->*func)(tag);
-        }
+        (this->*s_Group13Funcs[tag->index])(tag);
     }
 }
 
@@ -1970,7 +2026,8 @@ void TalkSeq::TagGenderP(const Tag* tag)
 // 0x005FC1B4
 void TalkSeq::TagSexText(const Tag* tag)
 {
-    InsertSexText(m_pOwner->m_pRecept, tag, GetInsert());
+    TalkSystem* owner = m_pOwner;
+    InsertSexText(owner->m_pRecept, tag, owner->m_pPhrase->m_pInsert);
 }
 
 // 0x005FBD70
@@ -2050,9 +2107,7 @@ void TalkSeq::OnTagGroup14(const Tag* tag)
 {
     if (static_cast<u32>(tag->index) < 19) {
         TagFunc func = s_Group14Funcs[tag->index];
-        if (func != NULL) {
-            (this->*func)(tag);
-        }
+        (this->*func)(tag);
     }
 }
 
@@ -2132,10 +2187,7 @@ void TalkSeq::TagChoiceList(const Tag* tag)
 void TalkSeq::OnTagGroup15(const Tag* tag)
 {
     if (static_cast<u32>(tag->index) < 11) {
-        TagFunc func = s_Group15Funcs[tag->index];
-        if (func != NULL) {
-            (this->*func)(tag);
-        }
+        (this->*s_Group15Funcs[tag->index])(tag);
     }
 }
 
@@ -2179,17 +2231,20 @@ void TalkSeq::Tag17_3(const Tag* tag)
 // 0x005FC008
 void TalkSeq::Tag17_4(const Tag* tag)
 {
-    u32 index = tag->args[0] & 0xFF;
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u16 value;
+    ReadTagArgs(tag, &value);
+    u8 index = value;
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag17_4(index), tag);
+        InsertWord(m_Frame, phrase->GetTag17_4(index), tag);
     }
 }
 
 // 0x005FC100
 void TalkSeq::Tag17_5(const Tag* tag)
 {
-    m_Frame.color = 2;
-    m_Frame.InsertWord(GetInsert()->GetTag17_5(), tag);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertTag17_5(phrase, tag, 1);
 }
 
 // 0x005FBCFC
@@ -2202,15 +2257,15 @@ void TalkSeq::Tag17_6(const Tag* tag)
 // 0x005FB8DC
 void TalkSeq::Tag17_7(const Tag* tag)
 {
-    m_Frame.color = 2;
-    m_Frame.InsertWord(GetInsert()->GetTag0_4(), tag);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertTag0_4(phrase, tag, 1);
 }
 
 // 0x005FBCBC
 void TalkSeq::Tag17_8(const Tag* tag)
 {
-    m_Frame.color = 2;
-    m_Frame.InsertWord(GetInsert()->GetTag17_8(), tag);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertTag17_8(phrase, tag, 1);
 }
 
 // 0x005FC0EC
@@ -2231,10 +2286,7 @@ void TalkSeq::Tag17_10(const Tag* tag)
 void TalkSeq::OnTagGroup17(const Tag* tag)
 {
     if (static_cast<u32>(tag->index) < 11) {
-        TagFunc func = s_Group17Funcs[tag->index];
-        if (func != NULL) {
-            (this->*func)(tag);
-        }
+        (this->*s_Group17Funcs[tag->index])(tag);
     }
 }
 
@@ -2248,14 +2300,14 @@ void TalkSeq::Tag18_0(const Tag* tag)
 // 0x005FBDF4
 void TalkSeq::Tag18_1(const Tag* tag)
 {
-    m_Frame.color = 2;
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(1), tag);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertTag5_32(phrase, tag, 1, 1);
 }
 
 // 0x005FBB08
 void TalkSeq::Tag18_2(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(2), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(2), tag);
 }
 
 // 0x005FC08C
@@ -2296,13 +2348,13 @@ void TalkSeq::Tag18_7(const Tag* tag)
 // 0x005FC0B0
 void TalkSeq::Tag18_8(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(3), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(3), tag);
 }
 
 // 0x005FC1DC
 void TalkSeq::Tag18_9(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(4), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(4), tag);
 }
 
 // 0x005FBFE4
@@ -2329,33 +2381,31 @@ void TalkSeq::Tag18_12(const Tag* tag)
 // 0x005FBBC8
 void TalkSeq::Tag18_13(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(6), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(6), tag);
 }
 
 // 0x005FBF38
 void TalkSeq::Tag18_14(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(7), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(7), tag);
 }
 
 // 0x005FA2F0
 void TalkSeq::Tag18_15(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(8), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(8), tag);
 }
 
 // 0x005F8F24
 void TalkSeq::Tag18_16(const Tag* tag)
 {
-    m_Frame.color = 1;
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(9), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(9), tag);
 }
 
 // 0x005FBC04
 void TalkSeq::Tag18_17(const Tag* tag)
 {
-    m_Frame.color = 3;
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(10), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(10), tag);
 }
 
 // 0x005FB874
@@ -2375,14 +2425,14 @@ void TalkSeq::Tag18_19(const Tag* tag)
 // 0x005FA920
 void TalkSeq::Tag18_20(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(11), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(11), tag);
 }
 
 // 0x005FB598
 void TalkSeq::Tag18_21(const Tag* tag)
 {
-    m_Frame.color = 2;
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(12), tag);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    InsertTag5_32(phrase, tag, 12, 1);
 }
 
 // 0x005FB850
@@ -2411,7 +2461,7 @@ void TalkSeq::Tag18_25(const Tag* tag)
 {
     const char16* text = s_FrameTag5;
     PushText(&text, &s_pNoStop);
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(13), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(13), tag);
     u32 region = GetRegion();
     if (region >= 10) {
         region = 0;
@@ -2422,66 +2472,62 @@ void TalkSeq::Tag18_25(const Tag* tag)
 // 0x005FB55C
 void TalkSeq::Tag18_26(const Tag* tag)
 {
-    m_Frame.color = 2;
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(14), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(14), tag);
 }
 
 // 0x005FB7D8
 void TalkSeq::Tag18_27(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(15), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(15), tag);
 }
 
 // 0x005FB460
 void TalkSeq::Tag18_28(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(16), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(16), tag);
 }
 
 // 0x005FB814
 void TalkSeq::Tag18_29(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(17), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(17), tag);
 }
 
 // 0x005FBB44
 void TalkSeq::Tag18_30(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(18), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(18), tag);
 }
 
 // 0x005FA2B4
 void TalkSeq::Tag18_31(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(19), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(19), tag);
 }
 
 // 0x005FB214
 void TalkSeq::Tag18_32(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(20), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(20), tag);
 }
 
 // 0x005FBACC
 void TalkSeq::Tag18_33(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(21), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(21), tag);
 }
 
 // 0x005FB79C
 void TalkSeq::Tag18_34(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(22), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(22), tag);
 }
 
 // 0x005F8770
 void TalkSeq::OnTagGroup18(const Tag* tag)
 {
     if (static_cast<u32>(tag->index) < 35) {
-        TagFunc func = s_Group18Funcs[tag->index];
-        if (func != NULL) {
-            (this->*func)(tag);
-        }
+        (this->*s_Group18Funcs[tag->index])(tag);
     }
 }
 
@@ -2494,34 +2540,40 @@ void TalkSeq::Tag19_(const Tag* tag)
 // 0x005FC264
 void TalkSeq::Tag20_0(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag20_0(index), tag);
+        InsertWord(m_Frame, phrase->GetTag20_0(index), tag);
     }
 }
 
 // 0x005FC304
 void TalkSeq::Tag20_1(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag20_1(index), tag);
+        InsertWord(m_Frame, phrase->GetTag20_1(index), tag);
     }
 }
 
 // 0x005FC218
 void TalkSeq::Tag20_2(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag20_2(index), tag);
+        InsertWord(m_Frame, phrase->GetTag20_2(index), tag);
     }
 }
 
 // 0x005FC2B0
 void TalkSeq::Tag20_3(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag20_3(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag20_3(), tag);
 }
 
 // 0x005FC350

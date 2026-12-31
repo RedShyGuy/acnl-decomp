@@ -24,29 +24,9 @@ public:
     // the filter of the kind of stereo (0: none)
     s32 GetBiquadType() const; // 0x00726368
     // the state of the room music (copies in the shared area)
-    bool IsMusicPlaying() // 0x00726410
-    {
-        SoundRoomMusicPlayer* player = SoundRoomMusicPlayer::s_pInstance;
-        return player != NULL && player->IsPlaying();
-    }
-    bool IsMusicStopped() // 0x00726434
-    {
-        SoundRoomMusicPlayer* player = SoundRoomMusicPlayer::s_pInstance;
-        return player == NULL || player->m_State == SoundRoomMusicPlayer::STATE_NONE;
-    }
-    bool IsMusicFinished() // 0x00726460
-    {
-        SoundRoomMusicPlayer* player = SoundRoomMusicPlayer::s_pInstance;
-        return player != NULL && player->m_State == SoundRoomMusicPlayer::STATE_NONE && player->m_IsFinished == true;
-    }
-    bool IsMusicLoaded() // 0x00726494
-    {
-        SoundRoomMusicPlayer* player = SoundRoomMusicPlayer::s_pInstance;
-        return player != NULL && player->m_State == SoundRoomMusicPlayer::STATE_LOADED;
-    }
-    u32 GetMusicSong() // 0x007264C4
-    {
-        SoundRoomMusicPlayer* player = SoundRoomMusicPlayer::s_pInstance;
-        return player != NULL ? player->m_Song : 0;
-    }
+    bool IsMusicPlaying(); // 0x00726410
+    bool IsMusicStopped(); // 0x00726434
+    bool IsMusicFinished(); // 0x00726460
+    bool IsMusicLoaded(); // 0x00726494
+    u32 GetMusicSong(); // 0x007264C4
 };

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "Sound/dSoundLabel.h"
 #include "script/dIRecept.h"
 #include "script/dWordFix.h"
 #include "sead/seadFixedSafeString.h"
@@ -61,16 +62,16 @@ public:
     // the label of the branch tag 10/23 (the tag holds an index and two labels)
     virtual s32 GetBranch10_23(const Tag* tag); // 0x005DE11C slot 0xCC
     // the label of the branch tag 10/28 (negative: none)
-    virtual s32 GetBranch10_28(); // 0x005DE070 slot 0xD0
+    virtual s32 GetBranch10_28(const Tag* tag); // 0x005DE070 slot 0xD0
     virtual s32 GetBranch10_30(const Tag* tag); // 0x005DE108 slot 0xD4
     // the tags 11 (index < 6) and 12 (index < 10)
     virtual void OnTag11(const Tag* tag); // 0x005DE164 slot 0xD8
     virtual void OnTag12(const Tag* tag); // 0x005DE168 slot 0xDC
     virtual void OnTag16(const Tag* tag); // 0x005DE02C slot 0xE0
-    virtual void OnTag13_0(const Tag* tag); // 0x005DE084 slot 0xE4
+    virtual void OnTag13_0(SeID sound); // 0x005DE084 slot 0xE4
     virtual bool ProcessTag13_3(const Tag* tag); // 0x005DE144 slot 0xE8
     virtual void OnTag13_4(const Tag* tag); // 0x005DE150 slot 0xEC
-    virtual void OnTag13_5(const Tag* tag); // 0x005DE154 slot 0xF0
+    virtual void OnTag13_5(); // 0x005DE154 slot 0xF0
     // the mood of the speech sounds (< 6)
     virtual s32 GetMood(); // 0x0075BB78 slot 0xF4
     // the voices of the speech sounds

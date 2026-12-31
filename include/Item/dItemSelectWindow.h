@@ -62,7 +62,7 @@ public:
     void RequestClose(); // 0x002BB0B4
 
     // (inline, copies in the shared area) the window is closed / goes in or out / waits
-    bool IsClosed() const { return GetState() == &ItemSelectWindow::State_End; } // 0x0071DD70
+    bool IsClosed() const; // 0x0071DD70
     bool IsBusy() const // 0x0071DDC0
     {
         return (GetState() == &ItemSelectWindow::State_SelectOut) | (GetState() == &ItemSelectWindow::State_SelectIn);

@@ -273,7 +273,7 @@ void AcPhotoMgr::BeginWaitPassport()
     // empty (in the original too)
 }
 
-// 0x0052CB80 (folded)
+// 0x0052CB80
 void AcPhotoMgr::UpdateOrder()
 {
     demo::MakeOrderDefaultTalk(this);

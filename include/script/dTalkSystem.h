@@ -497,10 +497,7 @@ public:
     // the next message is the end
     bool IsJumpEnd() const; // 0x0075BD2C
     // the file and the index of the current message, the number of texts of its file
-    const sead::FixedSafeString<32>* GetMessageFile() const // 0x0075DDD8
-    {
-        return &m_pMessage->m_File;
-    }
+    const sead::FixedSafeString<32>* GetMessageFile() const; // 0x0075DDD8
     s32 GetMessageIndex() const; // 0x0075DE94
     // no choice runs (any more; name is ours)
     bool IsChoiceEnded() const; // 0x0075DEA0

@@ -374,3 +374,21 @@ void audio::bgm::Update()
     s_TrackMixer.Update();
     s_FieldMusic.Update();
 }
+
+// 0x0058C5FC
+void audio::bgm::RemoveKind10()
+{
+    GetRequestMgr()->Remove(KIND_UNKNOWN_10, 0);
+}
+
+// 0x0058CFE8
+void audio::bgm::AddMix21()
+{
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_21);
+}
+
+// 0x0058D0C4
+void audio::bgm::RemoveMix21()
+{
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_21);
+}

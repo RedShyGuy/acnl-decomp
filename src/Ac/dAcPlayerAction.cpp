@@ -1343,22 +1343,6 @@ bool AcPlayer::StartTumble()
     return true;
 }
 
-// 0x00665C18 (name is ours)
-bool PlayerStartScorpionBiteFaint()
-{
-    if (PlayerStartRodOut(AcPlayer::ActionRodOut::NEXT_FAINT_SCORPION)) {
-        return true;
-    }
-    if (!PlayerCanStartPoseTalk(PLAYER_TALK_POSE_STAND | PLAYER_TALK_POSE_NET, false) && !PlayerIsStandingNpcEmoticon()) {
-        return false;
-    }
-    AcPlayer* actor = PlayerGetActor(netgame::PLAYER_NO_MY_NO, false);
-    if (actor == NULL || actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
-        return false;
-    }
-    return actor->StartFaint(AcPlayer::ActionFaint::KIND_SCORPION);
-}
-
 // 0x00654C48 (name is ours)
 void AcPlayer::StartEmoticon(u8 emoticon)
 {
@@ -1950,7 +1934,7 @@ void AcPlayer::EndFtrBedLiedown(PlayerAction::Name next, PlayerState* state)
     const math::Angle16Vec3 rotation = {{0}, side, {0}};
     m_Rotation = rotation;
     m_BackupRotation = rotation;
-    Func1AC014(this);
+    ClearRootTranslation();
 }
 
 // 0x006576DC
@@ -2792,7 +2776,7 @@ void AcPlayer::ProcessPickUpPlace()
     }
     m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
     SetUnknown870Kind7(x, z);
-    fgobj::StartPlaceActionAtEntry(this, x, z);
+    StartPlaceActionAt(x, z);
 }
 
 // 0x00673E88 (name is ours)
@@ -4456,7 +4440,7 @@ void AcPlayer::EndFtrBedStandup(PlayerAction::Name, PlayerState* state)
     m_BackupPosition = position;
     m_Unknown53C.Set(VEC3_ZERO);
     m_ActionFlags.Clear(ACTION_FLAG_WALK_DONE);
-    Func1AC014(this);
+    ClearRootTranslation();
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         ftr::ReleaseSeat(this);
     } else {
@@ -5075,37 +5059,6 @@ bool AcPlayer::StartFaint(u8 kind)
     data->angle = static_cast<s16>(angle.value) >> 8;
     data->kind = kind;
     return DoAction(PlayerAction::FAINT, state, false);
-}
-
-// 0x00665EAC (name is ours)
-bool PlayerStartPutawayHeldItem(u32 arms, u8 next)
-{
-    AcPlayer* actor = PlayerGetActor(netgame::PLAYER_NO_MY_NO, false);
-    if (actor == NULL) {
-        return false;
-    }
-    u32 armFlags = actor->m_Model.m_ToolArmFlags;
-    if (armFlags == 0) {
-        const SvFgName tool = *actor->GetHeldTool();
-        if (tool.IsEmpty()) {
-            return false;
-        }
-        armFlags = HumanModel::ARM_FLAG_RIGHT;
-    }
-    switch (actor->m_CurrentAction) {
-    case PlayerAction::SIT_TALK:
-    case PlayerAction::LIE_TALK:
-    case PlayerAction::SWIM_TALK:
-        return false;
-    }
-    if ((armFlags & arms) == 0) {
-        return false;
-    }
-    const math::Angle16 angle = {0};
-    if (IsUmbrella(actor->m_Model.GetToolItem())) {
-        return actor->StartUmbrellaPutaway(next, NULL, angle);
-    }
-    return actor->StartPutawayHeldItem(next, NULL, angle);
 }
 
 // 0x00666134 (name is ours)
@@ -6825,7 +6778,7 @@ void AcPlayer::UpdateFillHoleMain()
     }
     if (m_Model.IsAnimFramePassed(0, 0.0f) && m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
         m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
-        fgobj::StartPlaceActionAtEntry(this, data->x, data->z);
+        StartPlaceActionAt(data->x, data->z);
     }
     if (m_Model.GetAnimFrame(0) > 33.0f && TryInterruptByInput(false)) {
         return;
@@ -7938,7 +7891,7 @@ void AcPlayer::UpdateScoopFillHole()
     }
     if (m_Model.IsAnimFramePassed(0, 1.0f) && m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
         m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
-        fgobj::StartBuryActionEntry(this, data->x, data->z);
+        StartBuryAction(data->x, data->z);
     }
     if (m_Model.IsAnimFramePassed(0, 10.0f)) {
         PlaySe(SE_ACT_SCOOP_CLOSE_HOLE, true);
@@ -8027,7 +7980,7 @@ void AcPlayer::UpdateShakeTreeMain()
     if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
         m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
         SetUnknown870Kind0(data->x, data->z);
-        fgobj::StartPlaceActionAtEntry(this, data->x, data->z);
+        StartPlaceActionAt(data->x, data->z);
     }
 }
 
@@ -8106,7 +8059,7 @@ void AcPlayer::EndFillHoleMain(PlayerAction::Name next, PlayerState* state)
     if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
         m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
         const ActionFillHoleMain* data = m_State.GetActionData<ActionFillHoleMain>();
-        fgobj::StartPlaceActionAtEntry(this, data->x, data->z);
+        StartPlaceActionAt(data->x, data->z);
     }
 }
 
@@ -9173,17 +9126,6 @@ void AcPlayer::OnOutfitChanged(bool isUncounted)
     }
 }
 
-// 0x0067D0F8 (name is ours)
-bool PlayerIdleAfterSlingshotShoot()
-{
-    AcPlayer* actor = PlayerGetActor(netgame::PLAYER_NO_MY_NO, false);
-    if (actor == NULL || actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING) ||
-        actor->m_CurrentAction != PlayerAction::SLINGSHOT_SHOOT_END) {
-        return false;
-    }
-    return actor->StartIdleOrRetrieveTool(AcPlayer::GetInterruptIdleFrame(), false);
-}
-
 // 0x0067D14C (name is ours)
 bool AcPlayer::StartIdleOrRetrieveTool(f32 frame, bool emoticon)
 {
@@ -9609,7 +9551,7 @@ void AcPlayer::EndScoopFillHole(PlayerAction::Name, PlayerState*)
     if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
         m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
         const ActionScoopFillHole* data = m_State.GetActionData<ActionScoopFillHole>();
-        fgobj::StartBuryActionEntry(this, data->x, data->z);
+        StartBuryAction(data->x, data->z);
     }
 }
 
@@ -9622,7 +9564,7 @@ void AcPlayer::EndShakeTreeMain(PlayerAction::Name, PlayerState*)
         const s32 x = data->x;
         const s32 z = data->z;
         SetUnknown870Kind0(x, z);
-        fgobj::StartPlaceActionAtEntry(this, x, z);
+        StartPlaceActionAt(x, z);
     }
 }
 
@@ -9767,7 +9709,7 @@ void AcPlayer::BeginThrowInsectfish(const PlayerState* state)
             if (netgame::IsMultiplePlayer()) {
                 data->unknown8 = 0;
             } else {
-                m_Unknown844 = fgobj::RequestThrowEntry(this, &item);
+                m_Unknown844 = RequestThrow(&item);
                 if (m_Unknown844 < 0) {
                     data->unknown8 = 0;
                 } else {
@@ -10169,7 +10111,7 @@ void AcPlayer::UpdateFallInHole()
         if (m_Model.IsAnimFinished(0)) {
             if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
                 m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
-                fgobj::PlaceHoleEntry(this, data->x, data->z);
+                PlaceHole(data->x, data->z);
             }
             m_ActionFlags.On(ACTION_FLAG_WALK_DONE);
             if (isToolHeldUp) {
@@ -10607,7 +10549,7 @@ void AcPlayer::EndExitHole(PlayerAction::Name next, PlayerState* state)
         FdInfo::ToUnit(holeX, holeZ, holePosition);
         fgobj::FillHole(holeX, holeZ, static_cast<stage::Name>(m_State.stage));
     }
-    fgobj::StartPlaceActionAtEntry(this, x, z);
+    StartPlaceActionAt(x, z);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         EndCameraState();
     }
@@ -11514,7 +11456,7 @@ void AcPlayer::UpdateFtrChairStandup()
     }
     if (m_Model.m_AnimIds[0] != HumanAnimName::CHAIR_STANDUP_F_1) {
         // the side turn is done: the player stands up to the front
-        Func1AC134(this);
+        ClearRootRotation();
         m_Rotation.x.value = 0;
         m_Rotation.y = angle;
         m_Rotation.z.value = 0;
@@ -11956,7 +11898,7 @@ void AcPlayer::UpdatePullMain()
         SvFgName item;
         item.SetWord(data->item);
         OnPullOut(data->x, data->z, item);
-        fgobj::StartPlaceActionAtEntry(this, data->x, data->z);
+        StartPlaceActionAt(data->x, data->z);
     }
 }
 
@@ -12273,7 +12215,7 @@ void AcPlayer::EndFtrBedTurn(PlayerAction::Name, PlayerState*)
     const math::Angle16Vec3 rotation = {{0}, angle, {0}};
     m_Rotation = rotation;
     m_BackupRotation = rotation;
-    Func1AC014(this);
+    ClearRootTranslation();
 }
 
 // 0x0066F810
@@ -12365,7 +12307,7 @@ void AcPlayer::EndFallInHole(PlayerAction::Name, PlayerState*)
     m_ActionFlags.Clear(ACTION_FLAG_WALK_DONE);
     if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
         m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
-        fgobj::PlaceHoleEntry(this, data->x, data->z);
+        PlaceHole(data->x, data->z);
     }
 }
 
@@ -12412,7 +12354,7 @@ void AcPlayer::EndChairSitTurn(PlayerAction::Name, PlayerState*)
         angle.value += 0x4000;
     }
     m_Rotation.y = angle;
-    Func1AC134(this);
+    ClearRootRotation();
 }
 
 // 0x0066FB24
@@ -12942,7 +12884,7 @@ void AcPlayer::UpdateRodCatch()
         StartIdleOrRetrieveTool(8.0f, false);
         return;
     }
-    if (!BsShowMgr::IsShowState3(this)) {
+    if (!IsShowState3()) {
         return;
     }
     const bool isPocketsFull = IsPocketsFull();
@@ -13041,7 +12983,7 @@ void AcPlayer::EndFtrChairSitdown(PlayerAction::Name, PlayerState*)
     m_Position = position;
     m_BackupPosition = position;
     m_Unknown53C.Set(VEC3_ZERO);
-    Func1AC014(this);
+    ClearRootTranslation();
 }
 
 // 0x006723EC
@@ -13100,8 +13042,8 @@ void AcPlayer::EndFtrChairStandup(PlayerAction::Name, PlayerState* state)
     m_Position = position;
     m_BackupPosition = position;
     m_Unknown53C.Set(VEC3_ZERO);
-    Func1AC014(this);
-    Func1AC134(this);
+    ClearRootTranslation();
+    ClearRootRotation();
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         ftr::ReleaseSeat2(this);
     }
@@ -13239,7 +13181,7 @@ void AcPlayer::EndPullMain(PlayerAction::Name, PlayerState*)
     SvFgName item;
     item.SetWord(data->item);
     OnPullOut(data->x, data->z, item);
-    fgobj::StartPlaceActionAtEntry(this, data->x, data->z);
+    StartPlaceActionAt(data->x, data->z);
 }
 
 // 0x00672B00
@@ -13261,7 +13203,7 @@ inline void AcPlayer::ProcessScoopHit()
     const s32 z = data->z;
     SetUnknown870Kind6(x, z);
     if (isPlaceAction) {
-        fgobj::StartPlaceActionAtEntry(this, x, z);
+        StartPlaceActionAt(x, z);
     }
 }
 
@@ -13497,7 +13439,7 @@ void AcPlayer::BeginRodCaught(const PlayerState*)
     ActionRodCaught* data = m_State.GetActionData<ActionRodCaught>();
     SvFgName item;
     item.SetWord(data->item);
-    BsShowMgr::Hide(this);
+    HideShow();
     SetItem88CAtHand(item, item.IsInsectOrFish() ? &VEC3_ZERO : GetHandItemOffset(), 0, 1.0f);
     m_IsRodCaughtNoRoom = false;
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && data->isAnimFinished != 0) {
@@ -14963,7 +14905,7 @@ void AcPlayer::EndPickUpShowOff(PlayerAction::Name, PlayerState*)
 // 0x00676F84
 void AcPlayer::EndRodCatch(PlayerAction::Name, PlayerState*)
 {
-    BsShowMgr::Hide(this);
+    HideShow();
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         RemoveMixOnce(audio::bgm::TrackMixer::MIX_UNKNOWN_40);
     }
@@ -14978,7 +14920,7 @@ void AcPlayer::EndBuryItem(PlayerAction::Name, PlayerState*)
         // the action ended before the item was buried
         m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
         const ActionScoopFillHole* data = m_State.GetActionData<ActionScoopFillHole>();
-        fgobj::StartBuryActionEntry(this, data->x, data->z);
+        StartBuryAction(data->x, data->z);
     }
 }
 
@@ -17387,7 +17329,7 @@ void AcPlayer::EndExitConnectionStairUp(PlayerAction::Name, PlayerState*)
 {
     m_Model.SetBrightness(Func1AC174(static_cast<const nn::math::VEC3*>(&m_Position)));
     m_Brightness = 1.0f;
-    Func1AC014(this);
+    ClearRootTranslation();
 }
 
 // 0x0067EB74
@@ -18931,8 +18873,8 @@ void AcPlayer::EndBoatSitDown(PlayerAction::Name, PlayerState*)
     m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_83);
     m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_88);
     m_ActionFlags.Clear(ACTION_FLAG_WALK_DONE);
-    Func1AC014(this);
-    Func1AC134(this);
+    ClearRootTranslation();
+    ClearRootRotation();
 }
 
 // 0x00681C64
@@ -19154,7 +19096,7 @@ void AcPlayer::ProcessAxeHit()
     const s32 x = data->x;
     const s32 z = data->z;
     SetUnknown870Kind3(x, z);
-    fgobj::StartPlaceActionAtEntry(this, x, z);
+    StartPlaceActionAt(x, z);
     if (isAxeWorn) {
         SvFgName axe;
         axe.SetWord(data->item);
@@ -19197,7 +19139,7 @@ void AcPlayer::ProcessAxeBounce()
         }
     }
     if (isPlaceAction) {
-        fgobj::StartPlaceActionAtEntry(this, x, z);
+        StartPlaceActionAt(x, z);
     }
 }
 
@@ -19291,8 +19233,8 @@ void AcPlayer::EndBoatGetUp(PlayerAction::Name, PlayerState* state)
         state->flags2.Set(PlayerState::FLAG2_SITTING_STRC, false);
         state->flags2.Set(PlayerState::FLAG2_SITTING_OTHER, false);
     }
-    Func1AC014(this);
-    Func1AC134(this);
+    ClearRootTranslation();
+    ClearRootRotation();
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         PlayerClearBoatSeat();
     }
@@ -19312,7 +19254,7 @@ void AcPlayer::EndExitConnectionStairDown(PlayerAction::Name, PlayerState*)
 {
     m_Model.SetBrightness(Func1AC174(static_cast<const nn::math::VEC3*>(&m_Position)));
     m_Brightness = 1.0f;
-    Func1AC014(this);
+    ClearRootTranslation();
 }
 
 // 0x006830CC
@@ -19417,7 +19359,7 @@ void AcPlayer::BeginInHole(const PlayerState*)
         s32 x;
         s32 z;
         FdInfo::ToUnit(x, z, static_cast<const nn::math::VEC3&>(m_Position));
-        fgobj::PlaceHoleEntry(this, x, z);
+        PlaceHole(x, z);
     }
 }
 
@@ -20062,7 +20004,7 @@ void AcPlayer::UpdatePutAwayFail()
         m_ActionStep = PUT_AWAY_FAIL_STEP_MENU;
         break;
     case PUT_AWAY_FAIL_STEP_MENU:
-        if (BsMenuMgr::IsMenuIdle(this)) {
+        if (IsMenuIdle()) {
             bool isEnd = true;
             if (IsMenuResultZero()) {
                 if (mode == 0) {

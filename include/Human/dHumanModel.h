@@ -270,9 +270,6 @@ ASSERT_SIZE(HumanModel, 0x144);
 // file of HumanModel; names are ours)
 void ClearRootTranslation(g3d::SkeletalModel* model); // 0x001AC020
 void ClearRootRotation(g3d::SkeletalModel* model); // 0x001AC140
-// the same for the HumanModel at +0x1B4 of a game object of the player (game code that falls into the functions above)
-void Func1AC014(void* owner); // 0x001AC014
-void Func1AC134(void* owner); // 0x001AC134
 // (a factor of a position by the stage: 1 outside the mode 2 of HumanModel, else from the depth; meaning unknown)
 f32 Func1AC174(const nn::math::VEC3* position); // 0x001AC174
 // (a factor of a position by the train station platform, the height under the player and the bridges; meaning unknown)

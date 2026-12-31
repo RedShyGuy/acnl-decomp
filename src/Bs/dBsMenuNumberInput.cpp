@@ -266,3 +266,17 @@ void BsMenuNumberInput::SetupKind()
     }
     m_Tenkey.m_Max = max;
 }
+
+// 0x006A47B8 window In
+void BsMenuNumberInput::Trans_WindowIn()
+{
+    m_Tenkey.StartIn();
+    m_Title.StartIn();
+}
+
+// 0x006A4B80 window Out
+void BsMenuNumberInput::Trans_WindowOut()
+{
+    m_Tenkey.StartOut();
+    m_Title.StartOut();
+}

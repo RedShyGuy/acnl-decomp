@@ -4,6 +4,7 @@
 // 0x00798FA4 (static initializer)
 
 #include "_Type_string/_Type_string_Api.cpp"
+#include "nex_Api.cpp"
 #include "nex_BandwidthCounter.cpp"
 #include "nex_BandwidthCounterMap.cpp"
 #include "nex_BerkeleySocketDriver.cpp"
@@ -58,7 +59,9 @@
 #include "nex_JobDeriveKey.cpp"
 #include "nex_JobHttp.cpp"
 #include "nex_JobNameResolve.cpp"
+#include "nex_JobResolveRelayInfo.cpp"
 #include "nex_JobStartNATSession.cpp"
+#include "nex_JobWaitForResult.cpp"
 #include "nex_Key.cpp"
 #include "nex_KeyCache.cpp"
 #include "nex_KeyedChecksumAlgorithm.cpp"
@@ -105,6 +108,7 @@
 #include "nex_PeriodicJob.cpp"
 #include "nex_Platform.cpp"
 #include "nex_Plugin.cpp"
+#include "nex_PollForCompletionJob.cpp"
 #include "nex_ProfilingUnit.cpp"
 #include "nex_ProtectedPacketQueue.cpp"
 #include "nex_PseudoGlobalVariable.cpp"

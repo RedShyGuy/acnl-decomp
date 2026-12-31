@@ -24,6 +24,7 @@ public:
     struct PlayerStages
     {
         PlayerStages(); // 0x00625468
+        ~PlayerStages(); // (empty; armlink removed its calls and the body, also of the two below)
         void SetStage(PlayerNo player, stage::Name stage); // 0x0062542C
         void SetControl(PlayerNo player, bool control); // 0x00625440
         stage::Name GetStage(PlayerNo player) const; // 0x0075F84C | libgarden
@@ -42,6 +43,7 @@ public:
     struct Transitions
     {
         Transitions(); // 0x00626754
+        ~Transitions();
         void Reset(); // 0x00626718
         void Clear(PlayerNo player); // 0x006266F8
         void SetNextStage(PlayerNo player, stage::Name stage); // 0x0062667C
@@ -58,6 +60,7 @@ public:
     struct CurrentTransition
     {
         CurrentTransition(); // 0x00626668
+        ~CurrentTransition();
         void Reset(); // 0x00626628
         void Set(PlayerNo newPlayer, stage::Name newStage); // 0x0062663C
         void Assign(const CurrentTransition& other); // 0x0062665C

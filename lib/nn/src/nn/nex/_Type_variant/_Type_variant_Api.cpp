@@ -48,7 +48,7 @@ void nn::nex::_Type_variant::Add(nn::nex::Message* pMessage, const nn::nex::Vari
 bool nn::nex::_Type_variant::Extract(nn::nex::Message* pMessage, nn::nex::Variant* pVariant)
 {
     u8 type;
-    pMessage->ExtractPrimitiveInline(&type);
+    pMessage->ExtractPrimitive(&type);
     switch (type) {
     case Variant::TYPE_STRING: {
         String value;
@@ -60,19 +60,19 @@ bool nn::nex::_Type_variant::Extract(nn::nex::Message* pMessage, nn::nex::Varian
     }
     case Variant::TYPE_DOUBLE: {
         double value;
-        pMessage->ExtractPrimitiveInline(&value);
+        pMessage->ExtractPrimitive(&value);
         *pVariant = Variant(value);
         break;
     }
     case Variant::TYPE_INT64: {
         s64 value;
-        pMessage->ExtractPrimitiveInline(&value);
+        pMessage->ExtractPrimitive(&value);
         *pVariant = Variant(value);
         break;
     }
     case Variant::TYPE_UINT64: {
         u64 value;
-        pMessage->ExtractPrimitiveInline(&value);
+        pMessage->ExtractPrimitive(&value);
         *pVariant = Variant(value);
         break;
     }
@@ -85,7 +85,7 @@ bool nn::nex::_Type_variant::Extract(nn::nex::Message* pMessage, nn::nex::Varian
     case Variant::TYPE_DATE_TIME: {
         DateTime value;
         u64 raw;
-        pMessage->ExtractPrimitiveInline(&raw);
+        pMessage->ExtractPrimitive(&raw);
         value = DateTime(raw);
         *pVariant = Variant(value);
         break;

@@ -11,6 +11,11 @@ namespace nex {
 class NATCheckMessage
 {
 public:
+    // the types of the requests (the replies come back with the same type)
+    static const u32 TYPE_ADDRESS = 0;
+    static const u32 TYPE_MAPPING = 101;
+    static const u32 TYPE_MAPPING_PORT = 102;
+    static const u32 TYPE_FILTERING = 103;
     // the types of the replies of the servers (NatDetecter keeps one of each)
     static const u32 TYPE_REPLY_MIN = 101;
     static const u32 TYPE_REPLY_NUM = 3;

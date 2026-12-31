@@ -32,19 +32,29 @@ bool nn::nex::AccountManagementProtocolClient::CallCreateAccount(nn::nex::Protoc
                                                                 const nn::nex::String& strKey, const unsigned int& uiGroups, const nn::nex::String& strEmail)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_CREATE_ACCOUNT)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    _Type_string::Add(&message, strPrincipalName);
-    _Type_string::Add(&message, strKey);
-    message.AppendRaw(reinterpret_cast<const u8*>(&uiGroups), sizeof(uiGroups));
-    _Type_string::Add(&message, strEmail);
+    AddMethodID(pMessage, METHOD_CREATE_ACCOUNT);
+    _Type_string::Add(pMessage, strPrincipalName);
+    _Type_string::Add(pMessage, strKey);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&uiGroups), sizeof(uiGroups));
+    _Type_string::Add(pMessage, strEmail);
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pRetval);
     }
     s_ProtoReturnFunctions[METHOD_CREATE_ACCOUNT - 1] = ProtoReturn_CreateAccount;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C4D9C | fefates:callgraph [tier C]
@@ -52,32 +62,52 @@ bool nn::nex::AccountManagementProtocolClient::CallUpdateAccount(nn::nex::Protoc
                                                                 const DataHolder& publicData, const DataHolder& privateData)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_UPDATE_ACCOUNT)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    _Type_string::Add(&message, strKey);
-    _Type_string::Add(&message, strEmail);
-    publicData.StreamIn(&message);
-    privateData.StreamIn(&message);
+    AddMethodID(pMessage, METHOD_UPDATE_ACCOUNT);
+    _Type_string::Add(pMessage, strKey);
+    _Type_string::Add(pMessage, strEmail);
+    publicData.StreamIn(pMessage);
+    privateData.StreamIn(pMessage);
     s_ProtoReturnFunctions[METHOD_UPDATE_ACCOUNT - 1] = ProtoReturn_UpdateAccount;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C4F30 (name after the DDL strings)
 bool nn::nex::AccountManagementProtocolClient::CallChangePassword(nn::nex::ProtocolCallContext* pContext, bool* pRetval, const nn::nex::String& strNewKey)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_CHANGE_PASSWORD)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    _Type_string::Add(&message, strNewKey);
+    AddMethodID(pMessage, METHOD_CHANGE_PASSWORD);
+    _Type_string::Add(pMessage, strNewKey);
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pRetval);
     }
     s_ProtoReturnFunctions[METHOD_CHANGE_PASSWORD - 1] = ProtoReturn_ChangePassword;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C5090 | fefates:callgraph [tier C]
@@ -85,20 +115,30 @@ bool nn::nex::AccountManagementProtocolClient::CallCustomCreateAccount(nn::nex::
                                                                       const unsigned int& uiGroups, const nn::nex::String& strEmail, const DataHolder& authData, unsigned int* pPid)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_CUSTOM_CREATE_ACCOUNT)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    _Type_string::Add(&message, strPrincipalName);
-    _Type_string::Add(&message, strKey);
-    message.AppendRaw(reinterpret_cast<const u8*>(&uiGroups), sizeof(uiGroups));
-    _Type_string::Add(&message, strEmail);
-    authData.StreamIn(&message);
+    AddMethodID(pMessage, METHOD_CUSTOM_CREATE_ACCOUNT);
+    _Type_string::Add(pMessage, strPrincipalName);
+    _Type_string::Add(pMessage, strKey);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&uiGroups), sizeof(uiGroups));
+    _Type_string::Add(pMessage, strEmail);
+    authData.StreamIn(pMessage);
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pPid);
     }
     s_ProtoReturnFunctions[METHOD_CUSTOM_CREATE_ACCOUNT - 1] = ProtoReturn_CustomCreateAccount;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C5240 (name after the DDL strings)
@@ -106,15 +146,25 @@ bool nn::nex::AccountManagementProtocolClient::CallChangePasswordByGuest(nn::nex
                                                                         const nn::nex::String& strEmail, const nn::nex::String& strKey)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_CHANGE_PASSWORD_BY_GUEST)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    _Type_string::Add(&message, strPrincipalName);
-    _Type_string::Add(&message, strEmail);
-    _Type_string::Add(&message, strKey);
+    AddMethodID(pMessage, METHOD_CHANGE_PASSWORD_BY_GUEST);
+    _Type_string::Add(pMessage, strPrincipalName);
+    _Type_string::Add(pMessage, strEmail);
+    _Type_string::Add(pMessage, strKey);
     s_ProtoReturnFunctions[METHOD_CHANGE_PASSWORD_BY_GUEST - 1] = ProtoReturn_ChangePasswordByGuest;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C53A4 | fefates:callgraph [tier C]
@@ -123,21 +173,31 @@ bool nn::nex::AccountManagementProtocolClient::CallNintendoCreateAccount(nn::nex
                                                                         nn::nex::String* pPidHMAC)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_NINTENDO_CREATE_ACCOUNT)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    _Type_string::Add(&message, strPrincipalName);
-    _Type_string::Add(&message, strKey);
-    message.AppendRaw(reinterpret_cast<const u8*>(&uiGroups), sizeof(uiGroups));
-    _Type_string::Add(&message, strEmail);
-    authData.StreamIn(&message);
+    AddMethodID(pMessage, METHOD_NINTENDO_CREATE_ACCOUNT);
+    _Type_string::Add(pMessage, strPrincipalName);
+    _Type_string::Add(pMessage, strKey);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&uiGroups), sizeof(uiGroups));
+    _Type_string::Add(pMessage, strEmail);
+    authData.StreamIn(pMessage);
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pPid);
         pContext->AddReturnValuePtr(pPidHMAC);
     }
     s_ProtoReturnFunctions[METHOD_NINTENDO_CREATE_ACCOUNT - 1] = ProtoReturn_NintendoCreateAccount;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C5560 | fefates:bytes [tier B]
@@ -164,18 +224,28 @@ bool nn::nex::AccountManagementProtocolClient::CallCreateAccountWithCustomData(n
                                                                               const DataHolder& publicData, const DataHolder& privateData)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_CREATE_ACCOUNT_WITH_CUSTOM_DATA)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    _Type_string::Add(&message, strPrincipalName);
-    _Type_string::Add(&message, strKey);
-    message.AppendRaw(reinterpret_cast<const u8*>(&uiGroups), sizeof(uiGroups));
-    _Type_string::Add(&message, strEmail);
-    publicData.StreamIn(&message);
-    privateData.StreamIn(&message);
+    AddMethodID(pMessage, METHOD_CREATE_ACCOUNT_WITH_CUSTOM_DATA);
+    _Type_string::Add(pMessage, strPrincipalName);
+    _Type_string::Add(pMessage, strKey);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&uiGroups), sizeof(uiGroups));
+    _Type_string::Add(pMessage, strEmail);
+    publicData.StreamIn(pMessage);
+    privateData.StreamIn(pMessage);
     s_ProtoReturnFunctions[METHOD_CREATE_ACCOUNT_WITH_CUSTOM_DATA - 1] = ProtoReturn_CreateAccountWithCustomData;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C57A0 | fefates:bytes [tier B]

@@ -126,4 +126,10 @@ void Water(s32 x, s32 z, s32 area, bool isUnknown)
 fgobj::WaterPacket::WaterPacket() : stage(stage::NAME_NONE), x(0), z(0), area(0), skipMask(0)
 {
 }
+
+// (no address: armlink removed the body)
+fgobj::WaterPacket::~WaterPacket()
+{
+    // empty (in the original too)
+}
 } // namespace fgobj

@@ -12,7 +12,9 @@ void nn::nex::_DDL_JoinMatchmakeSessionParam::Add(nn::nex::Message* pMessage, co
     bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
     u32 start = 0;
     if (!isWithoutHeader) {
-        start = DDLStructure::BeginAdd(pMessage, data.m_StructureVersion, REVISION);
+        DDLStructure::AddVersion(pMessage, data.m_StructureVersion, REVISION);
+        start = pMessage->m_pBuffer->m_ContentSize;
+        _Type_uint32::Add(pMessage, 0);
     }
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_GatheringId), sizeof(u32));
     _Type_qlist<_Type_uint32>::Add(pMessage, data.m_AdditionalParticipants);
@@ -27,7 +29,10 @@ void nn::nex::_DDL_JoinMatchmakeSessionParam::Add(nn::nex::Message* pMessage, co
         if (data.m_StructureVersion >= 1) {
             pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_Unknown0x4A), sizeof(u16));
         }
-        DDLStructure::EndAdd(pMessage, start);
+        u32 end = pMessage->m_pBuffer->m_ContentSize;
+        pMessage->SetLength(start);
+        _Type_uint32::Add(pMessage, end - start - sizeof(u32));
+        pMessage->SetLength(end);
     }
 }
 

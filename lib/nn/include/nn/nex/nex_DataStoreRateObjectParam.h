@@ -21,9 +21,6 @@ ASSERT_SIZE(DataStoreRateObjectParam, 0x18);
 template <>
 void _Type_qvector<DDLClassMetaType<DataStoreRateObjectParam> >::Add(Message* pMessage, const Type& vector);
 
-// (out of line)
-template <>
-void DDLClassMetaType<DataStoreRateObjectParam>::Add(Message* pMessage, const nn::nex::DataStoreRateObjectParam& value);
 } // namespace nex
 } // namespace nn
 

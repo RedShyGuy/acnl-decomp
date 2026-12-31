@@ -34,9 +34,6 @@ const u32 DESIGN_KIND_RETAIL = 3;
 const u32 DESIGN_KIND_EXHIBIT = 4;
 const u32 DESIGN_KIND_TOWN_FLAG = 5;
 const u32 DESIGN_KIND_STAND = 6;
-// the bits of the second id of network packet 109
-const u16 PACKET_FLAG_SWAP = 0x8000;
-const u16 PACKET_FLAG_RESET = 0x4000;
 // the height of a large texture of a design (128: four rows of parts)
 const u32 LARGE_TEXTURE_HEIGHT = 128;
 const u32 LARGE_TEXTURE_SIZE = 0x2000;
@@ -180,31 +177,6 @@ void SwapDesigns(SvMyDesign* a, SvMyDesign* b)
 
 namespace netgame {
 namespace packet {
-// network packet 109: a design was copied, swapped (bit 15 of the second id) or made new (bit 14)
-// 0x006AB9BC (name is ours)
-void OnDesign(u32 /* sender */, const void* data, u32 /* size */, u32 /* target */, u32 /* stage */)
-{
-    if (data == NULL) {
-        return;
-    }
-    const u32 value = *static_cast<const u32*>(data);
-    const u16 first = value & 0xFFFF;
-    const u16 second = value >> 16;
-    if (second & PACKET_FLAG_SWAP) {
-        SwapDesigns(GetDesign(first), GetDesign(second & 0xFFF));
-    } else if (second & PACKET_FLAG_RESET) {
-        SvMyDesign* design = GetDesign(second & 0xFFF);
-        if (design != NULL) {
-            design->InitNewForNetwork();
-        }
-    } else {
-        AssignDesign(GetDesign(first), GetDesign(second & 0xFFF));
-        OnDesignChanged(first, true);
-        return;
-    }
-    OnDesignChanged(first, true);
-    OnDesignChanged(second & 0xFFF, true);
-}
 } // namespace packet
 } // namespace netgame
 

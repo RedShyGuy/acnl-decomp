@@ -17,56 +17,18 @@ namespace nex {
 class DDLStructure
 {
 public:
-    // the version (at most the highest revision of the structure) and a size patched by EndAdd; the
-    // offset of the size. The members of a revision are only written with the header and when the
-    // version is at least the revision (seen in _DDL_MatchmakeSession::Add). The constructors set
-    // the version to the highest revision (seen in RVConnectionData, DataStoreSearchParam and
-    // MatchmakeSession).
-    static u32 BeginAdd(Message* pMessage, u8 version, u8 maxVersion = 0)
+    // the version: at most the highest revision of the structure. Every Add writes it, then a size of 0 that it patches
+    // behind the members. The members of a revision are only written with the header and when the version is at least
+    // the revision (seen in _DDL_MatchmakeSession::Add). The constructors set the version to the highest revision (seen
+    // in RVConnectionData, DataStoreSearchParam and MatchmakeSession).
+    static void AddVersion(Message* pMessage, const u8& version, u8 maxVersion)
     {
-        u8 current = version;
-        pMessage->AppendRaw(&std::min(current, maxVersion), sizeof(u8));
-        u32 start = pMessage->m_pBuffer->m_ContentSize;
-        u32 size = 0;
-        pMessage->AppendRaw(reinterpret_cast<const u8*>(&size), sizeof(size));
-        return start;
-    }
-    static void EndAdd(Message* pMessage, u32 start)
-    {
-        u32 end = pMessage->m_pBuffer->m_ContentSize;
-        pMessage->SetLength(start);
-        u32 size = end - start - sizeof(size);
-        pMessage->AppendRaw(reinterpret_cast<const u8*>(&size), sizeof(size));
-        pMessage->SetLength(end);
+        u8 current;
+        u8 highest = maxVersion;
+        current = version;
+        pMessage->AppendRaw(&std::min(current, highest), sizeof(u8));
     }
     // the version and the size (false on an error; the byte read out of line or inline)
-    static bool BeginExtract(Message* pMessage, u8* pVersion, u32* pSize)
-    {
-        pMessage->ExtractPrimitive(pVersion);
-        if (pMessage->m_IsError) {
-            return false;
-        }
-        pMessage->ExtractPrimitive(pSize);
-        return !pMessage->m_IsError;
-    }
-    static bool BeginExtractInline(Message* pMessage, u8* pVersion, u32* pSize)
-    {
-        pMessage->ExtractPrimitiveInline(pVersion);
-        if (pMessage->m_IsError) {
-            return false;
-        }
-        pMessage->ExtractPrimitive(pSize);
-        return !pMessage->m_IsError;
-    }
-    static bool BeginExtractFullyInline(Message* pMessage, u8* pVersion, u32* pSize)
-    {
-        pMessage->ExtractPrimitiveInline(pVersion);
-        if (pMessage->m_IsError) {
-            return false;
-        }
-        pMessage->ExtractPrimitiveInline(pSize);
-        return !pMessage->m_IsError;
-    }
     // the reader continues after the members of the size (the unknown ones are skipped)
     static void EndExtract(Message* pMessage, u32 start, u32 size)
     {
@@ -85,28 +47,28 @@ class _Type_byte
 public:
     typedef u8 Type;
     static void Add(Message* pMessage, const u8& value) { pMessage->AppendRaw(&value, sizeof(value)); }
-    static void Extract(Message* pMessage, u8* pValue) { pMessage->ExtractPrimitiveInline(pValue); }
+    static void Extract(Message* pMessage, u8* pValue) { pMessage->ExtractPrimitive(pValue); }
 };
 class _Type_uint16
 {
 public:
     typedef u16 Type;
     static void Add(Message* pMessage, const u16& value) { pMessage->AppendRaw(reinterpret_cast<const u8*>(&value), sizeof(value)); }
-    static void Extract(Message* pMessage, u16* pValue) { pMessage->ExtractPrimitiveInline(pValue); }
+    static void Extract(Message* pMessage, u16* pValue) { pMessage->ExtractPrimitive(pValue); }
 };
 class _Type_uint64
 {
 public:
     typedef u64 Type;
     static void Add(Message* pMessage, const u64& value) { pMessage->AppendRaw(reinterpret_cast<const u8*>(&value), sizeof(value)); }
-    static void Extract(Message* pMessage, u64* pValue) { pMessage->ExtractPrimitiveInline(pValue); }
+    static void Extract(Message* pMessage, u64* pValue) { pMessage->ExtractPrimitive(pValue); }
 };
 class _Type_uint32
 {
 public:
     typedef u32 Type;
     static void Add(Message* pMessage, const u32& value) { pMessage->AppendRaw(reinterpret_cast<const u8*>(&value), sizeof(value)); }
-    static void Extract(Message* pMessage, u32* pValue) { pMessage->ExtractPrimitiveInline(pValue); }
+    static void Extract(Message* pMessage, u32* pValue) { pMessage->ExtractPrimitive(pValue); }
 };
 
 // A vector: the number of elements and the elements (a failed element empties it).
@@ -124,7 +86,7 @@ public:
     {
         u32 count = vector.size();
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&count), sizeof(count));
-        for (const typename E::Type* p = vector.begin(); p != vector.end(); p++) {
+        for (const typename E::Type *p = vector.begin(), *pEnd = vector.end(); p != pEnd; p++) {
             E::Add(pMessage, *p);
         }
     }
@@ -170,7 +132,7 @@ public:
     {
         pList->clear();
         u32 count;
-        if (!pMessage->ExtractPrimitiveInline(&count)) {
+        if (!pMessage->ExtractPrimitive(&count)) {
             return;
         }
         for (u32 i = 0; i < count && !pMessage->m_IsError; i++) {

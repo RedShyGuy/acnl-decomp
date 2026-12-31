@@ -63,8 +63,7 @@ public:
     void State_Dialog(); // 0x00337FE0 Dialog
     void Trans_Dialog(); // 0x0033829C Dialog
     void State_NewDialog(); // 0x003390C8 NewDialog
-    // (armlink folded it with BsMenuMgr::OpenNextCommonDialogForResult)
-    void Trans_NewDialog(); // 0x006D43BC (folded) NewDialog
+    void Trans_NewDialog(); // 0x006D43BC NewDialog
     void State_RegisterBestFriend(); // 0x0033A680 RegisterBestFriend
     void Trans_RegisterBestFriend(); // 0x0033A774 RegisterBestFriend
     void State_ReRegisterBestFriend(); // 0x0033A7A0 ReRegisterBestFriend

@@ -25,8 +25,6 @@ extern const u32 s_NoPrincipalId = 0;
 void MakeParam(u32* param, u16 low, u32 high);
 void ClearState(u32 id);
 void ClearPlayerStates(PlayerNo player);
-void OnPlayerEntered(PlayerNo player, const MachineBitTable* players);
-void OnEntered(PlayerNo player, const MachineBitTable* players);
 void StartSave(bool endSession);
 // the island data of the game (game code that is not decompiled yet; names are ours; not in the unnamed namespace,
 // GCC would take the never written pointer for NULL)
@@ -583,12 +581,6 @@ void* GetState(u32 id)
     return NetGameMgr::s_pInstance->m_PacketQueue.GetState(id);
 }
 
-// 0x006273E8 (name is ours)
-void StartSaveContinue()
-{
-    StartSave(false);
-}
-
 // 0x006273F0 (name is ours)
 void StartSave(bool endSession)
 {
@@ -637,14 +629,6 @@ void StartLeave()
     NetGameMgr::s_pInstance->StartLeave();
 }
 
-// 0x006274A8 (name is ours)
-void netgame::NetGameMgr::OnPlayerEntered()
-{
-    PlayerNo player = m_LockMgr.m_CmdIssuePlayer;
-    m_JoinMgr.m_IsEntryStarted = false;
-    netgame::OnPlayerEntered(player, &m_Bits[0]);
-}
-
 // 0x006274C4 (name is ours)
 void OnPlayerEntered(PlayerNo player, const MachineBitTable* /* players */)
 {
@@ -664,14 +648,6 @@ void OnPlayerEntered(PlayerNo player, const MachineBitTable* /* players */)
 void StartEntry()
 {
     NetGameMgr::s_pInstance->StartEntry();
-}
-
-// 0x00627574 (name is ours)
-void netgame::NetGameMgr::LoadEntry()
-{
-    PlayerNo myNo = m_MyPlayerNo;
-    m_EntryData.Load(myNo);
-    OnEntered(myNo, &m_Bits[0]);
 }
 
 // 0x006275A8 (name is ours)
@@ -787,13 +763,6 @@ bool IsLeaveConfirmed()
 bool IsStageControl(stage::Name stage)
 {
     return NetGameMgr::s_pInstance->IsStageControl(stage);
-}
-
-// a second entry into IsStageControl (only a nop in front of it)
-// 0x0061B274 (name is ours)
-bool IsStageControlEntry(const AcObjectBase* /* object */)
-{
-    return IsStageControl();
 }
 
 // 0x0075EE14 (name is ours)

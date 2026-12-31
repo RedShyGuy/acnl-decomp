@@ -249,8 +249,6 @@ public:
     static bool IsIdle(); // 0x006D51AC
     // the same test as IsIdle, called by the menu states of BsMenuMain/BsMenuTab (name is ours)
     static bool IsAllMenusClosed(); // 0x006D2890
-    // (its code lies in front of IsIdle and falls into it; the player passes itself, which is not used)
-    static bool IsMenuIdle(const AcPlayer* player); // 0x006D51A8
     static bool IsCancelPressed(); // 0x006D2834
     // a menu of the kind (MenuBase::m_Kind) is open
     static bool IsMenuOpen(u8 kind); // 0x006D2A88
@@ -348,8 +346,6 @@ public:
     static bool Func6D406C(bool isNext); // 0x006D406C
     // ... with its button in s_Result
     static bool OpenCommonDialogForResult(bool isNext); // 0x006D43C4
-    // (its code lies in front of OpenCommonDialogForResult and falls into it)
-    static bool OpenNextCommonDialogForResult(); // 0x006D43BC
     static bool OpenNextMelody1(); // 0x006D4418
     static bool OpenModelHomeBoard(u8 a, u32 b, u8 c); // 0x006D4440
     static bool OpenTicketExchange(u8 arg); // 0x006D44E0

@@ -9,13 +9,20 @@ void nn::nex::_DDL_DataStoreRatingLog::Extract(nn::nex::Message* pMessage, nn::n
     pData->m_StructureVersion = 0;
     bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
     u32 size = 0;
-    if (!isWithoutHeader && !DDLStructure::BeginExtract(pMessage, &pData->m_StructureVersion, &size)) {
-        return;
+    if (!isWithoutHeader) {
+        pMessage->ExtractPrimitive(&pData->m_StructureVersion);
+        if (pMessage->m_IsError) {
+            return;
+        }
+        pMessage->ExtractPrimitive(&size);
+        if (pMessage->m_IsError) {
+            return;
+        }
     }
+    u32 start = pMessage->m_Position;
     if (pMessage->m_IsError) {
         return;
     }
-    u32 start = pMessage->m_Position;
     pMessage->ExtractPrimitive(reinterpret_cast<u8*>(&pData->m_IsRated));
     if (pMessage->m_IsError) {
         return;

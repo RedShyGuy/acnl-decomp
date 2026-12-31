@@ -11,6 +11,8 @@
 #include "nn/os/os_Api.h"
 #include <string.h>
 #include "Bs/dBsNpcMgrExtern.h"
+#include "Bs/dBsSvMgr.h"
+#include "stage/dTransitionMgr.h"
 #include "Other/dAddressBook.h"
 #include "Sv/dSvShared.h"
 #include "Sv/dSvGardenPlus.h"
@@ -1040,3 +1042,61 @@ s8 netgame::NetGameMgr::IsPacketQueueClosed()
 {
     return s_pInstance->m_PacketQueue.m_IsClosed;
 }
+
+namespace netgame {
+
+// 0x006274A8 (name is ours)
+void netgame::NetGameMgr::OnPlayerEntered()
+{
+    PlayerNo player = m_LockMgr.m_CmdIssuePlayer;
+    m_JoinMgr.m_IsEntryStarted = false;
+    netgame::OnPlayerEntered(player, &m_Bits[0]);
+}
+
+// 0x00627574 (name is ours)
+void netgame::NetGameMgr::LoadEntry()
+{
+    PlayerNo myNo = m_MyPlayerNo;
+    m_EntryData.Load(myNo);
+    OnEntered(myNo, &m_Bits[0]);
+}
+
+// 0x006218E8 (name is ours)
+void netgame::NetGameMgr::StartEntry()
+{
+    m_JoinMgr.StartEntry();
+}
+
+// 0x00625284 (name is ours)
+void netgame::NetGameMgr::StartSave(bool endSession)
+{
+    if (!endSession) {
+        stage::GetTransitionMgr()->SetReturnParam();
+    }
+    stage::Transition(stage::NAME_SAVE, 1, 1, 2, 2);
+    if (endSession) {
+        BsSvMgr::SetSaveInterruptNetHst();
+    } else {
+        BsSvMgr::SetSaveContinueNetHst();
+    }
+    m_SaveDemoMgr.OnStartSave(endSession);
+}
+
+// 0x0062C5D8 (name is ours)
+void netgame::NetGameMgr::OnConnectBestFriend()
+{
+    m_BestFriendMgr.ClearReceived();
+}
+
+// 0x0062CCE4 (name is ours)
+bool netgame::NetGameMgr::SendBestFriendText(const sead::SafeStringBase<wchar_t>& text, const Principal* principal)
+{
+    return m_BestFriendMgr.SendText(text, principal);
+}
+
+// 0x0062CD4C (name is ours)
+void netgame::NetGameMgr::ClearBestFriendMessages()
+{
+    m_BestFriendMgr.ClearAll();
+}
+} // namespace netgame

@@ -41,12 +41,17 @@ bool nn::nex::TicketGrantingProtocolClient::CallLoginEx(nn::nex::ProtocolCallCon
                                                         nn::nex::String* pServerName, const nn::nex::AnyObjectHolder<nn::nex::Data, nn::nex::String>& data)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!Begin(this, &message, lock, pContext, METHOD_LOGIN_EX)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    AddProtocolKey(pMessage, COMMAND_REQUEST, m_ProtocolId);
+    if (!pContext->InitiateCall()) {
+        lock.Leave();
         return false;
     }
-    _Type_string::Add(&message, name);
-    data.StreamIn(&message);
+    pMessage->AppendPrimitive<u32>(pContext->m_Id);
+    pMessage->AppendPrimitive<u32>(METHOD_LOGIN_EX);
+    _Type_string::Add(pMessage, name);
+    data.StreamIn(pMessage);
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResult);
         pContext->AddReturnValuePtr(pPrincipalId);
@@ -55,7 +60,13 @@ bool nn::nex::TicketGrantingProtocolClient::CallLoginEx(nn::nex::ProtocolCallCon
         pContext->AddReturnValuePtr(pServerName);
     }
     s_ProtoReturnFunctions[METHOD_LOGIN_EX - 1] = ProtoReturn_LoginEx;
-    return End(this, &message, lock, pContext);
+    if (m_IsEndPointKept && (m_Flags & FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003BE594
@@ -108,11 +119,16 @@ bool nn::nex::TicketGrantingProtocolClient::CallLoginWithContext(nn::nex::Protoc
                                                                  nn::nex::Buffer* pTicket, nn::nex::RVConnectionData* pConnectionData)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!Begin(this, &message, lock, pContext, METHOD_LOGIN_WITH_CONTEXT)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    AddProtocolKey(pMessage, COMMAND_REQUEST, m_ProtocolId);
+    if (!pContext->InitiateCall()) {
+        lock.Leave();
         return false;
     }
-    data.StreamIn(&message);
+    pMessage->AppendPrimitive<u32>(pContext->m_Id);
+    pMessage->AppendPrimitive<u32>(METHOD_LOGIN_WITH_CONTEXT);
+    data.StreamIn(pMessage);
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResult);
         pContext->AddReturnValuePtr(pPrincipalId);
@@ -120,7 +136,13 @@ bool nn::nex::TicketGrantingProtocolClient::CallLoginWithContext(nn::nex::Protoc
         pContext->AddReturnValuePtr(pConnectionData);
     }
     s_ProtoReturnFunctions[METHOD_LOGIN_WITH_CONTEXT - 1] = ProtoReturn_LoginWithContext;
-    return End(this, &message, lock, pContext);
+    if (m_IsEndPointKept && (m_Flags & FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003BEE84 | fefates:bytes [tier B]
@@ -195,11 +217,16 @@ bool nn::nex::TicketGrantingProtocolClient::CallLogin(nn::nex::ProtocolCallConte
                                                       nn::nex::String* pServerName)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!Begin(this, &message, lock, pContext, METHOD_LOGIN)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    AddProtocolKey(pMessage, COMMAND_REQUEST, m_ProtocolId);
+    if (!pContext->InitiateCall()) {
+        lock.Leave();
         return false;
     }
-    _Type_string::Add(&message, name);
+    pMessage->AppendPrimitive<u32>(pContext->m_Id);
+    pMessage->AppendPrimitive<u32>(METHOD_LOGIN);
+    _Type_string::Add(pMessage, name);
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResult);
         pContext->AddReturnValuePtr(pPrincipalId);
@@ -208,7 +235,13 @@ bool nn::nex::TicketGrantingProtocolClient::CallLogin(nn::nex::ProtocolCallConte
         pContext->AddReturnValuePtr(pServerName);
     }
     s_ProtoReturnFunctions[METHOD_LOGIN - 1] = ProtoReturn_Login;
-    return End(this, &message, lock, pContext);
+    if (m_IsEndPointKept && (m_Flags & FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003BF6DC

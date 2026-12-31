@@ -354,3 +354,12 @@ bool SoundObjFurniture::HoldLoop()
     HoldSound(soundId);
     return true;
 }
+
+// 0x0072050C
+bool SoundObjFurniture::IsOffSoundPlaying()
+{
+    if (m_pInfo == NULL || m_pInfo->soundOff == 0) {
+        return false;
+    }
+    return m_HandleSet.m_Handles[0].GetId() == m_pInfo->soundOff || m_HandleSet.m_Handles[1].GetId() == m_pInfo->soundOff;
+}

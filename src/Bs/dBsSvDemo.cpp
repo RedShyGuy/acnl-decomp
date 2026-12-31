@@ -411,7 +411,7 @@ void BsSvDemo::Enter_SaveContinue()
     BsSvMgr::SetSaveContinuePlayingWithReturn();
 }
 
-// 0x006273E8 (folded)
+// 0x006273E8
 void BsSvDemo::Enter_LockContinueSucceeded()
 {
     netgame::StartSave(false);

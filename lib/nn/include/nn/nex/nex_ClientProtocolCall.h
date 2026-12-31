@@ -37,62 +37,16 @@ inline CriticalSection& GetSchedulerLock()
     return Scheduler::GetInstance()->m_Lock;
 }
 
-// the lock is entered and the protocol key, call id and method id start the request; false (with
-// the lock left) if the call cannot start
-inline bool Begin(ClientProtocol* pProtocol, Message* pMessage, CriticalSection& lock, ProtocolCallContext* pContext, u32 methodId)
+// the lock of a call: entered for the start of the request and left explicitly, before or after the sending (every
+// generated call has the whole sequence in its body; the class name is ours)
+class CallLock
 {
-    lock.Enter();
-    Protocol::AddProtocolKey(pMessage, Protocol::COMMAND_REQUEST, pProtocol->m_ProtocolId);
-    if (!pContext->InitiateCall()) {
-        lock.Leave();
-        return false;
-    }
-    u32 callId = pContext->m_Id;
-    pMessage->AppendRaw(reinterpret_cast<const u8*>(&callId), sizeof(callId));
-    pMessage->AppendRaw(reinterpret_cast<const u8*>(&methodId), sizeof(methodId));
-    return true;
-}
+public:
+    explicit CallLock(CriticalSection& lock) : m_pLock(&lock) { m_pLock->Enter(); }
+    void Leave() { m_pLock->Leave(); }
 
-// the request is sent and the lock left (before the sending for the local calls of the protocols
-// with FLAG_SEND_UNLOCKED)
-inline bool End(ClientProtocol* pProtocol, Message* pMessage, CriticalSection& lock, ProtocolCallContext* pContext)
-{
-    bool result;
-    if (pProtocol->m_IsEndPointKept && (pProtocol->m_Flags & FLAG_SEND_UNLOCKED)) {
-        lock.Leave();
-        result = pProtocol->SendRequest(pContext, pMessage);
-    } else {
-        result = pProtocol->SendRequest(pContext, pMessage);
-        lock.Leave();
-    }
-    return result;
-}
-
-// the same with the out-of-line helpers of Protocol (the DataStore client): InitMessage,
-// RegisterCallContext and AddMethodID start the request
-inline bool BeginRegistered(ClientProtocol* pProtocol, Message* pMessage, CriticalSection& lock, ProtocolCallContext* pContext, u32 methodId)
-{
-    lock.Enter();
-    ProtocolRequestBroker::InitMessage(pMessage, pProtocol->m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
-    if (!Protocol::RegisterCallContext(pMessage, pContext)) {
-        lock.Leave();
-        return false;
-    }
-    Protocol::AddMethodID(pMessage, methodId);
-    return true;
-}
-inline bool EndRegistered(ClientProtocol* pProtocol, Message* pMessage, CriticalSection& lock, ProtocolCallContext* pContext)
-{
-    bool result;
-    if (pProtocol->m_IsEndPointKept && pProtocol->FlagIsSet(FLAG_SEND_UNLOCKED)) {
-        lock.Leave();
-        result = pProtocol->SendRequest(pContext, pMessage);
-    } else {
-        result = pProtocol->SendRequest(pContext, pMessage);
-        lock.Leave();
-    }
-    return result;
-}
+    CriticalSection* m_pLock; // 0x00
+};
 
 // the results of a call: into the return values, or into temporaries if they are null
 inline void ExtractReturn(Message* pMessage, qResult* pResult)
@@ -107,10 +61,10 @@ inline void ExtractReturn(Message* pMessage, qResult* pResult)
 inline void ExtractReturn(Message* pMessage, u32* pValue)
 {
     if (pValue != NULL) {
-        pMessage->ExtractPrimitiveInline(pValue);
+        pMessage->ExtractPrimitive(pValue);
     } else {
         u32 temporary;
-        pMessage->ExtractPrimitiveInline(&temporary);
+        pMessage->ExtractPrimitive(&temporary);
     }
 }
 inline void ExtractReturn(Message* pMessage, bool* pValue)

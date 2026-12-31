@@ -23,7 +23,9 @@ void nn::nex::_DDL_MatchmakeSession::Add(nn::nex::Message* pMessage, const nn::n
     bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
     u32 start = 0;
     if (!isWithoutHeader) {
-        start = DDLStructure::BeginAdd(pMessage, data.m_StructureVersion, REVISION);
+        DDLStructure::AddVersion(pMessage, data.m_StructureVersion, REVISION);
+        start = pMessage->m_pBuffer->m_ContentSize;
+        _Type_uint32::Add(pMessage, 0);
     }
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_GameMode), sizeof(u32));
     _Type_qvector<_Type_uint32>::Add(pMessage, data.m_Attributes);
@@ -48,7 +50,10 @@ void nn::nex::_DDL_MatchmakeSession::Add(nn::nex::Message* pMessage, const nn::n
                 }
             }
         }
-        DDLStructure::EndAdd(pMessage, start);
+        u32 end = pMessage->m_pBuffer->m_ContentSize;
+        pMessage->SetLength(start);
+        _Type_uint32::Add(pMessage, end - start - sizeof(u32));
+        pMessage->SetLength(end);
     }
 }
 
@@ -68,13 +73,20 @@ void nn::nex::_DDL_MatchmakeSession::Extract(nn::nex::Message* pMessage, nn::nex
     pData->m_StructureVersion = 0;
     bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
     u32 size = 0;
-    if (!isWithoutHeader && !DDLStructure::BeginExtract(pMessage, &pData->m_StructureVersion, &size)) {
-        return;
+    if (!isWithoutHeader) {
+        pMessage->ExtractPrimitive(&pData->m_StructureVersion);
+        if (pMessage->m_IsError) {
+            return;
+        }
+        pMessage->ExtractPrimitive(&size);
+        if (pMessage->m_IsError) {
+            return;
+        }
     }
+    u32 start = pMessage->m_Position;
     if (pMessage->m_IsError) {
         return;
     }
-    u32 start = pMessage->m_Position;
     pMessage->ExtractPrimitive(&pData->m_GameMode);
     if (pMessage->m_IsError) {
         return;

@@ -173,5 +173,11 @@ void nn::nex::ConnectionManager::DisconnectCompletion(nn::nex::EndPoint* pEndPoi
     pEndPoint->m_pStream->CloseEndPoint(pEndPoint);
 }
 
+// 0x0072C1E4 | fefates:bytes [tier B]
+bool nn::nex::ConnectionManager::IsTerminated() const
+{
+    return m_State.m_State == SystemComponent::STATE_TERMINATED;
+}
+
 } // namespace nex
 } // namespace nn

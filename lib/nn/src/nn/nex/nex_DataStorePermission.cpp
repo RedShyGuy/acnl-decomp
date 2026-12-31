@@ -15,19 +15,5 @@ nn::nex::DataStorePermission::DataStorePermission(const nn::nex::DataStorePermis
     // nothing to do: the members and bases are destroyed / constructed by the compiler
 }
 
-// 0x007D70EC
-template <>
-void DDLClassMetaType<DataStorePermission>::Add(Message* pMessage, const nn::nex::DataStorePermission& value)
-{
-    DataStorePermission::Add(pMessage, value);
-}
-
-// 0x007D71FC
-template <>
-void DDLClassMetaType<DataStorePermission>::Extract(Message* pMessage, nn::nex::DataStorePermission* pValue)
-{
-    DataStorePermission::Extract(pMessage, pValue);
-}
-
 } // namespace nex
 } // namespace nn

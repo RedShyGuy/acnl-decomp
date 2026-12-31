@@ -22,6 +22,14 @@ class NATRelayInterface;
 class JobDetectNATType : public ::nn::nex::StepSequenceJob
 {
 public:
+    // the port of the address requests and the number of the requests of each type
+    static const u16 NAT_CHECK_PORT = 33334;
+    static const int REQUEST_COUNT = 5;
+    // the time for the replies and the first round trip time of the tests (ms)
+    static const u32 REPLY_TIME = 2500;
+    // the attempts to bind the socket to a port of the root transport
+    static const u32 BIND_ATTEMPTS = 5;
+
     enum Mode
     {
         MODE_PROPERTIES = 1,
@@ -90,7 +98,7 @@ public:
     u32 m_TestRetryCount;               // 0x2B8
     u32 m_RoundTripTime;                // 0x2BC (ms, of the last test reply)
     u32 m_TestState;                    // 0x2C0 (the test, 1 to 5; the type of its message)
-    const wchar_t* m_pMappingName;      // 0x2C4 (g_NATTypeNames)
+    const wchar_t* m_pMappingName;      // 0x2C4 (g_NATType...)
     const wchar_t* m_pFilteringName;    // 0x2C8
     u32 m_Unknown0x2CC;                 // 0x2CC
     Time m_ReplyDeadline;               // 0x2D0
@@ -126,7 +134,10 @@ ASSERT_OFFSET(JobDetectNATType, m_RequestsRelayProbe, 0x39C);
 ASSERT_SIZE(JobDetectNATType, 0x3A0);
 
 // the names of the types of the mapping and of the filtering
-extern const wchar_t* g_NATTypeNames[4];
+extern const wchar_t* g_NATTypeUnknown;
+extern const wchar_t* g_NATTypeEndpointIndependent;
+extern const wchar_t* g_NATTypeAddressDependent;
+extern const wchar_t* g_NATTypeAddressAndPortDependent;
 
 } // namespace nex
 } // namespace nn

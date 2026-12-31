@@ -29,13 +29,6 @@ const u16 s_MuseumMannequins[MANNEQUIN_NUM] = {
 };
 } // namespace
 
-// 0x002A7720 (name is ours)
-SvMannequin* GetHostMannequin(u32 index)
-{
-    SvPlayer* player = netgame::IsMultiplePlayer() ? SvGetNetPlayer(netgame::PLAYER_NO_HOST) : SvGetCurrentPlayer();
-    return player->mannequins.Get(index);
-}
-
 // 0x002A775C (name is ours)
 // 0x0071CDDC (copy)
 SvMannequin* SvPlayerMannequins::Get(u32 index)

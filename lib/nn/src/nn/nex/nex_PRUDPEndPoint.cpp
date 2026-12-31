@@ -1399,7 +1399,7 @@ void nn::nex::PRUDPEndPoint::ProcessAggregateAckNew(nn::nex::PacketIn* pPacket)
         }
         for (int i = 0; i < count; i++) {
             u16 sequenceId;
-            if (!stream.ExtractPrimitiveInline(&sequenceId)) {
+            if (!stream.ExtractPrimitive(&sequenceId)) {
                 break;
             }
             ProcessAck(pPacket->m_Unknown0x100, SequenceId(sequenceId), substreamId);

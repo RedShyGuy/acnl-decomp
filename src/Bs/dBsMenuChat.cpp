@@ -191,3 +191,16 @@ BsMenuChat::~BsMenuChat()
 {
     // (only the members are destroyed)
 }
+
+// 0x0057FC78 send Wait
+void BsMenuChat::Trans_SendWait()
+{
+    m_pSkb->StartTextIn();
+}
+
+// 0x00580F58 send
+void BsMenuChat::Trans_Send()
+{
+    m_pSkb->StartTextOut();
+    m_pSkb->SetInputEnabled(true);
+}

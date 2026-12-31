@@ -211,18 +211,6 @@ void ItemSelectNameWindow::Hide()
     }
 }
 
-// 0x0031EE44 (name is ours)
-void SantaBagWindow::Draw()
-{
-    ssys::ma::lyt::LayoutMgr::Get()->Register(&m_Layout, true);
-    for (s32 i = 0; i < ITEM_NUM; i++) {
-        if (m_Icons[i].m_IsEmpty != true) {
-            ssys::ma::lyt::LayoutMgr::Get()->Register(&m_Icons[i].m_Layout, true);
-        }
-    }
-    m_NameWindow.Draw();
-}
-
 // 0x0031EEA8 (name is ours)
 void ItemSelectNameWindow::Draw()
 {
@@ -266,14 +254,6 @@ bool ItemSelectNameWindow::Finalize()
     m_Layout.UnbindAllAnimation();
     m_Render.Clear();
     return true;
-}
-
-// 0x0031F140 (name is ours)
-void SantaBagWindow::Update()
-{
-    Call();
-    m_Layout.Animate();
-    m_NameWindow.Update();
 }
 
 // 0x0031F1DC (name is ours)

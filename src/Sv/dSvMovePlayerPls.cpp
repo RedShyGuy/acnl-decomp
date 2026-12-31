@@ -1,5 +1,6 @@
 #include "Bs/dBsPartsSaveMgr.h"
 
+#include "Bs/dBsSvMgr.h"
 #include "Other/dHeapInit.h"
 #include "Other/dSaveProcess.h"
 #include "Sv/dSvApi.h"
@@ -83,4 +84,11 @@ netgame::NpcInfo* SvGetMovePlayerPlsNpcInfo()
         return &g_pSvMovePlayerPls->unk_0xB6B0.npcInfo;
     }
     return NULL;
+}
+
+// (falls through into SvCopyPlayer)
+// 0x006BD944 (name is ours)
+void SvCopyPlayerToMovePlayerPls(SvMovePlayerPls* data, const SvPlayer* player)
+{
+    SvCopyPlayer(&data->player, player);
 }

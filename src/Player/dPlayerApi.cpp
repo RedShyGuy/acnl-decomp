@@ -453,12 +453,6 @@ bool PlayerStartDoorEnter(const nn::math::VEC3* position, math::Angle16 angle, u
     return actor->StartDoorEnter(enterKind, position, &angle, value, 1);
 }
 
-// 0x005C1534 (name is ours)
-bool PlayerEndDemoActionEntry(demo::Order* /* order */)
-{
-    return PlayerEndDemoAction();
-}
-
 // 0x005C1538 (name is ours)
 bool PlayerEndDemoAction()
 {
@@ -5434,4 +5428,87 @@ void PlayerStartInfo::Set(stage::Name name, u32 hostAction, u32 guestAction, con
 void PlayerStartInfo::Reset()
 {
     ResetInline();
+}
+
+// 0x002FEB28 (name is ours)
+SvPlayer* SvGetNetPlayerEntry(netgame::PlayerNo player)
+{
+    return SvGetNetPlayer(player);
+}
+
+// 0x006508A0 (name is ours)
+f32 AcPlayer::Func6508A4Entry()
+{
+    return Func6508A4();
+}
+
+// 0x00651E90 (name is ours)
+f32 AcPlayer::Func651E94Entry()
+{
+    return Func651E94();
+}
+
+// 0x00665C18 (name is ours)
+bool PlayerStartScorpionBiteFaint()
+{
+    if (PlayerStartRodOut(AcPlayer::ActionRodOut::NEXT_FAINT_SCORPION)) {
+        return true;
+    }
+    if (!PlayerCanStartPoseTalk(PLAYER_TALK_POSE_STAND | PLAYER_TALK_POSE_NET, false) && !PlayerIsStandingNpcEmoticon()) {
+        return false;
+    }
+    AcPlayer* actor = PlayerGetActor(netgame::PLAYER_NO_MY_NO, false);
+    if (actor == NULL || actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
+        return false;
+    }
+    return actor->StartFaint(AcPlayer::ActionFaint::KIND_SCORPION);
+}
+
+// 0x00665EAC (name is ours)
+bool PlayerStartPutawayHeldItem(u32 arms, u8 next)
+{
+    AcPlayer* actor = PlayerGetActor(netgame::PLAYER_NO_MY_NO, false);
+    if (actor == NULL) {
+        return false;
+    }
+    u32 armFlags = actor->m_Model.m_ToolArmFlags;
+    if (armFlags == 0) {
+        const SvFgName tool = *actor->GetHeldTool();
+        if (tool.IsEmpty()) {
+            return false;
+        }
+        armFlags = HumanModel::ARM_FLAG_RIGHT;
+    }
+    switch (actor->m_CurrentAction) {
+    case PlayerAction::SIT_TALK:
+    case PlayerAction::LIE_TALK:
+    case PlayerAction::SWIM_TALK:
+        return false;
+    }
+    if ((armFlags & arms) == 0) {
+        return false;
+    }
+    const math::Angle16 angle = {0};
+    if (IsUmbrella(actor->m_Model.GetToolItem())) {
+        return actor->StartUmbrellaPutaway(next, NULL, angle);
+    }
+    return actor->StartPutawayHeldItem(next, NULL, angle);
+}
+
+// 0x0067D0F8 (name is ours)
+bool PlayerIdleAfterSlingshotShoot()
+{
+    AcPlayer* actor = PlayerGetActor(netgame::PLAYER_NO_MY_NO, false);
+    if (actor == NULL || actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING) ||
+        actor->m_CurrentAction != PlayerAction::SLINGSHOT_SHOOT_END) {
+        return false;
+    }
+    return actor->StartIdleOrRetrieveTool(AcPlayer::GetInterruptIdleFrame(), false);
+}
+
+// 0x002A7720 (name is ours)
+SvMannequin* GetHostMannequin(u32 index)
+{
+    SvPlayer* player = netgame::IsMultiplePlayer() ? SvGetNetPlayer(netgame::PLAYER_NO_HOST) : SvGetCurrentPlayer();
+    return player->mannequins.Get(index);
 }

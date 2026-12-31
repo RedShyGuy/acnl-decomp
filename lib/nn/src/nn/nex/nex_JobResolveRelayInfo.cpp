@@ -17,8 +17,6 @@ namespace {
 const s8 RESULT_RELAY_AS_NEEDED = 1;
 const s8 RESULT_RELAY_UNLESS_DEPENDENT = 2;
 const s8 RESULT_RELAY_ALWAYS = 3;
-// the NAT maps the address per destination; the port increment of a NAT that keeps the order
-const u8 NAT_MAPPING_DEPENDENT = 2;
 const u32 PORT_INCREMENT_SEQUENTIAL = 1;
 // the port of the relay server if the information has none
 const u16 DEFAULT_RELAY_PORT = 12525;
@@ -78,7 +76,7 @@ void nn::nex::JobResolveRelayInfo::ResolvedRelayInfo()
             return;
         }
         u8 mapping = RootTransport::GetInstance()->GetNATProperties().GetNATMapping();
-        if (mapping != NAT_MAPPING_DEPENDENT) {
+        if (mapping != NATProperties::NAT_MAPPING_DEPENDENT) {
             Network::GetInstance()->m_pNATTraversalEngine->m_UsesRelay = true;
         }
         break;
@@ -99,7 +97,7 @@ void nn::nex::JobResolveRelayInfo::ResolvedRelayInfo()
     pMessage->m_BaseTime = SystemClock::GetTime();
     RootTransport::GetInstance()->GetRelay()->m_pStream->m_Unknown0x40 = m_RelayId;
     NATProperties properties = RootTransport::GetInstance()->GetNATProperties();
-    if (properties.GetNATMapping() == NAT_MAPPING_DEPENDENT && properties.m_PortIncrement != PORT_INCREMENT_SEQUENTIAL) {
+    if (properties.GetNATMapping() == NATProperties::NAT_MAPPING_DEPENDENT && properties.m_PortIncrement != PORT_INCREMENT_SEQUENTIAL) {
         Network::GetInstance()->m_pNATTraversalEngine->m_UsesRelay = true;
     }
     ConnectivityManager::SetRelayPublicAddress();

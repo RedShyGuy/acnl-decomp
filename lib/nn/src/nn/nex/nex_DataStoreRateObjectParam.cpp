@@ -17,13 +17,5 @@ void _Type_qvector<DDLClassMetaType<DataStoreRateObjectParam> >::Add(Message* pM
     AddInline(pMessage, vector);
 }
 
-// 0x003C1A94
-template <>
-void DDLClassMetaType<DataStoreRateObjectParam>::Add(Message* pMessage, const nn::nex::DataStoreRateObjectParam& value)
-{
-    DataStoreRateObjectParam::Add(pMessage, value);
-}
-
 } // namespace nex
 } // namespace nn
-

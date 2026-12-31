@@ -173,3 +173,17 @@ oml::framework::Result BsMenuAtm::Finalize()
     BsMenuMgr::Get()->m_pBsHandCursor->m_IsLocked = false;
     return oml::framework::RESULT_SUCCESS;
 }
+
+// 0x006F69B0 window In
+void BsMenuAtm::Trans_WindowIn()
+{
+    m_Window.StartIn();
+    m_Tenkey.StartIn();
+}
+
+// 0x006F6A24 window Out
+void BsMenuAtm::Trans_WindowOut()
+{
+    m_Window.StartOut();
+    m_Tenkey.StartOut();
+}

@@ -16,9 +16,6 @@ public:
 };
 ASSERT_SIZE(DataStoreChangeMetaParam, 0x110);
 
-// (out of line)
-template <>
-void DDLClassMetaType<DataStoreChangeMetaParam>::Add(Message* pMessage, const nn::nex::DataStoreChangeMetaParam& value);
 } // namespace nex
 } // namespace nn
 

@@ -61,16 +61,6 @@ void SvSharedDataUnk0::ClearUnkFlags()
     sharedFlags.unk_0x1_1 = 0;
 }
 
-// 0x001E0818 (name is ours)
-void SetSharedTransferableId(u32 isSet)
-{
-    if (isSet) {
-        GetSharedData()->unk_0x0.SetTransferableId();
-    } else {
-        GetSharedData()->unk_0x0.ClearTransferableId();
-    }
-}
-
 // 0x001E0844 (name is ours)
 void SvSharedDataUnk0::ClearTransferableId()
 {
@@ -83,16 +73,6 @@ void SvSharedDataUnk0::ClearTransferableId()
 void SvSharedDataUnk0::SetUnk_0x1_0()
 {
     sharedFlags.unk_0x1_0 = 1;
-}
-
-// 0x001E0870 (name is ours)
-void SetSharedUnk_0x1_0(u32 isSet)
-{
-    if (isSet) {
-        GetSharedData()->unk_0x0.SetUnk_0x1_0();
-    } else {
-        GetSharedData()->unk_0x0.ClearUnk_0x1_0();
-    }
 }
 
 // 0x001E089C (name is ours)

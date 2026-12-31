@@ -880,8 +880,3 @@ audio::bgm::RequestMgr* audio::bgm::GetRequestMgr()
     return &s_RequestMgr;
 }
 
-// 0x0058C5FC
-void audio::bgm::RemoveKind10()
-{
-    GetRequestMgr()->Remove(KIND_UNKNOWN_10, 0);
-}

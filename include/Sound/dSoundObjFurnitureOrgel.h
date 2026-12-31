@@ -42,16 +42,7 @@ public:
     void Start(u32 song, u32 frame); // 0x003324E0
     void StopSong(); // 0x00332AF4
     // the volume of the song while it winds down (a copy in the shared area)
-    f32 GetFadeVolume(u32 song, u32 frame) // 0x007264E4
-    {
-        if (frame < 1770) {
-            return 1.0f;
-        }
-        if (frame >= 2760) {
-            return 0.0f;
-        }
-        return (2760 - frame) * (1.0f / 990.0f);
-    }
+    f32 GetFadeVolume(u32 song, u32 frame); // 0x007264E4
 
     static Loop s_Loops[91];
     static nn::math::VEC2 s_WindDown;

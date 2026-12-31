@@ -96,6 +96,15 @@ u32* nn::gr::CTR::Texture::Unit2::MakeCommand(u32* command, bool isAddFuncComman
     return MakeUnitCommand(*this, command, 0x99);
 }
 
+// 0x007281E0 | nintendogs:bytes-fuzzy [confirmed by fefates, mk7dlp] [tier A]
+u32* nn::gr::CTR::Texture::MakeCommand(u32* command, bool isResetTextureConfig) const
+{
+    command = MakeFuncCommand(command, isResetTextureConfig);
+    command = m_Unit0.MakeCommand(command, false);
+    command = m_Unit1.MakeCommand(command, false);
+    return m_Unit2.MakeCommand(command, false);
+}
+
 } // namespace CTR
 } // namespace gr
 } // namespace nn

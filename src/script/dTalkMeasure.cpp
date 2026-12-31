@@ -1,3 +1,4 @@
+#include "script/dSeqEngineWords.h"
 #include "script/dTalkMeasure.h"
 #include "nw/lyt/lyt_TextBox.h"
 #include "script/dChip.h"
@@ -192,168 +193,196 @@ void TalkMeasure::Tag1_(const Tag* tag)
 // 0x005E0E84
 void TalkMeasure::TagYear(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateYear(), tag);
+    InsertWordEx(m_Frame, m_pOwner->m_pPhrase->GetDateYear(), tag);
 }
 
 // 0x005E1070
 void TalkMeasure::TagMonthName(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetDateMonthName(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetDateMonthName(), tag);
 }
 
 // 0x005E035C
 void TalkMeasure::TagDay(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetDateDay(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetDateDay(), tag);
 }
 
 // 0x005E0E4C
 void TalkMeasure::TagHour(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateHour(), tag);
+    InsertWordEx(m_Frame, m_pOwner->m_pPhrase->GetDateHour(), tag);
 }
 
 // 0x005E0B18
 void TalkMeasure::TagMinute(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateMinute(), tag);
+    InsertWordEx(m_Frame, m_pOwner->m_pPhrase->GetDateMinute(), tag);
 }
 
 // 0x005E0B50
 void TalkMeasure::TagSecond(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateSecond(), tag);
+    InsertWordEx(m_Frame, m_pOwner->m_pPhrase->GetDateSecond(), tag);
 }
 
 // 0x005E0758
 void TalkMeasure::TagNumber1(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005E07A4
 void TalkMeasure::TagNumber2(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005E07F0
 void TalkMeasure::TagNumber3(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005E083C
 void TalkMeasure::TagNumber4(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005E0888
 void TalkMeasure::TagNumber5(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005E08D4
 void TalkMeasure::TagNumber6(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005E0920
 void TalkMeasure::TagNumber7(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005E0F08
 void TalkMeasure::TagReceptYear(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetYear(index), tag);
+        InsertWordEx(m_Frame, phrase->GetYear(index), tag);
     }
 }
 
 // 0x005E10A8
 void TalkMeasure::TagReceptMonth(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetMonth(index), tag);
+        InsertWord(m_Frame, phrase->GetMonth(index), tag);
     }
 }
 
 // 0x005E0B88
 void TalkMeasure::TagReceptDay(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetDay(index), tag);
+        InsertWord(m_Frame, phrase->GetDay(index), tag);
     }
 }
 
 // 0x005E0EBC
 void TalkMeasure::Tag4_16(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetTag4_16(index), tag);
+        InsertWordEx(m_Frame, phrase->GetTag4_16(index), tag);
     }
 }
 
 // 0x005E0BD4
 void TalkMeasure::Tag4_17(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetTag4_17(index), tag);
+        InsertWordEx(m_Frame, phrase->GetTag4_17(index), tag);
     }
 }
 
 // 0x005E0AE0
 void TalkMeasure::Tag4_18(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetTag4_18(), tag);
+    InsertWordEx(m_Frame, m_pOwner->m_pPhrase->GetTag4_18(), tag);
 }
 
 // 0x005E0E00
 void TalkMeasure::Tag4_19(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetTag4_19(index), tag);
+        InsertWordEx(m_Frame, phrase->GetTag4_19(index), tag);
     }
 }
 
 // 0x005E1284
 void TalkMeasure::Tag4_20(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetTag4_20(index), tag);
+        InsertWordEx(m_Frame, phrase->GetTag4_20(index), tag);
     }
 }
 
@@ -371,25 +400,25 @@ void TalkMeasure::OnTagGroup4(const Tag* tag)
 // 0x005E05A8
 void TalkMeasure::Tag5_0(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_0(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_0(), tag);
 }
 
 // 0x005E0524
 void TalkMeasure::Tag5_1(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_1(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_1(), tag);
 }
 
 // 0x005E1150
 void TalkMeasure::Tag5_2(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_2(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_2(), tag);
 }
 
 // 0x005E1108
 void TalkMeasure::Tag5_3(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_3(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_3(), tag);
 }
 
 // 0x005E1654
@@ -402,19 +431,19 @@ void TalkMeasure::Tag5_4(const Tag* tag)
 // 0x005E03D0
 void TalkMeasure::Tag5_5(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_5(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_5(), tag);
 }
 
 // 0x005E05E0
 void TalkMeasure::Tag5_6(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_6(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_6(), tag);
 }
 
 // 0x005E0454
 void TalkMeasure::Tag5_7(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_7(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_7(), tag);
 }
 
 // 0x005E0F90
@@ -427,28 +456,30 @@ void TalkMeasure::Tag5_8(const Tag* tag)
 // 0x005E02D0
 void TalkMeasure::TagWeekday(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetWeekday(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetWeekday(), tag);
 }
 
 // 0x005E1608
 void TalkMeasure::TagImpression(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetImpression(index), tag);
+        InsertWord(m_Frame, phrase->GetImpression(index), tag);
     }
 }
 
 // 0x005E1D2C
 void TalkMeasure::TagConstellation(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetConstellation(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetConstellation(), tag);
 }
 
 // 0x005E1CF4
 void TalkMeasure::Tag5_12(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_12(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_12(), tag);
 }
 
 // 0x005E1140
@@ -460,79 +491,95 @@ void TalkMeasure::TagGenderText(const Tag* tag)
 // 0x005E0408
 void TalkMeasure::TagDrink(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetDrink(index), tag);
+        InsertWord(m_Frame, phrase->GetDrink(index), tag);
     }
 }
 
 // 0x005E09B8
 void TalkMeasure::TagObject(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetObject(index), tag);
+        InsertWord(m_Frame, phrase->GetObject(index), tag);
     }
 }
 
 // 0x005E0664
 void TalkMeasure::TagSweets(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetSweets(index), tag);
+        InsertWord(m_Frame, phrase->GetSweets(index), tag);
     }
 }
 
 // 0x005E0618
 void TalkMeasure::TagSports(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetSports(index), tag);
+        InsertWord(m_Frame, phrase->GetSports(index), tag);
     }
 }
 
 // 0x005E048C
 void TalkMeasure::TagHobby(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetHobby(index), tag);
+        InsertWord(m_Frame, phrase->GetHobby(index), tag);
     }
 }
 
 // 0x005E0284
 void TalkMeasure::TagFood(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetFood(index), tag);
+        InsertWord(m_Frame, phrase->GetFood(index), tag);
     }
 }
 
 // 0x005E04D8
 void TalkMeasure::TagMusic(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetMusic(index), tag);
+        InsertWord(m_Frame, phrase->GetMusic(index), tag);
     }
 }
 
 // 0x005E0FA4
 void TalkMeasure::Tag5_21(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag5_21(index), tag);
+        InsertWord(m_Frame, phrase->GetTag5_21(index), tag);
     }
 }
 
 // 0x005E15D0
 void TalkMeasure::TagAmPm(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetAmPm(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetAmPm(), tag);
 }
 
 // 0x005E1EB4
@@ -546,8 +593,11 @@ void TalkMeasure::TagPartOfDay(const Tag* tag)
 void TalkMeasure::Tag5_24(const Tag* tag)
 {
     // (the index is tested but not passed)
-    if (*reinterpret_cast<const u8*>(tag->args) < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag5_24(), tag);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
+    if (index < 10) {
+        InsertWord(m_Frame, phrase->GetTag5_24(), tag);
     }
 }
 
@@ -582,42 +632,50 @@ void TalkMeasure::Tag5_28(const Tag* tag)
 // 0x005E0238
 void TalkMeasure::TagBook(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetBook(index), tag);
+        InsertWord(m_Frame, phrase->GetBook(index), tag);
     }
 }
 
 // 0x005E0A04
 void TalkMeasure::TagSeason(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetSeason(index), tag);
+        InsertWord(m_Frame, phrase->GetSeason(index), tag);
     }
 }
 
 // 0x005E055C
 void TalkMeasure::Tag5_31(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag5_31(index), tag);
+        InsertWord(m_Frame, phrase->GetTag5_31(index), tag);
     }
 }
 
 // 0x005E1188
 void TalkMeasure::Tag5_32(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(0), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(0), tag);
 }
 
 // 0x005E096C
 void TalkMeasure::Tag5_33(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag5_33(index), tag);
+        InsertWord(m_Frame, phrase->GetTag5_33(index), tag);
     }
 }
 
@@ -631,19 +689,19 @@ void TalkMeasure::Tag5_34(const Tag* tag)
 // 0x005E18A0
 void TalkMeasure::Tag5_35(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_35(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_35(), tag);
 }
 
 // 0x005E1ACC
 void TalkMeasure::Tag5_36(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_36(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_36(), tag);
 }
 
 // 0x005E1678
 void TalkMeasure::Tag5_37(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_37(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_37(), tag);
 }
 
 // 0x005E01E0
@@ -836,7 +894,8 @@ void TalkMeasure::TagGenderP(const Tag* tag)
 // 0x005E2120
 void TalkMeasure::TagSexText(const Tag* tag)
 {
-    InsertSexText(m_pOwner->m_pRecept, tag, GetInsert());
+    TalkSystem* owner = m_pOwner;
+    InsertSexText(owner->m_pRecept, tag, owner->m_pPhrase->m_pInsert);
 }
 
 // 0x005E1C4C
@@ -916,9 +975,7 @@ void TalkMeasure::OnTagGroup14(const Tag* tag)
 {
     if (static_cast<u32>(tag->index) < 19) {
         TagFunc func = s_Group14Funcs[tag->index];
-        if (func != NULL) {
-            (this->*func)(tag);
-        }
+        (this->*func)(tag);
     }
 }
 
@@ -1063,16 +1120,19 @@ void TalkMeasure::Tag17_3(const Tag* tag)
 // 0x005E1F08
 void TalkMeasure::Tag17_4(const Tag* tag)
 {
-    u32 index = tag->args[0] & 0xFF;
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u16 value;
+    ReadTagArgs(tag, &value);
+    u8 index = value;
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag17_4(index), tag);
+        InsertWord(m_Frame, phrase->GetTag17_4(index), tag);
     }
 }
 
 // 0x005E2000
 void TalkMeasure::Tag17_5(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag17_5(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag17_5(), tag);
 }
 
 // 0x005E1C04
@@ -1085,13 +1145,13 @@ void TalkMeasure::Tag17_6(const Tag* tag)
 // 0x005E18E4
 void TalkMeasure::Tag17_7(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag0_4(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag0_4(), tag);
 }
 
 // 0x005E1BCC
 void TalkMeasure::Tag17_8(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag17_8(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag17_8(), tag);
 }
 
 // 0x005E1FEC
@@ -1129,13 +1189,13 @@ void TalkMeasure::Tag18_0(const Tag* tag)
 // 0x005E1CA4
 void TalkMeasure::Tag18_1(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(1), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(1), tag);
 }
 
 // 0x005E1994
 void TalkMeasure::Tag18_2(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(2), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(2), tag);
 }
 
 // 0x005E1F8C
@@ -1176,13 +1236,13 @@ void TalkMeasure::Tag18_7(const Tag* tag)
 // 0x005E1FB0
 void TalkMeasure::Tag18_8(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(3), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(3), tag);
 }
 
 // 0x005E2148
 void TalkMeasure::Tag18_9(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(4), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(4), tag);
 }
 
 // 0x005E1EE4
@@ -1209,31 +1269,31 @@ void TalkMeasure::Tag18_12(const Tag* tag)
 // 0x005E1A54
 void TalkMeasure::Tag18_13(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(6), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(6), tag);
 }
 
 // 0x005E1E78
 void TalkMeasure::Tag18_14(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(7), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(7), tag);
 }
 
 // 0x005E0C5C
 void TalkMeasure::Tag18_15(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(8), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(8), tag);
 }
 
 // 0x005E0394
 void TalkMeasure::Tag18_16(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(9), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(9), tag);
 }
 
 // 0x005E1A90
 void TalkMeasure::Tag18_17(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(10), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(10), tag);
 }
 
 // 0x005E187C
@@ -1253,13 +1313,13 @@ void TalkMeasure::Tag18_19(const Tag* tag)
 // 0x005E0F54
 void TalkMeasure::Tag18_20(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(11), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(11), tag);
 }
 
 // 0x005E1594
 void TalkMeasure::Tag18_21(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(12), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(12), tag);
 }
 
 // 0x005E1858
@@ -1286,61 +1346,61 @@ void TalkMeasure::Tag18_24(const Tag* tag)
 // 0x005E151C
 void TalkMeasure::Tag18_25(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(13), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(13), tag);
 }
 
 // 0x005E1558
 void TalkMeasure::Tag18_26(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(14), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(14), tag);
 }
 
 // 0x005E17E0
 void TalkMeasure::Tag18_27(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(15), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(15), tag);
 }
 
 // 0x005E1498
 void TalkMeasure::Tag18_28(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(16), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(16), tag);
 }
 
 // 0x005E181C
 void TalkMeasure::Tag18_29(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(17), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(17), tag);
 }
 
 // 0x005E19D0
 void TalkMeasure::Tag18_30(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(18), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(18), tag);
 }
 
 // 0x005E0C20
 void TalkMeasure::Tag18_31(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(19), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(19), tag);
 }
 
 // 0x005E12F4
 void TalkMeasure::Tag18_32(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(20), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(20), tag);
 }
 
 // 0x005E1958
 void TalkMeasure::Tag18_33(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(21), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(21), tag);
 }
 
 // 0x005E17A4
 void TalkMeasure::Tag18_34(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(22), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(22), tag);
 }
 
 // 0x005E0308
@@ -1357,34 +1417,40 @@ void TalkMeasure::OnTagGroup18(const Tag* tag)
 // 0x005E21D0
 void TalkMeasure::Tag20_0(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag20_0(index), tag);
+        InsertWord(m_Frame, phrase->GetTag20_0(index), tag);
     }
 }
 
 // 0x005E2260
 void TalkMeasure::Tag20_1(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag20_1(index), tag);
+        InsertWord(m_Frame, phrase->GetTag20_1(index), tag);
     }
 }
 
 // 0x005E2184
 void TalkMeasure::Tag20_2(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    TalkPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag20_2(index), tag);
+        InsertWord(m_Frame, phrase->GetTag20_2(index), tag);
     }
 }
 
 // 0x005E221C
 void TalkMeasure::Tag20_3(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag20_3(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag20_3(), tag);
 }
 
 // 0x005F3B10

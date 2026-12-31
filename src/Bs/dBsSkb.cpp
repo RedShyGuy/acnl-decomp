@@ -1396,13 +1396,6 @@ void BsSkb::Enter_NgErrorWait()
     // empty (in the original too)
 }
 
-// 0x0057FC78 send Wait
-// (a state of the chat menu in this file: falls into StartTextIn)
-void BsMenuChat::Trans_SendWait()
-{
-    m_pSkb->StartTextIn();
-}
-
 // 0x0057FC80
 void BsSkb::StartTextIn()
 {
@@ -1816,14 +1809,6 @@ oml::framework::Result BsSkb::Calc()
         m_pButton3->Update();
     }
     return oml::framework::RESULT_SUCCESS;
-}
-
-// 0x00580F58 send
-// (a state of the chat menu in this file: falls into SetInputEnabled)
-void BsMenuChat::Trans_Send()
-{
-    m_pSkb->StartTextOut();
-    m_pSkb->SetInputEnabled(true);
 }
 
 // 0x00580F78

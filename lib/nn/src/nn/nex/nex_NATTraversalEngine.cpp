@@ -302,7 +302,7 @@ void nn::nex::NATTraversalEngine::ProcessProbe(const nn::nex::StationURL& url, c
     u16 port;
     stream.ExtractPrimitive(&type);
     stream.ExtractPrimitive(&rvcid);
-    stream.ExtractPrimitiveInline(&sendTime.m_Value);
+    stream.ExtractPrimitive(&sendTime.m_Value);
     if (type == PROBE_TYPE_REPLY) {
         stream.ExtractPrimitive(&port);
     }

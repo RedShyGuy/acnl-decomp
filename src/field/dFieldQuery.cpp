@@ -1447,3 +1447,93 @@ GroundKind GetGroundKind(s32 x, s32 z, FieldName field)
     return static_cast<GroundKind>(GetAttribute95EB3C(FdInfo::GetAttribute(x, z, field)));
 }
 
+// 0x005CEA58 (name is ours)
+bool HasAttributeFlag08At(s32 x, s32 z, FieldName field)
+{
+    return HasAttributeFlag08(FdInfo::GetAttribute(x, z, field));
+}
+
+// 0x005CEBD4 (name is ours)
+u8 GetAttribute95EC3BAt(s32 x, s32 z, FieldName field)
+{
+    return GetAttribute95EC3B(FdInfo::GetAttribute(x, z, field));
+}
+
+// 0x005CEBFC (name is ours)
+u8 GetAttribute95E93EAt(const nn::math::VEC3& wpos, FieldName field)
+{
+    return GetAttribute95E93E(FdInfo::GetPartAttribute(wpos, field));
+}
+
+// 0x003000F0 (name is ours)
+bool HasAttributeFlag02At(s32 x, s32 z, FieldName field)
+{
+    FieldAttribute north1 = FdInfo::GetAttribute(x, z - 1, field);
+    FieldAttribute north2 = FdInfo::GetAttribute(x, z - 2, field);
+    if (north1 == FIELD_ATTRIBUTE_UNKNOWN_03 || north2 == FIELD_ATTRIBUTE_UNKNOWN_03) {
+        return false;
+    }
+    return HasAttributeFlag02(FdInfo::GetAttribute(x, z, field));
+}
+
+// 0x002FF1B8 (name is ours)
+u8 GetAttribute95EA3DAt(s32 x, s32 z, FieldName field)
+{
+    FieldAttribute north1 = FdInfo::GetAttribute(x, z - 1, field);
+    FieldAttribute north2 = FdInfo::GetAttribute(x, z - 2, field);
+    if (north1 == FIELD_ATTRIBUTE_UNKNOWN_03 || north2 == FIELD_ATTRIBUTE_UNKNOWN_03) {
+        return 0;
+    }
+    return GetAttribute95EA3D(FdInfo::GetAttribute(x, z, field));
+}
+
+// 0x005CEC3C (name is ours)
+bool HasAttributeFlag04At(s32 x, s32 z, FieldName field)
+{
+    FieldAttribute north1 = FdInfo::GetAttribute(x, z - 1, field);
+    FieldAttribute north2 = FdInfo::GetAttribute(x, z - 2, field);
+    if (north1 == FIELD_ATTRIBUTE_UNKNOWN_03 || north2 == FIELD_ATTRIBUTE_UNKNOWN_03) {
+        return false;
+    }
+    s32 blockX = 0;
+    s32 blockZ = 0;
+    s32 unitX = 0;
+    s32 unitZ = 0;
+    FdInfo::ToBlockAndLocalUnit(blockX, blockZ, unitX, unitZ, x, z);
+    Field* fieldObj = stage::GetField(field);
+    if (fieldObj == NULL) {
+        return false;
+    }
+    JmpBlock* block = fieldObj->GetJmpBlock(blockX, blockZ);
+    if (block == NULL || !block->IsFlat(unitX, unitZ)) {
+        return false;
+    }
+    if (field == FIELD_NAME_CURRENT) {
+        Field* field1 = stage::GetField(FIELD_NAME_TOWN);
+        if (field1 == NULL) {
+            return false;
+        }
+        Field* current = stage::GetField(FIELD_NAME_CURRENT);
+        if (current == NULL) {
+            return false;
+        }
+        if (field1 != current) {
+            return false;
+        }
+    } else if (field != 1) {
+        return false;
+    }
+    return HasAttributeFlag04(FdInfo::GetAttribute(x, z, field));
+}
+
+// 0x005CED78 (name is ours)
+u8 GetAttribute95E83FAt(const nn::math::VEC3& wpos, FieldName field)
+{
+    return GetAttribute95E83F(FdInfo::GetPartAttribute(wpos, field));
+}
+
+// 0x005CEDD0 (name is ours)
+bool HasAttributeFlag01At(s32 x, s32 z, FieldName field)
+{
+    return HasAttributeFlag01(FdInfo::GetAttribute(x, z, field));
+}

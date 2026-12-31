@@ -554,3 +554,9 @@ bool ItemSelectWindow::IsWaiting() const
 {
     return IsState(&ItemSelectWindow::State_Wait);
 }
+
+// 0x0071DD70
+bool ItemSelectWindow::IsClosed() const
+{
+    return GetState() == &ItemSelectWindow::State_End;
+}

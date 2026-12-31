@@ -559,12 +559,6 @@ bool CanPutItemAroundPlayer()
     return FindPlaceableUnitAroundPlayer(x, z, layer, FIND_UNIT_FOR_PLAYER_CHECK_PUT, false);
 }
 
-// 0x0059A888 (name is ours)
-void StartBuryActionEntry(const void* unused, s32 x, s32 z)
-{
-    StartBuryAction(x, z);
-}
-
 // 0x0059A894 (name is ours)
 void StartBuryAction(s32 x, s32 z)
 {
@@ -937,12 +931,6 @@ s32 RequestPlant(const SvFgName* item)
     return RequestPlace(PLACE_TYPE_PLANT, SvFgName::s_Empty, planted, *item, x, z, 0, 0, TREE_SHAKE_TYPE_NONE, false, 0);
 }
 
-// 0x00597744 (name is ours)
-s32 RequestThrowEntry(const void* unused, const SvFgName* item)
-{
-    return RequestThrow(item);
-}
-
 // 0x0059774C (name is ours)
 s32 RequestThrow(const SvFgName* item)
 {
@@ -1029,12 +1017,6 @@ bool GetStumpOfTree(SvFgName* item)
     return true;
 }
 
-// 0x005980B0 (name is ours)
-void PlaceHoleEntry(const void* unused, s32 x, s32 z)
-{
-    PlaceHole(x, z);
-}
-
 // 0x005980BC (name is ours)
 void PlaceHole(s32 x, s32 z)
 {
@@ -1072,12 +1054,6 @@ s32 RequestUnknown1E(s32 x, s32 z)
         return -1;
     }
     return RequestPlace(PLACE_TYPE_UNKNOWN_1E, *fg, SvFgName::s_Empty, SvFgName::s_Empty, x, z, 0, 0, TREE_SHAKE_TYPE_NONE, false, 0);
-}
-
-// 0x0059826C (name is ours)
-void StartPlaceActionAtEntry(const void* unused, s32 x, s32 z)
-{
-    StartPlaceActionAt(x, z);
 }
 
 // 0x00598278 (name is ours)

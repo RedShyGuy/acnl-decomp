@@ -1,5 +1,5 @@
+#include <wchar.h>
 #include "nn/nex/nex_StreamManager.h"
-#include "nn/nex/nex_BackEndServices.h"
 #include "nn/nex/nex_Network.h"
 #include "nn/nex/nex_PRUDPStream.h"
 #include "nn/nex/nex_ProtocolRequestBrokerInterface.h"
@@ -9,6 +9,8 @@
 
 namespace nn {
 namespace nex {
+// 0x00AE05D0 (name is ours)
+wchar_t StreamManager::s_SandboxAccessKey[128];
 // 0x009712E4 (name is ours)
 u32 StreamManager::s_KeySuffix;
 // 0x009712E8 (name is ours)
@@ -58,6 +60,12 @@ void nn::nex::StreamManager::SetCredentials(nn::nex::Credentials* pCredentials)
     // nothing to do
 }
 
+// 0x0036E674
+void nn::nex::StreamManager::SetSandboxAccessKey(const nn::nex::String& key)
+{
+    wcsncpy(s_SandboxAccessKey, key.m_pString, 127);
+}
+
 // 0x0036E68C | fefates:bytes [tier B]
 void nn::nex::StreamManager::AssociateSecureStream(nn::nex::ConnectionOrientedStream* pStream, nn::nex::ConnectionManager::ConnectionFilter pFilter)
 {
@@ -74,10 +82,10 @@ nn::nex::StreamManager::StreamManager(nn::nex::Stream::Type type, nn::nex::RootT
     Network::AcquireInstance();
     if (s_KeySuffix != 0) {
         String key;
-        key.Format(L"%s%d", BackEndServices::s_SandboxAccessKey, s_KeySuffix);
+        key.Format(L"%s%d", s_SandboxAccessKey, s_KeySuffix);
         Stream::s_Settings[m_Type].Get().SetKey(key);
     } else {
-        Stream::s_Settings[m_Type].Get().SetKey(String(BackEndServices::s_SandboxAccessKey));
+        Stream::s_Settings[m_Type].Get().SetKey(String(s_SandboxAccessKey));
     }
     m_pStream = new PRUDPStream(static_cast<Stream::Type>(m_Type), m_pTransport);
     Stream::s_Settings[m_Type].Get().SetMaxSilenceTime(MAX_SILENCE_TIME);

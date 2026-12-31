@@ -172,14 +172,3 @@ void SoundTvBase::PlaySound(u32 index, u32 soundId)
     m_Obj.UpdateHandle(index);
 }
 
-// 0x001DB5A8
-void SoundTvHandle::Mute()
-{
-    m_pTv->Mute();
-}
-
-// 0x001DB684
-void SoundTvHandle::Play(u8 arg)
-{
-    m_pTv->Play(arg);
-}

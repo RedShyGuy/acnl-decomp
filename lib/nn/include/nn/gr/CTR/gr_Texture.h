@@ -149,14 +149,7 @@ public:
     Texture(); // 0x0034B248 | fefates:bytes [tier B]
 
     static u32* MakeDisableCommand(u32* command, bool isResetTextureConfig); // 0x0034B1BC | fefates:bytes [tier B]
-    // 0x007281E0 | nintendogs:bytes-fuzzy [confirmed by fefates, mk7dlp] [tier A]
-    u32* MakeCommand(u32* command, bool isResetTextureConfig) const
-    {
-        command = MakeFuncCommand(command, isResetTextureConfig);
-        command = m_Unit0.MakeCommand(command, false);
-        command = m_Unit1.MakeCommand(command, false);
-        return m_Unit2.MakeCommand(command, false);
-    }
+    u32* MakeCommand(u32* command, bool isResetTextureConfig) const; // 0x007281E0 | nintendogs:bytes-fuzzy [confirmed by fefates, mk7dlp] [tier A]
     u32* MakeFuncCommand(u32* command, bool isResetTextureConfig) const; // 0x00728220 | fefates:bytes [tier B]
 
     Unit0 m_Unit0; // 0x00

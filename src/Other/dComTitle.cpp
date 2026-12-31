@@ -309,14 +309,6 @@ bool ComTitle::ReadArchive()
     return m_Reader.ReadArc("Layout/common/cmn_title_win.arc");
 }
 
-// 0x006A47B8 window In
-// (a state of the number input in this file: falls into ComTitle::StartIn)
-void BsMenuNumberInput::Trans_WindowIn()
-{
-    m_Tenkey.StartIn();
-    m_Title.StartIn();
-}
-
 // 0x006A47D8 (name is ours)
 void ComTitle::StartIn()
 {
@@ -365,14 +357,6 @@ void ComTitle::ResetPanes()
     }
     m_Value = 0;
     layout->Animate();
-}
-
-// 0x006A4B80 window Out
-// (a state of the number input in this file: falls into ComTitle::StartOut)
-void BsMenuNumberInput::Trans_WindowOut()
-{
-    m_Tenkey.StartOut();
-    m_Title.StartOut();
 }
 
 // 0x006A4BA0 (name is ours)

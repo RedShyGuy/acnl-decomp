@@ -22,7 +22,7 @@ public:
     static void Extract(nn::nex::Message* pMessage, nn::nex::Buffer* pBuffer)
     {
         u32 size;
-        if (!pMessage->ExtractPrimitiveInline(&size)) {
+        if (!pMessage->ExtractPrimitive(&size)) {
             return;
         }
         if (pMessage->m_pBuffer->m_ContentSize - pMessage->m_Position < size) {

@@ -313,3 +313,23 @@ s8 SantaBagWindow::IsSelecting() const
 {
     return m_IsSelecting;
 }
+
+// 0x0031EE44 (name is ours)
+void SantaBagWindow::Draw()
+{
+    ssys::ma::lyt::LayoutMgr::Get()->Register(&m_Layout, true);
+    for (s32 i = 0; i < ITEM_NUM; i++) {
+        if (m_Icons[i].m_IsEmpty != true) {
+            ssys::ma::lyt::LayoutMgr::Get()->Register(&m_Icons[i].m_Layout, true);
+        }
+    }
+    m_NameWindow.Draw();
+}
+
+// 0x0031F140 (name is ours)
+void SantaBagWindow::Update()
+{
+    Call();
+    m_Layout.Animate();
+    m_NameWindow.Update();
+}

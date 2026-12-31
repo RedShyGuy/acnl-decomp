@@ -50,6 +50,10 @@ public:
         return (pCredentials != NULL ? pCredentials->m_pStreamManager : NULL)->m_pConnectionManager;
     }
 
+    // the key of the streams (name is ours)
+    static void SetSandboxAccessKey(const nn::nex::String& key); // 0x0036E674
+
+    static wchar_t s_SandboxAccessKey[128];
     // the number after the sandbox access key in the key of the streams (0: none)
     static u32 s_KeySuffix;
     // the value of the input emulation of the transport (if > 0)

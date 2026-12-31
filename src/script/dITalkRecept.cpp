@@ -120,7 +120,7 @@ void ITalkRecept::OnTag16(const Tag*)
 }
 
 // 0x005DE084 slot 0xE4
-void ITalkRecept::OnTag13_0(const Tag*)
+void ITalkRecept::OnTag13_0(SeID)
 {
     // empty (in the original too)
 }
@@ -132,7 +132,7 @@ void ITalkRecept::OnTag13_4(const Tag*)
 }
 
 // 0x005DE154 slot 0xF0
-void ITalkRecept::OnTag13_5(const Tag*)
+void ITalkRecept::OnTag13_5()
 {
     // empty (in the original too)
 }
@@ -162,7 +162,7 @@ s32 ITalkRecept::GetBranch10_23(const Tag*)
 }
 
 // 0x005DE070 slot 0xD0
-s32 ITalkRecept::GetBranch10_28()
+s32 ITalkRecept::GetBranch10_28(const Tag*)
 {
     return 0;
 }

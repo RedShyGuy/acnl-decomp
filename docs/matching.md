@@ -1029,6 +1029,39 @@ inline in its header.
 - Our callee begins with a nop that falls into the original's target: the original calls the place behind it
   (`nw::lyt::Drawer::~Drawer` 0x4D8734 → 0x4D8738).
 
+### The tag handlers of the script engines
+
+- The handler reads the word through an inline getter of the phrase that keeps it in a local (`script/dPhraseWords.h`)
+  and gives it to an inline `InsertWord(frame, word, tag)` that binds the frame reference after the word. This gives
+  `mov r1, r0; add r0, r4, #100; mov r2, r5` (frame before tag). A direct `m_Frame.InsertWord(insert->GetX(), tag)`
+  gives the tag before the frame.
+- `InsertWord(m_Frame, m_pOwner->m_pPhrase->GetDateDay(), tag);` for the plain handlers; the indexed ones take the
+  phrase first, then `u8 index; ReadTagArgs(tag, &index);`, then test the index.
+- Tag arguments are read by functions with out parameters. A `u16` that is cut to a byte is read as a `u16` and then
+  assigned to a `u8` (`and r1, r0, #255`).
+- A colour that is always set comes from a shared helper with `if (isColor)` and `frame.InsertWord(phrase->GetX(),
+  tag)`; UiSeq, where the colour depends on a member, copies the member into a local first and writes the body out.
+- A getter that tests its index gives `mov r1, #n` before the load of the vtable (`Phrase::GetTag5_32`).
+- `(this->*s_Funcs[i])(tag)` without a local loads the member pointer with two `ldr`; a local gives `ldrd`; a local
+  with a NULL test `ldrd; cmp; bne; tst`.
+- A branch tag assigns its index in both branches of an `if`; a default value or `?:` gives other code.
+- The register of the vtable load shows the arguments of a slot: `ldr r1, [r0]` = none, r2 = one argument.
+
+### Tail calls and the order of the functions (armlink `--tailreorder`)
+
+- A function that ends in a tail call is put in front of its target, and the branch becomes a `nop`. Such a forwarder
+  belongs to the file of its own class, not to the file of the target. An inline function of a header with a tail
+  caller in front of it is a normal function of a .cpp.
+- A forwarder that does not use its first argument is a method of the caller's class.
+- A wrapper that only a table refers to does not exist: the table names the target itself.
+
+### nex: generated code and small types
+
+- The generated protocol code writes the calls (`Call...`, `Add...`, `Extract...`) out in every function.
+- Its lock object holds a pointer and has an explicit `Leave()`.
+- Values are read byte by byte; `CheckReadable(size)` stands in front.
+- `MemAllocator::destroy` binds a reference first: `T& object = *p; object.~T();`.
+
 ### Open
 
 - `AcInsectField*` and the player/NPC model destructors: the original calls the base destructor with `bl` + `pop`
@@ -1037,5 +1070,6 @@ inline in its header.
   (depends on the file that made the instance).
 - Data blocks with an unread word in front of the used variable (BsFogMgr 0x9502E8, BsShowMgr, BsSvMgr) and the
   SoundMgr facade, nex.
-- `BsMenuMgr::CountPocketItems/CollectPocketItems` (exact address in BsMenuMgr's own range), ~120 short tag handlers
-  (argument move order), `AcFtr::TurnOnAudio`, `SvMyDesign::IsWearable`.
+- `BsMenuMgr::CountPocketItems/CollectPocketItems` (exact address in BsMenuMgr's own range),
+  `SeqEngine::InsertTag5_24OrWord278` (the two branches have different argument orders), `TalkSeq::Tag18_1`,
+  `AcFtr::TurnOnAudio`, `SvMyDesign::IsWearable`.

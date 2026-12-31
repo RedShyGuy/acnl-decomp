@@ -18,45 +18,8 @@ public:
     virtual ~_DDL_DataStorePermission() {} // 0x003B57A8 slot 0x00
     _DDL_DataStorePermission& operator=(const _DDL_DataStorePermission& other); // 0x003B57CC
 
-    // (inline)
-    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStorePermission& data)
-    {
-        bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
-        u32 start = 0;
-        if (!isWithoutHeader) {
-            start = DDLStructure::BeginAdd(pMessage, data.m_StructureVersion);
-        }
-        pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_Permission), sizeof(u8));
-        _Type_qvector<_Type_uint32>::Add(pMessage, data.m_RecipientIds);
-        if (!isWithoutHeader) {
-            DDLStructure::EndAdd(pMessage, start);
-        }
-    }
-    // (inline)
-    static inline void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStorePermission* pData)
-    {
-        pData->m_StructureVersion = 0;
-        bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
-        u32 size = 0;
-        if (!isWithoutHeader && !DDLStructure::BeginExtract(pMessage, &pData->m_StructureVersion, &size)) {
-            return;
-        }
-        if (pMessage->m_IsError) {
-            return;
-        }
-        u32 start = pMessage->m_Position;
-        pMessage->ExtractPrimitive(&pData->m_Permission);
-        if (pMessage->m_IsError) {
-            return;
-        }
-        _Type_qvector<_Type_uint32>::Extract(pMessage, &pData->m_RecipientIds);
-        if (pMessage->m_IsError) {
-            return;
-        }
-        if (!isWithoutHeader) {
-            DDLStructure::EndExtract(pMessage, start, size);
-        }
-    }
+    static void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStorePermission& data); // 0x007D70EC
+    static void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStorePermission* pData); // 0x007D71FC
 
     u8 m_StructureVersion; // 0x04
     u8 m_Permission; // 0x05

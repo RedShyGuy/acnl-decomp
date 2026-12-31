@@ -68,6 +68,7 @@
 #include "nex__DDL_DataStoreChangeMetaParamV1.cpp"
 #include "nex__DDL_DataStoreDeleteParam.cpp"
 #include "nex__DDL_DataStoreGetMetaParam.cpp"
+#include "nex__DDL_DataStoreGetNewArrivedNotificationsParam.cpp"
 #include "nex__DDL_DataStoreGetNotificationUrlParam.cpp"
 #include "nex__DDL_DataStoreGetSpecificMetaParam.cpp"
 #include "nex__DDL_DataStoreGetSpecificMetaParamV1.cpp"

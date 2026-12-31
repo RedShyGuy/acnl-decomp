@@ -82,13 +82,6 @@ void* SvPrepareSaveWrite(const void* data, u32 size, u32 offset)
     return part;
 }
 
-// (a removed call, falls through into SvGetExhibition)
-// 0x005CB1C8 (name is ours)
-SvExhibition* SvGetExhibitionEntry()
-{
-    return SvGetExhibition();
-}
-
 // 0x005CB1CC (name is ours)
 SvExhibition* SvGetExhibition()
 {

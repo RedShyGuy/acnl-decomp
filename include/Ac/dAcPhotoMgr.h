@@ -56,7 +56,7 @@ public:
 
     // the begin / update functions of the states
     void BeginOrder(); // 0x0018DF54
-    void UpdateOrder(); // 0x0052CB80 (folded)
+    void UpdateOrder(); // 0x0052CB80
     void BeginStart(); // 0x0018E07C
     void UpdateStart(); // 0x0018DF58
     void BeginTalk(); // 0x0018DD3C

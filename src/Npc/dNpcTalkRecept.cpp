@@ -970,11 +970,10 @@ void NpcTalkRecept::StartCamera(bool isFocus)
 }
 
 // 0x00231F3C slot 0xE4
-void NpcTalkRecept::OnTag13_0(const script::Tag* tag)
+void NpcTalkRecept::OnTag13_0(SeID sound)
 {
     if (m_pNpc != NULL) {
-        // (the original passes the pointer on as the id of the sound)
-        m_pNpc->m_Audio.StartSound(reinterpret_cast<u32>(tag));
+        m_pNpc->m_Audio.StartSound(sound);
     }
 }
 
@@ -1781,7 +1780,7 @@ s32 NpcTalkRecept::OnGameEvent(libms::Flow* flow, const libms::FlowNodeEvent& no
 }
 
 // 0x00238FA8 slot 0xF0
-void NpcTalkRecept::OnTag13_5(const script::Tag*)
+void NpcTalkRecept::OnTag13_5()
 {
     m_Mood = MOOD_NONE;
 }
@@ -2315,4 +2314,14 @@ const sead::FixedSafeString<32>* NpcTalkRecept::GetFlowName() const
 const sead::FixedSafeString<32>* NpcTalkRecept::GetMessageFile() const
 {
     return ITalkRecept::m_pOwner != NULL ? ITalkRecept::m_pOwner->GetMessageFile() : NULL;
+}
+
+// 0x0029323C (name is ours) the money of the talk of a villager goes
+void BsTimeBelWindow::HideMoneyOfTalk(NpcTalkRecept* recept)
+{
+    if (!recept->m_Flags.Test(NpcTalkRecept::FLAG_MONEY_7)) {
+        return;
+    }
+    recept->m_Flags.Set(NpcTalkRecept::FLAG_MONEY_7, false);
+    HideMoney();
 }

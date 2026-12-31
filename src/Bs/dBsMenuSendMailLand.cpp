@@ -527,3 +527,16 @@ BsMenuSendMailLand::BsMenuSendMailLand()
     : m_PlacedMask(0), m_NameIndex(-1), m_PendingNameIndex(-1), m_SelectedIndex(0), m_InitStep(0), m_IsBusy(true)
 {
 }
+
+// 0x0027490C
+void BsMenuSendMailLand::Trans_Out()
+{
+    m_LetterWindow.RequestOut();
+    m_Post.StartOut();
+}
+
+// 0x00274A14
+void BsMenuSendMailLand::Trans_ButtonIn()
+{
+    m_Post.StartButtonIn();
+}

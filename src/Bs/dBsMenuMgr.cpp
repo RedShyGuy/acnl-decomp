@@ -1415,12 +1415,6 @@ bool BsMenuMgr::OpenNextBestFriendList()
     return result;
 }
 
-// 0x006D43BC
-bool BsMenuMgr::OpenNextCommonDialogForResult()
-{
-    return OpenCommonDialogForResult(true);
-}
-
 // 0x006D43C4
 bool BsMenuMgr::OpenCommonDialogForResult(bool isNext)
 {
@@ -1892,12 +1886,6 @@ oml::framework::Result BsMenuMgr::Finalize()
     }
     s_pInstance = NULL;
     return oml::framework::RESULT_SUCCESS;
-}
-
-// 0x006D51A8
-bool BsMenuMgr::IsMenuIdle(const AcPlayer* /* player */)
-{
-    return IsIdle();
 }
 
 // 0x006D51E4

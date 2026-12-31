@@ -170,3 +170,10 @@ const SvExhibitionSection* SvExhibition::GetSection(u8 section) const
     }
     return &sections[section];
 }
+
+// 0x0071E4BC
+bool SvExhibition::IsChecksumValid(bool isLogged) const
+{
+    (void)isLogged;
+    return checksum == SvCalcChecksum(&checksum + 1, sizeof(*this) - sizeof(checksum));
+}

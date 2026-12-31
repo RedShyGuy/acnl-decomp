@@ -74,12 +74,12 @@ public:
     void State_LockResult(); // 0x006A3214
     void Enter_LockSucceeded(); // 0x006A3538
     void State_LockSucceeded(); // 0x006A34DC
-    // the same for a save that continues the network game (the transition folded with netgame::StartSaveContinue)
+    // the same for a save that continues the network game
     void Enter_LockContinue(); // 0x006A2FA8
     void State_LockContinue(); // 0x006A2ECC
     void Enter_LockContinueResult(); // 0x006A3114
     void State_LockContinueResult(); // 0x006A301C
-    void Enter_LockContinueSucceeded(); // 0x006273E8 (folded)
+    void Enter_LockContinueSucceeded(); // 0x006273E8
     void State_LockContinueSucceeded(); // 0x006A32E0
     // "なにもしない" (do nothing)
     void Enter_DoNothing(); // 0x006A2BC8

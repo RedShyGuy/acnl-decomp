@@ -466,3 +466,10 @@ BsMenuMailbox::BsMenuMailbox()
       m_IsClosed(false)
 {
 }
+
+// 0x002747FC
+void BsMenuMailbox::Trans_In()
+{
+    m_LetterWindow.RequestIn();
+    m_Post.StartIn();
+}

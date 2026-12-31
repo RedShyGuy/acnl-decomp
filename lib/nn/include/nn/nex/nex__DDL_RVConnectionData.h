@@ -26,7 +26,9 @@ public:
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
         if (!isWithoutHeader) {
-            start = DDLStructure::BeginAdd(pMessage, data.m_StructureVersion, 1);
+            DDLStructure::AddVersion(pMessage, data.m_StructureVersion, 1);
+            start = pMessage->m_pBuffer->m_ContentSize;
+            _Type_uint32::Add(pMessage, 0);
         }
         _Type_stationurl::Add(pMessage, data.m_urlRegularProtocols);
         _Type_std_list<_Type_byte>::Add(pMessage, data.m_lstSpecialProtocols);
@@ -36,7 +38,10 @@ public:
                 u64 currentUTCTime = data.m_currentUTCTime;
                 pMessage->AppendRaw(reinterpret_cast<const u8*>(&currentUTCTime), sizeof(u64));
             }
-            DDLStructure::EndAdd(pMessage, start);
+            u32 end = pMessage->m_pBuffer->m_ContentSize;
+            pMessage->SetLength(start);
+            _Type_uint32::Add(pMessage, end - start - sizeof(u32));
+            pMessage->SetLength(end);
         }
     }
     static void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_RVConnectionData* pData); // 0x0039BD24

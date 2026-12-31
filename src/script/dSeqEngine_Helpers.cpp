@@ -8,6 +8,7 @@
 #include "script/dInsert.h"
 #include "script/dInsertSearcher.h"
 #include "script/dPhrase.h"
+#include "script/dPhraseWords.h"
 #include "script/dScriptExtern.h"
 #include "script/dSearcher.h"
 #include "script/dSeqEngine.h"
@@ -88,7 +89,7 @@ void SelectWidestText(s32* pIndex, const TextPtr* texts, const u16* lengths, s32
 // 0x005D9004
 void SeqEngine::InsertWord2B0Range(Phrase* phrase, const Tag* tag)
 {
-    IWord* word = phrase->GetInsert()->GetWord2B0();
+    IWord* word = phrase->m_pInsert->GetWord2B0();
     const IWord* constWord = word;
     const char16* text = constWord->GetWord();
     if (text == NULL || word->GetSize() == 0 || *text == 0) {
@@ -128,7 +129,7 @@ void SeqEngine::InsertWord238(Phrase* phrase, const Tag* tag, u32 isColor)
     if (isColor) {
         m_Frame.color = 3;
     }
-    IWord* word = phrase->GetInsert()->GetWord238();
+    IWord* word = phrase->m_pInsert->GetWord238();
     WordFix<9> name;
     Func56DE5C(&name, 4);
     bool isSame = IsEqualWord(word, &name);
@@ -238,12 +239,14 @@ void SeqEngine::InsertNumberText5(const Tag*)
 // 0x005F22A0
 void SeqEngine::InsertWord298(Phrase* phrase, const Tag* tag, u32 isColor)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
+        InsertFrame& frame = m_Frame;
         if (isColor) {
-            m_Frame.color = 4;
+            frame.color = 4;
         }
-        m_Frame.InsertWord(phrase->GetInsert()->GetWord298(index), tag);
+        frame.InsertWord(phrase->m_pInsert->GetWord298(index), tag);
     }
 }
 
@@ -308,12 +311,14 @@ void SeqEngine::InsertNumberText6(const Tag*)
 // 0x005F24CC
 void SeqEngine::InsertTownFruit(Phrase* phrase, const Tag* tag, u32 isColor)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
+        InsertFrame& frame = m_Frame;
         if (isColor) {
-            m_Frame.color = 2;
+            frame.color = 2;
         }
-        m_Frame.InsertWord(phrase->GetInsert()->GetTownFruit(index), tag);
+        frame.InsertWord(phrase->m_pInsert->GetTownFruit(index), tag);
     }
 }
 
@@ -322,10 +327,11 @@ void SeqEngine::InsertWord2B8(Phrase* phrase, const Tag* tag, u32 isColor)
 {
     u32 index = *reinterpret_cast<const u16*>(tag->args) & 0xFF;
     if (index < 10) {
+        InsertFrame& frame = m_Frame;
         if (isColor) {
-            m_Frame.color = 4;
+            frame.color = 4;
         }
-        m_Frame.InsertWord(phrase->GetInsert()->GetWord2B8(index), tag);
+        frame.InsertWord(phrase->m_pInsert->GetWord2B8(index), tag);
     }
 }
 
@@ -334,10 +340,11 @@ void SeqEngine::InsertWord2B4(Phrase* phrase, const Tag* tag, u32 isColor)
 {
     u32 index = *reinterpret_cast<const u16*>(tag->args) & 0xFF;
     if (index < 10) {
+        InsertFrame& frame = m_Frame;
         if (isColor) {
-            m_Frame.color = 3;
+            frame.color = 3;
         }
-        m_Frame.InsertWord(phrase->GetInsert()->GetWord2B4(index), tag);
+        frame.InsertWord(phrase->m_pInsert->GetWord2B4(index), tag);
     }
 }
 
@@ -418,12 +425,14 @@ void SeqEngine::InsertPatchimForm(Insert*, const Tag* tag, u32 isRieulFree)
 // 0x005F2A5C
 void SeqEngine::InsertWord228(Phrase* phrase, const Tag* tag, u32 isColor)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
+        InsertFrame& frame = m_Frame;
         if (isColor) {
-            m_Frame.color = 4;
+            frame.color = 4;
         }
-        m_Frame.InsertWord(phrase->GetInsert()->GetWord228(index), tag);
+        frame.InsertWord(phrase->m_pInsert->GetWord228(index), tag);
     }
 }
 
@@ -432,11 +441,11 @@ void SeqEngine::InsertTag5_24OrWord278(Phrase* phrase, const Tag* tag)
 {
     if (GetRegion() != event::REGION_JAPAN) {
         if (*reinterpret_cast<const u8*>(tag->args) < 10) {
-            m_Frame.InsertWord(phrase->GetInsert()->GetTag5_24(), tag);
+            m_Frame.InsertWord(phrase->m_pInsert->GetTag5_24(), tag);
         }
     } else {
         if (*reinterpret_cast<const u8*>(tag->args) < 10) {
-            m_Frame.InsertWord(phrase->GetInsert()->GetWord278(), tag);
+            m_Frame.InsertWord(phrase->m_pInsert->GetWord278(), tag);
         }
     }
 }
@@ -466,10 +475,11 @@ void SeqEngine::InsertWord2CC(Phrase* phrase, const Tag* tag, u32 isColor)
 {
     u32 index = *reinterpret_cast<const u16*>(tag->args) & 0xFF;
     if (index < 10) {
+        InsertFrame& frame = m_Frame;
         if (isColor) {
-            m_Frame.color = 2;
+            frame.color = 2;
         }
-        m_Frame.InsertWord(phrase->GetInsert()->GetWord2CC(index), tag);
+        frame.InsertWord(phrase->m_pInsert->GetWord2CC(index), tag);
     }
 }
 
@@ -478,10 +488,11 @@ void SeqEngine::InsertWord2C0(Phrase* phrase, const Tag* tag, u32 isColor)
 {
     u32 index = *reinterpret_cast<const u16*>(tag->args) & 0xFF;
     if (index < 10) {
+        InsertFrame& frame = m_Frame;
         if (isColor) {
-            m_Frame.color = 2;
+            frame.color = 2;
         }
-        m_Frame.InsertWord(phrase->GetInsert()->GetWord2C0(index), tag);
+        frame.InsertWord(phrase->m_pInsert->GetWord2C0(index), tag);
     }
 }
 
@@ -490,10 +501,11 @@ void SeqEngine::InsertWord2BC(Phrase* phrase, const Tag* tag, u32 isColor)
 {
     u32 index = *reinterpret_cast<const u16*>(tag->args) & 0xFF;
     if (index < 10) {
+        InsertFrame& frame = m_Frame;
         if (isColor) {
-            m_Frame.color = 1;
+            frame.color = 1;
         }
-        m_Frame.InsertWord(phrase->GetInsert()->GetWord2BC(index), tag);
+        frame.InsertWord(phrase->m_pInsert->GetWord2BC(index), tag);
     }
 }
 
@@ -547,24 +559,28 @@ void SeqEngine::InsertGender(Insert* insert, const Tag* tag)
 // 0x005F3160
 void SeqEngine::InsertWord284(Phrase* phrase, const Tag* tag, u32 isColor)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
+        InsertFrame& frame = m_Frame;
         if (isColor) {
-            m_Frame.color = 3;
+            frame.color = 3;
         }
-        m_Frame.InsertWord(phrase->GetInsert()->GetWord284(index), tag);
+        frame.InsertWord(phrase->m_pInsert->GetWord284(index), tag);
     }
 }
 
 // 0x005F31CC
 void SeqEngine::InsertWord280(Phrase* phrase, const Tag* tag, u32 isColor)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
+        InsertFrame& frame = m_Frame;
         if (isColor) {
-            m_Frame.color = 3;
+            frame.color = 3;
         }
-        m_Frame.InsertWord(phrase->GetInsert()->GetWord280(index), tag);
+        frame.InsertWord(phrase->m_pInsert->GetWord280(index), tag);
     }
 }
 
@@ -573,10 +589,11 @@ void SeqEngine::InsertWord2DC(Phrase* phrase, const Tag* tag, u32 isColor)
 {
     u32 index = *reinterpret_cast<const u16*>(tag->args) & 0xFF;
     if (index < 10) {
+        InsertFrame& frame = m_Frame;
         if (isColor) {
-            m_Frame.color = 3;
+            frame.color = 3;
         }
-        m_Frame.InsertWord(phrase->GetInsert()->GetWord2DC(index), tag);
+        frame.InsertWord(phrase->m_pInsert->GetWord2DC(index), tag);
     }
 }
 
@@ -626,21 +643,23 @@ void SeqEngine::InsertEpenthesis(Insert* insert, const Tag*, EpenthesisEngine* e
 void SeqEngine::InsertTag5_22OrTag5_23(Phrase* phrase, const Tag* tag)
 {
     if (GetRegion() != event::REGION_JAPAN) {
-        m_Frame.InsertWord(phrase->GetInsert()->GetAmPm(), tag);
+        m_Frame.InsertWord(phrase->m_pInsert->GetAmPm(), tag);
     } else {
-        m_Frame.InsertWord(phrase->GetInsert()->GetPartOfDayText(), tag);
+        m_Frame.InsertWord(phrase->m_pInsert->GetPartOfDayText(), tag);
     }
 }
 
 // 0x005F352C
 void SeqEngine::InsertWord2AC(Phrase* phrase, const Tag* tag, u8 kind, u32 color)
 {
+    InsertFrame& frame = m_Frame;
     if (color != InsertFrame::COLOR_NONE) {
-        m_Frame.color = color;
+        frame.color = color;
     }
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(phrase->GetInsert()->GetWord2AC(kind, index), tag);
+        frame.InsertWord(phrase->GetWord2AC(kind, index), tag);
     }
 }
 
@@ -697,10 +716,11 @@ void SeqEngine::InsertWord2D8(Phrase* phrase, const Tag* tag, u32 isColor)
 {
     u32 index = *reinterpret_cast<const u16*>(tag->args) & 0xFF;
     if (index < 10) {
+        InsertFrame& frame = m_Frame;
         if (isColor) {
-            m_Frame.color = 2;
+            frame.color = 2;
         }
-        m_Frame.InsertWord(phrase->GetInsert()->GetWord2D8(index), tag);
+        frame.InsertWord(phrase->m_pInsert->GetWord2D8(index), tag);
     }
 }
 

@@ -59,81 +59,66 @@ void InsertEngine::TagSecond(const Tag* tag)
     m_pInsert->UpdateDateSecond();
 }
 
+// (inline) the numbers and the words 2AC by their kind
+inline void InsertEngine::UpdateNumber(const Tag* tag, u32 kind)
+{
+    u8 index;
+    u8 value;
+    ReadTagArgs(tag, &index, &value);
+    bool flag = value != 0;
+    if (index < 16) {
+        m_pInsert->UpdateNumber(index, kind, flag);
+    }
+}
+
+inline void InsertEngine::UpdateWord2AC(const Tag* tag, u32 kind)
+{
+    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    if (index < 10) {
+        m_pInsert->UpdateWord2AC(kind, index);
+    }
+}
+
 // 0x005E2AA4
 void InsertEngine::TagNumber1(const Tag* tag)
 {
-    const u8* args = reinterpret_cast<const u8*>(tag->args);
-    u32 index = args[0];
-    bool flag = args[1] != 0;
-    if (index < 16) {
-        m_pInsert->UpdateNumber(index, 1, flag);
-    }
+    UpdateNumber(tag, 1);
 }
 
 // 0x005E2AD8
 void InsertEngine::TagNumber2(const Tag* tag)
 {
-    const u8* args = reinterpret_cast<const u8*>(tag->args);
-    u32 index = args[0];
-    bool flag = args[1] != 0;
-    if (index < 16) {
-        m_pInsert->UpdateNumber(index, 2, flag);
-    }
+    UpdateNumber(tag, 2);
 }
 
 // 0x005E2B0C
 void InsertEngine::TagNumber3(const Tag* tag)
 {
-    const u8* args = reinterpret_cast<const u8*>(tag->args);
-    u32 index = args[0];
-    bool flag = args[1] != 0;
-    if (index < 16) {
-        m_pInsert->UpdateNumber(index, 3, flag);
-    }
+    UpdateNumber(tag, 3);
 }
 
 // 0x005E2B40
 void InsertEngine::TagNumber4(const Tag* tag)
 {
-    const u8* args = reinterpret_cast<const u8*>(tag->args);
-    u32 index = args[0];
-    bool flag = args[1] != 0;
-    if (index < 16) {
-        m_pInsert->UpdateNumber(index, 4, flag);
-    }
+    UpdateNumber(tag, 4);
 }
 
 // 0x005E2B74
 void InsertEngine::TagNumber5(const Tag* tag)
 {
-    const u8* args = reinterpret_cast<const u8*>(tag->args);
-    u32 index = args[0];
-    bool flag = args[1] != 0;
-    if (index < 16) {
-        m_pInsert->UpdateNumber(index, 5, flag);
-    }
+    UpdateNumber(tag, 5);
 }
 
 // 0x005E2BA8
 void InsertEngine::TagNumber6(const Tag* tag)
 {
-    const u8* args = reinterpret_cast<const u8*>(tag->args);
-    u32 index = args[0];
-    bool flag = args[1] != 0;
-    if (index < 16) {
-        m_pInsert->UpdateNumber(index, 6, flag);
-    }
+    UpdateNumber(tag, 6);
 }
 
 // 0x005E2BDC
 void InsertEngine::TagNumber7(const Tag* tag)
 {
-    const u8* args = reinterpret_cast<const u8*>(tag->args);
-    u32 index = args[0];
-    bool flag = args[1] != 0;
-    if (index < 16) {
-        m_pInsert->UpdateNumber(index, 7, flag);
-    }
+    UpdateNumber(tag, 7);
 }
 
 // 0x005E2DD4
@@ -209,10 +194,7 @@ void InsertEngine::Tag4_20(const Tag* tag)
 void InsertEngine::OnTagGroup4(const Tag* tag)
 {
     if (static_cast<u32>(tag->index) < 21) {
-        TagFunc func = s_Group4Funcs[tag->index];
-        if (func != NULL) {
-            (this->*func)(tag);
-        }
+        (this->*s_Group4Funcs[tag->index])(tag);
     }
 }
 
@@ -309,9 +291,10 @@ void InsertEngine::TagGenderText(const Tag* tag)
 // 0x005E2950
 void InsertEngine::TagDrink(const Tag* tag)
 {
-    const u8* args = reinterpret_cast<const u8*>(tag->args);
-    u32 index = args[0];
-    bool flag = args[1] != 0;
+    u8 index;
+    u8 value;
+    ReadTagArgs(tag, &index, &value);
+    bool flag = value != 0;
     if (index < 10) {
         m_pInsert->UpdateDrink(index, flag);
     }
@@ -320,9 +303,10 @@ void InsertEngine::TagDrink(const Tag* tag)
 // 0x005E2C34
 void InsertEngine::TagObject(const Tag* tag)
 {
-    const u8* args = reinterpret_cast<const u8*>(tag->args);
-    u32 index = args[0];
-    bool flag = args[1] != 0;
+    u8 index;
+    u8 value;
+    ReadTagArgs(tag, &index, &value);
+    bool flag = value != 0;
     if (index < 10) {
         m_pInsert->UpdateObject(index, flag);
     }
@@ -331,9 +315,10 @@ void InsertEngine::TagObject(const Tag* tag)
 // 0x005E2A74
 void InsertEngine::TagSweets(const Tag* tag)
 {
-    const u8* args = reinterpret_cast<const u8*>(tag->args);
-    u32 index = args[0];
-    bool flag = args[1] != 0;
+    u8 index;
+    u8 value;
+    ReadTagArgs(tag, &index, &value);
+    bool flag = value != 0;
     if (index < 10) {
         m_pInsert->UpdateSweets(index, flag);
     }
@@ -342,9 +327,10 @@ void InsertEngine::TagSweets(const Tag* tag)
 // 0x005E2A44
 void InsertEngine::TagSports(const Tag* tag)
 {
-    const u8* args = reinterpret_cast<const u8*>(tag->args);
-    u32 index = args[0];
-    bool flag = args[1] != 0;
+    u8 index;
+    u8 value;
+    ReadTagArgs(tag, &index, &value);
+    bool flag = value != 0;
     if (index < 10) {
         m_pInsert->UpdateSports(index, flag);
     }
@@ -353,9 +339,10 @@ void InsertEngine::TagSports(const Tag* tag)
 // 0x005E2990
 void InsertEngine::TagHobby(const Tag* tag)
 {
-    const u8* args = reinterpret_cast<const u8*>(tag->args);
-    u32 index = args[0];
-    bool flag = args[1] != 0;
+    u8 index;
+    u8 value;
+    ReadTagArgs(tag, &index, &value);
+    bool flag = value != 0;
     if (index < 10) {
         m_pInsert->UpdateHobby(index, flag);
     }
@@ -364,9 +351,10 @@ void InsertEngine::TagHobby(const Tag* tag)
 // 0x005E2898
 void InsertEngine::TagFood(const Tag* tag)
 {
-    const u8* args = reinterpret_cast<const u8*>(tag->args);
-    u32 index = args[0];
-    bool flag = args[1] != 0;
+    u8 index;
+    u8 value;
+    ReadTagArgs(tag, &index, &value);
+    bool flag = value != 0;
     if (index < 10) {
         m_pInsert->UpdateFood(index, flag);
     }
@@ -375,9 +363,10 @@ void InsertEngine::TagFood(const Tag* tag)
 // 0x005E29C0
 void InsertEngine::TagMusic(const Tag* tag)
 {
-    const u8* args = reinterpret_cast<const u8*>(tag->args);
-    u32 index = args[0];
-    bool flag = args[1] != 0;
+    u8 index;
+    u8 value;
+    ReadTagArgs(tag, &index, &value);
+    bool flag = value != 0;
     if (index < 10) {
         m_pInsert->UpdateMusic(index, flag);
     }
@@ -386,9 +375,10 @@ void InsertEngine::TagMusic(const Tag* tag)
 // 0x005E2E1C
 void InsertEngine::Tag5_21(const Tag* tag)
 {
-    const u8* args = reinterpret_cast<const u8*>(tag->args);
-    u32 index = args[0];
-    bool flag = args[1] != 0;
+    u8 index;
+    u8 value;
+    ReadTagArgs(tag, &index, &value);
+    bool flag = value != 0;
     if (index < 10) {
         m_pInsert->UpdateTag5_21(index, flag);
     }
@@ -467,9 +457,10 @@ void InsertEngine::Tag5_28(const Tag* tag)
 // 0x005E2868
 void InsertEngine::TagBook(const Tag* tag)
 {
-    const u8* args = reinterpret_cast<const u8*>(tag->args);
-    u32 index = args[0];
-    bool flag = args[1] != 0;
+    u8 index;
+    u8 value;
+    ReadTagArgs(tag, &index, &value);
+    bool flag = value != 0;
     if (index < 10) {
         m_pInsert->UpdateBook(index, flag);
     }
@@ -539,10 +530,7 @@ void InsertEngine::Tag5_37(const Tag* tag)
 void InsertEngine::OnTagGroup5(const Tag* tag)
 {
     if (static_cast<u32>(tag->index) < 38) {
-        TagFunc func = s_Group5Funcs[tag->index];
-        if (func != NULL) {
-            (this->*func)(tag);
-        }
+        (this->*s_Group5Funcs[tag->index])(tag);
     }
 }
 
@@ -648,20 +636,14 @@ void InsertEngine::Tag17_10(const Tag* tag)
 void InsertEngine::OnTagGroup17(const Tag* tag)
 {
     if (static_cast<u32>(tag->index) < 11) {
-        TagFunc func = s_Group17Funcs[tag->index];
-        if (func != NULL) {
-            (this->*func)(tag);
-        }
+        (this->*s_Group17Funcs[tag->index])(tag);
     }
 }
 
 // 0x005E3308
 void InsertEngine::Tag18_0(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
-    if (index < 10) {
-        m_pInsert->UpdateWord2AC(0, index);
-    }
+    UpdateWord2AC(tag, 0);
 }
 
 // 0x005E344C
@@ -679,46 +661,31 @@ void InsertEngine::Tag18_2(const Tag* tag)
 // 0x005E35B8
 void InsertEngine::Tag18_3(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
-    if (index < 10) {
-        m_pInsert->UpdateWord2AC(1, index);
-    }
+    UpdateWord2AC(tag, 1);
 }
 
 // 0x005E358C
 void InsertEngine::Tag18_4(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
-    if (index < 10) {
-        m_pInsert->UpdateWord2AC(2, index);
-    }
+    UpdateWord2AC(tag, 2);
 }
 
 // 0x005E304C
 void InsertEngine::Tag18_5(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
-    if (index < 10) {
-        m_pInsert->UpdateWord2AC(3, index);
-    }
+    UpdateWord2AC(tag, 3);
 }
 
 // 0x005E3334
 void InsertEngine::Tag18_6(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
-    if (index < 10) {
-        m_pInsert->UpdateWord2AC(4, index);
-    }
+    UpdateWord2AC(tag, 4);
 }
 
 // 0x005E3420
 void InsertEngine::Tag18_7(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
-    if (index < 10) {
-        m_pInsert->UpdateWord2AC(5, index);
-    }
+    UpdateWord2AC(tag, 5);
 }
 
 // 0x005E35E4
@@ -736,28 +703,19 @@ void InsertEngine::Tag18_9(const Tag* tag)
 // 0x005E3538
 void InsertEngine::Tag18_10(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
-    if (index < 10) {
-        m_pInsert->UpdateWord2AC(6, index);
-    }
+    UpdateWord2AC(tag, 6);
 }
 
 // 0x005E3630
 void InsertEngine::Tag18_11(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
-    if (index < 10) {
-        m_pInsert->UpdateWord2AC(7, index);
-    }
+    UpdateWord2AC(tag, 7);
 }
 
 // 0x005E2F98
 void InsertEngine::Tag18_12(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
-    if (index < 10) {
-        m_pInsert->UpdateWord2AC(13, index);
-    }
+    UpdateWord2AC(tag, 13);
 }
 
 // 0x005E3360
@@ -793,19 +751,13 @@ void InsertEngine::Tag18_17(const Tag* tag)
 // 0x005E3278
 void InsertEngine::Tag18_18(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
-    if (index < 10) {
-        m_pInsert->UpdateWord2AC(8, index);
-    }
+    UpdateWord2AC(tag, 8);
 }
 
 // 0x005E3078
 void InsertEngine::Tag18_19(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
-    if (index < 10) {
-        m_pInsert->UpdateWord2AC(9, index);
-    }
+    UpdateWord2AC(tag, 9);
 }
 
 // 0x005E2DF8
@@ -823,28 +775,19 @@ void InsertEngine::Tag18_21(const Tag* tag)
 // 0x005E324C
 void InsertEngine::Tag18_22(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
-    if (index < 10) {
-        m_pInsert->UpdateWord2AC(10, index);
-    }
+    UpdateWord2AC(tag, 10);
 }
 
 // 0x005E30B8
 void InsertEngine::Tag18_23(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
-    if (index < 10) {
-        m_pInsert->UpdateWord2AC(11, index);
-    }
+    UpdateWord2AC(tag, 11);
 }
 
 // 0x005E30E4
 void InsertEngine::Tag18_24(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
-    if (index < 10) {
-        m_pInsert->UpdateWord2AC(12, index);
-    }
+    UpdateWord2AC(tag, 12);
 }
 
 // 0x005E3110
@@ -911,10 +854,7 @@ void InsertEngine::Tag18_34(const Tag* tag)
 void InsertEngine::OnTagGroup18(const Tag* tag)
 {
     if (static_cast<u32>(tag->index) < 35) {
-        TagFunc func = s_Group18Funcs[tag->index];
-        if (func != NULL) {
-            (this->*func)(tag);
-        }
+        (this->*s_Group18Funcs[tag->index])(tag);
     }
 }
 

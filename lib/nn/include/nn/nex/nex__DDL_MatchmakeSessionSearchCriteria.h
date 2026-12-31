@@ -35,13 +35,20 @@ public:
         pData->m_StructureVersion = 0;
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 size = 0;
-        if (!isWithoutHeader && !DDLStructure::BeginExtract(pMessage, &pData->m_StructureVersion, &size)) {
-            return;
+        if (!isWithoutHeader) {
+            pMessage->ExtractPrimitive(&pData->m_StructureVersion);
+            if (pMessage->m_IsError) {
+                return;
+            }
+            pMessage->ExtractPrimitive(&size);
+            if (pMessage->m_IsError) {
+                return;
+            }
         }
+        u32 start = pMessage->m_Position;
         if (pMessage->m_IsError) {
             return;
         }
-        u32 start = pMessage->m_Position;
         _Type_qvector<_Type_string>::Extract(pMessage, &pData->m_Attributes);
         if (pMessage->m_IsError) {
             return;

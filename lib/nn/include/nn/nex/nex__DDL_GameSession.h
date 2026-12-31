@@ -31,7 +31,8 @@ public:
     {
         _DDL_Gathering::Add(pMessage, data);
         if (!pMessage->m_IsWithoutStructureHeader) {
-            DDLStructure::BeginAdd(pMessage, data.m_StructureVersion);
+            DDLStructure::AddVersion(pMessage, data.m_StructureVersion, 0);
+            _Type_uint32::Add(pMessage, 0);
         }
     }
     // (inline)
@@ -44,7 +45,11 @@ public:
         pData->m_StructureVersion = 0;
         u32 size = 0;
         if (!pMessage->m_IsWithoutStructureHeader) {
-            DDLStructure::BeginExtractInline(pMessage, &pData->m_StructureVersion, &size);
+            pMessage->ExtractPrimitive(&pData->m_StructureVersion);
+            if (pMessage->m_IsError) {
+                return;
+            }
+            pMessage->ExtractPrimitive(&size);
         }
     }
 

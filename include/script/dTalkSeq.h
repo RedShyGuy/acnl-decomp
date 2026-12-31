@@ -76,6 +76,7 @@ public:
         }
 
         void Branch(const Tag* tag); // 0x005F7ED8
+        void Process(const Tag* tag);
 
         TalkSystem* pOwner;   // 0x000
         TalkSeq* pSeq;        // 0x004
@@ -107,9 +108,13 @@ private:
     // (inline) the flow continues at the label (negative: none); before any text the talk jumps at once
     void Branch(s32 label)
     {
-        m_pOwner->Jump(label < 0 ? -1 : label, NULL, NULL, 3);
+        if (label < 0) {
+            label = -1;
+        }
+        m_pOwner->Jump(label, NULL, NULL, 3);
         if (!m_HasText) {
-            m_pOwner->m_IsJumped = 1;
+            TalkSystem* owner = m_pOwner;
+            owner->m_IsJumped = 1;
         }
     }
     // (inline) the text stays at the tag until the next update

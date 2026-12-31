@@ -34,7 +34,7 @@ inline void ExtractGatherings(Message* pMessage, qList<GatheringHolder>* pList)
 {
     pList->clear();
     u32 count;
-    pMessage->ExtractPrimitiveInline(&count);
+    pMessage->ExtractPrimitive(&count);
     for (u32 i = 0; i < count; i++) {
         GatheringHolder holder;
         holder.StreamOut(pMessage);
@@ -46,10 +46,10 @@ inline void ExtractGatherings(Message* pMessage, qList<GatheringHolder>* pList)
 inline void ExtractReturnU64(Message* pMessage, u64* pValue)
 {
     if (pValue != NULL) {
-        pMessage->ExtractPrimitiveInline(pValue);
+        pMessage->ExtractPrimitive(pValue);
     } else {
         u64 temporary;
-        pMessage->ExtractPrimitiveInline(&temporary);
+        pMessage->ExtractPrimitive(&temporary);
     }
 }
 inline void ExtractReturnSession(Message* pMessage, MatchmakeSession* pSession)
@@ -76,28 +76,48 @@ inline void ExtractReturnGathering(Message* pMessage, GatheringHolder* pGatherin
 bool nn::nex::MatchmakeExtensionProtocolClient::CallMethod25(nn::nex::ProtocolCallContext* pContext, const nn::nex::qList<u32>& principalIds)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_25)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    _Type_qlist<_Type_uint32>::Add(&message, principalIds);
+    AddMethodID(pMessage, METHOD_25);
+    _Type_qlist<_Type_uint32>::Add(pMessage, principalIds);
     s_ProtoReturnFunctions[METHOD_25 - 1] = ProtoReturn_Method25;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C7044 (name is ours)
 bool nn::nex::MatchmakeExtensionProtocolClient::CallMethod28(nn::nex::ProtocolCallContext* pContext, const unsigned int& value1, const nn::nex::String& text, const unsigned int& value2)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_28)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&value1), sizeof(value1));
-    _Type_string::Add(&message, text);
-    message.AppendRaw(reinterpret_cast<const u8*>(&value2), sizeof(value2));
+    AddMethodID(pMessage, METHOD_28);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&value1), sizeof(value1));
+    _Type_string::Add(pMessage, text);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&value2), sizeof(value2));
     s_ProtoReturnFunctions[METHOD_28 - 1] = ProtoReturn_Method28;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C71B8 (name is ours)
@@ -105,85 +125,145 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallGetPlayingSession(nn::nex::P
                                                                      nn::nex::qList<nn::nex::PlayingSession>* pSessions)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_GET_PLAYING_SESSION)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    _Type_qlist<_Type_uint32>::Add(&message, principalIds);
+    AddMethodID(pMessage, METHOD_GET_PLAYING_SESSION);
+    _Type_qlist<_Type_uint32>::Add(pMessage, principalIds);
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pSessions);
     }
     s_ProtoReturnFunctions[METHOD_GET_PLAYING_SESSION - 1] = ProtoReturn_GetPlayingSession;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C7318 (name is ours)
 bool nn::nex::MatchmakeExtensionProtocolClient::CallOpenParticipation(nn::nex::ProtocolCallContext* pContext, const unsigned int& gatheringId)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_OPEN_PARTICIPATION)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&gatheringId), sizeof(gatheringId));
+    AddMethodID(pMessage, METHOD_OPEN_PARTICIPATION);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&gatheringId), sizeof(gatheringId));
     s_ProtoReturnFunctions[METHOD_OPEN_PARTICIPATION - 1] = ProtoReturn_OpenParticipation;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C7460 (name is ours)
 bool nn::nex::MatchmakeExtensionProtocolClient::CallCloseParticipation(nn::nex::ProtocolCallContext* pContext, const unsigned int& gatheringId)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_CLOSE_PARTICIPATION)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&gatheringId), sizeof(gatheringId));
+    AddMethodID(pMessage, METHOD_CLOSE_PARTICIPATION);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&gatheringId), sizeof(gatheringId));
     s_ProtoReturnFunctions[METHOD_CLOSE_PARTICIPATION - 1] = ProtoReturn_CloseParticipation;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C75A8 (name is ours)
 bool nn::nex::MatchmakeExtensionProtocolClient::CallMethod45(nn::nex::ProtocolCallContext* pContext, const nn::nex::AutoMatchmakeParam& param, u64* pResult)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_45)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    _DDL_AutoMatchmakeParam::Add(&message, param);
+    AddMethodID(pMessage, METHOD_45);
+    DDLClassMetaType<AutoMatchmakeParam>::Add(pMessage, param);
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResult);
     }
     s_ProtoReturnFunctions[METHOD_45 - 1] = ProtoReturn_Method45;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C7710 (name is ours)
 bool nn::nex::MatchmakeExtensionProtocolClient::CallMethod26(nn::nex::ProtocolCallContext* pContext, const nn::nex::qList<u32>& principalIds)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_26)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    _Type_qlist<_Type_uint32>::Add(&message, principalIds);
+    AddMethodID(pMessage, METHOD_26);
+    _Type_qlist<_Type_uint32>::Add(pMessage, principalIds);
     s_ProtoReturnFunctions[METHOD_26 - 1] = ProtoReturn_Method26;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C7854 (name is ours)
 bool nn::nex::MatchmakeExtensionProtocolClient::CallUpdateProgressScore(nn::nex::ProtocolCallContext* pContext, const unsigned int& gatheringId, const u8& score)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_UPDATE_PROGRESS_SCORE)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&gatheringId), sizeof(gatheringId));
-    message.AppendRaw(&score, sizeof(score));
+    AddMethodID(pMessage, METHOD_UPDATE_PROGRESS_SCORE);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&gatheringId), sizeof(gatheringId));
+    pMessage->AppendRaw(&score, sizeof(score));
     s_ProtoReturnFunctions[METHOD_UPDATE_PROGRESS_SCORE - 1] = ProtoReturn_UpdateProgressScore;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C79B0 (name is ours)
@@ -191,17 +271,27 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallAutoMatchmakePostpone(nn::ne
                                                                          const nn::nex::String& message)
 {
     Message request;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &request, lock, pContext, METHOD_AUTO_MATCHMAKE_POSTPONE)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &request;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    gathering.StreamIn(&request);
-    _Type_string::Add(&request, message);
+    AddMethodID(pMessage, METHOD_AUTO_MATCHMAKE_POSTPONE);
+    gathering.StreamIn(pMessage);
+    _Type_string::Add(pMessage, message);
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pJoinedGathering);
     }
     s_ProtoReturnFunctions[METHOD_AUTO_MATCHMAKE_POSTPONE - 1] = ProtoReturn_AutoMatchmakePostpone;
-    return EndRegistered(this, &request, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &request);
+    }
+    bool result = SendRequest(pContext, &request);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C7B34 (name is ours)
@@ -209,17 +299,27 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallBrowseMatchmakeSession(nn::n
                                                                           const nn::nex::ResultRange& range, nn::nex::qList<GatheringHolder>* pGatherings)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_BROWSE_MATCHMAKE_SESSION)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    _DDL_MatchmakeSessionSearchCriteria::Add(&message, criteria);
-    _DDL_ResultRange::Add(&message, range);
+    AddMethodID(pMessage, METHOD_BROWSE_MATCHMAKE_SESSION);
+    DDLClassMetaType<MatchmakeSessionSearchCriteria>::Add(pMessage, criteria);
+    DDLClassMetaType<ResultRange>::Add(pMessage, range);
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pGatherings);
     }
     s_ProtoReturnFunctions[METHOD_BROWSE_MATCHMAKE_SESSION - 1] = ProtoReturn_BrowseMatchmakeSession;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C7CA4 (name is ours)
@@ -227,46 +327,76 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallMethod9(nn::nex::ProtocolCal
                                                            const nn::nex::String& text)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_9)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&value1), sizeof(value1));
-    message.AppendRaw(reinterpret_cast<const u8*>(&value2), sizeof(value2));
-    message.AppendRaw(reinterpret_cast<const u8*>(&value3), sizeof(value3));
-    _Type_string::Add(&message, text);
+    AddMethodID(pMessage, METHOD_9);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&value1), sizeof(value1));
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&value2), sizeof(value2));
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&value3), sizeof(value3));
+    _Type_string::Add(pMessage, text);
     s_ProtoReturnFunctions[METHOD_9 - 1] = ProtoReturn_Method9;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C7EAC (name is ours)
 bool nn::nex::MatchmakeExtensionProtocolClient::CallUpdateApplicationBuffer(nn::nex::ProtocolCallContext* pContext, const unsigned int& gatheringId, const nn::nex::qVector<u8>& buffer)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_UPDATE_APPLICATION_BUFFER)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&gatheringId), sizeof(gatheringId));
-    _Type_qvector<_Type_byte>::AddInline(&message, buffer);
+    AddMethodID(pMessage, METHOD_UPDATE_APPLICATION_BUFFER);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&gatheringId), sizeof(gatheringId));
+    _Type_qvector<_Type_byte>::AddInline(pMessage, buffer);
     s_ProtoReturnFunctions[METHOD_UPDATE_APPLICATION_BUFFER - 1] = ProtoReturn_UpdateApplicationBuffer;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C804C (name is ours)
 bool nn::nex::MatchmakeExtensionProtocolClient::CallMethod10(nn::nex::ProtocolCallContext* pContext, nn::nex::qList<nn::nex::NotificationEvent>* pEvents, const unsigned int& value)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_10)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&value), sizeof(value));
+    AddMethodID(pMessage, METHOD_10);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&value), sizeof(value));
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pEvents);
     }
     s_ProtoReturnFunctions[METHOD_10 - 1] = ProtoReturn_Method10;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C81B0 (name is ours)
@@ -286,28 +416,48 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallModifyCurrentGameAttribute(n
                                                                               const unsigned int& value)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_MODIFY_CURRENT_GAME_ATTRIBUTE)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&gatheringId), sizeof(gatheringId));
-    message.AppendRaw(reinterpret_cast<const u8*>(&index), sizeof(index));
-    message.AppendRaw(reinterpret_cast<const u8*>(&value), sizeof(value));
+    AddMethodID(pMessage, METHOD_MODIFY_CURRENT_GAME_ATTRIBUTE);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&gatheringId), sizeof(gatheringId));
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&index), sizeof(index));
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&value), sizeof(value));
     s_ProtoReturnFunctions[METHOD_MODIFY_CURRENT_GAME_ATTRIBUTE - 1] = ProtoReturn_ModifyCurrentGameAttribute;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C8A6C (name is ours)
 bool nn::nex::MatchmakeExtensionProtocolClient::CallUpdateMatchmakeSession(nn::nex::ProtocolCallContext* pContext, const nn::nex::UpdateMatchmakeSessionParam& param)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_UPDATE_MATCHMAKE_SESSION)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    _DDL_UpdateMatchmakeSessionParam::Add(&message, param);
+    AddMethodID(pMessage, METHOD_UPDATE_MATCHMAKE_SESSION);
+    DDLClassMetaType<UpdateMatchmakeSessionParam>::Add(pMessage, param);
     s_ProtoReturnFunctions[METHOD_UPDATE_MATCHMAKE_SESSION - 1] = ProtoReturn_UpdateMatchmakeSession;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C8BB4 (name is ours)
@@ -321,16 +471,26 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallJoinMatchmakeSession(nn::nex
                                                                         nn::nex::MatchmakeSession* pSession)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_JOIN_MATCHMAKE_SESSION)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    _DDL_JoinMatchmakeSessionParam::Add(&message, param);
+    AddMethodID(pMessage, METHOD_JOIN_MATCHMAKE_SESSION);
+    DDLClassMetaType<JoinMatchmakeSessionParam>::Add(pMessage, param);
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pSession);
     }
     s_ProtoReturnFunctions[METHOD_JOIN_MATCHMAKE_SESSION - 1] = ProtoReturn_JoinMatchmakeSession;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C8E28 (name is ours)
@@ -355,16 +515,26 @@ void nn::nex::MatchmakeExtensionProtocolClient::ProtoReturn_BrowseMatchmakeSessi
 bool nn::nex::MatchmakeExtensionProtocolClient::CallAutoMatchmake(nn::nex::ProtocolCallContext* pContext, const nn::nex::AutoMatchmakeParam& param, nn::nex::MatchmakeSession* pSession)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_AUTO_MATCHMAKE)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    _DDL_AutoMatchmakeParam::Add(&message, param);
+    AddMethodID(pMessage, METHOD_AUTO_MATCHMAKE);
+    DDLClassMetaType<AutoMatchmakeParam>::Add(pMessage, param);
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pSession);
     }
     s_ProtoReturnFunctions[METHOD_AUTO_MATCHMAKE - 1] = ProtoReturn_AutoMatchmake;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C9638 (name is ours)
@@ -372,16 +542,26 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallCreateMatchmakeSession(nn::n
                                                                           nn::nex::MatchmakeSession* pSession)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_CREATE_MATCHMAKE_SESSION)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    _DDL_CreateMatchmakeSessionParam::Add(&message, param);
+    AddMethodID(pMessage, METHOD_CREATE_MATCHMAKE_SESSION);
+    DDLClassMetaType<CreateMatchmakeSessionParam>::Add(pMessage, param);
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pSession);
     }
     s_ProtoReturnFunctions[METHOD_CREATE_MATCHMAKE_SESSION - 1] = ProtoReturn_CreateMatchmakeSession;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C9888 (name is ours)
@@ -400,13 +580,23 @@ void nn::nex::MatchmakeExtensionProtocolClient::ProtoReturn_Method10(nn::nex::Me
 bool nn::nex::MatchmakeExtensionProtocolClient::CallClearMatchmakeSessionSystemPassword(nn::nex::ProtocolCallContext* pContext, const unsigned int& gatheringId)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_CLEAR_MATCHMAKE_SESSION_SYSTEM_PASSWORD)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&gatheringId), sizeof(gatheringId));
+    AddMethodID(pMessage, METHOD_CLEAR_MATCHMAKE_SESSION_SYSTEM_PASSWORD);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&gatheringId), sizeof(gatheringId));
     s_ProtoReturnFunctions[METHOD_CLEAR_MATCHMAKE_SESSION_SYSTEM_PASSWORD - 1] = ProtoReturn_ClearMatchmakeSessionSystemPassword;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C9FC0 (name is ours)
@@ -420,32 +610,52 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallGenerateMatchmakeSessionSyst
                                                                                           nn::nex::String* pPassword)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_GENERATE_MATCHMAKE_SESSION_SYSTEM_PASSWORD)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&gatheringId), sizeof(gatheringId));
+    AddMethodID(pMessage, METHOD_GENERATE_MATCHMAKE_SESSION_SYSTEM_PASSWORD);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&gatheringId), sizeof(gatheringId));
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pPassword);
     }
     s_ProtoReturnFunctions[METHOD_GENERATE_MATCHMAKE_SESSION_SYSTEM_PASSWORD - 1] = ProtoReturn_GenerateMatchmakeSessionSystemPassword;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003CA1A0 (name is ours)
 bool nn::nex::MatchmakeExtensionProtocolClient::CallGetMatchmakeSession(nn::nex::ProtocolCallContext* pContext, const unsigned int& gatheringId, nn::nex::MatchmakeSession* pSession)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_GET_MATCHMAKE_SESSION)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&gatheringId), sizeof(gatheringId));
+    AddMethodID(pMessage, METHOD_GET_MATCHMAKE_SESSION);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&gatheringId), sizeof(gatheringId));
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pSession);
     }
     s_ProtoReturnFunctions[METHOD_GET_MATCHMAKE_SESSION - 1] = ProtoReturn_GetMatchmakeSession;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003CA304 (name is ours)

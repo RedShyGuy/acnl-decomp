@@ -115,11 +115,7 @@ struct SvExhibition
     {
         return SvCalcChecksum(&checksum + 1, sizeof(*this) - sizeof(checksum));
     }
-    bool IsChecksumValid(bool isLogged) const // 0x0071E4BC
-    {
-        (void)isLogged;
-        return checksum == SvCalcChecksum(&checksum + 1, sizeof(*this) - sizeof(checksum));
-    }
+    bool IsChecksumValid(bool isLogged) const; // 0x0071E4BC
 
     static const u32 SECTION_NUM = 3;
 

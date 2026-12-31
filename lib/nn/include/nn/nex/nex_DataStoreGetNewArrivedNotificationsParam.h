@@ -21,8 +21,5 @@ public:
 };
 ASSERT_SIZE(DataStoreGetNewArrivedNotificationsParam, 0x18);
 
-// (out of line)
-template <>
-void DDLClassMetaType<DataStoreGetNewArrivedNotificationsParam>::Add(Message* pMessage, const nn::nex::DataStoreGetNewArrivedNotificationsParam& value);
 } // namespace nex
 } // namespace nn

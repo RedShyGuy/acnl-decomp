@@ -83,12 +83,6 @@ PlayerSaveNumber SvGetPlayerSaveNo(netgame::PlayerNo player)
     return SvIsAnyPlayerSaveNo(save) ? save : PLAYER_SAVE_NUMBER_INVALID;
 }
 
-// 0x002FEB28 (name is ours)
-SvPlayer* SvGetNetPlayerEntry(netgame::PlayerNo player)
-{
-    return SvGetNetPlayer(player);
-}
-
 // 0x002FEB2C | libgarden [tier A]
 SvPlayer* SvGetNetPlayer(netgame::PlayerNo player)
 {
@@ -221,4 +215,31 @@ u32 SvGetCurrentTownSlot()
 SvExhibition* Func537D80()
 {
     return SvGetExhibition();
+}
+
+// (a removed call, falls through into SvGetExhibition)
+// 0x005CB1C8 (name is ours)
+SvExhibition* SvGetExhibitionEntry()
+{
+    return SvGetExhibition();
+}
+
+// 0x001E0818 (name is ours)
+void SetSharedTransferableId(u32 isSet)
+{
+    if (isSet) {
+        GetSharedData()->unk_0x0.SetTransferableId();
+    } else {
+        GetSharedData()->unk_0x0.ClearTransferableId();
+    }
+}
+
+// 0x001E0870 (name is ours)
+void SetSharedUnk_0x1_0(u32 isSet)
+{
+    if (isSet) {
+        GetSharedData()->unk_0x0.SetUnk_0x1_0();
+    } else {
+        GetSharedData()->unk_0x0.ClearUnk_0x1_0();
+    }
 }

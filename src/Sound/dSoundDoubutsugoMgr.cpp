@@ -593,12 +593,6 @@ void SoundDoubutsugoMgr::Queue(u16 c, s32 level)
     }
 }
 
-// 0x002E7A30
-void SoundMgr::SetSpeechFilter(bool isOn)
-{
-    m_DoubutsugoMgr.SetFilter(isOn);
-}
-
 // 0x007217B0
 u32 SoundDoubutsugoMgr::ConvertChar(u32 c) const
 {

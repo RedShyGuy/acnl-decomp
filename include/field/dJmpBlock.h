@@ -62,14 +62,14 @@ public:
     s32 GetHeightWest() const; // 0x0075E864
     s32 GetHeightEast() const; // 0x0075E874
 
-    FieldAttribute GetAttribute() const { return m_Attribute; } // 0x0075E644
+    FieldAttribute GetAttribute() const; // 0x0075E644
     // the same, inline (strcbld reads the attribute directly; name is ours)
     FieldAttribute GetAttributeInline() const { return m_Attribute; }
     // (defined in the .cpp; armlink replaced its calls by its instruction)
     void SetAttribute(FieldAttribute attribute); // 0x0060DBA0 (name is ours)
-    u8 GetKind() const { return m_Flags & FLAG_KIND_MASK; } // 0x0075E838
+    u8 GetKind() const; // 0x0075E838
     bool IsFlat() const; // 0x0075E8A4
-    bool IsUnknownFlag80() const { return (m_Flags & FLAG_UNKNOWN_80) >> 7; } // 0x0075E8D4
+    bool IsUnknownFlag80() const; // 0x0075E8D4
 
     // the triangle of a side relative to the unit center: the center and the two corners of the side (y = height)
     inline void GetTriangleNorth(ssys::ma::Vec3i* points) const; // 0x0075E64C

@@ -143,6 +143,9 @@ public:
     void OnTagGroup20(const Tag* tag); // 0x005E2F20
     static const TagFunc s_Group20Funcs[5];
     static const TagFunc s_GroupFuncs[21];
+    // the parts the tags of the numbers and of the words 2AC share
+    void UpdateNumber(const Tag* tag, u32 kind);
+    void UpdateWord2AC(const Tag* tag, u32 kind);
 
     Insert* m_pInsert;       // 0x60
     u8 m_IsLineFeedUpdate;   // 0x64 a line feed updates the word of slot 0x1D8 (MailInsert)

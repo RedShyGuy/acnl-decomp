@@ -22,16 +22,26 @@ using namespace ClientProtocolCall;
 bool nn::nex::UtilityProtocolClient::CallGetIntegerSettings(nn::nex::ProtocolCallContext* pContext, const unsigned int& index, nn::nex::qMap<u16, u32>* pSettings)
 {
     Message message;
-    CriticalSection& lock = GetSchedulerLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_GET_INTEGER_SETTINGS)) {
+    CallLock lock(GetSchedulerLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&index), sizeof(index));
+    AddMethodID(pMessage, METHOD_GET_INTEGER_SETTINGS);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&index), sizeof(index));
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pSettings);
     }
     s_ProtoReturnFunctions[METHOD_GET_INTEGER_SETTINGS - 1] = ProtoReturn_GetIntegerSettings;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x0039AFA4 slot 0x50

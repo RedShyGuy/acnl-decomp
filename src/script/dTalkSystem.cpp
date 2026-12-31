@@ -1247,4 +1247,10 @@ TalkFiles* TalkSystem::GetFiles()
 {
     return &m_Files;
 }
+
+// 0x0075DDD8
+const sead::FixedSafeString<32>* TalkSystem::GetMessageFile() const
+{
+    return &m_pMessage->m_File;
+}
 } // namespace script

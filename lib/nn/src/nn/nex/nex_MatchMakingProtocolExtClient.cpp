@@ -19,17 +19,27 @@ using namespace ClientProtocolCall;
 bool nn::nex::MatchMakingProtocolExtClient::CallEndParticipation(nn::nex::ProtocolCallContext* pContext, bool* pRetval, const unsigned int& idGathering, const nn::nex::String& strMessage)
 {
     Message message;
-    CriticalSection& lock = GetSchedulerLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_END_PARTICIPATION)) {
+    CallLock lock(GetSchedulerLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&idGathering), sizeof(idGathering));
-    _Type_string::Add(&message, strMessage);
+    AddMethodID(pMessage, METHOD_END_PARTICIPATION);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&idGathering), sizeof(idGathering));
+    _Type_string::Add(pMessage, strMessage);
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pRetval);
     }
     s_ProtoReturnFunctions[METHOD_END_PARTICIPATION - 1] = ProtoReturn_EndParticipation;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003BDCB8 (name is ours)

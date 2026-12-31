@@ -20,44 +20,74 @@ using namespace ClientProtocolCall;
 bool nn::nex::NATTraversalProtocolClient::CallReportNATProperties(nn::nex::ProtocolCallContext* pContext, const unsigned int& mapping, const unsigned int& filtering, const unsigned int& rtt)
 {
     Message message;
-    CriticalSection& lock = GetSchedulerLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_REPORT_NAT_PROPERTIES)) {
+    CallLock lock(GetSchedulerLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&mapping), sizeof(mapping));
-    message.AppendRaw(reinterpret_cast<const u8*>(&filtering), sizeof(filtering));
-    message.AppendRaw(reinterpret_cast<const u8*>(&rtt), sizeof(rtt));
+    AddMethodID(pMessage, METHOD_REPORT_NAT_PROPERTIES);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&mapping), sizeof(mapping));
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&filtering), sizeof(filtering));
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&rtt), sizeof(rtt));
     s_ProtoReturnFunctions[METHOD_REPORT_NAT_PROPERTIES - 1] = ProtoReturn_ReportNATProperties;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003BA38C (name is ours)
 bool nn::nex::NATTraversalProtocolClient::CallReportNATTraversalResult(nn::nex::ProtocolCallContext* pContext, const unsigned int& cid, const bool& isSucceeded, const unsigned int& rtt)
 {
     Message message;
-    CriticalSection& lock = GetSchedulerLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_REPORT_NAT_TRAVERSAL_RESULT)) {
+    CallLock lock(GetSchedulerLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&cid), sizeof(cid));
-    message << isSucceeded;
-    message.AppendRaw(reinterpret_cast<const u8*>(&rtt), sizeof(rtt));
+    AddMethodID(pMessage, METHOD_REPORT_NAT_TRAVERSAL_RESULT);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&cid), sizeof(cid));
+    *pMessage << isSucceeded;
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&rtt), sizeof(rtt));
     s_ProtoReturnFunctions[METHOD_REPORT_NAT_TRAVERSAL_RESULT - 1] = ProtoReturn_ReportNATTraversalResult;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003BA4FC (name is ours)
 bool nn::nex::NATTraversalProtocolClient::CallRequestProbeInitiationExt(nn::nex::ProtocolCallContext* pContext, const nn::nex::qList<nn::nex::StationURL>& targets, const nn::nex::StationURL& source)
 {
     Message message;
-    CriticalSection& lock = GetSchedulerLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_REQUEST_PROBE_INITIATION_EXT)) {
+    CallLock lock(GetSchedulerLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    _Type_qlist<_Type_stationurl>::Add(&message, targets);
-    _Type_stationurl::Add(&message, source);
+    AddMethodID(pMessage, METHOD_REQUEST_PROBE_INITIATION_EXT);
+    _Type_qlist<_Type_stationurl>::Add(pMessage, targets);
+    _Type_stationurl::Add(pMessage, source);
     s_ProtoReturnFunctions[METHOD_REQUEST_PROBE_INITIATION_EXT - 1] = ProtoReturn_RequestProbeInitiationExt;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003BA680 (name is ours)

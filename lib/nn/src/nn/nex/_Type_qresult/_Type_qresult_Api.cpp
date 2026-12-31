@@ -8,7 +8,7 @@ namespace nex {
 void nn::nex::_Type_qresult::Extract(nn::nex::Message* pMessage, nn::nex::qResult* pResult)
 {
     u32 code;
-    pMessage->ExtractPrimitiveInline(&code);
+    pMessage->ExtractPrimitive(&code);
     *pResult = qResult(static_cast<const int&>(code));
 }
 

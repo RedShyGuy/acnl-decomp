@@ -9,6 +9,7 @@
 #include "script/dMailSystem.h"
 #include "script/dRenderTag.h"
 #include "script/dSearcher.h"
+#include "script/dSeqEngineWords.h"
 
 namespace script {
 namespace {
@@ -165,168 +166,196 @@ void MailMeasure::Tag1_(const Tag* tag)
 // 0x005DECFC
 void MailMeasure::TagYear(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateYear(), tag);
+    InsertWordEx(m_Frame, m_pOwner->m_pPhrase->GetDateYear(), tag);
 }
 
 // 0x005DEEA8
 void MailMeasure::TagMonthName(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetDateMonthName(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetDateMonthName(), tag);
 }
 
 // 0x005DE414
 void MailMeasure::TagDay(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetDateDay(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetDateDay(), tag);
 }
 
 // 0x005DECC4
 void MailMeasure::TagHour(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateHour(), tag);
+    InsertWordEx(m_Frame, m_pOwner->m_pPhrase->GetDateHour(), tag);
 }
 
 // 0x005DEA9C
 void MailMeasure::TagMinute(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateMinute(), tag);
+    InsertWordEx(m_Frame, m_pOwner->m_pPhrase->GetDateMinute(), tag);
 }
 
 // 0x005DEAD4
 void MailMeasure::TagSecond(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateSecond(), tag);
+    InsertWordEx(m_Frame, m_pOwner->m_pPhrase->GetDateSecond(), tag);
 }
 
 // 0x005DE768
 void MailMeasure::TagNumber1(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005DE7B4
 void MailMeasure::TagNumber2(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005DE800
 void MailMeasure::TagNumber3(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005DE84C
 void MailMeasure::TagNumber4(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005DE898
 void MailMeasure::TagNumber5(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005DE8E4
 void MailMeasure::TagNumber6(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005DE930
 void MailMeasure::TagNumber7(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005DED80
 void MailMeasure::TagReceptYear(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetYear(index), tag);
+        InsertWordEx(m_Frame, phrase->GetYear(index), tag);
     }
 }
 
 // 0x005DEEE0
 void MailMeasure::TagReceptMonth(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetMonth(index), tag);
+        InsertWord(m_Frame, phrase->GetMonth(index), tag);
     }
 }
 
 // 0x005DEB0C
 void MailMeasure::TagReceptDay(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetDay(index), tag);
+        InsertWord(m_Frame, phrase->GetDay(index), tag);
     }
 }
 
 // 0x005DED34
 void MailMeasure::Tag4_16(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetTag4_16(index), tag);
+        InsertWordEx(m_Frame, phrase->GetTag4_16(index), tag);
     }
 }
 
 // 0x005DEB58
 void MailMeasure::Tag4_17(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetTag4_17(index), tag);
+        InsertWordEx(m_Frame, phrase->GetTag4_17(index), tag);
     }
 }
 
 // 0x005FE004
 void MailMeasure::Tag4_18(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetTag4_18(), tag);
+    InsertWordEx(m_Frame, m_pOwner->m_pPhrase->GetTag4_18(), tag);
 }
 
 // 0x005DEC78
 void MailMeasure::Tag4_19(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetTag4_19(index), tag);
+        InsertWordEx(m_Frame, phrase->GetTag4_19(index), tag);
     }
 }
 
 // 0x005DEFD8
 void MailMeasure::Tag4_20(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetTag4_20(index), tag);
+        InsertWordEx(m_Frame, phrase->GetTag4_20(index), tag);
     }
 }
 
@@ -344,25 +373,25 @@ void MailMeasure::OnTagGroup4(const Tag* tag)
 // 0x005DE660
 void MailMeasure::Tag5_0(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_0(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_0(), tag);
 }
 
 // 0x005DE5DC
 void MailMeasure::Tag5_1(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_1(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_1(), tag);
 }
 
 // 0x005DEF64
 void MailMeasure::Tag5_2(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_2(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_2(), tag);
 }
 
 // 0x005DEF2C
 void MailMeasure::Tag5_3(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_3(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_3(), tag);
 }
 
 // 0x005F2A48
@@ -375,19 +404,19 @@ void MailMeasure::Tag5_4(const Tag* tag)
 // 0x005DE488
 void MailMeasure::Tag5_5(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_5(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_5(), tag);
 }
 
 // 0x005DE698
 void MailMeasure::Tag5_6(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_6(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_6(), tag);
 }
 
 // 0x005DE50C
 void MailMeasure::Tag5_7(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_7(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_7(), tag);
 }
 
 // 0x005F1E6C
@@ -400,28 +429,30 @@ void MailMeasure::Tag5_8(const Tag* tag)
 // 0x005FDF50
 void MailMeasure::TagWeekday(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetWeekday(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetWeekday(), tag);
 }
 
 // 0x005DF2DC
 void MailMeasure::TagImpression(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetImpression(index), tag);
+        InsertWord(m_Frame, phrase->GetImpression(index), tag);
     }
 }
 
 // 0x005DF790
 void MailMeasure::TagConstellation(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetConstellation(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetConstellation(), tag);
 }
 
 // 0x005DF758
 void MailMeasure::Tag5_12(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_12(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_12(), tag);
 }
 
 // 0x005F22F8
@@ -433,79 +464,95 @@ void MailMeasure::TagGenderText(const Tag* tag)
 // 0x005DE4C0
 void MailMeasure::TagDrink(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetDrink(index), tag);
+        InsertWord(m_Frame, phrase->GetDrink(index), tag);
     }
 }
 
 // 0x005DE9C8
 void MailMeasure::TagObject(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetObject(index), tag);
+        InsertWord(m_Frame, phrase->GetObject(index), tag);
     }
 }
 
 // 0x005DE71C
 void MailMeasure::TagSweets(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetSweets(index), tag);
+        InsertWord(m_Frame, phrase->GetSweets(index), tag);
     }
 }
 
 // 0x005DE6D0
 void MailMeasure::TagSports(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetSports(index), tag);
+        InsertWord(m_Frame, phrase->GetSports(index), tag);
     }
 }
 
 // 0x005DE544
 void MailMeasure::TagHobby(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetHobby(index), tag);
+        InsertWord(m_Frame, phrase->GetHobby(index), tag);
     }
 }
 
 // 0x005DE374
 void MailMeasure::TagFood(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetFood(index), tag);
+        InsertWord(m_Frame, phrase->GetFood(index), tag);
     }
 }
 
 // 0x005DE590
 void MailMeasure::TagMusic(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetMusic(index), tag);
+        InsertWord(m_Frame, phrase->GetMusic(index), tag);
     }
 }
 
 // 0x005DEE08
 void MailMeasure::Tag5_21(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag5_21(index), tag);
+        InsertWord(m_Frame, phrase->GetTag5_21(index), tag);
     }
 }
 
 // 0x005DF2A4
 void MailMeasure::TagAmPm(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetAmPm(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetAmPm(), tag);
 }
 
 // 0x005F34BC
@@ -519,8 +566,11 @@ void MailMeasure::TagPartOfDay(const Tag* tag)
 void MailMeasure::Tag5_24(const Tag* tag)
 {
     // (the index is tested but not passed)
-    if (*reinterpret_cast<const u8*>(tag->args) < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag5_24(), tag);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
+    if (index < 10) {
+        InsertWord(m_Frame, phrase->GetTag5_24(), tag);
     }
 }
 
@@ -555,42 +605,50 @@ void MailMeasure::Tag5_28(const Tag* tag)
 // 0x005DE328
 void MailMeasure::TagBook(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetBook(index), tag);
+        InsertWord(m_Frame, phrase->GetBook(index), tag);
     }
 }
 
 // 0x005DEA14
 void MailMeasure::TagSeason(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetSeason(index), tag);
+        InsertWord(m_Frame, phrase->GetSeason(index), tag);
     }
 }
 
 // 0x005DE614
 void MailMeasure::Tag5_31(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag5_31(index), tag);
+        InsertWord(m_Frame, phrase->GetTag5_31(index), tag);
     }
 }
 
 // 0x005DEF9C
 void MailMeasure::Tag5_32(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(0), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(0), tag);
 }
 
 // 0x005DE97C
 void MailMeasure::Tag5_33(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag5_33(index), tag);
+        InsertWord(m_Frame, phrase->GetTag5_33(index), tag);
     }
 }
 
@@ -604,19 +662,19 @@ void MailMeasure::Tag5_34(const Tag* tag)
 // 0x005DF488
 void MailMeasure::Tag5_35(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_35(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_35(), tag);
 }
 
 // 0x005DF66C
 void MailMeasure::Tag5_36(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_36(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_36(), tag);
 }
 
 // 0x005DF328
 void MailMeasure::Tag5_37(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_37(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_37(), tag);
 }
 
 // 0x005DE2D0
@@ -669,7 +727,8 @@ void MailMeasure::TagGenderP(const Tag* tag)
 // 0x005F39A8
 void MailMeasure::TagSexText(const Tag* tag)
 {
-    InsertSexText(m_pOwner->m_pRecept, tag, GetInsert());
+    MailSystem* owner = m_pOwner;
+    InsertSexText(owner->m_pRecept, tag, owner->m_pPhrase->m_pInsert);
 }
 
 // 0x005F2DAC
@@ -749,9 +808,7 @@ void MailMeasure::OnTagGroup14(const Tag* tag)
 {
     if (static_cast<u32>(tag->index) < 19) {
         TagFunc func = s_Group14Funcs[tag->index];
-        if (func != NULL) {
-            (this->*func)(tag);
-        }
+        (this->*func)(tag);
     }
 }
 
@@ -786,16 +843,19 @@ void MailMeasure::Tag17_3(const Tag* tag)
 // 0x005DF834
 void MailMeasure::Tag17_4(const Tag* tag)
 {
-    u32 index = tag->args[0] & 0xFF;
+    MailPhrase* phrase = m_pOwner->m_pPhrase;
+    u16 value;
+    ReadTagArgs(tag, &value);
+    u8 index = value;
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag17_4(index), tag);
+        InsertWord(m_Frame, phrase->GetTag17_4(index), tag);
     }
 }
 
 // 0x005DF908
 void MailMeasure::Tag17_5(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag17_5(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag17_5(), tag);
 }
 
 // 0x005F2C68
@@ -808,13 +868,13 @@ void MailMeasure::Tag17_6(const Tag* tag)
 // 0x005DF4C0
 void MailMeasure::Tag17_7(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag0_4(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag0_4(), tag);
 }
 
 // 0x005DF6A4
 void MailMeasure::Tag17_8(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag17_8(), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag17_8(), tag);
 }
 
 // 0x005F393C
@@ -852,13 +912,13 @@ void MailMeasure::Tag18_0(const Tag* tag)
 // 0x005DF71C
 void MailMeasure::Tag18_1(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(1), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(1), tag);
 }
 
 // 0x005DF534
 void MailMeasure::Tag18_2(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(1), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(1), tag);
 }
 
 // 0x005DF8A8
@@ -899,13 +959,13 @@ void MailMeasure::Tag18_7(const Tag* tag)
 // 0x005DF8CC
 void MailMeasure::Tag18_8(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(3), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(3), tag);
 }
 
 // 0x005DF96C
 void MailMeasure::Tag18_9(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(4), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(4), tag);
 }
 
 // 0x005DF810
@@ -932,31 +992,31 @@ void MailMeasure::Tag18_12(const Tag* tag)
 // 0x005DF5F4
 void MailMeasure::Tag18_13(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(6), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(6), tag);
 }
 
 // 0x005DF7C8
 void MailMeasure::Tag18_14(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(7), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(7), tag);
 }
 
 // 0x005DEBE0
 void MailMeasure::Tag18_15(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(8), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(8), tag);
 }
 
 // 0x005DE44C
 void MailMeasure::Tag18_16(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(9), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(9), tag);
 }
 
 // 0x005DF630
 void MailMeasure::Tag18_17(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(10), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(10), tag);
 }
 
 // 0x005DF464
@@ -976,13 +1036,13 @@ void MailMeasure::Tag18_19(const Tag* tag)
 // 0x005DEDCC
 void MailMeasure::Tag18_20(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(11), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(11), tag);
 }
 
 // 0x005DF268
 void MailMeasure::Tag18_21(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(12), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(12), tag);
 }
 
 // 0x005DF440
@@ -1009,61 +1069,61 @@ void MailMeasure::Tag18_24(const Tag* tag)
 // 0x005DF1F0
 void MailMeasure::Tag18_25(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(13), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(13), tag);
 }
 
 // 0x005DF22C
 void MailMeasure::Tag18_26(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(14), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(14), tag);
 }
 
 // 0x005DF3C8
 void MailMeasure::Tag18_27(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(15), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(15), tag);
 }
 
 // 0x005DF16C
 void MailMeasure::Tag18_28(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(16), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(16), tag);
 }
 
 // 0x005DF404
 void MailMeasure::Tag18_29(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(17), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(17), tag);
 }
 
 // 0x005DF570
 void MailMeasure::Tag18_30(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(18), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(18), tag);
 }
 
 // 0x005DEBA4
 void MailMeasure::Tag18_31(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(19), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(19), tag);
 }
 
 // 0x005DF048
 void MailMeasure::Tag18_32(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(20), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(20), tag);
 }
 
 // 0x005DF4F8
 void MailMeasure::Tag18_33(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(21), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(21), tag);
 }
 
 // 0x005DF38C
 void MailMeasure::Tag18_34(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(22), tag);
+    InsertWord(m_Frame, m_pOwner->m_pPhrase->GetTag5_32(22), tag);
 }
 
 // 0x005DE3C0

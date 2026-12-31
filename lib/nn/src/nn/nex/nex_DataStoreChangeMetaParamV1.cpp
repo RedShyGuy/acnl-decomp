@@ -9,13 +9,6 @@ nn::nex::DataStoreChangeMetaParamV1::~DataStoreChangeMetaParamV1()
     // nothing to do: the members and bases are destroyed / constructed by the compiler
 }
 
-// 0x003C6B3C
-template <>
-void DDLClassMetaType<DataStoreChangeMetaParamV1>::Add(Message* pMessage, const nn::nex::DataStoreChangeMetaParamV1& value)
-{
-    DataStoreChangeMetaParamV1::Add(pMessage, value);
-}
-
 // 0x007D55E4
 template <>
 void _Type_qvector<DDLClassMetaType<DataStoreChangeMetaParamV1> >::Add(Message* pMessage, const Type& vector)
@@ -25,4 +18,3 @@ void _Type_qvector<DDLClassMetaType<DataStoreChangeMetaParamV1> >::Add(Message* 
 
 } // namespace nex
 } // namespace nn
-

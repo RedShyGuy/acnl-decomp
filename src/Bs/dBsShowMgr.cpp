@@ -409,12 +409,6 @@ void BsShowMgr::EndInsect(u32 player)
     }
 }
 
-// 0x006DA544 (its code falls into the next function; name is ours)
-void BsShowMgr::Hide(const AcPlayer* player)
-{
-    Hide(player->m_PlayerNo);
-}
-
 // 0x006DA54C (name is ours)
 void BsShowMgr::Hide(u32 player)
 {
@@ -430,12 +424,6 @@ void BsShowMgr::Hide(u32 player)
         const u8 packet[sizeof(ShowPacket)] = {0, 0, 0, 0};
         netgame::EnqueuePacket(netgame::PACKET_SHOW, netgame::PLAYER_NO_TARGET_ALL, packet, sizeof(packet));
     }
-}
-
-// 0x006DA5C8 (its code falls into the next function; name is ours)
-bool BsShowMgr::IsShowState3(const AcPlayer* player)
-{
-    return IsShowState3(player->m_PlayerNo);
 }
 
 // 0x006DA5D0 (name is ours)

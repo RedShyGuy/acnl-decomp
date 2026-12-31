@@ -25,7 +25,8 @@ void nn::nex::_DDL_Data::StreamIn(nn::nex::Message* pMessage) const
 void nn::nex::_DDL_Data::Add(nn::nex::Message* pMessage, const nn::nex::_DDL_Data& data)
 {
     if (!pMessage->m_IsWithoutStructureHeader) {
-        DDLStructure::BeginAdd(pMessage, data.m_StructureVersion);
+        DDLStructure::AddVersion(pMessage, data.m_StructureVersion, 0);
+        _Type_uint32::Add(pMessage, 0);
     }
 }
 
@@ -42,7 +43,11 @@ void nn::nex::_DDL_Data::Extract(nn::nex::Message* pMessage, nn::nex::_DDL_Data*
     bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
     u32 size = 0;
     if (!isWithoutHeader) {
-        DDLStructure::BeginExtract(pMessage, &pData->m_StructureVersion, &size);
+        pMessage->ExtractPrimitive(&pData->m_StructureVersion);
+        if (pMessage->m_IsError) {
+            return;
+        }
+        pMessage->ExtractPrimitive(&size);
     }
 }
 

@@ -9,8 +9,8 @@ namespace fgobj {
 // (SvTownDayInfo::AddBytePair); the console code that sends it is not known (it is reached through a veneer, maybe from a module; all
 // names are ours)
 struct BytePairPacket {
-    // (inline; a copy for the packet handler)
     BytePairPacket(); // 0x0059591C
+    ~BytePairPacket(); // 0x0059592C
 
     void Set(u8 a, u8 b); // 0x00595910
     void Send() const; // 0x005958FC

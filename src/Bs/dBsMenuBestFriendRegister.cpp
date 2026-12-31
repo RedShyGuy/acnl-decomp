@@ -861,7 +861,7 @@ void BsMenuBestFriendRegister::State_NewDialog()
     Change(&BsMenuBestFriendRegister::State_Neutral);
 }
 
-// 0x006D43BC (folded) NewDialog
+// 0x006D43BC NewDialog
 void BsMenuBestFriendRegister::Trans_NewDialog()
 {
     BsMenuMgr::OpenCommonDialogForResult(true);

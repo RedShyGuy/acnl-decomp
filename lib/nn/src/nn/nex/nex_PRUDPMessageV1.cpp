@@ -94,7 +94,7 @@ bool nn::nex::PRUDPMessageV1::OptionUnpack(nn::nex::ByteStream* pStream, nn::nex
         }
         switch (id) {
         case OPTION_SUPPORTED_FUNCTIONS:
-            if (length != sizeof(u32) || !pStream->ExtractPrimitiveInline(&pPacket->m_Unknown0x8C)) {
+            if (length != sizeof(u32) || !pStream->ExtractPrimitive(&pPacket->m_Unknown0x8C)) {
                 return false;
             }
             break;

@@ -34,6 +34,12 @@ TextureImage16::TextureImage16(const void* resTexture) : TextureImage(resTexture
 {
 }
 
+// (no address: armlink removed the body)
+TextureImage16::~TextureImage16()
+{
+    // empty (in the original too)
+}
+
 // 0x001C5184
 void TextureImage16::SetColor(u32 x, u32 y, u16 color)
 {

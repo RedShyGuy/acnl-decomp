@@ -9,6 +9,7 @@
 #include "nn/nex/nex_ProtocolCallContext.h"
 #include "nn/nex/nex_RootTransport.h"
 #include "nn/nex/nex_Scheduler.h"
+#include "nn/nex/nex_StreamManager.h"
 #include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
@@ -108,7 +109,7 @@ nn::nex::qResult nn::nex::NgsFacade::LoginAndRequestAuthenticationTokenImpl(nn::
     m_Port = port;
     NATProperties properties;
     RootTransport::GetInstance()->SetNATProperties(properties);
-    SetSandboxAccessKey(String(pAccessKey));
+    StreamManager::SetSandboxAccessKey(String(pAccessKey));
     if (!pContext->InitiateCall()) {
         return qResult(RESULT_CALL_FAILED);
     }

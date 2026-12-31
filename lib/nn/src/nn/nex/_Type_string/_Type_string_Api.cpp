@@ -36,7 +36,7 @@ void nn::nex::_Type_string::Add(nn::nex::Message* pMessage, const nn::nex::Strin
 bool nn::nex::_Type_string::Extract(nn::nex::Message* pMessage, nn::nex::String* pString)
 {
     u16 size;
-    pMessage->ExtractPrimitiveInline(&size);
+    pMessage->ExtractPrimitive(&size);
     if (pMessage->m_pBuffer->m_ContentSize - pMessage->m_Position < size) {
         pMessage->m_IsError = true;
         return false;

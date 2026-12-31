@@ -10,7 +10,7 @@
 
 struct SvStrc {
     // (empty: armlink removed its calls, e.g. in SvPwpProject(); 0x0020C0E0 is the constructor of SvTownDataUnk1AE90)
-    SvStrc() {}
+    SvStrc(); // 0x0024EFF0
 
     // (names are ours) no structure (id 0xFC and above) / the id (the low byte) / a structure is placed when the place is
     // empty and the id valid / the place is emptied (id 0xFC, x and y 0)

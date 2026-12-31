@@ -118,10 +118,8 @@ public:
     // the insect the player shows is gone
     static void EndInsect(u32 player); // 0x006DA3B4
     // nothing is shown any more (sent by the own player)
-    static void Hide(const AcPlayer* player); // 0x006DA544
     static void Hide(u32 player); // 0x006DA54C
     // AcObjectShow::m_State is 3
-    static bool IsShowState3(const AcPlayer* player); // 0x006DA5C8
     static bool IsShowState3(u32 player); // 0x006DA5D0
     // the player puts the item away (the flea stays)
     static void End(const SvFgName* item, u32 player); // 0x006DA60C

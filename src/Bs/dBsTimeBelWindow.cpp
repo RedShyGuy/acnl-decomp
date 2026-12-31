@@ -1493,16 +1493,6 @@ void BsTimeBelWindow::StartTour(s8 minutes)
     StartTourInline(minutes);
 }
 
-// 0x0029323C (name is ours) the money of the talk of a villager goes
-void BsTimeBelWindow::HideMoneyOfTalk(NpcTalkRecept* recept)
-{
-    if (!recept->m_Flags.Test(NpcTalkRecept::FLAG_MONEY_7)) {
-        return;
-    }
-    recept->m_Flags.Set(NpcTalkRecept::FLAG_MONEY_7, false);
-    HideMoney();
-}
-
 // 0x00293264 (name is ours)
 bool BsTimeBelWindow::HideMoney()
 {

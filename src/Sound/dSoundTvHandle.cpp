@@ -163,3 +163,15 @@ void SoundTvHandle::Stop()
     m_IsStarted = false;
     m_IsLoaded = false;
 }
+
+// 0x001DB5A8
+void SoundTvHandle::Mute()
+{
+    m_pTv->Mute();
+}
+
+// 0x001DB684
+void SoundTvHandle::Play(u8 arg)
+{
+    m_pTv->Play(arg);
+}

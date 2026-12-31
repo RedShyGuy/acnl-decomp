@@ -229,21 +229,6 @@ void netgame::NetGameMgr::SaveDemoMgr::Reset()
     m_IsDone = false;
 }
 
-// 0x00625284 (name is ours)
-void netgame::NetGameMgr::StartSave(bool endSession)
-{
-    if (!endSession) {
-        stage::GetTransitionMgr()->SetReturnParam();
-    }
-    stage::Transition(stage::NAME_SAVE, 1, 1, 2, 2);
-    if (endSession) {
-        BsSvMgr::SetSaveInterruptNetHst();
-    } else {
-        BsSvMgr::SetSaveContinueNetHst();
-    }
-    m_SaveDemoMgr.OnStartSave(endSession);
-}
-
 // 0x006252EC (name after libgarden)
 void netgame::NetGameMgr::SaveDemoMgr::OnStartSave(bool endSession)
 {

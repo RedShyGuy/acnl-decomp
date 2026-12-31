@@ -20,56 +20,27 @@ public:
     // 0x003B8AA0 (deleting dtor)
     virtual ~_DDL_DataStoreSearchParam() {} // 0x003B8AB0 slot 0x00
 
-    // (inline)
-    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreSearchParam& data)
-    {
-        bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
-        u32 start = 0;
-        if (!isWithoutHeader) {
-            start = DDLStructure::BeginAdd(pMessage, data.m_StructureVersion, 3);
-        }
-        pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_SearchTarget), sizeof(u8));
-        _Type_qvector<_Type_uint32>::Add(pMessage, data.m_OwnerIds);
-        pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_OwnerType), sizeof(u8));
-        _Type_qvector<_Type_uint32>::Add(pMessage, data.m_DestinationIds);
-        pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_DataType), sizeof(u16));
-        pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_CreatedAfter), sizeof(u64));
-        pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_CreatedBefore), sizeof(u64));
-        pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_UpdatedAfter), sizeof(u64));
-        pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_UpdatedBefore), sizeof(u64));
-        pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_ReferDataId), sizeof(u32));
-        _Type_qvector<_Type_string>::Add(pMessage, data.m_Tags);
-        pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_ResultOrderColumn), sizeof(u8));
-        pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_ResultOrder), sizeof(u8));
-        DDLClassMetaType<ResultRange>::Add(pMessage, data.m_ResultRange);
-        pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_ResultOption), sizeof(u8));
-        pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_MinimalRatingFrequency), sizeof(u32));
-        if (!isWithoutHeader) {
-            if (data.m_StructureVersion >= 1) {
-                *pMessage << data.m_UseCache;
-                if (data.m_StructureVersion >= 2) {
-                    *pMessage << data.m_TotalCountEnabled;
-                    if (data.m_StructureVersion >= 3) {
-                        _Type_qvector<_Type_uint16>::Add(pMessage, data.m_DataTypes);
-                    }
-                }
-            }
-            DDLStructure::EndAdd(pMessage, start);
-        }
-    }
+    static void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreSearchParam& data); // 0x003B8754
     // (inline)
     static inline void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreSearchParam* pData)
     {
         pData->m_StructureVersion = 0;
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 size = 0;
-        if (!isWithoutHeader && !DDLStructure::BeginExtract(pMessage, &pData->m_StructureVersion, &size)) {
-            return;
+        if (!isWithoutHeader) {
+            pMessage->ExtractPrimitive(&pData->m_StructureVersion);
+            if (pMessage->m_IsError) {
+                return;
+            }
+            pMessage->ExtractPrimitive(&size);
+            if (pMessage->m_IsError) {
+                return;
+            }
         }
+        u32 start = pMessage->m_Position;
         if (pMessage->m_IsError) {
             return;
         }
-        u32 start = pMessage->m_Position;
         pMessage->ExtractPrimitive(&pData->m_SearchTarget);
         if (pMessage->m_IsError) {
             return;

@@ -27,4 +27,10 @@ void fgobj::BytePairPacket::Process() const
 fgobj::BytePairPacket::BytePairPacket() : a(0), b(0)
 {
 }
+
+// 0x0059592C
+fgobj::BytePairPacket::~BytePairPacket()
+{
+    // empty (in the original too)
+}
 } // namespace fgobj

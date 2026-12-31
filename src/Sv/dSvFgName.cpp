@@ -1817,29 +1817,6 @@ bool SvFgName::Func76BFA4() const
            name == NAME_CHERRY_TREE;
 }
 
-// (falls through into SvFgName::Func6BC820 with the attached item)
-// 0x006BC774 (name is ours)
-void Func6BC774(SvMail* mail, const SvTownId* town, SvPersonalId* player, u32 b)
-{
-    SvMailPerson* receiver = NULL;
-    SvMailPerson* sender = NULL;
-    const u8 receiverKind = mail->receiver.kind;
-    const u8 senderKind = mail->sender.kind;
-    if (receiverKind == 1 || receiverKind == 3 || receiverKind == 6) {
-        receiver = &mail->receiver;
-    }
-    if (senderKind == 1 || senderKind == 3 || senderKind == 6) {
-        sender = &mail->sender;
-    }
-    if (receiver != NULL && IsSamePlayer(&receiver->id.playerData, &player->playerData)) {
-        AssignPersonalIdTown(&receiver->id, town);
-    }
-    if (sender != NULL && IsSamePlayer(&sender->id.playerData, &player->playerData)) {
-        AssignPersonalIdTown(&sender->id, town);
-    }
-    mail->attachedItem.Func6BC820(b);
-}
-
 // 0x0076D644 (name is ours)
 item::ModelID SvFgName::GetModelID() const
 {

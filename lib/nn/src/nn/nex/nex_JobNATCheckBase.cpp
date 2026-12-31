@@ -12,24 +12,6 @@
 
 namespace nn {
 namespace nex {
-namespace {
-// the types of the requests (the replies come back with the same type)
-const u32 TYPE_ADDRESS = 0;
-const u32 TYPE_MAPPING = 101;
-const u32 TYPE_MAPPING_PORT = 102;
-const u32 TYPE_FILTERING = 103;
-// the port of the address requests and the number of the requests of each type
-const u16 NAT_CHECK_PORT = 33335;
-const int REQUEST_COUNT = 5;
-// the time for the replies (ms) and between the tests of a waiting step
-const int REPLY_TIME = 2500;
-// the attempts to bind the socket to a port of the root transport
-const u32 BIND_ATTEMPTS = 5;
-// the NAT maps the address per destination
-const u8 NAT_MAPPING_DEPENDENT = 2;
-
-} // namespace
-
 // the attempts of a check (name is ours)
 // 0x0096CE28
 u32 g_MaxNATCheckAttempts = 3;
@@ -213,21 +195,21 @@ void nn::nex::JobCheckPublicAddress::SendRequests()
     qVector<StringStream*>& urls = RootTransport::GetInstance()->m_NATCheckURLs;
     for (int i = 0; i < REQUEST_COUNT; i++) {
         InetAddress server(StationURL(urls[0]->CStr()).GetInetAddress()->GetAddress(), NAT_CHECK_PORT);
-        m_Requests.push_back(Request(server, TYPE_ADDRESS));
+        m_Requests.push_back(Request(server, NATCheckMessage::TYPE_ADDRESS));
     }
     for (int i = 0; i < REQUEST_COUNT; i++) {
         // a NAT that maps per destination is asked through the second server
         bool usesSecond;
         {
             NATProperties properties = RootTransport::GetInstance()->GetNATProperties();
-            usesSecond = properties.GetNATMapping() == NAT_MAPPING_DEPENDENT && urls.size() > 1;
+            usesSecond = properties.GetNATMapping() == NATProperties::NAT_MAPPING_DEPENDENT && urls.size() > 1;
         }
         if (usesSecond) {
             StationURL url(urls[1]->CStr());
-            m_Requests.push_back(Request(*url.GetInetAddress(), TYPE_MAPPING));
+            m_Requests.push_back(Request(*url.GetInetAddress(), NATCheckMessage::TYPE_MAPPING));
         } else {
             StationURL url(urls[0]->CStr());
-            m_Requests.push_back(Request(*url.GetInetAddress(), TYPE_MAPPING));
+            m_Requests.push_back(Request(*url.GetInetAddress(), NATCheckMessage::TYPE_MAPPING));
         }
     }
     m_Deadline = Time::GetTime() + REPLY_TIME;
@@ -264,19 +246,19 @@ void nn::nex::JobCheckNATProperties::SendRequests()
     qVector<StringStream*>& urls = RootTransport::GetInstance()->m_NATCheckURLs;
     for (int i = 0; i < REQUEST_COUNT; i++) {
         InetAddress server(StationURL(urls[0]->CStr()).GetInetAddress()->GetAddress(), NAT_CHECK_PORT);
-        m_Requests.push_back(Request(server, TYPE_ADDRESS));
+        m_Requests.push_back(Request(server, NATCheckMessage::TYPE_ADDRESS));
     }
     for (int i = 0; i < REQUEST_COUNT; i++) {
         StationURL url(urls[0]->CStr());
-        m_Requests.push_back(Request(*url.GetInetAddress(), TYPE_MAPPING));
+        m_Requests.push_back(Request(*url.GetInetAddress(), NATCheckMessage::TYPE_MAPPING));
     }
     for (int i = 0; i < REQUEST_COUNT; i++) {
         StationURL url(urls[0]->CStr());
-        m_Requests.push_back(Request(*url.GetInetAddress(), TYPE_MAPPING_PORT));
+        m_Requests.push_back(Request(*url.GetInetAddress(), NATCheckMessage::TYPE_MAPPING_PORT));
     }
     for (int i = 0; i < REQUEST_COUNT; i++) {
         StationURL url(urls[2]->CStr());
-        m_Requests.push_back(Request(*url.GetInetAddress(), TYPE_FILTERING));
+        m_Requests.push_back(Request(*url.GetInetAddress(), NATCheckMessage::TYPE_FILTERING));
     }
     m_Deadline = Time::GetTime() + REPLY_TIME;
     SetStep(Step(&JobNATCheckBase::ReceiveReplies, ""));

@@ -170,14 +170,7 @@ public:
     nn::Result CloseParticipationAsync(); // 0x0044BE58
     nn::Result ModifyAttributeAsync(u32 index, u32 value); // 0x0044B6EC
     nn::Result ModifyAttributeAsyncCore(u32 index, u32 value, u32 sessionId, CommonMatchmakeSession* pSession); // 0x0044BF94
-    // 0x00734714
-    nn::Result GetAsyncResult(AsyncType type) const
-    {
-        if (m_AsyncType != type || !m_CallContext.IsFinished()) {
-            return common::RESULT_INVALID_STATE;
-        }
-        return m_CallContext.m_Result;
-    }
+    nn::Result GetAsyncResult(AsyncType type) const; // 0x00734714
     nn::Result GetJoinSessionAsyncResult() const { return GetAsyncResult(ASYNC_TYPE_JOIN); } // 0x0073470C
     nn::Result GetLeaveSessionAsyncResult() const { return GetAsyncResult(ASYNC_TYPE_LEAVE); } // 0x00734744
     nn::Result GetBrowseSessionAsyncResult() const { return GetAsyncResult(ASYNC_TYPE_BROWSE); } // 0x0073475C

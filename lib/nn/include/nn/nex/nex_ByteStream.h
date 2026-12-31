@@ -47,30 +47,67 @@ public:
     nn::nex::ByteStream& operator<<(const bool& value); // 0x00354E58 | mk7dlp:bytes [tier A]
     nn::nex::ByteStream& operator>>(bool& value); // 0x00354E8C | fefates:bytes [tier B]
 
-    // (out of line per type; inline in some blobs: ExtractPrimitiveInline)
-    // (noipa: GCC would clone it per caller)
+    // a value as its bytes (the name is ours)
+    template <typename T>
+    bool AppendPrimitive(const T& value)
+    {
+        T copy = value;
+        return AppendRaw(reinterpret_cast<const u8*>(&copy), sizeof(copy));
+    }
+    // a value (little endian); behind the end the value is 0
     template <typename T>
     bool ExtractPrimitive(T* pValue)
     {
-        return ExtractPrimitiveInline(pValue);
-    }
-    // (an unaligned read of the value)
-    template <typename T>
-    bool ExtractPrimitiveInline(T* pValue)
-    {
-        if (m_pBuffer->m_ContentSize - m_Position < sizeof(T)) {
-            m_IsError = true;
+        if (!CheckReadable(sizeof(T))) {
             *pValue = 0;
             return false;
         }
-        const u8* p = m_pBuffer->m_pData + m_pBuffer->m_HeaderSize + m_Position;
-        T value;
-        memcpy(&value, p, sizeof(T));
-        *pValue = value;
+        ReadValue(m_pBuffer->m_pData + m_pBuffer->m_HeaderSize + m_Position, pValue);
         m_Position += sizeof(T);
         return true;
     }
 
+private:
+    // whether size bytes are left, an error if not (the names of the helpers are ours)
+    bool CheckReadable(u32 size)
+    {
+        u32 remaining = m_pBuffer->m_ContentSize - m_Position;
+        if (remaining >= size) {
+            return true;
+        }
+        m_IsError = true;
+        return false;
+    }
+    // a value from its bytes
+    static void ReadValue(const u8* p, u8* pValue) { *pValue = p[0]; }
+    static void ReadValue(const u8* p, u16* pValue) { *pValue = p[0] | (p[1] << 8); }
+    static void ReadValue(const u8* p, u32* pValue) { *pValue = p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24); }
+    static void ReadValue(const u8* p, u64* pValue)
+    {
+        *pValue = static_cast<u64>(p[0]) | (static_cast<u64>(p[1]) << 8) | (static_cast<u64>(p[2]) << 16) |
+            (static_cast<u64>(p[3]) << 24) | (static_cast<u64>(p[4]) << 32) | (static_cast<u64>(p[5]) << 40) |
+            (static_cast<u64>(p[6]) << 48) | (static_cast<u64>(p[7]) << 56);
+    }
+    static void ReadValue(const u8* p, s32* pValue)
+    {
+        u32 value;
+        ReadValue(p, &value);
+        *pValue = static_cast<s32>(value);
+    }
+    static void ReadValue(const u8* p, s64* pValue)
+    {
+        u64 value;
+        ReadValue(p, &value);
+        *pValue = static_cast<s64>(value);
+    }
+    static void ReadValue(const u8* p, f64* pValue)
+    {
+        u64 value;
+        ReadValue(p, &value);
+        memcpy(pValue, &value, sizeof(value));
+    }
+
+public:
     bool m_IsError;      // 0x04
     Buffer* m_pBuffer;   // 0x08
     u32 m_Position;      // 0x0C

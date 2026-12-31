@@ -332,28 +332,12 @@ void TenkeyPad::SetupButtons()
     BsMenuMgr::Get()->m_pBsHandCursor->Disable();
 }
 
-// 0x006F69B0 window In
-// (a state of the ATM menu in this file: falls into TenkeyPad::StartIn)
-void BsMenuAtm::Trans_WindowIn()
-{
-    m_Window.StartIn();
-    m_Tenkey.StartIn();
-}
-
 // 0x006F69D0 (name is ours)
 void TenkeyPad::StartIn()
 {
     if (IsState(&TenkeyPad::State_Wait)) {
         Change(&TenkeyPad::State_In);
     }
-}
-
-// 0x006F6A24 window Out
-// (a state of the ATM menu in this file: falls into TenkeyPad::StartOut)
-void BsMenuAtm::Trans_WindowOut()
-{
-    m_Window.StartOut();
-    m_Tenkey.StartOut();
 }
 
 // 0x006F6A44 (name is ours)

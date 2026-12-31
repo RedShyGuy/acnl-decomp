@@ -108,7 +108,6 @@ bool MakeOrderSave(); // 0x0052C7D8
 bool MakeOrderInteract(DemoActor* actor); // 0x0052C84C
 bool MakeOrder11(); // 0x0052CA8C
 bool MakeOrderDefaultTalk(DemoActor* actor); // 0x0052CB84
-bool MakeOrderDefaultTalkEntry(DemoActor* actor); // 0x0052CB80
 bool MakeOrder9(); // 0x0052CC60
 bool MakeOrderNetgameLock(); // 0x0052CD74 | libgarden
 bool MakeOrderDefaultTalk3(DemoActor* actor); // 0x0052CF70

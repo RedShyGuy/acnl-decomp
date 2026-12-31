@@ -605,8 +605,10 @@ bool RequestLock2();
 bool RequestLock3();
 // (the lock request of the end of a tour; BsTourMgr)
 bool RequestLock4();
-void StartSaveContinue();
 void StartSave(bool endSession);
+// (names are ours) a player / the own player has entered the session
+void OnPlayerEntered(PlayerNo player, const MachineBitTable* players);
+void OnEntered(PlayerNo player, const MachineBitTable* players);
 void BuildSessionData(const SvPersonalId* players); // 0x006295E4
 // the application data of the own session: the first player as Base64, then the names of the players (names are ours;
 // dSessionData.cpp, BsSvMgr sends it)

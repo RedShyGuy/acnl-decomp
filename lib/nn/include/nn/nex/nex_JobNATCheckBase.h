@@ -19,6 +19,13 @@ class JobNATCheckBase : public ::nn::nex::StepSequenceJob
 {
 public:
     static const int WAIT_TIME = 10;
+    // the port of the address requests and the number of the requests of each type
+    static const u16 NAT_CHECK_PORT = 33335;
+    static const int REQUEST_COUNT = 5;
+    // the time for the replies (ms)
+    static const int REPLY_TIME = 2500;
+    // the attempts to bind the socket to a port of the root transport
+    static const u32 BIND_ATTEMPTS = 5;
 
     // a message for a server
     struct Request

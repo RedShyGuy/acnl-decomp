@@ -729,6 +729,15 @@ bool nn::pia::local::LocalNetworkManager::IsClient() const
     return m_LocalTransportId != TRANSPORT_ID_INVALID && m_LocalTransportId != m_HostTransportId;
 }
 
+// 0x00730F70
+u8 nn::pia::local::LocalNetworkManager::GetConnectedNodeNum()
+{
+    m_ConnectionStatusCriticalSection.Lock();
+    u8 num = m_pConnectionStatus->GetNodeCount();
+    m_ConnectionStatusCriticalSection.Unlock();
+    return num;
+}
+
 } // namespace local
 } // namespace pia
 } // namespace nn

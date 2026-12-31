@@ -1802,3 +1802,9 @@ nw::snd::SoundPlayer* SoundMgr::GetSoundPlayer(u32 index)
 {
     return m_pSoundPlayers[index];
 }
+
+// 0x002E7A30
+void SoundMgr::SetSpeechFilter(bool isOn)
+{
+    m_DoubutsugoMgr.SetFilter(isOn);
+}

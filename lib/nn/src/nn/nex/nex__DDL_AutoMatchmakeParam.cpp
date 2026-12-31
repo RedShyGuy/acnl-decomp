@@ -12,7 +12,9 @@ void nn::nex::_DDL_AutoMatchmakeParam::Add(nn::nex::Message* pMessage, const nn:
     bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
     u32 start = 0;
     if (!isWithoutHeader) {
-        start = DDLStructure::BeginAdd(pMessage, data.m_StructureVersion);
+        DDLStructure::AddVersion(pMessage, data.m_StructureVersion, 0);
+        start = pMessage->m_pBuffer->m_ContentSize;
+        _Type_uint32::Add(pMessage, 0);
     }
     _DDL_MatchmakeSession::Add(pMessage, data.m_SourceMatchmakeSession);
     _Type_qlist<_Type_uint32>::Add(pMessage, data.m_AdditionalParticipants);
@@ -23,7 +25,10 @@ void nn::nex::_DDL_AutoMatchmakeParam::Add(nn::nex::Message* pMessage, const nn:
     _Type_qlist<DDLClassMetaType<MatchmakeSessionSearchCriteria> >::AddInline(pMessage, data.m_SearchCriteria);
     _Type_qlist<_Type_uint32>::Add(pMessage, data.m_TargetGatherings);
     if (!isWithoutHeader) {
-        DDLStructure::EndAdd(pMessage, start);
+        u32 end = pMessage->m_pBuffer->m_ContentSize;
+        pMessage->SetLength(start);
+        _Type_uint32::Add(pMessage, end - start - sizeof(u32));
+        pMessage->SetLength(end);
     }
 }
 

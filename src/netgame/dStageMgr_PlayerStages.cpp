@@ -30,6 +30,12 @@ netgame::StageMgr::PlayerStages::PlayerStages()
     ctrl = 0;
 }
 
+// (no address: armlink removed the body)
+netgame::StageMgr::PlayerStages::~PlayerStages()
+{
+    // empty (in the original too)
+}
+
 // 0x0075F84C (name after libgarden)
 stage::Name netgame::StageMgr::PlayerStages::GetStage(PlayerNo player) const
 {

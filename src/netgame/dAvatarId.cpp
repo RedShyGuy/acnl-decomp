@@ -4,13 +4,6 @@
 
 // (the code of AvatarId lies at 0x006261A8, apart from that of Principal and AvatarIdList, which call it)
 namespace netgame {
-// 0x006261A8 (name is ours)
-void netgame::Principal::Reset()
-{
-    principalId = 0;
-    avatarId.Reset();
-}
-
 // 0x006261B4 (name is ours)
 void netgame::AvatarId::Reset()
 {

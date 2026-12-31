@@ -53,12 +53,7 @@ class SoundHandleSet : public SoundHandleSetBase
 {
 public:
     // the sounds of all handles are detached (before the handles are destroyed)
-    ~SoundHandleSet()
-    {
-        for (s32 i = 0; i < N; i++) {
-            m_Handles[i].DetachSound();
-        }
-    }
+    ~SoundHandleSet() { DetachAll(); }
 
     // the sounds of all handles are detached (name is ours)
     void DetachAll()

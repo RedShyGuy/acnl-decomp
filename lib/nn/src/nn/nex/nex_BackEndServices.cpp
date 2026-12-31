@@ -25,9 +25,6 @@
 
 namespace nn {
 namespace nex {
-// 0x00AE05D0 (name is ours)
-wchar_t BackEndServices::s_SandboxAccessKey[128];
-
 namespace {
 // the timeout of the login (ms)
 const s32 LOGIN_TIMEOUT = 30000;
@@ -114,12 +111,6 @@ void OnPreTerminateCompletion(CallContext* pContext, const UserContext* pUserCon
     static_cast<BackEndServices*>(pUserContext->m_pPointer)->TerminateImpl();
 }
 } // namespace
-
-// 0x0036E674
-void nn::nex::BackEndServices::SetSandboxAccessKey(const nn::nex::String& key)
-{
-    wcsncpy(s_SandboxAccessKey, key.m_pString, 127);
-}
 
 // 0x00376098 | fefates:bytes [tier B]
 bool nn::nex::BackEndServices::LogoutImpl(nn::nex::CallContext* pContext, nn::nex::Credentials* pCredentials)

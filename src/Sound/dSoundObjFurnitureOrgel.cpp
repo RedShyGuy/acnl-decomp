@@ -264,3 +264,15 @@ void SoundObjFurnitureOrgel::StopSong()
     m_Wait = 0;
     m_State = STATE_NONE;
 }
+
+// 0x007264E4
+f32 SoundObjFurnitureOrgel::GetFadeVolume(u32 song, u32 frame)
+{
+    if (frame < 1770) {
+        return 1.0f;
+    }
+    if (frame >= 2760) {
+        return 0.0f;
+    }
+    return (2760 - frame) * (1.0f / 990.0f);
+}

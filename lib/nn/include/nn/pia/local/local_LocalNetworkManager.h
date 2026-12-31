@@ -159,14 +159,7 @@ public:
     // the application data part of the beacon (without the system data of pia)
     void RemoveBeaconSystemData(void* pBuffer, const void* pBeacon, u32 size) const; // 0x00730EFC (name after LocalMigrationManager's)
     // the number of the nodes in the connection status (name is ours)
-    // 0x00730F70
-    u8 GetConnectedNodeNum()
-    {
-        m_ConnectionStatusCriticalSection.Lock();
-        u8 num = m_pConnectionStatus->GetNodeCount();
-        m_ConnectionStatusCriticalSection.Unlock();
-        return num;
-    }
+    u8 GetConnectedNodeNum(); // 0x00730F70
     u32 GetConnectedTransportIdBitmap(bool isLocalExcluded) const; // 0x00730FB4 | fefates:bytes [tier B]
     u8 ConvertLocalNodeIdToTransportId(u16 nodeId) const; // 0x00731024 | fefates:bytes [tier B]
     u16 ConvertTransportIdToLocalNodeId(u8 transportId) const; // 0x007310A0 | fefates:bytes [tier B]

@@ -23,6 +23,11 @@ public:
     u8 GetNATMapping() const; // 0x0072A618
     u8 GetNATFiltering() const; // 0x0072A634
 
+    // the mappings and filterings (the same for every destination or not; the names are ours)
+    static const u8 NAT_MAPPING_INDEPENDENT = 1;
+    static const u8 NAT_MAPPING_DEPENDENT = 2;
+    static const u8 NAT_FILTERING_INDEPENDENT = 1;
+    static const u8 NAT_FILTERING_DEPENDENT = 2;
     // the value of an unknown mapping or filtering (the name is ours)
     static const u8 NAT_UNKNOWN = 3;
 

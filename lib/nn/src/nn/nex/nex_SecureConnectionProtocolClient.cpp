@@ -33,18 +33,29 @@ bool nn::nex::SecureConnectionProtocolClient::CallRegister(nn::nex::ProtocolCall
                                                            unsigned int* pConnectionId, nn::nex::StationURL* pPublicURL)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!Begin(this, &message, lock, pContext, METHOD_REGISTER)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    AddProtocolKey(pMessage, COMMAND_REQUEST, m_ProtocolId);
+    if (!pContext->InitiateCall()) {
+        lock.Leave();
         return false;
     }
-    _Type_std_list<_Type_stationurl>::Add(&message, urls);
+    pMessage->AppendPrimitive<u32>(pContext->m_Id);
+    pMessage->AppendPrimitive<u32>(METHOD_REGISTER);
+    _Type_std_list<_Type_stationurl>::Add(pMessage, urls);
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResult);
         pContext->AddReturnValuePtr(pConnectionId);
         pContext->AddReturnValuePtr(pPublicURL);
     }
     s_ProtoReturnFunctions[METHOD_REGISTER - 1] = ProtoReturn_Register;
-    return End(this, &message, lock, pContext);
+    if (m_IsEndPointKept && (m_Flags & FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C3318
@@ -53,47 +64,80 @@ bool nn::nex::SecureConnectionProtocolClient::CallRegisterEx(nn::nex::ProtocolCa
                                                              const nn::nex::AnyObjectHolder<nn::nex::Data, nn::nex::String>& data)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!Begin(this, &message, lock, pContext, METHOD_REGISTER_EX)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    AddProtocolKey(pMessage, COMMAND_REQUEST, m_ProtocolId);
+    if (!pContext->InitiateCall()) {
+        lock.Leave();
         return false;
     }
-    _Type_std_list<_Type_stationurl>::Add(&message, urls);
-    data.StreamIn(&message);
+    pMessage->AppendPrimitive<u32>(pContext->m_Id);
+    pMessage->AppendPrimitive<u32>(METHOD_REGISTER_EX);
+    _Type_std_list<_Type_stationurl>::Add(pMessage, urls);
+    data.StreamIn(pMessage);
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResult);
         pContext->AddReturnValuePtr(pConnectionId);
         pContext->AddReturnValuePtr(pPublicURL);
     }
     s_ProtoReturnFunctions[METHOD_REGISTER_EX - 1] = ProtoReturn_RegisterEx;
-    return End(this, &message, lock, pContext);
+    if (m_IsEndPointKept && (m_Flags & FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C34CC
 bool nn::nex::SecureConnectionProtocolClient::CallReplaceURL(nn::nex::ProtocolCallContext* pContext, const nn::nex::StationURL& target, const nn::nex::StationURL& url)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!Begin(this, &message, lock, pContext, METHOD_REPLACE_URL)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    AddProtocolKey(pMessage, COMMAND_REQUEST, m_ProtocolId);
+    if (!pContext->InitiateCall()) {
+        lock.Leave();
         return false;
     }
-    _Type_stationurl::Add(&message, target);
-    _Type_stationurl::Add(&message, url);
+    pMessage->AppendPrimitive<u32>(pContext->m_Id);
+    pMessage->AppendPrimitive<u32>(METHOD_REPLACE_URL);
+    _Type_stationurl::Add(pMessage, target);
+    _Type_stationurl::Add(pMessage, url);
     s_ProtoReturnFunctions[METHOD_REPLACE_URL - 1] = ProtoReturn_ReplaceURL;
-    return End(this, &message, lock, pContext);
+    if (m_IsEndPointKept && (m_Flags & FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C3638
 bool nn::nex::SecureConnectionProtocolClient::CallSendReport(nn::nex::ProtocolCallContext* pContext, const unsigned int& reportId, const nn::nex::qBuffer& data)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!Begin(this, &message, lock, pContext, METHOD_SEND_REPORT)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    AddProtocolKey(pMessage, COMMAND_REQUEST, m_ProtocolId);
+    if (!pContext->InitiateCall()) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&reportId), sizeof(reportId));
-    _Type_qBuffer::Add(&message, data);
+    pMessage->AppendPrimitive<u32>(pContext->m_Id);
+    pMessage->AppendPrimitive<u32>(METHOD_SEND_REPORT);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&reportId), sizeof(reportId));
+    _Type_qBuffer::Add(pMessage, data);
     s_ProtoReturnFunctions[METHOD_SEND_REPORT - 1] = ProtoReturn_SendReport;
-    return End(this, &message, lock, pContext);
+    if (m_IsEndPointKept && (m_Flags & FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C37A8
@@ -141,18 +185,29 @@ bool nn::nex::SecureConnectionProtocolClient::CallRequestConnectionData(nn::nex:
                                                                         const unsigned int& principalId, nn::nex::qList<nn::nex::ConnectionData>* pConnectionData)
 {
     Message message;
-    CriticalSection& lock = GetLock();
-    if (!Begin(this, &message, lock, pContext, METHOD_REQUEST_CONNECTION_DATA)) {
+    CallLock lock(GetLock());
+    Message* pMessage = &message;
+    AddProtocolKey(pMessage, COMMAND_REQUEST, m_ProtocolId);
+    if (!pContext->InitiateCall()) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&connectionId), sizeof(connectionId));
-    message.AppendRaw(reinterpret_cast<const u8*>(&principalId), sizeof(principalId));
+    pMessage->AppendPrimitive<u32>(pContext->m_Id);
+    pMessage->AppendPrimitive<u32>(METHOD_REQUEST_CONNECTION_DATA);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&connectionId), sizeof(connectionId));
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&principalId), sizeof(principalId));
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pIsSuccess);
         pContext->AddReturnValuePtr(pConnectionData);
     }
     s_ProtoReturnFunctions[METHOD_REQUEST_CONNECTION_DATA - 1] = ProtoReturn_RequestConnectionData;
-    return End(this, &message, lock, pContext);
+    if (m_IsEndPointKept && (m_Flags & FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003C3C20 slot 0x50 | fefates:bytes

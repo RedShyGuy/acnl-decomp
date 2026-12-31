@@ -40,8 +40,8 @@ extern const s8 s_WaterEffectUnitOffsets[2][WATER_UNIT_NUM];
 
 // the watering of another player (packet type 0x49)
 struct WaterPacket {
-    // (inline; a copy for the packet handler)
     WaterPacket(); // 0x005958B4
+    ~WaterPacket(); // (empty; armlink removed its calls and the body)
 
     // the flowers are watered as by the other player (WaterFlowers)
     void Process() const; // 0x00595884

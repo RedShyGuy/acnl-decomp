@@ -732,6 +732,16 @@ public:
     void PlayNmlWaitAnim(f32 frame); // 0x0064E760
     // m_Model.PlayToolBankAnim (name is ours, after the function it falls into)
     bool PlayToolBankAnim(u16 id, s32 playMode, f32 frame, f32 speed, f32 morphFrames); // 0x001CF470
+    // (the next ones pass on to the same functions of m_Model, fgobj, BsMenuMgr (IsIdle) and BsShowMgr; names are ours)
+    void ClearRootTranslation(); // 0x001AC014
+    void ClearRootRotation(); // 0x001AC134
+    s32 RequestThrow(const SvFgName* item); // 0x00597744
+    void PlaceHole(s32 x, s32 z); // 0x005980B0
+    void StartPlaceActionAt(s32 x, s32 z); // 0x0059826C
+    void StartBuryAction(s32 x, s32 z); // 0x0059A888
+    bool IsMenuIdle(); // 0x006D51A8
+    void HideShow(); // 0x006DA544
+    bool IsShowState3(); // 0x006DA5C8
     // walks towards target (and turns to angle when it is not NULL): far away (more than 8 units) the player is put
     // there at once (true); below s_ArriveDistance it stops there (with turnOnArrival it turns at most 6144 per frame and
     // gives false, else it turns in place and gives true once it faces angle); else it walks (false; slower within 0.7
@@ -1024,7 +1034,7 @@ public:
     // (BeginEatItem) the animation by PlayerActionEatItem::kind (name is ours)
     static const u16 s_EatAnims[3];
     // (the pick-up actions, once) the action at the unit of ActionPickUpMain/ActionPickUpShowOff starts (SetUnknown870
-    // kind 7 and fgobj::StartPlaceActionAtEntry), when ACTION_FLAG_NEED_PROCESS is set (it is cleared; name is ours)
+    // kind 7 and StartPlaceActionAt), when ACTION_FLAG_NEED_PROCESS is set (it is cleared; name is ours)
     void ProcessPickUpPlace(); // 0x00673E24
     // (MENU_SHOW_OFF and the other show-off actions) the offset of the shown item from the hand: a function-local static
     // set to {0, PLAYER_CONST_887A2C, 0} on each call (name is ours)
@@ -1392,7 +1402,7 @@ public:
     // the model effect of digging and burying at position: "t_scoop_sand" in m_ScoopSandEffect on sand
     // (FIELD_ATTRIBUTE_SAND_16 at the part), else CreateScoopEffect (kind: s_ScoopEffectAnims; name is ours)
     void StartScoopEffect(const nn::math::VEC3* position, math::Angle16 angle, u32 kind); // 0x00670A8C
-    // with ACTION_FLAG_NEED_PROCESS: clears it, SetUnknown870Kind5 and StartPlaceActionAtEntry at the unit x, z of the
+    // with ACTION_FLAG_NEED_PROCESS: clears it, SetUnknown870Kind5 and StartPlaceActionAt at the unit x, z of the
     // action data (ActionDigHole, ActionDigOutItem; item is not used; false: the flag was not set; name is ours)
     bool ProcessScoopAtUnit(const SvFgName* item); // 0x0067C770
     // (inline parts of UpdateNetSwing; names are ours)
@@ -2006,11 +2016,11 @@ public:
     // starts PlayerAction::AXE_BOUNCE at the unit x, z with the axe item (the meaning of the flags is unknown)
     bool StartAxeBounce(u8 x, u8 z, bool isHard, SvFgName item, bool isAxeWorn, bool isBreakRock,
                         bool isPlaceAction); // 0x006616E8 (name is ours)
-    // the processing of AXE_HIT once (ACTION_FLAG_NEED_PROCESS): SetUnknown870Kind3 and StartPlaceActionAtEntry at the
+    // the processing of AXE_HIT once (ACTION_FLAG_NEED_PROCESS): SetUnknown870Kind3 and StartPlaceActionAt at the
     // tree, a worn axe becomes the held item (EndAxeHit falls into it; name is ours)
     void ProcessAxeHit(); // 0x006826EC
     // the processing of AXE_BOUNCE once (ACTION_FLAG_NEED_PROCESS): a worn axe becomes the held item, SetUnknown870Kind2,
-    // the axe goes into the net copy of the player, StartPlaceActionAtEntry for isPlaceAction (EndAxeBounce falls into
+    // the axe goes into the net copy of the player, StartPlaceActionAt for isPlaceAction (EndAxeBounce falls into
     // it; name is ours)
     void ProcessAxeBounce(); // 0x00682790
     // the own player with a tool to retrieve (ACTION_FLAG_NEED_RETRIEVE_TOOL, a kept tool in its save, a tool on the

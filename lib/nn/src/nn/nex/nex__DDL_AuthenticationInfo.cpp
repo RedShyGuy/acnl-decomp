@@ -27,26 +27,33 @@ void nn::nex::_DDL_AuthenticationInfo::Extract(nn::nex::Message* pMessage, nn::n
     pData->m_StructureVersion = 0;
     bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
     u32 size = 0;
-    if (!isWithoutHeader && !DDLStructure::BeginExtractFullyInline(pMessage, &pData->m_StructureVersion, &size)) {
-        return;
+    if (!isWithoutHeader) {
+        pMessage->ExtractPrimitive(&pData->m_StructureVersion);
+        if (pMessage->m_IsError) {
+            return;
+        }
+        pMessage->ExtractPrimitive(&size);
+        if (pMessage->m_IsError) {
+            return;
+        }
     }
+    u32 start = pMessage->m_Position;
     if (pMessage->m_IsError) {
         return;
     }
-    u32 start = pMessage->m_Position;
     _Type_string::Extract(pMessage, &pData->m_Token);
     if (pMessage->m_IsError) {
         return;
     }
-    pMessage->ExtractPrimitiveInline(&pData->m_Version);
+    pMessage->ExtractPrimitive(&pData->m_Version);
     if (pMessage->m_IsError) {
         return;
     }
-    pMessage->ExtractPrimitiveInline(&pData->m_TokenType);
+    pMessage->ExtractPrimitive(&pData->m_TokenType);
     if (pMessage->m_IsError) {
         return;
     }
-    pMessage->ExtractPrimitiveInline(&pData->m_ServerVersion);
+    pMessage->ExtractPrimitive(&pData->m_ServerVersion);
     if (pMessage->m_IsError) {
         return;
     }

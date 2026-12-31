@@ -81,10 +81,6 @@ public:
     nn::nex::SecureConnectionClient* GetSecureConnectionClient() const; // 0x0072B67C | fefates:bytes [tier B]
     // the text of a result: "name - (Facility:..., ErrorCode:...) = 0x..." (used by the game)
     static nn::nex::String GetResultString(const nn::nex::String& name, nn::nex::qResult result); // 0x00376634
-    // the key of the streams (StreamManager); armlink placed it among the functions of StreamManager
-    static void SetSandboxAccessKey(const nn::nex::String& key); // 0x0036E674
-
-    static wchar_t s_SandboxAccessKey[128];
 
     PreTerminateCallback m_PreTerminateCallback;     // 0x004
     CallContext m_PreTerminateCallContext;           // 0x010

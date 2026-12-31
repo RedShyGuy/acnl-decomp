@@ -346,13 +346,6 @@ void PlayerModel::SetAnimSpeed(u32 idx, f32 speed)
     }
 }
 
-// 0x001CF470 (name is ours, after the function it falls into)
-// (in the original only `add r0, r0, #0x1B4` followed by a nop that falls into PlayerModel::PlayToolBankAnim)
-bool AcPlayer::PlayToolBankAnim(u16 id, s32 playMode, f32 frame, f32 speed, f32 morphFrames)
-{
-    return m_Model.PlayToolBankAnim(id, playMode, frame, speed, morphFrames);
-}
-
 // 0x001CF478
 bool PlayerModel::PlayToolBankAnim(u16 id, s32 playMode, f32 frame, f32 speed, f32 morphFrames)
 {

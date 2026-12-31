@@ -138,7 +138,7 @@ void nn::nex::_Proto_NATTraversalProtocolServer::DispatchProtocolMessage(nn::nex
         if (pRequest->m_IsError) {
             break;
         }
-        pRequest->ExtractPrimitiveInline(&detail);
+        pRequest->ExtractPrimitive(&detail);
         if (pRequest->m_IsError) {
             break;
         }

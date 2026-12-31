@@ -91,7 +91,7 @@ struct AcPlayer::ActionScoopHit
     s8 z;                            // 0x1
     bool isHard;                     // 0x2 the spark and SE_ACT_SCOOP_HIT_HARD, a large fg object is swung
                                      //     (SwingLargeFgAt); else SE_ACT_SCOOP_HIT_SOFT and SwayFgAtUnit (UpdateScoopReady: 1)
-    bool isPlaceAction;              // 0x3 ProcessScoopHit: StartPlaceActionAtEntry
+    bool isPlaceAction;              // 0x3 ProcessScoopHit: StartPlaceActionAt
     ActionPosition stepBackPosition; // 0x4 (BeginScoopHit) 8 behind the player: the player steps back to it
     ActionPosition playerPosition;   // 0x8 (BeginScoopHit) the position of the player
     bool isBreakRock;                // 0xC once SvPlayerFlags::unk_0x25_0 (off the Ore-Hunter Tour) the announcement
@@ -800,7 +800,7 @@ struct AcPlayer::ActionAxeBounce
     u8 isAxeWorn : 1;                //     bit 1: the axe wore down (it becomes the held item, ProcessAxeBounce)
     u8 isBreakRock : 1;              //     bit 2: PLACE_TYPE_BREAK_ROCK (once SvPlayerFlags::unk_0x25_0, off the
                                      //     Ore-Hunter Tour)
-    u8 isPlaceAction : 1;            //     bit 3: a coin stone or a rock (ProcessAxeBounce: StartPlaceActionAtEntry)
+    u8 isPlaceAction : 1;            //     bit 3: a coin stone or a rock (ProcessAxeBounce: StartPlaceActionAt)
 };
 #pragma pack(pop)
 ASSERT_SIZE(AcPlayer::ActionAxeBounce, 0xF);

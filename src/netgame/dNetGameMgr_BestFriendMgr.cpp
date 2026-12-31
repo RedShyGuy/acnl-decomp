@@ -253,12 +253,6 @@ void netgame::NetGameMgr::BestFriendMgr::OnMessage(const u32* principalId, const
     Enqueue(&message);
 }
 
-// 0x0062C5D8 (name is ours)
-void netgame::NetGameMgr::OnConnectBestFriend()
-{
-    m_BestFriendMgr.ClearReceived();
-}
-
 // 0x0062C5E4 (name is ours)
 void netgame::NetGameMgr::BestFriendMgr::ClearReceived()
 {
@@ -422,12 +416,6 @@ bool ConnectBestFriendIfAllowed()
     return StartConnectBestFriend();
 }
 
-// 0x0062CCE4 (name is ours)
-bool netgame::NetGameMgr::SendBestFriendText(const sead::SafeStringBase<wchar_t>& text, const Principal* principal)
-{
-    return m_BestFriendMgr.SendText(text, principal);
-}
-
 // 0x0062CCF0 (name is ours)
 bool netgame::NetGameMgr::BestFriendMgr::SendText(const sead::SafeStringBase<wchar_t>& text, const Principal* principal)
 {
@@ -437,12 +425,6 @@ bool netgame::NetGameMgr::BestFriendMgr::SendText(const sead::SafeStringBase<wch
     }
     u16 playerId = principal->avatarId.playerId;
     return SendText(text, &principalId, &playerId);
-}
-
-// 0x0062CD4C (name is ours)
-void netgame::NetGameMgr::ClearBestFriendMessages()
-{
-    m_BestFriendMgr.ClearAll();
 }
 
 // 0x0062CD58 (name is ours)

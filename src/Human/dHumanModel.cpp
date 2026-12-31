@@ -402,12 +402,6 @@ bool HumanModel::PlayArmAnim(u16 id, bool armsOnly, bool force, f32 duration)
     return true;
 }
 
-// 0x001AC014
-void Func1AC014(void* owner)
-{
-    reinterpret_cast<HumanModel*>(static_cast<u8*>(owner) + 0x1B4)->ClearRootTranslation();
-}
-
 // 0x001AC01C
 void HumanModel::ClearRootTranslation()
 {
@@ -434,12 +428,6 @@ void HumanModel::StopArmAnim(f32 duration)
         m_Anim.StartMorph(ANIM_SLOT_ARMS, duration);
     }
     m_ArmFlags = 0;
-}
-
-// 0x001AC134
-void Func1AC134(void* owner)
-{
-    reinterpret_cast<HumanModel*>(static_cast<u8*>(owner) + 0x1B4)->ClearRootRotation();
 }
 
 // 0x001AC13C

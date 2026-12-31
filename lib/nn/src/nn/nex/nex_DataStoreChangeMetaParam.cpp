@@ -22,13 +22,5 @@ nn::nex::DataStoreChangeMetaParam::DataStoreChangeMetaParam()
     m_PersistenceTarget = DataStorePersistenceTarget();
 }
 
-// 0x003C12A0
-template <>
-void DDLClassMetaType<DataStoreChangeMetaParam>::Add(Message* pMessage, const nn::nex::DataStoreChangeMetaParam& value)
-{
-    DataStoreChangeMetaParam::Add(pMessage, value);
-}
-
 } // namespace nex
 } // namespace nn
-

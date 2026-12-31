@@ -100,6 +100,20 @@ public:
     // a word of the Insert by the region of the game (0, Japan: the second one)
     void InsertTag5_24OrWord278(Phrase* phrase, const Tag* tag); // 0x005F2AC4
     void InsertTag5_22OrTag5_23(Phrase* phrase, const Tag* tag); // 0x005F34CC
+    // (inline, script/dSeqEngineWords.h)
+    static void InsertWord(InsertFrame& frame, const IWord* word, const Tag* tag);
+    static void InsertWordEx(InsertFrame& frame, const IWord* word, const Tag* tag);
+    void InsertTag5_0(Phrase* phrase, const Tag* tag, u32 isColor);
+    void InsertTag5_1(Phrase* phrase, const Tag* tag, u32 isColor);
+    void InsertTag5_2(Phrase* phrase, const Tag* tag, u32 isColor);
+    void InsertTag5_3(Phrase* phrase, const Tag* tag, u32 isColor);
+    void InsertTag5_5(Phrase* phrase, const Tag* tag, u32 isColor);
+    void InsertTag5_6(Phrase* phrase, const Tag* tag, u32 isColor);
+    void InsertTag5_36(Phrase* phrase, const Tag* tag, u32 isColor);
+    void InsertTag17_5(Phrase* phrase, const Tag* tag, u32 isColor);
+    void InsertTag0_4(Phrase* phrase, const Tag* tag, u32 isColor);
+    void InsertTag17_8(Phrase* phrase, const Tag* tag, u32 isColor);
+    void InsertTag5_32(Phrase* phrase, const Tag* tag, u32 kind, u32 isColor);
     // ELISION: the 2nd of two texts if the next inserted word starts with an elision (ElisionEngine)
     void InsertElision(Insert* insert, const Tag* tag); // 0x005F2610
     // the Korean particle for the last character (the 2nd of two texts after a syllable without a final consonant;

@@ -181,18 +181,6 @@ audio::bgm::TrackMixer* audio::bgm::GetTrackMixer()
     return &s_TrackMixer;
 }
 
-// 0x0058CFE8
-void audio::bgm::AddMix21()
-{
-    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_21);
-}
-
-// 0x0058D0C4
-void audio::bgm::RemoveMix21()
-{
-    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_21);
-}
-
 // 0x0058D480
 void audio::bgm::StartWeather()
 {

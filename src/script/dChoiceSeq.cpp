@@ -2,6 +2,7 @@
 #include "script/dChoiceStandard.h"
 #include "script/dITalkRecept.h"
 #include "script/dInsert.h"
+#include "script/dSeqEngineWords.h"
 
 namespace script {
 // the buffer the text of a choice is copied to before it is processed back into the choice
@@ -165,168 +166,196 @@ void ChoiceSeq::Tag3_(const Tag* tag)
 // 0x005FF760
 void ChoiceSeq::TagYear(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateYear(), tag);
+    InsertWordEx(m_Frame, m_pPhrase->GetDateYear(), tag);
 }
 
 // 0x005FF93C
 void ChoiceSeq::TagMonthName(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetDateMonthName(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetDateMonthName(), tag);
 }
 
 // 0x005FEE00
 void ChoiceSeq::TagDay(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetDateDay(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetDateDay(), tag);
 }
 
 // 0x005FF72C
 void ChoiceSeq::TagHour(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateHour(), tag);
+    InsertWordEx(m_Frame, m_pPhrase->GetDateHour(), tag);
 }
 
 // 0x005FF4DC
 void ChoiceSeq::TagMinute(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateMinute(), tag);
+    InsertWordEx(m_Frame, m_pPhrase->GetDateMinute(), tag);
 }
 
 // 0x005FF510
 void ChoiceSeq::TagSecond(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetDateSecond(), tag);
+    InsertWordEx(m_Frame, m_pPhrase->GetDateSecond(), tag);
 }
 
 // 0x005FF17C
 void ChoiceSeq::TagNumber1(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005FF1C4
 void ChoiceSeq::TagNumber2(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005FF20C
 void ChoiceSeq::TagNumber3(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005FF254
 void ChoiceSeq::TagNumber4(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005FF29C
 void ChoiceSeq::TagNumber5(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005FF2E4
 void ChoiceSeq::TagNumber6(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005FF32C
 void ChoiceSeq::TagNumber7(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 16) {
-        m_Frame.InsertWordEx(GetInsert()->GetNumber(index), tag);
+        InsertWordEx(m_Frame, phrase->GetNumber(index), tag);
     }
 }
 
 // 0x005FF7DC
 void ChoiceSeq::TagReceptYear(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetYear(index), tag);
+        InsertWordEx(m_Frame, phrase->GetYear(index), tag);
     }
 }
 
 // 0x005FF970
 void ChoiceSeq::TagReceptMonth(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetMonth(index), tag);
+        InsertWord(m_Frame, phrase->GetMonth(index), tag);
     }
 }
 
 // 0x005FF544
 void ChoiceSeq::TagReceptDay(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetDay(index), tag);
+        InsertWord(m_Frame, phrase->GetDay(index), tag);
     }
 }
 
 // 0x005FF794
 void ChoiceSeq::Tag4_16(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetTag4_16(index), tag);
+        InsertWordEx(m_Frame, phrase->GetTag4_16(index), tag);
     }
 }
 
 // 0x005FF58C
 void ChoiceSeq::Tag4_17(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetTag4_17(index), tag);
+        InsertWordEx(m_Frame, phrase->GetTag4_17(index), tag);
     }
 }
 
 // 0x005FF4A8
 void ChoiceSeq::Tag4_18(const Tag* tag)
 {
-    m_Frame.InsertWordEx(GetInsert()->GetTag4_18(), tag);
+    InsertWordEx(m_Frame, m_pPhrase->GetTag4_18(), tag);
 }
 
 // 0x005FF6E4
 void ChoiceSeq::Tag4_19(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetTag4_19(index), tag);
+        InsertWordEx(m_Frame, phrase->GetTag4_19(index), tag);
     }
 }
 
 // 0x005FFAEC
 void ChoiceSeq::Tag4_20(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWordEx(GetInsert()->GetTag4_20(index), tag);
+        InsertWordEx(m_Frame, phrase->GetTag4_20(index), tag);
     }
 }
 
@@ -344,25 +373,25 @@ void ChoiceSeq::OnTagGroup4(const Tag* tag)
 // 0x005FF028
 void ChoiceSeq::Tag5_0(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_0(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_0(), tag);
 }
 
 // 0x005FEFAC
 void ChoiceSeq::Tag5_1(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_1(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_1(), tag);
 }
 
 // 0x005FFA14
 void ChoiceSeq::Tag5_2(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_2(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_2(), tag);
 }
 
 // 0x005FF9C8
 void ChoiceSeq::Tag5_3(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_3(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_3(), tag);
 }
 
 // 0x005FFDBC
@@ -374,19 +403,19 @@ void ChoiceSeq::Tag5_4(const Tag* tag)
 // 0x005FEE6C
 void ChoiceSeq::Tag5_5(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_5(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_5(), tag);
 }
 
 // 0x005FF05C
 void ChoiceSeq::Tag5_6(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_6(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_6(), tag);
 }
 
 // 0x005FEEE8
 void ChoiceSeq::Tag5_7(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_7(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_7(), tag);
 }
 
 // 0x005FF85C
@@ -398,28 +427,30 @@ void ChoiceSeq::Tag5_8(const Tag* tag)
 // 0x005FED74
 void ChoiceSeq::TagWeekday(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetWeekday(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetWeekday(), tag);
 }
 
 // 0x005FFD74
 void ChoiceSeq::TagImpression(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetImpression(index), tag);
+        InsertWord(m_Frame, phrase->GetImpression(index), tag);
     }
 }
 
 // 0x00600254
 void ChoiceSeq::TagConstellation(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetConstellation(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetConstellation(), tag);
 }
 
 // 0x00600220
 void ChoiceSeq::Tag5_12(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_12(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_12(), tag);
 }
 
 // 0x005FF9FC
@@ -433,79 +464,95 @@ void ChoiceSeq::TagGenderText(const Tag* tag)
 // 0x005FEEA0
 void ChoiceSeq::TagDrink(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetDrink(index), tag);
+        InsertWord(m_Frame, phrase->GetDrink(index), tag);
     }
 }
 
 // 0x005FF3BC
 void ChoiceSeq::TagObject(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetObject(index), tag);
+        InsertWord(m_Frame, phrase->GetObject(index), tag);
     }
 }
 
 // 0x005FF0D8
 void ChoiceSeq::TagSweets(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetSweets(index), tag);
+        InsertWord(m_Frame, phrase->GetSweets(index), tag);
     }
 }
 
 // 0x005FF090
 void ChoiceSeq::TagSports(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetSports(index), tag);
+        InsertWord(m_Frame, phrase->GetSports(index), tag);
     }
 }
 
 // 0x005FEF1C
 void ChoiceSeq::TagHobby(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetHobby(index), tag);
+        InsertWord(m_Frame, phrase->GetHobby(index), tag);
     }
 }
 
 // 0x005FED2C
 void ChoiceSeq::TagFood(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetFood(index), tag);
+        InsertWord(m_Frame, phrase->GetFood(index), tag);
     }
 }
 
 // 0x005FEF64
 void ChoiceSeq::TagMusic(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetMusic(index), tag);
+        InsertWord(m_Frame, phrase->GetMusic(index), tag);
     }
 }
 
 // 0x005FF86C
 void ChoiceSeq::Tag5_21(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag5_21(index), tag);
+        InsertWord(m_Frame, phrase->GetTag5_21(index), tag);
     }
 }
 
 // 0x005FFD40
 void ChoiceSeq::TagAmPm(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetAmPm(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetAmPm(), tag);
 }
 
 // 0x00600300
@@ -518,8 +565,11 @@ void ChoiceSeq::TagPartOfDay(const Tag* tag)
 void ChoiceSeq::Tag5_24(const Tag* tag)
 {
     // (the index is tested but not passed)
-    if (*reinterpret_cast<const u8*>(tag->args) < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag5_24(), tag);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
+    if (index < 10) {
+        InsertWord(m_Frame, phrase->GetTag5_24(), tag);
     }
 }
 
@@ -550,42 +600,50 @@ void ChoiceSeq::Tag5_28(const Tag* tag)
 // 0x005FECE4
 void ChoiceSeq::TagBook(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetBook(index), tag);
+        InsertWord(m_Frame, phrase->GetBook(index), tag);
     }
 }
 
 // 0x005FF404
 void ChoiceSeq::TagSeason(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetSeason(index), tag);
+        InsertWord(m_Frame, phrase->GetSeason(index), tag);
     }
 }
 
 // 0x005FEFE0
 void ChoiceSeq::Tag5_31(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag5_31(index), tag);
+        InsertWord(m_Frame, phrase->GetTag5_31(index), tag);
     }
 }
 
 // 0x005FFA48
 void ChoiceSeq::Tag5_32(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(0), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(0), tag);
 }
 
 // 0x005FF374
 void ChoiceSeq::Tag5_33(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag5_33(index), tag);
+        InsertWord(m_Frame, phrase->GetTag5_33(index), tag);
     }
 }
 
@@ -598,19 +656,19 @@ void ChoiceSeq::Tag5_34(const Tag* tag)
 // 0x005FFF18
 void ChoiceSeq::Tag5_35(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_35(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_35(), tag);
 }
 
 // 0x006000E8
 void ChoiceSeq::Tag5_36(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_36(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_36(), tag);
 }
 
 // 0x005FFDD8
 void ChoiceSeq::Tag5_37(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_37(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_37(), tag);
 }
 
 // 0x005FEC7C
@@ -838,16 +896,19 @@ void ChoiceSeq::Tag17_3(const Tag* tag)
 // 0x00600348
 void ChoiceSeq::Tag17_4(const Tag* tag)
 {
-    u32 index = tag->args[0] & 0xFF;
+    Phrase* phrase = m_pPhrase;
+    u16 value;
+    ReadTagArgs(tag, &value);
+    u8 index = value;
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag17_4(index), tag);
+        InsertWord(m_Frame, phrase->GetTag17_4(index), tag);
     }
 }
 
 // 0x00600428
 void ChoiceSeq::Tag17_5(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag17_5(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag17_5(), tag);
 }
 
 // 0x00600150
@@ -859,13 +920,13 @@ void ChoiceSeq::Tag17_6(const Tag* tag)
 // 0x005FFF4C
 void ChoiceSeq::Tag17_7(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag0_4(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag0_4(), tag);
 }
 
 // 0x0060011C
 void ChoiceSeq::Tag17_8(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag17_8(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag17_8(), tag);
 }
 
 // 0x00600418
@@ -900,13 +961,13 @@ void ChoiceSeq::Tag18_0(const Tag* tag)
 // 0x006001D8
 void ChoiceSeq::Tag18_1(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(1), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(1), tag);
 }
 
 // 0x005FFFC8
 void ChoiceSeq::Tag18_2(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(2), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(2), tag);
 }
 
 // 0x006003C0
@@ -942,13 +1003,13 @@ void ChoiceSeq::Tag18_7(const Tag* tag)
 // 0x006003E0
 void ChoiceSeq::Tag18_8(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(3), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(3), tag);
 }
 
 // 0x006004A8
 void ChoiceSeq::Tag18_9(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(4), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(4), tag);
 }
 
 // 0x00600328
@@ -972,31 +1033,31 @@ void ChoiceSeq::Tag18_12(const Tag* tag)
 // 0x00600078
 void ChoiceSeq::Tag18_13(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(6), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(6), tag);
 }
 
 // 0x006002C8
 void ChoiceSeq::Tag18_14(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(7), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(7), tag);
 }
 
 // 0x005FF60C
 void ChoiceSeq::Tag18_15(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(8), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(8), tag);
 }
 
 // 0x005FEE34
 void ChoiceSeq::Tag18_16(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(9), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(9), tag);
 }
 
 // 0x006000B0
 void ChoiceSeq::Tag18_17(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(10), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(10), tag);
 }
 
 // 0x005FFEF8
@@ -1014,13 +1075,13 @@ void ChoiceSeq::Tag18_19(const Tag* tag)
 // 0x005FF824
 void ChoiceSeq::Tag18_20(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(11), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(11), tag);
 }
 
 // 0x005FFD08
 void ChoiceSeq::Tag18_21(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(12), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(12), tag);
 }
 
 // 0x005FFED8
@@ -1044,61 +1105,61 @@ void ChoiceSeq::Tag18_24(const Tag* tag)
 // 0x005FFC98
 void ChoiceSeq::Tag18_25(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(13), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(13), tag);
 }
 
 // 0x005FFCD0
 void ChoiceSeq::Tag18_26(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(14), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(14), tag);
 }
 
 // 0x005FFE68
 void ChoiceSeq::Tag18_27(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(15), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(15), tag);
 }
 
 // 0x005FFC20
 void ChoiceSeq::Tag18_28(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(16), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(16), tag);
 }
 
 // 0x005FFEA0
 void ChoiceSeq::Tag18_29(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(17), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(17), tag);
 }
 
 // 0x00600000
 void ChoiceSeq::Tag18_30(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(18), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(18), tag);
 }
 
 // 0x005FF5D4
 void ChoiceSeq::Tag18_31(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(19), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(19), tag);
 }
 
 // 0x005FFB54
 void ChoiceSeq::Tag18_32(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(20), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(20), tag);
 }
 
 // 0x005FFF90
 void ChoiceSeq::Tag18_33(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(21), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(21), tag);
 }
 
 // 0x005FFE30
 void ChoiceSeq::Tag18_34(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag5_32(22), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag5_32(22), tag);
 }
 
 // 0x005FEDAC
@@ -1121,34 +1182,40 @@ void ChoiceSeq::Tag19_(const Tag* tag)
 // 0x00600528
 void ChoiceSeq::Tag20_0(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag20_0(index), tag);
+        InsertWord(m_Frame, phrase->GetTag20_0(index), tag);
     }
 }
 
 // 0x006005B0
 void ChoiceSeq::Tag20_1(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag20_1(index), tag);
+        InsertWord(m_Frame, phrase->GetTag20_1(index), tag);
     }
 }
 
 // 0x006004E0
 void ChoiceSeq::Tag20_2(const Tag* tag)
 {
-    u32 index = *reinterpret_cast<const u8*>(tag->args);
+    Phrase* phrase = m_pPhrase;
+    u8 index;
+    ReadTagArgs(tag, &index);
     if (index < 10) {
-        m_Frame.InsertWord(GetInsert()->GetTag20_2(index), tag);
+        InsertWord(m_Frame, phrase->GetTag20_2(index), tag);
     }
 }
 
 // 0x00600570
 void ChoiceSeq::Tag20_3(const Tag* tag)
 {
-    m_Frame.InsertWord(GetInsert()->GetTag20_3(), tag);
+    InsertWord(m_Frame, m_pPhrase->GetTag20_3(), tag);
 }
 
 // 0x006005F8

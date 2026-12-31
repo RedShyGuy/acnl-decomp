@@ -27,13 +27,20 @@ void nn::nex::_DDL_BinaryMessage::Extract(nn::nex::Message* pMessage, nn::nex::_
     pData->m_StructureVersion = 0;
     bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
     u32 size = 0;
-    if (!isWithoutHeader && !DDLStructure::BeginExtractFullyInline(pMessage, &pData->m_StructureVersion, &size)) {
-        return;
+    if (!isWithoutHeader) {
+        pMessage->ExtractPrimitive(&pData->m_StructureVersion);
+        if (pMessage->m_IsError) {
+            return;
+        }
+        pMessage->ExtractPrimitive(&size);
+        if (pMessage->m_IsError) {
+            return;
+        }
     }
+    u32 start = pMessage->m_Position;
     if (pMessage->m_IsError) {
         return;
     }
-    u32 start = pMessage->m_Position;
     _Type_qBuffer::Extract(pMessage, &pData->m_binaryBody);
     if (pMessage->m_IsError) {
         return;

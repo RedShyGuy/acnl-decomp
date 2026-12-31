@@ -56,6 +56,61 @@ public:
     // (inline copy)
     Insert* GetInsert(); // 0x005F1E64
 
+    // the words of the insert (inline, script/dPhraseWords.h)
+    IWord* GetDateYear();
+    IWord* GetDateMonthName();
+    IWord* GetDateDay();
+    IWord* GetDateHour();
+    IWord* GetDateMinute();
+    IWord* GetDateSecond();
+    IWord* GetNumber(u32 index);
+    IWord* GetYear(u32 index);
+    IWord* GetMonth(u32 index);
+    IWord* GetDay(u32 index);
+    IWord* GetTag4_16(u32 index);
+    IWord* GetTag4_17(u32 index);
+    IWord* GetTag4_18();
+    IWord* GetTag4_19(u32 index);
+    IWord* GetTag4_20(u32 index);
+    IWord* GetTag5_0();
+    IWord* GetTag5_1();
+    IWord* GetTag5_2();
+    IWord* GetTag5_3();
+    IWord* GetTag5_5();
+    IWord* GetTag5_6();
+    IWord* GetTag5_7();
+    IWord* GetWeekday();
+    IWord* GetImpression(u32 index);
+    IWord* GetConstellation();
+    IWord* GetTag5_12();
+    IWord* GetDrink(u32 index);
+    IWord* GetObject(u32 index);
+    IWord* GetSweets(u32 index);
+    IWord* GetSports(u32 index);
+    IWord* GetHobby(u32 index);
+    IWord* GetFood(u32 index);
+    IWord* GetMusic(u32 index);
+    IWord* GetTag5_21(u32 index);
+    IWord* GetAmPm();
+    IWord* GetTag5_24();
+    IWord* GetBook(u32 index);
+    IWord* GetSeason(u32 index);
+    IWord* GetTag5_31(u32 index);
+    IWord* GetTag5_33(u32 index);
+    IWord* GetTag5_35();
+    IWord* GetTag5_36();
+    IWord* GetTag5_37();
+    IWord* GetTag5_32(u32 index);
+    IWord* GetWord2AC(u32 index, u32 subIndex);
+    IWord* GetTag17_4(u32 index);
+    IWord* GetTag17_5();
+    IWord* GetTag0_4();
+    IWord* GetTag17_8();
+    IWord* GetTag20_0(u32 index);
+    IWord* GetTag20_1(u32 index);
+    IWord* GetTag20_2(u32 index);
+    IWord* GetTag20_3();
+
     Insert* m_pInsert; // 0x4
 };
 } // namespace script

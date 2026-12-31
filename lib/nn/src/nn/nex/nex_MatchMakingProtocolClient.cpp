@@ -28,7 +28,7 @@ inline void ExtractGatherings(Message* pMessage, qList<GatheringHolder>* pList)
 {
     pList->clear();
     u32 count;
-    pMessage->ExtractPrimitiveInline(&count);
+    pMessage->ExtractPrimitive(&count);
     for (u32 i = 0; i < count; i++) {
         GatheringHolder holder;
         holder.StreamOut(pMessage);
@@ -41,7 +41,7 @@ inline void ExtractURLs(Message* pMessage, qList<StationURL>* pList)
 {
     pList->clear();
     u32 count;
-    pMessage->ExtractPrimitiveInline(&count);
+    pMessage->ExtractPrimitive(&count);
     for (u32 i = 0; i < count; i++) {
         StationURL url;
         _Type_stationurl::Extract(pMessage, &url);
@@ -55,80 +55,130 @@ bool nn::nex::MatchMakingProtocolClient::CallFindByOwner(nn::nex::ProtocolCallCo
                                                          nn::nex::qList<GatheringHolder>* plstGathering)
 {
     Message message;
-    CriticalSection& lock = GetSchedulerLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_FIND_BY_OWNER)) {
+    CallLock lock(GetSchedulerLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&id), sizeof(id));
-    _DDL_ResultRange::Add(&message, resultRange);
+    AddMethodID(pMessage, METHOD_FIND_BY_OWNER);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&id), sizeof(id));
+    DDLClassMetaType<ResultRange>::Add(pMessage, resultRange);
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(plstGathering);
     }
     s_ProtoReturnFunctions[METHOD_FIND_BY_OWNER - 1] = ProtoReturn_FindByOwner;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003B7398
 bool nn::nex::MatchMakingProtocolClient::CallFindBySingleID(nn::nex::ProtocolCallContext* pContext, const unsigned int& id, bool* pbResult, GatheringHolder* pGathering)
 {
     Message message;
-    CriticalSection& lock = GetSchedulerLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_FIND_BY_SINGLE_ID)) {
+    CallLock lock(GetSchedulerLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&id), sizeof(id));
+    AddMethodID(pMessage, METHOD_FIND_BY_SINGLE_ID);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&id), sizeof(id));
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pbResult);
         pContext->AddReturnValuePtr(pGathering);
     }
     s_ProtoReturnFunctions[METHOD_FIND_BY_SINGLE_ID - 1] = ProtoReturn_FindBySingleID;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003B7504
 bool nn::nex::MatchMakingProtocolClient::CallGetSessionURLs(nn::nex::ProtocolCallContext* pContext, const unsigned int& gid, nn::nex::qList<nn::nex::StationURL>* plstURLs)
 {
     Message message;
-    CriticalSection& lock = GetSchedulerLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_GET_SESSION_URLS)) {
+    CallLock lock(GetSchedulerLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&gid), sizeof(gid));
+    AddMethodID(pMessage, METHOD_GET_SESSION_URLS);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&gid), sizeof(gid));
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(plstURLs);
     }
     s_ProtoReturnFunctions[METHOD_GET_SESSION_URLS - 1] = ProtoReturn_GetSessionURLs;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003B7660
 bool nn::nex::MatchMakingProtocolClient::CallUpdateSessionHost(nn::nex::ProtocolCallContext* pContext, const unsigned int& gid, const bool& isMigrateOwner)
 {
     Message message;
-    CriticalSection& lock = GetSchedulerLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_UPDATE_SESSION_HOST)) {
+    CallLock lock(GetSchedulerLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&gid), sizeof(gid));
-    message << isMigrateOwner;
+    AddMethodID(pMessage, METHOD_UPDATE_SESSION_HOST);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&gid), sizeof(gid));
+    *pMessage << isMigrateOwner;
     s_ProtoReturnFunctions[METHOD_UPDATE_SESSION_HOST - 1] = ProtoReturn_UpdateSessionHost;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003B77B0 | fefates
 bool nn::nex::MatchMakingProtocolClient::CallUnregisterGathering(nn::nex::ProtocolCallContext* pContext, bool* pRetval, const unsigned int& idGathering)
 {
     Message message;
-    CriticalSection& lock = GetSchedulerLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_UNREGISTER_GATHERING)) {
+    CallLock lock(GetSchedulerLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&idGathering), sizeof(idGathering));
+    AddMethodID(pMessage, METHOD_UNREGISTER_GATHERING);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&idGathering), sizeof(idGathering));
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pRetval);
     }
     s_ProtoReturnFunctions[METHOD_UNREGISTER_GATHERING - 1] = ProtoReturn_UnregisterGathering;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003B790C | fefates:bytes [tier B]
@@ -176,15 +226,25 @@ bool nn::nex::MatchMakingProtocolClient::CallMigrateGatheringOwnership(nn::nex::
                                                                        const bool& participantsOnly)
 {
     Message message;
-    CriticalSection& lock = GetSchedulerLock();
-    if (!BeginRegistered(this, &message, lock, pContext, METHOD_MIGRATE_GATHERING_OWNERSHIP)) {
+    CallLock lock(GetSchedulerLock());
+    Message* pMessage = &message;
+    ProtocolRequestBroker::InitMessage(pMessage, m_ProtocolId, static_cast<Protocol::_Type>(Protocol::COMMAND_REQUEST));
+    if (!RegisterCallContext(pMessage, pContext)) {
+        lock.Leave();
         return false;
     }
-    message.AppendRaw(reinterpret_cast<const u8*>(&gid), sizeof(gid));
-    _Type_qlist<_Type_uint32>::AddInline(&message, lstPotentialNewOwnersID);
-    message << participantsOnly;
+    AddMethodID(pMessage, METHOD_MIGRATE_GATHERING_OWNERSHIP);
+    pMessage->AppendRaw(reinterpret_cast<const u8*>(&gid), sizeof(gid));
+    _Type_qlist<_Type_uint32>::AddInline(pMessage, lstPotentialNewOwnersID);
+    *pMessage << participantsOnly;
     s_ProtoReturnFunctions[METHOD_MIGRATE_GATHERING_OWNERSHIP - 1] = ProtoReturn_MigrateGatheringOwnership;
-    return EndRegistered(this, &message, lock, pContext);
+    if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
+        lock.Leave();
+        return SendRequest(pContext, &message);
+    }
+    bool result = SendRequest(pContext, &message);
+    lock.Leave();
+    return result;
 }
 
 // 0x003B82B8

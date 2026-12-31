@@ -217,13 +217,6 @@ void SvPlayer::FinishSend()
     Func58381C(this);
 }
 
-// (falls through into SvCopyPlayer)
-// 0x006BD944 (name is ours)
-void SvCopyPlayerToMovePlayerPls(SvMovePlayerPls* data, const SvPlayer* player)
-{
-    SvCopyPlayer(&data->player, player);
-}
-
 // 0x006BD94C (name is ours)
 void SvCopyPlayer(SvPlayer* dst, const SvPlayer* src)
 {

@@ -189,7 +189,6 @@ bool FindHoleAroundPlayer(s32* x, s32* z); // 0x0059A58C
 bool CanPutItemAroundPlayer(); // 0x0059A754
 // the bury action (or the fill of a hole) at the unit x, z of the current stage starts (ObjectBury::ANIMATION_PRESS); without
 // an object it ends at once
-void StartBuryActionEntry(const void* unused, s32 x, s32 z); // 0x0059A888
 void StartBuryAction(s32 x, s32 z); // 0x0059A894
 // a request to bury item at the unit x, z (a hole becomes the buried item)
 s32 RequestBury(const SvFgName& item, s32 x, s32 z); // 0x005974A8
@@ -199,14 +198,12 @@ bool ConvertLuckyClover(SvFgName* item); // 0x00597598
 void RemoveFgOfUnit(s32 x, s32 z); // 0x005975DC
 // a request to plant / to put down item at a unit next to the player (-1: no unit)
 s32 RequestPlant(const SvFgName* item); // 0x005976B4
-s32 RequestThrowEntry(const void* unused, const SvFgName* item); // 0x00597744
 s32 RequestThrow(const SvFgName* item); // 0x0059774C
 // the grown tree at the unit x, z swings without a request (an action of PLACE_TYPE_UNKNOWN_23)
 void SwingTree(s32 x, s32 z); // 0x00597878
 // the stump of the tree item (ParamFgEntry::unk_0x0); with 5 % (always with the silver axe) one of the six special stumps
 bool GetStumpOfTree(SvFgName* item); // 0x0059797C
 // the unit x, z becomes a hole (a growing ObjectScale)
-void PlaceHoleEntry(const void* unused, s32 x, s32 z); // 0x005980B0
 void PlaceHole(s32 x, s32 z); // 0x005980BC
 // requests for a field object at the unit x, z (PLACE_TYPE_UNKNOWN_1E, a hole PLACE_TYPE_UNKNOWN_1F / PLACE_TYPE_PITFALL
 // for a buried pitfall seed / PLACE_TYPE_UNKNOWN_07 for a hole or a pattern / PLACE_TYPE_UNKNOWN_1D)
@@ -215,7 +212,6 @@ s32 RequestPitfall(s32 x, s32 z); // 0x00598718
 s32 RequestUnknown07(s32 x, s32 z); // 0x00598D00
 s32 RequestUnknown1D(s32 x, s32 z); // 0x00598E94
 // the action at the unit x, z of the current stage starts
-void StartPlaceActionAtEntry(const void* unused, s32 x, s32 z); // 0x0059826C
 void StartPlaceActionAt(s32 x, s32 z); // 0x00598278
 // item is put at the unit x, z of layer on the current stage
 void PlaceItemOnCurrentStage(s32 x, s32 z, u8 layer, const SvFgName& item); // 0x005982C0

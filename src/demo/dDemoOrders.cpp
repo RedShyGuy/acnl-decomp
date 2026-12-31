@@ -616,4 +616,21 @@ bool Order13Finish(Order*)
     return PlayerEndDemoAction();
 }
 
+// 0x00316D98 (name is ours)
+bool IsAnyOrder()
+{
+    return CheckOrder(REVOKED_PLAYER_CONTROL);
+}
+
+// 0x0052C8A4 (name is ours)
+bool IsCreditsRunningEntry()
+{
+    return IsCreditsRunning();
+}
 } // namespace demo
+
+// 0x005C1534 (name is ours)
+bool PlayerEndDemoActionEntry(demo::Order* /* order */)
+{
+    return PlayerEndDemoAction();
+}

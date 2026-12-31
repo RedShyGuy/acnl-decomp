@@ -536,18 +536,6 @@ f32 AcPlayer::GetStepSoundMaxSpeedEntry()
     return GetStepSoundMaxSpeed();
 }
 
-// 0x00651E90 (name is ours)
-f32 AcPlayer::Func651E94Entry()
-{
-    return Func651E94();
-}
-
-// 0x006508A0 (name is ours)
-f32 AcPlayer::Func6508A4Entry()
-{
-    return Func6508A4();
-}
-
 // 0x0064FE68 (name is ours)
 const PlayerActionInfo* GetPlayerActionInfo(u8 action)
 {
@@ -1319,7 +1307,7 @@ bool AcPlayer::ProcessScoopAtUnit(const SvFgName* item)
     const s32 x = data->x;
     const s32 z = data->z;
     SetUnknown870Kind5(x, z);
-    fgobj::StartPlaceActionAtEntry(this, x, z);
+    StartPlaceActionAt(x, z);
     return true;
 }
 

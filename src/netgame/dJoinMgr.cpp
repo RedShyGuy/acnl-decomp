@@ -467,12 +467,6 @@ void netgame::JoinMgr::Reset()
     unk_0x16 = false;
 }
 
-// 0x006218E8 (name is ours)
-void netgame::NetGameMgr::StartEntry()
-{
-    m_JoinMgr.StartEntry();
-}
-
 // 0x006218F0 (name after libgarden)
 void netgame::JoinMgr::StartEntry()
 {

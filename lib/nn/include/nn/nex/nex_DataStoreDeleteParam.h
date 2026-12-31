@@ -21,9 +21,6 @@ public:
 };
 ASSERT_SIZE(DataStoreDeleteParam, 0x18);
 
-// (out of line)
-template <>
-void DDLClassMetaType<DataStoreDeleteParam>::Add(Message* pMessage, const nn::nex::DataStoreDeleteParam& value);
 } // namespace nex
 } // namespace nn
 

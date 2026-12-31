@@ -834,3 +834,14 @@ bool AcObjectBase::IsNearOtherCreature(const nn::math::VEC3* position, bool isIn
     }
     return false;
 }
+
+namespace netgame {
+
+// a second entry into IsStageControl (only a nop in front of it)
+// 0x0061B274 (name is ours)
+bool IsStageControlEntry(const AcObjectBase* /* object */)
+{
+    return IsStageControl();
+}
+
+} // namespace netgame

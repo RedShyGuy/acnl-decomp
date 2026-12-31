@@ -51,4 +51,11 @@ netgame::Principal::~Principal()
 {
     // (only the members are destroyed)
 }
+
+// 0x006261A8 (name is ours)
+void netgame::Principal::Reset()
+{
+    principalId = 0;
+    avatarId.Reset();
+}
 } // namespace netgame

@@ -621,9 +621,9 @@ bool NpcModelBase::PlayAnim(u16 id, u32 playMode, u32 flags, f32 frame, f32 spee
 }
 
 // 0x0020650C
-void NpcModelBase::SetItem37C(SvFgName item)
+void NpcModelBase::SetItem37C(const SvFgName& item)
 {
-    m_Item37C = item;
+    m_Item37C = SvFgName(item);
 }
 
 // 0x00206534

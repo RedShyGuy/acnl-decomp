@@ -44,7 +44,11 @@ public:
     size_type max_size() const { return static_cast<size_type>(-1) / sizeof(T); }
 
     void construct(pointer p, const T& value) { ::new (static_cast<void*>(p)) T(value); }
-    void destroy(pointer p) { p->~T(); }
+    void destroy(pointer p)
+    {
+        reference object = *p;
+        object.~T();
+    }
 };
 } // namespace nex
 } // namespace nn

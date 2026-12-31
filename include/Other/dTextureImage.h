@@ -29,6 +29,7 @@ ASSERT_SIZE(TextureImage, 0xC);
 struct TextureImage16 : public TextureImage
 {
     TextureImage16(const void* resTexture); // 0x001C51D0
+    ~TextureImage16(); // (empty; armlink removed its calls and the body)
     // (inline)
     TextureImage16(u16* data, u32 width, u32 height) : TextureImage(data, width, height) {}
 
