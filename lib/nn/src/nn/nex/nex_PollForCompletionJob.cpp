@@ -12,7 +12,7 @@ const int POLL_TIME = 100;
 } // namespace
 
 // 0x00397A04 | fefates:bytes [tier B]
-void nn::nex::PollForCompletionJob::CompleteJob(nn::nex::qResult result)
+__attribute__((noinline)) void nn::nex::PollForCompletionJob::CompleteJob(nn::nex::qResult result)
 {
     CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {

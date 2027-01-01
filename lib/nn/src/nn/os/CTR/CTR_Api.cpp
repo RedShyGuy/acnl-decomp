@@ -54,7 +54,7 @@ bool IsTargetPlatformSnake()
 // 0x0011D4C8 | fefates:bytes [tier B]
 bool IsRunOnSnake()
 {
-    // 0x00975F68 (guard at 0x00975F6C)
+    // 0x00975F68 (guard 0x00975F6C)
     static const bool s_IsRunOnSnake = IsTargetPlatformSnake();
     return s_IsRunOnSnake;
 }

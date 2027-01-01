@@ -40,6 +40,9 @@ public:
     };
 
     NumberFormat(); // 0x005F7D0C
+    // empty; out of line, because the original calls it at the end of the scope of every formatter (armlink has
+    // made the calls NOPs)
+    __declspec(noinline) ~NumberFormat();
 
     // the number with the separators of the region (period in German, otherwise by region)
     void Format(IWord* pDst, s32 value, s32 width); // 0x005F7614
@@ -55,10 +58,16 @@ private:
     static void PadLeft(s32 width, char16 c); // 0x005F789C
     // (inline) the length of the number in the buffer (at most BUFFER_SIZE - 1)
     static s32 GetLength();
+    // (inline) the word in m_Word
+    WordPtr* GetWordPtr()
+    {
+        return reinterpret_cast<WordPtr*>(m_Word);
+    }
 
 public:
     sead::BufferedSafeStringBase<wchar_t> m_String; // 0x00 on the buffer
-    WordPtr m_Word;                                 // 0x0C on the buffer
+    // 0x0C a WordPtr on the buffer (raw storage: ~NumberFormat does not destroy it)
+    u32 m_Word[sizeof(WordPtr) / sizeof(u32)];
 
     static char16 s_Buffer[BUFFER_SIZE];
 };

@@ -1,5 +1,7 @@
 #include "escape/dBsEscapeStageFishEvent.h"
 
+extern const nn::math::VEC3 VEC3_ZERO;
+
 namespace escape {
 // (inline in its factory Process::Create<escape::BsEscapeStageFishEvent> 0x007F4544; the class is not written yet)
 escape::BsEscapeStageFishEvent::BsEscapeStageFishEvent()
@@ -9,11 +11,13 @@ escape::BsEscapeStageFishEvent::BsEscapeStageFishEvent()
 // 0x005D28E0 slot 0x00 | virtual slot, introduced by escape::BsEscapeStageFishEvent
 void escape::BsEscapeStageFishEvent::vf_0x00()
 {
+    DestroyBsEscapeStageFish(reinterpret_cast<BsEscapeStageFish*>(this));
 }
 
 // 0x005D28D0 slot 0x04 | virtual slot, introduced by escape::BsEscapeStageFishEvent
 void escape::BsEscapeStageFishEvent::vf_0x04()
 {
+    oml::framework::Process::operator delete(DestroyBsEscapeStageFish(reinterpret_cast<BsEscapeStageFish*>(this)));
 }
 
 // 0x0052A438 slot 0x08 | libgarden
@@ -122,18 +126,21 @@ void escape::BsEscapeStageFishEvent::vf_0x64()
 }
 
 // 0x004E1310 slot 0x68 | virtual slot, introduced by escape::BsEscapeStageFishEvent
-void escape::BsEscapeStageFishEvent::vf_0x68()
+const nn::math::VEC3& escape::BsEscapeStageFishEvent::vf_0x68()
 {
+    return VEC3_ZERO;
 }
 
 // 0x004E1320 slot 0x6C | virtual slot, introduced by escape::BsEscapeStageFishEvent
-void escape::BsEscapeStageFishEvent::vf_0x6C()
+const nn::math::VEC3& escape::BsEscapeStageFishEvent::vf_0x6C()
 {
+    return VEC3_ZERO;
 }
 
 // 0x004E132C slot 0x70 | virtual slot, introduced by escape::BsEscapeStageFishEvent
-void escape::BsEscapeStageFishEvent::vf_0x70()
+s32 escape::BsEscapeStageFishEvent::vf_0x70()
 {
+    return 0;
 }
 
 // 0x004E12EC slot 0x74 | virtual slot, introduced by escape::BsEscapeModelPickupEvent

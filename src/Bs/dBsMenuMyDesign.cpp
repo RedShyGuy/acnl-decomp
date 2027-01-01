@@ -372,7 +372,8 @@ void BsMenuMyDesign::Action_SpreadWall()
 {
     SvPlayer* player = SvGetCurrentPlayer();
     SvPlayerInventory* inventory = &player->inventory;
-    const SvFgName* wallpaper = Func6FA758(stage::GetCurrent())->GetWallpaper();
+    SvRoom* room = Func6FA758(stage::GetCurrent());
+    const SvFgName* wallpaper = room->GetWallpaper();
     if (!wallpaper->IsEmpty()) {
         Func2BFDE0(inventory, wallpaper, 0, 1);
     }
@@ -585,7 +586,8 @@ void BsMenuMyDesign::State_Undress()
     if (!PlayerIsChangingOutfit()) {
         const script::ChoiceItem* item = m_Choice.CallGetChosenItem();
         m_Choice.CallGetCursor();
-        (this->*s_DropActions[item->GetData()])();
+        const ActionFunc action = s_DropActions[item->GetData()];
+        (this->*action)();
     }
 }
 
@@ -645,7 +647,8 @@ void BsMenuMyDesign::Action_Swap()
 // 0x00258BA8 (name is ours)
 void BsMenuMyDesign::Action_WearHat()
 {
-    SvPlayerDesigns* designs = GetDesigns();
+    SvPlayerDesigns* designs;
+    designs = GetDesigns();
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
         Func2BFDE0(&player->inventory, player->playerAppearance.playerOutfit.GetHat(), 0, 1);
@@ -660,7 +663,8 @@ void BsMenuMyDesign::Action_SpreadFloor()
 {
     SvPlayer* player = SvGetCurrentPlayer();
     SvPlayerInventory* inventory = &player->inventory;
-    const SvFgName* flooring = Func6FA758(stage::GetCurrent())->GetFlooring();
+    SvRoom* room = Func6FA758(stage::GetCurrent());
+    const SvFgName* flooring = room->GetFlooring();
     if (!flooring->IsEmpty()) {
         Func2BFDE0(inventory, flooring, 0, 1);
     }
@@ -832,7 +836,8 @@ void BsMenuMyDesign::Action_SpreadWallRotated()
 {
     SvPlayer* player = SvGetCurrentPlayer();
     SvPlayerInventory* inventory = &player->inventory;
-    const SvFgName* wallpaper = Func6FA758(stage::GetCurrent())->GetWallpaper();
+    SvRoom* room = Func6FA758(stage::GetCurrent());
+    const SvFgName* wallpaper = room->GetWallpaper();
     if (!wallpaper->IsEmpty()) {
         Func2BFDE0(inventory, wallpaper, 0, 1);
     }
@@ -871,7 +876,8 @@ void BsMenuMyDesign::Action_SpreadFloorRotated()
 {
     SvPlayer* player = SvGetCurrentPlayer();
     SvPlayerInventory* inventory = &player->inventory;
-    const SvFgName* flooring = Func6FA758(stage::GetCurrent())->GetFlooring();
+    SvRoom* room = Func6FA758(stage::GetCurrent());
+    const SvFgName* flooring = room->GetFlooring();
     if (!flooring->IsEmpty()) {
         Func2BFDE0(inventory, flooring, 0, 1);
     }
@@ -1226,7 +1232,8 @@ void BsMenuMyDesign::Action_Erase()
 // 0x00259F1C (name is ours)
 void BsMenuMyDesign::Action_WearClothes()
 {
-    SvPlayerDesigns* designs = GetDesigns();
+    SvPlayerDesigns* designs;
+    designs = GetDesigns();
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
         Func2BFDE0(&player->inventory, player->playerAppearance.playerOutfit.GetTopWear(), 0, 1);
@@ -1306,7 +1313,8 @@ void BsMenuMyDesign::Action_RoomPainting()
 // 0x0025A200 (name is ours)
 void BsMenuMyDesign::Action_WearUmbrella()
 {
-    SvPlayerDesigns* designs = GetDesigns();
+    SvPlayerDesigns* designs;
+    designs = GetDesigns();
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
         Func2BFDE0(&player->inventory, player->playerAppearance.playerOutfit.GetHeldItem(), 0, 1);

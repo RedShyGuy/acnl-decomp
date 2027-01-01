@@ -27,10 +27,6 @@ class SlidingWindow;
 
 // the version of the PRUDP functions of the end points
 extern PseudoGlobalVariable<u8> g_PRUDPFunctionsVersion;
-// the supported functions above the version
-extern u32 g_PRUDPSupportedFunctions;
-// the time of a synchronous connection or disconnection while the core terminates
-extern s32 g_TerminationTimeout;
 
 // The statistics of a PRUDP end point (EndPoint::GetStatistics). The names are ours.
 struct PRUDPEndPointStatistics
@@ -130,7 +126,8 @@ public:
     {
         pCounts->clear();
         for (int i = 0; i < m_MaxSubstreamId + 1; i++) {
-            pCounts->push_back(m_SlidingWindows[i]->m_Packets.size());
+            SlidingWindow* pWindow = m_SlidingWindows[i];
+            pCounts->push_back(pWindow->m_Packets.size());
         }
     }
     virtual u16 GetMaxSubstreamId() { return static_cast<u8>(m_MaxSubstreamId); } // 0x0072A8B0 slot 0x18
@@ -243,6 +240,21 @@ public:
     bool m_IgnoreNextFault;                          // 0x26C
     PRUDPEndPointStatistics m_Statistics;            // 0x270
     qMap<u32, u32> m_FragmentIdCounts;               // 0x340
+
+    // (the names of the statics are ours)
+    // the connected end points of the main stream are not disconnected by a silent peer
+    static s8 s_KeepsSilentConnections;
+    // an object of unknown class: a full window fails the connection only if its slot 0x30 knows
+    // the node id of the peer; with it, the NAT properties are 3
+    static void* s_pUnknown0x96CA28;
+    // (only used by functions that the linker removed from the original; the names are ours)
+    static u32 s_Unknown0x96CA2C;
+    static u32 s_Unknown0x96CA30;
+    // the timeout of the retransmissions instead of the RTO and the settings
+    static u32 (*s_pRetransmissionTimeoutFunction)(u32 rto, u16 retransmissionCount);
+    // the supported functions above the version
+    static u32 s_SupportedFunctions;
+    static void ResetUnknownStatics();
 };
 ASSERT_OFFSET(PRUDPEndPoint, m_DispatchQueues, 0x90);
 ASSERT_OFFSET(PRUDPEndPoint, m_RTT, 0xC4);

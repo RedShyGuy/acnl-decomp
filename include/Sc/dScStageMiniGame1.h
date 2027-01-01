@@ -11,7 +11,12 @@ class ScStageMiniGame1 : public ::UtlBase<BsScene>
 {
 public:
     // (inline in its factory Process::Create<ScStageMiniGame1> 0x007F042C)
-    ScStageMiniGame1() : m_IsNextApplied(false), m_Unknown17(0) {}
+    ScStageMiniGame1() : m_IsNextApplied(false), m_Unknown17(false)
+    {
+        // (no code: always false here, but it decides the order of the stores in the factory)
+        m_Unknown17 = m_IsNextApplied;
+        m_IsNextApplied = false;
+    }
     virtual ~ScStageMiniGame1(); // 0x002BCEB0 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x002BCEA0 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Calc(); // 0x002BCE5C slot 0x24 | slot vf_0x24 of oml::framework::Process
@@ -24,8 +29,8 @@ public:
     oml::framework::Result UpdateFinalize(); // 0x002BCE24 slot 0x54
     bool EndFinalize(); // 0x002BCDB4 slot 0x58
 
-    bool m_IsNextApplied; // 0x16 stage::ApplyNext was called
-    u8 m_Unknown17;       // 0x17 (only the constructor sets it in code.bin)
+    u8 m_IsNextApplied;   // 0x16 stage::ApplyNext was called
+    bool m_Unknown17;     // 0x17 (only the constructor sets it in code.bin)
     u32 m_Unknown18;      // 0x18 (not set by the constructor)
 };
 ASSERT_OFFSET(ScStageMiniGame1, m_IsNextApplied, 0x16);

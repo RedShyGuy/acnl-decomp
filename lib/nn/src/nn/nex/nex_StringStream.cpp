@@ -17,7 +17,7 @@ nn::nex::StringStream& nn::nex::StringStream::StreamNumber(unsigned char value)
     } else {
         if (m_ShowsBase) {
             wcscat(m_pCursor, L"0x");
-            m_pCursor += 2;
+            Advance(2);
         }
         pFormat = m_IsZeroPadded ? L"%02x" : L"%x";
     }
@@ -26,7 +26,7 @@ nn::nex::StringStream& nn::nex::StringStream::StreamNumber(unsigned char value)
 }
 
 // 0x003611E4 | fefates:bytes [tier B]
-nn::nex::StringStream& nn::nex::StringStream::StreamNumber(int value)
+__attribute__((noinline)) nn::nex::StringStream& nn::nex::StringStream::StreamNumber(int value)
 {
     TestFreeRoom(NUMBER_LENGTH);
     const wchar_t* pFormat;
@@ -35,7 +35,7 @@ nn::nex::StringStream& nn::nex::StringStream::StreamNumber(int value)
     } else {
         if (m_ShowsBase) {
             wcscat(m_pCursor, L"0x");
-            m_pCursor += 2;
+            Advance(2);
         }
         pFormat = m_IsZeroPadded ? L"%08x" : L"%x";
     }
@@ -53,7 +53,7 @@ nn::nex::StringStream& nn::nex::StringStream::StreamNumber(unsigned int value)
     } else {
         if (m_ShowsBase) {
             wcscat(m_pCursor, L"0x");
-            m_pCursor += 2;
+            Advance(2);
         }
         pFormat = m_IsZeroPadded ? L"%08x" : L"%x";
     }
@@ -84,7 +84,7 @@ void nn::nex::StringStream::TestFreeRoom(unsigned int count)
 }
 
 // 0x003613B4 | fefates:bytes [tier B]
-void nn::nex::StringStream::Clear()
+__attribute__((noinline)) void nn::nex::StringStream::Clear()
 {
     if (m_pBuffer != m_InlineBuffer) {
         DeleteArray(m_pBuffer);
@@ -108,7 +108,7 @@ nn::nex::StringStream::StringStream()
 
 // 0x00361478 | fefates:bytes
 // 0x00361448 (deleting dtor)
-nn::nex::StringStream::~StringStream()
+__attribute__((noinline)) nn::nex::StringStream::~StringStream()
 {
     if (m_pBuffer != m_InlineBuffer) {
         DeleteArray(m_pBuffer);
@@ -121,7 +121,7 @@ nn::nex::StringStream& nn::nex::StringStream::operator<<(const void* p)
     TestFreeRoom(NUMBER_LENGTH);
     if (m_ShowsBase) {
         wcscat(m_pCursor, L"0x");
-        m_pCursor += 2;
+        Advance(2);
     }
     m_pCursor += swprintf(m_pCursor, NUMBER_LENGTH, L"%llx", static_cast<unsigned long long>(reinterpret_cast<u32>(p)));
     return *this;
@@ -134,7 +134,7 @@ nn::nex::StringStream& operator<<(nn::nex::StringStream& stream, const nn::nex::
 }
 
 // 0x00361568 | fefates:bytes [tier B]
-nn::nex::StringStream& nn::nex::StringStream::operator<<(const wchar_t* pString)
+__attribute__((noinline)) nn::nex::StringStream& nn::nex::StringStream::operator<<(const wchar_t* pString)
 {
     if (pString == NULL) {
         pString = L"(null)";
@@ -156,7 +156,7 @@ nn::nex::StringStream& nn::nex::StringStream::StreamNumber(unsigned long long va
     } else {
         if (m_ShowsBase) {
             wcscat(m_pCursor, L"0x");
-            m_pCursor += 2;
+            Advance(2);
         }
         pFormat = m_IsZeroPadded ? L"%016llx" : L"%llx";
     }

@@ -82,6 +82,7 @@ public:
     // (inline; names are ours)
     void ClearGreetingStatus()
     {
+        m_IsRunning = false;
         memset(m_IsGreetingSent, 0, sizeof(m_IsGreetingSent));
         m_IsWaitingGreetingResponse = false;
         m_IsWaitingGreeting = false;

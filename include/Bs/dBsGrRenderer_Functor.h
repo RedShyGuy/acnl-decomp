@@ -15,7 +15,10 @@ class MeshRenderer;
 class BsGrRenderer::Functor
 {
 public:
+    explicit Functor(s32 unknown) : m_Unknown04(unknown) {}
     virtual ~Functor() {}
     // draws with the GrShader of the renderer
     virtual void Draw(nw::gfx::MeshRenderer* renderer) = 0;
+
+    s32 m_Unknown04; // 0x04 (-1 in the strings of the balloons)
 };

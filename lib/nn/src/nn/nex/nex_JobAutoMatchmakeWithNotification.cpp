@@ -19,6 +19,11 @@ const u32 NOTIFICATION_TIMEOUT = 4;
 const u32 NOTIFICATION_FULL = 5;
 const u32 NOTIFICATION_TIMEOUT_MS = 0x7FFFFFFF;
 
+// (inline) the automatic matchmaking of the client's protocol (the name is ours)
+inline bool CallAutoMatchmakeWithParam(MatchmakeExtensionClient* pClient, ProtocolCallContext* pContext, const AutoMatchmakeParam& param, u64* pGatheringId)
+{
+    return pClient->m_Extension.CallMethod45(pContext, param, pGatheringId);
+}
 } // namespace
 
 // 0x00380920 (name is ours)
@@ -88,7 +93,10 @@ void nn::nex::JobAutoMatchmakeWithNotification::CallAutoMatchmake()
         return;
     }
     m_ProtocolCallContext.Reset();
-    if (!m_pClient->m_Extension.CallMethod45(&m_ProtocolCallContext, m_Param, &m_GatheringId)) {
+    // (locals: the order of the argument set-up of the original)
+    ProtocolCallContext* pCallContext = &m_ProtocolCallContext;
+    const AutoMatchmakeParam* pParam = &m_Param;
+    if (!CallAutoMatchmakeWithParam(m_pClient, pCallContext, *pParam, &m_GatheringId)) {
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }

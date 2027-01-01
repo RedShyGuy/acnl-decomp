@@ -17,11 +17,11 @@ public:
     static const u32 MAX_KEY_LENGTH = 64;
 
     // (inline)
-    KeyedChecksumAlgorithm() : m_MinKeyLength(MIN_KEY_LENGTH), m_MaxKeyLength(MAX_KEY_LENGTH) {}
+    KeyedChecksumAlgorithm(u32 minKeyLength, u32 maxKeyLength) : m_MinKeyLength(minKeyLength), m_MaxKeyLength(maxKeyLength) {}
     virtual ~KeyedChecksumAlgorithm(); // 0x0039DAF4 slot 0x00
     // 0x0039DAC0 slot 0x04 (deleting dtor)
     // (inline, with a copy out of line) the key has a length in the range
-    virtual bool IsReady() const { u32 length = m_Key.GetLength(); return length >= m_MinKeyLength && length <= m_MaxKeyLength; } // 0x0072D088 slot 0x10 | fefates:bytes
+    virtual bool IsReady() const { const u32& length = m_Key.GetLength(); return length >= m_MinKeyLength && length <= m_MaxKeyLength; } // 0x0072D088 slot 0x10 | fefates:bytes
     virtual void KeyHasChanged(); // 0x0039DA70 slot 0x20
     // false if the length of the key is out of the range
     bool SetKey(const nn::nex::Key& key); // 0x0039DA74 | fefates:bytes [tier B]

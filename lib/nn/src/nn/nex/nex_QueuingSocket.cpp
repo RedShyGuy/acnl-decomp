@@ -10,6 +10,7 @@
 #include "nn/nex/nex_PacketOut.h"
 #include "nn/nex/nex_RootTransport.h"
 #include "nn/nex/nex_Stream.h"
+#include "nn/nex/nex_PacketBundling.h"
 #include "nn/nex/nex_StreamBundling.h"
 #include "nn/nex/nex_StreamSettings.h"
 #include "nn/nex/nex_TransportAdapter.h"
@@ -64,8 +65,9 @@ s32 nn::nex::QueuingSocket::ReceiveNonBlocking(nn::nex::Buffer* pBuffer, nn::nex
     if (!m_InputEmulator.m_pDevice->m_IsEnabled) {
         return ReceiveDirect(pBuffer, pAddress);
     }
+    InetAddress* pSource = pAddress;
     Buffer* pHead;
-    if (!m_InputEmulator.GetHead(&pHead, pAddress)) {
+    if (!m_InputEmulator.GetHead(&pHead, pSource)) {
         return RESULT_ERROR;
     }
     *pBuffer = *pHead;
@@ -74,7 +76,7 @@ s32 nn::nex::QueuingSocket::ReceiveNonBlocking(nn::nex::Buffer* pBuffer, nn::nex
 }
 
 // 0x0036968C (name is ours)
-nn::nex::PacketIn* nn::nex::QueuingSocket::ReadPacket(nn::nex::TransportStreamManager* pStreams, nn::nex::InetAddress* pAddress, nn::nex::Buffer* pBuffer,
+__forceinline nn::nex::PacketIn* nn::nex::QueuingSocket::ReadPacket(nn::nex::TransportStreamManager* pStreams, nn::nex::InetAddress* pAddress, nn::nex::Buffer* pBuffer,
                                                        bool* pIsOutOfMemory)
 {
     PacketIn* pPacket;
@@ -106,7 +108,7 @@ nn::nex::PacketIn* nn::nex::QueuingSocket::ReadPacket(nn::nex::TransportStreamMa
     pPacket->m_Address.m_SockAddr = pAddress->m_SockAddr;
     ByteStream stream(pBuffer);
     u32 size;
-    if (g_Unknown0x96C92B) {
+    if (PacketBundling::s_Unknown0x96C92B) {
         // the duplicates of the bundles that the streams already have are skipped
         u32 skippedSize = 0;
         PRUDPMessageInterface* pMessage = &Network::GetInstance()->m_MessageSelector;
@@ -115,13 +117,13 @@ nn::nex::PacketIn* nn::nex::QueuingSocket::ReadPacket(nn::nex::TransportStreamMa
             if ((flags & Packet::TYPE_MASK) != Packet::TYPE_DATA || pPacket->GetStreamType() != 1) {
                 break;
             }
-            if (!g_Unknown0x96C92D && !(flags & (PRUDPEndPoint::FLAG_ACK | PRUDPEndPoint::FLAG_RELIABLE))) {
+            if (!PacketBundling::s_Unknown0x96C92D && !(flags & (PRUDPEndPoint::FLAG_ACK | PRUDPEndPoint::FLAG_RELIABLE))) {
                 break;
             }
-            if ((!g_Unknown0x96C92C || (flags & PRUDPEndPoint::FLAG_ACK)) && (flags & (PRUDPEndPoint::FLAG_ACK | PRUDPEndPoint::FLAG_RELIABLE))) {
+            if ((!PacketBundling::s_Unknown0x96C92C || (flags & PRUDPEndPoint::FLAG_ACK)) && (flags & (PRUDPEndPoint::FLAG_ACK | PRUDPEndPoint::FLAG_RELIABLE))) {
                 break;
             }
-            if (!g_Unknown0x96C92E && !(flags & FLAG_UNKNOWN_0x800)) {
+            if (!PacketBundling::s_Unknown0x96C92E && !(flags & FLAG_UNKNOWN_0x800)) {
                 break;
             }
             u8 key = pPacket->m_DestinationPort;
@@ -282,9 +284,9 @@ nn::nex::Buffer* nn::nex::QueuingSocket::CreateBundle(nn::nex::PacketQueue* pQue
         pPacket = static_cast<PacketOut*>(pNext);
     }
 
-    if (g_Unknown0x96C92B && pLastHistoryPacket != NULL) {
+    if (PacketBundling::s_Unknown0x96C92B && pLastHistoryPacket != NULL) {
         // the packets of the history that fit go in front of the bundle
-        u32 bundleSize = g_MaxBundleSize;
+        u32 bundleSize = PacketBundling::s_MaxBundleSize;
         if (bundleSize > maxSize) {
             bundleSize = maxSize;
         }
@@ -302,7 +304,7 @@ nn::nex::Buffer* nn::nex::QueuingSocket::CreateBundle(nn::nex::PacketQueue* pQue
                 prefixSize = sizeof(length);
             }
             Time now = SystemClock::GetTime();
-            Time time = !(Time(static_cast<s64>(g_BundlingHistoryDelay)) < now) ? Time(0) : now + (-g_BundlingHistoryDelay);
+            Time time = !(Time(static_cast<s64>(PacketBundling::s_HistoryDelay)) < now) ? Time(0) : now + (-PacketBundling::s_HistoryDelay);
             historyCount = CreateBunldingStreamFromHistoryPacketQueue(pHistory, pLastHistoryPacket, time, room, &packetStream);
             if (packetStream.m_pBuffer->m_ContentSize > prefixSize) {
                 Buffer* pBundle = bundleStream.m_pBuffer;
@@ -324,10 +326,10 @@ nn::nex::Buffer* nn::nex::QueuingSocket::CreateBundle(nn::nex::PacketQueue* pQue
         } else {
             g_BundleStatistics.m_HistoryCount++;
         }
-        if (historyCount >= g_MaxBundlingHistoryCount / 2u) {
+        if (historyCount >= PacketBundling::s_MaxHistoryCount / 2u) {
             g_BundleStatistics.m_HalfFullHistoryCount++;
         }
-        if (historyCount >= g_MaxBundlingHistoryCount) {
+        if (historyCount >= PacketBundling::s_MaxHistoryCount) {
             g_BundleStatistics.m_FullHistoryCount++;
         }
     } else {

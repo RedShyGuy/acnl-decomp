@@ -13,7 +13,8 @@ namespace nex {
 // 0x003B12F4 | fefates:callgraph [tier C]
 bool nn::nex::NATTraversalRelayClient::CallReportNATProperties(nn::nex::ProtocolCallContext* pContext, const unsigned int& mapping, const unsigned int& filtering, const unsigned int& rtt)
 {
-    return m_pRelayProtocol->m_pClient->CallReportNATProperties(pContext, mapping, filtering, rtt);
+    NATTraversalRelayProtocol* pRelay = m_pRelayProtocol;
+    return pRelay->m_pClient->CallReportNATProperties(pContext, mapping, filtering, rtt);
 }
 
 // 0x003B1310 slot 0x1C | mk7dlp:callseq
@@ -37,7 +38,8 @@ void nn::nex::NATTraversalRelayClient::ConnectionStateHasChanged()
 // 0x003B13A4 | fefates:callgraph [tier C]
 bool nn::nex::NATTraversalRelayClient::CallReportNATTraversalResult(nn::nex::ProtocolCallContext* pContext, const unsigned int& cid, const bool& isSucceeded, const unsigned int& rtt)
 {
-    return m_pRelayProtocol->m_pClient->CallReportNATTraversalResult(pContext, cid, isSucceeded, rtt);
+    NATTraversalRelayProtocol* pRelay = m_pRelayProtocol;
+    return pRelay->m_pClient->CallReportNATTraversalResult(pContext, cid, isSucceeded, rtt);
 }
 
 // 0x003B13C0 slot 0x28 | fefates:bytes

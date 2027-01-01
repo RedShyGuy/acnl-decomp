@@ -20,7 +20,7 @@ bool nn::nex::ByteStream::ExtractRaw(unsigned char* pData, unsigned int size)
 }
 
 // 0x00354D20 | fefates:bytes [tier B]
-bool nn::nex::ByteStream::Append(const nn::nex::Time* pTime)
+__attribute__((noinline)) bool nn::nex::ByteStream::Append(const nn::nex::Time* pTime)
 {
     u8 bytes[sizeof(u64)];
     u64 value = pTime->m_Value;
@@ -54,7 +54,7 @@ nn::nex::ByteStream::~ByteStream()
 nn::nex::ByteStream& nn::nex::ByteStream::operator<<(const bool& value)
 {
     u8 byte = value ? 1 : 0;
-    m_pBuffer->AppendData(&byte, sizeof(byte), static_cast<unsigned>(-1));
+    AppendRaw(&byte, sizeof(byte));
     return *this;
 }
 
@@ -62,13 +62,7 @@ nn::nex::ByteStream& nn::nex::ByteStream::operator<<(const bool& value)
 nn::nex::ByteStream& nn::nex::ByteStream::operator>>(bool& value)
 {
     s8 byte;
-    if (m_pBuffer->m_ContentSize - m_Position < sizeof(byte)) {
-        m_IsError = true;
-        byte = 0;
-    } else {
-        byte = static_cast<s8>(m_pBuffer->m_pData[m_pBuffer->m_HeaderSize + m_Position]);
-        m_Position++;
-    }
+    ExtractPrimitive(&byte);
     value = byte != 0;
     return *this;
 }

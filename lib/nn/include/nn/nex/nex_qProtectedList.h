@@ -27,6 +27,13 @@ public:
         m_List.push_back(value);
     }
 
+    // (inline; the name is ours)
+    void CopyTo(qList<T0>& list)
+    {
+        ScopedCS lock(m_Lock);
+        list = m_List;
+    }
+
     CriticalSection m_Lock; // 0x04
     qList<T0> m_List;       // 0x2C
 };

@@ -23,6 +23,15 @@ const BsMenuBg::StateInfo BsMenuBg::s_StateInfos[3] = {
 
 namespace {
 const u32 CMD_CACHE_SIZE = 0x3000;
+
+// the first constant of the data of the file (0x00849124, before the states): the depth of the upper screen, which the
+// static instance of MenuBgHostIO also reads (0x0078673C). The function that keeps it in the data is ours; armlink
+// removes it
+__attribute__((used)) const f32* GetTopDepth()
+{
+    static const f32 s_TopDepth = 20.0f;
+    return &s_TopDepth;
+}
 } // namespace
 
 // 0x00695EC8
@@ -122,10 +131,14 @@ void BsMenuBg::Setup()
     m_pBase1 = m_Layout.FindPane("P_base_01");
     SetFlagVisible(m_pBase1, false);
     m_MenuKind = -1;
-    m_Layout.m_DrawInfo.m_LocationAdjustScale = nn::math::VEC2(1.25f, 1.0f);
-    m_Layout.m_DrawInfo.m_Flag.isLocationAdjust = true;
+    m_Layout.m_DrawInfo.SetLocationAdjustScale(nn::math::VEC2(1.25f, 1.0f));
+    m_Layout.m_DrawInfo.SetLocationAdjust(true);
     m_Layout.Animate();
-    m_TopLayout.FindPane("N_mvmnt_Uscrn")->SetTranslate(nn::math::VEC3(0.0f, 0.0f, 20.0f));
+    // (the body of nw::lyt::Pane::SetTranslate, which the original inlines here)
+    const nn::math::VEC3 translate(0.0f, 0.0f, 20.0f);
+    nw::lyt::Pane* pane = m_TopLayout.FindPane("N_mvmnt_Uscrn");
+    pane->m_Translate = translate;
+    nw::ut::ClearBits(&pane->m_Flag, nw::lyt::Pane::FLAG_MTX_CONDITION_MASK);
     m_TopLayout.m_IsStereo = true;
     m_TopLayout.m_StereoDistance = 10.0f;
     m_TopLayout.Animate();

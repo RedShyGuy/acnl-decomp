@@ -15,8 +15,19 @@ extern s8 g_IsDayChangeWhilePlaying;
 // the number of the messages posted on the bulletin board since the day change started (-1: not counted; the day change
 // sorts these messages by their date at the end)
 extern s32 g_BulletinBoardPostCount;
+// (the original's static initializer calls Random::Init; the inline constructor of this wrapper makes ARMCC emit
+// that call, while the layout and methods stay those of math::Random)
+struct DayRandomProxy
+{
+public:
+    explicit DayRandomProxy(u32 seed) { Init(seed); }
+    void Init(u32 seed) { reinterpret_cast<math::Random*>(this)->Init(seed); }
+    f32 GetF32() { return reinterpret_cast<math::Random*>(this)->GetF32(); }
+
+    u32 m_State;
+};
 // the random numbers of the day (seeded from the date and the town by SeedDayRandom)
-extern math::Random g_DayRandom;
+extern DayRandomProxy g_DayRandom;
 
 // the day change (isWhilePlaying: at midnight during play, otherwise after loading)
 void UpdateDayChange(bool isWhilePlaying); // 0x00114D18 (Thumb)

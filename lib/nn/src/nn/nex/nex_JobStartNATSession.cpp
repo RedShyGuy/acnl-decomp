@@ -63,7 +63,7 @@ void nn::nex::JobStartNATSession::ResolveRelayServer()
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
-    JobNameResolve* pJob = new JobNameResolve(g_NameResolutionThreadPriority, g_NameResolutionCoreNo, &RootTransport::ResolveRelayAddress);
+    JobNameResolve* pJob = new JobNameResolve(JobNameResolve::s_ThreadPriority, JobNameResolve::s_ThreadCoreNo, &RootTransport::ResolveRelayAddress);
     pJob->Initialize(m_NameResolveContext.m_Id);
     Scheduler::GetInstance()->Queue(pJob, true);
     Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_NameResolveContext.m_Id);

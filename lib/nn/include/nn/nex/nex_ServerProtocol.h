@@ -21,7 +21,7 @@ public:
     // 0x0072B378 slot 0x0C
     virtual bool IsAKindOf(const wchar_t* pType) const
     {
-        return wcscmp(L"ServerProtocol", pType) == 0 || wcscmp(L"Protocol", pType) == 0 || wcscmp(L"SystemComponent", pType) == 0;
+        return wcscmp(L"ServerProtocol", pType) == 0 || wcscmp(PROTOCOL_NAME, pType) == 0 || wcscmp(SYSTEM_COMPONENT_NAME, pType) == 0;
     }
     virtual void vf_0x10(); // 0x003744DC slot 0x10
     virtual _Type GetProtocolType() const { return TYPE_SERVER; } // 0x0072B348 slot 0x40

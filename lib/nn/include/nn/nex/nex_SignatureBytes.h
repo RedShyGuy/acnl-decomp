@@ -11,6 +11,8 @@ struct SignatureBytes
 {
     static const u32 MAX_SIZE = 16;
 
+    // (inline)
+    SignatureBytes() { m_Size = 0; }
     // (inline) copies the bytes of the size only
     SignatureBytes& operator=(const SignatureBytes& other)
     {

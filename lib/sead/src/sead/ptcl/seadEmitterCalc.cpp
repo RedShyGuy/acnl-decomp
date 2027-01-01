@@ -846,13 +846,14 @@ u32* sead::ptcl::EmitterCalc::_childCalc_RotXYZ(u32* cmd, EmitterInstance* emitt
 const void* sead::ptcl::EmitterCalc::_ptclField_Magnet(EmitterInstance*, PtclInstance* ptcl, const void* data)
 {
     const FieldMagnetData* magnet = static_cast<const FieldMagnetData*>(data);
-    if (magnet->flag & 1) {
+    u32 flag = magnet->flag;
+    if (flag & 1) {
         ptcl->mVel.x += (magnet->pos.x - ptcl->mPos.x - ptcl->mVel.x) * magnet->power;
     }
-    if (magnet->flag & 2) {
+    if (flag & 2) {
         ptcl->mVel.y += (magnet->pos.y - ptcl->mPos.y - ptcl->mVel.y) * magnet->power;
     }
-    if (magnet->flag & 4) {
+    if (flag & 4) {
         ptcl->mVel.z += (magnet->pos.z - ptcl->mPos.z - ptcl->mVel.z) * magnet->power;
     }
     return magnet + 1;
@@ -906,12 +907,14 @@ const void* sead::ptcl::EmitterCalc::_ptclField_Collision(EmitterInstance* emitt
         const Matrix34<f32>& mtx = emitter->mRes->ptclFollowType != 0 ? emitter->mSRT : ptcl->mEmitterSRT;
         Vector3<f32> world;
         Vector3CalcCtr<f32>::mul(toVEC3(world), mtx, toVEC3(ptcl->mPos));
-        if (collision->type == 0) {
+        switch (collision->type) {
+        case 0:
             if (world.y < y) {
                 world.y = y;
                 ptcl->mCnt = ptcl->mLife - 1;
             }
-        } else if (collision->type == 1) {
+            break;
+        case 1:
             if (world.y < y) {
                 world.y = y + 0.0001f;
                 Vector3<f32> vel;
@@ -922,18 +925,22 @@ const void* sead::ptcl::EmitterCalc::_ptclField_Collision(EmitterInstance* emitt
                 Vector3CalcCtr<f32>::mul(toVEC3(ptcl->mPos), inv, toVEC3(world));
                 Vector3CalcCtr<f32>::rotate(toVEC3(ptcl->mVel), inv, toVEC3(vel));
             }
+            break;
         }
     } else {
-        if (collision->type == 0) {
+        switch (collision->type) {
+        case 0:
             if (ptcl->mPos.y < y) {
                 ptcl->mPos.y = y;
                 ptcl->mCnt = ptcl->mLife - 1;
             }
-        } else if (collision->type == 1) {
+            break;
+        case 1:
             if (ptcl->mPos.y < y) {
                 ptcl->mPos.y = y;
                 ptcl->mVel.y = -(ptcl->mVel.y * collision->bounce);
             }
+            break;
         }
     }
     return collision + 1;

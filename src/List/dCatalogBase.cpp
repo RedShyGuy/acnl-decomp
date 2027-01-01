@@ -106,7 +106,8 @@ void CatalogBase::Reset()
     UpdateItemNum();
     m_ScrollBar.SetUnknown0x754(m_ItemNum);
     m_ScrollBar.SetItemNum(m_ItemNum, false);
-    SetFlagVisible(m_ScrollBar.m_pAll, m_RowNum - 1 <= m_ItemNum);
+    const bool isVisible = m_RowNum - 1 <= m_ItemNum;
+    SetFlagVisible(m_ScrollBar.m_pAll, isVisible);
     InitializeScroll();
     ApplyScroll();
     if (m_ScrollBar.m_ThumbMove != 0.0f) {
@@ -219,7 +220,8 @@ void CatalogBase::State_ListFadeOut()
         UpdateItemNum();
         m_ScrollBar.SetUnknown0x754(m_ItemNum);
         m_ScrollBar.SetItemNum(m_ItemNum, false);
-        SetFlagVisible(m_ScrollBar.m_pAll, m_RowNum - 1 <= m_ItemNum);
+        const bool isVisible = m_RowNum - 1 <= m_ItemNum;
+        SetFlagVisible(m_ScrollBar.m_pAll, isVisible);
         InitializeScroll();
         ApplyScroll();
         if (m_ScrollBar.m_ThumbMove != 0.0f) {

@@ -15,6 +15,10 @@ struct SvNpcHomeHistory;
 struct SvPlayerUnk8D5C;
 struct BitSet32;
 
+// the original has a second copy of script::Tag::GetArg(u8*) (same code); OnTag11 of the villagers calls this one (name
+// is ours)
+void ScriptTagGetArg_2(const script::Tag* tag, u8* value); // 0x0075B928
+
 // The talk of the villagers (normal NPCs): the flows NNPC_* of the villagers (approach, requests Qnn, events Ev_*,
 // reactions Re_*) with handlers by the name of the flow or the suffix of the label, as in NpcTalkRecept. Names
 // except the class are ours (the handlers after their flow or label).
@@ -33,6 +37,8 @@ public:
     // the functions kept in the recept (0x2B8..0x2C8); they get the value of OnBegin / OnPageEnd (0x2C0 is called by
     // OnBegin, 0x2C8 by OnPageEnd, both once)
     typedef void (TalkRcpt::*Func)(u8 value);
+    // the function of OnBegin: a type of its own (the original has a second null constant for it)
+    typedef void (NpcTalkRecept::*BeginFunc)(u8 value);
     // the function kept in the recept for the next choice (0x2B8, called once by OnChoice)
     typedef void (TalkRcpt::*ChoiceHandler)(const script::ChoiceItem* item, s32 cursor);
 
@@ -534,7 +540,7 @@ public:
     SvFgName m_Item288;            // 0x288
     script::WordFix<9> m_Word28C;  // 0x28C
     ChoiceHandler m_Func2B8;       // 0x2B8 (called once by OnChoice)
-    Func m_Func2C0;                // 0x2C0 (called once by OnBegin)
+    BeginFunc m_Func2C0;           // 0x2C0 (called once by OnBegin)
     Func m_Func2C8;                // 0x2C8 (called once by OnPageEnd)
     u8 m_Unknown2D0;               // 0x2D0 (11 after the reset)
     u8 m_Flags;                    // 0x2D1 (bit 0: event 42; bit 1: the labels by suffix 0x00985884; bit 2: OnBegin; bit 7: the tags 13/14 of NNPC_Sp_Prologue)

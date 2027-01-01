@@ -1539,8 +1539,12 @@ u32 nn::pia::session::Session::GetMeshLayerControllerValue() const
 u32 nn::pia::session::Session::GetJoinedSessionId() const
 {
     u32 sessionId = m_SessionIds[m_CurrentIndex];
-    if (m_State == 4 && m_pStationIdStatusTable != NULL) {
-        sessionId = m_SessionIds[m_CurrentIndex == 0 ? 1 : 0];
+    if (m_State == 4) {
+        if (m_pStationIdStatusTable == NULL) {
+            sessionId = 0;
+        } else {
+            sessionId = m_SessionIds[m_CurrentIndex == 0 ? 1 : 0];
+        }
     }
     return sessionId;
 }

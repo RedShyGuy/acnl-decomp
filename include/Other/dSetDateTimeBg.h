@@ -27,6 +27,9 @@ public:
     ~SetDateTimeBg() {} // 0x00244F88
 
     void Initialize(ssys::ma::lyt::ArcResAccReader* reader); // 0x00244E3C
+    // (inline in the owner) the background comes in / goes out
+    void StartIn() { Change(&SetDateTimeBg::State_In); }
+    void StartOut() { Change(&SetDateTimeBg::State_Out); }
 
     // the states (names from the table)
     void State_Idle(); // 0x00244C6C

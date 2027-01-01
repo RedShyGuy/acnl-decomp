@@ -3,6 +3,7 @@
 #include "nn/nex/nex_Network.h"
 #include "nn/nex/nex_PacketOut.h"
 #include "nn/nex/nex_PacketQueue.h"
+#include "nn/nex/nex_PacketBundling.h"
 #include "nn/nex/nex_StreamBundling.h"
 #include "nn/nex/nex_CallbackRoot.h"
 #include "nn/nex/nex_StringStream.h"
@@ -27,7 +28,7 @@ void InsertToHistoryPacketQueue(nn::nex::qChain<nn::nex::Packet*, nn::nex::Chain
     PacketQueue::PacketChain::iterator it = pQueue->m_Packets.begin();
     while (it != pQueue->m_Packets.end()) {
         PacketOut* pPacket = static_cast<PacketOut*>(*it);
-        if (!IsBundlingHistoryPacket(pPacket) || (!g_Unknown0x96C92E && !(pPacket->m_TypeFlags & 0x800)) || pPacket->m_Unknown0x131) {
+        if (!IsBundlingHistoryPacket(pPacket) || (!PacketBundling::s_Unknown0x96C92E && !(pPacket->m_TypeFlags & 0x800)) || pPacket->m_Unknown0x131) {
             it = pQueue->Dequeue(it);
             continue;
         }
@@ -36,14 +37,14 @@ void InsertToHistoryPacketQueue(nn::nex::qChain<nn::nex::Packet*, nn::nex::Chain
         if (pPacket->m_Unknown0x138 != 2) {
             pPacket->m_Unknown0x138 = 0;
         }
-        pPacket->m_Unknown0x140 = SystemClock::GetTime() + g_BundlingRetransmissionDelay;
+        pPacket->m_Unknown0x140 = SystemClock::GetTime() + PacketBundling::s_RetransmissionDelay;
         pPacket->AcquireRef();
         if (pPacket->m_pHistoryPrev != NULL || pPacket->m_pHistoryNext != NULL || pHistory->m_pFirst == pPacket) {
             PacketHistoryChainDequeue(pHistory, pPacket);
         }
         pHistory->push_front(pPacket);
         pPacket->m_Unknown0x110 = SystemClock::GetTime();
-        if (pHistory->m_Count > g_MaxBundlingHistoryCount) {
+        if (pHistory->m_Count > PacketBundling::s_MaxHistoryCount) {
             PacketHistoryChainDequeue(pHistory, pHistory->m_pLast);
         }
         pPacket->ReleaseRef();
@@ -109,11 +110,11 @@ u32 CreateBunldingStreamFromHistoryPacketQueue(nn::nex::qChain<nn::nex::Packet*,
     TempChain bundle;
     HistoryChain::iterator it = pHistory->begin();
     while (it != pHistory->end()) {
-        if (bundle.m_Count >= g_MaxBundledHistoryPacketCount) {
+        if (bundle.m_Count >= PacketBundling::s_MaxBundledHistoryPacketCount) {
             break;
         }
         PacketOut* pHistoryPacket = static_cast<PacketOut*>(*it);
-        if (pHistoryPacket->m_Unknown0x122 >= g_MaxHistoryPacketBundleCount || pHistoryPacket->m_Unknown0x131) {
+        if (pHistoryPacket->m_Unknown0x122 >= PacketBundling::s_MaxHistoryPacketBundleCount || pHistoryPacket->m_Unknown0x131) {
             it = PacketHistoryChainDequeue(pHistory, it);
             continue;
         }
@@ -130,7 +131,7 @@ u32 CreateBunldingStreamFromHistoryPacketQueue(nn::nex::qChain<nn::nex::Packet*,
         bundle.push_front(pHistoryPacket);
         pHistoryPacket->m_Unknown0x122++;
         totalSize += pHistoryPacket->m_Unknown0x134;
-        if (pHistoryPacket->m_Unknown0x122 >= g_MaxHistoryPacketBundleCount) {
+        if (pHistoryPacket->m_Unknown0x122 >= PacketBundling::s_MaxHistoryPacketBundleCount) {
             // (kept until it is packed below)
             pHistoryPacket->AcquireRef();
             it = PacketHistoryChainDequeue(pHistory, it);
@@ -164,7 +165,7 @@ u32 CreateBunldingStreamFromHistoryPacketQueue(nn::nex::qChain<nn::nex::Packet*,
         if (!pHistoryPacket->m_Unknown0x138) {
             pHistoryPacket->m_Unknown0x138 = 1;
         }
-        if (pHistoryPacket->m_Unknown0x122 < g_MaxHistoryPacketBundleCount) {
+        if (pHistoryPacket->m_Unknown0x122 < PacketBundling::s_MaxHistoryPacketBundleCount) {
             bundled = TempChain::iterator(pHistoryPacket->m_pTempNext);
         } else {
             bundled = bundle.erase(bundled);

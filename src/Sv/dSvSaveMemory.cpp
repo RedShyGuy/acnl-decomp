@@ -199,8 +199,9 @@ void Func5CB2EC()
     Func108350(GetGardenDataInline()->townData.bulletinBoard.bBoardMessages);
     Func226DE4();
     SvGardenData* garden = GetGardenDataInline();
+    SvLostAndFound* lostAndFound = &garden->townData.lostAndFound;
     for (u32 i = 0; i < 16; i++) {
-        garden->townData.lostAndFound.lostAndFoundItems[i].ClearCommon();
+        lostAndFound->lostAndFoundItems[i].ClearCommon();
     }
 }
 

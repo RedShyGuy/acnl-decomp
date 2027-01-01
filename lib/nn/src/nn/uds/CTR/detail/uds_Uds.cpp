@@ -312,7 +312,10 @@ nn::Result nn::uds::CTR::detail::Uds::GetNodeInformationList2(NodeInformationLis
     {
         nn::os::detail::IpcReceiveBuffers<1> receiveBuffers;
         receiveBuffers.Set(0, list, sizeof(NodeInformationList), index);
-        result = Send(m_Session, command);
+        result = nn::svc::SendSyncRequest(m_Session);
+    }
+    if (result.IsSuccess()) {
+        result = nn::Result(command[1]);
     }
     return result;
 }

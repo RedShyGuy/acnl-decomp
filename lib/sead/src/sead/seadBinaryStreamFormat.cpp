@@ -6,12 +6,30 @@
 #include <string.h>
 
 namespace sead {
+
+static inline u8 convertU8(Endian::Types endian, u8 value)
+{
+    u32 index = Endian::s_HostEndian ^ endian;
+    return Endian::s_ConvFuncTable.convU8[index](value);
+}
+
+static inline u16 convertU16(Endian::Types endian, u16 value)
+{
+    u32 index = Endian::s_HostEndian ^ endian;
+    return Endian::s_ConvFuncTable.convU16[index](value);
+}
+
+static inline u32 convertU32(Endian::Types endian, u32 value)
+{
+    u32 index = Endian::s_HostEndian ^ endian;
+    return Endian::s_ConvFuncTable.convU32[index](value);
+}
 // 0x00549934 slot 0x00
 u8 sead::BinaryStreamFormat::readU8(StreamSrc* src, Endian::Types endian)
 {
     u8 value = 0;
     src->read(&value, sizeof(value));
-    return Endian::toHostU8(endian, value);
+    return convertU8(endian, value);
 }
 
 // 0x00549B74 slot 0x04
@@ -19,7 +37,7 @@ u16 sead::BinaryStreamFormat::readU16(StreamSrc* src, Endian::Types endian)
 {
     u16 value = 0;
     src->read(&value, sizeof(value));
-    return Endian::toHostU16(endian, value);
+    return convertU16(endian, value);
 }
 
 // 0x00549BC8 slot 0x08
@@ -49,9 +67,9 @@ s8 sead::BinaryStreamFormat::readS8(StreamSrc* src, Endian::Types endian)
 // 0x00549A64 slot 0x14
 s16 sead::BinaryStreamFormat::readS16(StreamSrc* src, Endian::Types endian)
 {
-    u16 value = 0;
+    s16 value = 0;
     src->read(&value, sizeof(value));
-    return static_cast<s16>(Endian::toHostU16(endian, value));
+    return Endian::toHostU16(endian, value);
 }
 
 // 0x00549AC0 slot 0x18
@@ -75,10 +93,9 @@ f32 sead::BinaryStreamFormat::readF32(StreamSrc* src, Endian::Types endian)
 {
     u32 value = 0;
     src->read(&value, sizeof(value));
-    u32 bits = Endian::toHostU32(endian, value);
-    f32 result;
-    nnnstdMemCpy(&result, &bits, sizeof(result));
-    return result;
+    const u32* p = &value;
+    u32 bits = convertU32(endian, *p);
+    return reinterpret_cast<f32&>(bits);
 }
 
 // 0x00549994 slot 0x24
@@ -122,14 +139,14 @@ u32 sead::BinaryStreamFormat::readMemBlock(StreamSrc* src, void* dst, u32 size)
 // 0x00549CD0 slot 0x30
 void sead::BinaryStreamFormat::writeU8(StreamSrc* src, Endian::Types endian, u8 value)
 {
-    value = Endian::fromHostU8(endian, value);
+    value = convertU8(endian, value);
     src->write(&value, sizeof(value));
 }
 
 // 0x00549ED4 slot 0x34
 void sead::BinaryStreamFormat::writeU16(StreamSrc* src, Endian::Types endian, u16 value)
 {
-    value = Endian::fromHostU16(endian, value);
+    value = convertU16(endian, value);
     src->write(&value, sizeof(value));
 }
 
@@ -164,23 +181,24 @@ void sead::BinaryStreamFormat::writeS16(StreamSrc* src, Endian::Types endian, s1
 // 0x00549E30 slot 0x48
 void sead::BinaryStreamFormat::writeS32(StreamSrc* src, Endian::Types endian, s32 value)
 {
-    u32 bytes = Endian::fromHostU32(endian, static_cast<u32>(value));
-    src->write(&bytes, sizeof(bytes));
+    value = Endian::fromHostU32(endian, value);
+    src->write(&value, sizeof(value));
 }
 
 // 0x00549E84 slot 0x4C
 void sead::BinaryStreamFormat::writeS64(StreamSrc* src, Endian::Types endian, s64 value)
 {
-    u64 bytes = Endian::fromHostU64(endian, static_cast<u64>(value));
-    src->write(&bytes, sizeof(bytes));
+    value = Endian::fromHostU64(endian, value);
+    src->write(&value, sizeof(value));
 }
 
 // 0x00549D7C slot 0x50
 void sead::BinaryStreamFormat::writeF32(StreamSrc* src, Endian::Types endian, f32 value)
 {
     u32 bits;
-    nnnstdMemCpy(&bits, &value, sizeof(bits));
-    u32 bytes = Endian::fromHostU32(endian, bits);
+    memcpy(&bits, &value, sizeof(bits));
+    u32 (*conv)(u32) = Endian::s_ConvFuncTable.convU32[Endian::s_HostEndian ^ endian];
+    u32 bytes = conv(bits);
     src->write(&bytes, sizeof(bytes));
 }
 
@@ -190,7 +208,8 @@ void sead::BinaryStreamFormat::writeBit(StreamSrc* src, const void* data, u32 bi
     const u8* bytes = static_cast<const u8*>(data);
     u8 byteNum = bitNum / 8;
     src->write(bytes, byteNum);
-    if (bitNum - byteNum * 8 != 0) {
+    u32 restBits = bitNum - byteNum * 8;
+    if (restBits != 0) {
         src->write(bytes + byteNum, 1);
     }
 }

@@ -11,20 +11,20 @@
 #include "Bs/dBsNpcMgrExtern.h"
 
 // 0x0075AA70 (name is ours)
-void PlayerAction::CompactXZ::GetPosition(nn::math::VEC3* out) const
+void PlayerAction::CompactXZ::GetPosition(nn::math::VEC3* out, const CompactXZ* xz)
 {
-    out->x = static_cast<f32>(x) * 0.25f;
+    out->x = static_cast<f32>(xz->x) * 0.25f;
     out->y = 0.0f;
-    out->z = static_cast<f32>(z) * 0.25f;
+    out->z = static_cast<f32>(xz->z) * 0.25f;
     out->y = FdInfo::GetHeight(*out, FIELD_NAME_CURRENT);
 }
 
 // 0x0075AACC (name is ours)
-void PlayerAction::CompactXZ::GetPositionOnUnit(nn::math::VEC3* out) const
+void PlayerAction::CompactXZ::GetPositionOnUnit(nn::math::VEC3* out, const CompactXZ* xz)
 {
-    out->x = static_cast<f32>(x) * 0.25f;
+    out->x = static_cast<f32>(xz->x) * 0.25f;
     out->y = 0.0f;
-    out->z = static_cast<f32>(z) * 0.25f;
+    out->z = static_cast<f32>(xz->z) * 0.25f;
     out->y = FdInfo::GetUnitOrBgHeight(*out, FIELD_NAME_CURRENT);
 }
 

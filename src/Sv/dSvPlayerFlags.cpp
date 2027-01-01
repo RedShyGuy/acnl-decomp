@@ -1022,6 +1022,8 @@ void SvPlayerFlags::SetUnk_0xA_6(u32 isSet)
 // 0x001E29C4 (name is ours)
 bool SvPlayerFlags::SetValue(u32 index, u32 value)
 {
+    bool result = true;
+    u8 v17;
     switch (index) {
     case PLAYER_FLAG_UNK_0x0_0:
         unk_0x0_0 = value;
@@ -1048,7 +1050,7 @@ bool SvPlayerFlags::SetValue(u32 index, u32 value)
         unk_0x1_2 = value != 0;
         break;
     case PLAYER_FLAG_UNK_0x1_3:
-        unk_0x1_3 = value;
+        byte0x1 = (byte0x1 & ~0xF8) | (value << 3);
         break;
     case PLAYER_FLAG_UNK_0x2_0:
         unk_0x2_0 = value != 0;
@@ -1150,7 +1152,7 @@ bool SvPlayerFlags::SetValue(u32 index, u32 value)
         unk_0x6_0 = value != 0;
         break;
     case PLAYER_FLAG_UNK_0x6_1:
-        unk_0x6_1 = value;
+        byte0x6 = (byte0x6 & ~0x1E) | ((value & 0xF) << 1);
         break;
     case PLAYER_FLAG_UNK_0x6_5:
         unk_0x6_5 = value != 0;
@@ -1231,7 +1233,7 @@ bool SvPlayerFlags::SetValue(u32 index, u32 value)
         resetPending = value != 0;
         break;
     case PLAYER_FLAG_UNK_0xA_2:
-        unk_0xA_2 = value;
+        byte0xA = (byte0xA & ~0x3C) | ((value & 0xF) << 2);
         break;
     case PLAYER_FLAG_UNK_0xA_6:
         unk_0xA_6 = value != 0;
@@ -1357,7 +1359,7 @@ bool SvPlayerFlags::SetValue(u32 index, u32 value)
         unk_0x10_2 = value != 0;
         break;
     case PLAYER_FLAG_BEFRIEND_SABLE:
-        befriendSable = value;
+        byte0x10 = (byte0x10 & ~0x78) | ((value & 0xF) << 3);
         break;
     case PLAYER_FLAG_UNK_0x10_7:
         unk_0x10_7 = value != 0;
@@ -1375,7 +1377,7 @@ bool SvPlayerFlags::SetValue(u32 index, u32 value)
         unk_0x11_3 = value != 0;
         break;
     case PLAYER_FLAG_UNK_0x11_4:
-        unk_0x11_4 = value;
+        byte0x11 = (byte0x11 & ~0xF0) | (value << 4);
         break;
     case PLAYER_FLAG_UNK_0x12_0:
         unk_0x12_0 = value != 0;
@@ -1485,17 +1487,26 @@ bool SvPlayerFlags::SetValue(u32 index, u32 value)
     case PLAYER_FLAG_UNK_0x16_3:
         unk_0x16_3 = value != 0;
         break;
-    case PLAYER_FLAG_UNK_0x16_4:
-        SetUnk_0x16_4(value);
-        break;
+    case PLAYER_FLAG_UNK_0x16_4: {
+        u8 n17 = byte0x17 & ~0x7;
+        u8 n16 = byte0x16 & ~0xF0;
+        n17 |= (value & 0x70) >> 4;
+        n16 |= (value & 0xF) << 4;
+        byte0x16 = n16;
+        v17 = n17;
+        goto setByte17;
+    }
     case PLAYER_FLAG_UNK_0x17_3:
-        unk_0x17_3 = value;
+        v17 = (byte0x17 & ~0x38) | ((value & 0x7) << 3);
+    setByte17:
+        byte0x17 = v17;
         break;
     case PLAYER_FLAG_UNK_0x17_6:
-        unk_0x17_6 = value != 0;
-        break;
+        v17 = value != 0 ? (byte0x17 | 0x40) : (byte0x17 & ~0x40);
+        goto setByte17;
     case PLAYER_FLAG_UNK_0x17_7:
-        SetUnk_0x17_7(value);
+        byte0x17 = (byte0x17 & ~0x80) | ((value & 0x1) << 7);
+        byte0x18 = (byte0x18 & ~0x7) | ((value & 0xE) >> 1);
         break;
     case PLAYER_FLAG_UNK_0x18_3:
         unk_0x18_3 = value != 0;
@@ -1546,7 +1557,7 @@ bool SvPlayerFlags::SetValue(u32 index, u32 value)
         SetUnk_0x1D_2(value);
         break;
     case PLAYER_FLAG_UNK_0x1E_1:
-        unk_0x1E_1 = value;
+        byte0x1E = (byte0x1E & ~0x1E) | ((value & 0xF) << 1);
         break;
     case PLAYER_FLAG_UNK_0x1E_5:
         SetUnk_0x1E_5(value);
@@ -1612,13 +1623,13 @@ bool SvPlayerFlags::SetValue(u32 index, u32 value)
         receivedBulletinBoardPermitPoints = value != 0;
         break;
     case PLAYER_FLAG_UNK_0x21_5:
-        unk_0x21_5 = value;
+        byte0x21 = (byte0x21 & ~0xE0) | (value << 5);
         break;
     case PLAYER_FLAG_PEOPLE_HERE_ISLAND_EXPLAINED:
         peopleHereIslandExplained = value != 0;
         break;
     case PLAYER_FLAG_UNK_0x22_1:
-        unk_0x22_1 = value;
+        byte0x22 = (byte0x22 & ~0xFE) | (value << 1);
         break;
     case PLAYER_FLAG_UNK_0x23_0:
         unk_0x23_0 = value != 0;
@@ -1684,7 +1695,7 @@ bool SvPlayerFlags::SetValue(u32 index, u32 value)
         unk_0x25_4 = value != 0;
         break;
     case PLAYER_FLAG_UNK_0x25_5:
-        unk_0x25_5 = value;
+        byte0x25 = (byte0x25 & ~0xE0) | (value << 5);
         break;
     case PLAYER_FLAG_UNK_0x26_0:
         unk_0x26_0 = value != 0;
@@ -1780,7 +1791,7 @@ bool SvPlayerFlags::SetValue(u32 index, u32 value)
         unk_0x2C_0 = value != 0;
         break;
     case PLAYER_FLAG_UNK_0x2C_1:
-        unk_0x2C_1 = value;
+        byte0x2C = (byte0x2C & ~0x6) | ((value & 0x3) << 1);
         break;
     case PLAYER_FLAG_UNLOCKED_HOUSE_EDITOR:
         unlockedHouseEditor = value != 0;
@@ -1924,9 +1935,10 @@ bool SvPlayerFlags::SetValue(u32 index, u32 value)
         initiativesExplained = value != 0;
         break;
     default:
-        return false;
+        result = false;
+        break;
     }
-    return true;
+    return result;
 }
 
 // 0x007101D4 (name is ours)

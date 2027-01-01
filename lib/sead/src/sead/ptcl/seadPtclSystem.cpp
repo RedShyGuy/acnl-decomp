@@ -668,7 +668,8 @@ u32* sead::ptcl::PtclSystem::beginRenderBillboard(u32* cmd, const Matrix34<f32>&
 // 0x00550D34 (name is ours)
 u32* sead::ptcl::PtclSystem::calcEmitterGroup(u32* cmd, u8 groupId)
 {
-    for (EmitterInstance* emitter = mEmitterGroupHead[groupId]; emitter != NULL; emitter = emitter->mNext) {
+    EmitterInstance* emitter = mEmitterGroupHead[groupId];
+    while (emitter != NULL) {
         if (!emitter->mEmitterSet->mIsStopCalc) {
             s32 numPtcl;
             cmd = emitter->mCalc->calcCTR(cmd, emitter, &numPtcl);
@@ -679,6 +680,7 @@ u32* sead::ptcl::PtclSystem::calcEmitterGroup(u32* cmd, u8 groupId)
                 mNumCalcPtcl += numPtcl;
             }
         }
+        emitter = emitter->mNext;
         mNumCalcEmitter++;
     }
     return cmd;

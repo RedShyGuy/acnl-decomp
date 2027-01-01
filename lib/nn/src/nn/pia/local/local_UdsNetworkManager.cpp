@@ -52,20 +52,19 @@ inline bool IsNwmInvalidState(const nn::Result& result)
     return level == -5 && result.GetModule() == 27 && result.GetSummary() == 5 && result.GetDescription() == 6;
 }
 
-// the failure of a uds call that changes the network
-inline nn::Result ConvertNetworkResult(const UdsNetworkManager* pManager, const nn::Result& result)
-{
-    if (result == nn::uds::CTR::RESULT_NOT_AUTHORIZED_STATE) {
-        return common::RESULT_LOCAL_NETWORK_LOST;
-    }
-    return pManager->ConvertUdsResult(result);
-}
-
 inline void CopyStationInfo(nn::pia::local::LocalStationInfo* pInfo, const nn::uds::CTR::NodeInformation& information, u8 role)
 {
     std::memcpy(pInfo->m_ScrambledLocalFriendCode, &information.scrambledLocalFriendCode, sizeof(pInfo->m_ScrambledLocalFriendCode));
     std::memcpy(pInfo->m_UserName, &information.userName, sizeof(pInfo->m_UserName));
     pInfo->m_Role = role;
+}
+
+// common::NewObject with the result as one conditional expression ("movne" before the branch)
+template <typename T>
+inline T* NewSystemData()
+{
+    void* p = pead::AllocMemory(sizeof(T), common::HeapManager::GetHeap());
+    return (p != NULL) ? ::new (p) T() : NULL;
 }
 } // namespace
 
@@ -84,12 +83,13 @@ nn::Result nn::pia::local::UdsNetworkManager::Initialize(nn::pia::local::LocalNe
     if (m_pSystemData == NULL) {
         // with the host migration the system data are larger
         if (pSetting->m_IsHostMigrationEnabled) {
-            m_pSystemData = common::NewObject<UdsMigrationManagerNew::BeaconSystemData>();
+            m_pSystemData = NewSystemData<UdsMigrationManagerNew::BeaconSystemData>();
         } else {
-            m_pSystemData = common::NewObject<LocalBeaconSystemData>();
+            m_pSystemData = NewSystemData<LocalBeaconSystemData>();
         }
     }
-    return nn::Result();
+    // (a success of its own: "mov r0, #0" in the original)
+    return nn::SuccessResult();
 }
 
 // 0x00416F2C
@@ -101,15 +101,17 @@ nn::Result nn::pia::local::UdsNetworkManager::SendToCore(const void* pData, u32 
     }
     const UdsNetworkSetting* pSetting = static_cast<const UdsNetworkSetting*>(m_pSetting);
     nn::Result result = nn::uds::CTR::SendTo(m_Handle.m_SendEndpoint, pData, size, nodeId, static_cast<u8>(m_Handle.m_DataChannel), pSetting->m_SendOption);
-    result = ConvertUdsSendToResult(result);
-    return result;
+    return ConvertUdsSendToResult(result);
 }
 
 // 0x00416FD4
 nn::Result nn::pia::local::UdsNetworkManager::EjectClient(const nn::pia::common::StationAddress& address)
 {
     nn::Result result = nn::uds::CTR::EjectClient(ConvertTransportIdToLocalNodeId(static_cast<u8>(address.m_ExtensionId)));
-    return ConvertNetworkResult(this, result);
+    if (result == nn::uds::CTR::RESULT_NOT_AUTHORIZED_STATE) {
+        return common::RESULT_LOCAL_NETWORK_LOST;
+    }
+    return ConvertUdsResult(result);
 }
 
 // 0x0041701C
@@ -145,14 +147,18 @@ void nn::pia::local::UdsNetworkManager::UpdateConnectionStatus()
 nn::Result nn::pia::local::UdsNetworkManager::EjectAllClients()
 {
     nn::Result result = nn::uds::CTR::EjectClient(NODE_ID_BROADCAST);
-    return ConvertNetworkResult(this, result);
+    if (result == nn::uds::CTR::RESULT_NOT_AUTHORIZED_STATE) {
+        return common::RESULT_LOCAL_NETWORK_LOST;
+    }
+    return ConvertUdsResult(result);
 }
 
 // 0x00417118
 nn::Result nn::pia::local::UdsNetworkManager::CreateSessionId()
 {
     u8 source[SESSION_ID_SOURCE_SIZE];
-    if (nn::uds::CTR::detail::GetMacAddress(source).IsFailure()) {
+    // (the sign bit tested as a signed value, as in the original)
+    if (static_cast<s32>(nn::uds::CTR::detail::GetMacAddress(source).GetPrintableBits() & 0x80000000) < 0) {
         return common::RESULT_LOCAL_NETWORK_UNAVAILABLE;
     }
     pead::Random random;
@@ -172,15 +178,17 @@ nn::Result nn::pia::local::UdsNetworkManager::ReceiveFromCore(void* pBuffer, u32
     }
     const UdsNetworkSetting* pSetting = static_cast<const UdsNetworkSetting*>(m_pSetting);
     nn::Result result = nn::uds::CTR::ReceiveFrom(m_Handle.m_ReceiveEndpoint, pBuffer, pReceivedSize, pNodeId, bufferSize, pSetting->m_ReceiveOption);
-    result = ConvertUdsReceiveFromResult(result);
-    return result;
+    return ConvertUdsReceiveFromResult(result);
 }
 
 // 0x00417238
 nn::Result nn::pia::local::UdsNetworkManager::AllowParticipating()
 {
     nn::Result result = nn::uds::CTR::AllowToConnect();
-    return ConvertNetworkResult(this, result);
+    if (result == nn::uds::CTR::RESULT_NOT_AUTHORIZED_STATE) {
+        return common::RESULT_LOCAL_NETWORK_LOST;
+    }
+    return ConvertUdsResult(result);
 }
 
 // 0x00417270
@@ -406,7 +414,10 @@ void nn::pia::local::UdsNetworkManager::SetConnectionStatus(const nn::pia::local
 nn::Result nn::pia::local::UdsNetworkManager::DisallowParticipating(bool isSpectatorDisallowed)
 {
     nn::Result result = nn::uds::CTR::DisallowToConnect(isSpectatorDisallowed);
-    return ConvertNetworkResult(this, result);
+    if (result == nn::uds::CTR::RESULT_NOT_AUTHORIZED_STATE) {
+        return common::RESULT_LOCAL_NETWORK_LOST;
+    }
+    return ConvertUdsResult(result);
 }
 
 // 0x00417BA0
@@ -414,13 +425,13 @@ void nn::pia::local::UdsNetworkManager::SetSystemDataToBeacon(void* pBeacon)
 {
     if (LocalNetwork::s_pInstance->IsEnableHostMigration()) {
         LocalNetwork::s_pInstance->m_pMigrationManager->SetSystemDataToBeacon(pBeacon);
-        return;
+    } else {
+        LocalBeaconSystemData data;
+        data.m_Unknown0x0 = m_Unknown0x1238;
+        data.m_SessionId = m_SessionId;
+        data.m_ApplicationVersion = GetApplicationVersion();
+        nnnstdMemCpy(pBeacon, &data, sizeof(data));
     }
-    LocalBeaconSystemData data;
-    data.m_Unknown0x0 = m_Unknown0x1238;
-    data.m_SessionId = m_SessionId;
-    data.m_ApplicationVersion = GetApplicationVersion();
-    nnnstdMemCpy(pBeacon, &data, sizeof(data));
 }
 
 // 0x00417C40
@@ -470,7 +481,10 @@ nn::Result nn::pia::local::UdsNetworkManager::MakeBeaconForCreateNetwork(nn::pia
 // 0x00417E04
 nn::Result nn::pia::local::UdsNetworkManager::SetApplicationData(const void* pData, u32 size)
 {
-    if (!common::IsValidPointer(pData) || GetBeaconApplicationDataSizeMax() < size) {
+    if (!common::IsValidPointer(pData)) {
+        return common::RESULT_INVALID_ARGUMENT;
+    }
+    if (GetBeaconApplicationDataSizeMax() < size) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     common::CriticalSection::ScopedLock lock(m_ApplicationDataCriticalSection);
@@ -481,8 +495,7 @@ nn::Result nn::pia::local::UdsNetworkManager::SetApplicationData(const void* pDa
         if (result == nn::uds::CTR::RESULT_NOT_AUTHORIZED_STATE) {
             return common::RESULT_LOCAL_NETWORK_LOST;
         }
-        result = ConvertUdsResult(result);
-        return result;
+        return ConvertUdsResult(result);
     }
     return nn::Result();
 }
@@ -490,12 +503,7 @@ nn::Result nn::pia::local::UdsNetworkManager::SetApplicationData(const void* pDa
 // 0x00417F20
 void nn::pia::local::UdsNetworkManager::Finalize()
 {
-    {
-        common::CriticalSection::ScopedLock lock(m_HandleCriticalSection);
-        if (m_Handle.m_IsCreated) {
-            m_Handle.DestroyHandle();
-        }
-    }
+    DestroySystemHandle();
     if (common::IsValidPointer(m_pSystemData)) {
         if (m_pSystemData != NULL) {
             pead::FreeMemory(m_pSystemData);
@@ -520,9 +528,7 @@ void nn::pia::local::UdsNetworkManager::Finalize()
 // 0x00417FDC | fefates:bytes [tier B]
 nn::pia::local::UdsNetworkManager::UdsNetworkManager() : m_NodeBitmap(0), m_Handle(), m_HandleCriticalSection(-1), m_pUserName(NULL)
 {
-    m_InvalidNodeId = 0;
-    m_BroadcastNodeId = NODE_ID_BROADCAST;
-    m_ApplicationDataSize = BEACON_DATA_SIZE;
+    SetupParams();
     ClearNodeList();
     m_LocalNodeId = m_InvalidNodeId;
 }
@@ -546,12 +552,7 @@ void nn::pia::local::UdsNetworkManager::CleanupImpl()
     m_NodeBitmap = 0;
     ClearNodeList();
     m_LocalNodeId = m_InvalidNodeId;
-    {
-        common::CriticalSection::ScopedLock lock(m_HandleCriticalSection);
-        if (m_Handle.m_IsCreated) {
-            m_Handle.DestroyHandle();
-        }
-    }
+    DestroySystemHandle();
     nn::uds::CTR::Finalize();
 }
 

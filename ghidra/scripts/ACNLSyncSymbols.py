@@ -11,6 +11,7 @@
 #                                      addresses are deleted
 # Addresses that are not in the files are never touched.
 #
+# @runtime Jython
 # @category ACNL
 # @author   acnl-decomp
 
@@ -144,6 +145,10 @@ def main():
             rep.write(u"0x%08X;%s;%s;%s;%s;%s\n" % (a, status, cur,
                       prim.getSource().toString() if prim is not None else u"", name, others))
             if not apply_names:
+                continue
+            if not split_path(name)[-1]:
+                failed += 1
+                printerr("0x%08X %r: empty name part, skipped" % (a, name))
                 continue
             try:
                 set_name(st, addr, name, is_fn)

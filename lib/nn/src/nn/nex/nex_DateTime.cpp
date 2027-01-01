@@ -9,12 +9,18 @@ namespace {
 DateTime s_Never;
 // 0x0096CAE8 (name is ours)
 DateTime s_Forever(9999, 12, 31, 23, 59, 59);
+
+// (the static initializer writes the two pointers; name is ours)
+inline const DateTime* GetPointer(const DateTime& dateTime)
+{
+    return &dateTime;
+}
 } // namespace
 
 // 0x0096CA90 (name is ours)
-const DateTime* DateTime::s_pNever = &s_Never;
+const DateTime* DateTime::s_pNever = GetPointer(s_Never);
 // 0x0096CA94 (name is ours)
-const DateTime* DateTime::s_pForever = &s_Forever;
+const DateTime* DateTime::s_pForever = GetPointer(s_Forever);
 
 // 0x003D47F8 (name is ours)
 void nn::nex::DateTime::SetDate(s32 days)

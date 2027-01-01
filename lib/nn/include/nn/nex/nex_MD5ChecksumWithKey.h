@@ -14,7 +14,7 @@ class MD5ChecksumWithKey : public ::nn::nex::KeyedChecksumAlgorithm
 {
 public:
     // (inline, e.g. in Network::Network)
-    MD5ChecksumWithKey() {}
+    MD5ChecksumWithKey() : KeyedChecksumAlgorithm(MIN_KEY_LENGTH, MAX_KEY_LENGTH) {}
     virtual ~MD5ChecksumWithKey(); // 0x0038C5CC slot 0x00
     // 0x0038C598 slot 0x04 (deleting dtor)
     virtual bool ComputeChecksum(const nn::nex::Buffer& input, nn::nex::Buffer* pOutput); // 0x0038C408 slot 0x08 | fefates:callseq

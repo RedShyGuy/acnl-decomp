@@ -76,6 +76,14 @@ public:
         return m_Buttons[0].m_Control.IsSelectOkDone() || m_Buttons[1].m_Control.IsSelectOkDone();
     }
 
+    // (inline) the menu goes out (BsMenuRoomMgr::Close; name is ours)
+    void Close()
+    {
+        if (!IsState(&BsMenuRoomLightSwitch::State_Out)) {
+            ChangeInline(&BsMenuRoomLightSwitch::State_Out);
+        }
+    }
+
     // (BsMenuRoomMgr::Close changes to State_Out)
     friend class BsMenuRoomMgr;
 

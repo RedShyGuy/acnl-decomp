@@ -81,7 +81,7 @@ bool s_IsMessageBoxOpen = false;
 // 0x00975BBA
 bool s_IsScanningStopped = false;
 // 0x00975BBB
-bool s_IsEulaAgreed = false;
+volatile bool s_IsEulaAgreed = false;
 // 0x00975BBC
 bool s_IsInBoxBufferAllocated = false;
 // 0x00975BBD
@@ -776,7 +776,7 @@ nn::Result nn::cec::CTR::MessageBox::RemoveMessageBox(u32 programId)
 {
     Delete(programId, CEC_PATH_MBOX_DIR, false, NULL, 0);
     nn::Result result = WriteMessageBoxList();
-    CloseMessageBox(false);
+    CloseMessageBox();
     return result;
 }
 
@@ -789,7 +789,7 @@ nn::Result nn::cec::CTR::MessageBox::DeleteMessageBox()
     Delete(m_ProgramId, CEC_PATH_MBOX_DIR, false, NULL, 0);
     nn::Result result = WriteMessageBoxList();
     m_ProgramId = 0;
-    CloseMessageBox(false);
+    CloseMessageBox();
     return result;
 }
 
@@ -801,9 +801,8 @@ u32 nn::cec::CTR::MessageBox::GetMessageBoxNum(u8 flags)
         return 0;
     }
     for (u32 i = 0; i < m_List.boxNum; i++) {
-        u32 programId = Base64Str2CecTitleId(m_List.boxNames[i]);
         MessageBoxInfo info;
-        if (ReadMessageBoxInfo(&info, programId).IsFailure()) {
+        if (ReadMessageBoxInfo(&info, Base64Str2CecTitleId(m_List.boxNames[i])).IsFailure()) {
             continue;
         }
         if ((info.flag0C & (flags & ~BOX_NUM_FLAG_IGNORED)) != 0 || flags == 0) {
@@ -938,15 +937,16 @@ nn::Result nn::cec::CTR::MessageBox::CheckEulaParentalControl()
     }
     if (!s_IsEulaAgreed) {
         result = IsAgreeEulaAppRequired();
-        s_IsEulaAgreed = IsSuccess(result);
-        if (!s_IsEulaAgreed) {
-            if (result == nn::Result(RESULT_OUT_OF_MEMORY)) {
-                return result;
-            }
-            return nn::Result(RESULT_EULA_NOT_AGREED);
-        }
+        // a success: the sign bit is clear
+        s_IsEulaAgreed = static_cast<s32>(result.GetPrintableBits()) >= 0;
     }
-    return nn::Result();
+    if (s_IsEulaAgreed) {
+        return nn::SuccessResult();
+    }
+    if (result == nn::Result(RESULT_OUT_OF_MEMORY)) {
+        return result;
+    }
+    return nn::Result(RESULT_EULA_NOT_AGREED);
 }
 
 // 0x0034F294 slot 0x28 | nintendogs:bytes
@@ -1134,7 +1134,7 @@ nn::Result nn::cec::CTR::MessageBox::ReadMessageBoxInfo(MessageBoxInfo* info, u3
 // 0x007290C0 | fefates:bytes [tier B]
 nn::Result nn::cec::CTR::MessageBox::IsAgreeEulaAppRequired() const
 {
-    u16 agreedVersion[4] = {0};
+    u16 agreedVersion[4];
     nn::Result result = ReadData(reinterpret_cast<u8*>(agreedVersion), sizeof(u16), READ_DATA_EULA_VERSION, NULL, 0);
     if (result.IsFailure()) {
         return result;
@@ -1147,14 +1147,17 @@ nn::Result nn::cec::CTR::MessageBox::IsAgreeEulaAppRequired() const
         os_free(data);
         return nn::Result(RESULT_NOT_INITIALIZED);
     }
-    if (nn::fs::CTR::GetSelfSystemMenuData(data).IsFailure()) {
+    nn::Result menuResult = nn::fs::CTR::GetSelfSystemMenuData(data);
+    if (menuResult.IsFailure()) {
         os_free(data);
         return nn::Result(RESULT_EULA_NOT_AGREED);
     }
-    u16 requiredVersion = data->settings.eulaVersionMinor | (data->settings.eulaVersionMajor << 8);
+    u8 minor = data->settings.eulaVersionMinor;
+    u8 major = data->settings.eulaVersionMajor;
+    u16 requiredVersion = minor | (major << 8);
     os_free(data);
     if (agreedVersion[0] >= requiredVersion) {
-        return nn::Result();
+        return nn::SuccessResult();
     }
     return nn::Result(RESULT_EULA_NOT_AGREED);
 }

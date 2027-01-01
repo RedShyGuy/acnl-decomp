@@ -21,7 +21,11 @@ public:
     };
 
     // inline (e.g. in the static initializer of the socket heap)
-    ExpHeapBase() : mAllocationCount(0) { mImpl.signature = 0; }
+    ExpHeapBase()
+    {
+        mImpl.signature = 0;
+        mAllocationCount = 0;
+    }
     virtual ~ExpHeapBase() { Finalize(); } // 0x003523A4 slot 0x00, 0x00352360 slot 0x04 (deleting)
     virtual void FreeV(void* p); // 0x00352340 slot 0x08
     virtual void* GetHeapStart() const; // 0x00729710 slot 0x0C (name is ours)

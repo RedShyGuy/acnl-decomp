@@ -10,7 +10,12 @@ namespace npcutil {
 class NpcSearchCB : public ::BsNpcMgr::NpcForeachFunction
 {
 public:
-    NpcSearchCB(); // ctor candidate(s) 0x0062D7C4 (unverified)
-    virtual void vf_0x00(); // 0x0062D4A0 slot 0x00 | virtual slot, introduced by npcutil::NpcSearchCB
+    NpcSearchCB(); // ctor address unknown
+    // the villager of the villager index is kept in m_pNpc (names are ours)
+    virtual void Invoke(AcNpc* npc); // 0x0062D4A0 slot 0x00
+
+    s32 m_VillagerIndex; // 0x04 the villager index of the search
+    AcNpc* m_pNpc;       // 0x08
 };
+ASSERT_SIZE(NpcSearchCB, 0xC);
 } // namespace npcutil

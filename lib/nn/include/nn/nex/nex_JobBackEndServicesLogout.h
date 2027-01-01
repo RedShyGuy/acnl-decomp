@@ -39,6 +39,8 @@ public:
     }
     virtual ~JobBackEndServicesLogout(); // 0x003B2A6C slot 0x00
     // 0x003B2A48 (deleting dtor)
+    // (removed by armlink: only its step constants are in the binary; name is ours)
+    void DisconnectFromAuthenticationService();
     void CompleteLogout(); // 0x003B24C0 | fefates:bytes [tier B]
     void CompleteLogoutFailure(); // 0x003B2530 | fefates:bytes [tier B]
     // the station URLs of the connection are removed (the public ones) or lose their connection id

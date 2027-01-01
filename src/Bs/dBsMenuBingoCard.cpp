@@ -452,8 +452,11 @@ void BsMenuBingoCard::State_PushHole()
         GetCensus()->AddTotalBingoWins(bingos);
         return;
     }
-    if (static_cast<u32>(m_ReachNum) < REACH_SOUND_MAX && m_ReachNum != CountReaches()) {
-        SoundMgr::PlaySound(SE_SYS_BINGO_REACH, 0.0f);
+    if (static_cast<u32>(m_ReachNum) < REACH_SOUND_MAX) {
+        const s32 reaches = CountReaches();
+        if (reaches != m_ReachNum) {
+            SoundMgr::PlaySound(SE_SYS_BINGO_REACH, 0.0f);
+        }
     }
     Change(&BsMenuBingoCard::State_Idle);
 }

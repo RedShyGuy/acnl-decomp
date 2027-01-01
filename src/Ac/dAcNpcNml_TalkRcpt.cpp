@@ -109,14 +109,46 @@ NpcNmlMessage g_NpcNmlMessage;
 // 0x009CAFD0
 NpcNmlTalkTime g_NpcNmlTalkTime;
 
+// a member pointer of the static tables, taken through a template argument: written as a plain argument, ARMCC puts
+// its constant in front of the ones of the functions in .constdata (the original has them behind)
+template <typename TFunc, TFunc F>
+inline TFunc Handler()
+{
+    return F;
+}
+
+// (never called) the constants of the member pointers that the functions store (m_Func2B8 .. m_Func2C8) come first in
+// .constdata, in this order; ARMCC lays them out in the order it meets them (probably inline setters of the class in
+// the original)
+inline void HandlerConstantOrder(AcNpcNml::TalkRcpt* talk)
+{
+    talk->m_Func2B8 = NULL;
+    talk->m_Func2C0 = NULL;
+    talk->m_Func2C8 = NULL;
+    talk->m_Func2C8 = &AcNpcNml::TalkRcpt::Func64660C;
+    talk->m_Func2C8 = &AcNpcNml::TalkRcpt::Func6447C0;
+    talk->m_Func2C0 = static_cast<AcNpcNml::TalkRcpt::BeginFunc>(&AcNpcNml::TalkRcpt::Func640918);
+    talk->m_Func2C8 = &AcNpcNml::TalkRcpt::Func64275C;
+    talk->m_Func2C8 = &AcNpcNml::TalkRcpt::Func643A58;
+    talk->m_Func2C8 = &AcNpcNml::TalkRcpt::Func642800;
+    talk->m_Func2C8 = &AcNpcNml::TalkRcpt::Func643E24;
+    talk->m_Func2B8 = &AcNpcNml::TalkRcpt::Func644AA0;
+    talk->m_Func2C8 = &AcNpcNml::TalkRcpt::Func64632C;
+    talk->m_Func2C8 = &AcNpcNml::TalkRcpt::Func643E94;
+    talk->m_Func2B8 = &AcNpcNml::TalkRcpt::Func643D58;
+}
+
+// (inline) the flags of the mask are cleared (a helper: the load of the flags stays before the next one)
+static inline void ClearFlags(u8& flags, u32 mask)
+{
+    flags &= ~mask;
+}
+
 // 0x0094EA74
 const char* g_NpcNmlSignatureFiles[8] = {
     "STR_Q12_Signature_BO", "STR_Q12_Signature_HA", "STR_Q12_Signature_KO", "STR_Q12_Signature_ZK",
     "STR_Q12_Signature_FU", "STR_Q12_Signature_GE", "STR_Q12_Signature_OT", "STR_Q12_Signature_AN",
 };
-
-// 0x00985B34
-NpcTalkRecept::ExeHookFunc<AcNpcNml::TalkRcpt> AcNpcNml::TalkRcpt::s_Hook(&AcNpcNml::TalkRcpt::Func637958);
 
 // 0x007CB7C0 slot 0x00
 template bool NpcTalkRecept::ExeHookFunc<AcNpcNml::TalkRcpt>::Execute(NpcTalkRecept* recept);
@@ -348,16 +380,16 @@ const NpcTalkRecept::FlowHandlerTable<script::IFlowRecept::InventoryFilter> s_Me
 // the handlers of the messages by the name of the flow
 // 0x00985754
 const NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc> s_FlowMessageHandlers[10] = {
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Q04_ReqA", &AcNpcNml::TalkRcpt::MessageFlowQ04ReqA),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Q04_ReqB", &AcNpcNml::TalkRcpt::MessageFlowQ04ReqB),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Q04_WalkingB", &AcNpcNml::TalkRcpt::MessageFlowQ04WalkingB),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Q05_Req", &AcNpcNml::TalkRcpt::MessageFlowQ05Req),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Q06_B_Give", &AcNpcNml::TalkRcpt::MessageFlowQ06BGive),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Ev_NpcbdayH", &AcNpcNml::TalkRcpt::MessageFlowEvNpcbdayH),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Ev_NpcbdayG", &AcNpcNml::TalkRcpt::MessageFlowEvNpcbdayG),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Ev_Aprilfool_Hint", &AcNpcNml::TalkRcpt::MessageFlowEvAprilfoolHint),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Ev_PcbdayH_Talk", &AcNpcNml::TalkRcpt::MessageFlowEvPcbday),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Ev_PcbdayG", &AcNpcNml::TalkRcpt::MessageFlowEvPcbday),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Q04_ReqA", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageFlowQ04ReqA>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Q04_ReqB", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageFlowQ04ReqB>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Q04_WalkingB", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageFlowQ04WalkingB>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Q05_Req", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageFlowQ05Req>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Q06_B_Give", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageFlowQ06BGive>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Ev_NpcbdayH", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageFlowEvNpcbdayH>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Ev_NpcbdayG", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageFlowEvNpcbdayG>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Ev_Aprilfool_Hint", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageFlowEvAprilfoolHint>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Ev_PcbdayH_Talk", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageFlowEvPcbday>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("NNPC_Ev_PcbdayG", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageFlowEvPcbday>()),
 };
 
 // 0x009857F4
@@ -366,14 +398,14 @@ const NpcTalkRecept::FlowHandlerTable<AcNpcNml::TalkRcpt::MessageFunc> s_FlowMes
 // the handlers of the messages by the end of the file name (m_Flags bit 1)
 // 0x00985804
 const NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc> s_ApproachMessageHandlers[8] = {
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApC_Present", &AcNpcNml::TalkRcpt::MessageApCPresent),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApC_Sell", &AcNpcNml::TalkRcpt::MessageApCSell),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApC_Trade", &AcNpcNml::TalkRcpt::MessageApCTrade),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApC_Want", &AcNpcNml::TalkRcpt::MessageApCWant),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_FreeC_Room", &AcNpcNml::TalkRcpt::MessageFreeCRoom),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_FreeF_Newyear", &AcNpcNml::TalkRcpt::MessageFreeFNewyear),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_FreeD_Moving", &AcNpcNml::TalkRcpt::MessageFreeDMoving),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_FreeA_ClothesP", &AcNpcNml::TalkRcpt::MessageFreeAClothesP),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApC_Present", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageApCPresent>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApC_Sell", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageApCSell>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApC_Trade", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageApCTrade>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApC_Want", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageApCWant>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_FreeC_Room", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageFreeCRoom>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_FreeF_Newyear", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageFreeFNewyear>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_FreeD_Moving", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageFreeDMoving>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_FreeA_ClothesP", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageFreeAClothesP>()),
 };
 
 // 0x00985884
@@ -381,53 +413,74 @@ const NpcTalkRecept::FlowHandlerTable<AcNpcNml::TalkRcpt::MessageFunc> s_Approac
 
 // 0x00985894
 const NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc> s_MessageHandlers[34] = {
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Ai_Spot", &AcNpcNml::TalkRcpt::MessageAiSpot),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApA_Letter", &AcNpcNml::TalkRcpt::MessageApALetter),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApC_Present", &AcNpcNml::TalkRcpt::MessageApCPresent),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApC_Sell", &AcNpcNml::TalkRcpt::MessageApCSell),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApC_Trade", &AcNpcNml::TalkRcpt::MessageApCTrade),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApC_Want", &AcNpcNml::TalkRcpt::MessageApCWant),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApD_Moving", &AcNpcNml::TalkRcpt::MessageApDMoving),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApD_Stay", &AcNpcNml::TalkRcpt::MessageApDStay),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApD_Fortune", &AcNpcNml::TalkRcpt::MessageApDFortune),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_7days", &AcNpcNml::TalkRcpt::MessageRe7days),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_30days", &AcNpcNml::TalkRcpt::MessageRe30days),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Sitting", &AcNpcNml::TalkRcpt::MessageReSitting),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Movein", &AcNpcNml::TalkRcpt::MessageReMovein),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Newyear", &AcNpcNml::TalkRcpt::MessageReNewyearPatrick),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Patrick", &AcNpcNml::TalkRcpt::MessageReNewyearPatrick),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Q03", &AcNpcNml::TalkRcpt::MessageReQ03),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Q04", &AcNpcNml::TalkRcpt::MessageReQ04),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Q08", &AcNpcNml::TalkRcpt::MessageReQ08),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Q09", &AcNpcNml::TalkRcpt::MessageReQ09),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Birthday", &AcNpcNml::TalkRcpt::MessageReBirthday),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Beeface", &AcNpcNml::TalkRcpt::MessageReBeeface),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_FirstA", &AcNpcNml::TalkRcpt::MessageReFirstA),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_FirstB", &AcNpcNml::TalkRcpt::MessageReFirstB),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_FirstC", &AcNpcNml::TalkRcpt::MessageReFirstC),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_FirstD", &AcNpcNml::TalkRcpt::MessageReFirstD),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_FirstE", &AcNpcNml::TalkRcpt::MessageReFirstE),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_FirstV", &AcNpcNml::TalkRcpt::MessageReFirstV),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Talkative", &AcNpcNml::TalkRcpt::MessageReTalkative),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Dream_Field", &AcNpcNml::TalkRcpt::MessageDreamField),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Ev_Fireworks", &AcNpcNml::TalkRcpt::MessageEvFireworks),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Sp_Museum_Fish", &AcNpcNml::TalkRcpt::MessageSpMuseum),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Sp_Museum_Insect", &AcNpcNml::TalkRcpt::MessageSpMuseum),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Sp_Museum_Fossil", &AcNpcNml::TalkRcpt::MessageSpMuseum),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Sp_Museum_Art", &AcNpcNml::TalkRcpt::MessageSpMuseum),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Ai_Spot", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageAiSpot>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApA_Letter", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageApALetter>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApC_Present", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageApCPresent>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApC_Sell", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageApCSell>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApC_Trade", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageApCTrade>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApC_Want", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageApCWant>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApD_Moving", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageApDMoving>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApD_Stay", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageApDStay>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_ApD_Fortune", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageApDFortune>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_7days", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageRe7days>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_30days", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageRe30days>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Sitting", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageReSitting>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Movein", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageReMovein>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Newyear", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageReNewyearPatrick>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Patrick", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageReNewyearPatrick>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Q03", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageReQ03>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Q04", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageReQ04>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Q08", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageReQ08>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Q09", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageReQ09>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Birthday", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageReBirthday>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Beeface", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageReBeeface>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_FirstA", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageReFirstA>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_FirstB", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageReFirstB>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_FirstC", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageReFirstC>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_FirstD", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageReFirstD>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_FirstE", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageReFirstE>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_FirstV", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageReFirstV>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Re_Talkative", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageReTalkative>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Dream_Field", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageDreamField>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Ev_Fireworks", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageEvFireworks>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Sp_Museum_Fish", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageSpMuseum>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Sp_Museum_Insect", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageSpMuseum>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Sp_Museum_Fossil", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageSpMuseum>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::MessageFunc>("_Sp_Museum_Art", Handler<AcNpcNml::TalkRcpt::MessageFunc, &AcNpcNml::TalkRcpt::MessageSpMuseum>()),
 };
 
 // 0x00985AB4
 const NpcTalkRecept::FlowHandlerTable<AcNpcNml::TalkRcpt::MessageFunc> s_MessageTable(s_MessageHandlers);
 
+// the handlers by the end of the file name of the message (Func64632C)
+// 0x00985AC4
+const NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::Func> s_AgainConnectHandlers[6] = {
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::Func>("_Ai_Again1", Handler<AcNpcNml::TalkRcpt::Func, &AcNpcNml::TalkRcpt::MessageAgainConnect>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::Func>("_AiV_Again1", Handler<AcNpcNml::TalkRcpt::Func, &AcNpcNml::TalkRcpt::MessageAgainConnect>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::Func>("_Ai_Again2", Handler<AcNpcNml::TalkRcpt::Func, &AcNpcNml::TalkRcpt::MessageAgainConnect>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::Func>("_AiV_Again2", Handler<AcNpcNml::TalkRcpt::Func, &AcNpcNml::TalkRcpt::MessageAgainConnect>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::Func>("_Connect", Handler<AcNpcNml::TalkRcpt::Func, &AcNpcNml::TalkRcpt::MessageAgainConnect>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::Func>("_Connect_G", Handler<AcNpcNml::TalkRcpt::Func, &AcNpcNml::TalkRcpt::MessageAgainConnect>()),
+};
+
+// 0x00985B24
+const NpcTalkRecept::FlowHandlerTable<AcNpcNml::TalkRcpt::Func> s_AgainConnectTable(s_AgainConnectHandlers);
+
+} // namespace
+
+// 0x00985B34
+NpcTalkRecept::ExeHookFunc<AcNpcNml::TalkRcpt> AcNpcNml::TalkRcpt::s_Hook(Handler<bool (AcNpcNml::TalkRcpt::*)(), &AcNpcNml::TalkRcpt::Func637958>());
+
+namespace {
+
 // the numbers by the name of the flow
 // 0x00985B40
 const NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::NumberFunc> s_NumberHandlers[5] = {
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::NumberFunc>("NNPC_Q06_B_Give", &AcNpcNml::TalkRcpt::NumberQ06B),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::NumberFunc>("NNPC_Q06_B_Open", &AcNpcNml::TalkRcpt::NumberQ06B),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::NumberFunc>("NNPC_Q10_Req", &AcNpcNml::TalkRcpt::NumberQ10Req),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::NumberFunc>("NNPC_Q12_Req", &AcNpcNml::TalkRcpt::NumberQ12),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::NumberFunc>("NNPC_Q12_Con", &AcNpcNml::TalkRcpt::NumberQ12),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::NumberFunc>("NNPC_Q06_B_Give", Handler<AcNpcNml::TalkRcpt::NumberFunc, &AcNpcNml::TalkRcpt::NumberQ06B>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::NumberFunc>("NNPC_Q06_B_Open", Handler<AcNpcNml::TalkRcpt::NumberFunc, &AcNpcNml::TalkRcpt::NumberQ06B>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::NumberFunc>("NNPC_Q10_Req", Handler<AcNpcNml::TalkRcpt::NumberFunc, &AcNpcNml::TalkRcpt::NumberQ10Req>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::NumberFunc>("NNPC_Q12_Req", Handler<AcNpcNml::TalkRcpt::NumberFunc, &AcNpcNml::TalkRcpt::NumberQ12>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::NumberFunc>("NNPC_Q12_Con", Handler<AcNpcNml::TalkRcpt::NumberFunc, &AcNpcNml::TalkRcpt::NumberQ12>()),
 };
 
 // 0x00985B90
@@ -436,24 +489,24 @@ const NpcTalkRecept::FlowHandlerTable<AcNpcNml::TalkRcpt::NumberFunc> s_NumberTa
 // the ends of the flows
 // 0x00985BA0
 const NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc> s_FlowEndHandlers[18] = {
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Approach", &AcNpcNml::TalkRcpt::FlowEndApproach),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q01_Req", &AcNpcNml::TalkRcpt::FlowEndReq),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q02_Req", &AcNpcNml::TalkRcpt::FlowEndReq),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q03_ReqA", &AcNpcNml::TalkRcpt::FlowEndReq),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q03_GiveA", &AcNpcNml::TalkRcpt::FlowEndQ03Give),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q03_GiveB", &AcNpcNml::TalkRcpt::FlowEndQ03Give),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q03_GiveC", &AcNpcNml::TalkRcpt::FlowEndQ03Give),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q04_ReqA", &AcNpcNml::TalkRcpt::FlowEndReq),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q05_Req", &AcNpcNml::TalkRcpt::FlowEndReq),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q06_A_Req", &AcNpcNml::TalkRcpt::FlowEndReq),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q06_A_Timeover", &AcNpcNml::TalkRcpt::FlowEndQ06ATimeover),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q07_Req", &AcNpcNml::TalkRcpt::FlowEndReq),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q08_Req", &AcNpcNml::TalkRcpt::FlowEndReq),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q09_Req", &AcNpcNml::TalkRcpt::FlowEndReq),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q10_Req", &AcNpcNml::TalkRcpt::FlowEndReq),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q12_Req", &AcNpcNml::TalkRcpt::FlowEndReq),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q12_End", &AcNpcNml::TalkRcpt::FlowEndQ12End),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q11_Sick", &AcNpcNml::TalkRcpt::FlowEndQ11Sick),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Approach", Handler<AcNpcNml::TalkRcpt::FlowEndFunc, &AcNpcNml::TalkRcpt::FlowEndApproach>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q01_Req", Handler<AcNpcNml::TalkRcpt::FlowEndFunc, &AcNpcNml::TalkRcpt::FlowEndReq>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q02_Req", Handler<AcNpcNml::TalkRcpt::FlowEndFunc, &AcNpcNml::TalkRcpt::FlowEndReq>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q03_ReqA", Handler<AcNpcNml::TalkRcpt::FlowEndFunc, &AcNpcNml::TalkRcpt::FlowEndReq>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q03_GiveA", Handler<AcNpcNml::TalkRcpt::FlowEndFunc, &AcNpcNml::TalkRcpt::FlowEndQ03Give>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q03_GiveB", Handler<AcNpcNml::TalkRcpt::FlowEndFunc, &AcNpcNml::TalkRcpt::FlowEndQ03Give>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q03_GiveC", Handler<AcNpcNml::TalkRcpt::FlowEndFunc, &AcNpcNml::TalkRcpt::FlowEndQ03Give>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q04_ReqA", Handler<AcNpcNml::TalkRcpt::FlowEndFunc, &AcNpcNml::TalkRcpt::FlowEndReq>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q05_Req", Handler<AcNpcNml::TalkRcpt::FlowEndFunc, &AcNpcNml::TalkRcpt::FlowEndReq>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q06_A_Req", Handler<AcNpcNml::TalkRcpt::FlowEndFunc, &AcNpcNml::TalkRcpt::FlowEndReq>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q06_A_Timeover", Handler<AcNpcNml::TalkRcpt::FlowEndFunc, &AcNpcNml::TalkRcpt::FlowEndQ06ATimeover>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q07_Req", Handler<AcNpcNml::TalkRcpt::FlowEndFunc, &AcNpcNml::TalkRcpt::FlowEndReq>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q08_Req", Handler<AcNpcNml::TalkRcpt::FlowEndFunc, &AcNpcNml::TalkRcpt::FlowEndReq>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q09_Req", Handler<AcNpcNml::TalkRcpt::FlowEndFunc, &AcNpcNml::TalkRcpt::FlowEndReq>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q10_Req", Handler<AcNpcNml::TalkRcpt::FlowEndFunc, &AcNpcNml::TalkRcpt::FlowEndReq>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q12_Req", Handler<AcNpcNml::TalkRcpt::FlowEndFunc, &AcNpcNml::TalkRcpt::FlowEndReq>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q12_End", Handler<AcNpcNml::TalkRcpt::FlowEndFunc, &AcNpcNml::TalkRcpt::FlowEndQ12End>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::FlowEndFunc>("NNPC_Q11_Sick", Handler<AcNpcNml::TalkRcpt::FlowEndFunc, &AcNpcNml::TalkRcpt::FlowEndQ11Sick>()),
 };
 
 // 0x00985CC0
@@ -462,28 +515,28 @@ const NpcTalkRecept::FlowHandlerTable<AcNpcNml::TalkRcpt::FlowEndFunc> s_FlowEnd
 // the events by the name of the flow
 // 0x00985E70
 const NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc> s_EventHandlers[22] = {
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Approach", &AcNpcNml::TalkRcpt::EventApproach),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_ApB_Nickname", &AcNpcNml::TalkRcpt::EventApBNickname),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Re_Moveout", &AcNpcNml::TalkRcpt::EventReMoveout),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Sp_Prologue", &AcNpcNml::TalkRcpt::EventSpPrologue),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Ev_Xmas_Hint", &AcNpcNml::TalkRcpt::EventEvXmasHint),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Ev_Club_Sign", &AcNpcNml::TalkRcpt::EventEvClubSign),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Ev_Aprilfool_Hint", &AcNpcNml::TalkRcpt::EventEvAprilfoolHint),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Ev_Aprilfool", &AcNpcNml::TalkRcpt::EventEvAprilfool),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q01_Req", &AcNpcNml::TalkRcpt::EventQ01Req),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q02_Req", &AcNpcNml::TalkRcpt::EventQ02Req),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q03_GiveA", &AcNpcNml::TalkRcpt::EventQ03Give),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q03_GiveB", &AcNpcNml::TalkRcpt::EventQ03Give),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q03_GiveC", &AcNpcNml::TalkRcpt::EventQ03Give),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q04_ReqB", &AcNpcNml::TalkRcpt::EventQ04ReqB),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q05_Give", &AcNpcNml::TalkRcpt::EventQ05Give),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q06_A_Req", &AcNpcNml::TalkRcpt::EventQ06AReq),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q06_B_Give", &AcNpcNml::TalkRcpt::EventQ06BGive),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q06_B_Open", &AcNpcNml::TalkRcpt::EventQ06BOpen),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q12_Req", &AcNpcNml::TalkRcpt::EventQ12Req),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q12_Con", &AcNpcNml::TalkRcpt::EventQ12Con),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q12_Sign", &AcNpcNml::TalkRcpt::EventQ12Sign),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q12_Timeover", &AcNpcNml::TalkRcpt::EventQ12Timeover),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Approach", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventApproach>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_ApB_Nickname", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventApBNickname>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Re_Moveout", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventReMoveout>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Sp_Prologue", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventSpPrologue>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Ev_Xmas_Hint", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventEvXmasHint>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Ev_Club_Sign", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventEvClubSign>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Ev_Aprilfool_Hint", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventEvAprilfoolHint>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Ev_Aprilfool", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventEvAprilfool>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q01_Req", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventQ01Req>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q02_Req", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventQ02Req>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q03_GiveA", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventQ03Give>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q03_GiveB", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventQ03Give>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q03_GiveC", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventQ03Give>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q04_ReqB", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventQ04ReqB>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q05_Give", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventQ05Give>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q06_A_Req", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventQ06AReq>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q06_B_Give", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventQ06BGive>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q06_B_Open", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventQ06BOpen>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q12_Req", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventQ12Req>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q12_Con", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventQ12Con>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q12_Sign", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventQ12Sign>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::EventFunc>("NNPC_Q12_Timeover", Handler<AcNpcNml::TalkRcpt::EventFunc, &AcNpcNml::TalkRcpt::EventQ12Timeover>()),
 };
 
 // 0x00985FD0
@@ -492,49 +545,49 @@ const NpcTalkRecept::FlowHandlerTable<AcNpcNml::TalkRcpt::EventFunc> s_EventTabl
 // the branches by the name of the flow
 // 0x00985FE0
 const NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc> s_BranchHandlers[43] = {
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Approach", &AcNpcNml::TalkRcpt::BranchApproach),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Ai", &AcNpcNml::TalkRcpt::BranchAi),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Re", &AcNpcNml::TalkRcpt::BranchRe),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Re_Birthday", &AcNpcNml::TalkRcpt::BranchReBirthday),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Re_Moveout", &AcNpcNml::TalkRcpt::BranchReMoveout),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Sp_Prologue", &AcNpcNml::TalkRcpt::BranchSpPrologue),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Ev_Aprilfool_Hint", &AcNpcNml::TalkRcpt::BranchEvAprilfoolHint),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Ev_Xmas_Hint", &AcNpcNml::TalkRcpt::BranchEvXmasHint),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Ev_Xmas", &AcNpcNml::TalkRcpt::BranchEvXmas),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Ev_Countdown", &AcNpcNml::TalkRcpt::BranchEvCountdown),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Ev_Setsubun", &AcNpcNml::TalkRcpt::BranchEvSetsubun),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Ev_Club_Sign", &AcNpcNml::TalkRcpt::BranchEvClubSign),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Ev_Carnival", &AcNpcNml::TalkRcpt::BranchEvCarnival),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q01_Req", &AcNpcNml::TalkRcpt::BranchQ01Req),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q01_Give", &AcNpcNml::TalkRcpt::BranchQ01Give),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q02_Req", &AcNpcNml::TalkRcpt::BranchQ02Req),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q02_Give", &AcNpcNml::TalkRcpt::BranchQ02Give),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q03_ReqB", &AcNpcNml::TalkRcpt::BranchQ03ReqB),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q03_ReqC", &AcNpcNml::TalkRcpt::BranchQ03ReqC),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q03_GiveA", &AcNpcNml::TalkRcpt::BranchQ03GiveAB),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q03_GiveB", &AcNpcNml::TalkRcpt::BranchQ03GiveAB),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q03_GiveC", &AcNpcNml::TalkRcpt::BranchQ03GiveC),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q04_ReqB", &AcNpcNml::TalkRcpt::BranchQ04ReqB),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q05_Req", &AcNpcNml::TalkRcpt::BranchQ05Req),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q05_Con", &AcNpcNml::TalkRcpt::BranchQ05Con),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q05_Give", &AcNpcNml::TalkRcpt::BranchQ05Give),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q06_A_Req", &AcNpcNml::TalkRcpt::BranchQ06AReq),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q06_A_Con", &AcNpcNml::TalkRcpt::BranchQ06ACon),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q06_A_Report", &AcNpcNml::TalkRcpt::BranchQ06AReport),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q06_A_Timeover", &AcNpcNml::TalkRcpt::BranchQ06ATimeover),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q06_B_Give", &AcNpcNml::TalkRcpt::BranchQ06BGive),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q06_B_Open", &AcNpcNml::TalkRcpt::BranchQ06BOpen),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q06_B_Cloth", &AcNpcNml::TalkRcpt::BranchQ06BCloth),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q06_B_Thanks", &AcNpcNml::TalkRcpt::BranchQ06BThanks),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q07_Req", &AcNpcNml::TalkRcpt::BranchQ07Req),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q08_Req", &AcNpcNml::TalkRcpt::BranchQ08Q09Req),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q09_Req", &AcNpcNml::TalkRcpt::BranchQ08Q09Req),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q08_Con", &AcNpcNml::TalkRcpt::BranchQ08Q09Con),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q09_Con", &AcNpcNml::TalkRcpt::BranchQ08Q09Con),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q11_After", &AcNpcNml::TalkRcpt::BranchQ11After),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q12_Req", &AcNpcNml::TalkRcpt::BranchQ12Req),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q12_Con", &AcNpcNml::TalkRcpt::BranchQ12Con),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q12_Sign", &AcNpcNml::TalkRcpt::BranchQ12Sign),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Approach", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchApproach>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Ai", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchAi>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Re", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchRe>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Re_Birthday", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchReBirthday>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Re_Moveout", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchReMoveout>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Sp_Prologue", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchSpPrologue>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Ev_Aprilfool_Hint", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchEvAprilfoolHint>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Ev_Xmas_Hint", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchEvXmasHint>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Ev_Xmas", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchEvXmas>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Ev_Countdown", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchEvCountdown>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Ev_Setsubun", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchEvSetsubun>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Ev_Club_Sign", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchEvClubSign>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Ev_Carnival", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchEvCarnival>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q01_Req", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ01Req>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q01_Give", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ01Give>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q02_Req", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ02Req>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q02_Give", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ02Give>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q03_ReqB", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ03ReqB>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q03_ReqC", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ03ReqC>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q03_GiveA", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ03GiveAB>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q03_GiveB", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ03GiveAB>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q03_GiveC", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ03GiveC>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q04_ReqB", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ04ReqB>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q05_Req", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ05Req>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q05_Con", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ05Con>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q05_Give", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ05Give>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q06_A_Req", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ06AReq>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q06_A_Con", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ06ACon>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q06_A_Report", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ06AReport>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q06_A_Timeover", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ06ATimeover>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q06_B_Give", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ06BGive>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q06_B_Open", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ06BOpen>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q06_B_Cloth", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ06BCloth>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q06_B_Thanks", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ06BThanks>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q07_Req", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ07Req>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q08_Req", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ08Q09Req>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q09_Req", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ08Q09Req>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q08_Con", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ08Q09Con>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q09_Con", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ08Q09Con>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q11_After", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ11After>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q12_Req", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ12Req>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q12_Con", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ12Con>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::BranchFunc>("NNPC_Q12_Sign", Handler<AcNpcNml::TalkRcpt::BranchFunc, &AcNpcNml::TalkRcpt::BranchQ12Sign>()),
 };
 
 // 0x00986290
@@ -543,8 +596,8 @@ const NpcTalkRecept::FlowHandlerTable<AcNpcNml::TalkRcpt::BranchFunc> s_BranchTa
 // the indices of the flows (the tag 5/2)
 // 0x009862A0
 const NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::IndexFunc> s_IndexHandlers[2] = {
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::IndexFunc>("NNPC_Ev_NpcbdayH", &AcNpcNml::TalkRcpt::IndexEvNpcbdayH),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::IndexFunc>("NNPC_Ev_NpcbdayG", &AcNpcNml::TalkRcpt::IndexEvNpcbdayG),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::IndexFunc>("NNPC_Ev_NpcbdayH", Handler<AcNpcNml::TalkRcpt::IndexFunc, &AcNpcNml::TalkRcpt::IndexEvNpcbdayH>()),
+    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::IndexFunc>("NNPC_Ev_NpcbdayG", Handler<AcNpcNml::TalkRcpt::IndexFunc, &AcNpcNml::TalkRcpt::IndexEvNpcbdayG>()),
 };
 
 // 0x009862C0
@@ -714,29 +767,29 @@ const u8 s_EventTopicEvents[9] = {
 // the handlers of vf_0x108 / vf_0x10C by the name of the flow
 // 0x00985CD0
 const AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc> s_Slot108Handlers[23] = {
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Ev_Xmas", &AcNpcNml::TalkRcpt::Slot108EvXmas),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Ev_Carnival", &AcNpcNml::TalkRcpt::Slot108EvCarnival),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q01_Give", &AcNpcNml::TalkRcpt::Slot108Q01Give),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q02_Give", &AcNpcNml::TalkRcpt::Slot108Q02Give),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q03_ReqA", &AcNpcNml::TalkRcpt::Slot108Q03ReqA),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q03_ReqB", &AcNpcNml::TalkRcpt::Slot108Q03ReqB),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q03_ReqC", &AcNpcNml::TalkRcpt::Slot108Q03ReqC),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q03_GiveA", &AcNpcNml::TalkRcpt::Slot108Q03Give),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q03_GiveB", &AcNpcNml::TalkRcpt::Slot108Q03Give),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q03_GiveC", &AcNpcNml::TalkRcpt::Slot108Q03Give),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q05_Give", &AcNpcNml::TalkRcpt::Slot108Q05Give),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q06_A_Req", &AcNpcNml::TalkRcpt::Slot108Q06AReq),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q06_A_Timeover", &AcNpcNml::TalkRcpt::Slot108Q06ATimeover),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q06_B_Give", &AcNpcNml::TalkRcpt::Slot108Q06BGive),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q06_B_Open", &AcNpcNml::TalkRcpt::Slot108Q06BOpen),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q06_B_Cloth", &AcNpcNml::TalkRcpt::Slot108Q06BCloth),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q06_B_Thanks", &AcNpcNml::TalkRcpt::Slot108Q06BThanks),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q07_Req", &AcNpcNml::TalkRcpt::Slot108Q07Req),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q11_After", &AcNpcNml::TalkRcpt::Slot108Q11After),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q12_Req", &AcNpcNml::TalkRcpt::Slot108Q12Req),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q12_Sign", &AcNpcNml::TalkRcpt::Slot108Q12Sign),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q12_End", &AcNpcNml::TalkRcpt::Slot108Q12End),
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Re_Birthday", &AcNpcNml::TalkRcpt::Slot108ReBirthday),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Ev_Xmas", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108EvXmas>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Ev_Carnival", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108EvCarnival>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q01_Give", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q01Give>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q02_Give", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q02Give>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q03_ReqA", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q03ReqA>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q03_ReqB", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q03ReqB>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q03_ReqC", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q03ReqC>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q03_GiveA", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q03Give>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q03_GiveB", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q03Give>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q03_GiveC", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q03Give>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q05_Give", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q05Give>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q06_A_Req", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q06AReq>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q06_A_Timeover", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q06ATimeover>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q06_B_Give", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q06BGive>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q06_B_Open", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q06BOpen>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q06_B_Cloth", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q06BCloth>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q06_B_Thanks", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q06BThanks>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q07_Req", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q07Req>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q11_After", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q11After>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q12_Req", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q12Req>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q12_Sign", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q12Sign>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q12_End", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108Q12End>()),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Re_Birthday", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot108ReBirthday>()),
 };
 
 // 0x00985E40
@@ -744,7 +797,7 @@ const AcNpcNml::TalkRcpt::FlowHandlerTable<AcNpcNml::TalkRcpt::SlotEventFunc> s_
 
 // 0x00985E50
 const AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc> s_Slot10CHandlers[1] = {
-    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q06_B_Give", &AcNpcNml::TalkRcpt::Slot10CQ06BGive),
+    AcNpcNml::TalkRcpt::FlowHandler<AcNpcNml::TalkRcpt::SlotEventFunc>("NNPC_Q06_B_Give", Handler<AcNpcNml::TalkRcpt::SlotEventFunc, &AcNpcNml::TalkRcpt::Slot10CQ06BGive>()),
 };
 
 // 0x00985E60
@@ -895,20 +948,6 @@ inline VillagerEntry* FindVillagerEntry(u16 id)
     }
     return reinterpret_cast<VillagerEntry*>(table + id * sizeof(VillagerEntry));
 }
-
-// the handlers by the end of the file name of the message (Func64632C)
-// 0x00985AC4
-const NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::Func> s_AgainConnectHandlers[6] = {
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::Func>("_Ai_Again1", &AcNpcNml::TalkRcpt::MessageAgainConnect),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::Func>("_AiV_Again1", &AcNpcNml::TalkRcpt::MessageAgainConnect),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::Func>("_Ai_Again2", &AcNpcNml::TalkRcpt::MessageAgainConnect),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::Func>("_AiV_Again2", &AcNpcNml::TalkRcpt::MessageAgainConnect),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::Func>("_Connect", &AcNpcNml::TalkRcpt::MessageAgainConnect),
-    NpcTalkRecept::FlowHandler<AcNpcNml::TalkRcpt::Func>("_Connect_G", &AcNpcNml::TalkRcpt::MessageAgainConnect),
-};
-
-// 0x00985B24
-const NpcTalkRecept::FlowHandlerTable<AcNpcNml::TalkRcpt::Func> s_AgainConnectTable(s_AgainConnectHandlers);
 
 // the seven weights of the topic selectors of Func644380 (names are ours)
 struct TopicWeights
@@ -2660,7 +2699,7 @@ void AcNpcNml::TalkRcpt::OnBegin(u8 value)
         }
     }
     if (m_Func2C0 != NULL) {
-        Func func = m_Func2C0;
+        BeginFunc func = m_Func2C0;
         m_Func2C0 = NULL;
         (this->*func)(value);
     }
@@ -3119,13 +3158,21 @@ void AcNpcNml::TalkRcpt::Func63644C()
     BsNameWindow::ClearName();
 }
 
+// takes a pending callback out of its member: the member is cleared before the callback runs (it may set a new one)
+template <typename F>
+inline F TakeFunc(F& func)
+{
+    const F taken = func;
+    func = NULL;
+    return taken;
+}
+
 // 0x00636518 slot 0xA4
 void AcNpcNml::TalkRcpt::OnPageEnd(u8 value)
 {
     NpcTalkRecept::OnPageEnd(value);
     if (m_Func2C8 != NULL) {
-        Func func = m_Func2C8;
-        m_Func2C8 = NULL;
+        Func func = TakeFunc(m_Func2C8);
         (this->*func)(value);
     }
 }
@@ -3135,7 +3182,7 @@ void AcNpcNml::TalkRcpt::vf_0x100()
 {
     AcNpcNml* npc = GetNml(m_pNpc);
     npc->m_Feeling.ApplyRecordAnims(npc, false);
-    m_Flags &= ~1;
+    ClearFlags(m_Flags, 1);
     m_Func2B8 = NULL;
     m_Func2C0 = NULL;
     m_Func2C8 = NULL;
@@ -4064,11 +4111,13 @@ s32 AcNpcNml::TalkRcpt::BranchQ06AReq(u32* index, const libms::FlowNodeBranch& n
     case BRANCH_97:
         if (node.GetParam() == 0) {
             // the time of day: 2 before 5:00, 0 until 23:00, 1 after
-            const s32 hour = time::GetCurrentDate()->hour;
+            const s8 hour = time::GetCurrentDate()->hour;
             if (hour < 5) {
                 *index = 2;
+            } else if (hour < 23) {
+                *index = 0;
             } else {
-                *index = hour < 23 ? 0 : 1;
+                *index = 1;
             }
             result = script::IFlowRecept::RESULT_DONE;
         }
@@ -4717,8 +4766,7 @@ void AcNpcNml::TalkRcpt::OnChoice(const script::ChoiceItem* item, s32 cursor)
 {
     NpcTalkRecept::OnChoice(item, cursor);
     if (m_Func2B8 != NULL) {
-        ChoiceHandler func = m_Func2B8;
-        m_Func2B8 = NULL;
+        ChoiceHandler func = TakeFunc(m_Func2B8);
         (this->*func)(item, cursor);
     }
 }
@@ -5167,7 +5215,11 @@ s32 AcNpcNml::TalkRcpt::BranchQ03ReqC(u32* index, const libms::FlowNodeBranch& n
         *index = value;
         SvNpc* svNpc = m_pNpc != NULL ? GetNml(m_pNpc)->m_pSvNpc : NULL;
         if (svNpc != NULL) {
-            svNpc->Func112FB0(value == 0 ? -1 : -2, static_cast<SvPlayer*>(NULL), 1);
+            if (value == 0) {
+                svNpc->Func112FB0(-1, static_cast<SvPlayer*>(NULL), 1);
+            } else {
+                svNpc->Func112FB0(-2, static_cast<SvPlayer*>(NULL), 1);
+            }
         }
         result = script::IFlowRecept::RESULT_DONE;
     }
@@ -5818,7 +5870,8 @@ s32 AcNpcNml::TalkRcpt::BranchQ12Sign(u32* index, const libms::FlowNodeBranch& n
             case 2: {
                 data->Func5BDA70(static_cast<AcNpcNml*>(m_pNpc));
                 const s32 value = Func7580CC(data);
-                *index = value < Func758020(data);
+                const s32 count = Func758020(data);
+                *index = value < count;
                 result = RESULT_DONE;
                 break;
             }
@@ -6360,8 +6413,7 @@ s32 AcNpcNml::TalkRcpt::GetBranch10_23(const script::Tag* tag)
     tag->GetArgs(&index, labels, 2);
     SvNpc* npc = GetSvNpc();
     if (npc != NULL) {
-        const SvFgName* item = &npc->unk_0x8E6;
-        if (!item->IsEmpty()) {
+        if (!npc->unk_0x8E6.IsEmpty()) {
             u32 kind;
             switch (index) {
             case 0:
@@ -6382,7 +6434,7 @@ s32 AcNpcNml::TalkRcpt::GetBranch10_23(const script::Tag* tag)
             default:
                 return labels[1];
             }
-            return labels[item->GetKind() != kind];
+            return labels[npc->unk_0x8E6.GetKind() != kind];
         }
     }
     return labels[1];
@@ -6438,15 +6490,16 @@ bool AcNpcNml::TalkRcpt::Func63D4F4(u32 index)
 void AcNpcNml::TalkRcpt::SwapShirt()
 {
     if (m_Work.shirt.step == 0) {
+        u8 packet[4]; // (declared up here so that it does not reuse the stack slot of old)
         SvPlayerUnk8D84* data = Func51D0E8();
         SvNpc* npc = GetSvNpc();
         if (npc != NULL) {
-            SvFgName* shirt = &npc->shirt;
-            const SvFgName old(*shirt);
-            m_Work.shirt.itemId = old.GetFgNameId();
-            *shirt = data->unk_0x6C;
+            {
+                const SvFgName old(npc->shirt);
+                m_Work.shirt.itemId = old.GetFgNameId();
+            }
+            npc->shirt = data->unk_0x6C;
             if (m_pNpc != NULL) {
-                u8 packet[4];
                 if (Func335800(packet, &data->unk_0x6C, static_cast<AcNpcNml*>(m_pNpc)->m_VillagerIndex)) {
                     Func7D2040(4, packet);
                 }
@@ -7920,7 +7973,7 @@ void AcNpcNml::TalkRcpt::Func640918(u8 value)
         item = set.PickFgName();
         SetItemWord(&item, 2);
     } else {
-        m_Func2C0 = &TalkRcpt::Func640918;
+        m_Func2C0 = static_cast<BeginFunc>(&TalkRcpt::Func640918);
         return;
     }
     m_ItemCtrl.m_Item = item;
@@ -8713,16 +8766,23 @@ s32 AcNpcNml::TalkRcpt::EventQ12Timeover(libms::Flow* flow, const libms::FlowNod
 void AcNpcNml::TalkRcpt::Func64275C(u8 value)
 {
     // (a page-end function of NNPC_ApC_Sell) 6: the villager gives the item and the player pays, 9: it gives the item
-    if (value == 6) {
+    switch (value) {
+    case 9: {
         const SvFgName item(static_cast<SvFgName::ID>(m_Work.approachC.itemId));
         Func64C9AC(&item, 0, true);
-        m_BellsDiff = -m_Work.approachC.price;
+        break;
+    }
+    case 6: {
+        const SvFgName item(static_cast<SvFgName::ID>(m_Work.approachC.itemId));
+        Func64C9AC(&item, 0, true);
+        const s32 diff = -m_Work.approachC.price;
+        m_BellsDiff = diff;
         m_BellsTiming = BELLS_TIMING_PASS;
-    } else if (value == 9) {
-        const SvFgName item(static_cast<SvFgName::ID>(m_Work.approachC.itemId));
-        Func64C9AC(&item, 0, true);
-    } else {
+        break;
+    }
+    default:
         m_Func2C8 = &TalkRcpt::Func64275C;
+        break;
     }
 }
 
@@ -10654,7 +10714,7 @@ void AcNpcNml::TalkRcpt::Slot108Q12Req(const Event* event)
 // 0x00646E60
 void AcNpcNml::TalkRcpt::MessageApCSell(script::TalkLabel* message)
 {
-    m_Func2C0 = &TalkRcpt::Func640918;
+    m_Func2C0 = static_cast<BeginFunc>(&TalkRcpt::Func640918);
     m_Func2C8 = &TalkRcpt::Func64275C;
 }
 
@@ -10887,6 +10947,13 @@ void AcNpcNml::TalkRcpt::Slot108Q03Give(const Event* event)
     }
 }
 
+// hands an item to the item control (inline; a temporary item lives until the wrap is set)
+static inline void SetTalkItem(NpcTalkRecept::ItemCtrl& ctrl, const SvFgName& item, u8 wrap)
+{
+    ctrl.m_Item = item;
+    ctrl.m_Wrap = wrap;
+}
+
 // 0x0064764C
 void AcNpcNml::TalkRcpt::Slot108Q03ReqA(const Event* event)
 {
@@ -10900,8 +10967,7 @@ void AcNpcNml::TalkRcpt::Slot108Q03ReqA(const Event* event)
         capsule->Func5BAD04(m_pNpc);
         capsule->Func5BA488(player);
     }
-    m_ItemCtrl.m_Item = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_TIME_CAPSULE));
-    m_ItemCtrl.m_Wrap = 0;
+    SetTalkItem(m_ItemCtrl, SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_TIME_CAPSULE)), 0);
 }
 
 // 0x006476D4
@@ -11124,14 +11190,14 @@ void AcNpcNml::TalkRcpt::Slot108Q06BGive(const Event* event)
 // 0x00647F80
 void AcNpcNml::TalkRcpt::Slot108Q06BOpen(const Event* event)
 {
-    if (event->kind != Event::KIND_NPC_PASS) {
+    if (event->kind == Event::KIND_NPC_PASS) {
+        SvFgName item(Func51D0E8()->unk_0x70);
+        m_ItemCtrl.m_Item = item;
+        m_ItemCtrl.m_Wrap = 0;
+        Func64C9AC(&item, 0, true);
+    } else {
         Slot108Q06BGive(event);
-        return;
     }
-    SvFgName item(Func51D0E8()->unk_0x70);
-    m_ItemCtrl.m_Item = item;
-    m_ItemCtrl.m_Wrap = 0;
-    Func64C9AC(&item, 0, true);
 }
 
 // 0x00647FEC
@@ -11666,7 +11732,8 @@ void AcNpcNml::TalkRcpt::Slot108Q11After(const Event* event)
     Func64C9AC(&item, 0, true);
     SvPlayer* player = PlayerGetOwnSvPlayer();
     if (player != NULL) {
-        GetGardenData()->GetNpcData()->villagers.sickness.SetRewarded(&player->playerInfo);
+        SvNpcData* npcData = GetGardenData()->GetNpcData();
+        npcData->villagers.sickness.SetRewarded(&player->playerInfo);
     }
 }
 
@@ -13399,8 +13466,9 @@ void AcNpcNml::TalkRcpt::OnTag11(const script::Tag* tag)
     }
     // the feeling of the tag (index: NpcFeeling::Kind, argument: the minutes)
     u8 minutes;
-    tag->GetArg(&minutes);
+    ScriptTagGetArg_2(tag, &minutes);
     u8 kind;
+    AcNpcNml* npc = static_cast<AcNpcNml*>(m_pNpc);
     switch (tag->index) {
     case NpcFeeling::KIND_NORMAL:
     default:
@@ -13422,7 +13490,6 @@ void AcNpcNml::TalkRcpt::OnTag11(const script::Tag* tag)
         kind = NpcFeeling::KIND_WORRY;
         break;
     }
-    AcNpcNml* npc = static_cast<AcNpcNml*>(m_pNpc);
     npc->m_Feeling.End(npc);
     npc->m_Feeling.Start(kind, minutes, 0);
 }
@@ -13465,8 +13532,8 @@ bool AcNpcNml::TalkRcpt::Func761758()
     if (netgame::IsMultiPlayer() || weather::GetTodayForecast() != weather::FORECAST_FINE) {
         return false;
     }
-    SvNpcDataUnk1764E* data = &GetGardenPlus()->data.npcData.villagers.unk_0x173EC.unk_0x46;
-    if (data->Func309DC8() && data->unk_0x9 < 4) {
+    SvNpcDataUnk173F0& record = GetGardenPlus()->data.npcData.villagers.unk_0x173EC;
+    if (record.unk_0x46.Func309DC8() && record.unk_0x46.unk_0x9 < 4) {
         return false;
     }
     if (BsNpcMgr::Func699598()) {
@@ -13630,6 +13697,13 @@ bool AcNpcNml::TalkRcpt::Func761A88()
     return count > 1;
 }
 
+// (inline) a bit of the player's flags by its byte and its number: the original shifts the bit out (lsls), a test of the
+// bit field would be a tst
+static inline bool IsPlayerFlagBit(const SvPlayer* player, u32 byte, u16 bit)
+{
+    return (reinterpret_cast<const u8*>(&player->playerFlags)[byte] >> bit) & 1;
+}
+
 // (a copy of an inline function; called by BranchApproach) (name is ours)
 // 0x00761C8C
 bool AcNpcNml::TalkRcpt::Func761C8C(bool flag)
@@ -13640,7 +13714,7 @@ bool AcNpcNml::TalkRcpt::Func761C8C(bool flag)
     SvPlayer* player = PlayerGetOwnSvPlayer();
     const u32 saveNo = SvGetPlayerSaveNo(netgame::PLAYER_NO_MY_NO);
     if (GetGardenPlus()->data.GetPlayerHouse(saveNo)->GetRoomSize(0) < 3) {
-        if (player == NULL || !player->playerFlags.isabelleWallpaperGiftForGettingHouse) {
+        if (player == NULL || !IsPlayerFlagBit(player, 0x15, 4) /* isabelleWallpaperGiftForGettingHouse */) {
             return false;
         }
     }
@@ -13652,7 +13726,8 @@ bool AcNpcNml::TalkRcpt::Func761C8C(bool flag)
     if (data->Func309DC8() && data->unk_0x9 != 3) {
         return false;
     }
-    if (player->filledWithFF.villagerIds[2] == npc->m_Info.villager.id) {
+    const u16 id = npc->m_Info.villager.id;
+    if (player->filledWithFF.villagerIds[2] == id) {
         return false;
     }
     SvNpc* svNpc = GetNml(npc)->m_pSvNpc;

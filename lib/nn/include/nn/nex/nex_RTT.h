@@ -3,6 +3,8 @@
 #include "decomp.h"
 #include "nn/nex/nex_RootObject.h"
 
+#include <algorithm>
+
 namespace nn {
 namespace nex {
 // The round trip time of an end point: the smoothed time (times 8) and its deviation (times 4)
@@ -13,13 +15,17 @@ class RTT : public ::nn::nex::RootObject
 {
 public:
     // the smallest deviation part of the timeout (ms)
-    static const u32 MIN_DEVIATION = 33;
+    static const unsigned long MIN_DEVIATION;
+    // the deviation in front of the first sample (the use is assumed: only the constant is left)
+    static const u32 INITIAL_DEVIATION = 0;
 
     // (inline)
     explicit RTT(u32 initial) : m_Smoothed(initial << 3), m_Deviation(0), m_Last(initial), m_IsFirst(true) {}
     virtual ~RTT(); // 0x003CD050 slot 0x00
     // 0x003CD038 slot 0x04 (deleting dtor)
 
+    // (not in the binary: the linker removed it, but not its constant)
+    static const u32& GetInitialDeviation();
     // (inline) a new sample
     void Adjust(u32 sample)
     {
@@ -32,17 +38,21 @@ public:
         }
         s32 error = sample - (m_Smoothed >> 3);
         m_Smoothed += error;
-        m_Last = sample;
         if (error < 0) {
             error = -error;
         }
+        m_Last = sample;
         m_Deviation += error - (m_Deviation >> 2);
     }
+    // (inline) the smoothed time and the deviation (ms)
+    u32 GetSmoothed() const { return m_Smoothed >> 3; }
+    u32 GetDeviation() const { return m_Deviation >> 2; }
     // (inline) the retransmission timeout
     u32 GetRTO() const
     {
-        u32 deviation = (m_Deviation >> 2) << 2;
-        return (m_Smoothed >> 3) + (deviation < MIN_DEVIATION ? MIN_DEVIATION : deviation);
+        unsigned long smoothed = GetSmoothed();
+        unsigned long deviation = GetDeviation();
+        return smoothed + std::max(deviation * 4, MIN_DEVIATION);
     }
 
     u32 m_Smoothed;   // 0x04

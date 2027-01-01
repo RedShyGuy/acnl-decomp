@@ -75,7 +75,8 @@ bool nn::nex::AnyGatheringAdapter::RegisterPrototype(nn::nex::Gathering* pProtot
 bool nn::nex::AnyGatheringAdapter::UnregisterPrototype(const nn::nex::String& type)
 {
     ScopedCS lock(s_Lock);
-    for (qList<Gathering*>::iterator it = s_pPrototypes->begin(); it != s_pPrototypes->end(); ++it) {
+    qList<Gathering*>::iterator it = s_pPrototypes->begin();
+    while (it != s_pPrototypes->end()) {
         if (String::IsEqual((*it)->GetGatheringType().m_pString, type.m_pString)) {
             if (*it != NULL) {
                 delete *it;
@@ -83,6 +84,7 @@ bool nn::nex::AnyGatheringAdapter::UnregisterPrototype(const nn::nex::String& ty
             s_pPrototypes->erase(it);
             return true;
         }
+        ++it;
     }
     return false;
 }
@@ -101,10 +103,12 @@ void nn::nex::AnyGatheringAdapter::UnregisterAllPrototypes()
 nn::nex::Gathering* nn::nex::AnyGatheringAdapter::FindPrototype(const nn::nex::String& type) const
 {
     ScopedCS lock(s_Lock);
-    for (qList<Gathering*>::iterator it = s_pPrototypes->begin(); it != s_pPrototypes->end(); ++it) {
+    qList<Gathering*>::iterator it = s_pPrototypes->begin();
+    while (it != s_pPrototypes->end()) {
         if (String::IsEqual((*it)->GetGatheringType().m_pString, type.m_pString)) {
             return *it;
         }
+        ++it;
     }
     return NULL;
 }

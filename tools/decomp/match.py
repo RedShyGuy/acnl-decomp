@@ -41,7 +41,12 @@ BX_LR = 0xE12FFF1E
 R_ABS32, R_THM_CALL, R_CALL, R_JUMP24, R_REL32 = 2, 10, 28, 29, 3
 SHN_ABS = 0xFFF1
 # symbols armlink defines: __dso_handle is the start of the image (the static initializers pass it to __aeabi_atexit)
-LINKER_SYMBOLS = {'__dso_handle': 0x00100000}
+LINKER_SYMBOLS = {
+    '__dso_handle': 0x00100000,
+    # the empty table of the static initializers at the end of the rodata (the linker's start == end)
+    '__init_array_start': 0x00945D2C,
+    '__init_array_end': 0x00945D2C,
+}
 # entries of ARM's C library that are the same function as another one (the division returns the remainder in
 # r1 / r2-r3 anyway; ARMCC calls the C89 variant of vsnprintf, which the library implements with vsnprintf)
 RUNTIME_ALIASES = {
@@ -346,7 +351,7 @@ class Matcher:
             return None
         return addresses.arm_branch_target(address + 12, w[3])
 
-    def is_thunk_copy(self, address, function):
+    def _is_thunk_copy_basic(self, address, function):
         """whether the code at address is a copy of the short function at function behind the this-adjustment of
         a virtual thunk (ARMCC copies small bodies into the thunk: push; ldr; ldr; add; bl f; pop; b g)"""
         if not (self.mem.in_text(address) and self.mem.in_text(function)):
@@ -383,6 +388,122 @@ class Matcher:
                 return False
             elif w & 0x0FFFFFFF == 0x012FFF1E or w & 0xFFFF8000 == 0xE8BD8000:
                 return True                     # bx lr / pop {..., pc}
+        return False
+
+    def is_thunk_copy(self, address, function):
+        if self._is_thunk_copy_basic(address, function):
+            return True
+        # (a virtual thunk that adjusts this into another register or whose body is not only a mov r0
+        # adjustment: push; ldr rT, [r0]; ldr rT, [rT, #-n]; add rD, rT, r0; body; pop)
+        if not (self.mem.in_text(address) and self.mem.in_text(function)):
+            return False
+        ours = [self.mem.u32(address + 4 * i) for i in range(24)]
+        for i in range(len(ours) - 3):
+            r = ours[i] >> 12 & 0xF
+            adjust = ours[i + 2]
+            rn, dest, rm = adjust >> 16 & 0xF, adjust >> 12 & 0xF, adjust & 0xF
+            if (ours[i] & 0xFFFF0FFF == 0xE5900000 and ours[i + 1] >> 16 & 0xF == r
+                    and ours[i + 1] >> 12 & 0xF == r
+                    and ours[i + 1] & 0xFFF0F000 == 0xE5100000 | r << 12
+                    and adjust & 0x0FE00FF0 == 0x00800000
+                    and ((rn == r and rm == 0) or (rn == 0 and rm == r))):
+                break
+        else:
+            return False
+        body = [(address + 4 * j, ours[j]) for j in range(len(ours)) if not i <= j < i + 3]
+        # (the destination of the adjusted this is r0, or another register instead of mov rX, r0)
+        fwords = [(function + 4 * j, self.mem.u32(function + 4 * j)) for j in range(24)]
+        alias = {}
+        if dest != 0:
+            want = 0xE1A00000 | dest << 12
+            hits = [j for j, (_, w) in enumerate(fwords) if w == want]
+            if hits:
+                fwords.pop(hits[0])
+                alias[0] = dest
+
+        def prologue(seq):
+            # (the function may set an argument before its push where the thunk pushes first)
+            if len(seq) > 1:
+                a, b = seq[0][1], seq[1][1]
+                if (a & 0xFF7F0000 == 0xE51F0000 or a & 0x0FE00000 == 0x03A00000) and b >> 16 == 0xE92D:
+                    seq[0], seq[1] = seq[1], seq[0]
+
+        def read_write(w):
+            kind = w >> 26 & 3
+            if kind == 1:                       # ldr/str (immediate or register offset)
+                rn, rd = w >> 16 & 0xF, w >> 12 & 0xF
+                load, reg = w >> 20 & 1, (w >> 25 & 1) and w & 0xFF0 == 0
+                reads = {rn} | ({w & 0xF} if reg else set())
+                return reads, ({rd} if load else set())
+            if kind == 0:                       # data processing
+                op, imm, rn, rd, rm = w >> 21 & 0xF, w >> 25 & 1, w >> 16 & 0xF, w >> 12 & 0xF, w & 0xF
+                if op in (0xD, 0xF):            # mov/mvn
+                    return ({rm} if not imm else set()), {rd}
+                if op in (0x8, 0x9, 0xA, 0xB):  # tst/teq/cmp/cmn
+                    return {rn, rm}, set()
+                return {rn} | ({rm} if not imm else set()), {rd}
+            if w & 0x0FFFFFF0 == 0x012FFF30:    # bx/blx
+                return {w & 0xF}, set()
+            return set(), set()
+
+        def rename(w, old, new):
+            kind = w >> 26 & 3
+            if kind == 1:
+                rn, rd, load, reg = w >> 16 & 0xF, w >> 12 & 0xF, w >> 20 & 1, (w >> 25 & 1) and w & 0xFF0 == 0
+                if rn == old:
+                    w = (w & ~(0xF << 16)) | (new << 16)
+                if not load and rd == old:
+                    w = (w & ~(0xF << 12)) | (new << 12)
+                if reg and (w & 0xF) == old:
+                    w = (w & ~0xF) | new
+                return w
+            if kind == 0:
+                op, imm, rn, rm = w >> 21 & 0xF, w >> 25 & 1, w >> 16 & 0xF, w & 0xF
+                if op in (0xD, 0xF):
+                    return (w & ~0xF) | new if not imm and rm == old else w
+                if op in (0x8, 0x9, 0xA, 0xB):
+                    if rn == old:
+                        w = (w & ~(0xF << 16)) | (new << 16)
+                    if rm == old:
+                        w = (w & ~0xF) | new
+                    return w
+                if rn == old:
+                    w = (w & ~(0xF << 16)) | (new << 16)
+                if not imm and rm == old:
+                    w = (w & ~0xF) | new
+                return w
+            if w & 0x0FFFFFF0 == 0x012FFF30 and (w & 0xF) == old:
+                return (w & ~0xF) | new
+            return w
+
+        prologue(body)
+        prologue(fwords)
+        for k, (place, w) in enumerate(body):
+            tplace, theirs = fwords[k]
+            raw = theirs
+            for old, new in list(alias.items()):
+                if old in read_write(raw)[0]:
+                    theirs = rename(theirs, old, new)
+            mine = addresses.arm_branch_target(place, w)
+            if mine is not None:
+                other = addresses.arm_branch_target(tplace, theirs)
+                if other is None or w >> 24 != theirs >> 24 or mine not in self.branch_chain(other):
+                    return False
+                if w >> 24 == 0xEA:
+                    return True                 # the tail call ends both
+            elif w & 0xFF7F0000 == 0xE51F0000 and (w ^ theirs) & 0xFF7FF000 == 0:
+                # a literal load: its own pool, the same value
+                def literal(at, word):
+                    return self.mem.u32(at + 8 + (word & 0xFFF if word & 0x800000 else -(word & 0xFFF)))
+                if literal(place, w) != literal(tplace, theirs):
+                    return False
+            elif w != theirs:
+                return False
+            elif w & 0x0FFFFFFF == 0x012FFF1E or w & 0xFFFF8000 == 0xE8BD8000:
+                return True                     # bx lr / pop {..., pc}
+            for old in list(alias):
+                if old in read_write(raw)[1] and old != dest:
+                    del alias[old]
         return False
 
     def branch_chain(self, address):
@@ -560,7 +681,14 @@ class Matcher:
                         return word in NOPS, name
                     if second == BX_LR:
                         return word == first, name
-                return (body in ([word, BX_LR], [BX_LR]) and (word in NOPS or len(body) == 2) if body else None), name
+                if body is None:
+                    return None, name
+                if body in ([word, BX_LR], [BX_LR]) and (word in NOPS or len(body) == 2):
+                    return True, name
+                if (len(body) == 2 and body[1] == BX_LR and body[0] >> 28 == 0xE
+                        and word == (body[0] & 0x0FFFFFFF) | (word & 0xF0000000)):
+                    return True, name
+                return False, name
             if target is None:
                 return self.body_at(symbol.name, actual, depth), name
             # (the original may call another copy of the same function, "// 0x... (copy)")
@@ -810,7 +938,10 @@ class Matcher:
 
 def load_objects(build_dir, unit):
     objects = []
-    for path in sorted(glob.glob(os.path.join(build_dir, '**', '*.o'), recursive=True)):
+    paths = []
+    for pattern in ('*.o', '*.obj'):
+        paths += glob.glob(os.path.join(build_dir, '**', pattern), recursive=True)
+    for path in sorted(paths):
         name = os.path.relpath(path, build_dir)
         if unit and unit not in name.replace(os.sep, '/'):
             continue

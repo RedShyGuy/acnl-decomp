@@ -11,8 +11,10 @@ void nn::nex::NintendoNotificationEventManager::ProcessNintendoNotificationEvent
         m_pParent->ProcessNintendoNotificationEvent(event);
         return;
     }
-    for (qSet<NintendoNotificationEventHandler*>::iterator it = m_Handlers.begin(); it != m_Handlers.end(); ++it) {
+    qSet<NintendoNotificationEventHandler*>::iterator it = m_Handlers.begin();
+    while (it != m_Handlers.end()) {
         (*it)->ProcessNintendoNotificationEvent(event);
+        ++it;
     }
 }
 

@@ -745,24 +745,23 @@ void BsStrcMgr::CreateTourStrcs()
         GetStrcPosition(&position, entry.unitX, entry.unitZ);
         AcStrc* strc = static_cast<AcStrc*>(
             Actor::Create(static_cast<ProcName>(Func5CA378(entry.structure)), this, entry.structure, &position, NULL));
-        if (strc == NULL) {
-            continue;
-        }
-        const u8 kind = Func1500B0(strc);
-        if (IsPlayerHouseStructure(kind)) {
-            if (Func150420(strc)) {
-                m_PlayerHouses.pushBack(strc);
-            } else {
+        if (strc != NULL) {
+            const u8 kind = Func1500B0(strc);
+            if (IsPlayerHouseStructure(kind)) {
+                if (Func150420(strc)) {
+                    m_PlayerHouses.pushBack(strc);
+                } else {
+                    m_Strcs.pushBack(strc);
+                }
+            } else if (IsVillagerHouseStructure(kind)) {
+                m_Unknown6774.pushBack(strc);
+            } else if (Func6CD470(kind)) {
                 m_Strcs.pushBack(strc);
+            } else if (IsBridgeStructure(kind)) {
+                m_Strcs.pushBack(strc);
+            } else {
+                m_Unknown68C0.pushBack(strc);
             }
-        } else if (IsVillagerHouseStructure(kind)) {
-            m_Unknown6774.pushBack(strc);
-        } else if (Func6CD470(kind)) {
-            m_Strcs.pushBack(strc);
-        } else if (IsBridgeStructure(kind)) {
-            m_Strcs.pushBack(strc);
-        } else {
-            m_Unknown68C0.pushBack(strc);
         }
     }
 }
@@ -793,20 +792,19 @@ void BsStrcMgr::CreateIslandStrcs()
         GetStrcPosition(&position, entry.unitX, entry.unitZ);
         AcStrc* strc = static_cast<AcStrc*>(
             Actor::Create(static_cast<ProcName>(Func5CA378(entry.structure)), this, entry.structure, &position, NULL));
-        if (strc == NULL) {
-            continue;
-        }
-        const u8 kind = Func1500B0(strc);
-        if (IsPlayerHouseStructure(kind)) {
-            if (Func150420(strc)) {
-                m_PlayerHouses.pushBack(strc);
+        if (strc != NULL) {
+            const u8 kind = Func1500B0(strc);
+            if (IsPlayerHouseStructure(kind)) {
+                if (Func150420(strc)) {
+                    m_PlayerHouses.pushBack(strc);
+                } else {
+                    m_Strcs.pushBack(strc);
+                }
+            } else if (IsVillagerHouseStructure(kind)) {
+                m_Unknown6774.pushBack(strc);
             } else {
-                m_Strcs.pushBack(strc);
+                m_Unknown68C0.pushBack(strc);
             }
-        } else if (IsVillagerHouseStructure(kind)) {
-            m_Unknown6774.pushBack(strc);
-        } else {
-            m_Unknown68C0.pushBack(strc);
         }
     }
 }

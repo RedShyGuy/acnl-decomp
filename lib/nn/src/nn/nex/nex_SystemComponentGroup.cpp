@@ -40,10 +40,7 @@ bool nn::nex::SystemComponentGroup::EndInitialization()
 bool nn::nex::SystemComponentGroup::RegisterComponent(nn::nex::SystemComponent* pComponent)
 {
     m_Components.push_back(pComponent);
-    if (pComponent->m_pGroup != NULL) {
-        pComponent->m_pGroup = NULL;
-    }
-    pComponent->m_pGroup = this;
+    pComponent->SetGroup(this);
     TestState();
     return true;
 }

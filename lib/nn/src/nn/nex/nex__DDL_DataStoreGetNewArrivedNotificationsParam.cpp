@@ -9,7 +9,7 @@ void nn::nex::_DDL_DataStoreGetNewArrivedNotificationsParam::Add(nn::nex::Messag
     bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
     u32 start = 0;
     if (!isWithoutHeader) {
-        DDLStructure::AddVersion(pMessage, data.m_StructureVersion, 0);
+        DDLStructure::AddVersionInTwoSteps(pMessage, data.m_StructureVersion, 0);
         start = pMessage->m_pBuffer->m_ContentSize;
         _Type_uint32::Add(pMessage, 0);
     }

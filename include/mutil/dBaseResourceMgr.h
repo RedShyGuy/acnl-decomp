@@ -88,14 +88,15 @@ public:
     // all is freed first, then the heap of the manager in parent (nothing without parent); some instances have
     // copies out of line (explicit specializations in dResourceLoaderMgr.h). InitializeImpl is the body for them and for
     // the owners into which the original inlines it directly (hobj::Tent, hobj::MyHouseMax, BsTourFieldResMgr ...).
-    inline void Initialize(sead::Heap* parent, u32 size) { InitializeImpl(parent, size); }
-    inline void InitializeImpl(sead::Heap* parent, u32 size)
+    inline bool Initialize(sead::Heap* parent, u32 size) { return InitializeImpl(parent, size); }
+    inline bool InitializeImpl(sead::Heap* parent, u32 size)
     {
         Finalize();
         if (parent != NULL) {
-            m_Allocator.CreateExpHeap(size, parent, sead::SafeStringBase<char>("ResourceMgr"),
-                                      sead::Heap::HEAP_DIRECTION_FORWARD, false);
+            return m_Allocator.CreateExpHeap(size, parent, sead::SafeStringBase<char>("ResourceMgr"),
+                                             sead::Heap::HEAP_DIRECTION_FORWARD, false);
         }
+        return false;
     }
 
     // all resources are unloaded, all nodes are free again and the heap is destroyed

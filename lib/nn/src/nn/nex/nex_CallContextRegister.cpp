@@ -50,9 +50,7 @@ void nn::nex::CallContextRegister::GetAssociatedId(unsigned int id, nn::nex::qVe
 // 0x00391D20 | fefates:bytes
 bool nn::nex::CallContextRegister::BeginTermination()
 {
-    Core* pCore = Core::GetInstance();
-    Scheduler* pScheduler = pCore != NULL ? pCore->m_pScheduler : NULL;
-    if (!pScheduler->Cancel(m_pTimeoutJob)) {
+    if (!Scheduler::GetInstanceInline()->Cancel(m_pTimeoutJob)) {
         m_pTimeoutJob->SetState(Job::STATE_COMPLETED);
     }
     m_pTimeoutJob->ReleaseRef();
@@ -125,7 +123,7 @@ bool nn::nex::CallContextRegister::BeginInitialization()
 // 0x00392208 | fefates:bytes [tier B]
 void nn::nex::CallContextRegister::AssociateCallContext(unsigned int id, unsigned int associatedId)
 {
-    m_Associations.insert(std::pair<const u32, u32>(id, associatedId));
+    m_Associations.insert(std::make_pair(id, associatedId));
 }
 
 // 0x00392234

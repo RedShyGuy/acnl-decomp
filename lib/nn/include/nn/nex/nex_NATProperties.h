@@ -6,8 +6,6 @@
 
 namespace nn {
 namespace nex {
-// the transport adapter of the platform factory (PRUDPEndPoint.cpp; the name is ours)
-extern void* g_pUnknown0x96CA28;
 
 // RTTI N2nn3nex13NATPropertiesE @ 0x008CE23C
 // vtable 0x008FC818 (vptr 0x008FC820), offset_to_top 0, 2 entries

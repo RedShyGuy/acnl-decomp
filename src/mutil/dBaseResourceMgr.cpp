@@ -92,9 +92,9 @@ template mutil::BaseResourceMgr<mutil::LoaderWrapper, 62u>::ResourceNode::~Resou
 
 // 0x008167FC (name is ours)
 template <>
-void BaseResourceMgr<g3d::ResourceLoader, 2u>::Initialize(sead::Heap* parent, u32 size)
+bool BaseResourceMgr<g3d::ResourceLoader, 2u>::Initialize(sead::Heap* parent, u32 size)
 {
-    InitializeImpl(parent, size);
+    return InitializeImpl(parent, size);
 }
 
 // 0x0081690C (name is ours)

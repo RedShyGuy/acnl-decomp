@@ -18,6 +18,22 @@
 
 struct SvMail;
 
+// The type of BsMenuLetter::m_Text: lyt::LetterText behind four empty classes (names are ours). Nothing is known about such
+// classes: they add no code, but the factory 0x007ED830 only gets the registers of the original (the order of the two
+// vtable pointers of Control1Button) with four more inline constructors in front of m_Buttons.
+template <s32 N>
+class BsMenuLetterText : public BsMenuLetterText<N - 1>
+{
+public:
+    BsMenuLetterText() {}
+};
+template <>
+class BsMenuLetterText<0> : public lyt::LetterText
+{
+public:
+    BsMenuLetterText() {}
+};
+
 // The letter that is read (BsMenuMgr::m_pMail): the paper as a texture of its own, the lines of the text and the button
 // that closes it. A letter with a melody (the paper of item::KIND_MELODY_PAPER) has a second layout with a button that
 // plays its melody. Class name from the RTTI, the state names from the table, all other names are ours.
@@ -55,6 +71,11 @@ public:
 private:
     // the text boxes and the texts of the letter
     void SetupTexts(); // 0x001FC484
+    void SetPlayerBusy(bool isBusy)
+    {
+        m_IsPlayerBusy = isBusy;
+        m_PlayerControl.SetFlags(ButtonActionControl::DISABLED, isBusy);
+    }
     // the paper of the letter as a texture of its own, the lines of the letter and the color of the lines
     void SetupPaper(SvMail* mail); // 0x001FC600
 
@@ -94,7 +115,7 @@ public:
     ssys::ma::lyt::Animation m_PlayerOutAnim;       // 0x05CC mld_ply_out
     ssys::ma::lyt::Animation m_PlayerNgAnim;        // 0x05F4 mld_ply_ng (frame 0: the button cannot be chosen)
     nw::lyt::TextBox* m_pTextBoxes[TEXT_BOX_NUM];   // 0x061C
-    lyt::LetterText m_Text;                         // 0x063C
+    BsMenuLetterText<3> m_Text;                     // 0x063C
     nw::gfx::res::ResImageTexture m_PaperTexture;   // 0x0A0C
     ButtonActionControl m_PlayerControl;            // 0x0A10
     ButtonActionNode m_PlayerButton;                // 0x0AF4 B_btn_00 of mld_ply

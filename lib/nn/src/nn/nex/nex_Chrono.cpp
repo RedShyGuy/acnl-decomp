@@ -10,8 +10,7 @@ u32 nn::nex::Chrono::Stop()
         SystemError::SignalError(const_cast<wchar_t*>(NEX_CHRONO_FILE_NAME), 97, SystemError::ERROR_INVALID_STATE, 0);
         return static_cast<u32>(-1);
     }
-    Time now = SystemClock::GetTime();
-    m_Elapsed = static_cast<u32>(now.m_Value) - static_cast<u32>(m_Clock.m_StartTime.m_Value) - static_cast<u32>(m_StartOffset.m_Value) + m_Elapsed;
+    m_Elapsed = static_cast<u32>((m_Clock.GetTime() - m_StartOffset).m_Value + m_Elapsed);
     m_State = STATE_STOPPED;
     return m_Elapsed;
 }
@@ -23,7 +22,9 @@ u32 nn::nex::Chrono::Check()
         return m_Elapsed;
     }
     Time now = SystemClock::GetTime();
-    return static_cast<u32>(now.m_Value) - static_cast<u32>(m_Clock.m_StartTime.m_Value) - static_cast<u32>(m_StartOffset.m_Value) + m_Elapsed;
+    Time elapsed(now.m_Value - m_Clock.m_StartTime.m_Value);
+    elapsed.m_Value -= m_StartOffset.m_Value;
+    return static_cast<u32>(elapsed.m_Value) + m_Elapsed;
 }
 
 // 0x003D029C (name is ours)
@@ -35,14 +36,15 @@ bool nn::nex::Chrono::Start()
     }
     m_Elapsed = 0;
     Time now = SystemClock::GetTime();
-    m_State = STATE_RUNNING;
     m_StartOffset = now.m_Value - m_Clock.m_StartTime.m_Value;
+    m_State = STATE_RUNNING;
     return true;
 }
 
 // 0x003D0310
-nn::nex::Chrono::Chrono() : m_StartOffset(0), m_Elapsed(0), m_State(STATE_STOPPED)
+nn::nex::Chrono::Chrono() : m_StartOffset(), m_State(STATE_STOPPED)
 {
+    m_Elapsed = 0;
     // nothing to do: the members and bases are destroyed / constructed by the compiler
 }
 

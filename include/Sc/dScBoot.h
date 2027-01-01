@@ -3,6 +3,19 @@
 #include "decomp.h"
 #include "Bs/dBsScene.h"
 
+// the static object of the start of the game at 0x00AB8F30, not decompiled yet (the class and its names are ours)
+class BootSequence
+{
+public:
+    static BootSequence* GetInstance(); // 0x00313AE8
+    // runs the steps of the start; true when all of them are done
+    bool Initialize(); // 0x00109C10
+    void Calc(); // 0x00109CC0
+    // (both empty and out of line: ScBoot calls them, armlink replaced the calls by nops; no address)
+    void Draw();
+    void Wait();
+};
+
 // RTTI 6ScBoot @ 0x008CD308
 // vtable 0x008F8CA4 (vptr 0x008F8CAC), offset_to_top 0, 17 entries
 // the scene of the start of the game (Thumb code but vf_0x40; all names but the class are ours)

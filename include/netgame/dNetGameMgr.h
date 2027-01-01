@@ -587,7 +587,7 @@ public:
     bool m_IsPlayerAssigned;     // 0x132AE
     bool unk_0x132AF;
     bool m_IsConnectRandomMatch; // 0x132B0
-    bool m_IsSessionClosedForIsland; // 0x132B1
+    u8 m_IsSessionClosedForIsland;   // 0x132B1
     u8 unk_0x132B2;
     bool m_NewPlayerJoined;      // 0x132B3
     bool unk_0x132B4;

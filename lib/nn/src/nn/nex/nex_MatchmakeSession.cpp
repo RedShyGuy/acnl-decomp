@@ -32,16 +32,17 @@ void nn::nex::MatchmakeSession::Reset()
 void nn::nex::MatchmakeSession::SetMatchmakeSystemType(nn::nex::MatchmakeSystemType type, unsigned int argument)
 {
     m_MatchmakeSystemType = type;
+    // (the case order is the block order of the original)
     switch (type) {
-    case 1:
-        SetParticipationPolicy(PARTICIPATION_POLICY_SYSTEM_TYPE_1, argument);
+    default:
+        SetParticipationPolicy(PARTICIPATION_POLICY_DEFAULT, 0);
         break;
     case 2:
     case 3:
         SetParticipationPolicy(PARTICIPATION_POLICY_SYSTEM_TYPE_2_3, argument);
         break;
-    default:
-        SetParticipationPolicy(PARTICIPATION_POLICY_DEFAULT, 0);
+    case 1:
+        SetParticipationPolicy(PARTICIPATION_POLICY_SYSTEM_TYPE_1, argument);
         break;
     }
 }

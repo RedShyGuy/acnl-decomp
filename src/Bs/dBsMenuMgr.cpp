@@ -171,10 +171,10 @@ u64 BsMenuMgr::s_InputAddress;
 u32 BsMenuMgr::s_Unknown950DB0;
 
 // 0x0098D34C
-u8 BsMenuMgr::s_Unknown98D34C[0x98];
+u8 s_Unknown98D34C[0x98];
 // the process classes of the menus (the static initializer 0x00788868 fills the table from the constants)
 // 0x0098D3E4
-u16 BsMenuMgr::s_MenuProcs[MENU_NUM] = {
+u16 s_MenuProcs[BsMenuMgr::MENU_NUM] = {
     PROC_BS_MENU_ITEM, PROC_BS_MENU_MY_DESIGN, PROC_BS_MENU_BOOK, PROC_BS_MENU_PASSPORT, PROC_BS_MENU_BEST_FRIEND_LIST_MGR,
     PROC_BS_MENU_CHAT, PROC_BS_MENU_REACTION, PROC_BS_MENU_BEST_FRIEND_REGISTER,
     // 8..45
@@ -295,7 +295,7 @@ void AddToMenuList(ssys::st::ListNode* node)
 // 0x006D51AC
 bool BsMenuMgr::IsIdle()
 {
-    return s_RequestState == REQUEST_NONE && g_MenuList.GetFirst() == NULL;
+    return s_RequestState != REQUEST_NONE ? false : g_MenuList.GetFirst() == NULL;
 }
 
 // 0x006D2890 (name is ours)
@@ -600,14 +600,15 @@ void BsMenuMgr::SetPocketSlot(s32 slot)
 // 0x006D30D4
 bool BsMenuMgr::IsDemoRunning()
 {
-    if ((BsMenuTab::s_Flags & BsMenuTab::FLAG_NO_DEMO_CHECK) != 0) {
-        return false;
+    const u32& flags = BsMenuTab::s_Flags;
+    if ((flags & BsMenuTab::FLAG_NO_DEMO_CHECK) == 0) {
+        return demo::CheckOrder(demo::ORDER_5, false) || demo::CheckOrder(demo::CREDITS, false) ||
+               demo::CheckOrder(demo::ORDER_0, false) || demo::CheckOrder(demo::ORDER_3, false) ||
+               demo::CheckOrder(demo::WARP, false) || demo::CheckOrder(demo::ORDER_9, false) ||
+               demo::CheckOrder(demo::SAVE, false) || demo::CheckOrder(demo::ORDER_11, false) ||
+               demo::CheckOrder(demo::NETGAME_LOCK, false);
     }
-    return demo::CheckOrder(demo::ORDER_5, false) || demo::CheckOrder(demo::CREDITS, false) ||
-           demo::CheckOrder(demo::ORDER_0, false) || demo::CheckOrder(demo::ORDER_3, false) ||
-           demo::CheckOrder(demo::WARP, false) || demo::CheckOrder(demo::ORDER_9, false) ||
-           demo::CheckOrder(demo::SAVE, false) || demo::CheckOrder(demo::ORDER_11, false) ||
-           demo::CheckOrder(demo::NETGAME_LOCK, false);
+    return false;
 }
 
 // 0x006D31AC
@@ -729,7 +730,11 @@ bool BsMenuMgr::OpenCatalog(u32 kind)
     const bool result =
         kind == 4 || kind == 5 ? CreateNextMenuProcess(MENU_CATALOG) : CreateMenuProcess(MENU_CATALOG, 0);
     if (result) {
-        audio::bgm::GetTrackMixer()->AddMix(kind == 3 ? 33 : 30);
+        if (kind == 3) {
+            audio::bgm::GetTrackMixer()->AddMix(33);
+        } else {
+            audio::bgm::GetTrackMixer()->AddMix(30);
+        }
         BsMenuCatalog::s_Param.kind = kind;
         s_Result = RESULT_NONE;
         s_Unknown950D23 = 0;
@@ -917,7 +922,11 @@ bool BsMenuMgr::IsItemSelectRequested()
 // 0x006D39E8
 bool BsMenuMgr::Func6D39E8()
 {
-    return g_Unknown98D508[0] != UNKNOWN98D508_UNSET;
+    bool result = true;
+    if (g_Unknown98D508[0] == UNKNOWN98D508_UNSET) {
+        result = false;
+    }
+    return result;
 }
 
 // 0x006D3A04
@@ -1140,9 +1149,10 @@ bool BsMenuMgr::OpenTourSelect()
 // 0x006D3E90
 u32 BsMenuMgr::CountPocketItems()
 {
+    const u16& mask = s_PocketItemMask;
     u32 count = 0;
     for (u32 i = 0; i < 16; i++) {
-        if ((s_PocketItemMask & (1 << i)) != 0) {
+        if ((mask & (1 << i)) != 0) {
             count++;
         }
     }
@@ -1285,6 +1295,11 @@ void BsMenuMgr::Lock()
     }
 }
 
+static inline void ClearFlag(u32& flags, u32 bits)
+{
+    flags &= ~bits;
+}
+
 // 0x006D4144
 void BsMenuMgr::Reset()
 {
@@ -1303,7 +1318,7 @@ void BsMenuMgr::Reset()
     s_Unknown950D2F = 0;
     s_IsCreditsEnd = 0;
     s_pPassportPlayer = NULL;
-    BsMenuTab::s_Flags &= ~BsMenuTab::FLAG_RESET_MASK;
+    ClearFlag(BsMenuTab::s_Flags, BsMenuTab::FLAG_RESET_MASK);
     s_Unknown950D1C = 1;
     s_IsPocketSlotSet = 0;
     s_Item = SvFgName::s_Empty;
@@ -1621,20 +1636,19 @@ bool BsMenuMgr::OpenPassportForGhost(const SvPlayer* player)
 u32 BsMenuMgr::Func6D4824(u16 id)
 {
     for (u32 i = 0; i < 118; i++) {
-        const Unknown851F14& entry = g_Unknown851F14[i];
-        if (entry.id != id) {
+        if (g_Unknown851F14[i].id != id) {
             continue;
         }
-        switch (entry.type) {
+        switch (g_Unknown851F14[i].type) {
         case 0:
             return 0;
         case 1:
             return 1;
+        case 3:
+            return 3;
         case 2:
         case 4:
             return 2;
-        case 3:
-            return 3;
         default:
             break;
         }
@@ -1930,11 +1944,9 @@ BsMenuMgr::BsMenuMgr()
     : m_IsBgShown(false), m_IsMapShown(false), m_Unknown0x3A(false), m_Unknown0x3B(false), m_Unknown0x3C(false),
       m_Unknown0x3D(false), m_Unknown0x3E(false), m_IsRandomHeadsUpCreated(false), m_HandMode(0), m_Unknown0x41(0),
       m_Unknown0x42(0), m_pBsMenuMain(NULL), m_pBsMenuBg(NULL), m_pBsMenuTab(NULL), m_pBsMenuMap(NULL), m_pRoomMgr(NULL),
-      m_pBsHandCursor(NULL), m_pBsMenuRandomHeadsUp(NULL), m_HandGrabTimer(14), m_CurrentActionNodeIndex(0),
-      m_IsLocked(false), m_pMail(NULL), m_BoardMessage(0), m_IsCancel(false)
+      m_pBsMenuChat(NULL), m_pBsMenuReaction(NULL), m_pBsHandCursor(NULL), m_pBsMenuRandomHeadsUp(NULL), m_HandGrabTimer(14),
+      m_CurrentActionNodeIndex(0), m_IsLocked(false), m_pMail(NULL), m_BoardMessage(0), m_IsCancel(false)
 {
-    m_pBsMenuChat = NULL;
-    m_pBsMenuReaction = NULL;
 }
 
 // 0x006D53A4 slot 0x00

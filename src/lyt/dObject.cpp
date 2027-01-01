@@ -278,10 +278,10 @@ void lyt::Object::SetText(const wchar_t* text, const char* paneName, bool isFit,
 // 0x0050A184
 void lyt::Object::SetText(const wchar_t* text, nw::lyt::TextBox* textBox, bool isFit, u16 length, int lineNum)
 {
-    nw::lyt::Size originalSize;
     if (textBox->m_UserData[0] == '!') {
         isFit = true;
     }
+    nw::lyt::Size originalSize;
     if (isFit) {
         FitFontSize(textBox, text, &originalSize);
     }

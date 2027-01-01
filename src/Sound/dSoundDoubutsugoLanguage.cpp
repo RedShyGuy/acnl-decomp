@@ -68,10 +68,10 @@ u32 SoundDoubutsugoMgr::GetEnglishSound(u32 c, u32 next) const
                     return SE_DOU_BOY_607_EM;
                 case 'n':
                     return SE_DOU_BOY_608_EN;
-                case 'r':
-                    return SE_DOU_BOY_000_A;
                 case 's':
                     return SE_DOU_BOY_609_ES;
+                case 'r':
+                    return SE_DOU_BOY_000_A;
             }
             return 0;
         case 'f':
@@ -110,14 +110,14 @@ u32 SoundDoubutsugoMgr::GetEnglishSound(u32 c, u32 next) const
             switch (next) {
                 case 'a':
                     return SE_DOU_BOY_050_HA;
-                case 'e':
-                    return SE_DOU_BOY_053_HE;
                 case 'i':
                     return SE_DOU_BOY_051_HI;
-                case 'o':
-                    return SE_DOU_BOY_054_HO;
                 case 'u':
                     return SE_DOU_BOY_052_HU;
+                case 'e':
+                    return SE_DOU_BOY_053_HE;
+                case 'o':
+                    return SE_DOU_BOY_054_HO;
             }
             return 0;
         case 'i':
@@ -236,14 +236,14 @@ u32 SoundDoubutsugoMgr::GetEnglishSound(u32 c, u32 next) const
             switch (next) {
                 case 'a':
                     return SE_DOU_BOY_080_RA;
-                case 'e':
-                    return SE_DOU_BOY_083_RE;
                 case 'i':
                     return SE_DOU_BOY_081_RI;
-                case 'o':
-                    return SE_DOU_BOY_084_RO;
                 case 'u':
                     return SE_DOU_BOY_082_RU;
+                case 'e':
+                    return SE_DOU_BOY_083_RE;
+                case 'o':
+                    return SE_DOU_BOY_084_RO;
                 case 'y':
                     return SE_DOU_BOY_615_RY;
             }
@@ -290,28 +290,28 @@ u32 SoundDoubutsugoMgr::GetEnglishSound(u32 c, u32 next) const
             switch (next) {
                 case 'a':
                     return SE_DOU_BOY_250_BA;
-                case 'e':
-                    return SE_DOU_BOY_253_BE;
                 case 'i':
                     return SE_DOU_BOY_618_VI;
-                case 'o':
-                    return SE_DOU_BOY_254_BO;
                 case 'u':
                     return SE_DOU_BOY_252_BU;
+                case 'e':
+                    return SE_DOU_BOY_253_BE;
+                case 'o':
+                    return SE_DOU_BOY_254_BO;
             }
             return 0;
         case 'w':
             switch (next) {
                 case 'a':
                     return SE_DOU_BOY_090_WA;
-                case 'e':
-                    return SE_DOU_BOY_003_E;
                 case 'i':
                     return SE_DOU_BOY_001_I;
-                case 'o':
-                    return SE_DOU_BOY_004_O;
                 case 'u':
                     return SE_DOU_BOY_002_U;
+                case 'e':
+                    return SE_DOU_BOY_003_E;
+                case 'o':
+                    return SE_DOU_BOY_004_O;
             }
             return 0;
         case 'x':
@@ -328,24 +328,24 @@ u32 SoundDoubutsugoMgr::GetEnglishSound(u32 c, u32 next) const
             switch (next) {
                 case 'a':
                     return SE_DOU_BOY_070_YA;
-                case 'o':
-                    return SE_DOU_BOY_074_YO;
                 case 'u':
                     return SE_DOU_BOY_072_YU;
+                case 'o':
+                    return SE_DOU_BOY_074_YO;
             }
             return 0;
         case 'z':
             switch (next) {
                 case 'a':
                     return SE_DOU_BOY_220_ZA;
-                case 'e':
-                    return SE_DOU_BOY_223_ZE;
                 case 'i':
                     return SE_DOU_BOY_221_ZI;
-                case 'o':
-                    return SE_DOU_BOY_224_ZO;
                 case 'u':
                     return SE_DOU_BOY_222_ZU;
+                case 'e':
+                    return SE_DOU_BOY_223_ZE;
+                case 'o':
+                    return SE_DOU_BOY_224_ZO;
             }
             return 0;
     }
@@ -456,14 +456,14 @@ u32 SoundDoubutsugoMgr::GetGermanSound(u32 c, u32 next) const
             switch (next) {
                 case 'a':
                     return SE_DOU_BOY_050_HA;
-                case 'e':
-                    return SE_DOU_BOY_053_HE;
                 case 'i':
                     return SE_DOU_BOY_051_HI;
-                case 'o':
-                    return SE_DOU_BOY_054_HO;
                 case 'u':
                     return SE_DOU_BOY_052_HU;
+                case 'e':
+                    return SE_DOU_BOY_053_HE;
+                case 'o':
+                    return SE_DOU_BOY_054_HO;
             }
             return 0;
         case 'i':
@@ -575,14 +575,14 @@ u32 SoundDoubutsugoMgr::GetGermanSound(u32 c, u32 next) const
             switch (next) {
                 case 'a':
                     return SE_DOU_BOY_080_RA;
-                case 'e':
-                    return SE_DOU_BOY_083_RE;
                 case 'i':
                     return SE_DOU_BOY_081_RI;
-                case 'o':
-                    return SE_DOU_BOY_084_RO;
                 case 'u':
                     return SE_DOU_BOY_082_RU;
+                case 'e':
+                    return SE_DOU_BOY_083_RE;
+                case 'o':
+                    return SE_DOU_BOY_084_RO;
                 case 'y':
                     return SE_DOU_BOY_615_RY;
             }
@@ -649,24 +649,24 @@ u32 SoundDoubutsugoMgr::GetGermanSound(u32 c, u32 next) const
             switch (next) {
                 case 'a':
                     return SE_DOU_BOY_070_YA;
-                case 'o':
-                    return SE_DOU_BOY_074_YO;
                 case 'u':
                     return SE_DOU_BOY_072_YU;
+                case 'o':
+                    return SE_DOU_BOY_074_YO;
             }
             return 0;
         case 'z':
             switch (next) {
                 case 'a':
                     return SE_DOU_BOY_220_ZA;
-                case 'e':
-                    return SE_DOU_BOY_223_ZE;
                 case 'i':
                     return SE_DOU_BOY_221_ZI;
-                case 'o':
-                    return SE_DOU_BOY_224_ZO;
                 case 'u':
                     return SE_DOU_BOY_222_ZU;
+                case 'e':
+                    return SE_DOU_BOY_223_ZE;
+                case 'o':
+                    return SE_DOU_BOY_224_ZO;
             }
             return 0;
     }
@@ -693,10 +693,10 @@ u32 SoundDoubutsugoMgr::GetFrenchSound(u32 c, u32 next) const
                     return SE_DOU_BOY_253_BE;
                 case 'i':
                     return SE_DOU_BOY_251_BI;
-                case 'o':
-                    return SE_DOU_BOY_254_BO;
                 case 'u':
                     return SE_DOU_BOY_252_BU;
+                case 'o':
+                    return SE_DOU_BOY_254_BO;
             }
             return 0;
         case 'c':
@@ -895,11 +895,11 @@ u32 SoundDoubutsugoMgr::GetFrenchSound(u32 c, u32 next) const
             switch (next) {
                 case 'a':
                     return SE_DOU_BOY_080_RA;
+                case 'i':
+                    return SE_DOU_BOY_081_RI;
                 case 'e':
                 case 'u':
                     return SE_DOU_BOY_082_RU;
-                case 'i':
-                    return SE_DOU_BOY_081_RI;
                 case 'o':
                     return SE_DOU_BOY_084_RO;
                 case 'y':
@@ -950,10 +950,10 @@ u32 SoundDoubutsugoMgr::GetFrenchSound(u32 c, u32 next) const
                     return SE_DOU_BOY_250_BA;
                 case 'i':
                     return SE_DOU_BOY_618_VI;
-                case 'o':
-                    return SE_DOU_BOY_254_BO;
                 case 'u':
                     return SE_DOU_BOY_252_BU;
+                case 'o':
+                    return SE_DOU_BOY_254_BO;
             }
             return 0;
         case 'w':
@@ -966,10 +966,10 @@ u32 SoundDoubutsugoMgr::GetFrenchSound(u32 c, u32 next) const
             switch (next) {
                 case 'a':
                     return SE_DOU_BOY_070_YA;
-                case 'o':
-                    return SE_DOU_BOY_074_YO;
                 case 'u':
                     return SE_DOU_BOY_072_YU;
+                case 'o':
+                    return SE_DOU_BOY_074_YO;
             }
             return 0;
         case 'z':
@@ -980,10 +980,10 @@ u32 SoundDoubutsugoMgr::GetFrenchSound(u32 c, u32 next) const
                     return SE_DOU_BOY_220_ZA;
                 case 'i':
                     return SE_DOU_BOY_221_ZI;
-                case 'o':
-                    return SE_DOU_BOY_224_ZO;
                 case 'u':
                     return SE_DOU_BOY_222_ZU;
+                case 'o':
+                    return SE_DOU_BOY_224_ZO;
             }
             return 0;
     }
@@ -1115,12 +1115,12 @@ u32 SoundDoubutsugoMgr::GetItalianSound(u32 c, u32 next) const
             return 0;
         case 'j':
             switch (next) {
-                case 'e':
-                    return SE_DOU_BOY_053_HE;
                 case 'i':
                     return SE_DOU_BOY_051_HI;
                 case 'u':
                     return SE_DOU_BOY_052_HU;
+                case 'e':
+                    return SE_DOU_BOY_053_HE;
             }
             return 0;
         case 'k':
@@ -1131,10 +1131,10 @@ u32 SoundDoubutsugoMgr::GetItalianSound(u32 c, u32 next) const
                     return SE_DOU_BOY_013_KE;
                 case 'i':
                     return SE_DOU_BOY_011_KI;
-                case 'o':
-                    return SE_DOU_BOY_014_KO;
                 case 'u':
                     return SE_DOU_BOY_012_KU;
+                case 'o':
+                    return SE_DOU_BOY_014_KO;
             }
             return 0;
         case 'l':
@@ -1212,14 +1212,14 @@ u32 SoundDoubutsugoMgr::GetItalianSound(u32 c, u32 next) const
             switch (next) {
                 case 'a':
                     return SE_DOU_BOY_080_RA;
-                case 'e':
-                    return SE_DOU_BOY_083_RE;
                 case 'i':
                     return SE_DOU_BOY_081_RI;
-                case 'o':
-                    return SE_DOU_BOY_084_RO;
                 case 'u':
                     return SE_DOU_BOY_082_RU;
+                case 'e':
+                    return SE_DOU_BOY_083_RE;
+                case 'o':
+                    return SE_DOU_BOY_084_RO;
                 case 'y':
                     return SE_DOU_BOY_615_RY;
             }
@@ -1264,14 +1264,14 @@ u32 SoundDoubutsugoMgr::GetItalianSound(u32 c, u32 next) const
             switch (next) {
                 case 'a':
                     return SE_DOU_BOY_250_BA;
-                case 'e':
-                    return SE_DOU_BOY_253_BE;
                 case 'i':
                     return SE_DOU_BOY_618_VI;
-                case 'o':
-                    return SE_DOU_BOY_254_BO;
                 case 'u':
                     return SE_DOU_BOY_252_BU;
+                case 'e':
+                    return SE_DOU_BOY_253_BE;
+                case 'o':
+                    return SE_DOU_BOY_254_BO;
             }
             return 0;
         case 'w':
@@ -1292,14 +1292,14 @@ u32 SoundDoubutsugoMgr::GetItalianSound(u32 c, u32 next) const
             switch (next) {
                 case 'a':
                     return SE_DOU_BOY_020_SA;
-                case 'e':
-                    return SE_DOU_BOY_023_SE;
                 case 'i':
                     return SE_DOU_BOY_021_SI;
-                case 'o':
-                    return SE_DOU_BOY_024_SO;
                 case 'u':
                     return SE_DOU_BOY_022_SU;
+                case 'e':
+                    return SE_DOU_BOY_023_SE;
+                case 'o':
+                    return SE_DOU_BOY_024_SO;
             }
             return 0;
     }
@@ -1410,14 +1410,14 @@ u32 SoundDoubutsugoMgr::GetSpanishSound(u32 c, u32 next) const
             switch (next) {
                 case 'a':
                     return SE_DOU_BOY_050_HA;
-                case 'e':
-                    return SE_DOU_BOY_053_HE;
                 case 'i':
                     return SE_DOU_BOY_051_HI;
-                case 'o':
-                    return SE_DOU_BOY_214_GO;
                 case 'u':
                     return SE_DOU_BOY_212_GU;
+                case 'e':
+                    return SE_DOU_BOY_053_HE;
+                case 'o':
+                    return SE_DOU_BOY_214_GO;
                 case 'y':
                     return SE_DOU_BOY_610_GY;
             }
@@ -1436,12 +1436,12 @@ u32 SoundDoubutsugoMgr::GetSpanishSound(u32 c, u32 next) const
             return 0;
         case 'j':
             switch (next) {
-                case 'e':
-                    return SE_DOU_BOY_053_HE;
                 case 'i':
                     return SE_DOU_BOY_051_HI;
                 case 'u':
                     return SE_DOU_BOY_052_HU;
+                case 'e':
+                    return SE_DOU_BOY_053_HE;
             }
             return 0;
         case 'k':
@@ -1452,10 +1452,10 @@ u32 SoundDoubutsugoMgr::GetSpanishSound(u32 c, u32 next) const
                     return SE_DOU_BOY_013_KE;
                 case 'i':
                     return SE_DOU_BOY_011_KI;
-                case 'o':
-                    return SE_DOU_BOY_014_KO;
                 case 'u':
                     return SE_DOU_BOY_012_KU;
+                case 'o':
+                    return SE_DOU_BOY_014_KO;
             }
             return 0;
         case 'l':
@@ -1533,14 +1533,14 @@ u32 SoundDoubutsugoMgr::GetSpanishSound(u32 c, u32 next) const
             switch (next) {
                 case 'a':
                     return SE_DOU_BOY_080_RA;
-                case 'e':
-                    return SE_DOU_BOY_083_RE;
                 case 'i':
                     return SE_DOU_BOY_081_RI;
-                case 'o':
-                    return SE_DOU_BOY_084_RO;
                 case 'u':
                     return SE_DOU_BOY_082_RU;
+                case 'e':
+                    return SE_DOU_BOY_083_RE;
+                case 'o':
+                    return SE_DOU_BOY_084_RO;
                 case 'y':
                     return SE_DOU_BOY_615_RY;
             }
@@ -1585,14 +1585,14 @@ u32 SoundDoubutsugoMgr::GetSpanishSound(u32 c, u32 next) const
             switch (next) {
                 case 'a':
                     return SE_DOU_BOY_250_BA;
-                case 'e':
-                    return SE_DOU_BOY_253_BE;
                 case 'i':
                     return SE_DOU_BOY_618_VI;
-                case 'o':
-                    return SE_DOU_BOY_254_BO;
                 case 'u':
                     return SE_DOU_BOY_252_BU;
+                case 'e':
+                    return SE_DOU_BOY_253_BE;
+                case 'o':
+                    return SE_DOU_BOY_254_BO;
             }
             return 0;
         case 'w':
@@ -1615,14 +1615,14 @@ u32 SoundDoubutsugoMgr::GetSpanishSound(u32 c, u32 next) const
             switch (next) {
                 case 'a':
                     return SE_DOU_BOY_020_SA;
-                case 'e':
-                    return SE_DOU_BOY_023_SE;
                 case 'i':
                     return SE_DOU_BOY_021_SI;
-                case 'o':
-                    return SE_DOU_BOY_024_SO;
                 case 'u':
                     return SE_DOU_BOY_022_SU;
+                case 'e':
+                    return SE_DOU_BOY_023_SE;
+                case 'o':
+                    return SE_DOU_BOY_024_SO;
             }
             return 0;
     }

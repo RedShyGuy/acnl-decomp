@@ -16,7 +16,7 @@ nn::nex::ConnectionOrientedStream::ConnectionOrientedStream(nn::nex::Stream::Typ
 
 // 0x003B1E9C slot 0x00 | mk7dlp:callgraph
 // 0x003B1E1C (deleting dtor)
-nn::nex::ConnectionOrientedStream::~ConnectionOrientedStream()
+__attribute__((noinline)) nn::nex::ConnectionOrientedStream::~ConnectionOrientedStream()
 {
     Network::GetInstance()->ReleaseRef();
 }
@@ -24,7 +24,7 @@ nn::nex::ConnectionOrientedStream::~ConnectionOrientedStream()
 // 0x003B1C2C slot 0x14 | slot vf_0x14 of nn::nex::ConnectionOrientedStream
 bool nn::nex::ConnectionOrientedStream::StartListen(unsigned char port, unsigned char* pPort)
 {
-    if (!m_pTransport->m_StreamManager.RegisterStream(this, port, &m_Port)) {
+    if (!m_pTransport->RegisterStream(this, port, &m_Port)) {
         return false;
     }
     if (pPort != NULL) {
@@ -36,7 +36,7 @@ bool nn::nex::ConnectionOrientedStream::StartListen(unsigned char port, unsigned
 // 0x003B1BF8 slot 0x18 | slot vf_0x18 of nn::nex::ConnectionOrientedStream
 bool nn::nex::ConnectionOrientedStream::StopListen()
 {
-    if (!m_pTransport->m_StreamManager.UnregisterStream(static_cast<Type>(m_Type), m_Port)) {
+    if (!m_pTransport->UnregisterStream(static_cast<Type>(m_Type), m_Port)) {
         return false;
     }
     m_Port = 0;
@@ -94,11 +94,11 @@ nn::nex::qResult nn::nex::ConnectionOrientedStream::Terminate()
 // 0x003B1CD0 slot 0x54 (name is ours)
 nn::nex::qResult nn::nex::ConnectionOrientedStream::RegisterEventHandler(nn::nex::TransportEventHandler* pHandler)
 {
-    if (m_pEventHandler != NULL) {
-        return qResult(RESULT_ALREADY_REGISTERED);
+    if (m_pEventHandler == NULL) {
+        m_pEventHandler = pHandler;
+        return qResult(qResult::SUCCESS);
     }
-    m_pEventHandler = pHandler;
-    return qResult(qResult::SUCCESS);
+    return qResult(RESULT_ALREADY_REGISTERED);
 }
 
 // 0x003B1C78 slot 0x58

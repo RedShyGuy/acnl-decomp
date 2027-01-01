@@ -18,13 +18,15 @@
 class BsMenuRandomHeadsUp : public ::Base, public ::state::Mode<BsMenuRandomHeadsUp>
 {
 public:
-    // (inlined in Create<BsMenuRandomHeadsUp> 0x007F1884)
-    BsMenuRandomHeadsUp() : m_Title(128, 64), m_Message(450, 120)
+    // sead::Random with the constructor that takes the seed (inline in the original; ours, as long as the one of
+    // sead/seadRandom.h has none)
+    struct Random : public sead::Random
     {
-        m_Random.init(0);
-        m_Timer = 0;
-        m_Index = 0;
-    }
+        Random(u32 seed) { init(seed); }
+    };
+
+    // (inlined in Create<BsMenuRandomHeadsUp> 0x007F1884)
+    BsMenuRandomHeadsUp() : m_Title(128, 64), m_Message(450, 120), m_Random(0), m_Timer(0), m_Index(0) {}
     ~BsMenuRandomHeadsUp(); // 0x002F3914 slot 0x00
     // 0x002F38C0 slot 0x04 (deleting dtor)
     oml::framework::Result Initialize(); // 0x002F3518 slot 0x0C
@@ -57,7 +59,7 @@ public:
     ssys::ma::lyt::Animation m_OutAnim;         // 0x3F4 warning_00_text_out
     script::RenderRubySet m_Title;              // 0x41C T_header_00
     script::RenderRubySet m_Message;            // 0x51C T_msg_00_W
-    sead::Random m_Random;                      // 0x61C
+    Random m_Random;                            // 0x61C
     s32 m_Timer;                                // 0x62C frames until the next message
     s32 m_Index;                                // 0x630 the message (0..5)
 };

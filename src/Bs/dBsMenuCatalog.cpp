@@ -98,6 +98,13 @@ const u32 BOOK_FLAG_SEARCH = 0x100;
 const s32 SEARCH_ALIGNMENT = 4;
 // the paper of the order letter
 const SvFgName::ID ORDER_PAPER = static_cast<SvFgName::ID>(0x2257);
+
+// no button is active and all are ready again
+inline void ResetButtons(ButtonActionControl& buttons)
+{
+    buttons.UnselectActive();
+    buttons.Reset();
+}
 } // namespace
 
 // 0x009507F0
@@ -238,6 +245,36 @@ void BsMenuCatalog::Order()
     GetGardenData()->townData.shops.shopZakka.AddBellsSpent(spent);
 }
 
+// 0x0021D160 (name after the RTTI)
+BsMenuCatalog::BsMenuCatalog()
+    : m_InitStep(0), m_NameRender(38), m_PriceRender(10), m_NotForSaleRender(15), m_UnitRender(12), m_pPriceText(NULL),
+      m_pUnitText(NULL), m_pNotForSaleText(NULL), m_pList(NULL), m_SelectedId(-2), m_ListKind(LIST_NUM),
+      m_Kind(KIND_NONE), m_CanOrder(0), m_pSkb(NULL), m_IsDialogOpen(false), m_IsSearchDone(false), m_IsDecided(true),
+      m_IsSearch(false), m_pSearch(NULL)
+{
+    m_ItemIdList.Clear();
+}
+
+// 0x0021D150 (name is ours)
+s8 BsMenuCatalog::IsOrdered()
+{
+    return s_Param.isOrdered;
+}
+
+// 0x0021CF8C (name is ours)
+void BsMenuCatalog::OrderLetterCallback(script::Phrase* phrase)
+{
+    phrase->SetWord2C0(s_OrderedItem.GetName(NULL), 0);
+}
+
+// 0x0021ACE8 (name is ours)
+void BsMenuCatalog::OrderDialogCallback()
+{
+    if (s_Param.pWord != NULL) {
+        script::UiMgr::s_pInstance->m_System.m_pPhrase->SetWord2C0(*s_Param.pWord, 0);
+    }
+}
+
 // 0x0021A854 (name is ours)
 void BsMenuCatalog::SetupList()
 {
@@ -299,65 +336,6 @@ void BsMenuCatalog::SetupList()
     m_SelectedId = -2;
 }
 
-// 0x0021AABC (name is ours)
-void BsMenuCatalog::UpdateSelection()
-{
-    if (m_pList == NULL) {
-        return;
-    }
-    if (m_pList->GetSelectedId() != m_SelectedId) {
-        m_SelectedId = m_pList->GetSelectedId();
-        if (m_SelectedId != -1) {
-            if (m_Kind != KIND_ORDER && m_Kind != KIND_TICKET) {
-                m_SelectedItem.SetName(static_cast<u16>(m_pList->GetSelectedId()));
-            }
-            const bool isNotForSale = m_pList->vf_0x28();
-            SetFlagVisible(m_pPriceText, !isNotForSale);
-            SetFlagVisible(m_pUnitText, !isNotForSale);
-            SetFlagVisible(m_pNotForSaleText, isNotForSale);
-            if (!isNotForSale) {
-                script::WordNumDigit price;
-                price.Func5E3D70(m_pList->vf_0x2C(), PRICE_DIGITS);
-                m_PriceRender.SetText(&price);
-                m_PriceRender.CommitText();
-            }
-        } else {
-            SetFlagVisible(m_pPriceText, false);
-            SetFlagVisible(m_pUnitText, false);
-            SetFlagVisible(m_pNotForSaleText, false);
-            if (GetFtrPreview()->m_pProcess != NULL) {
-                GetFtrPreview()->Hide();
-            }
-        }
-        m_NameRender.SetText(m_pList->GetSelectedWord());
-        m_NameRender.CommitText();
-        m_TopLayout.Animate();
-    }
-    if (m_Kind == KIND_CATALOG && m_SelectedId != -1) {
-        GetFtrPreview()->Show(SvFgName(m_SelectedItem));
-    }
-}
-
-// 0x0021ACE8 (name is ours)
-void BsMenuCatalog::OrderDialogCallback()
-{
-    if (s_Param.pWord != NULL) {
-        script::UiMgr::s_pInstance->m_System.m_pPhrase->SetWord2C0(*s_Param.pWord, 0);
-    }
-}
-
-// 0x0021AD24 待機処理
-void BsMenuCatalog::State_Idle()
-{
-    // empty (in the original too)
-}
-
-// 0x0021AD28 待機処理
-void BsMenuCatalog::Trans_Idle()
-{
-    // empty (in the original too)
-}
-
 // 0x0021AD2C (name is ours)
 void BsMenuCatalog::SetupAnims()
 {
@@ -409,551 +387,43 @@ void BsMenuCatalog::SetupAnims()
     m_pPriceText->SetTextPositionH(PRICE_POSITION_RIGHT);
 }
 
-// 0x0021B28C ボタン入場
-void BsMenuCatalog::State_ButtonIn()
+// 0x0021AABC (name is ours)
+void BsMenuCatalog::UpdateSelection()
 {
-    Control2Button* control = &m_Buttons.m_Control;
-    if (control->IsBusy()) {
+    if (m_pList == NULL) {
         return;
     }
-    control->m_Flags &= ~ButtonActionControl::DISABLED;
-    if (m_Kind != KIND_CATALOG) {
-        if (m_Kind != KIND_DONORS) {
-            g3d::BeginRender();
-        }
-        m_pList->m_IsScrollBarStopped = false;
-        Change(&BsMenuCatalog::State_Main);
-    } else {
-        if (!m_IsSearch) {
-            g3d::BeginRender();
-        }
-        Change(&BsMenuCatalog::State_SelectWait);
-    }
-}
-
-// 0x0021B32C 監視
-void BsMenuCatalog::State_Main()
-{
-    Control2Button* control = &m_Buttons.m_Control;
-    if (m_Kind != KIND_DONORS) {
-        // with the hand cursor B does not choose the confirm button
-        if (BsMenuMgr::Get()->m_pBsHandCursor->m_IsEnabled == true) {
-            control->SetInput(CONFIRM_INPUT_BACK, 0);
-        } else {
-            control->SetInput(CONFIRM_INPUT_BACK, CONFIRM_INPUT);
-        }
-    }
-    const bool canOrder = CanOrder();
-    if (m_CanOrder != canOrder) {
-        m_CanOrder = !m_CanOrder;
-        control->SetButtonDisabled(1, !m_CanOrder);
-    }
-    if (control->IsSelectOkDone()) {
-        m_IsDecided = true;
-        if (control->GetPressedIndex() != Control2Button::BUTTON_LEFT) {
-            if (m_Kind == KIND_CATALOG || m_Kind == KIND_ORDER || m_Kind == KIND_TICKET) {
-                Change(&BsMenuCatalog::State_OrderConfirm);
-            } else {
-                Change(&BsMenuCatalog::State_ButtonOut);
+    if (m_pList->GetSelectedId() != m_SelectedId) {
+        m_SelectedId = m_pList->GetSelectedId();
+        if (m_SelectedId != -1) {
+            if (m_Kind != KIND_ORDER && m_Kind != KIND_TICKET) {
+                m_SelectedItem.SetName(static_cast<u16>(m_pList->GetSelectedId()));
             }
-        } else if (m_Kind == KIND_CATALOG) {
-            Change(&BsMenuCatalog::State_ListOut);
-        } else {
-            Change(&BsMenuCatalog::State_ButtonOut);
-        }
-    }
-    UpdateSelection();
-    m_ListLayout.Animate();
-}
-
-// 0x0021B4D4 ボタン入場
-void BsMenuCatalog::Trans_ButtonIn()
-{
-    Control2Button* control = &m_Buttons.m_Control;
-    control->StartIn();
-    if (m_Kind != KIND_CATALOG && m_Kind != KIND_DONORS) {
-        control->SetButtonDisabled(1, true);
-        control->AnimateButtons();
-    }
-}
-
-// 0x0021B524 監視
-void BsMenuCatalog::Trans_Main()
-{
-    Control2Button* control = &m_Buttons.m_Control;
-    control->UnselectActive();
-    control->Reset();
-    m_IsDecided = false;
-    m_CanOrder = CanOrder();
-}
-
-// 0x0021B5C4 ボタン退場
-void BsMenuCatalog::State_ButtonOut()
-{
-    Control2Button* control = &m_Buttons.m_Control;
-    if (control->IsBusy()) {
-        return;
-    }
-    if (m_IsSearch || (m_Kind == KIND_CATALOG && control->GetPressedIndex() == Control2Button::BUTTON_LEFT)) {
-        Change(&BsMenuCatalog::State_SelectOut);
-    } else {
-        Change(&BsMenuCatalog::State_ListOut);
-    }
-    if (m_Kind != KIND_DONORS && !m_IsSearch) {
-        g3d::EndRender();
-    }
-}
-
-// 0x0021B670 list入場
-void BsMenuCatalog::State_ListIn()
-{
-    if (m_ListInAnim.IsDone() && !m_pList->m_IsAnimating) {
-        m_ListLayout.UnbindAnimation(&m_ListInAnim);
-        if (m_TopInAnim.m_IsBound) {
-            m_TopLayout.UnbindAnimation(&m_TopInAnim);
-        }
-        m_Buttons.m_Layout.SetLayer(BUTTON_LAYER);
-        if (m_Kind != KIND_CATALOG) {
-            Change(&BsMenuCatalog::State_ButtonIn);
-        } else {
-            Change(&BsMenuCatalog::State_Main);
-        }
-        return;
-    }
-    m_ListInAnim.IncreaseFrame();
-    m_ListLayout.Animate();
-    if (m_Kind == KIND_CATALOG && m_ListInAnim.IsFramePassed(LIST_IN_BUTTON_FRAME)) {
-        // the catalog: back and confirm come with the list
-        m_Buttons.ShowBoth();
-        Control2Button* control = &m_Buttons.m_Control;
-        control->SetText(SYS_2D_UI_BUTTON_BACK, SYS_2D_UI_BUTTON_CONFIRM, "SYS_2D_UI");
-        control->SetDecide(false, true);
-        control->SetIn();
-        control->SetButtonDisabled(1, true);
-        control->AnimateButtons();
-    }
-    if (m_TopInAnim.m_IsBound) {
-        m_TopInAnim.IncreaseFrame();
-        m_TopLayout.Animate();
-    }
-}
-
-// 0x0021B7F8 選択待機
-void BsMenuCatalog::State_SelectWait()
-{
-    ButtonActionControl* control = &m_BookControl;
-    if (control->IsSelectOkDone()) {
-        m_IsDecided = true;
-        if (control->GetPressedIndex() != BOOK_BUTTON_SEARCH) {
-            Change(&BsMenuCatalog::State_ListInit);
-        } else {
-            if (m_pSearch != NULL) {
-                m_pSearch->Reset();
+            const bool isNotForSale = m_pList->vf_0x28();
+            SetFlagVisible(m_pPriceText, !isNotForSale);
+            SetFlagVisible(m_pUnitText, !isNotForSale);
+            SetFlagVisible(m_pNotForSaleText, isNotForSale);
+            if (!isNotForSale) {
+                script::WordNumDigit price;
+                price.Func5E3D70(m_pList->vf_0x2C(), PRICE_DIGITS);
+                m_PriceRender.SetText(&price);
+                m_PriceRender.CommitText();
             }
-            m_IsSearch = true;
-            Change(&BsMenuCatalog::State_ButtonOut);
-        }
-    } else if (m_Buttons.m_Control.IsSelectOkDone()) {
-        m_IsDecided = true;
-        Change(&BsMenuCatalog::State_ButtonOut);
-    }
-    if (m_BookControl.m_pCurrent != NULL) {
-        m_BookLayout.Animate();
-    }
-}
-
-// 0x0021B8E0 ボタン退場
-void BsMenuCatalog::Trans_ButtonOut()
-{
-    Control2Button* control = &m_Buttons.m_Control;
-    control->StartOut();
-    control->m_Flags |= ButtonActionControl::DISABLED;
-    if (m_Kind != KIND_CATALOG) {
-        m_pList->m_IsScrollBarStopped = true;
-    }
-    ButtonActionControl::DisableHandCursor();
-}
-
-// 0x0021B934 list入場
-void BsMenuCatalog::Trans_ListIn()
-{
-    if (m_Kind == KIND_CATALOG) {
-        m_Buttons.m_Layout.SetLayer(BOOK_LAYER);
-    }
-    m_ListLayout.BindAnimation(&m_ListKindAnim);
-    m_ListKindAnim.SetFrame(s_ListKindFrames[m_ListKind]);
-    m_ListLayout.BindAnimation(&m_ListInAnim);
-    m_ListInAnim.SetFrame(0.0f);
-    m_ListLayout.Animate();
-    m_ListLayout.UnbindAnimation(&m_ListKindAnim);
-    m_pList->StartIn();
-    if (m_Kind != KIND_DONORS) {
-        UpdateSelection();
-        m_TopLayout.BindAnimation(&m_TopInAnim);
-        m_TopInAnim.SetFrame(0.0f);
-        m_TopLayout.Animate();
-    }
-    SoundMgr::PlaySound(SE_SYS_CTLG_OPEN, 0.0f);
-    if (m_Kind == KIND_ORDER) {
-        BsTimeBelWindow::ShowMoney(BsTimeBelWindow::MONEY_KIND_INVENTORY);
-    } else if (m_Kind == KIND_TICKET) {
-        BsTimeBelWindow::ShowMoney(BsTimeBelWindow::MONEY_KIND_MEOW_COUPONS);
-    }
-}
-
-// 0x0021BA78 選択待機
-void BsMenuCatalog::Trans_SelectWait()
-{
-    if (m_pList != NULL) {
-        m_pList->Finalize();
-        delete m_pList;
-        m_pList = NULL;
-    }
-    m_IsDecided = false;
-    m_BookControl.UnselectCurrent();
-    m_BookControl.ButtonActionControl::Reset();
-    Control2Button* control = &m_Buttons.m_Control;
-    control->UnselectActive();
-    control->Reset();
-}
-
-// 0x0021BB0C list退場
-void BsMenuCatalog::State_ListOut()
-{
-    Control2Button* control = &m_Buttons.m_Control;
-    if (m_ListOutAnim.IsDone() && !m_pList->m_IsAnimating) {
-        m_ListLayout.UnbindAnimation(&m_ListOutAnim);
-        if (m_TopOutAnim.m_IsBound) {
-            m_TopLayout.UnbindAnimation(&m_TopOutAnim);
-        }
-        m_Buttons.m_Layout.SetLayer(BUTTON_LAYER);
-        if (m_IsSearch) {
-            Change(&BsMenuCatalog::State_SelectIn);
-        } else if (m_Kind != KIND_CATALOG) {
-            BsMenuMgr::Get()->m_pBsMenuBg->StartChange(BsMenuBg::TOP_KIND_HIDDEN, BsMenuBg::TOP_FRAMES_MENU);
-            Stop();
-        } else if (control->GetPressedIndex() == Control2Button::BUTTON_LEFT) {
-            Change(&BsMenuCatalog::State_SelectWait);
         } else {
-            Change(&BsMenuCatalog::State_SelectOut);
+            SetFlagVisible(m_pPriceText, false);
+            SetFlagVisible(m_pUnitText, false);
+            SetFlagVisible(m_pNotForSaleText, false);
+            if (GetFtrPreview()->m_pProcess != NULL) {
+                GetFtrPreview()->Hide();
+            }
         }
-        if (GetFtrPreview()->m_pProcess != NULL) {
-            GetFtrPreview()->Hide();
-        }
-        return;
-    }
-    m_ListOutAnim.IncreaseFrame();
-    m_ListLayout.Animate();
-    if (m_Kind == KIND_CATALOG && m_ListOutAnim.IsFramePassed(LIST_OUT_BUTTON_FRAME) &&
-        control->GetPressedIndex() == Control2Button::BUTTON_LEFT) {
-        // back to the book: only quit stays
-        if (m_IsSearch) {
-            control->SetOut();
-        }
-        m_Buttons.ShowOne(0);
-        control->SetText(SYS_2D_UI_BUTTON_QUIT, SYS_2D_UI_BUTTON_QUIT, "SYS_2D_UI");
-        control->SetDecide(false, false);
-        control->SetButtonDisabled(1, false);
-        control->AnimateButtons();
-    }
-    if (m_TopOutAnim.m_IsBound) {
-        m_TopOutAnim.IncreaseFrame();
+        m_NameRender.SetText(m_pList->GetSelectedWord());
+        m_NameRender.CommitText();
         m_TopLayout.Animate();
     }
-}
-
-// 0x0021BD48 list退場
-void BsMenuCatalog::Trans_ListOut()
-{
-    if (m_Kind == KIND_CATALOG) {
-        m_Buttons.m_Layout.SetLayer(BOOK_LAYER);
+    if (m_Kind == KIND_CATALOG && m_SelectedId != -1) {
+        GetFtrPreview()->Show(SvFgName(m_SelectedItem));
     }
-    m_ListLayout.BindAnimation(&m_ListOutAnim);
-    m_ListOutAnim.SetFrame(0.0f);
-    m_pList->StartOut();
-    if (m_Kind != KIND_DONORS) {
-        m_TopLayout.BindAnimation(&m_TopOutAnim);
-        m_TopOutAnim.SetFrame(0.0f);
-        m_TopLayout.Animate();
-        if (m_Kind == KIND_ORDER || m_Kind == KIND_TICKET) {
-            BsTimeBelWindow::HideMoney();
-        }
-    }
-    ButtonActionControl::DisableHandCursor();
-}
-
-// 0x0021BE04 list初期化
-void BsMenuCatalog::State_ListInit()
-{
-    if (m_pList->Setup(&m_Reader, ssys::ma::lyt::GetAllocator()->m_pHeap)) {
-        m_pList->m_ScrollBar.SetParent(m_ListLayout.FindPane("N_scrl_pos_00"));
-        Change(&BsMenuCatalog::State_ListIn);
-    }
-}
-
-// 0x0021BE74 ヒットなし
-void BsMenuCatalog::State_NoHit()
-{
-    if (BsCommonDialog::GetInstance() != NULL) {
-        m_IsDialogOpen = true;
-    } else if (m_IsDialogOpen) {
-        Change(&BsMenuCatalog::State_SearchInput);
-    }
-}
-
-// 0x0021BEC8 選択入場
-void BsMenuCatalog::State_SelectIn()
-{
-    if (m_BookInAnim.IsDone()) {
-        m_BookLayout.UnbindAnimation(&m_BookInAnim);
-        m_BookControl.m_Flags &= ~ButtonActionControl::DISABLED;
-        Change(&BsMenuCatalog::State_SelectWait);
-        return;
-    }
-    m_BookInAnim.IncreaseFrame();
-    m_BookLayout.Animate();
-}
-
-// 0x0021BF34 list初期化
-void BsMenuCatalog::Trans_ListInit()
-{
-    m_ListKind = m_BookControl.GetPressedIndex();
-    m_pList = s_CreateLists[m_ListKind]();
-}
-
-// 0x0021BF78 ヒットなし
-void BsMenuCatalog::Trans_NoHit()
-{
-    CommonDialogArg& arg = g_CommonDialogArg;
-    arg.kind = ComDialogA::KIND_ONE_BUTTON;
-    arg.labels[3] = SYS_2D_UI_BUTTON_OK;
-    arg.pFile = "SYS_2D_UI";
-    arg.labels[0] = SYS_2D_UI_CATALOG_SEARCH_NOT_FOUND;
-    arg.isCentered = true;
-    arg.isLast = true;
-    arg.isIconShown = false;
-    BsMenuMgr::Func6D406C(true);
-    m_IsDialogOpen = false;
-}
-
-// 0x0021BFE0 選択入場
-void BsMenuCatalog::Trans_SelectIn()
-{
-    m_BookLayout.BindAnimation(&m_BookInAnim);
-    m_BookInAnim.SetFrame(0.0f);
-    m_BookLayout.Animate();
-    if (!m_IsSearch) {
-        BsTimeBelWindow::ShowMoney(BsTimeBelWindow::MONEY_KIND_INVENTORY);
-    }
-    m_IsSearch = false;
-}
-
-// 0x0021C040 検索内容入力
-void BsMenuCatalog::State_SearchInput()
-{
-    if (BsSkb::s_pInstance != NULL || m_pSkb != NULL) {
-        if (m_pSkb != NULL && sys::g_IsFinished) {
-            m_pSkb->OnClose();
-            m_pSkb = NULL;
-        }
-        return;
-    }
-    if (sys::g_KeyboardParam.result == sys::KEYBOARD_RESULT_CANCEL || Controller::IsTrig(Controller::B)) {
-        ButtonActionControl* control = &m_BookControl;
-        control->UnselectCurrent();
-        control->ButtonActionControl::Reset();
-        Change(&BsMenuCatalog::State_SelectIn);
-        control->m_Flags &= ~BOOK_FLAG_SEARCH;
-    } else {
-        Change(&BsMenuCatalog::State_Searching);
-    }
-}
-
-// 0x0021C11C 検索中
-void BsMenuCatalog::State_Searching()
-{
-    if (BsCommonDialog::GetInstance() != NULL) {
-        m_IsDialogOpen = true;
-    } else if (!m_IsDialogOpen) {
-        return;
-    }
-    if (BsCommonDialog::GetInstance() != NULL) {
-        // the search ends while the dialog is shown
-        if (BsCommonDialog::GetInstance() != NULL && BsCommonDialog::GetInstance()->IsIdleOrWaiting() &&
-            m_IsDialogOpen && !m_IsSearchDone && m_pSearch != NULL && m_pSearch->IsDone()) {
-            m_IsSearchDone = true;
-            BsCommonDialog::GetInstance()->CloseLater();
-        }
-        return;
-    }
-    if (!m_IsSearchDone) {
-        // cancelled
-        Change(&BsMenuCatalog::State_SearchInput);
-        return;
-    }
-    if (m_pSearch == NULL || m_pSearch->GetResultNum() != 0) {
-        Change(&BsMenuCatalog::State_ListInit);
-        m_BookControl.m_Flags &= ~BOOK_FLAG_SEARCH;
-    } else {
-        Change(&BsMenuCatalog::State_NoHit);
-    }
-}
-
-// 0x0021C270 選択退場
-void BsMenuCatalog::State_SelectOut()
-{
-    if (m_BookOutAnim.IsDone()) {
-        m_BookLayout.UnbindAnimation(&m_BookOutAnim);
-        if (m_IsSearch) {
-            Change(&BsMenuCatalog::State_SearchInput);
-            return;
-        }
-        BsMenuMgr::Get()->m_pBsMenuBg->StartChange(BsMenuBg::TOP_KIND_HIDDEN, BsMenuBg::TOP_FRAMES_MENU);
-        ButtonActionControl::DisableHandCursor();
-        Stop();
-        return;
-    }
-    m_BookOutAnim.IncreaseFrame();
-    m_BookLayout.Animate();
-}
-
-// 0x0021C30C 検索内容入力
-void BsMenuCatalog::Trans_SearchInput()
-{
-    m_BookNodes[BOOK_BUTTON_SEARCH].ButtonActionNode::ResetSelect();
-    if (m_pSkb != NULL) {
-        lyt::g_Unknown95F1A4 = 0;
-        sys::SetFinished(false, sys::KEYBOARD_RESULT_NONE);
-    } else {
-        sys::KeyboardParam& param = sys::g_KeyboardParam;
-        param._unknown0x004 = 1;
-        param._unknown0x115[5] = 1;
-        param._unknown0x115[6] = 1;
-        param._unknown0x115[7] = 1;
-        param.acceptMode = SEARCH_KEYBOARD_ACCEPT_MODE;
-        param.flags = 0;
-        param.isNewlineAllowed = false;
-        param.isFullWidthMask = false;
-        param.maxLength = GetRegionIndex() == REGION_INDEX_AMERICAS || GetRegionIndex() == REGION_INDEX_EUROPE
-                              ? SEARCH_MAX_LENGTH_WIDE
-                              : SEARCH_MAX_LENGTH;
-        sys::g_KeyboardKind = sys::KEYBOARD_KIND_SEARCH;
-        wchar_t* text = m_pSearch != NULL ? m_pSearch->GetText() : NULL;
-        sys::g_pInitialText = text;
-        sys::g_pTextBuffer = text;
-        sys::g_IsBufferOwned = false;
-        m_pSkb = static_cast<BsSkb*>(ProcMgr::Create(PROC_BS_SKB, this, 0, static_cast<ProcType>(0)));
-        if (m_pSkb != NULL) {
-            m_pSkb->m_IsResultUsed = false;
-        }
-    }
-    m_BookControl.m_Flags |= BOOK_FLAG_SEARCH;
-    ButtonActionControl::DisableHandCursor();
-}
-
-// 0x0021C448 検索中
-void BsMenuCatalog::Trans_Searching()
-{
-    CommonDialogArg& arg = g_CommonDialogArg;
-    arg.kind = ComDialogA::KIND_ONE_BUTTON;
-    arg.pFile = "SYS_2D_UI";
-    arg.labels[0] = SYS_2D_UI_CATALOG_SEARCHING;
-    arg.labels[3] = SYS_2D_UI_CATALOG_SEARCH_QUIT;
-    arg.isCentered = true;
-    arg.isLast = true;
-    arg.isIconShown = true;
-    arg.okSe = SE_SYS_CANCEL;
-    arg.input = true;
-    BsMenuMgr::Func6D406C(true);
-    g_Unknown952674 = SE_SYS_WAITING_PROCESS;
-    m_IsDialogOpen = false;
-    m_IsSearchDone = false;
-    if (m_pSearch != NULL) {
-        m_pSearch->Start();
-    }
-}
-
-// 0x0021C4F0 選択退場
-void BsMenuCatalog::Trans_SelectOut()
-{
-    m_BookLayout.BindAnimation(&m_BookOutAnim);
-    m_BookOutAnim.SetFrame(0.0f);
-    m_BookLayout.Animate();
-    m_BookControl.m_Flags |= ButtonActionControl::DISABLED;
-    if (!m_IsSearch && m_Kind != KIND_CATALOG) {
-        BsTimeBelWindow::HideMoney();
-    }
-}
-
-// 0x0021C56C 購入確認
-void BsMenuCatalog::State_OrderConfirm()
-{
-    if (BsCommonDialog::GetInstance() != NULL) {
-        m_IsDialogOpen = true;
-    } else if (m_IsDialogOpen) {
-        s_Param.pWord = NULL;
-        if (BsMenuMgr::s_Result) {
-            Change(&BsMenuCatalog::State_Order);
-        } else {
-            Change(&BsMenuCatalog::State_Main);
-        }
-    }
-}
-
-// 0x0021C5FC カタログ購入処理
-void BsMenuCatalog::State_Order()
-{
-    if (BsCommonDialog::GetInstance() != NULL) {
-        m_IsDialogOpen = true;
-    } else if (m_IsDialogOpen) {
-        Change(&BsMenuCatalog::State_ButtonOut);
-    }
-}
-
-// 0x0021C650 購入確認
-void BsMenuCatalog::Trans_OrderConfirm()
-{
-    BsMenuMgr::Func6D32D0();
-    CommonDialogArg& arg = g_CommonDialogArg;
-    arg.kind = ComDialogA::KIND_TWO_BUTTONS;
-    arg.labels[1] = SYS_2D_UI_CATALOG_BUTTON_CANCEL;
-    arg.labels[3] = SYS_2D_UI_CATALOG_BUTTON_ORDER;
-    if (m_Kind != KIND_TICKET) {
-        arg.pFile = "SYS_2D_UI";
-        arg.labels[0] = SYS_2D_UI_CATALOG_ORDER_CONFIRM;
-    } else {
-        arg.pFile = "SYS_2D_Dialog_Text";
-        arg.labels[0] = SYS_2D_DIALOG_TEXT_COUPON_ORDER_CONFIRM;
-    }
-    arg.isCentered = true;
-    arg.okSe = SE_SYS_DECIDE_L;
-    arg.callback = &BsMenuCatalog::OrderDialogCallback;
-    s_Param.pWord = m_pList->GetSelectedWord();
-    BsMenuMgr::Func6D406C(true);
-    m_IsDialogOpen = false;
-}
-
-// 0x0021C73C カタログ購入処理
-void BsMenuCatalog::Trans_Order()
-{
-    Order();
-    BsMenuMgr::Func6D406C(true);
-    m_IsDialogOpen = false;
-}
-
-// 0x0021C764 slot 0x30
-oml::framework::Result BsMenuCatalog::Draw()
-{
-    ssys::ma::lyt::LayoutMgr::Get()->Register(&m_TopLayout, false);
-    if (m_Kind == KIND_CATALOG) {
-        ssys::ma::lyt::LayoutMgr::Get()->Register(&m_BookLayout, true);
-    }
-    if (m_pList != NULL && !::state::Mode<BsMenuCatalog>::IsState(&BsMenuCatalog::State_ListInit)) {
-        ssys::ma::lyt::LayoutMgr::Get()->Register(&m_ListLayout, true);
-        m_pList->Draw();
-    }
-    m_Buttons.Draw();
-    return oml::framework::RESULT_SUCCESS;
 }
 
 // 0x0021C82C slot 0x0C
@@ -995,19 +465,18 @@ oml::framework::Result BsMenuCatalog::Initialize()
         Start("BsMenuCatalog", s_StateInfos, 15);
         break;
     case 4: {
-        Control2Button* control = &m_Buttons.m_Control;
-        control->m_pLayout = &m_ListLayout;
+        m_Buttons.m_Control.m_pLayout = &m_ListLayout;
         m_CanOrder = false;
         if (m_Kind != KIND_DONORS && m_Kind != KIND_CATALOG) {
-            control->SetText(SYS_2D_UI_BUTTON_QUIT, SYS_2D_UI_BUTTON_CONFIRM, "SYS_2D_UI");
-            control->SetDecide(false, true);
+            m_Buttons.m_Control.SetText(SYS_2D_UI_BUTTON_QUIT, SYS_2D_UI_BUTTON_CONFIRM, "SYS_2D_UI");
+            m_Buttons.m_Control.SetDecide(false, true);
         } else {
             m_Buttons.ShowOne(m_Kind == KIND_DONORS);
-            control->SetDecide(false, false);
+            m_Buttons.m_Control.SetDecide(false, false);
             if (m_Kind == KIND_DONORS) {
-                control->SetText(SYS_2D_UI_BUTTON_CLOSE, SYS_2D_UI_BUTTON_CLOSE, "SYS_2D_UI");
+                m_Buttons.m_Control.SetText(SYS_2D_UI_BUTTON_CLOSE, SYS_2D_UI_BUTTON_CLOSE, "SYS_2D_UI");
             } else {
-                control->SetText(SYS_2D_UI_BUTTON_QUIT, SYS_2D_UI_BUTTON_QUIT, "SYS_2D_UI");
+                m_Buttons.m_Control.SetText(SYS_2D_UI_BUTTON_QUIT, SYS_2D_UI_BUTTON_QUIT, "SYS_2D_UI");
             }
         }
         SetupList();
@@ -1018,7 +487,8 @@ oml::framework::Result BsMenuCatalog::Initialize()
             if (!m_pList->Setup(&m_Reader, ssys::ma::lyt::GetAllocator()->m_pHeap)) {
                 return oml::framework::RESULT_RETRY;
             }
-            m_pList->m_ScrollBar.SetParent(m_ListLayout.FindPane("N_scrl_pos_00"));
+            CatalogBase* list = m_pList;
+            list->m_ScrollBar.SetParent(m_ListLayout.FindPane("N_scrl_pos_00"));
         }
         if (m_Kind != KIND_CATALOG) {
             Change(&BsMenuCatalog::State_ListIn);
@@ -1034,57 +504,6 @@ oml::framework::Result BsMenuCatalog::Initialize()
     }
     m_InitStep++;
     return oml::framework::RESULT_RETRY;
-}
-
-// 0x0021CCD0 slot 0x24
-oml::framework::Result BsMenuCatalog::Calc()
-{
-    if (BsMenuTab::s_Flags & BsMenuTab::MENU_OUT) {
-        Stop();
-        return oml::framework::RESULT_SUCCESS;
-    }
-    Control2Button* control = &m_Buttons.m_Control;
-    CatalogBase* list = m_pList;
-    if (list != NULL && !::state::Mode<BsMenuCatalog>::IsState(&BsMenuCatalog::State_ListInit)) {
-        // the list and the buttons do not take input at the same time
-        const bool isBusy = list->IsDeciding() || list->m_IsListFading || m_IsDecided;
-        if (isBusy) {
-            control->m_Flags |= ButtonActionControl::DISABLED;
-        } else {
-            control->m_Flags &= ~ButtonActionControl::DISABLED;
-        }
-        m_Buttons.Update();
-        m_pList->m_IsScrollBarStopped = control->IsSelectOkDone() || control->IsSelectOkOngoing() || m_IsDecided;
-        m_pList->Update();
-        if (m_pList->m_ScrollBar.m_IsPadModeEntered == true && !control->IsSelectOkDone() &&
-            !control->IsSelectOkOngoing()) {
-            control->UnselectCurrent();
-        }
-    } else {
-        ButtonActionControl* book = &m_BookControl;
-        const bool isBusy = book->IsSelectOkDone() || book->IsSelectOkOngoing() || m_IsDecided;
-        if (isBusy) {
-            control->m_Flags |= ButtonActionControl::DISABLED;
-        } else {
-            control->m_Flags &= ~ButtonActionControl::DISABLED;
-        }
-        m_Buttons.Update();
-        const bool isBookBusy = control->IsSelectOkDone() || control->IsSelectOkOngoing() || m_IsDecided;
-        if (isBookBusy) {
-            book->m_Flags |= ButtonActionControl::DISABLED;
-        } else {
-            book->m_Flags &= ~ButtonActionControl::DISABLED;
-        }
-        book->ButtonActionControl::Update();
-    }
-    Call();
-    return oml::framework::RESULT_SUCCESS;
-}
-
-// 0x0021CF8C (name is ours)
-void BsMenuCatalog::OrderLetterCallback(script::Phrase* phrase)
-{
-    phrase->SetWord2C0(s_OrderedItem.GetName(NULL), 0);
 }
 
 // 0x0021CFE0 slot 0x18
@@ -1126,18 +545,603 @@ oml::framework::Result BsMenuCatalog::Finalize()
     return oml::framework::RESULT_SUCCESS;
 }
 
-// 0x0021D150 (name is ours)
-s8 BsMenuCatalog::IsOrdered()
+// 0x0021CCD0 slot 0x24
+oml::framework::Result BsMenuCatalog::Calc()
 {
-    return s_Param.isOrdered;
+    if (BsMenuTab::s_Flags & BsMenuTab::MENU_OUT) {
+        Stop();
+        return oml::framework::RESULT_SUCCESS;
+    }
+    CatalogBase* list = m_pList;
+    if (list != NULL && !::state::Mode<BsMenuCatalog>::IsState(&BsMenuCatalog::State_ListInit)) {
+        // the list and the buttons do not take input at the same time
+        const bool isBusy = list->IsDeciding() || list->m_IsListFading || m_IsDecided;
+        if (isBusy) {
+            m_Buttons.m_Control.SetFlags(ButtonActionControl::DISABLED);
+        } else {
+            m_Buttons.m_Control.SetFlags(ButtonActionControl::DISABLED, false);
+        }
+        m_Buttons.Update();
+        m_pList->m_IsScrollBarStopped =
+            m_Buttons.m_Control.IsSelectOkDone() || m_Buttons.m_Control.IsSelectOkOngoing() || m_IsDecided;
+        m_pList->Update();
+        if (m_pList->m_ScrollBar.m_IsPadModeEntered == true && !m_Buttons.m_Control.IsSelectOkDone() &&
+            !m_Buttons.m_Control.IsSelectOkOngoing()) {
+            m_Buttons.m_Control.UnselectCurrent();
+        }
+    } else {
+        ButtonActionControl* book = &m_BookControl;
+        const bool isBusy = book->IsSelectOkDone() || book->IsSelectOkOngoing() || m_IsDecided;
+        if (isBusy) {
+            m_Buttons.m_Control.SetFlags(ButtonActionControl::DISABLED);
+        } else {
+            m_Buttons.m_Control.SetFlags(ButtonActionControl::DISABLED, false);
+        }
+        m_Buttons.Update();
+        const bool isBookBusy =
+            m_Buttons.m_Control.IsSelectOkDone() || m_Buttons.m_Control.IsSelectOkOngoing() || m_IsDecided;
+        if (isBookBusy) {
+            book->m_Flags |= ButtonActionControl::DISABLED;
+        } else {
+            book->m_Flags &= ~ButtonActionControl::DISABLED;
+        }
+        book->ButtonActionControl::Update();
+    }
+    Call();
+    return oml::framework::RESULT_SUCCESS;
 }
 
-// 0x0021D160 (name after the RTTI)
-BsMenuCatalog::BsMenuCatalog()
-    : m_InitStep(0), m_NameRender(38), m_PriceRender(10), m_NotForSaleRender(15), m_UnitRender(12), m_pPriceText(NULL),
-      m_pUnitText(NULL), m_pNotForSaleText(NULL), m_pList(NULL), m_SelectedId(-2), m_ListKind(LIST_NUM),
-      m_Kind(KIND_NONE), m_CanOrder(0), m_pSkb(NULL), m_IsDialogOpen(false), m_IsSearchDone(false), m_IsDecided(true),
-      m_IsSearch(false), m_pSearch(NULL)
+// 0x0021C764 slot 0x30
+oml::framework::Result BsMenuCatalog::Draw()
 {
-    m_ItemIdList.Clear();
+    ssys::ma::lyt::LayoutMgr::Get()->Register(&m_TopLayout, false);
+    if (m_Kind == KIND_CATALOG) {
+        ssys::ma::lyt::LayoutMgr::Get()->Register(&m_BookLayout, true);
+    }
+    if (m_pList != NULL && !::state::Mode<BsMenuCatalog>::IsState(&BsMenuCatalog::State_ListInit)) {
+        ssys::ma::lyt::LayoutMgr::Get()->Register(&m_ListLayout, true);
+        m_pList->Draw();
+    }
+    m_Buttons.Draw();
+    return oml::framework::RESULT_SUCCESS;
+}
+
+// 0x0021AD28 待機処理
+void BsMenuCatalog::Trans_Idle()
+{
+    // empty (in the original too)
+}
+
+// 0x0021AD24 待機処理
+void BsMenuCatalog::State_Idle()
+{
+    // empty (in the original too)
+}
+
+// 0x0021BFE0 選択入場
+void BsMenuCatalog::Trans_SelectIn()
+{
+    m_BookLayout.BindAnimation(&m_BookInAnim);
+    m_BookInAnim.SetFrame(0.0f);
+    m_BookLayout.Animate();
+    if (!m_IsSearch) {
+        BsTimeBelWindow::ShowMoney(BsTimeBelWindow::MONEY_KIND_INVENTORY);
+    }
+    m_IsSearch = false;
+}
+
+// 0x0021BEC8 選択入場
+void BsMenuCatalog::State_SelectIn()
+{
+    if (m_BookInAnim.IsDone()) {
+        m_BookLayout.UnbindAnimation(&m_BookInAnim);
+        m_BookControl.SetFlags(ButtonActionControl::DISABLED, false);
+        Change(&BsMenuCatalog::State_ButtonIn);
+        return;
+    }
+    m_BookInAnim.IncreaseFrame();
+    m_BookLayout.Animate();
+}
+
+// 0x0021C4F0 選択退場
+void BsMenuCatalog::Trans_SelectOut()
+{
+    m_BookLayout.BindAnimation(&m_BookOutAnim);
+    m_BookOutAnim.SetFrame(0.0f);
+    m_BookLayout.Animate();
+    m_BookControl.SetFlags(ButtonActionControl::DISABLED);
+    if (!m_IsSearch && m_Kind != KIND_CATALOG) {
+        BsTimeBelWindow::HideMoney();
+    }
+}
+
+// 0x0021C270 選択退場
+void BsMenuCatalog::State_SelectOut()
+{
+    if (m_BookOutAnim.IsDone()) {
+        m_BookLayout.UnbindAnimation(&m_BookOutAnim);
+        if (m_IsSearch) {
+            Change(&BsMenuCatalog::State_SearchInput);
+            return;
+        }
+        BsMenuMgr::Get()->m_pBsMenuBg->StartChange(BsMenuBg::TOP_KIND_HIDDEN, BsMenuBg::TOP_FRAMES_MENU);
+        ButtonActionControl::DisableHandCursor();
+        Stop();
+        return;
+    }
+    m_BookOutAnim.IncreaseFrame();
+    m_BookLayout.Animate();
+}
+
+// 0x0021BA78 選択待機
+void BsMenuCatalog::Trans_SelectWait()
+{
+    if (m_pList != NULL) {
+        m_pList->Finalize();
+        delete m_pList;
+        m_pList = NULL;
+    }
+    m_IsDecided = false;
+    m_BookControl.UnselectCurrent();
+    m_BookControl.ButtonActionControl::Reset();
+    ResetButtons(m_Buttons.m_Control);
+}
+
+// 0x0021B7F8 選択待機
+void BsMenuCatalog::State_SelectWait()
+{
+    if (m_BookControl.IsSelectOkDone()) {
+        m_IsDecided = true;
+        if (m_BookControl.GetPressedIndex() != BOOK_BUTTON_SEARCH) {
+            Change(&BsMenuCatalog::State_ListInit);
+        } else {
+            if (m_pSearch != NULL) {
+                m_pSearch->Reset();
+            }
+            m_IsSearch = true;
+            Change(&BsMenuCatalog::State_ButtonOut);
+        }
+    } else if (m_Buttons.m_Control.IsSelectOkDone()) {
+        m_IsDecided = true;
+        Change(&BsMenuCatalog::State_ButtonOut);
+    }
+    if (m_BookControl.m_pCurrent != NULL) {
+        m_BookLayout.Animate();
+    }
+}
+
+// 0x0021BF34 list初期化
+void BsMenuCatalog::Trans_ListInit()
+{
+    m_ListKind = m_BookControl.GetPressedIndex();
+    m_pList = s_CreateLists[m_ListKind]();
+}
+
+// 0x0021BE04 list初期化
+void BsMenuCatalog::State_ListInit()
+{
+    if (m_pList->Setup(&m_Reader, ssys::ma::lyt::GetAllocator()->m_pHeap)) {
+        CatalogBase* list = m_pList;
+        list->m_ScrollBar.SetParent(m_ListLayout.FindPane("N_scrl_pos_00"));
+        Change(&BsMenuCatalog::State_ListIn);
+    }
+}
+
+// 0x0021B934 list入場
+void BsMenuCatalog::Trans_ListIn()
+{
+    if (m_Kind == KIND_CATALOG) {
+        m_Buttons.m_Layout.SetLayer(BOOK_LAYER);
+    }
+    m_ListLayout.BindAnimation(&m_ListKindAnim);
+    m_ListKindAnim.SetFrame(s_ListKindFrames[m_ListKind]);
+    m_ListLayout.BindAnimation(&m_ListInAnim);
+    m_ListInAnim.SetFrame(0.0f);
+    m_ListLayout.Animate();
+    m_ListLayout.UnbindAnimation(&m_ListKindAnim);
+    m_pList->StartIn();
+    if (m_Kind != KIND_DONORS) {
+        UpdateSelection();
+        m_TopLayout.BindAnimation(&m_TopInAnim);
+        m_TopInAnim.SetFrame(0.0f);
+        m_TopLayout.Animate();
+    }
+    SoundMgr::PlaySound(SE_SYS_CTLG_OPEN, 0.0f);
+    if (m_Kind == KIND_ORDER) {
+        BsTimeBelWindow::ShowMoney(BsTimeBelWindow::MONEY_KIND_INVENTORY);
+    } else if (m_Kind == KIND_TICKET) {
+        BsTimeBelWindow::ShowMoney(BsTimeBelWindow::MONEY_KIND_MEOW_COUPONS);
+    }
+}
+
+// 0x0021B670 list入場
+void BsMenuCatalog::State_ListIn()
+{
+    if (m_ListInAnim.IsDone() && !m_pList->m_IsAnimating) {
+        m_ListLayout.UnbindAnimation(&m_ListInAnim);
+        if (m_TopInAnim.m_IsBound) {
+            m_TopLayout.UnbindAnimation(&m_TopInAnim);
+        }
+        m_Buttons.m_Layout.SetLayer(BUTTON_LAYER);
+        if (m_Kind != KIND_CATALOG) {
+            Change(&BsMenuCatalog::State_ButtonIn);
+        } else {
+            Change(&BsMenuCatalog::State_Main);
+        }
+        return;
+    }
+    m_ListInAnim.IncreaseFrame();
+    m_ListLayout.Animate();
+    if (m_Kind == KIND_CATALOG && m_ListInAnim.IsFramePassed(LIST_IN_BUTTON_FRAME)) {
+        // the catalog: back and confirm come with the list
+        m_Buttons.ShowBoth();
+        m_Buttons.m_Control.SetText(SYS_2D_UI_BUTTON_BACK, SYS_2D_UI_BUTTON_CONFIRM, "SYS_2D_UI");
+        m_Buttons.m_Control.SetDecide(false, true);
+        m_Buttons.m_Control.SetIn();
+        m_Buttons.m_Control.SetButtonDisabled(1, true);
+        m_Buttons.m_Control.AnimateButtons();
+    }
+    if (m_TopInAnim.m_IsBound) {
+        m_TopInAnim.IncreaseFrame();
+        m_TopLayout.Animate();
+    }
+}
+
+// 0x0021BD48 list退場
+void BsMenuCatalog::Trans_ListOut()
+{
+    if (m_Kind == KIND_CATALOG) {
+        m_Buttons.m_Layout.SetLayer(BOOK_LAYER);
+    }
+    m_ListLayout.BindAnimation(&m_ListOutAnim);
+    m_ListOutAnim.SetFrame(0.0f);
+    m_pList->StartOut();
+    if (m_Kind != KIND_DONORS) {
+        m_TopLayout.BindAnimation(&m_TopOutAnim);
+        m_TopOutAnim.SetFrame(0.0f);
+        m_TopLayout.Animate();
+        if (m_Kind == KIND_ORDER || m_Kind == KIND_TICKET) {
+            BsTimeBelWindow::HideMoney();
+        }
+    }
+    ButtonActionControl::DisableHandCursor();
+}
+
+// 0x0021BB0C list退場
+void BsMenuCatalog::State_ListOut()
+{
+    if (m_ListOutAnim.IsDone() && !m_pList->m_IsAnimating) {
+        m_ListLayout.UnbindAnimation(&m_ListOutAnim);
+        if (m_TopOutAnim.m_IsBound) {
+            m_TopLayout.UnbindAnimation(&m_TopOutAnim);
+        }
+        m_Buttons.m_Layout.SetLayer(BUTTON_LAYER);
+        if (m_IsSearch) {
+            Change(&BsMenuCatalog::State_SelectIn);
+        } else if (m_Kind != KIND_CATALOG) {
+            BsMenuMgr::Get()->m_pBsMenuBg->StartChange(BsMenuBg::TOP_KIND_HIDDEN, BsMenuBg::TOP_FRAMES_MENU);
+            Stop();
+        } else if (m_Buttons.m_Control.GetPressedIndex() == Control2Button::BUTTON_LEFT) {
+            Change(&BsMenuCatalog::State_SelectWait);
+        } else {
+            Change(&BsMenuCatalog::State_SelectOut);
+        }
+        if (GetFtrPreview()->m_pProcess != NULL) {
+            GetFtrPreview()->Hide();
+        }
+        return;
+    }
+    m_ListOutAnim.IncreaseFrame();
+    m_ListLayout.Animate();
+    if (m_Kind == KIND_CATALOG && m_ListOutAnim.IsFramePassed(LIST_OUT_BUTTON_FRAME) &&
+        m_Buttons.m_Control.GetPressedIndex() == Control2Button::BUTTON_LEFT) {
+        // back to the book: only quit stays
+        if (m_IsSearch) {
+            m_Buttons.m_Control.SetOut();
+        }
+        m_Buttons.ShowOne(0);
+        m_Buttons.m_Control.SetText(SYS_2D_UI_BUTTON_QUIT, SYS_2D_UI_BUTTON_QUIT, "SYS_2D_UI");
+        m_Buttons.m_Control.SetDecide(false, false);
+        m_Buttons.m_Control.SetButtonDisabled(1, false);
+        m_Buttons.m_Control.AnimateButtons();
+    }
+    if (m_TopOutAnim.m_IsBound) {
+        m_TopOutAnim.IncreaseFrame();
+        m_TopLayout.Animate();
+    }
+}
+
+// 0x0021B4D4 ボタン入場
+void BsMenuCatalog::Trans_ButtonIn()
+{
+    m_Buttons.m_Control.StartIn();
+    if (m_Kind != KIND_CATALOG && m_Kind != KIND_DONORS) {
+        m_Buttons.m_Control.SetButtonDisabled(1, true);
+        m_Buttons.m_Control.AnimateButtons();
+    }
+}
+
+// 0x0021B28C ボタン入場
+void BsMenuCatalog::State_ButtonIn()
+{
+    if (m_Buttons.m_Control.IsBusy()) {
+        return;
+    }
+    m_Buttons.m_Control.SetFlags(ButtonActionControl::DISABLED, false);
+    if (m_Kind != KIND_CATALOG) {
+        if (m_Kind != KIND_DONORS) {
+            g3d::BeginRender();
+        }
+        m_pList->m_IsScrollBarStopped = false;
+        Change(&BsMenuCatalog::State_Main);
+    } else {
+        if (!m_IsSearch) {
+            g3d::BeginRender();
+        }
+        Change(&BsMenuCatalog::State_SelectWait);
+    }
+}
+
+// (inline)
+inline void BsMenuCatalog::SetControlsDisabled(bool isDisabled)
+{
+    m_Buttons.m_Control.SetFlags(ButtonActionControl::DISABLED, isDisabled);
+    if (m_Kind != KIND_CATALOG) {
+        bool& isListStopped = m_pList->m_IsScrollBarStopped;
+        isListStopped = isDisabled;
+    }
+}
+
+// 0x0021B8E0 ボタン退場
+void BsMenuCatalog::Trans_ButtonOut()
+{
+    m_Buttons.m_Control.StartOut();
+    SetControlsDisabled(true);
+    ButtonActionControl::DisableHandCursor();
+}
+
+// 0x0021B5C4 ボタン退場
+void BsMenuCatalog::State_ButtonOut()
+{
+    if (m_Buttons.m_Control.IsBusy()) {
+        return;
+    }
+    if (m_IsSearch ||
+        (m_Kind == KIND_CATALOG && m_Buttons.m_Control.GetPressedIndex() == Control2Button::BUTTON_LEFT)) {
+        Change(&BsMenuCatalog::State_SelectOut);
+    } else {
+        Change(&BsMenuCatalog::State_ListOut);
+    }
+    if (m_Kind != KIND_DONORS && !m_IsSearch) {
+        g3d::EndRender();
+    }
+}
+
+// 0x0021B524 監視
+void BsMenuCatalog::Trans_Main()
+{
+    ResetButtons(m_Buttons.m_Control);
+    m_IsDecided = false;
+    m_CanOrder = CanOrder();
+}
+
+// 0x0021B32C 監視
+void BsMenuCatalog::State_Main()
+{
+    if (m_Kind != KIND_DONORS) {
+        // with the hand cursor B does not choose the confirm button
+        if (BsMenuMgr::Get()->m_pBsHandCursor->m_IsEnabled == true) {
+            m_Buttons.m_Control.SetInput(CONFIRM_INPUT_BACK, 0);
+        } else {
+            m_Buttons.m_Control.SetInput(CONFIRM_INPUT_BACK, CONFIRM_INPUT);
+        }
+    }
+    const bool canOrder = CanOrder();
+    if (m_CanOrder != canOrder) {
+        m_CanOrder = !m_CanOrder;
+        m_Buttons.m_Control.SetButtonDisabled(1, !m_CanOrder);
+    }
+    if (m_Buttons.m_Control.IsSelectOkDone()) {
+        m_IsDecided = true;
+        if (m_Buttons.m_Control.GetPressedIndex() != Control2Button::BUTTON_LEFT) {
+            if (m_Kind == KIND_CATALOG || m_Kind == KIND_ORDER || m_Kind == KIND_TICKET) {
+                Change(&BsMenuCatalog::State_OrderConfirm);
+            } else {
+                Change(&BsMenuCatalog::State_ButtonOut);
+            }
+        } else if (m_Kind == KIND_CATALOG) {
+            Change(&BsMenuCatalog::State_ListOut);
+        } else {
+            Change(&BsMenuCatalog::State_ButtonOut);
+        }
+    }
+    UpdateSelection();
+    m_ListLayout.Animate();
+}
+
+// 0x0021C30C 検索内容入力
+void BsMenuCatalog::Trans_SearchInput()
+{
+    m_BookNodes[BOOK_BUTTON_SEARCH].ButtonActionNode::ResetSelect();
+    if (m_pSkb != NULL) {
+        lyt::g_Unknown95F1A4 = 0;
+        sys::SetFinished(false, sys::KEYBOARD_RESULT_NONE);
+    } else {
+        sys::KeyboardParam& param = sys::g_KeyboardParam;
+        param._unknown0x004 = 1;
+        param._unknown0x115[5] = 1;
+        param._unknown0x115[6] = 1;
+        param._unknown0x115[7] = 1;
+        param.acceptMode = SEARCH_KEYBOARD_ACCEPT_MODE;
+        param.flags = 0;
+        param.isNewlineAllowed = false;
+        param.isFullWidthMask = false;
+        param.maxLength = GetRegionIndex() == REGION_INDEX_AMERICAS || GetRegionIndex() == REGION_INDEX_EUROPE
+                              ? SEARCH_MAX_LENGTH_WIDE
+                              : SEARCH_MAX_LENGTH;
+        sys::g_KeyboardKind = sys::KEYBOARD_KIND_SEARCH;
+        wchar_t* text = m_pSearch != NULL ? m_pSearch->GetText() : NULL;
+        sys::g_pInitialText = text;
+        sys::g_pTextBuffer = text;
+        sys::g_IsBufferOwned = false;
+        m_pSkb = static_cast<BsSkb*>(ProcMgr::Create(PROC_BS_SKB, this, 0, static_cast<ProcType>(0)));
+        if (m_pSkb != NULL) {
+            m_pSkb->m_IsResultUsed = false;
+        }
+    }
+    m_BookControl.m_Flags |= BOOK_FLAG_SEARCH;
+    ButtonActionControl::DisableHandCursor();
+}
+
+// 0x0021C040 検索内容入力
+void BsMenuCatalog::State_SearchInput()
+{
+    if (m_pSkb != NULL || BsSkb::s_pInstance != NULL) {
+        if (m_pSkb != NULL && sys::g_IsFinished) {
+            m_pSkb->OnClose();
+            m_pSkb = NULL;
+        }
+        return;
+    }
+    if (sys::g_KeyboardParam.result == sys::KEYBOARD_RESULT_CANCEL || Controller::IsTrig(Controller::B)) {
+        m_BookControl.UnselectCurrent();
+        m_BookControl.ButtonActionControl::Reset();
+        Change(&BsMenuCatalog::State_SelectIn);
+        m_BookControl.SetFlags(BOOK_FLAG_SEARCH, false);
+    } else {
+        Change(&BsMenuCatalog::State_Searching);
+    }
+}
+
+// 0x0021C448 検索中
+void BsMenuCatalog::Trans_Searching()
+{
+    CommonDialogArg& arg = g_CommonDialogArg;
+    arg.kind = ComDialogA::KIND_ONE_BUTTON;
+    arg.pFile = "SYS_2D_UI";
+    arg.labels[0] = SYS_2D_UI_CATALOG_SEARCHING;
+    arg.labels[3] = SYS_2D_UI_CATALOG_SEARCH_QUIT;
+    arg.isCentered = true;
+    arg.isLast = true;
+    arg.isIconShown = true;
+    arg.okSe = SE_SYS_CANCEL;
+    arg.input = true;
+    BsMenuMgr::Func6D406C(true);
+    g_Unknown952674 = SE_SYS_WAITING_PROCESS;
+    m_IsDialogOpen = false;
+    m_IsSearchDone = false;
+    if (m_pSearch != NULL) {
+        m_pSearch->Start();
+    }
+}
+
+// 0x0021C11C 検索中
+void BsMenuCatalog::State_Searching()
+{
+    if (BsCommonDialog::GetInstance() != NULL) {
+        m_IsDialogOpen = true;
+    } else if (!m_IsDialogOpen) {
+        return;
+    }
+    if (BsCommonDialog::GetInstance() != NULL) {
+        // the search ends while the dialog is shown
+        if (BsCommonDialog::GetInstance() != NULL && BsCommonDialog::GetInstance()->IsIdleOrWaiting() &&
+            m_IsDialogOpen && !m_IsSearchDone && m_pSearch != NULL && m_pSearch->IsDone()) {
+            m_IsSearchDone = true;
+            BsCommonDialog::GetInstance()->CloseLater();
+        }
+        return;
+    }
+    if (!m_IsSearchDone) {
+        // cancelled
+        Change(&BsMenuCatalog::State_SearchInput);
+        return;
+    }
+    if (m_pSearch == NULL || m_pSearch->GetResultNum() != 0) {
+        Change(&BsMenuCatalog::State_ListInit);
+        m_BookControl.SetFlags(BOOK_FLAG_SEARCH, false);
+    } else {
+        Change(&BsMenuCatalog::State_NoHit);
+    }
+}
+
+// 0x0021BF78 ヒットなし
+void BsMenuCatalog::Trans_NoHit()
+{
+    CommonDialogArg& arg = g_CommonDialogArg;
+    arg.kind = ComDialogA::KIND_ONE_BUTTON;
+    arg.pFile = "SYS_2D_UI";
+    arg.labels[0] = SYS_2D_UI_CATALOG_SEARCH_NOT_FOUND;
+    arg.labels[3] = SYS_2D_UI_BUTTON_OK;
+    arg.isCentered = true;
+    arg.isLast = true;
+    arg.isIconShown = false;
+    BsMenuMgr::Func6D406C(true);
+    m_IsDialogOpen = false;
+}
+
+// 0x0021BE74 ヒットなし
+void BsMenuCatalog::State_NoHit()
+{
+    if (BsCommonDialog::GetInstance() != NULL) {
+        m_IsDialogOpen = true;
+    } else if (m_IsDialogOpen) {
+        Change(&BsMenuCatalog::State_SearchInput);
+    }
+}
+
+// 0x0021C650 購入確認
+void BsMenuCatalog::Trans_OrderConfirm()
+{
+    BsMenuMgr::Func6D32D0();
+    CommonDialogArg& arg = g_CommonDialogArg;
+    arg.kind = ComDialogA::KIND_TWO_BUTTONS;
+    arg.labels[1] = SYS_2D_UI_CATALOG_BUTTON_CANCEL;
+    arg.labels[3] = SYS_2D_UI_CATALOG_BUTTON_ORDER;
+    if (m_Kind != KIND_TICKET) {
+        arg.pFile = "SYS_2D_UI";
+        arg.labels[0] = SYS_2D_UI_CATALOG_ORDER_CONFIRM;
+    } else {
+        arg.pFile = "SYS_2D_Dialog_Text";
+        arg.labels[0] = SYS_2D_DIALOG_TEXT_COUPON_ORDER_CONFIRM;
+    }
+    arg.isCentered = true;
+    arg.okSe = SE_SYS_DECIDE_L;
+    arg.callback = &BsMenuCatalog::OrderDialogCallback;
+    s_Param.pWord = m_pList->GetSelectedWord();
+    BsMenuMgr::Func6D406C(true);
+    m_IsDialogOpen = false;
+}
+
+// 0x0021C56C 購入確認
+void BsMenuCatalog::State_OrderConfirm()
+{
+    if (BsCommonDialog::GetInstance() != NULL) {
+        m_IsDialogOpen = true;
+    } else if (m_IsDialogOpen) {
+        s_Param.pWord = NULL;
+        if (BsMenuMgr::s_Result) {
+            Change(&BsMenuCatalog::State_Order);
+        } else {
+            Change(&BsMenuCatalog::State_Main);
+        }
+    }
+}
+
+// 0x0021C73C カタログ購入処理
+void BsMenuCatalog::Trans_Order()
+{
+    Order();
+    BsMenuMgr::Func6D406C(true);
+    m_IsDialogOpen = false;
+}
+
+// 0x0021C5FC カタログ購入処理
+void BsMenuCatalog::State_Order()
+{
+    if (BsCommonDialog::GetInstance() != NULL) {
+        m_IsDialogOpen = true;
+    } else if (m_IsDialogOpen) {
+        Change(&BsMenuCatalog::State_Main);
+    }
 }

@@ -107,7 +107,7 @@ public:
     bool vf_0x144(); // 0x001F255C slot 0x144
 
     // the state: its begin function (an inline function of the original; its copy lies in the shared code)
-    void ChangeState(u32 state); // 0x0030427C
+    __attribute__((notailcall)) void ChangeState(u32 state); // 0x0030427C
 
     // the begin and update functions of the states (s_States)
     void BeginStateTalk(); // 0x001F2504

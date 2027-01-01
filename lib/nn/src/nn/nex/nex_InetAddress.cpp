@@ -34,11 +34,9 @@ bool nn::nex::InetAddress::SetAddress(const wchar_t* pAddress)
         nn::socket::HostEnt* pHost = nn::socket::GetHostByName(hostName);
         if (pHost != NULL) {
             m_SockAddr.m_Address = **reinterpret_cast<u32**>(pHost->addrList);
-            char text[ADDRESS_LENGTH];
-            wchar_t wideText[ADDRESS_WIDE_LENGTH / 2];
-            nn::socket::InetNtoP(nn::socket::AF_INET, &m_SockAddr.m_Address, text, ADDRESS_LENGTH);
             // (for a trace that is not in this build)
-            StringConversion::Char8_2T(text, wideText, ADDRESS_WIDE_LENGTH / 2);
+            wchar_t wideText[ADDRESS_WIDE_LENGTH / 2];
+            GetAddressText(wideText, ADDRESS_WIDE_LENGTH / 2);
         }
     }
     return true;
@@ -64,18 +62,15 @@ nn::nex::InetAddress::InetAddress(const nn::nex::InetAddress& other) : m_SockAdd
 // 0x0035789C | mk7dlp:bytes [tier A]
 nn::nex::InetAddress::InetAddress(unsigned int address, unsigned short port)
 {
-    *reinterpret_cast<u32*>(&m_SockAddr) = 0;
-    m_SockAddr.m_Family = nn::socket::AF_INET;
-    m_SockAddr.m_Address = ByteSwap32(address);
-    m_SockAddr.m_Port = ByteSwap16(port);
+    Clear();
+    SetAddress(address);
+    SetPortNumber(port);
 }
 
 // 0x003578CC | mk7dlp:bytes [tier A]
 nn::nex::InetAddress::InetAddress()
 {
-    *reinterpret_cast<u32*>(&m_SockAddr) = 0;
-    m_SockAddr.m_Address = 0;
-    m_SockAddr.m_Family = nn::socket::AF_INET;
+    Clear();
 }
 
 // 0x00357908
@@ -102,9 +97,7 @@ u32 nn::nex::InetAddress::GetAddress() const
 nn::nex::String nn::nex::InetAddress::GetAddressStr() const
 {
     wchar_t wideText[ADDRESS_WIDE_LENGTH];
-    char text[ADDRESS_LENGTH];
-    nn::socket::InetNtoP(nn::socket::AF_INET, &m_SockAddr.m_Address, text, ADDRESS_LENGTH);
-    StringConversion::Char8_2T(text, wideText, ADDRESS_WIDE_LENGTH);
+    GetAddressText(wideText, ADDRESS_WIDE_LENGTH);
     return String(wideText);
 }
 
@@ -118,9 +111,7 @@ u16 nn::nex::InetAddress::GetPortNumber() const
 void nn::nex::InetAddress::ToStr(wchar_t* pString) const
 {
     wchar_t wideText[ADDRESS_WIDE_LENGTH];
-    char text[ADDRESS_LENGTH];
-    nn::socket::InetNtoP(nn::socket::AF_INET, &m_SockAddr.m_Address, text, ADDRESS_LENGTH);
-    StringConversion::Char8_2T(text, wideText, ADDRESS_WIDE_LENGTH);
+    GetAddressText(wideText, ADDRESS_WIDE_LENGTH);
     // (for a trace that is not in this build)
     wchar_t unusedPort[PORT_LENGTH];
     swprintf(unusedPort, PORT_LENGTH, L"%d", ByteSwap16(m_SockAddr.m_Port));

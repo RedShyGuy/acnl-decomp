@@ -23,7 +23,7 @@ namespace nn {
 namespace nex {
 // a URL with a relay always gets a NAT traversal (name is ours)
 // 0x0096C931
-bool g_UsesNATTraversalForRelay = true;
+bool JobConnectEndPoint::s_UsesNATTraversalForRelay = true;
 
 namespace {
 // the fault error of the end point that fails the job with RESULT_CONNECTION_REFUSED
@@ -35,7 +35,7 @@ const u64 TRACE_FLAG = 0x4000;
 inline Time GetDeadline(s32 timeout)
 {
     if (timeout == -1) {
-        return Time(0);
+        return Time();
     }
     return SystemClock::GetTime() + timeout;
 }
@@ -60,7 +60,8 @@ void nn::nex::JobConnectEndPoint::OnDisconnectCompleted(nn::nex::EndPoint* pEndP
 {
     ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     JobConnectEndPoint* pJob = static_cast<JobConnectEndPoint*>(pContext->m_pPointer);
-    pJob->SetState(STATE_READY);
+    JobConnectEndPoint& job = *pJob;
+    job.SetState(STATE_READY);
     pJob->ReleaseRef();
 }
 
@@ -121,8 +122,8 @@ void nn::nex::JobConnectEndPoint::TryNextURL()
         if (!RootTransport::GetInstance()->GetRouter()->m_pStream->m_RoutingTable.Find(*pAddress, via) &&
             (!m_IsRouting || ByteSwap32(m_pManager->m_Address.m_SockAddr.m_Address) == 0)) {
             StationURL& url = *m_CurrentURL;
-            if ((g_UsesNATTraversalForRelay && url.GetParamValue(StationURL::KEY_RELAY, 0) != 0) ||
-                ((url.GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_BEHIND_NAT) && (url.GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC))) {
+            if ((s_UsesNATTraversalForRelay && url.GetParamValue(StationURLKey::RELAY, 0) != 0) ||
+                ((url.GetParamValue(StationURLKey::TYPE, 0) & StationURL::TYPE_BEHIND_NAT) && (url.GetParamValue(StationURLKey::TYPE, 0) & StationURL::TYPE_PUBLIC))) {
                 SetStepInline(&JobConnectEndPoint::StartNATTraversal, "");
                 return;
             }
@@ -166,7 +167,7 @@ void nn::nex::JobConnectEndPoint::TryConnectDirect()
 // 0x00388694 (name is ours)
 void nn::nex::JobConnectEndPoint::ResolveURL()
 {
-    m_ResolveContext.m_Deadline = GetDeadline(m_Timeout);
+    m_ResolveContext.SetDeadline(GetDeadline(m_Timeout));
     if (!m_IsRouting) {
         ApplyUpdatedPort();
     }
@@ -210,10 +211,10 @@ void nn::nex::JobConnectEndPoint::CancelledJob()
 void nn::nex::JobConnectEndPoint::SucceededJob()
 {
     ReportNATTraversalResult(true);
-    if (m_CurrentURL->GetParamValue(StationURL::KEY_CONNECTION_ID, 0) != 0) {
+    if (m_CurrentURL->GetParamValue(StationURLKey::CONNECTION_ID, 0) != 0) {
         // the end point gets the connection id of the URL
         EndPoint* pEndPoint = m_pEndPoint;
-        u32 connectionId = m_CurrentURL->GetParamValue(StationURL::KEY_CONNECTION_ID, 0);
+        u32 connectionId = m_CurrentURL->GetParamValue(StationURLKey::CONNECTION_ID, 0);
         if (pEndPoint->m_pStream != NULL) {
             if (pEndPoint->m_ConnectionId != 0) {
                 pEndPoint->m_pStream->UnregisterConnectionID(pEndPoint->m_ConnectionId, pEndPoint);
@@ -400,8 +401,8 @@ void nn::nex::JobConnectEndPoint::ReportNATTraversalResult(bool isSucceeded)
     NATTraversalEngine* pEngine = Network::GetInstance()->m_pNATTraversalEngine;
     u32 rvcid = 0;
     for (qList<StationURL>::iterator it = m_URLs.begin(); it != m_URLs.end(); ++it) {
-        if (it->GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0) != 0) {
-            rvcid = it->GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0);
+        if (it->GetParamValue(StationURLKey::RV_CONNECTION_ID, 0) != 0) {
+            rvcid = it->GetParamValue(StationURLKey::RV_CONNECTION_ID, 0);
             break;
         }
     }
@@ -432,7 +433,7 @@ void nn::nex::JobConnectEndPoint::SelectConnectionTechnique()
 void nn::nex::JobConnectEndPoint::Trace(unsigned long long flags)
 {
     // (the URLs are traced in the debug build)
-    for (qList<StationURL>::iterator it = m_URLs.begin(); it != m_URLs.end(); ++it) {
+    for (qList<StationURL>::const_iterator it = m_URLs.begin(); it != m_URLs.end(); ++it) {
         // nothing to do
     }
 }
@@ -476,7 +477,7 @@ nn::nex::JobConnectEndPoint::JobConnectEndPoint(nn::nex::Job::JobType type, nn::
                                                 nn::nex::Buffer* pReplyData, const nn::nex::qList<nn::nex::StationURL>& urls, nn::nex::EndPoint** ppEndPoint, unsigned int timeout,
                                                 bool unknown)
     : StepSequenceJob(type, DebugString()), m_Use(&pManager->m_State), m_pEndPoint(NULL), m_pManager(pManager), m_Unknown0x90(0), m_Unknown0x94(0), m_Timeout(timeout),
-      m_Unknown0xB4(0), m_CallContextId(callContextId), m_pConnectData(pConnectData), m_pReplyData(pReplyData), m_ppEndPoint(ppEndPoint), m_ProbeDeadline(0), m_URLs(urls),
+      m_Unknown0xB4(0), m_CallContextId(callContextId), m_pConnectData(pConnectData), m_pReplyData(pReplyData), m_ppEndPoint(ppEndPoint), m_ProbeDeadline(), m_URLs(urls),
       m_IsRouting(false), m_OriginalPort(0), m_CurrentURL(m_URLs.end()), m_IsPassive(unknown), m_IsCancelled(false), m_pSubJob(NULL), m_Rtt(0), m_IsFault8(false)
 {
     m_TraceFlags = TRACE_FLAG;

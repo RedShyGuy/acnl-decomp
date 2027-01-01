@@ -46,7 +46,7 @@ bool nn::nex::ConnectionManager::Disconnect(nn::nex::CallContext* pContext, nn::
 }
 
 // 0x00386334
-bool nn::nex::ConnectionManager::ConnectImpl(nn::nex::CallContext* pContext, nn::nex::Buffer* pConnectData, nn::nex::Buffer* pReplyData,
+__attribute__((noinline)) bool nn::nex::ConnectionManager::ConnectImpl(nn::nex::CallContext* pContext, nn::nex::Buffer* pConnectData, nn::nex::Buffer* pReplyData,
                                              const nn::nex::qList<nn::nex::StationURL>& urls, nn::nex::EndPoint** ppEndPoint, unsigned int timeout, bool unknown,
                                              nn::nex::JobConnectEndPoint** ppJob)
 {
@@ -67,15 +67,17 @@ bool nn::nex::ConnectionManager::ConnectImpl(nn::nex::CallContext* pContext, nn:
 void nn::nex::ConnectionManager::AttachStream(nn::nex::ConnectionOrientedStream* pStream, bool unknown)
 {
     pStream->RegisterEventHandler(this);
-    m_StreamTable.m_Streams.push_back(pStream);
+    ConnectionOrientedStream* pEntry = pStream;
+    m_StreamTable.m_Streams.push_back(pEntry);
 }
 
 // 0x00386518 slot 0x18
 bool nn::nex::ConnectionManager::ConnectionRequest(nn::nex::ConnectionOrientedStream* pStream, const nn::nex::StationURL* pURL, nn::nex::Buffer* pData,
                                                    nn::nex::EndPoint* pEndPoint)
 {
+    u32 context = m_Context;
     if (PseudoSingleton::s_IsContextUsed) {
-        PseudoSingleton::SetContext(m_Context);
+        PseudoSingleton::SetContext(context);
     }
     if (!m_IsAccepting) {
         return false;
@@ -91,14 +93,13 @@ bool nn::nex::ConnectionManager::ConnectionRequest(nn::nex::ConnectionOrientedSt
 bool nn::nex::ConnectionManager::FilterConnectionRequest(nn::nex::ConnectionOrientedStream* pStream, const nn::nex::StationURL* pURL, nn::nex::Buffer* pData,
                                                          nn::nex::EndPoint* pEndPoint)
 {
-    if (m_pFilter == NULL) {
-        return true;
+    if (m_pFilter != NULL) {
+        Buffer reply;
+        if (!m_pFilter(m_FilterContext, pData, &reply, pEndPoint)) {
+            return false;
+        }
+        *pData = reply;
     }
-    Buffer reply;
-    if (!m_pFilter(m_FilterContext, pData, &reply, pEndPoint)) {
-        return false;
-    }
-    *pData = reply;
     return true;
 }
 

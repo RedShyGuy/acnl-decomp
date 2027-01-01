@@ -32,7 +32,8 @@ const char* nn::nex::HttpConnection::GetBoundaryString() const
         timeBuffer.AppendData(&time, sizeof(time), static_cast<unsigned>(-1));
         MD5 md5;
         md5.Update(timeBuffer.m_pData + timeBuffer.m_HeaderSize, timeBuffer.m_ContentSize);
-        hashBuffer.AppendData(md5.GetDigest(), MD5::DIGEST_SIZE, static_cast<unsigned>(-1));
+        md5.GetDigest();
+        hashBuffer.AppendData(md5.m_Digest, MD5::DIGEST_SIZE, static_cast<unsigned>(-1));
         char* pHash;
         {
             String hash = hashBuffer.ToString();

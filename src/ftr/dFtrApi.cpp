@@ -269,12 +269,28 @@ u16* GetUnknown9539E8()
 
 namespace {
 
+// (inline) FtrActors::At with the array of the actors in hand (the loops of the functions below keep the array in the
+// register the original does only with it passed on)
+inline AcFtr* ActorAt(AcFtr** actors, u32 index)
+{
+    const u32 num = stage::GetMaxFurniture(stage::GetCurrent());
+    if (num <= FtrActors::NUM && index < num) {
+        return actors[index];
+    }
+    return NULL;
+}
+
+inline AcFtr* ActorAt(u32 index)
+{
+    return ActorAt(g_FtrActors.actors, index);
+}
+
 // (inline) SetAllFtrLightsOn (SetClubHaniwaLightsOn has it inlined)
 inline void SetFtrLightsOn(bool isOn, bool (*filter)(AcFtr*), bool keepPrevious)
 {
     u32 num = stage::GetMaxFurniture(stage::GetCurrent());
     for (u32 i = 0; i < num; i++) {
-        AcFtr* ftr = g_FtrActors.Get(i);
+        AcFtr* ftr = ActorAt(i);
         if (ftr == NULL) {
             continue;
         }
@@ -301,7 +317,7 @@ u32 CountFtr(bool (*filter)(AcFtr*), bool isOn)
     u32 count = 0;
     u32 num = stage::GetMaxFurniture(stage::GetCurrent());
     for (u32 i = 0; i < num; i++) {
-        AcFtr* ftr = g_FtrActors.Get(i);
+        AcFtr* ftr = ActorAt(i);
         if (ftr == NULL) {
             continue;
         }
@@ -635,6 +651,18 @@ inline bool HasSong(const u32* songs, u32 song)
     return song <= AcFtrAudio::SONG_NUM - 1 && ((songs[song >> 5] >> (song & 31)) & 1);
 }
 
+// the room music plays song if it is in the playlist
+inline void SetListedSong(netgame::RoomMusic* music, s8 song)
+{
+    s8* const end = music->playlist + netgame::RoomMusic::PLAYLIST_NUM;
+    for (s8* entry = music->playlist; entry < end; entry++) {
+        if (*entry == song) {
+            music->song = song;
+            break;
+        }
+    }
+}
+
 // the room music of the stage plays song (if it is in the playlist) with nextSong next (false: no room music / room)
 inline bool SetRoomSongs(stage::Name stage, s32 song, s32 nextSong)
 {
@@ -642,12 +670,7 @@ inline bool SetRoomSongs(stage::Name stage, s32 song, s32 nextSong)
     if (music == NULL) {
         return false;
     }
-    for (s8* entry = music->playlist; entry < music->playlist + netgame::RoomMusic::PLAYLIST_NUM; entry++) {
-        if (*entry == static_cast<s8>(song)) {
-            music->song = static_cast<s8>(song);
-            break;
-        }
-    }
+    SetListedSong(music, song);
     music->nextSong = static_cast<s8>(nextSong);
     SvRoom* room = Func6FA758(stage);
     if (room == NULL) {
@@ -919,7 +942,7 @@ bool StopStereoMusic()
 {
     const u32 num = stage::GetMaxFurniture(stage::GetCurrent());
     for (u32 i = 0; i < num; i++) {
-        AcFtr* ftr = g_FtrActors.At(i);
+        AcFtr* ftr = ActorAt(i);
         if (ftr != NULL && ftr->IsAudio() && ftr->IsOn()) {
             return StartRoomMusic(ftr, AcFtrAudio::MUSIC_STATE_OFF, net::Net::s_Instance.GetSessionTime(), &SvFgName::s_Empty,
                                   &SvFgName::s_Empty, true);
@@ -2136,7 +2159,7 @@ inline void ApplyFtrMusicState(stage::Name stage, s32 x, s32 z, u8 layer, bool i
 {
     if (stage::GetCurrent() == stage && stage::IsKind(stage::KIND_INDOOR, stage)) {
         AcFtr* ftr = g_UnitMap.GetActor(x, z, layer);
-        if (ftr != NULL && (ftr->m_Flags & AcFtr::FLAG_INITIALIZED)) {
+        if (ftr != NULL && ftr->IsFlagBitOn(0)) {
             ftr->SetMusicState(state, startTime);
             return;
         }
@@ -2618,11 +2641,13 @@ void ClearSeatRequest(u32 player, bool unused)
 // 0x004E83DC (name is ours)
 bool SetRoomMusicTime(stage::Name stage, u64 startTime)
 {
-    if (!stage::IsKind(stage::KIND_PLAYER_HOUSE, stage) && !stage::IsKind(stage::KIND_MUSEUM_SHOWROOM, stage)) {
+    // (the copy keeps the registers of the original: stage before the destination of the packet)
+    const stage::Name name = stage;
+    if (!stage::IsKind(stage::KIND_PLAYER_HOUSE, name) && !stage::IsKind(stage::KIND_MUSEUM_SHOWROOM, name)) {
         return false;
     }
     if (!netgame::IsMultiPlayer() || (netgame::IsMultiPlayer() && netgame::IsHost())) {
-        netgame::RoomMusic* music = GetRoomMusicBody(stage);
+        netgame::RoomMusic* music = GetRoomMusicBody(name);
         if (music != NULL) {
             music->startTime = startTime;
             if (!netgame::IsMultiPlayer()) {
@@ -2633,12 +2658,14 @@ bool SetRoomMusicTime(stage::Name stage, u64 startTime)
             return false;
         }
     }
+    netgame::PlayerNo dest = netgame::PLAYER_NO_HOST;
     RoomMusicTimePacket packet;
     packet.startTime = startTime;
-    packet.stage = stage;
-    netgame::EnqueuePacket(netgame::PACKET_ROOM_MUSIC_TIME,
-                           netgame::IsHost() ? netgame::PLAYER_NO_TARGET_ALL : netgame::PLAYER_NO_HOST, &packet,
-                           sizeof(packet));
+    packet.stage = name;
+    if (netgame::IsHost()) {
+        dest = netgame::PLAYER_NO_TARGET_ALL;
+    }
+    netgame::EnqueuePacket(netgame::PACKET_ROOM_MUSIC_TIME, dest, &packet, sizeof(packet));
     return true;
 }
 
@@ -2796,46 +2823,43 @@ void MoveRoomEdgeItems(u32 kind, u32 room, u32 player)
 bool AddWallClothesInitiative(const SvFgName* item)
 {
     const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
-    if (entry == NULL) {
-        return false;
-    }
-    const u8 kind = entry->kind;
-    if (!(kind < item::KIND_END && (kind == item::KIND_TOPS_WALL || kind == item::KIND_ONE_PIECE_WALL))) {
-        const u32 id = item->GetFgNameId();
-        if (id - SvFgName::NAME_CUSTOM_DESIGN_T_SHIRT_WALL >
-            static_cast<u32>(SvFgName::NAME_CUSTOM_DESIGN_LONG_SLEEVE_DRESS_WALL -
-                             SvFgName::NAME_CUSTOM_DESIGN_T_SHIRT_WALL)) {
-            return false;
+    if (entry != NULL) {
+        const u8 kind = entry->kind;
+        if ((kind < item::KIND_END && (kind == item::KIND_TOPS_WALL || kind == item::KIND_ONE_PIECE_WALL)) ||
+            item->GetFgNameId() - SvFgName::NAME_CUSTOM_DESIGN_T_SHIRT_WALL <=
+                static_cast<u32>(SvFgName::NAME_CUSTOM_DESIGN_LONG_SLEEVE_DRESS_WALL -
+                                 SvFgName::NAME_CUSTOM_DESIGN_T_SHIRT_WALL)) {
+            SvPlayer* player = SvGetCurrentPlayer();
+            if (player != NULL) {
+                player->AddInitiativeProgress(SvInitiative::FashionForward, 1);
+                player->AddInitiativeProgress(SvInitiative::FashionForward2, 1);
+            }
+            return true;
         }
     }
-    SvPlayer* player = SvGetCurrentPlayer();
-    if (player != NULL) {
-        player->AddInitiativeProgress(SvInitiative::FashionForward, 1);
-        player->AddInitiativeProgress(SvInitiative::FashionForward2, 1);
-    }
-    return true;
+    return false;
 }
 
 // 0x004E89CC (name is ours)
 bool RequestFtrMusicState(AcFtr* ftr, u32 state, u64 startTime, u16 id, bool keepUnlocked, bool isSend)
 {
-    if (!stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent())) {
-        return false;
+    if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent())) {
+        if (ftr->m_HeightMode != AcFtr::HEIGHT_MODE_NONE && ftr->m_HeightMode != AcFtr::HEIGHT_MODE_UNKNOWN_2) {
+            ftr->SetMusicState(state, startTime);
+            return true;
+        }
+        if (ftr != NULL) {
+            s32 x;
+            s32 z;
+            math::Angle16 angle;
+            angle.value = 0;
+            const math::Angle16* pAngle = &angle;
+            if (ftr->GetPlacedUnit(&x, &z, NULL, pAngle)) {
+                return RequestFtrMusicStateAt(x, z, ftr->GetLayer(), state, startTime, id, keepUnlocked, isSend);
+            }
+        }
     }
-    if (ftr->m_HeightMode != AcFtr::HEIGHT_MODE_NONE && ftr->m_HeightMode != AcFtr::HEIGHT_MODE_UNKNOWN_2) {
-        ftr->SetMusicState(state, startTime);
-        return true;
-    }
-    if (ftr == NULL) {
-        return false;
-    }
-    s32 x;
-    s32 z;
-    const math::Angle16 angle = {0};
-    if (!ftr->GetPlacedUnit(&x, &z, NULL, &angle)) {
-        return false;
-    }
-    return RequestFtrMusicStateAt(x, z, ftr->GetLayer(), state, startTime, id, keepUnlocked, isSend);
+    return false;
 }
 
 namespace {
@@ -2959,14 +2983,14 @@ void SetOrgelMusicState(AcFtr* ftr, u32 state, u64 startTime)
         return;
     }
     // the id of the request: the player (2 bits) and the frame (14 bits)
-    const u16 id = static_cast<u16>(((netgame::GetMyPlayerNo() << 30) >> 16) |
-                                    ((static_cast<u32>(g_FrameCounter) << 18) >> 18));
+    const u32 player = static_cast<u32>(netgame::GetMyPlayerNo()) << 30;
+    const u16 id = static_cast<u16>(((static_cast<u32>(g_FrameCounter) << 18) >> 18) | (player >> 16));
     // (the states of AcFtrAudio::MusicState)
     if (state == AcFtrAudio::MUSIC_STATE_PLAY || state == AcFtrAudio::MUSIC_STATE_NEXT) {
         // the other music boxes of the stage are switched
         const u32 num = stage::GetMaxFurniture(stage::GetCurrent());
         for (u32 i = 0; i < num; i++) {
-            AcFtr* other = g_FtrActors.At(i);
+            AcFtr* other = ActorAt(i);
             if (other == NULL || !other->IsRemakeOrgel() || other == ftr) {
                 continue;
             }

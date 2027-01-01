@@ -566,7 +566,8 @@ void BsMenuBulletinBoard::Trans_DeleteDialogIn()
 }
 
 // 0x002F03D8 (name is ours)
-void BsMenuBulletinBoard::Refresh()
+// (the original calls it; if the compiler may inline it, its string goes from the code to the data)
+__declspec(noinline) void BsMenuBulletinBoard::Refresh()
 {
     const s32 count = lyt::Func118B88(GetBoard()->bBoardMessages);
     m_MessageNum = count;

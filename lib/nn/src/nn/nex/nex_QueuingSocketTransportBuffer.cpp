@@ -46,7 +46,7 @@ s32 nn::nex::QueuingSocketTransportBuffer::SendDirect(nn::nex::Buffer* pBuffer, 
         return RESULT_ERROR;
     }
     *pEntry->m_pBuffer = *pBuffer;
-    pEntry->m_Address.m_SockAddr = pAddress->m_SockAddr;
+    pEntry->m_Address = *pAddress;
     if (m_pCondition != NULL) {
         m_pCondition->Signal();
     }
@@ -54,7 +54,7 @@ s32 nn::nex::QueuingSocketTransportBuffer::SendDirect(nn::nex::Buffer* pBuffer, 
 }
 
 // 0x003BDFDC (name is ours)
-bool nn::nex::QueuingSocketTransportBuffer::SendBuffers()
+__attribute__((noinline)) bool nn::nex::QueuingSocketTransportBuffer::SendBuffers()
 {
     for (u32 i = 0; i < m_SendCount; i++) {
         if (m_SendSet.m_HasData != true || !m_IsAvailable) {

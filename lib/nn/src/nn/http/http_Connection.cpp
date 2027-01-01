@@ -22,6 +22,18 @@ const char SERVICE_NAME[] = "http:C";
 
 using detail::s_LibManager;
 
+namespace {
+// the session of the library (false before nn::http::Initialize; name is ours)
+inline bool GetLibraryIpc(ConnectionIpc*& pIpc)
+{
+    if (!s_LibManager.m_IsInitialized) {
+        return false;
+    }
+    pIpc = &s_LibManager.m_Ipc;
+    return true;
+}
+} // namespace
+
 // 0x0046F1A8 | mk7dlp:callseq [tier A]
 nn::Result nn::http::Connection::Initialize(const char* url, RequestMethod method, bool useDefaultProxy)
 {
@@ -182,15 +194,17 @@ nn::Result nn::http::Connection::Cancel()
 // 0x0046F590 | fefates:bytes [tier B]
 nn::Result nn::http::Connection::Finalize()
 {
+    nn::Result result;
     if (m_Handle <= 0) {
         return nn::Result(RESULT_NOT_CONNECTED);
     }
     nn::svc::CloseHandle(m_Session);
-    if (!s_LibManager.m_IsInitialized) {
+    ConnectionIpc* pIpc;
+    if (!GetLibraryIpc(pIpc)) {
         m_Handle = 0;
         return nn::Result(RESULT_NOT_INITIALIZED);
     }
-    nn::Result result = s_LibManager.m_Ipc.DestroyConnection(m_Handle);
+    result = pIpc->DestroyConnection(m_Handle);
     m_Handle = 0;
     return result;
 }
@@ -237,7 +251,8 @@ nn::Result nn::http::Connection::GetProgress(u32* pReceived, u32* pTotal) const
     if (!s_LibManager.m_IsInitialized) {
         return nn::Result(RESULT_NOT_INITIALIZED);
     }
-    return s_LibManager.m_Ipc.GetConnectionProgress(m_Handle, pReceived, pTotal);
+    ConnectionIpc& ipc = s_LibManager.m_Ipc;
+    return ipc.GetConnectionProgress(m_Handle, pReceived, pTotal);
 }
 
 // 0x007371C4 | fefates:bytes [tier B]
@@ -252,7 +267,8 @@ nn::Result nn::http::Connection::GetSslError(int* pError) const
     if (!s_LibManager.m_IsInitialized) {
         return nn::Result(RESULT_NOT_INITIALIZED);
     }
-    return s_LibManager.m_Ipc.GetConnectionSslError(m_Handle, pError);
+    ConnectionIpc& ipc = s_LibManager.m_Ipc;
+    return ipc.GetConnectionSslError(m_Handle, pError);
 }
 
 // 0x00737218 | fefates:bytes [tier B]

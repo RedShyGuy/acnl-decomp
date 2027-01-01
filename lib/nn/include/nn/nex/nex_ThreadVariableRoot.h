@@ -30,6 +30,9 @@ public:
 
     ThreadVariableRoot* m_pChainNext; // 0x04
     ThreadVariableRoot* m_pChainPrev; // 0x08
+
+    // the ThreadVariableList exists
+    static bool s_IsListCreated;
 };
 ASSERT_SIZE(ThreadVariableRoot, 0xC);
 } // namespace nex

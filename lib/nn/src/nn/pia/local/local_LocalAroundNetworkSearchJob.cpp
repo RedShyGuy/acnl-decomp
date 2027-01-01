@@ -317,10 +317,12 @@ void nn::pia::local::LocalAroundNetworkSearchJob::Cleanup()
         pBackgroundJob->Cleanup();
     }
     if (m_pCallContext != NULL) {
+        // (made before the test: ARMCC then keeps the 0 across the call, as in the original)
+        common::CallContext* pNull = NULL;
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalFailure(common::RESULT_CANCELED);
         }
-        m_pCallContext = NULL;
+        m_pCallContext = pNull;
     }
 }
 
@@ -328,10 +330,10 @@ void nn::pia::local::LocalAroundNetworkSearchJob::Cleanup()
 nn::Result nn::pia::local::LocalAroundNetworkSearchJob::Startup(nn::pia::common::CallContext* pCallContext)
 {
     m_pCallContext = pCallContext;
-    pCallContext->Reset();
+    m_pCallContext->Reset();
     m_pCallContext->InitiateCall();
     SetStep(&LocalAroundNetworkSearchJob::WaitAroundNetworkSearchActivated, "LocalAroundNetworkSearchJob::WaitAroundNetworkSearchActivated");
-    return nn::Result();
+    return nn::SuccessResult();
 }
 
 // 0x00422B58

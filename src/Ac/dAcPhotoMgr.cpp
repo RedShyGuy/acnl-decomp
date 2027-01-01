@@ -119,6 +119,11 @@ void AcPhotoMgr::BeginTalk()
     }
 }
 
+static inline void SetHasTpcPicture(SvPlayerFlags& flags)
+{
+    flags.hasTpcPicture = 1;
+}
+
 // 0x0018DDAC (name is ours)
 void AcPhotoMgr::UpdatePassport()
 {
@@ -130,7 +135,7 @@ void AcPhotoMgr::UpdatePassport()
         // the photo is taken again
         next = STATE_TALK;
     } else {
-        SvGetCurrentPlayer()->playerFlags.hasTpcPicture = 1;
+        SetHasTpcPicture(SvGetCurrentPlayer()->playerFlags);
         next = STATE_CLOSE;
     }
     m_NextState = next;
@@ -149,15 +154,14 @@ void AcPhotoMgr::UpdateShutter()
 {
     if (m_pShutterFunc != NULL) {
         (this->*m_pShutterFunc)();
-        if (m_pShutterFunc != NULL) {
-            return;
+    }
+    if (m_pShutterFunc == NULL) {
+        if (m_IsReactionOpen && !m_IsReactionLocked && BsMenuMgr::s_pInstance->m_pBsMenuReaction != NULL) {
+            BsMenuMgr::s_pInstance->m_pBsMenuReaction->SetLocked(true);
+            m_IsReactionLocked = true;
         }
+        m_NextState = STATE_OPEN_PASSPORT;
     }
-    if (m_IsReactionOpen && !m_IsReactionLocked && BsMenuMgr::s_pInstance->m_pBsMenuReaction != NULL) {
-        BsMenuMgr::s_pInstance->m_pBsMenuReaction->SetLocked(true);
-        m_IsReactionLocked = true;
-    }
-    m_NextState = STATE_OPEN_PASSPORT;
 }
 
 // 0x0018DEC0 (name is ours)
@@ -166,11 +170,16 @@ void AcPhotoMgr::BeginPassport()
     // empty (in the original too)
 }
 
+static inline void SetMenuFlag(u32& flags, u32 bit)
+{
+    flags |= bit;
+}
+
 // 0x0018DEC4 (name is ours)
 void AcPhotoMgr::BeginClose()
 {
     if (m_IsReactionOpen) {
-        BsMenuTab::s_Flags |= BsMenuTab::MENU_OUT;
+        SetMenuFlag(BsMenuTab::s_Flags, BsMenuTab::MENU_OUT);
         m_IsReactionOpen = false;
     }
 }
@@ -192,19 +201,15 @@ void AcPhotoMgr::UpdateStart()
 // 0x0018DF6C (name is ours)
 void AcPhotoMgr::UpdateCount()
 {
-    switch (m_Timer) {
-    case COUNT_3_FRAME:
+    if (m_Timer == COUNT_3_FRAME) {
         SoundMgr::PlaySound(SE_SYS_PHOTO_BOX_COUNT_3, 0.0f);
         m_Frame.StartCount();
-        break;
-    case COUNT_2_FRAME:
+    } else if (m_Timer == COUNT_2_FRAME) {
         SoundMgr::PlaySound(SE_SYS_PHOTO_BOX_COUNT_2, 0.0f);
         m_Frame.CountDown();
-        break;
-    case COUNT_1_FRAME:
+    } else if (m_Timer == COUNT_1_FRAME) {
         SoundMgr::PlaySound(SE_SYS_PHOTO_BOX_COUNT_1, 0.0f);
         m_Frame.CountDown();
-        break;
     }
     if (m_Timer >= COUNT_END_FRAME) {
         m_Frame.CountDown();

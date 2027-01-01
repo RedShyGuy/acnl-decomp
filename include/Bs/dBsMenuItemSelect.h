@@ -75,7 +75,7 @@ public:
     ItemSelectNameWindow m_NameWindow;    // 0x84C8
     ComTitle m_Title;                     // 0x89B8
     ComButton2Lyt m_Button;               // 0x9308 quit / BsMenuMgr::s_MenuArg
-    s8 m_IsMulti;                         // 0xA1E8 several items (BsMenuMgr::s_Unknown950D36)
+    bool m_IsMulti;                       // 0xA1E8 several items (BsMenuMgr::s_Unknown950D36)
     bool m_IsDecided;                     // 0xA1E9 a button was chosen
     s32 m_TitleKind;                      // 0xA1EC the menu kind (-1 until SetupTitle)
     u32 m_WrapTimer;                      // 0xA1F0 frames after the change animation of the wrapped item

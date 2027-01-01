@@ -39,6 +39,12 @@
 // The growth of the field items at the day change (Thumb; names are ours).
 
 namespace {
+// (inline) BsGrowUp::s_CurrentField; the original addresses it over the address of the byte in front of it
+// (s_Unknown953BAC), as ARMCC does for the variables of one file
+inline FieldName& CurrentFieldName()
+{
+    return *reinterpret_cast<FieldName*>(&BsGrowUp::s_Unknown953BAC + 1);
+}
 // the size of the heap of the growth objects
 const u32 GROW_UP_HEAP_SIZE = 0x7800;
 // the shells of a block (PlaceShells)
@@ -120,7 +126,7 @@ inline void PlaceBunnyDayThings(const nn::fnd::DateTimeParameters* last)
     CreateGrowUpHeap();
     BunnyDayPlacer* placer = NewCleared<BunnyDayPlacer>();
     RandomPlacerUsual* arg = reinterpret_cast<RandomPlacerUsual*>(placer);
-    BsGrowUp::s_CurrentField = FIELD_NAME_TOWN;
+    CurrentFieldName() = FIELD_NAME_TOWN;
     ForEachTownItem(Func105A60, placer);
     placer->placers[BunnyDayPlacer::PLACER_GROWN_TREE].DoEach(Func105D98, arg);
     placer->placers[BunnyDayPlacer::PLACER_ATTRIBUTE].DoEach(Func105D98, arg);
@@ -198,7 +204,7 @@ void UpdateFieldDay(bool isWhilePlaying, s32 days, const nn::fnd::DateTimeParame
         GrowTownField(days, today, last, isFirst);
         CreateGrowUpHeap();
         RandomPlacerUsual* usual = NewCleared<RandomPlacerUsual>();
-        BsGrowUp::s_CurrentField = FIELD_NAME_LOBBY_ISLAND;
+        CurrentFieldName() = FIELD_NAME_LOBBY_ISLAND;
         usual->passedDays = days;
         const weather::Weather weather = weather::GetIslandWeather(*last);
         usual->isRained = (weather == weather::WEATHER_RAIN || weather == weather::WEATHER_HEAVY_RAIN ||
@@ -267,7 +273,7 @@ void PlaceShell(RandomPlacerUsual& usual, RandomPlacer& placer, const RandomPlac
         item = Func1AD37C(i, &set);
     }
     if (netgame::IsMultiplePlayer()) {
-        const u8 stage = Func6F9FE4(BsGrowUp::s_CurrentField);
+        const u8 stage = Func6F9FE4(CurrentFieldName());
         fgobj::DirectPlacePacket packet;
         packet.Set(SvFgName(item), info.x, info.z, static_cast<stage::Name>(stage));
         packet.Send();
@@ -282,7 +288,7 @@ void Func10455C(SvFgName* item, void* arg, SvFgBlock* block, s32 x, s32 z, s32 b
     RandomPlacerUsual* usual = static_cast<RandomPlacerUsual*>(arg);
     const s32 unitX = blockX * RandomPlacer::UNITS_PER_BLOCK + RandomPlacer::UNIT_ORIGIN + x;
     const s32 unitZ = blockZ * RandomPlacer::UNITS_PER_BLOCK + RandomPlacer::UNIT_ORIGIN + z;
-    if (FdInfo::IsAttribute02_03_04_A2_A5_F8(unitX, unitZ, BsGrowUp::s_CurrentField)) {
+    if (FdInfo::IsAttribute02_03_04_A2_A5_F8(unitX, unitZ, CurrentFieldName())) {
         usual->placeable.SetInBlock(x, z, blockX, blockZ);
         return;
     }
@@ -585,7 +591,7 @@ void Func105E34(RandomPlacerUsual& usual, RandomPlacer& placer, const RandomPlac
         return;
     }
     if (RandomPlacer::FindNeighbor(IsBunnyDayBlockedNeighbor, &usual, info) ||
-        GetAttribute95EA3DAt(info.x, info.z, BsGrowUp::s_CurrentField) != 2) {
+        GetAttribute95EA3DAt(info.x, info.z, CurrentFieldName()) != 2) {
         placer.bits[info.index] &= ~info.bit;
     }
 }
@@ -823,11 +829,12 @@ void Func116218(RandomPlacerUsual& usual, RandomPlacer&, const RandomPlacer::Inf
         WiltSapling(usual, info);
         return;
     }
-    if (GetAttribute95EA3DAt(info.x, info.z, BsGrowUp::s_CurrentField) != 2 ||
-        GetGroundKind(info.x, info.z, BsGrowUp::s_CurrentField) == GROUND_KIND_SAND ||
-        RandomPlacer::FindNeighbor(IsTreeBlockingNeighbor, &usual, info)) {
-        WiltSapling(usual, info);
+    if (GetAttribute95EA3DAt(info.x, info.z, CurrentFieldName()) == 2 &&
+        GetGroundKind(info.x, info.z, CurrentFieldName()) != GROUND_KIND_SAND &&
+        !RandomPlacer::FindNeighbor(IsTreeBlockingNeighbor, &usual, info)) {
+        return;
     }
+    WiltSapling(usual, info);
 }
 
 // 0x00116278 (name is ours)
@@ -837,11 +844,12 @@ void Func116278(RandomPlacerUsual& usual, RandomPlacer&, const RandomPlacer::Inf
         WiltBushSapling(usual, info);
         return;
     }
-    if (GetAttribute95EA3DAt(info.x, info.z, BsGrowUp::s_CurrentField) != 2 ||
-        GetGroundKind(info.x, info.z, BsGrowUp::s_CurrentField) == GROUND_KIND_SAND ||
-        RandomPlacer::FindNeighbor(IsBushBlockingNeighbor, &usual, info)) {
-        WiltBushSapling(usual, info);
+    if (GetAttribute95EA3DAt(info.x, info.z, CurrentFieldName()) == 2 &&
+        GetGroundKind(info.x, info.z, CurrentFieldName()) != GROUND_KIND_SAND &&
+        !RandomPlacer::FindNeighbor(IsBushBlockingNeighbor, &usual, info)) {
+        return;
     }
+    WiltBushSapling(usual, info);
 }
 
 // 0x001162D8 (name is ours)
@@ -1125,7 +1133,7 @@ bool SpreadBamboo(RandomPlacerUsual& usual, const RandomPlacer::Info& info)
         if (fg->IsEmpty()) {
             const u32 index = RandomPlacer::GetIndex(x, z);
             const RandomPlacer::Word bit = static_cast<RandomPlacer::Word>(1 << (x & (RandomPlacer::UNITS_PER_BLOCK - 1)));
-            if ((usual.empty.bits[index] & bit) && GetGroundKind(x, z, BsGrowUp::s_CurrentField) == GROUND_KIND_SOIL) {
+            if ((usual.empty.bits[index] & bit) && GetGroundKind(x, z, CurrentFieldName()) == GROUND_KIND_SOIL) {
                 emptyNum++;
                 candidates.bits[index] |= bit;
             }
@@ -1296,7 +1304,7 @@ void TurnDandelionToPuff(RandomPlacerUsual& usual, RandomPlacer&, const RandomPl
 // 0x00116530 (name is ours) the item of the unit disappears with 50 %
 void RemoveItemByChance(RandomPlacerUsual&, RandomPlacer& placer, const RandomPlacer::Info& info)
 {
-    if (Func2FC2EC(100) < 50) {
+    if (static_cast<u32>(Func2FC2EC(100)) < 50) {
         BsGrowUp::GetCurrentField()->PlaceItem(SvFgName::s_Empty, info.x, info.z, 0);
         placer.bits[info.index] &= ~info.bit;
     }
@@ -1311,8 +1319,8 @@ void CheckCedarSapling(RandomPlacerUsual& usual, RandomPlacer&, const RandomPlac
     }
     // (cedar saplings only grow in the two northern block rows)
     if (static_cast<s32>(info.index) < static_cast<s32>(CEDAR_WORD_END) &&
-        GetAttribute95EA3DAt(info.x, info.z, BsGrowUp::s_CurrentField) == 2 &&
-        GetGroundKind(info.x, info.z, BsGrowUp::s_CurrentField) != GROUND_KIND_SAND &&
+        GetAttribute95EA3DAt(info.x, info.z, CurrentFieldName()) == 2 &&
+        GetGroundKind(info.x, info.z, CurrentFieldName()) != GROUND_KIND_SAND &&
         !RandomPlacer::FindNeighbor(IsTreeBlockingNeighbor, &usual, info)) {
         return;
     }
@@ -1384,8 +1392,8 @@ void CheckPalmSapling(RandomPlacerUsual& usual, RandomPlacer&, const RandomPlace
         return;
     }
     // (palm saplings only grow on sand)
-    if (GetAttribute95EA3DAt(info.x, info.z, BsGrowUp::s_CurrentField) == 2 &&
-        GetGroundKind(info.x, info.z, BsGrowUp::s_CurrentField) == GROUND_KIND_SAND &&
+    if (GetAttribute95EA3DAt(info.x, info.z, CurrentFieldName()) == 2 &&
+        GetGroundKind(info.x, info.z, CurrentFieldName()) == GROUND_KIND_SAND &&
         !RandomPlacer::FindNeighbor(IsTreeBlockingNeighbor, &usual, info)) {
         return;
     }
@@ -1411,7 +1419,7 @@ void MarkSouthAndSideUnits(RandomPlacerUsual& usual, RandomPlacer&, const Random
 void PlaceRafflesia(RandomPlacerUsual& usual, RandomPlacer& placer, const RandomPlacer::Info& info)
 {
     placer.Remove(info);
-    if (GetAttribute95EA3DAt(info.x, info.z, BsGrowUp::s_CurrentField) == 2) {
+    if (GetAttribute95EA3DAt(info.x, info.z, CurrentFieldName()) == 2) {
         SvFgName rafflesia(static_cast<SvFgName::ID>(SvFgName::NAME_RAFFLESIA));
         BsGrowUp::GetCurrentField()->PlaceItem(rafflesia, info.x, info.z, 0);
         usual.empty.bits[info.index] &= ~info.bit;
@@ -1459,7 +1467,7 @@ inline bool IsInnerUnit(const RandomPlacer::Info& info)
 void PlaceOreRock(RandomPlacerUsual& usual, RandomPlacer& placer, const RandomPlacer::Info& info)
 {
     placer.Remove(info);
-    if (GetAttribute95EA3DAt(info.x, info.z, BsGrowUp::s_CurrentField) != 2 || !IsInnerUnit(info) ||
+    if (GetAttribute95EA3DAt(info.x, info.z, CurrentFieldName()) != 2 || !IsInnerUnit(info) ||
         RandomPlacer::FindNeighbor(IsRockBlockingNeighbor, &usual, info)) {
         return;
     }
@@ -1527,7 +1535,7 @@ void FlowerBreedingUnits::AddPartners(const RandomPlacer::Info& info, const Rand
         if (!(placer.bits[index] & bit)) {
             continue;
         }
-        if (GetGroundKind(x, z, BsGrowUp::s_CurrentField) != GetGroundKind(info.x, info.z, BsGrowUp::s_CurrentField)) {
+        if (GetGroundKind(x, z, CurrentFieldName()) != GetGroundKind(info.x, info.z, CurrentFieldName())) {
             continue;
         }
         const SvFgName* fg = field->GetFg(x, z, 0);
@@ -1568,8 +1576,8 @@ void FlowerBreedingUnits::AddEmptyUnits(const RandomPlacer::Info& center, const 
             }
         }
         const SvFgName* fg = field->GetFg(x, z, 0);
-        if (fg == NULL || !fg->IsEmpty() || GetAttribute95EA3DAt(x, z, BsGrowUp::s_CurrentField) == 0 ||
-            GetGroundKind(x, z, BsGrowUp::s_CurrentField) != GetGroundKind(center.x, center.z, BsGrowUp::s_CurrentField)) {
+        if (fg == NULL || !fg->IsEmpty() || GetAttribute95EA3DAt(x, z, CurrentFieldName()) == 0 ||
+            GetGroundKind(x, z, CurrentFieldName()) != GetGroundKind(center.x, center.z, CurrentFieldName())) {
             continue;
         }
         names[num] = *fg;
@@ -1628,7 +1636,9 @@ namespace {
 // 0x001154CC (name is ours) an empty unit where nothing may be placed (Func2FE848) leaves the placer (only the bit)
 void RemoveBlockedEmptyUnit(RandomPlacerUsual&, RandomPlacer& placer, const RandomPlacer::Info& info)
 {
-    if (!Func2FE848(info.x, info.z, BsGrowUp::s_CurrentField)) {
+    const s32 z = info.z;
+    const s32 x = info.x;
+    if (!Func2FE848(x, z, CurrentFieldName())) {
         placer.bits[info.index] &= ~info.bit;
     }
 }
@@ -1647,7 +1657,7 @@ void ResetRock(RandomPlacerUsual& usual, RandomPlacer& placer, const RandomPlace
     if (fg->IsOreRock()) {
         usual.hasOreRock = 1;
     } else if (!fg->IsEggRock()) {
-        if (GetAttribute95EA3DAt(info.x, info.z, BsGrowUp::s_CurrentField) != 2) {
+        if (GetAttribute95EA3DAt(info.x, info.z, CurrentFieldName()) != 2) {
             field->PlaceItem(SvFgName::s_Empty, info.x, info.z, 0);
             placer.bits[info.index] &= ~info.bit;
             specialRock.bits[info.index] &= ~info.bit;
@@ -1739,13 +1749,13 @@ void PlaceItemTree(RandomPlacerUsual&, RandomPlacer& placer, const RandomPlacer:
 // a neighbor (west, east or south) with FIELD_ATTRIBUTE_UNKNOWN_80 and an empty item
 void FilterJacobsLadderUnit(RandomPlacerUsual&, RandomPlacer& placer, const RandomPlacer::Info& info)
 {
-    const FieldName fieldName = BsGrowUp::s_CurrentField;
+    const FieldName fieldName = CurrentFieldName();
     if (FdInfo::GetAttribute(info.x, info.z, fieldName) != FIELD_ATTRIBUTE_UNKNOWN_31) {
         placer.bits[info.index] &= ~info.bit;
     }
-    if (FdInfo::GetAttribute(info.x - 1, info.z, BsGrowUp::s_CurrentField) != FIELD_ATTRIBUTE_UNKNOWN_80 &&
-        FdInfo::GetAttribute(info.x + 1, info.z, BsGrowUp::s_CurrentField) != FIELD_ATTRIBUTE_UNKNOWN_80 &&
-        FdInfo::GetAttribute(info.x, info.z + 1, BsGrowUp::s_CurrentField) != FIELD_ATTRIBUTE_UNKNOWN_80) {
+    if (FdInfo::GetAttribute(info.x - 1, info.z, CurrentFieldName()) != FIELD_ATTRIBUTE_UNKNOWN_80 &&
+        FdInfo::GetAttribute(info.x + 1, info.z, CurrentFieldName()) != FIELD_ATTRIBUTE_UNKNOWN_80 &&
+        FdInfo::GetAttribute(info.x, info.z + 1, CurrentFieldName()) != FIELD_ATTRIBUTE_UNKNOWN_80) {
         placer.bits[info.index] &= ~info.bit;
     }
     Field* field = BsGrowUp::GetCurrentField();

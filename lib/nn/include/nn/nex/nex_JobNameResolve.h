@@ -41,13 +41,13 @@ public:
     u32 m_ThreadPriority;                          // 0xA4
     s32 m_CoreNo;                                  // 0xA8
     ResolveMethod m_Method;                        // 0xAC
+
+    // the priority and the core of the thread of the name resolution of the NAT jobs (names are ours)
+    static u32 s_ThreadPriority;
+    static s32 s_ThreadCoreNo;
 };
 ASSERT_OFFSET(JobNameResolve, m_Lock, 0x7C);
 ASSERT_OFFSET(JobNameResolve, m_Method, 0xAC);
 ASSERT_SIZE(JobNameResolve, 0xB8);
-
-// the priority and the core of the thread of the name resolution of the NAT jobs
-extern u32 g_NameResolutionThreadPriority;
-extern s32 g_NameResolutionCoreNo;
 } // namespace nex
 } // namespace nn

@@ -58,11 +58,7 @@ SoundTvHandle* (* const s_TvCreateFuncs[])(const SoundTvHandle::CreateArg*) = {
 template <typename T>
 SoundTvHandle* SoundTvHandle::Create(const CreateArg* arg)
 {
-    SoundTvHandle* handle = new (arg->heap, 4) SoundTvHandle;
-    handle->m_pTv = new (arg->heap, 4) T;
-    handle->m_IsStarted = false;
-    handle->m_IsLoaded = false;
-    return handle;
+    return new (arg->heap, 4) SoundTvHandle(new (arg->heap, 4) T);
 }
 
 // 0x0081FFB4

@@ -1356,7 +1356,11 @@ void TalkSeq::Tag10_1(const Tag* tag)
     SvPlayer* player = SvGetCurrentPlayer();
     u32 index;
     if (player != NULL && player->playerInfo.IsValid()) {
-        index = (player->playerInfo.playerData.gender & 1) != 0 ? 1 : 0;
+        if (player->playerInfo.playerData.gender & 1) {
+            index = 1;
+        } else {
+            index = 0;
+        }
     } else {
         index = 0;
     }
@@ -1370,12 +1374,7 @@ void TalkSeq::Tag10_2(const Tag* tag)
     GetTagArgs(tag, labels, 10);
     const SvPlayerHouse* house = PlayerGetOwnHouse2();
     s32 index;
-    if (house != NULL) {
-        index = house->GetLevel();
-        if (static_cast<u32>(index) >= 10 || index < 0) {
-            index = 0;
-        }
-    } else {
+    if (house == NULL || (index = house->GetLevel(), static_cast<u32>(index) >= 10) || index < 0) {
         index = 0;
     }
     Branch(labels[index]);
@@ -1423,10 +1422,10 @@ void TalkSeq::TagBranchHour(const Tag* tag)
     s32 to = labels[1];
     s32 hour = m_pOwner->m_pDate->hour;
     bool isInRange;
-    if (to < from) {
-        isInRange = hour >= from || hour < to;
-    } else {
+    if (to >= from) {
         isInRange = hour >= from && hour < to;
+    } else {
+        isInRange = hour >= from || hour < to;
     }
     u32 index = isInRange ? 2 : 3;
     Branch(labels[index]);
@@ -1797,8 +1796,9 @@ void TalkSeq::Tag10_29(const Tag* tag)
     u32 index = 1;
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL && player->playerInfo.IsValid()) {
+        const SvPlayerInventory* inventory = &player->inventory;
         for (u32 i = 0; i < SvPlayerInventory::SIZE; i++) {
-            const SvFgName* item = player->inventory.GetItem(i);
+            const SvFgName* item = inventory->GetItem(i);
             u32 kind = item->GetItemEatKind();
             if (kind == 1 || kind == 2) {
                 index = 0;

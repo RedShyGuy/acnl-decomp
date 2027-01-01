@@ -1469,7 +1469,7 @@ void ToolBank::SetBoneMatrix(g3d::SkeletalModel* parent, u32 bone)
 {
     SvFgName item(m_Keywords[GetCurrentSlot()].m_Name);
     if (GetItemParamKind(&item) != item::PARAM_KIND_BALLOON) {
-        Func3286CC(this, parent, bone);
+        ::Func3286CC(this, parent, bone);
         return;
     }
     g3d::SkeletalModel* model = GetCurrentModel();

@@ -199,7 +199,10 @@ public:
     void Draw(); // 0x001A6BD8 slot 0x14
 
     // the defaults of the projection; the fovy
-    static f32 ResetPerspectiveParam(); // 0x001A17BC
+    static f32 ResetPerspectiveParam(); // 0x001A17C0
+
+    // (inline, in the source file) starts the music mix of a flag of m_MixFlags unless it is on
+    void StartMix(u8 flag);
 
     // the setting from the table, then the transition (-1: none) from the current placement
     void SetSetting(const Setting* setting, s8 transition); // 0x001A2074
@@ -396,6 +399,8 @@ public:
     // the settings of the three zooms: default, the gallery, the museum rooms 74-79 (and others), the museum rooms
     // 80-84, the overview of a room (STATE_MANUAL_OVERVIEW: small, middle, large room)
     static const u8 s_ZoomSettings[7][3];
+    typedef bool (CameraGame::*IndexFunc)(u8);
+    static IndexFunc const s_IndexFuncs[5];
     // the margins of the three zooms in the museum rooms 74-79
     static const f32 s_MuseumZoomDistances[3];
     // the projection (InitPerspectiveParam) and its defaults

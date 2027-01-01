@@ -196,9 +196,11 @@ void SvInsectConvention::EnterPlayer(const SvPersonalId* player, const SvFgName*
         Func6148BC(&placeVillagers[2], &placeVillagers[1]);
         Func6148BC(&placeVillagers[1], &placeVillagers[0]);
         placeVillagers[0].Func30836C();
-        placePoints[2] = placePoints[1];
-        placePoints[1] = placePoints[0];
+        const u16 old1 = placePoints[1];
+        const u16 old0 = placePoints[0];
         placePoints[0] = points;
+        placePoints[2] = old1;
+        placePoints[1] = old0;
         placeInsects[2] = placeInsects[1];
         placeInsects[1] = placeInsects[0];
         placeInsects[0] = *item;
@@ -207,8 +209,9 @@ void SvInsectConvention::EnterPlayer(const SvPersonalId* player, const SvFgName*
         netgame::AssignPersonalId(&placePlayers[1], player);
         Func6148BC(&placeVillagers[2], &placeVillagers[1]);
         placeVillagers[1].Func30836C();
-        placePoints[2] = placePoints[1];
+        const u16 old1 = placePoints[1];
         placePoints[1] = points;
+        placePoints[2] = old1;
         placeInsects[2] = placeInsects[1];
         placeInsects[1] = *item;
     } else if (placePoints[2] < points) {

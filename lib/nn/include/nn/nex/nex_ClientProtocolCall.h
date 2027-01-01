@@ -48,6 +48,14 @@ public:
     CriticalSection* m_pLock; // 0x00
 };
 
+// (inline) the protocol key of a request: InitMessage of the request broker without its call. A template over the
+// method, because ARMCC gives the original's registers only to a helper with one caller (name is ours)
+template <int METHOD>
+inline void AddRequestKey(Message* pMessage, u16 protocolId, Protocol::_Command type = Protocol::COMMAND_REQUEST)
+{
+    Protocol::AddProtocolKey(pMessage, type, protocolId);
+}
+
 // the results of a call: into the return values, or into temporaries if they are null
 inline void ExtractReturn(Message* pMessage, qResult* pResult)
 {

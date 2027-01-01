@@ -3,7 +3,7 @@
 #include "Bs/dBsMenuCamper.h"
 
 // ctor address unknown
-BsMenuCamper::BsMenuCamper()
+BsMenuCamper::BsMenuCamper() : m_Text1(350, 90)
 {
 }
 

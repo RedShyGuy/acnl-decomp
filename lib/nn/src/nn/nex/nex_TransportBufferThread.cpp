@@ -15,32 +15,37 @@ namespace {
 const s64 IDLE_SLEEP_NS = 100000000;
 } // namespace
 
-// 0x0096C920 (name is ours)
-u8 g_TransportBufferThreadMode = 1;
+// 0x0096C92F (name is ours)
+bool TransportBufferThread::s_Unknown0x96C92F = false;
 // 0x0096C930 (name is ours)
-bool g_UsesTransportBuffer = true;
+bool TransportBufferThread::s_UsesTransportBuffer = true;
 // 0x0096C9C4 (name is ours)
-u32 g_TransportBufferCount = 64;
+u32 TransportBufferThread::s_BufferCount = 64;
 // 0x0096C9C8 (name is ours)
-u32 g_TransportBufferThreadSleepTime = 2;
+u32 TransportBufferThread::s_SleepTime = 2;
 // 0x0096C9CC (name is ours)
-s32 g_TransportBufferThreadPriority = 10;
+s32 TransportBufferThread::s_Priority = 10;
 // 0x0096C9D0 (name is ours)
-s32 g_TransportBufferThreadSendPriority = 10;
+s32 TransportBufferThread::s_SendPriority = 10;
 // 0x0096C9D4 (name is ours)
-u32 g_TransportReceiveCount = 32;
+u32 TransportBufferThread::s_ReceiveCount = 32;
 // 0x0096C9D8 (name is ours)
-u32 g_TransportSendCount = 32;
+u32 TransportBufferThread::s_SendCount = 32;
 // 0x0096C9DC (name is ours)
-s32 g_TransportBufferThreadCoreNo = ObjectThreadRoot::CORE_NO_DEFAULT;
+s32 TransportBufferThread::s_CoreNo = ObjectThreadRoot::CORE_NO_DEFAULT;
+
+void nn::nex::TransportBufferThread::SetUnknown0x96C92F(bool value)
+{
+    s_Unknown0x96C92F = value;
+}
 
 // (inline in SocketTransport)
 nn::nex::TransportBufferThread::TransportBufferThread()
     : m_IsStopRequested(false), m_Context(PseudoSingleton::GetCurrentContext()), m_Lock(LOCK_LEVEL), m_Thread(String(L"Transport Buffer Thread"))
 {
-    m_Thread.m_Priority = g_TransportBufferThreadPriority;
-    if (g_TransportBufferThreadCoreNo != ObjectThreadRoot::CORE_NO_DEFAULT) {
-        m_Thread.m_CoreNo = g_TransportBufferThreadCoreNo;
+    m_Thread.m_Priority = s_Priority;
+    if (s_CoreNo != ObjectThreadRoot::CORE_NO_DEFAULT) {
+        m_Thread.m_CoreNo = s_CoreNo;
     }
 }
 
@@ -58,15 +63,16 @@ void nn::nex::TransportBufferThread::SetPriority(int priority)
 // 0x0039A9D4
 void nn::nex::TransportBufferThread::Run(void* pArgument)
 {
+    u32 context = m_Context;
     if (PseudoSingleton::s_IsContextUsed) {
-        PseudoSingleton::SetContext(m_Context);
+        PseudoSingleton::SetContext(context);
     }
     while (!m_IsStopRequested) {
         if (m_Sockets.size() == 0) {
             OsSleepThread(IDLE_SLEEP_NS);
             continue;
         }
-        Sleep(g_TransportBufferThreadSleepTime);
+        Sleep(s_SleepTime);
         ScopedCS lock(m_Lock);
         for (qSortedVector<u16, QueuingSocket*>::iterator it = m_Sockets.begin(); it != m_Sockets.end(); it++) {
             QueuingSocketTransportBuffer* pSocket = static_cast<QueuingSocketTransportBuffer*>(it->second);

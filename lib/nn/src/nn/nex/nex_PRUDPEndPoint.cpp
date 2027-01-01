@@ -38,29 +38,37 @@ PseudoGlobalVariable<u8> g_PRUDPFunctionsVersion(4);
 PseudoGlobalVariable<u8> g_NextSessionId(0);
 // the supported functions above the version (name is ours)
 // 0x0096CA38 (name is ours)
-u32 g_PRUDPSupportedFunctions = 1;
+u32 PRUDPEndPoint::s_SupportedFunctions = 1;
 // the timeout of the retransmissions instead of the RTO and the settings (name is ours)
 // 0x0096CA34 (name is ours)
-u32 (*g_pRetransmissionTimeoutFunction)(u32 rto, u16 retransmissionCount);
+u32 (*PRUDPEndPoint::s_pRetransmissionTimeoutFunction)(u32 rto, u16 retransmissionCount) = NULL;
 // duplicate unreliable data packets are not dispatched (name is ours)
 // 0x0096C92A (name is ours)
-bool g_IgnoresDuplicates = false;
+bool Network::s_IgnoresDuplicates = false;
 // the connected end points of the main stream are not disconnected by a silent peer (name is ours)
 // 0x0096C933 (name is ours)
-s8 g_KeepsSilentConnections = 0;
+s8 PRUDPEndPoint::s_KeepsSilentConnections = 0;
 // the time of a synchronous connection or disconnection while the core terminates (name is ours)
 // 0x0096C9C0 (name is ours)
-s32 g_TerminationTimeout = 2000;
-// the extra header room of the packets with the setting 0x2C of the transport (defined in another
-// source file, see nex_PacketEncDec.cpp)
-extern const u32 g_Unknown0x899864;
+s32 EndPoint::s_TerminationTimeout = 2000;
 // the PRUDP end points of the main stream are not failed by a full window (name is ours)
 // 0x0096C929 (name is ours)
-u8 g_Unknown0x96C929 = 0;
+u8 Network::s_Unknown0x96C929 = 0;
 // an object of unknown class: a full window fails the connection only if its slot 0x30 knows the
 // node id of the peer; with it, the NAT properties are 3 (name is ours)
 // 0x0096CA28 (name is ours)
-void* g_pUnknown0x96CA28 = NULL;
+void* PRUDPEndPoint::s_pUnknown0x96CA28 = NULL;
+// 0x0096CA2C (name is ours)
+u32 PRUDPEndPoint::s_Unknown0x96CA2C = 0;
+// 0x0096CA30 (name is ours)
+u32 PRUDPEndPoint::s_Unknown0x96CA30 = 0;
+
+// (the original has more statics that only functions use that the linker removed; name is ours)
+void nn::nex::PRUDPEndPoint::ResetUnknownStatics()
+{
+    s_Unknown0x96CA2C = 0;
+    s_Unknown0x96CA30 = 0;
+}
 
 namespace {
 // the flag of _Send for a reliable packet (the others are 2: 0x100, 4: 0x800, 8: m_Unknown0x130,
@@ -90,7 +98,7 @@ inline InetAddress* GetURLAddress(StationURL* pURL)
 inline s32 GetOperationTimeout(s32 timeout)
 {
     if (Core::GetInstance()->GetTerminateImmediately()) {
-        return static_cast<s32>(Core::GetInstance()->m_InterruptTime.m_Value) + g_TerminationTimeout;
+        return static_cast<s32>(Core::GetInstance()->m_InterruptTime.m_Value) + EndPoint::s_TerminationTimeout;
     }
     return timeout;
 }
@@ -182,7 +190,8 @@ inline s64 GetElapsedTime(const Time& now, const Time& time)
 // 0x0035C67C (name is ours)
 void nn::nex::PRUDPEndPointStatistics::Reset()
 {
-    Time now = SystemClock::GetTime();
+    Time now;
+    now = SystemClock::GetTime();
     m_ConnectionId = 0;
     m_MinRTO = static_cast<u32>(-1);
     m_StreamId = 0;
@@ -239,7 +248,7 @@ void nn::nex::PRUDPEndPointStatistics::Reset()
 // 0x003682D4 (name is ours)
 nn::nex::PRUDPEndPoint::PRUDPEndPoint(nn::nex::PRUDPStream* pStream, const nn::nex::StationURL* pURL, nn::nex::LogicalClockTmpl<unsigned short, short>* pStreamSequenceId, unsigned char messageVersion)
     : EndPoint(pStream, pURL), m_PeerPort(0), m_DispatchQueues(1), m_SlidingWindows(1), m_RTT(pStream->GetThisSettings()->m_Unknown0x84),
-      m_LastSendTime(0), m_LastReceiveTime(0), m_Fragments(1), m_FragmentIds(1), m_Unknown0x160(0), m_PendingAcks(1),
+      m_LastSendTime(), m_LastReceiveTime(), m_Fragments(1), m_FragmentIds(1), m_Unknown0x160(0), m_PendingAcks(1),
       m_SendProfiling(L"Send", 1000)
 {
     m_Statistics.Reset();
@@ -257,7 +266,7 @@ nn::nex::PRUDPEndPoint::PRUDPEndPoint(nn::nex::PRUDPStream* pStream, const nn::n
     m_FaultEvent = 0;
     m_MessageVersion = messageVersion;
     m_SupportedFunctions = 0;
-    m_SupportedFunctions = g_PRUDPFunctionsVersion.Get() | (g_PRUDPSupportedFunctions << 8);
+    m_SupportedFunctions = g_PRUDPFunctionsVersion.Get() | (s_SupportedFunctions << 8);
     u8 type = m_pStream->m_Type;
     if ((type != 10 && type != 2) || Stream::GetSettings(static_cast<Stream::Type>(type))->m_Unknown0x99 != 2) {
         // without the functions of the bit 8
@@ -347,7 +356,7 @@ bool nn::nex::PRUDPEndPoint::GetStatistics(void* pStatistics)
     ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     // (all but the first words)
     memcpy(&pOut->m_ResetTime, &m_Statistics.m_ResetTime, offsetof(PRUDPEndPointStatistics, m_LastPongSequenceId) + 4 - offsetof(PRUDPEndPointStatistics, m_ResetTime));
-    pOut->m_StreamId = static_cast<u8>(m_URL.GetParamValue(StationURL::KEY_STREAM_ID, 0));
+    pOut->m_StreamId = static_cast<u8>(m_URL.GetParamValue(StationURLKey::STREAM_ID, 0));
     pOut->m_ConnectionId = m_ConnectionId;
     pOut->m_SessionId = m_SessionId;
     pOut->m_PeerSessionId = m_PeerSessionId;
@@ -492,10 +501,7 @@ void nn::nex::PRUDPEndPoint::SignalFaultEvent(unsigned int error, bool isProcess
 // 0x0035D984 slot 0x8C | fefates:bytes
 void nn::nex::PRUDPEndPoint::SetEncryptionKey(const nn::nex::Key& key)
 {
-    m_EncDec.m_ReliableKey = key;
-    m_EncDec.m_Encryptions[0]->SetKey(key);
-    m_EncDec.m_Decryptions[0]->SetKey(key);
-    m_EncDec.ReinitUserReliableSubStreams();
+    m_EncDec.SetReliableKey(key);
 }
 
 // 0x00362FFC slot 0x90 | slot vf_0x90 of nn::nex::EndPoint
@@ -574,7 +580,7 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::SendPacket(nn::nex::PacketOut* pPacket)
     if (m_pStream->GetThisSettings()->m_Unknown0x68) {
         m_LastSendTime = SystemClock::GetTime();
     }
-    GetStream()->Send(m_PeerPort, static_cast<u8>(m_URL.GetParamValue(StationURL::KEY_STREAM_ID, 0)), pPacket, &m_EncDec.m_ReliableKey);
+    GetStream()->Send(m_PeerPort, static_cast<u8>(m_URL.GetParamValue(StationURLKey::STREAM_ID, 0)), pPacket, &m_EncDec.m_ReliableKey);
     return qResult(qResult::SUCCESS);
 }
 
@@ -593,7 +599,7 @@ void nn::nex::PRUDPEndPoint::TimeToPing()
         return;
     }
     if (static_cast<s64>(GetMaxSilenceTime()) - GetElapsedTime(now, m_LastReceiveTime) < 0) {
-        if ((IsConnected() & g_KeepsSilentConnections) && m_pStream->m_pEventHandler->SwitchToRoutingConnection(this)) {
+        if ((IsConnected() & s_KeepsSilentConnections) && m_pStream->m_pEventHandler->SwitchToRoutingConnection(this)) {
             return;
         }
         m_FaultReason = 11;
@@ -643,7 +649,7 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::_Disconnect(CompletionCallback pCallbac
     }
     {
         // synchronous
-        SpinTest spin(SPIN_SLEEP_TIME, Core::GetInstance()->GetTerminateImmediately() ? g_TerminationTimeout : timeout);
+        SpinTest spin(SPIN_SLEEP_TIME, Core::GetInstance()->GetTerminateImmediately() ? s_TerminationTimeout : timeout);
         spin.m_Mode = 2;
         if (Core::GetInstance()->GetTerminateImmediately()) {
             while (IsDisconnecting()) {
@@ -696,7 +702,7 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::_Connect(nn::nex::Buffer* pConnectData,
     }
     {
         // synchronous
-        SpinTest spin(SPIN_SLEEP_TIME, Core::GetInstance()->GetTerminateImmediately() ? g_TerminationTimeout : timeout);
+        SpinTest spin(SPIN_SLEEP_TIME, Core::GetInstance()->GetTerminateImmediately() ? s_TerminationTimeout : timeout);
         spin.m_Mode = 2;
         if (Core::GetInstance()->GetTerminateImmediately()) {
             while (IsConnecting()) {
@@ -751,8 +757,8 @@ void nn::nex::PRUDPEndPoint::TransmitPacket(nn::nex::PacketOut* pPacket)
     }
     StreamSettings* pSettings = m_pStream->GetThisSettings();
     u32 timeout;
-    if (g_pRetransmissionTimeoutFunction != NULL) {
-        timeout = g_pRetransmissionTimeoutFunction(m_RTT.GetRTO(), pPacket->m_Unknown0x120);
+    if (s_pRetransmissionTimeoutFunction != NULL) {
+        timeout = s_pRetransmissionTimeoutFunction(m_RTT.GetRTO(), pPacket->m_Unknown0x120);
     } else {
         u32 base = (pPacket->m_TypeFlags & Packet::TYPE_MASK) == Packet::TYPE_SYN ? pSettings->m_Unknown0x88 : m_RTT.GetRTO();
         f32 factor = pSettings->m_Unknown0x80 > pPacket->m_Unknown0x120 ? pSettings->m_Unknown0x78 : pSettings->m_Unknown0x7C;
@@ -766,7 +772,7 @@ void nn::nex::PRUDPEndPoint::TransmitPacket(nn::nex::PacketOut* pPacket)
     if (m_pStream->GetThisSettings()->m_Unknown0x68) {
         m_LastSendTime = SystemClock::GetTime();
     }
-    if (!GetStream()->Send(m_PeerPort, static_cast<u8>(m_URL.GetParamValue(StationURL::KEY_STREAM_ID, 0)), pPacket, &m_EncDec.m_ReliableKey)) {
+    if (!GetStream()->Send(m_PeerPort, static_cast<u8>(m_URL.GetParamValue(StationURLKey::STREAM_ID, 0)), pPacket, &m_EncDec.m_ReliableKey)) {
         m_Statistics.m_SendFailures++;
     }
 }
@@ -1210,7 +1216,7 @@ void nn::nex::PRUDPEndPoint::ProcessPacket(nn::nex::PacketIn* pPacket)
                 }
             } else {
                 m_Statistics.m_DuplicatePackets++;
-                if (g_IgnoresDuplicates) {
+                if (Network::s_IgnoresDuplicates) {
                     isDispatched = false;
                 }
             }
@@ -1330,13 +1336,13 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::ProcessFullWindow()
         return result;
     }
     if (type == 1) {
-        if (g_Unknown0x96C929 == 1) {
+        if (Network::s_Unknown0x96C929 == 1) {
             return result;
         }
-        if (g_pUnknown0x96CA28 != NULL) {
+        if (s_pUnknown0x96CA28 != NULL) {
             // slot 0x30 of the object (its class is not known)
             typedef bool (*Function)(void* pObject, u16 nodeId);
-            if (!(*reinterpret_cast<Function**>(g_pUnknown0x96CA28))[12](g_pUnknown0x96CA28, static_cast<u16>(m_URL.GetParamValue(StationURL::KEY_NODE_ID, 0)))) {
+            if (!(*reinterpret_cast<Function**>(s_pUnknown0x96CA28))[12](s_pUnknown0x96CA28, static_cast<u16>(m_URL.GetParamValue(StationURLKey::NODE_ID, 0)))) {
                 return result;
             }
         }
@@ -1568,7 +1574,8 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::_Send(nn::nex::Buffer* pBuffer, unsigne
     u32 bufferSize = Network::GetInstance()->m_pRootTransport->m_MaxPacketSize;
     u32 maxPayloadSize = Network::GetInstance()->m_pRootTransport->m_MaxPacketSize - 64;
     if (Network::GetInstance()->m_pRootTransport->GetRelay()->m_IsEnabled) {
-        maxPayloadSize -= g_Unknown0x899864;
+        const u32& overhead = RelayMessage::OVERHEAD;
+        maxPayloadSize -= overhead;
     } else if (Network::GetInstance()->m_pRootTransport->GetRouter()->m_IsEnabled || m_MessageVersion == 0 || (m_MessageVersion == 1 && (m_SupportedFunctions & 0xFF) == 0)) {
         maxPayloadSize -= 36;
     }
@@ -1762,8 +1769,7 @@ void nn::nex::PRUDPEndPoint::DispatchUnreliablePacket(nn::nex::PacketIn* pPacket
     if (!Defrag(pPacket)) {
         return;
     }
-    u8 substreamId = pPacket->m_SubstreamId;
-    DispatchData(m_Fragments[substreamId], pPacket);
+    DispatchData(m_Fragments[pPacket->m_SubstreamId], pPacket);
     m_FragmentIds[pPacket->m_SubstreamId] = 1;
     m_Fragments[pPacket->m_SubstreamId]->ReleaseRef();
     m_Fragments[pPacket->m_SubstreamId] = NULL;
@@ -1772,7 +1778,7 @@ void nn::nex::PRUDPEndPoint::DispatchUnreliablePacket(nn::nex::PacketIn* pPacket
 // 0x00367D04 (name is ours)
 void nn::nex::PRUDPEndPoint::StopPing()
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Scheduler::GetInstanceInline()->m_Lock);
     if (m_pPingPacket != NULL) {
         GetStream()->m_TimeoutManager.UnschedulePacketTimeout(m_pPingPacket);
         m_pPingPacket->ReleaseRef();
@@ -1783,14 +1789,10 @@ void nn::nex::PRUDPEndPoint::StopPing()
 // 0x0036813C (name is ours)
 void nn::nex::PRUDPEndPoint::UpdateRTT(nn::nex::Time time, nn::nex::PacketOut* pPacket)
 {
-    m_RTT.Adjust(static_cast<u32>(time.m_Value) - static_cast<u32>(pPacket->m_Unknown0x100.m_Value));
+    m_RTT.Adjust(static_cast<u32>((time - pPacket->m_Unknown0x100).m_Value));
     u32 rto = m_RTT.GetRTO();
-    if (m_Statistics.m_MaxRTO < rto) {
-        m_Statistics.m_MaxRTO = rto;
-    }
-    if (m_Statistics.m_MinRTO > rto) {
-        m_Statistics.m_MinRTO = rto;
-    }
+    m_Statistics.m_MaxRTO = m_Statistics.m_MaxRTO < rto ? rto : m_Statistics.m_MaxRTO;
+    m_Statistics.m_MinRTO = m_Statistics.m_MinRTO < rto ? m_Statistics.m_MinRTO : rto;
 }
 
 // 0x00368204 | fefates:bytes [tier B]

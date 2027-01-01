@@ -1,3 +1,4 @@
+#define MD5CONTEXT_OUTOFLINE_DTOR
 #include "nn/crypto/crypto_Md5Context.h"
 #include "nn/nstd/nstd_String.h"
 #include <string.h>

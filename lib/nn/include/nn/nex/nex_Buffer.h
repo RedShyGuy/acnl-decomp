@@ -85,8 +85,6 @@ public:
     u8 m_Flags;         // 0x1C
     u8 m_TTL;           // 0x1D (the time to live of the packet; 0: the default one)
     u8 m_Unknown0x1E;   // 0x1E
-
-    static u32 s_DefaultBufferSize;
 };
 ASSERT_SIZE(Buffer, 0x20);
 } // namespace nex

@@ -16,8 +16,6 @@
 
 namespace nn {
 namespace nex {
-// the object of the platform that makes the transport adapter (PRUDPEndPoint)
-extern void* g_pUnknown0x96CA28;
 
 namespace {
 // the key of the P2P checksum unless one is configured
@@ -61,19 +59,19 @@ u8 g_DefaultChecksumKey[] = {
 };
 
 // 0x0096C925 (name is ours)
-u8 g_CompressionMode = 0;
+u8 Network::s_CompressionMode = 0;
 // 0x0096C926 (name is ours)
-bool g_UsesEncryption = true;
+bool Network::s_UsesEncryption = true;
 // 0x0096C927 (name is ours)
-bool g_UsesSecureChecksum = true;
+bool Network::s_UsesSecureChecksum = true;
 // 0x0096C928 (name is ours)
-bool g_UsesP2PChecksum = true;
+bool Network::s_UsesP2PChecksum = true;
 // 0x0096C9A0 (name is ours)
-u32 g_P2PChecksumKeyLength = 0;
+u32 Network::s_P2PChecksumKeyLength = 0;
 // 0x0096C9A4 (name is ours)
-s32 g_CompressionWindowBits = -1;
+s32 Network::s_CompressionWindowBits = -1;
 // 0x0096C9A8 (name is ours)
-s32 g_CompressionMemoryLevel = -1;
+s32 Network::s_CompressionMemoryLevel = -1;
 // 0x00AE0478 (name is ours)
 u8 g_P2PChecksumKey[32];
 
@@ -90,7 +88,7 @@ void nn::nex::Network::AddStationURL(const nn::nex::StationURL& url)
 }
 
 // 0x003D2828 | fefates:callgraph [tier C]
-nn::nex::Network* nn::nex::Network::GetInstance()
+__attribute__((noinline)) nn::nex::Network* nn::nex::Network::GetInstance()
 {
     u32 context = PseudoSingleton::GetCurrentContext();
     InstanceControl* pInstance = InstanceTable::s_Instance.GetInstance(KIND, context);
@@ -138,8 +136,8 @@ bool nn::nex::Network::ReplaceLocalURL(const nn::nex::StationURL& target, const 
 void nn::nex::Network::InitP2PChecksumAlgorithmKey()
 {
     MD5ChecksumWithKey* pChecksum = m_pP2PChecksum;
-    if (g_P2PChecksumKeyLength != 0) {
-        Key key(g_P2PChecksumKey, g_P2PChecksumKeyLength);
+    if (s_P2PChecksumKeyLength != 0) {
+        Key key(g_P2PChecksumKey, s_P2PChecksumKeyLength);
         SetChecksumKey(pChecksum, key);
     } else {
         Key key(g_DefaultChecksumKey, DEFAULT_CHECKSUM_KEY_LENGTH);
@@ -150,10 +148,10 @@ void nn::nex::Network::InitP2PChecksumAlgorithmKey()
 // 0x003D2DC4 (name is ours)
 void nn::nex::Network::AcquireInstance()
 {
-    if (GetInstance() != NULL) {
-        GetInstance()->AcquireRef();
-    } else {
+    if (GetInstance() == NULL) {
         new Network();
+    } else {
+        GetInstance()->AcquireRef();
     }
 }
 
@@ -167,8 +165,8 @@ nn::nex::Network::Network()
     }
     Core::AcquireInstance();
     m_pTransportAdapter = NULL;
-    if (g_pUnknown0x96CA28 != NULL) {
-        m_pTransportAdapter = CreateTransportAdapter(g_pUnknown0x96CA28);
+    if (PRUDPEndPoint::s_pUnknown0x96CA28 != NULL) {
+        m_pTransportAdapter = CreateTransportAdapter(PRUDPEndPoint::s_pUnknown0x96CA28);
         TransportAdapter::s_pInstance = m_pTransportAdapter;
     } else {
         TransportAdapter::s_pInstance = &TransportAdapter::s_DefaultInstance;
@@ -181,19 +179,19 @@ nn::nex::Network::Network()
     m_pRootTransport->Start();
     m_pNATTraversalEngine = new NATTraversalEngine();
     m_pCompression = NULL;
-    if (g_CompressionMode != 0 && g_CompressionMode == 1) {
-        m_pCompression = new ZLibCompression(g_CompressionWindowBits, g_CompressionMemoryLevel);
+    if (s_CompressionMode != 0 && s_CompressionMode == 1) {
+        m_pCompression = new ZLibCompression(s_CompressionWindowBits, s_CompressionMemoryLevel);
     }
     Stream::GetSettings(STREAM_TYPE_RV_SECURE)->m_pCompressionAlgorithm = m_pCompression;
     Stream::GetSettings(STREAM_TYPE_RV)->m_pCompressionAlgorithm = m_pCompression;
-    if (g_UsesEncryption) {
+    if (s_UsesEncryption) {
         Stream::GetSettings(STREAM_TYPE_RV_SECURE)->m_pEncryptionAlgorithm = &m_Encryption;
         Stream::GetSettings(STREAM_TYPE_RV)->m_pEncryptionAlgorithm = &m_Encryption;
     }
     m_pChecksum = new HMACChecksum();
     u8 key[sizeof(DEFAULT_P2P_KEY)];
     memcpy(key, DEFAULT_P2P_KEY, sizeof(key));
-    g_P2PChecksumKeyLength = sizeof(key);
+    s_P2PChecksumKeyLength = sizeof(key);
     memcpy(g_P2PChecksumKey, key, sizeof(key));
     m_pP2PChecksum = new MD5ChecksumWithKey();
     {
@@ -202,10 +200,10 @@ nn::nex::Network::Network()
         SetChecksumKey(pChecksum, defaultKey);
     }
     InitP2PChecksumAlgorithmKey();
-    if (g_UsesSecureChecksum) {
+    if (s_UsesSecureChecksum) {
         Stream::GetSettings(STREAM_TYPE_SECURE)->m_pChecksumAlgorithm = m_pChecksum;
     }
-    if (g_UsesP2PChecksum) {
+    if (s_UsesP2PChecksum) {
         if (Stream::GetSettings(STREAM_TYPE_P2P_9)->m_pChecksumAlgorithm == NULL) {
             Stream::GetSettings(STREAM_TYPE_P2P_9)->m_pChecksumAlgorithm = m_pP2PChecksum;
         }
@@ -243,7 +241,7 @@ nn::nex::Network::~Network()
     m_pRootTransport = NULL;
     Core::ReleaseInstance();
     if (m_pTransportAdapter != NULL) {
-        DeleteTransportAdapter(g_pUnknown0x96CA28, m_pTransportAdapter);
+        DeleteTransportAdapter(PRUDPEndPoint::s_pUnknown0x96CA28, m_pTransportAdapter);
         m_pTransportAdapter = NULL;
     }
     if (m_pCompression != NULL) {
@@ -270,8 +268,7 @@ nn::nex::Network::~Network()
 // 0x0072E438 (name is ours)
 void nn::nex::Network::GetStationURLs(nn::nex::qList<nn::nex::StationURL>& urls)
 {
-    ScopedCS lock(m_StationUrls.m_Lock);
-    urls = m_StationUrls.m_List;
+    m_StationUrls.CopyTo(urls);
 }
 
 // 0x007D6DE8

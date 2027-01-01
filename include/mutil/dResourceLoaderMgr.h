@@ -9,7 +9,7 @@
 // in the template area; the other instances are inline everywhere)
 namespace mutil {
 template <>
-void BaseResourceMgr<g3d::ResourceLoader, 2>::Initialize(sead::Heap* parent, u32 size);
+bool BaseResourceMgr<g3d::ResourceLoader, 2>::Initialize(sead::Heap* parent, u32 size);
 template <>
 ResourceKey BaseResourceMgr<g3d::ResourceLoader, 2>::Load(const char* name);
 template <>

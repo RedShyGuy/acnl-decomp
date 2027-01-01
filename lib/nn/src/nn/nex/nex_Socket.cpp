@@ -4,6 +4,10 @@
 
 namespace nn {
 namespace nex {
+static void SetSocketTTL(SocketDriver::Socket* pSocket, u8 ttl)
+{
+    pSocket->SetTTL(ttl);
+}
 // 0x003D0B98 slot 0x10
 s32 nn::nex::Socket::ReceiveNonBlocking(nn::nex::Buffer* pBuffer, nn::nex::InetAddress* pAddress)
 {
@@ -31,15 +35,21 @@ bool nn::nex::Socket::Bind(nn::nex::InetAddress* pAddress, bool unknown)
 // 0x003D0C8C | mk7dlp:bytes [tier A]
 bool nn::nex::Socket::Open(bool isDatagram)
 {
-    m_IsDatagram = isDatagram;
-    if (m_pSocket == NULL) {
-        return false;
+    Socket* pSocket = this;
+    pSocket->m_IsDatagram = isDatagram;
+    if (m_pSocket != NULL) {
+        SocketDriver::_TrafficType type;
+        if (!isDatagram) {
+            type = SocketDriver::TRAFFIC_TYPE_STREAM;
+        } else {
+            type = SocketDriver::TRAFFIC_TYPE_DATAGRAM;
+        }
+        if (m_pSocket->Open(type)) {
+            m_State = STATE_OPEN;
+            return true;
+        }
     }
-    if (!m_pSocket->Open(isDatagram ? SocketDriver::TRAFFIC_TYPE_DATAGRAM : SocketDriver::TRAFFIC_TYPE_STREAM)) {
-        return false;
-    }
-    m_State = STATE_OPEN;
-    return true;
+    return false;
 }
 
 // 0x003D0CDC slot 0x0C
@@ -55,7 +65,7 @@ s32 nn::nex::Socket::Receive(nn::nex::Buffer* pBuffer, nn::nex::InetAddress* pAd
 }
 
 // 0x003D0D28
-s32 nn::nex::Socket::SendTo(unsigned char* pData, unsigned int size, const nn::nex::InetAddress* pAddress)
+__attribute__((noinline)) s32 nn::nex::Socket::SendTo(unsigned char* pData, unsigned int size, const nn::nex::InetAddress* pAddress)
 {
     if (!m_IsAvailable || m_pSocket == NULL) {
         return RESULT_ERROR;
@@ -88,11 +98,11 @@ s32 nn::nex::Socket::Send(nn::nex::Buffer* pBuffer, nn::nex::InetAddress* pAddre
 {
     u8 ttl = pBuffer->m_TTL;
     if (ttl != 0) {
-        m_pSocket->SetTTL(ttl);
+        SetSocketTTL(m_pSocket, ttl);
     }
     s32 result = SendTo(pBuffer->m_pData + pBuffer->m_HeaderSize, pBuffer->m_ContentSize, pAddress);
     if (ttl != 0) {
-        m_pSocket->SetTTL(DEFAULT_TTL);
+        SetSocketTTL(m_pSocket, DEFAULT_TTL);
     }
     return result;
 }

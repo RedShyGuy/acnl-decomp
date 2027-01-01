@@ -51,7 +51,7 @@ bool IsMultiplePlayer()
 }
 
 // 0x00300838 | libgarden
-bool IsMultiPlayer()
+__declspec(noinline) bool IsMultiPlayer()
 {
     return NetGameMgr::s_pInstance->IsMultiPlayer();
 }
@@ -64,7 +64,7 @@ bool IsMultiPlayerEntry(const AcObjectBase* /* object */)
 }
 
 // 0x00305ED8 | libgarden
-Type GetNetgameType()
+__declspec(noinline) Type GetNetgameType()
 {
     return NetGameMgr::s_pInstance->m_Type;
 }
@@ -76,7 +76,7 @@ bool IsHost()
 }
 
 // 0x00305EF0 (name after libgarden)
-PlayerNo GetMyPlayerNo()
+__declspec(noinline) __declspec(noinline) PlayerNo GetMyPlayerNo()
 {
     return NetGameMgr::s_pInstance->GetMyPlayerNo();
 }
@@ -307,8 +307,8 @@ void UpdateState(u32 id, const void* value, bool shouldSend)
 // 0x00625C24 (name is ours)
 bool AreAllPlayersInSave()
 {
-    StageMgr& stageMgr = NetGameMgr::s_pInstance->m_StageMgr;
-    return stageMgr.AreAllPlayersIn(stage::NAME_SAVE) && stageMgr.GetTransitioningPlayer() >= PLAYER_NO_MAX;
+    return NetGameMgr::s_pInstance->m_StageMgr.AreAllPlayersIn(stage::NAME_SAVE) &&
+           NetGameMgr::s_pInstance->m_StageMgr.GetTransitioningPlayer() >= PLAYER_NO_MAX;
 }
 
 // 0x00625C68 (name is ours)
@@ -416,11 +416,18 @@ bool IsSaveDemoWaiting()
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     u8 state = mgr->m_SaveDemoMgr.m_State;
-    return mgr->GetMyPlayerNo() != PLAYER_NO_HOST ? state == 7 : state == 10;
+    if (mgr->GetMyPlayerNo() != PLAYER_NO_HOST) {
+        if (state == 7) {
+            return true;
+        }
+    } else if (state == 10) {
+        return true;
+    }
+    return false;
 }
 
 // 0x00626D24 (name is ours)
-s32 GetLockResult()
+__declspec(noinline) s32 GetLockResult()
 {
     return NetGameMgr::s_pInstance->GetLockResult();
 }
@@ -441,11 +448,10 @@ void SetJoinFinished()
 // 0x00626D5C (name is ours)
 void ConfirmSave()
 {
-    NetGameMgr* mgr = NetGameMgr::s_pInstance;
-    if (mgr->GetMyPlayerNo() != PLAYER_NO_HOST) {
-        mgr->SendPacketBatch(PLAYER_NO_HOST, NULL, NULL, 0, SYSTEM_PACKET_SAVE_READY, 0, 0, 0);
+    if (NetGameMgr::s_pInstance->GetMyPlayerNo() != PLAYER_NO_HOST) {
+        NetGameMgr::s_pInstance->SendPacketBatch(PLAYER_NO_HOST, NULL, NULL, 0, SYSTEM_PACKET_SAVE_READY, 0, 0, 0);
     } else {
-        mgr->m_SaveDemoMgr.m_Confirm.Add(PLAYER_NO_HOST);
+        NetGameMgr::s_pInstance->m_SaveDemoMgr.m_Confirm.Add(PLAYER_NO_HOST);
     }
 }
 
@@ -471,17 +477,17 @@ bool RequestLock1()
 // 0x00626E00 (name is ours)
 bool CanSendToAll(PlayerNo player)
 {
-    NetGameMgr* mgr = NetGameMgr::s_pInstance;
-    if (mgr->GetMyPlayerNo() != PLAYER_NO_HOST) {
-        return false;
-    }
-    for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
-        PlayerNo no = static_cast<PlayerNo>(i);
-        if (no != PLAYER_NO_HOST && (mgr->IsExisting(no) || player == no) && !mgr->CanSend(no, false, 0)) {
-            return false;
+    if (NetGameMgr::s_pInstance->GetMyPlayerNo() == PLAYER_NO_HOST) {
+        for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
+            PlayerNo no = static_cast<PlayerNo>(i);
+            if (no != PLAYER_NO_HOST && (NetGameMgr::s_pInstance->IsExisting(no) || player == no) &&
+                !NetGameMgr::s_pInstance->CanSend(no, false, 0)) {
+                return false;
+            }
         }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // 0x00626E84 (name is ours)
@@ -533,11 +539,17 @@ bool IsSaveDemoDone()
     return NetGameMgr::s_pInstance->m_SaveDemoMgr.m_IsDone;
 }
 
+// (inlined) MachineBitTable::IsSet on the bits themselves (they are loaded before GetMask is called)
+static inline bool IsSetIn(u8 bits, PlayerNo player)
+{
+    return (bits & GetMask(player)) != 0;
+}
+
 // 0x006272B4 (name is ours)
 bool IsMySaveConfirmed()
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
-    return mgr->m_SaveDemoMgr.m_Confirm.IsSet(mgr->m_MyPlayerNo);
+    return IsSetIn(mgr->m_SaveDemoMgr.m_Confirm.GetBit(), mgr->m_MyPlayerNo);
 }
 
 // 0x006272E4 (name is ours)
@@ -713,7 +725,7 @@ void OnSessionEnd(PlayerNo /* player */, const MachineBitTable* /* others */)
     Func582F4C();
     Func30048C(1, 1);
     for (u32 i = 0; i < PLAYER_NO_MAX; i++) {
-        ftr::ClearSeatRequest(i, 0);
+        ftr::ClearSeatRequest(static_cast<u8>(i), 0);
     }
     Func3043F4(&g_UnknownA83000);
     NpcNetShareInfo::s_pInstance->Reset();
@@ -825,10 +837,8 @@ bool netgame::IslandMgr::CanDoTrip() const
 // 0x0075F104 (name is ours)
 bool netgame::IslandMgr::IsDepartingInRandomMatch() const
 {
-    if (!netgame::IsMultiPlayer() || GetNetgameType() != TYPE_RANDOM_MATCH) {
-        return false;
-    }
-    return m_PlayersThatDepartForTour.IsSet(netgame::GetMyPlayerNo());
+    return netgame::IsMultiPlayer() && GetNetgameType() == TYPE_RANDOM_MATCH &&
+           IsSetIn(m_PlayersThatDepartForTour.GetBit(), netgame::GetMyPlayerNo());
 }
 
 // 0x0075F140 (name after libgarden)
@@ -934,11 +944,13 @@ u32 netgame::MatchingList::GetEntryNum() const
 // 0x00760744 (name is ours)
 bool netgame::NetGameMgr::BestFriendMgr::IsConnectPending() const
 {
-    if (!m_IsDisconnecting && !m_IsConnectRequested) {
-        return false;
+    if (m_IsDisconnecting || m_IsConnectRequested) {
+        if (!netgame::IsMultiPlayer() &&
+            !NetGameMgr::s_pInstance->m_ConnectMgr.IsConnectingOrDisconnecting(ConnectMgr::CONNECTION_LOCAL)) {
+            return true;
+        }
     }
-    return !netgame::IsMultiPlayer() &&
-           !NetGameMgr::s_pInstance->m_ConnectMgr.IsConnectingOrDisconnecting(ConnectMgr::CONNECTION_LOCAL);
+    return false;
 }
 
 // 0x0076079C (name is ours)

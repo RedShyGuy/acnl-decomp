@@ -18,8 +18,8 @@ class GameIcon
 {
 public:
     GameIcon(); // ctor candidate(s) 0x00787A28 (unverified)
-    virtual void vf_0x00(); // 0x006A968C slot 0x00 | virtual slot, introduced by GameIcon
-    virtual void vf_0x04(); // 0x006A9644 slot 0x04 | virtual slot, introduced by GameIcon
+    virtual ~GameIcon(); // 0x006A968C slot 0x00
+    // 0x006A9644 (deleting dtor)
 
     // load "CecMessageIcon" / "CecMessageBoxIcon" (true if it is there)
     bool LoadCecMessageIcon(sead::Heap* heap); // 0x006A9460 (name is ours)

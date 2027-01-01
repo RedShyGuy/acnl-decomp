@@ -252,7 +252,7 @@ s32 BsNpcMgr::PassToNpc(u32 actorId, const void* arg)
 // 0x006963CC
 bool BsNpcMgr::PassToNpcOfKind(u8 kind, const void* arg)
 {
-    for (AcNpc** it = m_Npcs.first; it != m_Npcs.last; it++) {
+    for (AcNpc** it = m_Npcs.first, **end = m_Npcs.last; it != end; it++) {
         AcNpc* npc = *it;
         if (npc != NULL && npc->m_NetIndex == kind) {
             return npc->vf_0xEC(arg);
@@ -478,7 +478,7 @@ bool IsStandableUnit(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 /* arg */
     s32 z;
     FdInfo::ToUnit(x, z, blockX, blockZ, unitX, unitZ);
     const f32 limit = Func6FA0C4() - 2.0f;
-    const bool isHigh = FdInfo::GetUnitHeight(x, z, FIELD_NAME_CURRENT) >= limit;
+    const s32 isHigh = FdInfo::GetUnitHeight(x, z, FIELD_NAME_CURRENT) >= limit;
     if (!Func51FDB8(x, z, true, true)) {
         return false;
     }
@@ -493,7 +493,8 @@ bool BsNpcMgr::IsKappnUnlocked()
     if (player == NULL) {
         return false;
     }
-    return player->playerFlags.unlockedKappn;
+    const u32 unlocked = player->playerFlags.unlockedKappn;
+    return unlocked != 0;
 }
 
 // 0x0069639C
@@ -1301,8 +1302,7 @@ void BsNpcMgr::Func699540()
         return;
     }
     SvNpc* npcs = GetGardenPlus()->data.npcData.villagers.npcs;
-    const s32 house = stage::GetNpcHouseIndex(stage::GetCurrent());
-    if (house != SvVillagers::FromNpcs(npcs)->Func119244() && index < 2) {
+    if (stage::GetNpcHouseIndex(stage::GetCurrent()) != SvVillagers::FromNpcs(npcs)->Func119244() && index < 2) {
         Func51E3EC(index + 1);
     }
 }
@@ -1859,7 +1859,7 @@ void BsNpcMgr::CalcStageControl()
     if (npc == NULL) {
         return;
     }
-    if (BsStrcMgr::s_InitState != 255 || BsStrcMgr::s_pInstance == NULL) {
+    if (BsStrcMgr::s_InitState != 255 || !BsStrcMgr::s_pInstance) {
         return;
     }
     void* house = BsStrcMgr::s_pInstance->FindVillagerHouse(m_Frame);
@@ -2039,7 +2039,7 @@ void BsNpcMgr::Func69B33C(u32 dx, u32 dz)
 // 0x0069B3F4
 s32 BsNpcMgr::PassToNpcOfKindF0(u8 kind)
 {
-    for (AcNpc** it = m_Npcs.first; it != m_Npcs.last; it++) {
+    for (AcNpc** it = m_Npcs.first, **end = m_Npcs.last; it != end; it++) {
         AcNpc* npc = *it;
         if (npc != NULL && npc->m_NetIndex == kind) {
             return npc->vf_0xF0();
@@ -2644,7 +2644,7 @@ bool BsNpcMgr::CreateSpecialDayNpc()
 // 0x0069D290
 s32 BsNpcMgr::PassToNpcOfKind57A600(u8 kind, const void* arg)
 {
-    for (AcNpc** it = m_Npcs.first; it != m_Npcs.last; it++) {
+    for (AcNpc** it = m_Npcs.first, **end = m_Npcs.last; it != end; it++) {
         AcNpc* npc = *it;
         if (npc != NULL && npc->m_NetIndex == kind) {
             return npc->Func57A600(arg);
@@ -4284,7 +4284,7 @@ void BsNpcMgr::Func6A1F94(BitSet32* set)
 // 0x006A22C4
 bool BsNpcMgr::PassToNpcOfKind57A8FC(u8 kind)
 {
-    for (AcNpc** it = m_Npcs.first; it != m_Npcs.last; it++) {
+    for (AcNpc** it = m_Npcs.first, **end = m_Npcs.last; it != end; it++) {
         AcNpc* npc = *it;
         if (npc != NULL && npc->m_NetIndex == kind) {
             return npc->Func57A8FC();
@@ -4771,12 +4771,14 @@ bool BsNpcMgr::CreateShopNpcs(u32 bankNum)
 }
 
 // 0x0069605C
-void BsNpcMgr::CreateNpc(ProcName name, u32 arg, const nn::math::VEC3* position, const math::Angle16Vec3* rotation)
+oml::framework::Process* BsNpcMgr::CreateNpc(ProcName name, u32 arg, const nn::math::VEC3* position,
+                                             const math::Angle16Vec3* rotation)
 {
     oml::framework::Process* actor = Actor::Create(name, this, arg, position, rotation);
     if (actor != NULL) {
         m_Npcs.PushBackFast(static_cast<AcNpc*>(actor));
     }
+    return actor;
 }
 
 // 0x0018D83C (name is ours)
@@ -4790,6 +4792,7 @@ void CollectSettledVillagers(BitSet32* set, bool needsHostMemory)
     }
     SvNpc* npcs = GetGardenPlus()->data.npcData.villagers.npcs;
     const s32 excluded = GetSickVillager(npcs, false);
+    SvPersonalId* hostId = &host->playerInfo;
     for (s32 i = 0; i < 10; i++) {
         if (i == excluded) {
             continue;
@@ -4804,7 +4807,7 @@ void CollectSettledVillagers(BitSet32* set, bool needsHostMemory)
         if (Func119FE4(npc)) {
             continue;
         }
-        if (needsHostMemory && !Func11A7DC(npc, &host->playerInfo)) {
+        if (needsHostMemory && !Func11A7DC(npc, hostId)) {
             continue;
         }
         set->Add(i);

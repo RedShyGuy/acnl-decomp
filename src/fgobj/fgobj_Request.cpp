@@ -32,6 +32,12 @@
 
 namespace fgobj {
 namespace {
+// the request of handle
+inline PlaceRequest& GetPlaceRequest(s32 handle)
+{
+    return s_PlaceRequests[handle];
+}
+
 // the action at the unit x, z of the current stage ends at once and the objects of the unit are made new
 inline void FinishPlaceActionAt(s32 x, s32 z)
 {
@@ -106,15 +112,18 @@ inline PlaceType GetRockPlaceType(const SvFgName* fg, SvFgName* after)
 // a pick-up with full pockets waits for a confirmation (not for a pattern)
 inline PlaceType GetPickUpType(const SvFgName& item, PlaceType type)
 {
-    if (!item.IsPattern() && PlayerGetOwnSvPlayer()->inventory.FindEmptySlot() < 0) {
-        if (type == PLACE_TYPE_PICK_UP) {
-            return PLACE_TYPE_PICK_UP_FULL;
-        }
-        if (type == PLACE_TYPE_PICK_UP_SPECIAL) {
-            return PLACE_TYPE_PICK_UP_SPECIAL_FULL;
-        }
-        if (type == PLACE_TYPE_DIG_ITEM) {
-            return PLACE_TYPE_UNKNOWN_15;
+    if (!item.IsPattern()) {
+        const bool isFull = PlayerGetOwnSvPlayer()->inventory.FindEmptySlot() < 0;
+        if (isFull) {
+            if (type == PLACE_TYPE_PICK_UP) {
+                return PLACE_TYPE_PICK_UP_FULL;
+            }
+            if (type == PLACE_TYPE_PICK_UP_SPECIAL) {
+                return PLACE_TYPE_PICK_UP_SPECIAL_FULL;
+            }
+            if (type == PLACE_TYPE_DIG_ITEM) {
+                return PLACE_TYPE_UNKNOWN_15;
+            }
         }
     }
     return type;
@@ -556,7 +565,10 @@ bool CanPutItemAroundPlayer()
     s32 x;
     s32 z;
     u8 layer;
-    return FindPlaceableUnitAroundPlayer(x, z, layer, FIND_UNIT_FOR_PLAYER_CHECK_PUT, false);
+    if (FindPlaceableUnitAroundPlayer(x, z, layer, FIND_UNIT_FOR_PLAYER_CHECK_PUT, false)) {
+        return true;
+    }
+    return false;
 }
 
 // 0x0059A894 (name is ours)
@@ -784,20 +796,19 @@ void FillHole(s32 x, s32 z, stage::Name stage)
 s32 FinishPendingRequest()
 {
     s32 index = FindPendingRequest();
-    if (index == -1) {
-        return index;
+    if (index != -1) {
+        PlaceRequest& request = GetPlaceRequest(index);
+        if (request.type == PLACE_TYPE_UNKNOWN_1A) {
+            // the item of the first place of the pockets is taken out
+            SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
+            SvFgName item(*inventory->GetItem(0, NULL));
+            Func2BFF98(inventory, 0, &SvFgName::s_Empty, 0, 1);
+            ConfirmPendingRequest(&item, index, true);
+        } else {
+            ConfirmPendingRequest(&request.replace, index, true);
+        }
+        GetPlaceRequest(index).Clear(index);
     }
-    PlaceRequest& request = s_PlaceRequests[index];
-    if (request.type == PLACE_TYPE_UNKNOWN_1A) {
-        // the item of the first place of the pockets is taken out
-        SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
-        SvFgName item(*inventory->GetItem(0, NULL));
-        Func2BFF98(inventory, 0, &SvFgName::s_Empty, 0, 1);
-        ConfirmPendingRequest(&item, index, true);
-    } else {
-        ConfirmPendingRequest(&request.replace, index, true);
-    }
-    request.Clear(index);
     return index;
 }
 
@@ -875,18 +886,20 @@ s32 RequestBury(const SvFgName& item, s32 x, s32 z)
     SvFgName buried(item);
     SvFgName sprite(item);
     bool isFlower = ConvertForBury(&buried, &sprite);
-    SvFgName hole(static_cast<SvFgName::ID>(SvFgName::NAME_HOLE));
-    return RequestPlace(PLACE_TYPE_BURY, hole, buried, sprite, x, z, 0, isFlower, TREE_SHAKE_TYPE_NONE, false, 0);
+    return RequestPlace(PLACE_TYPE_BURY, SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_HOLE)), buried, sprite, x, z, 0,
+                        isFlower, TREE_SHAKE_TYPE_NONE, false, 0);
 }
 
 // 0x00597548 (name is ours)
 s32 FinishPendingRequest(const SvFgName* item)
 {
     s32 index = FindPendingRequest();
-    if (index != -1) {
-        ConfirmPendingRequest(item, index, false);
-        s_PlaceRequests[index].Clear(index);
+    if (index == -1) {
+        return -1;
     }
+    ConfirmPendingRequest(item, index, false);
+    PlaceRequest& request = s_PlaceRequests[index];
+    request.Clear(index);
     return index;
 }
 
@@ -1050,7 +1063,7 @@ s32 RequestUnknown1E(s32 x, s32 z)
     if (fg->IsName(SvFgName::NAME_HOLE)) {
         return RequestPlace(PLACE_TYPE_UNKNOWN_1F, *fg, SvFgName::s_Empty, SvFgName::s_Empty, x, z, 0, 0, TREE_SHAKE_TYPE_NONE, false, 0);
     }
-    if (fg->IsFg() && (item::GetParamFgEntry(*fg)->unk_0xF & 8) != 0) {
+    if (fg->IsFg() && ((item::GetParamFgEntry(*fg)->unk_0xF >> 3) & 1)) {
         return -1;
     }
     return RequestPlace(PLACE_TYPE_UNKNOWN_1E, *fg, SvFgName::s_Empty, SvFgName::s_Empty, x, z, 0, 0, TREE_SHAKE_TYPE_NONE, false, 0);

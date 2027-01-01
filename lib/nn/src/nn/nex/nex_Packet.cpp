@@ -9,8 +9,6 @@ nn::nex::Packet::Packet()
       m_SessionId(0), m_Unknown0x66(0), m_Unknown0x67(0), m_SubstreamId(0), m_Unknown0x86(0), m_Unknown0x88(0),
       m_IsHeaderV1Valid(false), m_Unknown0x8C(0), m_pPayload(NULL)
 {
-    m_PacketSignature.m_Size = 0;
-    m_Signature.m_Size = 0;
 }
 
 // 0x003D0560 slot 0x00

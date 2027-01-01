@@ -26,7 +26,7 @@ void nn::nex::Job::ReadyOnCompletion(nn::nex::CallContext* pContext, const nn::n
 }
 
 // 0x003CC580 (name is ours)
-void nn::nex::Job::SetToReady()
+__attribute__((noinline)) void nn::nex::Job::SetToReady()
 {
     SetState(STATE_READY);
 }
@@ -83,10 +83,8 @@ bool nn::nex::Job::WaitForCompletion(unsigned int timeout)
     }
     SpinTest spinTest(10, timeout);
     spinTest.m_Mode = SpinTest::MODE_STOP;
-    while (m_State != STATE_COMPLETED) {
-        if (!spinTest.SpinOnce(const_cast<wchar_t*>(NEX_SOURCE_FILE("Core/Job.cpp")), 208, const_cast<wchar_t*>(L"GetState()!=Complete"))) {
-            break;
-        }
+    while (m_State != STATE_COMPLETED &&
+           spinTest.SpinOnce(const_cast<wchar_t*>(NEX_SOURCE_FILE("Core/Job.cpp")), 208, const_cast<wchar_t*>(L"GetState()!=Complete"))) {
     }
     return m_State == STATE_COMPLETED;
 }
@@ -116,7 +114,7 @@ void nn::nex::Job::SetDefaultPostExecutionState()
 }
 
 // 0x003CC750 | fefates:bytes [tier B]
-void nn::nex::Job::SetState(nn::nex::Job::State state)
+__attribute__((noinline)) void nn::nex::Job::SetState(nn::nex::Job::State state)
 {
     m_State = state;
     if (state == STATE_COMPLETED && m_pCompletionCallback != NULL) {
@@ -132,9 +130,16 @@ void nn::nex::Job::CancelJob()
 
 // 0x003CC778 | fefates:callgraph [tier C]
 nn::nex::Job::Job(nn::nex::Job::JobType type, const nn::nex::DebugString& debugString)
-    : m_pChainNext(NULL), m_pChainPrev(NULL), m_Unknown0x14(0), m_pCompletionCallback(NULL), m_CompletionContext(0), m_Type(type),
-      m_DebugString(debugString), m_State(STATE_INITIAL), m_WaitTime(0), m_ExecutionCount(0), m_DispatchDeadline(0), m_UsesGlobalLock(false), m_Unknown0x39(0)
+    : m_pChainNext(NULL), m_pChainPrev(NULL), m_CompletionContext(0), m_Type(type),
+      m_DebugString(debugString), m_DispatchDeadline()
 {
+    m_State = STATE_INITIAL;
+    m_WaitTime = 0;
+    m_ExecutionCount = 0;
+    m_pCompletionCallback = NULL;
+    m_UsesGlobalLock = false;
+    m_Unknown0x39 = 0;
+    m_Unknown0x14 = 0;
 }
 
 // 0x003CC80C | fefates:callgraph

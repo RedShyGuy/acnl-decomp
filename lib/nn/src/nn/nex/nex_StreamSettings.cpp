@@ -85,7 +85,8 @@ void nn::nex::StreamSettings::SetKey(const nn::nex::String& key)
     String::ReleaseBuffer(pCopy);
     MD5 md5;
     md5.Update(keyBuffer.m_pData + keyBuffer.m_HeaderSize, keyBuffer.m_ContentSize);
-    digest.AppendData(md5.GetDigest(), MD5::DIGEST_SIZE, static_cast<unsigned>(-1));
+    md5.GetDigest();
+    digest.AppendData(md5.m_Digest, MD5::DIGEST_SIZE, static_cast<unsigned>(-1));
     m_pChecksumAlgorithm->SetKey(Key(digest.m_pData + digest.m_HeaderSize, digest.m_ContentSize));
 }
 

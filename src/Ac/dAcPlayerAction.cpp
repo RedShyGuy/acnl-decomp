@@ -158,6 +158,79 @@ s32 g_Unknown954F58 = -1;
 s32 g_Unknown954F5C = -1;
 
 namespace {
+// an item of a word of the action data (the word is read behind the constructor call and stored through the pointer
+// it returns; name is ours)
+struct SvFgNameWord : public SvFgName
+{
+    explicit SvFgNameWord(const __packed u32* word) { SetWord(*word); }
+};
+
+// (inline) the three angles of a rotation are stored one by one (name is ours)
+inline void SetRotation(math::Angle16Vec3& rotation, u16 x, u16 y, u16 z)
+{
+    rotation.x.value = x;
+    rotation.y.value = y;
+    rotation.z.value = z;
+}
+
+// (inline) SetRotation for BeginBeans: a copy of its own, sharing it changes the registers of its other callers (name
+// is ours)
+inline void SetBeanRotation(math::Angle16Vec3& rotation, u16 x, u16 y, u16 z)
+{
+    rotation.x.value = x;
+    rotation.y.value = y;
+    rotation.z.value = z;
+}
+
+// (inline) clears the flag; true if it was set (name is ours)
+inline bool TestAndClearFlag(BitFlag96& flags, u32 bit)
+{
+    if ((flags.m_Bits[bit >> 3] >> (bit & 7)) & 1) {
+        flags.Clear(bit);
+        return true;
+    }
+    return false;
+}
+
+// (inline) the same, writing the byte that was tested (some End functions of the original; name is ours)
+inline bool TestAndClearFlagByte(BitFlag96& flags, u32 bit)
+{
+    u8& bits = flags.m_Bits[bit >> 3];
+    const u8 value = bits;
+    const bool isSet = (value >> (bit & 7)) & 1;
+    if (isSet) {
+        bits = value & ~(1 << (bit & 7));
+    }
+    return isSet;
+}
+
+// (inline) sets the flag; true if it already was (name is ours)
+inline bool TestAndOnFlag(BitFlag96& flags, u32 bit)
+{
+    const u8 value = flags.m_Bits[bit >> 3];
+    const bool isSet = (value >> (bit & 7)) & 1;
+    if (!isSet) {
+        flags.m_Bits[bit >> 3] = value | (1 << (bit & 7));
+    }
+    return isSet;
+}
+
+// (inline) the bit of a byte of flags, with a range check (name is ours)
+inline bool TestByteBit(const u8& flags, u32 bit)
+{
+    if (bit < 8) {
+        return (flags >> bit) & 1;
+    }
+    return false;
+}
+
+// (inline) the angle and the byte beside it of the data of an action (name is ours)
+inline void SetActionAngle(u8& high, u8& byte, const math::Angle16& angle, u8 value)
+{
+    high = static_cast<s16>(angle.value) >> 8;
+    byte = value;
+}
+
 // (inline) sets the ten words to -1
 inline void ResetUnknown954F38()
 {
@@ -171,6 +244,56 @@ inline void ResetUnknown954F38()
     g_Unknown954F54 = -1;
     g_Unknown954F58 = -1;
     g_Unknown954F5C = -1;
+}
+
+// (inline) PlayNmlWaitAnim with a morph time from a constant: taking it by reference gives the original's load of
+// its address into r1
+inline void PlayNmlWaitAnimByConst(AcPlayer* player, const u32& morphFrames)
+{
+    player->PlayNmlWaitAnim(static_cast<f32>(morphFrames));
+}
+
+// (inline) the morph frames of PlayAnim from the constants: through a function the compiler loads them in the
+// original's order
+inline f32 GetPlayerConst887C4C()
+{
+    return static_cast<f32>(PLAYER_CONST_887C4C);
+}
+
+inline f32 GetPlayerConst887C50()
+{
+    return static_cast<f32>(PLAYER_CONST_887C50);
+}
+
+// (inline) PlayAnim with the morph frames from the constants (name is ours)
+inline bool PlayAnimByConst(AcPlayer* player, u32 anim, f32 frame, u32 playMode, f32 speed, u8 flags)
+{
+    return player->PlayAnim(anim, frame, playMode, speed, 0, GetPlayerConst887C4C(), GetPlayerConst887C50(),
+                            GetPlayerConst887C50(), flags);
+}
+
+// a temporary angle with a constructor: the original materializes it on the stack and loads the argument from there
+// (name is ours)
+struct Angle16Temporary : public math::Angle16
+{
+    explicit Angle16Temporary(u16 angle) { value = angle; }
+};
+
+// (inline) the bank of the handle of the model's tool: the original keeps the index of the handle across the virtual
+// CheckBit of the table (name is ours)
+__forceinline ToolBank* GetToolBankByHandle(PlayerModel* model)
+{
+    BsPlayerMgr::BankTables* tables = BsPlayerMgr::GetBankTables();
+    BankTable<ToolBank, 7u>& table = tables->m_Tool;
+    BankTableBase* base = &table;
+    if (model->m_ToolHandle.m_pTable == base) {
+        const s32 index = model->m_ToolHandle.m_Index;
+        if (base->m_Size > static_cast<u32>(index) &&
+            static_cast<BankTableBase*>(&table)->CheckBit(index)) {
+            return &table.m_Banks[index];
+        }
+    }
+    return NULL;
 }
 } // namespace
 
@@ -222,23 +345,23 @@ void AcPlayer::UpdateEatItem()
         ChasePosition(NULL, 0.2f);
     }
     TurnTo(static_cast<s16>(data->cameraAngle << 8), 9, 4096, 256);
-    if ((kind == PlayerActionEatItem::KIND_EAT_1 || kind == PlayerActionEatItem::KIND_EAT_2) && m_Model.IsAnimFramePassed(0, 71.0f) &&
+    if ((kind == PlayerActionEatItem::KIND_EAT_1 || kind == PlayerActionEatItem::KIND_EAT_2) && m_Model.IsAnimFramePassed(71.0f, 0) &&
         !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
         nn::math::MTX34 matrix;
         if (m_Model.GetBoneMatrix(&matrix, m_Model.m_BoneIndices[HumanModel::BONE_FEEL], false)) {
             SeadParticle::StartMatrix(&m_ParticleCE4, PARTICLE_CGU_PLY_MENU_EAT, &matrix, 0);
         }
     }
-    if (m_Model.IsAnimFramePassed(0, 22.0f)) {
+    if (m_Model.IsAnimFramePassed(22.0f, 0)) {
         PlaySe(SE_ACT_EAT, false);
     }
-    if (kind == PlayerActionEatItem::KIND_EAT_2 && m_Model.IsAnimFramePassed(0, 100.0f)) {
+    if (kind == PlayerActionEatItem::KIND_EAT_2 && m_Model.IsAnimFramePassed(100.0f, 0)) {
         PlaySe(SE_ACT_FEEL_DELICIOUS, false);
     }
-    if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && kind == PlayerActionEatItem::KIND_EVENT_ITEM && m_Model.IsAnimFramePassed(0, 66.0f)) {
+    if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && kind == PlayerActionEatItem::KIND_EVENT_ITEM && m_Model.IsAnimFramePassed(66.0f, 0)) {
         StartFanfareGet(false);
     }
-    if (item.IsName(SvFgName::NAME_FAMOUS_MUSHROOM) && m_Model.IsAnimFramePassed(0, 50.0f)) {
+    if (item.IsName(SvFgName::NAME_FAMOUS_MUSHROOM) && m_Model.IsAnimFramePassed(50.0f, 0)) {
         PlayerState* state = GetScratchState();
         state->GetActionData<PlayerActionSuperMushroom>()->isRestAfter = 0;
         DoAction(PlayerAction::SUPER_MUSHROOM, state, false);
@@ -295,21 +418,21 @@ void AcPlayer::UpdateEatItem()
                 }
             } else {
                 if (unknown8 != 1) {
-                    PlayAnim(GetMenuThinkAnim(isKind1), 1, 0, 0.0f, 1.0f, 10.0f, 10.0f, 10.0f, 1);
+                    PlayAnim(GetMenuThinkAnim(isKind1), 0.0f, 1, 1.0f, 0, 10.0f, 10.0f, 10.0f, 1);
                 } else {
-                    PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+                    PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
                 }
                 m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
             }
         }
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, 59.0f)) {
+    if (m_Model.IsAnimFramePassed(59.0f, 0)) {
         m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
         m_EatLerp.Set(8, 0.0f, 1.0f);
         PlaySe(SE_ACT_FORTUNE_COOKIE, false);
     }
-    if (m_Model.IsAnimFramePassed(0, 113.0f)) {
+    if (m_Model.IsAnimFramePassed(113.0f, 0)) {
         if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
             return;
         }
@@ -471,7 +594,7 @@ void AcPlayer::UpdateWalk()
             const f32 blend = (isNet && !isRolling) ? 15.0f : 6.0f;
             const f32 frames = static_cast<f32>(PLAYER_CONST_887C50);
             const f32 speed = m_Model.GetAnimSpeed(0);
-            PlayAnim(nextAnim, 1, 0, m_Model.GetAnimFrame(0), speed, blend, frames, frames, 0);
+            PlayAnim(nextAnim, m_Model.GetAnimFrame(0), 1, speed, 0, blend, frames, frames, 0);
             m_Model.vf_0x08();
         }
     }
@@ -492,7 +615,7 @@ void AcPlayer::UpdateWalk()
         return;
     }
     if (targetSpeed == 0.0f && IsDashAnim(m_Model.m_AnimIds[0])) {
-        if (!m_Model.IsAnimFramePassed(0, 3.0f) && !m_Model.IsAnimFramePassed(0, 11.0f)) {
+        if (!m_Model.IsAnimFramePassed(3.0f, 0) && !m_Model.IsAnimFramePassed(11.0f, 0)) {
             return;
         }
     } else if (std::fabs(m_Speed) >= 1.0f || targetSpeed != 0.0f) {
@@ -513,8 +636,7 @@ void AcPlayer::UpdateMenuShowOff()
         ChasePosition(NULL, 0.2f);
     }
     PlayerActionMenuShowOff* data = m_State.GetActionData<PlayerActionMenuShowOff>();
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     TurnTo(static_cast<s16>(data->cameraAngle << 8), 9, 4096, 256);
     // (the original leaves the position uninitialized, MoveItemToHand does not read it outside of the moving frames)
     nn::math::VEC3 position;
@@ -528,14 +650,14 @@ void AcPlayer::UpdateMenuShowOff()
         }
         data->isDone = isDone;
     }
-    if (m_Model.IsAnimFramePassed(0, 8.0f)) {
+    if (m_Model.IsAnimFramePassed(8.0f, 0)) {
         PlaySe(SE_ACT_ITEM_CMN_PUT_OUT_S, false);
         SwayFgAtPosition(&m_MapPositionF, true);
     }
-    if (m_Model.IsAnimFramePassed(0, 20.0f)) {
+    if (m_Model.IsAnimFramePassed(20.0f, 0)) {
         PlaySe(SE_ACT_ITEM_DISPLAY, false);
     }
-    if (m_Model.IsAnimFramePassed(0, 37.0f)) {
+    if (m_Model.IsAnimFramePassed(37.0f, 0)) {
         PlaySe(SE_ACT_DISPLAY_ITEM, false);
         SwayFgAtPosition(&m_MapPositionF, true);
     }
@@ -577,11 +699,11 @@ void AcPlayer::UpdateSwimFast()
         ssys::ma::ChaseScale(&animSpeed, 1.0f, 0.15f, 1.0f);
         m_Model.SetAnimSpeed(0, animSpeed);
         if (m_Model.IsAnimFinished(0)) {
-            PlayAnim(HumanAnimName::SWIM_ADVANCE_2, 0, 0, 0.0f, PLAYER_CONST_887954, 3.0f, 3.0f, 3.0f, 15);
+            PlayAnim(HumanAnimName::SWIM_ADVANCE_2, 0.0f, 0, PLAYER_CONST_887954, 0, 3.0f, 3.0f, 3.0f, 15);
             m_Model.vf_0x08();
         }
     } else if (m_Model.IsAnimFinished(0)) {
-        PlayAnim(HumanAnimName::SWIM_WAIT_1, 1, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+        PlayAnim(HumanAnimName::SWIM_WAIT_1, 0.0f, 1, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
         m_Model.vf_0x08();
         DoAction(PlayerAction::SWIM_SLOW, NULL, false);
         return;
@@ -897,7 +1019,7 @@ void AcPlayer::UpdateFtrBedLiedown()
         StepTo(&target);
         StepRotationYTo(angle);
     }
-    if (m_Model.IsAnimFramePassed(0, 17.0f)) {
+    if (m_Model.IsAnimFramePassed(17.0f, 0)) {
         BsFtrMgr::Func691D34(&target, false, m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED));
     }
     if (m_Model.IsAnimFinished(0)) {
@@ -987,7 +1109,10 @@ void AcPlayer::EndIdle(PlayerAction::Name next, PlayerState* state)
 {
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         HideItemName();
-        m_Unknown5B8 = 300;
+        {
+            u16& frameCount = m_Unknown5B8;
+            frameCount = 300;
+        }
     }
 }
 
@@ -1053,8 +1178,7 @@ SvPlayerOutfit* AcPlayer::GetOutfitOf(netgame::PlayerNo player)
 // 0x0065530C (name is ours)
 void AcPlayer::FadeCoffeeMusic()
 {
-    if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_ActionFlags.Test(ACTION_FLAG_COFFEE_MUSIC)) {
-        m_ActionFlags.Clear(ACTION_FLAG_COFFEE_MUSIC);
+    if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && TestAndClearFlag(m_ActionFlags, ACTION_FLAG_COFFEE_MUSIC)) {
         audio::bgm::GetFieldMusic()->FadeCoffee(PLAYER_CONST_887B70);
     }
 }
@@ -1128,15 +1252,15 @@ void AcPlayer::UpdateSwing(f32 frame)
     nn::math::VEC3 side2;
     s32 x;
     s32 z;
-    if (m_Model.IsAnimFramePassed(0, frame)) {
+    if (m_Model.IsAnimFramePassed(frame, 0)) {
         GetSwingPositions(&front, &side1, &side2);
         SwayFgAtUnitOf(&front, true);
         FdInfo::ToUnit(x, z, front);
-    } else if (m_Model.IsAnimFramePassed(0, frame + 1.0f)) {
+    } else if (m_Model.IsAnimFramePassed(frame + 1.0f, 0)) {
         GetSwingPositions(&side1, &front, &side2);
         SwayFgAtUnitOf(&front, true);
         FdInfo::ToUnit(x, z, front);
-    } else if (m_Model.IsAnimFramePassed(0, frame + 2.0f)) {
+    } else if (m_Model.IsAnimFramePassed(frame + 2.0f, 0)) {
         GetSwingPositions(&side1, &side2, &front);
         SwayFgAtUnitOf(&front, true);
         FdInfo::ToUnit(x, z, front);
@@ -1364,7 +1488,7 @@ void AcPlayer::EndRemoteAction(f32 frame)
 // 0x00654D08 (name is ours)
 void AcPlayer::PlayStepSound(const nn::math::VEC3* position, bool unknown)
 {
-    if (m_UtlFlags & UTL_FLAG_FINALIZING) {
+    if (TestByteBit(m_UtlFlags, 5)) { // UTL_FLAG_FINALIZING
         return;
     }
     const u32 ground = Func6C7B38(position);
@@ -1464,11 +1588,11 @@ void AcPlayer::UpdateAxeMiss()
             StartIdleOrRetrieveTool(8.0f, false);
             return;
         }
-        PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+        PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, 7.0f)) {
+    if (m_Model.IsAnimFramePassed(7.0f, 0)) {
         PlaySe(SE_ACT_AXE_SWING, false);
         SwayFgAtPosition(&m_MapPositionF, true);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_30);
@@ -1511,14 +1635,14 @@ void AcPlayer::UpdateFtrBedStandup()
         StepTo(&position);
         StepRotationYTo(angle);
     }
-    if (m_Model.IsAnimFramePassed(0, 0.0f)) {
+    if (m_Model.IsAnimFramePassed(0.0f, 0)) {
         BsFtrMgr::Func692088(&static_cast<const nn::math::VEC3&>(m_Position), false, m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED));
     }
     if (m_Model.GetAnimFrame(0) >= 16.0f) {
         m_ActionFlags.Clear(ACTION_FLAG_WALK_DONE);
     }
     if (isUnknown6Zero) {
-        if (m_Model.IsAnimFramePassed(0, endFrame)) {
+        if (m_Model.IsAnimFramePassed(endFrame, 0)) {
             if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
                 StartFallInHole(x, z, true);
                 return;
@@ -1529,12 +1653,12 @@ void AcPlayer::UpdateFtrBedStandup()
                                      kind == item::PARAM_KIND_TOY_HAMMER
                                  ? HumanAnimName::PITFALL_FALL_2B
                                                                   : HumanAnimName::PITFALL_FALL_2;
-            PlayAnim(anim, 0, 0, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 15);
+            PlayAnim(anim, 2.0f, 0, 0.0f, 0, 0.0f, 0.0f, 0.0f, 15);
             m_Position = position;
             m_Rotation.y = sideAngle;
             return;
         }
-    } else if (m_Model.IsAnimFramePassed(0, landFrame)) {
+    } else if (m_Model.IsAnimFramePassed(landFrame, 0)) {
         PlayLandSoundAt(255);
     }
     if (!m_Model.IsAnimFinished(0)) {
@@ -1573,7 +1697,7 @@ void AcPlayer::UpdateDiveBegin()
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && frame <= 20.0f && TryStartJellySting()) {
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, splashFrame) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
+    if (m_Model.IsAnimFramePassed(splashFrame, 0) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
         const nn::math::VEC3* head = static_cast<const nn::math::VEC3*>(vf_0x5C());
         if (head != NULL) {
             nn::math::VEC3 position = *head;
@@ -1587,7 +1711,7 @@ void AcPlayer::UpdateDiveBegin()
         }
     }
     const f32 endFrame = frameSize - PLAYER_CONST_8879AC - 1.0f;
-    if (m_Model.IsAnimFramePassed(0, endFrame)) {
+    if (m_Model.IsAnimFramePassed(endFrame, 0)) {
         CreateDiveShadow();
     } else if (frame >= endFrame) {
         UpdateDiveShadow((frame - endFrame) / (frameSize - endFrame));
@@ -1656,7 +1780,7 @@ void AcPlayer::UpdateDoorEnter()
         if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_1)) {
             m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_1);
             const u32 anim = isUnknown7 ? static_cast<u32>(HumanAnimName::DOOR_IN_2) : s_DoorEnterAnims[kind];
-            PlayAnim(anim, 0, 0, 0.0f, 1.0f, PLAYER_CONST_8879C0, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+            PlayAnim(anim, 0.0f, 0, 1.0f, 0, PLAYER_CONST_8879C0, GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
         } else if (m_Model.IsAnimFinished(0)) {
             if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
                 PlayerUpdateStateAt(m_PlayerNo, stage::GetCurrent(), &m_Position, m_Rotation.y.value, PlayerAction::HIDE);
@@ -1682,8 +1806,7 @@ void AcPlayer::UpdateDoorEnter()
 void AcPlayer::UpdatePickUpMain()
 {
     ActionPickUpMain* data = m_State.GetActionData<ActionPickUpMain>();
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     const f32 frame = m_Model.GetAnimFrame(0);
     const s32 x = data->x;
     const s32 z = data->z;
@@ -1700,19 +1823,19 @@ void AcPlayer::UpdatePickUpMain()
     }
     const ItemMoveFrames* frames = &s_PickUpFrames[layer];
     MoveItemToHand(&m_PickUpItemPosition, item, frames, frame, GetShowItemOffset(), &VEC3_ZERO, 1);
-    if (m_Model.IsAnimFramePassed(0, frames->moveBegin)) {
+    if (m_Model.IsAnimFramePassed(frames->moveBegin, 0)) {
         PlayPickUpSound(x, z, layer, false);
         PutIntoOwnPockets(&item);
         ProcessPickUpPlace();
     }
-    if (m_Model.IsAnimFramePassed(0, 20.0f)) {
+    if (m_Model.IsAnimFramePassed(20.0f, 0)) {
         PlaySe(SE_ACT_ITEM_CMN_PUT_IN, false);
     }
     if (!m_Model.IsAnimFinished(0)) {
         return;
     }
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-        PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+        PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
         return;
     }
@@ -1795,7 +1918,7 @@ void AcPlayer::UpdateTumble()
         anim != HumanAnimName::TUMBLE_DOWN_C_1) {
         // getting up
         if (!m_Model.IsAnimFinished(0)) {
-            if (m_Model.IsAnimFramePassed(0, 21.0f)) {
+            if (m_Model.IsAnimFramePassed(21.0f, 0)) {
                 PlaySe(SE_ACT_TUMBLE_UP, false);
                 SwayFgAtPosition(&m_MapPositionF, true);
             }
@@ -1824,7 +1947,7 @@ void AcPlayer::UpdateTumble()
             if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
                 StartIdleOrRetrieveTool(8.0f, false);
             } else {
-                PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+                PlayNmlWaitAnim(GetPlayerConst887C4C());
                 m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
             }
             m_ActionFlags.Clear(ACTION_FLAG_TUMBLE_BALLOON_RELEASED);
@@ -1833,7 +1956,7 @@ void AcPlayer::UpdateTumble()
         if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
             StartIdleOrRetrieveTool(8.0f, false);
         } else {
-            PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+            PlayNmlWaitAnim(GetPlayerConst887C4C());
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
         }
         return;
@@ -1844,17 +1967,17 @@ void AcPlayer::UpdateTumble()
         SetTargetSpeed(0.0f, PLAYER_CONST_88789C * 2.0f * PLAYER_CONST_887880);
         UpdateSpeed();
     }
-    if (m_Model.IsAnimFramePassed(0, 0.0f)) {
+    if (m_Model.IsAnimFramePassed(0.0f, 0)) {
         PlaySe(SE_ACT_TUMBLE, true);
     }
-    if (m_Model.IsAnimFramePassed(0, 9.0f)) {
+    if (m_Model.IsAnimFramePassed(9.0f, 0)) {
         PutDownEffects();
     }
     UpdateSwing(9.0f);
     switch (toolKind) {
     case item::PARAM_KIND_BALLOON:
         // the balloon flies away
-        if (m_Model.IsAnimFramePassed(0, 11.0f)) {
+        if (m_Model.IsAnimFramePassed(11.0f, 0)) {
             ToolBank* bank = m_Model.GetToolBank();
             if (bank != NULL && bank->ReleaseBalloon(&m_Rotation.y)) {
                 m_Model.StopToolAnim(6.0f);
@@ -1866,7 +1989,7 @@ void AcPlayer::UpdateTumble()
         break;
     case item::PARAM_KIND_DRINK:
         // the drink is spilled
-        if (m_Model.IsAnimFramePassed(0, PLAYER_CONST_887B5C)) {
+        if (m_Model.IsAnimFramePassed(PLAYER_CONST_887B5C, 0)) {
             m_SpillPosition = GetToolEffectPosition(NULL);
             const math::Angle16Vec3 rotate = {0, m_Rotation.y, 0};
             SeadParticle::Start(&m_SpillEffect, PARTICLE_CGU_ITM_COFFEE, &m_SpillPosition, &rotate, &VEC3_ONE, true, 0);
@@ -1878,7 +2001,7 @@ void AcPlayer::UpdateTumble()
             }
             PlaySe(SE_ACT_TAKEOUT_SPILL, true);
         }
-        if (m_Model.IsAnimFramePassed(0, 10.0f)) {
+        if (m_Model.IsAnimFramePassed(10.0f, 0)) {
             PlayToolBankAnim(HumanAnimName::TS_TAKEOUTCOFFEE_TUMBLE_1, 0, 0.0f, 1.0f, 0.0f);
         }
         if (m_Model.IsAnimFinished(0)) {
@@ -1909,7 +2032,7 @@ void AcPlayer::UpdateTumble()
         upAnim = HumanAnimName::TUMBLE_UP_C_1;
         break;
     }
-    PlayAnim(upAnim, 0, 0, 0.0f, 1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+    PlayAnim(upAnim, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(), GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
 }
 
 // 0x006575A0
@@ -1949,14 +2072,14 @@ void AcPlayer::PlayPutAwayAnim()
 {
     if (m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
         if (m_Model.GetAnimPlayMode(0) != 1) {
-            PlayAnim(HumanAnimName::SWIM_GET_WAIT_1, 1, 0, 0.0f, 1.0f, 7.0f, PLAYER_CONST_887C50,
+            PlayAnim(HumanAnimName::SWIM_GET_WAIT_1, 0.0f, 1, 1.0f, 0, 7.0f, PLAYER_CONST_887C50,
                        PLAYER_CONST_887C50, 1);
         } else {
-            PlayAnim(HumanAnimName::SWIM_GET_WAIT_1, 1, 0, m_Model.GetAnimFrame(0), 1.0f, 2.0f,
+            PlayAnim(HumanAnimName::SWIM_GET_WAIT_1, m_Model.GetAnimFrame(0), 1, 1.0f, 0, 2.0f,
                        PLAYER_CONST_887C50, PLAYER_CONST_887C50, 1);
         }
     }
-    PlayAnim(HumanAnimName::PUTAWAY_WAIT_1, 1, 0, 0.0f, 1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50,
+    PlayAnim(HumanAnimName::PUTAWAY_WAIT_1, 0.0f, 1, 1.0f, 0, PLAYER_CONST_887C4C, PLAYER_CONST_887C50,
                PLAYER_CONST_887C50, 1);
 }
 
@@ -1964,9 +2087,9 @@ void AcPlayer::PlayPutAwayAnim()
 void AcPlayer::PlaySitWaitAnim(f32 morphFrames)
 {
     const u32 slot = m_Model.IsArmAnimPlaying();
-    const f32 frame =
-        m_Model.m_AnimIds[slot] == HumanAnimName::CHAIR_SLEEP_WAIT_1 ? m_Model.GetAnimFrame(slot) : 0.0f;
-    PlayAnim(HumanAnimName::CHAIR_SITDOWN_WAIT_1, 1, 0, frame, 1.0f, morphFrames, morphFrames, morphFrames, 1);
+    const u16 anim = m_Model.m_AnimIds[slot];
+    const f32 frame = anim == HumanAnimName::CHAIR_SLEEP_WAIT_1 ? m_Model.GetAnimFrame(slot) : 0.0f;
+    PlayAnim(HumanAnimName::CHAIR_SITDOWN_WAIT_1, frame, 1, 1.0f, 0, morphFrames, morphFrames, morphFrames, 1);
 }
 
 // 0x006579B4
@@ -2234,8 +2357,7 @@ bool AcPlayer::StartChestOpen(const nn::math::VEC3* position, math::Angle16 angl
     PlayerState* state = GetScratchState();
     ActionChestOpen* data = state->GetActionData<ActionChestOpen>();
     data->position.Set(*position);
-    data->angle = static_cast<s16>(angle.value) >> 8;
-    data->unknown0 = unknown;
+    SetActionAngle(data->angle, data->unknown0, angle, unknown);
     return DoAction(PlayerAction::CHEST_OPEN, state, false);
 }
 
@@ -2281,10 +2403,10 @@ bool AcPlayer::StartTrainWalkBegin(u8 unknown)
 bool AcPlayer::StartPostClose(const nn::math::VEC3* position, math::Angle16 angle, u8 unknown)
 {
     PlayerState* state = GetScratchState();
-    ActionPostClose* data = state->GetActionData<ActionPostClose>();
+    ActionPostClose* data = GetScratchState()->GetActionData<ActionPostClose>();
     data->position.Set(*position);
     data->angle = static_cast<s16>(angle.value) >> 8;
-    data->unknown5 = unknown;
+    state->GetActionData<ActionPostClose>()->unknown5 = unknown;
     return DoAction(PlayerAction::POST_CLOSE, state, false);
 }
 
@@ -2299,13 +2421,13 @@ bool AcPlayer::StartScoopFillHole(s8 x, s8 z, u8 unknown3, bool isBury, u8 unkno
     data->unknown3 = unknown3;
     data->unknown8 = unknown8;
     if (isBury) {
-        if (DoAction(PlayerAction::BURY_ITEM, state, false)) {
-            return true;
+        if (!DoAction(PlayerAction::BURY_ITEM, state, false)) {
+            return false;
         }
-    } else if (DoAction(PlayerAction::SCOOP_FILL_HOLE, state, false)) {
-        return true;
+    } else if (!DoAction(PlayerAction::SCOOP_FILL_HOLE, state, false)) {
+        return false;
     }
-    return false;
+    return true;
 }
 
 // 0x0065EE30 (name is ours)
@@ -2395,7 +2517,8 @@ inline void AcPlayer::UpdateBonePositions()
 // 0x00657E9C (name is ours)
 void AcPlayer::UpdateDiveEffects()
 {
-    const math::Angle16Vec3 rotate = {{0}, {m_Rotation.y.value}, {0}};
+    math::Angle16Vec3 rotate;
+    SetRotation(rotate, 0, m_Rotation.y.value, 0);
     if (m_DiveBubbleEffect.GetEmitterSet() != NULL) {
         const nn::math::VEC3* head = static_cast<const nn::math::VEC3*>(vf_0x5C());
         if (head != NULL) {
@@ -2404,7 +2527,8 @@ void AcPlayer::UpdateDiveEffects()
     }
     if (m_DiveLeftFootEffect.GetEmitterSet() != NULL) {
         m_Model.GetBonePosition(&m_LeftFootPosition, m_Model.m_BoneIndices[HumanModel::BONE_L_FOOT_3], true);
-        m_DiveLeftFootEffect.SetTransform(&m_LeftFootPosition, &rotate, true);
+        const nn::math::VEC3* foot = &m_LeftFootPosition;
+        m_DiveLeftFootEffect.SetTransform(foot, &rotate, true);
     }
     if (m_DiveRightFootEffect.GetEmitterSet() != NULL) {
         m_Model.GetBonePosition(&m_RightFootPosition, m_Model.m_BoneIndices[HumanModel::BONE_R_FOOT_3], true);
@@ -2415,8 +2539,8 @@ void AcPlayer::UpdateDiveEffects()
 // 0x00657784
 void AcPlayer::BeginEatItem(const PlayerState* state)
 {
-    PlayAnim(s_EatAnims[m_State.GetActionData<PlayerActionEatItem>()->kind], 0, 0, 0.0f, 1.0f, PLAYER_CONST_887C4C,
-               PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+    PlayAnim(s_EatAnims[m_State.GetActionData<PlayerActionEatItem>()->kind], 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(),
+               GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     m_EatOffset.x = 0.0f;
     m_EatOffset.y = 0.0f;
 }
@@ -2427,7 +2551,7 @@ void AcPlayer::UpdateDiveRiseEffects(bool isLeftHand)
     const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, HumanAnimName::SWIM_UP_1);
     const f32 frameSize = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
     const f32 splashFrame = frameSize - static_cast<f32>(PLAYER_CONST_887A48);
-    if (m_Model.IsAnimFramePassed(0, 1.0f) || m_Model.IsAnimFramePassed(0, 25.0f)) {
+    if (m_Model.IsAnimFramePassed(1.0f, 0) || m_Model.IsAnimFramePassed(25.0f, 0)) {
         const math::Angle16Vec3 rotate = {{0}, m_Rotation.y, {0}};
         if (isLeftHand) {
             m_Model.GetBonePosition(&m_LeftHandPosition, m_Model.m_BoneIndices[HumanModel::BONE_L_HAND], true);
@@ -2438,7 +2562,7 @@ void AcPlayer::UpdateDiveRiseEffects(bool isLeftHand)
                                 SeadParticle::GROUP_DEFAULT);
         }
     }
-    if (m_Model.IsAnimFramePassed(0, splashFrame)) {
+    if (m_Model.IsAnimFramePassed(splashFrame, 0)) {
         if (!m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
             const nn::math::VEC3* head = static_cast<const nn::math::VEC3*>(vf_0x5C());
             if (head != NULL) {
@@ -2667,10 +2791,10 @@ bool AcPlayer::StartFillHoleWait(s32 x, s32 z)
 bool AcPlayer::StartSignboardWait(const nn::math::VEC3& position, math::Angle16 angle, u8 face)
 {
     PlayerState* state = GetScratchState();
-    ActionSignboardWait* data = state->GetActionData<ActionSignboardWait>();
+    ActionSignboardWait* data = GetScratchState()->GetActionData<ActionSignboardWait>();
     data->position.Set(position);
     data->angle = static_cast<s16>(angle.value) >> 8;
-    data->face = face;
+    state->GetActionData<ActionSignboardWait>()->face = face;
     return DoAction(PlayerAction::SIGNBOARD_WAIT, state, false);
 }
 
@@ -4102,7 +4226,7 @@ void AcPlayer::UpdateDiveEnd()
     UpdateDiveShadow(data->unknown4.Get() *
                (static_cast<f32>(m_UnknownB2E) / static_cast<f32>(PLAYER_CONST_8879B0)));
     if (m_Model.m_AnimIds[0] != HumanAnimName::SWIM_UP_1 && m_UnknownB30 == 0) {
-        PlayAnim(HumanAnimName::SWIM_UP_1, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+        PlayAnim(HumanAnimName::SWIM_UP_1, 0.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
     }
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         SetTargetSpeed(0.0f, 0.3f);
@@ -4193,7 +4317,7 @@ void AcPlayer::UpdateDoorExit()
             m_Model.SetAnimSpeed(0, 1.0f);
         } else {
             const DoorExitAnim& anim = anims[kind];
-            PlayAnim(anim.anim, 0, 0, 0.0f, 1.0f, anim.morphFrames, anim.morphFrames, anim.morphFrames, 1);
+            PlayAnim(anim.anim, 0.0f, 0, 1.0f, 0, anim.morphFrames, anim.morphFrames, anim.morphFrames, 1);
             m_ActionFlags.Clear(ACTION_FLAG_WALK_DONE);
         }
         if (kind == 4) {
@@ -4228,7 +4352,7 @@ void AcPlayer::UpdateDoorExit()
         }
         if (m_Model.GetAnimSpeed(0) != 0.0f && m_Model.IsAnimFinished(0)) {
             if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-                PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
+                PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
                 m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
                 m_Model.SetBrightness(1.0f);
                 return;
@@ -4344,8 +4468,7 @@ void AcPlayer::UpdateThrowInsectfish()
 {
     const ActionThrowInsectfish* data = m_State.GetActionData<ActionThrowInsectfish>();
     const u8 unknown9 = data->unknown9;
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     if (data->unknown8 != 0) {
         if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
             if (unknown9 == 1) {
@@ -4401,7 +4524,7 @@ void AcPlayer::UpdateThrowInsectfish()
             StartIdleOrRetrieveTool(8.0f, false);
         }
     } else if (isSwimming) {
-        PlayAnim(HumanAnimName::SWIM_WAIT_1, 1, 0, 0.0f, 1.0f, 16.0f, 16.0f, 16.0f, 1);
+        PlayAnim(HumanAnimName::SWIM_WAIT_1, 0.0f, 1, 1.0f, 0, 16.0f, 16.0f, 16.0f, 1);
     } else if (unknown9 == 1) {
         PlayMenuThinkAnim(8.0f);
     } else {
@@ -4528,8 +4651,8 @@ void AcPlayer::BeginWalk(const PlayerState*)
         m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_15);
         const f32 animSpeed = m_Speed / (PLAYER_CONST_887880 * 5.4f);
         const f32 frames = static_cast<f32>(PLAYER_CONST_887C50);
-        PlayAnim(IsNetAction(m_CurrentAction) ? HumanAnimName::NET_POSE_WALK_1 : HumanAnimName::NML_WALK_1, 1, 0,
-                   0.0f, animSpeed, 8.0f, frames, frames, 1);
+        PlayAnim(IsNetAction(m_CurrentAction) ? HumanAnimName::NET_POSE_WALK_1 : HumanAnimName::NML_WALK_1, 0.0f, 1,
+                   animSpeed, 0, 8.0f, frames, frames, 1);
         m_Unknown1514 = 10;
         m_FgSitdownTimer = 10;
         m_FgSitdownUnitX = 0;
@@ -4542,8 +4665,7 @@ void AcPlayer::BeginWalk(const PlayerState*)
 void AcPlayer::BeginMenuShowOff(const PlayerState*)
 {
     const PlayerActionMenuShowOff* data = m_State.GetActionData<PlayerActionMenuShowOff>();
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     const u32 kind = item.GetKind();
     u32 anim;
     if (kind == item::KIND_INSECT || kind == item::KIND_SNOW_CRYSTAL || kind == item::KIND_FEATHER) {
@@ -4555,12 +4677,15 @@ void AcPlayer::BeginMenuShowOff(const PlayerState*)
         // (a player of another console: the animation at its end)
         const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, anim);
         const f32 frameSize = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
-        PlayAnim(anim, 0, 0, frameSize - 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+        PlayAnim(anim, frameSize - 1.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
         m_Rotation.y.value = static_cast<u16>(data->cameraAngle << 8);
     } else {
-        PlayAnim(anim, 0, 0, 0.0f, 1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+        PlayAnim(anim, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(), GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     }
-    m_Unknown5BA[3] = 150;
+    {
+        u16& frameCount = m_Unknown5BA[3];
+        frameCount = 150;
+    }
 }
 
 // 0x00659C60
@@ -4575,7 +4700,7 @@ void AcPlayer::BeginSwimFast(const PlayerState*)
         SetRestStateFlags(true);
         // (the initialization image 0x008445A0)
         const f32 frames[3] = {static_cast<f32>(PLAYER_CONST_887960) * 0.5f, 16.0f, 16.0f};
-        PlayAnim(HumanAnimName::SWIM_ADVANCE_1, 0, 0, 0.0f, PLAYER_CONST_887954, frames[kind], frames[kind],
+        PlayAnim(HumanAnimName::SWIM_ADVANCE_1, 0.0f, 0, PLAYER_CONST_887954, 0, frames[kind], frames[kind],
                    frames[kind], 15);
     }
 }
@@ -4587,7 +4712,7 @@ void AcPlayer::BeginSlide(const PlayerState*)
         return;
     }
     const f32 frames = static_cast<f32>(PLAYER_CONST_887C50);
-    PlayAnim(HumanAnimName::NML_SLIP_1, 0, 0, 0.0f, 1.0f, 8.0f, frames, frames, 15);
+    PlayAnim(HumanAnimName::NML_SLIP_1, 0.0f, 0, 1.0f, 0, 8.0f, frames, frames, 15);
     m_Unknown1516 = PLAYER_CONST_8878A4 / 2;
     const math::Angle16 angle = {static_cast<u16>(m_PrevRotation.y.value + 0x8000)};
     TurnYTo(angle, static_cast<s16>(PLAYER_CONST_8878A8 * 2));
@@ -4626,15 +4751,21 @@ void AcPlayer::BeginIdle(const PlayerState* state)
     if (isControlled) {
         SetRestStateFlags(false);
         if (IsNetAction(m_CurrentAction)) {
-            PlayAnim(HumanAnimName::NET_POSE_WAIT_1, 1, 0, m_Model.GetAnimFrame(0), 1.0f, 8.0f, 8.0f, 8.0f, 0);
+            PlayAnim(HumanAnimName::NET_POSE_WAIT_1, m_Model.GetAnimFrame(0), 1, 1.0f, 0, 8.0f, 8.0f, 8.0f, 0);
         } else {
             StopMove();
             PlayNmlWaitAnim(frame);
         }
     }
     ResetItemNameLookup();
-    m_Unknown5AC[1] = 3;
-    m_Unknown5B8 = 300;
+    {
+        u16& frameCount = m_Unknown5AC[1];
+        frameCount = 3;
+    }
+    {
+        u16& frameCount = m_Unknown5B8;
+        frameCount = 300;
+    }
     HoldRodFloat();
 }
 
@@ -4929,9 +5060,11 @@ void AcPlayer::CancelCreditsByStick()
 // 0x0068DB3C (name is ours)
 bool AcPlayer::IsUnderWater(const nn::math::VEC3* position)
 {
-    if (GetAttribute95E93EAt(*position, FIELD_NAME_CURRENT) == 2 &&
-        position->y < FdInfo::GetSurfaceHeight(*position, FIELD_NAME_CURRENT)) {
-        return true;
+    if (GetAttribute95E93EAt(*position, FIELD_NAME_CURRENT) == 2) {
+        const f32 height = FdInfo::GetSurfaceHeight(*position, FIELD_NAME_CURRENT);
+        if (position->y < height) {
+            return true;
+        }
     }
     return false;
 }
@@ -5010,8 +5143,7 @@ void AcPlayer::RequestFanfareComplete(bool fadeHornet)
         m_ActionFlags.On(ACTION_FLAG_HORNET_FADED);
         audio::bgm::GetFieldMusic()->FadeHornetNow(5);
     }
-    if (!m_ActionFlags.Test(ACTION_FLAG_COMPLETE_REQUESTED)) {
-        m_ActionFlags.On(ACTION_FLAG_COMPLETE_REQUESTED);
+    if (!TestAndOnFlag(m_ActionFlags, ACTION_FLAG_COMPLETE_REQUESTED)) {
         audio::bgm::GetFieldMusic()->RequestComplete();
     }
 }
@@ -5077,7 +5209,7 @@ void AcPlayer::UpdateAnimEffects()
     bool isRightStep = false;
     if (info->flags & HumanAnimInfo::FLAG_SWIM_EFFECTS) {
         if (m_MapPositionF.y - FdInfo::GetHeight(m_MapPositionF, FIELD_NAME_CURRENT) < 4.0f) {
-            if (anim == HumanAnimName::SWIM_ADVANCE_1 && m_Model.IsAnimFramePassed(0, 17.0f)) {
+            if (anim == HumanAnimName::SWIM_ADVANCE_1 && m_Model.IsAnimFramePassed(17.0f, 0)) {
                 if (!m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
                     nn::math::MTX34 left;
                     nn::math::MTX34 right;
@@ -5212,7 +5344,7 @@ void AcPlayer::UpdateAnimEffects()
             const f32 rightFrame = isRoll ? 9.0f : 8.0f;
             const f32 leftFrame = isRoll ? 21.0f : 0.0f;
             if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_29)) {
-                if (m_Model.IsAnimFramePassed(0, leftFrame)) {
+                if (m_Model.IsAnimFramePassed(leftFrame, 0)) {
                     m_Model.GetBonePosition(&m_LeftFootPosition, m_Model.m_BoneIndices[HumanModel::BONE_L_FOOT_3], true);
                     if (isRoll || fabsf(m_MapPositionF.y - m_LeftFootPosition.y) <= s_FootMarkMaxHeight) {
                         PlayStepSound(&m_LeftFootPosition, false);
@@ -5228,7 +5360,7 @@ void AcPlayer::UpdateAnimEffects()
                             isLeftStep = true;
                         }
                     }
-                } else if (m_Model.IsAnimFramePassed(0, rightFrame)) {
+                } else if (m_Model.IsAnimFramePassed(rightFrame, 0)) {
                     m_Model.GetBonePosition(&m_RightFootPosition, m_Model.m_BoneIndices[HumanModel::BONE_R_FOOT_3], true);
                     if (isRoll || fabsf(m_MapPositionF.y - m_RightFootPosition.y) <= s_FootMarkMaxHeight) {
                         PlayStepSound(&m_RightFootPosition, false);
@@ -5255,61 +5387,61 @@ void AcPlayer::UpdateAnimEffects()
             bool isStep = false;
             switch (anim) {
             case HumanAnimName::DOOR_IN_1:
-                isStep = m_Model.IsAnimFramePassed(0, 10.0f) || m_Model.IsAnimFramePassed(0, 16.0f) ||
-                         m_Model.IsAnimFramePassed(0, 30.0f) || m_Model.IsAnimFramePassed(0, 36.0f);
+                isStep = m_Model.IsAnimFramePassed(10.0f, 0) || m_Model.IsAnimFramePassed(16.0f, 0) ||
+                         m_Model.IsAnimFramePassed(30.0f, 0) || m_Model.IsAnimFramePassed(36.0f, 0);
                 break;
             case HumanAnimName::DOOR_IN_2:
-                isStep = m_Model.IsAnimFramePassed(0, 15.0f) || m_Model.IsAnimFramePassed(0, 17.0f) ||
-                         m_Model.IsAnimFramePassed(0, 42.0f) || m_Model.IsAnimFramePassed(0, 55.0f) ||
-                         m_Model.IsAnimFramePassed(0, 65.0f) || m_Model.IsAnimFramePassed(0, 75.0f);
+                isStep = m_Model.IsAnimFramePassed(15.0f, 0) || m_Model.IsAnimFramePassed(17.0f, 0) ||
+                         m_Model.IsAnimFramePassed(42.0f, 0) || m_Model.IsAnimFramePassed(55.0f, 0) ||
+                         m_Model.IsAnimFramePassed(65.0f, 0) || m_Model.IsAnimFramePassed(75.0f, 0);
                 break;
             case HumanAnimName::DOOR_OUT_1:
-                isStep = m_Model.IsAnimFramePassed(0, 9.0f) || m_Model.IsAnimFramePassed(0, 15.0f) ||
-                         m_Model.IsAnimFramePassed(0, 25.0f) || m_Model.IsAnimFramePassed(0, 40.0f) ||
-                         m_Model.IsAnimFramePassed(0, 53.0f) || m_Model.IsAnimFramePassed(0, 57.0f);
+                isStep = m_Model.IsAnimFramePassed(9.0f, 0) || m_Model.IsAnimFramePassed(15.0f, 0) ||
+                         m_Model.IsAnimFramePassed(25.0f, 0) || m_Model.IsAnimFramePassed(40.0f, 0) ||
+                         m_Model.IsAnimFramePassed(53.0f, 0) || m_Model.IsAnimFramePassed(57.0f, 0);
                 break;
             case HumanAnimName::NODOOR_IN_1:
-                isStep = m_Model.IsAnimFramePassed(0, 12.0f) || m_Model.IsAnimFramePassed(0, 24.0f) ||
-                         m_Model.IsAnimFramePassed(0, 36.0f) || m_Model.IsAnimFramePassed(0, 45.5f);
+                isStep = m_Model.IsAnimFramePassed(12.0f, 0) || m_Model.IsAnimFramePassed(24.0f, 0) ||
+                         m_Model.IsAnimFramePassed(36.0f, 0) || m_Model.IsAnimFramePassed(45.5f, 0);
                 break;
             case HumanAnimName::NODOOR_OUT_1:
-                isStep = m_Model.IsAnimFramePassed(0, 5.0f) || m_Model.IsAnimFramePassed(0, 12.0f) ||
-                         m_Model.IsAnimFramePassed(0, 18.0f) || m_Model.IsAnimFramePassed(0, 26.0f);
+                isStep = m_Model.IsAnimFramePassed(5.0f, 0) || m_Model.IsAnimFramePassed(12.0f, 0) ||
+                         m_Model.IsAnimFramePassed(18.0f, 0) || m_Model.IsAnimFramePassed(26.0f, 0);
                 break;
             case HumanAnimName::NODOOR_TENT_IN_1:
-                isStep = m_Model.IsAnimFramePassed(0, 15.0f) || m_Model.IsAnimFramePassed(0, 22.0f) ||
-                         m_Model.IsAnimFramePassed(0, 34.0f) || m_Model.IsAnimFramePassed(0, 42.0f) ||
-                         m_Model.IsAnimFramePassed(0, 52.0f) || m_Model.IsAnimFramePassed(0, 64.5f);
+                isStep = m_Model.IsAnimFramePassed(15.0f, 0) || m_Model.IsAnimFramePassed(22.0f, 0) ||
+                         m_Model.IsAnimFramePassed(34.0f, 0) || m_Model.IsAnimFramePassed(42.0f, 0) ||
+                         m_Model.IsAnimFramePassed(52.0f, 0) || m_Model.IsAnimFramePassed(64.5f, 0);
                 break;
             case HumanAnimName::NODOOR_TENT_OUT_1:
-                isStep = m_Model.IsAnimFramePassed(0, 1.0f) || m_Model.IsAnimFramePassed(0, 5.0f) ||
-                         m_Model.IsAnimFramePassed(0, 12.0f) || m_Model.IsAnimFramePassed(0, 19.0f) ||
-                         m_Model.IsAnimFramePassed(0, 27.0f) || m_Model.IsAnimFramePassed(0, 30.0f);
+                isStep = m_Model.IsAnimFramePassed(1.0f, 0) || m_Model.IsAnimFramePassed(5.0f, 0) ||
+                         m_Model.IsAnimFramePassed(12.0f, 0) || m_Model.IsAnimFramePassed(19.0f, 0) ||
+                         m_Model.IsAnimFramePassed(27.0f, 0) || m_Model.IsAnimFramePassed(30.0f, 0);
                 break;
             case HumanAnimName::RESET_IN_1:
                 // into the manhole of the Reset Center
-                if (m_Model.IsAnimFramePassed(0, 25.0f)) {
+                if (m_Model.IsAnimFramePassed(25.0f, 0)) {
                     PlaySe(SE_ACT_RESET_MANHOLE_IN, false);
                     PlayJumpSoundAt(FIELD_ATTRIBUTE_NUM);
                 }
                 break;
             case HumanAnimName::DEPART_IN_1:
-                isStep = m_Model.IsAnimFramePassed(0, 12.0f) || m_Model.IsAnimFramePassed(0, 24.0f) ||
-                         m_Model.IsAnimFramePassed(0, 38.0f) || m_Model.IsAnimFramePassed(0, 63.0f) ||
-                         m_Model.IsAnimFramePassed(0, 75.0f) || m_Model.IsAnimFramePassed(0, 85.5f);
+                isStep = m_Model.IsAnimFramePassed(12.0f, 0) || m_Model.IsAnimFramePassed(24.0f, 0) ||
+                         m_Model.IsAnimFramePassed(38.0f, 0) || m_Model.IsAnimFramePassed(63.0f, 0) ||
+                         m_Model.IsAnimFramePassed(75.0f, 0) || m_Model.IsAnimFramePassed(85.5f, 0);
                 break;
             case HumanAnimName::DEPART_OUT_1:
-                isStep = m_Model.IsAnimFramePassed(0, 12.0f) || m_Model.IsAnimFramePassed(0, 24.0f) ||
-                         m_Model.IsAnimFramePassed(0, 35.0f) || m_Model.IsAnimFramePassed(0, 48.0f) ||
-                         m_Model.IsAnimFramePassed(0, 60.0f) || m_Model.IsAnimFramePassed(0, 72.0f);
+                isStep = m_Model.IsAnimFramePassed(12.0f, 0) || m_Model.IsAnimFramePassed(24.0f, 0) ||
+                         m_Model.IsAnimFramePassed(35.0f, 0) || m_Model.IsAnimFramePassed(48.0f, 0) ||
+                         m_Model.IsAnimFramePassed(60.0f, 0) || m_Model.IsAnimFramePassed(72.0f, 0);
                 break;
             case HumanAnimName::PHOTOBOX_IN_1:
-                isStep = m_Model.IsAnimFramePassed(0, 12.0f) || m_Model.IsAnimFramePassed(0, 24.0f) ||
-                         m_Model.IsAnimFramePassed(0, 32.0f) || m_Model.IsAnimFramePassed(0, 42.0f);
+                isStep = m_Model.IsAnimFramePassed(12.0f, 0) || m_Model.IsAnimFramePassed(24.0f, 0) ||
+                         m_Model.IsAnimFramePassed(32.0f, 0) || m_Model.IsAnimFramePassed(42.0f, 0);
                 break;
             case HumanAnimName::PHOTOBOX_OUT_1:
-                isStep = m_Model.IsAnimFramePassed(0, 20.0f) || m_Model.IsAnimFramePassed(0, 27.0f) ||
-                         m_Model.IsAnimFramePassed(0, 35.0f) || m_Model.IsAnimFramePassed(0, 38.0f);
+                isStep = m_Model.IsAnimFramePassed(20.0f, 0) || m_Model.IsAnimFramePassed(27.0f, 0) ||
+                         m_Model.IsAnimFramePassed(35.0f, 0) || m_Model.IsAnimFramePassed(38.0f, 0);
                 break;
             default:
                 break;
@@ -5917,10 +6049,10 @@ bool AcPlayer::StartAxeBounce(u8 x, u8 z, bool isHard, SvFgName item, bool isAxe
 bool AcPlayer::StartFtrBedLiedownPrepare(const nn::math::VEC3* position, math::Angle16 angle, u8 unknown5)
 {
     PlayerState* state = GetScratchState();
-    ActionFtrBedPrepare* data = state->GetActionData<ActionFtrBedPrepare>();
+    ActionFtrBedPrepare* data = GetScratchState()->GetActionData<ActionFtrBedPrepare>();
     data->position.Set(*position);
     data->angle = static_cast<s16>(angle.value) >> 8;
-    data->unknown5 = unknown5;
+    state->GetActionData<ActionFtrBedPrepare>()->unknown5 = unknown5;
     return DoAction(PlayerAction::FTR_BED_LIEDOWN_PREPARE, state, false);
 }
 
@@ -5960,8 +6092,8 @@ bool AcPlayer::StartPickUpWait(const SvFgName* item, s32 x, s32 z, u8 layer, u8 
     fgobj::ConvertLuckyClover(&converted);
     data->item = converted.GetWord();
     data->x = x;
-    data->z = z;
-    data->layer = layer;
+    GetScratchState()->GetActionData<ActionPickUpMain>()->z = z;
+    GetScratchState()->GetActionData<ActionPickUpMain>()->layer = layer;
     data->unknown7 = placeType;
     data->unknown8 = unknown8;
     data->position.Set(*position);
@@ -6046,8 +6178,7 @@ void AcPlayer::RequestCoffeeMusic()
 // 0x0065A344 (name is ours)
 void AcPlayer::StartCoffeeMusic()
 {
-    if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && !m_ActionFlags.Test(ACTION_FLAG_COFFEE_MUSIC)) {
-        m_ActionFlags.On(ACTION_FLAG_COFFEE_MUSIC);
+    if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && !TestAndOnFlag(m_ActionFlags, ACTION_FLAG_COFFEE_MUSIC)) {
         audio::bgm::GetFieldMusic()->StartCoffee();
     }
 }
@@ -6062,8 +6193,7 @@ void AcPlayer::StartFanfareGet2(bool fadeHornet)
         m_ActionFlags.On(ACTION_FLAG_HORNET_FADED);
         audio::bgm::GetFieldMusic()->FadeHornetNow(5);
     }
-    if (!m_ActionFlags.Test(ACTION_FLAG_FANFARE_GET_2_REQUESTED)) {
-        m_ActionFlags.On(ACTION_FLAG_FANFARE_GET_2_REQUESTED);
+    if (!TestAndOnFlag(m_ActionFlags, ACTION_FLAG_FANFARE_GET_2_REQUESTED)) {
         // (armlink removed two instructions between the calls)
         audio::bgm::GetFieldMusic()->RequestFanfareGet();
     }
@@ -6287,12 +6417,12 @@ void AcPlayer::UpdateAxeBreak()
                 StartAnnouncement(ANNOUNCEMENT_FILE_SYS_PLAYER, SYS_PLAYER_AXE_BROKE, HumanAnimName::AXE_BROKE_2, 1,
                                   &SvFgName::s_Empty, 0, 1, 1, 1, 0);
             } else {
-                PlayAnim(HumanAnimName::AXE_BROKE_2, 1, 0, 0.0f, 1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50,
-                           PLAYER_CONST_887C50, 1);
+                PlayAnim(HumanAnimName::AXE_BROKE_2, 0.0f, 1, 1.0f, 0, GetPlayerConst887C4C(), GetPlayerConst887C50(),
+                           GetPlayerConst887C50(), 1);
             }
             return;
         }
-        if (m_Model.IsAnimFramePassed(0, 10.0f)) {
+        if (m_Model.IsAnimFramePassed(10.0f, 0)) {
             SvFgName axe(*GetHeldItem());
             const bool isSilver = IsSilverTool(&axe);
             m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
@@ -6454,7 +6584,7 @@ void AcPlayer::UpdateAxeReady()
                 m_AxeWork.nextAction = PlayerAction::AXE_MISS;
             }
         }
-        PlayAnim(HumanAnimName::AXE_SWING_1, 0, 0, 0.0f, 1.0f, 5.0f, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 1);
+        PlayAnim(HumanAnimName::AXE_SWING_1, 0.0f, 0, 1.0f, 0, 5.0f, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 1);
         SwayFgAtPosition(&m_MapPositionF, true);
     }
     if (m_AxeWork.nextAction == PlayerAction::AXE_WAIT || m_AxeWork.nextAction == PlayerAction::AXE_BREAK) {
@@ -6526,8 +6656,7 @@ void AcPlayer::UpdateAxeReady()
 void AcPlayer::UpdateNetCatchPutaway()
 {
     ActionNetCatchPutaway* data = m_State.GetActionData<ActionNetCatchPutaway>();
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     const bool unknown4 = data->unknown4 != 0;
     const bool unknown5 = data->unknown5 != 0;
     nn::math::VEC3 position(data->position.x * 0.25f, 0.0f, data->position.z * 0.25f);
@@ -6762,7 +6891,7 @@ void AcPlayer::UpdateFillHoleMain()
         return;
     }
     StepRotationYTo(angle);
-    if (m_Model.IsAnimFramePassed(0, 7.0f) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
+    if (m_Model.IsAnimFramePassed(7.0f, 0) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
         const math::Angle16Vec3 rotate = {{0}, m_Rotation.y, {0}};
         if (data->isPattern != 0) {
             SeadParticle::Start(PARTICLE_CG_PLY_TEAROFF, &m_MapPositionF, &rotate, &VEC3_ONE, true, 0);
@@ -6776,7 +6905,7 @@ void AcPlayer::UpdateFillHoleMain()
         }
         SwayFgAtPosition(&m_MapPositionF, true);
     }
-    if (m_Model.IsAnimFramePassed(0, 0.0f) && m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
+    if (m_Model.IsAnimFramePassed(0.0f, 0) && m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
         m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
         StartPlaceActionAt(data->x, data->z);
     }
@@ -6787,7 +6916,7 @@ void AcPlayer::UpdateFillHoleMain()
         if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
             StartIdleOrRetrieveTool(8.0f, false);
         } else {
-            PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+            PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
         }
     }
@@ -6804,7 +6933,7 @@ void AcPlayer::UpdateAtchPose()
         ChasePosition(NULL, 0.2f);
     }
     if (m_Model.m_AnimIds[0] == HumanAnimName::ATCH_POSE_1 && m_Model.IsAnimFinished(0)) {
-        PlayAnim(HumanAnimName::ATCH_POSE_2, 1, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 1);
+        PlayAnim(HumanAnimName::ATCH_POSE_2, 0.0f, 1, 1.0f, 0, 6.0f, 6.0f, 6.0f, 1);
     }
     HoldSoundUnlessFinalizing(SE_ACT_ATCH_POSE, false);
 }
@@ -6894,10 +7023,10 @@ void AcPlayer::UpdateNetSwing()
         return;
     }
     if (anim == HumanAnimName::NET_SWING_1) {
-        if (m_Model.IsAnimFramePassed(slot, 0.0f)) {
+        if (m_Model.IsAnimFramePassed(0.0f, slot)) {
             PlaySe(SE_ACT_NET_SWING, false);
         }
-        if (m_Model.IsAnimFramePassed(slot, 3.0f) && !isSitting) {
+        if (m_Model.IsAnimFramePassed(3.0f, slot) && !isSitting) {
             nn::math::VEC3 net = m_Position;
             ToolBank::GetNetPosition(&net, &m_Model);
             SetupToolBody(&net, PLAYER_CONST_887900, PLAYER_CONST_8878FC);
@@ -6939,8 +7068,7 @@ void AcPlayer::UpdateNetSwing()
             if ((FdInfo::GetPartAttribute(position, FIELD_NAME_CURRENT) == FIELD_ATTRIBUTE_WATER ||
                  FdInfo::IsPart95E93ENonZero(position, FIELD_NAME_CURRENT)) &&
                 position.y <= height) {
-                if (!m_ActionFlags.Test(ACTION_FLAG_NET_HIT_WATER)) {
-                    m_ActionFlags.On(ACTION_FLAG_NET_HIT_WATER);
+                if (!TestAndOnFlag(m_ActionFlags, ACTION_FLAG_NET_HIT_WATER)) {
                     PlaySe(SE_ACT_NET_HIT_WATER, true);
                     StartNetSplash(&position, height, splashRadius);
                 }
@@ -6983,8 +7111,7 @@ void AcPlayer::UpdateNetSwing()
         PlayToolBankAnim(HumanAnimName::TS_NET_INERTIA_1, 0, 0.0f, 1.0f, PLAYER_CONST_887C50);
         nn::math::VEC3 position = m_Position;
         ToolBank::GetScoopPosition(&position, &m_Model);
-        if (!m_ActionFlags.Test(ACTION_FLAG_NET_HIT_WATER)) {
-            m_ActionFlags.On(ACTION_FLAG_NET_HIT_WATER);
+        if (!TestAndOnFlag(m_ActionFlags, ACTION_FLAG_NET_HIT_WATER)) {
             const f32 height = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
             f32 distance;
             if (FdInfo::GetPartAttribute(position, FIELD_NAME_CURRENT) == FIELD_ATTRIBUTE_WATER ||
@@ -7069,7 +7196,7 @@ void AcPlayer::UpdatePostOpenCommon()
         if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
             data->isAnimDone = true;
         }
-        PlayAnim(HumanAnimName::POST_WAIT_1, 1, 0, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 1);
+        PlayAnim(HumanAnimName::POST_WAIT_1, 0.0f, 1, 1.0f, 0, 4.0f, 4.0f, 4.0f, 1);
     }
 }
 
@@ -7099,12 +7226,12 @@ void AcPlayer::UpdateRodBegin()
         }
         return;
     }
-    if (m_Model.IsAnimFramePassed(slot, 22.0f)) {
+    if (m_Model.IsAnimFramePassed(22.0f, slot)) {
         PlaySe(SE_ACT_ROD_SWING, false);
     }
     if (m_Model.IsAnimFinished(slot)) {
-        PlayAnim(HumanAnimName::POLE_WAIT_NIBBLE_1, 1, 0, 0.0f, 1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50,
-                   PLAYER_CONST_887C50, 1);
+        PlayAnim(HumanAnimName::POLE_WAIT_NIBBLE_1, 0.0f, 1, 1.0f, 0, GetPlayerConst887C4C(), GetPlayerConst887C50(),
+                   GetPlayerConst887C50(), 1);
     }
 }
 
@@ -7115,7 +7242,7 @@ void AcPlayer::UpdateScoopMiss()
         return;
     }
     Func65234C();
-    if (m_Model.IsAnimFramePassed(0, 5.0f)) {
+    if (m_Model.IsAnimFramePassed(5.0f, 0)) {
         PlaySe(SE_ACT_SCOOP_SWING, false);
         SwayFgAtPosition(&m_MapPositionF, true);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_30);
@@ -7129,7 +7256,7 @@ void AcPlayer::UpdateScoopMiss()
     ChasePosition(NULL, 0.2f);
     TurnToward(NULL);
     if (m_Model.IsAnimFinished(0)) {
-        PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+        PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
     }
 }
@@ -7148,31 +7275,31 @@ void AcPlayer::UpdateDigHole()
     }
     switch (m_Model.m_AnimIds[0]) {
     case HumanAnimName::SCOOP_DIG_1:
-        if (m_Model.IsAnimFramePassed(0, 5.0f)) {
+        if (m_Model.IsAnimFramePassed(5.0f, 0)) {
             StartDigEffect(x, z, false);
             nn::math::VEC3 position;
             FdInfo::ToCenterWorldWithUnitOrBgHeight(&position, x, z);
             StartScoopEffect(&position, m_Rotation.y, 0);
         }
-        if (m_Model.IsAnimFramePassed(0, 7.0f)) {
+        if (m_Model.IsAnimFramePassed(7.0f, 0)) {
             PlaySe(SE_ACT_SCOOP_DIG_IN, true);
         }
         break;
     case HumanAnimName::SCOOP_STUMP_1:
-        if (m_Model.IsAnimFramePassed(0, 25.0f)) {
+        if (m_Model.IsAnimFramePassed(25.0f, 0)) {
             StartDigEffect(x, z, false);
             nn::math::VEC3 position;
             FdInfo::ToCenterWorldWithUnitOrBgHeight(&position, x, z);
             StartScoopEffect(&position, m_Rotation.y, 2);
         }
-        if (m_Model.IsAnimFramePassed(0, 7.0f)) {
+        if (m_Model.IsAnimFramePassed(7.0f, 0)) {
             PlaySe(SE_ACT_SCOOP_DIG_IN, true);
         }
-        if (m_Model.IsAnimFramePassed(0, 16.0f)) {
+        if (m_Model.IsAnimFramePassed(16.0f, 0)) {
             StartDigStumpEffect(x, z);
             SwayFgAtPosition(&m_MapPositionF, true);
         }
-        if (m_Model.IsAnimFramePassed(0, 30.0f)) {
+        if (m_Model.IsAnimFramePassed(30.0f, 0)) {
             PlaySe(SE_ACT_SCOOP_DIG_OUT_CMN, true);
         }
         break;
@@ -7189,21 +7316,24 @@ void AcPlayer::UpdateDigHole()
             StartIdleOrRetrieveTool(8.0f, false);
             return;
         }
-        PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+        PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
         return;
     }
-    if (isStump && m_Model.IsAnimFramePassed(0, 0.0f)) {
+    if (isStump && m_Model.IsAnimFramePassed(0.0f, 0)) {
         ProcessScoopAtUnit(&SvFgName::s_Empty);
     }
-    if (m_Model.IsAnimFramePassed(0, digFrame)) {
+    if (m_Model.IsAnimFramePassed(digFrame, 0)) {
         if (!isStump) {
             ProcessScoopAtUnit(&SvFgName::s_Empty);
         }
         m_ScoopAngleX.value = 0;
         const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, HumanAnimName::SCOOP_DIG_1);
         const f32 frames = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
-        m_Unknown5AC[4] = static_cast<u16>(frames - m_Model.GetAnimFrame(0));
+        {
+            u16& frameCount = m_Unknown5AC[4];
+            frameCount = static_cast<u16>(frames - m_Model.GetAnimFrame(0));
+        }
     }
 }
 
@@ -7241,7 +7371,7 @@ void AcPlayer::UpdateSwimSlow()
     if (isInput && distance < 0xB00) {
         // swim towards the stick: a stroke, faster in its first frames
         if (anim != HumanAnimName::SWIM_ADVANCE_3) {
-            PlayAnim(HumanAnimName::SWIM_ADVANCE_3, 1, 0, m_Model.GetAnimFrame(0), 1.0f, 9.0f, 9.0f, 9.0f, 0);
+            PlayAnim(HumanAnimName::SWIM_ADVANCE_3, m_Model.GetAnimFrame(0), 1, 1.0f, 0, 9.0f, 9.0f, 9.0f, 0);
             m_Model.vf_0x08();
         }
         const f32 speed = nn::math::CosIdx(static_cast<u16>(distance)) * PLAYER_CONST_887C6C;
@@ -7271,7 +7401,7 @@ void AcPlayer::UpdateSwimSlow()
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_62);
         }
         if (anim != nextAnim) {
-            PlayAnim(nextAnim, 1, 0, m_Model.GetAnimFrame(0), 1.0f, 9.0f, 9.0f, 9.0f, 0);
+            PlayAnim(nextAnim, m_Model.GetAnimFrame(0), 1, 1.0f, 0, 9.0f, 9.0f, 9.0f, 0);
             m_Model.vf_0x08();
         }
         SetTargetSpeed(0.0f, 0.15f);
@@ -7324,7 +7454,7 @@ void AcPlayer::UpdateRaiseWateringCan()
         if (bank != NULL && bank->GetBoneMatrix(&matrix, bank->m_EffectBoneIndex)) {
             m_ParticleC4C.SetMatrixRT(&matrix);
         }
-    } else if (m_Model.IsAnimFramePassed(slot, 10.0f)) {
+    } else if (m_Model.IsAnimFramePassed(10.0f, slot)) {
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_30);
         ToolBank* bank = m_Model.GetToolBank();
         nn::math::MTX34 matrix;
@@ -7334,7 +7464,7 @@ void AcPlayer::UpdateRaiseWateringCan()
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_18);
         }
     }
-    if (m_Model.IsAnimFramePassed(slot, waterEnd)) {
+    if (m_Model.IsAnimFramePassed(waterEnd, slot)) {
         m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
         s32 x;
         s32 z;
@@ -7400,7 +7530,7 @@ void AcPlayer::EndNetSlip(PlayerAction::Name next, PlayerState*)
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && !IsNetAction(next)) {
         RemoveMixOnce(audio::bgm::TrackMixer::MIX_UNKNOWN_41);
     }
-    m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_36);
+    m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_32);
     m_ParticleC34.Release();
     if (next != PlayerAction::NET_WALK) {
         StopMove();
@@ -7412,7 +7542,10 @@ void AcPlayer::EndNetIdle(PlayerAction::Name next, PlayerState*)
 {
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         HideItemName();
-        m_Unknown5B8 = 300;
+        {
+            u16& frameCount = m_Unknown5B8;
+            frameCount = 300;
+        }
     }
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && !IsNetAction(next)) {
         RemoveMixOnce(audio::bgm::TrackMixer::MIX_UNKNOWN_41);
@@ -7542,10 +7675,12 @@ void AcPlayer::BeginFtrBedLiedown(const PlayerState*)
     }
     const u16 anim = isRight ? HumanAnimName::BED_SLEEP_R_1 : HumanAnimName::BED_SLEEP_L_1;
     m_UnknownCBE = anim;
-    PlayAnim(anim, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C), static_cast<f32>(PLAYER_CONST_887C50),
-               static_cast<f32>(PLAYER_CONST_887C50), 15);
+    PlayAnimByConst(this, anim, 0.0f, 0, 1.0f, 15);
     m_Unknown5AC[2] = 12;
-    m_Unknown5AC[5] = 12;
+    {
+        u16& frameCount = m_Unknown5AC[5];
+        frameCount = 12;
+    }
     PlayJumpSoundAt(FIELD_ATTRIBUTE_NUM);
 }
 
@@ -7578,7 +7713,7 @@ void AcPlayer::PlayModuleIndoorAnim(u32 index)
     if (index >= 3) {
         index = 0;
     }
-    PlayAnim(g_ModuleIndoorAnims61EFC[index], 1, 0, 0.0f, 1.0f, 8.0f, 8.0f, 8.0f, 1);
+    PlayAnim(g_ModuleIndoorAnims61EFC[index], 0.0f, 1, 1.0f, 0, 8.0f, 8.0f, 8.0f, 1);
 }
 
 // 0x0065EB18
@@ -7610,14 +7745,14 @@ void AcPlayer::UpdateStingBee()
     switch (m_Model.m_AnimIds[0]) {
     case HumanAnimName::STING_BEE_1:
         if (m_Model.IsAnimFinished(0)) {
-            PlayAnim(HumanAnimName::STING_BEE_2, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+            PlayAnim(HumanAnimName::STING_BEE_2, 0.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
         }
         break;
     case HumanAnimName::STING_BEE_2: {
         // turns to the camera, then the face with the sting
         const bool isTurned = TurnTo(-0x8000, 7, 4096, 256);
         if (m_Model.IsAnimFinished(0) & isTurned) {
-            PlayAnim(HumanAnimName::STING_BEE_3, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+            PlayAnim(HumanAnimName::STING_BEE_3, 0.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
             m_HasBeeSting = true;
             ApplyAppearance();
             m_Rotation.y.value = 0x7FFF;
@@ -7626,16 +7761,16 @@ void AcPlayer::UpdateStingBee()
     }
     case HumanAnimName::STING_BEE_3:
         if (m_Model.IsAnimFinished(0)) {
-            PlayAnim(HumanAnimName::STING_BEE_4, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+            PlayAnim(HumanAnimName::STING_BEE_4, 0.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
         }
         break;
     case HumanAnimName::STING_BEE_4:
         if (m_Model.IsAnimFinished(0)) {
-            PlayAnim(HumanAnimName::STING_BEE_5, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+            PlayAnim(HumanAnimName::STING_BEE_5, 0.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
             StartCameraState3();
             Request(true, "SYS_Player", SYS_PLAYER_STUNG_BY_BEES, -1, -1, -1, -1, 0, SvFgName::s_Empty, 0, -1, -1, -1,
                     -1);
-        } else if (m_Model.IsAnimFramePassed(0, 16.0f)) {
+        } else if (m_Model.IsAnimFramePassed(16.0f, 0)) {
             PlaySe(SE_ACT_LOOK_AROUND, false);
         }
         break;
@@ -7661,7 +7796,7 @@ void AcPlayer::UpdateDoorKnock()
     if (IsRemoteActionDone()) {
         return;
     }
-    if (hasSound && (m_Model.IsAnimFramePassed(0, 10.0f) || m_Model.IsAnimFramePassed(0, 17.0f)) && data->sound >= 0) {
+    if (hasSound && (m_Model.IsAnimFramePassed(10.0f, 0) || m_Model.IsAnimFramePassed(17.0f, 0)) && data->sound >= 0) {
         PlaySe(data->sound, false);
     }
     if (!m_Model.IsAnimFinished(0)) {
@@ -7678,7 +7813,7 @@ void AcPlayer::UpdateDoorKnock()
         StartDoorEnter(stage::IsKind(stage::KIND_AUTO_CAMP, stage::GetCurrent()) ? 6 : 0, &door, &doorAngle,
                        data->enterUnknown1, 1);
     } else {
-        PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+        PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
     }
 }
@@ -7696,8 +7831,7 @@ void AcPlayer::UpdateNetCatch()
     const bool isAllBugsCaught = data->isAllBugsCaught != 0;
     const bool isEncyclopedia = data->isEncyclopedia != 0;
     bool isPocketsFull = data->isPocketsFull != 0;
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     const u8 kind = item.GetKind();
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         ChasePosition(NULL, 0.2f);
@@ -7734,7 +7868,7 @@ void AcPlayer::UpdateNetCatch()
             noRoomNumber = SYS_GET_INSECT_NO_ROOM_SWAP_OR_LET_GO;
         }
         data->isAnimFinished = m_Model.IsAnimFinished(0);
-        if (m_Model.IsAnimFramePassed(0, 50.0f)) {
+        if (m_Model.IsAnimFramePassed(50.0f, 0)) {
             const s32 value = GetQuarterPrice(&item);
             if (kind == item::KIND_INSECT) {
                 Func68894C(&item);
@@ -7787,8 +7921,7 @@ void AcPlayer::UpdateNetCatch()
             if (isAllBugsCaught) {
                 const s32 current = GetBeginNumber();
                 if (current == SYS_GET_INSECT_ALL_BUGS_CAUGHT_1) {
-                    if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_2)) {
-                        m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_2);
+                    if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_UNKNOWN_2)) {
                         EndFanfares(-1);
                         StartFanfareComplete(false, false);
                     }
@@ -7813,7 +7946,7 @@ void AcPlayer::UpdateJankenHoi()
         ChasePosition(NULL, 0.2f);
     }
     if (m_Model.m_AnimIds[0] == HumanAnimName::JANKEN_HOI_1 && m_Model.IsAnimFinished(0)) {
-        PlayAnim(HumanAnimName::JANKEN_HOI_2, 1, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 1);
+        PlayAnim(HumanAnimName::JANKEN_HOI_2, 0.0f, 1, 1.0f, 0, 6.0f, 6.0f, 6.0f, 1);
     }
 }
 
@@ -7848,7 +7981,7 @@ void AcPlayer::UpdatePostClose()
         StartIdleOrRetrieveTool(8.0f, false);
         return;
     }
-    PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+    PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
     m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
 }
 
@@ -7871,7 +8004,8 @@ void AcPlayer::UpdateScoopFillHole()
     if (m_Model.m_AnimIds[0] != HumanAnimName::SCOOP_BURY_1) {
         // (BURY_ITEM: the first animation buries the item, then the hole is closed)
         if (m_Model.IsAnimFinished(0)) {
-            PlayAnim(HumanAnimName::SCOOP_BURY_1, 0, 0, 0.0f, 1.0f, 5.0f, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+            PlayAnim(HumanAnimName::SCOOP_BURY_1, 0.0f, 0, 1.0f, 0, 5.0f, GetPlayerConst887C50(),
+                     GetPlayerConst887C50(), 15);
             nn::math::VEC3 position;
             FdInfo::ToCenterWorldWithUnitOrBgHeight(&position, x, z);
             StartScoopEffect(&position, m_Rotation.y, 3);
@@ -7882,21 +8016,21 @@ void AcPlayer::UpdateScoopFillHole()
     if (IsRemoteActionDone()) {
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, 4.0f)) {
+    if (m_Model.IsAnimFramePassed(4.0f, 0)) {
         StartBuryEffect(x, z);
         SwayFgAtPosition(&m_MapPositionF, true);
     }
-    if (m_Model.IsAnimFramePassed(0, 33.0f)) {
+    if (m_Model.IsAnimFramePassed(33.0f, 0)) {
         StartPatEffects(&m_ParticleC00, &m_ParticleC18, x, z);
     }
-    if (m_Model.IsAnimFramePassed(0, 1.0f) && m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
+    if (m_Model.IsAnimFramePassed(1.0f, 0) && m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
         m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
         StartBuryAction(data->x, data->z);
     }
-    if (m_Model.IsAnimFramePassed(0, 10.0f)) {
+    if (m_Model.IsAnimFramePassed(10.0f, 0)) {
         PlaySe(SE_ACT_SCOOP_CLOSE_HOLE, true);
     }
-    if (m_Model.IsAnimFramePassed(0, 33.0f)) {
+    if (m_Model.IsAnimFramePassed(33.0f, 0)) {
         PlaySe(SE_ACT_SCOOP_CLOSE_HOLE_F, true);
         SwayFgAtPosition(&m_MapPositionF, true);
         m_ScoopAngleX.value = 0;
@@ -7924,7 +8058,7 @@ void AcPlayer::UpdateScoopFillHole()
             return;
         }
     }
-    PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+    PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
     m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
 }
 
@@ -7964,11 +8098,11 @@ void AcPlayer::UpdateShakeTreeMain()
             StartIdleOrRetrieveTool(8.0f, false);
             return;
         }
-        PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+        PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, PLAYER_CONST_8878B4)) {
+    if (m_Model.IsAnimFramePassed(PLAYER_CONST_8878B4, 0)) {
         SwingTreeAt(x, z);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_17);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_18);
@@ -7976,9 +8110,8 @@ void AcPlayer::UpdateShakeTreeMain()
     if (!m_Model.IsAnimFinished(0)) {
         return;
     }
-    PlayAnim(HumanAnimName::TREE_SHAKE_1, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
-        m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
+    PlayAnim(HumanAnimName::TREE_SHAKE_1, 0.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
+    if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_NEED_PROCESS)) {
         SetUnknown870Kind0(data->x, data->z);
         StartPlaceActionAt(data->x, data->z);
     }
@@ -7987,8 +8120,7 @@ void AcPlayer::UpdateShakeTreeMain()
 // 0x006607E0
 void AcPlayer::EndAxeBreak(PlayerAction::Name next, PlayerState* state)
 {
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
-        m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
+    if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_NEED_PROCESS)) {
         m_Outfit.heldItem = SvFgName::s_Empty;
         ApplyAppearance();
         SvPlayer* player = SvGetNetPlayerEntry(static_cast<netgame::PlayerNo>(m_PlayerNo));
@@ -8056,8 +8188,7 @@ void AcPlayer::EndDive(PlayerAction::Name next, PlayerState* state)
 // 0x00660928
 void AcPlayer::EndFillHoleMain(PlayerAction::Name next, PlayerState* state)
 {
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
-        m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
+    if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_NEED_PROCESS)) {
         const ActionFillHoleMain* data = m_State.GetActionData<ActionFillHoleMain>();
         StartPlaceActionAt(data->x, data->z);
     }
@@ -8127,8 +8258,7 @@ void AcPlayer::EndSwimSlow(PlayerAction::Name next, PlayerState* state)
 // 0x00660A40
 void AcPlayer::EndRaiseWateringCan(PlayerAction::Name next, PlayerState* state)
 {
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
-        m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
+    if (TestAndClearFlagByte(m_ActionFlags, ACTION_FLAG_NEED_PROCESS)) {
         nn::math::VEC3 position;
         m_State.GetActionData<ActionRaiseWateringCan>()->position.GetPosition(&position);
         s32 x;
@@ -8147,7 +8277,7 @@ void AcPlayer::EndRaiseWateringCan(PlayerAction::Name next, PlayerState* state)
 // 0x00660AE4
 void AcPlayer::BeginAxeMiss(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::AXE_SUKA_1, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+    PlayAnim(HumanAnimName::AXE_SUKA_1, 0.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
     Func65234C();
 }
 
@@ -8156,27 +8286,34 @@ void AcPlayer::BeginFtrBedStandup(const PlayerState*)
 {
     const ActionFtrBedStandup* data = m_State.GetActionData<ActionFtrBedStandup>();
     m_UnknownCC0 = data->unknown5 != 0 ? HumanAnimName::BED_WAKEUP_R_1 : HumanAnimName::BED_WAKEUP_L_1;
-    PlayAnim(m_UnknownCC0, 0, 0, 0.0f, 1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+    PlayAnim(m_UnknownCC0, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(), GetPlayerConst887C50(), GetPlayerConst887C50(),
+             15);
     u16 frames = PLAYER_CONST_887A90 - (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) ? 0 : 4);
     if (data->unknown6 != 2) {
         frames -= 2;
     }
     m_Unknown5AC[2] = frames;
-    m_Unknown5AC[5] = frames;
+    {
+        u16& frameCount = m_Unknown5AC[5];
+        frameCount = frames;
+    }
     m_ActionFlags.On(ACTION_FLAG_WALK_DONE);
 }
 
 // 0x00660C08
 void AcPlayer::BeginDiveBegin(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::SWIM_DOWN_1, 0, 0, 0.0f, 1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50,
-               PLAYER_CONST_887C50, 15);
+    PlayAnim(HumanAnimName::SWIM_DOWN_1, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(), GetPlayerConst887C50(),
+               GetPlayerConst887C50(), 15);
     m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_34);
     PlaySe(SE_ACT_SEA_SUBMERGE, true);
     const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, HumanAnimName::SWIM_DOWN_1);
     const f32 frames = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
     m_UnknownB28 = m_Speed / frames;
-    m_Unknown5AC[3] = 6;
+    {
+        u16& frameCount = m_Unknown5AC[3];
+        frameCount = 6;
+    }
 }
 
 // 0x00660CD8
@@ -8196,9 +8333,15 @@ void AcPlayer::BeginDoorEnter(const PlayerState*)
     }
     m_Unknown1518 = unknown1;
     if (isControlled) {
-        m_Unknown5AC[2] = 10;
-        m_Unknown5AC[5] = 10;
-        PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+        {
+            u16& frameCount = m_Unknown5AC[2];
+            frameCount = 10;
+        }
+        {
+            u16& frameCount = m_Unknown5AC[5];
+            frameCount = 10;
+        }
+        PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
         if (kind == 3) {
             SvPlayerInitiative* initiative = GetInitiativeOf(static_cast<netgame::PlayerNo>(m_PlayerNo));
             if (initiative != NULL) {
@@ -8206,8 +8349,14 @@ void AcPlayer::BeginDoorEnter(const PlayerState*)
             }
         }
     } else {
-        m_Unknown5AC[2] = 8;
-        m_Unknown5AC[5] = 8;
+        {
+            u16& frameCount = m_Unknown5AC[2];
+            frameCount = 8;
+        }
+        {
+            u16& frameCount = m_Unknown5AC[5];
+            frameCount = 8;
+        }
         // (a door on another height: the player walks to it)
         const f32 height = FdInfo::GetHeightOrBgHeight(position, FIELD_NAME_CURRENT);
         if (__fabsf(height - m_Position.y) > FdInfo::UNIT_WORLD_SIZE_HALF_ZF) {
@@ -8233,7 +8382,7 @@ void AcPlayer::BeginPickUpMain(const PlayerState*)
     if (data->unknown8 != 0) {
         anim = HumanAnimName::KAGU_PUTAWAY_2;
     }
-    PlayAnim(anim, 0, 0, 0.0f, 1.0f, 6.0f, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+    PlayAnim(anim, 0.0f, 0, 1.0f, 0, 6.0f, GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     GetFgPosition(&m_PickUpItemPosition, data->x, data->z, layer);
     if (layer != 0) {
         m_Unknown9A8 = CalcAngleY(&m_Position, &m_PickUpItemPosition).value;
@@ -8242,14 +8391,17 @@ void AcPlayer::BeginPickUpMain(const PlayerState*)
     }
     Func65234C();
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-        m_Unknown5AC[2] = 15;
+        {
+            u16& frameCount = m_Unknown5AC[2];
+            frameCount = 15;
+        }
     }
 }
 
 // 0x00660F38
 void AcPlayer::BeginRodFall(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::POLE_HIT_1, 1, 1, 0.0f, 1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50,
+    PlayAnim(HumanAnimName::POLE_HIT_1, 0.0f, 1, 1.0f, 0, PLAYER_CONST_887C4C, PLAYER_CONST_887C50,
                PLAYER_CONST_887C50, 1);
     ToolBank* bank = m_Model.GetToolBank();
     if (bank != NULL) {
@@ -8269,18 +8421,21 @@ void AcPlayer::BeginTumble(const PlayerState*)
 {
     const item::ParamKind kind = GetItemParamKind(GetHeldTool());
     if (kind == item::PARAM_KIND_FISHING_ROD || kind == item::PARAM_KIND_NET || kind == item::PARAM_KIND_UMBRELLA) {
-        PlayAnim(HumanAnimName::TUMBLE_DOWN_B_1, 0, 0, 0.0f, 1.0f, 5.0f, 5.0f, 5.0f, 15);
+        PlayAnim(HumanAnimName::TUMBLE_DOWN_B_1, 0.0f, 0, 1.0f, 0, 5.0f, 5.0f, 5.0f, 15);
     } else if (kind == item::PARAM_KIND_BAG) {
-        PlayAnim(HumanAnimName::TUMBLE_DOWN_C_1, 0, 0, 0.0f, 1.0f, 5.0f, 5.0f, 5.0f, 15);
+        PlayAnim(HumanAnimName::TUMBLE_DOWN_C_1, 0.0f, 0, 1.0f, 0, 5.0f, 5.0f, 5.0f, 15);
     } else {
-        PlayAnim(HumanAnimName::TUMBLE_DOWN_A_1, 0, 0, 0.0f, 1.0f, 5.0f, 5.0f, 5.0f, 15);
+        PlayAnim(HumanAnimName::TUMBLE_DOWN_A_1, 0.0f, 0, 1.0f, 0, 5.0f, 5.0f, 5.0f, 15);
     }
     if (kind == item::PARAM_KIND_DRINK || kind == item::PARAM_KIND_BALLOON) {
         // (the held item is lost)
         m_Outfit.heldItem = SvFgName::s_Empty;
     }
     m_ActionFlags.Clear(ACTION_FLAG_TUMBLE_BALLOON_RELEASED);
-    m_Unknown5BA[3] = 0;
+    {
+        u16& frameCount = m_Unknown5BA[3];
+        frameCount = 0;
+    }
     Func65234C();
 }
 
@@ -8303,11 +8458,10 @@ void AcPlayer::UpdateAxeHit()
     if (IsRemoteActionDone()) {
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, 9.0f)) {
+    if (m_Model.IsAnimFramePassed(9.0f, 0)) {
         SvPlayer* player = SvGetNetPlayer(static_cast<netgame::PlayerNo>(m_PlayerNo));
         if (player != NULL) {
-            SvFgName axe;
-            axe.SetWord(data->item);
+            SvFgNameWord axe(&data->item);
             player->playerAppearance.playerOutfit.heldItem = axe;
         }
         ProcessAxeHit();
@@ -8325,8 +8479,7 @@ void AcPlayer::UpdateAxeHit()
                                     &position, &rotate, &VEC3_ONE, true, 0);
             }
         }
-        SvFgName axe;
-        axe.SetWord(data->item);
+        SvFgNameWord axe(&data->item);
         const SvFgName held(*m_Model.GetToolItem());
         const f32 heldFrame = ToolBank::GetVisibilityFrame(&held);
         const f32 axeFrame = ToolBank::GetVisibilityFrame(&axe);
@@ -8352,7 +8505,7 @@ void AcPlayer::UpdateAxeHit()
                 StartIdleOrRetrieveTool(8.0f, false);
             }
         } else {
-            PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
+            PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
         }
     }
@@ -8396,19 +8549,19 @@ void AcPlayer::UpdateAxeBounce()
             }
             StartIdleOrRetrieveTool(8.0f, false);
         } else {
-            PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
+            PlayNmlWaitAnim(GetPlayerConst887C4C());
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
         }
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, 6.0f)) {
+    if (m_Model.IsAnimFramePassed(6.0f, 0)) {
         if (!isHard && SwingLargeFgAt(x, z, true)) {
             SetUnknown870Kind1(x, z);
         }
         SwayFgAtPosition(&m_MapPositionF, true);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_30);
     }
-    if (m_Model.IsAnimFramePassed(0, 10.0f) && isHard) {
+    if (m_Model.IsAnimFramePassed(10.0f, 0) && isHard) {
         const nn::math::VEC3 offset(AXE_SPARK_OFFSET_X, AXE_SPARK_OFFSET_Y, AXE_SPARK_OFFSET_Z);
         nn::math::VEC3 position;
         AddRotatedOffset(&position, &m_MapPositionF, m_Rotation.y, &offset);
@@ -8420,11 +8573,10 @@ void AcPlayer::UpdateAxeBounce()
         };
         SeadParticle::Start(PARTICLE_CG_SCP_SPARKSTAR, &position, &rotate, &VEC3_ONE, true, 0);
     }
-    if (!m_Model.IsAnimFramePassed(0, 9.0f)) {
+    if (!m_Model.IsAnimFramePassed(9.0f, 0)) {
         return;
     }
-    SvFgName axe;
-    axe.SetWord(data->item);
+    SvFgNameWord axe(&data->item);
     const SvFgName held(*m_Model.GetToolItem());
     const f32 heldFrame = ToolBank::GetVisibilityFrame(&held);
     const f32 axeFrame = ToolBank::GetVisibilityFrame(&axe);
@@ -8485,7 +8637,7 @@ void AcPlayer::UpdateBirthdayBlowout()
     if (IsRemoteActionDone()) {
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, 24.0f) && m_ActionFlags.Test(ACTION_FLAG_IS_INDOOR)) {
+    if (m_Model.IsAnimFramePassed(24.0f, 0) && m_ActionFlags.Test(ACTION_FLAG_IS_INDOOR)) {
         Func1502B0();
     }
     if (!m_Model.IsAnimFinished(0)) {
@@ -8494,7 +8646,7 @@ void AcPlayer::UpdateBirthdayBlowout()
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         DoAction(PlayerAction::TALK, NULL, false);
     } else {
-        PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
+        PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
     }
 }
@@ -8512,18 +8664,16 @@ void AcPlayer::UpdateChangeTool()
     if (IsRemoteActionDone()) {
         return;
     }
-    SvFgName tool;
-    tool.SetWord(data->item);
-    if (m_Model.IsAnimFramePassed(slot, 10.0f)) {
+    SvFgNameWord tool(&data->item);
+    if (m_Model.IsAnimFramePassed(10.0f, slot)) {
         m_Outfit.heldItem = SvFgName::s_Empty;
         ApplyAppearance();
     } else {
-        if (m_Model.IsAnimFramePassed(slot, 15.0f)) {
+        if (m_Model.IsAnimFramePassed(15.0f, slot)) {
             m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_1);
             SvPlayer* player = SvGetNetPlayer(static_cast<netgame::PlayerNo>(m_PlayerNo));
             if (player != NULL) {
-                SvFgName item;
-                item.SetWord(data->item);
+                SvFgNameWord item(&data->item);
                 player->playerAppearance.playerOutfit.heldItem = item;
             }
             if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
@@ -8531,13 +8681,13 @@ void AcPlayer::UpdateChangeTool()
             }
         }
         if (!tool.IsEmpty()) {
-            if (m_Model.IsAnimFramePassed(slot, 15.0f)) {
+            if (m_Model.IsAnimFramePassed(15.0f, slot)) {
                 m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
                 SetToolScale(1.0f);
                 m_Outfit.heldItem = tool;
                 ApplyAppearance();
             }
-            if (m_Model.IsAnimFramePassed(slot, 16.0f)) {
+            if (m_Model.IsAnimFramePassed(16.0f, slot)) {
                 m_Model.PlayToolAnim(&tool, true, true, 15.0f, false, false, false);
             }
             if (!m_ActionFlags.Test(ACTION_FLAG_SANTA_SACK_EQUIPPED) && m_Model.GetAnimFrame(0) > 15.0f &&
@@ -8560,7 +8710,7 @@ void AcPlayer::UpdateChangeTool()
     } else if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         StartRest(8.0f);
     } else {
-        PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
+        PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
     }
 }
@@ -8579,7 +8729,7 @@ void AcPlayer::UpdateHandtoolEat()
         return;
     }
     nn::math::MTX34 mtx;
-    if (m_Model.IsAnimFramePassed(slot, 54.0f) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23) &&
+    if (m_Model.IsAnimFramePassed(54.0f, slot) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23) &&
         m_Model.GetBoneMatrix(&mtx, m_Model.m_BoneIndices[HumanModel::BONE_FEEL], false)) {
         const math::Angle16 turn = {0x8000};
         ssys::ma::RotateY(&mtx, turn);
@@ -8644,8 +8794,7 @@ inline void AcPlayer::StartPickUpShowOff(const SvFgName* item, s32 x, s32 z, u8 
 void AcPlayer::UpdatePickUpWait()
 {
     const ActionPickUpMain* data = m_State.GetActionData<ActionPickUpMain>();
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     const s8 x = data->x;
     const s8 z = data->z;
     const u8 layer = data->layer;
@@ -8738,7 +8887,7 @@ void AcPlayer::UpdateExitHole()
         }
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, 8.0f) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
+    if (m_Model.IsAnimFramePassed(8.0f, 0) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
         // the sand or soil of the hole flies up
         nn::math::VEC3 center;
         FdInfo::ToCenterWorld(&center, x, z);
@@ -8806,7 +8955,7 @@ void AcPlayer::UpdateRodCaught()
     }
     s32 noRoomNumber = SYS_GET_FISH_NO_ROOM_SWAP_OR_LET_GO;
     data->isAnimFinished = m_Model.IsAnimFinished(0);
-    if (m_Model.IsAnimFramePassed(0, 20.0f)) {
+    if (m_Model.IsAnimFramePassed(20.0f, 0)) {
         const s32 value = GetQuarterPrice(&item);
         if (!isNotFish) {
             Func685ED4(&item);
@@ -8866,8 +9015,7 @@ void AcPlayer::UpdateRodCaught()
         if (isAllFishCaught) {
             const s32 current = GetBeginNumber();
             if (current == SYS_GET_FISH_ALL_FISH_CAUGHT_1) {
-                if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_2)) {
-                    m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_2);
+                if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_UNKNOWN_2)) {
                     EndFanfares(-1);
                     StartFanfareComplete(false, false);
                 }
@@ -8887,14 +9035,14 @@ void AcPlayer::UpdateRodCatchFall()
         return;
     }
     if (m_Model.m_AnimIds[0] == HumanAnimName::POLE_FAIL_1) {
-        if (m_Model.IsAnimFramePassed(0, 12.0f)) {
+        if (m_Model.IsAnimFramePassed(12.0f, 0)) {
             PlaySe(SE_ACT_TUMBLE_BACK, true);
         }
         SwayFgAtUnitOf(&m_MapPositionF, true);
     }
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         if (m_Model.IsAnimFinished(0)) {
-            PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+            PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
         }
         ChasePosition(NULL, 0.2f);
@@ -8902,7 +9050,7 @@ void AcPlayer::UpdateRodCatchFall()
         return;
     }
     if (m_Model.IsAnimFinished(0)) {
-        PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+        PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
     }
     if (m_Model.m_AnimIds[0] != HumanAnimName::POLE_FAIL_1 && IsFloatHeld()) {
         StartIdleOrRetrieveTool(8.0f, false);
@@ -8918,7 +9066,7 @@ void AcPlayer::UpdateRodOut()
     }
     if (m_Model.m_AnimIds[0] == HumanAnimName::POLE_PUTBACK_1) {
         if (m_Model.IsAnimFinished(0)) {
-            PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+            PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
         }
         return;
@@ -9157,11 +9305,12 @@ bool AcPlayer::StartIdleOrRetrieveTool(f32 frame, bool emoticon)
 // 0x0067D2AC (name is ours)
 void AcPlayer::PutChangeEffect()
 {
+    SeadParticleHandle& handle = m_ChangeEffect;
     if (m_ActionFlags.Test(ACTION_FLAG_IS_INDOOR) || m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
         return;
     }
-    if (m_ChangeEffect.GetEmitterSet() != NULL) {
-        m_ChangeEffect.Release();
+    if (handle.GetEmitterSet() != NULL) {
+        handle.Release();
     }
     SwayFgAtPosition(&m_MapPositionF, true);
     nn::math::MTX34 matrix;
@@ -9172,10 +9321,10 @@ void AcPlayer::PutChangeEffect()
     if (effect->effectId < 0) {
         return;
     }
-    if (SeadParticle::StartMatrix(&m_ChangeEffect, effect->effectId, &matrix, SeadParticle::GROUP_DEFAULT) &&
+    if (SeadParticle::StartMatrix(&handle, effect->effectId, &matrix, SeadParticle::GROUP_DEFAULT) &&
         effect->callback != NULL) {
-        m_ChangeEffect.SetMatrixRT(&matrix);
-        m_ChangeEffect.SetPtclCallback(effect->callback, -1);
+        handle.SetMatrixRT(&matrix);
+        handle.SetPtclCallback(effect->callback, -1);
     }
 }
 
@@ -9311,7 +9460,7 @@ void AcPlayer::UpdateScoopReady()
         ChasePosition(NULL, 0.2f);
         TurnToward(NULL);
         if (m_Model.IsAnimFinished(0)) {
-            PlayAnim(HumanAnimName::SCOOP_SWING_WAIT_1, 1, 0, 0.0f, 1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50,
+            PlayAnim(HumanAnimName::SCOOP_SWING_WAIT_1, 0.0f, 1, 1.0f, 0, PLAYER_CONST_887C4C, PLAYER_CONST_887C50,
                        PLAYER_CONST_887C50, 1);
         }
         return;
@@ -9472,7 +9621,7 @@ void AcPlayer::UpdateBeans()
             return;
         }
     }
-    if (m_Model.IsAnimFramePassed(slot, 5.0f)) {
+    if (m_Model.IsAnimFramePassed(5.0f, slot)) {
         SwayFgAtPosition(&m_MapPositionF, false);
     }
     if (m_Model.IsAnimFinished(slot)) {
@@ -9516,7 +9665,10 @@ void AcPlayer::EndInterruption(PlayerAction::Name, PlayerState*)
 {
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         HideItemName();
-        m_Unknown5B8 = 300;
+        {
+            u16& frameCount = m_Unknown5B8;
+            frameCount = 300;
+        }
     }
 }
 
@@ -9548,8 +9700,7 @@ void AcPlayer::EndScoopFillHole(PlayerAction::Name, PlayerState*)
 {
     const math::Angle16 level = {0};
     RotateXTo(level, 240);
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
-        m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
+    if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_NEED_PROCESS)) {
         const ActionScoopFillHole* data = m_State.GetActionData<ActionScoopFillHole>();
         StartBuryAction(data->x, data->z);
     }
@@ -9558,8 +9709,7 @@ void AcPlayer::EndScoopFillHole(PlayerAction::Name, PlayerState*)
 // 0x00664BB4
 void AcPlayer::EndShakeTreeMain(PlayerAction::Name, PlayerState*)
 {
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
-        m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
+    if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_NEED_PROCESS)) {
         const ActionShakeTree* data = m_State.GetActionData<ActionShakeTree>();
         const s32 x = data->x;
         const s32 z = data->z;
@@ -9579,7 +9729,7 @@ void AcPlayer::BeginFtrBedSleep(const PlayerState* state)
         frame->Set(0.0f);
     }
     const f32 start = frame->Get();
-    PlayAnim(HumanAnimName::BED_SLEEP_WAIT_1, 1, 0, 0.0f, 1.0f, start, start, start, 1);
+    PlayAnim(HumanAnimName::BED_SLEEP_WAIT_1, 0.0f, 1, 1.0f, 0, start, start, start, 1);
 }
 
 // 0x00664D48
@@ -9591,13 +9741,12 @@ void AcPlayer::BeginDiveEnd(const PlayerState* state)
         memcpy(&data->item, &SvFgName::s_Empty, sizeof(data->item));
         data->unknown8 = 0;
     }
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     const u16 riseFrames = PLAYER_CONST_8879B0;
     if (m_PreviousAction == PlayerAction::DIVE_BEGIN) {
         const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, HumanAnimName::SWIM_UP_1);
         const f32 frames = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
-        PlayAnim(HumanAnimName::SWIM_UP_1, 0, 0, 0.0f, 1.0f, frames, frames, frames, 15);
+        PlayAnim(HumanAnimName::SWIM_UP_1, 0.0f, 0, 1.0f, 0, frames, frames, frames, 15);
         m_UnknownB2E = riseFrames;
         m_UnknownB30 = 0;
     } else {
@@ -9660,9 +9809,9 @@ void AcPlayer::BeginDoorExit(const PlayerState*)
         m_Model.SetBrightness(0.0f);
     }
     if (isKind0) {
-        PlayAnim(HumanAnimName::DOOR_OUT_1, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 15);
+        PlayAnim(HumanAnimName::DOOR_OUT_1, 0.0f, 0, 0.0f, 0, 0.0f, 0.0f, 0.0f, 15);
     } else if (kind != 5) {
-        PlayAnim(HumanAnimName::NODOOR_OUT_WAIT_1, 1, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1);
+        PlayAnim(HumanAnimName::NODOOR_OUT_WAIT_1, 0.0f, 1, 1.0f, 0, 0.0f, 0.0f, 0.0f, 1);
     }
     m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_41);
     u8 result;
@@ -9681,12 +9830,17 @@ void AcPlayer::BeginNetSlip(const PlayerState*)
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         return;
     }
-    PlayAnim(HumanAnimName::NET_SLIP_1, 1, 0, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 1);
-    m_Unknown5BA[3] = PLAYER_CONST_8878C0;
-    m_Unknown5BA[4] = 3;
+    PlayAnim(HumanAnimName::NET_SLIP_1, 0.0f, 1, 1.0f, 0, 4.0f, 4.0f, 4.0f, 1);
+    {
+        u16& frameCount = m_Unknown5BA[3];
+        frameCount = PLAYER_CONST_8878C0;
+    }
+    {
+        u16& frameCount = m_Unknown5BA[4];
+        frameCount = 3;
+    }
     m_Model.GetBonePosition(&m_RightFootPosition, m_Model.m_BoneIndices[HumanModel::BONE_R_FOOT_3], true);
-    const math::Angle16 back = {static_cast<u16>(m_Rotation.y.value + 0x8000)};
-    if (PutFootMark(&m_RightFootPosition, back, 2)) {
+    if (PutFootMark(&m_RightFootPosition, Angle16Temporary(m_Rotation.y.value + 0x8000), 2)) {
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_32);
     }
     PutSlideEffect(&m_ParticleC34, &m_RightFootPosition, &m_Rotation.y);
@@ -9697,8 +9851,7 @@ void AcPlayer::BeginThrowInsectfish(const PlayerState* state)
 {
     ActionThrowInsectfish* data = m_State.GetActionData<ActionThrowInsectfish>();
     const u8 unknown9 = data->unknown9;
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     const item::Kind kind = item.GetKind();
     m_Unknown844 = -1;
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
@@ -9727,7 +9880,7 @@ void AcPlayer::BeginThrowInsectfish(const PlayerState* state)
         BsShowMgr::Release(&item, &position, m_PlayerNo, &target, data->unknown10 != 0);
     }
     if (m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
-        PlayAnim(HumanAnimName::SWIM_WAIT_1, 1, 0, 0.0f, 1.0f, 16.0f, 16.0f, 16.0f, 1);
+        PlayAnim(HumanAnimName::SWIM_WAIT_1, 0.0f, 1, 1.0f, 0, 16.0f, 16.0f, 16.0f, 1);
         m_ActionFlags.On(ACTION_FLAG_WALK_DONE);
     } else if (unknown9 != 1) {
         PlayNmlWaitAnim(8.0f);
@@ -9758,18 +9911,18 @@ void AcPlayer::UpdateAxeDestroySnowball()
         if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
             StartIdleOrRetrieveTool(8.0f, false);
         } else {
-            PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
+            PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
         }
         return;
     }
     if (hitKind != 3) {
-        if (m_Model.IsAnimFramePassed(0, 9.0f)) {
+        if (m_Model.IsAnimFramePassed(9.0f, 0)) {
             PlaySe(SE_ACT_AXE_HIT_SOFT, true);
             SwayFgAtPosition(&m_MapPositionF, true);
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_30);
         }
-    } else if (m_Model.IsAnimFramePassed(0, 13.0f)) {
+    } else if (m_Model.IsAnimFramePassed(13.0f, 0)) {
         BsSnowBallMgr::Func225F08Entry(hitValue);
     }
 }
@@ -9844,7 +9997,7 @@ void AcPlayer::UpdateFtrBedTurn()
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         DoAction(PlayerAction::FTR_BED_SLEEP, NULL, false);
     } else {
-        PlayAnim(HumanAnimName::BED_SLEEP_WAIT_1, 1, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1);
+        PlayAnim(HumanAnimName::BED_SLEEP_WAIT_1, 0.0f, 1, 1.0f, 0, 0.0f, 0.0f, 0.0f, 1);
     }
 }
 
@@ -9864,7 +10017,7 @@ void AcPlayer::UpdateBlowBubble()
         ftr::UpdateSitChair(this);
     }
     const math::Angle16Vec3 rotate = {{0}, m_Rotation.y, {0}};
-    if (m_Model.IsAnimFramePassed(slot, 0.0f)) {
+    if (m_Model.IsAnimFramePassed(0.0f, slot)) {
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_30);
         m_BlowEffect.Release();
         const nn::math::VEC3 position = GetToolEffectPosition(NULL);
@@ -9925,10 +10078,10 @@ void AcPlayer::UpdateFaint()
     if (m_Model.GetAnimFrame(slot) < 36.0f) {
         HoldSoundUnlessFinalizing(SE_ACT_PIYO, false);
     }
-    if (m_Model.IsAnimFramePassed(slot, 18.0f)) {
+    if (m_Model.IsAnimFramePassed(18.0f, slot)) {
         PlaySe(SE_ACT_DIZZY, false);
     }
-    if (m_Model.IsAnimFramePassed(slot, 54.0f)) {
+    if (m_Model.IsAnimFramePassed(54.0f, slot)) {
         PlaySe(SE_ACT_DIZZY_DOWN, true);
     }
     UpdateSwing(54.0f);
@@ -9937,7 +10090,10 @@ void AcPlayer::UpdateFaint()
     }
     m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_6);
     if (m_Unknown5BA[3] != 0) {
-        m_Unknown5BA[3] = m_Unknown5BA[3] >= 1 ? m_Unknown5BA[3] - 1 : 0;
+        {
+            u16& frameCount = m_Unknown5BA[3];
+            frameCount = m_Unknown5BA[3] >= 1 ? m_Unknown5BA[3] - 1 : 0;
+        }
     }
     if (m_ExitIndex == -1 && m_Unknown5BA[3] == 0) {
         // the player wakes up at the same place
@@ -9957,7 +10113,7 @@ void AcPlayer::UpdateJankenPose()
     }
     // after the first pose the second one loops
     if (m_Model.m_AnimIds[0] == HumanAnimName::JANKEN_POSE_1 && m_Model.IsAnimFinished(0)) {
-        PlayAnim(HumanAnimName::JANKEN_POSE_2, 1, 0, 0.0f, 1.0f, 3.0f, 3.0f, 3.0f, 1);
+        PlayAnim(HumanAnimName::JANKEN_POSE_2, 0.0f, 1, 1.0f, 0, 3.0f, 3.0f, 3.0f, 1);
     }
     HoldSoundUnlessFinalizing(SE_ACT_JANKEN_POSE, false);
 }
@@ -9971,7 +10127,10 @@ void AcPlayer::UpdateJump()
     // the run-up: the jump starts when the wait ends
     const bool isStart = m_Unknown5BA[3] != 0;
     if (isStart) {
-        m_Unknown5BA[3] = m_Unknown5BA[3] >= 1 ? m_Unknown5BA[3] - 1 : 0;
+        {
+            u16& frameCount = m_Unknown5BA[3];
+            frameCount = m_Unknown5BA[3] >= 1 ? m_Unknown5BA[3] - 1 : 0;
+        }
         if (m_Unknown5BA[3] != 0) {
             ssys::ma::ChaseScale(&m_Speed, 0.0f, 0.4f, FdInfo::UNIT_WORLD_SIZE_HALF_XF);
             return;
@@ -10025,8 +10184,8 @@ void AcPlayer::UpdateJump()
             // under the water: the fall slows down
             UpdateDiveWater();
             ssys::ma::ChaseScale(&m_JumpSpeedY, 0.0f, PLAYER_CONST_88793C, FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.01f);
-            PlayAnim(HumanAnimName::SWIM_WAIT_1, 1, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-                       static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 1);
+            PlayAnim(HumanAnimName::SWIM_WAIT_1, 0.0f, 1, 1.0f, 0, GetPlayerConst887C4C(),
+                       GetPlayerConst887C50(), GetPlayerConst887C50(), 1);
             if (m_JumpSpeedY == 0.0f) {
                 m_ActionFlags.On(ACTION_FLAG_JUMP_IN_WATER);
             }
@@ -10109,15 +10268,14 @@ void AcPlayer::UpdateFallInHole()
         }
     } else if (anim == HumanAnimName::PITFALL_FALL_1) {
         if (m_Model.IsAnimFinished(0)) {
-            if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
-                m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
+            if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_NEED_PROCESS)) {
                 PlaceHole(data->x, data->z);
             }
             m_ActionFlags.On(ACTION_FLAG_WALK_DONE);
             if (isToolHeldUp) {
-                PlayAnim(HumanAnimName::PITFALL_FALL_2B, 0, 0, 2.0f, 1.0f, 2.0f, 2.0f, 2.0f, 15);
+                PlayAnim(HumanAnimName::PITFALL_FALL_2B, 2.0f, 0, 1.0f, 0, 2.0f, 2.0f, 2.0f, 15);
             } else {
-                PlayAnim(HumanAnimName::PITFALL_FALL_2, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+                PlayAnim(HumanAnimName::PITFALL_FALL_2, 0.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
             }
             if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
                 NotifyFallToPitfall();
@@ -10149,18 +10307,21 @@ void AcPlayer::UpdatePutawayHeldItemTalk()
 {
     ActionPutawayHeldItemTalk* data = m_State.GetActionData<ActionPutawayHeldItemTalk>();
     if (m_Model.m_AnimIds[0] == HumanAnimName::TOOL_PUTAWAY_1) {
-        if (m_Model.IsAnimFramePassed(0, 18.0f)) {
+        if (m_Model.IsAnimFramePassed(18.0f, 0)) {
             PlaySe(SE_ACT_ITEM_CMN_PUT_OUT, false);
         }
-        if (m_Model.IsAnimFramePassed(0, 9.0f)) {
+        if (m_Model.IsAnimFramePassed(9.0f, 0)) {
             SetToolScale(0.0f);
             PlayNmlWaitAnim(9.0f);
-            m_Unknown5BA[3] = 9;
+            {
+                u16& frameCount = m_Unknown5BA[3];
+                frameCount = 9;
+            }
             m_Model.PlayToolAnim(m_Outfit.GetHeldItem(), false, true, 9.0f, false, false, false);
         }
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, 6.0f) && data->isToolLight != 0 && m_Model.IsAnimFramePassed(0, 6.0f)) {
+    if (m_Model.IsAnimFramePassed(6.0f, 0) && data->isToolLight != 0 && m_Model.IsAnimFramePassed(6.0f, 0)) {
         PutToolLightEffect(m_Model.GetToolItem(), 1);
     }
     if (m_Unknown5BA[3] != 0) {
@@ -10202,7 +10363,7 @@ void AcPlayer::UpdatePutawayHeldItem()
     // the tool shrinks over the first 9 frames
     const f32 frame = m_Model.GetAnimFrame(0);
     SetToolScale(frame >= 9.0f ? 0.0f : 1.0f - (frame + 1.0f) * (1.0f / 9.0f));
-    if (m_Model.IsAnimFramePassed(0, 9.0f)) {
+    if (m_Model.IsAnimFramePassed(9.0f, 0)) {
         PlaySe(SE_ACT_ITEM_CMN_PUT_IN, false);
         return;
     }
@@ -10210,7 +10371,7 @@ void AcPlayer::UpdatePutawayHeldItem()
         return;
     }
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-        PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
+        PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
         return;
     }
@@ -10272,7 +10433,7 @@ void AcPlayer::UpdateTransactionMail()
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) || m_Model.m_AnimIds[0] != HumanAnimName::MAIL_PASS_1) {
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, 20.0f)) {
+    if (m_Model.IsAnimFramePassed(20.0f, 0)) {
         PlaySe(SE_ACT_ITEM_CMN_PUT_IN, false);
     }
     if (m_Model.IsAnimFinished(0)) {
@@ -10295,7 +10456,7 @@ void AcPlayer::UpdateScoopCancel()
     ChasePosition(NULL, 0.2f);
     TurnToward(NULL);
     if (m_Model.IsAnimFinished(0)) {
-        PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
+        PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
     }
 }
@@ -10392,8 +10553,7 @@ void AcPlayer::UpdateExitConnectionWalk()
         }
         ToolBank::CountDown(&m_Unknown5BA[5]);
     }
-    if (m_ActionFlags.Test(ACTION_FLAG_ENABLE_INDOOR_SE)) {
-        m_ActionFlags.Clear(ACTION_FLAG_ENABLE_INDOOR_SE);
+    if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_ENABLE_INDOOR_SE)) {
         BsIndoorDoorSE::PlayKnockAndOpen(static_cast<const nn::math::VEC3*>(&m_Position), isKnock, false);
     }
     if (m_Unknown5BA[3] != 0) {
@@ -10470,19 +10630,15 @@ void AcPlayer::EndBirthdayBlowout(PlayerAction::Name, PlayerState*)
 void AcPlayer::EndChangeTool(PlayerAction::Name next, PlayerState* state)
 {
     const ActionChangeTool* data = m_State.GetActionData<ActionChangeTool>();
-    SvFgName tool;
-    tool.SetWord(data->item);
-    if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_1)) {
-        m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_1);
+    SvFgNameWord tool(&data->item);
+    if (TestAndClearFlagByte(m_ActionFlags, ACTION_FLAG_UNKNOWN_1)) {
         SvPlayer* player = SvGetNetPlayer(static_cast<netgame::PlayerNo>(m_PlayerNo));
         if (player != NULL) {
-            SvFgName item;
-            item.SetWord(data->item);
+            SvFgNameWord item(&data->item);
             player->playerAppearance.playerOutfit.heldItem = item;
         }
     }
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
-        m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
+    if (TestAndClearFlagByte(m_ActionFlags, ACTION_FLAG_NEED_PROCESS)) {
         SetToolScale(1.0f);
         m_Outfit.heldItem = tool;
         ApplyAppearance();
@@ -10513,8 +10669,8 @@ void AcPlayer::EndEatEventItem(PlayerAction::Name next, PlayerState* state)
 // 0x00669898
 void AcPlayer::EndHandtoolEat(PlayerAction::Name next, PlayerState* state)
 {
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
-        m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
+    BitFlag96& flags = m_ActionFlags;
+    if (TestAndClearFlagByte(flags, ACTION_FLAG_NEED_PROCESS)) {
         m_Outfit.heldItem = SvFgName::s_Empty;
         ApplyAppearance();
         SvPlayer* player = SvGetNetPlayerEntry(static_cast<netgame::PlayerNo>(m_PlayerNo));
@@ -10522,8 +10678,8 @@ void AcPlayer::EndHandtoolEat(PlayerAction::Name next, PlayerState* state)
             player->playerAppearance.playerOutfit.heldItem = SvFgName::s_Empty;
         }
     }
-    m_ActionFlags.Clear(ACTION_FLAG_WALK_DONE);
-    m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_83);
+    flags.Clear(ACTION_FLAG_WALK_DONE);
+    flags.Clear(ACTION_FLAG_UNKNOWN_83);
 }
 
 // 0x00669910
@@ -10540,8 +10696,7 @@ void AcPlayer::EndExitHole(PlayerAction::Name next, PlayerState* state)
     s32 x;
     s32 z;
     FdInfo::ToUnit(x, z, position);
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
-        m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
+    if (TestAndClearFlagByte(m_ActionFlags, ACTION_FLAG_NEED_PROCESS)) {
         nn::math::VEC3 holePosition;
         m_State.position.GetPosition(&holePosition);
         s32 holeX;
@@ -10609,8 +10764,8 @@ void AcPlayer::EndBeans(PlayerAction::Name next, PlayerState* state)
 // 0x00669ACC
 void AcPlayer::BeginAxeBreak(const PlayerState* state)
 {
-    PlayAnim(HumanAnimName::AXE_BROKE_1, 0, 0, 0.0f, 1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50,
-               PLAYER_CONST_887C50, 15);
+    PlayAnim(HumanAnimName::AXE_BROKE_1, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(), GetPlayerConst887C50(),
+               GetPlayerConst887C50(), 15);
 }
 
 // 0x00669B24
@@ -10645,8 +10800,7 @@ void AcPlayer::BeginNetCatchPutaway(const PlayerState* state)
         StartFanfareComplete(true, false);
     }
     const ActionNetCatchPutaway* data = m_State.GetActionData<ActionNetCatchPutaway>();
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     const item::Kind kind = item.GetKind();
     u16 anim;
     if (kind == item::KIND_INSECT || kind == item::KIND_FEATHER || kind == item::KIND_SNOW_CRYSTAL) {
@@ -10658,21 +10812,21 @@ void AcPlayer::BeginNetCatchPutaway(const PlayerState* state)
     }
     if (m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
         if (m_Model.GetAnimPlayMode(0) == 1) {
-            PlayAnim(HumanAnimName::SWIM_GET_WAIT_1, 1, 0, m_Model.GetAnimFrame(0), 1.0f, 2.0f,
-                       PLAYER_CONST_887C50, PLAYER_CONST_887C50, 1);
+            PlayAnim(HumanAnimName::SWIM_GET_WAIT_1, m_Model.GetAnimFrame(0), 1, 1.0f, 0, 2.0f,
+                       GetPlayerConst887C50(), GetPlayerConst887C50(), 1);
         } else {
-            PlayAnim(HumanAnimName::SWIM_GET_WAIT_1, 1, 0, 0.0f, 1.0f, 7.0f, PLAYER_CONST_887C50,
-                       PLAYER_CONST_887C50, 1);
+            PlayAnim(HumanAnimName::SWIM_GET_WAIT_1, 0.0f, 1, 1.0f, 0, 7.0f, GetPlayerConst887C50(),
+                       GetPlayerConst887C50(), 1);
         }
         m_ActionFlags.On(ACTION_FLAG_WALK_DONE);
     }
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && data->unknown10 != 0) {
         const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, anim);
         const f32 frames = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
-        PlayAnim(anim, 0, 0, frames - 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+        PlayAnim(anim, frames - 1.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
         m_Rotation.y.value = 0;
     } else {
-        PlayAnim(anim, 0, 0, 0.0f, 1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+        PlayAnim(anim, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(), GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     }
     HoldRodFloat();
 }
@@ -10694,15 +10848,22 @@ void AcPlayer::BeginApproachDoor(const PlayerState* state)
 void AcPlayer::BeginTalk(const PlayerState* state)
 {
     ActionTalk* data = m_State.GetActionData<ActionTalk>();
-    const f32 frame = m_PreviousAction == PlayerAction::NET_SWING ? 16.0f : 8.0f;
+    f32 frame = 8.0f;
+    if (m_PreviousAction == PlayerAction::NET_SWING) {
+        frame = 16.0f;
+    }
     if (m_State.flags.Test(PlayerState::FLAG_UNKNOWN_9) && m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         data->position.Set(static_cast<const nn::math::VEC3&>(m_Position));
         data->isPositionSet = 0;
-        m_Unknown5AC[2] = 9;
+        {
+            u16& frameCount = m_Unknown5AC[2];
+            frameCount = 9;
+        }
     }
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-        if ((g_PlayerWork.flags.flags0 & UnknownAAEAD4::FLAG0_UNKNOWN_0) != 0) {
-            g_PlayerWork.flags.flags0 &= ~UnknownAAEAD4::FLAG0_UNKNOWN_0;
+        UnknownAAEAD4& playerFlags = g_PlayerWork.flags;
+        if ((playerFlags.flags0 & UnknownAAEAD4::FLAG0_UNKNOWN_0) != 0) {
+            playerFlags.flags0 &= ~UnknownAAEAD4::FLAG0_UNKNOWN_0;
             return;
         }
         StopMove();
@@ -10721,7 +10882,7 @@ void AcPlayer::BeginWaitNpc(const PlayerState* state)
     if (data->unknown4 != 0) {
         const u32 anim = GetWalkAnim(0.0f, IsNetAction(m_CurrentAction));
         const f32 speed = GetWalkAnimSpeed(PLAYER_CONST_8878AC, false);
-        PlayAnim(anim, 1, 0, 0.0f, speed, 8.0f, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 0);
+        PlayAnim(anim, 0.0f, 1, speed, 0, 8.0f, GetPlayerConst887C50(), GetPlayerConst887C50(), 0);
     } else {
         PlayNmlWaitAnim(8.0f);
     }
@@ -10760,7 +10921,7 @@ void AcPlayer::BeginFillHoleMain(const PlayerState* state)
             data->isPattern = 1;
         }
     }
-    PlayAnim(HumanAnimName::HOLE_BURY_1, 0, 0, 0.0f, 1.0f, 2.0f, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+    PlayAnim(HumanAnimName::HOLE_BURY_1, 0.0f, 0, 1.0f, 0, 2.0f, GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     const HumanAnimEntry* bury = Func770970(&g_HumanAnimTable, HumanAnimName::HOLE_BURY_1);
     m_Unknown5AC[5] = static_cast<u32>(bury->anim0.IsValid() ? bury->anim0.GetFrameSize() : 0.0f);
     if (data->isPattern != 0) {
@@ -10773,24 +10934,30 @@ void AcPlayer::BeginFillHoleMain(const PlayerState* state)
 // 0x0066A264
 void AcPlayer::BeginAtchPose(const PlayerState* state)
 {
-    PlayAnim(HumanAnimName::ATCH_POSE_1, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15);
+    PlayAnim(HumanAnimName::ATCH_POSE_1, 0.0f, 0, 1.0f, 0, 6.0f, 6.0f, 6.0f, 15);
 }
 
 // 0x0066A2A4
 void AcPlayer::BeginThink(const PlayerState* state)
 {
     PlayMenuThinkAnim(m_State.GetActionData<ActionFixed>()->Get());
-    m_Unknown5BA[3] = PLAYER_CONST_887B60;
+    {
+        u16& frameCount = m_Unknown5BA[3];
+        frameCount = PLAYER_CONST_887B60;
+    }
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_ActionFlags.Test(ACTION_FLAG_IS_OUTDOOR)) {
         camera::RevertUpwardTilt();
-        m_Unknown5B8 = 300;
+        {
+            u16& frameCount = m_Unknown5B8;
+            frameCount = 300;
+        }
     }
 }
 
 // 0x0066A320
 void AcPlayer::BeginNetSwing(const PlayerState* state)
 {
-    PlayAnim(HumanAnimName::NET_SWING_1, 0, 0, 0.0f, 1.0f, 2.0f, 5.0f, PLAYER_CONST_887C50, 15);
+    PlayAnim(HumanAnimName::NET_SWING_1, 0.0f, 0, 1.0f, 0, 2.0f, 5.0f, GetPlayerConst887C50(), 15);
     StopMove();
     SwayFgAtPosition(&m_MapPositionF, true);
     m_ActionFlags.Clear(ACTION_FLAG_NET_HIT_WATER);
@@ -10810,17 +10977,22 @@ void AcPlayer::BeginPostOpen(const PlayerState* state)
     const HumanAnimEntry* open = Func770970(&g_HumanAnimTable, HumanAnimName::POST_OPEN_1);
     const f32 frames = open->anim0.IsValid() ? open->anim0.GetFrameSize() : 0.0f;
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-        PlayAnim(HumanAnimName::POST_OPEN_1, 0, 0, 0.0f, 1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50,
-                   PLAYER_CONST_887C50, 15);
+        const f32 toolDuration = static_cast<f32>(PLAYER_CONST_887C50);
+        const f32& toolMorphFrames = GetPlayerConst887C50();
+        const f32 duration = static_cast<f32>(PLAYER_CONST_887C4C);
+        PlayAnim(HumanAnimName::POST_OPEN_1, 0.0f, 0, 1.0f, 0, duration, toolDuration, toolMorphFrames, 15);
         data->isAnimDone = 0;
     } else if (data->isAnimDone != 0) {
-        PlayAnim(HumanAnimName::POST_WAIT_1, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+        PlayAnim(HumanAnimName::POST_WAIT_1, 0.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
     } else {
-        PlayAnim(HumanAnimName::POST_OPEN_1, 0, 0, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 15);
+        PlayAnim(HumanAnimName::POST_OPEN_1, 0.0f, 0, 1.0f, 0, 4.0f, 4.0f, 4.0f, 15);
     }
     const u16 half = static_cast<u32>(frames * 0.5f);
     m_Unknown5AC[2] = half;
-    m_Unknown5AC[5] = half;
+    {
+        u16& frameCount = m_Unknown5AC[5];
+        frameCount = half;
+    }
 }
 
 // 0x0066A4E0
@@ -10830,8 +11002,8 @@ void AcPlayer::BeginRodBegin(const PlayerState* state)
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && stage::GetCurrent() != stage::NAME_DOWNTOWN) {
         StartCameraState12();
     }
-    PlayAnim(HumanAnimName::POLE_SWING_1, 0, 0, 0.0f, 1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50,
-               PLAYER_CONST_887C50, 15);
+    PlayAnim(HumanAnimName::POLE_SWING_1, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(), GetPlayerConst887C50(),
+               GetPlayerConst887C50(), 15);
     ToolBank* bank = m_Model.GetToolBank();
     if (bank != NULL) {
         nn::math::MTX34 hand;
@@ -10848,7 +11020,7 @@ void AcPlayer::BeginRodBegin(const PlayerState* state)
 // 0x0066A68C
 void AcPlayer::BeginScoopMiss(const PlayerState* state)
 {
-    PlayAnim(HumanAnimName::SCOOP_SUKA_1, 0, 0, 0.0f, 1.0f, 5.0f, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+    PlayAnim(HumanAnimName::SCOOP_SUKA_1, 0.0f, 0, 1.0f, 0, 5.0f, GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     Func65234C();
 }
 
@@ -10858,10 +11030,13 @@ void AcPlayer::BeginDigHole(const PlayerState* state)
     const ActionDigHole* data = m_State.GetActionData<ActionDigHole>();
     const s32 x = data->x;
     const s32 z = data->z;
-    PlayAnim(data->isStump != 0 ? HumanAnimName::SCOOP_STUMP_1 : HumanAnimName::SCOOP_DIG_1, 0, 0, 0.0f, 1.0f, 5.0f,
+    PlayAnim(data->isStump != 0 ? HumanAnimName::SCOOP_STUMP_1 : HumanAnimName::SCOOP_DIG_1, 0.0f, 0, 1.0f, 0, 5.0f,
                PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
     m_Unknown5AC[4] = 10;
-    m_Unknown5AC[2] = 10;
+    {
+        u16& frameCount = m_Unknown5AC[2];
+        frameCount = 10;
+    }
     m_Unknown5AC[5] = 10;
     nn::math::VEC3 position;
     data->position.GetPosition(&position);
@@ -10885,7 +11060,7 @@ void AcPlayer::BeginSwimSlow(const PlayerState* state)
     const f32 morphFrames = (m_Model.m_AnimIds[0] == HumanAnimName::SWIM_UP_1 || isSwimWait) ?
                                 2.0f :
                                 static_cast<f32>(PLAYER_CONST_887C4C);
-    PlayAnim(HumanAnimName::SWIM_WAIT_1, 1, 1, frame, 1.0f, morphFrames, morphFrames, morphFrames, 1);
+    PlayAnim(HumanAnimName::SWIM_WAIT_1, frame, 1, 1.0f, 0, morphFrames, morphFrames, morphFrames, 1);
 }
 
 // 0x0066A94C
@@ -10899,10 +11074,10 @@ void AcPlayer::BeginRaiseWateringCan(const PlayerState* state)
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_83);
     }
     if (IsGoldenTool(&tool)) {
-        PlayAnim(HumanAnimName::JYORO_RAISE_SP_1, 0, 0, 0.0f, 1.0f, 10.0f, 10.0f, 10.0f, 15);
+        PlayAnim(HumanAnimName::JYORO_RAISE_SP_1, 0.0f, 0, 1.0f, 0, 10.0f, 10.0f, 10.0f, 15);
         PlaySe(SE_ACT_WATER_POT_POUR_LONG, false);
     } else {
-        PlayAnim(HumanAnimName::JYORO_RAISE_1, 0, 0, 0.0f, 1.0f, 10.0f, 10.0f, 10.0f, 15);
+        PlayAnim(HumanAnimName::JYORO_RAISE_1, 0.0f, 0, 1.0f, 0, 10.0f, 10.0f, 10.0f, 15);
         PlaySe(SE_ACT_WATER_POT_POUR, false);
     }
     m_WateringTarget.x = -1;
@@ -11173,8 +11348,7 @@ void AcPlayer::UpdateAxeWait()
     const ActionAxeWait* data = m_State.GetActionData<ActionAxeWait>();
     const s32 x = static_cast<s8>(data->x);
     const s32 z = static_cast<s8>(data->z);
-    SvFgName axe;
-    axe.SetWord(data->item);
+    SvFgNameWord axe(&data->item);
     const bool isAxeWorn = data->isAxeWorn;
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         ChasePosition(NULL, 0.2f);
@@ -11185,7 +11359,7 @@ void AcPlayer::UpdateAxeWait()
         StartIdleOrRetrieveTool(8.0f, false);
         return;
     }
-    if (!m_Model.IsAnimFramePassed(0, 0.0f)) {
+    if (!m_Model.IsAnimFramePassed(0.0f, 0)) {
         return;
     }
     const u8 placeType = data->placeType;
@@ -11261,7 +11435,7 @@ void AcPlayer::UpdateBlowDandelion2()
         TurnToward(NULL);
         ChasePosition(NULL, 0.2f);
     }
-    if (m_Model.IsAnimFramePassed(slot, 21.0f)) {
+    if (m_Model.IsAnimFramePassed(21.0f, slot)) {
         ToolBank* bank = m_Model.GetToolBank();
         if (bank != NULL) {
             bank->SetWindmillTargetSpeed(1.0f);
@@ -11314,7 +11488,7 @@ void AcPlayer::UpdateFtrChairSitdown()
         const math::Angle16 rotation = {static_cast<u16>(data->angle << 8)};
         StepRotationYTo(rotation);
     }
-    if (m_Model.IsAnimFramePassed(0, endFrame)) {
+    if (m_Model.IsAnimFramePassed(endFrame, 0)) {
         nn::math::VEC3 seat2;
         data->position.GetPosition(&seat2);
         nn::math::VEC3 front;
@@ -11414,7 +11588,7 @@ void AcPlayer::UpdateFtrChairStandup()
                 UpdateToolBody(&target);
                 break;
             case ToolFunctor::GROUP_40:
-                if (m_Model.IsAnimFramePassed(0, 8.0f)) {
+                if (m_Model.IsAnimFramePassed(8.0f, 0)) {
                     BsSnowBallMgr::Func225F08Entry(m_ToolFunctor.m_HitValue);
                 }
                 break;
@@ -11426,12 +11600,12 @@ void AcPlayer::UpdateFtrChairStandup()
             }
             StepTo(&target);
         }
-        if (m_Model.IsAnimFramePassed(0, 0.0f)) {
+        if (m_Model.IsAnimFramePassed(0.0f, 0)) {
             BsFtrMgr::Func692088(&static_cast<const nn::math::VEC3&>(m_Position), isUnknown7,
                                  m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED));
         }
         if (isUnknown6Zero) {
-            if (m_Model.IsAnimFramePassed(0, endFrame)) {
+            if (m_Model.IsAnimFramePassed(endFrame, 0)) {
                 if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
                     StartFallInHole(x, z, true);
                     return;
@@ -11442,12 +11616,12 @@ void AcPlayer::UpdateFtrChairStandup()
                                          kind == item::PARAM_KIND_TOY_HAMMER
                                      ? HumanAnimName::PITFALL_FALL_2B
                                      : HumanAnimName::PITFALL_FALL_2;
-                PlayAnim(anim, 1, 0, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 15);
+                PlayAnim(anim, 2.0f, 1, 0.0f, 0, 0.0f, 0.0f, 0.0f, 15);
                 m_Position = target;
                 m_Rotation.y = angle;
                 return;
             }
-        } else if (m_Model.IsAnimFramePassed(0, landFrame)) {
+        } else if (m_Model.IsAnimFramePassed(landFrame, 0)) {
             PlayLandSoundAt(255);
         }
     }
@@ -11460,11 +11634,11 @@ void AcPlayer::UpdateFtrChairStandup()
         m_Rotation.x.value = 0;
         m_Rotation.y = angle;
         m_Rotation.z.value = 0;
-        PlayAnim(HumanAnimName::CHAIR_STANDUP_F_1, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+        PlayAnim(HumanAnimName::CHAIR_STANDUP_F_1, 0.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
         const HumanAnimEntry* standup = Func770970(&g_HumanAnimTable, HumanAnimName::CHAIR_STANDUP_F_1);
         const u16 frames = static_cast<u16>((standup->anim0.IsValid() ? standup->anim0.GetFrameSize() : 0.0f) - 1.0f);
         m_Unknown5AC[2] = static_cast<u16>(static_cast<f32>(frames) - 9.0f);
-        if (m_Model.IsAnimFramePassed(0, 0.0f)) {
+        if (m_Model.IsAnimFramePassed(0.0f, 0)) {
             BsFtrMgr::Func692088(&static_cast<const nn::math::VEC3&>(m_Position), isUnknown7,
                                  m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED));
         }
@@ -11504,19 +11678,19 @@ void AcPlayer::UpdateChangeOutfit()
         EndByMode(endMode, 8.0f);
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, 0.0f) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
+    if (m_Model.IsAnimFramePassed(0.0f, 0) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
         nn::math::MTX34 matrix;
         if (m_Model.GetBoneMatrix(&matrix, m_Model.m_BoneIndices[HumanModel::BONE_ROOT], false)) {
             SeadParticle::StartMatrix(PARTICLE_CG_CHG_KIRA, &matrix, SeadParticle::GROUP_DEFAULT);
         }
     }
-    if (m_Model.IsAnimFramePassed(0, 19.0f) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
+    if (m_Model.IsAnimFramePassed(19.0f, 0) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
         PutChangeEffect();
     }
-    if (m_Model.IsAnimFramePassed(0, PLAYER_CONST_887C2C) && data->isAnimated) {
+    if (m_Model.IsAnimFramePassed(PLAYER_CONST_887C2C, 0) && data->isAnimated) {
         PlayChangeOutfitSe(this, data);
     }
-    if (m_Model.IsAnimFramePassed(0, data->isQuick ? 0.0f : PLAYER_CONST_887C30)) {
+    if (m_Model.IsAnimFramePassed(data->isQuick ? 0.0f : PLAYER_CONST_887C30, 0)) {
         m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
         ApplyAppearance();
         if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
@@ -11539,7 +11713,7 @@ void AcPlayer::UpdateGoSwim()
     m_State.GetActionData<ActionGoSwim>()->target.GetPosition(&target);
     target.y = FdInfo::GetHeight(target, FIELD_NAME_CURRENT);
     if (m_SplashEffect.GetEmitterSet() == NULL && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23) &&
-        m_Model.IsAnimFramePassed(0, static_cast<f32>(PLAYER_CONST_8879BC))) {
+        m_Model.IsAnimFramePassed(static_cast<f32>(PLAYER_CONST_8879BC), 0)) {
         nn::math::VEC3 position = static_cast<const nn::math::VEC3&>(m_Position);
         position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
         const math::Angle16Vec3 rotate = {{0}, {m_Rotation.y.value}, {0}};
@@ -11577,7 +11751,7 @@ void AcPlayer::UpdateGoSwim()
         m_Speed = m_GoSwimSpeed;
         DoAction(PlayerAction::SWIM_SLOW, NULL, false);
     } else {
-        PlayAnim(HumanAnimName::SWIM_WAIT_1, 1, 0, 0.0f, 1.0f, 16.0f, 16.0f, 16.0f, 1);
+        PlayAnim(HumanAnimName::SWIM_WAIT_1, 0.0f, 1, 1.0f, 0, 16.0f, 16.0f, 16.0f, 1);
     }
 }
 
@@ -11592,7 +11766,7 @@ void AcPlayer::UpdateDrink()
         anim != HumanAnimName::TAKEOUT_DRINK_2) {
         return;
     }
-    if (GetHeldTool()->GetKind() != item::KIND_COFFEE && !isLast && m_Model.IsAnimFramePassed(arm, 30.0f)) {
+    if (GetHeldTool()->GetKind() != item::KIND_COFFEE && !isLast && m_Model.IsAnimFramePassed(30.0f, arm)) {
         PlaySe(SE_ACT_SODA_POP, false);
     }
     const f32 frame = m_Model.GetAnimFrame(arm);
@@ -11633,7 +11807,7 @@ void AcPlayer::UpdateJellyStingEnd()
     if (m_Model.GetAnimPlayMode(0) != g3d::FrameController::PLAY_MODE_ONETIME || !m_Model.IsAnimFinished(arm)) {
         return;
     }
-    PlayAnim(HumanAnimName::SWIM_WAIT_1, 1, 0, 0.0f, 1.0f, 7.0f, 7.0f, 7.0f, 1);
+    PlayAnim(HumanAnimName::SWIM_WAIT_1, 0.0f, 1, 1.0f, 0, 7.0f, 7.0f, 7.0f, 1);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         DoAction(PlayerAction::SWIM_SLOW, NULL, false);
     }
@@ -11651,7 +11825,7 @@ void AcPlayer::UpdateLeaveWater()
     const math::Angle16 angle = {static_cast<u16>(data->angle << 8)};
     if (WalkTo(&target, &angle, WALK_KIND_SLOW, 0.0f, WALK_FLAG_UNKNOWN_0)) {
         if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-            PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
+            PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
             return;
         }
@@ -11778,7 +11952,7 @@ void AcPlayer::UpdateMegaphoneFail()
     if (GetMicAsrProgressIfActive() == 1) {
         // a voice is heard
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_30);
-        PlayAnim(HumanAnimName::MEGAPHONE_TALK_1, 1, 0, frame, 1.0f, 6.0f, 6.0f, 6.0f, 1);
+        PlayAnim(HumanAnimName::MEGAPHONE_TALK_1, frame, 1, 1.0f, 0, 6.0f, 6.0f, 6.0f, 1);
         HoldSoundUnlessFinalizing(SE_ACT_MEGAPHONE_SPEAKING, true);
         nn::math::MTX34 matrix;
         if (m_Model.GetBoneMatrix(&matrix, m_Model.m_BoneIndices[HumanModel::BONE_R_HAND], false)) {
@@ -11793,7 +11967,7 @@ void AcPlayer::UpdateMegaphoneFail()
         return;
     }
     m_MegaphoneVoice.Release();
-    PlayAnim(HumanAnimName::MEGAPHONE_POSE_WAIT_1, 1, 0, frame, 1.0f, 6.0f, 6.0f, 6.0f, 1);
+    PlayAnim(HumanAnimName::MEGAPHONE_POSE_WAIT_1, frame, 1, 1.0f, 0, 6.0f, 6.0f, 6.0f, 1);
     if (m_Stamps[2].unknown10[3] != 0 && !m_Stamps[2].stamp.unknownF.Test(Stamp::INPUT_A)) {
         StartIdleOrRetrieveTool(PLAYER_CONST_887AB8, false);
     }
@@ -11804,7 +11978,7 @@ void AcPlayer::UpdateSlingshotEnd()
 {
     // the slingshot aims away from the camera
     ChaseRotationY(static_cast<s16>(0x8000), PLAYER_CONST_887AA8, 0x2800, 0x80);
-    if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_Model.IsAnimFramePassed(0, 2.0f)) {
+    if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_Model.IsAnimFramePassed(2.0f, 0)) {
         ShootSlingshot();
     }
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
@@ -11816,8 +11990,8 @@ void AcPlayer::UpdateSlingshotEnd()
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         DoAction(PlayerAction::SLINGSHOT_SHOOT_WAIT, NULL, false);
     } else {
-        const f32 blend = static_cast<f32>(PLAYER_CONST_887C50);
-        PlayAnim(HumanAnimName::SLING_SHOOT_WAIT_1, 1, 0, 0.0f, 1.0f, 4.0f, blend, blend, 1);
+        PlayAnim(HumanAnimName::SLING_SHOOT_WAIT_1, 0.0f, 1, 1.0f, 0, 4.0f, GetPlayerConst887C50(),
+                   GetPlayerConst887C50(), 1);
     }
 }
 
@@ -11889,14 +12063,12 @@ void AcPlayer::UpdatePullMain()
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
         }
     }
-    if (m_Model.m_AnimIds[0] != HumanAnimName::PICKUP_WEEDS_1 || !m_Model.IsAnimFramePassed(0, 14.0f)) {
+    if (m_Model.m_AnimIds[0] != HumanAnimName::PICKUP_WEEDS_1 || !m_Model.IsAnimFramePassed(14.0f, 0)) {
         return;
     }
     PlayPickUpSound(data->x, data->z, 0, true);
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
-        m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
-        SvFgName item;
-        item.SetWord(data->item);
+    if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_NEED_PROCESS)) {
+        SvFgNameWord item(&data->item);
         OnPullOut(data->x, data->z, item);
         StartPlaceActionAt(data->x, data->z);
     }
@@ -11935,12 +12107,12 @@ void AcPlayer::UpdateScoopHit()
             }
             StartIdleOrRetrieveTool(8.0f, false);
         } else {
-            PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
+            PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
         }
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, 3.0f)) {
+    if (m_Model.IsAnimFramePassed(3.0f, 0)) {
         if (isHard) {
             if (SwingLargeFgAt(x, z, true)) {
                 SetUnknown870Kind1(x, z);
@@ -11950,7 +12122,7 @@ void AcPlayer::UpdateScoopHit()
         }
         SwayFgAtPosition(&m_MapPositionF, true);
     }
-    if (m_Model.IsAnimFramePassed(0, 7.0f) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23) && isHard) {
+    if (m_Model.IsAnimFramePassed(7.0f, 0) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23) && isHard) {
         const nn::math::VEC3 offset(SCOOP_SPARK_OFFSET_X, SCOOP_SPARK_OFFSET_Y, SCOOP_SPARK_OFFSET_Z);
         nn::math::VEC3 position;
         AddRotatedOffset(&position, &m_MapPositionF, m_Rotation.y, &offset);
@@ -11962,7 +12134,7 @@ void AcPlayer::UpdateScoopHit()
         };
         SeadParticle::Start(PARTICLE_CG_SCP_SPARKSTAR, &position, &rotate, &VEC3_ONE, true, 0);
     }
-    if (!m_Model.IsAnimFramePassed(0, 6.0f)) {
+    if (!m_Model.IsAnimFramePassed(6.0f, 0)) {
         return;
     }
     if (isHard) {
@@ -11994,7 +12166,7 @@ void AcPlayer::UpdateFgSitdown()
     const math::Angle16 angle = {static_cast<u16>(data->angle << 8)};
     const math::Angle16 back = {static_cast<u16>(angle.value + 0x8000)};
     StepRotationYTo(back);
-    if (m_Model.IsAnimFramePassed(0, endFrame)) {
+    if (m_Model.IsAnimFramePassed(endFrame, 0)) {
         PlaySe(SE_FUR_CHAIR_WOOD_SIT, false);
     }
     if (!m_Model.IsAnimFinished(0)) {
@@ -12040,7 +12212,7 @@ void AcPlayer::UpdateFgStandup()
             UpdateToolBody(&position);
             break;
         case ToolFunctor::GROUP_40:
-            if (m_Model.IsAnimFramePassed(0, 8.0f)) {
+            if (m_Model.IsAnimFramePassed(8.0f, 0)) {
                 BsSnowBallMgr::Func225F08Entry(m_ToolFunctor.m_HitValue);
             }
             break;
@@ -12053,11 +12225,11 @@ void AcPlayer::UpdateFgStandup()
         const math::Angle16 angle = {static_cast<u16>(data->angle << 8)};
         StepRotationYTo(angle);
     }
-    if (m_Model.IsAnimFramePassed(0, 0.0f)) {
+    if (m_Model.IsAnimFramePassed(0.0f, 0)) {
         PlaySe(SE_FUR_CHAIR_CMN_STAND, false);
     }
     if (isHole) {
-        if (m_Model.IsAnimFramePassed(0, endFrame)) {
+        if (m_Model.IsAnimFramePassed(endFrame, 0)) {
             if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
                 StartFallInHole(x, z, true);
                 return;
@@ -12068,11 +12240,11 @@ void AcPlayer::UpdateFgStandup()
                                      kind == item::PARAM_KIND_TOY_HAMMER
                                  ? HumanAnimName::PITFALL_FALL_2B
                                  : HumanAnimName::PITFALL_FALL_2;
-            PlayAnim(anim, 1, 0, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 15);
+            PlayAnim(anim, 2.0f, 1, 0.0f, 0, 0.0f, 0.0f, 0.0f, 15);
             m_Position = position;
             return;
         }
-    } else if (m_Model.IsAnimFramePassed(0, landFrame)) {
+    } else if (m_Model.IsAnimFramePassed(landFrame, 0)) {
         PlayLandSoundAt(255);
     }
     if (!m_Model.IsAnimFinished(0)) {
@@ -12162,7 +12334,7 @@ void AcPlayer::UpdateStarPray()
     if (IsRemoteActionDone()) {
         return;
     }
-    if (isControlled && m_Model.IsAnimFramePassed(0, 19.0f) && WishOnShootingStar()) {
+    if (isControlled && m_Model.IsAnimFramePassed(19.0f, 0) && WishOnShootingStar()) {
         SvPlayer* player = SvGetNetPlayerEntry(static_cast<netgame::PlayerNo>(m_PlayerNo));
         if (player != NULL) {
             if (!player->playerFlags.unk_0x18_3) {
@@ -12179,7 +12351,7 @@ void AcPlayer::UpdateStarPray()
     if (isControlled) {
         StartIdleOrRetrieveTool(8.0f, false);
     } else {
-        PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
+        PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
     }
 }
@@ -12305,8 +12477,7 @@ void AcPlayer::EndFallInHole(PlayerAction::Name, PlayerState*)
 {
     const ActionFallInHole* data = m_State.GetActionData<ActionFallInHole>();
     m_ActionFlags.Clear(ACTION_FLAG_WALK_DONE);
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
-        m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
+    if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_NEED_PROCESS)) {
         PlaceHole(data->x, data->z);
     }
 }
@@ -12378,22 +12549,30 @@ void AcPlayer::BeginStingBee(const PlayerState*)
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         return;
     }
-    PlayAnim(HumanAnimName::STING_BEE_1, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-               static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
+    PlayAnim(HumanAnimName::STING_BEE_1, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(),
+               GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     StartFanfareShobon(true);
-    m_Unknown5BA[3] = 30;
+    {
+        u16& frameCount = m_Unknown5BA[3];
+        frameCount = 30;
+    }
 }
 
 // 0x0066FBFC
 void AcPlayer::BeginDoorKnock(const PlayerState*)
 {
     const ActionDoorKnock* data = m_State.GetActionData<ActionDoorKnock>();
-    const math::Angle16 angle = {static_cast<u16>(data->angle << 8)};
-    TurnYTo(angle, 0x800);
-    PlayAnim(HumanAnimName::DOOR_KNOCK_1, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-               static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
-    m_Unknown5AC[2] = 10;
-    m_Unknown5AC[5] = 10;
+    TurnYTo(math::Angle16::Make(data->angle << 8), 0x800);
+    PlayAnim(HumanAnimName::DOOR_KNOCK_1, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(),
+               GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
+    {
+        u16& frameCount = m_Unknown5AC[2];
+        frameCount = 10;
+    }
+    {
+        u16& frameCount = m_Unknown5AC[5];
+        frameCount = 10;
+    }
 }
 
 // 0x0066FC90
@@ -12406,17 +12585,16 @@ void AcPlayer::BeginInterruption(const PlayerState* state)
 void AcPlayer::BeginNetCatch(const PlayerState*)
 {
     ActionNetCatch* data = m_State.GetActionData<ActionNetCatch>();
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     const item::Kind kind = item.GetKind();
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && data->isAnimFinished != 0) {
         // a player of another console that already finished: the animation starts at its last frame
         const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, HumanAnimName::NET_GET_1);
         const f32 frameSize = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
-        PlayAnim(HumanAnimName::NET_GET_1, 0, 0, frameSize - 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+        PlayAnim(HumanAnimName::NET_GET_1, frameSize - 1.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
         m_Rotation.y.value = 0;
     } else {
-        PlayAnim(HumanAnimName::NET_GET_1, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
+        PlayAnim(HumanAnimName::NET_GET_1, 0.0f, 0, 1.0f, 0, static_cast<f32>(PLAYER_CONST_887C4C),
                    static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
     }
     m_IsNetCatchNoRoom = false;
@@ -12462,7 +12640,7 @@ void AcPlayer::BeginNetCatch(const PlayerState*)
 // 0x0066FFC0
 void AcPlayer::BeginJankenHoi(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::JANKEN_HOI_1, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15);
+    PlayAnim(HumanAnimName::JANKEN_HOI_1, 0.0f, 0, 1.0f, 0, 6.0f, 6.0f, 6.0f, 15);
     PlaySe(SE_ACT_JANKEN_HOI, false);
 }
 
@@ -12475,7 +12653,7 @@ void AcPlayer::BeginPostClose(const PlayerState*)
 void AcPlayer::BeginPostCloseCommon()
 {
     // the opening animation backwards
-    PlayAnim(HumanAnimName::POST_OPEN_1, 0, 0, 0.0f, -1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
+    PlayAnim(HumanAnimName::POST_OPEN_1, 0.0f, 0, -1.0f, 0, static_cast<f32>(PLAYER_CONST_887C4C),
                static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
     const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, HumanAnimName::POST_OPEN_1);
     const f32 frameSize = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
@@ -12498,8 +12676,8 @@ void AcPlayer::BeginScoopFillHole(const PlayerState*)
     const s32 x = data->x;
     const s32 z = data->z;
     const bool isBury = data->isBury != 0;
-    PlayAnim(isBury ? HumanAnimName::SCOOP_SWING_1 : HumanAnimName::SCOOP_BURY_1, 0, 0, 0.0f, 1.0f, 5.0f,
-               PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+    PlayAnim(isBury ? HumanAnimName::SCOOP_SWING_1 : HumanAnimName::SCOOP_BURY_1, 0.0f, 0, 1.0f, 0, 5.0f,
+               GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     if (!isBury) {
         nn::math::VEC3 center;
         FdInfo::ToCenterWorldWithUnitOrBgHeight(&center, x, z);
@@ -12510,8 +12688,14 @@ void AcPlayer::BeginScoopFillHole(const PlayerState*)
         data->position.Set(static_cast<const nn::math::VEC3&>(m_Position));
     }
     m_Unknown5AC[4] = 8;
-    m_Unknown5AC[5] = 8;
-    m_Unknown5AC[2] = 8;
+    {
+        u16& frameCount = m_Unknown5AC[5];
+        frameCount = 8;
+    }
+    {
+        u16& frameCount = m_Unknown5AC[2];
+        frameCount = 8;
+    }
     nn::math::VEC3 position;
     data->position.GetPosition(&position);
     m_ScoopPosition = GetUnitApproachPosition(&position, x, z, NULL);
@@ -12524,7 +12708,7 @@ void AcPlayer::BeginScoopFillHole(const PlayerState*)
 // 0x00670278
 void AcPlayer::BeginShakeTreeMain(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::TREE_SHAKE_WAIT_1, 0, 0, 0.0f, 1.0f, PLAYER_CONST_8878B4, PLAYER_CONST_8878B4,
+    PlayAnim(HumanAnimName::TREE_SHAKE_WAIT_1, 0.0f, 0, 1.0f, 0, PLAYER_CONST_8878B4, PLAYER_CONST_8878B4,
                PLAYER_CONST_8878B4, 15);
     m_Model.SetAnimPlayMode(0, 0);
 }
@@ -12561,7 +12745,7 @@ void AcPlayer::UpdateBlowDandelion1()
     }
     const nn::math::VEC3 position = GetToolEffectPosition(NULL);
     const math::Angle16Vec3 rotate = {{0}, m_Rotation.y, {0}};
-    if (m_Model.IsAnimFramePassed(slot, 0.0f)) {
+    if (m_Model.IsAnimFramePassed(0.0f, slot)) {
         m_BlowEffect.Release();
         SeadParticle::Start(&m_BlowEffect, PARTICLE_CGU_ITM_DANDELION, &position, &rotate, &VEC3_ONE, true,
                             SeadParticle::GROUP_DEFAULT);
@@ -12665,8 +12849,7 @@ void AcPlayer::UpdateSignboardWait()
     if (!m_Model.IsAnimFinished(0)) {
         return;
     }
-    if (!m_ActionFlags.Test(ACTION_FLAG_SIGNBOARD_FACE_SET)) {
-        m_ActionFlags.On(ACTION_FLAG_SIGNBOARD_FACE_SET);
+    if (!TestAndOnFlag(m_ActionFlags, ACTION_FLAG_SIGNBOARD_FACE_SET)) {
         HumanFaceAnimControl* faceCtrl = m_Model.GetFaceCtrl();
         if (faceCtrl != NULL) {
             switch (face) {
@@ -12704,13 +12887,13 @@ void AcPlayer::UpdateCrackerSetoff()
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && anim != HumanAnimName::CRACKER_SETOFF_1) {
         return;
     }
-    if (m_Model.IsAnimFramePassed(slot, 17.0f)) {
+    if (m_Model.IsAnimFramePassed(17.0f, slot)) {
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_30);
         PlaySe(SE_ACT_CRACKER_SHOOT, true);
         SwayFgAtPosition(&m_MapPositionF, true);
     }
     // the shot: the party popper is used up
-    if (m_Model.IsAnimFramePassed(slot, 19.0f)) {
+    if (m_Model.IsAnimFramePassed(19.0f, slot)) {
         m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
         m_Outfit.heldItem = SvFgName::s_Empty;
         ApplyAppearance();
@@ -12727,7 +12910,7 @@ void AcPlayer::UpdateCrackerSetoff()
         }
     }
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) &&
-        m_Model.IsAnimFramePassed(0, static_cast<f32>(PLAYER_CONST_887ACC) + 19.0f)) {
+        m_Model.IsAnimFramePassed(static_cast<f32>(PLAYER_CONST_887ACC) + 19.0f, 0)) {
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_16);
     }
     if (!m_Model.IsAnimFinished(slot)) {
@@ -12753,8 +12936,8 @@ void AcPlayer::UpdateStingMosquito()
     }
     if (m_Model.m_AnimIds[0] == HumanAnimName::STING_MOSQUITO_1) {
         if (m_Model.IsAnimFinished(0)) {
-            PlayAnim(HumanAnimName::STING_MOSQUITO_2, 1, 1, 0.0f, 1.0f, (f32)PLAYER_CONST_887C4C,
-                       (f32)PLAYER_CONST_887C50, (f32)PLAYER_CONST_887C50, 1);
+            PlayAnim(HumanAnimName::STING_MOSQUITO_2, 0.0f, 1, 1.0f, 0, GetPlayerConst887C4C(),
+                       GetPlayerConst887C50(), GetPlayerConst887C50(), 1);
             StartCameraState3();
             Request(true, "SYS_Player", SYS_PLAYER_BIT_BY_MOSQUITO, -1, -1, -1, -1, 0, SvFgName::s_Empty, 0, -1, -1, -1,
                     -1);
@@ -12783,8 +12966,8 @@ void AcPlayer::UpdateSlingshotBegin()
             DoAction(PlayerAction::SLINGSHOT_SHOOT, NULL, false);
             return;
         }
-        PlayAnim(HumanAnimName::SLING_SHOOT_2, 1, 1, 0.0f, 1.0f, 4.0f, (f32)PLAYER_CONST_887C50,
-                   (f32)PLAYER_CONST_887C50, 1);
+        PlayAnim(HumanAnimName::SLING_SHOOT_2, 0.0f, 1, 1.0f, 0, 4.0f, GetPlayerConst887C50(),
+                   GetPlayerConst887C50(), 1);
     }
 }
 
@@ -12792,8 +12975,7 @@ void AcPlayer::UpdateSlingshotBegin()
 void AcPlayer::UpdatePickUpShowOff()
 {
     const ActionPickUpShowOff* data = m_State.GetActionData<ActionPickUpShowOff>();
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     const f32 frame = m_Model.GetAnimFrame(0);
     const u8 placeType = data->placeType;
     const bool isFull = placeType == fgobj::PLACE_TYPE_PICK_UP_SPECIAL_FULL;
@@ -12819,10 +13001,10 @@ void AcPlayer::UpdatePickUpShowOff()
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         StepTo(&target);
     }
-    if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_Model.IsAnimFramePassed(0, 6.0f)) {
+    if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_Model.IsAnimFramePassed(6.0f, 0)) {
         StartFanfareGet(false);
     }
-    if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_Model.IsAnimFramePassed(0, 23.0f)) {
+    if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_Model.IsAnimFramePassed(23.0f, 0)) {
         u32 label = SYS_PLAYER_FOUND_ITEM;
         u32 swapLabel = SYS_PLAYER_POCKETS_FULL_SWAP;
         const item::Kind kind = item.GetKind();
@@ -12846,11 +13028,11 @@ void AcPlayer::UpdatePickUpShowOff()
             Request(true, "SYS_Player", label, -1, -1, -1, -1, 0, item, 0, -1, -1, -1, -1);
         }
     }
-    if (m_Model.IsAnimFramePassed(0, s_PickUpShowOffFrames.moveBegin)) {
+    if (m_Model.IsAnimFramePassed(s_PickUpShowOffFrames.moveBegin, 0)) {
         PlayPickUpSound(x, z, 0, false);
         ProcessPickUpPlace();
     }
-    if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_Model.IsAnimFramePassed(0, 6.0f)) {
+    if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_Model.IsAnimFramePassed(6.0f, 0)) {
         StartCameraState3();
     }
     if (m_Model.IsAnimFinished(0) && m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
@@ -12870,8 +13052,7 @@ void AcPlayer::UpdatePickUpShowOff()
 void AcPlayer::UpdateRodCatch()
 {
     const ActionRodCatch* data = m_State.GetActionData<ActionRodCatch>();
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     nn::math::VEC3 position;
     data->position.GetPosition(&position);
     if (m_Unknown5BA[3] != 0) {
@@ -12920,18 +13101,18 @@ void AcPlayer::UpdateScoopDestroySnowball()
         if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
             StartIdleOrRetrieveTool(8.0f, false);
         } else {
-            PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
+            PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
         }
         return;
     }
     if (hitKind != 3) {
-        if (m_Model.IsAnimFramePassed(0, 3.0f)) {
+        if (m_Model.IsAnimFramePassed(3.0f, 0)) {
             PlaySe(SE_ACT_SCOOP_HIT_SOFT, true);
             SwayFgAtPosition(&m_MapPositionF, true);
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_30);
         }
-    } else if (m_Model.IsAnimFramePassed(0, 7.0f)) {
+    } else if (m_Model.IsAnimFramePassed(7.0f, 0)) {
         BsSnowBallMgr::Func225F08Entry(hitValue);
     }
 }
@@ -13178,8 +13359,7 @@ void AcPlayer::EndPullMain(PlayerAction::Name, PlayerState*)
     }
     m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
     const ActionPullMain* data = m_State.GetActionData<ActionPullMain>();
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     OnPullOut(data->x, data->z, item);
     StartPlaceActionAt(data->x, data->z);
 }
@@ -13270,13 +13450,13 @@ void AcPlayer::EndStarPray(PlayerAction::Name, PlayerState*)
 // 0x00672D50
 void AcPlayer::BeginAxeHit(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::AXE_HIT_1, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+    PlayAnim(HumanAnimName::AXE_HIT_1, 0.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
 }
 
 // 0x00672D8C
 void AcPlayer::BeginAxeBounce(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::AXE_HANE_1, 0, 0, 0.0f, 1.0f, 5.0f, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+    PlayAnim(HumanAnimName::AXE_HANE_1, 0.0f, 0, 1.0f, 0, 5.0f, GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         ActionAxeBounce* data = m_State.GetActionData<ActionAxeBounce>();
         nn::math::VEC3 position;
@@ -13284,8 +13464,14 @@ void AcPlayer::BeginAxeBounce(const PlayerState*)
         data->stepBackPosition.Set(position);
         data->playerPosition.Set(static_cast<const nn::math::VEC3&>(m_Position));
     }
-    m_Unknown5AC[2] = 4;
-    m_Unknown5AC[5] = 9;
+    {
+        u16& frameCount = m_Unknown5AC[2];
+        frameCount = 4;
+    }
+    {
+        u16& frameCount = m_Unknown5AC[5];
+        frameCount = 9;
+    }
 }
 
 // 0x00672E58
@@ -13314,7 +13500,7 @@ void AcPlayer::BeginFtrBedLiedownPrepare(const PlayerState*)
 // 0x00672F5C
 void AcPlayer::BeginBirthdayBlowout(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::BIRTHDAY_BLOWOUT_1, 0, 0, 0.0f, 1.0f, 12.0f, 12.0f, 12.0f, 15);
+    PlayAnim(HumanAnimName::BIRTHDAY_BLOWOUT_1, 0.0f, 0, 1.0f, 0, 12.0f, 12.0f, 12.0f, 15);
     PlaySe(SE_ACT_BLOW, false);
 }
 
@@ -13342,7 +13528,7 @@ void AcPlayer::BeginChangeTool(const PlayerState*)
         const math::Angle16 angle = {0};
         TurnYTo(angle, 5120);
     }
-    PlayAnim(data->unknown4 != 0 ? HumanAnimName::NML_EQUIP_1 : HumanAnimName::MENU_EQUIP_1, 0, 0, 0.0f, 1.0f, 5.0f,
+    PlayAnim(data->unknown4 != 0 ? HumanAnimName::NML_EQUIP_1 : HumanAnimName::MENU_EQUIP_1, 0.0f, 0, 1.0f, 0, 5.0f,
                5.0f, 5.0f, 15);
     if (!m_State.flags.Test(PlayerState::FLAG_RETRIEVE_TOOL)) {
         SetToolScale(1.0f);
@@ -13365,8 +13551,8 @@ void AcPlayer::BeginChangeTool(const PlayerState*)
 // 0x006731B4
 void AcPlayer::BeginEatEventItem(const PlayerState*)
 {
-    PlayAnim(s_EatAnims[m_State.GetActionData<PlayerActionEatItem>()->kind], 0, 0, 0.0f, 1.0f, PLAYER_CONST_887C4C,
-               PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+    PlayAnim(s_EatAnims[m_State.GetActionData<PlayerActionEatItem>()->kind], 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(),
+               GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     m_EatOffset.x = 0.0f;
     m_EatOffset.y = 0.0f;
 }
@@ -13379,7 +13565,7 @@ void AcPlayer::BeginHandtoolEat(const PlayerState*)
         m_ActionFlags.On(ACTION_FLAG_WALK_DONE);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_83);
     }
-    PlayAnim(HumanAnimName::HANDTOOL_EAT_1, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15);
+    PlayAnim(HumanAnimName::HANDTOOL_EAT_1, 0.0f, 0, 1.0f, 0, 6.0f, 6.0f, 6.0f, 15);
     PlaySe(SE_ACT_EAT_SOFT, false);
 }
 
@@ -13388,8 +13574,8 @@ void AcPlayer::BeginPickUpWait(const PlayerState*)
 {
     SvFgName item;
     item.SetWord(m_State.GetActionData<ActionPickUpMain>()->item);
-    PlayAnim(HumanAnimName::PICKUP_WAIT_1, 1, 1, 0.0f, 1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50,
-               PLAYER_CONST_887C50, 1);
+    PlayAnim(HumanAnimName::PICKUP_WAIT_1, 0.0f, 1, 1.0f, 0, GetPlayerConst887C4C(), GetPlayerConst887C50(),
+               GetPlayerConst887C50(), 1);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         m_PickUpRetries = 0;
         if (IsCurrentTour(isfactory::TOUR_TYPE_MINING, TourData::TOUR_ANY)) {
@@ -13399,7 +13585,10 @@ void AcPlayer::BeginPickUpWait(const PlayerState*)
             }
         }
     } else {
-        m_Unknown5AC[2] = 15;
+        {
+            u16& frameCount = m_Unknown5AC[2];
+            frameCount = 15;
+        }
     }
 }
 
@@ -13410,14 +13599,13 @@ void AcPlayer::BeginExitHole(const PlayerState*)
     const item::ParamKind kind = GetItemParamKind(&tool);
     // a long tool in the hand: the other animation
     if (kind == item::PARAM_KIND_FISHING_ROD || kind == item::PARAM_KIND_NET || kind == item::PARAM_KIND_UMBRELLA) {
-        PlayAnim(HumanAnimName::PITFALL_OUT_B_1, 0, 0, 0.0f, 1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50,
-                   PLAYER_CONST_887C50, 15);
+        PlayAnim(HumanAnimName::PITFALL_OUT_B_1, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(), GetPlayerConst887C50(),
+                   GetPlayerConst887C50(), 15);
     } else {
-        PlayAnim(HumanAnimName::PITFALL_OUT_A_1, 0, 0, 0.0f, 1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50,
-                   PLAYER_CONST_887C50, 15);
+        PlayAnim(HumanAnimName::PITFALL_OUT_A_1, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(), GetPlayerConst887C50(),
+                   GetPlayerConst887C50(), 15);
     }
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
-        m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
+    if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_NEED_PROCESS)) {
         nn::math::VEC3 position;
         m_State.position.GetPosition(&position);
         const u8 stage = m_State.stage;
@@ -13437,8 +13625,7 @@ void AcPlayer::BeginExitHole(const PlayerState*)
 void AcPlayer::BeginRodCaught(const PlayerState*)
 {
     ActionRodCaught* data = m_State.GetActionData<ActionRodCaught>();
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     HideShow();
     SetItem88CAtHand(item, item.IsInsectOrFish() ? &VEC3_ZERO : GetHandItemOffset(), 0, 1.0f);
     m_IsRodCaughtNoRoom = false;
@@ -13446,11 +13633,11 @@ void AcPlayer::BeginRodCaught(const PlayerState*)
         // a player of another console that already finished: the animation starts at its last frame
         const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, HumanAnimName::POLE_GET_2);
         const f32 frameSize = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
-        PlayAnim(HumanAnimName::POLE_GET_2, 0, 0, frameSize - 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+        PlayAnim(HumanAnimName::POLE_GET_2, frameSize - 1.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
         m_Rotation.y.value = 0;
     } else {
-        PlayAnim(HumanAnimName::POLE_GET_2, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-                   static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
+        PlayAnim(HumanAnimName::POLE_GET_2, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(),
+                   GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     }
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         StartCameraState3();
@@ -13486,8 +13673,8 @@ void AcPlayer::BeginRodCaught(const PlayerState*)
 void AcPlayer::BeginRodCatchFall(const PlayerState*)
 {
     const ActionRodCatch* data = m_State.GetActionData<ActionRodCatch>();
-    PlayAnim(HumanAnimName::POLE_FAIL_1, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-               static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
+    PlayAnim(HumanAnimName::POLE_FAIL_1, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(),
+               GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     PlaySe(SE_ACT_ROD_BACK, false);
     SwayFgAtPosition(&m_MapPositionF, false);
     ToolBank* bank = m_Model.GetToolBank();
@@ -13507,7 +13694,7 @@ void AcPlayer::BeginRodOut(const PlayerState*)
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && stage::GetCurrent() != stage::NAME_DOWNTOWN) {
         EndCameraState12();
     }
-    PlayAnim(HumanAnimName::POLE_PUTBACK_1, 0, 0, 0.0f, 1.0f, 4.0f, static_cast<f32>(PLAYER_CONST_887C50),
+    PlayAnim(HumanAnimName::POLE_PUTBACK_1, 0.0f, 0, 1.0f, 0, 4.0f, static_cast<f32>(PLAYER_CONST_887C50),
                static_cast<f32>(PLAYER_CONST_887C50), 15);
     PlaySe(SE_ACT_ROD_BACK, false);
     SwayFgAtPosition(&m_MapPositionF, false);
@@ -13533,15 +13720,15 @@ void AcPlayer::BeginRodWait(const PlayerState*)
             bank->FloatFloat(this, &hand, &position);
         }
     }
-    PlayAnim(HumanAnimName::POLE_WAIT_NIBBLE_1, 1, 1, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-               static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 1);
+    PlayAnim(HumanAnimName::POLE_WAIT_NIBBLE_1, 0.0f, 1, 1.0f, 0, GetPlayerConst887C4C(),
+               GetPlayerConst887C50(), GetPlayerConst887C50(), 1);
     m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_36);
 }
 
 // 0x00673B58
 void AcPlayer::BeginScoopReady(const PlayerState* state)
 {
-    PlayAnim(HumanAnimName::SCOOP_SWING_1, 0, 0, 0.0f, 1.0f, 5.0f, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+    PlayAnim(HumanAnimName::SCOOP_SWING_1, 0.0f, 0, 1.0f, 0, 5.0f, GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         nn::math::VEC3 center;
         s32 x;
@@ -13558,7 +13745,10 @@ void AcPlayer::BeginScoopReady(const PlayerState* state)
         m_ScoopWork.nextAction = PlayerAction::COUNT;
     }
     SwayFgAtPosition(&m_MapPositionF, true);
-    m_Unknown5BA[3] = 1;
+    {
+        u16& frameCount = m_Unknown5BA[3];
+        frameCount = 1;
+    }
 }
 
 // 0x00673C5C
@@ -13569,12 +13759,17 @@ void AcPlayer::BeginBeans(const PlayerState*)
         m_ActionFlags.On(ACTION_FLAG_WALK_DONE);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_83);
     }
-    PlayAnim(HumanAnimName::HANDTOOL_MAMEMAKI_1, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15);
-    const math::Angle16Vec3 rotation = {{0}, m_Rotation.y, {0}};
+    PlayAnim(HumanAnimName::HANDTOOL_MAMEMAKI_1, 0.0f, 0, 1.0f, 0, 6.0f, 6.0f, 6.0f, 15);
+    const u16 rotateY = m_Rotation.y.value;
+    math::Angle16Vec3 rotation;
+    SetBeanRotation(rotation, 0, rotateY, 0);
     m_Model.GetBonePosition(&m_LeftHandPosition, m_Model.m_BoneIndices[HumanModel::BONE_L_HAND], true);
-    if (SeadParticle::Start(&m_BeanEffect, PARTICLE_CGU_ITM_BEAN_THROW, &m_LeftHandPosition, &rotation, &VEC3_ONE, true,
-                            SeadParticle::GROUP_DEFAULT)) {
+    const bool isStarted = SeadParticle::Start(&m_BeanEffect, PARTICLE_CGU_ITM_BEAN_THROW, &m_LeftHandPosition,
+                                               &rotation, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
+    if (isStarted) {
         m_Unk = 0;
+    }
+    if (isStarted) {
         const bool isAutoCamp = stage::IsKind(stage::KIND_AUTO_CAMP, stage::GetCurrent());
         if (isAutoCamp) {
             m_BeanEffect.SetFigureVelocityScale(PLAYER_CONST_887870);
@@ -14167,8 +14362,7 @@ bool AcPlayer::UpdateArrival()
         return false;
     }
     if (m_ActionFlags.Test(ACTION_FLAG_IS_ARRIVED)) {
-        if (!m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_49)) {
-            m_ActionFlags.On(ACTION_FLAG_UNKNOWN_49);
+        if (!TestAndOnFlag(m_ActionFlags, ACTION_FLAG_UNKNOWN_49)) {
             demo::EndOrder0Or3();
         }
         return true;
@@ -14177,8 +14371,7 @@ bool AcPlayer::UpdateArrival()
     PlayerSetArrivalType(0);
     if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_56)) {
         StartFaint(0);
-    } else if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_57)) {
-        m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_57);
+    } else if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_UNKNOWN_57)) {
         DoAction(PlayerAction::CEREMONY_COMPLETE, NULL, false);
     }
     return true;
@@ -14290,8 +14483,7 @@ void AcPlayer::UpdateDiveCatch()
     const bool isAllCaught = data->isAllCaught != 0;
     bool isEncyclopedia = data->isEncyclopedia != 0;
     bool canSwap = data->canSwap != 0;
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     u32 index = 0;
     if (item.GetKind() == item::KIND_DIVE_FISH) {
         index = item::GetIndex(item);
@@ -14342,11 +14534,11 @@ void AcPlayer::UpdateDiveCatch()
     nn::math::VEC3* releasePosition = &m_DiveReleasePosition;
     if (m_Model.m_AnimIds[0] == HumanAnimName::SWIM_GET_1) {
         if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) &&
-            m_Model.IsAnimFramePassed(0, static_cast<f32>(PLAYER_CONST_887C54))) {
+            m_Model.IsAnimFramePassed(static_cast<f32>(PLAYER_CONST_887C54), 0)) {
             StartCameraState3();
         }
         UpdateDiveRiseEffects(false);
-        if (m_Model.IsAnimFramePassed(0, 57.0f) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
+        if (m_Model.IsAnimFramePassed(57.0f, 0) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
             m_Model.GetBonePosition(&m_LeftHandPosition, m_Model.m_BoneIndices[HumanModel::BONE_L_HAND], true);
             SeadParticle::Start(PARTICLE_CGU_ITM_SWIMGET, &m_LeftHandPosition, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true,
                                 SeadParticle::GROUP_DEFAULT);
@@ -14358,9 +14550,8 @@ void AcPlayer::UpdateDiveCatch()
         // (the start position is not set: the item does not move, the original reads it uninitialized)
         nn::math::VEC3 position;
         MoveItemToHand(&position, item, &frames, frame, GetShowItemOffset(), toOffset, 0);
-        if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_Model.IsAnimFramePassed(0, 49.0f)) {
-            SvFgName caught;
-            caught.SetWord(data->item);
+        if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_Model.IsAnimFramePassed(49.0f, 0)) {
+            SvFgNameWord caught(&data->item);
             const s32 value = GetQuarterPrice(&caught);
             if (kind == item::KIND_DIVE_FISH) {
                 CountSeaCreatureCatch(caught, isPocketsFull);
@@ -14410,16 +14601,15 @@ void AcPlayer::UpdateDiveCatch()
         }
         if (m_Model.IsAnimFinished(0)) {
             data->isAnimFinished = true;
-            PlayAnim(HumanAnimName::SWIM_GET_WAIT_1, 1, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-                       static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 1);
+            PlayAnim(HumanAnimName::SWIM_GET_WAIT_1, 0.0f, 1, 1.0f, 0, GetPlayerConst887C4C(),
+                       GetPlayerConst887C50(), GetPlayerConst887C50(), 1);
         }
     } else {
         const nn::math::VEC3* toOffset = &VEC3_ZERO;
         if (!item.IsInsectOrFish()) {
             toOffset = GetHandItemOffset();
         }
-        SvFgName held;
-        held.SetWord(data->item);
+        SvFgNameWord held(&data->item);
         SetItem88CAtHand(held, toOffset, 0, 1.0f);
     }
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_Unknown79_3) {
@@ -14430,8 +14620,7 @@ void AcPlayer::UpdateDiveCatch()
         if (isAllCaught) {
             const s32 current = GetBeginNumber();
             if (current == SYS_GET_DIVING_ALL_CAUGHT_1) {
-                if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_2)) {
-                    m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_2);
+                if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_UNKNOWN_2)) {
                     EndFanfares(-1);
                     StartFanfareComplete(false, false);
                 }
@@ -14453,7 +14642,7 @@ void AcPlayer::UpdateJellyStingBegin()
         ChasePosition(NULL, 0.2f);
     }
     if (m_Model.GetAnimPlayMode(slot) == g3d::FrameController::PLAY_MODE_ONETIME && m_Model.IsAnimFinished(slot)) {
-        PlayAnim(HumanAnimName::SWIM_STING_DOWN_2, 1, 1, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 1);
+        PlayAnim(HumanAnimName::SWIM_STING_DOWN_2, 0.0f, 1, 1.0f, 0, 4.0f, 4.0f, 4.0f, 1);
         if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
             DoAction(PlayerAction::JELLY_STING, NULL, false);
         }
@@ -14476,7 +14665,7 @@ void AcPlayer::UpdateUseMegaphone()
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         DoAction(PlayerAction::MEGAPHONE_FAIL, NULL, false);
     } else {
-        PlayAnim(HumanAnimName::MEGAPHONE_POSE_WAIT_1, 1, 1, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 1);
+        PlayAnim(HumanAnimName::MEGAPHONE_POSE_WAIT_1, 0.0f, 1, 1.0f, 0, 4.0f, 4.0f, 4.0f, 1);
     }
 }
 
@@ -14489,7 +14678,7 @@ void AcPlayer::UpdateUmbrellaRotate()
     }
     // in rain the umbrella splashes water from the bone "eff" of the umbrella
     SeadParticleHandle* effect = &m_UmbrellaEffect;
-    if (m_Model.IsAnimFramePassed(slot, 1.0f)) {
+    if (m_Model.IsAnimFramePassed(1.0f, slot)) {
         if (IsWeatherRain() && effect->GetEmitterSet() == NULL) {
             ToolBank* bank = m_Model.GetToolBank();
             nn::math::MTX34 matrix;
@@ -14530,7 +14719,7 @@ void AcPlayer::UpdateScoopWait()
         DoAction(PlayerAction::SCOOP_MISS, NULL, false);
         return;
     }
-    if (!m_Model.IsAnimFramePassed(0, 0.0f)) {
+    if (!m_Model.IsAnimFramePassed(0.0f, 0)) {
         return;
     }
     const SvFgName* fg = GetCurrentFieldFg(x, z, 0);
@@ -14765,7 +14954,7 @@ void AcPlayer::UpdateShakeTreeWait()
             StartIdleOrRetrieveTool(8.0f, false);
             return;
         }
-        if (m_Model.m_AnimIds[0] == HumanAnimName::TREE_SHAKE_WAIT_1 && !m_Model.IsAnimFramePassed(0, 0.0f)) {
+        if (m_Model.m_AnimIds[0] == HumanAnimName::TREE_SHAKE_WAIT_1 && !m_Model.IsAnimFramePassed(0.0f, 0)) {
             return;
         }
         switch (fgobj::GetPlaceRequestState(m_Unknown844)) {
@@ -14786,11 +14975,11 @@ void AcPlayer::UpdateShakeTreeWait()
         }
     }
     if (m_Model.m_AnimIds[0] != HumanAnimName::TREE_SHAKE_WAIT_1) {
-        PlayAnim(HumanAnimName::TREE_SHAKE_WAIT_1, 1, 0, 0.0f, 1.0f, PLAYER_CONST_8878B4, PLAYER_CONST_8878B4,
+        PlayAnim(HumanAnimName::TREE_SHAKE_WAIT_1, 0.0f, 1, 1.0f, 0, PLAYER_CONST_8878B4, PLAYER_CONST_8878B4,
                    PLAYER_CONST_8878B4, 1);
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, PLAYER_CONST_8878B4)) {
+    if (m_Model.IsAnimFramePassed(PLAYER_CONST_8878B4, 0)) {
         SwingTreeAt(x, z);
     }
 }
@@ -14807,11 +14996,12 @@ void AcPlayer::UpdateCeremonyTreeHold()
     if (m_Model.m_AnimIds[0] != HumanAnimName::TREE_PLANT_TURN_1) {
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, 10.0f) || m_Model.IsAnimFinished(0)) {
+    if (m_Model.IsAnimFramePassed(10.0f, 0) || m_Model.IsAnimFinished(0)) {
         PlayStepSound(&m_MapPositionF, false);
     }
     if (m_Model.IsAnimFinished(0)) {
-        PlayAnim(HumanAnimName::TRANS_RECEIVE_WAIT_1, 1, 0, 0.0f, 1.0f, 3.0f, PLAYER_CONST_887C50, PLAYER_CONST_887C50,
+        PlayAnim(HumanAnimName::TRANS_RECEIVE_WAIT_1, 0.0f, 1, 1.0f, 0, 3.0f, GetPlayerConst887C50(),
+                 GetPlayerConst887C50(),
                    1);
     }
 }
@@ -14865,9 +15055,8 @@ void AcPlayer::EndCrackerSetoff(PlayerAction::Name, PlayerState*)
             GetCensus()->AddPartyPoppersPoppedAtNewYears(1);
         }
     }
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
+    if (TestAndClearFlagByte(m_ActionFlags, ACTION_FLAG_NEED_PROCESS)) {
         // the party popper is used up
-        m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
         m_Outfit.heldItem = SvFgName::s_Empty;
         ApplyAppearance();
         SvPlayer* sv = SvGetNetPlayerEntry(static_cast<netgame::PlayerNo>(m_PlayerNo));
@@ -14935,7 +15124,10 @@ void AcPlayer::EndSitStump(PlayerAction::Name, PlayerState*)
 {
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         HideItemName();
-        m_Unknown5B8 = 300;
+        {
+            u16& frameCount = m_Unknown5B8;
+            frameCount = 300;
+        }
     }
 }
 
@@ -14943,16 +15135,22 @@ void AcPlayer::EndSitStump(PlayerAction::Name, PlayerState*)
 void AcPlayer::BeginAxeDestroySnowball(const PlayerState*)
 {
     ActionAxeDestroySnowball* data = m_State.GetActionData<ActionAxeDestroySnowball>();
-    PlayAnim(HumanAnimName::AXE_HANE_1, 0, 0, 0.0f, 1.0f, 5.0f, static_cast<f32>(PLAYER_CONST_887C50),
-               static_cast<f32>(PLAYER_CONST_887C50), 15);
+    PlayAnim(HumanAnimName::AXE_HANE_1, 0.0f, 0, 1.0f, 0, 5.0f, GetPlayerConst887C50(),
+               GetPlayerConst887C50(), 15);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         nn::math::VEC3 position;
         GetPositionTo(position, m_Rotation.y, -8.0f, true);
         data->stepPosition.Set(position);
         data->playerPosition.Set(static_cast<const nn::math::VEC3&>(m_Position));
     }
-    m_Unknown5AC[2] = 4;
-    m_Unknown5AC[5] = 9;
+    {
+        u16& frameCount = m_Unknown5AC[2];
+        frameCount = 4;
+    }
+    {
+        u16& frameCount = m_Unknown5AC[5];
+        frameCount = 9;
+    }
 }
 
 // 0x00677114
@@ -14964,7 +15162,7 @@ void AcPlayer::BeginFtrBedStandupPrepare(const PlayerState*)
     position.y = FdInfo::GetHeightOrBgHeight(position, FIELD_NAME_CURRENT);
     const math::Angle16 angle = {static_cast<u16>(data->angle << 8)};
     const bool isRightSide = data->unknown5 != 0;
-    PlayAnim(HumanAnimName::BED_SLEEP_WAIT_1, 1, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1);
+    PlayAnim(HumanAnimName::BED_SLEEP_WAIT_1, 0.0f, 1, 1.0f, 0, 0.0f, 0.0f, 0.0f, 1);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         nn::math::VEC3 side;
         math::Angle16 sideAngle;
@@ -14989,12 +15187,15 @@ void AcPlayer::BeginFtrBedTurn(const PlayerState*)
 {
     const ActionFtrBedPrepare* data = m_State.GetActionData<ActionFtrBedPrepare>();
     m_UnknownCC2 = data->unknown5 != 0 ? HumanAnimName::BED_TURN_L_R_2 : HumanAnimName::BED_TURN_R_L_2;
-    PlayAnim(m_UnknownCC2, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-               static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
+    PlayAnim(m_UnknownCC2, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(),
+               GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, m_UnknownCC2);
     const u16 frames = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
     m_Unknown5AC[2] = frames - 3.0f;
-    m_Unknown5AC[5] = frames - 3.0f;
+    {
+        u16& frameCount = m_Unknown5AC[5];
+        frameCount = frames - 3.0f;
+    }
     PlaySe(SE_ACT_BED_CMN_ROLL, true);
 }
 
@@ -15006,7 +15207,7 @@ void AcPlayer::BeginBlowBubble(const PlayerState*)
         m_ActionFlags.On(ACTION_FLAG_WALK_DONE);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_83);
     }
-    PlayAnim(HumanAnimName::HANDTOOL_FLY_1, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15);
+    PlayAnim(HumanAnimName::HANDTOOL_FLY_1, 0.0f, 0, 1.0f, 0, 6.0f, 6.0f, 6.0f, 15);
     PlaySe(SE_ACT_BLOW, false);
 }
 
@@ -15055,7 +15256,7 @@ void AcPlayer::BeginLieTalk(const PlayerState*)
         g_PlayerWork.flags.flags0 &= ~UnknownAAEAD4::FLAG0_UNKNOWN_0;
         return;
     }
-    PlayAnim(HumanAnimName::BED_SLEEP_WAIT_1, 1, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1);
+    PlayAnim(HumanAnimName::BED_SLEEP_WAIT_1, 0.0f, 1, 1.0f, 0, 0.0f, 0.0f, 0.0f, 1);
 }
 
 // (a nop entry that falls into BeginDoorExitWait)
@@ -15075,7 +15276,7 @@ void AcPlayer::BeginDoorExitWait(const PlayerState*)
     if (data->isFromRvCar) {
         m_ActionFlags.On(ACTION_FLAG_WALK_DONE);
     }
-    PlayAnim(HumanAnimName::NODOOR_OUT_WAIT_1, 1, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1);
+    PlayAnim(HumanAnimName::NODOOR_OUT_WAIT_1, 0.0f, 1, 1.0f, 0, 0.0f, 0.0f, 0.0f, 1);
     // (DOOR_EXIT_WAIT: hidden, DOOR_EXIT_BEGIN: shown)
     m_Model.SetBrightness(m_CurrentAction == PlayerAction::DOOR_EXIT_WAIT ? 0.0f : 1.0f);
     m_Unknown154C = PLAYER_CONST_8879C4;
@@ -15093,9 +15294,9 @@ void AcPlayer::BeginFaint(const PlayerState*)
     const item::ParamKind tool = GetItemParamKind(GetHeldTool());
     if (tool == item::PARAM_KIND_FISHING_ROD || tool == item::PARAM_KIND_NET || tool == item::PARAM_KIND_UMBRELLA ||
         tool == item::PARAM_KIND_DRINK) {
-        PlayAnim(HumanAnimName::STING_DOWN_B_1, 0, 0, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 15);
+        PlayAnim(HumanAnimName::STING_DOWN_B_1, 0.0f, 0, 1.0f, 0, 4.0f, 4.0f, 4.0f, 15);
     } else {
-        PlayAnim(HumanAnimName::STING_DOWN_A_1, 0, 0, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 15);
+        PlayAnim(HumanAnimName::STING_DOWN_A_1, 0.0f, 0, 1.0f, 0, 4.0f, 4.0f, 4.0f, 15);
     }
     nn::math::VEC3 position;
     m_Model.GetBonePosition(&position, m_Model.m_BoneIndices[HumanModel::BONE_FEEL], true);
@@ -15123,15 +15324,18 @@ void AcPlayer::BeginFaint(const PlayerState*)
 // 0x00677978
 void AcPlayer::BeginJankenPose(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::JANKEN_POSE_1, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15);
+    PlayAnim(HumanAnimName::JANKEN_POSE_1, 0.0f, 0, 1.0f, 0, 6.0f, 6.0f, 6.0f, 15);
 }
 
 // 0x006779B8
 void AcPlayer::BeginJump(const PlayerState*)
 {
     const ActionJump* data = m_State.GetActionData<ActionJump>();
-    m_Unknown5AC[5] = m_CurrentAction == PlayerAction::JUMP && data->isLong != 0 ? PLAYER_CONST_887938 / 2
+    {
+        u16& frameCount = m_Unknown5AC[5];
+        frameCount = m_CurrentAction == PlayerAction::JUMP && data->isLong != 0 ? PLAYER_CONST_887938 / 2
                                                                                  : PLAYER_CONST_887934 / 2;
+    }
     nn::math::VEC3 target;
     data->target.GetPosition(&target);
     m_JumpAngle = Actor::CalcAngleY(&m_Position, &target).value;
@@ -15140,11 +15344,17 @@ void AcPlayer::BeginJump(const PlayerState*)
     const u16 runUp = PLAYER_CONST_887924 / 2;
     if (m_Speed == 0.0f) {
         // from a stand the player first waits
-        m_Unknown5BA[3] = runUp;
-        PlayAnim(HumanAnimName::SWIM_DIVE_1, 0, 0, 0.0f, 1.0f, standFrames, standFrames, standFrames, 15);
+        {
+            u16& frameCount = m_Unknown5BA[3];
+            frameCount = runUp;
+        }
+        PlayAnim(HumanAnimName::SWIM_DIVE_1, 0.0f, 0, 1.0f, 0, standFrames, standFrames, standFrames, 15);
     } else {
-        m_Unknown5BA[3] = 1;
-        PlayAnim(HumanAnimName::SWIM_DIVE_1, 0, 0, static_cast<f32>(runUp), 1.0f, runFrames, runFrames, runFrames,
+        {
+            u16& frameCount = m_Unknown5BA[3];
+            frameCount = 1;
+        }
+        PlayAnim(HumanAnimName::SWIM_DIVE_1, static_cast<f32>(runUp), 0, 1.0f, 0, runFrames, runFrames, runFrames,
                    15);
     }
     m_ActionFlags.Clear(ACTION_FLAG_JUMP_IN_WATER);
@@ -15171,13 +15381,13 @@ void AcPlayer::BeginFallInHole(const PlayerState*)
                                  kind == item::PARAM_KIND_TOY_HAMMER
                              ? HumanAnimName::PITFALL_FALL_2B
                              : HumanAnimName::PITFALL_FALL_2;
-        PlayAnim(anim, 0, 0, 2.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+        PlayAnim(anim, 2.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
         if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
             NotifyFallToPitfall();
         }
         PlaySe(SE_ACT_HOLE_FALL_IN, true);
     } else {
-        PlayAnim(HumanAnimName::PITFALL_FALL_1, 0, 0, 0.0f, 1.0f, 2.0f, 2.0f, 2.0f, 15);
+        PlayAnim(HumanAnimName::PITFALL_FALL_1, 0.0f, 0, 1.0f, 0, 2.0f, 2.0f, 2.0f, 15);
         PlaySe(SE_ACT_HOLE_TRAPPED, true);
         if (!m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
             nn::math::VEC3 position;
@@ -15205,10 +15415,10 @@ void AcPlayer::BeginPutawayHeldItemTalk(const PlayerState*)
     }
     SetToolScale(0.0f);
     if (m_PreviousAction == PlayerAction::FTR_BED_STANDUP) {
-        PlayAnim(HumanAnimName::TOOL_PUTAWAY_1, 0, 0, 0.0f, -1.0f, 0.0f, 0.0f, 0.0f, 15);
+        PlayAnim(HumanAnimName::TOOL_PUTAWAY_1, 0.0f, 0, -1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
     } else {
         const f32 frames = static_cast<f32>(PLAYER_CONST_887C50);
-        PlayAnim(HumanAnimName::TOOL_PUTAWAY_1, 0, 0, 0.0f, -1.0f, 9.0f, frames, frames, 15);
+        PlayAnim(HumanAnimName::TOOL_PUTAWAY_1, 0.0f, 0, -1.0f, 0, 9.0f, frames, frames, 15);
     }
 }
 
@@ -15219,7 +15429,7 @@ void AcPlayer::BeginPutawayHeldItem(const PlayerState*)
         SetRestStateFlags(false);
     }
     const f32 frames = static_cast<f32>(PLAYER_CONST_887C50);
-    PlayAnim(HumanAnimName::TOOL_PUTAWAY_1, 0, 0, 0.0f, 1.0f, 9.0f, frames, frames, 15);
+    PlayAnim(HumanAnimName::TOOL_PUTAWAY_1, 0.0f, 0, 1.0f, 0, 9.0f, frames, frames, 15);
     SetToolScale(1.0f);
 }
 
@@ -15228,15 +15438,15 @@ void AcPlayer::BeginTransactionMail(const PlayerState*)
 {
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         // (played backwards)
-        PlayAnim(HumanAnimName::MAIL_PASS_1, 0, 0, 0.0f, -1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50,
-                   PLAYER_CONST_887C50, 15);
+        PlayAnim(HumanAnimName::MAIL_PASS_1, 0.0f, 0, -1.0f, 0, GetPlayerConst887C4C(), GetPlayerConst887C50(),
+                   GetPlayerConst887C50(), 15);
     }
 }
 
 // 0x00677FD8
 void AcPlayer::BeginScoopCancel(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::SCOOP_CANCEL_1, 0, 0, 0.0f, 1.0f, 5.0f, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+    PlayAnim(HumanAnimName::SCOOP_CANCEL_1, 0.0f, 0, 1.0f, 0, 5.0f, GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
 }
 
 // 0x00678024
@@ -15250,8 +15460,8 @@ void AcPlayer::BeginChairSitTurn(const PlayerState*)
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         m_Rotation.y = angle;
     }
-    PlayAnim(anim, 0, 0, 0.0f, 1.0f, PLAYER_CONST_887A4C * 0.5f, static_cast<f32>(PLAYER_CONST_887C50),
-               static_cast<f32>(PLAYER_CONST_887C50), 15);
+    PlayAnim(anim, 0.0f, 0, 1.0f, 0, PLAYER_CONST_887A4C * 0.5f, GetPlayerConst887C50(),
+               GetPlayerConst887C50(), 15);
     const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, anim);
     const f32 frameSize = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
     const u16 frames = static_cast<u16>(frameSize - 1.0f);
@@ -15265,12 +15475,12 @@ void AcPlayer::BeginSleep(const PlayerState*)
 {
     const ActionSleep* data = m_State.GetActionData<ActionSleep>();
     f32 morph;
-    if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
+    if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         morph = 16.0f;
     } else {
         morph = data->morphFrames * (1.0f / 4096.0f);
     }
-    PlayAnim(HumanAnimName::MR_SLEEP_1, 1, 0, 0.0f, 1.0f, morph, morph, morph, 1);
+    PlayAnim(HumanAnimName::MR_SLEEP_1, 0.0f, 1, 1.0f, 0, morph, morph, morph, 1);
     m_Unknown5BA[3] = 1;
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         m_State.flags2.Set(PlayerState::FLAG2_SLEEPING, false);
@@ -15351,7 +15561,10 @@ void AcPlayer::BeginExitConnectionWalk(const PlayerState* state)
         m_ActionFlags.On(ACTION_FLAG_ENABLE_INDOOR_SE);
         m_Unknown5BA[3] = BsIndoorDoorSE::GetDoorFrames(isKnock) - BsIndoorDoorSE::GetDoorFrames(false) + 10;
     } else {
-        m_Unknown5BA[3] = 4;
+        {
+            u16& frameCount = m_Unknown5BA[3];
+            frameCount = 4;
+        }
     }
     if (!isOutdoor) {
         m_Model.SetBrightness(0.0f);
@@ -15360,10 +15573,16 @@ void AcPlayer::BeginExitConnectionWalk(const PlayerState* state)
     // the player fades in
     if (isMuseum) {
         m_EatLerp.Set(PLAYER_CONST_887CD8, 0.0f, 1.0f);
-        m_Unknown5BA[4] = PLAYER_CONST_887CD4;
+        {
+            u16& frameCount = m_Unknown5BA[4];
+            frameCount = PLAYER_CONST_887CD4;
+        }
     } else {
         m_EatLerp.Set(PLAYER_CONST_887CC8, 0.0f, 1.0f);
-        m_Unknown5BA[4] = PLAYER_CONST_887CC4;
+        {
+            u16& frameCount = m_Unknown5BA[4];
+            frameCount = PLAYER_CONST_887CC4;
+        }
     }
     ClearAutoCampCameraEnded();
 }
@@ -15691,8 +15910,8 @@ void AcPlayer::UpdateFtrBedFail()
         if (!m_Model.IsAnimFinished(0)) {
             return;
         }
-        PlayAnim(isRight ? HumanAnimName::BED_TURN_L_R_3 : HumanAnimName::BED_TURN_R_L_3, 0, 0, 0.0f, 1.0f, 4.0f,
-                   PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+        PlayAnim(isRight ? HumanAnimName::BED_TURN_L_R_3 : HumanAnimName::BED_TURN_R_L_3, 0.0f, 0, 1.0f, 0, 4.0f,
+                   GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
         PlaySe(SE_ACT_BED_CMN_ROLL_HIT, false);
         return;
     }
@@ -15703,7 +15922,7 @@ void AcPlayer::UpdateFtrBedFail()
         DoAction(PlayerAction::FTR_BED_SLEEP, NULL, false);
         return;
     }
-    PlayAnim(HumanAnimName::BED_SLEEP_WAIT_1, 1, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1);
+    PlayAnim(HumanAnimName::BED_SLEEP_WAIT_1, 0.0f, 1, 1.0f, 0, 0.0f, 0.0f, 0.0f, 1);
 }
 
 // 0x006791F8
@@ -15713,7 +15932,7 @@ void AcPlayer::UpdateFaintWake()
     if (IsRemoteActionDone()) {
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, 31.0f)) {
+    if (m_Model.IsAnimFramePassed(31.0f, 0)) {
         PlaySe(SE_ACT_TUMBLE_UP, false);
         SwayFgAtPosition(&m_MapPositionF, true);
     }
@@ -15725,7 +15944,7 @@ void AcPlayer::UpdateFaintWake()
         Func6741B4(true);
         return;
     }
-    PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+    PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
     m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
 }
 
@@ -15739,7 +15958,7 @@ void AcPlayer::UpdateGoSwimFail()
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         StartIdleOrRetrieveTool(8.0f, false);
     } else {
-        PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
+        PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
     }
 }
@@ -15765,7 +15984,7 @@ void AcPlayer::UpdateAnimation()
             return;
         }
     }
-    if (se >= 0 && m_Model.IsAnimFramePassed(0, data->seFrame)) {
+    if (se >= 0 && m_Model.IsAnimFramePassed(data->seFrame, 0)) {
         PlaySe(se, false);
     }
     if (frames >= 0 && m_Unknown5BA[3] == 0) {
@@ -15778,13 +15997,13 @@ void AcPlayer::UpdateAnimation()
 void AcPlayer::UpdateInHole()
 {
     // (armlink removed a call for the own player here)
-    if (m_Model.IsAnimFramePassed(0, 0.0f)) {
+    if (m_Model.IsAnimFramePassed(0.0f, 0)) {
         PlaySe(SE_ACT_HOLE_TRY_ESCAPE, true);
     }
-    if (m_Model.IsAnimFramePassed(0, 19.0f)) {
+    if (m_Model.IsAnimFramePassed(19.0f, 0)) {
         PlaySe(SE_ACT_HOLE_TRY_ESCAPE_2, true);
     }
-    if (m_Model.IsAnimFramePassed(0, 1.0f)) {
+    if (m_Model.IsAnimFramePassed(1.0f, 0)) {
         // the sweat at the feel bone: moved when it still runs, else started again
         nn::math::VEC3 position;
         m_Model.GetBonePosition(&position, m_Model.m_BoneIndices[HumanModel::BONE_FEEL], true);
@@ -15821,12 +16040,12 @@ void AcPlayer::UpdateCeremonyTreePut()
     } else {
         SeadParticle::StartMatrix(&m_Particle14BC, PARTICLE_CG_PLY_PLANT, &matrix, 0);
     }
-    if (m_Model.IsAnimFramePassed(0, 38.0f)) {
+    if (m_Model.IsAnimFramePassed(38.0f, 0)) {
         PlaySe(SE_ACT_PLANT_TREE, false);
-    } else if (m_Model.IsAnimFramePassed(0, 55.0f) || m_Model.IsAnimFramePassed(0, 67.0f)) {
+    } else if (m_Model.IsAnimFramePassed(55.0f, 0) || m_Model.IsAnimFramePassed(67.0f, 0)) {
         PlaySe(SE_ACT_PLANT_TREE_HAND, false);
-    } else if (m_Model.IsAnimFramePassed(0, 10.0f) || m_Model.IsAnimFramePassed(0, 15.0f) ||
-               m_Model.IsAnimFramePassed(0, 99.0f) || m_Model.IsAnimFramePassed(0, 106.0f)) {
+    } else if (m_Model.IsAnimFramePassed(10.0f, 0) || m_Model.IsAnimFramePassed(15.0f, 0) ||
+               m_Model.IsAnimFramePassed(99.0f, 0) || m_Model.IsAnimFramePassed(106.0f, 0)) {
         PlayStepSound(&m_MapPositionF, false);
     }
     if (!m_Model.IsAnimFinished(0) || !m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
@@ -15855,17 +16074,17 @@ void AcPlayer::UpdateUmbrellaOpen()
     if (IsRemoteActionDone()) {
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, 11.0f)) {
+    if (m_Model.IsAnimFramePassed(11.0f, 0)) {
         SetToolScale(1.0f);
     }
-    if (m_Model.IsAnimFramePassed(0, 11.0f)) {
+    if (m_Model.IsAnimFramePassed(11.0f, 0)) {
         PlaySe(SE_ACT_UMBRELLA_OPEN, false);
     }
     if (!m_Model.IsAnimFinished(0)) {
         return;
     }
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-        PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
+        PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
         return;
     }
@@ -15886,14 +16105,14 @@ void AcPlayer::UpdateUmbrellaPutaway()
     if (IsRemoteActionDone()) {
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, frame)) {
+    if (m_Model.IsAnimFramePassed(frame, 0)) {
         SetToolScale(0.0f);
     }
     if (!m_Model.IsAnimFinished(0)) {
         return;
     }
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-        PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
+        PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
         return;
     }
@@ -15993,19 +16212,19 @@ void AcPlayer::UpdateDigOutItem()
         StepRotationXTo(zero);
     } else {
         if (m_Model.m_AnimIds[0] == HumanAnimName::SCOOP_GET_1) {
-            if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_Model.IsAnimFramePassed(0, 6.0f)) {
+            if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_Model.IsAnimFramePassed(6.0f, 0)) {
                 StartFanfareGet(false);
             }
-            if (m_Model.IsAnimFramePassed(0, 5.0f)) {
+            if (m_Model.IsAnimFramePassed(5.0f, 0)) {
                 StartDigEffect(x, z, true);
                 nn::math::VEC3 position;
                 FdInfo::ToCenterWorldWithUnitOrBgHeight(&position, x, z);
                 StartScoopEffect(&position, m_Rotation.y, 1);
             }
-            if (m_Model.IsAnimFramePassed(0, 7.0f)) {
+            if (m_Model.IsAnimFramePassed(7.0f, 0)) {
                 PlaySe(SE_ACT_SCOOP_DIG_IN, true);
             }
-            if (m_Model.IsAnimFramePassed(0, 54.0f) && (IsGoldenTool(&item) || IsSilverTool(&item))) {
+            if (m_Model.IsAnimFramePassed(54.0f, 0) && (IsGoldenTool(&item) || IsSilverTool(&item))) {
                 // the light of a golden or silver tool at the left hand
                 m_Model.GetBonePosition(&m_LeftHandPosition, m_Model.m_BoneIndices[HumanModel::BONE_L_HAND], true);
                 nn::math::VEC3 position = m_LeftHandPosition;
@@ -16074,7 +16293,7 @@ void AcPlayer::UpdateDigOutItem()
         return;
     }
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-        if (m_Model.IsAnimFramePassed(0, 46.0f)) {
+        if (m_Model.IsAnimFramePassed(46.0f, 0)) {
             NotifyTourDigOut(x, z, &item, isPocketsFull, kind == ActionDigOutItem::KIND_TOUR_PAIR);
             if (isBuriedAgain) {
                 if (!isPutBack) {
@@ -16114,11 +16333,11 @@ void AcPlayer::UpdateDigOutItem()
                 }
             }
         }
-        if (m_Model.IsAnimFramePassed(0, 35.0f)) {
+        if (m_Model.IsAnimFramePassed(35.0f, 0)) {
             StartCameraState3();
         }
     }
-    if (m_Model.IsAnimFramePassed(0, 15.0f)) {
+    if (m_Model.IsAnimFramePassed(15.0f, 0)) {
         ProcessScoopAtUnit(&item);
         m_ScoopAngleX.value = 0;
         const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, HumanAnimName::SCOOP_DIG_1);
@@ -16211,13 +16430,13 @@ void AcPlayer::UpdateGreet2()
         return;
     }
     if (!isWaitDone && m_Unknown5BA[3] == 0) {
-        PlayAnim(HumanAnimName::NPC_GRE_FRIENDLY_1, 0, 0, 0.0f, 1.0f, 7.0f, 7.0f, 7.0f, 15);
+        PlayAnim(HumanAnimName::NPC_GRE_FRIENDLY_1, 0.0f, 0, 1.0f, 0, 7.0f, 7.0f, 7.0f, 15);
         return;
     }
     if (m_Model.m_AnimIds[0] == HumanAnimName::NML_WAIT_1) {
         return;
     }
-    if (!netgame::IsMultiPlayer() && m_Model.IsAnimFramePassed(0, 15.0f) && BsNpcMgr::s_pInstance != NULL) {
+    if (!netgame::IsMultiPlayer() && m_Model.IsAnimFramePassed(15.0f, 0) && BsNpcMgr::s_pInstance != NULL) {
         AcNpc* npc = BsNpcMgr::s_pInstance->FindNpcByModel("szo");
         if (npc != NULL) {
             Func1502D0(npc);
@@ -16327,7 +16546,8 @@ void AcPlayer::EndCeremonyTreeHold(PlayerAction::Name, PlayerState*)
 // 0x0067AF5C
 void AcPlayer::BeginAxeWait(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::AXE_SWING_WAIT_1, 1, 0, 0.0f, 1.0f, 5.0f, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 1);
+    PlayAnim(HumanAnimName::AXE_SWING_WAIT_1, 0.0f, 1, 1.0f, 0, 5.0f, GetPlayerConst887C50(), GetPlayerConst887C50(),
+             1);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_Unknown844 != -1) {
         m_State.GetActionData<ActionAxeWait>()->placeType = fgobj::GetPlaceRequestType(m_Unknown844);
     }
@@ -16341,7 +16561,7 @@ void AcPlayer::BeginBlowDandelion2(const PlayerState*)
         m_ActionFlags.On(ACTION_FLAG_WALK_DONE);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_83);
     }
-    PlayAnim(HumanAnimName::HANDTOOL_FLY_1, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15);
+    PlayAnim(HumanAnimName::HANDTOOL_FLY_1, 0.0f, 0, 1.0f, 0, 6.0f, 6.0f, 6.0f, 15);
     PlaySe(SE_ACT_BLOW, false);
 }
 
@@ -16369,8 +16589,8 @@ void AcPlayer::BeginFtrChairSitdown(const PlayerState* state)
         SetChairDistAt(&front);
     }
     m_SitdownAnimId = s_SitdownAnimIds[side];
-    PlayAnim(m_SitdownAnimId, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-               static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
+    PlayAnim(m_SitdownAnimId, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(),
+               GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, m_SitdownAnimId);
     const f32 frameSize = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
     const u16 frames = static_cast<u16>(frameSize - 9.0f);
@@ -16389,8 +16609,8 @@ void AcPlayer::BeginFtrChairStandup(const PlayerState*)
         side = ActionFtrChairSitdown::SIDE_FRONT;
     }
     m_StandupAnimId = s_StandupAnimIds[side];
-    PlayAnim(m_StandupAnimId, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-               static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
+    PlayAnim(m_StandupAnimId, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(),
+               GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     if (side != ActionFtrChairSitdown::SIDE_FRONT) {
         PlaySe(SE_ACT_CHAIR_CMN_TURN, true);
         m_ActionFlags.On(ACTION_FLAG_WALK_DONE);
@@ -16400,11 +16620,20 @@ void AcPlayer::BeginFtrChairStandup(const PlayerState*)
     const HumanAnimEntry* sideward = Func770970(&g_HumanAnimTable, HumanAnimName::CHAIR_STANDUP_R_1);
     const u16 sideFrames = static_cast<u16>((sideward->anim0.IsValid() ? sideward->anim0.GetFrameSize() : 0.0f) - 1.0f);
     if (side != ActionFtrChairSitdown::SIDE_FRONT) {
-        m_Unknown5AC[2] = sideFrames - 5;
+        {
+            u16& frameCount = m_Unknown5AC[2];
+            frameCount = sideFrames - 5;
+        }
         m_Unknown5AC[5] = sideFrames - 5;
     } else {
-        m_Unknown5AC[2] = static_cast<u16>(static_cast<f32>(frontFrames) - 9.0f);
-        m_Unknown5AC[5] = frontFrames - 5;
+        {
+            u16& frameCount = m_Unknown5AC[2];
+            frameCount = static_cast<u16>(static_cast<f32>(frontFrames) - 9.0f);
+        }
+        {
+            u16& frameCount = m_Unknown5AC[5];
+            frameCount = frontFrames - 5;
+        }
     }
     SetupToolBody(&static_cast<const nn::math::VEC3&>(m_Position), FdInfo::UNIT_WORLD_SIZE_HALF_XF * 0.8f,
                   FdInfo::UNIT_WORLD_SIZE_XF);
@@ -16487,7 +16716,7 @@ void AcPlayer::BeginChangeOutfit(const PlayerState*)
         ApplySvChangeOutfit(static_cast<netgame::PlayerNo>(m_PlayerNo), &m_State);
         return;
     }
-    PlayAnim(HumanAnimName::MENU_CHANGE_1, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15);
+    PlayAnim(HumanAnimName::MENU_CHANGE_1, 0.0f, 0, 1.0f, 0, 6.0f, 6.0f, 6.0f, 15);
     const math::Angle16 angle = {static_cast<u16>(data->angle << 8)};
     TurnYTo(angle, 0x1400);
     ApplySvChangeOutfit(static_cast<netgame::PlayerNo>(m_PlayerNo), &m_State);
@@ -16509,7 +16738,7 @@ void AcPlayer::BeginSwimTalk(const PlayerState*)
         g_PlayerWork.flags.flags0 &= ~UnknownAAEAD4::FLAG0_UNKNOWN_0;
         return;
     }
-    PlayAnim(HumanAnimName::SWIM_WAIT_1, 1, 0, 0.0f, 1.0f, 10.0f, 10.0f, 10.0f, 1);
+    PlayAnim(HumanAnimName::SWIM_WAIT_1, 0.0f, 1, 1.0f, 0, 10.0f, 10.0f, 10.0f, 1);
 }
 
 // 0x0067BC3C
@@ -16518,11 +16747,20 @@ void AcPlayer::BeginGoSwim(const PlayerState*)
     nn::math::VEC3 target;
     m_State.GetActionData<ActionGoSwim>()->target.GetPosition(&target);
     const f32 blend = static_cast<f32>(PLAYER_CONST_887920) * 0.5f;
-    PlayAnim(HumanAnimName::SWIM_INTO_1, 0, 0, 0.0f, 1.0f, blend, blend, blend, 15);
+    PlayAnim(HumanAnimName::SWIM_INTO_1, 0.0f, 0, 1.0f, 0, blend, blend, blend, 15);
     m_Unknown5AC[5] = 15;
-    m_Unknown5AC[3] = 40;
-    m_Unknown5AC[2] = 68;
-    m_GoSwimAngle = CalcAngleY(&m_Position, &target).value;
+    {
+        u16& frameCount = m_Unknown5AC[3];
+        frameCount = 40;
+    }
+    {
+        u16& frameCount = m_Unknown5AC[2];
+        frameCount = 68;
+    }
+    {
+        u16& goSwimAngle = m_GoSwimAngle;
+        goSwimAngle = CalcAngleY(&m_Position, &target).value;
+    }
     m_GoSwimSpeed = FdInfo::UNIT_WORLD_SIZE_XF * (1.0f / 68.0f);
     PlaySe(SE_ACT_SEA_INTO, false);
     m_ActionFlags.On(ACTION_FLAG_UNKNOWN_83);
@@ -16555,7 +16793,7 @@ void AcPlayer::BeginDrink(const PlayerState*)
         anim = HumanAnimName::TAKEOUT_DRINK_1;
         PlaySe(SE_ACT_TAKEOUT_DRINK, false);
     }
-    PlayAnim(anim, 0, 0, 0.0f, 1.0f, 8.0f, 8.0f, 8.0f, 15);
+    PlayAnim(anim, 0.0f, 0, 1.0f, 0, 8.0f, 8.0f, 8.0f, 15);
     m_Model.SetToolScaleFactor(1.0f);
     ApplySvDrink(static_cast<netgame::PlayerNo>(m_PlayerNo), &m_State);
 }
@@ -16563,7 +16801,7 @@ void AcPlayer::BeginDrink(const PlayerState*)
 // 0x0067BF28
 void AcPlayer::BeginJellyStingEnd(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::SWIM_STING_DOWN_3, 0, 0, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 15);
+    PlayAnim(HumanAnimName::SWIM_STING_DOWN_3, 0.0f, 0, 1.0f, 0, 4.0f, 4.0f, 4.0f, 15);
     PlaySe(SE_ACT_SEA_SUCCESS_ESCAPE, false);
 }
 
@@ -16577,7 +16815,7 @@ void AcPlayer::BeginLeaveWater(const PlayerState*)
 // 0x0067BFAC
 void AcPlayer::BeginMegaphoneFail(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::MEGAPHONE_POSE_WAIT_1, 1, 0, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 1);
+    PlayAnim(HumanAnimName::MEGAPHONE_POSE_WAIT_1, 0.0f, 1, 1.0f, 0, 4.0f, 4.0f, 4.0f, 1);
     m_Unknown5BA[3] = 0;
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         return;
@@ -16600,7 +16838,10 @@ void AcPlayer::BeginMegaphoneFail(const PlayerState*)
     case ActionMegaphoneFail::REASON_FEEDBACK:
     case ActionMegaphoneFail::REASON_MAIN_STREET:
         // the message comes after 30 frames
-        m_Unknown5BA[3] = 30;
+        {
+            u16& frameCount = m_Unknown5BA[3];
+            frameCount = 30;
+        }
         break;
     }
     m_ActionFlags.Clear(ACTION_FLAG_MEGAPHONE_VOICE);
@@ -16610,7 +16851,7 @@ void AcPlayer::BeginMegaphoneFail(const PlayerState*)
 void AcPlayer::BeginSlingshotEnd(const PlayerState*)
 {
     const f32 blend = static_cast<f32>(PLAYER_CONST_887C50);
-    PlayAnim(HumanAnimName::SLING_SHOOT_3, 0, 0, 0.0f, 1.0f, 4.0f, blend, blend, 15);
+    PlayAnim(HumanAnimName::SLING_SHOOT_3, 0.0f, 0, 1.0f, 0, 4.0f, blend, blend, 15);
     m_SlingshotShotFlags.m_Bits = 0;
     PlaySe(SE_ACT_SLING_SHOT, true);
     m_ActionFlags.On(ACTION_FLAG_UNKNOWN_30);
@@ -16620,7 +16861,7 @@ void AcPlayer::BeginSlingshotEnd(const PlayerState*)
 void AcPlayer::BeginSlingshotShoot(const PlayerState*)
 {
     const f32 blend = static_cast<f32>(PLAYER_CONST_887C50);
-    PlayAnim(HumanAnimName::SLING_SHOOT_2, 1, 0, 0.0f, 1.0f, 4.0f, blend, blend, 1);
+    PlayAnim(HumanAnimName::SLING_SHOOT_2, 0.0f, 1, 1.0f, 0, 4.0f, blend, blend, 1);
 }
 
 // 0x0067C1D0
@@ -16632,16 +16873,19 @@ void AcPlayer::BeginBeginFallInHole(const PlayerState*)
 // 0x0067C1D4
 void AcPlayer::BeginPullMain(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::PICKUP_WEEDS_1, 0, 0, 0.0f, 1.0f, 7.0f, 7.0f, 7.0f, 15);
+    PlayAnim(HumanAnimName::PICKUP_WEEDS_1, 0.0f, 0, 1.0f, 0, 7.0f, 7.0f, 7.0f, 15);
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-        m_Unknown5AC[2] = 15;
+        {
+            u16& frameCount = m_Unknown5AC[2];
+            frameCount = 15;
+        }
     }
 }
 
 // 0x0067C22C
 void AcPlayer::BeginScoopHit(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::SCOOP_HANE_1, 0, 0, 0.0f, 1.0f, 5.0f, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+    PlayAnim(HumanAnimName::SCOOP_HANE_1, 0.0f, 0, 1.0f, 0, 5.0f, GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         ActionScoopHit* data = m_State.GetActionData<ActionScoopHit>();
         nn::math::VEC3 position;
@@ -16649,16 +16893,24 @@ void AcPlayer::BeginScoopHit(const PlayerState*)
         data->stepBackPosition.Set(position);
         data->playerPosition.Set(static_cast<const nn::math::VEC3&>(m_Position));
     }
-    m_Unknown5AC[2] = 4;
-    m_Unknown5AC[5] = 6;
+    {
+        u16& frameCount = m_Unknown5AC[2];
+        frameCount = 4;
+    }
+    {
+        u16& frameCount = m_Unknown5AC[5];
+        frameCount = 6;
+    }
     m_ActionFlags.On(ACTION_FLAG_UNKNOWN_30);
 }
 
 // 0x0067C30C
 void AcPlayer::BeginFgSitdown(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::CHAIR_SITDOWN_F_1, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-               static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
+    const f32 toolMorphFrames = static_cast<f32>(PLAYER_CONST_887C50);
+    const f32 duration = static_cast<f32>(PLAYER_CONST_887C4C);
+    const f32 toolDuration = static_cast<f32>(PLAYER_CONST_887C50);
+    PlayAnim(HumanAnimName::CHAIR_SITDOWN_F_1, 0.0f, 0, 1.0f, 0, duration, toolDuration, toolMorphFrames, 15);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         m_State.flags2.Set(PlayerState::FLAG2_SLEEPING, false);
         m_State.flags.Set(PlayerState::FLAG_SWIMMING, false);
@@ -16674,7 +16926,11 @@ void AcPlayer::BeginFgSitdown(const PlayerState*)
     const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, HumanAnimName::CHAIR_STANDUP_F_1);
     const f32 frameSize = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
     const u16 standupFrames = static_cast<u16>(frameSize - 1.0f);
-    m_Unknown5AC[2] = static_cast<u16>(standupFrames - 9.0f);
+    const u16 holdFrames = static_cast<u16>(standupFrames - 9.0f);
+    {
+        u16& frameCount = m_Unknown5AC[2];
+        frameCount = holdFrames;
+    }
     m_Unknown5AC[5] = static_cast<u16>(standupFrames - 9.0f);
     PlayJumpSoundAt(FIELD_ATTRIBUTE_NUM);
 }
@@ -16682,12 +16938,18 @@ void AcPlayer::BeginFgSitdown(const PlayerState*)
 // 0x0067C498
 void AcPlayer::BeginFgStandup(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::CHAIR_STANDUP_F_1, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-               static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
+    const f32 toolMorphFrames = static_cast<f32>(PLAYER_CONST_887C50);
+    const f32 duration = static_cast<f32>(PLAYER_CONST_887C4C);
+    const f32 toolDuration = static_cast<f32>(PLAYER_CONST_887C50);
+    PlayAnim(HumanAnimName::CHAIR_STANDUP_F_1, 0.0f, 0, 1.0f, 0, duration, toolDuration, toolMorphFrames, 15);
     const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, HumanAnimName::CHAIR_STANDUP_F_1);
     const f32 frameSize = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
     const u16 standupFrames = static_cast<u16>(frameSize - 1.0f);
-    m_Unknown5AC[2] = static_cast<u16>(standupFrames - 9.0f);
+    const u16 holdFrames = static_cast<u16>(standupFrames - 9.0f);
+    {
+        u16& frameCount = m_Unknown5AC[2];
+        frameCount = holdFrames;
+    }
     m_Unknown5AC[5] = static_cast<u16>(standupFrames - 9.0f);
     SetupToolBody(&static_cast<const nn::math::VEC3&>(m_Position), FdInfo::UNIT_WORLD_SIZE_HALF_XF * 0.8f,
                   FdInfo::UNIT_WORLD_SIZE_XF);
@@ -16708,15 +16970,24 @@ void AcPlayer::BeginEnterConnectionWalk(const PlayerState*)
     m_Unknown5BA[3] = m_CurrentAction == PlayerAction::ENTER_DOWNTOWN ? PLAYER_CONST_887D0C : 30;
     if (isMuseumExhibitionRoom) {
         m_EatLerp.Set(PLAYER_CONST_887CD0, 1.0f, 0.0f);
-        m_Unknown5BA[4] = PLAYER_CONST_887CCC;
+        {
+            u16& frameCount = m_Unknown5BA[4];
+            frameCount = PLAYER_CONST_887CCC;
+        }
     } else {
         m_EatLerp.Set(PLAYER_CONST_887CC0, 1.0f, 0.0f);
-        m_Unknown5BA[4] = PLAYER_CONST_887CBC;
+        {
+            u16& frameCount = m_Unknown5BA[4];
+            frameCount = PLAYER_CONST_887CBC;
+        }
     }
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_ActionFlags.Test(ACTION_FLAG_IS_INDOOR) &&
         data->unknown9 != 0) {
         m_ActionFlags.On(ACTION_FLAG_ENABLE_INDOOR_SE);
-        m_Unknown5BA[3] = 29;
+        {
+            u16& frameCount = m_Unknown5BA[3];
+            frameCount = 29;
+        }
     }
     m_Brightness = 1.0f;
 }
@@ -16724,7 +16995,7 @@ void AcPlayer::BeginEnterConnectionWalk(const PlayerState*)
 // 0x0067C6C0
 void AcPlayer::BeginStarPray(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::STAR_PRAY_1, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15);
+    PlayAnim(HumanAnimName::STAR_PRAY_1, 0.0f, 0, 1.0f, 0, 6.0f, 6.0f, 6.0f, 15);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         camera::StartUpwardTiltNow();
     }
@@ -16880,12 +17151,15 @@ void AcPlayer::UpdateFtrChairSitFail()
         if (m_Unknown5BA[3] == 0) {
             isDone = true;
         } else {
-            m_Unknown5BA[3] = m_Unknown5BA[3] >= 1 ? m_Unknown5BA[3] - 1 : 0;
+            {
+                u16& frameCount = m_Unknown5BA[3];
+                frameCount = m_Unknown5BA[3] >= 1 ? m_Unknown5BA[3] - 1 : 0;
+            }
             isDone = m_Unknown5BA[3] == 0;
         }
         if (isDone) {
-            PlayAnim(HumanAnimName::CHAIR_STANDUP_FAIL_1, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-                       static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
+            PlayAnim(HumanAnimName::CHAIR_STANDUP_FAIL_1, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(),
+                       GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
         }
     } else if (m_Model.IsAnimFinished(slot)) {
         if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
@@ -16954,7 +17228,7 @@ void AcPlayer::UpdateBoatSitDown()
         break;
     }
     case BOAT_SIT_STEP_JUMP_TO_STEP: {
-        PlayAnim(HumanAnimName::BOAT_SITDOWN_B, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15);
+        PlayAnim(HumanAnimName::BOAT_SITDOWN_B, 0.0f, 0, 1.0f, 0, 6.0f, 6.0f, 6.0f, 15);
         m_BoatJumpGravity = PLAYER_CONST_887AE8;
         m_BoatJumpFrames = PLAYER_CONST_887AE4;
         const nn::math::VEC3 step = GetBoatStepPosition();
@@ -17006,7 +17280,7 @@ void AcPlayer::UpdateBoatSitDown()
             m_BoatJumpGravity = 0.0f;
             m_BoatJumpFrames = PLAYER_CONST_887AEC;
         } else {
-            PlayAnim(HumanAnimName::BOAT_SITDOWN_A, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15);
+            PlayAnim(HumanAnimName::BOAT_SITDOWN_A, 0.0f, 0, 1.0f, 0, 6.0f, 6.0f, 6.0f, 15);
             m_BoatJumpGravity = 0.0f;
             m_BoatJumpFrames = PLAYER_CONST_887AF8;
         }
@@ -17056,7 +17330,7 @@ void AcPlayer::UpdateBoatSitDown()
         break;
     }
     case BOAT_SIT_STEP_JUMP_TO_SEAT: {
-        PlayAnim(HumanAnimName::BOAT_SITDOWN_A, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15);
+        PlayAnim(HumanAnimName::BOAT_SITDOWN_A, 0.0f, 0, 1.0f, 0, 6.0f, 6.0f, 6.0f, 15);
         m_BoatJumpGravity = PLAYER_CONST_887AF4;
         m_BoatJumpFrames = PLAYER_CONST_887AF8;
         const nn::math::VEC3 seatPosition = GetBoatSeatPosition();
@@ -17116,25 +17390,25 @@ void AcPlayer::UpdateBoatSitDown()
     // the sounds of the jump into the boat
     const u16 anim = m_Model.m_AnimIds[0];
     if (anim == HumanAnimName::BOAT_SITDOWN_A) {
-        if (m_Model.IsAnimFramePassed(0, 1.0f)) {
+        if (m_Model.IsAnimFramePassed(1.0f, 0)) {
             PlayJumpSound(SE_ACT_WALK_L_WOOD, 255);
         }
-        if (m_Model.IsAnimFramePassed(0, 16.0f)) {
+        if (m_Model.IsAnimFramePassed(16.0f, 0)) {
             PlayLandSound(SE_ACT_WALK_L_SHIPSEAT, 255);
             RockBoat();
         }
-        if (m_Model.IsAnimFramePassed(0, 30.0f)) {
+        if (m_Model.IsAnimFramePassed(30.0f, 0)) {
             PlaySe(SE_ACT_SIT_SHIP, true);
         }
     } else if (anim == HumanAnimName::BOAT_SITDOWN_B) {
-        if (m_Model.IsAnimFramePassed(0, 1.0f)) {
+        if (m_Model.IsAnimFramePassed(1.0f, 0)) {
             PlayJumpSound(SE_ACT_WALK_L_WOOD, 255);
         }
-        if (m_Model.IsAnimFramePassed(0, 10.0f)) {
+        if (m_Model.IsAnimFramePassed(10.0f, 0)) {
             PlayLandSound(SE_ACT_WALK_L_SHIP, 255);
             RockBoat();
         }
-        if (m_Model.IsAnimFramePassed(0, 33.0f)) {
+        if (m_Model.IsAnimFramePassed(33.0f, 0)) {
             PlaySe(SE_ACT_SIT_SHIP, true);
         }
     }
@@ -17296,7 +17570,10 @@ void AcPlayer::EndUnknown2(PlayerAction::Name, PlayerState*)
 {
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         HideItemName();
-        m_Unknown5B8 = 300;
+        {
+            u16& frameCount = m_Unknown5B8;
+            frameCount = 300;
+        }
     }
 }
 
@@ -17309,8 +17586,7 @@ void AcPlayer::EndDigOutItem(PlayerAction::Name, PlayerState*)
 void AcPlayer::EndDigOutItemCommon()
 {
     const ActionDigOutItem* data = m_State.GetActionData<ActionDigOutItem>();
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     // (an item that cannot lie in the ground becomes an apple)
     const SvFgName buried = (item.IsUsual() || item.Func769190()) ? item : SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_APPLE));
     if (m_CurrentAction != PlayerAction::DIG_ITEM_END) {
@@ -17354,7 +17630,10 @@ void AcPlayer::EndUnknown11(PlayerAction::Name, PlayerState*)
 {
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         HideItemName();
-        m_Unknown5B8 = 300;
+        {
+            u16& frameCount = m_Unknown5B8;
+            frameCount = 300;
+        }
     }
 }
 
@@ -17372,7 +17651,7 @@ void AcPlayer::BeginBlowDandelion1(const PlayerState*)
         m_ActionFlags.On(ACTION_FLAG_WALK_DONE);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_83);
     }
-    PlayAnim(HumanAnimName::HANDTOOL_FLY_1, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15);
+    PlayAnim(HumanAnimName::HANDTOOL_FLY_1, 0.0f, 0, 1.0f, 0, 6.0f, 6.0f, 6.0f, 15);
     PlaySe(SE_ACT_BLOW, false);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         Func114A90(m_MapPosition.x, m_MapPosition.z);
@@ -17405,9 +17684,13 @@ void AcPlayer::BeginSitTalk(const PlayerState*)
 // 0x0067EE00
 void AcPlayer::BeginFillHoleWait(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::HOLE_BURY_WAIT_1, 1, 1, 0.0f, 1.0f, 5.0f, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 1);
+    PlayAnim(HumanAnimName::HOLE_BURY_WAIT_1, 0.0f, 1, 1.0f, 0, 5.0f, GetPlayerConst887C50(), GetPlayerConst887C50(),
+             1);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-        m_Unknown5AC[5] = 5;
+        {
+            u16& frameCount = m_Unknown5AC[5];
+            frameCount = 5;
+        }
     }
 }
 
@@ -17419,7 +17702,7 @@ void AcPlayer::BeginSignboardWait(const PlayerState*)
     data->position.GetPosition(&position);
     position.y = FdInfo::GetHeightOrBgHeight(position, FIELD_NAME_CURRENT);
     const math::Angle16 angle = {static_cast<u16>(data->angle << 8)};
-    PlayAnim(HumanAnimName::SIGNBOARD_WAIT_1, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
+    PlayAnim(HumanAnimName::SIGNBOARD_WAIT_1, 0.0f, 0, 1.0f, 0, static_cast<f32>(PLAYER_CONST_887C4C),
                static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         StartFaceCutoutCamera(&position, angle);
@@ -17459,8 +17742,8 @@ void AcPlayer::BeginCrackerSetoff(const PlayerState*)
         m_ActionFlags.On(ACTION_FLAG_WALK_DONE);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_83);
     }
-    PlayAnim(HumanAnimName::CRACKER_SETOFF_1, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-               static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
+    PlayAnim(HumanAnimName::CRACKER_SETOFF_1, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(),
+               GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_16);
 }
 
@@ -17470,7 +17753,7 @@ void AcPlayer::BeginStingMosquito(const PlayerState*)
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         return;
     }
-    PlayAnim(HumanAnimName::STING_MOSQUITO_1, 0, 0, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 15);
+    PlayAnim(HumanAnimName::STING_MOSQUITO_1, 0.0f, 0, 1.0f, 0, 4.0f, 4.0f, 4.0f, 15);
     StartFanfareShobon(false);
     PlaySe(SE_INSECT_MOSQUITO_BITE, false);
 }
@@ -17478,7 +17761,7 @@ void AcPlayer::BeginStingMosquito(const PlayerState*)
 // 0x0067F088
 void AcPlayer::BeginSlingshotBegin(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::SLING_SHOOT_1, 0, 0, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 15);
+    PlayAnim(HumanAnimName::SLING_SHOOT_1, 0.0f, 0, 1.0f, 0, 4.0f, 4.0f, 4.0f, 15);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         StartCameraState13();
     }
@@ -17489,14 +17772,17 @@ void AcPlayer::BeginSlingshotBegin(const PlayerState*)
 void AcPlayer::BeginPickUpShowOff(const PlayerState*)
 {
     ActionPickUpShowOff* data = m_State.GetActionData<ActionPickUpShowOff>();
-    PlayAnim(HumanAnimName::PICKUP_GET_1, 0, 0, 0.0f, 1.0f, 7.0f, 7.0f, 7.0f, 15);
+    PlayAnim(HumanAnimName::PICKUP_GET_1, 0.0f, 0, 1.0f, 0, 7.0f, 7.0f, 7.0f, 15);
     GetFgPosition(&m_PickUpItemPosition, data->x, data->z, 0);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         data->angle = GetCameraAngleY().value >> 8;
     }
     Func65234C();
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-        m_Unknown5AC[2] = 15;
+        {
+            u16& frameCount = m_Unknown5AC[2];
+            frameCount = 15;
+        }
     }
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && BsDemoCancelMgr::s_pInstance != NULL) {
         BsDemoCancelMgr::s_pInstance->m_State = BsDemoCancelMgr::STATE_WAIT;
@@ -17507,8 +17793,8 @@ void AcPlayer::BeginPickUpShowOff(const PlayerState*)
 void AcPlayer::BeginRodCatch(const PlayerState*)
 {
     ToolBank* bank = m_Model.GetToolBank();
-    PlayAnim(HumanAnimName::POLE_GET_1, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-               static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
+    PlayAnim(HumanAnimName::POLE_GET_1, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(),
+               GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     PlaySe(SE_ACT_ROD_BACK, false);
     SwayFgAtPosition(&m_MapPositionF, false);
     if (bank != NULL) {
@@ -17516,23 +17802,32 @@ void AcPlayer::BeginRodCatch(const PlayerState*)
         m_Model.GetBoneMatrix(&hand, m_Model.m_BoneIndices[HumanModel::BONE_R_HAND], false);
         bank->PullOutFloat(this, &hand, HumanAnimName::POLE_GET_1, false);
     }
-    m_Unknown5BA[3] = 300;
+    {
+        u16& frameCount = m_Unknown5BA[3];
+        frameCount = 300;
+    }
 }
 
 // 0x0067F308
 void AcPlayer::BeginScoopDestroySnowball(const PlayerState*)
 {
     ActionScoopDestroySnowball* data = m_State.GetActionData<ActionScoopDestroySnowball>();
-    PlayAnim(HumanAnimName::SCOOP_HANE_1, 0, 0, 0.0f, 1.0f, 5.0f, static_cast<f32>(PLAYER_CONST_887C50),
-               static_cast<f32>(PLAYER_CONST_887C50), 15);
+    PlayAnim(HumanAnimName::SCOOP_HANE_1, 0.0f, 0, 1.0f, 0, 5.0f, GetPlayerConst887C50(),
+               GetPlayerConst887C50(), 15);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         nn::math::VEC3 position;
         GetPositionTo(position, m_Rotation.y, -8.0f, true);
         data->stepPosition.Set(position);
         data->playerPosition.Set(static_cast<const nn::math::VEC3&>(m_Position));
     }
-    m_Unknown5AC[2] = 4;
-    m_Unknown5AC[5] = 6;
+    {
+        u16& frameCount = m_Unknown5AC[2];
+        frameCount = 4;
+    }
+    {
+        u16& frameCount = m_Unknown5AC[5];
+        frameCount = 6;
+    }
 }
 
 // 0x0067F3D4
@@ -18243,7 +18538,10 @@ void AcPlayer::UpdateFtrChairStandupWait()
 {
     const ActionFtrChairStandupWait* data = m_State.GetActionData<ActionFtrChairStandupWait>();
     if (m_Unknown5BA[3] != 0) {
-        m_Unknown5BA[3] = m_Unknown5BA[3] >= 1 ? m_Unknown5BA[3] - 1 : 0;
+        {
+            u16& frameCount = m_Unknown5BA[3];
+            frameCount = m_Unknown5BA[3] >= 1 ? m_Unknown5BA[3] - 1 : 0;
+        }
     }
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_Unknown5BA[3] == 0) {
         if (stage::IsOutdoorField()) {
@@ -18312,7 +18610,8 @@ void AcPlayer::UpdateFtrChairStandupWait()
 // 0x00680340
 void AcPlayer::UpdateUnknown5()
 {
-    StartIdleOrRetrieveTool(8.0f, false);
+    const f32 frame = 8.0f;
+    StartIdleOrRetrieveTool(frame, false);
 }
 
 // 0x00680350
@@ -18328,8 +18627,7 @@ void AcPlayer::UpdateAnnouncement()
 {
     ActionAnnouncement* data = m_State.GetActionData<ActionAnnouncement>();
     const char* file = s_AnnouncementFiles[data->file < 3 ? data->file : 0];
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     const bool isTurnToCamera = data->isTurnToCamera;
     const u32 cameraState = data->cameraState;
     const u16 anim0 = data->lines[0].anim;
@@ -18348,7 +18646,10 @@ void AcPlayer::UpdateAnnouncement()
             TurnTo(GetCameraAngleY().value, 5, 0x2800, 0x200);
         }
         if (cameraState != 0 && m_Unknown5BA[3] != 0) {
-            m_Unknown5BA[3] = m_Unknown5BA[3] >= 1 ? m_Unknown5BA[3] - 1 : 0;
+            {
+                u16& frameCount = m_Unknown5BA[3];
+                frameCount = m_Unknown5BA[3] >= 1 ? m_Unknown5BA[3] - 1 : 0;
+            }
             if (m_Unknown5BA[3] == 0) {
                 if (cameraState == 1) {
                     StartCameraState3();
@@ -18362,8 +18663,7 @@ void AcPlayer::UpdateAnnouncement()
         if ((lineNum == 1 && m_ActionFlags.Test(ACTION_FLAG_MSG_1)) ||
             (lineNum == 2 && m_ActionFlags.Test(ACTION_FLAG_MSG_2))) {
             if (CanRequest()) {
-                if (m_ActionFlags.Test(ACTION_FLAG_ENABLE_WARP)) {
-                    m_ActionFlags.Clear(ACTION_FLAG_ENABLE_WARP);
+                if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_ENABLE_WARP)) {
                     DoAction(PlayerAction::WAIT, NULL, false);
                     const nn::math::VEC3 position = GetFaintPosition();
                     const math::Angle16Vec3 rotation = {{0}, {0}, {0}};
@@ -18385,7 +18685,10 @@ void AcPlayer::UpdateAnnouncement()
                 Request(true, file, message0, -1, -1, -1, -1, 0, item, 0, -1, -1, -1, -1);
             }
             if (m_Unknown5BA[4] != 0) {
-                m_Unknown5BA[4] = m_Unknown5BA[4] >= 1 ? m_Unknown5BA[4] - 1 : 0;
+                {
+                    u16& frameCount = m_Unknown5BA[4];
+                    frameCount = m_Unknown5BA[4] >= 1 ? m_Unknown5BA[4] - 1 : 0;
+                }
             }
             return;
         }
@@ -18395,8 +18698,8 @@ void AcPlayer::UpdateAnnouncement()
         // the second message with its animation
         const u16 anim1 = data->lines[1].anim;
         if (anim1 < HumanAnimName::COUNT) {
-            PlayAnim(anim1, isLoop1, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-                       static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50),
+            PlayAnim(anim1, 0.0f, isLoop1, 1.0f, 0, GetPlayerConst887C4C(),
+                       GetPlayerConst887C50(), GetPlayerConst887C50(),
                        isLoop1 ? 1 : 15);
             data->isSecondStarted = 1;
         }
@@ -18405,7 +18708,10 @@ void AcPlayer::UpdateAnnouncement()
         }
         g_PlayerWork.flags.flags1 |= UnknownAAEAD4::FLAG1_UNKNOWN_3;
         if (m_Unknown5BA[5] != 0) {
-            m_Unknown5BA[5] = m_Unknown5BA[5] >= 1 ? m_Unknown5BA[5] - 1 : 0;
+            {
+                u16& frameCount = m_Unknown5BA[5];
+                frameCount = m_Unknown5BA[5] >= 1 ? m_Unknown5BA[5] - 1 : 0;
+            }
             if (m_Unknown5BA[5] != 0) {
                 return;
             }
@@ -18416,8 +18722,8 @@ void AcPlayer::UpdateAnnouncement()
         // the copy of another player plays the second animation when its player started it
         const u16 anim1 = data->lines[1].anim;
         if (lineNum == 2 && m_Model.m_AnimIds[0] != anim1 && data->isSecondStarted == 1) {
-            PlayAnim(anim1, isLoop1, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-                       static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 1);
+            PlayAnim(anim1, 0.0f, isLoop1, 1.0f, 0, GetPlayerConst887C4C(),
+                       GetPlayerConst887C50(), GetPlayerConst887C50(), 1);
         }
     }
 }
@@ -18442,11 +18748,11 @@ void AcPlayer::UpdateMessage()
 // 0x006809C0
 void AcPlayer::UpdateJellySting()
 {
-    if (m_Model.IsAnimFramePassed(0, 0.0f)) {
+    if (m_Model.IsAnimFramePassed(0.0f, 0)) {
         m_Unknown18C[0]++;
         PlaySe(SE_ACT_SEA_TRY_ESCAPE, true);
     }
-    if (m_Model.IsAnimFramePassed(0, 1.0f) && m_Particle110C.GetEmitterSet() == NULL) {
+    if (m_Model.IsAnimFramePassed(1.0f, 0) && m_Particle110C.GetEmitterSet() == NULL) {
         // the sweat at the feel bone
         nn::math::VEC3 position;
         m_Model.GetBonePosition(&position, m_Model.m_BoneIndices[HumanModel::BONE_FEEL], true);
@@ -18471,7 +18777,7 @@ void AcPlayer::UpdateBoatGetUp()
         if (seat == 0 || seat == 2) {
             // onto the step first
             const nn::math::VEC3 step = GetBoatGetUpStepPosition();
-            PlayAnim(HumanAnimName::BOAT_STANDUP_B, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15);
+            PlayAnim(HumanAnimName::BOAT_STANDUP_B, 0.0f, 0, 1.0f, 0, 6.0f, 6.0f, 6.0f, 15);
             m_BoatJumpGravity = 0.0f;
             m_BoatJumpFrames = PLAYER_CONST_887AFC;
             nn::math::VEC3 speed;
@@ -18481,7 +18787,7 @@ void AcPlayer::UpdateBoatGetUp()
             m_BoatJumpAngle = Actor::CalcAngleY(&m_Position, &step).value;
             m_BoatJumpTarget = step;
         } else {
-            PlayAnim(HumanAnimName::BOAT_STANDUP_A, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15);
+            PlayAnim(HumanAnimName::BOAT_STANDUP_A, 0.0f, 0, 1.0f, 0, 6.0f, 6.0f, 6.0f, 15);
             m_BoatJumpGravity = 0.0f;
             m_BoatJumpFrames = PLAYER_CONST_887B08;
             m_BoatJumpSpeedXZ = 0.0f;
@@ -18489,7 +18795,10 @@ void AcPlayer::UpdateBoatGetUp()
             m_BoatJumpAngle = 0;
             m_BoatJumpTarget = m_Position;
         }
-        m_Unknown5BA[4] = m_BoatJumpFrames;
+        {
+            u16& frameCount = m_Unknown5BA[4];
+            frameCount = m_BoatJumpFrames;
+        }
         m_ActionStep = BOAT_GET_UP_STEP_MOVING_TO_STEP;
         break;
     }
@@ -18507,7 +18816,7 @@ void AcPlayer::UpdateBoatGetUp()
                                  static_cast<s16>(static_cast<f32>(target - static_cast<s16>(m_Rotation.y.value)) /
                                                   frames));
         }
-        if (m_Model.IsAnimFramePassed(0, static_cast<f32>(m_BoatJumpFrames) - 1.0f)) {
+        if (m_Model.IsAnimFramePassed(static_cast<f32>(m_BoatJumpFrames) - 1.0f, 0)) {
             m_Model.SetAnimSpeed(0, 0.0f);
             m_ActionStep = BOAT_GET_UP_STEP_JUMP_TO_DOCK;
         } else {
@@ -18516,7 +18825,10 @@ void AcPlayer::UpdateBoatGetUp()
             m_Position.z += nn::math::CosIdx(m_BoatJumpAngle) * m_BoatJumpSpeedXZ;
         }
         if (m_Unknown5BA[4] != 0) {
-            m_Unknown5BA[4] = m_Unknown5BA[4] >= 1 ? m_Unknown5BA[4] - 1 : 0;
+            {
+                u16& frameCount = m_Unknown5BA[4];
+                frameCount = m_Unknown5BA[4] >= 1 ? m_Unknown5BA[4] - 1 : 0;
+            }
         }
         break;
     }
@@ -18529,7 +18841,10 @@ void AcPlayer::UpdateBoatGetUp()
             m_BoatJumpGravity = PLAYER_CONST_887B10;
             m_BoatJumpFrames = PLAYER_CONST_887B0C;
         }
-        m_Unknown5BA[4] = m_BoatJumpFrames;
+        {
+            u16& frameCount = m_Unknown5BA[4];
+            frameCount = m_BoatJumpFrames;
+        }
         m_Model.SetAnimSpeed(0, 1.0f);
         const nn::math::VEC3 dock = GetBoatDockPosition();
         nn::math::VEC3 speed;
@@ -18556,7 +18871,10 @@ void AcPlayer::UpdateBoatGetUp()
             m_Rotation.y.value = m_BoatJumpAngle;
         }
         if (m_Unknown5BA[4] != 0) {
-            m_Unknown5BA[4] = m_Unknown5BA[4] >= 1 ? m_Unknown5BA[4] - 1 : 0;
+            {
+                u16& frameCount = m_Unknown5BA[4];
+                frameCount = m_Unknown5BA[4] >= 1 ? m_Unknown5BA[4] - 1 : 0;
+            }
         }
         if (m_Model.IsAnimFinished(0)) {
             if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
@@ -18580,25 +18898,25 @@ void AcPlayer::UpdateBoatGetUp()
     // the sounds of standing up and the jump out of the boat
     const u16 anim = m_Model.m_AnimIds[0];
     if (anim == HumanAnimName::BOAT_STANDUP_A) {
-        if (m_Model.IsAnimFramePassed(0, 1.0f)) {
+        if (m_Model.IsAnimFramePassed(1.0f, 0)) {
             PlaySe(SE_ACT_STAND_SHIP, true);
         }
-        if (m_Model.IsAnimFramePassed(0, 22.0f)) {
+        if (m_Model.IsAnimFramePassed(22.0f, 0)) {
             PlayJumpSound(SE_ACT_WALK_L_SHIPSEAT, 255);
             RockBoat();
         }
-        if (m_Model.IsAnimFramePassed(0, 37.0f)) {
+        if (m_Model.IsAnimFramePassed(37.0f, 0)) {
             PlayLandSound(SE_ACT_WALK_L_WOOD, 255);
         }
     } else if (anim == HumanAnimName::BOAT_STANDUP_B) {
-        if (m_Model.IsAnimFramePassed(0, 1.0f)) {
+        if (m_Model.IsAnimFramePassed(1.0f, 0)) {
             PlaySe(SE_ACT_STAND_SHIP, true);
         }
-        if (m_Model.IsAnimFramePassed(0, 10.0f)) {
+        if (m_Model.IsAnimFramePassed(10.0f, 0)) {
             PlayJumpSound(SE_ACT_WALK_L_SHIP, 255);
             RockBoat();
         }
-        if (m_Model.IsAnimFramePassed(0, 33.0f)) {
+        if (m_Model.IsAnimFramePassed(33.0f, 0)) {
             PlayLandSound(SE_ACT_WALK_L_WOOD, 255);
         }
     }
@@ -18621,7 +18939,7 @@ void AcPlayer::UpdateHammerSwing()
     if (IsRemoteActionDone()) {
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, 6.0f)) {
+    if (m_Model.IsAnimFramePassed(6.0f, 0)) {
         switch (data->target) {
         case HAMMER_TARGET_PLAYER: {
             PlayerModel* model = PlayerGetModel(static_cast<netgame::PlayerNo>(data->targetId & 0xFF));
@@ -18647,7 +18965,7 @@ void AcPlayer::UpdateHammerSwing()
         m_Stamps[2].unknown10[3] != 0 && m_Stamps[2].stamp.unknownE.Test(Stamp::INPUT_A)) {
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_91);
     }
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS) && m_Model.IsAnimFramePassed(0, frames - 2.0f)) {
+    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS) && m_Model.IsAnimFramePassed(frames - 2.0f, 0)) {
         if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_91)) {
             m_Stamps[2].stamp.unknownE.On(Stamp::INPUT_A);
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_59);
@@ -18680,7 +18998,7 @@ void AcPlayer::UpdateRodFail()
     nn::math::VEC3 target;
     data->position.GetPosition(&target);
     TurnTo(Actor::CalcAngleY(&m_Position, &target).value, 6, 0x1000, 0x100);
-    if (m_Model.IsAnimFramePassed(0, 20.0f)) {
+    if (m_Model.IsAnimFramePassed(20.0f, 0)) {
         PlaySe(SE_ACT_ROD_SWING_FAIL, false);
     }
     if (m_Model.IsAnimFinished(0)) {
@@ -18695,7 +19013,7 @@ void AcPlayer::UpdateRodFail()
         return;
     }
     // (the own player) the next action, unless the float is still out
-    ToolBank* bank = m_Model.GetToolBank();
+    ToolBank* bank = GetToolBankByHandle(&m_Model);
     if (bank != NULL && bank->m_FloatState != 0) {
         return;
     }
@@ -18901,7 +19219,10 @@ void AcPlayer::EndUnknown7(PlayerAction::Name, PlayerState*)
 {
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         HideItemName();
-        m_Unknown5B8 = 300;
+        {
+            u16& frameCount = m_Unknown5B8;
+            frameCount = 300;
+        }
     }
 }
 
@@ -18918,17 +19239,17 @@ void AcPlayer::BeginEmoticon(const PlayerState*)
     }
     if (data->delay != 0) {
         if (anim == HumanAnimName::SWIM_ADVANCE_1 || anim == HumanAnimName::SWIM_ADVANCE_2) {
-            PlayAnim(HumanAnimName::SWIM_WAIT_1, 0, 1, 0.0f, 1.0f, data->delay, data->delay, data->delay, 1);
+            PlayAnim(HumanAnimName::SWIM_WAIT_1, 0.0f, 0, 1.0f, 0, data->delay, data->delay, data->delay, 1);
         }
     } else {
         if (m_PreviousAction == PlayerAction::SWIM_SLEEP && emoticon == EMOTICON_SLEEPY) {
-            PlayAnim(HumanAnimName::MR_NEBOKE_1, 0, 0, 0.0f, 1.0f, 16.0f, static_cast<f32>(PLAYER_CONST_887C50),
-                       static_cast<f32>(PLAYER_CONST_887C50), 15);
+            PlayAnim(HumanAnimName::MR_NEBOKE_1, 0.0f, 0, 1.0f, 0, 16.0f, GetPlayerConst887C50(),
+                       GetPlayerConst887C50(), 15);
         }
         if (anim == HumanAnimName::SWIM_ADVANCE_1 || anim == HumanAnimName::SWIM_ADVANCE_2) {
             // swimming forward: the emoticon waits until the player floats
             data->delay = 12;
-            PlayAnim(HumanAnimName::SWIM_WAIT_1, 0, 1, 0.0f, 1.0f, 12.0f, 12.0f, 12.0f, 1);
+            PlayAnim(HumanAnimName::SWIM_WAIT_1, 0.0f, 0, 1.0f, 0, 12.0f, 12.0f, 12.0f, 1);
         } else {
             StartEmoticon(emoticon);
         }
@@ -18937,12 +19258,24 @@ void AcPlayer::BeginEmoticon(const PlayerState*)
         m_ActionFlags.On(ACTION_FLAG_WALK_DONE);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_83);
     }
-    m_Unknown5BA[4] = data->delay;
-    m_Unknown5BA[3] = duration;
+    {
+        u16& frameCount = m_Unknown5BA[4];
+        frameCount = data->delay;
+    }
+    {
+        u16& frameCount = m_Unknown5BA[3];
+        frameCount = duration;
+    }
     if (emoticon != EMOTICON_SHRUNK_FUNK_SHUFFLE) {
-        m_Unknown5BA[5] = duration;
+        {
+            u16& frameCount = m_Unknown5BA[5];
+            frameCount = duration;
+        }
     } else {
-        m_Unknown5BA[5] = PLAYER_CONST_887A50;
+        {
+            u16& frameCount = m_Unknown5BA[5];
+            frameCount = PLAYER_CONST_887A50;
+        }
     }
     m_ActionFlags.Clear(ACTION_FLAG_EMOTE_DONE);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
@@ -18954,12 +19287,14 @@ void AcPlayer::BeginEmoticon(const PlayerState*)
 void AcPlayer::BeginDiveCatch(const PlayerState*)
 {
     ActionDiveCatch* data = m_State.GetActionData<ActionDiveCatch>();
-    SvFgName item;
-    item.SetWord(data->item);
-    m_Unknown5AC[2] = 15;
+    SvFgNameWord item(&data->item);
+    {
+        u16& frameCount = m_Unknown5AC[2];
+        frameCount = 15;
+    }
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         data->canSwap = HasItemKindInPockets(item::KIND_FISH) || HasItemKindInPockets(item::KIND_DIVE_FISH);
-        PlayAnim(HumanAnimName::SWIM_GET_1, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+        PlayAnim(HumanAnimName::SWIM_GET_1, 0.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
         const bool wasInEncyclopedia = IsItemUnlocked(item);
         const bool hadAllCaught = HasCaughtAllSeaCreatures();
         OnCatchSeaCreature(item);
@@ -18968,10 +19303,10 @@ void AcPlayer::BeginDiveCatch(const PlayerState*)
     } else {
         if (data->isAnimFinished != 0) {
             // a player of another console that already finished: it holds the item up
-            PlayAnim(HumanAnimName::SWIM_GET_WAIT_1, 1, 0, 0.0f, 1.0f, 4.0f, static_cast<f32>(PLAYER_CONST_887C50),
+            PlayAnim(HumanAnimName::SWIM_GET_WAIT_1, 0.0f, 1, 1.0f, 0, 4.0f, static_cast<f32>(PLAYER_CONST_887C50),
                        static_cast<f32>(PLAYER_CONST_887C50), 1);
         } else {
-            PlayAnim(HumanAnimName::SWIM_GET_1, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+            PlayAnim(HumanAnimName::SWIM_GET_1, 0.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
         }
         OnCatchSeaCreature(item);
     }
@@ -18984,7 +19319,7 @@ void AcPlayer::BeginDiveCatch(const PlayerState*)
 // 0x0068221C
 void AcPlayer::BeginJellyStingBegin(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::SWIM_STING_DOWN_1, 0, 0, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 15);
+    PlayAnim(HumanAnimName::SWIM_STING_DOWN_1, 0.0f, 0, 1.0f, 0, 4.0f, 4.0f, 4.0f, 15);
     m_Model.Func1ABD20();
     PlaySe(SE_INSECT_JELLYFISH_STING, false);
 }
@@ -18992,8 +19327,11 @@ void AcPlayer::BeginJellyStingBegin(const PlayerState*)
 // 0x00682280
 void AcPlayer::BeginUseMegaphone(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::MEGAPHONE_POSE_WAIT_1, 1, 1, 0.0f, 1.0f, 16.0f, 16.0f, 16.0f, 1);
-    m_Unknown5BA[3] = 16;
+    PlayAnim(HumanAnimName::MEGAPHONE_POSE_WAIT_1, 0.0f, 1, 1.0f, 0, 16.0f, 16.0f, 16.0f, 1);
+    {
+        u16& frameCount = m_Unknown5BA[3];
+        frameCount = 16;
+    }
     PlaySe(SE_ACT_MEGAPHONE_SET, false);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         AddMixOnce(audio::bgm::TrackMixer::MIX_MEGAPHONE);
@@ -19011,7 +19349,7 @@ void AcPlayer::BeginUmbrellaRotate(const PlayerState*)
         m_ActionFlags.On(ACTION_FLAG_WALK_DONE);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_83);
     }
-    PlayAnim(HumanAnimName::UMB_ROTATE_1, 0, 0, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 15);
+    PlayAnim(HumanAnimName::UMB_ROTATE_1, 0.0f, 0, 1.0f, 0, 4.0f, 4.0f, 4.0f, 15);
     PlaySe(SE_ACT_UMBRELLA_ROTATE, true);
 }
 
@@ -19019,8 +19357,8 @@ void AcPlayer::BeginUmbrellaRotate(const PlayerState*)
 void AcPlayer::BeginScoopWait(const PlayerState*)
 {
     ActionScoopWait* data = m_State.GetActionData<ActionScoopWait>();
-    PlayAnim(HumanAnimName::SCOOP_SWING_WAIT_1, 1, 0, 0.0f, 1.0f, 5.0f, static_cast<f32>(PLAYER_CONST_887C50),
-               static_cast<f32>(PLAYER_CONST_887C50), 1);
+    PlayAnim(HumanAnimName::SCOOP_SWING_WAIT_1, 0.0f, 1, 1.0f, 0, 5.0f, GetPlayerConst887C50(),
+               GetPlayerConst887C50(), 1);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         m_Unknown844 = fgobj::RequestUnitAction(data->x, data->z, fgobj::UNIT_ACTION_SHOVEL);
         if (m_Unknown844 != -1) {
@@ -19037,8 +19375,8 @@ void AcPlayer::BeginFireSetoff(const PlayerState*)
         m_ActionFlags.On(ACTION_FLAG_WALK_DONE);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_83);
     }
-    PlayAnim(HumanAnimName::FIRE_SETOFF_1, 1, 0, 0.0f, 1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50,
-               PLAYER_CONST_887C50, 1);
+    PlayAnim(HumanAnimName::FIRE_SETOFF_1, 0.0f, 1, 1.0f, 0, GetPlayerConst887C4C(), GetPlayerConst887C50(),
+               GetPlayerConst887C50(), 1);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         AddMixOnce(audio::bgm::TrackMixer::MIX_UNKNOWN_42);
     }
@@ -19048,15 +19386,21 @@ void AcPlayer::BeginFireSetoff(const PlayerState*)
 void AcPlayer::BeginEnterConnectionStair(const PlayerState*)
 {
     const ActionEnterConnectionStair* data = m_State.GetActionData<ActionEnterConnectionStair>();
-    m_Unknown5AC[2] = 10;
+    {
+        u16& frameCount = m_Unknown5AC[2];
+        frameCount = 10;
+    }
     m_Unknown5AC[5] = 10;
-    m_Unknown5BA[3] = 35;
+    {
+        u16& frameCount = m_Unknown5BA[3];
+        frameCount = 35;
+    }
     const u16 anim = data->isUp ? HumanAnimName::STAIR_UP_1 : HumanAnimName::STAIR_DOWN_1;
     // the player fades out over the animation
     const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, anim);
     const f32 frameSize = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
     m_EatLerp.Set(static_cast<u32>(frameSize), 1.0f, 0.0f);
-    PlayAnim(anim, 0, 0, 0.0f, 1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+    PlayAnim(anim, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(), GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     m_Brightness = 1.0f;
 }
 
@@ -19069,13 +19413,16 @@ void AcPlayer::BeginShakeTreeWait(const PlayerState*)
 // 0x00682640
 void AcPlayer::BeginCeremonyTreeHold(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::TREE_PLANT_TURN_1, 0, 0, 0.0f, 1.0f, 5.0f, 5.0f, 5.0f, 15);
+    PlayAnim(HumanAnimName::TREE_PLANT_TURN_1, 0.0f, 0, 1.0f, 0, 5.0f, 5.0f, 5.0f, 15);
     // the player steps to the position and turns while the animation plays (but its last 3 frames)
     const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, HumanAnimName::TREE_PLANT_TURN_1);
     const f32 frameSize = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
     const u16 frames = static_cast<u32>(frameSize - 3.0f);
     m_Unknown5AC[2] = frames;
-    m_Unknown5AC[5] = frames;
+    {
+        u16& frameCount = m_Unknown5AC[5];
+        frameCount = frames;
+    }
 }
 
 // 0x006826E8
@@ -19098,8 +19445,7 @@ void AcPlayer::ProcessAxeHit()
     SetUnknown870Kind3(x, z);
     StartPlaceActionAt(x, z);
     if (isAxeWorn) {
-        SvFgName axe;
-        axe.SetWord(data->item);
+        SvFgNameWord axe(&data->item);
         m_Outfit.heldItem = axe;
         ApplyAppearance();
     }
@@ -19123,15 +19469,13 @@ void AcPlayer::ProcessAxeBounce()
     const s32 x = data->x;
     const s32 z = data->z;
     if (data->isAxeWorn) {
-        SvFgName worn;
-        worn.SetWord(data->item);
+        SvFgNameWord worn(&data->item);
         m_Outfit.heldItem = worn;
         ApplyAppearance();
     }
     SetUnknown870Kind2(x, z);
     const u8 playerNo = m_PlayerNo;
-    SvFgName axe;
-    axe.SetWord(data->item);
+    SvFgNameWord axe(&data->item);
     if (!axe.IsEmpty()) {
         SvPlayer* player = SvGetNetPlayer(static_cast<netgame::PlayerNo>(playerNo));
         if (player != NULL) {
@@ -19244,8 +19588,7 @@ void AcPlayer::EndBoatGetUp(PlayerAction::Name, PlayerState* state)
 void AcPlayer::EndHammerSwing(PlayerAction::Name, PlayerState*)
 {
     m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_91);
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
-        m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
+    if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_NEED_PROCESS)) {
     }
 }
 
@@ -19284,11 +19627,11 @@ void AcPlayer::BeginFtrBedFail(const PlayerState*)
     const ActionFtrBedFail* data = m_State.GetActionData<ActionFtrBedFail>();
     const bool isLeftToRight = data->unknown0 != 0;
     if (data->unknown1 != 0) {
-        PlayAnim(isLeftToRight ? HumanAnimName::BED_TURN_L_R_1 : HumanAnimName::BED_TURN_R_L_1, 0, 0, 0.0f, 1.0f,
+        PlayAnim(isLeftToRight ? HumanAnimName::BED_TURN_L_R_1 : HumanAnimName::BED_TURN_R_L_1, 0.0f, 0, 1.0f, 0,
                    4.0f, 4.0f, 4.0f, 15);
         return;
     }
-    PlayAnim(isLeftToRight ? HumanAnimName::BED_TURN_L_R_3 : HumanAnimName::BED_TURN_R_L_3, 0, 0, 0.0f, 1.0f, 4.0f,
+    PlayAnim(isLeftToRight ? HumanAnimName::BED_TURN_L_R_3 : HumanAnimName::BED_TURN_R_L_3, 0.0f, 0, 1.0f, 0, 4.0f,
                4.0f, 4.0f, 15);
     PlaySe(SE_ACT_BED_CMN_ROLL_HIT, false);
 }
@@ -19296,7 +19639,7 @@ void AcPlayer::BeginFtrBedFail(const PlayerState*)
 // 0x006831CC
 void AcPlayer::BeginFaintWake(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::STING_UP_1, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+    PlayAnim(HumanAnimName::STING_UP_1, 0.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
     Func65234C();
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         return;
@@ -19319,7 +19662,7 @@ void AcPlayer::BeginFaintWake(const PlayerState*)
 void AcPlayer::BeginGoSwimFail(const PlayerState*)
 {
     const f32 blend = static_cast<f32>(PLAYER_CONST_88791C >> 1);
-    PlayAnim(HumanAnimName::SWIM_FAIL_INTO_1, 0, 0, 0.0f, 1.0f, blend, blend, blend, 15);
+    PlayAnim(HumanAnimName::SWIM_FAIL_INTO_1, 0.0f, 0, 1.0f, 0, blend, blend, blend, 15);
     Func65234C();
     PlaySe(SE_ACT_SEA_INTO_FAIL, false);
 }
@@ -19330,13 +19673,16 @@ void AcPlayer::BeginAnimation(const PlayerState*)
     const ActionAnimation* data = m_State.GetActionData<ActionAnimation>();
     const u16 anim = data->anim;
     const s16 frames = data->frames;
-    PlayAnim(anim, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15);
+    PlayAnim(anim, 0.0f, 0, 1.0f, 0, 6.0f, 6.0f, 6.0f, 15);
     if (frames != 0) {
         m_Unknown5BA[3] = frames;
     } else {
         const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, anim);
         const f32 frameSize = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
-        m_Unknown5BA[3] = static_cast<u32>(frameSize);
+        {
+            u16& frameCount = m_Unknown5BA[3];
+            frameCount = static_cast<u32>(frameSize);
+        }
     }
 }
 
@@ -19350,7 +19696,7 @@ void AcPlayer::BeginInHole(const PlayerState*)
                              kind == item::PARAM_KIND_TOY_HAMMER
                          ? HumanAnimName::PITFALL_FALL_3B
                          : HumanAnimName::PITFALL_FALL_3;
-    PlayAnim(anim, 1, 1, 0.0f, 1.0f, 2.0f, 2.0f, 2.0f, 1);
+    PlayAnim(anim, 0.0f, 1, 1.0f, 0, 2.0f, 2.0f, 2.0f, 1);
     ResetStruggle();
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         NotifyNpcsStrugglePitfall();
@@ -19366,15 +19712,21 @@ void AcPlayer::BeginInHole(const PlayerState*)
 // 0x00683508
 void AcPlayer::BeginCeremonyTreePut(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::TREE_PLANT_1, 0, 0, 0.0f, 1.0f, 8.0f, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
-    m_Unknown5AC[2] = 16;
-    m_Unknown5AC[5] = 16;
+    PlayAnim(HumanAnimName::TREE_PLANT_1, 0.0f, 0, 1.0f, 0, 8.0f, GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
+    {
+        u16& frameCount = m_Unknown5AC[2];
+        frameCount = 16;
+    }
+    {
+        u16& frameCount = m_Unknown5AC[5];
+        frameCount = 16;
+    }
 }
 
 // 0x00683574
 void AcPlayer::BeginCook(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::TUK_COOKING_1, 0, 0, 0.0f, 1.0f, 5.0f, 5.0f, 5.0f, 15);
+    PlayAnim(HumanAnimName::TUK_COOKING_1, 0.0f, 0, 1.0f, 0, 5.0f, 5.0f, 5.0f, 15);
 }
 
 // 0x006835B8
@@ -19392,9 +19744,9 @@ void AcPlayer::BeginUmbrellaOpen(const PlayerState*)
     SetToolScale(0.0f);
     // from FTR_BED_STANDUP without blending
     if (m_PreviousAction == PlayerAction::FTR_BED_STANDUP) {
-        PlayAnim(HumanAnimName::UMB_OPEN_1, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+        PlayAnim(HumanAnimName::UMB_OPEN_1, 0.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
     } else {
-        PlayAnim(HumanAnimName::UMB_OPEN_1, 0, 0, 0.0f, 1.0f, 9.0f, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+        PlayAnim(HumanAnimName::UMB_OPEN_1, 0.0f, 0, 1.0f, 0, 9.0f, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
     }
 }
 
@@ -19411,8 +19763,8 @@ void AcPlayer::BeginUmbrellaPutaway(const PlayerState*)
         m_State.flags.Set(PlayerState::FLAG_SWIMMING, false);
     }
     // UMB_OPEN_1 backwards
-    PlayAnim(HumanAnimName::UMB_OPEN_1, 0, 0, 0.0f, -1.0f, PLAYER_CONST_887C4C, PLAYER_CONST_887C50,
-               PLAYER_CONST_887C50, 15);
+    PlayAnim(HumanAnimName::UMB_OPEN_1, 0.0f, 0, -1.0f, 0, GetPlayerConst887C4C(), GetPlayerConst887C50(),
+               GetPlayerConst887C50(), 15);
     SetToolScale(1.0f);
     PlaySe(SE_ACT_UMBRELLA_CLOSE, false);
 }
@@ -19440,14 +19792,20 @@ void AcPlayer::BeginDigOutItem(const PlayerState*)
         // (from DIG_ITEM_END) at the end of the animation
         const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, HumanAnimName::SCOOP_GET_1);
         const f32 frames = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
-        PlayAnim(HumanAnimName::SCOOP_GET_1, 0, 0, frames - 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+        PlayAnim(HumanAnimName::SCOOP_GET_1, frames - 1.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
         m_Rotation.y.value = 0;
     } else {
-        PlayAnim(HumanAnimName::SCOOP_GET_1, 0, 0, 0.0f, 1.0f, 5.0f, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
+        PlayAnim(HumanAnimName::SCOOP_GET_1, 0.0f, 0, 1.0f, 0, 5.0f, PLAYER_CONST_887C50, PLAYER_CONST_887C50, 15);
     }
     m_Unknown5AC[4] = 8;
-    m_Unknown5AC[2] = 8;
-    m_Unknown5AC[5] = 8;
+    {
+        u16& frameCount = m_Unknown5AC[2];
+        frameCount = 8;
+    }
+    {
+        u16& frameCount = m_Unknown5AC[5];
+        frameCount = 8;
+    }
     nn::math::VEC3 position;
     data->position.GetPosition(&position);
     position.y = FdInfo::GetHeightOrBgHeight(position, FIELD_NAME_CURRENT);
@@ -19518,7 +19876,7 @@ void AcPlayer::BeginExitConnectionStairUp(const PlayerState*)
     m_Rotation.y = rotation;
     const u16 anim = data->isUp ? HumanAnimName::STAIR_UP_2 : HumanAnimName::STAIR_DOWN_2;
     Func770970(&g_HumanAnimTable, anim);
-    PlayAnim(anim, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+    PlayAnim(anim, 0.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
     m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_29);
     // the player fades in from black
     m_Model.SetBrightness(0.0f);
@@ -19542,15 +19900,21 @@ void AcPlayer::BeginSwimSleep(const PlayerState*)
     } else {
         morph = 16.0f;
     }
-    PlayAnim(HumanAnimName::SWIM_SLEEP_WAIT_1, 1, 0, 0.0f, 1.0f, morph, morph, morph, 1);
-    m_Unknown5BA[3] = 1;
+    PlayAnim(HumanAnimName::SWIM_SLEEP_WAIT_1, 0.0f, 1, 1.0f, 0, morph, morph, morph, 1);
+    {
+        u16& frameCount = m_Unknown5BA[3];
+        frameCount = 1;
+    }
 }
 
 // 0x00683BE0
 void AcPlayer::BeginRecover(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::PITFALL_FALL_1, 1, 0, 0.0f, 1.0f, 2.0f, 2.0f, 2.0f, 1);
-    m_Unknown5AC[2] = 15;
+    PlayAnim(HumanAnimName::PITFALL_FALL_1, 0.0f, 1, 1.0f, 0, 2.0f, 2.0f, 2.0f, 1);
+    {
+        u16& frameCount = m_Unknown5AC[2];
+        frameCount = 15;
+    }
 }
 
 // 0x00683C34
@@ -19563,8 +19927,11 @@ void AcPlayer::BeginUnknown11(const PlayerState* state)
 void AcPlayer::BeginGreet2(const PlayerState*)
 {
     // the greeting starts in the next frame (UpdateGreet2)
-    m_Unknown5BA[3] = 1;
-    PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+    {
+        u16& frameCount = m_Unknown5BA[3];
+        frameCount = 1;
+    }
+    PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
 }
 
 // 0x00683E58
@@ -19592,10 +19959,8 @@ namespace {
 inline void ApplyBarberRestoreToSave(netgame::PlayerNo playerNo,
                                                    const AcPlayer::ActionBarberRestoreOutfit* data)
 {
-    SvFgName hat;
-    hat.SetWord(data->hat);
-    SvFgName accessory;
-    accessory.SetWord(data->accessory);
+    SvFgNameWord hat(&data->hat);
+    SvFgNameWord accessory(&data->accessory);
     SvPlayer* player = SvGetNetPlayer(playerNo);
     if (player != NULL) {
         SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
@@ -19603,6 +19968,12 @@ inline void ApplyBarberRestoreToSave(netgame::PlayerNo playerNo,
         outfit->accessory = accessory;
     }
 }
+
+// the costume part of the action data as an item (the word is read behind the constructor call; name is ours)
+struct HalloweenItemName : public SvFgName
+{
+    explicit HalloweenItemName(const AcPlayer::ActionHalloweenChange* data) { SetWord(data->item); }
+};
 
 // puts the costume part of HALLOWEEN_CHANGE on the outfit of the save data (ARMCC inlines ApplySvHalloweenChange
 // into BeginHalloweenChange; name is ours)
@@ -19616,8 +19987,7 @@ inline void ApplyHalloweenToSave(netgame::PlayerNo playerNo, const AcPlayer::Act
     if (slot >= SvPlayerOutfit::SLOT_NUM) {
         return;
     }
-    SvFgName item;
-    item.SetWord(data->item);
+    HalloweenItemName item(data);
     SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
     switch (slot) {
     case SvPlayerOutfit::SLOT_HAT:
@@ -19656,8 +20026,7 @@ inline void ApplyBarberToSave(netgame::PlayerNo playerNo, const AcPlayer::Action
     const s32 hairStyle = data->hairStyle;
     const s32 hairColor = data->hairColor;
     const s32 eyeColor = data->eyeColor;
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     SvPlayer* player = SvGetNetPlayer(playerNo);
     if (player != NULL) {
         SvPlayerAppearance* appearance = &player->playerAppearance;
@@ -19682,15 +20051,14 @@ void AcPlayer::UpdateBarberChangeAppearance()
 {
     const ActionBarberChangeAppearance* data = m_State.GetActionData<ActionBarberChangeAppearance>();
     const s32 hairColor = data->hairColor;
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     const bool isMiiMask = IsMiiMask(&item);
     const s32 eyeColor = data->eyeColor;
     const u16 anim = m_Model.m_AnimIds[0];
     const s32 hairStyle = data->hairStyle;
     if (anim == HumanAnimName::BARBER_SET_1) {
         // the old hair goes away
-        if (m_Model.IsAnimFramePassed(0, static_cast<f32>(PLAYER_CONST_887CFC))) {
+        if (m_Model.IsAnimFramePassed(static_cast<f32>(PLAYER_CONST_887CFC), 0)) {
             m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
             m_Outfit.hat = SvFgName::s_Empty;
             m_Outfit.accessory = SvFgName::s_Empty;
@@ -19708,12 +20076,12 @@ void AcPlayer::UpdateBarberChangeAppearance()
             } else {
                 next = HumanAnimName::BARBER_CUT_1;
             }
-            PlayAnim(next, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+            PlayAnim(next, 0.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
         }
         return;
     }
     // the new appearance
-    if (m_Model.IsAnimFramePassed(0, 23.0f)) {
+    if (m_Model.IsAnimFramePassed(23.0f, 0)) {
         if (isMiiMask) {
             m_Outfit.hat = item;
             m_Outfit.accessory = SvFgName::s_Empty;
@@ -19731,7 +20099,7 @@ void AcPlayer::UpdateBarberChangeAppearance()
         ApplyAppearance();
     }
     // the contact lenses: the hair style of the save comes back
-    if (anim == HumanAnimName::BARBER_EYE_1 && m_Model.IsAnimFramePassed(0, 69.0f)) {
+    if (anim == HumanAnimName::BARBER_EYE_1 && m_Model.IsAnimFramePassed(69.0f, 0)) {
         SvPlayer* player = SvGetNetPlayer(static_cast<netgame::PlayerNo>(m_PlayerNo));
         if (player != NULL) {
             m_HairStyle = GetValidHairStyle(&player->playerAppearance);
@@ -19767,16 +20135,16 @@ void AcPlayer::UpdateChangeEquipSantaBag()
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_Model.m_AnimIds[0] != HumanAnimName::MENU_CHANGE_1) {
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, 0.0f) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
+    if (m_Model.IsAnimFramePassed(0.0f, 0) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
         nn::math::MTX34 matrix;
         if (m_Model.GetBoneMatrix(&matrix, m_Model.m_BoneIndices[HumanModel::BONE_ROOT], false)) {
             SeadParticle::StartMatrix(PARTICLE_CG_CHG_KIRA, &matrix, SeadParticle::GROUP_DEFAULT);
         }
     }
-    if (m_Model.IsAnimFramePassed(0, 19.0f) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
+    if (m_Model.IsAnimFramePassed(19.0f, 0) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
         PutChangeEffect();
     }
-    if (m_Model.IsAnimFramePassed(0, PLAYER_CONST_887C2C)) {
+    if (m_Model.IsAnimFramePassed(PLAYER_CONST_887C2C, 0)) {
         m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
         SetToolScale(data->isEquip ? 1.0f : 0.0f);
         ApplyAppearance();
@@ -19853,7 +20221,10 @@ void AcPlayer::UpdateHammerBegin()
         }
     }
     if (m_Unknown5BA[3] != 0) {
-        m_Unknown5BA[3] = m_Unknown5BA[3] >= 1 ? m_Unknown5BA[3] - 1 : 0;
+        {
+            u16& frameCount = m_Unknown5BA[3];
+            frameCount = m_Unknown5BA[3] >= 1 ? m_Unknown5BA[3] - 1 : 0;
+        }
     }
     UpdateToolBody(NULL);
 }
@@ -19873,7 +20244,7 @@ void AcPlayer::UpdateHammerFail()
         if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
             StartIdleOrRetrieveTool(8.0f, false);
         } else {
-            PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
+            PlayNmlWaitAnimByConst(this, PLAYER_CONST_887C4C);
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_3);
         }
     }
@@ -19896,30 +20267,29 @@ void AcPlayer::UpdateTransactionPass()
     if (kind >= 4) {
         kind = 0;
     }
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     const bool isMoney = item.GetModelID() == item::MODEL_ID_MONEYBAG;
     const TransactionAnims* anims = &s_TransactionAnims[kind];
     const u32 slot = m_Model.IsArmAnimPlaying();
     const u16 anim = m_Model.m_AnimIds[slot];
     if (anims->pass1 == anim) {
         if (anim == HumanAnimName::MAIL_PASS_1) {
-            if (m_Model.IsAnimFramePassed(slot, 9.0f)) {
+            if (m_Model.IsAnimFramePassed(9.0f, slot)) {
                 PlaySe(SE_ACT_ITEM_CMN_PUT_OUT, false);
             }
-            if (m_Model.IsAnimFramePassed(slot, 17.0f)) {
+            if (m_Model.IsAnimFramePassed(17.0f, slot)) {
                 PlaySe(isMoney ? SE_ACT_ITEM_CMN_SHOW_MONEY : SE_ACT_ITEM_CMN_SHOW, false);
             }
         }
         if (m_Model.IsAnimFinished(slot)) {
             if (anims->pass2 < HumanAnimName::COUNT) {
-                PlayAnim(anims->pass2, 0, 0, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 15);
+                PlayAnim(anims->pass2, 0.0f, 0, 1.0f, 0, 4.0f, 4.0f, 4.0f, 15);
                 if (anims->pass2 != HumanAnimName::MAIL_PASS_1) {
                     PlaySe(SE_ACT_ITEM_CMN_PUT_OUT, false);
                 }
             } else {
                 if (anims->passWait < HumanAnimName::COUNT) {
-                    PlayAnim(anims->passWait, 1, 0, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 1);
+                    PlayAnim(anims->passWait, 0.0f, 1, 1.0f, 0, 4.0f, 4.0f, 4.0f, 1);
                 }
                 PlayNmlWaitAnim(4.0f);
                 m_ActionFlags.On(ACTION_FLAG_UNKNOWN_90);
@@ -19929,7 +20299,7 @@ void AcPlayer::UpdateTransactionPass()
     } else if (anims->pass2 == anim) {
         if (m_Model.IsAnimFinished(slot)) {
             if (anims->pass3 < HumanAnimName::COUNT) {
-                PlayAnim(anims->pass3, 0, 0, 0.0f, 1.0f, 4.0f, static_cast<f32>(PLAYER_CONST_887C50), 4.0f, 15);
+                PlayAnim(anims->pass3, 0.0f, 0, 1.0f, 0, 4.0f, GetPlayerConst887C50(), 4.0f, 15);
                 PlaySe(isMoney ? SE_ACT_ITEM_CMN_SHOW_MONEY : SE_ACT_ITEM_CMN_SHOW, false);
             }
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_90);
@@ -19937,7 +20307,7 @@ void AcPlayer::UpdateTransactionPass()
     } else if (anims->pass3 == anim) {
         if (m_Model.IsAnimFinished(slot)) {
             if (anims->passWait < HumanAnimName::COUNT) {
-                PlayAnim(anims->passWait, 1, 0, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 1);
+                PlayAnim(anims->passWait, 0.0f, 1, 1.0f, 0, 4.0f, 4.0f, 4.0f, 1);
             }
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_89);
         }
@@ -20067,7 +20437,7 @@ void AcPlayer::BeginFtrBedTurnPrepare(const PlayerState*)
         const nn::math::VEC3 request(target.x, height, target.z);
         ftr::RequestSeat2(this, &request);
     }
-    PlayAnim(isRightSide ? HumanAnimName::BED_TURN_L_R_1 : HumanAnimName::BED_TURN_R_L_1, 1, 0, 0.0f, 1.0f,
+    PlayAnim(isRightSide ? HumanAnimName::BED_TURN_L_R_1 : HumanAnimName::BED_TURN_R_L_1, 0.0f, 1, 1.0f, 0,
                static_cast<f32>(PLAYER_CONST_887C4C), static_cast<f32>(PLAYER_CONST_887C50),
                static_cast<f32>(PLAYER_CONST_887C50), 1);
 }
@@ -20107,10 +20477,13 @@ void AcPlayer::BeginFtrChairSitFail(const PlayerState*)
     const u8 waitFrames = m_State.GetActionData<ActionFtrChairSitFail>()->waitFrames;
     if (waitFrames != 0) {
         PlaySitWaitAnim(static_cast<f32>(waitFrames));
-        m_Unknown5BA[3] = waitFrames;
+        {
+            u16& frameCount = m_Unknown5BA[3];
+            frameCount = waitFrames;
+        }
     } else {
-        PlayAnim(HumanAnimName::CHAIR_STANDUP_FAIL_1, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-                   static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
+        PlayAnim(HumanAnimName::CHAIR_STANDUP_FAIL_1, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(),
+                   GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     }
     PlaySe(SE_ACT_STANDUP_FAIL, false);
 }
@@ -20152,7 +20525,7 @@ void AcPlayer::BeginHandtoolBlow(const PlayerState*)
         m_ActionFlags.On(ACTION_FLAG_WALK_DONE);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_83);
     }
-    PlayAnim(HumanAnimName::HANDTOOL_BLOW_1, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15);
+    PlayAnim(HumanAnimName::HANDTOOL_BLOW_1, 0.0f, 0, 1.0f, 0, 6.0f, 6.0f, 6.0f, 15);
     PlaySe(SE_ACT_BLOWOUTS, true);
 }
 
@@ -20182,8 +20555,8 @@ void AcPlayer::BeginFgSitting(const PlayerState* state)
 // 0x00685E5C
 void AcPlayer::BeginFgStandupFail(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::CHAIR_STANDUP_FAIL_1, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-               static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
+    PlayAnim(HumanAnimName::CHAIR_STANDUP_FAIL_1, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(),
+               GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     PlaySe(SE_ACT_STANDUP_FAIL, false);
 }
 
@@ -20461,13 +20834,13 @@ void AcPlayer::ResumeTalk(u8 pose)
         PlayNmlWaitAnim(10.0f);
         break;
     case TALK_POSE_SWIM:
-        PlayAnim(HumanAnimName::SWIM_WAIT_1, 1, 0, 0.0f, 1.0f, 10.0f, 10.0f, 10.0f, 1);
+        PlayAnim(HumanAnimName::SWIM_WAIT_1, 0.0f, 1, 1.0f, 0, 10.0f, 10.0f, 10.0f, 1);
         break;
     case TALK_POSE_SIT:
         PlaySitWaitAnim(10.0f);
         break;
     case TALK_POSE_LIE:
-        PlayAnim(HumanAnimName::BED_SLEEP_WAIT_1, 1, 0, 0.0f, 1.0f, 10.0f, 10.0f, 10.0f, 1);
+        PlayAnim(HumanAnimName::BED_SLEEP_WAIT_1, 0.0f, 1, 1.0f, 0, 10.0f, 10.0f, 10.0f, 1);
         break;
     case TALK_POSE_KEEP:
         return;
@@ -20511,10 +20884,10 @@ bool AcPlayer::StartFortuneSeiza2(u8 unknown0)
 bool AcPlayer::StartPostClose2(const nn::math::VEC3* position, math::Angle16 angle, u8 unknown)
 {
     PlayerState* state = GetScratchState();
-    ActionPostClose* data = state->GetActionData<ActionPostClose>();
+    ActionPostClose* data = GetScratchState()->GetActionData<ActionPostClose>();
     data->position.Set(*position);
     data->angle = static_cast<s16>(angle.value) >> 8;
-    data->unknown5 = unknown;
+    state->GetActionData<ActionPostClose>()->unknown5 = unknown;
     return DoAction(PlayerAction::POST_CLOSE_2, state, false);
 }
 
@@ -20557,7 +20930,7 @@ void AcPlayer::UpdateRodFishShow()
     if (IsRemoteActionDone()) {
         return;
     }
-    if (!m_Model.IsAnimFramePassed(0, 8.0f)) {
+    if (!m_Model.IsAnimFramePassed(8.0f, 0)) {
         return;
     }
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
@@ -20589,12 +20962,10 @@ void AcPlayer::EndBarberChangeAppearance(PlayerAction::Name, PlayerState*)
 void AcPlayer::EndChangeEquipSantaBag(PlayerAction::Name, PlayerState*)
 {
     // (ApplySvChangeEquipSantaBag was not reached)
-    if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_1)) {
-        m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_1);
+    if (TestAndClearFlagByte(m_ActionFlags, ACTION_FLAG_UNKNOWN_1)) {
         ApplySvChangeEquipSantaBag(static_cast<netgame::PlayerNo>(m_PlayerNo), &m_State);
     }
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
-        m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
+    if (TestAndClearFlagByte(m_ActionFlags, ACTION_FLAG_NEED_PROCESS)) {
         SetToolScale(m_State.GetActionData<ActionChangeEquipSantaBag>()->isEquip ? 1.0f : 0.0f);
         ApplyAppearance();
     }
@@ -20609,7 +20980,8 @@ void AcPlayer::EndChangeEquipSantaBag(PlayerAction::Name, PlayerState*)
 // 0x00686DD8
 void AcPlayer::EndSlingshotShootWait(PlayerAction::Name next, PlayerState*)
 {
-    m_SlingshotShotFlags.m_Bits = 0;
+    u8& shots = m_SlingshotShotFlags.m_Bits;
+    shots = 0;
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && next == PlayerAction::IDLE) {
         EndCameraState();
     }
@@ -20618,7 +20990,8 @@ void AcPlayer::EndSlingshotShootWait(PlayerAction::Name next, PlayerState*)
 // 0x00686E08
 void AcPlayer::EndSlingshotShootEnd(PlayerAction::Name next, PlayerState*)
 {
-    m_SlingshotShotFlags.m_Bits = 0;
+    u8& shots = m_SlingshotShotFlags.m_Bits;
+    shots = 0;
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && next == PlayerAction::IDLE) {
         EndCameraState();
     }
@@ -20701,7 +21074,10 @@ void AcPlayer::BeginFtrChairStandupWait(const PlayerState*)
     nn::math::VEC3 seat;
     data->position.GetPositionOnUnit(&seat);
     seat.y = FdInfo::GetHeightOrBgHeight(seat, FIELD_NAME_CURRENT);
-    m_Unknown5BA[3] = waitFrames;
+    {
+        u16& frameCount = m_Unknown5BA[3];
+        frameCount = waitFrames;
+    }
     PlaySitWaitAnim(10.0f);
     m_Unknown1544 = m_State.flags2.Test(PlayerState::FLAG2_SITTING) ? m_State.chairDist : 0;
     m_Unknown1538 = CalcChairOffset(m_Unknown1544);
@@ -20773,18 +21149,24 @@ void AcPlayer::BeginAnnouncement(const PlayerState*)
         // the copy of another player: the animation is already over
         const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, anim);
         const f32 frameSize = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
-        PlayAnim(anim, isLoop, 0, frameSize - 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+        PlayAnim(anim, frameSize - 1.0f, isLoop, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
     } else {
         const f32 morph = anim == HumanAnimName::MEGAPHONE_CANCEL_1 ? 12.0f : 5.0f;
-        PlayAnim(anim, isLoop, 0, 0.0f, 1.0f, morph, morph, morph, data->lines[0].isLoop ? 1 : 15);
+        PlayAnim(anim, 0.0f, isLoop, 1.0f, 0, morph, morph, morph, data->lines[0].isLoop ? 1 : 15);
     }
     m_ActionFlags.Clear(ACTION_FLAG_MSG_1);
     m_ActionFlags.Clear(ACTION_FLAG_MSG_2);
     if (cameraState != 0) {
         m_Unknown5BA[3] = waitFrames != 0 ? waitFrames : 1;
     }
-    m_Unknown5BA[4] = extraFrames + frames;
-    m_Unknown5BA[5] = 16;
+    {
+        u16& frameCount = m_Unknown5BA[4];
+        frameCount = extraFrames + frames;
+    }
+    {
+        u16& frameCount = m_Unknown5BA[5];
+        frameCount = 16;
+    }
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         if (anim == HumanAnimName::LOAN_COMPLETE_1) {
             StartFanfareComplete(true, false);
@@ -20811,7 +21193,7 @@ void AcPlayer::BeginMessage(const PlayerState*)
 // 0x00687564
 void AcPlayer::BeginJellySting(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::SWIM_STING_DOWN_2, 1, 0, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 1);
+    PlayAnim(HumanAnimName::SWIM_STING_DOWN_2, 0.0f, 1, 1.0f, 0, 4.0f, 4.0f, 4.0f, 1);
     ResetStruggle();
 }
 
@@ -20836,12 +21218,15 @@ void AcPlayer::BeginBoatGetUp(const PlayerState*)
 // 0x00687694
 void AcPlayer::BeginHammerSwing(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::HUMMER_SWING_1, 0, 0, 0.0f, 1.0f, 2.0f, 2.0f, 2.0f, 15);
+    PlayAnim(HumanAnimName::HUMMER_SWING_1, 0.0f, 0, 1.0f, 0, 2.0f, 2.0f, 2.0f, 15);
     m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_91);
     const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, HumanAnimName::HUMMER_SWING_1);
     const f32 frames = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
     // the frames of StepTo: half the swing
-    m_Unknown5AC[2] = static_cast<u16>(frames * 0.5f);
+    {
+        u16& frameCount = m_Unknown5AC[2];
+        frameCount = static_cast<u16>(frames * 0.5f);
+    }
     m_ActionFlags.On(ACTION_FLAG_UNKNOWN_30);
 }
 
@@ -20849,8 +21234,8 @@ void AcPlayer::BeginHammerSwing(const PlayerState*)
 void AcPlayer::BeginRodFail(const PlayerState*)
 {
     const ActionRodFail* data = m_State.GetActionData<ActionRodFail>();
-    PlayAnim(HumanAnimName::POLE_SUKA_1, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-               static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
+    PlayAnim(HumanAnimName::POLE_SUKA_1, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(),
+               GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     ToolBank* bank = m_Model.GetToolBank();
     if (bank != NULL) {
         nn::math::MTX34 matrix;
@@ -21008,8 +21393,7 @@ void AcPlayer::UpdateBoatSitting()
 void AcPlayer::UpdatePickUpShowOff2()
 {
     const ActionPickUpShowOff* data = m_State.GetActionData<ActionPickUpShowOff>();
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     m_Model.GetAnimFrame(0);
     const u8 placeType = data->placeType;
     const bool isFull = placeType == fgobj::PLACE_TYPE_PICK_UP_SPECIAL_FULL;
@@ -21171,19 +21555,19 @@ void AcPlayer::UpdateUseMedicine()
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_Model.m_AnimIds[0] != HumanAnimName::MENU_CHANGE_1) {
         return;
     }
-    if (m_Model.IsAnimFramePassed(0, 0.0f) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
+    if (m_Model.IsAnimFramePassed(0.0f, 0) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
         nn::math::MTX34 matrix;
         if (m_Model.GetBoneMatrix(&matrix, m_Model.m_BoneIndices[HumanModel::BONE_ROOT], false)) {
             SeadParticle::StartMatrix(PARTICLE_CG_CHG_KIRA, &matrix, SeadParticle::GROUP_DEFAULT);
         }
     }
-    if (m_Model.IsAnimFramePassed(0, 19.0f) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
+    if (m_Model.IsAnimFramePassed(19.0f, 0) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
         PutChangeEffect();
     }
-    if (m_Model.IsAnimFramePassed(0, PLAYER_CONST_887C2C)) {
+    if (m_Model.IsAnimFramePassed(PLAYER_CONST_887C2C, 0)) {
         PlaySe(SE_ACT_CLOTHES_CMN_CHANGE, false);
     }
-    if (m_Model.IsAnimFramePassed(0, PLAYER_CONST_887C30)) {
+    if (m_Model.IsAnimFramePassed(PLAYER_CONST_887C30, 0)) {
         m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
         ApplyAppearance();
     }
@@ -21219,7 +21603,7 @@ void AcPlayer::UpdateAnimationLoop()
     if (current == anim) {
         if (m_Model.IsAnimFinished(0)) {
             if (hasLoopAnim && loopCount != 0) {
-                PlayAnim(loopAnim, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+                PlayAnim(loopAnim, 0.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
                 m_AnimationLoops++;
             } else {
                 ResumeTalk(pose);
@@ -21227,7 +21611,7 @@ void AcPlayer::UpdateAnimationLoop()
         }
     } else if (current == loopAnim && m_Model.IsAnimFinished(0)) {
         if (loopCount > m_AnimationLoops) {
-            PlayAnim(loopAnim, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+            PlayAnim(loopAnim, 0.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
             m_AnimationLoops++;
         } else {
             ResumeTalk(pose);
@@ -21246,10 +21630,10 @@ void AcPlayer::UpdateTransactionPutaway()
         return;
     }
     if (anim == HumanAnimName::MAIL_PUTAWAY_1) {
-        if (m_Model.IsAnimFramePassed(slot, 9.0f)) {
+        if (m_Model.IsAnimFramePassed(9.0f, slot)) {
             PlaySe(SE_ACT_ITEM_CMN_PUT_OUT, false);
         }
-    } else if (m_Model.IsAnimFramePassed(slot, 9.0f)) {
+    } else if (m_Model.IsAnimFramePassed(9.0f, slot)) {
         PlaySe(SE_ACT_ITEM_CMN_PUT_IN, false);
     }
     if (m_Model.IsAnimFinished(slot)) {
@@ -21277,7 +21661,10 @@ void AcPlayer::UpdateTransactionReceive1()
     nn::math::VEC3 target;
     data->position.GetPosition(&target);
     if (m_Unknown5BA[3] != 0) {
-        m_Unknown5BA[3] = m_Unknown5BA[3] >= 1 ? m_Unknown5BA[3] - 1 : 0;
+        {
+            u16& frameCount = m_Unknown5BA[3];
+            frameCount = m_Unknown5BA[3] >= 1 ? m_Unknown5BA[3] - 1 : 0;
+        }
     }
     if (anims->receive1 == anim) {
         return;
@@ -21298,7 +21685,7 @@ void AcPlayer::UpdateTransactionReceive1()
         StopMove();
     }
     if (isTurned || m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
-        PlayAnim(anims->receive1, 0, 0, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 15);
+        PlayAnim(anims->receive1, 0.0f, 0, 1.0f, 0, 4.0f, 4.0f, 4.0f, 15);
     }
 }
 
@@ -21342,15 +21729,15 @@ void AcPlayer::BeginBarberChangeAppearance(const PlayerState*)
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         MoveToStatePosition();
     }
-    PlayAnim(HumanAnimName::BARBER_SET_1, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15);
+    PlayAnim(HumanAnimName::BARBER_SET_1, 0.0f, 0, 1.0f, 0, 6.0f, 6.0f, 6.0f, 15);
 }
 
 // 0x00689438
 void AcPlayer::BeginChangeEquipSantaBag(const PlayerState*)
 {
     ActionChangeEquipSantaBag* data = m_State.GetActionData<ActionChangeEquipSantaBag>();
-    PlayAnim(HumanAnimName::MENU_CHANGE_1, 0, 0, 0.0f, 1.0f, 6.0f, static_cast<f32>(PLAYER_CONST_887C50),
-               static_cast<f32>(PLAYER_CONST_887C50), 15);
+    PlayAnim(HumanAnimName::MENU_CHANGE_1, 0.0f, 0, 1.0f, 0, 6.0f, GetPlayerConst887C50(),
+               GetPlayerConst887C50(), 15);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         u8 endMode;
         if (demo::CheckOrder(demo::PLAYER_THINK, false)) {
@@ -21373,8 +21760,8 @@ void AcPlayer::BeginChangeEquipSantaBag(const PlayerState*)
 // 0x0068957C
 void AcPlayer::BeginSlingshotShootWait(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::SLING_SHOOT_WAIT_1, 1, 0, 0.0f, 1.0f, 4.0f, static_cast<f32>(PLAYER_CONST_887C50),
-               static_cast<f32>(PLAYER_CONST_887C50), 1);
+    PlayAnim(HumanAnimName::SLING_SHOOT_WAIT_1, 0.0f, 1, 1.0f, 0, 4.0f, GetPlayerConst887C50(),
+               GetPlayerConst887C50(), 1);
 }
 
 // 0x006895C4
@@ -21414,7 +21801,10 @@ void AcPlayer::BeginHammerBegin(const PlayerState*)
     GetHammerBodyInline(&center, &radius, &height);
     SetupToolBody(&center, radius, height);
     UpdateToolBody(NULL);
-    m_Unknown5BA[3] = 1;
+    {
+        u16& frameCount = m_Unknown5BA[3];
+        frameCount = 1;
+    }
 }
 
 // 0x00766740 (name is ours)
@@ -21538,8 +21928,9 @@ void AcPlayer::SetUnkFlag2IfOutdoor()
 // 0x0068BFA8 (name is ours)
 bool AcPlayer::TryStartSwimFastOrDive(bool unknown)
 {
+    const bool slow = !unknown;
     if (m_Stamps[2].stamp.unknownE.Test(Stamp::INPUT_A)) {
-        StartSwimFast(!unknown, 1);
+        StartSwimFast(slow, 1);
         return true;
     }
     if (m_Stamps[2].stamp.unknownE.Test(Stamp::INPUT_Y)) {
@@ -21869,7 +22260,7 @@ bool AcPlayer::TryStartExit(bool isForced)
 }
 
 // 0x0068E5F4 (name is ours)
-bool AcPlayer::PlayAnim(u32 anim, u32 playMode, u8 morphType, f32 frame, f32 speed, f32 duration, f32 toolDuration,
+bool AcPlayer::PlayAnim(u32 anim, f32 frame, u32 playMode, f32 speed, u8 morphType, f32 duration, f32 toolDuration,
                         f32 toolMorphFrames, u8 flags)
 {
     if ((Func6E6268(m_Model.m_AnimIds[0])->flags2 & HumanAnimInfo::FLAG2_NO_MORPH_REMOTE) &&
@@ -21888,8 +22279,8 @@ bool AcPlayer::PlayAnim(u32 anim, u32 playMode, u8 morphType, f32 frame, f32 spe
 // 0x00689720
 void AcPlayer::BeginHammerFail(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::HUMMER_SUKA_1, 0, 0, 0.0f, 1.0f, 2.0f, static_cast<f32>(PLAYER_CONST_887C50),
-               static_cast<f32>(PLAYER_CONST_887C50), 15);
+    PlayAnim(HumanAnimName::HUMMER_SUKA_1, 0.0f, 0, 1.0f, 0, 2.0f, GetPlayerConst887C50(),
+               GetPlayerConst887C50(), 15);
     PlaySe(SE_ACT_HAMMER_SWING, false);
     SwayFgAtPosition(&m_MapPositionF, true);
     const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, HumanAnimName::HUMMER_SUKA_1);
@@ -21901,7 +22292,7 @@ void AcPlayer::BeginHammerFail(const PlayerState*)
 // 0x006897F4
 void AcPlayer::BeginCook2(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::TUK_COOKING_2, 1, 1, 0.0f, 1.0f, 3.0f, 3.0f, 3.0f, 1);
+    PlayAnim(HumanAnimName::TUK_COOKING_2, 0.0f, 1, 1.0f, 0, 3.0f, 3.0f, 3.0f, 1);
 }
 
 // 0x00689838
@@ -21914,8 +22305,8 @@ void AcPlayer::BeginTransactionPass(const PlayerState*)
     if (kind >= 4) {
         kind = 0;
     }
-    PlayAnim(s_TransactionAnims[kind].pass1, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-               static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
+    PlayAnim(s_TransactionAnims[kind].pass1, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(),
+               GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_89);
     m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_90);
 }
@@ -21947,7 +22338,7 @@ void AcPlayer::BeginChairSleepWait(const PlayerState*)
     } else {
         morph = 16.0f;
     }
-    PlayAnim(HumanAnimName::CHAIR_SLEEP_WAIT_1, 1, 1, 0.0f, 1.0f, morph, morph, morph, 1);
+    PlayAnim(HumanAnimName::CHAIR_SLEEP_WAIT_1, 0.0f, 1, 1.0f, 0, morph, morph, morph, 1);
     m_Unknown5BA[3] = 1;
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         m_State.flags2.Set(PlayerState::FLAG2_SLEEPING, false);
@@ -21967,7 +22358,7 @@ void AcPlayer::BeginChairSleep2(const PlayerState*)
     } else {
         morph = 16.0f;
     }
-    PlayAnim(HumanAnimName::CHAIR_SLEEP_WAIT_1, 1, 1, 0.0f, 1.0f, morph, morph, morph, 1);
+    PlayAnim(HumanAnimName::CHAIR_SLEEP_WAIT_1, 0.0f, 1, 1.0f, 0, morph, morph, morph, 1);
     m_Unknown5BA[3] = 1;
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         m_State.flags2.Set(PlayerState::FLAG2_SLEEPING, false);
@@ -22080,7 +22471,7 @@ bool AcPlayer::StartTransactionReceive2(u8 kind)
 // 0x00689C98
 void AcPlayer::UpdateHalloweenChange()
 {
-    if (m_Model.IsAnimFramePassed(0, 18.0f)) {
+    if (m_Model.IsAnimFramePassed(18.0f, 0)) {
         m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
         ApplyAppearance();
         PutHalloweenChangeEffect();
@@ -22114,7 +22505,7 @@ void AcPlayer::UpdateTransactionReceive2()
     ToolBank::CountDown(&m_Unknown5BA[3]);
     if (anims->receive2 == anim && m_Model.IsAnimFinished(slot)) {
         if (anims->receiveWait < HumanAnimName::COUNT) {
-            PlayAnim(anims->receiveWait, 1, 0, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 1);
+            PlayAnim(anims->receiveWait, 0.0f, 1, 1.0f, 0, 4.0f, 4.0f, 4.0f, 1);
         }
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_89);
     }
@@ -22135,8 +22526,7 @@ void AcPlayer::UpdateExitConnectionRun()
         }
         ToolBank::CountDown(&m_Unknown5BA[5]);
     }
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
-        m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
+    if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_NEED_PROCESS)) {
     }
     UpdateExitConnectionWalk();
 }
@@ -22145,8 +22535,7 @@ void AcPlayer::UpdateExitConnectionRun()
 void AcPlayer::EndUseMedicine(PlayerAction::Name, PlayerState*)
 {
     // (UpdateUseMedicine did not reach the change)
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
-        m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
+    if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_NEED_PROCESS)) {
         ApplyAppearance();
     }
 }
@@ -22182,10 +22571,16 @@ void AcPlayer::EndEnterAutocamp(PlayerAction::Name, PlayerState*)
 // 0x00689F88
 void AcPlayer::BeginRodFishShow(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::KAGU_HOLD_1, 0, 0, 0.0f, 1.0f, 4.0f, static_cast<f32>(PLAYER_CONST_887C50),
-               static_cast<f32>(PLAYER_CONST_887C50), 15);
-    m_Unknown5AC[5] = 4;
-    m_Unknown5AC[2] = 4;
+    PlayAnim(HumanAnimName::KAGU_HOLD_1, 0.0f, 0, 1.0f, 0, 4.0f, GetPlayerConst887C50(),
+               GetPlayerConst887C50(), 15);
+    {
+        u16& frameCount = m_Unknown5AC[5];
+        frameCount = 4;
+    }
+    {
+        u16& frameCount = m_Unknown5AC[2];
+        frameCount = 4;
+    }
 }
 
 // 0x0068A010
@@ -22392,8 +22787,7 @@ void AcPlayer::UpdateEnterDowntown()
 void AcPlayer::EndHalloweenChange(PlayerAction::Name, PlayerState*)
 {
     // (the change was not reached in UpdateHalloweenChange)
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
-        m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
+    if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_NEED_PROCESS)) {
         ApplyAppearance();
         PutHalloweenChangeEffect();
     }
@@ -22472,7 +22866,7 @@ void AcPlayer::BeginPickUpShowOff2(const PlayerState*)
     // (the last frame of the pick up animation: the item is shown at once)
     const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, HumanAnimName::PICKUP_GET_1);
     const f32 frameSize = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
-    PlayAnim(HumanAnimName::PICKUP_GET_1, 0, 0, frameSize - 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 15);
+    PlayAnim(HumanAnimName::PICKUP_GET_1, frameSize - 1.0f, 0, 1.0f, 0, 0.0f, 0.0f, 0.0f, 15);
     m_Rotation.y = angle;
     m_Position = position;
     m_Position.y = FdInfo::GetHeightOrBgHeight(m_Position, FIELD_NAME_CURRENT);
@@ -22745,8 +23139,8 @@ void AcPlayer::EndEnterDowntown(PlayerAction::Name, PlayerState*)
 void AcPlayer::BeginUseMedicine(const PlayerState*)
 {
     ActionUseMedicine* data = m_State.GetActionData<ActionUseMedicine>();
-    PlayAnim(HumanAnimName::MENU_CHANGE_1, 0, 0, 0.0f, 1.0f, 6.0f, static_cast<f32>(PLAYER_CONST_887C50),
-               static_cast<f32>(PLAYER_CONST_887C50), 15);
+    PlayAnim(HumanAnimName::MENU_CHANGE_1, 0.0f, 0, 1.0f, 0, 6.0f, GetPlayerConst887C50(),
+               GetPlayerConst887C50(), 15);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         u8 endMode;
         if (demo::CheckOrder(demo::PLAYER_THINK, false)) {
@@ -22772,7 +23166,7 @@ void AcPlayer::BeginUseMedicine(const PlayerState*)
 void AcPlayer::BeginAnimationLoop(const PlayerState*)
 {
     const ActionAnimationLoop* data = m_State.GetActionData<ActionAnimationLoop>();
-    PlayAnim(data->anim, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15);
+    PlayAnim(data->anim, 0.0f, 0, 1.0f, 0, 6.0f, 6.0f, 6.0f, 15);
     m_AnimationLoops = 0;
 }
 
@@ -22786,8 +23180,8 @@ void AcPlayer::BeginTransactionPutaway(const PlayerState*)
     if (kind >= 4) {
         kind = 0;
     }
-    PlayAnim(s_TransactionAnims[kind].putaway, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-               static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 15);
+    PlayAnim(s_TransactionAnims[kind].putaway, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(),
+               GetPlayerConst887C50(), GetPlayerConst887C50(), 15);
     m_Model.PlayToolAnim(m_Outfit.GetHeldItem(), false, false, 0.0f, true, true, true);
 }
 
@@ -22795,7 +23189,10 @@ void AcPlayer::BeginTransactionPutaway(const PlayerState*)
 void AcPlayer::BeginTransactionReceive1(const PlayerState*)
 {
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-        m_Unknown5BA[3] = 60;
+        {
+            u16& frameCount = m_Unknown5BA[3];
+            frameCount = 60;
+        }
         m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_89);
     }
 }
@@ -22812,8 +23209,7 @@ void AcPlayer::ApplySvAxeHit(netgame::PlayerNo player, const PlayerState* state)
     const ActionAxeHit* data = state->GetActionData<ActionAxeHit>();
     SvPlayer* sv = SvGetNetPlayer(player);
     if (sv != NULL) {
-        SvFgName item;
-        item.SetWord(data->item);
+        const SvFgNameWord item(&data->item);
         sv->playerAppearance.playerOutfit.heldItem = item;
     }
 }
@@ -22822,8 +23218,7 @@ void AcPlayer::ApplySvAxeHit(netgame::PlayerNo player, const PlayerState* state)
 void AcPlayer::ApplySvAxeBounce(netgame::PlayerNo player, const PlayerState* state)
 {
     const ActionAxeBounce* data = state->GetActionData<ActionAxeBounce>();
-    SvFgName item;
-    item.SetWord(data->item);
+    const SvFgNameWord item(&data->item);
     if (!item.IsEmpty()) {
         SvPlayer* sv = SvGetNetPlayer(player);
         if (sv != NULL) {
@@ -22856,8 +23251,7 @@ void AcPlayer::ApplySvChangeTool(netgame::PlayerNo player, const PlayerState* st
     const ActionChangeTool* data = state->GetActionData<ActionChangeTool>();
     SvPlayer* sv = SvGetNetPlayer(player);
     if (sv != NULL) {
-        SvFgName item;
-        item.SetWord(data->item);
+        SvFgNameWord item(&data->item);
         sv->playerAppearance.playerOutfit.heldItem = item;
     }
 }
@@ -23009,8 +23403,7 @@ void AcPlayer::UpdatePutAway()
     nn::math::VEC3 position;
     data->position.GetPositionOnSurface(&position);
     const s32 slot = m_Model.IsArmAnimPlaying();
-    SvFgName item;
-    item.SetWord(data->item);
+    SvFgNameWord item(&data->item);
     const u16 anim = data->anim;
     const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, anim);
     const f32 frameSize = entry->anim0.IsValid() ? entry->anim0.GetFrameSize() : 0.0f;
@@ -23034,37 +23427,37 @@ void AcPlayer::UpdatePutAway()
     // the sound of the item going into the pockets
     switch (anim) {
     case HumanAnimName::SWIM_PUTAWAY_1:
-        if (m_Model.IsAnimFramePassed(slot, 9.0f)) {
+        if (m_Model.IsAnimFramePassed(9.0f, slot)) {
             PlaySe(SE_ACT_SEA_PUT_IN, false);
         }
         break;
     case HumanAnimName::NET_PUTAWAY_1:
-        if (m_Model.IsAnimFramePassed(slot, 9.0f)) {
+        if (m_Model.IsAnimFramePassed(9.0f, slot)) {
             PlaySe(SE_ACT_ITEM_CMN_PUT_IN, false);
         }
         break;
     case HumanAnimName::POLE_PUTAWAY_1:
-        if (m_Model.IsAnimFramePassed(slot, 10.0f)) {
+        if (m_Model.IsAnimFramePassed(10.0f, slot)) {
             PlaySe(SE_ACT_ITEM_CMN_PUT_IN, false);
         }
         break;
     case HumanAnimName::SCOOP_PUTAWAY_1:
-        if (m_Model.IsAnimFramePassed(slot, 10.0f)) {
+        if (m_Model.IsAnimFramePassed(10.0f, slot)) {
             PlaySe(SE_ACT_ITEM_CMN_PUT_IN, false);
         }
         break;
     case HumanAnimName::MENU_PUTAWAY_1:
-        if (m_Model.IsAnimFramePassed(slot, 10.0f)) {
+        if (m_Model.IsAnimFramePassed(10.0f, slot)) {
             PlaySe(SE_ACT_ITEM_CMN_PUT_IN, false);
         }
         break;
     case HumanAnimName::PICKUP_GET_2:
-        if (m_Model.IsAnimFramePassed(slot, 9.0f)) {
+        if (m_Model.IsAnimFramePassed(9.0f, slot)) {
             PlaySe(SE_ACT_ITEM_CMN_PUT_IN, false);
         }
         break;
     default:
-        if (m_Model.IsAnimFramePassed(slot, 9.0f)) {
+        if (m_Model.IsAnimFramePassed(9.0f, slot)) {
             PlaySe(SE_ACT_ITEM_CMN_PUT_IN, false);
         }
         break;
@@ -23074,8 +23467,7 @@ void AcPlayer::UpdatePutAway()
     }
     m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
     if (data->isPutIntoPockets) {
-        SvFgName pocketItem;
-        pocketItem.SetWord(data->item);
+        SvFgNameWord pocketItem(&data->item);
         PutIntoPockets(&pocketItem, static_cast<netgame::PlayerNo>(m_PlayerNo));
     }
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
@@ -23110,7 +23502,7 @@ void AcPlayer::UpdatePutAway()
             PlayPutAwayAnim();
             break;
         case ActionPutAway::NEXT_SWIM:
-            PlayAnim(HumanAnimName::SWIM_WAIT_1, 1, 0, 0.0f, 1.0f, 16.0f, 16.0f, 16.0f, 1);
+            PlayAnim(HumanAnimName::SWIM_WAIT_1, 0.0f, 1, 1.0f, 0, 16.0f, 16.0f, 16.0f, 1);
             break;
         case ActionPutAway::NEXT_THINK:
             PlayMenuThinkAnim(8.0f);
@@ -23132,8 +23524,7 @@ void AcPlayer::UpdateUnknown8()
 void AcPlayer::EndBarberRestoreOutfit(PlayerAction::Name, PlayerState*)
 {
     // (UpdateBarberRestoreOutfit was not reached)
-    if (m_ActionFlags.Test(ACTION_FLAG_NEED_PROCESS)) {
-        m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
+    if (TestAndClearFlag(m_ActionFlags, ACTION_FLAG_NEED_PROCESS)) {
         ApplyAppearance();
     }
     ApplyBarberRestoreToSave(static_cast<netgame::PlayerNo>(m_PlayerNo),
@@ -23149,11 +23540,12 @@ void AcPlayer::EndUnknown12(PlayerAction::Name, PlayerState*)
 // 0x0068BC50
 void AcPlayer::BeginHalloweenChange(const PlayerState*)
 {
-    PlayAnim(HumanAnimName::HALLOWEEN_CHANGE_1, 0, 0, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 15);
+    PlayAnim(HumanAnimName::HALLOWEEN_CHANGE_1, 0.0f, 0, 1.0f, 0, 4.0f, 4.0f, 4.0f, 15);
     ApplyHalloweenToSave(static_cast<netgame::PlayerNo>(m_PlayerNo), m_State.GetActionData<ActionHalloweenChange>());
     SvPlayer* player = SvGetNetPlayer(static_cast<netgame::PlayerNo>(m_PlayerNo));
     if (player != NULL) {
-        m_Outfit = player->playerAppearance.playerOutfit;
+        const SvPlayerOutfit& outfit = player->playerAppearance.playerOutfit;
+        m_Outfit = outfit;
     }
     PlaySe(SE_ACT_HALLOWEEN_TRICK, true);
 }
@@ -23166,7 +23558,7 @@ void AcPlayer::BeginTransactionReceive2(const PlayerState*)
         if (kind >= 4) {
             kind = 0;
         }
-        PlayAnim(s_TransactionAnims[kind].receive2, 0, 0, 0.0f, 1.0f, 4.0f, 4.0f, 4.0f, 15);
+        PlayAnim(s_TransactionAnims[kind].receive2, 0.0f, 0, 1.0f, 0, 4.0f, 4.0f, 4.0f, 15);
         m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_89);
     }
 }
@@ -23181,7 +23573,10 @@ void AcPlayer::BeginExitAutocamp(const PlayerState* state)
 void AcPlayer::BeginExitConnectionRun(const PlayerState* state)
 {
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-        m_Unknown5BA[5] = PLAYER_CONST_887C40;
+        {
+            u16& frameCount = m_Unknown5BA[5];
+            frameCount = PLAYER_CONST_887C40;
+        }
     }
     BeginExitConnectionWalk(state);
 }
@@ -23337,16 +23732,16 @@ void AcPlayer::UpdateToolPutawayFull()
     }
     switch (data->phase) {
     case ActionToolPutawayFull::PHASE_PUT_AWAY: {
-        PlayAnim(HumanAnimName::TOOL_PUTAWAY_1, 0, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-                   static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 1);
+        PlayAnim(HumanAnimName::TOOL_PUTAWAY_1, 0.0f, 0, 1.0f, 0, GetPlayerConst887C4C(),
+                   GetPlayerConst887C50(), GetPlayerConst887C50(), 1);
         const f32 frame = m_Model.GetAnimFrame(0);
         SetToolScale(frame >= 9.0f ? 0.0f : 1.0f - (frame + 1.0f) * (1.0f / 9.0f));
-        if (m_Model.IsAnimFramePassed(0, 9.0f)) {
+        if (m_Model.IsAnimFramePassed(9.0f, 0)) {
             PlaySe(SE_ACT_ITEM_CMN_PUT_IN, false);
         }
         if (m_Model.GetAnimFrame(0) > 17.0f) {
-            PlayAnim(HumanAnimName::PUTAWAY_WAIT_1, 1, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-                       static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 1);
+            PlayAnim(HumanAnimName::PUTAWAY_WAIT_1, 0.0f, 1, 1.0f, 0, GetPlayerConst887C4C(),
+                       GetPlayerConst887C50(), GetPlayerConst887C50(), 1);
             if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
                 Request(true, "SYS_Player", SYS_PLAYER_POCKETS_FULL_TOOL, -1, -1, -1, -1, 0, SvFgName::s_Empty, 0, -1, -1, -1,
                         -1);
@@ -23357,8 +23752,8 @@ void AcPlayer::UpdateToolPutawayFull()
     }
     case ActionToolPutawayFull::PHASE_MESSAGE:
         SetToolScale(0.0f);
-        PlayAnim(HumanAnimName::PUTAWAY_WAIT_1, 1, 0, 0.0f, 1.0f, static_cast<f32>(PLAYER_CONST_887C4C),
-                   static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 1);
+        PlayAnim(HumanAnimName::PUTAWAY_WAIT_1, 0.0f, 1, 1.0f, 0, GetPlayerConst887C4C(),
+                   GetPlayerConst887C50(), GetPlayerConst887C50(), 1);
         if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && CanRequest()) {
             data->phase = ActionToolPutawayFull::PHASE_TAKE_OUT;
         }
@@ -23429,7 +23824,10 @@ void AcPlayer::EndUnknown8(PlayerAction::Name, PlayerState*)
 {
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         HideItemName();
-        m_Unknown5B8 = 300;
+        {
+            u16& frameCount = m_Unknown5B8;
+            frameCount = 300;
+        }
     }
 }
 
@@ -23650,10 +24048,8 @@ void AcPlayer::EndCeremonyComplete(PlayerAction::Name, PlayerState*)
 void AcPlayer::BeginBarberRestoreOutfit(const PlayerState*)
 {
     const ActionBarberRestoreOutfit* data = m_State.GetActionData<ActionBarberRestoreOutfit>();
-    SvFgName hat;
-    hat.SetWord(data->hat);
-    SvFgName accessory;
-    accessory.SetWord(data->accessory);
+    const SvFgNameWord hat(&data->hat);
+    const SvFgNameWord accessory(&data->accessory);
     m_Outfit.hat = hat;
     m_Outfit.accessory = accessory;
     SvPlayer* player = SvGetNetPlayer(static_cast<netgame::PlayerNo>(m_PlayerNo));
@@ -23673,7 +24069,7 @@ void AcPlayer::BeginUnknown12(const PlayerState*)
     m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_15);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         StopMove();
-        PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+        PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
         audio::bgm::EndSub();
     }
 }
@@ -23801,15 +24197,15 @@ void AcPlayer::BeginPutAway(const PlayerState*)
     if (isSwimming) {
         // (the body keeps swimming, the arms put away)
         if (m_Model.GetAnimPlayMode(0) == 1) {
-            PlayAnim(HumanAnimName::SWIM_GET_WAIT_1, 1, 0, m_Model.GetAnimFrame(0), 1.0f, 2.0f,
-                       static_cast<f32>(PLAYER_CONST_887C50), static_cast<f32>(PLAYER_CONST_887C50), 1);
+            PlayAnim(HumanAnimName::SWIM_GET_WAIT_1, m_Model.GetAnimFrame(0), 1, 1.0f, 0, 2.0f,
+                       GetPlayerConst887C50(), GetPlayerConst887C50(), 1);
         } else {
-            PlayAnim(HumanAnimName::SWIM_GET_WAIT_1, 1, 0, 0.0f, 1.0f, 7.0f, static_cast<f32>(PLAYER_CONST_887C50),
-                       static_cast<f32>(PLAYER_CONST_887C50), 1);
+            PlayAnim(HumanAnimName::SWIM_GET_WAIT_1, 0.0f, 1, 1.0f, 0, 7.0f, GetPlayerConst887C50(),
+                       GetPlayerConst887C50(), 1);
         }
     }
-    PlayAnim(anim, 0, 0, 0.0f, 1.0f, morphFrames, static_cast<f32>(PLAYER_CONST_887C50),
-               static_cast<f32>(PLAYER_CONST_887C50), 15);
+    PlayAnim(anim, 0.0f, 0, 1.0f, 0, morphFrames, GetPlayerConst887C50(),
+               GetPlayerConst887C50(), 15);
     if (m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
         m_ActionFlags.On(ACTION_FLAG_WALK_DONE);
     }
@@ -23916,7 +24312,7 @@ void AcPlayer::BeginToolPutawayFull(const PlayerState*)
 // 0x0068CC10
 void AcPlayer::BeginCeremonyComplete(const PlayerState*)
 {
-    PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+    PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         Request(true, "SYS_Player", SYS_PLAYER_CAN_NOW_SAVE_AND_QUIT, -1, -1, -1, -1, 0, SvFgName::s_Empty, 0, -1, -1,
                 -1, -1);
@@ -24196,7 +24592,7 @@ void AcPlayer::EndSitBoat(PlayerAction::Name, PlayerState*)
 // 0x0068CDB4
 void AcPlayer::BeginBuryAsk(const PlayerState*)
 {
-    PlayNmlWaitAnim(PLAYER_CONST_887C4C);
+    PlayNmlWaitAnim(static_cast<f32>(PLAYER_CONST_887C4C));
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         // (the item in the first pocket; an apple without pockets)
         SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_APPLE));
@@ -24412,7 +24808,10 @@ void AcPlayer::EndUnknown9(PlayerAction::Name, PlayerState*)
 {
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         HideItemName();
-        m_Unknown5B8 = 300;
+        {
+            u16& frameCount = m_Unknown5B8;
+            frameCount = 300;
+        }
     }
 }
 
@@ -24605,8 +25004,7 @@ void AcPlayer::ApplySvPutAway(netgame::PlayerNo player, const PlayerState* state
 {
     const ActionPutAway* data = state->GetActionData<ActionPutAway>();
     if (data->isPutIntoPockets) {
-        SvFgName item;
-        item.SetWord(data->item);
+        SvFgNameWord item(&data->item);
         PutIntoPockets(&item, player);
     }
 }

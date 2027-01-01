@@ -29,6 +29,12 @@ inline bool StartManageAccountJob(ProtocolCallContext* pContext, AccountManageme
 }
 } // namespace
 
+// (name is ours; not in the binary, its step constant is the first one of the job in .constdata)
+void nn::nex::JobCreateAccount::StartSteps()
+{
+    SetStep(Step(&JobCreateAccount::LoginGuest, ""));
+}
+
 // 0x0037FB10 | fefates:bytes [tier B]
 void nn::nex::JobCreateAccount::LoginGuest()
 {

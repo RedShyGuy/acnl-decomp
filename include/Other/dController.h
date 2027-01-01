@@ -55,9 +55,10 @@ public:
     static bool IsTrigAIfAllowed(); // 0x00522430
     static void Initialize(); // 0x00522480
     static void Finalize(); // 0x00522484
+    // (the guards of the statics are in the original's order: GetCirclePad, GetPointer, GetPointerS32)
+    static const sead::Vector2<f32>& GetCirclePad(); // 0x00522520 | libgarden [tier A]
     // the touch position (s_InvalidPointer while not touched)
     static const sead::Vector2<f32>& GetPointer(); // 0x00522488
-    static const sead::Vector2<f32>& GetCirclePad(); // 0x00522520 | libgarden [tier A]
     static const sead::Vector2<s32>& GetPointerS32(); // 0x005225A4
     // pressed or repeated
     static bool IsRepeat(u32 mask); // 0x00522638 (name after libgarden)

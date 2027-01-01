@@ -26,6 +26,12 @@ public:
     static SystemSetting s_ConnectionEncoding;
     // (1: UTF-16 strings are turned into UTF-8 ones)
     static u32 s_ExtractMode;
+    // (only used by functions that the linker removed from the original; the names are ours)
+    static u32 s_Unknown0x96C958;
+    static u32 s_Unknown0x96C95C;
+    static u32 s_Unknown0x96C960;
+    static u32 s_Unknown0x96C964;
+    static void ResetUnknownStatics();
 };
 } // namespace nex
 } // namespace nn

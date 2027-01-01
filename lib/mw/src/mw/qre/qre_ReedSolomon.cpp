@@ -48,7 +48,7 @@ inline s32 Modnn(s32 x)
 // splits the data codewords into the blocks of the level, adds their error correction codewords and
 // interleaves everything back into stream
 // 0x0015E690
-bool AddErrorCorrection(s32 version, u8 level, u8* stream)
+bool AddErrorCorrection(SymbolVersion version, u8 level, u8* stream)
 {
     ErrorCorrectionInfo info;
     RsBlock* blocks;

@@ -282,7 +282,7 @@ std::ctype_byname<char>::ctype_byname(const char* pName, size_t refs) : ctype<ch
 
 // 0x0011BD0C (name after the C++ standard)
 // 0x0011BD00 (deleting dtor)
-std::ctype_byname<char>::~ctype_byname()
+inline std::ctype_byname<char>::~ctype_byname()
 {
     // (only the base is destroyed)
 }

@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "List/dInstCatalog.h"
+#include "List/dCatalogWord.h"
 #include "List/dTab.h"
 #include "script/dWordFix.h"
 
@@ -73,16 +74,16 @@ public:
     script::RenderGarden* m_pDonorRenders;          // 0x180C T_name_NN
     script::WordFix<33>* m_pNames[PART_NUM];        // 0x1810
     u16* m_pIds[PART_NUM];                          // 0x1828
-    script::WordFix<10>* m_pDonors[PART_NUM];       // 0x1840
+    script::WordFix<9>* m_pDonors[PART_NUM];        // 0x1840
     s32 m_ItemNums[TAB_NUM];                        // 0x1858
-    script::WordFix<33> m_FossilNames[FOSSIL_MAX];  // 0x1868
-    script::WordFix<33> m_InsectNames[INSECT_MAX];  // 0x307C
-    script::WordFix<33> m_FishNames[FISH_MAX];      // 0x4A5C fish and sea creatures
-    script::WordFix<33> m_ArtNames[ART_MAX];        // 0x6F04 paintings and sculptures
-    script::WordFix<10> m_FossilDonors[FOSSIL_MAX]; // 0x7AE0
-    script::WordFix<10> m_InsectDonors[INSECT_MAX]; // 0x8664
-    script::WordFix<10> m_FishDonors[FISH_MAX];     // 0x92C4
-    script::WordFix<10> m_ArtDonors[ART_MAX];       // 0xA44C
+    CatalogWord m_FossilNames[FOSSIL_MAX];  // 0x1868
+    CatalogWord m_InsectNames[INSECT_MAX];  // 0x307C
+    CatalogWord m_FishNames[FISH_MAX];      // 0x4A5C fish and sea creatures
+    CatalogWord m_ArtNames[ART_MAX];        // 0x6F04 paintings and sculptures
+    script::WordFix<9> m_FossilDonors[FOSSIL_MAX]; // 0x7AE0
+    script::WordFix<9> m_InsectDonors[INSECT_MAX]; // 0x8664
+    script::WordFix<9> m_FishDonors[FISH_MAX];     // 0x92C4
+    script::WordFix<9> m_ArtDonors[ART_MAX];       // 0xA44C
     u16 m_FossilIds[FOSSIL_MAX];                    // 0xA9F8
     u16 m_InsectIds[INSECT_MAX];                    // 0xAA7E
     u16 m_FishIds[FISH_MAX];                        // 0xAB0E

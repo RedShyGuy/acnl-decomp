@@ -257,7 +257,9 @@ void SvStrcData::UpdateTownTreeSize()
         size = 7;
     }
     townTreeSize = size;
-    const u16 days = GetGardenPlus()->data.townData.dayInfo.daysPlayed;
+    SvGardenData* data = &GetGardenPlus()->data;
+    const SvTownDayInfo* dayInfo = &data->townData.dayInfo;
+    const u16 days = dayInfo->daysPlayed;
     u8 sizeByDays;
     if (days < 5) {
         sizeByDays = 0;

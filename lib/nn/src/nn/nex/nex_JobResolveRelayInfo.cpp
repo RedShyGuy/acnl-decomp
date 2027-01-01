@@ -18,8 +18,6 @@ const s8 RESULT_RELAY_AS_NEEDED = 1;
 const s8 RESULT_RELAY_UNLESS_DEPENDENT = 2;
 const s8 RESULT_RELAY_ALWAYS = 3;
 const u32 PORT_INCREMENT_SEQUENTIAL = 1;
-// the port of the relay server if the information has none
-const u16 DEFAULT_RELAY_PORT = 12525;
 // the sizes of the text of the relay address
 const u32 ADDRESS_TEXT_SIZE = 20;
 const u32 ADDRESS_WIDE_TEXT_SIZE = 128;
@@ -104,13 +102,16 @@ void nn::nex::JobResolveRelayInfo::ResolvedRelayInfo()
 }
 
 // 0x00393B34 | fefates:callgraph [tier C]
-void nn::nex::JobResolveRelayInfo::FailResolvedRelayInfo()
+__attribute__((noinline)) void nn::nex::JobResolveRelayInfo::FailResolvedRelayInfo()
 {
     if (RootTransport::GetInstance() == NULL) {
         return;
     }
     RootTransport::GetInstance()->GetRelay()->EnableRelay(false);
 }
+
+// 0x00899860
+const u16 JobResolveRelayInfo::DEFAULT_RELAY_PORT = 12525;
 
 } // namespace nex
 } // namespace nn

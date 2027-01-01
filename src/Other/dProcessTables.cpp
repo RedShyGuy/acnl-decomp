@@ -341,6 +341,35 @@
 #include "Ac/dAcTourBalloon.h"
 #include "Ac/dAcVersatileFlow.h"
 #include "Ac/dAcVersatilePlate.h"
+// (the order of these headers is that of the original: ARMCC puts the member function pointer constants of the
+// state::Mode constructors into .constdata in the order it reads the classes, and the factories address them relative
+// to the start of the section, 0x00887F80)
+#include "Bs/dBsMenuMapVillage.h"
+#include "Bs/dBsMenuMapIsland.h"
+#include "Bs/dBsMenuMapSelect.h"
+#include "Bs/dBsMenuMapLobby.h"
+#include "Bs/dBsMenuMapModelHome.h"
+#include "Bs/dBsMenuMapShoppingStreet.h"
+#include "Bs/dBsMenuMap.h"
+#include "Bs/dBsMenuModelHomeBoard.h"
+#include "Bs/dBsMenuCamper.h"
+#include "Bs/dBsMenuRoomMgr.h"
+#include "Bs/dBsHandCursor.h"
+#include "Bs/dBsMenuRandomHeadsUp.h"
+#include "Bs/dBsCommonDialog.h"
+#include "Bs/dBsSvMgr.h"
+#include "Other/dComTitle.h"
+#include "Bs/dBsMenuAtm.h"
+#include "Bs/dBsMenuNumberInput.h"
+#include "Bs/dBsMenuLetter.h"
+#include "Bs/dBsMenuLetterEditer.h"
+#include "Bs/dBsMenuLetterMgr.h"
+#include "Bs/dBsMenuBbsEditer.h"
+#include "Bs/dBsMenuBbsMgr.h"
+#include "Bs/dBsMenuSantaBagSelect.h"
+#include "Bs/dBsMenuQRReader.h"
+#include "Bs/dBsSvDemo.h"
+
 #include "Bs/dBsAmiiboCamera.h"
 #include "Bs/dBsAmiiboPhotoMgr.h"
 #include "Bs/dBsAquariumMgr.h"
@@ -357,7 +386,6 @@
 #include "Bs/dBsCharRoomViewMgr.h"
 #include "Bs/dBsClub444ViewMgr.h"
 #include "Bs/dBsCockroachMgr.h"
-#include "Bs/dBsCommonDialog.h"
 #include "Bs/dBsDemoCancelMgr.h"
 #include "Bs/dBsEscapeFogMgr.h"
 #include "Bs/dBsEventMgr.h"
@@ -373,7 +401,6 @@
 #include "Bs/dBsGeneralObj.h"
 #include "Bs/dBsGrRenderer.h"
 #include "Bs/dBsGrowUp.h"
-#include "Bs/dBsHandCursor.h"
 #include "Bs/dBsHandItem.h"
 #include "Bs/dBsIncludeSave.h"
 #include "Bs/dBsIndoorDoorSE.h"
@@ -412,11 +439,8 @@
 #include "Bs/dBsMenuAppraiser.h"
 #include "Bs/dBsMenuAreaResult.h"
 #include "Bs/dBsMenuAreaSelect.h"
-#include "Bs/dBsMenuAtm.h"
 #include "Bs/dBsMenuAudioPlayer.h"
 #include "Bs/dBsMenuAudioPlayerMgr.h"
-#include "Bs/dBsMenuBbsEditer.h"
-#include "Bs/dBsMenuBbsMgr.h"
 #include "Bs/dBsMenuBestFriendList.h"
 #include "Bs/dBsMenuBestFriendListMgr.h"
 #include "Bs/dBsMenuBestFriendRegister.h"
@@ -425,7 +449,6 @@
 #include "Bs/dBsMenuBook.h"
 #include "Bs/dBsMenuBorrowThingList.h"
 #include "Bs/dBsMenuBulletinBoard.h"
-#include "Bs/dBsMenuCamper.h"
 #include "Bs/dBsMenuCatalog.h"
 #include "Bs/dBsMenuChat.h"
 #include "Bs/dBsMenuChest.h"
@@ -441,42 +464,26 @@
 #include "Bs/dBsMenuItemChange.h"
 #include "Bs/dBsMenuItemMannequin.h"
 #include "Bs/dBsMenuItemSelect.h"
-#include "Bs/dBsMenuLetter.h"
-#include "Bs/dBsMenuLetterEditer.h"
-#include "Bs/dBsMenuLetterMgr.h"
 #include "Bs/dBsMenuLetterStock.h"
 #include "Bs/dBsMenuMailSelect.h"
 #include "Bs/dBsMenuMailbox.h"
 #include "Bs/dBsMenuMain.h"
-#include "Bs/dBsMenuMap.h"
-#include "Bs/dBsMenuMapIsland.h"
-#include "Bs/dBsMenuMapLobby.h"
-#include "Bs/dBsMenuMapModelHome.h"
-#include "Bs/dBsMenuMapSelect.h"
-#include "Bs/dBsMenuMapShoppingStreet.h"
-#include "Bs/dBsMenuMapVillage.h"
 #include "Bs/dBsMenuMelody.h"
 #include "Bs/dBsMenuMgr.h"
 #include "Bs/dBsMenuMiiSelect.h"
-#include "Bs/dBsMenuModelHomeBoard.h"
 #include "Bs/dBsMenuMyDesign.h"
 #include "Bs/dBsMenuMyDesignDreamPresent.h"
 #include "Bs/dBsMenuMyDesignKeep.h"
 #include "Bs/dBsMenuMyDesignSelect.h"
 #include "Bs/dBsMenuNfcReader.h"
-#include "Bs/dBsMenuNumberInput.h"
 #include "Bs/dBsMenuPassport.h"
 #include "Bs/dBsMenuPassportForFriend.h"
 #include "Bs/dBsMenuPassportForGhost.h"
 #include "Bs/dBsMenuPassportForPhoto.h"
 #include "Bs/dBsMenuQREncoder.h"
-#include "Bs/dBsMenuQRReader.h"
-#include "Bs/dBsMenuRandomHeadsUp.h"
 #include "Bs/dBsMenuReaction.h"
 #include "Bs/dBsMenuRentalHaniwa.h"
 #include "Bs/dBsMenuRoomLightSwitch.h"
-#include "Bs/dBsMenuRoomMgr.h"
-#include "Bs/dBsMenuSantaBagSelect.h"
 #include "Bs/dBsMenuSantaBagView.h"
 #include "Bs/dBsMenuSendMailLand.h"
 #include "Bs/dBsMenuSendMailMe.h"
@@ -515,8 +522,6 @@
 #include "Bs/dBsSnowBallMgr.h"
 #include "Bs/dBsStrcCatalog.h"
 #include "Bs/dBsStrcMgr.h"
-#include "Bs/dBsSvDemo.h"
-#include "Bs/dBsSvMgr.h"
 #include "Bs/dBsTakumiFlowLoader.h"
 #include "Bs/dBsTelop.h"
 #include "Bs/dBsThunderMgr.h"
@@ -645,10 +650,69 @@
 #include "script/dBase.h"
 #include "oml/framework/dProcessManager.h"
 
+// inline in the factories of the original (RenderGardenFit in the one of BsMenuCamper, its copy 0x0068F584 is in
+// script/dRenderGardenItem.cpp; WordFix<21> in the one of BsMenuMapShoppingStreet)
+inline script::RenderGardenFit::RenderGardenFit() : RenderGarden(41), m_FontSize(0.0f, 0.0f) {}
+
+namespace script
+{
+template <>
+inline WordFix<21>::WordFix() : WordPtr(m_Buffer, 21)
+{
+    std::memset(m_Buffer, 0, sizeof(m_Buffer));
+    char16* p = m_Buffer;
+    u32 i = 21;
+    do
+    {
+        *p++ = WORD_NULL_CHAR;
+    } while (--i != 0);
+}
+} // namespace script
+
+// the constructors of the classes of the CRO modules (inline in the factories of the original; the module sources define
+// them too)
+inline BsMenuMapIsland::BsMenuMapIsland() : m_Step(0) {}
+
+inline BsMenuMapSelect::BsMenuMapSelect()
+    : m_Unknown0xC699(0), m_IsReady(0), m_Unknown0xC69B(0), m_Unknown0xC69C(0), m_Unknown0xC6A0(0), m_Unknown0xC6A4(0)
+{
+}
+
+inline BsMenuMapLobby::BsMenuMapLobby() : m_Unknown0xB7BB(0), m_Step(0) {}
+
+inline BsMenuMapModelHome::BsMenuMapModelHome()
+    : m_Unknown0xEFD5(0), m_Unknown0xEFD6(0), m_Unknown0xEFD7(1), m_Unknown0xEFD8(0), m_Unknown0xEFD9(0),
+      m_Unknown0xEFDB(0), m_Unknown0xEFDC(0), m_Unknown0xEFDD(0), m_Unknown0xEFDE(0), m_Unknown0xEFE4(0)
+{
+}
+
+inline BsMenuMapShoppingStreet::BsMenuMapShoppingStreet()
+    : m_Unknown0xCF19(0), m_IsReady(0), m_Unknown0xCF1B(0), m_Unknown0xCF2C(0)
+{
+    // (no code: always false here, but it decides the registers of the factory)
+    m_IsReady = m_Unknown0xCF19 != 0;
+    m_Unknown0xCF2D = 0;
+    m_Unknown0xCF30 = 0;
+}
+
+inline BsMenuCamper::BsMenuCamper()
+    : m_Unknown0x480(0), m_Unknown0x484(0), m_Text1(350, 90), m_Unknown0x12AC(0), m_IsCloseRequested(0),
+      m_IsMenuBlocked(false), m_Unknown0x12AF(0), m_Unknown0x12B0(0), m_Unknown0x12B1(0), m_Unknown0x12B4(0)
+{
+    // (no code: always false here, but it decides the code of the members above in the factory)
+    m_IsMenuBlocked = m_Unknown0x12AC;
+}
+
+inline BsMenuQRReader::BsMenuQRReader()
+    : m_NameText(33), m_Unknown0x1308(0), m_Unknown0x1309(0), m_Unknown0x130A(0), m_Unknown0x130B(0),
+      m_Unknown0x130C(0), m_Unknown0x130D(0), m_Unknown0x130E(0), m_Unknown0x130F(0), m_Unknown0x1310(0),
+      m_Unknown0x1314(0), m_Unknown0x1318(0), m_Unknown0x131C(0), m_Unknown0x1320(0), m_Unknown0x1324(0),
+      m_Unknown0x1328(0), m_Unknown0x132C(0)
+{
+}
+
 // the factories of the classes that are not written yet: their headers cannot construct them (the factories inline
 // constructors that are still unknown), so they are only declared here
-template <>
-oml::framework::Process* oml::framework::Process::Create<BsMenuCamper>();
 template <>
 oml::framework::Process* oml::framework::Process::Create<escape::BsEscapeModelPickupKeyItem>();
 template <>
@@ -711,6 +775,17 @@ oml::framework::Process* oml::framework::Process::Create<escape::BsEscapeStageFi
 namespace {
 // the number of entries passed to the ProcessManager (more than the 639 entries of the tables, as in the original)
 const s32 PROCESS_TABLE_COUNT = 0x29D;
+
+// PROC_AC_BROCHURE_MSG, the first constant of the .constdata section of this file (0x00887F80). The original defines
+// the PROC_ constants here (ours are in Other/dProcName.cpp); ARMCC only puts one of them into the section of the member
+// function pointers when a function of the file takes its address.
+const ProcName BROCHURE_MSG_NAME = static_cast<ProcName>(168);
+
+// (that function is not known, armlink removed it or it is not identified yet; this one is ours and stands for it)
+__attribute__((used)) const ProcName* GetBrochureMsgName()
+{
+    return &BROCHURE_MSG_NAME;
+}
 } // namespace
 
 // the class index, the name and the calc / draw priorities of each process class

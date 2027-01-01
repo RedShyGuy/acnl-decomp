@@ -43,7 +43,7 @@ bool nn::nex::TicketGrantingProtocolClient::CallLoginEx(nn::nex::ProtocolCallCon
     Message message;
     CallLock lock(GetLock());
     Message* pMessage = &message;
-    AddProtocolKey(pMessage, COMMAND_REQUEST, m_ProtocolId);
+    AddRequestKey<METHOD_LOGIN_EX>(pMessage, m_ProtocolId);
     if (!pContext->InitiateCall()) {
         lock.Leave();
         return false;
@@ -121,7 +121,7 @@ bool nn::nex::TicketGrantingProtocolClient::CallLoginWithContext(nn::nex::Protoc
     Message message;
     CallLock lock(GetLock());
     Message* pMessage = &message;
-    AddProtocolKey(pMessage, COMMAND_REQUEST, m_ProtocolId);
+    AddRequestKey<METHOD_LOGIN_WITH_CONTEXT>(pMessage, m_ProtocolId);
     if (!pContext->InitiateCall()) {
         lock.Leave();
         return false;
@@ -219,7 +219,7 @@ bool nn::nex::TicketGrantingProtocolClient::CallLogin(nn::nex::ProtocolCallConte
     Message message;
     CallLock lock(GetLock());
     Message* pMessage = &message;
-    AddProtocolKey(pMessage, COMMAND_REQUEST, m_ProtocolId);
+    AddRequestKey<METHOD_LOGIN>(pMessage, m_ProtocolId);
     if (!pContext->InitiateCall()) {
         lock.Leave();
         return false;

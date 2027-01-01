@@ -110,6 +110,27 @@ public:
     String m_RelayHost;                    // 0x110 (Relay::Clear empties it)
     u16 m_RelayPort;                       // 0x118
     bool m_UsesRelay;                      // 0x11A
+
+    // (the names of the statics are ours)
+    // the TTL of the "Dummy" packets
+    static u8 s_DummyPacketTTL;
+    // the port of the NAT check server
+    static u16 s_NATCheckPort;
+    // the time of a probe (ms)
+    static s32 s_ProbeTimeout;
+    // the time between the updates of DoWork (ms)
+    static s32 s_UpdateInterval;
+    // (only used by functions that the linker removed from the original; the names are ours)
+    static s32 s_Unknown0x96CA14;
+    // the probes to public URLs at the same time
+    static u32 s_MaxProbeCount;
+    // the time between the keep-alives of the NAT check server (ms)
+    static s32 s_ServerKeepAliveInterval;
+    // the time the peer has for the probes of a probe request (ms)
+    static s32 s_ProbeRequestTimeout;
+    // the "Dummy" packets that are sent at once
+    static u32 s_DummyPacketCount;
+    static void ResetUnknownStatics();
 };
 ASSERT_OFFSET(NATTraversalEngine, m_Probes, 0x34);
 ASSERT_OFFSET(NATTraversalEngine, m_NextUpdateTime, 0x70);

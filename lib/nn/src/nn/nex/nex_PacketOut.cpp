@@ -15,7 +15,6 @@ void nn::nex::PacketOut::Initialize(nn::nex::PRUDPEndPoint* pEndPoint, nn::nex::
     m_Unknown0x122 = 0;
     m_Unknown0x128 = 0;
     m_pEndPoint = pEndPoint;
-    m_Unknown0x12C = 0;
     m_Unknown0x140 = 0;
     m_Unknown0x148 = value;
     if (pPayload != NULL) {
@@ -60,12 +59,8 @@ bool nn::nex::PacketOut::IsBundlingTimeReached()
 
 // 0x003D7780 | fefates:bytes [tier B]
 nn::nex::PacketOut::PacketOut(nn::nex::PRUDPEndPoint* pEndPoint, nn::nex::PacketType type, unsigned short flags, nn::nex::Buffer* pPayload, unsigned int value)
-    : m_Unknown0x128(0), m_Unknown0x12C(0)
 {
-    Timeout* pTimeout = NULL;
-    if ((flags & FLAG_NEED_ACK) != 0) {
-        pTimeout = new Timeout();
-    }
+    Timeout* pTimeout = (flags & FLAG_NEED_ACK) != 0 ? new Timeout() : NULL;
     Initialize(pEndPoint, type, flags, pPayload, value, pTimeout);
 }
 

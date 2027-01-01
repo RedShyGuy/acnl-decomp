@@ -51,15 +51,15 @@ void _interpolate3Colors(const SimpleEmitterData* res, PtclInstance* ptcl)
                 b = res->colors[0].b + (res->colors[1].b - res->colors[0].b) * t;
             } else {
                 s32 section3 = res->colorSection3 * period / 100;
-                if (time >= section3) {
-                    r = res->colors[2].r;
-                    g = res->colors[2].g;
-                    b = res->colors[2].b;
-                } else {
+                if (time < section3) {
                     f32 t = static_cast<f32>(time - section2) / static_cast<f32>(section3 - section2);
                     r = res->colors[1].r + (res->colors[2].r - res->colors[1].r) * t;
                     g = res->colors[1].g + (res->colors[2].g - res->colors[1].g) * t;
                     b = res->colors[1].b + (res->colors[2].b - res->colors[1].b) * t;
+                } else {
+                    r = res->colors[2].r;
+                    g = res->colors[2].g;
+                    b = res->colors[2].b;
                 }
             }
         }

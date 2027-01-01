@@ -6,13 +6,24 @@
 #include "Sv/dSvPlayer.h"
 #include "script/dItemFilters.h"
 
+namespace {
+
+// the item in the selected pocket slot of the item menu
+inline const SvFgName& GetSelectedPocketItem(const SvPlayer* player)
+{
+    const SvPlayerInventory& inventory = player->inventory;
+    return *inventory.GetItem(BsMenuMgr::s_SelectedSlot);
+}
+
+} // namespace
+
 // 0x001BA350 (name is ours)
 void ftr::GetHaniwaMenuResult(SvFgName* item)
 {
     *item = SvFgName::s_Empty;
     if (BsMenuMgr::s_Result == Control2Button::BUTTON_RIGHT) {
         const SvPlayer* player = SvGetCurrentPlayer();
-        *item = player == NULL ? SvFgName::s_Empty : *player->inventory.GetItem(BsMenuMgr::s_SelectedSlot);
+        *item = player == NULL ? SvFgName::s_Empty : GetSelectedPocketItem(player);
     }
     BsMenuMgr::s_DisabledPocketSlots = 0;
 }

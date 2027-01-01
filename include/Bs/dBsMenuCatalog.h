@@ -94,7 +94,7 @@ public:
     // (copy in the common area) the list is set up
     bool FUN_00767b30() // 0x00713F88 slot 0x60
     {
-        return ::state::Mode<BsMenuCatalog>::GetState() != &BsMenuCatalog::State_ListInit;
+        return !::state::Mode<BsMenuCatalog>::IsState(&BsMenuCatalog::State_ListInit);
     }
 
     // an item was ordered in the last menu (no caller in the main program)
@@ -115,6 +115,8 @@ private:
     void Order(); // 0x001E4DEC
     // whether the selected item can be ordered
     bool CanOrder();
+    // (inline) the buttons and the list of the menu do not react (or do again)
+    void SetControlsDisabled(bool isDisabled);
     // the callbacks of the dialogs: the item of the order dialog / the item of the order letter
     static void OrderDialogCallback(); // 0x0021ACE8
     static void OrderLetterCallback(script::Phrase* phrase); // 0x0021CF8C

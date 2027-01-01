@@ -29,6 +29,23 @@
 
 namespace netgame {
 
+// MachineBitTable::IsSet on the bits themselves (they are loaded before GetMask is called)
+static inline bool IsSetIn(u8 bits, PlayerNo player)
+{
+    return (bits & GetMask(player)) != 0;
+}
+
+// LockMgr::Request on the members (the original addresses them from the manager)
+static inline bool RequestLockCmd(NetGameMgr* mgr, LockMgr::Cmd cmd)
+{
+    if (mgr->m_LockMgr.m_State != LockMgr::STATE_UNLOCKED && mgr->m_LockMgr.m_State != LockMgr::STATE_LOCKED) {
+        return false;
+    }
+    mgr->m_LockMgr.m_State = LockMgr::STATE_LOCK_REQUESTED;
+    mgr->m_LockMgr.m_NextCmdReq = cmd;
+    return true;
+}
+
 // (name after libgarden)
 // 0x00954648
 NetGameMgr* netgame::NetGameMgr::s_pInstance;
@@ -39,12 +56,11 @@ netgame::NetGameMgr::SingletonDisposer_* netgame::NetGameMgr::s_pSingletonDispos
 // 0x00617BF8 (name is ours)
 bool netgame::NetGameMgr::IsEntering(PlayerNo player)
 {
-    m_CriticalSection.lock();
-    if (m_Bits[5].IsSet(player) && !m_Bits[6].IsSet(player) && m_Bits[3].IsSet(player) && !m_Bits[4].IsSet(player)) {
-        m_CriticalSection.unlock();
+    sead::ScopedLock lock(&m_CriticalSection);
+    if (IsSetIn(m_Bits[5].GetBit(), player) && !IsSetIn(m_Bits[6].GetBit(), player) &&
+        IsSetIn(m_Bits[3].GetBit(), player) && !IsSetIn(m_Bits[4].GetBit(), player)) {
         return true;
     }
-    m_CriticalSection.unlock();
     return false;
 }
 
@@ -217,14 +233,8 @@ netgame::NetGameMgr* netgame::NetGameMgr::createInstance(sead::Heap* heap)
 {
     if (s_pInstance == NULL) {
         u8* buffer = new (heap, 4) u8[sizeof(NetGameMgr)];
-        NetGameMgr* instance = NULL;
-        if (buffer == NULL) {
-            s_pSingletonDisposer = NULL;
-        } else {
-            s_pSingletonDisposer = new (buffer) SingletonDisposer_(heap);
-            instance = new (buffer) NetGameMgr();
-        }
-        s_pInstance = instance;
+        s_pSingletonDisposer = new (buffer) SingletonDisposer_(heap);
+        s_pInstance = new (buffer) NetGameMgr();
     }
     return s_pInstance;
 }
@@ -358,7 +368,8 @@ bool netgame::NetGameMgr::ConnectFriendMatch()
         m_ConnectMgr.IsConnected(ConnectMgr::CONNECTION_FRIEND_MATCH)) {
         m_AvatarMgr.Reset();
         m_CurrentConnection = ConnectMgr::CONNECTION_FRIEND_MATCH;
-        CopyNpcInfo(GetGardenPlus()->data.npcData.villagers.npcs, &m_NpcInfo, 0);
+        SvGardenPlus* garden = GetGardenPlus();
+        CopyNpcInfo(garden->data.npcData.villagers.npcs, &m_NpcInfo, 0);
         return true;
     }
     return false;
@@ -432,7 +443,8 @@ bool netgame::NetGameMgr::ConnectLocal()
         m_ConnectMgr.Connect(ConnectMgr::CONNECTION_LOCAL) && m_ConnectMgr.IsConnected(ConnectMgr::CONNECTION_LOCAL)) {
         m_AvatarMgr.Reset();
         m_CurrentConnection = ConnectMgr::CONNECTION_LOCAL;
-        CopyNpcInfo(GetGardenPlus()->data.npcData.villagers.npcs, &m_NpcInfo, 0);
+        SvGardenPlus* garden = GetGardenPlus();
+        CopyNpcInfo(garden->data.npcData.villagers.npcs, &m_NpcInfo, 0);
         return true;
     }
     return false;
@@ -556,7 +568,7 @@ bool netgame::NetGameMgr::CollectGuests(MachineBitTable* targets, bool hasData, 
     PlayerNo myNo = m_MyPlayerNo;
     for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
         PlayerNo no = static_cast<PlayerNo>(i);
-        if (no == myNo || m_LockMgr.m_SourcePlayer == no || !m_Bits[1].IsSet(no)) {
+        if (no == myNo || m_PacketQueue.m_LeavingPlayer == no || !m_Bits[1].IsSet(no)) {
             continue;
         }
         if (!CanSend(no, hasData, unknown)) {
@@ -591,10 +603,13 @@ bool netgame::NetGameMgr::CollectPlayers(MachineBitTable* targets, bool hasData,
 // 0x00618FB0 (name is ours)
 s32 netgame::NetGameMgr::GetLockResult()
 {
-    if ((m_LockMgr.m_Cmd == LockMgr::CMD_FRIEND_MATCH_ENTRY || m_LockMgr.m_Cmd == LockMgr::CMD_RANDOM_MATCH_ENTRY) &&
-        !m_AvatarMgr.IsInSession(PLAYER_NO_0, true)) {
-        m_LockMgr.m_State = LockMgr::STATE_UNLOCKED;
-        return -1;
+    if (m_LockMgr.m_NextCmdReq == LockMgr::CMD_FRIEND_MATCH_ENTRY ||
+        m_LockMgr.m_NextCmdReq == LockMgr::CMD_RANDOM_MATCH_ENTRY) {
+        PlayerNo host = PLAYER_NO_0;
+        if (!m_AvatarMgr.IsInSession(host, true)) {
+            m_LockMgr.m_State = LockMgr::STATE_UNLOCKED;
+            return -1;
+        }
     }
     if (m_LockMgr.m_State == LockMgr::STATE_LOCKED) {
         return 1;
@@ -605,7 +620,7 @@ s32 netgame::NetGameMgr::GetLockResult()
 // 0x0061900C (name is ours)
 bool netgame::NetGameMgr::RequestLock0()
 {
-    return m_LockMgr.Request(LockMgr::CMD_FRIEND_MATCH_ENTRY);
+    return RequestLockCmd(this, LockMgr::CMD_FRIEND_MATCH_ENTRY);
 }
 
 // 0x0061903C (name is ours)
@@ -636,11 +651,15 @@ void netgame::NetGameMgr::AssignPlayer(bool keepsPlayers)
     if (keepsPlayers) {
         return;
     }
-    for (s32 i = 1; i < PLAYER_NO_MAX; i++) {
-        if (i == myNo) {
-            PlayerSetSaveNo(i, i + 3, player);
+    for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
+        const PlayerNo no = static_cast<PlayerNo>(i);
+        if (no == PLAYER_NO_0) {
+            continue;
+        }
+        if (no == myNo) {
+            PlayerSetSaveNo(no, static_cast<u8>(i + 3), player);
         } else {
-            PlayerClearSaveNo(static_cast<PlayerNo>(i));
+            PlayerClearSaveNo(no);
         }
     }
 }
@@ -648,7 +667,7 @@ void netgame::NetGameMgr::AssignPlayer(bool keepsPlayers)
 // 0x0061912C (name is ours)
 bool netgame::NetGameMgr::RequestLock1()
 {
-    return m_LockMgr.Request(LockMgr::CMD_FRIEND_MATCH_LEAVE);
+    return RequestLockCmd(this, LockMgr::CMD_FRIEND_MATCH_LEAVE);
 }
 
 // 0x0061915C (name is ours)
@@ -710,7 +729,7 @@ bool netgame::NetGameMgr::CreateSession(const char16* text, u32 length, u16 para
 // 0x00619310 (name is ours)
 bool netgame::NetGameMgr::RequestLock2()
 {
-    return m_LockMgr.Request(LockMgr::CMD_SAVE_CONTINUE);
+    return RequestLockCmd(this, LockMgr::CMD_SAVE_CONTINUE);
 }
 
 // 0x0061933C (name is ours)
@@ -733,7 +752,8 @@ bool netgame::NetGameMgr::ConnectRandomMatch()
         m_AvatarMgr.Reset();
         m_CurrentConnection = ConnectMgr::CONNECTION_RANDOM_MATCH;
         m_IsConnectRandomMatch = true;
-        CopyNpcInfo(GetGardenPlus()->data.npcData.villagers.npcs, &m_NpcInfo, 0);
+        SvGardenPlus* garden = GetGardenPlus();
+        CopyNpcInfo(garden->data.npcData.villagers.npcs, &m_NpcInfo, 0);
         return true;
     }
     return false;
@@ -761,7 +781,7 @@ bool netgame::NetGameMgr::StopNet()
 // 0x006194A8 (name is ours)
 bool netgame::NetGameMgr::RequestLock4()
 {
-    bool isRequested = m_LockMgr.Request(LockMgr::CMD_TOUR_END);
+    bool isRequested = RequestLockCmd(this, LockMgr::CMD_TOUR_END);
     if (!netgame::IsMultiPlayer()) {
         m_LockMgr.m_HandleCmdInSinglePlayer = true;
     }
@@ -785,7 +805,7 @@ bool netgame::NetGameMgr::JoinSession(u32 sessionId)
 // 0x0061954C (name is ours)
 bool netgame::NetGameMgr::RequestLock3()
 {
-    return m_LockMgr.Request(LockMgr::CMD_SAVE_INTERRUPT);
+    return RequestLockCmd(this, LockMgr::CMD_SAVE_INTERRUPT);
 }
 
 // 0x0061957C (name is ours)
@@ -801,13 +821,13 @@ bool netgame::NetGameMgr::JoinSessionByOwner(const u32* principalId)
 // 0x006195B0 (name is ours)
 bool netgame::NetGameMgr::RequestLock7()
 {
-    return m_LockMgr.Request(LockMgr::CMD_RANDOM_MATCH_START_TOUR);
+    return RequestLockCmd(this, LockMgr::CMD_RANDOM_MATCH_START_TOUR);
 }
 
 // 0x006195E0 (name is ours)
 bool netgame::NetGameMgr::RequestLock5()
 {
-    return m_LockMgr.Request(LockMgr::CMD_RANDOM_MATCH_ENTRY);
+    return RequestLockCmd(this, LockMgr::CMD_RANDOM_MATCH_ENTRY);
 }
 
 // 0x00619610 (name is ours)
@@ -825,7 +845,7 @@ bool netgame::NetGameMgr::CreateRandomSession(u32 param, bool isRestart)
 // 0x00619674 (name is ours)
 bool netgame::NetGameMgr::RequestLock6()
 {
-    bool isRequested = m_LockMgr.Request(LockMgr::CMD_RANDOM_MATCH_LEAVE);
+    bool isRequested = RequestLockCmd(this, LockMgr::CMD_RANDOM_MATCH_LEAVE);
     if (isRequested && netgame::IsHost()) {
         unk_0x132B5 = 1;
     }
@@ -906,7 +926,7 @@ void netgame::NetGameMgr::AllocBuffers(sead::Heap* heap)
     m_PayloadE.AllocBuffer(heap);
     m_PayloadC.AllocBuffer(heap);
     m_PayloadA.AllocBuffer(heap);
-    m_IslandMgr.AllocBuffers(heap);
+    m_IslandMgr.AllocBuffers();
     m_BestFriendMgr.AllocBuffers(heap);
     m_ConnectMgr.Clear();
     m_GateMgr.Reset();

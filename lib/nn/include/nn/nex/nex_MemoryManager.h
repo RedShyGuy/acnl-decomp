@@ -23,8 +23,16 @@ public:
     // (name is ours)
     static void Free(void* p); // 0x00361F78
 
+    // (only used by functions that the linker removed from the original; the names are ours)
+    static bool s_Unknown0x96C910;
+    static u32 s_Unknown0x96C944;
+    static u32 s_Unknown0x96C948;
     static AllocateFunction s_AllocateFunction; // null: malloc
     static FreeFunction s_FreeFunction;         // stored in the header of every block, null: free
+    static void ResetUnknownStatics();
+
+private:
+    static void* SetHeader(void** pHeader);
 };
 
 // nex allocates arrays with their element count in a word in front of them (the elements are
@@ -48,6 +56,7 @@ inline void DeleteArray(T* pArray)
     for (u32 i = 0; i < *pBlock; i++) {
         pArray[i].~T();
     }
+    MemoryManager::Free(pBlock);
 }
 } // namespace nex
 } // namespace nn

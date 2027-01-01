@@ -20,5 +20,8 @@ public:
     // the resource of model index of the shown slot (nw::gfx::res::ResModelData; NULL: none)
     virtual const void* GetCurrentResource(u32 index) const = 0; // slot 0x08
 
+    // 0x003286CC the shown model at bone of model
+    void Func3286CC(g3d::SkeletalModel* model, u32 bone);
+
     f32 unknown; // 0x4 (1.0f)
 };

@@ -18,14 +18,16 @@ template <typename T>
 class BufferedSafeStringBase : public SafeStringBase<T>
 {
 public:
-    BufferedSafeStringBase(T* buffer, s32 size) : SafeStringBase<T>(buffer), mBufferSize(size)
+    BufferedSafeStringBase(T* buffer, s32 size) : SafeStringBase<T>(buffer)
     {
+        mBufferSize = size;
         assureTerminationImpl_();
     }
     virtual ~BufferedSafeStringBase() {}
     virtual void assureTerminationImpl_() const
     {
-        getMutableStringTop()[mBufferSize - 1] = SafeStringBase<T>::s_NullChar;
+        T* top = getMutableStringTop();
+        top[mBufferSize - 1] = SafeStringBase<T>::s_NullChar;
     }
 
     // replaces the string by the formatted one (cut at the end of the buffer); the length or the

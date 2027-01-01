@@ -1942,7 +1942,7 @@ bool netgame::IslandMgr::ChooseLeaveIsland()
 }
 
 // 0x0061FECC (name is ours)
-void netgame::IslandMgr::AllocBuffers(sead::Heap* /* heap */)
+void netgame::IslandMgr::AllocBuffers()
 {
     Reset();
 }

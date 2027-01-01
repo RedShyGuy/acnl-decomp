@@ -5,6 +5,7 @@
 
 #include "Item/item_Api.h"
 #include "Sv/dSvApi.h"
+#include "Sv/dSvFgName.h"
 #include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvMuseum.h"
 #include "nw/lyt/lyt_TextBox.h"
@@ -13,6 +14,16 @@
 #include "script/dStrCommonLabel.h"
 #include "script/dStrMgr.h"
 #include "ssys/ma/lyt/dLayoutMgr.h"
+
+// 0x001CC084
+CatalogWord::CatalogWord() : m_Word(SvFgName(static_cast<SvFgName::ID>(SvFgName::USUAL_BEGIN)), NULL)
+{
+}
+
+// 0x001CC0BC
+CatalogWord::~CatalogWord()
+{
+}
 
 // 0x009507F8
 const char* CatalogList::s_ListPaneName = "N_list";
@@ -25,8 +36,8 @@ template CatalogBase* CatalogBase::Create<CatalogList>();
 // 0x001C6ACC
 CatalogList::CatalogList() : m_pDonorRenders(NULL), m_ShownTab(0), m_DonorLength(9)
 {
-    m_TextLength = 33;
     m_LayoutName = "ctlg_cntnt_01";
+    m_TextLength = 33;
 }
 
 // 0x001C6D04 slot 0x00
@@ -39,10 +50,7 @@ CatalogList::~CatalogList()
 // 0x001C6228 slot 0x0C
 void CatalogList::Finalize()
 {
-    for (s32 i = 0; i < TAB_NUM; i++) {
-        g_FormatBuffer.format("%s_%02d", "N_pos", i);
-        m_Tab.m_Layout.FindPane(g_FormatBuffer.getCString())->RemoveChild(m_Tab.m_TabLayouts[i].GetRootPane());
-    }
+    m_Tab.Finalize();
     for (s32 i = 0; i < m_RowNum; i++) {
         m_pDonorRenders[i].Clear();
         m_pDonorRenders[i].~RenderGarden();
@@ -62,7 +70,7 @@ void CatalogList::Update()
                 m_Layout.m_IsAnimationChanged = true;
             }
             if (m_ScrollBar.m_IsPadModeEntered == true) {
-                m_Tab.m_Control.UnselectCurrent();
+                m_Tab.UnselectCurrent();
             }
         }
     }
@@ -73,7 +81,7 @@ void CatalogList::Update()
 // 0x001C594C slot 0x14 (falls into CatalogBase::Draw)
 void CatalogList::Draw()
 {
-    ssys::ma::lyt::LayoutMgr::Get()->Register(&m_Tab.m_Layout, true);
+    m_Tab.Draw();
     CatalogBase::Draw();
 }
 
@@ -103,18 +111,14 @@ void CatalogList::InitializeContents(ssys::ma::lyt::ArcResAccReader* arcReader)
     m_Tab.Initialize(arcReader);
     // the icons of the tabs
     for (s32 i = 0; i < TAB_NUM; i++) {
-        const char* paneName = s_TabPaneNames[i];
-        m_Tab.m_TabLayouts[i].SetGroupVisible("G_tab_00", false);
-        SetFlagVisible(m_Tab.m_TabLayouts[i].FindPane("N_itm_scrn_00"), true);
-        SetFlagVisible(m_Tab.m_TabLayouts[i].FindPane("P_tab_00"), true);
-        SetFlagVisible(m_Tab.m_TabLayouts[i].FindPane(paneName), true);
+        m_Tab.ShowIcon(i, s_TabPaneNames[i]);
     }
 }
 
 // 0x001C6528
 s32 CatalogList::CollectPart(s32 part, u8 kind)
 {
-    script::WordFix<10>* donors = m_pDonors[part];
+    script::WordFix<9>* donors = m_pDonors[part];
     script::WordFix<33>* names = m_pNames[part];
     u16* ids = m_pIds[part];
     s32 num = 0;
@@ -149,28 +153,28 @@ s32 CatalogList::CollectPart(s32 part, u8 kind)
 bool CatalogList::SetupItems()
 {
     m_DonorLength = 9;
-    m_pNames[0] = m_FossilNames;
+    m_pNames[0] = reinterpret_cast<script::WordFix<33>*>(m_FossilNames);
     m_pIds[0] = m_FossilIds;
     m_pDonors[0] = m_FossilDonors;
     m_ItemNums[0] = CollectPart(0, item::KIND_FOSSIL);
-    m_pNames[1] = m_InsectNames;
+    m_pNames[1] = reinterpret_cast<script::WordFix<33>*>(m_InsectNames);
     m_pIds[1] = m_InsectIds;
     m_pDonors[1] = m_InsectDonors;
     m_ItemNums[1] = CollectPart(1, item::KIND_INSECT);
     // the sea creatures follow the fish, the sculptures the paintings
-    m_pNames[2] = m_FishNames;
+    m_pNames[2] = reinterpret_cast<script::WordFix<33>*>(m_FishNames);
     m_pIds[2] = m_FishIds;
     m_pDonors[2] = m_FishDonors;
     m_ItemNums[2] = CollectPart(2, item::KIND_FISH);
-    m_pNames[4] = &m_FishNames[m_ItemNums[2]];
+    m_pNames[4] = reinterpret_cast<script::WordFix<33>*>(m_FishNames) + m_ItemNums[2];
     m_pIds[4] = &m_FishIds[m_ItemNums[2]];
     m_pDonors[4] = &m_FishDonors[m_ItemNums[2]];
     m_ItemNums[2] += CollectPart(4, item::KIND_DIVE_FISH);
-    m_pNames[3] = m_ArtNames;
+    m_pNames[3] = reinterpret_cast<script::WordFix<33>*>(m_ArtNames);
     m_pIds[3] = m_ArtIds;
     m_pDonors[3] = m_ArtDonors;
     m_ItemNums[3] = CollectPart(3, item::KIND_PICTURE);
-    m_pNames[5] = &m_ArtNames[m_ItemNums[3]];
+    m_pNames[5] = reinterpret_cast<script::WordFix<33>*>(m_ArtNames) + m_ItemNums[3];
     m_pIds[5] = &m_ArtIds[m_ItemNums[3]];
     m_pDonors[5] = &m_ArtDonors[m_ItemNums[3]];
     m_ItemNums[3] += CollectPart(5, item::KIND_SCULPTURE);
@@ -189,7 +193,7 @@ bool CatalogList::SetupItems()
 // 0x001C6208 slot 0x38
 void CatalogList::InitializeScroll()
 {
-    m_ScrollBar.Scroll(m_Tab.m_Scroll[m_Tab.m_Current]);
+    m_ScrollBar.Scroll(m_Tab.GetScroll());
 }
 
 // 0x001C6040 slot 0x3C
@@ -228,14 +232,14 @@ void CatalogList::UpdateItemNum()
 // 0x001C64E4 slot 0x4C
 void CatalogList::OnEnterIn()
 {
-    m_Tab.Change(&Tab<TAB_NUM>::State_In);
+    m_Tab.StartIn();
     Reset();
 }
 
 // 0x001C650C slot 0x54
 void CatalogList::OnEnterOut()
 {
-    m_Tab.Change(&Tab<TAB_NUM>::State_Out);
+    m_Tab.StartOut();
 }
 
 // 0x001C6A84 slot 0x60
@@ -243,7 +247,7 @@ void CatalogList::UpdateWait()
 {
     // another tab was chosen: the list keeps the scroll of this one and fades to the other
     if (m_Tab.m_Current != m_ShownTab) {
-        m_Tab.m_Scroll[m_ShownTab] = m_ScrollBar.m_Scroll;
-        Change(&CatalogBase::State_ListFadeOut);
+        m_Tab.SetScroll(m_ShownTab, m_ScrollBar.m_Scroll);
+        StartListFade();
     }
 }

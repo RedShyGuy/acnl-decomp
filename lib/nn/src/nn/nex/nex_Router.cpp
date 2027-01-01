@@ -46,10 +46,9 @@ nn::nex::Router::Router() : m_IsEnabled(false), m_IsRegistered(false)
 // 0x003D0958 (deleting dtor)
 nn::nex::Router::~Router()
 {
-    if (m_IsRegistered && m_pStream->m_pTransport != NULL) {
-        m_IsRegistered = !m_pStream->m_pTransport->m_StreamManager.UnregisterStream(static_cast<Stream::Type>(m_pStream->m_Type), PORT);
-    }
-    delete m_pPortMap;
+    StopListening();
+    PortMap* pPortMap = m_pPortMap;
+    delete pPortMap;
     delete m_pStream;
 }
 

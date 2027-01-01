@@ -78,7 +78,7 @@ bool nn::nex::TransportStreamManager::UnregisterStream(nn::nex::Stream::Type typ
 }
 
 // 0x0039E7C4 (name is ours)
-void nn::nex::TransportStreamManager::DispatchPacket(nn::nex::Packet* pPacket)
+__attribute__((noinline)) void nn::nex::TransportStreamManager::DispatchPacket(nn::nex::Packet* pPacket)
 {
     u8 key = pPacket->m_DestinationPort;
     u16 port = pPacket->m_Unknown0x86;
@@ -134,7 +134,7 @@ nn::nex::TransportStreamManager::TransportStreamManager()
 
 // 0x0039EC70 slot 0x00 | fefates:bytes
 // 0x0039EC40 (deleting dtor)
-nn::nex::TransportStreamManager::~TransportStreamManager()
+__attribute__((noinline)) nn::nex::TransportStreamManager::~TransportStreamManager()
 {
     // nothing to do: the streams are destroyed by the compiler
 }

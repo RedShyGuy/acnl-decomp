@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "sead/seadCriticalSection.h"
 #include "sead/seadThread.h"
 
 namespace nfp {
@@ -12,6 +13,9 @@ class Thread : public ::sead::Thread
 public:
     virtual ~Thread(); // 0x0051BA64 slot 0x00 | slot vf_0x00 of sead::IDisposer
     // 0x0051BA38 slot 0x04 | slot vf_0x04 of sead::IDisposer (deleting dtor)
-    virtual void vf_0x40(); // 0x0051B9E8 slot 0x40 | virtual slot, introduced by sead::Thread
+    virtual void calc_(sead::MessageQueue::Element message); // 0x0051B9E8 slot 0x40 | virtual slot, introduced by sead::Thread
+
+    sead::IDisposer* m_pDisposer;         // 0x90 released on the first message
+    sead::CriticalSection m_CriticalSection; // 0x94
 };
 } // namespace nfp

@@ -13,6 +13,8 @@ class MutexPrimitive : public ::nn::nex::RootObject
 {
 public:
     MutexPrimitive() { m_CriticalSection.Initialize(); } // (inline)
+    // (inline) a mutex of its own
+    MutexPrimitive(const MutexPrimitive& other) { m_CriticalSection.Initialize(); }
     virtual ~MutexPrimitive(); // 0x003718FC slot 0x00
     // 0x003718D8 slot 0x04 (deleting dtor)
 

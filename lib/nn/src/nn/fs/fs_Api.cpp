@@ -33,7 +33,7 @@ const u32 ARCHIVE_ID_SDMC = 0x00000009;
 const u64 SHARED_EXT_SAVE_DATA_ID_HIGH = 0x0004800000000000ULL;
 // the secure value slot of the save data
 const u32 SECURE_VALUE_SLOT = 0x1000;
-// 0x00975F15 (names are ours)
+// 0x00975F14 (names are ours)
 CTR::MPCore::detail::UserFileSystem s_UserFileSystem;
 // 0x00975F18
 nn::Handle s_Session;

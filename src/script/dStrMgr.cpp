@@ -20,9 +20,9 @@
 
 namespace script {
 // 0x0095EEDC
-StrMgr* StrMgr::s_pInstance;
+StrMgr* StrMgr::s_pInstance = NULL;
 // 0x0095EEE0 (name is ours)
-StrMgr::SingletonDisposer_* StrMgr::s_pSingletonDisposer;
+StrMgr::SingletonDisposer_* StrMgr::s_pSingletonDisposer = NULL;
 
 namespace {
 // the label of GetLabel (built by a static initializer of several files)

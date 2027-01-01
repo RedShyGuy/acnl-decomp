@@ -110,7 +110,7 @@ inline void BsMenuMyDesignDreamPresent::UpdatePageTexts()
 }
 
 // (inline in CollectHouseDesigns)
-inline void BsMenuMyDesignDreamPresent::AddItemDesign(const SvFgName* item)
+void BsMenuMyDesignDreamPresent::AddItemDesign(const SvFgName* item)
 {
     if (item->IsEmpty()) {
         return;
@@ -125,7 +125,10 @@ inline void BsMenuMyDesignDreamPresent::AddItemDesign(const SvFgName* item)
     u8 isPlayer;
     u32 player;
     u32 slot;
-    if (!item->Func76D2A4(&isPlayer, &player, &slot) || isPlayer == 0) {
+    if (!item->Func76D2A4(&isPlayer, &player, &slot)) {
+        return;
+    }
+    if (!isPlayer) {
         return;
     }
     const SvPlayer* owner = GetGardenPlus()->data.players.Get(static_cast<u8>(player));
@@ -170,8 +173,12 @@ void BsMenuMyDesignDreamPresent::Trans_SlotIn()
     m_SlotControl.Reset();
     m_SlotGroup.HideMarker();
     if (m_SelectedSlot != -1) {
-        m_SlotNodes[m_SelectedSlot].Select(false, false);
-        m_SlotNodes[m_SelectedSlot].m_IsActive = true;
+        {
+            MyDesignDragIconNode* node = &m_SlotNodes[m_SelectedSlot];
+            node->Select(false, false);
+        }
+        MyDesignDragIconNode* active = &m_SlotNodes[m_SelectedSlot];
+        active->m_IsActive = true;
         m_SelectedSlot = -1;
     }
 }
@@ -213,13 +220,13 @@ void BsMenuMyDesignDreamPresent::CollectHouseDesigns()
             if (flooring->Func30F704()) {
                 AddDesign(static_cast<const SvMyDesign*>(Func76AD48(flooring)));
             }
-            for (s32 x = 0; x < ROOM_UNITS_0; x++) {
-                for (s32 z = 0; z < ROOM_UNITS_0; z++) {
+            for (u32 x = 0; x < ROOM_UNITS_0; x++) {
+                for (u32 z = 0; z < ROOM_UNITS_0; z++) {
                     AddItemDesign(static_cast<const SvRoom*>(room)->Func721010(x, z, 0));
                 }
             }
-            for (s32 x = 0; x < ROOM_UNITS_1; x++) {
-                for (s32 z = 0; z < ROOM_UNITS_1; z++) {
+            for (u32 x = 0; x < ROOM_UNITS_1; x++) {
+                for (u32 z = 0; z < ROOM_UNITS_1; z++) {
                     AddItemDesign(static_cast<const SvRoom*>(room)->Func721010(x, z, 1));
                 }
             }
@@ -269,12 +276,11 @@ void BsMenuMyDesignDreamPresent::Trans_PresentOut()
     if (m_NameWindow.m_IsShown) {
         m_NameWindow.Hide();
     }
-    ButtonActionControl* buttons = &m_Buttons.m_Control;
-    if (buttons->GetPressedIndex() == Control2Button::BUTTON_RIGHT) {
+    if (m_Buttons.m_Control.GetPressedIndex() == Control2Button::BUTTON_RIGHT) {
         // the design of the slot comes off if the player wears it
         PlayerTakeOffDesign(PlayerGetOwnSvPlayer()->designs.GetOrderedIndex(static_cast<u8>(m_SelectedSlot)));
     }
-    if (buttons->GetPressedIndex() == Control2Button::BUTTON_RIGHT) {
+    if (m_Buttons.m_Control.GetPressedIndex() == Control2Button::BUTTON_RIGHT) {
         ButtonActionControl::DisableHandCursor();
     }
 }
@@ -399,7 +405,8 @@ void BsMenuMyDesignDreamPresent::State_ChangePage()
         return;
     }
     // the designs change in the first frame
-    if (m_pScrollAnim->m_Frame == 0.0f) {
+    const f32 zero = 0.0f;
+    if (m_pScrollAnim->m_Frame == zero) {
         UpdatePage();
     }
     m_pScrollAnim->IncreaseFrame();

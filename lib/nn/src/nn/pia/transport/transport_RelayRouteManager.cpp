@@ -451,8 +451,9 @@ void nn::pia::transport::RelayRouteManager::RelayRouteOptimization(unsigned int 
 // 0x00455DF4 | fefates:bytes [tier B]
 nn::Result nn::pia::transport::RelayRouteManager::SearchRefugeRelayRoute(nn::pia::StationIndex brokenStationIndex)
 {
-    u32 n = GetStationNum();
-    memset(m_pRelayCount, 0, n);
+    u32 stationNum = GetStationNum();
+    u32 n = stationNum;
+    memset(m_pRelayCount, 0, stationNum);
     for (u32 i = 0; i < n; i++) {
         for (u32 j = 0; j < n; j++) {
             u8 relay = m_pRelayRouteTable[i * n + j];
@@ -941,9 +942,10 @@ bool nn::pia::transport::RelayRouteManager::DecideBrokenRouteRelayStation(unsign
 // 0x00456F3C | fefates:bytes [tier B]
 nn::Result nn::pia::transport::RelayRouteManager::UpdateRttBetweenRelayNodeData(const unsigned char* rttTable, unsigned int size)
 {
+    nn::Result result = common::RESULT_INVALID_ARGUMENT;
     u32 n = GetStationNum();
     if (size != n || !common::IsValidPointer(rttTable)) {
-        return common::RESULT_INVALID_ARGUMENT;
+        return result;
     }
     for (u32 i = 0; i < n; i++) {
         m_pRelayNodeRttTable[i] = rttTable[i] << 2;
@@ -1063,61 +1065,73 @@ nn::pia::transport::RelayRouteManager::RelayRouteManager()
 {
 }
 
+// (in the getters below: the error result declared before the station number, and the unused
+// "success" and the copy "stationNum" in the station lists, give the original's registers)
+
 // 0x007356DC | fefates:bytes [tier B]
 nn::Result nn::pia::transport::RelayRouteManager::GetRelayRoute(nn::pia::StationIndex from, nn::pia::StationIndex to, nn::pia::StationIndex* pRelay) const
 {
+    nn::Result result = common::RESULT_INVALID_ARGUMENT;
     u32 n = GetStationNum();
-    if (from >= n || to >= n || !common::IsValidPointer(pRelay)) {
-        return common::RESULT_INVALID_ARGUMENT;
+    if (from < n && to < n && common::IsValidPointer(pRelay)) {
+        *pRelay = static_cast<StationIndex>(m_pRelayRouteTable[from * n + to]);
+        result = nn::Result();
     }
-    *pRelay = static_cast<StationIndex>(m_pRelayRouteTable[from * n + to]);
-    return nn::Result();
+    return result;
 }
 
 // 0x00735738 | fefates:bytes [tier B]
 nn::Result nn::pia::transport::RelayRouteManager::GetDestStationList(nn::pia::StationIndex from, nn::pia::StationIndex relay, unsigned int* pBitmap) const
 {
+    nn::Result result = common::RESULT_INVALID_ARGUMENT;
+    nn::Result success;
     u32 n = GetStationNum();
     if (from >= n || relay >= n || !common::IsValidPointer(pBitmap)) {
-        return common::RESULT_INVALID_ARGUMENT;
+        return result;
     }
     *pBitmap = 0;
-    const u8* pRoutes = &m_pRelayRouteTable[from * n];
     u32 bit = 1;
-    for (u32 i = n; i != 0; i--) {
-        if (*pRoutes++ == relay) {
+    u32 stationNum = n;
+    for (u32 i = 0; i < stationNum; i++) {
+        if (m_pRelayRouteTable[from * stationNum + i] == relay) {
             *pBitmap |= bit;
         }
         bit <<= 1;
     }
-    return nn::Result();
+    return nn::SuccessResult();
 }
 
 // 0x007357C4 | fefates:bytes [tier B]
 nn::Result nn::pia::transport::RelayRouteManager::GetDirectStationList(nn::pia::StationIndex from, unsigned int* pBitmap) const
 {
+    nn::Result result = common::RESULT_INVALID_ARGUMENT;
+    nn::Result success;
     u32 n = GetStationNum();
     if (from >= n || !common::IsValidPointer(pBitmap)) {
-        return common::RESULT_INVALID_ARGUMENT;
+        return result;
     }
     *pBitmap = 0;
-    for (u32 i = 0; i < n; i++) {
-        if (m_pRelayRouteTable[from * n + i] == i) {
-            *pBitmap |= 1 << i;
+    u32 bit = 1;
+    u32 stationNum = n;
+    for (u32 i = 0; i < stationNum; i++) {
+        if (m_pRelayRouteTable[from * stationNum + i] == i) {
+            *pBitmap |= bit;
         }
+        bit <<= 1;
     }
-    return nn::Result();
+    return nn::SuccessResult();
 }
 
 // 0x00735854 | fefates:bytes [tier B]
 nn::Result nn::pia::transport::RelayRouteManager::GetOriginalRelayRoute(nn::pia::StationIndex from, nn::pia::StationIndex to, nn::pia::StationIndex* pRelay) const
 {
+    nn::Result result = common::RESULT_INVALID_ARGUMENT;
     u32 n = GetStationNum();
-    if (from >= n || to >= n || !common::IsValidPointer(pRelay)) {
-        return common::RESULT_INVALID_ARGUMENT;
+    if (from < n && to < n && common::IsValidPointer(pRelay)) {
+        *pRelay = static_cast<StationIndex>(m_pOriginalRelayRouteTable[from * n + to]);
+        result = nn::Result();
     }
-    *pRelay = static_cast<StationIndex>(m_pOriginalRelayRouteTable[from * n + to]);
-    return nn::Result();
+    return result;
 }
 
 // 0x007358B0 | fefates:bytes [tier B]
@@ -1134,17 +1148,22 @@ u32 nn::pia::transport::RelayRouteManager::GetRelayRouteDirectionsSize() const
 // 0x007358F0 | fefates:bytes [tier B]
 nn::Result nn::pia::transport::RelayRouteManager::GetOriginalDirectStationList(nn::pia::StationIndex from, unsigned int* pBitmap) const
 {
+    nn::Result result = common::RESULT_INVALID_ARGUMENT;
+    nn::Result success;
     u32 n = GetStationNum();
     if (from >= n || !common::IsValidPointer(pBitmap)) {
-        return common::RESULT_INVALID_ARGUMENT;
+        return result;
     }
     *pBitmap = 0;
-    for (u32 i = 0; i < n; i++) {
-        if (m_pOriginalRelayRouteTable[from * n + i] == i) {
-            *pBitmap |= 1 << i;
+    u32 bit = 1;
+    u32 stationNum = n;
+    for (u32 i = 0; i < stationNum; i++) {
+        if (m_pOriginalRelayRouteTable[from * stationNum + i] == i) {
+            *pBitmap |= bit;
         }
+        bit <<= 1;
     }
-    return nn::Result();
+    return nn::SuccessResult();
 }
 
 // 0x00735980 (name is ours)

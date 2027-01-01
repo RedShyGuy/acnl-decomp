@@ -398,7 +398,9 @@ void Passport::Trans_ExplainIn()
     m_BadgeExplain.StartAnimation(InOutWindow::ANIM_IN);
     SetFlagVisible(m_Panes[PANE_BADGE_EXPLAIN], true);
     const BadgeIcon* icon = &m_Badges[m_ChosenBadge];
-    m_BadgeExplain.SetBadge(icon->m_Index, icon->m_Level, m_IsMale, &m_Reader);
+    const u8 index = icon->m_Index;
+    const u8 level = icon->m_Level;
+    m_BadgeExplain.SetBadge(index, level, m_IsMale, &m_Reader);
 }
 
 // 0x006AECB4 Out
@@ -724,7 +726,9 @@ void Passport::Trans_ExplainFadeIn()
 {
     m_BadgeExplain.StartAnimation(ExplainWindow::ANIM_FADE_IN);
     const BadgeIcon* icon = &m_Badges[m_ChosenBadge];
-    m_BadgeExplain.SetBadge(icon->m_Index, icon->m_Level, m_IsMale, &m_Reader);
+    const u8 index = icon->m_Index;
+    const u8 level = icon->m_Level;
+    m_BadgeExplain.SetBadge(index, level, m_IsMale, &m_Reader);
 }
 
 // 0x006AF964 (name is ours)
@@ -734,9 +738,8 @@ void Passport::SetDreamTitle()
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(&text, "SYS_2D_UI", SYS_2D_UI_PASSPORT_DREAM_ADDRESS_TITLE, 0);
     script::UiMgr::s_pInstance->End(NULL);
-    ::Layout* profile = &m_ProfileLayout;
-    FitText(profile->FindTextBox("T_dream_00"), &text);
-    FitText(profile->FindTextBox("S_dream_00"), &text);
+    FitText(m_ProfileLayout.FindTextBox("T_dream_00"), &text);
+    FitText(m_ProfileLayout.FindTextBox("S_dream_00"), &text);
     m_DreamText.SetText(&text);
     m_DreamText.CommitText();
     m_DreamShadowText.SetText(&text);
@@ -792,11 +795,12 @@ void Passport::State_ChangeBadge()
 // 0x006AFB60 NeutralProfile
 void Passport::State_NeutralProfile()
 {
-    if (!m_ProfileControl.IsSelectOkDone() && !m_ProfileControl.IsSelectOkOngoing()) {
+    ButtonActionControl* control = &m_ProfileControl;
+    if (!control->IsSelectOkDone() && !control->IsSelectOkOngoing()) {
         ButtonActionControl* tab = &BsMenuMgr::s_pInstance->m_pBsMenuTab->m_ButtonControl1;
         if (!tab->IsSelectOkDone() && !tab->IsSelectOkOngoing() && m_IsSideLocked != true && !m_IsLocked) {
             SimpleCommentWindow* comment = &m_Comment;
-            m_Comment.m_Control.ButtonActionControl::Update();
+            comment->m_Control.ButtonActionControl::Update();
             if (comment->m_Control.m_pCurrent != NULL) {
                 comment->m_Layout.Animate();
             }
@@ -1261,9 +1265,10 @@ Passport::~Passport()
 // (its code lies in front of ButtonActionControl::ResetSelectAll and falls into it)
 void Passport::ResetCommentControl()
 {
-    m_Comment.m_Control.UnselectCurrent();
-    m_Comment.m_Control.ButtonActionControl::Reset();
-    m_Comment.m_Control.ResetSelectAll();
+    SimpleCommentWindow* comment = &m_Comment;
+    comment->m_Control.UnselectCurrent();
+    comment->m_Control.ButtonActionControl::Reset();
+    comment->m_Control.ResetSelectAll();
 }
 
 // 0x006B0470 PlayBadgeSelectAmime

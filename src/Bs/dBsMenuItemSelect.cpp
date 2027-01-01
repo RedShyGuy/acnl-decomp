@@ -25,6 +25,13 @@ const u8 HAND_GRAB_TIMER = 12;
 const u32 WRAP_WAIT_FRAMES = 15;
 // the change animation of the wrapped icon
 const s32 CHANGE_ANIMATION_WRAP = 2;
+
+// no button is selected and all are ready again
+inline void ResetButtons(ButtonActionControl& buttons)
+{
+    buttons.UnselectCurrent();
+    buttons.Reset();
+}
 } // namespace
 
 // 0x00950BAC
@@ -58,9 +65,8 @@ void BsMenuItemSelect::Trans_Idle()
 // 0x002B0168 (name from the table)
 void BsMenuItemSelect::Trans_ButtonIn()
 {
-    ControlButtonBase& buttons = m_Button.m_Control;
-    buttons.StartIn();
-    buttons.SetButtonDisabled(Control2Button::BUTTON_RIGHT, true);
+    m_Button.m_Control.StartIn();
+    m_Button.m_Control.SetButtonDisabled(Control2Button::BUTTON_RIGHT, true);
 }
 
 // 0x002B01C4 (name from the table)
@@ -84,8 +90,8 @@ void BsMenuItemSelect::Trans_ErrorIn()
     g_CommonDialogArg.isCentered = true;
     g_CommonDialogArg.isLast = true;
     g_CommonDialogArg.isIconShown = false;
-    g_CommonDialogArg.wordKind = CommonDialogArg::WORD_KIND_NONE;
     g_CommonDialogArg.okSe = SE_SYS_CANCEL;
+    g_CommonDialogArg.wordKind = CommonDialogArg::WORD_KIND_NONE;
     g_CommonDialogArg.openSound = CommonDialogArg::OPEN_SOUND_ERROR;
     BsMenuMgr::Func6D406C(true);
 }
@@ -125,7 +131,8 @@ void BsMenuItemSelect::Trans_Wrapping()
     SvFgName item(*inventory->GetItem(BsMenuMgr::s_SelectedSlot, NULL));
     item.Wrap();
     Func2BFF98(inventory, BsMenuMgr::s_SelectedSlot, &item, 0, 1);
-    Func2BFF98(inventory, BsMenuMgr::s_Unknown950D48, &SvFgName::s_Empty, 0, 1);
+    const s32 paperSlot = BsMenuMgr::s_Unknown950D48;
+    Func2BFF98(inventory, paperSlot, &SvFgName::s_Empty, 0, 1);
     m_Window.UpdateIcon(BsMenuMgr::s_Unknown950D48);
     m_Window.GetIconNode(BsMenuMgr::s_SelectedSlot)->StartChangeAnimation(CHANGE_ANIMATION_WRAP);
     m_Window.GetIconNode(BsMenuMgr::s_SelectedSlot)->m_IsActive = true;
@@ -160,16 +167,15 @@ void BsMenuItemSelect::State_ButtonOut()
 // 0x002B0484 (name from the table)
 void BsMenuItemSelect::State_ErrorWait()
 {
-    if (BsMenuTab::s_Flags & BsMenuTab::MENU_OUT) {
+    const u32 flags = BsMenuTab::s_Flags;
+    if (flags & BsMenuTab::MENU_OUT) {
         Change(&BsMenuItemSelect::State_ButtonOut);
         return;
     }
     if (BsCommonDialog::GetInstance() != NULL) {
         return;
     }
-    ButtonActionControl* buttons = &m_Button.m_Control;
-    buttons->UnselectCurrent();
-    buttons->Reset();
+    ResetButtons(m_Button.m_Control);
     Change(&BsMenuItemSelect::State_Wait);
 }
 
@@ -300,7 +306,8 @@ void BsMenuItemSelect::State_Wait()
 // 0x002B0204 (name from the table)
 void BsMenuItemSelect::State_ErrorIn()
 {
-    if (BsMenuTab::s_Flags & BsMenuTab::MENU_OUT) {
+    const u32 flags = BsMenuTab::s_Flags;
+    if (flags & BsMenuTab::MENU_OUT) {
         Change(&BsMenuItemSelect::State_ButtonOut);
         return;
     }
@@ -349,10 +356,9 @@ oml::framework::Result BsMenuItemSelect::Initialize()
     m_NameWindow.Setup(NULL);
     m_Title.Setup();
     m_Button.Setup();
-    Control2Button& buttons = m_Button.m_Control;
-    buttons.SetDecide(false, true);
-    buttons.SetText(SYS_2D_UI_BUTTON_QUIT, BsMenuMgr::s_MenuArg, "SYS_2D_UI");
-    buttons.SetButtonDisabled(Control2Button::BUTTON_RIGHT, true);
+    m_Button.m_Control.SetDecide(false, true);
+    m_Button.m_Control.SetText(SYS_2D_UI_BUTTON_QUIT, BsMenuMgr::s_MenuArg, "SYS_2D_UI");
+    m_Button.m_Control.SetButtonDisabled(Control2Button::BUTTON_RIGHT, true);
     SetupTitle();
     m_DisabledMask = BsMenuMgr::s_DisabledPocketSlots;
     BsMenuMgr::s_DisabledPocketSlots = 0;

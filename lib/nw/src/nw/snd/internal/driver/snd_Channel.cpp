@@ -15,6 +15,21 @@ namespace snd {
 namespace internal {
 namespace driver {
 namespace {
+// (inline) the interpolation type of a voice for the one of the hardware (name is ours)
+inline u8 ToVoiceInterpolationType(u8 type)
+{
+    u8 voiceType = 0;
+    switch (type) {
+    case 0:
+        voiceType = 2;
+        break;
+    case 1:
+        voiceType = 1;
+        break;
+    }
+    return voiceType;
+}
+
 // the frames of a DSP ADPCM frame
 const u32 ADPCM_FRAME_SAMPLES = 14;
 // the default key of a note
@@ -421,16 +436,7 @@ void nw::snd::internal::driver::Channel::InitParam(ChannelCallback pCallback, u3
         m_LfoTargets[i] = LFO_TARGET_PITCH;
     }
     m_KeyGroup = 0;
-    u8 interpolationType = 0;
-    switch (HardwareManager::GetInstance().GetInterpolationType()) {
-    case 0:
-        interpolationType = 2;
-        break;
-    case 1:
-        interpolationType = 1;
-        break;
-    }
-    m_InterpolationType = interpolationType;
+    m_InterpolationType = ToVoiceInterpolationType(HardwareManager::GetInstance().GetInterpolationType());
     m_InstrumentVolume = 1.0f;
     m_Velocity = 1.0f;
 }

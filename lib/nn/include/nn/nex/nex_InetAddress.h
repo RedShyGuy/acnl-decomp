@@ -2,8 +2,12 @@
 
 #include "decomp.h"
 #include "byteswap.h"
+#include <string.h>
 #include "nn/nex/nex_RootObject.h"
 #include "nn/nex/nex_String.h"
+#include "nn/nex/nex_StringConversion.h"
+#include "nn/socket/socket_Api.h"
+#include "nn/socket/socket_Types.h"
 
 namespace nn {
 namespace nex {
@@ -33,9 +37,7 @@ public:
     // (inline) a dotted address (see SetAddress) and the port
     InetAddress(const wchar_t* pAddress, unsigned short port)
     {
-        *reinterpret_cast<u32*>(&m_SockAddr) = 0;
-        m_SockAddr.m_Address = 0;
-        m_SockAddr.m_Family = 2;
+        Clear();
         SetAddress(pAddress);
         m_SockAddr.m_Port = ByteSwap16(port);
     }
@@ -61,6 +63,22 @@ public:
     bool IsSame(const InetAddress& other) const { return m_SockAddr.m_Address == other.m_SockAddr.m_Address && m_SockAddr.m_Port == other.m_SockAddr.m_Port; }
     // (inline; the comparison of std::list::remove)
     bool operator==(const InetAddress& other) const { return IsSame(other); }
+
+    // (inline; the name is ours) the dotted address as size characters to pText
+    void GetAddressText(wchar_t* pText, u32 size) const
+    {
+        char text[ADDRESS_LENGTH];
+        nn::socket::InetNtoP(nn::socket::AF_INET, &m_SockAddr.m_Address, text, ADDRESS_LENGTH);
+        StringConversion::Char8_2T(text, pText, size);
+    }
+
+    // (inline; the name is ours) no address and port
+    void Clear()
+    {
+        // the header and the address, not the room behind them
+        memset(&m_SockAddr, 0, 8);
+        m_SockAddr.m_Family = 2;
+    }
 
     SockAddr m_SockAddr; // 0x04
 

@@ -55,10 +55,8 @@ public:
     // 0x007307A8 slot 0x28
     virtual void GetConnectionStatus(nn::pia::local::LocalConnectionStatus* pStatus) const
     {
-        UdsNetworkManager* pThis = const_cast<UdsNetworkManager*>(this);
-        pThis->m_ConnectionStatusCriticalSection.Lock();
+        common::CriticalSection::ScopedLock lock(const_cast<common::CriticalSection&>(m_ConnectionStatusCriticalSection));
         static_cast<UdsNetworkConnectionStatus*>(pStatus)->m_Status = static_cast<const UdsNetworkConnectionStatus*>(m_pConnectionStatus)->m_Status;
-        pThis->m_ConnectionStatusCriticalSection.Unlock();
     }
     // 0x00730E14 slot 0x2C
     virtual bool IsDisconnectedByRequestFromSystem() const
@@ -72,15 +70,18 @@ public:
     // 0x007306B4 slot 0x34
     virtual nn::Result GetApplicationData(void* pBuffer, u32* pSize, u32 bufferSize, const nn::pia::local::LocalNetworkDescription* pDescription) const
     {
-        if (!common::IsValidPointer(pBuffer) || !common::IsValidPointer(pSize) || !common::IsValidPointer(pDescription)) {
+        nn::Result success; // (unused; the original builds its zero here)
+        if (!common::IsValidPointer(pBuffer) || !common::IsValidPointer(pSize)) {
+            return common::RESULT_INVALID_ARGUMENT;
+        }
+        if (!common::IsValidPointer(pDescription)) {
             return common::RESULT_INVALID_ARGUMENT;
         }
         UdsNetworkManager* pThis = const_cast<UdsNetworkManager*>(this);
-        pThis->m_ApplicationDataCriticalSection.Lock();
+        common::CriticalSection::ScopedLock lock(pThis->m_ApplicationDataCriticalSection);
         u32 size = static_cast<const UdsNetworkDescription*>(pDescription)->m_Description.GetApplicationData(m_pApplicationData, m_ApplicationDataSize);
         if (GetBeaconSystemDataSize() >= size) {
             *pSize = 0;
-            pThis->m_ApplicationDataCriticalSection.Unlock();
             return common::RESULT_NO_DATA;
         }
         size -= GetBeaconSystemDataSize();
@@ -89,26 +90,27 @@ public:
         }
         RemoveBeaconSystemData(pBuffer, m_pApplicationData, size);
         *pSize = size;
-        pThis->m_ApplicationDataCriticalSection.Unlock();
-        return nn::Result();
+        return nn::SuccessResult();
     }
     // 0x0073091C slot 0x38
     virtual nn::Result GetApplicationDataSize(u32* pSize, const nn::pia::local::LocalNetworkDescription* pDescription) const
     {
-        if (!common::IsValidPointer(pSize) || !common::IsValidPointer(pDescription)) {
+        nn::Result success; // (unused; the original builds its zero here)
+        if (!common::IsValidPointer(pSize)) {
+            return common::RESULT_INVALID_ARGUMENT;
+        }
+        if (!common::IsValidPointer(pDescription)) {
             return common::RESULT_INVALID_ARGUMENT;
         }
         UdsNetworkManager* pThis = const_cast<UdsNetworkManager*>(this);
-        pThis->m_ApplicationDataCriticalSection.Lock();
+        common::CriticalSection::ScopedLock lock(pThis->m_ApplicationDataCriticalSection);
         u32 size = static_cast<const UdsNetworkDescription*>(pDescription)->m_Description.GetApplicationData(m_pApplicationData, m_ApplicationDataSize);
         if (GetBeaconSystemDataSize() >= size) {
             *pSize = 0;
-            pThis->m_ApplicationDataCriticalSection.Unlock();
             return common::RESULT_NO_DATA;
         }
         *pSize = size - GetBeaconSystemDataSize();
-        pThis->m_ApplicationDataCriticalSection.Unlock();
-        return nn::Result();
+        return nn::SuccessResult();
     }
     // 0x007302E8 slot 0x3C
     virtual const nn::pia::local::LocalBeaconSystemData* GetSystemData(const nn::pia::local::LocalNetworkDescription* pDescription) const
@@ -117,79 +119,80 @@ public:
             return NULL;
         }
         UdsNetworkManager* pThis = const_cast<UdsNetworkManager*>(this);
-        pThis->m_ApplicationDataCriticalSection.Lock();
+        common::CriticalSection::ScopedLock lock(pThis->m_ApplicationDataCriticalSection);
         u32 size = static_cast<const UdsNetworkDescription*>(pDescription)->m_Description.GetApplicationData(m_pApplicationData, m_ApplicationDataSize);
         if (size < GetBeaconSystemDataSize()) {
-            pThis->m_ApplicationDataCriticalSection.Unlock();
             return NULL;
         }
-        nnnstdMemCpy(m_pSystemData, m_pApplicationData, GetBeaconSystemDataSize());
+        LocalBeaconSystemData* pDst = m_pSystemData;
+        const u8* pData = m_pApplicationData;
+        nnnstdMemCpy(pDst, pData, GetBeaconSystemDataSize());
         const LocalBeaconSystemData* pSystemData = m_pSystemData;
-        pThis->m_ApplicationDataCriticalSection.Unlock();
         return pSystemData;
     }
     // 0x00730B18 slot 0x40
     virtual nn::Result GetLocalApplicationData(void* pBuffer, u32* pSize, u32 bufferSize) const
     {
+        nn::Result success; // (unused; the original builds its zero here)
         if (!common::IsValidPointer(pBuffer) || !common::IsValidPointer(pSize)) {
             return common::RESULT_INVALID_ARGUMENT;
         }
         UdsNetworkManager* pThis = const_cast<UdsNetworkManager*>(this);
-        pThis->m_ApplicationDataCriticalSection.Lock();
+        common::CriticalSection::ScopedLock lock(pThis->m_ApplicationDataCriticalSection);
         size_t size = 0;
         nn::Result result = nn::uds::CTR::GetApplicationData(m_pApplicationData, &size, m_ApplicationDataSize);
-        if (result.IsFailure() && result != nn::uds::CTR::RESULT_TOO_LARGE) {
+        if (result.IsFailure()) {
+            // (the beacon without application data is no failure)
+            if (result == nn::uds::CTR::RESULT_TOO_LARGE) {
+                *pSize = 0;
+                return nn::Result();
+            }
             if (result == nn::uds::CTR::RESULT_NOT_AUTHORIZED_STATE) {
-                pThis->m_ApplicationDataCriticalSection.Unlock();
                 return common::RESULT_NOT_IN_COMMUNICATION;
             }
-            result = ConvertUdsResult(result);
-            pThis->m_ApplicationDataCriticalSection.Unlock();
-            return result;
+            return ConvertUdsResult(result);
         }
-        // (the beacon without application data is no failure)
-        if (result.IsFailure() || GetBeaconSystemDataSize() >= size) {
+        if (GetBeaconSystemDataSize() >= size) {
             *pSize = 0;
-            pThis->m_ApplicationDataCriticalSection.Unlock();
             return nn::Result();
         }
         size -= GetBeaconSystemDataSize();
         if (bufferSize < size) {
-            pThis->m_ApplicationDataCriticalSection.Unlock();
             return common::RESULT_INVALID_ARGUMENT;
         }
         RemoveBeaconSystemData(pBuffer, m_pApplicationData, size);
         *pSize = size;
-        pThis->m_ApplicationDataCriticalSection.Unlock();
-        return nn::Result();
+        return nn::SuccessResult();
     }
     // 0x00730CE0 slot 0x44
     virtual nn::Result GetLocalApplicationDataSize(u32* pSize) const
     {
+        nn::Result success; // (unused; the original builds its zero here)
         if (!common::IsValidPointer(pSize)) {
             return common::RESULT_INVALID_ARGUMENT;
         }
         UdsNetworkManager* pThis = const_cast<UdsNetworkManager*>(this);
-        pThis->m_ApplicationDataCriticalSection.Lock();
+        common::CriticalSection::ScopedLock lock(pThis->m_ApplicationDataCriticalSection);
         size_t size = 0;
         nn::Result result = nn::uds::CTR::GetApplicationData(m_pApplicationData, &size, m_ApplicationDataSize);
-        if (result.IsFailure() && result != nn::uds::CTR::RESULT_TOO_LARGE) {
+        if (result.IsFailure()) {
+            // (the beacon without application data is no failure)
+            if (result == nn::uds::CTR::RESULT_TOO_LARGE) {
+                *pSize = 0;
+                return nn::Result();
+            }
             if (result == nn::uds::CTR::RESULT_NOT_AUTHORIZED_STATE) {
-                pThis->m_ApplicationDataCriticalSection.Unlock();
                 return common::RESULT_NOT_IN_COMMUNICATION;
             }
-            result = ConvertUdsResult(result);
-            pThis->m_ApplicationDataCriticalSection.Unlock();
-            return result;
+            return ConvertUdsResult(result);
         }
-        if (result.IsFailure() || GetBeaconSystemDataSize() >= size) {
+        if (GetBeaconSystemDataSize() >= size) {
             *pSize = 0;
-            pThis->m_ApplicationDataCriticalSection.Unlock();
             return nn::Result();
         }
-        *pSize = size - GetBeaconSystemDataSize();
-        pThis->m_ApplicationDataCriticalSection.Unlock();
-        return nn::Result();
+        size -= GetBeaconSystemDataSize();
+        *pSize = size;
+        return nn::SuccessResult();
     }
     virtual nn::Result SetApplicationData(const void* pData, u32 size); // 0x00417E04 slot 0x48
     virtual nn::Result MakeBeaconForCreateNetwork(nn::pia::local::LocalCreateNetworkSetting* pSetting); // 0x00417D6C slot 0x4C
@@ -222,6 +225,7 @@ public:
     // 0x00730590 slot 0x64
     virtual nn::Result GetLinkLevel(u8* pLevel, u32 index, const void* pScanBuffer) const
     {
+        nn::Result success; // (unused; the original builds its zero here)
         if (!common::IsValidPointer(pLevel) || !common::IsValidPointer(pScanBuffer)) {
             return common::RESULT_INVALID_ARGUMENT;
         }
@@ -250,7 +254,8 @@ public:
             return 0;
         }
         u8 channel;
-        if (nn::uds::CTR::GetChannel(&channel).IsFailure()) {
+        // (the sign bit tested as a signed value, as in the original)
+        if (static_cast<s32>(nn::uds::CTR::GetChannel(&channel).GetPrintableBits() & 0x80000000) < 0) {
             return 0;
         }
         return channel;

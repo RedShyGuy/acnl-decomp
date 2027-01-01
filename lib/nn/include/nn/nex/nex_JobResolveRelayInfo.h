@@ -21,6 +21,9 @@ public:
         ADDRESS_TYPE_RELAY_ADDRESS = 1,  // the relay address of the root transport
     };
 
+    // the port of the relay server if the information has none
+    static const u16 DEFAULT_RELAY_PORT;
+
     // the relay server goes to the NAT traversal engine; false if it is unknown
     bool SetRelayAddress(); // 0x00393800 | fefates:bytes-fuzzy [tier B]
     void ResolvedRelayInfo(); // 0x00393950 | fefates:bytes-fuzzy [tier B]

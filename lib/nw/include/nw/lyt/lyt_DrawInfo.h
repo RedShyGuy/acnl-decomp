@@ -21,10 +21,10 @@ class DrawInfo
 public:
     struct Flag
     {
-        u32 isInfluencedAlpha : 1;          // the global alpha applies (a parent influences it)
-        u32 isLocationAdjust : 1;           // panes with FLAG_LOCATION_ADJUST are scaled
-        u32 isInvisiblePaneCalculateMtx : 1; // the matrices of invisible panes are calculated
-        u32 reserve : 29;
+        u8 isInfluencedAlpha : 1;          // the global alpha applies (a parent influences it)
+        u8 isLocationAdjust : 1;           // panes with FLAG_LOCATION_ADJUST are scaled
+        u8 isInvisiblePaneCalculateMtx : 1; // the matrices of invisible panes are calculated
+        u8 reserve : 5;
     };
 
     DrawInfo(); // 0x00132304
@@ -33,6 +33,9 @@ public:
 
     // (a copy out of line for the game: an entry that falls into MTX44CopyAsm; name is ours)
     void SetProjectionMtx(const nn::math::MTX44& mtx); // 0x00148D3C
+    // (inline)
+    void SetLocationAdjust(bool isEnabled) { m_Flag.isLocationAdjust = isEnabled; }
+    void SetLocationAdjustScale(const nn::math::VEC2& scale) { m_LocationAdjustScale = scale; }
 
     nn::math::MTX44 m_ProjMtx;                  // 0x04
     nn::math::MTX34 m_ViewMtx;                  // 0x44

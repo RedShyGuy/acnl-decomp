@@ -9,14 +9,9 @@ namespace nex {
 bool nn::nex::MD5Checksum::ComputeChecksum(const unsigned char** ppData, const unsigned int* pSizes, int count, nn::nex::SignatureBytes& checksum)
 {
     MD5 md5;
-    for (int i = 0; i < count; i++) {
-        if (ppData[i] != NULL && pSizes[i] != 0) {
-            md5.Update(ppData[i], pSizes[i]);
-        }
-    }
-    const u8* pDigest = md5.GetDigest();
+    ChecksumComputeHelper(ppData, pSizes, count, md5);
+    memcpy(checksum.m_Data, md5.m_Digest, MD5::DIGEST_SIZE);
     checksum.m_Size = MD5::DIGEST_SIZE;
-    memcpy(checksum.m_Data, pDigest, MD5::DIGEST_SIZE);
     return true;
 }
 
@@ -25,7 +20,8 @@ bool nn::nex::MD5Checksum::ComputeChecksum(const nn::nex::Buffer& input, nn::nex
 {
     MD5 md5;
     md5.Update(input.m_pData + input.m_HeaderSize, input.m_ContentSize);
-    pOutput->AppendData(md5.GetDigest(), MD5::DIGEST_SIZE, static_cast<unsigned>(-1));
+    md5.GetDigest();
+    pOutput->AppendData(md5.m_Digest, MD5::DIGEST_SIZE, static_cast<unsigned>(-1));
     return true;
 }
 

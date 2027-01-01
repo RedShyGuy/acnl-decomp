@@ -133,9 +133,12 @@ nn::pia::common::ExecuteResult nn::pia::session::DestroyMeshJob::WaitDestroyResp
 
 // 0x00431540 | fefates:bytes [tier B]
 nn::pia::session::DestroyMeshJob::DestroyMeshJob()
-    : m_pCallContext(NULL), m_Deadline(), m_TimeoutMSec(5000), m_IsWaitingResponse(false), m_IsRunning(false), m_IsSystem(false)
+    : m_pCallContext(NULL), m_Deadline(), m_TimeoutMSec(5000)
 {
     memset(m_IsWaitingStation, 0, sizeof(m_IsWaitingStation));
+    m_IsWaitingResponse = false;
+    m_IsRunning = false;
+    m_IsSystem = false;
 }
 
 // 0x0043159C

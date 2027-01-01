@@ -23,7 +23,7 @@ public:
 
     // (inline in NATTraversalEngine::ProcessPendingURLs) the call of pContext starts
     JobCheckAndRelay(CallContext* pContext, const qList<StationURL>& urls, const StationURL& url)
-        : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_Deadline(0), m_URLs(urls), m_URL(url)
+        : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_Deadline(), m_URLs(urls), m_URL(url)
     {
         pContext->InitiateCall();
         m_CallContextId = pContext->m_Id;

@@ -96,6 +96,16 @@ const SvFgName* Func720E88(const SvFgName* islandBox, u32 index)
 // Items
 
 namespace {
+// (inline) the kind of an item (KIND_DEFAULT when it has none)
+inline u8 GetKindInline(const SvFgName& item)
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(item);
+    if (entry == NULL || entry->kind >= item::KIND_END) {
+        return item::KIND_DEFAULT;
+    }
+    return entry->kind;
+}
+
 // (inline) item::GetIndex
 inline s32 GetIndexInline(const SvFgName& item)
 {
@@ -103,8 +113,20 @@ inline s32 GetIndexInline(const SvFgName& item)
     if (entry == NULL) {
         return -1;
     }
+    const s32 name = item.id & ~0x8000;
     const u8 kind = entry->kind < item::KIND_END ? entry->kind : static_cast<u8>(item::KIND_DEFAULT);
-    return (item.id & ~0x8000) - Func5360A8(kind)->first;
+    return name - Func5360A8(kind)->first;
+}
+
+// (inline) the item of a kind with the same index as another item
+inline u16 GetItemOfKind(const SvFgName& item, u8 kind)
+{
+    const s32 index = GetIndexInline(item);
+    const ItemNameRange* range = Func5360A8(kind);
+    if (static_cast<u32>(index) < range->count) {
+        return range->first + index;
+    }
+    return SvFgName::NAME_EMPTY;
 }
 
 } // namespace
@@ -112,26 +134,29 @@ inline s32 GetIndexInline(const SvFgName& item)
 // (the single fruit of a basket of fruit: the same index in the kind KIND_FRUIT / KIND_GOOD_FRUIT; NAME_EMPTY for other
 // items)
 // 0x0076A3EC
-u16 Func76A3EC(SvFgName item)
+u16 Func76A3EC(const SvFgName& item)
 {
-    const item::ParamItemEntry* entry = item::GetParamItemEntry(item);
-    if (entry != NULL && entry->kind < item::KIND_END) {
-        u8 fruitKind;
-        switch (entry->kind) {
-        case item::KIND_MT_FRUIT:
-            fruitKind = item::KIND_FRUIT;
-            break;
-        case item::KIND_GOOD_MT_FRUIT:
-            fruitKind = item::KIND_GOOD_FRUIT;
-            break;
-        default:
-            return SvFgName::NAME_EMPTY;
-        }
-        const s32 index = GetIndexInline(item);
-        const ItemNameRange* range = Func5360A8(fruitKind);
-        if (static_cast<u32>(index) < range->count) {
-            return range->first + index;
-        }
+    const u8 kind = GetKindInline(item);
+    if (kind == item::KIND_MT_FRUIT) {
+        return GetItemOfKind(item, item::KIND_FRUIT);
+    }
+    if (kind == item::KIND_GOOD_MT_FRUIT) {
+        return GetItemOfKind(item, item::KIND_GOOD_FRUIT);
+    }
+    return SvFgName::NAME_EMPTY;
+}
+
+// (the basket of a single fruit: the same index in the kind KIND_MT_FRUIT / KIND_GOOD_MT_FRUIT; NAME_EMPTY for other
+// items)
+// 0x0076B5AC
+u16 Func76B5AC(const SvFgName& item)
+{
+    const u8 kind = GetKindInline(item);
+    if (kind == item::KIND_FRUIT) {
+        return GetItemOfKind(item, item::KIND_MT_FRUIT);
+    }
+    if (kind == item::KIND_GOOD_FRUIT) {
+        return GetItemOfKind(item, item::KIND_GOOD_MT_FRUIT);
     }
     return SvFgName::NAME_EMPTY;
 }

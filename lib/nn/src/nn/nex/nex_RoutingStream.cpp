@@ -19,6 +19,14 @@ u32 RoutingStream::s_CleanupPeriod = 0;
 u32 RoutingStream::s_RouteTimeout = 10000;
 // 0x0096C9F0 (name is ours)
 u32 RoutingStream::s_MaxRoutes = 0;
+// 0x0096C9F4 (name is ours)
+u32 RoutingStream::s_Unknown0x96C9F4 = 0;
+
+// (the original has more statics that only functions use that the linker removed; name is ours)
+void nn::nex::RoutingStream::ResetUnknownStatics()
+{
+    s_Unknown0x96C9F4 = 0;
+}
 
 namespace {
 // the type of the stream
@@ -234,7 +242,7 @@ void nn::nex::RoutingStream::DoWork()
 nn::nex::RoutingStream::RoutingStream()
     : Stream(static_cast<Type>(TYPE)), m_Lock(1), m_RoutingTable(GetSettings(static_cast<Type>(1))->m_MaxSilenceTime * 3), m_pTransport(NULL), m_pFilter(NULL)
 {
-    m_LastCleanup = Time(0);
+    m_LastCleanup = Time();
 }
 
 // 0x0036D22C slot 0x00 | fefates:callseq

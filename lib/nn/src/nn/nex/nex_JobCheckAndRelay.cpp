@@ -24,6 +24,9 @@ void nn::nex::JobCheckAndRelay::Fail()
     CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
         pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(qResult::FAILURE), false);
+        Job* pJob = this;
+        pJob->SetState(STATE_COMPLETED);
+        return;
     }
     SetState(STATE_COMPLETED);
 }
@@ -68,13 +71,13 @@ void nn::nex::JobCheckAndRelay::WaitForProbes()
     bool isFailed = true;
     bool isSucceeded = false;
     for (qList<StationURL>::iterator it = m_URLs.begin(); it != m_URLs.end(); ++it) {
-        u32 rvcid = it->GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0);
+        u32 rvcid = it->GetParamValue(StationURLKey::RV_CONNECTION_ID, 0);
         URLProbe* pProbe = NULL;
         s32 result = -1;
         {
             ScopedCS lock(Scheduler::GetInstance()->m_Lock);
             for (qList<URLProbe>::iterator itProbe = pEngine->m_FinishedProbes.begin(); itProbe != pEngine->m_FinishedProbes.end(); ++itProbe) {
-                if (itProbe->m_URL.GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0) == rvcid) {
+                if (itProbe->m_URL.GetParamValue(StationURLKey::RV_CONNECTION_ID, 0) == rvcid) {
                     pProbe = &*itProbe;
                     break;
                 }
@@ -132,7 +135,7 @@ void nn::nex::JobCheckAndRelay::SendProbeRequest()
             // the NAT maps the next destination to the next port
             m_URL.SetPortNumber(static_cast<u16>(properties.m_PublicPort + properties.m_PortIncrement));
             pInterface->RelayProbeRequest(m_URLs, m_URL);
-            if (m_URL.GetParamValue(StationURL::KEY_PROBE_REQUEST_INITIATION, 0) == 0) {
+            if (m_URL.GetParamValue(StationURLKey::PROBE_REQUEST_INITIATION, 0) == 0) {
                 pEngine->StartSendProbe(m_URLs.front());
             }
             SetStepInline(&JobCheckAndRelay::WaitForProbes, "");

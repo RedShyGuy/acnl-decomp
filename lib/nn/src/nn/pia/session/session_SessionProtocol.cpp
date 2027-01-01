@@ -690,15 +690,18 @@ nn::Result nn::pia::session::SessionProtocol::SendMessage(u8 type, u8 phase, con
     if (result.IsFailure()) {
         return result;
     }
-    transport::ReliableSlidingWindow* pWindow = GetWindow(entry.m_StationIndex);
+    StationIndex index = entry.m_StationIndex;
+    transport::ReliableSlidingWindow* pWindow = GetWindow(index);
     if (!pWindow->IsInCommunication()) {
         return common::RESULT_INVALID_STATE;
     }
-    m_Buffer[0] = type;
-    m_Buffer[1] = phase;
-    m_Buffer[2] = value;
-    common::serializeU64(&m_Buffer[3], localStationId.ToU64());
-    return pWindow->PushData(m_Buffer, 11);
+    u8* pBuffer = m_Buffer;
+    pBuffer[0] = type;
+    pBuffer[1] = phase;
+    pBuffer[2] = value;
+    u8* pData = &pBuffer[3];
+    common::serializeU64(pData, localStationId.ToU64());
+    return pWindow->PushData(pBuffer, 11);
 }
 
 // 0x004359DC (name is ours)
@@ -742,14 +745,17 @@ nn::Result nn::pia::session::SessionProtocol::SendMessage22(u8 phase, const Stat
     if (result.IsFailure()) {
         return result;
     }
-    transport::ReliableSlidingWindow* pWindow = GetWindow(entry.m_StationIndex);
+    StationIndex index = entry.m_StationIndex;
+    transport::ReliableSlidingWindow* pWindow = GetWindow(index);
     if (!pWindow->IsInCommunication()) {
         return common::RESULT_INVALID_STATE;
     }
-    m_Buffer[0] = MESSAGE_TYPE_22;
-    m_Buffer[1] = phase;
-    common::serializeU64(&m_Buffer[2], localStationId.ToU64());
-    return pWindow->PushData(m_Buffer, 10);
+    u8* pBuffer = m_Buffer;
+    pBuffer[0] = MESSAGE_TYPE_22;
+    pBuffer[1] = phase;
+    u8* pData = &pBuffer[2];
+    common::serializeU64(pData, localStationId.ToU64());
+    return pWindow->PushData(pBuffer, 10);
 }
 
 // 0x00435EEC (name is ours)
@@ -836,15 +842,18 @@ nn::Result nn::pia::session::SessionProtocol::SendMessage19(u8 phase, const Stat
     if (result.IsFailure()) {
         return result;
     }
-    transport::ReliableSlidingWindow* pWindow = GetWindow(entry.m_StationIndex);
+    StationIndex index = entry.m_StationIndex;
+    transport::ReliableSlidingWindow* pWindow = GetWindow(index);
     if (!pWindow->IsInCommunication()) {
         return common::RESULT_INVALID_STATE;
     }
-    m_Buffer[0] = MESSAGE_TYPE_19;
-    m_Buffer[1] = phase;
-    m_Buffer[2] = value;
-    common::serializeU64(&m_Buffer[3], localStationId.ToU64());
-    return pWindow->PushData(m_Buffer, 11);
+    u8* pBuffer = m_Buffer;
+    pBuffer[0] = MESSAGE_TYPE_19;
+    pBuffer[1] = phase;
+    pBuffer[2] = value;
+    u8* pData = &pBuffer[3];
+    common::serializeU64(pData, localStationId.ToU64());
+    return pWindow->PushData(pBuffer, 11);
 }
 
 // 0x00436414 (name is ours)

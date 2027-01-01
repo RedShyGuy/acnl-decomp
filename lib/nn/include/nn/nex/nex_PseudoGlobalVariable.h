@@ -61,6 +61,10 @@ public:
     }
     virtual void AllocateValues()
     {
+        if (s_ContextCount == static_cast<u32>(-1)) {
+            // (never the case; the original makes an array that it does not use)
+            new (std::nothrow) T0[s_ContextCount];
+        }
         m_pValues = static_cast<T0*>(MemoryManager::Allocate(s_ContextCount * sizeof(T0)));
         for (u32 i = 0; i < s_ContextCount; i++) {
             ::new (static_cast<void*>(&m_pValues[i])) T0(m_DefaultValue);
@@ -85,10 +89,21 @@ public:
     T0& Get()
     {
         u32 context = PseudoSingleton::GetCurrentContext();
-        if (context != 0) {
-            return m_pValues[context];
+        if (context == 0) {
+            return m_Value;
         }
-        return m_Value;
+        return m_pValues[context];
+    }
+    // (inline) sets the value of the current context
+    PseudoGlobalVariable& operator=(const T0& value)
+    {
+        u32 context = PseudoSingleton::GetCurrentContext();
+        if (context != 0) {
+            m_pValues[context] = value;
+        } else {
+            m_Value = value;
+        }
+        return *this;
     }
 
     T0* m_pValues;     // 0x08

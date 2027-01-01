@@ -223,6 +223,16 @@ void ChoiceStandard::SetupTexts()
     m_CancelItem.Process(m_pPhrase, m_pRecept, m_pSeq);
 }
 
+// (inline, name is ours) calls the function of a state from a table, if it has one
+template <typename T, typename Func>
+inline void CallStateFunc(T* object, const Func* table, u8 state)
+{
+    Func func = table[state];
+    if (func != NULL) {
+        (object->*func)();
+    }
+}
+
 // 0x005E55B8 (name is ours)
 void ChoiceStandard::RunStateMachine()
 {
@@ -231,13 +241,10 @@ void ChoiceStandard::RunStateMachine()
         (this->*update)();
     }
     if (m_NextState != STATE_NUM) {
-        u8 state = m_NextState;
-        m_State = state;
+        m_State = m_NextState;
+        const s32 state = m_State;
         m_NextState = STATE_NUM;
-        StateFunc enter = s_EnterFuncs[state];
-        if (enter != NULL) {
-            (this->*enter)();
-        }
+        CallStateFunc(this, s_EnterFuncs, state);
     }
 }
 

@@ -143,12 +143,10 @@ nn::nex::BitStream::BitStream(nn::nex::Buffer* pBuffer) : m_pBuffer(pBuffer)
 }
 
 // 0x003D6670 | fefates:bytes [tier B]
-nn::nex::BitStream::BitStream() : m_pBuffer(new Buffer())
+nn::nex::BitStream::BitStream()
 {
-    m_IsError = false;
-    m_BitLength = 0;
-    m_ByteIndex = 0;
-    m_BitIndex = 7;
+    m_pBuffer = new Buffer();
+    Clear();
 }
 
 // 0x003D6734 slot 0x00

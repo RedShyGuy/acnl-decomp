@@ -31,10 +31,11 @@ void nn::nex::OutputFormat::vf_0x08(wchar_t* pBuffer, u32 size)
 void nn::nex::OutputFormat::AppendText(wchar_t* pBuffer, u32 size, const wchar_t* pText)
 {
     u32 length = wcslen(pBuffer);
-    if (size - length == 0) {
+    u32 remaining = size - length;
+    if (remaining == 0) {
         return;
     }
-    swprintf(pBuffer + length, size - length, L"%ls", pText);
+    swprintf(pBuffer + length, remaining, L"%ls", pText);
 }
 
 // 0x0035D5E8

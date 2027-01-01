@@ -32,6 +32,14 @@ inline BsHandCursor* GetHandCursor()
 {
     return BsMenuMgr::Get()->m_pBsHandCursor;
 }
+
+// (inline) the button is shown as pressed or not
+inline void ShowPressed(ButtonActionNode* node, bool pressed)
+{
+    node->m_IsPressed = pressed;
+    node->Animate(node->m_TouchOk, node->m_IsPressed);
+    node->Animate(node->m_SelectOk, node->m_IsPressed);
+}
 } // namespace
 
 // the frames a touched icon is held / a pressed icon is held with the cursor before it is picked up
@@ -598,10 +606,7 @@ void DragIconControl::Cancel()
         GetCurrentIcon()->SetAttached(true);
         if (GetCurrentIcon()->IsOkOngoing()) {
             GetCurrentIcon()->EndSelectOk();
-            DragIconNode* node = GetCurrentIcon();
-            node->m_IsPressed = false;
-            node->Animate(node->m_TouchOk, node->m_IsPressed);
-            node->Animate(node->m_SelectOk, node->m_IsPressed);
+            ShowPressed(GetCurrentIcon(), false);
             GetCurrentIcon()->ButtonActionNode::Select(false);
         }
     }

@@ -11,7 +11,7 @@ const u32 DISPATCH_TIMEOUT = 100;
 } // namespace
 
 // 0x0096C98C (name is ours)
-u32 Scheduler::SchedulerWorkerThread::s_SleepTime = 8;
+u32 Scheduler::s_WorkerThreadSleepTime = 8;
 
 // 0x0036FA3C
 // 0x003D879C (deleting dtor)
@@ -33,7 +33,7 @@ void nn::nex::Scheduler::SchedulerWorkerThread::OnThreadStart()
 void nn::nex::Scheduler::SchedulerWorkerThread::DoWork()
 {
     m_pScheduler->Dispatch(DISPATCH_TIMEOUT, 0);
-    Sleep(s_SleepTime);
+    Sleep(s_WorkerThreadSleepTime);
 }
 
 } // namespace nex

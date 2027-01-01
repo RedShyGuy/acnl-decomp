@@ -110,9 +110,11 @@ SaveProcess::~SaveProcess()
 // 0x001D3B44 (name is ours)
 void SaveProcess::Finish(bool endAccess)
 {
-    if (endAccess && g_SvIsArchiveMounted) {
-        SvSaveIo::EndAccess();
-        g_SvIsArchiveMounted = false;
+    if (endAccess) {
+        if (g_SvIsArchiveMounted) {
+            SvSaveIo::EndAccess();
+            g_SvIsArchiveMounted = false;
+        }
     }
     if (m_pRequest->m_Result == SvStepInner::RESULT_OK) {
         if (m_pRequest->m_OnSuccess != NULL) {

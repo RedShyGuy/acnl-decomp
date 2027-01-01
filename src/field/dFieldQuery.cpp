@@ -118,11 +118,15 @@ inline bool HasAutoCampAcreInline()
     return false;
 }
 
-// (inline) the owner of the house of a stage (GetHouseOwner; 4: no player house)
-inline u32 GetHouseOwnerOf(stage::Name name)
+// (inline) the owner of the house of a stage as the u8 of SvPlayerHouseList::Get (4: no player house; GetHouseOwner is
+// the u32 form)
+inline u8 GetHouseOwnerOf(stage::Name name)
 {
     const FieldName field = GetFieldName(name);
-    return IsPlayerHouseField(field) ? g_FieldHouses[field] : 4;
+    if (!IsPlayerHouseField(field)) {
+        return 4;
+    }
+    return g_FieldHouses[field];
 }
 
 // the rooms of a house (SvRoomIndex)
@@ -337,7 +341,8 @@ SvPlayerHouse* GetHouseOfStage(stage::Name name)
 {
     const FieldName field = GetFieldName(name);
     if (IsPlayerHouseField(field)) {
-        return GetGardenData()->GetPlayerHouse(g_FieldHouses[field]);
+        const u8 owner = g_FieldHouses[field];
+        return GetGardenData()->townData.playerHouses.Get(owner);
     }
     if (stage::IsKind(stage::KIND_MODEL_HOUSE, name)) {
         ModelHouseData* house = static_cast<ModelHouseData*>(Func6CC658(stage::GetLastStructure()));
@@ -625,7 +630,7 @@ void Func6FA450(s32 x, s32 z, Field* field)
         return;
     }
     const item::ParamFgEntry* param = item::GetParamFgEntry(*item);
-    if (param == NULL || !(param->unk_0xF & 8)) {
+    if (param == NULL || !((param->unk_0xF >> 3) & 1)) {
         return;
     }
     if (fgobj::Proc::Exists()) {
@@ -761,7 +766,7 @@ void Func6FA944(s32 x, s32 z, Field* field)
         return;
     }
     const item::ParamFgEntry* param = item::GetParamFgEntry(*item);
-    if (param == NULL || !(param->unk_0xF & 8)) {
+    if (param == NULL || !((param->unk_0xF >> 3) & 1)) {
         return;
     }
     field->PlaceItem(SvFgName::s_Empty, x, z, 0);
@@ -904,7 +909,8 @@ void Func6FAD4C(s32* x, s32* z)
 // 0x006FAF5C
 u32 GetHouseOwner(stage::Name name)
 {
-    return GetHouseOwnerOf(name);
+    const FieldName field = GetFieldName(name);
+    return IsPlayerHouseField(field) ? g_FieldHouses[field] : 4;
 }
 
 // 0x006FAF80 (name is ours)
@@ -1209,12 +1215,12 @@ bool Func6FBAB8(s32 x, s32 z)
 }
 
 // 0x006FBB80
-u32 Func6FBB80(u32 stage)
+u32 Func6FBB80(stage::Name stage)
 {
-    if (stage::IsKind(stage::KIND_PLAYER_HOUSE, static_cast<stage::Name>(stage))) {
-        return g_FieldRooms[GetFieldName(static_cast<stage::Name>(stage))];
+    if (stage::IsKind(stage::KIND_PLAYER_HOUSE, stage)) {
+        return g_FieldRooms[GetFieldName(stage)];
     }
-    if (stage::IsKind(stage::KIND_MODEL_HOUSE, static_cast<stage::Name>(stage))) {
+    if (stage::IsKind(stage::KIND_MODEL_HOUSE, stage)) {
         if (stage == stage::NAME_MODEL_HOUSE_1F) {
             return SV_ROOM_MAIN;
         }
@@ -1246,47 +1252,53 @@ u8 Func6FBC1C(u32 fieldName)
 // 0x006FBC2C (name is ours)
 bool GetEastDoorUnitBounds(s32* minX, s32* minZ, s32* maxX, s32* maxZ, stage::Name stage)
 {
-    if (!stage::IsKind(stage::KIND_PLAYER_HOUSE, stage::GetCurrent())) {
-        return false;
-    }
-    const u32 room = Func6FBB80(stage);
-    if (room == SV_ROOM_MAIN) {
-        const u32 owner = GetHouseOwnerOf(stage);
-        SvPlayerHouse* house = GetGardenData()->GetPlayerHouse(owner);
-        if (!Func305240(house->GetRoom(SV_ROOM_RIGHT))) {
-            return false;
+    if (stage::IsKind(stage::KIND_PLAYER_HOUSE, stage::GetCurrent())) {
+        const u32 room = Func6FBB80(stage);
+        if (room == SV_ROOM_MAIN) {
+            const u8 owner = GetHouseOwnerOf(stage);
+            SvPlayerHouse* house = GetGardenData()->townData.playerHouses.Get(owner);
+            if (Func305240(house->GetRoom(SV_ROOM_RIGHT))) {
+                *minX = 13;
+                *minZ = 10;
+                *maxX = 13;
+                *maxZ = 11;
+                return true;
+            }
+        } else if (room == SV_ROOM_LEFT) {
+            *minX = 13;
+            *minZ = 10;
+            *maxX = 13;
+            *maxZ = 11;
+            return true;
         }
-    } else if (room != SV_ROOM_LEFT) {
-        return false;
     }
-    *minX = 13;
-    *minZ = 10;
-    *maxX = 13;
-    *maxZ = 11;
-    return true;
+    return false;
 }
 
 // 0x006FBCFC (name is ours)
 bool GetWestDoorUnitBounds(s32* minX, s32* minZ, s32* maxX, s32* maxZ, stage::Name stage)
 {
-    if (!stage::IsKind(stage::KIND_PLAYER_HOUSE, stage::GetCurrent())) {
-        return false;
-    }
-    const u32 room = Func6FBB80(stage);
-    if (room == SV_ROOM_MAIN) {
-        const u32 owner = GetHouseOwnerOf(stage);
-        SvPlayerHouse* house = GetGardenData()->GetPlayerHouse(owner);
-        if (!Func305240(house->GetRoom(SV_ROOM_LEFT))) {
-            return false;
+    if (stage::IsKind(stage::KIND_PLAYER_HOUSE, stage::GetCurrent())) {
+        const u32 room = Func6FBB80(stage);
+        if (room == SV_ROOM_MAIN) {
+            const u8 owner = GetHouseOwnerOf(stage);
+            SvPlayerHouse* house = GetGardenData()->townData.playerHouses.Get(owner);
+            if (Func305240(house->GetRoom(SV_ROOM_LEFT))) {
+                *minX = 2;
+                *minZ = 10;
+                *maxX = 2;
+                *maxZ = 11;
+                return true;
+            }
+        } else if (room == SV_ROOM_RIGHT) {
+            *minX = 2;
+            *minZ = 10;
+            *maxX = 2;
+            *maxZ = 11;
+            return true;
         }
-    } else if (room != SV_ROOM_RIGHT) {
-        return false;
     }
-    *minX = 2;
-    *minZ = 10;
-    *maxX = 2;
-    *maxZ = 11;
-    return true;
+    return false;
 }
 
 // 0x006FBDCC
@@ -1298,39 +1310,34 @@ stage::Name ftr::GetPlayerHouseRoomStage(u32 player, u32 room)
 // 0x006FBE14 (name is ours)
 bool GetNorthDoorUnitBounds(s32* minX, s32* minZ, s32* maxX, s32* maxZ, stage::Name stage)
 {
-    if (!stage::IsKind(stage::KIND_PLAYER_HOUSE, stage::GetCurrent())) {
-        return false;
+    if (stage::IsKind(stage::KIND_PLAYER_HOUSE, stage::GetCurrent()) && Func6FBB80(stage) == SV_ROOM_MAIN) {
+        const u8 owner = GetHouseOwnerOf(stage);
+        SvPlayerHouse* house = GetGardenData()->townData.playerHouses.Get(owner);
+        if (Func305240(house->GetRoom(SV_ROOM_BACK))) {
+            *minX = 7;
+            *minZ = 3;
+            *maxX = 8;
+            *maxZ = 3;
+            return true;
+        }
     }
-    if (Func6FBB80(stage) != SV_ROOM_MAIN) {
-        return false;
-    }
-    const u32 owner = GetHouseOwnerOf(stage);
-    SvPlayerHouse* house = GetGardenData()->GetPlayerHouse(owner);
-    if (!Func305240(house->GetRoom(SV_ROOM_BACK))) {
-        return false;
-    }
-    *minX = 7;
-    *minZ = 3;
-    *maxX = 8;
-    *maxZ = 3;
-    return true;
+    return false;
 }
 
 // 0x006FBEC8 (name is ours)
 bool GetSouthDoorUnitBounds(s32* minX, s32* minZ, s32* maxX, s32* maxZ, stage::Name stage)
 {
-    if (!stage::IsKind(stage::KIND_PLAYER_HOUSE, stage::GetCurrent())) {
-        return false;
+    if (stage::IsKind(stage::KIND_PLAYER_HOUSE, stage::GetCurrent())) {
+        const u32 room = Func6FBB80(stage);
+        if (room == SV_ROOM_MAIN || room == SV_ROOM_BASEMENT || room == SV_ROOM_BACK || room == SV_ROOM_UPSTAIRS) {
+            *minX = 7;
+            *minZ = 15;
+            *maxX = 8;
+            *maxZ = 15;
+            return true;
+        }
     }
-    const u32 room = Func6FBB80(stage);
-    if (room != SV_ROOM_MAIN && room != SV_ROOM_BASEMENT && room != SV_ROOM_BACK && room != SV_ROOM_UPSTAIRS) {
-        return false;
-    }
-    *minX = 7;
-    *minZ = 15;
-    *maxX = 8;
-    *maxZ = 15;
-    return true;
+    return false;
 }
 
 // 0x006FBF44
@@ -1421,27 +1428,28 @@ bool IsDreamOrFirstDay()
     return true;
 }
 
+// (inline; name is ours) the attribute 3 in one of the two units north of the unit
+static inline bool IsNorthAttribute03(s32 x, s32 z, FieldName field)
+{
+    const FieldAttribute north = FdInfo::GetAttribute(x, z - 1, field);
+    const FieldAttribute north2 = FdInfo::GetAttribute(x, z - 2, field);
+    return north == FIELD_ATTRIBUTE_UNKNOWN_03 || north2 == FIELD_ATTRIBUTE_UNKNOWN_03;
+}
+
 // 0x002FE848 (name is ours)
 bool Func2FE848(s32 x, s32 z, FieldName field)
 {
-    if (FdInfo::GetAttribute(x, z - 1, field) == FIELD_ATTRIBUTE_UNKNOWN_03 ||
-        FdInfo::GetAttribute(x, z - 2, field) == FIELD_ATTRIBUTE_UNKNOWN_03) {
+    if (IsNorthAttribute03(x, z, field)) {
         return false;
     }
-    if (FdInfo::GetAttribute(x, z - 1, field) == FIELD_ATTRIBUTE_UNKNOWN_03 ||
-        FdInfo::GetAttribute(x, z - 2, field) == FIELD_ATTRIBUTE_UNKNOWN_03) {
-        return false;
-    }
-    return GetAttribute95EB3C(FdInfo::GetAttribute(x, z, field)) == 0;
+    return GetGroundKind(x, z, field) == 0;
 }
 
 // (two attributes north of the unit are tested first: the attribute 3 there gives GROUND_KIND_UNKNOWN_2)
 // 0x00300B7C (name is ours)
 GroundKind GetGroundKind(s32 x, s32 z, FieldName field)
 {
-    const FieldAttribute north = FdInfo::GetAttribute(x, z - 1, field);
-    const FieldAttribute north2 = FdInfo::GetAttribute(x, z - 2, field);
-    if (north == FIELD_ATTRIBUTE_UNKNOWN_03 || north2 == FIELD_ATTRIBUTE_UNKNOWN_03) {
+    if (IsNorthAttribute03(x, z, field)) {
         return GROUND_KIND_UNKNOWN_2;
     }
     return static_cast<GroundKind>(GetAttribute95EB3C(FdInfo::GetAttribute(x, z, field)));
@@ -1468,9 +1476,7 @@ u8 GetAttribute95E93EAt(const nn::math::VEC3& wpos, FieldName field)
 // 0x003000F0 (name is ours)
 bool HasAttributeFlag02At(s32 x, s32 z, FieldName field)
 {
-    FieldAttribute north1 = FdInfo::GetAttribute(x, z - 1, field);
-    FieldAttribute north2 = FdInfo::GetAttribute(x, z - 2, field);
-    if (north1 == FIELD_ATTRIBUTE_UNKNOWN_03 || north2 == FIELD_ATTRIBUTE_UNKNOWN_03) {
+    if (IsNorthAttribute03(x, z, field)) {
         return false;
     }
     return HasAttributeFlag02(FdInfo::GetAttribute(x, z, field));
@@ -1479,48 +1485,65 @@ bool HasAttributeFlag02At(s32 x, s32 z, FieldName field)
 // 0x002FF1B8 (name is ours)
 u8 GetAttribute95EA3DAt(s32 x, s32 z, FieldName field)
 {
-    FieldAttribute north1 = FdInfo::GetAttribute(x, z - 1, field);
-    FieldAttribute north2 = FdInfo::GetAttribute(x, z - 2, field);
-    if (north1 == FIELD_ATTRIBUTE_UNKNOWN_03 || north2 == FIELD_ATTRIBUTE_UNKNOWN_03) {
+    if (IsNorthAttribute03(x, z, field)) {
         return 0;
     }
     return GetAttribute95EA3D(FdInfo::GetAttribute(x, z, field));
 }
 
-// 0x005CEC3C (name is ours)
-bool HasAttributeFlag04At(s32 x, s32 z, FieldName field)
+// (inline; names are ours) the parts of HasAttributeFlag04At
+static inline bool IsFlatUnit(FieldName field, s32 blockX, s32 blockZ, s32 unitX, s32 unitZ)
 {
-    FieldAttribute north1 = FdInfo::GetAttribute(x, z - 1, field);
-    FieldAttribute north2 = FdInfo::GetAttribute(x, z - 2, field);
-    if (north1 == FIELD_ATTRIBUTE_UNKNOWN_03 || north2 == FIELD_ATTRIBUTE_UNKNOWN_03) {
-        return false;
-    }
-    s32 blockX = 0;
-    s32 blockZ = 0;
-    s32 unitX = 0;
-    s32 unitZ = 0;
-    FdInfo::ToBlockAndLocalUnit(blockX, blockZ, unitX, unitZ, x, z);
     Field* fieldObj = stage::GetField(field);
     if (fieldObj == NULL) {
         return false;
     }
     JmpBlock* block = fieldObj->GetJmpBlock(blockX, blockZ);
-    if (block == NULL || !block->IsFlat(unitX, unitZ)) {
+    return block != NULL && block->IsFlat(unitX, unitZ);
+}
+
+static inline bool IsFlatAt(s32 x, s32 z, FieldName field)
+{
+    s32 blockX = 0;
+    s32 blockZ = 0;
+    s32 unitX = 0;
+    s32 unitZ = 0;
+    FdInfo::ToBlockAndLocalUnit(blockX, blockZ, unitX, unitZ, x, z);
+    return IsFlatUnit(field, blockX, blockZ, unitX, unitZ);
+}
+
+static inline bool IsTownCurrent()
+{
+    Field* town = stage::GetField(FIELD_NAME_TOWN);
+    if (town == NULL) {
         return false;
     }
+    Field* current = stage::GetField(FIELD_NAME_CURRENT);
+    if (current == NULL) {
+        return false;
+    }
+    return town == current;
+}
+
+// the town, or the current field while it is the town
+static inline bool IsTownField(FieldName field)
+{
     if (field == FIELD_NAME_CURRENT) {
-        Field* field1 = stage::GetField(FIELD_NAME_TOWN);
-        if (field1 == NULL) {
-            return false;
-        }
-        Field* current = stage::GetField(FIELD_NAME_CURRENT);
-        if (current == NULL) {
-            return false;
-        }
-        if (field1 != current) {
-            return false;
-        }
-    } else if (field != 1) {
+        return IsTownCurrent();
+    }
+    return field == FIELD_NAME_TOWN;
+}
+
+// 0x005CEC3C (name is ours)
+bool HasAttributeFlag04At(s32 x, s32 z, FieldName field)
+{
+    if (IsNorthAttribute03(x, z, field)) {
+        return false;
+    }
+    if (!IsFlatAt(x, z, field)) {
+        return false;
+    }
+    if (!IsTownField(field)) {
         return false;
     }
     return HasAttributeFlag04(FdInfo::GetAttribute(x, z, field));

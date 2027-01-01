@@ -75,29 +75,6 @@ u16 CFL_GetAvailableOfficialDataNum()
     return num;
 }
 
-// 0x00153DF4 | nintendogs:bytes-fuzzy [tier B]
-bool CFL_SearchOfficialData(u16* index, const CFLiCreateID* id)
-{
-    bool found = false;
-    if (id == NULL || !CFL_IsAvailable()) {
-        return found;
-    }
-    CFLiDatabase* db = s_pDatabase;
-    if (db == NULL || CFLi_GetFileBroken(1) || CFLi_GetFileBroken(0)) {
-        return found;
-    }
-    for (int i = 0; i < CFL_DATABASE_OWNED_NUM; i++) {
-        if (CFL_IsAvailableOfficialData(i) && CFLi_IsSameMiiID(&db->official.owned[i].core.createID, id)) {
-            found = true;
-            if (index != NULL) {
-                *index = i;
-            }
-            break;
-        }
-    }
-    return found;
-}
-
 // 0x0015337C | nintendogs:bytes [tier B]
 s32 CFL_GetStoreData(CFLStoreData* store, int source, u16 index)
 {

@@ -127,7 +127,9 @@ public:
     {
         m_PriorityList.Erase(pSound);
         pSound->Finalize();
-        m_FreeList.PushBack(pSound);
+        // (through a reference: the original passes the list, its end and the node in that order)
+        SoundList& freeList = m_FreeList;
+        freeList.PushBack(pSound);
     }
 
     void* m_pBuffer;          // 0x00

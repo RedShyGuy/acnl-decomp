@@ -48,7 +48,7 @@ s32 g_BulletinBoardPostCount = -1;
 // (its own static initializer 0x00785418 sets the seed 100 with Random::Init; GCC builds it at compile time)
 // 0x00785418 (static initializer)
 // 0x00953BEC
-math::Random g_DayRandom(100);
+DayRandomProxy g_DayRandom(100);
 
 // 0x002FD6C8 (name is ours)
 void SeedDayRandom(const nn::fnd::DateTimeParameters* date, u32 salt)

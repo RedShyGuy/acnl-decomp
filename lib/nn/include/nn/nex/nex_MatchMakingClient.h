@@ -48,7 +48,7 @@ public:
     bool FindBySingleID(nn::nex::ProtocolCallContext* pContext, u32 gatheringId,
                         nn::nex::AnyObjectHolder<nn::nex::Gathering, nn::nex::String>* pGathering); // 0x003870AC
     // a prototype of a gathering type for the any adapter
-    static bool RegisterPrototype(nn::nex::Gathering* pPrototype); // 0x00387008
+    bool RegisterPrototype(nn::nex::Gathering* pPrototype); // 0x00387008
 
     MatchMakingProtocolClient m_Protocol;       // 0x10
     MatchMakingProtocolExtClient m_ExtProtocol; // 0x54

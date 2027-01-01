@@ -17,7 +17,11 @@ template <int SIZE>
 class LiteByteStream : public ::nn::nex::RootObject
 {
 public:
-    LiteByteStream() : m_Position(0), m_IsError(false) {}
+    LiteByteStream()
+    {
+        m_Position = 0;
+        m_IsError = false;
+    }
     virtual ~LiteByteStream() {}
 
     // (out of line)

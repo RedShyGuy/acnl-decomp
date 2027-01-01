@@ -16,8 +16,7 @@ bool ftr::ResLoader::MakePath(sead::BufferedSafeStringBase<char>* path, const Sv
 {
     const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
     if (entry != NULL && entry->ftr < AcFtr::FTR_KIND_NUM && entry->ftr == AcFtr::FTR_KIND_MANNEQUIN) {
-        sead::StringFormatter formatter(path);
-        formatter.append("Ftr/TotalMannequin/mnqn_pedestal.bcres").flush();
+        sead::StringFormatter(path).append("Ftr/TotalMannequin/mnqn_pedestal.bcres").flush();
         return true;
     }
     const char* name = Func53670C(item);
@@ -25,19 +24,16 @@ bool ftr::ResLoader::MakePath(sead::BufferedSafeStringBase<char>* path, const Sv
         return false;
     }
     {
-        sead::StringFormatter formatter(path);
-        formatter.append("Item/Model/%s.bcres").append(name).flush();
+        sead::StringFormatter(path).append("Item/Model/%s.bcres").append(name).flush();
     }
     if (item->Func76D664()) {
         switch (Func76C5F8(item)) {
         case REMAKE_KIND_METAL: {
-            sead::StringFormatter formatter(path);
-            formatter.append("Item/Model/%s_mtl.bcres").append(name).flush();
+            sead::StringFormatter(path).append("Item/Model/%s_mtl.bcres").append(name).flush();
             break;
         }
         case REMAKE_KIND_GEM: {
-            sead::StringFormatter formatter(path);
-            formatter.append("Item/Model/%s_jwl.bcres").append(name).flush();
+            sead::StringFormatter(path).append("Item/Model/%s_jwl.bcres").append(name).flush();
             break;
         }
         }

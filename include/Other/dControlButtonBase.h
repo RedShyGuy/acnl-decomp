@@ -10,6 +10,9 @@ namespace nw {
 namespace font {
 class Font;
 } // namespace font
+namespace lyt {
+class Pane;
+} // namespace lyt
 } // namespace nw
 
 // A control over an array of CommonButtonSingle with a state machine of its own (member and helper names are ours).
@@ -72,6 +75,52 @@ public:
     void State_Select(); // 0x002F7BA4 select
     void Enter_Select(); // 0x002CD224
 
+protected:
+    // (inline in Control2Button / Control3Button) one value for each button
+    void SetSeOks(const SeID* values)
+    {
+        for (s32 i = 0; i < m_ButtonNum; i++) {
+            CommonButtonSingle& button = m_pButtons[i];
+            button.SetSeOk(values[i]);
+            button.SetOkSoundEnabled(true);
+        }
+    }
+    void SetDecides(const bool* values)
+    {
+        for (s32 i = 0; i < m_ButtonNum; i++) {
+            m_pButtons[i].SetDecide(values[i]);
+        }
+    }
+    void SetSes(const SeID* values)
+    {
+        for (s32 i = 0; i < m_ButtonNum; i++) {
+            CommonButtonSingle& button = m_pButtons[i];
+            button.SetSe(values[i]);
+            button.SetSoundEnabled(true);
+            button.m_SoundMode = true;
+        }
+    }
+    void SetInputs(const u32* values)
+    {
+        for (s32 i = 0; i < m_ButtonNum; i++) {
+            CommonButtonSingle& button = m_pButtons[i];
+            button.m_Input = values[i];
+        }
+    }
+    void SetTexts(const s32* values, const char* label)
+    {
+        for (s32 i = 0; i < m_ButtonNum; i++) {
+            m_pButtons[i].SetText(values[i], label);
+        }
+    }
+    void SetPanesOfButtons(nw::lyt::Pane* const* values)
+    {
+        for (s32 i = 0; i < m_ButtonNum; i++) {
+            m_pButtons[i].SetPane(values[i]);
+        }
+    }
+
+public:
     typedef ::state::Mode<ControlButtonBase>::Info StateInfo;
     static const StateInfo s_StateInfos[4];
 

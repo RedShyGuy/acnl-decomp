@@ -16,6 +16,15 @@ namespace {
 // the wait before the listener gets the meta binary again (ms)
 const int LISTENER_WAIT_TIME = 16;
 
+// (inline) the data ID of the object: with version 1 the one of the reply of PrepareGetObject, if it has one
+inline u32 GetDataId(const DataStorePrepareGetParamV1& param, const DataStoreReqGetInfoV1&)
+{
+    return param.m_DataId;
+}
+inline u64 GetDataId(const DataStorePrepareGetParam& param, const DataStoreReqGetInfo& reqGetInfo)
+{
+    return reqGetInfo.m_DataId == 0 ? param.m_DataId : reqGetInfo.m_DataId;
+}
 // (inline) PrepareGetObject of the version of the parameters
 inline bool PrepareGetObject(DataStoreLogicServerClientInterface* pClient, ProtocolCallContext* pContext, const DataStorePrepareGetParamV1& param,
                              DataStoreReqGetInfoV1* pReqGetInfo)
@@ -127,7 +136,7 @@ bool nn::nex::JobDataStoreGetObject<Traits>::ProcessResponse(const unsigned char
     if (m_pListener != NULL) {
         if (m_IsFirst) {
             m_IsFirst = false;
-            TDataId dataId = m_Param.m_DataId;
+            TDataId dataId = GetDataId(m_Param, m_ReqGetInfo);
             if (m_GetsMeta) {
                 m_pListener->BeginInternal(dataId, m_ReqGetInfo.m_Size, m_AdditionalMeta.m_OwnerId, m_AdditionalMeta.m_DataType, m_AdditionalMeta.m_Version, true);
                 if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
@@ -145,17 +154,18 @@ bool nn::nex::JobDataStoreGetObject<Traits>::ProcessResponse(const unsigned char
         }
         return isProcessed;
     }
-    if (m_pBuffer == NULL) {
+    u8* pBuffer;
+    if ((pBuffer = m_pBuffer) == NULL) {
         return true;
     }
-    if (m_ReceivedSize + size > m_BufferSize) {
-        m_IsBufferTooSmall = true;
-        m_ProtocolCallContext.Cancel(CallContext::STATE_CANCELLED);
-        return false;
+    if (m_ReceivedSize + size <= m_BufferSize) {
+        memcpy(pBuffer + m_ReceivedSize, pData, size);
+        m_ReceivedSize += size;
+        return true;
     }
-    memcpy(m_pBuffer + m_ReceivedSize, pData, size);
-    m_ReceivedSize += size;
-    return true;
+    m_IsBufferTooSmall = true;
+    m_ProtocolCallContext.Cancel(CallContext::STATE_CANCELLED);
+    return false;
 }
 
 template <typename Traits>
@@ -194,7 +204,7 @@ void nn::nex::JobDataStoreGetObject<Traits>::StepProcessMetaBinary()
     if (m_pListener != NULL) {
         if (m_IsFirst) {
             m_IsFirst = false;
-            TDataId dataId = m_Param.m_DataId;
+            TDataId dataId = GetDataId(m_Param, m_ReqGetInfo);
             m_pListener->BeginInternal(dataId, metaBinary.size(), m_AdditionalMeta.m_OwnerId, m_AdditionalMeta.m_DataType, m_AdditionalMeta.m_Version, false);
             if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
                 CompleteJob(qResult(RESULT_CANCELLED));

@@ -16,7 +16,11 @@ class Timeout : public ::nn::nex::RootObject
 {
 public:
     // (inline)
-    Timeout() : m_Interval(0), m_RelativeTime(0), m_pCore(Core::GetInstance()) {}
+    Timeout()
+    {
+        m_Interval = 0;
+        m_pCore = Core::GetInstance();
+    }
     virtual ~Timeout(); // 0x003D3814 slot 0x00
     // 0x003D37F0 slot 0x04 (deleting dtor)
 
@@ -27,7 +31,7 @@ public:
     u32 m_Interval;          // 0x04 (ms; the retransmission interval of a packet)
     Time m_Unknown0x08;      // 0x08
     Time m_ExpirationTime;   // 0x10 (0: none)
-    s64 m_RelativeTime;      // 0x18
+    Time m_RelativeTime;     // 0x18
     Core* m_pCore;           // 0x20
 };
 ASSERT_SIZE(Timeout, 0x28);

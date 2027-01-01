@@ -3,6 +3,20 @@
 
 namespace nn {
 namespace nex {
+// (inline) DDLStructure::EndExtract with the flag loaded before the comparisons, as in the original. A function of its
+// own for each user: ARMCC allocates the registers differently for a function with more than one call.
+static inline void EndExtractPasswordInfo(Message* pMessage, u32 start, u32 size)
+{
+    u32 end = start + size;
+    bool error = true;
+    u32 position = pMessage->m_Position;
+    if (position <= end && pMessage->m_pBuffer->m_ContentSize >= end) {
+        pMessage->m_Position = end;
+        return;
+    }
+    pMessage->m_IsError = error;
+}
+
 // 0x003BBC00
 void nn::nex::_DDL_DataStorePasswordInfo::Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStorePasswordInfo* pData)
 {
@@ -36,7 +50,7 @@ void nn::nex::_DDL_DataStorePasswordInfo::Extract(nn::nex::Message* pMessage, nn
         return;
     }
     if (!isWithoutHeader) {
-        DDLStructure::EndExtract(pMessage, start, size);
+        EndExtractPasswordInfo(pMessage, start, size);
     }
 }
 

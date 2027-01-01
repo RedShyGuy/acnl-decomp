@@ -28,7 +28,8 @@ void ControlButtonBase::Enter_Idle()
 // 0x002CD1B4
 void ControlButtonBase::SetButtonInactive(s32 index, bool inactive)
 {
-    m_pButtons[index].m_IsActive = !inactive;
+    CommonButtonSingle& button = m_pButtons[index];
+    button.m_IsActive = !inactive;
 }
 
 // 0x002CD1D0
@@ -36,7 +37,8 @@ void ControlButtonBase::SetButtonsVisible(bool visible)
 {
     for (s32 i = 0; i < m_ButtonNum; i++) {
         m_pButtons[i].SetVisible(visible);
-        m_pButtons[i].m_IsActive = visible;
+        CommonButtonSingle& button = m_pButtons[i];
+        button.m_IsActive = visible;
     }
 }
 
@@ -49,7 +51,7 @@ void ControlButtonBase::Enter_Select()
 // 0x002CD23C
 void ControlButtonBase::SetButtonDisabled(s32 index, bool disabled)
 {
-    m_pButtons[index].m_IsActive = !disabled;
+    SetButtonInactive(index, disabled);
     m_pButtons[index].SetDisabled(disabled);
 }
 
@@ -149,8 +151,9 @@ bool ControlButtonBase::StartIn()
 // 0x002CD8AC (name is ours)
 void ControlButtonBase::SetButtonOkSound(SeID se, s32 index)
 {
-    m_pButtons[index].m_SeOk = se;
-    m_pButtons[index].m_OkSoundEnabled = true;
+    CommonButtonSingle& button = m_pButtons[index];
+    button.SetSeOk(se);
+    button.SetOkSoundEnabled(true);
 }
 
 // 0x002CD8D8
@@ -220,7 +223,8 @@ void ControlButtonBase::SetVisibleNum(s32 num)
     m_FirstVisible = m_ButtonNum - num;
     for (s32 i = 0; i < m_ButtonNum; i++) {
         m_pButtons[i].SetVisible(m_FirstVisible <= i);
-        m_pButtons[i].m_IsActive = m_FirstVisible <= i;
+        CommonButtonSingle& button = m_pButtons[i];
+        button.m_IsActive = m_FirstVisible <= i;
     }
 }
 
@@ -254,8 +258,5 @@ bool ControlButtonBase::IsBusy() const
 // 0x0071FBC8
 u8 ControlButtonBase::GetDecidedIndex() const
 {
-    if (m_pCurrent != NULL && IsSelectOkDone()) {
-        return m_pCurrent->m_Index;
-    }
-    return 2;
+    return m_pCurrent != NULL && IsSelectOkDone() ? m_pCurrent->m_Index : 2;
 }

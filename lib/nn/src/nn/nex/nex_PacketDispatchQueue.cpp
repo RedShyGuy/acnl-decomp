@@ -12,8 +12,10 @@ inline bool IsNotBefore(u16 a, u16 b)
 } // namespace
 
 // 0x00394534 | mk7dlp:bytes [tier A]
-nn::nex::PacketDispatchQueue::PacketDispatchQueue() : m_NextSequenceId(1)
+nn::nex::PacketDispatchQueue::PacketDispatchQueue()
 {
+    SequenceId* pNextSequenceId = &m_NextSequenceId;
+    pNextSequenceId->m_Value = 1;
 }
 
 // 0x003941B8 | fefates:bytes [tier B]
@@ -21,9 +23,10 @@ nn::nex::PacketIn* nn::nex::PacketDispatchQueue::GetNextToDispatch()
 {
     PacketIn* pPacket = NULL;
     PacketMap::iterator it = m_Packets.find(m_NextSequenceId);
-    if (it != m_Packets.end()) {
-        m_NextSequenceId.m_Value++;
+    PacketMap::iterator end = m_Packets.end();
+    if (!(it == end)) {
         pPacket = it->second;
+        m_NextSequenceId.m_Value++;
     }
     return pPacket;
 }

@@ -42,7 +42,7 @@ public:
 
 private:
     // the animation at frame on the group of index (bound, set, the layout animated and unbound again)
-    void SetCountFrame(u32 index, f32 frame);
+    void SetCountFrame(u32 index, bool isShown);
 
     // the groups of the numbers
     static const char* s_CountGroups[COUNT_NUM];

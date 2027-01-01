@@ -8,7 +8,6 @@
 #include "nw/gfx/res/gfx_ResTexture.h"
 #include "Other/dHeapInit.h"
 #include "Other/dProcMgr.h"
-#include "Other/dSystemTask.h"
 #include "Other/dToolBankExtern.h"
 #include "Other/dWorldCurve.h"
 #include "sead/seadExpHeap.h"
@@ -21,6 +20,10 @@
 #include <math.h>
 
 extern const nn::math::VEC3 VEC3_ZERO;
+// g_SystemTaskState.systemHeap of Other/dSystemTask.h. This unit loads the address of the pointer itself, as for a
+// global of its own and not for a member of the state
+// 0x0095D3F8 (name is ours)
+extern sead::Heap* g_SystemHeap;
 
 namespace {
 
@@ -53,7 +56,7 @@ math::Angle16Vec3 g_FlagCreateRotation = {{0}, {0}, {0}};
 oml::framework::Process* BsFlag::Create(const nn::math::VEC3* position, const nn::math::VEC3* offset,
                                         const math::Angle16Vec3* rotation, oml::framework::Process* parent, u32 kind)
 {
-    sead::ScopedCurrentHeapSetter setter(g_SystemTaskState.systemHeap);
+    sead::ScopedCurrentHeapSetter setter(g_SystemHeap);
     if (position != NULL) {
         g_FlagCreatePosition.x = position->x;
         g_FlagCreatePosition.y = position->y;

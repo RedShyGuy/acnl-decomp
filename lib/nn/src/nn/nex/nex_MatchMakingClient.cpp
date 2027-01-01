@@ -11,9 +11,9 @@ namespace nn {
 namespace nex {
 namespace {
 // (inline) the prototype is deleted if the adapter does not take it
-inline void RegisterPrototypeInline(Gathering* pPrototype)
+inline void RegisterPrototypeInline(MatchMakingClient& client, Gathering* pPrototype)
 {
-    if (!AnyGatheringAdapter::s_Instance.RegisterPrototype(pPrototype) && pPrototype != NULL) {
+    if (!client.RegisterPrototype(pPrototype) && pPrototype != NULL) {
         delete pPrototype;
     }
 }
@@ -92,9 +92,9 @@ nn::nex::MatchMakingClient::MatchMakingClient() : ServiceClient(SERVICE_CLIENT_I
     ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     // the first user registers the prototypes
     if (AnyGatheringAdapter::RegisterUse() == 1) {
-        RegisterPrototypeInline(new Gathering());
-        RegisterPrototypeInline(new DynamicGathering());
-        RegisterPrototypeInline(new GameSession());
+        RegisterPrototypeInline(*this, new Gathering());
+        RegisterPrototypeInline(*this, new DynamicGathering());
+        RegisterPrototypeInline(*this, new GameSession());
     }
     GetProtocolRegistry()->RegisterProtocol(PROTOCOL_ID, new MatchMakingProtocolClient(0));
     GetProtocolRegistry()->RegisterProtocol(EXT_PROTOCOL_ID, new MatchMakingProtocolExtClient(0));

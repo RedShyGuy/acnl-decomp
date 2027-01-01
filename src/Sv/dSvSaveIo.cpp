@@ -78,8 +78,9 @@ s32 SvSaveIo::WriteMinigameData()
 {
     const u32 offset = SvGetMinigameDataOffset();
     SvGetSaveMemoryChecked();
+    SvGardenData* garden = GetGardenData();
     const u32 size = sizeof(SvMinigameData);
-    void* data = SvPrepareSaveWrite(&GetGardenData()->minigameData, size, offset);
+    void* data = SvPrepareSaveWrite(&garden->minigameData, size, offset);
     return WriteFile(g_SvGardenPlusFileName, SvGetMinigameDataOffset(), data, size, false);
 }
 
@@ -112,8 +113,9 @@ s32 SvSaveIo::WriteUnk52BB0()
 {
     const u32 offset = SvGetUnk52BB0Offset();
     SvGetSaveMemoryChecked();
+    SvGardenData* garden = GetGardenData();
     const u32 size = sizeof(SvGardenDataUnk52BB0);
-    void* data = SvPrepareSaveWrite(&GetGardenData()->unk_0x52BB0, size, offset);
+    void* data = SvPrepareSaveWrite(&garden->unk_0x52BB0, size, offset);
     return WriteFile(g_SvGardenPlusFileName, SvGetUnk52BB0Offset(), data, size, false);
 }
 
@@ -121,8 +123,9 @@ s32 SvSaveIo::WriteUnk52BB0()
 s32 SvSaveIo::WriteSharedUnk24()
 {
     const u32 offset = SvGetSharedUnk24Offset();
+    const void* shared = SvGetSharedUnk24();
     const u32 size = 0xBE8;
-    void* data = SvPrepareSaveWrite(SvGetSharedUnk24(), size, offset);
+    void* data = SvPrepareSaveWrite(shared, size, offset);
     return WriteFile(g_SvGardenPlusFileName, SvGetSharedUnk24Offset(), data, size, false);
 }
 
@@ -144,8 +147,9 @@ sead::FileDevice* SvSaveIo::GetDevice()
 s32 SvSaveIo::WriteSharedData()
 {
     const u32 offset = SvGetSharedDataOffset();
+    const SvSharedData* sharedData = &GetGardenPlus()->sharedData;
     const u32 size = 0x181E0;
-    void* data = SvPrepareSaveWrite(&GetGardenPlus()->sharedData, size, offset);
+    void* data = SvPrepareSaveWrite(sharedData, size, offset);
     return WriteFile(g_SvGardenPlusFileName, SvGetSharedDataOffset2(), data, size, false);
 }
 
@@ -494,8 +498,9 @@ s32 SvSaveIo::WriteGardenPlus()
 s32 SvSaveIo::WriteNpcData()
 {
     const u32 offset = SvGetNpcDataOffset();
+    SvGardenPlus* plus = GetGardenPlus();
     const u32 size = 0x22BCC;
-    void* data = SvPrepareSaveWrite(&GetGardenPlus()->data.npcData, size, offset);
+    void* data = SvPrepareSaveWrite(&plus->data.npcData, size, offset);
     return WriteFile(g_SvGardenPlusFileName, SvGetNpcDataOffset(), data, size, false);
 }
 

@@ -585,7 +585,7 @@ void AcNpcNml::FeelingCtrl::StateWorry(AcNpcNml* npc)
         return;
     }
     StartEffect(npc, PARTICLE_CG_MP_MU);
-    if (npc->m_pModel->IsAnimFramePassed(0, 0.0f)) {
+    if (npc->m_pModel->IsAnimFramePassed(0.0f, 0)) {
         npc->m_Audio.StartSound(SE_ACT_FEEL_MU);
     }
 }

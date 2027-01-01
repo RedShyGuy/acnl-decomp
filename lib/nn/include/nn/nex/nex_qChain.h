@@ -40,30 +40,29 @@ public:
         bool operator==(const iterator& other) const { return m_p == other.m_p; }
         bool operator!=(const iterator& other) const { return m_p != other.m_p; }
 
+        iterator& operator++()
+        {
+            m_p = Policy::Next(m_p);
+            return *this;
+        }
         T m_p;
     };
 
     qChain() : m_pFirst(NULL), m_pLast(NULL), m_pEnd(NULL), m_Count(0) {}
-    virtual ~qChain()
-    {
-        iterator it = begin();
-        while (it != end()) {
-            it = erase(it);
-        }
-    }
+    virtual ~qChain();
 
     iterator begin() const { return iterator(m_pFirst); }
-    iterator end() const { return iterator(m_pEnd); }
+    const iterator& end() const { return reinterpret_cast<const iterator&>(m_pEnd); }
     u32 size() const { return m_Count; }
 
     void push_back(T p)
     {
-        if (m_pFirst == m_pEnd) {
-            m_pFirst = p;
-            m_pLast = p;
-        } else {
+        if (m_pFirst != m_pEnd) {
             Policy::Next(m_pLast) = p;
             Policy::Prev(p) = m_pLast;
+            m_pLast = p;
+        } else {
+            m_pFirst = p;
             m_pLast = p;
         }
         m_Count++;
@@ -85,21 +84,20 @@ public:
     iterator erase(iterator it) { return EraseInline(it); }
     iterator EraseInline(iterator it)
     {
-        T p = *it;
-        T prev = Policy::Prev(p);
-        iterator next(Policy::Next(p));
+        T prev = Policy::Prev(*it);
+        iterator next(Policy::Next(*it));
         if (prev != NULL) {
             Policy::Next(prev) = *next;
         }
-        Policy::Prev(p) = NULL;
+        Policy::Prev(*it) = NULL;
         if (*next != NULL) {
             Policy::Prev(*next) = prev;
         }
-        Policy::Next(p) = NULL;
-        if (m_pFirst == p) {
+        Policy::Next(*it) = NULL;
+        if (m_pFirst == *it) {
             m_pFirst = *next;
         }
-        if (m_pLast == p) {
+        if (m_pLast == *it) {
             m_pLast = prev;
         }
         m_Count--;
@@ -125,5 +123,16 @@ public:
     T m_pEnd;    // 0x0C (always null)
     u32 m_Count; // 0x10
 };
+
+// (the original calls it out of line)
+template <typename T, typename Policy>
+__attribute__((noinline)) qChain<T, Policy>::~qChain()
+{
+    T p = *begin();
+    T pEnd = *end();
+    while (p != pEnd) {
+        p = *erase(p);
+    }
+}
 } // namespace nex
 } // namespace nn

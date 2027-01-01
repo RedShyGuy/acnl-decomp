@@ -16,6 +16,12 @@ inline s32 MultiplyGain(s32 value, s32 gain)
     const s32 result = ((value >= 0 ? value : -value) * gain) >> 7;
     return value < 0 ? -result : result;
 }
+
+// a gain outside [0, 1] (inline)
+__forceinline bool IsInvalidGain(f32 value)
+{
+    return value < 0.0f || value > 1.0f;
+}
 } // namespace
 
 // 0x004653F4 | nintendogs:bytes [confirmed by fefates] [tier A]
@@ -113,10 +119,10 @@ void nn::snd::CTR::FxDelay::Finalize()
 // 0x00465638 | nintendogs:bytes [confirmed by fefates] [tier A]
 bool nn::snd::CTR::FxDelay::SetParam(const Param& param)
 {
-    if (param.m_Damping < 0.0f || param.m_Damping > 1.0f) {
+    if (IsInvalidGain(param.m_Damping)) {
         return false;
     }
-    if (param.m_FeedbackGain < 0.0f || param.m_FeedbackGain > 1.0f) {
+    if (IsInvalidGain(param.m_FeedbackGain)) {
         return false;
     }
     // while active, within the work buffer
@@ -132,7 +138,7 @@ bool nn::snd::CTR::FxDelay::SetParam(const Param& param)
     if (m_DelayFrames == 0) {
         m_DelayFrames = 1;
     }
-    m_ChannelCount = param.m_IsEnableSurround ? 4 : 2;
+    m_ChannelCount = !param.m_IsEnableSurround ? 2 : 4;
     m_Feedback = static_cast<s32>(param.m_FeedbackGain * 128.0f);
     f32 damping = param.m_Damping;
     if (damping > DAMPING_MAX) {

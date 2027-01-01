@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "List/dInstSelect.h"
+#include "List/dCatalogWord.h"
 #include "List/dTab.h"
 #include "script/dWordFix.h"
 
@@ -38,7 +39,7 @@ public:
     }
     bool IsDeciding() // 0x0070E5C4 slot 0x1C
     {
-        return m_Control.IsSelectOkDone() || m_Control.IsSelectOkOngoing() || m_Tab.IsBusy();
+        return IsChoosing(m_Control) || m_Tab.IsBusy();
     }
     s32 GetSelectedId() const // 0x0070E638 slot 0x20
     {
@@ -63,13 +64,13 @@ public:
     script::WordFix<33>* m_pNames[PART_NUM];            // 0x26C4
     u16* m_pIds[PART_NUM];                              // 0x26E4
     s32 m_ItemNums[TAB_NUM];                            // 0x2704
-    script::WordFix<33> m_TopsNames[TOPS_MAX];          // 0x2720
-    script::WordFix<33> m_BottomsNames[BOTTOMS_MAX];    // 0xD84C
-    script::WordFix<33> m_OnePieceNames[ONE_PIECE_MAX]; // 0x105F0
-    script::WordFix<33> m_CapNames[CAP_MAX];            // 0x12C64
-    script::WordFix<33> m_AcceNames[ACCE_MAX];          // 0x1807C
-    script::WordFix<33> m_ShoesNames[SHOES_MAX];        // 0x19554 shoes and socks
-    script::WordFix<33> m_UmbrellaNames[UMBRELLA_MAX];  // 0x1BD38
+    CatalogWord m_TopsNames[TOPS_MAX];          // 0x2720
+    CatalogWord m_BottomsNames[BOTTOMS_MAX];    // 0xD84C
+    CatalogWord m_OnePieceNames[ONE_PIECE_MAX]; // 0x105F0
+    CatalogWord m_CapNames[CAP_MAX];            // 0x12C64
+    CatalogWord m_AcceNames[ACCE_MAX];          // 0x1807C
+    CatalogWord m_ShoesNames[SHOES_MAX];        // 0x19554 shoes and socks
+    CatalogWord m_UmbrellaNames[UMBRELLA_MAX];  // 0x1BD38
     u16 m_TopsIds[TOPS_MAX];                            // 0x1CA84
     u16 m_BottomsIds[BOTTOMS_MAX];                      // 0x1CE5E
     u16 m_OnePieceIds[ONE_PIECE_MAX];                   // 0x1CF5C

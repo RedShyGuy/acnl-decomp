@@ -138,11 +138,10 @@ nn::nex::EndPoint* nn::nex::SecureStream::CreateEndPoint(const nn::nex::StationU
 // 0x003609C4 slot 0x84 (name is ours)
 bool nn::nex::SecureStream::HasCredentials()
 {
-    Credentials* pCredentials = m_pCredentials;
-    if (pCredentials == NULL || pCredentials->m_ConnectionId == 0) {
-        return false;
+    if (m_pCredentials != NULL && m_pCredentials->m_ConnectionId != 0 && m_pCredentials->m_PrincipalId != 0) {
+        return true;
     }
-    return pCredentials->m_PrincipalId != 0;
+    return false;
 }
 
 // 0x00360908 slot 0x88 (name is ours)

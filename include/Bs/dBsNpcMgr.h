@@ -253,7 +253,8 @@ public:
     // unit found by a road search (not when the bit of the house in VisitorLocalInfo::GetByte42 is set; meaning open)
     bool CreatePlayerGhostInHouse(); // 0x00117B00 (Thumb)
     // an actor of the process class with arg as a child, added to m_Npcs (the other places have it inline)
-    void CreateNpc(ProcName name, u32 arg, const nn::math::VEC3* position, const math::Angle16Vec3* rotation); // 0x0069605C
+    oml::framework::Process* CreateNpc(ProcName name, u32 arg, const nn::math::VEC3* position,
+                                       const math::Angle16Vec3* rotation); // 0x0069605C
     // the end of a fall into a pitfall / the start of an emoticon of the player (only player 1 offline)
     void OnFallToPitfall(); // 0x0069A254
     void OnPlayerStartEmoticon(u8 emoticon, s32 player); // 0x0069A2C4
@@ -522,7 +523,7 @@ public:
 
 inline void BsNpcMgr::ForeachImpl(NpcForeachFunction& func)
 {
-    for (AcNpc** it = m_Npcs.first; it != m_Npcs.last; it++) {
+    for (AcNpc** it = m_Npcs.first, **end = m_Npcs.last; it != end; it++) {
         if (*it != NULL) {
             func.Invoke(*it);
         }

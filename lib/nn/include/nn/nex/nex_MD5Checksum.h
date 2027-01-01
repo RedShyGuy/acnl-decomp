@@ -23,12 +23,18 @@ public:
     virtual u32 ComputeChecksumForTransportArray(const unsigned char** ppData, const unsigned int* pSizes, int count)
     {
         MD5 md5;
+        ChecksumComputeHelper(ppData, pSizes, count, md5);
+        return *reinterpret_cast<const u32*>(md5.m_Digest);
+    }
+    // (inline; named after the one of MD5ChecksumWithKey) finishes the MD5 of the arrays
+    static void ChecksumComputeHelper(const unsigned char** ppData, const unsigned int* pSizes, int count, MD5& md5)
+    {
         for (int i = 0; i < count; i++) {
             if (ppData[i] != NULL && pSizes[i] != 0) {
                 md5.Update(ppData[i], pSizes[i]);
             }
         }
-        return *reinterpret_cast<const u32*>(md5.GetDigest());
+        md5.GetDigest();
     }
     virtual u32 GetChecksumLength(); // 0x00358890 slot 0x1C
 };

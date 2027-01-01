@@ -12,11 +12,11 @@ template <typename Traits>
 void nn::nex::DataStoreCheckConsistencyEventListenerAdaptor<Traits>::BeginInternal(TDataId dataId, unsigned int size, unsigned int ownerId, unsigned short dataType,
                                                                                    unsigned short version, bool isFromFileServer)
 {
-    if (size == m_MetaInfo.m_Size && dataType == m_MetaInfo.m_DataType && version == m_MetaInfo.m_Version) {
-        m_pListener->BeginInternal(dataId, size, ownerId, dataType, version, isFromFileServer);
-    } else {
+    if (!(size == m_MetaInfo.m_Size && dataType == m_MetaInfo.m_DataType && version == m_MetaInfo.m_Version)) {
         // the object changed since its meta information
         m_pContext->Cancel(CallContext::STATE_CANCELLED);
+    } else {
+        m_pListener->BeginInternal(dataId, size, ownerId, dataType, version, isFromFileServer);
     }
 }
 

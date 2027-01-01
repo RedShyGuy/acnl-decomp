@@ -12,6 +12,9 @@ namespace lyt {
 class TextBox;
 class Pane;
 } // namespace lyt
+namespace font {
+class Font;
+} // namespace font
 } // namespace nw
 
 // RTTI 9MsgWindow @ 0x008CD7A8
@@ -33,8 +36,11 @@ public:
     // (game code that is not decompiled yet; names are ours, after what script does with them)
     // the layouts and the fonts are prepared; true when ready
     bool Setup(); // 0x006E6F84
+    // (the part of Setup that takes the fonts of the messages and of the ruby texts)
+    bool SetupWithFonts(const char* fontName, const nw::font::Font* font, const char* rubyFontName,
+                        const nw::font::Font* rubyFont); // 0x006E6D70
     // the panes and layouts are released
-    void Release(); // 0x006E7014
+    bool Release(); // 0x006E7014
     // the layouts of the window are drawn (registered with the layout manager)
     void Draw(); // 0x006C97AC
     // the state of the frame, the layout and the wait icon
@@ -55,6 +61,15 @@ public:
     void SetWindowColor(u32 frame); // 0x006E6510
     // the pane N_pageicn_00 (the icon at the end of a page) is shown or hidden
     void SetPageIconVisible(bool isVisible); // 0x006E69E4
+
+    // the states of the window (names are ours, after the names of s_StateInfos in the original)
+    void State_Idle(); // 0x006E64F4
+    void State_In(); // 0x006E67B0
+    void State_InSquare(); // 0x006E6744
+    void State_Out(); // 0x006E6BB8
+    void State_OutSquare(); // 0x006E6AE8
+    void State_InSpecial(); // 0x006E6590
+    void State_OutSpecial(); // 0x006E6664
 
     WaitIcon m_WaitIcon;                                        // 0x024
     Layout m_Layout;                                            // 0x460
@@ -80,7 +95,7 @@ public:
     u32 m_Unknown0xAD8[5];                                      // 0xAD8
     u8 m_IsNameShown;                                           // 0xAEC (TalkSystem: the name text box has a name)
     u8 m_Unknown0xAED;                                          // 0xAED
-    u8 m_Unknown0xAEE;                                          // 0xAEE
+    s8 m_IsWaitIconVisible;                                     // 0xAEE
     u8 m_Unknown0xAEF;                                          // 0xAEF
     u8 m_Unknown0xAF0;                                          // 0xAF0
     u8 m_Unknown0xAF1;                                          // 0xAF1 (TalkSystem: the windows 6, 8, 9)

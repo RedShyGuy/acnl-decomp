@@ -13,11 +13,17 @@ class PlayerBoardingModel : public ::PlayerModel
 {
 public:
     // (inline; the seat and the actor are not set)
-    PlayerBoardingModel() : m_pBoat(NULL), m_pCarrier(NULL) {}
+    PlayerBoardingModel() { ClearCarrier(); }
     // 0x002FABA4 (deleting dtor)
     virtual ~PlayerBoardingModel() // 0x002FABB4 slot 0x1C
     {
         // (only the base is destroyed)
+    }
+    // (inline, name is ours) neither a boat nor a carrier
+    void ClearCarrier()
+    {
+        m_pBoat = NULL;
+        m_pCarrier = NULL;
     }
     // the model sits at m_Offset on the boat or the carrier (none: at mtx)
     void SetMtx(const nn::math::MTX34* mtx); // 0x002FAA24 slot 0x24

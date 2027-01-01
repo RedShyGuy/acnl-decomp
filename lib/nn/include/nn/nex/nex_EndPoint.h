@@ -115,6 +115,9 @@ public:
     u8 m_Unknown0x84;                      // 0x84
     FaultResultHolder* m_pFaultResultHolder; // 0x88 (not set by the constructor)
     u8 m_Unknown0x8C;                      // 0x8C
+
+    // the time of a synchronous connection or disconnection while the core terminates (name is ours)
+    static s32 s_TerminationTimeout;
 };
 ASSERT_OFFSET(EndPoint, m_pEventHandler, 0x70);
 ASSERT_SIZE(EndPoint, 0x90);

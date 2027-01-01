@@ -11,7 +11,8 @@ nn::nex::MatchmakeParam::MatchmakeParam()
 
 // 0x003718CC slot 0x00
 // 0x003718BC (deleting dtor)
-nn::nex::MatchmakeParam::~MatchmakeParam()
+// (not inlined: the _DDL destructors with a MatchmakeParam member call it)
+__attribute__((noinline)) nn::nex::MatchmakeParam::~MatchmakeParam()
 {
     // nothing to do: the members and bases are destroyed / constructed by the compiler
 }

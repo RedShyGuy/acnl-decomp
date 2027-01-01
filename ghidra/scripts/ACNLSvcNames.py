@@ -6,6 +6,7 @@
 # Only real, disassembled svc instructions are touched; existing comments are kept
 # (the svc note is appended once), existing non-default function names are kept.
 #
+# @runtime Jython
 # @category ACNL
 # @author   acnl-decomp
 

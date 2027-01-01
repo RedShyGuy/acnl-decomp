@@ -9,11 +9,6 @@
 
 namespace nn {
 namespace nex {
-// the extra header room of the packets with the setting 0x2C of the transport, read by
-// PRUDPEndPoint::_Send (in the original from another source file than PRUDPEndPoint; which one is not
-// known) (name is ours)
-// 0x00899864
-extern const u32 g_Unknown0x899864 = 44;
 // (name is ours)
 // 0x00899A40
 extern const u8 s_UnreliableKeySalts[] = {
@@ -79,12 +74,9 @@ nn::nex::PacketEncDec::PacketEncDec()
 nn::nex::PacketEncDec::~PacketEncDec()
 {
     for (u32 i = 0; i < m_Encryptions.size(); i++) {
-        if (m_Encryptions[i] != NULL) {
-            delete m_Encryptions[i];
-        }
-        if (m_Decryptions[i] != NULL) {
-            delete m_Decryptions[i];
-        }
+        delete m_Encryptions[i];
+        EncryptionAlgorithm* pDecryption = m_Decryptions[i];
+        delete pDecryption;
     }
     if (m_pUnreliableEncryption != NULL) {
         delete m_pUnreliableEncryption;

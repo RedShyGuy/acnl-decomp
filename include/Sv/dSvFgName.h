@@ -74,6 +74,9 @@ public:
     // empty; the original calls it (armlink replaced most calls by nop, arrays pass it to __aeabi_vec_ctor/dtor)
     ~SvFgName(); // 0x002F776C
     SvFgName& operator=(const SvFgName& other); // 0x002FC978
+    // a copy of the item as a result (armlink folded it with the copy constructor: the same code; its callers do not
+    // take the object from r0 as behind a constructor; name is ours)
+    SvFgName Copy() const; // 0x002FC9C4
     // the item as one word (name in the low, flags in the high half) and back: the action data of the players keep
     // items as words (names are ours; a load / store of the word in the original)
     u32 GetWord() const

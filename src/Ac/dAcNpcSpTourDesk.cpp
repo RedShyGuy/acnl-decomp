@@ -9,6 +9,7 @@
 #include "Bs/dBsTourMgr.h"
 #include "Other/dTourList.h"
 #include "stage/stage_Api.h"
+#include <string.h>
 
 // 0x0094EDFC
 AcNpcSpTourDesk* AcNpcSpTourDesk::s_pInstance;
@@ -62,10 +63,16 @@ bool AcNpcSpTourDesk::vf_0x4C(DemoActor* actor)
     if (other == NULL || self == NULL) {
         return false;
     }
-    if (__fabsf(other->x - self->x) > s_Params.maxDistanceX) {
+    // (the original addresses s_Params over s_pInstance, the variable in front of it)
+    struct Statics
+    {
+        AcNpcSpTourDesk* pInstance;
+        Params params;
+    };
+    if (__fabsf(other->x - self->x) > reinterpret_cast<const Statics*>(&s_pInstance)->params.maxDistanceX) {
         return false;
     }
-    if (other->z - self->z > s_Params.maxDistanceZ) {
+    if (other->z - self->z > reinterpret_cast<const Statics*>(&s_pInstance)->params.maxDistanceZ) {
         return false;
     }
     if (!IsTurnedTo(actor, -TALK_ANGLE, TALK_ANGLE)) {
@@ -98,14 +105,20 @@ bool AcNpcSpTourDesk::vf_0x144()
     return true;
 }
 
+static inline void ChangeStateBegin(AcNpcSpTourDesk* self, u32& stateField, u32 state)
+{
+    stateField = state;
+    (self->*AcNpcSpTourDesk::s_States[state].begin)();
+}
+
 // 0x00283144
 void AcNpcSpTourDesk::vf_0x11C()
 {
     AcNpc::vf_0x11C();
-    m_Recept.m_IsMessage3 = false;
-    m_Recept.m_Message3Count = 0;
-    m_State = STATE_DESK;
-    (this->*s_States[STATE_DESK].begin)();
+    TalkRecept& recept = m_Recept;
+    recept.m_IsMessage3 = false;
+    recept.m_Message3Count = 0;
+    ChangeStateBegin(this, m_State, STATE_DESK);
 }
 
 // 0x002832B8
@@ -163,23 +176,24 @@ void AcNpcSpTourDesk::UpdateStateDesk()
 }
 
 // 0x007D1F24
-void AcNpcSpTourDesk::SendAssistPacket(netgame::PlayerNo target, const AssistPacketData& data)
+__declspec(noinline) void AcNpcSpTourDesk::SendAssistPacket(netgame::PlayerNo target, const AssistPacketData& data)
 {
     if (!netgame::IsMultiPlayer()) {
         return;
     }
-#pragma pack(push, 1)
-    struct Packet
-    {
-        u8 kind;
-        AssistPacketData data;
-    };
-#pragma pack(pop)
-    Packet packet;
-    packet.kind = netgame::NPC_PACKET_TOUR_DESK;
-    packet.data = data;
-    netgame::EnqueuePacket(netgame::PACKET_UNKNOWN_65, target, &packet, sizeof(packet));
+    u8 packet[1 + sizeof(AssistPacketData)];
+    packet[0] = netgame::NPC_PACKET_TOUR_DESK;
+    memcpy(&packet[1], &data, sizeof(data));
+    netgame::EnqueuePacket(netgame::PACKET_UNKNOWN_65, target, packet, sizeof(packet));
 }
+
+namespace netgame {
+// 0x0071B5D8
+__declspec(noinline) bool IsTalkRequestedCopy(const TourStatus* status, u32 player)
+{
+    return status->IsTalkRequested(player);
+}
+} // namespace netgame
 
 // 0x00283124
 void netgame::TourStatus::ClearChoice()
@@ -191,11 +205,22 @@ void netgame::TourStatus::ClearChoice()
 }
 
 namespace netgame {
+// (inline) the request of the player ends (through the helper, the store of talker stays before the load)
+static inline void ClearTalkRequest(TourStatus& status, u32 player)
+{
+    status.talkRequests &= ~(1 << player);
+}
+
+static inline void SetTalkRequest(TourStatus& status, u32 player)
+{
+    status.talkRequests |= 1 << player;
+}
+
 // 0x00283100
 void TourDeskOnPlayerLeft(PlayerNo player)
 {
     g_TourStatus.talker = PLAYER_NO_INVALID;
-    g_TourStatus.talkRequests &= ~(1 << player);
+    ClearTalkRequest(g_TourStatus, player);
 }
 
 // 0x002831A0
@@ -214,9 +239,9 @@ void TourDeskCancelTalkRequest()
 void TourDeskSetTalkRequest(u32 player, bool on)
 {
     if (on) {
-        g_TourStatus.talkRequests |= 1 << player;
+        SetTalkRequest(g_TourStatus, player);
     } else {
-        g_TourStatus.talkRequests &= ~(1 << player);
+        ClearTalkRequest(g_TourStatus, player);
     }
 }
 
@@ -255,7 +280,10 @@ void TourDeskReset()
 bool AcNpcSpTourDesk::StartInitialize()
 {
     BsTourMgr::SetState(BsTourMgr::STATE_UNKNOWN_1);
-    return AcNpcSp::StartInitialize();
+    if (!AcNpcSp::StartInitialize()) {
+        return false;
+    }
+    return true;
 }
 
 // 0x0010B149
@@ -270,7 +298,7 @@ oml::framework::Result AcNpcSpTourDesk::UpdateInitialize()
     }
     if (netgame::GetNetgameType() == netgame::TYPE_RANDOM_MATCH) {
         // (the result is not used)
-        netgame::g_TourStatus.IsTalkRequested(netgame::GetMyPlayerNo());
+        netgame::IsTalkRequestedCopy(&netgame::g_TourStatus, netgame::GetMyPlayerNo());
     }
     return oml::framework::RESULT_SUCCESS;
 }
@@ -288,7 +316,7 @@ bool AcNpcSpTourDesk::EndInitialize()
     }
     m_Flags.Set(30, true);
     m_Flags.Set(9, false);
-    const Angle angle(0);
+    const Angle& angle = Angle(0);
     SetReturnAngle(&angle);
     TourList::createInstance(NULL);
     s_pInstance = this;

@@ -3,6 +3,7 @@
 #include "decomp.h"
 #include "field/dFieldAttribute.h"
 #include "field/dFieldTypes.h"
+#include "stage/stage_Api.h"
 
 class SvFgName;
 class ScStage;
@@ -33,7 +34,7 @@ bool Func6CC54C(); // 0x006CC54C
 bool Func6CB818(u8 structure); // 0x006CB818
 void* Func6CC658(u8 structure); // 0x006CC658
 // the room of the stage in a house / its ground and its data (the rooms at +0x10 of the house data)
-u32 Func6FBB80(u32 stage); // 0x006FBB80
+u32 Func6FBB80(stage::Name stage); // 0x006FBB80
 u16 Func6FB9E8(void* rooms, u32 room); // 0x006FB9E8
 void* Func30521C(void* rooms, u32 room); // 0x0030521C
 // whether the block x, z is one of the 5 x 4 blocks of the town with items

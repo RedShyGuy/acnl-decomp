@@ -15,13 +15,15 @@ bool Core::s_IsSchedulerThreaded = true;
 u8 Core::s_ThreadMode = 0;
 // 0x0096C91F (name is ours)
 bool Core::s_IsTransportThreaded = false;
+// 0x0096C920 (name is ours)
+u8 Core::s_TransportBufferThreadMode = 1;
 // 0x0096C921 (name is ours)
 bool Core::s_IsThreadSafe = true;
 // 0x0096C980 (name is ours)
 u32 Core::s_CoreCount = 0;
 
 // 0x003CD83C | fefates:callgraph [tier C]
-nn::nex::Core* nn::nex::Core::GetInstance()
+__attribute__((noinline)) nn::nex::Core* nn::nex::Core::GetInstance()
 {
     u32 context = PseudoSingleton::GetCurrentContext();
     InstanceControl* pInstance = InstanceTable::s_Instance.GetInstance(KIND, context);
@@ -36,10 +38,10 @@ void nn::nex::Core::AcquireInstance()
 {
     InstanceTable::s_Lock.m_Mutex.Enter();
     GlobalVariables::AcquireInstance();
-    if (GetInstance() != NULL) {
-        GetInstance()->AcquireRef();
-    } else {
+    if (GetInstance() == NULL) {
         new Core();
+    } else {
+        GetInstance()->AcquireRef();
     }
     InstanceTable::s_Lock.m_Mutex.Leave();
 }

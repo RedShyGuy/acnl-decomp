@@ -18,15 +18,14 @@ const size_t ADATA_SIZE_LIMIT = 0xFF00;
 // 0x0048380C | fefates:bytes [tier B]
 void ProcessCbcBlocks(void* pMac, const void* pSrc, int count, const nn::crypto::BlockCipher* pCipher)
 {
-    u32* mac = static_cast<u32*>(pMac);
     const u32* src = static_cast<const u32*>(pSrc);
     for (int i = 0; i < count; i++) {
         u32 block[CcmMode::BLOCK_SIZE / sizeof(u32)];
-        block[0] = src[0] ^ mac[0];
-        block[1] = src[1] ^ mac[1];
-        block[2] = src[2] ^ mac[2];
-        block[3] = src[3] ^ mac[3];
-        pCipher->Encrypt(mac, block);
+        block[0] = src[0] ^ static_cast<u32*>(pMac)[0];
+        block[1] = src[1] ^ static_cast<u32*>(pMac)[1];
+        block[2] = src[2] ^ static_cast<u32*>(pMac)[2];
+        block[3] = src[3] ^ static_cast<u32*>(pMac)[3];
+        pCipher->Encrypt(static_cast<u32*>(pMac), block);
         src += CcmMode::BLOCK_SIZE / sizeof(u32);
     }
 }
@@ -81,7 +80,8 @@ void nn::crypto::detail::CcmMode::Initialize(const nn::crypto::BlockCipher& ciph
 void nn::crypto::detail::CcmMode::GenerateMac(void* pMac, size_t macSize)
 {
     // the counter 0 encrypts the MAC
-    memset(m_Counter + 1 + m_NonceSize, 0, BLOCK_SIZE - 1 - m_NonceSize);
+    size_t count = BLOCK_SIZE - 1 - m_NonceSize;
+    memset(m_Counter + BLOCK_SIZE - count, 0, count);
     u8 mac[BLOCK_SIZE];
     CtrMode<BLOCK_SIZE>::ProcessBlocks(mac, m_Counter, m_Mac, 1, *m_pCipher);
     memcpy(pMac, mac, static_cast<size_t>(m_MacSize) < macSize ? m_MacSize : macSize);

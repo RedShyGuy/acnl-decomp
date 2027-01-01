@@ -41,7 +41,7 @@ inline void SetTourWord(NpcTalkRecept* recept, s8 tour)
     script::StrMgr* mgr = script::StrMgr::s_pInstance;
     if (mgr != NULL) {
         script::WordRes word;
-        mgr->Find(&word, "STR_Tour_name", Func6C5E18(static_cast<TourName>(tour)));
+        mgr->Find(&word, "STR_Tour_name", (reinterpret_cast<u32 (*)(s8)>(Func6C5E18))(tour));
         recept->SetTag5_32(word, WORD_TOUR_NAME);
     }
 }
@@ -201,8 +201,8 @@ s32 AcNpcSpTourDesk::TalkRecept::OnBranch(u32* index, const libms::FlowNodeBranc
     if (result != RESULT_NONE) {
         return result;
     }
-    switch (node.GetId()) {
-    case BRANCH_DESK:
+    const u16 id = node.GetId();
+    if (id == BRANCH_DESK) {
         switch (node.GetParam()) {
         case BRANCH_DESK_RETIRED:
             if (m_Async.m_Result) {
@@ -228,7 +228,7 @@ s32 AcNpcSpTourDesk::TalkRecept::OnBranch(u32* index, const libms::FlowNodeBranc
                 const SvFgName* item = player->inventory.GetItem(i);
                 if (!item->IsEmpty() && !IsRentalItem(item)) {
                     *index = 0;
-                    return RESULT_DONE;
+                    break;
                 }
             }
             if (*index == 0) {
@@ -241,28 +241,33 @@ s32 AcNpcSpTourDesk::TalkRecept::OnBranch(u32* index, const libms::FlowNodeBranc
             break;
         }
         case BRANCH_DESK_CHOOSER:
-            *index = netgame::GetMyPlayerNo() == netgame::g_TourStatus.chooser ? 0 : 1;
-            break;
-        case BRANCH_DESK_MESSAGE_3:
-            *index = m_IsMessage3 ? 0 : 1;
-            break;
-        }
-        break;
-    case BRANCH_STATE:
-        switch (node.GetParam()) {
-        case BRANCH_STATE_NETGAME:
-            switch (netgame::GetNetgameType()) {
-            case netgame::TYPE_FRIEND_MATCH:
-                *index = 1;
-                break;
-            case netgame::TYPE_RANDOM_MATCH:
-                *index = 2;
-                break;
-            default:
+            if (netgame::GetMyPlayerNo() == netgame::g_TourStatus.chooser) {
                 *index = 0;
-                break;
+            } else {
+                *index = 1;
             }
             break;
+        case BRANCH_DESK_MESSAGE_3:
+            if (m_IsMessage3) {
+                *index = 0;
+            } else {
+                *index = 1;
+            }
+            break;
+        }
+    } else if (id == BRANCH_STATE) {
+        switch (node.GetParam()) {
+        case BRANCH_STATE_NETGAME: {
+            const netgame::Type type = netgame::GetNetgameType();
+            if (type == netgame::TYPE_FRIEND_MATCH) {
+                *index = 1;
+            } else if (type == netgame::TYPE_RANDOM_MATCH) {
+                *index = 2;
+            } else {
+                *index = 0;
+            }
+            break;
+        }
         case BRANCH_STATE_CHOICE:
             switch (netgame::g_TourStatus.state) {
             case netgame::TourStatus::STATE_TOUR:
@@ -278,7 +283,6 @@ s32 AcNpcSpTourDesk::TalkRecept::OnBranch(u32* index, const libms::FlowNodeBranc
             }
             break;
         }
-        break;
     }
     return RESULT_DONE;
 }
@@ -298,14 +302,17 @@ void AcNpcSpTourDesk::TalkRecept::vf_0x134()
 void AcNpcSpTourDesk::TalkRecept::vf_0x104()
 {
     UpdateName();
-    SetStart("NPC_Kappei_Wife", "NPC_Kappei_Wife");
+    const char* name = "NPC_Kappei_Wife";
+    SetStart(name, name);
 }
 
 // 0x00282ECC
 void AcNpcSpTourDesk::TalkRecept::OnMessage(script::TalkLabel* message)
 {
     NpcTalkRecept::OnMessage(message);
-    if (netgame::GetNetgameType() == netgame::TYPE_RANDOM_MATCH && script::ITalkRecept::GetOwner() != NULL) {
-        script::ITalkRecept::GetOwner()->SetTimer(RANDOM_MATCH_TALK_FRAMES, true);
+    script::TalkSystem* owner;
+    if (netgame::GetNetgameType() == netgame::TYPE_RANDOM_MATCH &&
+        (owner = script::ITalkRecept::GetOwner()) != NULL) {
+        owner->SetTimer(RANDOM_MATCH_TALK_FRAMES, true);
     }
 }

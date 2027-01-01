@@ -83,7 +83,7 @@ void nn::pia::transport::StationProtocolManager::Finalize()
         return;
     }
     if (m_RttProtocolId.m_Id != 0) {
-        pTransport->m_ProtocolManager.GetProtocol<RttProtocol>(m_RttProtocolId, PROTOCOL_TYPE_RTT)->Finalize();
+        static_cast<RttProtocol*>(pTransport->m_ProtocolManager.SearchProtocol(m_RttProtocolId, PROTOCOL_TYPE_RTT))->Finalize();
         pTransport->m_ProtocolManager.DestroyProtocol(m_RttProtocolId.m_Id);
         m_RttProtocolId.m_Id = 0;
     }

@@ -21,6 +21,20 @@ inline UdsNetworkDescription* GetNextNetworkDescription(LocalNetworkDescription*
 {
     return static_cast<UdsNetworkDescription*>(pDescription);
 }
+
+// (takes the description object: the original loads the source pointer before the size)
+inline void SetDescription(UdsNetworkDescription* pDescription, const nn::uds::CTR::NetworkDescription& description)
+{
+    pDescription->m_Description = description;
+}
+
+// common::NewObject with the result as one conditional expression ("movne; moveq" in the original)
+template <typename T>
+inline T* NewSetting()
+{
+    void* p = pead::AllocMemory(sizeof(T), common::HeapManager::GetHeap());
+    return (p != NULL) ? ::new (p) T() : NULL;
+}
 } // namespace
 
 // 0x0041E4F4 | fefates:bytes
@@ -38,12 +52,11 @@ bool nn::pia::local::UdsMigrationManagerNew::IsNextNetwork(const nn::pia::local:
 {
     common::CriticalSection& criticalSection = LocalNetwork::s_pInstance->m_pNetworkManager->m_SystemDataCriticalSection;
     common::CriticalSection::ScopedLock lock(criticalSection);
-    const LocalBeaconSystemData* pSystemData = LocalNetwork::s_pInstance->m_pNetworkManager->GetSystemData(pDescription);
-    if (pSystemData == NULL || pSystemData->m_Unknown0x0 != LocalNetwork::s_pInstance->m_pNetworkManager->m_Unknown0x123C) {
+    const BeaconSystemData* pData = static_cast<const BeaconSystemData*>(LocalNetwork::s_pInstance->m_pNetworkManager->GetSystemData(pDescription));
+    if (pData == NULL || pData->m_Unknown0x0 != LocalNetwork::s_pInstance->m_pNetworkManager->m_Unknown0x123C) {
         return false;
     }
     // the network keeps the BSSID of the network of the old host
-    const BeaconSystemData* pData = reinterpret_cast<const BeaconSystemData*>(pSystemData);
     const u8* pBssid = GetNextNetworkDescription(m_pNextNetworkDescription)->m_Description.m_Bssid;
     for (u32 i = 0; i < BSSID_SIZE; i++) {
         if (pBssid[i] != pData->m_Bssid[i]) {
@@ -62,7 +75,7 @@ nn::Result nn::pia::local::UdsMigrationManagerNew::SetNetworkInfo(const nn::pia:
         return common::RESULT_NO_DATA;
     }
     m_ApplicationDataSize = size - m_SystemDataSize;
-    GetNextNetworkDescription(m_pNextNetworkDescription)->m_Description = description;
+    SetDescription(GetNextNetworkDescription(m_pNextNetworkDescription), description);
     m_PassphraseSize = setting.m_PassphraseSize;
     nnnstdMemMove(m_pPassphrase, setting.m_Passphrase, setting.m_PassphraseSize);
     return nn::Result();
@@ -109,8 +122,8 @@ nn::pia::local::LocalConnectNetworkSetting* nn::pia::local::UdsMigrationManagerN
 nn::pia::local::UdsMigrationManagerNew::UdsMigrationManagerNew()
 {
     m_pNextNetworkDescription = common::NewObject<UdsNetworkDescription>();
-    m_pCreateNetworkSetting = common::NewObject<LocalCreateNetworkSetting>();
-    m_pConnectNetworkSetting = common::NewObject<LocalConnectNetworkSetting>();
+    m_pCreateNetworkSetting = NewSetting<LocalCreateNetworkSetting>();
+    m_pConnectNetworkSetting = NewSetting<LocalConnectNetworkSetting>();
 }
 
 // 0x0041E908 | fefates:bytes

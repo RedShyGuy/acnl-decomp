@@ -61,3 +61,20 @@ src/demo/demo_Api.cpp src/demo/dDemoOrders.cpp
 
 # demo: OrderList::Reset and Clear inline Order::Reset, which the other files call
 src/demo/dOrder.cpp src/demo/dOrderList.cpp
+
+# the recepts of a move from another town: one pool of member function pointers at 0x87BA54 (the constructor of the
+# base, then MoveFromTalkRecept::OnEvent), and MoveFromTalkRecept::Slot94 inlines the one of the base
+src/Other/dMoveFromTalkReceptBase.cpp src/Other/dMoveFromTalkRecept.cpp
+
+# the pro design button: its constant data follows on that of BsMenuEdit (ProButtonNode() takes the null member
+# function pointer of its state machine from 0x84A0E0, just before that of BsMenuEdit() at 0x84A0E8; alone the file
+# reaches it by an offset from its own constant data)
+src/Bs/dBsMenuEdit.cpp src/Other/dProButtonNode.cpp
+
+# the catalog menu and its lists: they load the member function pointers of their state machines from one block of
+# constant data (0x849994..0x849B04); CatalogBase::State_ListFadeOut and the states of the tabs are shared by the files.
+# Needs Mode<T>::Change as the out-of-line function of include/state/dMode.h (not ChangeInline).
+src/Other/dCatalogList.cpp src/Catalog/dClothesList.cpp src/Catalog/dExcavateList.cpp src/Catalog/dFtrList.cpp src/Other/dPWorkDeleteList.cpp src/Bs/dBsMenuCatalog.cpp
+
+# the save manager: the globals of BsSvMgr and its steps lie in one block (base 0x9516CC)
+src/Bs/dBsSvMgr.cpp src/Bs/dBsSvMgr_SaveStep.cpp

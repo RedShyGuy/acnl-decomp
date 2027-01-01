@@ -20,6 +20,8 @@ public:
     // the room for a number
     static const u32 NUMBER_LENGTH = 32;
 
+    // (inline; the name is ours) the characters behind the cursor were written
+    void Advance(u32 length) { m_pCursor += length; }
     StringStream(); // 0x00361408 | mk7dlp:bytes [tier A]
     virtual ~StringStream(); // 0x00361478 slot 0x00 | fefates:bytes
     // 0x00361448 slot 0x04 (deleting dtor)

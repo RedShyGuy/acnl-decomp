@@ -41,8 +41,11 @@ public:
         : m_pHouse(NULL), m_pPlayer(NULL), m_IsIn(0), m_IsShown(0), m_Unknown0x188A(0), m_IsFavorite(0),
           m_IsFavoriteOfOther(0), m_IsProfileRequested(0), m_HasPhotoTexture(0), m_IsMarking(0), m_HasCloseButton(false),
           m_Unknown0x1891(0), m_IsMenuBlocked(0), m_HouseIndex(0), m_Section(0), m_LeaveCount(0), m_DialogResult(0),
-          m_DialogStep(0), m_DecideState(0)
+          m_DialogStep(0)
     {
+        // (no code: always false here, but it decides the registers of the factory)
+        m_IsShown = m_pHouse != NULL;
+        m_DecideState = 0;
     }
     // 0x00319000 (deleting dtor)
     // 0x00777A50 (thunk)

@@ -23,7 +23,12 @@ PseudoGlobalVariable<bool> g_IsNameResolutionRunning;
 // 0x0037105C (name is ours)
 void nn::nex::JobNameResolve::Initialize(unsigned int callContextId)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    Core* pCore = Core::GetInstance();
+    Scheduler* pScheduler = NULL;
+    if (pCore != NULL) {
+        pScheduler = pCore->m_pScheduler;
+    }
+    ScopedCS lock(pScheduler->m_Lock);
     m_CallContextId = callContextId;
     SetStepInline(&JobNameResolve::Start, "");
 }
@@ -39,7 +44,7 @@ void nn::nex::JobNameResolve::Resolve(int unused)
 }
 
 // 0x0037117C | fefates:bytes [tier B]
-void nn::nex::JobNameResolve::CompleteJob(const nn::nex::qResult& result)
+__attribute__((noinline)) void nn::nex::JobNameResolve::CompleteJob(const nn::nex::qResult& result)
 {
     CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext != NULL) {
@@ -103,9 +108,9 @@ void nn::nex::JobNameResolve::WaitForResolution()
 
 // the thread of the name resolution (the names are ours)
 // 0x0096C9E0
-u32 g_NameResolutionThreadPriority = 10;
+u32 JobNameResolve::s_ThreadPriority = 10;
 // 0x0096C9E4
-s32 g_NameResolutionCoreNo = static_cast<s32>(0x80000000);
+s32 JobNameResolve::s_ThreadCoreNo = static_cast<s32>(0x80000000);
 
 // 0x003715FC
 nn::nex::JobNameResolve::JobNameResolve(unsigned int threadPriority, int coreNo, ResolveMethod method)

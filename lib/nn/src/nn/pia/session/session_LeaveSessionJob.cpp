@@ -319,7 +319,7 @@ void nn::pia::session::LeaveSessionJob::Cleanup()
         m_CallContext.SignalCancel();
     }
     m_CallContext.Reset();
-    m_Result = nn::Result();
+    m_Result = nn::Result(0);
     m_IsLastStation = false;
 }
 

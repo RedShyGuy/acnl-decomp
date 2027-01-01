@@ -36,10 +36,7 @@ void nn::nex::ClientStreamManager::PeerDisconnected(nn::nex::EndPoint* pEndPoint
 // 0x00392A88 (deleting dtor)
 nn::nex::ClientStreamManager::~ClientStreamManager()
 {
-    if (m_pCredentials != NULL) {
-        m_pCredentials->ReleaseRef();
-        m_pCredentials = NULL;
-    }
+    SetCredentials(NULL);
 }
 
 // 0x003D912C slot 0x08 | fefates:bytes

@@ -40,6 +40,8 @@ public:
     void RegisterURLs(); // 0x003C5EAC | fefates:bytes [tier B]
     void ProcessRegistrationResult(); // 0x003C5FF4 (name is ours)
     void CompleteLogout(); // 0x003C6194 | fefates:bytes [tier B]
+    // (removed by armlink: only its step constant is in the binary; name is ours)
+    void StartSteps();
     void ValidateArguments(); // 0x003C61B8 | fefates:bytes [tier B]
     void ProcessAuthConnectionResult(); // 0x003C6248 | fefates:bytes [tier B]
     void ProcessAuthenticationResult(); // 0x003C6348 | fefates:bytes [tier B]

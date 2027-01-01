@@ -13,8 +13,8 @@ class InstCatalog : public ::CatalogBase
 public:
     InstCatalog()
     {
-        m_RowNum = N;
         m_pContents = m_Contents;
+        m_RowNum = N;
     }
     virtual ~InstCatalog() {}
 

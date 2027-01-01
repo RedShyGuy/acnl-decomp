@@ -161,8 +161,10 @@ void nn::pia::transport::Transport::DestroyInstance()
 {
     if (common::IsValidPointer(s_pInstance)) {
         s_pInstance->finalize();
-        delete s_pInstance;
-        s_pInstance = NULL;
+        if (s_pInstance != NULL) {
+            delete s_pInstance;
+            s_pInstance = NULL;
+        }
     }
 }
 
@@ -376,8 +378,10 @@ void nn::pia::transport::Transport::finalize()
 // 0x004606B0 | fefates:bytes [tier B]
 nn::pia::transport::Transport::Transport()
     : m_pPacketHandler(NULL), m_StationNum(0), m_IsStarted(false), m_StreamResult(), m_Unknown0x60(0), m_pRelayRouteManager(NULL),
-      m_AnalysisIntervalSec(0), m_pStationIdCallback(NULL), m_pStationIdTable(NULL), m_IsUsingStationIdTable(false), m_State(common::RESULT_INVALID_STATE)
+      m_AnalysisIntervalSec(0), m_pStationIdCallback(NULL), m_pStationIdTable(NULL), m_IsUsingStationIdTable(false)
 {
+    // (assigned here, not in the list: the original loads the value after the other members)
+    m_State = common::RESULT_INVALID_STATE;
     StationManager::CreateInstance();
     StationProtocolManager::CreateInstance();
     StationConnectionInfoTable::CreateInstance();

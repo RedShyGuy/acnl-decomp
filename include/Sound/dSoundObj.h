@@ -34,9 +34,11 @@ public:
     {
         if (m_HandleSet.m_Handles[index].m_pSound != NULL) {
             SetSoundVolume(m_Volume, index);
+            const f32 pan = m_Pan;
+            const f32 surroundPan = m_SurroundPan;
             const s32 priority = m_PlayerPriority;
-            SoundHandleSetBase::ApplyParam(&m_HandleSet.m_Handles[index], priority, &m_HandleSet.m_Params[index], m_Pan,
-                                           m_SurroundPan);
+            SoundHandleSetBase::ApplyParam(&m_HandleSet.m_Handles[index], priority, &m_HandleSet.m_Params[index], pan,
+                                           surroundPan);
         }
     }
 

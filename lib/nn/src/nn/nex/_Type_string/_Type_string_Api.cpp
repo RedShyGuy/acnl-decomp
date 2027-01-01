@@ -9,6 +9,23 @@ namespace nex {
 SystemSetting _Type_string::s_ConnectionEncoding(L"ConnectionEncoding", ENCODING_UTF8);
 // 0x0096C954 (name is ours)
 u32 _Type_string::s_ExtractMode = 2;
+// 0x0096C958 (name is ours)
+u32 _Type_string::s_Unknown0x96C958 = 0;
+// 0x0096C95C (name is ours)
+u32 _Type_string::s_Unknown0x96C95C = 0;
+// 0x0096C960 (name is ours)
+u32 _Type_string::s_Unknown0x96C960 = 0;
+// 0x0096C964 (name is ours)
+u32 _Type_string::s_Unknown0x96C964 = 0;
+
+// (the original has more statics that only functions use that the linker removed; name is ours)
+void nn::nex::_Type_string::ResetUnknownStatics()
+{
+    s_Unknown0x96C958 = 0;
+    s_Unknown0x96C95C = 0;
+    s_Unknown0x96C960 = 0;
+    s_Unknown0x96C964 = 0;
+}
 
 // 0x003618AC | mk7dlp:bytes [tier A]
 void nn::nex::_Type_string::Add(nn::nex::Message* pMessage, const nn::nex::String& string)

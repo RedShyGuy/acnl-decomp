@@ -54,6 +54,7 @@ struct Unknown851F14
     u8 type;          // 0x06
     u8 _unknown7[17]; // 0x07
 };
+// 0x00851F14
 extern const Unknown851F14 g_Unknown851F14[118];
 
 // (read by the keyboard and two other menus: set, the buttons of the keyboard take the shortcut keys; starts with 1)

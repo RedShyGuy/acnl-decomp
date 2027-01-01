@@ -47,21 +47,23 @@ void nn::nex::AnyDataAdapter::Unregister()
     }
 }
 
+namespace {
+// (inline; the name is ours) the types as temporaries of the caller
+inline bool IsSameCharacters(const nn::nex::String& a, const nn::nex::String& b)
+{
+    return nn::nex::String::IsEqual(a.m_pString, b.m_pString);
+}
+} // namespace
+
 // 0x00370380 (name is ours)
 bool nn::nex::AnyDataAdapter::RegisterPrototype(nn::nex::Data* pPrototype)
 {
-    bool isRegistered = FindPrototype(pPrototype->GetDataType()) != NULL;
-    if (isRegistered) {
+    if (FindPrototype(pPrototype->GetDataType()) != NULL) {
         return false;
     }
     // (the type of a clone must be the own one)
     Data* pClone = pPrototype->Clone();
-    bool isValid;
-    {
-        String cloneType = pClone->GetDataType();
-        String type = pPrototype->GetDataType();
-        isValid = String::IsEqual(cloneType.m_pString, type.m_pString);
-    }
+    bool isValid = IsSameCharacters(pClone->GetDataType(), pPrototype->GetDataType());
     if (pClone != NULL) {
         delete pClone;
     }

@@ -37,21 +37,23 @@ bool SoundMgr::s_IsJinglePending = false;
 s16 SoundMgr::s_NextBgmParam = -1;
 // 0x0094F43C
 u32 SoundMgr::s_PendingJingle = 0;
+// The four above are reached from one base address; each of the flags below is (or each pair of them are) reached from an
+// address of its own, so they are kept in sections of their own (the original most likely defined them in other units).
 // 0x0094F454
-bool SoundMgr::s_IsRiverCreated = false;
+__attribute__((section(".data.river"))) bool SoundMgr::s_IsRiverCreated = false;
 // 0x0094F448
-bool SoundMgr::s_IsBarcarolleCreated = false;
+__attribute__((section(".data.barcarolle"))) bool SoundMgr::s_IsBarcarolleCreated = false;
 // nothing sets it
 // 0x0094F449
-bool SoundMgr::s_IsBarcarolleFlag = false;
+__attribute__((section(".data.barcarolle"))) bool SoundMgr::s_IsBarcarolleFlag = false;
 // 0x0094F452
-bool SoundMgr::s_IsLiveCreated = false;
+__attribute__((section(".data.live"))) bool SoundMgr::s_IsLiveCreated = false;
 // 0x0094F453
-bool SoundMgr::s_IsLiveRequested = false;
+__attribute__((section(".data.live"))) bool SoundMgr::s_IsLiveRequested = false;
 // 0x0094F455
-bool SoundMgr::s_IsRoomMusicCreated = false;
+__attribute__((section(".data.room"))) bool SoundMgr::s_IsRoomMusicCreated = false;
 // 0x0094F456
-bool SoundMgr::s_IsSeaCreated = false;
+__attribute__((section(".data.sea"))) bool SoundMgr::s_IsSeaCreated = false;
 
 namespace {
 // 0x00987A80
@@ -152,9 +154,10 @@ void SoundMgr::SPause10()
 }
 
 // 0x00583DF8
-void SoundMgr::SPlayCarnival(u8 mode)
+void SoundMgr::SPlayCarnival(u32 mode)
 {
-    s_pInstance->m_BgmMgr.PlayCarnival(mode);
+    SoundMgr* mgr = s_pInstance;
+    mgr->m_BgmMgr.PlayCarnival(mode);
 }
 
 // 0x00583E14
@@ -506,7 +509,7 @@ void SoundMgr::SMuteForEvent(bool isMute, s32 frames)
 // 0x005845D0
 void SoundMgr::SSetPlantTree()
 {
-    s_pInstance->m_IsPlantTree = true;
+    s_pInstance->SetPlantTree(true);
 }
 
 // 0x005845F0
@@ -561,7 +564,10 @@ void SoundMgr::SSetFx7(bool isOn)
 // 0x005846D0
 bool SoundMgr::SIsRainAudible()
 {
-    return s_pInstance != NULL && s_pInstance->m_EnvMgr.m_RainArea != 0;
+    if (s_pInstance != NULL) {
+        return s_pInstance->m_EnvMgr.m_RainArea != 0;
+    }
+    return false;
 }
 
 // 0x005846F4
@@ -628,7 +634,10 @@ s32 SoundMgr::SGetBarcarolleFrames()
 // 0x00583ABC
 void SoundMgr::SPlayBarcarollePacked(u32 param)
 {
-    SoundBarcarollePlayer::s_pInstance->Play((param & 0x1000000) >> 24, (param << 16) >> 24, (param << 8) >> 24);
+    u8 kind = (param & 0x1000000) >> 24;
+    u8 song = param >> 8;
+    u8 variation = param >> 16;
+    SoundBarcarollePlayer::s_pInstance->Play(kind, song, variation);
 }
 
 // 0x00583AE4
@@ -1107,7 +1116,8 @@ void SoundMgr::SetNextSoundValue(s16 value)
 // the rest of the interface -----------------------------------------------------------------------------------------------
 
 // 0x0094F44A
-bool SoundMgr::s_IsDJCreated = false;
+// (a section of its own like the flags above)
+__attribute__((section(".data.dj"))) bool SoundMgr::s_IsDJCreated = false;
 // 0x0094F44B
 SoundMgr::InterfaceState SoundMgr::s_Interface = {0, 0, 0, 0, 0, 0, 1};
 

@@ -14,11 +14,12 @@ const s64 POLL_INTERVAL_NS = 1000000;
 const u16 NO_EVENT = 0xFFFF;
 } // namespace
 
+// the slot where WaitForBoolEvent starts when no event is set (a counter)
 // 0x0096CA7C (name is ours)
-u32 EventHandler::s_WaitStartIndex = 0;
+u32 g_WaitStartIndex = 0;
 
 // 0x0013CF0C | fefates:callseq-callee [tier C]
-unsigned short nn::nex::EventHandler::GetEventIndex(nn::nex::Event* pEvent) const
+__attribute__((noinline)) unsigned short nn::nex::EventHandler::GetEventIndex(nn::nex::Event* pEvent) const
 {
     ScopedCS lock(m_Lock);
     u16 index;
@@ -50,7 +51,7 @@ nn::nex::Event* nn::nex::EventHandler::CreateEventObject(unsigned int unknown0x0
 }
 
 // 0x0035C88C | fefates:callseq [tier C]
-nn::nex::EventHandler::EventHandler(unsigned short size) : m_Lock(0x20000000)
+__attribute__((noinline)) nn::nex::EventHandler::EventHandler(unsigned short size) : m_Lock(0x20000000)
 {
     m_pFlags = new (MemoryManager::Allocate(sizeof(Flags))) Flags;
     m_Size = size;
@@ -62,7 +63,7 @@ nn::nex::EventHandler::EventHandler(unsigned short size) : m_Lock(0x20000000)
 
 // 0x0035C998 | fefates:callseq [tier C]
 // 0x0035C968 (deleting dtor)
-nn::nex::EventHandler::~EventHandler()
+__attribute__((noinline)) nn::nex::EventHandler::~EventHandler()
 {
     DeleteArray(m_ppEvents);
     DeleteArray(m_pFlags->m_pFlags);
@@ -79,14 +80,14 @@ bool nn::nex::EventHandler::WaitForBoolEvent(unsigned int timeout, nn::nex::Even
         {
             ScopedCS lock(m_Lock);
             for (u32 i = 0; i < m_EventCount; i++) {
-                u32 slot = (s_WaitStartIndex + i) % m_EventCount;
+                u32 slot = (g_WaitStartIndex + i) % m_EventCount;
                 if (m_pFlags->m_pFlags[GetEventIndex(m_ppEvents[slot])].m_IsSet) {
                     index = slot;
                     break;
                 }
             }
             if (index == NO_EVENT) {
-                s_WaitStartIndex++;
+                g_WaitStartIndex++;
             }
         }
         if (index != NO_EVENT) {

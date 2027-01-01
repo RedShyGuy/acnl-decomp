@@ -137,6 +137,9 @@ class SoundTvHandle
 public:
     typedef SoundCreateArg CreateArg;
 
+    // (embedded in Create<T>)
+    explicit SoundTvHandle(SoundTvBase* tv) : m_pTv(tv), m_IsStarted(false), m_IsLoaded(false) {}
+
     template <typename T>
     static SoundTvHandle* Create(const CreateArg* arg);
     // by the index of the program (0..21, 22: weather)

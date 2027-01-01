@@ -261,6 +261,23 @@ void CommonScrollBar::UpdateHandCursor()
     }
 }
 
+// (inline; names are ours)
+static inline void AddControlFlags(ButtonActionControl& control, u32 flags)
+{
+    control.m_Flags |= flags;
+}
+
+static inline void RemoveControlFlags(ButtonActionControl& control, u32 flags)
+{
+    control.m_Flags &= ~flags;
+}
+
+// a copy through the constructor: y is loaded before x
+static inline void CopyPosition(nn::math::VEC2& out, const nn::math::VEC2& in)
+{
+    out = nn::math::VEC2(in.x, in.y);
+}
+
 // 0x00298768
 void CommonScrollBar::UpdateDrag()
 {
@@ -268,24 +285,28 @@ void CommonScrollBar::UpdateDrag()
         return;
     }
     nn::math::VEC2 pos;
-    if (m_Mode == MODE_TOUCH) {
+    switch (m_Mode) {
+    case MODE_TOUCH:
         if (!g_TouchState.IsHeld()) {
             return;
         }
         m_Layout.ScreenToLayout(reinterpret_cast<const nn::math::VEC2&>(Controller::GetPointer()), &pos);
-    } else if (m_Mode == MODE_HAND_CURSOR) {
+        break;
+    case MODE_HAND_CURSOR: {
         if (BsMenuMgr::s_pInstance->IsRelease(PAD_GRAB)) {
             GetHandCursor()->Release(false);
-            m_Control.m_Flags &= ~CONTROL_FLAG_BLOCKED;
+            RemoveControlFlags(m_Control, CONTROL_FLAG_BLOCKED);
             EndDrag();
             return;
         }
-        pos = GetHandCursor()->m_Position;
+        CopyPosition(pos, GetHandCursor()->m_Position);
         const BsHandCursor* cursor = GetHandCursor();
         if (cursor->m_Move.x == 0.0f && cursor->m_Move.y == 0.0f) {
             return;
         }
-    } else {
+        break;
+    }
+    default:
         return;
     }
     OnDragMove(pos);
@@ -534,6 +555,12 @@ void CommonScrollBar::OnTouchTrack(const nn::math::VEC2& pos)
     m_GrabOffset = 0.0f;
 }
 
+// (inline, name is ours) a button of the control was chosen: its animation still plays or is done
+static inline bool IsDeciding(const ButtonActionControl& control)
+{
+    return control.IsSelectOkDone() || control.IsSelectOkOngoing();
+}
+
 // 0x00299260
 void CommonScrollBar::UpdateMode()
 {
@@ -548,13 +575,13 @@ void CommonScrollBar::UpdateMode()
         BsMenuMgr* mgr = BsMenuMgr::s_pInstance;
         if ((mgr->IsHold(PAD_UP) || BsMenuMgr::s_pInstance->IsHold(PAD_DOWN) || BsMenuMgr::s_pInstance->IsHold(PAD_RIGHT) ||
              BsMenuMgr::s_pInstance->IsHold(PAD_LEFT)) &&
-            !m_Control.IsSelectOkDone() && !m_Control.IsSelectOkOngoing() && m_IsPadEnabled) {
+            !IsDeciding(m_Control) && m_IsPadEnabled) {
             if (m_Mode != MODE_PAD) {
                 LeaveMode();
                 if (m_Control.HasCurrent()) {
                     m_Control.UnselectCurrent();
                 }
-                m_Control.m_Flags |= CONTROL_FLAG_BLOCKED;
+                AddControlFlags(m_Control, CONTROL_FLAG_BLOCKED);
                 BsHandCursor* cursor = GetHandCursor();
                 cursor->m_IsLocked = true;
                 cursor->Disable();

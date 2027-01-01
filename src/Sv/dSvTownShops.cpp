@@ -85,7 +85,12 @@ void SvTownShops::Clear()
     Func20D628(islandShopItems);
     Func10B1E0(&newYearHats);
     campground.Func106BAC();
-    unk_0x17A4C = SvDate();
+    {
+        SvDate* date = &unk_0x17A4C;
+        date->year = 0;
+        date->month = 0;
+        date->day = 0;
+    }
     unk_0x17A50 = 0;
     for (u32 i = 0; i < 16; i++) {
         unk_0x17A54[i] = 0;
@@ -349,7 +354,7 @@ void Func20D450(SvFgName* islandShopItems, u32 value)
 }
 
 // 0x0020D628 (name is ours)
-void Func20D628(SvFgName* items)
+__declspec(noinline) void Func20D628(SvFgName* items)
 {
     std::memset(items, 0, 4 * sizeof(SvFgName));
 }
@@ -377,7 +382,7 @@ void SvTownShopsUnk13428::Func20D838()
 }
 
 // 0x0020D8E4 (name is ours)
-void SvTownShopsUnk13428::Func20D8E4()
+__declspec(noinline) void SvTownShopsUnk13428::Func20D8E4()
 {
     std::memset(this, 0, sizeof(*this));
     for (s32 i = 0; i < 4; i++) {
@@ -711,12 +716,12 @@ void SvTownShops::RemoveReTailVillagerItems(s32 villager)
 // 0x0024EE94 (name is ours)
 void SvReTailShop::RemoveVillagerItems(s32 villager)
 {
-    for (u32 i = 0; i < 8; i++) {
+    for (s32 i = 0; i < 8; i++) {
         if (GetSellerVillager(i) != villager) {
             continue;
         }
         items[i] = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_RETAIL_SOLD_OUT_SIGN));
-        sellers[i] = 0xFF;
+        reinterpret_cast<s8*>(sellers)[i] = -1;
         prices[i].Set(0);
         designs[i].Clear();
     }
@@ -822,7 +827,7 @@ void SvLabelleShop::Func2A8048()
 }
 
 // 0x002A809C (name is ours)
-void SvLabelleShop::Func2A809C()
+__declspec(noinline) void SvLabelleShop::Func2A809C()
 {
     std::memset(this, 0, sizeof(*this));
     unk_0x24.Set(0);
@@ -924,7 +929,7 @@ void SvKicksShop::Func313B28()
 }
 
 // 0x00314144 (name is ours)
-void SvTurnipPrices::Func314144()
+__declspec(noinline) void SvTurnipPrices::Func314144()
 {
     memset(this, 0, sizeof(SvTurnipPrices));
     pattern = GetRandom(4);
@@ -1713,7 +1718,8 @@ s32 SvReTailShop::GetSellerVillager(u32 slot) const
             return seller - 4;
         }
     }
-    return -1;
+    const s32 none = -1;
+    return none;
 }
 
 // (the original also builds a local SvPlayerId that it clears with netgame::ClearPlayerId and never uses)
@@ -1828,7 +1834,7 @@ inline bool FindNextVillager(s32* index)
 } // namespace
 
 // 0x00108444 (Thumb) (name is ours)
-void Func108444(u8* data)
+__declspec(noinline) void Func108444(u8* data)
 {
     *data = 0;
     SetDreamSuiteUnlockStatus(data, 0);
@@ -2068,7 +2074,7 @@ void UpdateGracieStock(SvGracieShop* gracie, u32 isForced)
 }
 
 // 0x00108A98 (Thumb) (name is ours)
-void SvGracieShop::Func108A98()
+__declspec(noinline) void SvGracieShop::Func108A98()
 {
     std::memset(this, 0, sizeof(*this));
     unlockStatus = 0;
@@ -2102,7 +2108,7 @@ void SvKicksShop::UpdateKicksStock()
 }
 
 // 0x00108B54 (Thumb) (name is ours)
-void SvKicksShop::Func108B54()
+__declspec(noinline) void SvKicksShop::Func108B54()
 {
     std::memset(this, 0, sizeof(*this));
     SetUnlockStatus(0);
@@ -2244,7 +2250,7 @@ void SvAbleSistersShop::ResetAbleSistersDisplays()
 }
 
 // 0x00109FF4 (Thumb) (name is ours)
-void SvAbleSistersShop::Func109FF4()
+__declspec(noinline) void SvAbleSistersShop::Func109FF4()
 {
     std::memset(this, 0, sizeof(*this));
     displays.Clear();
@@ -2252,7 +2258,7 @@ void SvAbleSistersShop::Func109FF4()
 }
 
 // 0x0010A4A4 (Thumb) (name is ours)
-void Func10A4A4(u8* data)
+__declspec(noinline) void Func10A4A4(u8* data)
 {
     // (the unlock status and the 11 bytes behind it)
     std::memset(data, 0, 12);
@@ -2355,7 +2361,7 @@ void SvReddShop::Func10A4B4()
 }
 
 // 0x0010A7FC (Thumb) (name is ours)
-void SvReddShop::Func10A7FC()
+__declspec(noinline) void SvReddShop::Func10A7FC()
 {
     std::memset(this, 0, sizeof(*this));
     for (s32 i = 0; i < 4; i++) {
@@ -2441,7 +2447,7 @@ void SvReTailShop::SetupNewTownReTail()
 }
 
 // 0x0010AB28 (Thumb) (name is ours)
-void SvReTailShop::Func10AB28()
+__declspec(noinline) void SvReTailShop::Func10AB28()
 {
     std::memset(this, 0, sizeof(*this));
     for (s32 i = 0; i < 8; i++) {
@@ -2549,7 +2555,7 @@ void SvMuseumShop::SetMuseumShopUnlockState(u8 value)
 }
 
 // 0x0010AF5C (Thumb) (name is ours)
-void SvMuseumShop::Func10AF5C()
+__declspec(noinline) void SvMuseumShop::Func10AF5C()
 {
     std::memset(this, 0, sizeof(*this));
     days = 0;
@@ -2569,7 +2575,7 @@ void SvMuseumShop::Func10AF6E(s32 days)
 }
 
 // 0x0010B1E0 (Thumb) (name is ours)
-void Func10B1E0(SvNewYearHats* hats)
+__declspec(noinline) void Func10B1E0(SvNewYearHats* hats)
 {
     std::memset(hats, 0, sizeof(*hats));
     hats->unk_0x0 = SvFgName::s_Empty;
@@ -2623,7 +2629,7 @@ void SvLeifShop::Func10B20C()
 }
 
 // 0x0010B38C (Thumb) (name is ours)
-void SvLeifShop::Func10B38C()
+__declspec(noinline) void SvLeifShop::Func10B38C()
 {
     std::memset(this, 0, sizeof(*this));
     unk_0x8.Set(0);
@@ -2670,7 +2676,7 @@ void SvLeifShop::Func10B3AC(s32 days)
 }
 
 // 0x0010B438 (Thumb) (name is ours)
-void SvShampoodleShop::Func10B438()
+__declspec(noinline) void SvShampoodleShop::Func10B438()
 {
     std::memset(this, 0, sizeof(*this));
     unlockStatus = 0;
@@ -2775,7 +2781,7 @@ void SvNooksHomesShop::Func10B540()
 }
 
 // 0x0010B6CC (Thumb) (name is ours)
-void SvNooksHomesShop::Func10B6CC()
+__declspec(noinline) void SvNooksHomesShop::Func10B6CC()
 {
     std::memset(this, 0, sizeof(*this));
 }

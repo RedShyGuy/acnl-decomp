@@ -21,7 +21,8 @@ void nn::nex::ThreadVariableRoot::ClearCurrentThread()
 u32 nn::nex::ThreadVariableRoot::GetCurrentThreadId()
 {
     u32 threadId;
-    nn::Result result = nn::svc::GetThreadId(&threadId, PSEUDO_HANDLE_CURRENT_THREAD);
+    const nn::HandleValue thread = PSEUDO_HANDLE_CURRENT_THREAD;
+    nn::Result result = nn::svc::GetThreadId(&threadId, thread);
     if (IsFailure(result)) {
         nn::os::CTR::detail::HandleInternalError(result);
     }
@@ -38,7 +39,7 @@ void nn::nex::ThreadVariableRoot::ClearAll()
 nn::nex::ThreadVariableRoot::ThreadVariableRoot() : m_pChainNext(NULL), m_pChainPrev(NULL)
 {
     ThreadVariableList* pList = ThreadVariableList::s_pInstance;
-    if (ThreadVariableList::s_IsCreated) {
+    if (s_IsListCreated) {
         ScopedCS lock(pList->m_Lock);
         pList->m_Variables.push_back(this);
     }
@@ -48,7 +49,8 @@ nn::nex::ThreadVariableRoot::ThreadVariableRoot() : m_pChainNext(NULL), m_pChain
 // 0x00390764 (deleting dtor)
 nn::nex::ThreadVariableRoot::~ThreadVariableRoot()
 {
-    ThreadVariableList::s_pInstance->Remove(this);
+    ThreadVariableList& list = *ThreadVariableList::s_pInstance;
+    list.Remove(this);
 }
 
 } // namespace nex

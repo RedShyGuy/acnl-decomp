@@ -103,6 +103,8 @@ void Func5D0F3C(); // 0x005D0F3C
 extern u8* g_pUnknown94F4C8;
 // (a pointer of another file: Finalize calls Func1266A0 while it is set)
 extern void* g_pUnknown94FD5C;
+// the player that enters the session (netgame::PLAYER_NO_INVALID: none); set by the netgame and read by the steps
+extern u8 g_EnteringPlayer;
 // the counter of the visits of other players is raised (town flags), the flag of the player set (name is ours)
 void SvCountVisit(); // 0x006079F8
 
@@ -534,22 +536,27 @@ public:
     static u8 s_Unknown9516CF;
     // the request of the growth processing (the loaded data is taken over, SvStepInner apply kind 10)
     static SvStepInner s_ApplyRequest;
-    // (the step "unlock" waits until it is 0)
-    static u32 s_Unknown9516E4;
     // (flags of the steps: the entrance of the player is used by "to the previous scene"; set by the game start; the
     // next game start loads no garden_plus.dat)
     static u8 s_Unknown9516D0;
+    static u8 s_Unknown9516D1;
     static u8 s_Unknown9516D2;
     static u8 s_Unknown9516D3;
     static u8 s_Unknown9516D4;
     static u8 s_Unknown9516D5;
     // the file of the messages ("SYS_Save")
     static const char* s_MessageFile;
+    // the error of the last save (-1: none; 11 failed, 12 broken, 33 secure value, 37 not initialized; shown by other
+    // code)
+    static s32 s_SvErrorCode;
     // (names are ours) the message files of the errors (read by other menus as well)
     static const char* s_ErrorFile;
     static const char* s_NetworkFile;
     // the instance and the mode the next "Wait" changes to
     static BsSvMgr* s_pInstance;
+    // (the step "unlock" waits until it is 0)
+    static u32 s_Unknown9516E4;
+    static f32 s_Unknown9516E8[2];
     static Func s_NextMode;
     // the modes and the step sequences (dBsSvMgrTables.cpp)
     static const Info s_ModeInfos[33];

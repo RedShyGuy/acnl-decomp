@@ -17,4 +17,13 @@ public:
     virtual void OnStationJoined(const nn::pia::StationId& stationId, const char16* name, u32 length, u32 frame); // 0x002E48BC slot 0x0C
     virtual void OnStationLeft(const nn::pia::StationId& stationId, u32 frame); // 0x002E4854 slot 0x10
     virtual void OnReceive(const nn::pia::StationId& stationId, const void* data, u32 size); // 0x002E4924 slot 0x14
+
+    typedef void (*ReceiveCallback)(const void* data, u32 size, void* context);
+
+    ReceiveCallback m_pReceiveCallback; // 0x04
+    void* m_pReceiveContext;            // 0x08
+    u32 unk_0x0C;                       // 0x0C
+    nn::pia::StationId m_StationId;     // 0x10
+    char16 m_Name[11];                  // 0x18
+    u8 m_Unknown2E[66];                 // 0x2E
 };

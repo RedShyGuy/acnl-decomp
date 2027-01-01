@@ -104,6 +104,9 @@ public:
     void* m_pOwner;                             // 0x48 (CallContextRegister::CancelCallContexts)
     u32 m_OwnerId;                              // 0x4C
     CancelHandler* m_pCancelHandler;            // 0x50
+    // (inline)
+    void SetDeadline(const Time& deadline) { m_Deadline = deadline; }
+
     Time m_Deadline;                            // 0x58
 };
 ASSERT_OFFSET(CallContext, m_State, 0x10);

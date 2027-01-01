@@ -16,6 +16,8 @@
 // (name is ours)
 // 0x0095D6F0
 TourData* TourData::s_pInstance;
+// 0x0095D6F4
+TourData::SingletonDisposer_* TourData::s_pDisposer;
 
 // (inline in TourData::createInstance 0x006C4634)
 TourData::SingletonDisposer_::SingletonDisposer_()
@@ -25,6 +27,11 @@ TourData::SingletonDisposer_::SingletonDisposer_()
 // 0x006C492C slot 0x00 | slot vf_0x00 of sead::IDisposer
 TourData::SingletonDisposer_::~SingletonDisposer_()
 {
+    if (this == s_pDisposer) {
+        s_pDisposer = NULL;
+        s_pInstance->~TourData();
+        s_pInstance = NULL;
+    }
 }
 
 // 0x006C5CD0 (name is ours)

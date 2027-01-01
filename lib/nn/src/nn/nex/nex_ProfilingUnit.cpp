@@ -8,9 +8,17 @@ qChain<ProfilingUnit*, DefaultChainPolicy<ProfilingUnit*> > ProfilingUnit::s_Uni
 CriticalSection ProfilingUnit::s_Lock(0x20000000);
 // 0x0096C97C (name is ours)
 u32 ProfilingUnit::s_NextId = 0;
+// 0x0096C91B (name is ours)
+bool ProfilingUnit::s_Unknown0x96C91B = true;
+
+// (the original has more statics that only functions use that the linker removed; name is ours)
+void nn::nex::ProfilingUnit::ResetUnknownStatics()
+{
+    s_Unknown0x96C91B = true;
+}
 
 // 0x00369094 | mk7dlp:bytes-fuzzy [tier A]
-void nn::nex::ProfilingUnit::Log()
+__attribute__((noinline)) void nn::nex::ProfilingUnit::Log()
 {
     if (m_Count == 0) {
         return;

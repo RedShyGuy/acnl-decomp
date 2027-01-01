@@ -175,5 +175,6 @@ const SvExhibitionSection* SvExhibition::GetSection(u8 section) const
 bool SvExhibition::IsChecksumValid(bool isLogged) const
 {
     (void)isLogged;
-    return checksum == SvCalcChecksum(&checksum + 1, sizeof(*this) - sizeof(checksum));
+    const u32 calculated = SvCalcChecksum(&checksum + 1, sizeof(*this) - sizeof(checksum));
+    return checksum == calculated;
 }

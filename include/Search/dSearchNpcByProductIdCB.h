@@ -10,5 +10,9 @@ class SearchNpcByProductIdCB : public ::BsNpcMgr::NpcForeachFunction
 {
 public:
     SearchNpcByProductIdCB(); // ctor address unknown
-    virtual void vf_0x00(); // 0x0010BACD slot 0x00 | virtual slot, introduced by SearchNpcByProductIdCB
+    // finds the villager of the id whose record is got the ordinary way (NpcInfo netKind 0)
+    virtual void Invoke(AcNpc* npc); // 0x0010BACD slot 0x00
+
+    u32 m_ProductId; // 0x04 compared with NpcInfo::villager.id (name after the class)
+    AcNpc* m_pNpc;   // 0x08 the found NPC
 };

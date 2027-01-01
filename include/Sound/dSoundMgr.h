@@ -70,7 +70,7 @@ public:
     static void SStopJingle(s32 fadeFrames); // 0x00583DA8
     static void SStopSub(s32 fadeFrames); // 0x00583DCC
     static void SPause10(); // 0x00583DE8
-    static void SPlayCarnival(u8 mode); // 0x00583DF8
+    static void SPlayCarnival(u32 mode); // 0x00583DF8
     static bool SIsBgmActive(); // 0x00583E14
     static void SMuteSystemAndSpeech(bool isMute); // 0x00583E68
     static void SSetBgmVolume(f32 volume, s32 frames); // 0x00583E7C
@@ -329,6 +329,8 @@ public:
     static bool s_IsBarcarolleFlag;
     static bool s_IsLiveRequested;
 
+    void SetPlantTree(bool isPlantTree) { m_IsPlantTree = isPlantTree; }
+
     // a pause reason other than 0x20 (and other than 0x10 alone) is set
     bool IsPaused() const; // 0x007680A0
 
@@ -480,6 +482,7 @@ public:
     static const u32 s_PlayerPauseMasks[PLAYER_NUM];
     static s16 s_NextSoundValue;
     static SoundMgr* s_pInstance;
+    static s32 s_NewPriority; // of the sound that is being started (the callback over the sounds of its player)
     static SingletonDisposer_* s_pSingletonDisposer;
 
     u32 m_SingletonDisposerBuffer[4];        // 0x000

@@ -67,7 +67,7 @@ nn::nex::Log::Log()
 nn::nex::Log::~Log()
 {
     delete m_pFormat;
-    delete m_pDevice;
+    DeleteDevice(m_pDevice);
     delete m_pFilter;
 }
 

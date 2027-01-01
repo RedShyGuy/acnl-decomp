@@ -13,6 +13,8 @@ class LockChecker : public ::nn::nex::RootObject
 {
 public:
     explicit LockChecker(u32 level) : m_IsChecked(false), m_Level(level), m_Unknown0x0C(0), m_Unknown0x10(0) {} // (inline)
+    // (inline) the level of the other, not its state
+    LockChecker(const LockChecker& other) : m_IsChecked(false), m_Level(other.m_Level), m_Unknown0x0C(0), m_Unknown0x10(0) {}
     virtual ~LockChecker(); // 0x0035874C slot 0x00
     // 0x00358734 slot 0x04 (deleting dtor)
 

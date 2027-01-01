@@ -50,6 +50,118 @@ void nn::nex::JobNATCheckBase::Finish()
     SetToComplete();
 }
 
+// (not in the binary)
+void nn::nex::JobCheckPublicAddress::StartCheck()
+{
+    SetStep(Step(&JobCheckPublicAddress::InitializeCheck, ""));
+}
+
+// 0x00393374 (name is ours)
+void nn::nex::JobCheckPublicAddress::InitializeCheck()
+{
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
+    if (pContext == NULL) {
+        SetStep(Step(&JobNATCheckBase::Finish, ""));
+        return;
+    }
+    if (!InitializeSocket()) {
+        pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(RESULT_FAILURE), false);
+        SetToComplete();
+        return;
+    }
+    SetStep(Step(&JobCheckPublicAddress::SendRequests, ""));
+}
+
+// (not in the binary)
+void nn::nex::JobCheckNATProperties::StartCheck()
+{
+    SetStep(Step(&JobCheckNATProperties::InitializeCheck, ""));
+}
+
+// 0x003986C4 (name is ours)
+void nn::nex::JobCheckNATProperties::InitializeCheck()
+{
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
+    if (pContext == NULL) {
+        SetStep(Step(&JobNATCheckBase::Finish, ""));
+        return;
+    }
+    if (!InitializeSocket()) {
+        pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(RESULT_FAILURE), false);
+        SetToComplete();
+        return;
+    }
+    SetStep(Step(&JobCheckNATProperties::SendRequests, ""));
+}
+
+// 0x00393458 (name is ours)
+void nn::nex::JobCheckPublicAddress::SendRequests()
+{
+    if (RootTransport::GetInstance() == NULL || !RootTransport::GetInstance()->m_AreNATCheckURLsReady) {
+        SetStep(Step(&JobNATCheckBase::Finish, ""));
+        return;
+    }
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
+        SetStep(Step(&JobNATCheckBase::Finish, ""));
+        return;
+    }
+    qVector<StringStream*>& urls = RootTransport::GetInstance()->m_NATCheckURLs;
+    for (int i = 0; i < REQUEST_COUNT; i++) {
+        InetAddress server(StationURL(urls[0]->CStr()).GetInetAddress()->GetAddress(), NAT_CHECK_PORT);
+        m_Requests.push_back(Request(server, NATCheckMessage::TYPE_ADDRESS));
+    }
+    for (int i = 0; i < REQUEST_COUNT; i++) {
+        // a NAT that maps per destination is asked through the second server
+        bool usesSecond;
+        {
+            NATProperties properties = RootTransport::GetInstance()->GetNATProperties();
+            usesSecond = properties.GetNATMapping() == NATProperties::NAT_MAPPING_DEPENDENT && urls.size() > 1;
+        }
+        if (usesSecond) {
+            StationURL url(urls[1]->CStr());
+            m_Requests.push_back(Request(*url.GetInetAddress(), NATCheckMessage::TYPE_MAPPING));
+        } else {
+            StationURL url(urls[0]->CStr());
+            m_Requests.push_back(Request(*url.GetInetAddress(), NATCheckMessage::TYPE_MAPPING));
+        }
+    }
+    m_Deadline = Time::GetTime() + REPLY_TIME;
+    SetStep(Step(&JobNATCheckBase::ReceiveReplies, ""));
+}
+
+// 0x003987A8 (name is ours)
+void nn::nex::JobCheckNATProperties::SendRequests()
+{
+    if (RootTransport::GetInstance() == NULL || !RootTransport::GetInstance()->m_AreNATCheckURLsReady) {
+        SetStep(Step(&JobNATCheckBase::Finish, ""));
+        return;
+    }
+    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
+        SetStep(Step(&JobNATCheckBase::Finish, ""));
+        return;
+    }
+    qVector<StringStream*>& urls = RootTransport::GetInstance()->m_NATCheckURLs;
+    for (int i = 0; i < REQUEST_COUNT; i++) {
+        InetAddress server(StationURL(urls[0]->CStr()).GetInetAddress()->GetAddress(), NAT_CHECK_PORT);
+        m_Requests.push_back(Request(server, NATCheckMessage::TYPE_ADDRESS));
+    }
+    for (int i = 0; i < REQUEST_COUNT; i++) {
+        StationURL url(urls[0]->CStr());
+        m_Requests.push_back(Request(*url.GetInetAddress(), NATCheckMessage::TYPE_MAPPING));
+    }
+    for (int i = 0; i < REQUEST_COUNT; i++) {
+        StationURL url(urls[0]->CStr());
+        m_Requests.push_back(Request(*url.GetInetAddress(), NATCheckMessage::TYPE_MAPPING_PORT));
+    }
+    for (int i = 0; i < REQUEST_COUNT; i++) {
+        StationURL url(urls[2]->CStr());
+        m_Requests.push_back(Request(*url.GetInetAddress(), NATCheckMessage::TYPE_FILTERING));
+    }
+    m_Deadline = Time::GetTime() + REPLY_TIME;
+    SetStep(Step(&JobNATCheckBase::ReceiveReplies, ""));
+    m_StartTime = Time::GetTime();
+}
+
 // 0x0037986C (name is ours)
 void nn::nex::JobNATCheckBase::ReceiveReplies()
 {
@@ -133,7 +245,7 @@ void nn::nex::JobNATCheckBase::Start()
         SetStep(Step(&JobNATCheckBase::Finish, ""));
         return;
     }
-    JobNameResolve* pJob = new JobNameResolve(g_NameResolutionThreadPriority, g_NameResolutionCoreNo, &RootTransport::InitializeNATCheckURLs);
+    JobNameResolve* pJob = new JobNameResolve(JobNameResolve::s_ThreadPriority, JobNameResolve::s_ThreadCoreNo, &RootTransport::InitializeNATCheckURLs);
     pJob->Initialize(m_ResolveContext.m_Id);
     Scheduler::GetInstance()->Queue(pJob, true);
     Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ResolveContext.m_Id);
@@ -153,8 +265,12 @@ bool nn::nex::JobNATCheckBase::InitializeSocket()
     if (m_RetryCount != 0) {
         m_LocalAddress.SetPortNumber(0);
     }
-    if (m_LocalAddress.GetPortNumber() != 0 && m_Socket.Bind(&m_LocalAddress, true)) {
-        return true;
+    if (m_LocalAddress.GetPortNumber() != 0) {
+        // (returns the result of Bind itself)
+        bool isBound = m_Socket.Bind(&m_LocalAddress, true);
+        if (isBound) {
+            return isBound;
+        }
     }
     for (u32 i = 0; i < BIND_ATTEMPTS; i++) {
         m_LocalAddress.SetPortNumber(RootTransport::GetNextPortNumber());
@@ -163,106 +279,6 @@ bool nn::nex::JobNATCheckBase::InitializeSocket()
         }
     }
     return false;
-}
-
-// 0x00393374 slot 0x34 (name is ours)
-void nn::nex::JobCheckPublicAddress::StartCheck()
-{
-    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
-    if (pContext == NULL) {
-        SetStep(Step(&JobNATCheckBase::Finish, ""));
-        return;
-    }
-    if (!InitializeSocket()) {
-        pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(RESULT_FAILURE), false);
-        SetToComplete();
-        return;
-    }
-    SetStep(Step(&JobCheckPublicAddress::SendRequests, ""));
-}
-
-// 0x00393458 (name is ours)
-void nn::nex::JobCheckPublicAddress::SendRequests()
-{
-    if (RootTransport::GetInstance() == NULL || !RootTransport::GetInstance()->m_AreNATCheckURLsReady) {
-        SetStep(Step(&JobNATCheckBase::Finish, ""));
-        return;
-    }
-    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
-        SetStep(Step(&JobNATCheckBase::Finish, ""));
-        return;
-    }
-    qVector<StringStream*>& urls = RootTransport::GetInstance()->m_NATCheckURLs;
-    for (int i = 0; i < REQUEST_COUNT; i++) {
-        InetAddress server(StationURL(urls[0]->CStr()).GetInetAddress()->GetAddress(), NAT_CHECK_PORT);
-        m_Requests.push_back(Request(server, NATCheckMessage::TYPE_ADDRESS));
-    }
-    for (int i = 0; i < REQUEST_COUNT; i++) {
-        // a NAT that maps per destination is asked through the second server
-        bool usesSecond;
-        {
-            NATProperties properties = RootTransport::GetInstance()->GetNATProperties();
-            usesSecond = properties.GetNATMapping() == NATProperties::NAT_MAPPING_DEPENDENT && urls.size() > 1;
-        }
-        if (usesSecond) {
-            StationURL url(urls[1]->CStr());
-            m_Requests.push_back(Request(*url.GetInetAddress(), NATCheckMessage::TYPE_MAPPING));
-        } else {
-            StationURL url(urls[0]->CStr());
-            m_Requests.push_back(Request(*url.GetInetAddress(), NATCheckMessage::TYPE_MAPPING));
-        }
-    }
-    m_Deadline = Time::GetTime() + REPLY_TIME;
-    SetStep(Step(&JobNATCheckBase::ReceiveReplies, ""));
-}
-
-// 0x003986C4 slot 0x34 (name is ours)
-void nn::nex::JobCheckNATProperties::StartCheck()
-{
-    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
-    if (pContext == NULL) {
-        SetStep(Step(&JobNATCheckBase::Finish, ""));
-        return;
-    }
-    if (!InitializeSocket()) {
-        pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(RESULT_FAILURE), false);
-        SetToComplete();
-        return;
-    }
-    SetStep(Step(&JobCheckNATProperties::SendRequests, ""));
-}
-
-// 0x003987A8 (name is ours)
-void nn::nex::JobCheckNATProperties::SendRequests()
-{
-    if (RootTransport::GetInstance() == NULL || !RootTransport::GetInstance()->m_AreNATCheckURLsReady) {
-        SetStep(Step(&JobNATCheckBase::Finish, ""));
-        return;
-    }
-    if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
-        SetStep(Step(&JobNATCheckBase::Finish, ""));
-        return;
-    }
-    qVector<StringStream*>& urls = RootTransport::GetInstance()->m_NATCheckURLs;
-    for (int i = 0; i < REQUEST_COUNT; i++) {
-        InetAddress server(StationURL(urls[0]->CStr()).GetInetAddress()->GetAddress(), NAT_CHECK_PORT);
-        m_Requests.push_back(Request(server, NATCheckMessage::TYPE_ADDRESS));
-    }
-    for (int i = 0; i < REQUEST_COUNT; i++) {
-        StationURL url(urls[0]->CStr());
-        m_Requests.push_back(Request(*url.GetInetAddress(), NATCheckMessage::TYPE_MAPPING));
-    }
-    for (int i = 0; i < REQUEST_COUNT; i++) {
-        StationURL url(urls[0]->CStr());
-        m_Requests.push_back(Request(*url.GetInetAddress(), NATCheckMessage::TYPE_MAPPING_PORT));
-    }
-    for (int i = 0; i < REQUEST_COUNT; i++) {
-        StationURL url(urls[2]->CStr());
-        m_Requests.push_back(Request(*url.GetInetAddress(), NATCheckMessage::TYPE_FILTERING));
-    }
-    m_Deadline = Time::GetTime() + REPLY_TIME;
-    SetStep(Step(&JobNATCheckBase::ReceiveReplies, ""));
-    m_StartTime = Time::GetTime();
 }
 
 } // namespace nex

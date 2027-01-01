@@ -14,10 +14,11 @@ dLoadSplit g_FieldSeData;
 bool LoadFieldSeData()
 {
     sead::Heap* heap = HeapInit::s_pFieldHeap;
-    if (heap == NULL) {
-        return true;
+    bool result = true;
+    if (heap != NULL) {
+        result = g_FieldSeData.Read(sead::SafeStringBase<char>("SeData/field/field.bin"), heap, 0);
     }
-    return g_FieldSeData.Read(sead::SafeStringBase<char>("SeData/field/field.bin"), heap, 0);
+    return result;
 }
 
 // 0x006EF918 (name is ours)

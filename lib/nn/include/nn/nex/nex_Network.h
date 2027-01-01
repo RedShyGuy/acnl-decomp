@@ -80,6 +80,19 @@ public:
     };
     qVector<FaultedEndPoint> m_FaultedEndPoints;      // 0x3B0
     CriticalSection m_FaultLock;                      // 0x3BC
+
+    // the settings of the algorithms of the network (the names are ours)
+    static u8 s_CompressionMode;            // 1: zlib
+    static bool s_UsesEncryption;
+    static bool s_UsesSecureChecksum;
+    static bool s_UsesP2PChecksum;
+    // (PRUDPEndPoint) the end points of the main stream are not failed by a full window
+    static u8 s_Unknown0x96C929;
+    // (PRUDPEndPoint) duplicate unreliable data packets are not dispatched
+    static bool s_IgnoresDuplicates;
+    static u32 s_P2PChecksumKeyLength;
+    static s32 s_CompressionWindowBits;
+    static s32 s_CompressionMemoryLevel;
 };
 ASSERT_SIZE(Network, 0x3E4);
 ASSERT_OFFSET(Network, m_StationUrls, 0x4C);
@@ -90,14 +103,7 @@ ASSERT_OFFSET(Network, m_Encryption, 0x118);
 ASSERT_OFFSET(Network, m_ReleasedIds, 0x37C);
 ASSERT_OFFSET(Network, m_IdLock, 0x388);
 
-// the settings of the algorithms of the network (the names are ours)
-extern u8 g_CompressionMode;            // 1: zlib
-extern bool g_UsesEncryption;
-extern bool g_UsesSecureChecksum;
-extern bool g_UsesP2PChecksum;
-extern s32 g_CompressionWindowBits;
-extern s32 g_CompressionMemoryLevel;
-extern u32 g_P2PChecksumKeyLength;
+// the configured key of the P2P checksum (Network::s_P2PChecksumKeyLength; the name is ours)
 extern u8 g_P2PChecksumKey[32];
 } // namespace nex
 } // namespace nn

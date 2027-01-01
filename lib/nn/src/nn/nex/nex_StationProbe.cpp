@@ -11,7 +11,7 @@ namespace nex {
 // 0x00360F58 | fefates:bytes [tier B]
 void nn::nex::StationProbe::Reset()
 {
-    m_URL.Copy(StationURL(L""));
+    SetURL(StationURL(L""));
     m_RoundTripTime = static_cast<u32>(-1);
 }
 

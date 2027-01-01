@@ -42,18 +42,23 @@ void nn::pia::session::RelayRouteManageJob::UpdateConnectionReport(nn::pia::Stat
             return;
         }
     } else {
-        if (m_Version > version) {
+        if (m_Version <= version) {
+        } else {
             return;
         }
         // a new version: the reports start again
+        u32 num = m_StationNum;
+        u8* table = m_pRttTable;
         m_Version = version;
-        memset(m_pRttTable, 0, m_StationNum * m_StationNum);
+        memset(table, 0, num * num);
         memset(m_pReportFormats, 0, m_StationNum);
-        memset(m_pReportSequences, 0, m_StationNum * sizeof(u32));
+        u8* pSequences = reinterpret_cast<u8*>(m_pReportSequences);
+        memset(pSequences, 0, m_StationNum * sizeof(u32));
         m_DirectionsVersion = 1;
     }
     m_pReportFormats[stationIndex] = pReport[12];
-    nnnstdMemCpy(m_pRttTable + m_StationNum * stationIndex, pReport + REPORT_HEADER_SIZE, size - REPORT_HEADER_SIZE);
+    u32 stationNum = m_StationNum;
+    nnnstdMemCpy(m_pRttTable + stationNum * stationIndex, pReport + REPORT_HEADER_SIZE, size - REPORT_HEADER_SIZE);
     m_pReportSequences[stationIndex] = sequence;
 }
 

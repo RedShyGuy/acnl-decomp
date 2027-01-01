@@ -139,7 +139,6 @@ const AcPlayer::TransactionAnims AcPlayer::s_TransactionAnims[4] = {
      HumanAnimName::TRANS_RECEIVE_WAIT_1, HumanAnimName::TRANS_PUTAWAY_1},
 };
 
-// 0x00843B68
 // 0x008445AC
 const u16 AcPlayer::s_DoorEnterAnims[7] = {
     HumanAnimName::DOOR_IN_1,     HumanAnimName::NODOOR_IN_1,   HumanAnimName::NODOOR_TENT_IN_1,
@@ -147,6 +146,7 @@ const u16 AcPlayer::s_DoorEnterAnims[7] = {
     HumanAnimName::R_VCAR_IN_1,
 };
 
+// 0x00843B68
 const AcPlayer::GroundEffect AcPlayer::s_SlideEffects[EFFECT_GROUND_NUM] = {
     {-1, NULL},                                                     // EFFECT_GROUND_NONE
     {PARTICLE_CG_SLIPSMOKE, NULL},                                  // EFFECT_GROUND_STONE

@@ -82,10 +82,10 @@ public:
     // 0x0072B300 slot 0x7C | fefates:bytes
     virtual u64 GetSupportedFunctionsFlags() const
     {
-        if (m_pEndPoint == NULL) {
-            return 0;
+        if (m_pEndPoint != NULL) {
+            return m_pEndPoint->GetSupportedFunctionsFlags();
         }
-        return m_pEndPoint->GetSupportedFunctionsFlags();
+        return 0;
     }
     virtual void SignalFaultEvent(unsigned int error, bool isProcessed); // 0x00373D54 slot 0x88 | fefates:bytes
     virtual void SetEncryptionKey(const nn::nex::Key& key); // 0x00373D1C slot 0x8C | fefates:bytes

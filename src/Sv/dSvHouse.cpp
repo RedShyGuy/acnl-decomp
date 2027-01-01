@@ -285,7 +285,7 @@ SvRoomActiveLayers* Func5831D0(u32 stage)
         return NULL;
     }
     if (stage::IsKind(stage::KIND_MODEL_HOUSE, name)) {
-        u32 index = Func6FBB80(stage);
+        u32 index = Func6FBB80(name);
         if (index < 6) {
             return &s_ModelHouseActiveLayers[index];
         }

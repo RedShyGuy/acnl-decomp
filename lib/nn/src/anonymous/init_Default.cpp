@@ -13,12 +13,18 @@ namespace {
 class ExitHandler : public nn::srv::NotificationHandler
 {
 public:
+    ~ExitHandler(); // 0x0052543C
     virtual void HandleNotification(); // 0x0011C7C0 slot 0x00
 };
 
 // (only the static initializer refers to it)
 // 0x00AE95EC (name is ours)
 ExitHandler s_ExitHandler;
+
+// 0x0052543C
+ExitHandler::~ExitHandler()
+{
+}
 
 // 0x0011C7C0
 void ExitHandler::HandleNotification()

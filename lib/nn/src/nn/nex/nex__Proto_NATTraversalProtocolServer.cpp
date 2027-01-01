@@ -16,7 +16,8 @@ const u32 METHOD_RESPONSE_FLAG = 0x8000;
 template <>
 void _Type_qlist<_Type_stationurl>::Extract(Message* pMessage, qList<StationURL>* pList)
 {
-    pList->clear();
+    qList<StationURL>::iterator first = pList->begin();
+    pList->erase(first, pList->end()); // (clear(), but this gives the original register allocation)
     u32 count;
     if (!pMessage->ExtractPrimitive(&count)) {
         return;

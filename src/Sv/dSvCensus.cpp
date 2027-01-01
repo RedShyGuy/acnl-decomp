@@ -1919,6 +1919,8 @@ void SvCensus::AddFamousMushroomsEaten(s32 value)
     AddFamousMushroomsEatenTotal(value);
 }
 
+#pragma push
+#pragma Ospace
 // 0x006B9B88 (name is ours)
 void SvCensus::Clear()
 {
@@ -2351,6 +2353,7 @@ void SvCensus::Clear()
         seaCreatureCatchCountsPerPlayer[i][3] = 0;
     }
 }
+#pragma pop
 
 // 0x002FE758 (name is ours)
 void SvCensus::AddPerfectFruitGrownTotal(s32 value)

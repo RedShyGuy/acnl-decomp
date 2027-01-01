@@ -4193,8 +4193,7 @@ void SvVillagers::Func30ECEC(s32 index, u32 kind)
         return;
     }
     SvPlayerData* players = &GetGardenData()->players;
-    SvNpc* npc = &npcs[index];
-    for (u32 i = 0; i < 4; i++) {
+    for (s32 i = 0; i < 4; i++) {
         SvPlayer* player = players->Get(static_cast<u8>(i));
         if (player == NULL || !player->playerInfo.IsValid()) {
             continue;
@@ -4234,7 +4233,7 @@ void SvVillagers::Func30ECEC(s32 index, u32 kind)
         case 11: {
             SvPlayerUnk8E08* request = &player->unk_0x8E08;
             if (request->Func30E838() &&
-                request->IsVillagerOfPlayerUnk8E08(&npc->npc)) {
+                request->IsVillagerOfPlayerUnk8E08(&npcs[index].npc)) {
                 request->Func5BD8D4(player);
             }
             break;

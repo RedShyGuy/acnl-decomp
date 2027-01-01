@@ -6,6 +6,7 @@
 #include "nn/nex/nex_PacketIn.h"
 #include "nn/nex/nex_PacketOut.h"
 #include "nn/nex/nex_SignatureBytes.h"
+#include "nn/nex/nex_PacketBundling.h"
 #include "nn/nex/nex_StreamBundling.h"
 #include "nn/nex/nex_TransportSignatureGenerator.h"
 
@@ -185,7 +186,9 @@ int nn::nex::PRUDPMessageV0::CalcExpectedSignature(const nn::nex::Packet* pPacke
     if (method == SIGNATURE_METHOD_UNSIGNED) {
         return 3;
     }
-    CalcSignatureHelper(pPacket, method, pKey, static_cast<Stream::Type>(pPacket->GetStreamType()), pGenerator, signature);
+    // (the original copies the pointer)
+    TransportSignatureGenerator* pSignatureGenerator = pGenerator;
+    CalcSignatureHelper(pPacket, method, pKey, static_cast<Stream::Type>(pPacket->GetStreamType()), pSignatureGenerator, signature);
     return 0;
 }
 
@@ -196,12 +199,11 @@ nn::nex::PRUDPMessageInterface::SignatureMethod nn::nex::PRUDPMessageV0::DecideS
         return SIGNATURE_METHOD_ADDRESS;
     }
     if (type == 10 || type == 2) {
-        u32 packetType = pPacket->GetType();
         if (isOutgoing) {
-            if (packetType == Packet::TYPE_DATA || packetType == Packet::TYPE_DISCONNECT) {
+            if (pPacket->GetType() == Packet::TYPE_DATA || pPacket->GetType() == Packet::TYPE_DISCONNECT) {
                 return SIGNATURE_METHOD_KEY_SEQUENCE_PAYLOAD;
             }
-        } else if (packetType == Packet::TYPE_DISCONNECT && (pPacket->m_TypeFlags & 0x10) != 0) {
+        } else if (pPacket->GetType() == Packet::TYPE_DISCONNECT && (pPacket->m_TypeFlags & 0x10) != 0) {
             return SIGNATURE_METHOD_UNSIGNED;
         }
     } else {
@@ -226,10 +228,10 @@ bool nn::nex::PRUDPMessageV0::Pack(nn::nex::PacketOut* pPacket, nn::nex::ByteStr
     // the payload size is written when the packet is bundled
     if (type != Packet::TYPE_DISCONNECT && Stream::GetSettings(static_cast<Stream::Type>(pPacket->GetStreamType()))->m_Bundling.m_IsEnabled != 0) {
         pPacket->m_TypeFlags |= FLAG_HAS_SIZE;
-    } else if (g_Unknown0x96C92B && (pPacket->m_TypeFlags & Packet::TYPE_MASK) == Packet::TYPE_DATA && pPacket->GetStreamType() == 1 &&
-               (g_Unknown0x96C92D || (pPacket->m_TypeFlags & 0x30) != 0)) {
+    } else if (PacketBundling::s_Unknown0x96C92B && (pPacket->m_TypeFlags & Packet::TYPE_MASK) == Packet::TYPE_DATA && pPacket->GetStreamType() == 1 &&
+               (PacketBundling::s_Unknown0x96C92D || (pPacket->m_TypeFlags & 0x30) != 0)) {
         bool isBundled;
-        if (g_Unknown0x96C92C && (pPacket->m_TypeFlags & 0x10) == 0) {
+        if (PacketBundling::s_Unknown0x96C92C && (pPacket->m_TypeFlags & 0x10) == 0) {
             isBundled = true;
         } else {
             isBundled = (pPacket->m_TypeFlags & 0x30) == 0;

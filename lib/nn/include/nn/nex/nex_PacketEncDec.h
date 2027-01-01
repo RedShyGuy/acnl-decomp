@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nex/nex_EncryptionAlgorithm.h"
 #include "nn/nex/nex_Key.h"
 #include "nn/nex/nex_RootObject.h"
 #include "nn/nex/nex_Stream.h"
@@ -8,7 +9,6 @@
 
 namespace nn {
 namespace nex {
-class EncryptionAlgorithm;
 class Packet;
 
 // the salts of the unreliable keys (GenerateKey: 8 bytes for each half of the two keys)
@@ -29,6 +29,14 @@ public:
     // decryption)
     void SetReliableEncryptionKey(const nn::nex::Key& key, unsigned char a, unsigned char b); // 0x0035D844 | fefates:bytes [tier B]
     void ReinitUserReliableSubStreams(); // 0x0035DA2C | fefates:bytes [tier B]
+    // (inline; the name is ours) the key of the first reliable substream in both directions
+    void SetReliableKey(const nn::nex::Key& key)
+    {
+        m_ReliableKey = key;
+        m_Encryptions[0]->SetKey(key);
+        m_Decryptions[0]->SetKey(key);
+        ReinitUserReliableSubStreams();
+    }
     void DecideMaxUserReliableSubStreams(unsigned short maxSubstreamId); // 0x0035DBCC | fefates:bytes [tier B]
     void Decode(nn::nex::Packet* pPacket); // 0x0035E054 | fefates:bytes [tier B]
     // copy: the payload is replaced by an encrypted copy (the packet keeps the original data)

@@ -77,13 +77,15 @@ nn::nex::qResult nn::nex::CTRHttpConnection::Initialize(const char* pURL, Method
     ScopedCS lock(m_Lock);
     nn::http::RequestMethod requestMethod;
     switch (method) {
+    case METHOD_GET:
+        requestMethod = nn::http::REQUEST_METHOD_GET;
+        break;
     case METHOD_HEAD:
         requestMethod = nn::http::REQUEST_METHOD_HEAD;
         break;
     case METHOD_POST:
         requestMethod = nn::http::REQUEST_METHOD_POST;
         break;
-    case METHOD_GET:
     default:
         requestMethod = nn::http::REQUEST_METHOD_GET;
         break;

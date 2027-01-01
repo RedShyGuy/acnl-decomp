@@ -34,8 +34,8 @@ public:
 
     // (inline in Create)
     BalloonLine()
-        : m_Unknown04(-1), m_pSetupCommands(NULL), m_SetupCommandCount(0), m_UnknownB28(255), m_ColorB(255),
-          m_ColorG(230), m_ColorR(230), m_Alpha(255), m_UnknownB2D(0)
+        : BsGrRenderer::Functor(-1), m_pSetupCommands(NULL), m_SetupCommandCount(0), m_UnknownB28(255),
+          m_ColorB(255), m_ColorG(230), m_ColorR(230), m_Alpha(255), m_UnknownB2D(0)
     {
         m_RotationX.value = 0;
         m_RotationY.value = 0;
@@ -58,7 +58,6 @@ public:
     // the line from origin to end (both on the curve of the world) with width
     void SetLine(const nn::math::VEC3& end, const nn::math::VEC3& origin, f32 width); // 0x001C22B0
 
-    s32 m_Unknown04;                                        // 0x004 (-1)
     nn::gr::CTR::RenderState m_RenderState;                 // 0x008
     nn::gr::CTR::Combiner m_Combiner;                       // 0x088
     nn::math::VEC3 m_Positions[POINT_NUM];                  // 0x11C

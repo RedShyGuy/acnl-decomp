@@ -16,6 +16,16 @@ const s32 PWorkDeleteList::s_MapPaneIndices[MAP_SIZE][MAP_SIZE] = {
     {20, 21, 22, 23, 24}, {0, 1, 2, 3, 4}, {5, 6, 7, 8, 9}, {10, 11, 12, 13, 14}, {15, 16, 17, 18, 19},
 };
 
+// (inline, names are ours) an in/out animation of the map
+inline bool IsMapAnimDone(const BsMenuMapBase& map, u32 index)
+{
+    return map.m_InOutAnims[index].IsDone();
+}
+inline void IncreaseMapAnim(BsMenuMapBase& map, u32 index)
+{
+    map.m_InOutAnims[index].IncreaseFrame();
+}
+
 // 0x007F4D50
 template CatalogBase* CatalogBase::Create<PWorkDeleteList>();
 
@@ -168,7 +178,7 @@ void PWorkDeleteList::OnEnterIn()
 // 0x0029E864 slot 0x50
 void PWorkDeleteList::UpdateIn()
 {
-    if (m_InAnim.IsDone() && m_Map.m_InOutAnims[BsMenuMapBase::ANIM_IN].IsDone()) {
+    if (m_InAnim.IsDone() && IsMapAnimDone(m_Map, BsMenuMapBase::ANIM_IN)) {
         m_Layout.UnbindAnimation(&m_InAnim);
         m_Map.UnbindInOutAnim(BsMenuMapBase::ANIM_IN);
         m_IsAnimating = false;
@@ -178,7 +188,7 @@ void PWorkDeleteList::UpdateIn()
         return;
     }
     m_InAnim.IncreaseFrame();
-    m_Map.m_InOutAnims[BsMenuMapBase::ANIM_IN].IncreaseFrame();
+    IncreaseMapAnim(m_Map, BsMenuMapBase::ANIM_IN);
     m_Map.m_pLayout->Animate();
     m_Map.UpdateIconPositions();
     m_Layout.Animate();
@@ -197,7 +207,7 @@ void PWorkDeleteList::OnEnterOut()
 // 0x0029E96C slot 0x58
 void PWorkDeleteList::UpdateOut()
 {
-    if (m_OutAnim.IsDone() && m_Map.m_InOutAnims[BsMenuMapBase::ANIM_OUT].IsDone()) {
+    if (m_OutAnim.IsDone() && IsMapAnimDone(m_Map, BsMenuMapBase::ANIM_OUT)) {
         m_Layout.UnbindAnimation(&m_OutAnim);
         m_Map.UnbindInOutAnim(BsMenuMapBase::ANIM_OUT);
         SetFlagVisible(m_Map.m_pMapPane, false);
@@ -206,7 +216,7 @@ void PWorkDeleteList::UpdateOut()
         return;
     }
     m_OutAnim.IncreaseFrame();
-    m_Map.m_InOutAnims[BsMenuMapBase::ANIM_OUT].IncreaseFrame();
+    IncreaseMapAnim(m_Map, BsMenuMapBase::ANIM_OUT);
     m_Map.m_pLayout->Animate();
     m_Map.UpdateIconPositions();
     m_Layout.Animate();

@@ -202,69 +202,71 @@ void BsMenuRoomLightSwitch::Setup()
     }
 }
 
-// 0x00326B34 Idle
-void BsMenuRoomLightSwitch::State_Idle()
+// 0x00327740 In
+void BsMenuRoomLightSwitch::State_In()
 {
-    // empty (in the original too)
-}
-
-// 0x00326B38 Idle
-void BsMenuRoomLightSwitch::Trans_Idle()
-{
-    // empty (in the original too)
-}
-
-// 0x00326B3C (name is ours)
-void BsMenuRoomLightSwitch::UpdateButtons()
-{
-    SvPlayer* player = SvGetCurrentPlayer();
-    // the secret storage is not reached from the showroom
-    bool hasStorage = false;
-    if (!stage::IsOwnShowroom(stage::GetCurrent()) && player != NULL) {
-        hasStorage = player->playerFlags.unlockedSecretStorage;
+    if (!m_InAnim.IsDone()) {
+        m_InAnim.IncreaseFrame();
+        m_Layout.Animate();
+        return;
     }
-    bool hasEditor = false;
-    if (player != NULL) {
-        hasEditor = player->playerFlags.unlockedHouseEditor;
+    if (BsMenuMgr::s_pInstance->m_pBsMenuTab->m_TabSelection == 0 && g_pModuleIndoor8E30C == NULL) {
+        return;
     }
-    f32 frame = KIND_FRAME_NONE;
-    const bool isArranging = BsMenuMgr::s_pInstance->m_pBsMenuMain->m_IsFurnitureArrange;
-    if (stage::IsOwnShowroom(stage::GetCurrent())) {
-        if (isArranging) {
-            frame = KIND_FRAME_SHOWROOM_ARRANGING;
-            hasEditor = false;
-        } else if (hasEditor) {
-            frame = KIND_FRAME_SHOWROOM_EDITOR;
+    m_Layout.UnbindAnimation(&m_InAnim, m_pInOutGroup, false);
+    if (HasLightSwitch()) {
+        Change(&BsMenuRoomLightSwitch::State_Neutral);
+    } else if ((stage::IsOwnHouseRoom(stage::GetCurrent()) || stage::IsOwnShowroom(stage::GetCurrent())) &&
+               FdInfo::GetCurrentField() != NULL) {
+        if (IsEditorNg()) {
+            m_IsEditorNg = true;
         }
-    } else if (isArranging) {
-        frame = KIND_FRAME_ARRANGING;
-        hasStorage = false;
-        hasEditor = false;
-    } else if (hasStorage) {
-        frame = hasEditor ? KIND_FRAME_STORAGE_AND_EDITOR : KIND_FRAME_STORAGE;
-    } else if (hasEditor) {
-        frame = KIND_FRAME_EDITOR;
+        Change(&BsMenuRoomLightSwitch::State_Neutral);
+    } else {
+        Change(&BsMenuRoomLightSwitch::State_Idle);
     }
-    nw::lyt::Group* group = m_Layout.FindGroup("G_kind_00");
-    m_Layout.BindAnimation(&m_KindAnim, group, false);
-    m_KindAnim.SetFrame(frame);
-    m_Layout.Animate();
-    m_Layout.UnbindAnimation(&m_KindAnim, group, false);
-    // the buttons the player has
-    m_Buttons[RoomButton::KIND_SECRET_STORAGE].m_Control.UnselectActive();
-    m_Buttons[RoomButton::KIND_SECRET_STORAGE].m_Control.Reset();
-    RoomButton& storage = m_Buttons[RoomButton::KIND_SECRET_STORAGE];
-    SetFlagVisible(storage.m_pPane, hasStorage);
-    storage.m_Layout.Animate();
-    storage.m_IsDisabled = !hasStorage;
-    storage.m_Control.SetFlags(ButtonActionControl::DISABLED, storage.m_IsDisabled);
-    m_Buttons[RoomButton::KIND_HOUSE_EDITOR].m_Control.UnselectActive();
-    m_Buttons[RoomButton::KIND_HOUSE_EDITOR].m_Control.Reset();
-    RoomButton& editor = m_Buttons[RoomButton::KIND_HOUSE_EDITOR];
-    SetFlagVisible(editor.m_pPane, hasEditor);
-    editor.m_Layout.Animate();
-    editor.m_IsDisabled = !hasEditor;
-    editor.m_Control.SetFlags(ButtonActionControl::DISABLED, editor.m_IsDisabled);
+    m_IsIn = true;
+    BsMenuTab::s_Flags = (BsMenuTab::s_Flags & ~BsMenuTab::FLAG_MAP_1) | BsMenuTab::FLAG_MAP_2;
+}
+
+// 0x003278F4 In
+void BsMenuRoomLightSwitch::Trans_In()
+{
+    UpdateButtons();
+    if (m_IsIn) {
+        // in again from where the out animation is
+        const f32 frame = m_InAnim.m_FrameCount - m_OutAnim.m_Frame;
+        m_Layout.UnbindAnimation(&m_OutAnim, m_pInOutGroup, false);
+        m_Layout.BindAnimation(&m_InAnim, m_pInOutGroup, false);
+        m_InAnim.SetFrame(frame);
+        return;
+    }
+    m_Layout.BindAnimation(&m_InAnim, m_pInOutGroup, false);
+    m_InAnim.SetFrame(0.0f);
+    const bool hasAngle = stage::IsKind(stage::KIND_HOUSE_OR_GALLERY, stage::GetCurrent());
+    SetFlagVisible(m_pAngle, hasAngle);
+    m_IsAngleVisible = hasAngle;
+    const bool hasSwitch = HasLightSwitch();
+    SetFlagVisible(m_pSwitch, hasSwitch);
+    SetFlagVisible(m_pButtonPositions[0], hasSwitch);
+    bool hasEditor = true;
+    if ((stage::IsOwnHouseRoom(stage::GetCurrent()) || stage::IsOwnShowroom(stage::GetCurrent())) &&
+        FdInfo::GetCurrentField() != NULL) {
+        if (IsEditorNg()) {
+            m_IsEditorNg = hasEditor;
+        }
+    } else {
+        hasEditor = false;
+    }
+    SetFlagVisible(m_pButtonPositions[1], hasEditor);
+    m_IsVisible = hasSwitch | hasEditor;
+    if (hasSwitch) {
+        const bool isOn = env::IsRoomLightOn(stage::GetCurrent());
+        m_Layout.BindAnimation(&m_SwitchAnim, m_pSwitchGroup, false);
+        m_SwitchAnim.SetFrame(isOn ? 1.0f : 0.0f);
+        m_Layout.Animate();
+        m_Layout.UnbindAnimation(&m_SwitchAnim, m_pSwitchGroup, false);
+    }
 }
 
 // 0x00326D5C Neutral
@@ -395,73 +397,6 @@ void BsMenuRoomLightSwitch::Trans_Neutral()
     m_State = STATE_NONE;
 }
 
-// 0x00327740 In
-void BsMenuRoomLightSwitch::State_In()
-{
-    if (!m_InAnim.IsDone()) {
-        m_InAnim.IncreaseFrame();
-        m_Layout.Animate();
-        return;
-    }
-    if (BsMenuMgr::s_pInstance->m_pBsMenuTab->m_TabSelection == 0 && g_pModuleIndoor8E30C == NULL) {
-        return;
-    }
-    m_Layout.UnbindAnimation(&m_InAnim, m_pInOutGroup, false);
-    if (HasLightSwitch()) {
-        Change(&BsMenuRoomLightSwitch::State_Neutral);
-    } else if ((stage::IsOwnHouseRoom(stage::GetCurrent()) || stage::IsOwnShowroom(stage::GetCurrent())) &&
-               FdInfo::GetCurrentField() != NULL) {
-        if (IsEditorNg()) {
-            m_IsEditorNg = true;
-        }
-        Change(&BsMenuRoomLightSwitch::State_Neutral);
-    } else {
-        Change(&BsMenuRoomLightSwitch::State_Idle);
-    }
-    m_IsIn = true;
-    BsMenuTab::s_Flags = (BsMenuTab::s_Flags & ~BsMenuTab::FLAG_MAP_1) | BsMenuTab::FLAG_MAP_2;
-}
-
-// 0x003278F4 In
-void BsMenuRoomLightSwitch::Trans_In()
-{
-    UpdateButtons();
-    if (m_IsIn) {
-        // in again from where the out animation is
-        const f32 frame = m_InAnim.m_FrameCount - m_OutAnim.m_Frame;
-        m_Layout.UnbindAnimation(&m_OutAnim, m_pInOutGroup, false);
-        m_Layout.BindAnimation(&m_InAnim, m_pInOutGroup, false);
-        m_InAnim.SetFrame(frame);
-        return;
-    }
-    m_Layout.BindAnimation(&m_InAnim, m_pInOutGroup, false);
-    m_InAnim.SetFrame(0.0f);
-    const bool hasAngle = stage::IsKind(stage::KIND_HOUSE_OR_GALLERY, stage::GetCurrent());
-    SetFlagVisible(m_pAngle, hasAngle);
-    m_IsAngleVisible = hasAngle;
-    const bool hasSwitch = HasLightSwitch();
-    SetFlagVisible(m_pSwitch, hasSwitch);
-    SetFlagVisible(m_pButtonPositions[0], hasSwitch);
-    bool hasEditor = true;
-    if ((stage::IsOwnHouseRoom(stage::GetCurrent()) || stage::IsOwnShowroom(stage::GetCurrent())) &&
-        FdInfo::GetCurrentField() != NULL) {
-        if (IsEditorNg()) {
-            m_IsEditorNg = hasEditor;
-        }
-    } else {
-        hasEditor = false;
-    }
-    SetFlagVisible(m_pButtonPositions[1], hasEditor);
-    m_IsVisible = hasSwitch | hasEditor;
-    if (hasSwitch) {
-        const bool isOn = env::IsRoomLightOn(stage::GetCurrent());
-        m_Layout.BindAnimation(&m_SwitchAnim, m_pSwitchGroup, false);
-        m_SwitchAnim.SetFrame(isOn ? 1.0f : 0.0f);
-        m_Layout.Animate();
-        m_Layout.UnbindAnimation(&m_SwitchAnim, m_pSwitchGroup, false);
-    }
-}
-
 // 0x00327B8C Out
 void BsMenuRoomLightSwitch::State_Out()
 {
@@ -504,6 +439,71 @@ void BsMenuRoomLightSwitch::State_Interrupt()
 void BsMenuRoomLightSwitch::Trans_Interrupt()
 {
     // empty (in the original too)
+}
+
+// 0x00326B34 Idle
+void BsMenuRoomLightSwitch::State_Idle()
+{
+    // empty (in the original too)
+}
+
+// 0x00326B38 Idle
+void BsMenuRoomLightSwitch::Trans_Idle()
+{
+    // empty (in the original too)
+}
+
+// 0x00326B3C (name is ours)
+void BsMenuRoomLightSwitch::UpdateButtons()
+{
+    SvPlayer* player = SvGetCurrentPlayer();
+    // the secret storage is not reached from the showroom
+    bool hasStorage = false;
+    if (!stage::IsOwnShowroom(stage::GetCurrent()) && player != NULL) {
+        hasStorage = player->playerFlags.unlockedSecretStorage;
+    }
+    bool hasEditor = false;
+    if (player != NULL) {
+        hasEditor = player->playerFlags.unlockedHouseEditor;
+    }
+    f32 frame = KIND_FRAME_NONE;
+    const bool isArranging = BsMenuMgr::s_pInstance->m_pBsMenuMain->m_IsFurnitureArrange;
+    if (stage::IsOwnShowroom(stage::GetCurrent())) {
+        if (isArranging) {
+            frame = KIND_FRAME_SHOWROOM_ARRANGING;
+            hasEditor = false;
+        } else if (hasEditor) {
+            frame = KIND_FRAME_SHOWROOM_EDITOR;
+        }
+    } else if (isArranging) {
+        frame = KIND_FRAME_ARRANGING;
+        hasStorage = false;
+        hasEditor = false;
+    } else if (hasStorage) {
+        frame = hasEditor ? KIND_FRAME_STORAGE_AND_EDITOR : KIND_FRAME_STORAGE;
+    } else if (hasEditor) {
+        frame = KIND_FRAME_EDITOR;
+    }
+    nw::lyt::Group* group = m_Layout.FindGroup("G_kind_00");
+    m_Layout.BindAnimation(&m_KindAnim, group, false);
+    m_KindAnim.SetFrame(frame);
+    m_Layout.Animate();
+    m_Layout.UnbindAnimation(&m_KindAnim, group, false);
+    // the buttons the player has
+    m_Buttons[RoomButton::KIND_SECRET_STORAGE].m_Control.UnselectActive();
+    m_Buttons[RoomButton::KIND_SECRET_STORAGE].m_Control.Reset();
+    RoomButton& storage = m_Buttons[RoomButton::KIND_SECRET_STORAGE];
+    SetFlagVisible(storage.m_pPane, hasStorage);
+    storage.m_Layout.Animate();
+    storage.m_IsDisabled = !hasStorage;
+    storage.m_Control.SetFlags(ButtonActionControl::DISABLED, storage.m_IsDisabled);
+    m_Buttons[RoomButton::KIND_HOUSE_EDITOR].m_Control.UnselectActive();
+    m_Buttons[RoomButton::KIND_HOUSE_EDITOR].m_Control.Reset();
+    RoomButton& editor = m_Buttons[RoomButton::KIND_HOUSE_EDITOR];
+    SetFlagVisible(editor.m_pPane, hasEditor);
+    editor.m_Layout.Animate();
+    editor.m_IsDisabled = !hasEditor;
+    editor.m_Control.SetFlags(ButtonActionControl::DISABLED, editor.m_IsDisabled);
 }
 
 // 0x00327CE8 slot 0x30

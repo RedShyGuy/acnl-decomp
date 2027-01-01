@@ -38,6 +38,12 @@ const s32 PLAYER_CURSOR_TIMER = 7;
 const s32 PAPER_SIZE = 256;
 const u32 PAPER_IMAGE_SIZE = 0x20000;
 
+// (inline) the button under the hand cursor is chosen or being chosen
+inline bool IsOkPressed(ButtonActionControl& control)
+{
+    return control.IsSelectOkDone() || control.IsSelectOkOngoing();
+}
+
 // (inline) the image of the texture
 inline nw::gfx::res::ResImageData* GetImage(nw::gfx::res::ResImageTexture& texture)
 {
@@ -81,20 +87,13 @@ const BsMenuLetter::Info BsMenuLetter::s_StateInfos[9] = {
     {"メロディ再生ボタンout", &BsMenuLetter::Trans_PlayerOut, &BsMenuLetter::State_PlayerOut},
 };
 
-// 0x001FB344 slot 0x44
-void BsMenuLetter::OnClose()
-{
-    Change(&BsMenuLetter::State_ButtonOut);
-}
-
 // 0x001FB360 待機
 void BsMenuLetter::State_Wait()
 {
     if (m_PaperKind != item::KIND_MELODY_PAPER || m_IsPlayerBusy) {
         return;
     }
-    ButtonActionControl* control = &m_PlayerControl;
-    if (control->IsSelectOkDone() || control->IsSelectOkOngoing()) {
+    if (IsOkPressed(m_PlayerControl)) {
         if (m_PlayerControl.IsSelectingOk()) {
             m_IsMelodyRequested = true;
         }
@@ -108,52 +107,6 @@ void BsMenuLetter::State_Wait()
 void BsMenuLetter::Trans_Wait()
 {
     // empty (in the original too)
-}
-
-// 0x001FB418 メロディ
-void BsMenuLetter::State_Melody()
-{
-    const s32 note = SoundMgr::SGetMelodyNoteIndex();
-    if (m_IsMelodyStarted && !SoundMgr::SIsMelodyBusy()) {
-        // the melody has ended
-        m_IsPlayerBusy = false;
-        m_PlayerControl.m_Flags &= ~ButtonActionControl::DISABLED;
-        audio::bgm::GetTrackMixer()->RemoveMix(audio::bgm::TrackMixer::MIX_MELODY);
-        m_IsMelodyRequested = false;
-        Change(&BsMenuLetter::State_Main);
-    }
-    if (!m_IsMelodyStarted && note != -1) {
-        m_IsMelodyStarted = true;
-    }
-}
-
-// 0x001FB4B0 メロディ
-void BsMenuLetter::Trans_Melody()
-{
-    m_PlayerLayout.BindAnimation(&m_PlayerNgAnim, m_PlayerLayout.FindGroup("G_btn_00"), false);
-    m_PlayerNgAnim.SetFrame(0.0f);
-    m_PlayerLayout.Animate();
-    m_PlayerLayout.UnbindAnimation(&m_PlayerNgAnim, m_PlayerLayout.FindGroup("G_btn_00"), false);
-    m_IsPlayerBusy = true;
-    m_PlayerControl.m_Flags |= ButtonActionControl::DISABLED;
-    SoundMgr::SPlayMelody(SE_MELODY_LETTER, m_Melody.notes);
-    audio::bgm::GetTrackMixer()->AddMix(audio::bgm::TrackMixer::MIX_MELODY);
-    m_IsMelodyStarted = false;
-}
-
-// 0x001FB57C button in
-void BsMenuLetter::State_ButtonIn()
-{
-    ControlButtonBase* buttons = &m_Buttons.m_Control;
-    if (buttons->IsBusy()) {
-        return;
-    }
-    if (m_PaperKind != item::KIND_MELODY_PAPER) {
-        Change(&BsMenuLetter::State_Main);
-        return;
-    }
-    buttons->SetDisabled(true);
-    Change(&BsMenuLetter::State_MelodyPrepare);
 }
 
 // 0x001FB5EC window in
@@ -192,10 +145,52 @@ void BsMenuLetter::Trans_WindowIn()
         m_PlayerLayout.BindAnimation(&m_PlayerInAnim, m_PlayerLayout.FindGroup("G_inout"), false);
         m_PlayerInAnim.SetFrame(0.0f);
         m_PlayerLayout.Animate();
-        m_IsPlayerBusy = true;
-        m_PlayerControl.m_Flags |= ButtonActionControl::DISABLED;
+        SetPlayerBusy(true);
     }
     SoundMgr::PlaySound(SE_SYS_LETTER_OPEN, 0.0f);
+}
+
+// 0x001FB57C button in
+void BsMenuLetter::State_ButtonIn()
+{
+    if (m_Buttons.m_Control.IsBusy()) {
+        return;
+    }
+    if (m_PaperKind == item::KIND_MELODY_PAPER) {
+        m_Buttons.m_Control.SetDisabled(true);
+        Change(&BsMenuLetter::State_MelodyPrepare);
+    } else {
+        Change(&BsMenuLetter::State_Main);
+    }
+}
+
+// 0x001FB418 メロディ
+void BsMenuLetter::State_Melody()
+{
+    const s32 note = SoundMgr::SGetMelodyNoteIndex();
+    if (m_IsMelodyStarted && !SoundMgr::SIsMelodyBusy()) {
+        // the melody has ended
+        SetPlayerBusy(false);
+        audio::bgm::GetTrackMixer()->RemoveMix(audio::bgm::TrackMixer::MIX_MELODY);
+        m_IsMelodyRequested = false;
+        Change(&BsMenuLetter::State_Main);
+    }
+    if (!m_IsMelodyStarted && note != -1) {
+        m_IsMelodyStarted = true;
+    }
+}
+
+// 0x001FB4B0 メロディ
+void BsMenuLetter::Trans_Melody()
+{
+    m_PlayerLayout.BindAnimation(&m_PlayerNgAnim, m_PlayerLayout.FindGroup("G_btn_00"), false);
+    m_PlayerNgAnim.SetFrame(0.0f);
+    m_PlayerLayout.Animate();
+    m_PlayerLayout.UnbindAnimation(&m_PlayerNgAnim, m_PlayerLayout.FindGroup("G_btn_00"), false);
+    SetPlayerBusy(true);
+    SoundMgr::SPlayMelody(SE_MELODY_LETTER, m_Melody.notes);
+    audio::bgm::GetTrackMixer()->AddMix(audio::bgm::TrackMixer::MIX_MELODY);
+    m_IsMelodyStarted = false;
 }
 
 // 0x001FB80C button out
@@ -244,8 +239,7 @@ void BsMenuLetter::Trans_WindowOut()
         m_PlayerLayout.BindAnimation(&m_PlayerOutAnim, m_PlayerLayout.FindGroup("G_inout"), false);
         m_PlayerOutAnim.SetFrame(0.0f);
         m_PlayerLayout.Animate();
-        m_IsPlayerBusy = true;
-        m_PlayerControl.m_Flags |= ButtonActionControl::DISABLED;
+        SetPlayerBusy(true);
     }
     m_Layout.BindAnimation(&m_BaseOutAnim, m_Layout.FindGroup("G_ltr_base"), false);
     m_BaseOutAnim.SetFrame(0.0f);
@@ -255,12 +249,11 @@ void BsMenuLetter::Trans_WindowOut()
 // 0x001FBA84 処理待ち
 void BsMenuLetter::State_Main()
 {
-    ControlButtonBase* buttons = &m_Buttons.m_Control;
-    if (buttons->IsSelectOkDone()) {
+    if (m_Buttons.m_Control.IsSelectOkDone()) {
         // (no result for the letter stock and the letters to send)
         if (BsMenuMgr::GetOpenMenuKind() != BsMenuMgr::MENU_LETTER_STOCK &&
             BsMenuMgr::GetOpenMenuKind() != BsMenuMgr::MENU_SEND_MAIL_LAND) {
-            BsMenuMgr::s_Result = buttons->GetDecidedIndex();
+            BsMenuMgr::s_Result = m_Buttons.m_Control.GetDecidedIndex();
         }
         Change(&BsMenuLetter::State_ButtonOut);
         return;
@@ -268,15 +261,20 @@ void BsMenuLetter::State_Main()
     if (m_PaperKind != item::KIND_MELODY_PAPER) {
         return;
     }
-    ButtonActionControl* control = &m_PlayerControl;
-    if (control->IsSelectOkDone() || control->IsSelectOkOngoing()) {
+    if (IsOkPressed(m_PlayerControl)) {
         if (m_PlayerControl.IsSelectingOk()) {
-            buttons->SetDisabled(true);
+            m_Buttons.m_Control.SetDisabled(true);
         }
     }
     if (m_PlayerControl.IsSelectOkDone()) {
         Change(&BsMenuLetter::State_Melody);
     }
+}
+
+// 0x001FB344 slot 0x44
+void BsMenuLetter::OnClose()
+{
+    Change(&BsMenuLetter::State_ButtonOut);
 }
 
 // 0x001FBB70 処理待ち
@@ -289,8 +287,7 @@ void BsMenuLetter::Trans_Main()
     }
     m_PlayerControl.Reset();
     m_PlayerControl.UnselectActive();
-    m_IsPlayerBusy = false;
-    m_PlayerControl.m_Flags &= ~ButtonActionControl::DISABLED;
+    SetPlayerBusy(false);
     // the melody button can be chosen again
     m_PlayerLayout.BindAnimation(&m_PlayerNgAnim, m_PlayerLayout.FindGroup("G_btn_00"), false);
     m_PlayerNgAnim.SetFrame(1.0f);
@@ -326,8 +323,7 @@ void BsMenuLetter::Trans_PlayerOut()
     m_PlayerLayout.BindAnimation(&m_PlayerOutAnim, m_PlayerLayout.FindGroup("G_inout"), false);
     m_PlayerOutAnim.SetFrame(0.0f);
     m_PlayerLayout.Animate();
-    m_IsPlayerBusy = true;
-    m_PlayerControl.m_Flags |= ButtonActionControl::DISABLED;
+    SetPlayerBusy(true);
 }
 
 // 0x001FBD7C メロディ準備
@@ -548,13 +544,12 @@ void BsMenuLetter::SetupPaper(SvMail* mail)
 // 0x002CD8F8 button in
 void BsMenuLetter::Trans_ButtonIn()
 {
-    ControlButtonBase* buttons = &m_Buttons.m_Control;
-    buttons->StartIn();
+    m_Buttons.m_Control.StartIn();
     if (m_PaperKind != item::KIND_MELODY_PAPER) {
-        buttons->m_Flags |= ButtonActionControl::DISABLED;
+        m_Buttons.m_Control.SetFlags(ButtonActionControl::DISABLED);
         return;
     }
-    buttons->SetDisabled(true);
+    m_Buttons.m_Control.SetDisabled(true);
 }
 
 // 0x002CD8CC button out

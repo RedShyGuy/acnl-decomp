@@ -580,6 +580,12 @@ public:
                m_CreateArg.placeType != BsFtrMgr::CreateFtrArg::PLACE_TYPE_UNKNOWN_INVISIBLE;
     }
 
+    // the flag with this bit number is set (inline in the original; the shifts of the callers come from it)
+    bool IsFlagBitOn(u16 bit) const
+    {
+        return (m_Flags >> bit) & 1;
+    }
+
     // --- the functions of the file
     bool IsCulled(const nn::math::VEC3* position); // 0x0056F0AC
     void SetAudioKind(u32 kind); // 0x0056F190
@@ -595,7 +601,7 @@ public:
     void UpdateLight(); // 0x0057102C
     f32 GetAnimFrame(); // 0x005711E4
     FtrModelBank* GetModelBank(); // 0x00571234
-    bool UpdateAnims(u32 mask, f32 speed); // 0x005712D8
+    bool UpdateAnims(f32 speed, u32 mask); // 0x005712D8
     // (the callers in ftr/dFtrApi.cpp pass an argument that is not used)
     bool SetStateSold(u32 unused); // 0x005713D0
     bool SetState(u32 state); // 0x005713D8
@@ -620,7 +626,7 @@ public:
     bool BeginTalkEnd(); // 0x00572D38
     static bool IsFtrAudio(AcFtr* ftr); // 0x00572D40
     bool StartRotate(const math::Angle16* delta, bool isFast); // 0x00572D6C
-    void SetAnimSpeed(u32 mask, f32 speed); // 0x00572E08
+    void SetAnimSpeed(f32 speed, u32 mask); // 0x00572E08
     bool TurnOffAudio(); // 0x00572FD4
     void DetachFromParent(); // 0x00573018
     void ShowHangup(); // 0x0057310C
@@ -643,7 +649,7 @@ public:
     void InitHangupPosition(); // 0x00573D14
     void SetupResLoader(); // 0x00573E9C
     void SetAudioNextIsOn(); // 0x00574024
-    void BuildAnims(u32 index, u32 playMode, u32 frame, f32 speed, u32 mask); // 0x00574040
+    void BuildAnims(u32 index, u32 playMode, f32 speed, u32 frame, u32 mask); // 0x00574040
     bool BuildSkeletalAnim(nw::anim::res::ResAnim anim, u32 playMode, f32 speed); // 0x00574260
     void PlaceReddSoldOutSign(); // 0x005742E4
     void UpdateTalk(); // 0x005744B8

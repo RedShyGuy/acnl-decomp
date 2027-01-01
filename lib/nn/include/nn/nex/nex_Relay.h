@@ -34,18 +34,24 @@ public:
     // the routes and the relay server are forgotten
     void Clear(); // 0x003CF054 (name is ours)
 
-    // (inline in the constructor of SocketTransport) the relay stream belongs to the transport
-    void SetTransport(RootTransport* pTransport)
+    // (inline) the relay stream no longer listens on its port
+    void StopListening()
     {
         if (m_IsRegistered) {
             if (m_pStream->m_pTransport != NULL) {
-                m_IsRegistered = !m_pStream->m_pTransport->m_StreamManager.UnregisterStream(static_cast<Stream::Type>(m_pStream->m_Type), PORT);
+                m_IsRegistered = !m_pStream->m_pTransport->UnregisterStream(static_cast<Stream::Type>(m_pStream->m_Type), PORT);
             }
             Clear();
         }
+    }
+
+    // (inline in the constructor of SocketTransport) the relay stream belongs to the transport
+    void SetTransport(RootTransport* pTransport)
+    {
+        StopListening();
         m_pStream->m_pTransport = pTransport;
         if (m_IsEnabled) {
-            m_IsRegistered = pTransport->m_StreamManager.RegisterStream(m_pStream, PORT, NULL);
+            m_IsRegistered = pTransport->RegisterStream(m_pStream, PORT, NULL);
         }
     }
 

@@ -49,10 +49,11 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalForceDisconnectNetworkJob::W
 void nn::pia::local::LocalForceDisconnectNetworkJob::Cleanup()
 {
     if (m_pCallContext != NULL) {
+        common::CallContext* pNull = NULL;
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalFailure(common::RESULT_CANCELED);
         }
-        m_pCallContext = NULL;
+        m_pCallContext = pNull;
     }
 }
 

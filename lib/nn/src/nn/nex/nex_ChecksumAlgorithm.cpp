@@ -64,8 +64,9 @@ nn::nex::Key nn::nex::ChecksumAlgorithm::DeriveKey(const char* pPassword, unsign
 nn::nex::Key nn::nex::ChecksumAlgorithm::DeriveKey(const nn::nex::Buffer& password, unsigned iterations)
 {
     Buffer data(password);
+    u32 i = 0;
     Buffer checksum(GetChecksumLength());
-    for (u32 i = 0; i < iterations; i++) {
+    for (; i < iterations; i++) {
         checksum.m_ContentSize = 0;
         checksum.m_HeaderSize = 0;
         ComputeChecksum(data, &checksum);

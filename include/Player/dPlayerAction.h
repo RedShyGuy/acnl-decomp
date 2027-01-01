@@ -250,10 +250,12 @@ enum Name
 // functions lie in the shared code and are called)
 struct CompactXZ
 {
-    // with the height of the field (FdInfo::GetHeight)
-    void GetPosition(nn::math::VEC3* out) const; // 0x0075AA70
+    // with the height of the field (FdInfo::GetHeight); the original passes the result first
+    static void GetPosition(nn::math::VEC3* out, const CompactXZ* xz); // 0x0075AA70
     // with the height of the unit or the background (FdInfo::GetUnitOrBgHeight)
-    void GetPositionOnUnit(nn::math::VEC3* out) const; // 0x0075AACC
+    static void GetPositionOnUnit(nn::math::VEC3* out, const CompactXZ* xz); // 0x0075AACC
+    void GetPosition(nn::math::VEC3* out) const { GetPosition(out, this); }
+    void GetPositionOnUnit(nn::math::VEC3* out) const { GetPositionOnUnit(out, this); }
     // with the height of the surface (FdInfo::GetSurfaceHeight; name is ours, embedded by the original)
     void GetPositionOnSurface(nn::math::VEC3* out) const
     {

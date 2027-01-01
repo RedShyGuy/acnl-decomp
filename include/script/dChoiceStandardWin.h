@@ -41,7 +41,6 @@ public:
     u8 m_IsSetup;                              // 0x0D8
     u8 m_IsTextSet;                            // 0x0D9
     SelectWindow m_Window;                     // 0x0DC
-    s32 m_RequestCursor;                       // 0x1270 the choice the net play makes (-1: none)
     RenderRubySet* m_pRenders[RENDER_NUM];     // 0x1274
 };
 ASSERT_SIZE(ChoiceStandardWin, 0x128C);

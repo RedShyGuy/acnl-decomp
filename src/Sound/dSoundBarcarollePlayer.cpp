@@ -266,9 +266,7 @@ void SoundBarcarollePlayer::PlaySecond()
 // 0x0032B548
 void SoundBarcarollePlayer::Stop()
 {
-    if (m_Handle.m_pSound != NULL) {
-        m_Handle.m_pSound->Stop(5);
-    }
+    m_Handle.Stop(5);
     m_State = STATE_NONE;
     m_Part = 0;
 }

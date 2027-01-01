@@ -42,9 +42,7 @@ void SoundTvBase::Mute()
         m_VolumeFader.SetTarget(0.0f, 0);
         m_Obj.m_VolumeScale = 0.0f;
         m_Obj.SoundObj<2>::UpdateChanged();
-        for (s32 i = 0; i < 2; i++) {
-            m_Obj.UpdateHandle(i);
-        }
+        m_Obj.UpdateHandles();
         m_State = STATE_READY;
     }
 }

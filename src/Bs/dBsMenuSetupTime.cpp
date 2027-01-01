@@ -101,6 +101,14 @@ inline void SetNumber(script::RenderGarden* text, s32 value, u32 digits)
 // 0x008542B0
 const s8 BsMenuSetupTime::s_DaysInMonth[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
 
+// 0x008542C0
+const SetDateTimeBg::Info SetDateTimeBg::s_StateInfos[4] = {
+    {"Idle", &SetDateTimeBg::Trans_Idle, &SetDateTimeBg::State_Idle},
+    {"In", &SetDateTimeBg::Trans_In, &SetDateTimeBg::State_In},
+    {"Neutral", &SetDateTimeBg::Trans_Neutral, &SetDateTimeBg::State_Neutral},
+    {"Out", &SetDateTimeBg::Trans_Out, &SetDateTimeBg::State_Out},
+};
+
 // 0x00854310
 const BsMenuSetupTime::Info BsMenuSetupTime::s_StateInfos[11] = {
     {"DateIn", &BsMenuSetupTime::Trans_DateIn, &BsMenuSetupTime::State_DateIn},
@@ -115,6 +123,86 @@ const BsMenuSetupTime::Info BsMenuSetupTime::s_StateInfos[11] = {
     {"CommonButtonOut", &BsMenuSetupTime::Trans_CommonButtonOut, &BsMenuSetupTime::State_CommonButtonOut},
     {"Idle", &BsMenuSetupTime::Trans_Idle, &BsMenuSetupTime::State_Idle},
 };
+
+// 0x00244C6C (name from the state table)
+void SetDateTimeBg::State_Idle()
+{
+    // empty (in the original too)
+}
+
+// 0x00244C70 (name from the state table)
+void SetDateTimeBg::Trans_Idle()
+{
+    // empty (in the original too)
+}
+
+// 0x00244C74 (name from the state table)
+void SetDateTimeBg::State_Neutral()
+{
+    m_LoopAnim.IncreaseFrame();
+    m_Layout.Animate();
+}
+
+// 0x00244C90 (name from the state table)
+void SetDateTimeBg::Trans_Neutral()
+{
+    // empty (in the original too)
+}
+
+// 0x00244C94 (name from the state table)
+void SetDateTimeBg::State_In()
+{
+    if (m_InAnim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_InAnim, m_Layout.FindGroup("G_inout_00"), false);
+        Change(&SetDateTimeBg::State_Neutral);
+        return;
+    }
+    m_InAnim.IncreaseFrame();
+    m_Layout.Animate();
+}
+
+// 0x00244D08 (name from the state table)
+void SetDateTimeBg::Trans_In()
+{
+    m_Layout.BindAnimation(&m_InAnim, m_Layout.FindGroup("G_inout_00"), false);
+    m_InAnim.SetFrame(0.0f);
+    m_LoopAnim.SetFrame(0.0f);
+    m_Layout.Animate();
+}
+
+// 0x00244D74 (name from the state table)
+void SetDateTimeBg::State_Out()
+{
+    if (m_OutAnim.IsDone()) {
+        m_Layout.UnbindAnimation(&m_OutAnim, m_Layout.FindGroup("G_inout_00"), false);
+        // (back to Neutral, in the original too)
+        Change(&SetDateTimeBg::State_Neutral);
+        return;
+    }
+    m_OutAnim.IncreaseFrame();
+    m_Layout.Animate();
+}
+
+// 0x00244DE8 (name from the state table)
+void SetDateTimeBg::Trans_Out()
+{
+    m_Layout.BindAnimation(&m_OutAnim, m_Layout.FindGroup("G_inout_00"), false);
+    m_OutAnim.SetFrame(0.0f);
+    m_Layout.Animate();
+}
+
+// 0x00244E3C (name is ours)
+void SetDateTimeBg::Initialize(ssys::ma::lyt::ArcResAccReader* reader)
+{
+    m_Layout.SetArcResAccReader(reader);
+    m_Layout.Build("clk_BG.bclyt", NULL, 0x1000);
+    m_InAnim.Initialize("clk_BG_in.bclan", reader);
+    m_OutAnim.Initialize("clk_BG_out.bclan", reader);
+    m_LoopAnim.Initialize("clk_BG_loop.bclan", reader);
+    m_Layout.BindAnimation(&m_LoopAnim, m_Layout.FindGroup("G_loop_00"), false);
+    m_LoopAnim.SetFrame(0.0f);
+    Start("SetDateTimeBg", s_StateInfos, 4);
+}
 
 // 0x0028A2A4 (name is ours)
 void BsMenuSetupTime::UpdateDay()
@@ -312,18 +400,6 @@ void BsMenuSetupTime::UpdateWeekday()
     m_WeekdayText.CommitText();
 }
 
-// 0x0028AE7C (name from the state table)
-void BsMenuSetupTime::State_Idle()
-{
-    // empty (in the original too)
-}
-
-// 0x0028AE80 (name from the state table)
-void BsMenuSetupTime::Trans_Idle()
-{
-    // empty (in the original too)
-}
-
 // 0x0028AE84 (name is ours)
 void BsMenuSetupTime::UpdateTime()
 {
@@ -386,25 +462,6 @@ void BsMenuSetupTime::AttachPane(nw::lyt::Pane* parent, nw::lyt::Pane* pane)
         pane->m_pParent->RemoveChild(pane);
     }
     parent->AppendChild(pane);
-}
-
-// 0x0028B0F0 (name from the state table)
-void BsMenuSetupTime::State_Mistake()
-{
-    if (BsCommonDialog::GetInstance() != NULL) {
-        return;
-    }
-    if (m_SetupKind == BsMenuMgr::MENU_SETUP_TIME_MEETING) {
-        Change(&BsMenuSetupTime::State_TimeIn);
-    } else if (m_SetupKind == BsMenuMgr::MENU_SETUP_TIME_FUTURE_DATE) {
-        Change(&BsMenuSetupTime::State_DateIn);
-    }
-}
-
-// 0x0028B148 (name from the state table)
-void BsMenuSetupTime::Trans_Mistake()
-{
-    // empty (in the original too)
 }
 
 // 0x0028B14C (name is ours)
@@ -570,29 +627,99 @@ void BsMenuSetupTime::SetupTime()
     }
 }
 
-// 0x0028B910 (name from the state table)
-void BsMenuSetupTime::State_MistakeIn()
+// 0x0028C9A4 (name is ours)
+void BsMenuSetupTime::InitializeDateButtons()
 {
-    if (BsCommonDialog::GetInstance() != NULL) {
-        Change(&BsMenuSetupTime::State_Mistake);
+    const ButtonActionControl::Description description = {
+        &m_Reader, &m_DateLayout, NULL, "clk_day_touch.bclan", "clk_day_select.bclan", "clk_day_touch_ok.bclan",
+        "clk_day_select_ok.bclan", 9, NULL};
+    m_DateControl.Initialize(description, NULL);
+    m_DateControl.SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT);
+    ButtonActionNode::Info info = {NULL, NULL, nn::math::VEC2(0.0f, -60.0f), 0, 0, NULL};
+    for (u32 i = 0; i < BUTTON_NUM; i++) {
+        info.pane = m_DatePanes[i];
+        info.group = m_DateGroups[i];
+        info.index = i;
+        info.input = 0;
+        ButtonActionNode& node = m_DateNodes[i];
+        node.Initialize(info);
+        node.m_OkSoundEnabled = false;
+        node.m_Se = SE_SYS_BTN_ACTIVE_S;
+        node.m_SoundEnabled = true;
+        node.m_SoundMode = true;
+        m_DateControl.AddNode(&node, true);
     }
+    m_DateControl.SetCursor(false);
+    m_DateControl.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_CURSOR |
+                             ButtonActionControl::WAIT_FOR_SELECT_RELEASE;
+    m_DateControl.SetFlags(ButtonActionControl::DISABLED, false);
 }
 
-// 0x0028B93C (name from the state table)
-void BsMenuSetupTime::Trans_MistakeIn()
+// 0x0028CAF4 (name is ours)
+void BsMenuSetupTime::InitializeTimeButtons()
 {
-    g_CommonDialogArg.kind = ComDialogA::KIND_ONE_BUTTON;
-    g_CommonDialogArg.labels[0] = SYS_2D_UI_SETUP_TIME_FUTURE_ONLY;
-    g_CommonDialogArg.pFile = "SYS_2D_UI";
-    g_CommonDialogArg.labels[3] = SYS_2D_UI_BUTTON_OK;
-    g_CommonDialogArg.isCentered = true;
-    g_CommonDialogArg.isLast = true;
-    g_CommonDialogArg.isIconShown = false;
-    g_CommonDialogArg.openSound = CommonDialogArg::OPEN_SOUND_ERROR;
-    g_CommonDialogArg.okSe = SE_SYS_DECIDE;
-    if (BsCommonDialog::GetInstance() == NULL) {
-        BsMenuMgr::Func6D406C(true);
+    const ButtonActionControl::Description description = {
+        &m_Reader, &m_TimeLayout, NULL, "clk_time_touch.bclan", "clk_time_select.bclan", "clk_time_touch_ok.bclan",
+        "clk_time_select_ok.bclan", 9, NULL};
+    m_TimeControl.Initialize(description, NULL);
+    m_TimeControl.SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT);
+    ButtonActionNode::Info info = {NULL, NULL, nn::math::VEC2(0.0f, -60.0f), 0, 0, NULL};
+    for (u32 i = 0; i < BUTTON_NUM; i++) {
+        info.pane = m_TimePanes[i];
+        info.group = m_TimeGroups[i];
+        info.index = i;
+        info.input = 0;
+        ButtonActionNode& node = m_TimeNodes[i];
+        node.Initialize(info);
+        node.m_OkSoundEnabled = false;
+        node.m_Se = SE_SYS_BTN_ACTIVE_S;
+        node.m_SoundEnabled = true;
+        node.m_SoundMode = true;
+        m_TimeControl.AddNode(&node, true);
     }
+    m_TimeControl.SetCursor(false);
+    m_TimeControl.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_CURSOR |
+                             ButtonActionControl::WAIT_FOR_SELECT_RELEASE;
+    m_TimeControl.SetFlags(ButtonActionControl::DISABLED, false);
+}
+
+// 0x0028C1D0 (name from the state table)
+void BsMenuSetupTime::Trans_DateIn()
+{
+    m_IsDate = 1;
+    SetFlagVisible(m_DateLayout.FindPane("N_all_00"), true);
+    SetFlagVisible(m_TimeLayout.FindPane("N_all_00"), false);
+    m_DateLayout.BindAnimation(&m_DateInAnim, m_DateLayout.FindGroup("G_inout_00"), false);
+    m_DateInAnim.SetFrame(0.0f);
+    SetupDate();
+    for (s32 i = 0; i < static_cast<s32>(BUTTON_NUM); i++) {
+        m_DatePans[i] = GetPanOfPane(m_DatePanes[i]);
+    }
+    m_Year = m_Date.year;
+    m_Month = m_Date.month;
+    m_Day = m_Date.day;
+    UpdateYear();
+    UpdateMonth();
+    UpdateDay();
+    UpdateWeekday();
+    UpdateTime();
+    if (!m_IsBgIn) {
+        m_Bg.StartIn();
+        m_IsBgIn = 1;
+    }
+    m_Title.StartIn();
+    m_DateControl.SetFlags(ButtonActionControl::DISABLED);
+}
+
+// 0x0028C0C0 (name from the state table)
+void BsMenuSetupTime::State_DateIn()
+{
+    if (!m_DateInAnim.IsDone() || m_Title.IsBusy()) {
+        m_DateInAnim.IncreaseFrame();
+        return;
+    }
+    m_DateLayout.UnbindAnimation(&m_DateInAnim, m_DateLayout.FindGroup("G_inout_00"), false);
+    Change(&BsMenuSetupTime::State_CommonButtonIn);
 }
 
 // 0x0028B9B0 (name from the state table)
@@ -690,6 +817,102 @@ void BsMenuSetupTime::State_DateNeutral()
     buttons.Reset();
 }
 
+// 0x0028C84C (name from the state table)
+void BsMenuSetupTime::Trans_DateOut()
+{
+    m_DateLayout.BindAnimation(&m_DateOutAnim, m_DateLayout.FindGroup("G_inout_00"), false);
+    m_DateOutAnim.SetFrame(0.0f);
+    if (m_SetupKind != BsMenuMgr::MENU_SETUP_TIME_CLOCK) {
+        m_Bg.StartOut();
+        m_IsBgIn = 0;
+    }
+    m_Title.StartOut();
+    m_DateControl.UnselectCurrent();
+    m_DateControl.SetFlags(ButtonActionControl::DISABLED);
+}
+
+// 0x0028C570 (name from the state table)
+void BsMenuSetupTime::State_DateOut()
+{
+    if (!m_DateOutAnim.IsDone() || m_Title.IsBusy()) {
+        m_DateOutAnim.IncreaseFrame();
+        return;
+    }
+    m_DateLayout.UnbindAnimation(&m_DateOutAnim, m_DateLayout.FindGroup("G_inout_00"), false);
+    Apply();
+    switch (m_SetupKind) {
+    case BsMenuMgr::MENU_SETUP_TIME_CLOCK:
+        Change(&BsMenuSetupTime::State_TimeIn);
+        break;
+    case BsMenuMgr::MENU_SETUP_TIME_BIRTHDAY: {
+        SvPlayer* player = SvGetCurrentPlayer();
+        player->birthMonth = m_Date.month;
+        player->birthDay = m_Date.day;
+        StopSelf();
+        break;
+    }
+    case BsMenuMgr::MENU_SETUP_TIME_FUTURE_DATE:
+        if (BsMenuMgr::s_Result == 1 && !IsInFuture()) {
+            Change(&BsMenuSetupTime::State_MistakeIn);
+            return;
+        }
+        // (also when cancelled, in the original too)
+        SetFutureLetterDate(&m_Date);
+        StopSelf();
+        break;
+    }
+    ButtonActionControl::DisableHandCursor();
+}
+
+// 0x0028C39C (name from the state table)
+void BsMenuSetupTime::Trans_TimeIn()
+{
+    m_IsDate = 0;
+    SetFlagVisible(m_DateLayout.FindPane("N_all_00"), false);
+    SetFlagVisible(m_TimeLayout.FindPane("N_all_00"), true);
+    m_TimeLayout.BindAnimation(&m_TimeInAnim, m_TimeLayout.FindGroup("G_inout_00"), false);
+    m_TimeInAnim.SetFrame(0.0f);
+    SetupTime();
+    for (s32 i = 0; i < static_cast<s32>(BUTTON_NUM); i++) {
+        m_TimePans[i] = GetPanOfPane(m_TimePanes[i]);
+    }
+    if (m_SetupKind != BsMenuMgr::MENU_SETUP_TIME_CLOCK) {
+        m_Year = m_Date.year;
+        m_Month = m_Date.month;
+        m_Day = m_Date.day;
+        UpdateYear();
+        UpdateMonth();
+        UpdateDay();
+        UpdateWeekday();
+    }
+    UpdateTime();
+    if (!m_IsBgIn) {
+        m_Bg.StartIn();
+        m_IsBgIn = 1;
+    }
+    m_Title.StartIn();
+    m_TimeControl.SetFlags(ButtonActionControl::DISABLED);
+}
+
+// 0x0028C148 (name from the state table)
+void BsMenuSetupTime::State_TimeIn()
+{
+    if (!m_TimeInAnim.IsDone() || m_Title.IsBusy()) {
+        m_TimeInAnim.IncreaseFrame();
+        return;
+    }
+    m_TimeLayout.UnbindAnimation(&m_TimeInAnim, m_TimeLayout.FindGroup("G_inout_00"), false);
+    Change(&BsMenuSetupTime::State_CommonButtonIn);
+}
+
+// 0x0028C094 (name from the state table)
+void BsMenuSetupTime::Trans_TimeNeutral()
+{
+    m_TimeControl.SetFlags(ButtonActionControl::DISABLED, false);
+    m_TimeControl.UnselectActive();
+    m_TimeControl.ButtonActionControl::Reset();
+}
+
 // 0x0028BDC4 (name from the state table)
 void BsMenuSetupTime::State_TimeNeutral()
 {
@@ -749,125 +972,18 @@ void BsMenuSetupTime::State_TimeNeutral()
     }
 }
 
-// 0x0028C094 (name from the state table)
-void BsMenuSetupTime::Trans_TimeNeutral()
+// 0x0028C8F4 (name from the state table)
+void BsMenuSetupTime::Trans_TimeOut()
 {
-    m_TimeControl.SetFlags(ButtonActionControl::DISABLED, false);
-    m_TimeControl.UnselectActive();
-    m_TimeControl.ButtonActionControl::Reset();
-}
-
-// 0x0028C0C0 (name from the state table)
-void BsMenuSetupTime::State_DateIn()
-{
-    if (!m_DateInAnim.IsDone() || m_Title.IsBusy()) {
-        m_DateInAnim.IncreaseFrame();
-        return;
+    m_TimeLayout.BindAnimation(&m_TimeOutAnim, m_TimeLayout.FindGroup("G_inout_00"), false);
+    m_TimeOutAnim.SetFrame(0.0f);
+    if (BsMenuMgr::s_Result == 1) {
+        m_Bg.StartOut();
+        m_IsBgIn = 0;
     }
-    m_DateLayout.UnbindAnimation(&m_DateInAnim, m_DateLayout.FindGroup("G_inout_00"), false);
-    Change(&BsMenuSetupTime::State_CommonButtonIn);
-}
-
-// 0x0028C148 (name from the state table)
-void BsMenuSetupTime::State_TimeIn()
-{
-    if (!m_TimeInAnim.IsDone() || m_Title.IsBusy()) {
-        m_TimeInAnim.IncreaseFrame();
-        return;
-    }
-    m_TimeLayout.UnbindAnimation(&m_TimeInAnim, m_TimeLayout.FindGroup("G_inout_00"), false);
-    Change(&BsMenuSetupTime::State_CommonButtonIn);
-}
-
-// 0x0028C1D0 (name from the state table)
-void BsMenuSetupTime::Trans_DateIn()
-{
-    m_IsDate = 1;
-    SetFlagVisible(m_DateLayout.FindPane("N_all_00"), true);
-    SetFlagVisible(m_TimeLayout.FindPane("N_all_00"), false);
-    m_DateLayout.BindAnimation(&m_DateInAnim, m_DateLayout.FindGroup("G_inout_00"), false);
-    m_DateInAnim.SetFrame(0.0f);
-    SetupDate();
-    for (s32 i = 0; i < static_cast<s32>(BUTTON_NUM); i++) {
-        m_DatePans[i] = GetPanOfPane(m_DatePanes[i]);
-    }
-    m_Year = m_Date.year;
-    m_Month = m_Date.month;
-    m_Day = m_Date.day;
-    UpdateYear();
-    UpdateMonth();
-    UpdateDay();
-    UpdateWeekday();
-    UpdateTime();
-    if (!m_IsBgIn) {
-        m_Bg.Change(&SetDateTimeBg::State_In);
-        m_IsBgIn = 1;
-    }
-    m_Title.StartIn();
-    m_DateControl.SetFlags(ButtonActionControl::DISABLED);
-}
-
-// 0x0028C39C (name from the state table)
-void BsMenuSetupTime::Trans_TimeIn()
-{
-    m_IsDate = 0;
-    SetFlagVisible(m_DateLayout.FindPane("N_all_00"), false);
-    SetFlagVisible(m_TimeLayout.FindPane("N_all_00"), true);
-    m_TimeLayout.BindAnimation(&m_TimeInAnim, m_TimeLayout.FindGroup("G_inout_00"), false);
-    m_TimeInAnim.SetFrame(0.0f);
-    SetupTime();
-    for (s32 i = 0; i < static_cast<s32>(BUTTON_NUM); i++) {
-        m_TimePans[i] = GetPanOfPane(m_TimePanes[i]);
-    }
-    if (m_SetupKind != BsMenuMgr::MENU_SETUP_TIME_CLOCK) {
-        m_Year = m_Date.year;
-        m_Month = m_Date.month;
-        m_Day = m_Date.day;
-        UpdateYear();
-        UpdateMonth();
-        UpdateDay();
-        UpdateWeekday();
-    }
-    UpdateTime();
-    if (!m_IsBgIn) {
-        m_Bg.Change(&SetDateTimeBg::State_In);
-        m_IsBgIn = 1;
-    }
-    m_Title.StartIn();
+    m_Title.StartOut();
+    m_TimeControl.UnselectCurrent();
     m_TimeControl.SetFlags(ButtonActionControl::DISABLED);
-}
-
-// 0x0028C570 (name from the state table)
-void BsMenuSetupTime::State_DateOut()
-{
-    if (!m_DateOutAnim.IsDone() || m_Title.IsBusy()) {
-        m_DateOutAnim.IncreaseFrame();
-        return;
-    }
-    m_DateLayout.UnbindAnimation(&m_DateOutAnim, m_DateLayout.FindGroup("G_inout_00"), false);
-    Apply();
-    switch (m_SetupKind) {
-    case BsMenuMgr::MENU_SETUP_TIME_CLOCK:
-        Change(&BsMenuSetupTime::State_TimeIn);
-        break;
-    case BsMenuMgr::MENU_SETUP_TIME_BIRTHDAY: {
-        SvPlayer* player = SvGetCurrentPlayer();
-        player->birthMonth = m_Date.month;
-        player->birthDay = m_Date.day;
-        StopSelf();
-        break;
-    }
-    case BsMenuMgr::MENU_SETUP_TIME_FUTURE_DATE:
-        if (BsMenuMgr::s_Result == 1 && !IsInFuture()) {
-            Change(&BsMenuSetupTime::State_MistakeIn);
-            return;
-        }
-        // (also when cancelled, in the original too)
-        SetFutureLetterDate(&m_Date);
-        StopSelf();
-        break;
-    }
-    ButtonActionControl::DisableHandCursor();
 }
 
 // 0x0028C6C4 (name from the state table)
@@ -907,88 +1023,54 @@ void BsMenuSetupTime::State_TimeOut()
     ButtonActionControl::DisableHandCursor();
 }
 
-// 0x0028C84C (name from the state table)
-void BsMenuSetupTime::Trans_DateOut()
+// 0x0028B93C (name from the state table)
+void BsMenuSetupTime::Trans_MistakeIn()
 {
-    m_DateLayout.BindAnimation(&m_DateOutAnim, m_DateLayout.FindGroup("G_inout_00"), false);
-    m_DateOutAnim.SetFrame(0.0f);
-    if (m_SetupKind != BsMenuMgr::MENU_SETUP_TIME_CLOCK) {
-        m_Bg.Change(&SetDateTimeBg::State_Out);
-        m_IsBgIn = 0;
+    g_CommonDialogArg.kind = ComDialogA::KIND_ONE_BUTTON;
+    g_CommonDialogArg.labels[0] = SYS_2D_UI_SETUP_TIME_FUTURE_ONLY;
+    g_CommonDialogArg.pFile = "SYS_2D_UI";
+    g_CommonDialogArg.labels[3] = SYS_2D_UI_BUTTON_OK;
+    g_CommonDialogArg.isCentered = true;
+    g_CommonDialogArg.isLast = true;
+    g_CommonDialogArg.isIconShown = false;
+    g_CommonDialogArg.openSound = CommonDialogArg::OPEN_SOUND_ERROR;
+    g_CommonDialogArg.okSe = SE_SYS_DECIDE;
+    if (BsCommonDialog::GetInstance() == NULL) {
+        BsMenuMgr::Func6D406C(true);
     }
-    m_Title.StartOut();
-    m_DateControl.UnselectCurrent();
-    m_DateControl.SetFlags(ButtonActionControl::DISABLED);
 }
 
-// 0x0028C8F4 (name from the state table)
-void BsMenuSetupTime::Trans_TimeOut()
+// 0x0028B910 (name from the state table)
+void BsMenuSetupTime::State_MistakeIn()
 {
-    m_TimeLayout.BindAnimation(&m_TimeOutAnim, m_TimeLayout.FindGroup("G_inout_00"), false);
-    m_TimeOutAnim.SetFrame(0.0f);
-    if (BsMenuMgr::s_Result == 1) {
-        m_Bg.Change(&SetDateTimeBg::State_Out);
-        m_IsBgIn = 0;
+    if (BsCommonDialog::GetInstance() != NULL) {
+        Change(&BsMenuSetupTime::State_Mistake);
     }
-    m_Title.StartOut();
-    m_TimeControl.UnselectCurrent();
-    m_TimeControl.SetFlags(ButtonActionControl::DISABLED);
 }
 
-// 0x0028C9A4 (name is ours)
-void BsMenuSetupTime::InitializeDateButtons()
+// 0x0028B148 (name from the state table)
+void BsMenuSetupTime::Trans_Mistake()
 {
-    const ButtonActionControl::Description description = {
-        &m_Reader, &m_DateLayout, NULL, "clk_day_touch.bclan", "clk_day_select.bclan", "clk_day_touch_ok.bclan",
-        "clk_day_select_ok.bclan", 9, NULL};
-    m_DateControl.Initialize(description, NULL);
-    m_DateControl.SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT);
-    ButtonActionNode::Info info = {NULL, NULL, nn::math::VEC2(0.0f, -60.0f), 0, 0, NULL};
-    for (u32 i = 0; i < BUTTON_NUM; i++) {
-        info.pane = m_DatePanes[i];
-        info.group = m_DateGroups[i];
-        info.index = i;
-        info.input = 0;
-        ButtonActionNode& node = m_DateNodes[i];
-        node.Initialize(info);
-        node.m_OkSoundEnabled = false;
-        node.m_Se = SE_SYS_BTN_ACTIVE_S;
-        node.m_SoundEnabled = true;
-        node.m_SoundMode = true;
-        m_DateControl.AddNode(&node, true);
-    }
-    m_DateControl.SetCursor(false);
-    m_DateControl.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_CURSOR |
-                             ButtonActionControl::WAIT_FOR_SELECT_RELEASE;
-    m_DateControl.SetFlags(ButtonActionControl::DISABLED, false);
+    // empty (in the original too)
 }
 
-// 0x0028CAF4 (name is ours)
-void BsMenuSetupTime::InitializeTimeButtons()
+// 0x0028B0F0 (name from the state table)
+void BsMenuSetupTime::State_Mistake()
 {
-    const ButtonActionControl::Description description = {
-        &m_Reader, &m_TimeLayout, NULL, "clk_time_touch.bclan", "clk_time_select.bclan", "clk_time_touch_ok.bclan",
-        "clk_time_select_ok.bclan", 9, NULL};
-    m_TimeControl.Initialize(description, NULL);
-    m_TimeControl.SetFlags(ButtonActionControl::ENABLE_BUTTON_SHORTCUT);
-    ButtonActionNode::Info info = {NULL, NULL, nn::math::VEC2(0.0f, -60.0f), 0, 0, NULL};
-    for (u32 i = 0; i < BUTTON_NUM; i++) {
-        info.pane = m_TimePanes[i];
-        info.group = m_TimeGroups[i];
-        info.index = i;
-        info.input = 0;
-        ButtonActionNode& node = m_TimeNodes[i];
-        node.Initialize(info);
-        node.m_OkSoundEnabled = false;
-        node.m_Se = SE_SYS_BTN_ACTIVE_S;
-        node.m_SoundEnabled = true;
-        node.m_SoundMode = true;
-        m_TimeControl.AddNode(&node, true);
+    if (BsCommonDialog::GetInstance() != NULL) {
+        return;
     }
-    m_TimeControl.SetCursor(false);
-    m_TimeControl.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_CURSOR |
-                             ButtonActionControl::WAIT_FOR_SELECT_RELEASE;
-    m_TimeControl.SetFlags(ButtonActionControl::DISABLED, false);
+    if (m_SetupKind == BsMenuMgr::MENU_SETUP_TIME_MEETING) {
+        Change(&BsMenuSetupTime::State_TimeIn);
+    } else if (m_SetupKind == BsMenuMgr::MENU_SETUP_TIME_FUTURE_DATE) {
+        Change(&BsMenuSetupTime::State_DateIn);
+    }
+}
+
+// 0x0028CCB0 (name from the state table)
+void BsMenuSetupTime::Trans_CommonButtonIn()
+{
+    m_Button.m_Control.StartIn();
 }
 
 // 0x0028CC44 (name from the state table)
@@ -1004,10 +1086,10 @@ void BsMenuSetupTime::State_CommonButtonIn()
     m_Button.Update();
 }
 
-// 0x0028CCB0 (name from the state table)
-void BsMenuSetupTime::Trans_CommonButtonIn()
+// 0x0028CD28 (name from the state table)
+void BsMenuSetupTime::Trans_CommonButtonOut()
 {
-    m_Button.m_Control.StartIn();
+    m_Button.m_Control.StartOut();
 }
 
 // 0x0028CCBC (name from the state table)
@@ -1023,10 +1105,16 @@ void BsMenuSetupTime::State_CommonButtonOut()
     m_Button.Update();
 }
 
-// 0x0028CD28 (name from the state table)
-void BsMenuSetupTime::Trans_CommonButtonOut()
+// 0x0028AE80 (name from the state table)
+void BsMenuSetupTime::Trans_Idle()
 {
-    m_Button.m_Control.StartOut();
+    // empty (in the original too)
+}
+
+// 0x0028AE7C (name from the state table)
+void BsMenuSetupTime::State_Idle()
+{
+    // empty (in the original too)
 }
 
 // 0x0028CD34 slot 0x30 (name after libgarden)

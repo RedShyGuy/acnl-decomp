@@ -90,11 +90,24 @@ public:
         return m_ReadyJobs.size() + m_WaitingJobs.size() + m_SuspendedJobs.size();
     }
 
-    // the scheduler of the core of the current context (inline in most callers: GetInstanceInline)
+    // the scheduler of the core of the current context (inline in most callers)
+#ifdef DECOMP_NEX_SCHEDULER_OUT_OF_LINE
+    static Scheduler* GetInstance(); // 0x003D7A2C | fefates:callseq [tier C]
+#else
     static Scheduler* GetInstance() // 0x003D7A2C | fefates:callseq [tier C]
     {
         Core* pCore = Core::GetInstance();
         return pCore != NULL ? pCore->m_pScheduler : NULL;
+    }
+#endif
+    // (inline; the name is ours) the same; some callers match only with this form of the test
+    static Scheduler* GetInstanceInline()
+    {
+        Core* pCore = Core::GetInstance();
+        if (pCore == NULL) {
+            return NULL;
+        }
+        return pCore->m_pScheduler;
     }
 
     Job* m_pCurrentJob;                     // 0x004
@@ -120,6 +133,11 @@ public:
 
     // dispatch the schedulers of all contexts
     static bool s_DispatchesAllContexts;
+    // the sleep between two dispatches of the worker thread (ms; 0: yield)
+    static u32 s_WorkerThreadSleepTime;
+    // (only used by functions that the linker removed from the original; the names are ours)
+    static bool s_Unknown0x96C924;
+    static void ResetUnknownStatics();
 };
 ASSERT_OFFSET(Scheduler, m_Lock, 0x50);
 ASSERT_OFFSET(Scheduler, m_WaitingJobs, 0xF0);

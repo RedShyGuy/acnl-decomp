@@ -60,7 +60,9 @@ void SoundEnvMgr::SetPosition(s32 x, s32 y)
 // 0x001D84E0
 void SoundEnvMgr::StartLoop(u32 soundId, s32 slot)
 {
-    m_LoopHandles[slot].Stop(0);
+    if (m_LoopHandles[slot].IsAttached()) {
+        m_LoopHandles[slot].Stop(0);
+    }
     SoundMgr::s_pInstance->StartSound(&m_LoopHandles[slot], soundId);
 }
 

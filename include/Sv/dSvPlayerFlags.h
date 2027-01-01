@@ -356,8 +356,12 @@ struct SvPlayerFlags {
     }
     void SetUnk_0x17_7(u32 value)
     {
-        byte0x17 = (byte0x17 & ~0x80) | ((value & 0x1) << 7);
-        byte0x18 = (byte0x18 & ~0x7) | ((value & 0xE) >> 1);
+        u8 n17 = byte0x17 & ~0x80;
+        n17 |= (value & 0x1) << 7;
+        byte0x17 = n17;
+        u32 n18 = byte0x18 & ~0x7;
+        n18 |= (value & 0xE) >> 1;
+        byte0x18 = n18;
     }
     u32 GetUnk_0x18_5() const
     {
@@ -437,10 +441,15 @@ struct SvPlayerFlags {
     /* 0x0000.5 */ u8 reddIntroduced : 1;
     /* 0x0000.6 */ u8 unk_0x0_6 : 1;
     /* 0x0000.7 */ u8 unk_0x0_7 : 1;
-    /* 0x0001.0 */ u8 unk_0x1_0 : 1;
-    /* 0x0001.1 */ u8 finishedFirstDay : 1; // Introduction day finished
-    /* 0x0001.2 */ u8 unk_0x1_2 : 1; // Meet Tommy or Timmy in shop for first time
-    /* 0x0001.3 */ u8 unk_0x1_3 : 5;
+    union {
+        struct {
+            /* 0x0001.0 */ u8 unk_0x1_0 : 1;
+            /* 0x0001.1 */ u8 finishedFirstDay : 1; // Introduction day finished
+            /* 0x0001.2 */ u8 unk_0x1_2 : 1; // Meet Tommy or Timmy in shop for first time
+            /* 0x0001.3 */ u8 unk_0x1_3 : 5;
+        };
+        u8 byte0x1;
+    };
     /* 0x0002.0 */ u8 unk_0x2_0 : 1;
     /* 0x0002.1 */ u8 unk_0x2_1 : 1;
     /* 0x0002.2 */ u8 unk_0x2_2 : 1;
@@ -473,11 +482,16 @@ struct SvPlayerFlags {
     /* 0x0005.5 */ u8 unk_0x5_5 : 1;
     /* 0x0005.6 */ u8 unk_0x5_6 : 1;
     /* 0x0005.7 */ u8 unk_0x5_7 : 1;
-    /* 0x0006.0 */ u8 unk_0x6_0 : 1; // Met Resetti for the first time
-    /* 0x0006.1 */ u8 unk_0x6_1 : 4;
-    /* 0x0006.5 */ u8 unk_0x6_5 : 1;
-    /* 0x0006.6 */ u8 unk_0x6_6 : 1;
-    /* 0x0006.7 */ u8 unk_0x6_7 : 1;
+    union {
+        struct {
+            /* 0x0006.0 */ u8 unk_0x6_0 : 1; // Met Resetti for the first time
+            /* 0x0006.1 */ u8 unk_0x6_1 : 4;
+            /* 0x0006.5 */ u8 unk_0x6_5 : 1;
+            /* 0x0006.6 */ u8 unk_0x6_6 : 1;
+            /* 0x0006.7 */ u8 unk_0x6_7 : 1;
+        };
+        u8 byte0x6;
+    };
     /* 0x0007.0 */ u8 unk_0x7_0 : 1;
     /* 0x0007.1 */ u8 unk_0x7_1 : 1;
     /* 0x0007.2 */ u8 unk_0x7_2 : 1;
@@ -551,16 +565,26 @@ struct SvPlayerFlags {
     /* 0x000F.5 */ u8 unk_0xF_5 : 1; // after first time asking porter to travel with no TPC
     /* 0x000F.6 */ u8 unk_0xF_6 : 1; // First time going in able sisters (Sable and mable)
     /* 0x000F.7 */ u8 unk_0xF_7 : 1;
-    /* 0x0010.0 */ u8 unk_0x10_0 : 1;
-    /* 0x0010.1 */ u8 unk_0x10_1 : 1;
-    /* 0x0010.2 */ u8 unk_0x10_2 : 1;
-    /* 0x0010.3 */ u8 befriendSable : 4; // 4-bit value (the research read bit 1 and bit 3 of it as befriendSable1/2)
-    /* 0x0010.7 */ u8 unk_0x10_7 : 1;
-    /* 0x0011.0 */ u8 befriendSable3 : 1;
-    /* 0x0011.1 */ u8 unk_0x11_1 : 1;
-    /* 0x0011.2 */ u8 unk_0x11_2 : 1;
-    /* 0x0011.3 */ u8 unk_0x11_3 : 1; // Gets set when you talk to tom nook after your house was built
-    /* 0x0011.4 */ u8 unk_0x11_4 : 4;
+    union {
+        struct {
+            /* 0x0010.0 */ u8 unk_0x10_0 : 1;
+            /* 0x0010.1 */ u8 unk_0x10_1 : 1;
+            /* 0x0010.2 */ u8 unk_0x10_2 : 1;
+            /* 0x0010.3 */ u8 befriendSable : 4; // 4-bit value (the research read bit 1 and bit 3 of it as befriendSable1/2)
+            /* 0x0010.7 */ u8 unk_0x10_7 : 1;
+        };
+        u8 byte0x10;
+    };
+    union {
+        struct {
+            /* 0x0011.0 */ u8 befriendSable3 : 1;
+            /* 0x0011.1 */ u8 unk_0x11_1 : 1;
+            /* 0x0011.2 */ u8 unk_0x11_2 : 1;
+            /* 0x0011.3 */ u8 unk_0x11_3 : 1; // Gets set when you talk to tom nook after your house was built
+            /* 0x0011.4 */ u8 unk_0x11_4 : 4;
+        };
+        u8 byte0x11;
+    };
     /* 0x0012.0 */ u8 unk_0x12_0 : 1;
     /* 0x0012.1 */ u8 unk_0x12_1 : 1;
     /* 0x0012.2 */ u8 talkToLyleForTheFirstTime : 1;
@@ -692,14 +716,24 @@ struct SvPlayerFlags {
     /* 0x0020.5 */ u8 unk_0x20_5 : 1;
     /* 0x0020.6 */ u8 unk_0x20_6 : 1;
     /* 0x0020.7 */ u8 unk_0x20_7 : 1;
-    /* 0x0021.0 */ u8 unk_0x21_0 : 1;
-    /* 0x0021.1 */ u8 unk_0x21_1 : 1;
-    /* 0x0021.2 */ u8 unk_0x21_2 : 1; // maybe donated fossil?
-    /* 0x0021.3 */ u8 peopleHereExplained : 1; // the intro of the people here window was shown
-    /* 0x0021.4 */ u8 receivedBulletinBoardPermitPoints : 1; // the first post on the bulletin board gave permit points
-    /* 0x0021.5 */ u8 unk_0x21_5 : 3;
-    /* 0x0022.0 */ u8 peopleHereIslandExplained : 1; // the intro of the people here window on the island was shown
-    /* 0x0022.1 */ u8 unk_0x22_1 : 7;
+    union {
+        struct {
+            /* 0x0021.0 */ u8 unk_0x21_0 : 1;
+            /* 0x0021.1 */ u8 unk_0x21_1 : 1;
+            /* 0x0021.2 */ u8 unk_0x21_2 : 1; // maybe donated fossil?
+            /* 0x0021.3 */ u8 peopleHereExplained : 1; // the intro of the people here window was shown
+            /* 0x0021.4 */ u8 receivedBulletinBoardPermitPoints : 1; // the first post on the bulletin board gave permit points
+            /* 0x0021.5 */ u8 unk_0x21_5 : 3;
+        };
+        u8 byte0x21;
+    };
+    union {
+        struct {
+            /* 0x0022.0 */ u8 peopleHereIslandExplained : 1; // the intro of the people here window on the island was shown
+            /* 0x0022.1 */ u8 unk_0x22_1 : 7;
+        };
+        u8 byte0x22;
+    };
     /* 0x0023.0 */ u8 unk_0x23_0 : 1; // Tommy/Timmy first time selling item
     /* 0x0023.1 */ u8 unk_0x23_1 : 1;
     /* 0x0023.2 */ u8 unk_0x23_2 : 1;
@@ -716,12 +750,17 @@ struct SvPlayerFlags {
     /* 0x0024.5 */ u8 unk_0x24_5 : 1; // Isabelle finished fishing/catching advice (got watering can)
     /* 0x0024.6 */ u8 unk_0x24_6 : 1; // Isabelle finished fishing/catching advice (got watering can)
     /* 0x0024.7 */ u8 unk_0x24_7 : 1; // Isabelle fifth advice (bury with shovel)
-    /* 0x0025.0 */ u8 unk_0x25_0 : 1;
-    /* 0x0025.1 */ u8 unk_0x25_1 : 1; // Isabelle fourth advice? (Timmy and Tommy)
-    /* 0x0025.2 */ u8 unk_0x25_2 : 1;
-    /* 0x0025.3 */ u8 unk_0x25_3 : 1; // Isabelle ask first advice (Talk to new villager)
-    /* 0x0025.4 */ u8 unk_0x25_4 : 1;
-    /* 0x0025.5 */ u8 unk_0x25_5 : 3;
+    union {
+        struct {
+            /* 0x0025.0 */ u8 unk_0x25_0 : 1;
+            /* 0x0025.1 */ u8 unk_0x25_1 : 1; // Isabelle fourth advice? (Timmy and Tommy)
+            /* 0x0025.2 */ u8 unk_0x25_2 : 1;
+            /* 0x0025.3 */ u8 unk_0x25_3 : 1; // Isabelle ask first advice (Talk to new villager)
+            /* 0x0025.4 */ u8 unk_0x25_4 : 1;
+            /* 0x0025.5 */ u8 unk_0x25_5 : 3;
+        };
+        u8 byte0x25;
+    };
     /* 0x0026.0 */ u8 unk_0x26_0 : 1;
     /* 0x0026.1 */ u8 friendCardExplained : 1; // the friend card was explained
     /* 0x0026.2 */ u8 hasFirstBestFriend : 1; // set with the first best friend
@@ -761,22 +800,32 @@ struct SvPlayerFlags {
         };
         u8 byte0x2A;
     };
-    /* 0x002B.0 */ u8 unk_0x2B_0 : 1;
-    /* 0x002B.1 */ u8 unk_0x2B_1 : 1;
-    /* 0x002B.2 */ u8 unk_0x2B_2 : 1;
-    /* 0x002B.3 */ u8 unk_0x2B_3 : 1; // Related to scanning amiibo at wisp lamp
-    /* 0x002B.4 */ u8 unk_0x2B_4 : 1;
-    /* 0x002B.5 */ u8 unk_0x2B_5 : 1; // Related to finishing first day
-    /* 0x002B.6 */ u8 unk_0x2B_6 : 1; // after talking to cat in train at beginning of game
-    /* 0x002B.7 */ u8 unk_0x2B_7 : 1;
-    /* 0x002C.0 */ u8 unk_0x2C_0 : 1;
-    /* 0x002C.1 */ u8 unk_0x2C_1 : 2; // the letters of the Happy Home Designer import (0 none, 1 the first letter is due, 2 it
-    //                                   was sent, 3 done; src/anonymous/dSvPlayer.cpp)
-    /* 0x002C.3 */ u8 unlockedHouseEditor : 1;
-    /* 0x002C.4 */ u8 unk_0x2C_4 : 1;
-    /* 0x002C.5 */ u8 unk_0x2C_5 : 1; // talking to harvey for the first time
-    /* 0x002C.6 */ u8 unk_0x2C_6 : 1;
-    /* 0x002C.7 */ u8 receivedCatIntro : 1; // at the townhall station
+    union {
+        struct {
+            /* 0x002B.0 */ u8 unk_0x2B_0 : 1;
+            /* 0x002B.1 */ u8 unk_0x2B_1 : 1;
+            /* 0x002B.2 */ u8 unk_0x2B_2 : 1;
+            /* 0x002B.3 */ u8 unk_0x2B_3 : 1; // Related to scanning amiibo at wisp lamp
+            /* 0x002B.4 */ u8 unk_0x2B_4 : 1;
+            /* 0x002B.5 */ u8 unk_0x2B_5 : 1; // Related to finishing first day
+            /* 0x002B.6 */ u8 unk_0x2B_6 : 1; // after talking to cat in train at beginning of game
+            /* 0x002B.7 */ u8 unk_0x2B_7 : 1;
+        };
+        u8 byte0x2B;
+    };
+    union {
+        struct {
+            /* 0x002C.0 */ u8 unk_0x2C_0 : 1;
+            /* 0x002C.1 */ u8 unk_0x2C_1 : 2; // the letters of the Happy Home Designer import (0 none, 1 the first letter is due, 2 it
+            //                                   was sent, 3 done; src/anonymous/dSvPlayer.cpp)
+            /* 0x002C.3 */ u8 unlockedHouseEditor : 1;
+            /* 0x002C.4 */ u8 unk_0x2C_4 : 1;
+            /* 0x002C.5 */ u8 unk_0x2C_5 : 1; // talking to harvey for the first time
+            /* 0x002C.6 */ u8 unk_0x2C_6 : 1;
+            /* 0x002C.7 */ u8 receivedCatIntro : 1; // at the townhall station
+        };
+        u8 byte0x2C;
+    };
     /* 0x002D.0 */ u8 unk_0x2D_0 : 1;
     /* 0x002D.1 */ u8 unk_0x2D_1 : 1;
     /* 0x002D.2 */ u8 unk_0x2D_2 : 1;

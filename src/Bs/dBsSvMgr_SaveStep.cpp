@@ -44,12 +44,36 @@
 #include "script/dTalkSystem.h"
 #include "field/dStrcMap.h"
 
+namespace {
+
+// (name is ours) an empty function without address: armlink replaced its call at the end of UpdatePlayersForSave by a
+// nop. It is defined at the end of the file: ARMCC drops the call of an empty function whose body it has seen.
+void EndUpdatePlayersForSave();
+
+inline void SetSaveDemoDone(netgame::NetGameMgr* mgr)
+{
+    mgr->m_SaveDemoMgr.m_IsDone = 1;
+}
+
+inline void SetSaveError(netgame::NetGameMgr* mgr, bool isError)
+{
+    mgr->unk_0x132B4 = isError;
+}
+
+inline void SetJoiningStation(netgame::NetGameMgr* mgr, u32 low, u32 high)
+{
+    mgr->m_AvatarMgr.m_JoiningStation = nn::pia::StationId(low, high);
+}
+
+}  // namespace
+
 inline void BsSvMgr::SaveStep::UpdatePlayersForSave()
 {
     PlayerReplaceHeldItems1(&SvFgName::s_Empty);
     PlayerStoreInventory1();
     PlayerRestoreHeldItems0();
     PlayerRestoreInventory0();
+    EndUpdatePlayersForSave();
 }
 
 // 0x0060B7E4 (name is ours)
@@ -73,7 +97,7 @@ void BsSvMgr::SaveStep::EndSave()
     talk->HideWaitIcon(false);
     talk->Jump(m_Request.m_Detail, NULL, NULL, 3);
     talk->SetJumped();
-    netgame::NetGameMgr::s_pInstance->unk_0x132B4 = false;
+    SetSaveError(netgame::NetGameMgr::s_pInstance, false);
     m_Func = &SaveStep::Step_WaitMessageEndAndUnlock;
 }
 
@@ -102,7 +126,7 @@ void BsSvMgr::SaveStep::EndLoad(bool isLast)
     } else {
         m_pOwner->StartMessage(m_Request.m_Detail);
     }
-    netgame::NetGameMgr::s_pInstance->unk_0x132B4 = false;
+    SetSaveError(netgame::NetGameMgr::s_pInstance, false);
     m_Func = &SaveStep::Step_WaitMessageEndAndUnlock;
 }
 
@@ -153,7 +177,7 @@ void BsSvMgr::SaveStep::Step_WaitMessageEnd()
 void BsSvMgr::SaveStep::Step_CloseGateIfOpen()
 {
     if (netgame::IsMultiPlayer()) {
-        netgame::g_EnteringPlayer = netgame::PLAYER_NO_INVALID;
+        g_EnteringPlayer = netgame::PLAYER_NO_INVALID;
     }
     if (netgame::NetGameMgr::s_pInstance->m_ConnectMgr.IsConnectedOrConnecting(
             netgame::ConnectMgr::CONNECTION_BEST_FRIEND)) {
@@ -265,8 +289,8 @@ void BsSvMgr::SaveStep::Step_ToTitle()
 // 0x00609820 (name is ours, "迎えデモへ")
 void BsSvMgr::SaveStep::Step_ToWelcomeDemo()
 {
-    if (netgame::IsMultiPlayer() && netgame::g_EnteringPlayer < netgame::PLAYER_NO_MAX) {
-        SvGetNetPlayer(static_cast<netgame::PlayerNo>(netgame::g_EnteringPlayer));
+    if (netgame::IsMultiPlayer() && g_EnteringPlayer < netgame::PLAYER_NO_MAX) {
+        SvGetNetPlayer(static_cast<netgame::PlayerNo>(g_EnteringPlayer));
         stage::Transition(stage::NAME_STATION_ENTRY_DEMO, 2, 1, 1, 1);
         Next();
     }
@@ -282,9 +306,9 @@ void BsSvMgr::SaveStep::Step_CreateTown()
     } else {
         s_ApplyRequest.m_Flags = SvStepInner::FLAG_KEEP_ERROR | SvStepInner::FLAG_CLEAR_SAVE_MEMORY | (6 << 6);
         if (result == 3) {
-            g_SvErrorCode = 11;
+            s_SvErrorCode = 11;
         } else if (result == 5) {
-            g_SvErrorCode = 12;
+            s_SvErrorCode = 12;
         }
     }
     if (s_ApplyRequest.Start()) {
@@ -324,7 +348,7 @@ void BsSvMgr::SaveStep::Step_ToPreviousScene()
 // 0x006099DC (name is ours, "元のステージへ")
 void BsSvMgr::SaveStep::Step_ToPreviousStage()
 {
-    if (netgame::IsMultiPlayer() && netgame::g_EnteringPlayer < netgame::PLAYER_NO_MAX) {
+    if (netgame::IsMultiPlayer() && g_EnteringPlayer < netgame::PLAYER_NO_MAX) {
         stage::GetTransitionMgr()->TransitionToReturnPoint(0, 0, 1, 1);
         Next();
     }
@@ -424,7 +448,7 @@ void BsSvMgr::SaveStep::Step_DeleteAllSaveData()
 // 0x00609C7C (name is ours, "初期化処理")
 void BsSvMgr::SaveStep::Step_InitializeDelete()
 {
-    netgame::g_EnteringPlayer = netgame::PLAYER_NO_INVALID;
+    g_EnteringPlayer = netgame::PLAYER_NO_INVALID;
     Next();
 }
 
@@ -813,7 +837,7 @@ void BsSvMgr::SaveStep::Step_CheckBestFriendError()
         }
         BsPartsSaveMgr<SvBestFriendList>::s_HasData = true;
         if (result == 8) {
-            g_SvErrorCode = -1;
+            s_SvErrorCode = -1;
             result = SvStepInner::RESULT_OK;
         }
         BsPartsSaveMgr<SvBestFriendList>::s_Detail = BsPartsSaveMgr<SvBestFriendList>::s_Request.m_Detail;
@@ -901,8 +925,8 @@ void BsSvMgr::SaveStep::Step_WaitDeleteAll()
 {
     if (m_Request.m_IsDone) {
         Func1266A0();
-        g_SvErrorCode = -1;
-        g_Unknown9516D1 = 0;
+        s_SvErrorCode = -1;
+        s_Unknown9516D1 = 0;
         Next();
     }
 }
@@ -1175,7 +1199,8 @@ void BsSvMgr::SaveStep::Step_WaitReconnect()
 {
     netgame::NetGameMgr* mgr = netgame::NetGameMgr::s_pInstance;
     if (mgr->m_IslandMgr.unk_0x13E) {
-        mgr->m_IslandMgr.unk_0x13E = false;
+        netgame::IslandMgr* island = &mgr->m_IslandMgr;
+        island->unk_0x13E = false;
         Next();
     }
 }
@@ -1246,7 +1271,7 @@ void BsSvMgr::SaveStep::Step_SendCommitStart()
     if (netgame::IsSaveConfirmed()) {
         netgame::NetGameMgr::s_pInstance->m_SaveDemoMgr.m_Confirm.Update(netgame::PLAYER_NO_0, true);
         netgame::EnqueuePacket(netgame::PACKET_SAVE_COMMIT_START, netgame::PLAYER_NO_TARGET_ALL);
-        netgame::NetGameMgr::s_pInstance->m_SaveDemoMgr.m_IsDone = 1;
+        SetSaveDemoDone(netgame::NetGameMgr::s_pInstance);
         Next();
     }
 }
@@ -1258,7 +1283,7 @@ void BsSvMgr::SaveStep::Step_LiftNewPlayerLimit()
         netgame::NetGameMgr* mgr = netgame::NetGameMgr::s_pInstance;
         if (!mgr->m_IslandMgr.m_IsRejoining && mgr->m_GateMgr.Open(netgame::GateMgr::FLAG_RANDOM_MATCH_PLAYER_JOINING)) {
             // (no station is joining any more)
-            netgame::NetGameMgr::s_pInstance->m_AvatarMgr.m_JoiningStation = nn::pia::StationId(0xFFFFFFFD, 0xFFFFFFFF);
+            SetJoiningStation(netgame::NetGameMgr::s_pInstance, 0xFFFFFFFD, 0xFFFFFFFF);
         }
     }
     Next();
@@ -1360,7 +1385,8 @@ void BsSvMgr::SaveStep::Step_RestorePlayerState()
         SvPlayer* player = SvGetCurrentPlayer();
         if (player != NULL) {
             SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_RENTAL_WET_SUIT));
-            player->playerAppearance.playerOutfit.SetTopWear(item);
+            SvPlayerOutfit& outfit = player->playerAppearance.playerOutfit;
+            outfit.SetTopWear(item);
         }
         s_Unknown9516CF = 0;
     }
@@ -1434,3 +1460,11 @@ template void SvStep<BsSvMgr, BsSvMgr::SaveStep>::Step_EndSaveTown();
 template void SvStep<BsSvMgr, BsSvMgr::SaveStep>::Step_StartSaveAll();
 // 0x0081D440 (name is ours, "村＋その他データセーブ開始")
 template void SvStep<BsSvMgr, BsSvMgr::SaveStep>::Step_StartSaveTown();
+
+namespace {
+
+__declspec(noinline) void EndUpdatePlayersForSave()
+{
+}
+
+}  // namespace

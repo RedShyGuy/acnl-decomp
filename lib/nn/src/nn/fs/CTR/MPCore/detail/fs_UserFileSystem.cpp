@@ -47,10 +47,18 @@ const u32 CONTROL_ARCHIVE_COMMIT = 0;
 // errors 220 to 229 of the fs module mean that there is no such extra save data (inline)
 nn::Result ConvertExtSaveDataResult(nn::Result result)
 {
-    if (result.GetModule() == 17 && result.GetDescription() >= 220 && result.GetDescription() <= 229) {
-        return nn::Result(RESULT_EXT_SAVE_DATA_NOT_FOUND);
+    bit32 module = result.GetModule();
+    if (module != 17) {
+        return result;
     }
-    return result;
+    s32 description = result.GetDescription();
+    if (description < 220) {
+        return result;
+    }
+    if (description > 229) {
+        return result;
+    }
+    return nn::Result(RESULT_EXT_SAVE_DATA_NOT_FOUND);
 }
 
 // the program's own image (3dbrew "Filesystem services")
@@ -87,16 +95,16 @@ const u32 SDK_VERSION = 0x0B0500C8;
 // latency emulation: at most this many extra milliseconds for a read / a write
 const u32 MAX_RANDOM_READ_LATENCY = 100;
 const u32 MAX_RANDOM_WRITE_LATENCY = 380;
+__attribute__((section(".data")))
 // the memory of the object heaps (names are ours)
 // 0x0094B6C0
 bit32 s_ArchiveHeapBuffer[256 / sizeof(bit32)];
+__attribute__((section(".data")))
 // 0x0094B7C0
 bit32 s_FileHeapBuffer[256 / sizeof(bit32)];
+__attribute__((section(".data")))
 // 0x0094B8C0
 bit32 s_DirectoryHeapBuffer[128 / sizeof(bit32)];
-// 0x00AE1CC8
-ArchiveTableEntry s_ArchiveTable[ARCHIVE_TABLE_SIZE];
-
 // the key of a mount name: up to 8 characters before ':' (one byte each, sign extended);
 // 0 if there is no ':' within the first 8 characters (inline)
 template <typename CharT>
@@ -176,6 +184,7 @@ struct NcchFilePath
 };
 
 const s32 CONTENT_ROM_FS_ARCHIVE_COUNT = 16;
+__attribute__((section(".data")))
 // the memory of the archive heap (name is ours)
 // 0x0094B940
 bit32 s_ContentRomFsArchiveHeapBuffer[CONTENT_ROM_FS_ARCHIVE_COUNT * sizeof(ContentRomFsArchive) / sizeof(bit32)];
@@ -215,6 +224,8 @@ ObjectHeap s_FileHeap(8, reinterpret_cast<uptr>(s_FileHeapBuffer), sizeof(s_File
 ObjectHeap s_DirectoryHeap(8, reinterpret_cast<uptr>(s_DirectoryHeapBuffer), sizeof(s_DirectoryHeapBuffer));
 // 0x00AE1CB8
 nn::os::CriticalSection s_RomFsArchiveLock((nn::os::CriticalSection::InitializeTag()));
+// 0x00AE1CC8
+ArchiveTableEntry s_ArchiveTable[ARCHIVE_TABLE_SIZE];
 } // namespace detail
 } // namespace MPCore
 } // namespace CTR
@@ -339,17 +350,18 @@ nn::Result CreateExtSaveData(u64 saveId, const void* smdh, size_t smdhSize, u32 
     nn::fs::ExtSaveDataSpecifier specifier;
     specifier.Make(MEDIA_TYPE_SDMC, saveId);
     // no size limit
-    return ConvertExtSaveDataResult(nn::fs::ipc::FileSystem(CTR::MPCore::detail::s_Session)
-                                        .CreateExtSaveData(specifier, maxDirectories, maxFiles, -1, smdh, smdhSize));
+    nn::fs::ipc::FileSystem fileSystem(CTR::MPCore::detail::s_Session);
+    nn::Result result = fileSystem.CreateExtSaveData(specifier, maxDirectories, maxFiles, -1, smdh, smdhSize);
+    return ConvertExtSaveDataResult(result);
 }
 
 // 0x00346744 | nintendogs:bytes [tier A]
 nn::Result GetFileSystemSizeCore(s64* totalSize, s64* freeSize, nn::fs::SystemMediaType mediaType)
 {
-    *freeSize = 0;
-    *totalSize = 0;
+    *totalSize = *freeSize = 0;
     nn::fs::ArchiveResource resource;
-    nn::Result result = nn::fs::ipc::FileSystem(CTR::MPCore::detail::s_Session).GetArchiveResource(&resource, mediaType);
+    nn::fs::ipc::FileSystem fileSystem(CTR::MPCore::detail::s_Session);
+    nn::Result result = fileSystem.GetArchiveResource(&resource, mediaType);
     if (IsFailure(result)) {
         return result;
     }
@@ -557,7 +569,8 @@ void* nn::fs::CTR::MPCore::detail::ContentRomFsArchive::AllocateBuffer()
 nn::Result nn::fs::CTR::MPCore::detail::UserFileSystem::Initialize(nn::Handle session)
 {
     s_Session = session;
-    nn::fs::ipc::FileSystem(session).InitializeWithSdkVersion(SDK_VERSION);
+    nn::fs::ipc::FileSystem fileSystem(session);
+    fileSystem.InitializeWithSdkVersion(SDK_VERSION);
     return nn::Result();
 }
 
@@ -632,7 +645,7 @@ void LatencyEmulation(bool isRead)
             random = maxRandom / ((tick & 0xF) + 1);
         }
     }
-    u16 milliSeconds = static_cast<u16>(s_LatencyMilliSeconds + random);
+    u16 milliSeconds = static_cast<u16>(static_cast<u32>(s_LatencyMilliSeconds) + random);
     if (milliSeconds != 0) {
         nn::os::Thread::SleepImpl(nn::fnd::TimeSpan::FromMilliSeconds(milliSeconds));
     }

@@ -18,7 +18,8 @@ public:
     // (inline)
     _DDL_CreateMatchmakeSessionParam() : m_StructureVersion(0) {}
     // 0x003CA8A0 (deleting dtor)
-    virtual ~_DDL_CreateMatchmakeSessionParam() {} // 0x003CA8B0 slot 0x00
+    // (not inlined: CreateMatchmakeSessionParam's destructor calls it)
+    __declspec(noinline) virtual ~_DDL_CreateMatchmakeSessionParam() {} // 0x003CA8B0 slot 0x00
     // (inline in MatchmakeExtensionProtocolClient::CallCreateMatchmakeSession)
     static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_CreateMatchmakeSessionParam& data)
     {

@@ -9,6 +9,15 @@ namespace mw {
 namespace qre {
 namespace detail {
 
+// the version argument of the symbol functions: a class of one word in the original (its callers load it after the
+// other arguments)
+struct SymbolVersion
+{
+    operator s32() const { return value; }
+
+    s32 value;
+};
+
 // --------------------------------------------------------------- work memory
 
 // the work memory given to QREncoder::Initialize
@@ -152,7 +161,7 @@ struct Part
     s32 count;            // +0x04
     u8 parity;            // +0x08
     s32 version;          // +0x0C requested version (0 = smallest fitting)
-    s32 resultVersion;    // +0x10
+    SymbolVersion resultVersion; // +0x10
     DataSpec data;        // +0x14
     s32 cellSize;         // +0x1C pixels per module
     s32 quietZone;        // +0x20 modules
@@ -201,16 +210,16 @@ extern s32 s_Generator[256];
 void EncodeBch(s32 codeLength, s32 dataLength, const s8* data, s8* out);
 void EncodeRs(const u8* data, u8* parity);
 void InitializeRs(s32 rootNum, s32 firstRoot);
-bool AddErrorCorrection(s32 version, u8 level, u8* stream);
+bool AddErrorCorrection(SymbolVersion version, u8 level, u8* stream);
 
 // --------------------------------------------------------------- the symbol
 
 // value of a module that a function pattern takes
 const u8 MODULE_RESERVED = 0x80;
 
-bool PlaceCodewords(s32 version, s32 codewordNum, const u8* stream, u8*** out);
-bool WriteFormatInformation(s32 version, Format format, u8** matrix);
-bool SelectMask(s32 version, Format* format, u8 level, u8** matrix);
+bool PlaceCodewords(SymbolVersion version, s32 codewordNum, const u8* stream, u8*** out);
+bool WriteFormatInformation(SymbolVersion version, Format format, u8** matrix);
+bool SelectMask(SymbolVersion version, Format* format, u8 level, u8** matrix);
 bool DrawFinderPattern(u8** matrix, s32 column, s32 row);
 bool ComputeRuns(s32** runs, s32 size, u8** matrix, bool isVertical);
 bool DrawFunctionPatterns(s32 version, u8** matrix);

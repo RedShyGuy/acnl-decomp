@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "List/dInstSelect.h"
+#include "List/dCatalogWord.h"
 #include "List/dTab.h"
 #include "script/dWordFix.h"
 
@@ -33,7 +34,7 @@ public:
     }
     bool IsDeciding() // 0x0075E544 slot 0x1C
     {
-        return m_Control.IsSelectOkDone() || m_Control.IsSelectOkOngoing() || m_Tab.IsBusy();
+        return IsChoosing(m_Control) || m_Tab.IsBusy();
     }
     s32 GetSelectedId() const // 0x0075E5B8 slot 0x20
     {
@@ -58,16 +59,16 @@ public:
     script::WordFix<33>* m_pNames[TAB_NUM];      // 0x1F38 the names of each tab
     u16* m_pIds[TAB_NUM];                        // 0x1F48 the items of each tab
     s32 m_ItemNums[TAB_NUM];                     // 0x1F58
-    script::WordFix<33> m_WallNames[WALL_MAX];   // 0x1F68 tab 1
-    script::WordFix<33> m_FloorNames[FLOOR_MAX]; // 0x588C tab 2
-    script::WordFix<33> m_LeafNames[FTR_MAX];    // 0x94EC tab 0
-    script::WordFix<33> m_TakumiNames[FTR_MAX];  // 0x31218 tab 3 (Happy Home Designer furniture)
+    CatalogWord m_WallNames[WALL_MAX];   // 0x1F68 tab 1
+    CatalogWord m_FloorNames[FLOOR_MAX]; // 0x588C tab 2
+    CatalogWord m_LeafNames[FTR_MAX];    // 0x94EC tab 0
+    CatalogWord m_TakumiNames[FTR_MAX];  // 0x31218 tab 3 (Happy Home Designer furniture)
     u16 m_WallIds[WALL_MAX];                     // 0x58F44
     u16 m_FloorIds[FLOOR_MAX];                   // 0x59082
     u16 m_LeafIds[FTR_MAX];                      // 0x591D2
     u16 m_TakumiIds[FTR_MAX];                    // 0x59FAC
     u8 m_Unknown0x5AD88[0x18];                   // 0x5AD88 (not used by the list)
-    script::WordFix<33> m_Unknown0x5ADA0[UNKNOWN_NUM]; // 0x5ADA0 (not used by the list)
+    CatalogWord m_Unknown0x5ADA0[UNKNOWN_NUM]; // 0x5ADA0 (not used by the list)
     u8 m_Unknown0xE0114[0x2E40];                 // 0xE0114 (not used by the list)
     s32 m_ShownTab;                              // 0xE2F54 the tab whose items are shown
 };

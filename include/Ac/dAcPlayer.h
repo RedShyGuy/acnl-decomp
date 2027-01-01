@@ -697,7 +697,7 @@ public:
     // it is not NULL; the begin function of the new one gets state)
     bool DoAction(PlayerAction::Name name, const PlayerState* state = NULL, bool unknown = false); // 0x0064DB90 | libgarden [tier A]
     // a copy of the state of the player without the data of the action (static storage)
-    PlayerState* GetScratchState() const; // 0x006576F8 | libgarden [tier A]
+    __pure PlayerState* GetScratchState() const; // 0x006576F8 | libgarden [tier A]
 
     // (names are ours) the camera follows the own player (each frame from 0x0064E4AC)
     void UpdateCamera(); // 0x0064D9A8
@@ -949,7 +949,7 @@ public:
     // a remote player leaves an animation with HumanAnimInfo::FLAG2_NO_MORPH_REMOTE without morphing, and a new
     // one with FLAG2_SWAY_FG_AT_START sways the fg at m_MapPositionF when it starts one time from frame 0 (name
     // is ours)
-    bool PlayAnim(u32 anim, u32 playMode, u8 morphType, f32 frame, f32 speed, f32 duration, f32 toolDuration,
+    bool PlayAnim(u32 anim, f32 frame, u32 playMode, f32 speed, u8 morphType, f32 duration, f32 toolDuration,
                   f32 toolMorphFrames, u8 flags); // 0x0068E5F4
 
     // (the player code that is not decompiled yet; names after the addresses)
@@ -1385,7 +1385,7 @@ public:
     // the same for a stump: PARTICLE_CGU_FG_DIGSTUMP_SOIL / _SAND (name is ours)
     void StartDigStumpEffect(s32 x, s32 z); // 0x00764708
     // the follower of the player (BsNpcMgr::PassToGuardOwner) follows to the door (0: none; name is ours)
-    static s32 SetGuardFollowGoal(const nn::math::VEC3* goal, u32 doorKind); // 0x0067862C
+    s32 SetGuardFollowGoal(const nn::math::VEC3* goal, u32 doorKind); // 0x0067862C
     // the own player shakes the tree at the unit (fgobj::SwingTreeAt) (inline copy in the shared code; name is ours)
     inline void SwingTreeAt(s32 x, s32 z); // 0x00765BA8
     // (SHAKE_TREE_WAIT / SHAKE_TREE_MAIN) the distance of the player from the center of the tree (a function-local

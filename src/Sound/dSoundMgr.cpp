@@ -43,9 +43,20 @@ bool s_IsStopEqual;
 // 0x0094E080
 SoundMgr* SoundMgr::s_pInstance = NULL;
 
-namespace {
 // 0x0094E084
-s32 s_NewPriority;
+s32 SoundMgr::s_NewPriority = 0;
+
+namespace {
+// (name is ours)
+inline f32 Clamp(f32 value, f32 min, f32 max)
+{
+    if (value < min) {
+        value = min;
+    } else if (value > max) {
+        value = max;
+    }
+    return value;
+}
 } // namespace
 
 // 0x0094E088
@@ -77,12 +88,13 @@ SoundMgr::SoundMgr()
       m_IsBgmDucked(false), m_IsSpeechMuted(false), m_IsSystemMuted(false), m_IsEventMuted(false),
       m_IsPreviewActive(false), _D04(0), m_GroundCover(0), m_FadeState(0), m_FadeTimer(0), m_FadeFrames(0)
 {
-    for (u32 i = 0; i < PLAYER_NUM; i++) {
+    s32 i;
+    for (i = 0; i < PLAYER_NUM; i++) {
         m_pSoundPlayers[i] = NULL;
         m_PlayerPauseFlags[i] = 0;
     }
     m_TickScale = 4.0f / (m_SkipIntervalTick * 1000.0f);
-    for (s32 i = 0; i < 9; i++) {
+    for (i = 0; i < 9; i++) {
         m_Reactions[i].count = 0;
         m_Reactions[i].frames = 0;
         m_Reactions[i].maxVolume = 0.0f;
@@ -726,8 +738,9 @@ void SoundMgr::PlaySystemSound(u32 soundId, f32 pan)
 // 0x006B30EC
 void SoundMgr::PlayEditPreview(const f32* pos, f32 pan)
 {
+    const u32 soundId = SE_SYS_EDIT_PREVIEW_ACTIVE;
     if (_D04 == 0 || m_PreviewPos[0] != pos[0] || m_PreviewPos[1] != pos[1]) {
-        PlaySystemSound(SE_SYS_EDIT_PREVIEW_ACTIVE, pan);
+        PlaySystemSound(soundId, pan);
         m_PreviewPos[0] = pos[0];
         m_PreviewPos[1] = pos[1];
     }
@@ -759,12 +772,7 @@ f32 SoundMgr::GetSystemSoundPan(u32 soundId, f32 pan)
     case SE_SYS_EXH_FAVORITE_OFF:
         return 0.0f;
     }
-    if (pan < -1.0f) {
-        pan = -1.0f;
-    } else if (pan > 1.0f) {
-        pan = 1.0f;
-    }
-    return pan * 0.8f;
+    return Clamp(pan, -1.0f, 1.0f) * 0.8f;
 }
 
 // 0x006B4014
@@ -1184,8 +1192,9 @@ void StopLowerPriorityCallback(nw::snd::SoundHandle& handle)
     if (s_IsCallbackDone) {
         return;
     }
-    s32 priority = handle.m_pSound->m_Priority;
-    if (priority < s_NewPriority || (priority == s_NewPriority && s_IsStopEqual)) {
+    const s32 newPriority = SoundMgr::s_NewPriority;
+    const s32 priority = handle.m_pSound->m_Priority;
+    if (priority < newPriority || (priority == newPriority && s_IsStopEqual)) {
         handle.Stop(0);
         s_IsPlayerFull = false;
     }
@@ -1657,16 +1666,8 @@ void SoundMgr::SetHeldSoundPan(u32 soundId, f32 pan)
         return;
     }
     sead::SoundHandle* handle = HoldSound(soundId);
-    if (handle == NULL) {
-        return;
-    }
-    if (pan < -1.0f) {
-        pan = -1.0f;
-    } else if (pan > 1.0f) {
-        pan = 1.0f;
-    }
-    if (handle->m_pSound != NULL) {
-        handle->m_pSound->SetPan(pan * 0.8f);
+    if (handle != NULL) {
+        handle->SetPan(Clamp(pan, -1.0f, 1.0f) * 0.8f);
     }
 }
 
@@ -1740,9 +1741,7 @@ void SoundMgr::Reset()
     }
     SoundMicMgr::s_pInstance->Reset();
     m_pListenerPos = NULL;
-    if (m_PauseFlags & PAUSE_FLAG_10) {
-        Unpause(PAUSE_FLAG_10);
-    }
+    Unpause10(0);
 }
 
 // 0x006B5968

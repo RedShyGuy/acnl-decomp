@@ -6,14 +6,13 @@
 #include "nn/nex/nex_Key.h"
 #include "nn/nex/nex_Scheduler.h"
 #include "nn/nex/nex_ResultCodes.h"
+#include "nn/nex/nex_RootCaReader.h"
 
 #include <string.h>
 
 namespace nn {
 namespace nex {
-// the key of the last principal ID (globals of the DataStore file, after g_HppSettings)
-// 0x0095F5F0 (name is ours)
-u32 g_HppKeyPrincipalId = 0;
+// the key of the last principal ID (g_HppSettings.m_KeyPrincipalId)
 // 0x00ADD900 (name is ours)
 char g_HppKey[64];
 
@@ -27,7 +26,7 @@ nn::nex::qResult nn::nex::JobRetrieveGameAuthToken::Initialize(unsigned int call
     m_Password = password;
     m_pKey = pKey;
     *pToken = L"normaltoken";
-    if (g_HppKeyPrincipalId == principalId && strncmp(g_HppKey, "", sizeof(g_HppKey)) != 0) {
+    if (g_HppSettings.m_KeyPrincipalId == principalId && strncmp(g_HppKey, "", sizeof(g_HppKey)) != 0) {
         // the key is cached
         *m_pKey = g_HppKey;
         SetStep(Step(&JobRetrieveGameAuthToken::StepDummyToComplete, ""));
@@ -67,7 +66,7 @@ void nn::nex::JobRetrieveGameAuthToken::StepDeriveKey()
     m_Password.CreateCopy(&pPassword);
     *m_pKey = KerberosEncryption::CreateKey(m_PrincipalId, pPassword).ToString();
     String::ReleaseCopy(pPassword);
-    g_HppKeyPrincipalId = m_PrincipalId;
+    g_HppSettings.m_KeyPrincipalId = m_PrincipalId;
     CompleteJob(qResult(RESULT_SUCCESS));
 }
 

@@ -95,8 +95,7 @@ f32 TextWriterBase<T>::Print(const T* str, int length) const
     TextWriterBase<T> writer(*this);
     const f32 width = writer.PrintImpl(str, length);
     TextWriterBase<T>* pThis = const_cast<TextWriterBase<T>*>(this);
-    pThis->m_CursorX = writer.m_CursorX;
-    pThis->m_CursorY = writer.m_CursorY;
+    pThis->SetCursor(writer.m_CursorX, writer.m_CursorY);
     return width;
 }
 
@@ -105,40 +104,31 @@ f32 TextWriterBase<T>::AdjustCursor(f32* pX, f32* pY, const T* str, int length)
 {
     f32 textWidth = 0.0f;
     f32 textHeight = 0.0f;
-    const u32 flags = m_DrawFlag & (HORIZONTAL_ALIGN_MASK | HORIZONTAL_ORIGIN_MASK | VERTICAL_ORIGIN_MASK);
-    if (flags != (HORIZONTAL_ALIGN_LEFT | HORIZONTAL_ORIGIN_LEFT | VERTICAL_ORIGIN_BASELINE) && flags != 0) {
+    const u32 mask = HORIZONTAL_ALIGN_MASK | HORIZONTAL_ORIGIN_MASK | VERTICAL_ORIGIN_MASK;
+    if (!IsDrawFlagSet(mask, HORIZONTAL_ALIGN_LEFT | HORIZONTAL_ORIGIN_LEFT | VERTICAL_ORIGIN_BASELINE)
+        && !IsDrawFlagSet(mask, HORIZONTAL_ALIGN_LEFT | HORIZONTAL_ORIGIN_LEFT | VERTICAL_ORIGIN_TOP)) {
         ut::Rect rect(0.0f, 0.0f, 0.0f, 0.0f);
-        TextWriterBase<T> writer(*this);
-        writer.CalcStringRectImpl(&rect, str, length);
+        CalcStringRect(&rect, str, length);
         textWidth = rect.left + rect.right;
         textHeight = rect.top + rect.bottom;
     }
 
-    switch (m_DrawFlag & HORIZONTAL_ORIGIN_MASK) {
-    case HORIZONTAL_ORIGIN_CENTER:
+    if ((m_DrawFlag & HORIZONTAL_ORIGIN_MASK) == HORIZONTAL_ORIGIN_CENTER) {
         *pX -= std::ceil(textWidth * 0.5f);
-        break;
-    case HORIZONTAL_ORIGIN_RIGHT:
+    } else if ((m_DrawFlag & HORIZONTAL_ORIGIN_MASK) == HORIZONTAL_ORIGIN_RIGHT) {
         *pX -= textWidth;
-        break;
-    default:
-        break;
     }
-    switch (m_DrawFlag & VERTICAL_ORIGIN_MASK) {
-    case VERTICAL_ORIGIN_MIDDLE:
+    if ((m_DrawFlag & VERTICAL_ORIGIN_MASK) == VERTICAL_ORIGIN_MIDDLE) {
         *pY -= std::ceil(textHeight * 0.5f);
-        break;
-    case VERTICAL_ORIGIN_BOTTOM:
+    } else if ((m_DrawFlag & VERTICAL_ORIGIN_MASK) == VERTICAL_ORIGIN_BOTTOM) {
         *pY -= textHeight;
-        break;
-    default:
-        break;
     }
 
     switch (m_DrawFlag & HORIZONTAL_ALIGN_MASK) {
     case HORIZONTAL_ALIGN_CENTER: {
         const f32 lineWidth = CalcLineWidth(str, length);
-        m_CursorX = *pX + (std::ceil(textWidth * 0.5f) - std::ceil(lineWidth * 0.5f));
+        const f32 offset = std::ceil(textWidth * 0.5f) - std::ceil(lineWidth * 0.5f);
+        m_CursorX = *pX + offset;
         break;
     }
     case HORIZONTAL_ALIGN_RIGHT: {

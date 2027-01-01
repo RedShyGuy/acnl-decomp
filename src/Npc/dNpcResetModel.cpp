@@ -1,5 +1,13 @@
 // The model of Resetti (NpcResetModel): the NPC model and the object of the same file.
+#define virtual __attribute__((notailcall)) virtual
+#include "Npc/dNpcSimpleModel.h"
+#undef virtual
 #include "Npc/dNpcResetModel.h"
+
+// The special model destructors call the NpcModel destructor directly through the inline empty base destructor.
+inline NpcSimpleModel::~NpcSimpleModel()
+{
+}
 
 // 0x00230310
 void NpcResetModel::vf_0x08()

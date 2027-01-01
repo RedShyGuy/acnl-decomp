@@ -47,8 +47,9 @@ void nn::nex::StringConverter::Encode(const wchar_t* pString, bool isTerminated)
 nn::nex::StringConverter::StringConverter(int length) : m_pBuffer(NULL), m_Size(length * 3)
 {
     if (static_cast<int>(m_Size) > 0) {
+        u32 size = m_Size;
         u32* pBuffer = static_cast<u32*>(MemoryManager::Allocate(sizeof(u32) + m_Size));
-        pBuffer[0] = m_Size;
+        pBuffer[0] = size;
         m_pBuffer = reinterpret_cast<char*>(pBuffer + 1);
     }
 }
