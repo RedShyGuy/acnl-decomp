@@ -245,11 +245,11 @@ void BsMenuLetterStock::State_LetterChoice()
 {
     script::ChoiceStandardItem* choice = &m_Choice;
     if (choice->CallIsIdle()) {
-        (this->*s_Actions[choice->CallGetChosenItem()->m_Data])();
+        (this->*s_Actions[choice->CallGetChosenItem()->GetData()])();
         return;
     }
     if (choice->CallIsWindowClosed() && choice->CallGetCursor() == 0) {
-        choice->m_Window.m_IsCursorRestored = false;
+        choice->GetWindow()->m_IsCursorRestored = false;
     }
 }
 

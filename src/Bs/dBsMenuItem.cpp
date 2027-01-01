@@ -476,12 +476,12 @@ bool BsMenuItem::CanCombineFruits(u32 a, u32 b)
 // 0x00199EE0 (name is ours)
 void BsMenuItem::ShowChoices()
 {
-    m_Choice.m_Window.m_IsCursorRestored = true;
+    m_Choice.GetWindow()->m_IsCursorRestored = true;
     DragIconControl* control = &m_ItemWindow.m_Control;
-    m_Choice.m_Window.m_pAttachPane = control->GetCurrentParentPane();
+    m_Choice.SetAttachPane(control->GetCurrentParentPane());
     nn::math::VEC3 position;
     control->GetCurrentPosition(&position);
-    m_Choice.m_Window.m_AttachPosition = position;
+    m_Choice.GetWindow()->m_AttachPosition = position;
     if (m_ItemWindow.IsPocketSlot(m_Slot)) {
         BuildChoices(m_Slot);
     } else if (m_Slot == ItemDragWindow::SLOT_FIGURE) {
@@ -753,7 +753,7 @@ void BsMenuItem::State_Main()
         m_HoverSlot = -1;
     }
     if (control->IsSelectOkDone()) {
-        m_Choice.m_Window.SetNameVisible(BsMenuMgr::Get()->m_HandMode == 0);
+        m_Choice.GetWindow()->SetNameVisible(BsMenuMgr::Get()->m_HandMode == 0);
         if (control->IsSelectOkDone() && control->m_pDropTarget != NULL) {
             // an icon was dropped on another one
             SeID sound = SE_SYS_ITEM_ICON_SET;
@@ -811,7 +811,7 @@ void BsMenuItem::State_Main()
         if (m_NameWindow.m_IsShown) {
             return;
         }
-        m_Choice.m_Window.SetNameVisible(BsMenuMgr::Get()->m_HandMode == 0);
+        m_Choice.GetWindow()->SetNameVisible(BsMenuMgr::Get()->m_HandMode == 0);
         BsMenuTab::s_Flags |= BsMenuTab::DO_NOT_UPDATE_BUTTONS;
         if ((control->IsSelectOkDone() || control->IsSelectOkOngoing()) && control->m_pDropTarget != NULL) {
             return;
@@ -971,7 +971,7 @@ bool BsMenuItem::BuildChoices(u32 slot)
 {
     const SvFgName* item = m_ItemWindow.GetItem(slot);
     const SvPlayerInventory::ItemAppearance appearance = m_ItemWindow.GetAppearance(slot);
-    m_Choice.m_Window.m_CanFlip = true;
+    m_Choice.GetWindow()->m_CanFlip = true;
     {
         script::WordFix<40> title;
         m_ItemWindow.GetItemName(&title, slot);
@@ -1003,14 +1003,14 @@ bool BsMenuItem::BuildChoices(u32 slot)
                 kind == item::KIND_AMULET || kind == item::KIND_SMP) {
                 choices[num].SetLabel(file, SYS_2D_UI_SHOW_OFF, 0, 0, ACTION_SHOW_OFF,
                                       script::ChoiceItem::KIND_SELECT_ITEM);
-                m_Choice.m_Window.m_KeepCursorMask |= 1 << num;
+                m_Choice.GetWindow()->m_KeepCursorMask |= 1 << num;
                 num++;
             }
         }
         if (item->GetKind() == item::KIND_PAPER || item->GetKind() == item::KIND_MELODY_PAPER) {
             choices[num].SetLabel(file, SYS_2D_UI_WRITE_LETTER, 0, 0, ACTION_WRITE_LETTER,
                                   script::ChoiceItem::KIND_SELECT_ITEM);
-            m_Choice.m_Window.m_KeepCursorMask |= 1 << num;
+            m_Choice.GetWindow()->m_KeepCursorMask |= 1 << num;
             num++;
             if (Func71E954(SvGetCurrentPlayer()->letters) < 0) {
                 m_IsLetterFull = true;
@@ -1192,8 +1192,8 @@ void BsMenuItem::Trans_PutWait()
 bool BsMenuItem::BuildWalletChoices()
 {
     camera::EndState();
-    m_Choice.m_Window.SetNameVisible(false);
-    m_Choice.m_Window.m_CanFlip = false;
+    m_Choice.GetWindow()->SetNameVisible(false);
+    m_Choice.GetWindow()->m_CanFlip = false;
     const char file[12] = "SYS_2D_UI";
     s32 num = 0;
     script::ChoiceItemData choices[script::ChoiceStandardItem::ITEM_NUM];
@@ -1268,7 +1268,7 @@ bool BsMenuItem::BuildLetterChoices(u32 slot)
     s32 num = 0;
     script::ChoiceItemData choices[script::ChoiceStandardItem::ITEM_NUM];
     SvMail* mail = m_pLetterWindow->GetNodeMail(slot);
-    m_Choice.m_Window.m_CanFlip = true;
+    m_Choice.GetWindow()->m_CanFlip = true;
     {
         script::WordFix<33> title;
         mail->GetSenderName(&title);
@@ -1288,17 +1288,17 @@ bool BsMenuItem::BuildLetterChoices(u32 slot)
     }
     if (mail->GetStatus() == SvMail::STATUS_UNREAD || mail->GetStatus() == SvMail::STATUS_UNKNOWN_2) {
         choices[num].SetLabel(file, SYS_2D_UI_READ, 0, 0, ACTION_READ, script::ChoiceItem::KIND_SELECT_ITEM);
-        m_Choice.m_Window.m_KeepCursorMask |= 1 << num;
+        m_Choice.GetWindow()->m_KeepCursorMask |= 1 << num;
         num++;
     }
     if (mail->GetStatus() == SvMail::STATUS_UNKNOWN_3) {
         choices[num].SetLabel(file, SYS_2D_UI_REWRITE, 0, 0, ACTION_REWRITE, script::ChoiceItem::KIND_SELECT_ITEM);
-        m_Choice.m_Window.m_KeepCursorMask |= 1 << num;
+        m_Choice.GetWindow()->m_KeepCursorMask |= 1 << num;
         num++;
         if (netgame::GetNetgameType() != netgame::TYPE_DREAM) {
             choices[num].SetLabel(file, SYS_2D_UI_CHANGE_ADDRESSEE, 0, 0, ACTION_CHANGE_ADDRESSEE,
                                   script::ChoiceItem::KIND_SELECT_ITEM);
-            m_Choice.m_Window.m_KeepCursorMask |= 1 << num;
+            m_Choice.GetWindow()->m_KeepCursorMask |= 1 << num;
             num++;
         }
     }
@@ -1328,8 +1328,8 @@ bool BsMenuItem::BuildLetterChoices(u32 slot)
 // 0x0019DAB8 (name is ours)
 bool BsMenuItem::BuildFigureChoices()
 {
-    m_Choice.m_Window.SetNameVisible(false);
-    m_Choice.m_Window.m_CanFlip = true;
+    m_Choice.GetWindow()->SetNameVisible(false);
+    m_Choice.GetWindow()->m_CanFlip = true;
     SvPlayerOutfit* outfit = &SvGetCurrentPlayer()->playerAppearance.playerOutfit;
     const char file[12] = "SYS_2D_UI";
     s32 num = 0;
@@ -1395,9 +1395,9 @@ void BsMenuItem::State_ItemIcon()
 // 0x0019DE58 警告表示
 void BsMenuItem::State_Warning()
 {
-    if (m_pOwner->IsFinished()) {
+    if (GetOwner()->IsFinished()) {
         m_ItemWindow.m_Control.EndDrag(true, SE_SYS_ITEM_ICON_SET);
-        script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
+        script::Mgr::s_pInstance->GetTalk()->ReleaseRecept();
         if (m_HandMode != 1) {
             BsMenuMgr::Get()->m_pBsHandCursor->Disable();
         } else {
@@ -1438,10 +1438,10 @@ void BsMenuItem::Trans_Warning()
 {
     SetFile(BsSvMgr::s_ErrorFile);
     SetNumberText(m_Message);
-    script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+    script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
     talk->SetRecept(this);
     talk->SetOpenSound(2);
-    m_pOwner->Next(true);
+    GetOwner()->Next(true);
     m_HandMode = BsMenuMgr::Get()->m_HandMode;
     BsMenuMgr::Get()->m_pBsHandCursor->Disable();
     BsMenuMgr::Get()->m_HandMode = 0;
@@ -1636,11 +1636,11 @@ void BsMenuItem::State_BuryAnimWait()
 // 0x0019EE20 アイテム選択処理待ち
 void BsMenuItem::State_SelectWait()
 {
-    if (m_Choice.m_Window.IsWaiting()) {
+    if (m_Choice.GetWindow()->IsWaiting()) {
         const script::ChoiceItem* item = m_Choice.CallGetChosenItem();
         m_Choice.CallGetCursor();
         m_IsOnWall = false;
-        s32 action = item->m_Data;
+        s32 action = item->GetData();
         if (action == ACTION_PLACE_ON_WALL) {
             m_IsOnWall = true;
             action = ACTION_PUT_DOWN;
@@ -1651,10 +1651,10 @@ void BsMenuItem::State_SelectWait()
         }
         Change(&BsMenuItem::State_Main);
     } else if (m_Choice.CallIsWindowClosed()) {
-        const s32 action = m_Choice.CallGetChosenItem()->m_Data;
+        const s32 action = m_Choice.CallGetChosenItem()->GetData();
         if (action == ACTION_CHECK_BINGO_CARD || action == ACTION_CHECK_RENTAL_LIST ||
             action == ACTION_CHECK_SIGNATURES) {
-            m_Choice.m_Window.m_IsCursorRestored = false;
+            m_Choice.GetWindow()->m_IsCursorRestored = false;
         }
     }
 }
@@ -1710,11 +1710,11 @@ void BsMenuItem::State_LookEnd()
 void BsMenuItem::State_TimerSelectWait()
 {
     script::ChoiceStandardItem* choice = &m_TimerChoice;
-    if (choice->m_Window.IsWaiting()) {
+    if (choice->GetWindow()->IsWaiting()) {
         const script::ChoiceItem* item = choice->CallGetChosenItem();
         choice->CallGetCursor();
         m_IsOnWall = false;
-        s32 action = item->m_Data;
+        s32 action = item->GetData();
         if (action == ACTION_PLACE_ON_WALL) {
             m_IsOnWall = true;
             action = ACTION_PUT_DOWN;
@@ -2183,13 +2183,13 @@ void BsMenuItem::Action_Time()
         message = SYS_ERROR_STOPWATCH_DREAM;
     } else {
         script::ChoiceStandardItem* choice = &m_TimerChoice;
-        choice->m_Window.SetNameVisible(BsMenuMgr::Get()->m_HandMode == 0);
+        choice->GetWindow()->SetNameVisible(BsMenuMgr::Get()->m_HandMode == 0);
         DragIconControl* control = &m_ItemWindow.m_Control;
-        choice->m_Window.m_pAttachPane = control->GetCurrentParentPane();
+        choice->SetAttachPane(control->GetCurrentParentPane());
         nn::math::VEC3 position;
         control->GetCurrentPosition(&position);
-        choice->m_Window.m_AttachPosition = position;
-        choice->m_Window.SetNameVisible(false);
+        choice->GetWindow()->m_AttachPosition = position;
+        choice->GetWindow()->SetNameVisible(false);
         const char file[12] = "SYS_2D_UI";
         script::ChoiceItemData choices[script::ChoiceStandardItem::ITEM_NUM];
         choices[0].SetLabel(file, SYS_2D_UI_3_MINUTES, 0, 0, TIMER_ACTION_3, script::ChoiceItem::KIND_SELECT_ITEM);
@@ -2325,7 +2325,7 @@ void BsMenuItem::State_AddresseeInit()
     m_IsAddressWindowShown = m_pAddressWindow->ReadArchive();
     if (m_IsAddressWindowShown) {
         m_pAddressWindow->Setup();
-        m_pAddressWindow->m_HandMode = m_Choice.m_Window.m_HandMode;
+        m_pAddressWindow->m_HandMode = m_Choice.GetWindow()->m_HandMode;
         m_pAddressWindow->Open(m_ItemWindow.m_Control.GetCurrentParentPane());
         Change(&BsMenuItem::State_AddresseeWait);
     }

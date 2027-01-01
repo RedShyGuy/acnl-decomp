@@ -8,17 +8,15 @@
 # ssys: LoadSplit's statics lie in LoadSplitMgr's block 0x976C50 (one static initializer, 0x790BF4)
 src/ssys/ma/dLoadSplitMgr.cpp src/ssys/ma/dLoadSplit.cpp
 
-# script: TalkSystem inlines ChoiceStandard::Stop/SetItem/Start (StopChoice 0x6044E8, SetChoiceItem, StartChoice),
-# which every other file calls
-src/script/dChoiceStandard.cpp src/script/dTalkSystem.cpp
+# script: the constructor of WordPtr and the functions of WordInfo are inlined into the WordFix sizes only the scripts
+# use (1, 2, 13, 17, 22 ..), into the insert, phrase and dialog code, and called by the sizes the game shares;
+# TalkSystem inlines ChoiceStandard::Stop/SetItem/Start and ~WordRes the empty ~WordCPtr, which every other file calls.
+# (The sequences, the measures, their tables and the managers call what the group inlines: they are not in it.)
+src/script/dCapitalTopEngine.cpp src/script/dCatEngine.cpp src/script/dCatRepelTagEngine.cpp src/script/dChip.cpp src/script/dChoiceItemData.cpp src/script/dChoiceStandard.cpp src/script/dChoiceStandardItem.cpp src/script/dChoiceStandardTable.cpp src/script/dChoiceStandardWin.cpp src/script/dCmpEngine.cpp src/script/dCmpFuzzyEngine.cpp src/script/dCmpFuzzyEngine_EngineB.cpp src/script/dCmpPartFuzzyEngine.cpp src/script/dCmpPartFuzzyEngine_EngineA.cpp src/script/dCmpPartFuzzyEngine_EngineB.cpp src/script/dContainTagEngine.cpp src/script/dCopyEngine.cpp src/script/dCopyExcludeKanjiEngine.cpp src/script/dCopyRepelTagEngine.cpp src/script/dCountCode.cpp src/script/dCountReturn.cpp src/script/dDetectCode.cpp src/script/dDialogCompo.cpp src/script/dDialogCompo_PageAnalyze.cpp src/script/dDialogCompo_PagePut.cpp src/script/dDialogCompo_TextRecept.cpp src/script/dElisionEngine.cpp src/script/dEpenthesisEngine.cpp src/script/dFlowEngine.cpp src/script/dFlowSystem.cpp src/script/dIFlowRecept.cpp src/script/dIFlowReceptTable.cpp src/script/dIMailRecept.cpp src/script/dIRecept.cpp src/script/dITalkRecept.cpp src/script/dIUiRecept.cpp src/script/dIWord.cpp src/script/dInflectEngine.cpp src/script/dInsert.cpp src/script/dInsertEngine.cpp src/script/dInsertEngineTable.cpp src/script/dInsertSearcher.cpp src/script/dInsertSearcherTable.cpp src/script/dInsertSlots.cpp src/script/dItemFilters.cpp src/script/dKappeiNoteEngine.cpp src/script/dLineTracer.cpp src/script/dLoader.cpp src/script/dMailChecker.cpp src/script/dMailCheckerTable.cpp src/script/dMailInsert.cpp src/script/dMailPhrase.cpp src/script/dMailSeqTable.cpp src/script/dMailSystem.cpp src/script/dMailSystemTable.cpp src/script/dMsgEngine.cpp src/script/dMsgEngineModify.cpp src/script/dNumberFormat.cpp src/script/dPatchimTargetEngine.cpp src/script/dPeriodCountEngine.cpp src/script/dPhrase.cpp src/script/dProject.cpp src/script/dProject_ISearchContentCondition.cpp src/script/dProject_SearchContentFolder.cpp src/script/dRenderBase.cpp src/script/dRenderGarden.cpp src/script/dRenderGardenItem.cpp src/script/dRenderMain.cpp src/script/dRenderRuby.cpp src/script/dRenderRubySet.cpp src/script/dRenderTag.cpp src/script/dRenderTrace.cpp src/script/dScriptGlobals.cpp src/script/dSearcher.cpp src/script/dSearcherTable.cpp src/script/dSeqEngineTable.cpp src/script/dSeqEngine_Helpers.cpp src/script/dSeqEngine_InsertFrame.cpp src/script/dStrMgr.cpp src/script/dStrMgrTable.cpp src/script/dStrNicknameEngine.cpp src/script/dStrNicknameEngineTable.cpp src/script/dTagAttribute.cpp src/script/dTalkAttribute.cpp src/script/dTalkInsert.cpp src/script/dTalkInsertTable.cpp src/script/dTalkLabel.cpp src/script/dTalkPhrase.cpp src/script/dTalkRuby.cpp src/script/dTalkSeqTable.cpp src/script/dTalkSong.cpp src/script/dTalkSongTable.cpp src/script/dTalkSystem.cpp src/script/dTalkSystemTable.cpp src/script/dTalkWin.cpp src/script/dToUpper.cpp src/script/dToUpperTable.cpp src/script/dUiInsert.cpp src/script/dUiMgr.cpp src/script/dUiPhrase.cpp src/script/dUiSeqTable.cpp src/script/dUiSystem.cpp src/script/dWordCPtr.cpp src/script/dWordCPtrSv.cpp src/script/dWordInfo.cpp src/script/dWordNumDigit.cpp src/script/dWordPtr.cpp src/script/dWordPtrSv.cpp src/script/dWordRes.cpp
 
 # g3d: Func() inlines the constructor of TransformNode, which every other derived class calls
 # (AmbientLight, FragmentLight, HemiSphereLight, SkeletalModel, Fog, Model, Camera)
 src/g3d/dTransformNode.cpp src/g3d/dFunc.cpp
-
-# script: WordCPtrSv inlines the constructor of WordCPtr, which every other file calls, and ~WordRes the empty
-# ~WordCPtr (the other files call both)
-src/script/dWordCPtr.cpp src/script/dWordCPtrSv.cpp src/script/dWordRes.cpp
 
 # stage: the code of TransitionMgr and of the command functions follows that of stage_Api, and the command
 # tables lie behind s_Names in the block 0x958340 (TransitionMgr uses s_pShopNameA/B and s_ZeroRotation of it)
@@ -57,3 +55,9 @@ src/fgobj/fgobj_Globals.cpp src/fgobj/dObjectBase.cpp src/fgobj/dObjectDeco.cpp 
 
 # netgame: EntryData::Load/Save address the three data tables through one base literal
 src/netgame/dNetGameMgr_EntryData.cpp src/netgame/dNetGameMgr_EntryDataTables.cpp
+
+# demo: the start and end functions of the orders address s_ActorId and s_Counter from the block of demo_Api (0x9526B0)
+src/demo/demo_Api.cpp src/demo/dDemoOrders.cpp
+
+# demo: OrderList::Reset and Clear inline Order::Reset, which the other files call
+src/demo/dOrder.cpp src/demo/dOrderList.cpp

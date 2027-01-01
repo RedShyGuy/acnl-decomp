@@ -726,7 +726,8 @@ void RemoveFromMenuList(ssys::st::ListNode* node)
 // 0x006D33D8
 bool BsMenuMgr::OpenCatalog(u32 kind)
 {
-    const bool result = kind == 4 || kind == 5 ? CreateNextMenuProcess(MENU_CATALOG) : CreateMenuProcess(MENU_CATALOG, 0);
+    const bool result =
+        kind == 4 || kind == 5 ? CreateNextMenuProcess(MENU_CATALOG) : CreateMenuProcess(MENU_CATALOG, 0);
     if (result) {
         audio::bgm::GetTrackMixer()->AddMix(kind == 3 ? 33 : 30);
         BsMenuCatalog::s_Param.kind = kind;
@@ -845,7 +846,8 @@ void BsMenuMgr::UpdateRoomMgr()
         if (m_pRoomMgr == NULL && !m_Unknown0x3E && m_pBsMenuMap == NULL) {
             isCreateWanted = true;
         } else {
-            isCreateWanted = stage::IsKind(stage::KIND_RV_CAR_ENVIRONMENT, stage::GetCurrent()) && BsMenuRoomMgr::s_pInstance == NULL;
+            isCreateWanted =
+                stage::IsKind(stage::KIND_RV_CAR_ENVIRONMENT, stage::GetCurrent()) && BsMenuRoomMgr::s_pInstance == NULL;
         }
         if (isCreateWanted) {
             if (!IsDemoRunning() && !demo::IsTalking()) {
@@ -1208,7 +1210,7 @@ void BsMenuMgr::Func6D3FC8()
 {
     for (ssys::st::ListNode* node = g_MenuList.GetFirst(); node != NULL; node = node->m_pNext) {
         MenuBase* menu = static_cast<MenuBase::List*>(node)->m_pMenu;
-        if (menu->m_Index == PROC_BS_MENU_ITEM) {
+        if (menu->GetIndex() == PROC_BS_MENU_ITEM) {
             Func26D8E4(reinterpret_cast<u8*>(menu) + 0x1EC0);
             return;
         }
@@ -1485,7 +1487,7 @@ bool BsMenuMgr::IsPassportForPhotoOpen()
 {
     bool isOpen = false;
     for (ssys::st::ListNode* node = g_MenuList.GetFirst(); node != NULL; node = node->m_pNext) {
-        if (static_cast<MenuBase::List*>(node)->m_pMenu->m_Index == PROC_BS_MENU_PASSPORT_FOR_PHOTO) {
+        if (static_cast<MenuBase::List*>(node)->m_pMenu->GetIndex() == PROC_BS_MENU_PASSPORT_FOR_PHOTO) {
             isOpen = true;
             break;
         }
@@ -1800,7 +1802,8 @@ oml::framework::Result BsMenuMgr::Calc()
         } else if (name == stage::NAME_AMIIBO_CAMERA) {
             m_IsBgShown = false;
             m_IsMapShown = true;
-        } else if (name == stage::NAME_PLAYER_SELECT || name == stage::NAME_TITLE || name == stage::NAME_UPDATE_SELECT) {
+        } else if (name == stage::NAME_PLAYER_SELECT || name == stage::NAME_TITLE ||
+            name == stage::NAME_UPDATE_SELECT) {
             m_IsBgShown = false;
             m_IsMapShown = false;
         }

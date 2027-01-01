@@ -30,7 +30,13 @@ struct BitFlag3
         return count;
     }
     // (inline) false for bits outside
-    bool Test(u32 bit) const { return bit < BIT_NUM && (((&m_Bits)[bit >> 3] >> (bit & 7)) & 1) != 0; }
+    bool Test(u32 bit) const
+    {
+        if (bit >= BIT_NUM) {
+            return false;
+        }
+        return ((&m_Bits)[bit >> 3] >> (bit & 7)) & 1;
+    }
 
     u8 m_Bits; // 0x0
 };

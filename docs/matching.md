@@ -121,13 +121,7 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
 - More calls the original makes and we inline, still open (2026-12-23; scratchpad tool inlined2.py lists them per
   object): nex's `MemoryManager::Allocate` 0x361FA0 is called 376 times from the core blob although it uses the
   blob's data base 0x96C910; with `-O2` or `-Ospace` ARMCC keeps 266-297 of these calls, but nex compiled that way
-  loses 400-650 matches, so nex stays `-O3 -Otime`. In dSvCensus.cpp the original calls all 167 `Add...Total`
-  functions (the per-player functions end with `b Add...Total`); ARMCC inlines them in one file in any order and
-  also when their address is taken, so they were compiled apart from their callers. Their clamp is also not yet
-  matched: the original computes the sum's low word into a new register (`adds r1, r0, r5; asr r3, r0, #31; adc r0,
-  r3, r5, asr #31`) and loads the maximum twice (`ldr r3, =max` for the test, `ldrlt r1, =max` for the result); the
-  second load needs the maximum as a literal or template constant (an inline function's parameter is kept in a
-  register), the register order was not found yet.
+  loses 400-650 matches, so nex stays `-O3 -Otime`. dSvCensus.cpp is solved (2026-12-31), see "The census file" below.
 - Open (2026-12-24): before a call with two constant arguments ARMCC sets r1 first (`mov r1, #0; mov r0, #4; bl`),
   in our build nearly always (584 of 610 calls). The original has 119 calls that set r0 first, 96 of them calls of
   `PlayerGetActor(PLAYER_NO_MAX, false)` 0x5C3EA0 in dPlayerApi (none of those callers matches; 24 other callers of
@@ -795,7 +789,8 @@ section after the gap has a different offset.
 - `WordPtr::~WordPtr` (0x308368) and `WordInfo::~WordInfo` (removed) are out of line: the WordFix instances
   outside script call both (`nop` and `b 0x308368`). Open: the instances of script's own files (WordFix<11>,
   <12>, <13>, ..., WordKey<9>, `ITalkRecept`, `DialogCompo`) inline both, as if the bodies were visible there;
-  one `--multifile` group of all script files is worse (1271 against 1310 in script).
+  one `--multifile` group of all script files was worse then (1271 against 1310). Since the getters of script are
+  normal functions of their .cpp files the group is better, 109 files of script are one group now (2026-12-31).
 - Missing function starts behind the end of ours: `prefix` (our bytes are the start of the original's) and `size`
   functions whose original extent has a `push` behind a return, branch or literal at our size (+0..8 for a pool).
 - Open: in about 30 `PlayAnim` calls of dAcPlayerAction (`PlayAnim(anim, 0, 0, 0.0f, 1.0f, 6.0f, 6.0f, 6.0f, 15)`)
@@ -1066,6 +1061,33 @@ inline in its header.
 - Its lock object holds a pointer and has an explicit `Leave()`.
 - Values are read byte by byte; `CheckReadable(size)` stands in front.
 - `MemAllocator::destroy` binds a reference first: `T& object = *p; object.~T();`.
+
+### The census file (2026-12-31)
+
+- dSvCensus.cpp is compiled with `--no_autoinline` (CMakeLists.txt). Only this option gives both properties of the
+  original: the `inline` clamp is inlined at all 165 places, the `Add...Total` functions of the same file are called.
+  Without it ARMCC stops inlining the clamp after a few uses and inlines the totals. 176 of 182 functions match
+  (15 before).
+- The clamp is two inline functions: the 64-bit sum (`AddWide(s32, s32)`) and `sum < 0 ? 0 : (sum > MAX ? MAX : sum)`
+  with MAX as a template constant (the original loads it twice). The sum written in the clamp itself gives other
+  registers.
+- The register order of ARMCC also depends on the amount of code in front of a function: with about 10,000 functions
+  in front of it the other form of the clamp matched as well. Do not rely on such a match in a test file.
+- Open: `Clear`, `SetEarnedBadgesForSlot`, `SetAbdBalanceForSlot`.
+
+### Getters, setters and state tables (2026-12-31)
+
+- armlink replaces a call of a function with one instruction (`ldr`, `add r0, r0, #k`, `str r1, [r0, #k]`) by that
+  instruction. Such a getter is a normal function in the .cpp of its class; the sign is the extra `mov r0, rX` in front
+  of the access. If all calls were replaced, the function is missing in the binary. This does not hold for every
+  getter: `ssys::st::List::GetFirst` is inline (out of line it cost about 35 matches).
+- `state::Mode` and `state::Step`: the table and its length are one small struct; the loop goes over an info pointer,
+  the comparison is a method of the info. Open: `Mode::Change` (about 80 copies) has the right length and differs in
+  one register (the table pointer).
+- An inline helper with a `const s32&` parameter keeps a constant argument in a register.
+- Whether ARMCC inlines a small function of the same file depends on its form: separate `if (...) { return false; }`
+  statements are called, one `return a && b;` is inlined. A `?:` clamp in `AcFtr::GetFtrKind` made its callers match.
+- A `switch` sorts its comparisons, an `if` chain keeps the order of the source.
 
 ### Open
 

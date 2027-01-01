@@ -36,6 +36,31 @@ bool oml::framework::Process::CanCalc() const
     return true;
 }
 
+// 0x00521628 (name is ours)
+Result oml::framework::Process::Run(RunFunc run, CanFunc can, HandleFunc handle)
+{
+    Result result;
+    if (!(this->*can)()) {
+        result = RESULT_INVALID;
+    } else {
+        result = (this->*run)();
+    }
+    (this->*handle)(result);
+    return result;
+}
+
+// 0x005216AC (name is ours)
+Result oml::framework::Process::RunInitialize()
+{
+    return Run(&Process::Initialize, &Process::CanInitialize, &Process::HandleInitializationResult);
+}
+
+// 0x005216DC (name is ours)
+Result oml::framework::Process::RunFinalize()
+{
+    return Run(&Process::Finalize, &Process::CanFinalize, &Process::HandleFinalizationResult);
+}
+
 // 0x00521710 slot 0x38 | libgarden
 void oml::framework::Process::OnNotify()
 {
@@ -46,6 +71,12 @@ void oml::framework::Process::OnNotify()
 void oml::framework::Process::HandleCalcResult(Result /*result*/)
 {
     // empty (in the original too)
+}
+
+// 0x0052171C (name is ours)
+Result oml::framework::Process::RunCalc()
+{
+    return Run(&Process::Calc, &Process::CanCalc, &Process::HandleCalcResult);
 }
 
 // 0x00521754 | libgarden [tier A]
@@ -90,6 +121,12 @@ void oml::framework::Process::ProcessDrawResult(Result /*result*/)
 void oml::framework::Process::SetArg(u32 arg)
 {
     m_Arg = arg;
+}
+
+// 0x005220F4 (name is ours)
+Result oml::framework::Process::RunDraw()
+{
+    return Run(&Process::Draw, &Process::CanDraw, &Process::ProcessDrawResult);
 }
 
 // 0x00522128 slot 0x08
@@ -145,6 +182,50 @@ Result oml::framework::Process::Finalize()
 ProcessIndex oml::framework::Process::GetIndex() const
 {
     return m_Index;
+}
+
+void oml::framework::Process::SetStopped(bool isStopped)
+{
+    m_IsStopped = isStopped;
+}
+
+void oml::framework::Process::SetInitializationDeferred(bool isDeferred)
+{
+    m_IsInitializationDeferred = isDeferred;
+}
+
+bool oml::framework::Process::IsActivationPending() const
+{
+    return m_IsActivationPending;
+}
+
+bool oml::framework::Process::IsInitializationDeferred() const
+{
+    return m_IsInitializationDeferred;
+}
+
+// 0x007487E4 (name is ours)
+s32 oml::framework::Process::GetHandle() const
+{
+    return m_Handle;
+}
+
+// 0x007487EC (name is ours)
+u8 oml::framework::Process::GetState() const
+{
+    return m_State;
+}
+
+// 0x007487F4 (name is ours)
+bool oml::framework::Process::IsStopped() const
+{
+    return m_IsStopped;
+}
+
+// 0x007487FC (name is ours)
+u32 oml::framework::Process::GetArg() const
+{
+    return m_Arg;
 }
 
 // 0x0052209C

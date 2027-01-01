@@ -56,8 +56,9 @@ public:
 
     u32 m_SingletonDisposerBuffer[4];      // 0x00 the SingletonDisposer_
     nn::fnd::DateTimeParameters* m_pDate;  // 0x10 the date of the talk and the flows
-    // (inline copy; name is ours)
-    TalkSystem* GetTalk() const; // 0x00316BE8
+    TalkSystem* GetTalk() const; // 0x00316BE8 (name is ours)
+    // (armlink replaced every call by its only instruction and left it out; name is ours)
+    FlowSystem* GetFlow() const;
 
     TalkSystem* m_pTalk;                   // 0x14
     FlowSystem* m_pFlow;                   // 0x18

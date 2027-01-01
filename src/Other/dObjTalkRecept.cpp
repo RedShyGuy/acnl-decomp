@@ -34,7 +34,7 @@ const u32 NUMBER_ARG_3 = 4;
 
 inline script::TalkPhrase* ObjTalkRecept::GetPhrase() const
 {
-    return ITalkRecept::m_pOwner != NULL ? ITalkRecept::m_pOwner->m_pPhrase : NULL;
+    return ITalkRecept::GetOwner() != NULL ? ITalkRecept::GetOwner()->GetPhrase() : NULL;
 }
 
 // 0x0023B374 slot 0xFC
@@ -71,13 +71,13 @@ inline void ObjTalkRecept_StartTalk(ObjTalkRecept* recept)
 {
     script::Mgr* mgr = script::Mgr::s_pInstance;
     if (recept->IFlowRecept::m_File.isEmpty()) {
-        mgr->m_pTalk->SetRecept(recept);
-        recept->ITalkRecept::m_pOwner->Next(true);
+        mgr->GetTalk()->SetRecept(recept);
+        recept->ITalkRecept::GetOwner()->Next(true);
         recept->m_Flags.Set(ObjTalkRecept::FLAG_TALKING, true);
     } else {
-        script::TalkSystem* talk = mgr->m_pTalk;
-        mgr->m_pFlow->SetRecept(recept, talk);
-        recept->IFlowRecept::m_pOwner->Start(NULL, NULL);
+        script::TalkSystem* talk = mgr->GetTalk();
+        mgr->GetFlow()->SetRecept(recept, talk);
+        recept->IFlowRecept::GetOwner()->Start(NULL, NULL);
     }
 }
 
@@ -92,10 +92,10 @@ void ObjTalkRecept::StartTalk()
 void ObjTalkRecept::ReleaseTalk()
 {
     script::Mgr* mgr = script::Mgr::s_pInstance;
-    if (IFlowRecept::m_pOwner != NULL) {
-        mgr->m_pFlow->ReleaseRecept();
+    if (IFlowRecept::GetOwner() != NULL) {
+        mgr->GetFlow()->ReleaseRecept();
     } else {
-        mgr->m_pTalk->ReleaseRecept();
+        mgr->GetTalk()->ReleaseRecept();
     }
 }
 
@@ -162,16 +162,16 @@ void ObjTalkRecept::OnBegin(u8)
 // 0x0023B770 (name is ours)
 bool ObjTalkRecept::IsTalking()
 {
-    if (IFlowRecept::m_pOwner != NULL && !IFlowRecept::m_pOwner->IsFinished()) {
+    if (IFlowRecept::GetOwner() != NULL && !IFlowRecept::GetOwner()->IsFinished()) {
         return true;
     }
     if (m_Flags.Test(FLAG_MESSAGE_WAIT)) {
         return true;
     }
-    if (ITalkRecept::m_pOwner == NULL) {
+    if (ITalkRecept::GetOwner() == NULL) {
         return false;
     }
-    return !ITalkRecept::m_pOwner->IsFinished();
+    return !ITalkRecept::GetOwner()->IsFinished();
 }
 
 // 0x0023B7D0 slot 0x11C (name is ours)
@@ -222,11 +222,11 @@ void ObjTalkRecept::BeginTalk()
 // 0x0023B874 slot 0x9C
 void ObjTalkRecept::OnMessageStart(script::TalkLabel* message)
 {
-    if (IFlowRecept::m_pOwner != NULL && message->m_Index >= 0) {
+    if (IFlowRecept::GetOwner() != NULL && message->m_Index >= 0) {
         return;
     }
     if (!message->HasLabel()) {
-        script::TalkSystem* talk = ITalkRecept::m_pOwner;
+        script::TalkSystem* talk = ITalkRecept::GetOwner();
         script::TalkAttribute attribute;
         const s32 num = talk->GetTextNum();
         SearchCand<256> cand;
@@ -432,8 +432,8 @@ void ObjTalkRecept::GetVoices(sead::CheckedArray<u8, 4>* voices)
 // 0x00714668 (name is ours)
 const sead::FixedSafeString<32>* ObjTalkRecept::GetFlowName() const
 {
-    if (IFlowRecept::m_pOwner != NULL && IFlowRecept::m_pOwner->m_pCurrent != NULL) {
-        return IFlowRecept::m_pOwner->m_pCurrent->GetName();
+    if (IFlowRecept::GetOwner() != NULL && IFlowRecept::GetOwner()->GetCurrent() != NULL) {
+        return IFlowRecept::GetOwner()->GetCurrent()->GetName();
     }
     return NULL;
 }

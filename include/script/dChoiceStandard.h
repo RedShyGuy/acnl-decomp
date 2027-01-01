@@ -81,6 +81,9 @@ struct ChoiceItem
     // (inline; out of line for the arrays)
     ~ChoiceItem() {} // 0x005D5A28
 
+    // (name is ours; armlink replaced every call by the only instruction and left it out)
+    s32 GetData() const;
+
     // (inline) the empty choice
     void Clear()
     {

@@ -21,18 +21,31 @@ public:
         const char* name;
         Func func;
     };
+    // the steps of a sequence
+    struct Table
+    {
+        const Info* pInfos;  // 0x0
+        u32 num;             // 0x4
+    };
 
-    Step() : m_Func(NULL), m_Counter(0), m_pOwner(NULL), m_pInfos(NULL), m_Count(0) {}
+    Step() : m_Func(NULL), m_Counter(0), m_pOwner(NULL)
+    {
+        m_Table.pInfos = NULL;
+        m_Table.num = 0;
+    }
     virtual ~Step() {}
     // the name of a step (the last match; none when disabled)
     virtual const char* GetName(Func func) const
     {
+        if (!this->m_Enabled) {
+            return NULL;
+        }
         const char* name = NULL;
-        if (this->m_Enabled) {
-            for (u32 i = 0; i < m_Count; i++) {
-                if (m_pInfos[i].func == func) {
-                    name = m_pInfos[i].name;
-                }
+        const Table& table = m_Table;
+        const Info* info = table.pInfos;
+        for (u32 i = 0; i < table.num; i++, info++) {
+            if (info->func == func) {
+                name = info->name;
             }
         }
         return name;
@@ -42,8 +55,8 @@ public:
     void Set(T0* owner, const char* name, const Info* infos, u32 count, bool enabled)
     {
         m_pOwner = owner;
-        m_Count = count;
-        m_pInfos = infos;
+        m_Table.num = count;
+        m_Table.pInfos = infos;
         this->m_pName = name;
         this->m_Enabled = enabled;
         m_Func = infos[0].func;
@@ -51,9 +64,11 @@ public:
     // the step after the current one (nothing at the end)
     void Next()
     {
-        for (u32 i = 0; i < m_Count; i++) {
-            if (m_pInfos[i].func == m_Func && i + 1 < m_Count) {
-                m_Func = m_pInfos[i + 1].func;
+        const Table& table = m_Table;
+        const Info* info = table.pInfos;
+        for (u32 i = 0; i < table.num; i++, info++) {
+            if (info->func == m_Func && static_cast<s32>(i + 1) < static_cast<s32>(table.num)) {
+                m_Func = info[1].func;
                 return;
             }
         }
@@ -75,7 +90,6 @@ public:
     Func m_Func;            // 0x0C
     s32 m_Counter;          // 0x14
     T0* m_pOwner;           // 0x18
-    const Info* m_pInfos;   // 0x1C
-    u32 m_Count;            // 0x20
+    Table m_Table;          // 0x1C
 };
 } // namespace state

@@ -1027,10 +1027,10 @@ void BsSkb::State_NgCheck()
 // 0x0057F1C4
 void BsSkb::State_WarningWait()
 {
-    if (!m_pOwner->IsFinished()) {
+    if (!GetOwner()->IsFinished()) {
         return;
     }
-    script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
+    script::Mgr::s_pInstance->GetTalk()->ReleaseRecept();
     sys::g_pTextManager->m_IsFull = false;
     SetInputEnabled(false);
     Change(&BsSkb::State_Write);
@@ -1150,10 +1150,10 @@ void BsSkb::Enter_WarningWait()
     SetInputEnabled(true);
     SetFile(BsSvMgr::s_ErrorFile);
     SetNumberText(SYS_ERROR_TEXT_FULL);
-    script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+    script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
     talk->SetRecept(this);
     talk->SetOpenSound(2);
-    m_pOwner->Next(true);
+    GetOwner()->Next(true);
 }
 
 // 0x0057F2EC

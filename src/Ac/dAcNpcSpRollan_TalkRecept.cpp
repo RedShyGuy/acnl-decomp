@@ -121,7 +121,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
         if (param0 == 0) {
             switch (GetEventState()) {
             case 0: {
-                script::TalkSystem* talk = script::ITalkRecept::m_pOwner;
+                script::TalkSystem* talk = script::ITalkRecept::GetOwner();
                 if (talk != NULL && talk->IsKept()) {
                     talk->RequestQuit(0, false, true);
                 }
@@ -129,7 +129,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
                 break;
             }
             case 1: {
-                script::TalkSystem* talk = script::ITalkRecept::m_pOwner;
+                script::TalkSystem* talk = script::ITalkRecept::GetOwner();
                 if (talk != NULL && talk->IsClosed()) {
                     NextEventState();
                 }
@@ -206,7 +206,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
         if (param0 == 2) {
             switch (GetEventState()) {
             case 0: {
-                script::TalkSystem* talk = script::ITalkRecept::m_pOwner;
+                script::TalkSystem* talk = script::ITalkRecept::GetOwner();
                 if (talk != NULL && talk->IsKept()) {
                     talk->RequestQuit(0, false, true);
                 }
@@ -214,7 +214,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
                 break;
             }
             case 1: {
-                script::TalkSystem* talk = script::ITalkRecept::m_pOwner;
+                script::TalkSystem* talk = script::ITalkRecept::GetOwner();
                 if (talk != NULL && talk->IsClosed()) {
                     NextEventState();
                 }
@@ -343,7 +343,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
             GetStructureUnitPosition(&house, SvGetPlayerSaveNo());
             switch (GetEventState()) {
             case 0: {
-                script::TalkSystem* talk = script::ITalkRecept::m_pOwner;
+                script::TalkSystem* talk = script::ITalkRecept::GetOwner();
                 if (talk != NULL && talk->IsKept()) {
                     talk->RequestQuit(0, false, true);
                 }
@@ -351,7 +351,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
                 break;
             }
             case 1: {
-                script::TalkSystem* talk = script::ITalkRecept::m_pOwner;
+                script::TalkSystem* talk = script::ITalkRecept::GetOwner();
                 if (talk != NULL && talk->IsClosed()) {
                     NextEventState();
                 }

@@ -341,6 +341,12 @@ bool SvPwpProject::IsState3() const
     return unk_0x2 == 3;
 }
 
+// The state; armlink replaced every call by its only instruction and left it out.
+u8 SvPwpProject::GetState() const
+{
+    return unk_0x2;
+}
+
 // 0x0070BE84 (name is ours)
 bool SvPwpProject::IsPaid() const
 {

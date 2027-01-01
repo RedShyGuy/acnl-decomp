@@ -80,7 +80,7 @@ void BsMenuChest::Trans_In()
     m_pStock->StartIn();
     m_Window.RequestItemWinIn();
     BsMenuBg::s_pInstance->ChangeBg(BsMenuTab::TAB_ITEM);
-    if (m_Arg == BsMenuMgr::MENU_CHEST_1) {
+    if (GetArg() == BsMenuMgr::MENU_CHEST_1) {
         SoundMgr::PlaySound(SE_SYS_GARAGE_SHUTTER_OPEN, 0.0f);
     }
 }
@@ -89,7 +89,7 @@ void BsMenuChest::Trans_In()
 void BsMenuChest::BuildChoices(s32 index)
 {
     script::ChoiceStandardItem* choice = &m_Choice;
-    choice->m_Window.m_IsCursorRestored = true;
+    choice->GetWindow()->m_IsCursorRestored = true;
     nw::lyt::Pane* pane;
     if (m_pStock->IsIconIndex(index)) {
         pane = m_pStock->GetParentPane(index);
@@ -98,12 +98,12 @@ void BsMenuChest::BuildChoices(s32 index)
     } else {
         pane = NULL;
     }
-    choice->m_Window.m_pAttachPane = pane;
+    choice->SetAttachPane(pane);
     nn::math::VEC3 position;
     m_Control.GetCurrentPosition(&position);
-    choice->m_Window.m_AttachPosition = position;
+    choice->GetWindow()->m_AttachPosition = position;
     const SvFgName* item = GetItem(index);
-    choice->m_Window.m_CanFlip = true;
+    choice->GetWindow()->m_CanFlip = true;
     choice->SetTitle(script::WordFix<33>(*item, NULL));
     const char file[12] = "SYS_2D_UI";
     script::ChoiceItemData choices[script::ChoiceStandardItem::ITEM_NUM];
@@ -131,7 +131,7 @@ void BsMenuChest::State_Out()
 // 0x001C3318 退場
 void BsMenuChest::Trans_Out()
 {
-    if (m_Arg == BsMenuMgr::MENU_CHEST_1) {
+    if (GetArg() == BsMenuMgr::MENU_CHEST_1) {
         SoundMgr::PlaySound(SE_SYS_GARAGE_SHUTTER_CLOSE, 0.0f);
     }
     m_pStock->StartOut();
@@ -294,10 +294,10 @@ void BsMenuChest::Action_Cancel()
 void BsMenuChest::State_Choice()
 {
     script::ChoiceStandardItem* choice = &m_Choice;
-    if (choice->m_Window.IsWaiting()) {
+    if (choice->GetWindow()->IsWaiting()) {
         const script::ChoiceItem* item = choice->CallGetChosenItem();
         choice->CallGetCursor();
-        (this->*s_Actions[item->m_Data])();
+        (this->*s_Actions[item->GetData()])();
         BsMenuMgr::s_pInstance->m_HandGrabTimer = HAND_GRAB_TIMER_CHOICE;
     }
 }
@@ -358,9 +358,9 @@ oml::framework::Result BsMenuChest::Draw()
 oml::framework::Result BsMenuChest::Initialize()
 {
     if (m_pStock == NULL) {
-        if (m_Arg == BsMenuMgr::MENU_CHEST) {
+        if (GetArg() == BsMenuMgr::MENU_CHEST) {
             m_pStock = new (std::nothrow) ChangeStockItem();
-        } else if (m_Arg == BsMenuMgr::MENU_CHEST_1) {
+        } else if (GetArg() == BsMenuMgr::MENU_CHEST_1) {
             m_pStock = new (std::nothrow) ChangeStockWarehouse();
         } else {
             m_pStock = new (std::nothrow) ChangeStockItem();

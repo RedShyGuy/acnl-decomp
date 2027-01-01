@@ -65,15 +65,15 @@ oml::framework::Result BsSvMgr::Initialize()
 {
     s_pInstance = this;
     s_Unknown9516CF = 0;
-    m_pInfos = s_ModeInfos;
-    m_Count = 33;
+    m_Table.pInfos = s_ModeInfos;
+    m_Table.num = 33;
     m_pName = "BsSvMgr";
     m_Calling = false;
     m_Enabled = true;
-    if (m_pInfos[0].transition != NULL) {
-        (this->*m_pInfos[0].transition)();
+    if (m_Table.pInfos[0].transition != NULL) {
+        (this->*m_Table.pInfos[0].transition)();
     }
-    m_Callback = m_pInfos[0].state;
+    m_Callback = m_Table.pInfos[0].state;
     unk_0x118 = SvStepInner::FLAG_KEEP_ERROR;
     if (stage::GetCurrent() == stage::NAME_LOAD && s_NextMode == NULL) {
         g_SvProc.ResetTownMapIndex();
@@ -122,8 +122,9 @@ oml::framework::Result BsSvMgr::Calc()
 void BsSvMgr::OnPageEnd(u8 value)
 {
     (void)value;
-    if (m_pOwner->GetMessageNumber() == 4 || m_pOwner->GetMessageNumber() == 9 || m_pOwner->GetMessageNumber() == 15) {
-        m_pOwner->SetWaitIcon(1);
+    if (GetOwner()->GetMessageNumber() == 4 || GetOwner()->GetMessageNumber() == 9 ||
+        GetOwner()->GetMessageNumber() == 15) {
+        GetOwner()->SetWaitIcon(1);
         s_Unknown9516E4 = 90;
     }
 }
@@ -137,8 +138,8 @@ void BsSvMgr::OnChoice(const script::ChoiceItem* item, s32 cursor)
     m_ChoiceCursor = cursor;
     if (step == 0) {
         if (cursor == 0) {
-            m_pOwner->Jump(35, NULL, NULL, 3);
-            m_pOwner->SetJumped();
+            GetOwner()->Jump(35, NULL, NULL, 3);
+            GetOwner()->SetJumped();
             m_DeleteConfirmStep = m_DeleteConfirmStep + 1;
         }
     } else if (step == 1 && cursor == 1) {
@@ -151,15 +152,15 @@ void BsSvMgr::StartMessage(s32 number)
 {
     SetFile(s_MessageFile);
     SetNumberText(number);
-    script::Mgr::s_pInstance->m_pTalk->SetRecept(this);
-    m_pOwner->Next(true);
+    script::Mgr::s_pInstance->GetTalk()->SetRecept(this);
+    GetOwner()->Next(true);
 }
 
 // 0x00607CF0 (name is ours)
 void BsSvMgr::StartDeleteChoice()
 {
     script::ChoiceItemData data;
-    script::TalkSystem* talk = m_pOwner;
+    script::TalkSystem* talk = GetOwner();
     talk->StartChoice();
     switch (m_DeleteConfirmStep) {
     case 0:
@@ -823,7 +824,8 @@ bool IsSaveIoOnWholeFile()
 // 0x00607F8C (name is ours)
 bool IsSaveIoOnNpcData()
 {
-    const u32 offset = reinterpret_cast<u8*>(&GetGardenPlus()->data) - reinterpret_cast<u8*>(GetGardenPlus()) + offsetof(SvGardenData, npcData);
+    const u32 offset =
+        reinterpret_cast<u8*>(&GetGardenPlus()->data) - reinterpret_cast<u8*>(GetGardenPlus()) + offsetof(SvGardenData, npcData);
     return SvSaveIo::IsSaving() && SvSaveIo::GetOffset() == offset && SvSaveIo::GetSize() == 0x22BCC;
 }
 

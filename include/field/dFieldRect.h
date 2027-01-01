@@ -16,8 +16,8 @@ struct FieldRect {
         ~iterator();
 
         // (two copies: const and not const)
-        const Vector2i& operator*() const { return m_Position; } // 0x00748F64
-        Vector2i& operator*() { return m_Position; } // 0x00748EFC
+        const Vector2i& operator*() const; // 0x00748F64
+        Vector2i& operator*(); // 0x00748EFC
 
         iterator& operator++(); // 0x0052F7F0 | libgarden [tier A]
         friend bool operator!=(const iterator& left, const iterator& right); // 0x00748EA4 | libgarden [tier A]
@@ -33,10 +33,7 @@ struct FieldRect {
     };
 
     FieldRect(); // 0x0052F8F4
-    FieldRect(const Vector2i& min_, const Vector2i& max_) // 0x0052F8AC
-        : min(min_.x, min_.y), max(max_.x, max_.y)
-    {
-    }
+    FieldRect(const Vector2i& min_, const Vector2i& max_); // 0x0052F8AC
     // (defined in the .cpp: the original calls it everywhere)
     FieldRect(const FieldRect& other); // 0x0052F8D0
     ~FieldRect() {} // 0x0052F92C

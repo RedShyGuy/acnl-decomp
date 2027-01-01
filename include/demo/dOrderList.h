@@ -18,6 +18,8 @@ public:
     // 0x0052E1B0 slot 0x04 (deleting dtor)
     // 0x0052CA64 (copy)
 
+    // the first queued order (NULL: none; name is ours; armlink replaced every call by the only instruction)
+    Order* GetFirst() const;
     // a free order (NULL: none)
     Order* Alloc(); // 0x0052C984
     // empties the list and frees all orders

@@ -256,7 +256,7 @@ void BsMenuMyDesignKeep::State_ChoiceEnd()
     if (m_Choice.CallIsIdle()) {
         const script::ChoiceItem* item = m_Choice.CallGetChosenItem();
         m_Choice.CallGetCursor();
-        (this->*s_ChoiceActions[item->m_Data])();
+        (this->*s_ChoiceActions[item->GetData()])();
         m_Control.Reset();
         Change(&BsMenuMyDesignKeep::State_MenuWait);
     }
@@ -362,10 +362,10 @@ void BsMenuMyDesignKeep::State_Main()
         return;
     }
     // a stored design was chosen
-    m_Choice.m_Window.m_pAttachPane = control->GetCurrentParentPane();
+    m_Choice.SetAttachPane(control->GetCurrentParentPane());
     nn::math::VEC3 position;
     control->GetCurrentPosition(&position);
-    m_Choice.m_Window.m_AttachPosition = position;
+    m_Choice.GetWindow()->m_AttachPosition = position;
     BuildChoices();
     m_IsBusy = true;
     if (m_NameWindow.m_IsShown) {
@@ -414,8 +414,8 @@ void BsMenuMyDesignKeep::State_Undress()
     }
     const script::ChoiceItem* item = m_Choice.CallGetChosenItem();
     m_Choice.CallGetCursor();
-    (this->*s_DropActions[item->m_Data])();
-    m_Control.EndDrag(item->m_Data != DROP_COPY, SE_SYS_ITEM_ICON_SET);
+    (this->*s_DropActions[item->GetData()])();
+    m_Control.EndDrag(item->GetData() != DROP_COPY, SE_SYS_ITEM_ICON_SET);
     Change(&BsMenuMyDesignKeep::State_MenuWait);
 }
 

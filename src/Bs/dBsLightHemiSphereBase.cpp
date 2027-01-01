@@ -50,7 +50,7 @@ oml::framework::Result BsLightHemiSphereBase::Finalize()
 // 0x00325B84 (name is ours)
 void BsLightHemiSphereBase::SetEnabled(bool isEnabled)
 {
-    m_Light.m_ResLight.ptr()->isLightEnabled = isEnabled;
+    m_Light.GetResLight().ptr()->isLightEnabled = isEnabled;
 }
 
 // 0x00325BA0 (name is ours)
@@ -77,5 +77,5 @@ void BsLightHemiSphereBase::ApplyParam()
 // 0x0072584C (name is ours)
 bool BsLightHemiSphereBase::IsEnabled()
 {
-    return m_Light.m_ResLight.ptr()->isLightEnabled;
+    return m_Light.GetResLight().ptr()->isLightEnabled;
 }

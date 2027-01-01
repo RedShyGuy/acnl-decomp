@@ -162,11 +162,11 @@ void BsMenuSendMailLand::State_Main()
     } else if (control->IsSelectingOk()) {
         m_SelectedIndex = control->GetSelectedIndex();
         script::ChoiceStandardItem* choice = &m_Choice;
-        choice->m_Window.SetNameVisible(!BsMenuMgr::Get()->m_HandMode);
-        choice->m_Window.m_pAttachPane = control->GetCurrentParentPane();
+        choice->GetWindow()->SetNameVisible(!BsMenuMgr::Get()->m_HandMode);
+        choice->SetAttachPane(control->GetCurrentParentPane());
         nn::math::VEC3 position;
         control->GetCurrentPosition(&position);
-        choice->m_Window.m_AttachPosition = position;
+        choice->GetWindow()->m_AttachPosition = position;
         LetterDragWindowBase::SetupLetterChoices(choice, GetMail(m_SelectedIndex));
         m_IsBusy = true;
         if (m_NameWindow.m_IsShown) {
@@ -298,7 +298,7 @@ void BsMenuSendMailLand::State_ChoiceCloseWait()
     if (choice->CallIsIdle()) {
         const script::ChoiceItem* item = choice->CallGetChosenItem();
         choice->CallGetCursor();
-        (this->*s_Actions[item->m_Data])();
+        (this->*s_Actions[item->GetData()])();
     }
 }
 

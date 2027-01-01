@@ -5,19 +5,19 @@ namespace demo {
 // 0x009AC170
 OrderList s_OrderList;
 
+// The first queued order; armlink replaced every call by its only instruction and left it out.
+demo::Order* demo::OrderList::GetFirst() const
+{
+    return static_cast<Order*>(m_pFirst);
+}
+
 // 0x0052C984 (name is ours)
 demo::Order* demo::OrderList::Alloc()
 {
     for (s32 i = 0; i < ORDER_NUM; i++) {
         if (m_Orders[i].m_State == ORDER_STATE_FREE) {
-            Order* order = &m_Orders[i];
-            order->m_PartnerId = 0;
-            order->m_ActorId = 0;
-            order->m_Id = REVOKED_PLAYER_CONTROL;
-            order->m_Result = 0;
-            order->m_Param = 0;
-            order->m_1C = 0;
-            return order;
+            m_Orders[i].Reset();
+            return &m_Orders[i];
         }
     }
     return NULL;

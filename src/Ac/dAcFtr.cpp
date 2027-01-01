@@ -484,7 +484,8 @@ bool AcFtr::StartInitialize()
     m_CreateArg.item.ClearOrientationIfFurniture();
     if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent()) &&
         m_CreateArg.placeType != BsFtrMgr::CreateFtrArg::PLACE_TYPE_UNKNOWN_INVISIBLE) {
-        isPlaced = FdInfo::GetCurrentField()->PlaceItem(m_CreateArg.item, m_CreateArg.x, m_CreateArg.y, m_CreateArg.layer);
+        isPlaced =
+            FdInfo::GetCurrentField()->PlaceItem(m_CreateArg.item, m_CreateArg.x, m_CreateArg.y, m_CreateArg.layer);
     }
     const math::Angle16Vec3 rotation = {{0}, {static_cast<u16>(m_CreateArg.rotation << 14)}, {0}};
     m_Rotation = rotation;
@@ -1329,7 +1330,7 @@ bool AcFtr::StartFinalize()
             s32 z;
             const math::Angle16 zero = {0};
             if (GetPlacedUnit(&x, &z, NULL, &zero)) {
-                if (m_Index == PROC_AC_FTR_STAND) {
+                if (GetIndex() == PROC_AC_FTR_STAND) {
                     Func319770(x, z, GetLayer(), true, stage);
                 } else {
                     Func319770(x, z, GetLayer(), m_IsOn, stage);
@@ -1350,7 +1351,7 @@ bool AcFtr::StartFinalize()
             const math::Angle16 zero = {0};
             const bool isPlaced = GetPlacedUnit(&x, &z, NULL, &zero);
             const stage::Name stage = stage::GetCurrent();
-            if (m_Index == PROC_AC_FTR_REMAKE_ORGEL) {
+            if (GetIndex() == PROC_AC_FTR_REMAKE_ORGEL) {
                 const OrgelSpot* spot = Func203C18(stage);
                 if (spot != NULL && isPlaced && x == spot->x && z == spot->z) {
                     const OrgelData none = {0, 0, 0.0f};
@@ -1517,22 +1518,22 @@ void AcFtr::UpdateTalkEnd()
     SetState((m_Flags & FLAG_SOLD_AFTER_TALK) ? STATE_SOLD : STATE_IDLE);
     // the light is switched, except for the furniture with a talk of its own
     const u8 kind = GetFtrKind();
-    if (m_Index == PROC_AC_FTR_CHEST) {
+    if (GetIndex() == PROC_AC_FTR_CHEST) {
         return;
     }
-    if (m_Index == PROC_AC_FTR_AUDIO || kind == FTR_KIND_ATM) {
+    if (GetIndex() == PROC_AC_FTR_AUDIO || kind == FTR_KIND_ATM) {
         return;
     }
     if (kind == FTR_KIND_TELEPHONE_49) {
         return;
     }
-    if (m_Index == PROC_AC_FTR_BROMIDE || kind == FTR_KIND_CLOTH) {
+    if (GetIndex() == PROC_AC_FTR_BROMIDE || kind == FTR_KIND_CLOTH) {
         return;
     }
     if (kind == FTR_KIND_STAND || kind == FTR_KIND_MY_DESIGN_OBJECT) {
         return;
     }
-    if (m_Index == PROC_AC_FTR_TRASH_BOX || kind == FTR_KIND_MINI_GAME_3DS) {
+    if (GetIndex() == PROC_AC_FTR_TRASH_BOX || kind == FTR_KIND_MINI_GAME_3DS) {
         return;
     }
     if (kind == FTR_KIND_MINI_GAME_WII_U || kind == FTR_KIND_YUTARO_LAMP) {
@@ -1559,7 +1560,7 @@ AcFtr::Children* AcFtr::GetChildren()
 bool AcFtr::BeginPull()
 {
     bool isOrgelSpot = false;
-    if (m_Index == PROC_AC_FTR_REMAKE_ORGEL) {
+    if (GetIndex() == PROC_AC_FTR_REMAKE_ORGEL) {
         const OrgelSpot* spot = Func203C18(stage::GetCurrent());
         if (spot != NULL) {
             s32 x;
@@ -1602,7 +1603,7 @@ bool AcFtr::BeginPull()
 bool AcFtr::BeginPush()
 {
     bool isOrgelSpot = false;
-    if (m_Index == PROC_AC_FTR_REMAKE_ORGEL) {
+    if (GetIndex() == PROC_AC_FTR_REMAKE_ORGEL) {
         const OrgelSpot* spot = Func203C18(stage::GetCurrent());
         if (spot != NULL) {
             s32 x;
@@ -1785,7 +1786,7 @@ bool AcFtr::BeginTalkEnd()
 // 0x00572D40
 bool AcFtr::IsFtrAudio(AcFtr* ftr)
 {
-    return ftr != NULL && ftr->m_Index == PROC_AC_FTR_AUDIO;
+    return ftr != NULL && ftr->GetIndex() == PROC_AC_FTR_AUDIO;
 }
 
 // 0x00572D6C
@@ -1924,7 +1925,7 @@ bool AcFtr::BeginSold()
 // 0x005732E8
 bool AcFtr::IsFtrHaniwa(AcFtr* ftr)
 {
-    return ftr != NULL && ftr->m_Index == PROC_AC_FTR_HANIWA;
+    return ftr != NULL && ftr->GetIndex() == PROC_AC_FTR_HANIWA;
 }
 
 // 0x00573314
@@ -1933,7 +1934,7 @@ void AcFtr::StartTalk(bool isSit)
     if (BsFtrMgr::IsTalkStage(stage::GetCurrent())) {
         return;
     }
-    if (m_Index == PROC_AC_FTR_CHEST) {
+    if (GetIndex() == PROC_AC_FTR_CHEST) {
         PlayerMakeOrderDefaultTalk(this);
         return;
     }
@@ -2146,7 +2147,7 @@ void AcFtr::UpdateVanish()
 // 0x00573C98
 bool AcFtr::IsAudioOn(AcFtr* ftr)
 {
-    if (ftr != NULL && ftr->m_Index == PROC_AC_FTR_AUDIO) {
+    if (ftr != NULL && ftr->GetIndex() == PROC_AC_FTR_AUDIO) {
         return ftr->m_IsOn;
     }
     return false;
@@ -2155,7 +2156,7 @@ bool AcFtr::IsAudioOn(AcFtr* ftr)
 // 0x00573CD0
 bool AcFtr::IsFtrTheremin(AcFtr* ftr)
 {
-    return ftr != NULL && ftr->m_Index == PROC_AC_FTR_THEREMIN;
+    return ftr != NULL && ftr->GetIndex() == PROC_AC_FTR_THEREMIN;
 }
 
 // 0x00573CFC slot 0x98
@@ -2773,7 +2774,8 @@ bool AcFtr::SetupAudio()
     // (the allocator of the bank is the argument of the sound object, as in BsBgSeMgr)
     m_pAudio = AudioObjFurnitureBase::Create(reinterpret_cast<const SoundCreateArg*>(bank->GetAllocator(0)), 0);
     if (m_pAudio != NULL) {
-        const u16 kind = (m_pEntry != NULL && m_pEntry->ftrSoundKind < SoundObjFurniture::KIND_NUM) ? m_pEntry->ftrSoundKind : 0;
+        const u16 kind =
+            (m_pEntry != NULL && m_pEntry->ftrSoundKind < SoundObjFurniture::KIND_NUM) ? m_pEntry->ftrSoundKind : 0;
         m_pAudio->Start(&m_CenterPosition, kind, m_IsOn);
         if (m_CreateArg.placeType == BsFtrMgr::CreateFtrArg::PLACE_TYPE_UNKNOWN_INVISIBLE ||
             stage::IsKind(stage::KIND_OUTDOOR_OTHER, stage::GetCurrent())) {
@@ -3549,7 +3551,7 @@ void AcFtr::Slots::Draw(AcFtr* ftr, bool isVisible)
             // 0x009853E4 (guard 0x0094E700)
             static nn::math::VEC3 s_SlotItemScale(1.0f, 1.0f, 1.0f);
             fgobj::PlaceOther(slot.item, &world, &s_SlotItemScale, reinterpret_cast<s32>(ftr) + slot.index, 8.0f, false,
-                              ftr->m_Index != PROC_AC_FTR_CHAIR, 0, false);
+                              ftr->GetIndex() != PROC_AC_FTR_CHAIR, 0, false);
         }
     }
 }
@@ -4262,7 +4264,7 @@ u16 AcFtr::GetFtrSoundKind()
 // 0x0075285C
 bool AcFtr::IsBed()
 {
-    return m_Index == PROC_AC_FTR_BED;
+    return GetIndex() == PROC_AC_FTR_BED;
 }
 
 // 0x00752880
@@ -4277,10 +4279,7 @@ u8 AcFtr::GetFtrKind()
     if (m_pEntry == NULL) {
         return FTR_KIND_DEFAULT;
     }
-    u8 kind = m_pEntry->ftr;
-    if (kind >= FTR_KIND_NUM) {
-        kind = FTR_KIND_DEFAULT;
-    }
+    const u8 kind = m_pEntry->ftr < FTR_KIND_NUM ? m_pEntry->ftr : FTR_KIND_DEFAULT;
     if (m_CreateArg.placeType == BsFtrMgr::CreateFtrArg::PLACE_TYPE_UNKNOWN_INVISIBLE && kind == FTR_KIND_DEFAULT) {
         // the preview of a catalog moves
         return FTR_KIND_LOOP_1;
@@ -4333,25 +4332,25 @@ u8 AcFtr::GetShape()
 // 0x007529AC
 bool AcFtr::IsAudio()
 {
-    return m_Index == PROC_AC_FTR_AUDIO;
+    return GetIndex() == PROC_AC_FTR_AUDIO;
 }
 
 // 0x007529D0
 bool AcFtr::IsChair()
 {
-    return m_Index == PROC_AC_FTR_CHAIR;
+    return GetIndex() == PROC_AC_FTR_CHAIR;
 }
 
 // 0x007529F4
 bool AcFtr::IsChest()
 {
-    return m_Index == PROC_AC_FTR_CHEST;
+    return GetIndex() == PROC_AC_FTR_CHEST;
 }
 
 // 0x00752A18
 bool AcFtr::IsRemakeOrgel()
 {
-    return m_Index == PROC_AC_FTR_REMAKE_ORGEL;
+    return GetIndex() == PROC_AC_FTR_REMAKE_ORGEL;
 }
 
 // 0x00752A3C

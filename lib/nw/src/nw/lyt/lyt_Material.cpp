@@ -92,7 +92,8 @@ nw::lyt::Material::Material(const res::Material* pRes, const ResBlockSet& resBlo
     const TexCoordGen* pResTexCoordGen = reinterpret_cast<const TexCoordGen*>(pResTexSRT + resNum.texSRT);
     const TevStage* pResTevStage = reinterpret_cast<const TevStage*>(pResTexCoordGen + resNum.texCoordGen);
     const AlphaCompare* pResAlphaCompare = reinterpret_cast<const AlphaCompare*>(pResTevStage + resNum.tevStage);
-    const BlendMode* pResBlendMode = reinterpret_cast<const BlendMode*>(reinterpret_cast<uptr>(pResAlphaCompare) + (resNum.alpCmp ? sizeof(AlphaCompare) : 0));
+    const BlendMode* pResBlendMode =
+        reinterpret_cast<const BlendMode*>(reinterpret_cast<uptr>(pResAlphaCompare) + (resNum.alpCmp ? sizeof(AlphaCompare) : 0));
 
     u8 texMapNum = resNum.texMap;
     if (texMapNum > TEXMAP_MAX) {
@@ -127,7 +128,8 @@ nw::lyt::Material::Material(const res::Material* pRes, const ResBlockSet& resBlo
         const u32* fileNameOffsets = pTextureList->nameOffsets;
         TexMap* texMaps = GetTexMapAry();
         for (u8 i = 0; i < texMapNum; ++i) {
-            const char* fileName = reinterpret_cast<const char*>(reinterpret_cast<uptr>(fileNameOffsets) + fileNameOffsets[pResTexMap[i].texIdx]);
+            const char* fileName =
+                reinterpret_cast<const char*>(reinterpret_cast<uptr>(fileNameOffsets) + fileNameOffsets[pResTexMap[i].texIdx]);
             TexMap& texMap = texMaps[i];
             texMap.Set(resBlockSet.pResAccessor->GetTexture(fileName));
             texMap.SetWrapMode(pResTexMap[i].wrapSFlag & 3, pResTexMap[i].wrapTFlag & 3);
@@ -261,7 +263,8 @@ void nw::lyt::Material::ReserveMem(u8 texMapNum, u8 texSRTNum, u8 texCoordGenNum
 
     m_MemNum.blendMode = m_MemCap.blendMode;
     if (m_MemNum.blendMode) {
-        *const_cast<BlendMode*>(GetBlendModePtr()) = BlendMode(0, BLEND_DEFAULT_SRC_FACTOR, BLEND_DEFAULT_DST_FACTOR, 0);
+        *const_cast<BlendMode*>(GetBlendModePtr()) =
+            BlendMode(0, BLEND_DEFAULT_SRC_FACTOR, BLEND_DEFAULT_DST_FACTOR, 0);
     }
 }
 
@@ -269,6 +272,12 @@ void nw::lyt::Material::ReserveMem(u8 texMapNum, u8 texSRTNum, u8 texCoordGenNum
 TexSRT* nw::lyt::Material::GetTexSRTAry()
 {
     return reinterpret_cast<TexSRT*>(reinterpret_cast<uptr>(m_pMem) + sizeof(TexMap) * m_MemCap.texMap);
+}
+
+// 0x0073E858 (name is ours)
+const TexMap* nw::lyt::Material::GetTexMapAry() const
+{
+    return static_cast<const TexMap*>(m_pMem);
 }
 
 // 0x0073E860 (name is ours)
@@ -533,7 +542,8 @@ void nw::lyt::Material::SetupGL(const DrawInfo& drawInfo, u8 alpha, bool bInitFr
             }
         } else {
             // the combiner of the number of textures (set again only when it changes)
-            const bool isChanged = !(graphicsResource.m_IsTexEnvModeValid && graphicsResource.m_TexEnvMode == GetTexMapNum());
+            const bool isChanged =
+                !(graphicsResource.m_IsTexEnvModeValid && graphicsResource.m_TexEnvMode == GetTexMapNum());
             graphicsResource.m_IsTexEnvModeValid = true;
             graphicsResource.m_TexEnvMode = GetTexMapNum();
 

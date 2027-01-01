@@ -11,26 +11,31 @@
 #include "Sv/dSvPlayer.h"
 
 namespace {
-// (inline) value + add, kept in [0, max] (the stored value counts as signed)
-inline u32 AddCapped(u32 value, s32 add, u32 max)
+// (inline) the sum of two values in 64 bits
+inline s64 AddWide(s32 value, s32 add)
 {
-    const s64 sum = static_cast<s64>(static_cast<s32>(value)) + add;
-    if (sum < 0) {
-        return 0;
-    }
-    if (sum > static_cast<s64>(max)) {
-        return max;
-    }
-    return static_cast<u32>(sum);
+    return static_cast<s64>(value) + add;
 }
 
-// (inline) a value kept in [0, max]
-inline u32 Clamp(s32 value, u32 max)
+// (inline) a sum kept in [0, MAX]
+template <s32 MAX>
+inline s32 ClampSum(s64 sum)
 {
-    if (value < 0) {
-        return 0;
-    }
-    return static_cast<s32>(max) >= value ? value : max;
+    return sum < 0 ? 0 : (sum > MAX ? MAX : sum);
+}
+
+// (inline) value + add, kept in [0, MAX]
+template <s32 MAX>
+inline s32 AddCapped(s32 value, s32 add)
+{
+    return ClampSum<MAX>(AddWide(value, add));
+}
+
+// (inline) a value kept in [0, MAX]
+template <s32 MAX>
+inline s32 Clamp(s32 value)
+{
+    return value < 0 ? 0 : (value > MAX ? MAX : value);
 }
 } // namespace
 
@@ -137,7 +142,7 @@ void SvCensus::AddJunkCatchTotal(u32 index, s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    junkCatchCounts[index] = AddCapped(junkCatchCounts[index], value, CENSUS_COUNT_MAX);
+    junkCatchCounts[index] = AddCapped<CENSUS_COUNT_MAX>(junkCatchCounts[index], value);
 }
 
 // 0x006B5C4C (name is ours)
@@ -146,7 +151,7 @@ void SvCensus::AddFishCatchTotal(u32 index, s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    fishCatchCounts[index] = AddCapped(fishCatchCounts[index], value, CENSUS_COUNT_MAX);
+    fishCatchCounts[index] = AddCapped<CENSUS_COUNT_MAX>(fishCatchCounts[index], value);
 }
 
 // 0x006B5CA4 (name is ours)
@@ -155,7 +160,7 @@ void SvCensus::AddInsectCatchTotal(u32 index, s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    insectCatchCounts[index] = AddCapped(insectCatchCounts[index], value, CENSUS_COUNT_MAX);
+    insectCatchCounts[index] = AddCapped<CENSUS_COUNT_MAX>(insectCatchCounts[index], value);
 }
 
 // 0x006B5CFC (name is ours)
@@ -184,7 +189,7 @@ void SvCensus::AddSeaCreatureCatchTotal(u32 index, s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    seaCreatureCatchCounts[index] = AddCapped(seaCreatureCatchCounts[index], value, CENSUS_COUNT_MAX);
+    seaCreatureCatchCounts[index] = AddCapped<CENSUS_COUNT_MAX>(seaCreatureCatchCounts[index], value);
 }
 
 // 0x006B5D90 (name is ours)
@@ -193,7 +198,7 @@ void SvCensus::AddStreetPassVisitorsTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    streetPassVisitors.totalPlayerStat = AddCapped(streetPassVisitors.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    streetPassVisitors.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(streetPassVisitors.totalPlayerStat, value);
 }
 
 // 0x006B5DE0 (name is ours)
@@ -202,7 +207,7 @@ void SvCensus::AddTreesCutDownTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    treesCutDown.totalPlayerStat = AddCapped(treesCutDown.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    treesCutDown.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(treesCutDown.totalPlayerStat, value);
 }
 
 // 0x006B5E30 (name is ours)
@@ -241,7 +246,7 @@ void SvCensus::AddJobsAtTheRoostTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    jobsAtTheRoost.totalPlayerStat = AddCapped(jobsAtTheRoost.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    jobsAtTheRoost.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(jobsAtTheRoost.totalPlayerStat, value);
 }
 
 // 0x006B5ED4 (name is ours)
@@ -250,7 +255,7 @@ void SvCensus::AddDjkkVisitsTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    djkkVisits.totalPlayerStat = AddCapped(djkkVisits.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    djkkVisits.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(djkkVisits.totalPlayerStat, value);
 }
 
 // 0x006B5F24 (name is ours)
@@ -259,7 +264,7 @@ void SvCensus::AddPlayedHideAndSeekTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    playedHideAndSeek.totalPlayerStat = AddCapped(playedHideAndSeek.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    playedHideAndSeek.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(playedHideAndSeek.totalPlayerStat, value);
 }
 
 // 0x006B5F74 (name is ours)
@@ -268,7 +273,7 @@ void SvCensus::AddHelpedGulliverTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    helpedGulliver.totalPlayerStat = AddCapped(helpedGulliver.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    helpedGulliver.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(helpedGulliver.totalPlayerStat, value);
 }
 
 // 0x006B5FC4 (name is ours)
@@ -277,7 +282,7 @@ void SvCensus::AddFlowersPlantedTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    flowersPlanted.totalPlayerStat = AddCapped(flowersPlanted.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    flowersPlanted.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(flowersPlanted.totalPlayerStat, value);
 }
 
 // 0x006B6014 (name is ours)
@@ -286,7 +291,7 @@ void SvCensus::AddLettersSentTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    lettersSent.totalPlayerStat = AddCapped(lettersSent.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    lettersSent.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(lettersSent.totalPlayerStat, value);
 }
 
 // 0x006B6064 (name is ours)
@@ -295,7 +300,7 @@ void SvCensus::AddTourVisitsTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    tourVisits.totalPlayerStat = AddCapped(tourVisits.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    tourVisits.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(tourVisits.totalPlayerStat, value);
 }
 
 // 0x006B60B4 (name is ours)
@@ -304,7 +309,7 @@ void SvCensus::AddWeedsPulledTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    weedsPulled.totalPlayerStat = AddCapped(weedsPulled.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    weedsPulled.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(weedsPulled.totalPlayerStat, value);
 }
 
 // 0x006B6104 (name is ours)
@@ -313,7 +318,7 @@ void SvCensus::AddAmiiboScannedTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    amiiboScanned.totalPlayerStat = AddCapped(amiiboScanned.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    amiiboScanned.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(amiiboScanned.totalPlayerStat, value);
 }
 
 // 0x006B6154 (name is ours)
@@ -348,7 +353,7 @@ void SvCensus::AddEarnedBadgesTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    earnedBadges.totalPlayerStat = AddCapped(earnedBadges.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    earnedBadges.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(earnedBadges.totalPlayerStat, value);
 }
 
 // 0x006B61F0 (name is ours)
@@ -357,7 +362,7 @@ void SvCensus::AddTotalBingoWinsTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    totalBingoWins.totalPlayerStat = AddCapped(totalBingoWins.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    totalBingoWins.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(totalBingoWins.totalPlayerStat, value);
 }
 
 // 0x006B6240 (name is ours)
@@ -366,7 +371,7 @@ void SvCensus::AddHelpedKatieTravelTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    helpedKatieTravel.totalPlayerStat = AddCapped(helpedKatieTravel.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    helpedKatieTravel.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(helpedKatieTravel.totalPlayerStat, value);
 }
 
 // 0x006B6290 (name is ours)
@@ -375,7 +380,7 @@ void SvCensus::AddBellsEarnedTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    bellsEarned.totalPlayerStat = AddCapped(bellsEarned.totalPlayerStat, value, CENSUS_VALUE_MAX);
+    bellsEarned.totalPlayerStat = AddCapped<CENSUS_VALUE_MAX>(bellsEarned.totalPlayerStat, value);
 }
 
 // 0x006B62E0 (name is ours)
@@ -384,7 +389,7 @@ void SvCensus::AddTreesPlantedTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    treesPlanted.totalPlayerStat = AddCapped(treesPlanted.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    treesPlanted.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(treesPlanted.totalPlayerStat, value);
 }
 
 // 0x006B6330 (name is ours)
@@ -393,7 +398,7 @@ void SvCensus::AddShampoodleVisitsTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    shampoodleVisits.totalPlayerStat = AddCapped(shampoodleVisits.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    shampoodleVisits.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(shampoodleVisits.totalPlayerStat, value);
 }
 
 // 0x006B6380 (name is ours)
@@ -402,7 +407,7 @@ void SvCensus::AddShrunkSketchesAttendedTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    shrunkSketchesAttended.totalPlayerStat = AddCapped(shrunkSketchesAttended.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    shrunkSketchesAttended.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(shrunkSketchesAttended.totalPlayerStat, value);
 }
 
 // 0x006B63D0 (name is ours)
@@ -411,7 +416,7 @@ void SvCensus::AddTownsVisitedTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    townsVisited.totalPlayerStat = AddCapped(townsVisited.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    townsVisited.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(townsVisited.totalPlayerStat, value);
 }
 
 // 0x006B6420 (name is ours)
@@ -450,7 +455,7 @@ void SvCensus::AddJunkCatch(u32 index, s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(junkCatchCountsPerPlayer[index][SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(junkCatchCountsPerPlayer[index][SvGetCurrentTownSlot()], value);
     junkCatchCountsPerPlayer[index][SvGetCurrentTownSlot()] = stat;
     AddJunkCatchTotal(index, value);
 }
@@ -461,7 +466,7 @@ void SvCensus::AddFishCatch(u32 index, s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(fishCatchCountsPerPlayer[index][SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(fishCatchCountsPerPlayer[index][SvGetCurrentTownSlot()], value);
     fishCatchCountsPerPlayer[index][SvGetCurrentTownSlot()] = stat;
     AddFishCatchTotal(index, value);
 }
@@ -472,7 +477,7 @@ void SvCensus::AddSeaCreaturesCaughtTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    seaCreaturesCaught.totalPlayerStat = AddCapped(seaCreaturesCaught.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    seaCreaturesCaught.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(seaCreaturesCaught.totalPlayerStat, value);
 }
 
 // 0x006B65CC (name is ours)
@@ -481,7 +486,7 @@ void SvCensus::AddEggsGivenToZipperTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    eggsGivenToZipper.totalPlayerStat = AddCapped(eggsGivenToZipper.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    eggsGivenToZipper.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(eggsGivenToZipper.totalPlayerStat, value);
 }
 
 // 0x006B661C (name is ours)
@@ -490,7 +495,7 @@ void SvCensus::AddMeowCouponsEarnedTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    meowCouponsEarned.totalPlayerStat = AddCapped(meowCouponsEarned.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    meowCouponsEarned.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(meowCouponsEarned.totalPlayerStat, value);
 }
 
 // 0x006B666C (name is ours)
@@ -499,7 +504,7 @@ void SvCensus::AddIslandVisitsTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    islandVisits.totalPlayerStat = AddCapped(islandVisits.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    islandVisits.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(islandVisits.totalPlayerStat, value);
 }
 
 // 0x006B66BC (name is ours)
@@ -508,7 +513,7 @@ void SvCensus::AddShootingStarWishesTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    shootingStarWishes.totalPlayerStat = AddCapped(shootingStarWishes.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    shootingStarWishes.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(shootingStarWishes.totalPlayerStat, value);
 }
 
 // 0x006B670C (name is ours)
@@ -517,7 +522,7 @@ void SvCensus::AddSaharaRedecorationsTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    saharaRedecorations.totalPlayerStat = AddCapped(saharaRedecorations.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    saharaRedecorations.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(saharaRedecorations.totalPlayerStat, value);
 }
 
 // 0x006B675C (name is ours)
@@ -526,7 +531,7 @@ void SvCensus::AddFurnitureCustomizedTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    furnitureCustomized.totalPlayerStat = AddCapped(furnitureCustomized.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    furnitureCustomized.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(furnitureCustomized.totalPlayerStat, value);
 }
 
 // 0x006B67AC (name is ours)
@@ -535,7 +540,7 @@ void SvCensus::AddAbdBalanceTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    abdBalance.totalPlayerStat = AddCapped(abdBalance.totalPlayerStat, value, CENSUS_VALUE_MAX);
+    abdBalance.totalPlayerStat = AddCapped<CENSUS_VALUE_MAX>(abdBalance.totalPlayerStat, value);
 }
 
 // 0x006B67FC (name is ours)
@@ -544,7 +549,7 @@ void SvCensus::AddMeowCouponsSpentTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    meowCouponsSpent.totalPlayerStat = AddCapped(meowCouponsSpent.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    meowCouponsSpent.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(meowCouponsSpent.totalPlayerStat, value);
 }
 
 // 0x006B684C (name is ours)
@@ -553,7 +558,7 @@ void SvCensus::AddBalloonsPoppedTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    balloonsPopped.totalPlayerStat = AddCapped(balloonsPopped.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    balloonsPopped.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(balloonsPopped.totalPlayerStat, value);
 }
 
 // 0x006B689C (name is ours)
@@ -562,7 +567,7 @@ void SvCensus::AddNpcPicturesReceivedTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    npcPicturesReceived.totalPlayerStat = AddCapped(npcPicturesReceived.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    npcPicturesReceived.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(npcPicturesReceived.totalPlayerStat, value);
 }
 
 // 0x006B68EC (name is ours)
@@ -571,7 +576,8 @@ void SvCensus::AddPartyPoppersPoppedAtNewYearsTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    partyPoppersPoppedAtNewYears.totalPlayerStat = AddCapped(partyPoppersPoppedAtNewYears.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    partyPoppersPoppedAtNewYears.totalPlayerStat =
+        AddCapped<CENSUS_COUNT_MAX>(partyPoppersPoppedAtNewYears.totalPlayerStat, value);
 }
 
 // 0x006B693C (name is ours)
@@ -580,7 +586,7 @@ void SvCensus::AddFishCaughtTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    fishCaught.totalPlayerStat = AddCapped(fishCaught.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    fishCaught.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(fishCaught.totalPlayerStat, value);
 }
 
 // 0x006B698C (name is ours)
@@ -589,7 +595,8 @@ void SvCensus::AddHarvestFestivalCoursesDoneTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    harvestFestivalCoursesDone.totalPlayerStat = AddCapped(harvestFestivalCoursesDone.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    harvestFestivalCoursesDone.totalPlayerStat =
+        AddCapped<CENSUS_COUNT_MAX>(harvestFestivalCoursesDone.totalPlayerStat, value);
 }
 
 // 0x006B69DC (name is ours)
@@ -598,7 +605,7 @@ void SvCensus::AddBoughtArtAtReddsTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    boughtArtAtRedds.totalPlayerStat = AddCapped(boughtArtAtRedds.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    boughtArtAtRedds.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(boughtArtAtRedds.totalPlayerStat, value);
 }
 
 // 0x006B6A2C (name is ours)
@@ -607,7 +614,7 @@ void SvCensus::AddPublicWorkExpensesTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    publicWorkExpenses.totalPlayerStat = AddCapped(publicWorkExpenses.totalPlayerStat, value, CENSUS_VALUE_MAX);
+    publicWorkExpenses.totalPlayerStat = AddCapped<CENSUS_VALUE_MAX>(publicWorkExpenses.totalPlayerStat, value);
 }
 
 // 0x006B6A7C (name is ours)
@@ -616,7 +623,8 @@ void SvCensus::AddResetSurveillanceCenterVisitsTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    resetSurveillanceCenterVisits.totalPlayerStat = AddCapped(resetSurveillanceCenterVisits.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    resetSurveillanceCenterVisits.totalPlayerStat =
+        AddCapped<CENSUS_COUNT_MAX>(resetSurveillanceCenterVisits.totalPlayerStat, value);
 }
 
 // 0x006B6ACC (name is ours)
@@ -625,7 +633,7 @@ void SvCensus::AddScallopsGivenToPascalTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    scallopsGivenToPascal.totalPlayerStat = AddCapped(scallopsGivenToPascal.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    scallopsGivenToPascal.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(scallopsGivenToPascal.totalPlayerStat, value);
 }
 
 // 0x006B6B1C (name is ours)
@@ -634,7 +642,7 @@ void SvCensus::AddRecycleShopEarningsTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    recycleShopEarnings.totalPlayerStat = AddCapped(recycleShopEarnings.totalPlayerStat, value, CENSUS_VALUE_MAX);
+    recycleShopEarnings.totalPlayerStat = AddCapped<CENSUS_VALUE_MAX>(recycleShopEarnings.totalPlayerStat, value);
 }
 
 // 0x006B6B6C (name is ours)
@@ -643,7 +651,8 @@ void SvCensus::AddSnowmenBuiltByYouInTownTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    snowmenBuiltByYouInTown.totalPlayerStat = AddCapped(snowmenBuiltByYouInTown.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    snowmenBuiltByYouInTown.totalPlayerStat =
+        AddCapped<CENSUS_COUNT_MAX>(snowmenBuiltByYouInTown.totalPlayerStat, value);
 }
 
 // 0x006B6BBC (name is ours)
@@ -652,7 +661,7 @@ void SvCensus::AddTownVisitorsTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    townVisitors.totalPlayerStat = AddCapped(townVisitors.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    townVisitors.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(townVisitors.totalPlayerStat, value);
 }
 
 // 0x006B6C0C (name is ours)
@@ -671,7 +680,7 @@ void SvCensus::AddInsectCatch(u32 index, s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(insectCatchCountsPerPlayer[index][SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(insectCatchCountsPerPlayer[index][SvGetCurrentTownSlot()], value);
     insectCatchCountsPerPlayer[index][SvGetCurrentTownSlot()] = stat;
     AddInsectCatchTotal(index, value);
 }
@@ -682,7 +691,7 @@ void SvCensus::AddBlueRosesCreatedTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    blueRosesCreated.totalPlayerStat = AddCapped(blueRosesCreated.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    blueRosesCreated.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(blueRosesCreated.totalPlayerStat, value);
 }
 
 // 0x006B6CF8 (name is ours)
@@ -691,7 +700,7 @@ void SvCensus::AddFestivalFeathersCaughtTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    festivalFeathersCaught.totalPlayerStat = AddCapped(festivalFeathersCaught.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    festivalFeathersCaught.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(festivalFeathersCaught.totalPlayerStat, value);
 }
 
 // 0x006B6D48 (name is ours)
@@ -700,7 +709,7 @@ void SvCensus::AddBugsCaughtTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    bugsCaught.totalPlayerStat = AddCapped(bugsCaught.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    bugsCaught.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(bugsCaught.totalPlayerStat, value);
 }
 
 // 0x006B6D98 (name is ours)
@@ -709,7 +718,7 @@ void SvCensus::AddDreamTownsVisitedTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    dreamTownsVisited.totalPlayerStat = AddCapped(dreamTownsVisited.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    dreamTownsVisited.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(dreamTownsVisited.totalPlayerStat, value);
 }
 
 // 0x006B6DE8 (name is ours)
@@ -718,7 +727,8 @@ void SvCensus::AddFireworkDesignsGivenToIsabelleTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    fireworkDesignsGivenToIsabelle.totalPlayerStat = AddCapped(fireworkDesignsGivenToIsabelle.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    fireworkDesignsGivenToIsabelle.totalPlayerStat =
+        AddCapped<CENSUS_COUNT_MAX>(fireworkDesignsGivenToIsabelle.totalPlayerStat, value);
 }
 
 // 0x006B6E38 (name is ours)
@@ -727,7 +737,7 @@ void SvCensus::AddGoldenRosesCreatedTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    goldenRosesCreated.totalPlayerStat = AddCapped(goldenRosesCreated.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    goldenRosesCreated.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(goldenRosesCreated.totalPlayerStat, value);
 }
 
 // 0x006B6E88 (name is ours)
@@ -736,7 +746,7 @@ void SvCensus::AddUnk0x550Total(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    unk_0x550.totalPlayerStat = AddCapped(unk_0x550.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    unk_0x550.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(unk_0x550.totalPlayerStat, value);
 }
 
 // 0x006B6ED8 (name is ours)
@@ -745,7 +755,7 @@ void SvCensus::AddKicksExpensesTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    kicksExpenses.totalPlayerStat = AddCapped(kicksExpenses.totalPlayerStat, value, CENSUS_VALUE_MAX);
+    kicksExpenses.totalPlayerStat = AddCapped<CENSUS_VALUE_MAX>(kicksExpenses.totalPlayerStat, value);
 }
 
 // 0x006B6F28 (name is ours)
@@ -754,7 +764,8 @@ void SvCensus::AddKkSliderConcertsAttendedTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    kkSliderConcertsAttended.totalPlayerStat = AddCapped(kkSliderConcertsAttended.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    kkSliderConcertsAttended.totalPlayerStat =
+        AddCapped<CENSUS_COUNT_MAX>(kkSliderConcertsAttended.totalPlayerStat, value);
 }
 
 // 0x006B6F78 (name is ours)
@@ -763,7 +774,7 @@ void SvCensus::AddFlowersWateredTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    flowersWatered.totalPlayerStat = AddCapped(flowersWatered.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    flowersWatered.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(flowersWatered.totalPlayerStat, value);
 }
 
 // 0x006B6FC8 (name is ours)
@@ -782,7 +793,7 @@ void SvCensus::AddFossilsAnalyzedTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    fossilsAnalyzed.totalPlayerStat = AddCapped(fossilsAnalyzed.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    fossilsAnalyzed.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(fossilsAnalyzed.totalPlayerStat, value);
 }
 
 // 0x006B7034 (name is ours)
@@ -791,7 +802,7 @@ void SvCensus::AddFoundImposterBlancaTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    foundImposterBlanca.totalPlayerStat = AddCapped(foundImposterBlanca.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    foundImposterBlanca.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(foundImposterBlanca.totalPlayerStat, value);
 }
 
 // 0x006B7084 (name is ours)
@@ -800,7 +811,7 @@ void SvCensus::AddGivenToyDayPresentsTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    givenToyDayPresents.totalPlayerStat = AddCapped(givenToyDayPresents.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    givenToyDayPresents.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(givenToyDayPresents.totalPlayerStat, value);
 }
 
 // 0x006B70D4 (name is ours)
@@ -809,7 +820,7 @@ void SvCensus::AddProDesignsCreatedTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    proDesignsCreated.totalPlayerStat = AddCapped(proDesignsCreated.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    proDesignsCreated.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(proDesignsCreated.totalPlayerStat, value);
 }
 
 // 0x006B7124 (name is ours)
@@ -818,7 +829,8 @@ void SvCensus::AddReceivedCandyOnHalloweenTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    receivedCandyOnHalloween.totalPlayerStat = AddCapped(receivedCandyOnHalloween.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    receivedCandyOnHalloween.totalPlayerStat =
+        AddCapped<CENSUS_COUNT_MAX>(receivedCandyOnHalloween.totalPlayerStat, value);
 }
 
 // 0x006B7174 (name is ours)
@@ -827,7 +839,7 @@ void SvCensus::AddBellsEarnedForSlot(u32 townSlot, s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    bellsEarned.playerStats[townSlot] = AddCapped(bellsEarned.playerStats[townSlot], value, CENSUS_VALUE_MAX);
+    bellsEarned.playerStats[townSlot] = AddCapped<CENSUS_VALUE_MAX>(bellsEarned.playerStats[townSlot], value);
     AddBellsEarnedTotal(value);
 }
 
@@ -837,7 +849,7 @@ void SvCensus::AddGraciesExpensesTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    graciesExpenses.totalPlayerStat = AddCapped(graciesExpenses.totalPlayerStat, value, CENSUS_VALUE_MAX);
+    graciesExpenses.totalPlayerStat = AddCapped<CENSUS_VALUE_MAX>(graciesExpenses.totalPlayerStat, value);
 }
 
 // 0x006B722C (name is ours)
@@ -846,7 +858,7 @@ void SvCensus::SetEarnedBadgesForSlot(u32 townSlot, s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = Clamp(value, CENSUS_COUNT_MAX);
+    const s32 stat = Clamp<CENSUS_COUNT_MAX>(value);
     earnedBadges.playerStats[townSlot] = stat;
     AddEarnedBadgesTotal(value - stat);
 }
@@ -857,7 +869,7 @@ void SvCensus::AddSeaCreatureCatch(u32 index, s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(seaCreatureCatchCountsPerPlayer[index][SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(seaCreatureCatchCountsPerPlayer[index][SvGetCurrentTownSlot()], value);
     seaCreatureCatchCountsPerPlayer[index][SvGetCurrentTownSlot()] = stat;
     AddSeaCreatureCatchTotal(index, value);
 }
@@ -868,7 +880,7 @@ void SvCensus::AddTurnipsBoughtTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    turnipsBought.totalPlayerStat = AddCapped(turnipsBought.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    turnipsBought.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(turnipsBought.totalPlayerStat, value);
 }
 
 // 0x006B7358 (name is ours)
@@ -877,7 +889,8 @@ void SvCensus::AddMeowCouponsEarnedForSlot(u32 townSlot, s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    meowCouponsEarned.playerStats[townSlot] = AddCapped(meowCouponsEarned.playerStats[townSlot], value, CENSUS_COUNT_MAX);
+    meowCouponsEarned.playerStats[townSlot] =
+        AddCapped<CENSUS_COUNT_MAX>(meowCouponsEarned.playerStats[townSlot], value);
     AddMeowCouponsEarnedTotal(value);
 }
 
@@ -887,7 +900,7 @@ void SvCensus::AddTreesCutDown(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(treesCutDown.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(treesCutDown.playerStats[SvGetCurrentTownSlot()], value);
     treesCutDown.playerStats[SvGetCurrentTownSlot()] = stat;
     AddTreesCutDownTotal(value);
 }
@@ -898,7 +911,7 @@ void SvCensus::AddUnk0x62CTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    unk_0x62C.totalPlayerStat = AddCapped(unk_0x62C.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    unk_0x62C.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(unk_0x62C.totalPlayerStat, value);
 }
 
 // 0x006B7484 (name is ours)
@@ -907,7 +920,7 @@ void SvCensus::AddLoanPaidTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    loanPaid.totalPlayerStat = AddCapped(loanPaid.totalPlayerStat, value, CENSUS_VALUE_MAX);
+    loanPaid.totalPlayerStat = AddCapped<CENSUS_VALUE_MAX>(loanPaid.totalPlayerStat, value);
 }
 
 // 0x006B74D4 (name is ours)
@@ -916,7 +929,7 @@ void SvCensus::AddAbleSistersExpensesTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    ableSistersExpenses.totalPlayerStat = AddCapped(ableSistersExpenses.totalPlayerStat, value, CENSUS_VALUE_MAX);
+    ableSistersExpenses.totalPlayerStat = AddCapped<CENSUS_VALUE_MAX>(ableSistersExpenses.totalPlayerStat, value);
 }
 
 // 0x006B7524 (name is ours)
@@ -939,7 +952,7 @@ void SvCensus::SetAbdBalanceForSlot(u32 townSlot, s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = Clamp(value, CENSUS_VALUE_MAX);
+    const s32 stat = Clamp<CENSUS_VALUE_MAX>(value);
     abdBalance.playerStats[townSlot] = stat;
     AddAbdBalanceTotal(value - stat);
 }
@@ -950,7 +963,7 @@ void SvCensus::AddJobsAtTheRoost(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(jobsAtTheRoost.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(jobsAtTheRoost.playerStats[SvGetCurrentTownSlot()], value);
     jobsAtTheRoost.playerStats[SvGetCurrentTownSlot()] = stat;
     AddJobsAtTheRoostTotal(value);
 }
@@ -961,7 +974,7 @@ void SvCensus::AddBellsSpentTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    bellsSpent.totalPlayerStat = AddCapped(bellsSpent.totalPlayerStat, value, CENSUS_VALUE_MAX);
+    bellsSpent.totalPlayerStat = AddCapped<CENSUS_VALUE_MAX>(bellsSpent.totalPlayerStat, value);
 }
 
 // 0x006B7670 (name is ours)
@@ -970,7 +983,7 @@ void SvCensus::AddDjkkVisits(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(djkkVisits.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(djkkVisits.playerStats[SvGetCurrentTownSlot()], value);
     djkkVisits.playerStats[SvGetCurrentTownSlot()] = stat;
     AddDjkkVisitsTotal(value);
 }
@@ -981,7 +994,7 @@ void SvCensus::AddTourneyFishCaughtTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    tourneyFishCaught.totalPlayerStat = AddCapped(tourneyFishCaught.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    tourneyFishCaught.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(tourneyFishCaught.totalPlayerStat, value);
 }
 
 // 0x006B7734 (name is ours)
@@ -990,7 +1003,7 @@ void SvCensus::AddPlayedHideAndSeek(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(playedHideAndSeek.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(playedHideAndSeek.playerStats[SvGetCurrentTownSlot()], value);
     playedHideAndSeek.playerStats[SvGetCurrentTownSlot()] = stat;
     AddPlayedHideAndSeekTotal(value);
 }
@@ -1001,7 +1014,8 @@ void SvCensus::AddTownInitiativesCompletedTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    townInitiativesCompleted.totalPlayerStat = AddCapped(townInitiativesCompleted.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    townInitiativesCompleted.totalPlayerStat =
+        AddCapped<CENSUS_COUNT_MAX>(townInitiativesCompleted.totalPlayerStat, value);
 }
 
 // 0x006B77F8 (name is ours)
@@ -1010,7 +1024,7 @@ void SvCensus::AddLostItemsGivenBackTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    lostItemsGivenBack.totalPlayerStat = AddCapped(lostItemsGivenBack.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    lostItemsGivenBack.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(lostItemsGivenBack.totalPlayerStat, value);
 }
 
 // 0x006B7848 (name is ours)
@@ -1019,7 +1033,7 @@ void SvCensus::AddHelpedGulliver(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(helpedGulliver.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(helpedGulliver.playerStats[SvGetCurrentTownSlot()], value);
     helpedGulliver.playerStats[SvGetCurrentTownSlot()] = stat;
     AddHelpedGulliverTotal(value);
 }
@@ -1030,7 +1044,7 @@ void SvCensus::AddFlowersPlanted(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(flowersPlanted.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(flowersPlanted.playerStats[SvGetCurrentTownSlot()], value);
     flowersPlanted.playerStats[SvGetCurrentTownSlot()] = stat;
     AddFlowersPlantedTotal(value);
 }
@@ -1041,7 +1055,7 @@ void SvCensus::AddTurnipsSoldTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    turnipsSold.totalPlayerStat = AddCapped(turnipsSold.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    turnipsSold.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(turnipsSold.totalPlayerStat, value);
 }
 
 // 0x006B7980 (name is ours)
@@ -1050,7 +1064,7 @@ void SvCensus::AddLettersSent(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(lettersSent.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(lettersSent.playerStats[SvGetCurrentTownSlot()], value);
     lettersSent.playerStats[SvGetCurrentTownSlot()] = stat;
     AddLettersSentTotal(value);
 }
@@ -1061,7 +1075,7 @@ void SvCensus::AddKatrinaVisitsTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    katrinaVisits.totalPlayerStat = AddCapped(katrinaVisits.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    katrinaVisits.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(katrinaVisits.totalPlayerStat, value);
 }
 
 // 0x006B7A44 (name is ours)
@@ -1070,7 +1084,7 @@ void SvCensus::AddSnowflakesCaughtTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    snowflakesCaught.totalPlayerStat = AddCapped(snowflakesCaught.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    snowflakesCaught.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(snowflakesCaught.totalPlayerStat, value);
 }
 
 // 0x006B7A94 (name is ours)
@@ -1079,7 +1093,7 @@ void SvCensus::AddUnk0x564Total(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    unk_0x564.totalPlayerStat = AddCapped(unk_0x564.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    unk_0x564.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(unk_0x564.totalPlayerStat, value);
 }
 
 // 0x006B7AE4 (name is ours)
@@ -1088,7 +1102,7 @@ void SvCensus::AddTourVisits(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(tourVisits.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(tourVisits.playerStats[SvGetCurrentTownSlot()], value);
     tourVisits.playerStats[SvGetCurrentTownSlot()] = stat;
     AddTourVisitsTotal(value);
 }
@@ -1099,7 +1113,7 @@ void SvCensus::AddYouVisitedVillagersTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    youVisitedVillagers.totalPlayerStat = AddCapped(youVisitedVillagers.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    youVisitedVillagers.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(youVisitedVillagers.totalPlayerStat, value);
 }
 
 // 0x006B7BA8 (name is ours)
@@ -1108,7 +1122,7 @@ void SvCensus::AddWeedsPulled(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(weedsPulled.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(weedsPulled.playerStats[SvGetCurrentTownSlot()], value);
     weedsPulled.playerStats[SvGetCurrentTownSlot()] = stat;
     AddWeedsPulledTotal(value);
 }
@@ -1119,7 +1133,7 @@ void SvCensus::AddAmiiboScanned(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(amiiboScanned.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(amiiboScanned.playerStats[SvGetCurrentTownSlot()], value);
     amiiboScanned.playerStats[SvGetCurrentTownSlot()] = stat;
     AddAmiiboScannedTotal(value);
 }
@@ -1130,7 +1144,7 @@ void SvCensus::AddTotalBingoWins(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(totalBingoWins.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(totalBingoWins.playerStats[SvGetCurrentTownSlot()], value);
     totalBingoWins.playerStats[SvGetCurrentTownSlot()] = stat;
     AddTotalBingoWinsTotal(value);
 }
@@ -1141,7 +1155,7 @@ void SvCensus::AddTurnipExpensesTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    turnipExpenses.totalPlayerStat = AddCapped(turnipExpenses.totalPlayerStat, value, CENSUS_VALUE_MAX);
+    turnipExpenses.totalPlayerStat = AddCapped<CENSUS_VALUE_MAX>(turnipExpenses.totalPlayerStat, value);
 }
 
 // 0x006B7D54 (name is ours)
@@ -1150,7 +1164,7 @@ void SvCensus::AddTourneyInsectCaughtTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    tourneyInsectCaught.totalPlayerStat = AddCapped(tourneyInsectCaught.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    tourneyInsectCaught.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(tourneyInsectCaught.totalPlayerStat, value);
 }
 
 // 0x006B7DA4 (name is ours)
@@ -1159,7 +1173,7 @@ void SvCensus::AddVillagersVisitedYouTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    villagersVisitedYou.totalPlayerStat = AddCapped(villagersVisitedYou.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    villagersVisitedYou.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(villagersVisitedYou.totalPlayerStat, value);
 }
 
 // 0x006B7DF4 (name is ours)
@@ -1168,7 +1182,8 @@ void SvCensus::AddFireworkDesignsGivenToIsabelleForSlot(u32 townSlot, s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    fireworkDesignsGivenToIsabelle.playerStats[townSlot] = AddCapped(fireworkDesignsGivenToIsabelle.playerStats[townSlot], value, CENSUS_COUNT_MAX);
+    fireworkDesignsGivenToIsabelle.playerStats[townSlot] =
+        AddCapped<CENSUS_COUNT_MAX>(fireworkDesignsGivenToIsabelle.playerStats[townSlot], value);
     AddFireworkDesignsGivenToIsabelleTotal(value);
 }
 
@@ -1178,7 +1193,7 @@ void SvCensus::AddHelpedKatieTravel(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(helpedKatieTravel.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(helpedKatieTravel.playerStats[SvGetCurrentTownSlot()], value);
     helpedKatieTravel.playerStats[SvGetCurrentTownSlot()] = stat;
     AddHelpedKatieTravelTotal(value);
 }
@@ -1189,7 +1204,7 @@ void SvCensus::AddBellsEarned(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(bellsEarned.playerStats[SvGetCurrentTownSlot()], value, CENSUS_VALUE_MAX);
+    const s32 stat = AddCapped<CENSUS_VALUE_MAX>(bellsEarned.playerStats[SvGetCurrentTownSlot()], value);
     bellsEarned.playerStats[SvGetCurrentTownSlot()] = stat;
     AddBellsEarnedTotal(value);
 }
@@ -1200,7 +1215,7 @@ void SvCensus::AddTreesPlanted(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(treesPlanted.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(treesPlanted.playerStats[SvGetCurrentTownSlot()], value);
     treesPlanted.playerStats[SvGetCurrentTownSlot()] = stat;
     AddTreesPlantedTotal(value);
 }
@@ -1211,7 +1226,7 @@ void SvCensus::AddShampoodleVisits(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(shampoodleVisits.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(shampoodleVisits.playerStats[SvGetCurrentTownSlot()], value);
     shampoodleVisits.playerStats[SvGetCurrentTownSlot()] = stat;
     AddShampoodleVisitsTotal(value);
 }
@@ -1222,7 +1237,7 @@ void SvCensus::AddShrunkSketchesAttended(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(shrunkSketchesAttended.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(shrunkSketchesAttended.playerStats[SvGetCurrentTownSlot()], value);
     shrunkSketchesAttended.playerStats[SvGetCurrentTownSlot()] = stat;
     AddShrunkSketchesAttendedTotal(value);
 }
@@ -1233,7 +1248,7 @@ void SvCensus::AddTownsVisited(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(townsVisited.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(townsVisited.playerStats[SvGetCurrentTownSlot()], value);
     townsVisited.playerStats[SvGetCurrentTownSlot()] = stat;
     AddTownsVisitedTotal(value);
 }
@@ -1244,7 +1259,7 @@ void SvCensus::SetEarnedBadges(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = Clamp(value, CENSUS_COUNT_MAX);
+    const s32 stat = Clamp<CENSUS_COUNT_MAX>(value);
     earnedBadges.playerStats[SvGetCurrentTownSlot()] = stat;
     AddEarnedBadgesTotal(value - earnedBadges.playerStats[SvGetCurrentTownSlot()]);
 }
@@ -1255,7 +1270,7 @@ void SvCensus::AddSeaCreaturesCaught(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(seaCreaturesCaught.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(seaCreaturesCaught.playerStats[SvGetCurrentTownSlot()], value);
     seaCreaturesCaught.playerStats[SvGetCurrentTownSlot()] = stat;
     AddSeaCreaturesCaughtTotal(value);
 }
@@ -1266,7 +1281,7 @@ void SvCensus::AddEggsGivenToZipper(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(eggsGivenToZipper.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(eggsGivenToZipper.playerStats[SvGetCurrentTownSlot()], value);
     eggsGivenToZipper.playerStats[SvGetCurrentTownSlot()] = stat;
     AddEggsGivenToZipperTotal(value);
 }
@@ -1277,7 +1292,7 @@ void SvCensus::AddMeowCouponsEarned(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(meowCouponsEarned.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(meowCouponsEarned.playerStats[SvGetCurrentTownSlot()], value);
     meowCouponsEarned.playerStats[SvGetCurrentTownSlot()] = stat;
     AddMeowCouponsEarnedTotal(value);
 }
@@ -1288,7 +1303,7 @@ void SvCensus::AddIslandVisits(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(islandVisits.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(islandVisits.playerStats[SvGetCurrentTownSlot()], value);
     islandVisits.playerStats[SvGetCurrentTownSlot()] = stat;
     AddIslandVisitsTotal(value);
 }
@@ -1299,7 +1314,7 @@ void SvCensus::AddShootingStarWishes(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(shootingStarWishes.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(shootingStarWishes.playerStats[SvGetCurrentTownSlot()], value);
     shootingStarWishes.playerStats[SvGetCurrentTownSlot()] = stat;
     AddShootingStarWishesTotal(value);
 }
@@ -1310,7 +1325,7 @@ void SvCensus::AddSaharaRedecorations(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(saharaRedecorations.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(saharaRedecorations.playerStats[SvGetCurrentTownSlot()], value);
     saharaRedecorations.playerStats[SvGetCurrentTownSlot()] = stat;
     AddSaharaRedecorationsTotal(value);
 }
@@ -1321,7 +1336,7 @@ void SvCensus::AddFurnitureCustomized(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(furnitureCustomized.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(furnitureCustomized.playerStats[SvGetCurrentTownSlot()], value);
     furnitureCustomized.playerStats[SvGetCurrentTownSlot()] = stat;
     AddFurnitureCustomizedTotal(value);
 }
@@ -1332,7 +1347,7 @@ void SvCensus::AddTurnipProfitsTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    turnipProfits.totalPlayerStat = AddCapped(turnipProfits.totalPlayerStat, value, CENSUS_VALUE_MAX);
+    turnipProfits.totalPlayerStat = AddCapped<CENSUS_VALUE_MAX>(turnipProfits.totalPlayerStat, value);
 }
 
 // 0x006B84F4 (name is ours)
@@ -1341,7 +1356,7 @@ void SvCensus::AddGardeningShopExpensesTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    gardeningShopExpenses.totalPlayerStat = AddCapped(gardeningShopExpenses.totalPlayerStat, value, CENSUS_VALUE_MAX);
+    gardeningShopExpenses.totalPlayerStat = AddCapped<CENSUS_VALUE_MAX>(gardeningShopExpenses.totalPlayerStat, value);
 }
 
 // 0x006B8544 (name is ours)
@@ -1350,7 +1365,7 @@ void SvCensus::AddNooklingsExpensesTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    nooklingsExpenses.totalPlayerStat = AddCapped(nooklingsExpenses.totalPlayerStat, value, CENSUS_VALUE_MAX);
+    nooklingsExpenses.totalPlayerStat = AddCapped<CENSUS_VALUE_MAX>(nooklingsExpenses.totalPlayerStat, value);
 }
 
 // 0x006B8594 (name is ours)
@@ -1359,7 +1374,7 @@ void SvCensus::AddMeowCouponsSpent(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(meowCouponsSpent.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(meowCouponsSpent.playerStats[SvGetCurrentTownSlot()], value);
     meowCouponsSpent.playerStats[SvGetCurrentTownSlot()] = stat;
     AddMeowCouponsSpentTotal(value);
 }
@@ -1370,7 +1385,7 @@ void SvCensus::SetAbdBalance(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = Clamp(value, CENSUS_VALUE_MAX);
+    const s32 stat = Clamp<CENSUS_VALUE_MAX>(value);
     abdBalance.playerStats[SvGetCurrentTownSlot()] = stat;
     AddAbdBalanceTotal(value - abdBalance.playerStats[SvGetCurrentTownSlot()]);
 }
@@ -1381,7 +1396,7 @@ void SvCensus::AddBalloonsPopped(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(balloonsPopped.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(balloonsPopped.playerStats[SvGetCurrentTownSlot()], value);
     balloonsPopped.playerStats[SvGetCurrentTownSlot()] = stat;
     AddBalloonsPoppedTotal(value);
 }
@@ -1392,7 +1407,8 @@ void SvCensus::AddPartyPoppersPoppedAtNewYears(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(partyPoppersPoppedAtNewYears.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat =
+        AddCapped<CENSUS_COUNT_MAX>(partyPoppersPoppedAtNewYears.playerStats[SvGetCurrentTownSlot()], value);
     partyPoppersPoppedAtNewYears.playerStats[SvGetCurrentTownSlot()] = stat;
     AddPartyPoppersPoppedAtNewYearsTotal(value);
 }
@@ -1403,7 +1419,7 @@ void SvCensus::AddFamousMushroomsEatenTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    famousMushroomsEaten.totalPlayerStat = AddCapped(famousMushroomsEaten.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    famousMushroomsEaten.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(famousMushroomsEaten.totalPlayerStat, value);
 }
 
 // 0x006B87A4 (name is ours)
@@ -1412,7 +1428,7 @@ void SvCensus::AddFishCaught(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(fishCaught.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(fishCaught.playerStats[SvGetCurrentTownSlot()], value);
     fishCaught.playerStats[SvGetCurrentTownSlot()] = stat;
     AddFishCaughtTotal(value);
 }
@@ -1423,7 +1439,7 @@ void SvCensus::AddHarvestFestivalCoursesDone(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(harvestFestivalCoursesDone.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(harvestFestivalCoursesDone.playerStats[SvGetCurrentTownSlot()], value);
     harvestFestivalCoursesDone.playerStats[SvGetCurrentTownSlot()] = stat;
     AddHarvestFestivalCoursesDoneTotal(value);
 }
@@ -1434,7 +1450,7 @@ void SvCensus::AddBoughtArtAtRedds(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(boughtArtAtRedds.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(boughtArtAtRedds.playerStats[SvGetCurrentTownSlot()], value);
     boughtArtAtRedds.playerStats[SvGetCurrentTownSlot()] = stat;
     AddBoughtArtAtReddsTotal(value);
 }
@@ -1445,7 +1461,7 @@ void SvCensus::AddPublicWorkExpenses(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(publicWorkExpenses.playerStats[SvGetCurrentTownSlot()], value, CENSUS_VALUE_MAX);
+    const s32 stat = AddCapped<CENSUS_VALUE_MAX>(publicWorkExpenses.playerStats[SvGetCurrentTownSlot()], value);
     publicWorkExpenses.playerStats[SvGetCurrentTownSlot()] = stat;
     AddPublicWorkExpensesTotal(value);
 }
@@ -1456,7 +1472,8 @@ void SvCensus::AddResetSurveillanceCenterVisits(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(resetSurveillanceCenterVisits.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat =
+        AddCapped<CENSUS_COUNT_MAX>(resetSurveillanceCenterVisits.playerStats[SvGetCurrentTownSlot()], value);
     resetSurveillanceCenterVisits.playerStats[SvGetCurrentTownSlot()] = stat;
     AddResetSurveillanceCenterVisitsTotal(value);
 }
@@ -1467,7 +1484,7 @@ void SvCensus::AddScallopsGivenToPascal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(scallopsGivenToPascal.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(scallopsGivenToPascal.playerStats[SvGetCurrentTownSlot()], value);
     scallopsGivenToPascal.playerStats[SvGetCurrentTownSlot()] = stat;
     AddScallopsGivenToPascalTotal(value);
 }
@@ -1478,7 +1495,7 @@ void SvCensus::AddRecycleShopEarnings(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(recycleShopEarnings.playerStats[SvGetCurrentTownSlot()], value, CENSUS_VALUE_MAX);
+    const s32 stat = AddCapped<CENSUS_VALUE_MAX>(recycleShopEarnings.playerStats[SvGetCurrentTownSlot()], value);
     recycleShopEarnings.playerStats[SvGetCurrentTownSlot()] = stat;
     AddRecycleShopEarningsTotal(value);
 }
@@ -1489,7 +1506,7 @@ void SvCensus::AddSnowmenBuiltByYouInTown(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(snowmenBuiltByYouInTown.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(snowmenBuiltByYouInTown.playerStats[SvGetCurrentTownSlot()], value);
     snowmenBuiltByYouInTown.playerStats[SvGetCurrentTownSlot()] = stat;
     AddSnowmenBuiltByYouInTownTotal(value);
 }
@@ -1500,7 +1517,7 @@ void SvCensus::AddTownVisitors(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(townVisitors.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(townVisitors.playerStats[SvGetCurrentTownSlot()], value);
     townVisitors.playerStats[SvGetCurrentTownSlot()] = stat;
     AddTownVisitorsTotal(value);
 }
@@ -1511,7 +1528,7 @@ void SvCensus::SetNpcPicturesReceived(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = Clamp(value, CENSUS_COUNT_MAX);
+    const s32 stat = Clamp<CENSUS_COUNT_MAX>(value);
     npcPicturesReceived.playerStats[SvGetCurrentTownSlot()] = stat;
     AddNpcPicturesReceivedTotal(value - npcPicturesReceived.playerStats[SvGetCurrentTownSlot()]);
 }
@@ -1522,7 +1539,7 @@ void SvCensus::AddFestivalFeathersCaught(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(festivalFeathersCaught.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(festivalFeathersCaught.playerStats[SvGetCurrentTownSlot()], value);
     festivalFeathersCaught.playerStats[SvGetCurrentTownSlot()] = stat;
     AddFestivalFeathersCaughtTotal(value);
 }
@@ -1533,7 +1550,7 @@ void SvCensus::AddBugsCaught(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(bugsCaught.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(bugsCaught.playerStats[SvGetCurrentTownSlot()], value);
     bugsCaught.playerStats[SvGetCurrentTownSlot()] = stat;
     AddBugsCaughtTotal(value);
 }
@@ -1544,7 +1561,7 @@ void SvCensus::AddDreamTownsVisited(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(dreamTownsVisited.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(dreamTownsVisited.playerStats[SvGetCurrentTownSlot()], value);
     dreamTownsVisited.playerStats[SvGetCurrentTownSlot()] = stat;
     AddDreamTownsVisitedTotal(value);
 }
@@ -1555,7 +1572,8 @@ void SvCensus::AddTownInitiativesCompletedForSlot(u32 townSlot, s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    townInitiativesCompleted.playerStats[townSlot] = AddCapped(townInitiativesCompleted.playerStats[townSlot], value, CENSUS_COUNT_MAX);
+    townInitiativesCompleted.playerStats[townSlot] =
+        AddCapped<CENSUS_COUNT_MAX>(townInitiativesCompleted.playerStats[townSlot], value);
     AddTownInitiativesCompletedTotal(value);
 }
 
@@ -1565,7 +1583,7 @@ void SvCensus::AddUnk0x550(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(unk_0x550.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(unk_0x550.playerStats[SvGetCurrentTownSlot()], value);
     unk_0x550.playerStats[SvGetCurrentTownSlot()] = stat;
     AddUnk0x550Total(value);
 }
@@ -1576,7 +1594,7 @@ void SvCensus::AddKicksExpenses(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(kicksExpenses.playerStats[SvGetCurrentTownSlot()], value, CENSUS_VALUE_MAX);
+    const s32 stat = AddCapped<CENSUS_VALUE_MAX>(kicksExpenses.playerStats[SvGetCurrentTownSlot()], value);
     kicksExpenses.playerStats[SvGetCurrentTownSlot()] = stat;
     AddKicksExpensesTotal(value);
 }
@@ -1587,7 +1605,7 @@ void SvCensus::AddUnk0x564ForSlot(u32 townSlot, s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    unk_0x564.playerStats[townSlot] = AddCapped(unk_0x564.playerStats[townSlot], value, CENSUS_COUNT_MAX);
+    unk_0x564.playerStats[townSlot] = AddCapped<CENSUS_COUNT_MAX>(unk_0x564.playerStats[townSlot], value);
     AddUnk0x564Total(value);
 }
 
@@ -1597,7 +1615,7 @@ void SvCensus::AddKkSliderConcertsAttended(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(kkSliderConcertsAttended.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(kkSliderConcertsAttended.playerStats[SvGetCurrentTownSlot()], value);
     kkSliderConcertsAttended.playerStats[SvGetCurrentTownSlot()] = stat;
     AddKkSliderConcertsAttendedTotal(value);
 }
@@ -1608,7 +1626,7 @@ void SvCensus::AddFlowersWatered(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(flowersWatered.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(flowersWatered.playerStats[SvGetCurrentTownSlot()], value);
     flowersWatered.playerStats[SvGetCurrentTownSlot()] = stat;
     AddFlowersWateredTotal(value);
 }
@@ -1631,7 +1649,7 @@ void SvCensus::AddFossilsAnalyzed(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(fossilsAnalyzed.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(fossilsAnalyzed.playerStats[SvGetCurrentTownSlot()], value);
     fossilsAnalyzed.playerStats[SvGetCurrentTownSlot()] = stat;
     AddFossilsAnalyzedTotal(value);
 }
@@ -1642,7 +1660,7 @@ void SvCensus::AddFoundImposterBlanca(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(foundImposterBlanca.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(foundImposterBlanca.playerStats[SvGetCurrentTownSlot()], value);
     foundImposterBlanca.playerStats[SvGetCurrentTownSlot()] = stat;
     AddFoundImposterBlancaTotal(value);
 }
@@ -1653,7 +1671,7 @@ void SvCensus::AddGivenToyDayPresents(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(givenToyDayPresents.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(givenToyDayPresents.playerStats[SvGetCurrentTownSlot()], value);
     givenToyDayPresents.playerStats[SvGetCurrentTownSlot()] = stat;
     AddGivenToyDayPresentsTotal(value);
 }
@@ -1664,7 +1682,7 @@ void SvCensus::AddProDesignsCreated(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(proDesignsCreated.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(proDesignsCreated.playerStats[SvGetCurrentTownSlot()], value);
     proDesignsCreated.playerStats[SvGetCurrentTownSlot()] = stat;
     AddProDesignsCreatedTotal(value);
 }
@@ -1675,7 +1693,7 @@ void SvCensus::AddReceivedCandyOnHalloween(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(receivedCandyOnHalloween.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(receivedCandyOnHalloween.playerStats[SvGetCurrentTownSlot()], value);
     receivedCandyOnHalloween.playerStats[SvGetCurrentTownSlot()] = stat;
     AddReceivedCandyOnHalloweenTotal(value);
 }
@@ -1686,7 +1704,7 @@ void SvCensus::AddGraciesExpenses(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(graciesExpenses.playerStats[SvGetCurrentTownSlot()], value, CENSUS_VALUE_MAX);
+    const s32 stat = AddCapped<CENSUS_VALUE_MAX>(graciesExpenses.playerStats[SvGetCurrentTownSlot()], value);
     graciesExpenses.playerStats[SvGetCurrentTownSlot()] = stat;
     AddGraciesExpensesTotal(value);
 }
@@ -1697,7 +1715,7 @@ void SvCensus::AddTurnipsBought(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(turnipsBought.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(turnipsBought.playerStats[SvGetCurrentTownSlot()], value);
     turnipsBought.playerStats[SvGetCurrentTownSlot()] = stat;
     AddTurnipsBoughtTotal(value);
 }
@@ -1708,7 +1726,7 @@ void SvCensus::AddLoanPaid(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(loanPaid.playerStats[SvGetCurrentTownSlot()], value, CENSUS_VALUE_MAX);
+    const s32 stat = AddCapped<CENSUS_VALUE_MAX>(loanPaid.playerStats[SvGetCurrentTownSlot()], value);
     loanPaid.playerStats[SvGetCurrentTownSlot()] = stat;
     AddLoanPaidTotal(value);
 }
@@ -1719,7 +1737,7 @@ void SvCensus::AddAbleSistersExpenses(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(ableSistersExpenses.playerStats[SvGetCurrentTownSlot()], value, CENSUS_VALUE_MAX);
+    const s32 stat = AddCapped<CENSUS_VALUE_MAX>(ableSistersExpenses.playerStats[SvGetCurrentTownSlot()], value);
     ableSistersExpenses.playerStats[SvGetCurrentTownSlot()] = stat;
     AddAbleSistersExpensesTotal(value);
 }
@@ -1730,7 +1748,7 @@ void SvCensus::AddBellsSpent(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(bellsSpent.playerStats[SvGetCurrentTownSlot()], value, CENSUS_VALUE_MAX);
+    const s32 stat = AddCapped<CENSUS_VALUE_MAX>(bellsSpent.playerStats[SvGetCurrentTownSlot()], value);
     bellsSpent.playerStats[SvGetCurrentTownSlot()] = stat;
     AddBellsSpentTotal(value);
 }
@@ -1741,7 +1759,7 @@ void SvCensus::AddTourneyFishCaught(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(tourneyFishCaught.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(tourneyFishCaught.playerStats[SvGetCurrentTownSlot()], value);
     tourneyFishCaught.playerStats[SvGetCurrentTownSlot()] = stat;
     AddTourneyFishCaughtTotal(value);
 }
@@ -1752,7 +1770,7 @@ void SvCensus::AddTownInitiativesCompleted(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(townInitiativesCompleted.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(townInitiativesCompleted.playerStats[SvGetCurrentTownSlot()], value);
     townInitiativesCompleted.playerStats[SvGetCurrentTownSlot()] = stat;
     AddTownInitiativesCompletedTotal(value);
 }
@@ -1763,7 +1781,7 @@ void SvCensus::AddLostItemsGivenBack(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(lostItemsGivenBack.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(lostItemsGivenBack.playerStats[SvGetCurrentTownSlot()], value);
     lostItemsGivenBack.playerStats[SvGetCurrentTownSlot()] = stat;
     AddLostItemsGivenBackTotal(value);
 }
@@ -1774,7 +1792,7 @@ void SvCensus::AddTurnipsSold(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(turnipsSold.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(turnipsSold.playerStats[SvGetCurrentTownSlot()], value);
     turnipsSold.playerStats[SvGetCurrentTownSlot()] = stat;
     AddTurnipsSoldTotal(value);
 }
@@ -1785,7 +1803,7 @@ void SvCensus::AddKatrinaVisits(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(katrinaVisits.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(katrinaVisits.playerStats[SvGetCurrentTownSlot()], value);
     katrinaVisits.playerStats[SvGetCurrentTownSlot()] = stat;
     AddKatrinaVisitsTotal(value);
 }
@@ -1796,7 +1814,7 @@ void SvCensus::AddSnowflakesCaught(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(snowflakesCaught.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(snowflakesCaught.playerStats[SvGetCurrentTownSlot()], value);
     snowflakesCaught.playerStats[SvGetCurrentTownSlot()] = stat;
     AddSnowflakesCaughtTotal(value);
 }
@@ -1807,7 +1825,7 @@ void SvCensus::AddYouVisitedVillagers(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(youVisitedVillagers.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(youVisitedVillagers.playerStats[SvGetCurrentTownSlot()], value);
     youVisitedVillagers.playerStats[SvGetCurrentTownSlot()] = stat;
     AddYouVisitedVillagersTotal(value);
 }
@@ -1830,7 +1848,7 @@ void SvCensus::AddTurnipExpenses(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(turnipExpenses.playerStats[SvGetCurrentTownSlot()], value, CENSUS_VALUE_MAX);
+    const s32 stat = AddCapped<CENSUS_VALUE_MAX>(turnipExpenses.playerStats[SvGetCurrentTownSlot()], value);
     turnipExpenses.playerStats[SvGetCurrentTownSlot()] = stat;
     AddTurnipExpensesTotal(value);
 }
@@ -1841,7 +1859,7 @@ void SvCensus::AddTourneyInsectCaught(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(tourneyInsectCaught.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(tourneyInsectCaught.playerStats[SvGetCurrentTownSlot()], value);
     tourneyInsectCaught.playerStats[SvGetCurrentTownSlot()] = stat;
     AddTourneyInsectCaughtTotal(value);
 }
@@ -1852,7 +1870,7 @@ void SvCensus::AddVillagersVisitedYou(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(villagersVisitedYou.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(villagersVisitedYou.playerStats[SvGetCurrentTownSlot()], value);
     villagersVisitedYou.playerStats[SvGetCurrentTownSlot()] = stat;
     AddVillagersVisitedYouTotal(value);
 }
@@ -1863,7 +1881,7 @@ void SvCensus::AddTurnipProfits(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(turnipProfits.playerStats[SvGetCurrentTownSlot()], value, CENSUS_VALUE_MAX);
+    const s32 stat = AddCapped<CENSUS_VALUE_MAX>(turnipProfits.playerStats[SvGetCurrentTownSlot()], value);
     turnipProfits.playerStats[SvGetCurrentTownSlot()] = stat;
     AddTurnipProfitsTotal(value);
 }
@@ -1874,7 +1892,7 @@ void SvCensus::AddGardeningShopExpenses(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(gardeningShopExpenses.playerStats[SvGetCurrentTownSlot()], value, CENSUS_VALUE_MAX);
+    const s32 stat = AddCapped<CENSUS_VALUE_MAX>(gardeningShopExpenses.playerStats[SvGetCurrentTownSlot()], value);
     gardeningShopExpenses.playerStats[SvGetCurrentTownSlot()] = stat;
     AddGardeningShopExpensesTotal(value);
 }
@@ -1885,7 +1903,7 @@ void SvCensus::AddNooklingsExpenses(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(nooklingsExpenses.playerStats[SvGetCurrentTownSlot()], value, CENSUS_VALUE_MAX);
+    const s32 stat = AddCapped<CENSUS_VALUE_MAX>(nooklingsExpenses.playerStats[SvGetCurrentTownSlot()], value);
     nooklingsExpenses.playerStats[SvGetCurrentTownSlot()] = stat;
     AddNooklingsExpensesTotal(value);
 }
@@ -1896,7 +1914,7 @@ void SvCensus::AddFamousMushroomsEaten(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    const u32 stat = AddCapped(famousMushroomsEaten.playerStats[SvGetCurrentTownSlot()], value, CENSUS_COUNT_MAX);
+    const s32 stat = AddCapped<CENSUS_COUNT_MAX>(famousMushroomsEaten.playerStats[SvGetCurrentTownSlot()], value);
     famousMushroomsEaten.playerStats[SvGetCurrentTownSlot()] = stat;
     AddFamousMushroomsEatenTotal(value);
 }
@@ -2340,7 +2358,7 @@ void SvCensus::AddPerfectFruitGrownTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    perfectFruitGrown.totalPlayerStat = AddCapped(perfectFruitGrown.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    perfectFruitGrown.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(perfectFruitGrown.totalPlayerStat, value);
 }
 
 // 0x002FE7A8 (name is ours)
@@ -2349,7 +2367,7 @@ void SvCensus::AddFruitGrownTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    fruitGrown.totalPlayerStat = AddCapped(fruitGrown.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    fruitGrown.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(fruitGrown.totalPlayerStat, value);
 }
 
 // 0x002FE7F8 (name is ours)
@@ -2358,5 +2376,5 @@ void SvCensus::AddFruitsGrownOnTheBeachTotal(s32 value)
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
     }
-    fruitsGrownOnTheBeach.totalPlayerStat = AddCapped(fruitsGrownOnTheBeach.totalPlayerStat, value, CENSUS_COUNT_MAX);
+    fruitsGrownOnTheBeach.totalPlayerStat = AddCapped<CENSUS_COUNT_MAX>(fruitsGrownOnTheBeach.totalPlayerStat, value);
 }

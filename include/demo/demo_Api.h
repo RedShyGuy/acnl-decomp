@@ -1,6 +1,8 @@
 #pragma once
 
 #include "decomp.h"
+#include "Other/dBitFlag3.h"
+#include "netgame/netgame_Api.h"
 
 class DemoActor;
 
@@ -46,7 +48,7 @@ enum OrderState
 // the functions of a kind of order
 struct OrderFunctions
 {
-    bool (*start)(Order* order);  // the queued order may start
+    u32 (*start)(Order* order);   // the queued order may start (0 or 1)
     bool (*update)(Order* order);
     bool (*end)(Order* order);
     bool (*finish)(Order* order);
@@ -54,24 +56,20 @@ struct OrderFunctions
 extern const OrderFunctions s_OrderFunctions[ORDER_ID_NUM];
 
 // the state of the orders
-struct State
+// the bits of s_Flags
+enum Flag
 {
-    enum Flag
-    {
-        FLAG_0 = 1 << 0,
-        FLAG_1 = 1 << 1,
-        FLAG_2 = 1 << 2, // MakeOrder9 does nothing
-    };
-
-    u8 flags;             // 0x00
-    u32 actorId;          // 0x04 the actor of the talk (talk partner if partnerId is 0)
-    u32 partnerId;        // 0x08
-    Order* pCurrent;      // 0x0C
-    s32 counter;          // 0x10 counted down each frame
-    u32 pendingActorId;   // 0x14 a talk that starts when the current order is finished
+    FLAG_0 = 0,
+    FLAG_1 = 1,
+    FLAG_2 = 2, // MakeOrder9 does nothing
 };
-ASSERT_SIZE(State, 0x18);
-extern State s_State;
+
+extern BitFlag3 s_Flags;
+extern u32 s_ActorId;        // the actor of the talk (talk partner if s_PartnerId is 0)
+extern u32 s_PartnerId;
+extern Order* s_pCurrentOrder;
+extern s32 s_Counter;        // counted down each frame
+extern u32 s_PendingActorId; // a talk that starts when the current order is finished
 // the answer of the host to a request: 0 none yet, 1 accepted, 2 refused
 extern u8 s_NetResult;
 
@@ -150,9 +148,9 @@ void SendRequest(u32 actorId, u8 kind, u8 type); // 0x0052D7FC
 bool AddRequest(u32 actorId, u32 value); // 0x0052D86C
 u32 FindHolder(u32 actorId); // 0x0052D8CC
 void RemoveHolder(u32 actorId); // 0x0052D920
-bool Lock(u32 player, u32 actorId); // 0x0052DACC
-void ProcessAnswerRequest(u32 player, const u8* packet); // 0x0052D61C
+bool Lock(netgame::PlayerNo player, u32 actorId); // 0x0052DACC
+void ProcessAnswerRequest(netgame::PlayerNo player, const u8* packet); // 0x0052D61C
 // (the handler of netgame::PACKET_DEMO: the arguments of a packet handler)
-void ProcessPacket(u32 player, const u8* packet, u32 size, u32 target, u32 stage); // 0x0052D97C
+void ProcessPacket(netgame::PlayerNo player, const u8* packet, u32 size, u32 target, u32 stage); // 0x0052D97C
 void ProcessNet(); // 0x0052DB6C
 } // namespace demo

@@ -3157,9 +3157,11 @@ bool PlayerStartBoatSitPrepare(bool isStaying)
             const math::Angle16 zero = {0};
             bool isStarted;
             if (IsUmbrella(player->m_Model.GetToolItem())) {
-                isStarted = player->StartUmbrellaPutaway(AcPlayer::ActionPutawayHeldItem::NEXT_BOAT_SIT_PREPARE, NULL, zero);
+                isStarted =
+                    player->StartUmbrellaPutaway(AcPlayer::ActionPutawayHeldItem::NEXT_BOAT_SIT_PREPARE, NULL, zero);
             } else {
-                isStarted = player->StartPutawayHeldItem(AcPlayer::ActionPutawayHeldItem::NEXT_BOAT_SIT_PREPARE, NULL, zero);
+                isStarted =
+                    player->StartPutawayHeldItem(AcPlayer::ActionPutawayHeldItem::NEXT_BOAT_SIT_PREPARE, NULL, zero);
             }
             if (isStarted) {
                 SetBoatStaying(actor, isStaying);
@@ -4988,10 +4990,11 @@ s32 PlayerGetBusyKind(bool isGetOffBoat)
         if (demo::CheckOrder(demo::INTERACT, false) || demo::CheckOrder(demo::DEFAULT_TALK, false) ||
             demo::CheckOrder(demo::SAVE, false)) {
             DemoActor* talk = demo::GetTalkActor();
-            if (stage::GetCurrent() != 0 && talk != NULL && talk->m_Index == PROC_AC_VERSATILE_FLOW) {
+            if (stage::GetCurrent() != 0 && talk != NULL && talk->GetIndex() == PROC_AC_VERSATILE_FLOW) {
                 return PLAYER_BUSY_WINDOW;
             }
-            if (BsMenuMgr::IsMenuOpen(BsMenuMgr::MENU_ATM_FIRST + 4) || BsMenuMgr::IsMenuOpen(BsMenuMgr::MENU_ATM_FIRST) ||
+            if (BsMenuMgr::IsMenuOpen(BsMenuMgr::MENU_ATM_FIRST + 4) ||
+                BsMenuMgr::IsMenuOpen(BsMenuMgr::MENU_ATM_FIRST) ||
                 BsMenuMgr::IsMenuOpen(BsMenuMgr::MENU_ATM_FIRST + 1) || BsMenuMgr::IsMenuOpen(BsMenuMgr::MENU_ATM_FIRST + 2) ||
                 BsMenuMgr::IsMenuOpen(BsMenuMgr::MENU_ATM_FIRST + 3) || BsMenuMgr::IsMenuOpen(BsMenuMgr::MENU_TICKET_EXCHANGE) ||
                 BsMenuMgr::IsMenuOpen(BsMenuMgr::MENU_CATALOG) || BsMenuMgr::IsMenuOpen(BsMenuMgr::MENU_MELODY_0) ||

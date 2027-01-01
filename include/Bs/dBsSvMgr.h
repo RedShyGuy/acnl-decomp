@@ -120,7 +120,7 @@ public:
     public:
         SaveStep() {}
         // (inline) the talk of the owner
-        script::TalkSystem* GetTalk() const { return m_pOwner->m_pOwner; }
+        script::TalkSystem* GetTalk() const { return m_pOwner->GetOwner(); }
         // (inline) the state of the players before a save of the network game (name is ours)
         inline static void UpdatePlayersForSave();
         virtual ~SaveStep() {} // 0x0060B8C4 slot 0x00

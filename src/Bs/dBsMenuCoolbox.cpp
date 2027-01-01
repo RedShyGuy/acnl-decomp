@@ -90,7 +90,7 @@ void BsMenuCoolbox::Trans_In()
 void BsMenuCoolbox::BuildChoices(s32 index)
 {
     script::ChoiceStandardItem* choice = &m_Choice;
-    choice->m_Window.m_IsCursorRestored = true;
+    choice->GetWindow()->m_IsCursorRestored = true;
     nw::lyt::Pane* pane;
     if (m_Stock.IsIconIndex(index)) {
         pane = m_Stock.GetParentPane(index);
@@ -99,12 +99,12 @@ void BsMenuCoolbox::BuildChoices(s32 index)
     } else {
         pane = NULL;
     }
-    choice->m_Window.m_pAttachPane = pane;
+    choice->SetAttachPane(pane);
     nn::math::VEC3 position;
     m_Control.GetCurrentPosition(&position);
-    choice->m_Window.m_AttachPosition = position;
+    choice->GetWindow()->m_AttachPosition = position;
     const SvFgName* item = GetItem(index);
-    choice->m_Window.m_CanFlip = true;
+    choice->GetWindow()->m_CanFlip = true;
     choice->SetTitle(script::WordFix<33>(*item, NULL));
     const char file[12] = "SYS_2D_UI";
     script::ChoiceItemData choices[script::ChoiceStandardItem::ITEM_NUM];
@@ -328,10 +328,10 @@ void BsMenuCoolbox::OnDragStart(s32 index)
 void BsMenuCoolbox::State_Choice()
 {
     script::ChoiceStandardItem* choice = &m_Choice;
-    if (choice->m_Window.IsWaiting()) {
+    if (choice->GetWindow()->IsWaiting()) {
         const script::ChoiceItem* item = choice->CallGetChosenItem();
         choice->CallGetCursor();
-        (this->*s_Actions[item->m_Data])();
+        (this->*s_Actions[item->GetData()])();
         BsMenuMgr::s_pInstance->m_HandGrabTimer = HAND_GRAB_TIMER_CHOICE;
     }
 }

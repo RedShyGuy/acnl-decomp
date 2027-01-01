@@ -311,6 +311,8 @@ struct SvPwpProject {
     // (copies in the shared area; the methods of NextPwpAccessor fall into them; names are ours) the state is 3 /
     // the project is paid: the state is 1 or 2 and totalCost (not 0) is at most paidBells / the state is 4
     bool IsState3() const; // 0x0070BE38
+    // (name is ours) unk_0x2; armlink replaced every call by the only instruction and left it out
+    u8 GetState() const;
     bool IsPaid() const; // 0x0070BE84
     bool IsState4() const; // 0x0070BEF4
     // (copies in the shared area that the methods of NextPwpAccessor fall into; names are ours) paidBells / totalCost /

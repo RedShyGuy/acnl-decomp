@@ -120,7 +120,7 @@ void TalkSystem::SetRecept(ITalkRecept* recept)
     if (BsDemoCancelMgr::s_pInstance != NULL && demo::CheckOrder(demo::REVOKED_PLAYER_CONTROL, false)) {
         DemoActor* actor = demo::GetActor();
         if (actor != NULL &&
-            (actor->m_Index == PROC_AC_NPC_SP_SHOP_ISLAND || actor->m_Index == PROC_AC_NPC_SP_KAPPEIS_KID_ONE)) {
+            (actor->GetIndex() == PROC_AC_NPC_SP_SHOP_ISLAND || actor->GetIndex() == PROC_AC_NPC_SP_KAPPEIS_KID_ONE)) {
             return;
         }
         if (BsDemoCancelMgr::s_pInstance->m_State == BsDemoCancelMgr::STATE_NONE) {
@@ -484,7 +484,7 @@ void TalkSystem::UpdateWrite()
     if (!m_IsQuitForced && !m_IsInputLocked) {
         if (Controller::IsHold(2) || Controller::IsHold(0x2000) || Controller::IsHold(0x4000) ||
             (Controller::IsTrig(0x8000) && (BsScene::s_ChangeRequest.pScene == NULL ||
-                                            BsScene::s_ChangeRequest.pScene->m_Index != PROC_SC_STAGE_MINI_GAME_0))) {
+                                            BsScene::s_ChangeRequest.pScene->GetIndex() != PROC_SC_STAGE_MINI_GAME_0))) {
             m_pSeq->m_IsFastRequested = 1;
         }
         if (!m_IsTextStopped) {
@@ -564,7 +564,7 @@ void TalkSystem::UpdatePage()
         return;
     }
     bool isTouch = Controller::IsTrig(0x8000) && (BsScene::s_ChangeRequest.pScene == NULL ||
-                                                  BsScene::s_ChangeRequest.pScene->m_Index != PROC_SC_STAGE_MINI_GAME_0);
+                                                  BsScene::s_ChangeRequest.pScene->GetIndex() != PROC_SC_STAGE_MINI_GAME_0);
     bool isA = Controller::IsTrig(1);
     bool isB = Controller::IsTrig(2);
     bool isInput = isTouch | isA | isB;
@@ -1246,6 +1246,11 @@ TalkPhrase* TalkSystem::GetPhrase()
 TalkFiles* TalkSystem::GetFiles()
 {
     return &m_Files;
+}
+
+TalkLabel* TalkSystem::GetJump()
+{
+    return m_pJump;
 }
 
 // 0x0075DDD8

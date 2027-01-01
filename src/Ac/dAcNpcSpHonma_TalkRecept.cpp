@@ -195,9 +195,9 @@ s32 AcNpcSpHonma::TalkRecept::OnBranch(u32* index, const libms::FlowNodeBranch& 
 
 inline void AcNpcSpHonma::TalkRecept::SetPhraseWord(const char* label, s32 number, u32 index)
 {
-    script::TalkSystem* talk = ITalkRecept::m_pOwner;
+    script::TalkSystem* talk = ITalkRecept::GetOwner();
     if (talk != NULL) {
-        script::TalkPhrase* phrase = talk->m_pPhrase;
+        script::TalkPhrase* phrase = talk->GetPhrase();
         script::StrMgr* mgr = script::StrMgr::s_pInstance;
         if (phrase != NULL && mgr != NULL) {
             script::WordRes word;
@@ -332,7 +332,7 @@ s32 AcNpcSpHonma::TalkRecept::vf_0x140(u16 param0, u16 param1)
 // 0x001EE0A8
 s32 AcNpcSpHonma::TalkRecept::SetupThemeChoice()
 {
-    script::TalkSystem* talk = ITalkRecept::m_pOwner;
+    script::TalkSystem* talk = ITalkRecept::GetOwner();
     switch (GetEventState()) {
     case 0: {
         SvHhaEvaluation* hha = &SvGetCurrentPlayer()->hhaHouse;
@@ -347,7 +347,7 @@ s32 AcNpcSpHonma::TalkRecept::SetupThemeChoice()
         if (talk == NULL) {
             return RESULT_WAIT;
         }
-        if (talk->m_pChoice != NULL) {
+        if (talk->GetChoice() != NULL) {
             talk->StartChoice(THEME_CHOICE_NUM, THEME_CHOICE_CANCEL);
             s32 skip = 0;
             for (s32 i = 0; i < THEME_CHOICE_THEMES; i++) {
@@ -516,7 +516,7 @@ s32 AcNpcSpHonma::TalkRecept::EventVip(u16 param0, u16 /* param1 */)
         s32 result = RESULT_NONE;
         switch (GetEventState()) {
         case 0: {
-            const s32 theme = ITalkRecept::m_pOwner->m_pChoice->CallGetChosenItem()->m_Data;
+            const s32 theme = ITalkRecept::GetOwner()->GetChoice()->CallGetChosenItem()->GetData();
             m_Theme = theme;
             m_ThemeMessage = theme + THEME_MESSAGE_OFFSET;
             sead::FixedSafeString<32> file((sead::SafeStringBase<char>("NPC_Honma_Vip")));
@@ -540,7 +540,7 @@ s32 AcNpcSpHonma::TalkRecept::EventVip(u16 param0, u16 /* param1 */)
             break;
         }
         case 2: {
-            script::TalkSystem* talk = ITalkRecept::m_pOwner;
+            script::TalkSystem* talk = ITalkRecept::GetOwner();
             if (talk != NULL) {
                 talk->IsChoiceEnded();
             }
@@ -578,7 +578,7 @@ s32 AcNpcSpHonma::TalkRecept::EventTheme(u16 param0, u16 /* param1 */)
         s32 result = RESULT_NONE;
         switch (GetEventState()) {
         case 0: {
-            const s32 theme = ITalkRecept::m_pOwner->m_pChoice->CallGetChosenItem()->m_Data;
+            const s32 theme = ITalkRecept::GetOwner()->GetChoice()->CallGetChosenItem()->GetData();
             m_Theme = theme;
             m_ThemeMessage = theme + THEME_MESSAGE_OFFSET;
             sead::FixedSafeString<32> file((sead::SafeStringBase<char>("NPC_Honma_Exhibition")));
@@ -603,7 +603,7 @@ s32 AcNpcSpHonma::TalkRecept::EventTheme(u16 param0, u16 /* param1 */)
         }
         case 2: {
             result = RESULT_WAIT;
-            script::TalkSystem* talk = ITalkRecept::m_pOwner;
+            script::TalkSystem* talk = ITalkRecept::GetOwner();
             if (talk != NULL && talk->IsChoiceEnded()) {
                 // the name of the chosen theme (m_Theme 0 is "quit the challenge")
                 SetPhraseWord("STR_Select_SPnpc", m_Theme + STR_SELECT_SPNPC_QUIT_CHALLENGE, WORD_THEME);
@@ -1150,7 +1150,7 @@ s32 AcNpcSpHonma::TalkRecept::EventExhibition(u16 param0, u16 /* param1 */)
         s32 result = RESULT_NONE;
         switch (GetEventState()) {
         case 0: {
-            const s32 theme = ITalkRecept::m_pOwner->m_pChoice->CallGetChosenItem()->m_Data;
+            const s32 theme = ITalkRecept::GetOwner()->GetChoice()->CallGetChosenItem()->GetData();
             m_Theme = theme;
             m_ThemeMessage = theme + THEME_MESSAGE_OFFSET;
             sead::FixedSafeString<32> file((sead::SafeStringBase<char>("NPC_Honma_Exhibition")));
@@ -1175,7 +1175,7 @@ s32 AcNpcSpHonma::TalkRecept::EventExhibition(u16 param0, u16 /* param1 */)
         }
         case 2: {
             result = RESULT_WAIT;
-            script::TalkSystem* talk = ITalkRecept::m_pOwner;
+            script::TalkSystem* talk = ITalkRecept::GetOwner();
             if (talk != NULL && talk->IsChoiceEnded()) {
                 SetPhraseWord("STR_Select_SPnpc", m_Theme + STR_SELECT_SPNPC_QUIT_CHALLENGE, WORD_THEME);
                 result = RESULT_DONE;
@@ -1210,7 +1210,7 @@ s32 AcNpcSpHonma::TalkRecept::EventExhibition(u16 param0, u16 /* param1 */)
         return result;
     }
     case EVENT_EXHIBITION_GOLD_CHOICE: {
-        script::TalkSystem* talk = ITalkRecept::m_pOwner;
+        script::TalkSystem* talk = ITalkRecept::GetOwner();
         switch (GetEventState()) {
         case 0: {
             SvPlayer* player = SvGetCurrentPlayer();
@@ -1224,7 +1224,7 @@ s32 AcNpcSpHonma::TalkRecept::EventExhibition(u16 param0, u16 /* param1 */)
             if (talk == NULL) {
                 return RESULT_WAIT;
             }
-            if (talk->m_pChoice != NULL) {
+            if (talk->GetChoice() != NULL) {
                 talk->StartChoice(num, -1);
                 for (u32 i = 0; i < num; i++) {
                     script::ChoiceItemData data;
@@ -1243,7 +1243,7 @@ s32 AcNpcSpHonma::TalkRecept::EventExhibition(u16 param0, u16 /* param1 */)
             if (talk == NULL || !talk->IsChoiceEnded()) {
                 return RESULT_WAIT;
             } else {
-                const u32 chosen = talk->m_pChoice->CallGetChosenItem()->m_Data;
+                const u32 chosen = talk->GetChoice()->CallGetChosenItem()->GetData();
                 if (chosen < GOLD_EXTERIOR_NUM) {
                     m_GoldItem = SvFgName(static_cast<SvFgName::ID>(s_GoldExteriors[chosen]));
                     SetItemWord(&m_GoldItem, 0);

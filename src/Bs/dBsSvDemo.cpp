@@ -17,17 +17,17 @@
 #include "stage/dTransitionMgr.h"
 #include "stage/stage_Api.h"
 
-inline void BsSvDemo::StartMessage(s32 number)
+inline void BsSvDemo::StartMessage(const s32& number)
 {
     SetFile(BsSvMgr::s_MessageFile);
     SetNumberText(number);
-    script::Mgr::s_pInstance->m_pTalk->SetRecept(this);
-    m_pOwner->Next(true);
+    script::Mgr::s_pInstance->GetTalk()->SetRecept(this);
+    GetOwner()->Next(true);
 }
 
 inline void BsSvDemo::EndMessage()
 {
-    m_pOwner->ReleaseRecept();
+    GetOwner()->ReleaseRecept();
     demo::EndSave();
     Change(&BsSvDemo::State_Wait);
 }
@@ -88,8 +88,8 @@ void BsSvDemo::Enter_Wait()
 void BsSvDemo::OnPageEnd(u8 value)
 {
     (void)value;
-    if (m_pOwner->GetMessageNumber() == 22) {
-        m_pOwner->SetWaitIcon(1);
+    if (GetOwner()->GetMessageNumber() == 22) {
+        GetOwner()->SetWaitIcon(1);
     }
 }
 
@@ -138,7 +138,7 @@ void BsSvDemo::State_Out()
 // 0x006A2C5C (name is ours)
 void BsSvDemo::Enter_WaitChoice()
 {
-    script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
+    script::Mgr::s_pInstance->GetTalk()->ReleaseRecept();
 }
 
 // 0x006A2C78 (name is ours)
@@ -150,7 +150,7 @@ void BsSvDemo::Enter_Out()
 // 0x006A2C7C (name is ours)
 void BsSvDemo::State_LockFailed()
 {
-    if (m_pOwner->IsFinished()) {
+    if (GetOwner()->IsFinished()) {
         EndMessage();
     }
 }
@@ -158,7 +158,7 @@ void BsSvDemo::State_LockFailed()
 // 0x006A2CC0 (name is ours)
 void BsSvDemo::State_WaitQuestion()
 {
-    if (m_pOwner->IsFinished()) {
+    if (GetOwner()->IsFinished()) {
         Change(&BsSvDemo::State_WaitChoice);
     }
 }
@@ -166,7 +166,7 @@ void BsSvDemo::State_WaitQuestion()
 // 0x006A2CF4 (name is ours)
 void BsSvDemo::Enter_LockFailed()
 {
-    script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+    script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
     talk->Jump(25, NULL, NULL, 3);
     talk->SetJumped();
 }
@@ -186,7 +186,7 @@ void BsSvDemo::Enter_WaitQuestion()
 // 0x006A2E30 (name is ours)
 void BsSvDemo::State_CannotSave1()
 {
-    if (m_pOwner->IsFinished()) {
+    if (GetOwner()->IsFinished()) {
         EndMessage();
     }
 }
@@ -194,13 +194,14 @@ void BsSvDemo::State_CannotSave1()
 // 0x006A2E74 (name is ours)
 void BsSvDemo::Enter_CannotSave1()
 {
-    StartMessage(m_MessageNumber);
+    const s32 number = m_MessageNumber;
+    StartMessage(number);
 }
 
 // 0x006A2ECC (name is ours)
 void BsSvDemo::State_LockContinue()
 {
-    if (m_pOwner->IsPageWait() && m_pOwner->IsWaitIconActive() && netgame::RequestLock2()) {
+    if (GetOwner()->IsPageWait() && GetOwner()->IsWaitIconActive() && netgame::RequestLock2()) {
         Change(&BsSvDemo::State_LockContinueResult);
     }
 }
@@ -237,7 +238,7 @@ void BsSvDemo::Enter_LockContinue()
 // 0x006A3000 (name is ours)
 void BsSvDemo::Enter_EndChoice()
 {
-    script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
+    script::Mgr::s_pInstance->GetTalk()->ReleaseRecept();
 }
 
 // 0x006A301C (name is ours)
@@ -247,7 +248,7 @@ void BsSvDemo::State_LockContinueResult()
     if (result == 0) {
         return;
     }
-    script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+    script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
     talk->HideWaitIcon(false);
     if (result > 0) {
         talk->SetJumped();
@@ -260,7 +261,7 @@ void BsSvDemo::State_LockContinueResult()
 // 0x006A308C (name is ours)
 void BsSvDemo::State_Lock()
 {
-    if (m_pOwner->IsPageWait() && m_pOwner->IsWaitIconActive() && netgame::RequestLock3()) {
+    if (GetOwner()->IsPageWait() && GetOwner()->IsWaitIconActive() && netgame::RequestLock3()) {
         Change(&BsSvDemo::State_LockResult);
     }
 }
@@ -268,7 +269,7 @@ void BsSvDemo::State_Lock()
 // 0x006A30E0 (name is ours)
 void BsSvDemo::State_WaitNet()
 {
-    if (m_pOwner->IsFinished()) {
+    if (GetOwner()->IsFinished()) {
         Change(&BsSvDemo::State_EndChoice);
     }
 }
@@ -295,7 +296,7 @@ void BsSvDemo::Enter_WaitNet()
 // 0x006A31D0 (name is ours)
 void BsSvDemo::State_CannotSave2()
 {
-    if (m_pOwner->IsFinished()) {
+    if (GetOwner()->IsFinished()) {
         EndMessage();
     }
 }
@@ -307,7 +308,7 @@ void BsSvDemo::State_LockResult()
     if (result == 0) {
         return;
     }
-    script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+    script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
     talk->HideWaitIcon(false);
     if (result > 0) {
         talk->SetJumped();
@@ -338,7 +339,7 @@ void BsSvDemo::State_LockContinueSucceeded()
 // 0x006A32E4 (name is ours)
 void BsSvDemo::State_CannotSave5()
 {
-    if (m_pOwner->IsFinished()) {
+    if (GetOwner()->IsFinished()) {
         EndMessage();
     }
 }
@@ -346,7 +347,7 @@ void BsSvDemo::State_CannotSave5()
 // 0x006A3328 (name is ours)
 void BsSvDemo::State_CannotSave3()
 {
-    if (m_pOwner->IsFinished()) {
+    if (GetOwner()->IsFinished()) {
         EndMessage();
     }
 }
@@ -371,7 +372,7 @@ void BsSvDemo::Enter_CannotSave3()
 // 0x006A3498 (name is ours)
 void BsSvDemo::State_CannotSave4()
 {
-    if (m_pOwner->IsFinished()) {
+    if (GetOwner()->IsFinished()) {
         EndMessage();
     }
 }

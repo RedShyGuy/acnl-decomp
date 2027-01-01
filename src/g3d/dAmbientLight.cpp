@@ -51,6 +51,12 @@ g3d::AmbientLight::AmbientLight() : m_ResLight(NULL), m_pLight(NULL)
 {
 }
 
+// The resource of the light; armlink replaced every call by its only instruction and left it out.
+nw::gfx::res::ResAmbientLight& g3d::AmbientLight::GetResLight()
+{
+    return m_ResLight;
+}
+
 // 0x004EEB3C slot 0x08 (name after libgarden)
 void g3d::AmbientLight::Update()
 {

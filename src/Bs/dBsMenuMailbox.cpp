@@ -197,11 +197,11 @@ void BsMenuMailbox::State_Main()
     } else if (control->IsSelectingOk()) {
         m_SelectedIndex = control->GetSelectedIndex();
         script::ChoiceStandardItem* choice = &m_Choice;
-        choice->m_Window.SetNameVisible(!BsMenuMgr::Get()->m_HandMode);
-        choice->m_Window.m_pAttachPane = control->GetCurrentParentPane();
+        choice->GetWindow()->SetNameVisible(!BsMenuMgr::Get()->m_HandMode);
+        choice->SetAttachPane(control->GetCurrentParentPane());
         nn::math::VEC3 position;
         control->GetCurrentPosition(&position);
-        choice->m_Window.m_AttachPosition = position;
+        choice->GetWindow()->m_AttachPosition = position;
         LetterDragWindowBase::SetupLetterChoices(choice, GetMail(m_SelectedIndex));
         m_IsBusy = true;
         if (m_NameWindow.m_IsShown) {
@@ -230,7 +230,7 @@ void BsMenuMailbox::Trans_Main()
     m_NameIndex = -1;
     m_PendingNameIndex = -1;
     m_IsBusy = false;
-    m_Choice.m_Window.m_IsCursorRestored = true;
+    m_Choice.GetWindow()->m_IsCursorRestored = true;
 }
 
 // 0x0021F4C4 (name is ours)
@@ -296,9 +296,9 @@ bool BsMenuMailbox::CanDrop(s32, s32)
 // 0x0021F7BC エラーメッセージ表示
 void BsMenuMailbox::State_ErrorMessage()
 {
-    if (m_pOwner->IsFinished()) {
+    if (GetOwner()->IsFinished()) {
         m_Control.EndDrag(true, SE_SYS_ITEM_ICON_SET);
-        script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
+        script::Mgr::s_pInstance->GetTalk()->ReleaseRecept();
         Change(&BsMenuMailbox::State_Main);
     }
 }
@@ -308,10 +308,10 @@ void BsMenuMailbox::Trans_ErrorMessage()
 {
     SetFile(BsSvMgr::s_ErrorFile);
     SetNumberText(SYS_ERROR_LETTERS_FULL);
-    script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+    script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
     talk->SetRecept(this);
     talk->SetOpenSound(ERROR_OPEN_SOUND);
-    m_pOwner->Next(true);
+    GetOwner()->Next(true);
 }
 
 // 0x0021F924 手紙終了待ち
@@ -357,11 +357,11 @@ void BsMenuMailbox::State_ChoiceCloseWait()
     if (choice->CallIsIdle()) {
         const script::ChoiceItem* item = choice->CallGetChosenItem();
         choice->CallGetCursor();
-        (this->*s_Actions[item->m_Data])();
+        (this->*s_Actions[item->GetData()])();
         return;
     }
     if (choice->CallIsWindowClosed() && choice->CallGetCursor() == 0) {
-        choice->m_Window.m_IsCursorRestored = false;
+        choice->GetWindow()->m_IsCursorRestored = false;
     }
 }
 

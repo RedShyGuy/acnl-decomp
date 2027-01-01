@@ -111,7 +111,7 @@ s32 AcNpcSpTourDesk::TalkRecept::OnEvent(libms::Flow* flow, const libms::FlowNod
         case EVENT_DESK_RETURN:
             if (param1 == 1) {
                 // the return to the town (the second answer sets returnChoice)
-                const bool choice = script::ITalkRecept::m_pOwner->m_pChoice->CallGetCursor() == 1;
+                const bool choice = script::ITalkRecept::GetOwner()->GetChoice()->CallGetCursor() == 1;
                 const netgame::PlayerNo myNo = netgame::GetMyPlayerNo();
                 netgame::g_TourStatus.state = netgame::TourStatus::STATE_RETURN;
                 netgame::g_TourStatus.chooser = myNo;
@@ -128,11 +128,11 @@ s32 AcNpcSpTourDesk::TalkRecept::OnEvent(libms::Flow* flow, const libms::FlowNod
             // the player retires from the island
             switch (GetEventState()) {
             case 0:
-                script::ITalkRecept::m_pOwner->RequestQuit(0, false, false);
+                script::ITalkRecept::GetOwner()->RequestQuit(0, false, false);
                 NextEventState();
                 break;
             case 1:
-                if (script::ITalkRecept::m_pOwner->IsClosed() && island.RetireFromIsland()) {
+                if (script::ITalkRecept::GetOwner()->IsClosed() && island.RetireFromIsland()) {
                     NextEventState();
                 }
                 break;
@@ -159,7 +159,7 @@ s32 AcNpcSpTourDesk::TalkRecept::OnEvent(libms::Flow* flow, const libms::FlowNod
         }
         switch (GetEventState()) {
         case 0:
-            script::ITalkRecept::m_pOwner->RequestQuit(0, false, false);
+            script::ITalkRecept::GetOwner()->RequestQuit(0, false, false);
             NextEventState();
             return RESULT_WAIT;
         case 1:
@@ -305,7 +305,7 @@ void AcNpcSpTourDesk::TalkRecept::vf_0x104()
 void AcNpcSpTourDesk::TalkRecept::OnMessage(script::TalkLabel* message)
 {
     NpcTalkRecept::OnMessage(message);
-    if (netgame::GetNetgameType() == netgame::TYPE_RANDOM_MATCH && script::ITalkRecept::m_pOwner != NULL) {
-        script::ITalkRecept::m_pOwner->SetTimer(RANDOM_MATCH_TALK_FRAMES, true);
+    if (netgame::GetNetgameType() == netgame::TYPE_RANDOM_MATCH && script::ITalkRecept::GetOwner() != NULL) {
+        script::ITalkRecept::GetOwner()->SetTimer(RANDOM_MATCH_TALK_FRAMES, true);
     }
 }

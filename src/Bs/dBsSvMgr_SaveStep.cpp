@@ -69,7 +69,7 @@ void BsSvMgr::SaveStep::EndSave()
     if (!netgame::NetGameMgr::s_pInstance->StopNetAndConnection()) {
         return;
     }
-    script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+    script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
     talk->HideWaitIcon(false);
     talk->Jump(m_Request.m_Detail, NULL, NULL, 3);
     talk->SetJumped();
@@ -95,7 +95,7 @@ void BsSvMgr::SaveStep::EndLoad(bool isLast)
         return;
     }
     if (isLast) {
-        script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+        script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
         talk->HideWaitIcon(false);
         talk->Jump(m_Request.m_Detail, NULL, NULL, 3);
         talk->SetJumped();
@@ -143,7 +143,7 @@ void BsSvMgr::SaveStep::Step_WaitDataSent()
 void BsSvMgr::SaveStep::Step_WaitMessageEnd()
 {
     if (GetTalk()->IsIdle()) {
-        script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
+        script::Mgr::s_pInstance->GetTalk()->ReleaseRecept();
         audio::bgm::GetTrackMixer()->RemoveMix(audio::bgm::TrackMixer::MIX_UNKNOWN_36);
         Next();
     }
@@ -302,7 +302,7 @@ void BsSvMgr::SaveStep::Step_Initialize()
 void BsSvMgr::SaveStep::Step_WaitMessageEndAndUnlock()
 {
     if (GetTalk()->IsIdle()) {
-        script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
+        script::Mgr::s_pInstance->GetTalk()->ReleaseRecept();
         audio::bgm::GetTrackMixer()->RemoveMix(audio::bgm::TrackMixer::MIX_UNKNOWN_36);
         Next();
     }
@@ -437,7 +437,7 @@ void BsSvMgr::SaveStep::Step_EndLettersToOtherTowns()
 // 0x00609CA4 (name is ours, "ロード処理完了")
 void BsSvMgr::SaveStep::Step_LoadDone()
 {
-    script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+    script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
     if (m_Request.m_Result != SvStepInner::RESULT_OK) {
         talk->HideWaitIcon(false);
         talk->Jump(m_Request.m_Detail, NULL, NULL, 3);
@@ -495,7 +495,8 @@ void BsSvMgr::SaveStep::Step_LoadBestFriends()
         BsPartsSaveMgr<SvBestFriendList>::s_Request.Reset();
         BsPartsSaveMgr<SvBestFriendList>::s_Request.m_Flags = BsPartsSaveMgr<SvBestFriendList>::LOAD_FLAGS;
         if (BsPartsSaveMgr<SvBestFriendList>::s_pData == NULL) {
-            BsPartsSaveMgr<SvBestFriendList>::s_pData = new (HeapInit::s_pStageHeap, BsPartsSaveMgr<SvBestFriendList>::ALIGNMENT) SvBestFriendList();
+            BsPartsSaveMgr<SvBestFriendList>::s_pData =
+                new (HeapInit::s_pStageHeap, BsPartsSaveMgr<SvBestFriendList>::ALIGNMENT) SvBestFriendList();
             BsPartsSaveMgr<SvBestFriendList>::s_SaveNo = SvGetPlayerSaveNo();
             if (!SvIsValidPlayerSaveNo(static_cast<PlayerSaveNumber>(BsPartsSaveMgr<SvBestFriendList>::s_SaveNo))) {
                 BsPartsSaveMgr<SvBestFriendList>::s_SaveNo = 0;
@@ -807,7 +808,8 @@ void BsSvMgr::SaveStep::Step_CheckBestFriendError()
         // no file: a new one
         if (result != SvStepInner::RESULT_OK) {
             BsPartsSaveMgr<SvBestFriendList>::s_pData->SetUpNew();
-            BsPartsSaveMgr<SvBestFriendList>::s_pData->checksum = BsPartsSaveMgr<SvBestFriendList>::s_pData->CalcChecksum();
+            BsPartsSaveMgr<SvBestFriendList>::s_pData->checksum =
+                BsPartsSaveMgr<SvBestFriendList>::s_pData->CalcChecksum();
         }
         BsPartsSaveMgr<SvBestFriendList>::s_HasData = true;
         if (result == 8) {
@@ -847,7 +849,7 @@ void BsSvMgr::SaveStep::Step_LoadExhibition()
         return;
     }
     if (result != SvStepInner::RESULT_OK) {
-        script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+        script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
         talk->HideWaitIcon(false);
         talk->Jump(g_SvExhibitionHolder.m_Detail, NULL, NULL, 3);
         talk->SetJumped();
@@ -865,7 +867,7 @@ void BsSvMgr::SaveStep::Step_SaveExhibition()
         return;
     }
     if (result != SvStepInner::RESULT_OK) {
-        script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+        script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
         talk->HideWaitIcon(false);
         talk->Jump(g_SvExhibitionHolder.m_Detail, NULL, NULL, 3);
         talk->SetJumped();
@@ -1049,7 +1051,8 @@ void BsSvMgr::SaveStep::Step_InitializeNetVisitorSave()
 void BsSvMgr::SaveStep::Step_StartLoadExhibition()
 {
     m_Request.Reset();
-    m_Request.m_Flags = SvStepInner::FLAG_SAVE_FIRST | SvStepInner::FLAG_CHECK | (17 << 11) | SaveProcess::LOAD_FILE_GARDEN_PLUS;
+    m_Request.m_Flags =
+        SvStepInner::FLAG_SAVE_FIRST | SvStepInner::FLAG_CHECK | (17 << 11) | SaveProcess::LOAD_FILE_GARDEN_PLUS;
     if (m_Request.Start()) {
         Next();
     }

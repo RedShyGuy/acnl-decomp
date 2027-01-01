@@ -44,4 +44,10 @@ demo::Proc::~Proc()
 {
     // (only the base is destroyed)
 }
+
+// 0x0052C8A4 (name is ours)
+bool IsCreditsRunningEntry()
+{
+    return IsCreditsRunning();
+}
 } // namespace demo

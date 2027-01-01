@@ -71,6 +71,10 @@ file(GLOB_RECURSE nofpreg_sources "${CMAKE_SOURCE_DIR}/lib/nn/src/*.cpp" "${CMAK
 list(FILTER nofpreg_sources EXCLUDE REGEX "/nn/(math|nex|pia)/")
 set_property(SOURCE ${nofpreg_sources} APPEND PROPERTY COMPILE_OPTIONS "--no_allow_fpreg_for_nonfpdata")
 
+# The census functions were compiled with inlining only where the source asks for it: their clamp (an inline function) is
+# inlined at all 165 places and the Add...Total functions next to it are called (see docs/matching.md)
+set_property(SOURCE "${CMAKE_SOURCE_DIR}/src/Sv/dSvCensus.cpp" APPEND PROPERTY COMPILE_OPTIONS "--no_autoinline")
+
 # The C library defines the functions that ARMCC's standard headers declare in namespace std. Like ARM's own
 # library sources it turns off the using-declarations that bring them into the global namespace.
 if(TARGET lib_clib)

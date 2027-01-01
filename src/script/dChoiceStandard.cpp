@@ -24,7 +24,8 @@ void ChoiceItem::Set(const ChoiceItemData* data)
             word.Clear();
         }
     } else if (isLabel) {
-        if (data->label == NULL || data->number < 0 || !StrMgr::s_pInstance->GetString(&word, data->label, data->number)) {
+        if (data->label == NULL || data->number < 0 ||
+            !StrMgr::s_pInstance->GetString(&word, data->label, data->number)) {
             word.Clear();
         }
     }
@@ -270,6 +271,12 @@ void ChoiceStandard::SetItems(const ChoiceLabelData* data, s32 num, s32 cancel)
         m_CancelMode = CANCEL_NONE;
     }
     m_IsSet = 1;
+}
+
+// The data of the choice; armlink replaced every call by its only instruction and left it out.
+s32 ChoiceItem::GetData() const
+{
+    return m_Data;
 }
 
 // 0x005E54F4 (name is ours)

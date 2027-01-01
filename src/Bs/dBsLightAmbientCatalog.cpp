@@ -7,7 +7,8 @@
 // 0x0095055C
 const char* BsLightAmbientCatalog::s_Name = "アンビエントライト（カタログ用）";
 // 0x00847FE8
-const BsLightAmbientParam BsLightAmbientCatalog::s_DefaultParam = {{0, 0, 0, 0}, {0.0f, 0.0f, 0.0f, 1.0f}, {0, 0, 0, 0}};
+const BsLightAmbientParam BsLightAmbientCatalog::s_DefaultParam =
+    {{0, 0, 0, 0}, {0.0f, 0.0f, 0.0f, 1.0f}, {0, 0, 0, 0}};
 
 // 0x003251EC (name is ours)
 void BsLightAmbientCatalog::ApplyParam()
@@ -78,13 +79,13 @@ oml::framework::Result BsLightAmbientCatalog::Finalize()
 // 0x00325358 (name is ours)
 void BsLightAmbientCatalog::SetEnabled(bool isEnabled)
 {
-    m_Light.m_ResLight.ptr()->isLightEnabled = isEnabled;
+    m_Light.GetResLight().ptr()->isLightEnabled = isEnabled;
 }
 
 // 0x0072582C (name is ours)
 bool BsLightAmbientCatalog::IsEnabled()
 {
-    return m_Light.m_ResLight.ptr()->isLightEnabled;
+    return m_Light.GetResLight().ptr()->isLightEnabled;
 }
 
 // 0x00325398

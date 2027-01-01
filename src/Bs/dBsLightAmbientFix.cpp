@@ -36,7 +36,7 @@ oml::framework::Result BsLightAmbientFix::Initialize()
     sead::FixedSafeString<256> path;
     if (stage::GetLightKind(stage::GetCurrent()) == stage::LIGHT_KIND_MUSEUM_FISH) {
         if (stage::GetCurrent() == stage::NAME_MUSEUM_FISH_1) {
-            if (m_Arg == 1) {
+            if (GetArg() == 1) {
                 sead::StringFormatter formatter(&path);
                 formatter.append("Light/Museum_Fish_1_fish.bltpa").flush();
             } else {
@@ -44,7 +44,7 @@ oml::framework::Result BsLightAmbientFix::Initialize()
                 formatter.append("Light/Museum_Fish_1.bltpa").flush();
             }
         } else {
-            if (m_Arg == 1) {
+            if (GetArg() == 1) {
                 sead::StringFormatter formatter(&path);
                 formatter.append("Light/Museum_Fish_fish.bltpa").flush();
             } else {
@@ -68,7 +68,7 @@ oml::framework::Result BsLightAmbientFix::Initialize()
     if (stage::GetLightKind(stage::GetCurrent()) != stage::LIGHT_KIND_MUSEUM_FISH) {
         m_Light.m_Index = 11;
     } else {
-        m_Light.m_Index = m_Arg == 1 ? 1 : 10;
+        m_Light.m_Index = GetArg() == 1 ? 1 : 10;
     }
     m_Light.Update();
     return oml::framework::RESULT_SUCCESS;
@@ -100,12 +100,12 @@ oml::framework::Result BsLightAmbientFix::Finalize()
 // 0x002C764C (name is ours)
 void BsLightAmbientFix::SetEnabled(bool isEnabled)
 {
-    m_Light.m_ResLight.ptr()->isLightEnabled = isEnabled;
+    m_Light.GetResLight().ptr()->isLightEnabled = isEnabled;
 }
 
 // 0x0071F908 (name is ours)
 bool BsLightAmbientFix::IsEnabled()
 {
-    return m_Light.m_ResLight.ptr()->isLightEnabled;
+    return m_Light.GetResLight().ptr()->isLightEnabled;
 }
 

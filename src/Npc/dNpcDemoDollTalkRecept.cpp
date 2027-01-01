@@ -342,7 +342,7 @@ s32 NpcDemoDollTalkRecept::RunCommands(const CommandRange* range, const Command*
             break;
         case Command::KIND_CLOSE_TALK: {
             result = RESULT_WAIT;
-            script::TalkSystem* system = script::ITalkRecept::m_pOwner;
+            script::TalkSystem* system = script::ITalkRecept::GetOwner();
             if (system == NULL || !system->CanQuit(false)) {
                 return result;
             }

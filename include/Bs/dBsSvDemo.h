@@ -86,7 +86,7 @@ public:
     void State_DoNothing(); // 0x006A2BC4
 
     // (inline) the message of the number from "SYS_Save" starts with this recept
-    inline void StartMessage(s32 number);
+    inline void StartMessage(const s32& number);
     // (inline) at the end of a message: back to the wait for the order
     inline void EndMessage();
 

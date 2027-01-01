@@ -700,7 +700,8 @@ bool AcNpc::Func579770()
 void AcNpc::UpdateTalkEffects()
 {
     if (IsFlag(FLAG_TALK_PLAYER) && IsFlag(FLAG_DRAWN) && !IsFlag(FLAG_UNKNOWN_39)) {
-        const nw::gfx::Camera* camera = nw::gfx::DynamicCast<nw::gfx::Camera>(BsCamera::s_pInstance->m_MainG3dCamera.m_pNode);
+        const nw::gfx::Camera* camera =
+            nw::gfx::DynamicCast<nw::gfx::Camera>(BsCamera::s_pInstance->m_MainG3dCamera.m_pNode);
         // the effects face the camera
         nn::math::MTX34 mtx(camera->m_ViewMatrix);
         f32 tmp = mtx.m[0][1];
@@ -1846,8 +1847,8 @@ bool AcNpc::EndInitialize()
 // 0x00306990 slot 0x78
 bool AcNpc::StartInitialize()
 {
-    if (m_Arg != 0) {
-        Func10C71C(reinterpret_cast<const stage::NpcInfo*>(m_Arg), &m_Info);
+    if (GetArg() != 0) {
+        Func10C71C(reinterpret_cast<const stage::NpcInfo*>(GetArg()), &m_Info);
         if (!stage::IsKind(stage::KIND_SCREEN, stage::GetCurrent()) &&
             !stage::IsKind(stage::KIND_MINI_GAME, stage::GetCurrent())) {
             NpcNetPacketMgr* mgr = NpcNetPacketMgr::s_pInstance;
@@ -1882,7 +1883,7 @@ bool AcNpc::StartInitialize()
                 if (stage::IsKind(stage::KIND_RV_CAR_ENVIRONMENT, stage::GetCurrent())) {
                     m_NetIndex = stage::GetCurrent() == stage::NAME_CAMPING_CAR_A ? 22 : 23;
                     m_pNetRecord = GetNetRecord(mgr, m_NetIndex);
-                } else if (m_Index == PROC_AC_NPC_AUTO_CAMP_OUT) {
+                } else if (GetIndex() == PROC_AC_NPC_AUTO_CAMP_OUT) {
                     m_NetIndex = 24;
                     m_pNetRecord = GetNetRecord(mgr, m_NetIndex);
                 } else {

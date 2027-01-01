@@ -54,12 +54,12 @@ AcNpcSpShop::~AcNpcSpShop()
 inline bool AcNpcSpShop::IsOutsideArea(s32 x) const
 {
     if (stage::GetCurrent() == stage::NAME_DEPARTMENT_STORE_1F) {
-        if (m_Index == PROC_AC_NPC_SP_SHOP_GARDENING) {
+        if (GetIndex() == PROC_AC_NPC_SP_SHOP_GARDENING) {
             return x < 8;
         }
         return x >= 8;
     }
-    if (stage::GetCurrent() == stage::NAME_RECYCLE_SHOP && m_Index == PROC_AC_NPC_SP_SHOP_RECYCLE && x >= 11) {
+    if (stage::GetCurrent() == stage::NAME_RECYCLE_SHOP && GetIndex() == PROC_AC_NPC_SP_SHOP_RECYCLE && x >= 11) {
         return true;
     }
     return false;
@@ -76,7 +76,8 @@ bool AcNpcSpShop::EndInitialize()
     m_Action.m_MoveSpeeds[1] = g_Unknown881B3C * 1.33f;
     m_Action.m_MoveSpeeds[2] = g_Unknown881B3C * 2.0f;
     m_IsReturning = false;
-    if (stage::IsKind(stage::KIND_SCREEN, stage::GetPrevious()) || stage::IsKind(stage::KIND_SCREEN, stage::GetPrevious())) {
+    if (stage::IsKind(stage::KIND_SCREEN, stage::GetPrevious()) ||
+        stage::IsKind(stage::KIND_SCREEN, stage::GetPrevious())) {
         OffFlag(FLAG_UNKNOWN_9);
     }
     return true;
@@ -449,12 +450,12 @@ bool AcNpcSpShop::vf_0x174(DemoActor* actor, SvFgName* item, s32* x, s32* z, u32
              !found.IsUsual())) {
             return false;
         }
-        if (m_Index == PROC_AC_NPC_SP_SHOP_CAMP) {
+        if (GetIndex() == PROC_AC_NPC_SP_SHOP_CAMP) {
             value = 5;
         } else {
             value = Func76AA18(&found);
-            if (m_Index == PROC_AC_NPC_SP_SHOP_TUBUKICHI || m_Index == PROC_AC_NPC_SP_SHOP_MAMEKICHI ||
-                (m_Index == PROC_AC_NPC_SP_SHOP_GARDENING &&
+            if (GetIndex() == PROC_AC_NPC_SP_SHOP_TUBUKICHI || GetIndex() == PROC_AC_NPC_SP_SHOP_MAMEKICHI ||
+                (GetIndex() == PROC_AC_NPC_SP_SHOP_GARDENING &&
                  GetGardenPlus()->data.townData.shops.leif.unlockStatus >= 3)) {
                 const SvShopZakka* shop = &GetGardenPlus()->data.townData.shops.shopZakka;
                 if (shop != NULL && (shop->IsTimeServiceNow() || shop->IsDayBeforeRenovation())) {

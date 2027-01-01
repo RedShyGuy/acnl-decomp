@@ -42,7 +42,7 @@ inline void StartAnnouncement(BsEventMgr* mgr)
     const s32 number = mgr->m_Number;
     mgr->m_Recept.SetFile("SYS_Announce");
     mgr->m_Recept.SetNumberText(number);
-    script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+    script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
     talk->SetRecept(&mgr->m_Recept);
     talk->Next(true);
 }
@@ -106,7 +106,7 @@ void BsEventMgr::UpdateCountdown()
         if (!m_Recept.m_pOwner->IsFinished()) {
             return;
         }
-        script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
+        script::Mgr::s_pInstance->GetTalk()->ReleaseRecept();
         demo::EndOrder11();
         ResetEvent(this);
         return;
@@ -140,7 +140,7 @@ void BsEventMgr::UpdateAnnounce()
             if (!m_Recept.m_pOwner->IsFinished()) {
                 return;
             }
-            script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
+            script::Mgr::s_pInstance->GetTalk()->ReleaseRecept();
             demo::EndOrder11();
             if (event::GetCurrentScheduleC()) {
                 m_State = STATE_WAIT_END;

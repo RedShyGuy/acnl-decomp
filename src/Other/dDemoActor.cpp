@@ -269,6 +269,21 @@ bool DemoActor::vf_0x48(DemoActor*)
     return false;
 }
 
+// 0x00770804
+u32 DemoActor::GetState() const
+{
+    if (m_Flags & FLAG_STATE_0) {
+        return 0;
+    }
+    return (m_Flags & FLAG_STATE_1) ? 1 : 2;
+}
+
+// 0x00770834
+u32 DemoActor::GetId() const
+{
+    return m_Node.m_Id;
+}
+
 // 0x007706B8
 bool DemoActor::IsFlag2() const
 {

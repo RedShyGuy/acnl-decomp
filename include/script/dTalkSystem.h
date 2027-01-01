@@ -440,6 +440,8 @@ public:
     ChoiceStandardWin* GetChoice(); // 0x00604940
     TalkPhrase* GetPhrase(); // 0x00604948
     TalkFiles* GetFiles(); // 0x00603E7C
+    // (armlink replaced every call by its only instruction and left it out; name is ours) the next message
+    TalkLabel* GetJump();
 
     // (the state functions)
     void EnterIdle(); // 0x006030E8

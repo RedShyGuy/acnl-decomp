@@ -81,9 +81,21 @@ public:
         const char* names;
         Func transition;
         Func state;
+
+        bool IsState(const Func& func) const { return state == func; }
+    };
+    // the states of a machine
+    struct Table
+    {
+        const Info* pInfos;  // 0x0
+        u32 num;             // 0x4
     };
 
-    Mode() : m_Callback(NULL), m_CallbackCounter(0), m_Calling(false), m_pInfos(NULL), m_Count(0) {}
+    Mode() : m_Callback(NULL), m_CallbackCounter(0), m_Calling(false)
+    {
+        m_Table.pInfos = NULL;
+        m_Table.num = 0;
+    }
     // (empty; ARMCC emitted copies for a few T, see src/state/dMode.cpp)
     virtual ~Mode() {}
     // the name of a state (debug; see FindName)
@@ -93,12 +105,15 @@ public:
     // a table override GetName with it (copies in the template area, e.g. 0x0082D7B8 for MsgWindow).
     const char* FindName(Func func) const
     {
+        if (!this->m_Enabled) {
+            return NULL;
+        }
         const char* name = NULL;
-        if (this->m_Enabled) {
-            for (u32 i = 0; i < m_Count; i++) {
-                if (m_pInfos[i].state == func) {
-                    name = m_pInfos[i].names;
-                }
+        const Table& table = m_Table;
+        const Info* info = table.pInfos;
+        for (u32 i = 0; i < table.num; i++, info++) {
+            if (info->state == func) {
+                name = info->names;
             }
         }
         return name;
@@ -112,10 +127,12 @@ public:
     {
         Func state = NULL;
         Func transition = NULL;
-        for (u32 i = 0; i < m_Count; i++) {
-            if (m_pInfos[i].state == func) {
-                if (m_pInfos[i].transition != NULL) {
-                    transition = m_pInfos[i].transition;
+        const Table& table = m_Table;
+        const Info* info = table.pInfos;
+        for (u32 i = 0; i < table.num; i++, info++) {
+            if (info->IsState(func)) {
+                if (info->transition != NULL) {
+                    transition = info->transition;
                 }
                 state = func;
             }
@@ -135,8 +152,8 @@ public:
     {
         this->m_pName = name;
         this->m_Enabled = false;
-        m_pInfos = infos;
-        m_Count = count;
+        m_Table.pInfos = infos;
+        m_Table.num = count;
         m_Calling = false;
         if (infos[0].transition != NULL) {
             (static_cast<T*>(this)->*infos[0].transition)();
@@ -164,7 +181,6 @@ public:
     Func m_Callback;          // 0x0C
     u32 m_CallbackCounter;    // 0x14
     bool m_Calling;           // 0x18
-    const Info* m_pInfos;     // 0x1C
-    u32 m_Count;              // 0x20
+    Table m_Table;            // 0x1C
 };
 } // namespace state

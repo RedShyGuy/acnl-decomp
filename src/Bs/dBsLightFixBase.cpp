@@ -76,7 +76,7 @@ oml::framework::Result BsLightFixBase::Initialize()
     if (stage::GetLightKind(stage::GetCurrent()) != stage::LIGHT_KIND_MUSEUM_FISH) {
         m_Light.m_Index = 11;
     } else {
-        m_Light.m_Index = m_Arg == 1 ? 1 : 10;
+        m_Light.m_Index = GetArg() == 1 ? 1 : 10;
     }
     m_Light.Update();
     return oml::framework::RESULT_SUCCESS;

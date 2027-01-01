@@ -32,6 +32,10 @@ public:
 
     // (a nop entry that falls into ItemSelectWindow::Draw; names are ours)
     void Draw(); // 0x002BA998
+    // (names are ours; armlink replaced every call by the only instruction and left them out)
+    ItemSelectWindow* GetWindow();
+    // the window opens next to the pane
+    void SetAttachPane(nw::lyt::Pane* pane);
     // the renderers release their text boxes, then the window is finalized (name is ours)
     bool Finalize(); // 0x002BABBC
 

@@ -148,39 +148,39 @@ bool BsMenuItemChange::BuildChoices(u32 slot)
     const u16 id = item->GetFgNameId();
     if (m_ItemWindow.Func26FEA0(item, appearance)) {
         choices[num].SetLabel(file, SYS_2D_UI_SWAP, 0, 0, ACTION_SWAP, script::ChoiceItem::KIND_SELECT_ITEM);
-        m_Choice.m_Window.m_KeepCursorMask |= 1;
+        m_Choice.GetWindow()->m_KeepCursorMask |= 1;
         num = 1;
     }
     if (m_ItemWindow.Func26FE64(item)) {
         choices[num].SetLabel(file, SYS_2D_UI_PLANT, 0, 0, ACTION_PLANT, script::ChoiceItem::KIND_SELECT_ITEM);
-        m_Choice.m_Window.m_KeepCursorMask |= 1 << num;
+        m_Choice.GetWindow()->m_KeepCursorMask |= 1 << num;
         num++;
     }
     if (m_Kind == BsMenuMgr::MENU_ITEM_CHANGE_THROW_SWAP && !item->IsEmpty() && stage::IsKind(stage::KIND_OUTDOOR,
                                                                                               stage::GetCurrent()) &&
         (Func76D49C(item) || item->Func769190())) {
         choices[num].SetLabel(file, SYS_2D_UI_BURY, 0, 0, ACTION_BURY, script::ChoiceItem::KIND_SELECT_ITEM);
-        m_Choice.m_Window.m_KeepCursorMask |= 1 << num;
+        m_Choice.GetWindow()->m_KeepCursorMask |= 1 << num;
         num++;
     }
     if (m_ItemWindow.IsInsectOutdoors(item)) {
         choices[num].SetLabel(file, id == SvFgName::NAME_CICADA_SHELL ? SYS_2D_UI_TOSS : SYS_2D_UI_RELEASE, 0, 0,
                               ACTION_RELEASE,
                               script::ChoiceItem::KIND_SELECT_ITEM);
-        m_Choice.m_Window.m_KeepCursorMask |= 1 << num;
+        m_Choice.GetWindow()->m_KeepCursorMask |= 1 << num;
         num++;
     }
     if (m_ItemWindow.IsFishOutdoors(item) && m_CanRelease) {
         choices[num].SetLabel(file, (id == SvFgName::NAME_SEAWEED ||
                                      id == SvFgName::NAME_SEA_GRAPES) ? SYS_2D_UI_TOSS : SYS_2D_UI_RELEASE, 0, 0,
                               ACTION_RELEASE, script::ChoiceItem::KIND_SELECT_ITEM);
-        m_Choice.m_Window.m_KeepCursorMask |= 1 << num;
+        m_Choice.GetWindow()->m_KeepCursorMask |= 1 << num;
         num++;
     }
     if (!item->IsEmpty() && stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) &&
         item->GetKind() == item::KIND_SNOW_CRYSTAL) {
         choices[num].SetLabel(file, SYS_2D_UI_TOSS, 0, 0, ACTION_RELEASE, script::ChoiceItem::KIND_SELECT_ITEM);
-        m_Choice.m_Window.m_KeepCursorMask |= 1 << num;
+        m_Choice.GetWindow()->m_KeepCursorMask |= 1 << num;
         num++;
     }
     choices[num].SetLabel(file, SYS_2D_UI_CANCEL, 0, 0, ACTION_QUIT, script::ChoiceItem::KIND_CANCEL);
@@ -274,13 +274,13 @@ void BsMenuItemChange::State_Wait()
             m_ItemWindow.SetIconSelected(m_Slot, false);
         }
         m_Slot = control->GetSelectedIndex();
-        m_Choice.m_Window.SetNameVisible(BsMenuMgr::Get()->m_HandMode == 0);
+        m_Choice.GetWindow()->SetNameVisible(BsMenuMgr::Get()->m_HandMode == 0);
         m_IsDecided = true;
         const s32 slot = m_Slot;
-        m_Choice.m_Window.m_pAttachPane = control->GetCurrentParentPane();
+        m_Choice.SetAttachPane(control->GetCurrentParentPane());
         nn::math::VEC3 position;
         control->GetCurrentPosition(&position);
-        m_Choice.m_Window.m_AttachPosition = position;
+        m_Choice.GetWindow()->m_AttachPosition = position;
         BuildChoices(slot);
         Change(&BsMenuItemChange::State_SelectWait);
         return;
@@ -445,17 +445,17 @@ void BsMenuItemChange::Trans_Warning()
 {
     SetFile(BsSvMgr::s_ErrorFile);
     SetNumberText(m_Message);
-    script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+    script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
     talk->SetRecept(this);
     talk->SetOpenSound(TALK_OPEN_SOUND);
-    m_pOwner->Next(true);
+    GetOwner()->Next(true);
 }
 
 // 0x002AF570 (name from the table)
 void BsMenuItemChange::State_Warning()
 {
-    if (m_pOwner->IsFinished()) {
-        script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
+    if (GetOwner()->IsFinished()) {
+        script::Mgr::s_pInstance->GetTalk()->ReleaseRecept();
         Change(&BsMenuItemChange::State_Wait);
     }
 }
@@ -469,7 +469,7 @@ void BsMenuItemChange::State_SelectWait()
     }
     const script::ChoiceItem* chosen = choice->CallGetChosenItem();
     choice->CallGetCursor();
-    (this->*s_Actions[chosen->m_Data])();
+    (this->*s_Actions[chosen->GetData()])();
 }
 
 // 0x002AF754 (name from the table)

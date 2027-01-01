@@ -60,18 +60,12 @@ public:
     virtual bool vf_0x70(DemoActor* actor); // 0x00770554 slot 0x70 | virtual slot, introduced by DemoActor
     virtual bool vf_0x74(); // 0x00770564 slot 0x74 | virtual slot, introduced by DemoActor
 
-    u32 GetId() const { return m_Node.m_Id; } // 0x00770834
+    u32 GetId() const; // 0x00770834
     // (inline copies for the game) the flags
     bool IsFlag3() const; // 0x007706A8
     bool IsFlag2() const; // 0x007706B8
     // 0, 1 or 2 by the state flags
-    u32 GetState() const // 0x00770804
-    {
-        if (m_Flags & FLAG_STATE_0) {
-            return 0;
-        }
-        return (m_Flags & FLAG_STATE_1) ? 1 : 2;
-    }
+    u32 GetState() const; // 0x00770804
     // actor is within m_ReachDistanceSq and m_ReachHeight of this one
     bool IsInReach(DemoActor* actor); // 0x007706C8
     // actor is turned towards this one (its angle to this one minus its rotation within min..max)

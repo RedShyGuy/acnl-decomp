@@ -78,12 +78,12 @@ oml::framework::Result AcInsectFishPlate::Draw()
 // 0x002C4C4C
 oml::framework::Result AcInsectFishPlate::Initialize()
 {
-    m_Room = static_cast<u8>((m_Arg >> 4) & 0xF);
+    m_Room = static_cast<u8>((GetArg() >> 4) & 0xF);
     if (s_State.part == -1) {
-        s_State.part = (m_Arg >> 1) & 7;
+        s_State.part = (GetArg() >> 1) & 7;
     }
-    s_State.isInsect = m_Arg & 1;
-    SetIndexOnly(m_Arg);
+    s_State.isInsect = GetArg() & 1;
+    SetIndexOnly(GetArg());
     return oml::framework::RESULT_SUCCESS;
 }
 
@@ -108,7 +108,7 @@ oml::framework::Result AcInsectFishPlate::Calc()
     case STEP_MESSAGE:
     case STEP_MESSAGE_END:
         if (script::Mgr::s_pInstance != NULL) {
-            script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+            script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
             if (talk != NULL) {
                 if (m_Step == STEP_MESSAGE) {
                     if (talk->IsPageWait()) {
@@ -157,7 +157,7 @@ void AcInsectFishPlate::vf_0x50(u8 message, netgame::PlayerNo)
     if (script::Mgr::s_pInstance == NULL) {
         return;
     }
-    script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+    script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
     if (talk == NULL) {
         return;
     }

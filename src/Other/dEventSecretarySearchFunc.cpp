@@ -10,7 +10,7 @@ void EventSecretarySearchFunc::Invoke(AcNpc* npc)
     if (m_IsFound == true || npc == NULL) {
         return;
     }
-    if (npc->m_Index == PROC_AC_NPC_SP_SECRETARY_GP_EVENT) {
+    if (npc->GetIndex() == PROC_AC_NPC_SP_SECRETARY_GP_EVENT) {
         if (event::Func308E74() != event::EVENT_ID_NONE) {
             return;
         }
@@ -18,7 +18,7 @@ void EventSecretarySearchFunc::Invoke(AcNpc* npc)
             return;
         }
         m_IsFound = true;
-    } else if (npc->m_Index == PROC_AC_NPC_SP_SECRETARY_EVENT) {
+    } else if (npc->GetIndex() == PROC_AC_NPC_SP_SECRETARY_EVENT) {
         if (npc->m_Action.m_State == 27) {
             return;
         }

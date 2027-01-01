@@ -18,7 +18,7 @@ bool NpcTalkRecept::AsyncSaveHandleHook::invoke()
         return false;
     case 1: {
         NpcTalkRecept* recept = s_pCheckRecept;
-        if (!m_pStep->m_IsDone || !recept->ITalkRecept::m_pOwner->CanQuit(false)) {
+        if (!m_pStep->m_IsDone || !recept->ITalkRecept::GetOwner()->CanQuit(false)) {
             env::RequestUpdateIn(1);
             return false;
         }

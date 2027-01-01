@@ -14,7 +14,8 @@ bool BsCafeCupIn::EndInitialize()
         return false;
     }
     // (the last skeletal animation of the file; the file has one)
-    void* anim = m_Resource.GetGraphicsFile().GetSkeletalAnims(m_Resource.GetGraphicsFile().GetSkeletalAnimsCount() - 1);
+    void* anim =
+        m_Resource.GetGraphicsFile().GetSkeletalAnims(m_Resource.GetGraphicsFile().GetSkeletalAnimsCount() - 1);
     if (!m_Anim.Build(&m_Model, nw::anim::res::ResAnim(anim), &m_Alloc, 0)) {
         return false;
     }
@@ -30,7 +31,7 @@ bool BsCafeCupIn::EndInitialize()
 // 0x001C283C
 bool BsCafeCupIn::StartFinalize()
 {
-    ClearGeneralObjId(m_Arg);
+    ClearGeneralObjId(GetArg());
     m_MaterialAnim.Finalize();
     return true;
 }

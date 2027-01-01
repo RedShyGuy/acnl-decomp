@@ -30,6 +30,8 @@ public:
 
     // always true
     bool SetColor(const nw::ut::FloatColor& color); // 0x004ECE74
+    // (armlink replaced every call by the only instruction and left it out)
+    nw::gfx::res::ResAmbientLight& GetResLight();
 
     nw::gfx::res::ResAmbientLight m_ResLight;   // 0x0C
     nw::gfx::AmbientLight* m_pLight;            // 0x10

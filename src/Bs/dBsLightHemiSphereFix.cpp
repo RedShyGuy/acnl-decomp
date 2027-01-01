@@ -28,7 +28,7 @@ oml::framework::Result BsLightHemiSphereFix::Initialize()
     sead::FixedSafeString<256> path;
     if (stage::GetLightKind(stage::GetCurrent()) == stage::LIGHT_KIND_MUSEUM_FISH) {
         if (stage::GetCurrent() == stage::NAME_MUSEUM_FISH_1) {
-            if (m_Arg == 1) {
+            if (GetArg() == 1) {
                 sead::StringFormatter formatter(&path);
                 formatter.append("Light/Museum_Fish_1_fish.bltph").flush();
             } else {
@@ -36,7 +36,7 @@ oml::framework::Result BsLightHemiSphereFix::Initialize()
                 formatter.append("Light/Museum_Fish_1.bltph").flush();
             }
         } else {
-            if (m_Arg == 1) {
+            if (GetArg() == 1) {
                 sead::StringFormatter formatter(&path);
                 formatter.append("Light/Museum_Fish_fish.bltph").flush();
             } else {
@@ -60,7 +60,7 @@ oml::framework::Result BsLightHemiSphereFix::Initialize()
     if (stage::GetLightKind(stage::GetCurrent()) != stage::LIGHT_KIND_MUSEUM_FISH) {
         m_Light.m_Index = 11;
     } else {
-        m_Light.m_Index = m_Arg == 1 ? 1 : 10;
+        m_Light.m_Index = GetArg() == 1 ? 1 : 10;
     }
     m_SceneIndex = 0;
     return oml::framework::RESULT_SUCCESS;

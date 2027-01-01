@@ -104,8 +104,8 @@ void BsMenuExplainPlate::Trans_Idle()
 // 0x007777A8 (thunk 40)
 void BsMenuExplainPlate::OnPageEnd(u8)
 {
-    if (m_pOwner->GetMessageNumber() != NPC_OBJ_COMMON_MUSEUM_PLATE_ANONYMOUS &&
-        m_pOwner->GetMessageNumber() != NPC_OBJ_COMMON_MUSEUM_PLATE_DONOR) {
+    if (GetOwner()->GetMessageNumber() != NPC_OBJ_COMMON_MUSEUM_PLATE_ANONYMOUS &&
+        GetOwner()->GetMessageNumber() != NPC_OBJ_COMMON_MUSEUM_PLATE_DONOR) {
         return;
     }
     // the explanation of the item in the file of its kind
@@ -119,16 +119,16 @@ void BsMenuExplainPlate::OnPageEnd(u8)
     } else if (m_ItemKind == item::KIND_DIVE_FISH) {
         kind = 2;
     }
-    m_pOwner->Jump(m_ItemIndex + offsets[kind], files[kind], NULL, JUMP_MODE);
+    GetOwner()->Jump(m_ItemIndex + offsets[kind], files[kind], NULL, JUMP_MODE);
 }
 
 // 0x002D78E4 Explain
 void BsMenuExplainPlate::State_Explain()
 {
-    if (!m_pOwner->IsFinished()) {
+    if (!GetOwner()->IsFinished()) {
         return;
     }
-    script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
+    script::Mgr::s_pInstance->GetTalk()->ReleaseRecept();
     for (s32 i = 0; i < ROW_NUM; i++) {
         ExplainPlate* plate = &m_ButtonPlates[i];
         if (plate->m_Control.IsSelectOkDone()) {
@@ -188,7 +188,7 @@ void BsMenuExplainPlate::State_Neutral()
 // 0x002D7DF8 Explain
 void BsMenuExplainPlate::Trans_Explain()
 {
-    script::Mgr::s_pInstance->m_pTalk->SetRecept(this);
+    script::Mgr::s_pInstance->GetTalk()->SetRecept(this);
     SvMuseum* museum = &GetGardenPlus()->data.townData.museum;
     const SvFgName item = AcInsectFishPlate::GetItem(m_SelectedIndex);
     const u32 date = museum->GetDonationDate(item);
@@ -204,18 +204,18 @@ void BsMenuExplainPlate::Trans_Explain()
     }
     {
         const script::WordFix<33> name = item.GetName(NULL);
-        m_pOwner->GetPhrase()->SetWord2C0(name, 0);
+        GetOwner()->GetPhrase()->SetWord2C0(name, 0);
     }
     // the date of the donation: year in the low half, then the month and the day
-    m_pOwner->GetPhrase()->SetTag4_13(static_cast<u16>(date), 0);
-    m_pOwner->GetPhrase()->SetMonth(static_cast<u8>(date >> 16), 0);
-    m_pOwner->GetPhrase()->SetDay(date >> 24, 0);
+    GetOwner()->GetPhrase()->SetTag4_13(static_cast<u16>(date), 0);
+    GetOwner()->GetPhrase()->SetMonth(static_cast<u8>(date >> 16), 0);
+    GetOwner()->GetPhrase()->SetDay(date >> 24, 0);
     {
         script::WordFix<9> donorName;
         MakePlayerName(&donorName, donor.playerData.playerName, donor.playerData.gender & 1);
-        m_pOwner->GetPhrase()->SetWord2B4(donorName, 0);
+        GetOwner()->GetPhrase()->SetWord2B4(donorName, 0);
     }
-    m_pOwner->Next(true);
+    GetOwner()->Next(true);
     m_IsHandCursorDisabled = false;
     BsHandCursor* cursor = BsMenuMgr::Get()->m_pBsHandCursor;
     if (cursor->m_IsEnabled == true) {

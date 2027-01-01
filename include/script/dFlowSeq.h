@@ -154,10 +154,7 @@ public:
     // the flow of the file starts at the entry label (NULL: the file name)
     void Start(const char* file, const char* label); // 0x005F5330
     // the name of the flow file (name is ours)
-    const sead::FixedSafeString<32>* GetName() const // 0x0075D650
-    {
-        return &m_Name;
-    }
+    const sead::FixedSafeString<32>* GetName() const;
     // (inline) the flow of the file starts at the entry node
     void Start(const char* file, s32 entry)
     {

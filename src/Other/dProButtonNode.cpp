@@ -421,11 +421,11 @@ void ProButtonNode::State_Choice()
 // 0x0023FC40
 void ProButtonNode::Enter_Choice()
 {
-    m_Choice.m_Window.m_pAttachPane = m_DragControl.GetCurrentParentPane();
+    m_Choice.SetAttachPane(m_DragControl.GetCurrentParentPane());
     nn::math::VEC3 position;
     m_DragControl.GetCurrentPosition(&position);
-    m_Choice.m_Window.m_AttachPosition = position;
-    m_Choice.m_Window.SetNameVisible(false);
+    m_Choice.GetWindow()->m_AttachPosition = position;
+    m_Choice.GetWindow()->SetNameVisible(false);
     m_Choice.CallBegin(NULL, NULL, NULL);
 }
 

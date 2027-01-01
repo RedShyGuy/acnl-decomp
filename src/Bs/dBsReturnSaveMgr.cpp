@@ -63,8 +63,8 @@ inline void StartError(BsReturnSaveMgr* mgr)
     g_pUnknown94F4C8[UNKNOWN_94F4C8_FLAG] = 0;
     mgr->SetFile("SYS_Save");
     mgr->SetNumberText(mgr->m_Request.m_Detail);
-    script::Mgr::s_pInstance->m_pTalk->SetRecept(mgr);
-    mgr->m_pOwner->Next(true);
+    script::Mgr::s_pInstance->GetTalk()->SetRecept(mgr);
+    mgr->GetOwner()->Next(true);
     mgr->m_State = BsReturnSaveMgr::STATE_ERROR;
 }
 
@@ -73,8 +73,8 @@ inline void StartError(BsReturnSaveMgr* mgr)
 // 0x0028E1EC
 void BsReturnSaveMgr::UpdateError()
 {
-    if (m_pOwner->IsIdle()) {
-        script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
+    if (GetOwner()->IsIdle()) {
+        script::Mgr::s_pInstance->GetTalk()->ReleaseRecept();
         SvReturnToLoad();
         Stop();
     }

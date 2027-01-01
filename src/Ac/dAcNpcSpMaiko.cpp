@@ -133,7 +133,7 @@ bool AcNpcSpMaiko::vf_0x64(u32 id)
     if (actor == NULL) {
         return false;
     }
-    if (actor->m_Index == PROC_AC_STRC_POST) {
+    if (actor->GetIndex() == PROC_AC_STRC_POST) {
         return false;
     }
     const u8 structure = GetStructureOfActorId(actor->GetId(), STRC_UNIT_MAP_STAGE);

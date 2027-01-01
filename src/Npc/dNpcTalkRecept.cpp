@@ -201,13 +201,13 @@ void NpcTalkRecept::StartMessages()
     }
     script::Mgr* mgr = script::Mgr::s_pInstance;
     if (IFlowRecept::m_File.isEmpty()) {
-        mgr->m_pTalk->SetRecept(this);
-        ITalkRecept::m_pOwner->Next(true);
+        mgr->GetTalk()->SetRecept(this);
+        ITalkRecept::GetOwner()->Next(true);
         m_IsStarted = true;
     } else {
-        script::TalkSystem* talk = mgr->m_pTalk;
-        mgr->m_pFlow->SetRecept(this, talk);
-        IFlowRecept::m_pOwner->Start(NULL, NULL);
+        script::TalkSystem* talk = mgr->GetTalk();
+        mgr->GetFlow()->SetRecept(this, talk);
+        IFlowRecept::GetOwner()->Start(NULL, NULL);
     }
     vf_0x134();
 }
@@ -258,7 +258,7 @@ NpcTalkRecept::~NpcTalkRecept()
 
 inline script::TalkPhrase* NpcTalkRecept::GetPhrase() const
 {
-    return ITalkRecept::m_pOwner != NULL ? ITalkRecept::m_pOwner->m_pPhrase : NULL;
+    return ITalkRecept::GetOwner() != NULL ? ITalkRecept::GetOwner()->GetPhrase() : NULL;
 }
 
 inline void NpcTalkRecept::Join()
@@ -429,10 +429,10 @@ void NpcTalkRecept::vf_0x130()
         vf_0x13C();
     }
     m_Flags.Set(FLAG_CHECK_DONE, false);
-    if (IFlowRecept::m_pOwner != NULL) {
-        mgr->m_pFlow->ReleaseRecept();
+    if (IFlowRecept::GetOwner() != NULL) {
+        mgr->GetFlow()->ReleaseRecept();
     } else {
-        mgr->m_pTalk->ReleaseRecept();
+        mgr->GetTalk()->ReleaseRecept();
     }
 }
 
@@ -490,8 +490,8 @@ s32 NpcTalkRecept::OnBranch(u32* index, const libms::FlowNodeBranch& node)
         return result;
     }
     const sead::FixedSafeString<32>* name = NULL;
-    if (IFlowRecept::m_pOwner != NULL && IFlowRecept::m_pOwner->m_pCurrent != NULL) {
-        name = &IFlowRecept::m_pOwner->m_pCurrent->m_Name;
+    if (IFlowRecept::GetOwner() != NULL && IFlowRecept::GetOwner()->GetCurrent() != NULL) {
+        name = &IFlowRecept::GetOwner()->GetCurrent()->m_Name;
     }
     switch (node.GetId()) {
     case BRANCH_GAME_96:
@@ -656,7 +656,7 @@ void NpcTalkRecept::OnTag16(const script::Tag* tag)
         if (value == 0 || value == 1 || value == 2 || value == 3) {
             SetNextSpeaker(static_cast<u8>(value + 1));
         }
-        ITalkRecept::m_pOwner->RequestQuit(2, false, true);
+        ITalkRecept::GetOwner()->RequestQuit(2, false, true);
         break;
     }
 }
@@ -744,7 +744,7 @@ void NpcTalkRecept::OnPageEnd(u8 value)
         break;
     case PAGE_END_LETTER:
         if (SetHook(&s_LetterHook)) {
-            ITalkRecept::m_pOwner->RequestQuit(0, false, false);
+            ITalkRecept::GetOwner()->RequestQuit(0, false, false);
             SetEventState(0);
         }
         break;
@@ -768,7 +768,7 @@ void NpcTalkRecept::OnPageEnd(u8 value)
         m_pPageEndFunc = NULL;
         (this->*func)(value);
     }
-    script::TalkSystem* talk = ITalkRecept::m_pOwner;
+    script::TalkSystem* talk = ITalkRecept::GetOwner();
     if (talk != NULL && talk->IsJumpEnd()) {
         if (m_Flags.Test(FLAG_QUEST_START)) {
             m_Flags.Set(FLAG_QUEST_START, false);
@@ -838,7 +838,7 @@ bool NpcTalkRecept::SetTag4_19(u32 value, u32 index)
 // 0x00231980 (thunk)
 bool NpcTalkRecept::IsContinue()
 {
-    if (m_Flags.Test(FLAG_GAME) && IFlowRecept::m_pOwner != NULL && !m_Flags.Test(FLAG_GAME_FLOW)) {
+    if (m_Flags.Test(FLAG_GAME) && IFlowRecept::GetOwner() != NULL && !m_Flags.Test(FLAG_GAME_FLOW)) {
         sead::FixedSafeString<32> name;
         switch (m_Game) {
         case GAME_JANKEN:
@@ -855,7 +855,7 @@ bool NpcTalkRecept::IsContinue()
             return false;
         }
         m_Flags.Set(FLAG_GAME_FLOW, true);
-        IFlowRecept::m_pOwner->Start(name.getCString(), NULL);
+        IFlowRecept::GetOwner()->Start(name.getCString(), NULL);
     }
     return true;
 }
@@ -863,11 +863,11 @@ bool NpcTalkRecept::IsContinue()
 // 0x00231ADC slot 0x9C
 void NpcTalkRecept::OnMessageStart(script::TalkLabel* message)
 {
-    if (IFlowRecept::m_pOwner != NULL && message->m_Index >= 0) {
+    if (IFlowRecept::GetOwner() != NULL && message->m_Index >= 0) {
         return;
     }
     if (!message->HasLabel()) {
-        script::TalkSystem* talk = ITalkRecept::m_pOwner;
+        script::TalkSystem* talk = ITalkRecept::GetOwner();
         script::TalkAttribute attribute;
         const s32 num = talk->GetTextNum();
         SearchCand<256> cand;
@@ -990,7 +990,7 @@ s32 NpcTalkRecept::StartMessageWithCheck(s32 number, const char* file, sead::IDe
     switch (GetEventState()) {
     case 1: { // the window with or without a name
         m_Flags.Set(FLAG_CHECK, true);
-        script::TalkSystem* talk = ITalkRecept::m_pOwner;
+        script::TalkSystem* talk = ITalkRecept::GetOwner();
         if (talk->CanQuit(false) &&
             (m_Flags.Test(FLAG_CHECK_DONE) ? m_Flags.Test(FLAG_CHECK_NO_NAME)
                                            : talk->m_pAttribute->GetWindow() == WINDOW_NO_NAME) != isNoName) {
@@ -1010,23 +1010,23 @@ s32 NpcTalkRecept::StartMessageWithCheck(s32 number, const char* file, sead::IDe
         break;
     }
     case 2:
-        if (ITalkRecept::m_pOwner->IsClosed()) {
+        if (ITalkRecept::GetOwner()->IsClosed()) {
             if (isNoName) {
                 ClearJumpName();
             } else {
                 SetJumpName();
             }
-            ITalkRecept::m_pOwner->Continue();
-            ITalkRecept::m_pOwner->SetWaitIcon(waitIcon);
+            ITalkRecept::GetOwner()->Continue();
+            ITalkRecept::GetOwner()->SetWaitIcon(waitIcon);
             SetEventState(4);
         }
         break;
     case 3:
-        ITalkRecept::m_pOwner->SetWaitIcon(waitIcon);
+        ITalkRecept::GetOwner()->SetWaitIcon(waitIcon);
         SetEventState(4);
         break;
     case 4:
-        if (ITalkRecept::m_pOwner->IsPageWait()) {
+        if (ITalkRecept::GetOwner()->IsPageWait()) {
             NextEventState();
             m_CheckTimer = CHECK_TIME;
             m_IsCheckDone = false;
@@ -1042,7 +1042,7 @@ s32 NpcTalkRecept::StartMessageWithCheck(s32 number, const char* file, sead::IDe
             s_pCheckRecept = NULL;
         }
         if (m_CheckTimer == 0) {
-            script::TalkSystem* talk = ITalkRecept::m_pOwner;
+            script::TalkSystem* talk = ITalkRecept::GetOwner();
             if (m_ErrorState == ERROR_STATE_SET) {
                 talk->HideWaitIcon(false);
                 talk->SetJumped();
@@ -1054,8 +1054,8 @@ s32 NpcTalkRecept::StartMessageWithCheck(s32 number, const char* file, sead::IDe
                     m_ErrorState = ERROR_STATE_CLOSE;
                 }
             } else if (m_IsCheckDone && talk->CanQuit(false)) {
-                ITalkRecept::m_pOwner->HideWaitIcon(false);
-                ITalkRecept::m_pOwner->SetJumped();
+                ITalkRecept::GetOwner()->HideWaitIcon(false);
+                ITalkRecept::GetOwner()->SetJumped();
                 NextEventState();
                 m_Flags.Set(FLAG_CHECK_DONE, true);
                 m_Flags.Set(FLAG_CHECK, false);
@@ -1066,7 +1066,7 @@ s32 NpcTalkRecept::StartMessageWithCheck(s32 number, const char* file, sead::IDe
     }
     sead::FixedSafeString<32> name;
     name.copy(sead::SafeStringBase<char>(file));
-    return IFlowRecept::m_pOwner->m_pCurrent->StartMessage(name, number);
+    return IFlowRecept::GetOwner()->GetCurrent()->StartMessage(name, number);
 }
 
 // 0x002371DC (name is ours)
@@ -1217,9 +1217,9 @@ void NpcTalkRecept::SetJumpName()
     if (m_pLeader == NULL) {
         return;
     }
-    script::TalkSystem* talk = m_pLeader->ITalkRecept::m_pOwner;
+    script::TalkSystem* talk = m_pLeader->ITalkRecept::GetOwner();
     if (talk != NULL && GetName(&name, &mode)) {
-        talk->m_pJump->SetName(name, mode);
+        talk->GetJump()->SetName(name, mode);
     }
 }
 
@@ -1229,7 +1229,7 @@ void NpcTalkRecept::OnQuizPageEnd(u8 value)
     switch (value) {
     case 1: { // a question
         sead::FixedSafeString<32> file(sead::SafeStringBase<char>("NPC_Game02_Quiz"));
-        ITalkRecept::m_pOwner->Jump(-1, file.getCString(), NULL, NAME_MODE_NONE);
+        ITalkRecept::GetOwner()->Jump(-1, file.getCString(), NULL, NAME_MODE_NONE);
         m_pPageEndFunc = &NpcTalkRecept::OnQuizQuestion;
         break;
     }
@@ -1290,7 +1290,7 @@ void NpcTalkRecept::ClearJumpName()
 {
     script::WordFix<9> name;
     static_cast<script::IWord&>(name).Clear();
-    ITalkRecept::m_pOwner->m_pJump->SetName(name, NAME_MODE_NONE);
+    ITalkRecept::GetOwner()->GetJump()->SetName(name, NAME_MODE_NONE);
 }
 
 // 0x00237BC8 (name is ours)
@@ -1336,12 +1336,12 @@ s32 NpcTalkRecept::Branch97Janken(u32* index, const libms::FlowNodeBranch& node)
 {
     switch (node.GetParam()) {
     case 0: { // the result of the hands
-        script::TalkSystem* talk = ITalkRecept::m_pOwner;
-        if (talk == NULL || talk->m_pChoice == NULL) {
+        script::TalkSystem* talk = ITalkRecept::GetOwner();
+        if (talk == NULL || talk->GetChoice() == NULL) {
             return RESULT_NONE;
         }
         const u8 own = m_GameValue;
-        const u8 player = talk->m_pChoice->CallGetCursor();
+        const u8 player = talk->GetChoice()->CallGetCursor();
         if ((player == 0 && own == 1) || (player == 1 && own == 2) || (player == 2 && own == 0)) {
             *index = 0;
             m_WinCount++;
@@ -1414,7 +1414,7 @@ s32 NpcTalkRecept::StartMessageSync(s32 number, const char* file, bool isNoName,
     }
     sead::FixedSafeString<32> name;
     name.copy(sead::SafeStringBase<char>(file));
-    return IFlowRecept::m_pOwner->m_pCurrent->StartMessage(name, number);
+    return IFlowRecept::GetOwner()->GetCurrent()->StartMessage(name, number);
 }
 
 // 0x00238190 slot 0x98
@@ -1530,7 +1530,7 @@ bool NpcTalkRecept::StartAtchHook()
 // 0x002384CC slot 0xC0
 void NpcTalkRecept::OnTag7_18(u8 game, u8 winNum, u16 winMessage, u16 loseMessage)
 {
-    script::TalkSystem* talk = ITalkRecept::m_pOwner;
+    script::TalkSystem* talk = ITalkRecept::GetOwner();
     if (talk == NULL) {
         return;
     }
@@ -1551,8 +1551,8 @@ void NpcTalkRecept::OnTag7_18(u8 game, u8 winNum, u16 winMessage, u16 loseMessag
 // 0x00238588 (name is ours)
 bool NpcTalkRecept::UpdateError()
 {
-    script::TalkSystem* talk = ITalkRecept::m_pOwner;
-    script::FlowSystem* flow = IFlowRecept::m_pOwner;
+    script::TalkSystem* talk = ITalkRecept::GetOwner();
+    script::FlowSystem* flow = IFlowRecept::GetOwner();
     switch (m_ErrorState) {
     case ERROR_STATE_CLOSE:
         if (talk->IsClosed()) {
@@ -1592,11 +1592,11 @@ bool NpcTalkRecept::vf_0x13C()
 // 0x0023873C (name is ours)
 void NpcTalkRecept::OnQuizChoice(const script::ChoiceItem*, s32)
 {
-    script::TalkSystem* talk = ITalkRecept::m_pOwner;
-    if (talk == NULL || talk->m_pChoice == NULL) {
+    script::TalkSystem* talk = ITalkRecept::GetOwner();
+    if (talk == NULL || talk->GetChoice() == NULL) {
         return;
     }
-    switch (talk->m_pChoice->CallGetChosenItem()->m_Data) {
+    switch (talk->GetChoice()->CallGetChosenItem()->GetData()) {
     case QUIZ_DATA_RIGHT: {
         sead::FixedSafeString<32> file(sead::SafeStringBase<char>("BO_Sp_Game02"));
         OnStartMessage(&file);
@@ -1648,7 +1648,7 @@ void NpcTalkRecept::OnQuizQuestion(u8 value)
     if (value != 1) {
         return;
     }
-    script::TalkSystem* talk = ITalkRecept::m_pOwner;
+    script::TalkSystem* talk = ITalkRecept::GetOwner();
     if (talk == NULL) {
         return;
     }
@@ -1690,7 +1690,7 @@ void NpcTalkRecept::Func238B8C(bool on)
 // 0x00238BC4 (name is ours)
 bool NpcTalkRecept::UpdateLetter()
 {
-    script::TalkSystem* talk = ITalkRecept::m_pOwner;
+    script::TalkSystem* talk = ITalkRecept::GetOwner();
     switch (GetEventState()) {
     case 0:
         if (talk == NULL || !talk->IsClosed()) {
@@ -1720,9 +1720,9 @@ void NpcTalkRecept::SetJumpSpeakerName()
     if (m_pLeader == NULL) {
         return;
     }
-    script::TalkSystem* talk = m_pLeader->ITalkRecept::m_pOwner;
+    script::TalkSystem* talk = m_pLeader->ITalkRecept::GetOwner();
     if (talk != NULL && m_pSpeaker->GetName(&name, &mode)) {
-        talk->m_pJump->SetName(name, mode);
+        talk->GetJump()->SetName(name, mode);
     }
 }
 
@@ -1732,7 +1732,7 @@ s32 NpcTalkRecept::OnGameEvent(libms::Flow* flow, const libms::FlowNodeEvent& no
     if (!m_Flags.Test(FLAG_GAME_FLOW)) {
         return RESULT_NONE;
     }
-    script::FlowSeq* seq = IFlowRecept::m_pOwner->m_pCurrent;
+    script::FlowSeq* seq = IFlowRecept::GetOwner()->GetCurrent();
     if (node.GetId() != EVENT_MESSAGE) {
         return RESULT_NONE;
     }
@@ -1808,7 +1808,7 @@ bool NpcTalkRecept::SetFashionLooksWord(u32 looks)
 // 0x00239054 (name is ours)
 bool NpcTalkRecept::UpdateItem()
 {
-    script::TalkSystem* talk = ITalkRecept::m_pOwner;
+    script::TalkSystem* talk = ITalkRecept::GetOwner();
     if (talk == NULL || !(talk->IsClosed() || talk->IsFinished())) {
         return false;
     }
@@ -1826,8 +1826,8 @@ bool NpcTalkRecept::UpdateNameWindow()
 {
     if (GetEventState() == 0 && BsNameWindow::s_pInstance->m_IsDone) {
         BsNameWindow::End();
-        ITalkRecept::m_pOwner->HideWaitIcon(false);
-        ITalkRecept::m_pOwner->SetJumped();
+        ITalkRecept::GetOwner()->HideWaitIcon(false);
+        ITalkRecept::GetOwner()->SetJumped();
         return true;
     }
     return false;
@@ -1836,7 +1836,7 @@ bool NpcTalkRecept::UpdateNameWindow()
 // (inline) the running message ends, then the error is shown
 inline void NpcTalkRecept::CloseForError()
 {
-    script::TalkSystem* talk = ITalkRecept::m_pOwner;
+    script::TalkSystem* talk = ITalkRecept::GetOwner();
     talk->HideWaitIcon(false);
     talk->SetJumped();
     if (talk->CanQuit(false)) {
@@ -2017,7 +2017,7 @@ bool NpcTalkRecept::StartItemEvent(u8 kind, u32 target, bool isHold)
     if (!SetHook(&s_ItemHook)) {
         return false;
     }
-    script::TalkSystem* talk = ITalkRecept::m_pOwner;
+    script::TalkSystem* talk = ITalkRecept::GetOwner();
     talk->RequestQuit(0, false, talk->IsJumpEnd());
     SetEventState(0);
     m_Event150.kind = kind;
@@ -2032,7 +2032,7 @@ bool NpcTalkRecept::StartItemEvent(u8 kind, u32 target, bool isHold)
 // 0x00239A90 (name is ours)
 bool NpcTalkRecept::OpenNameWindow(u8 value)
 {
-    script::TalkSystem* talk = ITalkRecept::m_pOwner;
+    script::TalkSystem* talk = ITalkRecept::GetOwner();
     if (talk == NULL || !SetHook(&s_NameWindowHook)) {
         return false;
     }
@@ -2042,17 +2042,17 @@ bool NpcTalkRecept::OpenNameWindow(u8 value)
     switch (value) {
     case PAGE_END_CATCHPHRASE:
         kind = BsNameWindow::KIND_CATCHPHRASE;
-        talk->m_pPhrase->ClearTag5_7();
+        talk->GetPhrase()->ClearTag5_7();
         hasWord = vf_0x2C(&word);
         break;
     case PAGE_END_NICKNAME:
         kind = BsNameWindow::KIND_NICKNAME;
-        talk->m_pPhrase->ClearWord238();
+        talk->GetPhrase()->ClearWord238();
         hasWord = vf_0x30(&word);
         break;
     default:
         kind = BsNameWindow::KIND_GREETING;
-        talk->m_pPhrase->ClearExtra();
+        talk->GetPhrase()->ClearExtra();
         hasWord = vf_0x34(&word);
         break;
     }
@@ -2132,7 +2132,7 @@ bool NpcTalkRecept::SetPlayerWord(const SvPersonalId* person, u32 index)
 // 0x0023AD9C slot 0x94
 void NpcTalkRecept::Slot94()
 {
-    if (ITalkRecept::m_pOwner != NULL && SoundMgr::SIsSpeechSyllableEntry(ITalkRecept::m_pOwner)) {
+    if (ITalkRecept::GetOwner() != NULL && SoundMgr::SIsSpeechSyllableEntry(ITalkRecept::GetOwner())) {
         if (m_Flags.Test(FLAG_UNKNOWN_3)) {
             NpcTalkRecept** end = m_Partners.m_pEnd;
             for (NpcTalkRecept** it = m_Partners.m_pBegin; it != end; ++it) {
@@ -2170,7 +2170,7 @@ void NpcTalkRecept::OnNode(const libms::FlowNode& node)
     }
     m_Flags.Set(FLAG_CHECK_DONE, false);
     if (m_Flags.Test(FLAG_CHECK_CLOSE) && m_Flags.Test(FLAG_CHECK_NO_NAME)) {
-        script::TalkSystem* talk = ITalkRecept::m_pOwner;
+        script::TalkSystem* talk = ITalkRecept::GetOwner();
         if (talk->CanQuit(false)) {
             talk->RequestQuit(0, false, true);
         }
@@ -2254,7 +2254,7 @@ void NpcTalkRecept::OnTag12(const script::Tag* tag)
         break;
     case 9: // the speaker of the next message
         SetNextSpeaker(0);
-        ITalkRecept::m_pOwner->RequestQuit(2, false, true);
+        ITalkRecept::GetOwner()->RequestQuit(2, false, true);
         break;
     }
 }
@@ -2304,8 +2304,8 @@ bool NpcTalkRecept::HasMood() const
 // 0x007145C0 (name is ours)
 const sead::FixedSafeString<32>* NpcTalkRecept::GetFlowName() const
 {
-    if (IFlowRecept::m_pOwner != NULL && IFlowRecept::m_pOwner->m_pCurrent != NULL) {
-        return IFlowRecept::m_pOwner->m_pCurrent->GetName();
+    if (IFlowRecept::GetOwner() != NULL && IFlowRecept::GetOwner()->GetCurrent() != NULL) {
+        return IFlowRecept::GetOwner()->GetCurrent()->GetName();
     }
     return NULL;
 }
@@ -2313,7 +2313,7 @@ const sead::FixedSafeString<32>* NpcTalkRecept::GetFlowName() const
 // 0x007145F8 (name is ours)
 const sead::FixedSafeString<32>* NpcTalkRecept::GetMessageFile() const
 {
-    return ITalkRecept::m_pOwner != NULL ? ITalkRecept::m_pOwner->GetMessageFile() : NULL;
+    return ITalkRecept::GetOwner() != NULL ? ITalkRecept::GetOwner()->GetMessageFile() : NULL;
 }
 
 // 0x0029323C (name is ours) the money of the talk of a villager goes

@@ -42,7 +42,8 @@ sead::Heap* Mgr::s_pFlowHeap;
 void Mgr::CreateHeaps(sead::Heap* parent)
 {
     s_pLibmsHeap = sead::ExpHeap::create(0x400, "ScriptHeapLibms", parent, sead::Heap::HEAP_DIRECTION_FORWARD, true);
-    s_pStaticHeap = sead::ExpHeap::create(0x107C00, "ScriptHeapStatic", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
+    s_pStaticHeap =
+        sead::ExpHeap::create(0x107C00, "ScriptHeapStatic", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     s_pMsgHeap = sead::ExpHeap::create(0x6B800, "ScriptHeapMsg", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     s_pMailHeap = sead::ExpHeap::create(0x25800, "ScriptHeapMail", parent, sead::Heap::HEAP_DIRECTION_FORWARD, true);
     s_pFlowHeap = sead::ExpHeap::create(0xA000, "ScriptHeapFlow", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
@@ -292,5 +293,10 @@ u32 script::Mgr::GetHeapSize()
 TalkSystem* script::Mgr::GetTalk() const
 {
     return m_pTalk;
+}
+
+FlowSystem* script::Mgr::GetFlow() const
+{
+    return m_pFlow;
 }
 } // namespace script

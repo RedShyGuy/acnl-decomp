@@ -259,8 +259,8 @@ struct RemoveUnderFunctor {
             GetGardenPlus()->data.townData.unk_0x1AE90.strc.GetId() == structure) {
             GetGardenData()->townData.unk_0x1AE90.Clear();
         }
-        if (GetProject()->IsState4() && GetProject()->strcs.xCoord == entry.unitX &&
-            GetProject()->strcs.yCoord == entry.unitZ && GetProject()->strcs.GetId() == structure) {
+        if (GetProject()->IsState4() && GetProject()->GetStrc()->GetX() == entry.unitX &&
+            GetProject()->GetStrc()->GetY() == entry.unitZ && GetProject()->GetStrc()->GetId() == structure) {
             GetGardenData()->townData.nextPwpToBuild.Clear();
         }
     }
@@ -417,8 +417,8 @@ s32 GetStructureBuildState(s32 nameNumber)
             return 2;
         }
     }
-    if (GetProject()->unk_0x2 != 0 && !GetProject()->IsState4() &&
-        GetStructureNameNumber(GetProject()->strcs.GetId()) == nameNumber) {
+    if (GetProject()->GetState() != 0 && !GetProject()->IsState4() &&
+        GetStructureNameNumber(GetProject()->GetStrc()->GetId()) == nameNumber) {
         return 1;
     }
     return 0;
@@ -451,8 +451,8 @@ void ResetEventStructures()
 bool IsProjectStructureAt(s32 x, s32 z, u8 structure)
 {
     bool result = false;
-    if ((GetProject()->unk_0x2 == 1 || GetProject()->IsPaid()) && GetProject()->strcs.xCoord == x &&
-        GetProject()->strcs.yCoord == z && GetProject()->strcs.GetId() == structure) {
+    if ((GetProject()->GetState() == 1 || GetProject()->IsPaid()) && GetProject()->GetStrc()->GetX() == x &&
+        GetProject()->GetStrc()->GetY() == z && GetProject()->GetStrc()->GetId() == structure) {
         result = true;
     }
     return result;
@@ -642,7 +642,7 @@ u32 CountBuiltPublicWorks()
     if (museumShop != NULL && *museumShop == 1) {
         count++;
     }
-    if (GetProject()->unk_0x2 == 1) {
+    if (GetProject()->GetState() == 1) {
         count--;
     }
     return count;
@@ -847,9 +847,9 @@ void PlaceTownStructure(s32 x, s32 z, u8 structure)
     Func5282E0(&unit, structure, FIELD_NAME_TOWN, true);
     const s32 index = GetGardenData()->strcData.AddStrc(structure, x, z);
     RegisterStrcUnits(STRC_UNIT_MAP_TOWN, x, z, structure, index);
-    if (IsBridgeStructure(structure) && GetProject()->unk_0x2 != 0 && !GetProject()->IsState4() &&
-        GetProject()->strcs.GetId() == structure && GetProject()->strcs.xCoord == x &&
-        GetProject()->strcs.yCoord == z) {
+    if (IsBridgeStructure(structure) && GetProject()->GetState() != 0 && !GetProject()->IsState4() &&
+        GetProject()->GetStrc()->GetId() == structure && GetProject()->GetStrc()->GetX() == x &&
+        GetProject()->GetStrc()->GetY() == z) {
         // (the bridge that is being built)
         Func6F9E80(x + GetProject()->unk_0x0, z + GetProject()->unk_0x1);
     }
@@ -942,9 +942,10 @@ void ResetTownJmpUnits()
 void ApplyTownStructureUnits(bool isPlaced, bool isFenceLockForced)
 {
     ApplyBookUnits(GetBook(ADDRESS_BOOK_VILLAGE), FIELD_NAME_TOWN, isPlaced);
-    if (GetProject()->unk_0x2 != 0 && !GetProject()->IsState4() && IsBridgeStructure(GetProject()->strcs.GetId())) {
-        Func6F9E80(GetProject()->strcs.xCoord + GetProject()->unk_0x0,
-                   GetProject()->strcs.yCoord + GetProject()->unk_0x1);
+    if (GetProject()->GetState() != 0 && !GetProject()->IsState4() &&
+        IsBridgeStructure(GetProject()->GetStrc()->GetId())) {
+        Func6F9E80(GetProject()->GetStrc()->GetX() + GetProject()->unk_0x0,
+                   GetProject()->GetStrc()->GetY() + GetProject()->unk_0x1);
     }
     ApplyBookUnits(GetBook(ADDRESS_BOOK_EVENT), FIELD_NAME_TOWN, isPlaced);
     VillageSpBook* special = static_cast<VillageSpBook*>(GetBook(ADDRESS_BOOK_VILLAGE_SP));
@@ -972,8 +973,8 @@ void CountStructures()
         s_StructureCounts[structure] = count;
     }
     // (the project is counted as a structure of the town once it is paid)
-    if (GetProject()->unk_0x2 == 1 || GetProject()->IsPaid()) {
-        const u8 id = GetProject()->strcs.GetId();
+    if (GetProject()->GetState() == 1 || GetProject()->IsPaid()) {
+        const u8 id = GetProject()->GetStrc()->GetId();
         if (id < STRUCTURE_EMPTY_SPACE && s_StructureCounts[id] != 0) {
             s_StructureCounts[id]--;
         }
@@ -1094,7 +1095,8 @@ void UpdatePublicWorks(bool isNewDay)
             if (IsBridgeStructure(removed.GetId())) {
                 Field* field = stage::GetField(FIELD_NAME_TOWN);
                 if (field != NULL) {
-                    const s8* footprint = GetStructureFootprint(GetGardenPlus()->data.townData.unk_0x1AE90.strc.GetId());
+                    const s8* footprint =
+                        GetStructureFootprint(GetGardenPlus()->data.townData.unk_0x1AE90.strc.GetId());
                     FieldRect rect(Vector2i(footprint[0], footprint[1]), Vector2i(footprint[2], footprint[3]));
                     rect += Vector2i(GetGardenPlus()->data.townData.unk_0x1AE90.strc.xCoord,
                                      GetGardenPlus()->data.townData.unk_0x1AE90.strc.yCoord);
@@ -1265,11 +1267,12 @@ void CreateAddressBooks()
 // 0x00244434 (name is ours)
 void CheckProjectSite()
 {
-    if (GetProject()->unk_0x2 == 0) {
+    if (GetProject()->GetState() == 0) {
         return;
     }
     AddressBook* village = GetBook(ADDRESS_BOOK_VILLAGE);
-    const AddressBook::Iterator it = FindEntryAt(village, GetProject()->strcs.xCoord, GetProject()->strcs.yCoord);
+    const AddressBook::Iterator it =
+        FindEntryAt(village, GetProject()->GetStrc()->GetX(), GetProject()->GetStrc()->GetY());
     if (it == GetAddressBookEnd(village)) {
         GetGardenData()->townData.nextPwpToBuild.Clear();
     }

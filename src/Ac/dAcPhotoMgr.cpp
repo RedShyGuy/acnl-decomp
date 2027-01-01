@@ -70,7 +70,7 @@ void AcPhotoMgr::CalcShutter()
 void AcPhotoMgr::OnPageEnd(u8)
 {
     if (m_State == STATE_TALK) {
-        m_pOwner->RequestQuit(0, false, false);
+        GetOwner()->RequestQuit(0, false, false);
     }
 }
 
@@ -78,7 +78,7 @@ void AcPhotoMgr::OnPageEnd(u8)
 void AcPhotoMgr::UpdateTalk()
 {
     bool isTalkDone = false;
-    if (m_Timer > 0 && m_pOwner->IsClosed()) {
+    if (m_Timer > 0 && GetOwner()->IsClosed()) {
         isTalkDone = true;
     }
     bool isReady = false;
@@ -108,7 +108,7 @@ void AcPhotoMgr::UpdateTalk()
 void AcPhotoMgr::BeginTalk()
 {
     m_Frame.ResetCount();
-    m_pOwner->Next(true);
+    GetOwner()->Next(true);
     if (!m_IsReactionOpen) {
         bool isOpen = false;
         const SvPlayer* player = PlayerGetOwnSvPlayer();
@@ -236,7 +236,7 @@ void AcPhotoMgr::UpdateOpenPassport()
 // 0x0018E07C (name is ours)
 void AcPhotoMgr::BeginStart()
 {
-    script::Mgr::s_pInstance->m_pTalk->SetRecept(this);
+    script::Mgr::s_pInstance->GetTalk()->SetRecept(this);
     SetFile("NPC_Obj_Common");
 }
 
@@ -249,7 +249,7 @@ void AcPhotoMgr::BeginCount()
 // 0x0018E0C0 (name is ours)
 void AcPhotoMgr::BeginEnd()
 {
-    script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
+    script::Mgr::s_pInstance->GetTalk()->ReleaseRecept();
     stage::GetTransitionMgr()->TransitionByEntrance(0, 0, 0, 1, 1);
 }
 

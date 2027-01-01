@@ -43,10 +43,10 @@ u8 NextPwpAccessor::GetUnitZ() const
 // 0x00314A50 (name is ours)
 bool NextPwpAccessor::IsInProgress() const
 {
-    if (GetNextPwp()->unk_0x2 == 0) {
-        return false;
+    if (GetNextPwp()->GetState() != 0 && !GetNextPwp()->IsState4()) {
+        return true;
     }
-    return !GetNextPwp()->IsState4();
+    return false;
 }
 
 // 0x0070BE20 (name is ours)

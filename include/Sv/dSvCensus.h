@@ -12,8 +12,8 @@
 u32 SvGetCurrentTownSlot();
 
 struct SvCensusValue {
-    /* 0x0000 */ u32 totalPlayerStat; // All player stats combined
-    /* 0x0004 */ u32 playerStats[4]; // For each player
+    /* 0x0000 */ s32 totalPlayerStat; // All player stats combined
+    /* 0x0004 */ s32 playerStats[4]; // For each player
 
     // (inline; name is ours) everything 0
     void Clear()
@@ -315,9 +315,9 @@ enum SvCensusJunk {
 
 // the limits of the census values (names are ours): most values, the counts (the catches and several values), the public
 // works projects
-const u32 CENSUS_VALUE_MAX = 999999999;
-const u32 CENSUS_COUNT_MAX = 9999;
-const u32 CENSUS_PUBLIC_WORKS_MAX = 99;
+const s32 CENSUS_VALUE_MAX = 999999999;
+const s32 CENSUS_COUNT_MAX = 9999;
+const s32 CENSUS_PUBLIC_WORKS_MAX = 99;
 
 struct SvCensus {
     /* 0x0000 */ SvCensusValue bellsEarned;
@@ -401,14 +401,14 @@ struct SvCensus {
     /* 0x0618 */ SvCensusValue meowCouponsSpent;
     /* 0x062C */ SvCensusValue unk_0x62C; // NON_PLAYER_SPECIFIC / KOKT82
     // the catch counts: all players, then per player [index][town slot]
-    /* 0x0640 */ u32 insectCatchCounts[INSECT_NUM];
-    /* 0x0760 */ u32 insectCatchCountsPerPlayer[INSECT_NUM][4];
-    /* 0x0BE0 */ u32 fishCatchCounts[FISH_NUM];
-    /* 0x0D00 */ u32 fishCatchCountsPerPlayer[FISH_NUM][4];
-    /* 0x1180 */ u32 junkCatchCounts[JUNK_NUM];
-    /* 0x118C */ u32 junkCatchCountsPerPlayer[JUNK_NUM][4];
-    /* 0x11BC */ u32 seaCreatureCatchCounts[SEA_CREATURE_NUM];
-    /* 0x1234 */ u32 seaCreatureCatchCountsPerPlayer[SEA_CREATURE_NUM][4];
+    /* 0x0640 */ s32 insectCatchCounts[INSECT_NUM];
+    /* 0x0760 */ s32 insectCatchCountsPerPlayer[INSECT_NUM][4];
+    /* 0x0BE0 */ s32 fishCatchCounts[FISH_NUM];
+    /* 0x0D00 */ s32 fishCatchCountsPerPlayer[FISH_NUM][4];
+    /* 0x1180 */ s32 junkCatchCounts[JUNK_NUM];
+    /* 0x118C */ s32 junkCatchCountsPerPlayer[JUNK_NUM][4];
+    /* 0x11BC */ s32 seaCreatureCatchCounts[SEA_CREATURE_NUM];
+    /* 0x1234 */ s32 seaCreatureCatchCountsPerPlayer[SEA_CREATURE_NUM][4];
 
     // (inline in the constructor of SvCensusData)
     SvCensus() { Clear(); }

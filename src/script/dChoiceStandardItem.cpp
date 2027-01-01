@@ -151,6 +151,19 @@ bool ChoiceStandardItem::IsReady() const
 {
     return !const_cast<ItemSelectWindow&>(m_Window).IsBusy();
 }
+
+// The window of the list; armlink replaced every call by its only instruction and left it out.
+ItemSelectWindow* ChoiceStandardItem::GetWindow()
+{
+    return &m_Window;
+}
+
+// The pane the window opens next to; armlink replaced every call by its only instruction and left it out.
+void ChoiceStandardItem::SetAttachPane(nw::lyt::Pane* pane)
+{
+    m_Window.m_pAttachPane = pane;
+}
+
 // 0x002BA998
 void script::ChoiceStandardItem::Draw()
 {

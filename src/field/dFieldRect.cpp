@@ -58,6 +58,11 @@ void FieldRect::Include(const Vector2i& pos)
     max.y = max.y > pos.y ? max.y : pos.y;
 }
 
+// 0x0052F8AC
+FieldRect::FieldRect(const Vector2i& min_, const Vector2i& max_) : min(min_.x, min_.y), max(max_.x, max_.y)
+{
+}
+
 // 0x0052F8D0
 FieldRect::FieldRect(const FieldRect& other) : min(other.min.x, other.min.y), max(other.max.x, other.max.y)
 {
@@ -72,6 +77,12 @@ bool operator!=(const FieldRect::iterator& left, const FieldRect::iterator& righ
         isEqual = true;
     }
     return !isEqual;
+}
+
+// 0x00748EFC
+Vector2i& FieldRect::iterator::operator*()
+{
+    return m_Position;
 }
 
 // 0x00748F04 | libgarden [tier A]
@@ -108,6 +119,12 @@ bool FieldRect::Contains(const Vector2i& pos) const
         return true;
     }
     return false;
+}
+
+// 0x00748F64
+const Vector2i& FieldRect::iterator::operator*() const
+{
+    return m_Position;
 }
 
 // 0x00748F74

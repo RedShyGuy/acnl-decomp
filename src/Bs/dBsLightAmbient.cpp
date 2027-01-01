@@ -60,13 +60,13 @@ oml::framework::Result BsLightAmbient::Finalize()
 // 0x002567F0 (name is ours)
 void BsLightAmbient::SetEnabled(bool isEnabled)
 {
-    m_Light.m_ResLight.ptr()->isLightEnabled = isEnabled;
+    m_Light.GetResLight().ptr()->isLightEnabled = isEnabled;
 }
 
 // 0x00719244 (name is ours)
 bool BsLightAmbient::IsEnabled()
 {
-    return m_Light.m_ResLight.ptr()->isLightEnabled;
+    return m_Light.GetResLight().ptr()->isLightEnabled;
 }
 
 // 0x00256830

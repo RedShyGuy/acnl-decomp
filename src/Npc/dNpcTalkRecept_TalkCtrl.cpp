@@ -469,13 +469,14 @@ void NpcTalkRecept::TalkCtrl::ApplyNextState()
 // 0x0023ACCC (name is ours)
 void NpcTalkRecept::TalkCtrl::UpdateMessages(u8 emoticonPhase, u8 checkPhase)
 {
-    if (m_pOwner->ITalkRecept::m_pOwner == NULL) {
+    if (m_pOwner->ITalkRecept::GetOwner() == NULL) {
         return;
     }
     NpcTalkRecept* owner = m_pOwner;
-    if ((owner->IFlowRecept::m_pOwner != NULL && !owner->IFlowRecept::m_pOwner->IsFinished()) || owner->m_IsStarted ||
+    if ((owner->IFlowRecept::GetOwner() != NULL && !owner->IFlowRecept::GetOwner()->IsFinished()) ||
+        owner->m_IsStarted ||
         owner->m_pHook != NULL ||
-        (owner->ITalkRecept::m_pOwner != NULL && !owner->ITalkRecept::m_pOwner->IsFinished())) {
+        (owner->ITalkRecept::GetOwner() != NULL && !owner->ITalkRecept::GetOwner()->IsFinished())) {
         m_IsLookEnabled = true;
         m_pOwner->m_IsStarted = false;
         return;

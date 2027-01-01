@@ -100,8 +100,8 @@ void DragIconControl::UpdateItemWindow(script::ChoiceStandardItem* choice)
     } else {
         isNameVisible = (IsSelectOkDone() || IsSelectOkOngoing()) && m_pDropTarget != NULL;
     }
-    choice->m_Window.SetNameVisible(isNameVisible);
-    choice->m_Window.m_pAttachPane = m_pCurrent != NULL ? GetCurrentIcon()->GetParentPane() : NULL;
+    choice->GetWindow()->SetNameVisible(isNameVisible);
+    choice->SetAttachPane(m_pCurrent != NULL ? GetCurrentIcon()->GetParentPane() : NULL);
     nn::math::VEC3 position;
     if (m_pCurrent != NULL) {
         const nw::lyt::Pane* pane = GetCurrentIcon()->GetIconPane();
@@ -109,7 +109,7 @@ void DragIconControl::UpdateItemWindow(script::ChoiceStandardItem* choice)
         position.y = pane->m_GlbMtx.m[1][3];
         position.z = pane->m_GlbMtx.m[2][3];
     }
-    choice->m_Window.m_AttachPosition = position;
+    choice->GetWindow()->m_AttachPosition = position;
 }
 
 // 0x0029B760 slot 0x38
@@ -824,6 +824,23 @@ s32 DragIconControl::GetNameIndex(s32 current, s32 pending)
         return GetSelectedIndex();
     }
     return current;
+}
+
+// 0x0071BA88
+s32 DragIconControl::GetDropTargetIndex() const
+{
+    return m_pDropTarget != NULL ? m_pDropTarget->m_Index : -1;
+}
+
+// 0x0071BA9C
+void DragIconControl::GetCurrentPosition(nn::math::VEC3* pos)
+{
+    if (m_pCurrent != NULL) {
+        const nw::lyt::Pane* pane = GetCurrentIcon()->GetIconPane();
+        pos->x = pane->m_GlbMtx.m[0][3];
+        pos->y = pane->m_GlbMtx.m[1][3];
+        pos->z = pane->m_GlbMtx.m[2][3];
+    }
 }
 
 // 0x0071BAD4

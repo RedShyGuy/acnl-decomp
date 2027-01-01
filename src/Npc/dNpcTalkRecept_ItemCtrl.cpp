@@ -666,7 +666,8 @@ bool NpcTalkRecept::ItemCtrl::UpdateNpcPutAway(NpcTalkRecept* owner, const Event
     HumanModel* model = npc->m_pModel;
     if (model->IsAnimFinished(HumanModel::ANIM_SLOT_BODY)) {
         m_Count++;
-        if ((event->kind == Event::KIND_BUY || event->kind == Event::KIND_SELL || event->kind == Event::KIND_EXCHANGE) &&
+        if ((event->kind == Event::KIND_BUY || event->kind == Event::KIND_SELL ||
+            event->kind == Event::KIND_EXCHANGE) &&
             m_Count < 2) {
             SetState(STATE_NPC_PASS, owner, event);
             return false;
@@ -1354,7 +1355,7 @@ bool NpcTalkRecept::ItemCtrl::UpdatePlayerPlant(NpcTalkRecept* owner, const Even
     case 1:
         if (GetHandState() == BsHandItem::Item::STATE_FREE && strcMgr != NULL) {
             strcMgr->Func6DD878();
-            if (npc != NULL && npc->m_Index == PROC_AC_NPC_SP_SECRETARY_PLANT_TREE) {
+            if (npc != NULL && npc->GetIndex() == PROC_AC_NPC_SP_SECRETARY_PLANT_TREE) {
                 reinterpret_cast<SecretaryPlantTreeView*>(npc)->m_Unknown2671 = true;
             }
             m_Step++;
@@ -1695,7 +1696,7 @@ s32 NpcTalkRecept::ItemCtrl::Update(NpcTalkRecept* owner, const Event* event, Bs
             break;
         }
         SetState(state, owner, event);
-        script::TalkSystem* talk = owner->ITalkRecept::m_pOwner;
+        script::TalkSystem* talk = owner->ITalkRecept::GetOwner();
         if (talk != NULL && talk->CanQuit(false)) {
             talk->RequestQuit(0, false, true);
         }

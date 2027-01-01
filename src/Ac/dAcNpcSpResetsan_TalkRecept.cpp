@@ -130,7 +130,7 @@ s32 AcNpcSpResetsan::TalkRecept::vf_0x154(u32* index, u32 param)
 
 void AcNpcSpResetsan::TalkRecept::QuitTalk(bool isNext)
 {
-    script::TalkSystem* talk = ITalkRecept::m_pOwner;
+    script::TalkSystem* talk = ITalkRecept::GetOwner();
     if (talk != NULL && talk->CanQuit(false)) {
         talk->RequestQuit(0, false, isNext);
     }
@@ -140,7 +140,7 @@ void AcNpcSpResetsan::TalkRecept::QuitTalk(bool isNext)
 s32 AcNpcSpResetsan::TalkRecept::EventAppear()
 {
     AcNpcSpResetsan* npc = static_cast<AcNpcSpResetsan*>(m_pNpc);
-    script::TalkSystem* talk = ITalkRecept::m_pOwner;
+    script::TalkSystem* talk = ITalkRecept::GetOwner();
     switch (GetEventState()) {
     case 0:
         QuitTalk(false);
@@ -168,7 +168,7 @@ s32 AcNpcSpResetsan::TalkRecept::EventAppear()
 s32 AcNpcSpResetsan::TalkRecept::EventDive()
 {
     AcNpcSpResetsan* npc = static_cast<AcNpcSpResetsan*>(m_pNpc);
-    script::TalkSystem* talk = ITalkRecept::m_pOwner;
+    script::TalkSystem* talk = ITalkRecept::GetOwner();
     switch (GetEventState()) {
     case 0:
         QuitTalk(false);
@@ -224,7 +224,7 @@ s32 AcNpcSpResetsan::TalkRecept::EventPlSelectAppear()
 {
     AcNpcSpResetsan* npc = static_cast<AcNpcSpResetsan*>(m_pNpc);
     ResetsanPlSelectNpc* other = npc->m_pPlSelectNpc;
-    script::TalkSystem* talk = ITalkRecept::m_pOwner;
+    script::TalkSystem* talk = ITalkRecept::GetOwner();
     switch (GetEventState()) {
     case 0:
         QuitTalk(false);

@@ -64,8 +64,15 @@ public:
     struct TreeNode
     {
         TreeNode(); // 0x005222D8
-        // (inline; a copy of the original)
-        Process* GetProcess() const { return process; } // 0x007488D4
+        // (armlink replaced the calls of these by their only instruction and left out the ones without an address)
+        TreeNode* GetParent() const;
+        TreeNode* GetChild() const;
+        TreeNode* GetNext() const;
+        Process* GetProcess() const; // 0x007488D4
+        void SetProcess(Process* newProcess);
+        // the next node in preorder / the next node after the children
+        TreeNode* GetNextPreorder() const; // 0x007488DC
+        TreeNode* GetNextSkipChildren() const; // 0x00748928
 
         Process* process;     // 0x00
         TreeNode* parent;     // 0x04
@@ -81,13 +88,13 @@ public:
         bool Add(TreeNode* node, TreeNode* parent); // 0x00522190
         // false without a node or for a node with children
         bool Remove(TreeNode* node); // 0x0052221C
-        // (inline; copies of the original) the next node in preorder / the next node after the children
-        static TreeNode* Next(TreeNode* node); // 0x007488DC
-        static TreeNode* NextSkipChildren(TreeNode* node); // 0x00748928
         // the first node after start (NULL: from the top) of a process of that class
-        TreeNode* Find(ProcessIndex index, TreeNode* start) const; // 0x0074885C
+        TreeNode* Find(ProcessIndex index, const TreeNode* start) const; // 0x0074885C
         // the processes of that class
         s32 Count(ProcessIndex index) const; // 0x0074880C
+
+        // (armlink replaced the calls of it by its only instruction and left it out)
+        TreeNode* GetRoot() const;
 
         TreeNode* m_pRoot; // 0x0
     };
@@ -98,8 +105,12 @@ public:
         // both priorities (the new one takes effect with ApplyPriority)
         void SetPriority(u16 priority); // 0x005222A4
         void ApplyPriority(); // 0x005222B0
-        // (inline; a copy of the original)
-        bool IsPriorityChanged() const { return newPriority != priority; } // 0x007488BC
+        bool IsPriorityChanged() const; // 0x007488BC
+        // (armlink replaced the calls of these by their only instruction and left them out)
+        ListNode* GetNext() const;
+        u16 GetPriority() const;
+        Process* GetProcess() const;
+        void SetProcess(Process* newProcess);
 
         ListNode* prev;       // 0x00
         ListNode* next;       // 0x04
@@ -114,8 +125,13 @@ public:
         bool PushFront(ListNode* node); // 0x00521408
         bool Remove(ListNode* node); // 0x00521438
         bool PushBack(ListNode* node); // 0x005214A0
+        // behind prev (NULL: at the front; only called inline)
+        bool Insert(ListNode* node, ListNode* prev);
         // behind the nodes with a lower or equal priority
         bool InsertSorted(ListNode* node); // 0x005214D0
+
+        // (armlink replaced the calls of it by its only instruction and left it out)
+        ListNode* GetHead() const;
 
         ListNode* m_pHead; // 0x0
         ListNode* m_pTail; // 0x4
@@ -146,6 +162,10 @@ public:
     // the steps of the lists; always true
     bool InitializeAll(); // 0x00520CB4
     bool FinalizeAll(); // 0x00520E88
+    // (inline) the nodes of a new process into the tree and the list of all processes
+    void AddNodes(Process* process, TreeNode* parent);
+    // (inline) the process of the node leaves the tree and the lists and is destroyed
+    void DestroyProcess(ListNode* node);
     // a stopped process into the finalize list, the flags of the parent for the others, new priorities
     void UpdateProcess(TreeNode* node); // 0x0052177C
     // the children of the process of the handle calc / draw or not
@@ -169,14 +189,51 @@ public:
     // the slot of a handle (the second round of handles uses the upper half of the slots)
     static u32 GetSlot(u32 handle)
     {
-        if (handle < static_cast<u32>(PROCESS_MAX)) {
-            return handle & (PROCESS_MAX - 1);
+        if (handle >= static_cast<u32>(PROCESS_MAX)) {
+            const s32 slot = handle % PROCESS_MAX;
+            if (slot < PROCESS_MAX / 2) {
+                return slot + PROCESS_MAX / 2;
+            }
         }
-        s32 slot = handle & (PROCESS_MAX - 1);
-        if (slot < PROCESS_MAX / 2) {
-            slot += PROCESS_MAX / 2;
-        }
-        return slot;
+        return handle % PROCESS_MAX;
+    }
+
+    // (inline) the nodes of a process
+    TreeNode* GetTreeNode(const Process* process)
+    {
+        return &m_TreeNodes[GetSlot(process->GetHandle())];
+    }
+    const TreeNode* GetTreeNode(const Process* process) const
+    {
+        return &m_TreeNodes[GetSlot(process->GetHandle())];
+    }
+    ListNode* GetCalcNode(const Process* process)
+    {
+        return &m_CalcNodes[GetSlot(process->GetHandle())];
+    }
+    ListNode* GetDrawNode(const Process* process)
+    {
+        return &m_DrawNodes[GetSlot(process->GetHandle())];
+    }
+    ListNode* GetProcessNode(const Process* process)
+    {
+        return &m_ProcessNodes[GetSlot(process->GetHandle())];
+    }
+    // (inline) the other flags of a handle
+    bool IsPaused(s32 handle) const
+    {
+        const bool isPaused = (m_Flags[GetSlot(handle)] & FLAG_PAUSED) != 0;
+        return isPaused;
+    }
+    bool IsHidingChildren(s32 handle) const
+    {
+        const bool isHidingChildren = (m_Flags[GetSlot(handle)] & FLAG_HIDE_CHILDREN) != 0;
+        return isHidingChildren;
+    }
+    bool IsHidden(s32 handle) const
+    {
+        const bool isHidden = (m_Flags[GetSlot(handle)] & FLAG_HIDDEN) != 0;
+        return isHidden;
     }
 
     static ProcessManager* s_pInstance;

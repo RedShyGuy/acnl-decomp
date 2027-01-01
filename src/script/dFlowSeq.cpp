@@ -633,6 +633,12 @@ void FlowSeq::OnJump(libms::Flow* flow, const libms::FlowNode& node)
     m_IsEnd = 1;
 }
 
+// 0x0075D650 (name is ours)
+const sead::FixedSafeString<32>* FlowSeq::GetName() const
+{
+    return &m_Name;
+}
+
 // 0x005F559C slot 0x00 (name after the RTTI)
 // 0x005F5560 (deleting dtor)
 FlowSeq::~FlowSeq()

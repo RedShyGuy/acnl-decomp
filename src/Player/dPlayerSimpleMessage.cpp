@@ -73,7 +73,7 @@ void PlayerSimpleMessage::Update()
 {
     if (m_IsActive)
     {
-        script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+        script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
         if (m_IsTimerRequested && talk != NULL)
         {
             m_IsTimerRequested = false;
@@ -122,14 +122,14 @@ void PlayerSimpleMessage::Update()
             m_Fanfare = FANFARE_NONE;
         }
         Func5C22B4(false);
-        script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+        script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
         const char* error = "SYS_Error";
         if (std::strncmp(m_File.getCString(), error, std::strlen(error)) == 0)
         {
             talk->SetOpenSound(ERROR_OPEN_SOUND);
         }
         talk->SetRecept(this);
-        m_pOwner->Next(true);
+        GetOwner()->Next(true);
         m_IsActive = true;
         m_Unknown79_3 = true;
         m_IsTimerRequested = false;
@@ -275,7 +275,7 @@ void PlayerSimpleMessage::OnBegin(u8)
 // 0x002FAE00 slot 0xA4
 void PlayerSimpleMessage::OnPageEnd(u8)
 {
-    script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+    script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
     if (talk == NULL || !talk->IsJumpEnd() || m_PageIndex >= PAGE_NUM)
     {
         return;
@@ -298,7 +298,7 @@ void PlayerSimpleMessage::OnChoice(const script::ChoiceItem*, s32 cursor)
         s32 number = numbers[cursor];
         if (number >= 1)
         {
-            script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+            script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
             if (talk != NULL)
             {
                 talk->Jump(number, NULL, NULL, JUMP_MODE);
@@ -320,7 +320,7 @@ void PlayerSimpleMessage::OnEnd()
     {
         return;
     }
-    script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+    script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
     if (talk != NULL && talk->IsJumpEnd())
     {
         m_IsEndCallRequested = false;

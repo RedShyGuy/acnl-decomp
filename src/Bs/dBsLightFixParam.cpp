@@ -14,7 +14,7 @@ oml::framework::Result BsLightFixParam::Initialize()
     sead::FixedSafeString<256> path;
     if (stage::GetLightKind(stage::GetCurrent()) == stage::LIGHT_KIND_MUSEUM_FISH) {
         if (stage::GetCurrent() == stage::NAME_MUSEUM_FISH_1) {
-            if (m_Arg == 1) {
+            if (GetArg() == 1) {
                 sead::StringFormatter formatter(&path);
                 formatter.append("Light/Museum_Fish_1_fish.bltpf").flush();
             } else {
@@ -22,7 +22,7 @@ oml::framework::Result BsLightFixParam::Initialize()
                 formatter.append("Light/Museum_Fish_1.bltpf").flush();
             }
         } else {
-            if (m_Arg == 1) {
+            if (GetArg() == 1) {
                 sead::StringFormatter formatter(&path);
                 formatter.append("Light/Museum_Fish_fish.bltpf").flush();
             } else {

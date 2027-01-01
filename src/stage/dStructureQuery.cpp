@@ -199,9 +199,9 @@ bool IsStructurePlaced(u8 structure)
 {
     s32 x = 0;
     s32 z = 0;
-    if (GetGardenPlus()->data.townData.nextPwpToBuild.unk_0x2 != 0 &&
+    if (GetGardenPlus()->data.townData.nextPwpToBuild.GetState() != 0 &&
         !GetGardenPlus()->data.townData.nextPwpToBuild.IsState4() &&
-        GetGardenPlus()->data.townData.nextPwpToBuild.strcs.GetId() == structure) {
+        GetGardenPlus()->data.townData.nextPwpToBuild.GetStrc()->GetId() == structure) {
         // the project of the structure is not built yet (the town hall, the station and the museum are moved)
         bool isMoved = false;
         if (IsTownHallStructure(structure)) {

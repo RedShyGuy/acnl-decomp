@@ -109,7 +109,7 @@ bool MenuBase::CanInitialize() const
     MenuBase* self = const_cast<MenuBase*>(this);
     AddToMenuList(&self->m_List);
     self->m_List.m_pMenu = self;
-    self->m_Kind = m_Arg;
+    self->m_Kind = GetArg();
     return true;
 }
 

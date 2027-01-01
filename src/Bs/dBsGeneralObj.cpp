@@ -98,7 +98,7 @@ oml::framework::Result BsGeneralObj::UpdateFinalize()
 // 0x001F93FC
 bool BsGeneralObj::StartFinalize()
 {
-    ClearGeneralObjId(m_Arg);
+    ClearGeneralObjId(GetArg());
     return true;
 }
 

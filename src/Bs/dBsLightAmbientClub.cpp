@@ -143,13 +143,13 @@ oml::framework::Result BsLightAmbientClub::Finalize()
 // 0x002D7134 (name is ours)
 void BsLightAmbientClub::SetEnabled(bool isEnabled)
 {
-    m_Light.m_ResLight.ptr()->isLightEnabled = isEnabled;
+    m_Light.GetResLight().ptr()->isLightEnabled = isEnabled;
 }
 
 // 0x007210B4 (name is ours)
 bool BsLightAmbientClub::IsEnabled()
 {
-    return m_Light.m_ResLight.ptr()->isLightEnabled;
+    return m_Light.GetResLight().ptr()->isLightEnabled;
 }
 
 // 0x002D7174

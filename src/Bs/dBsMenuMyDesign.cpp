@@ -286,10 +286,10 @@ void BsMenuMyDesign::State_Main()
         m_IsBusy = true;
         if (control->IsSelectOkDone() && control->m_pDropTarget != NULL) {
             // a design was dropped onto another one
-            m_Choice.m_Window.m_pAttachPane = control->GetCurrentParentPane();
+            m_Choice.SetAttachPane(control->GetCurrentParentPane());
             nn::math::VEC3 position;
             control->GetCurrentPosition(&position);
-            m_Choice.m_Window.m_AttachPosition = position;
+            m_Choice.GetWindow()->m_AttachPosition = position;
             BuildDropChoices();
             Change(&BsMenuMyDesign::State_DragSelectWait);
             BsMenuTab::s_Flags |= BsMenuTab::DO_NOT_UPDATE_BUTTONS;
@@ -326,9 +326,9 @@ void BsMenuMyDesign::State_Main()
 // 0x00258700 警告表示
 void BsMenuMyDesign::State_Warning()
 {
-    if (m_pOwner->IsFinished()) {
-        script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
-        if (m_Choice.m_Window.m_HandMode != 1) {
+    if (GetOwner()->IsFinished()) {
+        script::Mgr::s_pInstance->GetTalk()->ReleaseRecept();
+        if (m_Choice.GetWindow()->m_HandMode != 1) {
             BsMenuMgr::Get()->m_pBsHandCursor->Disable();
         } else {
             BsMenuMgr::Get()->m_pBsHandCursor->Enable();
@@ -388,8 +388,8 @@ void BsMenuMyDesign::DecideSpread()
 {
     const script::ChoiceItem* item = m_SubChoice.CallGetChosenItem();
     m_SubChoice.CallGetCursor();
-    if (item->m_Data != SPREAD_QUIT) {
-        if (!CheckPrivateRoom(s_SpreadMessages[item->m_Data], SYS_ERROR_EXHIBITION_COMPANY)) {
+    if (item->GetData() != SPREAD_QUIT) {
+        if (!CheckPrivateRoom(s_SpreadMessages[item->GetData()], SYS_ERROR_EXHIBITION_COMPANY)) {
             return;
         }
         SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
@@ -398,9 +398,9 @@ void BsMenuMyDesign::DecideSpread()
         const SvFgName wallpaper(*room->GetWallpaper());
         if (inventory->FindEmptySlot() < 0) {
             // the item that comes off needs a free slot
-            if (((item->m_Data == SPREAD_FLOOR || item->m_Data == SPREAD_FLOOR_ROTATED) && !flooring.IsEmpty() &&
+            if (((item->GetData() == SPREAD_FLOOR || item->GetData() == SPREAD_FLOOR_ROTATED) && !flooring.IsEmpty() &&
                  !flooring.Func30F704()) ||
-                ((item->m_Data == SPREAD_WALL || item->m_Data == SPREAD_WALL_ROTATED) && !wallpaper.IsEmpty() &&
+                ((item->GetData() == SPREAD_WALL || item->GetData() == SPREAD_WALL_ROTATED) && !wallpaper.IsEmpty() &&
                  !wallpaper.Func30F704())) {
                 m_Message = SYS_ERROR_DESIGN_POCKETS_FULL;
                 Change(&BsMenuMyDesign::State_Warning);
@@ -409,7 +409,7 @@ void BsMenuMyDesign::DecideSpread()
         }
         camera::EndState();
     }
-    (this->*s_SpreadActions[item->m_Data])();
+    (this->*s_SpreadActions[item->GetData()])();
 }
 
 // 0x002573C4 Mii装備
@@ -505,11 +505,11 @@ bool BsMenuMyDesign::BuildDropChoices()
     SvPlayerDesigns* designs = GetDesigns();
     DesignWords words(designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetDropTargetIndex()))));
     if (BsMenuMgr::Get()->m_HandMode != 0) {
-        m_Choice.m_Window.SetNameVisible(false);
-        m_Choice.m_Window.m_CanFlip = false;
+        m_Choice.GetWindow()->SetNameVisible(false);
+        m_Choice.GetWindow()->m_CanFlip = false;
     } else {
-        m_Choice.m_Window.SetNameVisible(true);
-        m_Choice.m_Window.m_CanFlip = false;
+        m_Choice.GetWindow()->SetNameVisible(true);
+        m_Choice.GetWindow()->m_CanFlip = false;
         m_Choice.SetTitle(words.title);
     }
     script::ChoiceItemData choices[3];
@@ -531,7 +531,7 @@ void BsMenuMyDesign::Trans_Main()
     FUN_006ab3fc(false);
     m_ClearsTabFlag = true;
     m_HoverSlot = -1;
-    m_Choice.m_Window.m_IsCursorRestored = true;
+    m_Choice.GetWindow()->m_IsCursorRestored = true;
     if (m_Control.m_pFunc != &ButtonActionControl::State_Custom) {
         if (m_Control.IsSelectOkDone() && m_Control.m_pDropTarget != NULL) {
             m_Control.EndDrag(true, SE_SYS_ITEM_ICON_SET);
@@ -552,8 +552,8 @@ bool BsMenuMyDesign::BuildWearChoices()
 {
     OutfitAccessor accessor(&SvGetCurrentPlayer()->playerAppearance.playerOutfit);
     const bool isCovered = Func76B014(accessor.GetTops());
-    m_SubChoice.m_Window.SetNameVisible(false);
-    m_SubChoice.m_Window.m_CanFlip = false;
+    m_SubChoice.GetWindow()->SetNameVisible(false);
+    m_SubChoice.GetWindow()->m_CanFlip = false;
     const char file[12] = "SYS_2D_UI";
     s32 num = 0;
     script::ChoiceItemData choices[script::ChoiceStandardItem::ITEM_NUM];
@@ -585,7 +585,7 @@ void BsMenuMyDesign::State_Undress()
     if (!PlayerIsChangingOutfit()) {
         const script::ChoiceItem* item = m_Choice.CallGetChosenItem();
         m_Choice.CallGetCursor();
-        (this->*s_DropActions[item->m_Data])();
+        (this->*s_DropActions[item->GetData()])();
     }
 }
 
@@ -603,10 +603,10 @@ void BsMenuMyDesign::Trans_Warning()
 {
     SetFile(BsSvMgr::s_ErrorFile);
     SetNumberText(m_Message);
-    script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
+    script::TalkSystem* talk = script::Mgr::s_pInstance->GetTalk();
     talk->SetRecept(this);
     talk->SetOpenSound(2);
-    m_pOwner->Next(true);
+    GetOwner()->Next(true);
 }
 
 // 0x00258A2C (name is ours)
@@ -688,11 +688,11 @@ bool BsMenuMyDesign::BuildChoices(s32 slot)
     }
     script::ChoiceStandardItem* choice = &m_Choice;
     if (BsMenuMgr::Get()->m_HandMode != 0) {
-        choice->m_Window.SetNameVisible(false);
-        choice->m_Window.m_CanFlip = false;
+        choice->GetWindow()->SetNameVisible(false);
+        choice->GetWindow()->m_CanFlip = false;
     } else {
-        choice->m_Window.SetNameVisible(true);
-        choice->m_Window.m_CanFlip = false;
+        choice->GetWindow()->SetNameVisible(true);
+        choice->GetWindow()->m_CanFlip = false;
         choice->SetTitle(words.title);
     }
     const char file[12] = "SYS_2D_UI";
@@ -700,25 +700,25 @@ bool BsMenuMyDesign::BuildChoices(s32 slot)
     script::ChoiceItemData choices[script::ChoiceStandardItem::ITEM_NUM];
     if (!design->IsSpecial() && !((isPro & isTops) & isWetSuit)) {
         choices[0].SetLabel(file, SYS_2D_UI_WEAR_DESIGN, 0, 0, ACTION_WEAR, script::ChoiceItem::KIND_SELECT_ITEM);
-        choice->m_Window.m_KeepCursorMask |= 1;
+        choice->GetWindow()->m_KeepCursorMask |= 1;
         num = 1;
     }
     if (stage::IsInOwnRoom()) {
         if (!design->IsSpecial()) {
             choices[num].SetLabel(file, SYS_2D_UI_DISPLAY_IN_ROOM, 0, 0, ACTION_DISPLAY_IN_ROOM,
                                   script::ChoiceItem::KIND_SELECT_ITEM);
-            choice->m_Window.m_KeepCursorMask |= 1 << num;
+            choice->GetWindow()->m_KeepCursorMask |= 1 << num;
             num++;
         }
         if (design->patternType >= PATTERN_TYPE_NO_WALL_END || design->patternType < PATTERN_TYPE_NO_WALL_FIRST) {
             choices[num].SetLabel(file, SYS_2D_UI_PLACE_ON_WALL, 0, 0, ACTION_PLACE_ON_WALL,
                                   script::ChoiceItem::KIND_SELECT_ITEM);
-            choice->m_Window.m_KeepCursorMask |= 1 << num;
+            choice->GetWindow()->m_KeepCursorMask |= 1 << num;
             num++;
         }
         choices[num].SetLabel(file, SYS_2D_UI_SPREAD_IN_ROOM, 0, 0, ACTION_SPREAD_IN_ROOM,
                               script::ChoiceItem::KIND_SELECT_ITEM);
-        choice->m_Window.m_KeepCursorMask |= 1 << num;
+        choice->GetWindow()->m_KeepCursorMask |= 1 << num;
         num++;
     } else if (stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent()) && PlayerIsOwnSaveValid()) {
         choices[num].SetLabel(file, SYS_2D_UI_DISPLAY_ON_GROUND, 0, 0, ACTION_DISPLAY_ON_GROUND,
@@ -732,7 +732,7 @@ bool BsMenuMyDesign::BuildChoices(s32 slot)
         action = ACTION_REDESIGN;
     }
     choices[num].SetLabel(file, label, 0, 0, action, script::ChoiceItem::KIND_SELECT_ITEM);
-    choice->m_Window.m_KeepCursorMask |= 1 << num;
+    choice->GetWindow()->m_KeepCursorMask |= 1 << num;
     num++;
     choices[num].SetLabel(file, SYS_2D_UI_QUIT, 0, 0, ACTION_QUIT, script::ChoiceItem::KIND_CANCEL);
     const s32 count = num + 1;
@@ -760,8 +760,8 @@ void BsMenuMyDesign::Action_SpreadQuit()
 // 0x00259248 (name is ours)
 bool BsMenuMyDesign::BuildSpreadChoices()
 {
-    m_SubChoice.m_Window.SetNameVisible(false);
-    m_SubChoice.m_Window.m_CanFlip = false;
+    m_SubChoice.GetWindow()->SetNameVisible(false);
+    m_SubChoice.GetWindow()->m_CanFlip = false;
     const char file[12] = "SYS_2D_UI";
     script::ChoiceItemData choices[script::ChoiceStandardItem::ITEM_NUM];
     choices[0].SetLabel(file, SYS_2D_UI_WALL, 0, 0, SPREAD_WALL, script::ChoiceItem::KIND_SELECT_ITEM);
@@ -892,7 +892,7 @@ void BsMenuMyDesign::State_Wear2()
     SvPlayerInventory* inventory = &player->inventory;
     const SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
     bool isReplaced = false;
-    switch (m_SubChoice.CallGetChosenItem()->m_Data) {
+    switch (m_SubChoice.CallGetChosenItem()->GetData()) {
     case WEAR_CLOTHES:
         isReplaced = !outfit->GetTopWear()->IsEmpty() && Func76BD8C(outfit->GetTopWear());
         break;
@@ -912,10 +912,10 @@ void BsMenuMyDesign::State_Wear2()
     }
     const script::ChoiceItem* item = m_SubChoice.CallGetChosenItem();
     m_SubChoice.CallGetCursor();
-    if (item->m_Data == WEAR_UMBRELLA || item->m_Data == WEAR_QUIT) {
+    if (item->GetData() == WEAR_UMBRELLA || item->GetData() == WEAR_QUIT) {
         camera::EndState();
     }
-    (this->*s_WearActions[item->m_Data])();
+    (this->*s_WearActions[item->GetData()])();
 }
 
 // 0x002599C4 ProEdit?
@@ -984,10 +984,10 @@ void BsMenuMyDesign::Action_Wear()
     SvPlayerDesigns* designs = &player->designs;
     if (!designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())))->IsWearable()) {
         // the choices where to wear it
-        m_SubChoice.m_Window.m_pAttachPane = m_Control.GetCurrentParentPane();
+        m_SubChoice.SetAttachPane(m_Control.GetCurrentParentPane());
         nn::math::VEC3 position;
         m_Control.GetCurrentPosition(&position);
-        m_SubChoice.m_Window.m_AttachPosition = position;
+        m_SubChoice.GetWindow()->m_AttachPosition = position;
         BuildWearChoices();
         Change(&BsMenuMyDesign::State_Wear2);
         return;
@@ -1098,10 +1098,10 @@ void BsMenuMyDesign::Action_PlaceOnWall()
         } else if (CheckPrivateRoom(SYS_ERROR_PLACE_COMPANY, SYS_ERROR_EXHIBITION_COMPANY)) {
             BsNpcMgr::Func117AD8();
             camera::EndState();
-            m_SubChoice.m_Window.m_pAttachPane = m_Control.GetCurrentParentPane();
+            m_SubChoice.SetAttachPane(m_Control.GetCurrentParentPane());
             nn::math::VEC3 position;
             m_Control.GetCurrentPosition(&position);
-            m_SubChoice.m_Window.m_AttachPosition = position;
+            m_SubChoice.GetWindow()->m_AttachPosition = position;
             BuildWallDisplayChoices();
             Change(&BsMenuMyDesign::State_WallDisplay2);
         }
@@ -1132,10 +1132,10 @@ void BsMenuMyDesign::Action_DisplayInRoom()
             BsFtrMgr::CreateFtrActor(proArg);
             Change(&BsMenuMyDesign::State_Layer1End);
         } else {
-            m_SubChoice.m_Window.m_pAttachPane = m_Control.GetCurrentParentPane();
+            m_SubChoice.SetAttachPane(m_Control.GetCurrentParentPane());
             nn::math::VEC3 position;
             m_Control.GetCurrentPosition(&position);
-            m_SubChoice.m_Window.m_AttachPosition = position;
+            m_SubChoice.GetWindow()->m_AttachPosition = position;
             BuildRoomDisplayChoices();
             Change(&BsMenuMyDesign::State_RoomDisplay2);
         }
@@ -1165,10 +1165,10 @@ void BsMenuMyDesign::Action_SpreadInRoom()
         Change(&BsMenuMyDesign::State_Warning);
         return;
     }
-    m_SubChoice.m_Window.m_pAttachPane = m_Control.GetCurrentParentPane();
+    m_SubChoice.SetAttachPane(m_Control.GetCurrentParentPane());
     nn::math::VEC3 position;
     m_Control.GetCurrentPosition(&position);
-    m_SubChoice.m_Window.m_AttachPosition = position;
+    m_SubChoice.GetWindow()->m_AttachPosition = position;
     BuildSpreadChoices();
     Change(&BsMenuMyDesign::State_Spread2);
 }
@@ -1190,7 +1190,7 @@ void BsMenuMyDesign::Action_DisplayOnGround()
 // 0x0025729C (name is ours)
 void BsMenuMyDesign::Action_Redesign()
 {
-    m_Choice.m_Window.m_IsCursorRestored = false;
+    m_Choice.GetWindow()->m_IsCursorRestored = false;
     if (stage::IsKind(stage::KIND_KOTOBUKI, stage::GetCurrent())) {
         m_Message = SYS_ERROR_DESIGN_ISLAND;
     } else if (netgame::IsMultiPlayer()) {
@@ -1213,7 +1213,7 @@ void BsMenuMyDesign::Action_Redesign()
 // 0x00257A94 (name is ours)
 void BsMenuMyDesign::Action_Erase()
 {
-    m_Choice.m_Window.m_IsCursorRestored = false;
+    m_Choice.GetWindow()->m_IsCursorRestored = false;
     const s32 index = m_Control.GetPressedIndex();
     SvPlayerDesigns* designs = GetDesigns();
     if (designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(index)))->IsCreatedByCurrentPlayer()) {
@@ -1257,10 +1257,10 @@ void BsMenuMyDesign::State_SelectWait()
     if (m_Choice.CallIsIdle()) {
         const script::ChoiceItem* item = m_Choice.CallGetChosenItem();
         m_Choice.CallGetCursor();
-        if (item->m_Data == ACTION_DISPLAY_ON_GROUND || item->m_Data == ACTION_REDESIGN) {
+        if (item->GetData() == ACTION_DISPLAY_ON_GROUND || item->GetData() == ACTION_REDESIGN) {
             camera::EndState();
         }
-        (this->*s_Actions[item->m_Data])();
+        (this->*s_Actions[item->GetData()])();
     }
 }
 
@@ -1359,8 +1359,8 @@ void BsMenuMyDesign::Action_RoomQuit()
 // 0x0025A368 (name is ours)
 bool BsMenuMyDesign::BuildRoomDisplayChoices()
 {
-    m_SubChoice.m_Window.SetNameVisible(false);
-    m_SubChoice.m_Window.m_CanFlip = false;
+    m_SubChoice.GetWindow()->SetNameVisible(false);
+    m_SubChoice.GetWindow()->m_CanFlip = false;
     const char file[12] = "SYS_2D_UI";
     script::ChoiceItemData choices[script::ChoiceStandardItem::ITEM_NUM];
     choices[0].SetLabel(file, SYS_2D_UI_CLOTHES, 0, 0, ROOM_CLOTHES, script::ChoiceItem::KIND_SELECT_ITEM);
@@ -1381,8 +1381,8 @@ bool BsMenuMyDesign::BuildRoomDisplayChoices()
 // 0x0025A4EC (name is ours)
 bool BsMenuMyDesign::BuildWallDisplayChoices()
 {
-    m_SubChoice.m_Window.SetNameVisible(false);
-    m_SubChoice.m_Window.m_CanFlip = false;
+    m_SubChoice.GetWindow()->SetNameVisible(false);
+    m_SubChoice.GetWindow()->m_CanFlip = false;
     const char file[12] = "SYS_2D_UI";
     script::ChoiceItemData choices[script::ChoiceStandardItem::ITEM_NUM];
     choices[0].SetLabel(file, SYS_2D_UI_CLOTHES, 0, 0, WALL_CLOTHES, script::ChoiceItem::KIND_SELECT_ITEM);
@@ -1457,14 +1457,14 @@ void BsMenuMyDesign::State_RoomDisplay2()
     }
     const script::ChoiceItem* item = m_SubChoice.CallGetChosenItem();
     m_SubChoice.CallGetCursor();
-    if (item->m_Data != ROOM_QUIT) {
+    if (item->GetData() != ROOM_QUIT) {
         if (!CheckPrivateRoom(SYS_ERROR_PLACE_COMPANY, SYS_ERROR_EXHIBITION_COMPANY)) {
             return;
         }
         BsNpcMgr::Func117AD8();
         camera::EndState();
     }
-    (this->*s_RoomActions[item->m_Data])();
+    (this->*s_RoomActions[item->GetData()])();
 }
 
 // 0x0025A918 かべにかざる2
@@ -1476,14 +1476,14 @@ void BsMenuMyDesign::State_WallDisplay2()
     const script::ChoiceItem* item = m_SubChoice.CallGetChosenItem();
     m_SubChoice.CallGetCursor();
     // (the quit choice has the data 2; the original tests 4 like the room displays)
-    if (item->m_Data != ROOM_QUIT) {
+    if (item->GetData() != ROOM_QUIT) {
         if (!CheckPrivateRoom(SYS_ERROR_PLACE_COMPANY, SYS_ERROR_EXHIBITION_COMPANY)) {
             return;
         }
         BsNpcMgr::Func117AD8();
         camera::EndState();
     }
-    (this->*s_WallActions[item->m_Data])();
+    (this->*s_WallActions[item->GetData()])();
 }
 
 // 0x0025A9BC へやにかざる2
@@ -1531,7 +1531,7 @@ oml::framework::Result BsMenuMyDesign::Initialize()
         break;
     case 3:
         m_SubChoice.SetupTextBoxes(m_NameWindow.m_IsArchiveRead ? &m_NameWindow.m_Reader : NULL);
-        m_SubChoice.m_Window.m_IsCursorRestored = false;
+        m_SubChoice.GetWindow()->m_IsCursorRestored = false;
         m_InitStep++;
         break;
     case 4: {

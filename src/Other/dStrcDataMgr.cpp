@@ -556,11 +556,11 @@ u8* StrcDataMgr::GetPlayerHouseData(u32 index)
 // 0x001B17C4 (name is ours)
 u8* StrcDataMgr::GetStructureOrPlanData(u8 x, u8 y, u8 structure)
 {
-    if (GetGardenPlus()->data.townData.nextPwpToBuild.unk_0x2 != 0 &&
+    if (GetGardenPlus()->data.townData.nextPwpToBuild.GetState() != 0 &&
         !GetGardenPlus()->data.townData.nextPwpToBuild.IsState4() &&
-        GetGardenPlus()->data.townData.nextPwpToBuild.strcs.xCoord == x &&
-        GetGardenPlus()->data.townData.nextPwpToBuild.strcs.yCoord == y &&
-        GetGardenPlus()->data.townData.nextPwpToBuild.strcs.GetId() == structure) {
+        GetGardenPlus()->data.townData.nextPwpToBuild.GetStrc()->GetX() == x &&
+        GetGardenPlus()->data.townData.nextPwpToBuild.GetStrc()->GetY() == y &&
+        GetGardenPlus()->data.townData.nextPwpToBuild.GetStrc()->GetId() == structure) {
         bool isTownHallOrStation = false;
         if (IsTownHallStructure(structure)) {
             isTownHallOrStation = true;

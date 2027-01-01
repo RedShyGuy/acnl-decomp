@@ -23,7 +23,7 @@ bool AcBrochure::CanInitialize() const
     AcBrochure* self = const_cast<AcBrochure*>(this);
     DemoActor::CanInitialize();
     self->ClearState();
-    self->SetIndexOnly(m_Arg);
+    self->SetIndexOnly(GetArg());
     return true;
 }
 

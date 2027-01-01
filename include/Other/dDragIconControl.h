@@ -74,8 +74,8 @@ public:
     DragIconNode* GetCurrentIcon() { return reinterpret_cast<DragIconNode*>(m_pCurrent); }
     // (inline, copies for the menus) the indices of the drop target and the current icon (-1: none), the global position
     // of the current icon, the drop target while nothing is chosen
-    s32 GetDropTargetIndex() const; // 0x0071BA88
-    void GetCurrentPosition(nn::math::VEC3* pos); // 0x0071BA9C
+    s32 GetDropTargetIndex() const;
+    void GetCurrentPosition(nn::math::VEC3* pos);
     s32 GetCurrentIndex() const; // 0x0071BAD4
     s32 GetHoverIndex() const; // 0x0071BDF8
     // (names are ours) the index whose name the name window shows (-1: none; current: shown now, pending: the one that
@@ -109,21 +109,6 @@ ASSERT_OFFSET(DragIconControl, m_pOnDragStart, 0x114);
 ASSERT_SIZE(DragIconControl, 0x118);
 
 #include "Other/dDragIconNode.h"
-
-inline s32 DragIconControl::GetDropTargetIndex() const
-{
-    return m_pDropTarget != NULL ? m_pDropTarget->m_Index : -1;
-}
-
-inline void DragIconControl::GetCurrentPosition(nn::math::VEC3* pos)
-{
-    if (m_pCurrent != NULL) {
-        const nw::lyt::Pane* pane = GetCurrentIcon()->GetIconPane();
-        pos->x = pane->m_GlbMtx.m[0][3];
-        pos->y = pane->m_GlbMtx.m[1][3];
-        pos->z = pane->m_GlbMtx.m[2][3];
-    }
-}
 
 inline s32 DragIconControl::GetHoverIndex() const
 {

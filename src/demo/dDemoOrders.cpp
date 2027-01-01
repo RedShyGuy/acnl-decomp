@@ -15,70 +15,26 @@ namespace demo {
 
 namespace {
 
-// the actor starts the talk (busy: result 7); the host is told about it if the actor is locked and the player is a
-// guest outside its stage
-inline bool BeginActorTalk(Order* order, DemoActor* actor)
+// the actor gets the message; the host is told about it if the actor is locked and the player is a guest outside its
+// stage
+inline void NotifyActor(DemoActor* actor, u8 message)
+{
+    if (actor->IsFlag2() && IsGuestOutsideStage()) {
+        SendRequest(actor->GetId(), message, 3);
+    }
+    actor->vf_0x50(message, netgame::PLAYER_NO_MAX);
+}
+
+// whether the actor is busy (result 7); else it starts the talk
+inline bool IsActorBusy(Order* order, DemoActor* actor)
 {
     if (actor->vf_0x6C()) {
         order->m_Result = 7;
-        return false;
+        return true;
     }
     order->m_Result = 5;
-    const u8 kind = order->m_1C;
-    if (actor->IsFlag2() && IsGuestOutsideStage()) {
-        SendRequest(actor->GetId(), kind, 3);
-    }
-    actor->vf_0x50(kind, netgame::PLAYER_NO_MAX);
-    return true;
-}
-
-// the talk ends: the actor is told and unlocked
-inline bool FinishTalk(Order* order)
-{
-    s_State.counter = 5;
-    if (order->m_Result == 12) {
-        return true;
-    }
-    if (!PlayerEndDemoAction()) {
-        return false;
-    }
-    if (order->m_Result == 1) {
-        DemoActor* actor = FindDemoActor(order->m_ActorId);
-        if (actor != NULL) {
-            if (actor->IsFlag2() && IsGuestOutsideStage()) {
-                SendRequest(actor->GetId(), 14, 3);
-            }
-            actor->vf_0x50(14, netgame::PLAYER_NO_MAX);
-            if (!actor->IsFlag2()) {
-                Unlock();
-            }
-        }
-    }
-    s_State.actorId = 0;
-    s_State.partnerId = 0;
-    order->m_Result = 12;
-    return true;
-}
-
-// the talk is told to end (results 1, 2: done; 3: the actor gets the messages 7 and 8)
-inline bool EndTalk(Order* order)
-{
-    switch (order->m_Result) {
-    case 1:
-    case 2:
-        return true;
-    case 3: {
-        DemoActor* actor = FindDemoActor(order->m_ActorId);
-        actor->vf_0x50(7, netgame::PLAYER_NO_MAX);
-        actor->vf_0x50(8, netgame::PLAYER_NO_MAX);
-        order->m_Result = 5;
-        return false;
-    }
-    case 5:
-        return false;
-    default:
-        return true;
-    }
+    NotifyActor(actor, order->m_1C);
+    return false;
 }
 
 } // namespace
@@ -117,28 +73,29 @@ u32 StartPlayerTalk(Order* order)
             return false;
         }
     }
-    s_State.actorId = order->m_ActorId;
+    s_ActorId = order->m_ActorId;
     if (order->m_1C != 4) {
         return PlayerStartStandTalk();
     }
-    switch (order->m_Param) {
-    case 4:
+    if (order->m_Param == 4) {
         return PlayerStartSwimTalk();
-    case 3:
-        return PlayerStartLieTalk();
-    case 2:
-        return PlayerChangeToPoseTalk();
-    case 1:
-        return PlayerStartSitTalk();
-    default:
-        return PlayerStartStandOrNetTalk();
     }
+    if (order->m_Param == 3) {
+        return PlayerStartLieTalk();
+    }
+    if (order->m_Param == 2) {
+        return PlayerChangeToPoseTalk();
+    }
+    if (order->m_Param == 1) {
+        return PlayerStartSitTalk();
+    }
+    return PlayerStartStandOrNetTalk();
 }
 
 // ORDER_0
 
 // 0x001662A8 (name is ours)
-bool Order0Start(Order*)
+u32 Order0Start(Order*)
 {
     return false;
 }
@@ -152,7 +109,7 @@ bool Order0Update(Order*)
 // 0x00189CD4 (name is ours)
 bool Order0End(Order* order)
 {
-    return !(s_State.flags & State::FLAG_0) && order->m_Result == 1;
+    return !s_Flags.Test(FLAG_0) && order->m_Result == 1;
 }
 
 // 0x00189BF8 (name is ours)
@@ -164,9 +121,9 @@ bool Order0Finish(Order*)
 // INTERACT
 
 // 0x00165BDC (name is ours)
-bool InteractStart(Order* order)
+u32 InteractStart(Order* order)
 {
-    if (s_State.counter > 0) {
+    if (s_Counter > 0) {
         return false;
     }
     DemoActor* partner = FindDemoActor(order->m_PartnerId);
@@ -203,80 +160,96 @@ bool InteractUpdate(Order* order)
     }
     switch (order->m_Result) {
     case 4: {
-        // the message to the actor by the talk kind (2, 4, 6, 8: 1, 3, 5, 7)
-        u8 message;
-        switch (order->m_1C) {
-        case 2:
-        default:
-            message = 1;
-            break;
-        case 4:
-            message = 3;
-            break;
-        case 6:
-            message = 5;
-            break;
-        case 8:
-            message = 7;
-            break;
-        }
-        actor->vf_0x50(message, netgame::PLAYER_NO_MAX);
+        actor->vf_0x50(GetAnswer(order->m_1C), netgame::PLAYER_NO_MAX);
         const u32 state = actor->GetState();
         if (state != 2) {
             PlayerStartPutawayHeldItem(state == 1 ? 1 : 3, 0);
             order->m_Result = 6;
             return false;
         }
-        return BeginActorTalk(order, actor);
+        return !IsActorBusy(order, actor);
     }
     case 6:
         if (!Func5C1E18()) {
             return false;
         }
-        return BeginActorTalk(order, actor);
+        return !IsActorBusy(order, actor);
     case 7:
-        return BeginActorTalk(order, actor);
+        return !IsActorBusy(order, actor);
     default:
         return true;
     }
 }
 
+// the talk is told to end (results 1, 2: done; 3: the actor gets the messages 7 and 8)
 // 0x00189B74 (name is ours)
 bool InteractEnd(Order* order)
 {
-    return EndTalk(order);
+    switch (order->m_Result) {
+    case 1:
+    case 2:
+        return true;
+    case 3: {
+        DemoActor* actor = FindDemoActor(order->m_ActorId);
+        actor->vf_0x50(7, netgame::PLAYER_NO_MAX);
+        actor->vf_0x50(8, netgame::PLAYER_NO_MAX);
+        order->m_Result = 5;
+        return false;
+    }
+    case 5:
+        return false;
+    default:
+        return true;
+    }
 }
 
+// the talk ends: the actor is told and unlocked
 // 0x001894C8 (name is ours)
 bool InteractFinish(Order* order)
 {
-    return FinishTalk(order);
+    s_Counter = 5;
+    if (order->m_Result != 12) {
+        if (!PlayerEndDemoAction()) {
+            return false;
+        }
+        if (order->m_Result == 1) {
+            DemoActor* actor = FindDemoActor(order->m_ActorId);
+            if (actor != NULL) {
+                NotifyActor(actor, 14);
+                if (!actor->IsFlag2()) {
+                    Unlock();
+                }
+            }
+        }
+        s_ActorId = 0;
+        s_PartnerId = 0;
+        order->m_Result = 12;
+    }
+    return true;
 }
 
 // DEFAULT_TALK
 
 // 0x001662B0 (name is ours)
-bool DefaultTalkStart(Order* order)
+u32 DefaultTalkStart(Order* order)
 {
-    bool canTalk;
-    switch (order->m_Param) {
-    case 4:
-        canTalk = PlayerCanStartSwimTalk();
-        break;
-    case 3:
-        canTalk = PlayerCanStartLieTalk();
-        break;
-    case 2:
-        canTalk = Func5C67A0();
-        break;
-    case 1:
-        canTalk = PlayerCanStartSitTalk();
-        break;
-    default:
-        canTalk = Func5C3F40();
-        break;
-    }
-    if (!canTalk) {
+    if (order->m_Param == 4) {
+        if (!PlayerCanStartSwimTalk()) {
+            return false;
+        }
+    } else if (order->m_Param == 3) {
+        if (!PlayerCanStartLieTalk()) {
+            return false;
+        }
+    } else if (order->m_Param == 2) {
+        if (!Func5C67A0()) {
+            return false;
+        }
+    } else if (order->m_Param == 1) {
+        if (!PlayerCanStartSitTalk()) {
+            return false;
+        }
+    } else if (!Func5C3F40()) {
         return false;
     }
     order->m_1C = 4;
@@ -293,19 +266,52 @@ bool DefaultTalkUpdate(Order* order)
 // 0x00189CF4 (name is ours)
 bool DefaultTalkEnd(Order* order)
 {
-    return EndTalk(order);
+    switch (order->m_Result) {
+    case 1:
+    case 2:
+        return true;
+    case 3: {
+        DemoActor* actor = FindDemoActor(order->m_ActorId);
+        actor->vf_0x50(7, netgame::PLAYER_NO_MAX);
+        actor->vf_0x50(8, netgame::PLAYER_NO_MAX);
+        order->m_Result = 5;
+        return false;
+    }
+    case 5:
+        return false;
+    default:
+        return true;
+    }
 }
 
 // 0x00189C00 (name is ours)
 bool DefaultTalkFinish(Order* order)
 {
-    return FinishTalk(order);
+    s_Counter = 5;
+    if (order->m_Result != 12) {
+        if (!PlayerEndDemoAction()) {
+            return false;
+        }
+        if (order->m_Result == 1) {
+            DemoActor* actor = FindDemoActor(order->m_ActorId);
+            if (actor != NULL) {
+                NotifyActor(actor, 14);
+                if (!actor->IsFlag2()) {
+                    Unlock();
+                }
+            }
+        }
+        s_ActorId = 0;
+        s_PartnerId = 0;
+        order->m_Result = 12;
+    }
+    return true;
 }
 
 // ORDER_3
 
 // 0x00165B20 (name is ours)
-bool Order3Start(Order*)
+u32 Order3Start(Order*)
 {
     return false;
 }
@@ -334,13 +340,14 @@ bool Order3End(Order* order)
         }
     }
     if (order->m_Result == 9) {
-        const u8 net = GetNetResult();
-        if (net == 1) {
+        switch (GetNetResult()) {
+        case 1:
             order->m_Result = 10;
-        } else {
-            if (net == 2) {
-                order->m_Result = 8;
-            }
+            break;
+        case 2:
+            order->m_Result = 8;
+            return false;
+        default:
             return false;
         }
     }
@@ -364,7 +371,7 @@ bool Order3Finish(Order*)
 // WARP
 
 // 0x00165BB4 (name is ours)
-bool WarpStart(Order*)
+u32 WarpStart(Order*)
 {
     return true;
 }
@@ -390,7 +397,7 @@ bool WarpFinish(Order*)
 // ORDER_5 and CREDITS (the same functions)
 
 // 0x0016DDB0 (name is ours)
-bool Order5Start(Order* order)
+u32 Order5Start(Order* order)
 {
     order->m_Result = 5;
     return true;
@@ -418,9 +425,15 @@ bool Order5Finish(Order*)
 
 // (m_Param: the menu to open while the player thinks)
 // 0x00165B58 (name is ours)
-bool PlayerThinkStart(Order* order)
+u32 PlayerThinkStart(Order* order)
 {
-    if (BsMenuMgr::Get() == NULL || !BsMenuMgr::Get()->IsAllMenusClosed() || !PlayerStartThink()) {
+    if (BsMenuMgr::Get() == NULL) {
+        return false;
+    }
+    if (!BsMenuMgr::Get()->IsAllMenusClosed()) {
+        return false;
+    }
+    if (!PlayerStartThink()) {
         return false;
     }
     if (order->m_Param != BsMenuMgr::MENU_NO_PROCESS) {
@@ -451,9 +464,12 @@ bool PlayerThinkFinish(Order*)
 // ISLAND_FORCE_LEAVE_THINK
 
 // 0x0016C9E0 (name is ours)
-bool IslandForceLeaveThinkStart(Order* order)
+u32 IslandForceLeaveThinkStart(Order* order)
 {
-    if (BsMenuMgr::Get() == NULL || !PlayerStartThink()) {
+    if (BsMenuMgr::Get() == NULL) {
+        return false;
+    }
+    if (!PlayerStartThink()) {
         return false;
     }
     order->m_Result = 5;
@@ -485,13 +501,16 @@ bool IslandForceLeaveThinkFinish(Order* order)
 // ORDER_9
 
 // 0x00168DD4 (name is ours)
-bool Order9Start(Order*)
+u32 Order9Start(Order*)
 {
-    if (!Func5C4948() || !PlayerStartStandOrSwimTalk()) {
+    if (!Func5C4948()) {
+        return false;
+    }
+    if (!PlayerStartStandOrSwimTalk()) {
         return false;
     }
     BsGrowUp::TransitionAfterGrowUp();
-    s_State.flags |= State::FLAG_1;
+    s_Flags.On(FLAG_1);
     return true;
 }
 
@@ -510,9 +529,15 @@ bool Order9End(Order*)
 // SAVE
 
 // 0x00165BBC (name is ours)
-bool SaveStart(Order*)
+u32 SaveStart(Order*)
 {
-    return Func5C37F4() && PlayerStartAnyTalk();
+    if (!Func5C37F4()) {
+        return false;
+    }
+    if (!PlayerStartAnyTalk()) {
+        return false;
+    }
+    return true;
 }
 
 // 0x00165744 (name is ours)
@@ -536,9 +561,15 @@ bool SaveFinish(Order*)
 // ORDER_11
 
 // 0x00166288 (name is ours)
-bool Order11Start(Order*)
+u32 Order11Start(Order*)
 {
-    return Func5C37F4() && PlayerStartAnyTalk();
+    if (!Func5C37F4()) {
+        return false;
+    }
+    if (!PlayerStartAnyTalk()) {
+        return false;
+    }
+    return true;
 }
 
 // 0x00165ECC (name is ours)
@@ -562,7 +593,7 @@ bool Order11Finish(Order*)
 // NETGAME_LOCK
 
 // 0x00169B54 (name is ours)
-bool NetgameLockStart(Order*)
+u32 NetgameLockStart(Order*)
 {
     return false;
 }
@@ -588,9 +619,12 @@ bool NetgameLockFinish(Order*)
 // ORDER_13
 
 // 0x00165B28 (name is ours)
-bool Order13Start(Order* order)
+u32 Order13Start(Order* order)
 {
-    if (!Func5C3820() || !PlayerStartRoomEdit()) {
+    if (!Func5C3820()) {
+        return false;
+    }
+    if (!PlayerStartRoomEdit()) {
         return false;
     }
     order->m_Result = 4;
@@ -614,18 +648,6 @@ bool Order13End(Order* order)
 bool Order13Finish(Order*)
 {
     return PlayerEndDemoAction();
-}
-
-// 0x00316D98 (name is ours)
-bool IsAnyOrder()
-{
-    return CheckOrder(REVOKED_PLAYER_CONTROL);
-}
-
-// 0x0052C8A4 (name is ours)
-bool IsCreditsRunningEntry()
-{
-    return IsCreditsRunning();
 }
 } // namespace demo
 

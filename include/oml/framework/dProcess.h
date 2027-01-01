@@ -66,17 +66,37 @@ public:
     // (names are ours) the class index, the argument and the type of the ProcessManager
     void Set(ProcessIndex index, u32 arg, u8 type); // 0x0052176C
     void SetArg(u32 arg); // 0x005220EC
+    // (armlink replaced the calls of these by their only instruction and left them out)
+    void SetStopped(bool isStopped);
+    void SetInitializationDeferred(bool isDeferred);
+    bool IsActivationPending() const;
+    bool IsInitializationDeferred() const;
 
-    // (inline; copies of the original)
     void SetState(u8 state); // 0x0052209C
     void SetActivationPending(bool isPending); // 0x005220A4
-    s32 GetHandle() const { return m_Handle; } // 0x007487E4
-    u8 GetState() const { return m_State; } // 0x007487EC
-    bool IsStopped() const { return m_IsStopped; } // 0x007487F4
-    u32 GetArg() const { return m_Arg; } // 0x007487FC
-    // (the Thumb code of the game calls this copy)
+    // (names are ours) the steps for the ProcessManager: Can... decides whether the step runs (else RESULT_INVALID),
+    // the handler gets its result
+    Result RunInitialize(); // 0x005216AC
+    Result RunFinalize(); // 0x005216DC
+    Result RunCalc(); // 0x0052171C
+    Result RunDraw(); // 0x005220F4
+
+    // (armlink replaced most calls of the following five by their only instruction)
+    s32 GetHandle() const; // 0x007487E4
+    u8 GetState() const; // 0x007487EC
+    bool IsStopped() const; // 0x007487F4
+    u32 GetArg() const; // 0x007487FC
     ProcessIndex GetIndex() const; // 0x003007B4 (name is ours)
 
+private:
+    typedef Result (Process::*RunFunc)();
+    typedef bool (Process::*CanFunc)() const;
+    typedef void (Process::*HandleFunc)(Result result);
+
+    // a step (name is ours)
+    Result Run(RunFunc run, CanFunc can, HandleFunc handle); // 0x00521628
+
+public:
     s32 m_Handle;                       // 0x04 (name after libgarden) the slot in the low 10 bits
     u32 m_Arg;                          // 0x08 given to CreateProcess
     ProcessIndex m_Index;               // 0x0C (name after libgarden) the class
