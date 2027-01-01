@@ -144,7 +144,7 @@ bool PlayerRestoreOutfit(u32 player); // 0x005C9D54
 // the own player eats the item (what is left of it into rest; false: swimming or not started; name is ours)
 bool PlayerStartEatItem(const SvFgName* item, SvFgName* rest, u8 kind); // 0x005C09F4
 // the own player turns to a direction with an ATCH_* animation (0 left, 1 right, 2 up, 3 down; name is ours)
-void PlayerStartAtchPose(u8 direction); // 0x005C0A48
+bool PlayerStartAtchPose(u8 direction); // 0x005C0A48
 // the own player shows an item off from the menu (false: swimming or not started; name is ours)
 bool PlayerStartMenuShowOff(const SvFgName* item); // 0x005C0AC0
 AcPlayer* PlayerGetActor(netgame::PlayerNo player, bool includeHidden); // 0x005C3EA0 | libgarden [tier A]
@@ -476,7 +476,7 @@ bool PlayerStartScorpionBiteFaint(); // 0x00665C18
 bool PlayerStartPutawayHeldItem(u32 arms, u8 next); // 0x00665EAC
 // the own player changes the eye color (StartBarberChangeAppearance without hair and item; below SV_EYE_COLOR_NUM;
 // not while swimming; ModuleShop; name is ours)
-bool PlayerStartBarberChangeEyes(u32 eyeColor, u8 unknown7); // 0x005C7FBC
+bool PlayerStartBarberChangeEyes(s8 eyeColor, u8 unknown7); // 0x005C7FBC
 // the own player puts on design slot of its patterns (CHANGE_OUTFIT, animated; not while swimming): a hat design as
 // hat (like PlayerWearDesignHat), a clothes design as tops, with isBottomOff also taking off the bottoms (the custom
 // design dresses in BsMenuMyDesign); other designs: false (name is ours)

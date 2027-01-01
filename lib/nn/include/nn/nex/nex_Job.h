@@ -75,6 +75,8 @@ public:
     bool WaitForCompletion(unsigned int timeout); // 0x003CC650 | fefates:callgraph [tier C]
     // WaitForCompletion for the scheduler (armlink placed it far from the others)
     static bool WaitForCompletionCallback(nn::nex::RootObject* pObject, unsigned int timeout); // 0x0017F290 (name is ours)
+    // (inline; the name is ours) the job runs once more
+    void CountExecution() { m_ExecutionCount++; }
 
     Job* m_pChainNext;                                    // 0x0C
     Job* m_pChainPrev;                                    // 0x10

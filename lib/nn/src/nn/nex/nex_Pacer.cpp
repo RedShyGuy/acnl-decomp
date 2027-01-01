@@ -47,8 +47,9 @@ void nn::nex::Pacer::Pace()
 }
 
 // 0x003CEBDC (name is ours)
-nn::nex::Pacer::Pacer(float fps) : m_Fps(fps)
+nn::nex::Pacer::Pacer(float fps)
 {
+    m_Fps = fps;
     if (fps == 0.0f) {
         m_FrameTime = 0;
     } else {

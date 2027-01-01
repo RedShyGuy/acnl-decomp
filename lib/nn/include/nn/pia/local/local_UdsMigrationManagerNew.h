@@ -9,6 +9,16 @@
 namespace nn {
 namespace pia {
 namespace local {
+// the key of a station from its scrambled friend code (name is ours)
+inline u64 MakeNodeKey(nn::uds::CTR::ScrambledLocalFriendCode code)
+{
+    u64 key = 0;
+    for (int i = 0; i < 4; i++) {
+        key += static_cast<u64>(code.code[i]) << (16 * i);
+    }
+    return key;
+}
+
 // RTTI N2nn3pia5local22UdsMigrationManagerNewE @ 0x008CFC4C
 // vtable 0x00900FC0 (vptr 0x00900FC8), offset_to_top 0, 11 entries
 //
@@ -48,12 +58,11 @@ public:
     virtual u64 GetLocalNodeKey(u16 nodeId) const
     {
         nn::uds::CTR::NodeInformation information;
-        if (nn::uds::CTR::GetNodeInformation(&information, nodeId).IsFailure()) {
+        // (the sign bit tested as a signed value, as in the original)
+        if (static_cast<s32>(nn::uds::CTR::GetNodeInformation(&information, nodeId).GetPrintableBits() & 0x80000000) < 0) {
             return m_InvalidNodeKey;
         }
-        // the scrambled friend code of the station
-        const u16* pCode = information.scrambledLocalFriendCode.code;
-        return static_cast<u64>(pCode[0]) | static_cast<u64>(pCode[1]) << 16 | static_cast<u64>(pCode[2]) << 32 | static_cast<u64>(pCode[3]) << 48;
+        return MakeNodeKey(information.scrambledLocalFriendCode);
     }
     virtual void SetSystemDataToBeacon(void* pBeacon); // 0x0041E64C slot 0x28 | fefates:callseq
 };

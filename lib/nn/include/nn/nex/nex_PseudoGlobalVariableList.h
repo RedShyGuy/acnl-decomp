@@ -1,11 +1,12 @@
 #pragma once
 
 #include "decomp.h"
-#include "nn/nex/nex_PseudoGlobalVariableRoot.h"
 #include "nn/nex/nex_RootObject.h"
 
 namespace nn {
 namespace nex {
+class PseudoGlobalVariableRoot;
+
 // The list of the pseudo global variables (the members are static; the names of the members and of
 // the functions without a reference name are ours).
 // RTTI N2nn3nex24PseudoGlobalVariableListE @ 0x008CEE14

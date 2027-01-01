@@ -24,6 +24,10 @@ public:
     static const u32 HEADER_SIZE = 44;
     static const u32 SIGNED_HEADER_SIZE = 28;
     static const u32 SIGNATURE_SIZE = 16;
+    // the room in front of the payload of a relayed packet (HEADER_SIZE; read by PRUDPEndPoint::_Send)
+    static const u32 OVERHEAD;
+    // at most this many bytes of the payload of a data message are signed
+    static const u32 MAX_SIGNED_PAYLOAD_SIZE;
     // the size of the ping data before the payload
     static const u32 PING_SIZE = 12;
     // the port of a relay packet (stream type 11, port 15)
@@ -49,7 +53,7 @@ public:
     virtual bool FastUnpack(nn::nex::ByteStream* pStream, nn::nex::PacketIn* pPacket, unsigned int* pSize); // 0x0035EE38 slot 0x1C | slot vf_0x1C of nn::nex::RelayMessage
     virtual bool Pack(nn::nex::PacketOut* pPacket, nn::nex::ByteStream* pStream); // 0x0035F3B4 slot 0x20 | fefates:bytes
     bool UnpackPing(nn::nex::PacketIn* pPacket); // 0x0035EE40 | fefates:bytes [tier B]
-    void CalcSignature(nn::nex::SignatureBytes* pSignature, nn::nex::RelayType type, const unsigned char* pKey, unsigned int keySize, const unsigned char* pHeader, const unsigned char* pPayload, unsigned int payloadSize); // 0x0035EF80 | fefates:bytes [tier B]
+    static void CalcSignature(nn::nex::SignatureBytes* pSignature, nn::nex::RelayType type, const unsigned char* pKey, unsigned int keySize, const unsigned char* pHeader, const unsigned char* pPayload, unsigned int payloadSize); // 0x0035EF80 | fefates:bytes [tier B]
     bool CheckTimeStamp(nn::nex::PacketIn* pPacket); // 0x0035F098
     bool UnpackWithoutValidation(nn::nex::ByteStream* pStream, nn::nex::PacketIn* pPacket, unsigned int* pSize, bool copyPayload); // 0x0035F140 | fefates:bytes [tier B]
     bool Pack(nn::nex::PacketOut* pPacket, nn::nex::ByteStream* pStream, const unsigned char* pKey, unsigned int keySize); // 0x0035F434 | fefates:bytes [tier B]
@@ -58,7 +62,8 @@ public:
     // (inline; the name is ours) the seconds of the relay clock
     u32 GetTimeStamp() const
     {
-        return static_cast<u32>(static_cast<s64>(SystemClock::s_LastTime.m_Value - m_BaseTime.m_Value) / 1000) + static_cast<u32>(m_BaseTimeStamp);
+        Time elapsed = Time(SystemClock::s_LastTime) - m_BaseTime;
+        return static_cast<u32>(static_cast<s64>(elapsed.m_Value) / 1000 + m_BaseTimeStamp);
     }
 
     LiteBuffer<16> m_Key;      // 0x04 (of the signatures)

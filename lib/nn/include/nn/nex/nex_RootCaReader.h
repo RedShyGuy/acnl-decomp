@@ -30,15 +30,17 @@ public:
 };
 ASSERT_SIZE(RootCaReader, 0x8);
 
-// The settings of the HPP server of DataStore and of the shared content (in .data; the names are
-// ours).
+// The settings of the HPP server of DataStore and of the shared content, and the principal ID of
+// the cached key of JobRetrieveGameAuthToken (in .data; the names are ours).
 struct HppSettings
 {
     char m_Key[12];             // 0x00
     const char* m_ArchiveName;  // 0x0C (of the mounted content: "conf:")
     const char* m_Server;       // 0x10
     const char* m_Path;         // 0x14
+    u32 m_KeyPrincipalId;       // 0x18 (the principal ID of g_HppKey)
 };
+ASSERT_SIZE(HppSettings, 0x1C);
 extern HppSettings g_HppSettings;
 } // namespace nex
 } // namespace nn

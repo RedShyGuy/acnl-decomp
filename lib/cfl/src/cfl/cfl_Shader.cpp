@@ -9,6 +9,36 @@
 
 #include <string.h>
 
+// the globals of the shader (names are ours)
+// 0x009761C4
+u32 s_SpecialHairColor = 0xFFFFFFFF;
+// 0x009761C8
+u32 s_SpecialEyeColor = 0xFF000000;
+// 0x009761CC
+u8 s_QuadIndices[4] = {0, 1, 3, 2};
+// 0x009761D0
+GLint s_SavedCmdlist = 0;
+// 0x009761D4
+GLenum s_SavedCommandMode = 0;
+// 0x009761D8
+u8 s_Axis[8] = {0, 0, 0, 1, 2, 0, 0, 0};
+// 0x009761E0
+u32 s_OpaBegin[14] = {
+    0x1F41, PICA_COMMAND_HEADER_MASK(REG_DEPTH_COLOR_MASK, 0x2), 1, PICA_COMMAND_HEADER(REG_FRAMEBUFFER_FLUSH), 1, PICA_COMMAND_HEADER(REG_FRAMEBUFFER_INVALIDATE),
+    0xF, PICA_COMMAND_HEADER(REG_COLORBUFFER_READING), 0xF, PICA_COMMAND_HEADER(REG_COLORBUFFER_WRITING), 2, PICA_COMMAND_HEADER(REG_DEPTHBUFFER_READING),
+    2, PICA_COMMAND_HEADER(REG_DEPTHBUFFER_WRITING),
+};
+// 0x00976218
+u32 s_XluBegin[14] = {
+    0x0F41, PICA_COMMAND_HEADER_MASK(REG_DEPTH_COLOR_MASK, 0x2), 1, PICA_COMMAND_HEADER(REG_FRAMEBUFFER_FLUSH), 1, PICA_COMMAND_HEADER(REG_FRAMEBUFFER_INVALIDATE),
+    0xF, PICA_COMMAND_HEADER(REG_COLORBUFFER_READING), 0xF, PICA_COMMAND_HEADER(REG_COLORBUFFER_WRITING), 2, PICA_COMMAND_HEADER(REG_DEPTHBUFFER_READING),
+    0, PICA_COMMAND_HEADER(REG_DEPTHBUFFER_WRITING),
+};
+// 0x00976250
+u32 s_ModelEnd[6] = {0, PICA_COMMAND_HEADER_MASK(REG_GEOSTAGE_CONFIG, 0x2), 0, PICA_COMMAND_HEADER_MASK(REG_GEOSTAGE_CONFIG2, 0x2), 0, PICA_COMMAND_HEADER_MASK(REG_PRIMITIVE_CONFIG, 0x2)};
+// 0x00976268
+f32 s_QuadTexCoords[8] = {0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f};
+
 namespace {
 // the texture units (values of the OpenGL ES API)
 const GLenum TEXTURE0 = 0x84C0;
@@ -281,11 +311,6 @@ const GLenum MEM_VRAMB = 0x30000;
 const s32 s_AttributeComponents[3] = {3, 3, 2};
 } // namespace
 
-// the quad of CFLi_DrawQuad (names are ours)
-// 0x009761CC
-u8 s_QuadIndices[4] = {0, 1, 3, 2};
-// 0x00976268
-f32 s_QuadTexCoords[8] = {0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f};
 
 // color and depth writes, blending
 // 0x0017D5C0 (name is ours)
@@ -1025,16 +1050,15 @@ s32 CFL_InitCharModel(CFLCharModel* model, int source, const void* data, u16 ind
 {
     CFLiCharInfo info;
     s32 status = CFLi_PickupCharInfo(&info, source, data, index);
-    if (status != CFL_RESULT_SUCCESS) {
-        return status;
-    }
-    if (!CFL_IsResourceCached()) {
-        return CFL_RESULT_NOT_AVAILABLE;
-    }
-    bool replaced = CFLi_ReplaceProhibitedCharInfo(&info);
-    CFLi_InitCharModel(model, &info, area, buffer, resolution, expressionMask, flags);
-    if (!replaced && source != 0 && source != 2) {
-        CFLi_AddRecentDBCharInfo(&info);
+    if (status == CFL_RESULT_SUCCESS) {
+        if (!CFL_IsResourceCached()) {
+            return CFL_RESULT_NOT_AVAILABLE;
+        }
+        bool replaced = CFLi_ReplaceProhibitedCharInfo(&info);
+        CFLi_InitCharModel(model, &info, area, buffer, resolution, expressionMask, flags);
+        if (!replaced && source != 0 && source != 2) {
+            CFLi_AddRecentDBCharInfo(&info);
+        }
     }
     return status;
 }
@@ -1344,12 +1368,6 @@ void CFLi_LoadShape(CFLiCharModelData* data, int kind, int index, const f32* off
 // 0x008A3F84
 const u32 s_HairColors[8] = {0xFF181A1E, 0xFF102040, 0xFF0A185C, 0xFF143A7C,
                              0xFF807878, 0xFF103E4E, 0xFF185888, 0xFF4AA0D0};
-// the color of the hair and beard when the flags of the model ask for it
-// 0x009761C4
-u32 s_SpecialHairColor = 0xFFFFFFFF;
-// the color of the eyes when the flags of the model ask for it
-// 0x009761C8
-u32 s_SpecialEyeColor = 0xFF000000;
 
 // the light of the faceline texture (name is ours)
 // 0x008A43F4
@@ -1493,27 +1511,6 @@ void CFLi_InitShapes(CFLiCharModelData* data, const CFLiFaceParts* mask)
     }
 }
 
-// the saved state around the recording of the command lists of a model (names are ours)
-// 0x009761D0
-GLint s_SavedCmdlist = 0;
-// 0x009761D4
-GLenum s_SavedCommandMode = 0;
-
-// the fragment operations at the start of the opaque and the translucent list and the end of both (names are ours)
-// 0x009761E0
-u32 s_OpaBegin[14] = {
-    0x1F41, PICA_COMMAND_HEADER_MASK(REG_DEPTH_COLOR_MASK, 0x2), 1, PICA_COMMAND_HEADER(REG_FRAMEBUFFER_FLUSH), 1, PICA_COMMAND_HEADER(REG_FRAMEBUFFER_INVALIDATE),
-    0xF, PICA_COMMAND_HEADER(REG_COLORBUFFER_READING), 0xF, PICA_COMMAND_HEADER(REG_COLORBUFFER_WRITING), 2, PICA_COMMAND_HEADER(REG_DEPTHBUFFER_READING),
-    2, PICA_COMMAND_HEADER(REG_DEPTHBUFFER_WRITING),
-};
-// 0x00976218
-u32 s_XluBegin[14] = {
-    0x0F41, PICA_COMMAND_HEADER_MASK(REG_DEPTH_COLOR_MASK, 0x2), 1, PICA_COMMAND_HEADER(REG_FRAMEBUFFER_FLUSH), 1, PICA_COMMAND_HEADER(REG_FRAMEBUFFER_INVALIDATE),
-    0xF, PICA_COMMAND_HEADER(REG_COLORBUFFER_READING), 0xF, PICA_COMMAND_HEADER(REG_COLORBUFFER_WRITING), 2, PICA_COMMAND_HEADER(REG_DEPTHBUFFER_READING),
-    0, PICA_COMMAND_HEADER(REG_DEPTHBUFFER_WRITING),
-};
-// 0x00976250
-u32 s_ModelEnd[6] = {0, PICA_COMMAND_HEADER_MASK(REG_GEOSTAGE_CONFIG, 0x2), 0, PICA_COMMAND_HEADER_MASK(REG_GEOSTAGE_CONFIG2, 0x2), 0, PICA_COMMAND_HEADER_MASK(REG_PRIMITIVE_CONFIG, 0x2)};
 
 // the colors of the glasses (RGBA8; name is ours)
 // 0x008A3FBC

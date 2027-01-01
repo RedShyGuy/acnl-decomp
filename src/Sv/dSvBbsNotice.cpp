@@ -756,6 +756,13 @@ BbsEventNotice::BbsEventNotice(u8 eventId, s8 daysBefore, u8 label, u8 region)
     this->label = label;
 }
 
+namespace script {
+// 0x00304FD8
+// 0x0056E510 (copy)
+template <>
+WordFix<38u>::WordFix();
+} // namespace script
+
 // 0x0010A0E8 (name is ours)
 void StrcBbsNotice::SetStructureWord(script::Phrase* phrase)
 {
@@ -765,7 +772,7 @@ void StrcBbsNotice::SetStructureWord(script::Phrase* phrase)
     script::WordFix<38> name;
     const s32 number = GetStructureNameNumber(static_cast<u8>(m_Structure));
     if (number == -1) {
-        name.Clear();
+        reinterpret_cast<script::IWord*>(&name)->Clear();
     } else {
         script::StrMgr::s_pInstance->GetStringNumbered(&name, "STR_Fobj_name", number);
     }

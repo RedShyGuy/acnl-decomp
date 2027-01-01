@@ -12,6 +12,7 @@
 #include "nn/nex/nex_Scheduler.h"
 #include "nn/nex/nex_StationURL.h"
 #include "nn/nex/nex_StreamSettings.h"
+#include "nn/nex/nex_PacketBundling.h"
 #include "nn/nex/nex_StreamBundling.h"
 #include "nn/nex/nex_Time.h"
 #include "nn/nex/nex_TransportAdapter.h"
@@ -23,10 +24,21 @@ namespace nn {
 namespace nex {
 // the packets are sent with the flag of slot 0x20 of the transport (name is ours)
 // 0x0096C934 (name is ours)
-s8 g_Unknown0x96C934 = 0;
+s8 PRUDPStream::s_Unknown0x96C934 = 0;
 // the message version of the streams of the types 1, 2, 4, 6, 9 and 10 (name is ours)
 // 0x0096C935 (name is ours)
-u8 g_PRUDPMessageVersion = 1;
+u8 PRUDPStream::s_DefaultMessageVersion = 1;
+// 0x0096C936 (name is ours)
+bool PRUDPStream::s_Unknown0x96C936 = false;
+// 0x0096C937 (name is ours)
+bool PRUDPStream::s_Unknown0x96C937 = false;
+
+// (the original has more statics that only functions use that the linker removed; name is ours)
+void nn::nex::PRUDPStream::ResetUnknownStatics()
+{
+    s_Unknown0x96C936 = false;
+    s_Unknown0x96C937 = false;
+}
 
 namespace {
 // the type of the raw packets of SendTo (the name is ours)
@@ -42,6 +54,13 @@ inline void ValidateURL(const StationURL* pURL)
     }
 }
 
+// (inline) the scheme of the URL
+inline StationURL::URLType GetURLType(const StationURL* pURL)
+{
+    ValidateURL(pURL);
+    return pURL->m_URLType;
+}
+
 // the signature method of a packet (4: the connection of a peer with an old version)
 inline u32 GetOldConnectSignatureMethod(const Packet* pPacket)
 {
@@ -55,10 +74,10 @@ inline u32 GetOldConnectSignatureMethod(const Packet* pPacket)
 
 // 0x0035AC5C
 nn::nex::PRUDPStream::PRUDPStream(nn::nex::Stream::Type type, nn::nex::RootTransport* pTransport)
-    : ConnectionOrientedStream(type, pTransport), m_LastAckTime(0), m_SequenceId(0), m_Lock(0x4000)
+    : ConnectionOrientedStream(type, pTransport), m_LastAckTime(), m_SequenceId(0), m_Lock(0x4000)
 {
     m_IsTerminating = false;
-    m_LastAckTime = Time(0);
+    m_LastAckTime = Time();
     m_Context = PseudoSingleton::GetCurrentContext();
     m_pTransport = pTransport;
     m_DefaultPort = 0;
@@ -77,7 +96,7 @@ nn::nex::PRUDPStream::PRUDPStream(nn::nex::Stream::Type type, nn::nex::RootTrans
     case 6:
     case 9:
     case 10:
-        m_MessageVersion = g_PRUDPMessageVersion;
+        m_MessageVersion = s_DefaultMessageVersion;
         break;
     default:
         m_MessageVersion = 0;
@@ -96,7 +115,7 @@ nn::nex::PRUDPStream::~PRUDPStream()
 void nn::nex::PRUDPStream::InterruptCallback(void* pContext)
 {
     PRUDPStream* pStream = static_cast<PRUDPStream*>(pContext);
-    Time deadline = Core::GetInstance()->m_InterruptTime + g_TerminationTimeout;
+    Time deadline = Core::GetInstance()->m_InterruptTime + EndPoint::s_TerminationTimeout;
     pStream->m_TimeoutManager.LimitExpirationTimes(deadline);
 }
 
@@ -171,7 +190,7 @@ bool nn::nex::PRUDPStream::ReceiveIncomingPacket(unsigned short port, unsigned c
             Buffer* pPayload = pPacket->m_pPayload;
             StationURL url;
             url.SetInetAddress(&pPacket->m_Address);
-            url.SetParamValue(StationURL::KEY_STREAM_ID, session);
+            url.SetParamValue(StationURLKey::STREAM_ID, session);
             pEndPoint = CreateEndPoint(&url, port, false);
             if (m_pEventHandler != NULL) {
                 bool isAccepted;
@@ -223,7 +242,7 @@ bool nn::nex::PRUDPStream::ReceiveIncomingPacket(unsigned short port, unsigned c
         pPacket->ReleaseRef();
         return true;
     }
-    if (g_Unknown0x96C92B && pEndPoint->IsDuplicateReorderingPacket(static_cast<PacketIn*>(pPacket))) {
+    if (PacketBundling::s_Unknown0x96C92B && pEndPoint->IsDuplicateReorderingPacket(static_cast<PacketIn*>(pPacket))) {
         pPacket->ReleaseRef();
         return true;
     }
@@ -267,9 +286,10 @@ void nn::nex::PRUDPStream::DoWork()
 // 0x0035A45C slot 0x10 | fefates:bytes-fuzzy
 bool nn::nex::PRUDPStream::IsDuplicateReorderingPacket(nn::nex::Packet* pPacket)
 {
-    VirtualPort port(pPacket->m_SourcePort & 0xF);
+    const InetAddress& address = pPacket->m_Address;
+    u8 port = VirtualPort(pPacket->m_SourcePort).GetPort();
     Lock();
-    PRUDPEndPoint* pEndPoint = m_EndPoints.Locate(pPacket->m_Address, port);
+    PRUDPEndPoint* pEndPoint = m_EndPoints.Locate(address, VirtualPort(port));
     Unlock();
     if (pEndPoint == NULL) {
         return false;
@@ -280,7 +300,7 @@ bool nn::nex::PRUDPStream::IsDuplicateReorderingPacket(nn::nex::Packet* pPacket)
 // 0x003589C0 slot 0x18
 bool nn::nex::PRUDPStream::StopListen()
 {
-    if (m_pTransport->m_StreamManager.UnregisterStream(static_cast<Stream::Type>(m_Type), m_Port)) {
+    if (m_pTransport->UnregisterStream(static_cast<Stream::Type>(m_Type), m_Port)) {
         m_Port = 0;
     }
     ScopedCS lock(Scheduler::GetInstance()->m_Lock);
@@ -297,8 +317,7 @@ bool nn::nex::PRUDPStream::StopListen()
 // 0x00359688 slot 0x1C | fefates:bytes
 bool nn::nex::PRUDPStream::ResponsibleForURL(const nn::nex::StationURL* pURL)
 {
-    ValidateURL(pURL);
-    return pURL->m_URLType == StationURL::URL_TYPE_PRUDP;
+    return nn::nex::GetURLType(pURL) == StationURL::URL_TYPE_PRUDP;
 }
 
 // 0x0035896C slot 0x20 | mk7dlp:bytes
@@ -488,19 +507,22 @@ bool nn::nex::PRUDPStream::IsReliableType(unsigned int type)
 // 0x0035A3F8 slot 0x70
 void nn::nex::PRUDPStream::RegisterPrincipalID(unsigned principalId, nn::nex::EndPoint* pEndPoint)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Scheduler::GetInstanceInline()->m_Lock);
     m_PrincipalIds.insert(std::pair<const u32, EndPoint*>(principalId, pEndPoint));
 }
 
 // 0x0035A698 slot 0x74
 bool nn::nex::PRUDPStream::UnregisterPrincipalID(unsigned principalId, nn::nex::EndPoint* pEndPoint)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
-    for (qMultiMap<u32, EndPoint*>::iterator it = m_PrincipalIds.find(principalId); it != m_PrincipalIds.end() && it->first == principalId; ++it) {
+    ScopedCS lock(Scheduler::GetInstanceInline()->m_Lock);
+    qMultiMap<u32, EndPoint*>::iterator it = m_PrincipalIds.find(principalId);
+    qMultiMap<u32, EndPoint*>::iterator end = m_PrincipalIds.end();
+    while (it != end && it->first == principalId) {
         if (it->second == pEndPoint) {
             m_PrincipalIds.erase(it);
             return true;
         }
+        ++it;
     }
     return false;
 }
@@ -517,7 +539,9 @@ void nn::nex::PRUDPStream::RegisterConnectionID(unsigned connectionId, nn::nex::
 bool nn::nex::PRUDPStream::UnregisterConnectionID(unsigned connectionId, nn::nex::EndPoint* pEndPoint)
 {
     ScopedCS lock(Scheduler::GetInstance()->m_Lock);
-    for (qMultiMap<u32, EndPoint*>::iterator it = m_ConnectionIds.find(connectionId); it != m_ConnectionIds.end() && it->first == connectionId; ++it) {
+    qMultiMap<u32, EndPoint*>::iterator it = m_ConnectionIds.find(connectionId);
+    qMultiMap<u32, EndPoint*>::iterator end = m_ConnectionIds.end();
+    while (it != end && it->first == connectionId) {
         if (it->second == pEndPoint) {
             u32 id = it->first;
             m_ConnectionIds.erase(it);
@@ -531,6 +555,7 @@ bool nn::nex::PRUDPStream::UnregisterConnectionID(unsigned connectionId, nn::nex
             }
             return true;
         }
+        ++it;
     }
     return false;
 }
@@ -608,13 +633,13 @@ nn::nex::PRUDPEndPoint* nn::nex::PRUDPStream::CreateEndPoint(const nn::nex::Stat
     ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     ValidateURL(pURL);
     if (pURL->m_IsValid) {
-        VirtualPort virtualPort(static_cast<u8>(pURL->GetParamValue(StationURL::KEY_STREAM_ID, 0)));
+        VirtualPort virtualPort(static_cast<u8>(pURL->GetParamValue(StationURLKey::STREAM_ID, 0)));
         ValidateURL(pURL);
         pEndPoint = m_EndPoints.Locate(*pURL->m_pAddress, virtualPort);
         if (pEndPoint == NULL) {
             pEndPoint = new PRUDPEndPoint(this, pURL, &m_SequenceId, m_MessageVersion);
             pEndPoint->m_PeerPort = port;
-            u8 session = static_cast<u8>(pURL->GetParamValue(StationURL::KEY_STREAM_ID, 0));
+            u8 session = static_cast<u8>(pURL->GetParamValue(StationURLKey::STREAM_ID, 0));
             ValidateURL(&pEndPoint->m_URL);
             m_EndPoints.insert(std::pair<const EndPointUniqueID, PRUDPEndPoint*>(EndPointUniqueID(*pEndPoint->m_URL.m_pAddress, VirtualPort(session)), pEndPoint));
         }
@@ -648,7 +673,7 @@ void nn::nex::PRUDPStream::VersionNegotiation(nn::nex::Packet* pReceived, nn::ne
         u8 peerVersion = static_cast<u8>(pReceived->m_Unknown0x8C);
         u8& version = g_PRUDPFunctionsVersion.Get();
         u8 common = version >= peerVersion ? peerVersion : version;
-        u32 functions = common | (((pReceived->m_Unknown0x8C >> 8) & g_PRUDPSupportedFunctions) << 8);
+        u32 functions = common | (((pReceived->m_Unknown0x8C >> 8) & PRUDPEndPoint::s_SupportedFunctions) << 8);
         if ((m_Type != 10 && m_Type != 2) || Stream::GetSettings(static_cast<Stream::Type>(m_Type))->m_Unknown0x99 != 1) {
             functions = (functions & 0xFF) | (((functions >> 8) & ~1u) << 8);
         }
@@ -667,7 +692,7 @@ void nn::nex::PRUDPStream::ReleaseEndPointImpl(nn::nex::PRUDPEndPoint* pEndPoint
     }
     pEndPoint->SetConnectionID(0);
     pEndPoint->SetPrincipalID(0);
-    VirtualPort virtualPort(static_cast<u8>(pEndPoint->m_URL.GetParamValue(StationURL::KEY_STREAM_ID, 0)));
+    VirtualPort virtualPort(static_cast<u8>(pEndPoint->m_URL.GetParamValue(StationURLKey::STREAM_ID, 0)));
     ValidateURL(&pEndPoint->m_URL);
     if (m_EndPoints.Locate(*pEndPoint->m_URL.m_pAddress, virtualPort) == NULL) {
         return;
@@ -675,7 +700,7 @@ void nn::nex::PRUDPStream::ReleaseEndPointImpl(nn::nex::PRUDPEndPoint* pEndPoint
     // it moves to the released end points
     ValidateURL(&pEndPoint->m_URL);
     InetAddress* pAddress = pEndPoint->m_URL.m_pAddress;
-    u8 session = static_cast<u8>(pEndPoint->m_URL.GetParamValue(StationURL::KEY_STREAM_ID, 0));
+    u8 session = static_cast<u8>(pEndPoint->m_URL.GetParamValue(StationURLKey::STREAM_ID, 0));
     PRUDPEndPointMap::iterator it = m_EndPoints.find(EndPointUniqueID(*pAddress, VirtualPort(session)));
     if (it != m_EndPoints.end()) {
         m_EndPoints.erase(it);
@@ -745,7 +770,7 @@ bool nn::nex::PRUDPStream::Send(unsigned short port, unsigned char session, nn::
         }
         pPacket->m_PacketSignature = signature;
     }
-    return m_pTransport->SendPacket(port, m_Type, m_Port, session, pPacket, g_Unknown0x96C934);
+    return m_pTransport->SendPacket(port, m_Type, m_Port, session, pPacket, s_Unknown0x96C934);
 }
 
 } // namespace nex

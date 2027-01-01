@@ -12,4 +12,7 @@ class HalloweenWalk::AStarCandSetupCB : public ::RoadSearchSetupCandCB
 public:
     AStarCandSetupCB(); // ctor address unknown
     bool Call(const RoadSearchNode* node); // 0x0022D2B4 slot 0x00
+
+    RoadSearch<IRootLocateRelative>* m_pSearch; // 0x4
 };
+ASSERT_SIZE(HalloweenWalk::AStarCandSetupCB, 0x8);

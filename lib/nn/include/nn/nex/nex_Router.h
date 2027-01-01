@@ -45,24 +45,28 @@ public:
         m_IsEnabled = enable;
         if (enable) {
             if (m_pStream->m_pTransport != NULL) {
-                m_IsRegistered = m_pStream->m_pTransport->m_StreamManager.RegisterStream(m_pStream, PORT, NULL);
+                m_IsRegistered = m_pStream->m_pTransport->RegisterStream(m_pStream, PORT, NULL);
             }
-        } else if (m_IsRegistered) {
-            if (m_pStream->m_pTransport != NULL) {
-                m_IsRegistered = !m_pStream->m_pTransport->m_StreamManager.UnregisterStream(static_cast<Stream::Type>(m_pStream->m_Type), PORT);
-            }
+        } else {
+            StopListening();
+        }
+    }
+
+    // (inline) the routing stream no longer listens on its port
+    void StopListening()
+    {
+        if (m_IsRegistered && m_pStream->m_pTransport != NULL) {
+            m_IsRegistered = !m_pStream->m_pTransport->UnregisterStream(static_cast<Stream::Type>(m_pStream->m_Type), PORT);
         }
     }
 
     // (inline in the constructor of SocketTransport) the routing stream belongs to the transport
     void SetTransport(RootTransport* pTransport)
     {
-        if (m_IsRegistered && m_pStream->m_pTransport != NULL) {
-            m_IsRegistered = !m_pStream->m_pTransport->m_StreamManager.UnregisterStream(static_cast<Stream::Type>(m_pStream->m_Type), PORT);
-        }
+        StopListening();
         m_pStream->m_pTransport = pTransport;
         if (m_IsEnabled) {
-            m_IsRegistered = pTransport->m_StreamManager.RegisterStream(m_pStream, PORT, NULL);
+            m_IsRegistered = pTransport->RegisterStream(m_pStream, PORT, NULL);
         }
     }
 

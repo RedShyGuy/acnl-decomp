@@ -50,6 +50,11 @@ extern const f32 s_ProCursorFrames[ProButtonNode::PATTERN_TYPE_NUM][ProButtonNod
 // 0x00849F58
 extern const u8 s_ProSleeveIconKinds[2] = {MyDesignProDragIconNode::KIND_16X32, MyDesignProDragIconNode::KIND_16X16};
 
+// State_Out calls the copy of Change at 0x00818580 through ChangeInline (in the group with BsMenuEdit, see
+// cmake/multifile_groups.txt, ARMCC embeds Change and emits ChangeInline; both are the same code)
+// 0x00818580 (folded)
+template void state::Mode<ProButtonNode>::ChangeInline(Func func);
+
 // the states with their names (Japanese, debug); the machine starts idle
 // 0x0084A968
 const ProButtonNode::StateInfo ProButtonNode::s_StateInfos[5] = {

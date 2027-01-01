@@ -101,7 +101,7 @@ sead::MethodTreeNode* sead::DualScreenTask::getMethodTreeNode(s32 methodType)
         return &mCalcNode;
     case DualScreenMethodTreeMgr::METHOD_SYS_DRAW: {
         DualScreenMethodTreeMgr* mgr = DynamicCast<DualScreenMethodTreeMgr>(getMethodTreeMgr());
-        return mgr->mSysDrawScreen != DualScreenMethodTreeMgr::SCREEN_TOP ? &mDrawBtmNode : &mDrawTopNode;
+        return mgr->mSysDrawScreen == DualScreenMethodTreeMgr::SCREEN_TOP ? &mDrawTopNode : &mDrawBtmNode;
     }
     case DualScreenMethodTreeMgr::METHOD_APP_DRAW:
     case DualScreenMethodTreeMgr::METHOD_APP_DRAW_FINAL: {

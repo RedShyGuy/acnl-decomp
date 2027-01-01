@@ -36,14 +36,8 @@ public:
     virtual T GetHead(nn::nex::Time time);
     // the first value is removed
     virtual void PopHead();
-
-    // (inline) the first value, which is removed
-    T Dequeue(nn::nex::Time time)
-    {
-        T value = GetHead(time);
-        PopHead();
-        return value;
-    }
+    // (inline)
+    void RemoveHead() { m_Entries.pop_front(); }
 
     qList<Entry> m_Entries; // 0x04
 };

@@ -6,25 +6,25 @@ namespace nex {
 // 0x003D3FDC | fefates:callgraph [tier C]
 nn::nex::qResult::qResult(const bool& isSuccess)
 {
-    m_Line = 127;
-    m_pFile = NEX_RESULT_FILE_NAME;
     m_Code = isSuccess ? SUCCESS : FAILURE;
+    m_pFile = NEX_RESULT_FILE_NAME;
+    m_Line = 127;
 }
 
 // 0x003D4010 | mk7dlp:callgraph [tier A]
 nn::nex::qResult::qResult(const int& code)
 {
     m_Code = code;
-    m_Line = 113;
     m_pFile = NEX_RESULT_FILE_NAME;
+    m_Line = 113;
 }
 
 // 0x003D4030 | mk7dlp:callseq-callee [tier A]
 nn::nex::qResult::qResult()
 {
     m_Code = FAILURE;
-    m_Line = 106;
     m_pFile = NEX_RESULT_FILE_NAME;
+    m_Line = 106;
 }
 
 // 0x003D4054 | mk7dlp:callgraph [tier A]

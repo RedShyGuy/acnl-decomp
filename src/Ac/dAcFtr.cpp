@@ -1120,7 +1120,7 @@ const nw::gfx::res::ResModelData* AcFtr::GetResModel(s32 index)
 }
 
 // 0x005712D8
-bool AcFtr::UpdateAnims(u32 mask, f32 speed)
+bool AcFtr::UpdateAnims(f32 speed, u32 mask)
 {
     const bool isSpeedSet = speed != -10.0f;
     if (m_Model.m_pNode == NULL) {
@@ -1702,7 +1702,7 @@ bool AcFtr::AttachToParent()
 // 0x0057298C
 bool AcFtr::TurnOnAudio()
 {
-    if (!(m_Flags & FLAG_INITIALIZED)) {
+    if (!IsFlagBitOn(0)) { // FLAG_INITIALIZED
         return false;
     }
     if (m_CanSwitch && m_pAudio != NULL) {
@@ -1809,7 +1809,7 @@ bool AcFtr::StartRotate(const math::Angle16* delta, bool isFast)
 }
 
 // 0x00572E08
-void AcFtr::SetAnimSpeed(u32 mask, f32 speed)
+void AcFtr::SetAnimSpeed(f32 speed, u32 mask)
 {
     if ((mask & 1) && m_SkeletalAnim.GetAnimObject() != NULL) {
         m_SkeletalAnim.SetSpeed(speed);
@@ -1820,6 +1820,7 @@ void AcFtr::SetAnimSpeed(u32 mask, f32 speed)
     if ((mask & 16) && m_VisibilityAnim.GetAnimObject() != NULL) {
         m_VisibilityAnim.SetSpeed(speed);
     }
+    m_IsAnimDirty = true;
 }
 
 // 0x00572E88 slot 0xF0
@@ -1852,7 +1853,7 @@ bool AcFtr::OnMessage(u8 message, netgame::PlayerNo /*player*/)
 // 0x00572FD4
 bool AcFtr::TurnOffAudio()
 {
-    if (!(m_Flags & FLAG_INITIALIZED)) {
+    if (!IsFlagBitOn(0)) { // FLAG_INITIALIZED
         return false;
     }
     if (m_CanSwitch && m_pAudio != NULL) {
@@ -2225,7 +2226,7 @@ void AcFtr::SetAudioNextIsOn()
 }
 
 // 0x00574040
-void AcFtr::BuildAnims(u32 index, u32 playMode, u32 frame, f32 speed, u32 mask)
+void AcFtr::BuildAnims(u32 index, u32 playMode, f32 speed, u32 frame, u32 mask)
 {
     const u32 i = index & 1;
     ssys::ma::HeapAllocator* allocator = GetModelAllocator();
@@ -2256,14 +2257,14 @@ void AcFtr::BuildAnims(u32 index, u32 playMode, u32 frame, f32 speed, u32 mask)
 // 0x00574260
 bool AcFtr::BuildSkeletalAnim(nw::anim::res::ResAnim anim, u32 playMode, f32 speed)
 {
-    if (playMode >= 2) {
-        return false;
+    if (playMode < 2) {
+        m_SkeletalAnim.Build(&m_Model, anim, GetModelAllocator(), 0);
+        m_SkeletalAnim.SetPlayMode(playMode);
+        m_SkeletalAnim.SetSpeed(speed);
+        m_Model.SetSkeletalAnim(&m_SkeletalAnim);
+        return true;
     }
-    m_SkeletalAnim.Build(&m_Model, anim, GetModelAllocator(), 0);
-    m_SkeletalAnim.SetPlayMode(playMode);
-    m_SkeletalAnim.SetSpeed(speed);
-    m_Model.SetSkeletalAnim(&m_SkeletalAnim);
-    return true;
+    return false;
 }
 
 // 0x005742DC slot 0xC4
@@ -2387,7 +2388,8 @@ void AcFtr::UpdateStop()
 // 0x00574718
 bool AcFtr::BeginTalking()
 {
-    script::IFlowRecept::SetStart("OBJ_Modelhouse_Furniture", "OBJ_Modelhouse_Furniture");
+    const char* const name = "OBJ_Modelhouse_Furniture";
+    script::IFlowRecept::SetStart(name, name);
     ObjTalkRecept::StartTalk();
     return true;
 }
@@ -2548,9 +2550,7 @@ bool AcFtr::OnCalcHidden()
 // 0x00574CAC
 bool AcFtr::BeginAppeared()
 {
-    m_Scale.x = 1.0f;
-    m_Scale.y = 1.0f;
-    m_Scale.z = 1.0f;
+    m_Scale.x = m_Scale.y = m_Scale.z = 1.0f;
     return true;
 }
 
@@ -3592,9 +3592,9 @@ void AcFtr::SetLightOn(bool isOn, bool keepPrevious)
 {
     if (keepPrevious) {
         m_IsOn = isOn;
-        return;
+    } else {
+        m_IsOn = m_WasOn = isOn;
     }
-    m_WasOn = m_IsOn = isOn;
 }
 
 // 0x00577F10 slot 0xFC

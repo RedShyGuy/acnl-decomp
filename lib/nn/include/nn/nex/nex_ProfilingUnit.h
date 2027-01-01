@@ -47,6 +47,9 @@ public:
     static qChain<ProfilingUnit*, DefaultChainPolicy<ProfilingUnit*> > s_Units;
     static CriticalSection s_Lock;
     static u32 s_NextId;
+    // (only used by functions that the linker removed from the original; the names are ours)
+    static bool s_Unknown0x96C91B;
+    static void ResetUnknownStatics();
 };
 ASSERT_OFFSET(ProfilingUnit, m_Name, 0x48);
 ASSERT_SIZE(ProfilingUnit, 0x70);

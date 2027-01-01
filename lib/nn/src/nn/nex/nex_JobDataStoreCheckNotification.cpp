@@ -13,6 +13,7 @@
 namespace nn {
 namespace nex {
 namespace {
+const wchar_t INVALID_URL[] = L"invalidurl";
 // the largest notification file
 const u32 MAX_RESPONSE_SIZE = 128;
 // the buffer of the request
@@ -47,7 +48,7 @@ nn::nex::qResult nn::nex::JobDataStoreCheckNotification::Initialize(unsigned int
     m_pIsLogicServerError = pIsLogicServerError;
     *pIsLogicServerError = false;
     m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId))->m_pCredentials);
-    if (m_GetsUrl || String::IsEqual(m_Url.m_pString, L"") || String::IsEqual(m_Url.m_pString, L"invalidurl") || m_Interval == 0) {
+    if (m_GetsUrl || String::IsEqual(m_Url.m_pString, L"") || String::IsEqual(m_Url.m_pString, INVALID_URL) || m_Interval == 0) {
         SetStep(Step(&JobDataStoreCheckNotification::StepLogicServerGetNotificationUrl, ""));
     } else {
         SetStep(Step(&JobDataStoreCheckNotification::StepFileServerCheckNotificationFile, ""));
@@ -63,7 +64,7 @@ void nn::nex::JobDataStoreCheckNotification::CompleteJob(const nn::nex::qResult&
     if (pContext != NULL) {
         if (result) {
             if (m_IsInvalid) {
-                *m_pUrl = L"invalidurl";
+                *m_pUrl = INVALID_URL;
                 *m_pLastDataId = 0;
                 *m_pInterval = 0;
             } else {
@@ -90,8 +91,10 @@ void nn::nex::JobDataStoreCheckNotification::PrepareRequest(nn::nex::HttpConnect
         return;
     }
     pConnection->m_ThreadPriority = m_ThreadPriority;
-    if (!m_UrlInfo.m_RootCaCert.empty()) {
-        pConnection->AddRootCa(m_UrlInfo.m_RootCaCert.begin(), m_UrlInfo.m_RootCaCert.size());
+    // (the reference also puts the temporaries of the cancel above in the order of the original)
+    const qVector<unsigned char>& rootCaCert = m_UrlInfo.m_RootCaCert;
+    if (!rootCaCert.empty()) {
+        pConnection->AddRootCa(rootCaCert.begin(), rootCaCert.size());
     }
 }
 

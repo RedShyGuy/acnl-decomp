@@ -1,132 +1,13 @@
 #include "List/dTab.h"
 
-// the states with their names (Japanese, debug): do nothing, entering, exiting, waiting
+// (the instances; the lists that have tabs create them too)
+
 // 0x0090C830
-template <>
-const Tab<2>::Info Tab<2>::s_StateInfos[4] = {
-    {"何もしない", &Tab<2>::Enter_None, &Tab<2>::State_None},
-    {"入場処理", &Tab<2>::Enter_In, &Tab<2>::State_In},
-    {"退場処理", &Tab<2>::Enter_Out, &Tab<2>::State_Out},
-    {"待機処理", &Tab<2>::Enter_Wait, &Tab<2>::State_Wait},
-};
+template const Tab<2>::Info Tab<2>::s_StateInfos[4];
 // 0x0090C880
-template <>
-const Tab<4>::Info Tab<4>::s_StateInfos[4] = {
-    {"何もしない", &Tab<4>::Enter_None, &Tab<4>::State_None},
-    {"入場処理", &Tab<4>::Enter_In, &Tab<4>::State_In},
-    {"退場処理", &Tab<4>::Enter_Out, &Tab<4>::State_Out},
-    {"待機処理", &Tab<4>::Enter_Wait, &Tab<4>::State_Wait},
-};
+template const Tab<4>::Info Tab<4>::s_StateInfos[4];
 // 0x0090C8D0
-template <>
-const Tab<7>::Info Tab<7>::s_StateInfos[4] = {
-    {"何もしない", &Tab<7>::Enter_None, &Tab<7>::State_None},
-    {"入場処理", &Tab<7>::Enter_In, &Tab<7>::State_In},
-    {"退場処理", &Tab<7>::Enter_Out, &Tab<7>::State_Out},
-    {"待機処理", &Tab<7>::Enter_Wait, &Tab<7>::State_Wait},
-};
-
-template <int N>
-Tab<N>::~Tab()
-{
-    // (only the members are destroyed)
-}
-
-template <int N>
-void Tab<N>::State_None()
-{
-    // empty (in the original too)
-}
-
-template <int N>
-void Tab<N>::Enter_None()
-{
-    // empty (in the original too)
-}
-
-template <int N>
-void Tab<N>::State_In()
-{
-    if (m_InAnims[0].IsDone()) {
-        for (s32 i = 0; i < N; i++) {
-            m_TabLayouts[i].UnbindAnimation(&m_InAnims[i]);
-        }
-        m_IsAnimating = false;
-        m_Control.SetFlags(ButtonActionControl::DISABLED, false);
-        this->Change(&Tab::State_Wait);
-        return;
-    }
-    for (s32 i = 0; i < N; i++) {
-        m_InAnims[i].IncreaseFrame();
-        m_TabLayouts[i].ssys::ma::lyt::Layout::Animate();
-    }
-}
-
-template <int N>
-void Tab<N>::Enter_In()
-{
-    for (s32 i = 0; i < N; i++) {
-        m_TabLayouts[i].BindAnimation(&m_InAnims[i]);
-        m_InAnims[i].ssys::ma::lyt::FrameCtrl::SetFrame(0.0f);
-        m_TabLayouts[i].ssys::ma::lyt::Layout::Animate();
-    }
-    m_IsAnimating = true;
-}
-
-template <int N>
-void Tab<N>::State_Out()
-{
-    if (m_OutAnims[0].IsDone()) {
-        for (s32 i = 0; i < N; i++) {
-            m_TabLayouts[i].UnbindAnimation(&m_OutAnims[i]);
-        }
-        m_IsAnimating = false;
-        this->Change(&Tab::State_None);
-        return;
-    }
-    for (s32 i = 0; i < N; i++) {
-        m_OutAnims[i].IncreaseFrame();
-        m_TabLayouts[i].ssys::ma::lyt::Layout::Animate();
-    }
-}
-
-template <int N>
-void Tab<N>::Enter_Out()
-{
-    for (s32 i = 0; i < N; i++) {
-        m_TabLayouts[i].BindAnimation(&m_OutAnims[i]);
-        m_OutAnims[i].ssys::ma::lyt::FrameCtrl::SetFrame(0.0f);
-        m_TabLayouts[i].ssys::ma::lyt::Layout::Animate();
-    }
-    m_IsAnimating = true;
-    m_Control.SetFlags(ButtonActionControl::DISABLED, true);
-}
-
-template <int N>
-void Tab<N>::State_Wait()
-{
-    // a tab was chosen: it becomes the current one
-    if (m_Control.IsSelectOkDone()) {
-        ButtonActionCstmNode& node = m_Nodes[m_Current];
-        node.m_IsPressed = false;
-        node.Animate(node.m_TouchOk, node.m_IsPressed);
-        node.Animate(node.m_SelectOk, node.m_IsPressed);
-        m_Nodes[m_Current].Select(false);
-        m_Nodes[m_Current].m_IsActive = true;
-        m_Current = m_Control.GetPressedIndex();
-        m_Nodes[m_Current].m_IsActive = false;
-        m_Control.Reset();
-    }
-    for (s32 i = 0; i < N; i++) {
-        m_TabLayouts[i].ssys::ma::lyt::Layout::Animate();
-    }
-}
-
-template <int N>
-void Tab<N>::Enter_Wait()
-{
-    // empty (in the original too)
-}
+template const Tab<7>::Info Tab<7>::s_StateInfos[4];
 
 // 0x004DF3A0 slot 0x00
 // 0x004DF30C (deleting dtor)
@@ -158,11 +39,7 @@ template Tab<4>::~Tab();
 // 0x0082CDE0 slot 0x08
 template const char* Tab<4>::GetName(Func func) const;
 // 0x007EB224
-template <>
-void Tab<4>::Initialize(ssys::ma::lyt::ArcResAccReader* arcReader)
-{
-    InitializeImpl(arcReader);
-}
+template void Tab<4>::Initialize(ssys::ma::lyt::ArcResAccReader* arcReader);
 // 0x007EB7E4
 template void Tab<4>::State_None();
 // 0x007EB8C4

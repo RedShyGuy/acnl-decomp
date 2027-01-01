@@ -32,6 +32,21 @@ public:
     };
 
     explicit SystemComponent(const nn::nex::String& name); // 0x0037E3C8 | fefates:bytes [tier B]
+    // (inline; the name is ours) the component forgets its group
+    void LeaveGroup()
+    {
+        if (m_pGroup != NULL) {
+            m_pGroup = NULL;
+        }
+    }
+    // (inline) the group that the component is registered in
+    void SetGroup(SystemComponentGroup* pGroup)
+    {
+        if (m_pGroup != NULL) {
+            m_pGroup = NULL;
+        }
+        m_pGroup = pGroup;
+    }
     virtual ~SystemComponent(); // 0x0037E47C slot 0x00 | fefates:callgraph
     // 0x0037E420 slot 0x04 (deleting dtor)
     // the name of the class (inline in the original, with a copy out of line)

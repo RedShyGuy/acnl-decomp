@@ -22,7 +22,8 @@ namespace {
 // 0x0033EE84
 void CheckMegaphoneSound(nw::snd::SoundHandle& handle)
 {
-    if (handle.m_pSound != NULL && handle.m_pSound->m_Id == SE_ACT_MEGAPHONE_SET) {
+    const u32 id = SE_ACT_MEGAPHONE_SET;
+    if (handle.m_pSound != NULL && handle.m_pSound->m_Id == id) {
         SoundMicAsr::s_IsSoundFound = true;
     }
 }

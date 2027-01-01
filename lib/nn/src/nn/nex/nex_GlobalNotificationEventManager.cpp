@@ -40,8 +40,10 @@ void nn::nex::GlobalNotificationEventManager::DispatchProtocolMessage(nn::nex::M
 // 0x003C2590 slot 0x60
 void nn::nex::GlobalNotificationEventManager::ProcessNotificationEvent(unsigned int principalId, unsigned int connectionId, const nn::nex::NotificationEvent& event)
 {
-    for (qSet<NotificationEventManager*>::iterator it = m_Managers.begin(); it != m_Managers.end(); ++it) {
+    qSet<NotificationEventManager*>::iterator it = m_Managers.begin();
+    while (it != m_Managers.end()) {
         (*it)->ProcessNotificationEvent(principalId, connectionId, event);
+        ++it;
     }
 }
 

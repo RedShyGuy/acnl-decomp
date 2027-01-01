@@ -31,6 +31,12 @@ public:
         {
         }
         Step(const Step& other) : m_pFunction(other.m_pFunction), m_pName(other.m_pName) {}
+        // (inline; the name is ours)
+        void Set(Function pFunction, const char* pName)
+        {
+            m_pFunction = pFunction;
+            m_pName = pName;
+        }
         virtual ~Step() {} // 0x0037DB14 slot 0x00
         // 0x0037DB10 slot 0x04 (deleting dtor)
 
@@ -61,15 +67,13 @@ public:
     inline void SetStepInline(void (T::*pFunction)(), const char* pName)
     {
         m_StepStartTime = SystemClock::GetTime();
-        m_Step.m_pFunction = static_cast<Step::Function>(pFunction);
-        m_Step.m_pName = pName;
+        m_Step.Set(static_cast<Step::Function>(pFunction), pName);
     }
     // (inline; the name is ours)
     inline void SetStepInline(const Step& step)
     {
         m_StepStartTime = SystemClock::GetTime();
-        m_Step.m_pFunction = step.m_pFunction;
-        m_Step.m_pName = step.m_pName;
+        m_Step = step;
     }
 
 public:

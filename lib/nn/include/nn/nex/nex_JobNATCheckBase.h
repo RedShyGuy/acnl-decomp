@@ -89,7 +89,9 @@ ASSERT_SIZE(JobNATCheckBase, 0x1C8);
 class JobCheckPublicAddress : public ::nn::nex::JobNATCheckBase
 {
 public:
-    virtual void StartCheck(); // 0x00393374 slot 0x34 (name is ours)
+    // (removed by armlink with the vtable: sets the step of InitializeCheck)
+    virtual void StartCheck(); // slot 0x34
+    void InitializeCheck(); // 0x00393374 (name is ours)
     void SendRequests(); // 0x00393458 (name is ours)
 };
 
@@ -98,7 +100,9 @@ public:
 class JobCheckNATProperties : public ::nn::nex::JobNATCheckBase
 {
 public:
-    virtual void StartCheck(); // 0x003986C4 slot 0x34 (name is ours)
+    // (removed by armlink with the vtable: sets the step of InitializeCheck)
+    virtual void StartCheck(); // slot 0x34
+    void InitializeCheck(); // 0x003986C4 (name is ours)
     void SendRequests(); // 0x003987A8 (name is ours)
 
     Time m_StartTime; // 0x1C8 (of the requests)

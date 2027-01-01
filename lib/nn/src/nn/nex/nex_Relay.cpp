@@ -52,29 +52,23 @@ bool nn::nex::Relay::Send(nn::nex::Buffer* pData, const nn::nex::InetAddress* pA
 }
 
 // 0x003CEFC4 | fefates:callgraph [tier C]
-void nn::nex::Relay::EnableRelay(bool enable)
+__attribute__((noinline)) void nn::nex::Relay::EnableRelay(bool enable)
 {
     m_IsEnabled = enable;
     if (enable) {
         if (m_pStream->m_pTransport != NULL) {
-            m_IsRegistered = m_pStream->m_pTransport->m_StreamManager.RegisterStream(m_pStream, PORT, NULL);
+            m_IsRegistered = m_pStream->m_pTransport->RegisterStream(m_pStream, PORT, NULL);
         }
         m_pNetwork = Network::GetInstance();
         return;
     }
-    if (!m_IsRegistered) {
-        return;
-    }
-    if (m_pStream->m_pTransport != NULL) {
-        m_IsRegistered = !m_pStream->m_pTransport->m_StreamManager.UnregisterStream(static_cast<Stream::Type>(m_pStream->m_Type), PORT);
-    }
-    Clear();
+    StopListening();
 }
 
 // 0x003CF054 (name is ours)
-void nn::nex::Relay::Clear()
+__attribute__((noinline)) void nn::nex::Relay::Clear()
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Scheduler::GetInstanceInline()->m_Lock);
     m_pStream->m_RoutingTable.m_Entries.clear();
     m_pStream->m_Unknown0x44 = -1;
     m_pStream->m_Unknown0x40 = -1;
@@ -95,12 +89,7 @@ void nn::nex::Relay::Clear()
 // 0x003CF154 (deleting dtor)
 nn::nex::Relay::~Relay()
 {
-    if (m_IsRegistered) {
-        if (m_pStream->m_pTransport != NULL) {
-            m_IsRegistered = !m_pStream->m_pTransport->m_StreamManager.UnregisterStream(static_cast<Stream::Type>(m_pStream->m_Type), PORT);
-        }
-        Clear();
-    }
+    StopListening();
     delete m_pStream;
 }
 

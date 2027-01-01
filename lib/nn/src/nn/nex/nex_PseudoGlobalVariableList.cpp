@@ -1,4 +1,5 @@
 #include "nn/nex/nex_PseudoGlobalVariableList.h"
+#include "nn/nex/nex_PseudoGlobalVariableRoot.h"
 
 namespace nn {
 namespace nex {

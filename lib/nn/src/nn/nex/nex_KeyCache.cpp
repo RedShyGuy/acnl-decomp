@@ -40,8 +40,10 @@ void nn::nex::KeyCache::AddKey(unsigned id, const char* pPassword, const nn::nex
 void nn::nex::KeyCache::AddKey(unsigned id, const nn::nex::Buffer& password, const nn::nex::Key& key)
 {
     ScopedCS lock(m_Lock);
-    m_Passwords[id] = password;
-    m_Keys[id] = key;
+    Buffer& buffer = m_Passwords[id];
+    buffer = password;
+    Key& entry = m_Keys[id];
+    entry = key;
 }
 
 } // namespace nex

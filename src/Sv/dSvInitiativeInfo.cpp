@@ -516,7 +516,8 @@ u32 IsInGoodGracieAvailable(const nn::fnd::DateTimeParameters* date, u32)
         return false;
     }
     SvGardenData* data = &GetGardenPlus()->data;
-    return data->townData.townFlags.unk_0x0_5 < 4;
+    const SvTownFlags* flags = &data->townData.townFlags;
+    return flags->unk_0x0_5 < 4;
 }
 
 // 0x00174FD8

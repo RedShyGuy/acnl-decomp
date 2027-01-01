@@ -177,7 +177,7 @@ const char* Func75EB24(const SvTownDataUnk1AE50* data, nn::fnd::DateTimeParamete
 // (ARM) the name of an NPC id of the group 0x1000 (NULL outside of it; Npc/dNpcId.cpp)
 const char* Func70CBE8(const u32* npcId); // 0x0070CBE8
 // (ARM) the name of a player of the town / of a villager as a word
-script::WordFix<9> Func300AF4(u8 player); // 0x00300AF4
+script::WordFix<9> Func300AF4(u32 player); // 0x00300AF4
 script::WordFix<9> Func56E43C(const void* npc); // 0x0056E43C
 // (ARM) the Fishing Tourney / the Bug-Off of the town is held on the date
 bool Func7247D8(const SvFishingConvention* convention, const nn::fnd::DateTimeParameters* date); // 0x007247D8

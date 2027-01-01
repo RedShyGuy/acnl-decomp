@@ -183,11 +183,11 @@ void TourResult::MarkHutIfFtrSame()
     if (!stage::IsOddIslandHut(stage::GetCurrent())) {
         return;
     }
-    bool* marked = &m_HutsMarked[(stage::GetCurrent() - stage::NAME_ISLAND_HUT_0) / 2];
-    if (*marked || !ftr::IsFtrSameAsPreviousStage(stage::GetCurrent())) {
+    const s32 index = (stage::GetCurrent() - stage::NAME_ISLAND_HUT_0) / 2;
+    if (m_HutsMarked[index] || !ftr::IsFtrSameAsPreviousStage(stage::GetCurrent())) {
         return;
     }
-    *marked = true;
+    m_HutsMarked[index] = true;
     if (netgame::IsMultiPlayer() && netgame::GetPlayerCount() > 1) {
         netgame::EnqueuePacket(netgame::PACKET_TOUR_HUT_MARKED, netgame::PLAYER_NO_TARGET_ALL);
     }

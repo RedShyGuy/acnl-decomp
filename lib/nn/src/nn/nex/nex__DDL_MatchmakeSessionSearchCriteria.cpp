@@ -45,7 +45,8 @@ void nn::nex::_DDL_MatchmakeSessionSearchCriteria::Add(nn::nex::Message* pMessag
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_Unknown0x3C), sizeof(u16));
     if (!isWithoutHeader) {
         if (data.m_StructureVersion >= 1) {
-            DDLClassMetaType<MatchmakeParam>::Add(pMessage, data.m_MatchmakeParam);
+            Message* msg = pMessage;
+            DDLClassMetaType<MatchmakeParam>::Add(msg, data.m_MatchmakeParam);
             if (data.m_StructureVersion >= 2) {
                 *pMessage << data.m_Unknown0x64;
                 *pMessage << data.m_Unknown0x65;

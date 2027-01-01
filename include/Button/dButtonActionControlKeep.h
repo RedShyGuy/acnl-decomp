@@ -9,7 +9,11 @@
 class ButtonActionControlKeep : public ::ButtonActionControl
 {
 public:
-    virtual ~ButtonActionControlKeep(); // 0x00335038 slot 0x00 | slot vf_0x00 of ssys::st::List
     // 0x00335028 slot 0x04 | slot vf_0x04 of ssys::st::List (deleting dtor)
-    virtual void SelectCurrent(); // 0x00334FFC slot 0x2C (name after libgarden)
+    virtual ~ButtonActionControlKeep() {} // 0x00335038 slot 0x00 | slot vf_0x00 of ssys::st::List
+    virtual void SelectCurrent() // 0x00334FFC slot 0x2C (name after libgarden)
+    {
+        m_pCurrent->BeginSelectOk();
+        m_pFunc = &ButtonActionControl::State_Selecting;
+    }
 };

@@ -13,7 +13,7 @@ void nn::nex::Message::AddDataFromMessage(const nn::nex::Message& other)
 }
 
 // 0x003D2348 | fefates:bytes [tier B]
-void nn::nex::Message::SetSize()
+__attribute__((noinline)) void nn::nex::Message::SetSize()
 {
     u32 size = m_pBuffer->m_ContentSize;
     m_pBuffer->m_ContentSize = 0;

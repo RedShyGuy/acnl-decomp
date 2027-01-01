@@ -3,7 +3,7 @@
 namespace nn {
 namespace nex {
 // 0x0035D64C | fefates:bytes [tier B]
-nn::nex::PacketBuffer::PacketBuffer(unsigned int size) : Buffer(size, FLAG_USE_POOL)
+__attribute__((noinline)) nn::nex::PacketBuffer::PacketBuffer(unsigned int size) : Buffer(size, FLAG_USE_POOL)
 {
     // nothing to do: the members and bases are destroyed / constructed by the compiler
 }

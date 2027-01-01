@@ -88,55 +88,42 @@ void BsMenuExplainPlate::UpdatePlatePositions()
     }
 }
 
-// 0x002D781C Idle
-void BsMenuExplainPlate::State_Idle()
+// 0x002D84F8 In
+void BsMenuExplainPlate::State_In()
 {
-    // empty (in the original too)
-}
-
-// 0x002D7820 Idle
-void BsMenuExplainPlate::Trans_Idle()
-{
-    // empty (in the original too)
-}
-
-// 0x002D7824 slot 0x64
-// 0x007777A8 (thunk 40)
-void BsMenuExplainPlate::OnPageEnd(u8)
-{
-    if (GetOwner()->GetMessageNumber() != NPC_OBJ_COMMON_MUSEUM_PLATE_ANONYMOUS &&
-        GetOwner()->GetMessageNumber() != NPC_OBJ_COMMON_MUSEUM_PLATE_DONOR) {
+    if (m_BaseInAnim.IsDone() && m_ShadowInAnim.IsDone() && m_SideInAnim.IsDone()) {
+        m_BaseLayout.UnbindAnimation(&m_BaseInAnim, m_BaseLayout.FindGroup("G_inout_00"), false);
+        m_ShadowLayout.UnbindAnimation(&m_ShadowInAnim, m_ShadowLayout.FindGroup("G_inout_00"), false);
+        Change(&BsMenuExplainPlate::State_CommonButtonIn);
         return;
     }
-    // the explanation of the item in the file of its kind
-    const char* files[3] = {"SYS_Museum_Insect", "SYS_Museum_Fish", "SYS_Museum_Diving"};
-    const s32 offsets[3] = {1, 1, 1};
-    s32 kind = 0;
-    if (m_ItemKind == item::KIND_INSECT) {
-        kind = 0;
-    } else if (m_ItemKind == item::KIND_FISH) {
-        kind = 1;
-    } else if (m_ItemKind == item::KIND_DIVE_FISH) {
-        kind = 2;
-    }
-    GetOwner()->Jump(m_ItemIndex + offsets[kind], files[kind], NULL, JUMP_MODE);
+    m_BaseInAnim.IncreaseFrame();
+    m_BaseLayout.Animate();
+    m_ShadowInAnim.IncreaseFrame();
+    m_ShadowLayout.Animate();
+    m_SideInAnim.IncreaseFrame();
+    m_SideLayout.Animate();
+    UpdatePlatePositions();
 }
 
-// 0x002D78E4 Explain
-void BsMenuExplainPlate::State_Explain()
+// 0x002D8614 In
+void BsMenuExplainPlate::Trans_In()
 {
-    if (!GetOwner()->IsFinished()) {
-        return;
-    }
-    script::Mgr::s_pInstance->GetTalk()->ReleaseRecept();
-    for (s32 i = 0; i < ROW_NUM; i++) {
-        ExplainPlate* plate = &m_ButtonPlates[i];
-        if (plate->m_Control.IsSelectOkDone()) {
-            plate->m_Control.UnselectCurrent();
-            plate->m_Control.Reset();
-        }
-    }
-    Change(&BsMenuExplainPlate::State_Neutral);
+    m_BaseLayout.BindAnimation(&m_BaseInAnim, m_BaseLayout.FindGroup("G_inout_00"), false);
+    m_BaseInAnim.SetFrame(0.0f);
+    m_ShadowLayout.BindAnimation(&m_ShadowInAnim, m_ShadowLayout.FindGroup("G_inout_00"), false);
+    m_ShadowInAnim.SetFrame(0.0f);
+    // the side buttons start hidden
+    m_SideLayout.BindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
+    m_SideLayout.BindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
+    m_SideOutAnim.SetLastFrame();
+    m_SideLayout.Animate();
+    m_SideLayout.UnbindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
+    m_SideLayout.UnbindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
+    SetFlagVisible(m_pLeftButtonPane, false);
+    SetFlagVisible(m_pRightButtonPane, false);
+    UpdatePlates();
+    m_ScrollButtons[0].m_IsActive = false;
 }
 
 // 0x002D7978 Neutral
@@ -185,6 +172,276 @@ void BsMenuExplainPlate::State_Neutral()
     }
 }
 
+// 0x002D809C Neutral
+void BsMenuExplainPlate::Trans_Neutral()
+{
+    // empty (in the original too)
+}
+
+// 0x002D87BC Out
+void BsMenuExplainPlate::State_Out()
+{
+    if (m_BaseOutAnim.IsDone() && m_ShadowOutAnim.IsDone() && m_SideOutAnim.IsDone()) {
+        m_BaseLayout.UnbindAnimation(&m_BaseOutAnim, m_BaseLayout.FindGroup("G_inout_00"), false);
+        m_ShadowLayout.UnbindAnimation(&m_ShadowOutAnim, m_ShadowLayout.FindGroup("G_inout_00"), false);
+        m_SideLayout.UnbindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
+        m_SideLayout.UnbindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
+        StopSelf();
+        BsMenuMgr::s_Unknown950D2C = 1;
+        Change(&BsMenuExplainPlate::State_Idle);
+        return;
+    }
+    m_BaseOutAnim.IncreaseFrame();
+    m_BaseLayout.Animate();
+    m_ShadowOutAnim.IncreaseFrame();
+    m_ShadowLayout.Animate();
+    m_SideOutAnim.IncreaseFrame();
+    m_SideLayout.Animate();
+    UpdatePlatePositions();
+}
+
+// 0x002D8950 Out
+void BsMenuExplainPlate::Trans_Out()
+{
+    m_BaseLayout.BindAnimation(&m_BaseOutAnim, m_BaseLayout.FindGroup("G_inout_00"), false);
+    m_BaseOutAnim.SetFrame(0.0f);
+    m_ShadowLayout.BindAnimation(&m_ShadowOutAnim, m_ShadowLayout.FindGroup("G_inout_00"), false);
+    m_ShadowOutAnim.SetFrame(0.0f);
+    m_SideLayout.BindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
+    m_SideLayout.BindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
+    m_SideOutAnim.SetFrame(0.0f);
+    ButtonActionControl::DisableHandCursor();
+}
+
+// 0x002D8A70 ScrollLeft
+void BsMenuExplainPlate::State_ScrollLeft()
+{
+    if (m_ScrollRightAnim.IsDone()) {
+        m_ScrollRightAnim.SetFrame(0.0f);
+        m_BaseLayout.Animate();
+        m_BaseLayout.UnbindAnimation(&m_ScrollRightAnim, m_BaseLayout.FindGroup("G_scrl_00"), false);
+        m_Scroll -= ROW_NUM;
+        UpdatePlates();
+        // the side buttons of the new position
+        if (m_Scroll == 0) {
+            if (!m_pRightButtonPane->IsVisible()) {
+                Change(&BsMenuExplainPlate::State_ButtonRightInLeftOut);
+            } else {
+                Change(&BsMenuExplainPlate::State_ButtonLeftOut);
+            }
+        } else {
+            if (!m_pRightButtonPane->IsVisible()) {
+                Change(&BsMenuExplainPlate::State_ButtonRightIn);
+            } else {
+                Change(&BsMenuExplainPlate::State_Neutral);
+            }
+        }
+    } else {
+        m_ScrollRightAnim.IncreaseFrame();
+    }
+    UpdatePlatePositions();
+}
+
+// 0x002D8BA8 ScrollLeft
+void BsMenuExplainPlate::Trans_ScrollLeft()
+{
+    m_BaseLayout.BindAnimation(&m_ScrollRightAnim, m_BaseLayout.FindGroup("G_scrl_00"), false);
+    m_ScrollRightAnim.SetFrame(0.0f);
+    SoundMgr::PlaySound(SE_SYS_PLATE_PAGE_CHANGE, 0.0f);
+}
+
+// 0x002D8C20 ScrollRight
+void BsMenuExplainPlate::State_ScrollRight()
+{
+    if (m_ScrollLeftAnim.IsDone()) {
+        m_ScrollLeftAnim.SetFrame(0.0f);
+        m_BaseLayout.Animate();
+        m_BaseLayout.UnbindAnimation(&m_ScrollLeftAnim, m_BaseLayout.FindGroup("G_scrl_00"), false);
+        m_Scroll += ROW_NUM;
+        UpdatePlates();
+        // the side buttons of the new position
+        if (static_cast<u32>(m_Scroll + ROW_NUM) > m_ItemNum - 1) {
+            if (!m_pLeftButtonPane->IsVisible()) {
+                Change(&BsMenuExplainPlate::State_ButtonLeftInRightOut);
+            } else {
+                Change(&BsMenuExplainPlate::State_ButtonRightOut);
+            }
+        } else {
+            if (!m_pLeftButtonPane->IsVisible()) {
+                Change(&BsMenuExplainPlate::State_ButtonLeftIn);
+            } else {
+                Change(&BsMenuExplainPlate::State_Neutral);
+            }
+        }
+    } else {
+        m_ScrollLeftAnim.IncreaseFrame();
+    }
+    UpdatePlatePositions();
+}
+
+// 0x002D8D64 ScrollRight
+void BsMenuExplainPlate::Trans_ScrollRight()
+{
+    m_BaseLayout.BindAnimation(&m_ScrollLeftAnim, m_BaseLayout.FindGroup("G_scrl_00"), false);
+    m_ScrollLeftAnim.SetFrame(0.0f);
+    SoundMgr::PlaySound(SE_SYS_PLATE_PAGE_CHANGE, 0.0f);
+}
+
+// 0x002D8E98 ButtonLeftIn
+void BsMenuExplainPlate::State_ButtonLeftIn()
+{
+    if (m_SideInAnim.IsDone()) {
+        m_SideLayout.UnbindAnimation(&m_SideInAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
+        Change(&BsMenuExplainPlate::State_Neutral);
+        return;
+    }
+    m_SideInAnim.IncreaseFrame();
+    m_SideLayout.Animate();
+}
+
+// 0x002D8F1C ButtonLeftIn
+void BsMenuExplainPlate::Trans_ButtonLeftIn()
+{
+    m_SideLayout.BindAnimation(&m_SideInAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
+    m_SideInAnim.SetFrame(0.0f);
+    SetFlagVisible(m_pLeftButtonPane, true);
+    m_ScrollButtons[0].m_IsActive = true;
+}
+
+// 0x002D9030 ButtonRightIn
+void BsMenuExplainPlate::State_ButtonRightIn()
+{
+    if (m_SideInAnim.IsDone()) {
+        m_SideLayout.UnbindAnimation(&m_SideInAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
+        Change(&BsMenuExplainPlate::State_Neutral);
+        return;
+    }
+    m_SideInAnim.IncreaseFrame();
+    m_SideLayout.Animate();
+}
+
+// 0x002D9120 ButtonRightIn
+void BsMenuExplainPlate::Trans_ButtonRightIn()
+{
+    m_SideLayout.BindAnimation(&m_SideInAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
+    m_SideInAnim.SetFrame(0.0f);
+    SetFlagVisible(m_pRightButtonPane, true);
+    m_ScrollButtons[1].m_IsActive = true;
+}
+
+// 0x002D8F9C ButtonLeftOut
+void BsMenuExplainPlate::State_ButtonLeftOut()
+{
+    if (m_SideOutAnim.IsDone()) {
+        m_SideLayout.UnbindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
+        SetFlagVisible(m_pLeftButtonPane, false);
+        Change(&BsMenuExplainPlate::State_Neutral);
+        return;
+    }
+    m_SideOutAnim.IncreaseFrame();
+    m_SideLayout.Animate();
+}
+
+// 0x002D90B4 ButtonLeftOut
+void BsMenuExplainPlate::Trans_ButtonLeftOut()
+{
+    m_SideLayout.BindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
+    m_SideOutAnim.SetFrame(0.0f);
+    m_ScrollButtons[0].m_IsActive = false;
+}
+
+// 0x002D91A0 ButtonRightOut
+void BsMenuExplainPlate::State_ButtonRightOut()
+{
+    if (m_SideOutAnim.IsDone()) {
+        m_SideLayout.UnbindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
+        SetFlagVisible(m_pRightButtonPane, false);
+        Change(&BsMenuExplainPlate::State_Neutral);
+        return;
+    }
+    m_SideOutAnim.IncreaseFrame();
+    m_SideLayout.Animate();
+}
+
+// 0x002D9234 ButtonRightOut
+void BsMenuExplainPlate::Trans_ButtonRightOut()
+{
+    m_SideLayout.BindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
+    m_SideOutAnim.SetFrame(0.0f);
+    m_ScrollButtons[1].m_IsActive = false;
+}
+
+// 0x002D92A0 ButtonLeftInRightOut
+void BsMenuExplainPlate::State_ButtonLeftInRightOut()
+{
+    if (m_SideInAnim.IsDone() && m_SideOutAnim.IsDone()) {
+        m_SideLayout.UnbindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
+        m_SideLayout.UnbindAnimation(&m_SideInAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
+        SetFlagVisible(m_pRightButtonPane, false);
+        Change(&BsMenuExplainPlate::State_Neutral);
+        return;
+    }
+    m_SideInAnim.IncreaseFrame();
+    m_SideOutAnim.IncreaseFrame();
+    m_SideLayout.Animate();
+}
+
+// 0x002D9470 ButtonLeftInRightOut
+void BsMenuExplainPlate::Trans_ButtonLeftInRightOut()
+{
+    m_SideLayout.BindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
+    m_SideOutAnim.SetFrame(0.0f);
+    m_SideLayout.BindAnimation(&m_SideInAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
+    m_SideInAnim.SetFrame(0.0f);
+    SetFlagVisible(m_pLeftButtonPane, true);
+    m_ScrollButtons[0].m_IsActive = true;
+    m_ScrollButtons[1].m_IsActive = false;
+}
+
+// 0x002D9388 ButtonRightInLeftOut
+void BsMenuExplainPlate::State_ButtonRightInLeftOut()
+{
+    if (m_SideInAnim.IsDone() && m_SideOutAnim.IsDone()) {
+        m_SideLayout.UnbindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
+        m_SideLayout.UnbindAnimation(&m_SideInAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
+        SetFlagVisible(m_pLeftButtonPane, false);
+        Change(&BsMenuExplainPlate::State_Neutral);
+        return;
+    }
+    m_SideInAnim.IncreaseFrame();
+    m_SideOutAnim.IncreaseFrame();
+    m_SideLayout.Animate();
+}
+
+// 0x002D9550 ButtonRightInLeftOut
+void BsMenuExplainPlate::Trans_ButtonRightInLeftOut()
+{
+    m_SideLayout.BindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
+    m_SideOutAnim.SetFrame(0.0f);
+    m_SideLayout.BindAnimation(&m_SideInAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
+    m_SideInAnim.SetFrame(0.0f);
+    SetFlagVisible(m_pRightButtonPane, true);
+    m_ScrollButtons[0].m_IsActive = false;
+    m_ScrollButtons[1].m_IsActive = true;
+}
+
+// 0x002D78E4 Explain
+void BsMenuExplainPlate::State_Explain()
+{
+    if (!GetOwner()->IsFinished()) {
+        return;
+    }
+    script::Mgr::s_pInstance->GetTalk()->ReleaseRecept();
+    for (s32 i = 0; i < ROW_NUM; i++) {
+        ExplainPlate* plate = &m_ButtonPlates[i];
+        if (plate->m_Control.IsSelectOkDone()) {
+            plate->m_Control.UnselectCurrent();
+            plate->m_Control.Reset();
+        }
+    }
+    Change(&BsMenuExplainPlate::State_Neutral);
+}
+
 // 0x002D7DF8 Explain
 void BsMenuExplainPlate::Trans_Explain()
 {
@@ -224,10 +481,72 @@ void BsMenuExplainPlate::Trans_Explain()
     }
 }
 
-// 0x002D809C Neutral
-void BsMenuExplainPlate::Trans_Neutral()
+// 0x002D8DDC CommonButtonIn
+void BsMenuExplainPlate::State_CommonButtonIn()
+{
+    if (!m_Button.m_Control.IsBusy()) {
+        if (m_ItemNum > ROW_NUM) {
+            Change(&BsMenuExplainPlate::State_ButtonRightIn);
+        } else {
+            Change(&BsMenuExplainPlate::State_Neutral);
+        }
+    }
+    m_Button.Update();
+}
+
+// 0x002D8E40 CommonButtonIn
+void BsMenuExplainPlate::Trans_CommonButtonIn()
+{
+    m_Button.m_Control.StartIn();
+}
+
+// 0x002D8E4C CommonButtonOut
+void BsMenuExplainPlate::State_CommonButtonOut()
+{
+    if (!m_Button.m_Control.IsBusy()) {
+        Change(&BsMenuExplainPlate::State_Out);
+    }
+    m_Button.Update();
+}
+
+// 0x002D8E8C CommonButtonOut
+void BsMenuExplainPlate::Trans_CommonButtonOut()
+{
+    m_Button.m_Control.StartOut();
+}
+
+// 0x002D781C Idle
+void BsMenuExplainPlate::State_Idle()
 {
     // empty (in the original too)
+}
+
+// 0x002D7820 Idle
+void BsMenuExplainPlate::Trans_Idle()
+{
+    // empty (in the original too)
+}
+
+// 0x002D7824 slot 0x64
+// 0x007777A8 (thunk 40)
+void BsMenuExplainPlate::OnPageEnd(u8)
+{
+    if (GetOwner()->GetMessageNumber() != NPC_OBJ_COMMON_MUSEUM_PLATE_ANONYMOUS &&
+        GetOwner()->GetMessageNumber() != NPC_OBJ_COMMON_MUSEUM_PLATE_DONOR) {
+        return;
+    }
+    // the explanation of the item in the file of its kind
+    const char* files[3] = {"SYS_Museum_Insect", "SYS_Museum_Fish", "SYS_Museum_Diving"};
+    const s32 offsets[3] = {1, 1, 1};
+    s32 kind = 0;
+    if (m_ItemKind == item::KIND_INSECT) {
+        kind = 0;
+    } else if (m_ItemKind == item::KIND_FISH) {
+        kind = 1;
+    } else if (m_ItemKind == item::KIND_DIVE_FISH) {
+        kind = 2;
+    }
+    GetOwner()->Jump(m_ItemIndex + offsets[kind], files[kind], NULL, JUMP_MODE);
 }
 
 // 0x002D80A0 (name is ours)
@@ -321,327 +640,6 @@ void BsMenuExplainPlate::SetupScrollButtons()
     m_ScrollControl.SetCursor(false);
     m_ScrollControl.m_Flags &= ~ButtonActionControl::DISABLED;
     m_ScrollControl.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_CURSOR;
-}
-
-// 0x002D84F8 In
-void BsMenuExplainPlate::State_In()
-{
-    if (m_BaseInAnim.IsDone() && m_ShadowInAnim.IsDone() && m_SideInAnim.IsDone()) {
-        m_BaseLayout.UnbindAnimation(&m_BaseInAnim, m_BaseLayout.FindGroup("G_inout_00"), false);
-        m_ShadowLayout.UnbindAnimation(&m_ShadowInAnim, m_ShadowLayout.FindGroup("G_inout_00"), false);
-        Change(&BsMenuExplainPlate::State_CommonButtonIn);
-        return;
-    }
-    m_BaseInAnim.IncreaseFrame();
-    m_BaseLayout.Animate();
-    m_ShadowInAnim.IncreaseFrame();
-    m_ShadowLayout.Animate();
-    m_SideInAnim.IncreaseFrame();
-    m_SideLayout.Animate();
-    UpdatePlatePositions();
-}
-
-// 0x002D8614 In
-void BsMenuExplainPlate::Trans_In()
-{
-    m_BaseLayout.BindAnimation(&m_BaseInAnim, m_BaseLayout.FindGroup("G_inout_00"), false);
-    m_BaseInAnim.SetFrame(0.0f);
-    m_ShadowLayout.BindAnimation(&m_ShadowInAnim, m_ShadowLayout.FindGroup("G_inout_00"), false);
-    m_ShadowInAnim.SetFrame(0.0f);
-    // the side buttons start hidden
-    m_SideLayout.BindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
-    m_SideLayout.BindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
-    m_SideOutAnim.SetLastFrame();
-    m_SideLayout.Animate();
-    m_SideLayout.UnbindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
-    m_SideLayout.UnbindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
-    SetFlagVisible(m_pLeftButtonPane, false);
-    SetFlagVisible(m_pRightButtonPane, false);
-    UpdatePlates();
-    m_ScrollButtons[0].m_IsActive = false;
-}
-
-// 0x002D87BC Out
-void BsMenuExplainPlate::State_Out()
-{
-    if (m_BaseOutAnim.IsDone() && m_ShadowOutAnim.IsDone() && m_SideOutAnim.IsDone()) {
-        m_BaseLayout.UnbindAnimation(&m_BaseOutAnim, m_BaseLayout.FindGroup("G_inout_00"), false);
-        m_ShadowLayout.UnbindAnimation(&m_ShadowOutAnim, m_ShadowLayout.FindGroup("G_inout_00"), false);
-        m_SideLayout.UnbindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
-        m_SideLayout.UnbindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
-        StopSelf();
-        BsMenuMgr::s_Unknown950D2C = 1;
-        Change(&BsMenuExplainPlate::State_Idle);
-        return;
-    }
-    m_BaseOutAnim.IncreaseFrame();
-    m_BaseLayout.Animate();
-    m_ShadowOutAnim.IncreaseFrame();
-    m_ShadowLayout.Animate();
-    m_SideOutAnim.IncreaseFrame();
-    m_SideLayout.Animate();
-    UpdatePlatePositions();
-}
-
-// 0x002D8950 Out
-void BsMenuExplainPlate::Trans_Out()
-{
-    m_BaseLayout.BindAnimation(&m_BaseOutAnim, m_BaseLayout.FindGroup("G_inout_00"), false);
-    m_BaseOutAnim.SetFrame(0.0f);
-    m_ShadowLayout.BindAnimation(&m_ShadowOutAnim, m_ShadowLayout.FindGroup("G_inout_00"), false);
-    m_ShadowOutAnim.SetFrame(0.0f);
-    m_SideLayout.BindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
-    m_SideLayout.BindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
-    m_SideOutAnim.SetFrame(0.0f);
-    ButtonActionControl::DisableHandCursor();
-}
-
-// 0x002D8A70 ScrollLeft
-void BsMenuExplainPlate::State_ScrollLeft()
-{
-    if (m_ScrollRightAnim.IsDone()) {
-        m_ScrollRightAnim.SetFrame(0.0f);
-        m_BaseLayout.Animate();
-        m_BaseLayout.UnbindAnimation(&m_ScrollRightAnim, m_BaseLayout.FindGroup("G_scrl_00"), false);
-        m_Scroll -= ROW_NUM;
-        UpdatePlates();
-        // the side buttons of the new position
-        const bool isRightShown = m_pRightButtonPane->IsVisible();
-        if (m_Scroll != 0) {
-            if (isRightShown) {
-                Change(&BsMenuExplainPlate::State_Neutral);
-            } else {
-                Change(&BsMenuExplainPlate::State_ButtonRightIn);
-            }
-        } else {
-            if (isRightShown) {
-                Change(&BsMenuExplainPlate::State_ButtonLeftOut);
-            } else {
-                Change(&BsMenuExplainPlate::State_ButtonRightInLeftOut);
-            }
-        }
-    } else {
-        m_ScrollRightAnim.IncreaseFrame();
-    }
-    UpdatePlatePositions();
-}
-
-// 0x002D8BA8 ScrollLeft
-void BsMenuExplainPlate::Trans_ScrollLeft()
-{
-    m_BaseLayout.BindAnimation(&m_ScrollRightAnim, m_BaseLayout.FindGroup("G_scrl_00"), false);
-    m_ScrollRightAnim.SetFrame(0.0f);
-    SoundMgr::PlaySound(SE_SYS_PLATE_PAGE_CHANGE, 0.0f);
-}
-
-// 0x002D8C20 ScrollRight
-void BsMenuExplainPlate::State_ScrollRight()
-{
-    if (m_ScrollLeftAnim.IsDone()) {
-        m_ScrollLeftAnim.SetFrame(0.0f);
-        m_BaseLayout.Animate();
-        m_BaseLayout.UnbindAnimation(&m_ScrollLeftAnim, m_BaseLayout.FindGroup("G_scrl_00"), false);
-        m_Scroll += ROW_NUM;
-        UpdatePlates();
-        // the side buttons of the new position
-        const bool isLeftShown = m_pLeftButtonPane->IsVisible();
-        if (static_cast<u32>(m_Scroll + ROW_NUM) > m_ItemNum - 1) {
-            if (isLeftShown) {
-                Change(&BsMenuExplainPlate::State_ButtonRightOut);
-            } else {
-                Change(&BsMenuExplainPlate::State_ButtonLeftInRightOut);
-            }
-        } else {
-            if (isLeftShown) {
-                Change(&BsMenuExplainPlate::State_Neutral);
-            } else {
-                Change(&BsMenuExplainPlate::State_ButtonLeftIn);
-            }
-        }
-    } else {
-        m_ScrollLeftAnim.IncreaseFrame();
-    }
-    UpdatePlatePositions();
-}
-
-// 0x002D8D64 ScrollRight
-void BsMenuExplainPlate::Trans_ScrollRight()
-{
-    m_BaseLayout.BindAnimation(&m_ScrollLeftAnim, m_BaseLayout.FindGroup("G_scrl_00"), false);
-    m_ScrollLeftAnim.SetFrame(0.0f);
-    SoundMgr::PlaySound(SE_SYS_PLATE_PAGE_CHANGE, 0.0f);
-}
-
-// 0x002D8DDC CommonButtonIn
-void BsMenuExplainPlate::State_CommonButtonIn()
-{
-    if (!m_Button.m_Control.IsBusy()) {
-        if (m_ItemNum > ROW_NUM) {
-            Change(&BsMenuExplainPlate::State_ButtonRightIn);
-        } else {
-            Change(&BsMenuExplainPlate::State_Neutral);
-        }
-    }
-    m_Button.Update();
-}
-
-// 0x002D8E40 CommonButtonIn
-void BsMenuExplainPlate::Trans_CommonButtonIn()
-{
-    m_Button.m_Control.StartIn();
-}
-
-// 0x002D8E4C CommonButtonOut
-void BsMenuExplainPlate::State_CommonButtonOut()
-{
-    if (!m_Button.m_Control.IsBusy()) {
-        Change(&BsMenuExplainPlate::State_Out);
-    }
-    m_Button.Update();
-}
-
-// 0x002D8E8C CommonButtonOut
-void BsMenuExplainPlate::Trans_CommonButtonOut()
-{
-    m_Button.m_Control.StartOut();
-}
-
-// 0x002D8E98 ButtonLeftIn
-void BsMenuExplainPlate::State_ButtonLeftIn()
-{
-    if (m_SideInAnim.IsDone()) {
-        m_SideLayout.UnbindAnimation(&m_SideInAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
-        Change(&BsMenuExplainPlate::State_Neutral);
-        return;
-    }
-    m_SideInAnim.IncreaseFrame();
-    m_SideLayout.Animate();
-}
-
-// 0x002D8F1C ButtonLeftIn
-void BsMenuExplainPlate::Trans_ButtonLeftIn()
-{
-    m_SideLayout.BindAnimation(&m_SideInAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
-    m_SideInAnim.SetFrame(0.0f);
-    SetFlagVisible(m_pLeftButtonPane, true);
-    m_ScrollButtons[0].m_IsActive = true;
-}
-
-// 0x002D8F9C ButtonLeftOut
-void BsMenuExplainPlate::State_ButtonLeftOut()
-{
-    if (m_SideOutAnim.IsDone()) {
-        m_SideLayout.UnbindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
-        SetFlagVisible(m_pLeftButtonPane, false);
-        Change(&BsMenuExplainPlate::State_Neutral);
-        return;
-    }
-    m_SideOutAnim.IncreaseFrame();
-    m_SideLayout.Animate();
-}
-
-// 0x002D9030 ButtonRightIn
-void BsMenuExplainPlate::State_ButtonRightIn()
-{
-    if (m_SideInAnim.IsDone()) {
-        m_SideLayout.UnbindAnimation(&m_SideInAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
-        Change(&BsMenuExplainPlate::State_Neutral);
-        return;
-    }
-    m_SideInAnim.IncreaseFrame();
-    m_SideLayout.Animate();
-}
-
-// 0x002D90B4 ButtonLeftOut
-void BsMenuExplainPlate::Trans_ButtonLeftOut()
-{
-    m_SideLayout.BindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
-    m_SideOutAnim.SetFrame(0.0f);
-    m_ScrollButtons[0].m_IsActive = false;
-}
-
-// 0x002D9120 ButtonRightIn
-void BsMenuExplainPlate::Trans_ButtonRightIn()
-{
-    m_SideLayout.BindAnimation(&m_SideInAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
-    m_SideInAnim.SetFrame(0.0f);
-    SetFlagVisible(m_pRightButtonPane, true);
-    m_ScrollButtons[1].m_IsActive = true;
-}
-
-// 0x002D91A0 ButtonRightOut
-void BsMenuExplainPlate::State_ButtonRightOut()
-{
-    if (m_SideOutAnim.IsDone()) {
-        m_SideLayout.UnbindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
-        SetFlagVisible(m_pRightButtonPane, false);
-        Change(&BsMenuExplainPlate::State_Neutral);
-        return;
-    }
-    m_SideOutAnim.IncreaseFrame();
-    m_SideLayout.Animate();
-}
-
-// 0x002D9234 ButtonRightOut
-void BsMenuExplainPlate::Trans_ButtonRightOut()
-{
-    m_SideLayout.BindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
-    m_SideOutAnim.SetFrame(0.0f);
-    m_ScrollButtons[1].m_IsActive = false;
-}
-
-// 0x002D92A0 ButtonLeftInRightOut
-void BsMenuExplainPlate::State_ButtonLeftInRightOut()
-{
-    if (m_SideInAnim.IsDone() && m_SideOutAnim.IsDone()) {
-        m_SideLayout.UnbindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
-        m_SideLayout.UnbindAnimation(&m_SideInAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
-        SetFlagVisible(m_pRightButtonPane, false);
-        Change(&BsMenuExplainPlate::State_Neutral);
-        return;
-    }
-    m_SideInAnim.IncreaseFrame();
-    m_SideOutAnim.IncreaseFrame();
-    m_SideLayout.Animate();
-}
-
-// 0x002D9388 ButtonRightInLeftOut
-void BsMenuExplainPlate::State_ButtonRightInLeftOut()
-{
-    if (m_SideInAnim.IsDone() && m_SideOutAnim.IsDone()) {
-        m_SideLayout.UnbindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
-        m_SideLayout.UnbindAnimation(&m_SideInAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
-        SetFlagVisible(m_pLeftButtonPane, false);
-        Change(&BsMenuExplainPlate::State_Neutral);
-        return;
-    }
-    m_SideInAnim.IncreaseFrame();
-    m_SideOutAnim.IncreaseFrame();
-    m_SideLayout.Animate();
-}
-
-// 0x002D9470 ButtonLeftInRightOut
-void BsMenuExplainPlate::Trans_ButtonLeftInRightOut()
-{
-    m_SideLayout.BindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
-    m_SideOutAnim.SetFrame(0.0f);
-    m_SideLayout.BindAnimation(&m_SideInAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
-    m_SideInAnim.SetFrame(0.0f);
-    SetFlagVisible(m_pLeftButtonPane, true);
-    m_ScrollButtons[0].m_IsActive = true;
-    m_ScrollButtons[1].m_IsActive = false;
-}
-
-// 0x002D9550 ButtonRightInLeftOut
-void BsMenuExplainPlate::Trans_ButtonRightInLeftOut()
-{
-    m_SideLayout.BindAnimation(&m_SideOutAnim, m_SideLayout.FindGroup("G_inoutL_00"), false);
-    m_SideOutAnim.SetFrame(0.0f);
-    m_SideLayout.BindAnimation(&m_SideInAnim, m_SideLayout.FindGroup("G_inoutR_00"), false);
-    m_SideInAnim.SetFrame(0.0f);
-    SetFlagVisible(m_pRightButtonPane, true);
-    m_ScrollButtons[0].m_IsActive = false;
-    m_ScrollButtons[1].m_IsActive = true;
 }
 
 // 0x002D9630 slot 0x30

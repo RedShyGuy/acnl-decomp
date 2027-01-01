@@ -4,12 +4,12 @@
 namespace nn {
 namespace nex {
 // 0x003C1A94
-void nn::nex::_DDL_DataStoreRateObjectParam::Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreRateObjectParam& data)
+__attribute__((noinline)) void nn::nex::_DDL_DataStoreRateObjectParam::Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreRateObjectParam& data)
 {
     bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
     u32 start = 0;
     if (!isWithoutHeader) {
-        DDLStructure::AddVersion(pMessage, data.m_StructureVersion, 0);
+        DDLStructure::AddVersionInTwoSteps(pMessage, data.m_StructureVersion, 0);
         start = pMessage->m_pBuffer->m_ContentSize;
         _Type_uint32::Add(pMessage, 0);
     }

@@ -107,9 +107,9 @@ bool nn::nex::TransportBufferMultiThread::InsertSocketPort(unsigned short port, 
     }
     if (m_pReceiveThreads[slot] == NULL) {
         m_pReceiveThreads[slot] = new ObjectThread<TransportBufferMultiThread, int>(String(L"Transport Buffer Thread (recv)"));
-        m_pReceiveThreads[slot]->m_Priority = g_TransportBufferThreadPriority;
-        if (g_TransportBufferThreadCoreNo != ObjectThreadRoot::CORE_NO_DEFAULT) {
-            m_pReceiveThreads[slot]->m_CoreNo = g_TransportBufferThreadCoreNo;
+        m_pReceiveThreads[slot]->m_Priority = TransportBufferThread::s_Priority;
+        if (TransportBufferThread::s_CoreNo != ObjectThreadRoot::CORE_NO_DEFAULT) {
+            m_pReceiveThreads[slot]->m_CoreNo = TransportBufferThread::s_CoreNo;
         }
         m_pReceiveThreads[slot]->SetMethod(this, &TransportBufferMultiThread::RunReceive, slot);
         m_pReceiveThreads[slot]->Launch(0);
@@ -135,8 +135,9 @@ bool nn::nex::TransportBufferMultiThread::InsertSocketPort(unsigned short port, 
 // 0x003BAF54 (name is ours)
 void nn::nex::TransportBufferMultiThread::RunReceive(int slot)
 {
+    u32 context = m_Context;
     if (PseudoSingleton::s_IsContextUsed) {
-        PseudoSingleton::SetContext(m_Context);
+        PseudoSingleton::SetContext(context);
     }
     while (!m_IsStopRequested) {
         bool isReceived = false;
@@ -156,14 +157,16 @@ void nn::nex::TransportBufferMultiThread::RunReceive(int slot)
 // 0x003BB010 (name is ours)
 void nn::nex::TransportBufferMultiThread::RunSend(int unused)
 {
+    u32 context = m_Context;
     if (PseudoSingleton::s_IsContextUsed) {
-        PseudoSingleton::SetContext(m_Context);
+        PseudoSingleton::SetContext(context);
     }
     while (!m_IsStopRequested) {
         bool isSent = false;
         m_SendLock.Enter();
         for (std::pair<u16, QueuingSocket*>* p = m_SendSockets.begin(); p != m_SendSockets.end(); p++) {
-            if (p->second != NULL && m_ErasingPort != p->first) {
+            u16 port = p->first;
+            if (p->second != NULL && m_ErasingPort != port) {
                 if (static_cast<QueuingSocketTransportBuffer*>(p->second)->SendBuffers()) {
                     isSent = true;
                 }
@@ -230,9 +233,9 @@ nn::nex::TransportBufferMultiThread::TransportBufferMultiThread()
         m_Slots[i].m_pSocket = NULL;
     }
     m_pSendThread = new ObjectThread<TransportBufferMultiThread, int>(String(L"Transport Buffer Thread (send)"));
-    m_pSendThread->m_Priority = g_TransportBufferThreadSendPriority;
-    if (g_TransportBufferThreadCoreNo != ObjectThreadRoot::CORE_NO_DEFAULT) {
-        m_pSendThread->m_CoreNo = g_TransportBufferThreadCoreNo;
+    m_pSendThread->m_Priority = TransportBufferThread::s_SendPriority;
+    if (TransportBufferThread::s_CoreNo != ObjectThreadRoot::CORE_NO_DEFAULT) {
+        m_pSendThread->m_CoreNo = TransportBufferThread::s_CoreNo;
     }
 }
 

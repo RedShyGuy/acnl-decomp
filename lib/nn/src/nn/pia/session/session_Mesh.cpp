@@ -550,9 +550,10 @@ void nn::pia::session::Mesh::NoticeMeshEvent(nn::pia::session::Mesh::EventType t
     }
     if (m_pEventListener != NULL) {
         Event event;
+        u32 zero = 0;
         event.m_Type = type;
         event.m_StationIndex = stationIndex;
-        event.m_Unknown0x4 = 0;
+        event.m_Unknown0x4 = zero;
         m_pEventListener->OnEvent(event);
     }
 }

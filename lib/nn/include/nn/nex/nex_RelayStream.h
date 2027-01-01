@@ -39,6 +39,8 @@ public:
     {
         m_PingContext.m_Value = 0;
     }
+    // (inline; the destructor frees the memory without the null check of RootObject)
+    static void operator delete(void* p) { MemoryManager::Free(p); }
     virtual ~RelayStream(); // 0x0035B9A4 slot 0x00
     // 0x0035B8B4 (deleting dtor)
     virtual bool ReceiveIncomingPacket(unsigned short port, unsigned char session, nn::nex::Packet* pPacket); // 0x0035B774 slot 0x08 | fefates:bytes

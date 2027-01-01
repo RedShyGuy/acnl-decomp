@@ -1503,7 +1503,7 @@ oml::framework::Result AcNpc::Calc()
             if (data.isEnabled && data.animId == animId) {
                 bool isLeft = true;
                 for (const f32* frame = data.pFrames; frame != data.pFrames + data.frameNum; frame++) {
-                    if (model->IsAnimFramePassed(0, *frame)) {
+                    if (model->IsAnimFramePassed(*frame, 0)) {
                         steps |= isLeft ? 1 : 2;
                         break;
                     }

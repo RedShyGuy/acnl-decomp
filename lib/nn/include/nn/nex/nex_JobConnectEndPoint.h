@@ -109,6 +109,9 @@ public:
     Job* m_pSubJob;                           // 0x1B4 (cancelled with the job; nothing sets it here)
     u32 m_Rtt;                                // 0x1B8 (of the probe of the NAT traversal)
     bool m_IsFault8;                          // 0x1BC (the end point signaled fault error 8)
+
+    // a URL with a relay always gets a NAT traversal (name is ours)
+    static bool s_UsesNATTraversalForRelay;
 };
 ASSERT_OFFSET(JobConnectEndPoint, m_pEndPoint, 0x78);
 ASSERT_OFFSET(JobConnectEndPoint, m_Techniques, 0x9C);

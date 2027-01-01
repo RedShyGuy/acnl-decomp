@@ -103,6 +103,15 @@ public:
     PRUDPMessageInterface* m_pMessageInterface;    // 0xF0
     u8 m_MessageVersion;                           // 0xF4
     CriticalSection m_Lock;                        // 0xF8
+
+    // the packets are sent with the flag of slot 0x20 of the transport (name is ours)
+    static s8 s_Unknown0x96C934;
+    // the message version of the streams of the types 1, 2, 4, 6, 9 and 10 (name is ours)
+    static u8 s_DefaultMessageVersion;
+    // (only used by functions that the linker removed from the original; the names are ours)
+    static bool s_Unknown0x96C936;
+    static bool s_Unknown0x96C937;
+    static void ResetUnknownStatics();
 };
 ASSERT_OFFSET(PRUDPStream, m_TimeoutManager, 0x14);
 ASSERT_OFFSET(PRUDPStream, m_EndPoints, 0x54);

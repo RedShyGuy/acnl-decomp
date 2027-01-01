@@ -10,8 +10,10 @@ namespace nex {
 
 // 0x0037DBC8 | fefates:bytes [tier B]
 nn::nex::StepSequenceJob::StepSequenceJob(nn::nex::Job::JobType type, const nn::nex::DebugString& debugString)
-    : Job(type, debugString), m_StepStartTime(0), m_Step(), m_StepCount(0), m_TraceFlags(0)
+    : Job(type, debugString), m_StepStartTime(), m_Step()
 {
+    m_StepCount = 0;
+    m_TraceFlags = 0;
 }
 
 // 0x0037DC4C slot 0x00 | fefates:callgraph
@@ -30,7 +32,8 @@ void nn::nex::StepSequenceJob::Execute()
             return;
         }
         Core::GetInstance();
-        (this->*m_Step.m_pFunction)();
+        Step& step = m_Step;
+        (this->*step.m_pFunction)();
         m_StepCount++;
     } while (m_State == STATE_RUNNING);
 }
@@ -74,7 +77,9 @@ void nn::nex::StepSequenceJob::ContinueAfterCall(nn::nex::CallContext* pContext,
         ResumeOnCallCompletion(pContext, pStep);
         return;
     }
-    SetState(STATE_READY);
+    // (the original copies the pointer)
+    StepSequenceJob* pJob = this;
+    pJob->SetState(STATE_READY);
     SetStepInline(*pStep);
     if (pStep != NULL) {
         delete pStep;
@@ -84,7 +89,8 @@ void nn::nex::StepSequenceJob::ContinueAfterCall(nn::nex::CallContext* pContext,
 // 0x0037DB88 | fefates:bytes [tier B]
 void nn::nex::StepSequenceJob::SetStep(const nn::nex::StepSequenceJob::Step& step)
 {
-    SetStepInline(step);
+    m_StepStartTime = SystemClock::GetTime();
+    m_Step = step;
 }
 
 // 0x007E4D28

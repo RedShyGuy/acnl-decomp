@@ -4,15 +4,19 @@
 
 namespace nn {
 namespace nex {
+static void AddTime(Time& time, u32 milliseconds)
+{
+    time += milliseconds;
+}
 namespace {
 // (inline) a random number from 0 to max
 inline f32 GetRandomRatio(f32 max)
 {
     RandomNumberGenerator& generator = Platform::GetRandomNumberGenerator();
-    if (max <= 0.0f) {
-        return 0.0f;
+    if (max > 0.0f) {
+        return generator.GetRandomNumber(0x10000) * (1.0f / 0x10000) * max;
     }
-    return generator.GetRandomNumber(0x10000) * (1.0f / 0x10000) * max;
+    return 0.0f;
 }
 } // namespace
 
@@ -80,9 +84,12 @@ void VirtualModem<T>::Queue(const T& value, nn::nex::Time time)
     if (m_NextTime < time) {
         m_NextTime = time;
     }
-    TimedQueue<T>::Queue(value, m_NextTime);
+    Time start = m_NextTime;
+    TimedQueue<T>::Queue(value, start);
     if (m_pDevice->m_Bandwidth != -1) {
-        m_NextTime = Time(m_NextTime.m_Value + value.GetSize() * 8000 / m_pDevice->m_Bandwidth);
+        u32 size = value.GetSize();
+        s32 bandwidth = m_pDevice->m_Bandwidth;
+        AddTime(m_NextTime, size * 8000 / bandwidth);
     }
 }
 
@@ -98,14 +105,16 @@ VirtualInternet<T>::~VirtualInternet()
 template <typename T>
 void VirtualInternet<T>::Queue(const T& value, nn::nex::Time time)
 {
-    if (GetRandomRatio(1.0f) < m_pDevice->m_LossRate) {
-        return;
+    f32 lossRate = m_pDevice->m_LossRate;
+    if (GetRandomRatio(1.0f) >= lossRate) {
+        s32 latency = m_pDevice->m_Latency;
+        s32 jitter = m_pDevice->m_Jitter;
+        if (jitter != 0) {
+            TimedQueue<T>::Queue(value, time + latency + static_cast<s32>(Platform::GetRandomNumber(jitter)));
+        } else {
+            TimedQueue<T>::Queue(value, time + latency);
+        }
     }
-    Time dueTime = time + m_pDevice->m_Latency;
-    if (m_pDevice->m_Jitter != 0) {
-        dueTime = dueTime + static_cast<s32>(Platform::GetRandomNumber(m_pDevice->m_Jitter));
-    }
-    TimedQueue<T>::Queue(value, dueTime);
 }
 
 template class TimedQueue<nn::nex::NetworkEmulator::NetworkPacket>;
@@ -124,9 +133,10 @@ void nn::nex::NetworkEmulator::Queue(nn::nex::Buffer* pBuffer, nn::nex::InetAddr
 }
 
 // 0x0037A7C4 | fefates:bytes [tier B]
-void nn::nex::NetworkEmulator::Dequeue(nn::nex::Buffer* pBuffer)
+__attribute__((noinline)) void nn::nex::NetworkEmulator::Dequeue(nn::nex::Buffer* pBuffer)
 {
-    m_Internet.Dequeue(SystemClock::GetTime());
+    NetworkPacket packet = m_Internet.GetHead(SystemClock::GetTime());
+    m_Internet.RemoveHead();
 }
 
 // 0x0037A8AC | fefates:callgraph [tier C]
@@ -135,7 +145,10 @@ bool nn::nex::NetworkEmulator::GetHead(nn::nex::Buffer** ppBuffer, nn::nex::Inet
     // the packets that left the modem go into the internet
     while (m_Modem.IsHeadReady(SystemClock::GetTime())) {
         m_Internet.Queue(m_Modem.GetHead(SystemClock::GetTime()), SystemClock::GetTime());
-        m_Modem.Dequeue(SystemClock::GetTime());
+        {
+            NetworkPacket packet = m_Modem.GetHead(SystemClock::GetTime());
+            m_Modem.RemoveHead();
+        }
     }
     if (!m_Internet.IsHeadReady(SystemClock::GetTime())) {
         return false;

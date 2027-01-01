@@ -79,11 +79,17 @@ public:
     static RootTransport* GetInstance() // 0x0036AEF0 | fefates:callgraph [tier C]
     {
         Network* pNetwork = Network::GetInstance();
-        return pNetwork != NULL ? pNetwork->m_pRootTransport : NULL;
+        if (pNetwork == NULL) {
+            return NULL;
+        }
+        return pNetwork->m_pRootTransport;
     }
     // the well-known port of the transports (9203 by default)
     static u16 GetWellKnownPortNumber(); // 0x0036B278
     static void SetWellKnownPortNumber(unsigned short port); // 0x0036B2C4
+    // (inline; names are ours)
+    bool RegisterStream(Stream* pStream, unsigned char port, unsigned char* pPort) { return m_StreamManager.RegisterStream(pStream, port, pPort); }
+    bool UnregisterStream(Stream::Type type, unsigned char port) { return m_StreamManager.UnregisterStream(type, port); }
     // the time of the check of a relay (milliseconds)
     static s32 GetCheckAndRelayTimeout(); // 0x0036B268
     void SetNATProperties(const nn::nex::NATProperties& properties); // 0x0036B148 | fefates:callgraph [tier C]
@@ -99,8 +105,6 @@ public:
 
     static PseudoGlobalVariable<u16> s_WellKnownPortNumber;
     static s32 s_CheckAndRelayTimeout;
-    static const wchar_t* s_pNATCheckServerName1;
-    static const wchar_t* s_pNATCheckServerName2;
 
     CriticalSection m_Unknown0x04;          // 0x04
     CriticalSection m_Unknown0x2C;          // 0x2C

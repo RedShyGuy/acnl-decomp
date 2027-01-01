@@ -24,13 +24,23 @@ nn::nex::_DDL_DataStoreChangeMetaParam& nn::nex::_DDL_DataStoreChangeMetaParam::
     return *this;
 }
 
+static inline void WriteVersionFromHighest(nn::nex::Message* pMessage, const u8& version, u8 maxVersion)
+{
+    u8 current;
+    u8 highest = maxVersion;
+    current = version;
+    const u8& h = highest;
+    pMessage->AppendRaw(&DDLStructure::LowerVersionFromHighest(h, current), sizeof(u8));
+}
+
 // 0x003C12A0
 void nn::nex::_DDL_DataStoreChangeMetaParam::Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreChangeMetaParam& data)
 {
     bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
     u32 start = 0;
     if (!isWithoutHeader) {
-        DDLStructure::AddVersion(pMessage, data.m_StructureVersion, 1);
+        const u8& version = data.m_StructureVersion;
+        WriteVersionFromHighest(pMessage, version, 1);
         start = pMessage->m_pBuffer->m_ContentSize;
         _Type_uint32::Add(pMessage, 0);
     }
@@ -41,16 +51,17 @@ void nn::nex::_DDL_DataStoreChangeMetaParam::Add(nn::nex::Message* pMessage, con
     DDLClassMetaType<DataStorePermission>::Add(pMessage, data.m_DelPermission);
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_Period), sizeof(u16));
     _Type_qBuffer::Add(pMessage, data.m_MetaBinary);
-    _Type_qvector<_Type_string>::Add(pMessage, data.m_Tags);
+    _Type_qvector<_Type_string>::AddThroughReference(pMessage, data.m_Tags);
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_UpdatePassword), sizeof(u64));
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_ReferredCnt), sizeof(u32));
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_DataType), sizeof(u16));
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_Status), sizeof(u8));
     DDLClassMetaType<DataStoreChangeMetaCompareParam>::Add(pMessage, data.m_CompareParam);
+    // (a condition of its own: with it the inlined Add reuses the stack slots as in the original)
+    if (!isWithoutHeader && data.m_StructureVersion >= 1) {
+        DDLClassMetaType<DataStorePersistenceTarget>::Add(pMessage, data.m_PersistenceTarget);
+    }
     if (!isWithoutHeader) {
-        if (data.m_StructureVersion >= 1) {
-            DDLClassMetaType<DataStorePersistenceTarget>::Add(pMessage, data.m_PersistenceTarget);
-        }
         u32 end = pMessage->m_pBuffer->m_ContentSize;
         pMessage->SetLength(start);
         _Type_uint32::Add(pMessage, end - start - sizeof(u32));

@@ -8,9 +8,8 @@ namespace {
 const s64 WAIT_INTERVAL_NS = 1000000;
 } // namespace
 
-// 0x003D6950 slot 0x00
-// 0x003D6920 (deleting dtor)
-nn::nex::Condition::~Condition()
+// (inline) the waiters are woken until none is left
+inline void Condition::WakeAllWaiters()
 {
     s32 count = m_WaiterCount;
     while (count > 0) {
@@ -22,6 +21,13 @@ nn::nex::Condition::~Condition()
         }
         count = m_WaiterCount;
     }
+}
+
+// 0x003D6950 slot 0x00
+// 0x003D6920 (deleting dtor)
+nn::nex::Condition::~Condition()
+{
+    WakeAllWaiters();
     MemoryManager::Free(m_pEvent);
 }
 

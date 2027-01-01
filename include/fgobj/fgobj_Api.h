@@ -129,7 +129,7 @@ extern UnitLock s_UnitLocks[UNIT_LOCK_NUM];
 // locks a unit and tells the other players (as host); the handle is the index, -1 if all locks are used
 s32 LockUnit(PlaceType type, u8 x, u8 y, stage::Name stage, bool netgameSend); // 0x005A13C4 | libgarden [tier A]
 // the lock of a unit (-1 without)
-s32 GetUnitLockHandle(u8 x, u8 y, stage::Name stage); // 0x005A11BC | libgarden [tier A]
+s32 GetUnitLockHandle(s32 x, s32 y, stage::Name stage); // 0x005A11BC | libgarden [tier A]
 // one player confirmed the unlock (PLAYER_NO_TARGET_ALL: all); the last one frees the lock and tells the others (as
 // host)
 void UnlockUnit(u8 x, u8 y, stage::Name stage, netgame::PlayerNo player); // 0x005A1278 | libgarden [tier A]

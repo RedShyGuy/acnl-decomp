@@ -21,7 +21,8 @@ public:
     // (inline)
     _DDL_MatchmakeParam() : m_StructureVersion(0) {}
     // 0x00395190 (deleting dtor)
-    virtual ~_DDL_MatchmakeParam() {} // 0x003951A0 slot 0x00 | fefates:bytes
+    // (not inlined: MatchmakeParam's destructor, which is inline, calls it)
+    __declspec(noinline) virtual ~_DDL_MatchmakeParam() {} // 0x003951A0 slot 0x00 | fefates:bytes
 
     static void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_MatchmakeParam& data); // 0x00394D18 | fefates:bytes [tier B]
     static void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_MatchmakeParam* pData); // 0x00394E64 | fefates:bytes [tier B]

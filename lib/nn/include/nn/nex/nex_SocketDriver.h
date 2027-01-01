@@ -63,6 +63,9 @@ public:
     // are ours)
     static SocketDriver* s_pInstance;
     static SocketDriver* s_pDefaultInstance;
+    // (only used by functions that the linker removed from the original; the names are ours)
+    static u32 s_Unknown0x96C988;
+    static void ResetUnknownStatics();
 };
 ASSERT_SIZE(SocketDriver::InetAddress, 0x8);
 ASSERT_SIZE(SocketDriver::PollInfo, 0x8);

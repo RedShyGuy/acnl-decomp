@@ -168,7 +168,7 @@ u32 NpcModel::vf_0x4C()
         if (result == 0) {
             isReady = false;
         } else if (result == 2) {
-            Func3286CC(tool, &m_Model, m_BoneIndices[BONE_R_HAND]);
+            ::Func3286CC(tool, &m_Model, m_BoneIndices[BONE_R_HAND]);
             isChanged = true;
         }
     }
@@ -331,7 +331,7 @@ void NpcModel::vf_0x10()
     NpcModelBase::vf_0x10();
     ToolBank* tool = GetToolBank();
     if (tool != NULL) {
-        Func3286CC(tool, &m_Model, m_BoneIndices[BONE_R_HAND]);
+        ::Func3286CC(tool, &m_Model, m_BoneIndices[BONE_R_HAND]);
     }
     if (m_Accessory.m_State != NpcAccessoryModel::STATE_NONE) {
         m_Accessory.Update(&m_Model);

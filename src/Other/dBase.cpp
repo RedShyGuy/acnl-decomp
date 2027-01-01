@@ -62,3 +62,14 @@ u32 Base::GetTypeMask()
 {
     return TYPE_MASK_BASE;
 }
+
+namespace oml {
+namespace framework {
+// (the original inlines this in the deleting destructor of Base, in the file with dProcess.cpp)
+inline void Process::operator delete(void* p)
+{
+    ::operator delete[](p);
+}
+} // namespace framework
+} // namespace oml
+

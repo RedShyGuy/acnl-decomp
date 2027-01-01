@@ -93,6 +93,12 @@ void KanaKeySet::SetVisible(bool visible)
     m_pLayout->SetEnabled(visible);
 }
 
+// (inline; name is ours) through a call, the layout is loaded before the value
+static inline void SetLayoutChanged(lyt::ObjectEx* layout)
+{
+    layout->m_State = lyt::Object::STATE_CHANGED;
+}
+
 // 0x004F57CC
 void KanaKeySet::UpdateConvertKeys(bool isDakuten, bool isHandakuten, bool isSmall)
 {
@@ -110,7 +116,7 @@ void KanaKeySet::UpdateConvertKeys(bool isDakuten, bool isHandakuten, bool isSma
         isChanged = true;
     }
     if (isChanged) {
-        m_pLayout->m_State = lyt::Object::STATE_CHANGED;
+        SetLayoutChanged(m_pLayout);
     }
 }
 

@@ -5,17 +5,27 @@
 namespace nw {
 namespace snd {
 namespace internal {
+namespace {
+// (the original calls an empty function on the sample address; armlink replaced the call by a nop. What the
+// function was is not known; name is ours)
+__declspec(noinline) const void* CheckSampleAddress(const void* pAddress)
+{
+    return pAddress;
+}
+} // namespace
+
 // 0x004C9A08 | fefates:bytes [tier B]
 void nw::snd::internal::StreamSoundPrefetchFileReader::Initialize(const void* pPrefetchFile)
 {
-    const StreamSoundPrefetchFile::FileHeader* pHeader = static_cast<const StreamSoundPrefetchFile::FileHeader*>(pPrefetchFile);
-    if (pHeader->signature != StreamSoundPrefetchFile::SIGNATURE_FILE) {
+    const ut::BinaryFileHeader* pFile = static_cast<const ut::BinaryFileHeader*>(pPrefetchFile);
+    if (pFile->signature != StreamSoundPrefetchFile::SIGNATURE_FILE) {
         return;
     }
-    if (pHeader->version - StreamSoundPrefetchFile::VERSION_MIN > StreamSoundPrefetchFile::VERSION_MAX - StreamSoundPrefetchFile::VERSION_MIN) {
+    if (pFile->version - StreamSoundPrefetchFile::VERSION_MIN > StreamSoundPrefetchFile::VERSION_MAX - StreamSoundPrefetchFile::VERSION_MIN) {
         return;
     }
-    m_pHeader = pHeader;
+    m_pHeader = static_cast<const StreamSoundPrefetchFile::FileHeader*>(pPrefetchFile);
+    const StreamSoundPrefetchFile::FileHeader* pHeader = m_pHeader;
     const ut::BinaryBlockHeader* pInfoBlock = static_cast<const ut::BinaryBlockHeader*>(pHeader->GetInfoBlock());
     if (pInfoBlock->kind != StreamSoundPrefetchFile::SIGNATURE_INFO_BLOCK) {
         return;
@@ -47,7 +57,7 @@ bool nw::snd::internal::StreamSoundPrefetchFileReader::ReadPrefetchDataInfo(Pref
     const StreamSoundPrefetchFile::PrefetchData& data = m_pPrefetchDataBlockBody->items[index];
     pInfo->startFrame = data.startFrame;
     pInfo->prefetchSize = data.prefetchSize;
-    pInfo->pPrefetchSample = data.GetPrefetchSample();
+    pInfo->pPrefetchSample = CheckSampleAddress(data.GetPrefetchSample());
     return true;
 }
 

@@ -26,7 +26,8 @@ public:
         m_WaiterCount = 0;
         m_pEvent->Initialize(m_IsManualReset);
     }
-    // the waiters are woken until none is left
+    // (inline; the name is ours) the waiters are woken until none is left
+    void WakeAllWaiters();
     virtual ~Condition(); // 0x003D6950 slot 0x00
     // 0x003D6920 slot 0x04 (deleting dtor)
 

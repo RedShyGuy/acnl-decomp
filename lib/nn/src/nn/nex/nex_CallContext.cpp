@@ -18,7 +18,7 @@ bool IsCompleted(u8 state)
 } // namespace
 
 // 0x00356988 | fefates:bytes-fuzzy [tier B]
-bool nn::nex::CallContext::CancelImpl(nn::nex::CallContext::State state)
+__attribute__((noinline)) bool nn::nex::CallContext::CancelImpl(nn::nex::CallContext::State state)
 {
     u8 currentState = m_State;
     if (IsCompleted(currentState)) {
@@ -33,7 +33,8 @@ bool nn::nex::CallContext::CancelImpl(nn::nex::CallContext::State state)
     AcquireRef();
     SetStateImpl(state, qResult(RESULT_FAILURE), false);
     if (m_pCancelHandler != NULL) {
-        m_pCancelHandler->OnCancel();
+        CancelHandler* pHandler = m_pCancelHandler;
+        pHandler->OnCancel();
     }
     ReleaseRef();
     return true;
@@ -106,7 +107,7 @@ void nn::nex::CallContext::ProcessCallCompletion()
 }
 
 // 0x00356D24 | fefates:callgraph [tier C]
-bool nn::nex::CallContext::SetCallInProgressState()
+__attribute__((noinline)) bool nn::nex::CallContext::SetCallInProgressState()
 {
     ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     if (m_State == STATE_CALL_IN_PROGRESS) {
@@ -173,7 +174,7 @@ bool nn::nex::CallContext::Reset()
         return true;
     }
     SetStateImpl(STATE_AVAILABLE, qResult(RESULT_FAILURE), false);
-    m_Deadline = Time(0);
+    m_Deadline = Time();
     m_Callbacks.clear();
     if (m_pCancelHandler != NULL) {
         delete m_pCancelHandler;
@@ -208,8 +209,11 @@ void nn::nex::CallContext::SetFlag(u32 flag)
 
 // 0x00357284 | mk7dlp:callseq-callee [tier A]
 nn::nex::CallContext::CallContext()
-    : m_Flags(0), m_State(STATE_AVAILABLE), m_Result(RESULT_FAILURE), m_Id(0), m_pOwner(NULL), m_OwnerId(0), m_pCancelHandler(NULL), m_Deadline(0)
+    : m_State(STATE_AVAILABLE), m_Result(), m_Id(0), m_pOwner(NULL), m_pCancelHandler(NULL), m_Deadline()
 {
+    m_Result = qResult(RESULT_FAILURE);
+    m_Flags = 0;
+    m_Deadline = Time();
 }
 
 // 0x003573B0 | fefates:callgraph [tier C]
@@ -231,7 +235,7 @@ nn::nex::CallContext::~CallContext()
         delete m_pCancelHandler;
         m_pCancelHandler = NULL;
     }
-    m_Deadline = Time(0);
+    m_Deadline = Time();
 }
 
 } // namespace nex

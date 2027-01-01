@@ -6,6 +6,7 @@
 #include "script/dWordFix.h"
 #include "script/dWordRes.h"
 #include <math.h>
+#include <new>
 
 namespace script {
 // 0x00AD69AC
@@ -94,7 +95,7 @@ void NumberFormat::PadLeft(s32 width, char16 c)
 // 0x005F7980
 void NumberFormat::Format(IWord* pDst, s32 value, s32 width, u8 padMode, u8 separator)
 {
-    m_Word.Clear();
+    GetWordPtr()->WordPtr::Clear();
     if (static_cast<u32>(width - 1) <= 9) {
         if (separator == SEPARATOR_BY_REGION) {
             s32 region = GetRegion();
@@ -170,11 +171,17 @@ void NumberFormat::Format(IWord* pDst, s32 value, s32 width, u8 padMode, u8 sepa
             }
         }
     }
-    pDst->Copy(m_Word);
+    pDst->Copy(*GetWordPtr());
 }
 
 // 0x005F7D0C
-NumberFormat::NumberFormat() : m_String(reinterpret_cast<wchar_t*>(s_Buffer), BUFFER_SIZE), m_Word(s_Buffer, BUFFER_SIZE)
+NumberFormat::NumberFormat() : m_String(reinterpret_cast<wchar_t*>(s_Buffer), BUFFER_SIZE)
+{
+    new (m_Word) WordPtr(s_Buffer, BUFFER_SIZE);
+}
+
+// (empty; the calls are NOPs in the original, so it has no address)
+NumberFormat::~NumberFormat()
 {
 }
 } // namespace script

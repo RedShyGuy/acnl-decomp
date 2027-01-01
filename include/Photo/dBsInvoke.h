@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "Camera/dCameraShutter.h"
 #include "Other/dBase.h"
 
 namespace photo {
@@ -16,7 +17,15 @@ public:
     virtual oml::framework::Result Finalize(); // 0x005B477C slot 0x18 | slot vf_0x18 of oml::framework::Process
     virtual oml::framework::Result Calc(); // 0x005B46EC slot 0x24 | slot vf_0x24 of oml::framework::Process
     virtual oml::framework::Result Draw(); // 0x005B46A8 slot 0x30 | slot vf_0x30 of oml::framework::Process
-    u8 m_Unknown14[0x3F8]; // 0x14 the members of the module class (not decompiled yet)
+    void Func5B3DE4(); // 0x005B3DE4
+    void Func5B42C8(); // 0x005B42C8
+    CameraShutter m_Shutter; // 0x14 the shutter when the player takes a photo
+    void (BsInvoke::*m_Callback)(); // 0x3F4
+    u8 m_Unknown3FC[0xC]; // 0x3FC the members of the module class behind it (not decompiled yet)
+    s32 m_Timer; // 0x408
 };
+ASSERT_OFFSET(BsInvoke, m_Shutter, 0x14);
+ASSERT_OFFSET(BsInvoke, m_Callback, 0x3F4);
+ASSERT_OFFSET(BsInvoke, m_Timer, 0x408);
 ASSERT_SIZE(BsInvoke, 0x40C);
 } // namespace photo

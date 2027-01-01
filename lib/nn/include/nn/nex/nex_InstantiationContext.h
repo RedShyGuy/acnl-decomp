@@ -21,9 +21,7 @@ public:
     // (inline)
     InstantiationContext() : m_IsValid(false)
     {
-        for (u32 i = 0; i < INSTANCE_COUNT; i++) {
-            m_Instances[i] = NULL;
-        }
+        Clear();
         m_IsValid = true;
     }
     virtual ~InstantiationContext(); // 0x00396898 slot 0x00
@@ -51,6 +49,14 @@ public:
             return reinterpret_cast<InstanceControl*>(-1);
         }
         return m_Instances[kind];
+    }
+
+    // (inline) no instances
+    void Clear()
+    {
+        for (u32 i = 0; i < INSTANCE_COUNT; i++) {
+            m_Instances[i] = NULL;
+        }
     }
 
     InstanceControl* m_Instances[INSTANCE_COUNT]; // 0x04

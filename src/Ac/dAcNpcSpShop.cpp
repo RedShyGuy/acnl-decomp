@@ -263,7 +263,10 @@ void* AcNpcSpShop::vf_0x5C()
 // 0x0070DA64 slot 0x168
 bool AcNpcSpShop::vf_0x168()
 {
-    return !netgame::IsMultiplePlayer();
+    if (netgame::IsMultiplePlayer()) {
+        return false;
+    }
+    return true;
 }
 
 // 0x0070DA7C slot 0x164

@@ -99,9 +99,9 @@ bool AcFtrBed::OnCalc()
 {
     if (IsPreviewPlace()) {
         m_IsAnimKept = true;
-        UpdateAnims(31, -10.0f);
+        UpdateAnims(-10.0f, 31);
     } else if (GetItem()->IsName(SvFgName::NAME_HUNTERS_CART)) {
-        UpdateAnims(31, -10.0f);
+        UpdateAnims(-10.0f, 31);
     } else if (m_CreateArg.placeType != BsFtrMgr::CreateFtrArg::PLACE_TYPE_DISPLAY_2 && !m_IsAnimKept &&
                GetFtrKind() == FTR_KIND_BED_36) {
         PlayAnim(0, 1, 0, 1.0f, 31);
@@ -156,7 +156,7 @@ bool AcFtrBed::PlayMoveSound(bool isPush)
 void AcFtrBed::KeepAnim()
 {
     m_IsAnimKept = true;
-    UpdateAnims(31, -10.0f);
+    UpdateAnims(-10.0f, 31);
 }
 
 // 0x00631BB0 slot 0xB0
@@ -170,10 +170,10 @@ bool AcFtrBed::OnModelBuilt()
     }
     if (GetFtrKind() == FTR_KIND_BED_36) {
         MatchesAnimCount(1, 31);
-        BuildAnims(0, 1, 0, 1.0f, 31);
+        BuildAnims(0, 1, 1.0f, 0, 31);
     }
     if (GetItem()->IsName(SvFgName::NAME_HUNTERS_CART)) {
-        BuildAnims(0, 0, 0, 0.0f, 31);
+        BuildAnims(0, 0, 0.0f, 0, 31);
     }
     return true;
 }

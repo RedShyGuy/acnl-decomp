@@ -36,6 +36,21 @@ inline void TalkSystem::ClearPage()
     m_pWin->m_Window.SetPageIconVisible(false);
 }
 
+// (inline) the window has started to open
+static inline void FinishOpen(TalkWin* win)
+{
+    win->m_OpenSound = 5;
+    win->m_State = 1;
+}
+
+// (inline) no quit is asked for
+static inline void ClearQuit(TalkSystem* talk)
+{
+    talk->m_QuitMode = TalkSystem::QUIT_NONE;
+    talk->m_IsQuitForced = 0;
+    talk->m_IsQuitNext = 0;
+}
+
 // 0x0060296C (name is ours)
 void TalkSystem::ReleaseMessage()
 {
@@ -68,7 +83,7 @@ void TalkSystem::SetupText()
     TalkLabel* message = m_pMessage;
     TalkLabel* jump = m_pJump;
     u8 mode = message->m_NameMode;
-    static_cast<IWord&>(jump->m_Name).Copy(message->m_Name);
+    jump->GetName().Copy(message->m_Name);
     jump->m_NameMode = mode;
     m_pJump->m_Number = m_pAttribute->pData[2];
     m_pJump->m_Flags = TalkLabel::FLAG_NUMBER;
@@ -105,11 +120,8 @@ void TalkSystem::EnterOpen()
         }
         SoundMgr::PlaySound(sound, 0.0f);
     }
-    win->m_OpenSound = 5;
-    win->m_State = 1;
-    m_QuitMode = QUIT_NONE;
-    m_IsQuitForced = 0;
-    m_IsQuitNext = 0;
+    FinishOpen(win);
+    ClearQuit(this);
 }
 
 // 0x00602C14 (name is ours)
@@ -135,7 +147,8 @@ void TalkSystem::ReleaseRecept()
     ITalkRecept* recept = m_pRecept;
     if (recept != NULL) {
         recept->m_pOwner = NULL;
-        static_cast<IWord&>(recept->m_Name).Clear();
+        IWord& name = recept->m_Name; // (through a reference: the original calls the slot)
+        name.Clear();
         recept->m_NameMode = 3;
         recept->m_File.clear();
         recept->m_Label.clear();
@@ -302,7 +315,7 @@ void TalkSystem::EnterLoad()
         recept = m_pRecept;
         jump = m_pJump;
         u8 mode = recept->m_NameMode;
-        static_cast<IWord&>(jump->m_Name).Copy(recept->m_Name);
+        jump->GetName().Copy(recept->m_Name);
         jump->m_NameMode = mode;
     }
     m_pMessage->Set(*m_pJump);
@@ -428,7 +441,7 @@ void TalkSystem::UpdateChoice()
     CheckNet(STATE_CHOICE);
     if (m_IsNetAuto) {
         ChoiceStandardWin* choice = m_pChoice;
-        if (choice->m_RequestCursor < 0) {
+        if (choice->m_Window.m_RequestCursor < 0) {
             if (m_NetTime == -1 && m_NetTimeMax >= 0) {
                 m_NetTime = m_NetTimeMax;
             }
@@ -443,10 +456,10 @@ void TalkSystem::UpdateChoice()
                         ButtonActionControl& control = choice->m_Window.m_Control;
                         if (!control.IsSelectOkDone() && !control.IsSelectOkOngoing() &&
                             !choice->m_Window.IsSelectDone()) {
-                            choice->m_RequestCursor = cancel;
+                            choice->m_Window.m_RequestCursor = cancel;
                         }
                     } else {
-                        choice->m_RequestCursor = 0;
+                        choice->m_Window.m_RequestCursor = 0;
                     }
                 }
             }
@@ -729,11 +742,11 @@ void TalkSystem::LeaveClosed()
 // 0x00603FD0 (name is ours)
 bool TalkSystem::Continue()
 {
-    if (m_State == STATE_CLOSED) {
+    const bool isClosed = m_State == STATE_CLOSED;
+    if (isClosed) {
         m_NextState = STATE_LOAD;
-        return true;
     }
-    return false;
+    return isClosed;
 }
 
 // 0x00603FEC (name is ours)
@@ -746,7 +759,7 @@ void TalkSystem::Jump(s32 label, const char* file, const IWord* name, u8 mode)
     }
     if (name != NULL) {
         TalkLabel* jump = m_pJump;
-        static_cast<IWord&>(jump->m_Name).Copy(*name);
+        jump->GetName().Copy(*name);
         jump->m_NameMode = mode;
     }
 }
@@ -817,7 +830,16 @@ void TalkSystem::SetCloseSound(u8 sound)
 // 0x006044BC (name is ours)
 void TalkSystem::SetChoiceNum(s32 num, s32 cancel)
 {
-    m_pChoice->SetNum(num, cancel);
+    // (ChoiceStandard::SetNum, but the state is stored first here)
+    ChoiceStandardWin* choice = m_pChoice;
+    choice->m_State = ChoiceStandard::STATE_IDLE;
+    choice->m_Num = num;
+    if (cancel >= 0 && num >= cancel) {
+        choice->m_CancelIndex = cancel;
+        choice->m_CancelMode = ChoiceStandard::CANCEL_INDEX;
+    } else {
+        choice->m_CancelMode = ChoiceStandard::CANCEL_NONE;
+    }
 }
 
 // 0x006044E8 (name is ours)
@@ -926,11 +948,10 @@ void TalkSystem::Update()
     m_StateTime++;
     if (m_NextState != STATE_NUM) {
         (this->*s_LeaveFuncs[m_State])();
-        u8 next = m_NextState;
-        m_State = next;
+        m_State = m_NextState;
         m_NextState = STATE_NUM;
         m_StateTime = 0;
-        (this->*s_EnterFuncs[next])();
+        (this->*s_EnterFuncs[m_State])();
     }
 }
 
@@ -1184,8 +1205,16 @@ bool TalkSystem::IsWaitIconActive() const
 // 0x0075BCAC
 bool TalkLabel::HasLabel() const
 {
-    return ((m_Flags & FLAG_INDEX) != 0 && m_Index != -1) || ((m_Flags & FLAG_NUMBER) != 0 && m_Number != -1) ||
-           ((m_Flags & FLAG_LABEL) != 0 && !m_Label.isEmpty());
+    if ((m_Flags & FLAG_INDEX) != 0 && m_Index != -1) {
+        return true;
+    }
+    if ((m_Flags & FLAG_NUMBER) != 0 && m_Number != -1) {
+        return true;
+    }
+    if ((m_Flags & FLAG_LABEL) != 0 && !m_Label.isEmpty()) {
+        return true;
+    }
+    return false;
 }
 
 // 0x0075E130

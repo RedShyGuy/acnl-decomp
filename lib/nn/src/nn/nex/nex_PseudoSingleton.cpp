@@ -6,6 +6,17 @@ namespace nex {
 bool PseudoSingleton::s_IsContextUsed = false;
 // 0x0096C970 (name is ours)
 ThreadVariable<u32>* PseudoSingleton::s_pCurrentContext = NULL;
+// 0x0096C917 (name is ours)
+bool PseudoSingleton::s_Unknown0x96C917 = false;
+// 0x0096C918 (name is ours)
+bool PseudoSingleton::s_Unknown0x96C918 = false;
+
+// (the original has more statics that only functions use that the linker removed; name is ours)
+void nn::nex::PseudoSingleton::ResetUnknownStatics()
+{
+    s_Unknown0x96C917 = false;
+    s_Unknown0x96C918 = false;
+}
 
 // 0x0037AEA8 | fefates:callseq [tier B]
 bool nn::nex::PseudoSingleton::SetContext(unsigned int context)

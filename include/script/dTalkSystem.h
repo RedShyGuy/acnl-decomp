@@ -155,6 +155,9 @@ struct TalkLabel
     static const u32 FLAG_NUMBER = 2;
     static const u32 FLAG_LABEL = 4;
 
+    // (inline, name is ours) the name as a word: the original calls its slots (Copy, Clear) virtually
+    IWord& GetName() { return m_Name; }
+
     // (inline)
     TalkLabel() : m_Flags(0), m_Index(-1), m_Number(-1), m_NameMode(3), m_IsUnknown0x79(0) {}
     // (inline)
@@ -165,7 +168,7 @@ struct TalkLabel
         m_Number = -1;
         m_Label.clear();
         m_File.clear();
-        static_cast<IWord&>(m_Name).Clear();
+        GetName().Clear();
         m_NameMode = 3;
         m_IsUnknown0x79 = 0;
     }
@@ -177,7 +180,7 @@ struct TalkLabel
         m_Number = src.m_Number;
         m_Label.copy(src.m_Label);
         m_File.copy(src.m_File);
-        static_cast<IWord&>(m_Name).Copy(src.m_Name);
+        GetName().Copy(src.m_Name);
         m_NameMode = src.m_NameMode;
         m_IsUnknown0x79 = src.m_IsUnknown0x79;
     }

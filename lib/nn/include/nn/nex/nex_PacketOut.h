@@ -33,8 +33,7 @@ public:
     u16 m_Unknown0x120;            // 0x120
     u16 m_Unknown0x122;            // 0x122
     u32 m_Unknown0x124;            // 0x124
-    u32 m_Unknown0x128;            // 0x128
-    u32 m_Unknown0x12C;            // 0x12C
+    Time m_Unknown0x128;           // 0x128
     u8 m_Unknown0x130;             // 0x130
     u8 m_Unknown0x131;             // 0x131
     u32 m_Unknown0x134;            // 0x134
@@ -44,7 +43,7 @@ public:
 
 protected:
     // (for the derived packets of the PacketBufferManager)
-    PacketOut() : m_Unknown0x128(0), m_Unknown0x12C(0) {}
+    PacketOut() {}
 };
 ASSERT_OFFSET(PacketOut, m_Unknown0x140, 0x140);
 ASSERT_SIZE(PacketOut, 0x150);

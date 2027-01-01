@@ -27,9 +27,9 @@ void nn::nex::JobBackEndServicesTerminate::StepWaitOnLoginCancel()
     Job* pLoginJob = m_pBackEndServices->m_pLoginJob;
     if (pLoginJob != NULL && pLoginJob->m_State != STATE_COMPLETED) {
         SetToWaiting(100);
-        return;
+    } else {
+        SetStep(Step(&JobBackEndServicesTerminate::StepInitLogoutIfRequired, ""));
     }
-    SetStep(Step(&JobBackEndServicesTerminate::StepInitLogoutIfRequired, ""));
 }
 
 // 0x003BD0CC | fefates:bytes [tier B]

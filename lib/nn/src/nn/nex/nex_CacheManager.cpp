@@ -9,7 +9,7 @@ nn::nex::CacheManager::CacheManager()
 }
 
 // 0x0035C4D4 | fefates:bytes [tier B]
-nn::nex::CacheManager::~CacheManager()
+__attribute__((noinline)) nn::nex::CacheManager::~CacheManager()
 {
     // nothing to do: the members and bases are destroyed / constructed by the compiler
 }

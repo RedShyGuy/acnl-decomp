@@ -101,22 +101,26 @@ inline bool IsMusicControl(stage::Name stage)
 // the animations of the stereos 39 and 40 when they are switched off / on (inline in the begin functions)
 inline void PlayOffAnims(AcFtrAudio* ftr)
 {
-    const u8 kind = ftr->GetFtrKind();
-    if (kind == AcFtr::FTR_KIND_AUDIO_39) {
+    switch (ftr->GetFtrKind()) {
+    case AcFtr::FTR_KIND_AUDIO_39:
         ftr->PlayAnim(0, 1, 0, 1.0f, 30);
         ftr->PlayAnim(0, 1, static_cast<u32>(ftr->GetAnimFrame()), 0.0f, 1);
-    } else if (kind == AcFtr::FTR_KIND_AUDIO_40) {
-        ftr->SetAnimSpeed(31, -1.0f);
+        break;
+    case AcFtr::FTR_KIND_AUDIO_40:
+        ftr->SetAnimSpeed(-1.0f, 31);
+        break;
     }
 }
 inline void PlayOnAnims(AcFtrAudio* ftr)
 {
-    const u8 kind = ftr->GetFtrKind();
-    if (kind == AcFtr::FTR_KIND_AUDIO_39) {
+    switch (ftr->GetFtrKind()) {
+    case AcFtr::FTR_KIND_AUDIO_39:
         ftr->PlayAnim(1, 1, 0, 1.0f, 30);
         ftr->PlayAnim(0, 1, static_cast<u32>(ftr->GetAnimFrame()), 1.0f, 1);
-    } else if (kind == AcFtr::FTR_KIND_AUDIO_40) {
+        break;
+    case AcFtr::FTR_KIND_AUDIO_40:
         ftr->PlayAnimsFromEnd(0, 0, 31, 1.0f);
+        break;
     }
 }
 inline void UpdateOffAnims(AcFtrAudio* ftr)
@@ -124,10 +128,10 @@ inline void UpdateOffAnims(AcFtrAudio* ftr)
     const u8 kind = ftr->GetFtrKind();
     switch (kind) {
     case AcFtr::FTR_KIND_AUDIO_39:
-        ftr->UpdateAnims(30, -10.0f);
+        ftr->UpdateAnims(-10.0f, 30);
         break;
     case AcFtr::FTR_KIND_AUDIO_40:
-        ftr->UpdateAnims(31, -10.0f);
+        ftr->UpdateAnims(-10.0f, 31);
         break;
     }
 }
@@ -135,7 +139,7 @@ inline void UpdateOffAnims(AcFtrAudio* ftr)
 // the song of the room plays (UpdatePlay and UpdateSyncPlay are two copies)
 inline void UpdatePlaying(AcFtrAudio* ftr)
 {
-    ftr->UpdateAnims(31, -10.0f);
+    ftr->UpdateAnims(-10.0f, 31);
     ftr->m_DayNight.Set(true, true, false);
     SvRoom* room = Func6FA758(stage::GetCurrent());
     if (ftr->IsOnChanged()) {
@@ -214,7 +218,7 @@ bool AcFtrAudio::OnCalc()
                    &SvFgName::s_Empty, true);
         m_IsClearRequested = false;
     }
-    if (m_Flags & FLAG_UNKNOWN_1) {
+    if (IsFlagBitOn(1)) { // FLAG_UNKNOWN_1
         StartMusicOfStage();
         m_Flags &= ~FLAG_UNKNOWN_1;
     }
@@ -264,7 +268,7 @@ void AcFtrAudio::UpdateOff()
 // 0x0018A2FC
 void AcFtrAudio::UpdateNextPlay()
 {
-    UpdateAnims(31, -10.0f);
+    UpdateAnims(-10.0f, 31);
     m_DayNight.Set(true, true, false);
     BsFtrMgr* mgr = BsFtrMgr::s_pInstance;
     if (mgr != NULL && static_cast<AudioObjFurnitureBase&>(mgr->m_MusicAudio).IsMusicStopped() &&
@@ -339,7 +343,7 @@ bool AcFtrAudio::BeginSubMenuEnd()
 bool AcFtrAudio::BeginOff()
 {
     SetLightOn(false, false);
-    if (m_Flags & FLAG_INITIALIZED) {
+    if (IsFlagBitOn(0)) { // FLAG_INITIALIZED
         StopMusic(static_cast<u8>(m_Song), true, true);
     }
     PlayOffAnims(this);
@@ -605,12 +609,14 @@ bool AcFtrAudio::BeginSyncPlay()
         const u64 time = net::Net::s_Instance.GetSessionTime();
         ftr::SetRoomMusicTime(stage::GetCurrent(), time);
     }
-    const u8 kind = GetFtrKind();
-    if (kind == FTR_KIND_AUDIO_39) {
+    switch (GetFtrKind()) {
+    case FTR_KIND_AUDIO_39:
         PlayAnim(1, 1, 0, 1.0f, 30);
         PlayAnim(0, 1, static_cast<u32>(GetAnimFrame()), 1.0f, 1);
-    } else if (kind == FTR_KIND_AUDIO_40) {
-        SetAnimSpeed(31, 1.0f);
+        break;
+    case FTR_KIND_AUDIO_40:
+        SetAnimSpeed(1.0f, 31);
+        break;
     }
     return true;
 }
@@ -847,7 +853,7 @@ bool AcFtrAudio::SetupAudio()
 // 0x0018C1F0
 void AcFtrAudio::UpdatePreviewOn()
 {
-    UpdateAnims(31, -10.0f);
+    UpdateAnims(-10.0f, 31);
     m_DayNight.Set(true, true, false);
 }
 
@@ -925,18 +931,18 @@ bool AcFtrAudio::OnModelBuilt()
     m_IsBirthdaySong = false;
     m_IsClearRequested = false;
     switch (GetFtrKind()) {
-    case FTR_KIND_AUDIO_38:
-        MatchesAnimCount(1, 31);
-        BuildAnims(0, 1, 0, 1.0f, 31);
-        break;
     case FTR_KIND_AUDIO_39:
         MatchesAnimCount(1, 1);
         MatchesAnimCount(2, 30);
-        BuildAnims(0, 1, 0, 1.0f, 31);
+        BuildAnims(0, 1, 1.0f, 0, 31);
+        break;
+    case FTR_KIND_AUDIO_38:
+        MatchesAnimCount(1, 31);
+        BuildAnims(0, 1, 1.0f, 0, 31);
         break;
     case FTR_KIND_AUDIO_40:
         MatchesAnimCount(1, 31);
-        BuildAnims(0, 0, 0, 1.0f, 31);
+        BuildAnims(0, 0, 1.0f, 0, 31);
         break;
     }
     const bool isOn = IsOn();

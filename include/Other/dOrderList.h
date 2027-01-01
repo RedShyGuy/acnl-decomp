@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "List/dInstSelect.h"
+#include "List/dCatalogWord.h"
 #include "script/dWordFix.h"
 #include "Sv/dSvFgNameExtern.h"
 
@@ -55,9 +56,9 @@ public:
     u32 vf_0x2C(); // 0x00770C8C slot 0x2C
     bool SetupItems(); // 0x006EF410 slot 0x34
     void UpdateWait(); // 0x006EF590 slot 0x60
-    script::IWord* GetItemWord(s32 index) { return &m_Names[index]; } // 0x00770C74 slot 0x64
+    script::IWord* GetItemWord(s32 index) { return reinterpret_cast<script::WordFix<33>*>(m_Names) + index; } // 0x00770C74 slot 0x64
 
-    script::WordFix<33> m_Names[ITEM_MAX];  // 0x12CC
+    CatalogWord m_Names[ITEM_MAX];  // 0x12CC
     SvFgName m_Items[ITEM_MAX];             // 0x40CC
 };
 ASSERT_OFFSET(OrderList, m_Items, 0x40CC);

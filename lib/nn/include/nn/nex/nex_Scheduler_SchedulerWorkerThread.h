@@ -20,8 +20,5 @@ public:
     virtual void DoWork(); // 0x003D8758 slot 0x10
 
     nn::nex::Scheduler* m_pScheduler; // 0x3C
-
-    // the sleep between two dispatches (ms; 0: yield)
-    static u32 s_SleepTime;
 };
 ASSERT_SIZE(nn::nex::Scheduler::SchedulerWorkerThread, 0x40);

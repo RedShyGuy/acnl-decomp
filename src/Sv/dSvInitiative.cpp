@@ -133,6 +133,28 @@ inline void ClearInitiative(SvPlayerInitiative* initiative)
     initiative->unk_0x1A = 0;
 }
 
+inline void ClearInitiativeClear(SvPlayerInitiative* initiative)
+{
+    time::SvTimeClear(&initiative->lastUpdate);
+    std::memset(initiative->initiativeProgress, 0, sizeof(initiative->initiativeProgress));
+    std::memset(initiative->initiativeFlags, 0, sizeof(initiative->initiativeFlags));
+    initiative->weeklyInitiatives[0] = SvInitiative::None;
+    initiative->weeklyInitiatives[1] = SvInitiative::None;
+    std::memset(&initiative->dailyInitiatives[0], 0, sizeof(initiative->dailyInitiatives[0]));
+    std::memset(&initiative->dailyInitiatives[1], 0, sizeof(initiative->dailyInitiatives[1]));
+    initiative->tutorialInitiative = 101;
+    initiative->rideTheRailsTowns[0] = 0;
+    initiative->rideTheRailsTowns[1] = 0;
+    initiative->rideTheRailsTowns[2] = 0;
+    initiative->hostTheMostTowns[0] = 0;
+    initiative->hostTheMostTowns[1] = 0;
+    initiative->hostTheMostTowns[2] = 0;
+    initiative->hostTheMostTowns[3] = 0;
+    initiative->hostTheMostTowns[4] = 0;
+    initiative->unk_0x19 = 0;
+    initiative->unk_0x1A = 0;
+}
+
 // (inline) a town is added to a list of towns of an initiative (each once, at most max)
 inline void AddTown(SvPlayerInitiative* initiative, u32 id, u32* towns, s32 max, u32 town)
 {
@@ -215,7 +237,7 @@ void SvPlayerInitiative::Reset()
 // 0x0024AE04
 void SvPlayerInitiative::Clear()
 {
-    ClearInitiative(this);
+    ClearInitiativeClear(this);
 }
 
 // 0x0024AE78

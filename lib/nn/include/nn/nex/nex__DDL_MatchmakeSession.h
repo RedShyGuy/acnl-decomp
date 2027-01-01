@@ -25,7 +25,8 @@ public:
     // (inline)
     _DDL_MatchmakeSession() : m_StructureVersion(REVISION), m_Attributes(0), m_ApplicationBuffer(0), m_SessionKey(0) {}
     // 0x0039BC20 (deleting dtor)
-    virtual ~_DDL_MatchmakeSession() {} // 0x0039BC30 slot 0x00 | fefates:bytes
+    // (not inlined: MatchmakeSession's destructor calls it)
+    __declspec(noinline) virtual ~_DDL_MatchmakeSession() {} // 0x0039BC30 slot 0x00 | fefates:bytes
     virtual nn::nex::Gathering* Clone() const; // 0x0072D008 slot 0x08 | fefates:callseq
     virtual nn::nex::String GetGatheringType() const { return String(L"MatchmakeSession"); } // 0x0072CFA8 slot 0x0C | mk7dlp:bytes
     virtual bool IsA(const nn::nex::String& typeName) const { return typeName.IsEqual(L"MatchmakeSession"); } // 0x0072CFD4 slot 0x10

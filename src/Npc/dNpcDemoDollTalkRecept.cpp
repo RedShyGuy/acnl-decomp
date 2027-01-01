@@ -68,6 +68,16 @@ inline void SetHandState(const NpcDemoDollTalkRecept::ItemEvent* event, AcNpc* n
 {
     BsHandItem::s_pInstance->SetState(event->handIndex, npc, state);
 }
+
+// (the state of the hand item of the event)
+inline u8 GetHandItemState(const BsHandItem* item, u32 index)
+{
+    if (index < BsHandItem::ITEM_NUM) {
+        const BsHandItem::Item* items = item->m_Items.mBuffer;
+        return items[index].m_State;
+    }
+    return static_cast<u8>(BsHandItem::Item::STATE_NONE);
+}
 } // namespace
 
 // the voices of the personalities
@@ -501,7 +511,7 @@ bool NpcDemoDollTalkRecept::DollItemCtrl::UpdatePass(NpcDemoDollTalkRecept* owne
         }
         break;
     case 2:
-        if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, 0.0f)) {
+        if (model->IsAnimFramePassed(0.0f, HumanModel::ANIM_SLOT_BODY)) {
             AcNpc* receiver = owner->GetNpc(event->receiver);
             if (receiver != NULL) {
                 BsHandItem::s_pInstance->StartNpcToNpc(event->handIndex, &m_Item, giver, receiver, receiver,
@@ -571,7 +581,12 @@ bool NpcDemoDollTalkRecept::DollItemCtrl::BeginPutAway(NpcDemoDollTalkRecept* ow
     if (receiver == NULL) {
         return false;
     }
-    PlayAnim(receiver, m_IsFish ? HumanAnimName::TRANS_PUTAWAY1 : HumanAnimName::TRANS_PUTAWAY_1);
+    {
+        u8 unknown2C = 2;
+        receiver->m_Action.RequestState13(0,
+            m_IsFish ? HumanAnimName::TRANS_PUTAWAY1 : HumanAnimName::TRANS_PUTAWAY_1, unknown2C, 0.0f,
+            g_Unknown8816A4, 0);
+    }
     SetHandState(event, giver, BsHandItem::Item::STATE_NPC2_VANISH);
     return true;
 }
@@ -589,7 +604,7 @@ bool NpcDemoDollTalkRecept::DollItemCtrl::UpdatePutAway(NpcDemoDollTalkRecept* o
         m_IsItemDone = true;
         return true;
     }
-    if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, PUT_AWAY_SOUND_FRAME)) {
+    if (model->IsAnimFramePassed(PUT_AWAY_SOUND_FRAME, HumanModel::ANIM_SLOT_BODY)) {
         receiver->m_Audio.StartSound(SE_ACT_ITEM_CMN_PUT_IN);
     }
     return false;
@@ -636,7 +651,7 @@ bool NpcDemoDollTalkRecept::DollItemCtrl::UpdatePassCoffee(NpcDemoDollTalkRecept
     switch (m_Step) {
     case 0:
         if (model->m_AnimIds[HumanModel::ANIM_SLOT_BODY] == HumanAnimName::CAFE_PASS_1) {
-            if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, COFFEE_PASS_FRAME)) {
+            if (model->IsAnimFramePassed(COFFEE_PASS_FRAME, HumanModel::ANIM_SLOT_BODY)) {
                 if (owner->GetNpc(event->receiver) == NULL) {
                     return false;
                 }
@@ -679,7 +694,7 @@ bool NpcDemoDollTalkRecept::DollItemCtrl::UpdateReceiveCoffee(NpcDemoDollTalkRec
         }
         break;
     case 1:
-        if (BsHandItem::s_pInstance->GetState(event->handIndex) == BsHandItem::Item::STATE_NPC2_HOLD) {
+        if (GetHandItemState(BsHandItem::s_pInstance, event->handIndex) == BsHandItem::Item::STATE_NPC2_HOLD) {
             m_Timer = 0;
             m_Step = 2;
             PlayAnim(receiver, HumanAnimName::NPC_CAFE_RECEIVE_2);
@@ -688,7 +703,10 @@ bool NpcDemoDollTalkRecept::DollItemCtrl::UpdateReceiveCoffee(NpcDemoDollTalkRec
     case 2:
         if (model->IsAnimFinished(HumanModel::ANIM_SLOT_BODY)) {
             if (event->isHold) {
-                PlayAnim(receiver, HumanAnimName::NML_WAIT_1);
+                // (the local keeps the argument setup in the original's order)
+                u8 unknown2C = 2;
+                receiver->m_Action.RequestState13(0, HumanAnimName::NML_WAIT_1, unknown2C, 0.0f,
+                                                  g_Unknown8816A4, 0);
                 NpcModelBase* npcModel = receiver->vf_0xF4();
                 if (npcModel != NULL) {
                     npcModel->m_pAnimCallback = &s_DemoDollCafeHoldDelegate;

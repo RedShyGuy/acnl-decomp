@@ -30,6 +30,10 @@ public:
     static bool SetContext(unsigned int context); // 0x0037AEA8 | fefates:callseq [tier B]
 
     static bool s_IsContextUsed;
+    // (only used by functions that the linker removed from the original; the names are ours)
+    static bool s_Unknown0x96C917;
+    static bool s_Unknown0x96C918;
+    static void ResetUnknownStatics();
     static ThreadVariable<u32>* s_pCurrentContext;
 };
 } // namespace nex

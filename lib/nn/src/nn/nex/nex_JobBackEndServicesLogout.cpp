@@ -10,26 +10,57 @@
 namespace nn {
 namespace nex {
 
-// 0x003B24C0 | fefates:bytes [tier B]
-void nn::nex::JobBackEndServicesLogout::CompleteLogout()
+// (the order of the definitions is the order of their step constants in .constdata)
+// (name is ours; not in the binary, its step constants are in .constdata)
+void nn::nex::JobBackEndServicesLogout::DisconnectFromAuthenticationService()
 {
-    m_pBackEndServices->PostLogoutCleanup();
-    SetToComplete();
-    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
-    if (pContext != NULL) {
-        pContext->SetStateImpl(CallContext::STATE_SUCCESS, qResult(RESULT_SUCCESS), true);
+    if (m_pBackEndServices->m_pCredentials->m_pSecureConnection == NULL) {
+        SetStep(Step(&JobBackEndServicesLogout::CompleteLogoutFailure, ""));
+        return;
     }
+    SetToSuspended();
+    ResumeOnCallCompletion(&m_CallContext, new Step(&JobBackEndServicesLogout::ProcessAuthDisconnectionResult, ""));
 }
 
-// 0x003B2530 | fefates:bytes [tier B]
-void nn::nex::JobBackEndServicesLogout::CompleteLogoutFailure()
+// 0x003B2778 | fefates:bytes [tier B]
+void nn::nex::JobBackEndServicesLogout::ProcessAuthDisconnectionResult()
 {
-    m_pBackEndServices->PostLogoutCleanup();
-    SetToComplete();
-    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
-    if (pContext != NULL) {
-        pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(RESULT_FAILURE), false);
+    if (m_CallContext.m_State != CallContext::STATE_SUCCESS) {
+        SetStep(Step(&JobBackEndServicesLogout::CompleteLogoutFailure, ""));
+    } else {
+        m_pBackEndServices->GetAuthenticationClient()->m_PrincipalId = 0;
+        m_pBackEndServices->GetAuthenticationClient()->Unbind();
+        m_pBackEndServices->m_pCredentials->m_pSecureConnection = NULL;
+        SetStep(Step(&JobBackEndServicesLogout::DisconnectFromSecureConnectionService, ""));
     }
+    m_CallContext.Reset();
+}
+
+// 0x003B2954 | fefates:bytes [tier B]
+void nn::nex::JobBackEndServicesLogout::DisconnectFromSecureConnectionService()
+{
+    Credentials* pCredentials = m_pBackEndServices->m_pCredentials;
+    if (pCredentials->m_pConnection == NULL) {
+        SetStep(Step(&JobBackEndServicesLogout::RemoveStationURLs, ""));
+        return;
+    }
+    StreamManager* pStreamManager = pCredentials != NULL ? pCredentials->m_pStreamManager : NULL;
+    if (!pStreamManager->m_pConnectionManager->Disconnect(&m_CallContext, pCredentials->m_pConnection)) {
+        SetStep(Step(&JobBackEndServicesLogout::ProcessSecConnDisconnectionResult, ""));
+        return;
+    }
+    SetToSuspended();
+    ResumeOnCallCompletion(&m_CallContext, new Step(&JobBackEndServicesLogout::ProcessSecConnDisconnectionResult, ""));
+}
+
+// 0x003B28B8 | fefates:bytes [tier B]
+void nn::nex::JobBackEndServicesLogout::ProcessSecConnDisconnectionResult()
+{
+    m_pBackEndServices->GetSecureConnectionClient()->Unbind();
+    m_pBackEndServices->m_pCredentials->m_pConnection = NULL;
+    m_pBackEndServices->UnregisterServerProtocols();
+    m_pBackEndServices->m_URL = StationURL();
+    SetStep(Step(&JobBackEndServicesLogout::RemoveStationURLs, ""));
 }
 
 // 0x003B25A0 (name is ours)
@@ -67,57 +98,38 @@ void nn::nex::JobBackEndServicesLogout::TerminateStreamManager()
     SetStep(Step(&JobBackEndServicesLogout::WaitForStreamManagerTermination, ""));
 }
 
-// 0x003B2778 | fefates:bytes [tier B]
-void nn::nex::JobBackEndServicesLogout::ProcessAuthDisconnectionResult()
-{
-    if (m_CallContext.m_State != CallContext::STATE_SUCCESS) {
-        SetStep(Step(&JobBackEndServicesLogout::CompleteLogoutFailure, ""));
-    } else {
-        m_pBackEndServices->GetAuthenticationClient()->m_PrincipalId = 0;
-        m_pBackEndServices->GetAuthenticationClient()->Unbind();
-        m_pBackEndServices->m_pCredentials->m_pSecureConnection = NULL;
-        SetStep(Step(&JobBackEndServicesLogout::DisconnectFromSecureConnectionService, ""));
-    }
-    m_CallContext.Reset();
-}
-
 // 0x003B282C | fefates:bytes [tier B]
 void nn::nex::JobBackEndServicesLogout::WaitForStreamManagerTermination()
 {
-    if (m_pStreamManager->IsTerminated()) {
-        delete m_pStreamManager;
-        m_pStreamManager = NULL;
-        SetStep(Step(&JobBackEndServicesLogout::CompleteLogout, ""));
-    } else {
+    if (!m_pStreamManager->IsTerminated()) {
         SetToWaiting(WAIT_TIME);
+        return;
+    }
+    delete m_pStreamManager;
+    m_pStreamManager = NULL;
+    SetStep(Step(&JobBackEndServicesLogout::CompleteLogout, ""));
+}
+
+// 0x003B24C0 | fefates:bytes [tier B]
+void nn::nex::JobBackEndServicesLogout::CompleteLogout()
+{
+    m_pBackEndServices->PostLogoutCleanup();
+    SetToComplete();
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
+    if (pContext != NULL) {
+        pContext->SetStateImpl(CallContext::STATE_SUCCESS, qResult(RESULT_SUCCESS), true);
     }
 }
 
-// 0x003B28B8 | fefates:bytes [tier B]
-void nn::nex::JobBackEndServicesLogout::ProcessSecConnDisconnectionResult()
+// 0x003B2530 | fefates:bytes [tier B]
+void nn::nex::JobBackEndServicesLogout::CompleteLogoutFailure()
 {
-    m_pBackEndServices->GetSecureConnectionClient()->Unbind();
-    m_pBackEndServices->m_pCredentials->m_pConnection = NULL;
-    m_pBackEndServices->UnregisterServerProtocols();
-    m_pBackEndServices->m_URL = StationURL();
-    SetStep(Step(&JobBackEndServicesLogout::RemoveStationURLs, ""));
-}
-
-// 0x003B2954 | fefates:bytes [tier B]
-void nn::nex::JobBackEndServicesLogout::DisconnectFromSecureConnectionService()
-{
-    Credentials* pCredentials = m_pBackEndServices->m_pCredentials;
-    if (pCredentials->m_pConnection == NULL) {
-        SetStep(Step(&JobBackEndServicesLogout::RemoveStationURLs, ""));
-        return;
+    m_pBackEndServices->PostLogoutCleanup();
+    SetToComplete();
+    CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
+    if (pContext != NULL) {
+        pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(RESULT_FAILURE), false);
     }
-    StreamManager* pStreamManager = pCredentials != NULL ? pCredentials->m_pStreamManager : NULL;
-    if (!pStreamManager->m_pConnectionManager->Disconnect(&m_CallContext, pCredentials->m_pConnection)) {
-        SetStep(Step(&JobBackEndServicesLogout::ProcessSecConnDisconnectionResult, ""));
-        return;
-    }
-    SetToSuspended();
-    ResumeOnCallCompletion(&m_CallContext, new Step(&JobBackEndServicesLogout::ProcessSecConnDisconnectionResult, ""));
 }
 
 // 0x003B2A6C slot 0x00

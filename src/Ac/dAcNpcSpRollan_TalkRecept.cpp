@@ -90,6 +90,8 @@ void AcNpcSpRollan::TalkRecept::vf_0x104()
     const SvRoom* room = static_cast<const SvRoom*>(Func30521C(PlayerGetOwnHouse2(), 0));
     m_IsWallpaperUnknown = room->GetWallpaper()->Func30F704();
     m_IsFlooringUnknown = room->GetFlooring()->Func30F704();
+    // (the original materializes the 0 after the store above; without the barrier ARMCC schedules it in front)
+    __schedule_barrier();
     m_Timer = 0;
 }
 

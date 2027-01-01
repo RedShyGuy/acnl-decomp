@@ -1,5 +1,7 @@
 #include "escape/dBsEscapeModelPickupEvent.h"
 
+extern char s_BsEscapeModelPickupVtable[] asm("_ZTVN6escape19BsEscapeModelPickupE");
+
 namespace escape {
 // (inline in its factory Process::Create<escape::BsEscapeModelPickupEvent> 0x007F46B8; the class is not written yet)
 escape::BsEscapeModelPickupEvent::BsEscapeModelPickupEvent()
@@ -9,11 +11,20 @@ escape::BsEscapeModelPickupEvent::BsEscapeModelPickupEvent()
 // 0x005D2908 slot 0x00 | virtual slot, introduced by escape::BsEscapeModelPickupEvent
 void escape::BsEscapeModelPickupEvent::vf_0x00()
 {
+    char* self = (char*)this;
+    *(void**)self = s_BsEscapeModelPickupVtable + 8;
+    self += 0x60;
+    esc::DestroyBsEscModelBase((esc::BsEscModelBase*)((char*)esc::DestroyEscModel((esc::EscModel*)self) - 0x60));
 }
 
 // 0x005D28E4 slot 0x04 | virtual slot, introduced by escape::BsEscapeModelPickupEvent
 void escape::BsEscapeModelPickupEvent::vf_0x04()
 {
+    char* self = (char*)this;
+    *(void**)self = s_BsEscapeModelPickupVtable + 8;
+    self += 0x60;
+    oml::framework::Process::operator delete(
+        esc::DestroyBsEscModelBase((esc::BsEscModelBase*)((char*)esc::DestroyEscModel((esc::EscModel*)self) - 0x60)));
 }
 
 // 0x0052A438 slot 0x08 | libgarden
@@ -139,11 +150,16 @@ void escape::BsEscapeModelPickupEvent::vf_0x70()
 // 0x004E12EC slot 0x74 | virtual slot, introduced by escape::BsEscapeModelPickupEvent
 void escape::BsEscapeModelPickupEvent::vf_0x74()
 {
+    BsEscapeModelPickupModelView* model = m_pModel;
+    if (model != NULL && model->m_pNode != NULL) {
+        model->vf_0x10();
+    }
 }
 
 // 0x004E12BC slot 0x78 | virtual slot, introduced by escape::BsEscapeModelPickupEvent
-void escape::BsEscapeModelPickupEvent::vf_0x78()
+bool escape::BsEscapeModelPickupEvent::vf_0x78(const nn::math::VEC3& position)
 {
+    return m_pTransform->SetPosition(position);
 }
 
 // (slot 0x7C: a function of the module; code.bin has the unresolved-import stub 0x007B2C88 there until it is loaded)

@@ -623,9 +623,9 @@ bool net::nex::Impl::InitializeSocket()
         FinalizeSocketIfUnused();
         return false;
     }
-    if (nn::socket::Initialize(reinterpret_cast<uptr>(s_SocketMemory), sizeof(s_SocketMemory), SOCKET_SHARED_MEMORY_SIZE,
-                               SOCKET_SESSION_NUM)
-            .IsFailure()) {
+    nn::Result result = nn::socket::Initialize(reinterpret_cast<uptr>(s_SocketMemory), sizeof(s_SocketMemory),
+                                               SOCKET_SHARED_MEMORY_SIZE, SOCKET_SESSION_NUM);
+    if (result.IsFailure()) {
         CallErrorCallback(3, 0);
         FinalizeSocketIfUnused();
         return false;
@@ -670,7 +670,8 @@ void net::nex::Impl::Logout()
     if (m_pMatchmakeExtension != NULL || m_pMessaging != NULL || m_pDataStore != NULL) {
         return;
     }
-    if (m_pNgsFacade->IsConnected().Equals(false) && !nn::nex::Core::GetInstance()->m_IsInterrupted) {
+    const nn::nex::qResult& connected = m_pNgsFacade->IsConnected();
+    if (connected.Equals(false) && !nn::nex::Core::GetInstance()->m_IsInterrupted) {
         nn::nex::Core::GetInstance()->SetInterrupted(true);
     }
     m_pNgsFacade->UnregisterNotificationEventHandler(&m_NotificationEventHandler);
@@ -680,15 +681,17 @@ void net::nex::Impl::Logout()
         context.Wait(0xFFFFFFFF);
     }
     nn::friends::CTR::detail::Logout();
-    nn::nex::CallContext context;
-    m_pNgsFacade->Terminate(&context);
-    context.Wait(0xFFFFFFFF);
-    if (m_pNgsFacade != NULL) {
-        delete m_pNgsFacade;
+    {
+        nn::nex::CallContext context;
+        m_pNgsFacade->Terminate(&context);
+        context.Wait(0xFFFFFFFF);
+        if (m_pNgsFacade != NULL) {
+            delete m_pNgsFacade;
+        }
+        m_pNgsFacade = NULL;
+        m_IsLoggedIn = false;
+        m_GameServerId = 0;
     }
-    m_pNgsFacade = NULL;
-    m_IsLoggedIn = false;
-    m_GameServerId = 0;
 }
 } // namespace nex
 } // namespace net
@@ -977,10 +980,11 @@ void net::nex::Impl::MessageRecvHandler::DeliverMessage(nn::nex::AnyObjectHolder
 {
     if (oUserMessage.m_pObject != NULL && oUserMessage.m_pObject->IsAKindOf(nn::nex::String(L"TextMessage"))) {
         nn::nex::TextMessage* message = static_cast<nn::nex::TextMessage*>(oUserMessage.m_pObject);
+        nn::nex::String& subject = message->m_strSubject;
         if (s_pInstance != NULL && s_pInstance->m_MessageCallback != NULL) {
-            u32 length = message->m_strSubject.GetLength();
+            u32 length = subject.GetLength();
             u32 sender = message->m_pidSender;
-            s_pInstance->m_MessageCallback(&sender, message->m_strSubject.m_pString, length, 0);
+            s_pInstance->m_MessageCallback(&sender, subject.m_pString, length, 0);
         }
     }
 }
@@ -1206,8 +1210,8 @@ void net::nex::Impl::FinalizeInet()
     nn::pia::session::Finalize();
     nn::pia::transport::Transport* transport = nn::pia::transport::Transport::s_pInstance;
     if (transport != NULL) {
-        nn::pia::transport::ReliableProtocol* protocol = transport->m_ProtocolManager.GetProtocol<nn::pia::transport::ReliableProtocol>(
-            m_ReliableProtocolId, nn::pia::transport::PROTOCOL_TYPE_RELIABLE);
+        nn::pia::transport::ReliableProtocol* protocol = static_cast<nn::pia::transport::ReliableProtocol*>(
+            transport->m_ProtocolManager.SearchProtocol(m_ReliableProtocolId, nn::pia::transport::PROTOCOL_TYPE_RELIABLE));
         if (protocol != NULL) {
             protocol->Finalize();
             transport->m_ProtocolManager.DestroyProtocol(m_ReliableProtocolId.m_Id);
@@ -2015,10 +2019,10 @@ void net::nex::Impl::GetFriendCode(nn::pia::StationId stationId, u64* friendCode
 // 0x005134EC (name is ours)
 bool net::nex::Impl::SendNotification102(const wchar_t* text)
 {
-    if (text == NULL) {
-        return false;
+    if (text != NULL) {
+        return SendNotification(NOTIFICATION_TYPE_102, 0, 0, nn::nex::String(text));
     }
-    return SendNotification(NOTIFICATION_TYPE_102, 0, 0, nn::nex::String(text));
+    return false;
 }
 
 // 0x0051353C (name is ours)

@@ -19,7 +19,8 @@ public:
     static RandomNumberGenerator& GetRandomNumberGenerator()
     {
         if (!s_IsRandomNumberGeneratorSeeded) {
-            s_RandomNumberGenerator.SetSeed(GetRandomSeed());
+            u32 seed = GetRandomSeed();
+            s_RandomNumberGenerator.SetSeed(seed);
             s_IsRandomNumberGeneratorSeeded = true;
         }
         return s_RandomNumberGenerator;
@@ -27,8 +28,7 @@ public:
 
     static RandomNumberGenerator s_RandomNumberGenerator;
     static bool s_IsRandomNumberGeneratorSeeded;
-    // the transferable id of the console (read once)
-    static u64 s_TransferableId;
+    // (the transferable id of the console is read once)
     static bool s_IsTransferableIdRead;
 };
 } // namespace nex

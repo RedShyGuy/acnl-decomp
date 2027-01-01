@@ -5,6 +5,8 @@
 
 // 0x009524CC
 Caution* Caution::s_pInstance = NULL;
+// 0x009524D0
+Caution::SingletonDisposer_* Caution::s_pDisposer;
 
 // ctor address unknown
 Caution::Caution()
@@ -19,15 +21,17 @@ Caution::SingletonDisposer_::SingletonDisposer_()
 // 0x0060CDE8 slot 0x00 | slot vf_0x00 of sead::IDisposer
 Caution::SingletonDisposer_::~SingletonDisposer_()
 {
+    if (this == s_pDisposer) {
+        s_pDisposer = NULL;
+        s_pInstance->~Caution();
+        s_pInstance = NULL;
+    }
 }
 
-// 0x0060CFF0 slot 0x00 | virtual slot, introduced by Caution
-void Caution::vf_0x00()
+// 0x0060CFF0 slot 0x00
+// 0x0060CFB8 (deleting dtor)
+Caution::~Caution()
 {
-}
-
-// 0x0060CFB8 slot 0x04 | virtual slot, introduced by Caution
-void Caution::vf_0x04()
-{
+    // (only the members are destroyed)
 }
 

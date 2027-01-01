@@ -21,8 +21,6 @@ class StreamSettings : public ::nn::nex::RootObject
 {
 public:
     StreamSettings(); // 0x00374868 (name is ours)
-    // (inline, with the copy constructor of StreamBundling)
-    StreamSettings(const StreamSettings& other) : RootObject() { *this = other; }
     virtual ~StreamSettings(); // 0x003749DC slot 0x00 | fefates:bytes
     // 0x0037498C slot 0x04 (deleting dtor)
 

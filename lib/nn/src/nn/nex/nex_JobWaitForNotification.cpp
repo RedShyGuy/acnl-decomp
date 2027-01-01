@@ -30,7 +30,7 @@ nn::nex::qResult nn::nex::JobWaitForNotification::Initialize(unsigned int callCo
     m_pManager->m_ConnectionId = pCredentials->m_ConnectionId;
     m_pHandler = new MyNotificationEventHandler(type, subType, &m_Event);
     m_pManager->RegisterEventHandler(m_pHandler);
-    RVClientCore::GetInstance()->m_pNotificationManager->RegisterGlobalNotificationEventManager(m_pManager);
+    RVClientCore::GetInstance()->RegisterGlobalNotificationEventManager(m_pManager);
     m_IsRegistered = true;
     m_Chrono.Start();
     if (ppFilter != NULL) {
@@ -106,7 +106,7 @@ bool nn::nex::JobWaitForNotification::WaitForNotification(nn::nex::CallContext* 
 nn::nex::JobWaitForNotification::~JobWaitForNotification()
 {
     if (m_IsRegistered) {
-        RVClientCore::GetInstance()->m_pNotificationManager->UnregisterGlobalNotificationEventManager(m_pManager);
+        RVClientCore::GetInstance()->UnregisterGlobalNotificationEventManager(m_pManager);
         m_pManager->UnregisterEventHandler(m_pHandler);
         if (m_pHandler != NULL) {
             delete m_pHandler;

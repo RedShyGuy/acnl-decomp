@@ -23,9 +23,7 @@ bool nn::nex::InstantiationContext::Register(InstanceControl* pInstance, u32 kin
 // 0x00396838 (deleting dtor)
 nn::nex::InstantiationContext::~InstantiationContext()
 {
-    for (u32 i = 0; i < INSTANCE_COUNT; i++) {
-        m_Instances[i] = NULL;
-    }
+    Clear();
 }
 
 } // namespace nex

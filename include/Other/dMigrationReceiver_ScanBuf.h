@@ -14,4 +14,7 @@ public:
     // 0x002CFA8C slot 0x04 (deleting dtor)
     virtual void* GetBuffer(); // 0x002CFA60 slot 0x08
     virtual u32 GetBufferSize(); // 0x0071FF74 slot 0x0C
+
+    u32 m_Buffer[128]; // 0x10 the application data of the session (512 bytes)
 };
+ASSERT_SIZE(MigrationReceiver::ScanBuf, 0x210);

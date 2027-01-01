@@ -6,6 +6,16 @@
 #include "sys/dTextManager.h"
 
 namespace sys {
+// (inline, name is ours) the line ends with a line feed
+static inline bool IsNewline(LineManager* lines, s32 line)
+{
+    const s32 last = lines->GetLineEnd(line);
+    if (last == -1) {
+        return false;
+    }
+    return lines->m_pText->GetDisplayChar(last) == '\n';
+}
+
 // 0x00522688
 void sys::LineManager::Setup(nw::lyt::TextBox* textBox, u32 maxLineLength, bool isFixedWidth, f32 width)
 {
@@ -31,11 +41,11 @@ void sys::LineManager::Setup(nw::lyt::TextBox* textBox, u32 maxLineLength, bool 
 }
 
 // 0x00522720
-s32 sys::LineManager::GetLineOfIndex(s32 index, s32* column)
+__declspec(noinline) s32 sys::LineManager::GetLineOfIndex(s32 index, s32* column)
 {
     for (s32 line = 0; line < m_LineNum - 1; line++) {
         const u16 next = GetLineStart(line + 1);
-        if (next == 0 || next > index) {
+        if (next == 0 || index < next) {
             if (column != NULL) {
                 *column = index - GetLineStart(line);
             }
@@ -64,7 +74,7 @@ s32 sys::LineManager::GetLineLength(s32 line)
 }
 
 // 0x00522884
-s32 sys::LineManager::GetLineStartChecked(s32 line)
+__declspec(noinline) s32 sys::LineManager::GetLineStartChecked(s32 line)
 {
     if (line < 0 || line > m_LineNum - 1) {
         return -1;
@@ -88,18 +98,17 @@ bool sys::LineManager::CanInsert(s32 pos, u16 c, bool isReplace, bool isCounted)
     }
     s32 line = GetLineOfIndex(next, NULL);
     f32 width = GetCharWidth(c);
+    f32 overflow = 0.0f;
     if (!isCounted) {
         width = 0.0f;
     }
-    f32 overflow = 0.0f;
     f32 x = m_StartX;
     while (line < m_LineNum) {
         const s32 start = GetLineStart(line);
         if (start < 0) {
             break;
         }
-        const s32 last = GetLineEnd(line);
-        const bool isNewline = last != -1 && m_pText->GetDisplayChar(last) == '\n';
+        const bool isNewline = IsNewline(this, line);
         s32 end = GetLineEnd(line);
         if (m_pText->m_Length == end) {
             end--;
@@ -126,7 +135,7 @@ bool sys::LineManager::CanInsert(s32 pos, u16 c, bool isReplace, bool isCounted)
         if (overflow == 0.0f) {
             break;
         }
-        if (GetLineStartChecked(m_LineNum - 1) >= 0 && isNewline) {
+        if ((GetLineStartChecked(m_LineNum - 1) >= 0) & isNewline) {
             break;
         }
         x = overflow;
@@ -149,14 +158,14 @@ void sys::LineManager::Calc(s32 lastLine)
 {
     for (s32 line = m_CalculatedNum; line <= lastLine; line++) {
         if (line == 0) {
-            m_LineStarts[0] = 0;
+            m_LineStarts[line] = 0;
             m_CalculatedNum = 1;
             continue;
         }
         const s32 start = GetLineStart(line - 1);
-        s32 i = start;
         s32 breakPos = start;
-        u16 c = m_pText->GetDisplayChar(i);
+        s32 i = start;
+        u16 c = m_pText->GetDisplayChar(start);
         f32 x = 0.0f;
         u32 count = 0;
         while (c != '\n' && c != 0) {
@@ -168,8 +177,9 @@ void sys::LineManager::Calc(s32 lastLine)
                 }
                 break;
             }
+            i++;
             x += m_Writer.m_CharSpace + width;
-            c = m_pText->GetDisplayChar(++i);
+            c = m_pText->GetDisplayChar(i);
         }
         if (c == 0) {
             std::memset(&m_LineStarts[line], 0, (m_LineNum - line) * sizeof(u16));
@@ -178,10 +188,11 @@ void sys::LineManager::Calc(s32 lastLine)
         }
         if (c == '\n') {
             m_LineStarts[line] = i + 1;
+            m_CalculatedNum = line + 1;
         } else {
             m_LineStarts[line] = breakPos;
+            m_CalculatedNum = line + 1;
         }
-        m_CalculatedNum = line + 1;
     }
 }
 

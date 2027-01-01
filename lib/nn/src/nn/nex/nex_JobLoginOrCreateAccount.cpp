@@ -8,7 +8,9 @@ namespace nex {
 // 0x003B0D74 | fefates:bytes [tier B]
 void nn::nex::JobLoginOrCreateAccount::CreateAccount()
 {
-    if (!m_pCreateAccount->Call(&m_CreateAccountContext)) {
+    JobManageAccount::Command& command = *m_pCreateAccount;
+    ProtocolCallContext& context = m_CreateAccountContext;
+    if (!command.Call(&context)) {
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }

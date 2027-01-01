@@ -23,7 +23,7 @@ const int MAX_POST_PARTS = 100;
 
 // 0x003D227C slot 0x00 | fefates:bytes-fuzzy
 // 0x003D224C (deleting dtor)
-nn::nex::JobHttp::~JobHttp()
+__attribute__((noinline)) nn::nex::JobHttp::~JobHttp()
 {
     if (m_pConnection != NULL) {
         delete m_pConnection;

@@ -14,7 +14,7 @@ nn::nex::EndPoint::EndPoint(nn::nex::ConnectionOrientedStream* pStream, const nn
 
 // 0x003D4E24 slot 0x00 | mk7dlp:bytes-fuzzy
 // 0x003D4DF4 (deleting dtor)
-nn::nex::EndPoint::~EndPoint()
+__attribute__((noinline)) nn::nex::EndPoint::~EndPoint()
 {
     if (m_pStream != NULL && m_ConnectionId != 0) {
         m_pStream->UnregisterConnectionID(m_ConnectionId, this);
@@ -36,11 +36,11 @@ void nn::nex::EndPoint::DisableKeepAlive()
 // 0x003D4D48 slot 0x5C | mk7dlp:callseq-callee
 nn::nex::qResult nn::nex::EndPoint::RegisterEventHandler(nn::nex::EndPointEventHandler* pHandler)
 {
-    if (m_pEventHandler != NULL) {
-        return qResult(RESULT_ALREADY_REGISTERED);
+    if (m_pEventHandler == NULL) {
+        m_pEventHandler = pHandler;
+        return qResult(qResult::SUCCESS);
     }
-    m_pEventHandler = pHandler;
-    return qResult(qResult::SUCCESS);
+    return qResult(RESULT_ALREADY_REGISTERED);
 }
 
 // 0x003D4C68 slot 0x80 (name is ours)

@@ -34,13 +34,10 @@ public:
 
     // (inlined in Create<BsMenuMap> 0x007F3A4C)
     BsMenuMap()
-        : m_Unknown0x38(0), m_Unknown0x39(1), m_IsSelectPending(false), m_PendingIsDecided(0), m_Mode(MODE_VILLAGE),
+        : m_Unknown0x38(0), m_Unknown0x39(1), m_Unknown0x3A(0), m_Unknown0x3B(0), m_Unknown0x3C(0), m_Unknown0x3D(0),
+          m_IsSelectPending(false), m_PendingIsDecided(0), m_Mode(MODE_VILLAGE),
           m_PendingGroup(0)
     {
-        m_Unknown0x3A[0] = 0;
-        m_Unknown0x3A[1] = 0;
-        m_Unknown0x3A[2] = 0;
-        m_Unknown0x3A[3] = 0;
         s_pInstance = this;
     }
     ~BsMenuMap(); // 0x006D27E8 slot 0x00
@@ -74,7 +71,10 @@ public:
 
     u8 m_Unknown0x38;       // 0x38
     u8 m_Unknown0x39;       // 0x39 (1 after the constructor)
-    u8 m_Unknown0x3A[4];    // 0x3A
+    u8 m_Unknown0x3A;       // 0x3A
+    u8 m_Unknown0x3B;       // 0x3B
+    u8 m_Unknown0x3C;       // 0x3C
+    u8 m_Unknown0x3D;       // 0x3D
     bool m_IsSelectPending; // 0x3E SelectByCursor waits for the map
     s8 m_PendingIsDecided;  // 0x3F
     u8 m_Mode;              // 0x40 MapKind (read by BsMenuMapBase::Load)

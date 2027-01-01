@@ -7,7 +7,7 @@ namespace nex {
 nn::nex::ProtectedPacketQueue::~ProtectedPacketQueue()
 {
     ScopedCS lock(*m_pLock);
-    Purge();
+    PacketQueue::Purge();
 }
 
 // 0x00397B88 slot 0x08 | slot vf_0x08 of nn::nex::PacketQueue
@@ -22,6 +22,7 @@ void nn::nex::ProtectedPacketQueue::Queue(nn::nex::Packet* pPacket, bool setTime
 {
     ScopedCS lock(*m_pLock);
     PacketQueue::Queue(pPacket, setTime);
+    return;
 }
 
 // 0x00397B40 slot 0x10 | slot vf_0x10 of nn::nex::PacketQueue

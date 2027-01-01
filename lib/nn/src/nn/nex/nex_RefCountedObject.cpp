@@ -3,7 +3,7 @@
 namespace nn {
 namespace nex {
 // 0x003839C4 | fefates:bytes [tier B]
-nn::nex::RefCountedObject::RefCountedObject() : m_RefCount(0)
+nn::nex::RefCountedObject::RefCountedObject()
 {
     m_RefCount = 1;
     m_IsDeleted = false;

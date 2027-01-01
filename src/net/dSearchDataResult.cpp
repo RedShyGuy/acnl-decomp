@@ -28,6 +28,12 @@ net::SearchDataResult::SearchDataResult()
     Clear();
 }
 
+// 0x0050D1B0 slot 0x00
+// 0x0050D1A8 (deleting dtor)
+net::SearchDataResult::~SearchDataResult()
+{
+}
+
 // 0x0050D1B4 (name is ours)
 void net::SearchDataResultList::Reset()
 {

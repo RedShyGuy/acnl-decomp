@@ -38,6 +38,14 @@ u32 ObjectThreadRoot::s_DefaultStackSize = 0x7000;
 s32 ObjectThreadRoot::s_DefaultPriority = 16;
 // 0x0096CA98 (name is ours)
 volatile s32 ObjectThreadRoot::s_RunningCount;
+// 0x0096C912 (name is ours)
+bool ObjectThreadRoot::s_Unknown0x96C912 = false;
+
+// (the original has more statics that only functions use that the linker removed; name is ours)
+void nn::nex::ObjectThreadRoot::ResetUnknownStatics()
+{
+    s_Unknown0x96C912 = false;
+}
 
 // 0x00382718 | fefates:bytes [tier B]
 bool nn::nex::ObjectThreadRoot::LaunchImpl()

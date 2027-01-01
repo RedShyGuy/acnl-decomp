@@ -46,7 +46,7 @@ enum CfgCountryCode
 };
 
 // the user name of the system settings (first 24 bytes of config block 0xA0000)
-struct UserName
+struct __attribute__((aligned(4))) UserName
 {
     u16 name[11];       // 0x00 UTF-16, 10 characters and the terminator
     u8 unknown16[2];    // 0x16

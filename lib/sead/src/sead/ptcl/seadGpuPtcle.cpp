@@ -45,6 +45,13 @@ inline u32* putUniform_(u32* cmd, u32 reg, const nn::math::VEC4& v)
     out[5] = v.x;
     return cmd + 6;
 }
+
+// InitPrimitive constructs its input symbols inline (the constructor of BindSymbolVSInput is out of line in nn), so
+// they are plain BindSymbols, passed as input symbols
+inline const nn::gr::CTR::BindSymbolVSInput& asVSInput_(const nn::gr::CTR::BindSymbol& symbol)
+{
+    return static_cast<const nn::gr::CTR::BindSymbolVSInput&>(symbol);
+}
 } // namespace
 
 // the scale of the screen for the point sprites of the geometry shader (1 / 240, 1 / 400)
@@ -112,20 +119,20 @@ void sead::ptcl::GpuPtcle::InitShader(const u8* shaderBinary, s32 vsIndex, s32 g
 // 0x0055C778 | mk7dlp:bytes [tier B]
 void sead::ptcl::GpuPtcle::InitPrimitive()
 {
-    nn::gr::CTR::BindSymbolVSInput position;
-    nn::gr::CTR::BindSymbolVSInput uv0;
-    nn::gr::CTR::BindSymbolVSInput uv1;
+    nn::gr::CTR::BindSymbol position(0, 1);
+    nn::gr::CTR::BindSymbol uv0(0, 1);
+    nn::gr::CTR::BindSymbol uv1(0, 1);
     mPrimitive.SetupVtxStream();
     for (u32 set = 0; set < sGpuParticlePrimitive::NUM_SET; set++) {
         mShader.SearchBindSymbol(&position, "Position");
-        mVertex[set].EnableAttrAsArray(position, nngxGetPhysicalAddr(reinterpret_cast<uptr>(mPrimitive.pos[set])),
-                                       ATTR_FLOAT4);
+        mVertex[set].EnableAttrAsArray(
+            asVSInput_(position), nngxGetPhysicalAddr(reinterpret_cast<uptr>(mPrimitive.pos[set])), ATTR_FLOAT4);
         mShader.SearchBindSymbol(&uv0, "Uv0");
-        mVertex[set].EnableAttrAsArray(uv0, nngxGetPhysicalAddr(reinterpret_cast<uptr>(mPrimitive.uv0[set])),
-                                       ATTR_FLOAT4);
+        mVertex[set].EnableAttrAsArray(
+            asVSInput_(uv0), nngxGetPhysicalAddr(reinterpret_cast<uptr>(mPrimitive.uv0[set])), ATTR_FLOAT4);
         mShader.SearchBindSymbol(&uv1, "Uv1");
-        mVertex[set].EnableAttrAsArray(uv1, nngxGetPhysicalAddr(reinterpret_cast<uptr>(mPrimitive.uv1[set])),
-                                       ATTR_FLOAT4);
+        mVertex[set].EnableAttrAsArray(
+            asVSInput_(uv1), nngxGetPhysicalAddr(reinterpret_cast<uptr>(mPrimitive.uv1[set])), ATTR_FLOAT4);
     }
     mIndexStream.m_PhysicalAddr = nngxGetPhysicalAddr(reinterpret_cast<uptr>(mPrimitive.index));
     mIndexStream.m_DrawVertexCount = sGpuParticlePrimitive::NUM_VERTEX;
@@ -173,24 +180,8 @@ void sead::ptcl::GpuPtcle::Init(PtclRenderer* renderer, const u8* shaderBinary, 
     InitPrimitive();
     mShaderCmdSize = reinterpret_cast<uptr>(mShader.MakeFullCommand(mShaderCmd)) - reinterpret_cast<uptr>(mShaderCmd);
 
-    // the attributes disabled: none fixed, then the fixed attributes off
-    u32* cmd = mPostCmd;
-    *cmd++ = 0;
-    *cmd++ = 0xF0201;
-    *cmd++ = 0;
-    *cmd++ = 0xF0202;
-    memset(cmd, 0, 152);
-    cmd[1] = 0x823F0203;
-    cmd += 38;
-    for (u32 i = 0; i < nn::gr::CTR::Vertex::ATTRIBUTE_COUNT; i++) {
-        cmd[1] = 0x803F0232;
-        cmd[2] = 0;
-        cmd[3] = 0;
-        cmd[4] = 0;
-        cmd[0] = i;
-        cmd[5] = 0;
-        cmd += 6;
-    }
+    // the attributes disabled again
+    u32* cmd = nn::gr::CTR::Vertex::MakeDisableAttrCommand(mPostCmd);
     mPostCmdSize = reinterpret_cast<uptr>(cmd) - reinterpret_cast<uptr>(mPostCmd);
 }
 

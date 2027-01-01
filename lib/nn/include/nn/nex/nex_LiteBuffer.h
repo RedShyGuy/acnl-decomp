@@ -22,7 +22,7 @@ template <int SIZE>
 class LiteBuffer : public ::nn::nex::RootObject
 {
 public:
-    LiteBuffer() : m_Size(0) {}
+    LiteBuffer() { m_Size = 0; }
     virtual ~LiteBuffer() {}
 
     // copies size bytes to offset; false (and an error) beyond SIZE

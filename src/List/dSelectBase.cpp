@@ -148,6 +148,8 @@ void SelectBase::InitializeContents(ssys::ma::lyt::ArcResAccReader* arcReader)
 void SelectBase::SortIds(u16* ids, s32 num)
 {
     const u16* keys = reinterpret_cast<const u16*>(s_SortLoader.m_pData);
+    // (the original sets i after the test of num - 1; without the barrier ARMCC sets it in front of the load above)
+    __schedule_barrier();
     for (s32 i = 0; i < num - 1; i++) {
         u16 key = keys[ids[i] - SORT_FIRST_ID];
         for (s32 j = i + 1; j < num; j++) {

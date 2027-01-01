@@ -17,6 +17,9 @@ public:
     virtual ~LocalClock(); // 0x003550F8 slot 0x00
     // 0x003550D4 slot 0x04 (deleting dtor)
 
+    // (inline) the time since the clock was made
+    Time GetTime() const { return SystemClock::GetTime() - m_StartTime; }
+
     Time m_StartTime; // 0x08
 };
 ASSERT_SIZE(LocalClock, 0x10);

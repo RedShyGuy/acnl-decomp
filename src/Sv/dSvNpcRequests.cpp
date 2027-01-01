@@ -175,6 +175,13 @@ SvNpcDataUnk173F0::SvNpcDataUnk173F0()
     unk_0x46.unk_0x9 = 5;
 }
 
+// (inline) the request of the record is over and it has no villager
+inline void ClearVillager(SvNpcDataUnk1764E* data)
+{
+    data->unk_0x8 = 33;
+    data->villager = -1;
+}
+
 // 0x005BC8C8 (name is ours)
 void SvNpcDataUnk1764E::Func5BC8C8()
 {
@@ -183,8 +190,7 @@ void SvNpcDataUnk1764E::Func5BC8C8()
     unk_0x9 = 0xFF;
     unk_0xA = 9;
     time::SvTimeSet(&this->time, *time::GetCurrentDate());
-    unk_0x8 = 33;
-    villager = -1;
+    ClearVillager(this);
     unk_0x9 = 2;
 }
 
@@ -671,6 +677,13 @@ void SvPlayerUnk8E08::Func5BD81C(s32 days, SvPlayer* player)
     }
 }
 
+// (inline) the place of a signature is free
+inline void ClearSignature(SvPetitionSignature* signature)
+{
+    ClearTownId(&signature->town);
+    signature->villagerId = 0xFFFF;
+}
+
 // 0x005BD8D4 (name is ours)
 void SvPlayerUnk8E08::Func5BD8D4(SvPlayer* player)
 {
@@ -687,12 +700,9 @@ void SvPlayerUnk8E08::Func5BD8D4(SvPlayer* player)
     unk_0x8 = 33;
     unk_0x9 = 3;
     SvPlayerUnk8E08* petition = this;
-    ClearTownId(&petition->asker.town);
-    petition->asker.villagerId = 0xFFFF;
+    ClearSignature(&petition->asker);
     for (u32 i = 0; i < 6; i++) {
-        SvPetitionSignature* signature = &petition->signatures[i];
-        ClearTownId(&signature->town);
-        signature->villagerId = 0xFFFF;
+        ClearSignature(&petition->signatures[i]);
     }
 }
 
@@ -1358,20 +1368,20 @@ inline void ResetCapsule(svqst::TimeCapsule* capsule)
 // 0x005BA178 (name is ours)
 void svqst::TimeCapsule::Func5BA178(const SvPersonalId* person)
 {
-    svqst::TimeCapsule* capsule = this;
     SvNpc* npcs = GetGardenData()->GetNpcData()->villagers.npcs;
-    SvNpc* npc = SvVillagers::FromNpcs(npcs)->Func305AC0(SvVillagers::FromNpcs(npcs)->Func118CB4(&capsule->npc));
+    SvNpc* npc = SvVillagers::FromNpcs(npcs)->Func305AC0(SvVillagers::FromNpcs(npcs)->Func118CB4(&this->npc));
     if (npc != NULL) {
         SvMail mail;
         mail.Func30D044(npc->npc.villagerId, person, 0, SvFgName::s_Empty, -1);
         if (!npc->Func30D88C(&mail, person, 6, 0, NULL)) {
             SvPlayer* player = GetGardenData()->players.Find(&person->playerData);
             if (player != NULL) {
-                player->filledWithFF.Func30D960(0, npc->npc.villagerId, 0, 0);
+                SvPlayerUnk8EBE* record = &player->filledWithFF;
+                record->Func30D960(0, npc->npc.villagerId, 0, 0);
             }
         }
     }
-    capsule->unk_0x9 = 9;
+    unk_0x9 = 9;
 }
 
 // 0x005BA264 (name is ours)
@@ -1565,6 +1575,12 @@ void svqst::TimeCapsule::Func5BA9B0()
     Func5BAB68();
 }
 
+// (inline)
+inline void SetCapsuleState(svqst::TimeCapsule* capsule, u8 state)
+{
+    capsule->unk_0x9 = state;
+}
+
 // 0x005BAAFC (name is ours)
 void Func5BAAFC(SvTimeCapsuleList* capsules, u32 index)
 {
@@ -1572,14 +1588,14 @@ void Func5BAAFC(SvTimeCapsuleList* capsules, u32 index)
     switch (capsule->unk_0x9) {
     case 0:
     case 1:
-        capsule->unk_0x9 = 3;
+        SetCapsuleState(capsule, 3);
         break;
     case 4:
-        capsule->unk_0x9 = 7;
+        SetCapsuleState(capsule, 7);
         break;
     case 5:
         capsule->unk_0x9 = 8;
-        break;
+        return;
     case 6:
         capsule->Func5BAB68();
         break;
@@ -2386,7 +2402,7 @@ inline void ChangeMinis(SvPlayerUnk8D84* data, SvPlayer* player)
 
 // (inline) the kinds of unk_0x16 (unk_0x8) the bit 2 of unk_0x24 belongs to: 14 with unk_0x9 below 2, 16 with unk_0x9
 // below 3 (15 and 17 pass the first tests, but not the last)
-inline bool IsKind14Or16(const SvNpcDataUnk173A4* data, u8 kind, bool is14)
+inline bool IsKind14Or16(const SvNpcDataUnk173A4* data, u8 kind)
 {
     if (kind >= 33) {
         return false;
@@ -2396,7 +2412,7 @@ inline bool IsKind14Or16(const SvNpcDataUnk173A4* data, u8 kind, bool is14)
             return false;
         }
         if (kind == 14) {
-            return is14;
+            return true;
         }
     } else if (kind == 16 || kind == 17) {
         if (data->unk_0x16.unk_0x9 >= 3) {
@@ -2616,7 +2632,7 @@ void SvNpcDataUnk173F0::ClearNpcDataUnk173F0()
 // 0x0030B3B4 (name is ours)
 void SvNpcDataUnk173A4::Func30B3B4()
 {
-    if (!IsKind14Or16(this, unk_0x16.unk_0x8, true)) {
+    if (!IsKind14Or16(this, unk_0x16.unk_0x8)) {
         return;
     }
     if (Func75863C(time::GetCurrentDate(), 0)) {
@@ -2629,7 +2645,7 @@ void SvNpcDataUnk173A4::Func30B3B4()
 // 0x0030B4E8 (name is ours)
 void SvNpcDataUnk173A4::Func30B4E8()
 {
-    if (!IsKind14Or16(this, unk_0x16.unk_0x8, false)) {
+    if (!IsKind14Or16(this, unk_0x16.unk_0x8)) {
         return;
     }
     unk_0x24 &= ~4;

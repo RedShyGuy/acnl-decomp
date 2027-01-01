@@ -5,7 +5,7 @@
 namespace nn {
 namespace nex {
 // 0x003D3BD0 | fefates:bytes [tier B]
-void nn::nex::qBuffer::initialize(unsigned int capacity)
+__attribute__((noinline)) void nn::nex::qBuffer::initialize(unsigned int capacity)
 {
     if (capacity != 0) {
         if (capacity < MIN_CAPACITY) {
@@ -26,7 +26,7 @@ void nn::nex::qBuffer::clear()
 }
 
 // 0x003D3C64 | fefates:bytes [tier B]
-void nn::nex::qBuffer::resize(unsigned int capacity, const unsigned char* pPrefix, unsigned int prefixSize)
+__attribute__((noinline)) void nn::nex::qBuffer::resize(unsigned int capacity, const unsigned char* pPrefix, unsigned int prefixSize)
 {
     u8* pOldStorage = m_pStorage;
     int half = static_cast<int>(GetCapacity()) / 2;
@@ -51,11 +51,13 @@ void nn::nex::qBuffer::push_back(const unsigned char* pData, unsigned int size)
     if (size == 0) {
         return;
     }
-    while (GetFreeSize() < size) {
+    if (GetFreeSize() < size) {
         resize(GetUsedSize() + size, NULL, 0);
+        push_back(pData, size);
+    } else {
+        memcpy(m_pEnd, pData, size);
+        m_pEnd += size;
     }
-    memcpy(m_pEnd, pData, size);
-    m_pEnd += size;
 }
 
 // 0x003D3DAC | fefates:bytes [tier B]
@@ -76,16 +78,19 @@ nn::nex::qBuffer::qBuffer(unsigned int capacity, unsigned int reservedSize)
 // 0x003D3EAC (deleting dtor)
 nn::nex::qBuffer::~qBuffer()
 {
-    MemoryManager::Free(m_pStorage);
+    if (m_pStorage != NULL) {
+        MemoryManager::Free(m_pStorage);
+    }
 }
 
 // 0x003D3F78 | fefates:bytes [tier B]
 nn::nex::qBuffer& nn::nex::qBuffer::operator=(const nn::nex::qBuffer& other)
 {
-    if (&other != this) {
-        Reset();
-        push_back(other.m_pBegin, other.size());
+    if (&other == this) {
+        return *this;
     }
+    clear();
+    push_back(other.m_pBegin, other.size());
     return *this;
 }
 

@@ -19,14 +19,17 @@ public:
     struct NetworkPacket
     {
         // (inline)
-        NetworkPacket(Buffer* pBuffer, const InetAddress& address) : m_pBuffer(pBuffer)
+        NetworkPacket(Buffer* pBuffer, const InetAddress& address)
         {
+            this->m_pBuffer = pBuffer;
             m_pBuffer->AcquireRef();
             m_Address = address;
         }
-        NetworkPacket(const NetworkPacket& other) : m_pBuffer(other.m_pBuffer)
+        NetworkPacket(const NetworkPacket& other)
         {
-            m_pBuffer->AcquireRef();
+            Buffer* pNewBuffer = other.m_pBuffer;
+            m_pBuffer = pNewBuffer;
+            pNewBuffer->AcquireRef();
             m_Address = other.m_Address;
         }
         ~NetworkPacket() { m_pBuffer->ReleaseRef(); }

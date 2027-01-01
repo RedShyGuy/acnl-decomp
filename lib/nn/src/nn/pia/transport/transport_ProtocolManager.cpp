@@ -81,7 +81,8 @@ void* nn::pia::transport::ProtocolManager::AllocProtocol(unsigned int size)
 // 0x004508A4 | fefates:bytes [tier B]
 nn::pia::transport::Protocol* nn::pia::transport::ProtocolManager::SearchProtocol(nn::pia::transport::ProtocolId protocolId, unsigned short protocolType)
 {
-    if (protocolId.GetType() != protocolType) {
+    u16 type = protocolId.GetType();
+    if (type != protocolType) {
         return NULL;
     }
     common::OffsetList<Protocol>::Iterator end = m_ProtocolList.End();
@@ -98,12 +99,13 @@ void nn::pia::transport::ProtocolManager::DestroyProtocol(unsigned int protocolI
 {
     common::OffsetList<Protocol>::Iterator end = m_ProtocolList.End();
     for (common::OffsetList<Protocol>::Iterator it = m_ProtocolList.Begin(); it != end; ++it) {
-        if (it->m_ProtocolId.m_Id == protocolId) {
-            if (!it->IsEnableProtocolFiltering()) {
-                ProtocolMessageFilteringManager::s_pInstance->RemoveNoFilteringProtocolType(it->m_ProtocolId.GetType());
+        Protocol* p = &*it;
+        if (p->m_ProtocolId.m_Id == protocolId) {
+            if (!p->IsEnableProtocolFiltering()) {
+                ProtocolMessageFilteringManager::s_pInstance->RemoveNoFilteringProtocolType(p->m_ProtocolId.GetType());
             }
-            m_ProtocolList.Erase(&*it);
-            delete &*it;
+            m_ProtocolList.Erase(p);
+            delete p;
             return;
         }
     }
@@ -127,7 +129,8 @@ nn::Result nn::pia::transport::ProtocolManager::StartupProtocols(nn::pia::Statio
     common::OffsetList<Protocol>::Iterator end = m_ProtocolList.End();
     for (common::OffsetList<Protocol>::Iterator it = m_ProtocolList.Begin(); it != end; ++it) {
         nn::Result result = it->Startup(stationIndex);
-        if (result.IsFailure()) {
+        bool isFailure = result.IsFailure();
+        if (isFailure) {
             CleanupProtocols();
             return result;
         }

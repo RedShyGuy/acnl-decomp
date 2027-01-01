@@ -433,11 +433,9 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingGetObject
 template <typename Traits>
 nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::JobDataStoreReceiveNewArrivedObjects()
     : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_CallContextId(0), m_pClient(NULL), m_pLogicClient(NULL), m_UsesHttps(true), m_ThreadPriority(0),
-      m_LastDataId(0), m_Url(L""), m_Interval(0), m_PrincipalId(0), m_pEventListener(NULL), m_ListenerIndex(0), m_NotificationIndex(0), m_pHasNext(NULL),
-      m_IsLogicServerError(false), m_pAdaptor(NULL), m_ChecksOnly(false), m_pHasNewObjects(NULL), m_IsNewState(false)
+      m_LastDataId(0), m_Url(L""), m_Interval(0), m_PrincipalId(0), m_pEventListener(NULL), m_State(), m_NewState(), m_ListenerIndex(0), m_NotificationIndex(0),
+      m_pHasNext(NULL), m_IsLogicServerError(false), m_pAdaptor(NULL), m_ChecksOnly(false), m_pHasNewObjects(NULL), m_IsNewState(false)
 {
-    memset(&m_State, 0, sizeof(m_State));
-    memset(&m_NewState, 0, sizeof(m_NewState));
 }
 
 template <typename Traits>

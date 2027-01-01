@@ -9,9 +9,9 @@ namespace nex {
 namespace {
 
 // (inline) the prototype is deleted if the adapter does not take it
-inline void RegisterPrototypeInline(Gathering* pPrototype)
+inline void RegisterPrototypeInline(MatchMakingClient& client, Gathering* pPrototype)
 {
-    if (!MatchMakingClient::RegisterPrototype(pPrototype) && pPrototype != NULL) {
+    if (!client.RegisterPrototype(pPrototype) && pPrototype != NULL) {
         delete pPrototype;
     }
 }
@@ -121,8 +121,8 @@ bool nn::nex::MatchmakeExtensionClient::Bind(nn::nex::Credentials* pCredentials)
     bool result = ServiceClient::Bind(pCredentials);
     if (result && !m_IsExtensionRegistered) {
         RegisterProtocol(&m_Extension);
-        RegisterPrototypeInline(new MatchmakeSession());
-        RegisterPrototypeInline(new PersistentGathering());
+        RegisterPrototypeInline(*this, new MatchmakeSession());
+        RegisterPrototypeInline(*this, new PersistentGathering());
         m_IsExtensionRegistered = true;
     }
     return result;

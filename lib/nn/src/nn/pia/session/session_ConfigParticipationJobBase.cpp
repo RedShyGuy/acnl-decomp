@@ -230,7 +230,7 @@ void nn::pia::session::ConfigParticipationJobBase::Finish(const nn::Result& resu
     }
     m_Mode = MODE_NONE;
     ClearState();
-    m_Counter = (m_Counter + 1) % 10;
+    m_Counter = static_cast<u8>(m_Counter + 1) % 10;
 }
 
 // 0x004441D8

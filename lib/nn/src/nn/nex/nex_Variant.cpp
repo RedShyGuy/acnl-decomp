@@ -74,7 +74,7 @@ nn::nex::Variant::~Variant()
 }
 
 // 0x003D3AE4 | fefates:bytes-fuzzy [tier B]
-nn::nex::Variant& nn::nex::Variant::operator=(const nn::nex::Variant& other)
+__attribute__((noinline)) nn::nex::Variant& nn::nex::Variant::operator=(const nn::nex::Variant& other)
 {
     ReleaseString();
     m_Type = other.m_Type;
@@ -110,7 +110,10 @@ bool nn::nex::Variant::GetBoolValue() const
 // 0x0072E51C
 s64 nn::nex::Variant::GetInt64Value() const
 {
-    return m_Type == TYPE_INT64 || m_Type == TYPE_UINT64 ? m_Int64 : 0;
+    if (m_Type == TYPE_INT64 || m_Type == TYPE_UINT64) {
+        return m_Int64;
+    }
+    return 0;
 }
 
 // 0x0072E540 | fefates:bytes [tier B]
@@ -137,13 +140,19 @@ u32 nn::nex::Variant::GetUInt32Value() const
 // 0x0072E5A8
 u64 nn::nex::Variant::GetUInt64Value() const
 {
-    return m_Type == TYPE_INT64 || m_Type == TYPE_UINT64 ? m_UInt64 : 0;
+    if (m_Type == TYPE_INT64 || m_Type == TYPE_UINT64) {
+        return m_UInt64;
+    }
+    return 0;
 }
 
 // 0x0072E5CC | fefates:bytes [tier B]
 nn::nex::DateTime nn::nex::Variant::GetDateTimeValue() const
 {
-    return m_Type == TYPE_DATE_TIME ? DateTime(m_DateTime) : DateTime(0ULL);
+    if (m_Type != TYPE_DATE_TIME) {
+        return DateTime(0ULL);
+    }
+    return DateTime(m_DateTime);
 }
 
 } // namespace nex

@@ -29,7 +29,7 @@ u8 GetHexValue(wchar_t c)
 } // namespace
 
 // 0x0096CA58 (name is ours)
-u32 Buffer::s_DefaultBufferSize = 0x554;
+u32 g_DefaultBufferSize = 0x554;
 
 // 0x003CF8F8 | mk7dlp:callgraph [tier A]
 bool nn::nex::Buffer::AppendData(const void* pData, unsigned size, unsigned offset)
@@ -46,7 +46,9 @@ bool nn::nex::Buffer::AppendData(const void* pData, unsigned size, unsigned offs
     } else if (offset + size > contentSize) {
         contentSize = offset + size;
     }
-    ResizeByRealSize(GetAllocationSize(m_Size, m_HeaderSize + contentSize));
+    u32 currentSize = m_Size;
+    u32 realSize = m_HeaderSize + contentSize;
+    ResizeByRealSize(GetAllocationSize(currentSize, realSize));
     m_ContentSize = contentSize;
     memcpy(m_pData + m_HeaderSize + offset, pData, size);
     return true;
@@ -55,10 +57,10 @@ bool nn::nex::Buffer::AppendData(const void* pData, unsigned size, unsigned offs
 // 0x003CF97C | fefates:bytes [tier B]
 void nn::nex::Buffer::Initialize(unsigned int size, unsigned char flags)
 {
-    m_Flags = flags;
     m_ContentSize = 0;
     m_Size = size;
     m_HeaderSize = 0;
+    m_Flags = flags;
     m_pData = static_cast<u8*>(AllocateDataBuffer(size));
     m_TTL = 0;
     m_Unknown0x1E = 0;
@@ -67,7 +69,9 @@ void nn::nex::Buffer::Initialize(unsigned int size, unsigned char flags)
 // 0x003CF9AC | fefates:callgraph [tier C]
 bool nn::nex::Buffer::AttemptExpand(unsigned int size)
 {
-    u32 newSize = GetAllocationSize(m_Size, m_ContentSize + m_HeaderSize + size);
+    u32 realSize = m_ContentSize + m_HeaderSize;
+    realSize += size;
+    u32 newSize = GetAllocationSize(m_Size, realSize);
     if (m_Size >= newSize) {
         return true;
     }
@@ -171,7 +175,7 @@ void* nn::nex::Buffer::AllocateDataBuffer(unsigned int size)
 // 0x003CFDA8 | fefates:callgraph [tier C]
 u32 nn::nex::Buffer::GetDefaultBufferSize()
 {
-    return s_DefaultBufferSize;
+    return g_DefaultBufferSize;
 }
 
 // 0x003CFDB8
@@ -268,7 +272,7 @@ u8& nn::nex::Buffer::operator[](unsigned index)
 }
 
 // 0x0072E0A8 | fefates:bytes [tier B]
-nn::nex::String nn::nex::Buffer::ToString() const
+__attribute__((noinline)) nn::nex::String nn::nex::Buffer::ToString() const
 {
     String string;
     string.Reserve(m_ContentSize * 2 + 1);

@@ -81,7 +81,7 @@ void nn::nex::TimeoutManager::ProcessTimeouts()
     while (it != m_Timeouts.end()) {
         PacketOut* pPacket = it->second;
         Timeout* pTimeout = pPacket->m_pTimeout;
-        if (static_cast<s64>(pTimeout->m_Unknown0x08.m_Value - SystemClock::s_LastTime.m_Value) >= 0
+        if (static_cast<s64>(pTimeout->m_Unknown0x08.m_Value - SystemClock::s_LastTime) >= 0
             && (pTimeout->m_ExpirationTime.m_Value == 0 || static_cast<s64>(pTimeout->m_ExpirationTime.m_Value - SystemClock::GetTime().m_Value) >= 0)) {
             Core* pCore = pTimeout->m_pCore;
             if (!pCore->m_IsInterrupted || static_cast<s64>(pCore->m_InterruptTime.m_Value - SystemClock::GetTime().m_Value) >= 0) {

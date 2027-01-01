@@ -13,6 +13,14 @@ namespace nex {
 
 // 0x0096C923 (name is ours)
 bool Scheduler::s_DispatchesAllContexts = true;
+// 0x0096C924 (name is ours)
+bool Scheduler::s_Unknown0x96C924 = true;
+
+// (the original has more statics that only functions use that the linker removed; name is ours)
+void nn::nex::Scheduler::ResetUnknownStatics()
+{
+    s_Unknown0x96C924 = true;
+}
 
 // 0x003D7938
 void nn::nex::Scheduler::ExecuteJob(nn::nex::Job* pJob, const nn::nex::Time& deadline)
@@ -27,7 +35,7 @@ void nn::nex::Scheduler::ExecuteJob(nn::nex::Job* pJob, const nn::nex::Time& dea
         if (pJob->m_State == Job::STATE_RUNNING) {
             pJob->SetDefaultPostExecutionState();
         }
-        pJob->m_ExecutionCount++;
+        pJob->CountExecution();
     }
     if (pJob->m_State != Job::STATE_COMPLETED) {
         Queue(pJob, false);
@@ -335,13 +343,13 @@ void nn::nex::Scheduler::RegisterRegularJob(nn::nex::Job* pJob, bool isFirst)
 }
 
 // 0x003D8EB0
-void nn::nex::Scheduler::UnregisterRegularJob(nn::nex::Job* pJob)
+__attribute__((noinline)) void nn::nex::Scheduler::UnregisterRegularJob(nn::nex::Job* pJob)
 {
     ScopedCS lock(m_Lock);
     ScopedCS regularLock(m_RegularLock);
     JobChain::iterator it = m_RegularJobs.begin();
-    while (it != m_RegularJobs.end() && *it != pJob) {
-        it = JobChain::iterator((*it)->m_pChainNext);
+    while (it.m_p != m_RegularJobs.m_pEnd && it.m_p != pJob) {
+        it.m_p = it.m_p->m_pChainNext;
     }
     m_RegularJobs.erase(it);
     pJob->ReleaseRef();
@@ -498,10 +506,12 @@ u32 nn::nex::Scheduler::GetTimeout(const nn::nex::Time& deadline) const
         return static_cast<u32>(-1);
     }
     Time now = SystemClock::GetTime();
-    if (now.m_Value >= deadline.m_Value) {
+    u64 value = now.m_Value;
+    u64 end = deadline.m_Value;
+    if (value >= end) {
         return 0;
     }
-    return static_cast<u32>(deadline.m_Value) - static_cast<u32>(now.m_Value);
+    return static_cast<u32>(end - value);
 }
 
 // 0x0072EAD0

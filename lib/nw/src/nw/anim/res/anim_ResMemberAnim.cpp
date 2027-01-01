@@ -8,6 +8,19 @@
 namespace nw {
 namespace anim {
 namespace res {
+namespace {
+// (the zero is passed by reference: ARMCC then keeps it in a register of its own, apart from the null
+// pointer; names are ours)
+inline void SetOffset(const s32& none, ut::Offset* pOffset, const void* ptr)
+{
+    if (ptr == NULL) {
+        pOffset->m_Offset = none;
+    } else {
+        pOffset->m_Offset = static_cast<const u8*>(ptr) - reinterpret_cast<const u8*>(pOffset);
+    }
+}
+} // namespace
+
 // 0x007438D4 | nintendogs:callgraph [tier A]
 int nw::anim::res::ResMemberAnim::GetPrimitiveSize() const
 {
@@ -75,7 +88,7 @@ void nw::anim::res::ResMemberAnim::ApplyCacheForType(void* pTarget, const void* 
         break;
     }
     case PRIMITIVE_TEXTURE:
-        *static_cast<ut::Offset*>(pTarget) = *static_cast<const ut::Offset*>(pCache);
+        SetOffset(0, static_cast<ut::Offset*>(pTarget), static_cast<const ut::Offset*>(pCache)->ToPtr());
         break;
     }
 }

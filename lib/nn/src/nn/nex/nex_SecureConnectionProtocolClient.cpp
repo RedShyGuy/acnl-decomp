@@ -28,6 +28,20 @@ inline void ExtractReturn(Message* pMessage, qList<ConnectionData>* pList)
 
 using namespace ClientProtocolCall;
 
+// (inline) the start of a request: its key, the call of the context with its id and the method; false if the call is
+// busy. Only CallRegister gets the original's registers from it (name is ours)
+template <int METHOD>
+static inline bool BeginRequest(Message* pMessage, u16 protocolId, ProtocolCallContext* pContext)
+{
+    AddRequestKey<METHOD>(pMessage, protocolId);
+    if (!pContext->InitiateCall()) {
+        return false;
+    }
+    pMessage->AppendPrimitive<u32>(pContext->m_Id);
+    pMessage->AppendPrimitive<u32>(METHOD);
+    return true;
+}
+
 // 0x003C3188
 bool nn::nex::SecureConnectionProtocolClient::CallRegister(nn::nex::ProtocolCallContext* pContext, nn::nex::qResult* pResult, const nn::nex::qList<nn::nex::StationURL>& urls,
                                                            unsigned int* pConnectionId, nn::nex::StationURL* pPublicURL)
@@ -35,13 +49,10 @@ bool nn::nex::SecureConnectionProtocolClient::CallRegister(nn::nex::ProtocolCall
     Message message;
     CallLock lock(GetLock());
     Message* pMessage = &message;
-    AddProtocolKey(pMessage, COMMAND_REQUEST, m_ProtocolId);
-    if (!pContext->InitiateCall()) {
+    if (!BeginRequest<METHOD_REGISTER>(pMessage, m_ProtocolId, pContext)) {
         lock.Leave();
         return false;
     }
-    pMessage->AppendPrimitive<u32>(pContext->m_Id);
-    pMessage->AppendPrimitive<u32>(METHOD_REGISTER);
     _Type_std_list<_Type_stationurl>::Add(pMessage, urls);
     if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResult);
@@ -66,7 +77,7 @@ bool nn::nex::SecureConnectionProtocolClient::CallRegisterEx(nn::nex::ProtocolCa
     Message message;
     CallLock lock(GetLock());
     Message* pMessage = &message;
-    AddProtocolKey(pMessage, COMMAND_REQUEST, m_ProtocolId);
+    AddRequestKey<METHOD_REGISTER_EX>(pMessage, m_ProtocolId);
     if (!pContext->InitiateCall()) {
         lock.Leave();
         return false;
@@ -96,7 +107,7 @@ bool nn::nex::SecureConnectionProtocolClient::CallReplaceURL(nn::nex::ProtocolCa
     Message message;
     CallLock lock(GetLock());
     Message* pMessage = &message;
-    AddProtocolKey(pMessage, COMMAND_REQUEST, m_ProtocolId);
+    AddRequestKey<METHOD_REPLACE_URL>(pMessage, m_ProtocolId);
     if (!pContext->InitiateCall()) {
         lock.Leave();
         return false;
@@ -121,7 +132,7 @@ bool nn::nex::SecureConnectionProtocolClient::CallSendReport(nn::nex::ProtocolCa
     Message message;
     CallLock lock(GetLock());
     Message* pMessage = &message;
-    AddProtocolKey(pMessage, COMMAND_REQUEST, m_ProtocolId);
+    AddRequestKey<METHOD_SEND_REPORT>(pMessage, m_ProtocolId);
     if (!pContext->InitiateCall()) {
         lock.Leave();
         return false;
@@ -187,7 +198,7 @@ bool nn::nex::SecureConnectionProtocolClient::CallRequestConnectionData(nn::nex:
     Message message;
     CallLock lock(GetLock());
     Message* pMessage = &message;
-    AddProtocolKey(pMessage, COMMAND_REQUEST, m_ProtocolId);
+    AddRequestKey<METHOD_REQUEST_CONNECTION_DATA>(pMessage, m_ProtocolId);
     if (!pContext->InitiateCall()) {
         lock.Leave();
         return false;

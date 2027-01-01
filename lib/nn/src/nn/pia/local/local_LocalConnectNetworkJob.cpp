@@ -56,10 +56,11 @@ void nn::pia::local::LocalConnectNetworkJob::Cleanup()
 {
     m_pBackgroundCallContext->Cancel();
     if (m_pCallContext != NULL) {
+        common::CallContext* pNull = NULL;
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalFailure(common::RESULT_CANCELED);
         }
-        m_pCallContext = NULL;
+        m_pCallContext = pNull;
     }
 }
 

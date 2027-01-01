@@ -7,10 +7,11 @@ namespace nex {
 nn::nex::StringStream& operator<<(nn::nex::StringStream& stream, const nn::nex::NotificationEvent& event)
 {
     u64 param = (static_cast<u64>(event.m_uiParam1) << 32) | event.m_uiParam2;
-    stream << L"NotificationEvent (" << L" PIDSource=" << event.m_pidSource << L" Type=" << event.m_uiType / 1000
-           << L" SubType=" << event.m_uiType % 1000 << L" Param1=" << event.m_uiParam1 << L" Param2=" << event.m_uiParam2
-           << L" Param3=" << event.m_uiParam3 << L" UInt64Param1=";
-    stream.StreamNumber(param) << L" StrParam=" << event.m_strParam << L") ";
+    (stream << L"NotificationEvent (" << L" PIDSource=" << event.m_pidSource << L" Type=" << event.m_uiType / 1000
+            << L" SubType=" << event.m_uiType % 1000 << L" Param1=" << event.m_uiParam1 << L" Param2=" << event.m_uiParam2
+            << L" Param3=" << event.m_uiParam3 << L" UInt64Param1=")
+            .StreamNumber(param)
+        << L" StrParam=" << event.m_strParam << L") ";
     return stream;
 }
 

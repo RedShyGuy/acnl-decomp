@@ -27,6 +27,32 @@ inline bool IsEmpty(IWord& word)
     return text == NULL || size == 0 || text[0] == 0;
 }
 
+// (inline) whether there is no text
+inline bool IsEmptyText(const char16* text, u32 size)
+{
+    return text == NULL || size == 0 || text[0] == 0;
+}
+
+// (inline) the same for a slot of an array of words (the original allocates the registers of these differently)
+inline bool IsEmpty(IWord* word)
+{
+    return IsEmptyText(static_cast<const IWord*>(word)->GetWord(), word->GetSize());
+}
+
+// (inline) a formatted number with its kind and value
+inline void CopyNumber(WordNumDigit& dst, const WordNumDigit& src)
+{
+    dst.Copy(src);
+    dst.m_Kind = src.m_Kind;
+    dst.m_Value = src.m_Value;
+}
+
+// the labels of the impressions by the gender of the player
+// 0x008941B0
+extern const char s_ImpressMLabel[13] = "STR_ImpressM";
+// 0x008941BD
+extern const char s_ImpressFLabel[13] = "STR_ImpressF";
+
 // the zodiac signs of the strings of STR_Constellation
 // 0x008941CA
 extern const u8 s_ConstellationIndices[12] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
@@ -54,6 +80,103 @@ inline void PickRandomString(WordKey<N, int>* words, u32 index, const char* labe
     s32 key = cand.Pick();
     word->m_Key = key;
     StrMgr::s_pInstance->GetString(word, label, key);
+}
+// (inline) an hour 0..23 by the region: the 12-hour format
+inline void FormatHour(NumberFormat& format, IWord* word, s32 hour)
+{
+    s32 region = GetRegion();
+    if (region == event::REGION_JAPAN) {
+        if (hour >= 12) {
+            hour -= 12;
+        }
+    } else if (region == event::REGION_KOREA) {
+        if (hour > 12) {
+            hour -= 12;
+        }
+    } else if (region == event::REGION_AMERICA_ENGLISH || region == event::REGION_EUROPE_ENGLISH) {
+        if (hour >= 12) {
+            hour -= 12;
+        }
+        if (hour == 0) {
+            hour = 12;
+        }
+    }
+    const s32 shown = hour; // (the original passes a copy)
+    format.Format(word, shown, 2, NumberFormat::PAD_NONE, NumberFormat::SEPARATOR_BY_REGION);
+}
+// (inline) two digits in the Americas and Europe
+inline void FormatMinute(NumberFormat& format, IWord* word, u32 minute)
+{
+    u32 region = GetRegionIndex();
+    u8 pad = region == REGION_INDEX_AMERICAS || region == REGION_INDEX_EUROPE ? NumberFormat::PAD_ZERO_LEFT
+                                                                              : NumberFormat::PAD_NONE;
+    format.Format(word, minute, 2, pad, NumberFormat::SEPARATOR_BY_REGION);
+}
+// (inline) the measures of Tag4_19 and Tag4_20 in the unit of the region
+inline void FormatTag4_19(NumberFormat& format, IWord* word, u32 value)
+{
+    const u32 max = 0x3FFF;
+    if (value > max) {
+        value = max;
+    }
+    s32 region = GetRegion();
+    if (region == event::REGION_AMERICA_ENGLISH || region == event::REGION_EUROPE_ENGLISH) {
+        format.FormatDecimal(word, Func5D2A54(value) + 0.005f, 2);
+    } else {
+        format.FormatDecimal(word, Func5D2B2C(value) + 0.05f, 1);
+    }
+}
+inline void FormatTag4_20(NumberFormat& format, IWord* word, u32 value)
+{
+    const u32 max = 0x3FFF;
+    if (value > max) {
+        value = max;
+    }
+    // (the original converts in the same way for both kinds of region)
+    const s32 region = GetRegion();
+    f32 number;
+    if (region == event::REGION_AMERICA_ENGLISH || region == event::REGION_EUROPE_ENGLISH) {
+        number = Func5D2A6C(value);
+    } else {
+        number = Func5D2A6C(value);
+    }
+    format.FormatDecimal(word, number + 0.05f, 1);
+}
+// (inline) the formatted measure with its kind and value
+inline void SetTag4_19Word(WordNumDigit* word, u32 value)
+{
+    NumberFormat format;
+    FormatTag4_19(format, word, value);
+    word->m_Value = value;
+    word->m_Kind = 7;
+}
+inline void SetTag4_20Word(WordNumDigit* word, u32 value)
+{
+    NumberFormat format;
+    FormatTag4_20(format, word, value);
+    word->m_Value = value;
+    word->m_Kind = 6;
+}
+// (inline) a number of a fixed width without padding (the width as a template parameter: as a plain argument ARMCC
+// allocates the registers of the other arguments differently)
+template <s32 WIDTH>
+inline void FormatWidth(NumberFormat& format, IWord* word, s32 value)
+{
+    format.Format(word, value, WIDTH, NumberFormat::PAD_NONE, NumberFormat::SEPARATOR_BY_REGION);
+}
+// (inline) the formatted year with its kind and value (negative: 0)
+inline void SetYearWord(WordNumDigit* word, s32 value)
+{
+    s32 year;
+    if (value >= 0) {
+        year = value;
+    } else {
+        year = 0;
+    }
+    NumberFormat format;
+    FormatWidth<4>(format, word, year);
+    word->m_Value = year;
+    word->m_Kind = 1;
 }
 } // namespace
 
@@ -218,21 +341,14 @@ void Insert::SetTag4_6(const WordNumDigit& number, u32 index)
     if (index >= 16) {
         return;
     }
-    WordNumDigit* word = &m_Tag4_6[index];
-    word->Copy(number);
-    word->m_Kind = number.m_Kind;
-    word->m_Value = number.m_Value;
+    CopyNumber(m_Tag4_6[index], number);
 }
 
 // 0x005EDAC0 slot 0x050
 void Insert::SetTag4_13(s32 value, u32 index)
 {
     WordNumDigit* word = &m_Tag4_13[index];
-    s32 number = value >= 0 ? value : 0;
-    NumberFormat format;
-    format.Format(word, number, NumberFormat::BUFFER_SIZE - 9, NumberFormat::PAD_NONE, NumberFormat::SEPARATOR_BY_REGION);
-    word->m_Value = number;
-    word->m_Kind = 1;
+    SetYearWord(word, value);
 }
 
 // 0x005EE918 slot 0x054
@@ -265,25 +381,7 @@ void Insert::SetTag4_16(u32 hour, u32 index)
         value = 0;
     }
     NumberFormat format;
-    s32 shown = value;
-    s32 region = GetRegion();
-    if (region == event::REGION_JAPAN) {
-        if (shown >= 12) {
-            shown -= 12;
-        }
-    } else if (region == event::REGION_KOREA) {
-        if (shown > 12) {
-            shown -= 12;
-        }
-    } else if (region == event::REGION_AMERICA_ENGLISH || region == event::REGION_EUROPE_ENGLISH) {
-        if (shown >= 12) {
-            shown -= 12;
-        }
-        if (shown == 0) {
-            shown = 12;
-        }
-    }
-    format.Format(word, shown, 2, NumberFormat::PAD_NONE, NumberFormat::SEPARATOR_BY_REGION);
+    FormatHour(format, word, value);
     word->m_Value = value;
     word->m_Kind = 2;
 }
@@ -295,12 +393,14 @@ void Insert::SetTag4_17(u32 minute, u32 index)
         return;
     }
     WordNumDigit* word = &m_Tag4_17[index];
-    u32 value = minute < 60 ? minute : 0;
+    u32 value;
+    if (minute < 60) {
+        value = minute;
+    } else {
+        value = 0;
+    }
     NumberFormat format;
-    u32 region = GetRegionIndex();
-    format.Format(word, value, 2, region == REGION_INDEX_AMERICAS ||
-                  region == REGION_INDEX_EUROPE ? NumberFormat::PAD_ZERO_LEFT : NumberFormat::PAD_NONE,
-                  NumberFormat::SEPARATOR_BY_REGION);
+    FormatMinute(format, word, value);
     word->m_Value = value;
     word->m_Kind = 3;
 }
@@ -312,16 +412,7 @@ void Insert::SetTag4_19(u32 value, u32 index)
         return;
     }
     WordNumDigit* word = &m_Tag4_19[index];
-    NumberFormat format;
-    u32 clamped = value < 0x4000 ? value : 0x3FFF;
-    s32 region = GetRegion();
-    if (region == event::REGION_AMERICA_ENGLISH || region == event::REGION_EUROPE_ENGLISH) {
-        format.FormatDecimal(word, Func5D2A54(clamped) + 0.005f, 2);
-    } else {
-        format.FormatDecimal(word, Func5D2B2C(clamped) + 0.05f, 1);
-    }
-    word->m_Value = value;
-    word->m_Kind = 7;
+    SetTag4_19Word(word, value);
 }
 
 // 0x005EEC98 slot 0x068
@@ -331,12 +422,7 @@ void Insert::SetTag4_20(u32 value, u32 index)
         return;
     }
     WordNumDigit* word = &m_Tag4_20[index];
-    NumberFormat format;
-    u32 clamped = value < 0x4000 ? value : 0x3FFF;
-    GetRegion();
-    format.FormatDecimal(word, Func5D2A6C(clamped) + 0.05f, 1);
-    word->m_Value = value;
-    word->m_Kind = 6;
+    SetTag4_20Word(word, value);
 }
 
 // 0x005ED544 slot 0x084
@@ -358,7 +444,7 @@ void Insert::SetTag0_4(u64 value)
 void Insert::UpdateNumber(u32 index, s32 digits, bool isRandom)
 {
     WordNumDigit* word = &m_Tag4_6[index];
-    if (IsEmpty(*word) && static_cast<u32>(digits - 1) <= 9) {
+    if (IsEmpty(word) && static_cast<u32>(digits - 1) <= 9) {
         if (isRandom) {
             u32 max = 10;
             for (s32 i = 1; i < digits; i++) {
@@ -383,19 +469,13 @@ void Insert::UpdateNumber(u32 index, s32 digits, bool isRandom)
 void Insert::UpdateYear(u32 index)
 {
     WordNumDigit* word = &m_Tag4_13[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             s32 value = 0;
             recept->GetYear(&value, index);
-            if (value < 0) {
-                value = 0;
-            }
             if (value != 0) {
-                NumberFormat format;
-                format.Format(word, value, 10, NumberFormat::PAD_NONE, NumberFormat::SEPARATOR_BY_REGION);
-                word->m_Value = value;
-                word->m_Kind = 1;
+                SetYearWord(word, value);
             }
         }
     }
@@ -406,7 +486,7 @@ void Insert::UpdateYear(u32 index)
 void Insert::UpdateMonth(u32 index)
 {
     WordFix<33>* word = &m_Month[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             s32 month = 0;
@@ -423,7 +503,7 @@ void Insert::UpdateMonth(u32 index)
 void Insert::UpdateDay(u32 index)
 {
     WordFix<33>* word = &m_Day[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             s32 day = 0;
@@ -464,21 +544,12 @@ void Insert::UpdateTag4_18()
 void Insert::UpdateTag4_19(u32 index)
 {
     WordNumDigit* word = &m_Tag4_19[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             s32 value = 0;
             recept->GetTag4_19(&value, index);
-            NumberFormat format;
-            u32 clamped = static_cast<u32>(value) < 0x4000 ? value : 0x3FFF;
-            s32 region = GetRegion();
-            if (region == event::REGION_AMERICA_ENGLISH || region == event::REGION_EUROPE_ENGLISH) {
-                format.FormatDecimal(word, Func5D2A54(clamped) + 0.005f, 2);
-            } else {
-                format.FormatDecimal(word, Func5D2B2C(clamped) + 0.05f, 1);
-            }
-            word->m_Value = value;
-            word->m_Kind = 7;
+            SetTag4_19Word(word, value);
         }
     }
     Inflect(word);
@@ -488,17 +559,12 @@ void Insert::UpdateTag4_19(u32 index)
 void Insert::UpdateTag4_20(u32 index)
 {
     WordNumDigit* word = &m_Tag4_20[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             s32 value = 0;
             recept->GetTag4_20(&value, index);
-            NumberFormat format;
-            u32 clamped = static_cast<u32>(value) < 0x4000 ? value : 0x3FFF;
-            GetRegion();
-            format.FormatDecimal(word, Func5D2A6C(clamped) + 0.05f, 1);
-            word->m_Value = value;
-            word->m_Kind = 6;
+            SetTag4_20Word(word, value);
         }
     }
     Inflect(word);
@@ -547,7 +613,7 @@ void Insert::UpdateTag5_3()
 void Insert::UpdateWord228(u32 index)
 {
     WordKey<9, int>* word = &m_Word228[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             recept->GetWord228(m_Word228, index);
@@ -621,14 +687,14 @@ void Insert::UpdateImpression(u32 index)
 {
     WordFix<36>* word = &m_Impression[index];
     const SvPlayer* player;
-    if (IsEmpty(*word) && (player = SvGetCurrentPlayer()) != NULL) {
+    if (IsEmpty(word) && (player = SvGetCurrentPlayer()) != NULL) {
         u32 impression = Func7713C8(player);
         player = SvGetCurrentPlayer();
         const char* label;
         if (player != NULL && player->playerInfo.IsValid() && (player->playerInfo.playerData.gender & 1) != 0) {
-            label = impression <= 50 ? "STR_ImpressF" : NULL;
+            label = impression <= 50 ? s_ImpressFLabel : NULL;
         } else {
-            label = impression <= 50 ? "STR_ImpressM" : NULL;
+            label = impression <= 50 ? s_ImpressMLabel : NULL;
         }
         if (label != NULL) {
             StrMgr::s_pInstance->GetString(word, label, impression);
@@ -745,7 +811,7 @@ void Insert::UpdateTag5_21(u32 index, bool)
     static const u32 NAME_NUM = 91;
 
     WordKey<29, int>* word = &m_Tag5_21[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         d_script_insert::InsertSearchCand<256> cand;
         cand.m_Num = NAME_NUM;
         cand.Reset();
@@ -811,7 +877,7 @@ void Insert::UpdateWord278(u32 index)
 void Insert::UpdateTownFruit(u32 index)
 {
     WordFix<45>* word = &m_TownFruit[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         SvGardenPlus* data = GetGardenPlus();
         if (data->data.townData.townData1.IsValid()) {
             word->Copy(data->data.townData.dayInfo.townFruit.GetName(NULL));
@@ -824,7 +890,7 @@ void Insert::UpdateTownFruit(u32 index)
 void Insert::UpdateWord280(u32 index)
 {
     WordFix<9>* word = &m_Word280[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         SvPlayer* other = GetGardenPlus()->data.players.FindFirstNamedPlayer();
         if (SvGetCurrentPlayer() != NULL) {
             const SvPersonalId* id = &other->playerInfo;
@@ -846,7 +912,7 @@ void Insert::UpdateWord280(u32 index)
 void Insert::UpdateWord284(u32 index)
 {
     WordFix<9>* word = &m_Word284[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         SvPlayer* other = GetGardenPlus()->data.players.FindFirstNamedPlayer();
         if (other != NULL) {
             const SvPersonalId* id = &other->playerInfo;
@@ -875,7 +941,7 @@ void Insert::UpdateBook(u32 index, bool)
 void Insert::UpdateTag5_31(u32 index)
 {
     WordFix<45>* word = &m_Tag5_31[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             recept->GetTag5_31(word, index);
@@ -888,7 +954,7 @@ void Insert::UpdateTag5_31(u32 index)
 void Insert::UpdateTag5_33(u32 index)
 {
     WordKey<45, int>* word = &m_Tag5_33[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         SvFgNameSet set;
         set.SetupFgNameSet(item::GROUP_FLOWERS);
         for (WordKey<45, int>* other = m_Tag5_33; other != m_Tag5_33 + 10; other++) {
@@ -908,7 +974,7 @@ void Insert::UpdateTag5_33(u32 index)
 void Insert::UpdateWord298(u32 index)
 {
     WordKey<9, int>* word = &m_Word298[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             recept->GetWord298(m_Word298, index);
@@ -954,7 +1020,7 @@ void Insert::UpdateTag5_37()
 void Insert::UpdateTag5_32(u32 index)
 {
     WordFix<109>* word = &m_Tag5_32[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             recept->GetTag5_32(word, index);
@@ -966,8 +1032,12 @@ void Insert::UpdateTag5_32(u32 index)
 // 0x005EE3BC slot 0x194
 void Insert::UpdateWord2AC(u32 index, u32 subIndex)
 {
-    WordFix<109>* word = &m_Word2AC[index][subIndex];
-    if (IsEmpty(*word)) {
+    // &m_Word2AC[index][subIndex]; the original takes the row as a 16-bit value (smulbb) and adds the offset of the
+    // column in units of 4 bytes
+    const u32 offset = subIndex * (sizeof(WordFix<109>) / sizeof(u32));
+    WordFix<109>* word =
+        reinterpret_cast<WordFix<109>*>(reinterpret_cast<u32*>(m_Word2AC[static_cast<s16>(index)]) + offset);
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             recept->GetWord2AC(word, index, subIndex);
@@ -986,7 +1056,7 @@ void Insert::UpdateWord198()
 void Insert::UpdateWord2B4(u32 index)
 {
     IWord* word = &m_Word2B4[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             recept->GetWord2B4(word, index);
@@ -999,7 +1069,7 @@ void Insert::UpdateWord2B4(u32 index)
 void Insert::UpdateWord2B8(u32 index)
 {
     IWord* word = &m_Word2B8[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             recept->GetWord2B8(word, index);
@@ -1012,7 +1082,7 @@ void Insert::UpdateWord2B8(u32 index)
 void Insert::UpdateWord2BC(u32 index)
 {
     IWord* word = &m_Word2BC[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             recept->GetWord2BC(word, index);
@@ -1025,7 +1095,7 @@ void Insert::UpdateWord2BC(u32 index)
 void Insert::UpdateWord2C0(u32 index)
 {
     IWord* word = &m_Word2C0[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             recept->GetWord2C0(word, index);
@@ -1038,7 +1108,7 @@ void Insert::UpdateWord2C0(u32 index)
 void Insert::UpdateTag17_4(u32 index)
 {
     IWord* word = &m_Tag17_4[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             recept->GetTag17_4(word, index);
@@ -1063,7 +1133,7 @@ void Insert::UpdateTag17_5()
 void Insert::UpdateWord2CC(u32 index)
 {
     IWord* word = &m_Word2CC[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             recept->GetWord2CC(word, index);
@@ -1088,7 +1158,7 @@ void Insert::UpdateTag17_8()
 void Insert::UpdateWord2D8(u32 index)
 {
     IWord* word = &m_Word2D8[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             recept->GetWord2D8(word, index);
@@ -1101,7 +1171,7 @@ void Insert::UpdateWord2D8(u32 index)
 void Insert::UpdateTag20_0(u32 index)
 {
     IWord* word = &m_Tag20_0[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             recept->GetTag20_0(word, index);
@@ -1114,7 +1184,7 @@ void Insert::UpdateTag20_0(u32 index)
 void Insert::UpdateTag20_1(u32 index)
 {
     IWord* word = &m_Tag20_1[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             recept->GetTag20_1(word, index);
@@ -1127,7 +1197,7 @@ void Insert::UpdateTag20_1(u32 index)
 void Insert::UpdateTag20_2(u32 index)
 {
     IWord* word = &m_Tag20_2[index];
-    if (IsEmpty(*word)) {
+    if (IsEmpty(word)) {
         IRecept* recept = GetRecept();
         if (recept != NULL) {
             recept->GetTag20_2(word, index);

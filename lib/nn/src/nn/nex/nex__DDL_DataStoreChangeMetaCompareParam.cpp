@@ -26,7 +26,7 @@ void nn::nex::_DDL_DataStoreChangeMetaCompareParam::Add(nn::nex::Message* pMessa
     bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
     u32 start = 0;
     if (!isWithoutHeader) {
-        DDLStructure::AddVersion(pMessage, data.m_StructureVersion, 0);
+        DDLStructure::AddVersionFromHighest(pMessage, data.m_StructureVersion, 0);
         start = pMessage->m_pBuffer->m_ContentSize;
         _Type_uint32::Add(pMessage, 0);
     }
@@ -36,7 +36,7 @@ void nn::nex::_DDL_DataStoreChangeMetaCompareParam::Add(nn::nex::Message* pMessa
     DDLClassMetaType<DataStorePermission>::Add(pMessage, data.m_DelPermission);
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_Period), sizeof(u16));
     _Type_qBuffer::Add(pMessage, data.m_MetaBinary);
-    _Type_qvector<_Type_string>::Add(pMessage, data.m_Tags);
+    _Type_qvector<_Type_string>::AddThroughReference(pMessage, data.m_Tags);
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_ReferredCnt), sizeof(u32));
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_DataType), sizeof(u16));
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_Status), sizeof(u8));

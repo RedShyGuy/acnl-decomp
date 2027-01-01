@@ -15,6 +15,11 @@ SendMultiParameter::SendMultiParameter() : m_Lock(LOCK_LEVEL), m_Count(0), m_Ind
     memset(m_Addresses, 0, sizeof(m_Addresses));
 }
 
+// 0x00ADDC54 (name is ours)
+nn::nex::PseudoGlobalVariable<SendMultiParameter> g_SendMultiParameter;
+// 0x0096CA8C (name is ours)
+nn::nex::BerkeleySocketDriver g_BerkeleySocketDriver;
+
 namespace nn {
 namespace nex {
 namespace {
@@ -63,14 +68,18 @@ BerkeleySocketDriver::RecvHook BerkeleySocketDriver::s_RecvHook = DefaultRecvHoo
 BerkeleySocketDriver::SendHook BerkeleySocketDriver::s_SendHook = DefaultSendHook;
 // 0x00ADDC44 (name is ours)
 BerkeleySocketDriver::Counters BerkeleySocketDriver::s_Counters;
-// 0x00ADDC54 (name is ours)
-PseudoGlobalVariable< ::SendMultiParameter> g_SendMultiParameter;
-// 0x0096CA8C (name is ours)
-BerkeleySocketDriver g_BerkeleySocketDriver;
 // 0x0096C984 (name is ours)
 SocketDriver* SocketDriver::s_pDefaultInstance = &g_BerkeleySocketDriver;
 // 0x0096CA9C (name is ours)
 SocketDriver* SocketDriver::s_pInstance = SocketDriver::s_pDefaultInstance;
+// 0x0096C988 (name is ours)
+u32 SocketDriver::s_Unknown0x96C988 = 1000;
+
+// (the original has more statics that only functions use that the linker removed; name is ours)
+void nn::nex::SocketDriver::ResetUnknownStatics()
+{
+    s_Unknown0x96C988 = 1000;
+}
 
 // 0x00395EE4 (name is ours)
 void nn::nex::BerkeleySocketDriver::GetSendMultiAddresses(nn::nex::InetAddress* pAddresses, unsigned int maxCount, unsigned int* pCount)

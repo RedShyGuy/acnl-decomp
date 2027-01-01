@@ -50,6 +50,9 @@ public:
     static u32 s_RouteTimeout;
     // the maximum number of forwarded routes (0: no maximum)
     static u32 s_MaxRoutes;
+    // (only used by functions that the linker removed from the original; the names are ours)
+    static u32 s_Unknown0x96C9F4;
+    static void ResetUnknownStatics();
 
     qMap<Route, Time> m_Routes;       // 0x08 (the last use of the forwarded routes)
     qMap<InetAddress, Time> m_Peers;  // 0x24

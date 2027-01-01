@@ -6,8 +6,5 @@ BlackWait::SingletonDisposer_::SingletonDisposer_()
 {
 }
 
-// 0x006CF884 slot 0x00 | slot vf_0x00 of sead::IDisposer
-BlackWait::SingletonDisposer_::~SingletonDisposer_()
-{
-}
+// (the destructor is in dBlackWait.cpp: it shares the statics of BlackWait)
 

@@ -96,7 +96,10 @@ nn::Result GetFriendKeyList(nnfriendsFriendKey* pKeys, unsigned int* pCount, uns
     if (!IsInitialized() && !IsInitializedAdmin()) {
         return RESULT_NOT_INITIALIZED;
     }
-    if (pKeys == 0 || pCount == 0) {
+    if (pKeys == 0) {
+        return RESULT_INVALID_POINTER;
+    }
+    if (pCount == 0) {
         return RESULT_INVALID_POINTER;
     }
     if (size > MAX_FRIEND_COUNT) {
@@ -123,13 +126,14 @@ nn::Result Finalize()
             s_ApproachLock.Finalize();
             s_Lock3.Finalize();
             s_MyPresenceValue08 = 0;
-            nn::Result result = nn::svc::CloseHandle(s_Session);
-            if (IsFailure(result)) {
-                return result;
+            // (through the bits: ARMCC then builds the code of the original)
+            bit32 closeResult = nn::svc::CloseHandle(s_Session).GetPrintableBits();
+            if (nn::Result(closeResult).IsFailure()) {
+                return closeResult;
             }
         }
     }
-    return nn::Result();
+    return nn::SuccessResult();
 }
 
 // 0x0048A904 | fefates:bytes [tier B]
@@ -170,10 +174,9 @@ u32 GetMyPrincipalId()
         return 0;
     }
     nnfriendsFriendKey key;
-    if (Friends::GetMyFriendKey(&key).IsFailure()) {
-        return 0;
-    }
-    return key.principalId;
+    // (the sign test of the masked result, as the original does it)
+    s32 failed = Friends::GetMyFriendKey(&key).GetPrintableBits() & 0x80000000;
+    return failed < 0 ? 0 : key.principalId;
 }
 
 // 0x0048AA88 | fefates:bytes [tier B]
@@ -196,14 +199,12 @@ bool IsPlayedGameHidden()
     bool isPublicMode;
     bool isShowGameName;
     bool isShowPlayedGame;
-    if (Friends::GetMyPreference(&isPublicMode, &isShowGameName, &isShowPlayedGame).IsFailure()) {
-        return false;
-    }
-    return !isShowPlayedGame;
+    s32 failed = Friends::GetMyPreference(&isPublicMode, &isShowGameName, &isShowPlayedGame).GetPrintableBits() & 0x80000000;
+    return failed >= 0 ? !isShowPlayedGame : false;
 }
 
 // 0x0048AB68 (name is ours, after the cfg function)
-bool IsRestrictFriendRegistration()
+__declspec(noinline) bool IsRestrictFriendRegistration() // (called, not inlined, by the functions below)
 {
     if (!IsInitialized() && !IsInitializedAdmin()) {
         return true;
@@ -225,8 +226,8 @@ u32 GetEventNotification(nn::friends::CTR::EventNotification* pEvents, unsigned 
     if (pEvents == 0) {
         return 0;
     }
-    bool isOverflowed;
     unsigned int readCount;
+    bool isOverflowed;
     Friends::GetEventNotification(pEvents, count, &isOverflowed, &readCount);
     if (pIsOverflowed != 0) {
         *pIsOverflowed = isOverflowed;
@@ -248,8 +249,10 @@ nn::Result GetMyApproachContext(nn::friends::CTR::ApproachContext* pContext)
         return RESULT_RESTRICTED;
     }
     nn::Result result = Friends::GetMyApproachContext(pContext);
-    if (result.IsFailure()) {
-        memset(pContext, 0, sizeof(*pContext));
+    s32 failed = result.GetPrintableBits() & 0x80000000;
+    if (failed < 0) {
+        // (cleared by words: the context is word aligned in the original)
+        memset(reinterpret_cast<u32*>(pContext), 0, sizeof(*pContext));
     }
     return result;
 }
@@ -315,7 +318,10 @@ nn::Result UnscrambleLocalFriendCode(u64* pFriendCodes, const nn::friends::CTR::
     if (!IsInitialized() && !IsInitializedAdmin()) {
         return RESULT_NOT_INITIALIZED;
     }
-    if (pFriendCodes == 0 || pScrambled == 0) {
+    if (pFriendCodes == 0) {
+        return RESULT_INVALID_POINTER;
+    }
+    if (pScrambled == 0) {
         return RESULT_INVALID_POINTER;
     }
     if (count > MAX_FRIEND_COUNT) {
@@ -334,13 +340,20 @@ nn::Result RequestServiceLocatorWithoutLogin(nn::os::Event* pEvent, unsigned int
     if (!nn::ac::CTR::IsConnected()) {
         return RESULT_NOT_CONNECTED;
     }
-    if (pEvent == 0 || pKeyHash == 0 || pService == 0) {
+    if (pEvent == 0) {
         return RESULT_INVALID_POINTER;
     }
-    if (!pEvent->GetHandle().IsValid()) {
+    if (pKeyHash == 0) {
+        return RESULT_INVALID_POINTER;
+    }
+    if (pService == 0) {
+        return RESULT_INVALID_POINTER;
+    }
+    nn::Handle handle = pEvent->GetHandle();
+    if (!handle.IsValid()) {
         return RESULT_INVALID_HANDLE;
     }
-    return Friends::RequestServiceLocator(pEvent->GetHandle(), serverId, pKeyHash, pService, a, b);
+    return Friends::RequestServiceLocator(handle, serverId, pKeyHash, pService, a, b);
 }
 
 // 0x0048B0F4 | fefates:bytes [tier B]
@@ -352,13 +365,17 @@ nn::Result RequestGameAuthenticationWithoutLogin(nn::os::Event* pEvent, unsigned
     if (!nn::ac::CTR::IsConnected()) {
         return RESULT_NOT_CONNECTED;
     }
-    if (pEvent == 0 || pName == 0) {
+    if (pEvent == 0) {
         return RESULT_INVALID_POINTER;
     }
-    if (!pEvent->GetHandle().IsValid()) {
+    if (pName == 0) {
+        return RESULT_INVALID_POINTER;
+    }
+    nn::Handle handle = pEvent->GetHandle();
+    if (!handle.IsValid()) {
         return RESULT_INVALID_HANDLE;
     }
-    return Friends::RequestGameAuthentication(pEvent->GetHandle(), serverId, pName, a, b);
+    return Friends::RequestGameAuthentication(handle, serverId, pName, a, b);
 }
 
 // 0x0048B1B0 | fefates:bytes [tier B]

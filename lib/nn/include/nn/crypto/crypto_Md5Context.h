@@ -22,7 +22,11 @@ public:
     virtual void Update(const void* pData, size_t size); // 0x00482B9C slot 0x08 | fefates:bytes
     virtual size_t GetHashSize() const; // 0x00482850 slot 0x0C (name is ours)
     virtual void GetHash(void* pOutput); // 0x00482C68 slot 0x10 | fefates:bytes
+#ifdef MD5CONTEXT_OUTOFLINE_DTOR
     virtual ~Md5Context(); // slots 0x14, 0x18
+#else
+    virtual ~Md5Context() {} // slots 0x14, 0x18
+#endif
     // hashes m_Block into m_State
     virtual void ProcessBlock(); // 0x00482858 slot 0x1C | fefates:bytes
     // introduced here; returns GetHashSize()

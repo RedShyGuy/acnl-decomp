@@ -81,21 +81,9 @@ public:
         const char* names;
         Func transition;
         Func state;
-
-        bool IsState(const Func& func) const { return state == func; }
-    };
-    // the states of a machine
-    struct Table
-    {
-        const Info* pInfos;  // 0x0
-        u32 num;             // 0x4
     };
 
-    Mode() : m_Callback(NULL), m_CallbackCounter(0), m_Calling(false)
-    {
-        m_Table.pInfos = NULL;
-        m_Table.num = 0;
-    }
+    Mode() : m_Callback(NULL), m_CallbackCounter(0), m_Calling(false), m_pInfos(NULL), m_Count(0) {}
     // (empty; ARMCC emitted copies for a few T, see src/state/dMode.cpp)
     virtual ~Mode() {}
     // the name of a state (debug; see FindName)
@@ -103,15 +91,14 @@ public:
 
     // (inline) the name of a state from the table (the last match; none when disabled; name is ours). The classes with
     // a table override GetName with it (copies in the template area, e.g. 0x0082D7B8 for MsgWindow).
-    const char* FindName(Func func) const
+    const char* FindName(const Func& func) const
     {
         if (!this->m_Enabled) {
             return NULL;
         }
         const char* name = NULL;
-        const Table& table = m_Table;
-        const Info* info = table.pInfos;
-        for (u32 i = 0; i < table.num; i++, info++) {
+        const Info* info = m_pInfos;
+        for (u32 i = 0; i < m_Count; i++, info++) {
             if (info->state == func) {
                 name = info->names;
             }
@@ -119,20 +106,20 @@ public:
         return name;
     }
 
+    // (inline, name is ours) ARMCC keeps the register allocation of the original only with this helper
+    static void SetFunc(Func& dest, Func func) { dest = func; }
+
     // the state becomes func if the table has it (its transition is called once; name is ours; copies per T in the
     // template area)
-    void Change(Func func) { ChangeInline(func); }
-    // (the same; ARMCC embedded it where the machine is used in the file of T, e.g. BsSvMgr::State_Wait)
-    inline void ChangeInline(Func func)
+    void Change(Func func)
     {
+        const Info* info = m_pInfos;
         Func state = NULL;
-        Func transition = NULL;
-        const Table& table = m_Table;
-        const Info* info = table.pInfos;
-        for (u32 i = 0; i < table.num; i++, info++) {
-            if (info->IsState(func)) {
+        Func transition = state;
+        for (u32 i = 0; i < m_Count; i++, info++) {
+            if (info->state == func) {
                 if (info->transition != NULL) {
-                    transition = info->transition;
+                    SetFunc(transition, info->transition);
                 }
                 state = func;
             }
@@ -140,20 +127,22 @@ public:
         if (state == NULL) {
             return;
         }
-        m_Callback = state;
+        SetFunc(m_Callback, state);
         if (transition != NULL) {
             m_Calling = true;
             (static_cast<T*>(this)->*transition)();
             m_Calling = false;
         }
     }
+    // (the same; ARMCC embedded it where the machine is used in the file of T, e.g. BsSvMgr::State_Wait)
+    inline void ChangeInline(Func func) { Change(func); }
     // (inline) the table of the states; the machine starts in the first one after its transition (name is ours)
     void Start(const char* name, const Info* infos, u32 count)
     {
         this->m_pName = name;
         this->m_Enabled = false;
-        m_Table.pInfos = infos;
-        m_Table.num = count;
+        m_pInfos = infos;
+        m_Count = count;
         m_Calling = false;
         if (infos[0].transition != NULL) {
             (static_cast<T*>(this)->*infos[0].transition)();
@@ -164,8 +153,8 @@ public:
     void Call()
     {
         const Func func = m_Callback;
-        if (func != NULL) {
-            (static_cast<T*>(this)->*func)();
+        if (m_Callback != NULL) {
+            (static_cast<T*>(this)->*m_Callback)();
         }
         if (func == m_Callback) {
             m_CallbackCounter++;
@@ -181,6 +170,7 @@ public:
     Func m_Callback;          // 0x0C
     u32 m_CallbackCounter;    // 0x14
     bool m_Calling;           // 0x18
-    Table m_Table;            // 0x1C
+    const Info* m_pInfos;     // 0x1C
+    u32 m_Count;              // 0x20
 };
 } // namespace state

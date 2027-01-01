@@ -1,8 +1,16 @@
+#define virtual __attribute__((notailcall)) virtual
+#include "Npc/dNpcSimpleModel.h"
+#undef virtual
 #include "Npc/dNpcBoardingSimpleModel.h"
 #include "Other/dActor.h"
 #include "Other/dWorldCurve.h"
 #include "sead/seadMathCalcCommon.h"
 #include "ssys/ma/ma_Math.h"
+
+// The special model destructors call the NpcModel destructor directly through the inline empty base destructor.
+inline NpcSimpleModel::~NpcSimpleModel()
+{
+}
 
 namespace {
 // mtx is moved by offset

@@ -5,7 +5,7 @@
 namespace nn {
 namespace nex {
 // 0x003907DC (name is ours)
-void nn::nex::TransportBufferSet::ReleaseAll(qReservedQueue<Entry*>* pEntries)
+__attribute__((noinline)) void nn::nex::TransportBufferSet::ReleaseAll(qReservedQueue<Entry*>* pEntries)
 {
     while (pEntries->m_Count != 0) {
         Entry* pEntry = pEntries->m_Buffer[pEntries->m_ReadIndex];

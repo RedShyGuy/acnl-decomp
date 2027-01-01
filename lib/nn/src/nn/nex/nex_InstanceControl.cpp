@@ -25,7 +25,7 @@ void nn::nex::InstanceControl::SetOwner(void* pOwner)
 
 // 0x00378644
 // 0x00378610 (deleting dtor)
-nn::nex::InstanceControl::~InstanceControl()
+__attribute__((noinline)) nn::nex::InstanceControl::~InstanceControl()
 {
     ScopedCS lock(InstanceTable::s_Lock);
     if (m_IsRegistered) {

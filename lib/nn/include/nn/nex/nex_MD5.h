@@ -18,9 +18,10 @@ public:
     void Update(const void* pData, u32 size)
     {
         if (!m_IsFinished) {
-            m_Context.Update(pData, size);
+            UpdateContext(pData, size);
         }
     }
+    void UpdateContext(const void* pData, u32 size) { m_Context.Update(pData, size); }
     const u8* GetDigest()
     {
         if (!m_IsFinished) {

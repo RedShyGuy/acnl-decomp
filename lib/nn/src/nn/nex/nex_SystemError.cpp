@@ -35,7 +35,7 @@ void nn::nex::SystemError::GetErrorDescription(unsigned int error, wchar_t* pBuf
 }
 
 // 0x0035C1C4 (name is ours)
-void nn::nex::SystemError::ClearThread(u32 threadId)
+__attribute__((noinline)) void nn::nex::SystemError::ClearThread(u32 threadId)
 {
     GlobalVariables::s_pInstance->m_LastError.ClearThread(threadId);
     GlobalVariables::s_pInstance->m_LastErrorDetail.ClearThread(threadId);

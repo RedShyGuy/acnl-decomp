@@ -36,8 +36,10 @@ bool imgdb::Directory::Read()
         if (result.IsFailure())
         {
             m_Directory.Finalize();
+            const u8& storage = m_Storage;
+            bool isNand = storage == STORAGE_TYPE_CTR_NAND;
             m_IsOpen = false;
-            if (m_Storage == STORAGE_TYPE_CTR_NAND)
+            if (isNand)
             {
                 util::ThrowFatalErrByNandOperation(result);
             }

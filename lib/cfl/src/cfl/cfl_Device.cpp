@@ -7,6 +7,9 @@
 
 using namespace cfl::detail;
 
+s32 CFLi_MemoryDeviceRead(CFLiDevice* device, void* buffer, u32 size);
+s32 CFLi_MemoryDeviceWrite(CFLiDevice* device, const void* buffer, u32 size, bool flush);
+
 namespace {
 // sets status and value (inline; name is ours)
 inline s32 SetResult(CFLiDevice* device, s32 status, s32 value)
@@ -97,34 +100,6 @@ s32 CFLi_MemoryDeviceGetSize(CFLiDevice* device, u32* size)
 {
     *size = reinterpret_cast<CFLiMemoryDevice*>(device)->size;
     return SetResult(device, CFL_RESULT_SUCCESS, 0);
-}
-
-// 0x00171834 (name is ours)
-s32 CFLi_MemoryDeviceRead(CFLiDevice* device, void* buffer, u32 size)
-{
-    CFLiMemoryDevice* memory = reinterpret_cast<CFLiMemoryDevice*>(device);
-    u32 position = memory->position;
-    u32 length = position + size <= memory->size ? size : memory->size - position;
-    if (length != 0) {
-        std::memcpy(buffer, s_pMemoryDatabase + position, length);
-    }
-    device->status = CFL_RESULT_SUCCESS;
-    device->value = length;
-    return CFL_RESULT_SUCCESS;
-}
-
-// 0x001742D4 (name is ours)
-s32 CFLi_MemoryDeviceWrite(CFLiDevice* device, const void* buffer, u32 size, bool)
-{
-    CFLiMemoryDevice* memory = reinterpret_cast<CFLiMemoryDevice*>(device);
-    u32 position = memory->position;
-    u32 length = position + size <= memory->size ? size : memory->size - position;
-    if (length != 0) {
-        std::memcpy(s_pMemoryDatabase + position, buffer, length);
-    }
-    device->status = CFL_RESULT_SUCCESS;
-    device->value = length;
-    return CFL_RESULT_SUCCESS;
 }
 
 // 0x00171ADC (name is ours)

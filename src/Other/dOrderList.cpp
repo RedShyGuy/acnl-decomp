@@ -72,7 +72,7 @@ bool OrderList::SetupItems()
         }
     }
     for (u32 i = 0; i < static_cast<u32>(m_ItemNum); i++) {
-        item::GetName(&m_Names[i], m_Items[i], myDesign);
+        item::GetName(reinterpret_cast<script::WordFix<33>*>(m_Names) + i, m_Items[i], myDesign);
     }
     return true;
 }

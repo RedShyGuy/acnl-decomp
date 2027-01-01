@@ -245,12 +245,12 @@ bool Encoder::EncodePart(Part* part, s32 index)
         SetErrorMessage("");
         return false;
     }
-    part->resultVersion = version;
+    part->resultVersion.value = version;
     GetSymbolSize(version, &size);
     m_ImageWidth = (size + part->quietZone * 2) * part->cellSize;
 
-    if (!BuildDataStream(&part->resultVersion, &part->format.level, &part->mode, &part->data, &codewordNum, &stream,
-                         part->count >= 2 ? part : NULL))
+    if (!BuildDataStream(&part->resultVersion.value, &part->format.level, &part->mode, &part->data, &codewordNum, &stream,
+                         part->count < 2 ? NULL : part))
     {
         SetErrorMessage("");
         return false;
@@ -307,18 +307,14 @@ void Encoder::ClearImages()
 {
     for (s32 i = 0; i < 16; i++)
     {
-        ImageInfo* image = &m_Images[i];
-        if (image->pixels != NULL)
+        if (m_Images[i].pixels != NULL)
         {
-            Free(image->pixels);
-            image->pixels = NULL;
+            Free(m_Images[i].pixels);
+            m_Images[i].pixels = NULL;
         }
-        image->width = 0;
-        image->height = 0;
-        image->_08 = 0.0f;
-        image->_0C = 0.0f;
-        image->_10 = 0.0f;
-        image->_14 = 0.0f;
+        // everything but the pointer: the size and the four floats
+        std::memset(&m_Images[i], 0, 4);
+        std::memset(&m_Images[i]._08, 0, 16);
     }
 }
 
@@ -420,19 +416,30 @@ bool Encoder::Encode(EncodeParam* param)
 // 0x006E27B4
 bool Encoder::GetImage(ImageInfo* image, s32 index)
 {
-    if (image == NULL || image->pixels == NULL || !m_IsEncoded)
+    if (image == NULL || image->pixels == NULL)
+    {
+        return false;
+    }
+    if (!m_IsEncoded)
     {
         return false;
     }
 
     const ImageInfo* source = &m_Images[index];
-    image->width = source->width;
-    image->height = source->height;
-    image->_08 = source->_08;
-    image->_14 = source->_14;
-    image->_0C = source->_0C;
-    image->_10 = source->_10;
-    std::memcpy(image->pixels, source->pixels, source->width * source->height * 3);
+    u16 width = source->width;
+    image->width = width;
+    u16 height = source->height;
+    image->height = height;
+    // (through locals: the original copies the floats in VFP registers)
+    f32 value08 = source->_08;
+    image->_08 = value08;
+    f32 value14 = source->_14;
+    image->_14 = value14;
+    f32 value0C = source->_0C;
+    image->_0C = value0C;
+    f32 value10 = source->_10;
+    image->_10 = value10;
+    std::memcpy(image->pixels, source->pixels, width * height * 3);
     return true;
 }
 
@@ -545,7 +552,7 @@ bool Encoder::Divide(DivideInfo* info, EncodeParam* param, s32 mode)
         part->parityCopy = parity;
         part->parity = parity;
         part->version = param->version;
-        part->resultVersion = 0;
+        part->resultVersion.value = 0;
         part->mode = mode;
         part->format.level = ConvertLevel(param->level);
         part->format.maskPattern = 0xFF;
@@ -614,13 +621,7 @@ Encoder::Encoder()
     m_IsEncoded = false;
     for (s32 i = 0; i < 16; i++)
     {
-        m_Images[i].width = 0;
-        m_Images[i].height = 0;
-        m_Images[i].pixels = NULL;
-        m_Images[i]._08 = 0.0f;
-        m_Images[i]._0C = 0.0f;
-        m_Images[i]._10 = 0.0f;
-        m_Images[i]._14 = 0.0f;
+        std::memset(&m_Images[i], 0, sizeof(ImageInfo));
     }
     std::memset(m_Message, 0, sizeof(m_Message));
     ResetError();

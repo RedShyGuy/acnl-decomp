@@ -22,7 +22,7 @@ ASSERT_SIZE(DivideInfo, 0x14);
 class Encoder
 {
 public:
-    Encoder();
+    __declspec(noinline) Encoder(); // called by the static initializer
     ~Encoder();
 
     bool Encode(EncodeParam* param);
@@ -42,7 +42,7 @@ private:
     s32 m_DivideNum;         // +0x280
     s32 m_Version;           // +0x284
     s32 m_ImageWidth;        // +0x288 pixels per side
-    u8 m_IsEncoded;          // +0x28C
+    bool m_IsEncoded;          // +0x28C
 };
 
 extern Encoder s_Encoder;

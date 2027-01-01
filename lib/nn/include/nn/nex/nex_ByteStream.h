@@ -80,6 +80,7 @@ private:
     }
     // a value from its bytes
     static void ReadValue(const u8* p, u8* pValue) { *pValue = p[0]; }
+    static void ReadValue(const u8* p, s8* pValue) { *pValue = static_cast<s8>(p[0]); }
     static void ReadValue(const u8* p, u16* pValue) { *pValue = p[0] | (p[1] << 8); }
     static void ReadValue(const u8* p, u32* pValue) { *pValue = p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24); }
     static void ReadValue(const u8* p, u64* pValue)

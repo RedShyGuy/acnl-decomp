@@ -14,16 +14,16 @@ void nn::nex::GlobalVariables::AcquireInstance()
 {
     ScopedCS lock(s_Lock);
     nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_NEX_GLOBAL_VARIABLES);
-    if (s_pInstance != NULL) {
+    if (s_pInstance == NULL) {
+        ThreadVariableList* pList = new ThreadVariableList();
+        if (pList != NULL) {
+            ThreadVariableRoot::s_IsListCreated = true;
+        }
+        ThreadVariableList::s_pInstance = pList;
+        s_pInstance = new GlobalVariables();
+    } else {
         s_pInstance->AcquireRef();
-        return;
     }
-    ThreadVariableList* pList = new ThreadVariableList();
-    if (pList != NULL) {
-        ThreadVariableList::s_IsCreated = true;
-    }
-    ThreadVariableList::s_pInstance = pList;
-    s_pInstance = new GlobalVariables();
 }
 
 // 0x00377750 (name is ours)
@@ -33,7 +33,10 @@ void nn::nex::GlobalVariables::ReleaseInstance()
     if (s_pInstance == NULL) {
         return;
     }
-    bool isLast = s_pInstance->m_RefCount == 1;
+    bool isLast = false;
+    if (s_pInstance->m_RefCount == 1) {
+        isLast = true;
+    }
     s_pInstance->ReleaseRef();
     if (isLast) {
         s_pInstance = NULL;

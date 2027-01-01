@@ -3,10 +3,31 @@
 #include "decomp.h"
 #include "nn/nex/nex_Data.h"
 #include "nn/nex/nex_DateTime.h"
+#include "nn/nex/nex_Message.h"
 #include "nn/nex/nex_String.h"
 
 namespace nn {
 namespace nex {
+// The smaller of the two bytes (the name is ours).
+inline const u8& LowerStructureVersion(const u8& highest, const u8& current)
+{
+    const u8* pVersion = &current;
+    if (current > highest) {
+        pVersion = &highest;
+    }
+    return *pVersion;
+}
+
+// DDLStructure::AddVersion as StreamIn of TextMessage and BinaryMessage has it: the address of the
+// highest version is taken first (the name is ours).
+inline void AddMessageVersion(Message* pMessage, const u8& version, u8 maxVersion)
+{
+    u8 current;
+    u8 highest = maxVersion;
+    current = version;
+    pMessage->AppendRaw(&LowerStructureVersion(highest, current), sizeof(u8));
+}
+
 // The DDL part of UserMessage (ProtocolFoundation), a polymorphic Data. The member names are from the
 // DDL declarations in the binary; the version of this part follows the one of Data.
 // RTTI N2nn3nex16_DDL_UserMessageE @ 0x008CE65C

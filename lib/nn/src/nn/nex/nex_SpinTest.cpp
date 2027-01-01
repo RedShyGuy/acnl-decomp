@@ -9,8 +9,12 @@ bool nn::nex::SpinTest::SpinOnce(wchar_t* pFile, unsigned int line, wchar_t* pCo
 {
     Sleep(m_SleepMilliseconds);
     Time now = SystemClock::GetTime();
-    m_Elapsed = static_cast<u32>(now.m_Value) - static_cast<u32>(m_StartTime.m_Value);
-    if (m_Elapsed > m_Timeout && m_Timeout != static_cast<u32>(-1)) {
+    Time time = now - m_StartTime;
+    u32 elapsed = static_cast<u32>(time.m_Value);
+    u32 timeout = m_Timeout;
+    bool isOver = elapsed > timeout;
+    m_Elapsed = elapsed;
+    if (isOver && m_Timeout != static_cast<u32>(-1)) {
         m_IsTimedOut = true;
         switch (m_Mode) {
         case MODE_CONTINUE:

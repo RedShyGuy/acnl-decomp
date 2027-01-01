@@ -54,6 +54,13 @@ inline SocketDriver::_SocketResult ToSocketResult(SocketDriver::Socket* pSocket,
     }
     return error == ERROR_WOULD_BLOCK ? SocketDriver::SOCKET_RESULT_WOULD_BLOCK : SocketDriver::SOCKET_RESULT_ERROR;
 }
+
+// (inline; name is ours)
+inline s32 CloseSocket(s32 socket)
+{
+    s32 value = 0;
+    return nn::socket::detail::ToReturnValue(nn::socket::detail::Close(&value, socket), value);
+}
 } // namespace
 
 // 0x003955A4 slot 0x24
@@ -144,8 +151,7 @@ nn::nex::SocketDriver::_SocketResult nn::nex::BerkeleySocketDriver::BerkeleySock
 // 0x00395964 slot 0x04 | fefates:callseq
 void nn::nex::BerkeleySocketDriver::BerkeleySocket::Close()
 {
-    s32 value = 0;
-    nn::socket::detail::ToReturnValue(nn::socket::detail::Close(&value, m_Socket), value);
+    CloseSocket(m_Socket);
     m_Socket = -1;
 }
 

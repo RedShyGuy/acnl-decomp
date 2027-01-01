@@ -16,6 +16,9 @@ struct VirtualPort
     explicit VirtualPort(u8 value) : m_Value(value) {}
     VirtualPort(const VirtualPort& other) : m_Value(other.m_Value) {}
 
+    // (inline; the name is ours) the port without the stream type
+    u8 GetPort() const { return m_Value & 0xF; }
+
     u8 m_Value;
 };
 

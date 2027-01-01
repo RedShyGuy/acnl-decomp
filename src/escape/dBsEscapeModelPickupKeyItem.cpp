@@ -1,5 +1,7 @@
 #include "escape/dBsEscapeModelPickupKeyItem.h"
 
+extern char s_BsEscapeModelPickupVtable[] asm("_ZTVN6escape19BsEscapeModelPickupE");
+
 namespace escape {
 // (inline in its factory Process::Create<escape::BsEscapeModelPickupKeyItem> 0x007F4794; the class is not written yet)
 escape::BsEscapeModelPickupKeyItem::BsEscapeModelPickupKeyItem()
@@ -9,11 +11,20 @@ escape::BsEscapeModelPickupKeyItem::BsEscapeModelPickupKeyItem()
 // 0x005D294C slot 0x00 | virtual slot, introduced by escape::BsEscapeModelPickupKeyItem
 void escape::BsEscapeModelPickupKeyItem::vf_0x00()
 {
+    char* self = (char*)this;
+    *(void**)self = s_BsEscapeModelPickupVtable + 8;
+    self += 0x60;
+    esc::DestroyBsEscModelBase((esc::BsEscModelBase*)((char*)esc::DestroyEscModel((esc::EscModel*)self) - 0x60));
 }
 
 // 0x005D2928 slot 0x04 | virtual slot, introduced by escape::BsEscapeModelPickupKeyItem
 void escape::BsEscapeModelPickupKeyItem::vf_0x04()
 {
+    char* self = (char*)this;
+    *(void**)self = s_BsEscapeModelPickupVtable + 8;
+    self += 0x60;
+    oml::framework::Process::operator delete(
+        esc::DestroyBsEscModelBase((esc::BsEscModelBase*)((char*)esc::DestroyEscModel((esc::EscModel*)self) - 0x60)));
 }
 
 // 0x0052A438 slot 0x08 | libgarden

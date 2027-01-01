@@ -17,6 +17,15 @@ namespace nex {
 class DDLStructure
 {
 public:
+    // (inline) std::min of the versions with the highest one first (the address order of the original)
+    static const u8& LowerVersion(const u8& highest, const u8& current)
+    {
+        const u8* pVersion = &current;
+        if (current > highest) {
+            pVersion = &highest;
+        }
+        return *pVersion;
+    }
     // the version: at most the highest revision of the structure. Every Add writes it, then a size of 0 that it patches
     // behind the members. The members of a revision are only written with the header and when the version is at least
     // the revision (seen in _DDL_MatchmakeSession::Add). The constructors set the version to the highest revision (seen
@@ -26,7 +35,47 @@ public:
         u8 current;
         u8 highest = maxVersion;
         current = version;
-        pMessage->AppendRaw(&std::min(current, highest), sizeof(u8));
+        pMessage->AppendRaw(&LowerVersion(highest, current), sizeof(u8));
+    }
+    // (inline) the same, but with the select starting from the highest revision (some instances of the original were
+    // built this way: "movls" picks the current version)
+    static const u8& LowerVersionFromHighest(const u8& highest, const u8& current)
+    {
+        const u8* pVersion = &highest;
+        if (current <= highest) {
+            pVersion = &current;
+        }
+        return *pVersion;
+    }
+    static void AddVersionFromHighest(Message* pMessage, const u8& version, u8 maxVersion)
+    {
+        u8 current;
+        u8 highest = maxVersion;
+        current = version;
+        pMessage->AppendRaw(&LowerVersionFromHighest(highest, current), sizeof(u8));
+    }
+    // (inline) AddVersion in two steps, the version passed on by value and the highest revision by reference. The Add of
+    // most structures with only fixed-size members gets its registers this way.
+    static void AddCopiedVersion(Message* pMessage, u8 version, const u8& highest)
+    {
+        u8 current = version;
+        pMessage->AppendRaw(&LowerVersion(highest, current), sizeof(u8));
+    }
+    static void AddVersionInTwoSteps(Message* pMessage, const u8& version, u8 maxVersion)
+    {
+        u8 highest = maxVersion;
+        AddCopiedVersion(pMessage, version, highest);
+    }
+    // (inline) the same with the select starting from the highest revision
+    static void AddCopiedVersionFromHighest(Message* pMessage, u8 version, const u8& highest)
+    {
+        u8 current = version;
+        pMessage->AppendRaw(&LowerVersionFromHighest(highest, current), sizeof(u8));
+    }
+    static void AddVersionFromHighestInTwoSteps(Message* pMessage, const u8& version, u8 maxVersion)
+    {
+        u8 highest = maxVersion;
+        AddCopiedVersionFromHighest(pMessage, version, highest);
     }
     // the version and the size (false on an error; the byte read out of line or inline)
     // the reader continues after the members of the size (the unknown ones are skipped)
@@ -86,7 +135,19 @@ public:
     {
         u32 count = vector.size();
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&count), sizeof(count));
-        for (const typename E::Type *p = vector.begin(), *pEnd = vector.end(); p != pEnd; p++) {
+        // (the end first, as in the original)
+        for (const typename E::Type *pEnd = vector.end(), *p = vector.begin(); p != pEnd; p++) {
+            E::Add(pMessage, *p);
+        }
+    }
+    // (inline) AddInline with the loop reading the vector through a reference of its own, as the code of
+    // _DDL_DataStoreChangeMetaParamV1::Add does
+    static inline void AddThroughReference(Message* pMessage, const Type& vector)
+    {
+        const Type& elements = vector;
+        u32 count = vector.size();
+        pMessage->AppendRaw(reinterpret_cast<const u8*>(&count), sizeof(count));
+        for (const typename E::Type *pEnd = elements.end(), *p = elements.begin(); p != pEnd; p++) {
             E::Add(pMessage, *p);
         }
     }

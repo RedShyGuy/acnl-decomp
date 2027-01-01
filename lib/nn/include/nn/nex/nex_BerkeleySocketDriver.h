@@ -9,7 +9,7 @@
 
 // The addresses of a SendTo to port 0 (a send to all of them at once). The name is from the
 // RTTI of its PseudoGlobalVariable (outside of the namespaces); the names of the members are ours.
-struct SendMultiParameter
+struct SendMultiParameter : public ::nn::nex::RootObject
 {
     // an address as the socket service takes it (network byte order)
     struct Address
@@ -23,12 +23,6 @@ struct SendMultiParameter
     static const u32 LOCK_LEVEL = 0x20000000;
 
     SendMultiParameter(); // 0x002E6F54
-    // (inline) a lock of its own
-    SendMultiParameter(const SendMultiParameter& other) : m_Lock(other.m_Lock.m_LockChecker.m_Level), m_Count(other.m_Count)
-    {
-        memcpy(m_Addresses, other.m_Addresses, sizeof(m_Addresses));
-        m_Index = other.m_Index;
-    }
     // (inline) the addresses, not the lock
     SendMultiParameter& operator=(const SendMultiParameter& other)
     {
@@ -38,7 +32,6 @@ struct SendMultiParameter
         return *this;
     }
 
-    u32 m_Unknown0x00;
     nn::nex::ForcedCriticalSection m_Lock; // 0x04
     u32 m_Count;                           // 0x2C
     Address m_Addresses[MAX_ADDRESSES];    // 0x30
@@ -89,8 +82,11 @@ public:
     // the addresses of the sends to port 0 (none if there are more than maxCount; the name is ours)
     static void GetSendMultiAddresses(nn::nex::InetAddress* pAddresses, unsigned int maxCount, unsigned int* pCount); // 0x00395EE4
 };
-
-// the addresses of the sends to port 0 (0x00ADDC54; name is ours)
-extern PseudoGlobalVariable< ::SendMultiParameter> g_SendMultiParameter;
 } // namespace nex
 } // namespace nn
+
+// (global in the original: in front of the members of all classes in the data)
+// the addresses of the sends to port 0 (0x00ADDC54; name is ours)
+extern nn::nex::PseudoGlobalVariable<SendMultiParameter> g_SendMultiParameter;
+// the default driver (0x0096CA8C; name is ours)
+extern nn::nex::BerkeleySocketDriver g_BerkeleySocketDriver;

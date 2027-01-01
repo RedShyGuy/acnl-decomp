@@ -13,10 +13,10 @@ namespace local {
 nn::Result nn::pia::local::LocalDisconnectNetworkJob::Startup(nn::pia::common::CallContext* pCallContext)
 {
     m_pCallContext = pCallContext;
-    pCallContext->Reset();
+    m_pCallContext->Reset();
     m_pCallContext->InitiateCall();
     SetStep(&LocalDisconnectNetworkJob::TryPrepareDisconnectNetwork, "LocalDisconnectNetworkJob::TryPrepareDisconnectNetwork");
-    return nn::Result();
+    return nn::SuccessResult();
 }
 
 // 0x00420304
@@ -72,10 +72,12 @@ void nn::pia::local::LocalDisconnectNetworkJob::Cleanup()
 {
     m_pBackgroundCallContext->Cancel();
     if (m_pCallContext != NULL) {
+        // (the original holds the NULL in a register across the call)
+        common::CallContext* pNull = NULL;
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalFailure(common::RESULT_CANCELED);
         }
-        m_pCallContext = NULL;
+        m_pCallContext = pNull;
     }
 }
 

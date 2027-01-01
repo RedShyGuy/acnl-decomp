@@ -71,22 +71,24 @@ bool InOutWindow::ReadArchive()
 // 0x001CBBD4 (name is ours)
 void InOutWindow::ResetToOut()
 {
+    ssys::ma::lyt::Animation* anim = &m_InAnim;
     nw::lyt::Group* group = m_pGroup;
-    m_Layout.BindAnimation(&m_InAnim, group, false);
-    static_cast<ssys::ma::lyt::FrameCtrl&>(m_InAnim).SetFrame(0.0f);
+    m_Layout.BindAnimation(anim, group, false);
+    anim->SetFrame(0.0f);
     m_Layout.Animate();
-    m_Layout.UnbindAnimation(&m_InAnim, group, false);
+    m_Layout.UnbindAnimation(anim, group, false);
 }
 
 // 0x00569420 (name is ours)
 // (its code lies in front of ssys::ma::lyt::Layout::UnbindAnimation and falls into it)
 void InOutWindow::SetInEnd()
 {
+    ssys::ma::lyt::Animation* anim = &m_InAnim;
     nw::lyt::Group* group = m_pGroup;
-    m_Layout.BindAnimation(&m_InAnim, group, false);
-    m_InAnim.SetLastFrame();
+    m_Layout.BindAnimation(anim, group, false);
+    anim->SetLastFrame();
     m_Layout.Animate();
-    m_Layout.UnbindAnimation(&m_InAnim, group, false);
+    m_Layout.UnbindAnimation(anim, group, false);
 }
 
 // 0x001CBC4C slot 0x14
@@ -106,7 +108,10 @@ bool InOutWindow::Initialize(InitArg& arg)
         return true;
     }
     if (arg.reader == NULL) {
-        if (!ReadArchive()) {
+        // (the original masks the result with 1, as after &= of two bools)
+        bool isRead = true;
+        isRead &= ReadArchive();
+        if (!isRead) {
             return false;
         }
         arg.reader = GetReader();

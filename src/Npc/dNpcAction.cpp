@@ -1169,7 +1169,7 @@ void NpcAction::UpdateState24()
 {
     HumanModel* model = m_pNpc->m_pModel;
     const f32 frame = model->GetAnimFrame(HumanModel::ANIM_SLOT_BODY);
-    if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, EAT_PARTICLE_FRAME)) {
+    if (model->IsAnimFramePassed(EAT_PARTICLE_FRAME, HumanModel::ANIM_SLOT_BODY)) {
         nn::math::MTX34 mtx;
         if (model->GetBoneMatrix(&mtx, model->m_BoneIndices[HumanModel::BONE_FEEL], false)) {
             ssys::ma::RotateY(&mtx, math::Angle16::Make(static_cast<u16>(0x8000)));
@@ -1367,10 +1367,10 @@ bool NpcAction::BeginState22()
 void NpcAction::UpdateState22()
 {
     HumanModel* model = m_pNpc->m_pModel;
-    if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, CRACKER_SOUND_FRAME)) {
+    if (model->IsAnimFramePassed(CRACKER_SOUND_FRAME, HumanModel::ANIM_SLOT_BODY)) {
         m_pNpc->m_Audio.StartSound(SE_ACT_CRACKER_SHOOT);
     }
-    if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, CRACKER_SHOOT_FRAME)) {
+    if (model->IsAnimFramePassed(CRACKER_SHOOT_FRAME, HumanModel::ANIM_SLOT_BODY)) {
         NpcModel* npcModel = m_pNpc->vf_0xFC();
         if (npcModel != NULL) {
             ToolBank* bank = npcModel->GetToolBank();

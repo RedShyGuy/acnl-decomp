@@ -2385,8 +2385,9 @@ SvFgName SvNpc::Func30B5A8(s32 index)
     case 7: return furniture[7];
     case 8: return furniture[8];
     case 9: return furniture[9];
-    default: return SvFgName::s_Empty;
+    default: break;
     }
+    return SvFgName::s_Empty;
 }
 
 // 0x0030BE44 (name is ours)

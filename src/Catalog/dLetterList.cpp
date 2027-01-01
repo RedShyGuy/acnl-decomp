@@ -17,6 +17,6 @@ bool LetterList::SetupItems()
 {
     m_ItemNum = CollectIds(m_Ids, item::KIND_PAPER, false);
     SortIds(m_Ids, m_ItemNum);
-    SetNames(m_Names, m_Ids, m_ItemNum);
+    SetNames(reinterpret_cast<script::WordFix<33>*>(m_Names), m_Ids, m_ItemNum);
     return true;
 }

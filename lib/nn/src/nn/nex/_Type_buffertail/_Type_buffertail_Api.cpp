@@ -22,7 +22,8 @@ void nn::nex::_Type_buffertail::Extract(nn::nex::Message* pMessage, nn::nex::Buf
     if (size > position) {
         u32 rest = size - position;
         Buffer* pData = pMessage->GetBuffer();
-        pBuffer->AppendData(pData->m_pData + pData->m_HeaderSize + pMessage->m_Position, rest, static_cast<unsigned>(-1));
+        const u8* pContent = pData->m_pData + pData->m_HeaderSize;
+        pBuffer->AppendData(pContent + pMessage->m_Position, rest, static_cast<unsigned>(-1));
         if (pMessage->m_Position + rest <= pMessage->m_pBuffer->m_ContentSize) {
             pMessage->m_Position += rest;
         }

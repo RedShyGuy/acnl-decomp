@@ -66,6 +66,9 @@ public:
     s32 m_CoreNo;            // 0x20
 
     static bool s_UsesAutoStack;
+    // (only used by functions that the linker removed from the original; the names are ours)
+    static bool s_Unknown0x96C912;
+    static void ResetUnknownStatics();
     static u32 s_DefaultStackSize;
     static s32 s_DefaultPriority;
     // the threads in Run

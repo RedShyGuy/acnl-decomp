@@ -65,6 +65,25 @@ public:
         return rect.bottom - rect.top;
     }
 
+    // (inline) the x is set through a reference: ARMCC then keeps it in a VFP register across the call of
+    // GetLineHeight in TagProcessorBase::ProcessLinefeed (names are ours)
+    void SetCursorX(const f32& x) { m_CursorX = x; }
+    void SetCursor(f32 x, f32 y)
+    {
+        SetCursorX(x);
+        m_CursorY = y;
+    }
+
+    // the rectangle of a string, calculated on a copy of the writer (name is ours)
+    void CalcStringRect(nw::ut::Rect* pRect, const T* str, int length) const
+    {
+        TextWriterBase<T> writer(*this);
+        writer.CalcStringRectImpl(pRect, str, length);
+    }
+
+    // (inline; the constants are passed by reference: ARMCC then loads the mask before the flags; name is ours)
+    bool IsDrawFlagSet(const u32& mask, const u32& flag) const { return (m_DrawFlag & mask) == flag; }
+
     f32 PrintImpl(const T* str, int length);
     // the cursor is moved for the origin and the alignment; the width of the text
     f32 AdjustCursor(f32* pX, f32* pY, const T* str, int length);
@@ -105,8 +124,7 @@ inline void TagProcessorBase<T>::ProcessLinefeed(PrintContext<T>* pContext)
     TextWriterBase<T>* pWriter = pContext->writer;
     const f32 x = pContext->xOrigin;
     const f32 y = pWriter->m_CursorY + pWriter->GetLineHeight();
-    pWriter->m_CursorX = x;
-    pWriter->m_CursorY = y;
+    pWriter->SetCursor(x, y);
 }
 } // namespace font
 } // namespace nw

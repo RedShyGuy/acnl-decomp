@@ -31,25 +31,28 @@ public:
     // the function of the thread
     void Run(void* pArgument); // 0x0039A9D4
 
-    bool m_IsStopRequested;                           // 0x04
+    volatile bool m_IsStopRequested;                  // 0x04
     u32 m_Context;                                    // 0x08 (the pseudo singleton context of the creator)
     ForcedCriticalSection m_Lock;                     // 0x0C
     qSortedVector<u16, QueuingSocket*> m_Sockets;     // 0x34
     ObjectThread<TransportBufferThread, void*> m_Thread; // 0x44
+
+    // the settings of the transport buffer threads (the names are ours; the one that selects the
+    // kind of thread is Core::s_TransportBufferThreadMode)
+    static bool s_Unknown0x96C92F; // (never read)
+    static bool s_UsesTransportBuffer;
+    static u32 s_BufferCount;
+    static u32 s_SleepTime;    // milliseconds between the rounds (0: a yield)
+    static s32 s_Priority;
+    static s32 s_SendPriority; // (TransportBufferMultiThread)
+    static u32 s_ReceiveCount;             // the buffers received per socket and round
+    static u32 s_SendCount;                // the buffers sent per socket and round
+    static s32 s_CoreNo;
+    // (the linker removed the functions that set the settings that nothing reads)
+    static void SetUnknown0x96C92F(bool value);
 };
 ASSERT_OFFSET(TransportBufferThread, m_Sockets, 0x34);
 ASSERT_OFFSET(TransportBufferThread, m_Thread, 0x44);
 ASSERT_SIZE(TransportBufferThread, 0x78);
-
-// the settings of the transport buffer threads (the names are ours)
-extern u8 g_TransportBufferThreadMode;         // 1: TransportBufferMultiThread
-extern bool g_UsesTransportBuffer;
-extern u32 g_TransportBufferCount;
-extern u32 g_TransportBufferThreadSleepTime;   // milliseconds between the rounds (0: a yield)
-extern s32 g_TransportBufferThreadPriority;
-extern s32 g_TransportBufferThreadSendPriority;       // (TransportBufferMultiThread)
-extern u32 g_TransportReceiveCount;            // the buffers received per socket and round
-extern u32 g_TransportSendCount;               // the buffers sent per socket and round
-extern s32 g_TransportBufferThreadCoreNo;
 } // namespace nex
 } // namespace nn

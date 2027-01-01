@@ -79,10 +79,10 @@ bool nn::nex::SystemComponent::ValidTransition(_State state)
         return state == STATE_IN_USE || state == STATE_TERMINATING;
     case STATE_IN_USE:
         return state == STATE_READY || state == STATE_TERMINATING_WHILE_IN_USE;
-    case STATE_TERMINATING:
-        return state == STATE_TERMINATED;
     case STATE_TERMINATING_WHILE_IN_USE:
         return m_UseCount == 0 && state == STATE_TERMINATING;
+    case STATE_TERMINATING:
+        return state == STATE_TERMINATED;
     case STATE_TERMINATED:
         return state == STATE_CREATED || state == STATE_INITIALIZING;
     case STATE_FAULTY:
@@ -132,7 +132,7 @@ nn::nex::qResult nn::nex::SystemComponent::WaitForTerminatedState(unsigned int t
 
 // 0x0037E16C | mk7dlp:bytes-fuzzy
 // 0x0037E13C (deleting dtor)
-nn::nex::SystemComponent::Use::~Use()
+__attribute__((noinline)) nn::nex::SystemComponent::Use::~Use()
 {
     if (!m_IsValid) {
         return;
@@ -208,9 +208,7 @@ nn::nex::SystemComponent::SystemComponent(const nn::nex::String& name) : m_Name(
 // 0x0037E420 (deleting dtor)
 nn::nex::SystemComponent::~SystemComponent()
 {
-    if (m_pGroup != NULL) {
-        m_pGroup = NULL;
-    }
+    LeaveGroup();
 }
 
 } // namespace nex

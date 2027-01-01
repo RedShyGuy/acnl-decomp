@@ -3,6 +3,11 @@
 #include "decomp.h"
 #include "oml/framework/dProcess.h"
 
+namespace esc {
+class BsEscModelBase;
+class EscModel;
+} // namespace esc
+
 namespace escape {
 // RTTI N6escape26BsEscapeModelPickupKeyItemE @ 0x008D3698
 // vtable 0x00909470 (vptr 0x00909478), offset_to_top 0, 35 entries
@@ -44,3 +49,10 @@ public:
     virtual void vf_0x88(); // 0x004E131C slot 0x88 | virtual slot, introduced by escape::BsEscapeModelPickupEvent
 };
 } // namespace escape
+
+namespace esc {
+// (the destructors of the esc::EscModel member at 0x60 and of the esc::BsEscModelBase base: they are in
+// ModuleMiniGame0, code.bin calls them through the import table)
+esc::EscModel* DestroyEscModel(esc::EscModel* model); // ModuleMiniGame0.cro +0x070ED8 (import thunk 0x00150270)
+esc::BsEscModelBase* DestroyBsEscModelBase(esc::BsEscModelBase* self); // ModuleMiniGame0.cro +0x070460 (import thunk 0x00150278)
+} // namespace esc

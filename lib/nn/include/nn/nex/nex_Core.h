@@ -47,17 +47,19 @@ public:
     SystemComponents* m_pSystemComponents;            // 0x14
     SecurityContextManager* m_pSecurityContextManager; // 0x18
     PseudoSingleton m_Singleton;                      // 0x1C (its owner is the core)
-    bool m_IsInterrupted;                             // 0x30
+    volatile u8 m_IsInterrupted;                      // 0x30
     Time m_InterruptTime;                             // 0x38
     void (*m_pInterruptCallback)(void* pContext);     // 0x40
     void* m_pInterruptContext;                        // 0x44
     u8 m_Unknown0x48;                                 // 0x48
     CriticalSection m_Lock;                           // 0x4C
 
-    static u8 s_ThreadMode;
     // the scheduler has a worker thread
     static bool s_IsSchedulerThreaded;
+    static u8 s_ThreadMode;
     static bool s_IsTransportThreaded;
+    // the threads of the transport buffers (1: TransportBufferMultiThread)
+    static u8 s_TransportBufferThreadMode;
     // locks are used
     static bool s_IsThreadSafe;
     static u32 s_CoreCount;

@@ -342,7 +342,7 @@ void PlayerHeadBank::SetBoneMatrix(g3d::SkeletalModel* parent, u32 bone)
         }
         return;
     }
-    Func3286CC(this, parent, bone);
+    ::Func3286CC(this, parent, bone);
 }
 
 // 0x002722C8 (name is ours)

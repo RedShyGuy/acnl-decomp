@@ -17,11 +17,6 @@
 #include "Other/dHeapInit.h"
 #include "sead/seadExpHeap.h"
 
-namespace net {
-namespace cec {
-using namespace nn::cec::CTR;
-using namespace nn::cec::CTR::detail;
-
 namespace {
 // the memory of the cec library from the heap of the message box (the class is from the RTTI of the
 // original; names are ours)
@@ -34,7 +29,37 @@ public:
     virtual ~CecAllocator(); // 0x004DC2A8 slot 0x08
 };
 
+// 0x004DC25C (name is ours)
+void CecAllocator::Free(void* p)
+{
+    if (net::cec::s_pHeap != NULL) {
+        net::cec::s_pHeap->free(p);
+    }
+}
 
+// 0x004DC280 (name is ours)
+void* CecAllocator::Allocate(size_t size, s32 alignment)
+{
+    if (net::cec::s_pHeap == NULL) {
+        return NULL;
+    }
+    return net::cec::s_pHeap->tryAlloc(size, alignment);
+}
+
+// 0x004DC2A8 (name is ours)
+// 0x004DC2A4 (deleting dtor)
+CecAllocator::~CecAllocator()
+{
+    // empty (in the original too)
+}
+} // namespace
+
+namespace net {
+namespace cec {
+using namespace nn::cec::CTR;
+using namespace nn::cec::CTR::detail;
+
+namespace {
 // reads the header values of a message (the original keeps the calls of a removed debug output; name
 // is ours)
 inline void DumpMessage(const Message& message)
@@ -67,32 +92,6 @@ sead::ExpHeap* s_pHeap;
 CecAllocator s_Allocator;
 // (builds s_Allocator)
 // 0x00785428 (static initializer)
-
-namespace {
-// 0x004DC25C (name is ours)
-void CecAllocator::Free(void* p)
-{
-    if (s_pHeap != NULL) {
-        s_pHeap->free(p);
-    }
-}
-
-// 0x004DC280 (name is ours)
-void* CecAllocator::Allocate(size_t size, s32 alignment)
-{
-    if (s_pHeap == NULL) {
-        return NULL;
-    }
-    return s_pHeap->tryAlloc(size, alignment);
-}
-
-// 0x004DC2A8 (name is ours)
-// 0x004DC2A4 (deleting dtor)
-CecAllocator::~CecAllocator()
-{
-    // empty (in the original too)
-}
-} // namespace
 
 // 0x0050DB64 (name is ours)
 sead::ExpHeap* GetHeap()

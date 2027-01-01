@@ -136,7 +136,6 @@ bool nn::pia::session::ProcessHostMigrationJob::StartupMulti(bool isFromMessage,
 // 0x00441320 slot 0x34
 void nn::pia::session::ProcessHostMigrationJob::CleanupStatus()
 {
-    m_IsRunning = false;
     ClearGreetingStatus();
     m_MeshVersion = 0;
     m_DirectionsVersion = 0;

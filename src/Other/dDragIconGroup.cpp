@@ -37,7 +37,7 @@ void DragIconGroup::ShowMarker(DragIconNode* node)
     if (m_MarkerAnim.GetAnimTransform() == NULL) {
         return;
     }
-    if (!m_MarkerAnim.IsBound()) {
+    if (m_MarkerAnim.IsUnbound()) {
         if (m_pMarkerGroup != NULL) {
             m_pLayout->BindAnimation(&m_MarkerAnim, m_pMarkerGroup, false);
         } else {

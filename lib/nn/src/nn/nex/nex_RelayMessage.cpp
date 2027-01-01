@@ -26,10 +26,6 @@ inline bool IsNotBefore(u32 a, u32 b)
 {
     return a == b || static_cast<s32>(a - b) > 0;
 }
-
-// at most this many bytes of the payload of a data message are signed
-// 0x00899868 (name is ours)
-const u32 MAX_SIGNED_PAYLOAD_SIZE = 50;
 } // namespace
 
 // 0x0035FA94 slot 0x00
@@ -99,11 +95,10 @@ bool nn::nex::RelayMessage::FastUnpack(nn::nex::ByteStream* pStream, nn::nex::Pa
 // 0x0035F3B4 slot 0x20 | fefates:bytes
 bool nn::nex::RelayMessage::Pack(nn::nex::PacketOut* pPacket, nn::nex::ByteStream* pStream)
 {
-    Packet::RelayHeader& header = pPacket->GetRelayHeader();
-    if ((header.m_TypeFlags & Packet::TYPE_MASK) == TYPE_PING && !PackPing(pPacket)) {
+    if ((pPacket->GetRelayHeader().m_TypeFlags & Packet::TYPE_MASK) == TYPE_PING && !PackPing(pPacket)) {
         return false;
     }
-    header.m_TimeStamp = GetTimeStamp();
+    pPacket->GetRelayHeader().m_TimeStamp = GetTimeStamp();
     return Pack(pPacket, pStream, m_Key.m_Data, m_Key.m_Size);
 }
 
@@ -150,25 +145,25 @@ void nn::nex::RelayMessage::CalcSignature(nn::nex::SignatureBytes* pSignature, n
     md5.Update(pKey, keySize);
     md5.Update(pHeader, SIGNED_HEADER_SIZE);
     if (pPayload != NULL && payloadSize != 0) {
-        if (type != TYPE_DATA) {
-            md5.Update(pPayload, payloadSize);
+        if (type == TYPE_DATA) {
+            md5.Update(pPayload, std::min(MAX_SIGNED_PAYLOAD_SIZE, payloadSize));
         } else {
-            md5.Update(pPayload, std::min(payloadSize, MAX_SIGNED_PAYLOAD_SIZE));
+            md5.Update(pPayload, payloadSize);
         }
     }
-    memcpy(pSignature->m_Data, md5.GetDigest(), SIGNATURE_SIZE);
+    md5.GetDigest();
+    memcpy(pSignature->m_Data, md5.m_Digest, SIGNATURE_SIZE);
     pSignature->m_Size = SIGNATURE_SIZE;
 }
 
 // 0x0035F098
-bool nn::nex::RelayMessage::CheckTimeStamp(nn::nex::PacketIn* pPacket)
+__attribute__((noinline)) bool nn::nex::RelayMessage::CheckTimeStamp(nn::nex::PacketIn* pPacket)
 {
-    Packet::RelayHeader& header = pPacket->GetRelayHeader();
-    if (header.m_Unknown0x10 == static_cast<u32>(-2) || header.m_Unknown0x10 == static_cast<u32>(-3)) {
+    if (pPacket->GetRelayHeader().m_Unknown0x10 == static_cast<u32>(-2) || pPacket->GetRelayHeader().m_Unknown0x10 == static_cast<u32>(-3)) {
         return true;
     }
     u32 now = GetTimeStamp();
-    u32 timeStamp = header.m_TimeStamp;
+    u32 timeStamp = pPacket->GetRelayHeader().m_TimeStamp;
     bool isValid = IsNotBefore(timeStamp, now - TIME_STAMP_TOLERANCE) && IsNotBefore(now + TIME_STAMP_TOLERANCE, timeStamp);
     if (!isValid) {
         return false;
@@ -356,6 +351,11 @@ bool nn::nex::RelayMessage::PackPing(nn::nex::PacketOut* pPacket)
     }
     return true;
 }
+
+// 0x00899864
+const u32 RelayMessage::OVERHEAD = HEADER_SIZE;
+// 0x00899868
+const u32 RelayMessage::MAX_SIGNED_PAYLOAD_SIZE = 50;
 
 } // namespace nex
 } // namespace nn

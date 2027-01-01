@@ -33,7 +33,15 @@ public:
     nn::nex::BitStream& operator>>(nn::nex::BitStream& stream); // 0x003D687C | fefates:bytes [tier B]
 
     // (inline) the bits read or written so far
-    u32 GetPosition() const { return m_ByteIndex * 8 + 7 - m_BitIndex; }
+    // (inline) everything is read again from the start
+    void Clear()
+    {
+        m_IsError = false;
+        m_BitLength = 0;
+        m_ByteIndex = 0;
+        m_BitIndex = 7;
+    }
+    u32 GetPosition() const { return 7 - m_BitIndex + m_ByteIndex * 8; }
 
     bool m_IsError;     // 0x04
     Buffer* m_pBuffer;  // 0x08

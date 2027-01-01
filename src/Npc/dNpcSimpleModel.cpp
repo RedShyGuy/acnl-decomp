@@ -2,7 +2,7 @@
 
 // 0x00270B0C
 // 0x00270AFC (deleting dtor)
-NpcSimpleModel::~NpcSimpleModel()
+__declspec(noinline) NpcSimpleModel::~NpcSimpleModel()
 {
     // (only the bases are destroyed)
 }

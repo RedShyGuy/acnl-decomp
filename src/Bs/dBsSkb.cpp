@@ -115,6 +115,19 @@ inline void DeleteFromHeap(sead::Heap* heap, T*& obj)
     heap->free(obj);
     obj = NULL;
 }
+
+// OK is selected or being selected
+inline bool IsOkSelected(ButtonActionControl& control)
+{
+    return control.IsSelectOkDone() || (control.m_pFunc == &ButtonActionControl::State_Selecting);
+}
+
+// the layout of object is animated again
+inline void SetChanged(lyt::Object* object)
+{
+    object->m_State = lyt::Object::STATE_CHANGED;
+}
+
 } // namespace
 
 // the states with their names (debug); the machine starts with the key set
@@ -266,13 +279,13 @@ bool BsSkb::ChangeKeySet(s32 kind)
             for (s32 i = 0; i < 2; i++) {
                 m_pGridArrowAnims[i]->ApplyFrame(m_pGridArrowAnims[i]->m_StartFrame);
             }
-            m_pGridArrow->m_State = lyt::Object::STATE_CHANGED;
+            SetChanged(m_pGridArrow);
         }
     } else if (kind == KEY_SET_GRID) {
         for (s32 i = 0; i < 2; i++) {
             m_pGridArrowAnims[i]->ApplyFrame(m_pGridArrowAnims[i]->m_EndFrame);
         }
-        m_pGridArrow->m_State = lyt::Object::STATE_CHANGED;
+        SetChanged(m_pGridArrow);
     }
     for (s32 i = 0; i < 2; i++) {
         m_pGridArrowButtons[i]->SetActive(kind == KEY_SET_GRID);
@@ -280,7 +293,7 @@ bool BsSkb::ChangeKeySet(s32 kind)
     sys::g_pTextManager->m_PendingAccent = 0;
     m_KeySetKind = kind;
     if (m_pKeySet != NULL) {
-        m_pKeySet->GetLayout()->m_State = lyt::Object::STATE_CHANGED;
+        SetChanged(m_pKeySet->GetLayout());
     }
     return true;
 }
@@ -304,18 +317,18 @@ void BsSkb::State_WindowIn()
     }
     if (m_pArrow != NULL) {
         m_pArrow->GetRootPane()->SetTranslate(position);
-        m_pArrow->m_State = lyt::Object::STATE_CHANGED;
+        SetChanged(m_pArrow);
     }
     if (m_KeySetKind == KEY_SET_GRID) {
         m_pGridArrow->GetRootPane()->SetTranslate(position);
-        m_pGridArrow->m_State = lyt::Object::STATE_CHANGED;
+        SetChanged(m_pGridArrow);
     }
     if (m_pKeySet != NULL) {
-        m_pKeySet->GetLayout()->m_State = lyt::Object::STATE_CHANGED;
+        SetChanged(m_pKeySet->GetLayout());
     }
-    m_pBg->m_State = lyt::Object::STATE_CHANGED;
-    m_pKeySetSelect->m_State = lyt::Object::STATE_CHANGED;
-    m_pTextArea->m_State = lyt::Object::STATE_CHANGED;
+    SetChanged(m_pBg);
+    SetChanged(m_pKeySetSelect);
+    SetChanged(m_pTextArea);
     if (m_HasTextAnim == true) {
         if (m_pBgInAnim->m_State == ut::FrameController::STATE_STOPPING &&
             m_pTextInAnim->m_State == ut::FrameController::STATE_STOPPING) {
@@ -533,7 +546,7 @@ void BsSkb::SelectKeySetButton(s32 kind)
         }
         m_pKeySetButtons[1]->Select(false);
     }
-    m_pKeySetSelect->m_State = lyt::Object::STATE_CHANGED;
+    SetChanged(m_pKeySetSelect);
     sys::g_KeyboardSetting.mode = kind;
 }
 
@@ -738,7 +751,7 @@ void BsSkb::Enter_WindowIn()
     if (m_HasTextAnim == true) {
         m_pTextInAnim->Restart();
     }
-    m_pBg->m_State = lyt::Object::STATE_CHANGED;
+    SetChanged(m_pBg);
     if (m_KeySetKind == KEY_SET_GRID) {
         for (s32 i = 0; i < 2; i++) {
             m_pGridArrowAnims[i]->ApplyFrame(m_pGridArrowAnims[i]->m_EndFrame);
@@ -801,18 +814,18 @@ void BsSkb::State_WindowOut()
     }
     if (m_pArrow != NULL) {
         m_pArrow->GetRootPane()->SetTranslate(position);
-        m_pArrow->m_State = lyt::Object::STATE_CHANGED;
+        SetChanged(m_pArrow);
     }
     if (m_KeySetKind == KEY_SET_GRID) {
         m_pGridArrow->GetRootPane()->SetTranslate(position);
-        m_pGridArrow->m_State = lyt::Object::STATE_CHANGED;
+        SetChanged(m_pGridArrow);
     }
     if (m_pKeySet != NULL) {
-        m_pKeySet->GetLayout()->m_State = lyt::Object::STATE_CHANGED;
+        SetChanged(m_pKeySet->GetLayout());
     }
-    m_pBg->m_State = lyt::Object::STATE_CHANGED;
-    m_pKeySetSelect->m_State = lyt::Object::STATE_CHANGED;
-    m_pTextArea->m_State = lyt::Object::STATE_CHANGED;
+    SetChanged(m_pBg);
+    SetChanged(m_pKeySetSelect);
+    SetChanged(m_pTextArea);
     if (m_HasTextAnim == true) {
         if (m_pBgOutAnim->m_State != ut::FrameController::STATE_STOPPING ||
             m_pTextOutAnim->m_State != ut::FrameController::STATE_STOPPING) {
@@ -877,7 +890,7 @@ void BsSkb::Enter_WindowOut()
     if (m_HasTextAnim == true) {
         m_pTextOutAnim->Restart();
     }
-    m_pBg->m_State = lyt::Object::STATE_CHANGED;
+    SetChanged(m_pBg);
 }
 
 // 0x0057E83C
@@ -989,12 +1002,12 @@ void BsSkb::State_ButtonWait()
     } else if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
         static_cast<lyt::TextAreaMail*>(m_pTextArea)->StoreText(false);
     }
-    m_pTextArea->m_State = lyt::Object::STATE_CHANGED;
+    SetChanged(m_pTextArea);
     switch (m_pButton2->m_Control.GetSelectedIndex()) {
     case 0:
         m_pPageWidget->ResetArrows();
         if (m_pArrow != NULL) {
-            m_pArrow->m_State = lyt::Object::STATE_CHANGED;
+            SetChanged(m_pArrow);
         }
         Change(&BsSkb::State_WaitCancel);
         break;
@@ -1114,15 +1127,15 @@ void BsSkb::State_Preview2()
     m_pKeySetSelect->GetRootPane()->SetTranslate(position);
     if (m_pArrow != NULL) {
         m_pArrow->GetRootPane()->SetTranslate(position);
-        m_pArrow->m_State = lyt::Object::STATE_CHANGED;
+        SetChanged(m_pArrow);
     }
     if (m_KeySetKind == KEY_SET_GRID) {
         m_pGridArrow->GetRootPane()->SetTranslate(position);
-        m_pGridArrow->m_State = lyt::Object::STATE_CHANGED;
+        SetChanged(m_pGridArrow);
     }
-    m_pKeySet->GetLayout()->m_State = lyt::Object::STATE_CHANGED;
-    m_pBg->m_State = lyt::Object::STATE_CHANGED;
-    m_pKeySetSelect->m_State = lyt::Object::STATE_CHANGED;
+    SetChanged(m_pKeySet->GetLayout());
+    SetChanged(m_pBg);
+    SetChanged(m_pKeySetSelect);
     if (m_pBgOutAnim->m_State == ut::FrameController::STATE_STOPPING) {
         BsMenuTab::s_Flags &= ~BsMenuTab::FLAG_40;
         m_pPageWidget->ResetArrows();
@@ -1206,8 +1219,7 @@ void BsSkb::State_Preview()
         Change(&BsSkb::State_MelodyPlay);
         return;
     }
-    ButtonActionControl* control = &m_pButton2->m_Control;
-    if (control->IsSelectOkDone() || (control->m_pFunc == &ButtonActionControl::State_Selecting)) {
+    if (IsOkSelected(m_pButton2->m_Control)) {
         Change(&BsSkb::State_Rewrite0);
     }
 }
@@ -1271,15 +1283,15 @@ void BsSkb::State_Rewrite2()
     m_pKeySetSelect->GetRootPane()->SetTranslate(position);
     if (m_pArrow != NULL) {
         m_pArrow->GetRootPane()->SetTranslate(position);
-        m_pArrow->m_State = lyt::Object::STATE_CHANGED;
+        SetChanged(m_pArrow);
     }
     if (m_KeySetKind == KEY_SET_GRID) {
         m_pGridArrow->GetRootPane()->SetTranslate(position);
-        m_pGridArrow->m_State = lyt::Object::STATE_CHANGED;
+        SetChanged(m_pGridArrow);
     }
-    m_pKeySet->GetLayout()->m_State = lyt::Object::STATE_CHANGED;
-    m_pBg->m_State = lyt::Object::STATE_CHANGED;
-    m_pKeySetSelect->m_State = lyt::Object::STATE_CHANGED;
+    SetChanged(m_pKeySet->GetLayout());
+    SetChanged(m_pBg);
+    SetChanged(m_pKeySetSelect);
     if (m_pBgInAnim->m_State == ut::FrameController::STATE_STOPPING) {
         Change(&BsSkb::State_Rewrite3);
     }
@@ -1288,7 +1300,7 @@ void BsSkb::State_Rewrite2()
 // 0x0057ED94
 void BsSkb::State_PreviewEnd()
 {
-    m_pTextArea->m_State = lyt::Object::STATE_CHANGED;
+    SetChanged(m_pTextArea);
     if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
         static_cast<lyt::TextAreaMail*>(m_pTextArea)->CheckText();
     }
@@ -1339,7 +1351,7 @@ void BsSkb::Enter_Preview2()
         textArea->SetIndicatorVisible(false);
         textArea->vf_0x58(true, false);
     }
-    m_pBg->m_State = lyt::Object::STATE_CHANGED;
+    SetChanged(m_pBg);
 }
 
 // 0x0057FA94
@@ -1372,7 +1384,7 @@ void BsSkb::Enter_Rewrite1()
 void BsSkb::Enter_Rewrite2()
 {
     m_pBgInAnim->Restart();
-    m_pBg->m_State = lyt::Object::STATE_CHANGED;
+    SetChanged(m_pBg);
     if (m_KeySetKind == KEY_SET_GRID) {
         for (s32 i = 0; i < 2; i++) {
             m_pGridArrowAnims[i]->ApplyFrame(m_pGridArrowAnims[i]->m_EndFrame);
@@ -1677,10 +1689,10 @@ oml::framework::Result BsSkb::Initialize()
             sys::g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS_2) {
             SetFlagVisible(m_pKeySetSelect->GetRootPane(), false);
         }
-        m_pBg->m_State = lyt::Object::STATE_CHANGED;
-        m_pTextArea->m_State = lyt::Object::STATE_CHANGED;
-        m_pKeySetSelect->m_State = lyt::Object::STATE_CHANGED;
-        m_pGridArrow->m_State = lyt::Object::STATE_CHANGED;
+        SetChanged(m_pBg);
+        SetChanged(m_pTextArea);
+        SetChanged(m_pKeySetSelect);
+        SetChanged(m_pGridArrow);
         for (s32 i = 0; i < 4; i++) {
             gui::RadioButton::Description desc;
             desc.pLayout = m_pKeySetSelect;
@@ -2030,8 +2042,8 @@ void BsSkb::OnEvent(gui::Widget* sender, s32 event, s32 value)
     if (m_pKeySet != NULL) {
         m_pKeySet->OnEvent(sender, event);
         if (m_pKeySet->m_IsHandled == true) {
-            m_pKeySet->GetLayout()->m_State = lyt::Object::STATE_CHANGED;
-            m_pTextArea->m_State = lyt::Object::STATE_CHANGED;
+            SetChanged(m_pKeySet->GetLayout());
+            SetChanged(m_pTextArea);
         }
     }
 }

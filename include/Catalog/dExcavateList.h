@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "List/dInstSelect.h"
+#include "List/dCatalogWord.h"
 #include "List/dTab.h"
 #include "script/dWordFix.h"
 
@@ -30,7 +31,7 @@ public:
     }
     bool IsDeciding() // 0x00713078 slot 0x1C
     {
-        return m_Control.IsSelectOkDone() || m_Control.IsSelectOkOngoing() || m_Tab.IsBusy();
+        return IsChoosing(m_Control) || m_Tab.IsBusy();
     }
     s32 GetSelectedId() const // 0x007130EC slot 0x20
     {
@@ -55,8 +56,8 @@ public:
     script::WordFix<33>* m_pNames[TAB_NUM];         // 0x1A30
     u16* m_pIds[TAB_NUM];                           // 0x1A38
     s32 m_ItemNums[TAB_NUM];                        // 0x1A40
-    script::WordFix<33> m_HaniwaNames[HANIWA_MAX];  // 0x1A48 gyroids
-    script::WordFix<33> m_FossilNames[FOSSIL_MAX];  // 0x495C
+    CatalogWord m_HaniwaNames[HANIWA_MAX];  // 0x1A48 gyroids
+    CatalogWord m_FossilNames[FOSSIL_MAX];  // 0x495C
     u16 m_HaniwaIds[HANIWA_MAX];                    // 0x6170
     u16 m_FossilIds[FOSSIL_MAX];                    // 0x6276
     s32 m_ShownTab;                                 // 0x62FC the tab whose items are shown

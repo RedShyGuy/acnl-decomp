@@ -15,6 +15,7 @@ MigrationReceiver::ScanBuf::~ScanBuf()
 // 0x002CFA60 slot 0x08
 void* MigrationReceiver::ScanBuf::GetBuffer()
 {
+    return m_Buffer;
 }
 
 // 0x0071FF74 slot 0x0C

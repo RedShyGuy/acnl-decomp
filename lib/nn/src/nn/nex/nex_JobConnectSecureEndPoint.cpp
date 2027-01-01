@@ -279,7 +279,7 @@ nn::nex::JobConnectSecureEndPoint::JobConnectSecureEndPoint(nn::nex::SecureEndPo
                                                             nn::nex::Buffer* pReplyData, nn::nex::EndPoint::CompletionCallback pCallback, const nn::nex::UserContext& context,
                                                             unsigned int timeout)
     : Job(static_cast<JobType>(2), DebugString()), m_TicketContext(NULL), m_URLContext(NULL), m_pEndPoint(pEndPoint), m_URL(*pURL), m_pReplyData(pReplyData),
-      m_pCallback(pCallback), m_Context(context), m_Deadline(0), m_pConnectJob(NULL)
+      m_pCallback(pCallback), m_Context(context), m_Deadline(), m_pConnectJob(NULL)
 {
     m_Step = STEP_PARSE_URL;
     m_Deadline = Time::ConvertTimeoutToDeadline(timeout);

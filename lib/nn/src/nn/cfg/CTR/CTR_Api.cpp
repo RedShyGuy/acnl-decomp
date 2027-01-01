@@ -27,13 +27,6 @@ const size_t USER_NAME_BLOCK_SIZE = 0x1C;
 const uptr CONFIG_MEMORY_ENVINFO = 0x1FF80014;
 
 // the blocks as the getters read them (names are ours)
-struct CountryInfo
-{
-    u8 unknown0[2];  // 0x0
-    u8 province;     // 0x2
-    u8 country;      // 0x3, CfgCountryCode
-};
-
 struct DebugModeInfo
 {
     u8 unknown0;           // 0x0
@@ -47,11 +40,6 @@ struct EulaVersion
     u16 agreed; // 0x0
     u16 latest; // 0x2
 };
-
-// the defaults before a read (ARMCC loads them from .rodata at 0x008B3354)
-const Birthday DEFAULT_BIRTHDAY = {1, 1};
-const u8 DEFAULT_LANGUAGE = 0xFF;
-const CountryInfo DEFAULT_COUNTRY_INFO = {{0xFF, 0xFF}, 0xFF, 0xFF};
 
 // the languages of the regions (bits of CfgLanguageCode)
 const u32 LANGUAGES_JPN = 1 << CFG_LANGUAGE_JA;
@@ -86,7 +74,19 @@ inline bool IsRetailUnit()
     return *reinterpret_cast<volatile u8*>(CONFIG_MEMORY_ENVINFO) & 1;
 }
 
+// a debug console reads the block through its own port
+template <typename T>
+inline void GetConfigBlock(T* buffer, u32 blockId)
+{
+    nn::err::CTR::ThrowFatalErrAllIfFailure(detail::GetConfig(buffer, sizeof(T), blockId));
+}
+
 } // namespace
+
+// the defaults before a read (ARMCC loads them from .rodata; names are ours), defined at the end of the file
+extern const Birthday DEFAULT_BIRTHDAY;
+extern const u8 DEFAULT_LANGUAGE;
+extern const SimpleAddressId DEFAULT_ADDRESS_ID;
 
 // the code tables (names are ours)
 // 0x0097E840
@@ -138,8 +138,9 @@ nn::cfg::CTR::CfgRegionCode GetRegion()
 // 0x0011E0A4 | fefates:bytes-fuzzy [tier B]
 nn::cfg::CTR::CfgLanguageCode GetLanguage()
 {
-    u8 language = DEFAULT_LANGUAGE;
-    GetConfigOrThrow(&language, sizeof(language), BLOCK_LANGUAGE);
+    u8 block = DEFAULT_LANGUAGE;
+    GetConfigOrThrow(&block, sizeof(block), BLOCK_LANGUAGE);
+    u8 language = block;
     CfgRegionCode region = detail::GetRegion();
     bool isOfRegion;
     switch (region) {
@@ -170,6 +171,8 @@ nn::cfg::CTR::CfgLanguageCode GetLanguage()
     }
     // the language of the region
     switch (region) {
+    default:
+        return CFG_LANGUAGE_JA;
     case CFG_REGION_USA:
     case CFG_REGION_EUR:
         return CFG_LANGUAGE_EN;
@@ -179,8 +182,6 @@ nn::cfg::CTR::CfgLanguageCode GetLanguage()
         return CFG_LANGUAGE_KO;
     case CFG_REGION_TWN:
         return CFG_LANGUAGE_TW;
-    default:
-        return CFG_LANGUAGE_JA;
     }
 }
 
@@ -197,7 +198,7 @@ bool IsDebugMode()
     if (result.IsFailure()) {
         nn::err::CTR::ThrowFatalErrAllIfFailure(result);
     }
-    GetConfigOrThrow(&info, sizeof(info), BLOCK_DEBUG_MODE);
+    GetConfigBlock(&info, BLOCK_DEBUG_MODE);
     detail::FinalizeProperPort(port);
     if (info.flags & 1) {
         return true;
@@ -218,7 +219,7 @@ u8 GetFsLatencyEmulationParam()
     if (result.IsFailure()) {
         nn::err::CTR::ThrowFatalErrAllIfFailure(result);
     }
-    GetConfigOrThrow(&info, sizeof(info), BLOCK_DEBUG_MODE);
+    GetConfigBlock(&info, BLOCK_DEBUG_MODE);
     detail::FinalizeProperPort(port);
     return info.fsLatencyEmulation;
 }
@@ -226,9 +227,9 @@ u8 GetFsLatencyEmulationParam()
 // 0x00350AE8 | nintendogs:bytes [tier A]
 nn::cfg::CTR::CfgCountryCode GetCountry()
 {
-    CountryInfo info = DEFAULT_COUNTRY_INFO;
-    GetConfigOrThrow(&info, sizeof(info), BLOCK_COUNTRY_INFO);
-    return static_cast<CfgCountryCode>(info.country);
+    SimpleAddressId id = DEFAULT_ADDRESS_ID;
+    GetConfigOrThrow(&id, sizeof(id), BLOCK_COUNTRY_INFO);
+    return static_cast<CfgCountryCode>(id.id >> 24);
 }
 
 // 0x00350B24
@@ -265,7 +266,8 @@ bool IsAgreedEula()
     u8 minor = s_SystemMenuData.settings.eulaVersionMinor;
     u8 major = s_SystemMenuData.settings.eulaVersionMajor;
     s_SystemMenuDataLock.Exit();
-    return version.agreed >= static_cast<u16>(minor | (major << 8));
+    u16 latest = minor | (major << 8);
+    return version.agreed >= latest;
 }
 
 // 0x00350C2C | fefates:bytes [tier B]
@@ -335,18 +337,13 @@ s32 GetCoppacsState()
     GetConfigOrThrow(&coppacs, sizeof(coppacs), BLOCK_COPPACS);
     ParentalControlInfo info;
     GetConfigOrThrow(&info, sizeof(info), BLOCK_PARENTAL_CONTROL);
-    if (!coppacs.isEnabled) {
-        return COPPACS_STATE_OFF;
+    if (coppacs.isEnabled && IsCoppacsSupported()) {
+        if ((info.flags & ParentalControlInfo::FLAG_ENABLED) && coppacs.unknown01 != 0) {
+            return COPPACS_STATE_AUTHORIZED;
+        }
+        return COPPACS_STATE_ON;
     }
-    bool isCanadaOrUsa;
-    nn::err::CTR::ThrowFatalErrAllIfFailure(detail::GetRegionCanadaUSA(&isCanadaOrUsa));
-    if (!isCanadaOrUsa) {
-        return COPPACS_STATE_OFF;
-    }
-    if ((info.flags & ParentalControlInfo::FLAG_ENABLED) && coppacs.unknown01 != 0) {
-        return COPPACS_STATE_AUTHORIZED;
-    }
-    return COPPACS_STATE_ON;
+    return COPPACS_STATE_OFF;
 }
 
 // 0x00350E38 | fefates:bytes [tier B]
@@ -379,6 +376,13 @@ bool CheckParentalControlPinCode(const char* pinCode)
     }
     return true;
 }
+
+// 0x008B3354
+extern const Birthday __attribute__((section(".constdata.cfg_birthday"))) DEFAULT_BIRTHDAY = {1, 1};
+// 0x008B3356
+extern const u8 __attribute__((section(".constdata.cfg_language"))) DEFAULT_LANGUAGE = CFG_LANGUAGE_JA;
+// 0x008B3358
+extern const SimpleAddressId __attribute__((section(".constdata.cfg_address"))) DEFAULT_ADDRESS_ID = {0xFFFFFFFF};
 
 } // namespace CTR
 } // namespace cfg

@@ -19,6 +19,14 @@
 #include "sead/seadWFixedSafeString.h"
 #include "sys/dSwkbd.h"
 
+// The empty base destructor is defined inline here so that ARMCC inlines it into the destructor below
+// (the original's ~TextAreaOneLineComTitle calls ~TextArea directly, without going through ~TextAreaOneLine).
+namespace lyt {
+inline TextAreaOneLine::~TextAreaOneLine()
+{
+}
+}
+
 namespace {
 // the address is shown in three parts of four characters
 const s32 ADDRESS_PART_NUM = 3;

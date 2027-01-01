@@ -14,11 +14,11 @@ const u32 SLOT_MINI_GAME_1 = 4;
 bool AddMiniGame0MeowCoupons(u32 coupons)
 {
     SvPlayer* player = SvGetCurrentPlayer();
-    if (player == NULL || !player->playerFlags.unk_0x2B_5) {
-        return false;
+    if (player != NULL && static_cast<s32>(player->playerFlags.byte0x2B << 26) < 0) {
+        player->meowCouponData.unk_0x8[SLOT_MINI_GAME_0].Add(coupons, MAX_COUPONS);
+        return true;
     }
-    player->meowCouponData.unk_0x8[SLOT_MINI_GAME_0].Add(coupons, MAX_COUPONS);
-    return true;
+    return false;
 }
 
 // 0x00180B24 (name is ours)

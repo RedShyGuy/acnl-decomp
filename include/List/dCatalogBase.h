@@ -120,6 +120,8 @@ public:
     bool Setup(ssys::ma::lyt::ArcResAccReader* arcReader, sead::Heap* heap); // 0x001C51E0
     // the items are counted again and the list starts at its scroll
     void Reset(); // 0x001C55A0
+    // (inline, name is ours) the list fades to other items
+    void StartListFade() { Change(&CatalogBase::State_ListFadeOut); }
     void StartIn(); // 0x001C5998
     void StartOut(); // 0x001C5AD8
 

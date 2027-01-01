@@ -32,20 +32,10 @@ CFLiDatabase* s_pDatabase = NULL;
 // 0x009761C0
 u8* s_pMemoryDatabase = NULL;
 
-// the resource archive (names are ours)
-// 0x00976288
-bool s_NandContentMounted = false;
-// 0x0097628C
-u32 s_ResFileSize = 0;
-// 0x00976290
-CFLiDevice* s_pResourceDevice = NULL;
 
 // 0x00AE5AC0
 CFLiOfficialData s_OfficialData;
 
-// how the model axes map to the ones of the program (names are ours)
-// 0x009761D8
-u8 s_Axis[8] = {0, 0, 0, 1, 2, 0, 0, 0};
 // 0x008A3CE4
 const u8 s_DefaultAxis[8] = {0, 0, 0, 1, 2, 0, 0, 0};
 
@@ -54,11 +44,6 @@ namespace {
 const u32 MAGIC_CFOG = 0x474F4643;
 const u32 MAGIC_CFHE = 0x45484643;
 const u32 MAGIC_CFRA = 0x41524643;
-
-// the content of the resource archive and the buffer to mount it (names are ours)
-const u64 RESOURCE_CONTENT_ID = 0x0004009B00010202;
-// 0x00AE5D40
-u8 s_ResourceMountBuffer[0x80];
 
 // marks an asynchronous operation (inline; name is ours)
 inline void BeginWorking()
@@ -170,26 +155,6 @@ u8 CFLi_IsDatabaseRepairable()
     return s_DatabaseRepairable;
 }
 
-// 0x00155B94 (name is ours)
-s32 CFLi_MountNandContent()
-{
-    if (s_NandContentMounted) {
-        return CFL_RESULT_SUCCESS;
-    }
-    size_t size = nn::fs::GetContentRequiredMemorySize(nn::fs::MEDIA_TYPE_NAND, RESOURCE_CONTENT_ID, 0, 2, 2);
-    if (size > sizeof(s_ResourceMountBuffer)) {
-        nndbgPanic();
-    }
-    nn::Result result = nn::fs::MountContent("$CFLRES:", nn::fs::MEDIA_TYPE_NAND, RESOURCE_CONTENT_ID, 0, 2, 2,
-                                             s_ResourceMountBuffer, sizeof(s_ResourceMountBuffer), false);
-    if (result.IsSuccess()) {
-        s_NandContentMounted = true;
-        return CFL_RESULT_SUCCESS;
-    }
-    nn::err::CTR::ThrowFatalErrAllIfFailure(result);
-    return CFL_RESULT_FILE_ERROR;
-}
-
 // 0x00154568 (name is ours)
 s32 CFLi_DeleteFile(const char* path)
 {
@@ -234,15 +199,6 @@ s32 CFLi_MountNandSharedExt()
     return CFL_RESULT_FILE_ERROR;
 }
 
-// 0x00135F18 | nintendogs:bytes [confirmed by mk7dlp] [tier A]
-void CFLi_UnmountNandContent()
-{
-    if (s_NandContentMounted) {
-        nn::fs::Unmount("$CFLRES:");
-        s_NandContentMounted = false;
-    }
-}
-
 // 0x00155504 | nintendogs:bytes [tier B]
 void CFLi_InitializeResLoader()
 {
@@ -258,19 +214,6 @@ void CFLi_InitializeResLoader()
     loader->cached = false;
     loader->size = 0;
     loader->data = NULL;
-}
-
-// 0x00155564 | nintendogs:bytes [confirmed by mk7dlp] [tier A]
-void CFLi_InitializeResourceDevice(void** buffer, u32* bufferSize)
-{
-    s_pResourceDevice = CFLi_InitializeDevice(buffer, bufferSize, "$CFLRES:/CFL_Res.dat", CFLi_GetDeviceInterfaceFile());
-}
-
-// 0x00135EF8 | nintendogs:bytes [confirmed by mk7dlp] [tier A]
-void CFLi_FinalizeResourceDevice()
-{
-    CFLi_DestroyDevice(s_pResourceDevice);
-    s_pResourceDevice = NULL;
 }
 
 // 0x00155240 | nintendogs:callseq [tier C]
@@ -1214,6 +1157,67 @@ s32 CFLi_AddRecentDBCharInfo(const CFLiCharInfo* info)
 }
 } // extern "C"
 
+// 0x00171834 (name is ours)
+s32 CFLi_MemoryDeviceRead(CFLiDevice* device, void* buffer, u32 size)
+{
+    CFLiMemoryDevice* memory = reinterpret_cast<CFLiMemoryDevice*>(device);
+    u32 length = memory->position + size <= memory->size ? size : memory->size - memory->position;
+    if (length != 0) {
+        std::memcpy(buffer, s_pMemoryDatabase + memory->position, length);
+    }
+    device->status = CFL_RESULT_SUCCESS;
+    device->value = length;
+    return CFL_RESULT_SUCCESS;
+}
+
+// 0x001742D4 (name is ours)
+s32 CFLi_MemoryDeviceWrite(CFLiDevice* device, const void* buffer, u32 size, bool)
+{
+    CFLiMemoryDevice* memory = reinterpret_cast<CFLiMemoryDevice*>(device);
+    u32 position = memory->position;
+    u32 length = position + size <= memory->size ? size : memory->size - position;
+    if (length != 0) {
+        std::memcpy(s_pMemoryDatabase + position, buffer, length);
+    }
+    device->status = CFL_RESULT_SUCCESS;
+    device->value = length;
+    return CFL_RESULT_SUCCESS;
+}
+
+// the check of CFL_IsAvailableOfficialData, inlined here as in the original
+inline bool IsAvailableOfficialData(u16 index)
+{
+    bool available = false;
+    if (index < CFL_DATABASE_OWNED_NUM && CFLi_GetDatabaseData(index, true) != NULL) {
+        available = true;
+    }
+    return available;
+}
+
+// 0x00153DF4 | nintendogs:bytes-fuzzy [tier B]
+bool CFL_SearchOfficialData(u16* index, const CFLiCreateID* id)
+{
+    bool found = false;
+    if (id == NULL || !CFL_IsAvailable()) {
+        return found;
+    }
+    CFLiDatabase* db = s_pDatabase;
+    if (db == NULL || CFLi_GetFileBroken(1) || CFLi_GetFileBroken(0)) {
+        return found;
+    }
+    const CFLiMiiDataOfficial* owned = db->official.owned;
+    for (int i = 0; i < CFL_DATABASE_OWNED_NUM; i++) {
+        if (IsAvailableOfficialData(i) && CFLi_IsSameMiiID(&owned[i].core.createID, id)) {
+            found = true;
+            if (index != NULL) {
+                *index = i;
+            }
+            break;
+        }
+    }
+    return found;
+}
+
 // the axes of the model in the order of the program (name is ours)
 // 0x007C6DD0 (name is ours)
 void CFLi_ApplyAxis(f32* v)
@@ -1235,52 +1239,3 @@ void CFLi_ApplyAxis(f32* v)
     v[s_Axis[4]] = z;
 }
 
-// the size of CFL_Res.dat, 0 if the content cannot be mounted (name is ours)
-// 0x00153098 (name is ours)
-u32 CFL_GetResFileSize()
-{
-    u32 size = 0;
-    if (CFLi_MountNandContent() != CFL_RESULT_SUCCESS) {
-        return size;
-    }
-    if (s_ResFileSize != 0) {
-        return s_ResFileSize;
-    }
-    nn::fs::FileInputStream stream;
-    nn::Result result = stream.TryInitialize("$CFLRES:/CFL_Res.dat");
-    if (result.IsSuccess()) {
-        s64 fileSize;
-        nn::err::CTR::ThrowFatalErrAllIfFailure(stream.FileBase::TryGetSize(&fileSize));
-        size = fileSize;
-        stream.Finalize();
-        s_ResFileSize = size;
-    } else {
-        nn::err::CTR::ThrowFatalErrAllIfFailure(result);
-    }
-    return size;
-}
-
-// reads CFL_Res.dat into the buffer (name is ours)
-// 0x00153794 (name is ours)
-s32 CFL_LoadResFile(void* buffer)
-{
-    s32 status = CFL_RESULT_BROKEN;
-    if (CFLi_MountNandContent() != CFL_RESULT_SUCCESS) {
-        return status;
-    }
-    nn::fs::FileInputStream stream;
-    nn::Result result = stream.TryInitialize("$CFLRES:/CFL_Res.dat");
-    if (result.IsSuccess()) {
-        s64 fileSize;
-        nn::err::CTR::ThrowFatalErrAllIfFailure(stream.FileBase::TryGetSize(&fileSize));
-        s32 size = fileSize;
-        s32 readSize;
-        result = stream.FileBase::TryRead(&readSize, buffer, size);
-        if (result.IsSuccess() && readSize == size) {
-            status = CFL_RESULT_SUCCESS;
-        }
-        stream.Finalize();
-    }
-    nn::err::CTR::ThrowFatalErrAllIfFailure(result);
-    return status;
-}

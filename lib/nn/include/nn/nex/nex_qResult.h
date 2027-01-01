@@ -24,7 +24,7 @@ public:
     qResult(); // 0x003D4030 | mk7dlp:callseq-callee [tier A]
     qResult(const bool& isSuccess); // 0x003D3FDC | fefates:callgraph [tier C]
     qResult(const int& code); // 0x003D4010 | mk7dlp:callgraph [tier A]
-    qResult(const qResult& other) : m_Code(other.m_Code), m_pFile(other.m_pFile), m_Line(other.m_Line) {}
+    ~qResult() {}
     nn::nex::qResult& operator=(const nn::nex::qResult& other); // 0x003D4054 | mk7dlp:callgraph [tier A]
     // (inline; it notes its own place too)
     nn::nex::qResult& operator=(const bool& isSuccess)

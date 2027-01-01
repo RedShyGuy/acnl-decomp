@@ -14,7 +14,7 @@ TreeNode* ReadTreeNode(Recognizer* rec)
         return NULL;
     }
     rec->treeNodeCursor = node + 1;
-    if (rec->treeFileSize < ++rec->treeFileUsed) {
+    if (static_cast<s32>(rec->treeFileSize) < static_cast<s32>(++rec->treeFileUsed)) {
         return NULL;
     }
     if (*rec->treeCursor++ == 0) {
@@ -36,13 +36,13 @@ TreeNode* ReadTreeNode(Recognizer* rec)
         case 'W':
             break;
         case 'P':
-            if (rec->treeFileSize < ++rec->treeFileUsed) {
+            if (static_cast<s32>(rec->treeFileSize) < static_cast<s32>(++rec->treeFileUsed)) {
                 return NULL;
             }
             current->value = reinterpret_cast<const void*>(static_cast<uintptr_t>(*rec->treeCursor++));
             break;
         case 'C':
-            if (rec->treeFileSize < ++rec->treeFileUsed) {
+            if (static_cast<s32>(rec->treeFileSize) < static_cast<s32>(++rec->treeFileUsed)) {
                 return NULL;
             }
             current->value = &rec->phoneSets[*rec->treeCursor++];
@@ -66,12 +66,13 @@ TreeNode* ReadTreeNode(Recognizer* rec)
 // 0x007B86EC
 void NumberLeaves(Recognizer* rec, TreeNode* node)
 {
-    while (node->yes != NULL) {
+    if (node->yes != NULL) {
         NumberLeaves(rec, node->yes);
-        node = node->no;
+        NumberLeaves(rec, node->no);
+    } else {
+        node->leaf = rec->leafCount;
+        rec->leafCount++;
     }
-    node->leaf = rec->leafCount;
-    rec->leafCount++;
 }
 
 namespace {
@@ -282,7 +283,7 @@ inline bool LanguageTablesReady(Recognizer* rec, u8 language)
 
 // a debug message of the library, empty in this build (armlink folded it with another empty function)
 // 0x0014E1EC (folded)
-void DebugMessage(s32, u32)
+__declspec(noinline) void DebugMessage(s32, u32)
 {
     // empty (in the original too)
 }
@@ -300,7 +301,7 @@ void DctInitialize(Dct* dct, s32, s32 inputNum)
     dct->outputNum = 12;
     dct->_8 = 12;
     dct->inputNum = inputNum;
-    for (s32 i = 0; i < inputNum; i++) {
+    for (s32 i = 0; i < dct->inputNum; i++) {
         dct->logBand[i] = 1;
     }
 }
@@ -594,15 +595,81 @@ s32 PriorGetTotalStates(const PhoneTree* tree)
 // 0x0016153C
 s32 PriorGetEdgeStates(const PhoneTree* tree, const PhoneInfo* phones, s32* states)
 {
-    s32 base = tree->silencePhone;
-    s32 num = phones[base].stateNum - 2;
-    for (s32 i = num - 1; i >= 0; i--) {
-        states[i] = tree->firstLeaves[base] + tree->leafOffset + i;
+    s32 num = phones[tree->silencePhone].stateNum - 2;
+    s32 i = num;
+    while (i-- > 0) {
+        states[i] = tree->firstLeaves[tree->silencePhone] + tree->leafOffset + i;
     }
     return num;
 }
 
+namespace {
+// the index of the phone in the set, -1 if it is not in it
+inline s32 FindPhone(u8 phone, const PhoneSet* set)
+{
+    const u8* phones = set->phones;
+    for (s32 i = 0; i < set->num; i++) {
+        if (*phones++ == phone) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// the same for a question about a single phone
+inline s32 MatchPhone(u8 value, u32 phone)
+{
+    return value == phone ? 0 : -1;
+}
+
 // the leaf of a tree: the questions look at the phone and its neighbours
+inline s32 FindLeaf(const PhoneTree* tree, const TreeNode* node, const u8* classes, s32 state)
+{
+    while (node->yes != NULL) {
+        const TreeQuestion* question = node->question;
+        bool isYes;
+        switch (question->kind) {
+        case 'C': {
+            s32 index;
+            if (static_cast<u32>(question->position + 1) >= 3) {
+                index = FindPhone(tree->silenceClass, static_cast<const PhoneSet*>(question->value));
+            } else {
+                index = FindPhone(classes[question->position + 1], static_cast<const PhoneSet*>(question->value));
+            }
+            isYes = index >= 0;
+            break;
+        }
+        case 'P': {
+            u8 value = reinterpret_cast<uintptr_t>(question->value);
+            s32 index;
+            if (static_cast<u32>(question->position + 1) >= 3) {
+                index = MatchPhone(value, tree->silenceClass);
+            } else {
+                index = MatchPhone(value, classes[question->position + 1]);
+            }
+            isYes = index >= 0;
+            break;
+        }
+        case 'M':
+            isYes = question->position > state;
+            break;
+        case 'G':
+            isYes = static_cast<u8>(question->position) == 1;
+            break;
+        case 'W': {
+            s32 isEdge = classes[0] == tree->silenceClass || classes[2] == tree->silenceClass;
+            isYes = isEdge == question->position;
+            break;
+        }
+        default:
+            return -1;
+        }
+        node = isYes ? node->yes : node->no;
+    }
+    return node->leaf;
+}
+} // namespace
+
 // 0x001615E0
 s32 PriorGetStates(const PhoneTree* tree, const PhoneInfo* phones, const u8* context, s32* states)
 {
@@ -616,58 +683,15 @@ s32 PriorGetStates(const PhoneTree* tree, const PhoneInfo* phones, const u8* con
     classes[1] = tree->map[context[1]];
     classes[0] = tree->map[context[0]];
     if (classes[1] == 255 || classes[1] == static_cast<u32>(tree->silenceClass)) {
-        for (s32 i = num - 1; i >= 0; i--) {
+        s32 i = num;
+        while (i-- > 0) {
             states[i] = tree->firstLeaves[center] + tree->leafOffset + i;
         }
         return num;
     }
-    for (s32 i = num - 1; i >= 0; i--) {
-        const TreeNode* node = tree->trees[classes[1]];
-        s32 leaf;
-        while (node->yes != NULL) {
-            const TreeQuestion* question = node->question;
-            bool isYes = false;
-            switch (question->kind) {
-            case 'C': {
-                u32 phone = static_cast<u32>(question->position + 1) < 3 ? classes[question->position + 1]
-                                                                         : tree->silenceClass & 0xFF;
-                const PhoneSet* set = static_cast<const PhoneSet*>(question->value);
-                s32 j;
-                for (j = 0; j < set->num; j++) {
-                    if (set->phones[j] == phone) {
-                        break;
-                    }
-                }
-                isYes = j < set->num;
-                break;
-            }
-            case 'P': {
-                u32 value = reinterpret_cast<uintptr_t>(question->value) & 0xFF;
-                u32 phone = static_cast<u32>(question->position + 1) < 3 ? classes[question->position + 1]
-                                                                         : tree->silenceClass;
-                isYes = value == phone;
-                break;
-            }
-            case 'M':
-                isYes = question->position > i;
-                break;
-            case 'G':
-                isYes = static_cast<u8>(question->position) == 1;
-                break;
-            case 'W': {
-                s32 isEdge = classes[0] == tree->silenceClass || classes[2] == tree->silenceClass;
-                isYes = isEdge == question->position;
-                break;
-            }
-            default:
-                leaf = -1;
-                goto store;
-            }
-            node = isYes ? node->yes : node->no;
-        }
-        leaf = node->leaf;
-    store:
-        states[i] = leaf;
+    u32 i = num;
+    while (i-- > 0) {
+        states[i] = FindLeaf(tree, tree->trees[classes[1]], classes, i);
     }
     return num;
 }

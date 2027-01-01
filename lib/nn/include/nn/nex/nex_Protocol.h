@@ -6,6 +6,9 @@
 
 namespace nn {
 namespace nex {
+const wchar_t PROTOCOL_NAME[] = L"Protocol";
+const wchar_t SYSTEM_COMPONENT_NAME[] = L"SystemComponent";
+
 class CallContext;
 class CallProtocolMethodOperation;
 class EndPoint;
@@ -47,9 +50,13 @@ public:
 
     // (inline in the original; Protocol.cpp)
     explicit Protocol(u32 flags)
-        : SystemComponent(String(L"<unknown>")), m_ProtocolId(0), m_pConnection(NULL), m_pBroker(NULL), m_Flags(flags), m_pEndPoint(NULL),
-          m_IsEndPointKept(false), m_PrincipalId(0), m_ConnectionId(0)
+        : SystemComponent(String(L"<unknown>")), m_ProtocolId(0), m_pBroker(NULL), m_Flags(flags), m_pEndPoint(NULL)
     {
+        // (assigned here: the order of the stores of the original)
+        m_pConnection = NULL;
+        m_IsEndPointKept = false;
+        m_PrincipalId = 0;
+        m_ConnectionId = 0;
     }
 
     virtual bool BeginInitialization(); // 0x003D5D8C slot 0x20 | fefates:bytes [tier B]

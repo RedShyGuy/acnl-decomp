@@ -585,7 +585,7 @@ void nn::pia::local::LocalNetworkManager::Finalize()
 void nn::pia::local::LocalNetworkManager::SetReceiveTime(const nn::pia::common::Time& time)
 {
     common::CriticalSection::ScopedLock lock(m_ReceiveTimeCriticalSection);
-    m_ReceiveTime = time;
+    m_ReceiveTime.m_Tick = time.m_Tick;
 }
 
 // 0x00419C4C | fefates:bytes [tier B]
@@ -595,7 +595,7 @@ nn::pia::local::LocalNetworkManager::LocalNetworkManager()
       m_pConnectionStatus(NULL), m_ApplicationDataCriticalSection(-1), m_pApplicationData(NULL), m_ApplicationDataSize(0), m_SystemDataCriticalSection(-1),
       m_pSystemData(NULL), m_Unknown0x1238(0), m_Unknown0x123C(0), m_SessionId(0), m_DisconnectedTransportIdBitmap(0), m_pEventJob(NULL),
       m_pEventCheckBackgroundJob(NULL), m_pReceiveFromJob(NULL), m_pSendSystemMessageBackgroundJob(NULL), m_pParseSystemMessageJob(NULL),
-      m_pCallContext(NULL), m_ReceiveTimeCriticalSection(-1), m_ReceiveTime(), m_Unknown0x1278(true), m_HostTransportIdBitmap(0), m_SendQueueCriticalSection(-1),
+      m_pCallContext(NULL), m_ReceiveTimeCriticalSection(-1), m_ReceiveTime(0), m_Unknown0x1278(true), m_HostTransportIdBitmap(0), m_SendQueueCriticalSection(-1),
       m_SendQueueNum(0), m_IsSendQueueUpdated(false), m_ReceiveQueueCriticalSection(-1), m_ReceiveQueueNum(0), m_IsReceiveQueueUpdated(false),
       m_EventCriticalSection(-1), m_IsEventSignaled(false), m_IsSessionStarted(false)
 {
@@ -633,10 +633,13 @@ u8 nn::pia::local::LocalNetworkManager::GetApplicationVersion() const
 void nn::pia::local::LocalNetworkManager::RemoveBeaconSystemData(void* pBuffer, const void* pBeacon, u32 size) const
 {
     if (LocalNetwork::s_pInstance->IsEnableHostMigration()) {
-        LocalNetwork::s_pInstance->m_pMigrationManager->RemoveBeaconSystemData(pBuffer, pBeacon, size);
-        return;
+        LocalMigrationManager* pMigrationManager = LocalNetwork::s_pInstance->m_pMigrationManager;
+        // (the original loads the manager before the arguments; without the barrier ARMCC moves them in front of the load)
+        __schedule_barrier();
+        pMigrationManager->RemoveBeaconSystemData(pBuffer, pBeacon, size);
+    } else {
+        nnnstdMemCpy(pBuffer, static_cast<const u8*>(pBeacon) + GetBeaconSystemDataSize(), size);
     }
-    nnnstdMemCpy(pBuffer, static_cast<const u8*>(pBeacon) + GetBeaconSystemDataSize(), size);
 }
 
 // 0x00730FB4 | fefates:bytes [tier B]
@@ -666,11 +669,14 @@ u8 nn::pia::local::LocalNetworkManager::ConvertLocalNodeIdToTransportId(u16 node
         return TRANSPORT_ID_ALL;
     }
     if (LocalNetwork::s_pInstance->IsEnableHostMigration()) {
-        return LocalNetwork::s_pInstance->m_pMigrationManager->ConvertLocalNodeIdToTransportId(nodeId);
+        LocalMigrationManager* pMigrationManager = LocalNetwork::s_pInstance->m_pMigrationManager;
+        // (the original loads the manager before the argument; without the barrier ARMCC moves the argument in front of the load)
+        __schedule_barrier();
+        return pMigrationManager->ConvertLocalNodeIdToTransportId(nodeId);
     }
-    for (u32 i = 0; i < NODE_NUM_MAX; i++) {
+    for (u8 i = 0; i < NODE_NUM_MAX; i++) {
         if (m_NodeIds[i] == nodeId) {
-            return static_cast<u8>(i + 1);
+            return i + 1;
         }
     }
     return TRANSPORT_ID_INVALID;
@@ -686,7 +692,10 @@ u16 nn::pia::local::LocalNetworkManager::ConvertTransportIdToLocalNodeId(u8 tran
         return m_InvalidNodeId;
     }
     if (LocalNetwork::s_pInstance->IsEnableHostMigration()) {
-        return LocalNetwork::s_pInstance->m_pMigrationManager->ConvertTransportIdToLocalNodeId(transportId);
+        LocalMigrationManager* pMigrationManager = LocalNetwork::s_pInstance->m_pMigrationManager;
+        // (the original loads the manager before the argument; without the barrier ARMCC moves the argument in front of the load)
+        __schedule_barrier();
+        return pMigrationManager->ConvertTransportIdToLocalNodeId(transportId);
     }
     return m_NodeIds[transportId - 1];
 }
@@ -701,12 +710,12 @@ bool nn::pia::local::LocalNetworkManager::IsWaitingUpdateSessionAckMessage() con
 u32 nn::pia::local::LocalNetworkManager::GetConnectedTransportIdBitmapFromHost(bool isLocalExcluded) const
 {
     u32 bitmap = 0;
-    for (u32 i = 0; i < NODE_NUM_MAX; i++) {
-        u32 bit = 1 << i;
-        if ((m_HostTransportIdBitmap & bit) == 0 || (isLocalExcluded && m_LocalTransportId == i + 1)) {
+    u32 num = NODE_NUM_MAX;
+    for (u32 i = 0; i < num; i++) {
+        if ((m_HostTransportIdBitmap & (1 << i)) == 0 || (isLocalExcluded && m_LocalTransportId == i + 1)) {
             continue;
         }
-        bitmap |= bit;
+        bitmap |= 1 << i;
     }
     return bitmap;
 }
@@ -732,10 +741,8 @@ bool nn::pia::local::LocalNetworkManager::IsClient() const
 // 0x00730F70
 u8 nn::pia::local::LocalNetworkManager::GetConnectedNodeNum()
 {
-    m_ConnectionStatusCriticalSection.Lock();
-    u8 num = m_pConnectionStatus->GetNodeCount();
-    m_ConnectionStatusCriticalSection.Unlock();
-    return num;
+    common::CriticalSection::ScopedLock lock(m_ConnectionStatusCriticalSection);
+    return m_pConnectionStatus->GetNodeCount();
 }
 
 } // namespace local

@@ -98,8 +98,9 @@ bool nn::nex::TransportAdapter::SetNetworkInterfaceInfo(nn::nex::InterfaceInfo* 
 {
     m_LocalAddress.m_SockAddr.m_Address = pInfo->m_Address;
     m_BroadcastAddress.m_SockAddr.m_Address = pInfo->m_BroadcastAddress;
-    m_Unknown0x28.SetAddress(L"0.0.0.0");
-    m_Unknown0x28.m_SockAddr.m_Port = ByteSwap16(0);
+    m_Unknown0x28.SetAddress(L"0.0.0.1");
+    s32 port = 0;
+    m_Unknown0x28.m_SockAddr.m_Port = ByteSwap16(port);
     return true;
 }
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "ssys/ma/dHeapAllocator.h"
 #include "state/dMode.h"
 
 namespace nfp {
@@ -12,7 +13,10 @@ public:
     class Delegate;
     class Step;
     Framework(); // ctor candidate(s) 0x0051CB24 (unverified)
-    virtual void vf_0x00(); // 0x0051CCB4 slot 0x00 | virtual slot, introduced by nfp::Framework
-    virtual void vf_0x04(); // 0x0051CC94 slot 0x04 | virtual slot, introduced by nfp::Framework
+    virtual ~Framework(); // 0x0051CCB4 slot 0x00
+    // 0x0051CC94 slot 0x04 (deleting dtor)
+
+    u8 m_Unknown[0x384 - sizeof(::state::Mode<nfp::Framework>)]; // 0x24 (members not yet decompiled)
+    ssys::ma::HeapAllocator m_Allocator; // 0x384
 };
 } // namespace nfp

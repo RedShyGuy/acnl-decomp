@@ -10,13 +10,10 @@ namespace sead {
 class Heap;
 } // namespace sead
 
-// the data of the current tour (names are ours; only what the code reads; the class name is from the RTTI of its
-// SingletonDisposer_)
-class TourData
+// the members of TourData. They are a base of their own: only so the code of the destructor in the SingletonDisposer_ is
+// that of the original (name is ours)
+struct TourDataMembers
 {
-public:
-    class SingletonDisposer_;
-
     // a fossil in a template hut of the Fossil Finder's Tour (an even hut; names are ours)
     struct HutFossil
     {
@@ -27,6 +24,37 @@ public:
     };
     // the fossils of one hut
     static const u32 HUT_FOSSIL_NUM = 4;
+
+    u8 _unknown0[0x10];
+    // the seed of the random numbers of the tour fields (the island huts); the functions of the tour read the part from
+    // here on (Func76F7E4)
+    u32 m_Seed;             // 0x010
+    // the item of the tour (the flower picking: the flower to pick; NAME_EMPTY: any)
+    SvFgName m_TourItem;    // 0x014
+    // the half of the places for treasures of the treasure hunt (isfactory::TreasureHuntBuilder::Setup1C)
+    s32 m_TreasurePairNum;  // 0x018
+    s8 m_Tour;              // 0x01C the tour (see GetTourType)
+    u8 m_Unknown1D;         // 0x01D (1: BsTimeBelWindow shows the bell counter on the tours of the types 2, 3 and 10)
+    s8 m_Unknown1E;         // 0x01E (BsTourMgr passes it to BsTimeBelWindow::StartTour: the minutes of the tour)
+    u8 _unknown1F[5];
+    union {
+        // the fossils of the even huts of the tour of type 9 (ishutfact2::FossilTemplateBuilder::SetupGrass)
+        HutFossil m_HutFossils[4][HUT_FOSSIL_NUM]; // 0x024
+        // the items of other tours (the maze reads 12; SvFgName::NAME_EMPTY: none)
+        u16 m_Items[0x60]; // 0x024
+    };
+    u8 _unknownE4[8];
+    SvFgName m_RentalTools[8]; // 0x0EC the box of the rental tools of the tour (Func76F648)
+    u8 m_State;             // 0x10C
+    u8 m_OceanSide;         // 0x10D
+};
+
+// the data of the current tour (names are ours; only what the code reads; the class name is from the RTTI of its
+// SingletonDisposer_)
+class TourData : public TourDataMembers
+{
+public:
+    class SingletonDisposer_;
 
     // the tours of the table of tours (m_Tour; a larger tour has the type TOUR_TYPE_HIDE_AND_SEEK)
     static const s8 TOUR_NUM = 64;
@@ -127,32 +155,13 @@ public:
 
     // (the SingletonDisposer_ clears it; name is ours)
     static TourData* s_pInstance;
-
-    u8 _unknown0[0x10];
-    // the seed of the random numbers of the tour fields (the island huts); the functions of the tour read the part from
-    // here on (Func76F7E4)
-    u32 m_Seed;             // 0x010
-    // the item of the tour (the flower picking: the flower to pick; NAME_EMPTY: any)
-    SvFgName m_TourItem;    // 0x014
-    // the half of the places for treasures of the treasure hunt (isfactory::TreasureHuntBuilder::Setup1C)
-    s32 m_TreasurePairNum;  // 0x018
-    s8 m_Tour;              // 0x01C the tour (see GetTourType)
-    u8 m_Unknown1D;         // 0x01D (1: BsTimeBelWindow shows the bell counter on the tours of the types 2, 3 and 10)
-    s8 m_Unknown1E;         // 0x01E (BsTourMgr passes it to BsTimeBelWindow::StartTour: the minutes of the tour)
-    u8 _unknown1F[5];
-    union {
-        // the fossils of the even huts of the tour of type 9 (ishutfact2::FossilTemplateBuilder::SetupGrass)
-        HutFossil m_HutFossils[4][HUT_FOSSIL_NUM]; // 0x024
-        // the items of other tours (the maze reads 12; SvFgName::NAME_EMPTY: none)
-        u16 m_Items[0x60]; // 0x024
-    };
-    u8 _unknownE4[0x28];
-    u8 m_State;             // 0x10C
-    u8 m_OceanSide;         // 0x10D
+    // (name is ours)
+    static SingletonDisposer_* s_pDisposer; // 0x0095D6F4
 };
 ASSERT_SIZE(TourData::Params, 0xDC);
 ASSERT_OFFSET(TourData::Params, m_PlayerOrder, 0x0F);
 ASSERT_OFFSET(TourData::Params, m_ScavengerItems, 0x14);
 ASSERT_OFFSET(TourData::Params, m_HutFossils, 0x14);
 ASSERT_OFFSET(TourData, m_Seed, 0x10);
+ASSERT_OFFSET(TourData, m_RentalTools, 0xEC);
 ASSERT_OFFSET(TourData, m_State, 0x10C);

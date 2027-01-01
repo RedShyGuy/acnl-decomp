@@ -18,10 +18,10 @@ PhotoBoxFrame::~PhotoBoxFrame()
     // (only the members are destroyed)
 }
 
-inline void PhotoBoxFrame::SetCountFrame(u32 index, f32 frame)
+inline void PhotoBoxFrame::SetCountFrame(u32 index, bool isShown)
 {
     m_Layout.BindAnimation(&m_Anim, m_Layout.FindGroup(s_CountGroups[index]), false);
-    m_Anim.SetFrame(frame);
+    m_Anim.SetFrame(isShown ? 1.0f : 0.0f);
     m_Layout.Animate();
     m_Layout.UnbindAnimation(&m_Anim, m_Layout.FindGroup(s_CountGroups[index]), false);
 }
@@ -29,18 +29,22 @@ inline void PhotoBoxFrame::SetCountFrame(u32 index, f32 frame)
 // 0x0023CCEC (name is ours)
 void PhotoBoxFrame::CountDown()
 {
-    const u8 count = m_Count - 1;
+    const u32 count = m_Count - 1;
     if (count <= COUNT_NUM - 1) {
         m_Count = count;
-        SetCountFrame(m_Count, 1.0f);
+        // (as SetCountFrame, but the original reads m_Count again for the group)
+        m_Layout.BindAnimation(&m_Anim, m_Layout.FindGroup(s_CountGroups[m_Count]), false);
+        m_Anim.SetFrame(1.0f);
+        m_Layout.Animate();
+        m_Layout.UnbindAnimation(&m_Anim, m_Layout.FindGroup(s_CountGroups[m_Count]), false);
     }
 }
 
 // 0x0023CD80 (name is ours)
 void PhotoBoxFrame::StartCount()
 {
-    for (u32 i = 0; i < COUNT_NUM; i++) {
-        SetCountFrame(i, 0.0f);
+    for (s32 i = 0; i < static_cast<s32>(COUNT_NUM); i++) {
+        SetCountFrame(i, false);
     }
     m_Count = COUNT_NUM;
 }
@@ -63,8 +67,8 @@ bool PhotoBoxFrame::Initialize()
     m_Layout.m_IsStereo = true;
     m_Layout.m_StereoDistance = STEREO_DISTANCE;
     m_Layout.Animate();
-    for (u32 i = 0; i < COUNT_NUM; i++) {
-        SetCountFrame(i, 1.0f);
+    for (s32 i = 0; i < static_cast<s32>(COUNT_NUM); i++) {
+        SetCountFrame(i, true);
     }
     m_Count = COUNT_NUM;
     return true;
@@ -87,8 +91,8 @@ void PhotoBoxFrame::Calc()
 // 0x0023CFBC (name is ours)
 void PhotoBoxFrame::ResetCount()
 {
-    for (u32 i = 0; i < COUNT_NUM; i++) {
-        SetCountFrame(i, 1.0f);
+    for (s32 i = 0; i < static_cast<s32>(COUNT_NUM); i++) {
+        SetCountFrame(i, true);
     }
     m_Count = COUNT_NUM;
 }

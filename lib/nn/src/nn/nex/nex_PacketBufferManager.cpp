@@ -118,14 +118,14 @@ nn::nex::PacketBufferManager::~PacketBufferManager()
 // 0x003551B8 (name is ours)
 void* nn::nex::PacketBufferManager::AllocateObject(u32 size, bool isDisabled)
 {
-    if (isDisabled) {
-        return NULL;
+    if (!isDisabled) {
+        void* (*pFunction)(u32) = GetInstance()->m_pAllocateObjectFunction;
+        if (pFunction != NULL) {
+            return pFunction(size);
+        }
+        return MemoryManager::Allocate(size);
     }
-    void* (*pFunction)(u32) = GetInstance()->m_pAllocateObjectFunction;
-    if (pFunction != NULL) {
-        return pFunction(size);
-    }
-    return MemoryManager::Allocate(size);
+    return NULL;
 }
 
 // 0x00393B7C (name is ours)

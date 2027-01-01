@@ -38,11 +38,13 @@ void nn::pia::local::LocalMigrationManager::ClearNodeInfo(u8 transportId)
     if (transportId == 0 || transportId > NODE_NUM_MAX) {
         return;
     }
-    NodeInfo& info = m_pNodeInfos[transportId - 1];
-    info.m_State = NodeInfo::STATE_NONE;
-    info.m_TransportId = LocalNetworkManager::TRANSPORT_ID_INVALID;
-    info.m_NodeId = LocalNetwork::s_pInstance->m_pNetworkManager->m_InvalidNodeId;
-    info.m_Key = m_InvalidNodeKey;
+    // (each member through m_pNodeInfos: the original reloads the pointer; the invalid node id
+    // by reference, read after the pointer)
+    m_pNodeInfos[transportId - 1].m_State = NodeInfo::STATE_NONE;
+    m_pNodeInfos[transportId - 1].m_TransportId = LocalNetworkManager::TRANSPORT_ID_INVALID;
+    const u16& nodeId = LocalNetwork::s_pInstance->m_pNetworkManager->m_InvalidNodeId;
+    m_pNodeInfos[transportId - 1].m_NodeId = nodeId;
+    m_pNodeInfos[transportId - 1].m_Key = m_InvalidNodeKey;
 }
 
 // 0x0041CDF8 | fefates:bytes [tier B]
@@ -63,11 +65,10 @@ bool nn::pia::local::LocalMigrationManager::SetNodeInfo(u8 transportId, u16 node
     if (key == m_InvalidNodeKey) {
         return false;
     }
-    NodeInfo& info = m_pNodeInfos[transportId - 1];
-    info.m_State = NodeInfo::STATE_CONNECTED;
-    info.m_TransportId = transportId;
-    info.m_NodeId = nodeId;
-    info.m_Key = key;
+    m_pNodeInfos[transportId - 1].m_State = NodeInfo::STATE_CONNECTED;
+    m_pNodeInfos[transportId - 1].m_TransportId = transportId;
+    m_pNodeInfos[transportId - 1].m_NodeId = nodeId;
+    m_pNodeInfos[transportId - 1].m_Key = key;
     return true;
 }
 
@@ -122,10 +123,12 @@ void nn::pia::local::LocalMigrationManager::SetTransportIdToNodeIdTable(u8 trans
 // 0x0041D1D0 | fefates:bytes [tier B]
 void nn::pia::local::LocalMigrationManager::ClearTransportIdToNodeIdTable(u8 transportId)
 {
-    if (transportId == 0 || transportId > NODE_NUM_MAX) {
+    if (transportId < 1 || NODE_NUM_MAX < transportId) {
         return;
     }
-    m_pNodeIds[transportId - 1] = LocalNetwork::s_pInstance->m_pNetworkManager->m_InvalidNodeId;
+    // (the value by reference: the original loads it before m_pNodeIds)
+    const u16& nodeId = LocalNetwork::s_pInstance->m_pNetworkManager->m_InvalidNodeId;
+    m_pNodeIds[transportId - 1] = nodeId;
 }
 
 // 0x0041D208 | fefates:bytes [tier B]
@@ -152,11 +155,13 @@ void nn::pia::local::LocalMigrationManager::Cleanup()
 // 0x0041D2A8 | fefates:bytes [tier B]
 nn::Result nn::pia::local::LocalMigrationManager::Startup()
 {
-    std::memset(m_pBeacon, 0, m_SystemDataSize + m_ApplicationDataSizeMax);
+    // (the pointer in a local: the original then loads the two sizes with one ldm)
+    u8* pBeacon = m_pBeacon;
+    std::memset(pBeacon, 0, m_SystemDataSize + m_ApplicationDataSizeMax);
     std::memset(m_pPassphrase, 0, m_PassphraseSizeMax);
     ClearNodeInfo();
     ClearTransportIdToNodeIdTable();
-    return nn::Result();
+    return nn::SuccessResult();
 }
 
 // 0x0041D3A0 | fefates:bytes [tier B]
@@ -272,10 +277,11 @@ u8 nn::pia::local::LocalMigrationManager::ConvertLocalNodeIdToTransportId(u16 no
 // 0x00731444 | fefates:bytes [tier B]
 u16 nn::pia::local::LocalMigrationManager::ConvertTransportIdToLocalNodeId(u8 transportId) const
 {
-    if (transportId < 1 || transportId > NODE_NUM_MAX) {
-        return LocalNetwork::s_pInstance->m_pNetworkManager->m_InvalidNodeId;
+    // 1 <= transportId <= NODE_NUM_MAX
+    if (static_cast<u32>(transportId - 1) <= NODE_NUM_MAX - 1) {
+        return m_pNodeIds[transportId - 1];
     }
-    return m_pNodeIds[transportId - 1];
+    return LocalNetwork::s_pInstance->m_pNetworkManager->m_InvalidNodeId;
 }
 
 // 0x0073147C | fefates:bytes [tier B]
@@ -293,7 +299,10 @@ u8 nn::pia::local::LocalMigrationManager::GetNextHostCandidateTransportId() cons
         bitmap = LocalNetwork::s_pInstance->m_pNetworkManager->GetConnectedTransportIdBitmapFromHost(false);
     }
     for (u32 i = 0; i < NODE_NUM_MAX; i++) {
-        if (i + 1 != hostTransportId && (bitmap & (1 << i)) != 0) {
+        if (hostTransportId == i + 1) {
+            continue;
+        }
+        if ((bitmap & (1 << i)) != 0) {
             return static_cast<u8>(i + 1);
         }
     }

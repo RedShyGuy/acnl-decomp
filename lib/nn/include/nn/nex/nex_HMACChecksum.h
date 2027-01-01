@@ -13,7 +13,7 @@ class MD5;
 class HMACChecksum : public ::nn::nex::KeyedChecksumAlgorithm
 {
 public:
-    static const u32 PAD_SIZE = 64;
+    static const int PAD_SIZE = 64;
 
     HMACChecksum(); // 0x0035CDB8 | mk7dlp:callseq-callee [tier A]
     virtual ~HMACChecksum(); // 0x0035CE48 slot 0x00 | mk7dlp:callseq-callee

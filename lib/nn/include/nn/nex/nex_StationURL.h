@@ -9,6 +9,33 @@
 #include "nn/nex/nex_qMap.h"
 #include "nn/nex/nex_qResult.h"
 
+// The keys of the parameters of a StationURL (names are ours; constant arrays in the original, not
+// literals, behind the constants of the namespace nn in the data)
+namespace StationURLKey {
+extern const wchar_t ADDRESS[];
+extern const wchar_t PORT[];
+extern const wchar_t STREAM_TYPE[];
+extern const wchar_t STREAM_ID[];
+extern const wchar_t TYPE[];
+extern const wchar_t PRINCIPAL_ID[];
+extern const wchar_t CONNECTION_ID[];
+extern const wchar_t RV_CONNECTION_ID[];
+extern const wchar_t NAT_MAPPING[];
+extern const wchar_t NAT_FILTERING[];
+extern const wchar_t UPNP_SUPPORT[];
+extern const wchar_t NAT_PMP_SUPPORT[];
+extern const wchar_t PROBE_REQUEST_INITIATION[];
+extern const wchar_t PROBE_REQUEST_ID[];
+extern const wchar_t RELAY[];
+extern const wchar_t RELAY_ADDRESS[];
+extern const wchar_t RELAY_PORT[];
+extern const wchar_t RELAY_SERVER_ADDRESS[];
+extern const wchar_t RELAY_SERVER_PORT[];
+extern const wchar_t PLATFORM_TYPE[];
+extern const wchar_t FAST_PROBE_RESPONSE[];
+extern const wchar_t NODE_ID[];
+} // namespace StationURLKey
+
 namespace nn {
 namespace nex {
 // The address of a station as text, e.g. "prudp:/address=1.2.3.4;port=1234;sid=15#Rsa=..." (the
@@ -32,29 +59,6 @@ public:
         URL_TYPE_PRUDPS = 2,
         URL_TYPE_UDP = 3
     };
-    // the keys of the parameters (names are ours; constant arrays in the original, not literals)
-    static const wchar_t KEY_ADDRESS[];
-    static const wchar_t KEY_PORT[];
-    static const wchar_t KEY_STREAM_TYPE[];
-    static const wchar_t KEY_STREAM_ID[];
-    static const wchar_t KEY_TYPE[];
-    static const wchar_t KEY_PRINCIPAL_ID[];
-    static const wchar_t KEY_CONNECTION_ID[];
-    static const wchar_t KEY_RV_CONNECTION_ID[];
-    static const wchar_t KEY_NAT_MAPPING[];
-    static const wchar_t KEY_NAT_FILTERING[];
-    static const wchar_t KEY_UPNP_SUPPORT[];
-    static const wchar_t KEY_NAT_PMP_SUPPORT[];
-    static const wchar_t KEY_PROBE_REQUEST_INITIATION[];
-    static const wchar_t KEY_PROBE_REQUEST_ID[];
-    static const wchar_t KEY_RELAY[];
-    static const wchar_t KEY_RELAY_ADDRESS[];
-    static const wchar_t KEY_RELAY_PORT[];
-    static const wchar_t KEY_RELAY_SERVER_ADDRESS[];
-    static const wchar_t KEY_RELAY_SERVER_PORT[];
-    static const wchar_t KEY_PLATFORM_TYPE[];
-    static const wchar_t KEY_FAST_PROBE_RESPONSE[];
-    static const wchar_t KEY_NODE_ID[];
     // the size of the text that Format makes (characters)
     static const u32 URL_LENGTH = 1024;
 
@@ -113,11 +117,24 @@ public:
         return ByteSwap16(m_pAddress->m_SockAddr.m_Port);
     }
     // (inline) the address of the URL (a dotted address or a host name)
-    void SetAddress(const wchar_t* pAddress)
+    bool SetAddress(const wchar_t* pAddress)
     {
         ValidateData();
         m_IsFormatted = false;
-        m_pAddress->SetAddress(pAddress);
+        return m_pAddress->SetAddress(pAddress);
+    }
+    // (inline) the parameters of the text
+    void SetStringParam(const String& key, const String& value)
+    {
+        ValidateData();
+        m_StringParams[key] = value;
+        m_IsFormatted = false;
+    }
+    void SetExtendedParam(const String& key, const String& value)
+    {
+        ValidateData();
+        m_ExtendedParams[key] = value;
+        m_IsFormatted = false;
     }
     u8 GetStreamType() const; // 0x00729E14 | fefates:callgraph [tier C]
     const nn::nex::InetAddress* GetInetAddress() const; // 0x00729E30 | mk7dlp:bytes [tier A]
@@ -129,6 +146,13 @@ public:
     nn::nex::String GetRelayServerAddress() const; // 0x00729F6C (name is ours)
     bool GetProbeRequestInitiation() const; // 0x0072A040 | fefates:bytes [tier B]
     const wchar_t* GetURL() const; // 0x0072A060 | mk7dlp:bytes [tier A]
+    // (inline; the name is ours) makes the text if it is not up to date
+    void ValidateURL() const
+    {
+        if (!m_IsFormatted) {
+            const_cast<StationURL*>(this)->Format();
+        }
+    }
     // the type flags (bit 0: behind a NAT, bit 1: public)
     u32 GetType() const; // 0x0072A07C | fefates:callgraph [tier C]
     bool operator!=(const nn::nex::StationURL& other) const; // 0x0072A08C | fefates:bytes [tier B]

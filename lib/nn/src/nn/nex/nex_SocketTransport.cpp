@@ -15,6 +15,7 @@
 #include "nn/nex/nex_Scheduler.h"
 #include "nn/nex/nex_SocketTransport_TransportJob.h"
 #include "nn/nex/nex_StationURL.h"
+#include "nn/nex/nex_PacketBundling.h"
 #include "nn/nex/nex_StreamBundling.h"
 #include "nn/nex/nex_TransportAdapter.h"
 #include "nn/nex/nex_TransportBuffer.h"
@@ -75,8 +76,8 @@ bool nn::nex::SocketTransport::CreateSocket(unsigned short port, unsigned short*
 {
     QueuingSocket* pSocket;
     if (Core::s_IsTransportThreaded) {
-        pSocket = new QueuingSocketTransportBuffer(context, this, m_MaxPacketSize, m_pTransportBuffer, g_TransportBufferCount, g_TransportReceiveCount,
-                                                   g_TransportSendCount);
+        pSocket = new QueuingSocketTransportBuffer(context, this, m_MaxPacketSize, m_pTransportBuffer, TransportBufferThread::s_BufferCount, TransportBufferThread::s_ReceiveCount,
+                                                   TransportBufferThread::s_SendCount);
     } else {
         pSocket = new QueuingSocket(context, this, m_MaxPacketSize, m_pTransportBuffer);
     }
@@ -241,12 +242,12 @@ void nn::nex::SocketTransport::StartThreads()
             m_pTransportBuffer = NULL;
         }
     }
-    if (g_UsesTransportBuffer) {
-        m_pTransportBuffer = new TransportBuffer(g_TransportBufferCount, m_MaxPacketSize);
+    if (TransportBufferThread::s_UsesTransportBuffer) {
+        m_pTransportBuffer = new TransportBuffer(TransportBufferThread::s_BufferCount, m_MaxPacketSize);
     } else {
         m_pTransportBuffer = NULL;
     }
-    if (g_TransportBufferThreadMode == 1) {
+    if (Core::s_TransportBufferThreadMode == 1) {
         m_pBufferThread = new TransportBufferMultiThread();
     } else {
         m_pBufferThread = new TransportBufferThread();
@@ -260,7 +261,7 @@ void nn::nex::SocketTransport::DoWork()
     if (m_Sockets.size() == 0) {
         return;
     }
-    SystemClock::s_LastTime = SystemClock::GetTime();
+    SystemClock::s_LastTime = SystemClock::GetTime().m_Value;
     ReceivePackets();
     // the received packets go to their streams
     PacketQueue::PacketChain::iterator it = m_ReceivedPackets.m_Packets.begin();
@@ -293,7 +294,7 @@ void nn::nex::SocketTransport::DoWork()
 // 0x0037C090 (name is ours)
 void nn::nex::SocketTransport::SendQueuedPackets()
 {
-    if (g_Unknown0x96C92B && m_pBundleQueue->m_Packets.m_Count == 0 && m_History.m_Count != 0) {
+    if (PacketBundling::s_Unknown0x96C92B && m_pBundleQueue->m_Packets.m_Count == 0 && m_History.m_Count != 0) {
         Time now = SystemClock::GetTime();
         if (!(now < m_NextRetransmitTime)) {
             QueuingSocket::RetransmitFromHistoryPacketQueue(m_pBundleQueue, &m_History, m_History.m_pFirst->m_Unknown0x86);
@@ -408,7 +409,7 @@ void nn::nex::SocketTransport::RequestStop()
 }
 
 // 0x0037C724 | mk7dlp:callgraph [tier A]
-bool nn::nex::SocketTransport::FillPacketQueueFromBuffer(nn::nex::QueuingSocket* pSocket, nn::nex::Buffer* pBuffer, const nn::nex::InetAddress* pAddress)
+__attribute__((noinline)) bool nn::nex::SocketTransport::FillPacketQueueFromBuffer(nn::nex::QueuingSocket* pSocket, nn::nex::Buffer* pBuffer, const nn::nex::InetAddress* pAddress)
 {
     TransportAdapter* pAdapter = TransportAdapter::s_pInstance;
     if (pAdapter->m_Unknown0x04 == 1 && pAdapter->m_LocalAddress.m_SockAddr.m_Address == pAddress->m_SockAddr.m_Address &&

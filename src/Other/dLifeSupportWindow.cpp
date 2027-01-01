@@ -28,7 +28,18 @@ inline void ShowChosen(ButtonActionNode& node)
 // (inline) whether a stamp of the list is waiting to be shown
 inline bool HasNewStamp(const ContentList& list)
 {
-    return list.m_IsNewStamp[0] || list.m_IsNewStamp[1] || list.m_IsNewStamp[2] || list.m_IsNewStamp[3];
+    for (u32 i = 0; i < ContentList::ITEM_NUM; i++) {
+        if (list.m_IsNewStamp[i]) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// (inline) a bit of the flags of the player (the original tests it with a shift, which a bitfield does not give)
+inline u32 TestFlagBit(const SvPlayerFlags* flags, u32 byte, u16 bit)
+{
+    return (reinterpret_cast<const u8*>(flags)[byte] >> bit) & 1;
 }
 } // namespace
 
@@ -64,22 +75,25 @@ void LifeSupportWindow::Trans_Idle()
 void LifeSupportWindow::Update()
 {
     Call();
+    // (resets an invalid choice; the result is not used)
+    IsInitiativeSelected();
 }
 
 // 0x002CE4FC (name is ours)
-bool LifeSupportWindow::IsInitiativeSelected()
+__declspec(noinline) bool LifeSupportWindow::IsInitiativeSelected()
 {
-    if (g_LifeSupportSetting.selected == -1) {
-        return false;
-    }
-    SvPlayer* player = SvGetCurrentPlayer();
-    if (player != NULL) {
-        const u32 id = player->initiative.GetInitiative(g_LifeSupportSetting.selected);
-        if (id != 0 && id < SvInitiative::NUM) {
-            return true;
+    LifeSupportSetting& setting = g_LifeSupportSetting;
+    if (setting.selected != -1) {
+        SvPlayer* player = SvGetCurrentPlayer();
+        s32 none = -1;
+        if (player != NULL) {
+            const u32 id = player->initiative.GetInitiative(setting.selected);
+            if (id != 0 && id < SvInitiative::NUM) {
+                return true;
+            }
         }
+        setting.selected = none;
     }
-    g_LifeSupportSetting.selected = -1;
     return false;
 }
 
@@ -93,7 +107,7 @@ void LifeSupportWindow::StartIn()
 // 0x002CE7B4 Neutral
 void LifeSupportWindow::Trans_Neutral()
 {
-    m_List.m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+    m_List.m_Control.SetFlags(ButtonActionControl::DISABLED, false);
     m_IsDecided = false;
 }
 
@@ -204,12 +218,12 @@ void LifeSupportWindow::Trans_ExplainIn()
 // 0x002CEDB4 Stamp Demo
 void LifeSupportWindow::Trans_StampDemo()
 {
-    ssys::ma::lyt::Animation* stamp = &m_List.m_StampAnim;
+    ContentList& list = m_List;
     for (u32 i = 0; i < ContentList::ITEM_NUM; i++) {
-        if (m_List.m_IsNewStamp[i]) {
-            m_List.m_Layout.BindAnimation(stamp, m_List.m_StampGroups[i], false);
-            stamp->SetFrame(0.0f);
-            m_List.m_Layout.Animate();
+        if (list.m_IsNewStamp[i]) {
+            list.m_Layout.BindAnimation(&list.m_StampAnim, list.m_StampGroups[i], false);
+            (&list.m_StampAnim)->FrameCtrl::SetFrame(0.0f);
+            list.m_Layout.Animate();
         }
     }
     if (IsInitiativeSelected()) {
@@ -227,7 +241,7 @@ void LifeSupportWindow::Trans_StampDemo()
 // 0x002CEEA0 Out
 void LifeSupportWindow::Trans_Out()
 {
-    m_List.m_Control.m_Flags |= ButtonActionControl::DISABLED;
+    m_List.m_Control.SetFlags(ButtonActionControl::DISABLED);
     if (g_Unknown954378 != 0) {
         m_List.m_InOut.SetInEnd();
         m_List.m_InOut.SetState(InOutAnimation::STATE_OUT);
@@ -394,8 +408,9 @@ void LifeSupportWindow::State_StampDemo()
 // 0x002CEF60 ExplainWait
 void LifeSupportWindow::State_ExplainWait()
 {
-    const SvPlayer* player = SvGetCurrentPlayer();
-    if (!player->playerFlags.tpcExplained && !player->playerFlags.initiativesExplained) {
+    const SvPlayerFlags* flags = &SvGetCurrentPlayer()->playerFlags;
+    // tpcExplained, initiativesExplained
+    if (!TestFlagBit(flags, 0x26, 6) && !TestFlagBit(flags, 0x32, 1)) {
         return;
     }
     if (HasNewStamp(m_List)) {

@@ -19,7 +19,7 @@ class Fog
 public:
     static const s32 LUT_COMMAND_COUNT = 132; // the index command and the 128 values with their headers
 
-    Fog() : m_IsEnable(false), m_IsZFlip(false), m_ColorR(0xFF), m_ColorG(0xFF), m_ColorB(0xFF)
+    Fog() : m_IsEnable(false), m_IsZFlip(false), m_ColorR(0), m_ColorG(0), m_ColorB(0)
     {
         memset(m_LutCommands, 0, sizeof(m_LutCommands));
     }

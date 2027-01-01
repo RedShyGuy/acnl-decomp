@@ -157,22 +157,29 @@ void SoundFxMgr::SetFx(s32 fx)
 // 0x001B0F94
 void SoundFxMgr::ApplySend(s32 fx, f32 send)
 {
-    SoundMgr* mgr = SoundMgr::s_pInstance;
+    // (every case takes the instance itself: with one pointer for the whole switch the arguments of the foot step
+    // case come out in the other order)
     switch (fx) {
-    case FX_CLUB_DJKK:
+    case FX_CLUB_DJKK: {
+        SoundMgr* mgr = SoundMgr::s_pInstance;
         mgr->GetSoundPlayer(PLAYER_BGM & 0xFF)->SetFxSend(nw::snd::AUX_BUS_A, send);
         mgr->GetSoundPlayer(PLAYER_BGM_MU & 0xFF)->SetFxSend(nw::snd::AUX_BUS_A, send);
         mgr->GetSoundPlayer(PLAYER_SE_FOOT & 0xFF)->SetFxSend(nw::snd::AUX_BUS_A, send);
         mgr->GetSoundPlayer(PLAYER_SE_HANIWA & 0xFF)->SetFxSend(nw::snd::AUX_BUS_A, send);
         break;
+    }
     case FX_CLUB:
-    case FX_MUSEUM:
+    case FX_MUSEUM: {
+        SoundMgr* mgr = SoundMgr::s_pInstance;
         mgr->GetSoundPlayer(PLAYER_SE_FOOT & 0xFF)->SetFxSend(nw::snd::AUX_BUS_A, send);
         break;
-    case FX_DREAM:
+    }
+    case FX_DREAM: {
+        SoundMgr* mgr = SoundMgr::s_pInstance;
         mgr->GetSoundPlayer(PLAYER_BGM & 0xFF)->SetFxSend(nw::snd::AUX_BUS_A, send);
         mgr->GetSoundPlayer(PLAYER_BGM_HORNET & 0xFF)->SetFxSend(nw::snd::AUX_BUS_A, send);
         break;
+    }
     }
 }
 

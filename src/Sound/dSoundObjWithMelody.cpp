@@ -3,6 +3,11 @@
 
 namespace {
 const s32 TYPE_INDOOR = 10;
+
+// (the original calls an empty function with the door chime between the two stores of Start; armlink removed the call)
+__declspec(noinline) void AttachDoorChime(SoundMelodyPlayerOneSeqPos*)
+{
+}
 } // namespace
 
 // 0x002E987C
@@ -29,6 +34,7 @@ void SoundObjWithMelody::Start(const nn::math::VEC3* world, const nn::math::VEC3
     }
     SoundObjBase::Start(world, relative);
     m_Melody.m_pObj = this;
+    AttachDoorChime(&m_DoorChime);
     m_DoorChime.m_pObj = this;
 }
 
@@ -39,7 +45,8 @@ void SoundObjWithMelody::PlayDoorChime(u32 soundId)
 }
 
 // 0x002E9748
-void SoundObjWithMelody::PlayDoorChime(u32 soundId, const u8* notes)
+// (noinline: the function above branches into it)
+__declspec(noinline) void SoundObjWithMelody::PlayDoorChime(u32 soundId, const u8* notes)
 {
     if (m_IsActive) {
         m_DoorChime.StartAtObj(soundId, notes);

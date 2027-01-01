@@ -72,6 +72,28 @@ inline f32 Clamp(f32 value, f32 min, f32 max)
     return value > max ? max : value;
 }
 
+// from + change * rate (the parameters are references: the product keeps its sign)
+inline f32 Change(const f32& from, const f32& change, f32 rate)
+{
+    return from + change * rate;
+}
+
+// the item at its full size, the scaling starts again at frame
+inline void RestartScale(BsHandItem::Item* item, s32 frame)
+{
+    item->SetScale(item->m_MaxScale);
+    s32& counter = item->m_Frame;
+    counter = frame;
+}
+
+// m_Offset: where the item is, from the target (vanishing)
+inline void SetOffset(BsHandItem::Item* item)
+{
+    const nn::math::VEC3& position = item->m_Position;
+    nn::math::VEC3& offset = item->m_Offset;
+    sead::Vector3CalcCtr<f32>::sub(offset, position, item->m_Target);
+}
+
 inline const nn::math::VEC3* GetActorPosition(const Actor* actor)
 {
     return static_cast<const nn::math::VEC3*>(&actor->m_Position);
@@ -572,7 +594,7 @@ bool BsHandItem::Item::ScaleDown()
             return true;
         }
         const f32 rate = static_cast<f32>(frame) * (1.0f / SCALE_DOWN_FRAME);
-        SetScale(m_MaxScale + -m_MaxScale * rate);
+        SetScale(Change(m_MaxScale, -m_MaxScale, rate));
     }
     m_Frame = frame + 1;
     return false;
@@ -647,7 +669,11 @@ void BsHandItem::Item::EnterNpcAppear()
     m_Frame = 0;
     GetNpcHand(&m_Position, m_Npc.GetNpc());
     CalcNpcTarget(&m_Target, 1.0f);
-    m_MoveFrames = m_HoldKind == HOLD_KIND_FISH ? MOVE_FRAMES_APPEAR_FISH : MOVE_FRAMES_APPEAR;
+    if (m_HoldKind == HOLD_KIND_FISH) {
+        m_MoveFrames = MOVE_FRAMES_APPEAR_FISH;
+    } else {
+        m_MoveFrames = MOVE_FRAMES_APPEAR;
+    }
     m_IsPlaced = true;
 }
 
@@ -744,11 +770,10 @@ void BsHandItem::Item::EnterToFree()
 // 0x001CAEE4 (name is ours)
 void BsHandItem::Item::EnterNpcVanish()
 {
-    SetScale(m_MaxScale);
-    m_Frame = 0;
+    RestartScale(this, 0);
     if (m_Npc.GetNpc() != NULL) {
         GetNpcHand(&m_Target, m_Npc.GetNpc());
-        sead::Vector3CalcCtr<f32>::sub(m_Offset, m_Position, m_Target);
+        SetOffset(this);
         m_MoveFrames = MOVE_FRAMES_VANISH;
     }
 }
@@ -818,7 +843,11 @@ void BsHandItem::Item::EnterPlayerAppear()
         }
     }
     CalcPlayerTarget(&m_Target);
-    m_MoveFrames = m_HoldKind == HOLD_KIND_FISH ? MOVE_FRAMES_APPEAR_FISH : MOVE_FRAMES_APPEAR;
+    if (m_HoldKind == HOLD_KIND_FISH) {
+        m_MoveFrames = MOVE_FRAMES_APPEAR_FISH;
+    } else {
+        m_MoveFrames = MOVE_FRAMES_APPEAR;
+    }
     m_IsPlaced = true;
 }
 
@@ -829,7 +858,11 @@ void BsHandItem::Item::EnterNpc2Appear()
     m_Frame = 0;
     GetNpcHand(&m_Position, m_Npc2.GetNpc());
     CalcNpc2Target(&m_Target, 1.0f);
-    m_MoveFrames = m_HoldKind == HOLD_KIND_FISH ? MOVE_FRAMES_APPEAR_FISH : MOVE_FRAMES_APPEAR;
+    if (m_HoldKind == HOLD_KIND_FISH) {
+        m_MoveFrames = MOVE_FRAMES_APPEAR_FISH;
+    } else {
+        m_MoveFrames = MOVE_FRAMES_APPEAR;
+    }
     m_IsPlaced = true;
 }
 
@@ -873,8 +906,7 @@ void BsHandItem::Item::UpdateNpc2HoldNear()
 // 0x001CB364 (name is ours)
 void BsHandItem::Item::EnterNpcMouth()
 {
-    SetScale(m_MaxScale);
-    m_Frame = 0;
+    RestartScale(this, 0);
     if (m_Npc.GetNpc() != NULL) {
         CalcMouthTarget(&m_Target, 1.0f);
         m_MoveFrames = MOVE_FRAMES_VANISH;
@@ -884,11 +916,10 @@ void BsHandItem::Item::EnterNpcMouth()
 // 0x001CB3B0 (name is ours)
 void BsHandItem::Item::EnterPlayerVanish()
 {
-    SetScale(m_MaxScale);
-    m_Frame = -1;
+    RestartScale(this, -1);
     if (GetPlayer(m_Player) != NULL) {
         GetPlayerHand(&m_Target, m_Player);
-        sead::Vector3CalcCtr<f32>::sub(m_Offset, m_Position, m_Target);
+        SetOffset(this);
         m_MoveFrames = m_HoldKind == HOLD_KIND_HAND ? MOVE_FRAMES_VANISH_HAND : MOVE_FRAMES_VANISH;
     }
 }
@@ -896,11 +927,10 @@ void BsHandItem::Item::EnterPlayerVanish()
 // 0x001CB438 (name is ours)
 void BsHandItem::Item::EnterNpc2Vanish()
 {
-    SetScale(m_MaxScale);
-    m_Frame = 0;
+    RestartScale(this, 0);
     if (m_Npc2.GetNpc() != NULL) {
         GetNpcHand(&m_Target, m_Npc2.GetNpc());
-        sead::Vector3CalcCtr<f32>::sub(m_Offset, m_Position, m_Target);
+        SetOffset(this);
         m_MoveFrames = MOVE_FRAMES_VANISH;
     }
 }
@@ -910,7 +940,7 @@ void BsHandItem::Item::UpdateNpcMouth()
 {
     if (m_Frame >= 0 && m_Frame >= SCALE_LATE_START) {
         const f32 rate = static_cast<f32>(m_Frame - SCALE_LATE_START) * (1.0f / SCALE_LATE_FRAMES);
-        SetScale(m_MaxScale + -m_MaxScale * rate);
+        SetScale(Change(m_MaxScale, -m_MaxScale, rate));
     }
     m_Frame++;
     CalcMouthTarget(&m_Target, 1.0f);
@@ -945,11 +975,10 @@ void BsHandItem::Item::UpdateNpc2Vanish()
 // 0x001CB5F4 (name is ours)
 void BsHandItem::Item::EnterNpc2VanishLate()
 {
-    SetScale(m_MaxScale);
-    m_Frame = 0;
+    RestartScale(this, 0);
     if (m_Npc2.GetNpc() != NULL) {
         GetNpcHand(&m_Target, m_Npc2.GetNpc());
-        sead::Vector3CalcCtr<f32>::sub(m_Offset, m_Position, m_Target);
+        SetOffset(this);
         m_MoveFrames = MOVE_FRAMES_VANISH;
     }
 }
@@ -959,7 +988,7 @@ void BsHandItem::Item::UpdateNpc2VanishLate()
 {
     if (m_Frame >= 0 && m_Frame >= SCALE_LATE_START) {
         const f32 rate = static_cast<f32>(m_Frame - SCALE_LATE_START) * (1.0f / SCALE_LATE_FRAMES);
-        SetScale(m_MaxScale + -m_MaxScale * rate);
+        SetScale(Change(m_MaxScale, -m_MaxScale, rate));
     }
     m_Frame++;
     GetNpcHand(&m_Target, m_Npc2.GetNpc());
@@ -1030,7 +1059,7 @@ BsHandItem::Item::~Item()
     // (only the members are destroyed)
 }
 
-inline BsHandItem::Plane::Plane() : m_Normal(VEC3_ZERO), m_Distance(0.0f) {}
+inline BsHandItem::Plane::Plane() : m_Normal(static_cast<const nn::math::VEC3_&>(VEC3_ZERO)), m_Distance(0.0f) {}
 
 // 0x002B865C (name is ours)
 void BsHandItem::Plane::Set(const nn::math::VEC3* a, const nn::math::VEC3* b)

@@ -11,7 +11,6 @@ class Time
 public:
     Time() : m_Value(0) {}
     Time(u64 value) : m_Value(value) {}
-    Time(const Time& other) : m_Value(other.m_Value) {}
     ~Time() {}
     Time& operator=(const Time& other)
     {
@@ -27,6 +26,18 @@ public:
         }
         return Time(m_Value + milliseconds);
     }
+    // (inline)
+    Time operator-(const Time& other) const
+    {
+        u64 base = other.m_Value;
+        u64 value = m_Value;
+        return Time(value - base);
+    }
+    Time& operator+=(u32 milliseconds)
+    {
+        m_Value += milliseconds;
+        return *this;
+    }
     // (inline; the order of qMultiMap<Time, ...>)
     bool operator<(const Time& other) const { return m_Value < other.m_Value; }
 
@@ -39,15 +50,6 @@ public:
     u64 m_Value; // 0x0
 };
 ASSERT_SIZE(Time, 0x8);
-
-// The source of the time of SystemClock if set (name is ours; nothing in the binary sets it).
-class TimeSource
-{
-public:
-    virtual void vf_0x00();
-    virtual void vf_0x04();
-    virtual Time GetTime();
-};
 
 // The clock of nex: the milliseconds of the system tick, corrected so that the time starts at 1
 // and (with s_IsMonotonic) never goes back. The names of the members and of the functions without
@@ -66,8 +68,7 @@ public:
     static bool s_IsInitialized;
     static bool s_IsMonotonic;
     static bool s_IsTickClock;
-    static TimeSource* s_pTimeSource;
-    static Time s_LastTime;
+    static u64 s_LastTime;
     static s64 s_Offset;
 };
 
@@ -83,7 +84,7 @@ inline Time SystemClock::GetTime()
         s_Offset = 1 - GetUncorrectedTime().m_Value;
         time = 1;
     }
-    s_LastTime = time;
+    s_LastTime = time.m_Value;
     return time;
 }
 

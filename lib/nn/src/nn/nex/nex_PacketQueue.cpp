@@ -5,7 +5,7 @@ namespace nn {
 namespace nex {
 
 // 0x0035B408 slot 0x08 | mk7dlp:bytes
-void nn::nex::PacketQueue::Purge()
+__attribute__((noinline)) void nn::nex::PacketQueue::Purge()
 {
     PacketChain::iterator it = m_Packets.begin();
     while (it != m_Packets.end()) {
@@ -14,7 +14,7 @@ void nn::nex::PacketQueue::Purge()
 }
 
 // 0x0035B454 slot 0x0C | slot vf_0x0C of nn::nex::PacketQueue
-void nn::nex::PacketQueue::Queue(nn::nex::Packet* pPacket, bool setTime)
+__attribute__((noinline)) void nn::nex::PacketQueue::Queue(nn::nex::Packet* pPacket, bool setTime)
 {
     if (pPacket->m_pChainPrev != NULL || pPacket->m_pChainNext != NULL || m_Packets.m_pFirst == pPacket) {
         return;
@@ -27,7 +27,7 @@ void nn::nex::PacketQueue::Queue(nn::nex::Packet* pPacket, bool setTime)
 }
 
 // 0x0035B344 slot 0x10 | fefates:bytes
-void nn::nex::PacketQueue::QueueFront(nn::nex::Packet* pPacket, bool setTime)
+__attribute__((noinline)) void nn::nex::PacketQueue::QueueFront(nn::nex::Packet* pPacket, bool setTime)
 {
     if (pPacket->m_pChainPrev != NULL || pPacket->m_pChainNext != NULL || m_Packets.m_pFirst == pPacket) {
         return;
@@ -44,7 +44,8 @@ nn::nex::PacketQueue::PacketChain::iterator nn::nex::PacketQueue::Dequeue(nn::ne
 {
     Packet* pPacket = *it;
     it = m_Packets.EraseInline(it);
-    pPacket->m_Unknown0x108 = 0;
+    Time none;
+    pPacket->m_Unknown0x108 = none;
     pPacket->ReleaseRef();
     return it;
 }

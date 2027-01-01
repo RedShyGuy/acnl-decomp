@@ -142,7 +142,7 @@ bool nn::nex::HighLevelStream::Listen(unsigned char port)
 }
 
 // 0x00378308
-nn::nex::HighLevelStream::HighLevelStream(nn::nex::Stream::Type type, nn::nex::RootTransport* pTransport)
+__attribute__((noinline)) nn::nex::HighLevelStream::HighLevelStream(nn::nex::Stream::Type type, nn::nex::RootTransport* pTransport)
     : Stream(type), m_MessageVersion(0), m_IsSigned(false), m_IsHeaderSigned(false), m_pTransport(pTransport), m_Port(NO_PORT), m_pEncDec(NULL)
 {
     m_SequenceId.m_Value = 0;
@@ -159,7 +159,10 @@ nn::nex::HighLevelStream::HighLevelStream(nn::nex::Stream::Type type, nn::nex::R
 // 0x003783E8 (deleting dtor)
 nn::nex::HighLevelStream::~HighLevelStream()
 {
-    m_pTransport->m_StreamManager.UnregisterStream(static_cast<Stream::Type>(m_Type), m_Port);
+    RootTransport* pTransport = m_pTransport;
+    Stream::Type type = static_cast<Stream::Type>(m_Type);
+    u8 port = m_Port;
+    pTransport->m_StreamManager.UnregisterStream(type, port);
     if (m_pEncDec != NULL) {
         delete m_pEncDec;
         m_pEncDec = NULL;

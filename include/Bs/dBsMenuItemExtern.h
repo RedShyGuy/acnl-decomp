@@ -22,8 +22,8 @@ bool Func76A1EC(const SvFgName* item); // 0x0076A1EC
 bool Func769230(const SvFgName* item); // 0x00769230
 bool Func76D49C(const SvFgName* item); // 0x0076D49C
 // the id of the basket of a fruit / of one fruit of a basket (names are ours)
-u16 Func76B5AC(SvFgName item); // 0x0076B5AC
-u16 Func76A3EC(SvFgName item); // 0x0076A3EC
+u16 Func76B5AC(const SvFgName& item); // 0x0076B5AC
+u16 Func76A3EC(const SvFgName& item); // 0x0076A3EC
 // the money of the pocket becomes bells (at most the wallet); the rest that does not fit
 s32 Func2C0284(SvPlayerInventory* inventory, u32 bells); // 0x002C0284
 // a bingo card is used

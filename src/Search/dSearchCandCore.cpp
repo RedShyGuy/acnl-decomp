@@ -29,7 +29,9 @@ void SearchCandCore::Reset()
 // 0x00306E84
 void SearchCandCore::Clear()
 {
-    std::memset(m_pBits, 0, m_WordNum * sizeof(u32));
+    const u32 bytes = m_WordNum * sizeof(u32);
+    void* bits = m_pBits;
+    std::memset(bits, 0, bytes);
     m_RestNum = 0;
 }
 

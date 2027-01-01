@@ -393,7 +393,7 @@ void BsTimeBelWindow::Packet::SetCommand(u32 command)
 s32 BsTimeBelWindow::Packet::GetCount(u32 player) const
 {
     if (player != 0) {
-        const u32 count = (m_Word >> (player * 8 - 8)) & 0x7F;
+        const u32 count = (m_Word >> ((player - 1) * 8)) & 0x7F;
         return count > 99 ? 99 : count;
     }
     const u32 count = m_Half & ~0xC000;
@@ -2110,8 +2110,8 @@ oml::framework::Result BsTimeBelWindow::Calc()
 // 0x00294D68 (name is ours)
 bool BsTimeBelWindow::LoadArchive()
 {
-    return s_File.Read(sead::SafeStringBase<char>("Layout/Menu/time_bel_win.arc"),
-                       ssys::ma::lyt::GetDeviceAllocator()->m_pHeap, 128);
+    ssys::ma::Allocator* allocator = ssys::ma::lyt::GetDeviceAllocator();
+    return s_File.Read(sead::SafeStringBase<char>("Layout/Menu/time_bel_win.arc"), allocator->m_pHeap, 128);
 }
 
 // 0x00294DC8 slot 0x18 | slot vf_0x18 of oml::framework::Process
@@ -2251,9 +2251,9 @@ void BsTimeBelWindow::MoneyProc::State_In()
 // 0x00295420 (name is ours)
 void BsTimeBelWindow::MoneyProc::Trans_In()
 {
-    MoneyCounter& counter = m_Counter;
     m_IsShown = true;
     SetFlagVisible(m_pPane, true);
+    MoneyCounter& counter = m_Counter;
     if (!counter.m_IsIn) {
         counter.m_pLayout->BindAnimation(&counter.m_AnimIn, counter.m_pGroup, false);
         counter.m_AnimIn.SetFrame(0.0f);
@@ -2393,7 +2393,8 @@ void BsTimeBelWindow::StartHideAndSeek()
     if (netgame::IsMultiPlayer() || s_State.mode == MODE_HIDE_AND_SEEK) {
         return;
     }
-    s_EndDate = Func757AF4(reinterpret_cast<u8*>(GetGardenPlus()) + 0x40690, true);
+    SvGardenPlus* plus = GetGardenPlus();
+    s_EndDate = Func757AF4(&plus->data.npcData.villagers.unk_0x173EC, true);
     s_State.nextMode = MODE_HIDE_AND_SEEK;
     BsTelop::ShowTelop(BsTelop::TELOP_HIDE_AND_SEEK_START);
     audio::bgm::GetStageOpusMgr()->SetHideWaiting();

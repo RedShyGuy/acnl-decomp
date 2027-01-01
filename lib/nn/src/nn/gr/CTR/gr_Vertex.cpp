@@ -15,10 +15,6 @@ u32 s_VertexBufferBase;
 } // namespace detail
 
 namespace {
-// x, y, z, w of a fixed attribute with fewer components
-// 0x0089E9E4
-const f32 DEFAULT_CONST_ATTR[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
-
 inline u32 GetAttrByteSize(PicaDataVertexAttrType type)
 {
     switch (type) {
@@ -29,6 +25,13 @@ inline u32 GetAttrByteSize(PicaDataVertexAttrType type)
     case 4:  // s8 x2
     case 5:  // u8 x2
         return 2;
+    case 8:  // s8 x3
+    case 9:  // u8 x3
+        return 3;
+    case 10: // s16 x3
+        return 6;
+    case 11: // f32 x3
+        return 12;
     case 3:  // f32
     case 6:  // s16 x2
     case 12: // s8 x4
@@ -37,13 +40,6 @@ inline u32 GetAttrByteSize(PicaDataVertexAttrType type)
     case 7:  // f32 x2
     case 14: // s16 x4
         return 8;
-    case 8:  // s8 x3
-    case 9:  // u8 x3
-        return 3;
-    case 10: // s16 x3
-        return 6;
-    case 11: // f32 x3
-        return 12;
     case 15: // f32 x4
         return 16;
     default:
@@ -65,29 +61,29 @@ void nn::gr::CTR::Vertex::DisableAttr_(u32 index)
         return;
     }
 
-    for (s32 i = 0; i < ATTRIBUTE_COUNT; ++i) {
-        LoadArray& array = m_LoadArrays[i];
-        if (array.m_PhysicalAddr == 0) {
+    for (u32 i = 0; i < ATTRIBUTE_COUNT; ++i) {
+        if (m_LoadArrays[i].m_PhysicalAddr == 0) {
             continue;
         }
-        for (s32 j = 0; j < ATTRIBUTE_COUNT; ++j) {
-            if (array.m_AttrIndex[j] != static_cast<s32>(index)) {
+        for (u32 j = 0; j < ATTRIBUTE_COUNT; ++j) {
+            if (m_LoadArrays[i].m_AttrIndex[j] != static_cast<s32>(index)) {
                 continue;
             }
-            array.m_AttrIndex[j] = -1;
+            m_LoadArrays[i].m_AttrIndex[j] = -1;
             m_IsEnabled[index] = false;
+            LoadArray& array = m_LoadArrays[i];
 
             // release the array once it has no attribute left
             if (array.m_PhysicalAddr == 0) {
                 return;
             }
-            for (s32 k = 0; k < ATTRIBUTE_COUNT; ++k) {
+            for (u32 k = 0; k < ATTRIBUTE_COUNT; ++k) {
                 if (array.m_AttrIndex[k] != -1) {
                     return;
                 }
             }
             array.m_PhysicalAddr = 0;
-            for (s32 k = 0; k < ATTRIBUTE_COUNT; ++k) {
+            for (u32 k = 0; k < ATTRIBUTE_COUNT; ++k) {
                 array.m_ByteSizes[k] = 0;
             }
             return;
@@ -127,12 +123,13 @@ void nn::gr::CTR::Vertex::EnableAttrAsConst(const BindSymbolVSInput& symbol, u8 
     const u32 index = symbol.m_Start;
     DisableAttr_(index);
     m_IsEnabled[index] = true;
-    ConstAttr& attr = m_ConstAttrs[index];
-    attr.m_Dimension = dimension;
-    attr.m_Value[0] = (dimension > 0) ? values[0] : DEFAULT_CONST_ATTR[0];
-    attr.m_Value[1] = (dimension > 1) ? values[1] : DEFAULT_CONST_ATTR[1];
-    attr.m_Value[2] = (dimension > 2) ? values[2] : DEFAULT_CONST_ATTR[2];
-    attr.m_Value[3] = (dimension > 3) ? values[3] : DEFAULT_CONST_ATTR[3];
+    m_ConstAttrs[index].m_Dimension = dimension;
+    // x, y, z, w of a fixed attribute with fewer components
+    const f32 defaults[4] = { 0.0f, 0.0f, 0.0f, 1.0f }; // 0x0089E9E4
+    m_ConstAttrs[index].m_Value[0] = (dimension > 0) ? values[0] : defaults[0];
+    m_ConstAttrs[index].m_Value[1] = (dimension > 1) ? values[1] : defaults[1];
+    m_ConstAttrs[index].m_Value[2] = (dimension > 2) ? values[2] : defaults[2];
+    m_ConstAttrs[index].m_Value[3] = (dimension > 3) ? values[3] : defaults[3];
     m_CommandCacheSize = 0;
 }
 
@@ -147,7 +144,7 @@ void nn::gr::CTR::Vertex::EnableInterleavedArray(const InterleaveInfo& info, u32
         }
     }
 
-    for (s32 i = 0; i < ATTRIBUTE_COUNT; ++i) {
+    for (u32 i = 0; i < ATTRIBUTE_COUNT; ++i) {
         if (info.m_Symbols[i] == NULL) {
             array->m_AttrIndex[i] = -1;
         } else {
@@ -156,9 +153,9 @@ void nn::gr::CTR::Vertex::EnableInterleavedArray(const InterleaveInfo& info, u32
             array->m_AttrIndex[i] = info.m_Symbols[i]->m_Start;
             array->m_PhysicalAddr = physicalAddr;
         }
-        const PicaDataVertexAttrType type = info.m_Types[i];
-        array->m_Types[i] = type;
-        array->m_ByteSizes[i] = (i < info.m_Count) ? GetAttrByteSize(type) : 0;
+        array->m_Types[i] = info.m_Types[i];
+        const AttrType type = array->m_Types[i];
+        array->m_ByteSizes[i] = (static_cast<s32>(i) < info.m_Count) ? AttrType::GetByteSize(type) : 0;
     }
     m_CommandCacheSize = 0;
 }
@@ -168,25 +165,9 @@ nn::gr::CTR::Vertex::ConstAttr::ConstAttr() : m_Dimension(0)
 {
 }
 
-// 0x0034AC1C (not in the symbols)
-nn::gr::CTR::Vertex::IndexStream::IndexStream() : m_PhysicalAddr(0), m_DrawVertexCount(0), m_IsUnsignedByte(false)
+// 0x007E5570 (name is ours)
+nn::gr::CTR::Vertex::AttrType::AttrType()
 {
-}
-
-// 0x0034B110 (not in the symbols)
-nn::gr::CTR::Vertex::Vertex()
-{
-    m_CommandCacheSize = 0;
-    memset(m_CommandCache, 0, sizeof(m_CommandCache));
-    for (s32 i = 0; i < ATTRIBUTE_COUNT; ++i) {
-        m_IsEnabled[i] = false;
-        m_LoadArrays[i].DisableAll();
-        m_ConstAttrs[i].m_Dimension = 0;
-        m_ConstAttrs[i].m_Value[0] = 0.0f;
-        m_ConstAttrs[i].m_Value[1] = 0.0f;
-        m_ConstAttrs[i].m_Value[2] = 0.0f;
-        m_ConstAttrs[i].m_Value[3] = 0.0f;
-    }
 }
 
 } // namespace CTR

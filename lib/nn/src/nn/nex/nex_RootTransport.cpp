@@ -51,9 +51,41 @@ PseudoGlobalVariable<u16> RootTransport::s_WellKnownPortNumber(9203);
 // 0x0096C9AC (name is ours)
 s32 RootTransport::s_CheckAndRelayTimeout = 60000;
 // 0x0096CA5C (name is ours)
-const wchar_t* RootTransport::s_pNATCheckServerName1 = L"nncs1.app.nintendowifi.net";
+const wchar_t* g_pNATCheckServerName1 = L"nncs1.app.nintendowifi.net";
 // 0x0096CA60 (name is ours)
-const wchar_t* RootTransport::s_pNATCheckServerName2 = L"nncs2.app.nintendowifi.net";
+const wchar_t* g_pNATCheckServerName2 = L"nncs2.app.nintendowifi.net";
+// 0x0096CA64 (name is ours)
+u32 g_Unknown0x96CA64 = 0;
+// 0x0096CA68 (name is ours)
+u32 g_Unknown0x96CA68 = 0;
+// 0x0096CA6C (name is ours)
+u32 g_Unknown0x96CA6C = 0;
+// 0x0096CA70 (name is ours)
+u32 g_Unknown0x96CA70 = 0;
+// 0x0096CA74 (name is ours)
+u32 g_Unknown0x96CA74 = 0;
+// 0x0096CA78 (name is ours)
+u32 g_Unknown0x96CA78 = 0;
+// 0x0096CAB8 (name is ours)
+s64 g_Unknown0x96CAB8 = 0x7FFFFFFFFFFFFFFFLL;
+// 0x0096CAC0 (name is ours)
+u64 g_Unknown0x96CAC0 = 0x80060010;
+// 0x0096CAC8 (name is ours)
+u64 g_Unknown0x96CAC8 = 0x80060012;
+
+// (the original has more globals that only functions use that the linker removed; name is ours)
+void ResetUnknownGlobals()
+{
+    g_Unknown0x96CA64 = 0;
+    g_Unknown0x96CA68 = 0;
+    g_Unknown0x96CA6C = 0;
+    g_Unknown0x96CA70 = 0;
+    g_Unknown0x96CA74 = 0;
+    g_Unknown0x96CA78 = 0;
+    g_Unknown0x96CAB8 = 0x7FFFFFFFFFFFFFFFLL;
+    g_Unknown0x96CAC0 = 0x80060010;
+    g_Unknown0x96CAC8 = 0x80060012;
+}
 
 // 0x0036AED4 slot 0x08
 nn::nex::qResult nn::nex::RootTransport::Start()
@@ -80,14 +112,7 @@ bool nn::nex::RootTransport::ReceiveUnhandled(nn::nex::Buffer* pData, const nn::
 // 0x0036B148 | fefates:callgraph [tier C]
 void nn::nex::RootTransport::SetNATProperties(const nn::nex::NATProperties& properties)
 {
-    m_NATProperties.m_PrivateAddress = properties.m_PrivateAddress;
-    m_NATProperties.m_PrivatePort = properties.m_PrivatePort;
-    m_NATProperties.m_PublicAddress = properties.m_PublicAddress;
-    m_NATProperties.m_PublicPort = properties.m_PublicPort;
-    m_NATProperties.m_NatMapping = properties.m_NatMapping;
-    m_NATProperties.m_NatFiltering = properties.m_NatFiltering;
-    m_NATProperties.m_PortIncrement = properties.m_PortIncrement;
-    m_NATProperties.m_IsPortPreserved = properties.m_IsPortPreserved;
+    m_NATProperties = properties;
 }
 
 // 0x0036B1A0 (name is ours)
@@ -112,7 +137,8 @@ bool nn::nex::RootTransport::ResolveRelayAddress()
 // 0x0036B24C | mk7dlp:bytes [tier A]
 u16 nn::nex::RootTransport::GetNextPortNumber()
 {
-    return Platform::GetRandomNumber(0x3FFF) + 0xC000;
+    u32 offset = Platform::GetRandomNumber(0x3FFF);
+    return offset + 0xC000;
 }
 
 // 0x0036B268 (name is ours)
@@ -130,11 +156,11 @@ u16 nn::nex::RootTransport::GetWellKnownPortNumber()
 // 0x0036B2C4
 void nn::nex::RootTransport::SetWellKnownPortNumber(unsigned short port)
 {
-    s_WellKnownPortNumber.Get() = port;
+    s_WellKnownPortNumber = port;
 }
 
 // 0x0036B314 (name is ours)
-bool nn::nex::RootTransport::SetNATCheckServer1(const wchar_t* pServerName, unsigned short port1, unsigned short port2)
+__attribute__((noinline)) bool nn::nex::RootTransport::SetNATCheckServer1(const wchar_t* pServerName, unsigned short port1, unsigned short port2)
 {
     if (port1 == 0 || port2 == 0) {
         return false;
@@ -153,7 +179,7 @@ bool nn::nex::RootTransport::SetNATCheckServer1(const wchar_t* pServerName, unsi
 }
 
 // 0x0036B458 (name is ours)
-bool nn::nex::RootTransport::SetNATCheckServer2(const wchar_t* pServerName, unsigned short port1, unsigned short port2)
+__attribute__((noinline)) bool nn::nex::RootTransport::SetNATCheckServer2(const wchar_t* pServerName, unsigned short port1, unsigned short port2)
 {
     if (port1 == 0 || port2 == 0) {
         return false;
@@ -180,18 +206,17 @@ void nn::nex::RootTransport::DropPoolPackets()
 // 0x0036B5A0 (name is ours)
 bool nn::nex::RootTransport::InitializeNATCheckURLs()
 {
-    if (m_AreNATCheckURLsReady) {
-        return true;
+    if (!m_AreNATCheckURLsReady) {
+        if (!SetNATCheckServer1(g_pNATCheckServerName1, NAT_CHECK_PORT_1, NAT_CHECK_PORT_2)) {
+            return false;
+        }
+        if (!SetNATCheckServer2(g_pNATCheckServerName2, NAT_CHECK_PORT_1, NAT_CHECK_PORT_2)) {
+            return false;
+        }
+        StringStream** ppURLs = m_NATCheckURLs.begin();
+        m_AreNATCheckURLsReady =
+            ppURLs[0]->GetLength() != 0 && ppURLs[1]->GetLength() != 0 && ppURLs[2]->GetLength() != 0 && ppURLs[3]->GetLength() != 0;
     }
-    if (!SetNATCheckServer1(s_pNATCheckServerName1, NAT_CHECK_PORT_1, NAT_CHECK_PORT_2)) {
-        return false;
-    }
-    if (!SetNATCheckServer2(s_pNATCheckServerName2, NAT_CHECK_PORT_1, NAT_CHECK_PORT_2)) {
-        return false;
-    }
-    StringStream** ppURLs = m_NATCheckURLs.begin();
-    m_AreNATCheckURLsReady =
-        ppURLs[0]->GetLength() != 0 && ppURLs[1]->GetLength() != 0 && ppURLs[2]->GetLength() != 0 && ppURLs[3]->GetLength() != 0;
     return true;
 }
 

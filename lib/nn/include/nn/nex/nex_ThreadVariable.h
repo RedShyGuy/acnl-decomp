@@ -33,7 +33,8 @@ public:
     virtual void ClearCurrentThread()
     {
         ScopedCS lock(m_Lock);
-        typename qMap<u32, T>::iterator it = m_Values.find(GetCurrentThreadId());
+        typename qMap<u32, T>::iterator it;
+        it = m_Values.find(GetCurrentThreadId());
         if (it != m_Values.end()) {
             m_Values.erase(it);
         }
@@ -41,7 +42,8 @@ public:
     virtual void ClearThread(u32 threadId)
     {
         ScopedCS lock(m_Lock);
-        typename qMap<u32, T>::iterator it = m_Values.find(threadId);
+        typename qMap<u32, T>::iterator it;
+        it = m_Values.find(threadId);
         if (it != m_Values.end()) {
             m_Values.erase(it);
         }
@@ -52,7 +54,7 @@ public:
     {
         ScopedCS lock(m_Lock);
         typename qMap<u32, T>::iterator it = m_Values.find(GetCurrentThreadId());
-        if (it == m_Values.end()) {
+        if (m_Values.end() == it) {
             m_Values[GetCurrentThreadId()] = m_DefaultValue;
             return m_Values[GetCurrentThreadId()];
         }
@@ -63,7 +65,7 @@ public:
     {
         ScopedCS lock(m_Lock);
         typename qMap<u32, T>::iterator it = m_Values.find(GetCurrentThreadId());
-        if (it == m_Values.end()) {
+        if (m_Values.end() == it) {
             m_Values[GetCurrentThreadId()] = m_DefaultValue;
             return m_Values[GetCurrentThreadId()];
         }

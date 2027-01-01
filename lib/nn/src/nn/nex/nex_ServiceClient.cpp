@@ -84,11 +84,7 @@ bool nn::nex::ServiceClient::IsConnected() const
     if (m_pDefaultCredentials == NULL) {
         return false;
     }
-    if (m_IsLocal) {
-        return false;
-    }
-    EndPoint* pConnection = m_pDefaultCredentials->m_pConnection;
-    return pConnection != NULL && pConnection->IsConnected();
+    return !m_IsLocal && m_pDefaultCredentials->m_pConnection != NULL && m_pDefaultCredentials->m_pConnection->IsConnected();
 }
 
 // 0x0072AAA4 | fefates:bytes [tier B]

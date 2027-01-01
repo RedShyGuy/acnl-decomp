@@ -6,7 +6,9 @@ namespace nex {
 // 0x00355190 | fefates:callgraph [tier C]
 void nn::nex::RootObject::operator delete(void* p)
 {
-    MemoryManager::Free(p);
+    if (p != NULL) {
+        MemoryManager::Free(p);
+    }
 }
 
 // 0x003551B4 | fefates:callgraph [tier C]

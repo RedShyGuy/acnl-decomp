@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "Npc/dNpcSimpleModel.h"
+#include "g3d/dSkeletalModel.h"
 
 // RTTI 16NpcRakosukeModel @ 0x008CC374
 // vtable 0x008F2B44 (vptr 0x008F2B4C), offset_to_top 0, 21 entries
@@ -16,5 +17,13 @@ public:
     // 0x002BB9D4 slot 0x20 | slot vf_0x20 of HumanModel (deleting dtor)
     bool StartLoad(const stage::NpcInfo* info, u16 modelIndex); // 0x002BB65C slot 0x30
     bool Unload(); // 0x002BB87C slot 0x34
-    virtual void vf_0x50(); // 0x002BB5D0 slot 0x50 | virtual slot, introduced by NpcRakosukeModel
+    virtual void vf_0x50(f32 value); // 0x002BB5D0 slot 0x50 | virtual slot, introduced by NpcRakosukeModel
+
+    // a second model from the model file, held at the right hand (names are ours)
+    g3d::SkeletalModel m_SubModel;   // 0x4D4
+    nn::math::VEC3 m_SubModelOffset; // 0x4E0 (from the hand)
+    u8 m_IsSubModelLoaded;           // 0x4EC
+    bool m_IsSubModelVisible;        // 0x4ED
+    f32 m_SubModelScale;             // 0x4F0 (vf_0x50)
 };
+ASSERT_SIZE(NpcRakosukeModel, 0x4F4);

@@ -13,6 +13,10 @@
 #include "sead/seadUnitHeap.h"
 
 namespace HeapInit {
+__attribute__((noinline)) u32 GetUgcHeapSize();
+__attribute__((noinline)) u32 GetPhotoHeapSize();
+} // namespace
+namespace HeapInit {
 // 0x00953C48
 sead::ExpHeap* s_pNoDeviceRootHeap = NULL;
 // 0x00953C4C
@@ -92,8 +96,10 @@ const u32 SAVE_ALLOCATOR_SIZE = 0xBB800;
 } // namespace
 
 // 0x0011D5C0
+#pragma no_inline
 void CreateAllHeaps()
 {
+    s_pParameterFileHeap = NULL;
     s_MemoryBlock.AllocateBlock(ROOT_MEMORY_SIZE);
     sead::ExpHeap* root = CreateNoDeviceRootHeap(&s_MemoryBlock);
     sead::Heap* heap = sead::HeapMgr::s_pInstance->getCurrentHeap();
@@ -175,7 +181,8 @@ bool CreateSaveAllocator(u32 size, sead::Heap* parent)
 // 0x00120760 (name is ours)
 u32 GetFontHeapSize()
 {
-    return GetRegionIndex() == REGION_INDEX_JAPAN ? 0x145000 : 0xF0000;
+    const u32 japanSize = 0x145000;
+    return GetRegionIndex() == REGION_INDEX_JAPAN ? japanSize : 0xF0000;
 }
 } // namespace HeapInit
 
@@ -199,14 +206,19 @@ inline sead::ExpHeap* CreateExpHeap(u32 size, const char* name, sead::Heap* pare
 } // namespace
 
 // 0x00100400
-sead::ExpHeap* CreateNoDeviceRootHeap(nn::os::MemoryBlock* block)
+#pragma inline
+__attribute__((noinline)) sead::ExpHeap* CreateNoDeviceRootHeap(nn::os::MemoryBlock* block)
 {
-    const sead::SafeStringBase<char> name("NoDevice");
-    s_pNoDeviceRootHeap =
-        sead::ExpHeap::CreateRoot(reinterpret_cast<void*>(block->GetAddress()), block->GetSize(), &name, false);
+    const u32 size = block->GetSize();
+    void* address = reinterpret_cast<void*>(block->GetAddress());
+    {
+        const sead::SafeStringBase<char>& name = sead::SafeStringBase<char>("NoDevice");
+        s_pNoDeviceRootHeap = sead::ExpHeap::CreateRoot(address, size, &name, false);
+    }
     sead::HeapMgr::s_RootHeaps.pushBack(s_pNoDeviceRootHeap);
     return s_pNoDeviceRootHeap;
 }
+#pragma no_inline
 
 // 0x00100048
 sead::ExpHeap* CreateDLLHeap(sead::Heap* parent)
@@ -219,23 +231,24 @@ sead::ExpHeap* CreateDLLHeap(sead::Heap* parent)
 // 0x00100088
 sead::ExpHeap* CreateNetHeap(sead::Heap* parent)
 {
-    const u32 size = 0x215800;
-    s_pNetHeap = sead::ExpHeap::create(size, "NetHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, true);
+    s_pNetHeap = sead::ExpHeap::create(0x215800, "NetHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, true);
     return s_pNetHeap;
 }
 
 // 0x001000C4
 sead::ExpHeap* CreateUgcHeap(sead::Heap* parent)
 {
-    s_pUgcHeap = sead::ExpHeap::create(GetUgcHeapSize(), "UgcHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
+    (void)&GetUgcHeapSize;
+    const u32 size = GetUgcHeapSize();
+    s_pUgcHeap = sead::ExpHeap::create(size, "UgcHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pUgcHeap;
 }
 
 // 0x00100104
 sead::ExpHeap* CreateFontHeap(sead::Heap* parent)
 {
-    s_pFontHeap =
-        sead::ExpHeap::create(GetFontHeapSize(), "FontHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
+    const u32 size = GetFontHeapSize();
+    s_pFontHeap = sead::ExpHeap::create(size, "FontHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pFontHeap;
 }
 
@@ -274,8 +287,9 @@ sead::ExpHeap* CreateFieldHeap(sead::Heap* parent)
 // 0x00100260
 sead::ExpHeap* CreatePhotoHeap(sead::Heap* parent)
 {
-    s_pPhotoHeap =
-        sead::ExpHeap::create(GetPhotoHeapSize(), "PhotoHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
+    (void)&GetPhotoHeapSize;
+    const u32 size = GetPhotoHeapSize();
+    s_pPhotoHeap = sead::ExpHeap::create(size, "PhotoHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pPhotoHeap;
 }
 
@@ -298,8 +312,8 @@ sead::ExpHeap* CreateStageHeap(sead::Heap* parent)
 // 0x0010032C
 sead::ExpHeap* CreateScriptHeap(sead::Heap* parent)
 {
-    s_pScriptHeap =
-        sead::ExpHeap::create(script::Mgr::GetHeapSize(), "ScriptHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
+    const u32 size = script::Mgr::GetHeapSize();
+    s_pScriptHeap = sead::ExpHeap::create(size, "ScriptHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     script::Mgr::CreateHeaps(s_pScriptHeap);
     return s_pScriptHeap;
 }
@@ -372,14 +386,16 @@ sead::UnitHeap* CreateParticleHandleHeap(sead::Heap* parent)
 // 0x0010C2E4 (name is ours)
 sead::ExpHeap* CreateBgHeap(sead::Heap* parent, u32 size)
 {
-    s_pBgHeap = sead::ExpHeap::create(size, "BgHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
+    const u32 heapSize = size;
+    s_pBgHeap = sead::ExpHeap::create(heapSize, "BgHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pBgHeap;
 }
 
 // 0x0010C338 (name is ours)
 sead::ExpHeap* CreateStrcHeap(sead::Heap* parent, u32 size)
 {
-    s_pStrcHeap = sead::ExpHeap::create(size, "StrcHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
+    const u32 heapSize = size;
+    s_pStrcHeap = sead::ExpHeap::create(heapSize, "StrcHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pStrcHeap;
 }
 
@@ -394,8 +410,9 @@ sead::ExpHeap* CreateVrBoxHeap(sead::Heap* parent)
 // 0x0010C454 (name is ours)
 sead::ExpHeap* CreateMyDesignWorkHeap(sead::Heap* parent, u32 size)
 {
+    const u32 heapSize = size;
     s_pMyDesignWorkHeap =
-        sead::ExpHeap::create(size, "MyDesignWorkHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, true);
+        sead::ExpHeap::create(heapSize, "MyDesignWorkHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, true);
     return s_pMyDesignWorkHeap;
 }
 
@@ -403,11 +420,12 @@ sead::ExpHeap* CreateMyDesignWorkHeap(sead::Heap* parent, u32 size)
 sead::ExpHeap* CreateSoundExtStageHeap(sead::Heap* parent, u32 size)
 {
     const u32 DEFAULT_SIZE = 0x140000;
-    if (size == 0) {
-        size = DEFAULT_SIZE;
+    u32 heapSize = size;
+    if (heapSize == 0) {
+        heapSize = DEFAULT_SIZE;
     }
     s_pSoundExtStageHeap =
-        sead::ExpHeap::create(size, "SoundExtStageHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
+        sead::ExpHeap::create(heapSize, "SoundExtStageHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return s_pSoundExtStageHeap;
 }
 
@@ -620,8 +638,9 @@ void DestroyExhibitionParkHeap()
 // 0x0010C40C | libgarden [tier A]
 sead::ExpHeap* ScStage::CreateIslandFieldHeap(sead::Heap* parent)
 {
+    const u32 size = 0x100000;
     HeapInit::s_pIslandFieldHeap =
-        sead::ExpHeap::create(0x100000, "IslandFieldHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
+        sead::ExpHeap::create(size, "IslandFieldHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
     return HeapInit::s_pIslandFieldHeap;
 }
 

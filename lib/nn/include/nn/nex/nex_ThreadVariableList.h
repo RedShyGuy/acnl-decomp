@@ -27,8 +27,11 @@ public:
     qChain<ThreadVariableRoot*, DefaultChainPolicy<ThreadVariableRoot*> > m_Variables; // 0x04
     ForcedCriticalSection m_Lock;                                                      // 0x18
 
-    static bool s_IsCreated;
     static ThreadVariableList* s_pInstance;
+    // (only used by functions that the linker removed from the original; the names are ours)
+    static u32 s_Unknown0x96CA40;
+    static u32 s_Unknown0x96CA44;
+    static void ResetUnknownStatics();
 };
 ASSERT_SIZE(ThreadVariableList, 0x40);
 } // namespace nex

@@ -683,7 +683,7 @@ bool PlayerModel::ExchangeParts()
     if (isReady) {
         bool isChanged = false;
         if (cap->Exchange(capKeyword, true) == EXCHANGE_SHOWN) {
-            Func3286CC(cap, &m_Model, headBone);
+            ::Func3286CC(cap, &m_Model, headBone);
             isChanged = true;
         }
         {
@@ -698,7 +698,7 @@ bool PlayerModel::ExchangeParts()
         } else {
             const PlayerAcceBank::Keyword acceKeyword(*m_Outfit.GetAccessory());
             if (acce->Exchange(acceKeyword, true) == EXCHANGE_SHOWN) {
-                Func3286CC(acce, &m_Model, headBone);
+                ::Func3286CC(acce, &m_Model, headBone);
             }
         }
     }
@@ -951,8 +951,8 @@ void PlayerModel::vf_0x10()
     }
     m_HeadCtrl.Restore();
     GetHeadBank()->SetBoneMatrix(&m_Model, headBone);
-    Func3286CC(GetAcceBank(), &m_Model, headBone);
-    Func3286CC(GetCapBank(), &m_Model, headBone);
+    ::Func3286CC(GetAcceBank(), &m_Model, headBone);
+    ::Func3286CC(GetCapBank(), &m_Model, headBone);
     GetToolBank()->SetBoneMatrix(&m_Model, handBone);
     Func328778(GetBottomsBank(), &m_Model);
     Func328778(GetTopsBank(), &m_Model);

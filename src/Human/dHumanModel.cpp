@@ -926,7 +926,7 @@ f32 HumanModel::GetAnimFrame(u32 idx)
 }
 
 // 0x0070B820
-bool HumanModel::IsAnimFramePassed(u32 idx, f32 frame)
+bool HumanModel::IsAnimFramePassed(f32 frame, u32 idx)
 {
     if (idx >= ANIM_SLOT_NUM) {
         return false;

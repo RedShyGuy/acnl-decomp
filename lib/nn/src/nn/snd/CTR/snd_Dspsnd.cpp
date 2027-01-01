@@ -460,7 +460,8 @@ bool nn::snd::CTR::Dspsnd::SetChannelPlayStop(u8 channel)
         return false;
     }
     DspChannelParam* param = GetChannelParam(channel);
-    param->m_PlayState &= ~0xFF;
+    u16& playState = param->m_PlayState;
+    playState &= ~0xFF;
     param->m_DirtyFlags |= CHANNEL_DIRTY_PLAY_STATE;
     nn::dsp::CTR::UnlockComponent();
     return true;
@@ -598,10 +599,11 @@ bool nn::snd::CTR::Dspsnd::SetChannelPlayStart(u8 channel)
         return false;
     }
     DspChannelParam* param = GetChannelParam(channel);
-    *reinterpret_cast<u8*>(&param->m_PlayState) = 1;
+    bool result = true;
+    *reinterpret_cast<u8*>(&param->m_PlayState) = result;
     param->m_DirtyFlags |= CHANNEL_DIRTY_PLAY_STATE;
     nn::dsp::CTR::UnlockComponent();
-    return true;
+    return result;
 }
 
 // 0x00464880 | nintendogs:callgraph [confirmed by fefates] [tier A]

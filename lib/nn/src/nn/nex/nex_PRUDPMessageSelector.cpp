@@ -21,9 +21,7 @@ nn::nex::PRUDPMessageSelector::PRUDPMessageSelector() : m_Messages(2)
 nn::nex::PRUDPMessageSelector::~PRUDPMessageSelector()
 {
     for (u32 i = 0; i < m_Messages.size(); i++) {
-        if (m_Messages[i] != NULL) {
-            delete m_Messages[i];
-        }
+        delete m_Messages[i];
     }
     if (m_pRelayMessage != NULL) {
         delete m_pRelayMessage;

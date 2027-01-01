@@ -60,8 +60,6 @@ public:
     u32 m_EventCount;               // 0x34 (the events created, also the deleted ones)
     u16 m_Size;                     // 0x38
 
-    // the slot where WaitForBoolEvent starts when no event is set (a global counter)
-    static u32 s_WaitStartIndex;
 };
 ASSERT_OFFSET(EventHandler, m_pFlags, 0x2C);
 ASSERT_SIZE(EventHandler, 0x3C);

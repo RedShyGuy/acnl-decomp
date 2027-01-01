@@ -14,12 +14,13 @@ const u8 OUTER_PAD_VALUE = 0x5C;
 void nn::nex::HMACChecksum::KeyHasChanged()
 {
     const u8* pKey = m_Key.GetContentPtr();
-    u32 length = m_Key.GetLength();
+    s32 length = m_Key.GetLength();
     if (length > PAD_SIZE) {
         // (the digest stays on the stack after the block)
         MD5 md5;
         md5.Update(pKey, length);
-        pKey = md5.GetDigest();
+        md5.GetDigest();
+        pKey = md5.m_Digest;
         length = MD5::DIGEST_SIZE;
     }
     memset(m_InnerPad, 0, sizeof(m_InnerPad));
@@ -70,8 +71,9 @@ void nn::nex::HMACChecksum::ChecksumComputeHelper(const unsigned char** ppData, 
         }
     }
     inner.GetDigest();
+    MD5& md5 = outer;
     outer.Update(m_OuterPad, PAD_SIZE);
-    outer.Update(inner.m_Digest, MD5::DIGEST_SIZE);
+    md5.Update(inner.m_Digest, MD5::DIGEST_SIZE);
     outer.GetDigest();
 }
 
@@ -84,7 +86,7 @@ u32 nn::nex::HMACChecksum::ComputeChecksumForTransportArray(const unsigned char*
 }
 
 // 0x0035CDB8 | mk7dlp:callseq-callee [tier A]
-nn::nex::HMACChecksum::HMACChecksum()
+nn::nex::HMACChecksum::HMACChecksum() : KeyedChecksumAlgorithm(MIN_KEY_LENGTH, MAX_KEY_LENGTH)
 {
     // nothing to do: the members and bases are destroyed / constructed by the compiler
 }

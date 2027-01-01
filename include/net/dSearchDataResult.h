@@ -17,7 +17,7 @@ public:
 
     SearchDataResult(); // 0x0050D168
     // 0x0050D1A8 (deleting dtor)
-    virtual ~SearchDataResult() {} // 0x0050D1B0 slot 0x00
+    virtual ~SearchDataResult(); // 0x0050D1B0 slot 0x00
     // the buffer for the meta binary of the object (NULL: not wanted) and its size
     virtual void* GetMetaBinaryBuffer(); // 0x0050D108 slot 0x08
     virtual u32 GetMetaBinarySize(); // 0x00747AFC slot 0x0C

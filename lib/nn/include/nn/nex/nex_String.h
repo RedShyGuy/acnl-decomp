@@ -78,13 +78,7 @@ public:
     int FindSubstringNoCase(const wchar_t* pString) const; // 0x0072E1C8 | fefates:bytes [tier B]
     unsigned long long ToUInt64() const; // 0x0072E2CC | fefates:bytes [tier B]
     // 0x0072E360 | mk7dlp:callgraph [tier A]
-    u32 GetLength() const
-    {
-        if (m_pString == NULL) {
-            return 0;
-        }
-        return wcslen(m_pString);
-    }
+    u32 GetLength() const;
     // (null is the empty string)
     bool operator<(const nn::nex::String& other) const; // 0x0072E374 | fefates:bytes [tier B]
 

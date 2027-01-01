@@ -20,7 +20,7 @@ void nn::nex::_DDL_DataStoreChangeMetaParamV1::Add(nn::nex::Message* pMessage, c
     DDLClassMetaType<DataStorePermission>::Add(pMessage, data.m_DelPermission);
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_Period), sizeof(u16));
     _Type_qBuffer::Add(pMessage, data.m_MetaBinary);
-    _Type_qvector<_Type_string>::Add(pMessage, data.m_Tags);
+    _Type_qvector<_Type_string>::AddThroughReference(pMessage, data.m_Tags);
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_UpdatePassword), sizeof(u64));
     if (!isWithoutHeader) {
         u32 end = pMessage->m_pBuffer->m_ContentSize;

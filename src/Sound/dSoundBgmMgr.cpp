@@ -55,9 +55,9 @@ SoundBgmMgr::SoundBgmMgr()
       m_SubKind(0), m_SubMode(4), _E1(0), _E2(0), m_LoopStart(0), m_LoopLength(0), m_PrologueStep(5), _F0(0),
       m_VolumeDelay(0)
 {
-    m_DowntownIds[0] = STRM_BGM_DWNTWN_DAY_1_SUNNY;
-    m_DowntownIds[1] = STRM_BGM_DWNTWN_DAY_1_SUNNY + 1;
-    m_DowntownIds[2] = STRM_BGM_DWNTWN_DAY_1_SUNNY + 2;
+    for (u32 i = 0; i < 3; ++i) {
+        m_DowntownIds[i] = STRM_BGM_DWNTWN_DAY_1_SUNNY + i;
+    }
     m_VolumeFader.SoundFader::Reset(1.0f);
 }
 

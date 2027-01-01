@@ -7,7 +7,7 @@ namespace CTR {
 void nn::gr::CTR::Vertex::LoadArray::DisableAll()
 {
     m_PhysicalAddr = 0;
-    for (s32 i = 0; i < ATTRIBUTE_COUNT; ++i) {
+    for (u32 i = 0; i < ATTRIBUTE_COUNT; ++i) {
         m_Types[i] = static_cast<PicaDataVertexAttrType>(0);
         m_ByteSizes[i] = 0;
         m_AttrIndex[i] = -1;

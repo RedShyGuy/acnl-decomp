@@ -13,6 +13,20 @@ void CFL_GetRotateMatrixRadian(nn::math::MTX34* mtx, char axis, f32 radian)
     f32 c = cosf(radian);
     f32 s = sinf(radian);
     switch (axis) {
+    case 'z':
+        mtx->m[1][0] = s;
+        mtx->m[2][2] = 1.0f;
+        mtx->m[0][0] = c;
+        mtx->m[1][1] = c;
+        mtx->m[0][1] = -s;
+        mtx->m[0][2] = 0.0f;
+        mtx->m[0][3] = 0.0f;
+        mtx->m[1][2] = 0.0f;
+        mtx->m[1][3] = 0.0f;
+        mtx->m[2][0] = 0.0f;
+        mtx->m[2][1] = 0.0f;
+        mtx->m[2][3] = 0.0f;
+        break;
     case 'x':
         mtx->m[2][1] = s;
         mtx->m[1][1] = c;
@@ -41,23 +55,8 @@ void CFL_GetRotateMatrixRadian(nn::math::MTX34* mtx, char axis, f32 radian)
         mtx->m[2][1] = 0.0f;
         mtx->m[2][3] = 0.0f;
         break;
-    case 'z':
-        mtx->m[1][0] = s;
-        mtx->m[0][0] = c;
-        mtx->m[1][1] = c;
-        mtx->m[0][1] = -s;
-        mtx->m[0][2] = 0.0f;
-        mtx->m[0][3] = 0.0f;
-        mtx->m[1][2] = 0.0f;
-        mtx->m[1][3] = 0.0f;
-        mtx->m[2][0] = 0.0f;
-        mtx->m[2][1] = 0.0f;
-        mtx->m[2][2] = 1.0f;
-        mtx->m[2][3] = 0.0f;
-        break;
     }
 }
-
 // 0x00153340 | nintendogs:bytes [tier B]
 void CFL_GetScaleMatrix(nn::math::MTX34* mtx, f32 x, f32 y, f32 z)
 {
@@ -349,6 +348,7 @@ void CFL_DrawOpa(CFLCharModel* model)
     CFLi_SetModelMatrices(&model->posMtx, &model->nrmMtx, true);
     CFLiSavedCmdlist* list = &model->data->opa;
     nngxUseSavedCmdlist(list->name, 0, list->size, list->requestOffset, list->requestCount, 0, list->_C);
+    glGetError();
     glGetError();
 }
 

@@ -25,7 +25,7 @@ u16 CFLi_GetCRC16(int crc, const void* data, unsigned size)
                 value = value << 1;
             }
         }
-        value ^= p[i];
+        value ^= *p++;
     }
     return value;
 }
@@ -46,7 +46,7 @@ void CFLi_PutCRC16(int crc, void* data, unsigned size)
                 value = value << 1;
             }
         }
-        value ^= p[i];
+        value ^= *p++;
     }
     *out = ByteSwap16(value);
 }
@@ -71,8 +71,7 @@ void CFLi_CopyString16(unsigned short* dst, const unsigned short* src, int lengt
 int CFLi_GetStringLength8(const char* str)
 {
     int length = 0;
-    while (str[length] != 0) {
-        length++;
+    for (; str[length] != 0; length++) {
     }
     return length;
 }

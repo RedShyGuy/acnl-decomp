@@ -9,9 +9,14 @@ namespace nex {
 
 // 0x0036E1AC | fefates:bytes [tier B]
 nn::nex::SlidingWindow::SlidingWindow(unsigned short windowSize, unsigned int maxPackets)
-    : m_WindowSize(windowSize), m_NextSequenceId(1), m_NextToSend(1), m_FirstUnacked(1), m_DataPacketCount(0), m_MaxPackets(maxPackets),
-      m_Lock(0x20000000)
+    : m_Lock(0x20000000)
 {
+    m_WindowSize = windowSize;
+    m_NextSequenceId.m_Value = 1;
+    m_NextToSend.m_Value = 1;
+    m_FirstUnacked.m_Value = 1;
+    m_MaxPackets = maxPackets;
+    m_DataPacketCount = 0;
 }
 
 // 0x0036E298 (name is ours)

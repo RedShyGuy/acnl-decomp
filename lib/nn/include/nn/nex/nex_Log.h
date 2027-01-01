@@ -32,6 +32,8 @@ public:
     virtual void AppendLevel(wchar_t* pBuffer, u32 size, u8 level); // 0x003CCE70 slot 0x10
 
     void Print(const wchar_t* pFormat, va_list args, u8 level); // 0x003CCD08
+    // (inline; the name is ours)
+    static void DeleteDevice(LogDevice* pDevice) { delete pDevice; }
 
     LogDevice* m_pDevice;     // 0x04
     OutputFormat* m_pFormat;  // 0x08

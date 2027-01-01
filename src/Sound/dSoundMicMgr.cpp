@@ -80,7 +80,8 @@ void SoundMicMgr::Finalize()
     }
     m_Asr.Stop();
     if (m_State == STATE_SAMPLING) {
-        if (nn::mic::CTR::detail::Mic::StopSampling().IsSuccess()) {
+        nn::Result result = nn::mic::CTR::detail::Mic::StopSampling();
+        if (result.IsSuccess()) {
             m_SampleBytes = 0;
             m_State = STATE_INITIALIZED;
         }

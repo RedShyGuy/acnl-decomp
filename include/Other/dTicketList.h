@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "List/dInstSelect.h"
+#include "List/dCatalogWord.h"
 #include "Npc/dNpcCampingCarInfoLoader.h"
 #include "script/dWordFix.h"
 #include "Sv/dSvFgBlock.h"
@@ -39,9 +40,9 @@ public:
     u32 vf_0x2C(); // 0x0070CE38 slot 0x2C
     bool SetupItems(); // 0x001B7524 slot 0x34
     void UpdateWait(); // 0x00692554 slot 0x60
-    script::IWord* GetItemWord(s32 index) { return &m_Names[index]; } // 0x0070CE20 slot 0x64
+    script::IWord* GetItemWord(s32 index) { return reinterpret_cast<script::WordFix<33>*>(m_Names) + index; } // 0x0070CE20 slot 0x64
 
-    script::WordFix<33> m_Names[ITEM_MAX];  // 0x12CC
+    CatalogWord m_Names[ITEM_MAX];  // 0x12CC
     SvFgName m_Items[ITEM_MAX];             // 0x21E4
 };
 ASSERT_OFFSET(TicketList, m_Items, 0x21E4);

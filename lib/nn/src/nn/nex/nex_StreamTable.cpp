@@ -26,7 +26,9 @@ nn::nex::StreamTable::StreamTable()
 // 0x0035BB68 (deleting dtor)
 nn::nex::StreamTable::~StreamTable()
 {
-    // nothing to do: the list is destroyed by the compiler
+    // (an unused iterator like this gives the original registers; the list is destroyed by the
+    // compiler)
+    m_Streams.rbegin();
 }
 
 } // namespace nex

@@ -53,7 +53,7 @@ const u8 URL_TYPE_DUMMY = 3;
 // a probe with a NAT that maps endpoint dependent sprays over this port range
 const u8 PORT_RANGE_EDM = 2;
 // the debug flag of GetProbePortShiftFlag
-// 0x00975A52
+// 0x00975A62
 bool s_IsProbePortShifted;
 
 // the time msec milliseconds from now (inline; name is ours)

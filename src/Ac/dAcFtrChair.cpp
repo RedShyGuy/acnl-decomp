@@ -222,7 +222,7 @@ bool AcFtrChair::PlayMoveSound(bool)
 void AcFtrChair::KeepAnim()
 {
     m_IsAnimKept = true;
-    UpdateAnims(31, -10.0f);
+    UpdateAnims(-10.0f, 31);
 }
 
 // 0x0018D0C0 slot 0xB0
@@ -237,7 +237,7 @@ bool AcFtrChair::OnModelBuilt()
     }
     if (IsChair17Or18()) {
         MatchesAnimCount(1, 31);
-        BuildAnims(0, 1, 0, 1.0f, 31);
+        BuildAnims(0, 1, 1.0f, 0, 31);
     }
     return true;
 }

@@ -14,7 +14,12 @@ void netgame::AvatarIdList::SetFromSave()
     if (list != NULL) {
         u32 num = list->GetFriendNum();
         for (; i < num; i++) {
-            m_Ids[i].Set(list->GetFriend(i)->personalId);
+            AvatarId& avatarId = m_Ids[i];
+            const SvPersonalId& id = list->GetFriend(i)->personalId;
+            const u16 playerId = id.playerData.pid;
+            const u16 townId = id.townData.tid;
+            avatarId.playerId = playerId;
+            avatarId.townId = townId;
         }
     }
     for (; i < NUM; i++) {

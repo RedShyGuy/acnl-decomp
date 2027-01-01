@@ -33,7 +33,7 @@ public:
     IslandMgr(); // 0x0061FF98
     ~IslandMgr(); // 0x006200B8
     void Reset(); // 0x0061FED0
-    void AllocBuffers(sead::Heap* heap); // 0x0061FECC
+    void AllocBuffers(); // 0x0061FECC
     void Process(); // 0x0061B388
     bool ProcessLeave(); // 0x0061E4B8
     void ProcessEnd(); // 0x0061E5BC

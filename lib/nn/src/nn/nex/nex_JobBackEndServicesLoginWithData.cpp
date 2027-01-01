@@ -20,6 +20,12 @@
 
 namespace nn {
 namespace nex {
+// (name is ours; not in the binary, its step constant is the first one of the job in .constdata)
+void nn::nex::JobBackEndServicesLoginWithData::StartSteps()
+{
+    SetStep(Step(&JobBackEndServicesLoginWithData::ValidateArguments, ""));
+}
+
 // 0x003C5C18 | fefates:bytes [tier B]
 void nn::nex::JobBackEndServicesLoginWithData::CompleteJob(nn::nex::qResult result)
 {

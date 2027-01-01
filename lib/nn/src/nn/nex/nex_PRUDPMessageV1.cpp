@@ -360,7 +360,8 @@ int nn::nex::PRUDPMessageV1::CalcExpectedSignature(const nn::nex::Packet* pPacke
     if (method == SIGNATURE_METHOD_UNSIGNED) {
         return 3;
     }
-    CalcSignatureHelper(pPacket, method, pKey, static_cast<Stream::Type>(pPacket->GetStreamType()), pReceived, signature);
+    const SignatureBytes* pReceivedSignature = pReceived;
+    CalcSignatureHelper(pPacket, method, pKey, static_cast<Stream::Type>(pPacket->GetStreamType()), pReceivedSignature, signature);
     return 0;
 }
 
@@ -370,12 +371,11 @@ nn::nex::PRUDPMessageInterface::SignatureMethod nn::nex::PRUDPMessageV1::DecideS
     if (Stream::GetSettings(type)->m_pChecksumAlgorithm == NULL) {
         return static_cast<SignatureMethod>(0);
     }
-    u32 packetType = pPacket->GetType();
-    if (packetType != Packet::TYPE_SYN && packetType != Packet::TYPE_CONNECT && (type == 10 || type == 2)) {
+    if (pPacket->GetType() != Packet::TYPE_SYN && pPacket->GetType() != Packet::TYPE_CONNECT && (type == 10 || type == 2)) {
         if (isOutgoing) {
             return static_cast<SignatureMethod>(6);
         }
-        if (packetType == Packet::TYPE_DISCONNECT && (pPacket->m_TypeFlags & 0x10) != 0) {
+        if (pPacket->GetType() == Packet::TYPE_DISCONNECT && (pPacket->m_TypeFlags & 0x10) != 0) {
             return SIGNATURE_METHOD_UNSIGNED;
         }
     }

@@ -250,15 +250,18 @@ nn::nex::String nn::nex::BackEndServices::GetResultString(const nn::nex::String&
 void nn::nex::BackEndServices::RegisterServerProtocols()
 {
     m_pNotificationEventManager->m_PrincipalId = m_pCredentials->m_PrincipalId;
-    m_pNotificationEventManager->m_ConnectionId = m_pCredentials->m_ConnectionId;
-    RVClientCore::GetInstance()->m_pNotificationManager->RegisterGlobalNotificationEventManager(m_pNotificationEventManager);
+    {
+        NotificationEventManager* pManager = m_pNotificationEventManager;
+        pManager->m_ConnectionId = m_pCredentials->m_ConnectionId;
+    }
+    RVClientCore::GetInstance()->RegisterGlobalNotificationEventManager(m_pNotificationEventManager);
     m_pCredentials->m_pStreamManager->m_pBroker->RegisterServerProtocol(NINTENDO_NOTIFICATION_PROTOCOL_ID, m_pNintendoNotificationEventManager);
 }
 
 // 0x003769C0 slot 0x10 | fefates:bytes
 void nn::nex::BackEndServices::UnregisterServerProtocols()
 {
-    RVClientCore::GetInstance()->m_pNotificationManager->UnregisterGlobalNotificationEventManager(m_pNotificationEventManager);
+    RVClientCore::GetInstance()->UnregisterGlobalNotificationEventManager(m_pNotificationEventManager);
     m_pCredentials->m_pStreamManager->m_pBroker->UnregisterServerProtocol(NINTENDO_NOTIFICATION_PROTOCOL_ID);
 }
 
@@ -322,15 +325,16 @@ bool nn::nex::BackEndServices::Terminate(nn::nex::CallContext* pContext)
         return false;
     }
     m_pTerminateContext = pContext;
-    if (!m_PreTerminateCallback.m_IsSet) {
-        return TerminateImpl();
+    if (m_PreTerminateCallback.m_IsSet) {
+        m_PreTerminateCallContext.Reset();
+        UserContext context;
+        context.m_pPointer = this;
+        const UserContext& reference = context;
+        m_PreTerminateCallContext.RegisterCompletionCallback(OnPreTerminateCompletion, reference, true);
+        m_PreTerminateCallback.m_pFunction(&m_PreTerminateCallContext, &m_PreTerminateCallback.m_Context);
+        return true;
     }
-    m_PreTerminateCallContext.Reset();
-    UserContext context;
-    context.m_pPointer = this;
-    m_PreTerminateCallContext.RegisterCompletionCallback(OnPreTerminateCompletion, context, true);
-    m_PreTerminateCallback.m_pFunction(&m_PreTerminateCallContext, &m_PreTerminateCallback.m_Context);
-    return true;
+    return TerminateImpl();
 }
 
 // 0x00377100

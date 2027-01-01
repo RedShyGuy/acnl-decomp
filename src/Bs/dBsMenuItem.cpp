@@ -99,12 +99,22 @@ inline bool IsMtFruit(const SvFgName& item)
     return kind == item::KIND_MT_FRUIT || kind == item::KIND_GOOD_MT_FRUIT;
 }
 
+// (inline) the number of fruits of the item
+inline s32 GetFruitCount(const SvFgName& item)
+{
+    if (item.GetKind() == item::KIND_MT_FRUIT || item.GetKind() == item::KIND_GOOD_MT_FRUIT) {
+        return item.Func76C9CC();
+    }
+    return 1;
+}
+
 // (inline) the id of the basket of the fruit / of one fruit of the basket
 inline u16 GetBasketId(const SvFgName& item)
 {
     const item::Kind kind = item.GetKind();
     if (kind == item::KIND_FRUIT || kind == item::KIND_GOOD_FRUIT) {
-        return Func76B5AC(item);
+        const SvFgName copy(item);
+        return Func76B5AC(copy);
     }
     if (kind == item::KIND_MT_FRUIT || kind == item::KIND_GOOD_MT_FRUIT) {
         return item.GetFgNameId();
@@ -119,7 +129,7 @@ inline u16 GetSingleFruitId(const SvFgName& item)
         return item.GetFgNameId();
     }
     if (kind == item::KIND_MT_FRUIT || kind == item::KIND_GOOD_MT_FRUIT) {
-        return Func76A3EC(item);
+        return Func76A3EC(item.Copy());
     }
     return SvFgName::NAME_EMPTY;
 }
@@ -129,6 +139,38 @@ inline bool CanBury(const SvFgName* item, s32* x, s32* z)
 {
     return x != NULL && z != NULL && !item->IsEmpty() && stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) &&
            (Func76D49C(item) || item->Func769190()) && fgobj::FindHoleAroundPlayer(x, z);
+}
+
+// BsMenuTab::MENU_OUT as the number of its bit
+const u32 MENU_OUT_BIT = 5;
+
+// (inline) the flags the menus share (BsMenuTab::s_Flags)
+inline void SetMenuFlags(u32 flags)
+{
+    BsMenuTab::s_Flags |= flags;
+}
+
+inline void ResetMenuFlags(u32 flags)
+{
+    BsMenuTab::s_Flags &= ~flags;
+}
+
+inline void ResetMenuFlagBit(u32 bit)
+{
+    BsMenuTab::s_Flags &= ~(1 << bit);
+}
+
+// (inline) the requests of the menus to write the letter again
+inline void RequestRewrite(u8 tabRequest, u8 itemRequest)
+{
+    BsMenuMgr::s_Unknown950D24 = tabRequest;
+    BsMenuMgr::s_Unknown950D27 = itemRequest;
+    BsMenuMgr::s_Unknown950D28 = 6;
+}
+// (inline) the town is a Japanese one (the region code of the save data)
+inline bool IsJapanRegion(const u8& region)
+{
+    return (region >> 4) == 0;
 }
 } // namespace
 
@@ -332,11 +374,11 @@ void BsMenuItem::OnClose()
 void BsMenuItem::TakeBellsOut(u16 bagId)
 {
     SvFgName bag(static_cast<SvFgName::ID>(bagId));
-    SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
-    const s32 slot = inventory->FindEmptySlot();
+    SvPlayer* player = SvGetCurrentPlayer();
+    const s32 slot = player->inventory.FindEmptySlot();
     if (slot >= 0) {
-        Func2C02C8(inventory, bag.GetItemPrice());
-        Func2BFF98(inventory, slot, &bag, 0, 1);
+        Func2C02C8(&player->inventory, bag.GetItemPrice());
+        Func2BFF98(&player->inventory, slot, &bag, 0, 1);
         m_ItemWindow.UpdateIcon(slot);
         Change(&BsMenuItem::State_Main);
     } else {
@@ -353,7 +395,9 @@ void BsMenuItem::CombineMoney(u32 src, u32 dst)
     SvFgName b(*m_ItemWindow.GetItem(dst));
     if (a.GetFgNameId() <= SvFgName::NAME_900_BELLS) {
         // bags of hundreds
-        const s32 sum = (a.GetFgNameId() - HUNDREDS_BASE) + (b.GetFgNameId() - HUNDREDS_BASE);
+        const s32 countA = a.GetFgNameId() - HUNDREDS_BASE;
+        const s32 countB = b.GetFgNameId() - HUNDREDS_BASE;
+        const s32 sum = countA + countB;
         if (sum > 10) {
             b.SetName(SvFgName::NAME_1_000_BELLS);
             a.SetName(static_cast<u16>(sum + HUNDREDS_BASE - 10));
@@ -363,7 +407,9 @@ void BsMenuItem::CombineMoney(u32 src, u32 dst)
         }
     } else {
         // bags of thousands
-        const s32 sum = (a.GetFgNameId() - THOUSANDS_BASE) + (b.GetFgNameId() - THOUSANDS_BASE);
+        const s32 countA = a.GetFgNameId() - THOUSANDS_BASE;
+        const s32 countB = b.GetFgNameId() - THOUSANDS_BASE;
+        const s32 sum = countA + countB;
         if (sum > 99) {
             b.SetName(SvFgName::NAME_99_000_BELLS);
             a.SetName(static_cast<u16>(sum + THOUSANDS_BASE - 99));
@@ -384,16 +430,16 @@ void BsMenuItem::CombineFruits(u32 src, u32 dst)
     SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
     SvFgName a(*m_ItemWindow.GetItem(src));
     SvFgName b(*m_ItemWindow.GetItem(dst));
-    const u32 countA = IsMtFruit(a) ? a.Func76C9CC() : 1;
-    const u32 countB = IsMtFruit(b) ? b.Func76C9CC() : 1;
+    const s32 countA = GetFruitCount(a);
+    const s32 countB = GetFruitCount(b);
     b.SetName(GetBasketId(b));
-    const u32 sum = countA + countB;
-    if (sum > MT_FRUIT_MAX) {
+    const s32 sum = countA + countB;
+    if (sum > static_cast<s32>(MT_FRUIT_MAX)) {
         b.SetMtFruitCount(MT_FRUIT_MAX);
         if (sum == MT_FRUIT_MAX + 1) {
             a.SetName(GetSingleFruitId(a));
         } else {
-            a.SetName(GetBasketId(a));
+            a.SetName(GetBasketId(b));
             a.SetMtFruitCount(sum - MT_FRUIT_MAX);
         }
     } else {
@@ -425,21 +471,21 @@ bool BsMenuItem::CanDrop(s32 src, s32 dst)
     if (instance == NULL) {
         return true;
     }
-    if (src < 16 && dst < 16) {
-        instance->m_ItemWindow.GetItem(src);
-        s_pInstance->m_ItemWindow.GetItem(dst);
-        return false;
-    }
-    if (instance->m_pLetterWindow == NULL) {
+    if (src >= 16 || dst >= 16) {
+        if (instance->m_pLetterWindow == NULL) {
+            return true;
+        }
+        if (!instance->m_pLetterWindow->IsLetterSlot(src)) {
+            return true;
+        }
+        if (s_pInstance->m_pLetterWindow->IsLetterSlot(dst)) {
+            return false;
+        }
         return true;
     }
-    if (!instance->m_pLetterWindow->IsLetterSlot(src)) {
-        return true;
-    }
-    if (s_pInstance->m_pLetterWindow->IsLetterSlot(dst)) {
-        return false;
-    }
-    return true;
+    instance->m_ItemWindow.GetItem(src);
+    s_pInstance->m_ItemWindow.GetItem(dst);
+    return false;
 }
 
 // 0x00199CBC (name is ours)
@@ -497,7 +543,8 @@ void BsMenuItem::ShowChoices()
 void BsMenuItem::State_ItemIn1()
 {
     if (!m_ItemWindow.IsMoving()) {
-        BsMenuTab::s_Flags = (BsMenuTab::s_Flags & ~BsMenuTab::DO_NOT_UPDATE_BUTTONS) | BsMenuTab::MENU_IN_DONE;
+        ResetMenuFlags(BsMenuTab::DO_NOT_UPDATE_BUTTONS);
+        SetMenuFlags(BsMenuTab::MENU_IN_DONE);
         m_IsOut = false;
         Change(&BsMenuItem::State_Main);
     }
@@ -544,7 +591,7 @@ void BsMenuItem::Trans_EatWait()
 void BsMenuItem::Trans_ItemOut()
 {
     camera::EndState();
-    BsMenuTab::s_Flags &= ~BsMenuTab::MENU_OUT;
+    ResetMenuFlagBit(MENU_OUT_BIT);
     if (m_NameWindow.m_IsShown == 1) {
         m_NameWindow.Hide();
     }
@@ -684,10 +731,10 @@ void BsMenuItem::Action_HangOnWall()
         Change(&BsMenuItem::State_Warning);
         return;
     }
-    if (Func76BBF0(&old)) {
-        Func2BFF98(inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
-    } else {
+    if (!Func76BBF0(&old)) {
         Func2BFF98(inventory, m_Slot, &old, 0, 1);
+    } else {
+        Func2BFF98(inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
     }
     m_ItemWindow.UpdateIcon(m_Slot);
     Change(&BsMenuItem::State_Main);
@@ -839,7 +886,9 @@ void BsMenuItem::State_BuryWait()
             const SvFgName* item = m_ItemWindow.GetItem(m_Slot);
             if (IsMtFruit(*item)) {
                 SvFgName* basket = const_cast<SvFgName*>(m_ItemWindow.GetItem(m_Slot));
-                if (basket->DecreaseMtFruitCount() == 1) {
+                // (a u32: the original compares the result with 1)
+                const u32 isEmptied = basket->DecreaseMtFruitCount();
+                if (isEmptied == 1) {
                     SvFgName fruit(static_cast<SvFgName::ID>(GetSingleFruitId(*basket)));
                     Func2BFF98(inventory, m_Slot, &fruit, 0, 1);
                 }
@@ -1398,11 +1447,11 @@ void BsMenuItem::State_Warning()
     if (GetOwner()->IsFinished()) {
         m_ItemWindow.m_Control.EndDrag(true, SE_SYS_ITEM_ICON_SET);
         script::Mgr::s_pInstance->GetTalk()->ReleaseRecept();
-        if (m_HandMode != 1) {
-            BsMenuMgr::Get()->m_pBsHandCursor->Disable();
-        } else {
+        if (m_HandMode == 1) {
             BsMenuMgr::Get()->m_pBsHandCursor->Enable();
             BsMenuMgr::Get()->m_HandMode = 1;
+        } else {
+            BsMenuMgr::Get()->m_pBsHandCursor->Disable();
         }
         m_IsLetterFull = false;
         Change(&BsMenuItem::State_Main);
@@ -1473,10 +1522,10 @@ void BsMenuItem::Action_SpreadOnFloor()
         Change(&BsMenuItem::State_Warning);
         return;
     }
-    if (Func76BBF0(&old)) {
-        Func2BFF98(inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
-    } else {
+    if (!Func76BBF0(&old)) {
         Func2BFF98(inventory, m_Slot, &old, 0, 1);
+    } else {
+        Func2BFF98(inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
     }
     m_ItemWindow.UpdateIcon(m_Slot);
     Change(&BsMenuItem::State_Main);
@@ -1493,7 +1542,8 @@ void BsMenuItem::Action_Stop()
 void BsMenuItem::State_ItemIn2()
 {
     if (!m_ItemWindow.IsMoving()) {
-        BsMenuTab::s_Flags = (BsMenuTab::s_Flags & ~BsMenuTab::DO_NOT_UPDATE_BUTTONS) | BsMenuTab::MENU_IN_DONE;
+        ResetMenuFlags(BsMenuTab::DO_NOT_UPDATE_BUTTONS);
+        SetMenuFlags(BsMenuTab::MENU_IN_DONE);
         m_IsOut = false;
         Change(&BsMenuItem::State_Main);
     }
@@ -1559,14 +1609,17 @@ void BsMenuItem::Action_Grab()
     const s32 empty = inventory->FindEmptySlot();
     if (empty != -1) {
         u16 id;
-        if (m_ItemWindow.IsPocketSlot(m_Slot) && m_ItemWindow.GetItem(m_Slot)->GetKind() == item::KIND_KABU) {
+        const u32 slot = m_Slot;
+        if (m_ItemWindow.IsPocketSlot(slot) && m_ItemWindow.GetItem(slot)->GetKind() == item::KIND_KABU) {
             id = SvFgName::NAME_10_TURNIPS;
             if (!item->ToSmallerTurnipStack()) {
                 isLast = true;
             }
         } else {
-            id = GetSingleFruitId(*item);
-            if (item->DecreaseMtFruitCount() == 1) {
+            const SvFgName& basket = *item;
+            id = GetSingleFruitId(basket);
+            const u32 isEmptied = item->DecreaseMtFruitCount();
+            if (isEmptied == 1) {
                 isLast = true;
             }
         }
@@ -1588,7 +1641,8 @@ void BsMenuItem::Action_Grab()
 // 0x00776E58 (thunk)
 void BsMenuItem::GetWord2C0(script::IWord* word, u32 /* index */)
 {
-    word->Copy(script::WordFix<33>(*m_ItemWindow.GetItem(m_Slot), NULL));
+    const script::IWord& name = script::WordFix<33>(*m_ItemWindow.GetItem(m_Slot), NULL);
+    word->Copy(name);
 }
 
 // 0x0019EC4C 子メニュー表示待ち
@@ -1605,9 +1659,7 @@ void BsMenuItem::Action_Rewrite()
         Change(&BsMenuItem::State_Warning);
         return;
     }
-    BsMenuMgr::s_Unknown950D24 = BsMenuTab::REQUEST_ALL_TOP_TABS_OUT;
-    BsMenuMgr::s_Unknown950D27 = 4;
-    BsMenuMgr::s_Unknown950D28 = 6;
+    RequestRewrite(BsMenuTab::REQUEST_ALL_TOP_TABS_OUT, 4);
     BsMenuMgr::SetPocketSlot(m_Slot);
     BsMenuMgr::s_pInstance->m_pMail = m_pLetterWindow->GetMail(m_Slot);
     Change(&BsMenuItem::State_ItemOut);
@@ -1694,11 +1746,13 @@ void BsMenuItem::Action_TimerCancel()
 // 0x0019EF80 みるend
 void BsMenuItem::State_LookEnd()
 {
-    if (m_pShowOff != NULL && m_pShowOff->m_IsShown != 1) {
-        m_pShowOff->Finalize();
-        delete m_pShowOff;
-        m_pShowOff = NULL;
-        m_IsShowOff = false;
+    if (m_pShowOff != NULL) {
+        if (m_pShowOff->m_IsShown != 1) {
+            m_pShowOff->Finalize();
+            delete m_pShowOff;
+            m_pShowOff = NULL;
+            m_IsShowOff = false;
+        }
     }
     if (!m_pWaitFunc() && m_pShowOff == NULL) {
         m_pWaitFunc = NULL;
@@ -1761,8 +1815,9 @@ void BsMenuItem::Action_AllBells()
 // 0x0019F13C (name is ours)
 void BsMenuItem::Action_WearMannequin()
 {
+    const SvFgName* item = m_ItemWindow.GetItem(m_Slot);
     u32 index = 0;
-    switch (m_ItemWindow.GetItem(m_Slot)->GetFgNameId() - SvFgName::NAME_MANNEQUIN_1) {
+    switch (item->GetFgNameId() - SvFgName::NAME_MANNEQUIN_1) {
     case 0:
         break;
     case 1:
@@ -1778,7 +1833,8 @@ void BsMenuItem::Action_WearMannequin()
         break;
     }
     SvPlayer* player = SvGetCurrentPlayer();
-    player->playerAppearance.playerOutfit.SwapWithMannequin(player->mannequins.Get(index), true);
+    SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
+    outfit->SwapWithMannequin(player->mannequins.Get(index), true);
     Change(&BsMenuItem::State_Main);
 }
 
@@ -1803,19 +1859,16 @@ void BsMenuItem::State_LookInit()
 void BsMenuItem::State_Look()
 {
     if (m_pShowOff->m_IsDecided == 1) {
-        switch (m_ItemWindow.GetItem(m_Slot)->GetKind()) {
-        case item::KIND_BINGO_CARD:
+        const item::Kind kind = m_ItemWindow.GetItem(m_Slot)->GetKind();
+        if (kind == item::KIND_BINGO_CARD) {
             BsMenuBingoCard::s_pInstance->RequestClose();
             m_pWaitFunc = &BsMenuBingoCard::IsOpen;
-            break;
-        case item::KIND_RENTAL_LIST:
+        } else if (kind == item::KIND_RENTAL_LIST) {
             BsMenuBorrowThingList::s_pInstance->RequestClose();
             m_pWaitFunc = &BsMenuBorrowThingList::IsOpen;
-            break;
-        default:
+        } else {
             BsMenuSignList::s_pInstance->RequestClose();
             m_pWaitFunc = &BsMenuSignList::IsOpen;
-            break;
         }
         m_pShowOff->Close();
         Change(&BsMenuItem::State_LookEnd);
@@ -1887,11 +1940,13 @@ void BsMenuItem::Action_Bury()
         item = m_pLetterWindow->GetMail(m_Slot)->GetTimeCapsuleItem();
     } else if (IsMtFruit(*m_ItemWindow.GetItem(m_Slot))) {
         // one fruit of a basket
-        item = SvFgName(static_cast<SvFgName::ID>(GetSingleFruitId(*m_ItemWindow.GetItem(m_Slot))));
+        const SvFgName fruit(static_cast<SvFgName::ID>(GetSingleFruitId(*m_ItemWindow.GetItem(m_Slot))));
+        item = fruit;
     } else {
         item = *m_ItemWindow.GetItem(m_Slot);
     }
-    m_PlaceHandle = fgobj::RequestBury(item, m_BuryX, m_BuryZ);
+    const SvFgName& buried = item;
+    m_PlaceHandle = fgobj::RequestBury(buried, m_BuryX, m_BuryZ);
     if (m_PlaceHandle != -1) {
         camera::EndState();
         Change(&BsMenuItem::State_BuryWait);
@@ -1905,7 +1960,8 @@ void BsMenuItem::Action_Bury()
 void BsMenuItem::Action_Wear()
 {
     OutfitAccessor outfit(&SvGetCurrentPlayer()->playerAppearance.playerOutfit);
-    if (m_ItemWindow.Equip(m_Slot, &outfit, true, false)) {
+    const bool isWorn = m_ItemWindow.Equip(m_Slot, &outfit, true, false);
+    if (isWorn) {
         Change(&BsMenuItem::State_MenuWait);
     } else {
         m_Message = m_ItemWindow.m_Message;
@@ -1943,10 +1999,11 @@ void BsMenuItem::Action_RemoveAccessory()
 {
     SvPlayer* player = SvGetCurrentPlayer();
     SvPlayerInventory* inventory = &player->inventory;
+    const SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
     const s32 slot = inventory->FindEmptySlot();
     if (slot >= 0) {
         camera::StartState2B();
-        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetAccessory(), 0, 1);
+        Func2BFF98(inventory, slot, outfit->GetAccessory(), 0, 1);
         PlayerChangeAccessory(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
         Change(&BsMenuItem::State_MenuWait);
@@ -1984,7 +2041,8 @@ void BsMenuItem::Action_RemoveEquipment()
 // 0x0019A40C (name is ours)
 void BsMenuItem::Action_ShowOff()
 {
-    if (PlayerStartMenuShowOff(m_ItemWindow.GetItem(m_Slot))) {
+    const bool isStarted = PlayerStartMenuShowOff(m_ItemWindow.GetItem(m_Slot));
+    if (isStarted) {
         Change(&BsMenuItem::State_ShowOffInit);
     } else {
         Change(&BsMenuItem::State_Main);
@@ -2037,19 +2095,12 @@ void BsMenuItem::DropOnFigure()
 void BsMenuItem::Action_Release()
 {
     const SvFgName* item = m_ItemWindow.GetItem(m_Slot);
-    bool isReleased;
-    switch (item->GetKind()) {
-    case item::KIND_FISH:
-    case item::KIND_DIVE_FISH:
+    const item::Kind kind = item->GetKind();
+    bool isReleased = false;
+    if (kind == item::KIND_FISH || kind == item::KIND_DIVE_FISH) {
         isReleased = PlayerStartThrowInsectfish(item, &m_ReleasePosition, true);
-        break;
-    case item::KIND_INSECT:
-    case item::KIND_SNOW_CRYSTAL:
+    } else if (kind == item::KIND_INSECT || kind == item::KIND_SNOW_CRYSTAL) {
         isReleased = PlayerStartReleaseInsect(item, true);
-        break;
-    default:
-        Change(&BsMenuItem::State_MenuWait);
-        return;
     }
     if (isReleased) {
         Func2BFF98(&SvGetCurrentPlayer()->inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
@@ -2063,10 +2114,11 @@ void BsMenuItem::Action_RemoveShoes()
 {
     SvPlayer* player = SvGetCurrentPlayer();
     SvPlayerInventory* inventory = &player->inventory;
+    const SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
     const s32 slot = inventory->FindEmptySlot();
     if (slot >= 0) {
         camera::StartState2B();
-        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetShoes(), 0, 1);
+        Func2BFF98(inventory, slot, outfit->GetShoes(), 0, 1);
         PlayerChangeShoes(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
         Change(&BsMenuItem::State_MenuWait);
@@ -2081,10 +2133,11 @@ void BsMenuItem::Action_RemoveSocks()
 {
     SvPlayer* player = SvGetCurrentPlayer();
     SvPlayerInventory* inventory = &player->inventory;
+    const SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
     const s32 slot = inventory->FindEmptySlot();
     if (slot >= 0) {
         camera::StartState2B();
-        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetShownSocks(), 0, 1);
+        Func2BFF98(inventory, slot, outfit->GetShownSocks(), 0, 1);
         PlayerChangeSocks(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
         Change(&BsMenuItem::State_MenuWait);
@@ -2102,13 +2155,14 @@ void BsMenuItem::Action_OpenPresent()
     // whether the player has every item of the present group in the catalog
     SvFgName first(static_cast<SvFgName::ID>(SvFgName::USUAL_BEGIN));
     const item::ParamItemEntry* param = item::GetParamItemEntry(first);
+    SvPlayerUnlockedItems* unlocked = &player->unlockedItems;
+    const bool isAnyRegion = IsJapanRegion(GetGardenData()->townData.region);
     bool isAllOwned = true;
-    const bool isAnyRegion = (GetGardenData()->townData.region >> 4) == 0;
     for (u32 i = 0; i < PARAM_ITEM_NUM; i++, param++) {
         if (param->group < ITEM_GROUP_NUM && param->group == PRESENT_GROUP &&
             (isAnyRegion || !(param->unk_0x1B[0] & 1))) {
             SvFgName id(static_cast<SvFgName::ID>(SvFgName::USUAL_BEGIN + i));
-            const bool isMissing = !player->unlockedItems.IsUnlocked(id);
+            const bool isMissing = !unlocked->IsUnlocked(id);
             if (isMissing) {
                 isAllOwned = false;
             }
@@ -2116,7 +2170,7 @@ void BsMenuItem::Action_OpenPresent()
     }
     SvFgNameSet set;
     if (isAllOwned) {
-        const u32 random = GetRandom(100);
+        const s32 random = GetRandom(100);
         if (random >= 95) {
             set.SetupFgNameSet(RARE_PRESENT_GROUP);
         } else if (random >= 50) {
@@ -2153,10 +2207,11 @@ void BsMenuItem::Action_RemoveWetSuit()
 {
     SvPlayer* player = SvGetCurrentPlayer();
     SvPlayerInventory* inventory = &player->inventory;
+    const SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
     const s32 slot = inventory->FindEmptySlot();
     if (slot >= 0) {
         camera::StartState2B();
-        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetTopWear(), 0, 1);
+        Func2BFF98(inventory, slot, outfit->GetTopWear(), 0, 1);
         PlayerChangeTopWear(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
         Change(&BsMenuItem::State_MenuWait);
@@ -2229,9 +2284,10 @@ void BsMenuItem::Action_OpenGift()
     SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
     const SvPlayerInventory::ItemAppearance appearance = inventory->GetAppearance(m_Slot);
     inventory->SetAppearance(m_Slot, SvPlayerInventory::ITEM_APPEARANCE_DEFAULT);
+    const u32 isOther = appearance != SvPlayerInventory::ITEM_APPEARANCE_PRESENT;
     const u32 slot = m_Slot;
     const SvFgName* item = m_ItemWindow.GetItem(slot);
-    m_ItemWindow.GetIconNode(slot)->Func2B8E78(appearance != SvPlayerInventory::ITEM_APPEARANCE_PRESENT, item);
+    m_ItemWindow.GetIconNode(slot)->Func2B8E78(isOther, item);
     Change(&BsMenuItem::State_ItemIcon);
 }
 
@@ -2250,12 +2306,17 @@ void BsMenuItem::Action_WriteLetter()
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         m_Message = SYS_ERROR_LETTER_DREAM;
         Change(&BsMenuItem::State_Warning);
-    } else if (Func71E954(SvGetCurrentPlayer()->letters) < 0) {
-        m_Message = SYS_ERROR_MAIL_FULL;
-        Change(&BsMenuItem::State_Warning);
     } else {
-        m_IsChangeAddressee = false;
-        Change(&BsMenuItem::State_AddresseeInit);
+        // (0 without a free slot for the letter, else 1)
+        s32 hasSlot = Func71E954(SvGetCurrentPlayer()->letters) < 0 ? -1 : 0;
+        hasSlot += 1;
+        if (hasSlot != 0) {
+            m_IsChangeAddressee = false;
+            Change(&BsMenuItem::State_AddresseeInit);
+        } else {
+            m_Message = SYS_ERROR_MAIL_FULL;
+            Change(&BsMenuItem::State_Warning);
+        }
     }
 }
 
@@ -2394,7 +2455,7 @@ void BsMenuItem::State_AddresseeWait()
     m_pAddressWindow->Finalize();
     delete m_pAddressWindow;
     m_pAddressWindow = NULL;
-    BsMenuTab::s_Flags &= ~BsMenuTab::MENU_IN_DONE;
+    ResetMenuFlags(BsMenuTab::MENU_IN_DONE);
     Change(&BsMenuItem::State_Main);
 }
 
@@ -2402,7 +2463,7 @@ void BsMenuItem::State_AddresseeWait()
 void BsMenuItem::Trans_AddresseeInit()
 {
     m_pAddressWindow = new (ssys::ma::lyt::GetAllocator()->m_pHeap, 4) AddressSelectWindow();
-    BsMenuTab::s_Flags |= BsMenuTab::DO_NOT_UPDATE_BUTTONS | BsMenuTab::MENU_IN_DONE;
+    SetMenuFlags(BsMenuTab::DO_NOT_UPDATE_BUTTONS | BsMenuTab::MENU_IN_DONE);
     m_pAddressWindow->m_IsChangeAddressee = m_IsChangeAddressee;
     m_IsAddressWindowShown = m_pAddressWindow->ReadArchive();
 }
@@ -2429,17 +2490,15 @@ void BsMenuItem::Action_BuryLetter()
 // 0x0019F710 (name is ours)
 void BsMenuItem::Action_CheckSignatures()
 {
-    BsMenuMgr::Menu menu;
     if (m_ItemWindow.GetItem(m_Slot)->GetKind() == item::KIND_SIGNATURE_QUEST) {
-        menu = BsMenuMgr::MENU_SIGN_LIST_VILLAGER;
+        BsMenuMgr::OpenNextMenu(BsMenuMgr::MENU_SIGN_LIST_VILLAGER);
     } else if (netgame::IsMultiPlayer() && !netgame::IsHost()) {
         m_Message = SYS_ERROR_CANNOT_VIEW;
         Change(&BsMenuItem::State_Warning);
         return;
     } else {
-        menu = BsMenuMgr::MENU_SIGN_LIST_LIVE_VENUE;
+        BsMenuMgr::OpenNextMenu(BsMenuMgr::MENU_SIGN_LIST_LIVE_VENUE);
     }
-    BsMenuMgr::OpenNextMenu(menu);
     m_pWaitFunc = &BsMenuSignList::IsOpen;
     Change(&BsMenuItem::State_LookInit);
 }
@@ -2455,7 +2514,7 @@ void BsMenuItem::Action_TakePresent()
         return;
     }
     SvMail* mail = m_pLetterWindow->GetMail(m_Slot);
-    Func2BFF98(inventory, slot, &mail->attachedItem, 0, 1);
+    Func2BFF98(inventory, slot, mail->Func311B8C(), 0, 1);
     PlayerUpdateCensusPicturesReceived();
     inventory->SetAppearance(slot, static_cast<SvPlayerInventory::ItemAppearance>(mail->Func759134() & 0xFF));
     mail->Func769154(SvFgName::s_Empty, 0);

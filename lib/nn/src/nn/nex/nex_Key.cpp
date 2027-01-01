@@ -75,7 +75,7 @@ const unsigned char* nn::nex::Key::GetContentPtr() const
 }
 
 // 0x0072DF4C | fefates:bytes [tier B]
-void nn::nex::Key::ExtractToString(nn::nex::String* pString) const
+__attribute__((noinline)) void nn::nex::Key::ExtractToString(nn::nex::String* pString) const
 {
     pString->Reserve(GetLength() * 2 + 1);
     u32 i;

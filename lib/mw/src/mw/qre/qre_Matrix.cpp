@@ -111,7 +111,7 @@ inline s32 PenaltyFinderLike(s32** runs, s32 size, s32 points)
 
 // the module matrix with the function patterns reserved and the codewords placed in the zigzag order
 // 0x0015FC40
-bool PlaceCodewords(s32 version, s32 codewordNum, const u8* stream, u8*** out)
+bool PlaceCodewords(SymbolVersion version, s32 codewordNum, const u8* stream, u8*** out)
 {
     s32 byteIndex = 0;
     s16 bitIndex = 7;
@@ -248,7 +248,7 @@ bool PlaceCodewords(s32 version, s32 codewordNum, const u8* stream, u8*** out)
 
 // writes the format information and (from version 7) the version information
 // 0x0015F81C
-bool WriteFormatInformation(s32 version, Format format, u8** matrix)
+bool WriteFormatInformation(SymbolVersion version, Format format, u8** matrix)
 {
     // 0x5412, lowest index = highest bit
     const s8 FORMAT_MASK[16] = {1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0}; // 0x0015FBD8
@@ -394,7 +394,7 @@ bool WriteFormatInformation(s32 version, Format format, u8** matrix)
 
 // tries all mask patterns (or applies the requested one) and keeps the one with the fewest penalty points
 // 0x00160410
-bool SelectMask(s32 version, Format* format, u8 level, u8** matrix)
+bool SelectMask(SymbolVersion version, Format* format, u8 level, u8** matrix)
 {
     s32 size = 0;
     s32 penalties[8] = {0};

@@ -19,6 +19,8 @@
 #include "Sv/dSvPlayer.h"
 
 namespace {
+const char HABIT_LABEL[] = "STR_NNpc_habit";
+
 // the region of the town in the garden data (the high four bits)
 const u32 TOWN_REGION_OFFSET = 0x6214E;
 // the length of a model name
@@ -53,23 +55,23 @@ inline bool IsInTown(const u16* villager)
 // 0x0071C158 (name is ours)
 void GetVillagerCatchphrase(const u16* villager, script::IWord* word)
 {
-    if (IsInTown(villager) &&
-        GetRegionIndex() == static_cast<u32>(reinterpret_cast<const u8*>(GetGardenData())[TOWN_REGION_OFFSET] >> 4)) {
-        const SvNpc* npc =
-            static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, GetTownIndex(villager)));
-        if (npc != NULL) {
-            const script::WordCPtrSv catchphrase(npc->catchphrase, 11);
-            word->Copy(catchphrase);
-        }
+    if (!IsInTown(villager) ||
+        GetRegionIndex() != static_cast<u32>(reinterpret_cast<const u8*>(GetGardenData())[TOWN_REGION_OFFSET] >> 4)) {
+        script::StrMgr::s_pInstance->GetStringByLabel(word, HABIT_LABEL, GetModelName(villager));
         return;
     }
-    script::StrMgr::s_pInstance->GetStringByLabel(word, "STR_NNpc_habit", GetModelName(villager));
+    const SvNpc* npc =
+        static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, GetTownIndex(villager)));
+    if (npc != NULL) {
+        const script::WordCPtrSv catchphrase(npc->catchphrase, 11);
+        word->Copy(catchphrase);
+    }
 }
 
 // 0x0071C258 (name is ours)
 void GetVillagerDefaultCatchphrase(const u16* villager, script::IWord* word)
 {
-    script::StrMgr::s_pInstance->GetStringByLabel(word, "STR_NNpc_habit", GetModelName(villager));
+    script::StrMgr::s_pInstance->GetStringByLabel(word, HABIT_LABEL, GetModelName(villager));
 }
 
 // 0x0071C2EC (name is ours)
@@ -139,8 +141,10 @@ char* GetVillagerModelName(VillagerEntry* entry)
 // 0x00112788 (name is ours)
 s32 Func112788(const void* npc)
 {
-    const VillagerEntry* entry = static_cast<const VillagerEntry*>(npc);
-    return entry != NULL ? entry->birthDay : 1;
+    if (npc == NULL) {
+        return 1;
+    }
+    return static_cast<const VillagerEntry*>(npc)->birthDay;
 }
 
 // 0x00112798 (name is ours)
@@ -208,7 +212,7 @@ u8 Func112FFE(const VillagerEntry* entry)
 bool Func310588(const VillagerEntry* entry, s32 index)
 {
     if (entry == NULL) {
-        return false;
+        goto invalid;
     }
     // (ten flags: the bits 1 and 0 of unk1F, then the bits 7..0 of unk20)
     switch (index) {
@@ -222,8 +226,10 @@ bool Func310588(const VillagerEntry* entry, s32 index)
     case 7: return (entry->unk20 >> 2) & 1;
     case 8: return (entry->unk20 >> 1) & 1;
     case 9: return entry->unk20 & 1;
-    default: return false;
+    default: goto invalid;
     }
+invalid:
+    return false;
 }
 
 #pragma arm

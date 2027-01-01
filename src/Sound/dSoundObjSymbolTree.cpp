@@ -93,8 +93,10 @@ void SoundObjSymbolTree::SetSize(u32 size, u32 level)
     if (size >= SIZE_NUM || level >= s_LevelNums[size]) {
         return;
     }
+    // (the local keeps the order of the two stores)
+    s8 none = -1;
     m_Size = size;
-    m_Sound = -1;
+    m_Sound = none;
     if (!weather::IsSnowCoverSeason() && s_Sounds[size][0] >= 0 && stage::GetCurrent() != stage::NAME_VILLAGE_PROLOGUE) {
         m_Sound = s_Sounds[size][level];
     }

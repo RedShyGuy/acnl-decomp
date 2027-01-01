@@ -31,6 +31,8 @@ public:
     };
     typedef AnyObjectHolder<Data, String> DataHolder;
 
+    // (removed by armlink like the constructor: only its step constant is in the binary; name is ours)
+    void StartSteps();
     void LoginGuest(); // 0x0037FB10 | fefates:bytes [tier B]
     void CompleteJob(nn::nex::qResult result); // 0x0037FBEC | fefates:bytes [tier B]
     void LogoutGuest(); // 0x0037FC84 | fefates:bytes [tier B]

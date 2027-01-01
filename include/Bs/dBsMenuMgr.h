@@ -447,9 +447,6 @@ public:
     static u64 s_InputAddress;
     static u32 s_Unknown950DB0;
 
-    // the process classes of the menus (filled from the ProcName constants by the static initializer 0x00788868)
-    static u16 s_MenuProcs[MENU_NUM];
-    static u8 s_Unknown98D34C[0x98];
     static SvFgName s_PocketItems[16];
     static nn::fnd::DateTimeParameters s_Unknown98D554;
     // the position where the item of MENU_ITEM_CHANGE_THROW_2 is released (a VEC3, copied as words)

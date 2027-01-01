@@ -27,6 +27,49 @@ class Vertex
 public:
     static const s32 ATTRIBUTE_COUNT = 12;
 
+    // the type of an attribute in the arrays below (ARMCC calls its empty constructor for each element; name is ours)
+    struct AttrType
+    {
+        AttrType(); // 0x007E5570 (name is ours)
+        AttrType(PicaDataVertexAttrType type) : m_Value(type) {}
+        operator PicaDataVertexAttrType() const { return m_Value; }
+
+        // the size in bytes of an attribute with the type (inline in Vertex::EnableInterleavedArray; name is ours)
+        static u32 GetByteSize(PicaDataVertexAttrType type)
+        {
+            switch (type) {
+            case 0:  // s8
+            case 1:  // u8
+                return 1;
+            case 2:  // s16
+            case 4:  // s8 x2
+            case 5:  // u8 x2
+                return 2;
+            case 3:  // f32
+            case 6:  // s16 x2
+            case 12: // s8 x4
+            case 13: // u8 x4
+                return 4;
+            case 7:  // f32 x2
+            case 14: // s16 x4
+                return 8;
+            case 8:  // s8 x3
+            case 9:  // u8 x3
+                return 3;
+            case 10: // s16 x3
+                return 6;
+            case 11: // f32 x3
+                return 12;
+            case 15: // f32 x4
+                return 16;
+            default:
+                return 0;
+            }
+        }
+
+        PicaDataVertexAttrType m_Value; // 0x0
+    };
+
     // one vertex array (load array) with up to 12 interleaved components
     class LoadArray
     {
@@ -35,14 +78,15 @@ public:
         void DisableAll(); // 0x0034B0AC | mk7dlp:callgraph [confirmed by fefates] [tier A]
 
         u32 m_PhysicalAddr;                                 // 0x00, 0 = unused
-        PicaDataVertexAttrType m_Types[ATTRIBUTE_COUNT];    // 0x04
+        AttrType m_Types[ATTRIBUTE_COUNT];                  // 0x04
         u32 m_ByteSizes[ATTRIBUTE_COUNT];                   // 0x10, 0 ends the array
         s32 m_AttrIndex[ATTRIBUTE_COUNT];                   // 0x40, -1 = padding
     };
 
     struct IndexStream
     {
-        IndexStream(); // 0x0034AC1C (not in the symbols)
+        // 0x0034AC1C (the copy for arrays; inline elsewhere, e.g. in BalloonString::Create)
+        IndexStream() : m_PhysicalAddr(0), m_DrawVertexCount(0), m_IsUnsignedByte(false) {}
 
         u32 m_PhysicalAddr;     // 0x00
         u32 m_DrawVertexCount;  // 0x04
@@ -53,6 +97,15 @@ public:
     struct ConstAttr
     {
         ConstAttr(); // 0x0034B0A0 (name is ours)
+        // not fixed, the value is 0 (inline; name is ours)
+        void Disable()
+        {
+            m_Dimension = 0;
+            m_Value[0] = 0.0f;
+            m_Value[1] = 0.0f;
+            m_Value[2] = 0.0f;
+            m_Value[3] = 0.0f;
+        }
 
         u8 m_Dimension; // 0x00, 0 = not fixed
         f32 m_Value[4]; // 0x04
@@ -61,12 +114,25 @@ public:
     // the layout of an interleaved array (name is ours)
     struct InterleaveInfo
     {
+        InterleaveInfo()
+        {
+            m_Count = 0;
+            for (u32 i = 0; i < ATTRIBUTE_COUNT; i++) {
+                m_Types[i] = PICA_DATA_VERTEX_ATTR_BYTE_1;
+            }
+            for (u32 i = 0; i < ATTRIBUTE_COUNT; i++) {
+                m_Symbols[i] = NULL;
+            }
+        }
+
         u8 m_Count;                                         // 0x00
-        PicaDataVertexAttrType m_Types[ATTRIBUTE_COUNT];    // 0x04
+        u8 m_Unknown01[3];                                  // 0x01 (not set)
+        AttrType m_Types[ATTRIBUTE_COUNT];                  // 0x04
         const BindSymbolVSInput* m_Symbols[ATTRIBUTE_COUNT]; // 0x10, NULL = padding
     };
 
-    Vertex(); // 0x0034B110 (not in the symbols)
+    // 0x0034B110 (the copy for arrays; inline elsewhere, e.g. in the constructors of the weather effects)
+    Vertex() { Reset(); }
 
     void EnableAttrAsArray(const BindSymbolVSInput& symbol, u32 physicalAddr, PicaDataVertexAttrType type); // 0x0034AD70 | tier C
     void EnableAttrAsConst(const BindSymbolVSInput& symbol, u8 dimension, const f32* values); // 0x0034AEA0 | nintendogs:bytes [confirmed by fefates] [tier A]
@@ -132,14 +198,10 @@ public:
     {
         m_CommandCacheSize = 0;
         memset(m_CommandCache, 0, sizeof(m_CommandCache));
-        for (s32 i = 0; i < ATTRIBUTE_COUNT; i++) {
+        for (u32 i = 0; i < ATTRIBUTE_COUNT; i++) {
             m_IsEnabled[i] = false;
             m_LoadArrays[i].DisableAll();
-            m_ConstAttrs[i].m_Dimension = 0;
-            m_ConstAttrs[i].m_Value[0] = 0.0f;
-            m_ConstAttrs[i].m_Value[1] = 0.0f;
-            m_ConstAttrs[i].m_Value[2] = 0.0f;
-            m_ConstAttrs[i].m_Value[3] = 0.0f;
+            m_ConstAttrs[i].Disable();
         }
     }
     // (inline; in the shadow renderer of the game; the name is ours) the enabled attributes off again: the arrays (offset

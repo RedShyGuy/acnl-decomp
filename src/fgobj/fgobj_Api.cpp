@@ -111,7 +111,7 @@ bool GetUnitOfDirection(s32* outX, s32* outZ, s32 x, s32 z, u8 direction)
 }
 
 // 0x005A11BC | libgarden [tier A]
-s32 GetUnitLockHandle(u8 x, u8 y, stage::Name stage)
+s32 GetUnitLockHandle(s32 x, s32 y, stage::Name stage)
 {
     if (stage == stage::NAME_CURRENT) {
         stage = stage::GetCurrent();

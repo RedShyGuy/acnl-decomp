@@ -213,7 +213,7 @@ public:
     f32 GetAnimSpeed(u32 idx); // 0x0070B794
     f32 GetAnimFrame(u32 idx); // 0x0070B7FC
     // the last frame step of slot idx passed frame (see g3d::BaseAnim::IsFramePassed)
-    bool IsAnimFramePassed(u32 idx, f32 frame); // 0x0070B820
+    bool IsAnimFramePassed(f32 frame, u32 idx); // 0x0070B820
     // the play mode of slot idx (g3d::FrameController::PlayMode)
     u8 GetAnimPlayMode(u32 idx); // 0x0070B848
     // (the height of the bone base over the bone Lfoot1 in the resource times 2/27; meaning unknown)

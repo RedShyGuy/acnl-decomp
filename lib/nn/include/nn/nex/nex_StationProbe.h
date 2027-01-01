@@ -12,6 +12,12 @@ namespace nex {
 class StationProbe
 {
 public:
+    // (inline)
+    void SetURL(const StationURL& url)
+    {
+        StationURL* pURL = &m_URL;
+        pURL->Copy(url);
+    }
     void Reset(); // 0x00360F58 | fefates:bytes [tier B]
     // the URL of the probe with the shortest round trip time; finished when no probe is pending
     void Update(); // 0x00360F9C (name is ours)

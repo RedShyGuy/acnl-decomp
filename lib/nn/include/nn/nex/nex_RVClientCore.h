@@ -3,6 +3,7 @@
 #include "decomp.h"
 #include "nn/nex/nex_ClientProtocolRequestBroker.h"
 #include "nn/nex/nex_Core.h"
+#include "nn/nex/nex_GlobalNotificationEventManager.h"
 #include "nn/nex/nex_InstanceTable.h"
 #include "nn/nex/nex_PseudoSingleton.h"
 #include "nn/nex/nex_RefCountedObject.h"
@@ -44,6 +45,9 @@ public:
     nn::nex::ServerProtocol* FindProtocol(unsigned short id); // 0x0035EA4C | fefates:bytes [tier A]
     // false if there is one with the id already
     bool RegisterServerProtocol(unsigned short id, nn::nex::ServerProtocol* pProtocol); // 0x0035EB0C (name is ours)
+    // (inline, names are ours) the managers of the global notification event manager
+    void RegisterGlobalNotificationEventManager(NotificationEventManager* pManager) { m_pNotificationManager->RegisterGlobalNotificationEventManager(pManager); }
+    void UnregisterGlobalNotificationEventManager(NotificationEventManager* pManager) { m_pNotificationManager->UnregisterGlobalNotificationEventManager(pManager); }
 
     // (inline) creates the instance or takes a reference to it
     static void AcquireInstance()

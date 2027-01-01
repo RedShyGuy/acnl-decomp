@@ -127,7 +127,7 @@ public:
         }
         return header->sendCount;
     }
-    nn::Result IsAgreeEulaAppRequired() const; // 0x007290C0 | fefates:bytes [tier B]
+    __declspec(noinline) nn::Result IsAgreeEulaAppRequired() const; // 0x007290C0 | fefates:bytes [tier B]
     bool IsOpened() const { return m_ProgramId != 0; } // 0x00729190 (name is ours)
     // the number of messages in the box (inline, name is ours)
     u32 GetMessageNum(CecBoxType type) const

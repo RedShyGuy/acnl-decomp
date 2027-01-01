@@ -5,16 +5,14 @@
 namespace nn {
 namespace nex {
 // 0x00354EE0 | fefates:bytes [tier B]
-void CopyString(wchar_t** ppCopy, const wchar_t* pString)
+__attribute__((noinline)) void CopyString(wchar_t** ppCopy, const wchar_t* pString)
 {
     if (pString == NULL) {
         *ppCopy = NULL;
         return;
     }
     u32 size = wcslen(pString) + 1;
-    u32* pBuffer = static_cast<u32*>(MemoryManager::Allocate(sizeof(u32) + size * sizeof(wchar_t)));
-    pBuffer[0] = size;
-    *ppCopy = reinterpret_cast<wchar_t*>(pBuffer + 1);
+    *ppCopy = NewArray<wchar_t>(size);
     wcscpy(*ppCopy, pString);
 }
 
@@ -51,9 +49,18 @@ bool nn::nex::String::IsEqual(const wchar_t* pA, const wchar_t* pB)
 }
 
 // 0x003D1250 | mk7dlp:bytes-fuzzy [tier A]
-nn::nex::String::String(const char* pString)
+__attribute__((noinline)) nn::nex::String::String(const char* pString)
 {
-    CopyUtf8String(&m_pString, pString);
+    if (pString == NULL) {
+        m_pString = NULL;
+        return;
+    }
+    u32 size = strlen(pString) + 1;
+    u32* pBuffer = static_cast<u32*>(MemoryManager::Allocate(sizeof(u32) + size * sizeof(wchar_t)));
+    pBuffer[0] = size;
+    m_pString = reinterpret_cast<wchar_t*>(pBuffer + 1);
+    const char* pSource = pString;
+    StringConversion::Char8_2T(pSource, m_pString, size);
 }
 
 // 0x003D12AC | mk7dlp:callgraph [tier A]
@@ -76,21 +83,32 @@ nn::nex::String::String()
 
 // 0x003D135C | fefates:bytes
 // 0x003D132C (deleting dtor)
-nn::nex::String::~String()
+__attribute__((noinline)) nn::nex::String::~String()
 {
-    ReleaseBuffer(m_pString);
+    if (m_pString != NULL) {
+        MemoryManager::Free(reinterpret_cast<u32*>(m_pString) - 1);
+    }
 }
 
 // 0x003D13A4 | mk7dlp:callseq [tier A]
 nn::nex::String& nn::nex::String::operator=(const char* pString)
 {
     ReleaseBuffer(m_pString);
-    CopyUtf8String(&m_pString, pString);
+    if (pString == NULL) {
+        m_pString = NULL;
+        return *this;
+    }
+    u32 size = strlen(pString) + 1;
+    u32* pBuffer = static_cast<u32*>(MemoryManager::Allocate(sizeof(u32) + size * sizeof(wchar_t)));
+    pBuffer[0] = size;
+    m_pString = reinterpret_cast<wchar_t*>(pBuffer + 1);
+    const char* pSource = pString;
+    StringConversion::Char8_2T(pSource, m_pString, size);
     return *this;
 }
 
 // 0x003D1424 | fefates:bytes [tier B]
-nn::nex::String& nn::nex::String::operator=(const wchar_t* pString)
+__attribute__((noinline)) nn::nex::String& nn::nex::String::operator=(const wchar_t* pString)
 {
     if (m_pString == pString) {
         return *this;
@@ -117,6 +135,11 @@ nn::nex::String& nn::nex::String::operator+=(const nn::nex::String& other)
     return *this;
 }
 
+static void ConvertToUtf8(const wchar_t* pString, char* pDest, unsigned int size)
+{
+    StringConversion::T2Char8(pString, pDest, size);
+}
+
 // 0x0072E178 | fefates:bytes [tier B]
 void nn::nex::String::CreateCopy(char** ppCopy) const
 {
@@ -129,7 +152,7 @@ void nn::nex::String::CreateCopy(char** ppCopy) const
     u32* pBuffer = static_cast<u32*>(MemoryManager::Allocate(sizeof(u32) + size));
     pBuffer[0] = size;
     *ppCopy = reinterpret_cast<char*>(pBuffer + 1);
-    StringConversion::T2Char8(pString, *ppCopy, size);
+    ConvertToUtf8(pString, *ppCopy, size);
 }
 
 // 0x0072E1C8 | fefates:bytes [tier B]
@@ -158,6 +181,15 @@ unsigned long long nn::nex::String::ToUInt64() const
     unsigned long long value = strtoull(pCopy, &pEnd, 10);
     ReleaseCopy(pCopy);
     return value;
+}
+
+// 0x0072E360 | mk7dlp:callgraph [tier A]
+u32 nn::nex::String::GetLength() const
+{
+    if (m_pString == NULL) {
+        return 0;
+    }
+    return wcslen(m_pString);
 }
 
 // 0x0072E374 | fefates:bytes [tier B]

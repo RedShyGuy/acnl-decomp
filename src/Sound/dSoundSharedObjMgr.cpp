@@ -162,9 +162,7 @@ void SoundSharedObjMgr::SetVolumeScale(const void* owner, f32 scale)
 // 0x002D38FC
 void SoundSharedObjMgr::StopSounds(s32 fadeFrames)
 {
-    if (fadeFrames == -1) {
-        fadeFrames = 5;
-    }
+    fadeFrames = (fadeFrames == -1) ? 5 : fadeFrames;
     for (s32 i = 0; i < 4; i++) {
         if (m_Entries[i].obj != NULL) {
             m_Entries[i].obj->StopSounds(fadeFrames);
@@ -175,9 +173,7 @@ void SoundSharedObjMgr::StopSounds(s32 fadeFrames)
 // 0x002D3964
 void SoundSharedObjMgr::StopSounds(const void* owner, s32 fadeFrames)
 {
-    if (fadeFrames == -1) {
-        fadeFrames = 5;
-    }
+    fadeFrames = (fadeFrames == -1) ? 5 : fadeFrames;
     for (s32 i = 0; i < 4; i++) {
         if (m_Entries[i].owner == owner) {
             m_Entries[i].obj->StopSounds(fadeFrames);

@@ -10,10 +10,7 @@ nn::nex::PacketBufferPacketOut::PacketBufferPacketOut(nn::nex::PRUDPEndPoint* pE
 {
     Timeout* pTimeout = NULL;
     if ((flags & FLAG_NEED_ACK) != 0) {
-        void* pMemory = PacketBufferManager::AllocateObject(sizeof(Timeout), false);
-        if (pMemory != NULL) {
-            pTimeout = ::new (pMemory) Timeout();
-        }
+        pTimeout = ::new (PacketBufferManager::AllocateObject(sizeof(Timeout), false)) Timeout();
     }
     Initialize(pEndPoint, type, flags, pPayload, value, pTimeout);
 }

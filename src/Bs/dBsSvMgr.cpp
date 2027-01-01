@@ -16,6 +16,10 @@
 #include "Sv/dSvProc.h"
 #include "stage/stage_Api.h"
 #include "stage/dTransitionMgr.h"
+#include "field/dFdInfo.h"
+
+// 0x009516CC (the player that enters the session; netgame::PLAYER_NO_INVALID: none)
+u8 g_EnteringPlayer = netgame::PLAYER_NO_INVALID;
 
 // 0x009516CD
 u8 BsSvMgr::s_SaveNo = 4;
@@ -25,6 +29,8 @@ bool BsSvMgr::s_IsAfterGrowup;
 u8 BsSvMgr::s_Unknown9516CF;
 // 0x009516D0
 u8 BsSvMgr::s_Unknown9516D0;
+// 0x009516D1
+u8 BsSvMgr::s_Unknown9516D1;
 // 0x009516D2
 u8 BsSvMgr::s_Unknown9516D2;
 // 0x009516D3
@@ -35,10 +41,14 @@ u8 BsSvMgr::s_Unknown9516D4;
 u8 BsSvMgr::s_Unknown9516D5;
 // 0x009516D8
 const char* BsSvMgr::s_MessageFile = "SYS_Save";
+// 0x009516DC
+s32 BsSvMgr::s_SvErrorCode = -1;
 // 0x009516E0
 BsSvMgr* BsSvMgr::s_pInstance;
 // 0x009516E4
 u32 BsSvMgr::s_Unknown9516E4;
+// 0x009516E8 (the second value is the unit of the field from the 2D world size, as a whole number)
+f32 BsSvMgr::s_Unknown9516E8[2] = {0.0f, static_cast<f32>(static_cast<u16>(FdInfo::UNIT_WORLD_SIZE_XF * 0.2f))};
 // 0x009516F0
 BsSvMgr::Func BsSvMgr::s_NextMode;
 // 0x009516F8
@@ -65,15 +75,15 @@ oml::framework::Result BsSvMgr::Initialize()
 {
     s_pInstance = this;
     s_Unknown9516CF = 0;
-    m_Table.pInfos = s_ModeInfos;
-    m_Table.num = 33;
+    m_pInfos = s_ModeInfos;
+    m_Count = 33;
     m_pName = "BsSvMgr";
     m_Calling = false;
     m_Enabled = true;
-    if (m_Table.pInfos[0].transition != NULL) {
-        (this->*m_Table.pInfos[0].transition)();
+    if (m_pInfos[0].transition != NULL) {
+        (this->*m_pInfos[0].transition)();
     }
-    m_Callback = m_Table.pInfos[0].state;
+    m_Callback = m_pInfos[0].state;
     unk_0x118 = SvStepInner::FLAG_KEEP_ERROR;
     if (stage::GetCurrent() == stage::NAME_LOAD && s_NextMode == NULL) {
         g_SvProc.ResetTownMapIndex();
@@ -148,7 +158,7 @@ void BsSvMgr::OnChoice(const script::ChoiceItem* item, s32 cursor)
 }
 
 // 0x006079A0 (name is ours)
-void BsSvMgr::StartMessage(s32 number)
+__declspec(noinline) void BsSvMgr::StartMessage(s32 number)
 {
     SetFile(s_MessageFile);
     SetNumberText(number);
