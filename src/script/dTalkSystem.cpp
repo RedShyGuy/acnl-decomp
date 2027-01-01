@@ -1,4 +1,5 @@
 #include "script/dTalkSystem.h"
+#include "script/dHeaps.h"
 #include "Player/dPlayerApi.h"
 #include "script/dWordRes.h"
 #include "Bs/dBsDemoCancelMgr.h"
@@ -318,7 +319,7 @@ void TalkSystem::EnterLoad()
         return;
     }
     ReleaseMessage();
-    m_Files.Select(m_pMessage->m_File, Mgr::s_pMsgHeap);
+    m_Files.Select(m_pMessage->m_File, Heaps::s_pMsg);
     TalkFile* file = m_Files.m_pCurrent;
     if (file == &m_Files.m_Main && !file->m_Loader.Load(file->m_Path, file->m_pHeap, 0)) {
         return;

@@ -14,7 +14,7 @@ collision::AABB::~AABB()
 }
 
 // 0x006F87AC slot 0x08 (name is ours)
-void collision::AABB::Translate(const nn::math::VEC3& offset)
+void collision::AABB::Translate(const ssys::ma::Vec3& offset)
 {
     m_Max.x += offset.x;
     m_Max.y += offset.y;
@@ -25,14 +25,14 @@ void collision::AABB::Translate(const nn::math::VEC3& offset)
 }
 
 // 0x006F88DC (name is ours)
-void collision::AABB::Set(const nn::math::VEC3& min, const nn::math::VEC3& max)
+void collision::AABB::Set(const ssys::ma::Vec3& min, const ssys::ma::Vec3& max)
 {
     m_Min = min;
     m_Max = max;
 }
 
 // 0x006F8884 (name is ours)
-void collision::AABB::SetFromBase(const nn::math::VEC3& base, f32 width, f32 depth, f32 height)
+void collision::AABB::SetFromBase(const ssys::ma::Vec3& base, f32 width, f32 depth, f32 height)
 {
     const f32 halfWidth = width * 0.5f;
     const f32 halfDepth = depth * 0.5f;

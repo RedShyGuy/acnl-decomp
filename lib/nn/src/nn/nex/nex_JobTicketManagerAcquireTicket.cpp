@@ -60,7 +60,7 @@ void nn::nex::JobTicketManagerAcquireTicket::RequestTicket()
     m_ProtocolCallContext.SetOwner(pEndPoint, pEndPoint->m_ConnectionId);
     qResult result;
     {
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         result = pEndPoint->_Send(message.GetBuffer(), 1, false, 0, 0);
     }
     static_cast<bool>(result);

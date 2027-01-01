@@ -45,7 +45,7 @@ inline Time GetDeadline(s32 timeout)
 // 0x0033F754 (name is ours)
 void nn::nex::JobConnectEndPoint::OnConnectCompleted(nn::nex::EndPoint* pEndPoint, nn::nex::qResult result, const nn::nex::UserContext* pContext)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     JobConnectEndPoint* pJob = static_cast<JobConnectEndPoint*>(pContext->m_pPointer);
     if (pJob->m_State == STATE_SUSPENDED) {
         pJob->Trace(pJob->m_TraceFlags);
@@ -58,7 +58,7 @@ void nn::nex::JobConnectEndPoint::OnConnectCompleted(nn::nex::EndPoint* pEndPoin
 // 0x0033F820 (name is ours)
 void nn::nex::JobConnectEndPoint::OnDisconnectCompleted(nn::nex::EndPoint* pEndPoint, nn::nex::qResult result, const nn::nex::UserContext* pContext)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     JobConnectEndPoint* pJob = static_cast<JobConnectEndPoint*>(pContext->m_pPointer);
     pJob->SetState(STATE_READY);
     pJob->ReleaseRef();
@@ -94,7 +94,7 @@ void nn::nex::JobConnectEndPoint::Connect()
             if (m_Result.m_Code >= 0) {
                 AcquireRef();
                 SetState(STATE_SUSPENDED);
-                SetStepInline(&JobConnectEndPoint::ProcessConnectResult, "");
+                SetStep(&JobConnectEndPoint::ProcessConnectResult, "");
                 return;
             }
             m_pEndPoint->m_pStream->CloseEndPoint(m_pEndPoint);
@@ -108,11 +108,11 @@ void nn::nex::JobConnectEndPoint::Connect()
 void nn::nex::JobConnectEndPoint::TryNextURL()
 {
     if (Network::GetInstance() == NULL) {
-        SetStepInline(&JobConnectEndPoint::FailJob, "");
+        SetStep(&JobConnectEndPoint::FailJob, "");
         return;
     }
     if (m_CurrentURL == m_URLs.end()) {
-        SetStepInline(&JobConnectEndPoint::SelectConnectionTechnique, "");
+        SetStep(&JobConnectEndPoint::SelectConnectionTechnique, "");
         return;
     }
     if (Network::GetInstance()->m_pNATTraversalEngine != NULL) {
@@ -123,19 +123,19 @@ void nn::nex::JobConnectEndPoint::TryNextURL()
             StationURL& url = *m_CurrentURL;
             if ((g_UsesNATTraversalForRelay && url.GetParamValue(StationURL::KEY_RELAY, 0) != 0) ||
                 ((url.GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_BEHIND_NAT) && (url.GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC))) {
-                SetStepInline(&JobConnectEndPoint::StartNATTraversal, "");
+                SetStep(&JobConnectEndPoint::StartNATTraversal, "");
                 return;
             }
         }
     }
-    SetStepInline(&JobConnectEndPoint::ResolveURL, "");
+    SetStep(&JobConnectEndPoint::ResolveURL, "");
 }
 
 // 0x003884C8 slot 0x30 | fefates:bytes
 void nn::nex::JobConnectEndPoint::CheckExceptions()
 {
     if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL || Core::GetInstance()->m_IsInterrupted || m_IsCancelled) {
-        SetStepInline(&JobConnectEndPoint::CancelledJob, "");
+        SetStep(&JobConnectEndPoint::CancelledJob, "");
     }
 }
 
@@ -157,9 +157,9 @@ void nn::nex::JobConnectEndPoint::TryConnectDirect()
     m_CurrentURL = m_URLs.begin();
     m_IsRouting = false;
     if (m_CurrentURL == m_URLs.end()) {
-        SetStepInline(&JobConnectEndPoint::SelectConnectionTechnique, "");
+        SetStep(&JobConnectEndPoint::SelectConnectionTechnique, "");
     } else {
-        SetStepInline(&JobConnectEndPoint::TryNextURL, "");
+        SetStep(&JobConnectEndPoint::TryNextURL, "");
     }
 }
 
@@ -171,14 +171,14 @@ void nn::nex::JobConnectEndPoint::ResolveURL()
         ApplyUpdatedPort();
     }
     TransportAdapter::s_pInstance->ResolveAddress(&m_ResolveContext, &*m_CurrentURL);
-    SetStepInline(&JobConnectEndPoint::WaitForURLResolution, "");
+    SetStep(&JobConnectEndPoint::WaitForURLResolution, "");
 }
 
 // 0x00388768 (name is ours)
 void nn::nex::JobConnectEndPoint::RetryURL()
 {
     if (Network::GetInstance() == NULL || Network::GetInstance()->m_pNATTraversalEngine == NULL) {
-        SetStepInline(&JobConnectEndPoint::FailJob, "");
+        SetStep(&JobConnectEndPoint::FailJob, "");
         return;
     }
     StationURL unused;
@@ -189,7 +189,7 @@ void nn::nex::JobConnectEndPoint::RetryURL()
         }
         ++m_CurrentURL;
     }
-    SetStepInline(&JobConnectEndPoint::TryNextURL, "");
+    SetStep(&JobConnectEndPoint::TryNextURL, "");
 }
 
 // 0x00388870 (name is ours)
@@ -237,7 +237,7 @@ void nn::nex::JobConnectEndPoint::SucceededJob()
 void nn::nex::JobConnectEndPoint::StartNATTraversal()
 {
     if (Network::GetInstance() == NULL || Network::GetInstance()->m_pNATTraversalEngine == NULL) {
-        SetStepInline(&JobConnectEndPoint::FailJob, "");
+        SetStep(&JobConnectEndPoint::FailJob, "");
         return;
     }
     bool isWaiting;
@@ -248,7 +248,7 @@ void nn::nex::JobConnectEndPoint::StartNATTraversal()
         URLProbe* pProbe;
         s32 result = -1;
         {
-            ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+            ScopedCS lock(Core::GetScheduler()->m_Lock);
             pProbe = pEngine->m_FinishedProbes.FindProbe(url);
             if (pProbe != NULL) {
                 result = pProbe->m_Result;
@@ -260,9 +260,9 @@ void nn::nex::JobConnectEndPoint::StartNATTraversal()
     }
     if (isWaiting) {
         m_ProbeDeadline = GetDeadline(RootTransport::s_CheckAndRelayTimeout);
-        SetStepInline(&JobConnectEndPoint::WaitForNATTraversal, "");
+        SetStep(&JobConnectEndPoint::WaitForNATTraversal, "");
     } else {
-        SetStepInline(&JobConnectEndPoint::ResolveURL, "");
+        SetStep(&JobConnectEndPoint::ResolveURL, "");
     }
 }
 
@@ -270,7 +270,7 @@ void nn::nex::JobConnectEndPoint::StartNATTraversal()
 void nn::nex::JobConnectEndPoint::WaitForNATTraversal()
 {
     if (Network::GetInstance() == NULL || Network::GetInstance()->m_pNATTraversalEngine == NULL) {
-        SetStepInline(&JobConnectEndPoint::FailJob, "");
+        SetStep(&JobConnectEndPoint::FailJob, "");
         return;
     }
     NATTraversalEngine* pEngine = Network::GetInstance()->m_pNATTraversalEngine;
@@ -278,7 +278,7 @@ void nn::nex::JobConnectEndPoint::WaitForNATTraversal()
     URLProbe* pProbe;
     s32 result = -1;
     {
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         pProbe = pEngine->m_FinishedProbes.FindProbe(url);
         if (pProbe != NULL) {
             result = pProbe->m_Result;
@@ -286,7 +286,7 @@ void nn::nex::JobConnectEndPoint::WaitForNATTraversal()
     }
     if (pProbe != NULL && result != -1) {
         m_Rtt = result;
-        SetStepInline(&JobConnectEndPoint::ResolveURL, "");
+        SetStep(&JobConnectEndPoint::ResolveURL, "");
         return;
     }
     if (m_ProbeDeadline < SystemClock::GetTime() || (!m_IsPassive && pEngine->IsProbeFailed(url))) {
@@ -308,7 +308,7 @@ void nn::nex::JobConnectEndPoint::TryConnectViaRouting()
 {
     m_CurrentURL = m_URLs.begin();
     m_IsRouting = true;
-    SetStepInline(&JobConnectEndPoint::TryNextURL, "");
+    SetStep(&JobConnectEndPoint::TryNextURL, "");
 }
 
 // 0x00388E90 | fefates:bytes [tier B]
@@ -320,7 +320,7 @@ void nn::nex::JobConnectEndPoint::WaitForURLResolution()
         m_WaitTime = WAIT_TIME;
         return;
     case CallContext::STATE_SUCCESS:
-        SetStepInline(&JobConnectEndPoint::Connect, "");
+        SetStep(&JobConnectEndPoint::Connect, "");
         break;
     default:
         NextURL();
@@ -357,7 +357,7 @@ bool nn::nex::JobConnectEndPoint::ApplyUpdatedPort()
 void nn::nex::JobConnectEndPoint::ProcessConnectResult()
 {
     if (m_Result.m_Code >= 0) {
-        SetStepInline(&JobConnectEndPoint::SucceededJob, "");
+        SetStep(&JobConnectEndPoint::SucceededJob, "");
         return;
     }
     if (m_pEndPoint->IsConnected()) {
@@ -369,7 +369,7 @@ void nn::nex::JobConnectEndPoint::ProcessConnectResult()
             SetState(STATE_SUSPENDED);
         }
     }
-    SetStepInline(&JobConnectEndPoint::ProcessDisconnectResult, "");
+    SetStep(&JobConnectEndPoint::ProcessDisconnectResult, "");
 }
 
 // 0x003891FC (name is ours)
@@ -381,11 +381,11 @@ void nn::nex::JobConnectEndPoint::ProcessDisconnectResult()
     m_pEndPoint->m_pStream->CloseEndPoint(m_pEndPoint);
     m_pEndPoint = NULL;
     if (Network::GetInstance() == NULL) {
-        SetStepInline(&JobConnectEndPoint::FailJob, "");
+        SetStep(&JobConnectEndPoint::FailJob, "");
         return;
     }
     if (Network::GetInstance()->m_pNATTraversalEngine != NULL) {
-        SetStepInline(&JobConnectEndPoint::RetryURL, "");
+        SetStep(&JobConnectEndPoint::RetryURL, "");
         return;
     }
     NextURL();
@@ -421,10 +421,10 @@ void nn::nex::JobConnectEndPoint::ReportNATTraversalResult(bool isSucceeded)
 void nn::nex::JobConnectEndPoint::SelectConnectionTechnique()
 {
     if (m_Techniques.size() == 0) {
-        SetStepInline(&JobConnectEndPoint::FailJob, "");
+        SetStep(&JobConnectEndPoint::FailJob, "");
         return;
     }
-    SetStepInline(m_Techniques.front());
+    SetStep(m_Techniques.front());
     m_Techniques.erase(m_Techniques.begin());
 }
 
@@ -441,7 +441,7 @@ void nn::nex::JobConnectEndPoint::Trace(unsigned long long flags)
 void nn::nex::JobConnectEndPoint::SortURLs()
 {
     if (Network::GetInstance() == NULL) {
-        SetStepInline(&JobConnectEndPoint::FailJob, "");
+        SetStep(&JobConnectEndPoint::FailJob, "");
         return;
     }
     Network* pNetwork = Network::GetInstance();
@@ -452,7 +452,7 @@ void nn::nex::JobConnectEndPoint::SortURLs()
     if (m_URLs.size() == 0 || m_Techniques.size() == 0) {
         m_Timeout = 0;
     }
-    SetStepInline(&JobConnectEndPoint::SelectConnectionTechnique, "");
+    SetStep(&JobConnectEndPoint::SelectConnectionTechnique, "");
 }
 
 // 0x00389644 slot 0x24 | fefates:bytes
@@ -494,9 +494,9 @@ nn::nex::JobConnectEndPoint::JobConnectEndPoint(nn::nex::Job::JobType type, nn::
         m_Techniques.push_back(Step(&JobConnectEndPoint::TryConnectViaRouting, ""));
     }
     if (m_URLs.size() != 0) {
-        SetStepInline(&JobConnectEndPoint::SortURLs, "");
+        SetStep(&JobConnectEndPoint::SortURLs, "");
     } else {
-        SetStepInline(&JobConnectEndPoint::FailJob, "");
+        SetStep(&JobConnectEndPoint::FailJob, "");
     }
 }
 

@@ -18,6 +18,16 @@
 #include "sys/dTextManager.h"
 #include "sys/sys_Extern.h"
 
+// the layout and its animations
+// 0x0095F160
+static const char* s_LayoutName = "Keytop_50on";
+// 0x0095F164
+static const char* s_AnimN0S1 = "n0s1";
+// 0x0095F168
+static const char* s_AnimS1T0 = "s1t0";
+// 0x0095F16C
+static const char* s_AnimI0 = "i0";
+
 namespace gui {
 namespace {
 // the keys of the layout
@@ -62,21 +72,9 @@ const s32 s_KanaRadioSubAnimSets[2] = {0, 2};
 // (inline) the text of the label in swkbd.msbt
 const wchar_t* GetText(const char* label)
 {
-    return static_cast<const wchar_t*>(LMS_GetTextByLabel(sys::g_pMessage, label));
+    return static_cast<const wchar_t*>(LMS_GetTextByLabel(g_pMessage, label));
 }
 } // namespace
-
-// 0x0095F160
-const char* KanaKeySet::s_LayoutName = "Keytop_50on";
-// 0x0095F164
-const char* KanaKeySet::s_AnimN0S1 = "n0s1";
-// 0x0095F168
-const char* KanaKeySet::s_AnimS1T0 = "s1t0";
-// 0x0095F16C
-const char* KanaKeySet::s_AnimI0 = "i0";
-// the kana of the key sets
-// 0x0095F1D0
-const char* KanaKeySet::s_CharLabels[KANA_LABEL_NUM] = {"kana50_keytop_h", "kana50_keytop_k"};
 
 // 0x004F56FC slot 0x14
 void KanaKeySet::SetVisible(bool visible)
@@ -120,7 +118,7 @@ void KanaKeySet::UpdateConvertKeysForCursor()
     bool isDakuten = false;
     bool isHandakuten = false;
     bool isSmall = false;
-    sys::TextManager* textManager = sys::g_pTextManager;
+    sys::TextManager* textManager = g_pTextManager;
     if (textManager->m_Cursor > 0) {
         const u16 c = textManager->m_pBuffer[textManager->m_Cursor - 1];
         isDakuten = sys::HasKanaForm(c, &sys::KanaVariant::dakuten);
@@ -136,6 +134,9 @@ bool KanaKeySet::Initialize(s32 label)
     // the animations of the key panes ("" none)
     // 0x0095F2D0 (guard 0x0095F194)
     static const char* s_KanaAnimNames[6] = {s_AnimN0S1, "", s_AnimS1T0, "", "", s_AnimI0};
+    // the kana of the key sets
+    // 0x0095F1D0
+    static const char* s_KanaCharLabels[KANA_LABEL_NUM] = {"kana50_keytop_h", "kana50_keytop_k"};
     u32 paneAnimNums[6] = {0};
     s32 charIndices[KANA_LABEL_NUM] = {0};
     sead::Heap* heap = ssys::ma::lyt::GetAllocator()->m_pHeap;
@@ -164,14 +165,16 @@ bool KanaKeySet::Initialize(s32 label)
             desc.sounds[ButtonBase::SOUND_PRESS] = SE_SYS_SWK_KEY;
             desc.sounds[ButtonBase::SOUND_DECIDE] = SE_SYS_SWK_TOGGLE_ON;
             desc.group = 'KKS0';
-            lyt::AnmObject** const dsts[2] = {desc.subAnims[ButtonBase::ANIM_PRESS], desc.subAnims[ButtonBase::ANIM_DECIDE]};
+            lyt::AnmObject** const dsts[2] =
+                {desc.subAnims[ButtonBase::ANIM_PRESS], desc.subAnims[ButtonBase::ANIM_DECIDE]};
             detail::FindSubAnimations(m_pLayout, entry->groupName, dsts, s_KanaRadioSubAnimSets, paneAnims, paneAnimNums);
             m_pButtons[key] = new (heap, 4) RadioButtonEx(desc);
         } else {
             ButtonEx::Description desc;
             desc.pLayout = m_pLayout;
             desc.groupName = entry->groupName;
-            lyt::AnmObject** const dsts[2] = {desc.subAnims[ButtonBase::ANIM_PRESS], desc.subAnims[ButtonBase::ANIM_DISABLE]};
+            lyt::AnmObject** const dsts[2] =
+                {desc.subAnims[ButtonBase::ANIM_PRESS], desc.subAnims[ButtonBase::ANIM_DISABLE]};
             detail::FindSubAnimations(m_pLayout, entry->groupName, dsts, s_KanaSubAnimSets, paneAnims, paneAnimNums);
             switch (kind) {
             case KEY_CHAR:
@@ -209,7 +212,7 @@ bool KanaKeySet::Initialize(s32 label)
         wchar_t charTexts[KANA_LABEL_NUM][2];
         for (s32 i = 0; i < KANA_LABEL_NUM; i++) {
             if (kind == KEY_CHAR && entry->labelName == NULL) {
-                const u16 c = GetText(s_CharLabels[i])[charIndices[i]];
+                const u16 c = GetText(s_KanaCharLabels[i])[charIndices[i]];
                 if (c == 0) {
                     m_IsKeyEnabled[key][i] = false;
                     continue;
@@ -220,8 +223,8 @@ bool KanaKeySet::Initialize(s32 label)
                     continue;
                 }
                 bool isForbidden = false;
-                for (s32 j = 0; j < sys::g_ForbiddenCharNum; j++) {
-                    if (sys::g_ForbiddenChars[j] == c) {
+                for (s32 j = 0; j < g_ForbiddenCharNum; j++) {
+                    if (g_ForbiddenChars[j] == c) {
                         isForbidden = true;
                         break;
                     }
@@ -245,7 +248,7 @@ bool KanaKeySet::Initialize(s32 label)
                 }
             } else if (kind == KEY_ENTER) {
                 keyDesc.chars[i] = '\n';
-                if (!sys::g_KeyboardParam.isNewlineAllowed) {
+                if (!g_KeyboardParam.isNewlineAllowed) {
                     m_IsKeyEnabled[key][i] = false;
                 }
             }
@@ -288,8 +291,9 @@ void KanaKeySet::Update()
         }
     }
     UpdateConvertKeysForCursor();
-    sys::TextManager* textManager = sys::g_pTextManager;
-    if (sys::g_KeyboardParam.isNewlineAllowed || textManager->m_Length - textManager->m_CompositionLength < textManager->m_Length) {
+    sys::TextManager* textManager = g_pTextManager;
+    if (g_KeyboardParam.isNewlineAllowed ||
+        textManager->m_Length - textManager->m_CompositionLength < textManager->m_Length) {
         if (m_pEnterButton->IsTouchOn()) {
             m_pEnterButton->SetTouchOn(false);
         }
@@ -305,7 +309,7 @@ void KanaKeySet::Update()
 // 0x004F6914 slot 0x1C
 void KanaKeySet::SetLabel(s32 label)
 {
-    sys::g_KeyboardSetting.kanaKeySet = label;
+    g_KeyboardSetting.kanaKeySet = label;
     KeySet::SetLabel(label);
     if (IsVisible()) {
         SetVisible(true);
@@ -334,7 +338,7 @@ bool KanaKeySet::IsVisible()
 // 0x004F6A3C slot 0x10
 void KanaKeySet::OnEvent(Widget* sender, s32 event)
 {
-    sys::TextManager* textManager = sys::g_pTextManager;
+    sys::TextManager* textManager = g_pTextManager;
     m_IsHandled = false;
     if (event != EVENT_DECIDE) {
         return;

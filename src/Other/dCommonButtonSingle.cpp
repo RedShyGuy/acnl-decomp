@@ -1,4 +1,5 @@
 #include "Other/dCommonButtonSingle.h"
+#include "ssys/ma/dVec3.h"
 
 #include "Bs/dBsMenuMgr.h"
 #include "Other/dFormatBuffer.h"
@@ -179,7 +180,7 @@ bool CommonButtonSingle::Setup(const char* fontName, const nw::font::Font* font,
     m_pPane = m_ButtonLayout.FindBounding("B_btn_A");
     m_pGroup = m_ButtonLayout.FindGroup("G_btn");
     m_pAll = m_ButtonLayout.FindPane("N_all");
-    m_pAll->SetTranslate(nn::math::VEC3(0.0f, 0.0f, 0.0f));
+    m_pAll->SetTranslate(ssys::ma::Vec3(0.0f, 0.0f, 0.0f));
     m_Position.y += m_pAll->m_Size.height * CURSOR_OFFSET_RATE;
     m_InAnim.Initialize("cmn_btn_in.bclan", &m_ResAcc);
     m_OutAnim.Initialize("cmn_btn_out.bclan", &m_ResAcc);

@@ -3,6 +3,7 @@
 #include "decomp.h"
 #include "nn/Result.h"
 #include "nn/dbg/dbg_Api.h"
+#include "nn/err/CTR/CTR_Api.h"
 #include "nn/fs/CTR/MPCore/detail/fs_UserFileSystem.h"
 #include "nn/fs/detail/fs_FileBaseImpl.h"
 #include "nn/fs/fs_Types.h"
@@ -57,7 +58,41 @@ public:
         *position = mPosition;
         return nn::Result();
     }
-    s64 GetPosition() const { return mPosition; }
+
+    // the same with a fatal error when they fail (inline in the streams)
+    s64 GetPosition() const
+    {
+        // (TryGetPosition cannot fail, so there is no check)
+        s64 position;
+        TryGetPosition(&position);
+        return position;
+    }
+    void SetPosition(s64 position) { nn::err::CTR::ThrowFatalErrAllIfFailure(TrySetPosition(position)); }
+    void Seek(s64 offset, nn::fs::PositionBase base)
+    {
+        nn::err::CTR::ThrowFatalErrAllIfFailure(TrySeek(offset, base));
+    }
+    s64 GetSize() const
+    {
+        s64 size;
+        nn::err::CTR::ThrowFatalErrAllIfFailure(TryGetSize(&size));
+        return size;
+    }
+    void SetSize(s64 size) { nn::err::CTR::ThrowFatalErrAllIfFailure(TrySetSize(size)); }
+    s32 Read(void* buffer, size_t size)
+    {
+        s32 readSize;
+        nn::err::CTR::ThrowFatalErrAllIfFailure(TryRead(&readSize, buffer, size));
+        return readSize;
+    }
+    s32 Write(const void* buffer, size_t size, bool flush)
+    {
+        s32 writtenSize;
+        nn::err::CTR::ThrowFatalErrAllIfFailure(TryWrite(&writtenSize, buffer, size, flush));
+        return writtenSize;
+    }
+    void Flush() { nn::err::CTR::ThrowFatalErrAllIfFailure(TryFlush()); }
+
     // (inline, nw::snd::internal::FileReader; name is ours)
     nn::Result TrySetPriority(s32 priority)
     {

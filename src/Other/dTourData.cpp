@@ -159,7 +159,7 @@ void TourData::Params::Log() const
 void TourData::Params::SetupTreasureHunt(s32 playerNum)
 {
     m_Unknown1E = GetDetail().minutes;
-    m_TreasurePairNum = playerNum > 1 ? 24 : 16;
+    m_TreasurePairNum = playerNum <= 1 ? 16 : 24;
 }
 
 // 0x006C547C (name is ours)

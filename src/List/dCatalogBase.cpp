@@ -1,4 +1,5 @@
 #include "List/dCatalogBase.h"
+#include "ssys/ma/dVec3.h"
 
 #include "Other/dPaneVisible.h"
 #include "List/dContentNode.h"
@@ -65,10 +66,11 @@ bool CatalogBase::Setup(ssys::ma::lyt::ArcResAccReader* arcReader, sead::Heap* h
         m_RowSpace = m_pContents[0].m_BasePosition.y - m_pContents[1].m_BasePosition.y;
         desc.scrollSpace = m_RowSpace;
         // the frame is one row higher, the layout one row lower
-        m_pFrame->SetTranslate(nn::math::VEC3(m_pFrame->m_Translate.x, m_pFrame->m_Translate.y + m_RowSpace, m_pFrame->m_Translate.z));
+        m_pFrame->SetTranslate(ssys::ma::Vec3(m_pFrame->m_Translate.x, m_pFrame->m_Translate.y + m_RowSpace,
+                                              m_pFrame->m_Translate.z));
         UpdateScissor();
         nw::lyt::Pane* root = m_Layout.GetRootPane();
-        root->SetTranslate(nn::math::VEC3(root->m_Translate.x, root->m_Translate.y - m_RowSpace, root->m_Translate.z));
+        root->SetTranslate(ssys::ma::Vec3(root->m_Translate.x, root->m_Translate.y - m_RowSpace, root->m_Translate.z));
         desc.scrollSteps1 = m_RowNum - 1;
         desc.scrollSteps2 = m_ItemNum;
         desc.unk0 = m_ItemNum;

@@ -113,6 +113,7 @@ ASSERT_OFFSET(TextArea, m_DrawBuffer, 0x214);
 ASSERT_OFFSET(TextArea, m_Writer, 0x628);
 ASSERT_OFFSET(TextArea, m_InvMtx, 0x690);
 ASSERT_SIZE(TextArea, 0x6F8);
+} // namespace lyt
 
 // a line feed of the keyboard text is shown with the color (written by the game elsewhere, purpose unknown)
 extern nw::ut::Color8 g_LineFeedColor;
@@ -120,4 +121,5 @@ extern nw::ut::Color8 g_LineFeedColor;
 extern const char* g_DecorPaneName;
 // (set by TextAreaEx/TextAreaMail and the gui text areas; non-zero: the looping cursor animation gets the play mode 5)
 extern u32 g_Unknown95F1A4;
-} // namespace lyt
+// (nothing uses it, purpose unknown)
+extern u32 g_Unknown95F1AC;

@@ -144,10 +144,10 @@ int nn::pia::common::Packet::GetPacketNumInNetwork() const
 // 0x0073338C | fefates:bytes [tier B]
 bool nn::pia::common::Packet::IsValid() const
 {
-    if (m_Magic != MAGIC || (m_State != STATE_PLAIN && m_State != STATE_ENCRYPTED)) {
-        return false;
+    if (m_Magic == MAGIC && (m_State == STATE_PLAIN || m_State == STATE_ENCRYPTED)) {
+        return m_Size - HEADER_SIZE <= PAYLOAD_SIZE_MAX;
     }
-    return m_Size - HEADER_SIZE <= PAYLOAD_SIZE_MAX;
+    return false;
 }
 
 } // namespace common

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcNpcSp.h"
 #include "Npc/dNpcResetModel.h"
 #include "Npc/dNpcSpTalkRecept.h"
@@ -138,7 +139,7 @@ public:
         bool m_Unknown275;   // 0x275 (set while the state 1 runs)
         u32 m_PressCount;    // 0x278 the presses of A/B/X/Y (EVENT_RESET_COUNT_PRESSES)
         bool m_IsCountDone;  // 0x27C the branch 97 came: the counting ends
-        u8 m_Unknown27D;     // 0x27D BsNpcMgr::s_State.unk02 (the branch 96 of NPC_Reset_Greet: 0 or 1)
+        u8 m_Unknown27D;     // 0x27D BsNpcMgr::s_Unknown951142 (the branch 96 of NPC_Reset_Greet: 0 or 1)
     };
 
     // the states (s_States; the names say what a state does)
@@ -249,7 +250,7 @@ public:
     sead::Delegate<AcNpcSpResetsan> m_SaveDelegate; // 0x2554 (OnMenuSave)
     sead::Delegate<AcNpcSpResetsan> m_TabDelegate;  // 0x2564 (OnMenuTab)
     ResetsanPlSelectNpc* m_pPlSelectNpc;            // 0x2574 (set by ModulePlSelect)
-    nn::math::VEC3 m_HousePosition;                 // 0x2578 the house of the player (in front of the door)
+    ssys::ma::Vec3 m_HousePosition;                 // 0x2578 the house of the player (in front of the door)
     s32 m_ExitTimer;                                // 0x2584 the frames after he went under (EXIT_FRAMES)
     s32 m_Fade;                                     // 0x2588 0..FADE_FRAMES (UpdateDive: the frames under the ground)
     s32 m_MusicTimer;                               // 0x258C the frames of the exit (EXIT_MUSIC_FRAME)

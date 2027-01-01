@@ -1,4 +1,5 @@
 #include "Ac/dAcInsectFieldRestless.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsInsectFieldMgrExtern.h"
 #include "Bs/dBsNpcMgrExtern.h"
 #include "Sv/dSvFgName.h"
@@ -20,7 +21,7 @@ const f32 MIN_FURTHER = 32.0f;
 // 0x00323AB4 slot 0xE0 (name is ours)
 void AcInsectFieldRestless::UpdateFall(f32 distance, bool always)
 {
-    nn::math::VEC3 behind(0.0f, 0.0f, distance);
+    ssys::ma::Vec3 behind(0.0f, 0.0f, distance);
     math::Angle16 angle;
     angle.value = m_PrevRotation.y.value + 0x8000;
     ssys::ma::RotateY(&behind, angle);
@@ -55,7 +56,7 @@ bool AcInsectFieldRestless::UpdateGround()
 {
     const f32 height = GetFieldHeight();
     if ((m_Flags & FLAG_TEST_WATER) &&
-        FdInfo::IsPart95E93ENonZero(static_cast<const nn::math::VEC3&>(m_Position), FIELD_NAME_CURRENT)) {
+        FdInfo::IsPart95E93ENonZero(static_cast<const ssys::ma::Vec3&>(m_Position), FIELD_NAME_CURRENT)) {
         const f32 half = FdInfo::UNIT_WORLD_SIZE_HALF_ZF;
         bool isInWater;
         if (height > half) {
@@ -71,7 +72,7 @@ bool AcInsectFieldRestless::UpdateGround()
     }
 
     s32 x, z;
-    FdInfo::ToUnit(x, z, static_cast<const nn::math::VEC3&>(m_Position));
+    FdInfo::ToUnit(x, z, static_cast<const ssys::ma::Vec3&>(m_Position));
     bool isLanded = false;
     const bool isControlled = IsControlledHere();
     const bool isSpecial = FdInfo::IsAttribute02_03_04_A2_A5_F8(x, z, FIELD_NAME_CURRENT);
@@ -90,7 +91,7 @@ bool AcInsectFieldRestless::UpdateGround()
                 m_Position.x = m_BackupPosition.x;
                 m_Position.z = m_BackupPosition.z;
             }
-            const f32 ground = FdInfo::GetHeight(static_cast<const nn::math::VEC3&>(m_Position));
+            const f32 ground = FdInfo::GetHeight(static_cast<const ssys::ma::Vec3&>(m_Position));
             if (m_Position.y < ground) {
                 m_Position.y = ground;
                 m_GroundHeight = ground;
@@ -104,7 +105,7 @@ bool AcInsectFieldRestless::UpdateGround()
     m_UnitX = x;
     m_UnitZ = z;
     m_GroundHeight = (isSpecial && !isControlled)
-                         ? FdInfo::GetBgHeight(static_cast<const nn::math::VEC3&>(m_Position), FIELD_NAME_CURRENT)
+                         ? FdInfo::GetBgHeight(static_cast<const ssys::ma::Vec3&>(m_Position), FIELD_NAME_CURRENT)
                          : height;
     m_IsOnGround = m_Position.y == height;
     return isLanded;
@@ -123,25 +124,25 @@ void AcInsectFieldRestless::UpdateTargetHeight()
 }
 
 // 0x00323FB4 (name is ours)
-bool AcInsectFieldRestless::SetNextTarget(const nn::math::VEC3* threat, f32 distance, bool away)
+bool AcInsectFieldRestless::SetNextTarget(const ssys::ma::Vec3* threat, f32 distance, bool away)
 {
     s32 x, z;
     FdInfo::ToUnit(x, z, m_BasePosition);
     const bool isOnPart = FdInfo::HasPartIn891697(x, z, FIELD_NAME_CURRENT);
     NeighborUnits8 neighbors(isOnPart ? IsPartUnitFree : m_UnitTest);
-    neighbors.Setup(static_cast<const nn::math::VEC3&>(m_Position), true);
+    neighbors.Setup(static_cast<const ssys::ma::Vec3&>(m_Position), true);
     if (neighbors.IsAllSidesBlocked()) {
         return false;
     }
 
-    nn::math::VEC3 target;
+    ssys::ma::Vec3 target;
     if (away) {
         f32 maxDistanceSq = 0.0f;
         for (s32 i = 0; i < NeighborUnits8::NUM; i++) {
             if (!neighbors.m_IsFree[static_cast<u8>(i)]) {
                 continue;
             }
-            nn::math::VEC3 world;
+            ssys::ma::Vec3 world;
             neighbors.GetWorld(&world, static_cast<u8>(i));
             const f32 dx = threat->x - world.x;
             const f32 dz = threat->z - world.z;
@@ -158,15 +159,15 @@ bool AcInsectFieldRestless::SetNextTarget(const nn::math::VEC3* threat, f32 dist
         } while (!neighbors.m_IsFree[static_cast<u8>(i)]);
         neighbors.GetWorld(&target, static_cast<u8>(i));
     }
-    const nn::math::VEC3 neighbor = target;
+    const ssys::ma::Vec3 neighbor = target;
 
     // with even chance further along the line, by up to distance
     bool isFurther = false;
     if (GetRandomF01() < 0.5f) {
         isFurther = true;
-        nn::math::VEC3 offset(0.0f, 0.0f, GetRandomF(distance - MIN_FURTHER) + MIN_FURTHER);
+        ssys::ma::Vec3 offset(0.0f, 0.0f, GetRandomF(distance - MIN_FURTHER) + MIN_FURTHER);
         ssys::ma::RotateY(&offset, math::GetAngleY(&m_Position, &target));
-        target = static_cast<const nn::math::VEC3&>(m_Position) + offset;
+        target = static_cast<const ssys::ma::Vec3&>(m_Position) + offset;
     }
     if (!isOnPart && !FdInfo::HasPartIn891697(target, FIELD_NAME_CURRENT)) {
         // somewhere in the unit, unless the ground there is more than a unit below the base
@@ -182,7 +183,8 @@ bool AcInsectFieldRestless::SetNextTarget(const nn::math::VEC3* threat, f32 dist
         }
     }
     if (isFurther) {
-        if (!(TraceUnitLine(&target, static_cast<const nn::math::VEC3*>(&m_Position), isOnPart ? IsPartUnitFree : m_UnitTest) & UNIT_LINE_MOVED)) {
+        if (!(TraceUnitLine(&target, static_cast<const ssys::ma::Vec3*>(&m_Position), isOnPart ? IsPartUnitFree
+                            : m_UnitTest) & UNIT_LINE_MOVED)) {
             m_TargetPosition = neighbor;
             UpdateTargetHeight();
             return true;
@@ -233,9 +235,9 @@ AcInsectFieldRestless::UnitKind AcInsectFieldRestless::GetUnitKind(s32 x, s32 z)
         fg->GetFgKind() != SvFgName::FG_KIND_ROCK) {
         return UNIT_KIND_FREE;
     }
-    nn::math::VEC3 center;
+    ssys::ma::Vec3 center;
     FdInfo::ToCenterWorld(&center, x, z);
-    const nn::math::VEC3 offset = center - m_BasePosition;
+    const ssys::ma::Vec3 offset = center - m_BasePosition;
     if (offset.x * offset.x + offset.z * offset.z >= m_BlockRadius * m_BlockRadius) {
         return UNIT_KIND_BLOCKED_FAR;
     }

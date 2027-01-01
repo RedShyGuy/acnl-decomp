@@ -68,22 +68,22 @@ void nn::pia::local::LocalBackgroundProcessJob::Cleanup()
 // 0x004201B0 | fefates:bytes [tier B]
 nn::Result nn::pia::local::LocalBackgroundProcessJob::Startup(nn::pia::common::CallContext* pCallContext, nn::pia::local::LocalBackgroundProcessJob::JobPriority priority)
 {
-    if (IsRunning()) {
-        return common::RESULT_INVALID_STATE;
+    if (!IsRunning()) {
+        // after a Prepare...Network only that request (or one before it) may start
+        if (m_IsDestroyPrepared && priority > JOB_PRIORITY_DESTROY_NETWORK) {
+            return common::RESULT_INVALID_STATE;
+        }
+        if (m_IsDisconnectPrepared && priority > JOB_PRIORITY_DISCONNECT_NETWORK) {
+            return common::RESULT_INVALID_STATE;
+        }
+        Reset(false);
+        m_pCallContext = pCallContext;
+        pCallContext->Reset();
+        m_pCallContext->InitiateCall();
+        m_JobPriority = priority;
+        return nn::Result();
     }
-    // after a Prepare...Network only that request (or one before it) may start
-    if (m_IsDestroyPrepared && priority > JOB_PRIORITY_DESTROY_NETWORK) {
-        return common::RESULT_INVALID_STATE;
-    }
-    if (m_IsDisconnectPrepared && priority > JOB_PRIORITY_DISCONNECT_NETWORK) {
-        return common::RESULT_INVALID_STATE;
-    }
-    Reset(false);
-    m_pCallContext = pCallContext;
-    pCallContext->Reset();
-    m_pCallContext->InitiateCall();
-    m_JobPriority = priority;
-    return nn::Result();
+    return common::RESULT_INVALID_STATE;
 }
 
 // 0x00420228 | fefates:bytes [tier B]

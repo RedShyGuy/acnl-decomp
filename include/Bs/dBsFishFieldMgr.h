@@ -10,7 +10,7 @@
 #include "Item/item_FishId.h"
 #include "math/dAngle16.h"
 #include "netgame/netgame_Api.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dBase.h"
 #include "Other/dSeadParticleHandle.h"
 #include "ssys/ma/dHeapAllocator.h"
@@ -107,8 +107,8 @@ public:
         ssys::ma::HeapAllocator alloc;       // 0x00 "mWaterItem.mAlloc"
         g3d::SkeletalModel model;            // 0x08 cg_sdw_sea
         g3d::MaterialAnim anim;              // 0x14
-        nn::math::VEC3 pos;                  // 0x34
-        nn::math::VEC3 velocity;             // 0x40
+        ssys::ma::Vec3 pos;                  // 0x34
+        ssys::ma::Vec3 velocity;             // 0x40
         s32 timer;                           // 0x4C frames left (-1: the player has not come near yet)
         f32 speed;                           // 0x50
         SeadParticleHandle attentionEffect;  // 0x54 the bubbles (PARTICLE_CG_ITM_SEAATTENTION_*)
@@ -192,9 +192,9 @@ public:
     static f32 Func255A78(); // 0x00255A78
     static s32 Func255F18(); // 0x00255F18
     // the position and the item of an active water item; false: it is not active
-    bool GetActiveWaterItem(u32 index, nn::math::VEC3* position, SvFgName* item); // 0x00251EF4
+    bool GetActiveWaterItem(u32 index, ssys::ma::Vec3* position, SvFgName* item); // 0x00251EF4
     // the four points 32 around the position are in deep water
-    bool IsDiveArea(const nn::math::VEC3* position); // 0x00251F58
+    bool IsDiveArea(const ssys::ma::Vec3* position); // 0x00251F58
     // the fish is the player's (or the stage's on the stage control) in a network game
     bool IsMyFish(u32 index) const; // 0x002521E0 | libgarden
     // the water item ends (caught when its timer runs: the catch effect and sound); checkJellyfish: a jellyfish near the
@@ -205,7 +205,7 @@ public:
     void TakeOwnershipOfNetState(u32 index); // 0x002524D0 | libgarden
     // a pending release confirmed: the stage owns the fish
     void FinishRelease(u32 index, u8 value); // 0x00252560
-    bool IsJellyfishNear(const nn::math::VEC3* position, f32 radius); // 0x002525F0
+    bool IsJellyfishNear(const ssys::ma::Vec3* position, f32 radius); // 0x002525F0
     // the entry of the fish back into the free list
     void RemoveFish(AcFsFdShadow* fish); // 0x0025263C
     // the net states of the fish the player does not own from netgame
@@ -235,7 +235,8 @@ public:
     void UpdateWaterItemSound(u32 index); // 0x002541F8
     void ResetJellyfishTimer(); // 0x002543CC
     bool IsAnyFishAtFloat(); // 0x002544C0
-    bool CreateFish(item::FishID id, const nn::math::VEC3& position, const math::Angle16Vec3& rotation); // 0x0025450C | libgarden
+    bool CreateFish(item::FishID id, const ssys::ma::Vec3& position,
+                    const math::Angle16Vec3& rotation); // 0x0025450C | libgarden
     void SetupJellyfish(); // 0x00254808
     void CreateFishFromNetStates(); // 0x00254994
     // the sea creature id as water item index at a unit in deep water
@@ -290,8 +291,8 @@ public:
     ssys::ma::HeapAllocator m_JellyfishAlloc;    // 0x118C "mJellyfish.mAlloc"
     g3d::SkeletalModel m_JellyfishModel;         // 0x1194
     g3d::SkeletalAnim m_JellyfishAnim;           // 0x11A0 "swim"
-    nn::math::VEC3 m_JellyfishPos;               // 0x11B8
-    nn::math::VEC3 m_JellyfishVelocity;          // 0x11C4
+    ssys::ma::Vec3 m_JellyfishPos;               // 0x11B8
+    ssys::ma::Vec3 m_JellyfishVelocity;          // 0x11C4
     u8 m_Unknown11D0;                            // 0x11D0
     u8 m_JellyfishState;                         // 0x11D1 JellyfishState
     u8 m_JellyfishAlpha;                         // 0x11D2

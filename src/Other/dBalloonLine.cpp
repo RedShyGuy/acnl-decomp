@@ -1,4 +1,5 @@
 #include "Other/dBalloonLine.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsGrRenderer.h"
 #include "Bs/dBsGrRenderer_Functor.h"
 #include "hobj/hobj_Extern.h"
@@ -140,10 +141,10 @@ void BalloonLine::Setup()
 // 0x001C1A5C (name is ours)
 void BalloonLine::SetupShape(GrShader* shader)
 {
-    std::memset(&m_Positions[POINT_BOTTOM_CENTER], 0, sizeof(nn::math::VEC3));
-    std::memset(&m_Normals[POINT_BOTTOM_CENTER], 0, sizeof(nn::math::VEC3));
+    std::memset(&m_Positions[POINT_BOTTOM_CENTER], 0, sizeof(ssys::ma::Vec3));
+    std::memset(&m_Normals[POINT_BOTTOM_CENTER], 0, sizeof(ssys::ma::Vec3));
     m_Normals[POINT_BOTTOM_CENTER].y = -1.0f;
-    std::memset(&m_Positions[POINT_TOP_CENTER], 0, sizeof(nn::math::VEC3));
+    std::memset(&m_Positions[POINT_TOP_CENTER], 0, sizeof(ssys::ma::Vec3));
     m_Positions[POINT_TOP_CENTER].y = 1.0f;
     m_Normals[POINT_TOP_CENTER] = m_Positions[POINT_TOP_CENTER];
 
@@ -151,7 +152,7 @@ void BalloonLine::SetupShape(GrShader* shader)
         f32 sin;
         f32 cos;
         nn::math::SinCosFIdx(&sin, &cos, static_cast<f32>(i) * QUARTER_TURN * RAD_TO_FIDX);
-        nn::math::VEC3* points = &m_Positions[i * 4];
+        ssys::ma::Vec3* points = &m_Positions[i * 4];
         points[0].x = cos;
         points[0].y = 0.0f;
         points[0].z = sin;
@@ -159,7 +160,7 @@ void BalloonLine::SetupShape(GrShader* shader)
         points[2] = points[0];
         points[2].y = 1.0f;
         points[3] = points[2];
-        nn::math::VEC3* normals = &m_Normals[i * 4];
+        ssys::ma::Vec3* normals = &m_Normals[i * 4];
         normals[0] = m_Normals[POINT_BOTTOM_CENTER];
         normals[1] = points[0];
         normals[2] = points[0];
@@ -283,11 +284,11 @@ void BalloonLine::Destroy()
 }
 
 // 0x001C22B0 (name is ours)
-void BalloonLine::SetLine(const nn::math::VEC3& end, const nn::math::VEC3& origin, f32 width)
+void BalloonLine::SetLine(const ssys::ma::Vec3& end, const ssys::ma::Vec3& origin, f32 width)
 {
-    nn::math::VEC3 curvedEnd;
+    ssys::ma::Vec3 curvedEnd;
     GetWorldCurvePositionFromCamera(&curvedEnd, end);
-    nn::math::VEC3 curvedOrigin;
+    ssys::ma::Vec3 curvedOrigin;
     GetWorldCurvePositionFromCamera(&curvedOrigin, origin);
     const f32 dx = curvedEnd.x - curvedOrigin.x;
     const f32 dy = curvedEnd.y - curvedOrigin.y;

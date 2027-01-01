@@ -17,8 +17,5 @@ public:
 };
 ASSERT_SIZE(DataStoreRatingTarget, 0x18);
 
-// (out of line)
-template <>
-void _Type_qvector<DDLClassMetaType<DataStoreRatingTarget> >::Add(Message* pMessage, const Type& vector);
 } // namespace nex
 } // namespace nn

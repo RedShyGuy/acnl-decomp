@@ -5,7 +5,7 @@
 #include "collision/dWorld.h"
 #include "collision/dWorld_Body.h"
 #include "math/dAngle16.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 namespace bgcheck {
 // a box of the background that actors cannot walk through (furniture, the walls of a camping car...): a body of the
@@ -21,19 +21,19 @@ public:
     // 0x00615360 (deleting dtor)
     // the movement test touched a body of the group 8 / 0x100: the direction away from the box, the contact, the flags and
     // the object of the test (its type is not known yet)
-    virtual void OnTouch(const nn::math::VEC3* direction, void* object, u32 flags, f32 radius); // 0x00615270 slot 0x08
-    virtual void OnGuard(const nn::math::VEC3* contact, u32 flags, void* object); // 0x0061526C slot 0x0C
+    virtual void OnTouch(const ssys::ma::Vec3* direction, void* object, u32 flags, f32 radius); // 0x00615270 slot 0x08
+    virtual void OnGuard(const ssys::ma::Vec3* contact, u32 flags, void* object); // 0x0061526C slot 0x0C
 
     // the box: width (x), height (y) and depth (z) of size scaled around base, turned by the quarter turn nearest to
     // angle (a turn by 90 or 270 degrees swaps width and depth); then the body joins the world
-    void Set(const nn::math::VEC3& base, const nn::math::VEC3& size, const math::Angle16& angle, u32 group, u32 mask,
+    void Set(const ssys::ma::Vec3& base, const ssys::ma::Vec3& size, const math::Angle16& angle, u32 group, u32 mask,
              u32 user, f32 scale); // 0x00615274
     // only the box: width (x), height (y) and depth (z) of size on base, unscaled and unturned
-    void SetBox(const nn::math::VEC3& base, const nn::math::VEC3& size); // 0x00615458
+    void SetBox(const ssys::ma::Vec3& base, const ssys::ma::Vec3& size); // 0x00615458
     // (the code lies in the code of collision::AABB and falls into AABB::SetFromBase; name is ours) the box moves to
     // base, turned by the quarter turn nearest to angle (width and depth are swapped when the new quarter turn differs
     // from the last one by 90 or 270 degrees) and scaled; the body stays in the world
-    void UpdateBox(const nn::math::VEC3& base, const math::Angle16& angle, f32 scale); // 0x006F8814
+    void UpdateBox(const ssys::ma::Vec3& base, const math::Angle16& angle, f32 scale); // 0x006F8814
     // (inline; the copies lie in the shared code)
     bool IsActive() const; // 0x002F7364
     // leaves the world
@@ -41,7 +41,7 @@ public:
 
     bool m_IsActive;                   // 0x10
     collision::AABB m_Box;             // 0x14
-    nn::math::VEC3 m_Size;             // 0x34 width, height, depth after the turn
+    ssys::ma::Vec3 m_Size;             // 0x34 width, height, depth after the turn
     math::Angle16 m_Angle;             // 0x40 the quarter turn
     u32 m_User;                        // 0x44
 };

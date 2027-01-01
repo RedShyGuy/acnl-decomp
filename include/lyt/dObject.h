@@ -129,13 +129,6 @@ public:
         }
     }
 
-    static List s_List;                                 // the objects by priority (highest first)
-    static List::iterator s_DrawIterator;               // where DrawAll goes on
-    static DrawCallback s_pDrawCallback;                // (never set in the binary)
-    static void* s_DrawCallbackArg;
-    static bool s_IsSetTagProcessor;                    // (never set in the binary)
-    static TagProcessor s_TagProcessor;                 // with s_IsSetTagProcessor, the tag processor of the text boxes
-
 private:
     // (inline) the root pane leaves the pane of the parent
     void ClearParent()

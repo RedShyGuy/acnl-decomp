@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuCoolbox.h"
+#include "ssys/ma/dVec3.h"
 
 #include "Bs/dBsHandCursor.h"
 #include "Bs/dBsMenuBg.h"
@@ -100,7 +101,7 @@ void BsMenuCoolbox::BuildChoices(s32 index)
         pane = NULL;
     }
     choice->SetAttachPane(pane);
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     m_Control.GetCurrentPosition(&position);
     choice->GetWindow()->m_AttachPosition = position;
     const SvFgName* item = GetItem(index);

@@ -24,6 +24,9 @@ inline s32 ClampSum(s64 sum)
     return sum < 0 ? 0 : (sum > MAX ? MAX : sum);
 }
 
+// (inline) a sum kept in [0, MAX]
+// (inline) a sum kept in [0, MAX]
+// (inline) a sum kept in [0, MAX]
 // (inline) value + add, kept in [0, MAX]
 template <s32 MAX>
 inline s32 AddCapped(s32 value, s32 add)

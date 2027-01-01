@@ -1,4 +1,5 @@
 #include "Bs/dBsNpcMgr_NpcPosGetCB.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcNpc.h"
 
 // 0x006960A8
@@ -16,7 +17,7 @@ void BsNpcMgr::NpcPosGetCB::Invoke(AcNpc* npc)
 }
 
 // 0x00766FC4
-nn::math::VEC3 BsNpcMgr::NpcPosGetCB::GetPosition(s32 index) const
+ssys::ma::Vec3 BsNpcMgr::NpcPosGetCB::GetPosition(s32 index) const
 {
     if (index < m_Num) {
         return m_Positions[index];

@@ -1,4 +1,5 @@
 #include "Npc/dNpcModelBase.h"
+#include "ssys/ma/dVec3.h"
 #include "Npc/dNpcVillager.h"
 #include "weather/weather_Api.h"
 
@@ -677,7 +678,7 @@ bool NpcModelBase::Unload()
 void NpcModelBase::SetScale(f32 scale)
 {
     m_Scale = scale;
-    m_Model.SetScale(nn::math::VEC3(scale, scale, scale));
+    m_Model.SetScale(ssys::ma::Vec3(scale, scale, scale));
 }
 
 // 0x0020674C
@@ -686,8 +687,8 @@ NpcModelBase::NpcModelBase() : HumanModel(true)
     m_LoadState = LOAD_STATE_BANKS;
     m_Flags = 0;
     m_ItemFlags = 0;
-    m_RootCtrl.m_RootTranslation = nn::math::VEC3(0.0f, 0.0f, 0.0f);
-    m_RootCtrl.m_BaseTranslation = nn::math::VEC3(0.0f, 0.0f, 0.0f);
+    m_RootCtrl.m_RootTranslation = ssys::ma::Vec3(0.0f, 0.0f, 0.0f);
+    m_RootCtrl.m_BaseTranslation = ssys::ma::Vec3(0.0f, 0.0f, 0.0f);
     m_RootCtrl.m_pPosition = NULL;
     m_RootCtrl.m_pRootTransform = NULL;
     m_RootCtrl.m_pBaseTransform = NULL;

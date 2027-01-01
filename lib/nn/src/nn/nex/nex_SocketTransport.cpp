@@ -114,7 +114,7 @@ nn::nex::qResult nn::nex::SocketTransport::Start()
 // 0x0037B3A0 slot 0x14
 bool nn::nex::SocketTransport::StopListen(unsigned short port)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     QueuingSocket* pSocket = GetSocket(port);
     if (pSocket == NULL) {
         return false;
@@ -148,7 +148,7 @@ bool nn::nex::SocketTransport::StopListen(unsigned short port)
 // 0x0037B7D8 slot 0x18
 bool nn::nex::SocketTransport::StopListenAll()
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     while (m_Sockets.size() != 0) {
         if (!StopListen(m_Sockets.begin()->first)) {
             return false;
@@ -166,7 +166,7 @@ bool nn::nex::SocketTransport::StartListen(unsigned short port, unsigned short* 
 // 0x0037B8C8 | fefates:callgraph
 bool nn::nex::SocketTransport::StartListenImpl(unsigned short port, unsigned short* pPort, bool isNew, unsigned int context, bool usesPacketBuffers, bool unknown)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     bool isPortChanged = false;
     u16 actualPort = 0;
     if (port == 0 && m_Sockets.size() != 0 && m_Sockets.begin()->second->m_Context == context) {
@@ -224,7 +224,7 @@ void nn::nex::SocketTransport::StartThreads()
             m_pJob = new TransportJob(this);
             m_pJob->AcquireRef();
             pCore = Core::GetInstance();
-            (pCore != NULL ? pCore->m_pScheduler : NULL)->RegisterRegularJob(m_pJob, false);
+            Core::GetScheduler()->RegisterRegularJob(m_pJob, false);
         }
     }
     if (!Core::s_IsTransportThreaded) {
@@ -271,7 +271,7 @@ void nn::nex::SocketTransport::DoWork()
         it = m_ReceivedPackets.Dequeue(it);
     }
     if (Core::s_IsThreadSafe) {
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         for (TransportStreamManager::Entry* pEntry = m_StreamManager.m_Streams.begin(); pEntry != m_StreamManager.m_Streams.end(); pEntry++) {
             pEntry->m_pStream->DoWork();
         }
@@ -358,7 +358,7 @@ void nn::nex::SocketTransport::SendQueuedPackets()
 // 0x0037C498 slot 0x1C
 u32 nn::nex::SocketTransport::GetPortCount()
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     return m_Sockets.size();
 }
 
@@ -568,7 +568,7 @@ bool nn::nex::SocketTransport::SendPacket(unsigned short port, unsigned char str
     if (m_StreamManager.FindStream(key) == NULL) {
         return false;
     }
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (GetSocket(port) == NULL) {
         return false;
     }
@@ -617,7 +617,7 @@ nn::nex::Router* nn::nex::SocketTransport::GetRouter()
 nn::nex::QueuingSocket* nn::nex::SocketTransport::GetSocket(unsigned short port)
 {
     if (Core::s_IsThreadSafe) {
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         qSortedVector<u16, QueuingSocket*>::iterator it = m_Sockets.find(port);
         if (it == m_Sockets.end()) {
             return NULL;
@@ -633,7 +633,7 @@ nn::nex::SocketTransport::SocketTransport() : m_ProfilingUnit(L"Transport Job", 
 {
     Core::AcquireInstance();
     if (Core::s_IsThreadSafe) {
-        m_pBundleQueue = new ProtectedPacketQueue(&Scheduler::GetInstance()->m_Lock);
+        m_pBundleQueue = new ProtectedPacketQueue(&Core::GetScheduler()->m_Lock);
     } else {
         m_pBundleQueue = new PacketQueue();
     }
@@ -668,17 +668,17 @@ nn::nex::SocketTransport::~SocketTransport()
         Core* pCore = Core::GetInstance();
         if (pCore != NULL && pCore->m_pScheduler != NULL) {
             pCore = Core::GetInstance();
-            (pCore != NULL ? pCore->m_pScheduler : NULL)->UnregisterRegularJob(m_pJob);
+            Core::GetScheduler()->UnregisterRegularJob(m_pJob);
             m_pJob->ReleaseRef();
             m_pJob = NULL;
         }
     }
     if (m_pUnknown0xAC != NULL) {
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         m_pUnknown0xAC = NULL;
     }
     {
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         while (m_Sockets.size() != 0) {
             if (!StopListen(m_Sockets.begin()->first)) {
                 break;

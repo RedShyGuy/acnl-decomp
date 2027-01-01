@@ -1,4 +1,5 @@
 #include "fgobj/dFieldItemEffect.h"
+#include "ssys/ma/dVec3.h"
 #include "Audio/dAudioObj1.h"
 #include "fgobj/fgobj_Api.h"
 #include "fgobj/fgobj_Extern.h"
@@ -55,13 +56,13 @@ void PlayFlowerStepEffect(const SvFgName* fg, s32 x, s32 z, bool isTrampled)
         return;
     }
     if (isTrampled) {
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         fgobj::GetObjectPosition(&position, *fg, x, z, false);
         AudioObj1 audio;
         audio.Start(&position);
         audio.StartSound(SE_OBJ_FLOWER_TRAMPLED);
     } else {
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         fgobj::GetObjectPosition(&position, *fg, x, z, false);
         AudioObj1 audio;
         audio.Start(&position);
@@ -72,7 +73,7 @@ void PlayFlowerStepEffect(const SvFgName* fg, s32 x, s32 z, bool isTrampled)
     if (particle == -1) {
         return;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     fgobj::GetObjectPosition(&position, *fg, x, z, false);
     SeadParticleHandle handle;
     SeadParticle::Start(&handle, particle, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
@@ -88,7 +89,7 @@ void PlayFlowerStepEffect(const SvFgName* fg, s32 x, s32 z, bool isTrampled)
 namespace {
 // the effect of the removed weed or clover by the plants of the season (SEASON_COLUMN_BUSH); the image at 0x0086010C
 // is copied to the stack (a local array in the original)
-inline void StartGrassEffect(s32 season, const nn::math::VEC3* position)
+inline void StartGrassEffect(s32 season, const ssys::ma::Vec3* position)
 {
     const s32 particles[] = {
         PARTICLE_CGU_FG_GRASSE00, PARTICLE_CGU_FG_GRASSE01, PARTICLE_CGU_FG_GRASSE02, PARTICLE_CGU_FG_GRASSE03,
@@ -110,7 +111,7 @@ void PlayFieldItemRemoveEffect(const SvFgName* fg, s32 x, s32 z, bool isDug)
         return;
     }
     if (fgKind == SvFgName::FG_KIND_WEED) {
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         fgobj::GetObjectPosition(&position, *fg, x, z, false);
         const s32 season = env::GetCurrentSeasonValue(SEASON_COLUMN_BUSH);
         const u32 index = fg->GetFgNameId() - SvFgName::NAME_WEED_A;
@@ -122,7 +123,7 @@ void PlayFieldItemRemoveEffect(const SvFgName* fg, s32 x, s32 z, bool isDug)
                                 &VEC3_ONE, true, 0);
         }
     } else if (fgKind == SvFgName::FG_KIND_CLOVER) {
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         fgobj::GetObjectPosition(&position, *fg, x, z, false);
         StartGrassEffect(env::GetCurrentSeasonValue(SEASON_COLUMN_BUSH), &position);
         if (!isDug) {

@@ -204,7 +204,7 @@ bool Mover::Step()
 }
 
 // 0x00568ACC (name is ours)
-void Mover::Start(const nn::math::VEC3& from, const nn::math::VEC3& to, f32 speed, s32 maxFrames, s32 minFrames,
+void Mover::Start(const nn::math::VEC3& from, const nn::math::VEC3& to, s32 maxFrames, f32 speed, s32 minFrames,
                   s32 slowFrames)
 {
     m_Position.x = from.x;
@@ -312,25 +312,6 @@ void NormalizeIfPossible(nn::math::VEC3* v)
     v->x = x * inverse;
     v->y = v->y * inverse;
     v->z = v->z * inverse;
-}
-
-// 0x0056AEB4 (name is ours)
-void CopyVec3(nn::math::VEC3* dst, const nn::math::VEC3* src)
-{
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-}
-
-// (copies the bits)
-// 0x0056AEC0 (name is ours)
-void AssignVec3(nn::math::VEC3* dst, const nn::math::VEC3* src)
-{
-    const u32* from = reinterpret_cast<const u32*>(src);
-    u32* to = reinterpret_cast<u32*>(dst);
-    to[0] = from[0];
-    to[1] = from[1];
-    to[2] = from[2];
 }
 
 // 0x0056B14C (name is ours)

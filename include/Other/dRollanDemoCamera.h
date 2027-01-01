@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "Other/dICameraUpdater.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 extern const nn::math::VEC3 VEC3_ZERO;
 
@@ -37,8 +37,8 @@ public:
     static const Impulse s_Impulses[6];
 
     void (RollanDemoCamera::*m_pUpdate)(CameraGame::Placement* placement); // 0x04
-    nn::math::VEC3 m_Offset;        // 0x0C
-    nn::math::VEC3 m_Velocity;      // 0x18
+    ssys::ma::Vec3 m_Offset;        // 0x0C
+    ssys::ma::Vec3 m_Velocity;      // 0x18
     s16 m_Timer;                    // 0x24
     s16 m_Index;                    // 0x26 the next push
     bool m_IsShaking;               // 0x28

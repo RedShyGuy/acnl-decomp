@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "Ac/dAcNpcHandle.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dBase.h"
 #include "sead/seadCheckedArray.h"
 #include "Sv/dSvFgName.h"
@@ -23,7 +23,7 @@ public:
     class Drawer
     {
     public:
-        virtual bool Draw(const nn::math::VEC3* position, const nn::math::VEC3* scale) = 0;
+        virtual bool Draw(const ssys::ma::Vec3* position, const ssys::ma::Vec3* scale) = 0;
     };
 
     // a vertical plane between the two that hand the item over: the item stays on the side of its owner
@@ -31,11 +31,11 @@ public:
     {
         Plane();
         // between a and b (a little nearer to the camera)
-        void Set(const nn::math::VEC3* a, const nn::math::VEC3* b); // 0x002B865C
+        void Set(const ssys::ma::Vec3* a, const ssys::ma::Vec3* b); // 0x002B865C
         // moves position to the plane if it lies on the other side than base
-        void Push(nn::math::VEC3* position, const nn::math::VEC3* base) const; // 0x0071DCB0
+        void Push(ssys::ma::Vec3* position, const ssys::ma::Vec3* base) const; // 0x0071DCB0
 
-        nn::math::VEC3 m_Normal; // 0x0
+        ssys::ma::Vec3 m_Normal; // 0x0
         f32 m_Distance;          // 0xC
     };
 
@@ -117,12 +117,12 @@ public:
         }
 
         // the place in front of the NPC / its mouth / the player / the second NPC (distance: a factor; false: no owner)
-        bool CalcNpcTarget(nn::math::VEC3* out, f32 distance); // 0x0070E6C4
-        bool CalcMouthTarget(nn::math::VEC3* out, f32 distance); // 0x0070E8F0
-        bool CalcPlayerTarget(nn::math::VEC3* out); // 0x0070EB3C
-        bool CalcNpc2Target(nn::math::VEC3* out, f32 distance); // 0x0070ED2C
+        bool CalcNpcTarget(ssys::ma::Vec3* out, f32 distance); // 0x0070E6C4
+        bool CalcMouthTarget(ssys::ma::Vec3* out, f32 distance); // 0x0070E8F0
+        bool CalcPlayerTarget(ssys::ma::Vec3* out); // 0x0070EB3C
+        bool CalcNpc2Target(ssys::ma::Vec3* out, f32 distance); // 0x0070ED2C
         // a step to the target in frames (true: there)
-        bool MoveTo(const nn::math::VEC3* target, s32 frames); // 0x001CB6D4
+        bool MoveTo(const ssys::ma::Vec3* target, s32 frames); // 0x001CB6D4
         // the steps of the states: at the mouth / with the player / the second NPC / the NPC
         void MoveMouth(); // 0x001C9E94
         void MovePlayer(); // 0x001C9F5C
@@ -178,10 +178,10 @@ public:
 
         static StateFuncs s_StateFuncs[STATE_NUM];
 
-        nn::math::VEC3 m_Position; // 0x00
-        nn::math::VEC3 m_Target;   // 0x0C
-        nn::math::VEC3 m_Offset;   // 0x18 from the target (vanishing)
-        nn::math::VEC3 m_Scale;    // 0x24
+        ssys::ma::Vec3 m_Position; // 0x00
+        ssys::ma::Vec3 m_Target;   // 0x0C
+        ssys::ma::Vec3 m_Offset;   // 0x18 from the target (vanishing)
+        ssys::ma::Vec3 m_Scale;    // 0x24
         u8 m_State;                // 0x30 State
         u8 m_HoldKind;             // 0x31 HoldKind
         u32 m_Player;              // 0x34 the index of the item = the player
@@ -211,7 +211,7 @@ public:
     bool End(u32 index, AcNpc* npc); // 0x0018FC04
     bool SetState(u32 index, AcNpc* npc, u8 state); // 0x0018FC58
     bool SetWrap(u32 index, AcNpc* npc, u8 wrap); // 0x0018FC94
-    bool SetPlane(u32 index, AcNpc* npc, const nn::math::VEC3* a, const nn::math::VEC3* b); // 0x0018FE50
+    bool SetPlane(u32 index, AcNpc* npc, const ssys::ma::Vec3* a, const ssys::ma::Vec3* b); // 0x0018FE50
     bool SetHoldKind(u32 index, AcNpc* npc, u8 holdKind); // 0x0018FE98
     bool SetItem(u32 index, AcNpc* npc, const SvFgName* item, u8 wrap); // 0x00190150
     // an item between npc and the player
@@ -233,7 +233,7 @@ public:
     static BsHandItem* s_pInstance;
 
     sead::CheckedArray<Item, ITEM_NUM> m_Items; // 0x014
-    nn::math::VEC3 m_FreePosition; // 0x1F4 STATE_TO_FREE
+    ssys::ma::Vec3 m_FreePosition; // 0x1F4 STATE_TO_FREE
     bool m_HasFreePosition;        // 0x200
 };
 ASSERT_SIZE(BsHandItem::Item, 0x78);

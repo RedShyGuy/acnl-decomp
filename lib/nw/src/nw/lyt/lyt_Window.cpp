@@ -174,7 +174,7 @@ inline bool GetTextureSize(TexSize* pSize, const Material* pMaterial)
 } // namespace
 
 // 0x0097F628 (name is ours)
-const PaneTypeInfo nw::lyt::Window::s_TypeInfo(&Pane::s_TypeInfo);
+const ut::TypeInfo nw::lyt::Window::s_TypeInfo(&Pane::s_TypeInfo);
 
 // sets s_TypeInfo
 // 0x00790BDC (static initializer)
@@ -182,7 +182,8 @@ const PaneTypeInfo nw::lyt::Window::s_TypeInfo(&Pane::s_TypeInfo);
 // 0x004BB690 | nintendogs:callseq [tier A]
 nw::lyt::Window::Window(const res::Window* pBlock, const ResBlockSet& resBlockSet) : Pane(pBlock)
 {
-    const res::WindowContent* pResContent = reinterpret_cast<const res::WindowContent*>(reinterpret_cast<uptr>(pBlock) + pBlock->contentOffset);
+    const res::WindowContent* pResContent =
+        reinterpret_cast<const res::WindowContent*>(reinterpret_cast<uptr>(pBlock) + pBlock->contentOffset);
     u8 texCoordNum = pResContent->texCoordNum;
     if (texCoordNum > Material::TEXMAP_MAX) {
         texCoordNum = Material::TEXMAP_MAX;
@@ -210,9 +211,11 @@ nw::lyt::Window::Window(const res::Window* pBlock, const ResBlockSet& resBlockSe
         m_pFrames = Layout::NewArray<Frame>(pBlock->frameNum);
         if (m_pFrames != NULL) {
             m_FrameNum = pBlock->frameNum;
-            const u32* frameOffsets = reinterpret_cast<const u32*>(reinterpret_cast<uptr>(pBlock) + pBlock->frameOffsetTableOffset);
+            const u32* frameOffsets =
+                reinterpret_cast<const u32*>(reinterpret_cast<uptr>(pBlock) + pBlock->frameOffsetTableOffset);
             for (int i = 0; i < m_FrameNum; ++i) {
-                const res::WindowFrame* pResFrame = reinterpret_cast<const res::WindowFrame*>(reinterpret_cast<uptr>(pBlock) + frameOffsets[i]);
+                const res::WindowFrame* pResFrame =
+                    reinterpret_cast<const res::WindowFrame*>(reinterpret_cast<uptr>(pBlock) + frameOffsets[i]);
                 m_pFrames[i].textureFlip = pResFrame->textureFlip;
                 m_pFrames[i].pMaterial = Layout::NewObj<Material>(
                     reinterpret_cast<const res::Material*>(reinterpret_cast<uptr>(pMaterialList) + matOffsets[pResFrame->materialIdx]), resBlockSet);
@@ -244,7 +247,7 @@ nw::lyt::Window::~Window()
 }
 
 // 0x0073D4F8 slot 0x08 (name is ours)
-const PaneTypeInfo* nw::lyt::Window::GetRuntimeTypeInfo() const
+const ut::TypeInfo* nw::lyt::Window::GetRuntimeTypeInfo() const
 {
     return &s_TypeInfo;
 }
@@ -345,7 +348,8 @@ u32* nw::lyt::Window::MakeUniformDataSelf(u32* pCommand, DrawInfo& /*drawInfo*/,
     pCommand = drawer.SetUpTexEnv(pCommand, m_pContentMaterial);
     pCommand = drawer.SetUpTextures(pCommand, m_pContentMaterial, true);
     if (!m_IsContentTexCoordCached || !m_pContentMaterial->IsCacheValid()) {
-        m_ContentTexCoordNum = drawer.CalcTextureCoords(m_pContentMaterial, m_ContentTexCoordAry.GetArray(), m_ContentTexCoords);
+        m_ContentTexCoordNum =
+            drawer.CalcTextureCoords(m_pContentMaterial, m_ContentTexCoordAry.GetArray(), m_ContentTexCoords);
         m_IsContentTexCoordCached = true;
         m_pContentMaterial->SetCacheValid();
     }
@@ -409,7 +413,9 @@ u32* nw::lyt::Window::MakeUniformDataSelf(u32* pCommand, DrawInfo& /*drawInfo*/,
                              GetLBFrameTexCoord);
         break;
     case 8:
-        pCommand = MakeFrame(drawer, pCommand, m_pFrames[FRAME_LT], Size(frameSize.l, frameSize.t), nn::math::VEC2(x, y), GetLTFrameTexCoord);
+        pCommand =
+            MakeFrame(drawer, pCommand, m_pFrames[FRAME_LT], Size(frameSize.l, frameSize.t), nn::math::VEC2(x, y),
+                      GetLTFrameTexCoord);
         pCommand = MakeFrame(drawer, pCommand, m_pFrames[FRAME_T], Size(m_Size.width - frameSize.l - frameSize.r, frameSize.t),
                              nn::math::VEC2(innerX, y), GetLTFrameTexCoord);
         pCommand = MakeFrame(drawer, pCommand, m_pFrames[FRAME_RT], Size(frameSize.r, frameSize.t),

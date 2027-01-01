@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "math/dAngle16.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "ssys/ma/dFileData.h"
 #include "stage/stage_Api.h"
 #include "Item/item_Api.h"
@@ -62,7 +62,7 @@ struct FtrUnits
     // the number of units / the offset (x, z) of a unit from the unit of the item / the center of the item at x, z
     u32 GetNum() const; // 0x0074643C
     const s32* GetOffset(u32 index) const; // 0x0074645C
-    void GetCenter(nn::math::VEC3* out, s32 x, s32 z) const; // 0x00746310
+    void GetCenter(ssys::ma::Vec3* out, s32 x, s32 z) const; // 0x00746310
 
     u8 shape;    // 0x0
     u8 rotation; // 0x1
@@ -95,10 +95,8 @@ struct FtrActors
     }
     // the number of free places
     u32 GetFreeNum(); // 0x00746234
-    // the index of the actor (-1: none; the copy is called from outside this block, the file of the block and Touch::Find
-    // embed GetIndexInline)
+    // the index of the actor (-1: none)
     s32 GetIndex(const AcFtr* ftr); // 0x00746284
-    inline s32 GetIndexInline(const AcFtr* ftr);
 
     AcFtr* actors[NUM]; // 0x00
 };
@@ -136,7 +134,7 @@ struct UnitMap
     // the furniture actor at the unit (NULL: none)
     AcFtr* GetActor(s32 x, s32 z, u8 layer); // 0x004EA0B0
     // the furniture actor at the unit of position (NULL: none)
-    AcFtr* GetActorAt(const nn::math::VEC3* position, u8 layer); // 0x004EA078
+    AcFtr* GetActorAt(const ssys::ma::Vec3* position, u8 layer); // 0x004EA078
     // ftr takes / leaves the unit x, z on layer (false: no field, a layer that stage::GetLightingType of the stage
     // does not allow (2 or more, or below layer), a unit outside the field or the map, or an actor not in FtrActors)
     bool Take(AcFtr* ftr, s32 x, s32 z, u8 layer); // 0x004E9DC0
@@ -204,8 +202,8 @@ public:
     // the furniture actor touched on layer (NULL: none)
     AcFtr* GetActor(u8 layer); // 0x004E193C
     // the touch of the furniture actor index by the player (false: no actor)
-    bool Set(s32 index, u32 side, const nn::math::VEC3* playerPosition, const nn::math::VEC3* position,
-             const nn::math::VEC3* target, const nn::math::VEC3* edge, s16 angle, f32 radius); // 0x004E1BF8
+    bool Set(s32 index, u32 side, const ssys::ma::Vec3* playerPosition, const ssys::ma::Vec3* position,
+             const ssys::ma::Vec3* target, const ssys::ma::Vec3* edge, s16 angle, f32 radius); // 0x004E1BF8
     // the entry of the furniture actor ftr (NULL: none)
     Entry* Find(const AcFtr* ftr); // 0x00746100
     // (inline copies) the furniture actor of the entry is there / the furniture actor of the entry (NULL: none)
@@ -282,7 +280,7 @@ struct SeatRequests
 
     // no other active request of the stage than the one of self is nearer to position than 3/4 unit (in x, z; false
     // also for a self outside the players: 4 in a game with others, else 1)
-    bool IsFarFromOthers(u32 self, u8 stage, const nn::math::VEC3* position); // 0x006B1FA4
+    bool IsFarFromOthers(u32 self, u8 stage, const ssys::ma::Vec3* position); // 0x006B1FA4
 
     SeatRequest entries[NUM]; // 0x00
 };
@@ -483,7 +481,7 @@ inline u32 FtrActors::GetFreeNum()
     return max - used;
 }
 
-inline s32 FtrActors::GetIndexInline(const AcFtr* ftr)
+inline s32 FtrActors::GetIndex(const AcFtr* ftr)
 {
     u32 num = stage::GetMaxFurniture(stage::GetCurrent());
     for (u32 i = 0; i < num; i++) {
@@ -492,11 +490,6 @@ inline s32 FtrActors::GetIndexInline(const AcFtr* ftr)
         }
     }
     return -1;
-}
-
-inline s32 FtrActors::GetIndex(const AcFtr* ftr)
-{
-    return GetIndexInline(ftr);
 }
 
 inline s32 UnitMap::GetIndex(s32 x, s32 z, u8 layer)
@@ -531,7 +524,7 @@ inline AcFtr* Touch::GetActorOf(const Entry* entry)
 
 inline Touch::Entry* Touch::Find(const AcFtr* ftr)
 {
-    s32 index = g_FtrActors.GetIndexInline(ftr);
+    s32 index = g_FtrActors.GetIndex(ftr);
     if (index == -1) {
         return NULL;
     }
@@ -628,7 +621,7 @@ enum StandPlace
     STAND_PLACE_BLOCKED = 1,  // furniture, another height or the attribute of the field
     STAND_PLACE_OCCUPIED = 2, // an actor stands there (AcFtr::IsFreeOfActors)
 };
-StandPlace CheckStandPlace(const nn::math::VEC3* base, math::Angle16 angle, bool isCentered, bool checkNpcs,
+StandPlace CheckStandPlace(const ssys::ma::Vec3* base, math::Angle16 angle, bool isCentered, bool checkNpcs,
                            f32 distance); // 0x004E2868
 // the furniture actor of item is created at the unit x, z on layer if it is free (isDisplay: CreateFtrArg::
 // PLACE_TYPE_DISPLAY, isUnknown4: CreateFtrArg::PLACE_TYPE_UNKNOWN; otherwise the unit becomes active in the room)
@@ -648,8 +641,8 @@ bool StopStereoMusic(); // 0x004E39DC
 // (ModuleIndoor, Wisp = AcNpcSpYutarou) the Magic Lamp (AcFtr::FTR_KIND_YUTARO_LAMP) at position (on top of furniture,
 // else on the floor) starts StartMagicLampRise (Wisp appears, AcNpcSpYutarou 0x40016E68) / StartMagicLampShake (in Wisp's
 // talk after PARTICLE_CGP_NPC_GST_EXITLAMP)
-void StartMagicLampRiseAt(const nn::math::VEC3* position); // 0x004E3AA8
-void StartMagicLampShakeAt(const nn::math::VEC3* position); // 0x004E3FA4
+void StartMagicLampRiseAt(const ssys::ma::Vec3* position); // 0x004E3AA8
+void StartMagicLampShakeAt(const ssys::ma::Vec3* position); // 0x004E3FA4
 // (ModuleDowntown, ModuleOutdoor) the furniture actor of the item id at the unit x, z (layer 0, CreateFtrArg::
 // PLACE_TYPE_DISPLAY_2) as a child of parent, if id is furniture (item::KIND_CLEAR_FTR) and a place is free (NULL: none)
 Actor* CreateDisplayFtr(oml::framework::Process* parent, SvFgName::ID id, u8 x, u8 z, u8 rotation); // 0x004E3B50
@@ -661,11 +654,11 @@ SeatPermission GetSeatPermission5(const void* unused); // 0x004E3DF0
 void ReleaseSeat(const void* unused); // 0x004E3C8C
 void ReleaseSeat2(const void* unused); // 0x004E4714
 // copies of RequestSeat with an argument that is not used
-void RequestSeat2(const void* unused, const nn::math::VEC3* position); // 0x004E3CE4
-void RequestSeat3(const void* unused, const nn::math::VEC3* position); // 0x004E3F98
-void RequestSeat4(const void* unused, const nn::math::VEC3* position); // 0x004E5140
+void RequestSeat2(const void* unused, const ssys::ma::Vec3* position); // 0x004E3CE4
+void RequestSeat3(const void* unused, const ssys::ma::Vec3* position); // 0x004E3F98
+void RequestSeat4(const void* unused, const ssys::ma::Vec3* position); // 0x004E5140
 // a copy of RequestSeat3 in the collection area (without the removed call)
-void RequestSeat5(const void* unused, const nn::math::VEC3* position); // 0x007666CC
+void RequestSeat5(const void* unused, const ssys::ma::Vec3* position); // 0x007666CC
 // (ModuleFtr) the start time time in a game with others: plus the largest latency of the players (twice for a guest);
 // 0 without others
 u64 GetNetSyncTime(u32 time); // 0x004E3CF0
@@ -686,14 +679,14 @@ bool CanPlaceInNpcHouse(const SvFgName* item, s32 x, s32 z, u32 rotation); // 0x
 // the bed at position: AcFtrBed::CheckGetOut at one unit to +x (right) / -x (left), turned by angle (with the NPCs except
 // outdoors); AcFtrBed::GET_OUT_NONE without a bed. Right/left after the player animations: the result of +x starts
 // FTR_BED_TURN/STANDUP with side 1 = BED_TURN_L_R_2 / BED_WAKEUP_R_1, -x side 0 = BED_TURN_R_L_2 / BED_WAKEUP_L_1
-s32 CheckBedGetOutRight(void* checker, const nn::math::VEC3* position, const math::Angle16* angle); // 0x004E4614
-s32 CheckBedGetOutLeft(void* checker, const nn::math::VEC3* position, const math::Angle16* angle); // 0x004E4A94
+s32 CheckBedGetOutRight(void* checker, const ssys::ma::Vec3* position, const math::Angle16* angle); // 0x004E4614
+s32 CheckBedGetOutLeft(void* checker, const ssys::ma::Vec3* position, const math::Angle16* angle); // 0x004E4A94
 // the request of the own player for the place at position (lying down / sitting down): offline and on the host it is
 // answered at once (SEAT_PERMISSION_DENIED if another request of the stage is near), a guest asks the host
 // (netgame::PACKET_SEAT_REQUEST) and waits
-void RequestSeat(const nn::math::VEC3* position); // 0x004E4770
+void RequestSeat(const ssys::ma::Vec3* position); // 0x004E4770
 // a nop that falls into RequestSeat
-void RequestSeatEntry(const nn::math::VEC3* position); // 0x004E476C
+void RequestSeatEntry(const ssys::ma::Vec3* position); // 0x004E476C
 // (ModuleIndoor) the height of the wall item at the unit x, z (indoors)
 WallItemHeight GetWallItemHeightAt(s32 x, s32 z); // 0x004E486C
 // the unit of the item at x, z on layer: the unit itself, or for a marker (SvFgName::s_MultispaceFurniture) the unit of
@@ -723,11 +716,11 @@ bool FindNpcHouseSeat(s32* outX, s32* outZ, u8* outRotation); // 0x004E5404
 // the tests of the place the player stands up to from the seat at position (the player looks at angle): to the left
 // (angle + 0x4000), to the front, to the right (angle + 0xC000); the result is an AcPlayer::StandupCheck (TURN: the
 // seat turns the player, SIDE_CLOSED: the seat has no way out to this side, NO_SEAT: no furniture at position)
-s32 CheckStandupLeft(const nn::math::VEC3* position, math::Angle16 angle); // 0x004E5910
+s32 CheckStandupLeft(const ssys::ma::Vec3* position, math::Angle16 angle); // 0x004E5910
 // (a copy with an argument that is not used; it falls into CheckStandupFront)
-s32 CheckStandupFrontEntry(const void* unused, const nn::math::VEC3* position, math::Angle16 angle); // 0x004E5B2C
-s32 CheckStandupFront(const nn::math::VEC3* position, math::Angle16 angle); // 0x004E5B38
-s32 CheckStandupRight(const nn::math::VEC3* position, math::Angle16 angle); // 0x004E5BF8
+s32 CheckStandupFrontEntry(const void* unused, const ssys::ma::Vec3* position, math::Angle16 angle); // 0x004E5B2C
+s32 CheckStandupFront(const ssys::ma::Vec3* position, math::Angle16 angle); // 0x004E5B38
+s32 CheckStandupRight(const ssys::ma::Vec3* position, math::Angle16 angle); // 0x004E5BF8
 // in Re-Tail (NAME_RECYCLE_SHOP) the furniture actor of item (Func769774) is created at the empty unit x, z
 // (CreateFtrArg::PLACE_TYPE_DISPLAY); its sound ignores the master volume with isIgnoreMaster (false: not Re-Tail, no
 // such item or the unit is not empty)
@@ -750,7 +743,7 @@ bool PlaceRetailFtr(const SvFgName* item, s32 x, s32 z, bool isIgnoreMaster); //
 // are removed from the field
 void RemoveDesignObjectsOf(u32 saveNo, u32 index, bool isIgnoreMaster); // 0x004E638C
 // in the village the item of the furniture actor at position (layer 0; the empty item elsewhere or without one)
-SvFgName GetVillageFtrItemAt(const nn::math::VEC3* position); // 0x004E6888
+SvFgName GetVillageFtrItemAt(const ssys::ma::Vec3* position); // 0x004E6888
 // the handlers of the packets (data: the packet; stage: the stage of the sender; sender: its netgame::PlayerNo)
 void ReceiveRoomMusicStart(const RoomMusicStartPacket* packet); // 0x004E6914
 void ReceiveOrgelSpot(const OrgelSpotPacket* packet); // 0x004E6AE4
@@ -789,7 +782,7 @@ void PlaceItemOnFtr(stage::Name stage, const SvFgName* item, s32 x, s32 z, bool 
 // (each frame of the player in bed, indoors) the bed of AcFtr::FTR_KIND_BED_36 at the position of player (layer 0):
 // its sound ignores the master volume while player is controlled, its animation goes on and its next sound is on
 void UpdateSleepBed(const AcPlayer* player); // 0x004E7A20
-void UpdateSleepBedAt(const nn::math::VEC3* position, bool isIgnoreMaster); // 0x004E7A34
+void UpdateSleepBedAt(const ssys::ma::Vec3* position, bool isIgnoreMaster); // 0x004E7A34
 // in the Club LOL night disco (NAME_CLUB444_DJKK) the lights of the gyroids (AcFtr::IsFtrHaniwa) are switched (see
 // SetAllFtrLightsOn)
 void SetClubHaniwaLightsOn(bool isOn, bool keepPrevious); // 0x004E7AAC
@@ -802,7 +795,7 @@ void SetupStageFtr(); // 0x004E7B60
 // (each frame of the player sitting, indoors) the chair of AcFtr::IsChair17Or18 at the position of player (layer 0):
 // its sound ignores the master volume while player is controlled, its animation goes on and its next sound is on
 void UpdateSitChair(const AcPlayer* player); // 0x004E81AC
-void UpdateSitChairAt(const nn::math::VEC3* position, bool isIgnoreMaster); // 0x004E81C0
+void UpdateSitChairAt(const ssys::ma::Vec3* position, bool isIgnoreMaster); // 0x004E81C0
 // the furniture actor at the unit x, z on layer is sold (SellFtr with the argument 0, the sound does not ignore the
 // master volume; AcNpcNml::TalkRcpt::EventQ05Give)
 bool SellFtrAt(s32 x, s32 z, u8 layer); // 0x004E8238
@@ -872,7 +865,7 @@ bool StartRoomMusic(AcFtr* ftr, u32 state, u64 startTime, const SvFgName* song, 
 // (unreferenced) the gyroid (isHaniwa) or the theremin at the unit of position on layer of stage is switched on
 // (SwitchFtrHaniwa / SwitchFtrTheremin); in a game with others a player who does not control the stage sends
 // netgame::PACKET_FTR_SWITCH_ON to the owner of the stage instead (only with unknown other than 0)
-void SwitchOnFtrAt(stage::Name stage, const nn::math::VEC3* position, u8 layer, bool isHaniwa,
+void SwitchOnFtrAt(stage::Name stage, const ssys::ma::Vec3* position, u8 layer, bool isHaniwa,
                    u32 unknown); // 0x004E9900
 // (NPCs) the item at the unit x, z (layer 0) blocks the way: not IsItemRoomParamFlag2; a wall item (Func303BD4) only
 // with isWallItemBlocking
@@ -898,7 +891,7 @@ bool PutSoldOutSign(s32 x, s32 z, u32 sign, bool isIgnoreMaster); // 0x004EA100
 void ResetFtrSystem(); // 0x004EA450
 // the height at a unit (of position): the top of the furniture actor on the floor there (its position for one of
 // AcFtr::IsRoomParamFlag2), else the height of the unit (FdInfo::GetUnitHeight)
-f32 GetTopHeightAt(const nn::math::VEC3* position); // 0x004EA5FC
+f32 GetTopHeightAt(const ssys::ma::Vec3* position); // 0x004EA5FC
 f32 GetTopHeightAt(s32 x, s32 z); // 0x004EA670
 
 // (inline) GetRemakeParam (the loaders of RemakeTexLoader have it inlined)

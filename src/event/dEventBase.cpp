@@ -15,13 +15,14 @@ event::EventBase::Schedule::Schedule(s32 a, s32 b, s32 c, Time time0, Time time1
 }
 
 // 0x0058FEA8 (name is ours)
-event::EventBase::Schedule::Schedule() : a(0), b(0), c(0), flag(0)
+event::EventBase::Schedule::Schedule() : a(0), b(0), c(0)
 {
     time0.value = 0;
     time1.value = 0;
     time2.value = 0;
     time3.value = 0;
     time4.value = 0;
+    flag = 0;
 }
 
 // 0x0058FED4 (name is ours)

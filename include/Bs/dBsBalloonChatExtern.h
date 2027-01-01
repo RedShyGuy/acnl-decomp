@@ -1,7 +1,7 @@
 #pragma once
 
 #include "decomp.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Sv/dSvCommon.h"
 
 namespace script {
@@ -15,7 +15,7 @@ class WordFix;
 extern void* g_pUnknown951068;
 extern u8 g_Unknown950D90;
 // the place where the ground of the curved world is seen from position (meaning not sure)
-void Func52E6E4(nn::math::VEC3* out, const nn::math::VEC3* position); // 0x0052E6E4
+void Func52E6E4(ssys::ma::Vec3* out, const ssys::ma::Vec3* position); // 0x0052E6E4
 // the name of a special character by its model
 void Func56E5BC(script::WordFix<9>* word, const char* model); // 0x0056E5BC
 // the name of a special character by its number (STR_SPNpc_name; name is ours)

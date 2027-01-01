@@ -99,7 +99,7 @@ namespace {
 // 0x0052A2F4 (name is ours)
 void OnOperationCompletion(CallContext* pContext, const UserContext* pUserContext)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
 }
 } // namespace
 
@@ -127,7 +127,7 @@ bool nn::nex::BackEndServices::LogoutImpl(nn::nex::CallContext* pContext, nn::ne
     }
     m_pLogoutJob = new JobBackEndServicesLogout(pContext->m_Id, this, pCredentials);
     m_pLogoutJob->AcquireRef();
-    Scheduler::GetInstance()->Queue(m_pLogoutJob, false);
+    Core::GetScheduler()->Queue(m_pLogoutJob, false);
     return true;
 }
 
@@ -135,7 +135,7 @@ bool nn::nex::BackEndServices::LogoutImpl(nn::nex::CallContext* pContext, nn::ne
 void nn::nex::BackEndServices::OnLoginStart(nn::nex::CallContext& context)
 {
     if (m_pLoginOperation == NULL) {
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         if (m_pLoginOperation == NULL) {
             m_pLoginOperation = new RendezVousLoginOperation(this);
         }
@@ -144,14 +144,14 @@ void nn::nex::BackEndServices::OnLoginStart(nn::nex::CallContext& context)
     userContext.m_pPointer = m_pLoginOperation;
     context.RegisterCompletionCallback(OnOperationCompletion, userContext, false);
     // (the start of the operation was removed from this build)
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
 }
 
 // 0x00376350 | fefates:callgraph [tier C]
 void nn::nex::BackEndServices::OnLogoutStart(nn::nex::CallContext& context)
 {
     if (m_pLogoutOperation == NULL) {
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         if (m_pLogoutOperation == NULL) {
             m_pLogoutOperation = new RendezVousLogoutOperation(this);
         }
@@ -160,19 +160,19 @@ void nn::nex::BackEndServices::OnLogoutStart(nn::nex::CallContext& context)
     userContext.m_pPointer = m_pLogoutOperation;
     context.RegisterCompletionCallback(OnOperationCompletion, userContext, false);
     // (the start of the operation was removed from this build)
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
 }
 
 // 0x0037643C | fefates:callgraph [tier C]
 bool nn::nex::BackEndServices::TerminateImpl()
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (!ReleaseCompletedJob(m_pTerminateJob)) {
         return false;
     }
     m_pTerminateJob = new JobBackEndServicesTerminate(this, m_pTerminateContext->m_Id);
     m_pTerminateJob->AcquireRef();
-    Scheduler::GetInstance()->Queue(m_pTerminateJob, false);
+    Core::GetScheduler()->Queue(m_pTerminateJob, false);
     return true;
 }
 
@@ -273,7 +273,7 @@ void nn::nex::BackEndServices::RegisterPreTerminateCallback(void (*pFunction)(nn
 // 0x00376C78 | fefates:callgraph [tier C]
 bool nn::nex::BackEndServices::Logout_(nn::nex::CallContext* pContext, nn::nex::Credentials* pCredentials)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (!ReleaseCompletedJob(m_pTerminateJob)) {
         return false;
     }
@@ -289,7 +289,7 @@ bool nn::nex::BackEndServices::LoginImpl(nn::nex::CallContext* pContext, nn::nex
                                          nn::nex::AnyObjectHolder<nn::nex::Data, nn::nex::String>* pData)
 {
     Core::GetInstance()->SetInterrupted(false);
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (!ReleaseCompletedJob(m_pTerminateJob)) {
         return false;
     }
@@ -311,7 +311,7 @@ bool nn::nex::BackEndServices::LoginImpl(nn::nex::CallContext* pContext, nn::nex
     m_pLoginJob = new JobBackEndServicesLogin(pContext->m_Id, this, pResult, String(pName), pPassword, pAddress, port, ppCredentials, pServerName, pData, m_LoginJobTimeout,
                                               m_pCreateStreamManager);
     m_pLoginJob->AcquireRef();
-    Scheduler::GetInstance()->Queue(m_pLoginJob, false);
+    Core::GetScheduler()->Queue(m_pLoginJob, false);
     return true;
 }
 
@@ -401,7 +401,7 @@ nn::nex::BackEndServices::~BackEndServices()
 // 0x0072B468
 nn::nex::qResult nn::nex::BackEndServices::IsConnected() const
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (IsInProgress(m_pLogoutJob) || m_pLoginJob == NULL || m_pLoginJob->m_State != Job::STATE_COMPLETED) {
         return qResult(RESULT_NOT_CONNECTED);
     }

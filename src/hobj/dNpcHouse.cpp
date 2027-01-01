@@ -33,7 +33,7 @@ void NpcHouse::FormatRoofPath(sead::BufferedSafeStringBase<char>* path, s32 kind
 }
 
 // 0x00534CE8 (name is ours)
-void NpcHouse::Build(const nn::math::VEC3* world)
+void NpcHouse::Build(const ssys::ma::Vec3* world)
 {
     g3d::ResourceLoader* shared = BsStrcMgr::s_pInstance->GetHouseLut();
     shared->InitializeCgfx(&m_Allocator, NULL, true);

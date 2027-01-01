@@ -21,8 +21,7 @@ nn::nex::qResult nn::nex::DataStoreFileServerClient::ApiImpl(nn::nex::CallContex
         return result;
     }
     // (the scheduler takes the reference of the job)
-    Core* pCore = Core::GetInstance();
-    (pCore != NULL ? pCore->m_pScheduler : NULL)->Queue(pJob, false);
+    Core::GetScheduler()->Queue(pJob, false);
     return qResult(RESULT_SUCCESS);
 }
 

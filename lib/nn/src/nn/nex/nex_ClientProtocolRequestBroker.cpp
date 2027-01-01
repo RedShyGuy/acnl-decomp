@@ -95,7 +95,7 @@ bool nn::nex::ClientProtocolRequestBroker::vf_0x20()
 // 0x003BC9F4 slot 0x24 (name is ours)
 bool nn::nex::ClientProtocolRequestBroker::RegisterServerProtocol(unsigned short id, nn::nex::ServerProtocol* pProtocol)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (m_ServerProtocols.find(id) != m_ServerProtocols.end()) {
         return false;
     }
@@ -106,7 +106,7 @@ bool nn::nex::ClientProtocolRequestBroker::RegisterServerProtocol(unsigned short
 // 0x003BCADC slot 0x28 (name is ours)
 bool nn::nex::ClientProtocolRequestBroker::UnregisterServerProtocol(unsigned short id)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     qMap<u16, ServerProtocol*>::iterator it = m_ServerProtocols.find(id);
     if (it != m_ServerProtocols.end()) {
         m_ServerProtocols.erase(it);
@@ -117,7 +117,7 @@ bool nn::nex::ClientProtocolRequestBroker::UnregisterServerProtocol(unsigned sho
 // 0x003BC3F8 slot 0x2C (name is ours)
 nn::nex::ServerProtocol* nn::nex::ClientProtocolRequestBroker::FindProtocol(unsigned short id)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     qMap<u16, ServerProtocol*>::iterator it = m_ServerProtocols.find(id);
     if (it == m_ServerProtocols.end()) {
         return NULL;
@@ -146,14 +146,14 @@ nn::nex::qResult nn::nex::ClientProtocolRequestBroker::vf_0x38()
 // 0x003BC3A0 slot 0x3C (name is ours)
 void nn::nex::ClientProtocolRequestBroker::PeerDisconnected(nn::nex::EndPoint* pEndPoint)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     Core::GetInstance()->GetCallContextRegister()->CancelCallContexts(pEndPoint, pEndPoint->m_ConnectionId);
 }
 
 // 0x003BC318 slot 0x40 (name is ours)
 void nn::nex::ClientProtocolRequestBroker::FaultDetection(nn::nex::EndPoint* pEndPoint, unsigned int error)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     Core::GetInstance()->GetCallContextRegister()->CancelCallContexts(pEndPoint, pEndPoint->m_ConnectionId);
 }
 
@@ -177,7 +177,7 @@ void nn::nex::ClientProtocolRequestBroker::ProcessMessageCore(nn::nex::CallProto
             if (!pOperation->m_Unknown0x14 && isHandled) {
                 Buffer* pResponseBuffer = response.GetBuffer();
                 {
-                    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+                    ScopedCS lock(Core::GetScheduler()->m_Lock);
                     pEndPoint->_Send(pResponseBuffer, 1, false, 0, 0);
                 }
                 m_BandwidthCounters[protocolId]->m_Outgoing += pResponseBuffer->m_ContentSize;
@@ -185,7 +185,7 @@ void nn::nex::ClientProtocolRequestBroker::ProcessMessageCore(nn::nex::CallProto
         }
         m_OperationManager.OperationEnds(pOperation);
     } else {
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         ProcessCallResponse(protocolId, &message, pEndPoint);
     }
     if (message.m_IsError) {

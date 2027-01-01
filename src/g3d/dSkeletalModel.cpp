@@ -143,4 +143,15 @@ g3d::SkeletalModel::~SkeletalModel()
     // (only the base is destroyed)
 }
 
+// 0x007469FC
+s32 g3d::SkeletalModel::GetBoneIndex(const char* name) const
+{
+    nw::gfx::SkeletalModel* model = nw::gfx::DynamicCast<nw::gfx::SkeletalModel>(m_pNode);
+    const nw::gfx::res::ResSkeletalModelData* resModel = nw::gfx::res::DynamicCastData<nw::gfx::res::ResSkeletalModelData>(
+        model->GetResSceneObject().ptr(), nw::gfx::res::ResSkeletalModelData::TYPE);
+    const nw::gfx::res::ResSkeletonData* skeleton = resModel->skeleton.To<nw::gfx::res::ResSkeletonData>();
+    nw::ut::ResDicPatricia dic(skeleton->boneDic.To<nw::ut::ResDicPatricia::Data>());
+    return dic.GetIndex(name);
+}
+
 } // namespace g3d

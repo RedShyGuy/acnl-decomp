@@ -14,7 +14,8 @@ const f32 LEAF_SWAY_AMPLITUDE = 4.0f;
 } // namespace
 
 // 0x00592238 (name is ours)
-fgobj::ObjectLeaf* fgobj::ObjectLeaf::Create(const SvFgName& item, s32 x, s32 z, const nn::math::VEC3* offset, u8 direction,
+fgobj::ObjectLeaf* fgobj::ObjectLeaf::Create(const SvFgName& item, s32 x, s32 z, const ssys::ma::Vec3* offset,
+                                             u8 direction,
                                              u8 fallDirection)
 {
     ObjectLeaf* leaf = NewObject<ObjectLeaf>(s_SmallHeaps, SMALL_HEAP_NUM);

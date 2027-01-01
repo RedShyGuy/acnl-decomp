@@ -130,10 +130,10 @@ SoundMuInfo* SoundMuInfo::createInstance(sead::Heap* heap)
 // 0x0070F8A0
 u32 SoundMuInfo::GetSoundId(u32 song) const
 {
-    if (song >= SONG_NUM) {
-        return 0xFFFFFFFF;
+    if (song < SONG_NUM) {
+        return song + SEQ_BGM_MU01_SANBIKA;
     }
-    return song + SEQ_BGM_MU01_SANBIKA;
+    return 0xFFFFFFFF;
 }
 
 // 0x0070F924

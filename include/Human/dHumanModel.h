@@ -5,7 +5,7 @@
 #include "g3d/dSkeletalModel.h"
 #include "math/dAngle16.h"
 #include "nn/math/math_MTX34.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 namespace nw {
 namespace gfx {
@@ -103,11 +103,11 @@ public:
         // the local matrix of the head bone becomes the saved one again
         void Restore(); // 0x001AC82C
         // looking at target for frames frames (the divisors of the chase towards the target and back)
-        void SetTarget(const nn::math::VEC3* target, u16 frames, s16 divisor, s16 returnDivisor); // 0x001ACC20
+        void SetTarget(const ssys::ma::Vec3* target, u16 frames, s16 divisor, s16 returnDivisor); // 0x001ACC20
         // target is closer than maxDistance to from, between minY and maxY above it and within maxAngle of the
         // direction of the head (rotation of the owner plus the yaw of the head; an inline function of the original,
         // its copy lies in the shared code)
-        bool IsInView(const nn::math::VEC3* from, const math::Angle16Vec3* rotation, const nn::math::VEC3* target,
+        bool IsInView(const ssys::ma::Vec3* from, const math::Angle16Vec3* rotation, const ssys::ma::Vec3* target,
                       f32 maxDistance, f32 minY, f32 maxY, s16 maxAngle) const; // 0x0070B9D8
 
         nn::math::MTX34 m_SavedMtx;       // 0x00 the local matrix of the head bone before the rotation
@@ -116,8 +116,8 @@ public:
         HumanModel* m_pOwner;             // 0x34
         u16 m_Timer;                      // 0x38 the frames left to look at the target
         bool m_IsHalfPitch;               // 0x3A the head turns up and down only half as far
-        nn::math::VEC3 m_HeadPosition;    // 0x3C (in the curved world)
-        nn::math::VEC3 m_Target;          // 0x48
+        ssys::ma::Vec3 m_HeadPosition;    // 0x3C (in the curved world)
+        ssys::ma::Vec3 m_Target;          // 0x48
         f32 m_TargetOffsetY;              // 0x54
         s16 m_Pitch;                      // 0x58
         s16 m_Yaw;                        // 0x5A
@@ -141,11 +141,11 @@ public:
         void ApplyWorldCurve(HumanModel* model, const nn::math::MTX34* mtx); // 0x001AB634
         // the saved translation of root (rotated with the model) is added to position (NULL: m_pPosition); with reset
         // the translations become zero
-        void AddTranslation(HumanModel* model, nn::math::VEC3* position, bool reset); // 0x001AB8A4
+        void AddTranslation(HumanModel* model, ssys::ma::Vec3* position, bool reset); // 0x001AB8A4
 
-        nn::math::VEC3 m_RootTranslation;               // 0x00
-        nn::math::VEC3 m_BaseTranslation;               // 0x0C
-        nn::math::VEC3* m_pPosition;                    // 0x18
+        ssys::ma::Vec3 m_RootTranslation;               // 0x00
+        ssys::ma::Vec3 m_BaseTranslation;               // 0x0C
+        ssys::ma::Vec3* m_pPosition;                    // 0x18
         nw::gfx::CalculatedTransform* m_pRootTransform; // 0x1C
         nw::gfx::CalculatedTransform* m_pBaseTransform; // 0x20
         nw::gfx::res::ResBoneData* m_pRootBone;         // 0x24
@@ -202,7 +202,7 @@ public:
     void Func1ACC4C(); // 0x001ACC4C
     // the position, the rotation and the tilt from scale (1: from the curve of the world seen from the camera, 0: from
     // the curve of the world; meaning of the other values unknown) set the world matrix (slot 0x24)
-    void SetTransform(const nn::math::VEC3* position, const math::Angle16Vec3* rotation, f32 scale); // 0x001ACCA0
+    void SetTransform(const ssys::ma::Vec3* position, const math::Angle16Vec3* rotation, f32 scale); // 0x001ACCA0
     // the translation / the rotation of the root bone becomes zero
     void ClearRootTranslation(); // 0x001AC01C
     void ClearRootRotation(); // 0x001AC13C
@@ -213,7 +213,7 @@ public:
     f32 GetAnimSpeed(u32 idx); // 0x0070B794
     f32 GetAnimFrame(u32 idx); // 0x0070B7FC
     // the last frame step of slot idx passed frame (see g3d::BaseAnim::IsFramePassed)
-    bool IsAnimFramePassed(u32 idx, f32 frame); // 0x0070B820
+    bool IsAnimFramePassed(f32 frame, u32 idx); // 0x0070B820
     // the play mode of slot idx (g3d::FrameController::PlayMode)
     u8 GetAnimPlayMode(u32 idx); // 0x0070B848
     // (the height of the bone base over the bone Lfoot1 in the resource times 2/27; meaning unknown)
@@ -221,7 +221,7 @@ public:
     // the world matrix of a bone (isCurved: in the curved world on the stages with a world curve; false: no bone)
     bool GetBoneMatrix(nn::math::MTX34* out, s32 boneIdx, bool isCurved) const; // 0x0070B694
     // the world position of a bone (isCurved: in the curved world)
-    bool GetBonePosition(nn::math::VEC3* out, s32 boneIdx, bool isCurved) const; // 0x0070B7B8
+    bool GetBonePosition(ssys::ma::Vec3* out, s32 boneIdx, bool isCurved) const; // 0x0070B7B8
     // the arm animation plays
     bool IsArmAnimPlaying() const; // 0x0070B970
     // the animation of slot idx still morphs
@@ -239,7 +239,7 @@ public:
     u16 m_PrevAnimIds[ANIM_SLOT_NUM];      // 0x68 HumanAnimName
     u16 m_AnimIds[ANIM_SLOT_NUM];          // 0x70 HumanAnimName (COUNT: none)
     g3d::SkeletalModel m_Model;            // 0x78
-    nn::math::VEC3 m_Position;             // 0x84
+    ssys::ma::Vec3 m_Position;             // 0x84
     math::Angle16Vec3 m_Rotation;          // 0x90
     s16 m_Tilt;                            // 0x96 (from SetTransform)
     f32 m_Unknown98;                       // 0x98
@@ -271,6 +271,6 @@ ASSERT_SIZE(HumanModel, 0x144);
 void ClearRootTranslation(g3d::SkeletalModel* model); // 0x001AC020
 void ClearRootRotation(g3d::SkeletalModel* model); // 0x001AC140
 // (a factor of a position by the stage: 1 outside the mode 2 of HumanModel, else from the depth; meaning unknown)
-f32 Func1AC174(const nn::math::VEC3* position); // 0x001AC174
+f32 Func1AC174(const ssys::ma::Vec3* position); // 0x001AC174
 // (a factor of a position by the train station platform, the height under the player and the bridges; meaning unknown)
-f32 Func1ABA38(const nn::math::VEC3* position); // 0x001ABA38
+f32 Func1ABA38(const ssys::ma::Vec3* position); // 0x001ABA38

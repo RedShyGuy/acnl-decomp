@@ -51,14 +51,7 @@ ASSERT_SIZE(AnimObject, 0x10);
 template <typename T>
 T* DynamicCast(AnimObject* pAnimObject)
 {
-    const TypeInfo* pTypeInfo = pAnimObject->GetRuntimeTypeInfo();
-    do {
-        if (pTypeInfo == &T::s_TypeInfo) {
-            return static_cast<T*>(pAnimObject);
-        }
-        pTypeInfo = pTypeInfo->pParent;
-    } while (pTypeInfo != NULL);
-    return NULL;
+    return pAnimObject->GetRuntimeTypeInfo()->IsDerivedFrom(&T::s_TypeInfo) ? static_cast<T*>(pAnimObject) : NULL;
 }
 } // namespace gfx
 } // namespace nw

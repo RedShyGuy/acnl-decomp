@@ -1,4 +1,5 @@
 #include "fgobj/fgobj_Api.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsNpcMgr.h"
 #include "field/dFdInfo.h"
 #include "field/dField.h"
@@ -38,14 +39,14 @@ bool IsPlaceableUnit(s32 x, s32 z, stage::Name stage, FindUnitForPlayerCheck che
     if (avoidPlayers) {
         const netgame::PlayerNo myPlayer = netgame::GetMyPlayerNo();
         if (netgame::IsMultiplePlayer()) {
-            nn::math::VEC3 center;
+            ssys::ma::Vec3 center;
             FdInfo::ToCenterWorld(&center, x, z);
             const f32 radiusSq = FdInfo::UNIT_WORLD_SIZE_HALF_XF * FdInfo::UNIT_WORLD_SIZE_HALF_XF;
             for (u32 player = 0; player < netgame::PLAYER_NO_MAX; player++) {
                 if (player == myPlayer) {
                     continue;
                 }
-                const nn::math::VEC3* position = PlayerGetActorPosition(player, false);
+                const ssys::ma::Vec3* position = PlayerGetActorPosition(player, false);
                 if (position == NULL) {
                     continue;
                 }

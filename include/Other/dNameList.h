@@ -1,7 +1,7 @@
 #pragma once
 
 #include "decomp.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "script/dRenderGarden.h"
 
 namespace nw {
@@ -23,7 +23,7 @@ public:
 
     script::RenderGarden m_Text;        // 0x04 T_msg
     nw::lyt::Pane* m_pPane;             // 0xC8 N_icon (the row)
-    nn::math::VEC3 m_BasePosition;      // 0xCC
+    ssys::ma::Vec3 m_BasePosition;      // 0xCC
     u32 m_Unknown0xD8;                  // 0xD8
     f32 m_BaseY;                        // 0xDC
     u8 m_Id;                            // 0xE0 the entry (255: none)

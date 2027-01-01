@@ -3,7 +3,7 @@
 #include "decomp.h"
 #include "Ac/dAcInsectFieldBase.h"
 #include "netgame/netgame_Api.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dBase.h"
 #include "ssys/ma/dHeapAllocator.h"
 
@@ -99,13 +99,13 @@ public:
     // InsectPacket::Step of the request for the insect of serial (STEP_REFUSE: there is none)
     static u8 GetInsectStep(u32 unused, u8 serial); // 0x006D9DBC
     // the item in the hand of a player at position
-    static void ShowInHand(const SvFgName* item, const nn::math::VEC3* position, const nn::math::VEC3* scale,
+    static void ShowInHand(const SvFgName* item, const ssys::ma::Vec3* position, const ssys::ma::Vec3* scale,
                            u32 player); // 0x006D9DFC
     // the player lets the item go (a fish falls to target; isInsect: the insect of the field is put at position)
-    static bool Release(const SvFgName* item, const nn::math::VEC3* position, u32 player, const nn::math::VEC3* target,
+    static bool Release(const SvFgName* item, const ssys::ma::Vec3* position, u32 player, const ssys::ma::Vec3* target,
                         bool isInsect); // 0x006DA024
     // the position of what the player shows (AcObjectShow::GetShownPosition)
-    static const nn::math::VEC3* GetShownPosition(u32 player, u8* value); // 0x006DA210
+    static const ssys::ma::Vec3* GetShownPosition(u32 player, u8* value); // 0x006DA210
     // the own player shows an insect of the field
     static bool IsInsectShown(); // 0x006DA24C
     // Insect/InsectFieldParameter.bin (NULL: not loaded)
@@ -113,7 +113,7 @@ public:
     // GetShowSize of a fish or a sea creature (false: another item)
     static bool GetFishShowSize(f32* width, f32* depth, f32* height, const SvFgName* item); // 0x006DA298
     // the fish or sea creature at position, scaled (BsHandItem)
-    static void ShowFish(const SvFgName* item, const nn::math::VEC3* position, const nn::math::VEC3* scale,
+    static void ShowFish(const SvFgName* item, const ssys::ma::Vec3* position, const ssys::ma::Vec3* scale,
                          u32 player); // 0x006DA2E0
     // the insect the player shows is gone
     static void EndInsect(u32 player); // 0x006DA3B4
@@ -126,7 +126,7 @@ public:
     // the item shown by another player (PACKET_SHOW)
     static void InitializeFromPacket(netgame::PlayerNo sender, const ShowPacket& packet); // 0x006DA6E0 | libgarden
     // the own player shows the item at position (sent to the others)
-    static void Show(const SvFgName& item, const nn::math::VEC3& position); // 0x006DA7FC | libgarden
+    static void Show(const SvFgName& item, const ssys::ma::Vec3& position); // 0x006DA7FC | libgarden
     // the size of a shown item (width, depth, height; NULL: not wanted); gives its scale
     static f32 GetShowSize(f32* width, f32* depth, f32* height, const SvFgName& item); // 0x006DA988
     // the request to show the insect of the serial (on the stage control decided at once, else sent to it)

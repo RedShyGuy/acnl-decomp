@@ -7,7 +7,7 @@
 #include "nn/gr/CTR/gr_Vertex.h"
 #include "nn/math/math_MTX34.h"
 #include "nn/math/math_Vector2.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 namespace nw {
 namespace gfx {
@@ -71,7 +71,7 @@ public:
     // the model whose material is used
     bool CreateModel(nw::gfx::res::ResSceneObject resource, ssys::ma::Allocator* allocator); // 0x001C8878
     // a step of the cloth: the wind and the movement of the matrix push the points
-    void Update(const nn::math::MTX34& matrix, const nn::math::VEC3& wind); // 0x001C88C8
+    void Update(const nn::math::MTX34& matrix, const ssys::ma::Vec3& wind); // 0x001C88C8
     // a step of the wave
     void UpdateWave(const nn::math::MTX34& matrix); // 0x001C8F18
     // adds the cloth to the scene if it is enabled and the sphere around it is in view
@@ -91,19 +91,19 @@ public:
     SetupCommand m_SetupCommand;                                   // 0x1E70
     nn::math::MTX34 m_Matrix;                                      // 0x1E78
     s32 m_Buffer;                                                  // 0x1EA8 the buffer written last
-    nn::math::VEC3 m_Wind;                                         // 0x1EAC
-    nn::math::VEC3 m_Positions[BUFFER_NUM][POINT_CAPACITY];        // 0x1EB8
-    nn::math::VEC3 m_Normals[BUFFER_NUM][POINT_CAPACITY];          // 0x21B8
-    nn::math::VEC3 m_BackNormals[BUFFER_NUM][POINT_CAPACITY];      // 0x24B8
+    ssys::ma::Vec3 m_Wind;                                         // 0x1EAC
+    ssys::ma::Vec3 m_Positions[BUFFER_NUM][POINT_CAPACITY];        // 0x1EB8
+    ssys::ma::Vec3 m_Normals[BUFFER_NUM][POINT_CAPACITY];          // 0x21B8
+    ssys::ma::Vec3 m_BackNormals[BUFFER_NUM][POINT_CAPACITY];      // 0x24B8
     nn::math::VEC2 m_TexCoords[POINT_CAPACITY];                    // 0x27B8
     u8 m_FrontIndices[INDEX_NUM];                                  // 0x28B8
     u8 m_BackIndices[INDEX_NUM];                                   // 0x28EE
-    nn::math::VEC3 m_Velocities[POINT_NUM];                        // 0x2924
+    ssys::ma::Vec3 m_Velocities[POINT_NUM];                        // 0x2924
     math::Angle16 m_WindAngle;                                     // 0x29E4
     math::Angle16 m_Unknown29E6;                                   // 0x29E6
     math::Angle16 m_WaveAngles[4];                                 // 0x29E8 (only the first one is used)
     f32 m_ColorScale;                                              // 0x29F0 the first value of the uniform IrScale
-    nn::math::VEC3 m_Center;                                       // 0x29F4 the sphere around the cloth
+    ssys::ma::Vec3 m_Center;                                       // 0x29F4 the sphere around the cloth
     f32 m_Radius;                                                  // 0x2A00
     u8 m_Flags;                                                    // 0x2A04 Flag
     u8 _unk2A05[3];

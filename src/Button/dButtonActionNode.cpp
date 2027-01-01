@@ -1,4 +1,5 @@
 #include "Button/dButtonActionNode.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsHandCursor.h"
 #include "Bs/dBsMenuMgr.h"
 #include "Other/dTouchState.h"
@@ -152,7 +153,7 @@ void ButtonActionNode::MoveHandCursor()
 {
     nn::math::MTX34 mtx;
     nn::math::ARMv6::MTX34MultAsm(&mtx, &m_pLayout->m_InvViewMtx, &m_pPane->m_GlbMtx);
-    nn::math::VEC3 pos;
+    ssys::ma::Vec3 pos;
     pos.x = mtx.m[0][3] + m_Position.x;
     pos.y = mtx.m[1][3] + m_Position.y;
     pos.z = mtx.m[2][3];

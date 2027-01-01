@@ -16,8 +16,5 @@ public:
 };
 ASSERT_SIZE(RegexNfaState, 0x10);
 
-// out of line: the parser calls the original's instance (0x007E4FC0)
-template <>
-UnitList<RegexStateLink<RegexNfaState> >::Iterator UnitList<RegexStateLink<RegexNfaState> >::PushBackNew();
 } // namespace ngc
 } // namespace nn

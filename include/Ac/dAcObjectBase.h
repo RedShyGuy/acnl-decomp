@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "ssys/ma/dVec3.h"
 #include "nw/math/math_SPHERE.h"
 #include "Object/dObjectResource.h"
 #include "Other/dActor.h"
@@ -107,7 +108,7 @@ public:
 
     // the position is in the area of the view: near a player on a curved stage (the own player: the target of the
     // camera), else in the view volume of the camera (with sphere: its center becomes curved; NULL: false)
-    static bool IsInViewArea(const nn::math::VEC3_* position, const nn::math::VEC3* curved,
+    static bool IsInViewArea(const nn::math::VEC3_* position, const ssys::ma::Vec3* curved,
                              nw::math::SPHERE* sphere, f32 radius); // 0x001F42B0
     // the argument of the process of a fish or insect
     static u32 MakeCreateArg(u32 id, u8 serial, u8 index, s32 value3, s32 value4); // 0x001F491C
@@ -130,7 +131,7 @@ public:
     // else 16); false before BsInsectFieldMgr is initialized
     static bool IsUnitInView(const s32* unit, u8 id, bool useParamRadius); // 0x001F4F58
     // an insect (isInsect) or fish is already near position (x and z)
-    static bool IsNearOtherCreature(const nn::math::VEC3* position, bool isInsect); // 0x00525440
+    static bool IsNearOtherCreature(const ssys::ma::Vec3* position, bool isInsect); // 0x00525440
 
     // the area around a player in which an object counts as near (IsInViewArea; BsFishFieldMgr: the area in front of
     // the player in which a sea creature starts its time)
@@ -145,11 +146,11 @@ public:
     static const u8 s_IslandBlocksX[4];
     static const u8 s_IslandBlocksZ[4];
 
-    nn::math::VEC3 m_TargetPosition;      // 0x48 where the creature heads (AcFishCommon::TurnToTarget)
-    nn::math::VEC3 m_CurvedPosition;      // 0x54 of the model and the shadow (UpdateWorldCurve)
-    nn::math::VEC3 m_Velocity;            // 0x60 (UpdateVelocity)
-    nn::math::VEC3 m_BasePosition;        // 0x6C moved by the velocity; m_Position = base + offset
-    nn::math::VEC3 m_PositionOffset;      // 0x78
+    ssys::ma::Vec3 m_TargetPosition;      // 0x48 where the creature heads (AcFishCommon::TurnToTarget)
+    ssys::ma::Vec3 m_CurvedPosition;      // 0x54 of the model and the shadow (UpdateWorldCurve)
+    ssys::ma::Vec3 m_Velocity;            // 0x60 (UpdateVelocity)
+    ssys::ma::Vec3 m_BasePosition;        // 0x6C moved by the velocity; m_Position = base + offset
+    ssys::ma::Vec3 m_PositionOffset;      // 0x78
     math::Angle16Vec3 m_RotationOffset;   // 0x84 added to m_PrevRotation for the model
     s16 m_CurveAngle;                     // 0x8A of the curve of the world at the position
     f32 m_ShadowSize;                     // 0x8C (0: no shadow)

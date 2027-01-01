@@ -188,8 +188,8 @@ public:
     void SetItems(const ChoiceLabelData* data, s32 num, s32 cancel); // 0x005E5358
     void SetNum(s32 num, s32 cancel) // 0x005E5430
     {
-        m_Num = num;
         m_State = STATE_IDLE;
+        m_Num = num;
         if (cancel >= 0 && num >= cancel) {
             m_CancelIndex = cancel;
             m_CancelMode = CANCEL_INDEX;

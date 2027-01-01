@@ -1,6 +1,7 @@
 // Lyle (AcNpcSpHonma): the steps of the initialization are Thumb code (at the end of the file), the talk is in
 // dAcNpcSpHonma_TalkRecept.cpp.
 #include "Ac/dAcNpcSpHonma.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsNpcMgr.h"
 #include "field/dFdInfo.h"
 #include "honma/dAcNpcSpHonmaHioNode.h"
@@ -172,7 +173,7 @@ bool AcNpcSpHonma::StartInitialize()
     s32 x;
     s32 z;
     if (Func3007BC(&x, &z, AcNpcSpShop::UNIT_KIND_HOME_2, 0)) {
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         FdInfo::ToCenterWorld(&position, x, z);
         const Angle angle(0);
         const math::Angle16 angle16 = {static_cast<u16>(angle.value)};

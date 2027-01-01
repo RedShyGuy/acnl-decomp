@@ -332,15 +332,15 @@ void BsMenuRoomLightSwitch::State_Neutral()
             switch (m_State) {
             case STATE_INTERRUPT:
                 BsMenuMgr::s_pInstance->m_pBsMenuTab->SetButtonsDisabled(true);
-                ChangeInline(&BsMenuRoomLightSwitch::State_Interrupt);
+                Change(&BsMenuRoomLightSwitch::State_Interrupt);
                 break;
             case STATE_DEMO:
                 BsMenuMgr::s_pInstance->m_pBsMenuTab->SetButtonsDisabled(true);
-                ChangeInline(&BsMenuRoomLightSwitch::State_Out);
+                Change(&BsMenuRoomLightSwitch::State_Out);
                 break;
             default:
                 controls[i]->Reset();
-                ChangeInline(&BsMenuRoomLightSwitch::State_Neutral);
+                Change(&BsMenuRoomLightSwitch::State_Neutral);
                 break;
             }
             return;
@@ -390,8 +390,8 @@ void BsMenuRoomLightSwitch::State_Neutral()
 // 0x00327720 Neutral
 void BsMenuRoomLightSwitch::Trans_Neutral()
 {
-    m_DemoRetries = DEMO_RETRIES;
     m_Selected = -1;
+    m_DemoRetries = DEMO_RETRIES;
     m_State = STATE_NONE;
 }
 

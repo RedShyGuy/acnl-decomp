@@ -1,4 +1,5 @@
 #include "Ac/dAcStrcCampingCar.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsCamera.h"
 #include "Bs/dBsShadowViewMgr.h"
 #include "Bs/dBsStrcMgrExtern.h"
@@ -143,9 +144,9 @@ inline void AcStrcCampingCar::UpdateLight()
     }
     BsCamera* camera = BsCamera::s_pInstance;
     if (camera != NULL && m_pShadowMaterial != NULL) {
-        nn::math::VEC3 target = camera->m_MainG3dCamera.m_pViewData->targetPosition;
-        nn::math::VEC3 position;
-        GetWorldCurvePosition(&position, static_cast<const nn::math::VEC3&>(m_Position));
+        ssys::ma::Vec3 target = camera->m_MainG3dCamera.m_pViewData->targetPosition;
+        ssys::ma::Vec3 position;
+        GetWorldCurvePosition(&position, static_cast<const ssys::ma::Vec3&>(m_Position));
         const f32 falloff = BsShadowViewMgr::GetFalloff(&target, &position);
         g3d::SetConstantColor(m_pShadowMaterial, 1, -1, -1, -1,
                               static_cast<u8>(static_cast<u32>(static_cast<f32>(env::GetShadowAlpha8()) * falloff)));
@@ -191,11 +192,11 @@ bool AcStrcCampingCar::EndInitialize()
     m_Model.UpdateAnims();
     nn::math::MTX34 mtx;
     const math::Angle16 rotateY = {0};
-    MakeWorldCurveMatrixNoCamera(&mtx, static_cast<const nn::math::VEC3*>(&m_Position), rotateY);
+    MakeWorldCurveMatrixNoCamera(&mtx, static_cast<const ssys::ma::Vec3*>(&m_Position), rotateY);
     m_Model.SetMatrix(mtx);
     m_Model.Update();
 
-    const nn::math::VEC3 talkPosition(m_Position.x + FdInfo::UNIT_WORLD_SIZE_HALF_XF, m_Position.y + 0.0f,
+    const ssys::ma::Vec3 talkPosition(m_Position.x + FdInfo::UNIT_WORLD_SIZE_HALF_XF, m_Position.y + 0.0f,
                                       m_Position.z + FdInfo::UNIT_WORLD_SIZE_HALF_ZF);
     AcStrcSetTalkPosition(this, &talkPosition);
     m_ViewSphere.center.x = m_Position.x - 16.0f;
@@ -204,8 +205,8 @@ bool AcStrcCampingCar::EndInitialize()
     m_ViewSphere.radius = FdInfo::UNIT_WORLD_SIZE_XF * 2.0f;
 
     m_Sound.m_Obj.SetType11Entry();
-    m_Sound.Start(static_cast<const nn::math::VEC3*>(&m_Position));
-    m_DoorSound.Start(static_cast<const nn::math::VEC3*>(&m_Position));
+    m_Sound.Start(static_cast<const ssys::ma::Vec3*>(&m_Position));
+    m_DoorSound.Start(static_cast<const ssys::ma::Vec3*>(&m_Position));
 
     if (Func1500B0(this) == STRUCTURE_CAMPING_CAR_1) {
         ChangeState(STATE_IDLE);
@@ -436,8 +437,8 @@ oml::framework::Result AcStrcCampingCar::Calc()
         m_Flags &= ~FLAG_DOOR;
         m_DoorSound.StartSound(SE_OBJ_CAMPINGCAR_CLOSE);
     }
-    m_Sound.SetPosition(static_cast<const nn::math::VEC3*>(&m_Position));
-    m_DoorSound.SetPosition(static_cast<const nn::math::VEC3*>(&m_Position));
+    m_Sound.SetPosition(static_cast<const ssys::ma::Vec3*>(&m_Position));
+    m_DoorSound.SetPosition(static_cast<const ssys::ma::Vec3*>(&m_Position));
     UpdateLight();
     BsCamera* camera = BsCamera::s_pInstance;
     if (camera != NULL) {

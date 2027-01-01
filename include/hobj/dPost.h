@@ -5,10 +5,12 @@
 #include "g3d/dMaterialAnim.h"
 #include "g3d/dSkeletalAnim.h"
 #include "g3d/dSkeletalModel.h"
-#include "mutil/dResourceLoaderMgr.h"
+#include "g3d/dResourceLoader.h"
+#include "mutil/dBaseResourceMgr.h"
+#include "mutil/dLoaderWrapper.h"
 #include "nw/anim/res/anim_ResAnim.h"
 #include "nn/math/math_MTX34.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "ssys/ma/dHeapAllocator.h"
 
 // The mailbox in front of a house (class name after the heap name "hobj::Post::Allocator"; the animation names are from
@@ -39,7 +41,7 @@ public:
     // the files of the model and of its textures are loaded (true when both have a key)
     bool Load(); // 0x005321AC
     // the model, its animations (stopped) and the sounds at world
-    void Build(const nn::math::VEC3* world); // 0x00531C34
+    void Build(const ssys::ma::Vec3* world); // 0x00531C34
     void Finalize(); // 0x00532838
     void AddToScene(); // 0x005325B4
     // the animations, then the world matrix

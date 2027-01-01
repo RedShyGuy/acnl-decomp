@@ -6,7 +6,7 @@
 #include "bg/dExchangeBank.h"
 #include "g3d/dModel.h"
 #include "nn/math/math_Vector2.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "sead/seadCheckedArray.h"
 #include "ssys/ma/dHeapAllocator.h"
 
@@ -50,7 +50,7 @@ public:
     ssys::ma::HeapAllocator m_Allocator; // 0x000 "絨毯"
     Bank m_Bank;                         // 0x008
     g3d::Model m_Model;                  // 0x294
-    nn::math::VEC3 m_Position;          // 0x2A0 the bone pos_carpet
+    ssys::ma::Vec3 m_Position;          // 0x2A0 the bone pos_carpet
     bool m_IsInitialized;                // 0x2AC
 };
 ASSERT_SIZE(CharRoomFloor, 0x2B0);
@@ -73,8 +73,8 @@ public:
         bool m_IsVisible;                                   // 0x00 (false: faded out and turned away from the camera)
         ssys::ma::HeapAllocator m_Allocator;                // 0x04
         g3d::Model m_Model;                                 // 0x0C
-        nn::math::VEC3 m_Normal;                           // 0x18
-        nn::math::VEC3 m_Position;                         // 0x24 the bone of the wall
+        ssys::ma::Vec3 m_Normal;                           // 0x18
+        ssys::ma::Vec3 m_Position;                         // 0x24 the bone of the wall
         s16 m_Angle;                                        // 0x30 the rotation of the model
         s16 m_FadeAngle;                                    // 0x32
         nn::math::VEC2 m_TexTranslate;                     // 0x34 of m_wall
@@ -119,7 +119,7 @@ public:
         ssys::ma::HeapAllocator m_Allocator; // 0x00
         g3d::Model m_Model;                  // 0x08
         s16 m_FadeAngle;                     // 0x14
-        nn::math::VEC3 m_Position;          // 0x18 the bone of the landing
+        ssys::ma::Vec3 m_Position;          // 0x18 the bone of the landing
         s32 m_FadeIndex;                     // 0x24 the material m_fade (-1: none)
         s32 m_FadeWallIndex;                 // 0x28 the material m_fade_wall (-1: none)
         nn::math::VEC2 m_TexTranslate;      // 0x2C of m_fade_wall

@@ -3,7 +3,7 @@
 #include "decomp.h"
 #include "Audio/dAudioObj1.h"
 #include "nn/fnd/fnd_DateTime.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dBase.h"
 #include "Other/dSeadParticleHandle.h"
 
@@ -12,7 +12,7 @@
 // in front of the camera, flies with s_Velocity and burns for s_Param.duration frames. Up to four stars with a normal
 // and a big effect each (the big one when the player wishes, see StartBigStar). Outdoors only: in the village, Main
 // Street, the exhibition and the campground. Member and function names are ours.
-// RTTI 17BsShootingStarMgr @ 0x008CC4CC
+// RTTI 17BsShootingStarMgr @ 0x008CC4CC
 // vtable 0x008F3638 (vptr 0x008F3640), offset_to_top 0, 16 entries
 class BsShootingStarMgr : public ::Base
 {
@@ -63,7 +63,7 @@ public:
     u32 m_Unknown194;                               // 0x194
     bool m_IsStarSecond[SECONDS_PER_MINUTE];        // 0x198
     nn::fnd::DateTimeParameters m_Date;             // 0x1D4 the minute of m_IsStarSecond
-    nn::math::VEC3 m_Positions[STAR_NUM];           // 0x1E0 relative to the camera target
+    ssys::ma::Vec3 m_Positions[STAR_NUM];           // 0x1E0 relative to the camera target
     s32 m_Timers[STAR_NUM];                         // 0x210 the frames of the star that are left
     bool m_IsSoundRequested[STAR_NUM];              // 0x220
     AudioObj1 m_Sounds[STAR_NUM];                   // 0x224

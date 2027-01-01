@@ -19,4 +19,4 @@ struct BoardingCarrier
 void Func150148(Actor* boat, nn::math::MTX34* out); // 0x00150148 (ModuleOutdoor +0x5FB4)
 void Func150160(Actor* boat, nn::math::MTX34* out); // 0x00150160 (ModuleOutdoor +0x5FC8)
 // the position of a seat on the boat, relative to the matrix of Func150160 (AcPlayer::GetBoatSeatOffset)
-void Func1502D8(Actor* boat, nn::math::VEC3* out, u32 seat); // 0x001502D8 (ModuleOutdoor +0x63F4)
+void Func1502D8(Actor* boat, ssys::ma::Vec3* out, u32 seat); // 0x001502D8 (ModuleOutdoor +0x63F4)

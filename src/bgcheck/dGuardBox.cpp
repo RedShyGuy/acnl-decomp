@@ -14,7 +14,7 @@ bgcheck::GuardBox::~GuardBox()
 }
 
 // 0x00615434 slot 0x0C
-void bgcheck::GuardBox::OnGuard(const nn::math::VEC3* contact, u32 flags, void* object)
+void bgcheck::GuardBox::OnGuard(const ssys::ma::Vec3* contact, u32 flags, void* object)
 {
     if (m_pCallback != NULL) {
         m_pCallback(contact, flags, object);
@@ -22,7 +22,7 @@ void bgcheck::GuardBox::OnGuard(const nn::math::VEC3* contact, u32 flags, void* 
 }
 
 // 0x0061546C
-void bgcheck::GuardBox::Set(const nn::math::VEC3& base, const nn::math::VEC3& size, u32 group, u32 mask,
+void bgcheck::GuardBox::Set(const ssys::ma::Vec3& base, const ssys::ma::Vec3& size, u32 group, u32 mask,
                             Callback callback)
 {
     math::Angle16 angle;

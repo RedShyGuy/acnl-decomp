@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "ssys/ma/dVec3.h"
 #include "collision/dShape.h"
 
 namespace collision {
@@ -13,10 +14,10 @@ public:
     Triangle(); // 0x006F9030
     virtual ~Triangle(); // 0x006F904C slot 0x00
     // 0x006F9048 (deleting dtor)
-    void Translate(const nn::math::VEC3& offset); // 0x006F8F98 slot 0x08
+    void Translate(const ssys::ma::Vec3& offset); // 0x006F8F98 slot 0x08
 
-    nn::math::VEC3 m_Vertices[3]; // 0x08
-    nn::math::VEC3 m_Normal;      // 0x2C
+    ssys::ma::Vec3 m_Vertices[3]; // 0x08
+    ssys::ma::Vec3 m_Normal;      // 0x2C
 };
 ASSERT_SIZE(Triangle, 0x38);
 } // namespace collision

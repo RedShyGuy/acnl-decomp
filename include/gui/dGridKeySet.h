@@ -35,11 +35,6 @@ public:
     // the page number "page/pageNum" in T_page
     void SetPage(s32 page, s32 pageNum); // 0x004F51B8
 
-    static const char* s_LayoutName;
-    static const char* s_AnimN0S1;
-    static const char* s_AnimT0S1;
-    static const char* s_AnimI0;
-    static const char* s_CharLabels[LABEL_NUM];
     // the key sets of the shift key (in dGridKeySetTable.cpp, GCC would fold it)
     static const ShiftEntry s_ShiftLabels[6];
 

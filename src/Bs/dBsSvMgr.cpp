@@ -403,7 +403,7 @@ void BsSvMgr::SetSaveInterruptNetVst()
 void BsSvMgr::State_Wait()
 {
     if (Func566AD0() && s_NextMode != NULL) {
-        ChangeInline(s_NextMode);
+        Change(s_NextMode);
         s_NextMode = NULL;
     }
 }

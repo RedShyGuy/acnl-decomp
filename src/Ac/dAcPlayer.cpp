@@ -1,4 +1,5 @@
 #include <float.h>
+#include "ssys/ma/dVec3.h"
 #include "ftr/dFtrApi.h"
 #include "Other/dTourResult.h"
 #include "Audio/bgm/dBgmMgr.h"
@@ -71,7 +72,7 @@
 // 0x0094EEB0
 AcPlayer::CreateArg AcPlayer::s_CreateArg = {netgame::PLAYER_NO_MY_NO, 0};
 // 0x009866F4
-nn::math::VEC3 AcPlayer::s_CameraPosition;
+ssys::ma::Vec3 AcPlayer::s_CameraPosition;
 // 0x0094EEF4
 const char* AcPlayer::s_ScoopEffectNames[4] = {"t_scoop", "m_grass", "m_block", "tex_grass"};
 // 0x0094EF24
@@ -110,25 +111,25 @@ bool IsDreamNetgame()
 }
 
 // 0x0064D740 (name is ours)
-math::Angle16 CalcAngleYNormalized(const nn::math::VEC3* from, const nn::math::VEC3* to)
+math::Angle16 CalcAngleYNormalized(const ssys::ma::Vec3* from, const ssys::ma::Vec3* to)
 {
-    nn::math::VEC3 direction(to->x - from->x, to->y - from->y, to->z - from->z);
+    ssys::ma::Vec3 direction(to->x - from->x, to->y - from->y, to->z - from->z);
     ssys::ma::NormalizeIfPossible(&direction);
     return math::Angle16::Atan2(direction.x, direction.z);
 }
 
 // 0x0064D79C (name is ours)
-bool ChasePositionXZ(nn::math::VEC3* position, const nn::math::VEC3* target, f32 scale)
+bool ChasePositionXZ(ssys::ma::Vec3* position, const ssys::ma::Vec3* target, f32 scale)
 {
-    const nn::math::VEC3 goal = *target;
+    const ssys::ma::Vec3 goal = *target;
     f32 distance = std::sqrt(GetDistanceSquaredXZ(&goal, position));
     ssys::ma::ChaseScale(&distance, 0.0f, scale, FdInfo::UNIT_WORLD_SIZE_HALF_XF);
-    nn::math::VEC3 direction(position->x - goal.x, 0.0f, position->z - goal.z);
+    ssys::ma::Vec3 direction(position->x - goal.x, 0.0f, position->z - goal.z);
     if (distance > 0.1f && ssys::ma::Normalize(&direction)) {
         direction.x *= distance;
         direction.y *= distance;
         direction.z *= distance;
-        *position = nn::math::VEC3(goal.x + direction.x, goal.y + direction.y, goal.z + direction.z);
+        *position = ssys::ma::Vec3(goal.x + direction.x, goal.y + direction.y, goal.z + direction.z);
         distance = std::sqrt(GetDistanceSquaredXZ(&goal, position));
         if (distance > 0.1f) {
             return false;
@@ -175,9 +176,9 @@ void AcPlayer::Unknown870::Clear()
 }
 
 // 0x00758B50 (name is ours)
-nn::math::VEC3 AcPlayer::Unknown870::GetPosition() const
+ssys::ma::Vec3 AcPlayer::Unknown870::GetPosition() const
 {
-    nn::math::VEC3 position(unknownC, 0.0f, unknown10);
+    ssys::ma::Vec3 position(unknownC, 0.0f, unknown10);
     position.y = FdInfo::GetHeightOrBgHeight(position, FIELD_NAME_CURRENT);
     return position;
 }
@@ -185,7 +186,7 @@ nn::math::VEC3 AcPlayer::Unknown870::GetPosition() const
 // 0x00758B88 (name is ours)
 void AcPlayer::Unknown870::GetUnit(s32& x, s32& z) const
 {
-    nn::math::VEC3 position(unknownC, 0.0f, unknown10);
+    ssys::ma::Vec3 position(unknownC, 0.0f, unknown10);
     position.y = FdInfo::GetHeightOrBgHeight(position, FIELD_NAME_CURRENT);
     FdInfo::ToUnit(x, z, position);
 }
@@ -211,7 +212,7 @@ AcPlayer::AcPlayer()
     m_Unknown870.Clear();
 
     // the stamps: the last one is cleared, the others take it over
-    m_Stamps[2].stamp.position = nn::math::VEC3(0.0f, 0.0f, 0.0f);
+    m_Stamps[2].stamp.position = ssys::ma::Vec3(0.0f, 0.0f, 0.0f);
     m_Stamps[2].stamp.unknownC.value = 0;
     m_Stamps[2].unknown10[0] = 0;
     m_Stamps[2].unknown10[1] = 0;
@@ -219,8 +220,7 @@ AcPlayer::AcPlayer()
     m_Stamps[2].stamp.unknownE.m_Bits = 0;
     m_Stamps[2].stamp.unknownF.m_Bits = 0;
     m_Stamps[2].unknown10[3] = 0;
-    for (s32 i = 1; i >= 0; i--)
-    {
+    for (s32 i = 1; i >= 0; i--) {
         m_Stamps[i].stamp = m_Stamps[i + 1].stamp;
         m_Stamps[i].unknown10[0] = 0;
         m_Stamps[i].unknown10[1] = 0;
@@ -250,7 +250,7 @@ oml::framework::Result AcPlayer::Calc()
 {
     if (Func64EA60() && CalcAction()) {
         if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_55)) {
-            m_Position.y = FdInfo::GetHeight(static_cast<const nn::math::VEC3&>(m_Position), FIELD_NAME_CURRENT);
+            m_Position.y = FdInfo::GetHeight(static_cast<const ssys::ma::Vec3&>(m_Position), FIELD_NAME_CURRENT);
             m_MoveTest.Reset();
         } else {
             u32 kind = 0;
@@ -312,8 +312,8 @@ oml::framework::Result AcPlayer::Draw()
     }
     alpha = m_Brightness * alpha;
     // (at the base bone, or m_Unknown84C ahead of it on the ground)
-    const nn::math::VEC3* shadow = &m_BasePosition;
-    nn::math::VEC3 position;
+    const ssys::ma::Vec3* shadow = &m_BasePosition;
+    ssys::ma::Vec3 position;
     if (std::fabs(m_Unknown84C) > FLT_EPSILON) {
         position = m_Position;
         CalcPositionAtAngle(&position, &m_BasePosition, m_Rotation.y, m_Unknown84C);
@@ -325,7 +325,7 @@ oml::framework::Result AcPlayer::Draw()
 }
 
 // 0x00650CFC slot 0x40
-void AcPlayer::OnThrownBeanLand(const nn::math::VEC3* position)
+void AcPlayer::OnThrownBeanLand(const ssys::ma::Vec3* position)
 {
     g_PlayerWork.stage.beanLandList.Add(position, 10);
 }
@@ -352,24 +352,24 @@ bool AcPlayer::StartInitialize()
     m_TargetRotationX = m_Rotation.x.value;
     m_Unknown850 = 0.0f;
     m_BackupPosition.y = m_Position.y =
-        FdInfo::GetHeightOrBgHeight(static_cast<const nn::math::VEC3&>(m_Position), FIELD_NAME_CURRENT);
+        FdInfo::GetHeightOrBgHeight(static_cast<const ssys::ma::Vec3&>(m_Position), FIELD_NAME_CURRENT);
     m_Unknown860 = m_Position;
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-        s_CameraPosition = static_cast<const nn::math::VEC3&>(m_Position);
+        s_CameraPosition = static_cast<const ssys::ma::Vec3&>(m_Position);
     }
     m_Unknown85C = -1.0f;
     m_Unknown844 = -1;
-    m_Unknown5E0 = 900;
+    m_Unknown5E0.Set(900);
     m_Unknown490 = -1;
     m_Unknown48C = -1;
     InitializeOwnState();
-    m_MapPositionF = static_cast<const nn::math::VEC3&>(m_Position);
-    m_LeftFootPosition = static_cast<const nn::math::VEC3&>(m_Position);
-    m_RightFootPosition = static_cast<const nn::math::VEC3&>(m_Position);
-    m_LeftHandPosition = static_cast<const nn::math::VEC3&>(m_Position);
-    m_RightHandPosition = static_cast<const nn::math::VEC3&>(m_Position);
-    m_BasePosition = static_cast<const nn::math::VEC3&>(m_Position);
-    m_HeadPosition = static_cast<const nn::math::VEC3&>(m_Position);
+    m_MapPositionF = static_cast<const ssys::ma::Vec3&>(m_Position);
+    m_LeftFootPosition = static_cast<const ssys::ma::Vec3&>(m_Position);
+    m_RightFootPosition = static_cast<const ssys::ma::Vec3&>(m_Position);
+    m_LeftHandPosition = static_cast<const ssys::ma::Vec3&>(m_Position);
+    m_RightHandPosition = static_cast<const ssys::ma::Vec3&>(m_Position);
+    m_BasePosition = static_cast<const ssys::ma::Vec3&>(m_Position);
+    m_HeadPosition = static_cast<const ssys::ma::Vec3&>(m_Position);
     FdInfo::ToUnit(m_MapPosition.x, m_MapPosition.z, m_MapPositionF);
     m_MapPosition2 = m_MapPosition;
     PlayerSetActor(static_cast<netgame::PlayerNo>(m_PlayerNo), this);
@@ -387,7 +387,7 @@ bool AcPlayer::StartInitialize()
     if (player != NULL && player->playerFlags.hasBeeSting) {
         m_HasBeeSting = true;
     }
-    m_Unknown1558 = static_cast<const nn::math::VEC3&>(m_Position);
+    m_Unknown1558 = static_cast<const ssys::ma::Vec3&>(m_Position);
     m_IsItemNameShown = 0;
     m_ItemNameUnitX = -1;
     m_ItemNameUnitZ = -1;
@@ -411,7 +411,7 @@ bool AcPlayer::EndInitialize()
     } else {
         SetToolScale(0.0f);
     }
-    m_Audio.Start(static_cast<const nn::math::VEC3*>(&m_Position));
+    m_Audio.Start(static_cast<const ssys::ma::Vec3*>(&m_Position));
     m_Audio.SetIsIgnoreMaster(isControlled);
     m_Audio.m_MaxSpeed = GetStepSoundMaxSpeed();
     {
@@ -460,7 +460,7 @@ bool AcPlayer::EndInitialize()
     UpdateModel();
     m_MapPosition2 = m_MapPosition;
     SetupPushBody();
-    SetupToolBody(&static_cast<const nn::math::VEC3&>(m_Position), FdInfo::UNIT_WORLD_SIZE_ZF,
+    SetupToolBody(&static_cast<const ssys::ma::Vec3&>(m_Position), FdInfo::UNIT_WORLD_SIZE_ZF,
                   FdInfo::UNIT_WORLD_SIZE_ZF);
     if (isControlled) {
         if (m_CurrentAction == PlayerAction::BOAT_GET_UP) {
@@ -474,7 +474,7 @@ bool AcPlayer::EndInitialize()
     m_ActionFlags.Set(ACTION_FLAG_UNKNOWN_22, !(m_CurrentAction == PlayerAction::HIDE || m_CurrentAction == PlayerAction::DOOR_EXIT_BEGIN ||
                                               m_CurrentAction == PlayerAction::ROOM_EDIT));
     if (m_ActionFlags.Test(ACTION_FLAG_IS_OUTDOOR)) {
-        m_Unknown1524 = Func1ABA38(static_cast<const nn::math::VEC3*>(&m_Position));
+        m_Unknown1524 = Func1ABA38(static_cast<const ssys::ma::Vec3*>(&m_Position));
     } else {
         m_Unknown1524 = 0.0f;
     }
@@ -603,17 +603,17 @@ void AcPlayer::UpdateCamera()
             if ((info->cameraFlags & PlayerActionInfo::CAMERA_FLAG_REVERT_UPWARD_TILT) != 0 ||
                 m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_62)) {
                 camera::RevertUpwardTilt();
-                m_Unknown5B8 = 300;
+                m_Unknown5B8.Set(300);
             } else if (m_Stamps[2].stamp.unknownE.Test(Stamp::INPUT_DPAD_UP)) {
                 if (!m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_45) &&
                     (info->cameraFlags & PlayerActionInfo::CAMERA_FLAG_UPWARD_TILT) != 0) {
                     camera::StartUpwardTilt();
-                    m_Unknown5B8 = 300;
+                    m_Unknown5B8.Set(300);
                 }
             } else {
                 // (armlink replaced the call of a function that returns false)
                 const bool unknown = false;
-                if (!unknown && m_Unknown5B8 == 0 &&
+                if (!unknown && m_Unknown5B8.IsDone() &&
                     (info->cameraFlags & PlayerActionInfo::CAMERA_FLAG_UPWARD_TILT) != 0) {
                     camera::StartUpwardTiltNow();
                 }
@@ -648,9 +648,9 @@ void AcPlayer::PlaceItem88C()
     }
     if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_22) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
         if (m_ItemFlags & ITEM_FROM_HAND) {
-            nn::math::VEC3* hand = &m_LeftHandPosition;
+            ssys::ma::Vec3* hand = &m_LeftHandPosition;
             m_Model.GetBonePosition(hand, m_Model.m_BoneIndices[HumanModel::BONE_L_HAND], true);
-            nn::math::VEC3 position = *hand + m_ItemHandOffset;
+            ssys::ma::Vec3 position = *hand + m_ItemHandOffset;
             m_ItemPosition = position;
             m_ItemHandOffset.x = 0.0f;
             m_ItemHandOffset.y = 0.0f;
@@ -667,7 +667,7 @@ void AcPlayer::PlaceItem88C()
         const u8 unknown8B8 = m_Unknown8B8;
         const bool withFlag40000 =
             action == PlayerAction::PICK_UP_SHOW_OFF || action == PlayerAction::PICK_UP_SHOW_OFF_2 || action == PlayerAction::PUT_AWAY;
-        nn::math::VEC3 scale(m_ItemScale, m_ItemScale, m_ItemScale);
+        ssys::ma::Vec3 scale(m_ItemScale, m_ItemScale, m_ItemScale);
         bool isShown = false;
         if (unknown8B8 != 1) {
             switch (m_Item88C.GetKind()) {
@@ -705,16 +705,17 @@ void AcPlayer::Func64E264()
     if (m_CurrentAction == PlayerAction::HIDE) {
         return;
     }
-    if (m_Unknown5E0 != 0) {
-        m_Unknown5E0 = m_Unknown5E0 >= 1 ? m_Unknown5E0 - 1 : 0;
+    if (!m_Unknown5E0.IsDone()) {
+        m_Unknown5E0.CountDown();
         return;
     }
-    m_Unknown5E0 = 900;
+    m_Unknown5E0.Set(900);
     SvPlayer* player = SvGetNetPlayer(static_cast<netgame::PlayerNo>(m_PlayerNo));
     if (player == NULL || player->playerFlags.unk_0xB_1) {
         return;
     }
-    const SvFgName* tool = m_ActionFlags.Test(ACTION_FLAG_NEED_RETRIEVE_TOOL) ? &SvFgName::s_Empty : m_Model.GetToolItem();
+    const SvFgName* tool =
+        m_ActionFlags.Test(ACTION_FLAG_NEED_RETRIEVE_TOOL) ? &SvFgName::s_Empty : m_Model.GetToolItem();
     if (GetItemParamKind(tool) == item::PARAM_KIND_UMBRELLA) {
         return;
     }
@@ -795,9 +796,10 @@ bool AcPlayer::Func64E4AC()
         }
     }
     if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_28) && HumanModel::s_Mode != 0) {
-        const PlayerActionInfo* info = m_CurrentAction < PLAYER_ACTION_NUM ? GetPlayerActionInfo(m_CurrentAction) : NULL;
+        const PlayerActionInfo* info =
+            m_CurrentAction < PLAYER_ACTION_NUM ? GetPlayerActionInfo(m_CurrentAction) : NULL;
         if (!(info->cameraFlags & PlayerActionInfo::CAMERA_FLAG_UNKNOWN_0)) {
-            m_Model.SetBrightness(Func1AC174(static_cast<const nn::math::VEC3*>(&m_Position)));
+            m_Model.SetBrightness(Func1AC174(static_cast<const ssys::ma::Vec3*>(&m_Position)));
         }
     }
     if (!m_Item88C.IsEmpty()) {
@@ -806,14 +808,10 @@ bool AcPlayer::Func64E4AC()
     m_MapPosition2 = m_MapPosition;
     if (isControlled) {
         UpdateCamera();
-        if (m_Unknown5AC[1] != 0) {
-            m_Unknown5AC[1] = m_Unknown5AC[1] >= 1 ? m_Unknown5AC[1] - 1 : 0;
-        }
+        m_Unknown5AC[1].CountDown();
         PlayerSimpleMessage::Update();
         UpdateOwnState();
-        if (m_Unknown5D8[1] != 0) {
-            m_Unknown5D8[1] = m_Unknown5D8[1] >= 1 ? m_Unknown5D8[1] - 1 : 0;
-        }
+        m_Unknown5D8[1].CountDown();
         if (isUnknown25) {
             const u16 anim = m_Model.m_AnimIds[0];
             if (m_State.flags.Test(PlayerState::FLAG_SWIMMING) || IsDashAnim(anim) || anim == 17) {
@@ -823,9 +821,7 @@ bool AcPlayer::Func64E4AC()
                 m_State.flags.Clear(PlayerState::FLAG_UNKNOWN_10);
             }
         }
-        if (m_Unknown1552 != 0) {
-            m_Unknown1552 = m_Unknown1552 >= 1 ? m_Unknown1552 - 1 : 0;
-        }
+        m_Unknown1552.CountDown();
     } else if (isUnknown25 && m_State.flags.Test(PlayerState::FLAG_UNKNOWN_10)) {
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_17);
     }
@@ -839,11 +835,11 @@ void AcPlayer::PlayNmlWaitAnim(f32 frame)
     if (m_Model.m_AnimIds[0] == 12) {
         m_Model.SetAnimPlayMode(1, 0);
     }
-    PlayAnim(HumanAnimName::NML_WAIT_1, 1, 0, 0.0f, 1.0f, frame, frame, frame, 1);
+    PlayAnim(HumanAnimName::NML_WAIT_1, 0.0f, 1, 1.0f, 0, frame, frame, frame, 1);
 }
 
 // 0x0064E7D8 (name after the address)
-bool Func64E7D8(const nn::math::VEC3& position)
+bool Func64E7D8(const ssys::ma::Vec3& position)
 {
     if (GetAttribute95E93EAt(position, FIELD_NAME_CURRENT) == 2 && position.y < FdInfo::GetSurfaceHeight(position, FIELD_NAME_CURRENT) &&
         FdInfo::GetHeight(position, FIELD_NAME_CURRENT) == 0.0f) {
@@ -959,18 +955,16 @@ bool AcPlayer::Func64EA60()
             Func4DEFDC(&item);
         }
         if (demo::IsCounterRunning()) {
-            m_Unknown5D8[1] = 8;
+            m_Unknown5D8[1].Set(8);
         }
         UpdateInput();
-        if (m_Unknown5BA[2] != 0) {
-            m_Unknown5BA[2] = m_Unknown5BA[2] >= 1 ? m_Unknown5BA[2] - 1 : 0;
-        }
-        if (m_Unknown5BA[1] != 0) {
-            m_Unknown5BA[1] = m_Unknown5BA[1] >= 1 ? m_Unknown5BA[1] - 1 : 0;
-        }
-        const PlayerActionInfo* info = m_CurrentAction < PLAYER_ACTION_NUM ? GetPlayerActionInfo(m_CurrentAction) : NULL;
+        m_Unknown5BA[2].CountDown();
+        m_Unknown5BA[1].CountDown();
+        const PlayerActionInfo* info =
+            m_CurrentAction < PLAYER_ACTION_NUM ? GetPlayerActionInfo(m_CurrentAction) : NULL;
         const u32 kind = info->unknown5 >> 4;
-        if (kind < 7 && (kind == PlayerActionInfo::TALK_POSE_STAND || kind == PlayerActionInfo::TALK_POSE_SIT || kind == PlayerActionInfo::TALK_POSE_LIE || kind == PlayerActionInfo::TALK_POSE_SWIM ||
+        if (kind < 7 && (kind == PlayerActionInfo::TALK_POSE_STAND || kind == PlayerActionInfo::TALK_POSE_SIT ||
+            kind == PlayerActionInfo::TALK_POSE_LIE || kind == PlayerActionInfo::TALK_POSE_SWIM ||
                           kind == PlayerActionInfo::TALK_POSE_UNKNOWN_1)) {
             if ((g_pUnknown976400 == NULL || g_pUnknown976400->GetState() != 2) &&
                 (g_pUnknown976400 == NULL || g_pUnknown976400->GetState() != 3)) {
@@ -1019,13 +1013,13 @@ void AcPlayer::PlaySe(u32 se, bool isUnknown)
 }
 
 // 0x0064EDAC (name is ours)
-bool AcPlayer::MoveTo(const nn::math::VEC3* target, const math::Angle16* angle, bool turnOnArrival, bool playAnim)
+bool AcPlayer::MoveTo(const ssys::ma::Vec3* target, const math::Angle16* angle, bool turnOnArrival, bool playAnim)
 {
     const f32 distance = std::sqrt(GetDistanceSquaredXZ(&m_Position, target));
     const u16 anim = m_Model.m_AnimIds[0];
     const math::Angle16 angleY = Actor::CalcAngleY(&m_Position, target);
     if (FdInfo::UNIT_WORLD_SIZE_XF * 8.0f < distance) {
-        nn::math::VEC3 position = *target;
+        ssys::ma::Vec3 position = *target;
         position.y = FdInfo::GetHeightOrBgHeight(position, FIELD_NAME_CURRENT);
         m_Position = position;
         m_BackupPosition = position;
@@ -1046,7 +1040,7 @@ bool AcPlayer::MoveTo(const nn::math::VEC3* target, const math::Angle16* angle, 
         if (distance < s_SlowDistance) {
             scale = 0.1f + distance / s_SlowDistance * 0.9f;
         }
-        m_TargetSpeed = Func67C968() * scale;
+        m_TargetSpeed = GetSwimSpeed() * scale;
         m_SpeedStep = Func65E080();
         m_ActionFlags.On(ACTION_FLAG_MOVING);
         if (m_TargetSpeed == m_Speed) {
@@ -1062,7 +1056,7 @@ bool AcPlayer::MoveTo(const nn::math::VEC3* target, const math::Angle16* angle, 
             m_Speed = maxSpeed;
         }
         if (playAnim) {
-            PlayAnim(198, 1, 0, 0.0f, Func658210(), Func67C940(), Func67C954(), Func67C984(), 1);
+            PlayAnim(198, 0.0f, 1, Func658210(), 0, GetMorphFrames(), GetToolDuration(), GetToolMorphFrames(), 1);
         }
         return false;
     }
@@ -1075,7 +1069,7 @@ bool AcPlayer::MoveTo(const nn::math::VEC3* target, const math::Angle16* angle, 
         m_Position.z = target->z;
         StopMove();
         if (playAnim) {
-            PlayAnim(198, 1, 0, 0.0f, Func658210(), Func67C940(), Func67C954(), Func67C984(), 1);
+            PlayAnim(198, 0.0f, 1, Func658210(), 0, GetMorphFrames(), GetToolDuration(), GetToolMorphFrames(), 1);
         }
         return false;
     }
@@ -1100,20 +1094,20 @@ bool AcPlayer::MoveTo(const nn::math::VEC3* target, const math::Angle16* angle, 
             if (anim == 202 || anim == 201 || anim == 203) {
                 frame = m_Model.GetAnimFrame(0);
             }
-            PlayAnim(turnAnim, 1, 0, frame, 1.0f, Func67C940(), Func67C954(), Func67C984(), 1);
+            PlayAnim(turnAnim, frame, 1, 1.0f, 0, GetMorphFrames(), GetToolDuration(), GetToolMorphFrames(), 1);
         }
     }
     return isTurned;
 }
 
 // 0x0064F27C (name is ours)
-bool AcPlayer::WalkTo(const nn::math::VEC3* target, const math::Angle16* angle, s32 kind, f32 speed, u32 flags)
+bool AcPlayer::WalkTo(const ssys::ma::Vec3* target, const math::Angle16* angle, s32 kind, f32 speed, u32 flags)
 {
     const f32 distance = std::sqrt(GetDistanceSquaredXZ(&m_Position, target));
     const math::Angle16 angleY = Actor::CalcAngleY(&m_Position, target);
     const u16 anim = m_Model.m_AnimIds[0];
     if (FdInfo::UNIT_WORLD_SIZE_XF * 16.0f < distance) {
-        nn::math::VEC3 position = *target;
+        ssys::ma::Vec3 position = *target;
         position.y = FdInfo::GetHeightOrBgHeight(position, FIELD_NAME_CURRENT);
         m_Position = position;
         m_BackupPosition = position;
@@ -1142,7 +1136,7 @@ bool AcPlayer::WalkTo(const nn::math::VEC3* target, const math::Angle16* angle, 
         if (step > distance) {
             step = distance;
         }
-        nn::math::VEC3 direction(target->x - m_Position.x, target->y - m_Position.y, target->z - m_Position.z);
+        ssys::ma::Vec3 direction(target->x - m_Position.x, target->y - m_Position.y, target->z - m_Position.z);
         direction.y = 0.0f;
         ssys::ma::NormalizeIfPossible(&direction);
         direction.x *= step;
@@ -1156,16 +1150,16 @@ bool AcPlayer::WalkTo(const nn::math::VEC3* target, const math::Angle16* angle, 
             m_Position.z = target->z;
             m_Unknown53C.Set(VEC3_ZERO);
             StopMove();
-            PlayNmlWaitAnim(Func67C940());
+            PlayNmlWaitAnim(GetMorphFrames());
             return true;
         }
         const u32 walkAnim = GetWalkAnim(step, false);
         if (anim != walkAnim) {
-            const f32 frame3 = Func67C984();
-            const f32 frame2 = Func67C954();
-            const f32 frame1 = Func67C940();
+            const f32 frame3 = GetToolMorphFrames();
+            const f32 frame2 = GetToolDuration();
+            const f32 frame1 = GetMorphFrames();
             const f32 animSpeed = GetWalkAnimSpeed(step, false);
-            PlayAnim(walkAnim, 1, 0, m_Model.GetAnimFrame(0), animSpeed, frame1, frame2, frame3, 1);
+            PlayAnim(walkAnim, m_Model.GetAnimFrame(0), 1, animSpeed, 0, frame1, frame2, frame3, 1);
             m_Model.PlayerModel::vf_0x08();
         }
         return true;
@@ -1181,7 +1175,7 @@ bool AcPlayer::WalkTo(const nn::math::VEC3* target, const math::Angle16* angle, 
         m_Position.x = target->x;
         m_Position.z = target->z;
         StopMove();
-        PlayNmlWaitAnim(Func67C940());
+        PlayNmlWaitAnim(GetMorphFrames());
         return isTurned;
     }
     TurnTo(angleY.value, 4, 6144, 384);
@@ -1227,12 +1221,12 @@ bool AcPlayer::WalkTo(const nn::math::VEC3* target, const math::Angle16* angle, 
         if (!(flags & WALK_FLAG_UNKNOWN_0) || IsMovingAnim(anim)) {
             frame1 = Func67AF44();
         } else {
-            frame1 = Func67C940();
+            frame1 = GetMorphFrames();
         }
         if (anim != walkAnim) {
-            const f32 frame3 = Func67C984();
-            const f32 frame2 = Func67C954();
-            PlayAnim(walkAnim, 1, 0, frame, GetWalkAnimSpeed(m_Speed, false), frame1, frame2, frame3, 1);
+            const f32 frame3 = GetToolMorphFrames();
+            const f32 frame2 = GetToolDuration();
+            PlayAnim(walkAnim, frame, 1, GetWalkAnimSpeed(m_Speed, false), 0, frame1, frame2, frame3, 1);
             m_Model.PlayerModel::vf_0x08();
         }
     }
@@ -1243,7 +1237,7 @@ bool AcPlayer::WalkTo(const nn::math::VEC3* target, const math::Angle16* angle, 
 // 0x00652088 (name after the address)
 void AcPlayer::PlaySwimWaitAnim(f32 frame)
 {
-    PlayAnim(HumanAnimName::SWIM_WAIT_1, 1, 0, 0.0f, 1.0f, frame, frame, frame, 1);
+    PlayAnim(HumanAnimName::SWIM_WAIT_1, 0.0f, 1, 1.0f, 0, frame, frame, frame, 1);
 }
 
 // 0x00655214 (name is ours)
@@ -1319,32 +1313,8 @@ void AcPlayer::UpdateFossilDigTourScore()
     }
 }
 
-// 0x0067C940 (name after the address)
-f32 AcPlayer::Func67C940()
-{
-    return PLAYER_CONST_887C4C;
-}
-
-// 0x0067C954 (name after the address)
-f32 AcPlayer::Func67C954()
-{
-    return PLAYER_CONST_887C50;
-}
-
-// 0x0067C968 (name after the address)
-f32 AcPlayer::Func67C968()
-{
-    return PLAYER_CONST_88795C * 2.0f;
-}
-
-// 0x0067C984 (name after the address)
-f32 AcPlayer::Func67C984()
-{
-    return PLAYER_CONST_887C50;
-}
-
 // 0x0064F96C (name after the address)
-void Func64F96C(nn::math::VEC3* out, const nn::math::VEC3* from, math::Angle16 angle, f32 distance, bool onGround)
+void Func64F96C(ssys::ma::Vec3* out, const ssys::ma::Vec3* from, math::Angle16 angle, f32 distance, bool onGround)
 {
     CalcPositionAtAngle(out, from, angle, distance);
     if (onGround) {
@@ -1352,29 +1322,8 @@ void Func64F96C(nn::math::VEC3* out, const nn::math::VEC3* from, math::Angle16 a
     }
 }
 
-namespace {
-// (the body of IsValidGroundPosition; the original embeds it into the loop of IsValidGroundCircle)
-inline bool IsValidGroundPositionInline(const nn::math::VEC3* position, bool needFlat)
-{
-    nn::math::VEC3 min;
-    nn::math::VEC3 max;
-    Func6F97EC(&min, &max);
-    if ((min.x >= 0.0f && position->x < min.x) || (max.x >= 0.0f && position->x > max.x) ||
-        (min.z >= 0.0f && position->z < min.z) || (max.z >= 0.0f && position->z > max.z)) {
-        return false;
-    }
-    if (!FdInfo::IsPart95E93E2(*position, FIELD_NAME_CURRENT)) {
-        return false;
-    }
-    if (needFlat && FdInfo::GetHeight(*position, FIELD_NAME_CURRENT) != 0.0f) {
-        return false;
-    }
-    return true;
-}
-} // namespace
-
 // 0x0064F998 (name is ours)
-bool IsValidGroundCircle(const nn::math::VEC3* center, bool needFlat, f32 radius)
+bool IsValidGroundCircle(const ssys::ma::Vec3* center, bool needFlat, f32 radius)
 {
     if (!IsValidGroundPosition(center, needFlat)) {
         return false;
@@ -1383,10 +1332,10 @@ bool IsValidGroundCircle(const nn::math::VEC3* center, bool needFlat, f32 radius
         return true;
     }
     for (s32 angle = 0; angle < 0x10000; angle += 0x2000) {
-        nn::math::VEC3 position = *center;
+        ssys::ma::Vec3 position = *center;
         position.x += radius * nn::math::CosIdx(angle);
         position.z += radius * nn::math::SinIdx(angle);
-        if (!IsValidGroundPositionInline(&position, needFlat)) {
+        if (!IsValidGroundPosition(&position, needFlat)) {
             return false;
         }
     }
@@ -1419,7 +1368,10 @@ bool IsCurrentTour(isfactory::TourType type, s32 tour)
 bool IsWeatherClearOrLightClouds()
 {
     const weather::Weather weather = weather::GetCurrentWeather();
-    return weather == weather::WEATHER_LIGHT_CLOUDS || weather == weather::WEATHER_CLEAR;
+    if (weather == weather::WEATHER_LIGHT_CLOUDS) {
+        return true;
+    }
+    return weather == weather::WEATHER_CLEAR;
 }
 
 // 0x0064FBB4 (name is ours)
@@ -1449,13 +1401,13 @@ void AcPlayer::UpdateSpeed()
 // 0x0064FC54 (name is ours)
 void AcPlayer::SwingLargeFgAhead()
 {
-    nn::math::VEC3 ahead;
+    ssys::ma::Vec3 ahead;
     CalcPositionAtAngle(&ahead, &m_Position, m_Rotation.y, 20.0f);
     ahead.y = FdInfo::GetHeight(ahead, FIELD_NAME_CURRENT);
     s32 x;
     s32 z;
     FdInfo::ToUnit(x, z, ahead);
-    nn::math::VEC3 center;
+    ssys::ma::Vec3 center;
     FdInfo::ToCenterWorld(&center, x, z);
     if (Func6508A4() > m_Speed) {
         m_Unknown490 = -1;
@@ -1472,7 +1424,7 @@ void AcPlayer::SwingLargeFgAhead()
 }
 
 // 0x0064FD70 (name is ours)
-void AcPlayer::GetFgPosition(nn::math::VEC3* out, s32 x, s32 z, u8 layer)
+void AcPlayer::GetFgPosition(ssys::ma::Vec3* out, s32 x, s32 z, u8 layer)
 {
     Field* field = FdInfo::GetCurrentField();
     if (field != NULL) {
@@ -1533,35 +1485,48 @@ void AcPlayer::UpdateUnknown848()
 }
 
 // 0x0064FFE0 (name is ours)
-void AcPlayer::ChasePosition(const nn::math::VEC3* target, f32 scale)
+void AcPlayer::ChasePosition(const ssys::ma::Vec3* target, f32 scale)
 {
     if (target != NULL) {
-        ChasePositionXZ(static_cast<nn::math::VEC3*>(&m_Position), target, scale);
+        ChasePositionXZ(static_cast<ssys::ma::Vec3*>(&m_Position), target, scale);
         return;
     }
-    nn::math::VEC3 position(m_State.position.x * 0.25f, 0.0f, m_State.position.z * 0.25f);
+    ssys::ma::Vec3 position(m_State.position.x * 0.25f, 0.0f, m_State.position.z * 0.25f);
     position.y = FdInfo::GetHeight(position, FIELD_NAME_CURRENT);
-    ChasePositionXZ(static_cast<nn::math::VEC3*>(&m_Position), &position, scale);
+    ChasePositionXZ(static_cast<ssys::ma::Vec3*>(&m_Position), &position, scale);
 }
 
 // 0x00650090 (name is ours)
 bool AcPlayer::MoveHeightTo(f32 y)
 {
     const f32 current = m_Position.y;
-    const u16 steps = m_Unknown5AC[3];
+    const u16 steps = m_Unknown5AC[3].Get();
     if (steps == 0) {
         m_Position.y = y;
         return true;
     }
     m_Position.y = current + (y - current) / steps;
-    m_Unknown5AC[3] = steps >= 1 ? steps - 1 : 0;
+    m_Unknown5AC[3].Set(steps >= 1 ? steps - 1 : 0);
     return false;
 }
 
 // 0x0068DDF0 (name is ours)
-bool IsValidGroundPosition(const nn::math::VEC3* position, bool needFlat)
+bool IsValidGroundPosition(const ssys::ma::Vec3* position, bool needFlat)
 {
-    return IsValidGroundPositionInline(position, needFlat);
+    ssys::ma::Vec3 min;
+    ssys::ma::Vec3 max;
+    Func6F97EC(&min, &max);
+    if ((min.x >= 0.0f && position->x < min.x) || (max.x >= 0.0f && position->x > max.x) ||
+        (min.z >= 0.0f && position->z < min.z) || (max.z >= 0.0f && position->z > max.z)) {
+        return false;
+    }
+    if (!FdInfo::IsPart95E93E2(*position, FIELD_NAME_CURRENT)) {
+        return false;
+    }
+    if (!needFlat || FdInfo::GetHeight(*position, FIELD_NAME_CURRENT) == 0.0f) {
+        return true;
+    }
+    return false;
 }
 
 // 0x006500E8 (name is ours)
@@ -1569,9 +1534,9 @@ bool AcPlayer::ApplyMove(u32 kind)
 {
     const bool isControlled = m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED);
     // 0x00986660 (guard 0x0094EEB8)
-    static const nn::math::VEC3 s_CheckOffsets[5] = {
-        nn::math::VEC3(0.0f, 0.0f, 0.0f),  nn::math::VEC3(3.0f, 0.0f, 3.0f),   nn::math::VEC3(3.0f, 0.0f, -3.0f),
-        nn::math::VEC3(-3.0f, 0.0f, 3.0f), nn::math::VEC3(-3.0f, 0.0f, -3.0f),
+    static const ssys::ma::Vec3 s_CheckOffsets[5] = {
+        ssys::ma::Vec3(0.0f, 0.0f, 0.0f),  ssys::ma::Vec3(3.0f, 0.0f, 3.0f),   ssys::ma::Vec3(3.0f, 0.0f, -3.0f),
+        ssys::ma::Vec3(-3.0f, 0.0f, 3.0f), ssys::ma::Vec3(-3.0f, 0.0f, -3.0f),
     };
     bool isReset = false;
     if (isControlled) {
@@ -1583,26 +1548,26 @@ bool AcPlayer::ApplyMove(u32 kind)
     }
     bool isTested = false;
     if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_56)) {
-        m_Position.y = FdInfo::GetHeightDefault(static_cast<const nn::math::VEC3&>(m_Position), FIELD_NAME_CURRENT);
+        m_Position.y = FdInfo::GetHeightDefault(static_cast<const ssys::ma::Vec3&>(m_Position), FIELD_NAME_CURRENT);
     } else if (kind != 3) {
-        nn::math::VEC3 from;
-        nn::math::VEC3 to;
+        ssys::ma::Vec3 from;
+        ssys::ma::Vec3 to;
         if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_84)) {
             from = m_MapPositionF;
-            const nn::math::VEC3 delta(m_Position.x - m_BackupPosition.x, m_Position.y - m_BackupPosition.y,
+            const ssys::ma::Vec3 delta(m_Position.x - m_BackupPosition.x, m_Position.y - m_BackupPosition.y,
                                        m_Position.z - m_BackupPosition.z);
-            to = nn::math::VEC3(from.x + delta.x, from.y + delta.y, from.z + delta.z);
+            to = ssys::ma::Vec3(from.x + delta.x, from.y + delta.y, from.z + delta.z);
         } else if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_85)) {
             from = m_HeadPosition;
             from.y = m_MapPositionF.y;
-            const nn::math::VEC3 delta(m_Position.x - m_BackupPosition.x, m_Position.y - m_BackupPosition.y,
+            const ssys::ma::Vec3 delta(m_Position.x - m_BackupPosition.x, m_Position.y - m_BackupPosition.y,
                                        m_Position.z - m_BackupPosition.z);
-            to = nn::math::VEC3(from.x + delta.x, from.y + delta.y, from.z + delta.z);
+            to = ssys::ma::Vec3(from.x + delta.x, from.y + delta.y, from.z + delta.z);
         } else {
             from = m_BackupPosition;
             to = m_Position;
         }
-        nn::math::VEC3 start = to;
+        ssys::ma::Vec3 start = to;
         switch (kind) {
         case 0:
             if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_6) && !m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_83)) {
@@ -1633,11 +1598,12 @@ bool AcPlayer::ApplyMove(u32 kind)
         if (isTested && isControlled) {
             bool isBad = Func7665AC(NULL);
             if (!isBad) {
-                const u8 attribute = GetAttribute95E93EAt(static_cast<const nn::math::VEC3&>(m_Position), FIELD_NAME_CURRENT);
+                const u8 attribute =
+                    GetAttribute95E93EAt(static_cast<const ssys::ma::Vec3&>(m_Position), FIELD_NAME_CURRENT);
                 if (attribute == 0 || attribute == 2) {
                     const f32 height = FdInfo::GetHeightOrBgHeight(from, FIELD_NAME_CURRENT);
                     for (u32 i = 0; i < 5; i++) {
-                        const nn::math::VEC3 position(to.x + s_CheckOffsets[i].x, to.y + s_CheckOffsets[i].y,
+                        const ssys::ma::Vec3 position(to.x + s_CheckOffsets[i].x, to.y + s_CheckOffsets[i].y,
                                                       to.z + s_CheckOffsets[i].z);
                         if (std::fabs(height - FdInfo::GetHeightOrBgHeight(position, FIELD_NAME_CURRENT)) >
                             FdInfo::UNIT_WORLD_SIZE_ZF) {
@@ -1664,7 +1630,7 @@ bool AcPlayer::ApplyMove(u32 kind)
         if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_87)) {
             to.x = start.x;
         }
-        const nn::math::VEC3 move(to.x - start.x, to.y - start.y, to.z - start.z);
+        const ssys::ma::Vec3 move(to.x - start.x, to.y - start.y, to.z - start.z);
         m_Position.x += move.x;
         m_Position.y += move.y;
         m_Position.z += move.z;
@@ -1672,7 +1638,7 @@ bool AcPlayer::ApplyMove(u32 kind)
     if (!isTested) {
         m_MoveTest.Reset();
     } else if (m_MoveTest.IsHit(bgcheck::MoveTest::HIT_SIDES)) {
-        m_Unknown1552 = 8;
+        m_Unknown1552.Set(8);
     }
     if (!isControlled) {
         return true;
@@ -1680,7 +1646,7 @@ bool AcPlayer::ApplyMove(u32 kind)
     if (isTested && m_MoveTest.IsHit(bgcheck::MoveTest::RAISED_TO_GROUND)) {
         u32 i;
         for (i = 0; i < 5; i++) {
-            const nn::math::VEC3 position(m_Position.x + s_CheckOffsets[i].x, m_Position.y + s_CheckOffsets[i].y,
+            const ssys::ma::Vec3 position(m_Position.x + s_CheckOffsets[i].x, m_Position.y + s_CheckOffsets[i].y,
                                           m_Position.z + s_CheckOffsets[i].z);
             const u8 attribute = GetAttribute95E93EAt(position, FIELD_NAME_CURRENT);
             if ((attribute != 0 && attribute != 2) || Func7665AC(&position)) {
@@ -1693,8 +1659,8 @@ bool AcPlayer::ApplyMove(u32 kind)
     }
     m_State.flags.Set(PlayerState::FLAG_UNKNOWN_4, isReset || m_MoveTest.IsHit(bgcheck::MoveTest::HIT_SIDES));
     if (m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
-        nn::math::VEC3 min;
-        nn::math::VEC3 max;
+        ssys::ma::Vec3 min;
+        ssys::ma::Vec3 max;
         Func6F97EC(&min, &max);
         if (min.x >= 0.0f && m_Position.x < min.x) {
             m_Position.x = min.x;
@@ -1731,9 +1697,9 @@ void AcPlayer::UpdateRemoteMove()
     if (move != PlayerActionInfo::REMOTE_MOVE_WALK) {
         return;
     }
-    nn::math::VEC3 target(m_State.position.x * 0.25f, 0.0f, m_State.position.z * 0.25f);
+    ssys::ma::Vec3 target(m_State.position.x * 0.25f, 0.0f, m_State.position.z * 0.25f);
     target.y = FdInfo::GetHeight(target, FIELD_NAME_CURRENT);
-    nn::math::VEC3 last(m_Unknown53C.x * 0.25f, 0.0f, m_Unknown53C.z * 0.25f);
+    ssys::ma::Vec3 last(m_Unknown53C.x * 0.25f, 0.0f, m_Unknown53C.z * 0.25f);
     last.y = FdInfo::GetHeight(last, FIELD_NAME_CURRENT);
     bool isSlide = false;
     if (m_State.flags.Test(PlayerState::FLAG_PUSHED_BY_COLLISION) || m_State.flags.Test(PlayerState::FLAG_UNKNOWN_4)) {
@@ -1759,7 +1725,7 @@ void AcPlayer::UpdateRemoteMove()
 }
 
 // 0x00650BD0 (name is ours)
-const SvFgName* GetFgAtPosition(const nn::math::VEC3* position, u8 layer)
+const SvFgName* GetFgAtPosition(const ssys::ma::Vec3* position, u8 layer)
 {
     s32 x;
     s32 z;
@@ -1774,7 +1740,7 @@ const SvFgName* GetFgAtPosition(const nn::math::VEC3* position, u8 layer)
 // 0x00650C4C (name is ours)
 Actor* FindStrcOfStructure(u32 structure)
 {
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     if (!GetStructureUnitPosition(&position, structure)) {
         return NULL;
     }
@@ -1929,29 +1895,27 @@ bool AcPlayer::StartEatItem(const SvFgName* item, SvFgName* result, u8 unknown)
 }
 
 // 0x006511EC (name is ours)
-bool AcPlayer::StepTo(const nn::math::VEC3* target)
+bool AcPlayer::StepTo(const ssys::ma::Vec3* target)
 {
     const f32 distance = std::sqrt(GetDistanceSquaredXZ(&m_Position, target));
     m_ActionFlags.Clear(ACTION_FLAG_MOVING);
-    if (m_Unknown5AC[2] == 0) {
+    if (m_Unknown5AC[2].IsDone()) {
         m_Position.x = target->x;
         m_Position.z = target->z;
         return true;
     }
     const math::Angle16 angle = Actor::CalcAngleY(&m_Position, target);
-    const f32 step = distance / m_Unknown5AC[2];
+    const f32 step = distance / m_Unknown5AC[2].Get();
     const f32 x = nn::math::SinIdx(angle.value) * step;
     const f32 z = nn::math::CosIdx(angle.value) * step;
     m_Position.x += x;
     m_Position.z += z;
-    if (m_Unknown5AC[2] != 0) {
-        m_Unknown5AC[2] = m_Unknown5AC[2] >= 1 ? m_Unknown5AC[2] - 1 : 0;
-    }
+    m_Unknown5AC[2].CountDown();
     return false;
 }
 
 // 0x006512C0 (name is ours)
-void AcPlayer::SetItem88C(const SvFgName& item, const nn::math::VEC3* position, u8 unknown8B8, f32 scale)
+void AcPlayer::SetItem88C(const SvFgName& item, const ssys::ma::Vec3* position, u8 unknown8B8, f32 scale)
 {
     m_Item88C = item;
     m_ItemPosition = *position;
@@ -1961,26 +1925,26 @@ void AcPlayer::SetItem88C(const SvFgName& item, const nn::math::VEC3* position, 
 }
 
 // 0x00653D30 (name is ours)
-f32 AcPlayer::MoveItemToHand(nn::math::VEC3* position, const SvFgName& item, const ItemMoveFrames* frames, f32 frame,
+f32 AcPlayer::MoveItemToHand(ssys::ma::Vec3* position, const SvFgName& item, const ItemMoveFrames* frames, f32 frame,
                              const nn::math::VEC3* fromOffset, const nn::math::VEC3* toOffset, u8 unknown8B8)
 {
     const f32 scale = CalcClampedRatio(frame, frames->scaleFrom, frames->scaleTo);
     const f32 moveBegin = frames->moveBegin;
     const f32 moveEnd = frames->moveEnd;
-    nn::math::VEC3 offset = *fromOffset * (1.0f - scale) + *toOffset * scale;
+    ssys::ma::Vec3 offset = *fromOffset * (1.0f - scale) + *toOffset * scale;
     RotateY(&offset, m_Rotation.y);
     if (moveBegin != moveEnd) {
         if (moveBegin > frame || scale == 0.0f) {
             return scale;
         }
-        nn::math::VEC3* hand = &m_LeftHandPosition;
+        ssys::ma::Vec3* hand = &m_LeftHandPosition;
         m_Model.GetBonePosition(hand, m_Model.m_BoneIndices[HumanModel::BONE_L_HAND], true);
-        const nn::math::VEC3 start = *position;
+        const ssys::ma::Vec3 start = *position;
         *position = *hand + offset;
         if (frame < moveEnd) {
             const f32 remaining = moveEnd - frame;
             if (static_cast<u32>(remaining) != 0) {
-                const nn::math::VEC3 step = (*hand - start) * (1.0f / remaining);
+                const ssys::ma::Vec3 step = (*hand - start) * (1.0f / remaining);
                 position->x = start.x + step.x;
                 position->y = start.y + step.y;
                 position->z = start.z + step.z;
@@ -1991,7 +1955,7 @@ f32 AcPlayer::MoveItemToHand(nn::math::VEC3* position, const SvFgName& item, con
     } else if (scale == 0.0f) {
         return scale;
     }
-    SetItem88CAtHand(item, &offset, unknown8B8, scale);
+    SetItem88CAtHand(item, &offset, scale, unknown8B8);
     return scale;
 }
 
@@ -2005,7 +1969,7 @@ void AcPlayer::StartCameraState3()
 }
 
 // 0x00670E80 (name is ours)
-void AcPlayer::SetItem88CAtHand(const SvFgName& item, const nn::math::VEC3* offset, u8 unknown8B8, f32 scale)
+void AcPlayer::SetItem88CAtHand(const SvFgName& item, const nn::math::VEC3* offset, f32 scale, u8 unknown8B8)
 {
     m_Item88C = item;
     m_ItemScale = scale;
@@ -2015,7 +1979,7 @@ void AcPlayer::SetItem88CAtHand(const SvFgName& item, const nn::math::VEC3* offs
 }
 
 // 0x0065F24C (name is ours)
-void AcPlayer::SetItem88CAtTool(const SvFgName& item, f32 scale, const nn::math::VEC3* offset)
+void AcPlayer::SetItem88CAtTool(const SvFgName& item, f32 scale, const ssys::ma::Vec3* offset)
 {
     m_Item88C = item;
     m_ItemScale = scale;
@@ -2033,8 +1997,8 @@ void AcPlayer::UpdateWindmillTool()
         return;
     }
     ToolBank* bank = m_Model.GetToolBank();
-    bank->UpdateWindmill(static_cast<const nn::math::VEC3*>(&m_BackupPosition),
-                         static_cast<const nn::math::VEC3*>(&m_Position), &m_Rotation.y);
+    bank->UpdateWindmill(static_cast<const ssys::ma::Vec3*>(&m_BackupPosition),
+                         static_cast<const ssys::ma::Vec3*>(&m_Position), &m_Rotation.y);
     if (bank->m_WindmillVolume > 10 && !(m_UtlFlags & UTL_FLAG_FINALIZING)) {
         m_Audio.HoldSound(SE_ACT_WINDMILL_ROTATE);
         m_ActionFlags.On(ACTION_FLAG_UNKNOWN_17);
@@ -2043,7 +2007,7 @@ void AcPlayer::UpdateWindmillTool()
 }
 
 // 0x00651DC0 (name is ours)
-bool AcPlayer::PutFootMark(const nn::math::VEC3* position, math::Angle16 angleY, u32 foot)
+bool AcPlayer::PutFootMark(const ssys::ma::Vec3* position, math::Angle16 angleY, u32 foot)
 {
     math::Angle16Vec3 rotate = {{0}, angleY, {0}};
     if (foot != 0 && foot != 1) {
@@ -2073,7 +2037,7 @@ bool AcPlayer::SetTargetSpeed(f32 speed, f32 step)
 void AcPlayer::PlayWaitAnim(f32 frame)
 {
     if (m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
-        PlayAnim(HumanAnimName::SWIM_WAIT_1, 1, 0, 0.0f, 1.0f, frame, frame, frame, 1);
+        PlayAnim(HumanAnimName::SWIM_WAIT_1, 0.0f, 1, 1.0f, 0, frame, frame, frame, 1);
     } else if (m_State.flags2.Test(PlayerState::FLAG2_SITTING)) {
         PlaySitWaitAnim(frame);
     } else {
@@ -2106,8 +2070,7 @@ void AcPlayer::EndByMode(u32 mode, f32 frame)
 // 0x0065201C (name is ours)
 void AcPlayer::PlayMenuThinkAnim(f32 frame)
 {
-    PlayAnim(GetMenuThinkAnim(m_State.flags.Test(PlayerState::FLAG_THINK_2)), 1, 0, 0.0f, 1.0f, frame, frame, frame,
-               1);
+    PlayAnim(GetMenuThinkAnim(m_State.flags.Test(PlayerState::FLAG_THINK_2)), 0.0f, 1, 1.0f, 0, frame, frame, frame, 1);
 }
 
 // 0x006520C4 (name is ours)
@@ -2184,7 +2147,7 @@ void AcPlayer::ApplyPush()
         (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) || push == PlayerActionInfo::PUSH_KIND_NONE)) {
         return;
     }
-    const nn::math::VEC3 move = m_Body4FC.GetPush();
+    const ssys::ma::Vec3 move = m_Body4FC.GetPush();
     m_State.flags.Clear(PlayerState::FLAG_PUSHED_BY_COLLISION);
     if (std::fabs(move.x * move.x + move.y * move.y + move.z * move.z) > FLT_EPSILON) {
         m_State.flags.On(PlayerState::FLAG_PUSHED_BY_COLLISION);
@@ -2242,14 +2205,12 @@ bool AcPlayer::StepRotationXTo(math::Angle16 target)
 {
     const s16 difference = target.value - m_Rotation.x.value;
     m_ActionFlags.Clear(ACTION_FLAG_ROTATING_X);
-    if (m_Unknown5AC[4] == 0) {
+    if (m_Unknown5AC[4].IsDone()) {
         m_Rotation.x = target;
         return true;
     }
-    m_Rotation.x.value += static_cast<s32>(difference / static_cast<f32>(m_Unknown5AC[4]));
-    if (m_Unknown5AC[4] != 0) {
-        m_Unknown5AC[4] = m_Unknown5AC[4] >= 1 ? m_Unknown5AC[4] - 1 : 0;
-    }
+    m_Rotation.x.value += static_cast<s32>(difference / static_cast<f32>(m_Unknown5AC[4].Get()));
+    m_Unknown5AC[4].CountDown();
     return false;
 }
 
@@ -2258,19 +2219,17 @@ bool AcPlayer::StepRotationYTo(math::Angle16 target)
 {
     const s16 difference = target.value - m_Rotation.y.value;
     m_ActionFlags.Clear(ACTION_FLAG_TURNING);
-    if (m_Unknown5AC[5] == 0) {
+    if (m_Unknown5AC[5].IsDone()) {
         m_Rotation.y = target;
         return true;
     }
-    m_Rotation.y.value += static_cast<s32>(difference / static_cast<f32>(m_Unknown5AC[5]));
-    if (m_Unknown5AC[5] != 0) {
-        m_Unknown5AC[5] = m_Unknown5AC[5] >= 1 ? m_Unknown5AC[5] - 1 : 0;
-    }
+    m_Rotation.y.value += static_cast<s32>(difference / static_cast<f32>(m_Unknown5AC[5].Get()));
+    m_Unknown5AC[5].CountDown();
     return false;
 }
 
 // 0x007642B4 (name is ours)
-u32 AcPlayer::GetEffectGround(const nn::math::VEC3* position) const
+u32 AcPlayer::GetEffectGround(const ssys::ma::Vec3* position) const
 {
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_OUTDOOR)) {
         return EFFECT_GROUND_NONE;
@@ -2306,7 +2265,7 @@ u32 AcPlayer::GetEffectGround(const nn::math::VEC3* position) const
 }
 
 // 0x006525E0 (name is ours)
-void AcPlayer::PutRunSmoke(const nn::math::VEC3* position, const math::Angle16* angleY, bool isFull)
+void AcPlayer::PutRunSmoke(const ssys::ma::Vec3* position, const math::Angle16* angleY, bool isFull)
 {
     if (m_ActionFlags.Test(ACTION_FLAG_IS_INDOOR) || m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
         return;
@@ -2333,7 +2292,7 @@ void AcPlayer::PutRunSmoke(const nn::math::VEC3* position, const math::Angle16* 
 }
 
 // 0x00652710 (name is ours)
-void AcPlayer::PutSlideEffect(SeadParticleHandle* handle, const nn::math::VEC3* position, const math::Angle16* angleY)
+void AcPlayer::PutSlideEffect(SeadParticleHandle* handle, const ssys::ma::Vec3* position, const math::Angle16* angleY)
 {
     if (m_ActionFlags.Test(ACTION_FLAG_IS_INDOOR) || m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
         return;
@@ -2360,11 +2319,11 @@ void AcPlayer::PutSlideEffect(SeadParticleHandle* handle, const nn::math::VEC3* 
 // 0x00687EE8 (name is ours)
 void AcPlayer::SoapBubbleLandCallback(sead::ptcl::EmitterInstance* emitter, sead::ptcl::PtclInstance* ptcl)
 {
-    const nn::math::VEC3 local(ptcl->mPos.x, ptcl->mPos.y, ptcl->mPos.z);
+    const ssys::ma::Vec3 local(ptcl->mPos.x, ptcl->mPos.y, ptcl->mPos.z);
     const nn::math::MTX34 srt = *sead::ptcl::EmitterCalc::getPtclSRT(emitter, ptcl);
-    nn::math::VEC3 world;
+    ssys::ma::Vec3 world;
     sead::Vector3CalcCtr<f32>::mul(world, srt, local);
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     Func52EA98(&position, &world);
     const f32 rangeSq = FdInfo::UNIT_WORLD_SIZE_HALF_XF * FdInfo::UNIT_WORLD_SIZE_HALF_XF;
     for (u32 i = 0; i < 4; i++) {
@@ -2435,22 +2394,22 @@ void AcPlayer::SplashLandCallback(sead::ptcl::EmitterInstance* emitter, sead::pt
 }
 
 // 0x0076346C (name is ours)
-void AcPlayer::GetSwingPositions(nn::math::VEC3* front, nn::math::VEC3* side1, nn::math::VEC3* side2)
+void AcPlayer::GetSwingPositions(ssys::ma::Vec3* front, ssys::ma::Vec3* side1, ssys::ma::Vec3* side2)
 {
     if (front != NULL) {
-        *front = static_cast<const nn::math::VEC3&>(m_Position);
+        *front = static_cast<const ssys::ma::Vec3&>(m_Position);
     }
     if (side1 != NULL) {
-        *side1 = static_cast<const nn::math::VEC3&>(m_Position);
+        *side1 = static_cast<const ssys::ma::Vec3&>(m_Position);
     }
     if (side2 != NULL) {
-        *side2 = static_cast<const nn::math::VEC3&>(m_Position);
+        *side2 = static_cast<const ssys::ma::Vec3&>(m_Position);
     }
-    const nn::math::VEC3* head = static_cast<const nn::math::VEC3*>(vf_0x5C());
+    const ssys::ma::Vec3* head = static_cast<const ssys::ma::Vec3*>(vf_0x5C());
     if (head == NULL) {
         return;
     }
-    nn::math::VEC3 center = *head;
+    ssys::ma::Vec3 center = *head;
     CalcPositionAtAngle(&center, &center, m_Rotation.y, FdInfo::UNIT_WORLD_SIZE_XF + 7.0f);
     center.y = FdInfo::GetHeight(center, FIELD_NAME_CURRENT);
     if (front != NULL) {
@@ -2458,7 +2417,7 @@ void AcPlayer::GetSwingPositions(nn::math::VEC3* front, nn::math::VEC3* side1, n
     }
     CalcPositionAtAngle(&center, &center, m_Rotation.y, -5.0f);
     center.y = FdInfo::GetHeight(center, FIELD_NAME_CURRENT);
-    nn::math::VEC3 side;
+    ssys::ma::Vec3 side;
     CalcPositionAtAngle(&side, &center, math::Angle16::Make(m_Rotation.y.value + 0x4000), 13.0f);
     side.y = FdInfo::GetHeight(side, FIELD_NAME_CURRENT);
     if (side1 != NULL) {
@@ -2540,7 +2499,7 @@ bool AcPlayer::Func763D54() const
 }
 
 // 0x0065E580 (name after the address)
-bool AcPlayer::Func65E580(nn::math::VEC3* position, math::Angle16* angleY, f32* speed)
+bool AcPlayer::Func65E580(ssys::ma::Vec3* position, math::Angle16* angleY, f32* speed)
 {
     const f32 magnitude = m_Stamps[2].unknown10[3] != 0 ? m_Stamps[2].stamp.position.z : 0.0f;
     return RollSnowBalls(position, angleY, speed, m_Stamps[2].stamp.unknownC, magnitude);
@@ -2619,7 +2578,7 @@ void AcPlayer::UnlockItem(const SvFgName& item)
 }
 
 // 0x00654360 (name is ours)
-bool AcPlayer::StartFtrBedLiedown(const nn::math::VEC3* position, math::Angle16 angle, u8 unknown5, u8 unknown6)
+bool AcPlayer::StartFtrBedLiedown(const ssys::ma::Vec3* position, math::Angle16 angle, u8 unknown5, u8 unknown6)
 {
     PlayerState* state = GetScratchState();
     ActionFtrBedLiedown* data = state->GetActionData<ActionFtrBedLiedown>();
@@ -2669,7 +2628,7 @@ void AcPlayer::UpdatePushBody()
     f32 x = m_BasePosition.x;
     f32 z = m_BasePosition.z;
     if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_85)) {
-        const nn::math::VEC3* position = static_cast<const nn::math::VEC3*>(vf_0x5C());
+        const ssys::ma::Vec3* position = static_cast<const ssys::ma::Vec3*>(vf_0x5C());
         if (position != NULL) {
             x = position->x;
             z = position->z;
@@ -2735,7 +2694,7 @@ void AcPlayer::SetupPushBody()
     f32 x = m_BasePosition.x;
     f32 z = m_BasePosition.z;
     if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_85)) {
-        const nn::math::VEC3* position = static_cast<const nn::math::VEC3*>(vf_0x5C());
+        const ssys::ma::Vec3* position = static_cast<const ssys::ma::Vec3*>(vf_0x5C());
         if (position != NULL) {
             x = position->x;
             z = position->z;
@@ -2752,7 +2711,7 @@ void AcPlayer::SetupPushBody()
 }
 
 // 0x00653CA8 (name is ours)
-void AcPlayer::SetupToolBody(const nn::math::VEC3* center, f32 radius, f32 height)
+void AcPlayer::SetupToolBody(const ssys::ma::Vec3* center, f32 radius, f32 height)
 {
     m_Cylinder540.m_Center = *center;
     m_Cylinder540.m_Radius = radius;
@@ -2765,7 +2724,7 @@ void AcPlayer::SetupToolBody(const nn::math::VEC3* center, f32 radius, f32 heigh
 }
 
 // 0x006AD3FC (name is ours)
-void AcPlayer::UpdateToolBody(const nn::math::VEC3* center)
+void AcPlayer::UpdateToolBody(const ssys::ma::Vec3* center)
 {
     if (center != NULL) {
         m_Cylinder540.m_Center = *center;
@@ -2793,7 +2752,7 @@ f32 AcPlayer::Func669A9C()
 }
 
 // 0x0067862C (name is ours)
-s32 AcPlayer::SetGuardFollowGoal(const nn::math::VEC3* goal, u32 doorKind)
+s32 AcPlayer::SetGuardFollowGoal(const ssys::ma::Vec3* goal, u32 doorKind)
 {
     BsNpcMgr* mgr = BsNpcMgr::s_pInstance;
     if (mgr == NULL) {

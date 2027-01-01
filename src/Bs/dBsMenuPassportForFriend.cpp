@@ -222,7 +222,7 @@ void BsMenuPassportForFriend::Trans_DialogIn()
 void BsMenuPassportForFriend::Trans_In()
 {
     // (Passport::StartIn, which ARMCC embedded)
-    m_Passport.ChangeInline(&Passport::State_In);
+    m_Passport.Change(&Passport::State_In);
     BsMenuTab::s_Flags |= BsMenuTab::MENU_IN_DONE;
     BsMenuMgr::s_Unknown950D2B = 0;
     SoundMgr::PlaySound(SE_SYS_PRF_OPEN, 0.0f);
@@ -244,7 +244,7 @@ void BsMenuPassportForFriend::State_Out()
 void BsMenuPassportForFriend::Trans_Out()
 {
     // (Passport::StartOut, which ARMCC embedded)
-    m_Passport.ChangeInline(&Passport::State_Out);
+    m_Passport.Change(&Passport::State_Out);
 }
 
 // 0x00334954 DeleteFriend

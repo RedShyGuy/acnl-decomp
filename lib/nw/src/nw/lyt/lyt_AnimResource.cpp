@@ -57,7 +57,10 @@ bool nw::lyt::AnimResource::IsDescendingBind() const
     if (m_pTagBlock == NULL) {
         return false;
     }
-    return (m_pTagBlock->flag & 1) != 0;
+    if ((m_pTagBlock->flag & 1) != 0) {
+        return true;
+    }
+    return false;
 }
 
 // 0x0073CC14 (name is ours)

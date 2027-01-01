@@ -7,7 +7,7 @@
 #include "List/dRepeatCounter.h"
 #include "nn/math/math_ARMv6.h"
 #include "nn/math/math_Vector2.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "nw/lyt/lyt_Pane.h"
 #include "ssys/ma/lyt/dAnimation.h"
 #include "ssys/ma/lyt/dArcResAccReader.h"
@@ -102,7 +102,7 @@ public:
 
 protected:
     // the global position of a pane (inline; the copy is called from CommonScrollBarWidth)
-    nn::math::VEC3 GetGlobalPosition(const nw::lyt::Pane* pane) const; // 0x0071B95C
+    ssys::ma::Vec3 GetGlobalPosition(const nw::lyt::Pane* pane) const; // 0x0071B95C
 
     // the cursor keys move the selection (or the scroll)
     void UpdatePad(); // 0x00297E3C

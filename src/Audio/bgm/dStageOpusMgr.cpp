@@ -1,4 +1,5 @@
 #include "Audio/bgm/dBgmMgr.h"
+#include "Bs/dBsNpcMgr.h"
 #include "Player/dPlayerWork.h"
 #include "event/event_Extern.h"
 #include "Bs/dBsNpcMgrExtern.h"
@@ -177,16 +178,15 @@ void audio::bgm::StageOpusMgr::Ready()
 void audio::bgm::StageOpusMgr::StopOpus()
 {
     StageOpusBase* opus = m_pOpus;
-    if (opus == NULL) {
-        return;
+    if (opus != NULL) {
+        if (opus->m_IsPlaying || opus->m_State == StageOpusBase::STATE_PLAYING) {
+            opus->Stop();
+        } else if (opus->m_State == StageOpusBase::STATE_FADED) {
+            GetRequestMgr()->Remove(opus->m_Kind, opus->m_BgmId);
+        }
+        opus->m_State = StageOpusBase::STATE_STOPPED;
+        opus->m_IsReady = 0;
     }
-    if (opus->m_IsPlaying || opus->m_State == StageOpusBase::STATE_PLAYING) {
-        opus->Stop();
-    } else if (opus->m_State == StageOpusBase::STATE_FADED) {
-        GetRequestMgr()->Remove(opus->m_Kind, opus->m_BgmId);
-    }
-    opus->m_State = StageOpusBase::STATE_STOPPED;
-    opus->m_IsReady = 0;
 }
 
 // 0x00584FF0
@@ -317,7 +317,8 @@ u8 audio::bgm::StageOpusMgr::SelectOpus(stage::Name stage)
     if (stage == stage::NAME_NONE) {
         return 56;
     }
-    if (stage == stage::NAME_TRAIN || stage == stage::NAME_GARDEN_MANUAL_IMPORT || stage == stage::NAME_GARDEN_PLUS_UPDATE) {
+    if (stage == stage::NAME_TRAIN || stage == stage::NAME_GARDEN_MANUAL_IMPORT ||
+        stage == stage::NAME_GARDEN_PLUS_UPDATE) {
         return 33;
     }
     SvPlayer* player = SvGetCurrentPlayer();
@@ -361,7 +362,7 @@ u8 audio::bgm::StageOpusMgr::SelectOpus(stage::Name stage)
     s32 value = Func31336C(stage::GetCurrent());
     SvGardenPlus* plus = GetGardenPlus();
     SvNpc* npc = static_cast<SvNpc*>(event::Func300928(&plus->data.npcData.villagers.npcs, value));
-    if ((npc != NULL && npc->Func11A3A8()) || g_Unknown951157) {
+    if ((npc != NULL && npc->Func11A3A8()) || BsNpcMgr::s_Unknown951157) {
         return 46;
     }
     if (stage::IsKind(stage::KIND_VILLAGE, stage)) {
@@ -678,8 +679,9 @@ void audio::bgm::StageOpusMgr::RequestPrologue06()
 void audio::bgm::StageOpusMgr::StopUpdatePrologue()
 {
     if (m_OpusIndex == 34) {
-        m_pOpus->m_Fade = 8;
-        m_pOpus->Stop();
+        StageOpusBase* opus = m_pOpus;
+        opus->m_Fade = 8;
+        opus->Stop();
     }
 }
 
@@ -687,8 +689,9 @@ void audio::bgm::StageOpusMgr::StopUpdatePrologue()
 void audio::bgm::StageOpusMgr::StopExchange()
 {
     if (m_OpusIndex == 55) {
-        m_pOpus->m_Fade = 5;
-        m_pOpus->Stop();
+        StageOpusBase* opus = m_pOpus;
+        opus->m_Fade = 5;
+        opus->Stop();
     }
 }
 
@@ -696,8 +699,9 @@ void audio::bgm::StageOpusMgr::StopExchange()
 void audio::bgm::StageOpusMgr::StartExchangeReset()
 {
     if (m_OpusIndex == 55) {
-        m_pOpus->m_BgmId = STRM_BGM_FLD_RESET;
-        m_pOpus->Start();
+        StageOpusBase* opus = m_pOpus;
+        opus->m_BgmId = STRM_BGM_FLD_RESET;
+        opus->Start();
     }
 }
 
@@ -705,8 +709,9 @@ void audio::bgm::StageOpusMgr::StartExchangeReset()
 void audio::bgm::StageOpusMgr::StopExchange2()
 {
     if (m_OpusIndex == 55) {
-        m_pOpus->m_Fade = 5;
-        m_pOpus->Stop();
+        StageOpusBase* opus = m_pOpus;
+        opus->m_Fade = 5;
+        opus->Stop();
     }
 }
 
@@ -714,8 +719,9 @@ void audio::bgm::StageOpusMgr::StopExchange2()
 void audio::bgm::StageOpusMgr::StartExchangeTanukichi()
 {
     if (m_OpusIndex == 55) {
-        m_pOpus->m_BgmId = STRM_BGM_IND_TANUKICHI;
-        m_pOpus->Start();
+        StageOpusBase* opus = m_pOpus;
+        opus->m_BgmId = STRM_BGM_IND_TANUKICHI;
+        opus->Start();
     }
 }
 

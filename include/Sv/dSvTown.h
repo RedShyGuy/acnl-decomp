@@ -969,7 +969,7 @@ struct SvReTailShop {
     s32 GetSellerVillager(u32 slot) const; // 0x0071853C
     const SvPlayerId* GetSellerId(u32 slot) const; // 0x00718564
     bool IsSoldOut(u32 slot) const; // 0x00718E40
-    bool GetSlotPosition(nn::math::VEC3* position, u32 slot) const; // 0x007184F0
+    bool GetSlotPosition(ssys::ma::Vec3* position, u32 slot) const; // 0x007184F0
     // (names are ours; only called by the CRO modules) the number of the counted premium items; the first slot with the
     // sold-out sign; the kind of a premium item matched by its kind (KIND_END else); the slots without the sold-out sign;
     // a premium item matched by its name (s_Empty else); a premium item matches by its kind; the price of a slot

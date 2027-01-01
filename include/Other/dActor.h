@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "math/dAngle16.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dBase.h"
 #include "Other/dProcMgr.h"
 
@@ -35,13 +35,14 @@ public:
     virtual u32 GetTypeMask(); // 0x007537F0 slot 0x3C (name is ours)
     // the part of the ground normal along the facing of the last frame (m_PrevRotation.y; positive: downhill ahead;
     // name is ours)
-    f32 CalcSlopeAhead(const nn::math::VEC3* normal) const; // 0x007537F8
+    f32 CalcSlopeAhead(const ssys::ma::Vec3* normal) const; // 0x007537F8
     // a bean that this actor threw landed at position (AcPlayer::BeanHit; name is ours)
-    virtual void OnThrownBeanLand(const nn::math::VEC3* position); // 0x0057C510 slot 0x40
+    virtual void OnThrownBeanLand(const ssys::ma::Vec3* position); // 0x0057C510 slot 0x40
 
     // the position at distance from the actor in the direction angle (with withHeight on the ground of field 0)
     // (libgarden writes the angle as u16; the original passes the Angle16 on to CalcPositionAtAngle unextended)
-    void GetPositionTo(nn::math::VEC3& out, math::Angle16 angle, f32 distance, bool withHeight) const; // 0x0076330C | libgarden [tier A]
+    void GetPositionTo(ssys::ma::Vec3& out, math::Angle16 angle, f32 distance,
+                       bool withHeight) const; // 0x0076330C | libgarden [tier A]
 
     // an actor of the process class as a child of parent at position with rotation (NULL for a parent of NULL)
     static oml::framework::Process* Create(ProcName name, oml::framework::Process* parent, u32 arg,
@@ -67,12 +68,12 @@ ASSERT_SIZE(Actor, 0x48);
 void CalcPositionAtAngle(nn::math::VEC3_* out, const nn::math::VEC3_* from, math::Angle16 angle, f32 distance); // 0x005D4EC4
 // out = from + offset turned by rotateY (a matrix of the rotation y with the translation from; out NULL: nothing;
 // a nop entry; name is ours)
-void AddRotatedOffset(nn::math::VEC3* out, const nn::math::VEC3* from, math::Angle16 rotateY,
-                const nn::math::VEC3* offset); // 0x005D4E20
+void AddRotatedOffset(ssys::ma::Vec3* out, const ssys::ma::Vec3* from, math::Angle16 rotateY,
+                const ssys::ma::Vec3* offset); // 0x005D4E20
 // the speed in xz that goes from from to to in frames (y 0; VEC3_ZERO for 0 frames; name is ours)
-void CalcMoveSpeed(nn::math::VEC3* out, const nn::math::VEC3* from, const nn::math::VEC3* to, u32 frames); // 0x005D5138
+void CalcMoveSpeed(ssys::ma::Vec3* out, const ssys::ma::Vec3* from, const ssys::ma::Vec3* to, u32 frames); // 0x005D5138
 // the same with the start speed y of a throw that reaches to in frames with gravity added each frame (name is ours)
-void CalcThrowSpeed(nn::math::VEC3* out, const nn::math::VEC3* from, const nn::math::VEC3* to, u32 frames,
+void CalcThrowSpeed(ssys::ma::Vec3* out, const ssys::ma::Vec3* from, const ssys::ma::Vec3* to, u32 frames,
                     f32 gravity); // 0x005D4FD4
 // out: distance from from towards to in xz, with the height of to (from itself when they meet) (name is ours)
 void CalcPositionTowards(nn::math::VEC3_* out, const nn::math::VEC3_* from, const nn::math::VEC3_* to,

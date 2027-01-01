@@ -14,7 +14,7 @@
 #include "math/dAngle16.h"
 #include "g3d/dSkeletalAnim.h"
 #include "g3d/dSkeletalModel.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 class Actor;
 namespace sead {
@@ -45,7 +45,7 @@ public:
         ThereminSound(); // 0x002AA6D0
         void Start(); // 0x002AA658
         // the listener of the sound is at the place of the player
-        void Update(const nn::math::VEC3* position, f32 distance); // 0x002AA670
+        void Update(const ssys::ma::Vec3* position, f32 distance); // 0x002AA670
         void Stop(); // 0x002AA6A8
 
         bool m_IsStarted; // 0x98
@@ -83,9 +83,9 @@ public:
         FlyingItem() {} // 0x0069456C
         ~FlyingItem(); // 0x00694580
 
-        nn::math::VEC3 position; // 0x00
-        nn::math::VEC3 target;   // 0x0C (its y is the lowest the item falls to)
-        nn::math::VEC3 velocity; // 0x18
+        ssys::ma::Vec3 position; // 0x00
+        ssys::ma::Vec3 target;   // 0x0C (its y is the lowest the item falls to)
+        ssys::ma::Vec3 velocity; // 0x18
         f32 scale;               // 0x24 grows from 0 to 1
         SvFgName item;           // 0x28 (empty: unused)
         u8 timer;                // 0x2C frames to fly
@@ -109,19 +109,19 @@ public:
     // the furniture actor of an item (NULL: the item has none or is not shown here; libgarden)
     static Actor* CreateFtrActor(const CreateFtrArg& arg); // 0x00690F8C | libgarden [tier A]
     // an item flies from the player to target (nothing without a manager)
-    static void ThrowItem(const SvFgName& item, const nn::math::VEC3& target); // 0x00691CC0
+    static void ThrowItem(const SvFgName& item, const ssys::ma::Vec3& target); // 0x00691CC0
     // the height above the place of a thrown item that the player looks at (AcFtr::BeginAppear)
     static const f32 THROW_TARGET_HEIGHT;
-    void StartFlyingItem(FlyingItem* items, const SvFgName& item, const nn::math::VEC3& target); // 0x00694594
+    void StartFlyingItem(FlyingItem* items, const SvFgName& item, const ssys::ma::Vec3& target); // 0x00694594
 
     // the nearest TV (its position and channel) and the nearest theremin to the players (position, distance and index of
     // its furniture actor; -1: none)
-    static void FindNearestTvAndTheremin(nn::math::VEC3* tvPosition, u8* channel, nn::math::VEC3* thereminPosition,
+    static void FindNearestTvAndTheremin(ssys::ma::Vec3* tvPosition, u8* channel, ssys::ma::Vec3* thereminPosition,
                                          f32* distance, s32* thereminIndex); // 0x0069427C
     // the result of a search for an item in front of the player (names are ours)
     struct SearchResult
     {
-        nn::math::VEC3 position; // 0x00 the center of the unit
+        ssys::ma::Vec3 position; // 0x00 the center of the unit
         SvFgName item;           // 0x0C
         SvFgName baseItem;       // 0x10 (the item the found one stands on; else the item itself)
         f32 radius;              // 0x14
@@ -132,9 +132,10 @@ public:
     // the furniture in front of the player at position looking at angle: the units in front, the own unit, the units
     // diagonally in front and the unit two in front are searched (index of the furniture actor; -2: an item on the
     // ground of the unit in front (no furniture actor there), -1: nothing)
-    static s32 SearchFtr(SearchResult* out, const nn::math::VEC3* position, math::Angle16 angle, u8 mode); // 0x00691A90
+    static s32 SearchFtr(SearchResult* out, const ssys::ma::Vec3* position, math::Angle16 angle, u8 mode); // 0x00691A90
     // the search at one unit (step: the index of the search order; -1: nothing)
-    static s32 SearchFtrAtUnit(SearchResult* out, s32 x, s32 z, u8 layer, const nn::math::VEC3* position, math::Angle16 angle,
+    static s32 SearchFtrAtUnit(SearchResult* out, s32 x, s32 z, u8 layer, const ssys::ma::Vec3* position,
+                               math::Angle16 angle,
                                u32 step, u8 mode); // 0x00692C38
     // the unit x, z can be reached from the unit fromX, fromZ (next to it, or nothing in the way along x or along z)
     static bool IsUnitReachable(s32 fromX, s32 fromZ, s32 x, s32 z); // 0x00692654
@@ -177,7 +178,8 @@ public:
     };
     // the furniture in front of position that can be used (AcFtr::GetPlacedUnit gives the point; once: only the unit
     // in front; SearchPointResult)
-    static u32 SearchPoint(PointResult* out, const nn::math::VEC3* position, math::Angle16 angle, bool once); // 0x006929C0
+    static u32 SearchPoint(PointResult* out, const ssys::ma::Vec3* position, math::Angle16 angle,
+                           bool once); // 0x006929C0
     // (ModuleIndoor) SearchPoint for the player (nothing without a player)
     static u32 SearchPointOfPlayer(PointResult* out, bool once); // 0x0069260C
 
@@ -188,7 +190,7 @@ public:
                           s32 playerZ, u32 direction, u32 step); // 0x006935D4
     // a place for the item in front of position looking at angle (the units like SearchFtr, all units of its shape and
     // four rotations; PlaceResult; wall items: the reason of most of the walls)
-    static s32 FindPlace(CreateFtrArg* out, const SvFgName* item, const nn::math::VEC3* position, math::Angle16 angle,
+    static s32 FindPlace(CreateFtrArg* out, const SvFgName* item, const ssys::ma::Vec3* position, math::Angle16 angle,
                          u32 unused); // 0x00692FDC
     // FindPlace in front of the player (PLACE_RESULT_NO_ROOM without a player)
     static s32 FindPlaceOfPlayer(CreateFtrArg* out, const SvFgName* item, u32 unused); // 0x0069222C
@@ -200,8 +202,8 @@ public:
 
     // the furniture at position is turned on / off (a bed outdoors: its hammock animation) with value as
     // AcFtr::SetAudioIgnoreMaster (player actions; flag: some chairs get the sound kind KIND_CHAIR_FOOL, else their own)
-    static void Func691D34(const nn::math::VEC3* position, bool flag, u32 value); // 0x00691D34
-    static void Func692088(const nn::math::VEC3* position, bool flag, u32 value); // 0x00692088
+    static void Func691D34(const ssys::ma::Vec3* position, bool flag, u32 value); // 0x00691D34
+    static void Func692088(const ssys::ma::Vec3* position, bool flag, u32 value); // 0x00692088
     // (ModuleShop) the furniture actors of kind 30/31 (AcFtrCloth/AcFtrStand of ModuleFtr; meanings unknown)
     static void* Func6922E0(void* actor); // 0x006922E0
     static void* Func692BEC(void* actor); // 0x00692BEC
@@ -242,10 +244,10 @@ public:
         ~CommonModel(); // 0x00694EF0
 
         // the animation starts at position with the rotation for owner (false: another owner moves)
-        bool StartPull(const nn::math::VEC3* position, const math::Angle16* rotation, const void* owner); // 0x00694CC4
-        bool StartPush(const nn::math::VEC3* position, const math::Angle16* rotation, const void* owner); // 0x00694D94
+        bool StartPull(const ssys::ma::Vec3* position, const math::Angle16* rotation, const void* owner); // 0x00694CC4
+        bool StartPush(const ssys::ma::Vec3* position, const math::Angle16* rotation, const void* owner); // 0x00694D94
         // the animation of owner goes on, out: the position of the bone (true: finished, the model is free)
-        bool Update(nn::math::VEC3* out, const void* owner); // 0x00694E64
+        bool Update(ssys::ma::Vec3* out, const void* owner); // 0x00694E64
 
         g3d::SkeletalModel model;     // 0x00
         g3d::SkeletalAnim anim;       // 0x0C

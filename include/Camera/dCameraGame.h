@@ -4,7 +4,7 @@
 #include "Ac/dAcNpcHandle.h"
 #include "Camera/dCameraBase.h"
 #include "nn/math/math_Vector2.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 class ICameraUpdater;
 
@@ -75,8 +75,8 @@ public:
             rotation[1] = 0;
         }
 
-        nn::math::VEC3 position;    // 0x00
-        nn::math::VEC3 offset;      // 0x0C
+        ssys::ma::Vec3 position;    // 0x00
+        ssys::ma::Vec3 offset;      // 0x0C
         u16 rotation[2];            // 0x18
         f32 distance;               // 0x1C
     };
@@ -110,7 +110,8 @@ public:
             // the state of the wall from the view volume, the eye (toEye: from the wall to the eye), the turn of the
             // camera and the zoom (the front wall shows only at the farthest zoom)
             void Update(const nw::math::Frustum* frustum, const nn::math::VEC2* normal, const nn::math::VEC2* toEye,
-                        const nn::math::VEC3* boxMin, const nn::math::VEC3* boxMax, s16 rotationY, u8 zoom); // 0x001A1E7C
+                        const ssys::ma::Vec3* boxMin, const ssys::ma::Vec3* boxMax, s16 rotationY,
+                            u8 zoom); // 0x001A1E7C
 
             f32 ratio;          // 0x0 0 hidden .. 1 shown (GetFadeRatio(frame))
             u8 frame;           // 0x4 0..10
@@ -179,7 +180,7 @@ public:
     struct TitleFlightPoint
     {
         u8 structure;               // 0x0 (stage::StructureId)
-        nn::math::VEC3 offset;      // 0x4
+        ssys::ma::Vec3 offset;      // 0x4
     };
 
     // the begin and update function of a state
@@ -221,7 +222,7 @@ public:
     void RevertUpwardTilt(); // 0x001A2698
     void StartUpwardTilt(); // 0x001A26AC
     // whether the eye of setting at position lies outside the room
-    bool IsOutsideRoom(const Setting* setting, const nn::math::VEC3* position); // 0x001A2740
+    bool IsOutsideRoom(const Setting* setting, const ssys::ma::Vec3* position); // 0x001A2740
 
     void UpdateStateUnknown4(); // 0x001A2880
     void UpdateStateTarget(); // 0x001A28C8
@@ -234,11 +235,12 @@ public:
     void BeginStateFocus(); // 0x001A2B94
     void BeginStateUnknown2(); // 0x001A2D0C
     // keeps position inside the field (the margins depend on the stage and the zoom)
-    void ClampToField(nn::math::VEC3* position); // 0x001A2EA8
+    void ClampToField(ssys::ma::Vec3* position); // 0x001A2EA8
     // the target placement for setting (the rotation offset turns it)
     void SetTarget(const Setting* setting); // 0x001A3200
     // the setting that follows the player at p and the position of the camera
-    void CalcFollowSetting(const nn::math::VEC3* p, Setting* out, nn::math::VEC3* position, const u16* rotation); // 0x001A3298
+    void CalcFollowSetting(const ssys::ma::Vec3* p, Setting* out, ssys::ma::Vec3* position,
+                           const u16* rotation); // 0x001A3298
     void UpdateStateUnknown7(); // 0x001A35B0
     void UpdateStateFollowNpc(); // 0x001A3638
     // (stage 1: setting 17, else 0) the rotation about x of the default setting
@@ -248,7 +250,7 @@ public:
     void BeginStateUnknown7(); // 0x001A3788
     void BeginStateFollowNpc(); // 0x001A37BC
     // keeps x inside the field (by s_ClampXMargin)
-    void ClampX(nn::math::VEC3* position); // 0x001A3880
+    void ClampX(ssys::ma::Vec3* position); // 0x001A3880
     // the player turns (left/right) and zooms (up/down) in STATE_DEFAULT, STATE_MANUAL and STATE_MANUAL_OVERVIEW
     void UpdateManual(); // 0x001A390C
     // STATE_SETTING_AT with the setting index at position
@@ -263,18 +265,19 @@ public:
     // the placement comes from updater (the demo cameras)
     void SetTargetInterface(ICameraUpdater* updater, s8 transition, u8 depthFlag); // 0x001A3F28
     // looks at position (not when it is too far from the player)
-    void FocusOn(const nn::math::VEC3* position); // 0x001A3FE0
+    void FocusOn(const ssys::ma::Vec3* position); // 0x001A3FE0
     // turns the camera back while its eye lies outside the room
-    void FitInRoom(Setting* setting, nn::math::VEC3* position, const nn::math::VEC3* base, const nn::math::VEC3* p); // 0x001A4074
+    void FitInRoom(Setting* setting, ssys::ma::Vec3* position, const ssys::ma::Vec3* base,
+                   const ssys::ma::Vec3* p); // 0x001A4074
     void UpdateStateUnknown10(); // 0x001A4290
     void UpdateStateUnknown12(); // 0x001A4388
     void UpdateStateManualOverview(); // 0x001A44F8
     void UpdateStateUnknown6(); // 0x001A44FC
     void UpdateStateTurnTo(); // 0x001A4544
     // the turn that keeps the focus target in view from p
-    s16 CalcRotationOffset(const nn::math::VEC3* p); // 0x001A4548
+    s16 CalcRotationOffset(const ssys::ma::Vec3* p); // 0x001A4548
     // the distance of position from the player (z counts 1.5 times; 321 without a player)
-    f32 GetDistanceTo(const nn::math::VEC3* position); // 0x001A46A0
+    f32 GetDistanceTo(const ssys::ma::Vec3* position); // 0x001A46A0
     void BeginStateUnknown10(); // 0x001A4780
     void BeginStateUnknown12(); // 0x001A482C
     void BeginStateManualOverview(); // 0x001A4880
@@ -283,7 +286,7 @@ public:
     void EndState12(); // 0x001A4B7C
     void EndState25(); // 0x001A4B90
     // FocusOn that updates the target in STATE_FOCUS
-    void FocusOnUpdate(const nn::math::VEC3* position); // 0x001A4BB8
+    void FocusOnUpdate(const ssys::ma::Vec3* position); // 0x001A4BB8
     void UpdateStateUnknown15(); // 0x001A4D3C
     void UpdateStateUnknown8(); // 0x001A4D84
     void UpdateStateUnknown14(); // 0x001A4DF0
@@ -292,7 +295,7 @@ public:
     // the setting from the table turned by rotation (NULL: by the rotation index)
     void GetSetting(Setting* out, u8 index, const u16* rotation); // 0x001A4E58
     // the point between a and b
-    nn::math::VEC3 Midpoint(const nn::math::VEC3* a, const nn::math::VEC3* b); // 0x001A4EBC
+    ssys::ma::Vec3 Midpoint(const ssys::ma::Vec3* a, const ssys::ma::Vec3* b); // 0x001A4EBC
     void BeginStateUnknown15(); // 0x001A4F24
     void BeginStateUnknown8(); // 0x001A4F50
     void BeginStateUnknown14(); // 0x001A4F84
@@ -301,7 +304,7 @@ public:
     // eases the placement towards m_To; the ratio of the transition (1 when there is none)
     f32 UpdateTransition(); // 0x001A51C4
     // keeps x and z inside the field (Downtown)
-    void ClampXZ(nn::math::VEC3* position); // 0x001A5434
+    void ClampXZ(ssys::ma::Vec3* position); // 0x001A5434
     void UpdateStateUnknown16(); // 0x001A552C
     // (returns 2)
     f32 GetUnknown2(); // 0x001A5530
@@ -311,13 +314,13 @@ public:
     void StartState12(); // 0x001A5774
     void StartState25(); // 0x001A5788
     void ChangeState(u8 state, s8 transition); // 0x001A57E0
-    void StartState24(const nn::math::VEC3* position); // 0x001A57EC
+    void StartState24(const ssys::ma::Vec3* position); // 0x001A57EC
     // (member function pointer) the direction of the room (not every direction in the museum rooms 75, 76, 78, 79)
     bool SetRoomDirection(u8 direction); // 0x001A5854
     // the line beyond which IsBeyondDepth is true: at the target of m_To
     void SetDepthLine(); // 0x001A58B8
     // FocusOn without a transition
-    void FocusOnImmediate(const nn::math::VEC3* position); // 0x001A5988
+    void FocusOnImmediate(const ssys::ma::Vec3* position); // 0x001A5988
     void UpdateStateCampPan(); // 0x001A5BE4
     void UpdateStateCampScroll(); // 0x001A5D0C
     void UpdateStateUnknown21(); // 0x001A5E8C
@@ -331,20 +334,20 @@ public:
     void BeginStateUnknown11(); // 0x001A6358
     void BeginStateTitleFlight(); // 0x001A638C
     // keeps x and z inside the field with wide margins (the exhibition entrance)
-    void ClampWide(nn::math::VEC3* position); // 0x001A641C
+    void ClampWide(ssys::ma::Vec3* position); // 0x001A641C
     void EndState26(); // 0x001A6594
     void StartState17(); // 0x001A6510
     void StartState13(); // 0x001A6550
     // FocusOn with a second position (on the camping ground the camera looks past the player at other)
-    void FocusOnWith(const nn::math::VEC3* position, const nn::math::VEC3* other); // 0x001A65B4
+    void FocusOnWith(const ssys::ma::Vec3* position, const ssys::ma::Vec3* other); // 0x001A65B4
     void StartState16(); // 0x001A66F0
     // turns the other way round (or not at all) when the rotation offset brings the eye outside the room
     void FlipRotationOffset(); // 0x001A6724
     // m_To follows p at a distance of 16
-    void Follow(const nn::math::VEC3* p); // 0x001A6764
-    void SetTargetPosition(const nn::math::VEC3* position); // 0x001A6840
+    void Follow(const ssys::ma::Vec3* p); // 0x001A6764
+    void SetTargetPosition(const ssys::ma::Vec3* position); // 0x001A6840
     // moves out by the part of value beyond the edge of the room (or clamps value)
-    void PushFromRoomEdge(nn::math::VEC3* out, f32* value, bool isClamped, f32 eye, f32 max, f32 min); // 0x001A6868
+    void PushFromRoomEdge(ssys::ma::Vec3* out, f32* value, bool isClamped, f32 eye, f32 max, f32 min); // 0x001A6868
     // the title flight from a random structure (isPlaced: the camera starts there)
     void StartTitleFlight(bool isPlaced); // 0x001A69A0
     // (member function pointers of UpdateManual)
@@ -353,12 +356,12 @@ public:
     void SetSettingFixed(u8 depthFlag); // 0x001A6ACC
     // (returns 100)
     static s32 GetUnknown100(); // 0x001A6B58
-    void FocusOn2(const nn::math::VEC3* position); // 0x001A6B60
+    void FocusOn2(const ssys::ma::Vec3* position); // 0x001A6B60
 
     // (inline copies) whether pos lies beyond the depth line (size: of the object)
-    bool IsBeyondDepth(const nn::math::VEC3* position, f32 size) const; // 0x0070B2CC
+    bool IsBeyondDepth(const ssys::ma::Vec3* position, f32 size) const; // 0x0070B2CC
     f32 GetWallAlpha(const void* unused, s16 angle) const; // 0x0070B318
-    bool IsBeyondDepthRotated(const nn::math::VEC3* position, f32 size) const; // 0x0070B350
+    bool IsBeyondDepthRotated(const ssys::ma::Vec3* position, f32 size) const; // 0x0070B350
     bool IsWallAlphaLow(const void* unused, s16 angle) const; // 0x0070B404
     // the frames left of the transition (or of the next one)
     u32 GetTransitionFramesLeft() const; // 0x0070B494
@@ -405,14 +408,14 @@ public:
     // (the title flight)
     s16 m_TitleTimer;                       // 0x03C
     s16 m_TitlePoint;                       // 0x03E
-    nn::math::VEC3 m_TitleTarget;           // 0x040
+    ssys::ma::Vec3 m_TitleTarget;           // 0x040
     f32 m_TitleSpeed;                       // 0x04C
     WallFader m_WallFader;                  // 0x050
     AcNpcHandle m_Npc;                      // 0x0A0 (STATE_FOLLOW_NPC)
-    nn::math::VEC3 m_FocusTarget;           // 0x0A8
-    nn::math::VEC3 m_DepthLine;             // 0x0B4
-    nn::math::VEC3 m_SettingPosition;       // 0x0C0 (STATE_SETTING_AT)
-    nn::math::VEC3 m_FollowBase;            // 0x0CC
+    ssys::ma::Vec3 m_FocusTarget;           // 0x0A8
+    ssys::ma::Vec3 m_DepthLine;             // 0x0B4
+    ssys::ma::Vec3 m_SettingPosition;       // 0x0C0 (STATE_SETTING_AT)
+    ssys::ma::Vec3 m_FollowBase;            // 0x0CC
     nn::math::VEC2 m_RoomMin;               // 0x0D8 (x, z)
     nn::math::VEC2 m_RoomMax;               // 0x0E0
     nn::math::VEC2 m_RoomCorner;            // 0x0E8 the inner corner of an L-shaped room (else m_RoomMin)

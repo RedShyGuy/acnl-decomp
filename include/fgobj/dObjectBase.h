@@ -5,7 +5,7 @@
 #include "g3d/dSkeletalModel.h"
 #include "graphic/dShadow.h"
 #include "math/dAngle16.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "ssys/ma/dHeapAllocator.h"
 #include "ssys/st/dListNodePriorityBase.h"
 #include "Item/item_Api.h"
@@ -174,9 +174,9 @@ public:
     s32 m_X;                                    // 0x028 the unit (-1: none)
     s32 m_Z;                                    // 0x02C
     s32 m_BlockHandle;                          // 0x030 (-1: none; UpdateBlockHandle)
-    nn::math::VEC3 m_UnitPosition;              // 0x034 the centre of the unit with its height
-    nn::math::VEC3 m_Position;                  // 0x040
-    nn::math::VEC3 m_DrawPosition;              // 0x04C on the curve of the world
+    ssys::ma::Vec3 m_UnitPosition;              // 0x034 the centre of the unit with its height
+    ssys::ma::Vec3 m_Position;                  // 0x040
+    ssys::ma::Vec3 m_DrawPosition;              // 0x04C on the curve of the world
     g3d::SkeletalModel m_Model;                 // 0x058
     SvFgName m_Item;                            // 0x064
     u32 m_Flags;                                // 0x068 Flag

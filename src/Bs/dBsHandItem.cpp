@@ -1,4 +1,5 @@
 #include "Bs/dBsHandItem.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerApi.h"
 #include "Ac/dAcNpc.h"
 #include "Ac/dAcPlayer.h"
@@ -48,7 +49,7 @@ const f32 MIN_DRAW_SCALE = 0.05f;
 // the shadow size of the drawn item
 const f32 SHADOW_SIZE = 8.0f;
 
-inline void Copy(nn::math::VEC3* out, const nn::math::VEC3& v)
+inline void Copy(ssys::ma::Vec3* out, const ssys::ma::Vec3& v)
 {
     out->x = v.x;
     out->y = v.y;
@@ -56,11 +57,11 @@ inline void Copy(nn::math::VEC3* out, const nn::math::VEC3& v)
 }
 
 // out goes to target by rate
-inline void Lerp(nn::math::VEC3* out, const nn::math::VEC3& target, f32 rate)
+inline void Lerp(ssys::ma::Vec3* out, const ssys::ma::Vec3& target, f32 rate)
 {
-    const nn::math::VEC3 a(out->x * (1.0f - rate), out->y * (1.0f - rate), out->z * (1.0f - rate));
-    const nn::math::VEC3 b(target.x * rate, target.y * rate, target.z * rate);
-    const nn::math::VEC3 sum(a.x + b.x, a.y + b.y, a.z + b.z);
+    const ssys::ma::Vec3 a(out->x * (1.0f - rate), out->y * (1.0f - rate), out->z * (1.0f - rate));
+    const ssys::ma::Vec3 b(target.x * rate, target.y * rate, target.z * rate);
+    const ssys::ma::Vec3 sum(a.x + b.x, a.y + b.y, a.z + b.z);
     Copy(out, sum);
 }
 
@@ -72,9 +73,9 @@ inline f32 Clamp(f32 value, f32 min, f32 max)
     return value > max ? max : value;
 }
 
-inline const nn::math::VEC3* GetActorPosition(const Actor* actor)
+inline const ssys::ma::Vec3* GetActorPosition(const Actor* actor)
 {
-    return static_cast<const nn::math::VEC3*>(&actor->m_Position);
+    return static_cast<const ssys::ma::Vec3*>(&actor->m_Position);
 }
 
 inline AcPlayer* GetPlayer(u32 player)
@@ -83,13 +84,13 @@ inline AcPlayer* GetPlayer(u32 player)
 }
 
 // the left hand of the player / of an NPC (false: none)
-inline bool GetPlayerHand(nn::math::VEC3* out, u32 player)
+inline bool GetPlayerHand(ssys::ma::Vec3* out, u32 player)
 {
     HumanModel* model = PlayerGetHumanModel(player & 0xFF);
     return model != NULL && model->GetBonePosition(out, model->m_BoneIndices[HumanModel::BONE_L_HAND], true);
 }
 
-inline bool GetNpcHand(nn::math::VEC3* out, const AcNpc* npc)
+inline bool GetNpcHand(ssys::ma::Vec3* out, const AcNpc* npc)
 {
     if (npc == NULL) {
         return false;
@@ -98,7 +99,7 @@ inline bool GetNpcHand(nn::math::VEC3* out, const AcNpc* npc)
 }
 
 // the mouth of an NPC (false: none)
-inline bool GetMouth(nn::math::VEC3* out, AcNpc* npc)
+inline bool GetMouth(ssys::ma::Vec3* out, AcNpc* npc)
 {
     if (npc == NULL) {
         return false;
@@ -107,7 +108,7 @@ inline bool GetMouth(nn::math::VEC3* out, AcNpc* npc)
     if (!npc->m_pModel->GetBoneMatrix(&matrix, npc->m_pModel->m_BoneIndices[HumanModel::BONE_FEEL], false)) {
         return false;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     if (!npc->m_Action.m_Emoticon.m_Effects.GetJointPosition(&position, "mouth", 0)) {
         Copy(&position, VEC3_ZERO);
     }
@@ -117,7 +118,7 @@ inline bool GetMouth(nn::math::VEC3* out, AcNpc* npc)
 }
 
 // a fish or sea creature reaches the ground: target is raised by what is missing to its depth
-inline void AdjustFishHeight(nn::math::VEC3* target, const BsHandItem::Item* item, const nn::math::VEC3& hand,
+inline void AdjustFishHeight(ssys::ma::Vec3* target, const BsHandItem::Item* item, const ssys::ma::Vec3& hand,
                                            f32 depth, f32 ground)
 {
     const f32 height = hand.y - ground;
@@ -132,18 +133,18 @@ inline void AdjustFishHeight(nn::math::VEC3* target, const BsHandItem::Item* ite
 // the target of VanishNpc / VanishNpc2 (false: no NPC)
 inline bool VanishIntoNpc(BsHandItem::Item* item, AcNpc* npc)
 {
-    nn::math::VEC3 hand;
+    ssys::ma::Vec3 hand;
     if (!GetNpcHand(&hand, npc)) {
         return false;
     }
-    nn::math::VEC3 offset;
+    ssys::ma::Vec3 offset;
     if (item->m_HoldKind == BsHandItem::Item::HOLD_KIND_FISH && npc->GetHandOffset(&offset, true)) {
         ssys::ma::RotateY(&offset, npc->m_Rotation.y);
         sead::Vector3CalcCtr<f32>::add(item->m_Target, hand, offset);
     } else {
         Copy(&item->m_Target, hand);
     }
-    nn::math::VEC3 target;
+    ssys::ma::Vec3 target;
     sead::Vector3CalcCtr<f32>::add(target, item->m_Target, item->m_Offset);
     item->MoveTo(&target, item->m_MoveFrames);
     return true;
@@ -222,13 +223,13 @@ bool BsHandItem::Start(u32 index, const SvFgName* name, AcNpc* npc, u8 state, f3
     Item* item = &m_Items[index];
     StartItem(item, index, name, npc, NULL, npc, state, scale, holdKind, drawer);
     // the plane to the player, else to a place in front of the NPC
-    nn::math::VEC3 position;
-    const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+    ssys::ma::Vec3 position;
+    const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
     if (player != NULL) {
         Copy(&position, *player);
     } else {
         Copy(&position, *GetActorPosition(npc));
-        nn::math::VEC3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 1.5f);
+        ssys::ma::Vec3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 1.5f);
         ssys::ma::RotateY(&offset, npc->m_Rotation.y);
         sead::Vector3CalcCtr<f32>::add(position, position, offset);
     }
@@ -237,7 +238,7 @@ bool BsHandItem::Start(u32 index, const SvFgName* name, AcNpc* npc, u8 state, f3
 }
 
 // 0x0018FE50 (name is ours)
-bool BsHandItem::SetPlane(u32 index, AcNpc* npc, const nn::math::VEC3* a, const nn::math::VEC3* b)
+bool BsHandItem::SetPlane(u32 index, AcNpc* npc, const ssys::ma::Vec3* a, const ssys::ma::Vec3* b)
 {
     if (index < ITEM_NUM) {
         Item* item = &m_Items[index];
@@ -358,12 +359,12 @@ void BsHandItem::Item::SetState(u8 state)
 // 0x001C9E94 (name is ours)
 void BsHandItem::Item::MoveMouth()
 {
-    nn::math::VEC3 mouth;
+    ssys::ma::Vec3 mouth;
     if (!GetMouth(&mouth, m_Npc.GetNpc())) {
         return;
     }
     // (the mouth itself is not used)
-    const nn::math::VEC3 target = m_Target;
+    const ssys::ma::Vec3 target = m_Target;
     MoveTo(&target, m_MoveFrames);
     if (m_MoveFrames > 0) {
         m_MoveFrames--;
@@ -373,11 +374,11 @@ void BsHandItem::Item::MoveMouth()
 // 0x001C9F5C (name is ours)
 void BsHandItem::Item::MovePlayer()
 {
-    nn::math::VEC3 hand;
+    ssys::ma::Vec3 hand;
     if (!GetPlayerHand(&hand, m_Player)) {
         return;
     }
-    nn::math::VEC3 target;
+    ssys::ma::Vec3 target;
     switch (m_HoldKind) {
     case HOLD_KIND_HAND:
         Copy(&target, hand);
@@ -394,12 +395,12 @@ void BsHandItem::Item::MovePlayer()
         break;
     }
     case HOLD_KIND_BODY: {
-        nn::math::VEC3 offset(0.0f, 0.0f, 17.0f);
+        ssys::ma::Vec3 offset(0.0f, 0.0f, 17.0f);
         const AcPlayer* player = GetPlayer(m_Player);
         if (player != NULL) {
             HumanModel* model = PlayerGetHumanModel(m_Player & 0xFF);
             if (model != NULL) {
-                nn::math::VEC3 base;
+                ssys::ma::Vec3 base;
                 model->GetBonePosition(&base, model->m_BoneIndices[HumanModel::BONE_BASE], true);
                 offset.y += -5.0f;
                 ssys::ma::RotateY(&offset, player->m_Rotation.y);
@@ -428,17 +429,17 @@ void BsHandItem::Item::MovePlayer()
 void BsHandItem::Item::MoveNpc2()
 {
     const AcNpc* npc = m_Npc2.GetNpc();
-    nn::math::VEC3 hand;
+    ssys::ma::Vec3 hand;
     if (!GetNpcHand(&hand, npc)) {
         return;
     }
-    nn::math::VEC3 target;
+    ssys::ma::Vec3 target;
     switch (m_HoldKind) {
     case HOLD_KIND_HAND:
         Copy(&target, hand);
         break;
     case HOLD_KIND_HAND_3: {
-        nn::math::VEC3 offset(0.0f, -3.0f, 3.0f);
+        ssys::ma::Vec3 offset(0.0f, -3.0f, 3.0f);
         ssys::ma::RotateY(&offset, npc->m_Rotation.y);
         Copy(&target, hand);
         target.x += offset.x;
@@ -595,7 +596,7 @@ void BsHandItem::Item::VanishPlayer()
     if (!GetPlayerHand(&m_Target, m_Player)) {
         return;
     }
-    nn::math::VEC3 target;
+    ssys::ma::Vec3 target;
     sead::Vector3CalcCtr<f32>::add(target, m_Target, m_Offset);
     MoveTo(&target, m_MoveFrames);
     if (m_MoveFrames > 0) {
@@ -693,7 +694,7 @@ void BsHandItem::Item::UpdateNpcAppear()
 // 0x001CAD9C (name is ours)
 void BsHandItem::Item::UpdateFree()
 {
-    const nn::math::VEC3 target = m_Target;
+    const ssys::ma::Vec3 target = m_Target;
     MoveTo(&target, m_MoveFrames);
     if (m_MoveFrames > 0) {
         m_MoveFrames--;
@@ -763,7 +764,7 @@ void BsHandItem::Item::EnterEnd()
 // 0x001CAF6C (name is ours)
 void BsHandItem::Item::UpdateToFree()
 {
-    const nn::math::VEC3 target = m_Target;
+    const ssys::ma::Vec3 target = m_Target;
     MoveTo(&target, m_MoveFrames);
     if (m_MoveFrames > 0) {
         m_MoveFrames--;
@@ -802,9 +803,9 @@ void BsHandItem::Item::EnterPlayerAppear()
     if (player != NULL && m_HoldKind == HOLD_KIND_FISH) {
         // the fish is held on the side that the camera sees
         const BsCamera* camera = BsCamera::s_pInstance;
-        nn::math::VEC3 front(0.0f, 0.0f, -1.0f);
-        nn::math::VEC3 left(-1.0f, 0.0f, 0.0f);
-        nn::math::VEC3 direction(0.0f, 0.0f, 1.0f);
+        ssys::ma::Vec3 front(0.0f, 0.0f, -1.0f);
+        ssys::ma::Vec3 left(-1.0f, 0.0f, 0.0f);
+        ssys::ma::Vec3 direction(0.0f, 0.0f, 1.0f);
         ssys::ma::RotateY(&direction, player->m_Rotation.y);
         if (camera != NULL) {
             const s16 angle = static_cast<s16>(camera->m_pCamera->m_Rotation[1]);
@@ -968,7 +969,7 @@ void BsHandItem::Item::UpdateNpc2VanishLate()
 }
 
 // 0x001CB6D4 (name is ours)
-bool BsHandItem::Item::MoveTo(const nn::math::VEC3* target, s32 frames)
+bool BsHandItem::Item::MoveTo(const ssys::ma::Vec3* target, s32 frames)
 {
     if (frames > 0) {
         Lerp(&m_Position, *target, 1.0f / static_cast<f32>(frames));
@@ -982,17 +983,17 @@ bool BsHandItem::Item::MoveTo(const nn::math::VEC3* target, s32 frames)
 void BsHandItem::Item::MoveNpc()
 {
     const AcNpc* npc = m_Npc.GetNpc();
-    nn::math::VEC3 hand;
+    ssys::ma::Vec3 hand;
     if (!GetNpcHand(&hand, npc)) {
         return;
     }
-    nn::math::VEC3 target;
+    ssys::ma::Vec3 target;
     switch (m_HoldKind) {
     case HOLD_KIND_HAND:
         Copy(&target, hand);
         break;
     case HOLD_KIND_HAND_3: {
-        nn::math::VEC3 offset(0.0f, -3.0f, 3.0f);
+        ssys::ma::Vec3 offset(0.0f, -3.0f, 3.0f);
         ssys::ma::RotateY(&offset, npc->m_Rotation.y);
         Copy(&target, hand);
         target.x += offset.x;
@@ -1033,10 +1034,10 @@ BsHandItem::Item::~Item()
 inline BsHandItem::Plane::Plane() : m_Normal(VEC3_ZERO), m_Distance(0.0f) {}
 
 // 0x002B865C (name is ours)
-void BsHandItem::Plane::Set(const nn::math::VEC3* a, const nn::math::VEC3* b)
+void BsHandItem::Plane::Set(const ssys::ma::Vec3* a, const ssys::ma::Vec3* b)
 {
     const BsCamera* camera = BsCamera::s_pInstance;
-    nn::math::VEC3 view(0.0f, 0.0f, -1.0f);
+    ssys::ma::Vec3 view(0.0f, 0.0f, -1.0f);
     if (camera != NULL) {
         ssys::ma::RotateY(&view, math::Angle16::Make(static_cast<u16>(camera->m_pCamera->m_Rotation[1])));
     }
@@ -1048,25 +1049,25 @@ void BsHandItem::Plane::Set(const nn::math::VEC3* a, const nn::math::VEC3* b)
         m_Normal.z = 1.0f;
     }
     const f32 rate = 0.5f + (m_Normal.x * view.x + m_Normal.z * view.z) * 0.1f;
-    nn::math::VEC3 point;
+    ssys::ma::Vec3 point;
     sead::Vector3CalcCtr<f32>::multScalar(point, *a, 1.0f - rate);
     sead::Vector3CalcCtr<f32>::multScalarAdd(point, rate, *b, point);
     m_Distance = -(m_Normal.x * point.x) - m_Normal.z * point.z;
 }
 
 // 0x0070E6C4 (name is ours)
-bool BsHandItem::Item::CalcNpcTarget(nn::math::VEC3* out, f32 distance)
+bool BsHandItem::Item::CalcNpcTarget(ssys::ma::Vec3* out, f32 distance)
 {
     AcNpc* npc = m_Npc.GetNpc();
     if (npc == NULL) {
         return false;
     }
-    nn::math::VEC3 result(0.0f, 0.0f, 16.0f);
-    nn::math::VEC3 offset;
+    ssys::ma::Vec3 result(0.0f, 0.0f, 16.0f);
+    ssys::ma::Vec3 offset;
     if (!npc->GetHandOffset(&offset, m_HoldKind == HOLD_KIND_FISH)) {
         Copy(&offset, VEC3_ZERO);
     }
-    nn::math::VEC3 hand;
+    ssys::ma::Vec3 hand;
     if (m_HoldKind != HOLD_KIND_FRONT && GetNpcHand(&hand, m_Npc.GetNpc())) {
         if (m_HoldKind == HOLD_KIND_FISH) {
             f32 width, depth, height;
@@ -1096,20 +1097,20 @@ bool BsHandItem::Item::CalcNpcTarget(nn::math::VEC3* out, f32 distance)
 }
 
 // 0x0070E8F0 (name is ours)
-bool BsHandItem::Item::CalcMouthTarget(nn::math::VEC3* out, f32)
+bool BsHandItem::Item::CalcMouthTarget(ssys::ma::Vec3* out, f32)
 {
     AcNpc* npc = m_Npc.GetNpc();
     if (npc == NULL) {
         return false;
     }
-    nn::math::VEC3 result(0.0f, -6.0f, 16.0f);
-    nn::math::VEC3 offset = VEC3_ZERO;
-    nn::math::VEC3 side(1.0f, 0.0f, 0.0f);
-    nn::math::VEC3 mouth;
+    ssys::ma::Vec3 result(0.0f, -6.0f, 16.0f);
+    ssys::ma::Vec3 offset = VEC3_ZERO;
+    ssys::ma::Vec3 side(1.0f, 0.0f, 0.0f);
+    ssys::ma::Vec3 mouth;
     if (GetMouth(&mouth, m_Npc.GetNpc())) {
         // the mouth in the middle of the NPC
         ssys::ma::RotateY(&side, npc->m_Rotation.y);
-        nn::math::VEC3 difference;
+        ssys::ma::Vec3 difference;
         sead::Vector3CalcCtr<f32>::sub(difference, mouth, *GetActorPosition(npc));
         const f32 shift = -(difference.x * side.x) - difference.z * side.z;
         sead::Vector3CalcCtr<f32>::multScalarAdd(difference, shift, side, difference);
@@ -1135,19 +1136,19 @@ bool BsHandItem::Item::CalcMouthTarget(nn::math::VEC3* out, f32)
 }
 
 // 0x0070EB3C (name is ours)
-bool BsHandItem::Item::CalcPlayerTarget(nn::math::VEC3* out)
+bool BsHandItem::Item::CalcPlayerTarget(ssys::ma::Vec3* out)
 {
-    nn::math::VEC3 result(0.0f, 0.0f, 15.0f);
+    ssys::ma::Vec3 result(0.0f, 0.0f, 15.0f);
     const AcPlayer* player = GetPlayer(m_Player);
     if (player == NULL) {
         return false;
     }
-    nn::math::VEC3 hand;
+    ssys::ma::Vec3 hand;
     if (m_HoldKind != HOLD_KIND_FRONT && GetPlayerHand(&hand, m_Player)) {
         if (m_HoldKind == HOLD_KIND_FISH) {
             f32 width, depth, height;
             BsShowMgr::GetFishShowSize(&width, &depth, &height, &m_Item);
-            nn::math::VEC3 offset(m_Side == SIDE_RIGHT ? 3.0f : -3.0f, 0.0f, 3.0f);
+            ssys::ma::Vec3 offset(m_Side == SIDE_RIGHT ? 3.0f : -3.0f, 0.0f, 3.0f);
             offset.z += height * Clamp(m_Scale.x, 0.5f, 1.0f);
             ssys::ma::RotateY(&offset, player->m_Rotation.y);
             sead::Vector3CalcCtr<f32>::add(hand, hand, offset);
@@ -1171,18 +1172,18 @@ bool BsHandItem::Item::CalcPlayerTarget(nn::math::VEC3* out)
 }
 
 // 0x0070ED2C (name is ours)
-bool BsHandItem::Item::CalcNpc2Target(nn::math::VEC3* out, f32 distance)
+bool BsHandItem::Item::CalcNpc2Target(ssys::ma::Vec3* out, f32 distance)
 {
     AcNpc* npc = m_Npc2.GetNpc();
     if (npc == NULL) {
         return false;
     }
-    nn::math::VEC3 result(0.0f, 0.0f, 16.0f);
-    nn::math::VEC3 offset;
+    ssys::ma::Vec3 result(0.0f, 0.0f, 16.0f);
+    ssys::ma::Vec3 offset;
     if (!npc->GetHandOffset(&offset, m_HoldKind == HOLD_KIND_FISH)) {
         Copy(&offset, VEC3_ZERO);
     }
-    nn::math::VEC3 hand;
+    ssys::ma::Vec3 hand;
     // (the hand is that of the first NPC, also in the original)
     if (m_HoldKind != HOLD_KIND_FRONT && GetNpcHand(&hand, m_Npc.GetNpc())) {
         if (m_HoldKind == HOLD_KIND_FISH) {
@@ -1213,7 +1214,7 @@ bool BsHandItem::Item::CalcNpc2Target(nn::math::VEC3* out, f32 distance)
 }
 
 // 0x0071DCB0 (name is ours)
-void BsHandItem::Plane::Push(nn::math::VEC3* position, const nn::math::VEC3* base) const
+void BsHandItem::Plane::Push(ssys::ma::Vec3* position, const ssys::ma::Vec3* base) const
 {
     const f32 baseSide = m_Normal.x * base->x + m_Normal.z * base->z + m_Distance;
     const f32 side = m_Normal.x * position->x + m_Normal.z * position->z + m_Distance;

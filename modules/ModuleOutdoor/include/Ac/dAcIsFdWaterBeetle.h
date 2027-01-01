@@ -17,9 +17,11 @@ public:
     AcIsFdWaterBeetle(); // ModuleOutdoor.cro +0x0528F0 (import thunk 0x00150A48)
     virtual ~AcIsFdWaterBeetle(); // ModuleOutdoor.cro +0x052998 slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
-    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x052320, the table gets it from the import table of static.crs)
+    static bool Place(ssys::ma::Vec3* position, math::Angle16Vec3* rotation,
+                      u8 id); // (in ModuleOutdoor +0x052320, the table gets it from the import table of static.crs)
     // the place of an insect from the net states (g_InsectNetPlaceFuncs)
-    static void PlaceFromNet(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x052754, the table gets it from the import table of static.crs)
+    static void PlaceFromNet(ssys::ma::Vec3* position, math::Angle16Vec3* rotation,
+                             u8 id); // (in ModuleOutdoor +0x052754, the table gets it from the import table of static.crs)
 
     const AcInsectFieldSwim::Param* m_pParam; // 0x234 (OnSetup)
     s32 m_Frames;                             // 0x238 counts up to m_FrameLimit, then the state changes

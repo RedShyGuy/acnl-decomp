@@ -79,7 +79,7 @@ bool nn::nex::DataStoreClientTemplate<T>::GetObjectImpl(nn::nex::ProtocolCallCon
     qResult result = pJob->Initialize(pContext->m_Id, this, param, m_ThreadPriority, m_UsesHttps, m_HttpBufferSize, m_MinBytesPerSecond, m_MinTimeout, pListener,
                                       m_ChunkSize, pBuffer, bufferSize, getsMeta, pSize, NULL);
     if (result) {
-        Scheduler::GetInstance()->Queue(pJob, false);
+        Core::GetScheduler()->Queue(pJob, false);
         return true;
     }
     pJob->ReleaseRef();
@@ -102,7 +102,7 @@ bool nn::nex::DataStoreClientTemplate<T>::GetObjectImpl(nn::nex::ProtocolCallCon
     qResult result = pJob->Initialize(pContext->m_Id, this, param, m_ThreadPriority, m_UsesHttps, m_HttpBufferSize, m_MinBytesPerSecond, m_MinTimeout, pListener,
                                       m_ChunkSize, pBuffer, bufferSize, false, pSize, &reqGetInfo);
     if (result) {
-        Scheduler::GetInstance()->Queue(pJob, false);
+        Core::GetScheduler()->Queue(pJob, false);
         return true;
     }
     pJob->ReleaseRef();
@@ -126,7 +126,7 @@ bool nn::nex::DataStoreClientTemplate<T>::PostObjectImpl(nn::nex::ProtocolCallCo
     qResult result = pJob->Initialize(pContext->m_Id, this, param, m_ThreadPriority, m_UsesHttps, m_HttpBufferSize, m_MinBytesPerSecond, m_MinTimeout, pDataId,
                                       pListener, m_ChunkSize, pData, copiesData);
     if (result) {
-        Scheduler::GetInstance()->Queue(pJob, false);
+        Core::GetScheduler()->Queue(pJob, false);
         return true;
     }
     pJob->ReleaseRef();
@@ -148,7 +148,7 @@ bool nn::nex::DataStoreClientTemplate<T>::UpdateObjectImpl(nn::nex::ProtocolCall
     qResult result = pJob->Initialize(pContext->m_Id, this, param, m_ThreadPriority, m_UsesHttps, m_HttpBufferSize, m_MinBytesPerSecond, m_MinTimeout, pListener,
                                       m_ChunkSize, pData, copiesData);
     if (result) {
-        Scheduler::GetInstance()->Queue(pJob, false);
+        Core::GetScheduler()->Queue(pJob, false);
         return true;
     }
     pJob->ReleaseRef();
@@ -171,7 +171,7 @@ bool nn::nex::DataStoreClientTemplate<T>::CheckNotificationImpl(nn::nex::Protoco
     qResult result = pJob->Initialize(pContext->m_Id, this, m_ThreadPriority, m_MinTimeout, url, pUrl, lastDataId, pLastDataId, interval, pInterval, principalId,
                                       pIsLogicServerError, getsUrl);
     if (result) {
-        Scheduler::GetInstance()->Queue(pJob, false);
+        Core::GetScheduler()->Queue(pJob, false);
         return true;
     }
     pJob->ReleaseRef();
@@ -199,7 +199,7 @@ nn::nex::qResult nn::nex::DataStoreClientTemplate<T>::ReceiveNewArrivedObjectsIm
     JobDataStoreReceiveNewArrivedObjects<Traits>* pJob = new JobDataStoreReceiveNewArrivedObjects<Traits>();
     qResult result = pJob->Initialize(pContext->m_Id, this, this, m_ThreadPriority, m_UsesHttps, principalId, pState, listeners, pEventListener, pHasNext);
     if (result) {
-        Scheduler::GetInstance()->Queue(pJob, false);
+        Core::GetScheduler()->Queue(pJob, false);
         return qResult(RESULT_SUCCESS);
     }
     pContext->SignalFailure(result);
@@ -221,7 +221,7 @@ bool nn::nex::DataStoreClientTemplate<T>::GetRatingImpl(nn::nex::ProtocolCallCon
     JobDataStoreGetRating* pJob = new JobDataStoreGetRating();
     qResult result = pJob->Initialize(pContext->m_Id, this, dataId, pRatings, accessPassword);
     if (result) {
-        Scheduler::GetInstance()->Queue(pJob, false);
+        Core::GetScheduler()->Queue(pJob, false);
         return true;
     }
     pContext->SignalFailure(result);
@@ -244,7 +244,7 @@ bool nn::nex::DataStoreClientTemplate<T>::GetRatingsImpl(nn::nex::ProtocolCallCo
     JobDataStoreGetRating* pJob = new JobDataStoreGetRating();
     qResult result = pJob->Initialize(pContext->m_Id, this, dataIds, pRatings, pResults);
     if (result) {
-        Scheduler::GetInstance()->Queue(pJob, false);
+        Core::GetScheduler()->Queue(pJob, false);
         return true;
     }
     pContext->SignalFailure(result);
@@ -386,7 +386,7 @@ nn::nex::qResult nn::nex::DataStoreClientTemplate<T>::CheckNewArrivedObjects(
     JobDataStoreReceiveNewArrivedObjects<DataStoreApiVersionTraitsV1>* pJob = new JobDataStoreReceiveNewArrivedObjects<DataStoreApiVersionTraitsV1>();
     qResult result = pJob->Initialize(pContext->m_Id, this, m_ThreadPriority, principalId, pState, pEventListener, pHasNewObjects);
     if (result) {
-        Scheduler::GetInstance()->Queue(pJob, false);
+        Core::GetScheduler()->Queue(pJob, false);
         return qResult(RESULT_SUCCESS);
     }
     pContext->SignalFailure(result);

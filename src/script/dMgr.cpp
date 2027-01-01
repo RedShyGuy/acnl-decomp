@@ -1,14 +1,15 @@
 #include "script/dMgr.h"
+#include "script/dProject.h"
+#include "script/dStrMgr.h"
+#include "script/dMailMgr.h"
+#include "script/dUiMgr.h"
+#include "script/dHeaps.h"
 #include "script/dChoiceStandardWin.h"
 #include "script/dFlowSystem.h"
 #include "script/dITalkRecept.h"
-#include "script/dMailMgr.h"
 #include "script/dMailMgr_SingletonDisposer_.h"
 #include "script/dMgr_SingletonDisposer_.h"
-#include "script/dProject.h"
 #include "script/dProject_SingletonDisposer_.h"
-#include "script/dStrMgr.h"
-#include "script/dUiMgr.h"
 #include "script/dUiMgr_SingletonDisposer_.h"
 #include "script/dWordRes.h"
 #include "script/dRenderBase.h"
@@ -16,7 +17,6 @@
 #include "script/dRenderRuby.h"
 #include "script/dTalkSystem.h"
 #include "script/dTalkWin.h"
-#include "sead/seadExpHeap.h"
 #include "sead/seadNew.h"
 #include "time/time_Api.h"
 
@@ -27,42 +27,6 @@ namespace script {
 Mgr* Mgr::s_pInstance = NULL;
 // 0x0095EED0
 Mgr::SingletonDisposer_* Mgr::s_pSingletonDisposer = NULL;
-// 0x0095EEF4
-sead::Heap* Mgr::s_pLibmsHeap;
-// 0x0095EEF8
-sead::Heap* Mgr::s_pStaticHeap;
-// 0x0095EEFC
-sead::Heap* Mgr::s_pMsgHeap;
-// 0x0095EF00
-sead::Heap* Mgr::s_pMailHeap;
-// 0x0095EF04
-sead::Heap* Mgr::s_pFlowHeap;
-
-// 0x00120E2C (name is ours)
-void Mgr::CreateHeaps(sead::Heap* parent)
-{
-    s_pLibmsHeap = sead::ExpHeap::create(0x400, "ScriptHeapLibms", parent, sead::Heap::HEAP_DIRECTION_FORWARD, true);
-    s_pStaticHeap =
-        sead::ExpHeap::create(0x107C00, "ScriptHeapStatic", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
-    s_pMsgHeap = sead::ExpHeap::create(0x6B800, "ScriptHeapMsg", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
-    s_pMailHeap = sead::ExpHeap::create(0x25800, "ScriptHeapMail", parent, sead::Heap::HEAP_DIRECTION_FORWARD, true);
-    s_pFlowHeap = sead::ExpHeap::create(0xA000, "ScriptHeapFlow", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
-}
-
-// 0x0013987C (name is ours)
-void Mgr::DestroyHeaps()
-{
-    s_pLibmsHeap->destroy();
-    s_pLibmsHeap = NULL;
-    s_pStaticHeap->destroy();
-    s_pStaticHeap = NULL;
-    s_pMsgHeap->destroy();
-    s_pMsgHeap = NULL;
-    s_pMailHeap->destroy();
-    s_pMailHeap = NULL;
-    s_pFlowHeap->destroy();
-    s_pFlowHeap = NULL;
-}
 
 // 0x005EA318 (name after sead)
 Mgr* Mgr::createInstance(sead::Heap* heap)
@@ -180,14 +144,14 @@ namespace {
 // 0x005253E4 (name is ours)
 void* AllocMessageMemory(u32 size)
 {
-    return Mgr::s_pLibmsHeap->tryAlloc(size, 4);
+    return Heaps::s_pLibms->tryAlloc(size, 4);
 }
 
 // 0x005253C0 (name is ours)
 void FreeMessageMemory(void* ptr)
 {
     if (ptr != NULL) {
-        Mgr::s_pLibmsHeap->free(ptr);
+        Heaps::s_pLibms->free(ptr);
     }
 }
 } // namespace
@@ -212,7 +176,7 @@ bool Setup()
     }
     bool isReady = true;
     if (!project->m_Project.IsInitialized()) {
-        if (!project->m_Loader.Load(sead::SafeStringBase<char>("Script/CTR_GardenPlus.msbp"), Mgr::s_pStaticHeap, 0)) {
+        if (!project->m_Loader.Load(sead::SafeStringBase<char>("Script/CTR_GardenPlus.msbp"), Heaps::s_pStatic, 0)) {
             isReady = false;
         } else {
             project->m_Project.Initialize(project->m_Loader.GetData());
@@ -281,12 +245,6 @@ bool Setup()
         UiMgr::s_pInstance = uiMgr;
     }
     return isReady;
-}
-
-// 0x00120F7C
-u32 script::Mgr::GetHeapSize()
-{
-    return 0x1A3200;
 }
 
 // 0x00316BE8

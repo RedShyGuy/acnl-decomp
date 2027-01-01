@@ -4,7 +4,8 @@
 
 namespace fgobj {
 // 0x00592A70 slot 0x24 (name is ours)
-bool fgobj::ObjectOther::Refresh(const SvFgName* item, const nn::math::VEC3* position, const nn::math::VEC3* scale, s32 id)
+bool fgobj::ObjectOther::Refresh(const SvFgName* item, const ssys::ma::Vec3* position, const ssys::ma::Vec3* scale,
+                                 s32 id)
 {
     if (!Func2FE704(&m_Item, item)) {
         return false;
@@ -19,7 +20,8 @@ bool fgobj::ObjectOther::Refresh(const SvFgName* item, const nn::math::VEC3* pos
 }
 
 // 0x00592AD8 (name is ours)
-fgobj::ObjectOther* fgobj::ObjectOther::Create(const SvFgName& item, const nn::math::VEC3* position, const nn::math::VEC3* scale, s32 id,
+fgobj::ObjectOther* fgobj::ObjectOther::Create(const SvFgName& item, const ssys::ma::Vec3* position,
+                                               const ssys::ma::Vec3* scale, s32 id,
                                                f32 shadowSize, bool faceCameraIndoors, bool hasShadow, s16 rotateY, bool withFlag40000)
 {
     ObjectOther* other = NewObject<ObjectOther>(s_SmallHeaps, SMALL_HEAP_NUM);

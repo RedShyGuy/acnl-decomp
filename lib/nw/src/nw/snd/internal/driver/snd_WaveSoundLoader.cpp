@@ -10,7 +10,11 @@ namespace driver {
 // 0x004CD9B8 | fefates:callgraph [tier C]
 bool nw::snd::internal::driver::WaveSoundLoader::IsInUse()
 {
-    return !m_Task.m_Event.TryWait();
+    if (m_Task.m_Event.TryWait())
+    {
+        return false;
+    }
+    return true;
 }
 
 // 0x004CD9D4 | fefates:bytes [tier B]

@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "fgobj/dObjectMove.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 namespace fgobj {
 // An item that is thrown onto its unit: it grows to its size on the way, bounces once and lands (the class name is from
@@ -19,7 +19,7 @@ public:
     s32 Execute(); // 0x00594B58 slot 0x20
 
     // the flight from from to the position of the object (the target), starting at scale
-    void StartThrow(const nn::math::VEC3* from, f32 scale); // 0x00594AA4
+    void StartThrow(const ssys::ma::Vec3* from, f32 scale); // 0x00594AA4
     // the flight, the bounce and the shadow; true when it has landed
     bool Update(); // 0x00594900
 

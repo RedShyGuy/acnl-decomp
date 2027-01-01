@@ -13,7 +13,7 @@
 
 namespace hobj {
 // 0x00532C58 slot 0x14 (name is ours)
-void Tent::Update(const nn::math::VEC3* world, bool isPaused)
+void Tent::Update(const ssys::ma::Vec3* world, bool isPaused)
 {
     if (!m_Anim.IsFinished()) {
         m_Model.UpdateAnims();
@@ -75,12 +75,12 @@ bool Tent::Load()
 }
 
 // 0x0053313C (name is ours)
-void Tent::Initialize(u8 kind, const nn::math::VEC3* world)
+void Tent::Initialize(u8 kind, const ssys::ma::Vec3* world)
 {
     sead::Heap* parent = HeapInit::s_pStrcHeap;
     m_Allocator.CreateExpHeap(0x1600, parent, "hobj::Tent::Allocator", sead::Heap::HEAP_DIRECTION_FORWARD, false);
     // (here the body of Initialize is inline, not its out-of-line copy)
-    m_ResourceMgr.InitializeImpl(parent, 0xB400);
+    m_ResourceMgr.Initialize(parent, 0xB400);
     m_Kind = kind;
     m_Sound.Start(world);
 }

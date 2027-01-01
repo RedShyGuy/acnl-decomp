@@ -1,6 +1,5 @@
 #include "mutil/dBaseResourceMgr.h"
 #include "g3d/dResourceLoader.h"
-#include "mutil/dResourceLoaderMgr.h"
 #include "field/dFieldBuilderUtil.h"
 #include "mutil/dLoaderWrapper.h"
 
@@ -91,38 +90,18 @@ template mutil::BaseResourceMgr<mutil::LoaderWrapper, 62u>::ResourceNode::Resour
 template mutil::BaseResourceMgr<mutil::LoaderWrapper, 62u>::ResourceNode::~ResourceNode();
 
 // 0x008167FC (name is ours)
-template <>
-void BaseResourceMgr<g3d::ResourceLoader, 2u>::Initialize(sead::Heap* parent, u32 size)
-{
-    InitializeImpl(parent, size);
-}
+template bool BaseResourceMgr<g3d::ResourceLoader, 2u>::Initialize(sead::Heap* parent, u32 size);
 
 // 0x0081690C (name is ours)
-template <>
-ResourceKey BaseResourceMgr<g3d::ResourceLoader, 2u>::Load(const char* name)
-{
-    return LoadImpl(name);
-}
+template ResourceKey BaseResourceMgr<g3d::ResourceLoader, 2u>::Load(const char* name);
 
 // 0x00816B64 (name is ours)
-template <>
-ResourceKey BaseResourceMgr<g3d::ResourceLoader, 3u>::Load(const char* name)
-{
-    return LoadImpl(name);
-}
+template ResourceKey BaseResourceMgr<g3d::ResourceLoader, 3u>::Load(const char* name);
 
 // 0x00816DC8 (name is ours)
-template <>
-ResourceKey BaseResourceMgr<g3d::ResourceLoader, 4u>::Load(const char* name)
-{
-    return LoadImpl(name);
-}
+template ResourceKey BaseResourceMgr<g3d::ResourceLoader, 4u>::Load(const char* name);
 // 0x0081702C (name is ours)
-template <>
-ResourceKey BaseResourceMgr<LoaderWrapper, 20u>::Load(const char* name)
-{
-    return LoadImpl(name);
-}
+template ResourceKey BaseResourceMgr<LoaderWrapper, 20u>::Load(const char* name);
 
 // 0x00756AF0
 bool ResourceKey::operator==(const ResourceKey& other) const

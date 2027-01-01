@@ -5,7 +5,9 @@
 #include "g3d/dSkeletalModel.h"
 #include "hobj/dDoor.h"
 #include "hobj/dHouseBase.h"
-#include "mutil/dResourceLoaderMgr.h"
+#include "g3d/dResourceLoader.h"
+#include "mutil/dBaseResourceMgr.h"
+#include "mutil/dLoaderWrapper.h"
 #include "sead/seadHeap.h"
 #include "ssys/ma/dHeapAllocator.h"
 
@@ -30,12 +32,12 @@ public:
     virtual ~MyHouseMax(); // 0x005306A0 slot 0x00
 
     // the heaps (in the structure heap of HeapInit), the exterior and the door with its sound at world
-    void Initialize(const SvHouseExterior* exterior, const nn::math::VEC3* world); // 0x005301A4
+    void Initialize(const SvHouseExterior* exterior, const ssys::ma::Vec3* world); // 0x005301A4
 
     virtual bool Load(); // 0x0052FE3C slot 0x08
     virtual void Build(const void* houseData); // 0x0052F998 slot 0x0C
     virtual void Finalize(); // 0x005304B0 slot 0x10
-    virtual void Update(const nn::math::VEC3* world, bool isPaused); // 0x00530DBC slot 0x14
+    virtual void Update(const ssys::ma::Vec3* world, bool isPaused); // 0x00530DBC slot 0x14
     virtual void UpdateMatrix(const nn::math::MTX34& matrix); // 0x00530438 slot 0x18
     virtual void AddToScene(); // 0x00530418 slot 0x1C
     virtual void OpenDoor(bool isSecondAnim, netgame::PlayerNo player); // 0x005315A0 slot 0x20

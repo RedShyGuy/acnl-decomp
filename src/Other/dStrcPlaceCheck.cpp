@@ -117,7 +117,7 @@ inline bool StrcPlaceCheck::CoversUnit(const Vector2i& unit) const
     const Vector2i offset = unit - m_Origin;
     JmpUnit part;
     part = m_pData->units[offset.y][offset.x];
-    return part.GetAttributeInline() != FIELD_ATTRIBUTE_UNKNOWN_00;
+    return part.GetAttribute() != FIELD_ATTRIBUTE_UNKNOWN_00;
 }
 
 // 0x00715484
@@ -257,7 +257,7 @@ struct AcreKind1Test {
         if (bg == NULL) {
             return false;
         }
-        return Func6060E8(bg->GetNameInline()) == 1;
+        return Func6060E8(bg->GetName()) == 1;
     }
 
     FieldName name;

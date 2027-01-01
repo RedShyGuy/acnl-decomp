@@ -1,4 +1,5 @@
 #include "Ac/dAcInsectFieldStraight.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsInsectFieldMgrExtern.h"
 #include "Player/dPlayerApi.h"
 #include "field/dFdInfo.h"
@@ -45,13 +46,13 @@ bool AcInsectFieldStraight::GetAwayAngle(math::Angle16* angle, f32 radius)
         f32 sumZ = 0.0f;
         s32 num = 0;
         for (u32 i = 0; i < netgame::PLAYER_NO_MAX; i++) {
-            const nn::math::VEC3* player = PlayerGetActorPosition(static_cast<u8>(i), true);
+            const ssys::ma::Vec3* player = PlayerGetActorPosition(static_cast<u8>(i), true);
             if (player == NULL) {
                 continue;
             }
-            const nn::math::VEC3 offset = *player - m_Position;
+            const ssys::ma::Vec3 offset = *player - m_Position;
             if (radiusSq > offset.x * offset.x + offset.z * offset.z) {
-                const nn::math::VEC3 add = *player - m_Position;
+                const ssys::ma::Vec3 add = *player - m_Position;
                 num++;
                 sumX += add.x;
                 sumY += add.y;
@@ -67,11 +68,11 @@ bool AcInsectFieldStraight::GetAwayAngle(math::Angle16* angle, f32 radius)
         }
         angle->value = math::Angle16::Atan2(sumX, sumZ).value - 0x8000;
     } else {
-        const nn::math::VEC3* player = PlayerGetActorPosition(4, true);
+        const ssys::ma::Vec3* player = PlayerGetActorPosition(4, true);
         if (player == NULL) {
             return false;
         }
-        const nn::math::VEC3 offset = *player - m_Position;
+        const ssys::ma::Vec3 offset = *player - m_Position;
         const f32 distanceSq = offset.x * offset.x + offset.z * offset.z;
         if (!(radiusSq > distanceSq)) {
             return false;
@@ -124,14 +125,16 @@ bool AcInsectFieldStraight::SetStraightTarget(s16, f32 minDistance, f32 distance
     if (!GetAwayAngle(&m_Heading, distance)) {
         m_Heading.value = GetWanderAngle();
     }
-    nn::math::VEC3 offset(0.0f, 0.0f, distance);
+    ssys::ma::Vec3 offset(0.0f, 0.0f, distance);
     ssys::ma::RotateY(&offset, m_Heading);
-    m_TargetPosition = static_cast<const nn::math::VEC3&>(m_Position) + offset;
-    u32 result = TraceUnitLine(&m_TargetPosition, static_cast<const nn::math::VEC3*>(&m_Position), m_Fear.m_IsScared ? m_ScaredUnitTest : m_UnitTest);
+    m_TargetPosition = static_cast<const ssys::ma::Vec3&>(m_Position) + offset;
+    u32 result =
+        TraceUnitLine(&m_TargetPosition, static_cast<const ssys::ma::Vec3*>(&m_Position), m_Fear.m_IsScared
+                      ? m_ScaredUnitTest : m_UnitTest);
     if (result & UNIT_LINE_MOVED) {
         if (result & UNIT_LINE_STOPPED) {
             // not quite to where the line stops
-            nn::math::VEC3 line = m_TargetPosition - m_Position;
+            ssys::ma::Vec3 line = m_TargetPosition - m_Position;
             line.x *= 0.9f;
             line.y *= 0.9f;
             line.z *= 0.9f;
@@ -151,7 +154,7 @@ bool AcInsectFieldStraight::SetStraightTarget(s16, f32 minDistance, f32 distance
             m_TargetPosition.z += netgame::Func56671C(TARGET_JITTER);
             m_Heading = math::Angle16::Atan2(m_TargetPosition.x - m_Position.x, m_TargetPosition.z - m_Position.z);
         } else {
-            const nn::math::VEC3 line = m_TargetPosition - m_Position;
+            const ssys::ma::Vec3 line = m_TargetPosition - m_Position;
             const f32 length = sqrtf(line.x * line.x + line.z * line.z);
             if (length < minDistance) {
                 result = UNIT_LINE_BLOCKED;

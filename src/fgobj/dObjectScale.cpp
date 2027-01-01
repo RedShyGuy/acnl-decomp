@@ -1,4 +1,5 @@
 #include "fgobj/dObjectScale.h"
+#include "ssys/ma/dVec3.h"
 #include "Sv/dSvFgName.h"
 #include "fgobj/fgobj_Globals.h"
 
@@ -36,7 +37,7 @@ fgobj::ObjectScale* fgobj::ObjectScale::Create(const SvFgName& item, s32 x, s32 
     object->Setup(item, x, z, false);
     object->m_Frame = 0;
     object->m_KeepRequest = keepRequest;
-    nn::math::VEC3 scale(SCALE_START, SCALE_START, SCALE_START);
+    ssys::ma::Vec3 scale(SCALE_START, SCALE_START, SCALE_START);
     object->m_Model.SetScale(scale);
     object->m_Model.Update();
     if (object->m_Item.IsName(SvFgName::NAME_HOLE)) {
@@ -54,7 +55,7 @@ s32 fgobj::ObjectScale::Execute()
         return m_KeepRequest == true ? EXECUTE_FINISHED_KEEP_REQUEST : EXECUTE_FINISHED;
     }
     f32 s = s_ScaleScales[m_Frame];
-    nn::math::VEC3 scale(s, s, s);
+    ssys::ma::Vec3 scale(s, s, s);
     m_Model.SetScale(scale);
     m_Model.Update();
     m_Frame++;

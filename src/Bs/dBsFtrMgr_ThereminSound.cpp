@@ -1,4 +1,5 @@
 #include "Bs/dBsFtrMgr.h"
+#include "ssys/ma/dVec3.h"
 #include "Sound/sound_Extern.h"
 
 // 0x002AA6D0
@@ -14,10 +15,10 @@ void BsFtrMgr::ThereminSound::Start()
 }
 
 // 0x002AA670
-void BsFtrMgr::ThereminSound::Update(const nn::math::VEC3* position, f32 distance)
+void BsFtrMgr::ThereminSound::Update(const ssys::ma::Vec3* position, f32 distance)
 {
     // (the position relative to the camera)
-    nn::math::VEC3 relative;
+    ssys::ma::Vec3 relative;
     ToCameraSpace(&relative, position);
     SoundObjTheremin::Update(&relative, distance);
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcNpc.h"
 #include "nnmfolw/dFollower.h"
 
@@ -83,7 +84,7 @@ public:
     void vf_0x150(); // 0x006053E4 slot 0x150
     // the NPC is put at the position / at the center of the unit (vf_0xB8 with the kind 0 and the angle 0; the modules
     // and AcNpcSpShop::StartInitialize call them)
-    void SetPosition(const nn::math::VEC3* position); // 0x0060537C (name is ours)
+    void SetPosition(const ssys::ma::Vec3* position); // 0x0060537C (name is ours)
     void SetPositionToUnit(s32 x, s32 z); // 0x006053A4 (name is ours)
 
     // the NPC waits and then wanders around its place (m_WanderGoal: the position now)
@@ -101,7 +102,7 @@ public:
     void TurnToPlayer(); // 0x00605B38
     // a request to the own player with the angle from it to the NPC (PlayerStartWaitNpc)
     void Func605B94(); // 0x00605B94
-    // BsNpcMgr::s_State.unk00 and s_Unknown95115C are set when they are free (false: they are not; the NPC is not used)
+    // BsNpcMgr::s_Unknown951140 and s_Unknown95115C are set when they are free (false: they are not; the NPC is not used)
     bool SetNpcMgrState(u8 stage, const stage::NpcEntry* entry); // 0x00605BEC
     // the angle the NPC turns back to after a talk (an inline function of the original; its copy lies in the shared
     // code)
@@ -121,7 +122,7 @@ public:
     Counter m_WaitTimer;                         // 0x1D70 the frames until the next goal of the wandering
     Counter m_HeadTimer;                         // 0x1D74 the frames until the head swings again
     Counter m_StuckFrames;                       // 0x1D78 the frames the NPC is stuck at a wall
-    nn::math::VEC3 m_WanderGoal;               // 0x1D7C the goal of the wandering
+    ssys::ma::Vec3 m_WanderGoal;               // 0x1D7C the goal of the wandering
     u32 m_FailCount;                             // 0x1D88 the goals that could not be reached
     sead::DelegateR<AcNpcSp, bool> m_ReturnDelegate; // 0x1D8C &AcNpcSp::TurnToReturnAngle
     Angle m_ReturnAngle;                         // 0x1D9C

@@ -17,7 +17,7 @@ class StrcPlaceCheck
 {
 public:
     // the unit in front of position where a structure is built (always true)
-    static bool GetPlaceUnit(s32* x, s32* z, const nn::math::VEC3* position, u8 structure); // 0x002492F0
+    static bool GetPlaceUnit(s32* x, s32* z, const ssys::ma::Vec3* position, u8 structure); // 0x002492F0
 
     // the structure (stage StructureId) at the unit (mode 0..3, other values like 4)
     StrcPlaceCheck(s32 x, s32 z, u8 structure, u8 mode); // 0x0024A874

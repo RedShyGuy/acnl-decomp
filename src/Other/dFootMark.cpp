@@ -1,4 +1,5 @@
 #include "Other/dFootMark.h"
+#include "ssys/ma/dVec3.h"
 #include "field/dFdInfo.h"
 #include "field/dFieldAttribute.h"
 #include "math/dAngle16.h"
@@ -13,7 +14,7 @@ namespace {
 const f32 ALPHA_STEP = 0.1f;
 
 // a mark may be put on the part attribute of the unit (outdoors)
-inline bool CanPutOn(const nn::math::VEC3* position)
+inline bool CanPutOn(const ssys::ma::Vec3* position)
 {
     const FieldAttribute attribute = FdInfo::GetPartAttribute(*position, FIELD_NAME_CURRENT);
     if (attribute == FIELD_ATTRIBUTE_SOIL_14) {
@@ -41,21 +42,21 @@ const FootMark::Effects FootMark::s_Effects[KIND_NUM] = {
 };
 
 // 0x006A8ED4 (name is ours)
-bool FootMark::PutLeft(const nn::math::VEC3* position, const math::Angle16Vec3* rotate, s32 kind)
+bool FootMark::PutLeft(const ssys::ma::Vec3* position, const math::Angle16Vec3* rotate, s32 kind)
 {
-    const nn::math::VEC3 scale(1.0f, 1.0f, 1.0f);
+    const ssys::ma::Vec3 scale(1.0f, 1.0f, 1.0f);
     return Put(kind, s_Effects[kind].left, position, rotate, &scale);
 }
 
 // 0x006A8F1C (name is ours)
-bool FootMark::PutLeft(const nn::math::VEC3* position, const math::Angle16Vec3* rotate, const nn::math::VEC3* scale,
+bool FootMark::PutLeft(const ssys::ma::Vec3* position, const math::Angle16Vec3* rotate, const ssys::ma::Vec3* scale,
                        s32 kind)
 {
     return Put(kind, s_Effects[kind].left, position, rotate, scale);
 }
 
 // 0x006A8F4C (name is ours)
-bool FootMark::MoveLast(const nn::math::VEC3* position, const math::Angle16Vec3* rotate)
+bool FootMark::MoveLast(const ssys::ma::Vec3* position, const math::Angle16Vec3* rotate)
 {
     if (m_Marks[m_Index].GetEmitterSet() == NULL) {
         return false;
@@ -67,14 +68,14 @@ bool FootMark::MoveLast(const nn::math::VEC3* position, const math::Angle16Vec3*
 }
 
 // 0x006A8FC0 (name is ours)
-bool FootMark::PutRight(const nn::math::VEC3* position, const math::Angle16Vec3* rotate, s32 kind)
+bool FootMark::PutRight(const ssys::ma::Vec3* position, const math::Angle16Vec3* rotate, s32 kind)
 {
-    const nn::math::VEC3 scale(1.0f, 1.0f, 1.0f);
+    const ssys::ma::Vec3 scale(1.0f, 1.0f, 1.0f);
     return Put(kind, s_Effects[kind].right, position, rotate, &scale);
 }
 
 // 0x006A900C (name is ours)
-bool FootMark::PutRight(const nn::math::VEC3* position, const math::Angle16Vec3* rotate, const nn::math::VEC3* scale,
+bool FootMark::PutRight(const ssys::ma::Vec3* position, const math::Angle16Vec3* rotate, const ssys::ma::Vec3* scale,
                         s32 kind)
 {
     return Put(kind, s_Effects[kind].right, position, rotate, scale);
@@ -90,8 +91,8 @@ void FootMark::Initialize(s32 num)
 }
 
 // 0x006A9070 (name is ours)
-bool FootMark::Put(s32 kind, u32 effectId, const nn::math::VEC3* position, const math::Angle16Vec3* rotate,
-                   const nn::math::VEC3* scale)
+bool FootMark::Put(s32 kind, u32 effectId, const ssys::ma::Vec3* position, const math::Angle16Vec3* rotate,
+                   const ssys::ma::Vec3* scale)
 {
     bool result = false;
     nn::math::MTX34 matrix;
@@ -148,7 +149,7 @@ bool FootMark::Put(s32 kind, u32 effectId, const nn::math::VEC3* position, const
         SeadParticle::MakeGroundMatrix(&matrix, position, rotate, scale, true);
         m_Marks[0].SetMatrix(&matrix);
     }
-    const nn::math::VEC3 offset(0.0f, 0.0f, 0.0f);
+    const ssys::ma::Vec3 offset(0.0f, 0.0f, 0.0f);
     return m_Marks[0].EmitParticle(&offset);
 }
 

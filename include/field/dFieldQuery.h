@@ -4,7 +4,7 @@
 #include "field/dFieldRect.h"
 #include "field/dFieldTypes.h"
 #include "math/dAngle16.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "stage/stage_Api.h"
 #include "Sv/dSvHouse.h"
 #include "Sv/dSvModelHouseData.h"
@@ -40,7 +40,7 @@ extern const s32 s_RoomUnitBounds[6][5][4];
 void RestoreDefaultJmpUnits(const FieldRect* rect, FieldName field); // 0x006F90AC
 // (ModuleRealVillage) a triangle part of a unit within unitRadius units of position has the value 1 of the table
 // GetAttribute95E93E (meaning unknown)
-bool IsNearPart95E93EValue1(const nn::math::VEC3* position, s32 unitRadius); // 0x006F9384
+bool IsNearPart95E93EValue1(const ssys::ma::Vec3* position, s32 unitRadius); // 0x006F9384
 // (0x006C76D4) a rectangle of units (18, 10)..(18, 11) (meaning unknown)
 FieldRect Func6F9A08(); // 0x006F9A08
 // (0x002425D8, 0x00242A28) the unit (x, z) of the town is raised by 32 and gets the attribute FLOOR_02
@@ -48,7 +48,7 @@ void Func6F9E80(s32 x, s32 z); // 0x006F9E80
 // (0x006C76D4) a rectangle of units of the town on the side away from the sea (meaning unknown)
 FieldRect Func6FA0D0(); // 0x006FA0D0
 // the position of the way to the campground at the border of its acre (out unchanged without such an acre)
-void FindAutoCampAcrePosition(nn::math::VEC3* out); // 0x006FA28C
+void FindAutoCampAcrePosition(ssys::ma::Vec3* out); // 0x006FA28C
 // (ModuleIndoor) a fixed rectangle of room units (5, 8)..(10, 13); always true
 bool GetFixedRoomUnitBounds(s32* minX, s32* minZ, s32* maxX, s32* maxZ); // 0x006FA420
 // (0x006CBFB8) the object of the item at the unit is removed when the item is an object of the field (bit 3 of byte
@@ -61,14 +61,14 @@ void Func6FA944(s32 x, s32 z, Field* field); // 0x006FA944
 // (ModuleIndoor) the bounds of the units of the room of a house stage (s_RoomUnitBounds); false for no room
 bool GetRoomUnitBounds(s32* minX, s32* minZ, s32* maxX, s32* maxZ, stage::Name stage); // 0x006FACB8
 // (0x0024F3D0) the position of the way to the campground (GetAutoCampPosition) when the town has its acre
-void GetAutoCampPositionIfAny(nn::math::VEC3* out); // 0x006FAF80
+void GetAutoCampPositionIfAny(ssys::ma::Vec3* out); // 0x006FAF80
 // (VillageSpBook::UpdateFenceLock) true in a dream town and on the first day of the current player (not finished; false
 // without a current player)
 bool IsDreamOrFirstDay(); // 0x006CC80C
 // (ModuleOutdoor) a rectangle of units (43, 10)..(43, 12) (meaning unknown)
 FieldRect Func6FB020(); // 0x006FB020
 // the position of the way to the campground (FindAutoCampAcrePosition) when the town has its acre (out unchanged else)
-void GetAutoCampAcrePositionIfAny(nn::math::VEC3* position); // 0x006F9FF4
+void GetAutoCampAcrePositionIfAny(ssys::ma::Vec3* position); // 0x006F9FF4
 // the ground of the main room of a player house by its size and the other rooms (its doors)
 u16 GetMainRoomBgName(void* house); // 0x006FB2FC
 // (NpcSpTalkRecept::GetVoice) the rectangle of units 3 x 4 around GetAutoCampPosition

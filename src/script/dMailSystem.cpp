@@ -1,4 +1,5 @@
 #include "script/dMailSystem.h"
+#include "script/dHeaps.h"
 #include "script/dIMailRecept.h"
 #include "script/dMailInsert.h"
 #include "script/dMailMeasure.h"
@@ -6,6 +7,7 @@
 #include "script/dMailSeq.h"
 #include "script/dMgr.h"
 #include "script/dTalkSystem.h"
+#include "Other/dDebug.h"
 #include "Other/dRegion.h"
 #include "sead/seadStringFormatter.h"
 #include "time/time_Api.h"
@@ -17,23 +19,23 @@ namespace script {
 inline MailInsert::MailInsert(MailSystem* pOwner) : Insert(pOwner->m_pMeasure), m_pOwner(pOwner) {}
 
 // (inline)
-inline bool MailSystem::LoadFile()
+inline bool MessageFile::Load()
 {
-    return m_File.m_Loader.Load(m_File.m_Path, Mgr::s_pMailHeap, 0) && m_File.m_Loader.m_IsLoaded;
+    return m_Loader.Load(m_Path, Heaps::s_pMail, 0) && m_Loader.m_IsLoaded;
 }
 
 // (inline)
-inline bool MailSystem::MakeText(s32 label, bool (MailSeq::*func)(const char16* const* text))
+inline const char16* MailSystem::GetText(s32 label)
 {
     FormatLabelNumber(&m_Label, label);
-    const char16* text = static_cast<const char16*>(m_Message.GetTextByLabel(m_Label.getCString()));
-    return text != NULL && (m_pSeq->*func)(&text);
+    return static_cast<const char16*>(m_Message.GetTextByLabel(m_Label.getCString()));
 }
 
 // 0x00600F20 (name is ours)
 void MailSystem::State34()
 {
-    if (MakeText(m_pRecept->m_Labels[1], &MailSeq::RunText)) {
+    const char16* text = GetText(m_pRecept->m_Labels[1]);
+    if (text != NULL && m_pSeq->RunText(&text)) {
         m_pRecept->m_pBodyWord->Copy(m_pSeq->m_Text);
     } else {
         m_IsSuccess = 0;
@@ -44,15 +46,16 @@ void MailSystem::State34()
 // 0x00600FAC (name is ours)
 void MailSystem::State32()
 {
-    // (the label of the part: a debug log of the original, removed)
-    m_File.Set(m_pRecept->m_BodyFile, "Bbs");
+    const sead::SafeStringBase<char>& file = m_pRecept->m_BodyFile;
+    m_File.Set(file, "Bbs");
+    DebugTraceMessage(file, "Bbs", m_pRecept->m_Labels[1]);
     m_State = 33;
 }
 
 // 0x00600FF0 (name is ours)
 void MailSystem::State33()
 {
-    if (LoadFile()) {
+    if (m_File.Load()) {
         SetupMessage();
         m_State = 34;
     } else {
@@ -64,14 +67,19 @@ void MailSystem::State33()
 // 0x0060104C (name is ours)
 void MailSystem::State35()
 {
-    ReleaseFile();
+    if (m_Message.IsInitialized()) {
+        m_Message.Finalize();
+    }
+    MessageFile& file = m_File;
+    file.Clear();
     m_State = 36;
 }
 
 // 0x006010B8 (name is ours)
 void MailSystem::State14()
 {
-    if (MakeText(m_pRecept->m_Labels[0], &MailSeq::RunTo)) {
+    const char16* text = GetText(m_pRecept->m_Labels[0]);
+    if (text != NULL && m_pSeq->RunTo(&text)) {
         m_pRecept->m_pToWord->Copy(m_pSeq->m_Text);
         *m_pRecept->m_pToResult = m_pSeq->m_FirstLineLength;
     } else {
@@ -83,15 +91,16 @@ void MailSystem::State14()
 // 0x00601158 (name is ours)
 void MailSystem::State12()
 {
-    // (the label of the part: a debug log of the original, removed)
-    m_File.Set(m_pRecept->m_ToFile, "MailR/To");
+    const sead::SafeStringBase<char>& file = m_pRecept->m_ToFile;
+    m_File.Set(file, "MailR/To");
+    DebugTraceMessage(file, "MailR/To", m_pRecept->m_Labels[0]);
     m_State = 13;
 }
 
 // 0x006011AC (name is ours)
 void MailSystem::State13()
 {
-    if (LoadFile()) {
+    if (m_File.Load()) {
         SetupMessage();
         m_State = 14;
     } else {
@@ -103,7 +112,8 @@ void MailSystem::State13()
 // 0x00601208 (name is ours)
 void MailSystem::State30()
 {
-    if (MakeText(m_pRecept->m_Labels[4], &MailSeq::RunText)) {
+    const char16* text = GetText(m_pRecept->m_Labels[4]);
+    if (text != NULL && m_pSeq->RunText(&text)) {
         m_pRecept->m_pFromWord->Copy(m_pSeq->m_Text);
     } else {
         m_IsSuccess = 0;
@@ -114,15 +124,16 @@ void MailSystem::State30()
 // 0x00601294 (name is ours)
 void MailSystem::State28()
 {
-    // (the label of the part: a debug log of the original, removed)
-    m_File.Set(m_pRecept->m_FromFile, "MailR/From");
+    const sead::SafeStringBase<char>& file = m_pRecept->m_FromFile;
+    m_File.Set(file, "MailR/From");
+    DebugTraceMessage(file, "MailR/From", m_pRecept->m_Labels[4]);
     m_State = 29;
 }
 
 // 0x006012EC (name is ours)
 void MailSystem::State29()
 {
-    if (LoadFile()) {
+    if (m_File.Load()) {
         SetupMessage();
         m_State = 30;
     } else {
@@ -134,7 +145,8 @@ void MailSystem::State29()
 // 0x00601348 (name is ours)
 void MailSystem::State18()
 {
-    if (MakeText(m_pRecept->m_Labels[1], &MailSeq::RunText)) {
+    const char16* text = GetText(m_pRecept->m_Labels[1]);
+    if (text != NULL && m_pSeq->RunText(&text)) {
         m_pRecept->m_pBodyWord->Copy(m_pSeq->m_Text);
     } else {
         m_IsSuccess = 0;
@@ -145,15 +157,16 @@ void MailSystem::State18()
 // 0x006013D4 (name is ours)
 void MailSystem::State16()
 {
-    // (the label of the part: a debug log of the original, removed)
-    m_File.Set(m_pRecept->m_BodyFile, "MailR/MsgA");
+    const sead::SafeStringBase<char>& file = m_pRecept->m_BodyFile;
+    m_File.Set(file, "MailR/MsgA");
+    DebugTraceMessage(file, "MailR/MsgA", m_pRecept->m_Labels[1]);
     m_State = 17;
 }
 
 // 0x0060142C (name is ours)
 void MailSystem::State17()
 {
-    if (LoadFile()) {
+    if (m_File.Load()) {
         SetupMessage();
         m_State = 18;
     } else {
@@ -165,8 +178,9 @@ void MailSystem::State17()
 // 0x00601488 (name is ours)
 void MailSystem::State22()
 {
-    if (MakeText(m_pRecept->m_Labels[2], &MailSeq::RunText)) {
-        m_pRecept->m_pBodyWord->Copy(m_pSeq->m_Text);
+    const char16* text = GetText(m_pRecept->m_Labels[2]);
+    if (text != NULL && m_pSeq->RunText(&text)) {
+        m_pRecept->m_pBodyWord->Append(m_pSeq->m_Text);
     } else {
         m_IsSuccess = 0;
     }
@@ -176,15 +190,16 @@ void MailSystem::State22()
 // 0x00601514 (name is ours)
 void MailSystem::State20()
 {
-    // (the label of the part: a debug log of the original, removed)
-    m_File.Set(m_pRecept->m_BodyFile, "MailR/MsgB");
+    const sead::SafeStringBase<char>& file = m_pRecept->m_BodyFile;
+    m_File.Set(file, "MailR/MsgB");
+    DebugTraceMessage(file, "MailR/MsgB", m_pRecept->m_Labels[2]);
     m_State = 21;
 }
 
 // 0x0060156C (name is ours)
 void MailSystem::State21()
 {
-    if (LoadFile()) {
+    if (m_File.Load()) {
         SetupMessage();
         m_State = 22;
     } else {
@@ -196,8 +211,9 @@ void MailSystem::State21()
 // 0x006015C8 (name is ours)
 void MailSystem::State26()
 {
-    if (MakeText(m_pRecept->m_Labels[3], &MailSeq::RunText)) {
-        m_pRecept->m_pBodyWord->Copy(m_pSeq->m_Text);
+    const char16* text = GetText(m_pRecept->m_Labels[3]);
+    if (text != NULL && m_pSeq->RunText(&text)) {
+        m_pRecept->m_pBodyWord->Append(m_pSeq->m_Text);
     } else {
         m_IsSuccess = 0;
     }
@@ -207,15 +223,16 @@ void MailSystem::State26()
 // 0x00601654 (name is ours)
 void MailSystem::State24()
 {
-    // (the label of the part: a debug log of the original, removed)
-    m_File.Set(m_pRecept->m_BodyFile, "MailR/MsgC");
+    const sead::SafeStringBase<char>& file = m_pRecept->m_BodyFile;
+    m_File.Set(file, "MailR/MsgC");
+    DebugTraceMessage(file, "MailR/MsgC", m_pRecept->m_Labels[3]);
     m_State = 25;
 }
 
 // 0x006016AC (name is ours)
 void MailSystem::State25()
 {
-    if (LoadFile()) {
+    if (m_File.Load()) {
         SetupMessage();
         m_State = 26;
     } else {
@@ -227,14 +244,19 @@ void MailSystem::State25()
 // 0x00601708 (name is ours)
 void MailSystem::State15()
 {
-    ReleaseFile();
+    if (m_Message.IsInitialized()) {
+        m_Message.Finalize();
+    }
+    MessageFile& file = m_File;
+    file.Clear();
     m_State = 16;
 }
 
 // 0x00601774 (name is ours)
 void MailSystem::State2()
 {
-    if (MakeText(m_pRecept->m_Labels[0], &MailSeq::RunTo)) {
+    const char16* text = GetText(m_pRecept->m_Labels[0]);
+    if (text != NULL && m_pSeq->RunTo(&text)) {
         m_pRecept->m_pToWord->Copy(m_pSeq->m_Text);
         *m_pRecept->m_pToResult = m_pSeq->m_FirstLineLength;
     } else {
@@ -246,15 +268,16 @@ void MailSystem::State2()
 // 0x00601814 (name is ours)
 void MailSystem::State0()
 {
-    // (the label of the part: a debug log of the original, removed)
-    m_File.Set(m_pRecept->m_ToFile, "MailN/To");
+    const sead::SafeStringBase<char>& file = m_pRecept->m_ToFile;
+    m_File.Set(file, "MailN/To");
+    DebugTraceMessage(file, "MailN/To", m_pRecept->m_Labels[0]);
     m_State = 1;
 }
 
 // 0x00601864 (name is ours)
 void MailSystem::State1()
 {
-    if (LoadFile()) {
+    if (m_File.Load()) {
         SetupMessage();
         m_State = 2;
     } else {
@@ -266,7 +289,8 @@ void MailSystem::State1()
 // 0x006018C0 (name is ours)
 void MailSystem::State6()
 {
-    if (MakeText(m_pRecept->m_Labels[1], &MailSeq::RunText)) {
+    const char16* text = GetText(m_pRecept->m_Labels[1]);
+    if (text != NULL && m_pSeq->RunText(&text)) {
         m_pRecept->m_pBodyWord->Copy(m_pSeq->m_Text);
     } else {
         m_IsSuccess = 0;
@@ -277,15 +301,16 @@ void MailSystem::State6()
 // 0x0060194C (name is ours)
 void MailSystem::State4()
 {
-    // (the label of the part: a debug log of the original, removed)
-    m_File.Set(m_pRecept->m_BodyFile, "MailN/Msg");
+    const sead::SafeStringBase<char>& file = m_pRecept->m_BodyFile;
+    m_File.Set(file, "MailN/Msg");
+    DebugTraceMessage(file, "MailN/Msg", m_pRecept->m_Labels[1]);
     m_State = 5;
 }
 
 // 0x0060199C (name is ours)
 void MailSystem::State5()
 {
-    if (LoadFile()) {
+    if (m_File.Load()) {
         SetupMessage();
         m_State = 6;
     } else {
@@ -297,35 +322,52 @@ void MailSystem::State5()
 // 0x006019F8 (name is ours)
 void MailSystem::State31()
 {
-    ReleaseFile();
+    if (m_Message.IsInitialized()) {
+        m_Message.Finalize();
+    }
+    MessageFile& file = m_File;
+    file.Clear();
     m_State = 36;
 }
 
 // 0x00601A64 (name is ours)
 void MailSystem::State19()
 {
-    ReleaseFile();
+    if (m_Message.IsInitialized()) {
+        m_Message.Finalize();
+    }
+    MessageFile& file = m_File;
+    file.Clear();
     m_State = 20;
 }
 
 // 0x00601AD0 (name is ours)
 void MailSystem::State23()
 {
-    ReleaseFile();
+    if (m_Message.IsInitialized()) {
+        m_Message.Finalize();
+    }
+    MessageFile& file = m_File;
+    file.Clear();
     m_State = 24;
 }
 
 // 0x00601B3C (name is ours)
 void MailSystem::State27()
 {
-    ReleaseFile();
+    if (m_Message.IsInitialized()) {
+        m_Message.Finalize();
+    }
+    MessageFile& file = m_File;
+    file.Clear();
     m_State = 28;
 }
 
 // 0x00601BA8 (name is ours)
 void MailSystem::State10()
 {
-    if (MakeText(m_pRecept->m_Labels[4], &MailSeq::RunText)) {
+    const char16* text = GetText(m_pRecept->m_Labels[4]);
+    if (text != NULL && m_pSeq->RunText(&text)) {
         m_pRecept->m_pFromWord->Copy(m_pSeq->m_Text);
     } else {
         m_IsSuccess = 0;
@@ -336,15 +378,16 @@ void MailSystem::State10()
 // 0x00601C34 (name is ours)
 void MailSystem::State8()
 {
-    // (the label of the part: a debug log of the original, removed)
-    m_File.Set(m_pRecept->m_FromFile, "MailN/From");
+    const sead::SafeStringBase<char>& file = m_pRecept->m_FromFile;
+    m_File.Set(file, "MailN/From");
+    DebugTraceMessage(file, "MailN/From", m_pRecept->m_Labels[4]);
     m_State = 9;
 }
 
 // 0x00601C88 (name is ours)
 void MailSystem::State9()
 {
-    if (LoadFile()) {
+    if (m_File.Load()) {
         SetupMessage();
         m_State = 10;
     } else {
@@ -356,21 +399,33 @@ void MailSystem::State9()
 // 0x00601CE4 (name is ours)
 void MailSystem::State3()
 {
-    ReleaseFile();
+    if (m_Message.IsInitialized()) {
+        m_Message.Finalize();
+    }
+    MessageFile& file = m_File;
+    file.Clear();
     m_State = 4;
 }
 
 // 0x00601D50 (name is ours)
 void MailSystem::State7()
 {
-    ReleaseFile();
+    if (m_Message.IsInitialized()) {
+        m_Message.Finalize();
+    }
+    MessageFile& file = m_File;
+    file.Clear();
     m_State = 8;
 }
 
 // 0x00601DBC (name is ours)
 void MailSystem::State11()
 {
-    ReleaseFile();
+    if (m_Message.IsInitialized()) {
+        m_Message.Finalize();
+    }
+    MessageFile& file = m_File;
+    file.Clear();
     m_State = 36;
 }
 // 0x00601E4C (name is ours)
@@ -378,14 +433,19 @@ void MailSystem::Reset()
 {
     m_State = STATE_NONE;
     m_IsSuccess = 1;
-    ReleaseFile();
+    if (m_Message.IsInitialized()) {
+        m_Message.Finalize();
+    }
+    MessageFile& file = m_File;
+    file.Clear();
     m_Label.clear();
     m_pRecept = NULL;
     Insert* insert = m_pPhrase->GetInsert();
     if (insert != NULL) {
         insert->Clear();
     }
-    *m_pDate = *time::GetCurrentDate();
+    nn::fnd::DateTimeParameters* date = m_pDate;
+    *date = *time::GetCurrentDate();
 }
 
 // 0x00601F0C (name is ours)
@@ -413,7 +473,11 @@ MailSystem::MailSystem()
 // 0x00133EB8 (name is ours)
 MailSystem::~MailSystem()
 {
-    ReleaseFile();
+    if (m_Message.IsInitialized()) {
+        m_Message.Finalize();
+    }
+    MessageFile& file = m_File;
+    file.Clear();
     delete m_pDate;
     delete m_pSeq;
     delete m_pPhrase;

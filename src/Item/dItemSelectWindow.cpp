@@ -1,4 +1,5 @@
 #include "Item/dItemSelectWindow.h"
+#include "ssys/ma/dVec3.h"
 
 #include <math.h>
 
@@ -96,8 +97,8 @@ void ItemSelectWindow::UpdateChoices()
         nw::lyt::Pane* button = m_Layout.FindPane(s_Buttons[i]);
         button->m_Size = nw::lyt::Size(width, button->m_Size.height);
         nw::lyt::Pane* row = m_Layout.FindPane(s_Rows[i]);
-        const nn::math::VEC3& translate = row->m_Translate;
-        row->SetTranslate(nn::math::VEC3(std::ceil(windowX - width * 0.5f + 15.0f), translate.y, translate.z));
+        const ssys::ma::Vec3& translate = row->m_Translate;
+        row->SetTranslate(ssys::ma::Vec3(std::ceil(windowX - width * 0.5f + 15.0f), translate.y, translate.z));
     }
     const f32 titleWidth = m_pTitleText->m_Size.width;
     const f32 nameWidth = titleWidth + 30.0f;
@@ -106,8 +107,8 @@ void ItemSelectWindow::UpdateChoices()
     m_Layout.FindPane("N_itm_nm_00")->m_Size = nw::lyt::Size(nameWidth * 0.94f, nameHeight);
     const f32 nameX = m_pNameWindow->m_Translate.x;
     nw::lyt::Pane* title = m_Layout.FindPane("T_itm_nm_00");
-    const nn::math::VEC3 titleTranslate = title->m_Translate;
-    title->SetTranslate(nn::math::VEC3(std::ceil(nameX - titleWidth * 0.5f), titleTranslate.y, titleTranslate.z));
+    const ssys::ma::Vec3 titleTranslate = title->m_Translate;
+    title->SetTranslate(ssys::ma::Vec3(std::ceil(nameX - titleWidth * 0.5f), titleTranslate.y, titleTranslate.z));
     m_Control.Reset();
     m_Control.ResetSelectAll();
     if (m_CancelIndex != -1 && m_Count > m_CancelIndex) {
@@ -124,7 +125,7 @@ void ItemSelectWindow::UpdateChoices()
 // 0x002B9E28 (name is ours)
 void ItemSelectWindow::UpdatePosition()
 {
-    const nn::math::VEC3& pos = m_AttachPosition;
+    const ssys::ma::Vec3& pos = m_AttachPosition;
     const nw::lyt::Size& attach = m_pAttachPane->m_Size;
     nw::lyt::Pane* name = m_Layout.FindPane("N_itm_nm_00");
     f32 nameWidth = name->m_Size.width;
@@ -187,8 +188,8 @@ void ItemSelectWindow::UpdatePosition()
             nameX += overLeft - over;
         }
     }
-    name->SetTranslate(nn::math::VEC3(nameX, nameY, 0.0f));
-    m_pAll->SetTranslate(nn::math::VEC3(pos.x + offsetX, pos.y + offsetY, 0.0f));
+    name->SetTranslate(ssys::ma::Vec3(nameX, nameY, 0.0f));
+    m_pAll->SetTranslate(ssys::ma::Vec3(pos.x + offsetX, pos.y + offsetY, 0.0f));
 }
 
 // 0x002BA068 待機
@@ -237,8 +238,8 @@ void ItemSelectWindow::Trans_SelectIn()
 void ItemSelectWindow::MoveCursor(s32 row)
 {
     const f32 windowY = m_pWindow->m_Translate.y;
-    const nn::math::VEC3& translate = m_Layout.FindPane(s_Rows[row])->m_Translate;
-    m_pCursorPane->SetTranslate(nn::math::VEC3(translate.x, translate.y + windowY, translate.z));
+    const ssys::ma::Vec3& translate = m_Layout.FindPane(s_Rows[row])->m_Translate;
+    m_pCursorPane->SetTranslate(ssys::ma::Vec3(translate.x, translate.y + windowY, translate.z));
 }
 
 // 0x002BA3A8 選択終了
@@ -387,8 +388,8 @@ void ItemSelectWindow::SetBasePositionV(nw::lyt::Pane* pane, u32 vertical, f32 o
     pane->m_BasePosition = (pane->m_BasePosition & 0xF0) | ((pane->m_BasePosition & 0xF) % 3 + vertical * 3);
     for (nw::lyt::Pane::PaneList::iterator it = pane->m_ChildList.begin(); it != pane->m_ChildList.end(); ++it) {
         nw::lyt::Pane* child = nw::lyt::Pane::FromLink(it.GetNode());
-        const nn::math::VEC3& translate = child->m_Translate;
-        child->SetTranslate(nn::math::VEC3(translate.x, translate.y + offset, translate.z));
+        const ssys::ma::Vec3& translate = child->m_Translate;
+        child->SetTranslate(ssys::ma::Vec3(translate.x, translate.y + offset, translate.z));
     }
 }
 

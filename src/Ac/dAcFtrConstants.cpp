@@ -9,6 +9,10 @@ const AcFtr::ChairPosition AcFtr::s_AutoCampRChairPosition = {232.0f, 170.0f};
 // 0x00866744
 const AcFtr::ChairPosition AcFtr::s_AutoCampLChairPosition = {200.0f, 170.0f};
 
+// the gravity of the items that fly from the player to their place (BsFtrMgr)
+// 0x00953A24
+f32 g_FlyingItemGravity = FdInfo::UNIT_WORLD_SIZE_HALF_XF * 0.05f;
+
 // a copy of FdInfo::UNIT_WORLD_SIZE_XF: the size of the culling test of the furniture (AcFtr::IsCulled; the
 // initializer blob 0x007852E0 writes it together with globals of other files)
 // 0x00953A28

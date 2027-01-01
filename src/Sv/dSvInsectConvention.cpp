@@ -45,17 +45,6 @@
 #include "Ac/dAcFtr.h"
 
 namespace {
-// (inline) two towns / villager references are the same
-inline bool IsSameTown(const SvTownId& a, const SvTownId& b)
-{
-    return a.tid == b.tid && a.region == b.region && std::memcmp(a.dataTownName, b.dataTownName, 18) == 0;
-}
-
-inline bool IsSameNpc(const SvNpcRef& a, const SvNpcRef& b)
-{
-    return a.villagerId == b.villagerId && IsSameTown(a.townData1, b.townData1) && IsSameTown(a.townData2, b.townData2);
-}
-
 // (inline) the points of a caught insect: its size times the factor times a random factor
 inline u16 GetPoints(u8 size, f32 factor, f32 random)
 {

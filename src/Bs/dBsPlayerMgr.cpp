@@ -1,4 +1,5 @@
 #include "Bs/dBsPlayerMgr.h"
+#include "ssys/ma/dVec3.h"
 
 #include <string.h>
 #include "Player/dBoatSeats.h"
@@ -147,7 +148,7 @@ void BsPlayerMgr::PlaceOtherPlayers()
             continue;
         }
         const PlayerState* state = PlayerGetState(player);
-        nn::math::VEC3 position(static_cast<f32>(state->position.x) * 0.25f, 0.0f,
+        ssys::ma::Vec3 position(static_cast<f32>(state->position.x) * 0.25f, 0.0f,
                                 static_cast<f32>(state->position.z) * 0.25f);
         position.y = FdInfo::GetHeight(position, FIELD_NAME_CURRENT);
         math::Angle16Vec3 rotation;

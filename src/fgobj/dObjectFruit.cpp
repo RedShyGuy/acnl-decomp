@@ -1,4 +1,5 @@
 #include "fgobj/dObjectFruit.h"
+#include "ssys/ma/dVec3.h"
 #include "Item/item_Api.h"
 #include "Sound/dSoundLabel.h"
 #include "Sound/dSoundMgr.h"
@@ -17,7 +18,8 @@ const s32 FRUIT_BOUNCE_FRAMES = 8;
 } // namespace
 
 // 0x00592664 (name is ours)
-fgobj::ObjectFruit* fgobj::ObjectFruit::Create(const SvFgName& item, s32 x, s32 z, const nn::math::VEC3* offset, f32 angle,
+fgobj::ObjectFruit* fgobj::ObjectFruit::Create(const SvFgName& item, s32 x, s32 z, const ssys::ma::Vec3* offset,
+                                               f32 angle,
                                                u8 direction, bool isMirrored)
 {
     ObjectFruit* fruit = NewObject<ObjectFruit>(s_SmallHeaps, SMALL_HEAP_NUM);
@@ -40,7 +42,7 @@ fgobj::ObjectFruit* fgobj::ObjectFruit::Create(const SvFgName& item, s32 x, s32 
     fruit->m_Direction = direction;
     fruit->m_State = STATE_FALL;
     if (isMirrored) {
-        nn::math::VEC3 scale(-1.0f, 1.0f, 1.0f);
+        ssys::ma::Vec3 scale(-1.0f, 1.0f, 1.0f);
         fruit->m_Model.SetScale(scale);
     }
     fruit->m_RotateZ = static_cast<s32>(angle * math::DEG_TO_ANGLE16);
@@ -100,7 +102,7 @@ s32 fgobj::ObjectFruit::Execute()
             return EXECUTE_FINISHED;
         }
         PlayLandSound(true);
-        nn::math::VEC3 scale(1.0f, 1.0f, 1.0f);
+        ssys::ma::Vec3 scale(1.0f, 1.0f, 1.0f);
         m_Model.SetScale(scale);
         m_RotateZ = 0;
     }

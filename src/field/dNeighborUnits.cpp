@@ -1,4 +1,5 @@
 #include "field/dNeighborUnits.h"
+#include "ssys/ma/dVec3.h"
 #include "field/dFdInfo.h"
 
 // 0x00953DAC
@@ -16,16 +17,16 @@ bool NeighborUnits4::GetAngle(math::Angle16* angle, u8 index) const
     if (index >= NUM) {
         return false;
     }
-    nn::math::VEC3 center;
+    ssys::ma::Vec3 center;
     FdInfo::ToCenterWorld(&center, m_UnitX, m_UnitZ);
-    nn::math::VEC3 neighbor;
+    ssys::ma::Vec3 neighbor;
     FdInfo::ToCenterWorld(&neighbor, m_UnitX + s_OffsetX[index], m_UnitZ + s_OffsetZ[index]);
     *angle = math::GetAngleY(&center, &neighbor);
     return true;
 }
 
 // 0x005D2BC4 (name is ours)
-void NeighborUnits4::Setup(const nn::math::VEC3& position)
+void NeighborUnits4::Setup(const ssys::ma::Vec3& position)
 {
     s32 x, z;
     FdInfo::ToUnit(x, z, position);
@@ -43,7 +44,7 @@ void NeighborUnits4::Setup(const nn::math::VEC3& position)
 }
 
 // 0x005D2C50 (name is ours)
-bool NeighborUnits4::GetWorld(nn::math::VEC3* world, u8 index) const
+bool NeighborUnits4::GetWorld(ssys::ma::Vec3* world, u8 index) const
 {
     if (index >= NUM) {
         return false;
@@ -80,16 +81,16 @@ bool NeighborUnits8::GetAngle(math::Angle16* angle, u8 index) const
     if (index >= NUM) {
         return false;
     }
-    nn::math::VEC3 center;
+    ssys::ma::Vec3 center;
     FdInfo::ToCenterWorld(&center, m_UnitX, m_UnitZ);
-    nn::math::VEC3 neighbor;
+    ssys::ma::Vec3 neighbor;
     FdInfo::ToCenterWorld(&neighbor, m_UnitX + s_OffsetX[index], m_UnitZ + s_OffsetZ[index]);
     *angle = math::GetAngleY(&center, &neighbor);
     return true;
 }
 
 // 0x005D2D7C (name is ours)
-void NeighborUnits8::Setup(const nn::math::VEC3& position, bool isCornerBlocked)
+void NeighborUnits8::Setup(const ssys::ma::Vec3& position, bool isCornerBlocked)
 {
     s32 x, z;
     FdInfo::ToUnit(x, z, position);
@@ -125,7 +126,7 @@ void NeighborUnits8::Setup(const nn::math::VEC3& position, bool isCornerBlocked)
 }
 
 // 0x005D2E68 (name is ours)
-bool NeighborUnits8::GetWorld(nn::math::VEC3* world, u8 index) const
+bool NeighborUnits8::GetWorld(ssys::ma::Vec3* world, u8 index) const
 {
     if (index >= NUM) {
         return false;

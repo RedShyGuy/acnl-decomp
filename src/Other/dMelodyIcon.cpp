@@ -1,4 +1,5 @@
 #include "Other/dMelodyIcon.h"
+#include "ssys/ma/dVec3.h"
 
 #include "Bs/dBsMenuMelody.h"
 #include "nw/lyt/lyt_Pane.h"
@@ -35,7 +36,7 @@ MelodyIcon::~MelodyIcon()
 void MelodyIcon::SetPosition(u8 position, bool isSound, bool isMoved)
 {
     // 0x0098D334 (guard 0x00950D10)
-    static const nn::math::VEC3 s_Rotate(0.0f, 0.0f, 0.0f);
+    static const ssys::ma::Vec3 s_Rotate(0.0f, 0.0f, 0.0f);
     m_Layout.FindPane("N_All_00")->SetRotate(s_Rotate);
     m_Position = position;
     if (isMoved) {

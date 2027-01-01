@@ -20,7 +20,7 @@
 namespace nw {
 namespace lyt {
 // 0x0097616C (name is ours)
-const PaneTypeInfo nw::lyt::TextBox::s_TypeInfo(&Pane::s_TypeInfo);
+const ut::TypeInfo nw::lyt::TextBox::s_TypeInfo(&Pane::s_TypeInfo);
 
 // sets s_TypeInfo
 // 0x00793028 (static initializer)
@@ -44,11 +44,14 @@ nw::lyt::TextBox::TextBox(const res::TextBox* pBlock, const ResBlockSet& resBloc
     m_LineSpace = pBlock->lineSpace;
 
     const res::FontList* pFontList = resBlockSet.pFontList;
-    const char* fontName = reinterpret_cast<const char*>(reinterpret_cast<uptr>(pFontList->nameOffsets) + pFontList->nameOffsets[pBlock->fontIdx]);
+    const char* fontName =
+        reinterpret_cast<const char*>(reinterpret_cast<uptr>(pFontList->nameOffsets) +
+                                      pFontList->nameOffsets[pBlock->fontIdx]);
     m_pFont = resBlockSet.pResAccessor->GetFont(fontName);
 
     if (pBlock->textStrBytes >= sizeof(wchar_t) && m_TextBuf != NULL) {
-        const wchar_t* pBlockText = reinterpret_cast<const wchar_t*>(reinterpret_cast<uptr>(pBlock) + pBlock->textStrOffset);
+        const wchar_t* pBlockText =
+            reinterpret_cast<const wchar_t*>(reinterpret_cast<uptr>(pBlock) + pBlock->textStrOffset);
         const u16 resStrLen = pBlock->textStrBytes / sizeof(wchar_t) - 1;
         SetStringImpl(pBlockText, 0, resStrLen);
     }
@@ -91,7 +94,7 @@ nw::lyt::TextBox::~TextBox()
 }
 
 // 0x0073E784 slot 0x08 (name is ours)
-const PaneTypeInfo* nw::lyt::TextBox::GetRuntimeTypeInfo() const
+const ut::TypeInfo* nw::lyt::TextBox::GetRuntimeTypeInfo() const
 {
     return &s_TypeInfo;
 }
@@ -232,7 +235,8 @@ void nw::lyt::TextBox::AllocStringBuffer(u16 minLen, u32 flags)
     m_TextBufBytes = allocBytes;
     m_pDispStringBuf = font::CharWriter::InitDispStringBuffer(pDispStringBuf, minLen);
     if (flags & ALLOC_FLAG_COMMAND_BUFFER) {
-        m_pDispStringBuf->m_pCommandBufferAlt = reinterpret_cast<u32*>(reinterpret_cast<uptr>(pDispStringBuf) + dispBufSize);
+        m_pDispStringBuf->m_pCommandBufferAlt =
+            reinterpret_cast<u32*>(reinterpret_cast<uptr>(pDispStringBuf) + dispBufSize);
     }
 }
 
@@ -348,7 +352,9 @@ void nw::lyt::TextBox::SetupTextWriter(font::TextWriterBase<wchar_t>* pWriter)
 
     const ut::Color8 topColor = m_TextColors[0];
     const ut::Color8 bottomColor = m_TextColors[1];
-    pWriter->m_GradationMode = (topColor.ToU32() != bottomColor.ToU32()) ? font::CharWriter::GRADATION_MODE_V : font::CharWriter::GRADATION_MODE_NONE;
+    pWriter->m_GradationMode =
+        (topColor.ToU32() != bottomColor.ToU32()) ? font::CharWriter::GRADATION_MODE_V
+            : font::CharWriter::GRADATION_MODE_NONE;
     pWriter->UpdateVertexColors();
     pWriter->m_TextColors[0] = topColor;
     pWriter->m_TextColors[1] = bottomColor;

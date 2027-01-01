@@ -35,7 +35,7 @@ void UnbindAnimationLink(AnimationList* pAnimList, AnimTransform* pAnimTrans)
         AnimationLink* pLink = AnimationList::GetPointerFromNode(it.GetNode());
         ++it;
         if (pAnimTrans == NULL || pLink->m_pAnimTransform == pAnimTrans) {
-            pAnimList->erase(ut::internal::LinkListImpl::iterator(&pLink->m_Link));
+            pAnimList->erase(AnimationList::iterator(&pLink->m_Link));
             pLink->Reset();
         }
     }
@@ -122,9 +122,11 @@ nw::lyt::internal::AnimPaneTree::AnimPaneTree(Pane* pTargetPane, const AnimResou
 // (inline)
 inline u16 nw::lyt::internal::AnimPaneTree::FindAnimContent(const res::AnimationBlock* pAnimBlock, const char* animContName, u8 animContType)
 {
-    const u32* animContOffsets = reinterpret_cast<const u32*>(reinterpret_cast<uptr>(pAnimBlock) + pAnimBlock->animContOffsetsOffset);
+    const u32* animContOffsets =
+        reinterpret_cast<const u32*>(reinterpret_cast<uptr>(pAnimBlock) + pAnimBlock->animContOffsetsOffset);
     for (u16 i = 0; i < pAnimBlock->animContNum; ++i) {
-        const res::AnimationContent* pAnimCont = reinterpret_cast<const res::AnimationContent*>(reinterpret_cast<uptr>(pAnimBlock) + animContOffsets[i]);
+        const res::AnimationContent* pAnimCont =
+            reinterpret_cast<const res::AnimationContent*>(reinterpret_cast<uptr>(pAnimBlock) + animContOffsets[i]);
         if (pAnimCont->type == animContType && EqualsMaterialName(pAnimCont->name, animContName)) {
             return i;
         }
@@ -146,7 +148,8 @@ void nw::lyt::internal::AnimPaneTree::Set(Pane* pTargetPane, const AnimResource&
     const u8 animMatCnt = pTargetPane->GetMaterialNum();
     u16 animMatIdxs[MATERIAL_NUM_MAX];
     for (u8 i = 0; i < animMatCnt; ++i) {
-        animMatIdxs[i] = FindAnimContent(pAnimBlock, pTargetPane->GetMaterial(i)->GetName(), res::ANIMCONTENTTYPE_MATERIAL);
+        animMatIdxs[i] =
+            FindAnimContent(pAnimBlock, pTargetPane->GetMaterial(i)->GetName(), res::ANIMCONTENTTYPE_MATERIAL);
         if (animMatIdxs[i] != 0xFFFF) {
             ++linkNum;
         }

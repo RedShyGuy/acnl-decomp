@@ -1,4 +1,5 @@
 #include "Player/dPlayerHeadBank.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerApi.h"
 #include "Player/dPlayerModel.h"
 #include <stddef.h>
@@ -196,7 +197,7 @@ bool PlayerHeadBank::Initialize(const Keyword& keyword, u32 slot, bool isReady)
         if (!static_cast<cfl::MiiModelBase&>(mii.m_Model).Initialize(allocator, MII_SOURCE_DATA, 0, description)) {
             return false;
         }
-        const nn::math::VEC3 scale(s_MiiScale, s_MiiScale, s_MiiScale);
+        const ssys::ma::Vec3 scale(s_MiiScale, s_MiiScale, s_MiiScale);
         mii.m_Model.SetScale(scale);
         return true;
     }

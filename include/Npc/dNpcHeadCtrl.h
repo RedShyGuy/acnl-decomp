@@ -1,7 +1,7 @@
 #pragma once
 
 #include "decomp.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 class Actor;
 class AcNpc;
@@ -41,7 +41,7 @@ public:
         DemoActor* pActor;    // 0x04
         Actor** pActorRef;    // 0x08
         Actor** pActorRef2;   // 0x0C
-        nn::math::VEC3 position; // 0x10
+        ssys::ma::Vec3 position; // 0x10
         s16 phase;            // 0x1C (KIND_SWING: the angle of the swing; KIND_PLAYER: the player was in view)
         s16 speed;            // 0x1E (KIND_SWING)
         s16 count;            // 0x20 (KIND_SWING: the swings left)
@@ -60,7 +60,7 @@ public:
     // the top target becomes kind (false: it has a higher priority)
     bool Set(u8 kind, u8 priority, s16 divisor, s16 returnDivisor); // 0x001CD214
     bool LookAtActor(u8 priority, DemoActor* actor, s16 divisor, s16 returnDivisor); // 0x001CD434
-    bool LookAtPosition(u8 priority, const nn::math::VEC3* position, s16 divisor, s16 returnDivisor); // 0x001CD49C
+    bool LookAtPosition(u8 priority, const ssys::ma::Vec3* position, s16 divisor, s16 returnDivisor); // 0x001CD49C
     // the player that the NPC talks to in a network game, else the own player
     bool LookAtPlayer(u8 priority); // 0x001CD518
     bool Swing(u8 priority, s16 count, s16 speed); // 0x001CDAF4

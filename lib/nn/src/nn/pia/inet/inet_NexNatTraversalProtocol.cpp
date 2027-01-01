@@ -789,8 +789,8 @@ void nn::pia::inet::NexNatTraversalProtocol::ReportNatTraversalResult(const nn::
 {
     u32 stationKey = location.m_StationKey;
     if (m_pRelay != NULL) {
-        u32 rtt = 0xFFFFFFFF;
         NatProbe* pProbe = m_ProbeList.FindByConnectionId(stationKey);
+        u32 rtt = 0xFFFFFFFF;
         if (pProbe != NULL) {
             rtt = pProbe->m_Rtt;
         }

@@ -92,8 +92,5 @@ public:
 };
 ASSERT_OFFSET(Job, m_DispatchDeadline, 0x30);
 
-// (the original calls erase of the job chains out of line; defined in nex_Scheduler.cpp)
-template <>
-qChain<Job*, DefaultChainPolicy<Job*> >::iterator qChain<Job*, DefaultChainPolicy<Job*> >::erase(iterator it);
 } // namespace nex
 } // namespace nn

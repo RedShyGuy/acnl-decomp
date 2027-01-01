@@ -9,7 +9,7 @@
 #include "ssys/ma/dAllocator.h"
 #include "Sv/dSvApi.h"
 #include "Sc/dScStage.h"
-#include "script/dMgr.h"
+#include "script/dHeaps.h"
 #include "sead/seadUnitHeap.h"
 
 namespace HeapInit {
@@ -299,8 +299,9 @@ sead::ExpHeap* CreateStageHeap(sead::Heap* parent)
 sead::ExpHeap* CreateScriptHeap(sead::Heap* parent)
 {
     s_pScriptHeap =
-        sead::ExpHeap::create(script::Mgr::GetHeapSize(), "ScriptHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD, false);
-    script::Mgr::CreateHeaps(s_pScriptHeap);
+        sead::ExpHeap::create(script::Heaps::GetSize(), "ScriptHeap", parent, sead::Heap::HEAP_DIRECTION_FORWARD,
+                              false);
+    script::Heaps::Create(s_pScriptHeap);
     return s_pScriptHeap;
 }
 
@@ -504,7 +505,7 @@ void DestroySoundHeap()
 // 0x001009C8 (name is ours)
 void DestroyScriptHeap()
 {
-    script::Mgr::DestroyHeaps();
+    script::Heaps::Destroy();
     s_pScriptHeap->destroy();
     s_pScriptHeap = NULL;
 }

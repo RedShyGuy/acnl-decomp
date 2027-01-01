@@ -31,7 +31,7 @@ inline Router* GetRouter()
 // 0x0038625C
 bool nn::nex::ConnectionManager::Disconnect(nn::nex::CallContext* pContext, nn::nex::EndPoint* pEndPoint)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (!pContext->InitiateCall()) {
         return false;
     }
@@ -50,13 +50,12 @@ bool nn::nex::ConnectionManager::ConnectImpl(nn::nex::CallContext* pContext, nn:
                                              const nn::nex::qList<nn::nex::StationURL>& urls, nn::nex::EndPoint** ppEndPoint, unsigned int timeout, bool unknown,
                                              nn::nex::JobConnectEndPoint** ppJob)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (!pContext->InitiateCall()) {
         return false;
     }
     JobConnectEndPoint* pJob = new JobConnectEndPoint(static_cast<Job::JobType>(m_JobType), this, pContext->m_Id, pConnectData, pReplyData, urls, ppEndPoint, timeout, unknown);
-    Core* pCore = Core::GetInstance();
-    (pCore != NULL ? pCore->m_pScheduler : NULL)->Queue(pJob, false);
+    Core::GetScheduler()->Queue(pJob, false);
     if (ppJob != NULL) {
         *ppJob = pJob;
     }
@@ -165,7 +164,7 @@ void nn::nex::ConnectionManager::Receive(nn::nex::ConnectionOrientedStream* pStr
 // 0x005290F4 (name is ours)
 void nn::nex::ConnectionManager::DisconnectCompletion(nn::nex::EndPoint* pEndPoint, nn::nex::qResult result, const nn::nex::UserContext* pContext)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     CallContext* pCallContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(pContext->m_Value);
     if (pCallContext != NULL) {
         pCallContext->SetStateImpl(result.m_Code >= 0 ? CallContext::STATE_SUCCESS : CallContext::STATE_FAILURE, result, true);

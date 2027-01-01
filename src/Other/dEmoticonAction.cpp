@@ -1,4 +1,5 @@
 #include "Other/dEmoticonAction.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsCamera.h"
 #include "g3d/dCamera.h"
 #include "g3d/modelEffect/dModelEffectContainer.h"
@@ -95,7 +96,7 @@ inline void PlacePart(EmoticonAction::Part* part, nn::math::MTX34* out, const nn
 }
 
 // the matrix moves to the position in its own space
-inline void Translate(nn::math::MTX34* mtx, const nn::math::VEC3* position)
+inline void Translate(nn::math::MTX34* mtx, const ssys::ma::Vec3* position)
 {
     const nn::math::MTX34 offset(1.0f, 0.0f, 0.0f, position->x, 0.0f, 1.0f, 0.0f, position->y, 0.0f, 0.0f, 1.0f,
                                  position->z);
@@ -103,20 +104,20 @@ inline void Translate(nn::math::MTX34* mtx, const nn::math::VEC3* position)
 }
 
 // the axes of a matrix turned to the camera from the position of the head (false: no camera)
-inline bool MakeFacingCamera(nn::math::VEC3* side, nn::math::VEC3* upward, nn::math::VEC3* direction,
-                             const nn::math::VEC3& position)
+inline bool MakeFacingCamera(ssys::ma::Vec3* side, ssys::ma::Vec3* upward, ssys::ma::Vec3* direction,
+                             const ssys::ma::Vec3& position)
 {
     BsCamera* camera = BsCamera::s_pInstance;
     if (camera == NULL) {
         return false;
     }
     const nn::math::MTX34& view = camera->m_MainG3dCamera.GetLocalTransform().m_TransformMatrix;
-    *direction = nn::math::VEC3(view.m[0][3], view.m[1][3], view.m[2][3]);
+    *direction = ssys::ma::Vec3(view.m[0][3], view.m[1][3], view.m[2][3]);
     direction->x -= position.x;
     direction->y -= position.y;
     direction->z -= position.z;
     if (!ssys::ma::Normalize(direction)) {
-        *direction = nn::math::VEC3(0.0f, 0.0f, 1.0f);
+        *direction = ssys::ma::Vec3(0.0f, 0.0f, 1.0f);
     }
     *upward = camera->m_MainG3dCamera.m_pViewData->upwardVector;
     sead::Vector3CalcCtr<f32>::cross(*side, *upward, *direction);
@@ -155,8 +156,8 @@ void EmoticonAction::Start(u8 emoticon, u16 animId)
     if (s_IsFaceOnly) {
         HumanFaceAnimControl* face = m_pModel->GetFaceCtrl();
         if (face != NULL) {
-            face->PlayAnimA(id, 0, false, frame, 1.0f);
-            face->PlayAnimB(id, 0, false, frame, 1.0f);
+            face->PlayAnimA(id, frame, 0, 1.0f, false);
+            face->PlayAnimB(id, frame, 0, 1.0f, false);
         }
     } else {
         if (id == HumanAnimName::MR_NIKO_1 || id == HumanAnimName::MR_MUSU_1 || id == HumanAnimName::MR_KOMARI_1) {
@@ -219,8 +220,8 @@ bool EmoticonAction::PlayAnim(u16 animId, u32 playMode, u8 faceMode, f32 frame, 
         if (face == NULL) {
             return result;
         }
-        face->PlayAnimA(animId, playMode, false, frame, speed);
-        face->PlayAnimB(animId, playMode, false, frame, speed);
+        face->PlayAnimA(animId, frame, playMode, speed, false);
+        face->PlayAnimB(animId, frame, playMode, speed, false);
     } else if (face == NULL) {
         return result;
     }
@@ -361,7 +362,7 @@ void EmoticonAction::Effect::Start(const nn::math::MTX34* head)
                 if (cameraSide == SIDE_UNKNOWN && BsCamera::s_pInstance != NULL) {
                     const nw::gfx::Camera* camera =
                         nw::gfx::DynamicCast<nw::gfx::Camera>(BsCamera::s_pInstance->m_MainG3dCamera.m_pNode);
-                    nn::math::VEC3 direction(0.0f, 0.0f, 1.0f);
+                    ssys::ma::Vec3 direction(0.0f, 0.0f, 1.0f);
                     math::Angle16 rotation;
                     rotation.value = m_RotationY;
                     RotateY(&direction, rotation);
@@ -374,14 +375,14 @@ void EmoticonAction::Effect::Start(const nn::math::MTX34* head)
             }
             // the position of the joint
             const Joint& joint = s_Joints[(word & PART_JOINT_MASK) >> PART_JOINT_SHIFT];
-            nn::math::VEC3* position = NULL;
+            ssys::ma::Vec3* position = NULL;
             if (joint.name != NULL) {
                 position = m_pNextPosition++;
                 m_pEffects->GetJointPosition(position, joint.name, joint.index);
             } else if ((word & PART_JOINT_MASK) >> PART_JOINT_SHIFT == JOINT_BETWEEN_EYES) {
                 position = m_pNextPosition++;
-                nn::math::VEC3 left;
-                nn::math::VEC3 right;
+                ssys::ma::Vec3 left;
+                ssys::ma::Vec3 right;
                 if (m_pEffects->GetJointPosition(&left, s_EyeName, 0) &&
                     m_pEffects->GetJointPosition(&right, s_EyeName, 3)) {
                     sead::Vector3CalcCtr<f32>::add(*position, left, right);
@@ -558,10 +559,10 @@ bool EmoticonAction::Part::PlaceUpright(nn::math::MTX34* out, const nn::math::MT
 // 0x0026A414 (name is ours)
 bool EmoticonAction::Part::PlaceFacingCamera(nn::math::MTX34* out, const nn::math::MTX34* head)
 {
-    const nn::math::VEC3 position(head->m[0][3], head->m[1][3], head->m[2][3]);
-    nn::math::VEC3 side;
-    nn::math::VEC3 upward;
-    nn::math::VEC3 direction;
+    const ssys::ma::Vec3 position(head->m[0][3], head->m[1][3], head->m[2][3]);
+    ssys::ma::Vec3 side;
+    ssys::ma::Vec3 upward;
+    ssys::ma::Vec3 direction;
     if (MakeFacingCamera(&side, &upward, &direction, position)) {
         out->m[0][0] = side.x;
         out->m[1][0] = side.y;
@@ -591,10 +592,10 @@ bool EmoticonAction::Part::PlaceAtRoot(nn::math::MTX34* out, const nn::math::MTX
 // 0x0026A590 (name is ours)
 bool EmoticonAction::Part::PlaceScaled(nn::math::MTX34* out, const nn::math::MTX34* head)
 {
-    const nn::math::VEC3 translation(head->m[0][3], head->m[1][3], head->m[2][3]);
+    const ssys::ma::Vec3 translation(head->m[0][3], head->m[1][3], head->m[2][3]);
     const f32 length =
         std::sqrt(head->m[0][1] * head->m[0][1] + head->m[1][1] * head->m[1][1] + head->m[2][1] * head->m[2][1]);
-    const nn::math::VEC3 scale(length, length, length);
+    const ssys::ma::Vec3 scale(length, length, length);
     sead::Matrix34CalcCtr<f32>::makeSRTIdx(*out, scale, sead::Vector3<u32>::zero, translation);
     return true;
 }
@@ -602,15 +603,15 @@ bool EmoticonAction::Part::PlaceScaled(nn::math::MTX34* out, const nn::math::MTX
 // 0x0026A600 (name is ours)
 bool EmoticonAction::Part::PlaceFacingCameraScaled(nn::math::MTX34* out, const nn::math::MTX34* head)
 {
-    const nn::math::VEC3 position(head->m[0][3], head->m[1][3], head->m[2][3]);
+    const ssys::ma::Vec3 position(head->m[0][3], head->m[1][3], head->m[2][3]);
     if (BsCamera::s_pInstance == NULL) {
         return true;
     }
     const f32 scale =
         std::sqrt(head->m[0][1] * head->m[0][1] + head->m[1][1] * head->m[1][1] + head->m[2][1] * head->m[2][1]);
-    nn::math::VEC3 side;
-    nn::math::VEC3 upward;
-    nn::math::VEC3 direction;
+    ssys::ma::Vec3 side;
+    ssys::ma::Vec3 upward;
+    ssys::ma::Vec3 direction;
     MakeFacingCamera(&side, &upward, &direction, position);
     out->m[0][0] = side.x * scale;
     out->m[1][0] = side.y * scale;
@@ -734,7 +735,7 @@ EmoticonAction::Effects::~Effects()
 }
 
 // 0x007195A8 (name is ours)
-bool EmoticonAction::Effects::GetJointPosition(nn::math::VEC3* out, const char* name, s32 index) const
+bool EmoticonAction::Effects::GetJointPosition(ssys::ma::Vec3* out, const char* name, s32 index) const
 {
     const s32 dataIndex = m_ResModel.GetUserDataIndex(name);
     if (dataIndex < 0 || dataIndex >= m_ResModel.GetUserDataCount()) {

@@ -164,7 +164,7 @@ void SvShopZakka::Upgrade(u8 level)
     nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&renovationDate);
     event::AddDays(&date, 1);
     SvDate day;
-    event::Func30F6DC(&day, &date);
+    day.Set(&date);
     nooklingStateUnknown = level;
     nooklingBellsSpent.Set(0);
     nooklingState = level;

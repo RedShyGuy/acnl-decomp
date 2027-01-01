@@ -13,24 +13,7 @@ const u32 METHOD_RESPONSE_FLAG = 0x8000;
 } // namespace
 
 // 0x007D4248
-template <>
-void _Type_qlist<_Type_stationurl>::Extract(Message* pMessage, qList<StationURL>* pList)
-{
-    pList->clear();
-    u32 count;
-    if (!pMessage->ExtractPrimitive(&count)) {
-        return;
-    }
-    for (u32 i = 0; i < count && !pMessage->m_IsError; i++) {
-        StationURL url;
-        _Type_stationurl::Extract(pMessage, &url);
-        if (pMessage->m_IsError) {
-            pList->clear();
-            return;
-        }
-        pList->push_back(url);
-    }
-}
+template void _Type_qlist<_Type_stationurl>::Extract(Message* pMessage, qList<StationURL>* pList);
 
 // 0x003CB194 slot 0x50
 void nn::nex::_Proto_NATTraversalProtocolServer::DispatchProtocolMessage(nn::nex::Message* pRequest, nn::nex::Message* pResponse, bool* pIsHandled, nn::nex::EndPoint* pEndPoint)

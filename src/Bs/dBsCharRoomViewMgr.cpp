@@ -1,4 +1,5 @@
 #include <float.h>
+#include "ssys/ma/dVec3.h"
 
 #include "Bs/dBsCharRoomViewMgr.h"
 #include "Other/dHeapInit.h"
@@ -218,7 +219,7 @@ bool BsCharRoomViewMgr::StartInitialize()
     m_Allocator.CreateExpHeap(HEAP_SIZE, heap, sead::SafeStringBase<char>("BsCharRoomViewMgr"),
                               sead::Heap::HEAP_DIRECTION_FORWARD, false);
     m_BgModels.CreateHeap(heap, MODEL_HEAP_SIZE);
-    m_ResourceMgr.InitializeImpl(heap, RESOURCE_HEAP_SIZE);
+    m_ResourceMgr.Initialize(heap, RESOURCE_HEAP_SIZE);
     m_Wallpaper = Func529BE8();
     m_Flooring = Func5299E0();
     SetFixedCoverings();
@@ -282,7 +283,7 @@ bool BsCharRoomViewMgr::EndInitialize()
         g3d::GetBoneTranslate(&m_WallEPosition, position, g3d::GetBoneIndex(position, "pos_wallE"));
         g3d::GetBoneTranslate(&m_WallWPosition, position, g3d::GetBoneIndex(position, "pos_wallW"));
         const s16 angle = -0x8000;
-        const nn::math::VEC3 scale(1.0f, 1.0f, 1.0f);
+        const ssys::ma::Vec3 scale(1.0f, 1.0f, 1.0f);
         m_Sunshine.Initialize(nw::gfx::GetModel(file, "sunshine"), common, &m_Allocator, &m_WallEPosition, &scale,
                                 &angle, height);
     }
@@ -336,7 +337,7 @@ void BsCharRoomViewMgr::GetRoomRect(f32* minX, f32* minZ, f32* maxX, f32* maxZ)
     f32 right = -FLT_MAX;
     f32 bottom = -FLT_MAX;
     for (u32 i = 0; i < 4; i++) {
-        nn::math::VEC3 translate;
+        ssys::ma::Vec3 translate;
         g3d::GetBoneTranslate(&translate, position, g3d::GetBoneIndex(position, bones[i]));
         if (left >= translate.x) {
             left = translate.x;

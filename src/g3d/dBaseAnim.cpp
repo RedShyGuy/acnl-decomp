@@ -42,4 +42,27 @@ f32 g3d::BaseAnim::GetEndFrame()
     return GetAnimObject()->m_AnimFrameController.m_EndFrame;
 }
 
+// 0x00746C44
+bool g3d::BaseAnim::IsFramePassed(f32 frame)
+{
+    const f32 prev = GetAnimObject()->m_AnimFrameController.m_Frame.m_PrevFrame;
+    const f32 cur = GetAnimObject()->m_AnimFrameController.m_Frame.m_Frame;
+    if (prev == cur) {
+        if (GetAnimObject()->m_AnimFrameController.m_Speed == 0.0f) {
+            return false;
+        }
+        return cur == frame;
+    }
+    if (0.0f > GetAnimObject()->m_AnimFrameController.m_Speed) {
+        if (prev > cur) {
+            return prev > frame && cur <= frame;
+        }
+        return prev > frame || cur <= frame;
+    }
+    if (prev < cur) {
+        return prev < frame && cur >= frame;
+    }
+    return prev < frame || cur >= frame;
+}
+
 } // namespace g3d

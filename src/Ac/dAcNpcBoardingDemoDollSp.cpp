@@ -13,7 +13,11 @@ bool AcNpcBoardingDemoDollSp::EndInitialize()
 // 0x003331EC
 bool AcNpcBoardingDemoDollSp::LoadModel()
 {
-    return m_Model.Prepare(&m_Info, 0);
+    if (m_Model.Prepare(&m_Info, 0))
+    {
+        return true;
+    }
+    return false;
 }
 
 // 0x00333214

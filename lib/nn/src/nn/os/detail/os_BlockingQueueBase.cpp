@@ -103,16 +103,16 @@ template <typename LockT>
 bool BlockingQueueBase<LockT>::TryDequeue(uptr* value)
 {
     typename LockT::ScopedLock lock(mLock);
-    if (mUsedCount <= 0) {
-        return false;
+    if (mUsedCount > 0) {
+        *value = mBuffer[mFirstIndex];
+        mFirstIndex = (mFirstIndex + 1) % mSize;
+        mUsedCount--;
+        if (mNumEnqueueWaiters > 0) {
+            mNotFull.Release(1);
+        }
+        return true;
     }
-    *value = mBuffer[mFirstIndex];
-    mFirstIndex = (mFirstIndex + 1) % mSize;
-    mUsedCount--;
-    if (mNumEnqueueWaiters > 0) {
-        mNotFull.Release(1);
-    }
-    return true;
+    return false;
 }
 
 // 0x001428F4 | nintendogs:callgraph [tier A]

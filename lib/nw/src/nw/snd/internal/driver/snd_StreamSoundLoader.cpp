@@ -188,7 +188,7 @@ bool nw::snd::internal::driver::StreamSoundLoader::LoadHeader2(DriverCommandStre
 void nw::snd::internal::driver::StreamSoundLoader::WaitFinalize()
 {
     m_HeaderLoadTask.m_Event.Wait();
-    for (ut::internal::LinkListImpl::iterator it = m_DataLoadTaskList.begin(); it != m_DataLoadTaskList.end();) {
+    for (StreamDataLoadTaskList::iterator it = m_DataLoadTaskList.begin(); it != m_DataLoadTaskList.end();) {
         StreamDataLoadTask* pTask = StreamDataLoadTaskList::GetPointerFromNode(it.GetNode());
         ++it;
         pTask->m_Event.Wait();
@@ -298,7 +298,7 @@ bool nw::snd::internal::driver::StreamSoundLoader::ReadTrackInfoFromStreamSoundF
 // 0x004CF88C | fefates:bytes [tier B]
 void nw::snd::internal::driver::StreamSoundLoader::Update()
 {
-    for (ut::internal::LinkListImpl::iterator it = m_DataLoadTaskList.begin(); it != m_DataLoadTaskList.end();) {
+    for (StreamDataLoadTaskList::iterator it = m_DataLoadTaskList.begin(); it != m_DataLoadTaskList.end();) {
         StreamDataLoadTask* pTask = StreamDataLoadTaskList::GetPointerFromNode(it.GetNode());
         ++it;
         if (pTask->m_Status != Task::STATUS_DONE) {

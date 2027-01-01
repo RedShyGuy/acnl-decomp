@@ -26,7 +26,7 @@ void lyt::TextAreaEx::ScrollToPage(s32 page)
     m_IsScrolling = true;
     g_Unknown95F1A4 = 1;
     m_PageMover.Stop();
-    m_PageMover.Start(from, to, SCROLL_SPEED, SCROLL_MAX_FRAMES, SCROLL_MIN_FRAMES, SCROLL_SLOW_FRAMES);
+    m_PageMover.Start(from, to, SCROLL_MAX_FRAMES, SCROLL_SPEED, SCROLL_MIN_FRAMES, SCROLL_SLOW_FRAMES);
     SetIndicatorVisible(false);
     vf_0x58(true, true);
     SetLineEnd(false);
@@ -41,7 +41,7 @@ void lyt::TextAreaEx::ScrollToTop()
     from.y = m_PageTop + m_PageHeight * m_Page;
     to.y = 0.0f;
     m_PageMover.Stop();
-    m_PageMover.Start(from, to, SCROLL_SPEED, SCROLL_MAX_FRAMES, SCROLL_MIN_FRAMES, SCROLL_SLOW_FRAMES);
+    m_PageMover.Start(from, to, SCROLL_MAX_FRAMES, SCROLL_SPEED, SCROLL_MIN_FRAMES, SCROLL_SLOW_FRAMES);
     SetIndicatorVisible(false);
     vf_0x58(true, true);
 }
@@ -74,7 +74,7 @@ void lyt::TextAreaEx::ScrollBack()
     to.y = m_PageTop + m_PageHeight * m_Page;
     m_IsScrollingBack = true;
     m_PageMover.Stop();
-    m_PageMover.Start(from, to, SCROLL_SPEED, SCROLL_MAX_FRAMES, SCROLL_MIN_FRAMES, SCROLL_SLOW_FRAMES);
+    m_PageMover.Start(from, to, SCROLL_MAX_FRAMES, SCROLL_SPEED, SCROLL_MIN_FRAMES, SCROLL_SLOW_FRAMES);
     SetIndicatorVisible(false);
     vf_0x58(true, true);
 }
@@ -132,7 +132,7 @@ bool lyt::TextAreaEx::GetIndexAtPosition(s32* index, const nn::math::VEC2* pos)
     // the character whose middle is right of the position
     const s32 length = sys::GetLineManager()->GetLineLength(line);
     const s32 start = sys::GetLineManager()->GetLineStartChecked(line);
-    const wchar_t* text = &sys::g_pTextManager->m_pBuffer[start];
+    const wchar_t* text = &g_pTextManager->m_pBuffer[start];
     s32 i = 0;
     for (;;) {
         if (text[i] == '\n' || text[i] == 0) {
@@ -142,7 +142,7 @@ bool lyt::TextAreaEx::GetIndexAtPosition(s32* index, const nn::math::VEC2* pos)
             isEnd = true;
             break;
         }
-        const f32 width = GetCharWidth(sys::g_pTextManager->GetDisplayChar(start + i));
+        const f32 width = GetCharWidth(g_pTextManager->GetDisplayChar(start + i));
         x += width * 0.5f;
         if (!(local.x > x)) {
             break;

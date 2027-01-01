@@ -235,9 +235,6 @@ public:
         // the messages run; at their end: the phase emoticonPhase (emotions run), checkPhase (m_pEndCheck) or End
         void UpdateMessages(u8 emoticonPhase, u8 checkPhase); // 0x0023ACCC
 
-        // (inline)
-        bool PrepareInline(bool isWait);
-        bool PrepareTurnInline(const DemoActor* player, s16 step);
         void BeginCamera();
         bool IsEmoticonRunning() const;
         void WaitEndCheck();
@@ -245,7 +242,6 @@ public:
         void LookHead(AcNpc* npc);
         void StartLookHead(u8 target);
         void StartLookBody(u8 target);
-        void EndEmoticonsInline();
 
         static StateFuncs s_States[STATE_NUM];
         static StateFuncs s_Looks[LOOK_KIND_NUM];
@@ -457,7 +453,7 @@ public:
         bool UpdatePlayerPlant(NpcTalkRecept* owner, const Event* event); // 0x00235BB0
 
         // (inline)
-        void SetItemInline(const SvFgName& item, u8 wrap);
+        void SetItem(const SvFgName& item, u8 wrap);
         void TakeNextItem();
         void SetDefaultItem(SvFgName::ID item);
         void UpdateIsFish();
@@ -683,7 +679,6 @@ public:
     // (inline) the bells of m_BellsDiff / the running message ends, then the error is shown / SetVillagerIdWord
     void ApplyBells();
     void CloseForError();
-    bool SetVillagerIdWordInline(u16 villagerId, u32 index);
     // (inline) hook runs until it returns true (false: another one runs)
     bool SetHook(ExeHookFuncBase* hook)
     {

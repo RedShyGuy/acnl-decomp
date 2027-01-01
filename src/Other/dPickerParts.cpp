@@ -2,7 +2,7 @@
 
 #include "Other/dFormatBuffer.h"
 #include "Other/dTextureImage.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 namespace {
 // the colors per row and column
@@ -17,7 +17,7 @@ u8 PickerParts::Pick()
     const u8 color = m_Colors[row * CELL_SIZE + column];
     AttachCursor();
     const nw::lyt::Size& size = m_pPicture->m_Size;
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     position.x = size.width * ((column + 0.5f) * (1.0f / CELL_SIZE)) - size.width * 0.5f;
     position.y = size.height * 0.5f - size.height * ((row + 0.5f) * (1.0f / CELL_SIZE));
     m_pCursor->m_pAll->SetTranslate(position);

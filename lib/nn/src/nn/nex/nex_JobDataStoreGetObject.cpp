@@ -48,7 +48,7 @@ nn::nex::qResult nn::nex::JobDataStoreGetObject<Traits>::Initialize(unsigned int
                                                                    Listener* pListener, unsigned int chunkSize, unsigned char* pBuffer, unsigned int bufferSize,
                                                                    bool getsMeta, unsigned int* pSize, const TReqGetInfo* pReqGetInfo)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     m_CallContextId = callContextId;
     m_pClient = pClient;
     m_pFileServerClient = new DataStoreFileServerClient();

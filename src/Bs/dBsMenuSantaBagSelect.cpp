@@ -35,7 +35,7 @@ void BsMenuSantaBagSelect::Trans_Idle()
 // 0x0031BD18 Neutral
 void BsMenuSantaBagSelect::Trans_Neutral()
 {
-    m_Window.ChangeInline(&SantaBagWindow::State_Neutral);
+    m_Window.Change(&SantaBagWindow::State_Neutral);
 }
 
 // 0x0031BFC0 In

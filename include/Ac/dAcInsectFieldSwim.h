@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcInsectFieldBase.h"
 
 // RTTI 17AcInsectFieldSwim @ ModuleOutdoor.cro +0x90588 (VTT +0x96110)
@@ -56,9 +57,9 @@ public:
     void SetSwimTarget(s16 angle, f32 distance); // 0x002C4744
     // the water goes on from from for distance in the direction angle and, unless sideDistance is 0, for sideDistance
     // to both sides (false near a waterfall)
-    bool CanSwim(const nn::math::VEC3* from, s16 angle, f32 distance, f32 sideDistance) const; // 0x002C48BC
+    bool CanSwim(const ssys::ma::Vec3* from, s16 angle, f32 distance, f32 sideDistance) const; // 0x002C48BC
 
-    nn::math::VEC3 m_HomePosition; // 0x1D0 the position at the setup (the derived classes, slot 0xD0)
+    ssys::ma::Vec3 m_HomePosition; // 0x1D0 the position at the setup (the derived classes, slot 0xD0)
     u8 m_TurnCount;                // 0x1DC the tries of SetNextTarget that found no target
 };
 ASSERT_SIZE(AcInsectFieldSwim::Param, 0x14);

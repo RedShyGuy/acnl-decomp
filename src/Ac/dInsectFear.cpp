@@ -1,4 +1,5 @@
 #include "Ac/dInsectFear.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcNpc.h"
 #include "Ac/dAcPlayer.h"
 #include "Bs/dBsInsectFieldMgr.h"
@@ -34,7 +35,7 @@ void InsectFear::Update()
     m_ThreatDistanceSq = m_RadiusSq;
     f32 delta = -1.0f;
     u8 kind = m_IsThreatSet ? m_ThreatKind : static_cast<u8>(THREAT_NONE);
-    nn::math::VEC3 position(m_pOwner->m_Position);
+    ssys::ma::Vec3 position(m_pOwner->m_Position);
 
     if (m_Flags & FLAG_MARKED_UNIT) {
         s32 x, z;
@@ -51,7 +52,7 @@ void InsectFear::Update()
         if (player == NULL) {
             continue;
         }
-        nn::math::VEC3 playerPosition(player->m_Position);
+        ssys::ma::Vec3 playerPosition(player->m_Position);
 
         if (m_Flags & FLAG_PLAYER_ACTION_AT_UNIT) {
             const AcPlayer::Unknown870* action = PlayerGetUnknown870(i);
@@ -70,7 +71,7 @@ void InsectFear::Update()
         if (m_Flags & FLAG_PLAYER_ACTION_NEAR) {
             const AcPlayer::Unknown870* action = PlayerGetUnknown870(i);
             if (action != NULL && (action->unknown0 == 9 || action->unknown0 == 10 || action->unknown0 == 4)) {
-                nn::math::VEC3 actionPosition = action->GetPosition();
+                ssys::ma::Vec3 actionPosition = action->GetPosition();
                 if (m_RadiusSq > DistanceSqXZ(actionPosition, position)) {
                     SetThreat(&actionPosition, 0);
                     kind = THREAT_PLAYER;
@@ -100,7 +101,7 @@ void InsectFear::Update()
             AcNpc* npc = m_Npc.m_pNpc;
             if (npc != NULL) {
                 m_Npc.Clear();
-                nn::math::VEC3 npcPosition(npc->m_Position);
+                ssys::ma::Vec3 npcPosition(npc->m_Position);
                 if (m_RadiusSq > DistanceSqXZ(npcPosition, position)) {
                     SetThreat(&npcPosition, 0);
                     kind = THREAT_NPC;
@@ -113,7 +114,7 @@ void InsectFear::Update()
                     continue;
                 }
                 if (m_Flags & FLAG_NPC_AT_UNIT) {
-                    nn::math::VEC3 npcPosition(other->m_Position);
+                    ssys::ma::Vec3 npcPosition(other->m_Position);
                     s32 x, z;
                     FdInfo::ToUnit(x, z, m_HasCenter ? m_Center : position);
                     s32 npcX, npcZ;
@@ -184,14 +185,14 @@ bool InsectFear::CheckActor(const Actor* actor, f32* fear)
 }
 
 // 0x006B1E94 (name is ours)
-void InsectFear::SetCenter(const nn::math::VEC3* center)
+void InsectFear::SetCenter(const ssys::ma::Vec3* center)
 {
     m_HasCenter = true;
     m_Center = *center;
 }
 
 // 0x006B1EB8 (name is ours)
-void InsectFear::SetThreat(const nn::math::VEC3* position, u8 kind)
+void InsectFear::SetThreat(const ssys::ma::Vec3* position, u8 kind)
 {
     const f32 max = BsInsectFieldMgr::Func2AC59C() + static_cast<f32>(m_ScaredLevel);
     m_Fear = m_Fear >= max ? m_Fear : max;

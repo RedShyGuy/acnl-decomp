@@ -4,7 +4,7 @@
 #include "Item/item_FishId.h"
 #include "Other/dMuseumRoomList.h"
 #include "math/dAngle16.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 // Game functions and data that BsFishFieldMgr uses but that are not decompiled yet (names are ours, FuncXXXXXX while
 // their purpose is unknown).
@@ -93,11 +93,11 @@ u16 MakeFishSize(u8 id); // 0x00616964
 f32 GetFishSizeScale(u16 size, u8 id); // 0x00616604
 
 // the place of a new fish: a position and rotation for the fish id (isRiver: in the river, else in the sea); false: none
-typedef bool FishPlaceFunc(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id, bool isRiver);
+typedef bool FishPlaceFunc(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, u8 id, bool isRiver);
 // the place of a fish from the net states (the position is already set; like InsectNetPlaceFunc)
-typedef void FishNetPlaceFunc(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id);
+typedef void FishNetPlaceFunc(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, u8 id);
 // the place of a fish in the museum (the functions of the AcFsMu classes; false: none)
-typedef bool FishMuseumPlaceFunc(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id);
+typedef bool FishMuseumPlaceFunc(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, u8 id);
 // (by item::FishId, the last entry for FISH_ID_INVALID; dFishPlaceTables.cpp) the places of new fish of the field
 extern FishPlaceFunc* const g_FishPlaceFuncs[item::FISH_ID_NUM + 1];
 // the places of fish from the net states
@@ -110,7 +110,7 @@ extern FishMuseumPlaceFunc* const g_FishMuseumPlaceFuncs[item::FISH_ID_NUM + 1];
 void Func2FD6A8(g3d::Model* model, u8 alpha); // 0x002FD6A8
 // the position is near a water fall of BsBgSeMgr (closer than 4 units in x and z to the nearest one; false without the
 // manager; name is ours)
-bool IsNearWaterFall(const nn::math::VEC3* position); // 0x006F92D4
+bool IsNearWaterFall(const ssys::ma::Vec3* position); // 0x006F92D4
 // the bounds of the field
-void Func6F97EC(nn::math::VEC3* min, nn::math::VEC3* max); // 0x006F97EC
+void Func6F97EC(ssys::ma::Vec3* min, ssys::ma::Vec3* max); // 0x006F97EC
 

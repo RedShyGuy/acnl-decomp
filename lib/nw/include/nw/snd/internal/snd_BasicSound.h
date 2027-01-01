@@ -5,6 +5,7 @@
 #include "nw/snd/snd_Global.h"
 #include "nw/snd/snd_SoundActor.h"
 #include "nw/ut/internal/ut_LinkListImpl.h"
+#include "nw/ut/ut_TypeInfo.h"
 
 namespace nw {
 namespace snd {
@@ -17,14 +18,7 @@ namespace driver {
 class BasicSoundPlayer;
 } // namespace driver
 
-// the type of a sound for the runtime type check: a pointer to the type of the base (name after nw::gfx)
-struct TypeInfo
-{
-    // (inline)
-    explicit TypeInfo(const TypeInfo* parent) : pParent(parent) {}
-
-    const TypeInfo* pParent; // 0x0
-};
+using ut::TypeInfo;
 
 // The base of the sounds in the game threads: the handles, the players it belongs to, the fades, pause and
 // mute and the parameters it sends to its player in the sound thread (the class and function names are from
@@ -233,12 +227,7 @@ ASSERT_SIZE(BasicSound, 0x118);
 template <typename T>
 inline T* DynamicCast(BasicSound* pSound)
 {
-    for (const TypeInfo* pTypeInfo = pSound->GetRuntimeTypeInfo(); pTypeInfo != NULL; pTypeInfo = pTypeInfo->pParent) {
-        if (pTypeInfo == &T::s_TypeInfo) {
-            return static_cast<T*>(pSound);
-        }
-    }
-    return NULL;
+    return pSound->GetRuntimeTypeInfo()->IsDerivedFrom(&T::s_TypeInfo) ? static_cast<T*>(pSound) : NULL;
 }
 } // namespace internal
 } // namespace snd

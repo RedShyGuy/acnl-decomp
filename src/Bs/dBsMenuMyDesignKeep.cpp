@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMyDesignKeep.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 
@@ -363,7 +364,7 @@ void BsMenuMyDesignKeep::State_Main()
     }
     // a stored design was chosen
     m_Choice.SetAttachPane(control->GetCurrentParentPane());
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     control->GetCurrentPosition(&position);
     m_Choice.GetWindow()->m_AttachPosition = position;
     BuildChoices();

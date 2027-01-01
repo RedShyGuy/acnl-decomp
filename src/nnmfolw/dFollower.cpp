@@ -1,4 +1,5 @@
 #include "nnmfolw/dFollower.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerApi.h"
 #include "nnmfolw/dFollowerAStarForeachCB.h"
 #include "nnmfolw/dFollowerRoadSearchAgent.h"
@@ -69,19 +70,19 @@ inline bool IsWayUnitBlocked(Field* field, BsNpcMgr* mgr, s32 x, s32 z)
 // the step size of the way (the units beside it are half a unit away)
 const f32 WAY_SIDE_RATE = 0.49f;
 
-inline f32 Length(const nn::math::VEC3& v)
+inline f32 Length(const ssys::ma::Vec3& v)
 {
     return std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 }
 
-inline f32 LengthXZ(const nn::math::VEC3& v)
+inline f32 LengthXZ(const ssys::ma::Vec3& v)
 {
     return std::sqrt(v.x * v.x + v.z * v.z);
 }
 
-inline const nn::math::VEC3* AsVec3(const nn::math::VEC3_* v)
+inline const ssys::ma::Vec3* AsVec3(const nn::math::VEC3_* v)
 {
-    return reinterpret_cast<const nn::math::VEC3*>(v);
+    return reinterpret_cast<const ssys::ma::Vec3*>(v);
 }
 } // namespace
 
@@ -118,11 +119,11 @@ void (Follower::*Follower::s_StateFuncs[STATE_NUM])() = {
 };
 
 // 0x006A7F64
-bool IsStraightWayFree(const nn::math::VEC3* from, const nn::math::VEC3* to)
+bool IsStraightWayFree(const ssys::ma::Vec3* from, const ssys::ma::Vec3* to)
 {
     BsNpcMgr* mgr = BsNpcMgr::s_pInstance;
-    nn::math::VEC3 position = *from;
-    nn::math::VEC3 step = *to - *from;
+    ssys::ma::Vec3 position = *from;
+    ssys::ma::Vec3 step = *to - *from;
     if (!ssys::ma::Normalize(&step)) {
         return false;
     }
@@ -137,19 +138,19 @@ bool IsStraightWayFree(const nn::math::VEC3* from, const nn::math::VEC3* to)
         return false;
     }
     while (true) {
-        const nn::math::VEC3 walked(position.x - from->x, position.y - from->y, position.z - from->z);
+        const ssys::ma::Vec3 walked(position.x - from->x, position.y - from->y, position.z - from->z);
         if (Length(walked) >= distance) {
             return true;
         }
         position.x += step.x;
         position.y += step.y;
         position.z += step.z;
-        nn::math::VEC3 point = position;
+        ssys::ma::Vec3 point = position;
         FdInfo::ToUnit(x, z, point);
         if (IsWayUnitBlocked(field, mgr, x, z) || mgr->IsActorUnit(x, z)) {
             return false;
         }
-        nn::math::VEC3 side = step;
+        ssys::ma::Vec3 side = step;
         sead::Vector3CalcCtr<f32>::multScalar(side, side, WAY_SIDE_RATE);
         ssys::ma::RotateY(&side, math::Angle16::Make(static_cast<u16>(0x4000)));
         point = position + side;
@@ -167,14 +168,14 @@ bool IsStraightWayFree(const nn::math::VEC3* from, const nn::math::VEC3* to)
 }
 
 // 0x006A839C
-bool FindStraightWayEnd(nn::math::VEC3* out, const nn::math::VEC3* from, const nn::math::VEC3* to)
+bool FindStraightWayEnd(ssys::ma::Vec3* out, const ssys::ma::Vec3* from, const ssys::ma::Vec3* to)
 {
     BsNpcMgr* mgr = BsNpcMgr::s_pInstance;
     if (out == NULL) {
         return false;
     }
-    nn::math::VEC3 position = *from;
-    nn::math::VEC3 step = *to - *from;
+    ssys::ma::Vec3 position = *from;
+    ssys::ma::Vec3 step = *to - *from;
     if (!ssys::ma::Normalize(&step)) {
         return false;
     }
@@ -190,19 +191,19 @@ bool FindStraightWayEnd(nn::math::VEC3* out, const nn::math::VEC3* from, const n
     }
     bool isFound = false;
     while (true) {
-        const nn::math::VEC3 walked(position.x - from->x, position.y - from->y, position.z - from->z);
+        const ssys::ma::Vec3 walked(position.x - from->x, position.y - from->y, position.z - from->z);
         if (Length(walked) >= distance) {
             return isFound;
         }
         position.x += step.x;
         position.y += step.y;
         position.z += step.z;
-        nn::math::VEC3 point = position;
+        ssys::ma::Vec3 point = position;
         FdInfo::ToUnit(x, z, point);
         if (IsWayUnitBlocked(field, mgr, x, z) || mgr->IsActorUnit(x, z)) {
             return isFound;
         }
-        nn::math::VEC3 side = step;
+        ssys::ma::Vec3 side = step;
         sead::Vector3CalcCtr<f32>::multScalar(side, side, WAY_SIDE_RATE);
         ssys::ma::RotateY(&side, math::Angle16::Make(static_cast<u16>(0x4000)));
         point = position + side;
@@ -230,7 +231,7 @@ FollowerSearch::FollowerSearch() : m_HasTarget(false), m_IsDirect(false), m_Fram
 }
 
 // 0x006A87EC
-bool FollowerSearch::UpdateTarget(nn::math::VEC3* out, const nn::math::VEC3* position, const nn::math::VEC3* goal)
+bool FollowerSearch::UpdateTarget(ssys::ma::Vec3* out, const ssys::ma::Vec3* position, const ssys::ma::Vec3* goal)
 {
     if (++m_Frames >= MAX_FRAMES) {
         return false;
@@ -257,7 +258,7 @@ bool FollowerSearch::UpdateTarget(nn::math::VEC3* out, const nn::math::VEC3* pos
 }
 
 // 0x006A8924
-bool FollowerSearch::SearchTarget(const nn::math::VEC3* position, const nn::math::VEC3* goal)
+bool FollowerSearch::SearchTarget(const ssys::ma::Vec3* position, const ssys::ma::Vec3* goal)
 {
     BsNpcMgr* mgr = BsNpcMgr::s_pInstance;
     m_Frames = 0;
@@ -360,7 +361,7 @@ void Follower::UpdateFollow()
 void Follower::StartGoToGoal()
 {
     NpcAction* action = &m_pNpc->m_Action;
-    nn::math::VEC3 goal = m_Goal;
+    ssys::ma::Vec3 goal = m_Goal;
     goal.z += FdInfo::UNIT_WORLD_SIZE_XF;
     s32 startX = 0;
     s32 startZ = 0;
@@ -387,7 +388,7 @@ void Follower::StartGoToGoal()
         PopPathNode();
         RoadSearchNode* node = PopPathNode();
         if (node != NULL) {
-            nn::math::VEC3 target;
+            ssys::ma::Vec3 target;
             FdInfo::ToCenterWorld(&target, node->pos.x, node->pos.z);
             action->RequestState2(0, &target, &g_Unknown9547DE, 0, NpcAction::ARRIVE_DISTANCES[1]);
             m_Step = STEP_WALK;
@@ -414,7 +415,7 @@ void Follower::UpdateGoToGoal()
         }
         RoadSearchNode* node = PopPathNode();
         if (node != NULL) {
-            nn::math::VEC3 target;
+            ssys::ma::Vec3 target;
             FdInfo::ToCenterWorld(&target, node->pos.x, node->pos.z);
             action->RequestState2(0, &target, &g_Unknown9547DE, 0, NpcAction::ARRIVE_DISTANCES[1]);
             break;
@@ -493,7 +494,7 @@ void Follower::UpdateGoToGoal()
 }
 
 // 0x0026B3B4
-void Follower::SetGoal(const nn::math::VEC3* goal)
+void Follower::SetGoal(const ssys::ma::Vec3* goal)
 {
     m_Goal = *goal;
     if (BsStrcMgr::s_InitState == 255 && BsStrcMgr::s_pInstance != NULL) {
@@ -522,7 +523,7 @@ bool Follower::Update()
 // 0x0026B4A0
 bool Follower::Follow(bool canSearch)
 {
-    const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+    const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
     if (player == NULL) {
         return false;
     }
@@ -531,8 +532,8 @@ bool Follower::Follow(bool canSearch)
     if (!(distance > m_Param.nearDistance)) {
         return false;
     }
-    nn::math::VEC3 target;
-    const nn::math::VEC3* position = AsVec3(&m_pNpc->m_Position);
+    ssys::ma::Vec3 target;
+    const ssys::ma::Vec3* position = AsVec3(&m_pNpc->m_Position);
     if (!canSearch || !UpdateTarget(&target, position, player)) {
         const f32 limit = canSearch ? m_Param.nearDistance : m_Param.startDistance;
         if (limit > distance) {
@@ -618,7 +619,7 @@ void Follower::UpdateWait()
 // 0x007196A0
 bool Follower::CanEnterStrc()
 {
-    nn::math::VEC3 behind = m_Goal;
+    ssys::ma::Vec3 behind = m_Goal;
     behind.z -= FdInfo::UNIT_WORLD_SIZE_XF;
     CheckEnterStrc check(behind);
     BsNpcMgr::s_pInstance->ForeachImpl(check);

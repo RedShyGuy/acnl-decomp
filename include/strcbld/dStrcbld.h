@@ -42,7 +42,3 @@ bool PlaceHutPair(const Vector2i& block, u8 first, u8 second, sead::Random* rand
 } // namespace strcbld
 
 // the blocks of the placements (copies of the constructor)
-template <>
-sead::FixedObjArray<Vector2i, 20>::FixedObjArray();
-template <>
-sead::FixedObjArray<Vector2i, 256>::FixedObjArray();

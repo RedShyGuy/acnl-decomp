@@ -1,4 +1,5 @@
 #include "Npc/dNpcNetShareInfo.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerWork.h"
 #include "event/event_Extern.h"
 #include "Player/dPlayerApi.h"
@@ -131,7 +132,7 @@ inline const nw::gfx::Camera* GetCameraNode(const BsCamera* camera)
 }
 
 // the position of the world on the upper screen (the projection of the turned screen: x from its second row)
-inline void Project(nn::math::VEC3* out, const nn::math::MTX44& projection)
+inline void Project(ssys::ma::Vec3* out, const nn::math::MTX44& projection)
 {
     const f32 x = out->x;
     const f32 y = out->y;
@@ -147,7 +148,7 @@ inline void Project(nn::math::VEC3* out, const nn::math::MTX44& projection)
 
 inline void SetPaneX(nw::lyt::Pane* pane, f32 x)
 {
-    nn::math::VEC3 translate = pane->m_Translate;
+    ssys::ma::Vec3 translate = pane->m_Translate;
     translate.x = x;
     pane->SetTranslate(translate);
 }
@@ -206,15 +207,15 @@ const char* g_BalloonNpcAnims[3] = {"chat_balloon_change_clr_M.bclan", "chat_bal
 ssys::ma::LoadSplit g_BalloonFile;
 // the places of the speakers that are not there
 // 0x0098B3F8 (name is ours)
-nn::math::VEC3 g_BalloonDefaultPositions[4] = {
-    nn::math::VEC3(0.0f, 0.0f, 0.0f),
-    nn::math::VEC3(200.0f, -120.0f, 0.0f),
-    nn::math::VEC3(-200.0f, 120.0f, 0.0f),
-    nn::math::VEC3(200.0f, 120.0f, 0.0f),
+ssys::ma::Vec3 g_BalloonDefaultPositions[4] = {
+    ssys::ma::Vec3(0.0f, 0.0f, 0.0f),
+    ssys::ma::Vec3(200.0f, -120.0f, 0.0f),
+    ssys::ma::Vec3(-200.0f, 120.0f, 0.0f),
+    ssys::ma::Vec3(200.0f, 120.0f, 0.0f),
 };
 
 // 0x00213E24 (name is ours)
-void BsBalloonChat::Balloon::SetTarget(const nn::math::VEC3* position)
+void BsBalloonChat::Balloon::SetTarget(const ssys::ma::Vec3* position)
 {
     f32 x = position->x;
     const f32 y = position->y;
@@ -254,14 +255,14 @@ void BsBalloonChat::Balloon::Move()
             m_Position.z = m_Target.z;
         } else {
             const f32 rate = MOVE_STEP / distance;
-            const nn::math::VEC3 step((m_Target.x - m_Position.x) * rate, (m_Target.y - m_Position.y) * rate,
+            const ssys::ma::Vec3 step((m_Target.x - m_Position.x) * rate, (m_Target.y - m_Position.y) * rate,
                                       (m_Target.z - m_Position.z) * rate);
             m_Position.x += step.x;
             m_Position.y += step.y;
             m_Position.z += step.z;
         }
     }
-    m_pPane->SetTranslate(nn::math::VEC3(m_Position.x - Truncate(m_Offset.x * m_Scale),
+    m_pPane->SetTranslate(ssys::ma::Vec3(m_Position.x - Truncate(m_Offset.x * m_Scale),
                                          m_Position.y - Truncate(m_Offset.y * m_Scale),
                                          m_Position.z - Truncate(m_Offset.z * m_Scale)));
 }
@@ -435,7 +436,7 @@ void BsBalloonChat::UpdateItemOut()
 // 0x00214110 (name is ours)
 BsBalloonChat::Balloon* BsBalloonChat::Balloon::Insert(Balloon* balloon)
 {
-    if (balloon->m_Target.y > m_Target.y) {
+    if (m_Target.y < balloon->m_Target.y) {
         balloon->m_pNext = this;
         if (m_pPrev != NULL) {
             m_pPrev->m_pNext = balloon;
@@ -623,8 +624,8 @@ void BsBalloonChat::Balloon::Update()
     m_pPrev = NULL;
 
     // the speaker (NULL: position is already on the screen)
-    const nn::math::VEC3* speaker = NULL;
-    nn::math::VEC3 position;
+    const ssys::ma::Vec3* speaker = NULL;
+    ssys::ma::Vec3 position;
     f32 z = 0.0f;
     f32 distance = 0.0f;
     switch (m_Kind) {
@@ -633,7 +634,7 @@ void BsBalloonChat::Balloon::Update()
             SearchNpcCB search(m_Speaker);
             BsNpcMgr::s_pInstance->ForeachImpl(search);
             if (search.m_pNpc != NULL) {
-                speaker = static_cast<const nn::math::VEC3*>(&search.m_pNpc->m_Position);
+                speaker = static_cast<const ssys::ma::Vec3*>(&search.m_pNpc->m_Position);
             }
         }
         if (speaker == NULL) {
@@ -652,7 +653,7 @@ void BsBalloonChat::Balloon::Update()
                 entry->model[3] = 0;
                 AcNpc* npc = BsNpcMgr::s_pInstance->FindNpcByModel(entry->model);
                 if (npc != NULL) {
-                    speaker = static_cast<const nn::math::VEC3*>(&npc->m_Position);
+                    speaker = static_cast<const ssys::ma::Vec3*>(&npc->m_Position);
                 }
             }
         }
@@ -690,11 +691,11 @@ void BsBalloonChat::Balloon::Update()
     if (speaker != NULL) {
         const nn::math::MTX34 view = GetCameraNode(camera)->m_ViewMatrix;
         const nn::math::MTX44& projection = GetCameraNode(camera)->m_ProjectionMatrix;
-        nn::math::VEC3 place;
+        ssys::ma::Vec3 place;
         if (stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent()) ||
             stage::IsKind(static_cast<stage::Kind>(OUTDOOR_STAGE_KINDS), stage::GetCurrent())) {
             // a speaker behind the edge of the curved world counts as standing there
-            nn::math::VEC3 eye = camera->m_pCamera->m_Eye;
+            ssys::ma::Vec3 eye = camera->m_pCamera->m_Eye;
             eye.x = speaker->x;
             Func52E6E4(&place, &eye);
             if (eye.z < place.z) {
@@ -709,7 +710,7 @@ void BsBalloonChat::Balloon::Update()
             place.z = speaker->z;
             place.y += SPEAKER_HEIGHT;
         }
-        const nn::math::VEC3& target = camera->m_pCamera->m_Target;
+        const ssys::ma::Vec3& target = camera->m_pCamera->m_Target;
         const f32 dx = target.x - place.x;
         const f32 dz = target.z - place.z;
         distance = std::sqrt(dx * dx + dz * dz);
@@ -740,7 +741,7 @@ void BsBalloonChat::Balloon::SetupMessage()
     m_pMessageBox->m_Size = nw::lyt::Size(width, m_pMessageBox->m_Size.height);
     SetFlagVisible(m_pFriendIcon, m_Kind == KIND_TO_FRIEND);
     SetFlagVisible(m_pFriendsIcon, m_Kind == KIND_TO_FRIENDS);
-    nn::math::VEC3 translate = m_pMessageBox->m_Translate;
+    ssys::ma::Vec3 translate = m_pMessageBox->m_Translate;
     translate.x = m_MessageX;
     f32 middle;
     if (m_Kind == KIND_TO_FRIEND || m_Kind == KIND_TO_FRIENDS) {
@@ -838,7 +839,7 @@ void BsBalloonChat::Balloon::SetupName()
     const f32 left = Truncate(-7.0f - middle - 16.0f);
     m_NameWidth = 8.0f - left;
     m_NameHeight = 22.0f;
-    nn::math::VEC3 translate = m_pNameLeft->m_Translate;
+    ssys::ma::Vec3 translate = m_pNameLeft->m_Translate;
     translate.x = left;
     m_pNameLeft->SetTranslate(translate);
     translate.x += 6.0f;
@@ -1395,7 +1396,7 @@ void BsBalloonChat::OffSign::Setup()
     m_Layout.FindPane("P_hokan")->m_Size.width = middle;
     SetPaneX(m_Layout.FindPane("P_bln_R_00"), middle);
     nw::lyt::Pane* left = m_Layout.FindPane("P_bln_L_00");
-    nn::math::VEC3 translate = left->m_Translate;
+    ssys::ma::Vec3 translate = left->m_Translate;
     translate.x = 0.0f;
     left->SetTranslate(translate);
     translate.x = 4.0f;
@@ -1411,7 +1412,7 @@ void BsBalloonChat::OffSign::Update()
     if (!(m_Flags & FLAG_OFF) || IsHidden() || !PlayerIsShown(m_Player)) {
         return;
     }
-    const nn::math::VEC3* player = PlayerGetMapPosition(static_cast<netgame::PlayerNo>(m_Player), true);
+    const ssys::ma::Vec3* player = PlayerGetMapPosition(static_cast<netgame::PlayerNo>(m_Player), true);
     m_Flags |= FLAG_IN_VIEW;
     // (the result is not used)
     netgame::GetMyPlayerNo();
@@ -1436,9 +1437,9 @@ void BsBalloonChat::OffSign::Update()
             return;
         }
     }
-    nn::math::VEC3 place(player->x, player->y, player->z);
+    ssys::ma::Vec3 place(player->x, player->y, player->z);
     place.y += SPEAKER_HEIGHT;
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     GetWorldCurvePositionFromCamera(&position, place);
     sead::Vector3CalcCtr<f32>::mul(position, view, position);
     position.z = position.z <= 0.0f ? position.z : 0.0f;
@@ -1505,15 +1506,15 @@ oml::framework::Result BsBalloonChat::Finalize()
 // 0x00217EC0 (name is ours)
 void BsBalloonChat::MoveItemBalloon()
 {
-    const nn::math::VEC3* player = PlayerGetMapPosition(netgame::PLAYER_NO_MY_NO, true);
+    const ssys::ma::Vec3* player = PlayerGetMapPosition(netgame::PLAYER_NO_MY_NO, true);
     const BsCamera* camera = BsCamera::s_pInstance;
     if (player == NULL || camera == NULL) {
         return;
     }
     const nn::math::MTX34 view = GetCameraNode(camera)->m_ViewMatrix;
     const nn::math::MTX44& projection = GetCameraNode(camera)->m_ProjectionMatrix;
-    const nn::math::VEC3 place(player->x, player->y + SPEAKER_HEIGHT, player->z);
-    nn::math::VEC3 position;
+    const ssys::ma::Vec3 place(player->x, player->y + SPEAKER_HEIGHT, player->z);
+    ssys::ma::Vec3 position;
     GetWorldCurvePositionFromCamera(&position, place);
     sead::Vector3CalcCtr<f32>::mul(position, view, position);
     Project(&position, projection);

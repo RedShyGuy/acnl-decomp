@@ -1,4 +1,5 @@
 #include "fgobj/dObjectStumpAnim.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dSeadParticle.h"
 #include "weather/weather_Api.h"
 #include "Item/item_Api.h"
@@ -54,13 +55,13 @@ const s32 fgobj::ObjectStumpAnim::s_LeafEffects[5][18] = {
 };
 
 // 0x00596010 (name is ours)
-bool fgobj::ObjectStumpAnim::GetEffectPosition(nn::math::VEC3* out) const
+bool fgobj::ObjectStumpAnim::GetEffectPosition(ssys::ma::Vec3* out) const
 {
     s32 bone = m_Model.GetBoneIndex("j_main");
     if (bone < 0) {
         return false;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     if (!m_Model.GetBoneWorldPosition(&position, bone)) {
         return false;
     }
@@ -88,7 +89,7 @@ void fgobj::ObjectStumpAnim::StartEffects()
     if (effect == -1) {
         return;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     if (!GetEffectPosition(&position)) {
         return;
     }
@@ -104,7 +105,7 @@ void fgobj::ObjectStumpAnim::StartEffects()
     } else {
         scale = 1.0f;
     }
-    nn::math::VEC3 scales(scale, scale, scale);
+    ssys::ma::Vec3 scales(scale, scale, scale);
     m_Effect.SetEmitterVolumeScale(&scales);
     f32 interval = 1.0f;
     if (item::GetParamFgEntry(m_Item)->size == 1) {
@@ -115,7 +116,7 @@ void fgobj::ObjectStumpAnim::StartEffects()
     if (weather::IsSnowCoverSeason()) {
         SeadParticle::Start(&m_LeafEffect, PARTICLE_CG_FG_TREESNOW, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
         // 0x0098B470 (guard 0x0094FE90)
-        static const nn::math::VEC3 s_LeafEffectScale(LEAF_EFFECT_SCALE, LEAF_EFFECT_SCALE, LEAF_EFFECT_SCALE);
+        static const ssys::ma::Vec3 s_LeafEffectScale(LEAF_EFFECT_SCALE, LEAF_EFFECT_SCALE, LEAF_EFFECT_SCALE);
         m_LeafEffect.SetEmitterVolumeScale(&s_LeafEffectScale);
         m_LeafEffect.SetEmitInterval(interval);
     }
@@ -266,7 +267,7 @@ s32 fgobj::ObjectStumpAnim::Execute()
         return EXECUTE_FINISHED_KEEP_REQUEST;
     }
     if (m_Effect.GetEmitterSet() != NULL) {
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         if (GetEffectPosition(&position)) {
             m_Effect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
             if (m_LeafEffect.GetEmitterSet() != NULL) {

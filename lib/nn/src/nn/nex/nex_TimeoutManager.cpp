@@ -29,7 +29,7 @@ const u32 FAULT_EVENT_TIMEOUT = 7;
 // 0x00374A10 (name is ours)
 bool nn::nex::TimeoutManager::UnschedulePacketTimeout(nn::nex::PacketOut* pPacket)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     std::pair<qMultiMap<Time, PacketOut*>::iterator, qMultiMap<Time, PacketOut*>::iterator> range =
         m_Timeouts.equal_range(pPacket->m_pTimeout->m_Unknown0x08);
     for (qMultiMap<Time, PacketOut*>::iterator it = range.first; it != range.second; ++it) {
@@ -46,7 +46,7 @@ bool nn::nex::TimeoutManager::UnschedulePacketTimeout(nn::nex::PacketOut* pPacke
 // 0x00374CBC
 void nn::nex::TimeoutManager::SchedulePacketTimeout(nn::nex::PacketOut* pPacket)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (m_Unknown0x3C) {
         u16 type = pPacket->m_TypeFlags & TYPE_MASK;
         if (type == TYPE_SYN || type == TYPE_CONNECT || type == TYPE_DISCONNECT) {
@@ -75,7 +75,7 @@ void nn::nex::TimeoutManager::SchedulePacketTimeout(nn::nex::PacketOut* pPacket)
 // 0x00375244 (name is ours)
 void nn::nex::TimeoutManager::ProcessTimeouts()
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     qVector<PacketOut*> expired;
     qMultiMap<Time, PacketOut*>::iterator it = m_Timeouts.begin();
     while (it != m_Timeouts.end()) {
@@ -129,7 +129,7 @@ void nn::nex::TimeoutManager::ProcessTimeouts()
 // 0x00375728 (name is ours)
 void nn::nex::TimeoutManager::LimitExpirationTimes(const nn::nex::Time& deadline)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     for (qMultiMap<Time, PacketOut*>::iterator it = m_Timeouts.begin(); it != m_Timeouts.end(); ++it) {
         Timeout* pTimeout = it->second->m_pTimeout;
         if (pTimeout->m_ExpirationTime.m_Value != 0 && deadline.m_Value < pTimeout->m_ExpirationTime.m_Value) {

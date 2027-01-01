@@ -115,9 +115,9 @@ public:
     void SetToolScale(f32 scale); // 0x001CFEF4
     void SetToolScaleFactor(f32 factor); // 0x001D0B04
     // the position of the bone "eff" of the tool in the curved world
-    bool GetToolEffectPosition(nn::math::VEC3* out); // 0x001D0438
+    bool GetToolEffectPosition(ssys::ma::Vec3* out); // 0x001D0438
     // position in the space of the tool model in the curved world
-    bool TransformByTool(nn::math::VEC3* out, const nn::math::VEC3* position); // 0x001D04B8
+    bool TransformByTool(ssys::ma::Vec3* out, const ssys::ma::Vec3* position); // 0x001D04B8
 
     // the parts of the player load: Setup once, then the face textures and ExchangeParts; true when all are there (the
     // model is built and slot 0x10 called once)

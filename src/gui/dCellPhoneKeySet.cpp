@@ -21,6 +21,18 @@
 #include "sys/dSwkbd.h"
 #include "sys/dTextManager.h"
 
+// the layout and its animations
+// 0x0095F13C
+static const char* s_LayoutName = "Keytop_cellphone";
+// 0x0095F140
+static const char* s_AnimN0S1 = "n0s1";
+// 0x0095F144
+static const char* s_AnimS1T0 = "s1t0";
+// 0x0095F148
+static const char* s_AnimT0S1 = "t0s1";
+// 0x0095F14C
+static const char* s_AnimI0 = "i0";
+
 namespace gui {
 namespace {
 // the keys of the layout
@@ -61,7 +73,7 @@ const s32 MUL_CHAR_MAX = 16;
 // (inline) the text of the label in swkbd.msbt
 const wchar_t* GetText(const char* label)
 {
-    return static_cast<const wchar_t*>(LMS_GetTextByLabel(sys::g_pMessage, label));
+    return static_cast<const wchar_t*>(LMS_GetTextByLabel(g_pMessage, label));
 }
 
 // (inline) the line of the text (lines end with '\n')
@@ -86,8 +98,8 @@ const wchar_t* SkipLines(const wchar_t* text, s32 lineNum)
 // (inline) the character is forbidden by the filters of the keyboard
 bool IsForbiddenChar(u16 c)
 {
-    for (s32 i = 0; i < sys::g_ForbiddenCharNum; i++) {
-        if (sys::g_ForbiddenChars[i] == c) {
+    for (s32 i = 0; i < g_ForbiddenCharNum; i++) {
+        if (g_ForbiddenChars[i] == c) {
             return true;
         }
     }
@@ -111,7 +123,8 @@ s32 CollectChars(u16* dst, const wchar_t* text)
 // (inline) the name of the first text box of the group (NULL: none)
 const char* FindFirstTextBox(lyt::ObjectEx* layout, const char* groupName)
 {
-    nw::lyt::Group::PaneLinkList& paneList = layout->m_Layout.GetLayout().GetGroupContainer()->FindGroupByName(groupName)->GetPaneList();
+    nw::lyt::Group::PaneLinkList& paneList =
+        layout->m_Layout.GetLayout().GetGroupContainer()->FindGroupByName(groupName)->GetPaneList();
     for (nw::lyt::Group::PaneLinkList::iterator it = paneList.begin(); it != paneList.end(); ++it) {
         nw::lyt::Pane* pane = nw::lyt::Group::PaneLinkList::GetPointerFromNode(it.GetNode())->m_pTarget;
         nw::lyt::TextBox* textBox = nw::lyt::DynamicCast<nw::lyt::TextBox>(pane);
@@ -128,29 +141,6 @@ bool IsRegionAmericaEurope()
     return GetRegionIndex() == REGION_INDEX_AMERICAS || GetRegionIndex() == REGION_INDEX_EUROPE;
 }
 } // namespace
-
-// 0x0095F13C
-const char* CellPhoneKeySet::s_LayoutName = "Keytop_cellphone";
-// 0x0095F140
-const char* CellPhoneKeySet::s_AnimN0S1 = "n0s1";
-// 0x0095F144
-const char* CellPhoneKeySet::s_AnimS1T0 = "s1t0";
-// 0x0095F148
-const char* CellPhoneKeySet::s_AnimT0S1 = "t0s1";
-// 0x0095F14C
-const char* CellPhoneKeySet::s_AnimI0 = "i0";
-// the key tops of the multi-tap keys (a line per key)
-// 0x0095F240
-const char* CellPhoneKeySet::s_KeytopLabels[CELL_LABEL_NUM] = {
-    "cell_keytop_hira",       "cell_keytop_kata",   "cell_keytop_alpha", "cell_keytop_alpha_c",
-    "cell_keytop_cyrillic",   "cell_keytop_cyrillic_c", "cell_keytop_number",
-};
-// the characters of the multi-tap keys (a line per key)
-// 0x0095F25C
-const char* CellPhoneKeySet::s_InputLabels[CELL_LABEL_NUM] = {
-    "cell_input_hira",     "cell_input_kata",       "cell_input_alpha", "cell_input_alpha_c",
-    "cell_input_cyrillic", "cell_input_cyrillic_c", "cell_input_number",
-};
 
 // 0x004FB8BC slot 0x14
 void CellPhoneKeySet::SetVisible(bool visible)
@@ -185,6 +175,18 @@ bool CellPhoneKeySet::Initialize(s32 label)
     // the animations of the key panes ("" none)
     // 0x0095F228 (guard 0x0095F18C)
     static const char* s_CellPhoneAnimNames[6] = {s_AnimN0S1, "", s_AnimS1T0, s_AnimT0S1, "", s_AnimI0};
+    // the key tops of the multi-tap keys (a line per key)
+    // 0x0095F240
+    static const char* s_CellPhoneKeytopLabels[CELL_LABEL_NUM] = {
+        "cell_keytop_hira",       "cell_keytop_kata",   "cell_keytop_alpha", "cell_keytop_alpha_c",
+        "cell_keytop_cyrillic",   "cell_keytop_cyrillic_c", "cell_keytop_number",
+    };
+    // the characters of the multi-tap keys (a line per key)
+    // 0x0095F25C
+    static const char* s_CellPhoneInputLabels[CELL_LABEL_NUM] = {
+        "cell_input_hira",     "cell_input_kata",       "cell_input_alpha", "cell_input_alpha_c",
+        "cell_input_cyrillic", "cell_input_cyrillic_c", "cell_input_number",
+    };
     s32 mulKeyNum = 0;
     sead::Heap* heap = ssys::ma::lyt::GetAllocator()->m_pHeap;
     u32 paneAnimNums[6] = {0};
@@ -200,7 +202,8 @@ bool CellPhoneKeySet::Initialize(s32 label)
     m_pLayout->SetText(SPACE_TEXT, "T_key_L02", false, 0, 0);
     for (s32 i = 0; i < 6; i++) {
         if (s_CellPhoneAnimNames[i][0] != '\0') {
-            paneAnimNums[i] = detail::CreatePaneAnimations(m_pLayout, s_LayoutName, s_CellPhoneAnimNames[i], paneAnims[i]);
+            paneAnimNums[i] =
+                detail::CreatePaneAnimations(m_pLayout, s_LayoutName, s_CellPhoneAnimNames[i], paneAnims[i]);
         }
     }
     for (s32 key = 0; key < m_KeyNum; key++) {
@@ -212,7 +215,8 @@ bool CellPhoneKeySet::Initialize(s32 label)
             ButtonEx::Description desc;
             desc.pLayout = m_pLayout;
             desc.groupName = entry->groupName;
-            lyt::AnmObject** const dsts[2] = {desc.subAnims[ButtonBase::ANIM_PRESS], desc.subAnims[ButtonBase::ANIM_DISABLE]};
+            lyt::AnmObject** const dsts[2] =
+                {desc.subAnims[ButtonBase::ANIM_PRESS], desc.subAnims[ButtonBase::ANIM_DISABLE]};
             detail::FindSubAnimations(m_pLayout, entry->groupName, dsts, s_MulSubAnimSets, paneAnims, paneAnimNums);
             desc.sounds[ButtonBase::SOUND_DECIDE] = -1;
             desc.sounds[ButtonBase::SOUND_PRESS] = SE_SYS_SWK_KEY;
@@ -224,7 +228,7 @@ bool CellPhoneKeySet::Initialize(s32 label)
             keyDesc.pButton = static_cast<ButtonEx*>(m_pButtons[key]);
             for (s32 i = 0; i < CELL_LABEL_NUM; i++) {
                 // the key top: the line of the key without the forbidden characters
-                const wchar_t* text = SkipLines(GetText(s_KeytopLabels[i]), mulKeyNum);
+                const wchar_t* text = SkipLines(GetText(s_CellPhoneKeytopLabels[i]), mulKeyNum);
                 if (*text == '\n' || *text == 0) {
                     m_IsKeyEnabled[key][i] = false;
                 } else {
@@ -236,7 +240,7 @@ bool CellPhoneKeySet::Initialize(s32 label)
                     keyDesc.labels[i] = labelTexts[i];
                 }
                 // the characters the presses cycle through
-                text = SkipLines(GetText(s_InputLabels[i]), mulKeyNum);
+                text = SkipLines(GetText(s_CellPhoneInputLabels[i]), mulKeyNum);
                 if (*text == '\n' || *text == 0) {
                     m_IsKeyEnabled[key][i] = false;
                 } else {
@@ -295,7 +299,8 @@ bool CellPhoneKeySet::Initialize(s32 label)
                 ButtonEx::Description desc;
                 desc.pLayout = m_pLayout;
                 desc.groupName = entry->groupName;
-                lyt::AnmObject** const dsts[2] = {desc.subAnims[ButtonBase::ANIM_PRESS], desc.subAnims[ButtonBase::ANIM_DISABLE]};
+                lyt::AnmObject** const dsts[2] =
+                    {desc.subAnims[ButtonBase::ANIM_PRESS], desc.subAnims[ButtonBase::ANIM_DISABLE]};
                 detail::FindSubAnimations(m_pLayout, entry->groupName, dsts, s_CellPhoneSubAnimSets, paneAnims, paneAnimNums);
                 switch (kind) {
                 case KEY_SPACE:
@@ -370,7 +375,7 @@ bool CellPhoneKeySet::Initialize(s32 label)
                 switch (kind) {
                 case KEY_ENTER:
                     keyDesc.chars[i] = '\n';
-                    if (!sys::g_KeyboardParam.isNewlineAllowed) {
+                    if (!g_KeyboardParam.isNewlineAllowed) {
                         m_IsKeyEnabled[key][i] = false;
                     }
                     // the enter key of the other layout is hidden
@@ -385,7 +390,8 @@ bool CellPhoneKeySet::Initialize(s32 label)
                 case KEY_5:
                     // the radio keys of the other layout are hidden; the number key set needs digits
                     if (IsRegionAmericaEurope()) {
-                        if (std::strcmp(entry->groupName, "G_key_L01") == 0 || std::strcmp(entry->groupName, "G_key_L02") == 0 ||
+                        if (std::strcmp(entry->groupName, "G_key_L01") == 0 ||
+                            std::strcmp(entry->groupName, "G_key_L02") == 0 ||
                             std::strcmp(entry->groupName, "G_key_L03") == 0 || std::strcmp(entry->groupName, "G_key_L04") == 0) {
                             m_IsKeyVisible[key][i] = false;
                         }
@@ -396,7 +402,8 @@ bool CellPhoneKeySet::Initialize(s32 label)
                             }
                         }
                     } else {
-                        if (std::strcmp(entry->groupName, "G_keyUSEU_L01") == 0 || std::strcmp(entry->groupName, "G_keyUSEU_L02") == 0) {
+                        if (std::strcmp(entry->groupName, "G_keyUSEU_L01") == 0 ||
+                            std::strcmp(entry->groupName, "G_keyUSEU_L02") == 0) {
                             m_IsKeyVisible[key][i] = false;
                         }
                         if (std::strcmp(entry->groupName, "G_key_L04") == 0 && sys::IsDigitChar('1')) {
@@ -510,13 +517,14 @@ bool CellPhoneKeySet::Initialize(s32 label)
 // 0x004FD2C8 slot 0x0C
 void CellPhoneKeySet::Update()
 {
-    sys::TextManager* textManager = sys::g_pTextManager;
+    sys::TextManager* textManager = g_pTextManager;
     for (s32 i = 0; i < KEY_MAX; i++) {
         if (m_pKeys[i] != NULL) {
             m_pKeys[i]->Update();
         }
     }
-    if (sys::g_KeyboardParam.isNewlineAllowed || textManager->m_Length - textManager->m_CompositionLength < textManager->m_Length) {
+    if (g_KeyboardParam.isNewlineAllowed ||
+        textManager->m_Length - textManager->m_CompositionLength < textManager->m_Length) {
         if (m_pEnterButton->IsTouchOn()) {
             m_pEnterButton->SetTouchOn(false);
         }
@@ -529,7 +537,8 @@ void CellPhoneKeySet::Update()
     m_pLayout->m_State = lyt::Object::STATE_CHANGED;
     // the return key ends a multi-tap
     TchOnButton* returnButton = static_cast<TchOnButton*>(m_pReturnButton);
-    const s32 cursor = textManager->m_pCellPhoneInput != NULL && textManager->m_Cursor > 0 ? textManager->m_Cursor - 1 : -1;
+    const s32 cursor =
+        textManager->m_pCellPhoneInput != NULL && textManager->m_Cursor > 0 ? textManager->m_Cursor - 1 : -1;
     if (cursor >= 0) {
         if (returnButton->IsTouchOn()) {
             returnButton->SetTouchOn(false);
@@ -562,7 +571,7 @@ void CellPhoneKeySet::SetLabel(s32 label)
     } else if (label == LABEL_CYRILLIC || label == LABEL_CYRILLIC_CAPS) {
         label = GetRegionIndex() == REGION_INDEX_JAPAN ? LABEL_HIRAGANA : LABEL_ALPHABET;
     }
-    sys::g_KeyboardSetting.cellPhoneKeySet = label;
+    g_KeyboardSetting.cellPhoneKeySet = label;
     KeySet::SetLabel(label);
     if (IsVisible()) {
         SetVisible(true);
@@ -622,7 +631,7 @@ bool CellPhoneKeySet::IsVisible()
 // 0x004FD730 slot 0x10
 void CellPhoneKeySet::OnEvent(Widget* sender, s32 event)
 {
-    sys::TextManager* textManager = sys::g_pTextManager;
+    sys::TextManager* textManager = g_pTextManager;
     m_IsHandled = false;
     if (event != EVENT_DECIDE) {
         return;
@@ -679,7 +688,8 @@ void CellPhoneKeySet::OnEvent(Widget* sender, s32 event)
             return;
         case KEY_6: {
             // the conversion key
-            const u16 c = textManager->m_Cursor > 0 ? GetConvertChar(textManager->m_pBuffer[textManager->m_Cursor - 1]) : 0;
+            const u16 c =
+                textManager->m_Cursor > 0 ? GetConvertChar(textManager->m_pBuffer[textManager->m_Cursor - 1]) : 0;
             InputButton* inputButton = static_cast<InputButton*>(m_pButtons[key]);
             if (c == 0) {
                 textManager->EndCellPhone(true);
@@ -713,7 +723,7 @@ void CellPhoneKeySet::OnEvent(Widget* sender, s32 event)
 // 0x004FDAE0
 CellPhoneKeySet::CellPhoneKeySet(ssys::ma::lyt::ArcResAccReader* arcReader)
     : KeySet(arcReader), m_pLayout(NULL), m_KeyNum(0), m_ToggleKey(-1), m_pEnterButton(NULL), m_pConvertButton(NULL),
-      m_pReturnButton(NULL), m_pUnknownButton(NULL), m_Unknown0x77C(sys::g_KeyboardSetting._unknown0x00)
+      m_pReturnButton(NULL), m_pUnknownButton(NULL), m_Unknown0x77C(g_KeyboardSetting._unknown0x00)
 {
     std::memset(m_pButtons, 0, sizeof(m_pButtons));
     m_KeyNum = 25;

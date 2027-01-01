@@ -1,4 +1,5 @@
 #include "Bs/dBsCamera.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsCharRoomViewMgr.h"
 #include "Camera/dCameraGame.h"
 #include "nn/math/math_ARMv6.h"
@@ -22,13 +23,13 @@ g3d::Camera* BsCamera::GetG3dCamera()
 // 0x0068F7B0 (name is ours)
 void BsCamera::UpdateView(g3d::Camera* g3dCamera, nn::math::MTX34* viewMtx, const CameraBase* camera, bool isMain)
 {
-    nn::math::VEC3 up(0.0f, 1.0f, 0.0f);
+    ssys::ma::Vec3 up(0.0f, 1.0f, 0.0f);
     ssys::ma::RotateX(&up, math::Angle16::Make(static_cast<u16>(-camera->m_Rotation[0])));
     ssys::ma::RotateY(&up, math::Angle16::Make(static_cast<u16>(camera->m_Rotation[1])));
     nn::math::ARMv6::MTX34LookAtC_FAST(viewMtx, &camera->m_Eye, &up, &camera->m_Target);
     if (isMain) {
         // on the curve of the world; the up vector turns with it
-        nn::math::VEC3 curved;
+        ssys::ma::Vec3 curved;
         math::Angle16 angle = GetWorldCurvePositionFromCamera(&curved, camera->m_Eye);
         g3dCamera->SetTranslate(curved);
         GetWorldCurvePositionFromCamera(&curved, camera->m_Target);

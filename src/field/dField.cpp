@@ -184,7 +184,7 @@ JmpBlock* Field::GetJmpBlock(s32 blockX, s32 blockZ)
 }
 
 // 0x007539BC (name is ours)
-bool Field::IsInside(const nn::math::VEC3& wpos) const
+bool Field::IsInside(const ssys::ma::Vec3& wpos) const
 {
     Vector2i unit = FdInfo::ToUnit(wpos);
     return m_UnitBounds.Contains(unit);
@@ -220,7 +220,7 @@ const SvFgName* Field::GetFg(s32 x, s32 z, u8 layer) const
 }
 
 // 0x00753A9C (name is ours)
-const SvFgName* Field::GetFg(const nn::math::VEC3& wpos, u8 layer) const
+const SvFgName* Field::GetFg(const ssys::ma::Vec3& wpos, u8 layer) const
 {
     s32 blockX = 0;
     s32 blockZ = 0;
@@ -260,7 +260,7 @@ bool Field::PlaceItem(const SvFgName& fg, s32 x, s32 z, u8 layer)
 }
 
 // 0x00581E3C (name is ours)
-bool Field::PlaceItem(const SvFgName& fg, const nn::math::VEC3& wpos, u8 layer)
+bool Field::PlaceItem(const SvFgName& fg, const ssys::ma::Vec3& wpos, u8 layer)
 {
     s32 blockX = 0;
     s32 blockZ = 0;

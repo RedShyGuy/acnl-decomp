@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcFishCommon.h"
 #include "Audio/dAudioObjInsectFish.h"
 #include "Bs/dBsFishFieldMgr.h"
@@ -110,20 +111,20 @@ public:
     u16 GetRodFrames(u32 rod, u32 level) const; // 0x0027E204
 
     // the entry of s_ShadowScales for a shadow size (FISH_SHADOW_MEDIUM for other values) / its z
-    static const nn::math::VEC3* GetShadowScale(u8 size); // 0x0027DE64
+    static const ssys::ma::Vec3* GetShadowScale(u8 size); // 0x0027DE64
     static f32 GetShadowLength(u8 size); // 0x0027DEF8
     // the height of a fish of the id that swims at position: below the surface by up to 6 (1.5 times the scale y)
-    static f32 GetSwimHeight(const nn::math::VEC3& position, u8 id); // 0x0027DE88
+    static f32 GetSwimHeight(const ssys::ma::Vec3& position, u8 id); // 0x0027DE88
     // the place function of the fish from the net states (g_FishPlaceFuncs2): the position stays, no rotation
-    static void PlaceFromNet(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // 0x0027E0C8
+    static void PlaceFromNet(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, u8 id); // 0x0027E0C8
 
     // the scale of the model by FishShadowSize
-    static nn::math::VEC3 s_ShadowScales[8];
+    static ssys::ma::Vec3 s_ShadowScales[8];
     // the view radius by FishShadowSize
     static const f32 s_ViewRadii[8];
     static const RodParam s_RodParams[ROD_KIND_NUM][ROD_LEVEL_NUM];
 
-    nn::math::VEC3 m_StartPosition; // 0x100 where the fish was placed
+    ssys::ma::Vec3 m_StartPosition; // 0x100 where the fish was placed
     s32 m_BlockX;                   // 0x10C the block of the fish (AcObjectBase::FindFishUnit takes another one)
     s32 m_BlockZ;                   // 0x110
     u8 m_Unknown114;                // 0x114 (0 in SetupFish)

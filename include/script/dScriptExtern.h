@@ -111,7 +111,6 @@ bool Func150290(); // 0x00150290
 // a byte of a CRO module (the original loads a pointer the module loader sets)
 extern u8 g_ModuleStandIndex;
 
-extern u8 g_Byte0x951155;
 
 s32 Func23C368(u32 value); // 0x0023C368
 bool Func23CB00(); // 0x0023CB00

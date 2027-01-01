@@ -1609,10 +1609,10 @@ nn::Result nn::pia::session::Session::GetOpenParticipationAsyncResult() const
 // 0x00734714
 nn::Result nn::pia::session::Session::GetAsyncResult(AsyncType type) const
 {
-    if (m_AsyncType != type || !m_CallContext.IsFinished()) {
-        return common::RESULT_INVALID_STATE;
+    if (m_AsyncType == type && m_CallContext.IsFinished()) {
+        return m_CallContext.m_Result;
     }
-    return m_CallContext.m_Result;
+    return common::RESULT_INVALID_STATE;
 }
 
 } // namespace session

@@ -143,17 +143,15 @@ bool StopNet()
 // 0x0062739C | libgarden
 bool StartConnectBestFriend()
 {
-    NetGameMgr* mgr = NetGameMgr::s_pInstance;
-    mgr->m_BestFriendMgr.Stop();
-    return mgr->m_ConnectMgr.Connect(ConnectMgr::CONNECTION_BEST_FRIEND);
+    NetGameMgr::s_pInstance->m_BestFriendMgr.Stop();
+    return NetGameMgr::s_pInstance->m_ConnectMgr.Connect(ConnectMgr::CONNECTION_BEST_FRIEND);
 }
 
 // 0x00627408 (name is ours)
 bool StopConnectBestFriend()
 {
-    NetGameMgr* mgr = NetGameMgr::s_pInstance;
-    mgr->m_BestFriendMgr.Stop();
-    return mgr->m_ConnectMgr.Disconnect(ConnectMgr::CONNECTION_BEST_FRIEND);
+    NetGameMgr::s_pInstance->m_BestFriendMgr.Stop();
+    return NetGameMgr::s_pInstance->m_ConnectMgr.Disconnect(ConnectMgr::CONNECTION_BEST_FRIEND);
 }
 
 // 0x0061B278 | libgarden
@@ -307,8 +305,8 @@ void UpdateState(u32 id, const void* value, bool shouldSend)
 // 0x00625C24 (name is ours)
 bool AreAllPlayersInSave()
 {
-    StageMgr& stageMgr = NetGameMgr::s_pInstance->m_StageMgr;
-    return stageMgr.AreAllPlayersIn(stage::NAME_SAVE) && stageMgr.GetTransitioningPlayer() >= PLAYER_NO_MAX;
+    return NetGameMgr::s_pInstance->m_StageMgr.AreAllPlayersIn(stage::NAME_SAVE) &&
+        NetGameMgr::s_pInstance->m_StageMgr.GetTransitioningPlayer() >= PLAYER_NO_MAX;
 }
 
 // 0x00625C68 (name is ours)
@@ -416,7 +414,10 @@ bool IsSaveDemoWaiting()
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     u8 state = mgr->m_SaveDemoMgr.m_State;
-    return mgr->GetMyPlayerNo() != PLAYER_NO_HOST ? state == 7 : state == 10;
+    if (mgr->GetMyPlayerNo() != PLAYER_NO_HOST) {
+        return state == 7;
+    }
+    return state == 10;
 }
 
 // 0x00626D24 (name is ours)
@@ -441,11 +442,10 @@ void SetJoinFinished()
 // 0x00626D5C (name is ours)
 void ConfirmSave()
 {
-    NetGameMgr* mgr = NetGameMgr::s_pInstance;
-    if (mgr->GetMyPlayerNo() != PLAYER_NO_HOST) {
-        mgr->SendPacketBatch(PLAYER_NO_HOST, NULL, NULL, 0, SYSTEM_PACKET_SAVE_READY, 0, 0, 0);
+    if (NetGameMgr::s_pInstance->GetMyPlayerNo() != PLAYER_NO_HOST) {
+        NetGameMgr::s_pInstance->SendPacketBatch(PLAYER_NO_HOST, NULL, NULL, 0, SYSTEM_PACKET_SAVE_READY, 0, 0, 0);
     } else {
-        mgr->m_SaveDemoMgr.m_Confirm.Add(PLAYER_NO_HOST);
+        NetGameMgr::s_pInstance->m_SaveDemoMgr.m_Confirm.Add(PLAYER_NO_HOST);
     }
 }
 
@@ -471,17 +471,17 @@ bool RequestLock1()
 // 0x00626E00 (name is ours)
 bool CanSendToAll(PlayerNo player)
 {
-    NetGameMgr* mgr = NetGameMgr::s_pInstance;
-    if (mgr->GetMyPlayerNo() != PLAYER_NO_HOST) {
-        return false;
-    }
-    for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
-        PlayerNo no = static_cast<PlayerNo>(i);
-        if (no != PLAYER_NO_HOST && (mgr->IsExisting(no) || player == no) && !mgr->CanSend(no, false, 0)) {
-            return false;
+    if (NetGameMgr::s_pInstance->GetMyPlayerNo() == PLAYER_NO_HOST) {
+        for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
+            PlayerNo no = static_cast<PlayerNo>(i);
+            if (no != PLAYER_NO_HOST && (NetGameMgr::s_pInstance->IsExisting(no) || player == no) &&
+                !NetGameMgr::s_pInstance->CanSend(no, false, 0)) {
+                return false;
+            }
         }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // 0x00626E84 (name is ours)
@@ -549,12 +549,13 @@ bool RequestLock2()
 // 0x006272F4 (name is ours)
 bool IsLeavingPlayerGone()
 {
-    NetGameMgr* mgr = NetGameMgr::s_pInstance;
-    if (!mgr->IsMultiPlayer()) {
+    if (!NetGameMgr::s_pInstance->IsMultiPlayer()) {
         return true;
     }
-    PlayerNo leaving = mgr->m_Type == TYPE_RANDOM_MATCH ? mgr->m_IslandMgr.m_LeavingPlayer : mgr->m_LeaveMgr.m_LeavingPlayer;
-    return leaving >= PLAYER_NO_MAX || !mgr->IsInSession(leaving, true);
+    PlayerNo leaving = NetGameMgr::s_pInstance->m_Type == TYPE_RANDOM_MATCH
+                           ? NetGameMgr::s_pInstance->m_IslandMgr.m_LeavingPlayer
+                           : NetGameMgr::s_pInstance->m_LeaveMgr.m_LeavingPlayer;
+    return leaving >= PLAYER_NO_MAX || !NetGameMgr::s_pInstance->IsInSession(leaving, true);
 }
 
 // 0x00627358 (name is ours)
@@ -874,11 +875,10 @@ bool netgame::NetGameMgr::MatchingState::Invite(const u32* principalId, const wc
     if (IsInvited(principalId)) {
         return true;
     }
-    net::Net& net = net::Net::s_Instance;
-    if (net.IsError() && net.GetErrorLevel() >= 2) {
+    if (net::Net::s_Instance.IsError() && net::Net::s_Instance.GetErrorLevel() >= 2) {
         return false;
     }
-    if (!net.CallMatchmakeMethod25(principalId, text)) {
+    if (!net::Net::s_Instance.CallMatchmakeMethod25(principalId, text)) {
         return false;
     }
     Add(principalId);

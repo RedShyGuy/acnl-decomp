@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "nn/math/math_MTX34.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 namespace graphic {
 // A blob shadow on the ground under an object: a world matrix with a scale, the shadow model it is drawn with (its list)
@@ -42,10 +42,11 @@ public:
 
     // the shadow on the ground at position (height < 0: the height of the field there; on the curve of the world turned
     // with it); scaleZ <= 0 is scaleX
-    void SetOnGround(const nn::math::VEC3* position, s16 rotateY, bool isTurnedWithLight, u8 list, f32 scaleX, f32 scaleZ,
+    void SetOnGround(const ssys::ma::Vec3* position, s16 rotateY, bool isTurnedWithLight, u8 list, f32 scaleX,
+                     f32 scaleZ,
                      f32 height); // 0x006EFC58
     // the shadow at position, turned about x by curveAngle and moved by offset along its up axis (indoors only moved up)
-    void SetTurned(const nn::math::VEC3* position, s16 curveAngle, bool isTurnedWithLight, u8 list, s16 rotateY,
+    void SetTurned(const ssys::ma::Vec3* position, s16 curveAngle, bool isTurnedWithLight, u8 list, s16 rotateY,
                    f32 scaleX, f32 scaleZ, f32 offset); // 0x006F0028
     // the shadow into the list of its model for this frame (once a frame; the cached uniform is updated if it did not move)
     void AddToList(); // 0x006EFBF0
@@ -79,12 +80,12 @@ Shadow* AllocShadow(); // 0x006EFFDC
 void FreeShadow(Shadow* shadow); // 0x006F016C
 // a shadow of the pool for this frame, on the ground (Shadow::SetOnGround; alpha clamped to 0..1; nothing when the pool
 // is empty)
-void PutShadow(const nn::math::VEC3* position, s16 rotateY, bool isTurnedWithLight, u8 list, f32 scaleX, f32 scaleZ,
+void PutShadow(const ssys::ma::Vec3* position, s16 rotateY, bool isTurnedWithLight, u8 list, f32 scaleX, f32 scaleZ,
                f32 height, f32 alpha, f32 length); // 0x006EFAF4
 // the same with the length first (falls into PutShadow)
-void PutShadowLengthFirst(const nn::math::VEC3* position, s16 rotateY, bool isTurnedWithLight, u8 list, f32 length,
+void PutShadowLengthFirst(const ssys::ma::Vec3* position, s16 rotateY, bool isTurnedWithLight, u8 list, f32 length,
                           f32 scaleX, f32 scaleZ, f32 height, f32 alpha); // 0x006EFAD8
 // a shadow of the pool for this frame, turned (Shadow::SetTurned; alpha clamped to 0..1)
-void PutTurnedShadow(const nn::math::VEC3* position, s16 curveAngle, bool isTurnedWithLight, u8 list, s16 rotateY,
+void PutTurnedShadow(const ssys::ma::Vec3* position, s16 curveAngle, bool isTurnedWithLight, u8 list, s16 rotateY,
                      f32 scaleX, f32 scaleZ, f32 offset, f32 alpha); // 0x006EFEEC
 } // namespace graphic

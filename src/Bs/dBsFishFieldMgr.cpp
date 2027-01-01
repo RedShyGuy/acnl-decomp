@@ -1,4 +1,5 @@
 #include "Bs/dBsFishFieldMgr.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcPlayer.h"
 #include "Player/dPlayerApi.h"
 #include "Ac/dAcFsFdShadow.h"
@@ -95,7 +96,7 @@ const u8 ATTRIBUTE_95E93E_DEEP_WATER = 2;
 const f32 NEAR_DISTANCE_SQ = 96.0f * 96.0f;
 
 // the point is in deep water below the surface on flat ground
-inline bool IsDeepWater(const nn::math::VEC3& point)
+inline bool IsDeepWater(const ssys::ma::Vec3& point)
 {
     return GetAttribute95E93EAt(point, FIELD_NAME_CURRENT) == ATTRIBUTE_95E93E_DEEP_WATER &&
            point.y < FdInfo::GetSurfaceHeightEx(point, FIELD_NAME_CURRENT) &&
@@ -103,12 +104,12 @@ inline bool IsDeepWater(const nn::math::VEC3& point)
 }
 
 // a point in deep water is inside the bounds of the field
-inline bool IsInsideField(const nn::math::VEC3& point)
+inline bool IsInsideField(const ssys::ma::Vec3& point)
 {
     if (GetAttribute95E93EAt(point, FIELD_NAME_CURRENT) == ATTRIBUTE_95E93E_DEEP_WATER &&
         point.y < FdInfo::GetSurfaceHeightEx(point, FIELD_NAME_CURRENT)) {
-        nn::math::VEC3 min;
-        nn::math::VEC3 max;
+        ssys::ma::Vec3 min;
+        ssys::ma::Vec3 max;
         Func6F97EC(&min, &max);
         if (point.x < min.x || point.x > max.x || point.z < min.z || point.z > max.z) {
             return false;
@@ -118,9 +119,9 @@ inline bool IsInsideField(const nn::math::VEC3& point)
 }
 
 // the matrix at the curved position of the world
-inline void MakeCurvedMatrix(nn::math::MTX34* matrix, const nn::math::VEC3& position)
+inline void MakeCurvedMatrix(nn::math::MTX34* matrix, const ssys::ma::Vec3& position)
 {
-    nn::math::VEC3 curved;
+    ssys::ma::Vec3 curved;
     const s16 angle = GetWorldCurvePositionFromCamera(&curved, position).value;
     *matrix = nn::math::MTX34(1.0f, 0.0f, 0.0f, curved.x, 0.0f, 1.0f, 0.0f, curved.y, 0.0f, 0.0f, 1.0f, curved.z);
     ssys::ma::RotateX(matrix, math::Angle16::Make(static_cast<u16>(angle)));
@@ -203,7 +204,7 @@ f32 BsFishFieldMgr::Func251EE8()
 }
 
 // 0x00251EF4
-bool BsFishFieldMgr::GetActiveWaterItem(u32 index, nn::math::VEC3* position, SvFgName* item)
+bool BsFishFieldMgr::GetActiveWaterItem(u32 index, ssys::ma::Vec3* position, SvFgName* item)
 {
     WaterItem& water = m_WaterItems[index];
     if (water.state != WaterItem::STATE_ACTIVE) {
@@ -215,13 +216,13 @@ bool BsFishFieldMgr::GetActiveWaterItem(u32 index, nn::math::VEC3* position, SvF
 }
 
 // 0x00251F58
-bool BsFishFieldMgr::IsDiveArea(const nn::math::VEC3* position)
+bool BsFishFieldMgr::IsDiveArea(const ssys::ma::Vec3* position)
 {
-    const nn::math::VEC3 points[4] = {
-        *position + nn::math::VEC3(0.0f, 0.0f, -32.0f),
-        *position + nn::math::VEC3(0.0f, 0.0f, 32.0f),
-        *position + nn::math::VEC3(32.0f, 0.0f, 0.0f),
-        *position + nn::math::VEC3(-32.0f, 0.0f, 0.0f),
+    const ssys::ma::Vec3 points[4] = {
+        *position + ssys::ma::Vec3(0.0f, 0.0f, -32.0f),
+        *position + ssys::ma::Vec3(0.0f, 0.0f, 32.0f),
+        *position + ssys::ma::Vec3(32.0f, 0.0f, 0.0f),
+        *position + ssys::ma::Vec3(-32.0f, 0.0f, 0.0f),
     };
     bool result = IsDeepWater(points[0]);
     result &= IsDeepWater(points[1]);
@@ -258,7 +259,7 @@ void BsFishFieldMgr::EndWaterItem(u32 index, bool checkJellyfish)
         water.swimEffect.Kill();
     }
     if (water.timer != 0) {
-        nn::math::VEC3 position = water.pos;
+        ssys::ma::Vec3 position = water.pos;
         position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
         SeadParticle::Start(PARTICLE_CGU_ITM_SEAGET, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
         if (water.attentionEffect.IsAlive()) {
@@ -270,7 +271,7 @@ void BsFishFieldMgr::EndWaterItem(u32 index, bool checkJellyfish)
     water.audio.Stop();
     water.state = WaterItem::STATE_VANISH;
     if (checkJellyfish) {
-        const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+        const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
         if (player != NULL && m_JellyfishState == JELLYFISH_STATE_SWIM) {
             const f32 dx = player->x - m_JellyfishPos.x;
             const f32 dz = player->z - m_JellyfishPos.z;
@@ -350,7 +351,7 @@ void BsFishFieldMgr::FinishRelease(u32 index, u8 value)
 }
 
 // 0x002525F0
-bool BsFishFieldMgr::IsJellyfishNear(const nn::math::VEC3* position, f32 radius)
+bool BsFishFieldMgr::IsJellyfishNear(const ssys::ma::Vec3* position, f32 radius)
 {
     if (m_JellyfishState != JELLYFISH_STATE_SWIM) {
         return false;
@@ -596,7 +597,7 @@ bool BsFishFieldMgr::SpawnFish()
     rotation.x.value = 0;
     rotation.y.value = 0;
     rotation.z.value = 0;
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     if (g_FishPlaceFuncs[id](&position, &rotation, id, isRiver)) {
         CreateFish(static_cast<item::FishID>(id), position, rotation);
     }
@@ -649,7 +650,7 @@ void BsFishFieldMgr::SpawnJellyfish()
         return;
     }
     ResetJellyfishTimer();
-    const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+    const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
     if (player == NULL) {
         return;
     }
@@ -663,10 +664,10 @@ void BsFishFieldMgr::SpawnJellyfish()
             continue;
         }
         if (!IsInsideField(m_JellyfishPos) ||
-            !IsInsideField(m_JellyfishPos + nn::math::VEC3(32.0f, 0.0f, 0.0f)) ||
-            !IsInsideField(m_JellyfishPos + nn::math::VEC3(-32.0f, 0.0f, 0.0f)) ||
-            !IsInsideField(m_JellyfishPos + nn::math::VEC3(0.0f, 0.0f, 32.0f)) ||
-            !IsInsideField(m_JellyfishPos + nn::math::VEC3(0.0f, 0.0f, -32.0f))) {
+            !IsInsideField(m_JellyfishPos + ssys::ma::Vec3(32.0f, 0.0f, 0.0f)) ||
+            !IsInsideField(m_JellyfishPos + ssys::ma::Vec3(-32.0f, 0.0f, 0.0f)) ||
+            !IsInsideField(m_JellyfishPos + ssys::ma::Vec3(0.0f, 0.0f, 32.0f)) ||
+            !IsInsideField(m_JellyfishPos + ssys::ma::Vec3(0.0f, 0.0f, -32.0f))) {
             continue;
         }
         m_JellyfishPos.y = 10.0f;
@@ -771,7 +772,7 @@ void BsFishFieldMgr::UpdateJellyfish()
             m_JellyfishPos.y += m_JellyfishVelocity.y;
             m_JellyfishPos.z += m_JellyfishVelocity.z;
         }
-        const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+        const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
         if (player == NULL) {
             break;
         }
@@ -803,7 +804,7 @@ void BsFishFieldMgr::UpdateWaterItems()
         case WaterItem::STATE_ACTIVE: {
             if (water.timer == -1) {
                 // (the time starts once the player came near)
-                const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+                const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
                 if (player != NULL) {
                     const f32 dz = water.pos.z - player->z;
                     if (dz > AcObjectBase::s_ViewAreaMinZ && dz < AcObjectBase::s_ViewAreaMaxZ &&
@@ -817,7 +818,7 @@ void BsFishFieldMgr::UpdateWaterItems()
             } else if (water.timer > 0) {
                 water.timer--;
             }
-            nn::math::VEC3 position = water.pos;
+            ssys::ma::Vec3 position = water.pos;
             UpdateWaterItemSound(i);
             MoveWaterItem(i);
             position.y = FdInfo::GetHeight95E93E(position, FIELD_NAME_CURRENT) + 1.0f;
@@ -871,7 +872,7 @@ void BsFishFieldMgr::MoveWaterItem(u32 index)
 {
     math::Angle16 playerAngle;
     playerAngle.value = 0;
-    nn::math::VEC3 player;
+    ssys::ma::Vec3 player;
     if (!PlayerGetPositionAndAngle(&player, &playerAngle, netgame::PLAYER_NO_MY_NO, true)) {
         return;
     }
@@ -882,9 +883,9 @@ void BsFishFieldMgr::MoveWaterItem(u32 index)
         // (the player is near: a movement away from them, turned along the flow of the water)
         if (water.moveFrames == 0) {
             const s16 angle = static_cast<s16>(math::Angle16::Atan2(dx, dz).value + (GetRandom(0x4000) - 0x2000));
-            nn::math::VEC3 direction(0.0f, 0.0f, 1.0f);
+            ssys::ma::Vec3 direction(0.0f, 0.0f, 1.0f);
             ssys::ma::RotateY(&direction, math::Angle16::Make(static_cast<u16>(angle)));
-            nn::math::VEC3 flow(0.0f, 0.0f, 1.0f);
+            ssys::ma::Vec3 flow(0.0f, 0.0f, 1.0f);
             const s16 flowAngle = static_cast<s16>(GetAttribute95E83FAt(water.pos, FIELD_NAME_CURRENT) << 13);
             ssys::ma::RotateY(&flow, math::Angle16::Make(static_cast<u16>(flowAngle)));
             if (!(flow.x * direction.x + flow.z * direction.z > 0.0f)) {
@@ -906,7 +907,7 @@ void BsFishFieldMgr::MoveWaterItem(u32 index)
                 }
                 water.moveFrames = static_cast<s32>(maxSpeed * 30.0f);
             } else {
-                nn::math::VEC3 velocity = water.velocity + direction * water.speed;
+                ssys::ma::Vec3 velocity = water.velocity + direction * water.speed;
                 if (velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z > maxSpeed * maxSpeed) {
                     ssys::ma::NormalizeIfPossible(&velocity);
                     velocity.x *= maxSpeed;
@@ -924,7 +925,7 @@ void BsFishFieldMgr::MoveWaterItem(u32 index)
                 speed = water.speed;
             }
             water.speed = speed;
-            const nn::math::VEC3 move = water.velocity * speed;
+            const ssys::ma::Vec3 move = water.velocity * speed;
             water.pos.x += move.x;
             water.pos.y += move.y;
             water.pos.z += move.z;
@@ -942,7 +943,7 @@ void BsFishFieldMgr::MoveWaterItem(u32 index)
             speed = water.speed;
         }
         water.speed = speed;
-        const nn::math::VEC3 move = water.velocity * speed;
+        const ssys::ma::Vec3 move = water.velocity * speed;
         water.pos.x += move.x;
         water.pos.y += move.y;
         water.pos.z += move.z;
@@ -1008,7 +1009,7 @@ bool BsFishFieldMgr::IsDiveUnit(const s32* units, u8, u8)
     if (s_pInstance == NULL) {
         return false;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     FdInfo::ToCenterWorld(&position, units[0], units[1], units[2], units[3]);
     position.y = 0.0f;
     return s_pInstance->IsDiveArea(&position);
@@ -1019,14 +1020,14 @@ void BsFishFieldMgr::UpdateWaterItemSound(u32 index)
 {
     // 0x00950284 (guard 0x00950280)
     static u32 s_BubbleInterval = 120;
-    const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+    const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
     if (player == NULL) {
         return;
     }
     WaterItem& water = m_WaterItems[index];
     const f32 dx = player->x - water.pos.x;
     const f32 dz = player->z - water.pos.z;
-    nn::math::VEC3 position = water.pos;
+    ssys::ma::Vec3 position = water.pos;
     if (dx * dx + dz * dz > NEAR_DISTANCE_SQ) {
         position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
         if (water.timer > 0) {
@@ -1088,7 +1089,7 @@ bool BsFishFieldMgr::IsAnyFishAtFloat()
 }
 
 // 0x0025450C
-bool BsFishFieldMgr::CreateFish(item::FishID id, const nn::math::VEC3& position, const math::Angle16Vec3& rotation)
+bool BsFishFieldMgr::CreateFish(item::FishID id, const ssys::ma::Vec3& position, const math::Angle16Vec3& rotation)
 {
     if (m_RiverFishNum + m_SeaFishNum >= static_cast<s32>(MAX_ENTRY)) {
         return false;
@@ -1148,7 +1149,7 @@ void BsFishFieldMgr::SetupJellyfish()
     m_JellyfishModel.SetSkeletalAnim(&m_JellyfishAnim);
     m_JellyfishAnim.SetPlayMode(g3d::FrameController::PLAY_MODE_LOOP);
     m_JellyfishAnim.SetSpeed(1.0f);
-    m_JellyfishModel.SetScale(nn::math::VEC3(2.0f, 2.0f, 2.0f));
+    m_JellyfishModel.SetScale(ssys::ma::Vec3(2.0f, 2.0f, 2.0f));
     m_JellyfishModel.UpdateAnims();
 }
 
@@ -1196,7 +1197,7 @@ void BsFishFieldMgr::CreateFishFromNetStates()
         found->next = m_pNewest;
         m_pNewest = found;
 
-        nn::math::VEC3 position(static_cast<f32>(static_cast<u32>(state.posX << 2)), 0.0f,
+        ssys::ma::Vec3 position(static_cast<f32>(static_cast<u32>(state.posX << 2)), 0.0f,
                                 static_cast<f32>(static_cast<u32>(state.posZ << 2)));
         math::Angle16Vec3 rotation;
         rotation.x.value = 0;
@@ -1219,22 +1220,22 @@ void BsFishFieldMgr::StartWaterItem(u8 id, u32 index)
     if (!AcObjectBase::FindDiveUnit(unit, IsDiveUnit, id, 10)) {
         return;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     FdInfo::ToCenterWorld(&position, unit[0], unit[1]);
     position.y = FdInfo::GetHeight95E93E(position, FIELD_NAME_CURRENT) + 1.0f;
-    nn::math::VEC3 min;
-    nn::math::VEC3 max;
+    ssys::ma::Vec3 min;
+    ssys::ma::Vec3 max;
     Func6F97EC(&min, &max);
     if (min.x > position.x || position.x > max.x || position.z < min.z || position.z > max.z) {
         return;
     }
-    const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+    const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
     if (player != NULL) {
         // 0x00950290 (guard 0x0095028C)
         static f32 s_MinDistance = FdInfo::UNIT_WORLD_SIZE_XF * 2.5f;
         // 0x00950294 (guard 0x00950288)
         static f32 s_MinDistanceSq = s_MinDistance * s_MinDistance;
-        const nn::math::VEC3 offset = position - *player;
+        const ssys::ma::Vec3 offset = position - *player;
         if (offset.x * offset.x + offset.z * offset.z < s_MinDistanceSq) {
             return;
         }
@@ -1246,7 +1247,7 @@ void BsFishFieldMgr::StartWaterItem(u8 id, u32 index)
     water.moveFrames = 0;
     water.speed = g_FishParams[id].speed;
     water.audio.Start(&position);
-    water.velocity = nn::math::VEC3(0.0f, 0.0f, 1.0f);
+    water.velocity = ssys::ma::Vec3(0.0f, 0.0f, 1.0f);
     SeadParticle::Start(&water.swimEffect, PARTICLE_CG_PLY_SWIMLIMIT, &water.pos, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
     water.swimEffect.SetEmitInterval(3.0f);
     s32 unitX = 0;
@@ -1257,7 +1258,7 @@ void BsFishFieldMgr::StartWaterItem(u8 id, u32 index)
     water.state = WaterItem::STATE_APPEAR;
     water.moveType = g_FishParams[water.fishId].moveType;
     const f32 scale = AcFishFieldBase::GetShadowLength(AcFishCommon::GetShadowSize(id));
-    water.model.SetScale(nn::math::VEC3(scale, scale, scale));
+    water.model.SetScale(ssys::ma::Vec3(scale, scale, scale));
     ResourceGetSkeletal::SetSeaShadowAlpha(&water.model, 255);
     nn::math::MTX34 matrix;
     MakeCurvedMatrix(&matrix, position);
@@ -1475,7 +1476,7 @@ oml::framework::Result BsFishFieldMgr::Initialize()
         m_DiveSpawnTimer = GetDiveSpawnInterval();
         ResetJellyfishTimer();
         SetupJellyfish();
-        m_JellyfishPos = nn::math::VEC3(0.0f, -128.0f, 0.0f);
+        m_JellyfishPos = ssys::ma::Vec3(0.0f, -128.0f, 0.0f);
         m_JellyfishState = JELLYFISH_STATE_NONE;
         for (u32 i = 0; i < m_WaterItemNum; i++) {
             WaterItem& water = m_WaterItems[i];

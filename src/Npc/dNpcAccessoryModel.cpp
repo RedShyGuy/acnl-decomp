@@ -1,4 +1,5 @@
 #include "Npc/dNpcAccessoryModel.h"
+#include "ssys/ma/dVec3.h"
 #include "Npc/dNpcVillager.h"
 
 #include "Bs/dBsNpcMgr.h"
@@ -40,7 +41,7 @@ void NpcAccessoryModel::Update(g3d::SkeletalModel* parent)
         return;
     }
     nn::math::MTX34 mtx = bone->m_TransformMatrix;
-    const nn::math::VEC3 scale(m_Scale, m_Scale, m_Scale);
+    const ssys::ma::Vec3 scale(m_Scale, m_Scale, m_Scale);
     sead::Matrix34CalcCtr<f32>::multiply(mtx, mtx, m_OffsetMtx);
     m_Model.SetMatrix(mtx);
     m_Model.SetScale(scale);
@@ -48,7 +49,8 @@ void NpcAccessoryModel::Update(g3d::SkeletalModel* parent)
 }
 
 // 0x001CC150
-bool NpcAccessoryModel::ReadTransform(g3d::Model* model, const char* name, nn::math::VEC3* translate, nn::math::VEC3* rotate,
+bool NpcAccessoryModel::ReadTransform(g3d::Model* model, const char* name, ssys::ma::Vec3* translate,
+                                      ssys::ma::Vec3* rotate,
                            f32* scale)
 {
     bool found = false;
@@ -161,8 +163,8 @@ bool NpcAccessoryModel::Setup(u16 kind, ssys::ma::Allocator* allocator, g3d::Ske
     if (!m_Model.Create(nw::gfx::res::ResSceneObject(res), allocator, allocator, 0x1FFF, true, 1)) {
         return false;
     }
-    nn::math::VEC3 translate(0.0f, 0.0f, 0.0f);
-    nn::math::VEC3 rotate(0.0f, 0.0f, 0.0f);
+    ssys::ma::Vec3 translate(0.0f, 0.0f, 0.0f);
+    ssys::ma::Vec3 rotate(0.0f, 0.0f, 0.0f);
     f32 scale = 1.0f;
     if (m_Loader.IsSucceeded()) {
         Func1AAFF8(&m_Loader.m_pFileEC, name, &translate, &rotate, &scale);

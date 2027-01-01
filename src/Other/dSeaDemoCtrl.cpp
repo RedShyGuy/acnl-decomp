@@ -1,4 +1,5 @@
 #include "Other/dSeaDemoCtrl.h"
+#include "ssys/ma/dVec3.h"
 #include "Npc/dNpcBoardingSimpleModel.h"
 #include "Ac/dAcNpc.h"
 #include "Ac/dAcNpcSp.h"
@@ -55,7 +56,7 @@ inline NpcBoardingSimpleModel* GetBoardingModel(AcNpc* npc)
 inline void SetTargetAhead(SeaDemoCtrl* ctrl, Actor* boat)
 {
     ctrl->m_Target = boat->m_Position;
-    nn::math::VEC3 ahead(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 8.0f);
+    ssys::ma::Vec3 ahead(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 8.0f);
     ssys::ma::RotateY(&ahead, boat->m_Rotation.y);
     sead::Vector3CalcCtr<f32>::add(ctrl->m_Target, ctrl->m_Target, ahead);
 }
@@ -106,7 +107,7 @@ void SeaDemoCtrl::Move(bool isMoving)
     if (isMoving) {
         ssys::ma::ChaseScale(&m_FloatRate, 1.0f, 0.1f, 0.03f);
         ssys::ma::Chase(&m_Speed, 0.125f, 0.05f);
-        nn::math::VEC3 push(0.0f, 0.0f, m_Speed);
+        ssys::ma::Vec3 push(0.0f, 0.0f, m_Speed);
         ssys::ma::RotateY(&push, rotation->y);
         m_Velocity.x += push.x;
         m_Velocity.y += push.y;
@@ -118,7 +119,7 @@ void SeaDemoCtrl::Move(bool isMoving)
         turn = static_cast<s16>(angle.value - rotation->y.value);
         ssys::ma::ChaseDivide(reinterpret_cast<s16*>(&rotation->y.value), angle.value, 8, 512);
         m_Target = *position;
-        nn::math::VEC3 ahead(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 8.0f);
+        ssys::ma::Vec3 ahead(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 8.0f);
         ssys::ma::RotateY(&ahead, rotation->y);
         sead::Vector3CalcCtr<f32>::add(m_Target, m_Target, ahead);
         ssys::ma::ChaseScale(&m_Target.x, position->x, 0.2f, 8.0f);
@@ -221,7 +222,7 @@ void SeaDemoCtrl::UpdateStepUnmoor()
     NpcAction& action = GetNpc(this)->m_Action;
     if (action.m_State == 4) {
         if (action.m_IsInterruptible) {
-            action.RequestState13(0, HumanAnimName::KPP_DRIVE_1, 2, 20.0f, 16.0f, 0);
+            action.RequestState13(0, HumanAnimName::KPP_DRIVE_1, 20.0f, 16.0f, 2, 0);
         }
     } else {
         Rock(0);
@@ -270,7 +271,7 @@ void SeaDemoCtrl::UpdateStepDepart()
     s16 oldAngle = static_cast<s16>(m_SwingAngle);
     m_SwingAngle += 1024;
     m_SwingRatio = 0.5f - nn::math::CosIdx(m_SwingAngle) * 0.5f;
-    nn::math::VEC3 push(0.0f, 0.0f, m_SwingRatio * 1.5f);
+    ssys::ma::Vec3 push(0.0f, 0.0f, m_SwingRatio * 1.5f);
     ssys::ma::RotateY(&push, rotation->y);
     if (std::sqrt(push.x * push.x + push.z * push.z) >
         std::sqrt(m_Velocity.x * m_Velocity.x + m_Velocity.z * m_Velocity.z)) {
@@ -321,7 +322,7 @@ void SeaDemoCtrl::UpdateStepCrank()
     if (action.m_State == 4) {
         if (action.m_IsInterruptible) {
             GetBoatPart(boat)->isEngineSound = false;
-            action.RequestState13(0, HumanAnimName::KPP_SET_1, 2, 27.0f, g_Unknown8816A4, 0);
+            action.RequestState13(0, HumanAnimName::KPP_SET_1, 27.0f, g_Unknown8816A4, 2, 0);
         }
         return;
     }
@@ -339,7 +340,7 @@ void SeaDemoCtrl::UpdateStepCrank()
             Start();
             m_pSubUpdate = &SeaDemoCtrl::UpdateBob;
         }
-        action.RequestState13(0, HumanAnimName::KPP_SET_1, 2, 0.0f, g_Unknown8816A4, 1);
+        action.RequestState13(0, HumanAnimName::KPP_SET_1, 0.0f, g_Unknown8816A4, 2, 1);
     } else {
         ChangeStep(this, STEP_UNMOOR);
     }

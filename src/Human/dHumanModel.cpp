@@ -1,4 +1,5 @@
 #include "Human/dHumanModel.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerApi.h"
 #include "Other/dSeadParticle.h"
 #include "Particle/dParticleId.h"
@@ -84,7 +85,7 @@ inline void ResetFaceAnim(HumanModel* model, u32 idx)
         face->m_SlotA.m_AnimId == HumanAnimName::COUNT && face->m_SlotB.m_AnimId == HumanAnimName::COUNT) {
         return;
     }
-    face->PlayAnimA(bodyAnim, 1, false, 0.0f, 1.0f);
+    face->PlayAnimA(bodyAnim, 0.0f, 1, 1.0f, false);
     face->PlayAnimB2(bodyAnim, 1, false, 0.0f, 1.0f);
 }
 } // namespace
@@ -178,14 +179,14 @@ void HumanModel::RootCtrl::Reset()
 
 namespace {
 // a saved translation turned with the curve of the world (inline)
-inline void ApplyCurveToTransform(nw::gfx::CalculatedTransform* transform, nn::math::VEC3* translation, s16 tilt,
+inline void ApplyCurveToTransform(nw::gfx::CalculatedTransform* transform, ssys::ma::Vec3* translation, s16 tilt,
                                   f32 distance, u16 rotateY)
 {
     nn::math::MTX34 rotate;
     ssys::ma::SetRotateX(&rotate, math::Angle16::Make(static_cast<u16>(tilt)));
     const f32 s = nn::math::SinIdx(tilt);
     const f32 c = nn::math::CosIdx(tilt);
-    nn::math::VEC3 offset;
+    ssys::ma::Vec3 offset;
     offset.x = 0.0f;
     offset.y = (c - 1.0f) * distance;
     offset.z = distance * s;
@@ -209,10 +210,10 @@ void HumanModel::RootCtrl::ApplyWorldCurve(HumanModel* model, const nn::math::MT
     if (m_pBaseTransform == NULL || m_pRootTransform == NULL) {
         return;
     }
-    nn::math::VEC3 root = m_RootTranslation;
+    ssys::ma::Vec3 root = m_RootTranslation;
     ssys::ma::RotateY(&root, model->m_Rotation.y);
     const s16 rootTilt = Func52E760(&root);
-    nn::math::VEC3 base = m_BaseTranslation;
+    ssys::ma::Vec3 base = m_BaseTranslation;
     ssys::ma::RotateY(&base, model->m_Rotation.y);
     const s16 baseTilt = Func52E760(&base);
     if (rootTilt == 0 && baseTilt == 0) {
@@ -229,7 +230,7 @@ void HumanModel::RootCtrl::ApplyWorldCurve(HumanModel* model, const nn::math::MT
 }
 
 // 0x001AB8A4
-void HumanModel::RootCtrl::AddTranslation(HumanModel* model, nn::math::VEC3* position, bool reset)
+void HumanModel::RootCtrl::AddTranslation(HumanModel* model, ssys::ma::Vec3* position, bool reset)
 {
     if (position == NULL) {
         position = m_pPosition;
@@ -237,7 +238,7 @@ void HumanModel::RootCtrl::AddTranslation(HumanModel* model, nn::math::VEC3* pos
     if (position == NULL) {
         return;
     }
-    nn::math::VEC3 translation;
+    ssys::ma::Vec3 translation;
     sead::Vector3CalcCtr<f32>::add(translation, m_BaseTranslation, m_RootTranslation);
     ssys::ma::RotateY(&translation, model->m_Rotation.y);
     position->x += translation.x;
@@ -276,7 +277,7 @@ void HumanModel::RootCtrl::Bind(HumanModel* model)
 }
 
 // 0x001ABA38
-f32 Func1ABA38(const nn::math::VEC3* position)
+f32 Func1ABA38(const ssys::ma::Vec3* position)
 {
     if (!stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent())) {
         return 0.0f;
@@ -293,7 +294,7 @@ f32 Func1ABA38(const nn::math::VEC3* position)
         return 0.0f;
     }
     f32 height = STATION_PLATFORM_HEIGHT;
-    const nn::math::VEC3* player = PlayerGetActorPosition(4, true);
+    const ssys::ma::Vec3* player = PlayerGetActorPosition(4, true);
     if (player != NULL) {
         height = player->y;
         if (height > STATION_PLATFORM_HEIGHT) {
@@ -307,7 +308,7 @@ f32 Func1ABA38(const nn::math::VEC3* position)
         return 1.0f;
     }
     for (u32 i = 0; i < BsStrcMgr::BRIDGE_NUM; i++) {
-        const nn::math::VEC3* bridge = BsStrcMgr::s_pInstance->GetBridgePosition(i);
+        const ssys::ma::Vec3* bridge = BsStrcMgr::s_pInstance->GetBridgePosition(i);
         if (bridge == NULL) {
             continue;
         }
@@ -338,7 +339,7 @@ bool HumanModel::BuildAnim(u16 id, ssys::ma::Allocator* allocator, s32 maxMember
 // 0x001ABD20
 void HumanModel::Func1ABD20()
 {
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     if (m_BoneIndices[BONE_FEEL] < 0 || !m_Model.GetBoneWorldPosition(&position, m_BoneIndices[BONE_FEEL])) {
         return;
     }
@@ -346,7 +347,7 @@ void HumanModel::Func1ABD20()
     SeadParticle::Start(PARTICLE_CG_MP_GAAN, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
     HumanFaceAnimControl* face = GetFaceCtrl();
     if (face != NULL && face->IsDefaultAnimA()) {
-        face->PlayAnimA(HumanAnimName::MR_GAN_1, 0, false, 0.0f, 1.0f);
+        face->PlayAnimA(HumanAnimName::MR_GAN_1, 0.0f, 0, 1.0f, false);
     }
 }
 
@@ -443,7 +444,7 @@ void ClearRootRotation(g3d::SkeletalModel* model)
 }
 
 // 0x001AC174
-f32 Func1AC174(const nn::math::VEC3* position)
+f32 Func1AC174(const ssys::ma::Vec3* position)
 {
     const u8 mode = HumanModel::s_Mode;
     if (mode == 0 || mode == 1) {
@@ -554,8 +555,8 @@ bool HumanModel::PlayAnimImpl(u16 id, u32 idx, u32 playMode, f32 frame, f32 spee
     m_AnimIds[idx] = id;
     HumanFaceAnimControl* face = GetFaceCtrl();
     if (face != NULL) {
-        face->PlayAnimA(id, playMode, false, frame, speed);
-        face->PlayAnimB(id, playMode, false, frame, speed);
+        face->PlayAnimA(id, frame, playMode, speed, false);
+        face->PlayAnimB(id, frame, playMode, speed, false);
     }
     *changed = true;
     return true;
@@ -607,7 +608,7 @@ bool HumanFaceAnimControl::UpdateTalk()
         const bool hasAnimB = m_SlotB.m_AnimId != HumanAnimName::COUNT;
         const u16 idB = GetAnimIdB();
         if (!(hasAnimB && !isFinished && (m_AnimId10 == idB || m_AnimId12 == idB))) {
-            PlayAnimB(m_Unknown14 == 1 ? m_AnimId10 : m_AnimId12, 2, false, 0.0f, 1.0f);
+            PlayAnimB(m_Unknown14 == 1 ? m_AnimId10 : m_AnimId12, 0.0f, 2, 1.0f, false);
             if (m_Unknown14 == 1) {
                 m_Unknown14 = 0;
             } else {
@@ -622,7 +623,7 @@ bool HumanFaceAnimControl::UpdateTalk()
         const u32 idx = model->IsArmAnimPlaying() ? HumanModel::ANIM_SLOT_ARMS : HumanModel::ANIM_SLOT_BODY;
         const u16 id = model->m_AnimIds[idx];
         const f32 frame = model->GetAnimFrame(idx);
-        PlayAnimB(id, 2, false, frame, 1.0f);
+        PlayAnimB(id, frame, 2, 1.0f, false);
     }
     return false;
 }
@@ -700,7 +701,7 @@ void HumanModel::HeadCtrl::Update()
 }
 
 // 0x001ACC20
-void HumanModel::HeadCtrl::SetTarget(const nn::math::VEC3* target, u16 frames, s16 divisor, s16 returnDivisor)
+void HumanModel::HeadCtrl::SetTarget(const ssys::ma::Vec3* target, u16 frames, s16 divisor, s16 returnDivisor)
 {
     m_Timer = frames;
     m_Target = *target;
@@ -713,19 +714,19 @@ void HumanModel::Func1ACC4C()
 {
     HumanFaceAnimControl* face = GetFaceCtrl();
     if (face != NULL && face->IsDefaultAnimA()) {
-        face->PlayAnimA(HumanAnimName::MR_GAN_1, 0, false, 0.0f, 1.0f);
+        face->PlayAnimA(HumanAnimName::MR_GAN_1, 0.0f, 0, 1.0f, false);
     }
 }
 
 // 0x001ACCA0
-void HumanModel::SetTransform(const nn::math::VEC3* position, const math::Angle16Vec3* rotation, f32 scale)
+void HumanModel::SetTransform(const ssys::ma::Vec3* position, const math::Angle16Vec3* rotation, f32 scale)
 {
     m_HeadCtrl.m_OwnerYaw = m_Rotation.y.value;
     m_Position = *position;
     m_Rotation.x = rotation->x;
     m_Rotation.y = rotation->y;
     m_Rotation.z = rotation->z;
-    nn::math::VEC3 curved;
+    ssys::ma::Vec3 curved;
     if (scale == 1.0f) {
         m_Tilt = GetWorldCurvePositionFromCamera(&curved, *position).value;
     } else if (scale == 0.0f) {
@@ -734,7 +735,7 @@ void HumanModel::SetTransform(const nn::math::VEC3* position, const math::Angle1
         m_Tilt = Func52E794(&curved, *position, scale).value;
     }
     // 0x00A19140 (guard 0x00953D64)
-    static const nn::math::VEC3 s_Up(0.0f, 1.0f, 0.0f);
+    static const ssys::ma::Vec3 s_Up(0.0f, 1.0f, 0.0f);
     nn::math::MTX34 mtx;
     mtx.m[0][0] = 1.0f;
     mtx.m[0][1] = 0.0f;
@@ -827,7 +828,7 @@ bool HumanModel::GetBoneMatrix(nn::math::MTX34* out, s32 boneIdx, bool isCurved)
 }
 
 // 0x0070B7B8
-bool HumanModel::GetBonePosition(nn::math::VEC3* out, s32 boneIdx, bool isCurved) const
+bool HumanModel::GetBonePosition(ssys::ma::Vec3* out, s32 boneIdx, bool isCurved) const
 {
     if (boneIdx < 0) {
         return false;
@@ -893,10 +894,11 @@ bool HumanModel::IsAnimMorphing(u32 idx) const
 // 0x00792390 (static initializer)
 
 // 0x0070B9D8 (name is ours)
-bool HumanModel::HeadCtrl::IsInView(const nn::math::VEC3* from, const math::Angle16Vec3* rotation,
-                                    const nn::math::VEC3* target, f32 maxDistance, f32 minY, f32 maxY, s16 maxAngle) const
+bool HumanModel::HeadCtrl::IsInView(const ssys::ma::Vec3* from, const math::Angle16Vec3* rotation,
+                                    const ssys::ma::Vec3* target, f32 maxDistance, f32 minY, f32 maxY,
+                                        s16 maxAngle) const
 {
-    nn::math::VEC3 diff(target->x - from->x, target->y - from->y, target->z - from->z);
+    ssys::ma::Vec3 diff(target->x - from->x, target->y - from->y, target->z - from->z);
     const f32 distance = std::sqrt(diff.x * diff.x + diff.z * diff.z);
     if (distance >= maxDistance || diff.y < minY || diff.y > maxY) {
         return false;
@@ -926,7 +928,7 @@ f32 HumanModel::GetAnimFrame(u32 idx)
 }
 
 // 0x0070B820
-bool HumanModel::IsAnimFramePassed(u32 idx, f32 frame)
+bool HumanModel::IsAnimFramePassed(f32 frame, u32 idx)
 {
     if (idx >= ANIM_SLOT_NUM) {
         return false;
@@ -943,10 +945,10 @@ bool HumanModel::IsArmAnimPlaying() const
 // 0x0070B848
 u8 HumanModel::GetAnimPlayMode(u32 idx)
 {
-    if (idx >= ANIM_SLOT_NUM) {
-        return 0;
+    if (idx < ANIM_SLOT_NUM) {
+        return m_Anim.m_Anims[idx].m_PlayMode;
     }
-    return m_Anim.m_Anims[idx].m_PlayMode;
+    return 0;
 }
 
 // 0x0070B794

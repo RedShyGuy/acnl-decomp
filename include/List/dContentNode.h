@@ -1,7 +1,7 @@
 #pragma once
 
 #include "decomp.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "ssys/st/dListNode.h"
 
 namespace nw {
@@ -22,6 +22,6 @@ public:
     // 0x001C8784 slot 0x04 (deleting dtor)
 
     nw::lyt::Pane* m_pPane;          // 0x0C
-    nn::math::VEC3 m_BasePosition;   // 0x10 the translation at scroll 0
+    ssys::ma::Vec3 m_BasePosition;   // 0x10 the translation at scroll 0
 };
 ASSERT_SIZE(ContentNode, 0x1C);

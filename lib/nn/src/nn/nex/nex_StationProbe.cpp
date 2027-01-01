@@ -24,14 +24,14 @@ void nn::nex::StationProbe::Update()
         const StationURL& url = *it;
         u32 roundTripTime;
         {
-            ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+            ScopedCS lock(Core::GetScheduler()->m_Lock);
             URLProbe* pProbe = pEngine->m_FinishedProbes.FindProbe(url);
             roundTripTime = pProbe != NULL ? pProbe->m_Result : static_cast<u32>(-1);
         }
         if (roundTripTime != static_cast<u32>(-1) && roundTripTime < m_RoundTripTime) {
             m_RoundTripTime = roundTripTime;
             // (the URL as updated by the probe)
-            ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+            ScopedCS lock(Core::GetScheduler()->m_Lock);
             URLProbe* pProbe = pEngine->m_FinishedProbes.FindProbe(url);
             if (pProbe != NULL && pProbe->m_URL != url) {
                 m_URL.Copy(pProbe->m_URL);

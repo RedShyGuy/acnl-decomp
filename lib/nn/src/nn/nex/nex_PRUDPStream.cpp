@@ -254,7 +254,7 @@ void nn::nex::PRUDPStream::DoWork()
     } else if (static_cast<s64>(now.m_Value - m_LastAckTime.m_Value) > AGGREGATE_ACK_INTERVAL) {
         m_LastAckTime = now;
         m_TimeoutManager.ProcessTimeouts();
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         Lock();
         for (PRUDPEndPointMap::iterator it = m_EndPoints.begin(); it != m_EndPoints.end(); ++it) {
             it->second->SendAggregateACK();
@@ -283,7 +283,7 @@ bool nn::nex::PRUDPStream::StopListen()
     if (m_pTransport->m_StreamManager.UnregisterStream(static_cast<Stream::Type>(m_Type), m_Port)) {
         m_Port = 0;
     }
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     Lock();
     for (PRUDPEndPointMap::iterator it = m_EndPoints.begin(); it != m_EndPoints.end();) {
         PRUDPEndPoint* pEndPoint = it->second;
@@ -310,7 +310,7 @@ const wchar_t* nn::nex::PRUDPStream::GetURLType()
 // 0x00358AC0 slot 0x24
 nn::nex::EndPoint* nn::nex::PRUDPStream::OpenEndPoint(const nn::nex::StationURL* pURL)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     u16 port = m_DefaultPort;
     if (port == 0) {
         port = m_pTransport->m_PortNumber;
@@ -336,7 +336,7 @@ nn::nex::EndPoint* nn::nex::PRUDPStream::OpenEndPoint(unsigned connectionId)
 bool nn::nex::PRUDPStream::OpenEndPoint(nn::nex::EndPoint* pEndPoint)
 {
     if (Core::s_IsThreadSafe) {
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         pEndPoint->m_OpenCount++;
     } else {
         pEndPoint->m_OpenCount++;
@@ -347,7 +347,7 @@ bool nn::nex::PRUDPStream::OpenEndPoint(nn::nex::EndPoint* pEndPoint)
 // 0x003595C8 slot 0x30
 nn::nex::EndPoint* nn::nex::PRUDPStream::FindEndPointByPrincipalID(unsigned principalId)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     qMultiMap<u32, EndPoint*>::iterator it = m_PrincipalIds.find(principalId);
     if (it == m_PrincipalIds.end()) {
         return NULL;
@@ -364,7 +364,7 @@ u32 nn::nex::PRUDPStream::GetNumberOfConnectionIDs()
 // 0x00359518 slot 0x38
 nn::nex::EndPoint* nn::nex::PRUDPStream::FindEndPointByConnectionID(unsigned connectionId)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     qMultiMap<u32, EndPoint*>::iterator it = m_ConnectionIds.find(connectionId);
     if (it == m_ConnectionIds.end()) {
         return NULL;
@@ -376,7 +376,7 @@ nn::nex::EndPoint* nn::nex::PRUDPStream::FindEndPointByConnectionID(unsigned con
 void nn::nex::PRUDPStream::CloseEndPoint(nn::nex::EndPoint* pEndPoint)
 {
     if (Core::s_IsThreadSafe) {
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         if (pEndPoint->m_OpenCount != 0) {
             pEndPoint->m_OpenCount--;
         }
@@ -488,14 +488,14 @@ bool nn::nex::PRUDPStream::IsReliableType(unsigned int type)
 // 0x0035A3F8 slot 0x70
 void nn::nex::PRUDPStream::RegisterPrincipalID(unsigned principalId, nn::nex::EndPoint* pEndPoint)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     m_PrincipalIds.insert(std::pair<const u32, EndPoint*>(principalId, pEndPoint));
 }
 
 // 0x0035A698 slot 0x74
 bool nn::nex::PRUDPStream::UnregisterPrincipalID(unsigned principalId, nn::nex::EndPoint* pEndPoint)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     for (qMultiMap<u32, EndPoint*>::iterator it = m_PrincipalIds.find(principalId); it != m_PrincipalIds.end() && it->first == principalId; ++it) {
         if (it->second == pEndPoint) {
             m_PrincipalIds.erase(it);
@@ -508,7 +508,7 @@ bool nn::nex::PRUDPStream::UnregisterPrincipalID(unsigned principalId, nn::nex::
 // 0x0035A360 slot 0x78
 void nn::nex::PRUDPStream::RegisterConnectionID(unsigned connectionId, nn::nex::EndPoint* pEndPoint)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     m_ConnectionIds.insert(std::pair<const u32, EndPoint*>(connectionId, pEndPoint));
     m_ConnectionIdList.push_back(connectionId);
 }
@@ -516,7 +516,7 @@ void nn::nex::PRUDPStream::RegisterConnectionID(unsigned connectionId, nn::nex::
 // 0x0035A4CC slot 0x7C
 bool nn::nex::PRUDPStream::UnregisterConnectionID(unsigned connectionId, nn::nex::EndPoint* pEndPoint)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     for (qMultiMap<u32, EndPoint*>::iterator it = m_ConnectionIds.find(connectionId); it != m_ConnectionIds.end() && it->first == connectionId; ++it) {
         if (it->second == pEndPoint) {
             u32 id = it->first;
@@ -547,7 +547,7 @@ void nn::nex::PRUDPStream::AbortIO()
     for (qList<PRUDPEndPoint*>::iterator it = endPoints.begin(); it != endPoints.end(); ++it) {
         (*it)->CompleteIO(qResult(RESULT_CONNECTION_ABORTED));
     }
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     for (qList<PRUDPEndPoint*>::iterator it = m_ReleasedEndPoints.begin(); it != m_ReleasedEndPoints.end(); ++it) {
         (*it)->CompleteIO(qResult(RESULT_CONNECTION_ABORTED));
     }
@@ -556,7 +556,7 @@ void nn::nex::PRUDPStream::AbortIO()
 // 0x00359A28 slot 0x84
 void nn::nex::PRUDPStream::SetMaxSilenceTime(unsigned int milliseconds)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     Lock();
     for (PRUDPEndPointMap::iterator it = m_EndPoints.begin(); it != m_EndPoints.end(); ++it) {
         PRUDPEndPoint* pEndPoint = it->second;
@@ -605,7 +605,7 @@ int nn::nex::PRUDPStream::CheckConnectionSignature(const nn::nex::InetAddress* p
 nn::nex::PRUDPEndPoint* nn::nex::PRUDPStream::CreateEndPoint(const nn::nex::StationURL* pURL, unsigned short port, bool isOpened)
 {
     PRUDPEndPoint* pEndPoint = NULL;
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     ValidateURL(pURL);
     if (pURL->m_IsValid) {
         VirtualPort virtualPort(static_cast<u8>(pURL->GetParamValue(StationURL::KEY_STREAM_ID, 0)));
@@ -626,7 +626,7 @@ nn::nex::PRUDPEndPoint* nn::nex::PRUDPStream::CreateEndPoint(const nn::nex::Stat
 void nn::nex::PRUDPStream::ReleaseEndPoint(nn::nex::PRUDPEndPoint* pEndPoint)
 {
     if (Core::s_IsThreadSafe) {
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         ReleaseEndPointImpl(pEndPoint);
     } else {
         ReleaseEndPointImpl(pEndPoint);
@@ -687,7 +687,7 @@ void nn::nex::PRUDPStream::ReleaseEndPointImpl(nn::nex::PRUDPEndPoint* pEndPoint
 void nn::nex::PRUDPStream::DeleteReleasedEndPoints(bool isAll)
 {
     if (Core::s_IsThreadSafe) {
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         for (qList<PRUDPEndPoint*>::iterator it = m_ReleasedEndPoints.begin(); it != m_ReleasedEndPoints.end();) {
             PRUDPEndPoint* pEndPoint = *it;
             if (!isAll && pEndPoint->m_Unknown0x8C) {

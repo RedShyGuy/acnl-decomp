@@ -1,4 +1,5 @@
 #include "Other/dCensusContentList.h"
+#include "ssys/ma/dVec3.h"
 
 #include "event/dEventBase.h"
 #include "nw/lyt/lyt_Pane.h"
@@ -199,7 +200,7 @@ void CensusContentList::UpdateHeader()
     }
     SetFlagVisible(m_pHeader, true);
     const f32 y = m_ScrollBar.m_ScrollRemainder + static_cast<f32>(m_ScrollBar.m_Scroll) * m_ScrollBar.m_ScrollSpace;
-    const nn::math::VEC3 position(m_pHeader->m_Translate.x, m_ListTop + y, m_pHeader->m_Translate.z);
+    const ssys::ma::Vec3 position(m_pHeader->m_Translate.x, m_ListTop + y, m_pHeader->m_Translate.z);
     m_pHeader->SetTranslate(position);
 }
 

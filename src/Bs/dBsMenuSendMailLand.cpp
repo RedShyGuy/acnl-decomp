@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuSendMailLand.h"
+#include "ssys/ma/dVec3.h"
 
 #include "Bs/dBsMenuLetterMgr.h"
 #include "Bs/dBsMenuMgr.h"
@@ -164,7 +165,7 @@ void BsMenuSendMailLand::State_Main()
         script::ChoiceStandardItem* choice = &m_Choice;
         choice->GetWindow()->SetNameVisible(!BsMenuMgr::Get()->m_HandMode);
         choice->SetAttachPane(control->GetCurrentParentPane());
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         control->GetCurrentPosition(&position);
         choice->GetWindow()->m_AttachPosition = position;
         LetterDragWindowBase::SetupLetterChoices(choice, GetMail(m_SelectedIndex));

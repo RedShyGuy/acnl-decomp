@@ -152,7 +152,7 @@ nn::nex::Core::Core()
     m_pSystemComponents->m_pCoreGroup->RegisterComponent(m_pCallContextRegister);
     m_pSecurityContextManager = new SecurityContextManager();
     {
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         m_pSystemComponents->m_pCoreGroup->Initialize();
     }
 }
@@ -162,7 +162,7 @@ nn::nex::Core::Core()
 nn::nex::Core::~Core()
 {
     {
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         m_pSystemComponents->m_pCoreGroup->Terminate();
     }
     m_pSystemComponents->WaitForTerminatedState(static_cast<unsigned int>(-1));

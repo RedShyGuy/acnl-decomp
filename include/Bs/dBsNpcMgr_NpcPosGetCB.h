@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "Bs/dBsNpcMgr.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 extern const nn::math::VEC3 VEC3_ZERO;
 
@@ -18,11 +18,11 @@ public:
     void Invoke(AcNpc* npc); // 0x006960E4 slot 0x00
 
     // the position at index (zero after the last; inline, the copy lies in the shared code)
-    nn::math::VEC3 GetPosition(s32 index) const; // 0x00766FC4
+    ssys::ma::Vec3 GetPosition(s32 index) const; // 0x00766FC4
     s32 GetNum() const { return m_Num; }
 
     AcNpc* m_pExclude;                          // 0x04
-    nn::math::VEC3 m_Positions[POSITION_NUM];   // 0x08
+    ssys::ma::Vec3 m_Positions[POSITION_NUM];   // 0x08
     s32 m_Num;                                  // 0x80
 };
 ASSERT_SIZE(BsNpcMgr::NpcPosGetCB, 0x84);

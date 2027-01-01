@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "ssys/ma/dVec3.h"
 #include "Audio/dAudioObj1.h"
 #include "Exchange/dExchangeModelBank.h"
 #include "Item/dResLoader.h"
@@ -13,6 +14,7 @@
 #include "g3d/dVisibilityAnim.h"
 #include "math/dAngle16.h"
 #include "nw/gfx/gfx_CalculatedTransform.h"
+#include "Other/dFrameTimer.h"
 
 class Actor;
 class AcPlayer;
@@ -131,16 +133,16 @@ public:
     // the float dips into the water when a fish nibbles (the fish shadow calls it; a sound and the effect 235)
     void PlayFloatSplash(); // 0x006BF3D8
     // where the hooked fish pulls the float (the fish shadow sets it)
-    void SetHookedTarget(const nn::math::VEC3* position); // 0x006BF628
+    void SetHookedTarget(const ssys::ma::Vec3* position); // 0x006BF628
     // adds the model of the shown slot and the extras to a scene
     void AddToScene(s32 sceneIdx); // 0x006BF6AC
     void AddExtrasToScene(s32 sceneIdx); // 0x006BF6D0
     // the pinwheel in the wind of a moving actor (from: the last, to: the current position, angle: its direction)
-    void UpdateWindmill(const nn::math::VEC3* from, const nn::math::VEC3* to, const math::Angle16* angle); // 0x006C08F4
+    void UpdateWindmill(const ssys::ma::Vec3* from, const ssys::ma::Vec3* to, const math::Angle16* angle); // 0x006C08F4
     // the sound position and the frames of the animations of the shown model
     void UpdateFrames(); // 0x006C0A98
     // the player hooked the fish: the float at position (FLOAT_STATE_HOOKED)
-    void HookFloat(const Actor* actor, const nn::math::MTX34* matrix, const nn::math::VEC3* position); // 0x006C0BD4
+    void HookFloat(const Actor* actor, const nn::math::MTX34* matrix, const ssys::ma::Vec3* position); // 0x006C0BD4
     void ChangeFloatState(u32 state, const Actor* actor, const nn::math::MTX34* matrix); // 0x006C0C08
     // the float in the frame (actor and rod tip are remembered)
     void UpdateFloat(const Actor* actor, const nn::math::MTX34* matrix); // 0x006C1118
@@ -150,24 +152,24 @@ public:
                       u8 unknown); // 0x006C1384
     void SetAnimPlayMode(s32 playMode); // 0x006C1988
     // the three models of the slingshot at the positions
-    void SetSubModelPositions(const nn::math::VEC3* position0, const nn::math::VEC3* position1,
-                              const nn::math::VEC3* position2); // 0x006C1BEC
+    void SetSubModelPositions(const ssys::ma::Vec3* position0, const ssys::ma::Vec3* position1,
+                              const ssys::ma::Vec3* position2); // 0x006C1BEC
     // a fish bites (the fish shadow calls it; FLOAT_STATE_BITE)
     void BiteFloat(const Actor* actor, const nn::math::MTX34* matrix); // 0x006C21C8
     void HoldFloat(const Actor* actor, const nn::math::MTX34* matrix, u16 followFrames); // 0x006C21D8
     // the balloon string of the shown slot is released in direction (false: no balloon)
     bool ReleaseBalloon(const math::Angle16* direction); // 0x006C2520
     // the float falls to landing (from position; the water flag is set)
-    void ThrowFloatToWater(const Actor* actor, const nn::math::MTX34* matrix, const nn::math::VEC3* position,
-                           const nn::math::VEC3* landing); // 0x006C25DC
+    void ThrowFloatToWater(const Actor* actor, const nn::math::MTX34* matrix, const ssys::ma::Vec3* position,
+                           const ssys::ma::Vec3* landing); // 0x006C25DC
     // adds the shown models of the slingshot to the scene of the tool
     void AddSubModelsToScene(bool isShown0, bool isShown1, bool isShown2); // 0x006C267C
-    void ThrowFloat(const Actor* actor, const nn::math::MTX34* matrix, const nn::math::VEC3* position,
-                    const nn::math::VEC3* landing); // 0x006C29F8
+    void ThrowFloat(const Actor* actor, const nn::math::MTX34* matrix, const ssys::ma::Vec3* position,
+                    const ssys::ma::Vec3* landing); // 0x006C29F8
     // the model of the shown slot at the bone of parent (the balloon at its string)
     void SetBoneMatrix(g3d::SkeletalModel* parent, u32 bone); // 0x006C2C80
-    void ReelFloat(const Actor* actor, const nn::math::MTX34* matrix, const nn::math::VEC3* position); // 0x006C2D84
-    void FloatFloat(const Actor* actor, const nn::math::MTX34* matrix, const nn::math::VEC3* position); // 0x006C2DB8
+    void ReelFloat(const Actor* actor, const nn::math::MTX34* matrix, const ssys::ma::Vec3* position); // 0x006C2D84
+    void FloatFloat(const Actor* actor, const nn::math::MTX34* matrix, const ssys::ma::Vec3* position); // 0x006C2DB8
     // the float is pulled out of the water with the human animation (POLE_PUTBACK_1 / POLE_GET_1; isReleaseHandle: for
     // POLE_PUTBACK_1, the handle is cleared)
     void PullOutFloat(const Actor* actor, const nn::math::MTX34* matrix, u16 humanAnimId, bool isReleaseHandle); // 0x006C2DEC
@@ -185,29 +187,30 @@ public:
     // float floats on the water and holds no fish
     static u32 GetRodKindOfPlayer(const netgame::PlayerNo& player); // 0x00720354
     static bool BiteFloatOfPlayer(const netgame::PlayerNo& player); // 0x0072039C
-    static void SetHookedTargetOfPlayer(const netgame::PlayerNo& player, const nn::math::VEC3* position); // 0x00720408
+    static void SetHookedTargetOfPlayer(const netgame::PlayerNo& player, const ssys::ma::Vec3* position); // 0x00720408
     static void PlayFloatSplashOfPlayer(const netgame::PlayerNo& player); // 0x00720430
-    static bool GetFloatPositionOfPlayer(const netgame::PlayerNo& player, nn::math::VEC3* out); // 0x00720450
-    static bool GetFreeFloatPositionOfPlayer(const netgame::PlayerNo& player, nn::math::VEC3* out); // 0x00720490
+    static bool GetFloatPositionOfPlayer(const netgame::PlayerNo& player, ssys::ma::Vec3* out); // 0x00720450
+    static bool GetFreeFloatPositionOfPlayer(const netgame::PlayerNo& player, ssys::ma::Vec3* out); // 0x00720490
     // the kind of the bridge at position (0: none, 1: the designs 0/2 of GetBridgeDesign, 2: the other designs)
-    static s32 GetFieldItemKind(const nn::math::VEC3* position); // 0x006BF644
+    static s32 GetFieldItemKind(const ssys::ma::Vec3* position); // 0x006BF644
     // the position in front of the hand of model (always true)
-    static bool GetNetPosition(nn::math::VEC3* out, const HumanModel* model); // 0x006BFBEC
+    static bool GetNetPosition(ssys::ma::Vec3* out, const HumanModel* model); // 0x006BFBEC
     // the frame of the visibility animation of an axe: the head looks damaged by GetAxeDamage (only the item kind 14,
     // the axes)
     static f32 GetVisibilityFrame(const SvFgName* item); // 0x006BFCDC
     // the tip of the rod from its matrix
-    static void GetRodTipPosition(nn::math::VEC3* out, const nn::math::MTX34* matrix); // 0x006C0B04
+    static void GetRodTipPosition(ssys::ma::Vec3* out, const nn::math::MTX34* matrix); // 0x006C0B04
     // the first of seven points of the tool at the hand of the player under the ground (its index; -1: none)
-    static s32 FindGroundHitOfPlayer(nn::math::VEC3* out, const AcPlayer* player); // 0x006C0E80
-    static s32 FindGroundHit(nn::math::VEC3* out, const HumanModel* model, const nn::math::VEC3* position); // 0x006C0E94
+    static s32 FindGroundHitOfPlayer(ssys::ma::Vec3* out, const AcPlayer* player); // 0x006C0E80
+    static s32 FindGroundHit(ssys::ma::Vec3* out, const HumanModel* model,
+                             const ssys::ma::Vec3* position); // 0x006C0E94
     // four points of the tool at the hand of model (false: no hand matrix)
-    static bool GetToolPoints(nn::math::VEC3* point0, nn::math::VEC3* point1, nn::math::VEC3* point2,
-                              nn::math::VEC3* point3, const HumanModel* model); // 0x006C122C
+    static bool GetToolPoints(ssys::ma::Vec3* point0, ssys::ma::Vec3* point1, ssys::ma::Vec3* point2,
+                              ssys::ma::Vec3* point3, const HumanModel* model); // 0x006C122C
     // the height of the ground at position (the beach of the island stages has its own rules)
-    static f32 GetGroundHeight(const nn::math::VEC3* position); // 0x006C1CB8
-    static f32 GetGroundHeightNear(const nn::math::VEC3* position, const nn::math::VEC3* other); // 0x006C1E24
-    static bool GetScoopPosition(nn::math::VEC3* out, const HumanModel* model); // 0x006C2488
+    static f32 GetGroundHeight(const ssys::ma::Vec3* position); // 0x006C1CB8
+    static f32 GetGroundHeightNear(const ssys::ma::Vec3* position, const ssys::ma::Vec3* other); // 0x006C1E24
+    static bool GetScoopPosition(ssys::ma::Vec3* out, const HumanModel* model); // 0x006C2488
 
     // the states of the float
     void EnterFloatHold(const Actor* actor, const nn::math::MTX34* matrix); // 0x006C3734
@@ -248,14 +251,15 @@ public:
     }
     // (copies of inline functions of the header for the game; called by PlayerModel)
     // the world position of bone of the shown model (isCurved: in the curved world; false: no bone or model)
-    bool GetBonePosition(nn::math::VEC3* out, s32 bone, bool isCurved) const; // 0x0076F254
+    bool GetBonePosition(ssys::ma::Vec3* out, s32 bone, bool isCurved) const; // 0x0076F254
     // the world matrix of bone of the shown model (false: no bone or model)
     bool GetBoneMatrix(nn::math::MTX34* out, s32 bone) const; // 0x0076F218
     // position in the space of the shown model (isCurved: in the curved world; false: no model)
-    bool TransformByModel(nn::math::VEC3* out, const nn::math::VEC3* position, bool isCurved) const; // 0x0076F2F4
+    bool TransformByModel(ssys::ma::Vec3* out, const ssys::ma::Vec3* position, bool isCurved) const; // 0x0076F2F4
     // position in the space of the bone named bone of the shown model (isCurved: in the curved world; false: no model or
     // bone) (name is ours)
-    bool TransformByBone(nn::math::VEC3* out, const char* bone, const nn::math::VEC3* position, bool isCurved) const; // 0x0076F398
+    bool TransformByBone(ssys::ma::Vec3* out, const char* bone, const ssys::ma::Vec3* position,
+                         bool isCurved) const; // 0x0076F398
     // the string of the balloon of the shown slot is released / it is released and gone or there is none
     bool IsBalloonReleased() const; // 0x0076F454
     bool IsBalloonGone() const; // 0x0076F474
@@ -271,7 +275,7 @@ public:
     // the morph animation of the shown slot passed the frame in this step (false without one) (name is ours)
     bool IsAnimFramePassed(f32 frame); // 0x0076F340
     // the position of the shown model (isCurved: in the curved world; false: no model) (name is ours)
-    bool GetModelPosition(nn::math::VEC3* out, bool isCurved) const; // 0x0076F4F0
+    bool GetModelPosition(ssys::ma::Vec3* out, bool isCurved) const; // 0x0076F4F0
     // (inline) the animations of the shown slot (NULL without a shown model)
     g3d::MorphSkeletalAnim* GetMorphAnim()
     {
@@ -280,13 +284,6 @@ public:
     g3d::MaterialAnim* GetMaterialAnim()
     {
         return GetShownModel() != NULL ? &m_MaterialAnims[GetCurrentSlot()] : NULL;
-    }
-    // (inline) a counter of frames goes down to 0
-    static void CountDown(u16* counter)
-    {
-        if (*counter != 0) {
-            *counter = *counter >= 1 ? *counter - 1 : 0;
-        }
     }
 
     u16 m_AnimIds[2];                                   // 0x4D0 HumanAnimName of the morph animation (COUNT: none)
@@ -305,33 +302,33 @@ public:
     nw::gfx::CalculatedTransform m_SavedBoneTransform;  // 0x5E8 the local transform of bone 1 without the angle
     g3d::Model m_FloatModels[2];                        // 0x628 (item::PARAM_KIND_FISHING_ROD: model 1 of the file)
     u8 m_FloatState;                                    // 0x640 FloatState
-    nn::math::VEC3 m_FloatPosition;                     // 0x644
-    nn::math::VEC3 m_FloatTarget;                       // 0x650 (y: the surface height there)
+    ssys::ma::Vec3 m_FloatPosition;                     // 0x644
+    ssys::ma::Vec3 m_FloatTarget;                       // 0x650 (y: the surface height there)
     math::Angle16Vec3 m_FloatRotation;                  // 0x65C
     math::Angle16Vec3 m_FloatTargetRotation;            // 0x662 (only x is used)
     FishHandle m_FloatHandle;                           // 0x668 the fish at the float
-    nn::math::VEC3 m_FloatCastOffset;                   // 0x66C the offset of the float to the actor when cast
+    ssys::ma::Vec3 m_FloatCastOffset;                   // 0x66C the offset of the float to the actor when cast
     f32 m_FloatShadowScale;                             // 0x678
     nn::math::MTX34 m_RodMatrix;                        // 0x67C the matrix of the tip of the rod (UpdateFloat)
-    nn::math::VEC3 m_ActorPosition;                     // 0x6AC
+    ssys::ma::Vec3 m_ActorPosition;                     // 0x6AC
     math::Angle16 m_ActorAngleY;                        // 0x6B8
     bool m_IsFloatShown;                                // 0x6BA
-    u16 m_FloatCastFrames;                              // 0x6BC
-    nn::math::VEC3 m_FloatCastStart;                    // 0x6C0
+    FrameTimer m_FloatCastFrames;                       // 0x6BC
+    ssys::ma::Vec3 m_FloatCastStart;                    // 0x6C0
     bool m_IsFloatInWater;                              // 0x6CC
     u8 m_Unknown6CD[3];                                 // 0x6CD
-    u16 m_FloatFollowFrames;                            // 0x6D0
+    FrameTimer m_FloatFollowFrames;                     // 0x6D0
     f32 m_FloatSpeedY;                                  // 0x6D4
-    u16 m_FloatFallFrames;                              // 0x6D8
+    FrameTimer m_FloatFallFrames;                       // 0x6D8
     SeadParticleHandle m_LandEffect;                     // 0x6DC
-    u16 m_PullOutFrames;                                 // 0x6F4
+    FrameTimer m_PullOutFrames;                          // 0x6F4
     SeadParticleHandle m_PullOutEffect;                     // 0x6F8
     u16 m_PullOutAnimId;                                 // 0x710 HumanAnimName
-    nn::math::VEC3 m_PullOutTarget;                      // 0x714
+    ssys::ma::Vec3 m_PullOutTarget;                      // 0x714
     f32 m_PullOutSpeedY;                                 // 0x720
-    nn::math::VEC3 m_PullOutStart;                       // 0x724
-    nn::math::VEC3 m_HookedStart;                       // 0x730
-    nn::math::VEC3 m_HookedTarget;                      // 0x73C
+    ssys::ma::Vec3 m_PullOutStart;                       // 0x724
+    ssys::ma::Vec3 m_HookedStart;                       // 0x730
+    ssys::ma::Vec3 m_HookedTarget;                      // 0x73C
     f32 m_HookedMaxDistance;                            // 0x748
     f32 m_HookedDistance;                               // 0x74C
     SeadParticleHandle m_HookedEffect;                     // 0x750
@@ -341,7 +338,7 @@ public:
     math::Angle16 m_DriftAngle;                         // 0x782
     u16 m_DriftFrames;                                  // 0x784
     u8 m_Unknown786[2];                                 // 0x786
-    u16 m_SinkFrames;                                   // 0x788
+    FrameTimer m_SinkFrames;                            // 0x788
     f32 m_SinkSpeed;                                    // 0x78C
     SeadParticleHandle m_BiteEffect;                     // 0x790
     u8 m_Unknown7A8;                                    // 0x7A8

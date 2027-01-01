@@ -241,18 +241,18 @@ nn::Result Finalize()
 // 0x0048A628 | fefates:bytes [tier B]
 const char* InetNtoP(s32 family, const void* source, char* destination, size_t size)
 {
-    if (source == 0 || destination == 0) {
-        return 0;
+    if (source != 0 && destination != 0) {
+        if (family != AF_INET) {
+            return 0;
+        }
+        if (size < 16) {
+            return 0;
+        }
+        const u8* address = static_cast<const u8*>(source);
+        nnnstdTSNPrintf(destination, size, "%d.%d.%d.%d", address[0], address[1], address[2], address[3]);
+        return destination;
     }
-    if (family != AF_INET) {
-        return 0;
-    }
-    if (size < 16) {
-        return 0;
-    }
-    const u8* address = static_cast<const u8*>(source);
-    nnnstdTSNPrintf(destination, size, "%d.%d.%d.%d", address[0], address[1], address[2], address[3]);
-    return destination;
+    return 0;
 }
 
 // 0x0048A6A0 | fefates:bytes [tier B]

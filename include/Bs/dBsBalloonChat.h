@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "lyt/dTextAreaMail.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dBase.h"
 #include "Other/dLayout.h"
 #include "script/dRenderGarden.h"
@@ -57,7 +57,7 @@ public:
         // the place over the speaker (the state is called first)
         void Update(); // 0x002146B8
         // the target, kept inside of the screen (a too wide balloon gets smaller)
-        void SetTarget(const nn::math::VEC3* position); // 0x00213E24
+        void SetTarget(const ssys::ma::Vec3* position); // 0x00213E24
         // moves the balloon to its target
         void Move(); // 0x00213EEC
         // adds balloon to the list that starts with this one, the highest first; gives the first
@@ -116,12 +116,12 @@ public:
         f32 m_MessageHeight;                     // 0x394 the part below the position
         f32 m_HalfWidth;                         // 0x398 of both
         u32 m_Unknown39C[4];                     // 0x39C
-        nn::math::VEC3 m_Center;                 // 0x3AC N_center
-        nn::math::VEC3 m_Offset;                 // 0x3B8 of the middle of the balloon
+        ssys::ma::Vec3 m_Center;                 // 0x3AC N_center
+        ssys::ma::Vec3 m_Offset;                 // 0x3B8 of the middle of the balloon
         f32 m_NameOffset;                        // 0x3C4 from N_chat_baloon to N_chat_Name
         f32 m_Scale;                             // 0x3C8
-        nn::math::VEC3 m_Target;                 // 0x3CC
-        nn::math::VEC3 m_Position;               // 0x3D8
+        ssys::ma::Vec3 m_Target;                 // 0x3CC
+        ssys::ma::Vec3 m_Position;               // 0x3D8
         f32 m_MessageX;                          // 0x3E4 of m_pMessageBox
         u8 m_Kind;                               // 0x3E8 Kind
         s32 m_Speaker;                           // 0x3EC the player, the villager or the special character (-1: none)

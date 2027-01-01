@@ -1,4 +1,5 @@
 #include "script/dFlowSeq.h"
+#include "script/dHeaps.h"
 #include "script/dFlowSystem.h"
 #include "script/dIFlowRecept.h"
 #include "script/dITalkRecept.h"
@@ -522,7 +523,7 @@ void FlowSeq::UpdateRun()
 void FlowSeq::EnterLoad()
 {
     if (m_pParent == NULL) {
-        m_pOwner->m_pRecept->LoadFlow(&m_File, m_Name, Mgr::s_pFlowHeap);
+        m_pOwner->m_pRecept->LoadFlow(&m_File, m_Name, Heaps::s_pFlow);
     }
 }
 
@@ -595,7 +596,8 @@ void FlowSeq::Start(const char* file, const char* label)
 // 0x005F53D8 slot 0x1C (name is ours)
 void FlowSeq::OnNode(const libms::FlowNode& node)
 {
-    *m_pOwner->m_pDate = *time::GetCurrentDate();
+    nn::fnd::DateTimeParameters* date = m_pOwner->m_pDate;
+    *date = *time::GetCurrentDate();
     IFlowRecept* recept = m_pOwner->m_pRecept;
     if (recept != NULL) {
         recept->m_EventState = 0;

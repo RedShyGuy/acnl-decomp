@@ -24,7 +24,7 @@ inline f32 GetFrameSize(const void* anim)
 } // namespace
 
 // 0x00531C34 (name is ours)
-void Post::Build(const nn::math::VEC3* world)
+void Post::Build(const ssys::ma::Vec3* world)
 {
     g3d::ResourceLoader* shared = BsStrcMgr::s_pInstance->GetHouseLut();
     shared->InitializeCgfx(&m_Allocator, NULL, true);

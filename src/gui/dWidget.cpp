@@ -18,7 +18,6 @@ const s32 REPEAT_DELAY = 20;
 const s32 REPEAT_INTERVAL = 5;
 } // namespace
 
-namespace gui {
 // 0x0095F0EE
 bool g_IsWidgetHolding = false;
 // the keys whose holding repeats (1: those of BsMenuMgr::IsPressed)
@@ -27,11 +26,13 @@ u16 g_RepeatKeyMask = 1;
 // 0x0095F0F2
 u16 g_HeldKeys = 0;
 // 0x0095F12C
-Callback g_Callback = NULL;
+gui::Callback g_Callback = NULL;
 // 0x0095F130
 s32 g_RepeatCounter = 0;
 // 0x0095F1A0
-void* g_pCallbackUser = NULL;
+void* g_pCallbackUser;
+
+namespace gui {
 // the static initializer 0x00785A28 (shared with other files of the game) builds the list
 // 0x00AD762C
 Widget::List Widget::s_List;
@@ -69,7 +70,7 @@ void DestroyAll()
     }
     g_Callback = NULL;
     g_pCallbackUser = NULL;
-    lyt::g_Unknown95F1A4 = 0;
+    g_Unknown95F1A4 = 0;
     g_IsWidgetHolding = false;
 }
 
@@ -86,7 +87,7 @@ u32 Update(u32 flags)
     if ((flags & UPDATE_STOP_FLAGS) != 0) {
         return flags;
     }
-    if (lyt::g_Unknown95F1A4 != 0) {
+    if (g_Unknown95F1A4 != 0) {
         g_HeldKeys = 0;
         return flags;
     }

@@ -17,10 +17,8 @@ public:
     // (inline)
     explicit qReservedQueue(u32 capacity) : m_Buffer(capacity), m_WriteIndex(0), m_ReadIndex(0), m_Capacity(capacity), m_Count(0) {}
 
-    // (out of line per type) copies the values behind the last ones (the caller checks the room)
-    void push(const T* pValues, unsigned size);
-    // (inline) moves the first values out
-    void PopInline(T* pValues, u32 size)
+    // moves the first values out (name is ours)
+    void pop(T* pValues, u32 size)
     {
         u32 rest = m_Capacity - m_ReadIndex;
         if (rest > size) {
@@ -34,8 +32,8 @@ public:
         m_ReadIndex = (m_ReadIndex + size) % m_Capacity;
         m_Count -= size;
     }
-    // (inline) push inline
-    void PushInline(const T* pValues, u32 size)
+    // copies the values behind the last ones (the caller checks the room)
+    void push(const T* pValues, u32 size)
     {
         u32 rest = m_Capacity - m_WriteIndex;
         if (rest > size) {

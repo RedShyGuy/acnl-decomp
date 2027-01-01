@@ -139,8 +139,5 @@ public:
     static T& Prev(T p) { return p->m_pTempPrev; }
 };
 
-// (out of line in the original; nex_Api.cpp)
-template <>
-qChain<Packet*, ChainPolicyHistoryPacket<Packet*> >::iterator qChain<Packet*, ChainPolicyHistoryPacket<Packet*> >::erase(iterator it);
 } // namespace nex
 } // namespace nn

@@ -57,8 +57,8 @@ public:
     void Update(); // 0x0031F140
 
     // (inline in the menus) the window comes in / goes out
-    void StartIn() { ChangeInline(&SantaBagWindow::State_In); }
-    void StartOut() { ChangeInline(&SantaBagWindow::State_Out); }
+    void StartIn() { Change(&SantaBagWindow::State_In); }
+    void StartOut() { Change(&SantaBagWindow::State_Out); }
 
     // the states (names from the table)
     void State_Idle(); // 0x00274DC0 Idle

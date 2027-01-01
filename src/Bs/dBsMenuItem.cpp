@@ -1,4 +1,5 @@
 #include "Player/dPlayerApi.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerWork.h"
 #include "ftr/dFtrApi.h"
 #include "Ac/dAcPlayer.h"
@@ -479,7 +480,7 @@ void BsMenuItem::ShowChoices()
     m_Choice.GetWindow()->m_IsCursorRestored = true;
     DragIconControl* control = &m_ItemWindow.m_Control;
     m_Choice.SetAttachPane(control->GetCurrentParentPane());
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     control->GetCurrentPosition(&position);
     m_Choice.GetWindow()->m_AttachPosition = position;
     if (m_ItemWindow.IsPocketSlot(m_Slot)) {
@@ -735,7 +736,7 @@ void BsMenuItem::State_Main()
                 m_HoverSlot = index;
                 if (index != -1) {
                     // 0x0098D328 (guard 0x009509F0)
-                    static nn::math::VEC3 s_NameOffset(0.0f, 0.0f, 0.0f);
+                    static ssys::ma::Vec3 s_NameOffset(0.0f, 0.0f, 0.0f);
                     script::WordFix<40> name;
                     if (m_pLetterWindow != NULL && m_pLetterWindow->IsLetterSlot(m_HoverSlot)) {
                         m_pLetterWindow->GetNodeMail(m_HoverSlot)->GetSenderName(&name);
@@ -2186,7 +2187,7 @@ void BsMenuItem::Action_Time()
         choice->GetWindow()->SetNameVisible(BsMenuMgr::Get()->m_HandMode == 0);
         DragIconControl* control = &m_ItemWindow.m_Control;
         choice->SetAttachPane(control->GetCurrentParentPane());
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         control->GetCurrentPosition(&position);
         choice->GetWindow()->m_AttachPosition = position;
         choice->GetWindow()->SetNameVisible(false);

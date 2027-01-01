@@ -61,8 +61,8 @@ bool BsTourFieldResMgr::StartInitialize()
 {
     sead::Heap* heap = HeapInit::s_pStageHeap;
     if (heap != NULL) {
-        m_TextureMgr.InitializeImpl(heap, mutil::BaseResourceMgr<g3d::ResourceLoader, 1u>::DEFAULT_HEAP_SIZE);
-        m_FgDataMgr.InitializeImpl(heap, mutil::BaseResourceMgr<FgDataLoader, FG_DATA_NUM>::DEFAULT_HEAP_SIZE);
+        m_TextureMgr.Initialize(heap, mutil::BaseResourceMgr<g3d::ResourceLoader, 1u>::DEFAULT_HEAP_SIZE);
+        m_FgDataMgr.Initialize(heap, mutil::BaseResourceMgr<FgDataLoader, FG_DATA_NUM>::DEFAULT_HEAP_SIZE);
     }
     return true;
 }

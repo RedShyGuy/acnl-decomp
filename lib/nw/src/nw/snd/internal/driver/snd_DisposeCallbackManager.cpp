@@ -29,7 +29,7 @@ void nw::snd::internal::driver::DisposeCallbackManager::Dispose(const void* pMem
 {
     const void* pEnd = static_cast<const u8*>(pMemory) + size;
     // (the original goes through the list of the instance, not of this)
-    for (ut::internal::LinkListImpl::iterator it = GetInstance().m_CallbackList.begin(); it != GetInstance().m_CallbackList.end();) {
+    for (CallbackList::iterator it = GetInstance().m_CallbackList.begin(); it != GetInstance().m_CallbackList.end();) {
         DisposeCallback* pCallback = CallbackList::GetPointerFromNode(it.GetNode());
         ++it;
         pCallback->InvalidateData(pMemory, pEnd);

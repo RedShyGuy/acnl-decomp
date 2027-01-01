@@ -1,4 +1,5 @@
 #include "Bs/dBsWeatherRain.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcRobjTrain.h"
 #include "Bs/dBsWeatherExtern.h"
 #include "Bs/dBsWeatherRainHioNode.h"
@@ -316,11 +317,11 @@ void BsWeatherRain::DrawDrops(nw::gfx::MeshRenderer* /*renderer*/)
         } else {
             // the fall, on the curve of the world
             f32 rate = m_Counters[i] * (1.0f / (FALL_FRAME_NUM - 1));
-            nn::math::VEC3 position;
+            ssys::ma::Vec3 position;
             position.x = m_Starts[i].x * (1.0f - rate) + m_Ends[i].x * rate;
             position.y = m_Starts[i].y * (1.0f - rate) + m_Ends[i].y * rate;
             position.z = m_Starts[i].z * (1.0f - rate) + m_Ends[i].z * rate;
-            nn::math::VEC3 curved;
+            ssys::ma::Vec3 curved;
             math::Angle16 angle = GetWorldCurvePositionFromCamera(&curved, position);
             mtx.m[0][0] = 1.0f;
             mtx.m[0][1] = 0.0f;
@@ -369,7 +370,7 @@ void BsWeatherRain::ResetDrop(s32 index, bool isTrainStation)
     if (camera == NULL) {
         return;
     }
-    nn::math::VEC3& end = m_Ends[index];
+    ssys::ma::Vec3& end = m_Ends[index];
     if (isTrainStation) {
         m_Counters[index] = 0;
         end.x = GetRandomF(AREA_SIZE) - AREA_HALF_X;
@@ -474,7 +475,7 @@ void BsWeatherRain::UpdateDrops(s32 count, bool isTrainStation)
     if (camera == NULL) {
         return;
     }
-    nn::math::VEC3 point = camera->m_pCamera->m_Target;
+    ssys::ma::Vec3 point = camera->m_pCamera->m_Target;
     MakeWorldCurveMatrix(&m_ViewMtx, &point, ZERO_ANGLE);
     for (u32 i = 0; i < DROP_NUM; i++) {
         m_Counters[i] = (m_Counters[i] + 1) & 15;

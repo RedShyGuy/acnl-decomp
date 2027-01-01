@@ -6,7 +6,7 @@
 #include "g3d/dSkeletalModel.h"
 #include "math/dAngle16.h"
 #include "nn/math/math_MTX34.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dBase.h"
 #include "Other/dSeadParticleHandle.h"
 #include "ssys/ma/dHeapAllocator.h"
@@ -44,7 +44,7 @@ public:
     // the arguments of the next constructor (set by Create)
     struct CreateArg
     {
-        const nn::math::VEC3* pPosition;     // 0x0 (NULL: the origin, the matrix is not made from it)
+        const ssys::ma::Vec3* pPosition;     // 0x0 (NULL: the origin, the matrix is not made from it)
         const math::Angle16Vec3* pRotation;  // 0x4
         const Param* pParam;                 // 0x8
     };
@@ -70,7 +70,7 @@ public:
     bool SetMaterialColor(u32 material, s32 r, s32 g, s32 b, s32 a); // 0x001F97C8
     // an object as a child of parent
     static oml::framework::Process* Create(oml::framework::Process* parent, const Param* param,
-                                           const nn::math::VEC3* position,
+                                           const ssys::ma::Vec3* position,
                                            const math::Angle16Vec3* rotation); // 0x001F984C
     void StopEffect(); // 0x001F9890
     // the effect at a bone (nothing while one runs)
@@ -86,7 +86,7 @@ public:
     g3d::SkeletalModel m_Model;           // 0x124
     g3d::SkeletalAnim m_Anim;             // 0x130
     u8 m_HasAnim;                         // 0x148
-    nn::math::VEC3 m_Position;            // 0x14C
+    ssys::ma::Vec3 m_Position;            // 0x14C
     math::Angle16Vec3 m_Rotation;         // 0x158
     f32 m_Scale;                          // 0x160
     nn::math::MTX34 m_Matrix;             // 0x164
@@ -101,7 +101,7 @@ public:
     u8 m_IsLoaded;                        // 0x1FC
     s32 m_FollowedBone;                   // 0x200 (-1: none)
     class AcNpc* m_pFollowed;             // 0x204 the NPC whose bone it follows (its HumanModel)
-    nn::math::VEC3 m_FollowOffset;        // 0x208
+    ssys::ma::Vec3 m_FollowOffset;        // 0x208
 };
 
 // (game code, not decompiled yet; names are ours) the ids of the existing general objects in a bit set (0x00953AFC; ids

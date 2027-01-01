@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "fgobj/dObjectMove.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 class SvFgName;
 
@@ -25,7 +25,8 @@ public:
     };
 
     // the present item for the unit x, z falling from position
-    static ObjectPresent* Create(const SvFgName& item, s32 x, s32 z, const nn::math::VEC3* position, u8 state); // 0x005953D4
+    static ObjectPresent* Create(const SvFgName& item, s32 x, s32 z, const ssys::ma::Vec3* position,
+                                 u8 state); // 0x005953D4
 
     virtual ~ObjectPresent(); // 0x00595710 slot 0x00
     // 0x005956E0 (deleting dtor)

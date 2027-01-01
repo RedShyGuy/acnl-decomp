@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "g3d/dCamera.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 // The base of the cameras of the game (libgarden: CameraBase with the Info of position, a second vector, rotation and
 // distance). The camera looks at a target (position + offset) from an eye on a sphere around it: the rotation about x
@@ -50,12 +50,12 @@ public:
     // the offset, distance and rotation of setting, then UpdateEye
     void Set(const Setting& setting); // 0x001A16F4
 
-    nn::math::VEC3 m_Position;  // 0x04
-    nn::math::VEC3 m_Offset;    // 0x10 the target relative to the position (libgarden: unknown)
+    ssys::ma::Vec3 m_Position;  // 0x04
+    ssys::ma::Vec3 m_Offset;    // 0x10 the target relative to the position (libgarden: unknown)
     u16 m_Rotation[2];          // 0x1C about x (the eye is lifted) and about y (the eye turns around the target)
     f32 m_Distance;             // 0x20 from the target to the eye
-    nn::math::VEC3 m_Target;    // 0x24 (UpdateEye)
-    nn::math::VEC3 m_Eye;       // 0x30 (UpdateEye)
+    ssys::ma::Vec3 m_Target;    // 0x24 (UpdateEye)
+    ssys::ma::Vec3 m_Eye;       // 0x30 (UpdateEye)
 };
 ASSERT_OFFSET(CameraBase, m_Rotation, 0x1C);
 ASSERT_OFFSET(CameraBase, m_Target, 0x24);

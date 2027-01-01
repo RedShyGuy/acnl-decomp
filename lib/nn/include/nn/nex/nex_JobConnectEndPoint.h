@@ -80,7 +80,7 @@ public:
             m_OriginalPort = 0;
         }
         ++m_CurrentURL;
-        SetStepInline(&JobConnectEndPoint::TryNextURL, "");
+        SetStep(&JobConnectEndPoint::TryNextURL, "");
     }
 
     SystemComponent::Use m_Use;               // 0x068 (of the connection manager)

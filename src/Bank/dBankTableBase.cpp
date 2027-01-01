@@ -21,7 +21,10 @@ bool BankTableBase::Release(u32 /* index */)
 // 0x00213854 (name is ours)
 u32 BankTableBase::Min(u32 a, u32 b)
 {
-    return a > b ? b : a;
+    if (a > b) {
+        return b;
+    }
+    return a;
 }
 
 // 0x00213870 (name is ours)

@@ -84,7 +84,7 @@ ASSERT_OFFSET(AcStrc, m_UnknownAcStrc87, 0x87);
 // unit of the position, then a reach of 48 (EndInitialize)
 void AcStrcSetupDemoActor(AcStrc* strc); // 0x001500A0 (ModuleOutdoor +0x04BCD4)
 // the position to talk at (0x68)
-void AcStrcSetTalkPosition(AcStrc* strc, const nn::math::VEC3* position); // 0x001500A8 (ModuleOutdoor +0x04B90C)
+void AcStrcSetTalkPosition(AcStrc* strc, const ssys::ma::Vec3* position); // 0x001500A8 (ModuleOutdoor +0x04B90C)
 // the structure, its flags and its position from the argument of the process (StartInitialize)
 void AcStrcSetupFromArg(AcStrc* strc); // 0x001500B8 (ModuleOutdoor +0x04B9CC)
 // the angle / a byte of a kind in a table of the module (eight bytes per kind; meanings unknown)

@@ -29,8 +29,8 @@ Optimization levels, matching functions per library in the first samples (2026-1
 library (`lib/clib/**/*Thumb.cpp`), which is `-O2 -Ospace`: only then the deleting destructors of the type_info
 classes call the complete ones and the derived destructors call `~__class_type_info` (116 instead of 107 functions
 of clib; `-O3 -Ospace` 115, `-O1 -Ospace` 109; the ARM files of clib lose with it, 113, and the Thumb files of the
-game too). `--debug` (486 functions) and
-`--fpmode=fast` (529 functions) change nothing.
+game too). `--debug` (486 functions) changes nothing; `--fpmode=fast` only removes the errno check of `sqrtf`, which
+the original does not have (see "ssys::ma::Vec3").
 
 Open: the original calls `sprintf`, `swprintf` and `vsnprintf` of the C library itself (sead, pia, mw, imgdb,
 nw::ut), where our ARMCC calls `__2sprintf` (with references to the `_printf_*` parts it needs) and
@@ -1088,6 +1088,45 @@ inline in its header.
 - Whether ARMCC inlines a small function of the same file depends on its form: separate `if (...) { return false; }`
   statements are called, one `return a && b;` is inlined. A `?:` clamp in `AcFtr::GetFtrKind` made its callers match.
 - A `switch` sorts its comparisons, an `if` chain keeps the order of the source.
+
+### The form of conditions and returns (2027-01-01)
+
+- The branch written first decides the order of `movne`/`moveq` and of the blocks: `if (!ok) { return ERROR; } return
+  value;` and `if (ok) { return value; } return ERROR;` give different code, and so do `c ? a : b` and its inverse.
+- `if (F()) { return true; } return false;` normalises the result (`cmp; movne #1`), `return F();` does not.
+- `a && b` in one `return` is inlined into callers of the same file, separate `if` statements are called.
+- The order of statements shows: a local that only one later statement needs is calculated in front of it or not, and
+  the members of a small object are stored in the order of the source (x, y, z is not always the order).
+- `a > b` and `b < a` load their operands in a different order; the same holds for both sides of `+`.
+- A value that goes through an extra inline function evaluates the address of the object first (`add r0, r0, #8` in
+  front of `mov r1, sp`). That shows the forwarding layers of the original: `nn::fs::detail::FileBase` has the
+  throwing `Read`/`GetSize`/`Seek`.
+- A component of a vector that a function returns goes into an `f32` local.
+- A constant that is converted from u32 to f32 for an argument comes from a small getter.
+
+### ssys::ma::Vec3 and --fpmode=fast (2027-01-01)
+
+- The vector class of the game is `ssys::ma::Vec3` (RTTI in ModuleIndoor), derived from `nn::math::VEC3`. It copies
+  component by component, its constructor with three floats is out of line, and functions return it through a hidden
+  pointer. Parameters that receive `&VEC3_ZERO` stay `const nn::math::VEC3&`.
+- None of the original's functions with `vsqrt` has the errno check of the library, so the game is built with
+  `--fpmode=fast` (cmake/toolchains/armcc.cmake).
+
+### More on the order of .data (2027-01-01)
+
+- Inside a size class, variables with an explicit initializer (`= 0`, `= NULL`, `= false`) come first, in the order of
+  their definitions; variables without one and those that are set dynamically follow. So `= NULL` on the instance
+  pointer or its absence is visible in the original (`SoundMgr::s_NewPriority`, `BsFtrMgr::s_pInstance`).
+- External variables and static members of a size class come in front of the internal ones. A variable between two
+  static members is a static member itself.
+- The guards of function-local statics follow the order in which the class declares the functions, not the order of
+  the definitions (`VisitorLocalInfo`).
+- Functions of other files load the exact address of a variable. If they do so for a "member" of a global structure,
+  it is no structure but a row of single variables (the 24 bytes of BsNpcMgr from 0x951140).
+- A variable that has a literal of its own in a function of its supposed file belongs to another file
+  (`g_FlyingItemGravity` 0x953A24, `fgobj_Api.cpp`/`fgobj_Request.cpp`).
+- nex core: the addresses 0x96C910..0x96CDF4 give the original order of the files in the blob. About 25 variables in
+  between are not referenced by anything known, so about 20 functions still differ in one offset.
 
 ### Open
 

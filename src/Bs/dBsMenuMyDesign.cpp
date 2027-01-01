@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMyDesign.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerWork.h"
 #include "ftr/dFtrApi.h"
 #include "Player/dPlayerApi.h"
@@ -268,7 +269,7 @@ void BsMenuMyDesign::State_Main()
                 m_HoverSlot = index;
                 if (index != -1) {
                     // 0x00993600 (guard 0x00950EF0)
-                    static nn::math::VEC3 s_NameOffset(0.0f, 0.0f, 0.0f);
+                    static ssys::ma::Vec3 s_NameOffset(0.0f, 0.0f, 0.0f);
                     SvPlayerDesigns* designs = GetDesigns();
                     DesignWords words(
                         designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(control->GetSelectedIndex()))));
@@ -287,7 +288,7 @@ void BsMenuMyDesign::State_Main()
         if (control->IsSelectOkDone() && control->m_pDropTarget != NULL) {
             // a design was dropped onto another one
             m_Choice.SetAttachPane(control->GetCurrentParentPane());
-            nn::math::VEC3 position;
+            ssys::ma::Vec3 position;
             control->GetCurrentPosition(&position);
             m_Choice.GetWindow()->m_AttachPosition = position;
             BuildDropChoices();
@@ -985,7 +986,7 @@ void BsMenuMyDesign::Action_Wear()
     if (!designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())))->IsWearable()) {
         // the choices where to wear it
         m_SubChoice.SetAttachPane(m_Control.GetCurrentParentPane());
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         m_Control.GetCurrentPosition(&position);
         m_SubChoice.GetWindow()->m_AttachPosition = position;
         BuildWearChoices();
@@ -1099,7 +1100,7 @@ void BsMenuMyDesign::Action_PlaceOnWall()
             BsNpcMgr::Func117AD8();
             camera::EndState();
             m_SubChoice.SetAttachPane(m_Control.GetCurrentParentPane());
-            nn::math::VEC3 position;
+            ssys::ma::Vec3 position;
             m_Control.GetCurrentPosition(&position);
             m_SubChoice.GetWindow()->m_AttachPosition = position;
             BuildWallDisplayChoices();
@@ -1133,7 +1134,7 @@ void BsMenuMyDesign::Action_DisplayInRoom()
             Change(&BsMenuMyDesign::State_Layer1End);
         } else {
             m_SubChoice.SetAttachPane(m_Control.GetCurrentParentPane());
-            nn::math::VEC3 position;
+            ssys::ma::Vec3 position;
             m_Control.GetCurrentPosition(&position);
             m_SubChoice.GetWindow()->m_AttachPosition = position;
             BuildRoomDisplayChoices();
@@ -1166,7 +1167,7 @@ void BsMenuMyDesign::Action_SpreadInRoom()
         return;
     }
     m_SubChoice.SetAttachPane(m_Control.GetCurrentParentPane());
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     m_Control.GetCurrentPosition(&position);
     m_SubChoice.GetWindow()->m_AttachPosition = position;
     BuildSpreadChoices();

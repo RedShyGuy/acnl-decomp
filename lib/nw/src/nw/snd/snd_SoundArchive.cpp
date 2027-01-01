@@ -40,7 +40,7 @@ bool nw::snd::SoundArchive::ReadBankInfo(u32 bankId, BankInfo* pInfo) const
 {
     bool result = m_pFileReader->ReadBankInfo(bankId, pInfo);
     if (m_pInfoHook != NULL) {
-        result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadBankInfo(bankId, pInfo) : false;
+        result |= m_pInfoHook->TryReadBankInfo(bankId, pInfo);
     }
     return result;
 }
@@ -50,7 +50,7 @@ bool nw::snd::SoundArchive::ReadSoundInfo(u32 soundId, SoundInfo* pInfo) const
 {
     bool result = m_pFileReader->ReadSoundInfo(soundId, pInfo);
     if (m_pInfoHook != NULL) {
-        result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadSoundInfo(soundId, pInfo) : false;
+        result |= m_pInfoHook->TryReadSoundInfo(soundId, pInfo);
     }
     return result;
 }
@@ -60,7 +60,7 @@ bool nw::snd::SoundArchive::ReadSequenceSoundInfo(u32 soundId, SequenceSoundInfo
 {
     bool result = m_pFileReader->ReadSequenceSoundInfo(soundId, pInfo);
     if (m_pInfoHook != NULL) {
-        result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadSequenceSoundInfo(soundId, pInfo) : false;
+        result |= m_pInfoHook->TryReadSequenceSoundInfo(soundId, pInfo);
     }
     return result;
 }
@@ -70,7 +70,7 @@ bool nw::snd::SoundArchive::detail_ReadWaveSoundInfo(u32 soundId, WaveSoundInfo*
 {
     bool result = m_pFileReader->ReadWaveSoundInfo(soundId, pInfo);
     if (m_pInfoHook != NULL) {
-        result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadWaveSoundInfo(soundId, pInfo) : false;
+        result |= m_pInfoHook->TryReadWaveSoundInfo(soundId, pInfo);
     }
     return result;
 }
@@ -80,7 +80,7 @@ bool nw::snd::SoundArchive::detail_ReadSoundGroupInfo(u32 soundGroupId, SoundGro
 {
     bool result = m_pFileReader->ReadSoundGroupInfo(soundGroupId, pInfo);
     if (m_pInfoHook != NULL) {
-        result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadSoundGroupInfo(soundGroupId, pInfo) : false;
+        result |= m_pInfoHook->TryReadSoundGroupInfo(soundGroupId, pInfo);
     }
     return result;
 }
@@ -102,7 +102,7 @@ bool nw::snd::SoundArchive::ReadWaveArchiveInfo(u32 waveArchiveId, WaveArchiveIn
 {
     bool result = m_pFileReader->ReadWaveArchiveInfo(waveArchiveId, pInfo);
     if (m_pInfoHook != NULL) {
-        result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadWaveArchiveInfo(waveArchiveId, pInfo) : false;
+        result |= m_pInfoHook->TryReadWaveArchiveInfo(waveArchiveId, pInfo);
     }
     return result;
 }
@@ -234,7 +234,7 @@ bool nw::snd::SoundArchive::detail_ReadGroupInfo(u32 groupId, GroupInfo* pInfo) 
 {
     bool result = m_pFileReader->ReadGroupInfo(groupId, pInfo);
     if (m_pInfoHook != NULL) {
-        result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadGroupInfo(groupId, pInfo) : false;
+        result |= m_pInfoHook->TryReadGroupInfo(groupId, pInfo);
     }
     return result;
 }
@@ -244,7 +244,7 @@ bool nw::snd::SoundArchive::ReadPlayerInfo(u32 playerId, PlayerInfo* pInfo) cons
 {
     bool result = m_pFileReader->ReadPlayerInfo(playerId, pInfo);
     if (m_pInfoHook != NULL) {
-        result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadPlayerInfo(playerId, pInfo) : false;
+        result |= m_pInfoHook->TryReadPlayerInfo(playerId, pInfo);
     }
     return result;
 }
@@ -254,7 +254,7 @@ bool nw::snd::SoundArchive::ReadSound3DInfo(u32 soundId, Sound3DInfo* pInfo) con
 {
     bool result = m_pFileReader->ReadSound3DInfo(soundId, pInfo);
     if (m_pInfoHook != NULL) {
-        result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadSound3DInfo(soundId, pInfo) : false;
+        result |= m_pInfoHook->TryReadSound3DInfo(soundId, pInfo);
     }
     return result;
 }
@@ -264,7 +264,7 @@ bool nw::snd::SoundArchive::ReadSoundUserParam(u32 soundId, int index, u32& valu
 {
     bool result = m_pFileReader->ReadSoundUserParam(soundId, index, value);
     if (m_pInfoHook != NULL) {
-        result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadSoundUserParam(soundId, index, value) : false;
+        result |= m_pInfoHook->TryReadSoundUserParam(soundId, index, value);
     }
     return result;
 }
@@ -274,7 +274,7 @@ bool nw::snd::SoundArchive::ReadStreamSoundInfo(u32 soundId, StreamSoundInfo* pI
 {
     bool result = m_pFileReader->ReadStreamSoundInfo(soundId, pInfo);
     if (m_pInfoHook != NULL) {
-        result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadStreamSoundInfo(soundId, pInfo) : false;
+        result |= m_pInfoHook->TryReadStreamSoundInfo(soundId, pInfo);
     }
     return result;
 }
@@ -284,7 +284,7 @@ bool nw::snd::SoundArchive::ReadSoundArchivePlayerInfo(SoundArchivePlayerInfo* p
 {
     bool result = m_pFileReader->ReadSoundArchivePlayerInfo(pInfo);
     if (m_pInfoHook != NULL) {
-        result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadSoundArchivePlayerInfo(pInfo) : false;
+        result |= m_pInfoHook->TryReadSoundArchivePlayerInfo(pInfo);
     }
     return result;
 }
@@ -294,7 +294,7 @@ bool nw::snd::SoundArchive::detail_ReadStreamSoundInfo2(u32 soundId, StreamSound
 {
     bool result = m_pFileReader->ReadStreamSoundInfo2(soundId, pInfo);
     if (m_pInfoHook != NULL) {
-        result |= m_pInfoHook->IsEnabled() ? m_pInfoHook->ReadStreamSoundInfo2(soundId, pInfo) : false;
+        result |= m_pInfoHook->TryReadStreamSoundInfo2(soundId, pInfo);
     }
     return result;
 }

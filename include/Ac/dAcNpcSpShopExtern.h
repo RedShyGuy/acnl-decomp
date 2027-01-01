@@ -4,7 +4,7 @@
 // address while the purpose is unknown).
 
 #include "decomp.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dShopUnitMap.h"
 
 struct SvFgName;
@@ -19,7 +19,7 @@ SvFgName Func6FABF0(s32 x, s32 z); // 0x006FABF0
 // the index-th item of a list of items of the shops
 // the world position of the item at the unit (on the furniture it stands on)
 // (false for a NULL position, else true)
-bool Func53615C(nn::math::VEC3* out, s32 x, s32 z); // 0x0053615C
+bool Func53615C(ssys::ma::Vec3* out, s32 x, s32 z); // 0x0053615C
 // the item goes into the pockets (0x002BFDE0; when that fails, 0x002BFC68 and 0x002BFDE0 again)
 s32 Func2BFED8(SvPlayerInventory* inventory, const SvFgName* item, u32 value); // 0x002BFED8
 

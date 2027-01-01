@@ -25,12 +25,4 @@ public:
     }
     virtual ~FormatFixedSafeString() {}
 };
-template <>
-FormatFixedSafeString<128>::FormatFixedSafeString(const char* fmt, ...);
-template <>
-FormatFixedSafeString<32>::FormatFixedSafeString(const char* fmt, ...);
-template <>
-FormatFixedSafeString<64>::FormatFixedSafeString(const char* fmt, ...);
-template <>
-FormatFixedSafeString<6>::FormatFixedSafeString(const char* fmt, ...);
 } // namespace sead

@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "Other/dSeaDemoCamera.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "sead/seadDelegateR.h"
 
 class Actor;
@@ -91,9 +91,9 @@ public:
     s16 m_Unknown66;                                // 0x66 (only cleared)
     Actor* m_pBoat;                                 // 0x68
     void (SeaDemoCtrl::*m_pSubUpdate)();            // 0x6C
-    nn::math::VEC3 m_Velocity;                      // 0x74
+    ssys::ma::Vec3 m_Velocity;                      // 0x74
     f32 m_Speed;                                    // 0x80
-    nn::math::VEC3 m_Target;                        // 0x84 the point the boat steers to
+    ssys::ma::Vec3 m_Target;                        // 0x84 the point the boat steers to
     u16 m_FloatAngle;                               // 0x90
     u16 m_FloatAngle2;                              // 0x92
     u16 m_Unknown94;                                // 0x94
@@ -108,8 +108,8 @@ public:
     u16 m_WaveAngle;                                // 0xAA
     f32 m_Lift;                                     // 0xAC the height of the float above the ground
     f32 m_DriveFrame;                               // 0xB0 the frame of KPP_DRIVE_1
-    nn::math::VEC3 m_DockPosition;                  // 0xB4
-    nn::math::VEC3 m_StartPosition;                 // 0xC0
+    ssys::ma::Vec3 m_DockPosition;                  // 0xB4
+    ssys::ma::Vec3 m_StartPosition;                 // 0xC0
 };
 ASSERT_OFFSET(SeaDemoCtrl, m_Camera, 0x10);
 ASSERT_OFFSET(SeaDemoCtrl, m_pBoat, 0x68);

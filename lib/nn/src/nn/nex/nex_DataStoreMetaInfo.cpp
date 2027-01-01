@@ -9,6 +9,12 @@ nn::nex::DataStoreMetaInfo::DataStoreMetaInfo(const nn::nex::DataStoreMetaInfo& 
     // nothing to do: the members and bases are destroyed / constructed by the compiler
 }
 
+// 0x00386C34
+nn::nex::DataStoreMetaInfo::DataStoreMetaInfo()
+{
+    // nothing to do
+}
+
 } // namespace nex
 } // namespace nn
 

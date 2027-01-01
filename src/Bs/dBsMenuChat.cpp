@@ -88,10 +88,10 @@ void BsMenuChat::State_Wait()
     } else if (BsSkb::s_pInstance->m_IsInputEnabled == true) {
         BsMenuTab::s_Flags |= BsMenuTab::DO_NOT_UPDATE_BUTTONS;
     }
-    if (!sys::g_IsFinished) {
+    if (!g_IsFinished) {
         return;
     }
-    switch (sys::g_KeyboardParam.result) {
+    switch (g_KeyboardParam.result) {
     case sys::KEYBOARD_RESULT_CANCEL:
         Change(&BsMenuChat::State_WindowOut);
         break;
@@ -111,7 +111,7 @@ void BsMenuChat::State_Send()
         BsBalloonChat::s_pInstance->ShowChat(
             script::WordCPtr(reinterpret_cast<const char16*>(m_Text.getCString()), TEXT_SIZE));
     }
-    sys::g_pTextManager->SetText(NULL, -1);
+    g_pTextManager->SetText(NULL, -1);
     Change(&BsMenuChat::State_SendWait);
 }
 
@@ -134,7 +134,7 @@ void BsMenuChat::Trans_WindowOutWait()
 // 0x00193AD0 slot 0x0C
 oml::framework::Result BsMenuChat::Initialize()
 {
-    sys::KeyboardParam& param = sys::g_KeyboardParam;
+    sys::KeyboardParam& param = g_KeyboardParam;
     param._unknown0x004 = 1;
     param._unknown0x115[5] = 0;
     param._unknown0x115[7] = 1;
@@ -146,15 +146,15 @@ oml::framework::Result BsMenuChat::Initialize()
     if (netgame::GetNetgameType() == netgame::TYPE_RANDOM_MATCH) {
         param.flags = sys::KeyboardParam::FLAG_CHECK_NUMBERS;
     }
-    sys::g_KeyboardKind = sys::KEYBOARD_KIND_CHAT;
+    g_KeyboardKind = sys::KEYBOARD_KIND_CHAT;
     BsMenuMgr::Func6D32A0();
     g_Unknown98D508[0] = SYS_2D_UI_BUTTON_CLOSE;
     g_Unknown98D508[1] = SYS_2D_UI_BUTTON_CHAT_SEND;
     g_Unknown95F320 = 0;
     m_Text.clear();
-    sys::g_pInitialText = NULL;
-    sys::g_pTextBuffer = const_cast<wchar_t*>(m_Text.getCString());
-    sys::g_IsBufferOwned = false;
+    g_pInitialText = NULL;
+    g_pTextBuffer = const_cast<wchar_t*>(m_Text.getCString());
+    g_IsBufferOwned = false;
     Start("BsMenuChat", s_StateInfos, 6);
     BsMenuMgr::s_pInstance->m_pBsMenuChat = this;
     return oml::framework::RESULT_SUCCESS;
@@ -173,7 +173,7 @@ oml::framework::Result BsMenuChat::Finalize()
     BsMenuMgr::s_pInstance->m_pBsMenuChat = NULL;
     g_Unknown95F320 = 1;
     m_pSkb = NULL;
-    sys::g_KeyboardKind = sys::KEYBOARD_KIND_NONE;
+    g_KeyboardKind = sys::KEYBOARD_KIND_NONE;
     BsMenuTab::s_Flags &= ~BsMenuTab::DO_NOT_UPDATE_BUTTONS;
     return oml::framework::RESULT_SUCCESS;
 }

@@ -16,16 +16,6 @@ namespace {
 // 0x0088F534
 const u8 s_RemovedKinds[] = {item::KIND_BROMIDE, item::KIND_FISH, item::KIND_INSECT, item::KIND_DIVE_FISH};
 
-// (inline in the original, the code of SvPlayerUnlockedItems::IsUnlocked) the bit of the item is set
-inline bool IsUnlockedInline(const SvPlayerUnlockedItems* items, const SvFgName& name)
-{
-    const s32 index = name.GetIndex();
-    if (index < 0 || static_cast<u32>(index >> 5) >= 0xBA) {
-        return false;
-    }
-    return (items->bits[index >> 5] >> (index & 31)) & 1;
-}
-
 // (inline in the original, the code of SvItemKindList::GetCount after its test of the kind) the number of indices
 inline u32 CountIndices(const SvItemKindList* list)
 {
@@ -75,7 +65,11 @@ bool SvPlayerUnlockedItems::Reset(const SvFgName& item)
 // 0x007711D4 (name is ours)
 bool SvPlayerUnlockedItems::IsUnlocked(SvFgName item) const
 {
-    return IsUnlockedInline(this, item);
+    const s32 index = item.GetIndex();
+    if (index < 0 || static_cast<u32>(index >> 5) >= 0xBA) {
+        return false;
+    }
+    return (bits[index >> 5] >> (index & 31)) & 1;
 }
 
 // 0x00770D54 (name is ours)
@@ -92,7 +86,7 @@ bool SvPlayerUnlockedItems::IsKindComplete(u8 kind) const
 bool SvPlayerUnlockedItems::IsUnlockedOfKind(u8 kind, s32 index) const
 {
     SvFgName name(static_cast<SvFgName::ID>(SvFgName::GetNameOfKind(kind, index)));
-    return IsUnlockedInline(this, name);
+    return IsUnlocked(name);
 }
 
 // 0x006F0230 (name is ours)
@@ -132,7 +126,7 @@ bool SvItemKindList::Build(const SvPlayerUnlockedItems* items, u8 kind)
     }
     for (u32 i = 0; i < count; i++) {
         SvFgName name(static_cast<SvFgName::ID>(SvFgName::GetNameOfKind(kind, i)));
-        if (IsUnlockedInline(items, name)) {
+        if (items->IsUnlocked(name)) {
             indices[num++] = i;
         }
     }
@@ -153,7 +147,7 @@ bool SvItemKindList::BuildGroup(const SvPlayerUnlockedItems* items, u8 kind, u32
     for (u32 i = 0; i < count; i++) {
         SvFgName item(kind, i);
         SvFgName name(static_cast<SvFgName::ID>(SvFgName::GetNameOfKind(kind, i)));
-        if (IsUnlockedInline(items, name) && Func769264(&item) == group) {
+        if (items->IsUnlocked(name) && Func769264(&item) == group) {
             indices[num++] = i;
         }
     }
@@ -260,7 +254,7 @@ u32 GetUnlockedMarkedPercent(const SvPlayerUnlockedItems* items, u32* count, u32
             continue;
         }
         const SvFgName item(static_cast<SvFgName::ID>(SvFgName::USUAL_BEGIN + i));
-        if (IsUnlockedInline(items, item)) {
+        if (items->IsUnlocked(item)) {
             num++;
         }
     }

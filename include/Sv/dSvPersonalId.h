@@ -4,6 +4,8 @@
 //
 // Offsets in /* */ are relative to the struct and verified by the ASSERT_SIZE checks.
 
+#include <cstring>
+
 #include "decomp.h"
 #include "Sv/dSvCommon.h"
 
@@ -65,7 +67,12 @@ ASSERT_SIZE(SvPersonalId, 0x2E);
 bool IsSamePlayerName(const char16* name, const char16* other); // 0x007137D8
 bool IsSamePlayer(const SvPlayerId* id, const SvPlayerId* other); // 0x00311B44
 // (name is ours) the same town: the town id, the region and the name
-bool IsSameTownId(const SvTownId* town, const SvTownId* other); // 0x002FF684
+inline bool IsSameTown(const SvTownId& a, const SvTownId& b)
+{
+    return a.tid == b.tid && a.region == b.region &&
+        std::memcmp(a.dataTownName, b.dataTownName, sizeof(a.dataTownName)) == 0;
+}
+bool IsSameTownId(const SvTownId* town, const SvTownId* other); // 0x002FF684 (name is ours)
 
 // (names are ours) cleared: no town (tid 0, no name, region 10) / no player, no town and no country
 void ClearTownId(SvTownId* town); // 0x00305A94

@@ -86,11 +86,11 @@ bool MyHouseMax::Load()
 }
 
 // 0x005301A4 (name is ours)
-void MyHouseMax::Initialize(const SvHouseExterior* exterior, const nn::math::VEC3* world)
+void MyHouseMax::Initialize(const SvHouseExterior* exterior, const ssys::ma::Vec3* world)
 {
     sead::Heap* parent = HeapInit::s_pStrcHeap;
     m_Allocator.CreateExpHeap(0x1600, parent, "hobj::MyHouseMax", sead::Heap::HEAP_DIRECTION_FORWARD, false);
-    m_ResourceMgr.InitializeImpl(parent, 0x1E400);
+    m_ResourceMgr.Initialize(parent, 0x1E400);
     m_Exterior = *exterior;
     m_Door.Initialize(exterior->houseDoorShape, exterior->houseDoor, world);
 }
@@ -178,7 +178,7 @@ MyHouseMax::~MyHouseMax()
 
 // (the door slots are two instructions each that fall into the functions of the door)
 // 0x00530DBC slot 0x14 (name is ours)
-void MyHouseMax::Update(const nn::math::VEC3* world, bool isPaused)
+void MyHouseMax::Update(const ssys::ma::Vec3* world, bool isPaused)
 {
     m_Door.Update(world, isPaused);
 }

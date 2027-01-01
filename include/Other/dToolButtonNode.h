@@ -5,7 +5,7 @@
 #include "Button/dButtonActionNode.h"
 #include "Other/dLayout.h"
 #include "nn/math/math_Vector2.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "nw/lyt/lyt_TexMap.h"
 #include "nw/lyt/lyt_Types.h"
 #include "nw/ut/ut_Color8.h"
@@ -87,7 +87,7 @@ public:
     nw::lyt::Material* m_pIconMaterial;       // 0xE08
     // the original icon of P_icon (shown while the window is open)
     nw::lyt::Size m_IconSize;                 // 0xE0C
-    nn::math::VEC3 m_IconRotate;              // 0xE14
+    ssys::ma::Vec3 m_IconRotate;              // 0xE14
     nw::lyt::TexMap m_IconTexMap;             // 0xE20
     u32 m_IconTexSRT[5];                      // 0xE40 a copy of the nw::lyt::TexSRT (without its constructor)
     nw::ut::Color8 m_IconColor;               // 0xE54

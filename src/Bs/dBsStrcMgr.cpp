@@ -1,4 +1,5 @@
 #include "Bs/dBsStrcMgr.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerWork.h"
 #include "Sv/dSvHolder.h"
 #include "Other/dAddressBook.h"
@@ -16,7 +17,9 @@
 #include "Bs/dBsStrcMgrExtern.h"
 #include "Other/dHeapInit.h"
 #include "g3d/dTransformNode.h"
-#include "mutil/dResourceLoaderMgr.h"
+#include "g3d/dResourceLoader.h"
+#include "mutil/dBaseResourceMgr.h"
+#include "mutil/dLoaderWrapper.h"
 #include "net/dNet.h"
 #include "netgame/netgame_Api.h"
 #include "sead/seadExpHeap.h"
@@ -435,7 +438,7 @@ g3d::ResourceLoader* BsStrcMgr::GetDobjDoorCOutAnim()
 
 namespace {
 // the place of the train at the station
-const nn::math::VEC3 TRAIN_POSITION(0.0f, 120.0f, 446.0f);
+const ssys::ma::Vec3 TRAIN_POSITION(0.0f, 120.0f, 446.0f);
 // the structures of the prologue only in the rows above this one
 const s32 PROLOGUE_MAX_UNIT_Z = 25;
 // the height of the bridges above the ground
@@ -444,7 +447,7 @@ const f32 BRIDGE_HEIGHT = 32.0f;
 const u8 STAGE_ANY = 165;
 
 // the position of a field object: the center of its unit on the ground
-inline void GetStrcPosition(nn::math::VEC3* position, s32 unitX, s32 unitZ)
+inline void GetStrcPosition(ssys::ma::Vec3* position, s32 unitX, s32 unitZ)
 {
     UnitToWorld(position, unitX, unitZ);
     position->y = FdInfo::GetBgHeight(*position, FIELD_NAME_CURRENT);
@@ -491,7 +494,7 @@ void BsStrcMgr::CreateStrcs()
             if (entry.unitZ >= PROLOGUE_MAX_UNIT_Z) {
                 continue;
             }
-            nn::math::VEC3 position;
+            ssys::ma::Vec3 position;
             GetStrcPosition(&position, entry.unitX, entry.unitZ);
             if (IsBridgeStructure(entry.structure)) {
                 position.y += BRIDGE_HEIGHT;
@@ -522,7 +525,7 @@ void BsStrcMgr::CreateStrcs()
                 if (it->unitZ >= PROLOGUE_MAX_UNIT_Z) {
                     continue;
                 }
-                nn::math::VEC3 position;
+                ssys::ma::Vec3 position;
                 GetStrcPosition(&position, it->unitX, it->unitZ);
                 const u8 kind = it->structure;
                 Actor* actor = static_cast<Actor*>(
@@ -563,7 +566,7 @@ void BsStrcMgr::CreateStrcs()
                 if (entry->structure >= STRUCTURE_EMPTY_SPACE) {
                     continue;
                 }
-                nn::math::VEC3 position;
+                ssys::ma::Vec3 position;
                 UnitToWorld(&position, entry->unitX, entry->unitZ);
                 if (!IsStrcOfStage(entry->structure)) {
                     continue;
@@ -591,7 +594,7 @@ void BsStrcMgr::CreateStrcs()
         if (!IsStrcOfStage(entry.structure)) {
             continue;
         }
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         GetStrcPosition(&position, entry.unitX, entry.unitZ);
         if (IsBridgeStructure(entry.structure)) {
             position.y += BRIDGE_HEIGHT;
@@ -618,7 +621,7 @@ void BsStrcMgr::CreateStrcs()
         }
         if (IsTownHallStructure(entry.structure)) {
             // (the ticket machine beside the town hall)
-            nn::math::VEC3 machine = position;
+            ssys::ma::Vec3 machine = position;
             machine.x += Func150430()->x;
             machine.z += Func150430()->z;
             Actor::Create(PROC_AC_HOME_TICKET_MACHINE, this, 0, &machine, NULL);
@@ -631,7 +634,7 @@ void BsStrcMgr::CreateStrcs()
     if (list1->GetNum() != 0) {
         const AddressBook::Iterator end = GetAddressBookEnd(list1);
         for (AddressBook::Iterator it(list1); it != end; ++it) {
-            nn::math::VEC3 position;
+            ssys::ma::Vec3 position;
             UnitToWorld(&position, it->unitX, it->unitZ);
             if (!IsStrcOfStage(it->structure)) {
                 continue;
@@ -652,7 +655,7 @@ void BsStrcMgr::CreateStrcs()
         if (entry->structure >= STRUCTURE_EMPTY_SPACE) {
             continue;
         }
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         UnitToWorld(&position, entry->unitX, entry->unitZ);
         if (!IsStrcOfStage(entry->structure)) {
             continue;
@@ -684,7 +687,7 @@ void BsStrcMgr::CreateDowntownStrcs()
             }
         }
         if (shop->nooklingState == 4) {
-            const nn::math::VEC3 position(1354.0f, 112.0f, 368.0f);
+            const ssys::ma::Vec3 position(1354.0f, 112.0f, 368.0f);
             Actor::Create(PROC_AC_STRC_DOWNTOWN_LAMP, this, STRUCTURE_MAIN_STREET_LAMP, &position, NULL);
         }
         if (leif->unlockStatus == 3) {
@@ -698,7 +701,7 @@ void BsStrcMgr::CreateDowntownStrcs()
     }
     for (u32 i = 0; i < num; i++) {
         const AddressBook::Entry entry = list->Get(i);
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         GetStrcPosition(&position, entry.unitX, entry.unitZ);
         AcStrc* strc = static_cast<AcStrc*>(
             Actor::Create(static_cast<ProcName>(Func5CA378(entry.structure)), this, entry.structure, &position, NULL));
@@ -741,7 +744,7 @@ void BsStrcMgr::CreateTourStrcs()
     const u32 num = list->GetNum();
     for (u32 i = 0; i < num; i++) {
         const AddressBook::Entry entry = list->Get(i);
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         GetStrcPosition(&position, entry.unitX, entry.unitZ);
         AcStrc* strc = static_cast<AcStrc*>(
             Actor::Create(static_cast<ProcName>(Func5CA378(entry.structure)), this, entry.structure, &position, NULL));
@@ -789,7 +792,7 @@ void BsStrcMgr::CreateIslandStrcs()
     const u32 num = list->GetNum();
     for (u32 i = 0; i < num; i++) {
         const AddressBook::Entry entry = list->Get(i);
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         GetStrcPosition(&position, entry.unitX, entry.unitZ);
         AcStrc* strc = static_cast<AcStrc*>(
             Actor::Create(static_cast<ProcName>(Func5CA378(entry.structure)), this, entry.structure, &position, NULL));
@@ -826,7 +829,7 @@ inline void CreateListActors(BsStrcMgr* mgr, u32 type)
     const u32 num = list->GetNum();
     for (u32 i = 0; i < num; i++) {
         const AddressBook::Entry entry = list->Get(i);
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         GetStrcPosition(&position, entry.unitX, entry.unitZ);
         Actor::Create(static_cast<ProcName>(Func5CA378(entry.structure)), mgr, entry.structure, &position, NULL);
     }
@@ -850,7 +853,7 @@ inline void BsStrcMgr::CreateShowcaseHouses(u32 type, u32 section)
             continue;
         }
         const AddressBook::Entry entry = list->Get(i);
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         GetStrcPosition(&position, entry.unitX, entry.unitZ);
         AcStrc* strc = static_cast<AcStrc*>(
             Actor::Create(static_cast<ProcName>(Func5CA378(entry.structure)), this, entry.structure, &position, NULL));
@@ -907,15 +910,15 @@ void BsStrcMgr::CreateOutdoorStrcs()
         }
         unitXs[pair] = x;
         unitZs[pair] = z;
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         UnitToWorld(&position, x, z);
         position.y = BIRD_HEIGHT;
         Actor* bird = static_cast<Actor*>(Actor::Create(PROC_AC_STRC_BBS_BIRD, this, arg, &position, NULL));
-        *reinterpret_cast<nn::math::VEC3*>(reinterpret_cast<u8*>(bird) + 0x3E0) = VEC3_ZERO;
+        *reinterpret_cast<ssys::ma::Vec3*>(reinterpret_cast<u8*>(bird) + 0x3E0) = VEC3_ZERO;
         position.x += BIRD_PAIR_OFFSET;
         position.z += BIRD_PAIR_OFFSET;
         bird = static_cast<Actor*>(Actor::Create(PROC_AC_STRC_BBS_BIRD, this, arg + 1, &position, NULL));
-        *reinterpret_cast<nn::math::VEC3*>(reinterpret_cast<u8*>(bird) + 0x3E0) = VEC3_ZERO;
+        *reinterpret_cast<ssys::ma::Vec3*>(reinterpret_cast<u8*>(bird) + 0x3E0) = VEC3_ZERO;
         pair++;
         arg += 2;
     }
@@ -947,7 +950,7 @@ const char* GetRegionSuffix()
 }
 
 // 0x006DD618
-void BsStrcMgr::GetUnknown998DA4(nn::math::VEC3* out)
+void BsStrcMgr::GetUnknown998DA4(ssys::ma::Vec3* out)
 {
     *out = g_Unknown998DA4;
 }
@@ -965,7 +968,7 @@ u8 BsStrcMgr::GetUnknown998C70(u32 index)
 }
 
 // 0x006DD65C
-void BsStrcMgr::GetUnknown998D5C(nn::math::VEC3* out)
+void BsStrcMgr::GetUnknown998D5C(ssys::ma::Vec3* out)
 {
     *out = g_Unknown998D5C;
 }
@@ -1057,7 +1060,7 @@ const char* GetShampoodleName()
 }
 
 // 0x006DE338
-const nn::math::VEC3* BsStrcMgr::GetBridgePosition(u32 index)
+const ssys::ma::Vec3* BsStrcMgr::GetBridgePosition(u32 index)
 {
     if (index < BRIDGE_NUM && IsBridgeStructure(m_Bridges[index].kind)) {
         return &m_Bridges[index].position;
@@ -1134,7 +1137,7 @@ Actor* BsStrcMgr::FindStrcAt(s32 x, s32 z)
 }
 
 // 0x006DD68C
-bool BsStrcMgr::IsOutOfCameraDepth(const nn::math::VEC3* position, bool test, f32 size, f32 depth)
+bool BsStrcMgr::IsOutOfCameraDepth(const ssys::ma::Vec3* position, bool test, f32 size, f32 depth)
 {
     const BsCamera* camera = BsCamera::s_pInstance;
     if (camera == NULL) {
@@ -1260,7 +1263,7 @@ void BsStrcMgr::Func6DDC18()
 }
 
 // 0x006DDC34
-void BsStrcMgr::GetUnknown998D68(nn::math::VEC3* out)
+void BsStrcMgr::GetUnknown998D68(ssys::ma::Vec3* out)
 {
     *out = g_Unknown998D68;
 }
@@ -1276,7 +1279,7 @@ void BsStrcMgr::PlaceStrc(s32 x, s32 z, u8 kind)
         return;
     }
     sead::ScopedCurrentHeapSetter setter(m_Allocator.m_pHeap);
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     GetStrcPosition(&position, x, z);
     Actor* actor = static_cast<Actor*>(
         Actor::Create(static_cast<ProcName>(Func5CA378(kind)), this, kind | 0x80000000, &position, NULL));
@@ -1296,7 +1299,7 @@ void BsStrcMgr::RemovePlacedStrc()
         return;
     }
     s32 x, z;
-    FdInfo::ToUnit(x, z, static_cast<const nn::math::VEC3&>(m_Unknown67BC.at(0)->m_Position));
+    FdInfo::ToUnit(x, z, static_cast<const ssys::ma::Vec3&>(m_Unknown67BC.at(0)->m_Position));
     Func6CC320(x, z, Func1500B0(static_cast<AcStrc*>(m_Unknown67BC.size() > 0 ? m_Unknown67BC.at(0) : NULL)));
     if (IsPlayerHouseStructure(Func1500B0(static_cast<AcStrc*>(m_Unknown67BC.size() > 0 ? m_Unknown67BC.at(0) : NULL)))) {
         Func6CCED8(x, z, Func1500B0(static_cast<AcStrc*>(m_Unknown67BC.size() > 0 ? m_Unknown67BC.at(0) : NULL)));
@@ -1340,13 +1343,13 @@ void BsStrcMgr::Func6DDE90()
 }
 
 // 0x006DDEAC
-void BsStrcMgr::GetUnknown998D80(nn::math::VEC3* out)
+void BsStrcMgr::GetUnknown998D80(ssys::ma::Vec3* out)
 {
     *out = g_Unknown998D80;
 }
 
 // 0x006DDED0
-void BsStrcMgr::GetUnknown998D74(nn::math::VEC3* out)
+void BsStrcMgr::GetUnknown998D74(ssys::ma::Vec3* out)
 {
     *out = g_Unknown998D74;
 }
@@ -1540,7 +1543,7 @@ void BsStrcMgr::Func6E0A74(s32 x, s32 z, u8 kind)
         kind == STRUCTURE_POLICE_STATION_CLASSIC || kind == STRUCTURE_CAFE || kind == STRUCTURE_RESET_CENTER ||
         kind == STRUCTURE_CAMPING_CAR_1 || kind == STRUCTURE_CAMPING_CAR_2) {
         sead::ScopedCurrentHeapSetter setter(m_Allocator.m_pHeap);
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         UnitToWorld(&position, x, z);
         if ((kind == STRUCTURE_CUSTOM_DESIGN_SIGN || kind == STRUCTURE_FACE_CUTOUT_STANDEE) &&
             !Func27A878(reinterpret_cast<u8*>(GetGardenData()) + 0x4BEF0, x, z)) {

@@ -11,14 +11,14 @@
 #include "ssys/ma/dAllocator.h"
 #include "ssys/ma/lyt/lyt_Api.h"
 
-namespace gui {
 // the group of the field
 // 0x0095F184
-const char* TextArea::s_GroupName = "G_textArea";
+static const char* s_GroupName = "G_textArea";
 // the groups of the scroll buttons
 // 0x0095F1B0
-const char* TextArea::s_ScrollGroupNames[SCROLL_BUTTON_NUM] = {"G_scrollUp", "G_scrollDown"};
+static const char* s_ScrollGroupNames[gui::TextArea::SCROLL_BUTTON_NUM] = {"G_scrollUp", "G_scrollDown"};
 
+namespace gui {
 // 0x005007F8 slot 0x00
 // 0x00500788 slot 0x04 (deleting dtor)
 TextArea::~TextArea()
@@ -76,7 +76,7 @@ void TextArea::Initialize(lyt::TextArea* textArea)
 void TextArea::Update()
 {
     s32 column;
-    const s32 line = GetCursorLine(sys::g_pTextManager, sys::GetLineManager(), &column);
+    const s32 line = GetCursorLine(g_pTextManager, sys::GetLineManager(), &column);
     // the text has more lines than the area scrolls through
     const bool hasMore = sys::GetLineManager()->GetLineStartChecked(m_pTextArea->GetScrollLineNum()) >= 0;
     // (a button changes when the wanted state is the same in two frames)
@@ -105,7 +105,7 @@ void TextArea::OnEvent(Widget* sender, s32 event)
     if (!(sender != NULL && sender == m_pScrollButtons[0]) && sender != m_pScrollButtons[1]) {
         return;
     }
-    sys::TextManager* text = sys::g_pTextManager;
+    sys::TextManager* text = g_pTextManager;
     sys::LineManager* lines = sys::GetLineManager();
     s32 column;
     const s32 line = GetCursorLine(text, lines, &column);

@@ -98,7 +98,8 @@ void BsReturnSaveMgr::UpdateRestore()
 // 0x0028E2B0
 void BsReturnSaveMgr::UpdateKeep()
 {
-    std::memcpy(&m_StorageUnk1A0, &GetStorage(GetSharedData())->unk_0x1A0, sizeof(m_StorageUnk1A0));
+    const void* data = &GetStorage(GetSharedData())->unk_0x1A0;
+    std::memcpy(&m_StorageUnk1A0, data, sizeof(m_StorageUnk1A0));
     m_State = STATE_LOAD;
 }
 

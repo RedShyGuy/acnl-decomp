@@ -116,9 +116,6 @@ struct MessageStyleBlock
     MessageStyle styles[1];
 };
 
-extern bool g_Unknown95F0E8;                      // (read and passed through, purpose unknown)
-extern bool g_IsFinished;                         // the keyboard has ended (or could not be made)
-extern bool g_IsBufferOwned;                      // g_pTextBuffer is deleted by Destroy
 // the kinds of the keyboard (g_KeyboardKind; names after the menus that set them and the titles of
 // TextAreaOneLineComTitle; 17 and 18: more characters are forbidden)
 enum KeyboardKind
@@ -144,24 +141,31 @@ enum KeyboardKind
     KEYBOARD_KIND_DREAM_ADDRESS_2 = 18,
     KEYBOARD_KIND_NONE = 19,             // after the keyboard of the chat
 };
+} // namespace sys
+
+extern bool g_Unknown95F0E8;                      // (read and passed through, purpose unknown)
+extern bool g_IsFinished;                         // the keyboard has ended (or could not be made)
+extern bool g_IsBufferOwned;                      // g_pTextBuffer is deleted by Destroy
 extern u8 g_KeyboardKind;                         // KeyboardKind
+extern bool g_Unknown95F0EC;                      // (nothing reads it, purpose unknown)
 extern LMS_MessageBinary* g_pMessage;             // swkbd.msbt
-extern const MessageStyleBlock* g_pMessageStyles; // RI.mstl
+extern const sys::MessageStyleBlock* g_pMessageStyles; // RI.mstl
 extern wchar_t* g_pInitialText;
 extern s32 g_BufferSize;                          // maxLength + 1
 extern wchar_t* g_pTextBuffer;
 extern s32 g_Unknown95F114;
 extern s32 g_ForbiddenCharNum;
-extern TextManager* g_pTextManager;
+extern sys::TextManager* g_pTextManager;
 extern s32 g_LineNum;
 extern f32 g_Unknown95F1D8[2];
-extern KeyboardParam g_KeyboardParam;
+extern sys::KeyboardParam g_KeyboardParam;
 extern u16 g_ForbiddenChars[32];                   // the characters the filters forbid (the keys of them are disabled)
-extern KeyboardSetting g_KeyboardSetting;
-extern KeyboardSetting g_SavedKeyboardSetting;
+extern sys::KeyboardSetting g_KeyboardSetting;
+extern sys::KeyboardSetting g_SavedKeyboardSetting;
 extern ssys::ma::LoadSplit g_MessageFile;
 extern ssys::ma::LoadSplit g_StyleFile;
 
+namespace sys {
 // the lines of the text manager (NULL: none; inline, the copy is called by the keyboard code)
 inline LineManager* GetLineManager() // 0x00523F48
 {

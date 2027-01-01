@@ -287,7 +287,7 @@ nn::nex::PRUDPEndPoint::PRUDPEndPoint(nn::nex::PRUDPStream* pStream, const nn::n
     m_MaxSilenceTime = m_pStream->GetThisSettings()->m_MaxSilenceTime;
     m_KeepAliveTimeout = m_pStream->GetThisSettings()->m_KeepAliveTimeout;
     m_pMessageInterface = &Network::GetInstance()->m_MessageSelector;
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     m_Statistics.Reset();
 }
 
@@ -304,7 +304,7 @@ nn::nex::PRUDPEndPoint::~PRUDPEndPoint()
     for (SlidingWindow** ppWindow = m_SlidingWindows.begin(); ppWindow != m_SlidingWindows.end(); ppWindow++) {
         SlidingWindow* pWindow = *ppWindow;
         {
-            ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+            ScopedCS lock(Core::GetScheduler()->m_Lock);
             SlidingWindow::PacketMap::iterator it = pWindow->m_Packets.begin();
             PacketOut* pPacket = it != pWindow->m_Packets.end() ? it->second : NULL;
             while (pPacket != NULL) {
@@ -333,7 +333,7 @@ nn::nex::PRUDPEndPoint::~PRUDPEndPoint()
 // 0x003636AC slot 0x08
 void nn::nex::PRUDPEndPoint::ResetStatistics()
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     m_Statistics.Reset();
 }
 
@@ -344,7 +344,7 @@ bool nn::nex::PRUDPEndPoint::GetStatistics(void* pStatistics)
         return false;
     }
     PRUDPEndPointStatistics* pOut = static_cast<PRUDPEndPointStatistics*>(pStatistics);
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     // (all but the first words)
     memcpy(&pOut->m_ResetTime, &m_Statistics.m_ResetTime, offsetof(PRUDPEndPointStatistics, m_LastPongSequenceId) + 4 - offsetof(PRUDPEndPointStatistics, m_ResetTime));
     pOut->m_StreamId = static_cast<u8>(m_URL.GetParamValue(StationURL::KEY_STREAM_ID, 0));
@@ -402,7 +402,7 @@ bool nn::nex::PRUDPEndPoint::PeerIsNotConnected()
 // 0x003646BC slot 0x3C | slot vf_0x3C of nn::nex::EndPoint
 void nn::nex::PRUDPEndPoint::SetKeepAliveTimeout(unsigned int milliseconds)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     m_KeepAliveTimeout = milliseconds;
     if (m_pPingPacket != NULL) {
         StopPing();
@@ -731,7 +731,7 @@ void nn::nex::PRUDPEndPoint::TransmitPacket(nn::nex::PacketOut* pPacket)
             SlidingWindow* pWindow = m_SlidingWindows[i];
             bool isPending;
             {
-                ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+                ScopedCS lock(Core::GetScheduler()->m_Lock);
                 isPending = pWindow->m_DataPacketCount != 0;
             }
             if (isPending) {
@@ -778,7 +778,7 @@ void nn::nex::PRUDPEndPoint::DispatchData(nn::nex::Buffer* pData, nn::nex::Packe
         // to the object of the kind 13 of the instance table (its class is not known; the call
         // goes through slot 0x14 of its vtable)
         typedef void (*Function)(void* pObject, EndPoint* pEndPoint, Buffer* pData, u16 typeFlags, u8 substreamId);
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         u32 context = PseudoSingleton::GetCurrentContext();
         InstanceControl* pControl = InstanceTable::s_Instance.GetInstance(13, context);
         void* pObject = pControl != NULL ? pControl->m_pOwner : NULL;
@@ -788,7 +788,7 @@ void nn::nex::PRUDPEndPoint::DispatchData(nn::nex::Buffer* pData, nn::nex::Packe
         return;
     }
     if (m_pEventHandler != NULL) {
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         m_pEventHandler->Receive(this, pData, pPacket->m_SubstreamId);
     }
 }
@@ -896,7 +896,7 @@ void nn::nex::PRUDPEndPoint::ProcessAck(nn::nex::Time time, nn::nex::LogicalCloc
     m_SlidingWindows[substreamId]->Acknowledge(SequenceId(sequenceId.m_Value), &m_FragmentIdCounts);
     {
         // the older packets that were sent before this one are sent again (at most 2)
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         SlidingWindow* pWindow = m_SlidingWindows[substreamId];
         SlidingWindow::PacketMap::iterator it = pWindow->m_Packets.begin();
         PacketOut* pOlder = it != pWindow->m_Packets.end() ? it->second : NULL;
@@ -1379,7 +1379,7 @@ void nn::nex::PRUDPEndPoint::ProcessAggregateAckNew(nn::nex::PacketIn* pPacket)
         qVector<SequenceId> sequenceIds;
         {
             SlidingWindow* pWindow = m_SlidingWindows[substreamId];
-            ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+            ScopedCS lock(Core::GetScheduler()->m_Lock);
             SlidingWindow::PacketMap::iterator it = pWindow->m_Packets.begin();
             for (;;) {
                 PacketOut* pOut = it != m_SlidingWindows[substreamId]->m_Packets.end() ? it->second : NULL;
@@ -1414,7 +1414,7 @@ void nn::nex::PRUDPEndPoint::ProcessAggregateAckOld(nn::nex::PacketIn* pPacket)
     qVector<SequenceId> sequenceIds;
     {
         SlidingWindow* pWindow = m_SlidingWindows[0];
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         u16 lastSequenceId = pPacket->m_SequenceId.m_Value;
         SlidingWindow::PacketMap::iterator it = pWindow->m_Packets.begin();
         for (;;) {
@@ -1556,7 +1556,7 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::_Send(nn::nex::Buffer* pBuffer, unsigne
         return qResult(RESULT_TRANSPORT_CLOSED);
     }
     if (Network::GetInstance()->m_pRootTransport->m_Unknown0xFE) {
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         ProcessFaultEvent(3);
         return qResult(RESULT_TRANSPORT_CLOSED);
     }
@@ -1772,7 +1772,7 @@ void nn::nex::PRUDPEndPoint::DispatchUnreliablePacket(nn::nex::PacketIn* pPacket
 // 0x00367D04 (name is ours)
 void nn::nex::PRUDPEndPoint::StopPing()
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (m_pPingPacket != NULL) {
         GetStream()->m_TimeoutManager.UnschedulePacketTimeout(m_pPingPacket);
         m_pPingPacket->ReleaseRef();

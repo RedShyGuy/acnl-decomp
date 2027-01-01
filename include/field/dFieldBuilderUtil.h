@@ -127,8 +127,6 @@ struct RandomAcreSetter
 };
 
 // the blocks of the acre maps (in the original a copy of the constructor)
-template <>
-sead::FixedObjArray<Vector2i, 50>::FixedObjArray();
 
 // (the loop with the grounds is inline everywhere in the original)
 template <>

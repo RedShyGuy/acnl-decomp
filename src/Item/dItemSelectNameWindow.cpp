@@ -1,4 +1,5 @@
 #include "Item/dItemSelectNameWindow.h"
+#include "ssys/ma/dVec3.h"
 
 #include <math.h>
 
@@ -48,7 +49,7 @@ void ItemSelectNameWindow::UpdateSize()
     const f32 x = m_pWindowPane->m_Translate.x;
     const f32 windowHeight = m_pWindowPane->m_Size.height;
     nw::lyt::Pane* text = m_Layout.FindPane("T_itm_nm_00");
-    text->SetTranslate(nn::math::VEC3(std::ceil(x - width * 0.5f), text->m_Translate.y, text->m_Translate.z));
+    text->SetTranslate(ssys::ma::Vec3(std::ceil(x - width * 0.5f), text->m_Translate.y, text->m_Translate.z));
     m_pWindowPane->m_Size.width = windowWidth;
     m_pWindowPane->m_Size.height = windowHeight;
     const f32 frameHeight = m_Layout.FindPane("N_itm_nm_00")->m_Size.height;
@@ -78,7 +79,7 @@ void ItemSelectNameWindow::UpdatePosition()
     if (left < -SCREEN_HALF_WIDTH) {
         dx += -SCREEN_HALF_WIDTH - left;
     }
-    frame->SetTranslate(nn::math::VEC3(x + dx, y + dy, 0.0f));
+    frame->SetTranslate(ssys::ma::Vec3(x + dx, y + dy, 0.0f));
 }
 
 // 0x0031EA10 待機

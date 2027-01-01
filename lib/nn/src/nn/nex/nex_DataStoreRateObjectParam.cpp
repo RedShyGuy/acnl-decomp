@@ -11,11 +11,7 @@ nn::nex::DataStoreRateObjectParam::~DataStoreRateObjectParam()
 }
 
 // 0x007D54C0 | fefates:bytes [tier B]
-template <>
-void _Type_qvector<DDLClassMetaType<DataStoreRateObjectParam> >::Add(Message* pMessage, const Type& vector)
-{
-    AddInline(pMessage, vector);
-}
+template void _Type_qvector<DDLClassMetaType<DataStoreRateObjectParam> >::Add(Message* pMessage, const Type& vector);
 
 } // namespace nex
 } // namespace nn

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "decomp.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 namespace nn {
 namespace math {
@@ -35,7 +35,7 @@ public:
     explicit Shape(Kind kind) : m_Kind(kind) {}
     virtual ~Shape() {}
     // moves the shape by offset
-    virtual void Translate(const nn::math::VEC3& offset) = 0; // slot 0x08
+    virtual void Translate(const ssys::ma::Vec3& offset) = 0; // slot 0x08
 
     Kind m_Kind; // 0x4
 };
@@ -47,8 +47,8 @@ struct Contact
     Contact(); // 0x006F8EB4
     Contact(const Contact& other); // 0x006F8E90
 
-    nn::math::VEC3 point;  // 0x00
-    nn::math::VEC3 normal; // 0x0C
+    ssys::ma::Vec3 point;  // 0x00
+    ssys::ma::Vec3 normal; // 0x0C
     f32 depth;             // 0x18 how far the shapes overlap
 };
 ASSERT_SIZE(Contact, 0x1C);
@@ -67,10 +67,10 @@ void TransformBox(nw::math::AABB* out, const nw::math::AABB* box, const nn::math
 // the direction along the normal): 1 contact (point on the triangle, normal of the triangle, depth = the part of the
 // segment before the triangle, 0..1), else 0. The test of the second barycentric coordinate does not check their sum
 // (as in the original)
-s32 CollideSegmentTriangle(Contact* out, u32 size, const nn::math::VEC3* a, const nn::math::VEC3* b,
+s32 CollideSegmentTriangle(Contact* out, u32 size, const ssys::ma::Vec3* a, const ssys::ma::Vec3* b,
                            const Triangle* tri); // 0x006F6D2C
 // the sphere a moving by move against the sphere b: 1 contact (depth = the part of move until they touch, 0 when they
 // already overlap; the point on b, the normal from b to a), else 0
-s32 CollideMovingSphereSphere(Contact* out, u32 size, const Sphere* a, const nn::math::VEC3* move,
+s32 CollideMovingSphereSphere(Contact* out, u32 size, const Sphere* a, const ssys::ma::Vec3* move,
                               const Sphere* b); // 0x006F6FC4
 } // namespace collision

@@ -3,7 +3,7 @@
 #include "decomp.h"
 #include "netgame/netgame_Api.h"
 #include "stage/stage_Api.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "math/dAngle16.h"
 
 // The field objects: the items on the field and what happens to them (picking up, shaking, cutting, digging, ...).
@@ -185,14 +185,16 @@ const void* GetFgAnimModel(const char* name, bool isSpecial); // 0x0059C360
 
 // a thrown object (ObjectThrow, outdoors for NAME_FOUNTAIN_FIREWORK an ObjectHanabi) of item from from onto the unit x, z;
 // false without the Proc, outside the field or without a free heap
-bool PlaceThrow(const SvFgName& item, s32 x, s32 z, bool useObjectHeight, f32 scale, const nn::math::VEC3* from); // 0x0059BB68
+bool PlaceThrow(const SvFgName& item, s32 x, s32 z, bool useObjectHeight, f32 scale,
+                const ssys::ma::Vec3* from); // 0x0059BB68
 // an item shown at position for the one of id: a running object that takes it (ObjectExe::Refresh) keeps it, else a new
 // ObjectOther (the arguments of ObjectOther::Create); false without the Proc or without a free heap (name is ours)
-bool PlaceOther(const SvFgName& item, const nn::math::VEC3* position, const nn::math::VEC3* scale, s32 id, f32 shadowSize,
+bool PlaceOther(const SvFgName& item, const ssys::ma::Vec3* position, const ssys::ma::Vec3* scale, s32 id,
+                f32 shadowSize,
                                 bool faceCameraIndoors, bool hasShadow, s16 rotateY, bool withFlag40000); // 0x0059B598
 // an item that falls from position onto the unit x, z (ObjectPresent of state; false without the Proc, outside the field or
 // without a free heap; name is ours)
-bool PlacePresent(const SvFgName& item, s32 x, s32 z, const nn::math::VEC3* position, u8 state); // 0x0059C2B0
+bool PlacePresent(const SvFgName& item, s32 x, s32 z, const ssys::ma::Vec3* position, u8 state); // 0x0059C2B0
 // a wobble of angles (a swing over 8 or 12 frames, started by s_Unk94FE61): x and y stay 0, z swings with the amplitude
 // s_Unk94FE64 and s_Unk94FE7C follows a sine of s_Unk94FE78; false when it is not running (meaning unknown; name is ours)
 bool UpdateWobble(s16* x, s16* y, s16* z); // 0x0059CE4C
@@ -203,10 +205,10 @@ s32 Func59D290(s32 a, s32 b, s32 c); // 0x0059D290
 // (set to 1; the Proc clears it when it draws; meaning unknown; name is ours)
 void SetUnk94FE5C(); // 0x0059C34C
 // an item thrown into its unit (ObjectThrowHole)
-bool PlaceThrowHole(const SvFgName& item, s32 x, s32 z, const nn::math::VEC3* from, f32 scale); // 0x0059C6A0
+bool PlaceThrowHole(const SvFgName& item, s32 x, s32 z, const ssys::ma::Vec3* from, f32 scale); // 0x0059C6A0
 // the position of item at the unit x, z as the objects have it (the centre of the unit, with useObjectHeight the height of
 // ftr::GetTopHeightAt; on some stages 16 further in x, outdoors the weeds and shells scattered)
-void GetObjectPosition(nn::math::VEC3* out, const SvFgName& item, s32 x, s32 z, bool useObjectHeight); // 0x0059B494
+void GetObjectPosition(ssys::ma::Vec3* out, const SvFgName& item, s32 x, s32 z, bool useObjectHeight); // 0x0059B494
 // the angle from the player to the position of item at the unit x, z (0 without the actor of the player)
 void GetAngleFromPlayer(math::Angle16* out, const SvFgName& item, s32 x, s32 z, netgame::PlayerNo player); // 0x0059CB78
 // a stump (isBush: the bush of ObjectStumpAnim) dug out by player at the unit x, z; the running objects there end

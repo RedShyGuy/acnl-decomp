@@ -5,7 +5,9 @@
 #include "g3d/dSkeletalAnim.h"
 #include "g3d/dSkeletalModel.h"
 #include "hobj/dHouseBase.h"
-#include "mutil/dResourceLoaderMgr.h"
+#include "g3d/dResourceLoader.h"
+#include "mutil/dBaseResourceMgr.h"
+#include "mutil/dLoaderWrapper.h"
 #include "sead/seadHeap.h"
 #include "ssys/ma/dHeapAllocator.h"
 
@@ -22,12 +24,12 @@ public:
     virtual ~Tent(); // 0x00533624 slot 0x00
 
     // the heaps (in the structure heap of HeapInit), the kind of the textures and the sound at world
-    void Initialize(u8 kind, const nn::math::VEC3* world); // 0x0053313C
+    void Initialize(u8 kind, const ssys::ma::Vec3* world); // 0x0053313C
 
     virtual bool Load(); // 0x00532F80 slot 0x08
     virtual void Build(const void* houseData); // 0x00532D5C slot 0x0C
     virtual void Finalize(); // 0x00533428 slot 0x10
-    virtual void Update(const nn::math::VEC3* world, bool isPaused); // 0x00532C58 slot 0x14
+    virtual void Update(const ssys::ma::Vec3* world, bool isPaused); // 0x00532C58 slot 0x14
     virtual void UpdateMatrix(const nn::math::MTX34& matrix); // 0x0053340C slot 0x18
     virtual void AddToScene(); // 0x005333F0 slot 0x1C
     virtual void OpenDoor(bool isSecondAnim, netgame::PlayerNo player); // 0x005332B4 slot 0x20

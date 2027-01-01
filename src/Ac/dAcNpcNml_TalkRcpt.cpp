@@ -1,4 +1,5 @@
 #include "Ac/dAcNpcNml_TalkRcpt.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerWork.h"
 #include "Other/dAddressBook.h"
 #include "ftr/dFtrApi.h"
@@ -314,12 +315,6 @@ const f32 s_SellFactors[5][3] = {
 const f32 s_WantFactors[5][3] = {
     {0.2f, 0.3f, 0.1f}, {-0.2f, -0.1f, -0.3f}, {-0.5f, -0.4f, -0.6f}, {0.8f, 1.0f, 0.6f}, {0.0f, 0.0f, 0.0f},
 };
-
-// two towns are the same
-inline bool IsSameTown(const SvTownId& a, const SvTownId& b)
-{
-    return a.tid == b.tid && a.region == b.region && std::memcmp(a.dataTownName, b.dataTownName, sizeof(a.dataTownName)) == 0;
-}
 
 // (inline) the villager of the recept
 inline AcNpcNml* GetNml(AcNpc* npc)
@@ -764,13 +759,6 @@ inline bool IsBitSet(const Bits64& bits, u32 index)
     return (bits.bytes[index >> 3] >> (index & 7)) & 1;
 }
 
-// the reference is the one of the villager (villager id and both towns)
-inline bool IsSameNpcRef(const SvNpcRef* a, const SvNpcRef* b)
-{
-    return a->villagerId == b->villagerId && IsSameTown(a->townData1, b->townData1) &&
-           IsSameTown(a->townData2, b->townData2);
-}
-
 // the topics of a free talk (Func63F90C) and of the record of a villager (NpcNmlRecord::unk_0x24; the approach C,
 // Func637350); the value is the index of g_NpcNmlFreeTalkFiles, names after its files
 enum FreeTalkTopic
@@ -870,12 +858,6 @@ const u32 s_FreeBTopicBits[8] = {0x08C80AB8, 0x08020FC3, 0x05281546, 0x06746011,
 
 // 0x00842A1C
 const s32 s_ReFirstNumbers[5] = {1, 19, 37, 47, 57};
-
-// the two references are the same villager (as in part A)
-inline bool IsSameNpc(const SvNpcRef& a, const SvNpcRef& b)
-{
-    return a.villagerId == b.villagerId && IsSameTown(a.townData1, b.townData1) && IsSameTown(a.townData2, b.townData2);
-}
 
 // the number of the requests of g_NpcNmlRequestFlows (m_Unknown2D0: none)
 const u32 REQUEST_NUM = 11;
@@ -4688,7 +4670,7 @@ s32 AcNpcNml::TalkRcpt::EventQ12Sign(libms::Flow* flow, const libms::FlowNodeEve
         }
         switch (GetEventState()) {
         case 0:
-            if (npc->m_Action.RequestState13(0, HumanAnimName::NPC_SIGNATURE_1, 2, 0.0f, g_Unknown8816A4, 0)) {
+            if (npc->m_Action.RequestState13(0, HumanAnimName::NPC_SIGNATURE_1, 0.0f, g_Unknown8816A4, 2, 0)) {
                 SetEventState(1);
             }
             break;
@@ -7208,12 +7190,12 @@ void AcNpcNml::TalkRcpt::Func63E9A8(s32* num)
                 }
                 SvNpcRef* first = data->GetMini(0);
                 SvNpcRef* second = data->GetMini(1);
-                if (IsSameNpcRef(second, &svNpc->npc)) {
+                if (IsSameNpc(*second, svNpc->npc)) {
                     if (state != 0 || !Func7589AC(data)) {
                         break;
                     }
                     AddTalkChoice(ITalkRecept::GetOwner(), num, 42 + GetRandom(3), CHOICE_Q06_GIVE);
-                } else if (IsSameNpcRef(first, &svNpc->npc)) {
+                } else if (IsSameNpc(*first, svNpc->npc)) {
                     const u8 value = data->unk_0x9;
                     if (value == 0) {
                         goto general;
@@ -7753,7 +7735,7 @@ s32 AcNpcNml::TalkRcpt::EventEvClubSign(libms::Flow* flow, const libms::FlowNode
         }
         switch (GetEventState()) {
         case 0:
-            if (npc->m_Action.RequestState13(0, HumanAnimName::NPC_SIGNATURE_1, 2, 0.0f, g_Unknown8816A4, 0)) {
+            if (npc->m_Action.RequestState13(0, HumanAnimName::NPC_SIGNATURE_1, 0.0f, g_Unknown8816A4, 2, 0)) {
                 NextEventState();
             }
             break;
@@ -11759,7 +11741,7 @@ void AcNpcNml::TalkRcpt::MessageReSitting(script::TalkLabel* message)
     }
     const s32 num = positions.m_Num;
     for (s32 i = 0; i < num; i++) {
-        const nn::math::VEC3 position = positions.GetPosition(i);
+        const ssys::ma::Vec3 position = positions.GetPosition(i);
         s32 npcX;
         s32 npcZ;
         FdInfo::ToUnit(npcX, npcZ, position);
@@ -12089,8 +12071,8 @@ bool AcNpcNml::TalkRcpt::Func64A0A0(s32* index)
 {
     // the view box around the villager (the second constructor runs on the default one)
     NpcViewBox box;
-    new (&box) NpcViewBox(static_cast<const nn::math::VEC3*>(&g_Unknown986380),
-                          static_cast<const nn::math::VEC3*>(&g_Unknown98638C));
+    new (&box) NpcViewBox(static_cast<const ssys::ma::Vec3*>(&g_Unknown986380),
+                          static_cast<const ssys::ma::Vec3*>(&g_Unknown98638C));
     AddressBook* list = GetAddressBook(ADDRESS_BOOK_VILLAGE);
     // the public works project that is being built
     NextPwpAccessor* project = NextPwpAccessor::Get();
@@ -12112,7 +12094,7 @@ bool AcNpcNml::TalkRcpt::Func64A0A0(s32* index)
         if (kind != STRUCTURE_CAMPERS_TENT && kind - STRUCTURE_BRIDGE_FIRST >= STRUCTURE_EMPTY_SPACE - STRUCTURE_BRIDGE_FIRST) {
             continue;
         }
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         FdInfo::ToCenterWorldWithUnitHeight(&position, entry.unitX, entry.unitZ);
         if (box.IsOutside(&position)) {
             continue;
@@ -12339,8 +12321,8 @@ bool AcNpcNml::TalkRcpt::Func64A828(u8* topic, s32* index, AcNpcNml* npc)
     const u32 playerIndex = players->GetIndex(player);
     // the view box around the villager (the second constructor runs on the default one)
     NpcViewBox box;
-    new (&box) NpcViewBox(static_cast<const nn::math::VEC3*>(&g_Unknown986380),
-                          static_cast<const nn::math::VEC3*>(&g_Unknown98638C));
+    new (&box) NpcViewBox(static_cast<const ssys::ma::Vec3*>(&g_Unknown986380),
+                          static_cast<const ssys::ma::Vec3*>(&g_Unknown98638C));
     s32 message = 1;
     s32 count = 0;
     const NpcNmlTalkFile* file = Func51D36C(GetPersonality());
@@ -12354,7 +12336,7 @@ bool AcNpcNml::TalkRcpt::Func64A828(u8* topic, s32* index, AcNpcNml* npc)
     for (s32 i = 0; i < num; i++) {
         const s32 previous = message;
         const AddressBook::Entry entry = list->Get(i);
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         FdInfo::ToCenterWorldWithUnitHeight(&position, entry.unitX, entry.unitZ);
         if (box.IsOutside(&position)) {
             continue;
@@ -13275,7 +13257,7 @@ void AcNpcNml::TalkRcpt::MessageFreeAClothesP(script::TalkLabel* message)
 {
     SvNpcHomeHistory* history = GetHomeHistory();
     if (history != NULL) {
-        event::Func30F6DC(&history->date4, time::GetCurrentDate());
+        history->date4.Set(time::GetCurrentDate());
         history->unk_0xEE = g_NpcNmlTalkValues.unk_0x8;
     }
     m_pTextCallback = SelectTextNotLastTopic;
@@ -13582,7 +13564,7 @@ bool AcNpcNml::TalkRcpt::Func761A88()
     if (!stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent())) {
         return false;
     }
-    if (g_Byte0x951155 != 0) {
+    if (BsNpcMgr::s_Unknown951155 != 0) {
         return false;
     }
     if (BsNpcMgr::Func699598()) {
@@ -13663,7 +13645,7 @@ bool AcNpcNml::TalkRcpt::Func761C8C(bool flag)
 // 0x00761D7C
 bool AcNpcNml::TalkRcpt::Func761D7C()
 {
-    if (netgame::IsMultiPlayer() || g_Byte0x951155 != 0) {
+    if (netgame::IsMultiPlayer() || BsNpcMgr::s_Unknown951155 != 0) {
         return false;
     }
     SvPlayer* player = PlayerGetOwnSvPlayer();
@@ -13902,7 +13884,7 @@ bool AcNpcNml::TalkRcpt::Func762ACC(bool flag)
             isBusy = false;
         }
     }
-    if (isBusy || g_Byte0x951155 != 0) {
+    if (isBusy || BsNpcMgr::s_Unknown951155 != 0) {
         return false;
     }
     const s8 hour = time::GetCurrentDate()->hour;

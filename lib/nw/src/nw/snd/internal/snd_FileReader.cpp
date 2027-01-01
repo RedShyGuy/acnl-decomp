@@ -20,13 +20,10 @@ bool nw::snd::internal::FileReader::Initialize(const char* pPath, bool isTry)
 bool nw::snd::internal::FileReader::Read(void* pBuffer, int size, int* pReadSize)
 {
     if (m_IsTry) {
-        m_Result = m_File.nn::fs::detail::FileBase::TryRead(pReadSize, pBuffer, size);
+        m_Result = m_File.TryRead(pReadSize, pBuffer, size);
         return m_Result.IsSuccess();
     }
-    s32 readSize;
-    nn::Result result = m_File.nn::fs::detail::FileBase::TryRead(&readSize, pBuffer, size);
-    nn::err::CTR::ThrowFatalErrAllIfFailure(result);
-    *pReadSize = readSize;
+    *pReadSize = m_File.Read(pBuffer, size);
     return true;
 }
 
@@ -47,10 +44,10 @@ bool nw::snd::internal::FileReader::Seek(int offset, int origin)
         break;
     }
     if (m_IsTry) {
-        m_Result = m_File.nn::fs::detail::FileBase::TrySeek(offset, base);
+        m_Result = m_File.TrySeek(offset, base);
         return m_Result.IsSuccess();
     }
-    nn::Result result = m_File.nn::fs::detail::FileBase::TrySeek(offset, base);
+    nn::Result result = m_File.TrySeek(offset, base);
     nn::err::CTR::ThrowFatalErrAllIfFailure(result);
     return true;
 }
@@ -58,7 +55,7 @@ bool nw::snd::internal::FileReader::Seek(int offset, int origin)
 // 0x004C5DD8 | fefates:bytes [tier B]
 void nw::snd::internal::FileReader::Finalize()
 {
-    m_File.nn::fs::detail::FileBase::Finalize();
+    m_File.Finalize();
 }
 
 } // namespace internal

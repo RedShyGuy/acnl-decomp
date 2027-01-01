@@ -37,7 +37,7 @@ public:
     void UpdateTargetHeight(); // 0x00323F44
     // the target becomes a free one of the eight neighbours (away: the one farthest from threat, else a random one),
     // with even chance moved by up to distance in its direction along the line; false: all four sides are blocked
-    bool SetNextTarget(const nn::math::VEC3* threat, f32 distance, bool away); // 0x00323FB4
+    bool SetNextTarget(const ssys::ma::Vec3* threat, f32 distance, bool away); // 0x00323FB4
     // the test of the part units: no part 95E93E, HasAttributeFlag02At, no hole
     static bool IsPartUnitFree(s32 x, s32 z, f32 height); // 0x00324348
     // what is at the unit: 1 nothing that blocks, 2 something that blocks at m_BlockRadius or farther, 4 something

@@ -2,7 +2,9 @@
 
 #include "decomp.h"
 #include "g3d/dModel.h"
-#include "mutil/dResourceLoaderMgr.h"
+#include "g3d/dResourceLoader.h"
+#include "mutil/dBaseResourceMgr.h"
+#include "mutil/dLoaderWrapper.h"
 #include "nn/math/math_MTX34.h"
 #include "ssys/ma/dHeapAllocator.h"
 

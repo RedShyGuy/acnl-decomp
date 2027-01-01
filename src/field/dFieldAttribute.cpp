@@ -1558,7 +1558,7 @@ bool HasAttributeFlag01(FieldAttribute attribute)
 }
 
 // 0x005CEDFC (name is ours)
-s8 GetAttribute95E740At(const nn::math::VEC3& wpos, FieldName field)
+s8 GetAttribute95E740At(const ssys::ma::Vec3& wpos, FieldName field)
 {
     return GetAttribute95E740(FdInfo::GetAttribute(wpos, field));
 }

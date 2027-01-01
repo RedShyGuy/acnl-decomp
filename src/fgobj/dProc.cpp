@@ -1,4 +1,5 @@
 #include "Other/dBase.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dSeadParticle.h"
 #include "fgobj/dProc.h"
 #include "fgobj/dObjectBase.h"
@@ -104,10 +105,10 @@ bool fgobj::Proc::UnitArea::Contains(s32 x, s32 z) const
 }
 
 // 0x005957BC (name is ours)
-void fgobj::Proc::UnitArea::Set(const nn::math::VEC3* center, f32 halfWidth, f32 back, f32 front, f32 narrowing)
+void fgobj::Proc::UnitArea::Set(const ssys::ma::Vec3* center, f32 halfWidth, f32 back, f32 front, f32 narrowing)
 {
-    nn::math::VEC3 min = *center;
-    nn::math::VEC3 max;
+    ssys::ma::Vec3 min = *center;
+    ssys::ma::Vec3 max;
     min.x = center->x - halfWidth;
     min.z = center->z - back;
     max.x = center->x + halfWidth;
@@ -148,7 +149,7 @@ bool fgobj::Proc::UpdateAreas()
     if (camera == NULL) {
         return false;
     }
-    nn::math::VEC3 center;
+    ssys::ma::Vec3 center;
     center.x = camera->m_pCamera->m_Target.x;
     center.y = camera->m_pCamera->m_Target.y;
     center.z = camera->m_pCamera->m_Target.z;
@@ -704,7 +705,7 @@ void fgobj::Proc::PlaceFruits(const SvFgName* tree, const SvFgName* fruit, s32 x
         if (tree->HasPerfectFruitAt(i)) {
             item.ToPerfectFruit();
         }
-        nn::math::VEC3 offset;
+        ssys::ma::Vec3 offset;
         offset.x = s_FruitOffsets[i].x;
         offset.y = s_FruitOffsets[i].y;
         offset.z = s_FruitOffsets[i].z;
@@ -723,10 +724,12 @@ void fgobj::Proc::PlaceFruits(const SvFgName* tree, const SvFgName* fruit, s32 x
 void fgobj::Proc::PlacePalmFruits(const SvFgName* tree, const SvFgName* fruit, s32 x, s32 z)
 {
     // 0x0098B428 (guard 0x0094FE84)
-    static const nn::math::VEC3 s_PalmFruitOffsets[2] = {nn::math::VEC3(9.5f, 34.0f, 6.0f), nn::math::VEC3(-6.0f, 32.0f, 8.0f)};
+    static const ssys::ma::Vec3 s_PalmFruitOffsets[2] =
+        {ssys::ma::Vec3(9.5f, 34.0f, 6.0f), ssys::ma::Vec3(-6.0f, 32.0f, 8.0f)};
     // 0x0098B440 (guard 0x0094FE80)
-    static const nn::math::VEC3 s_BananaFruitOffsets[2] = {nn::math::VEC3(8.0f, 36.0f, 6.5f), nn::math::VEC3(-6.0f, 32.5f, 6.0f)};
-    const nn::math::VEC3* offsets;
+    static const ssys::ma::Vec3 s_BananaFruitOffsets[2] =
+        {ssys::ma::Vec3(8.0f, 36.0f, 6.5f), ssys::ma::Vec3(-6.0f, 32.5f, 6.0f)};
+    const ssys::ma::Vec3* offsets;
     const f32* angles;
     if (fruit->IsName(SvFgName::NAME_BANANA)) {
         offsets = s_BananaFruitOffsets;
@@ -884,7 +887,8 @@ void fgobj::FlowerGlitter::Update(ObjectList* objects)
             }
             const u8 frame = object->m_Unk0x11C;
             object->m_Unk0x11C = frame - 1;
-            const nn::math::VEC3 scale(s_SwayScales[SWAY_FRAMES_MAX - frame][0], s_SwayScales[SWAY_FRAMES_MAX - frame][1], 1.0f);
+            const ssys::ma::Vec3 scale(s_SwayScales[SWAY_FRAMES_MAX - frame][0],
+                                       s_SwayScales[SWAY_FRAMES_MAX - frame][1], 1.0f);
             object->m_Model.SetScale(scale);
             object->m_Model.g3d::SkeletalModel::Update();
         }
@@ -960,7 +964,7 @@ void fgobj::FlowerGlitter::Start(ObjectList* objects, s32 timer, bool nearPlayer
         SeadParticle::Start(&m_Handle, PARTICLE_CG_JORO_COMP_B, &VEC3_ZERO, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
         m_Handle.SetStartFrameMax(true);
     }
-    const nn::math::VEC3 position = object->m_Position;
+    const ssys::ma::Vec3 position = object->m_Position;
     nn::math::MTX34 matrix;
     MakeWorldCurveMatrix(&matrix, &position, math::Angle16());
     m_Handle.SetMatrix(&matrix);
@@ -1414,7 +1418,7 @@ oml::framework::Result fgobj::Proc::Calc()
             if (!Func150238(g_pUnk7B2C88, &scale, field->m_Unk0x110)) {
                 field->m_Flags &= ~ObjectBase::FLAG_MODULE_SCALE;
             }
-            const nn::math::VEC3 scales(scale, scale, scale);
+            const ssys::ma::Vec3 scales(scale, scale, scale);
             field->m_Model.SetScale(scales);
             field->UpdateMatrix(false, 0.0f);
         }

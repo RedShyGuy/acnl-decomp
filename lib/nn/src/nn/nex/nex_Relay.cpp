@@ -74,7 +74,7 @@ void nn::nex::Relay::EnableRelay(bool enable)
 // 0x003CF054 (name is ours)
 void nn::nex::Relay::Clear()
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     m_pStream->m_RoutingTable.m_Entries.clear();
     m_pStream->m_Unknown0x44 = -1;
     m_pStream->m_Unknown0x40 = -1;

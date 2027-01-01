@@ -40,7 +40,7 @@ ASSERT_SIZE(BoardMessageText, 0x4BC);
 s32 Func118B88(const SvBulletinBoardMessage* messages); // 0x00118B88 (Thumb)
 
 // The text area of the bulletin board (board_paper_B): the edited text in T_edit_00 scrolls line by line (a "page" is
-// a line) in N_set, the other lines of the message are shown in the boxes of s_TextBoxNames (only the class name is
+// a line) in N_set, the other lines of the message are shown in the other text boxes (only the class name is
 // from the RTTI; all other names are ours).
 // RTTI N3lyt13TextAreaBoardE @ 0x008D0F28
 // vtable 0x00904340 (vptr 0x00904348), offset_to_top 0, 25 entries
@@ -80,8 +80,6 @@ public:
     void StoreText(); // 0x00506AA8
     // (inline) line feeds are allowed until the last line is reached
     void UpdateNewlineAllowed(sys::LineManager* lines, s32 cursor);
-
-    static const char* s_TextBoxNames[TEXT_BOX_NUM];
 
     f32 m_LineWidth;                                  // 0x74C the width of the line boxes
     SvBulletinBoardMessage* m_pMessage;               // 0x750

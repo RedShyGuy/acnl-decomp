@@ -15,9 +15,11 @@ public:
     AcIsFdFlower(); // ModuleOutdoor.cro +0x00F930 (import thunk 0x00150598)
     virtual ~AcIsFdFlower(); // ModuleOutdoor.cro +0x00F9E4 slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
-    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x00EF00, the table gets it from the import table of static.crs)
+    static bool Place(ssys::ma::Vec3* position, math::Angle16Vec3* rotation,
+                      u8 id); // (in ModuleOutdoor +0x00EF00, the table gets it from the import table of static.crs)
     // the place of an insect from the net states (g_InsectNetPlaceFuncs)
-    static void PlaceFromNet(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x00F684, the table gets it from the import table of static.crs)
+    static void PlaceFromNet(ssys::ma::Vec3* position, math::Angle16Vec3* rotation,
+                             u8 id); // (in ModuleOutdoor +0x00F684, the table gets it from the import table of static.crs)
     virtual u32 vf_0x8C(); // ModuleOutdoor.cro +0x07D6F8 slot 0x8C
     virtual const char* vf_0x48(); // ModuleOutdoor.cro +0x07D6D4 slot 0x48
     virtual void SetupModel(); // ModuleOutdoor.cro +0x00F54C slot 0x70

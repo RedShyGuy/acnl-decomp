@@ -17,23 +17,6 @@ const u32 EVENT_PWP_NUM = 2;
 // the first id that is no structure
 const u16 STRC_ID_EMPTY = 0xFC;
 
-// (inline) a structure with this id and place is removed
-inline bool RemoveStrcInline(SvStrcData* data, u8 id, u8 x, u8 y)
-{
-    for (u32 i = 0; i < STRC_NUM; i++) {
-        SvStrc* strc = &data->strcs.strcs[i];
-        if (strc->IsEmpty()) {
-            continue;
-        }
-        if (strc->GetId() == id && strc->xCoord == x && strc->yCoord == y) {
-            strc->Clear();
-            data->normalPwPsAmount--;
-            return true;
-        }
-    }
-    return false;
-}
-
 // (inline) the words of the unlocked public works projects
 inline u32* GetUnlockWords(SvStrcData* data)
 {
@@ -92,7 +75,7 @@ void SvStrcData::RemovePlayerHouse(u32 saveNo)
         if (strc->IsEmpty() || strc->GetId() != house) {
             continue;
         }
-        RemoveStrcInline(this, strc->GetId(), strc->xCoord, strc->yCoord);
+        RemoveStrc(strc->GetId(), strc->xCoord, strc->yCoord);
         return;
     }
 }

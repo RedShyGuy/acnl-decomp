@@ -6,10 +6,10 @@ namespace internal {
 // 0x0073FBA0 | nintendogs:bytes [tier A]
 const nw::snd::internal::StreamSoundFile::DspAdpcmChannelInfo* nw::snd::internal::StreamSoundFile::ChannelInfo::GetDspAdpcmChannelInfo() const
 {
-    if (adpcmInfo.typeId != TYPE_DSP_ADPCM_INFO) {
-        return NULL;
+    if (adpcmInfo.typeId == TYPE_DSP_ADPCM_INFO) {
+        return static_cast<const DspAdpcmChannelInfo*>(GetReferedPointer(this, adpcmInfo));
     }
-    return static_cast<const DspAdpcmChannelInfo*>(GetReferedPointer(this, adpcmInfo));
+    return NULL;
 }
 
 } // namespace internal

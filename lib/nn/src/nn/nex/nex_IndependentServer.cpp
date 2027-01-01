@@ -31,7 +31,7 @@ nn::nex::qResult nn::nex::IndependentServer::RequestServiceToken(nn::nex::CallCo
     m_LastErrorCode = 0;
     pJob->m_ChecksRestriction = checksRestriction;
     pJob->SetStep(StepSequenceJob::Step(&JobIndependentServer::Start, ""));
-    Scheduler::GetInstance()->Queue(pJob, false);
+    Core::GetScheduler()->Queue(pJob, false);
     return qResult(qResult::SUCCESS);
 }
 

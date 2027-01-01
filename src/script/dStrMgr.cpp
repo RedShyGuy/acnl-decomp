@@ -1,4 +1,5 @@
 #include "script/dStrMgr.h"
+#include "script/dHeaps.h"
 #include "Other/dHeapInit.h"
 #include "Other/dProcMgr.h"
 #include "Other/dRegion.h"
@@ -20,9 +21,9 @@
 
 namespace script {
 // 0x0095EEDC
-StrMgr* StrMgr::s_pInstance;
+StrMgr* StrMgr::s_pInstance = NULL;
 // 0x0095EEE0 (name is ours)
-StrMgr::SingletonDisposer_* StrMgr::s_pSingletonDisposer;
+StrMgr::SingletonDisposer_* StrMgr::s_pSingletonDisposer = NULL;
 
 namespace {
 // the label of GetLabel (built by a static initializer of several files)
@@ -77,7 +78,7 @@ inline bool StrMgr::File::Load(sead::Heap* tempHeap)
 // 0x005DFFBC (name is ours)
 void StrMgr::MainGroup::AddFiles()
 {
-    sead::Heap* heap = Mgr::s_pStaticHeap;
+    sead::Heap* heap = Heaps::s_pStatic;
     for (const ListInfo* info = s_Lists; info->name != NULL; info++) {
         if (info->mask != 0) {
             continue;

@@ -65,7 +65,7 @@ public:
     bool Load(); // 0x00343DA4
     // channel: of the nearest TV, position: of it (zero: no TV, the program sound stops); the program of the time is
     // loaded into the second heap and replaces the shown one, the frame of the screen animation advances
-    bool Calc(u8 channel, const nn::math::VEC3* position); // 0x003440D4
+    bool Calc(u8 channel, const ssys::ma::Vec3* position); // 0x003440D4
     void Unload(); // 0x00344918
     // (after drawing) the frame of the program that is due is copied into the screen texture of the receptor
     static void UpdateScreenTexture(); // 0x00343CE0

@@ -4,7 +4,7 @@
 #include "Audio/dAudioObj1.h"
 #include "g3d/modelEffect/dModelEffectHandle.h"
 #include "nn/fnd/fnd_DateTime.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dBase.h"
 #include "Other/dSeadParticleHandle.h"
 #include "sead/seadColor4f.h"
@@ -16,7 +16,7 @@
 // the shop and the digits of the year at the countdowns. Up to five fireworks at once, each with a particle effect, a
 // model effect and a sound (rise, then burst). Not on the stages of the kinds 1 << 21, 1 << 17, 1 << 11, 1 << 10 and
 // 1 << 14 and in the Tour stages 22..24 and 153..156. Member and function names are ours.
-// RTTI 13BsFireworkMgr @ 0x008CB8C0
+// RTTI 13BsFireworkMgr @ 0x008CB8C0
 // vtable 0x008EECFC (vptr 0x008EED04), offset_to_top 0, 16 entries
 class BsFireworkMgr : public ::Base
 {
@@ -69,7 +69,7 @@ public:
     // a digit of the year (0: the thousands) over the middle
     void FireYearDigit(s32 digitIndex); // 0x00218640
     // the particle effect of a firework at its position on the curve of the world; false if it did not start
-    bool StartEffect(SeadParticleHandle* handle, u32 particleId, const nn::math::VEC3* position); // 0x002187DC
+    bool StartEffect(SeadParticleHandle* handle, u32 particleId, const ssys::ma::Vec3* position); // 0x002187DC
     // the program of the current minute
     void ChooseShots(); // 0x002188E0
     // a design of the list (its texture on the model effect in the village)
@@ -86,7 +86,7 @@ public:
     static BsFireworkMgr* s_pInstance;
     static Param s_Param;
     // the positions of the fireworks (1..3 random, 3 the design, 4 the year)
-    static nn::math::VEC3 s_Positions[FIREWORK_NUM];
+    static ssys::ma::Vec3 s_Positions[FIREWORK_NUM];
     // the colors of FireColored (E, then F)
     static sead::Color4f s_Colors[2][4];
 
@@ -98,7 +98,7 @@ public:
     s32 m_Timers[FIREWORK_NUM];                            // 0x578
     s32 m_DesignIndex;                                     // 0x58C the next design of the show / digit of the year
     nn::fnd::DateTimeParameters m_Date;                    // 0x590 the minute of the program
-    nn::math::VEC3 m_Positions[FIREWORK_NUM];              // 0x59C
+    ssys::ma::Vec3 m_Positions[FIREWORK_NUM];              // 0x59C
     s32 m_DesignTimer;                                     // 0x5D8 the frames to the next design / digit
     bool m_IsDesignShowRequested;                          // 0x5DC
     bool m_IsDesignRequested;                              // 0x5DD

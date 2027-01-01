@@ -1,4 +1,5 @@
 #include <string.h>
+#include "ssys/ma/dVec3.h"
 
 #include "bg/dCharRoom.h"
 #include "Bs/dBsCamera.h"
@@ -49,7 +50,7 @@ inline void FadeMaterial(CharRoomLanding::Part* part, s32 index)
         return;
     }
     const nn::math::MTX34& world = part->m_Model.GetWorldTransform().m_TransformMatrix;
-    const nn::math::VEC3 position(world.m[0][3], world.m[1][3], world.m[2][3]);
+    const ssys::ma::Vec3 position(world.m[0][3], world.m[1][3], world.m[2][3]);
     const u8 alpha = static_cast<u32>(Func766E80(camera, &position, part->m_FadeAngle) * 255.0f);
     g3d::SetConstantColor(material, 1, -1, -1, -1, alpha);
 }

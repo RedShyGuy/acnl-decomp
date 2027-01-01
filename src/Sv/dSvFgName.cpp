@@ -571,7 +571,8 @@ SvFgName SvFgName::s_MultispaceFurniture(SvFgName::NAME_MULTISPACE_FURNITURE);
 // 0x00787DC4 (static initializer)
 
 // 0x0088F650
-const SvFgName::InitFlagsFunction SvFgName::s_InitFlagsFunctions[2] = {&SvFgName::InitFgFlags, &SvFgName::InitItemFlags};
+const SvFgName::InitFlagsFunction SvFgName::s_InitFlagsFunctions[2] =
+    {&SvFgName::InitFgFlags, &SvFgName::InitItemFlags};
 
 // 0x002FCC14 | libgarden [tier A]
 SvFgName::SvFgName(SvFgName::ID name)
@@ -652,14 +653,14 @@ bool SvFgName::IsFg() const
 // 0x002FCCD0 | libgarden [tier A]
 u8 SvFgName::GetFgKind() const
 {
-    if ((id & ~0x8000) > FG_LAST) {
-        return FG_KIND_INVALID;
+    if ((id & ~0x8000) <= FG_LAST) {
+        const item::ParamFgEntry* entry = item::GetParamFgEntry(*this);
+        if (entry == NULL) {
+            return 0;
+        }
+        return entry->fgKind < FG_KIND_INVALID ? entry->fgKind : 0;
     }
-    const item::ParamFgEntry* entry = item::GetParamFgEntry(*this);
-    if (entry == NULL) {
-        return 0;
-    }
-    return entry->fgKind < FG_KIND_INVALID ? entry->fgKind : 0;
+    return FG_KIND_INVALID;
 }
 
 // 0x002FEA78 (name is ours)
@@ -743,6 +744,13 @@ inline u32 GetCommonBits(const SvFgName* item)
 inline void SetCommonBits(SvFgName* item, u32 value)
 {
     item->flags = (item->flags & ~SvFgName::FLAGS_COMMON) | (value << 14);
+}
+
+// the fruit trees: the fruits are perfect (bit 3)
+inline bool IsFruitPerfect(const SvFgName* item)
+{
+    const u32 isPerfect = (item->flags & 8) >> 3;
+    return isPerfect != 0;
 }
 
 // the fruit trees: a perfect fruit (bit 3) and its decay (bits 4..6, -1 if the fruit is not perfect)
@@ -1215,10 +1223,7 @@ bool SvFgName::ConvertToWall()
         changed = false;
         break;
     }
-    if (changed) {
-        return true;
-    }
-    return ToNextClockName(this);
+    return changed || ToNextClockName(this);
 }
 
 // 0x006BB164
@@ -1230,10 +1235,7 @@ SvFgName Func6BB164(const void* object)
 // 0x006BB17C
 bool SvFgName::Func6BB17C()
 {
-    if (ConvertFromWallKind()) {
-        return true;
-    }
-    return ToPreviousClockName(this);
+    return ConvertFromWallKind() || ToPreviousClockName(this);
 }
 
 // 0x006BB2C8
@@ -1308,7 +1310,7 @@ bool SvFgName::Unwrap()
 // 0x006BB5DC
 void SvFgName::SetPerfectFruitPlace(u32 place)
 {
-    if (Func76BFA4() && (flags & 8) == 0) {
+    if (Func76BFA4() && !IsFruitPerfect(this)) {
         SetUniqueBits(this, (GetUniqueBits(this) & ~0x380) | (((1 << place) & 7) << 7));
     }
 }
@@ -1489,11 +1491,11 @@ bool SvFgName::Func6BBCF0()
 // 0x006BBD80
 bool SvFgName::SetPaperCount(u32 count)
 {
-    if (GetKind() != item::KIND_PAPER || count > 4) {
-        return false;
+    if (GetKind() == item::KIND_PAPER && count <= 4) {
+        SetUniqueBits(this, count - 1);
+        return true;
     }
-    SetUniqueBits(this, count - 1);
-    return true;
+    return false;
 }
 
 // 0x006BBDDC
@@ -1687,21 +1689,21 @@ void SvFgName::Func6BC46C(u32 value)
 // 0x006BC4B4
 bool SvFgName::SetFortuneCookieValue(u32 value)
 {
-    if (GetKind() != item::KIND_FORTUNE_COOKIE || value >= 57) {
-        return false;
+    if (GetKind() == item::KIND_FORTUNE_COOKIE && value < 57) {
+        SetUniqueBits(this, value);
+        return true;
     }
-    SetUniqueBits(this, value);
-    return true;
+    return false;
 }
 
 // 0x006BC50C
 bool SvFgName::SetFortuneTsunekichiValue(u32 value)
 {
-    if (GetKind() != item::KIND_FORTUNE_TSUNEKICHI || value >= 9) {
-        return false;
+    if (GetKind() == item::KIND_FORTUNE_TSUNEKICHI && value < 9) {
+        SetUniqueBits(this, value);
+        return true;
     }
-    SetUniqueBits(this, value);
-    return true;
+    return false;
 }
 
 // 0x006BC564 (name after libgarden's SvFgName)
@@ -1784,8 +1786,9 @@ void SvFgName::Func6BC820(u32 value)
     if (GetKind() == item::KIND_SANTA_SACK) {
         ChangeKind(item::KIND_SANTA_SACK, item::KIND_SANTA_SACK_DUST);
         return;
+    } else {
+        Func76C010(value);
     }
-    Func76C010(value);
 }
 
 // 0x006BC8A4 (name is ours)
@@ -1802,19 +1805,17 @@ SvFgName::SvFgName(u8 kind, u32 index) : id(NAME_EMPTY), flags(0)
 // 0x0076B388 (name is ours)
 bool SvFgName::IsFruitTree() const
 {
-    const u16 name = GetPlainName(this);
-    return name == NAME_APPLE_TREE || name == NAME_ORANGE_TREE || name == NAME_PEACHES_TREE || name == NAME_PEAR_TREE ||
-           name == NAME_CHERRY_TREE || name == NAME_DURIAN_TREE || name == NAME_LEMON_TREE || name == NAME_MANGO_TREE ||
-           name == NAME_LYCHEE_TREE || name == NAME_PERSIMMONS_TREE || name == NAME_BANANA_PALM_TREE ||
-           name == NAME_COCONUT_PALM_TREE || name == NAME_MONEY_TREE;
+    return IsName(NAME_APPLE_TREE) || IsName(NAME_ORANGE_TREE) || IsName(NAME_PEACHES_TREE) ||
+           IsName(NAME_PEAR_TREE) || IsName(NAME_CHERRY_TREE) || IsName(NAME_DURIAN_TREE) || IsName(NAME_LEMON_TREE) ||
+           IsName(NAME_MANGO_TREE) || IsName(NAME_LYCHEE_TREE) || IsName(NAME_PERSIMMONS_TREE) ||
+           IsName(NAME_BANANA_PALM_TREE) || IsName(NAME_COCONUT_PALM_TREE) || IsName(NAME_MONEY_TREE);
 }
 
 // 0x0076BFA4
 bool SvFgName::Func76BFA4() const
 {
-    const u16 name = GetPlainName(this);
-    return name == NAME_APPLE_TREE || name == NAME_ORANGE_TREE || name == NAME_PEACHES_TREE || name == NAME_PEAR_TREE ||
-           name == NAME_CHERRY_TREE;
+    return IsName(NAME_APPLE_TREE) || IsName(NAME_ORANGE_TREE) || IsName(NAME_PEACHES_TREE) ||
+           IsName(NAME_PEAR_TREE) || IsName(NAME_CHERRY_TREE);
 }
 
 // 0x0076D644 (name is ours)
@@ -1894,10 +1895,10 @@ bool SvFgName::IsFlowerOrWilted() const
 // 0x0076AA90 (name is ours)
 s32 SvFgName::GetCoinStonePlayer() const
 {
-    if (GetFgKind() == FG_KIND_ROCK && (flags & 0x800) != 0) {
-        return flags & 3;
+    if (GetFgKind() != FG_KIND_ROCK || (flags & 0x800) == 0) {
+        return -1;
     }
-    return -1;
+    return flags & 3;
 }
 
 // 0x007695E0 (name is ours)
@@ -1921,14 +1922,14 @@ u32 SvFgName::GetOreIndex() const
 // 0x002FE8D8
 bool SvFgName::Func2FE8D8() const
 {
-    if ((id & 0x7FFF) > 253) {
-        return false;
+    if ((id & 0x7FFF) <= 253) {
+        const item::ParamFgEntry* entry = item::GetParamFgEntry(*this);
+        if (entry == NULL) {
+            return false;
+        }
+        return (entry->unk_0xF >> 3) & 1;
     }
-    const item::ParamFgEntry* entry = item::GetParamFgEntry(*this);
-    if (entry == NULL) {
-        return false;
-    }
-    return (entry->unk_0xF >> 3) & 1;
+    return false;
 }
 
 // 0x002FE90C (name is ours)
@@ -1943,7 +1944,7 @@ bool SvFgName::IsEggRock() const
 // 0x0076BD40 (name is ours)
 s32 SvFgName::GetPerfectFruitDecay() const
 {
-    if (Func76BFA4() && (flags & 8) != 0) {
+    if (Func76BFA4() && IsFruitPerfect(this)) {
         return (flags >> 4) & 7;
     }
     return -1;
@@ -1999,27 +2000,23 @@ bool SvFgName::IsInsectOrFish() const
 // 0x0076D580 (name is ours)
 bool SvFgName::IsWeed() const
 {
-    const u32 masked = id & ~0x8000;
-    return masked == NAME_WEED_A || masked == NAME_WEED_B || masked == NAME_WEED_C || masked == NAME_WEED_D;
+    return IsName(NAME_WEED_A) || IsName(NAME_WEED_B) || IsName(NAME_WEED_C) || IsName(NAME_WEED_D);
 }
 
 // 0x007693E8 (name is ours)
 bool SvFgName::IsMoneyTree() const
 {
-    const u32 masked = id & ~0x8000;
-    return masked == NAME_MONEY_TREE_GROWING_1 || masked == NAME_MONEY_TREE_GROWING_2 ||
-           masked == NAME_MONEY_TREE_GROWING_3 || masked == NAME_MONEY_TREE_GROWING_4 || masked == NAME_MONEY_TREE;
+    return IsName(NAME_MONEY_TREE_GROWING_1) || IsName(NAME_MONEY_TREE_GROWING_2) ||
+           IsName(NAME_MONEY_TREE_GROWING_3) || IsName(NAME_MONEY_TREE_GROWING_4) || IsName(NAME_MONEY_TREE);
 }
 
 // 0x0076941C (name is ours)
 bool SvFgName::IsPatternedStump() const
 {
-    const u32 masked = id & ~0x8000;
-    return masked == NAME_TREE_STUMP_HEART || masked == NAME_TREE_STUMP_BUTTERFLY || masked == NAME_TREE_STUMP_CITRUS ||
-           masked == NAME_TREE_STUMP_REDDS_LEAF || masked == NAME_TREE_STUMP_CROSS ||
-           masked == NAME_TREE_STUMP_TRIFORCE || masked == NAME_CEDAR_STUMP_STAR || masked == NAME_CEDAR_STUMP_CAT ||
-           masked == NAME_CEDAR_STUMP_FLOWER || masked == NAME_CEDAR_STUMP_LEAF ||
-           masked == NAME_CEDAR_STUMP_MUSICAL_NOTE || masked == NAME_CEDAR_STUMP_CLOVER;
+    return IsName(NAME_TREE_STUMP_HEART) || IsName(NAME_TREE_STUMP_BUTTERFLY) || IsName(NAME_TREE_STUMP_CITRUS) ||
+           IsName(NAME_TREE_STUMP_REDDS_LEAF) || IsName(NAME_TREE_STUMP_CROSS) || IsName(NAME_TREE_STUMP_TRIFORCE) ||
+           IsName(NAME_CEDAR_STUMP_STAR) || IsName(NAME_CEDAR_STUMP_CAT) || IsName(NAME_CEDAR_STUMP_FLOWER) ||
+           IsName(NAME_CEDAR_STUMP_LEAF) || IsName(NAME_CEDAR_STUMP_MUSICAL_NOTE) || IsName(NAME_CEDAR_STUMP_CLOVER);
 }
 
 // 0x0076AFD4 (name is ours)
@@ -2049,21 +2046,22 @@ u16 SvFgName::Func76A2FC() const
 // 0x0076A5CC (name is ours)
 bool SvFgName::IsDivingMaskOrSpaceHelmet() const
 {
-    const u16 value = id & ~0x8000;
-    return value == NAME_DIVING_MASK || value == NAME_SPACE_HELMET;
+    return IsName(NAME_DIVING_MASK) || IsName(NAME_SPACE_HELMET);
 }
 
 // 0x0076A89C (name is ours)
 bool SvFgName::IsGogglesOrSnorkelMask() const
 {
-    const u16 value = id & ~0x8000;
-    return value == NAME_GOGGLES || value == NAME_SNORKEL_MASK;
+    return IsName(NAME_GOGGLES) || IsName(NAME_SNORKEL_MASK);
 }
 
 // 0x0076A8C0 (name is ours)
 bool SvFgName::IsBush() const
 {
-    return GetFgKind() == FG_KIND_BUSH;
+    if (GetFgKind() == FG_KIND_BUSH) {
+        return true;
+    }
+    return false;
 }
 
 // 0x00769BC4 (name is ours)
@@ -2104,7 +2102,7 @@ bool SvFgName::HasPerfectFruitAt(u32 index) const
     if (!Func76BFA4()) {
         return false;
     }
-    if (Func76BFA4() && (flags & 8) >> 3) {
+    if (Func76BFA4() && IsFruitPerfect(this)) {
         return true;
     }
     return ((1u << (index + 7)) & ~FLAGS_COMMON & flags) != 0;
@@ -2219,7 +2217,7 @@ s32 SvFgName::GetPerfectFruitCount() const
     if (!Func76BFA4()) {
         return 0;
     }
-    if (flags & 8) {
+    if (IsFruitPerfect(this)) {
         return 3;
     }
     return (flags & 0x388) != 0 ? 1 : 0;
@@ -2228,12 +2226,10 @@ s32 SvFgName::GetPerfectFruitCount() const
 // 0x002FF5E8 (name is ours)
 bool SvFgName::IsGrownFruitTree() const
 {
-    const u32 name = id & 0x7FFF;
-    return name == SvFgName::NAME_APPLE_TREE || name == SvFgName::NAME_ORANGE_TREE ||
-           name == SvFgName::NAME_PEAR_TREE || name == SvFgName::NAME_PEACHES_TREE ||
-           name == SvFgName::NAME_CHERRY_TREE || name == SvFgName::NAME_DURIAN_TREE ||
-           name == SvFgName::NAME_LEMON_TREE || name == SvFgName::NAME_MANGO_TREE ||
-           name == SvFgName::NAME_LYCHEE_TREE || name == SvFgName::NAME_PERSIMMONS_TREE;
+    return IsName(NAME_APPLE_TREE) || IsName(NAME_ORANGE_TREE) || IsName(NAME_PEAR_TREE) ||
+           IsName(NAME_PEACHES_TREE) || IsName(NAME_CHERRY_TREE) || IsName(NAME_DURIAN_TREE) ||
+           IsName(NAME_LEMON_TREE) || IsName(NAME_MANGO_TREE) || IsName(NAME_LYCHEE_TREE) ||
+           IsName(NAME_PERSIMMONS_TREE);
 }
 
 // (the shape of a furniture item: the low four bits of ParamItemEntry::shape, 0..4; 5 without parameters)
@@ -2434,7 +2430,10 @@ bool SvFgName::Func30B658() const
     if (entry == NULL) {
         return false;
     }
-    return Func749394(entry);
+    if (Func749394(entry)) {
+        return true;
+    }
+    return false;
 }
 
 // 0x0030B678 (name is ours)
@@ -2530,10 +2529,7 @@ bool SvFgName::Func3196E0() const
         return false;
     }
     entry = item::GetParamItemEntry(*this);
-    if (entry == NULL || !Func749394(entry)) {
-        return false;
-    }
-    return !IsSeatFurniture(item::GetParamItemEntry(*this));
+    return entry != NULL && Func749394(entry) && !IsSeatFurniture(item::GetParamItemEntry(*this));
 }
 
 // 0x00319750
@@ -2660,8 +2656,7 @@ stage::Name SvFgName::GetMuseumRoomOfItem() const
     const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
     if (entry != NULL) {
         const u32 room = entry->unk_0x1B[0] >> 6;
-        const u8 kind = entry->kind < item::KIND_END ? entry->kind : static_cast<u8>(item::KIND_DEFAULT);
-        switch (kind) {
+        switch (entry->kind < item::KIND_END ? entry->kind : static_cast<u8>(item::KIND_DEFAULT)) {
         case item::KIND_FISH:
         case item::KIND_DIVE_FISH:
             if (room < 3) {

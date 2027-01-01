@@ -1,4 +1,5 @@
 #include "Camera/dCameraGame.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcNpc.h"
 #include "Audio/bgm/dBgmTrackMixer.h"
 #include "Bs/dBsCharRoomViewMgr.h"
@@ -158,10 +159,10 @@ g3d::Camera::PerspectiveParam CameraGame::s_Param;
 
 namespace {
 // the target of the camera at the player: 32 above its position (out stays as it is without a player)
-inline void GetPlayerTarget(nn::math::VEC3* out)
+inline void GetPlayerTarget(ssys::ma::Vec3* out)
 {
     if (out != NULL) {
-        const nn::math::VEC3* player = PlayerGetPositionForCamera();
+        const ssys::ma::Vec3* player = PlayerGetPositionForCamera();
         if (player != NULL) {
             *out = *player;
             out->y += 32.0f;
@@ -170,7 +171,7 @@ inline void GetPlayerTarget(nn::math::VEC3* out)
 }
 
 // the same for an NPC
-inline void GetNpcTarget(nn::math::VEC3* out, const AcNpc* npc)
+inline void GetNpcTarget(ssys::ma::Vec3* out, const AcNpc* npc)
 {
     if (out != NULL && npc != NULL) {
         *out = npc->m_Position;
@@ -291,7 +292,7 @@ void CameraGame::WallFader::Ceiling::Update(u8 rotationIndex, u8 zoom)
     if (s_pInstance != NULL && s_pInstance->m_State == STATE_UNKNOWN_2) {
         ssys::ma::Chase(&frame, 0, 1);
     } else {
-        const nn::math::VEC3* player = PlayerGetPositionForCamera();
+        const ssys::ma::Vec3* player = PlayerGetPositionForCamera();
         switch (zoom) {
         case 0:
             ssys::ma::Chase(&frame, 0, 1);
@@ -347,10 +348,10 @@ f32 CameraGame::WallFader::GetWallRatio(s16 angle) const
     if (angle == 0) {
         return m_Walls[3].ratio;
     }
-    if (angle == 0x4000) {
-        return m_Walls[2].ratio;
+    if (angle != 0x4000) {
+        return 1.0f;
     }
-    return 1.0f;
+    return m_Walls[2].ratio;
 }
 
 // 0x001A19E8 (name is ours)
@@ -360,24 +361,24 @@ void CameraGame::WallFader::Update(const nw::math::Frustum* frustum, const nn::m
 {
     nn::math::VEC2 toEye(eye->x - min->x, eye->y - min->y);
     {
-        nn::math::VEC3 boxMin(min->x, floorY, max->y);
-        nn::math::VEC3 boxMax(min->x + 0.1f, floorY + 1.0f, min->y);
+        ssys::ma::Vec3 boxMin(min->x, floorY, max->y);
+        ssys::ma::Vec3 boxMax(min->x + 0.1f, floorY + 1.0f, min->y);
         m_Walls[0].Update(frustum, &s_WallNormals[0], &toEye, &boxMin, &boxMax, rotationY, zoom);
     }
     {
-        nn::math::VEC3 boxMin(max->x, floorY, min->y);
-        nn::math::VEC3 boxMax(min->x, floorY + 50.0f, min->y + 0.1f);
+        ssys::ma::Vec3 boxMin(max->x, floorY, min->y);
+        ssys::ma::Vec3 boxMax(min->x, floorY + 50.0f, min->y + 0.1f);
         m_Walls[1].Update(frustum, &s_WallNormals[1], &toEye, &boxMin, &boxMax, rotationY, zoom);
     }
     toEye = nn::math::VEC2(eye->x - max->x, eye->y - max->y);
     {
-        nn::math::VEC3 boxMin(max->x - 0.1f, floorY, max->y);
-        nn::math::VEC3 boxMax(max->x, floorY + 1.0f, min->y);
+        ssys::ma::Vec3 boxMin(max->x - 0.1f, floorY, max->y);
+        ssys::ma::Vec3 boxMax(max->x, floorY + 1.0f, min->y);
         m_Walls[2].Update(frustum, &s_WallNormals[2], &toEye, &boxMin, &boxMax, rotationY, zoom);
     }
     {
-        nn::math::VEC3 boxMin(max->x, floorY, max->y - 0.1f);
-        nn::math::VEC3 boxMax(min->x, floorY + 1.0f, max->y);
+        ssys::ma::Vec3 boxMin(max->x, floorY, max->y - 0.1f);
+        ssys::ma::Vec3 boxMax(min->x, floorY + 1.0f, max->y);
         m_Walls[3].Update(frustum, &s_WallNormals[3], &toEye, &boxMin, &boxMax, rotationY, zoom);
     }
 
@@ -430,8 +431,8 @@ void CameraGame::WallFader::InitSideWalls(const nn::math::VEC2* eye, const nn::m
 
 // 0x001A1E7C (name is ours)
 void CameraGame::WallFader::Wall::Update(const nw::math::Frustum* frustum, const nn::math::VEC2* normal,
-                                         const nn::math::VEC2* toEye, const nn::math::VEC3* boxMin,
-                                         const nn::math::VEC3* boxMax, s16 rotationY, u8 zoom)
+                                         const nn::math::VEC2* toEye, const ssys::ma::Vec3* boxMin,
+                                         const ssys::ma::Vec3* boxMax, s16 rotationY, u8 zoom)
 {
     isFacing = normal->x * toEye->x + normal->y * toEye->y > 0.0f;
     nw::math::AABB box(*boxMin, *boxMax);
@@ -500,7 +501,7 @@ void CameraGame::UpdateStateUnknown3()
 // 0x001A2138 (name is ours)
 void CameraGame::UpdateStateUpwardTilt()
 {
-    nn::math::VEC3 p = m_To.position;
+    ssys::ma::Vec3 p = m_To.position;
     GetPlayerTarget(&p);
     if (stage::GetCurrent() == stage::NAME_EXHIBITION_ENTRANCE) {
         ClampWide(&p);
@@ -651,7 +652,7 @@ void CameraGame::StartUpwardTilt()
 }
 
 // 0x001A2740 (name is ours)
-bool CameraGame::IsOutsideRoom(const Setting* setting, const nn::math::VEC3* position)
+bool CameraGame::IsOutsideRoom(const Setting* setting, const ssys::ma::Vec3* position)
 {
     f32 x = setting->offset.x;
     f32 z = setting->offset.z;
@@ -708,7 +709,7 @@ void CameraGame::UpdateStateBoat()
 // 0x001A293C (name is ours)
 void CameraGame::UpdateStateFocus()
 {
-    nn::math::VEC3 p = m_To.position;
+    ssys::ma::Vec3 p = m_To.position;
     GetPlayerTarget(&p);
     m_To.position = Midpoint(&p, &m_FocusTarget);
     Setting setting;
@@ -716,7 +717,7 @@ void CameraGame::UpdateStateFocus()
     SetTarget(&setting);
     if (m_IsFocusChanged) {
         m_IsFocusChanged = false;
-        nn::math::VEC3 line = m_DepthLine;
+        ssys::ma::Vec3 line = m_DepthLine;
         s16 rotation = m_DepthRotation;
         SetDepthLine();
         if (line.z <= m_DepthLine.z) {
@@ -764,7 +765,7 @@ void CameraGame::BeginStateBoat()
 // 0x001A2B94 (name is ours)
 void CameraGame::BeginStateFocus()
 {
-    nn::math::VEC3 p = m_To.position;
+    ssys::ma::Vec3 p = m_To.position;
     GetPlayerTarget(&p);
     if (stage::GetCurrent() == stage::NAME_CAFE) {
         if (m_FocusKind == 2) {
@@ -778,7 +779,7 @@ void CameraGame::BeginStateFocus()
     } else {
         m_RotationOffset = CalcRotationOffset(&p);
     }
-    nn::math::VEC3 middle = Midpoint(&p, &m_FocusTarget);
+    ssys::ma::Vec3 middle = Midpoint(&p, &m_FocusTarget);
     m_To.position = middle;
     Setting setting;
     CalcFollowSetting(&p, &setting, &m_To.position, NULL);
@@ -808,7 +809,7 @@ void CameraGame::BeginStateUnknown2()
         Setting setting;
         GetSetting(&setting, 7, NULL);
         SetSetting(&setting, m_NextTransition);
-        nn::math::VEC3 p = m_To.position;
+        ssys::ma::Vec3 p = m_To.position;
         GetPlayerTarget(&p);
         PushFromRoomEdge(&p, &p.x, m_RotationIndex == 0 || m_RotationIndex == 6, m_Eye.x, m_RoomMax.x, m_RoomMin.x);
         PushFromRoomEdge(&p, &p.z, m_RotationIndex == 3 || m_RotationIndex == 9, m_Eye.z, m_RoomMax.y, m_RoomMin.y);
@@ -817,9 +818,9 @@ void CameraGame::BeginStateUnknown2()
 }
 
 // 0x001A2EA8 (name is ours)
-void CameraGame::ClampToField(nn::math::VEC3* position)
+void CameraGame::ClampToField(ssys::ma::Vec3* position)
 {
-    const nn::math::VEC3* player = PlayerGetPositionForCamera();
+    const ssys::ma::Vec3* player = PlayerGetPositionForCamera();
     bool isMuseumRoom = false;
     if (stage::IsKind(stage::KIND_HOUSE_OR_GALLERY, stage::GetCurrent())) {
         if (IsMuseumRoom(stage::GetCurrent())) {
@@ -863,10 +864,10 @@ void CameraGame::SetTarget(const Setting* setting)
 }
 
 // 0x001A3298 (name is ours)
-void CameraGame::CalcFollowSetting(const nn::math::VEC3* p, Setting* out, nn::math::VEC3* position,
+void CameraGame::CalcFollowSetting(const ssys::ma::Vec3* p, Setting* out, ssys::ma::Vec3* position,
                                    const u16* rotation)
 {
-    nn::math::VEC3 d(m_FocusTarget.x - p->x, m_FocusTarget.y - p->y, m_FocusTarget.z - p->z);
+    ssys::ma::Vec3 d(m_FocusTarget.x - p->x, m_FocusTarget.y - p->y, m_FocusTarget.z - p->z);
     Setting near;
     Setting far;
     const Setting* a;
@@ -909,7 +910,7 @@ void CameraGame::CalcFollowSetting(const nn::math::VEC3* p, Setting* out, nn::ma
 // 0x001A35B0 (name is ours)
 void CameraGame::UpdateStateUnknown7()
 {
-    nn::math::VEC3 p = m_To.position;
+    ssys::ma::Vec3 p = m_To.position;
     GetPlayerTarget(&p);
     ClampX(&p);
     Follow(&p);
@@ -923,7 +924,7 @@ void CameraGame::UpdateStateUnknown7()
 // 0x001A3638 (name is ours)
 void CameraGame::UpdateStateFollowNpc()
 {
-    nn::math::VEC3 p = m_To.position;
+    ssys::ma::Vec3 p = m_To.position;
     if (m_Npc.GetNpc() != NULL) {
         GetNpcTarget(&p, m_Npc.GetNpc());
         if (m_Npc.GetNpc()->m_Action.m_State != 27) {
@@ -962,7 +963,7 @@ void CameraGame::BeginStateUnknown7()
 // 0x001A37BC (name is ours)
 void CameraGame::BeginStateFollowNpc()
 {
-    nn::math::VEC3 p;
+    ssys::ma::Vec3 p;
     GetNpcTarget(&p, m_Npc.GetNpc());
     GetNpcTarget(&m_To.position, m_Npc.GetNpc());
     ClampX(&m_To.position);
@@ -972,7 +973,7 @@ void CameraGame::BeginStateFollowNpc()
 }
 
 // 0x001A3880 (name is ours)
-void CameraGame::ClampX(nn::math::VEC3* position)
+void CameraGame::ClampX(ssys::ma::Vec3* position)
 {
     ClampAxis(&position->x, m_FieldMinX, m_FieldMaxX, s_ClampXMargin);
 }
@@ -1064,7 +1065,7 @@ void CameraGame::StartUpwardTiltNow()
 // 0x001A3CA8 (name is ours)
 void CameraGame::UpdateStateManual()
 {
-    nn::math::VEC3 p = m_To.position;
+    ssys::ma::Vec3 p = m_To.position;
     GetPlayerTarget(&p);
     ClampToField(&p);
     m_To.position = p;
@@ -1073,7 +1074,7 @@ void CameraGame::UpdateStateManual()
 // 0x001A3D20 (name is ours)
 void CameraGame::UpdateStateDefault()
 {
-    nn::math::VEC3 p = m_To.position;
+    ssys::ma::Vec3 p = m_To.position;
     GetPlayerTarget(&p);
     if (stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent())) {
         ClampX(&p);
@@ -1136,7 +1137,7 @@ void CameraGame::SetTargetInterface(ICameraUpdater* updater, s8 transition, u8 d
 }
 
 // 0x001A3FE0 (name is ours)
-void CameraGame::FocusOn(const nn::math::VEC3* position)
+void CameraGame::FocusOn(const ssys::ma::Vec3* position)
 {
     f32 limit = GetFocusLimit();
     if (GetDistanceTo(position) > limit) {
@@ -1154,7 +1155,7 @@ void CameraGame::FocusOn(const nn::math::VEC3* position)
 
 namespace {
 // (FitInRoom) turns the rotation offset back by a fifth and places the eye again
-inline void TurnBack(CameraGame* camera, CameraBase::Setting* setting, nn::math::VEC3* position)
+inline void TurnBack(CameraGame* camera, CameraBase::Setting* setting, ssys::ma::Vec3* position)
 {
     camera->m_RotationOffset = static_cast<s16>(static_cast<f32>(camera->m_RotationOffset) * 0.8f);
     setting->rotation[1] = camera->m_RotationOffset + camera->m_FollowRotationY;
@@ -1164,8 +1165,8 @@ inline void TurnBack(CameraGame* camera, CameraBase::Setting* setting, nn::math:
 } // namespace
 
 // 0x001A4074 (name is ours)
-void CameraGame::FitInRoom(Setting* setting, nn::math::VEC3* position, const nn::math::VEC3* base,
-                           const nn::math::VEC3* p)
+void CameraGame::FitInRoom(Setting* setting, ssys::ma::Vec3* position, const ssys::ma::Vec3* base,
+                           const ssys::ma::Vec3* p)
 {
     s16 savedOffset = m_RotationOffset;
     bool isOutside = false;
@@ -1184,7 +1185,7 @@ void CameraGame::FitInRoom(Setting* setting, nn::math::VEC3* position, const nn:
     }
 
     Setting keptSetting = *setting;
-    nn::math::VEC3 keptPosition = *position;
+    ssys::ma::Vec3 keptPosition = *position;
     s16 keptOffset = m_RotationOffset;
     m_RotationOffset = savedOffset;
     FlipRotationOffset();
@@ -1210,7 +1211,7 @@ void CameraGame::FitInRoom(Setting* setting, nn::math::VEC3* position, const nn:
 // 0x001A4290 (name is ours)
 void CameraGame::UpdateStateUnknown10()
 {
-    nn::math::VEC3 p = m_To.position;
+    ssys::ma::Vec3 p = m_To.position;
     GetPlayerTarget(&p);
     ClampToField(&p);
     m_To.position = p;
@@ -1228,11 +1229,11 @@ void CameraGame::UpdateStateUnknown10()
 // 0x001A4388 (name is ours)
 void CameraGame::UpdateStateUnknown12()
 {
-    nn::math::VEC3 p = m_To.position;
+    ssys::ma::Vec3 p = m_To.position;
     GetPlayerTarget(&p);
-    const nn::math::VEC3* object = PlayerGetFloatPosition(netgame::PLAYER_NO_MAX, true);
+    const ssys::ma::Vec3* object = PlayerGetFloatPosition(netgame::PLAYER_NO_MAX, true);
     f32 y = m_To.position.y;
-    const nn::math::VEC3* player = PlayerGetPositionForCamera();
+    const ssys::ma::Vec3* player = PlayerGetPositionForCamera();
     if (player != NULL) {
         y = player->y + 32.0f;
     }
@@ -1245,7 +1246,7 @@ void CameraGame::UpdateStateUnknown12()
             }
             ssys::ma::Chase(&m_LookUpBlend, v * 0.25f, 0.005f);
         }
-        nn::math::VEC3 d(object->x - p.x, object->y - p.y, object->z - p.z);
+        ssys::ma::Vec3 d(object->x - p.x, object->y - p.y, object->z - p.z);
         p.x += d.x * 0.75f;
         p.y += d.y * (m_LookUpBlend + 0.2f);
         p.z += d.z * 0.75f;
@@ -1275,13 +1276,13 @@ void CameraGame::UpdateStateTurnTo()
 }
 
 // 0x001A4548 (name is ours)
-s16 CameraGame::CalcRotationOffset(const nn::math::VEC3* p)
+s16 CameraGame::CalcRotationOffset(const ssys::ma::Vec3* p)
 {
     if (stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent())) {
         return 0;
     }
     s16 rotation = GetIndexAngle(m_RotationIndex);
-    nn::math::VEC3 d(m_FocusTarget.x - p->x, m_FocusTarget.y - p->y, m_FocusTarget.z - p->z);
+    ssys::ma::Vec3 d(m_FocusTarget.x - p->x, m_FocusTarget.y - p->y, m_FocusTarget.z - p->z);
     ssys::ma::RotateY(&d, math::Angle16::Make(static_cast<u16>(-rotation)));
     if (d.z >= 0.0f) {
         m_FocusAngle = math::GetAngleY(p, &m_FocusTarget).value;
@@ -1300,13 +1301,13 @@ s16 CameraGame::CalcRotationOffset(const nn::math::VEC3* p)
 }
 
 // 0x001A46A0 (name is ours)
-f32 CameraGame::GetDistanceTo(const nn::math::VEC3* position)
+f32 CameraGame::GetDistanceTo(const ssys::ma::Vec3* position)
 {
-    const nn::math::VEC3* player = PlayerGetPositionForCamera();
+    const ssys::ma::Vec3* player = PlayerGetPositionForCamera();
     if (player == NULL) {
         return 321.0f;
     }
-    nn::math::VEC3 d(position->x - player->x, position->y - (player->y + 32.0f), position->z - player->z);
+    ssys::ma::Vec3 d(position->x - player->x, position->y - (player->y + 32.0f), position->z - player->z);
     if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent())) {
         ssys::ma::RotateY(&d, math::Angle16::Make(static_cast<u16>(-GetIndexAngle(m_RotationIndex))));
     }
@@ -1384,7 +1385,7 @@ namespace {
 // (BeginStateTurnTo/BeginStateUnknown17) turns towards the focus target, turnAngle degrees short of it
 inline void BeginTurn(CameraGame* camera, f32 turnAngle)
 {
-    nn::math::VEC3 p = camera->m_To.position;
+    ssys::ma::Vec3 p = camera->m_To.position;
     GetPlayerTarget(&p);
     u16 angle = math::GetAngleY(&camera->m_FocusTarget, &p).value;
     s32 turn = static_cast<s32>(turnAngle * math::DEG_TO_ANGLE16);
@@ -1429,7 +1430,7 @@ void CameraGame::EndState25()
 }
 
 // 0x001A4BB8 (name is ours)
-void CameraGame::FocusOnUpdate(const nn::math::VEC3* position)
+void CameraGame::FocusOnUpdate(const ssys::ma::Vec3* position)
 {
     if (m_State != STATE_FOCUS) {
         FocusOn(position);
@@ -1437,14 +1438,14 @@ void CameraGame::FocusOnUpdate(const nn::math::VEC3* position)
     }
     m_FocusTarget = *position;
     m_NextTransition = 0;
-    const nn::math::VEC3* player = PlayerGetPositionForCamera();
+    const ssys::ma::Vec3* player = PlayerGetPositionForCamera();
     if (player != NULL) {
-        nn::math::VEC3 p = *player;
+        ssys::ma::Vec3 p = *player;
         p.y += 32.0f;
         m_RotationOffset = CalcRotationOffset(&p);
         if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent()) &&
             !stage::IsKind(stage::KIND_HOUSE_OR_GALLERY, stage::GetCurrent())) {
-            nn::math::VEC3 middle = Midpoint(&p, &m_FocusTarget);
+            ssys::ma::Vec3 middle = Midpoint(&p, &m_FocusTarget);
             Setting setting;
             CalcFollowSetting(&p, &setting, &middle, NULL);
             if (IsOutsideRoom(&setting, &middle)) {
@@ -1471,7 +1472,7 @@ void CameraGame::UpdateStateUnknown15()
 // 0x001A4D84 (name is ours)
 void CameraGame::UpdateStateUnknown8()
 {
-    nn::math::VEC3 p = m_To.position;
+    ssys::ma::Vec3 p = m_To.position;
     GetPlayerTarget(&p);
     ClampXZ(&p);
     Follow(&p);
@@ -1501,13 +1502,17 @@ void CameraGame::UpdateStateUnknown13()
 void CameraGame::GetSetting(Setting* out, u8 index, const u16* rotation)
 {
     *out = *camera::GetSetting(index);
-    out->rotation[1] = rotation != NULL ? *rotation : GetIndexAngle(m_RotationIndex);
+    if (rotation == NULL) {
+        out->rotation[1] = GetIndexAngle(m_RotationIndex);
+    } else {
+        out->rotation[1] = *rotation;
+    }
 }
 
 // 0x001A4EBC (name is ours)
-nn::math::VEC3 CameraGame::Midpoint(const nn::math::VEC3* a, const nn::math::VEC3* b)
+ssys::ma::Vec3 CameraGame::Midpoint(const ssys::ma::Vec3* a, const ssys::ma::Vec3* b)
 {
-    return nn::math::VEC3((a->x + b->x) * 0.5f, (a->y + b->y) * 0.5f, (a->z + b->z) * 0.5f);
+    return ssys::ma::Vec3((a->x + b->x) * 0.5f, (a->y + b->y) * 0.5f, (a->z + b->z) * 0.5f);
 }
 
 // 0x001A4F24 (name is ours)
@@ -1576,7 +1581,7 @@ f32 CameraGame::UpdateTransition()
 }
 
 // 0x001A5434 (name is ours)
-void CameraGame::ClampXZ(nn::math::VEC3* position)
+void CameraGame::ClampXZ(ssys::ma::Vec3* position)
 {
     ClampAxis(&position->x, m_FieldMinX, m_FieldMaxX, s_ClampXZMarginX);
     ClampAxis(&position->z, m_FieldMinZ, m_FieldMaxZ, s_ClampXZFront, s_ClampXZBack);
@@ -1597,8 +1602,8 @@ f32 CameraGame::GetUnknown2()
 // 0x001A553C (name is ours)
 void CameraGame::BeginStateUnknown16()
 {
-    nn::math::VEC3 p((m_RoomMin.x + m_RoomMax.x) * 0.5f, m_FloorY + 32.0f, (m_RoomMin.y + m_RoomMax.y) * 0.5f);
-    const nn::math::VEC3* player = PlayerGetPositionForCamera();
+    ssys::ma::Vec3 p((m_RoomMin.x + m_RoomMax.x) * 0.5f, m_FloorY + 32.0f, (m_RoomMin.y + m_RoomMax.y) * 0.5f);
+    const ssys::ma::Vec3* player = PlayerGetPositionForCamera();
     if (player != NULL) {
         f32 d = player->z - m_RoomMax.y;
         if (d > 0.0f) {
@@ -1612,7 +1617,7 @@ void CameraGame::BeginStateUnknown16()
     if (k > 1.0f) {
         k = 1.0f;
     }
-    nn::math::VEC3 d((m_FieldMinX + m_FieldMaxX) * 0.5f - p.x, p.y - p.y,
+    ssys::ma::Vec3 d((m_FieldMinX + m_FieldMaxX) * 0.5f - p.x, p.y - p.y,
                      (m_FieldMaxZ - FdInfo::UNIT_WORLD_SIZE_ZF * 2.0f) - p.z);
     p = p + d * k;
     m_To.position = p;
@@ -1664,7 +1669,7 @@ void CameraGame::ChangeState(u8 state, s8 transition)
 }
 
 // 0x001A57EC (name is ours)
-void CameraGame::StartState24(const nn::math::VEC3* position)
+void CameraGame::StartState24(const ssys::ma::Vec3* position)
 {
     if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent()) &&
         stage::IsKind(stage::KIND_HOUSE_OR_GALLERY, stage::GetCurrent())) {
@@ -1712,7 +1717,7 @@ void CameraGame::SetDepthLine()
 }
 
 // 0x001A5988 (name is ours)
-void CameraGame::FocusOnImmediate(const nn::math::VEC3* position)
+void CameraGame::FocusOnImmediate(const ssys::ma::Vec3* position)
 {
     if (m_State != STATE_FOCUS) {
         f32 limit = GetFocusLimit();
@@ -1726,12 +1731,12 @@ void CameraGame::FocusOnImmediate(const nn::math::VEC3* position)
     } else {
         m_FocusTarget = *position;
         m_NextTransition = -1;
-        const nn::math::VEC3* player = PlayerGetPositionForCamera();
+        const ssys::ma::Vec3* player = PlayerGetPositionForCamera();
         if (player != NULL) {
-            nn::math::VEC3 p = *player;
+            ssys::ma::Vec3 p = *player;
             p.y += 32.0f;
             m_RotationOffset = CalcRotationOffset(&p);
-            nn::math::VEC3 middle = Midpoint(&p, &m_FocusTarget);
+            ssys::ma::Vec3 middle = Midpoint(&p, &m_FocusTarget);
             m_To.position = middle;
             Setting setting;
             CalcFollowSetting(&p, &setting, &m_To.position, NULL);
@@ -1766,7 +1771,7 @@ void CameraGame::UpdateStateCampPan()
     if (!PlayerIsExitConnectionWalk(netgame::PLAYER_NO_MAX)) {
         return;
     }
-    nn::math::VEC3 position = m_To.position;
+    ssys::ma::Vec3 position = m_To.position;
     if (std::fabs(position.x - m_CampTargetX) < 16.0f) {
         ssys::ma::ChaseScale(&m_CampSpeed, 0.1f, 0.2f, 0.3f, 0.05f);
     } else {
@@ -1799,7 +1804,7 @@ void CameraGame::UpdateStateCampPan()
 // 0x001A5D0C (name is ours)
 void CameraGame::UpdateStateCampScroll()
 {
-    nn::math::VEC3 p = m_To.position;
+    ssys::ma::Vec3 p = m_To.position;
     GetPlayerTarget(&p);
     f32 playerX = p.x;
     ClampToField(&p);
@@ -1834,7 +1839,7 @@ void CameraGame::UpdateStateCampScroll()
 // 0x001A5E8C (name is ours)
 void CameraGame::UpdateStateUnknown21()
 {
-    nn::math::VEC3 p = m_To.position;
+    ssys::ma::Vec3 p = m_To.position;
     GetPlayerTarget(&p);
     ClampXZ(&p);
     Follow(&p);
@@ -1845,7 +1850,7 @@ void CameraGame::UpdateStateUnknown21()
 // 0x001A5F08 (name is ours)
 void CameraGame::UpdateStateUnknown11()
 {
-    nn::math::VEC3 p = m_To.position;
+    ssys::ma::Vec3 p = m_To.position;
     GetPlayerTarget(&p);
     ClampWide(&p);
     Follow(&p);
@@ -1854,10 +1859,10 @@ void CameraGame::UpdateStateUnknown11()
 // 0x001A5F74 (name is ours)
 void CameraGame::UpdateStateTitleFlight()
 {
-    nn::math::VEC3 target = m_TitleTarget;
+    ssys::ma::Vec3 target = m_TitleTarget;
     ssys::ma::Chase(&m_TitleSpeed, 2.0f, 0.01f);
     math::ChaseScale(&m_To.position, &target, 1.0f / 32.0f, m_TitleSpeed, 0.002f);
-    nn::math::VEC3 d = m_To.position - target;
+    ssys::ma::Vec3 d = m_To.position - target;
     if (std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z) < 0.002f) {
         if (m_TitleTimer != 0) {
             m_TitleTimer--;
@@ -1865,7 +1870,7 @@ void CameraGame::UpdateStateTitleFlight()
                 return;
             }
         }
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         do {
             if (ssys::ma::Chase(&m_TitlePoint, 24, 1)) {
                 m_TitlePoint = 0;
@@ -1909,7 +1914,7 @@ void CameraGame::BeginStateCampPan()
 {
     SetSetting(camera::GetSetting(102), m_NextTransition);
     m_ReturnState = STATE_DEFAULT;
-    nn::math::VEC3 position = m_To.position;
+    ssys::ma::Vec3 position = m_To.position;
     if (stage::GetCurrent() == stage::NAME_AUTO_CAMP_R) {
         m_CampTargetX = position.x + 16.0f;
         m_To.position.x = position.x - 90.0f;
@@ -1932,7 +1937,7 @@ void CameraGame::BeginStateCampScroll()
     Setting setting;
     GetSetting(&setting, m_pZoomSettings[m_ZoomIndex >= 3 ? 1 : m_ZoomIndex], NULL);
     SetSetting(&setting, m_NextTransition);
-    nn::math::VEC3 p = m_To.position;
+    ssys::ma::Vec3 p = m_To.position;
     GetPlayerTarget(&p);
     m_CampPlayerX = p.x;
     ClampToField(&p);
@@ -1968,7 +1973,7 @@ void CameraGame::BeginStateTitleFlight()
 }
 
 // 0x001A641C (name is ours)
-void CameraGame::ClampWide(nn::math::VEC3* position)
+void CameraGame::ClampWide(ssys::ma::Vec3* position)
 {
     if (m_FieldMaxX > 0.0f) {
         if (m_FieldMaxX - m_FieldMinX <= 320.0f) {
@@ -2016,7 +2021,7 @@ void CameraGame::EndState26()
 }
 
 // 0x001A65B4 (name is ours)
-void CameraGame::FocusOnWith(const nn::math::VEC3* position, const nn::math::VEC3* other)
+void CameraGame::FocusOnWith(const ssys::ma::Vec3* position, const ssys::ma::Vec3* other)
 {
     f32 limit = GetFocusLimit();
     if (GetDistanceTo(position) > limit) {
@@ -2029,8 +2034,8 @@ void CameraGame::FocusOnWith(const nn::math::VEC3* position, const nn::math::VEC
     }
     if (other != NULL &&
         (stage::GetCurrent() == stage::NAME_AUTO_CAMP_L || stage::GetCurrent() == stage::NAME_AUTO_CAMP_R)) {
-        m_FocusTarget = nn::math::VEC3(other->x, other->y + 32.0f, other->z);
-        const nn::math::VEC3* player = PlayerGetPositionForCamera();
+        m_FocusTarget = ssys::ma::Vec3(other->x, other->y + 32.0f, other->z);
+        const ssys::ma::Vec3* player = PlayerGetPositionForCamera();
         f32 playerX = limit;
         if (player != NULL) {
             playerX = player->x;
@@ -2066,9 +2071,9 @@ void CameraGame::FlipRotationOffset()
 }
 
 // 0x001A6764 (name is ours)
-void CameraGame::Follow(const nn::math::VEC3* p)
+void CameraGame::Follow(const ssys::ma::Vec3* p)
 {
-    nn::math::VEC3 d = *p - m_To.position;
+    ssys::ma::Vec3 d = *p - m_To.position;
     f32 length = std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z) - 16.0f;
     if (length > 0.0f && ssys::ma::Normalize(&d)) {
         m_To.position = m_To.position + d * length;
@@ -2076,7 +2081,7 @@ void CameraGame::Follow(const nn::math::VEC3* p)
 }
 
 // 0x001A6840 (name is ours)
-void CameraGame::SetTargetPosition(const nn::math::VEC3* position)
+void CameraGame::SetTargetPosition(const ssys::ma::Vec3* position)
 {
     if (m_State == STATE_SETTING_AT) {
         m_To.position = *position;
@@ -2084,7 +2089,7 @@ void CameraGame::SetTargetPosition(const nn::math::VEC3* position)
 }
 
 // 0x001A6868 (name is ours)
-void CameraGame::PushFromRoomEdge(nn::math::VEC3* out, f32* value, bool isClamped, f32 eye, f32 max, f32 min)
+void CameraGame::PushFromRoomEdge(ssys::ma::Vec3* out, f32* value, bool isClamped, f32 eye, f32 max, f32 min)
 {
     // 0x00951890 (guard 0x0095188C)
     static f32 s_EdgeMargin = s_ZoomDistances[0] + 3.0f;
@@ -2123,7 +2128,7 @@ void CameraGame::PushFromRoomEdge(nn::math::VEC3* out, f32* value, bool isClampe
 void CameraGame::StartTitleFlight(bool isPlaced)
 {
     bool isFound = false;
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     m_TitlePoint = static_cast<s16>(GetRandom(24));
     if (GetStructureUnitPosition(&position, s_TitleFlightPoints[m_TitlePoint].structure)) {
         isFound = true;
@@ -2141,7 +2146,7 @@ void CameraGame::StartTitleFlight(bool isPlaced)
             m_Position = position;
             m_Position = m_Position + s_TitleFlightPoints[m_TitlePoint].offset;
         } else {
-            m_Position = nn::math::VEC3(1700.0f, 144.0f, 600.0f);
+            m_Position = ssys::ma::Vec3(1700.0f, 144.0f, 600.0f);
         }
     }
     m_NextState = STATE_TITLE_FLIGHT;
@@ -2183,7 +2188,7 @@ s32 CameraGame::GetUnknown100()
 }
 
 // 0x001A6B60 (name is ours)
-void CameraGame::FocusOn2(const nn::math::VEC3* position)
+void CameraGame::FocusOn2(const ssys::ma::Vec3* position)
 {
     f32 limit = GetFocusLimit();
     if (GetDistanceTo(position) > limit) {
@@ -2258,7 +2263,7 @@ inline void SetFieldRectUnits(CameraGame* camera, Field* field)
 {
     s32 maxX = field->GetBlockWidth() * 16 - 1;
     s32 maxZ = field->GetBlockHeight() * 16 - 1;
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     FdInfo::ToCenterWorld(&position, 0, 0);
     camera->m_FieldMinX = position.x;
     camera->m_FieldMinZ = position.z;
@@ -2269,7 +2274,7 @@ inline void SetFieldRectUnits(CameraGame* camera, Field* field)
 
 inline void SetFieldRectBlocks(CameraGame* camera, s32 minX, s32 minZ, s32 maxX, s32 maxZ)
 {
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     FdInfo::ToCenterWorld(&position, minX, minZ, 0, 0);
     camera->m_FieldMinX = position.x;
     camera->m_FieldMinZ = position.z;
@@ -2299,7 +2304,7 @@ CameraGame::CameraGame()
         if (stage::IsKind(stage::KIND_PLAYER_HOUSE, stage::GetCurrent())) {
             m_FloorY = Func6FB64C();
         } else {
-            const nn::math::VEC3* position = PlayerGetMapPosition(netgame::PLAYER_NO_MY_NO, true);
+            const ssys::ma::Vec3* position = PlayerGetMapPosition(netgame::PLAYER_NO_MY_NO, true);
             if (position != NULL) {
                 m_FloorY = position->y;
             }
@@ -2556,7 +2561,7 @@ const g3d::Camera::PerspectiveParam* CameraGame::GetPerspectiveParam() const
 }
 
 // 0x0070B2CC (name is ours)
-bool CameraGame::IsBeyondDepth(const nn::math::VEC3* position, f32 size) const
+bool CameraGame::IsBeyondDepth(const ssys::ma::Vec3* position, f32 size) const
 {
     f32 half = size * 0.5f;
     if (m_IsDepthTestOn && position->z - half > m_DepthLine.z + s_DepthMargin) {
@@ -2577,17 +2582,17 @@ f32 CameraGame::GetWallAlpha(const void* /*unused*/, s16 angle) const
     if (angle == 0) {
         return m_WallFader.m_Alphas[3].value;
     }
-    if (angle == 0x4000) {
-        return m_WallFader.m_Alphas[2].value;
+    if (angle != 0x4000) {
+        return 1.0f;
     }
-    return 1.0f;
+    return m_WallFader.m_Alphas[2].value;
 }
 
 // 0x0070B350 (name is ours)
-bool CameraGame::IsBeyondDepthRotated(const nn::math::VEC3* position, f32 size) const
+bool CameraGame::IsBeyondDepthRotated(const ssys::ma::Vec3* position, f32 size) const
 {
     if (m_IsDepthTestOn) {
-        nn::math::VEC3 d = *position - m_DepthLine;
+        ssys::ma::Vec3 d = *position - m_DepthLine;
         if (m_DepthRotation != 0) {
             ssys::ma::RotateY(&d, math::Angle16::Make(static_cast<u16>(m_DepthRotation)));
         }

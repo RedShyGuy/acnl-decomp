@@ -54,7 +54,7 @@ void nn::nex::JobStartNATSession::ResolveRelayServer()
     }
     if (m_pRelayInfo == NULL || static_cast<u8>(m_pRelayInfo->m_AddressType) != JobResolveRelayInfo::ADDRESS_TYPE_RELAY_ADDRESS ||
         RootTransport::GetInstance()->m_IsRelayAddressResolved) {
-        SetStepInline(&JobStartNATSession::StepFinish, "");
+        SetStep(&JobStartNATSession::StepFinish, "");
         return;
     }
     RootTransport::GetInstance()->m_RelayServerName = m_pRelayInfo->m_Address;
@@ -65,7 +65,7 @@ void nn::nex::JobStartNATSession::ResolveRelayServer()
     }
     JobNameResolve* pJob = new JobNameResolve(g_NameResolutionThreadPriority, g_NameResolutionCoreNo, &RootTransport::ResolveRelayAddress);
     pJob->Initialize(m_NameResolveContext.m_Id);
-    Scheduler::GetInstance()->Queue(pJob, true);
+    Core::GetScheduler()->Queue(pJob, true);
     Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_NameResolveContext.m_Id);
     SetState(STATE_SUSPENDED);
     ResumeOnCallCompletion(&m_NameResolveContext, new Step(&JobStartNATSession::WaitForRelayServer, ""));
@@ -76,7 +76,7 @@ void nn::nex::JobStartNATSession::WaitForRelayServer()
 {
     if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         // (the step table of the original has the step of JobCallContextCallback here)
-        SetStepInline(Step(&JobCallContextCallback::ProcessCallResult, ""));
+        SetStep(Step(&JobCallContextCallback::ProcessCallResult, ""));
         return;
     }
     switch (m_NameResolveContext.m_State) {
@@ -84,13 +84,13 @@ void nn::nex::JobStartNATSession::WaitForRelayServer()
         SetToWaiting(WAIT_TIME);
         return;
     case CallContext::STATE_SUCCESS:
-        SetStepInline(&JobStartNATSession::StepFinish, "");
+        SetStep(&JobStartNATSession::StepFinish, "");
         return;
     case CallContext::STATE_FAILURE:
         CompleteJob(qResult(RESULT_NAME_RESOLUTION_FAILED));
         return;
     default:
-        SetStepInline(&JobStartNATSession::StepFinish, "");
+        SetStep(&JobStartNATSession::StepFinish, "");
         return;
     }
 }
@@ -103,7 +103,7 @@ void nn::nex::JobStartNATSession::WaitForSession()
         ResumeOnCallCompletion(&m_SessionContext, new Step(&JobStartNATSession::ResolveRelayServer, ""));
         return;
     }
-    SetStepInline(&JobStartNATSession::ResolveRelayServer, "");
+    SetStep(&JobStartNATSession::ResolveRelayServer, "");
 }
 
 } // namespace nex

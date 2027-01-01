@@ -102,7 +102,7 @@ public:
     void FleeFromPlayer(u8 player); // 0x001EAAFC
 
     // the place of a fish of the field (g_FishPlaceFuncs): a unit of IsFishUnit, facing against the current
-    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id, bool isRiver); // 0x001EB380
+    static bool Place(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, u8 id, bool isRiver); // 0x001EB380
     // a fish of category can swim in the unit (AcObjectBase::FishUnitTest)
     static bool IsFishUnit(const s32* units, u8 id, u8 category); // 0x001E96EC
 
@@ -157,7 +157,7 @@ public:
     // the next target: back to the start position when it is too far away, else ahead (in a river with the current)
     void ChooseTarget(); // 0x001EC3CC
     // a ripple on the surface at position (unless one is running)
-    void SpawnRipple(const nn::math::VEC3* position); // 0x001EBD10
+    void SpawnRipple(const ssys::ma::Vec3* position); // 0x001EBD10
     // (inline) only the console that moves the fish changes its state
     void ChangeStateIfMine(s32 state)
     {

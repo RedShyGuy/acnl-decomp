@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "g3d/dResourceLoader.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dBase.h"
 #include "ssys/ma/dHeapAllocator.h"
 
@@ -71,7 +71,7 @@ public:
 
     // (called by ModuleIndoor) a position is outside the room or on a unit whose height is not the floor height (on the
     // stage control or alone; the others: false)
-    bool IsBlocked(const nn::math::VEC3* position); // 0x00250B6C
+    bool IsBlocked(const ssys::ma::Vec3* position); // 0x00250B6C
     g3d::ResourceLoader* GetLoader(); // 0x00250C30
     // (called by ModuleIndoor; constants for the actors, meanings unknown)
     static f32 Func250C38(); // 0x00250C38 6.0

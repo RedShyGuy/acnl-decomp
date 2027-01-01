@@ -31,11 +31,8 @@ public:
     virtual ~Tab();
     const char* GetName(Func func) const { return this->FindName(func); }
 
-    // the layouts, animations and buttons of the tabs (inline in the lists; Tab<4>, which two lists use, has a copy:
-    // see the specialization below)
-    inline void Initialize(ssys::ma::lyt::ArcResAccReader* arcReader) { InitializeImpl(arcReader); }
-    // (inline) the body of Initialize
-    inline void InitializeImpl(ssys::ma::lyt::ArcResAccReader* arcReader);
+    // the layouts, animations and buttons of the tabs (inline in the lists; Tab<4>, which two lists use, has a copy)
+    void Initialize(ssys::ma::lyt::ArcResAccReader* arcReader);
     // (inline) the buttons and the state; the layout of the positions is animated
     void Update(bool isDisabled)
     {
@@ -78,7 +75,7 @@ ASSERT_OFFSET(Tab<7>, m_Control, 0x12D4);
 ASSERT_OFFSET(Tab<7>, m_Selected, 0x13C0);
 
 template <int N>
-inline void Tab<N>::InitializeImpl(ssys::ma::lyt::ArcResAccReader* arcReader)
+void Tab<N>::Initialize(ssys::ma::lyt::ArcResAccReader* arcReader)
 {
     m_Layout.m_pArcReader = arcReader;
     g_FormatBuffer.format("%s.bclyt", "ctlg_tabpos");
@@ -130,5 +127,3 @@ inline void Tab<N>::InitializeImpl(ssys::ma::lyt::ArcResAccReader* arcReader)
 }
 
 // (the copy of Tab<4>::Initialize: FtrList and CatalogList call it)
-template <>
-void Tab<4>::Initialize(ssys::ma::lyt::ArcResAccReader* arcReader); // 0x007EB224

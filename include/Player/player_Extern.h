@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "math/dAngle16.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 // (a data import of static.crs: a byte of ModuleReMoCnt.cro at +0x00A9F8, patched into the literal of the reader; not
 // 0: AcPlayer::TryStartResetCenterVoice may start the voice recognition; name is ours)
@@ -83,7 +83,8 @@ void Func6A6A28(s32 x, s32 z); // 0x006A6A28
 // of the field enter themselves each frame, 0x006C9F30)
 void Func6C9FB4(); // 0x006C9FB4
 // the insect of that world deepest in the capsule from start to end (NULL: none) (name is ours)
-AcInsectFieldBase* FindInsectInCapsule(const nn::math::VEC3* start, const nn::math::VEC3* end, f32 radius); // 0x006C9E04
+AcInsectFieldBase* FindInsectInCapsule(const ssys::ma::Vec3* start, const ssys::ma::Vec3* end,
+                                       f32 radius); // 0x006C9E04
 // the human animation is HumanAnimName::NML_DASH_1 or NML_DASH_1_G (name is ours)
 bool IsDashAnim(u16 anim); // 0x006E5794
 // the human animation is NML_WALK_1, NML_RUN_1, NML_DASH_1(_G), SNOWBALL_ROLL_1 or NET_POSE_WALK_1 (name is ours)

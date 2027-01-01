@@ -714,7 +714,7 @@ bool FtrTvMgr::Load()
 }
 
 // 0x003440D4
-bool FtrTvMgr::Calc(u8 channel, const nn::math::VEC3* position)
+bool FtrTvMgr::Calc(u8 channel, const ssys::ma::Vec3* position)
 {
     if (!m_IsLoaded) {
         return true;

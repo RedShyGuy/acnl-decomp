@@ -1,4 +1,5 @@
 #include "fgobj/dObjectBase.h"
+#include "ssys/ma/dVec3.h"
 #include "ftr/dFtrApi.h"
 #include "Ac/dAcFtr.h"
 #include "Other/dSeadParticle.h"
@@ -385,7 +386,7 @@ void fgobj::ObjectBase::SetPosition(s32 x, s32 z, bool useObjectHeight)
 // 0x005916FC (name is ours)
 void fgobj::ObjectBase::UpdateMatrix(bool isCurvedFromCamera, f32 yOffset)
 {
-    nn::math::VEC3 position(m_Position.x, m_Position.y + yOffset, m_Position.z);
+    ssys::ma::Vec3 position(m_Position.x, m_Position.y + yOffset, m_Position.z);
     if (isCurvedFromCamera) {
         m_CurveAngle = GetWorldCurvePositionFromCamera(&m_DrawPosition, position);
     } else {
@@ -554,9 +555,9 @@ void fgobj::ObjectBase::InitializeDrawFunc()
         m_pDrawFunc = DrawFuncPattern;
         // the scale of a pattern on sand / elsewhere
         // 0x0098B458 (guard 0x0094FE8C)
-        static const nn::math::VEC3 s_PatternScaleSand(1.0f, 1.0f, 0.86f);
+        static const ssys::ma::Vec3 s_PatternScaleSand(1.0f, 1.0f, 0.86f);
         // 0x0098B464 (guard 0x0094FE88)
-        static const nn::math::VEC3 s_PatternScale(1.0f, 1.0f, 1.01f);
+        static const ssys::ma::Vec3 s_PatternScale(1.0f, 1.0f, 1.01f);
         if (GetGroundKind(m_X, m_Z, FIELD_NAME_TOWN) == GROUND_KIND_SAND) {
             m_Model.SetScale(s_PatternScaleSand);
         } else {
@@ -678,7 +679,7 @@ void fgobj::ObjectBase::StartEffect()
 {
     m_Flags |= FLAG_EFFECT | FLAG_UNK_10;
     m_Unk0x11B = 200;
-    nn::math::VEC3 position = m_Position;
+    ssys::ma::Vec3 position = m_Position;
     s8 index;
     for (index = 0; index < static_cast<s32>(PARTICLE_HANDLE_NUM); index++) {
         SeadParticleHandle* handle = &s_pParticleHandles[index];

@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "Other/dLayout.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "script/dRenderGarden.h"
 #include "ssys/ma/lyt/dAnimation.h"
 #include "ssys/ma/lyt/dArcResAccReader.h"
@@ -78,7 +78,7 @@ public:
     ssys::ma::lyt::Animation m_InAnim;           // 0x3CC itm_slct_win_in_itm_nm
     ssys::ma::lyt::Animation m_OutAnim;          // 0x3F4 itm_slct_win_out_itm_nm
     script::RenderGarden m_Render;               // 0x41C
-    nn::math::VEC3 m_Offset;                     // 0x4E0 from the pane
+    ssys::ma::Vec3 m_Offset;                     // 0x4E0 from the pane
     bool m_IsShown;                              // 0x4EC
     bool m_IsArchiveRead;                        // 0x4ED
 };

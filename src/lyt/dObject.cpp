@@ -22,22 +22,26 @@
 #include "ssys/ma/lyt/lyt_Api.h"
 #include "ut/dFrameController.h"
 
-namespace lyt {
 // the globals of the objects (a statically initialized block of several files builds the list, the iterator and the
 // tag processor)
+// the objects by priority (highest first)
 // 0x00AD7600
-lyt::Object::List lyt::Object::s_List;
+static lyt::Object::List s_List;
+// where DrawAll goes on
 // 0x0095F19C
-lyt::Object::List::iterator lyt::Object::s_DrawIterator(NULL);
+static lyt::Object::List::iterator s_DrawIterator(NULL);
+// called at the begin of DrawAll (never set in the binary)
 // 0x0095F124
-lyt::Object::DrawCallback lyt::Object::s_pDrawCallback = NULL;
+static lyt::Object::DrawCallback s_pDrawCallback = NULL;
 // 0x0095F128
-void* lyt::Object::s_DrawCallbackArg = NULL;
+static void* s_DrawCallbackArg = NULL;
+// the text boxes get s_TagProcessor (never set in the binary)
 // 0x0095F0ED
-bool lyt::Object::s_IsSetTagProcessor = false;
+static bool s_IsSetTagProcessor = false;
 // 0x00AD760C
-lyt::TagProcessor lyt::Object::s_TagProcessor;
+static lyt::TagProcessor s_TagProcessor;
 
+namespace lyt {
 // 0x00509650
 void lyt::Object::SetGroupVisible(const char* groupName, bool visible)
 {
@@ -85,7 +89,8 @@ void lyt::Object::SetPaneVisible(bool visible, nw::lyt::Pane* pane)
 {
     if (pane->IsVisible() != visible) {
         nw::ut::SetBit(&pane->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, visible);
-        for (nw::lyt::Pane::PaneList::iterator it = pane->m_ChildList.begin(); it != pane->m_ChildList.end(); ++it) {
+        nw::lyt::Pane::PaneList& childList = pane->m_ChildList;
+        for (nw::lyt::Pane::PaneList::iterator it = childList.begin(); it != childList.end(); ++it) {
             SetPaneVisible(visible, nw::lyt::Pane::FromLink(it.GetNode()));
         }
         m_State = STATE_CHANGED;
@@ -105,7 +110,8 @@ lyt::AnmObject* lyt::Object::CreateAnmObject(const char* animName, const char* g
         }
         nw::lyt::Group* group = m_Layout.GetLayout().GetGroupContainer()->FindGroupByName(groupName);
         if (group != NULL) {
-            nw::lyt::AnimTransform* animTransform = m_Layout.CreateAnimTransform(res, m_pArcReader->GetResourceAccessor());
+            nw::lyt::AnimTransform* animTransform =
+                m_Layout.CreateAnimTransform(res, m_pArcReader->GetResourceAccessor());
             anmObject = new (m_pHeap, 4) AnmObject(animTransform, group, false);
             m_AnmObjectList.PushBack(anmObject);
         }
@@ -116,13 +122,13 @@ lyt::AnmObject* lyt::Object::CreateAnmObject(const char* animName, const char* g
 // 0x0050994C
 void lyt::Object::SetTagProcessor(nw::lyt::Pane* pane, nw::font::TagProcessorBase<wchar_t>* tagProcessor)
 {
-    for (nw::lyt::Pane::PaneList::iterator it = pane->m_ChildList.begin(); it != pane->m_ChildList.end(); ++it) {
-        nw::lyt::Pane* child = nw::lyt::Pane::FromLink(it.GetNode());
-        nw::lyt::TextBox* textBox = nw::lyt::DynamicCast<nw::lyt::TextBox>(child);
+    nw::lyt::Pane::PaneList& childList = pane->m_ChildList;
+    for (nw::lyt::Pane::PaneList::iterator it = childList.begin(); it != childList.end(); ++it) {
+        nw::lyt::TextBox* textBox = nw::lyt::DynamicCast<nw::lyt::TextBox>(nw::lyt::Pane::FromLink(it.GetNode()));
         if (textBox != NULL) {
             textBox->SetTagProcessor(tagProcessor);
         }
-        SetTagProcessor(child, tagProcessor);
+        SetTagProcessor(nw::lyt::Pane::FromLink(it.GetNode()), tagProcessor);
     }
 }
 
@@ -221,12 +227,12 @@ void lyt::Object::Calc(bool isAnimate)
 // 0x00509E14
 void lyt::Object::SetMessage(const char* label, nw::lyt::TextBox* textBox, const wchar_t* text, bool isFit, int lineNum)
 {
-    const LMS_BinaryBlock* styleBlock = LMS_GetBlock(&sys::g_pMessage->common, "TSY1");
-    const s32 index = LMS_GetTextIndexByLabel(sys::g_pMessage, label);
+    const LMS_BinaryBlock* styleBlock = LMS_GetBlock(&g_pMessage->common, "TSY1");
+    const s32 index = LMS_GetTextIndexByLabel(g_pMessage, label);
     const s32 styleIndex = reinterpret_cast<const s32*>(styleBlock->data)[index];
-    const sys::MessageStyle* style = styleIndex == -1 ? NULL : &sys::g_pMessageStyles->styles[styleIndex];
+    const sys::MessageStyle* style = styleIndex == -1 ? NULL : &g_pMessageStyles->styles[styleIndex];
     if (text == NULL) {
-        text = static_cast<const wchar_t*>(LMS_GetTextByLabel(sys::g_pMessage, label));
+        text = static_cast<const wchar_t*>(LMS_GetTextByLabel(g_pMessage, label));
     }
     if (style != NULL) {
         textBox->m_pFont->GetWidth();

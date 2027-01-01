@@ -17,14 +17,14 @@ nn::nex::SlidingWindow::SlidingWindow(unsigned short windowSize, unsigned int ma
 // 0x0036E298 (name is ours)
 nn::nex::SlidingWindow::~SlidingWindow()
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     Purge();
 }
 
 // 0x0036D8D8 (name is ours)
 void nn::nex::SlidingWindow::Acknowledge(const nn::nex::LogicalClockTmpl<unsigned short, short>& sequenceId, nn::nex::qMap<unsigned int, unsigned int>* pIdCounts)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     PacketMap::iterator it = m_Packets.find(sequenceId);
     if (it == m_Packets.end()) {
         return;
@@ -53,7 +53,7 @@ void nn::nex::SlidingWindow::Acknowledge(const nn::nex::LogicalClockTmpl<unsigne
 // 0x0036DC5C (name is ours)
 nn::nex::PacketOut* nn::nex::SlidingWindow::GetNextPacketToSend()
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     PacketOut* pPacket = NULL;
     if (static_cast<s16>(m_NextToSend.m_Value - m_FirstUnacked.m_Value) < m_WindowSize) {
         PacketMap::iterator it = m_Packets.find(m_NextToSend);
@@ -68,7 +68,7 @@ nn::nex::PacketOut* nn::nex::SlidingWindow::GetNextPacketToSend()
 // 0x0036DD2C (name is ours)
 bool nn::nex::SlidingWindow::AddPacket(nn::nex::PacketOut* pPacket)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (m_Packets.find(m_NextSequenceId) != m_Packets.end() || static_cast<s32>(m_MaxPackets - m_Packets.size()) <= 0) {
         return false;
     }
@@ -85,7 +85,7 @@ bool nn::nex::SlidingWindow::AddPacket(nn::nex::PacketOut* pPacket)
 // 0x0036DFB0 (name is ours)
 void nn::nex::SlidingWindow::Purge()
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     PacketMap::iterator it = m_Packets.begin();
     while (it != m_Packets.end()) {
         it->second->ReleaseRef();
@@ -99,7 +99,7 @@ void nn::nex::SlidingWindow::Purge()
 // 0x0036E0E0 (name is ours)
 nn::nex::PacketOut* nn::nex::SlidingWindow::GetPacket(const nn::nex::LogicalClockTmpl<unsigned short, short>& sequenceId)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     PacketMap::iterator it = m_Packets.find(sequenceId);
     if (it == m_Packets.end()) {
         return NULL;

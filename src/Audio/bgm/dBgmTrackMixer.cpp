@@ -1,25 +1,14 @@
 #include "Audio/bgm/dBgmTrackMixer.h"
-#include "weather/weather_Api.h"
 #include "Sound/dSoundMgr.h"
 #include "Sound/sound_Extern.h"
-#include "time/time_Api.h"
 #include "Audio/bgm/dBgmMgr.h"
 
 namespace audio {
 namespace bgm {
 
-// the tables of dBgmConstants.cpp
-extern const u8 s_WeatherStatesFromDry[7];
-extern const u8 s_WeatherStates[7];
-
 // the fade of the mixes in this frame (0: the fade of the mix)
 // 0x0094F4C0
 u32 s_EventFade = 1;
-// 0x0094F498
-BgmWeather s_BgmWeather;
-// the date of the last weather check
-// 0x0098B068
-nn::fnd::DateTimeParameters s_WeatherDate;
 
 } // namespace bgm
 } // namespace audio
@@ -179,58 +168,6 @@ void audio::bgm::TrackMixer::Update()
 audio::bgm::TrackMixer* audio::bgm::GetTrackMixer()
 {
     return &s_TrackMixer;
-}
-
-// 0x0058D480
-void audio::bgm::StartWeather()
-{
-    s_WeatherDate = *time::GetCurrentDate();
-    u8 current = weather::GetCurrentWeather();
-    s_BgmWeather.weather = current;
-    s_BgmWeather.state = s_WeatherStates[current];
-    SoundMgr::SSetRainState(s_BgmWeather.state);
-    s_BgmWeather.isActive = 1;
-}
-
-// 0x0058D4C8
-void audio::bgm::RefreshWeather()
-{
-    s_BgmWeather.isActive = 1;
-    u8 current = weather::GetCurrentWeather();
-    if (s_BgmWeather.weather == current) {
-        return;
-    }
-    s_BgmWeather.weather = current;
-    s_WeatherDate = *time::GetCurrentDate();
-    s_BgmWeather.state = s_WeatherStates[s_BgmWeather.weather];
-    SoundMgr::SSetRainState(s_BgmWeather.state);
-}
-
-// 0x0058D524
-void audio::bgm::StopWeather()
-{
-    s_BgmWeather.isActive = 0;
-}
-
-// 0x0058D538
-void audio::bgm::UpdateWeather()
-{
-    if (!s_BgmWeather.isActive) {
-        return;
-    }
-    nn::fnd::DateTimeParameters date = *time::GetCurrentDate();
-    if (date.hour == s_WeatherDate.hour && date.day == s_WeatherDate.day && date.month == s_WeatherDate.month &&
-        date.year == s_WeatherDate.year) {
-        return;
-    }
-    u8 current = weather::GetCurrentWeather();
-    if (current != s_BgmWeather.weather) {
-        const u8* states = s_BgmWeather.weather < weather::WEATHER_RAIN ? s_WeatherStatesFromDry : s_WeatherStates;
-        s_BgmWeather.state = states[current];
-        s_BgmWeather.weather = current;
-        SoundMgr::SSetRainState(s_BgmWeather.state);
-    }
-    s_WeatherDate = date;
 }
 
 // 0x007540A4

@@ -1,4 +1,5 @@
 #include "Ac/dAcPlayer_ActionPosition.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerAnnouncement.h"
 #include "field/dFdInfo.h"
 #include "Other/dActor.h"
@@ -11,7 +12,7 @@
 #include "Bs/dBsNpcMgrExtern.h"
 
 // 0x0075AA70 (name is ours)
-void PlayerAction::CompactXZ::GetPosition(nn::math::VEC3* out) const
+void PlayerAction::CompactXZ::GetPosition(ssys::ma::Vec3* out) const
 {
     out->x = static_cast<f32>(x) * 0.25f;
     out->y = 0.0f;
@@ -20,7 +21,7 @@ void PlayerAction::CompactXZ::GetPosition(nn::math::VEC3* out) const
 }
 
 // 0x0075AACC (name is ours)
-void PlayerAction::CompactXZ::GetPositionOnUnit(nn::math::VEC3* out) const
+void PlayerAction::CompactXZ::GetPositionOnUnit(ssys::ma::Vec3* out) const
 {
     out->x = static_cast<f32>(x) * 0.25f;
     out->y = 0.0f;
@@ -29,7 +30,7 @@ void PlayerAction::CompactXZ::GetPositionOnUnit(nn::math::VEC3* out) const
 }
 
 // 0x005D4FD4 (name is ours)
-void CalcThrowSpeed(nn::math::VEC3* out, const nn::math::VEC3* from, const nn::math::VEC3* to, u32 frames, f32 gravity)
+void CalcThrowSpeed(ssys::ma::Vec3* out, const ssys::ma::Vec3* from, const ssys::ma::Vec3* to, u32 frames, f32 gravity)
 {
     CalcMoveSpeed(out, from, to, frames);
     f32 speed = 0.0f;
@@ -42,12 +43,12 @@ void CalcThrowSpeed(nn::math::VEC3* out, const nn::math::VEC3* from, const nn::m
 }
 
 // 0x005D4E20 (name is ours)
-void AddRotatedOffset(nn::math::VEC3* out, const nn::math::VEC3* from, math::Angle16 rotateY,
-                      const nn::math::VEC3* offset)
+void AddRotatedOffset(ssys::ma::Vec3* out, const ssys::ma::Vec3* from, math::Angle16 rotateY,
+                      const ssys::ma::Vec3* offset)
 {
     nn::math::MTX34 mtx(1.0f, 0.0f, 0.0f, from->x, 0.0f, 1.0f, 0.0f, from->y, 0.0f, 0.0f, 1.0f, from->z);
     ssys::ma::RotateY(&mtx, rotateY);
-    nn::math::VEC3 result;
+    ssys::ma::Vec3 result;
     sead::Vector3CalcCtr<f32>::mul(result, mtx, *offset);
     if (out != NULL) {
         *out = result;
@@ -68,7 +69,7 @@ void CalcPositionAtAngle(nn::math::VEC3_* out, const nn::math::VEC3_* from, math
 // 0x005D4F1C (name is ours)
 void CalcPositionTowards(nn::math::VEC3_* out, const nn::math::VEC3_* from, const nn::math::VEC3_* to, f32 distance)
 {
-    nn::math::VEC3 direction;
+    ssys::ma::Vec3 direction;
     direction.x = to->x - from->x;
     direction.y = 0.0f;
     direction.z = to->z - from->z;
@@ -120,7 +121,7 @@ f32 CalcThrowSpeedY(f32 from, f32 to, f32 gravity, u32 frames)
 }
 
 // 0x005D5138 (name is ours)
-void CalcMoveSpeed(nn::math::VEC3* out, const nn::math::VEC3* from, const nn::math::VEC3* to, u32 frames)
+void CalcMoveSpeed(ssys::ma::Vec3* out, const ssys::ma::Vec3* from, const ssys::ma::Vec3* to, u32 frames)
 {
     if (frames == 0) {
         *out = VEC3_ZERO;

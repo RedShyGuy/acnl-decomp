@@ -1,5 +1,6 @@
 #include "Other/dBossMgr.h"
 #include "Bs/dBsNameWindow.h"
+#include "Bs/dBsNpcMgr.h"
 #include "Player/dPlayerWork.h"
 #include "Other/dTownMailSend.h"
 #include "Player/dPlayerApi.h"
@@ -189,11 +190,11 @@ inline s32 SelectCase(u32* index, s32 isFirst)
 } // namespace
 
 // 0x0095EF08 (name is ours)
-u32 IFlowRecept::s_ProcessArg0;
+u32 IFlowRecept::s_ProcessArg0 = 0;
 // 0x0095EF0C (name is ours)
-u32 IFlowRecept::s_ProcessArg1;
+u32 IFlowRecept::s_ProcessArg1 = 0;
 // 0x0095EF10 (name is ours)
-oml::framework::Process* IFlowRecept::s_pProcess;
+oml::framework::Process* IFlowRecept::s_pProcess = NULL;
 
 // 0x005D5CFC (name is ours)
 s32 IFlowRecept::Event100(libms::Flow* flow, const libms::FlowNodeEvent& node)
@@ -829,14 +830,16 @@ s32 IFlowRecept::BranchHour(u32* index, const libms::FlowNodeBranch& node)
     u16 start;
     u16 end;
     node.GetParams(&start, &end);
+    const s32 startHour = start;
+    const s32 endHour = end;
     u32 value = 0;
     if (m_pOwner != NULL) {
         s32 hour = m_pOwner->m_pDate->hour;
-        if (end < start) {
-            if (hour < start && hour >= end) {
+        if (endHour >= startHour) {
+            if (hour < startHour || hour >= endHour) {
                 value = 1;
             }
-        } else if (hour < start || hour >= end) {
+        } else if (hour < startHour && hour >= endHour) {
             value = 1;
         }
     }
@@ -1187,7 +1190,12 @@ void IFlowRecept::ClearSelectedPocketItem()
 s32 IFlowRecept::BranchIsNew3ds(u32* index, const libms::FlowNodeBranch& node)
 {
     (void)node;
-    return SelectCase(index, nn::os::CTR::IsRunOnSnake());
+    if (nn::os::CTR::IsRunOnSnake()) {
+        *index = 0;
+    } else {
+        *index = 1;
+    }
+    return RESULT_DONE;
 }
 
 // 0x005DBA58 (name is ours)
@@ -1231,7 +1239,13 @@ s32 IFlowRecept::BranchBirthday(u32* index, const libms::FlowNodeBranch& node)
 s32 IFlowRecept::Branch29(u32* index, const libms::FlowNodeBranch& node)
 {
     (void)node;
-    return SelectCase(index, netgame::GetNetgameType() == netgame::TYPE_DREAM);
+    s32 result = RESULT_DONE;
+    if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
+        *index = 0;
+    } else {
+        *index = 1;
+    }
+    return result;
 }
 
 // 0x005DBB94 (name is ours)
@@ -1329,7 +1343,12 @@ bool IFlowRecept::LoadFlow(FlowFile* file, const sead::SafeStringBase<char>& nam
 s32 IFlowRecept::Branch32(u32* index, const libms::FlowNodeBranch& node)
 {
     (void)node;
-    return SelectCase(index, PlayerIsOwnSaveValid());
+    if (PlayerIsOwnSaveValid()) {
+        *index = 0;
+    } else {
+        *index = 1;
+    }
+    return RESULT_DONE;
 }
 
 // 0x005DBE18 (name is ours)
@@ -1436,7 +1455,12 @@ s32 IFlowRecept::Branch34(u32* index, const libms::FlowNodeBranch& node)
 s32 IFlowRecept::Branch54(u32* index, const libms::FlowNodeBranch& node)
 {
     node.GetCaseNum();
-    return SelectCase(index, (g_PlayerWork.flags.flags0 & UnknownAAEAD4::FLAG0_UNKNOWN_5) != 0);
+    if ((g_PlayerWork.flags.flags0 & UnknownAAEAD4::FLAG0_UNKNOWN_5) != 0) {
+        *index = 0;
+    } else {
+        *index = 1;
+    }
+    return RESULT_DONE;
 }
 
 // 0x005DC088 (name is ours)
@@ -1473,7 +1497,7 @@ s32 IFlowRecept::Branch43(u32* index, const libms::FlowNodeBranch& node)
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL && player->playerInfo.IsValid()) {
         u32 result = GetTanLevel(&player->playerAppearance);
-        if (result > 7) {
+        if (result >= 8) {
             result = 7;
         }
         value = result;
@@ -1501,7 +1525,12 @@ s32 IFlowRecept::BranchMeowCoupons(u32* index, const libms::FlowNodeBranch& node
 s32 IFlowRecept::Branch15(u32* index, const libms::FlowNodeBranch& node)
 {
     node.GetCaseNum();
-    return SelectCase(index, Func758CDC(&GetGardenPlus()->data));
+    if (Func758CDC(&GetGardenPlus()->data)) {
+        *index = 0;
+    } else {
+        *index = 1;
+    }
+    return RESULT_DONE;
 }
 
 // 0x005DC21C (name is ours)
@@ -1509,7 +1538,12 @@ s32 IFlowRecept::BranchLeapDay(u32* index, const libms::FlowNodeBranch& node)
 {
     (void)node;
     const nn::fnd::DateTimeParameters* date = time::GetCurrentDate();
-    return SelectCase(index, date->month == 2 && date->day == 29);
+    if (date->month == 2 && date->day == 29) {
+        *index = 0;
+    } else {
+        *index = 1;
+    }
+    return RESULT_DONE;
 }
 
 // 0x005DC24C (name is ours)
@@ -1614,7 +1648,12 @@ s32 IFlowRecept::Branch46(u32* index, const libms::FlowNodeBranch& node)
 {
     (void)node;
     SvPlayer* player = PlayerGetOwnSvPlayer();
-    return SelectCase(index, player != NULL && player->playerInfo.IsValid() && player->playerFlags.playerSetNameAndTownName);
+    if (player != NULL && player->playerInfo.IsValid() && player->playerFlags.playerSetNameAndTownName) {
+        *index = 0;
+    } else {
+        *index = 1;
+    }
+    return RESULT_DONE;
 }
 
 // 0x005DC550 (name is ours)
@@ -1647,7 +1686,11 @@ s32 IFlowRecept::Branch28(u32* index, const libms::FlowNodeBranch& node)
 s32 IFlowRecept::Branch13(u32* index, const libms::FlowNodeBranch& node)
 {
     (void)node;
-    *index = BsMenuMgr::s_Result == 0 ? 1 : 0;
+    if (BsMenuMgr::s_Result != 0) {
+        *index = 0;
+    } else {
+        *index = 1;
+    }
     return RESULT_DONE;
 }
 
@@ -1911,14 +1954,24 @@ SvMail* IFlowRecept::vf_0x28(const libms::FlowNodeEvent& node)
 s32 IFlowRecept::Branch159(u32* index, const libms::FlowNodeBranch& node)
 {
     (void)node;
-    return SelectCase(index, Func23CB00());
+    if (Func23CB00()) {
+        *index = 0;
+    } else {
+        *index = 1;
+    }
+    return RESULT_DONE;
 }
 
 // 0x005DCFD4 (name is ours)
 s32 IFlowRecept::Branch161(u32* index, const libms::FlowNodeBranch& node)
 {
     (void)node;
-    return SelectCase(index, SvIsTransferableIdOfConsole());
+    if (SvIsTransferableIdOfConsole()) {
+        *index = 0;
+    } else {
+        *index = 1;
+    }
+    return RESULT_DONE;
 }
 
 // 0x005DCFF8 (name is ours)
@@ -2098,7 +2151,12 @@ s32 IFlowRecept::Branch47(u32* index, const libms::FlowNodeBranch& node)
 s32 IFlowRecept::Branch30(u32* index, const libms::FlowNodeBranch& node)
 {
     (void)node;
-    return SelectCase(index, IsStructurePlaced(79));
+    if (IsStructurePlaced(79)) {
+        *index = 0;
+    } else {
+        *index = 1;
+    }
+    return RESULT_DONE;
 }
 
 // 0x005DD56C (name is ours)
@@ -2149,7 +2207,12 @@ s32 IFlowRecept::OpenTalkMenu(u8 menu)
 s32 IFlowRecept::Branch160(u32* index, const libms::FlowNodeBranch& node)
 {
     (void)node;
-    return SelectCase(index, Func23CBC0());
+    if (Func23CBC0()) {
+        *index = 0;
+    } else {
+        *index = 1;
+    }
+    return RESULT_DONE;
 }
 
 // 0x005DD708 (name is ours)
@@ -2173,7 +2236,11 @@ s32 IFlowRecept::Branch23(u32* index, const libms::FlowNodeBranch& node)
 s32 IFlowRecept::Branch57(u32* index, const libms::FlowNodeBranch& node)
 {
     node.GetCaseNum();
-    *index = g_Byte0x951155 == 0 ? 1 : 0;
+    u32 value = 1;
+    if (BsNpcMgr::s_Unknown951155 != 0) {
+        value = 0;
+    }
+    *index = value;
     return RESULT_DONE;
 }
 
@@ -2193,7 +2260,12 @@ s32 IFlowRecept::Event22(libms::Flow* flow, const libms::FlowNodeEvent& node)
 s32 IFlowRecept::Branch85(u32* index, const libms::FlowNodeBranch& node)
 {
     (void)node;
-    return SelectCase(index, Func150290());
+    if (Func150290()) {
+        *index = 0;
+    } else {
+        *index = 1;
+    }
+    return RESULT_DONE;
 }
 
 // 0x005DD80C (name is ours)
@@ -2211,7 +2283,11 @@ s32 IFlowRecept::Branch31(u32* index, const libms::FlowNodeBranch& node)
     node.GetCaseNum();
     u32 param;
     node.GetParam(&param);
-    *index = GetGardenData()->strcData.GetTownTreeSize() < param ? 1 : 0;
+    if (GetGardenData()->strcData.GetTownTreeSize() >= param) {
+        *index = 0;
+    } else {
+        *index = 1;
+    }
     return RESULT_DONE;
 }
 
@@ -2303,7 +2379,11 @@ s32 IFlowRecept::Event93(libms::Flow* flow, const libms::FlowNodeEvent& node)
 s32 IFlowRecept::Branch80(u32* index, const libms::FlowNodeBranch& node)
 {
     (void)node;
-    *index = m_OpenCount <= 4 ? 1 : 0;
+    if (m_OpenCount > 4) {
+        *index = 0;
+    } else {
+        *index = 1;
+    }
     return RESULT_DONE;
 }
 
@@ -2311,7 +2391,12 @@ s32 IFlowRecept::Branch80(u32* index, const libms::FlowNodeBranch& node)
 s32 IFlowRecept::Branch162(u32* index, const libms::FlowNodeBranch& node)
 {
     (void)node;
-    return SelectCase(index, Func23CB14(&BsMenuMgr::s_Unknown950D70));
+    if (Func23CB14(&BsMenuMgr::s_Unknown950D70)) {
+        *index = 0;
+    } else {
+        *index = 1;
+    }
+    return RESULT_DONE;
 }
 
 // 0x005DDB3C (name is ours)
@@ -2331,7 +2416,12 @@ s32 IFlowRecept::Branch50(u32* index, const libms::FlowNodeBranch& node)
 s32 IFlowRecept::Branch158(u32* index, const libms::FlowNodeBranch& node)
 {
     (void)node;
-    return SelectCase(index, Func23CBF0());
+    if (Func23CBF0()) {
+        *index = 0;
+    } else {
+        *index = 1;
+    }
+    return RESULT_DONE;
 }
 
 // 0x005DDBA8 (name is ours)

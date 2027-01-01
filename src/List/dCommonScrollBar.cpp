@@ -1,4 +1,5 @@
 #include "List/dCommonScrollBar.h"
+#include "ssys/ma/dVec3.h"
 
 #include "Bs/dBsHandCursor.h"
 #include "Bs/dBsMenuMgr.h"
@@ -138,7 +139,8 @@ void CommonScrollBar::UpdateContents()
     for (ContentNode* node = static_cast<ContentNode*>(m_Contents.GetFirst()); node != NULL;
          node = static_cast<ContentNode*>(node->GetNext())) {
         nw::lyt::Pane* pane = node->m_pPane;
-        pane->SetTranslate(nn::math::VEC3(pane->m_Translate.x, node->m_BasePosition.y + m_ScrollRemainder, pane->m_Translate.z));
+        pane->SetTranslate(ssys::ma::Vec3(pane->m_Translate.x, node->m_BasePosition.y + m_ScrollRemainder,
+                                          pane->m_Translate.z));
     }
 }
 
@@ -192,7 +194,7 @@ void CommonScrollBar::UpdateTouch()
             // the thumb is grabbed
             m_IsDragging = true;
             SetThumbSelected(true);
-            const nn::math::VEC3 thumb = GetGlobalPosition(m_pThumb);
+            const ssys::ma::Vec3 thumb = GetGlobalPosition(m_pThumb);
             m_GrabOffset = thumb.y - pos.y;
             SoundMgr::PlaySound(SE_SYS_SCROLL_BAR_ACTIVE, m_ThumbPan);
         } else if (nw::lyt::IsContain(m_pBar, pos)) {
@@ -301,7 +303,7 @@ void CommonScrollBar::Scroll(s32 pos)
         m_Scroll = 0;
     }
     const f32 offset = -(m_Scroll * m_ScrollSpace) / m_ScrollPerUnit;
-    m_pThumb->SetTranslate(nn::math::VEC3(m_pThumb->m_Translate.x, m_ThumbTop + offset, m_pThumb->m_Translate.z));
+    m_pThumb->SetTranslate(ssys::ma::Vec3(m_pThumb->m_Translate.x, m_ThumbTop + offset, m_pThumb->m_Translate.z));
     for (ContentNode* node = static_cast<ContentNode*>(m_Contents.GetFirst()); node != NULL;
          node = static_cast<ContentNode*>(node->GetNext())) {
         node->m_pPane->SetTranslate(node->m_BasePosition);
@@ -401,11 +403,11 @@ void CommonScrollBar::UpdateThumbSize()
     m_pThumbCenter->m_Size = nw::lyt::Size(width, height);
     m_pThumbCenterBounding->m_Size = nw::lyt::Size(width, height);
     const f32 half = height * 0.5f;
-    const nn::math::VEC3 center = m_pThumbCenterShadow->m_Translate;
-    m_pThumbTopShadow->SetTranslate(nn::math::VEC3(center.x, center.y + half, center.z));
-    m_pThumbTopBounding->SetTranslate(nn::math::VEC3(center.x, center.y + half, center.z));
-    m_pThumbBottomShadow->SetTranslate(nn::math::VEC3(center.x, center.y - half, center.z));
-    m_pThumbBottomBounding->SetTranslate(nn::math::VEC3(center.x, center.y - half, center.z));
+    const ssys::ma::Vec3 center = m_pThumbCenterShadow->m_Translate;
+    m_pThumbTopShadow->SetTranslate(ssys::ma::Vec3(center.x, center.y + half, center.z));
+    m_pThumbTopBounding->SetTranslate(ssys::ma::Vec3(center.x, center.y + half, center.z));
+    m_pThumbBottomShadow->SetTranslate(ssys::ma::Vec3(center.x, center.y - half, center.z));
+    m_pThumbBottomBounding->SetTranslate(ssys::ma::Vec3(center.x, center.y - half, center.z));
     m_Layout.Animate();
 }
 
@@ -516,7 +518,7 @@ void CommonScrollBar::InitializeButtons()
 // 0x0029916C
 void CommonScrollBar::MoveHandCursorToThumb()
 {
-    const nn::math::VEC3 pos = GetGlobalPosition(m_pThumb);
+    const ssys::ma::Vec3 pos = GetGlobalPosition(m_pThumb);
     BsHandCursor* cursor = GetHandCursor();
     cursor->m_Position.x = pos.x;
     cursor->m_Position.y = pos.y;
@@ -528,8 +530,8 @@ void CommonScrollBar::OnTouchTrack(const nn::math::VEC2& pos)
 {
     m_IsTrackTouched = true;
     SoundMgr::PlaySound(SE_SYS_SCROLL_BAR_COME, m_ThumbPan);
-    const nn::math::VEC3 thumb = GetGlobalPosition(m_pThumb);
-    MoveThumb(pos.y - thumb.y);
+    const f32 thumbY = GetGlobalPosition(m_pThumb).y;
+    MoveThumb(pos.y - thumbY);
     StartDrag();
     m_GrabOffset = 0.0f;
 }
@@ -859,7 +861,7 @@ void CommonScrollBar::SetSize(ScrollBarSize size)
 void CommonScrollBar::OnDragMove(const nn::math::VEC2& pos)
 {
     const f32 y = pos.y + m_GrabOffset;
-    const nn::math::VEC3 thumb = GetGlobalPosition(m_pThumb);
+    const ssys::ma::Vec3 thumb = GetGlobalPosition(m_pThumb);
     MoveThumb(y - thumb.y);
 }
 
@@ -912,9 +914,12 @@ s32 CommonScrollBar::GetHeldArrow() const
 }
 
 // 0x0071B95C
-nn::math::VEC3 CommonScrollBar::GetGlobalPosition(const nw::lyt::Pane* pane) const
+ssys::ma::Vec3 CommonScrollBar::GetGlobalPosition(const nw::lyt::Pane* pane) const
 {
-    nn::math::VEC3 pos(0.0f, 0.0f, 0.0f);
+    ssys::ma::Vec3 pos;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
     nn::math::ARMv6::VEC3TransformAsm(&pos, &pane->m_GlbMtx, &pos);
     return pos;
 }

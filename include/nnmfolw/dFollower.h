@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "ssys/ma/dVec3.h"
 #include "Road/dRoadSearchCand.h"
 #include "Ac/dAcNpc.h"
 
@@ -15,9 +16,9 @@ namespace nnmfolw {
 // the way from from to to is free: in steps of one unit along the line, the unit and the units beside it (half a unit
 // to the left and to the right) are neither blocked by a field object (SvFgName::Func2FE8D8), nor by Func51FDB8, nor by
 // the rectangles BsNpcMgr::m_UnknownF0F4, nor by an actor of BsNpcMgr::m_ActorUnits
-bool IsStraightWayFree(const nn::math::VEC3* from, const nn::math::VEC3* to); // 0x006A7F64
+bool IsStraightWayFree(const ssys::ma::Vec3* from, const ssys::ma::Vec3* to); // 0x006A7F64
 // the same walk: out is the last free position of the way (false: none, or out is NULL)
-bool FindStraightWayEnd(nn::math::VEC3* out, const nn::math::VEC3* from, const nn::math::VEC3* to); // 0x006A839C
+bool FindStraightWayEnd(ssys::ma::Vec3* out, const ssys::ma::Vec3* from, const ssys::ma::Vec3* to); // 0x006A839C
 
 // the search of the next position towards the player
 class FollowerSearch : public RoadSearchCand<15, 15, IRootLocateRelative>
@@ -33,9 +34,9 @@ public:
     FollowerSearch(); // 0x006A8D58
 
     // the next position on the way from position to goal (false: none, or the target is reached)
-    bool UpdateTarget(nn::math::VEC3* out, const nn::math::VEC3* position, const nn::math::VEC3* goal); // 0x006A87EC
+    bool UpdateTarget(ssys::ma::Vec3* out, const ssys::ma::Vec3* position, const ssys::ma::Vec3* goal); // 0x006A87EC
     // a new target: goal itself when the way is free, else the second unit of the path of the road search (false: none)
-    bool SearchTarget(const nn::math::VEC3* position, const nn::math::VEC3* goal); // 0x006A8924
+    bool SearchTarget(const ssys::ma::Vec3* position, const ssys::ma::Vec3* goal); // 0x006A8924
 
     // (inline) the next node of the path that was found (NULL: none)
     RoadSearchNode* PopPathNode()
@@ -47,7 +48,7 @@ public:
         return node;
     }
 
-    nn::math::VEC3 m_Target; // 0x1208 the position the NPC walks to
+    ssys::ma::Vec3 m_Target; // 0x1208 the position the NPC walks to
     bool m_HasTarget;        // 0x1214 m_Target is a unit of the path
     bool m_IsDirect;         // 0x1215 m_Target is the goal (the way was free)
     u8 _1216[2];
@@ -106,7 +107,7 @@ public:
     // the speed and the kind of the following by the model (always 0)
     s32 Setup(HumanModel* model); // 0x0026AC74
     // the NPC walks to goal and goes in (STATE_GO_TO_GOAL)
-    void SetGoal(const nn::math::VEC3* goal); // 0x0026B3B4
+    void SetGoal(const ssys::ma::Vec3* goal); // 0x0026B3B4
     // the NPC stops (STATE_WAIT)
     void Stop(); // 0x0026B414
     // the state of the frame (false: STATE_WAIT)
@@ -139,7 +140,7 @@ public:
     f32 m_Speed;           // 0x1224 (HumanModel::Func70B860)
     u8 m_Kind;             // 0x1228 (user data "move", KIND_DEFAULT)
     Param m_Param;         // 0x122C
-    nn::math::VEC3 m_Goal; // 0x1250
+    ssys::ma::Vec3 m_Goal; // 0x1250
     u16 m_Timer;           // 0x125C the frames of STATE_GO_TO_GOAL
     u8 m_Step;             // 0x125E Step
     u8 _125F;

@@ -197,11 +197,10 @@ void OnPayloadB(PlayerNo, const void* data, u32 size, u32, u8)
 void OnTransitionRequest(PlayerNo sender, const void* data, u32, u32, u8)
 {
     const StageMgr::TransitionRequest request = *static_cast<const StageMgr::TransitionRequest*>(data);
-    StageMgr& stageMgr = NetGameMgr::s_pInstance->m_StageMgr;
     if (request.isDone) {
-        stageMgr.FinishTransition(sender);
+        NetGameMgr::s_pInstance->m_StageMgr.FinishTransition(sender);
     } else {
-        stageMgr.RequestTransition(sender, static_cast<stage::Name>(request.stage));
+        NetGameMgr::s_pInstance->m_StageMgr.RequestTransition(sender, static_cast<stage::Name>(request.stage));
     }
 }
 
@@ -264,10 +263,9 @@ void OnLockAnswer(PlayerNo sender, const void* data, u32, u32, u8)
 // 0x0018463C (name is ours)
 void OnLockCmd(PlayerNo, const void* data, u32, u32, u8)
 {
-    NetGameMgr* mgr = NetGameMgr::s_pInstance;
     // the command (bits 0-4) and its issuer (bits 5-7)
-    const u8 value = *static_cast<const u8*>(data);
-    LockMgr& lock = mgr->m_LockMgr;
+    const u32 value = *static_cast<const u8*>(data);
+    LockMgr& lock = NetGameMgr::s_pInstance->m_LockMgr;
     lock.m_Action = LockMgr::ACTION_BEGIN;
     lock.m_Cmd = static_cast<LockMgr::Cmd>(value & 0x1F);
     lock.m_CmdIssuePlayer = static_cast<PlayerNo>(value >> 5);
@@ -1531,7 +1529,11 @@ void OnTourScore(PlayerNo, const void* data, u32, u32, u8)
 void OnTourFinished(PlayerNo, const void* data, u32, u32, u8)
 {
     const s32 value = *static_cast<const s32*>(data);
-    TourResult::s_pInstance->m_FinishTime = value <= 0 ? 1 : value + 1;
+    if (value <= 0) {
+        TourResult::s_pInstance->m_FinishTime = 1;
+    } else {
+        TourResult::s_pInstance->m_FinishTime = value + 1;
+    }
 }
 
 // 0x0018624C (name is ours)
@@ -1880,16 +1882,6 @@ struct ConventionPacket
 #pragma pack(pop)
 ASSERT_SIZE(ConventionPacket, 8);
 
-// (inline) two towns / villager references are the same
-inline bool IsSameTown(const SvTownId& a, const SvTownId& b)
-{
-    return a.tid == b.tid && a.region == b.region && std::memcmp(a.dataTownName, b.dataTownName, 18) == 0;
-}
-
-inline bool IsSameNpc(const SvNpcRef& a, const SvNpcRef& b)
-{
-    return a.villagerId == b.villagerId && IsSameTown(a.townData1, b.townData1) && IsSameTown(a.townData2, b.townData2);
-}
 } // namespace
 
 // 0x0018675C (name is ours)

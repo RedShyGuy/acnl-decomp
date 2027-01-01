@@ -4,7 +4,7 @@
 #include "Button/dButtonActionControl.h"
 #include "Button/dButtonActionNode.h"
 #include "nn/math/math_Vector2.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "nw/lyt/lyt_Types.h"
 #include "Other/dMapIcon.h"
 #include "Other/dNameList.h"
@@ -111,7 +111,7 @@ public:
     ssys::ma::lyt::Animation m_Anims[ANIM_NUM];         // 0x000C
     nw::lyt::Pane* m_pListPane;                         // 0x00FC N_list
     nw::lyt::Pane* m_pScalePane;                        // 0x0100 the icons take its alpha and scale (when set)
-    nn::math::VEC3 m_BasePosition;                      // 0x0104 of the list pane
+    ssys::ma::Vec3 m_BasePosition;                      // 0x0104 of the list pane
     MapIcon m_Icons[ROW_NUM];                           // 0x0110
     NameList m_Names[ROW_NUM];                          // 0x169C
     Entry m_Entries[ENTRY_NUM];                         // 0x1CD8

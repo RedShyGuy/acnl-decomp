@@ -1,4 +1,5 @@
 #include "Other/dToolBank.h"
+#include "ssys/ma/dVec3.h"
 #include "ftr/dFtrApi.h"
 #include "Ac/dAcFtr.h"
 #include "Other/dSeadParticle.h"
@@ -65,7 +66,7 @@ inline void BuildMorphAnim(g3d::MorphSkeletalAnim* anim, g3d::SkeletalModel* mod
 }
 
 // (inline) the body of ToolBank::GetFieldItemKind (GetGroundHeightNear has three copies of it)
-inline s32 GetFieldItemKindImpl(const nn::math::VEC3* position)
+inline s32 GetFieldItemKindImpl(const ssys::ma::Vec3* position)
 {
     s32 x;
     s32 z;
@@ -82,7 +83,7 @@ inline s32 GetFieldItemKindImpl(const nn::math::VEC3* position)
 }
 
 // (inline) the height of the ground at unit position for GetGroundHeightNear: the field item there decides the margin
-inline f32 GetHeightWithFieldItem(const nn::math::VEC3* unitPosition, f32 base, f32 height, f32 lowMargin,
+inline f32 GetHeightWithFieldItem(const ssys::ma::Vec3* unitPosition, f32 base, f32 height, f32 lowMargin,
                                                 f32 highMargin)
 {
     const s32 kind = GetFieldItemKindImpl(unitPosition);
@@ -221,7 +222,7 @@ void ToolBank::PlayFloatSplash()
     if (m_SoundStates[slot].m_HasPosition) {
         m_Sounds[slot].StartSound(SE_OBJ_ROD_FLOAT_PICKED);
     }
-    nn::math::VEC3 position = m_FloatPosition;
+    ssys::ma::Vec3 position = m_FloatPosition;
     position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
     SeadParticle::Start(PARTICLE_CG_FSH_FLOATPICK, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
 }
@@ -253,7 +254,7 @@ bool ToolBank::LoadResource(const Keyword& keyword, u32 slot)
 }
 
 // 0x006BF628 (name is ours)
-void ToolBank::SetHookedTarget(const nn::math::VEC3* position)
+void ToolBank::SetHookedTarget(const ssys::ma::Vec3* position)
 {
     m_HookedTarget = *position;
 }
@@ -314,7 +315,7 @@ bool ToolBank::BiteFloatOfPlayer(const netgame::PlayerNo& player)
 }
 
 // 0x00720408 (name is ours)
-void ToolBank::SetHookedTargetOfPlayer(const netgame::PlayerNo& player, const nn::math::VEC3* position)
+void ToolBank::SetHookedTargetOfPlayer(const netgame::PlayerNo& player, const ssys::ma::Vec3* position)
 {
     ToolBank* bank = GetOfPlayer(player);
     if (bank != NULL) {
@@ -332,7 +333,7 @@ void ToolBank::PlayFloatSplashOfPlayer(const netgame::PlayerNo& player)
 }
 
 // 0x00720450 (name is ours)
-bool ToolBank::GetFloatPositionOfPlayer(const netgame::PlayerNo& player, nn::math::VEC3* out)
+bool ToolBank::GetFloatPositionOfPlayer(const netgame::PlayerNo& player, ssys::ma::Vec3* out)
 {
     ToolBank* bank = GetOfPlayer(player);
     if (bank == NULL) {
@@ -345,7 +346,7 @@ bool ToolBank::GetFloatPositionOfPlayer(const netgame::PlayerNo& player, nn::mat
 }
 
 // 0x00720490 (name is ours)
-bool ToolBank::GetFreeFloatPositionOfPlayer(const netgame::PlayerNo& player, nn::math::VEC3* out)
+bool ToolBank::GetFreeFloatPositionOfPlayer(const netgame::PlayerNo& player, ssys::ma::Vec3* out)
 {
     ToolBank* bank = GetOfPlayer(player);
     if (bank == NULL) {
@@ -362,7 +363,7 @@ bool ToolBank::GetFreeFloatPositionOfPlayer(const netgame::PlayerNo& player, nn:
 }
 
 // 0x006BF644 (name is ours)
-s32 ToolBank::GetFieldItemKind(const nn::math::VEC3* position)
+s32 ToolBank::GetFieldItemKind(const ssys::ma::Vec3* position)
 {
     return GetFieldItemKindImpl(position);
 }
@@ -419,33 +420,33 @@ void ToolBank::AddExtrasToScene(s32 sceneIdx)
         }
         // the shadow is shown when the float is high above the ground around it and away from the tip of the rod
         f32 target = 1.0f;
-        nn::math::VEC3 side;
+        ssys::ma::Vec3 side;
         math::Angle16 angle;
         angle.value = m_ActorAngleY.value + 0xC000;
         Func64F96C(&side, &m_FloatPosition, angle, FdInfo::UNIT_WORLD_SIZE_ZF, true);
         side.y = FdInfo::GetHeightOrBgHeight(side, FIELD_NAME_CURRENT);
         bool isNear = m_FloatPosition.y < side.y + 10.0f;
         if (!isNear) {
-            nn::math::VEC3 point;
+            ssys::ma::Vec3 point;
             Func64F96C(&point, &side, m_ActorAngleY, FdInfo::UNIT_WORLD_SIZE_HALF_ZF * 1.2f, true);
             point.y = FdInfo::GetHeightOrBgHeight(point, FIELD_NAME_CURRENT);
             isNear = m_FloatPosition.y < point.y + 10.0f;
         }
         if (!isNear) {
-            nn::math::VEC3 point;
+            ssys::ma::Vec3 point;
             Func64F96C(&point, &side, m_ActorAngleY, FdInfo::UNIT_WORLD_SIZE_ZF * 1.2f, true);
             point.y = FdInfo::GetHeightOrBgHeight(point, FIELD_NAME_CURRENT);
             isNear = m_FloatPosition.y < point.y + 10.0f;
         }
         if (!isNear) {
-            nn::math::VEC3 point;
+            ssys::ma::Vec3 point;
             angle.value = -m_ActorAngleY.value;
             Func64F96C(&point, &side, angle, FdInfo::UNIT_WORLD_SIZE_ZF, true);
             point.y = FdInfo::GetHeightOrBgHeight(point, FIELD_NAME_CURRENT);
             isNear = m_FloatPosition.y < point.y + 10.0f;
         }
         if (!isNear) {
-            nn::math::VEC3 point;
+            ssys::ma::Vec3 point;
             angle.value = -m_ActorAngleY.value;
             Func64F96C(&point, &m_FloatPosition, angle, FdInfo::UNIT_WORLD_SIZE_ZF, true);
             point.y = FdInfo::GetHeightOrBgHeight(point, FIELD_NAME_CURRENT);
@@ -456,10 +457,10 @@ void ToolBank::AddExtrasToScene(s32 sceneIdx)
             static const f32 s_RodDistance = FdInfo::UNIT_WORLD_SIZE_ZF * 0.9f;
             // 0x0095D598 (guard 0x0095D58C)
             static const f32 s_RodDistanceSq = s_RodDistance * s_RodDistance;
-            const nn::math::VEC3 rodTip(m_RodMatrix.m[0][3], m_RodMatrix.m[1][3], m_RodMatrix.m[2][3]);
-            nn::math::VEC3 curved;
+            const ssys::ma::Vec3 rodTip(m_RodMatrix.m[0][3], m_RodMatrix.m[1][3], m_RodMatrix.m[2][3]);
+            ssys::ma::Vec3 curved;
             Func52EA98(&curved, &rodTip);
-            const nn::math::VEC3 diff(m_FloatPosition.x - curved.x, m_FloatPosition.y - curved.y,
+            const ssys::ma::Vec3 diff(m_FloatPosition.x - curved.x, m_FloatPosition.y - curved.y,
                                       m_FloatPosition.z - curved.z);
             if (diff.x * diff.x + diff.z * diff.z < s_RodDistanceSq) {
                 target = 0.0f;
@@ -479,15 +480,15 @@ void ToolBank::AddExtrasToScene(s32 sceneIdx)
 }
 
 // 0x006BFBEC (name is ours)
-bool ToolBank::GetNetPosition(nn::math::VEC3* out, const HumanModel* model)
+bool ToolBank::GetNetPosition(ssys::ma::Vec3* out, const HumanModel* model)
 {
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     nn::math::MTX34 matrix;
     if (model->GetBoneMatrix(&matrix, model->m_BoneIndices[3], false)) {
-        const nn::math::VEC3 local(9.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 0.77f);
-        nn::math::VEC3 world;
+        const ssys::ma::Vec3 local(9.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 0.77f);
+        ssys::ma::Vec3 world;
         sead::Vector3CalcCtr<f32>::mul(world, matrix, local);
-        nn::math::VEC3 curved;
+        ssys::ma::Vec3 curved;
         Func52EA98(&curved, &world);
         position = curved;
     }
@@ -688,13 +689,13 @@ bool ToolBank::Initialize(const Keyword& keyword, u32 slot, bool isReady)
 }
 
 // 0x006C08F4 (name is ours)
-void ToolBank::UpdateWindmill(const nn::math::VEC3* from, const nn::math::VEC3* to, const math::Angle16* angle)
+void ToolBank::UpdateWindmill(const ssys::ma::Vec3* from, const ssys::ma::Vec3* to, const math::Angle16* angle)
 {
     if (!m_IsBoneRotated) {
         m_WindmillVolume = 0;
         return;
     }
-    const nn::math::VEC3 diff(to->x - from->x, to->y - from->y, to->z - from->z);
+    const ssys::ma::Vec3 diff(to->x - from->x, to->y - from->y, to->z - from->z);
     const f32 distance = std::sqrt(diff.x * diff.x + diff.z * diff.z);
     if (distance * distance >= 0.01f) {
         const math::Angle16 direction = Actor::CalcAngleY(from, to);
@@ -734,19 +735,19 @@ void ToolBank::UpdateFrames()
 }
 
 // 0x006C0B04 (name is ours)
-void ToolBank::GetRodTipPosition(nn::math::VEC3* out, const nn::math::MTX34* matrix)
+void ToolBank::GetRodTipPosition(ssys::ma::Vec3* out, const nn::math::MTX34* matrix)
 {
     nn::math::MTX34 tip(*matrix);
     ssys::ma::RotateZ(&tip, math::Angle16::Make(static_cast<u16>(-15359)));
     ssys::ma::RotateX(&tip, math::Angle16::Make(static_cast<u16>(-10239)));
     const nn::math::MTX34 offset(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, -7.0f, 0.0f, 0.0f, 1.0f, 3.5f);
     sead::Matrix34CalcCtr<f32>::multiply(tip, tip, offset);
-    const nn::math::VEC3 position(tip.m[0][3], tip.m[1][3], tip.m[2][3]);
+    const ssys::ma::Vec3 position(tip.m[0][3], tip.m[1][3], tip.m[2][3]);
     Func52EA98(out, &position);
 }
 
 // 0x006C0BD4 (name is ours)
-void ToolBank::HookFloat(const Actor* actor, const nn::math::MTX34* matrix, const nn::math::VEC3* position)
+void ToolBank::HookFloat(const Actor* actor, const nn::math::MTX34* matrix, const ssys::ma::Vec3* position)
 {
     m_FloatPosition.x = position->x;
     m_FloatPosition.y = position->y;
@@ -815,35 +816,35 @@ bool ToolBank::Finalize(const Keyword& keyword, u32 slot)
 }
 
 // 0x006C0E80 (name is ours)
-s32 ToolBank::FindGroundHitOfPlayer(nn::math::VEC3* out, const AcPlayer* player)
+s32 ToolBank::FindGroundHitOfPlayer(ssys::ma::Vec3* out, const AcPlayer* player)
 {
-    return FindGroundHit(out, &player->m_Model, static_cast<const nn::math::VEC3*>(&player->m_Position));
+    return FindGroundHit(out, &player->m_Model, static_cast<const ssys::ma::Vec3*>(&player->m_Position));
 }
 
 // 0x006C0E94 (name is ours)
-s32 ToolBank::FindGroundHit(nn::math::VEC3* out, const HumanModel* model, const nn::math::VEC3* position)
+s32 ToolBank::FindGroundHit(ssys::ma::Vec3* out, const HumanModel* model, const ssys::ma::Vec3* position)
 {
     const f32 unit = FdInfo::UNIT_WORLD_SIZE_XF;
     const f32 headEnd = unit * s_HitHeadEnd;
     const f32 headX = unit * s_HitHeadHalfWidth;
     const f32 headMiddle = (s_HitHeadEnd + s_HitHeadLength) * unit * 0.5f;
-    const nn::math::VEC3 points[7] = {
-        nn::math::VEC3(unit * s_HitPoint0X, 0.0f, unit * s_HitPoint0Z),
-        nn::math::VEC3(headX, -4.0f, headEnd),
-        nn::math::VEC3(headX, 4.0f, headEnd),
-        nn::math::VEC3(headX, -4.0f, headMiddle),
-        nn::math::VEC3(headX, 4.0f, headMiddle),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF * s_HitHandleX, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * s_HitHeadLength),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF * s_HitGripX, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * s_HitGripZ),
+    const ssys::ma::Vec3 points[7] = {
+        ssys::ma::Vec3(unit * s_HitPoint0X, 0.0f, unit * s_HitPoint0Z),
+        ssys::ma::Vec3(headX, -4.0f, headEnd),
+        ssys::ma::Vec3(headX, 4.0f, headEnd),
+        ssys::ma::Vec3(headX, -4.0f, headMiddle),
+        ssys::ma::Vec3(headX, 4.0f, headMiddle),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF * s_HitHandleX, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * s_HitHeadLength),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF * s_HitGripX, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * s_HitGripZ),
     };
     nn::math::MTX34 matrix;
     model->GetBoneMatrix(&matrix, model->m_BoneIndices[3], false);
     s32 index = 0;
-    for (const nn::math::VEC3* point = points; point < &points[7]; point++, index++) {
+    for (const ssys::ma::Vec3* point = points; point < &points[7]; point++, index++) {
         const bool isFirst = point == points;
-        nn::math::VEC3 world;
+        ssys::ma::Vec3 world;
         sead::Vector3CalcCtr<f32>::mul(world, matrix, *point);
-        nn::math::VEC3 curved;
+        ssys::ma::Vec3 curved;
         Func52EA98(&curved, &world);
         f32 height;
         if (!isFirst) {
@@ -895,23 +896,23 @@ void ToolBank::UpdateFloat(const Actor* actor, const nn::math::MTX34* matrix)
 }
 
 // 0x006C122C (name is ours)
-bool ToolBank::GetToolPoints(nn::math::VEC3* point0, nn::math::VEC3* point1, nn::math::VEC3* point2,
-                             nn::math::VEC3* point3, const HumanModel* model)
+bool ToolBank::GetToolPoints(ssys::ma::Vec3* point0, ssys::ma::Vec3* point1, ssys::ma::Vec3* point2,
+                             ssys::ma::Vec3* point3, const HumanModel* model)
 {
     const f32 unit = FdInfo::UNIT_WORLD_SIZE_XF;
     const f32 x = unit * s_HitHeadHalfWidth;
     const f32 far = unit * 0.9f;
     const f32 near = unit * 0.65f;
-    const nn::math::VEC3 farOuter(x, 0.0f, far);
-    const nn::math::VEC3 farInner(x * 0.5f, 0.0f, far);
-    const nn::math::VEC3 nearOuter(x, 0.0f, near);
-    const nn::math::VEC3 nearInner(x * 0.5f, 0.0f, near);
+    const ssys::ma::Vec3 farOuter(x, 0.0f, far);
+    const ssys::ma::Vec3 farInner(x * 0.5f, 0.0f, far);
+    const ssys::ma::Vec3 nearOuter(x, 0.0f, near);
+    const ssys::ma::Vec3 nearInner(x * 0.5f, 0.0f, near);
     nn::math::MTX34 matrix;
     if (!model->GetBoneMatrix(&matrix, model->m_BoneIndices[3], false)) {
         return false;
     }
-    nn::math::VEC3 worldA;
-    nn::math::VEC3 worldB;
+    ssys::ma::Vec3 worldA;
+    ssys::ma::Vec3 worldB;
     sead::Vector3CalcCtr<f32>::mul(worldA, matrix, farInner);
     sead::Vector3CalcCtr<f32>::mul(worldB, matrix, farOuter);
     Func52EA98(point0, &worldA);
@@ -1098,10 +1099,10 @@ s32 ToolBank::LoadResourceSplit(const Keyword& keyword, u32 slot)
 }
 
 // 0x006C1BEC (name is ours)
-void ToolBank::SetSubModelPositions(const nn::math::VEC3* position0, const nn::math::VEC3* position1,
-                                    const nn::math::VEC3* position2)
+void ToolBank::SetSubModelPositions(const ssys::ma::Vec3* position0, const ssys::ma::Vec3* position1,
+                                    const ssys::ma::Vec3* position2)
 {
-    const nn::math::VEC3 positions[3] = {*position0, *position1, *position2};
+    const ssys::ma::Vec3 positions[3] = {*position0, *position1, *position2};
     SubModels& subModels = m_SubModels[GetCurrentSlot()];
     for (u32 i = 0; i < 3; i++) {
         g3d::SkeletalModel* model = &subModels.m_Models[i];
@@ -1124,7 +1125,7 @@ void ToolBank::OnRequest(const Keyword& keyword, u32 slot)
 }
 
 // 0x006C1CB8 (name is ours)
-f32 ToolBank::GetGroundHeight(const nn::math::VEC3* position)
+f32 ToolBank::GetGroundHeight(const ssys::ma::Vec3* position)
 {
     if (!stage::IsKind(stage::KIND_AUTO_CAMP, stage::GetCurrent())) {
         return FdInfo::Func6C8C4C(*position, FIELD_NAME_CURRENT);
@@ -1165,7 +1166,7 @@ f32 ToolBank::GetGroundHeight(const nn::math::VEC3* position)
 }
 
 // 0x006C1E24 (name is ours)
-f32 ToolBank::GetGroundHeightNear(const nn::math::VEC3* position, const nn::math::VEC3* other)
+f32 ToolBank::GetGroundHeightNear(const ssys::ma::Vec3* position, const ssys::ma::Vec3* other)
 {
     const f32 height = GetGroundHeight(position);
     // 0x0095D584 (guard 0x0095D580)
@@ -1196,7 +1197,7 @@ f32 ToolBank::GetGroundHeightNear(const nn::math::VEC3* position, const nn::math
     }
     const f32 radius = FdInfo::UNIT_WORLD_SIZE_XF * 0.6f;
     for (s32 angle = 0; angle < 0x10000; angle += 0x1000) {
-        nn::math::VEC3 point = *position;
+        ssys::ma::Vec3 point = *position;
         point.x += radius * nn::math::CosIdx(static_cast<u16>(angle));
         point.z += radius * nn::math::SinIdx(static_cast<u16>(angle));
         if (isPart) {
@@ -1221,14 +1222,14 @@ void ToolBank::BiteFloat(const Actor* actor, const nn::math::MTX34* matrix)
 // 0x006C21D8 (name is ours)
 void ToolBank::HoldFloat(const Actor* actor, const nn::math::MTX34* matrix, u16 followFrames)
 {
-    m_FloatFollowFrames = followFrames;
+    m_FloatFollowFrames.Set(followFrames);
     ChangeFloatState(FLOAT_STATE_HOLD, actor, matrix);
 }
 
 // 0x006C21F0 (name is ours)
 void ToolBank::UpdateFloatHooked(const Actor* actor, const nn::math::MTX34* matrix)
 {
-    nn::math::VEC3 position = m_HookedTarget;
+    ssys::ma::Vec3 position = m_HookedTarget;
     position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
     if (m_HookedEffect.GetEmitterSet() != NULL) {
         m_HookedEffect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
@@ -1249,9 +1250,9 @@ void ToolBank::UpdateFloatHooked(const Actor* actor, const nn::math::MTX34* matr
         m_HookedDistance = m_HookedMaxDistance;
     }
     const math::Angle16 angle = Actor::CalcAngleY(&m_HookedStart, &m_HookedTarget);
-    nn::math::VEC3 offset(0.0f, 0.0f, m_HookedDistance);
+    ssys::ma::Vec3 offset(0.0f, 0.0f, m_HookedDistance);
     ssys::ma::RotateY(&offset, angle);
-    m_FloatPosition = nn::math::VEC3(m_HookedStart.x + offset.x, m_HookedStart.y + offset.y,
+    m_FloatPosition = ssys::ma::Vec3(m_HookedStart.x + offset.x, m_HookedStart.y + offset.y,
                                      m_HookedStart.z + offset.z);
     if (FdInfo::IsPart95E93ENonZero(m_FloatPosition, FIELD_NAME_CURRENT)) {
         const f32 surface = FdInfo::GetSurfaceHeightEx(m_FloatPosition, FIELD_NAME_CURRENT);
@@ -1267,16 +1268,16 @@ void ToolBank::UpdateFloatHooked(const Actor* actor, const nn::math::MTX34* matr
 }
 
 // 0x006C2488 (name is ours)
-bool ToolBank::GetScoopPosition(nn::math::VEC3* out, const HumanModel* model)
+bool ToolBank::GetScoopPosition(ssys::ma::Vec3* out, const HumanModel* model)
 {
     nn::math::MTX34 matrix;
     if (!model->GetBoneMatrix(&matrix, model->m_BoneIndices[3], false)) {
         return false;
     }
-    const nn::math::VEC3 local(9.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 1.15f);
-    nn::math::VEC3 world;
+    const ssys::ma::Vec3 local(9.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 1.15f);
+    ssys::ma::Vec3 world;
     sead::Vector3CalcCtr<f32>::mul(world, matrix, local);
-    nn::math::VEC3 curved;
+    ssys::ma::Vec3 curved;
     Func52EA98(&curved, &world);
     *out = curved;
     return true;
@@ -1301,8 +1302,8 @@ bool ToolBank::ReleaseBalloon(const math::Angle16* direction)
 }
 
 // 0x006C25DC (name is ours)
-void ToolBank::ThrowFloatToWater(const Actor* actor, const nn::math::MTX34* matrix, const nn::math::VEC3* position,
-                                 const nn::math::VEC3* landing)
+void ToolBank::ThrowFloatToWater(const Actor* actor, const nn::math::MTX34* matrix, const ssys::ma::Vec3* position,
+                                 const ssys::ma::Vec3* landing)
 {
     if (std::fabs(m_FloatPosition.x) <= FLT_EPSILON && std::fabs(m_FloatPosition.z) <= FLT_EPSILON) {
         m_FloatPosition = *position;
@@ -1336,7 +1337,7 @@ void ToolBank::AddSubModelsToScene(bool isShown0, bool isShown1, bool isShown2)
 // 0x006C2724 (name is ours)
 void ToolBank::UpdateFloatSink(const Actor* actor, const nn::math::MTX34* matrix)
 {
-    CountDown(&m_SinkFrames);
+    m_SinkFrames.CountDown();
     const u8 flow = GetAttribute95E83FAt(m_FloatPosition, FIELD_NAME_CURRENT);
     if (flow != FIELD_FLOW_NONE) {
         const u16 angle = flow << 13;
@@ -1345,12 +1346,12 @@ void ToolBank::UpdateFloatSink(const Actor* actor, const nn::math::MTX34* matrix
         m_FloatPosition.x += s_FloatDriftSpeed * sin;
         m_FloatPosition.z += s_FloatDriftSpeed * cos;
     }
-    if (m_SinkFrames == 0) {
+    if (m_SinkFrames.IsDone()) {
         m_SinkSpeed += s_FloatGravity;
         m_FloatPosition.y += m_SinkSpeed;
         const f32 surface = FdInfo::GetSurfaceHeightEx(m_FloatPosition, FIELD_NAME_CURRENT);
         if (m_FloatPosition.y < surface) {
-            m_FloatPosition = nn::math::VEC3(m_FloatPosition.x, surface, m_FloatPosition.z);
+            m_FloatPosition = ssys::ma::Vec3(m_FloatPosition.x, surface, m_FloatPosition.z);
             ChangeFloatState(FLOAT_STATE_FLOAT, actor, matrix);
         }
     }
@@ -1374,7 +1375,7 @@ void ToolBank::UpdateFloatBite(const Actor* actor, const nn::math::MTX34* matrix
             m_FloatTargetRotation.x.value = rotate;
         }
     } else {
-        nn::math::VEC3 position = m_FloatPosition;
+        ssys::ma::Vec3 position = m_FloatPosition;
         position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
         SeadParticle::Start(PARTICLE_CG_FSH_FLOATMISS, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
         ChangeFloatState(FLOAT_STATE_FLOAT, actor, matrix);
@@ -1399,8 +1400,8 @@ void ToolBank::ExitFloatHooked(u32 nextState)
 }
 
 // 0x006C29F8 (name is ours)
-void ToolBank::ThrowFloat(const Actor* actor, const nn::math::MTX34* matrix, const nn::math::VEC3* position,
-                          const nn::math::VEC3* landing)
+void ToolBank::ThrowFloat(const Actor* actor, const nn::math::MTX34* matrix, const ssys::ma::Vec3* position,
+                          const ssys::ma::Vec3* landing)
 {
     if (std::fabs(m_FloatPosition.x) <= FLT_EPSILON && std::fabs(m_FloatPosition.z) <= FLT_EPSILON) {
         m_FloatPosition = *position;
@@ -1415,13 +1416,13 @@ void ToolBank::ThrowFloat(const Actor* actor, const nn::math::MTX34* matrix, con
 void ToolBank::UpdateFloatFall(const Actor* actor, const nn::math::MTX34* matrix)
 {
     const f32 lastY = m_FloatPosition.y;
-    CountDown(&m_FloatFallFrames);
+    m_FloatFallFrames.CountDown();
     m_FloatSpeedY += s_FloatGravity;
     m_FloatPosition.y += m_FloatSpeedY;
     if (m_FloatSpeedY > 0.0f) {
         Func566440(&m_FloatPosition, &m_FloatTarget, 0.08f, 12.0f, 2.0f);
-    } else if (m_FloatFallFrames != 0) {
-        const f32 frames = static_cast<f32>(m_FloatFallFrames);
+    } else if (!m_FloatFallFrames.IsDone()) {
+        const f32 frames = static_cast<f32>(m_FloatFallFrames.Get());
         m_FloatPosition.x += (m_FloatTarget.x - m_FloatPosition.x) / frames;
         m_FloatPosition.z += (m_FloatTarget.z - m_FloatPosition.z) / frames;
     } else {
@@ -1489,7 +1490,7 @@ void ToolBank::SetBoneMatrix(g3d::SkeletalModel* parent, u32 bone)
 }
 
 // 0x006C2D84 (name is ours)
-void ToolBank::ReelFloat(const Actor* actor, const nn::math::MTX34* matrix, const nn::math::VEC3* position)
+void ToolBank::ReelFloat(const Actor* actor, const nn::math::MTX34* matrix, const ssys::ma::Vec3* position)
 {
     m_FloatPosition.x = position->x;
     m_FloatPosition.y = position->y;
@@ -1498,7 +1499,7 @@ void ToolBank::ReelFloat(const Actor* actor, const nn::math::MTX34* matrix, cons
 }
 
 // 0x006C2DB8 (name is ours)
-void ToolBank::FloatFloat(const Actor* actor, const nn::math::MTX34* matrix, const nn::math::VEC3* position)
+void ToolBank::FloatFloat(const Actor* actor, const nn::math::MTX34* matrix, const ssys::ma::Vec3* position)
 {
     m_FloatPosition.x = position->x;
     m_FloatPosition.y = position->y;
@@ -1523,7 +1524,7 @@ void ToolBank::ExitFloatFall(u32 nextState)
     if (nextState != FLOAT_STATE_FLOAT) {
         return;
     }
-    nn::math::VEC3 position = m_FloatPosition;
+    ssys::ma::Vec3 position = m_FloatPosition;
     position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
     SeadParticle::Start(&m_LandEffect, PARTICLE_CG_FSH_FLOATIN, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
     m_LandEffect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
@@ -1558,7 +1559,7 @@ void ToolBank::EnterFloatHooked(const Actor* actor, const nn::math::MTX34* matri
 // 0x006C2FC0 (name is ours)
 void ToolBank::UpdateFloatReel(const Actor* actor, const nn::math::MTX34* matrix)
 {
-    nn::math::VEC3 tip;
+    ssys::ma::Vec3 tip;
     GetRodTipPosition(&tip, matrix);
     const f32 restXZ = Func566440(&m_FloatPosition, &tip, 0.08f, 10.0f, 0.6f);
     const f32 restY = ssys::ma::ChaseScale(&m_FloatPosition.y, tip.y, 0.08f, 10.0f, 0.2f);
@@ -1590,10 +1591,10 @@ void ToolBank::UpdateFloatFloat(const Actor* actor, const nn::math::MTX34* matri
             const u16 angle = flow << 13;
             const f32 sin = nn::math::SinIdx(angle);
             const f32 cos = nn::math::CosIdx(angle);
-            nn::math::VEC3 ahead(m_FloatPosition.x + FdInfo::UNIT_WORLD_SIZE_HALF_XF * sin, m_FloatPosition.y,
+            ssys::ma::Vec3 ahead(m_FloatPosition.x + FdInfo::UNIT_WORLD_SIZE_HALF_XF * sin, m_FloatPosition.y,
                                  m_FloatPosition.z + FdInfo::UNIT_WORLD_SIZE_HALF_XF * cos);
             if (FdInfo::IsPart95E93ENonZero(ahead, FIELD_NAME_CURRENT)) {
-                const nn::math::VEC3 next(m_FloatPosition.x + s_FloatDriftSpeed * sin, m_FloatPosition.y,
+                const ssys::ma::Vec3 next(m_FloatPosition.x + s_FloatDriftSpeed * sin, m_FloatPosition.y,
                                           m_FloatPosition.z + s_FloatDriftSpeed * cos);
                 if (m_FloatPosition.y - FdInfo::GetSurfaceHeightEx(next, FIELD_NAME_CURRENT) > FdInfo::UNIT_WORLD_SIZE_HALF_XF) {
                     m_FloatPosition = next;
@@ -1617,9 +1618,9 @@ void ToolBank::UpdateFloatFloat(const Actor* actor, const nn::math::MTX34* matri
             m_DriftAttribute = flow;
             ssys::ma::ChaseDivide(reinterpret_cast<s16*>(&m_DriftAngle.value), angle, 9, 0x1000, 0x100);
             if (m_DriftFrames == 0 || --m_DriftFrames == 0) {
-                nn::math::VEC3 direction(0.0f, 0.0f, 1.0f);
+                ssys::ma::Vec3 direction(0.0f, 0.0f, 1.0f);
                 ssys::ma::RotateY(&direction, m_DriftAngle);
-                nn::math::VEC3 position = m_FloatPosition;
+                ssys::ma::Vec3 position = m_FloatPosition;
                 position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
                 if (m_DriftEffect.GetEmitterSet() != NULL) {
                     m_DriftEffect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
@@ -1637,15 +1638,15 @@ void ToolBank::UpdateFloatFloat(const Actor* actor, const nn::math::MTX34* matri
 // 0x006C3404 (name is ours)
 void ToolBank::UpdateFloatPullOut(const Actor* actor, const nn::math::MTX34* matrix)
 {
-    CountDown(&m_PullOutFrames);
+    m_PullOutFrames.CountDown();
     m_PullOutSpeedY += s_FloatGravity;
     const f32 dx = m_FloatPosition.x - m_PullOutStart.x;
     const f32 dz = m_FloatPosition.z - m_PullOutStart.z;
     const f32 distance = std::sqrt(dx * dx + dz * dz);
-    if (m_PullOutFrames != 0) {
+    if (!m_PullOutFrames.IsDone()) {
         if (distance > FdInfo::UNIT_WORLD_SIZE_XF * 1.5f) {
-            const f32 scale = 1.0f / static_cast<f32>(m_PullOutFrames);
-            const nn::math::VEC3 step((m_PullOutTarget.x - m_FloatPosition.x) * scale,
+            const f32 scale = 1.0f / static_cast<f32>(m_PullOutFrames.Get());
+            const ssys::ma::Vec3 step((m_PullOutTarget.x - m_FloatPosition.x) * scale,
                                       (m_PullOutTarget.y - m_FloatPosition.y) * scale,
                                       (m_PullOutTarget.z - m_FloatPosition.z) * scale);
             m_FloatPosition.x += step.x;
@@ -1661,8 +1662,8 @@ void ToolBank::UpdateFloatPullOut(const Actor* actor, const nn::math::MTX34* mat
     m_FloatTargetRotation.x.value = 0;
     ssys::ma::ChaseDivide(reinterpret_cast<s16*>(&m_FloatRotation.x.value),
                           static_cast<s16>(m_FloatTargetRotation.x.value), 20, 0x2000, 600);
-    if (m_PullOutFrames == 0) {
-        m_FloatFollowFrames = 0;
+    if (m_PullOutFrames.IsDone()) {
+        m_FloatFollowFrames.Set(0);
         ChangeFloatState(FLOAT_STATE_HOLD, actor, matrix);
     }
 }
@@ -1670,7 +1671,7 @@ void ToolBank::UpdateFloatPullOut(const Actor* actor, const nn::math::MTX34* mat
 // 0x006C3620 (name is ours)
 void ToolBank::EnterFloatSink(const Actor* actor, const nn::math::MTX34* matrix)
 {
-    m_SinkFrames = 60;
+    m_SinkFrames.Set(60);
     m_SinkSpeed = 0.0f;
 }
 
@@ -1679,7 +1680,7 @@ void ToolBank::EnterFloatBite(const Actor* actor, const nn::math::MTX34* matrix)
 {
     m_FloatRotation.x.value = 0;
     m_FloatTargetRotation.x.value = 1024;
-    nn::math::VEC3 position = m_FloatPosition;
+    ssys::ma::Vec3 position = m_FloatPosition;
     position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
     SeadParticle::Start(&m_BiteEffect, PARTICLE_CG_FSH_FLOATHIT, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
     m_BiteEffect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
@@ -1693,11 +1694,11 @@ void ToolBank::EnterFloatBite(const Actor* actor, const nn::math::MTX34* matrix)
 // 0x006C3734 (name is ours)
 void ToolBank::EnterFloatHold(const Actor* actor, const nn::math::MTX34* matrix)
 {
-    if (m_FloatFollowFrames != 0) {
-        nn::math::VEC3 tip;
+    if (!m_FloatFollowFrames.IsDone()) {
+        ssys::ma::Vec3 tip;
         GetRodTipPosition(&tip, matrix);
-        nn::math::VEC3 step(tip.x - m_FloatPosition.x, tip.y - m_FloatPosition.y, tip.z - m_FloatPosition.z);
-        const f32 scale = 1.0f / static_cast<f32>(m_FloatFollowFrames);
+        ssys::ma::Vec3 step(tip.x - m_FloatPosition.x, tip.y - m_FloatPosition.y, tip.z - m_FloatPosition.z);
+        const f32 scale = 1.0f / static_cast<f32>(m_FloatFollowFrames.Get());
         step.x *= scale;
         step.y *= scale;
         step.z *= scale;
@@ -1707,7 +1708,7 @@ void ToolBank::EnterFloatHold(const Actor* actor, const nn::math::MTX34* matrix)
     } else {
         GetRodTipPosition(&m_FloatPosition, matrix);
     }
-    CountDown(&m_FloatFollowFrames);
+    m_FloatFollowFrames.CountDown();
 }
 
 // 0x006C3838 (name is ours)
@@ -1737,7 +1738,7 @@ void ToolBank::ExitFloatPullOut(u32 nextState)
 void ToolBank::EnterFloatFall(const Actor* actor, const nn::math::MTX34* matrix)
 {
     m_FloatSpeedY = CalcThrowSpeedY(m_FloatPosition.y, m_FloatTarget.y, s_FloatGravity, s_FloatFallFrames);
-    m_FloatFallFrames = s_FloatFallFrames;
+    m_FloatFallFrames.Set(s_FloatFallFrames);
     if (m_LandEffect.GetEmitterSet() != NULL) {
         m_LandEffect.Release();
     }
@@ -1750,8 +1751,8 @@ void ToolBank::UpdateFloatCast(const Actor* actor, const nn::math::MTX34* matrix
     m_FloatRotation.y.value -= 1700;
     m_FloatPosition.x += nn::math::SinIdx(m_FloatRotation.y.value) * 2.2f;
     m_FloatPosition.z += nn::math::CosIdx(m_FloatRotation.y.value) * 2.2f;
-    if (m_FloatCastFrames != 0) {
-        CountDown(&m_FloatCastFrames);
+    if (!m_FloatCastFrames.IsDone()) {
+        m_FloatCastFrames.CountDown();
         return;
     }
     if (m_IsFloatInWater) {
@@ -1780,19 +1781,19 @@ void ToolBank::EnterFloatFloat(const Actor* actor, const nn::math::MTX34* matrix
 void ToolBank::EnterFloatPullOut(const Actor* actor, const nn::math::MTX34* matrix)
 {
     const u32 frames = static_cast<u32>(GetAnimFrameSize(m_PullOutAnimId));
-    nn::math::VEC3 offset;
+    ssys::ma::Vec3 offset;
     if (m_PullOutAnimId != HumanAnimName::POLE_PUTBACK_1) {
-        offset = nn::math::VEC3(-14.4110374f, 27.9303284f, -16.5936108f);
+        offset = ssys::ma::Vec3(-14.4110374f, 27.9303284f, -16.5936108f);
     } else {
-        offset = nn::math::VEC3(-9.57147884f, 27.2388f, 1.53687406f);
+        offset = ssys::ma::Vec3(-9.57147884f, 27.2388f, 1.53687406f);
     }
     ssys::ma::RotateY(&offset, actor->m_Rotation.y);
-    m_PullOutTarget = nn::math::VEC3(actor->m_Position.x + offset.x, actor->m_Position.y + offset.y,
+    m_PullOutTarget = ssys::ma::Vec3(actor->m_Position.x + offset.x, actor->m_Position.y + offset.y,
                                     actor->m_Position.z + offset.z);
     m_PullOutStart = m_FloatPosition;
     m_PullOutSpeedY = CalcThrowSpeedY(m_FloatPosition.y, m_PullOutTarget.y, s_FloatGravity, frames);
-    m_PullOutFrames = frames;
-    nn::math::VEC3 position = m_FloatPosition;
+    m_PullOutFrames.Set(frames);
+    ssys::ma::Vec3 position = m_FloatPosition;
     position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
     SeadParticle::Start(&m_PullOutEffect, PARTICLE_CG_FSH_FLOATOUT, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
     m_PullOutEffect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
@@ -1812,7 +1813,7 @@ void ToolBank::SetWindmillTargetSpeed(f32 speed)
 // 0x006C3C74 (name is ours)
 void ToolBank::UpdateFloatSwing(const Actor* actor, const nn::math::MTX34* matrix)
 {
-    nn::math::VEC3 tip;
+    ssys::ma::Vec3 tip;
     GetRodTipPosition(&tip, matrix);
     const f32 restXZ = Func566440(&m_FloatPosition, &tip, 0.22f, 10.0f, 0.6f);
     const f32 restY = ssys::ma::ChaseScale(&m_FloatPosition.y, tip.y, 0.2f, 10.0f, 0.6f);
@@ -1836,13 +1837,13 @@ void ToolBank::ExitFloatSwing(u32 nextState)
 // 0x006C3D4C (name is ours)
 void ToolBank::EnterFloatCast(const Actor* actor, const nn::math::MTX34* matrix)
 {
-    nn::math::VEC3 offset(m_FloatPosition.x - actor->m_Position.x, m_FloatPosition.y - actor->m_Position.y,
+    ssys::ma::Vec3 offset(m_FloatPosition.x - actor->m_Position.x, m_FloatPosition.y - actor->m_Position.y,
                           m_FloatPosition.z - actor->m_Position.z);
     ssys::ma::RotateY(&offset, math::Angle16::Make(static_cast<u16>(-actor->m_Rotation.y.value)));
     m_FloatCastOffset = offset;
     GetRodTipPosition(&m_FloatCastStart, matrix);
     m_FloatPosition = m_FloatCastStart;
-    m_FloatCastFrames = 23;
+    m_FloatCastFrames.Set(23);
     m_FloatRotation.y.value = Actor::CalcAngleY(&m_FloatCastStart, &m_FloatTarget).value - 0x4000;
 }
 
@@ -1948,7 +1949,7 @@ bool ToolBank::GetBoneMatrix(nn::math::MTX34* out, s32 bone) const
 }
 
 // 0x0076F254 (name is ours)
-bool ToolBank::GetBonePosition(nn::math::VEC3* out, s32 bone, bool isCurved) const
+bool ToolBank::GetBonePosition(ssys::ma::Vec3* out, s32 bone, bool isCurved) const
 {
     if (bone < 0) {
         return false;
@@ -1964,7 +1965,7 @@ bool ToolBank::GetBonePosition(nn::math::VEC3* out, s32 bone, bool isCurved) con
 }
 
 // 0x0076F2F4 (name is ours)
-bool ToolBank::TransformByModel(nn::math::VEC3* out, const nn::math::VEC3* position, bool isCurved) const
+bool ToolBank::TransformByModel(ssys::ma::Vec3* out, const ssys::ma::Vec3* position, bool isCurved) const
 {
     const g3d::SkeletalModel* model = GetShownModel();
     if (model == NULL) {
@@ -1978,7 +1979,8 @@ bool ToolBank::TransformByModel(nn::math::VEC3* out, const nn::math::VEC3* posit
 }
 
 // 0x0076F398 (name is ours)
-bool ToolBank::TransformByBone(nn::math::VEC3* out, const char* bone, const nn::math::VEC3* position, bool isCurved) const
+bool ToolBank::TransformByBone(ssys::ma::Vec3* out, const char* bone, const ssys::ma::Vec3* position,
+                               bool isCurved) const
 {
     const g3d::SkeletalModel* model = GetShownModel();
     if (model == NULL) {
@@ -2021,7 +2023,7 @@ bool ToolBank::HasKindFlag() const
 }
 
 // 0x0076F4F0 (name is ours)
-bool ToolBank::GetModelPosition(nn::math::VEC3* out, bool isCurved) const
+bool ToolBank::GetModelPosition(ssys::ma::Vec3* out, bool isCurved) const
 {
     const g3d::SkeletalModel* model = GetShownModel();
     if (model == NULL) {

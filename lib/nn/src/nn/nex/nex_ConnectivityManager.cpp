@@ -44,8 +44,7 @@ void nn::nex::ConnectivityManager::SetRelayPublicAddress()
 nn::nex::ConnectivityManager::~ConnectivityManager()
 {
     if (m_CallContextId != 0) {
-        Core* pCore = Core::GetInstance();
-        ScopedCS lock((pCore != NULL ? pCore->m_pScheduler : NULL)->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
         if (pContext != NULL && pContext->m_State == CallContext::STATE_CALL_IN_PROGRESS) {
             pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(RESULT_CANCELLED), true);

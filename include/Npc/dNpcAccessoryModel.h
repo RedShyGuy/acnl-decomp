@@ -4,7 +4,7 @@
 #include "Other/dGmoLoader.h"
 #include "g3d/dSkeletalModel.h"
 #include "nn/math/math_MTX34.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 namespace ssys {
 namespace ma {
@@ -35,7 +35,7 @@ struct NpcAccessoryModel
     // the model follows its bone of parent
     void Update(g3d::SkeletalModel* parent); // 0x001CC0DC
     // the user data "<name>_t", "<name>_r" (degrees) and "<name>_s" of model (true: one of them)
-    bool ReadTransform(g3d::Model* model, const char* name, nn::math::VEC3* translate, nn::math::VEC3* rotate,
+    bool ReadTransform(g3d::Model* model, const char* name, ssys::ma::Vec3* translate, ssys::ma::Vec3* rotate,
                        f32* scale); // 0x001CC150
 
     g3d::SkeletalModel m_Model;  // 0x00
@@ -57,5 +57,6 @@ struct SvNewYearHats;
 const char* Func117820(u16 kind); // 0x00117820
 // the hat index (0 or 1) of the hats of the New Year (the empty item for 2 or more)
 // the transformation of an accessory in the loaded GMO data (meaning unknown)
-void Func1AAFF8(void* data, const char* name, nn::math::VEC3* translate, nn::math::VEC3* rotate, f32* scale); // 0x001AAFF8
+void Func1AAFF8(void* data, const char* name, ssys::ma::Vec3* translate, ssys::ma::Vec3* rotate,
+                f32* scale); // 0x001AAFF8
 

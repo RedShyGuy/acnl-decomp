@@ -81,8 +81,8 @@ struct SvMuseum {
     u8 GetDonor(const SvFgName& item) const; // 0x0076E684
     // whether the item is donated (GetDonor is not 0)
     bool IsDonated(const SvFgName& item) const; // 0x0076D8A8
-    // the date of the donation of an item (year in the low half, then month and day; game code, not decompiled yet)
-    u32 GetDonationDate(const SvFgName& item) const; // 0x0076DD84
+    // the date of the donation of an item (2012-01-01 for an item without a place in the museum)
+    SvDate GetDonationDate(const SvFgName& item) const; // 0x0076DD84
     // (a member: the original gets the kind and index in r1/r2; this is not used)
     bool HasPlace(u8 kind, u32 index) const; // 0x0076E730
     // whether the item of a kind and index is donated (false without a place in the museum)
@@ -106,19 +106,30 @@ struct SvMuseum {
 
     // the donor of a donation that was made by a player who was removed from the town (name is ours)
     static const u8 DONOR_FORMER = 5;
-    // the places of the groups in donationDates and donations: fossils 67, fish 72, sea creatures 30, insects 72, pictures
-    // 25, sculptures 8 (names are ours)
+    // the numbers of the items of the groups (names are ours)
     enum {
-        FOSSIL_FIRST = 0,
-        FISH_FIRST = 67,
-        DIVE_FISH_FIRST = 139,
-        INSECT_FIRST = 169,
-        PICTURE_FIRST = 241,
-        SCULPTURE_FIRST = 266,
+        FOSSIL_NUM = 67,
+        FISH_NUM = 72,
+        DIVE_FISH_NUM = 30,
+        INSECT_NUM = 72,
+        PICTURE_NUM = 25,
+        SCULPTURE_NUM = 8,
     };
 
-    /* 0x0000 */ SvDate donationDates[0x112];
-    /* 0x0448 */ u8 donations[0x112];
+    // the dates of the donations of the groups
+    /* 0x0000 */ SvDate fossilDates[FOSSIL_NUM];
+    /* 0x010C */ SvDate fishDates[FISH_NUM];
+    /* 0x022C */ SvDate diveFishDates[DIVE_FISH_NUM];
+    /* 0x02A4 */ SvDate insectDates[INSECT_NUM];
+    /* 0x03C4 */ SvDate pictureDates[PICTURE_NUM];
+    /* 0x0428 */ SvDate sculptureDates[SCULPTURE_NUM];
+    // the donors of the groups (0: no donation, else save number + 1 or DONOR_FORMER)
+    /* 0x0448 */ u8 fossilDonors[FOSSIL_NUM];
+    /* 0x048B */ u8 fishDonors[FISH_NUM];
+    /* 0x04D3 */ u8 diveFishDonors[DIVE_FISH_NUM];
+    /* 0x04F1 */ u8 insectDonors[INSECT_NUM];
+    /* 0x0539 */ u8 pictureDonors[PICTURE_NUM];
+    /* 0x0552 */ u8 sculptureDonors[SCULPTURE_NUM];
     /* 0x055A */ u8 pad_0x55A[2];
     /* 0x055C */ SvMuseumExhibit exhibits[4];
 };

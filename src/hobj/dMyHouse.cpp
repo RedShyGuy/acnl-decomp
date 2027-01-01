@@ -24,7 +24,7 @@ inline void MyHouse::ApplyWallColor()
 }
 
 // 0x00533CA8 slot 0x14 (name is ours)
-void MyHouse::Update(const nn::math::VEC3* world, bool isPaused)
+void MyHouse::Update(const ssys::ma::Vec3* world, bool isPaused)
 {
     m_Door.Update(world, isPaused);
 }
@@ -107,7 +107,7 @@ bool MyHouse::Load()
 }
 
 // 0x005346E4 (name is ours)
-void MyHouse::Initialize(const SvHouseExterior* exterior, const nn::math::VEC3* world)
+void MyHouse::Initialize(const SvHouseExterior* exterior, const ssys::ma::Vec3* world)
 {
     sead::Heap* parent = HeapInit::s_pStrcHeap;
     m_Allocator.CreateExpHeap(0x1600, parent, "hobj::MyHouse::Allocator", sead::Heap::HEAP_DIRECTION_FORWARD, false);

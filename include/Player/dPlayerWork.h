@@ -47,16 +47,10 @@ ASSERT_SIZE(PlayerStartPosition, 0x14);
 class PlayerStartInfo
 {
 public:
-    // (inline; the same as Reset)
-    PlayerStartInfo() { ResetInline(); }
+    PlayerStartInfo() { Reset(); }
 
-    void Reset(); // 0x005C03C0
-    void Set(stage::Name name, u32 hostAction, u32 guestAction, const PlayerStartPosition& position0,
-             const PlayerStartPosition& position1, const PlayerStartPosition& position2,
-             const PlayerStartPosition& position3); // 0x005C02FC
-
-    // (inline) the body of Reset
-    void ResetInline()
+    // 0x005C03C0 (name is ours)
+    void Reset()
     {
         for (u32 i = 0; i < 4; i++) {
             m_Positions[i].position = VEC3_ZERO;
@@ -67,6 +61,9 @@ public:
         m_GuestAction = PlayerAction::IDLE;
         m_HostAction = PlayerAction::IDLE;
     }
+    void Set(stage::Name name, u32 hostAction, u32 guestAction, const PlayerStartPosition& position0,
+             const PlayerStartPosition& position1, const PlayerStartPosition& position2,
+             const PlayerStartPosition& position3); // 0x005C02FC
 
     PlayerStartPosition m_Positions[4]; // 0x00
     stage::Name m_Stage;                // 0x50

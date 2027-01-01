@@ -1391,7 +1391,7 @@ void BsSvMgr::SaveStep::Step_StartSaveAllNet()
 // 0x0060B5E0 (name is ours, "終了")
 void BsSvMgr::SaveStep::Step_EndAll()
 {
-    m_pOwner->ChangeInline(&BsSvMgr::State_None);
+    m_pOwner->Change(&BsSvMgr::State_None);
 }
 
 // the step machine and the common steps of SvStep for SaveStep (ARMCC put them in the template area)

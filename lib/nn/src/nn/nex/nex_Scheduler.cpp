@@ -512,15 +512,18 @@ bool nn::nex::Scheduler::GetTotalNumberOfJobs()
 }
 
 // 0x007E44E8 | fefates:bytes [tier B]
-template <>
-qChain<Job*, DefaultChainPolicy<Job*> >::iterator qChain<Job*, DefaultChainPolicy<Job*> >::erase(iterator it)
-{
-    return EraseInline(it);
-}
+template qChain<Job*, DefaultChainPolicy<Job*> >::iterator qChain<Job*, DefaultChainPolicy<Job*> >::erase(iterator it);
 
 // 0x007E45D0
 // 0x007E4560 (deleting dtor)
 template qChain<Job*, DefaultChainPolicy<Job*> >::~qChain();
+
+// 0x003D7A2C | fefates:callseq [tier C]
+Scheduler* nn::nex::Scheduler::GetInstance()
+{
+    Core* pCore = Core::GetInstance();
+    return pCore != NULL ? pCore->m_pScheduler : NULL;
+}
 
 } // namespace nex
 } // namespace nn

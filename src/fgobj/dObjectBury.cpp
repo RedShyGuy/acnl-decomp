@@ -1,4 +1,5 @@
 #include "fgobj/dObjectBury.h"
+#include "ssys/ma/dVec3.h"
 #include "fgobj/fgobj_Api.h"
 
 namespace fgobj {
@@ -65,14 +66,14 @@ s32 fgobj::ObjectBury::Execute()
             goto finish;
         }
         scale = s_BuryScales[SHRINK_FRAME_NUM - 1 - frame];
-        nn::math::VEC3 scales(scale, scale, scale);
+        ssys::ma::Vec3 scales(scale, scale, scale);
         m_Model.SetScale(scales);
         m_Model.Update();
         m_Frame++;
         return EXECUTE_CONTINUE;
     }
     {
-        nn::math::VEC3 scales(scale, scale, scale);
+        ssys::ma::Vec3 scales(scale, scale, scale);
         m_Model.SetScale(scales);
         m_Model.Update();
         return EXECUTE_CONTINUE;

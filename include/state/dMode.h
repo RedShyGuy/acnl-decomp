@@ -121,9 +121,7 @@ public:
 
     // the state becomes func if the table has it (its transition is called once; name is ours; copies per T in the
     // template area)
-    void Change(Func func) { ChangeInline(func); }
-    // (the same; ARMCC embedded it where the machine is used in the file of T, e.g. BsSvMgr::State_Wait)
-    inline void ChangeInline(Func func)
+    void Change(Func func)
     {
         Func state = NULL;
         Func transition = NULL;

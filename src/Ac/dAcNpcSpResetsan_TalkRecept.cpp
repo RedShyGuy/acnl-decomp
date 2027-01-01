@@ -229,7 +229,7 @@ s32 AcNpcSpResetsan::TalkRecept::EventPlSelectAppear()
     case 0:
         QuitTalk(false);
         other->m_Unknown2884 = 0;
-        camera::SetSettingAt(reinterpret_cast<const nn::math::VEC3*>(&npc->m_Position), CAMERA_SETTING_PL_SELECT, 0, 0);
+        camera::SetSettingAt(reinterpret_cast<const ssys::ma::Vec3*>(&npc->m_Position), CAMERA_SETTING_PL_SELECT, 0, 0);
         NextEventState();
         break;
     case 1:
@@ -282,7 +282,7 @@ s32 AcNpcSpResetsan::TalkRecept::EventPlSelectExit()
         // (after the fade of Calc)
         if (npc->m_PlSelectFade == 0 && !npc->m_IsPlSelectFadeIn) {
             other->m_Unknown2884 = 1;
-            camera::SetSettingAt(reinterpret_cast<const nn::math::VEC3*>(&other->m_Position), CAMERA_SETTING_PL_SELECT,
+            camera::SetSettingAt(reinterpret_cast<const ssys::ma::Vec3*>(&other->m_Position), CAMERA_SETTING_PL_SELECT,
                                  0, 0);
             NextEventState();
         }

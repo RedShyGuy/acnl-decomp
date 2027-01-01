@@ -29,7 +29,7 @@ const u32 INITIAL_CAPACITY = 16;
 // 0x0039E2A8 (name is ours)
 bool nn::nex::TransportStreamManager::RegisterStream(nn::nex::Stream* pStream, unsigned char port, unsigned char* pPort)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     u8 key;
     if (port == 0) {
         // the highest free port
@@ -65,7 +65,7 @@ bool nn::nex::TransportStreamManager::RegisterStream(nn::nex::Stream* pStream, u
 // 0x0039E654
 bool nn::nex::TransportStreamManager::UnregisterStream(nn::nex::Stream::Type type, unsigned char port)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     u8 key = MakeKey(type, port);
     if (FindStream(key) == NULL) {
         return false;
@@ -86,7 +86,7 @@ void nn::nex::TransportStreamManager::DispatchPacket(nn::nex::Packet* pPacket)
     if (pStream == NULL) {
         // (the streams were logged)
         {
-            ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+            ScopedCS lock(Core::GetScheduler()->m_Lock);
             for (Entry* pEntry = m_Streams.begin(); pEntry != m_Streams.end(); pEntry++) {
                 // nothing to do
             }
@@ -118,7 +118,7 @@ void nn::nex::TransportStreamManager::DispatchPacket(nn::nex::Packet* pPacket)
 nn::nex::Stream* nn::nex::TransportStreamManager::FindStream(const unsigned char& key)
 {
     if (Core::s_IsThreadSafe) {
-        ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS lock(Core::GetScheduler()->m_Lock);
         Entry* pEntry = FindEntry(key);
         return pEntry != m_Streams.end() ? pEntry->m_pStream : NULL;
     }

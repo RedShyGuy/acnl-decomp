@@ -1,4 +1,5 @@
 #include "field/dFieldQuery.h"
+#include "ssys/ma/dVec3.h"
 
 #include "Ac/dAcFtrExtern.h"
 #include "Ac/dAcNpcSpShopExtern.h"
@@ -82,18 +83,18 @@ inline bool IsPlayerHouseField(u32 field)
 }
 
 // the center and eight points at radius around it (north first, clockwise seen from above)
-inline void MakeCirclePoints(nn::math::VEC3* points, const nn::math::VEC3& center, f32 radius)
+inline void MakeCirclePoints(ssys::ma::Vec3* points, const ssys::ma::Vec3& center, f32 radius)
 {
     const f32 diagonal = radius * 0.70710677f;
     points[0] = center;
-    points[1] = nn::math::VEC3(center.x, center.y, center.z + radius);
-    points[2] = nn::math::VEC3(center.x + diagonal, center.y, center.z + diagonal);
-    points[3] = nn::math::VEC3(center.x + radius, center.y, center.z);
-    points[4] = nn::math::VEC3(center.x + diagonal, center.y, center.z - diagonal);
-    points[5] = nn::math::VEC3(center.x, center.y, center.z - radius);
-    points[6] = nn::math::VEC3(center.x - diagonal, center.y, center.z - diagonal);
-    points[7] = nn::math::VEC3(center.x - radius, center.y, center.z);
-    points[8] = nn::math::VEC3(center.x - diagonal, center.y, center.z + diagonal);
+    points[1] = ssys::ma::Vec3(center.x, center.y, center.z + radius);
+    points[2] = ssys::ma::Vec3(center.x + diagonal, center.y, center.z + diagonal);
+    points[3] = ssys::ma::Vec3(center.x + radius, center.y, center.z);
+    points[4] = ssys::ma::Vec3(center.x + diagonal, center.y, center.z - diagonal);
+    points[5] = ssys::ma::Vec3(center.x, center.y, center.z - radius);
+    points[6] = ssys::ma::Vec3(center.x - diagonal, center.y, center.z - diagonal);
+    points[7] = ssys::ma::Vec3(center.x - radius, center.y, center.z);
+    points[8] = ssys::ma::Vec3(center.x - diagonal, center.y, center.z + diagonal);
 }
 
 const u32 CIRCLE_POINT_NUM = 9;
@@ -246,13 +247,13 @@ SvPlayer* Func6F91F4(u32 stage)
 }
 
 // 0x006F92D4
-bool IsNearWaterFall(const nn::math::VEC3* position)
+bool IsNearWaterFall(const ssys::ma::Vec3* position)
 {
     BsBgSeMgr* mgr = BsBgSeMgr::GetInstance();
     if (mgr == NULL) {
         return false;
     }
-    const nn::math::VEC3 fall = mgr->GetNearestFallPosition(position);
+    const ssys::ma::Vec3 fall = mgr->GetNearestFallPosition(position);
     // 0x00953720 (guard 0x0095371C)
     static f32 s_MaxDistanceSq = (FdInfo::UNIT_WORLD_SIZE_XF * 4.0f) * (FdInfo::UNIT_WORLD_SIZE_XF * 4.0f);
     const f32 dx = position->x - fall.x;
@@ -261,7 +262,7 @@ bool IsNearWaterFall(const nn::math::VEC3* position)
 }
 
 // 0x006F9384 (name is ours)
-bool IsNearPart95E93EValue1(const nn::math::VEC3* position, s32 unitRadius)
+bool IsNearPart95E93EValue1(const ssys::ma::Vec3* position, s32 unitRadius)
 {
     const Vector2i unit = FdInfo::ToUnit(*position);
     Vector2i min(unit);
@@ -301,24 +302,24 @@ bool IsNearPart95E93EValue1(const nn::math::VEC3* position, s32 unitRadius)
 }
 
 // 0x006F95A8 (name is ours)
-bool Func6F95A8(nn::math::VEC3* out, const nn::math::VEC3* position, math::Angle16 angle, u32 steps, f32 distance,
+bool Func6F95A8(ssys::ma::Vec3* out, const ssys::ma::Vec3* position, math::Angle16 angle, u32 steps, f32 distance,
                 f32 radius)
 {
     if (steps == 0) {
         return false;
     }
     const f32 step = distance / static_cast<f32>(steps);
-    nn::math::VEC3 direction(0.0f, 0.0f, 1.0f);
+    ssys::ma::Vec3 direction(0.0f, 0.0f, 1.0f);
     ssys::ma::RotateY(&direction, angle);
     for (s32 i = steps; i >= 0; i--) {
         const f32 offset = step * static_cast<f32>(i);
-        nn::math::VEC3 center(position->x + direction.x * offset, position->y + direction.y * offset,
+        ssys::ma::Vec3 center(position->x + direction.x * offset, position->y + direction.y * offset,
                               position->z + direction.z * offset);
-        nn::math::VEC3 points[CIRCLE_POINT_NUM];
+        ssys::ma::Vec3 points[CIRCLE_POINT_NUM];
         MakeCirclePoints(points, center, radius);
         u32 j;
         for (j = 0; j < CIRCLE_POINT_NUM; j++) {
-            const nn::math::VEC3 point = points[j];
+            const ssys::ma::Vec3 point = points[j];
             if (!FdInfo::IsPart95E93ENonZero(point, FIELD_NAME_CURRENT)) {
                 break;
             }
@@ -349,7 +350,7 @@ SvPlayerHouse* GetHouseOfStage(stage::Name name)
 }
 
 // 0x006F97EC (name is ours)
-void Func6F97EC(nn::math::VEC3* min, nn::math::VEC3* max)
+void Func6F97EC(ssys::ma::Vec3* min, ssys::ma::Vec3* max)
 {
     // the rectangles {min z, max z, min x, max x}: the town with the sea on the left / on the right, the tours in the
     // states 2 and 1, the island
@@ -444,12 +445,12 @@ void Func6F9A68(Field* field, g3d::ResourceLoader* loader)
 }
 
 // 0x006F9D80
-bool Func6F9D80(const nn::math::VEC3* position, f32 radius)
+bool Func6F9D80(const ssys::ma::Vec3* position, f32 radius)
 {
-    nn::math::VEC3 points[CIRCLE_POINT_NUM];
+    ssys::ma::Vec3 points[CIRCLE_POINT_NUM];
     MakeCirclePoints(points, *position, radius);
     for (u32 i = 0; i < CIRCLE_POINT_NUM; i++) {
-        const nn::math::VEC3 point = points[i];
+        const ssys::ma::Vec3 point = points[i];
         if (!FdInfo::IsPart95E93ENonZero(point, FIELD_NAME_CURRENT)) {
             return false;
         }
@@ -494,7 +495,7 @@ u8 Func6F9FE4(u8 field)
 }
 
 // 0x006F9FF4 (name is ours)
-void GetAutoCampAcrePositionIfAny(nn::math::VEC3* position)
+void GetAutoCampAcrePositionIfAny(ssys::ma::Vec3* position)
 {
     if (position == NULL) {
         return;
@@ -503,7 +504,7 @@ void GetAutoCampAcrePositionIfAny(nn::math::VEC3* position)
     for (s32 z = 0; z < 6; z++) {
         for (s32 x = 0; x < 7; x++) {
             if (IsAutoCampAcre(Func75EBB4(townMap, x, z))) {
-                nn::math::VEC3 found;
+                ssys::ma::Vec3 found;
                 FindAutoCampAcrePosition(&found);
                 *position = found;
                 return;
@@ -573,7 +574,7 @@ FieldName GetFieldName(stage::Name name)
 }
 
 // 0x006FA28C (name is ours)
-void FindAutoCampAcrePosition(nn::math::VEC3* out)
+void FindAutoCampAcrePosition(ssys::ma::Vec3* out)
 {
     if (out == NULL) {
         return;
@@ -586,14 +587,14 @@ void FindAutoCampAcrePosition(nn::math::VEC3* out)
         for (s32 x = 0; x < 7; x++) {
             const u16* acre = Func75EBB4(townMap, x, z);
             if (*acre == AUTO_CAMP_ACRE_WEST) {
-                nn::math::VEC3 position;
+                ssys::ma::Vec3 position;
                 FdInfo::ToWorldOfBlock(&position, x, z);
                 position.z += FdInfo::BLOCK_WORLD_SIZE_HALF_ZF;
                 *out = position;
                 return;
             }
             if (*acre == AUTO_CAMP_ACRE_EAST) {
-                nn::math::VEC3 position;
+                ssys::ma::Vec3 position;
                 FdInfo::ToWorldOfBlock(&position, x, z);
                 position.x += FdInfo::BLOCK_WORLD_SIZE_XF;
                 position.z += FdInfo::BLOCK_WORLD_SIZE_HALF_ZF;
@@ -908,7 +909,7 @@ u32 GetHouseOwner(stage::Name name)
 }
 
 // 0x006FAF80 (name is ours)
-void GetAutoCampPositionIfAny(nn::math::VEC3* out)
+void GetAutoCampPositionIfAny(ssys::ma::Vec3* out)
 {
     if (out == NULL) {
         return;
@@ -1094,7 +1095,7 @@ void Func6FB5C0(FieldRect* rect)
     }
     s32 x = 0;
     s32 z = 0;
-    FdInfo::ToUnit(x, z, *static_cast<const nn::math::VEC3*>(GetAutoCampPosition()));
+    FdInfo::ToUnit(x, z, *static_cast<const ssys::ma::Vec3*>(GetAutoCampPosition()));
     rect->Set(Vector2i(x - 3, z - 4), Vector2i(x + 3, z + 4));
 }
 
@@ -1203,7 +1204,7 @@ bool Func6FBAB8(s32 x, s32 z)
     FieldRect rect;
     s32 unitX = 0;
     s32 unitZ = 0;
-    FdInfo::ToUnit(unitX, unitZ, *static_cast<const nn::math::VEC3*>(GetAutoCampPosition()));
+    FdInfo::ToUnit(unitX, unitZ, *static_cast<const ssys::ma::Vec3*>(GetAutoCampPosition()));
     rect.Set(Vector2i(unitX - 3, unitZ - 4), Vector2i(unitX + 3, unitZ + 4));
     return rect.Contains(Vector2i(x, z));
 }
@@ -1360,7 +1361,7 @@ void Func6FBF80(FieldRect* rect)
     }
     s32 x = 0;
     s32 z = 0;
-    FdInfo::ToUnit(x, z, *static_cast<const nn::math::VEC3*>(GetAutoCampPosition()));
+    FdInfo::ToUnit(x, z, *static_cast<const ssys::ma::Vec3*>(GetAutoCampPosition()));
     rect->Set(Vector2i(x - 1, z - 5), Vector2i(x + 1, z + 5));
 }
 
@@ -1460,7 +1461,7 @@ u8 GetAttribute95EC3BAt(s32 x, s32 z, FieldName field)
 }
 
 // 0x005CEBFC (name is ours)
-u8 GetAttribute95E93EAt(const nn::math::VEC3& wpos, FieldName field)
+u8 GetAttribute95E93EAt(const ssys::ma::Vec3& wpos, FieldName field)
 {
     return GetAttribute95E93E(FdInfo::GetPartAttribute(wpos, field));
 }
@@ -1527,7 +1528,7 @@ bool HasAttributeFlag04At(s32 x, s32 z, FieldName field)
 }
 
 // 0x005CED78 (name is ours)
-u8 GetAttribute95E83FAt(const nn::math::VEC3& wpos, FieldName field)
+u8 GetAttribute95E83FAt(const ssys::ma::Vec3& wpos, FieldName field)
 {
     return GetAttribute95E83F(FdInfo::GetPartAttribute(wpos, field));
 }

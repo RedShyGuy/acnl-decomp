@@ -2,7 +2,7 @@
 
 #include "Other/dFormatBuffer.h"
 #include "Other/dTextureImage.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 namespace {
 // the colors of the picker
@@ -19,7 +19,7 @@ u8 PickerMono::Pick()
     const u8 color = m_Colors[index];
     AttachCursor();
     const f32 width = m_pPicture->m_Size.width;
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     position.x = width * ((index + 0.5f) * (1.0f / COLOR_NUM)) - width * 0.5f;
     m_pCursor->m_pAll->SetTranslate(position);
     SetCursorColor(color);

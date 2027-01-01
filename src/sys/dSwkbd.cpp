@@ -26,7 +26,6 @@ const u16 CHAR_CARRIAGE_RETURN = 0xE06D;
 const u16 CHAR_FORM_FEED = 0xE06E;
 } // namespace
 
-namespace sys {
 // 0x0095F0E8
 bool g_Unknown95F0E8 = false;
 // 0x0095F0E9
@@ -34,11 +33,13 @@ bool g_IsFinished = false;
 // 0x0095F0EA
 bool g_IsBufferOwned = true;
 // 0x0095F0EB
-u8 g_KeyboardKind = KEYBOARD_KIND_NONE;
+u8 g_KeyboardKind = sys::KEYBOARD_KIND_NONE;
+// 0x0095F0EC
+bool g_Unknown95F0EC = true;
 // 0x0095F100
 LMS_MessageBinary* g_pMessage = NULL;
 // 0x0095F104
-const MessageStyleBlock* g_pMessageStyles = NULL;
+const sys::MessageStyleBlock* g_pMessageStyles = NULL;
 // 0x0095F108
 wchar_t* g_pInitialText = NULL;
 // 0x0095F10C
@@ -50,31 +51,33 @@ s32 g_Unknown95F114 = 0;
 // 0x0095F118
 s32 g_ForbiddenCharNum = 0;
 // 0x0095F11C
-TextManager* g_pTextManager = NULL;
+sys::TextManager* g_pTextManager = NULL;
 // 0x0095F120
 s32 g_LineNum = 1;
 // 0x0095F1D8
-f32 g_Unknown95F1D8[2] = {0.0f, 0.0f};
+f32 g_Unknown95F1D8[2];
 // 0x00AD7140
-KeyboardParam g_KeyboardParam;
+sys::KeyboardParam g_KeyboardParam;
 // 0x00AD75C0
 u16 g_ForbiddenChars[32];
 // 0x00AD7540
-KeyboardSetting g_KeyboardSetting;
+sys::KeyboardSetting g_KeyboardSetting;
 // 0x00AD7580
-KeyboardSetting g_SavedKeyboardSetting;
+sys::KeyboardSetting g_SavedKeyboardSetting;
 // 0x00AD6F68
 ssys::ma::LoadSplit g_MessageFile;
 // 0x00AD7054
 ssys::ma::LoadSplit g_StyleFile;
 
+namespace sys {
 // 0x00523F60
 bool IsDigitChar(u16 c)
 {
     if ((g_KeyboardParam.flags & KeyboardParam::FLAG_DIGITS) == 0 || g_KeyboardParam.maxDigits != 0) {
         return false;
     }
-    if ((c >= '0' && c <= '9') || (c >= 0xFF10 && c <= 0xFF19) || (c >= 0x2070 && c <= 0x2079) || (c >= 0x2080 && c <= 0x2089) ||
+    if ((c >= '0' && c <= '9') || (c >= 0xFF10 && c <= 0xFF19) || (c >= 0x2070 && c <= 0x2079) ||
+        (c >= 0x2080 && c <= 0x2089) ||
         (c >= 0x2160 && c <= 0x216B) || (c >= 0x2170 && c <= 0x217B) || (c >= 0x2460 && c <= 0x2473) || (c >= 0x2474 && c <= 0x2487) ||
         (c >= 0x2488 && c <= 0x249B) || (c >= 0x2776 && c <= 0x277F) || (c >= 0x2780 && c <= 0x2789) || (c >= 0x278A && c <= 0x2793)) {
         return true;
@@ -295,7 +298,8 @@ bool Create()
         }
     }
 
-    if (static_cast<u32>(param._unknown0x000) >= 6 || static_cast<u32>(param._unknown0x004) >= 3 || static_cast<u32>(param.acceptMode) >= 5 ||
+    if (static_cast<u32>(param._unknown0x000) >= 6 || static_cast<u32>(param._unknown0x004) >= 3 ||
+        static_cast<u32>(param.acceptMode) >= 5 ||
         static_cast<u32>(param.isMasked) >= 3) {
         param.result = KEYBOARD_RESULT_INVALID;
         g_IsFinished = true;

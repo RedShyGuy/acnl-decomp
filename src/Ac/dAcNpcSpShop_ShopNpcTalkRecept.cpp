@@ -1,4 +1,5 @@
 #include "Ac/dAcNpcSpShop_ShopNpcTalkRecept.h"
+#include "ssys/ma/dVec3.h"
 #include "libms/FlowNodeBranch.h"
 #include "libms/FlowNodeEvent.h"
 #include "Ac/dAcNpcSp.h"
@@ -354,7 +355,7 @@ void AcNpcSpShop::ShopNpcTalkRecept::ShowItem()
     if (Func285104() == NULL) {
         return;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     FdInfo::ToCenterWorld(&position, 8, 8);
     if (m_Item.GetKind() == item::KIND_DUMMY_WALL) {
         if (m_IsWallpaperShown) {
@@ -386,7 +387,7 @@ void AcNpcSpShop::ShopNpcTalkRecept::ShowItem()
 // 0x001C0004
 void AcNpcSpShop::ShopNpcTalkRecept::FocusOnItem()
 {
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     const u32 stage = stage::GetCurrent();
     if (stage == stage::NAME_POLICE_BOX_A || stage == stage::NAME_POLICE_BOX_B) {
         FdInfo::ToCenterWorldWithUnitHeight(&position, m_ItemX, m_ItemZ);
@@ -396,7 +397,7 @@ void AcNpcSpShop::ShopNpcTalkRecept::FocusOnItem()
     if (m_Item.Func303BD4()) {
         position.y += g_Unknown94EDCC;
     }
-    camera::FocusOnWith(&position, m_pNpc != NULL ? static_cast<const nn::math::VEC3*>(&m_pNpc->m_Position) : NULL);
+    camera::FocusOnWith(&position, m_pNpc != NULL ? static_cast<const ssys::ma::Vec3*>(&m_pNpc->m_Position) : NULL);
 }
 
 // 0x001C03B4

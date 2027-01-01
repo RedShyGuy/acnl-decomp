@@ -44,7 +44,7 @@ s32 AcNpcSpMaiko::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
         npc->m_Unknown2520 = false;
         if (BsNpcMgr::s_pInstance->m_GuardOwner == npc) {
             BsNpcMgr::s_pInstance->ReleaseGuardOwner(npc);
-            g_Byte0x951155 = 0;
+            BsNpcMgr::s_Unknown951155 = 0;
         }
     }
     return RESULT_DONE;

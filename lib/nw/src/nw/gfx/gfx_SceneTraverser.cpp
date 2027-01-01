@@ -168,24 +168,12 @@ void nw::gfx::SceneTraverser::Begin(SceneContext* pSceneContext)
 namespace ut {
 // (ARMCC calls these three out of line and inlines the others: specializations that are not inlined)
 // 0x007E6150 | nintendogs:callgraph [tier C]
-template <>
-bool nw::ut::MoveArray<nw::gfx::Light*>::push_back(nw::gfx::Light* const& value)
-{
-    return PushBack(value);
-}
+template bool nw::ut::MoveArray<nw::gfx::Light*>::push_back(nw::gfx::Light* const& value);
 
 // 0x007E6278 | nintendogs:callgraph [tier C]
-template <>
-bool nw::ut::MoveArray<nw::gfx::Model*>::push_back(nw::gfx::Model* const& value)
-{
-    return PushBack(value);
-}
+template bool nw::ut::MoveArray<nw::gfx::Model*>::push_back(nw::gfx::Model* const& value);
 
 // 0x007E63A0 | nintendogs:callgraph [tier C]
-template <>
-bool nw::ut::MoveArray<nw::gfx::SceneNode*>::push_back(nw::gfx::SceneNode* const& value)
-{
-    return PushBack(value);
-}
+template bool nw::ut::MoveArray<nw::gfx::SceneNode*>::push_back(nw::gfx::SceneNode* const& value);
 } // namespace ut
 } // namespace nw

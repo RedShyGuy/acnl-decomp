@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "field/dFdInfo.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 // the actions of a player (values and names after libgarden; its placeholders ACT_xx are UNKNOWN_<n> here)
 namespace PlayerAction {
@@ -251,11 +251,11 @@ enum Name
 struct CompactXZ
 {
     // with the height of the field (FdInfo::GetHeight)
-    void GetPosition(nn::math::VEC3* out) const; // 0x0075AA70
+    void GetPosition(ssys::ma::Vec3* out) const; // 0x0075AA70
     // with the height of the unit or the background (FdInfo::GetUnitOrBgHeight)
-    void GetPositionOnUnit(nn::math::VEC3* out) const; // 0x0075AACC
+    void GetPositionOnUnit(ssys::ma::Vec3* out) const; // 0x0075AACC
     // with the height of the surface (FdInfo::GetSurfaceHeight; name is ours, embedded by the original)
-    void GetPositionOnSurface(nn::math::VEC3* out) const
+    void GetPositionOnSurface(ssys::ma::Vec3* out) const
     {
         out->x = static_cast<f32>(x) * 0.25f;
         out->y = 0.0f;

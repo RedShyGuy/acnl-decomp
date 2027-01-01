@@ -37,7 +37,7 @@ SvFgName AcInsectCommon::GetItem() const
 // 0x002D5F2C slot 0x50
 void AcInsectCommon::OnCalc()
 {
-    m_Audio.SetPosition(static_cast<const nn::math::VEC3*>(&m_Position));
+    m_Audio.SetPosition(static_cast<const ssys::ma::Vec3*>(&m_Position));
 }
 
 // 0x0024F8CC slot 0x58
@@ -112,7 +112,7 @@ bool AcInsectCommon::IsTargetInViewRadius() const
 }
 
 // 0x0024F990 (name is ours)
-bool AcInsectCommon::PlaceAtZero(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8)
+bool AcInsectCommon::PlaceAtZero(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, u8)
 {
     position->x = 0.0f;
     position->y = 0.0f;

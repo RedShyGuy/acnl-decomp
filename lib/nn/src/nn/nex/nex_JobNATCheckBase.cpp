@@ -135,7 +135,7 @@ void nn::nex::JobNATCheckBase::Start()
     }
     JobNameResolve* pJob = new JobNameResolve(g_NameResolutionThreadPriority, g_NameResolutionCoreNo, &RootTransport::InitializeNATCheckURLs);
     pJob->Initialize(m_ResolveContext.m_Id);
-    Scheduler::GetInstance()->Queue(pJob, true);
+    Core::GetScheduler()->Queue(pJob, true);
     Core::GetInstance()->GetCallContextRegister()->AssociateCallContext(m_CallContextId, m_ResolveContext.m_Id);
     SetToSuspended();
     ResumeOnCallCompletion(&m_ResolveContext, new Step(&JobNATCheckBase::WaitForURLs, ""));

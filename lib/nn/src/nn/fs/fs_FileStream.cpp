@@ -1,5 +1,4 @@
 #include "nn/fs/fs_FileStream.h"
-#include "nn/err/CTR/CTR_Api.h"
 
 // The thunks of the secondary vtables (0x00778058 to 0x007780BC for IOutputStream at +4,
 // 0x00779DA4 to 0x0077A480 for the virtual base IPositionable) are made by the compiler.
@@ -22,43 +21,39 @@ nn::Result nn::fs::FileStream::TryGetSize(s64* size) const
 // 0x00345EC0 slot 0x1C (name is ours)
 void nn::fs::FileStream::SetPosition(s64 position)
 {
-    nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TrySetPosition(position));
+    FileBase::SetPosition(position);
 }
 
 // 0x00345EE4 slot 0x2C | fefates:bytes
 s32 nn::fs::FileStream::Read(void* buffer, size_t size)
 {
-    s32 readSize;
-    nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TryRead(&readSize, buffer, size));
-    return readSize;
+    return FileBase::Read(buffer, size);
 }
 
 // 0x00345F10 slot 0x0C (name is ours)
 void nn::fs::FileStream::Seek(s64 offset, PositionBase base)
 {
-    nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TrySeek(offset, base));
+    FileBase::Seek(offset, base);
 }
 
 // 0x00345F3C slot 0x40 (name is ours)
 void nn::fs::FileStream::Flush()
 {
-    nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TryFlush());
+    FileBase::Flush();
 }
 
 // 0x00345F60 slot 0x30 (name is ours)
 // 0x00778060 (thunk 4)
 s32 nn::fs::FileStream::Write(const void* buffer, size_t size, bool flush)
 {
-    s32 writtenSize;
-    nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TryWrite(&writtenSize, buffer, size, flush));
-    return writtenSize;
+    return FileBase::Write(buffer, size, flush);
 }
 
 // 0x00345F9C slot 0x38 (name is ours)
 // 0x00778098 (thunk 4)
 void nn::fs::FileStream::SetSize(s64 size)
 {
-    nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TrySetSize(size));
+    FileBase::SetSize(size);
 }
 
 // 0x00345FC0 slot 0x08

@@ -1,4 +1,5 @@
 #include "Bs/dBsGeneralObj.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcNpc.h"
 #include "g3d/g3d_System.h"
 #include "Human/dHumanModel.h"
@@ -130,12 +131,12 @@ oml::framework::Result BsGeneralObj::Calc()
         m_Model.UpdateAnims();
     }
     m_Model.SetMatrix(m_Matrix);
-    m_Model.SetScale(nn::math::VEC3(m_Scale, m_Scale, m_Scale));
+    m_Model.SetScale(ssys::ma::Vec3(m_Scale, m_Scale, m_Scale));
     m_Model.Update();
     if (m_IsEffect && m_Effect.GetEmitterSet() != NULL) {
         nn::math::MTX34 matrix;
         GetBoneMatrix(&matrix, m_EffectBone, false);
-        nn::math::VEC3 position(matrix.m[0][3], matrix.m[1][3], matrix.m[2][3]);
+        ssys::ma::Vec3 position(matrix.m[0][3], matrix.m[1][3], matrix.m[2][3]);
         m_Effect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
     }
     return oml::framework::RESULT_SUCCESS;
@@ -203,7 +204,7 @@ bool BsGeneralObj::SetMaterialColor(u32 material, s32 r, s32 g, s32 b, s32 a)
 
 // 0x001F984C
 oml::framework::Process* BsGeneralObj::Create(oml::framework::Process* parent, const Param* param,
-                                              const nn::math::VEC3* position, const math::Angle16Vec3* rotation)
+                                              const ssys::ma::Vec3* position, const math::Angle16Vec3* rotation)
 {
     s_CreateArg.pPosition = position;
     s_CreateArg.pRotation = rotation;
@@ -255,7 +256,7 @@ BsGeneralObj::BsGeneralObj()
         m_Position = *s_CreateArg.pPosition;
         m_IsMatrixFromPosition = true;
     } else {
-        m_Position = nn::math::VEC3(0.0f, 0.0f, 0.0f);
+        m_Position = ssys::ma::Vec3(0.0f, 0.0f, 0.0f);
     }
     if (s_CreateArg.pRotation != NULL) {
         m_Rotation = *s_CreateArg.pRotation;
@@ -267,7 +268,7 @@ BsGeneralObj::BsGeneralObj()
     if (s_CreateArg.pParam != NULL) {
         m_Param = *s_CreateArg.pParam;
     }
-    m_FollowOffset = nn::math::VEC3(0.0f, 0.0f, 0.0f);
+    m_FollowOffset = ssys::ma::Vec3(0.0f, 0.0f, 0.0f);
 }
 
 // 0x001F9AD0

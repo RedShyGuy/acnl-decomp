@@ -5,7 +5,7 @@
 #include "netgame/netgame_Api.h"
 #include "nw/gfx/gfx_Model.h"
 #include "nn/math/math_MTX34.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 namespace hobj {
 namespace detail {
@@ -43,7 +43,7 @@ public:
     virtual void Build(const void* houseData) = 0; // slot 0x0C
     virtual void Finalize() = 0; // slot 0x10
     // the door animation and the position of the sounds
-    virtual void Update(const nn::math::VEC3* world, bool isPaused) = 0; // slot 0x14
+    virtual void Update(const ssys::ma::Vec3* world, bool isPaused) = 0; // slot 0x14
     // the world matrices of the models
     virtual void UpdateMatrix(const nn::math::MTX34& matrix) = 0; // slot 0x18
     virtual void AddToScene() = 0; // slot 0x1C

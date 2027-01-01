@@ -5,7 +5,7 @@
 #include "Item/dItemSelectNameWindow.h"
 #include "Other/dMenuBase.h"
 #include "Sv/dSvFgName.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "script/dChoiceStandardItem.h"
 #include "script/dITalkRecept.h"
 #include "state/dMode.h"
@@ -259,7 +259,7 @@ public:
     u8 m_HandMode;                             // 0x1E9F the saved BsMenuMgr::m_HandMode
     bool m_IsWithLetters;                      // 0x1EA0 the window comes in with the letters
     u8 _unknown0x1EA1[3];                      // 0x1EA1
-    nn::math::VEC3 m_ReleasePosition;          // 0x1EA4 (where a fish is released)
+    ssys::ma::Vec3 m_ReleasePosition;          // 0x1EA4 (where a fish is released)
     s32 m_BuryX;                               // 0x1EB0 the unit of a hole around the player
     s32 m_BuryZ;                               // 0x1EB4
     u16 m_DisabledSlots;                       // 0x1EB8

@@ -637,10 +637,10 @@ u8 GetPrivateRoomState()
     if (IsOwnShowroom(s_Current) && netgame::IsMultiplePlayer()) {
         return 3;
     }
-    if (IsAloneInRoom()) {
-        return 0;
+    if (!IsAloneInRoom()) {
+        return 2;
     }
-    return 2;
+    return 0;
 }
 
 // 0x005B4F10 (name is ours)

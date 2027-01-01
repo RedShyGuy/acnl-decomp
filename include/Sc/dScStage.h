@@ -8,7 +8,7 @@
 #include "Npc/dNpcCampingCarInfoLoader.h"
 #include "Utl/dUtlBase.h"
 #include "g3d/dResourceLoader.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "ssys/ma/dHeapAllocator.h"
 #include "ssys/ma/dLoadSplit.h"
 #include "stage/stage_Api.h"
@@ -142,9 +142,9 @@ public:
     u32 m_LoadingNpcId;                                           // 0xD80
     u32 m_LoadedNpcId;                                            // 0xD84
     bool m_HasArea;                                               // 0xD88 the field area below is set
-    nn::math::VEC3 m_AreaMin;                                     // 0xD8C
-    nn::math::VEC3 m_AreaMax;                                     // 0xD98
-    nn::math::VEC3 m_AreaCenter;                                  // 0xDA4 (x and z)
+    ssys::ma::Vec3 m_AreaMin;                                     // 0xD8C
+    ssys::ma::Vec3 m_AreaMax;                                     // 0xD98
+    ssys::ma::Vec3 m_AreaCenter;                                  // 0xDA4 (x and z)
 };
 ASSERT_OFFSET(ScStage, m_FtrSoundBanks, 0x18);
 ASSERT_OFFSET(ScStage, m_IsNextApplied, 0x414);

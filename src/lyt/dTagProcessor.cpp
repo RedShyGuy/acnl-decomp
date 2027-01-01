@@ -3,12 +3,6 @@
 #include "nw/font/font_TextWriterBase.h"
 
 namespace {
-// the scale of the writer before the scale tag of group 1 (ProcessScaleTag / CalcRectScaleTag)
-// 0x0095F1C0
-f32 s_SavedScaleProcess[2];
-// 0x0095F1C8
-f32 s_SavedScaleCalcRect[2];
-
 // the codes of the tags in the texts
 const u16 CODE_TAG_BEGIN = 0x0E;
 const u16 CODE_TAG_END = 0x0F;
@@ -61,6 +55,9 @@ void lyt::TagProcessor::CalcRectTag(nw::ut::Rect* pRect, PrintContext* pContext,
 // 0x00501A64
 void lyt::TagProcessor::CalcRectScaleTag(nw::ut::Rect*, PrintContext* pContext, u16 index, bool isBegin)
 {
+    // the scale of the writer before the tag
+    // 0x0095F1C8
+    static f32 s_SavedScaleCalcRect[2];
     bool scaleH = false;
     bool scaleV = false;
     if (index == 0) {
@@ -95,6 +92,9 @@ void lyt::TagProcessor::ProcessColorTag(PrintContext* pContext)
 // 0x00501C08
 void lyt::TagProcessor::ProcessScaleTag(PrintContext* pContext, bool scaleH, bool scaleV, bool isBegin)
 {
+    // the scale of the writer before the tag
+    // 0x0095F1C0
+    static f32 s_SavedScaleProcess[2];
     ApplyScaleTag(pContext, scaleH, scaleV, isBegin, s_SavedScaleProcess);
 }
 

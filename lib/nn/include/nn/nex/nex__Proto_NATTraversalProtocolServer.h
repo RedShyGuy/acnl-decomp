@@ -46,8 +46,5 @@ public:
 };
 ASSERT_SIZE(_Proto_NATTraversalProtocolServer, 0x40);
 
-// (out of line in the original, with checks of the message)
-template <>
-void _Type_qlist<_Type_stationurl>::Extract(Message* pMessage, qList<StationURL>* pList);
 } // namespace nex
 } // namespace nn

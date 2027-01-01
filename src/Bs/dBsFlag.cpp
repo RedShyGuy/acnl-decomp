@@ -1,4 +1,5 @@
 #include "Bs/dBsFlag.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcRobjTrain.h"
 #include "Bs/dBsWeatherExtern.h"
 #include "g3d/g3d_System.h"
@@ -45,12 +46,12 @@ nn::math::VEC3 g_FlagCenterKind0(14.5f, -18.0f, 0.0f);
 // 0x0098BEF4 (name is ours)
 nn::math::VEC3 g_FlagCreatePosition(1915.0f, 192.0f, 536.0f);
 // 0x0098BF00 (name is ours)
-nn::math::VEC3 g_FlagCreateOffset(VEC3_ZERO);
+ssys::ma::Vec3 g_FlagCreateOffset(VEC3_ZERO);
 // 0x009502E0 (name is ours)
 math::Angle16Vec3 g_FlagCreateRotation = {{0}, {0}, {0}};
 
 // 0x005BF404 (name is ours)
-oml::framework::Process* BsFlag::Create(const nn::math::VEC3* position, const nn::math::VEC3* offset,
+oml::framework::Process* BsFlag::Create(const ssys::ma::Vec3* position, const ssys::ma::Vec3* offset,
                                         const math::Angle16Vec3* rotation, oml::framework::Process* parent, u32 kind)
 {
     sead::ScopedCurrentHeapSetter setter(g_SystemTaskState.systemHeap);
@@ -175,17 +176,17 @@ bool BsFlag::StartFinalize()
 // 0x005BFA04 (name is ours)
 void BsFlag::CalcCloth()
 {
-    nn::math::VEC3 wind(0.1f, 0.0f, 0.05f);
+    ssys::ma::Vec3 wind(0.1f, 0.0f, 0.05f);
     const AcRobjTrain* train = g_pTrain;
     if (train != NULL && train->m_Unknown480 != 0) {
-        nn::math::VEC3 distance;
-        sead::Vector3CalcCtr<f32>::sub(distance, m_Position, static_cast<const nn::math::VEC3&>(train->m_Position));
+        ssys::ma::Vec3 distance;
+        sead::Vector3CalcCtr<f32>::sub(distance, m_Position, static_cast<const ssys::ma::Vec3&>(train->m_Position));
         const f32 speed = train->m_Speed;
         const f32 length = std::sqrt(distance.x * distance.x + distance.y * distance.y + distance.z * distance.z);
         if (length < TRAIN_WIND_DISTANCE) {
             const f32 rate = (TRAIN_WIND_DISTANCE - length) * (1.0f / TRAIN_WIND_DISTANCE);
             if (speed > 0.0f) {
-                nn::math::VEC3 trainWind(0.3f, 0.0f, 0.2f);
+                ssys::ma::Vec3 trainWind(0.3f, 0.0f, 0.2f);
                 const f32 scale = rate * speed;
                 trainWind.x *= scale;
                 trainWind.y *= scale;
@@ -194,7 +195,7 @@ void BsFlag::CalcCloth()
                 wind.y += trainWind.y;
                 wind.z += trainWind.z;
             } else {
-                nn::math::VEC3 trainWind(-0.1f, 0.0f, 0.35f);
+                ssys::ma::Vec3 trainWind(-0.1f, 0.0f, 0.35f);
                 const f32 scale = -(rate * speed);
                 trainWind.x *= scale;
                 trainWind.y *= scale;

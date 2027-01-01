@@ -21,6 +21,6 @@ u16 AcVersatilePlate::GetActorIndex()
 {
     s32 x = 0;
     s32 z = 0;
-    FdInfo::ToUnit(x, z, static_cast<const nn::math::VEC3&>(m_Position));
+    FdInfo::ToUnit(x, z, static_cast<const ssys::ma::Vec3&>(m_Position));
     return z + (x << 8);
 }

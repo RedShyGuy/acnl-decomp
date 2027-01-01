@@ -10,6 +10,7 @@
 #include "nw/ut/ut_Color8.h"
 #include "nw/ut/ut_LinkList.h"
 #include "nw/ut/ut_Rect.h"
+#include "nw/ut/ut_TypeInfo.h"
 
 namespace nw {
 namespace lyt {
@@ -22,15 +23,6 @@ class Material;
 namespace res {
 struct Pane;
 } // namespace res
-
-// The runtime type of a pane: GetRuntimeTypeInfo returns the address of a static object per
-// class, which points to the one of the base class (Pane: NULL). Struct and member names are ours.
-struct PaneTypeInfo
-{
-    explicit PaneTypeInfo(const PaneTypeInfo* parent) : pParent(parent) {}
-
-    const PaneTypeInfo* pParent; // 0x0
-};
 
 // RTTI N2nw3lyt4PaneE @ 0x008D0868
 // vtable 0x00902B98 (vptr 0x00902BA0), offset_to_top 0, 28 entries
@@ -87,7 +79,7 @@ public:
     virtual ~Pane(); // 0x004B7FC4 slot 0x00 | nintendogs:bytes
     // 0x004B7FB0 (deleting dtor)
 
-    virtual const PaneTypeInfo* GetRuntimeTypeInfo() const; // 0x0073CE08 slot 0x08 (name is ours)
+    virtual const ut::TypeInfo* GetRuntimeTypeInfo() const; // 0x0073CE08 slot 0x08 (name is ours)
     virtual ut::Color8 GetVtxColor(u32 idx) const; // 0x0073CD54 slot 0x0C
     virtual void SetVtxColor(u32 idx, ut::Color8 value); // 0x004B7470 slot 0x10
     // the alpha (ANIMTARGET_PANE_ALPHA), else the vertex color element
@@ -153,7 +145,13 @@ public:
     nn::math::VEC2 GetVtxPos() const; // 0x0073CE24 | nintendogs:callgraph [tier A]
 
     // (inline)
-    bool IsVisible() const { return (m_Flag & FLAG_VISIBLE) != 0; }
+    // (inline, name is ours) the child goes in front of the position
+    void InsertChild(PaneList::iterator it, Pane* pChild)
+    {
+        m_ChildList.insert(it, pChild);
+        pChild->m_pParent = this;
+    }
+    bool IsVisible() const { return ut::TestBit(m_Flag, FLAG_BIT_VISIBLE); }
     // (inline, name is ours)
     void SetVisible(bool visible)
     {
@@ -170,7 +168,7 @@ protected:
     void Init(); // 0x004B7C78 | nintendogs:bytes-fuzzy [tier A]
 
 public:
-    static const PaneTypeInfo s_TypeInfo; // (name is ours)
+    static const ut::TypeInfo s_TypeInfo; // (name is ours)
 
     Pane* m_pParent;                    // 0x0C
     PaneList m_ChildList;               // 0x10
@@ -201,12 +199,9 @@ ASSERT_SIZE(Pane, 0xD4);
 template <typename T>
 inline T* DynamicCast(Pane* pPane)
 {
-    if (pPane != NULL) {
-        for (const PaneTypeInfo* pTypeInfo = pPane->GetRuntimeTypeInfo(); pTypeInfo != NULL; pTypeInfo = pTypeInfo->pParent) {
-            if (pTypeInfo == &T::s_TypeInfo) {
-                return static_cast<T*>(pPane);
-            }
-        }
+    const ut::TypeInfo* pTypeInfo = &T::s_TypeInfo;
+    if (pPane != NULL && pPane->GetRuntimeTypeInfo()->IsDerivedFrom(pTypeInfo)) {
+        return static_cast<T*>(pPane);
     }
     return NULL;
 }

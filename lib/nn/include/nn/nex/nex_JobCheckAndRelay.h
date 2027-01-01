@@ -27,7 +27,7 @@ public:
     {
         pContext->InitiateCall();
         m_CallContextId = pContext->m_Id;
-        SetStepInline(&JobCheckAndRelay::CheckPublicPort, "");
+        SetStep(&JobCheckAndRelay::CheckPublicPort, "");
     }
     virtual ~JobCheckAndRelay(); // 0x0037FAD4 slot 0x00
     // 0x0037FA80 slot 0x04 (deleting dtor)

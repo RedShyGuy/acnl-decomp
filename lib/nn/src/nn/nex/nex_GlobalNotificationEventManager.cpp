@@ -48,7 +48,7 @@ void nn::nex::GlobalNotificationEventManager::ProcessNotificationEvent(unsigned 
 // 0x003C262C
 bool nn::nex::GlobalNotificationEventManager::RegisterGlobalNotificationEventManager(nn::nex::NotificationEventManager* pManager)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (m_Managers.find(pManager) != m_Managers.end()) {
         return false;
     }
@@ -59,7 +59,7 @@ bool nn::nex::GlobalNotificationEventManager::RegisterGlobalNotificationEventMan
 // 0x003C281C (name is ours)
 bool nn::nex::GlobalNotificationEventManager::UnregisterGlobalNotificationEventManager(nn::nex::NotificationEventManager* pManager)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     qSet<NotificationEventManager*>::iterator it = m_Managers.find(pManager);
     if (it == m_Managers.end()) {
         return false;

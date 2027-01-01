@@ -12,8 +12,8 @@ nw::anim::AnimBlendOpInt::~AnimBlendOpInt()
 // 0x0074344C slot 0x10 (name is ours)
 bool nw::anim::AnimBlendOpInt::Override(AnimResult* pDst, const AnimResult* pSrc) const
 {
-    pDst->m_EnabledFlags = 1;
     *static_cast<s32*>(pDst->GetValueBuffer()) = *static_cast<const s32*>(pSrc->GetValueBuffer());
+    pDst->m_EnabledFlags = 1;
     return true;
 }
 
@@ -26,8 +26,8 @@ void nw::anim::AnimBlendOpInt::Apply(void* pTarget, const AnimResult* pResult) c
 // 0x0074342C slot 0x18 (name is ours)
 void nw::anim::AnimBlendOpInt::ConvertToAnimResult(AnimResult* pResult, const void* pSource) const
 {
-    pResult->m_EnabledFlags = 1;
     *static_cast<s32*>(pResult->GetValueBuffer()) = *static_cast<const s32*>(pSource);
+    pResult->m_EnabledFlags = 1;
 }
 
 } // namespace anim

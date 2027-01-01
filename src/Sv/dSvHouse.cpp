@@ -157,27 +157,12 @@ SvPlayerHouse* SvPlayerHouseList::Get(u8 index)
     return &houses[index];
 }
 
-namespace {
-// (ARMCC inlines SvRoomActiveFlags::SetAllActive into the functions of both layers)
-inline void SetAllActiveInline(SvRoomActiveFlags* flags)
-{
-    for (u16* state = flags->activeStates; state < flags->activeStates + 0x10; state++) {
-        *state = 0xFFFF;
-    }
-}
-
-inline void SetAllLayersActiveInline(SvRoomActiveLayers* states)
-{
-    for (SvRoomActiveFlags* layer = states->layers; layer < states->layers + 2; layer++) {
-        SetAllActiveInline(layer);
-    }
-}
-} // namespace
-
 // 0x005835CC (name is ours)
 void SvRoomActiveFlags::SetAllActive()
 {
-    SetAllActiveInline(this);
+    for (u16* state = activeStates; state < activeStates + 0x10; state++) {
+        *state = 0xFFFF;
+    }
 }
 
 // 0x005835F0 (name is ours)
@@ -189,13 +174,15 @@ SvRoomActiveFlags::SvRoomActiveFlags()
 // 0x0058358C (name is ours)
 void SvRoomActiveLayers::SetAllActive()
 {
-    SetAllLayersActiveInline(this);
+    for (SvRoomActiveFlags* layer = layers; layer < layers + 2; layer++) {
+        layer->SetAllActive();
+    }
 }
 
 // 0x00583648 (name is ours)
 SvRoomActiveLayers::SvRoomActiveLayers()
 {
-    SetAllLayersActiveInline(this);
+    SetAllActive();
 }
 
 // 0x0032D1D8 (name is ours)

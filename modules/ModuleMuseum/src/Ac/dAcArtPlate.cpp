@@ -22,7 +22,7 @@ u32 AcArtPlate::GetTypeMask()
 }
 
 // ModuleMuseum.cro +0x0026FC slot 0x40
-void AcArtPlate::OnThrownBeanLand(const nn::math::VEC3* position)
+void AcArtPlate::OnThrownBeanLand(const ssys::ma::Vec3* position)
 {
 }
 

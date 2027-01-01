@@ -3,23 +3,14 @@
 #include "Bs/dBsNpcMgr.h"
 #include "stage/stage_Api.h"
 
-template <>
-bool BankTable<HumanResTextureAnimBank, 10u>::FinalizeBanks()
-{
-    return FinalizeBanksImpl();
-}
+// 0x008253A4
+template bool BankTable<HumanResTextureAnimBank, 10u>::FinalizeBanks();
 
-template <>
-bool BankTable<NpcTopsBank, 10u>::FinalizeBanks()
-{
-    return FinalizeBanksImpl();
-}
+// 0x00823838
+template bool BankTable<NpcTopsBank, 10u>::FinalizeBanks();
 
-template <>
-bool BankTable<ToolBank, 10u>::FinalizeBanks()
-{
-    return FinalizeBanksImpl();
-}
+// 0x008264A8
+template bool BankTable<ToolBank, 10u>::FinalizeBanks();
 
 // 0x001CD0D0
 NpcBankTablesBase::NpcBankTablesBase() : m_Num(0)
@@ -56,10 +47,10 @@ bool NpcNmlBankTables::Create(sead::Heap* heap, u32 num)
 {
     bool isAll = true;
     u32 toolNum = 0;
-    if (stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) || BsNpcMgr::s_State.unk16 ||
+    if (stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) || BsNpcMgr::s_Unknown951156 ||
         stage::GetCurrent() == stage::NAME_MINI_GAME_0) {
         toolNum = num;
-        BsNpcMgr::s_State.unk16 = false;
+        BsNpcMgr::s_Unknown951156 = false;
     }
     sead::SafeStringBase<char> name("Npc");
     m_ModelName.format("%sBody", name.getCString());
@@ -88,7 +79,7 @@ bool NpcSpBankTables::Create(sead::Heap* heap, u32 num)
         toolNum = num;
         topsNum = num;
         accessoryNum = num;
-    } else if (stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent()) && BsNpcMgr::s_State.unk0B) {
+    } else if (stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent()) && BsNpcMgr::s_Unknown95114B) {
         toolNum = 2;
     } else if (stage::IsKind(stage::KIND_AUTO_CAMP, stage::GetCurrent())) {
         toolNum = 1;

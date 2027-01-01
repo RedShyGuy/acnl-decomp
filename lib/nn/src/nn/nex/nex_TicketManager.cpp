@@ -18,12 +18,13 @@ void nn::nex::TicketManager::InsertTicket(unsigned principalId, nn::nex::Ticket*
 // 0x0036ED64 | fefates:callgraph [tier C]
 bool nn::nex::TicketManager::AcquireTicket(nn::nex::CallContext* pContext, unsigned int sourceId, unsigned int targetId, nn::nex::Ticket** ppTicket)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (!pContext->InitiateCall()) {
         return false;
     }
     pContext->m_Deadline = m_pClient->m_CallDeadline;
-    Scheduler::GetInstance()->Queue(new JobTicketManagerAcquireTicket(pContext->m_Id, this, sourceId, targetId, ppTicket), false);
+    Core::GetScheduler()->Queue(new JobTicketManagerAcquireTicket(pContext->m_Id, this, sourceId, targetId, ppTicket),
+                                false);
     return true;
 }
 
@@ -31,11 +32,12 @@ bool nn::nex::TicketManager::AcquireTicket(nn::nex::CallContext* pContext, unsig
 bool nn::nex::TicketManager::LoginWithData(nn::nex::CallContext* pContext, nn::nex::qResult* pResult, const char* pPassword, unsigned int* pPrincipalId,
                                            nn::nex::RVConnectionData* pConnectionData, const nn::nex::AnyObjectHolder<nn::nex::Data, nn::nex::String>* pData)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (!pContext->InitiateCall()) {
         return false;
     }
-    Scheduler::GetInstance()->Queue(new JobTicketManagerLoginWithData(pContext->m_Id, this, pResult, pPassword, pPrincipalId, pConnectionData, pData), false);
+    Core::GetScheduler()->Queue(new JobTicketManagerLoginWithData(pContext->m_Id, this, pResult, pPassword,
+                                                                  pPrincipalId, pConnectionData, pData), false);
     return true;
 }
 

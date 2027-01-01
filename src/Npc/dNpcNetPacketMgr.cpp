@@ -62,7 +62,7 @@ NpcNetPacketMgr::SingletonDisposer_::~SingletonDisposer_()
 void NpcNetPacketMgr::ClearRecords0To9()
 {
     for (s32 i = 0; i < 10; i++) {
-        m_Records[i].ClearInline();
+        m_Records[i].Clear();
     }
     for (s32 i = 0; i < 10; i++) {
         m_Flags[i].bits &= ~1;
@@ -73,7 +73,7 @@ void NpcNetPacketMgr::ClearRecords0To9()
 void NpcNetPacketMgr::ClearRecords22To24()
 {
     for (s32 i = 22; i < 25; i++) {
-        m_Records[i].ClearInline();
+        m_Records[i].Clear();
     }
     for (s32 i = 22; i < 25; i++) {
         m_Flags[i].bits &= ~1;
@@ -99,7 +99,7 @@ void NpcNetPacketMgr::ReceiveAndResetAll()
 void NpcNetPacketMgr::ClearAll()
 {
     for (s32 i = 0; i < static_cast<s32>(RECORD_NUM); i++) {
-        m_Records[i].ClearInline();
+        m_Records[i].Clear();
     }
     for (s32 i = 0; i < static_cast<s32>(RECORD_NUM); i++) {
         m_Flags[i].bits &= ~1;
@@ -351,7 +351,11 @@ bool IsRecordControlledHere(const NpcNetPacketMgr::Record* record)
 // 0x002069EC
 void NpcNetPacketMgr::Record::Clear()
 {
-    ClearInline();
+    owner = netgame::PLAYER_NO_INVALID;
+    player = netgame::PLAYER_NO_INVALID;
+    state = STATE_0;
+    counter = 0;
+    stage = ::stage::NAME_MAX;
 }
 
 // 0x00206A10

@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "Ac/dAcNpcHandle.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 class Actor;
 
@@ -52,9 +52,9 @@ public:
     // when it is the highest so far: it becomes the threat
     bool CheckActor(const Actor* actor, f32* fear); // 0x006B1D74
     // the units of the FLAG_*_AT_UNIT tests are those of center (else of the owner)
-    void SetCenter(const nn::math::VEC3* center); // 0x006B1E94
+    void SetCenter(const ssys::ma::Vec3* center); // 0x006B1E94
     // the insect is scared by something at position (the fear at least the scared level plus the margin)
-    void SetThreat(const nn::math::VEC3* position, u8 kind); // 0x006B1EB8
+    void SetThreat(const ssys::ma::Vec3* position, u8 kind); // 0x006B1EB8
 
     s32 m_CalmLevel;                // 0x00
     s32 m_ScaredLevel;              // 0x04 the insect is scared from this fear on
@@ -64,8 +64,8 @@ public:
     u8 m_Flags;                     // 0x11 Flag
     const Actor* m_pOwner;          // 0x14
     bool m_HasCenter;               // 0x18
-    nn::math::VEC3 m_Center;        // 0x1C
-    nn::math::VEC3 m_ThreatPosition; // 0x28
+    ssys::ma::Vec3 m_Center;        // 0x1C
+    ssys::ma::Vec3 m_ThreatPosition; // 0x28
     f32 m_ThreatDistanceSq;         // 0x34 on x / z (m_RadiusSq while nothing is near)
     u8 m_ThreatKind;                // 0x38 ThreatKind
     bool m_IsThreatSet;             // 0x39 by SetThreat (the kind stays for the next Update)

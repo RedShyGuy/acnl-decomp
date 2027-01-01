@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMiiSelect.h"
+#include "ssys/ma/dVec3.h"
 
 #include "Bs/dBsHandCursor.h"
 #include "Bs/dBsMenuMgr.h"
@@ -273,7 +274,7 @@ void BsMenuMiiSelect::State_Select()
                 nw::lyt::Pane* pane = m_Layout.FindPane(s_MiiButtonPanes[index]);
                 script::WordCPtr name(reinterpret_cast<const char16*>(m_Rooms[m_Room].infos[index].name),
                                       CFL_NAME_LENGTH + 1);
-                const nn::math::VEC3 offset(0.0f, 0.0f, 0.0f);
+                const ssys::ma::Vec3 offset(0.0f, 0.0f, 0.0f);
                 m_NameWindow.Open(&name, pane, &offset);
             }
         }

@@ -90,12 +90,8 @@ public:
         return m_ReadyJobs.size() + m_WaitingJobs.size() + m_SuspendedJobs.size();
     }
 
-    // the scheduler of the core of the current context (inline in most callers: GetInstanceInline)
-    static Scheduler* GetInstance() // 0x003D7A2C | fefates:callseq [tier C]
-    {
-        Core* pCore = Core::GetInstance();
-        return pCore != NULL ? pCore->m_pScheduler : NULL;
-    }
+    // the scheduler of the core of the current context
+    static Scheduler* GetInstance(); // 0x003D7A2C | fefates:callseq [tier C]
 
     Job* m_pCurrentJob;                     // 0x004
     bool m_IsJobRunning;                    // 0x008 (cleared when the running job is cancelled)

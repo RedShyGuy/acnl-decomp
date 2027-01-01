@@ -55,9 +55,6 @@ public:
     // (inline)
     lyt::TextAreaEx* GetTextAreaEx() { return static_cast<lyt::TextAreaEx*>(m_pTextArea); }
 
-    static const char* s_EditGroupName;
-    static const char* s_ArrowGroupNames[BUTTON_NUM];
-
     lyt::Object* m_pKeyLayout;                        // 0x1C
     EditAreaEx* m_pEditAreaEx;                        // 0x20
     RepeatButtonEx2* m_pArrowButtons[BUTTON_NUM];     // 0x24

@@ -38,7 +38,7 @@ bool BsCafeCupIn::StartFinalize()
 
 // 0x001C285C
 oml::framework::Process* BsCafeCupIn::Create(oml::framework::Process* parent, const Param* param,
-                                             const nn::math::VEC3* position, const math::Angle16Vec3* rotation)
+                                             const ssys::ma::Vec3* position, const math::Angle16Vec3* rotation)
 {
     s_CreateArg.pPosition = position;
     s_CreateArg.pRotation = rotation;

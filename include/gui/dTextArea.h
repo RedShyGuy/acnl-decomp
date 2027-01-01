@@ -49,9 +49,6 @@ public:
     // (the column of the cursor at the first move) or at the end of the line
     void MoveCursorToLine(sys::TextManager* text, sys::LineManager* lines, s32 relLine, s32 column);
 
-    static const char* s_GroupName;
-    static const char* s_ScrollGroupNames[SCROLL_BUTTON_NUM];
-
     lyt::TextArea* m_pTextArea;                              // 0x04
     EditArea* m_pEditArea;                                   // 0x08
     RepeatButtonEx* m_pScrollButtons[SCROLL_BUTTON_NUM];     // 0x0C

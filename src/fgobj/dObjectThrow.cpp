@@ -1,4 +1,5 @@
 #include "Bs/dBsInsectFieldMgr.h"
+#include "ssys/ma/dVec3.h"
 #include "fgobj/dObjectThrow.h"
 #include "Item/item_Api.h"
 #include "fgobj/fgobj_Extern.h"
@@ -28,7 +29,7 @@ bool fgobj::ObjectThrow::Update()
     if (m_Scale > 1.0f) {
         m_Scale = 1.0f;
     }
-    nn::math::VEC3 scale(m_Scale, m_Scale, m_Scale);
+    ssys::ma::Vec3 scale(m_Scale, m_Scale, m_Scale);
     m_Model.SetScale(scale);
     m_Velocity.y -= m_Gravity;
     m_Position.x += m_Velocity.x;
@@ -63,12 +64,12 @@ bool fgobj::ObjectThrow::Update()
 }
 
 // 0x00594AA4 (name is ours)
-void fgobj::ObjectThrow::StartThrow(const nn::math::VEC3* from, f32 scale)
+void fgobj::ObjectThrow::StartThrow(const ssys::ma::Vec3* from, f32 scale)
 {
     m_Target = m_Position;
     m_Position = *from;
     m_Scale = scale;
-    nn::math::VEC3 scales(scale, scale, scale);
+    ssys::ma::Vec3 scales(scale, scale, scale);
     m_Model.SetScale(scales);
     m_Frame = THROW_FRAMES;
     m_Gravity = THROW_GRAVITY;

@@ -45,13 +45,13 @@ const char* MapIcon::s_GroupNames[TYPE_NUM] = {
 };
 
 // 0x0060E8E4 (name is ours)
-void MapIcon::GetPosition(nn::math::VEC3* pos) const
+ssys::ma::Vec3 MapIcon::GetPosition() const
 {
-    *pos = m_pIconPane->m_Translate;
+    return m_pIconPane->m_Translate;
 }
 
 // 0x0060E8F8 (name is ours)
-void MapIcon::SetPosition(const nn::math::VEC3& pos)
+void MapIcon::SetPosition(const ssys::ma::Vec3& pos)
 {
     m_pIconPane->SetTranslate(pos);
 }

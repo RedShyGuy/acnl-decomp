@@ -23,9 +23,9 @@ PseudoGlobalVariable<bool> g_IsNameResolutionRunning;
 // 0x0037105C (name is ours)
 void nn::nex::JobNameResolve::Initialize(unsigned int callContextId)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     m_CallContextId = callContextId;
-    SetStepInline(&JobNameResolve::Start, "");
+    SetStep(&JobNameResolve::Start, "");
 }
 
 // 0x003710E4 (name is ours)
@@ -66,7 +66,7 @@ void nn::nex::JobNameResolve::Start()
     g_IsNameResolutionRunning.Get() = true;
     m_pThread->SetMethod(this, &JobNameResolve::Resolve, 0);
     m_pThread->Launch(0);
-    SetStepInline(&JobNameResolve::WaitForResolution, "");
+    SetStep(&JobNameResolve::WaitForResolution, "");
 }
 
 // 0x0037143C (name is ours)
@@ -87,7 +87,7 @@ void nn::nex::JobNameResolve::WaitForResolution()
     ScopedCS lock(m_Lock);
     if (Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL) {
         if (m_Result.m_Code == qResult::FAILURE) {
-            SetStepInline(&JobNameResolve::WaitForThread, "");
+            SetStep(&JobNameResolve::WaitForThread, "");
         } else {
             CompleteJob(qResult(RESULT_CANCELLED));
         }

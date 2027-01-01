@@ -4,6 +4,7 @@
 // the second shape to the first and the depth.
 
 #include "collision/dAABB.h"
+#include "ssys/ma/dVec3.h"
 #include "collision/dCapsule.h"
 #include "collision/dCylinder.h"
 #include "collision/dShape.h"
@@ -27,15 +28,15 @@ struct CollideEntry
 };
 
 namespace {
-inline f32 Dot(const nn::math::VEC3& a, const nn::math::VEC3& b)
+inline f32 Dot(const ssys::ma::Vec3& a, const ssys::ma::Vec3& b)
 {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
 // (the segment test uses the squared distance where it means the dot product; kept as in the original)
-inline f32 DistanceSquare(const nn::math::VEC3& a, const nn::math::VEC3& b)
+inline f32 DistanceSquare(const ssys::ma::Vec3& a, const ssys::ma::Vec3& b)
 {
-    const nn::math::VEC3 d = a - b;
+    const ssys::ma::Vec3 d = a - b;
     return Dot(d, d);
 }
 
@@ -56,7 +57,7 @@ inline f32 Clamp01(f32 value)
 }
 
 // 0x006F7F04
-void ClosestPointOnAABB(nn::math::VEC3* out, const nn::math::VEC3& point, const AABB* box)
+void ClosestPointOnAABB(ssys::ma::Vec3* out, const ssys::ma::Vec3& point, const AABB* box)
 {
     *out = point;
     if (out->x < box->m_Min.x) {
@@ -80,11 +81,11 @@ void ClosestPointOnAABB(nn::math::VEC3* out, const nn::math::VEC3& point, const 
 }
 
 // 0x006F7FD4
-void ClosestPointOnSegment(nn::math::VEC3* out, f32* pT, const nn::math::VEC3& point, const nn::math::VEC3& start,
-                           const nn::math::VEC3& end)
+void ClosestPointOnSegment(ssys::ma::Vec3* out, f32* pT, const ssys::ma::Vec3& point, const ssys::ma::Vec3& start,
+                           const ssys::ma::Vec3& end)
 {
-    const nn::math::VEC3 segment = end - start;
-    const nn::math::VEC3 toPoint = point - start;
+    const ssys::ma::Vec3 segment = end - start;
+    const ssys::ma::Vec3 toPoint = point - start;
     const f32 t = Clamp01(Dot(toPoint, segment) / Dot(segment, segment));
     if (pT != NULL) {
         *pT = t;
@@ -93,21 +94,21 @@ void ClosestPointOnSegment(nn::math::VEC3* out, f32* pT, const nn::math::VEC3& p
 }
 
 // 0x006F8094 (the regions of the triangle in turn: the corners, the edges, the inside)
-void ClosestPointOnTriangle(nn::math::VEC3* out, const nn::math::VEC3& point, const Triangle* triangle)
+void ClosestPointOnTriangle(ssys::ma::Vec3* out, const ssys::ma::Vec3& point, const Triangle* triangle)
 {
-    const nn::math::VEC3& a = triangle->m_Vertices[0];
-    const nn::math::VEC3& b = triangle->m_Vertices[1];
-    const nn::math::VEC3& c = triangle->m_Vertices[2];
-    const nn::math::VEC3 ab = b - a;
-    const nn::math::VEC3 ac = c - a;
-    const nn::math::VEC3 ap = point - a;
+    const ssys::ma::Vec3& a = triangle->m_Vertices[0];
+    const ssys::ma::Vec3& b = triangle->m_Vertices[1];
+    const ssys::ma::Vec3& c = triangle->m_Vertices[2];
+    const ssys::ma::Vec3 ab = b - a;
+    const ssys::ma::Vec3 ac = c - a;
+    const ssys::ma::Vec3 ap = point - a;
     const f32 d1 = Dot(ab, ap);
     const f32 d2 = Dot(ac, ap);
     if (d1 <= 0.0f && d2 <= 0.0f) {
         *out = a;
         return;
     }
-    const nn::math::VEC3 bp = point - b;
+    const ssys::ma::Vec3 bp = point - b;
     const f32 d3 = Dot(ab, bp);
     const f32 d4 = Dot(ac, bp);
     if (d3 >= 0.0f && d4 <= d3) {
@@ -120,7 +121,7 @@ void ClosestPointOnTriangle(nn::math::VEC3* out, const nn::math::VEC3& point, co
         *out = a + ab * v;
         return;
     }
-    const nn::math::VEC3 cp = point - c;
+    const ssys::ma::Vec3 cp = point - c;
     const f32 d5 = Dot(ab, cp);
     const f32 d6 = Dot(ac, cp);
     if (d6 >= 0.0f && d5 <= d6) {
@@ -148,17 +149,17 @@ void ClosestPointOnTriangle(nn::math::VEC3* out, const nn::math::VEC3& point, co
     const f32 denom = 1.0f / (va + vb + vc);
     const f32 v = vb * denom;
     const f32 w = vc * denom;
-    const nn::math::VEC3 alongAC = ac * w;
+    const ssys::ma::Vec3 alongAC = ac * w;
     *out = a + ab * v + alongAC;
 }
 
 // 0x006F84AC (the closest points c1 and c2 of the segments p1-q1 and p2-q2 and their parameters)
-void ClosestPointsOfSegments(nn::math::VEC3* c1, nn::math::VEC3* c2, f32* pS, f32* pT, const nn::math::VEC3& p1,
-                             const nn::math::VEC3& q1, const nn::math::VEC3& p2, const nn::math::VEC3& q2)
+void ClosestPointsOfSegments(ssys::ma::Vec3* c1, ssys::ma::Vec3* c2, f32* pS, f32* pT, const ssys::ma::Vec3& p1,
+                             const ssys::ma::Vec3& q1, const ssys::ma::Vec3& p2, const ssys::ma::Vec3& q2)
 {
-    const nn::math::VEC3 d1 = q1 - p1;
-    const nn::math::VEC3 d2 = q2 - p2;
-    const nn::math::VEC3 r = p1 - p2;
+    const ssys::ma::Vec3 d1 = q1 - p1;
+    const ssys::ma::Vec3 d2 = q2 - p2;
+    const ssys::ma::Vec3 r = p1 - p2;
     const f32 a = Dot(d1, d1);
     const f32 e = Dot(d2, d2);
     const f32 f = DistanceSquare(d2, r);
@@ -215,9 +216,9 @@ s32 CollideSphereAABB(Contact* out, u32 size, const Shape* a, const Shape* b)
     }
     const Sphere* sphere = static_cast<const Sphere*>(a);
     const AABB* box = static_cast<const AABB*>(b);
-    nn::math::VEC3 closest;
+    ssys::ma::Vec3 closest;
     ClosestPointOnAABB(&closest, sphere->m_Center, box);
-    const nn::math::VEC3 d = closest - sphere->m_Center;
+    const ssys::ma::Vec3 d = closest - sphere->m_Center;
     const f32 distanceSquare = Dot(d, d);
     if (sphere->m_Radius * sphere->m_Radius < distanceSquare) {
         return 0;
@@ -243,9 +244,9 @@ s32 CollideCylinderAABB(Contact* out, u32 size, const Shape* a, const Shape* b)
     if (cylinder->m_Center.y + cylinder->m_Height < box->m_Min.y) {
         return 0;
     }
-    nn::math::VEC3 closest;
+    ssys::ma::Vec3 closest;
     ClosestPointOnAABB(&closest, cylinder->m_Center, box);
-    const nn::math::VEC3 d = cylinder->m_Center - closest;
+    const ssys::ma::Vec3 d = cylinder->m_Center - closest;
     const f32 distanceSquare = d.x * d.x + d.z * d.z;
     if (cylinder->m_Radius * cylinder->m_Radius < distanceSquare) {
         return 0;
@@ -257,7 +258,7 @@ s32 CollideCylinderAABB(Contact* out, u32 size, const Shape* a, const Shape* b)
     out[0].point = closest;
     out[1].normal = out[0].normal;
     out[1].depth = out[0].depth;
-    nn::math::VEC3 top = cylinder->m_Center;
+    ssys::ma::Vec3 top = cylinder->m_Center;
     top.y += cylinder->m_Height;
     ClosestPointOnAABB(&out[1].point, top, box);
     return 2;
@@ -272,10 +273,10 @@ s32 CollideSphereSphere(Contact* out, u32 size, const Shape* a, const Shape* b)
     const Sphere* sphereA = static_cast<const Sphere*>(a);
     const Sphere* sphereB = static_cast<const Sphere*>(b);
     // the point of the surface of b towards a
-    nn::math::VEC3 direction = sphereA->m_Center - sphereB->m_Center;
+    ssys::ma::Vec3 direction = sphereA->m_Center - sphereB->m_Center;
     ssys::ma::NormalizeIfPossible(&direction);
-    const nn::math::VEC3 surface = sphereB->m_Center + direction * sphereB->m_Radius;
-    const nn::math::VEC3 d = sphereA->m_Center - surface;
+    const ssys::ma::Vec3 surface = sphereB->m_Center + direction * sphereB->m_Radius;
+    const ssys::ma::Vec3 d = sphereA->m_Center - surface;
     const f32 distanceSquare = Dot(d, d);
     if (sphereA->m_Radius * sphereA->m_Radius < distanceSquare) {
         return 0;
@@ -295,9 +296,9 @@ s32 CollideSphereCapsule(Contact* out, u32 size, const Shape* a, const Shape* b)
     }
     const Sphere* sphere = static_cast<const Sphere*>(a);
     const Capsule* capsule = static_cast<const Capsule*>(b);
-    nn::math::VEC3 closest;
+    ssys::ma::Vec3 closest;
     ClosestPointOnSegment(&closest, NULL, sphere->m_Center, capsule->m_Start, capsule->m_End);
-    const nn::math::VEC3 d = sphere->m_Center - closest;
+    const ssys::ma::Vec3 d = sphere->m_Center - closest;
     const f32 distanceSquare = Dot(d, d);
     const f32 radius = sphere->m_Radius + capsule->m_Radius;
     if (radius * radius < distanceSquare) {
@@ -318,8 +319,8 @@ s32 CollideCapsuleCapsule(Contact*, u32 size, const Shape* a, const Shape* b)
     }
     const Capsule* capsuleA = static_cast<const Capsule*>(a);
     const Capsule* capsuleB = static_cast<const Capsule*>(b);
-    nn::math::VEC3 closestA;
-    nn::math::VEC3 closestB;
+    ssys::ma::Vec3 closestA;
+    ssys::ma::Vec3 closestB;
     ClosestPointsOfSegments(&closestA, &closestB, NULL, NULL, capsuleA->m_Start, capsuleA->m_End, capsuleB->m_Start,
                             capsuleB->m_End);
     return 0;
@@ -339,7 +340,7 @@ s32 CollideSphereCylinder(Contact* out, u32 size, const Shape* a, const Shape* b
     if (cylinder->m_Center.y + cylinder->m_Height < sphere->m_Center.y - sphere->m_Radius) {
         return 0;
     }
-    nn::math::VEC3 d = sphere->m_Center - cylinder->m_Center;
+    ssys::ma::Vec3 d = sphere->m_Center - cylinder->m_Center;
     d.y = 0.0f;
     const f32 radius = cylinder->m_Radius + sphere->m_Radius;
     if (radius * radius <= Dot(d, d)) {
@@ -364,9 +365,9 @@ s32 CollideSphereTriangle(Contact* out, u32 size, const Shape* a, const Shape* b
     if (Dot(triangle->m_Normal, sphere->m_Center) < Dot(triangle->m_Normal, triangle->m_Vertices[0])) {
         return 0;
     }
-    nn::math::VEC3 closest;
+    ssys::ma::Vec3 closest;
     ClosestPointOnTriangle(&closest, sphere->m_Center, triangle);
-    const nn::math::VEC3 d = closest - sphere->m_Center;
+    const ssys::ma::Vec3 d = closest - sphere->m_Center;
     const f32 distanceSquare = Dot(d, d);
     if (sphere->m_Radius * sphere->m_Radius < distanceSquare) {
         return 0;
@@ -396,7 +397,7 @@ s32 CollideCylinderCylinder(Contact* out, u32 size, const Shape* a, const Shape*
     if (cylinderA->m_Center.y + cylinderA->m_Height < cylinderB->m_Center.y) {
         return 0;
     }
-    nn::math::VEC3 normal = cylinderA->m_Center - cylinderB->m_Center;
+    ssys::ma::Vec3 normal = cylinderA->m_Center - cylinderB->m_Center;
     const f32 distanceSquare = normal.x * normal.x + normal.z * normal.z;
     const f32 radius = cylinderA->m_Radius + cylinderB->m_Radius;
     if (radius * radius < distanceSquare) {
@@ -406,17 +407,17 @@ s32 CollideCylinderCylinder(Contact* out, u32 size, const Shape* a, const Shape*
     ssys::ma::NormalizeIfPossible(&normal);
     const f32 depth = cylinderA->m_Radius + cylinderB->m_Radius - sqrtf(distanceSquare);
     // the vertical line on the side of b
-    const nn::math::VEC3 bottom = cylinderB->m_Center + normal * cylinderB->m_Radius;
-    nn::math::VEC3 top = bottom;
+    const ssys::ma::Vec3 bottom = cylinderB->m_Center + normal * cylinderB->m_Radius;
+    ssys::ma::Vec3 top = bottom;
     top.y += cylinderB->m_Height;
     out[0].normal = normal;
     out[0].depth = depth;
-    nn::math::VEC3 closest;
+    ssys::ma::Vec3 closest;
     ClosestPointOnSegment(&closest, NULL, cylinderA->m_Center, bottom, top);
     out[0].point = closest;
     out[1].normal = normal;
     out[1].depth = depth;
-    nn::math::VEC3 topA = cylinderA->m_Center;
+    ssys::ma::Vec3 topA = cylinderA->m_Center;
     topA.y += cylinderA->m_Height;
     ClosestPointOnSegment(&closest, NULL, topA, bottom, top);
     out[1].point = closest;
@@ -439,16 +440,18 @@ CollideEntry s_CollideTable[Shape::KIND_NUM][Shape::KIND_NUM] = {
 // 0x006F6BCC (name is ours)
 void TransformBox(nw::math::AABB* out, const nw::math::AABB* box, const nn::math::MTX34* mtx)
 {
-    const nn::math::VEC3& min = box->m_Min;
-    const nn::math::VEC3& max = box->m_Max;
-    const nn::math::VEC3 corners[8] = {
-        nn::math::VEC3(min.x, max.y, min.z), nn::math::VEC3(min.x, max.y, max.z), nn::math::VEC3(max.x, max.y, min.z), nn::math::VEC3(max.x, max.y, max.z),
-        nn::math::VEC3(min.x, min.y, min.z), nn::math::VEC3(min.x, min.y, max.z), nn::math::VEC3(max.x, min.y, min.z), nn::math::VEC3(max.x, min.y, max.z),
+    const ssys::ma::Vec3& min = box->m_Min;
+    const ssys::ma::Vec3& max = box->m_Max;
+    const ssys::ma::Vec3 corners[8] = {
+        ssys::ma::Vec3(min.x, max.y, min.z), ssys::ma::Vec3(min.x, max.y, max.z), ssys::ma::Vec3(max.x, max.y, min.z),
+            ssys::ma::Vec3(max.x, max.y, max.z),
+        ssys::ma::Vec3(min.x, min.y, min.z), ssys::ma::Vec3(min.x, min.y, max.z), ssys::ma::Vec3(max.x, min.y, min.z),
+            ssys::ma::Vec3(max.x, min.y, max.z),
     };
-    nn::math::VEC3 point = corners[0];
+    ssys::ma::Vec3 point = corners[0];
     sead::Vector3CalcCtr<f32>::mul(point, *mtx, point);
-    nn::math::VEC3 newMin = point;
-    nn::math::VEC3 newMax = point;
+    ssys::ma::Vec3 newMin = point;
+    ssys::ma::Vec3 newMax = point;
     for (u32 i = 1; i < 8; i++) {
         point = corners[i];
         sead::Vector3CalcCtr<f32>::mul(point, *mtx, point);
@@ -477,16 +480,16 @@ void TransformBox(nw::math::AABB* out, const nw::math::AABB* box, const nn::math
 }
 
 // 0x006F6D2C (name is ours)
-s32 CollideSegmentTriangle(Contact* out, u32 size, const nn::math::VEC3* a, const nn::math::VEC3* b,
+s32 CollideSegmentTriangle(Contact* out, u32 size, const ssys::ma::Vec3* a, const ssys::ma::Vec3* b,
                            const Triangle* tri)
 {
     if (size < sizeof(Contact)) {
         return 0;
     }
-    const nn::math::VEC3 edge1 = tri->m_Vertices[1] - tri->m_Vertices[0];
-    const nn::math::VEC3 edge2 = tri->m_Vertices[2] - tri->m_Vertices[0];
-    const nn::math::VEC3 dir = *b - *a;
-    nn::math::VEC3 normal;
+    const ssys::ma::Vec3 edge1 = tri->m_Vertices[1] - tri->m_Vertices[0];
+    const ssys::ma::Vec3 edge2 = tri->m_Vertices[2] - tri->m_Vertices[0];
+    const ssys::ma::Vec3 dir = *b - *a;
+    ssys::ma::Vec3 normal;
     normal.x = edge1.y * edge2.z - edge1.z * edge2.y;
     normal.y = edge1.z * edge2.x - edge1.x * edge2.z;
     normal.z = edge1.x * edge2.y - edge1.y * edge2.x;
@@ -495,12 +498,12 @@ s32 CollideSegmentTriangle(Contact* out, u32 size, const nn::math::VEC3* a, cons
     if (!(det > 0.0f)) {
         return 0;
     }
-    const nn::math::VEC3 toA = *a - tri->m_Vertices[0];
+    const ssys::ma::Vec3 toA = *a - tri->m_Vertices[0];
     const f32 t = Dot(toA, normal);
     if (0.0f > t || det < t) {
         return 0;
     }
-    nn::math::VEC3 c;
+    ssys::ma::Vec3 c;
     c.x = dir.y * toA.z - dir.z * toA.y;
     c.y = dir.z * toA.x - dir.x * toA.z;
     c.z = dir.x * toA.y - dir.y * toA.x;
@@ -523,14 +526,14 @@ s32 CollideSegmentTriangle(Contact* out, u32 size, const nn::math::VEC3* a, cons
 }
 
 // 0x006F6FC4 (name is ours)
-s32 CollideMovingSphereSphere(Contact* out, u32 size, const Sphere* a, const nn::math::VEC3* move,
+s32 CollideMovingSphereSphere(Contact* out, u32 size, const Sphere* a, const ssys::ma::Vec3* move,
                               const Sphere* b)
 {
     if (size < sizeof(Contact)) {
         return 0;
     }
-    const nn::math::VEC3 toB = b->m_Center - a->m_Center;
-    nn::math::VEC3 back;
+    const ssys::ma::Vec3 toB = b->m_Center - a->m_Center;
+    ssys::ma::Vec3 back;
     back.x = -move->x;
     back.y = -move->y;
     back.z = -move->z;
@@ -561,7 +564,7 @@ s32 CollideMovingSphereSphere(Contact* out, u32 size, const Sphere* a, const nn:
         return 0;
     }
     out->depth = t;
-    const nn::math::VEC3 center = a->m_Center + *move * t;
+    const ssys::ma::Vec3 center = a->m_Center + *move * t;
     out->normal = center - b->m_Center;
     ssys::ma::NormalizeIfPossible(&out->normal);
     out->point = b->m_Center + out->normal * b->m_Radius;

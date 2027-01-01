@@ -55,7 +55,7 @@ void BsMenuRentalHaniwa::State_In()
 {
     if (IsIdle()) {
         m_IsBusy = false;
-        ChangeInline(&BsMenuRentalHaniwa::State_Main);
+        Change(&BsMenuRentalHaniwa::State_Main);
     }
 }
 
@@ -77,7 +77,7 @@ void BsMenuRentalHaniwa::State_Out()
     if (IsIdle()) {
         m_IsBusy = false;
         Stop();
-        ChangeInline(&BsMenuRentalHaniwa::State_None);
+        Change(&BsMenuRentalHaniwa::State_None);
     }
 }
 
@@ -137,7 +137,7 @@ void BsMenuRentalHaniwa::State_Main()
         BsHandCursor* cursor = BsMenuMgr::Get()->m_pBsHandCursor;
         cursor->m_IsLocked = true;
         cursor->Disable();
-        ChangeInline(&BsMenuRentalHaniwa::State_Out);
+        Change(&BsMenuRentalHaniwa::State_Out);
     }
 }
 

@@ -105,7 +105,7 @@ nn::nex::qResult nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::Initiali
                                                                                   const nn::nex::DataStoreNewArrivedObjectsState* pState, nn::nex::qVector<Listener*> listeners,
                                                                                   EventListener* pEventListener, bool* pHasNext)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     m_CallContextId = callContextId;
     m_pClient = pClient;
     m_pLogicClient = pLogicClient;
@@ -138,7 +138,7 @@ nn::nex::qResult nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::Initiali
                                                                                   const nn::nex::DataStoreNewArrivedObjectsState* pState, EventListener* pEventListener,
                                                                                   bool* pHasNewObjects)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     m_pLogicClient = NULL;
     m_CallContextId = callContextId;
     m_pClient = pClient;

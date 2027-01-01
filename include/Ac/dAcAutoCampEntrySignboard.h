@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "netgame/netgame_Api.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dDemoActor.h"
 #include "Other/dObjTalkRecept.h"
 #include "Utl/dUtlBase.h"

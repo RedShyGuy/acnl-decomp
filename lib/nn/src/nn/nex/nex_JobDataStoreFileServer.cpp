@@ -23,7 +23,7 @@ const u32 MAX_RETRY_COUNT = 3;
 nn::nex::qResult nn::nex::JobDataStoreFileServer::Initialize(unsigned int callContextId, const nn::nex::String& url, nn::nex::HttpConnection::Method method,
                                                             nn::nex::HttpEventListener* pListener, unsigned int chunkSize)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     m_CallContextId = callContextId;
     m_URL = url;
     m_Method = method;

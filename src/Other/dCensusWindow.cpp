@@ -1,4 +1,5 @@
 #include "Other/dCensusWindow.h"
+#include "ssys/ma/dVec3.h"
 
 #include "font/dMgr.h"
 #include "nw/lyt/lyt_Pane.h"
@@ -151,7 +152,7 @@ bool CensusWindow::Setup()
     }
     m_List.m_ScrollBar.SetParent(m_BG.m_Layout.FindPane("N_scrl_pos_00"));
     nw::lyt::Pane* listAll = m_List.m_pListAll;
-    const nn::math::VEC3 position(listAll->m_Translate.x, m_List.m_ListOffset, listAll->m_Translate.z);
+    const ssys::ma::Vec3 position(listAll->m_Translate.x, m_List.m_ListOffset, listAll->m_Translate.z);
     listAll->SetTranslate(position);
     Start("CensusWindow", s_StateInfos, 4);
     Change(&CensusWindow::State_Idle);

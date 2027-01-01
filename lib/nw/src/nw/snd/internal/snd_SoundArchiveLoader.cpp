@@ -110,7 +110,10 @@ bool nw::snd::internal::SoundArchiveLoader::IsAvailable() const
     if (m_pSoundArchive == NULL) {
         return false;
     }
-    return m_pSoundArchive->IsAvailable();
+    if (m_pSoundArchive->IsAvailable()) {
+        return true;
+    }
+    return false;
 }
 
 // 0x001347D8 (name is ours)

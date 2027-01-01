@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuItemChange.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerApi.h"
 
 #include "Bs/dBsHandCursor.h"
@@ -278,7 +279,7 @@ void BsMenuItemChange::State_Wait()
         m_IsDecided = true;
         const s32 slot = m_Slot;
         m_Choice.SetAttachPane(control->GetCurrentParentPane());
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         control->GetCurrentPosition(&position);
         m_Choice.GetWindow()->m_AttachPosition = position;
         BuildChoices(slot);

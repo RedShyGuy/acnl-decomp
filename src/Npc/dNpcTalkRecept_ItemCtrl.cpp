@@ -1,4 +1,5 @@
 #include "Player/dPlayerApi.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcNpc.h"
 #include "Ac/dAcPlayer.h"
 #include "Bs/dBsCamera.h"
@@ -46,14 +47,14 @@ struct SecretaryPlantTreeView
 };
 
 // a request with NpcAction::m_Unknown554 set: the NPC plays the animation / plays it backwards / waits
-inline void PlayAnim(AcNpc* npc, u16 animId)
+inline void PlayAnim(AcNpc* npc, u32 animId)
 {
     npc->m_Action.m_Unknown554 = 1;
-    npc->m_Action.RequestState13(0, animId, 2, 0.0f, g_Unknown8816A4, 0);
+    npc->m_Action.RequestState13(0, animId, 0.0f, g_Unknown8816A4, 2, 0);
     npc->m_Action.m_Unknown554 = 0;
 }
 
-inline void PlayAnimReverse(AcNpc* npc, u16 animId)
+inline void PlayAnimReverse(AcNpc* npc, u32 animId)
 {
     npc->m_Action.m_Unknown554 = 1;
     npc->m_Action.RequestState14(0, animId, 2, 0.0f, g_Unknown8816A4, 0);
@@ -68,10 +69,10 @@ inline void PlayWait(AcNpc* npc)
 }
 
 // the NPC shows the item
-inline void PlayShow(AcNpc* npc, u16 animId, const SvFgName& item)
+inline void PlayShow(AcNpc* npc, u32 animId, const SvFgName& item)
 {
     npc->m_Action.m_Unknown554 = 1;
-    npc->m_Action.RequestState13(0, animId, 2, 0.0f, g_Unknown8816A4, 0);
+    npc->m_Action.RequestState13(0, animId, 0.0f, g_Unknown8816A4, 2, 0);
     u32 soundId = SE_ACT_ITEM_CMN_SHOW;
     if (item.GetModelID() == item::MODEL_ID_MONEYBAG) {
         soundId = SE_ACT_ITEM_CMN_SHOW_MONEY;
@@ -118,20 +119,20 @@ inline AcNpc* GetGiver(const NpcTalkRecept* owner, const NpcTalkRecept::Event* e
     return owner->m_pNpc;
 }
 
-inline const nn::math::VEC3& GetPosition(const Actor* actor)
+inline const ssys::ma::Vec3& GetPosition(const Actor* actor)
 {
-    return static_cast<const nn::math::VEC3&>(actor->m_Position);
+    return static_cast<const ssys::ma::Vec3&>(actor->m_Position);
 }
 
 // the part of the way from center to actor that lies within the distance of a hand-over (out: the way)
-inline f32 CalcNearRatio(nn::math::VEC3* out, const Actor* actor, const Actor* center)
+inline f32 CalcNearRatio(ssys::ma::Vec3* out, const Actor* actor, const Actor* center)
 {
     sead::Vector3CalcCtr<f32>::sub(*out, GetPosition(actor), GetPosition(center));
     return FdInfo::UNIT_WORLD_SIZE_XF * HAND_OVER_UNITS / std::sqrt(out->x * out->x + out->y * out->y + out->z * out->z);
 }
 
 // the way becomes the position within the distance
-inline void MakeNearPosition(nn::math::VEC3* out, const Actor* center, f32 ratio)
+inline void MakeNearPosition(ssys::ma::Vec3* out, const Actor* center, f32 ratio)
 {
     sead::Vector3CalcCtr<f32>::multScalar(*out, *out, ratio);
     sead::Vector3CalcCtr<f32>::add(*out, *out, GetPosition(center));
@@ -204,7 +205,7 @@ NpcTalkRecept::ItemCtrl::StateFuncs NpcTalkRecept::ItemCtrl::s_States[STATE_NUM]
     {&ItemCtrl::BeginPlayerPlant, &ItemCtrl::UpdatePlayerPlant},
 };
 
-inline void NpcTalkRecept::ItemCtrl::SetItemInline(const SvFgName& item, u8 wrap)
+inline void NpcTalkRecept::ItemCtrl::SetItem(const SvFgName& item, u8 wrap)
 {
     m_Item = item;
     m_Wrap = wrap;
@@ -213,7 +214,7 @@ inline void NpcTalkRecept::ItemCtrl::SetItemInline(const SvFgName& item, u8 wrap
 // the item that was kept for later
 inline void NpcTalkRecept::ItemCtrl::TakeNextItem()
 {
-    SetItemInline(m_NextItem, m_NextWrap);
+    SetItem(m_NextItem, m_NextWrap);
     m_NextItem = SvFgName::s_Empty;
     m_NextWrap = BsHandItem::Item::WRAP_NONE;
 }
@@ -221,7 +222,7 @@ inline void NpcTalkRecept::ItemCtrl::TakeNextItem()
 inline void NpcTalkRecept::ItemCtrl::SetDefaultItem(SvFgName::ID item)
 {
     if (m_Item.IsEmpty()) {
-        SetItemInline(SvFgName(item), BsHandItem::Item::WRAP_NONE);
+        SetItem(SvFgName(item), BsHandItem::Item::WRAP_NONE);
     }
 }
 
@@ -329,7 +330,7 @@ void NpcTalkRecept::ItemCtrl::SetWrap(NpcTalkRecept* owner, u8 wrap)
 void NpcTalkRecept::ItemCtrl::SetItem(NpcTalkRecept* owner, const SvFgName* item, u8 wrap)
 {
     AcNpc* npc = owner->m_pNpc;
-    SetItemInline(*item, wrap);
+    SetItem(*item, wrap);
     BsHandItem::s_pInstance->SetItem(netgame::GetMyPlayerNo(), npc, item, wrap);
 }
 
@@ -340,7 +341,7 @@ bool NpcTalkRecept::ItemCtrl::BeginNpcReceive(NpcTalkRecept* owner, const Event*
     AcNpc* npc = owner->m_pNpc;
     const AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (player != NULL) {
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         const f32 ratio = CalcNearRatio(&position, npc, player);
         if (ratio >= 1.0f || npc->m_Flags.Test(AcNpc::FLAG_UNKNOWN_18)) {
             m_Step = 1;
@@ -419,7 +420,7 @@ bool NpcTalkRecept::ItemCtrl::BeginNpcPass(NpcTalkRecept* owner, const Event* ev
     AcNpc* npc = owner->m_pNpc;
     switch (event->kind) {
     case Event::KIND_SELL:
-        SetItemInline(SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_1_000_BELLS)), BsHandItem::Item::WRAP_NONE);
+        SetItem(SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_1_000_BELLS)), BsHandItem::Item::WRAP_NONE);
         break;
     case Event::KIND_NPC_PASS_MAIL:
         SetDefaultItem(static_cast<SvFgName::ID>(SvFgName::NAME_MAIL_SPRITE));
@@ -448,8 +449,8 @@ bool NpcTalkRecept::ItemCtrl::BeginNpcPass(NpcTalkRecept* owner, const Event* ev
 bool NpcTalkRecept::ItemCtrl::BeginPlayerReceive(NpcTalkRecept* owner, const Event* event)
 {
     ResetStep();
-    const nn::math::VEC3* target = NULL;
-    nn::math::VEC3 position;
+    const ssys::ma::Vec3* target = NULL;
+    ssys::ma::Vec3 position;
     const AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (!owner->m_Flags.Test(FLAG_PLAYER_STAYS) && player != NULL) {
         const AcNpc* npc = GetGiver(owner, event);
@@ -472,7 +473,7 @@ bool NpcTalkRecept::ItemCtrl::BeginPartnerReceive(NpcTalkRecept* owner, const Ev
         return false;
     }
     m_Timer = 0;
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     const f32 ratio = CalcNearRatio(&position, partner, npc);
     if (ratio >= 1.0f || npc->m_Flags.Test(AcNpc::FLAG_UNKNOWN_18)) {
         ResetStep();
@@ -508,7 +509,7 @@ bool NpcTalkRecept::ItemCtrl::UpdateNpcPass(NpcTalkRecept* owner, const Event* e
         }
         break;
     case 2:
-        if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, 0.0f)) {
+        if (model->IsAnimFramePassed(0.0f, HumanModel::ANIM_SLOT_BODY)) {
             const u32 target = event->GetTarget();
             if (target == Event::TARGET_PARTNER || target == Event::TARGET_EXCHANGE) {
                 AcNpc* partner = GetPartner(owner, event);
@@ -557,7 +558,7 @@ bool NpcTalkRecept::ItemCtrl::UpdatePlayerReceive(NpcTalkRecept* owner, const Ev
             NextStep();
             SetHandState(npc, BsHandItem::Item::STATE_TO_PLAYER);
         } else {
-            const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+            const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
             if (player != NULL) {
                 BsHandItem::s_pInstance->SetPlane(netgame::GetMyPlayerNo(), npc, &GetPosition(giver), player);
             }
@@ -676,7 +677,7 @@ bool NpcTalkRecept::ItemCtrl::UpdateNpcPutAway(NpcTalkRecept* owner, const Event
         m_IsItemDone = true;
         return true;
     }
-    if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, 9.0f)) {
+    if (model->IsAnimFramePassed(9.0f, HumanModel::ANIM_SLOT_BODY)) {
         npc->m_Audio.StartSound(SE_ACT_ITEM_CMN_PUT_IN);
     }
     return false;
@@ -751,7 +752,7 @@ bool NpcTalkRecept::ItemCtrl::BeginPlayerPass(NpcTalkRecept* owner, const Event*
     case Event::KIND_BUY:
         m_NextItem = m_Item;
         m_NextWrap = m_Wrap;
-        SetItemInline(SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_1_000_BELLS)), BsHandItem::Item::WRAP_NONE);
+        SetItem(SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_1_000_BELLS)), BsHandItem::Item::WRAP_NONE);
         break;
     case Event::KIND_PLAYER_PASS_MAIL:
         SetDefaultItem(static_cast<SvFgName::ID>(SvFgName::NAME_MAIL_SPRITE));
@@ -759,7 +760,7 @@ bool NpcTalkRecept::ItemCtrl::BeginPlayerPass(NpcTalkRecept* owner, const Event*
     }
     if (m_Item.IsEmpty() && !owner->IsSeveralSelected() && !owner->GetSelectedItem()->IsEmpty()) {
         const SvFgName* item = owner->GetSelectedItem();
-        SetItemInline(*item, owner->GetSelectedAppearance());
+        SetItem(*item, owner->GetSelectedAppearance());
     }
     UpdateIsFish();
     ResetStep();
@@ -773,7 +774,7 @@ bool NpcTalkRecept::ItemCtrl::BeginPartnerPass(NpcTalkRecept* owner, const Event
     AcNpc* partner = GetPartner(owner, event);
     switch (event->kind) {
     case Event::KIND_SELL:
-        SetItemInline(SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_1_000_BELLS)), BsHandItem::Item::WRAP_NONE);
+        SetItem(SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_1_000_BELLS)), BsHandItem::Item::WRAP_NONE);
         break;
     case Event::KIND_NPC_PASS_MAIL:
         SetDefaultItem(static_cast<SvFgName::ID>(SvFgName::NAME_MAIL_SPRITE));
@@ -897,9 +898,9 @@ bool NpcTalkRecept::ItemCtrl::UpdatePartnerPass(NpcTalkRecept* owner, const Even
         }
         break;
     case 2:
-        if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, 0.0f)) {
+        if (model->IsAnimFramePassed(0.0f, HumanModel::ANIM_SLOT_BODY)) {
             StartHand2(npc, partner, BsHandItem::Item::STATE_NPC2_APPEAR, GetHoldKind());
-            const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+            const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
             if (player != NULL) {
                 BsHandItem::s_pInstance->SetPlane(netgame::GetMyPlayerNo(), npc, &GetPosition(partner), player);
             }
@@ -1053,7 +1054,7 @@ bool NpcTalkRecept::ItemCtrl::UpdatePartnerPutAway(NpcTalkRecept* owner, const E
         m_IsItemDone = true;
         return true;
     }
-    if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, 9.0f)) {
+    if (model->IsAnimFramePassed(9.0f, HumanModel::ANIM_SLOT_BODY)) {
         partner->m_Audio.StartSound(SE_ACT_ITEM_CMN_PUT_IN);
     }
     return false;
@@ -1079,7 +1080,7 @@ bool NpcTalkRecept::ItemCtrl::UpdateNpcPutDownMail(NpcTalkRecept* owner, const E
         }
         break;
     case 2:
-        if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, 0.0f)) {
+        if (model->IsAnimFramePassed(0.0f, HumanModel::ANIM_SLOT_BODY)) {
             StartHand(npc, BsHandItem::Item::STATE_NPC_APPEAR, 1.0f, BsHandItem::Item::HOLD_KIND_FRONT);
             PlayShow(npc, HumanAnimName::TRANS_PASS_3, m_Item);
             m_Timer = 0;
@@ -1239,7 +1240,7 @@ bool NpcTalkRecept::ItemCtrl::UpdateNpcPutAwayMail(NpcTalkRecept* owner, const E
         m_IsItemDone = true;
         return true;
     }
-    if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, 15.0f)) {
+    if (model->IsAnimFramePassed(15.0f, HumanModel::ANIM_SLOT_BODY)) {
         npc->m_Audio.StartSound(SE_ACT_ITEM_CMN_PUT_IN);
     }
     return false;
@@ -1255,7 +1256,7 @@ bool NpcTalkRecept::ItemCtrl::UpdateNpcTakeOutMail(NpcTalkRecept* owner, const E
         if (model->IsAnimFinished(HumanModel::ANIM_SLOT_BODY)) {
             PlayAnimReverse(npc, HumanAnimName::MAIL_RECEIVE_2);
             NextStep();
-        } else if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, 9.0f)) {
+        } else if (model->IsAnimFramePassed(9.0f, HumanModel::ANIM_SLOT_BODY)) {
             StartHand(npc, BsHandItem::Item::STATE_NPC_APPEAR, 1.0f, BsHandItem::Item::HOLD_KIND_HAND);
             npc->m_Audio.StartSound(SE_ACT_ITEM_CMN_PUT_OUT);
         }
@@ -1308,9 +1309,9 @@ bool NpcTalkRecept::ItemCtrl::UpdateNpcCoffee(NpcTalkRecept* owner, const Event*
         if (model->m_AnimIds[HumanModel::ANIM_SLOT_BODY] == HumanAnimName::PGE_PASS_1) {
             if (model->IsAnimFinished(HumanModel::ANIM_SLOT_BODY)) {
                 m_Step++;
-            } else if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, 7.0f)) {
+            } else if (model->IsAnimFramePassed(7.0f, HumanModel::ANIM_SLOT_BODY)) {
                 StartHand(npc, BsHandItem::Item::STATE_NPC_HOLD, 0.8f, BsHandItem::Item::HOLD_KIND_HAND);
-            } else if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, 33.0f)) {
+            } else if (model->IsAnimFramePassed(33.0f, HumanModel::ANIM_SLOT_BODY)) {
                 SetHandState(npc, BsHandItem::Item::STATE_TO_FREE);
             }
         }
@@ -1347,7 +1348,7 @@ bool NpcTalkRecept::ItemCtrl::UpdatePlayerPlant(NpcTalkRecept* owner, const Even
     BsStrcMgr* strcMgr = BsStrcMgr::s_InitState == BsStrcMgr::INIT_STATE_READY ? BsStrcMgr::s_pInstance : NULL;
     switch (m_Step) {
     case 0:
-        if (player->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, 40.0f)) {
+        if (player->IsAnimFramePassed(40.0f, HumanModel::ANIM_SLOT_BODY)) {
             SetHandState(npc, BsHandItem::Item::STATE_TO_FREE);
             m_Step++;
         }
@@ -1362,7 +1363,7 @@ bool NpcTalkRecept::ItemCtrl::UpdatePlayerPlant(NpcTalkRecept* owner, const Even
         }
         break;
     case 2:
-        if (player->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, 70.0f)) {
+        if (player->IsAnimFramePassed(70.0f, HumanModel::ANIM_SLOT_BODY)) {
             if (strcMgr != NULL) {
                 strcMgr->Func6DCD74();
             }
@@ -1549,7 +1550,7 @@ bool NpcTalkRecept::ItemCtrl::UpdatePartnerPutAwayMail(NpcTalkRecept* owner, con
         m_IsItemDone = true;
         return true;
     }
-    if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, 9.0f)) {
+    if (model->IsAnimFramePassed(9.0f, HumanModel::ANIM_SLOT_BODY)) {
         partner->m_Audio.StartSound(SE_ACT_ITEM_CMN_PUT_IN);
     }
     return false;

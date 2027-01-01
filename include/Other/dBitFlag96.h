@@ -20,9 +20,19 @@ struct BitFlag96
         return (m_Bits[bit >> 3] >> (bit & 7)) & 1;
     }
     // (inline)
-    void On(u32 bit) { m_Bits[bit >> 3] |= 1 << (bit & 7); }
+    void On(u32 bit)
+    {
+        if (bit < BIT_NUM) {
+            m_Bits[bit >> 3] |= 1 << (bit & 7);
+        }
+    }
     // (inline)
-    void Clear(u32 bit) { m_Bits[bit >> 3] &= ~(1 << (bit & 7)); }
+    void Clear(u32 bit)
+    {
+        if (bit < BIT_NUM) {
+            m_Bits[bit >> 3] &= ~(1 << (bit & 7));
+        }
+    }
 
     u8 m_Bits[12]; // 0x0
 };

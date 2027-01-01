@@ -1,4 +1,5 @@
 #include "Other/dProButtonNode.h"
+#include "ssys/ma/dVec3.h"
 
 #include "Bs/dBsMenuEdit.h"
 #include "Bs/dBsMyDesignEditModel.h"
@@ -265,9 +266,9 @@ void ProButtonNode::State_In()
     SetFlagVisible(m_pIcons[m_EditedPart], false);
     // the position pane moves into the set pane
     m_pPosPane->m_pParent->RemoveChild(m_pPosPane);
-    const nn::math::VEC3& set = m_pSetPane->m_Translate;
-    const nn::math::VEC3& pos = m_pPosPane->m_Translate;
-    m_pPosPane->SetTranslate(nn::math::VEC3(pos.x - set.x, pos.y - set.y, pos.z - set.z));
+    const ssys::ma::Vec3& set = m_pSetPane->m_Translate;
+    const ssys::ma::Vec3& pos = m_pPosPane->m_Translate;
+    m_pPosPane->SetTranslate(ssys::ma::Vec3(pos.x - set.x, pos.y - set.y, pos.z - set.z));
     nw::lyt::Pane::PaneList::iterator it = m_pSetPane->m_ChildList.begin();
     ++it;
     nw::lyt::Pane* next = it == m_pSetPane->m_ChildList.end() ? NULL : nw::lyt::Pane::FromLink(it.GetNode());
@@ -326,9 +327,9 @@ void ProButtonNode::Enter_Out()
     m_IsAnimating = true;
     // the position pane goes back to the root
     m_pPosPane->m_pParent->RemoveChild(m_pPosPane);
-    const nn::math::VEC3& set = m_pSetPane->m_Translate;
-    const nn::math::VEC3& pos = m_pPosPane->m_Translate;
-    m_pPosPane->SetTranslate(nn::math::VEC3(pos.x + set.x, pos.y + set.y, pos.z + set.z));
+    const ssys::ma::Vec3& set = m_pSetPane->m_Translate;
+    const ssys::ma::Vec3& pos = m_pPosPane->m_Translate;
+    m_pPosPane->SetTranslate(ssys::ma::Vec3(pos.x + set.x, pos.y + set.y, pos.z + set.z));
     m_pAllPane->AppendChild(m_pPosPane);
     m_DragControl.Reset();
     BsMyDesignEditModel::s_pInstance->ResetPartMask();
@@ -422,7 +423,7 @@ void ProButtonNode::State_Choice()
 void ProButtonNode::Enter_Choice()
 {
     m_Choice.SetAttachPane(m_DragControl.GetCurrentParentPane());
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     m_DragControl.GetCurrentPosition(&position);
     m_Choice.GetWindow()->m_AttachPosition = position;
     m_Choice.GetWindow()->SetNameVisible(false);

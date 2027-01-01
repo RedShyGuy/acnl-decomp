@@ -47,9 +47,11 @@ public:
     AcIsFdDragonfly(); // ModuleOutdoor.cro +0x02EE98 (import thunk 0x00150868)
     virtual ~AcIsFdDragonfly(); // ModuleOutdoor.cro +0x02EFB8 slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
-    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x02E13C, the table gets it from the import table of static.crs)
+    static bool Place(ssys::ma::Vec3* position, math::Angle16Vec3* rotation,
+                      u8 id); // (in ModuleOutdoor +0x02E13C, the table gets it from the import table of static.crs)
     // the place of an insect from the net states (g_InsectNetPlaceFuncs)
-    static void PlaceFromNet(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x02EB70, the table gets it from the import table of static.crs)
+    static void PlaceFromNet(ssys::ma::Vec3* position, math::Angle16Vec3* rotation,
+                             u8 id); // (in ModuleOutdoor +0x02EB70, the table gets it from the import table of static.crs)
 
     static const SharedParam* GetSharedParam()
     {

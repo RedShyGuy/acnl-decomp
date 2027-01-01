@@ -3,7 +3,7 @@
 #include "decomp.h"
 #include "Ac/dAcNpcSp.h"
 #include "Ac/dAcNpcSp_AcNpcSpHioNode.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 namespace maiko {
 // the host I/O node of Katie (AcNpcSpMaiko): an instance in dAcNpcSpMaiko.cpp holds her parameters (names are ours)
@@ -25,7 +25,7 @@ public:
     u8 m_Unknown7;                 // 0x07
     f32 m_Unknown8;                // 0x08 (140; not read, UpdateStateFollow has the same value as a literal)
     u32 m_UnknownC;                // 0x0C (55; not read)
-    nn::math::VEC3 m_TicketOffset; // 0x10 where the ticket falls, from the train + stage::detail::s_NpcPosition3
+    ssys::ma::Vec3 m_TicketOffset; // 0x10 where the ticket falls, from the train + stage::detail::s_NpcPosition3
 };
 ASSERT_OFFSET(AcNpcSpMaikoHioNode, m_TicketOffset, 0x10);
 ASSERT_SIZE(AcNpcSpMaikoHioNode, 0x1C);

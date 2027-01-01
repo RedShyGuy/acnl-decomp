@@ -43,7 +43,7 @@ void nn::nex::JobCallContextCallback::WaitForCall()
         return;
     }
     if (m_pContext->m_State != CallContext::STATE_CALL_IN_PROGRESS) {
-        SetStepInline(&JobCallContextCallback::StartCall, "");
+        SetStep(&JobCallContextCallback::StartCall, "");
         return;
     }
     SetState(STATE_SUSPENDED);

@@ -29,7 +29,7 @@ nw::snd::internal::driver::ChannelManager& nw::snd::internal::driver::ChannelMan
 // 0x004CCBE4 | fefates:bytes [tier B]
 void nw::snd::internal::driver::ChannelManager::UpdateAllChannel()
 {
-    for (ut::internal::LinkListImpl::iterator it = m_ChannelList.begin(); it != m_ChannelList.end();) {
+    for (ChannelList::iterator it = m_ChannelList.begin(); it != m_ChannelList.end();) {
         Channel* pChannel = ChannelList::GetPointerFromNode(it.GetNode());
         ++it;
         pChannel->Update(true);
@@ -67,7 +67,7 @@ void nw::snd::internal::driver::ChannelManager::Finalize()
     if (!m_IsInitialized) {
         return;
     }
-    for (ut::internal::LinkListImpl::iterator it = m_ChannelList.begin(); it != m_ChannelList.end();) {
+    for (ChannelList::iterator it = m_ChannelList.begin(); it != m_ChannelList.end();) {
         Channel* pChannel = ChannelList::GetPointerFromNode(it.GetNode());
         ++it;
         pChannel->Stop();

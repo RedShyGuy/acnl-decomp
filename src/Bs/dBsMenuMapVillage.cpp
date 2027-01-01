@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMapVillage.h"
+#include "ssys/ma/dVec3.h"
 
 #include "Bs/dBsMenuMap.h"
 #include "Bs/dBsMenuTab.h"
@@ -373,7 +374,7 @@ void BsMenuMapVillage::ProcessSelection()
                 continue;
             }
             if (icon.m_IsDecided) {
-                nn::math::VEC3 offset(0.0f, 0.0f, 0.0f);
+                ssys::ma::Vec3 offset(0.0f, 0.0f, 0.0f);
                 if (m_IsRowChosen == 0) {
                     if (m_IsListOpen != 0) {
                         if (m_List.Select(ENTRY_HOUSE, i)) {
@@ -408,7 +409,7 @@ void BsMenuMapVillage::ProcessSelection()
             if (!icon.IsVisible() || !icon.m_IsDecided) {
                 continue;
             }
-            nn::math::VEC3 offset(0.0f, 0.0f, 0.0f);
+            ssys::ma::Vec3 offset(0.0f, 0.0f, 0.0f);
             if (m_IsRowChosen == 0) {
                 if (m_IsListOpen != 0) {
                     if (m_List.Select(ENTRY_BUILDING, i)) {
@@ -429,7 +430,7 @@ void BsMenuMapVillage::ProcessSelection()
             goto chosen;
         }
         if (m_Map.m_MarkerIcon.IsVisible() && m_Map.m_MarkerIcon.m_IsDecided != 0) {
-            nn::math::VEC3 offset(0.0f, 0.0f, 0.0f);
+            ssys::ma::Vec3 offset(0.0f, 0.0f, 0.0f);
             if (m_IsRowChosen == 0) {
                 if (m_IsListOpen != 0) {
                     if (m_List.Select(ENTRY_MARKER, 0)) {
@@ -508,7 +509,7 @@ bool BsMenuMapVillage::SelectByCursor(s32 group, bool isDecided)
     if (isSelected) {
         m_IsCursorDecided = isDecided;
         if (isDecided) {
-            nn::math::VEC3 offset(0.0f, 0.0f, 0.0f);
+            ssys::ma::Vec3 offset(0.0f, 0.0f, 0.0f);
             const s32 index = m_Map.m_CursorIndex;
             if (group < 4) {
                 MapIcon& icon = m_Map.m_BuildingIcons[index];

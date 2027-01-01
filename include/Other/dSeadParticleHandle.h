@@ -3,7 +3,7 @@
 #include "decomp.h"
 #include "math/dAngle16.h"
 #include "nn/math/math_MTX34.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dWorldCurve.h"
 #include "ssys/ma/ma_Math.h"
 #include "ssys/st/dList.h"
@@ -137,7 +137,7 @@ ASSERT_SIZE(SeadParticleHandle, 0x18);
 inline void MakeEffectMatrix(nn::math::MTX34* matrix, const nn::math::VEC3* position, const math::Angle16Vec3* rotate,
                              bool isCurvedFromCamera)
 {
-    nn::math::VEC3 curved = *position;
+    ssys::ma::Vec3 curved = *position;
     const math::Angle16Vec3 angle = *rotate;
     s16 tilt = 0;
     if (stage::HasWorldCurve(stage::GetCurrent())) {

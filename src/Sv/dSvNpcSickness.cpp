@@ -89,7 +89,7 @@ void SvNpcSickness::SetMedicineDate()
     time::SvTimeSet(&now, *time::GetCurrentDate());
     time::SvTimeNormalize(&now);
     const nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&now);
-    event::Func30F6DC(&medicineDate, &date);
+    medicineDate.Set(&date);
 }
 
 // 0x005BD3AC
@@ -448,8 +448,7 @@ s32 FindVillagerIndex(const SvNpcRef* npc, const SvNpc* npcs, u32 num)
         return -1;
     }
     for (u32 i = 0; i < num; i++, npcs++) {
-        if (npc->villagerId == npcs->npc.villagerId && IsSameTownId(&npc->townData1, &npcs->npc.townData1) &&
-            IsSameTownId(&npc->townData2, &npcs->npc.townData2)) {
+        if (IsSameNpc(*npc, npcs->npc)) {
             return i;
         }
     }

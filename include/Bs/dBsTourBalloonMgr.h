@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "Item/dResLoader.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dBase.h"
 #include "sead/seadCheckedArray.h"
 #include "ssys/ma/dHeapAllocator.h"
@@ -81,7 +81,8 @@ public:
     bool EndFinalize(); // ModuleTour.cro +0x0055CC slot 0x54
 
     // the position of a balloon of a player (NULL if it does not exist; the map draws them)
-    const nn::math::VEC3* GetBalloonPosition(u32 index, u32 player); // ModuleTour.cro +0x00D0BC (import thunk 0x0014FE50)
+    const ssys::ma::Vec3* GetBalloonPosition(u32 index,
+                                             u32 player); // ModuleTour.cro +0x00D0BC (import thunk 0x0014FE50)
     // bit 31 of the argument of a balloon (the map draws such a balloon with the second icon)
     bool IsBalloonArgFlagSet(u32 index, u32 player); // ModuleTour.cro +0x00D040 (import thunk 0x0014FE90)
 

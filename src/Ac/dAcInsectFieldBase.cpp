@@ -1,4 +1,5 @@
 #include "Ac/dAcInsectFieldBase.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsInsectFieldMgr.h"
 #include "Bs/dBsInsectFieldMgrExtern.h"
 #include "Bs/dBsShowMgr.h"
@@ -76,13 +77,13 @@ bool AcInsectFieldBase::CanCalc() const
         }
         return false;
     }
-    if (m_State == STATE_FREE) {
-        if (netgame::IsMultiPlayerEntry(this) && !netgame::IsStageControlEntry(this) && !m_IsHeld) {
-            const_cast<AcInsectFieldBase*>(this)->SyncNetState();
-        }
-        return true;
+    if (m_State != STATE_FREE) {
+        return false;
     }
-    return false;
+    if (netgame::IsMultiPlayerEntry(this) && !netgame::IsStageControlEntry(this) && !m_IsHeld) {
+        const_cast<AcInsectFieldBase*>(this)->SyncNetState();
+    }
+    return true;
 }
 
 // 0x002C2F3C slot 0xA8 (name is ours)
@@ -96,7 +97,7 @@ void AcInsectFieldBase::SetupInsect()
 {
     m_IsWithoutModel = (GetArg() >> ARG_WITHOUT_MODEL_SHIFT) & 1;
     if (!m_IsWithoutModel) {
-        m_Position.y += FdInfo::GetHeight(nn::math::VEC3(m_Position.x, 0.0f, m_Position.z));
+        m_Position.y += FdInfo::GetHeight(ssys::ma::Vec3(m_Position.x, 0.0f, m_Position.z));
     }
     m_BasePosition = m_Position;
     m_TargetPosition = m_Position;
@@ -121,7 +122,7 @@ void AcInsectFieldBase::SetupInsect()
     }
     m_BufferOption = nw::gfx::Material::BUFFER_MATERIAL_COLOR;
     OnSetup();
-    FdInfo::ToUnit(m_UnitX, m_UnitZ, static_cast<const nn::math::VEC3&>(m_Position));
+    FdInfo::ToUnit(m_UnitX, m_UnitZ, static_cast<const ssys::ma::Vec3&>(m_Position));
     Func307340(&m_BlockX, &m_BlockZ, &m_Position);
     m_IsOnGround = false;
 }
@@ -184,7 +185,7 @@ void AcInsectFieldBase::HandleCalcResult(oml::framework::Result result)
             BsInsectFieldMgr::s_pInstance->ShareNetState(m_NetIndex);
         }
         if (m_IsCatchable && !m_IsStopped) {
-            nn::math::VEC3 center(m_Position);
+            ssys::ma::Vec3 center(m_Position);
             center.y += GetCollisionHeight();
             EnterInsectCollision(&center, this, m_ViewSphere.radius);
         }
@@ -221,7 +222,7 @@ u32 AcInsectFieldBase::Func2C3494(const SvFgName* item)
     if (item->GetFgKind() == FG_KIND_6) {
         return 4;
     }
-    return item->GetFgNameId() - KIND_2_FIRST_ID <= KIND_2_LAST_ID - KIND_2_FIRST_ID ? 2 : 1;
+    return item->GetFgNameId() - KIND_2_FIRST_ID > KIND_2_LAST_ID - KIND_2_FIRST_ID ? 1 : 2;
 }
 
 // 0x002C34D8 (name is ours)
@@ -295,7 +296,7 @@ bool AcInsectFieldBase::UpdateGround()
 {
     const f32 height = GetFieldHeight();
     if ((m_Flags & FLAG_TEST_WATER) &&
-        FdInfo::IsPart95E93ENonZero(static_cast<const nn::math::VEC3&>(m_Position), FIELD_NAME_CURRENT)) {
+        FdInfo::IsPart95E93ENonZero(static_cast<const ssys::ma::Vec3&>(m_Position), FIELD_NAME_CURRENT)) {
         const f32 half = FdInfo::UNIT_WORLD_SIZE_HALF_ZF;
         bool isInWater;
         if (height > half) {
@@ -311,7 +312,7 @@ bool AcInsectFieldBase::UpdateGround()
     }
 
     s32 x, z;
-    FdInfo::ToUnit(x, z, static_cast<const nn::math::VEC3&>(m_Position));
+    FdInfo::ToUnit(x, z, static_cast<const ssys::ma::Vec3&>(m_Position));
     bool isLanded = false;
     const bool isControlled = IsControlledHere();
     const bool isSpecial = FdInfo::IsAttribute02_03_04_A2_A5_F8(x, z, FIELD_NAME_CURRENT);
@@ -334,7 +335,7 @@ bool AcInsectFieldBase::UpdateGround()
     m_UnitX = x;
     m_UnitZ = z;
     m_GroundHeight = (isSpecial && !isControlled)
-                         ? FdInfo::GetBgHeight(static_cast<const nn::math::VEC3&>(m_Position), FIELD_NAME_CURRENT)
+                         ? FdInfo::GetBgHeight(static_cast<const ssys::ma::Vec3&>(m_Position), FIELD_NAME_CURRENT)
                          : height;
     m_IsOnGround = m_Position.y == height;
     return isLanded;
@@ -374,8 +375,8 @@ void AcInsectFieldBase::SplashDown()
     }
     m_IsSplashed = true;
     m_Audio.StartSound(SE_OBJ_CMN_SPLASH_DOWN_XS);
-    const nn::math::VEC3 position(
-        m_Position.x, FdInfo::GetSurfaceHeightEx(static_cast<const nn::math::VEC3&>(m_Position), FIELD_NAME_CURRENT),
+    const ssys::ma::Vec3 position(
+        m_Position.x, FdInfo::GetSurfaceHeightEx(static_cast<const ssys::ma::Vec3&>(m_Position), FIELD_NAME_CURRENT),
         m_Position.z);
     SeadParticle::Start(PARTICLE_CG_WATER, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
 }
@@ -449,7 +450,7 @@ bool AcInsectFieldBase::FadeOutShadow(f32 ratio)
 }
 
 // 0x002C3D24 (name is ours)
-void AcInsectFieldBase::HoldAt(const nn::math::VEC3* position)
+void AcInsectFieldBase::HoldAt(const ssys::ma::Vec3* position)
 {
     if (m_IsHeld) {
         return;
@@ -472,7 +473,7 @@ void AcInsectFieldBase::OnStateChanged()
 }
 
 // 0x002C3DE8 (name is ours)
-void AcInsectFieldBase::PlaceAtNetPosition(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8)
+void AcInsectFieldBase::PlaceAtNetPosition(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, u8)
 {
     position->y = 0.0f;
     rotation->x.value = 0;
@@ -535,11 +536,11 @@ void AcInsectFieldBase::ReleaseCatcher()
 // 0x002C3F3C slot 0xCC (name is ours)
 f32 AcInsectFieldBase::GetFieldHeight()
 {
-    return FdInfo::GetHeight(static_cast<const nn::math::VEC3&>(m_Position));
+    return FdInfo::GetHeight(static_cast<const ssys::ma::Vec3&>(m_Position));
 }
 
 // 0x002C3F44 slot 0xB0 (name is ours)
-void AcInsectFieldBase::OnPlayerNear(const nn::math::VEC3*, u8)
+void AcInsectFieldBase::OnPlayerNear(const ssys::ma::Vec3*, u8)
 {
     // empty (in the original too)
 }
@@ -596,13 +597,13 @@ void AcInsectFieldBase::vf_0xA4(g3d::ResourceLoader*)
 // 0x002C4118 slot 0x78
 void AcInsectFieldBase::UpdateWorldCurve()
 {
-    m_CurveAngle = GetWorldCurvePosition(&m_CurvedPosition, static_cast<const nn::math::VEC3&>(m_Position)).value;
+    m_CurveAngle = GetWorldCurvePosition(&m_CurvedPosition, static_cast<const ssys::ma::Vec3&>(m_Position)).value;
 }
 
 // 0x002D5EF0 slot 0x4C
 void AcInsectFieldBase::OnInitialized()
 {
-    m_Audio.Start(static_cast<const nn::math::VEC3*>(&m_Position), m_InsectId, m_SizeScale);
+    m_Audio.Start(static_cast<const ssys::ma::Vec3*>(&m_Position), m_InsectId, m_SizeScale);
     m_Audio.SetIsIgnoreMaster((GetArg() >> ARG_WITHOUT_MODEL_SHIFT) & 1);
 }
 
@@ -622,7 +623,7 @@ bool AcInsectFieldBase::IsAtUnit(s32 x, s32 z)
 f32 AcInsectFieldBase::GetSpeedToTarget(f32 speed, f32 radius) const
 {
     const f32 radiusSq = radius * radius;
-    const nn::math::VEC3 diff(m_TargetPosition.x - m_Position.x, m_TargetPosition.y - m_Position.y,
+    const ssys::ma::Vec3 diff(m_TargetPosition.x - m_Position.x, m_TargetPosition.y - m_Position.y,
                               m_TargetPosition.z - m_Position.z);
     const f32 distanceSq = diff.x * diff.x + diff.z * diff.z;
     if (radiusSq >= distanceSq) {

@@ -7,7 +7,9 @@
 #include "Utl/dUtlBase.h"
 #include "g3d/dSkeletalAnim.h"
 #include "g3d/dSkeletalModel.h"
-#include "mutil/dResourceLoaderMgr.h"
+#include "g3d/dResourceLoader.h"
+#include "mutil/dBaseResourceMgr.h"
+#include "mutil/dLoaderWrapper.h"
 #include "nw/math/math_SPHERE.h"
 #include "ssys/ma/dHeapAllocator.h"
 

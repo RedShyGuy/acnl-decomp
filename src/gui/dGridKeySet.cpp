@@ -19,6 +19,16 @@
 #include "sys/dSwkbd.h"
 #include "sys/dTextManager.h"
 
+// the layout and its animations
+// 0x0095F150
+static const char* s_LayoutName = "Keytop_grid";
+// 0x0095F154
+static const char* s_AnimN0S1 = "n0s1";
+// 0x0095F158
+static const char* s_AnimT0S1 = "t0s1";
+// 0x0095F15C
+static const char* s_AnimI0 = "i0";
+
 namespace gui {
 namespace {
 // the keys of the layout
@@ -59,25 +69,9 @@ const wchar_t* const SPACE_TEXT = L" ";
 // (inline) the text of the label in swkbd.msbt
 const wchar_t* GetText(const char* label)
 {
-    return static_cast<const wchar_t*>(LMS_GetTextByLabel(sys::g_pMessage, label));
+    return static_cast<const wchar_t*>(LMS_GetTextByLabel(g_pMessage, label));
 }
 } // namespace
-
-// 0x0095F150
-const char* GridKeySet::s_LayoutName = "Keytop_grid";
-// 0x0095F154
-const char* GridKeySet::s_AnimN0S1 = "n0s1";
-// 0x0095F158
-const char* GridKeySet::s_AnimT0S1 = "t0s1";
-// 0x0095F15C
-const char* GridKeySet::s_AnimI0 = "i0";
-// the characters of the key sets
-// 0x0095F290
-const char* GridKeySet::s_CharLabels[LABEL_NUM] = {
-    "sign_keytop_00",   "sign_keytop_01",   "sign_keytop_02",   "sign_keytop_03",   "euro_keytop_00",   "euro_keytop_01",
-    "euro_keytop_02",   "euro_keytop_03",   "euro_keytop_04",   "euro_keytop_05",   "euro_keytop_00_c", "euro_keytop_01_c",
-    "euro_keytop_02_c", "euro_keytop_03_c", "euro_keytop_04_c", "euro_keytop_05_c",
-};
 
 // 0x004F40EC
 bool GridKeySet::IsShiftedLabel(s32 label)
@@ -117,6 +111,14 @@ bool GridKeySet::Initialize(s32 label)
     // the animations of the key panes ("" none)
     // 0x0095F278 (guard 0x0095F190)
     static const char* s_GridAnimNames[6] = {s_AnimN0S1, "", "", s_AnimT0S1, "", s_AnimI0};
+    // the characters of the key sets
+    // 0x0095F290
+    static const char* s_GridCharLabels[LABEL_NUM] = {
+        "sign_keytop_00",   "sign_keytop_01",   "sign_keytop_02",   "sign_keytop_03",   "euro_keytop_00",
+        "euro_keytop_01",   "euro_keytop_02",   "euro_keytop_03",   "euro_keytop_04",   "euro_keytop_05",
+        "euro_keytop_00_c", "euro_keytop_01_c", "euro_keytop_02_c", "euro_keytop_03_c", "euro_keytop_04_c",
+        "euro_keytop_05_c",
+    };
     sead::Heap* heap = ssys::ma::lyt::GetAllocator()->m_pHeap;
     s32 charIndices[LABEL_NUM] = {0};
     u32 paneAnimNums[6] = {0};
@@ -148,7 +150,8 @@ bool GridKeySet::Initialize(s32 label)
             ButtonEx::Description desc;
             desc.pLayout = m_pLayout;
             desc.groupName = entry->groupName;
-            lyt::AnmObject** const dsts[2] = {desc.subAnims[ButtonBase::ANIM_PRESS], desc.subAnims[ButtonBase::ANIM_DISABLE]};
+            lyt::AnmObject** const dsts[2] =
+                {desc.subAnims[ButtonBase::ANIM_PRESS], desc.subAnims[ButtonBase::ANIM_DISABLE]};
             detail::FindSubAnimations(m_pLayout, entry->groupName, dsts, s_GridSubAnimSets, paneAnims, paneAnimNums);
             switch (kind) {
             case KEY_CHAR:
@@ -184,7 +187,7 @@ bool GridKeySet::Initialize(s32 label)
             wchar_t charTexts[LABEL_NUM][2];
             for (s32 i = 0; i < LABEL_NUM; i++) {
                 if (kind == KEY_CHAR) {
-                    const u16 c = GetText(s_CharLabels[i])[charIndices[i]];
+                    const u16 c = GetText(s_GridCharLabels[i])[charIndices[i]];
                     if (c == 0) {
                         m_IsKeyEnabled[key][i] = false;
                         continue;
@@ -195,8 +198,8 @@ bool GridKeySet::Initialize(s32 label)
                         continue;
                     }
                     bool isForbidden = false;
-                    for (s32 j = 0; j < sys::g_ForbiddenCharNum; j++) {
-                        if (sys::g_ForbiddenChars[j] == c) {
+                    for (s32 j = 0; j < g_ForbiddenCharNum; j++) {
+                        if (g_ForbiddenChars[j] == c) {
                             isForbidden = true;
                             break;
                         }
@@ -224,7 +227,7 @@ bool GridKeySet::Initialize(s32 label)
                     }
                 } else if (kind == KEY_ENTER) {
                     keyDesc.chars[i] = '\n';
-                    if (!sys::g_KeyboardParam.isNewlineAllowed) {
+                    if (!g_KeyboardParam.isNewlineAllowed) {
                         m_IsKeyEnabled[key][i] = false;
                     }
                 }
@@ -283,8 +286,9 @@ void GridKeySet::Update()
             m_pKeys[i]->Update();
         }
     }
-    sys::TextManager* textManager = sys::g_pTextManager;
-    if (sys::g_KeyboardParam.isNewlineAllowed || textManager->m_Length - textManager->m_CompositionLength < textManager->m_Length) {
+    sys::TextManager* textManager = g_pTextManager;
+    if (g_KeyboardParam.isNewlineAllowed ||
+        textManager->m_Length - textManager->m_CompositionLength < textManager->m_Length) {
         if (m_pEnterButton->IsTouchOn()) {
             m_pEnterButton->SetTouchOn(false);
         }
@@ -343,7 +347,7 @@ bool GridKeySet::IsVisible()
 // 0x004F5298 slot 0x10
 void GridKeySet::OnEvent(Widget* sender, s32 event)
 {
-    sys::TextManager* textManager = sys::g_pTextManager;
+    sys::TextManager* textManager = g_pTextManager;
     m_IsHandled = false;
     if (event != EVENT_DECIDE) {
         return;

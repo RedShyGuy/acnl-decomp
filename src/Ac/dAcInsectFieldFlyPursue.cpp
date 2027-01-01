@@ -1,4 +1,5 @@
 #include "Ac/dAcInsectFieldFlyPursue.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsInsectFieldMgrExtern.h"
 #include "Other/dToolBankExtern.h"
 #include "Player/dPlayerApi.h"
@@ -43,7 +44,7 @@ bool AcInsectFieldFlyPursue::UpdateGround()
 {
     const f32 height = GetFieldHeight();
     s32 x, z;
-    FdInfo::ToUnit(x, z, static_cast<const nn::math::VEC3&>(m_Position));
+    FdInfo::ToUnit(x, z, static_cast<const ssys::ma::Vec3&>(m_Position));
     bool isLanded = false;
     if (m_Position.y < height) {
         if (m_GroundHeight >= height ||
@@ -55,7 +56,7 @@ bool AcInsectFieldFlyPursue::UpdateGround()
             // blocked: back to the last position (on x / z)
             m_Position.x = m_BackupPosition.x;
             m_Position.z = m_BackupPosition.z;
-            const nn::math::VEC3* player = PlayerGetActorPosition(4, true);
+            const ssys::ma::Vec3* player = PlayerGetActorPosition(4, true);
             if (player != NULL && player->y > m_Position.y) {
                 return true;
             }
@@ -91,11 +92,11 @@ bool AcInsectFieldFlyPursue::UpdatePursueTarget()
         return true;
     }
 
-    const nn::math::VEC3* player = PlayerGetActorPosition(4, true);
+    const ssys::ma::Vec3* player = PlayerGetActorPosition(4, true);
     if (player == NULL) {
         return false;
     }
-    nn::math::VEC3 target = *player;
+    ssys::ma::Vec3 target = *player;
     if (TraceUnitLine(&target, &m_BasePosition, IsUnitPassable) & UNIT_LINE_MOVED) {
         m_TargetPosition = target;
         m_IsOverSide = false;
@@ -120,13 +121,13 @@ bool AcInsectFieldFlyPursue::UpdatePursueTarget()
         m_IsDetouring = true;
         target = m_Position;
     } else if (m_IsOverSide) {
-        nn::math::VEC3 offset(0.0f, 0.0f, 50.0f);
+        ssys::ma::Vec3 offset(0.0f, 0.0f, 50.0f);
         ssys::ma::RotateY(&offset, m_SideAngle);
         target = m_BasePosition + offset;
     } else {
         // the free side unit nearest to the player
         NeighborUnits4 neighbors(IsUnitPassable);
-        neighbors.Setup(static_cast<const nn::math::VEC3&>(m_Position));
+        neighbors.Setup(static_cast<const ssys::ma::Vec3&>(m_Position));
         if (neighbors.IsAllBlocked()) {
             return false;
         }
@@ -137,7 +138,7 @@ bool AcInsectFieldFlyPursue::UpdatePursueTarget()
             }
             s32 unitX, unitZ;
             neighbors.GetUnit(&unitX, &unitZ, static_cast<u8>(i));
-            nn::math::VEC3 center;
+            ssys::ma::Vec3 center;
             FdInfo::ToCenterWorld(&center, unitX, unitZ);
             const f32 dx = player->x - center.x;
             const f32 dz = player->z - center.z;

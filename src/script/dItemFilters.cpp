@@ -366,7 +366,10 @@ bool FilterQ06TalkItem(const SvFgName* item, u32 appearance)
 // NNPC_Q07_Req (the appearance is not tested)
 bool FilterLostQuest(const SvFgName* item, u32)
 {
-    return item->GetKind() != item::KIND_LOST_QUEST;
+    if (item->GetKind() == item::KIND_LOST_QUEST) {
+        return false;
+    }
+    return true;
 }
 
 // 0x0017C588 (name is ours)
@@ -383,12 +386,18 @@ bool FilterMedicine(const SvFgName* item, u32)
 // NNPC_Q12_End (the appearance is not tested)
 bool FilterSignatureQuest(const SvFgName* item, u32)
 {
-    return item->GetKind() != item::KIND_SIGNATURE_QUEST;
+    if (item->GetKind() == item::KIND_SIGNATURE_QUEST) {
+        return false;
+    }
+    return true;
 }
 
 // 0x0017C78C (name is ours)
 // (the appearance is not tested)
 bool FilterHaniwa(const SvFgName* item, u32)
 {
-    return item->GetKind() != item::KIND_HANIWA;
+    if (item->GetKind() == item::KIND_HANIWA) {
+        return false;
+    }
+    return true;
 }

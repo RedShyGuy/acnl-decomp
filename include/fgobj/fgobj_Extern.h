@@ -12,7 +12,7 @@
 class AudioObjPlayer;
 class SvFgName;
 struct SvPlayer;
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 // Functions of the game that the field object code calls and that are not decompiled yet (names after the addresses
 // until their owners are known).
@@ -43,9 +43,9 @@ struct PulledWeedPacket
 };
 void Func7D1DCC(s32 kind, const PulledWeedPacket* packet); // 0x007D1DCC
 // whether the unit x, z can be reached from position (the item of a shaken tree falls only there; meaning unknown)
-bool Func614B90(s32 x, s32 z, const nn::math::VEC3* position); // 0x00614B90
+bool Func614B90(s32 x, s32 z, const ssys::ma::Vec3* position); // 0x00614B90
 // (a nop entry that falls into Func614B90)
-bool Func614B8C(s32 x, s32 z, const nn::math::VEC3* position); // 0x00614B8C
+bool Func614B8C(s32 x, s32 z, const ssys::ma::Vec3* position); // 0x00614B8C
 // a byte of the game (the coin stone gives more money for 0, less for 1; owner and meaning unknown)
 extern u8 g_Unk954F88;
 // the special state of the town for the items of trees and coin stones (g_Unk954F88; meaning unknown)

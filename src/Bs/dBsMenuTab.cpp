@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuTab.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerApi.h"
 
 #include "Audio/bgm/dBgmTrackMixer.h"
@@ -168,7 +169,7 @@ inline void ShowPressed(ButtonActionNodeEx& node)
 // the x of a pane changes (y and z stay)
 inline void SetPaneX(nw::lyt::Pane* pane, f32 x)
 {
-    pane->SetTranslate(nn::math::VEC3(x, pane->m_Translate.y, pane->m_Translate.z));
+    pane->SetTranslate(ssys::ma::Vec3(x, pane->m_Translate.y, pane->m_Translate.z));
 }
 } // namespace
 

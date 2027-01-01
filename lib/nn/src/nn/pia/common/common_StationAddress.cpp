@@ -89,7 +89,10 @@ bool nn::pia::common::StationAddress::IsValid() const
     if (m_ExtensionId != 0) {
         return true;
     }
-    return m_InetAddress.IsValid();
+    if (m_InetAddress.IsValid()) {
+        return true;
+    }
+    return false;
 }
 
 // 0x00731A1C | fefates:bytes [tier B]

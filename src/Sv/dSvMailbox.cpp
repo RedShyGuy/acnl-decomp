@@ -6,23 +6,15 @@
 
 // The mailbox of a player: ten letters and the letter to the future self (all names are ours).
 
-namespace {
-// (inline in the original) the index of the first free place (-1: none)
-inline s32 FindFreeLetterInline(SvMailbox* mailbox)
+// 0x00771950 (name is ours)
+s32 SvMailbox::FindFreeLetter()
 {
-    for (u32 i = 0; i < SvMailbox::LETTER_NUM; i++) {
-        if (mailbox->GetLetter(i)->Func759120()) {
+    for (u32 i = 0; i < LETTER_NUM; i++) {
+        if (GetLetter(i)->Func759120()) {
             return i;
         }
     }
     return -1;
-}
-} // namespace
-
-// 0x00771950 (name is ours)
-s32 SvMailbox::FindFreeLetter()
-{
-    return FindFreeLetterInline(this);
 }
 
 // 0x006F5A98 (name is ours)
@@ -35,7 +27,7 @@ void SvMailbox::DeliverFutureLetter()
     if (Func75A5D8(&futureLetter.receiveDate, &date) == -1) {
         return;
     }
-    const s32 index = FindFreeLetterInline(this);
+    const s32 index = FindFreeLetter();
     if (index == -1) {
         return;
     }

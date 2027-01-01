@@ -298,8 +298,19 @@ bool ObjTalkRecept::SetItemWord(const SvFgName* item, u32 index)
     return true;
 }
 
-// (inline) the name of a villager
-inline bool ObjTalkRecept::SetVillagerIdWordInline(u16 villagerId, u32 index)
+// 0x0023BC24 (name is ours)
+bool ObjTalkRecept::SetTownVillagerWord(s32 villager, u32 index)
+{
+    SvGardenPlus* plus = GetGardenPlus();
+    const SvNpc* npc = static_cast<const SvNpc*>(event::Func300928(plus->data.npcData.villagers.npcs, villager));
+    if (npc == NULL || !npc->npc.Func302050()) {
+        return false;
+    }
+    return SetVillagerIdWord(npc->npc.villagerId, index);
+}
+
+// 0x0023BD10 (name is ours)
+bool ObjTalkRecept::SetVillagerIdWord(u16 villagerId, u32 index)
 {
     script::TalkPhrase* phrase = GetPhrase();
     if (phrase == NULL) {
@@ -312,23 +323,6 @@ inline bool ObjTalkRecept::SetVillagerIdWordInline(u16 villagerId, u32 index)
     Func56E35C(&word, &villagerId);
     phrase->SetWord2B8(word, index);
     return true;
-}
-
-// 0x0023BC24 (name is ours)
-bool ObjTalkRecept::SetTownVillagerWord(s32 villager, u32 index)
-{
-    SvGardenPlus* plus = GetGardenPlus();
-    const SvNpc* npc = static_cast<const SvNpc*>(event::Func300928(plus->data.npcData.villagers.npcs, villager));
-    if (npc == NULL || !npc->npc.Func302050()) {
-        return false;
-    }
-    return SetVillagerIdWordInline(npc->npc.villagerId, index);
-}
-
-// 0x0023BD10 (name is ours)
-bool ObjTalkRecept::SetVillagerIdWord(u16 villagerId, u32 index)
-{
-    return SetVillagerIdWordInline(villagerId, index);
 }
 
 // 0x0023BDBC (name is ours)

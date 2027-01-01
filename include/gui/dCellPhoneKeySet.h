@@ -51,14 +51,6 @@ public:
     // the character of the conversion key for the kana (the next form: dakuten, handakuten, small; 0: none)
     u16 GetConvertChar(u16 c); // 0x0074759C
 
-    static const char* s_LayoutName;
-    static const char* s_AnimN0S1;
-    static const char* s_AnimS1T0;
-    static const char* s_AnimT0S1;
-    static const char* s_AnimI0;
-    static const char* s_KeytopLabels[CELL_LABEL_NUM];
-    static const char* s_InputLabels[CELL_LABEL_NUM];
-
     lyt::ObjectEx* m_pLayout;                         // 0x110
     ButtonBase* m_pButtons[KEY_MAX];                  // 0x114
     bool m_IsKeyVisible[KEY_MAX][CELL_LABEL_NUM];     // 0x214
@@ -71,7 +63,7 @@ public:
     ButtonBase* m_pConvertButton;                     // 0x770 (Japan only)
     ButtonBase* m_pReturnButton;                      // 0x774
     ButtonBase* m_pUnknownButton;                     // 0x778 (the keys of kind 7; none in the table)
-    s32 m_Unknown0x77C;                               // 0x77C (sys::g_KeyboardSetting._unknown0x00 at the construction)
+    s32 m_Unknown0x77C;                               // 0x77C (g_KeyboardSetting._unknown0x00 at the construction)
 };
 ASSERT_SIZE(CellPhoneKeySet, 0x780);
 

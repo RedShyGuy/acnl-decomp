@@ -4,7 +4,7 @@
 #include "g3d/modelEffect/dModelEffectHandle.h"
 #include "Human/dHumanAnimName.h"
 #include "nn/math/math_MTX34.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "nw/gfx/res/gfx_ResSceneObject.h"
 #include "Other/dSeadParticleHandle.h"
 
@@ -110,7 +110,7 @@ public:
 
         g3d::modelEffect::ModelEffectHandle m_ModelEffect; // 0x00
         SeadParticleHandle m_Particle;                     // 0x0C
-        const nn::math::VEC3* m_pPosition;                 // 0x24 the joint position (NULL: the head)
+        const ssys::ma::Vec3* m_pPosition;                 // 0x24 the joint position (NULL: the head)
         s16 m_Unknown28;                                   // 0x28
         s16 m_Place;                                       // 0x2A index of s_PlaceFuncs
     };
@@ -152,10 +152,10 @@ public:
         }
 
         u16 m_Unknown0;                     // 0x00
-        nn::math::VEC3* m_pPositions;       // 0x04 the joint positions (m_Positions)
-        nn::math::VEC3* m_pNextPosition;    // 0x08
+        ssys::ma::Vec3* m_pPositions;       // 0x04 the joint positions (m_Positions)
+        ssys::ma::Vec3* m_pNextPosition;    // 0x08
         u32 m_PositionNum;                  // 0x0C
-        nn::math::VEC3 m_Positions[3];      // 0x10
+        ssys::ma::Vec3 m_Positions[3];      // 0x10
         Part m_Parts[4];                    // 0x34
         u8 m_Id;                            // 0xE4 EffectInfo of s_Effects
         const StateFunc* m_pStateFuncs;     // 0xE8 s_StateFuncs
@@ -181,7 +181,7 @@ public:
         // all effects fade
         void FadeAll(); // 0x0026AB98
         // the three values of the user data name of the model from index on (a float array; false: none)
-        bool GetJointPosition(nn::math::VEC3* out, const char* name, s32 index) const; // 0x007195A8
+        bool GetJointPosition(ssys::ma::Vec3* out, const char* name, s32 index) const; // 0x007195A8
 
         Effect m_Effects[4];                       // 0x000
         nw::gfx::res::ResSceneObject m_ResModel;   // 0x3F0 the resource of the model of the human

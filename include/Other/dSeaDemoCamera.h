@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "Other/dICameraUpdater.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 class Actor;
 
@@ -64,9 +64,9 @@ public:
 
     static StateFuncs s_States[STATE_NUM];
 
-    nn::math::VEC3 m_Position;      // 0x04
-    nn::math::VEC3 m_Offset;        // 0x10 the shake (dies away every frame)
-    nn::math::VEC3 m_FixedPosition; // 0x1C (STATE_FIXED; y is m_Y)
+    ssys::ma::Vec3 m_Position;      // 0x04
+    ssys::ma::Vec3 m_Offset;        // 0x10 the shake (dies away every frame)
+    ssys::ma::Vec3 m_FixedPosition; // 0x1C (STATE_FIXED; y is m_Y)
     f32 m_Y;                        // 0x28 the height of the camera
     s32 m_State;                    // 0x2C
     s32 m_Unknown30;                // 0x30 (only cleared)

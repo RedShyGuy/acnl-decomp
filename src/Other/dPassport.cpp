@@ -1,4 +1,5 @@
 #include "Other/dPassport.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsTimeBelWindow.h"
 
 #include "Bs/dBsMenuMgr.h"
@@ -101,7 +102,7 @@ void Passport::SetPosition(f32 frame)
     badge->Animate();
     profile->UnbindAnimation(profileAnim, profile->FindGroup("G_pos_00"), false);
     badge->UnbindAnimation(badgeAnim, badge->FindGroup("G_pos_00"), false);
-    nn::math::VEC3 position(0.0f, 0.0f, 0.0f);
+    ssys::ma::Vec3 position(0.0f, 0.0f, 0.0f);
     nn::math::ARMv6::VEC3TransformAsm(&position, &profile->FindPane("N_cmnt_00")->m_GlbMtx, &position);
     m_Comment.m_Layout.GetRootPane()->SetTranslate(position);
     m_Comment.m_Layout.Animate();

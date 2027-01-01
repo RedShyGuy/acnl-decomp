@@ -33,9 +33,11 @@ public:
     AcIsFdSeaSlater(); // ModuleOutdoor.cro +0x02FB54 (import thunk 0x00150870)
     virtual ~AcIsFdSeaSlater(); // ModuleOutdoor.cro +0x02FC0C slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
-    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x02F34C, the table gets it from the import table of static.crs)
+    static bool Place(ssys::ma::Vec3* position, math::Angle16Vec3* rotation,
+                      u8 id); // (in ModuleOutdoor +0x02F34C, the table gets it from the import table of static.crs)
     // the place of an insect from the net states (g_InsectNetPlaceFuncs)
-    static void PlaceFromNet(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x02F9F4, the table gets it from the import table of static.crs)
+    static void PlaceFromNet(ssys::ma::Vec3* position, math::Angle16Vec3* rotation,
+                             u8 id); // (in ModuleOutdoor +0x02F9F4, the table gets it from the import table of static.crs)
     // the unit test (m_UnitTest): byte-identical with AcIsFdHermitCrab::TestUnit (see there)
     static bool TestUnit(s32 x, s32 z, f32 height); // ModuleOutdoor.cro +0x02F0B4
 

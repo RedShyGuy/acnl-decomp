@@ -55,7 +55,7 @@ public:
     // the target position is within the view radius (on x / z; the copy is called by the modules)
     bool IsTargetInViewRadius() const; // 0x007191DC
     // a place function of the insect tables (g_InsectPlaceFuncs): the position and rotation become 0; true
-    static bool PlaceAtZero(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // 0x0024F990
+    static bool PlaceAtZero(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, u8 id); // 0x0024F990
 
     // (in the tail padding of AcObjectBase; m_ItemUnique 0: a random item, see MakeInsectItem)
     u8 m_InsectId;                 // 0xC9 item::InsectID

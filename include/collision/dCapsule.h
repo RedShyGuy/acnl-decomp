@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "ssys/ma/dVec3.h"
 #include "collision/dShape.h"
 
 namespace collision {
@@ -13,12 +14,12 @@ public:
     Capsule(); // 0x006F8D78
     virtual ~Capsule(); // 0x006F8DA0 slot 0x00
     // 0x006F8D9C (deleting dtor)
-    void Translate(const nn::math::VEC3& offset); // 0x006F8CD8 slot 0x08
+    void Translate(const ssys::ma::Vec3& offset); // 0x006F8CD8 slot 0x08
 
-    void Set(const nn::math::VEC3& start, const nn::math::VEC3& end, f32 radius); // 0x006F8D40
+    void Set(const ssys::ma::Vec3& start, const ssys::ma::Vec3& end, f32 radius); // 0x006F8D40
 
-    nn::math::VEC3 m_Start; // 0x08
-    nn::math::VEC3 m_End;   // 0x14
+    ssys::ma::Vec3 m_Start; // 0x08
+    ssys::ma::Vec3 m_End;   // 0x14
     f32 m_Radius;           // 0x20
 };
 ASSERT_SIZE(Capsule, 0x24);

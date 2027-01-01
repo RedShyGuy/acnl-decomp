@@ -45,11 +45,11 @@ bool nn::nex::PacketOut::IsBundlingTimeReached()
     u64 queueTime = m_Unknown0x108.m_Value;
     StreamBundling& bundling = Stream::GetSettings(type)->m_Bundling;
     Core* pCore = Core::GetInstance();
-    ScopedCS lock((pCore != NULL ? pCore->m_pScheduler : NULL)->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     {
         // (the update of the time locks again)
         pCore = Core::GetInstance();
-        ScopedCS innerLock((pCore != NULL ? pCore->m_pScheduler : NULL)->m_Lock);
+        ScopedCS innerLock(Core::GetScheduler()->m_Lock);
         Time now = SystemClock::GetTime();
         if (static_cast<s64>(now.m_Value - bundling.m_LastTime) > bundling.m_Interval) {
             bundling.m_LastTime = now.m_Value;

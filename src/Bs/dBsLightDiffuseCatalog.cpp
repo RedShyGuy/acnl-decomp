@@ -26,8 +26,8 @@ oml::framework::Result BsLightDiffuseCatalog::Initialize()
     m_Param = GetCatalogDiffuseParam();
     oml::framework::Result result = BsLightFixBase::Initialize();
     if (result == oml::framework::RESULT_SUCCESS) {
-        m_SceneIndex = 1;
         m_Light.m_Index = 4;
+        m_SceneIndex = 1;
     }
     return result;
 }

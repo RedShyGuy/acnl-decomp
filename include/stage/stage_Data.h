@@ -1,6 +1,6 @@
 #pragma once
 
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 #include "stage/stage_Api.h"
 

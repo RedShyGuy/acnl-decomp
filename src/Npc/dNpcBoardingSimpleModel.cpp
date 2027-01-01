@@ -1,4 +1,5 @@
 #include "Npc/dNpcBoardingSimpleModel.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dActor.h"
 #include "Other/dWorldCurve.h"
 #include "sead/seadMathCalcCommon.h"
@@ -6,7 +7,7 @@
 
 namespace {
 // mtx is moved by offset
-inline void Translate(nn::math::MTX34* mtx, const nn::math::VEC3& offset)
+inline void Translate(nn::math::MTX34* mtx, const ssys::ma::Vec3& offset)
 {
     const nn::math::MTX34 translate(1.0f, 0.0f, 0.0f, offset.x, 0.0f, 1.0f, 0.0f, offset.y, 0.0f, 0.0f, 1.0f, offset.z);
     sead::Matrix34CalcCtr<f32>::multiply(*mtx, *mtx, translate);
@@ -21,7 +22,7 @@ void NpcBoardingSimpleModel::SetMtx(const nn::math::MTX34* mtx)
         Func150148(m_pBoat, &boatMtx);
         const s16 angle = m_pBoat->m_Rotation.y.value;
         Translate(&boatMtx, m_Offset);
-        nn::math::VEC3& position = static_cast<nn::math::VEC3&>(m_pActor->m_Position);
+        ssys::ma::Vec3& position = static_cast<ssys::ma::Vec3&>(m_pActor->m_Position);
         nn::math::MTX34 positionMtx;
         Func150160(m_pBoat, &positionMtx);
         sead::Vector3CalcCtr<f32>::mul(position, positionMtx, m_Offset);
@@ -36,8 +37,8 @@ void NpcBoardingSimpleModel::SetMtx(const nn::math::MTX34* mtx)
         nn::math::MTX34 carrierMtx;
         sead::Matrix34CalcCtr<f32>::copy(carrierMtx, m_pCarrier->m_Mtx);
         Translate(&carrierMtx, m_Offset);
-        const nn::math::VEC3 position(carrierMtx.m[0][3], carrierMtx.m[1][3], carrierMtx.m[2][3]);
-        Func52EA98(&static_cast<nn::math::VEC3&>(m_pActor->m_Position), &position);
+        const ssys::ma::Vec3 position(carrierMtx.m[0][3], carrierMtx.m[1][3], carrierMtx.m[2][3]);
+        Func52EA98(&static_cast<ssys::ma::Vec3&>(m_pActor->m_Position), &position);
         NpcModelBase::SetMtx(&carrierMtx);
     } else {
         NpcModelBase::SetMtx(mtx);

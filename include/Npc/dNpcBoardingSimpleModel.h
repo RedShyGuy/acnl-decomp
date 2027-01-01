@@ -1,7 +1,7 @@
 #pragma once
 
 #include "decomp.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Npc/dNpcSimpleModel.h"
 #include "Other/dBoardingExtern.h"
 
@@ -30,7 +30,7 @@ public:
     // from now on the actor may turn on the boat (before, it has the angle of the boat)
     void StartTurning(); // 0x00331D64
 
-    nn::math::VEC3 m_Offset;     // 0x4D4 the seat
+    ssys::ma::Vec3 m_Offset;     // 0x4D4 the seat
     Actor* m_pActor;             // 0x4E0 the actor of the model
     Actor* m_pBoat;              // 0x4E4 (NULL: none)
     BoardingCarrier* m_pCarrier; // 0x4E8 (NULL: none)

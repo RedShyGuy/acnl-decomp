@@ -5,7 +5,7 @@
 #include "Audio/dAudioObjInsectFish.h"
 #include "g3d/dResourceLoader.h"
 #include "nn/math/math_MTX34.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dActor.h"
 #include "Other/dSeadParticleHandle.h"
 #include "Resource/dResourceGetSklMat.h"
@@ -42,28 +42,28 @@ public:
     // (BsShowMgr) the caught item (a fish or an insect) appears at position (the float of the rod; m_StartPosition) and
     // is reeled in to the hand (STATE_REEL_IN) with offset, scaled, turned about x by rotation (the parameters from
     // Insect/InsectFishShowParam.bin); the splash at the start
-    void Show(const SvFgName* item, const nn::math::VEC3* position, s16 rotation, f32 scale,
-              const nn::math::VEC3* offset); // 0x001F6E00
+    void Show(const SvFgName* item, const ssys::ma::Vec3* position, s16 rotation, f32 scale,
+              const ssys::ma::Vec3* offset); // 0x001F6E00
     // (BsShowMgr) the item (a fish, a sea creature or an insect) in front of the sub camera with the parameters of
     // BookParameterAccess, in the sub scene, with its "book" animation if the file has one (false: no camera or another
     // kind of item)
     bool ShowInBook(const SvFgName* item); // 0x001F5668
     // the item in the hand at position (rotation: ShowParam::rotationY; rotationY counts if hasRotation); a fish
     // struggles in the hand after 20 frames
-    bool ShowAt(const SvFgName* item, const nn::math::VEC3* position, const nn::math::VEC3* scale, s32 rotation,
+    bool ShowAt(const SvFgName* item, const ssys::ma::Vec3* position, const ssys::ma::Vec3* scale, s32 rotation,
                 s32 rotationY, bool hasRotation); // 0x001F5BDC
     // the position of the shown item (NULL: none; *value: m_IsLanded in the states 4 and 5)
-    const nn::math::VEC3* GetShownPosition(u8* value); // 0x001F6418
+    const ssys::ma::Vec3* GetShownPosition(u8* value); // 0x001F6418
     // the item is let go at position (a fish, a sea creature or their eggs / an insect)
-    void ReleaseFish(const SvFgName* item, const nn::math::VEC3* position, const nn::math::VEC3* target,
+    void ReleaseFish(const SvFgName* item, const ssys::ma::Vec3* position, const ssys::ma::Vec3* target,
                      bool isFishShown); // 0x001F68B0
     // the insect is let go: it is created as a field actor at position (m_CreatePosition) with the model of the item
     // (SetupInsect; false: the same item is already pending)
-    bool ReleaseInsect(const SvFgName* item, const nn::math::VEC3* position); // 0x001F7490
+    bool ReleaseInsect(const SvFgName* item, const ssys::ma::Vec3* position); // 0x001F7490
 
     // a fish, an insect, a snow crystal, a feather, an amulet or a smp item: the model of this actor (PlaceModel);
     // other items: an ObjectOther of fgobj (DRAW_OTHER)
-    bool PlaceItem(const SvFgName* item, const nn::math::VEC3* position, const nn::math::VEC3* scale,
+    bool PlaceItem(const SvFgName* item, const ssys::ma::Vec3* position, const ssys::ma::Vec3* scale,
                    s32 rotation); // 0x001F5D08
     // (the next item becomes m_Item) the sound object with the size scale of a new creature of m_Id
     void StartItemSound(); // 0x001F5DD8
@@ -83,13 +83,13 @@ public:
     void CreateInsect(); // 0x001F6FD0 (name is ours)
     // the model of item (SetupModel) in the scene at position (on the curve of the world), turned about y by
     // m_Rotation.y and about x by rotation, scaled, with its animation (false: the model cannot be set up)
-    bool PlaceModel(const SvFgName* item, const nn::math::VEC3* position, const nn::math::VEC3* scale,
+    bool PlaceModel(const SvFgName* item, const ssys::ma::Vec3* position, const ssys::ma::Vec3* scale,
                     s32 rotation); // 0x001F7114 (name is ours)
     // a new item with the model drawn (or the model no longer drawn): the sound of m_Item stops (isRestart: and
     // StartItemSound starts the one of m_NextItem)
     void UpdateItemSound(bool isRestart); // 0x001F7284
     // the splash of the item at position (by the shadow size of the fish; its drops end in the water)
-    void StartSplash(const nn::math::VEC3* position); // 0x001F736C (name is ours)
+    void StartSplash(const ssys::ma::Vec3* position); // 0x001F736C (name is ours)
     // (ReleaseInsect) m_NextItem becomes item (a new model: the old one is destroyed); the model is loaded and the
     // insect created now, or by Calc when the old model is still drawn (m_IsInsectPending)
     bool SetupInsect(const SvFgName* item); // 0x001F74BC (name is ours)

@@ -1,4 +1,5 @@
 #include "Npc/dNpcHeadCtrl.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcNpc.h"
 #include "field/dFdInfo.h"
 #include "Human/dHumanModel.h"
@@ -62,7 +63,7 @@ void NpcHeadCtrl::UpdateActor()
     if (actor == NULL) {
         return;
     }
-    const nn::math::VEC3* position = static_cast<const nn::math::VEC3*>(actor->vf_0x5C());
+    const ssys::ma::Vec3* position = static_cast<const ssys::ma::Vec3*>(actor->vf_0x5C());
     m_pNpc->m_pModel->m_HeadCtrl.SetTarget(position, FRAMES_ACTOR, GetTop()->divisor, GetTop()->returnDivisor);
 }
 
@@ -81,7 +82,7 @@ void NpcHeadCtrl::UpdateActorRef2()
     if (actor == NULL || *actor == NULL) {
         return;
     }
-    m_pNpc->m_pModel->m_HeadCtrl.SetTarget(reinterpret_cast<const nn::math::VEC3*>(&(*actor)->m_Position),
+    m_pNpc->m_pModel->m_HeadCtrl.SetTarget(reinterpret_cast<const ssys::ma::Vec3*>(&(*actor)->m_Position),
                                            FRAMES_ACTOR_REF, HumanModel::s_HeadDivisors[0],
                                            HumanModel::s_HeadDivisors[1]);
 }
@@ -97,7 +98,7 @@ bool NpcHeadCtrl::LookAtActor(u8 priority, DemoActor* actor, s16 divisor, s16 re
 }
 
 // 0x001CD49C (name is ours)
-bool NpcHeadCtrl::LookAtPosition(u8 priority, const nn::math::VEC3* position, s16 divisor, s16 returnDivisor)
+bool NpcHeadCtrl::LookAtPosition(u8 priority, const ssys::ma::Vec3* position, s16 divisor, s16 returnDivisor)
 {
     if (!Set(KIND_POSITION, priority, divisor, returnDivisor)) {
         return false;
@@ -151,7 +152,7 @@ void NpcHeadCtrl::UpdateSwing()
     angle.value = static_cast<u16>(npc->m_Rotation.y.value +
                                    static_cast<s16>(nn::math::SinIdx(static_cast<u16>(next)) * SWING_ANGLE));
     HumanModel::HeadCtrl* head = &m_pNpc->m_pModel->m_HeadCtrl;
-    nn::math::VEC3 target(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF);
+    ssys::ma::Vec3 target(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF);
     RotateY(&target, angle);
     target.x += m_pNpc->m_Position.x;
     target.y += head->m_HeadPosition.y;
@@ -166,7 +167,7 @@ void NpcHeadCtrl::UpdateActorRef()
     if (actor == NULL || *actor == NULL) {
         return;
     }
-    m_pNpc->m_pModel->m_HeadCtrl.SetTarget(reinterpret_cast<const nn::math::VEC3*>(&(*actor)->m_Position),
+    m_pNpc->m_pModel->m_HeadCtrl.SetTarget(reinterpret_cast<const ssys::ma::Vec3*>(&(*actor)->m_Position),
                                            FRAMES_ACTOR_REF, HumanModel::s_HeadDivisors[0],
                                            HumanModel::s_HeadDivisors[1]);
 }
@@ -180,16 +181,16 @@ void NpcHeadCtrl::UpdateNone()
 // 0x001CD820 (name is ours)
 void NpcHeadCtrl::UpdateMyPlayer()
 {
-    const nn::math::VEC3* position = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
-    const nn::math::VEC3* headPosition = Func5C22E4(netgame::PLAYER_NO_MY_NO, false);
+    const ssys::ma::Vec3* position = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+    const ssys::ma::Vec3* headPosition = Func5C22E4(netgame::PLAYER_NO_MY_NO, false);
     if (position == NULL || headPosition == NULL) {
         return;
     }
-    nn::math::VEC3 target = *headPosition;
-    const nn::math::VEC3 base(position->x, headPosition->y, position->z);
+    ssys::ma::Vec3 target = *headPosition;
+    const ssys::ma::Vec3 base(position->x, headPosition->y, position->z);
     AcNpc* npc = m_pNpc;
     HumanModel::HeadCtrl* head = &npc->m_pModel->m_HeadCtrl;
-    if (head->IsInView(reinterpret_cast<const nn::math::VEC3*>(&npc->m_Position), &npc->m_Rotation, &base,
+    if (head->IsInView(reinterpret_cast<const ssys::ma::Vec3*>(&npc->m_Position), &npc->m_Rotation, &base,
                        MY_PLAYER_DISTANCE, HumanModel::s_HeadViewHeight[0], HumanModel::s_HeadViewHeight[1],
                        MY_PLAYER_VIEW_ANGLE)) {
         target.y -= PLAYER_HEAD_OFFSET_Y;
@@ -200,7 +201,7 @@ void NpcHeadCtrl::UpdateMyPlayer()
     if (actor == NULL || *actor == NULL) {
         return;
     }
-    head->SetTarget(reinterpret_cast<const nn::math::VEC3*>(&(*actor)->m_Position), FRAMES_ACTOR,
+    head->SetTarget(reinterpret_cast<const ssys::ma::Vec3*>(&(*actor)->m_Position), FRAMES_ACTOR,
                     HumanModel::s_HeadDivisors[0], HumanModel::s_HeadDivisors[1]);
 }
 
@@ -208,15 +209,15 @@ void NpcHeadCtrl::UpdateMyPlayer()
 void NpcHeadCtrl::UpdatePlayer()
 {
     const u8 player = GetTop()->player;
-    const nn::math::VEC3* position = PlayerGetActorPosition(player, true);
-    const nn::math::VEC3* headPosition = Func5C22E4(static_cast<netgame::PlayerNo>(player), false);
+    const ssys::ma::Vec3* position = PlayerGetActorPosition(player, true);
+    const ssys::ma::Vec3* headPosition = Func5C22E4(static_cast<netgame::PlayerNo>(player), false);
     if (position == NULL || headPosition == NULL) {
         return;
     }
-    nn::math::VEC3 target = *headPosition;
+    ssys::ma::Vec3 target = *headPosition;
     AcNpc* npc = m_pNpc;
     HumanModel::HeadCtrl* head = &npc->m_pModel->m_HeadCtrl;
-    if (!head->IsInView(reinterpret_cast<const nn::math::VEC3*>(&npc->m_Position), &npc->m_Rotation, &target, FLT_MAX,
+    if (!head->IsInView(reinterpret_cast<const ssys::ma::Vec3*>(&npc->m_Position), &npc->m_Rotation, &target, FLT_MAX,
                         HumanModel::s_HeadViewHeight[0], HumanModel::s_HeadViewHeight[1], PLAYER_VIEW_ANGLE) &&
         GetTop()->phase != 0) {
         head->m_Timer = FRAMES_PLAYER;

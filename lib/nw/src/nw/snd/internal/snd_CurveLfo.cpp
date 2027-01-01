@@ -62,9 +62,9 @@ void nw::snd::internal::CurveLfo::InitializeCurveTable()
 // 0x004D4950 | fefates:bytes [tier B]
 void nw::snd::internal::CurveLfo::Reset()
 {
-    m_DelayCounter = 0;
     m_Counter = 0.0f;
     m_RandomValue = 1.0f;
+    m_DelayCounter = 0;
     m_IsStarted = false;
     m_IsNextCycle = false;
 }
@@ -93,8 +93,8 @@ void nw::snd::internal::CurveLfo::Update(int msec)
 
 // 0x004D4A38 | fefates:bytes [tier B]
 nw::snd::internal::CurveLfo::CurveLfo()
+    : m_DelayCounter(0), m_Counter(0.0f), m_RandomValue(1.0f), m_IsStarted(false), m_IsNextCycle(false)
 {
-    Reset();
 }
 
 // 0x00743000 | nintendogs:callseq-callee [tier A]

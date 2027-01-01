@@ -11,10 +11,7 @@ class DataStoreMetaInfo : public ::nn::nex::_DDL_DataStoreMetaInfo
 {
 public:
     // 0x00386C34
-    DataStoreMetaInfo()
-    {
-        // nothing to do
-    }
+    DataStoreMetaInfo();
     DataStoreMetaInfo(const nn::nex::DataStoreMetaInfo& other); // 0x00386B38
     // 0x00386D44 slot 0x00
     // 0x00386D34 slot 0x04 (deleting dtor)

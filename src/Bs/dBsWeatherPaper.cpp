@@ -1,4 +1,5 @@
 #include "Bs/dBsWeatherPaper.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcRobjTrain.h"
 #include "Bs/dBsWeatherExtern.h"
 #include "Bs/dBsWeatherPaperHioNode.h"
@@ -496,7 +497,7 @@ void BsWeatherPaper::UpdatePieces()
 void BsWeatherPaper::Piece::Reset(bool randomHeight, bool isTrainStation)
 {
     BsCamera* camera = BsCamera::s_pInstance;
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     if (isTrainStation) {
         position.x = GetRandomF(AREA_SIZE_X) - AREA_HALF_X + camera->m_pCamera->m_Target.x;
         position.z = GetRandomF(STATION_AREA_SIZE_Z) - STATION_AREA_OFFSET_Z;

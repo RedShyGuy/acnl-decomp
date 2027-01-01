@@ -40,7 +40,7 @@ inline void NpcTalkRecept::TalkCtrl::BeginCamera()
         return;
     }
     NpcTalkRecept* owner = m_pOwner;
-    const nn::math::VEC3* position = static_cast<const nn::math::VEC3*>(owner->m_pNpc->vf_0x5C());
+    const ssys::ma::Vec3* position = static_cast<const ssys::ma::Vec3*>(owner->m_pNpc->vf_0x5C());
     if (position != NULL) {
         camera::FocusOn(position);
     }
@@ -122,32 +122,6 @@ inline void NpcTalkRecept::TalkCtrl::LookHead(AcNpc* npc)
     } else {
         m_pOwner->m_pNpc->m_HeadCtrl.LookAtPlayerNo(LOOK_PRIORITY, netgame::PLAYER_NO_MY_NO, LOOK_DIVISOR, LOOK_DIVISOR);
     }
-}
-
-inline bool NpcTalkRecept::TalkCtrl::PrepareInline(bool isWait)
-{
-    ApplyNextState();
-    if (m_NextState != STATE_NONE) {
-        return false;
-    }
-    m_NextState = STATE_PREPARE;
-    m_TurnStep = g_Unknown9547E2;
-    m_Angle = m_pOwner->m_pNpc->m_Rotation.y.value;
-    m_IsWait = isWait;
-    return true;
-}
-
-inline bool NpcTalkRecept::TalkCtrl::PrepareTurnInline(const DemoActor* player, s16 step)
-{
-    ApplyNextState();
-    if (m_NextState != STATE_NONE) {
-        return false;
-    }
-    m_NextState = STATE_PREPARE_TURN;
-    m_TurnStep = step;
-    m_Angle = m_pOwner->m_pNpc->GetAngleTo(player).value;
-    m_IsWait = true;
-    return true;
 }
 
 inline void NpcTalkRecept::Release()
@@ -358,13 +332,29 @@ void NpcTalkRecept::TalkCtrl::UpdateLookHead()
 // 0x0023A7BC (name is ours)
 bool NpcTalkRecept::TalkCtrl::Prepare(bool isWait)
 {
-    return PrepareInline(isWait);
+    ApplyNextState();
+    if (m_NextState != STATE_NONE) {
+        return false;
+    }
+    m_NextState = STATE_PREPARE;
+    m_TurnStep = g_Unknown9547E2;
+    m_Angle = m_pOwner->m_pNpc->m_Rotation.y.value;
+    m_IsWait = isWait;
+    return true;
 }
 
 // 0x0023A810 (name is ours)
 bool NpcTalkRecept::TalkCtrl::PrepareTurn(const DemoActor* player, s16 step)
 {
-    return PrepareTurnInline(player, step);
+    ApplyNextState();
+    if (m_NextState != STATE_NONE) {
+        return false;
+    }
+    m_NextState = STATE_PREPARE_TURN;
+    m_TurnStep = step;
+    m_Angle = m_pOwner->m_pNpc->GetAngleTo(player).value;
+    m_IsWait = true;
+    return true;
 }
 
 // 0x0023A864 (name is ours)
@@ -375,10 +365,10 @@ void NpcTalkRecept::TalkCtrl::Update()
             return;
         }
         if (m_pOwner->m_pNpc->IsFlag(AcNpc::FLAG_UNKNOWN_5)) {
-            m_pOwner->m_TalkCtrl.PrepareInline(true);
+            m_pOwner->m_TalkCtrl.Prepare(true);
         } else {
             DemoActor* player = PlayerGetActorEntry(m_pOwner->m_TalkPlayer, false);
-            m_pOwner->m_TalkCtrl.PrepareTurnInline(player, g_Unknown9547E2);
+            m_pOwner->m_TalkCtrl.PrepareTurn(player, g_Unknown9547E2);
         }
         m_pOwner->vf_0xFC();
         m_pStartCheck = NULL;

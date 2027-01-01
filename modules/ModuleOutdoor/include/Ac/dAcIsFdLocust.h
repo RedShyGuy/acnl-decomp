@@ -28,9 +28,11 @@ public:
     AcIsFdLocust(); // ModuleOutdoor.cro +0x01150C (import thunk 0x001505A8)
     virtual ~AcIsFdLocust(); // ModuleOutdoor.cro +0x0115E8 slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
-    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x010AD0, the table gets it from the import table of static.crs)
+    static bool Place(ssys::ma::Vec3* position, math::Angle16Vec3* rotation,
+                      u8 id); // (in ModuleOutdoor +0x010AD0, the table gets it from the import table of static.crs)
     // the place of an insect from the net states (g_InsectNetPlaceFuncs)
-    static void PlaceFromNet(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x011360, the table gets it from the import table of static.crs)
+    static void PlaceFromNet(ssys::ma::Vec3* position, math::Angle16Vec3* rotation,
+                             u8 id); // (in ModuleOutdoor +0x011360, the table gets it from the import table of static.crs)
 
     const Param* m_pParam;  // 0x244 (slot 0xD0)
     // pairs of frames counting up to a limit

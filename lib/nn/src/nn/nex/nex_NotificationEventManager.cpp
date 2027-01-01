@@ -82,7 +82,7 @@ bool nn::nex::NotificationEventManager::IsEventValid(const nn::nex::Notification
 // 0x003B4F88
 bool nn::nex::NotificationEventManager::RegisterEventHandler(nn::nex::NotificationEventHandler* pHandler)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (m_Handlers.find(pHandler) != m_Handlers.end()) {
         return false;
     }
@@ -93,7 +93,7 @@ bool nn::nex::NotificationEventManager::RegisterEventHandler(nn::nex::Notificati
 // 0x003B5178
 bool nn::nex::NotificationEventManager::UnregisterEventHandler(nn::nex::NotificationEventHandler* pHandler)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     qSet<NotificationEventHandler*>::iterator it = m_Handlers.find(pHandler);
     if (it == m_Handlers.end()) {
         return false;

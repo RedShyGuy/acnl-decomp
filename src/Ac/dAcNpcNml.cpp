@@ -1,6 +1,7 @@
 // The villagers (AcNpcNml): the steps of the initialization are Thumb code (at the end of the file), the talk is in
 // dAcNpcNml_TalkRcpt.cpp.
 #include "Ac/dAcNpcNml.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 #include "Ac/dAcNpcNml_TalkRcpt.h"
@@ -535,7 +536,7 @@ void AcNpcNml::FeelingCtrl::StateHappy(AcNpcNml* npc)
         StopEffect(false);
         return;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     if (npc->m_pModel->GetBonePosition(&position, npc->m_pModel->m_BoneIndices[HumanModel::BONE_FEEL], true)) {
         SeadParticle::Start(effectId, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
     }
@@ -585,7 +586,7 @@ void AcNpcNml::FeelingCtrl::StateWorry(AcNpcNml* npc)
         return;
     }
     StartEffect(npc, PARTICLE_CG_MP_MU);
-    if (npc->m_pModel->IsAnimFramePassed(0, 0.0f)) {
+    if (npc->m_pModel->IsAnimFramePassed(0.0f, 0)) {
         npc->m_Audio.StartSound(SE_ACT_FEEL_MU);
     }
 }
@@ -645,7 +646,7 @@ bool AcNpcNml::FeelingCtrl::CanShow()
 // 0x0063306C (name is ours)
 void AcNpcNml::FeelingCtrl::StartEffect(AcNpcNml* npc, u32 effectId)
 {
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     if (!npc->m_pModel->GetBonePosition(&position, npc->m_pModel->m_BoneIndices[HumanModel::BONE_FEEL], true)) {
         return;
     }

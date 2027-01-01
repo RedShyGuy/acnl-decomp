@@ -1,4 +1,5 @@
 #include "Ac/dAcInsectFieldFly.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsInsectFieldMgrExtern.h"
 #include "Bs/dBsNpcMgr.h"
 #include "Bs/dBsNpcMgr_NpcPosGetCB.h"
@@ -30,7 +31,7 @@ bool AcInsectFieldFly::IsUnitFree(s32 x, s32 z, f32 height) const
     }
     if (netgame::IsMultiPlayerEntry(this)) {
         for (u32 i = 0; i < netgame::PLAYER_NO_MAX; i++) {
-            const nn::math::VEC3* position = PlayerGetActorPosition(static_cast<u8>(i), true);
+            const ssys::ma::Vec3* position = PlayerGetActorPosition(static_cast<u8>(i), true);
             if (position != NULL) {
                 s32 playerX, playerZ;
                 FdInfo::ToUnit(playerX, playerZ, *position);
@@ -40,7 +41,7 @@ bool AcInsectFieldFly::IsUnitFree(s32 x, s32 z, f32 height) const
             }
         }
     } else {
-        const nn::math::VEC3* position = PlayerGetActorPosition(4, true);
+        const ssys::ma::Vec3* position = PlayerGetActorPosition(4, true);
         if (position != NULL) {
             s32 playerX, playerZ;
             FdInfo::ToUnit(playerX, playerZ, *position);
@@ -55,7 +56,7 @@ bool AcInsectFieldFly::IsUnitFree(s32 x, s32 z, f32 height) const
         mgr->ForeachImpl(positions);
         const s32 num = positions.GetNum();
         for (s32 i = 0; i < num; i++) {
-            const nn::math::VEC3 position = positions.GetPosition(i);
+            const ssys::ma::Vec3 position = positions.GetPosition(i);
             s32 npcX, npcZ;
             FdInfo::ToUnit(npcX, npcZ, position);
             if (x == npcX && z == npcZ) {

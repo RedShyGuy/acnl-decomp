@@ -1,4 +1,5 @@
 #include "Npc/dNpcAction.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcNpc.h"
 #include "Ac/dAcPlayer.h"
 #include "Bs/dBsNpcMgr.h"
@@ -51,7 +52,7 @@ const f32 UMBRELLA_FRAME = 11.0f;
 const u32 PARTICLE_CHANGE = 6;
 
 // a unit position packed into three bytes (x in 12 bits, z in 12 bits) on the ground of the field
-inline void UnpackPosition(nn::math::VEC3* out, const u8* packed)
+inline void UnpackPosition(ssys::ma::Vec3* out, const u8* packed)
 {
     out->x = static_cast<f32>(static_cast<u32>(packed[0] + ((packed[1] & 0xF) << 8)));
     out->y = 0.0f;
@@ -358,11 +359,11 @@ bool NpcAction::MoveToPackedPosition(const u8* packed)
     AcNpc* npc = m_pNpc;
     const u16 waitAnimId = npc->m_Anims.waitId;
     HumanModel* model = npc->m_pModel;
-    nn::math::VEC3 target;
+    ssys::ma::Vec3 target;
     target.x = static_cast<f32>(static_cast<u32>(packed[0] + ((packed[1] & 0xF) << 8)));
     target.z = static_cast<f32>(static_cast<u32>((packed[1] >> 4) + (packed[2] << 4)));
     target.y = FdInfo::GetUnitOrBgHeight(target, FIELD_NAME_CURRENT);
-    nn::math::VEC3 diff;
+    ssys::ma::Vec3 diff;
     sead::Vector3CalcCtr<f32>::sub(diff, target, *reinterpret_cast<const nn::math::VEC3*>(&npc->m_Position));
     diff.y = 0.0f;
     const f32 distanceSq = diff.x * diff.x + diff.z * diff.z;
@@ -683,7 +684,7 @@ void NpcAction::ApplyNetState(const u8* net)
         }
         case 1:
         case 8: {
-            nn::math::VEC3 target;
+            ssys::ma::Vec3 target;
             UnpackPosition(&target, data);
             s_RequestParam.speed = m_MoveSpeeds[0];
             s_RequestParam.accel = m_MoveSpeeds[0] * MOVE_ACCEL_RATE;
@@ -694,7 +695,7 @@ void NpcAction::ApplyNetState(const u8* net)
         }
         case 2:
         case 9: {
-            nn::math::VEC3 target;
+            ssys::ma::Vec3 target;
             UnpackPosition(&target, data);
             s_RequestParam.speed = m_MoveSpeeds[1];
             s_RequestParam.accel = m_MoveSpeeds[1] * MOVE_ACCEL_RATE;
@@ -704,7 +705,7 @@ void NpcAction::ApplyNetState(const u8* net)
             break;
         }
         case 3: {
-            nn::math::VEC3 target;
+            ssys::ma::Vec3 target;
             UnpackPosition(&target, data);
             s_RequestParam.speed = m_MoveSpeeds[2];
             s_RequestParam.accel = m_MoveSpeeds[2] * MOVE_ACCEL_RATE;
@@ -724,7 +725,7 @@ void NpcAction::ApplyNetState(const u8* net)
             break;
         }
         case 10: {
-            nn::math::VEC3 target;
+            ssys::ma::Vec3 target;
             UnpackPosition(&target, data);
             const s16 angle = 0;
             SetRequest(10, priority, &target, ARRIVE_DISTANCES[2], g_Unknown8816A4, &angle, &g_Unknown9547E0, false,
@@ -815,7 +816,7 @@ void NpcAction::ApplyNetState(const u8* net)
     case 8:
     case 9:
     case 10: {
-        nn::math::VEC3 target;
+        ssys::ma::Vec3 target;
         UnpackPosition(&target, data);
         SetStartTarget(&target);
         break;
@@ -842,11 +843,12 @@ bool NpcAction::BeginState26()
     if (BsStrcMgr::s_InitState != BsStrcMgr::INIT_STATE_READY || BsStrcMgr::s_pInstance == NULL) {
         return true;
     }
-    AcStrc* strc = BsStrcMgr::s_pInstance->FindNearestStrc(reinterpret_cast<const nn::math::VEC3*>(&m_pNpc->m_Position));
+    AcStrc* strc =
+        BsStrcMgr::s_pInstance->FindNearestStrc(reinterpret_cast<const nn::math::VEC3*>(&m_pNpc->m_Position));
     if (strc == NULL) {
         return true;
     }
-    nn::math::VEC3 door = *Func150428(strc);
+    ssys::ma::Vec3 door = *Func150428(strc);
     f32 targetZ = door.z;
     strc->vf_0x7C(0, 4);
     door.z += FdInfo::UNIT_WORLD_SIZE_HALF_XF;
@@ -920,11 +922,12 @@ bool NpcAction::BeginState25()
     if (BsStrcMgr::s_InitState != BsStrcMgr::INIT_STATE_READY || BsStrcMgr::s_pInstance == NULL) {
         return true;
     }
-    AcStrc* strc = BsStrcMgr::s_pInstance->FindNearestStrc(reinterpret_cast<const nn::math::VEC3*>(&m_pNpc->m_Position));
+    AcStrc* strc =
+        BsStrcMgr::s_pInstance->FindNearestStrc(reinterpret_cast<const nn::math::VEC3*>(&m_pNpc->m_Position));
     if (strc == NULL) {
         return true;
     }
-    nn::math::VEC3 door = *Func150428(strc);
+    ssys::ma::Vec3 door = *Func150428(strc);
     strc->vf_0x7C(1, 4);
     door.z += FdInfo::UNIT_WORLD_SIZE_HALF_XF;
     m_pNpc->m_Flags.Set(AcNpc::FLAG_UNKNOWN_2, false);
@@ -1169,7 +1172,7 @@ void NpcAction::UpdateState24()
 {
     HumanModel* model = m_pNpc->m_pModel;
     const f32 frame = model->GetAnimFrame(HumanModel::ANIM_SLOT_BODY);
-    if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, EAT_PARTICLE_FRAME)) {
+    if (model->IsAnimFramePassed(EAT_PARTICLE_FRAME, HumanModel::ANIM_SLOT_BODY)) {
         nn::math::MTX34 mtx;
         if (model->GetBoneMatrix(&mtx, model->m_BoneIndices[HumanModel::BONE_FEEL], false)) {
             ssys::ma::RotateY(&mtx, math::Angle16::Make(static_cast<u16>(0x8000)));
@@ -1367,14 +1370,14 @@ bool NpcAction::BeginState22()
 void NpcAction::UpdateState22()
 {
     HumanModel* model = m_pNpc->m_pModel;
-    if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, CRACKER_SOUND_FRAME)) {
+    if (model->IsAnimFramePassed(CRACKER_SOUND_FRAME, HumanModel::ANIM_SLOT_BODY)) {
         m_pNpc->m_Audio.StartSound(SE_ACT_CRACKER_SHOOT);
     }
-    if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, CRACKER_SHOOT_FRAME)) {
+    if (model->IsAnimFramePassed(CRACKER_SHOOT_FRAME, HumanModel::ANIM_SLOT_BODY)) {
         NpcModel* npcModel = m_pNpc->vf_0xFC();
         if (npcModel != NULL) {
             ToolBank* bank = npcModel->GetToolBank();
-            nn::math::VEC3 position;
+            ssys::ma::Vec3 position;
             if (bank != NULL && bank->GetBonePosition(&position, bank->m_EffectBoneIndex, true)) {
                 math::Angle16Vec3 rotation;
                 rotation.x.value = 0;
@@ -1427,7 +1430,7 @@ bool NpcAction::RequestState17(u8 priority, const SvFgName* item)
 }
 
 // 0x006EB384 (name is ours)
-bool NpcAction::RequestState13(u8 priority, u16 animId, u8 unknown2C, f32 frame, f32 morphFrames, u8 unknown2D)
+bool NpcAction::RequestState13(u8 priority, u16 animId, f32 frame, f32 morphFrames, u8 unknown2C, u8 unknown2D)
 {
     const s16 angle = 0;
     const s16 turnStep = 0;
@@ -1564,14 +1567,14 @@ void NpcAction::SubState9Turn()
 void NpcAction::FollowNetPosition(const u8* net)
 {
     const nn::math::VEC3* npcPosition = reinterpret_cast<const nn::math::VEC3*>(&m_pNpc->m_Position);
-    nn::math::VEC3 target;
+    ssys::ma::Vec3 target;
     target.x = static_cast<f32>(static_cast<u32>(net[0] + ((net[1] & 0xF) << 8)));
     target.z = static_cast<f32>(static_cast<u32>((net[1] >> 4) + (net[2] << 4)));
     target.y = FdInfo::GetUnitOrBgHeight(target, FIELD_NAME_CURRENT);
-    nn::math::VEC3 toTarget;
+    ssys::ma::Vec3 toTarget;
     sead::Vector3CalcCtr<f32>::sub(toTarget, m_StartArgs.target, target);
     toTarget.y = 0.0f;
-    nn::math::VEC3 toNpc;
+    ssys::ma::Vec3 toNpc;
     sead::Vector3CalcCtr<f32>::sub(toNpc, m_StartArgs.target, *npcPosition);
     toNpc.y = 0.0f;
     const f32 targetDistanceSq = toTarget.x * toTarget.x + toTarget.z * toTarget.z;
@@ -1603,7 +1606,7 @@ void NpcAction::FollowNetPosition(const u8* net)
         }
         return;
     }
-    nn::math::VEC3 diff;
+    ssys::ma::Vec3 diff;
     sead::Vector3CalcCtr<f32>::sub(diff, target, *npcPosition);
     diff.y = 0.0f;
     const f32 distanceSq = diff.x * diff.x + diff.z * diff.z;
@@ -1651,7 +1654,7 @@ bool NpcAction::BeginState23()
         }
     }
     HumanModel* model = m_pNpc->m_pModel;
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     if (model->GetBonePosition(&position, model->m_BoneIndices[HumanModel::BONE_L_HAND], true)) {
         math::Angle16Vec3 rotation;
         rotation.x.value = 0;
@@ -2332,7 +2335,7 @@ void NpcAction::UpdateState19()
     if (((npcModel->m_Flags & NpcModelBase::FLAG_PKN_MODEL) != 0) == isPkn) {
         return;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     if (npcModel->GetBonePosition(&position, npcModel->m_BoneIndices[HumanModel::BONE_ROOT], true)) {
         SeadParticle::Start(PARTICLE_CGU_NPC_PKN_APPEAR, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
     }

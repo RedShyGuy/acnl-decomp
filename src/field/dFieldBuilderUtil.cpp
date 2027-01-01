@@ -117,12 +117,7 @@ void BlockItemsCleaner::operator()(const Vector2i& block)
 }
 
 // 0x00811C98 (name is ours)
-template <>
-sead::FixedObjArray<Vector2i, 50>::FixedObjArray()
-{
-    this->mFreeList.init(mWork, sizeof(Vector2i), 50);
-    this->setBuffer(50, mPtrWork);
-}
+template sead::FixedObjArray<Vector2i, 50>::FixedObjArray();
 
 // 0x0080E4CC
 template BlockItemsSetter ForEachBlock<BlockItemsSetter>(const FieldRect& rect, BlockItemsSetter function);

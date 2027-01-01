@@ -11,8 +11,12 @@ src/ssys/ma/dLoadSplitMgr.cpp src/ssys/ma/dLoadSplit.cpp
 # script: the constructor of WordPtr and the functions of WordInfo are inlined into the WordFix sizes only the scripts
 # use (1, 2, 13, 17, 22 ..), into the insert, phrase and dialog code, and called by the sizes the game shares;
 # TalkSystem inlines ChoiceStandard::Stop/SetItem/Start and ~WordRes the empty ~WordCPtr, which every other file calls.
-# (The sequences, the measures, their tables and the managers call what the group inlines: they are not in it.)
-src/script/dCapitalTopEngine.cpp src/script/dCatEngine.cpp src/script/dCatRepelTagEngine.cpp src/script/dChip.cpp src/script/dChoiceItemData.cpp src/script/dChoiceStandard.cpp src/script/dChoiceStandardItem.cpp src/script/dChoiceStandardTable.cpp src/script/dChoiceStandardWin.cpp src/script/dCmpEngine.cpp src/script/dCmpFuzzyEngine.cpp src/script/dCmpFuzzyEngine_EngineB.cpp src/script/dCmpPartFuzzyEngine.cpp src/script/dCmpPartFuzzyEngine_EngineA.cpp src/script/dCmpPartFuzzyEngine_EngineB.cpp src/script/dContainTagEngine.cpp src/script/dCopyEngine.cpp src/script/dCopyExcludeKanjiEngine.cpp src/script/dCopyRepelTagEngine.cpp src/script/dCountCode.cpp src/script/dCountReturn.cpp src/script/dDetectCode.cpp src/script/dDialogCompo.cpp src/script/dDialogCompo_PageAnalyze.cpp src/script/dDialogCompo_PagePut.cpp src/script/dDialogCompo_TextRecept.cpp src/script/dElisionEngine.cpp src/script/dEpenthesisEngine.cpp src/script/dFlowEngine.cpp src/script/dFlowSystem.cpp src/script/dIFlowRecept.cpp src/script/dIFlowReceptTable.cpp src/script/dIMailRecept.cpp src/script/dIRecept.cpp src/script/dITalkRecept.cpp src/script/dIUiRecept.cpp src/script/dIWord.cpp src/script/dInflectEngine.cpp src/script/dInsert.cpp src/script/dInsertEngine.cpp src/script/dInsertEngineTable.cpp src/script/dInsertSearcher.cpp src/script/dInsertSearcherTable.cpp src/script/dInsertSlots.cpp src/script/dItemFilters.cpp src/script/dKappeiNoteEngine.cpp src/script/dLineTracer.cpp src/script/dLoader.cpp src/script/dMailChecker.cpp src/script/dMailCheckerTable.cpp src/script/dMailInsert.cpp src/script/dMailPhrase.cpp src/script/dMailSeqTable.cpp src/script/dMailSystem.cpp src/script/dMailSystemTable.cpp src/script/dMsgEngine.cpp src/script/dMsgEngineModify.cpp src/script/dNumberFormat.cpp src/script/dPatchimTargetEngine.cpp src/script/dPeriodCountEngine.cpp src/script/dPhrase.cpp src/script/dProject.cpp src/script/dProject_ISearchContentCondition.cpp src/script/dProject_SearchContentFolder.cpp src/script/dRenderBase.cpp src/script/dRenderGarden.cpp src/script/dRenderGardenItem.cpp src/script/dRenderMain.cpp src/script/dRenderRuby.cpp src/script/dRenderRubySet.cpp src/script/dRenderTag.cpp src/script/dRenderTrace.cpp src/script/dScriptGlobals.cpp src/script/dSearcher.cpp src/script/dSearcherTable.cpp src/script/dSeqEngineTable.cpp src/script/dSeqEngine_Helpers.cpp src/script/dSeqEngine_InsertFrame.cpp src/script/dStrMgr.cpp src/script/dStrMgrTable.cpp src/script/dStrNicknameEngine.cpp src/script/dStrNicknameEngineTable.cpp src/script/dTagAttribute.cpp src/script/dTalkAttribute.cpp src/script/dTalkInsert.cpp src/script/dTalkInsertTable.cpp src/script/dTalkLabel.cpp src/script/dTalkPhrase.cpp src/script/dTalkRuby.cpp src/script/dTalkSeqTable.cpp src/script/dTalkSong.cpp src/script/dTalkSongTable.cpp src/script/dTalkSystem.cpp src/script/dTalkSystemTable.cpp src/script/dTalkWin.cpp src/script/dToUpper.cpp src/script/dToUpperTable.cpp src/script/dUiInsert.cpp src/script/dUiMgr.cpp src/script/dUiPhrase.cpp src/script/dUiSeqTable.cpp src/script/dUiSystem.cpp src/script/dWordCPtr.cpp src/script/dWordCPtrSv.cpp src/script/dWordInfo.cpp src/script/dWordNumDigit.cpp src/script/dWordPtr.cpp src/script/dWordPtrSv.cpp src/script/dWordRes.cpp
+# (The sequences, the measures and the big tables call what the group inlines: they are not in it. The order of the
+# files follows the addresses of their globals.)
+src/script/dMgr.cpp src/script/dProject.cpp src/script/dStrMgr.cpp src/script/dMailMgr.cpp src/script/dUiMgr.cpp src/script/dHeaps.cpp src/script/dIFlowRecept.cpp src/script/dFlowSeq.cpp src/script/dRenderTag.cpp src/script/dInsert.cpp src/script/dChoiceStandard.cpp src/script/dMsgEngineModify.cpp src/script/dMsgEngine.cpp src/script/dCapitalTopEngine.cpp src/script/dCatEngine.cpp src/script/dCatRepelTagEngine.cpp src/script/dChip.cpp src/script/dChoiceItemData.cpp src/script/dChoiceStandardItem.cpp src/script/dChoiceStandardTable.cpp src/script/dChoiceStandardWin.cpp src/script/dCmpEngine.cpp src/script/dCmpFuzzyEngine.cpp src/script/dCmpFuzzyEngine_EngineB.cpp src/script/dCmpPartFuzzyEngine.cpp src/script/dCmpPartFuzzyEngine_EngineA.cpp src/script/dCmpPartFuzzyEngine_EngineB.cpp src/script/dContainTagEngine.cpp src/script/dCopyEngine.cpp src/script/dCopyExcludeKanjiEngine.cpp src/script/dCopyRepelTagEngine.cpp src/script/dCountCode.cpp src/script/dCountReturn.cpp src/script/dDetectCode.cpp src/script/dDialogCompo.cpp src/script/dDialogCompo_PageAnalyze.cpp src/script/dDialogCompo_PagePut.cpp src/script/dDialogCompo_TextRecept.cpp src/script/dElisionEngine.cpp src/script/dEpenthesisEngine.cpp src/script/dFlowEngine.cpp src/script/dFlowSystem.cpp src/script/dIFlowReceptTable.cpp src/script/dIMailRecept.cpp src/script/dIRecept.cpp src/script/dITalkRecept.cpp src/script/dIUiRecept.cpp src/script/dIWord.cpp src/script/dInflectEngine.cpp src/script/dInsertEngine.cpp src/script/dInsertEngineTable.cpp src/script/dInsertSearcher.cpp src/script/dInsertSearcherTable.cpp src/script/dInsertSlots.cpp src/script/dItemFilters.cpp src/script/dKappeiNoteEngine.cpp src/script/dLineTracer.cpp src/script/dLoader.cpp src/script/dMailChecker.cpp src/script/dMailCheckerTable.cpp src/script/dMailInsert.cpp src/script/dMailPhrase.cpp src/script/dMailSeqTable.cpp src/script/dMailSystem.cpp src/script/dMailSystemTable.cpp src/script/dNumberFormat.cpp src/script/dPatchimTargetEngine.cpp src/script/dPeriodCountEngine.cpp src/script/dPhrase.cpp src/script/dProject_ISearchContentCondition.cpp src/script/dProject_SearchContentFolder.cpp src/script/dRenderBase.cpp src/script/dRenderGarden.cpp src/script/dRenderGardenItem.cpp src/script/dRenderMain.cpp src/script/dRenderRuby.cpp src/script/dRenderRubySet.cpp src/script/dRenderTrace.cpp src/script/dSearcher.cpp src/script/dSearcherTable.cpp src/script/dSeqEngineTable.cpp src/script/dSeqEngine_Helpers.cpp src/script/dSeqEngine_InsertFrame.cpp src/script/dStrMgrTable.cpp src/script/dStrNicknameEngine.cpp src/script/dStrNicknameEngineTable.cpp src/script/dTagAttribute.cpp src/script/dTalkAttribute.cpp src/script/dTalkInsert.cpp src/script/dTalkInsertTable.cpp src/script/dTalkLabel.cpp src/script/dTalkPhrase.cpp src/script/dTalkRuby.cpp src/script/dTalkSeqTable.cpp src/script/dTalkSong.cpp src/script/dTalkSongTable.cpp src/script/dTalkSystem.cpp src/script/dTalkSystemTable.cpp src/script/dTalkWin.cpp src/script/dToUpper.cpp src/script/dToUpperTable.cpp src/script/dUiInsert.cpp src/script/dUiPhrase.cpp src/script/dUiSeqTable.cpp src/script/dUiSystem.cpp src/script/dWordCPtr.cpp src/script/dWordCPtrSv.cpp src/script/dWordInfo.cpp src/script/dWordNumDigit.cpp src/script/dWordPtr.cpp src/script/dWordPtrSv.cpp src/script/dWordRes.cpp
+
+# imgdb: the default size limits of the three readers of a file's start share the base 0x9826C8
+lib/imgdb/src/imgdb/PhotoFileReader.cpp lib/imgdb/src/imgdb/PhotoHeaderFileReader.cpp lib/imgdb/src/imgdb/JpegInMJpegFileReader.cpp
 
 # g3d: Func() inlines the constructor of TransformNode, which every other derived class calls
 # (AmbientLight, FragmentLight, HemiSphereLight, SkeletalModel, Fog, Model, Camera)
@@ -61,3 +65,46 @@ src/demo/demo_Api.cpp src/demo/dDemoOrders.cpp
 
 # demo: OrderList::Reset and Clear inline Order::Reset, which the other files call
 src/demo/dOrder.cpp src/demo/dOrderList.cpp
+
+# the software keyboard (sys, lyt, gui): all files address their data over the literal 0x0095F0E8
+src/sys/dSwkbd.cpp src/lyt/dObject.cpp src/gui/dWidget.cpp src/lyt/dWaitIcon.cpp src/lyt/dTextArea.cpp src/sys/dKanaVariants.cpp src/sys/dLineManager.cpp src/sys/dTextManager.cpp src/lyt/dTagProcessor.cpp src/lyt/dTextAreaBoard.cpp src/lyt/dTextAreaEx.cpp src/lyt/dTextAreaMail.cpp src/lyt/dTextAreaOneLine.cpp src/lyt/dTextAreaOneLineComTitle.cpp src/lyt/dTextAreaTagProcessor.cpp src/gui/dButtonBase.cpp src/gui/dButtonEx.cpp src/gui/dButtonEx2.cpp src/gui/dCellPhoneKeySet.cpp src/gui/dEditArea.cpp src/gui/dEditAreaEx.cpp src/gui/dGridKeySet.cpp src/gui/dGridKeySetTable.cpp src/gui/dInputButton.cpp src/gui/dKanaKeySet.cpp src/gui/dKey.cpp src/gui/dKeySet.cpp src/gui/dMulKey.cpp src/gui/dNrmKey.cpp src/gui/dQwertyKeySet.cpp src/gui/dRadioButton.cpp src/gui/dRadioButtonEx.cpp src/gui/dRepeatButton.cpp src/gui/dRepeatButtonEx.cpp src/gui/dRepeatButtonEx2.cpp src/gui/dRepeatInputButton.cpp src/gui/dTchOnButtonSp.cpp src/gui/dTextArea.cpp src/gui/dTextAreaBoard.cpp src/gui/dTextAreaEx.cpp src/gui/dTextAreaMail.cpp src/gui/dTglButton.cpp src/gui/dTglKey.cpp
+
+# The pools of member function constants (the state functions the menus switch to) lie at the start of the constant
+# data of a compilation: one pool with the functions of several classes, or functions of several files that address
+# their constants over the same base, show the files of the following groups.
+
+src/Bs/dBsMenuBingoCard.cpp src/Other/dBingoMassBase.cpp src/Other/dBingoMassCenter.cpp
+
+src/Other/dExplainBookContent.cpp src/Other/dBookIconBase.cpp src/Bs/dBsMenuBook.cpp
+
+src/Other/dToolButtonNode.cpp src/Other/dPalette.cpp src/Other/dProButtonNode.cpp src/Bs/dBsMenuEdit.cpp
+
+src/Other/dExplainPlate.cpp src/Bs/dBsMenuExplainPlate.cpp
+
+src/Bs/dBsMenuLetterStock.cpp src/Letter/dLetterDragStockWindow.cpp
+
+src/Button/dButtonActionControlKeep.cpp src/Bs/dBsMenuMyDesignKeep.cpp
+
+src/Bs/dBsMenuTourSelect.cpp src/lyt/dTourList.cpp
+
+src/Other/dRollTextDate.cpp src/Other/dRollTextHistory.cpp src/Bs/dBsMenuWhatTreeIsThisTree.cpp
+
+src/Item/dItemSelectWindow.cpp src/Item/dItemSelectNameWindow.cpp
+
+src/Letter/dLetterDragPostWindow.cpp src/Letter/dLetterDragItemWindow.cpp
+
+src/Other/dRollText.cpp src/Other/dRollTextLicence.cpp
+
+src/List/dCatalogBase.cpp src/List/dSelectBase.cpp
+
+src/Change/dChangeListBase.cpp src/Change/dChangeRentalBase.cpp
+
+src/Change/dChangeStockCooler.cpp src/Change/dChangeStockItem.cpp src/Change/dChangeStockWarehouse.cpp
+
+src/Other/dSantaBagWindow.cpp src/Other/dSantaBagIcon.cpp
+
+src/Bs/dBsMenuCatalog.cpp src/Other/dCatalogList.cpp src/Catalog/dFtrList.cpp src/Catalog/dClothesList.cpp src/Catalog/dExcavateList.cpp src/Other/dPWorkDeleteList.cpp src/List/dTab.cpp
+
+src/Other/dDragIconControl.cpp src/Item/dItemDragIconGroup.cpp src/Letter/dLetterDragIconGroup.cpp
+
+src/Other/dPassport.cpp src/Other/dSimpleCommentWindow.cpp

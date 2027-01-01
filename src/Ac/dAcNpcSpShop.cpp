@@ -1,4 +1,5 @@
 #include "Ac/dAcNpcSpShop.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerApi.h"
 #include "Ac/dAcPlayer.h"
 #include "Ac/dAcNpcSpShopExtern.h"
@@ -97,7 +98,7 @@ bool AcNpcSpShop::Func1BF120(f32 nearDistance, f32 farDistance)
     if (m_WalkTarget.x == m_Position.x && m_WalkTarget.y == m_Position.y && m_WalkTarget.z == m_Position.z) {
         return true;
     }
-    const nn::math::VEC3* position = static_cast<const nn::math::VEC3*>(&m_Position);
+    const ssys::ma::Vec3* position = static_cast<const ssys::ma::Vec3*>(&m_Position);
     if (ssys::ma::GetAngleDistance(m_Rotation.y.value, math::GetAngleY(position, &m_WalkTarget).value) > 0x4000) {
         if (m_Action.m_State != 4) {
             s16 angle = math::GetAngleY(position, &m_WalkTarget).value;
@@ -138,7 +139,7 @@ bool AcNpcSpShop::Func1BF350()
     if (!stage::GetTransitionMgr()->HasHandle(m_TransitionHandle)) {
         return false;
     }
-    const nn::math::VEC3* position = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+    const ssys::ma::Vec3* position = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
     if (position == NULL) {
         return false;
     }
@@ -163,12 +164,12 @@ void AcNpcSpShop::vf_0x170()
 }
 
 // 0x001BF450
-nn::math::VEC3 AcNpcSpShop::GetWalkTarget(bool isNewSearch)
+ssys::ma::Vec3 AcNpcSpShop::GetWalkTarget(bool isNewSearch)
 {
     if (FdInfo::GetCurrentField() == NULL) {
         return m_Position;
     }
-    const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+    const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
     if (player == NULL) {
         return m_Position;
     }
@@ -181,23 +182,23 @@ nn::math::VEC3 AcNpcSpShop::GetWalkTarget(bool isNewSearch)
     if (m_PlayerX < 0 || m_PlayerZ < 0) {
         return m_Position;
     }
-    nn::math::VEC3 target;
+    ssys::ma::Vec3 target;
     FdInfo::ToCenterWorld(&target, m_PlayerX, m_PlayerZ);
-    nn::math::VEC3 center;
+    ssys::ma::Vec3 center;
     FdInfo::ToCenterWorld(&center, m_Position);
     if (center.x == target.x && center.y == target.y && center.z == target.z) {
         return m_Position;
     }
     target.y = 0.0f;
     center.y = 0.0f;
-    nn::math::VEC3 result = target;
-    const nn::math::VEC3* position = static_cast<const nn::math::VEC3*>(&m_Position);
+    ssys::ma::Vec3 result = target;
+    const ssys::ma::Vec3* position = static_cast<const ssys::ma::Vec3*>(&m_Position);
     s32 npcX = 0;
     s32 npcZ = 0;
     FdInfo::ToUnit(npcX, npcZ, *position);
     if (IsOutsideArea(npcX) || !FdInfo::IsUnknownFlag80(npcX, npcZ, FIELD_NAME_CURRENT)) {
         // back to the home unit
-        nn::math::VEC3 home;
+        ssys::ma::Vec3 home;
         FdInfo::ToCenterWorld(&home, m_HomeX, m_HomeZ);
         if (m_IsReturning) {
             if (isNewSearch || !m_Follower.UpdateTarget(&result, position)) {
@@ -255,7 +256,7 @@ void* AcNpcSpShop::vf_0x5C()
     }
     const ShopNpcTalkRecept* recept = self->GetShopRecept();
     if (recept->m_IsLookAtItem && !recept->m_Unknown2DC) {
-        return const_cast<nn::math::VEC3*>(&self->GetShopRecept()->m_ItemPosition);
+        return const_cast<ssys::ma::Vec3*>(&self->GetShopRecept()->m_ItemPosition);
     }
     return AcNpc::vf_0x5C();
 }
@@ -263,7 +264,10 @@ void* AcNpcSpShop::vf_0x5C()
 // 0x0070DA64 slot 0x168
 bool AcNpcSpShop::vf_0x168()
 {
-    return !netgame::IsMultiplePlayer();
+    if (netgame::IsMultiplePlayer()) {
+        return false;
+    }
+    return true;
 }
 
 // 0x0070DA7C slot 0x164
@@ -371,7 +375,7 @@ bool AcNpcSpShop::vf_0x174(DemoActor* actor, SvFgName* item, s32* x, s32* z, u32
         return false;
     }
     // the unit in front of the actor
-    nn::math::VEC3 position(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF);
+    ssys::ma::Vec3 position(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF);
     RotateY(&position, actor->m_Rotation.y);
     position.x += actor->m_Position.x;
     position.y += actor->m_Position.y;

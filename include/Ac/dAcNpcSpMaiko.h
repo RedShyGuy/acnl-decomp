@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcNpcSp.h"
 #include "Npc/dNpcSpTalkRecept.h"
 #include "Npc/dNpcSimpleModel.h"
@@ -97,7 +98,7 @@ public:
     oml::framework::Result UpdateFinalize(); // 0x001098BD slot 0x88
     // the messages 3 and 5: the talk ends (after STATE_TALK with SequenceAfterTalk)
     void vf_0x90(u8 message); // 0x001F250C slot 0x90
-    s32 SetFollowGoal(const nn::math::VEC3* goal, u32 doorKind); // 0x001F2C28 slot 0xC8
+    s32 SetFollowGoal(const ssys::ma::Vec3* goal, u32 doorKind); // 0x001F2C28 slot 0xC8
     void vf_0x114(); // 0x001F3830 slot 0x114
     // the state after a talk
     void vf_0x11C(); // 0x001F28C8 slot 0x11C
@@ -175,8 +176,8 @@ public:
     u32 m_Timer2524;                          // 0x2524 (STATE_TRAIN_UNKNOWN_16)
     u32 m_Timer;                              // 0x2528 (STATE_UNKNOWN_5, STATE_UNKNOWN_20)
     u32 m_State;                              // 0x252C State
-    nn::math::VEC3 m_TicketPosition;          // 0x2530 the falling ticket
-    nn::math::VEC3 m_TicketBase;              // 0x253C where it falls to
+    ssys::ma::Vec3 m_TicketPosition;          // 0x2530 the falling ticket
+    ssys::ma::Vec3 m_TicketBase;              // 0x253C where it falls to
     u16 m_TicketAngle;                        // 0x2548 the swing of the falling ticket
     bool m_IsTicketFalling;                   // 0x254A
     bool m_Unknown254B;                       // 0x254B (set in the states 14, 17 and 19)

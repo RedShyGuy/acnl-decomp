@@ -19,7 +19,4 @@ public:
     virtual ~FixedSafeString() {}
 };
 
-// called, not inlined, in the original (TextStreamFormat)
-template <>
-FixedSafeString<32>::FixedSafeString();
 } // namespace pead

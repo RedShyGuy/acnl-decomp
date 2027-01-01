@@ -43,7 +43,7 @@ void nn::nex::PacketQueue::QueueFront(nn::nex::Packet* pPacket, bool setTime)
 nn::nex::PacketQueue::PacketChain::iterator nn::nex::PacketQueue::Dequeue(nn::nex::PacketQueue::PacketChain::iterator it)
 {
     Packet* pPacket = *it;
-    it = m_Packets.EraseInline(it);
+    it = m_Packets.erase(it);
     pPacket->m_Unknown0x108 = 0;
     pPacket->ReleaseRef();
     return it;

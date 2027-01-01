@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuBingoCard.h"
+#include "ssys/ma/dVec3.h"
 
 #include "Bs/dBsMenuMgr.h"
 #include "font/dMgr.h"
@@ -117,7 +118,7 @@ void BsMenuBingoCard::UpdateMasses()
 void BsMenuBingoCard::UpdateMassPositions()
 {
     for (s32 i = 0; i < MASS_NUM; i++) {
-        nn::math::VEC3 pos(0.0f, 0.0f, 0.0f);
+        ssys::ma::Vec3 pos(0.0f, 0.0f, 0.0f);
         const nn::math::MTX34 mtx = m_pPositionPanes[i]->m_GlbMtx;
         nn::math::ARMv6::VEC3TransformAsm(&pos, &mtx, &pos);
         BingoMassBase* mass = m_Masses[i];

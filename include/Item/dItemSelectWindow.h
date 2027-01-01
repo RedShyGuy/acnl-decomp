@@ -3,7 +3,7 @@
 #include "decomp.h"
 #include "Button/dButtonActionControlChoice.h"
 #include "Button/dButtonActionNode.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "nw/lyt/lyt_Pane.h"
 #include "Other/dLayout.h"
 #include "Other/dPaneVisible.h"
@@ -129,7 +129,7 @@ public:
     bool m_IsNameVisible;                        // 0x4CF N_itm_nm_00
     bool m_IsWindowVisible;                      // 0x4D0 N_slct_win
     u8 _padding0x4D1[3];                         // 0x4D1
-    nn::math::VEC3 m_AttachPosition;             // 0x4D4
+    ssys::ma::Vec3 m_AttachPosition;             // 0x4D4
     u8 m_IsRead;                                 // 0x4E0 the archive is read
     u8 m_HandMode;                               // 0x4E1 BsMenuMgr::m_HandMode before the window
     u8 m_CanFlip;                                // 0x4E2 the window may go above the pane

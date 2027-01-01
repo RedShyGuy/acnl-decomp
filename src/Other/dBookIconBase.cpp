@@ -68,7 +68,7 @@ void BookIconBase::State_FadeIn()
 {
     if (m_FadeInAnim.IsDone()) {
         m_Layout.UnbindAnimation(&m_FadeInAnim, m_pGroup, false);
-        ChangeInline(&BookIconBase::State_Idle);
+        Change(&BookIconBase::State_Idle);
         return;
     }
     m_FadeInAnim.IncreaseFrame();
@@ -88,7 +88,7 @@ void BookIconBase::State_FadeOut()
 {
     if (m_FadeOutAnim.IsDone()) {
         m_Layout.UnbindAnimation(&m_FadeOutAnim, m_pGroup, false);
-        ChangeInline(&BookIconBase::State_Idle);
+        Change(&BookIconBase::State_Idle);
         return;
     }
     m_FadeOutAnim.IncreaseFrame();

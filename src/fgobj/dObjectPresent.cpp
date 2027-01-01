@@ -1,4 +1,5 @@
 #include "fgobj/dObjectPresent.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerApi.h"
 #include "Other/dSeadParticle.h"
 #include "Other/dSeadParticleHandle.h"
@@ -24,7 +25,7 @@ const f32 BOUNCE_HIGH = 10.0f;
 // 0x005952C4 (name is ours)
 void fgobj::ObjectPresent::StartSplashEffect()
 {
-    nn::math::VEC3 position = m_Position;
+    ssys::ma::Vec3 position = m_Position;
     position.y = FdInfo::GetSurfaceHeight(position, FIELD_NAME_CURRENT);
     s8 index = 0;
     while (true) {
@@ -52,7 +53,8 @@ void fgobj::ObjectPresent::StartSplashEffect()
 }
 
 // 0x005953D4 (name is ours)
-fgobj::ObjectPresent* fgobj::ObjectPresent::Create(const SvFgName& item, s32 x, s32 z, const nn::math::VEC3* position, u8 state)
+fgobj::ObjectPresent* fgobj::ObjectPresent::Create(const SvFgName& item, s32 x, s32 z, const ssys::ma::Vec3* position,
+                                                   u8 state)
 {
     ObjectPresent* present = NewObject<ObjectPresent>(s_SmallHeaps, SMALL_HEAP_NUM);
     if (present == NULL) {

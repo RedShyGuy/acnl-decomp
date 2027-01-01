@@ -28,7 +28,7 @@ void TextAreaMail::OnEvent(Widget* sender, s32 event)
         sender != m_pTouchButtons[BUTTON_TOP] && sender != m_pTouchButtons[BUTTON_BOTTOM]) {
         return;
     }
-    sys::TextManager* text = sys::g_pTextManager;
+    sys::TextManager* text = g_pTextManager;
     sys::LineManager* lines = sys::GetLineManager();
     s32 column;
     const s32 line = GetCursorLine(text, lines, &column);
@@ -44,17 +44,17 @@ void TextAreaMail::OnEvent(Widget* sender, s32 event)
             mail->ScrollToPage(mail->m_Unknown0x730);
             GetTextAreaMail()->vf_0x58(true, true);
             lyt::TextAreaMail* textArea = GetTextAreaMail();
-            script::WordPtr buffer(reinterpret_cast<char16*>(sys::g_pTextBuffer), 197);
+            script::WordPtr buffer(reinterpret_cast<char16*>(g_pTextBuffer), 197);
             static_cast<script::IWord&>(buffer).Copy(lyt::Func5CCF84(textArea->m_pMail));
             // the length of the text (the count starts at the character before the buffer)
             s32 length = -1;
-            const wchar_t* textBuffer = sys::g_pTextBuffer;
+            const wchar_t* textBuffer = g_pTextBuffer;
             if (textBuffer != NULL) {
                 while (textBuffer[length] != 0) {
                     length++;
                 }
             }
-            sys::g_pTextManager->SetText(sys::g_pTextBuffer, length);
+            g_pTextManager->SetText(g_pTextBuffer, length);
             GetTextAreaMail()->m_TopLine = keptTop;
         } else if (static_cast<u32>(*page - 1) < PAGE_BODY_LAST) {
             // the body: a line up, the previous page at its first line

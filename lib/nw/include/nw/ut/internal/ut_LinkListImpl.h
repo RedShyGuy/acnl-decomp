@@ -33,8 +33,8 @@ public:
             m_pNode = m_pNode->m_pNext;
             return *this;
         }
-        bool operator==(const iterator& other) const { return m_pNode == other.m_pNode; }
-        bool operator!=(const iterator& other) const { return m_pNode != other.m_pNode; }
+        bool operator==(iterator other) const { return m_pNode == other.m_pNode; }
+        bool operator!=(iterator other) const { return !(*this == other); }
 
         LinkListNode* m_pNode;
     };

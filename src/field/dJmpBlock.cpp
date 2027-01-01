@@ -1,4 +1,5 @@
 #include "field/dJmpBlock.h"
+#include "ssys/ma/dVec3.h"
 
 #include <algorithm>
 
@@ -35,8 +36,8 @@ void JmpBlock::SetUnits(const void* data, u32 size)
 }
 
 // 0x006A9DE4 (name is ours)
-void JmpBlock::GetTriangle(nn::math::VEC3* center, nn::math::VEC3* corner1, nn::math::VEC3* corner2,
-                           const nn::math::VEC3& wpos)
+void JmpBlock::GetTriangle(ssys::ma::Vec3* center, ssys::ma::Vec3* corner1, ssys::ma::Vec3* corner2,
+                           const ssys::ma::Vec3& wpos)
 {
     s32 blockX = 0;
     s32 blockZ = 0;
@@ -46,7 +47,7 @@ void JmpBlock::GetTriangle(nn::math::VEC3* center, nn::math::VEC3* corner1, nn::
     if (!BgInfo::IsInside(unitX, unitZ)) {
         return;
     }
-    nn::math::VEC3 unitCenter;
+    ssys::ma::Vec3 unitCenter;
     FdInfo::ToCenterWorld(&unitCenter, blockX, blockZ, unitX, unitZ);
     f32 dx = wpos.x - unitCenter.x;
     f32 dz = wpos.z - unitCenter.z;

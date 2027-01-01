@@ -1,4 +1,5 @@
 #include "Ac/dAcObjectBase.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsCamera.h"
 #include "Bs/dBsFishFieldMgr.h"
 #include "Bs/dBsFishFieldMgrExtern.h"
@@ -82,7 +83,7 @@ bool AcObjectBase::IsVisible()
 }
 
 // 0x001F42B0 (name is ours)
-bool AcObjectBase::IsInViewArea(const nn::math::VEC3_* position, const nn::math::VEC3* curved,
+bool AcObjectBase::IsInViewArea(const nn::math::VEC3_* position, const ssys::ma::Vec3* curved,
                                 nw::math::SPHERE* sphere, f32 radius)
 {
     BsCamera* camera = BsCamera::s_pInstance;
@@ -92,7 +93,7 @@ bool AcObjectBase::IsInViewArea(const nn::math::VEC3_* position, const nn::math:
     if (stage::HasWorldCurve(stage::GetCurrent())) {
         bool isNoPlayer = true;
         for (s32 i = 0; i < 4; i++) {
-            const nn::math::VEC3* player = PlayerGetActorPosition(i, true);
+            const ssys::ma::Vec3* player = PlayerGetActorPosition(i, true);
             if (player == NULL) {
                 continue;
             }
@@ -164,7 +165,7 @@ bool AcObjectBase::FindFishUnit(s32* unit, FishUnitTest isUnit, u8 id, u32 mode,
         height = field->GetBlockHeight();
     }
     // (read but not used)
-    const nn::math::VEC3* players[4];
+    const ssys::ma::Vec3* players[4];
     for (s32 i = 0; i < 4; i++) {
         players[i] = PlayerGetActorPosition(i, true);
     }
@@ -246,7 +247,7 @@ bool AcObjectBase::FindFishUnit(s32* unit, FishUnitTest isUnit, u8 id, u32 mode,
                 if (!isIsland) {
                     return true;
                 }
-                nn::math::VEC3 position;
+                ssys::ma::Vec3 position;
                 FdInfo::ToCenterWorld(&position, unit[0], unit[1]);
                 if (!IsNearOtherCreature(&position, false)) {
                     return true;
@@ -270,7 +271,7 @@ bool AcObjectBase::FindInsectUnit(s32* unit, InsectUnitTest isUnit, u8 id, s32 t
     }
     const s32 width = field->GetBlockWidth() - 2;
     const s32 height = field->GetBlockHeight() - 2;
-    const nn::math::VEC3* players[4];
+    const ssys::ma::Vec3* players[4];
     for (s32 i = 0; i < 4; i++) {
         players[i] = PlayerGetActorPosition(i, true);
     }
@@ -320,7 +321,7 @@ bool AcObjectBase::FindInsectUnit(s32* unit, InsectUnitTest isUnit, u8 id, s32 t
             const f32 maxZ = minZ + FdInfo::BLOCK_WORLD_SIZE_ZF;
             bool isNear = false;
             for (s32 i = 0; i < 4; i++) {
-                const nn::math::VEC3* player = players[i];
+                const ssys::ma::Vec3* player = players[i];
                 if (player == NULL) {
                     continue;
                 }
@@ -371,16 +372,16 @@ bool AcObjectBase::FindInsectUnit(s32* unit, InsectUnitTest isUnit, u8 id, s32 t
             continue;
         }
         if (isIsland) {
-            nn::math::VEC3 position;
+            ssys::ma::Vec3 position;
             FdInfo::ToCenterWorld(&position, unit[0], unit[1]);
             if (IsNearOtherCreature(&position, true)) {
                 continue;
             }
         }
         if (isKotobuki) {
-            nn::math::VEC3 position;
+            ssys::ma::Vec3 position;
             FdInfo::ToCenterWorld(&position, unit[0], unit[1]);
-            nn::math::VEC3 curved;
+            ssys::ma::Vec3 curved;
             GetWorldCurvePositionFromCamera(&curved, position);
             if (IsInViewArea(&position, &curved, NULL, 50.0f)) {
                 continue;
@@ -410,7 +411,7 @@ bool AcObjectBase::FindDiveUnit(s32* unit, FishUnitTest isUnit, u8 id, s32 tries
     }
     const u32 width = field->GetBlockWidth();
     const u32 height = field->GetBlockHeight();
-    const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+    const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
     if (player == NULL) {
         return false;
     }
@@ -583,10 +584,10 @@ bool AcObjectBase::IsUnitInView(const s32* unit, u8 id, bool useParamRadius)
     if (mgr != NULL && mgr->m_InitState != BsInsectFieldMgr::INIT_STATE_DONE) {
         return false;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     FdInfo::ToCenterWorld(&position, unit[0], unit[1]);
     position.y = FdInfo::GetHeight(position, FIELD_NAME_CURRENT);
-    nn::math::VEC3 curved;
+    ssys::ma::Vec3 curved;
     GetWorldCurvePositionFromCamera(&curved, position);
     nw::math::SPHERE sphere;
     sphere.center = curved;
@@ -750,7 +751,8 @@ void AcObjectBase::GetModelMatrix(nn::math::MTX34* matrix)
 // 0x001F5584 slot 0x78 (name is ours)
 void AcObjectBase::UpdateWorldCurve()
 {
-    m_CurveAngle = GetWorldCurvePositionFromCamera(&m_CurvedPosition, static_cast<const nn::math::VEC3&>(m_Position)).value;
+    m_CurveAngle =
+        GetWorldCurvePositionFromCamera(&m_CurvedPosition, static_cast<const ssys::ma::Vec3&>(m_Position)).value;
 }
 
 // 0x001F55A8 (name is ours)
@@ -798,7 +800,7 @@ f32 AcObjectBase::GetShadowOffset() const
 }
 
 // 0x00525440 (name is ours)
-bool AcObjectBase::IsNearOtherCreature(const nn::math::VEC3* position, bool isInsect)
+bool AcObjectBase::IsNearOtherCreature(const ssys::ma::Vec3* position, bool isInsect)
 {
     if (isInsect) {
         // 0x0094EE58 (guard 0x0094EE54)

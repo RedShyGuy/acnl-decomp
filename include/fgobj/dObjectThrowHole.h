@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "fgobj/dObjectMove.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 class SvFgName;
 
@@ -15,7 +15,8 @@ class ObjectThrowHole : public ::fgobj::ObjectMove
 {
 public:
     // the item for the unit x, z thrown from from, starting at scale
-    static ObjectThrowHole* Create(const SvFgName& item, s32 x, s32 z, const nn::math::VEC3* from, f32 scale); // 0x00596B0C
+    static ObjectThrowHole* Create(const SvFgName& item, s32 x, s32 z, const ssys::ma::Vec3* from,
+                                   f32 scale); // 0x00596B0C
 
     virtual ~ObjectThrowHole(); // 0x00596D54 slot 0x00
     // 0x00596D24 (deleting dtor)

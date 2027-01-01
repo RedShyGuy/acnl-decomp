@@ -1,5 +1,6 @@
 // Katie (AcNpcSpMaiko): the steps of the initialization are Thumb code (at the end of the file).
 #include "Ac/dAcPlayer.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcNpcSpMaiko.h"
 #include "Player/dPlayerApi.h"
 #include <math.h>
@@ -108,7 +109,7 @@ AcNpcSpMaiko::~AcNpcSpMaiko()
 oml::framework::Result AcNpcSpMaiko::Calc()
 {
     if (stage::IsKind(stage::KIND_TRAIN_STATION_ENVIRONMENT, stage::GetCurrent())) {
-        m_Model.SetAmbientAndDiffuse(Func1AC174(static_cast<const nn::math::VEC3*>(&m_Position)));
+        m_Model.SetAmbientAndDiffuse(Func1AC174(static_cast<const ssys::ma::Vec3*>(&m_Position)));
     }
     return AcNpcSp::Calc();
 }
@@ -166,7 +167,7 @@ void AcNpcSpMaiko::vf_0x90(u8 message)
 }
 
 // 0x001F2C28
-s32 AcNpcSpMaiko::SetFollowGoal(const nn::math::VEC3* goal, u32 /* doorKind */)
+s32 AcNpcSpMaiko::SetFollowGoal(const ssys::ma::Vec3* goal, u32 /* doorKind */)
 {
     if (m_State != STATE_FOLLOW) {
         ChangeState(STATE_FOLLOW);
@@ -188,12 +189,14 @@ void AcNpcSpMaiko::vf_0x11C()
     AcNpcSp::vf_0x11C();
     if (m_Recept.m_Unknown275 == 2) {
         ChangeState(STATE_STOP_FOLLOW);
-    } else if (stage::GetCurrent() == stage::NAME_STATION) {
-        ChangeState(STATE_STATION_WAIT);
-    } else if (m_Unknown2520) {
-        ChangeState(STATE_FOLLOW);
+    } else if (stage::GetCurrent() != stage::NAME_STATION) {
+        if (m_Unknown2520) {
+            ChangeState(STATE_FOLLOW);
+        } else {
+            ChangeState(STATE_WANDER);
+        }
     } else {
-        ChangeState(STATE_WANDER);
+        ChangeState(STATE_STATION_WAIT);
     }
     m_Recept.m_Unknown275 = 0;
 }
@@ -251,7 +254,7 @@ void AcNpcSpMaiko::BeginStateTrainDoor()
 {
     m_HeadCtrl.LookAtNothing(1);
     if (g_pTrain != NULL) {
-        nn::math::VEC3 target = nn::math::VEC3(g_pTrain->m_Position) + stage::detail::s_NpcPosition5;
+        ssys::ma::Vec3 target = ssys::ma::Vec3(g_pTrain->m_Position) + stage::detail::s_NpcPosition5;
         m_Action.RequestState2(0, &target, &g_Unknown9547DE, 0, NpcAction::ARRIVE_DISTANCES[1]);
     }
 }
@@ -267,7 +270,7 @@ void AcNpcSpMaiko::UpdateStateTrainDoor()
 {
     m_IsFollowing = false;
     if (g_pTrain != NULL) {
-        nn::math::VEC3 target = nn::math::VEC3(g_pTrain->m_Position) + stage::detail::s_NpcPosition5;
+        ssys::ma::Vec3 target = ssys::ma::Vec3(g_pTrain->m_Position) + stage::detail::s_NpcPosition5;
         if (GetDistanceXZ(&target, &m_Position) < ARRIVE_DISTANCE) {
             ChangeState(STATE_TRAIN_TURN);
         }
@@ -278,7 +281,7 @@ void AcNpcSpMaiko::UpdateStateTrainDoor()
 void AcNpcSpMaiko::BeginStateFollow()
 {
     m_IsFollowing = true;
-    g_Byte0x951155 = 1;
+    BsNpcMgr::s_Unknown951155 = 1;
     if (BsNpcMgr::s_pInstance->m_GuardOwner == NULL) {
         BsNpcMgr::s_pInstance->SetGuardOwner(this);
     }
@@ -309,7 +312,7 @@ void AcNpcSpMaiko::BeginStateStationWalk()
 {
     m_Flags.Set(10, true);
     m_BodyUnknown = 4;
-    nn::math::VEC3 target = stage::detail::s_NpcPosition7;
+    ssys::ma::Vec3 target = stage::detail::s_NpcPosition7;
     target.z -= 180.0f;
     m_Action.RequestState2(0, &target, &g_Unknown9547DE, 0, NpcAction::ARRIVE_DISTANCES[1]);
     m_Flags.Set(30, false);
@@ -329,7 +332,7 @@ void AcNpcSpMaiko::BeginStateTicketTurn()
     m_Action.RequestState4(0, &angle, &g_Unknown9547E2, 0, g_Unknown8816A4);
     m_Unknown254B = true;
     if (g_pTrain != NULL) {
-        nn::math::VEC3 target(g_pTrain->m_Position.x, g_pTrain->m_Position.y + TRAIN_LOOK_Y, g_pTrain->m_Position.z);
+        ssys::ma::Vec3 target(g_pTrain->m_Position.x, g_pTrain->m_Position.y + TRAIN_LOOK_Y, g_pTrain->m_Position.z);
         m_HeadCtrl.LookAtPosition(1, &target, HumanModel::s_HeadDivisors[0], HumanModel::s_HeadDivisors[0]);
     }
 }
@@ -343,7 +346,7 @@ void AcNpcSpMaiko::UpdateStateTalkAfterFollow()
 // 0x001F2B1C
 void AcNpcSpMaiko::UpdateStateStationWalk()
 {
-    nn::math::VEC3 target = stage::detail::s_NpcPosition7;
+    ssys::ma::Vec3 target = stage::detail::s_NpcPosition7;
     target.z -= 180.0f;
     if (GetDistanceXZ(&target, &m_Position) < ARRIVE_DISTANCE) {
         ChangeState(STATE_STATION_WAIT);
@@ -363,7 +366,7 @@ void AcNpcSpMaiko::UpdateStateUnknown11()
 void AcNpcSpMaiko::UpdateStateTicketTurn()
 {
     if (g_pTrain != NULL) {
-        nn::math::VEC3 target(g_pTrain->m_Position.x, g_pTrain->m_Position.y + TRAIN_LOOK_Y, g_pTrain->m_Position.z);
+        ssys::ma::Vec3 target(g_pTrain->m_Position.x, g_pTrain->m_Position.y + TRAIN_LOOK_Y, g_pTrain->m_Position.z);
         m_HeadCtrl.LookAtPosition(1, &target, HumanModel::s_HeadDivisors[0], HumanModel::s_HeadDivisors[0]);
     }
     if (m_Action.m_IsInterruptible) {
@@ -386,7 +389,7 @@ void AcNpcSpMaiko::BeginStateTrainUnknown15()
 void AcNpcSpMaiko::BeginStateTicketWalk()
 {
     if (g_pTrain != NULL) {
-        nn::math::VEC3 target = nn::math::VEC3(g_pTrain->m_Position) + stage::detail::s_NpcPosition3;
+        ssys::ma::Vec3 target = ssys::ma::Vec3(g_pTrain->m_Position) + stage::detail::s_NpcPosition3;
         target = target + s_MaikoHioNode.m_TicketOffset;
         m_Action.RequestState9(0, &target, &g_Unknown9547DE, 0, NpcAction::ARRIVE_DISTANCES[1]);
     }
@@ -408,7 +411,7 @@ void AcNpcSpMaiko::BeginStateTrainTurn()
 // 0x001F2DC0
 void AcNpcSpMaiko::BeginStateStationUnknown9()
 {
-    nn::math::VEC3 target = stage::detail::s_NpcPosition7;
+    ssys::ma::Vec3 target = stage::detail::s_NpcPosition7;
     m_Flags.Set(2, false);
     m_Flags.Set(1, false);
     m_Action.RequestState2(0, &target, &g_Unknown9547DE, 0, NpcAction::ARRIVE_DISTANCES[1]);
@@ -418,7 +421,7 @@ void AcNpcSpMaiko::BeginStateStationUnknown9()
 void AcNpcSpMaiko::UpdateStateTrainUnknown15()
 {
     if (g_pTrain != NULL) {
-        nn::math::VEC3 target = nn::math::VEC3(g_pTrain->m_Position) + stage::detail::s_NpcPosition5;
+        ssys::ma::Vec3 target = ssys::ma::Vec3(g_pTrain->m_Position) + stage::detail::s_NpcPosition5;
         const math::Angle16 angle = {0};
         vf_0xB8(9, &target, angle);
     }
@@ -430,7 +433,7 @@ void AcNpcSpMaiko::UpdateStateTicketWalk()
     if (g_pTrain == NULL) {
         return;
     }
-    nn::math::VEC3 target = nn::math::VEC3(g_pTrain->m_Position) + stage::detail::s_NpcPosition3;
+    ssys::ma::Vec3 target = ssys::ma::Vec3(g_pTrain->m_Position) + stage::detail::s_NpcPosition3;
     if (GetDistanceXZ(&target, &m_Position) > 50.0f) {
         m_Unknown254B = true;
     }
@@ -444,7 +447,7 @@ void AcNpcSpMaiko::UpdateStateTicketWalk()
 void AcNpcSpMaiko::UpdateStateUnknown21()
 {
     if (g_pTrain != NULL) {
-        nn::math::VEC3 target(g_pTrain->m_Position.x, g_pTrain->m_Position.y + TRAIN_LOOK_Y, g_pTrain->m_Position.z);
+        ssys::ma::Vec3 target(g_pTrain->m_Position.x, g_pTrain->m_Position.y + TRAIN_LOOK_Y, g_pTrain->m_Position.z);
         m_HeadCtrl.LookAtPosition(1, &target, HumanModel::s_HeadDivisors[0], HumanModel::s_HeadDivisors[0]);
     }
 }
@@ -476,9 +479,9 @@ bool AcNpcSpMaiko::SequenceAfterTalk()
 {
     switch (m_SequenceStep) {
     case 0: {
-        const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+        const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
         if (player != NULL) {
-            nn::math::VEC3 position(player->x, player->y, player->z + 32.0f);
+            ssys::ma::Vec3 position(player->x, player->y, player->z + 32.0f);
             PlayerStartApproachDoorEx(&position, NULL, false, AcPlayer::WALK_KIND_DEFAULT, netgame::PLAYER_NO_MY_NO);
             m_SequenceStep++;
         }
@@ -509,7 +512,7 @@ void AcNpcSpMaiko::BeginStateUnknown5()
 void AcNpcSpMaiko::BeginStateTrainTicket()
 {
     if (g_pTrain != NULL) {
-        nn::math::VEC3 target = g_pTrain->m_Position;
+        ssys::ma::Vec3 target = g_pTrain->m_Position;
         m_Action.RequestState2(0, &target, &g_Unknown9547DE, 0, NpcAction::ARRIVE_DISTANCES[1]);
     }
 }
@@ -537,9 +540,9 @@ void AcNpcSpMaiko::UpdateStateTrainTicket()
     if (g_pTrain == NULL) {
         return;
     }
-    nn::math::VEC3 position = nn::math::VEC3(g_pTrain->m_Position) + stage::detail::s_NpcPosition3;
+    ssys::ma::Vec3 position = ssys::ma::Vec3(g_pTrain->m_Position) + stage::detail::s_NpcPosition3;
     if (g_Unknown951304) {
-        nn::math::VEC3 base = position + s_MaikoHioNode.m_TicketOffset;
+        ssys::ma::Vec3 base = position + s_MaikoHioNode.m_TicketOffset;
         if (GetDistanceXZ(&base, &m_Position) < 10.0f && !m_IsTicketFalling) {
             // the ticket falls out of the train next to her
             m_IsTicketFalling = true;
@@ -589,7 +592,7 @@ void AcNpcSpMaiko::BeginStateTrainUnknown16()
 // 0x001F35B8
 void AcNpcSpMaiko::BeginStateTicketPickUp()
 {
-    m_Action.RequestState13(0, HumanAnimName::PICKUP_1, 2, 0.0f, g_Unknown8816A4, 0);
+    m_Action.RequestState13(0, HumanAnimName::PICKUP_1, 0.0f, g_Unknown8816A4, 2, 0);
     m_Audio.StartSound(SE_ACT_ITEM_CMN_PICK_UP);
 }
 
@@ -605,7 +608,7 @@ void AcNpcSpMaiko::UpdateStateTrainUnknown16()
 // 0x001F3638
 void AcNpcSpMaiko::UpdateStateTicketPickUp()
 {
-    if (m_Model.IsAnimFramePassed(0, 10.0f)) {
+    if (m_Model.IsAnimFramePassed(10.0f, 0)) {
         // the ticket goes to her left hand
         nn::math::MTX34 matrix;
         m_pModel->GetBoneMatrix(&matrix, m_pModel->m_BoneIndices[HumanModel::BONE_L_HAND], false);
@@ -619,7 +622,7 @@ void AcNpcSpMaiko::UpdateStateTicketPickUp()
         // she puts it away
         m_pTicket->m_Scale = 1.0f - (frame - 11.0f) * (1.0f / 12.0f);
     }
-    if (m_Model.IsAnimFramePassed(0, 16.0f)) {
+    if (m_Model.IsAnimFramePassed(16.0f, 0)) {
         m_Audio.StartSound(SE_ACT_ITEM_CMN_PUT_IN);
     }
     if (m_Action.m_IsInterruptible) {
@@ -646,7 +649,7 @@ void AcNpcSpMaiko::BeginStateUnknown20()
 void AcNpcSpMaiko::UpdateStateUnknown20()
 {
     if (g_pTrain != NULL) {
-        nn::math::VEC3 target(g_pTrain->m_Position.x, g_pTrain->m_Position.y + TRAIN_LOOK_Y, g_pTrain->m_Position.z);
+        ssys::ma::Vec3 target(g_pTrain->m_Position.x, g_pTrain->m_Position.y + TRAIN_LOOK_Y, g_pTrain->m_Position.z);
         m_HeadCtrl.LookAtPosition(1, &target, HumanModel::s_HeadDivisors[0], HumanModel::s_HeadDivisors[0]);
     }
     if (m_Timer != 0 && --m_Timer != 0) {
@@ -668,7 +671,7 @@ void AcNpcSpMaiko::WalkToDemoStructure()
 {
     const u8 structure = GetStructureOfActorId(GetEntranceStructureActorId(), STRC_UNIT_MAP_STAGE);
     if (structure != 252) {
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         GetStructureUnitPosition(&position, structure);
         const math::Angle16 angle = {0};
         vf_0xB8(11, &position, angle);
@@ -680,7 +683,7 @@ void AcNpcSpMaiko::BeginStateStopFollow()
 {
     if (BsNpcMgr::s_pInstance->m_GuardOwner == this) {
         BsNpcMgr::s_pInstance->ReleaseGuardOwner(this);
-        g_Byte0x951155 = 0;
+        BsNpcMgr::s_Unknown951155 = 0;
     }
     m_Unknown2520 = false;
     m_Action.RequestState0(0, g_Unknown8816A4);
@@ -689,7 +692,7 @@ void AcNpcSpMaiko::BeginStateStopFollow()
 // 0x001F3A20
 void AcNpcSpMaiko::BeginStateUnknown10()
 {
-    nn::math::VEC3 target = stage::detail::s_NpcPosition0;
+    ssys::ma::Vec3 target = stage::detail::s_NpcPosition0;
     target.z += 48.0f;
     m_Flags.Set(2, false);
     m_Flags.Set(1, false);
@@ -713,7 +716,7 @@ void AcNpcSpMaiko::UpdateStateStopFollow()
 // 0x001F3AF4
 void AcNpcSpMaiko::UpdateStateUnknown10()
 {
-    nn::math::VEC3 target = stage::detail::s_NpcPosition0;
+    ssys::ma::Vec3 target = stage::detail::s_NpcPosition0;
     target.z += 48.0f;
     if (GetDistanceXZ(&target, &m_Position) < 5.0f) {
         ChangeState(STATE_UNKNOWN_11);
@@ -810,7 +813,7 @@ oml::framework::Result AcNpcSpMaiko::UpdateFinalize()
     }
     if (BsNpcMgr::s_pInstance->m_GuardOwner == this) {
         BsNpcMgr::s_pInstance->ReleaseGuardOwner(this);
-        g_Byte0x951155 = 0;
+        BsNpcMgr::s_Unknown951155 = 0;
     }
     s_pInstance = NULL;
     return oml::framework::RESULT_SUCCESS;

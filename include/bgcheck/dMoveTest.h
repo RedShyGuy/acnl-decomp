@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "collision/dWorld.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "sead/seadCheckedArray.h"
 
 class Actor;
@@ -30,7 +30,7 @@ struct MoveTest
     {
         Hit(); // 0x006153B8
 
-        nn::math::VEC3 normal; // 0x0
+        ssys::ma::Vec3 normal; // 0x0
         u32 group;             // 0xC
     };
 
@@ -45,7 +45,7 @@ struct MoveTest
     // a body of the group with the radius moves from from to *to; *to becomes the end position (pushed out of what it
     // touched). actor: the moving actor (NULL for none; its MoveBg touches and its facing for the hit sides);
     // unknown3: not 0 tests the walls even without a movement in x and z
-    void Test(nn::math::VEC3* to, const nn::math::VEC3* from, Actor* actor, f32 radius, u32 group, u32 mask,
+    void Test(ssys::ma::Vec3* to, const ssys::ma::Vec3* from, Actor* actor, f32 radius, u32 group, u32 mask,
               u32 unknown3); // 0x0061553C
     // the test hit something of mask (Flag)
     bool IsHit(u32 mask) const; // 0x0075EC1C
@@ -69,14 +69,14 @@ void AddFgCylinders(collision::World* world, const FieldRect* rect); // 0x007083
 u32 AddGroundWalls(collision::World* world, const FieldRect* rect, u32 flags); // 0x00708B50
 // the rectangle of units around a movement from from to to (half a step more at both ends, one unit more on all
 // sides)
-FieldRect MakeTestRect(const nn::math::VEC3* from, const nn::math::VEC3* to); // 0x006150A4
+FieldRect MakeTestRect(const ssys::ma::Vec3* from, const ssys::ma::Vec3* to); // 0x006150A4
 // the push out of the hits (num of them, size bytes) for a sphere at center: the deepest contact per normal; one
 // normal pushes along it, more push along the middle of their pushes by the deepest one (only in x and z)
-void ResolveHits(nn::math::VEC3* out, const collision::World::Hit* hits, u32 size, s32 num,
-                                 const nn::math::VEC3* center, u32 group); // 0x007086E8
+void ResolveHits(ssys::ma::Vec3* out, const collision::World::Hit* hits, u32 size, s32 num,
+                                 const ssys::ma::Vec3* center, u32 group); // 0x007086E8
 // the hits that count for a body of the group at center into out (outSize bytes): sorted by the group of their body
 // (field objects, MoveBg, guard boxes, walls, upper walls, the rest), without the hits that some stages ignore; their
 // number
 s32 FilterHits(collision::World::Hit* out, u32 outSize, const collision::World::Hit* hits, u32 size, s32 num,
-                               const nn::math::VEC3* center, u32 group); // 0x007095C4
+                               const ssys::ma::Vec3* center, u32 group); // 0x007095C4
 } // namespace bgcheck

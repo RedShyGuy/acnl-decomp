@@ -3,7 +3,7 @@
 #include "decomp.h"
 #include "field/dFieldRect.h"
 #include "field/dFieldTypes.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Sv/dSvBgName.h"
 #include "Sv/dSvFgBlock.h"
 #include "sead/seadCheckedArray.h"
@@ -34,8 +34,6 @@ public:
     bool SetFg(const SvFgName& fg, s32 unitX, s32 unitZ, u8 layer); // 0x0057C7C8
 
     SvBgName GetName() const { return m_Name; } // 0x00753930
-    // the same, inline (StrcPlaceCheck reads the name directly; name is ours)
-    SvBgName GetNameInline() const { return m_Name; }
 
     // whether a unit position is inside of a block (0..15)
     static bool IsInside(s32 unitX, s32 unitZ); // 0x0057C714
@@ -90,19 +88,19 @@ public:
     JmpBlock* GetJmpBlock(s32 blockX, s32 blockZ); // 0x00753938
 
     // whether a position is inside of the field
-    bool IsInside(const nn::math::VEC3& wpos) const; // 0x007539BC
+    bool IsInside(const ssys::ma::Vec3& wpos) const; // 0x007539BC
     bool IsInside(s32 x, s32 z) const; // 0x007539F4
     bool IsInside(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ) const; // 0x00753A2C
 
     // the item of a unit (NULL if there is none; the original has the const and the non-const symbol at one address)
     const SvFgName* GetFg(s32 x, s32 z, u8 layer) const; // 0x002FEF9C | libgarden [tier A]
-    const SvFgName* GetFg(const nn::math::VEC3& wpos, u8 layer) const; // 0x00753A9C
+    const SvFgName* GetFg(const ssys::ma::Vec3& wpos, u8 layer) const; // 0x00753A9C
     const SvFgName* GetFg(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u8 layer) const; // 0x00753B60
 
     // places an item (libgarden: stage::Field::PlaceItem(const SvFgName&, math::Vector<int, 2>, u8), the vector is
     // passed as x and z); false if it could not be placed
     bool PlaceItem(const SvFgName& fg, s32 x, s32 z, u8 layer); // 0x002FCA24
-    bool PlaceItem(const SvFgName& fg, const nn::math::VEC3& wpos, u8 layer); // 0x00581E3C
+    bool PlaceItem(const SvFgName& fg, const ssys::ma::Vec3& wpos, u8 layer); // 0x00581E3C
     bool PlaceItem(const SvFgName& fg, s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u8 layer); // 0x00581F10
 
     FieldGrass* GetGrass() const; // 0x0058229C

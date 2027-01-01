@@ -128,11 +128,11 @@ public:
     // the frame of the visible part stays inside the canvas (even positions below the special size)
     void ClampFrame(); // 0x001949BC
     // the pixel of the canvas under a position in the canvas pane (offset: added before rounding)
-    void GetCanvasPixel(s32* x, s32* y, const nn::math::VEC3* pos, f32 offset); // 0x00194ABC
+    void GetCanvasPixel(s32* x, s32* y, const ssys::ma::Vec3* pos, f32 offset); // 0x00194ABC
     // the textures of the canvas and of undo from the edited part of the design
     void SetupCanvas(); // 0x00194BC0
     // the center of a pixel of the canvas in the canvas pane
-    void GetPixelPosition(nn::math::VEC3* pos, s32 x, s32 y); // 0x001955AC
+    void GetPixelPosition(ssys::ma::Vec3* pos, s32 x, s32 y); // 0x001955AC
     // the texture coordinates of the canvas and the navigation for the frame
     void UpdateCanvasView(); // 0x0019530C
     // the canvas becomes the design / the design becomes the canvas (and the undo copy)
@@ -149,7 +149,7 @@ public:
     // a stamp of 16x16 bits around x, y
     void PlotStamp(s32 x, s32 y, const u16* stamp); // 0x00198888
     // whether the touch is inside of pane (pos: the touch in the pane)
-    bool GetTouchPosition(nw::lyt::Pane* pane, nn::math::VEC3* pos); // 0x00193E08
+    bool GetTouchPosition(nw::lyt::Pane* pane, ssys::ma::Vec3* pos); // 0x00193E08
     // the frame moves with a touch on the navigation or with the circle pad
     void UpdateFrame(); // 0x00193F08
 

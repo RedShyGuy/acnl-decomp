@@ -5,7 +5,7 @@
 #include "g3d/dResourceLoader.h"
 #include "Item/item_InsectId.h"
 #include "math/dAngle16.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dBase.h"
 #include "sead/seadCheckedArray.h"
 #include "ssys/ma/dHeapAllocator.h"
@@ -49,7 +49,7 @@ public:
     {
         ANT_STATE_NONE = 0,    // no food thrown
         ANT_STATE_SEARCH = 1,  // food near the player is searched for
-        ANT_STATE_FOUND = 2,   // food at s_AntUnit
+        ANT_STATE_FOUND = 2,   // food at s_AntUnitX/Z
         ANT_STATE_CREATED = 3, // the ants are there
     };
 
@@ -178,15 +178,15 @@ public:
     oml::framework::Result Draw(); // 0x002ACE60 slot 0x30
 
     // the ants at the food at position (false: no place for them)
-    bool CreateAnts(const nn::math::VEC3* position); // 0x002AAB8C
+    bool CreateAnts(const ssys::ma::Vec3* position); // 0x002AAB8C
     // a fly at position (false: four flies already or one at the unit; true even when it did not spawn)
-    bool CreateFly(const nn::math::VEC3* position); // 0x002AAC8C
+    bool CreateFly(const ssys::ma::Vec3* position); // 0x002AAC8C
     // the resource of the insect is (re)used for its model file and loaded; false: not loaded yet
     bool RequestResource(u8 id, const char* path); // 0x002AAD4C
     // the loader of the model of the insect (it is used once more)
     void GetResource(g3d::ResourceLoader** loader, u8 id); // 0x002AAEF8
     // the bees of a shaken tree at position (false: they are already there or have no place)
-    static bool CreateBees(const nn::math::VEC3* position); // 0x002AAF80
+    static bool CreateBees(const ssys::ma::Vec3* position); // 0x002AAF80
     // a random check with the chance of the flea in the spawn table of today (the villagers' fleas)
     static bool RollFlea(); // 0x002AB0A8
     // the permanent entry of the bees or the ants
@@ -216,14 +216,14 @@ public:
     void UpdateSpawn(); // 0x002AB988
     // an insect (INSECT_ID_INVALID: one of the spawn table) at a place for it (position: near it); false only for an
     // invalid id
-    bool SpawnInsect(u8 id, const nn::math::VEC3* position); // 0x002ABA2C
+    bool SpawnInsect(u8 id, const ssys::ma::Vec3* position); // 0x002ABA2C
     // the insect may spawn in the current weather
     bool IsAllowedInWeather(u8 id); // 0x002ABE38
     // the snowball is free for a dung beetle again
     void ReleaseSnowball(u32 index); // 0x002AC010
     static const char* GetBeeGroupPath(); // 0x002AC02C
     // a snowball without a dung beetle at its unit (taken; false: none)
-    bool FindSnowballForDungBeetle(nn::math::VEC3* position); // 0x002AC038
+    bool FindSnowballForDungBeetle(ssys::ma::Vec3* position); // 0x002AC038
     // func on all insects (true: on one of them)
     bool ForEachInsect(bool (*func)(AcInsectFieldBase* insect, void* arg), void* arg); // 0x002AC134
     // the position of the Rafflesia (searched again on request)
@@ -244,7 +244,7 @@ public:
     bool UpdateActorTimer(Actor* actor); // 0x002AC868
     // the snowball of the last dung beetle (-1: none; it is cleared)
     s8 TakeDungBeetleSnowball(); // 0x002AC908
-    void CreateInsect(item::InsectID id, const nn::math::VEC3& position,
+    void CreateInsect(item::InsectID id, const ssys::ma::Vec3& position,
                                       const math::Angle16Vec3& rotation); // 0x002AC924 | libgarden
     // (the test of the initiative Beekeeper: Func114D08; townSlot is not used)
     static u32 Func2ACB48(const nn::fnd::DateTimeParameters* date, u32 townSlot); // 0x002ACB48
@@ -280,7 +280,8 @@ public:
     static bool s_IsRafflesiaSearchRequested;
     static bool s_HasRafflesia;
     static u8 s_Weather;                        // weather::Weather of the last spawn
-    static s32 s_AntUnit[2];                    // the unit (x, z) of the food of the ants
+    static s32 s_AntUnitX;                      // the unit of the food of the ants
+    static s32 s_AntUnitZ;
     static f32 s_RafflesiaX;                    // the position of the Rafflesia
     static f32 s_RafflesiaZ;
     // the frames between two insects (index: on the island)
@@ -297,7 +298,7 @@ public:
     sead::CheckedArray<InsectResource, MAX_ENTRY> m_Resources;    // 0x002C
     sead::CheckedArray<InsectResource, PERMANENT_ENTRY_NUM> m_Resources2; // 0x0F5C the bees, the ants
     s32 m_Unknown11E4;                                            // 0x11E4 (0 in the constructor)
-    nn::math::VEC3 m_DefaultPosition;                             // 0x11E8 the Rafflesia (flies spawn there)
+    ssys::ma::Vec3 m_DefaultPosition;                             // 0x11E8 the Rafflesia (flies spawn there)
     u8 m_DreamListPeriod;                                         // 0x11F4 the InsectPeriod of m_DreamList
     s32 m_SpawnInterval;                                          // 0x11F8
     s32 m_SpawnTimer;                                             // 0x11FC

@@ -33,10 +33,10 @@ class TextArea;
 } // namespace lyt
 
 // The software keyboard menu (class name from the RTTI, the state names from the table of the binary, all other names are
-// ours): the text area of the keyboard kind (sys::g_KeyboardKind: 0 chat, 1 comment, 2 birthday, 3 friend, 4..14/17/18
+// ours): the text area of the keyboard kind (g_KeyboardKind: 0 chat, 1 comment, 2 birthday, 3 friend, 4..14/17/18
 // titles, 15 bulletin board, 16 letter) with the widget that edits it, one of four key sets (Layout/Swkbd/swkbd_qwerty,
 // _kana, _grid, _cell; the selection buttons char_type_00..03), the buttons of the bottom bar (ComButton1/2/3Lyt after the
-// number of buttons of sys::g_KeyboardParam), the melody player of the town tune keyboard and the UGC check of the text.
+// number of buttons of g_KeyboardParam), the melody player of the town tune keyboard and the UGC check of the text.
 // RTTI 5BsSkb @ 0x008CD2B0
 // vtable 0x008F8A44 (vptr 0x008F8A4C), offset_to_top 0, 25 entries
 // vtable 0x008F8AB0 (vptr 0x008F8AB8), offset_to_top -40, 63 entries

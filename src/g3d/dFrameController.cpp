@@ -57,4 +57,31 @@ void g3d::FrameController::SetFrame(f32 frame)
     evaluator->m_IsCacheDirty = true;
 }
 
+// 0x00746DA0
+bool FrameController::IsFinished()
+{
+    f32 speed = GetEvaluator()->m_AnimFrameController.m_Speed;
+    if (m_PlayMode == PLAY_MODE_LOOP) {
+        return false;
+    }
+    if (0.0f > speed) {
+        f32 startFrame = GetEvaluator()->m_AnimFrameController.m_StartFrame;
+        return GetEvaluator()->m_AnimFrameController.GetFrame() == startFrame;
+    }
+    f32 endFrame = GetEvaluator()->m_AnimFrameController.m_EndFrame;
+    return GetEvaluator()->m_AnimFrameController.GetFrame() == endFrame;
+}
+
+// 0x00746E54
+f32 FrameController::GetSpeed()
+{
+    return GetEvaluator()->m_AnimFrameController.m_Speed;
+}
+
+// 0x00746E6C
+f32 FrameController::GetFrame()
+{
+    return GetEvaluator()->m_AnimFrameController.GetFrame();
+}
+
 } // namespace g3d

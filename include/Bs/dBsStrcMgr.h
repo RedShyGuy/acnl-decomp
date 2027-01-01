@@ -5,7 +5,7 @@
 #include "Utl/dUtlBase.h"
 #include "g3d/dResourceLoader.h"
 #include "mutil/dBaseResourceMgr.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "sead/seadPtrArrayImpl.h"
 #include "ssys/ma/dHeapAllocator.h"
 
@@ -92,7 +92,7 @@ public:
 
         u8 kind;                 // 0x0 (252: none)
         u8 _1[3];
-        nn::math::VEC3 position; // 0x4
+        ssys::ma::Vec3 position; // 0x4
     };
     static const s32 BRIDGE_NUM = 3;
     static const s32 NPC_POSITION_NUM = 10;
@@ -135,7 +135,7 @@ public:
     // the structure actor at a unit (the object index of the field at the unit; NULL: none)
     Actor* FindStrcAt(s32 x, s32 z); // 0x006DB728
     // the position is in front of or far behind the point of the camera, else camera::IsBeyondDepth if test (size of the object)
-    static bool IsOutOfCameraDepth(const nn::math::VEC3* position, bool test, f32 size, f32 depth); // 0x006DD68C
+    static bool IsOutOfCameraDepth(const ssys::ma::Vec3* position, bool test, f32 size, f32 depth); // 0x006DD68C
     // the byte of an index of g_Unknown998C70: low 4 bits value, bits 4.. flags (meanings unknown)
     static void SetUnknown998C70(u32 index, u32 bit, u32 value); // 0x006DD700
     static void SetUnknown998C70Bit(u32 index, u32 bit); // 0x006DD7C8
@@ -145,7 +145,7 @@ public:
     f32 Func6DD968(u8 kind); // 0x006DD968
     // (StageOpusVillageDowntown) the town plaza gets a call of its module function
     void Func6DDC18(); // 0x006DDC18
-    static void GetUnknown998D68(nn::math::VEC3* out); // 0x006DDC34
+    static void GetUnknown998D68(ssys::ma::Vec3* out); // 0x006DDC34
     // (ModulePrologue/ModuleRealVillage) a structure of a kind is placed at a unit (kinds of Func5CAF84, 76..79 and the
     // player houses; in m_Unknown67BC; nothing if one is placed) / it is removed again
     void PlaceStrc(s32 x, s32 z, u8 kind); // 0x006DDA04
@@ -153,8 +153,8 @@ public:
     static void ClearUnknown998C70Head(); // 0x006DDE84
     // (SubState of the BGM) the town plaza gets a call of its module function
     void Func6DDE90(); // 0x006DDE90
-    static void GetUnknown998D80(nn::math::VEC3* out); // 0x006DDEAC
-    static void GetUnknown998D74(nn::math::VEC3* out); // 0x006DDED0
+    static void GetUnknown998D80(ssys::ma::Vec3* out); // 0x006DDEAC
+    static void GetUnknown998D74(ssys::ma::Vec3* out); // 0x006DDED0
     // the structure of a kind (all arrays; in m_Strcs only 105; NULL: none) / of a DemoActor id (the player houses by kind)
     AcStrc* FindStrcOfKind(u8 kind); // 0x006DDC58
     AcStrc* FindStrcById(u32 id); // 0x006DF300
@@ -175,17 +175,17 @@ public:
     AcStrc* FindFranklinsTable(); // 0x006DD8FC
     bool IsUnknown67BCEmpty(); // 0x006DD94C
     // the position of a bridge (NULL: none)
-    const nn::math::VEC3* GetBridgePosition(u32 index); // 0x006DE338
+    const ssys::ma::Vec3* GetBridgePosition(u32 index); // 0x006DE338
     // the boat when there is exactly one (NULL: none)
     Actor* GetBoat(); // 0x006E0938
     // (ModulePrologue) the house of m_Unknown67BC gets a call of its module function (meaning unknown)
     void Func6E0E24(); // 0x006E0E24
     // (static helpers of the file; meanings unknown unless named)
     static u32 Func6DB524(); // 0x006DB524
-    static void GetUnknown998DA4(nn::math::VEC3* out); // 0x006DD618
+    static void GetUnknown998DA4(ssys::ma::Vec3* out); // 0x006DD618
     static f32 Func6DD63C(); // 0x006DD63C
     static u8 GetUnknown998C70(u32 index); // 0x006DD648
-    static void GetUnknown998D5C(nn::math::VEC3* out); // 0x006DD65C
+    static void GetUnknown998D5C(ssys::ma::Vec3* out); // 0x006DD65C
     static f32 Func6DD680(); // 0x006DD680
     static void Func6DD7E4(); // 0x006DD7E4
     static void ClearUnknown998C70(); // 0x006DD7F4
@@ -256,7 +256,7 @@ public:
     u8 m_Unknown6ACD;                                    // 0x6ACD
     u8 m_Unknown6ACE;                                    // 0x6ACE (a closing door of the long animation stays open)
     u8 _6ACF;
-    nn::math::VEC3 m_NpcPositions[NPC_POSITION_NUM];     // 0x6AD0
+    ssys::ma::Vec3 m_NpcPositions[NPC_POSITION_NUM];     // 0x6AD0
     u8 m_NpcPositionNum;                                 // 0x6B48
     u8 _6B49[3];
     Actor* m_pTownPlaza;                                 // 0x6B4C

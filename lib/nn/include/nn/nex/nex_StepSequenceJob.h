@@ -58,18 +58,11 @@ public:
     // (inline; the name is ours) the step of a function of the job (ARMCC loads the function from a
     // constant)
     template <typename T>
-    inline void SetStepInline(void (T::*pFunction)(), const char* pName)
+    void SetStep(void (T::*pFunction)(), const char* pName)
     {
         m_StepStartTime = SystemClock::GetTime();
         m_Step.m_pFunction = static_cast<Step::Function>(pFunction);
         m_Step.m_pName = pName;
-    }
-    // (inline; the name is ours)
-    inline void SetStepInline(const Step& step)
-    {
-        m_StepStartTime = SystemClock::GetTime();
-        m_Step.m_pFunction = step.m_pFunction;
-        m_Step.m_pName = step.m_pName;
     }
 
 public:

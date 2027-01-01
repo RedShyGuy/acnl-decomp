@@ -31,13 +31,14 @@ set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 
 # The options of the original as far as they are known (docs/matching.md has the measurements):
 #   -O3 -Otime               the loop unrolling and the inlining of the original
+#   --fpmode=fast            sqrtf is the bare instruction (none of the 149 functions with a vsqrt tests for errors)
 #   --split_sections         one section per function (the original's functions are ordered one by one)
 #   --signed_chars           the original reads char with ldrsb
 #   --debug --no_debug_macros  no influence on the code
 #   --diag_suppress=2553     offsetof of classes with a base or a constructor (our layout checks)
 #   --no_multibyte_chars     the sources are UTF-8; without it the compiler asks for a locale
 set(DECOMP_ARMCC_FLAGS
-    "--cpu=MPCore --fpu=VFPv2 --apcs=/hardfp/interwork -O3 -Otime --split_sections --signed_chars --gnu --debug --no_debug_macros --no_multibyte_chars --diag_suppress=2553"
+    "--cpu=MPCore --fpu=VFPv2 --apcs=/hardfp/interwork -O3 -Otime --fpmode=fast --split_sections --signed_chars --gnu --debug --no_debug_macros --no_multibyte_chars --diag_suppress=2553"
     CACHE STRING "ARMCC options used for every source file")
 # <...> are the headers of the C library and of the C++ library (Rogue Wave) that came with the compiler
 set(_flags "${DECOMP_ARMCC_FLAGS} -J\"${ARMCC_DIR}/include\"")

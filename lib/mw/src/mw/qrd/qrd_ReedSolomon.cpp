@@ -447,8 +447,8 @@ bool InitializePolynomial(Polynomial* polynomial, s32 value)
         return false;
     }
     coefficients[0] = value;
-    polynomial->length = 1;
     polynomial->capacity = 32;
+    polynomial->length = 1;
     if (polynomial->coefficients != NULL)
     {
         Free(polynomial->coefficients);

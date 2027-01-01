@@ -214,7 +214,7 @@ void nw::snd::SoundSystem::InitializeDriverCommandManager(const SoundSystemParam
 // 0x004C0118 (name is ours)
 u32 nw::snd::SoundSystem::GetRequiredDriverCommandManagerMemSize(const SoundSystemParam& param)
 {
-    return param.taskThreadCommandBufferSize + param.soundThreadCommandBufferSize;
+    return param.soundThreadCommandBufferSize + param.taskThreadCommandBufferSize;
 }
 
 // 0x004C0128 | nintendogs:callseq [tier A]

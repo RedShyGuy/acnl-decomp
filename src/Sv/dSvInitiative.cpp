@@ -559,7 +559,7 @@ void SvBulletinBoardMessage::Func118750(const nn::fnd::DateTimeParameters* date)
 {
     std::memset(static_cast<void*>(this), 0, sizeof(*this));
     usedFlag = 1;
-    event::Func30F6DC(&messageDate, date);
+    messageDate.Set(date);
 }
 
 // 0x00118774

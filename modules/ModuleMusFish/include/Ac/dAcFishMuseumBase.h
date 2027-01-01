@@ -109,7 +109,8 @@ public:
     AcFishMuseumBase(); // ctor address unknown
     virtual ~AcFishMuseumBase(); // ModuleMusFish.cro +0x013008 slot 0x00
     // the place of the fish in the museum (g_FishMuseumPlaceFuncs)
-    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleMusFish +0x004CFC, the table gets it from the import table of static.crs)
+    static bool Place(ssys::ma::Vec3* position, math::Angle16Vec3* rotation,
+                      u8 id); // (in ModuleMusFish +0x004CFC, the table gets it from the import table of static.crs)
     virtual bool CanCalc() const; // ModuleMusFish.cro +0x00DC30 slot 0x20
     virtual void HandleCalcResult(oml::framework::Result); // ModuleMusFish.cro +0x012C4C slot 0x28
     u32 GetTypeMask(); // ModuleMusFish.cro +0x01AAF4 slot 0x3C

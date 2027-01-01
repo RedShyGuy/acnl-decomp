@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMapBase.h"
+#include "ssys/ma/dVec3.h"
 #include "event/event_Extern.h"
 #include "Other/dAddressBook.h"
 #include "Player/dPlayerApi.h"
@@ -74,7 +75,7 @@ const f32 PROJECT_SIGN_OFFSET = 14.0f;
 const f32 SCREEN_HALF_WIDTH = 160.0f;
 
 // (inline) the icon follows the map pane
-inline void FollowMap(MapIcon* icon, const nn::math::VEC3& position)
+inline void FollowMap(MapIcon* icon, const ssys::ma::Vec3& position)
 {
     icon->m_pAllPane->SetTranslate(position);
 }
@@ -112,7 +113,7 @@ void BsMenuMapBase::PlaceIcon(s32 unitX, s32 unitZ, MapIcon* icon, bool isToucha
     const f32 width = m_AcreSize.x * m_AcreNum.x;
     const f32 height = m_AcreSize.y * m_AcreNum.y;
     const f32 scale = m_IsUpperScreen == 1 ? UPPER_SCREEN_SCALE_X : 1.0f;
-    const nn::math::VEC3 position((x - 0.5f * width + m_MapOffset.x) * scale, 0.5f * height - y + m_MapOffset.y,
+    const ssys::ma::Vec3 position((x - 0.5f * width + m_MapOffset.x) * scale, 0.5f * height - y + m_MapOffset.y,
                                   0.0f);
     icon->SetVisible(true);
     icon->SetPosition(position);
@@ -135,7 +136,7 @@ void BsMenuMapBase::UnbindInOutAnim(u32 index)
 // 0x00220410 (name is ours)
 void BsMenuMapBase::UpdateIconPositions()
 {
-    const nn::math::VEC3 position = m_pMapPane->m_Translate;
+    const ssys::ma::Vec3 position = m_pMapPane->m_Translate;
     for (s32 i = 0; i < HOUSE_NUM; i++) {
         if (m_HouseIcons[i].IsVisible()) {
             FollowMap(&m_HouseIcons[i], position);
@@ -203,7 +204,7 @@ void BsMenuMapBase::SetupScale(const char* paneName)
         return;
     }
     if (stage::IsKind(stage::KIND_DOWNTOWN, stage::GetCurrent())) {
-        const nn::math::VEC3& translate = m_pLayout->FindPane(paneName)->m_Translate;
+        const ssys::ma::Vec3& translate = m_pLayout->FindPane(paneName)->m_Translate;
         m_MapOffset.x = translate.x;
         m_MapOffset.y = translate.y;
         m_AcreNum = nn::math::VEC2(4.0f, 2.0f);
@@ -260,13 +261,13 @@ const script::IWord* BsMenuMapBase::GetBuildingText(u32 index)
 void BsMenuMapBase::UpdateTourPlayerIcons()
 {
     BsTourBalloonMgr* tour = BsTourBalloonMgr::s_pInstance;
-    const nn::math::VEC3 position = m_pMapPane->m_Translate;
+    const ssys::ma::Vec3 position = m_pMapPane->m_Translate;
     if (tour == NULL) {
         return;
     }
     const u32 me = netgame::GetMyPlayerNo();
     for (u32 i = 0; i < TOUR_PLAYER_NUM; i++) {
-        const nn::math::VEC3* pos = tour->GetBalloonPosition(i, me);
+        const ssys::ma::Vec3* pos = tour->GetBalloonPosition(i, me);
         if (pos == NULL) {
             m_TourPlayerIcons[i].SetVisible(false);
             continue;
@@ -286,7 +287,7 @@ void BsMenuMapBase::UpdateTourPlayerIcons()
 bool BsMenuMapBase::Load()
 {
     const u8 layer = m_IsUpperScreen ? LAYER_UPPER : LAYER_LOWER;
-    const nn::math::VEC3 position = m_pMapPane->m_Translate;
+    const ssys::ma::Vec3 position = m_pMapPane->m_Translate;
     const u8 me = netgame::GetDefaultSaveNo(4);
     u8 mode;
     if (stage::GetCurrent() == stage::NAME_OFFICE ||
@@ -478,8 +479,8 @@ void BsMenuMapBase::UpdatePlayerIcon()
         return;
     }
     // 0x00950C54 (guard 0x00950C50)
-    static const nn::math::VEC3* s_pPlayerPosition = PlayerGetActorPosition(4, true);
-    const nn::math::VEC3* world = s_pPlayerPosition;
+    static const ssys::ma::Vec3* s_pPlayerPosition = PlayerGetActorPosition(4, true);
+    const ssys::ma::Vec3* world = s_pPlayerPosition;
     if (world == NULL) {
         return;
     }
@@ -505,7 +506,7 @@ void BsMenuMapBase::UpdatePlayerIcon()
     } else {
         y = minY;
     }
-    m_PlayerIcon.SetPosition(nn::math::VEC3(x, y, 0.0f));
+    m_PlayerIcon.SetPosition(ssys::ma::Vec3(x, y, 0.0f));
     m_PlayerIcon.SetVisible(true);
     m_PlayerIcon.MapIcon::Animate();
 }
@@ -534,7 +535,7 @@ void BsMenuMapBase::UpdateMarkerIcon()
     if (current >= stage::NAME_MAX || !Func6FA888()) {
         return;
     }
-    nn::math::VEC3 world;
+    ssys::ma::Vec3 world;
     GetAutoCampAcrePositionIfAny(&world);
     const f32 unitsPerPixel = 512.0f / m_AcreSize.x;
     const s32 unitX = static_cast<s32>(world.x / unitsPerPixel + 0.5f);
@@ -556,7 +557,7 @@ void BsMenuMapBase::UpdateMarkerIcon()
     } else {
         y = minY;
     }
-    m_MarkerIcon.SetPosition(nn::math::VEC3(x, y, 0.0f));
+    m_MarkerIcon.SetPosition(ssys::ma::Vec3(x, y, 0.0f));
     m_MarkerIcon.SetVisible(true);
     if (current == stage::NAME_TRAIN) {
         m_MarkerIcon.UpdateFlip(m_MarkerIcon.m_Frame);
@@ -586,11 +587,9 @@ void BsMenuMapBase::HideHouseListIcons()
 // 0x00221978 (name is ours)
 void BsMenuMapBase::AddToSortList(MapIcon* icon)
 {
-    nn::math::VEC3 position;
-    icon->GetPosition(&position);
+    const ssys::ma::Vec3 position = icon->GetPosition();
     for (s32 i = 0; i < m_SortNum; i++) {
-        nn::math::VEC3 other;
-        m_SortList[i]->GetPosition(&other);
+        const ssys::ma::Vec3 other = m_SortList[i]->GetPosition();
         if (position.y > other.y) {
             for (s32 j = m_SortNum - 1; j >= i; j--) {
                 m_SortList[j + 1] = m_SortList[j];
@@ -716,7 +715,7 @@ bool BsMenuMapBase::SelectByCursor(s32 group, bool isDecided)
             }
             m_ProjectIcons[m_ProjectNum].SetType(TYPE_37);
             m_ProjectIcons[m_ProjectNum].SetVisible(true);
-            nn::math::VEC3 position = m_ProjectIcons[i].m_pIconPane->m_Translate;
+            ssys::ma::Vec3 position = m_ProjectIcons[i].m_pIconPane->m_Translate;
             position.y += PROJECT_SIGN_OFFSET;
             m_ProjectIcons[m_ProjectNum].SetPosition(position);
             m_ProjectIcons[m_ProjectNum].m_pBoundingPane = NULL;

@@ -54,8 +54,8 @@ public:
     // FishParam::shadowSize of the id (FISH_SHADOW_MEDIUM for no fish)
     static u8 GetShadowSize(u8 id); // 0x001E9678
     // the place functions of no fish (FISH_ID_INVALID, the last entries of two place tables): the origin, no rotation
-    static bool PlaceNone2(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // 0x001E92BC
-    static bool PlaceNone(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id, bool isRiver); // 0x001E92E8
+    static bool PlaceNone2(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, u8 id); // 0x001E92BC
+    static bool PlaceNone(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, u8 id, bool isRiver); // 0x001E92E8
 
     // (in the tail padding of AcObjectBase)
     u8 m_FishId;       // 0xC9 item::FishID (the argument of the process)

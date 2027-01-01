@@ -21,6 +21,18 @@
 #include "sys/dSwkbd.h"
 #include "sys/dTextManager.h"
 
+// the layout and its animations
+// 0x0095F170
+static const char* s_LayoutName = "Keytop_qwerty";
+// 0x0095F174
+static const char* s_AnimN0S1 = "n0s1";
+// 0x0095F178
+static const char* s_AnimS1T0 = "s1t0";
+// 0x0095F17C
+static const char* s_AnimT0S1 = "t0s1";
+// 0x0095F180
+static const char* s_AnimI0 = "i0";
+
 namespace gui {
 namespace {
 // the keys of the layout
@@ -69,7 +81,7 @@ const wchar_t* const SPACE_TEXT = L" ";
 // (inline) the text of the label in swkbd.msbt
 const wchar_t* GetText(const char* label)
 {
-    return static_cast<const wchar_t*>(LMS_GetTextByLabel(sys::g_pMessage, label));
+    return static_cast<const wchar_t*>(LMS_GetTextByLabel(g_pMessage, label));
 }
 
 // (inline) the character is a dead key of the keyboard of the region (an accent waiting for its letter)
@@ -90,23 +102,6 @@ bool IsDeadKey(u16 c)
 }
 } // namespace
 
-// 0x0095F170
-const char* QwertyKeySet::s_LayoutName = "Keytop_qwerty";
-// 0x0095F174
-const char* QwertyKeySet::s_AnimN0S1 = "n0s1";
-// 0x0095F178
-const char* QwertyKeySet::s_AnimS1T0 = "s1t0";
-// 0x0095F17C
-const char* QwertyKeySet::s_AnimT0S1 = "t0s1";
-// 0x0095F180
-const char* QwertyKeySet::s_AnimI0 = "i0";
-// the characters of the key sets
-// 0x0095F300
-const char* QwertyKeySet::s_CharLabels[QWERTY_LABEL_NUM] = {
-    "qwerty_keytop",      "qwerty_keytop_c",  "qwerty_keytop_s",    "qwerty_keytop_jp",
-    "qwerty_keytop_jp_c", "qwerty_keytop_ru", "qwerty_keytop_ru_c", "qwerty_keytop_ru_s",
-};
-
 // 0x004F8004 slot 0x14
 void QwertyKeySet::SetVisible(bool visible)
 {
@@ -125,22 +120,22 @@ void QwertyKeySet::SetVisible(bool visible)
 // 0x004F80D4 slot 0x24
 s32 QwertyKeySet::GetFirstLabel(bool isJapanese)
 {
-    return isJapanese ? LABEL_JP_LOWER : LABEL_LOWER;
+    return !isJapanese ? LABEL_LOWER : LABEL_JP_LOWER;
 }
 
 // 0x004F80E4
 void QwertyKeySet::SetRomajiMode(s32 mode)
 {
     if (mode == 0) {
-        sys::TextManager* textManager = sys::g_pTextManager;
+        sys::TextManager* textManager = g_pTextManager;
         if (textManager->m_CompositionLength > 0) {
             textManager->EndCellPhone(true);
-            textManager->Commit(sys::g_Unknown95F0E8);
+            textManager->Commit(g_Unknown95F0E8);
             textManager->m_IsSelecting = false;
             textManager->m_SelectionAnchor = textManager->m_Cursor;
             textManager->m_Unknown0x90 = -1;
         }
-        sys::g_KeyboardSetting.kanaMode = mode;
+        g_KeyboardSetting.kanaMode = mode;
         static_cast<RadioButtonEx*>(m_pButtons[m_RomanKeys[0]])->Select(false);
         if (m_Label == LABEL_JP_LOWER) {
             SetLabel(LABEL_LOWER);
@@ -149,7 +144,7 @@ void QwertyKeySet::SetRomajiMode(s32 mode)
         }
         return;
     }
-    sys::g_KeyboardSetting.kanaMode = mode;
+    g_KeyboardSetting.kanaMode = mode;
     if (mode == 1) {
         static_cast<RadioButtonEx*>(m_pButtons[m_RomanKeys[1]])->Select(false);
     } else if (mode == 2) {
@@ -168,6 +163,12 @@ bool QwertyKeySet::Initialize(s32 label)
     // the animations of the key panes ("" none)
     // 0x0095F2E8 (guard 0x0095F198)
     static const char* s_QwertyAnimNames[6] = {s_AnimN0S1, "", s_AnimS1T0, s_AnimT0S1, "", s_AnimI0};
+    // the characters of the key sets
+    // 0x0095F300
+    static const char* s_QwertyCharLabels[QWERTY_LABEL_NUM] = {
+        "qwerty_keytop",      "qwerty_keytop_c",  "qwerty_keytop_s",    "qwerty_keytop_jp",
+        "qwerty_keytop_jp_c", "qwerty_keytop_ru", "qwerty_keytop_ru_c", "qwerty_keytop_ru_s",
+    };
     s32 romanKeyNum = 0;
     s32 charIndices[QWERTY_LABEL_NUM] = {0};
     u32 paneAnimNums[6] = {0};
@@ -214,7 +215,8 @@ bool QwertyKeySet::Initialize(s32 label)
                 ButtonEx::Description desc;
                 desc.pLayout = m_pLayout;
                 desc.groupName = entry->groupName;
-                lyt::AnmObject** const dsts[2] = {desc.subAnims[ButtonBase::ANIM_PRESS], desc.subAnims[ButtonBase::ANIM_DISABLE]};
+                lyt::AnmObject** const dsts[2] =
+                    {desc.subAnims[ButtonBase::ANIM_PRESS], desc.subAnims[ButtonBase::ANIM_DISABLE]};
                 detail::FindSubAnimations(m_pLayout, entry->groupName, dsts, s_QwertySubAnimSets, paneAnims, paneAnimNums);
                 switch (kind) {
                 case KEY_CHAR:
@@ -252,7 +254,7 @@ bool QwertyKeySet::Initialize(s32 label)
             wchar_t charTexts[QWERTY_LABEL_NUM][2];
             for (s32 i = 0; i < QWERTY_LABEL_NUM; i++) {
                 if (kind == KEY_CHAR) {
-                    const u16 c = GetText(s_CharLabels[i])[charIndices[i]];
+                    const u16 c = GetText(s_QwertyCharLabels[i])[charIndices[i]];
                     if (c == 0) {
                         m_IsKeyEnabled[key][i] = false;
                         continue;
@@ -263,8 +265,8 @@ bool QwertyKeySet::Initialize(s32 label)
                         continue;
                     }
                     bool isForbidden = false;
-                    for (s32 j = 0; j < sys::g_ForbiddenCharNum; j++) {
-                        if (sys::g_ForbiddenChars[j] == c) {
+                    for (s32 j = 0; j < g_ForbiddenCharNum; j++) {
+                        if (g_ForbiddenChars[j] == c) {
                             isForbidden = true;
                             break;
                         }
@@ -294,14 +296,14 @@ bool QwertyKeySet::Initialize(s32 label)
                         // the roman keys only exist in Japan
                         if (GetRegionIndex() != REGION_INDEX_JAPAN) {
                             m_IsKeyVisible[key][i] = false;
-                        } else if (sys::g_KeyboardParam._unknown0x000 == 1 || sys::g_KeyboardParam._unknown0x000 == 3) {
+                        } else if (g_KeyboardParam._unknown0x000 == 1 || g_KeyboardParam._unknown0x000 == 3) {
                             m_IsKeyEnabled[key][i] = false;
                             m_IsKeyVisible[key][i] = false;
                         }
                     }
                 } else if (kind == KEY_ENTER) {
                     keyDesc.chars[i] = '\n';
-                    if (!sys::g_KeyboardParam.isNewlineAllowed) {
+                    if (!g_KeyboardParam.isNewlineAllowed) {
                         m_IsKeyEnabled[key][i] = false;
                     }
                 } else if (kind == KEY_7) {
@@ -324,7 +326,8 @@ bool QwertyKeySet::Initialize(s32 label)
             TglButton::Description desc;
             desc.pLayout = m_pLayout;
             desc.groupName = entry->groupName;
-            lyt::AnmObject** const dsts[2] = {desc.subAnims[ButtonBase::ANIM_PRESS], desc.onSubAnims[ButtonBase::ANIM_PRESS]};
+            lyt::AnmObject** const dsts[2] =
+                {desc.subAnims[ButtonBase::ANIM_PRESS], desc.onSubAnims[ButtonBase::ANIM_PRESS]};
             detail::FindSubAnimations(m_pLayout, entry->groupName, dsts, s_QwertyToggleSubAnimSets, paneAnims, paneAnimNums);
             m_pButtons[key] = new (heap, 4) TglButton(desc);
             TglKey::Description keyDesc;
@@ -368,7 +371,7 @@ bool QwertyKeySet::Initialize(s32 label)
         }
     }
     // these keyboards have no space, caps and shift keys and show their kind
-    const u8 keyboard = sys::g_KeyboardKind;
+    const u8 keyboard = g_KeyboardKind;
     if (keyboard == sys::KEYBOARD_KIND_DREAM_ADDRESS || keyboard == sys::KEYBOARD_KIND_DREAM_ADDRESS_2) {
         for (s32 key = 0; key < m_KeyNum; key++) {
             const s32 kind = detail::GetKeyKind<KEY_7 + 2, KEY_7 + 1>(s_QwertyKeys, m_KeyNum, key);
@@ -382,7 +385,7 @@ bool QwertyKeySet::Initialize(s32 label)
         m_pKindAnim->ApplyFrame(m_pKindAnim->m_EndFrame);
     }
     SetLabel(label);
-    SetRomajiMode(sys::g_KeyboardSetting.kanaMode);
+    SetRomajiMode(g_KeyboardSetting.kanaMode);
     m_pLayout->m_State = lyt::Object::STATE_CHANGED;
     return true;
 }
@@ -395,9 +398,9 @@ void QwertyKeySet::Update()
             m_pKeys[i]->Update();
         }
     }
-    sys::TextManager* textManager = sys::g_pTextManager;
+    sys::TextManager* textManager = g_pTextManager;
     bool isEnterEnabled;
-    if (sys::g_KeyboardParam.isNewlineAllowed) {
+    if (g_KeyboardParam.isNewlineAllowed) {
         std::memset(m_IsKeyEnabled[ENTER_KEY], true, sizeof(m_IsKeyEnabled[ENTER_KEY]));
         isEnterEnabled = true;
     } else {
@@ -428,13 +431,13 @@ void QwertyKeySet::SetLabel(s32 label)
     bool isShift = false;
     switch (label) {
     case LABEL_LOWER:
-        if (sys::g_KeyboardSetting.kanaMode != 0) {
+        if (g_KeyboardSetting.kanaMode != 0) {
             SetRomajiMode(0);
         }
         break;
     case LABEL_CAPS:
         isCaps = true;
-        if (sys::g_KeyboardSetting.kanaMode != 0) {
+        if (g_KeyboardSetting.kanaMode != 0) {
             SetRomajiMode(0);
         }
         break;
@@ -443,13 +446,13 @@ void QwertyKeySet::SetLabel(s32 label)
         isShift = true;
         break;
     case LABEL_JP_LOWER:
-        if (sys::g_KeyboardSetting.kanaMode == 0) {
+        if (g_KeyboardSetting.kanaMode == 0) {
             SetRomajiMode(1);
         }
         break;
     case LABEL_JP_CAPS:
         isCaps = true;
-        if (sys::g_KeyboardSetting.kanaMode == 0) {
+        if (g_KeyboardSetting.kanaMode == 0) {
             SetRomajiMode(1);
         }
         break;
@@ -484,7 +487,7 @@ bool QwertyKeySet::IsVisible()
 // 0x004F9700 slot 0x10
 void QwertyKeySet::OnEvent(Widget* sender, s32 event)
 {
-    sys::TextManager* textManager = sys::g_pTextManager;
+    sys::TextManager* textManager = g_pTextManager;
     m_IsHandled = false;
     if (event != EVENT_DECIDE) {
         return;
@@ -493,7 +496,7 @@ void QwertyKeySet::OnEvent(Widget* sender, s32 event)
         if (m_pButtons[key] != sender) {
             continue;
         }
-        const s32 kanaMode = sys::g_KeyboardSetting.kanaMode;
+        const s32 kanaMode = g_KeyboardSetting.kanaMode;
         switch (detail::GetKeyKind<KEY_7 + 2, KEY_7 + 1>(s_QwertyKeys, m_KeyNum, key)) {
         case KEY_CHAR:
         case KEY_SPACE:
@@ -537,7 +540,7 @@ void QwertyKeySet::OnEvent(Widget* sender, s32 event)
             if (m_Label == LABEL_RU_LOWER || m_Label == LABEL_RU_SHIFT) {
                 SetLabel(LABEL_RU_CAPS);
             } else {
-                SetLabel(sys::g_KeyboardSetting.kanaMode == 0 ? LABEL_CAPS : LABEL_JP_CAPS);
+                SetLabel(g_KeyboardSetting.kanaMode == 0 ? LABEL_CAPS : LABEL_JP_CAPS);
             }
             return;
         case KEY_5:
@@ -578,7 +581,7 @@ void QwertyKeySet::OnEvent(Widget* sender, s32 event)
         // a shift ends with the character
         if (m_Label == LABEL_SHIFT) {
             m_pKeys[m_ShiftKey]->GetButton()->Reset(false);
-            SetLabel(sys::g_KeyboardSetting.kanaMode == 0 ? LABEL_LOWER : LABEL_JP_LOWER);
+            SetLabel(g_KeyboardSetting.kanaMode == 0 ? LABEL_LOWER : LABEL_JP_LOWER);
         } else if (m_Label == LABEL_RU_SHIFT) {
             m_pKeys[m_ShiftKey]->GetButton()->Reset(false);
             SetLabel(LABEL_RU_LOWER);

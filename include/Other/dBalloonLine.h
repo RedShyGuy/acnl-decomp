@@ -7,7 +7,7 @@
 #include "nn/gr/CTR/gr_RenderState.h"
 #include "nn/gr/CTR/gr_Vertex.h"
 #include "nn/math/math_MTX34.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "ssys/ma/dHeapAllocator.h"
 
 namespace sead {
@@ -56,13 +56,13 @@ public:
     // destroys the line in place (the memory is freed by the caller)
     void Destroy(); // 0x001C22A4
     // the line from origin to end (both on the curve of the world) with width
-    void SetLine(const nn::math::VEC3& end, const nn::math::VEC3& origin, f32 width); // 0x001C22B0
+    void SetLine(const ssys::ma::Vec3& end, const ssys::ma::Vec3& origin, f32 width); // 0x001C22B0
 
     s32 m_Unknown04;                                        // 0x004 (-1)
     nn::gr::CTR::RenderState m_RenderState;                 // 0x008
     nn::gr::CTR::Combiner m_Combiner;                       // 0x088
-    nn::math::VEC3 m_Positions[POINT_NUM];                  // 0x11C
-    nn::math::VEC3 m_Normals[POINT_NUM];                    // 0x1F4
+    ssys::ma::Vec3 m_Positions[POINT_NUM];                  // 0x11C
+    ssys::ma::Vec3 m_Normals[POINT_NUM];                    // 0x1F4
     u16 m_Indices[INDEX_NUM];                               // 0x2CC
     nn::gr::CTR::Vertex m_Vertex;                           // 0x32C
     nn::gr::CTR::Vertex::IndexStream m_IndexStream;         // 0xABC
@@ -73,8 +73,8 @@ public:
     math::Angle16 m_RotationX;                              // 0xB08
     math::Angle16 m_RotationY;                              // 0xB0A
     math::Angle16 m_RotationZ;                              // 0xB0C (not used)
-    nn::math::VEC3 m_Position;                              // 0xB10 the origin
-    nn::math::VEC3 m_Scale;                                 // 0xB1C width, length, width
+    ssys::ma::Vec3 m_Position;                              // 0xB10 the origin
+    ssys::ma::Vec3 m_Scale;                                 // 0xB1C width, length, width
     u8 m_UnknownB28;                                        // 0xB28 (255; not read here)
     u8 m_ColorB;                                            // 0xB29
     u8 m_ColorG;                                            // 0xB2A

@@ -347,8 +347,8 @@ bool net::nex::Impl::AddResult(const nn::nex::DataStoreMetaInfo& metaInfo, Searc
 void Dispatch()
 {
     nn::pia::common::Scheduler::s_pInstance->Dispatch(5);
-    if (nn::nex::Scheduler::GetInstance() != NULL) {
-        nn::nex::Scheduler::GetInstance()->DispatchIfSingleThreaded(3, 0);
+    if (nn::nex::Core::GetScheduler() != NULL) {
+        nn::nex::Core::GetScheduler()->DispatchIfSingleThreaded(3, 0);
     }
     nn::os::Thread::SleepImpl(nn::fnd::TimeSpan::FromMilliSeconds(8));
 }
@@ -763,8 +763,8 @@ bool net::nex::Impl::Login(u32 gameServerId, const wchar_t* accessKey)
                 ReportSystemError(3);
             } else {
                 while (true) {
-                    if (nn::nex::Scheduler::GetInstance() != NULL) {
-                        nn::nex::Scheduler::GetInstance()->DispatchIfSingleThreaded(3, 0);
+                    if (nn::nex::Core::GetScheduler() != NULL) {
+                        nn::nex::Core::GetScheduler()->DispatchIfSingleThreaded(3, 0);
                     }
                     if (context.m_State != nn::nex::CallContext::STATE_CALL_IN_PROGRESS) {
                         break;
@@ -2524,8 +2524,8 @@ namespace nex {
 // 0x0050FE28 (name is ours)
 void net::nex::Impl::CheckConnection()
 {
-    if (nn::nex::Scheduler::GetInstance() != NULL) {
-        nn::nex::Scheduler::GetInstance()->DispatchIfSingleThreaded(3, 0);
+    if (nn::nex::Core::GetScheduler() != NULL) {
+        nn::nex::Core::GetScheduler()->DispatchIfSingleThreaded(3, 0);
     }
     if (m_IsAcConnected && !AcConnection::IsConnected()) {
         u32 errorCode;

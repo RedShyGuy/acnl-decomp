@@ -36,9 +36,10 @@ public:
     AcIsFdHermitCrab(); // ModuleOutdoor.cro +0x03605C (import thunk 0x00150988)
     virtual ~AcIsFdHermitCrab(); // ModuleOutdoor.cro +0x036124 slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
-    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x03578C, the table gets it from the import table of static.crs)
+    static bool Place(ssys::ma::Vec3* position, math::Angle16Vec3* rotation,
+                      u8 id); // (in ModuleOutdoor +0x03578C, the table gets it from the import table of static.crs)
     // the place of an insect from the net states (g_InsectNetPlaceFuncs; in the main program)
-    static void PlaceFromNet(nn::math::VEC3*, math::Angle16Vec3*, u8) // 0x002A8A38
+    static void PlaceFromNet(ssys::ma::Vec3*, math::Angle16Vec3*, u8) // 0x002A8A38
     {
         // empty (in the original too)
     }

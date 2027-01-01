@@ -11,11 +11,7 @@ nn::nex::DataStoreRatingTarget::~DataStoreRatingTarget()
 }
 
 // 0x007D539C | fefates:bytes [tier B]
-template <>
-void _Type_qvector<DDLClassMetaType<DataStoreRatingTarget> >::Add(Message* pMessage, const Type& vector)
-{
-    AddInline(pMessage, vector);
-}
+template void _Type_qvector<DDLClassMetaType<DataStoreRatingTarget> >::Add(Message* pMessage, const Type& vector);
 
 } // namespace nex
 } // namespace nn

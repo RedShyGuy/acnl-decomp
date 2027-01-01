@@ -1,4 +1,5 @@
 #include "Bs/dBsSeadParticleDraw2D.h"
+#include "ssys/ma/dVec3.h"
 #include "nn/math/math_ARMv6.h"
 #include "Other/dSeadParticle.h"
 
@@ -31,9 +32,9 @@ oml::framework::Result BsSeadParticleDraw2D::Initialize()
                                           SCREEN_HALF_HEIGHT, -DEPTH_HALF, DEPTH_HALF);
         nn::math::ARMv6::MTX44PivotC_FAST(&projection, nn::math::PIVOT_DIRECTION_1);
         // 0x00AF91C4 (guard 0x009832B8)
-        static const nn::math::VEC3 s_Target(0.0f, 0.0f, 0.0f);
-        nn::math::VEC3 position(0.0f, 0.0f, CAMERA_DISTANCE);
-        nn::math::VEC3 up(0.0f, 1.0f, 0.0f);
+        static const ssys::ma::Vec3 s_Target(0.0f, 0.0f, 0.0f);
+        ssys::ma::Vec3 position(0.0f, 0.0f, CAMERA_DISTANCE);
+        ssys::ma::Vec3 up(0.0f, 1.0f, 0.0f);
         nn::math::MTX34 view;
         nn::math::ARMv6::MTX34LookAtC_FAST(&view, &position, &up, &s_Target);
         for (s32 i = 0; i < 4; i++) {

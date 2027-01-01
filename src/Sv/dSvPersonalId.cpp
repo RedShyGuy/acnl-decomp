@@ -151,8 +151,7 @@ bool IsSamePlayer(const SvPlayerId* id, const SvPlayerId* other)
 // 0x002FF684
 bool IsSameTownId(const SvTownId* town, const SvTownId* other)
 {
-    return town->tid == other->tid && town->region == other->region &&
-           std::memcmp(town->dataTownName, other->dataTownName, sizeof(town->dataTownName)) == 0;
+    return IsSameTown(*town, *other);
 }
 
 // 0x0030208C

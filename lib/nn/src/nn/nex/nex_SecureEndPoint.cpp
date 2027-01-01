@@ -206,7 +206,7 @@ nn::nex::qResult nn::nex::SecureEndPoint::_Disconnect(CompletionCallback pCallba
 // 0x00373DAC (name is ours)
 void nn::nex::SecureEndPoint::DisconnectCallback(nn::nex::EndPoint* pEndPoint, nn::nex::qResult result, const nn::nex::UserContext* pContext)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     SecureEndPoint* pSecureEndPoint = static_cast<SecureEndPoint*>(pEndPoint->m_pOwner);
     if (pSecureEndPoint != NULL) {
         pSecureEndPoint->ReleaseEndPoint();
@@ -220,7 +220,7 @@ void nn::nex::SecureEndPoint::DisconnectCallback(nn::nex::EndPoint* pEndPoint, n
 nn::nex::qResult nn::nex::SecureEndPoint::_Send(nn::nex::Buffer* pBuffer, unsigned int flags, bool copy, unsigned char substreamId, unsigned int id)
 {
     EndPoint* pEndPoint = m_pEndPoint;
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     return pEndPoint->_Send(pBuffer, flags, copy, substreamId, id);
 }
 

@@ -7,7 +7,7 @@ collision::Cylinder::Cylinder() : Shape(KIND_CYLINDER), m_Radius(0.0f), m_Height
 }
 
 // 0x006F8F1C (name is ours)
-collision::Cylinder::Cylinder(const nn::math::VEC3& center, f32 radius, f32 height)
+collision::Cylinder::Cylinder(const ssys::ma::Vec3& center, f32 radius, f32 height)
     : Shape(KIND_CYLINDER), m_Center(center), m_Radius(radius), m_Height(height)
 {
 }
@@ -20,7 +20,7 @@ collision::Cylinder::~Cylinder()
 }
 
 // 0x006F8EB8 slot 0x08 (name is ours)
-void collision::Cylinder::Translate(const nn::math::VEC3& offset)
+void collision::Cylinder::Translate(const ssys::ma::Vec3& offset)
 {
     m_Center.x += offset.x;
     m_Center.y += offset.y;
@@ -28,7 +28,7 @@ void collision::Cylinder::Translate(const nn::math::VEC3& offset)
 }
 
 // 0x006F8EF8 (name is ours)
-void collision::Cylinder::Set(const nn::math::VEC3* center, f32 radius, f32 height)
+void collision::Cylinder::Set(const ssys::ma::Vec3* center, f32 radius, f32 height)
 {
     m_Center = *center;
     m_Radius = radius;

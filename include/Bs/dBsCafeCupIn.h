@@ -18,7 +18,7 @@ public:
 
     // an object as a child of parent (see BsGeneralObj::Create)
     static oml::framework::Process* Create(oml::framework::Process* parent, const Param* param,
-                                           const nn::math::VEC3* position,
+                                           const ssys::ma::Vec3* position,
                                            const math::Angle16Vec3* rotation); // 0x001C285C
 
     g3d::MaterialAnim m_MaterialAnim; // 0x214 "milk_round"

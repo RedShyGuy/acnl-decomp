@@ -11,7 +11,7 @@ const RollanDemoCamera::Impulse RollanDemoCamera::s_Impulses[6] = {
 // 0x002BC6B8 (name is ours)
 void RollanDemoCamera::Shake(CameraGame::Placement* placement)
 {
-    const nn::math::VEC3* player = PlayerGetActorPosition(4, true);
+    const ssys::ma::Vec3* player = PlayerGetActorPosition(4, true);
     if (player == NULL) {
         return;
     }

@@ -4433,7 +4433,7 @@ void Func310C48(SvNpc* list, const SvNpc* npc)
             home->flags.unk_0x7_5 = 0;
         }
     }
-    event::Func30F6DC(&target->date2, time::GetCurrentDate());
+    target->date2.Set(time::GetCurrentDate());
     target->townId1.AssignTownId(&GetGardenPlus()->data.townData.townData1);
     target->SetNpcMelodyToTownTune();
     if (target == second) {

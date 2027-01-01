@@ -7,7 +7,7 @@
 #include "Other/dMuseumRoomList.h"
 #include "field/dNeighborUnits.h"
 #include "math/dAngle16.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 // The functions of the insects (src/Insect/dInsect.cpp; all names are ours): their items, sizes and spawn tables, the
 // Bug-Off, the encyclopedia and the unit tests of the insect actors on the field.
@@ -80,17 +80,17 @@ u32 GetCaughtInsectSize(const SvFgName* item); // 0x00701D38
 
 // walks the units on the line from from to *to while test passes at the height of from; moves *to to where the line
 // leaves the last passing unit (UnitLineResult; no field: UNIT_LINE_BLOCKED)
-u32 TraceUnitLine(nn::math::VEC3* to, const nn::math::VEC3* from, NeighborUnitTest test); // 0x00701144
+u32 TraceUnitLine(ssys::ma::Vec3* to, const ssys::ma::Vec3* from, NeighborUnitTest test); // 0x00701144
 // the line of distance from from in the direction angle does not reach its end with test (ModuleOutdoor)
-bool IsLineBlocked(const nn::math::VEC3* from, math::Angle16 angle, f32 distance,
+bool IsLineBlocked(const ssys::ma::Vec3* from, math::Angle16 angle, f32 distance,
                    NeighborUnitTest test); // 0x007019DC
 // a field object that passes test at one of the nine units around center: the center of its unit and (id) its item id
 // (ModuleOutdoor)
-bool FindFgAround(nn::math::VEC3* position, u32* id, const nn::math::VEC3* center,
+bool FindFgAround(ssys::ma::Vec3* position, u32* id, const ssys::ma::Vec3* center,
                   bool (*test)(const SvFgName* fg)); // 0x0070190C
 // the position is beyond the depth of the camera (camera::IsBeyondDepthRotated with 8; false without a camera;
 // ModuleOutdoor)
-bool IsInsectBeyondCamera(const nn::math::VEC3* position); // 0x00701A70
+bool IsInsectBeyondCamera(const ssys::ma::Vec3* position); // 0x00701A70
 
 // an insect can fly over the unit at height: inside the field, no wall part (FdInfo::IsNorthPart0F,
 // FdInfo::IsAttribute02_03_04_A2_A5_F8), the ground not above height, not near a waterfall, no grown tree

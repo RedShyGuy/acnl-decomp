@@ -57,7 +57,7 @@ public:
     Window(const res::Window* pBlock, const ResBlockSet& resBlockSet); // 0x004BB690 | nintendogs:callseq [tier A]
     virtual ~Window(); // 0x004BB9AC slot 0x00 (name is ours)
     // 0x004BB8D8 (deleting dtor)
-    virtual const PaneTypeInfo* GetRuntimeTypeInfo() const; // 0x0073D4F8 slot 0x08 (name is ours)
+    virtual const ut::TypeInfo* GetRuntimeTypeInfo() const; // 0x0073D4F8 slot 0x08 (name is ours)
     virtual ut::Color8 GetVtxColor(u32 idx) const; // 0x0073D394 slot 0x0C
     virtual void SetVtxColor(u32 idx, ut::Color8 value); // 0x004BB22C slot 0x10
     virtual u8 GetVtxColorElement(u32 idx) const; // 0x0073D504 slot 0x1C | mk7dlp:bytes
@@ -77,7 +77,7 @@ public:
     // the sizes of the frames (from the texture sizes of the frame materials)
     WindowFrameSize GetFrameSize(u8 frameNum, const Frame* frames) const; // 0x0073D3A4 (name is ours)
 
-    static const PaneTypeInfo s_TypeInfo; // (name is ours)
+    static const ut::TypeInfo s_TypeInfo; // (name is ours)
 
     s32 m_ContentTexCoordNum;                               // 0x0D4
     nn::math::VEC4 m_ContentTexCoords[TEXCOORD_VEC_MAX];    // 0x0D8

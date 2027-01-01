@@ -20,7 +20,7 @@ const u8 FADE_ALPHA_STEP = 4;
 } // namespace
 
 // 0x00595C7C (name is ours)
-fgobj::ObjectHoneycomb* fgobj::ObjectHoneycomb::Create(const SvFgName& item, s32 x, s32 z, const nn::math::VEC3* offset,
+fgobj::ObjectHoneycomb* fgobj::ObjectHoneycomb::Create(const SvFgName& item, s32 x, s32 z, const ssys::ma::Vec3* offset,
                                                        u8 direction)
 {
     ObjectHoneycomb* honeycomb = NewObject<ObjectHoneycomb>(s_SmallHeaps, SMALL_HEAP_NUM);

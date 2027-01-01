@@ -1,4 +1,5 @@
 #include "env/dEnvironment.h"
+#include "ssys/ma/dVec3.h"
 
 #include "Bs/dBsCharRoomViewMgr.h"
 #include "Bs/dBsLightParam.h"
@@ -204,7 +205,7 @@ inline void GetLampColor(sead::Color4f* out, s32 index, f32 t)
     *out = sead::Color4f::lerp(color, sead::Color4f::black, 1.0f - s_State.lampStrength);
 }
 
-inline void AddFlashColor(sead::Color4f* color, const nn::math::VEC3& add, f32 t)
+inline void AddFlashColor(sead::Color4f* color, const ssys::ma::Vec3& add, f32 t)
 {
     const sead::Color4f flash =
         sead::Color4f::lerp(sead::Color4f(0.0f, 0.0f, 0.0f, 1.0f), sead::Color4f(add.x, add.y, add.z, 1.0f), t);
@@ -213,9 +214,9 @@ inline void AddFlashColor(sead::Color4f* color, const nn::math::VEC3& add, f32 t
     color->b += flash.b;
 }
 
-inline nn::math::VEC3* AsVec3(sead::Color4f* color)
+inline ssys::ma::Vec3* AsVec3(sead::Color4f* color)
 {
-    return reinterpret_cast<nn::math::VEC3*>(color);
+    return reinterpret_cast<ssys::ma::Vec3*>(color);
 }
 
 inline sead::Color4f ToColor4f(const nn::math::VEC3_& color)
@@ -669,7 +670,7 @@ void TurnOnFluorescentLight(bool isRestore, stage::Name stage)
 // 0x001E7574 (name is ours)
 void UpdateLampColors()
 {
-    nn::math::VEC3 sum(0.0f, 0.0f, 0.0f);
+    ssys::ma::Vec3 sum(0.0f, 0.0f, 0.0f);
     for (s32 i = 0; i < LAMP_FURNITURE_NUM; i++) {
         sum.x += GetLampColorFile()->entries[i].colors[0].x * s_LampCounts[i];
         sum.y += GetLampColorFile()->entries[i].colors[0].y * s_LampCounts[i];
@@ -688,7 +689,7 @@ void UpdateLampColors()
     s_LampColors[0] = sead::Color4f(sum.x, sum.y, sum.z, 1.0f);
     ssys::ma::LimitToOne(AsVec3(&s_LampColors[0]));
 
-    sum = nn::math::VEC3(0.0f, 0.0f, 0.0f);
+    sum = ssys::ma::Vec3(0.0f, 0.0f, 0.0f);
     for (s32 i = 0; i < LAMP_FURNITURE_NUM; i++) {
         sum.x += GetLampColorFile()->entries[i].colors[1].x * s_LampCounts[i];
         sum.y += GetLampColorFile()->entries[i].colors[1].y * s_LampCounts[i];
@@ -701,7 +702,7 @@ void UpdateLampColors()
     base.r *= 0.5f;
     base.g *= 0.5f;
     base.b *= 0.5f;
-    sum = nn::math::VEC3(base.r, base.g, base.b);
+    sum = ssys::ma::Vec3(base.r, base.g, base.b);
     for (s32 i = 0; i < LAMP_FURNITURE_NUM; i++) {
         sum.x += GetLampColorFile()->entries[i].colors[2].x * s_LampCounts[i];
         sum.y += GetLampColorFile()->entries[i].colors[2].y * s_LampCounts[i];

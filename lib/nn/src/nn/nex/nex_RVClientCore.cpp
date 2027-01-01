@@ -10,7 +10,7 @@ namespace nex {
 // 0x0035EA4C | fefates:bytes [tier A]
 nn::nex::ServerProtocol* nn::nex::RVClientCore::FindProtocol(unsigned short id)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     qMap<u16, ServerProtocol*>::iterator it = m_ServerProtocols.find(id);
     if (it == m_ServerProtocols.end()) {
         return NULL;
@@ -21,7 +21,7 @@ nn::nex::ServerProtocol* nn::nex::RVClientCore::FindProtocol(unsigned short id)
 // 0x0035EB0C (name is ours)
 bool nn::nex::RVClientCore::RegisterServerProtocol(unsigned short id, nn::nex::ServerProtocol* pProtocol)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (m_ServerProtocols.find(id) != m_ServerProtocols.end()) {
         return false;
     }

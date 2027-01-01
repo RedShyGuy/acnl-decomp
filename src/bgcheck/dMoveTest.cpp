@@ -1,4 +1,5 @@
 #include "bgcheck/dMoveTest.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcFtr.h"
 #include "Other/dActor.h"
 #include "bgcheck/dDynamicCylinder.h"
@@ -75,12 +76,7 @@ collision::Triangle s_MoveTestWallTriangles[128];
 collision::World::Body s_MoveTestWallBodies[128];
 
 // 0x00811D14 (name is ours)
-template <>
-sead::FixedObjArray<collision::World::Hit, 10>::FixedObjArray()
-{
-    this->mFreeList.init(mWork, sizeof(collision::World::Hit), 10);
-    this->setBuffer(10, mPtrWork);
-}
+template sead::FixedObjArray<collision::World::Hit, 10>::FixedObjArray();
 
 namespace {
 
@@ -185,7 +181,7 @@ void AddFgCylinders(collision::World* world, const FieldRect* rect)
             if (model == NULL || model->collisionRadius <= 0) {
                 continue;
             }
-            nn::math::VEC3 center;
+            ssys::ma::Vec3 center;
             FdInfo::ToCenterWorld(&center, unit);
             center.y = FdInfo::GetUnitHeight(unit.x, unit.y, FIELD_NAME_CURRENT) - CYLINDER_DEPTH;
             collision::Cylinder* cylinder = &s_MoveTestFgCylinders[num];
@@ -202,7 +198,7 @@ void AddFgCylinders(collision::World* world, const FieldRect* rect)
             if (!(snowman->topSnowBallSize & SNOWMAN_FLAG_BUILT)) {
                 continue;
             }
-            nn::math::VEC3 center;
+            ssys::ma::Vec3 center;
             FdInfo::ToCenterWorld(&center, unit);
             center.y = FdInfo::GetUnitHeight(unit.x, unit.y, FIELD_NAME_CURRENT) - CYLINDER_DEPTH;
             const f32 height = snowman->GetCollisionHeight() + CYLINDER_DEPTH;
@@ -227,11 +223,11 @@ namespace {
 u32 AddWall(const ssys::ma::Vec3i* a, const ssys::ma::Vec3i* b, const ssys::ma::Vec3i* c, const ssys::ma::Vec3i* d,
             u32 group, u32 index)
 {
-    const nn::math::VEC3 pa(static_cast<f32>(a->x), static_cast<f32>(a->y - WALL_DEPTH), static_cast<f32>(a->z));
-    const nn::math::VEC3 pb(static_cast<f32>(b->x), static_cast<f32>(b->y - WALL_DEPTH), static_cast<f32>(b->z));
+    const ssys::ma::Vec3 pa(static_cast<f32>(a->x), static_cast<f32>(a->y - WALL_DEPTH), static_cast<f32>(a->z));
+    const ssys::ma::Vec3 pb(static_cast<f32>(b->x), static_cast<f32>(b->y - WALL_DEPTH), static_cast<f32>(b->z));
     const s32 raise = group == GROUP_WALL_UPPER ? WALL_DEPTH : 0;
-    const nn::math::VEC3 pc(static_cast<f32>(c->x), static_cast<f32>(c->y + raise), static_cast<f32>(c->z));
-    const nn::math::VEC3 pd(static_cast<f32>(d->x), static_cast<f32>(d->y + raise), static_cast<f32>(d->z));
+    const ssys::ma::Vec3 pc(static_cast<f32>(c->x), static_cast<f32>(c->y + raise), static_cast<f32>(c->z));
+    const ssys::ma::Vec3 pd(static_cast<f32>(d->x), static_cast<f32>(d->y + raise), static_cast<f32>(d->z));
     collision::Triangle* triangle = &s_MoveTestWallTriangles[index];
     ssys::ma::SetTriangle(triangle, pa, pb, pc);
     s_MoveTestWallBodies[index].Set(triangle, group, MASK_ALL);
@@ -377,18 +373,18 @@ u32 AddGroundWalls(collision::World* world, const FieldRect* rect, u32 flags)
 namespace {
 
 // the direction along the axis whose quarter (around the axis) the normal points into: +x, -z, -x or +z
-inline nn::math::VEC3 GetAxisDirection(const nn::math::VEC3& normal)
+inline ssys::ma::Vec3 GetAxisDirection(const ssys::ma::Vec3& normal)
 {
     const math::Angle16 angle = math::Angle16::Atan2(normal.x, normal.z);
     switch (static_cast<s16>((angle.value - 0x2000) & 0xC000)) {
     case 0:
-        return nn::math::VEC3(1.0f, 0.0f, 0.0f);
+        return ssys::ma::Vec3(1.0f, 0.0f, 0.0f);
     case 0x4000:
-        return nn::math::VEC3(0.0f, 0.0f, -1.0f);
+        return ssys::ma::Vec3(0.0f, 0.0f, -1.0f);
     case -0x8000:
-        return nn::math::VEC3(-1.0f, 0.0f, 0.0f);
+        return ssys::ma::Vec3(-1.0f, 0.0f, 0.0f);
     default:
-        return nn::math::VEC3(0.0f, 0.0f, 1.0f);
+        return ssys::ma::Vec3(0.0f, 0.0f, 1.0f);
     }
 }
 
@@ -410,23 +406,23 @@ inline bool IsNearlyEqual(f32 a, f32 b)
     return fabsf(a - b) <= FLT_EPSILON;
 }
 
-inline f32 Dot(const nn::math::VEC3& a, const nn::math::VEC3& b)
+inline f32 Dot(const ssys::ma::Vec3& a, const ssys::ma::Vec3& b)
 {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
 // the normal points neither along nor across x
-inline bool IsNotAxisX(const nn::math::VEC3& normal)
+inline bool IsNotAxisX(const ssys::ma::Vec3& normal)
 {
-    const f32 d = fabsf(Dot(normal, nn::math::VEC3(1.0f, 0.0f, 0.0f)));
+    const f32 d = fabsf(Dot(normal, ssys::ma::Vec3(1.0f, 0.0f, 0.0f)));
     return !IsNearlyEqual(d, 0.0f) && !IsNearlyEqual(d, 1.0f);
 }
 
 // the normal points diagonally in x and z
-inline bool IsDiagonal(const nn::math::VEC3& normal)
+inline bool IsDiagonal(const ssys::ma::Vec3& normal)
 {
-    const f32 x = fabsf(Dot(normal, nn::math::VEC3(1.0f, 0.0f, 0.0f)));
-    const f32 z = fabsf(Dot(normal, nn::math::VEC3(0.0f, 0.0f, 1.0f)));
+    const f32 x = fabsf(Dot(normal, ssys::ma::Vec3(1.0f, 0.0f, 0.0f)));
+    const f32 z = fabsf(Dot(normal, ssys::ma::Vec3(0.0f, 0.0f, 1.0f)));
     return x >= 0.0003f && z >= 0.0003f;
 }
 
@@ -455,7 +451,7 @@ inline void EraseNotAxisX(HitArray& hits)
 }
 
 // a unit of the 3x3 units around center has the attribute
-inline bool IsAttributeAround(const nn::math::VEC3* center, FieldAttribute attribute)
+inline bool IsAttributeAround(const ssys::ma::Vec3* center, FieldAttribute attribute)
 {
     FieldRect rect(Vector2i(-1, -1), Vector2i(1, 1));
     rect += FdInfo::ToUnit(*center);
@@ -532,15 +528,15 @@ bool MoveTest::IsHit(u32 mask) const
 }
 
 // 0x006150A4 (name is ours)
-FieldRect MakeTestRect(const nn::math::VEC3* from, const nn::math::VEC3* to)
+FieldRect MakeTestRect(const ssys::ma::Vec3* from, const ssys::ma::Vec3* to)
 {
-    nn::math::VEC3 step = *to - *from;
+    ssys::ma::Vec3 step = *to - *from;
     ssys::ma::NormalizeIfPossible(&step);
     step.x *= 0.5f;
     step.y *= 0.5f;
     step.z *= 0.5f;
-    const nn::math::VEC3 start = *from - step;
-    const nn::math::VEC3 goal = *to + step;
+    const ssys::ma::Vec3 start = *from - step;
+    const ssys::ma::Vec3 goal = *to + step;
     Vector2i min = FdInfo::ToUnit(start);
     Vector2i max = FdInfo::ToUnit(goal);
     if (max.x < min.x) {
@@ -561,13 +557,13 @@ FieldRect MakeTestRect(const nn::math::VEC3* from, const nn::math::VEC3* to)
 }
 
 // 0x007086E8 (name is ours)
-void ResolveHits(nn::math::VEC3* out, const collision::World::Hit* hits, u32 size, s32 num,
-                 const nn::math::VEC3* center, u32 group)
+void ResolveHits(ssys::ma::Vec3* out, const collision::World::Hit* hits, u32 size, s32 num,
+                 const ssys::ma::Vec3* center, u32 group)
 {
     collision::World::Hit filtered[10];
     const s32 filteredNum = FilterHits(filtered, sizeof(filtered), hits, size, num, center, group);
     if (filteredNum == 0) {
-        *out = nn::math::VEC3(0.0f, 0.0f, 0.0f);
+        *out = ssys::ma::Vec3(0.0f, 0.0f, 0.0f);
         return;
     }
     // the deepest contact per normal
@@ -590,15 +586,15 @@ void ResolveHits(nn::math::VEC3* out, const collision::World::Hit* hits, u32 siz
             contacts[contactNum++] = contact;
         }
     }
-    nn::math::VEC3 push(0.0f, 0.0f, 0.0f);
+    ssys::ma::Vec3 push(0.0f, 0.0f, 0.0f);
     if (contactNum == 1) {
-        const nn::math::VEC3 single = contacts[0].normal * contacts[0].depth;
+        const ssys::ma::Vec3 single = contacts[0].normal * contacts[0].depth;
         push.x = single.x;
         push.z = single.z;
         push.y = 0.0f;
     } else {
-        nn::math::VEC3 minPush(FLT_MAX, 0.0f, FLT_MAX);
-        nn::math::VEC3 maxPush(-FLT_MAX, 0.0f, -FLT_MAX);
+        ssys::ma::Vec3 minPush(FLT_MAX, 0.0f, FLT_MAX);
+        ssys::ma::Vec3 maxPush(-FLT_MAX, 0.0f, -FLT_MAX);
         f32 maxDepth = 0.0f;
         for (u32 i = 0; i < contactNum; i++) {
             const f32 x = contacts[i].normal.x * contacts[i].depth;
@@ -619,7 +615,7 @@ void ResolveHits(nn::math::VEC3* out, const collision::World::Hit* hits, u32 siz
                 maxDepth = contacts[i].depth;
             }
         }
-        const nn::math::VEC3 middle = minPush + maxPush;
+        const ssys::ma::Vec3 middle = minPush + maxPush;
         push.x = middle.x;
         push.z = middle.z;
         push.y = 0.0f;
@@ -633,7 +629,7 @@ void ResolveHits(nn::math::VEC3* out, const collision::World::Hit* hits, u32 siz
 
 // 0x007095C4 (name is ours)
 s32 FilterHits(collision::World::Hit* out, u32 outSize, const collision::World::Hit* hits, u32 size, s32 num,
-               const nn::math::VEC3* center, u32 group)
+               const ssys::ma::Vec3* center, u32 group)
 {
     (void)outSize;
     (void)size;
@@ -651,7 +647,7 @@ s32 FilterHits(collision::World::Hit* out, u32 outSize, const collision::World::
     if (field != NULL) {
         const Vector2i block = FdInfo::ToBlock(*center);
         BgInfo* bg = field->GetBg(block.x, block.y);
-        if (bg != NULL && Func6060E8(bg->GetNameInline()) == 4) {
+        if (bg != NULL && Func6060E8(bg->GetName()) == 4) {
             isNearStone = IsAttributeAround(center, FIELD_ATTRIBUTE_STONE_0D);
         }
     }
@@ -734,7 +730,7 @@ s32 FilterHits(collision::World::Hit* out, u32 outSize, const collision::World::
                 if (center->y > 105.0f) {
                     for (u32 i = 0, n = walls.size(); i < n; i++) {
                         const collision::Contact& contact = walls.get(i)->contacts[0];
-                        const nn::math::VEC3 point = contact.point - contact.normal + nn::math::VEC3(0.0f, 0.0f, 5.0f);
+                        const ssys::ma::Vec3 point = contact.point - contact.normal + ssys::ma::Vec3(0.0f, 0.0f, 5.0f);
                         if (FdInfo::GetAttribute(point, FIELD_NAME_CURRENT) == FIELD_ATTRIBUTE_STONE_F9) {
                             walls.erase(i);
                             n--;
@@ -785,7 +781,7 @@ s32 FilterHits(collision::World::Hit* out, u32 outSize, const collision::World::
         if (downtown != NULL) {
             const Vector2i block = FdInfo::ToBlock(*center);
             BgInfo* bg = downtown->GetBg(block.x, block.y);
-            if (bg != NULL && bg->GetNameInline() == 232 && walls.size() > 0 && moveBgs.size() > 0) {
+            if (bg != NULL && bg->GetName() == 232 && walls.size() > 0 && moveBgs.size() > 0) {
                 EraseDiagonal(moveBgs, 0);
                 EraseDiagonal(walls, 1);
             }
@@ -803,7 +799,7 @@ s32 FilterHits(collision::World::Hit* out, u32 outSize, const collision::World::
 }
 
 // 0x0061553C
-void MoveTest::Test(nn::math::VEC3* to, const nn::math::VEC3* from, Actor* actor, f32 radius, u32 group, u32 mask,
+void MoveTest::Test(ssys::ma::Vec3* to, const ssys::ma::Vec3* from, Actor* actor, f32 radius, u32 group, u32 mask,
                     u32 unknown3)
 {
     m_PrevFlags = m_Flags;
@@ -817,8 +813,8 @@ void MoveTest::Test(nn::math::VEC3* to, const nn::math::VEC3* from, Actor* actor
     collision::Cylinder cylinder(*from, radius, TEST_CYLINDER_HEIGHT);
     collision::Sphere sphere(*from, radius);
     collision::World::Body body(&cylinder, group, mask);
-    const nn::math::VEC3 delta = *to - *from;
-    nn::math::VEC3 dir = delta;
+    const ssys::ma::Vec3 delta = *to - *from;
+    ssys::ma::Vec3 dir = delta;
     const f32 lengthXZ = sqrtf(delta.x * delta.x + delta.z * delta.z);
     f32 length = sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
     ssys::ma::NormalizeIfPossible(&dir);
@@ -841,7 +837,7 @@ void MoveTest::Test(nn::math::VEC3* to, const nn::math::VEC3* from, Actor* actor
             for (u32 i = 0; i < static_cast<u32>(touchNum); i++) {
                 if (touches[i].pBody->m_Group == GROUP_MOVE_BG) {
                     MoveBg* moveBg = static_cast<MoveBg*>(touches[i].pBody);
-                    nn::math::VEC3 direction = GetAxisDirection(touches[i].contacts[0].normal);
+                    ssys::ma::Vec3 direction = GetAxisDirection(touches[i].contacts[0].normal);
                     moveBg->OnTouch(&direction, actor, group, radius);
                 }
             }
@@ -881,7 +877,7 @@ void MoveTest::Test(nn::math::VEC3* to, const nn::math::VEC3* from, Actor* actor
                 const u32 hitGroup = hit->pBody->m_Group;
                 if (hitGroup == GROUP_MOVE_BG || hitGroup == GROUP_GUARD) {
                     MoveBg* moveBg = static_cast<MoveBg*>(hit->pBody);
-                    nn::math::VEC3 direction = GetAxisDirection(hit->contacts[0].normal);
+                    ssys::ma::Vec3 direction = GetAxisDirection(hit->contacts[0].normal);
                     if (hitGroup == GROUP_MOVE_BG) {
                         if (isTouchingMoveBg) {
                             moveBg->OnTouch(&direction, actor, group, radius);
@@ -902,7 +898,7 @@ void MoveTest::Test(nn::math::VEC3* to, const nn::math::VEC3* from, Actor* actor
                 facing = actor->m_Rotation.y;
             }
             for (u32 i = 0; i < static_cast<u32>(hitNum); i++) {
-                const nn::math::VEC3& normal = hits[i].contacts[0].normal;
+                const ssys::ma::Vec3& normal = hits[i].contacts[0].normal;
                 const math::Angle16 angle = math::Angle16::Atan2(normal.x, normal.z);
                 const u16 side = static_cast<u16>(angle.value - facing.value - 0x8000);
                 u32 flag;
@@ -917,7 +913,7 @@ void MoveTest::Test(nn::math::VEC3* to, const nn::math::VEC3* from, Actor* actor
                 }
                 m_Flags |= flag;
             }
-            nn::math::VEC3 push;
+            ssys::ma::Vec3 push;
             ResolveHits(&push, hits, sizeof(hits), hitNum, &sphere.m_Center, group);
             *to = sphere.m_Center + push;
             if (group == GROUP_SPECIAL && sqrtf(push.x * push.x + push.z * push.z) < 0.003f) {

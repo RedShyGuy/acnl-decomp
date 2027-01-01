@@ -14,7 +14,8 @@ public:
     AcFsMuSeaConger(); // ModuleMusFish.cro +0x00B1C4 (import thunk 0x00150838)
     virtual ~AcFsMuSeaConger(); // ModuleMusFish.cro +0x00B280 slot 0x00
     // the place of the fish in the museum (g_FishMuseumPlaceFuncs)
-    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleMusFish +0x00AD10, the table gets it from the import table of static.crs)
+    static bool Place(ssys::ma::Vec3* position, math::Angle16Vec3* rotation,
+                      u8 id); // (in ModuleMusFish +0x00AD10, the table gets it from the import table of static.crs)
     virtual oml::framework::Result Finalize(); // ModuleMusFish.cro +0x00B178 slot 0x18
     virtual bool CanCalc() const; // ModuleMusFish.cro +0x00A984 slot 0x20
     virtual const char* vf_0x48(); // ModuleMusFish.cro +0x01A5D8 slot 0x48

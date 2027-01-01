@@ -4,7 +4,7 @@
 #include "Other/dStringHelpers.h"
 #include "Npc/dNpcNetPacketMgr.h"
 #include "Other/dAddressBook.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "netgame/dGameGlobals.h"
 #include "Other/dBitFlag8.h"
 #include "Road/dRoadSearchCand.h"
@@ -92,7 +92,7 @@ void Func150358(void* house, bool on); // 0x00150358
 // town) in the row of the free unit above it; a side counts when its unit and the next one outwards are free
 // (Func51FDB8) and far from the units of the others; one of the candidates is taken at random (each new one with the
 // chance 1/n), the position is the center of the unit moved 0.45 units outwards (false: none)
-bool FindPlaceBesideFieldObject(nn::math::VEC3* position, s8 (*units)[2], s32 num,
+bool FindPlaceBesideFieldObject(ssys::ma::Vec3* position, s8 (*units)[2], s32 num,
                                 bool (*test)(const AddressBook::Entry* entry)); // 0x00180784
 // the object tests of PlaceMethod2 / PlaceMethod0 (names are ours): a structure of the model group "fobj" with
 // Func5CB03C that is not the structure of the next public works project (NextPwpAccessor) at its unit / a structure of the table of IsVillagerHouseStructure whose
@@ -123,8 +123,8 @@ class BsNpcMgr;
 void Func150360(BsNpcMgr* mgr, u32 a, u32 b, s32 index); // 0x00150360
 // the callbacks of the guard boxes of the town (ModuleVillage; static.crs patches them into the code of
 // SetupVillageGuards; names are ours)
-void VillageStationGuard(const nn::math::VEC3* contact, u32 flags, void* object); // ModuleVillage +0x19074
-void VillageGuardB(const nn::math::VEC3* contact, u32 flags, void* object);       // ModuleVillage +0x190EC
+void VillageStationGuard(const ssys::ma::Vec3* contact, u32 flags, void* object); // ModuleVillage +0x19074
+void VillageGuardB(const ssys::ma::Vec3* contact, u32 flags, void* object);       // ModuleVillage +0x190EC
 
 struct SvNpc;
 struct SvNpcHomeHistory;
@@ -133,9 +133,10 @@ void Func113A14(SvNpc* npc, u32 value); // 0x00113A14 (Thumb)
 // the block of the countdown of the new year (meaning of the block unknown)
 void Func6FB074(s32* blockX, s32* blockZ); // 0x006FB074
 // the unit of the position is free (the flags unknown)
-bool Func51FC50(const nn::math::VEC3* position, bool a, bool b); // 0x0051FC50
+bool Func51FC50(const ssys::ma::Vec3* position, bool a, bool b); // 0x0051FC50
 // a free position near from (into out) with a unit test (true: found; the arguments unknown)
-bool Func51CCF4(nn::math::VEC3* out, const nn::math::VEC3* from, u32 range, const void* test, u32 a, bool b, u32 c); // 0x0051CCF4
+bool Func51CCF4(ssys::ma::Vec3* out, const ssys::ma::Vec3* from, u32 range, const void* test, u32 a, bool b,
+                u32 c); // 0x0051CCF4
 // the unit can be stood on (also the unit test of Func51CCF4)
 bool Func51D0FC(s32 x, s32 z); // 0x0051D0FC
 
@@ -170,14 +171,14 @@ struct Angle16Vec3;
 namespace stage {
 struct NpcInfo;
 } // namespace stage
-bool Func4DC498(nn::math::VEC3* position, math::Angle16Vec3* rotation, stage::NpcInfo* info); // 0x004DC498
-bool Func4DCBB0(nn::math::VEC3* position, math::Angle16Vec3* rotation, stage::NpcInfo* info); // 0x004DCBB0
-bool Func4DC9A4(nn::math::VEC3* position, math::Angle16Vec3* rotation, stage::NpcInfo* info); // 0x004DC9A4
-bool Func4DCED8(nn::math::VEC3* position, math::Angle16Vec3* rotation, stage::NpcInfo* info); // 0x004DCED8
-bool Func4DCE84(nn::math::VEC3* position, math::Angle16Vec3* rotation, stage::NpcInfo* info); // 0x004DCE84
-bool Func4DCAF4(nn::math::VEC3* position, math::Angle16Vec3* rotation, stage::NpcInfo* info); // 0x004DCAF4
-bool Func10BCDC(nn::math::VEC3* position, math::Angle16Vec3* rotation, stage::NpcInfo* info); // 0x0010BCDC (Thumb)
-bool Func10BB3C(nn::math::VEC3* position, math::Angle16Vec3* rotation, stage::NpcInfo* info); // 0x0010BB3C (Thumb)
+bool Func4DC498(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, stage::NpcInfo* info); // 0x004DC498
+bool Func4DCBB0(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, stage::NpcInfo* info); // 0x004DCBB0
+bool Func4DC9A4(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, stage::NpcInfo* info); // 0x004DC9A4
+bool Func4DCED8(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, stage::NpcInfo* info); // 0x004DCED8
+bool Func4DCE84(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, stage::NpcInfo* info); // 0x004DCE84
+bool Func4DCAF4(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, stage::NpcInfo* info); // 0x004DCAF4
+bool Func10BCDC(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, stage::NpcInfo* info); // 0x0010BCDC (Thumb)
+bool Func10BB3C(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, stage::NpcInfo* info); // 0x0010BB3C (Thumb)
 
 // the free floor of the room: a bit per unit x in row z (BsNpcMgr::BuildRoomFloor; a global of another file)
 extern u16 g_RoomFloor[16];
@@ -248,12 +249,12 @@ inline UnknownA8513C::Entry* UnknownA8513C::Find(const char* model)
 
 // (methods of NextPwpAccessor, include/Sv/dSvStrc.h, not decompiled yet; they read SvTownData::nextPwpToBuild) the
 // unit x / z of the structure of the project
-void Func3361FC(nn::math::VEC3* center, u32 kind); // 0x003361FC
+void Func3361FC(ssys::ma::Vec3* center, u32 kind); // 0x003361FC
 // the direction of a kind of structure (0..3)
 u32 Func6CC2E0(u32 kind); // 0x006CC2E0
 bool Func5CAF48(); // 0x005CAF48
 // (static.crs import thunk into a module) an offset of the kind of structure
-void Func150370(nn::math::VEC3* offset, u32 kind); // 0x00150370
+void Func150370(ssys::ma::Vec3* offset, u32 kind); // 0x00150370
 
 
 // (meanings unknown) a villager may be in the state 5 / 6 / 21 / 8 and 22 (tests of the time and the host)
@@ -276,7 +277,7 @@ struct SvNpcDataUnk173A4;
 s32 Func30FCCC(); // 0x0030FCCC
 struct SvNpcDataUnk1764E;
 // (static.crs import thunk into ModuleNpcDt; meaning unknown) the position of a villager in a stage of AcNpcDt
-void Func150158(nn::math::VEC3* position, bool flag); // 0x00150158
+void Func150158(ssys::ma::Vec3* position, bool flag); // 0x00150158
 // (meaning unknown) a test of a villager (CreateAnniversaryNpcs)
 bool Func11B244(const SvNpc* npc); // 0x0011B244 (Thumb)
 // (meaning unknown) no event of Func308E74 or the event 10 / a test of a villager
@@ -302,7 +303,7 @@ bool Func720B4C(u8* data, u8 key, const nn::fnd::DateTimeParameters* date); // 0
 bool Func150328(BsNpcMgr* mgr); // 0x00150328
 bool Func150330(); // 0x00150330
 void Func150338(u32 kind, s32 x, s32 z); // 0x00150338
-void Func150340(nn::math::VEC3* position, u32 kind); // 0x00150340
+void Func150340(ssys::ma::Vec3* position, u32 kind); // 0x00150340
 struct CeremonyGuest
 {
     const char* model; // 0x0

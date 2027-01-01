@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "math/dAngle16.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 // the units around a unit that pass a test (the four sides, or all eight with the corners); the insects look for a
 // unit to fly to with them (class and member names are ours)
@@ -19,11 +19,11 @@ public:
     ~NeighborUnits4(); // 0x005D2CF8
 
     // tests the four units around the unit of position (at its height)
-    void Setup(const nn::math::VEC3& position); // 0x005D2BC4
+    void Setup(const ssys::ma::Vec3& position); // 0x005D2BC4
     // the angle from the unit to the neighbour index (false: no such neighbour)
     bool GetAngle(math::Angle16* angle, u8 index) const; // 0x005D2B44
     // the center of the neighbour index
-    bool GetWorld(nn::math::VEC3* world, u8 index) const; // 0x005D2C50
+    bool GetWorld(ssys::ma::Vec3* world, u8 index) const; // 0x005D2C50
     bool GetUnit(s32* x, s32* z, u8 index) const; // 0x005D2C9C
 
     // no neighbour passed the test (inline, the copy lies in the shared code)
@@ -50,9 +50,9 @@ public:
 
     // tests the eight units around the unit of position (at its height); isCornerBlocked: a corner counts as blocked
     // when both sides next to it are
-    void Setup(const nn::math::VEC3& position, bool isCornerBlocked); // 0x005D2D7C
+    void Setup(const ssys::ma::Vec3& position, bool isCornerBlocked); // 0x005D2D7C
     bool GetAngle(math::Angle16* angle, u8 index) const; // 0x005D2CFC
-    bool GetWorld(nn::math::VEC3* world, u8 index) const; // 0x005D2E68
+    bool GetWorld(ssys::ma::Vec3* world, u8 index) const; // 0x005D2E68
 
     s32 GetFreeNum() const
     {

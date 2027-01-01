@@ -45,7 +45,7 @@ void ssys::ma::lyt::FrameCtrl::SetPlayParameters(f32 frameCount, f32 frameIncrea
     m_Frame = frame;
     m_FrameIncrease = frameIncrease;
     m_Loop = loop;
-    m_PrevFrame = frame;
+    m_PrevFrame = m_Frame;
     if (m_pAnimTransform != NULL) {
         m_pAnimTransform->SetFrame(m_Frame);
     }
@@ -61,7 +61,7 @@ void ssys::ma::lyt::FrameCtrl::SetPlayParametersNoUpdate(f32 frameCount, f32 fra
     m_Frame = frame;
     m_FrameIncrease = frameIncrease;
     m_Loop = loop;
-    m_PrevFrame = frame;
+    m_PrevFrame = m_Frame;
 }
 
 // 0x00569FF0

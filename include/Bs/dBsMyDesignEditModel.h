@@ -7,7 +7,7 @@
 #include "g3d/dSkeletalModel.h"
 #include "Item/dResLoader.h"
 #include "nn/math/math_MTX34.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dBase.h"
 #include "ssys/ma/dHeapAllocator.h"
 #include "Utl/dUtlBase.h"
@@ -84,7 +84,7 @@ public:
     static s16 s_Tilt;
     // the scales and the positions of the models
     static f32 s_Scales[MODEL_NUM];
-    static nn::math::VEC3 s_Positions[MODEL_NUM];
+    static ssys::ma::Vec3 s_Positions[MODEL_NUM];
 
     g3d::ResourceLoader m_ModelLoaders[MODEL_NUM];           // 0x0014
     g3d::ResourceLoader m_SignboardTextureLoader;            // 0x0D7C fobj_myd_signboard/Textures/season00.bcres
@@ -107,7 +107,7 @@ public:
     nn::math::MTX34 m_Matrix;                                // 0x19A4
     s16 m_Angle;                                             // 0x19D4 (the design editor turns the model)
     u8 m_Mode;                                               // 0x19D6 Mode
-    nn::math::VEC3 m_Offset;                                 // 0x19D8
+    ssys::ma::Vec3 m_Offset;                                 // 0x19D8
     s8 m_SetBoneIndex;                                       // 0x19E4 (-1: none)
     bool m_IsTailor;                                         // 0x19E5 the editor is open at the Able Sisters
     g3d::ResourceLoader m_LutLoader;                         // 0x19E8 Lut_fieldobj.bcres

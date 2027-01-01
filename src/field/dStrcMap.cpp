@@ -192,10 +192,10 @@ inline void RestoreGroundUnits(Field* field, const FieldRect& rect, const Vector
         if (isTestedInData) {
             const JmpUnit& part = data->units[(*it).y - unit.y + StrcFileData::CENTER]
                                              [(*it).x - unit.x + StrcFileData::CENTER];
-            if (part.GetAttributeInline() == FIELD_ATTRIBUTE_UNKNOWN_00) {
+            if (part.GetAttribute() == FIELD_ATTRIBUTE_UNKNOWN_00) {
                 continue;
             }
-        } else if (ground.GetAttributeInline() == FIELD_ATTRIBUTE_UNKNOWN_00) {
+        } else if (ground.GetAttribute() == FIELD_ATTRIBUTE_UNKNOWN_00) {
             continue;
         }
         JmpBlock* jmpBlock = field->GetJmpBlock(block.x, block.y);
@@ -244,7 +244,7 @@ struct RemoveUnderFunctor {
         const Vector2i offset = unit - origin;
         JmpUnit part;
         part = reinterpret_cast<const StrcFileData*>(data)->units[offset.y][offset.x];
-        if (part.GetAttributeInline() == FIELD_ATTRIBUTE_UNKNOWN_00) {
+        if (part.GetAttribute() == FIELD_ATTRIBUTE_UNKNOWN_00) {
             return;
         }
         const AddressBook::Entry entry = GetStrcEntryAt(unit.x, unit.y, STRC_UNIT_MAP_TOWN);
@@ -319,7 +319,7 @@ bool GetStructureUnitPosition(nn::math::VEC3_* position, u32 structure)
     if (!FindStructureUnit(&x, &z, structure)) {
         return false;
     }
-    nn::math::VEC3* result = static_cast<nn::math::VEC3*>(position);
+    ssys::ma::Vec3* result = static_cast<ssys::ma::Vec3*>(position);
     FdInfo::ToCenterWorld(result, x, z);
     result->y = FdInfo::GetBgHeight(*result, FIELD_NAME_CURRENT);
     return true;

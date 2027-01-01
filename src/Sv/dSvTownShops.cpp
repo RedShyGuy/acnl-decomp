@@ -1691,7 +1691,7 @@ bool SvGracieShop::IsZakkaLevel3SpendingReached() const
 }
 
 // 0x007184F0 (name is ours)
-bool SvReTailShop::GetSlotPosition(nn::math::VEC3* position, u32 slot) const
+bool SvReTailShop::GetSlotPosition(ssys::ma::Vec3* position, u32 slot) const
 {
     if (FdInfo::GetCurrentField() == NULL) {
         return false;

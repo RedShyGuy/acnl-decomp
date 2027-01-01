@@ -1,4 +1,5 @@
 #include "Bs/dBsStrcCatalog.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsStrcCatalogExtern.h"
 #include "Bs/dBsStrcMgrExtern.h"
 #include "field/field_Extern.h"
@@ -222,7 +223,7 @@ oml::framework::Result BsStrcCatalog::Draw()
         } else {
             baseY = BASE_Y;
         }
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         s16 rotation = 0;
         f32 scale;
         if (m_IsQuestionMark) {

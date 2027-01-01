@@ -77,17 +77,6 @@ public:
 } // namespace svfscnve
 
 namespace {
-// (inline) two towns / villager references are the same
-inline bool IsSameTown(const SvTownId& a, const SvTownId& b)
-{
-    return a.tid == b.tid && a.region == b.region && std::memcmp(a.dataTownName, b.dataTownName, 18) == 0;
-}
-
-inline bool IsSameNpc(const SvNpcRef& a, const SvNpcRef& b)
-{
-    return a.villagerId == b.villagerId && IsSameTown(a.townData1, b.townData1) && IsSameTown(a.townData2, b.townData2);
-}
-
 // the delegate of the words of the result notice (set while the notice is written)
 // 0x00AD5AE4
 sead::Delegate1<svfscnve::FishingBbsNotice, script::Phrase*> s_FishingNoticeDelegate;

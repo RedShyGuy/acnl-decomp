@@ -555,9 +555,8 @@ const u8* s_MonsterWords[RACE_NUM] = {
     s_MonsterWordRows[30], s_MonsterWordRows[31], s_MonsterWordRows[32], s_MonsterWordRows[33], s_MonsterWordRows[34],
 };
 
-namespace {
-// (inline in GetMonsterMaskOf)
-inline u32 GetMonsterWordInline(const SvNpc* npc)
+// 0x00175438 (name is ours)
+u32 GetMonsterWord(const SvNpc* npc)
 {
     const u32 personality = Func2FE510(npc);
     const u32 race = GetRaceOfEntry(event::g_UnknownA84AEC.GetEntry(npc->npc.villagerId)) & 0xFF;
@@ -565,13 +564,6 @@ inline u32 GetMonsterWordInline(const SvNpc* npc)
         return s_MonsterWords[race][personality];
     }
     return MONSTER_WORD_NUM;
-}
-} // namespace
-
-// 0x00175438 (name is ours)
-u32 GetMonsterWord(const SvNpc* npc)
-{
-    return GetMonsterWordInline(npc);
 }
 
 namespace {
@@ -626,7 +618,7 @@ bool IsMonsterMask(const SvFgName* fg)
 // 0x0017EE4C (name is ours)
 SvFgName GetMonsterMaskOf(const SvNpc* npc)
 {
-    const u32 word = GetMonsterWordInline(npc);
+    const u32 word = GetMonsterWord(npc);
     if (word != MONSTER_WORD_NUM) {
         return SvFgName(static_cast<SvFgName::ID>(s_MonsterMasks[word]));
     }

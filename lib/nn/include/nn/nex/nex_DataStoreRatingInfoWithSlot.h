@@ -21,8 +21,6 @@ public:
 };
 ASSERT_SIZE(DataStoreRatingInfoWithSlot, 0x28);
 
-template <>
-void _Type_qvector<DDLClassMetaType<DataStoreRatingInfoWithSlot> >::Extract(Message* pMessage, Type* pVector);
 } // namespace nex
 } // namespace nn
 

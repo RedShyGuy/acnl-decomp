@@ -30,23 +30,18 @@
 #include "sead/seadAudioMgr.h"
 #include "sead/seadAudioSoundDataMgrCtr.h"
 
-namespace {
-// the state of the callbacks over the sounds of a player (names are ours)
 // 0x0094E07C
-bool s_IsPlayerFull;
+bool SoundMgr::s_IsPlayerFull;
 // 0x0094E07D
-bool s_IsCallbackDone;
+bool SoundMgr::s_IsCallbackDone;
 // 0x0094E07E
-bool s_IsStopEqual;
-} // namespace
+bool SoundMgr::s_IsStopEqual;
 
 // 0x0094E080
 SoundMgr* SoundMgr::s_pInstance = NULL;
 
-namespace {
 // 0x0094E084
-s32 s_NewPriority;
-} // namespace
+s32 SoundMgr::s_NewPriority = 0;
 
 // 0x0094E088
 SoundMgr::SingletonDisposer_* SoundMgr::s_pSingletonDisposer = NULL;
@@ -1172,24 +1167,24 @@ namespace {
 // 0x006B44E0 (name is ours)
 void StopFirstSoundCallback(nw::snd::SoundHandle& handle)
 {
-    if (!s_IsCallbackDone) {
+    if (!SoundMgr::s_IsCallbackDone) {
         handle.Stop(0);
-        s_IsCallbackDone = true;
+        SoundMgr::s_IsCallbackDone = true;
     }
 }
 
 // 0x006B4844 (name is ours)
 void StopLowerPriorityCallback(nw::snd::SoundHandle& handle)
 {
-    if (s_IsCallbackDone) {
+    if (SoundMgr::s_IsCallbackDone) {
         return;
     }
     s32 priority = handle.m_pSound->m_Priority;
-    if (priority < s_NewPriority || (priority == s_NewPriority && s_IsStopEqual)) {
+    if (priority < SoundMgr::s_NewPriority || (priority == SoundMgr::s_NewPriority && SoundMgr::s_IsStopEqual)) {
         handle.Stop(0);
-        s_IsPlayerFull = false;
+        SoundMgr::s_IsPlayerFull = false;
     }
-    s_IsCallbackDone = true;
+    SoundMgr::s_IsCallbackDone = true;
 }
 } // namespace
 

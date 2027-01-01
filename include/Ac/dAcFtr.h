@@ -17,7 +17,7 @@
 #include "math/dAngle16.h"
 #include "netgame/netgame_Api.h"
 #include "nn/math/math_MTX34.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Sv/dSvFgName.h"
 #include "item/item_Api.h"
 
@@ -301,11 +301,11 @@ public:
         }
 
         u32 num;                                // 0x00
-        nn::math::VEC3 center;                  // 0x04 the world position of the first unit
+        ssys::ma::Vec3 center;                  // 0x04 the world position of the first unit
         u32 extraNum;                           // 0x10
         Unit units[UNIT_NUM];                   // 0x14
         Unit extraUnits[EXTRA_UNIT_NUM];        // 0x5C the units next to SHAPE_3X2 while it is turned
-        nn::math::VEC3 positions[UNIT_NUM];     // 0x6C
+        ssys::ma::Vec3 positions[UNIT_NUM];     // 0x6C
     };
 
     // the items on top of the furniture (four places)
@@ -315,7 +315,7 @@ public:
         ~Slot(); // 0x00575FB4
 
         SvFgName item;            // 0x00
-        nn::math::VEC3 position;  // 0x04 in the space of the furniture
+        ssys::ma::Vec3 position;  // 0x04 in the space of the furniture
         u8 index;                 // 0x10
         s16 objectIndex;          // 0x12 the field object of the item (-1: none)
     };
@@ -393,7 +393,7 @@ public:
     {
         s16 index;             // 0x0 the index of the parent (-1: none)
         s16 angle;             // 0x2 the turn against the parent
-        nn::math::VEC3 offset; // 0x4 in the space of the parent
+        ssys::ma::Vec3 offset; // 0x4 in the space of the parent
     };
     // the furniture on top of this one
     struct Children
@@ -409,7 +409,7 @@ public:
     {
         Unknown804(); // 0x005720C4
 
-        nn::math::VEC3 position; // 0x0
+        ssys::ma::Vec3 position; // 0x0
         u8 unknownC;             // 0xC
         s16 unknownE;            // 0xE
     };
@@ -457,7 +457,7 @@ public:
     // (AcFtrAudio) the stereo is switched on in the state (the base: false)
     virtual bool IsMusicOnState(u32 state); // 0x0075206C slot 0x9C
     // the player pushes against the box (MoveBg slot 0x08; object: the actor of the movement test)
-    void OnTouch(const nn::math::VEC3* direction, void* object, u32 flags, f32 radius); // 0x0057591C slot 0xA0
+    void OnTouch(const ssys::ma::Vec3* direction, void* object, u32 flags, f32 radius); // 0x0057591C slot 0xA0
     // 0x007727C8 (thunk 104)
     // the hooks of the steps of Initialize (true: done)
     virtual bool OnStartInitialize(); // 0x0057504C slot 0xA4
@@ -502,24 +502,24 @@ public:
     bool IsOn(); // 0x007510AC
     bool IsTheremin(); // 0x007510B8
     bool IsWallItem(); // 0x007510D0
-    void GetUnits(FtrUnitList* out, const nn::math::VEC3* offset, const math::Angle16* angle,
+    void GetUnits(FtrUnitList* out, const ssys::ma::Vec3* offset, const math::Angle16* angle,
                                   nn::math::MTX34* mtx); // 0x007510E4
     bool IsRoomParamFlag2(); // 0x007518B0
     const SvFgName* GetOrientedItem(); // 0x007518CC
     bool IsChair21(); // 0x00751998
     u8 GetRoomParam0(); // 0x007519B0
-    const nn::math::VEC3* GetCenterPosition(); // 0x007519D4
+    const ssys::ma::Vec3* GetCenterPosition(); // 0x007519D4
     bool IsChair16Or17(); // 0x00751A48
-    void GetDrawMatrix(nn::math::MTX34* out, const nn::math::VEC3* offset,
+    void GetDrawMatrix(nn::math::MTX34* out, const ssys::ma::Vec3* offset,
                                        const math::Angle16* angle); // 0x00751A64
-    void GetDrawTranslation(nn::math::VEC3* out); // 0x00751D5C
+    void GetDrawTranslation(ssys::ma::Vec3* out); // 0x00751D5C
     u8 GetPlaceType(); // 0x00751D80
     bool IsChair15(); // 0x00751D88
     bool IsChair17Or18(); // 0x00751DA0
-    void MulMatrix(nn::math::VEC3* out, const nn::math::VEC3* v); // 0x00751DC4
+    void MulMatrix(ssys::ma::Vec3* out, const ssys::ma::Vec3* v); // 0x00751DC4
     u8 GetParamKind(); // 0x00751DD8
     u16 GetAngle(); // 0x00751DFC
-    void GetRotatedSize(nn::math::VEC3* out); // 0x00751E38
+    void GetRotatedSize(ssys::ma::Vec3* out); // 0x00751E38
     bool IsRoomParamFlag3(); // 0x00751ED0
     bool HasItemOnTop(); // 0x00751EEC
     u32 GetQuarter(); // 0x00751FB8
@@ -533,14 +533,14 @@ public:
     // the furniture carries other furniture (layer 0 and type 1)
     bool CanCarry(); // 0x0075225C
     // the unit of the furniture on the field (false: not placed)
-    bool GetPlacedUnit(s32* x, s32* z, const nn::math::VEC3* offset,
+    bool GetPlacedUnit(s32* x, s32* z, const ssys::ma::Vec3* offset,
                                        const math::Angle16* angle); // 0x00752298
     bool IsChair20(); // 0x00752400
     // mode: WorldPositionMode
-    void GetWorldPosition(nn::math::VEC3* out, u32 mode); // 0x0075242C
+    void GetWorldPosition(ssys::ma::Vec3* out, u32 mode); // 0x0075242C
     bool IsPreviewPlace(); // 0x0075251C
     ssys::ma::HeapAllocator* GetSoundAllocator(); // 0x00752530
-    void GetSize(nn::math::VEC3* out); // 0x00752594
+    void GetSize(ssys::ma::Vec3* out); // 0x00752594
     bool IsSmallStage(); // 0x007526C0
     // the same item stood on the unit in the field of the stage and of the stage before (the fossils of the tour)
     bool IsSameInPreviousStage(); // 0x00752714
@@ -557,7 +557,7 @@ public:
     u8 GetLayer(); // 0x00752A3C
     bool IsChair11Or18(); // 0x00752A4C
     bool IsChair12(); // 0x00752A68
-    void GetMatrix(nn::math::MTX34* out, const nn::math::VEC3* offset, const math::Angle16* angle,
+    void GetMatrix(nn::math::MTX34* out, const ssys::ma::Vec3* offset, const math::Angle16* angle,
                                    bool isFull); // 0x00752A80
     f32 GetTopHeight(); // 0x00752D1C
     u8 GetFtrType(); // 0x00752D50
@@ -581,11 +581,11 @@ public:
     }
 
     // --- the functions of the file
-    bool IsCulled(const nn::math::VEC3* position); // 0x0056F0AC
+    bool IsCulled(const ssys::ma::Vec3* position); // 0x0056F0AC
     void SetAudioKind(u32 kind); // 0x0056F190
     void SetupLight(); // 0x0056F9C0
-    void UpdateShadow(const nn::math::VEC3* position); // 0x0056FCA0
-    u32 GetUnitInfo(const nn::math::VEC3* offset, const math::Angle16* angle); // 0x0056FE34
+    void UpdateShadow(const ssys::ma::Vec3* position); // 0x0056FCA0
+    u32 GetUnitInfo(const ssys::ma::Vec3* offset, const math::Angle16* angle); // 0x0056FE34
     bool SetupRemake(nw::os::IAllocator* allocator); // 0x0056FF7C
     bool CanRotate(const math::Angle16* angle, bool isOnTable); // 0x00570550
     bool CanRotateOnTable(const math::Angle16* angle); // 0x005705BC
@@ -595,7 +595,7 @@ public:
     void UpdateLight(); // 0x0057102C
     f32 GetAnimFrame(); // 0x005711E4
     FtrModelBank* GetModelBank(); // 0x00571234
-    bool UpdateAnims(u32 mask, f32 speed); // 0x005712D8
+    bool UpdateAnims(f32 speed, u32 mask); // 0x005712D8
     // (the callers in ftr/dFtrApi.cpp pass an argument that is not used)
     bool SetStateSold(u32 unused); // 0x005713D0
     bool SetState(u32 state); // 0x005713D8
@@ -633,7 +633,7 @@ public:
     void PlayAnim(u32 index, u32 playMode, s32 frame, f32 speed, u32 mask); // 0x00573508
     void ClampAnimFrames(u32 mask, f32 frame); // 0x0057371C
     void ChangeSkeletalAnim(nw::anim::res::ResAnim anim, u32 playMode, f32 speed, f32 frame); // 0x005737E0
-    static bool IsFreeOfActors(const nn::math::VEC3* position, bool checkNpcs); // 0x0057384C
+    static bool IsFreeOfActors(const ssys::ma::Vec3* position, bool checkNpcs); // 0x0057384C
     void DrawSlots(); // 0x00573A38
     bool BeginUnknown10(); // 0x00573A94
     void UpdateBgRegistration(); // 0x00573A9C
@@ -651,29 +651,29 @@ public:
     bool BeginVanish(); // 0x00574518
     // m_IsOn is switched (A at the furniture; false: m_IsLocked)
     bool Switch(); // 0x00574594
-    void GetDrawPosition(nn::math::VEC3* out); // 0x005745D4
+    void GetDrawPosition(ssys::ma::Vec3* out); // 0x005745D4
     void UpdateStop(); // 0x00574714
     bool BeginTalking(); // 0x00574718 (the state STATE_TALK; BeginTalk is a slot of ObjTalkRecept)
     void ResetUnitCache(); // 0x0057475C
     f32 GetMaxAnimFrames(u32 index, u32 mask); // 0x0057476C
-    void AlignToTarget(const nn::math::VEC3* target, bool force); // 0x00574884
+    void AlignToTarget(const ssys::ma::Vec3* target, bool force); // 0x00574884
     bool BeginStop(); // 0x005748C0
     void PlayFossilRight(); // 0x005748D0
     void PlayHammockIn(); // 0x00574AF4
     void UpdateAppeared(); // 0x00574B18
     void PlayHammockOut(); // 0x00574C50
     bool BeginAppeared(); // 0x00574CAC
-    void CalcPosition(nn::math::VEC3* out); // 0x00574CC8
+    void CalcPosition(ssys::ma::Vec3* out); // 0x00574CC8
     void SetAudioIgnoreMaster(bool isIgnoreMaster); // 0x00575054
     void PlayAnimsFromEnd(u32 index, u32 playMode, u32 mask, f32 speed); // 0x00575070
     bool ChangeSkeletalAnimToEnd(nw::anim::res::ResAnim anim, u32 playMode, f32 speed); // 0x00575218
-    void AlignToTarget2X1(const nn::math::VEC3* target, bool force); // 0x00575274
-    void AlignToTarget3X2(const nn::math::VEC3* target, bool force); // 0x00575528
+    void AlignToTarget2X1(const ssys::ma::Vec3* target, bool force); // 0x00575274
+    void AlignToTarget3X2(const ssys::ma::Vec3* target, bool force); // 0x00575528
     void RegisterBg(); // 0x00576CB0
-    void UpdateUnits(bool flag, const nn::math::VEC3* offset, math::Angle16 angle, bool updateIndex); // 0x0057630C
-    void MoveBy(const nn::math::VEC3* offset, math::Angle16 angle, bool updateCache, bool detach); // 0x00576AAC
-    bool CanPlaceAt(const nn::math::VEC3* offset, const math::Angle16* angle, bool flag); // 0x00576D68
-    bool CanPlaceAt(const nn::math::VEC3* offset); // 0x005775E0
+    void UpdateUnits(bool flag, const ssys::ma::Vec3* offset, math::Angle16 angle, bool updateIndex); // 0x0057630C
+    void MoveBy(const ssys::ma::Vec3* offset, math::Angle16 angle, bool updateCache, bool detach); // 0x00576AAC
+    bool CanPlaceAt(const ssys::ma::Vec3* offset, const math::Angle16* angle, bool flag); // 0x00576D68
+    bool CanPlaceAt(const ssys::ma::Vec3* offset); // 0x005775E0
     void RemoveUnits(bool flag, bool alsoLayer1); // 0x005775F8
     void UpdateBg(); // 0x00577DA8
     void SetLightOn(bool isOn, bool keepPrevious); // 0x00577EF8
@@ -708,8 +708,8 @@ public:
     g3d::SkeletalModel m_Model;                       // 0x1B4
     ftr::ResLoader m_ResLoader;                       // 0x1C0
     g3d::MorphSkeletalAnim m_SkeletalAnim;            // 0x2C8
-    nn::math::VEC3 m_CenterPosition;                  // 0x2E0 the center of the model on the floor
-    nn::math::VEC3 m_Scale;                           // 0x2EC
+    ssys::ma::Vec3 m_CenterPosition;                  // 0x2E0 the center of the model on the floor
+    ssys::ma::Vec3 m_Scale;                           // 0x2EC
     u64 m_MusicStartTime; // 0x2F8 (SetMusicState)
     AudioObjFurnitureBase* m_pAudio;                  // 0x300
     s32 m_FtrIndex;                                   // 0x304 the index of the furniture actor (-1: none)
@@ -728,19 +728,19 @@ public:
     g3d::MaterialAnim m_MaterialAnim;                 // 0x57C
     g3d::VisibilityAnim m_VisibilityAnim;             // 0x59C
     f32 m_BgScale;                                    // 0x5B4 grows to 1 (the box of the background)
-    nn::math::VEC3 m_ShadowSize;                      // 0x5B8
+    ssys::ma::Vec3 m_ShadowSize;                      // 0x5B8
     graphic::Shadow* m_pShadow;                       // 0x5C4
     u16 m_RotateWait;                                 // 0x5C8
     u8 _5CA[2];
-    nn::math::VEC3 m_AlignOffset2X1;                  // 0x5CC
-    nn::math::VEC3 m_AlignOffset3X2;                  // 0x5D8
+    ssys::ma::Vec3 m_AlignOffset2X1;                  // 0x5CC
+    ssys::ma::Vec3 m_AlignOffset3X2;                  // 0x5D8
     BsFtrMgr::CreateFtrArg m_CreateArg;               // 0x5E4
     const item::ParamItemEntry* m_pEntry;             // 0x5F0
     const u8* m_pRoomParam;                           // 0x5F4 the room parameters of the item (Func5360C8)
     u8 m_State;                                       // 0x5F8 State
     u8 m_MoveToken;                                   // 0x5F9 the owner of BsFtrMgr::s_CommonModel
     u8 _5FA[2];
-    nn::math::VEC3 m_MoveTarget;                      // 0x5FC
+    ssys::ma::Vec3 m_MoveTarget;                      // 0x5FC
     math::Angle16 m_TargetAngle;                      // 0x608
     u8 _60A[2];
     ParentLink m_ParentLink;                          // 0x60C
@@ -757,21 +757,21 @@ public:
     s16 m_BounceSpeed;                                // 0x78C
     u8 _78E[2];
     f32 m_BounceAmplitude;                            // 0x790
-    nn::math::VEC3 m_AppearPosition;                  // 0x794
+    ssys::ma::Vec3 m_AppearPosition;                  // 0x794
     u8 _7A0[2];
     bool m_WasOn;                                     // 0x7A2 m_IsOn of the last frame
     bool m_IsOn;                                      // 0x7A3
     bool m_IsLocked;                                  // 0x7A4 it cannot be turned or switched
     bool m_CanSwitch;                                 // 0x7A5
     u8 _7A6[2];
-    nn::math::VEC3 m_HangupPosition;                  // 0x7A8 (wall items in shops)
+    ssys::ma::Vec3 m_HangupPosition;                  // 0x7A8 (wall items in shops)
     u8 m_Layer;                                       // 0x7B4
     u8 _7B5[3];
     f32 m_IndoorScale;                                // 0x7B8
     s32 m_7BC;                                        // 0x7BC (the derived classes)
-    nn::math::VEC3 m_7C0;                             // 0x7C0
-    nn::math::VEC3 m_7CC;                             // 0x7CC
-    nn::math::VEC3 m_7D8;                             // 0x7D8
+    ssys::ma::Vec3 m_7C0;                             // 0x7C0
+    ssys::ma::Vec3 m_7CC;                             // 0x7CC
+    ssys::ma::Vec3 m_7D8;                             // 0x7D8
     u16 m_7E4;                                        // 0x7E4
     u8 m_7E6;                                         // 0x7E6 (passed to Func1501D8)
     u8 _7E7;
@@ -787,7 +787,7 @@ public:
     f32 m_BaseHeight;                                 // 0x800
     Unknown804 m_804[2];                              // 0x804
     u32 m_FinalizeFrames;                             // 0x824
-    nn::math::VEC3 m_TalkPosition;                    // 0x828
+    ssys::ma::Vec3 m_TalkPosition;                    // 0x828
 };
 ASSERT_OFFSET(AcFtr, m_Model, 0x1B4);
 ASSERT_OFFSET(AcFtr, m_SkeletalAnim, 0x2C8);

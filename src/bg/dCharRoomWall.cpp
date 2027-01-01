@@ -1,4 +1,5 @@
 #include "bg/dCharRoom.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsCamera.h"
 #include "Other/dHeapInit.h"
 #include "Sv/dSvBgName.h"
@@ -169,12 +170,12 @@ void CharRoomWall::Calc()
             continue;
         }
         const nn::math::MTX34& world = part.m_Model.GetWorldTransform().m_TransformMatrix;
-        const nn::math::VEC3 position(world.m[0][3], world.m[1][3], world.m[2][3]);
+        const ssys::ma::Vec3 position(world.m[0][3], world.m[1][3], world.m[2][3]);
         const u8 alpha = static_cast<u32>(Func766E80(camera, &position, part.m_FadeAngle) * 255.0f);
         g3d::SetConstantColor(part.m_pFadeMaterial, 1, -1, -1, -1, alpha);
         part.m_IsVisible = true;
         const nn::math::VEC3_& eye = camera->m_pCamera->m_Eye;
-        nn::math::VEC3 toEye(eye.x - part.m_Position.x, eye.y - part.m_Position.y, eye.z - part.m_Position.z);
+        ssys::ma::Vec3 toEye(eye.x - part.m_Position.x, eye.y - part.m_Position.y, eye.z - part.m_Position.z);
         ssys::ma::NormalizeIfPossible(&toEye);
         const f32 dot = part.m_Normal.x * toEye.x + part.m_Normal.y * toEye.y + part.m_Normal.z * toEye.z;
         if (alpha == 0 && dot < 0.001f) {

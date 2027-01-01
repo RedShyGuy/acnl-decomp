@@ -1,4 +1,5 @@
 #include "Bs/dBsSvDemo.h"
+#include "Bs/dBsNpcMgr.h"
 #include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 
@@ -174,7 +175,8 @@ void BsSvDemo::Enter_LockFailed()
 // 0x006A2D34 (name is ours)
 void BsSvDemo::Enter_WaitQuestion()
 {
-    if (stage::GetCurrent() == stage::NAME_RESET_MONITORING_CENTER || g_Byte0x951155 || g_Unknown951157) {
+    if (stage::GetCurrent() == stage::NAME_RESET_MONITORING_CENTER || BsNpcMgr::s_Unknown951155 ||
+        BsNpcMgr::s_Unknown951157) {
         StartMessage(SYS_SAVE_MENU_NO_CONTINUE);
         unk_0xBC = 1;
     } else {

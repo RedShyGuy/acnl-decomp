@@ -1,4 +1,5 @@
 #include "Ac/dAcSimpleTalkBase.h"
+#include "ssys/ma/dVec3.h"
 #include "field/dFdInfo.h"
 #include "Other/dObjTalkRecept.h"
 
@@ -59,8 +60,8 @@ bool AcSimpleTalkBase::vf_0x4C(DemoActor* actor)
         if (position == NULL) {
             return false;
         }
-        nn::math::VEC3 min;
-        nn::math::VEC3 max;
+        ssys::ma::Vec3 min;
+        ssys::ma::Vec3 max;
         FdInfo::ToCenterWorld(&min, m_Area.minX, m_Area.minZ);
         FdInfo::ToCenterWorld(&max, m_Area.maxX, m_Area.maxZ);
         min.x -= FdInfo::UNIT_WORLD_SIZE_HALF_XF;

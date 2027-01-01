@@ -18,9 +18,9 @@ void nn::nex::_DDL_UpdateMatchmakeSessionParam::Add(nn::nex::Message* pMessage, 
     }
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_GatheringId), sizeof(u32));
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_ModificationFlags), sizeof(u32));
-    _Type_qvector<_Type_uint32>::AddInline(pMessage, data.m_Attributes);
+    _Type_qvector<_Type_uint32>::Add(pMessage, data.m_Attributes);
     *pMessage << data.m_IsOpenParticipation;
-    _Type_qvector<_Type_byte>::AddInline(pMessage, data.m_ApplicationBuffer);
+    _Type_qvector<_Type_byte>::Add(pMessage, data.m_ApplicationBuffer);
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_ProgressScore), sizeof(u8));
     _DDL_MatchmakeParam::Add(pMessage, data.m_MatchmakeParam);
     u64 startedTime = data.m_StartedTime;

@@ -44,7 +44,7 @@ const BsMenuBorrowThingList::Info BsMenuBorrowThingList::s_StateInfos[4] = {
 // 0x00325C90 (name is ours)
 void BsMenuBorrowThingList::RequestClose()
 {
-    ChangeInline(&BsMenuBorrowThingList::State_Out);
+    Change(&BsMenuBorrowThingList::State_Out);
 }
 
 // 0x00325DA8 (name from the table)
@@ -76,7 +76,7 @@ void BsMenuBorrowThingList::State_In()
 {
     if (m_InAnim.IsDone()) {
         m_Layout.UnbindAnimation(&m_InAnim, m_Layout.FindGroup("G_inout_00"), false);
-        ChangeInline(&BsMenuBorrowThingList::State_Neutral);
+        Change(&BsMenuBorrowThingList::State_Neutral);
         return;
     }
     m_InAnim.IncreaseFrame();
@@ -113,7 +113,7 @@ void BsMenuBorrowThingList::State_Out()
     if (m_OutAnim.IsDone()) {
         m_Layout.UnbindAnimation(&m_OutAnim, m_Layout.FindGroup("G_inout_00"), false);
         StopSelf();
-        ChangeInline(&BsMenuBorrowThingList::State_Idle);
+        Change(&BsMenuBorrowThingList::State_Idle);
         return;
     }
     m_OutAnim.IncreaseFrame();

@@ -1,4 +1,5 @@
 #include "Ac/dAcFishFieldBase.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcFsFdShadow.h"
 #include "Bs/dBsFishFieldMgr.h"
 #include "Bs/dBsFishFieldMgrExtern.h"
@@ -13,10 +14,10 @@
 
 // (the scales are set by the static initializer of the file)
 // 0x009851EC
-nn::math::VEC3 AcFishFieldBase::s_ShadowScales[8] = {
-    nn::math::VEC3(0.3f, 0.3f, 0.3f),  nn::math::VEC3(0.4f, 0.4f, 0.45f), nn::math::VEC3(0.5f, 0.5f, 0.65f),
-    nn::math::VEC3(0.6f, 0.6f, 0.8f),  nn::math::VEC3(0.8f, 0.7f, 1.0f),  nn::math::VEC3(0.8f, 0.7f, 1.2f),
-    nn::math::VEC3(0.3f, 0.3f, 1.1f),  nn::math::VEC3(0.9f, 1.0f, 1.4f),
+ssys::ma::Vec3 AcFishFieldBase::s_ShadowScales[8] = {
+    ssys::ma::Vec3(0.3f, 0.3f, 0.3f),  ssys::ma::Vec3(0.4f, 0.4f, 0.45f), ssys::ma::Vec3(0.5f, 0.5f, 0.65f),
+    ssys::ma::Vec3(0.6f, 0.6f, 0.8f),  ssys::ma::Vec3(0.8f, 0.7f, 1.0f),  ssys::ma::Vec3(0.8f, 0.7f, 1.2f),
+    ssys::ma::Vec3(0.3f, 0.3f, 1.1f),  ssys::ma::Vec3(0.9f, 1.0f, 1.4f),
 };
 // 0x0079A638 (static initializer)
 
@@ -218,7 +219,7 @@ u32 AcFishFieldBase::GetInitialState()
 }
 
 // 0x0027DE64 (name is ours)
-const nn::math::VEC3* AcFishFieldBase::GetShadowScale(u8 size)
+const ssys::ma::Vec3* AcFishFieldBase::GetShadowScale(u8 size)
 {
     if (size >= 8) {
         return &s_ShadowScales[FISH_SHADOW_MEDIUM];
@@ -233,7 +234,7 @@ bool AcFishFieldBase::Hook()
 }
 
 // 0x0027DE88 (name is ours)
-f32 AcFishFieldBase::GetSwimHeight(const nn::math::VEC3& position, u8 id)
+f32 AcFishFieldBase::GetSwimHeight(const ssys::ma::Vec3& position, u8 id)
 {
     f32 depth = GetShadowScale(GetShadowSize(id))->y * 1.5f;
     if (depth > 1.0f) {
@@ -317,7 +318,7 @@ void AcFishFieldBase::GiveBack(u8 /* player */)
 }
 
 // 0x0027E0C8 (name is ours)
-void AcFishFieldBase::PlaceFromNet(nn::math::VEC3* /* position */, math::Angle16Vec3* rotation, u8 /* id */)
+void AcFishFieldBase::PlaceFromNet(ssys::ma::Vec3* /* position */, math::Angle16Vec3* rotation, u8 /* id */)
 {
     rotation->x.value = 0;
     rotation->y.value = 0;

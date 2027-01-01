@@ -1,4 +1,5 @@
 #include "Npc/dNpcDemoDollTalkRecept.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcNpc.h"
 #include "Bs/dBsBalloonChatExtern.h"
 #include "Bs/dBsNpcMgrExtern.h"
@@ -49,9 +50,9 @@ const f32 PUT_AWAY_SOUND_FRAME = 9.0f;
 const u32 SPECIAL_NUM = 72;
 
 // the NPC plays the animation / waits / turns to the angle
-inline void PlayAnim(AcNpc* npc, u16 animId)
+inline void PlayAnim(AcNpc* npc, u32 animId)
 {
-    npc->m_Action.RequestState13(0, animId, 2, 0.0f, g_Unknown8816A4, 0);
+    npc->m_Action.RequestState13(0, animId, 0.0f, g_Unknown8816A4, 2, 0);
 }
 
 inline void PlayWait(AcNpc* npc)
@@ -218,7 +219,7 @@ s32 NpcDemoDollTalkRecept::RunCommands(const CommandRange* range, const Command*
             }
             switch (GetEventState()) {
             case 0: {
-                nn::math::VEC3 position;
+                ssys::ma::Vec3 position;
                 FdInfo::ToCenterWorldWithUnitHeight(&position, place.x, place.z);
                 npc->m_Action.RequestState1(0, &position, &g_Unknown9547DC, 0, NpcAction::ARRIVE_DISTANCES[0]);
                 NextEventState();
@@ -228,7 +229,7 @@ s32 NpcDemoDollTalkRecept::RunCommands(const CommandRange* range, const Command*
                 // (not used)
                 s32 x;
                 s32 z;
-                FdInfo::ToUnit(x, z, static_cast<const nn::math::VEC3&>(npc->m_Position));
+                FdInfo::ToUnit(x, z, static_cast<const ssys::ma::Vec3&>(npc->m_Position));
                 if (!npc->m_Action.m_IsInterruptible) {
                     return result;
                 }
@@ -250,7 +251,7 @@ s32 NpcDemoDollTalkRecept::RunCommands(const CommandRange* range, const Command*
             if (GetEventState() != 0) {
                 return result;
             }
-            nn::math::VEC3 position;
+            ssys::ma::Vec3 position;
             FdInfo::ToCenterWorldWithUnitHeight(&position, place.x, place.z);
             math::Angle16 angle;
             angle.value = place.angle;
@@ -501,7 +502,7 @@ bool NpcDemoDollTalkRecept::DollItemCtrl::UpdatePass(NpcDemoDollTalkRecept* owne
         }
         break;
     case 2:
-        if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, 0.0f)) {
+        if (model->IsAnimFramePassed(0.0f, HumanModel::ANIM_SLOT_BODY)) {
             AcNpc* receiver = owner->GetNpc(event->receiver);
             if (receiver != NULL) {
                 BsHandItem::s_pInstance->StartNpcToNpc(event->handIndex, &m_Item, giver, receiver, receiver,
@@ -589,7 +590,7 @@ bool NpcDemoDollTalkRecept::DollItemCtrl::UpdatePutAway(NpcDemoDollTalkRecept* o
         m_IsItemDone = true;
         return true;
     }
-    if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, PUT_AWAY_SOUND_FRAME)) {
+    if (model->IsAnimFramePassed(PUT_AWAY_SOUND_FRAME, HumanModel::ANIM_SLOT_BODY)) {
         receiver->m_Audio.StartSound(SE_ACT_ITEM_CMN_PUT_IN);
     }
     return false;
@@ -610,7 +611,7 @@ bool NpcDemoDollTalkRecept::DollItemCtrl::BeginPassCoffee(NpcDemoDollTalkRecept*
                                            BsHandItem::Item::HOLD_KIND_HAND, m_pDrawer);
     BsHandItem* handItem = BsHandItem::s_pInstance;
     handItem->m_HasFreePosition = true;
-    handItem->m_FreePosition = nn::math::VEC3(218.0f, 28.0f, 336.0f);
+    handItem->m_FreePosition = ssys::ma::Vec3(218.0f, 28.0f, 336.0f);
     m_Step = 0;
     return true;
 }
@@ -636,7 +637,7 @@ bool NpcDemoDollTalkRecept::DollItemCtrl::UpdatePassCoffee(NpcDemoDollTalkRecept
     switch (m_Step) {
     case 0:
         if (model->m_AnimIds[HumanModel::ANIM_SLOT_BODY] == HumanAnimName::CAFE_PASS_1) {
-            if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, COFFEE_PASS_FRAME)) {
+            if (model->IsAnimFramePassed(COFFEE_PASS_FRAME, HumanModel::ANIM_SLOT_BODY)) {
                 if (owner->GetNpc(event->receiver) == NULL) {
                     return false;
                 }

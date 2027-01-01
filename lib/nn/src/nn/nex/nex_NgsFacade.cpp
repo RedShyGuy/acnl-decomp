@@ -48,7 +48,7 @@ void nn::nex::NgsFacade::OnPreTerminate(nn::nex::CallContext* pContext, const nn
 // 0x003D6B38
 void nn::nex::NgsFacade::StartTerminate(nn::nex::CallContext* pContext)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (!pContext->InitiateCall()) {
         return;
     }
@@ -61,7 +61,7 @@ void nn::nex::NgsFacade::StartTerminate(nn::nex::CallContext* pContext)
     }
     m_pTerminateJob = new JobTerminate(this, pContext->m_Id);
     m_pTerminateJob->AcquireRef();
-    Scheduler::GetInstance()->Queue(m_pTerminateJob, false);
+    Core::GetScheduler()->Queue(m_pTerminateJob, false);
 }
 
 // 0x003D6CC4 | fefates:bytes [tier B]
@@ -124,7 +124,7 @@ nn::nex::qResult nn::nex::NgsFacade::LoginAndRequestAuthenticationTokenImpl(nn::
     pJob->m_StartTime = Time::GetTime();
     pJob->SetStep(StepSequenceJob::Step(&JobLogin::StepFirst, ""));
     m_pLoginJob->AcquireRef();
-    Scheduler::GetInstance()->Queue(m_pLoginJob, false);
+    Core::GetScheduler()->Queue(m_pLoginJob, false);
     return qResult(RESULT_SUCCESS);
 }
 

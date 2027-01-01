@@ -11,7 +11,7 @@
 namespace nw {
 namespace lyt {
 // 0x00976168 (name is ours)
-const PaneTypeInfo nw::lyt::Picture::s_TypeInfo(&Pane::s_TypeInfo);
+const ut::TypeInfo nw::lyt::Picture::s_TypeInfo(&Pane::s_TypeInfo);
 
 // sets s_TypeInfo
 // 0x00793010 (static initializer)
@@ -54,7 +54,7 @@ nw::lyt::Picture::~Picture()
 }
 
 // 0x0073E394 slot 0x08 (name is ours)
-const PaneTypeInfo* nw::lyt::Picture::GetRuntimeTypeInfo() const
+const ut::TypeInfo* nw::lyt::Picture::GetRuntimeTypeInfo() const
 {
     return &s_TypeInfo;
 }

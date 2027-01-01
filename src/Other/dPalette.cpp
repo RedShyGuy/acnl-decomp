@@ -1,4 +1,5 @@
 #include "Other/dPalette.h"
+#include "ssys/ma/dVec3.h"
 
 #include "Bs/dBsMenuEdit.h"
 #include "Other/dFormatBuffer.h"
@@ -321,7 +322,7 @@ void Palette::UpdatePickTouch()
         PickerBase* picker = m_pPickers[i];
         nn::math::MTX34 inverse;
         nn::math::ARMv6::MTX34InverseAsm(&inverse, &picker->m_pPicture->m_GlbMtx);
-        const nn::math::VEC3 touch(pos.x, pos.y, 0.0f);
+        const ssys::ma::Vec3 touch(pos.x, pos.y, 0.0f);
         nn::math::ARMv6::VEC3TransformAsm(&picker->m_Cursor, &inverse, &touch);
         const nw::ut::Rect rect = picker->m_pPicture->GetPaneRect();
         if (!(rect.left < picker->m_Cursor.x && picker->m_Cursor.x < rect.right)) {

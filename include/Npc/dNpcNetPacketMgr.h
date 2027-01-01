@@ -49,15 +49,7 @@ public:
             _7[1] = 0;
         }
 
-        // nobody owns the record (stage: none; inline in NpcNetPacketMgr, the other files call the copy Clear)
-        inline void ClearInline()
-        {
-            owner = netgame::PLAYER_NO_INVALID;
-            player = netgame::PLAYER_NO_INVALID;
-            state = STATE_0;
-            counter = 0;
-            stage = ::stage::NAME_MAX;
-        }
+        // nobody owns the record (stage: none)
         void Clear(); // 0x002069EC
         // nobody owns the record (inline, the copy lies in another file)
         void Reset(); // 0x00206A10

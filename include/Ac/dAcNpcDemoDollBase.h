@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcNpc.h"
 
 class NpcDemoDollTalkRecept;
@@ -55,7 +56,7 @@ public:
 
     static Sequence s_Sequence;
 
-    nn::math::VEC3 m_StartPosition; // 0xB0C
+    ssys::ma::Vec3 m_StartPosition; // 0xB0C
     u16 m_SequenceStep;             // 0xB18 SequenceStep
     bool m_HasSequence;             // 0xB1A the doll owns the recept of the sequence
     bool m_IsSitting;               // 0xB1B on a chair (EndInitialize of the derived classes)

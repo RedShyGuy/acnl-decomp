@@ -167,7 +167,7 @@ oml::framework::Result AcNpcDemoDollBase::UpdateInitialize()
 // 0x0010B92D
 bool AcNpcDemoDollBase::StartInitialize()
 {
-    m_StartPosition = static_cast<const nn::math::VEC3&>(m_Position);
+    m_StartPosition = static_cast<const ssys::ma::Vec3&>(m_Position);
     if (!AcNpc::StartInitialize()) {
         return false;
     }

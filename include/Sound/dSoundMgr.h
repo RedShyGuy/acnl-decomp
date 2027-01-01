@@ -479,7 +479,12 @@ public:
     // the pause reasons of each player
     static const u32 s_PlayerPauseMasks[PLAYER_NUM];
     static s16 s_NextSoundValue;
+    // the state of the callbacks over the sounds of a player
+    static bool s_IsPlayerFull;
+    static bool s_IsCallbackDone;
+    static bool s_IsStopEqual;
     static SoundMgr* s_pInstance;
+    static s32 s_NewPriority;
     static SingletonDisposer_* s_pSingletonDisposer;
 
     u32 m_SingletonDisposerBuffer[4];        // 0x000

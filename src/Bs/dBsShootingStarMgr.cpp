@@ -1,4 +1,5 @@
 #include "Bs/dBsShootingStarMgr.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsCamera.h"
 #include "Bs/dBsShootingStarMgrHioNode.h"
 #include "Camera/dCameraBase.h"
@@ -103,16 +104,16 @@ void BsShootingStarMgr::UpdateStar(s32 index)
     if (BsCamera::s_pInstance == NULL) {
         return;
     }
-    nn::math::VEC3 position = m_Positions[index];
-    const nn::math::VEC3& target = BsCamera::s_pInstance->m_pCamera->m_Target;
+    ssys::ma::Vec3 position = m_Positions[index];
+    const ssys::ma::Vec3& target = BsCamera::s_pInstance->m_pCamera->m_Target;
     position.x += target.x;
     position.y += target.y;
     position.z += target.z;
-    nn::math::VEC3 curved;
+    ssys::ma::Vec3 curved;
     const s16 tilt = GetWorldCurvePosition(&curved, position).value;
     nn::math::MTX34 matrix(1.0f, 0.0f, 0.0f, curved.x, 0.0f, 1.0f, 0.0f, curved.y, 0.0f, 0.0f, 1.0f, curved.z);
     ssys::ma::RotateX(&matrix, math::Angle16::Make(static_cast<u16>(tilt)));
-    const nn::math::VEC3 direction(-s_Velocity.x, -s_Velocity.y, -s_Velocity.z);
+    const ssys::ma::Vec3 direction(-s_Velocity.x, -s_Velocity.y, -s_Velocity.z);
     if (m_NormalEffectsA[index].IsAlive()) {
         m_NormalEffectsA[index].SetMatrixRT(&matrix);
         m_NormalEffectsA[index].SetDirectional(&direction);
@@ -182,7 +183,7 @@ oml::framework::Result BsShootingStarMgr::Initialize()
 {
     for (s32 i = 0; i < STAR_NUM; i++) {
         m_Timers[i] = 0;
-        nn::math::VEC3 zero(0.0f, 0.0f, 0.0f);
+        ssys::ma::Vec3 zero(0.0f, 0.0f, 0.0f);
         m_Sounds[i].Start(&zero);
         m_Sounds[i].m_Obj.SetIsNoDistanceEntry(true);
         m_IsSoundRequested[i] = false;
@@ -224,12 +225,12 @@ oml::framework::Result BsShootingStarMgr::Calc()
             m_Timers[i]--;
             if (m_Timers[i] == s_Param.duration - s_Param.delay) {
                 if (BsCamera::s_pInstance != NULL) {
-                    nn::math::VEC3 position = m_Positions[i];
-                    const nn::math::VEC3& target = BsCamera::s_pInstance->m_pCamera->m_Target;
+                    ssys::ma::Vec3 position = m_Positions[i];
+                    const ssys::ma::Vec3& target = BsCamera::s_pInstance->m_pCamera->m_Target;
                     position.x += target.x;
                     position.y += target.y;
                     position.z += target.z;
-                    nn::math::VEC3 curved;
+                    ssys::ma::Vec3 curved;
                     const s16 tilt = GetWorldCurvePosition(&curved, position).value;
                     nn::math::MTX34 matrix(1.0f, 0.0f, 0.0f, curved.x, 0.0f, 1.0f, 0.0f, curved.y, 0.0f, 0.0f, 1.0f, curved.z);
                     ssys::ma::RotateX(&matrix, math::Angle16::Make(static_cast<u16>(tilt)));
@@ -262,8 +263,8 @@ oml::framework::Result BsShootingStarMgr::Calc()
             UpdateStar(i);
         }
         if (BsCamera::s_pInstance != NULL) {
-            nn::math::VEC3 position = m_Positions[i];
-            const nn::math::VEC3& target = BsCamera::s_pInstance->m_pCamera->m_Target;
+            ssys::ma::Vec3 position = m_Positions[i];
+            const ssys::ma::Vec3& target = BsCamera::s_pInstance->m_pCamera->m_Target;
             position.x += target.x;
             position.y += target.y;
             position.z += target.z;

@@ -26,7 +26,7 @@ s32 g_BestFriendIndex = -1;
 // 0x002AE4C4 slot 0x0C
 oml::framework::Result BsMenuFriendChat::Initialize()
 {
-    sys::KeyboardParam& param = sys::g_KeyboardParam;
+    sys::KeyboardParam& param = g_KeyboardParam;
     param._unknown0x004 = 1;
     param._unknown0x115[5] = 0;
     param._unknown0x115[7] = 1;
@@ -35,14 +35,14 @@ oml::framework::Result BsMenuFriendChat::Initialize()
     param.flags = 0;
     param.isNewlineAllowed = false;
     param.isFullWidthMask = false;
-    sys::g_KeyboardKind = sys::KEYBOARD_KIND_FRIEND_CHAT;
+    g_KeyboardKind = sys::KEYBOARD_KIND_FRIEND_CHAT;
     BsMenuMgr::Func6D32A0();
     g_Unknown98D508[0] = SYS_2D_UI_BUTTON_CLOSE;
     g_Unknown98D508[1] = SYS_2D_UI_BUTTON_CHAT_SEND;
     m_Text.clear();
-    sys::g_pInitialText = NULL;
-    sys::g_pTextBuffer = const_cast<wchar_t*>(m_Text.getCString());
-    sys::g_IsBufferOwned = false;
+    g_pInitialText = NULL;
+    g_pTextBuffer = const_cast<wchar_t*>(m_Text.getCString());
+    g_IsBufferOwned = false;
     m_pSkb = static_cast<BsSkb*>(ProcMgr::Create(PROC_BS_SKB, this, 0, PROC_TYPE_BASE));
     BsHandCursor* cursor = BsMenuMgr::Get()->m_pBsHandCursor;
     cursor->m_IsLocked = true;
@@ -61,10 +61,10 @@ oml::framework::Result BsMenuFriendChat::Calc()
         }
         return oml::framework::RESULT_SUCCESS;
     }
-    if (!sys::g_IsFinished) {
+    if (!g_IsFinished) {
         return oml::framework::RESULT_SUCCESS;
     }
-    switch (sys::g_KeyboardParam.result) {
+    switch (g_KeyboardParam.result) {
     case sys::KEYBOARD_RESULT_OK: {
         const s32 index = g_BestFriendIndex;
         netgame::NetGameMgr* mgr = netgame::NetGameMgr::s_pInstance;

@@ -45,7 +45,7 @@ nn::nex::qResult nn::nex::JobHttp::Initialize(unsigned int callContextId, const 
     m_Method = method;
     m_pListener = pListener;
     m_ChunkSize = chunkSize;
-    SetStepInline(&JobHttp::StepStart, "");
+    SetStep(&JobHttp::StepStart, "");
     return qResult(true);
 }
 
@@ -231,7 +231,7 @@ void nn::nex::JobHttp::StepStart()
         CompleteJob(result);
         return;
     }
-    SetStepInline(&JobHttp::StepTransfer, "");
+    SetStep(&JobHttp::StepTransfer, "");
 }
 
 } // namespace nex

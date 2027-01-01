@@ -117,7 +117,8 @@ CatalogBase* (*const BsMenuCatalog::s_CreateLists[LIST_NUM])() = {
 const u8 BsMenuCatalog::s_OrderSenders[5] = {0x23, 0x15, 0x16, 0x17, 0x18};
 
 // 0x00849C90
-const f32 BsMenuCatalog::s_ListKindFrames[LIST_NUM] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 2.0f, 2.0f, 3.0f, 0.0f, 0.0f};
+const f32 BsMenuCatalog::s_ListKindFrames[LIST_NUM] =
+    {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 2.0f, 2.0f, 3.0f, 0.0f, 0.0f};
 
 // 0x00849B40
 const BsMenuCatalog::Info BsMenuCatalog::s_StateInfos[15] = {
@@ -752,13 +753,13 @@ void BsMenuCatalog::Trans_SelectIn()
 void BsMenuCatalog::State_SearchInput()
 {
     if (BsSkb::s_pInstance != NULL || m_pSkb != NULL) {
-        if (m_pSkb != NULL && sys::g_IsFinished) {
+        if (m_pSkb != NULL && g_IsFinished) {
             m_pSkb->OnClose();
             m_pSkb = NULL;
         }
         return;
     }
-    if (sys::g_KeyboardParam.result == sys::KEYBOARD_RESULT_CANCEL || Controller::IsTrig(Controller::B)) {
+    if (g_KeyboardParam.result == sys::KEYBOARD_RESULT_CANCEL || Controller::IsTrig(Controller::B)) {
         ButtonActionControl* control = &m_BookControl;
         control->UnselectCurrent();
         control->ButtonActionControl::Reset();
@@ -822,10 +823,10 @@ void BsMenuCatalog::Trans_SearchInput()
 {
     m_BookNodes[BOOK_BUTTON_SEARCH].ButtonActionNode::ResetSelect();
     if (m_pSkb != NULL) {
-        lyt::g_Unknown95F1A4 = 0;
+        g_Unknown95F1A4 = 0;
         sys::SetFinished(false, sys::KEYBOARD_RESULT_NONE);
     } else {
-        sys::KeyboardParam& param = sys::g_KeyboardParam;
+        sys::KeyboardParam& param = g_KeyboardParam;
         param._unknown0x004 = 1;
         param._unknown0x115[5] = 1;
         param._unknown0x115[6] = 1;
@@ -837,11 +838,11 @@ void BsMenuCatalog::Trans_SearchInput()
         param.maxLength = GetRegionIndex() == REGION_INDEX_AMERICAS || GetRegionIndex() == REGION_INDEX_EUROPE
                               ? SEARCH_MAX_LENGTH_WIDE
                               : SEARCH_MAX_LENGTH;
-        sys::g_KeyboardKind = sys::KEYBOARD_KIND_SEARCH;
+        g_KeyboardKind = sys::KEYBOARD_KIND_SEARCH;
         wchar_t* text = m_pSearch != NULL ? m_pSearch->GetText() : NULL;
-        sys::g_pInitialText = text;
-        sys::g_pTextBuffer = text;
-        sys::g_IsBufferOwned = false;
+        g_pInitialText = text;
+        g_pTextBuffer = text;
+        g_IsBufferOwned = false;
         m_pSkb = static_cast<BsSkb*>(ProcMgr::Create(PROC_BS_SKB, this, 0, static_cast<ProcType>(0)));
         if (m_pSkb != NULL) {
             m_pSkb->m_IsResultUsed = false;

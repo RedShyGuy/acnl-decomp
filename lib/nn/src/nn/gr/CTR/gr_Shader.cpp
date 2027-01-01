@@ -494,6 +494,50 @@ u32* nn::gr::CTR::Shader::MakeLoadCommand_(u32* command, u32 reg, const u32* dat
     return command;
 }
 
+// 0x007279E4 | nintendogs:bytes [confirmed by fefates, mk7dlp] [tier A]
+bool nn::gr::CTR::Shader::SearchBindSymbol(BindSymbol* symbol, const char* name) const
+{
+    const ExeHeader* exe = m_Exes[symbol->m_ShaderType == 1 ? m_GsIndex : m_VsIndex];
+    const char* symbols = At<char>(exe, exe->symbolTableOffset);
+    const UniformEntry* uniforms = At<UniformEntry>(exe, exe->uniformTableOffset);
+    const size_t length = strlen(name);
+    for (u32 i = 0; i < exe->uniformCount; ++i) {
+        const UniformEntry& uniform = uniforms[i];
+        if (strncmp(name, symbols + uniform.symbolOffset, length) != 0) {
+            continue;
+        }
+        // the name may continue with a member ("name.member")
+        const char next = symbols[uniform.symbolOffset + length];
+        if (next != '\0' && next != '.') {
+            continue;
+        }
+
+        symbol->m_Name = symbols + uniform.symbolOffset;
+        symbol->m_Start = static_cast<u8>(uniform.startRegister);
+        symbol->m_End = static_cast<u8>(uniform.endRegister);
+        if (symbol->m_Start >= 0x88) {
+            return false;
+        }
+        if (symbol->m_Start >= 0x78) {
+            symbol->m_Start -= 0x78;
+            symbol->m_End -= 0x78;
+            return symbol->m_SymbolType == 4;
+        }
+        if (symbol->m_Start >= 0x70) {
+            symbol->m_Start -= 0x70;
+            symbol->m_End -= 0x70;
+            return symbol->m_SymbolType == 3;
+        }
+        if (symbol->m_Start >= 0x10) {
+            symbol->m_Start -= 0x10;
+            symbol->m_End -= 0x10;
+            return symbol->m_SymbolType == 2;
+        }
+        return symbol->m_SymbolType == 1;
+    }
+    return false;
+}
+
 } // namespace CTR
 } // namespace gr
 } // namespace nn

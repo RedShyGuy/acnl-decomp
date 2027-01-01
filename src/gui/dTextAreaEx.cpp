@@ -14,14 +14,14 @@
 #include "ssys/ma/dAllocator.h"
 #include "ssys/ma/lyt/lyt_Api.h"
 
-namespace gui {
 // the group of the field
 // 0x0095F188
-const char* TextAreaEx::s_EditGroupName = "G_edit_00";
+static const char* s_EditGroupName = "G_edit_00";
 // the groups of the arrow keys in the key layout
 // 0x0095F1B8
-const char* TextAreaEx::s_ArrowGroupNames[BUTTON_NUM] = {"G_btn_T", "G_btn_B"};
+static const char* s_ArrowGroupNames[gui::TextAreaEx::BUTTON_NUM] = {"G_btn_T", "G_btn_B"};
 
+namespace gui {
 // 0x004F6F20
 void TextAreaEx::DeleteBottomTouch()
 {
@@ -99,9 +99,11 @@ void TextAreaEx::Initialize(lyt::TextAreaEx* textArea, lyt::Object* keyLayout)
         std::sprintf(animName, "%s_select_ok.bclan", arrowName);
         repeatDesc.anims[ButtonBase::ANIM_SLIDE_OUT] = m_pKeyLayout->CreateAnmObject(animName, s_ArrowGroupNames[i]);
         std::sprintf(animName, "%s_touch.bclan", arrowName);
-        repeatDesc.exAnims[ButtonEx::ANIM_EX_5 - ButtonBase::ANIM_NUM] = m_pKeyLayout->CreateAnmObject(animName, s_ArrowGroupNames[i]);
+        repeatDesc.exAnims[ButtonEx::ANIM_EX_5 - ButtonBase::ANIM_NUM] =
+            m_pKeyLayout->CreateAnmObject(animName, s_ArrowGroupNames[i]);
         std::sprintf(animName, "%s_touch_ok.bclan", arrowName);
-        repeatDesc.exAnims[ButtonEx::ANIM_EX_6 - ButtonBase::ANIM_NUM] = m_pKeyLayout->CreateAnmObject(animName, s_ArrowGroupNames[i]);
+        repeatDesc.exAnims[ButtonEx::ANIM_EX_6 - ButtonBase::ANIM_NUM] =
+            m_pKeyLayout->CreateAnmObject(animName, s_ArrowGroupNames[i]);
         std::sprintf(animName, "%s_ng.bclan", arrowName);
         repeatDesc.anims[ButtonBase::ANIM_DISABLE] = m_pKeyLayout->CreateAnmObject(animName, s_ArrowGroupNames[i]);
         repeatDesc.isDecideOnPress = false;
@@ -118,7 +120,7 @@ void TextAreaEx::Initialize(lyt::TextAreaEx* textArea, lyt::Object* keyLayout)
 void TextAreaEx::Update()
 {
     s32 column;
-    const s32 line = GetCursorLine(sys::g_pTextManager, sys::GetLineManager(), &column);
+    const s32 line = GetCursorLine(g_pTextManager, sys::GetLineManager(), &column);
     const s32* page = &GetTextAreaEx()->m_Page;
     // the text has more lines than the area scrolls through
     const bool hasMore = sys::GetLineManager()->GetLineStartChecked(m_pTextArea->GetScrollLineNum()) >= 0;

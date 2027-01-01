@@ -89,11 +89,7 @@ public:
 
     // (inline) keyword is shown (into the slot that is not shown, then the slots change): ExchangeResult; without isApply
     // a loaded keyword is not set up yet (m_IsSetupPending), so that several banks can change in the same frame
-    inline s32 Exchange(const TKeyword& keyword, bool isApply = true)
-    {
-        return ExchangeImpl(keyword, isApply);
-    }
-    inline s32 ExchangeImpl(const TKeyword& keyword, bool isApply)
+    s32 Exchange(const TKeyword& keyword, bool isApply = true)
     {
         const u32 next = ~this->m_ExchangeBit & 1;
         if (!m_IsLoading && m_Keywords[this->GetCurrentSlot()].IsSame(keyword)) {

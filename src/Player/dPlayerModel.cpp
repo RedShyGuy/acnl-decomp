@@ -1,4 +1,5 @@
 #include "Player/dPlayerModel.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerApi.h"
 #include "Ac/dAcPlayer.h"
 
@@ -79,28 +80,17 @@ inline f32 GetFadeBrightness(ExchangeModelBankBase* bank, f32 target, s32 frames
 f32 PlayerModel::s_ToolScaleMin = 0.01f;
 
 // 0x007CA258
-template <>
-s32 ExchangeBank<32191u, BankVramConfig<2500u, 3u, 12400u, 3u, false>, PlayerCapBankKeyword, true>::Exchange(
-    const PlayerCapBankKeyword& keyword, bool isApply)
-{
-    return ExchangeImpl(keyword, isApply);
-}
+template s32 ExchangeBank<32191u, BankVramConfig<2500u, 3u, 12400u, 3u, false>, PlayerCapBankKeyword, true>::Exchange(
+    const PlayerCapBankKeyword& keyword, bool isApply);
 
 // 0x007C9CDC
-template <>
-s32 ExchangeBank<26275u, BankVramConfig<1800u, 4u, 6600u, 4u, false>, PlayerHeadBankKeyword, false>::Exchange(
-    const PlayerHeadBankKeyword& keyword, bool isApply)
-{
-    return ExchangeImpl(keyword, isApply);
-}
+template s32 ExchangeBank<26275u, BankVramConfig<1800u, 4u, 6600u, 4u, false>, PlayerHeadBankKeyword, false>::Exchange(
+    const PlayerHeadBankKeyword& keyword, bool isApply);
 
 // 0x007C8A2C
-template <>
-s32 ExchangeBank<14156u, BankVramConfig<300u, 2u, 2000u, 2u, false>, ExchangeBankKeywordFgNameEx<(SvFgName::Name)32766>,
-                 true>::Exchange(const ExchangeBankKeywordFgNameEx<(SvFgName::Name)32766>& keyword, bool isApply)
-{
-    return ExchangeImpl(keyword, isApply);
-}
+template s32 ExchangeBank<14156u, BankVramConfig<300u, 2u, 2000u, 2u, false>,
+    ExchangeBankKeywordFgNameEx<(SvFgName::Name)32766>,
+                 true>::Exchange(const ExchangeBankKeywordFgNameEx<(SvFgName::Name)32766>& keyword, bool isApply);
 
 inline Bank<11059u, 1u, false, BankVramConfig<0u, 0u, 0u, 0u, false> >* PlayerModel::GetBodyBank()
 {
@@ -213,7 +203,7 @@ void PlayerModel::ChangeScale(f32 target, s32 frames)
         scale = (target - m_Scale) / frameNum + m_Scale;
     }
     if (m_Scale != scale) {
-        m_Model.SetScale(nn::math::VEC3(scale, scale, scale));
+        m_Model.SetScale(ssys::ma::Vec3(scale, scale, scale));
         m_Scale = scale;
     }
 }
@@ -538,14 +528,14 @@ bool PlayerModel::Build()
 }
 
 // 0x001D0438
-bool PlayerModel::GetToolEffectPosition(nn::math::VEC3* out)
+bool PlayerModel::GetToolEffectPosition(ssys::ma::Vec3* out)
 {
     ToolBank* tool = GetToolBank();
     return tool->GetBonePosition(out, tool->m_EffectBoneIndex, true);
 }
 
 // 0x001D04B8
-bool PlayerModel::TransformByTool(nn::math::VEC3* out, const nn::math::VEC3* position)
+bool PlayerModel::TransformByTool(ssys::ma::Vec3* out, const ssys::ma::Vec3* position)
 {
     return GetToolBank()->TransformByModel(out, position, true);
 }
@@ -933,7 +923,7 @@ void PlayerModel::SetHair(u8 style, s32 color)
 void PlayerModel::SetScale(f32 scale)
 {
     if (m_Scale != scale) {
-        m_Model.SetScale(nn::math::VEC3(scale, scale, scale));
+        m_Model.SetScale(ssys::ma::Vec3(scale, scale, scale));
         m_Scale = scale;
     }
 }
@@ -974,8 +964,8 @@ PlayerModel::PlayerModel()
     m_Scale = 1.0f;
     m_ToolScale = 1.0f;
     m_ToolScaleFactor = 1.0f;
-    m_RootCtrl.m_RootTranslation = nn::math::VEC3(0.0f, 0.0f, 0.0f);
-    m_RootCtrl.m_BaseTranslation = nn::math::VEC3(0.0f, 0.0f, 0.0f);
+    m_RootCtrl.m_RootTranslation = ssys::ma::Vec3(0.0f, 0.0f, 0.0f);
+    m_RootCtrl.m_BaseTranslation = ssys::ma::Vec3(0.0f, 0.0f, 0.0f);
     m_RootCtrl.m_pPosition = NULL;
     m_RootCtrl.m_pRootTransform = NULL;
     m_RootCtrl.m_pBaseTransform = NULL;

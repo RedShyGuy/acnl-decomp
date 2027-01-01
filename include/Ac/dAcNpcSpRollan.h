@@ -120,8 +120,8 @@ public:
     oml::framework::Result UpdateFinalize(); // 0x0010A06D slot 0x88
     // the talk keeps the camera in MODE_HOUSE and MODE_REDECORATE
     void vf_0x90(u8 message); // 0x00210860 slot 0x90
-    // a goal of the follower (a: a const nn::math::VEC3*; only in STATE_WAIT)
-    s32 SetFollowGoal(const nn::math::VEC3* goal, u32 doorKind); // 0x00210BB0 slot 0xC8
+    // a goal of the follower (a: a const ssys::ma::Vec3*; only in STATE_WAIT)
+    s32 SetFollowGoal(const ssys::ma::Vec3* goal, u32 doorKind); // 0x00210BB0 slot 0xC8
     void vf_0x114(); // 0x00210BF4 slot 0x114
     // the state after a talk
     void vf_0x11C(); // 0x00210AC4 slot 0x11C
@@ -159,7 +159,7 @@ public:
         if (BsNpcMgr::s_pInstance->m_GuardOwner == this) {
             BsNpcMgr::s_pInstance->ReleaseGuardOwner(this);
         }
-        g_Byte0x951155 = 0;
+        BsNpcMgr::s_Unknown951155 = 0;
     }
 
     static Params s_Params;

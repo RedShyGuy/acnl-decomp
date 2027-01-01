@@ -38,8 +38,6 @@ void NormalizeIfPossible(nn::math::VEC3* v); // 0x0056AE60
 void RotateX(nn::math::VEC3* v, math::Angle16 angle); // 0x0056ACBC
 void RotateY(nn::math::VEC3* v, math::Angle16 angle); // 0x0056AD0C
 void RotateZ(nn::math::VEC3* v, math::Angle16 angle); // 0x0056AD5C
-void CopyVec3(nn::math::VEC3* dst, const nn::math::VEC3* src); // 0x0056AEB4
-void AssignVec3(nn::math::VEC3* dst, const nn::math::VEC3* src); // 0x0056AEC0
 // divides by the largest component if it is above 1
 void LimitToOne(nn::math::VEC3* v); // 0x0056B14C
 
@@ -72,7 +70,7 @@ struct Mover
 {
     // (inline) stopped
     Mover() : m_SlowFrames(0), m_FrameCount(-1) {}
-    void Start(const nn::math::VEC3& from, const nn::math::VEC3& to, f32 speed, s32 maxFrames, s32 minFrames,
+    void Start(const nn::math::VEC3& from, const nn::math::VEC3& to, s32 maxFrames, f32 speed, s32 minFrames,
                s32 slowFrames); // 0x00568ACC
     // true when it has arrived
     bool Step(); // 0x00568A28

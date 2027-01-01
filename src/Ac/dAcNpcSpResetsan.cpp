@@ -204,7 +204,7 @@ void AcNpcSpResetsan::Appear()
 {
     m_Flags.Set(FLAG_DRAW, true);
     if (!m_IsPlayerSelect) {
-        const nn::math::VEC3* player = PlayerGetActorPosition(4, true);
+        const ssys::ma::Vec3* player = PlayerGetActorPosition(4, true);
         if (player != NULL) {
             if (player->x - m_HousePosition.x > 0.0f) {
                 m_Position.x = m_HousePosition.x - FdInfo::UNIT_WORLD_SIZE_XF;
@@ -231,8 +231,8 @@ void AcNpcSpResetsan::Appear()
     } else if (g_pModulePlSelectObject != NULL) {
         Func150058(g_pModulePlSelectObject);
     }
-    m_Action.RequestState13(0, HumanAnimName::MOL_APP_1, 2, 0.0f, 0.0f, 0);
-    SeadParticle::Start(PARTICLE_CG_NPC_RESETAPPEAR, reinterpret_cast<const nn::math::VEC3*>(&m_Position),
+    m_Action.RequestState13(0, HumanAnimName::MOL_APP_1, 0.0f, 0.0f, 2, 0);
+    SeadParticle::Start(PARTICLE_CG_NPC_RESETAPPEAR, reinterpret_cast<const ssys::ma::Vec3*>(&m_Position),
                         &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
     m_Audio.StartSound(SE_ACT_RESET_APPEAR);
     m_Model.PlayObjAnim("obj_mol_0");
@@ -324,8 +324,8 @@ void AcNpcSpResetsan::UpdateDive()
         m_Flags.Set(FLAG_UNKNOWN_2, true);
         m_Flags.Set(FLAG_UNKNOWN_1, true);
         audio::bgm::GetFieldMusic()->RestartFieldBgm();
-        m_Action.RequestState13(0, HumanAnimName::MOL_APP_1, 2, 0.0f, 0.0f, 0);
-        SeadParticle::Start(PARTICLE_CG_NPC_RESETAPPEAR, reinterpret_cast<const nn::math::VEC3*>(&m_Position),
+        m_Action.RequestState13(0, HumanAnimName::MOL_APP_1, 0.0f, 0.0f, 2, 0);
+        SeadParticle::Start(PARTICLE_CG_NPC_RESETAPPEAR, reinterpret_cast<const ssys::ma::Vec3*>(&m_Position),
                             &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
         m_Audio.StartSound(SE_ACT_RESET_APPEAR);
         m_Model.PlayObjAnim("obj_mol_0");
@@ -401,7 +401,7 @@ void AcNpcSpResetsan::BeginStateWait()
 // 0x00281C68
 void AcNpcSpResetsan::UpdateStateWait()
 {
-    const nn::math::VEC3* player = PlayerGetActorPosition(4, true);
+    const ssys::ma::Vec3* player = PlayerGetActorPosition(4, true);
     if (player == NULL) {
         return;
     }
@@ -507,7 +507,7 @@ bool AcNpcSpResetsan::StartInitialize()
     if (!AcNpcSp::StartInitialize()) {
         return false;
     }
-    m_Recept.m_Unknown27D = BsNpcMgr::s_State.unk02;
+    m_Recept.m_Unknown27D = BsNpcMgr::s_Unknown951142;
     return true;
 }
 

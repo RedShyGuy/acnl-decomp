@@ -4,7 +4,7 @@
 #include "bgcheck/dGuardBox.h"
 #include "field/dFieldRect.h"
 #include "g3d/dResourceLoader.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Npc/dNpcBankTables.h"
 #include "Other/dBase.h"
 #include "Other/dBitFlag8.h"
@@ -113,7 +113,7 @@ public:
     static const s32 ASR_SP_NPC_NUM = 42;
 
     // a placement method of the walking villagers: the position (out), the units of the other villagers, their number
-    typedef bool (BsNpcMgr::*PlaceMethod)(nn::math::VEC3* position, s8 (*units)[2], s32 num);
+    typedef bool (BsNpcMgr::*PlaceMethod)(ssys::ma::Vec3* position, s8 (*units)[2], s32 num);
 
     static const u32 DAILY_ORDER_NUM = 4;
 
@@ -176,13 +176,13 @@ public:
     // the three villagers who walk in the town get random positions (the methods by weight)
     void PlaceWalkingVillagers(); // 0x006964F4
     // a new position for the walking villager index
-    void PlaceWalkingVillager(nn::math::VEC3* out, s32 index); // 0x00698B08
-    inline bool PlaceByMethods(nn::math::VEC3* position, s8 (*units)[2], s32 num, const u32* defaultWeights,
+    void PlaceWalkingVillager(ssys::ma::Vec3* out, s32 index); // 0x00698B08
+    inline bool PlaceByMethods(ssys::ma::Vec3* position, s8 (*units)[2], s32 num, const u32* defaultWeights,
                                              const PlaceMethod* methods);
     // the placement methods (see PlaceMethod)
-    bool PlaceMethod0(nn::math::VEC3* position, s8 (*units)[2], s32 num); // 0x0069B324
-    bool PlaceMethod1(nn::math::VEC3* position, s8 (*units)[2], s32 num); // 0x00698D44
-    bool PlaceMethod2(nn::math::VEC3* position, s8 (*units)[2], s32 num); // 0x0069B104
+    bool PlaceMethod0(ssys::ma::Vec3* position, s8 (*units)[2], s32 num); // 0x0069B324
+    bool PlaceMethod1(ssys::ma::Vec3* position, s8 (*units)[2], s32 num); // 0x00698D44
+    bool PlaceMethod2(ssys::ma::Vec3* position, s8 (*units)[2], s32 num); // 0x0069B104
     // the model of a guest of the house ("Npc/Normal/Model/%s.bcres", the special ones after Func20601C); false: still
     // loading
     bool LoadGuestModel(const char* model, bool isSpecial); // 0x00696F78
@@ -217,7 +217,7 @@ public:
     bool CreateMaiko(); // 0x00699200
     // a unit of the block of the house of the player that lies outside of the rectangle (its center into out; the
     // global 0x0095488C remembers it); false: none
-    static bool FindUnitOutside(nn::math::VEC3* out, s32 minX, s32 minZ, s32 maxX, s32 maxZ); // 0x00699318
+    static bool FindUnitOutside(ssys::ma::Vec3* out, s32 minX, s32 minZ, s32 maxX, s32 maxZ); // 0x00699318
     // the end of an emoticon of the player (only player 1 offline: the NPCs get 0)
     void OnPlayerEndEmoticon(u32 emoticon, s32 player); // 0x006994B8
     // (meaning unknown; the system 0x0051Dxxx)
@@ -236,14 +236,14 @@ public:
     // the villagers who walk in the town (at most five, three in the Dream Suite): their positions of the last time,
     // a random unit, the countdown of the new year, else in front of their houses (false: no banks)
     bool CreateWalkingVillagers(); // 0x0069995C
-    // the same in other situations (s_State.unk0E / unk0F; meanings unknown)
+    // the same in other situations (s_Unknown95114E / unk0F; meanings unknown)
     bool CreateWalkingVillagersE(); // 0x0069EB60
     bool CreateWalkingVillagersF(); // 0x0069D368
     // an NPC as a child of the manager
     oml::framework::Process* CreateNpc(ProcName name, u32 arg, const nn::math::VEC3_* position,
                                        const math::Angle16Vec3* rotation); // 0x0069A230
     // an NPC stands on the unit of position (Thumb)
-    bool IsNpcAt(const nn::math::VEC3* position); // 0x0011782C (Thumb)
+    bool IsNpcAt(const ssys::ma::Vec3* position); // 0x0011782C (Thumb)
     // the NPCs of the current stage by its kind (the modules, the shops, the village, the houses ...; false: not all of
     // them could be created)
     bool CreateStageNpcs(); // 0x0011788C (Thumb)
@@ -253,7 +253,8 @@ public:
     // unit found by a road search (not when the bit of the house in VisitorLocalInfo::GetByte42 is set; meaning open)
     bool CreatePlayerGhostInHouse(); // 0x00117B00 (Thumb)
     // an actor of the process class with arg as a child, added to m_Npcs (the other places have it inline)
-    void CreateNpc(ProcName name, u32 arg, const nn::math::VEC3* position, const math::Angle16Vec3* rotation); // 0x0069605C
+    void CreateNpc(ProcName name, u32 arg, const ssys::ma::Vec3* position,
+                   const math::Angle16Vec3* rotation); // 0x0069605C
     // the end of a fall into a pitfall / the start of an emoticon of the player (only player 1 offline)
     void OnFallToPitfall(); // 0x0069A254
     void OnPlayerStartEmoticon(u8 emoticon, s32 player); // 0x0069A2C4
@@ -290,7 +291,7 @@ public:
     // the first NPC of the kind: its slot 0xF0 (0: none)
     s32 PassToNpcOfKindF0(u8 kind); // 0x0069B3F4
     // AcNpc::SetFollowGoal of the owner of the guards (offline; 0: none)
-    s32 PassToGuardOwner(const nn::math::VEC3* goal, u32 doorKind); // 0x0069B44C
+    s32 PassToGuardOwner(const ssys::ma::Vec3* goal, u32 doorKind); // 0x0069B44C
     // the free units of the floor of the room (height 0; g_RoomFloor, one bit per unit) and their bounds
     static void BuildRoomFloor(); // 0x0069B49C
     // "END" is appended to the word list, its line breaks become ends of strings and s_AsrWordListSize its size
@@ -322,7 +323,7 @@ public:
     // the secretary (AcNpcSpSecretaryOut) in front of the station (not in the screen stages)
     void CreateSecretaryAtStation(); // 0x006A1320
     // (with the banks for two NPCs) Mr. Resetti and/or Don Resetti in the Reset Centre, by the value 0x6.1 of the player
-    // flags (from 4 on at random); s_State.unk12 is set when both come (false: no banks or no player)
+    // flags (from 4 on at random); s_Unknown951152 is set when both come (false: no banks or no player)
     bool CreateResetCenterNpcs(); // 0x006A1470
     // (with the banks for two NPCs) the special character who sits in the cafe today (AcNpcSpCafeTalk, the first one
     // of s_CafeGuests for which Func720B4C holds; the same one again after the part-time job)
@@ -342,7 +343,7 @@ public:
     void CreatePrologueNpcs(); // 0x0069BB84
     // Resetti (model "mob" after a value of the player, else "mol")
     void CreateResetsan(); // 0x0069BEC8
-    // the special character that s_State requests (in front of the structure of Func106314), or the villager who asked
+    // the special character that the bytes s_Unknown951141.. request (in front of the structure of Func106314), or the villager who asked
     // for a visit; the requests are cleared (false: nothing)
     bool CreateRequestedNpc(); // 0x0069C078
     // the visiting special character of today (s_VisitorNpcs; false: none)
@@ -393,8 +394,8 @@ public:
     bgcheck::GuardBox m_GuardBoxA;                     // 0x0EF94
     bgcheck::GuardBox m_GuardBoxB;                     // 0x0EFE0
     bgcheck::GuardBox m_GuardBoxes[2];                 // 0x0F02C
-    nn::math::VEC3 m_GuardDirections[2];               // 0x0F0C4
-    nn::math::VEC3 m_UnknownF0DC[2];                   // 0x0F0DC
+    ssys::ma::Vec3 m_GuardDirections[2];               // 0x0F0C4
+    ssys::ma::Vec3 m_UnknownF0DC[2];                   // 0x0F0DC
     FieldRect m_UnknownF0F4[2];                        // 0x0F0F4
     f32 m_Level;                                       // 0x0F114 decays by 10% per frame (meaning unknown)
     u32 m_Timer;                                       // 0x0F118 counts down to 0
@@ -433,7 +434,7 @@ public:
     };
     static const u32 VISITOR_NUM = 5;
     // a position and rotation for a special character (false: none; the functions are game code)
-    typedef bool (*PlaceFunc)(nn::math::VEC3* position, math::Angle16Vec3* rotation, stage::NpcInfo* info);
+    typedef bool (*PlaceFunc)(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, stage::NpcInfo* info);
 
     static f32 s_Unknown9511A4;
     static const PlaceFunc s_PlaceFuncs[8];
@@ -454,37 +455,32 @@ public:
     static s32 s_RoomMaxZ;
 
     // the bytes the NPCs share (cleared by ClearState; meanings unknown)
-    struct State
-    {
-        u8 unk00; // 0x00 (stage::NAME_MAX: none)
-        s8 unk01; // 0x01 requests Resetti
-        u8 unk02;
-        u8 unk03;
-        u8 unk04;
-        u8 unk05;
-        u8 unk06;
-        u8 unk07;
-        u8 unk08;
-        u8 unk09;
-        u8 unk0A;
-        s8 unk0B; // 0x0B (NpcSpBankTables::Create: tools in the village)
-        u8 unk0C;
-        u8 unk0D; // 0x0D (0xFC: none)
-        u8 unk0E;
-        u8 unk0F;
-        u8 unk10; // 0x10 cleared in each frame
-        u8 unk11;
-        u8 unk12;
-        u8 unk13;
-        u8 unk14;
-        u8 unk15;
-        s8 unk16; // 0x16 (NpcNmlBankTables::Create: tools once, then cleared)
-        u8 unk17;
-    };
-
-    static State s_State;
+    static u8 s_Unknown951140; // stage::NAME_MAX: none
+    static bool s_Unknown951141; // requests Resetti
+    static u8 s_Unknown951142;
+    static u8 s_Unknown951143;
+    static u8 s_Unknown951144;
+    static u8 s_Unknown951145;
+    static u8 s_Unknown951146;
+    static u8 s_Unknown951147;
+    static u8 s_Unknown951148;
+    static u8 s_Unknown951149;
+    static u8 s_Unknown95114A;
+    static bool s_Unknown95114B; // (NpcSpBankTables::Create: tools in the village)
+    static u8 s_Unknown95114C;
+    static u8 s_Unknown95114D; // (0xFC: none)
+    static u8 s_Unknown95114E;
+    static u8 s_Unknown95114F;
+    static u8 s_Unknown951150; // cleared in each frame
+    static u8 s_Unknown951151;
+    static u8 s_Unknown951152;
+    static bool s_Unknown951153;
+    static bool s_Unknown951154; // all insects of the field go away while it is set (s_Unknown951153, 951155: the dangerous ones)
+    static bool s_Unknown951155;
+    static bool s_Unknown951156; // (NpcNmlBankTables::Create: tools once, then cleared)
+    static u8 s_Unknown951157;
     static BsNpcMgr* s_pInstance;
-    // an entry of a special NPC that a NPC requests with s_State.unk00 (AcNpcSp::SetNpcMgrState; AcNpcSpRollan in the
+    // an entry of a special NPC that a NPC requests with s_Unknown951140 (AcNpcSp::SetNpcMgrState; AcNpcSpRollan in the
     // house; NULL: none)
     static const stage::NpcEntry* s_Unknown95115C;
     // a counter that runs from 0 to the period (Calc)

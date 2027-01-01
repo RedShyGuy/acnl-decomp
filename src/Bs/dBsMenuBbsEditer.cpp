@@ -73,7 +73,7 @@ void BsMenuBbsEditer::State_Edit()
         return;
     }
     if (BsSkb::s_pInstance != NULL && m_TextCheck != BsSkb::TEXT_CHECK_NONE) {
-        ChangeInline(&BsMenuBbsEditer::State_KeyboardOut);
+        Change(&BsMenuBbsEditer::State_KeyboardOut);
     }
 }
 
@@ -81,7 +81,7 @@ void BsMenuBbsEditer::State_Edit()
 void BsMenuBbsEditer::Trans_Edit()
 {
     SetupMessage();
-    sys::KeyboardParam& param = sys::g_KeyboardParam;
+    sys::KeyboardParam& param = g_KeyboardParam;
     param._unknown0x004 = 1;
     param._unknown0x115[5] = 0;
     param._unknown0x115[7] = 1;
@@ -90,12 +90,12 @@ void BsMenuBbsEditer::Trans_Edit()
     param.maxLength = MESSAGE_LENGTH_MAX;
     param.isNewlineAllowed = true;
     param.isFullWidthMask = false;
-    sys::g_KeyboardKind = sys::KEYBOARD_KIND_BOARD;
+    g_KeyboardKind = sys::KEYBOARD_KIND_BOARD;
     g_Unknown98D508[0] = SYS_2D_UI_BUTTON_QUIT;
     g_Unknown98D508[1] = SYS_2D_UI_BUTTON_CHECK;
-    sys::g_pTextBuffer = const_cast<wchar_t*>(BsMenuBbsMgr::s_pInstance->m_Text.getCString());
-    sys::g_IsBufferOwned = false;
-    sys::g_pInitialText = const_cast<wchar_t*>(BsMenuBbsMgr::s_pInstance->m_Text.getCString());
+    g_pTextBuffer = const_cast<wchar_t*>(BsMenuBbsMgr::s_pInstance->m_Text.getCString());
+    g_IsBufferOwned = false;
+    g_pInitialText = const_cast<wchar_t*>(BsMenuBbsMgr::s_pInstance->m_Text.getCString());
     m_pSkb = static_cast<BsSkb*>(ProcMgr::Create(PROC_BS_SKB, this, 0, PROC_TYPE_BASE));
     if (m_pSkb != NULL) {
         m_pSkb->m_IsResultUsed = true;
@@ -149,7 +149,7 @@ void BsMenuBbsEditer::State_KeyboardOut()
     m_pSkb = NULL;
     if (m_TextCheck != BsSkb::TEXT_CHECK_OK) {
         BsMenuBbsMgr::s_pInstance->ClearText();
-        ChangeInline(&BsMenuBbsEditer::State_End);
+        Change(&BsMenuBbsEditer::State_End);
         return;
     }
     // the message is posted
@@ -164,7 +164,7 @@ void BsMenuBbsEditer::State_KeyboardOut()
         }
     }
     BsMenuBbsMgr::s_pInstance->SendPacket(true, index);
-    ChangeInline(&BsMenuBbsEditer::State_End);
+    Change(&BsMenuBbsEditer::State_End);
 }
 
 // 0x0028637C slot 0x30

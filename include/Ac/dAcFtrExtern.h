@@ -4,7 +4,7 @@
 #include "env/dEnvironment.h"
 #include "math/dAngle16.h"
 #include "nn/math/math_MTX34.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "stage/stage_Api.h"
 
 class AcFtr;
@@ -27,8 +27,9 @@ struct ParamItemEntry;
 // --- the functions of ModuleFtr that AcFtr reaches through the import thunks of static.crs (meanings unknown)
 void Func1501C8(AcFtr* ftr); // 0x001501C8 (ModuleFtr +0x01D0C4; StartInitialize in indoor stages)
 // the place the furniture actor is moved to (the result of the module)
-nn::math::VEC3 Func1501D0(AcFtr* ftr, u32 unknown); // 0x001501D0 (ModuleFtr +0x01B02C)
-void Func1501D8(AcFtr* ftr, const nn::math::VEC3* position, u8 unknown, u32 unknown2); // 0x001501D8 (ModuleFtr +0x010200)
+ssys::ma::Vec3 Func1501D0(AcFtr* ftr, u32 unknown); // 0x001501D0 (ModuleFtr +0x01B02C)
+void Func1501D8(AcFtr* ftr, const ssys::ma::Vec3* position, u8 unknown,
+                u32 unknown2); // 0x001501D8 (ModuleFtr +0x010200)
 void Func1501E0(AcFtr* ftr); // 0x001501E0 (ModuleFtr +0x01D2CC; StartFinalize in indoor stages)
 void Func1501E8(void* ftr, bool unknown); // 0x001501E8 (ModuleFtr +0x0108D0; the children of a furniture actor)
 void Func1501F0(AcFtr* ftr); // 0x001501F0 (ModuleFtr +0x01AFE4; Calc in indoor stages)
@@ -36,7 +37,7 @@ void Func1501F0(AcFtr* ftr); // 0x001501F0 (ModuleFtr +0x01AFE4; Calc in indoor 
 struct FtrTopItemObject
 {
     u8 _0[0xC];
-    nn::math::VEC3 position; // 0x0C (the place of the item on the furniture)
+    ssys::ma::Vec3 position; // 0x0C (the place of the item on the furniture)
     u8 _18[4];
     u8 isOnFtr;              // 0x1C (1 while it lies on a furniture actor)
 };
@@ -46,8 +47,10 @@ f32 Func150448(); // 0x00150448 (ModuleFtr +0x008E10)
 
 // --- the invisible bed and couch of the Dream Suite (ModuleDream; object = g_pUnknown94EDE8): the player lies down at
 // position (isFromBack: ftr::Touch::SIDE_BACK)
-void Func150298(void* object, const nn::math::VEC3* position, math::Angle16 angle, bool isFromBack); // 0x00150298 (ModuleDream +0x005E58)
-void Func1502A0(void* object, const nn::math::VEC3* position, math::Angle16 angle, bool isFromBack); // 0x001502A0 (ModuleDream +0x004B78)
+void Func150298(void* object, const ssys::ma::Vec3* position, math::Angle16 angle,
+                bool isFromBack); // 0x00150298 (ModuleDream +0x005E58)
+void Func1502A0(void* object, const ssys::ma::Vec3* position, math::Angle16 angle,
+                bool isFromBack); // 0x001502A0 (ModuleDream +0x004B78)
 extern void* g_pUnknown94EDE8;
 
 // --- the music box (AcFtrRemakeOrgel) of a stage: its data and its unit (NULL: none; Func203C18 is the nop entry of 0x00203C1C)
@@ -78,7 +81,7 @@ bool IsUnitStandable(s32 x, s32 z); // 0x004E5084 (name is ours)
 // the light of the unit is on (meaning unknown)
 bool Func583604(s32 x, s32 z, u8 layer, stage::Name stage); // 0x00583604
 // the sound of the floor under position (-1: none)
-s32 Func6C7264(const nn::math::VEC3* position); // 0x006C7264
+s32 Func6C7264(const ssys::ma::Vec3* position); // 0x006C7264
 
 // --- items and their parameters
 // the item is a hanging item (meaning unknown)
@@ -120,7 +123,9 @@ bool Func76D5CC(const SvFgName* item); // 0x0076D5CC
 void SetAllFtrLightsOn(bool isOn, bool (*filter)(AcFtr*), bool keepPrevious); // 0x004E175C (name is ours)
 
 // --- the translation matrix of position (template area)
-void MakeTranslation(nn::math::MTX34* out, nn::math::VEC3 position); // 0x00814440 (name is ours)
+void MakeTranslation(nn::math::MTX34* out, ssys::ma::Vec3 position); // 0x00814440 (name is ours)
 
 // a copy of FdInfo::UNIT_WORLD_SIZE_XF (src/Ac/dAcFtrConstants.cpp)
 extern f32 g_FtrUnitWorldSizeX;
+// (name is ours) the gravity of the items that fly from the player to their place (BsFtrMgr)
+extern f32 g_FlyingItemGravity;

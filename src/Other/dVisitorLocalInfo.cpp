@@ -36,6 +36,18 @@ VisitorLocalInfo* VisitorLocalInfo::createInstance(sead::Heap* heap)
     return s_pInstance;
 }
 
+// 0x002C28D0
+VisitorLocalInfo::Flags* VisitorLocalInfo::GetFlags()
+{
+    if (m_HasFlags) {
+        return &m_Flags;
+    }
+    // 0x0095EF98 (guard 0x0095EF8C)
+    static Flags s_DefaultFlags;
+    s_DefaultFlags.ClearAll();
+    return &s_DefaultFlags;
+}
+
 // 0x002C27F4
 u8* VisitorLocalInfo::GetByte41()
 {
@@ -56,18 +68,6 @@ VisitorLocalInfo::SingletonDisposer_::~SingletonDisposer_()
         s_pSingletonDisposer = NULL;
         s_pInstance = NULL;
     }
-}
-
-// 0x002C28D0
-VisitorLocalInfo::Flags* VisitorLocalInfo::GetFlags()
-{
-    if (m_HasFlags) {
-        return &m_Flags;
-    }
-    // 0x0095EF98 (guard 0x0095EF8C)
-    static Flags s_DefaultFlags;
-    s_DefaultFlags.ClearAll();
-    return &s_DefaultFlags;
 }
 
 // 0x002C293C

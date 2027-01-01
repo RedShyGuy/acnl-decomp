@@ -26,10 +26,13 @@ struct MessageFile
 
     // the path of the file name in the directory
     void Set(const sead::SafeStringBase<char>& name, const char* directory); // 0x005FDBBC
+    // (inline) the file is loaded; true when done
+    inline bool Load();
     // (inline) the file is freed
     void Clear()
     {
-        m_Loader.Unload();
+        Loader* loader = &m_Loader;
+        loader->Unload();
         m_Path.clear();
     }
 
@@ -61,19 +64,8 @@ public:
     // the messages of the language of the console from the loaded file
     void SetupMessage(); // 0x00601F0C
 
-    // (inline) the file of the current part is loaded; true when done
-    bool LoadFile();
-    // (inline) the message of the label is written by func of the sequence; true: done
-    inline bool MakeText(s32 label, bool (MailSeq::*func)(const char16* const* text));
-    // (inline) the file of the part is freed
-    void ReleaseFile()
-    {
-        if (m_Message.IsInitialized()) {
-            m_Message.Finalize();
-        }
-        m_File.Clear();
-    }
-
+    // (inline) the message of the label (NULL: none)
+    inline const char16* GetText(s32 label);
     // (the state functions)
     void State0(); // 0x00601814
     void State1(); // 0x00601864

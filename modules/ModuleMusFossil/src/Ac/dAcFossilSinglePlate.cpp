@@ -22,7 +22,7 @@ u32 AcFossilSinglePlate::GetTypeMask()
 }
 
 // ModuleMusFossil.cro +0x000E14 slot 0x40
-void AcFossilSinglePlate::OnThrownBeanLand(const nn::math::VEC3* position)
+void AcFossilSinglePlate::OnThrownBeanLand(const ssys::ma::Vec3* position)
 {
 }
 

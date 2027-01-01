@@ -21,7 +21,7 @@ bool nn::nex::ClientProtocol::SendRequest(nn::nex::ProtocolCallContext* pContext
     if (m_IsEndPointKept) {
         return SendOverLocalLoopback(pContext, pMessage);
     }
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     EndPoint* pEndPoint;
     if (pContext->m_pCredentials != NULL) {
         pEndPoint = pContext->m_pCredentials->GetConnection(m_ProtocolId);
@@ -38,7 +38,7 @@ bool nn::nex::ClientProtocol::SendRequest(nn::nex::ProtocolCallContext* pContext
     }
     qResult result;
     {
-        ScopedCS sendLock(Scheduler::GetInstance()->m_Lock);
+        ScopedCS sendLock(Core::GetScheduler()->m_Lock);
         result = pEndPoint->_Send(pMessage->GetBuffer(), 1, false, 0, 0);
     }
     bool isSuccess = false;

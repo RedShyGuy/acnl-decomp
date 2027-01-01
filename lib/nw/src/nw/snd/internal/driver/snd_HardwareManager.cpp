@@ -236,7 +236,7 @@ void nw::snd::internal::driver::HardwareManager::SetOutputMode(OutputMode mode)
     PushVoiceSyncCommand(VOICE_SYNC_OUTPUT_MODE);
     for (int i = 0; i < AUX_BUS_COUNT; ++i) {
         ut::LinkList<FxBase, 4>& list = m_FxLists[static_cast<u8>(i)];
-        for (ut::internal::LinkListImpl::iterator it = list.begin(); it != list.end(); ++it) {
+        for (ut::LinkList<FxBase, 4>::iterator it = list.begin(); it != list.end(); ++it) {
             ut::LinkList<FxBase, 4>::GetPointerFromNode(it.GetNode())->OnChangeOutputMode();
         }
     }
@@ -270,7 +270,7 @@ void nw::snd::internal::driver::HardwareManager::FinalizeEffect(AuxBus bus)
     }
     nn::snd::CTR::ClearAuxCallback(busId);
     m_AuxCallbackTicks[bus] = nn::os::Tick(0);
-    for (ut::internal::LinkListImpl::iterator it = list.begin(); it != list.end(); ++it) {
+    for (ut::LinkList<FxBase, 4>::iterator it = list.begin(); it != list.end(); ++it) {
         ut::LinkList<FxBase, 4>::GetPointerFromNode(it.GetNode())->Finalize();
     }
     list.erase(list.begin(), list.end());
@@ -285,7 +285,7 @@ void nw::snd::internal::driver::HardwareManager::AuxCallbackFunc(nn::snd::CTR::A
     const OutputMode outputMode = manager.m_OutputMode;
     const int channelCount = outputMode == OUTPUT_MODE_SURROUND ? 4 : 2;
     ut::LinkList<FxBase, 4>& list = manager.m_FxLists[bus];
-    for (ut::internal::LinkListImpl::iterator it = list.begin(); it != list.end(); ++it) {
+    for (ut::LinkList<FxBase, 4>::iterator it = list.begin(); it != list.end(); ++it) {
         ut::LinkList<FxBase, 4>::GetPointerFromNode(it.GetNode())
             ->UpdateBuffer(channelCount, pData, sampleLength, SAMPLE_FORMAT_PCM_S32, AUX_SAMPLE_RATE, outputMode);
     }

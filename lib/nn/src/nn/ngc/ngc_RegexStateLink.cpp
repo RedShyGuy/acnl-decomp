@@ -129,11 +129,7 @@ template RegexStateLink<RegexNfaState>::~RegexStateLink();
 template bool RegexStateLink<RegexNfaState>::IsMatch(wchar_t) const;
 
 // 0x007E4FC0 | fefates:bytes [tier B]
-template <>
-UnitList<RegexStateLink<RegexNfaState> >::Iterator UnitList<RegexStateLink<RegexNfaState> >::PushBackNew()
-{
-    return Insert(End());
-}
+template UnitList<RegexStateLink<RegexNfaState> >::Iterator UnitList<RegexStateLink<RegexNfaState> >::PushBackNew();
 
 } // namespace ngc
 } // namespace nn

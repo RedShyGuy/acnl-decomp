@@ -1,4 +1,5 @@
 #include "Bs/dBsSkb.h"
+#include "ssys/ma/dVec3.h"
 
 #include "Bs/dBsCommonDialog.h"
 #include "Bs/dBsMenuBbsEditer.h"
@@ -97,7 +98,7 @@ inline s32 GetKeySetOfMode(s32 mode)
 // the letter is written on the paper with the extra frame (lyt::TextAreaMail)
 inline bool IsLetterWithFrame()
 {
-    return sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER &&
+    return g_KeyboardKind == sys::KEYBOARD_KIND_LETTER &&
            BsMenuLetterMgr::s_pInstance->m_Mail.Func75910C();
 }
 
@@ -168,8 +169,8 @@ bool BsSkb::ChangeKeySet(s32 kind)
     if (m_KeySetKind != KEY_SET_QWERTY) {
         m_IsLabel16 = false;
         m_IsLabel27 = false;
-        if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS ||
-            sys::g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS_2) {
+        if (g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS ||
+            g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS_2) {
             m_IsLabel16 = true;
         }
     } else {
@@ -201,7 +202,7 @@ bool BsSkb::ChangeKeySet(s32 kind)
     m_pKana = NULL;
     m_pGrid = NULL;
     m_pCellPhone = NULL;
-    sys::KeyboardSetting& setting = sys::g_KeyboardSetting;
+    sys::KeyboardSetting& setting = g_KeyboardSetting;
     switch (kind) {
     case KEY_SET_QWERTY:
         m_pQwerty = new (m_pHeap, 4) gui::QwertyKeySet(&m_KeyReader);
@@ -277,7 +278,7 @@ bool BsSkb::ChangeKeySet(s32 kind)
     for (s32 i = 0; i < 2; i++) {
         m_pGridArrowButtons[i]->SetActive(kind == KEY_SET_GRID);
     }
-    sys::g_pTextManager->m_PendingAccent = 0;
+    g_pTextManager->m_PendingAccent = 0;
     m_KeySetKind = kind;
     if (m_pKeySet != NULL) {
         m_pKeySet->GetLayout()->m_State = lyt::Object::STATE_CHANGED;
@@ -294,7 +295,7 @@ void BsSkb::State_Idle()
 // 0x0057E1E8
 void BsSkb::State_WindowIn()
 {
-    const nn::math::VEC3 position = m_pBg->FindPane("N_All")->m_Translate;
+    const ssys::ma::Vec3 position = m_pBg->FindPane("N_All")->m_Translate;
     if (m_pKeySet != NULL) {
         m_pKeySet->GetLayout()->GetRootPane()->SetTranslate(position);
     }
@@ -343,7 +344,7 @@ void BsSkb::CreateTextArea()
 {
     f32 titleFrame = -1.0f;
     sead::Heap* heap = m_pHeap;
-    switch (sys::g_KeyboardKind) {
+    switch (g_KeyboardKind) {
     case sys::KEYBOARD_KIND_CHAT:
         m_pTextArea = new (heap, 4) lyt::TextAreaOneLineChat(0, 500, NULL);
         m_pTextArea->Setup(&m_Reader, &m_CommonReader);
@@ -447,11 +448,11 @@ void BsSkb::CreateTextArea()
         m_pTitleIconAnim->ApplyFrame(titleFrame);
         m_HasTextAnim = true;
     }
-    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
+    if (g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
         gui::TextAreaMail* widget = new (m_pHeap, 4) gui::TextAreaMail;
         m_pPageWidget = widget;
         widget->Initialize(static_cast<lyt::TextAreaEx*>(m_pTextArea), m_pArrow);
-    } else if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD) {
+    } else if (g_KeyboardKind == sys::KEYBOARD_KIND_BOARD) {
         gui::TextAreaBoard* widget = new (m_pHeap, 4) gui::TextAreaBoard;
         m_pPageWidget = widget;
         widget->Initialize(static_cast<lyt::TextAreaEx*>(m_pTextArea), m_pArrow);
@@ -471,7 +472,7 @@ void BsSkb::State_ButtonIn()
         SetInputEnabled(false);
     }
     if (m_pButton2 != NULL && !m_pButton2->m_Control.IsBusy()) {
-        if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD || sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
+        if (g_KeyboardKind == sys::KEYBOARD_KIND_BOARD || g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
             Change(&BsSkb::State_Write);
         } else {
             Change(&BsSkb::State_Wait);
@@ -534,7 +535,7 @@ void BsSkb::SelectKeySetButton(s32 kind)
         m_pKeySetButtons[1]->Select(false);
     }
     m_pKeySetSelect->m_State = lyt::Object::STATE_CHANGED;
-    sys::g_KeyboardSetting.mode = kind;
+    g_KeyboardSetting.mode = kind;
 }
 
 // 0x0057E52C
@@ -570,7 +571,7 @@ void BsSkb::State_Wait()
                 BsMenuMgr::s_Result = 1;
             }
             m_Result = sys::KEYBOARD_RESULT_DONE;
-            sys::g_pTextManager->CommitAll(true);
+            g_pTextManager->CommitAll(true);
             isDecided = true;
         } else if (m_IsTextAcceptable != isAcceptable) {
             m_pButton1->m_Control.SetButtonDisabled(0, !isAcceptable);
@@ -592,7 +593,7 @@ void BsSkb::State_Wait()
                     BsMenuMgr::s_Result = 1;
                 }
                 m_Result = sys::KEYBOARD_RESULT_OK;
-                sys::g_pTextManager->CommitAll(true);
+                g_pTextManager->CommitAll(true);
                 break;
             }
             if (IsLetterWithFrame()) {
@@ -613,7 +614,7 @@ void BsSkb::State_Wait()
             }
             if (m_pButton3->m_Control.GetDecidedIndex() == 1) {
                 m_Result = sys::KEYBOARD_RESULT_UNKNOWN_5;
-                sys::g_pTextManager->CommitAll(true);
+                g_pTextManager->CommitAll(true);
                 m_pButton3->m_Control.UnselectActive();
                 m_pButton3->m_Control.Reset();
             } else if (m_pButton3->m_Control.GetDecidedIndex() == 5) {
@@ -634,8 +635,8 @@ void BsSkb::State_Wait()
         SetInputEnabled(true);
         Change(&BsSkb::State_ReturnWait);
     }
-    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS ||
-        sys::g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS_2) {
+    if (g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS ||
+        g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS_2) {
         m_pTextArea->vf_0x18();
     }
 }
@@ -644,8 +645,8 @@ void BsSkb::State_Wait()
 void BsSkb::OnClose()
 {
     SetInputEnabled(true);
-    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
-        sys::g_pTextManager->CommitAll(true);
+    if (g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
+        g_pTextManager->CommitAll(true);
         static_cast<lyt::TextAreaMail*>(m_pTextArea)->StoreText(false);
     }
     m_Unknown0x11C5 = true;
@@ -693,7 +694,7 @@ void BsSkb::State_KeySetLoad()
     SetInputEnabled(false);
     m_RequestedKeySet = KEY_SET_NONE;
     m_IsKeySetLoading = false;
-    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD || sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
+    if (g_KeyboardKind == sys::KEYBOARD_KIND_BOARD || g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
         Change(&BsSkb::State_Write);
     } else {
         Change(&BsSkb::State_Wait);
@@ -704,7 +705,7 @@ void BsSkb::State_KeySetLoad()
 void BsSkb::Enter_ButtonIn()
 {
     bool isDisabled;
-    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD || sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
+    if (g_KeyboardKind == sys::KEYBOARD_KIND_BOARD || g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
         isDisabled = false;
         if (IsLetterWithFrame()) {
             BsMenuLetterEditer* letterMenu = GetLetterMenu();
@@ -774,12 +775,12 @@ void BsSkb::State_ReturnWait()
         m_pButton3->m_Control.ResetSelectAll();
         m_pButton3->m_Control.Reset();
     }
-    if ((sys::g_KeyboardParam.flags & sys::KeyboardParam::FLAG_CHECK_TEXT) != 0) {
-        m_CheckText.Set(reinterpret_cast<const char16*>(sys::g_pTextBuffer), 33);
+    if ((g_KeyboardParam.flags & sys::KeyboardParam::FLAG_CHECK_TEXT) != 0) {
+        m_CheckText.Set(reinterpret_cast<const char16*>(g_pTextBuffer), 33);
         m_TextCheck.Begin(&m_CheckText);
         Change(&BsSkb::State_NgCheck);
-    } else if ((sys::g_KeyboardParam.flags & sys::KeyboardParam::FLAG_CHECK_NUMBERS) != 0) {
-        m_CheckText.Set(reinterpret_cast<const char16*>(sys::g_pTextBuffer), 33);
+    } else if ((g_KeyboardParam.flags & sys::KeyboardParam::FLAG_CHECK_NUMBERS) != 0) {
+        m_CheckText.Set(reinterpret_cast<const char16*>(g_pTextBuffer), 33);
         m_TextCheck.Begin(&m_CheckText);
         Change(&BsSkb::State_NgCheck2);
     } else {
@@ -791,7 +792,7 @@ void BsSkb::State_ReturnWait()
 // 0x0057E5CC
 void BsSkb::State_WindowOut()
 {
-    const nn::math::VEC3 position = m_pBg->FindPane("N_All")->m_Translate;
+    const ssys::ma::Vec3 position = m_pBg->FindPane("N_All")->m_Translate;
     if (m_pKeySet != NULL) {
         m_pKeySet->GetLayout()->GetRootPane()->SetTranslate(position);
     }
@@ -829,7 +830,7 @@ void BsSkb::State_WindowOut()
 void BsSkb::State_NgCheck2()
 {
     bool isNg;
-    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_COMMENT) {
+    if (g_KeyboardKind == sys::KEYBOARD_KIND_COMMENT) {
         isNg = m_TextCheck.HasNumber();
         m_ErrorLabel = SYS_2D_UI_NG_NUMBERS_IN_COMMENT;
     } else {
@@ -927,7 +928,7 @@ void BsSkb::SetupPages()
             }
         }
     }
-    sys::KeyboardSetting& setting = sys::g_KeyboardSetting;
+    sys::KeyboardSetting& setting = g_KeyboardSetting;
     if (setting._unknown0x18 < 0 || setting._unknown0x18 >= m_GridPageNum) {
         setting._unknown0x18 = 0;
     }
@@ -973,7 +974,7 @@ void BsSkb::State_Write()
         }
         Change(&BsSkb::State_ButtonWait);
     }
-    if (sys::g_pTextManager->m_IsFull == true) {
+    if (g_pTextManager->m_IsFull == true) {
         Change(&BsSkb::State_WarningWait);
     }
 }
@@ -984,9 +985,9 @@ void BsSkb::State_ButtonWait()
     if (!m_pButton2->m_Control.IsSelectOkDone()) {
         return;
     }
-    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD) {
+    if (g_KeyboardKind == sys::KEYBOARD_KIND_BOARD) {
         static_cast<lyt::TextAreaBoard*>(m_pTextArea)->StoreText();
-    } else if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
+    } else if (g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
         static_cast<lyt::TextAreaMail*>(m_pTextArea)->StoreText(false);
     }
     m_pTextArea->m_State = lyt::Object::STATE_CHANGED;
@@ -1016,7 +1017,7 @@ void BsSkb::State_NgCheck()
     if (!m_TextCheck.IsOk()) {
         m_ErrorLabel = SYS_2D_UI_NG_WORDS;
         Change(&BsSkb::State_NgError);
-    } else if ((sys::g_KeyboardParam.flags & sys::KeyboardParam::FLAG_CHECK_NUMBERS) != 0) {
+    } else if ((g_KeyboardParam.flags & sys::KeyboardParam::FLAG_CHECK_NUMBERS) != 0) {
         Change(&BsSkb::State_NgCheck2);
     } else {
         sys::SetFinished(true, m_Result);
@@ -1031,7 +1032,7 @@ void BsSkb::State_WarningWait()
         return;
     }
     script::Mgr::s_pInstance->GetTalk()->ReleaseRecept();
-    sys::g_pTextManager->m_IsFull = false;
+    g_pTextManager->m_IsFull = false;
     SetInputEnabled(false);
     Change(&BsSkb::State_Write);
 }
@@ -1039,7 +1040,7 @@ void BsSkb::State_WarningWait()
 // 0x0057EF78
 void BsSkb::Enter_ButtonWait()
 {
-    sys::g_pTextManager->CommitAll(true);
+    g_pTextManager->CommitAll(true);
 }
 
 // 0x0057EF8C
@@ -1059,7 +1060,7 @@ void BsSkb::Enter_MelodyPlay()
 void BsSkb::Enter_PreviewEnd()
 {
     BsMenuTab::s_Flags &= ~BsMenuTab::FLAG_100;
-    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
+    if (g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
         static_cast<lyt::TextAreaMail*>(m_pTextArea)->StartTextCheck();
     }
     m_pTextOutAnim->Restart();
@@ -1082,10 +1083,10 @@ void BsSkb::State_WaitCancel()
 // 0x0057F378
 void BsSkb::State_PreviewCheck()
 {
-    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD) {
+    if (g_KeyboardKind == sys::KEYBOARD_KIND_BOARD) {
         BsMenuBbsEditer::s_pInstance->m_TextCheck = TEXT_CHECK_OK;
         Change(&BsSkb::State_Idle);
-    } else if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
+    } else if (g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
         if (static_cast<lyt::TextAreaMail*>(m_pTextArea)->CheckText()) {
             BsMenuLetterMgr::s_pInstance->m_TextCheck = TEXT_CHECK_OK;
             Change(&BsSkb::State_Idle);
@@ -1109,7 +1110,7 @@ void BsSkb::State_Preview1()
 // 0x0057F4A0
 void BsSkb::State_Preview2()
 {
-    const nn::math::VEC3 position = m_pBg->FindPane("N_All")->m_Translate;
+    const ssys::ma::Vec3 position = m_pBg->FindPane("N_All")->m_Translate;
     m_pKeySet->GetLayout()->GetRootPane()->SetTranslate(position);
     m_pKeySetSelect->GetRootPane()->SetTranslate(position);
     if (m_pArrow != NULL) {
@@ -1168,7 +1169,7 @@ void BsSkb::Enter_WaitCancel()
     g_CommonDialogArg.okSe = SE_SYS_DECIDE_QUIT;
     g_CommonDialogArg.labels[0] = SYS_2D_UI_WRITING_QUIT_CONFIRM;
     g_CommonDialogArg.labels[3] = SYS_2D_UI_WRITING_QUIT_CONFIRM_STOP;
-    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD) {
+    if (g_KeyboardKind == sys::KEYBOARD_KIND_BOARD) {
         g_CommonDialogArg.labels[0] = SYS_2D_UI_BOARD_QUIT_CONFIRM;
         g_CommonDialogArg.labels[3] = SYS_2D_UI_BOARD_QUIT_CONFIRM_QUIT;
     }
@@ -1266,7 +1267,7 @@ void BsSkb::State_Rewrite1()
 // 0x0057F7E8
 void BsSkb::State_Rewrite2()
 {
-    const nn::math::VEC3 position = m_pBg->FindPane("N_All")->m_Translate;
+    const ssys::ma::Vec3 position = m_pBg->FindPane("N_All")->m_Translate;
     m_pKeySet->GetLayout()->GetRootPane()->SetTranslate(position);
     m_pKeySetSelect->GetRootPane()->SetTranslate(position);
     if (m_pArrow != NULL) {
@@ -1289,7 +1290,7 @@ void BsSkb::State_Rewrite2()
 void BsSkb::State_PreviewEnd()
 {
     m_pTextArea->m_State = lyt::Object::STATE_CHANGED;
-    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
+    if (g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
         static_cast<lyt::TextAreaMail*>(m_pTextArea)->CheckText();
     }
     if (m_pTextOutAnim->m_State == ut::FrameController::STATE_STOPPING) {
@@ -1415,9 +1416,9 @@ void BsSkb::State_WaitCancel2()
         return;
     }
     if (BsMenuMgr::s_Result == 1) {
-        if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD) {
+        if (g_KeyboardKind == sys::KEYBOARD_KIND_BOARD) {
             BsMenuBbsEditer::s_pInstance->m_TextCheck = TEXT_CHECK_NG;
-        } else if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
+        } else if (g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
             BsMenuLetterMgr::s_pInstance->m_TextCheck = TEXT_CHECK_NG;
         }
         Change(&BsSkb::State_Idle);
@@ -1470,7 +1471,7 @@ oml::framework::Result BsSkb::Initialize()
     const char* fontName1 = font::Mgr::s_pInstance->GetFontName(static_cast<font::FontID>(1))->getCString();
     const nw::font::Font* font0 = font::Mgr::s_pInstance->GetFont(static_cast<font::FontID>(0));
     const nw::font::Font* font1 = font::Mgr::s_pInstance->GetFont(static_cast<font::FontID>(1));
-    sys::KeyboardSetting& setting = sys::g_KeyboardSetting;
+    sys::KeyboardSetting& setting = g_KeyboardSetting;
     switch (m_InitStep) {
     case 0: {
         if (s_pInstance != NULL) {
@@ -1478,11 +1479,11 @@ oml::framework::Result BsSkb::Initialize()
         }
         m_pHeap = ssys::ma::lyt::GetAllocator()->m_pHeap;
         if (m_IsSettingInitialized != true) {
-            const u8 kind = sys::g_KeyboardKind;
+            const u8 kind = g_KeyboardKind;
             if (kind == sys::KEYBOARD_KIND_CHAT || kind == sys::KEYBOARD_KIND_FRIEND_CHAT) {
                 sys::RestoreSetting();
             } else if (kind == sys::KEYBOARD_KIND_DREAM_ADDRESS || kind == sys::KEYBOARD_KIND_DREAM_ADDRESS_2) {
-                sys::g_KeyboardParam._unknown0x000 = 3;
+                g_KeyboardParam._unknown0x000 = 3;
                 setting.mode = 0;
             } else {
                 sys::ResetSetting(&setting);
@@ -1500,7 +1501,7 @@ oml::framework::Result BsSkb::Initialize()
         }
         {
             bool isRead;
-            switch (sys::g_KeyboardKind) {
+            switch (g_KeyboardKind) {
             case sys::KEYBOARD_KIND_CHAT:
             case sys::KEYBOARD_KIND_COMMENT:
             case sys::KEYBOARD_KIND_BIRTHDAY:
@@ -1526,7 +1527,7 @@ oml::framework::Result BsSkb::Initialize()
         }
         {
             ComButtonLytBase* buttons;
-            switch (sys::g_KeyboardParam._unknown0x004) {
+            switch (g_KeyboardParam._unknown0x004) {
             case 0:
                 if (m_pButton1 == NULL) {
                     m_pButton1 = new (m_pHeap, 4) ComButton1Lyt;
@@ -1565,7 +1566,7 @@ oml::framework::Result BsSkb::Initialize()
         m_pBgInAnim = m_pBg->CreateAnmObject("BG_in.bclan", "G_inout");
         m_pBgOutAnim = m_pBg->CreateAnmObject("BG_out.bclan", "G_inout");
         m_pBgInAnim->ApplyLimitFrame(true);
-        switch (sys::g_KeyboardKind) {
+        switch (g_KeyboardKind) {
         case sys::KEYBOARD_KIND_CHAT:
         case sys::KEYBOARD_KIND_FRIEND_CHAT:
             m_OkSe = SE_SYS_SEND_MESSAGE;
@@ -1583,7 +1584,7 @@ oml::framework::Result BsSkb::Initialize()
             m_OkSe = SE_SYS_DECIDE_L;
             break;
         }
-        switch (sys::g_KeyboardParam._unknown0x004) {
+        switch (g_KeyboardParam._unknown0x004) {
         case 0: {
             m_pButton1->Setup(2);
             Control1Button& control = m_pButton1->m_Control;
@@ -1673,8 +1674,8 @@ oml::framework::Result BsSkb::Initialize()
             m_pGridArrowAnims[i] = m_pGridArrow->CreateAnmObject("LncArw_00_Appear.bclan", s_GridArrowGroups[i]);
             m_pGridArrowAnims[i]->ApplyFrame(m_pGridArrowAnims[i]->m_StartFrame);
         }
-        if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS ||
-            sys::g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS_2) {
+        if (g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS ||
+            g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS_2) {
             SetFlagVisible(m_pKeySetSelect->GetRootPane(), false);
         }
         m_pBg->m_State = lyt::Object::STATE_CHANGED;
@@ -1709,7 +1710,7 @@ oml::framework::Result BsSkb::Initialize()
             desc.sounds[gui::ButtonBase::SOUND_DECIDE] = SE_SYS_SWK_CHANGE_KEY_SET;
             desc.isCenterSound = true;
             m_pKeySetButtons[i] = new (m_pHeap, 4) gui::RadioButton(desc);
-            if (sys::g_KeyboardParam._unknown0x000 == 3) {
+            if (g_KeyboardParam._unknown0x000 == 3) {
                 m_pKeySetButtons[i]->SetEnabled(false, true, false);
             }
         }
@@ -1815,7 +1816,7 @@ oml::framework::Result BsSkb::Calc()
 void BsSkb::SetInputEnabled(bool isEnabled)
 {
     m_IsInputEnabled = isEnabled;
-    lyt::g_Unknown95F1A4 = isEnabled ? 1 : 0;
+    g_Unknown95F1A4 = isEnabled ? 1 : 0;
     if (m_pButton1 != NULL) {
         m_pButton1->m_Control.SetFlags(ButtonActionControl::DISABLED, isEnabled);
     }
@@ -1831,7 +1832,7 @@ void BsSkb::SetInputEnabled(bool isEnabled)
 oml::framework::Result BsSkb::Finalize()
 {
     sead::ScopedCurrentHeapSetter setter(m_pHeap);
-    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
+    if (g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
         m_pTextArea->DetachChild(m_pMelody);
     }
     m_CommonReader.Clear();
@@ -1893,8 +1894,8 @@ oml::framework::Result BsSkb::Finalize()
     sys::UnloadMessage();
     gui::DestroyAll();
     lyt::Object::DestroyAll();
-    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_CHAT || sys::g_KeyboardKind == sys::KEYBOARD_KIND_FRIEND_CHAT) {
-        sys::g_SavedKeyboardSetting = sys::g_KeyboardSetting;
+    if (g_KeyboardKind == sys::KEYBOARD_KIND_CHAT || g_KeyboardKind == sys::KEYBOARD_KIND_FRIEND_CHAT) {
+        g_SavedKeyboardSetting = g_KeyboardSetting;
     }
     s_pInstance = NULL;
     BsMenuTab::s_Flags &= ~(BsMenuTab::MENU_IN | BsMenuTab::MENU_IN_DONE | BsMenuTab::MENU_OUT);
@@ -1919,7 +1920,7 @@ void BsSkb::OnWidgetEvent(gui::Widget* sender, s32 event, s32 value, void* user)
 void BsSkb::OnEvent(gui::Widget* sender, s32 event, s32 value)
 {
     if (event == gui::EVENT_DECIDE) {
-        sys::KeyboardSetting& setting = sys::g_KeyboardSetting;
+        sys::KeyboardSetting& setting = g_KeyboardSetting;
         s32 mode = setting.mode;
         // the page arrows of the grid
         for (s32 i = 0; i < 2; i++) {
@@ -2068,7 +2069,7 @@ BsSkb::BsSkb()
     for (s32 i = 0; i < 4; i++) {
         m_pKeySetButtons[i] = NULL;
     }
-    sys::g_LineNum = 6;
+    g_LineNum = 6;
     sys::Create();
     BsMenuTab::s_Flags &= ~BsMenuTab::FLAG_40;
 }

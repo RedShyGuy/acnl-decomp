@@ -51,7 +51,7 @@ inline const char16* GetText()
 inline void CopyExhibitName()
 {
     const u32 room = g_Unknown94EFB4;
-    script::WordPtr word(const_cast<char16*>(GetText()), sys::g_KeyboardParam.maxLength + 1);
+    script::WordPtr word(const_cast<char16*>(GetText()), g_KeyboardParam.maxLength + 1);
     const SvMuseum& museum = GetGardenData()->townData.museum;
     const SvMuseumExhibit* exhibit = museum.GetExhibit(static_cast<u8>(room));
     const script::WordCPtrSv name(exhibit->GetTitle(), SvMuseumExhibit::TITLE_LENGTH);
@@ -149,7 +149,7 @@ void BsNameWindow::OpenKeyboard()
         {sys::KEYBOARD_KIND_DREAM_ADDRESS, 12, 12, 1},
     };
     const KindInfo* info = &infos[static_cast<u8>(GetArg())];
-    sys::KeyboardParam* param = &sys::g_KeyboardParam;
+    sys::KeyboardParam* param = &g_KeyboardParam;
     param->_unknown0x004 = info->keyboardButtons;
     param->_unknown0x115[0x11A - 0x115] = 0;
     param->_unknown0x115[0x11C - 0x115] = 1;
@@ -189,27 +189,27 @@ void BsNameWindow::OpenKeyboard()
         param->flags = 0;
         break;
     }
-    sys::g_KeyboardKind = keyboardKind;
+    g_KeyboardKind = keyboardKind;
 
     // the text the keyboard starts with
     if (static_cast<u8>(GetArg()) != g_NameWindowKeptKind) {
         g_NameWindowText.clear();
-        sys::g_pInitialText = NULL;
+        g_pInitialText = NULL;
     }
     g_NameWindowKeptKind = KIND_NUM;
     switch (keyboardKind) {
     case sys::KEYBOARD_KIND_NICKNAME:
     case sys::KEYBOARD_KIND_CATCHPHRASE:
     case sys::KEYBOARD_KIND_GREETING:
-        sys::g_pInitialText = const_cast<wchar_t*>(g_NameWindowText.getCString());
+        g_pInitialText = const_cast<wchar_t*>(g_NameWindowText.getCString());
         break;
     case sys::KEYBOARD_KIND_EXHIBIT_NAME:
         CopyExhibitName();
-        sys::g_pInitialText = const_cast<wchar_t*>(g_NameWindowText.getCString());
+        g_pInitialText = const_cast<wchar_t*>(g_NameWindowText.getCString());
         break;
     }
-    sys::g_pTextBuffer = const_cast<wchar_t*>(g_NameWindowText.getCString());
-    sys::g_IsBufferOwned = false;
+    g_pTextBuffer = const_cast<wchar_t*>(g_NameWindowText.getCString());
+    g_IsBufferOwned = false;
     m_pKeyboard = static_cast<BsSkb*>(ProcMgr::Create(PROC_BS_SKB, 0, PROC_TYPE_BASE));
     m_UpdateFunc = &BsNameWindow::UpdateStart;
 }
@@ -232,7 +232,7 @@ void BsNameWindow::UpdateEnd()
 // 0x001FE894 (name is ours)
 void BsNameWindow::UpdateInput()
 {
-    if (!sys::g_IsFinished) {
+    if (!g_IsFinished) {
         return;
     }
     switch (static_cast<u8>(GetArg())) {

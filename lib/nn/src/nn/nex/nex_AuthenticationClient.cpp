@@ -20,14 +20,13 @@ bool nn::nex::AuthenticationClient::Login(nn::nex::ProtocolCallContext* pContext
 {
     m_CallDeadline = pContext->m_Deadline;
     TicketManager* pManager = m_pTicketManager;
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (!pContext->InitiateCall()) {
         return false;
     }
     JobTicketManagerLogin* pJob =
         new JobTicketManagerLogin(pContext->m_Id, pManager, pResult, name, pPassword, &m_PrincipalId, pConnectionData, pServerName, pData);
-    Core* pCore = Core::GetInstance();
-    (pCore != NULL ? pCore->m_pScheduler : NULL)->Queue(pJob, false);
+    Core::GetScheduler()->Queue(pJob, false);
     return true;
 }
 

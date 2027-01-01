@@ -41,7 +41,7 @@ void BsMenuPassportForPhoto::State_Neutral()
 {
     // the dialog has closed
     if (BsCommonDialog::GetInstance() == NULL) {
-        ChangeInline(&BsMenuPassportForPhoto::State_Out);
+        Change(&BsMenuPassportForPhoto::State_Out);
     }
 }
 
@@ -55,7 +55,7 @@ void BsMenuPassportForPhoto::Trans_Neutral()
 void BsMenuPassportForPhoto::State_In()
 {
     if (m_Passport.IsInDone() && BsCommonDialog::GetInstance() != NULL) {
-        ChangeInline(&BsMenuPassportForPhoto::State_Neutral);
+        Change(&BsMenuPassportForPhoto::State_Neutral);
     }
 }
 
@@ -63,7 +63,7 @@ void BsMenuPassportForPhoto::State_In()
 void BsMenuPassportForPhoto::Trans_In()
 {
     // (Passport::StartIn, which ARMCC embedded)
-    m_Passport.ChangeInline(&Passport::State_In);
+    m_Passport.Change(&Passport::State_In);
     g_CommonDialogArg.kind = ComDialogA::KIND_TWO_BUTTONS;
     g_CommonDialogArg.pFile = "SYS_2D_UI";
     g_CommonDialogArg.labels[3] = SYS_2D_UI_PHOTO_OK;
@@ -84,7 +84,7 @@ void BsMenuPassportForPhoto::State_Out()
         return;
     }
     BsMenuMgr::s_Unknown950D2B = 1;
-    ChangeInline(&BsMenuPassportForPhoto::State_Idle);
+    Change(&BsMenuPassportForPhoto::State_Idle);
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
         player->AddInitiativeProgress(SvInitiative::TPCRefresh, 1);
@@ -96,7 +96,7 @@ void BsMenuPassportForPhoto::State_Out()
 void BsMenuPassportForPhoto::Trans_Out()
 {
     // (Passport::StartOut, which ARMCC embedded)
-    m_Passport.ChangeInline(&Passport::State_Out);
+    m_Passport.Change(&Passport::State_Out);
 }
 
 // 0x0032F3CC slot 0x30

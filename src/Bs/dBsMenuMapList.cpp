@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMapList.h"
+#include "ssys/ma/dVec3.h"
 
 #include "Bs/dBsMenuTab.h"
 #include "demo/demo_Api.h"
@@ -125,7 +126,7 @@ void BsMenuMapList::UnbindAnim(u32 index)
 // 0x00223D7C (name is ours)
 void BsMenuMapList::UpdateIconPositions()
 {
-    const nn::math::VEC3 position = m_pListPane->m_Translate;
+    const ssys::ma::Vec3 position = m_pListPane->m_Translate;
     for (s32 i = 0; i < ROW_NUM; i++) {
         nw::lyt::Pane* pane = m_Icons[i].m_pAllPane;
         pane->SetTranslate(position);
@@ -240,7 +241,7 @@ void BsMenuMapList::ResetRows()
     m_RowControl.Reset();
     for (s32 i = 0; i < ROW_NUM; i++) {
         NameList& name = m_Names[i];
-        const nn::math::VEC3 position = name.m_BasePosition;
+        const ssys::ma::Vec3 position = name.m_BasePosition;
         name.m_BaseY = position.y;
         name.m_pPane->SetTranslate(position);
         name.m_Id = ROW_ID_NONE;
@@ -410,7 +411,7 @@ void BsMenuMapList::Setup(::Layout* layout, ssys::ma::lyt::ArcResAccReader* read
     }
     m_IconKind = iconKind;
     SetFlagVisible(m_pLayout->FindPane("N_slct_00"), false);
-    m_BasePosition = nn::math::VEC3(0.0f, 0.0f, 0.0f);
+    m_BasePosition = ssys::ma::Vec3(0.0f, 0.0f, 0.0f);
     m_Page = 0;
     m_EntryNum = 0;
     m_SelectedKind = 0;
@@ -421,7 +422,7 @@ void BsMenuMapList::Setup(::Layout* layout, ssys::ma::lyt::ArcResAccReader* read
 void BsMenuMapList::SetOffset(const nn::math::VEC2& offset)
 {
     m_pListPane->SetTranslate(
-        nn::math::VEC3(m_BasePosition.x + offset.x, m_BasePosition.y + offset.y, m_BasePosition.z));
+        ssys::ma::Vec3(m_BasePosition.x + offset.x, m_BasePosition.y + offset.y, m_BasePosition.z));
 }
 
 // 0x00224A98 (name is ours)
@@ -442,9 +443,9 @@ void BsMenuMapList::Update()
         for (s32 i = 0; i < ROW_NUM; i++) {
             if (m_Icons[i].IsVisible()) {
                 m_Icons[i].MapIcon::Update();
-                const nn::math::VEC3 window = m_pLayout->FindPane("W_list_win_00")->m_Translate;
-                const nn::math::VEC3 offset = FindNumberedPane(m_pLayout, "N_icon", i)->m_Translate;
-                m_Icons[i].SetPosition(nn::math::VEC3(offset.x + window.x, offset.y + window.y, offset.z + window.z));
+                const ssys::ma::Vec3 window = m_pLayout->FindPane("W_list_win_00")->m_Translate;
+                const ssys::ma::Vec3 offset = FindNumberedPane(m_pLayout, "N_icon", i)->m_Translate;
+                m_Icons[i].SetPosition(ssys::ma::Vec3(offset.x + window.x, offset.y + window.y, offset.z + window.z));
                 m_Icons[i].MapIcon::Animate();
             }
         }
@@ -467,9 +468,9 @@ void BsMenuMapList::SetRow(s32 row, u32 entry, const script::IWord* text, bool i
     m_RowNodes[row].m_IsActive = isVisible;
     MapIcon& icon = m_Icons[row];
     icon.SetType(m_Entries[entry].type + (m_Entries[entry].kind == KIND_SECOND_TYPES ? SECOND_TYPES_FIRST : 0));
-    const nn::math::VEC3 window = m_pLayout->FindPane("W_list_win_00")->m_Translate;
-    const nn::math::VEC3 offset = FindNumberedPane(m_pLayout, "N_icon", row)->m_Translate;
-    icon.SetPosition(nn::math::VEC3(offset.x + window.x, offset.y + window.y, offset.z + window.z));
+    const ssys::ma::Vec3 window = m_pLayout->FindPane("W_list_win_00")->m_Translate;
+    const ssys::ma::Vec3 offset = FindNumberedPane(m_pLayout, "N_icon", row)->m_Translate;
+    icon.SetPosition(ssys::ma::Vec3(offset.x + window.x, offset.y + window.y, offset.z + window.z));
     icon.m_pBoundingPane = NULL;
     icon.SetVisible(isVisible);
 }

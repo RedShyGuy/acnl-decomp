@@ -14,7 +14,7 @@ collision::Triangle::~Triangle()
 }
 
 // 0x006F8F98 slot 0x08 (name is ours)
-void collision::Triangle::Translate(const nn::math::VEC3& offset)
+void collision::Triangle::Translate(const ssys::ma::Vec3& offset)
 {
     m_Vertices[0].x += offset.x;
     m_Vertices[0].y += offset.y;

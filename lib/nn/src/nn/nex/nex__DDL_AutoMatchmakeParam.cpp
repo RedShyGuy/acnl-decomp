@@ -22,7 +22,7 @@ void nn::nex::_DDL_AutoMatchmakeParam::Add(nn::nex::Message* pMessage, const nn:
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_AutoMatchmakeOption), sizeof(u32));
     _Type_string::Add(pMessage, data.m_JoinMessage);
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_ParticipationCount), sizeof(u16));
-    _Type_qlist<DDLClassMetaType<MatchmakeSessionSearchCriteria> >::AddInline(pMessage, data.m_SearchCriteria);
+    _Type_qlist<DDLClassMetaType<MatchmakeSessionSearchCriteria> >::Add(pMessage, data.m_SearchCriteria);
     _Type_qlist<_Type_uint32>::Add(pMessage, data.m_TargetGatherings);
     if (!isWithoutHeader) {
         u32 end = pMessage->m_pBuffer->m_ContentSize;

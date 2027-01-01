@@ -32,13 +32,13 @@ char g_NpcSpIdEnumText[] = "sza_h, szo_h, alw_h, alp_h, rci_h, otg_h, hgh_h, end
                            "kpp_h, gst, sza_h";
 // the texts of the group from 0x2000 once they are split (NULL before)
 // 0x00983214
-char** g_pNpcSpIdTexts = NULL;
+char** g_pNpcSpIdTexts;
 // the enum text of the group from 0x1000
 // 0x00983218
 char g_NpcOtherIdEnumText[] = "plc_h, pla_h, snt_h, pkn_h, pyn_h, mka_h, pck_h, bev_h, chm_h, tuk_h, boa_h, wrl_h, seo_h, seg_h, "
                               "cml_h, cwa";
 // 0x00983288
-char** g_pNpcOtherIdTexts = NULL;
+char** g_pNpcOtherIdTexts;
 // 0x00AF9140
 char* g_NpcSpIdTexts[NPC_ID_SP_NUM];
 // 0x00AF9184
@@ -141,7 +141,7 @@ void AppendUpperNpcModelName(sead::BufferedSafeStringBase<char>* str, u16 npcId)
     if (!IsValidId(npcId)) {
         return;
     }
-    str->overwriteAtImpl(-1, sead::SafeStringBase<char>(GetNpcModelName(npcId)), -1);
+    str->overwriteAt(-1, sead::SafeStringBase<char>(GetNpcModelName(npcId)), -1);
     if (IsOtherId(npcId) || IsSpId(npcId)) {
         str->trim(SHORT_MODEL_NAME_LENGTH);
     }

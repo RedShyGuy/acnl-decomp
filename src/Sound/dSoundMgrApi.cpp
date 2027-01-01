@@ -5,15 +5,6 @@
 #include "Audio/bgm/dBgmRequestMgr.h"
 #include "Audio/bgm/dBgmTrackMixer.h"
 #include "Other/dHeapInit.h"
-#include "Other/dTourData.h"
-#include "Sound/dSoundBarcarollePlayer.h"
-#include "Sound/dSoundDJPlayer.h"
-#include "Sound/dSoundDataLoadThread.h"
-#include "Sound/dSoundMicMgr.h"
-#include "Sound/dSoundLivePlayer.h"
-#include "Sound/dSoundRiverMgr.h"
-#include "Sound/dSoundRoomMusicPlayer.h"
-#include "Sound/dSoundSeaMgr.h"
 #include "Sound/sound_Extern.h"
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
@@ -37,21 +28,6 @@ bool SoundMgr::s_IsJinglePending = false;
 s16 SoundMgr::s_NextBgmParam = -1;
 // 0x0094F43C
 u32 SoundMgr::s_PendingJingle = 0;
-// 0x0094F454
-bool SoundMgr::s_IsRiverCreated = false;
-// 0x0094F448
-bool SoundMgr::s_IsBarcarolleCreated = false;
-// nothing sets it
-// 0x0094F449
-bool SoundMgr::s_IsBarcarolleFlag = false;
-// 0x0094F452
-bool SoundMgr::s_IsLiveCreated = false;
-// 0x0094F453
-bool SoundMgr::s_IsLiveRequested = false;
-// 0x0094F455
-bool SoundMgr::s_IsRoomMusicCreated = false;
-// 0x0094F456
-bool SoundMgr::s_IsSeaCreated = false;
 
 namespace {
 // 0x00987A80
@@ -78,7 +54,7 @@ inline void PlayMelodyCopy(u32 soundId, const u8* notes)
 void SoundMgr::SPlayTownMelody(u32 soundId)
 {
     SoundMelody melody;
-    UnpackMelody(reinterpret_cast<const u8*>(GetGardenData()) + 0x6E21A, &melody);
+    UnpackMelody(GetGardenData()->townData.townTune, &melody);
     PlayMelodyCopy(soundId, melody.notes);
 }
 
@@ -93,7 +69,7 @@ void SoundMgr::SPlayPackedMelody(u32 soundId, const u8* packed)
 // 0x0058E014
 void SoundMgr::SUpdateTownMelody()
 {
-    UnpackMelody(reinterpret_cast<const u8*>(GetGardenPlus()) + 0x80 + 0x6E21A, &s_TownMelody);
+    UnpackMelody(GetGardenPlus()->data.townData.townTune, &s_TownMelody);
     s_pInstance->m_MelodyMgr.SetMelody(s_TownMelody);
 }
 
@@ -561,7 +537,10 @@ void SoundMgr::SSetFx7(bool isOn)
 // 0x005846D0
 bool SoundMgr::SIsRainAudible()
 {
-    return s_pInstance != NULL && s_pInstance->m_EnvMgr.m_RainArea != 0;
+    if (s_pInstance == NULL) {
+        return false;
+    }
+    return s_pInstance->m_EnvMgr.m_RainArea != 0;
 }
 
 // 0x005846F4
@@ -588,117 +567,6 @@ void SoundMgr::SSetFx8(bool isOn)
     s_pInstance->SetFx8(isOn);
 }
 
-// 0x00583A00
-bool SoundMgr::SIsBarcarolleBetween()
-{
-    return SoundBarcarollePlayer::s_pInstance->m_State == SoundBarcarollePlayer::STATE_BETWEEN;
-}
-
-// 0x00583A20
-bool SoundMgr::SIsBarcarolleSinging()
-{
-    return SoundBarcarollePlayer::s_pInstance->m_IsSinging;
-}
-
-// 0x00583A38
-s16 SoundMgr::SGetBarcarolleNoteIndex()
-{
-    return SoundBarcarollePlayer::s_pInstance->m_NoteIndex;
-}
-
-// 0x00583A4C
-s16 SoundMgr::SGetBarcarollePhrase()
-{
-    return SoundBarcarollePlayer::s_pInstance->m_Phrase;
-}
-
-// 0x00583A64
-void SoundMgr::SStopBarcarolleAndClear()
-{
-    SoundBarcarollePlayer::s_pInstance->Stop();
-    s_IsBarcarolleFlag = false;
-}
-
-// 0x00583A8C
-s32 SoundMgr::SGetBarcarolleFrames()
-{
-    return SoundBarcarollePlayer::s_pInstance->m_Frames;
-}
-
-// 0x00583ABC
-void SoundMgr::SPlayBarcarollePacked(u32 param)
-{
-    SoundBarcarollePlayer::s_pInstance->Play((param & 0x1000000) >> 24, (param << 16) >> 24, (param << 8) >> 24);
-}
-
-// 0x00583AE4
-void SoundMgr::SCreateBarcarolle()
-{
-    SoundBarcarollePlayer::createInstance(HeapInit::s_pStageHeap);
-    s_IsBarcarolleCreated = true;
-}
-
-// 0x00583B0C
-void SoundMgr::SDestroyBarcarolle()
-{
-    SoundBarcarollePlayer::destroyInstance();
-    s_IsBarcarolleCreated = false;
-}
-
-// 0x00583B28
-void SoundMgr::SPlayBarcarolleSecond()
-{
-    SoundBarcarollePlayer::s_pInstance->PlaySecond();
-}
-
-// 0x00583B38
-void SoundMgr::SStopBarcarolle()
-{
-    SoundBarcarollePlayer::s_pInstance->Stop();
-}
-
-// 0x00583B48
-void SoundMgr::SPlayBarcarolle(u32 kind, u32 song, u32 variation)
-{
-    SoundBarcarollePlayer::s_pInstance->Play(kind, song, variation);
-}
-
-// 0x00583B64
-u8 SoundMgr::SGetBarcarollePart()
-{
-    return SoundBarcarollePlayer::s_pInstance->GetPart();
-}
-
-// 0x00583B74
-void SoundMgr::SStopBarcarolleNow(s32 arg)
-{
-    SoundBarcarollePlayer::s_pInstance->StopNow(arg);
-}
-
-// 0x00583B88
-bool SoundMgr::SIsBarcarolleActive()
-{
-    return SoundBarcarollePlayer::s_pInstance->m_State != SoundBarcarollePlayer::STATE_NONE;
-}
-
-// 0x00583BA4
-void SoundMgr::SPlayBarcarolleRandomMatching(u32 kind)
-{
-    SoundBarcarollePlayer::s_pInstance->PlayRandomMatching(kind);
-}
-
-// 0x00583BB8
-void SoundMgr::SUpdateBarcarolle()
-{
-    SoundBarcarollePlayer::s_pInstance->Update();
-}
-
-// 0x00583BC8
-s16 SoundMgr::SGetBarcarolleNoteKind()
-{
-    return SoundBarcarollePlayer::s_pInstance->m_NoteKind;
-}
-
 // 0x00584770
 bool SoundMgr::SPlayAmiiboCameraTrans(f32 speed)
 {
@@ -718,269 +586,11 @@ void SoundMgr::SCreateEnvMgrs()
     SCreateSeaMgr();
 }
 
-// 0x0058D70C
-void SoundMgr::SCreateSeaMgr()
-{
-    if ((!stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent()) || stage::GetCurrent() == stage::NAME_VILLAGE_PROLOGUE) &&
-        !stage::IsKind(stage::KIND_DOWNTOWN, stage::GetCurrent()) &&
-        !stage::IsKind(stage::KIND_ISLAND, stage::GetCurrent()) && !stage::IsKind(stage::KIND_TOUR, stage::GetCurrent())) {
-        return;
-    }
-    SoundSeaMgr::createInstance(HeapInit::s_pStageHeap);
-    s_IsSeaCreated = true;
-    if (stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent())) {
-        if (s_IsSeaCreated) {
-            SoundSeaMgr::s_pInstance->m_Type = SoundSeaMgr::TYPE_VILLAGE;
-        }
-        bool side = GetGardenPlus()->data.townData.townMap.oceanSide == 1;
-        if (s_IsSeaCreated) {
-            SoundSeaMgr::s_pInstance->SetOceanSide(side);
-        }
-    } else if (stage::IsKind(stage::KIND_DOWNTOWN, stage::GetCurrent())) {
-        if (s_IsSeaCreated) {
-            SoundSeaMgr::s_pInstance->m_Type = SoundSeaMgr::TYPE_DOWNTOWN;
-        }
-        bool side = GetGardenPlus()->data.townData.townMap.oceanSide == 1;
-        if (s_IsSeaCreated) {
-            SoundSeaMgr::s_pInstance->SetOceanSide(side);
-        }
-    } else if (stage::IsKind(stage::KIND_TOUR, stage::GetCurrent())) {
-        u8 state = TourData::s_pInstance->m_State;
-        if (state == 0) {
-            if (s_IsSeaCreated) {
-                SoundSeaMgr::s_pInstance->m_Type = SoundSeaMgr::TYPE_VILLAGE;
-            }
-            bool side = TourData::s_pInstance->m_OceanSide == 1;
-            if (s_IsSeaCreated) {
-                SoundSeaMgr::s_pInstance->SetOceanSide(side);
-            }
-        } else if (state == 1) {
-            if (s_IsSeaCreated) {
-                SoundSeaMgr::s_pInstance->SetType(SoundSeaMgr::TYPE_TOUR_1);
-            }
-        } else if (state == 2) {
-            if (s_IsSeaCreated) {
-                SoundSeaMgr::s_pInstance->SetType(SoundSeaMgr::TYPE_TOUR_2);
-            }
-        }
-    } else if (stage::IsKind(stage::KIND_ISLAND, stage::GetCurrent())) {
-        if (s_IsSeaCreated) {
-            SoundSeaMgr::s_pInstance->SetType(SoundSeaMgr::TYPE_ISLAND);
-        }
-    }
-}
-
 // 0x0058D968
 void SoundMgr::SDestroyEnvMgrs()
 {
     SDestroyRiverMgr();
     SDestroySeaMgr();
-}
-
-// 0x0058D978
-void SoundMgr::SDestroySeaMgr()
-{
-    if (s_IsSeaCreated) {
-        s_IsSeaCreated = false;
-        SoundSeaMgr::destroyInstance();
-    }
-}
-
-// 0x0058D99C
-void SoundMgr::SUpdateSeaMgr()
-{
-    if (s_IsSeaCreated) {
-        SoundSeaMgr::s_pInstance->Update();
-    }
-}
-
-// 0x0058D9C4
-void SoundMgr::SSetSeaListenerPos(const nn::math::VEC3* pos)
-{
-    if (s_IsSeaCreated) {
-        SoundSeaMgr::s_pInstance->m_pListenerPos = pos;
-    }
-}
-
-namespace {
-const u8 LIVE_REQUEST_KIND = 8;
-const u8 LIVE_EVENT_INDEX = 18;
-
-// (name is ours)
-inline void RequestLive()
-{
-    SoundMgr::s_IsLiveRequested = true;
-    audio::bgm::RequestMgr::EventParam param(20, 0, -1, 0);
-    audio::bgm::GetRequestMgr()->RequestEvent(LIVE_REQUEST_KIND, 0, LIVE_EVENT_INDEX, param, 0);
-}
-} // namespace
-
-// 0x0058DA40
-s16 SoundMgr::SGetLiveBeatsPerBar()
-{
-    return SoundLivePlayer::s_pInstance->GetBeatsPerBar();
-}
-
-// 0x0058DA50
-s16 SoundMgr::SGetLiveVariable2()
-{
-    return SoundLivePlayer::s_pInstance->m_Variable2;
-}
-
-// 0x0058DA68
-bool SoundMgr::SIsLivePlaying()
-{
-    return SoundLivePlayer::s_pInstance->m_IsPlaying;
-}
-
-// 0x0058DA7C
-bool SoundMgr::SPlayLiveExtra(u32 index, u32 milliSeconds)
-{
-    bool isStarted = SoundLivePlayer::s_pInstance->PlayExtra(index, milliSeconds);
-    if (isStarted) {
-        RequestLive();
-    }
-    return isStarted;
-}
-
-// 0x0058DAF8
-void SoundMgr::SCreateLive()
-{
-    SoundLivePlayer::createInstance(HeapInit::s_pStageHeap);
-    SoundLivePlayer::s_pInstance->AllocateBuffers();
-    s_IsLiveCreated = true;
-}
-
-// 0x0058DB24
-void SoundMgr::SDestroyLive()
-{
-    if (s_IsLiveRequested) {
-        s_IsLiveRequested = false;
-        audio::bgm::GetRequestMgr()->CancelEvent(LIVE_REQUEST_KIND, LIVE_EVENT_INDEX);
-    }
-    SoundLivePlayer::s_pInstance->FreeBuffers();
-    SoundLivePlayer::destroyInstance();
-    s_IsLiveCreated = false;
-}
-
-// 0x0058DB78
-f32 SoundMgr::SGetLiveBeatPhase()
-{
-    return SoundLivePlayer::s_pInstance->m_BeatPhase;
-}
-
-// 0x0058DB90
-u32 SoundMgr::SGetLiveEndMs()
-{
-    return SoundLivePlayer::s_pInstance->m_EndMs;
-}
-
-// 0x0058DBA4
-f32 SoundMgr::SGetLiveMeasurePhase()
-{
-    return SoundLivePlayer::s_pInstance->m_MeasurePhase;
-}
-
-// 0x0058DBBC
-f32 SoundMgr::SGetLiveBarPhase()
-{
-    return SoundLivePlayer::s_pInstance->m_BarPhase;
-}
-
-// 0x0058DBD4
-void SoundMgr::SUpdateLive()
-{
-    SoundLivePlayer::s_pInstance->Update();
-    if (s_IsLiveRequested && !SoundLivePlayer::s_pInstance->m_IsPlaying) {
-        s_IsLiveRequested = false;
-        audio::bgm::GetRequestMgr()->CancelEvent(LIVE_REQUEST_KIND, LIVE_EVENT_INDEX);
-    }
-}
-
-// 0x0058DC2C
-s16 SoundMgr::SGetLiveNoteKind()
-{
-    return SoundLivePlayer::s_pInstance->m_NoteKind;
-}
-
-// 0x0058DC44
-s16 SoundMgr::SGetLiveVariable0()
-{
-    return SoundLivePlayer::s_pInstance->m_Variable0;
-}
-
-// 0x0058DC5C
-s16 SoundMgr::SGetLiveMark()
-{
-    return SoundLivePlayer::s_pInstance->m_Mark;
-}
-
-// 0x0058DC74
-s16 SoundMgr::SGetLiveVariable1()
-{
-    return SoundLivePlayer::s_pInstance->m_Variable1;
-}
-
-// 0x0058DC8C
-bool SoundMgr::SPlayLive(u32 song, u32 milliSeconds)
-{
-    bool isStarted = SoundLivePlayer::s_pInstance->Play(song, milliSeconds);
-    if (isStarted) {
-        RequestLive();
-    }
-    return isStarted;
-}
-
-// 0x0058DD08
-void SoundMgr::SInitializeRoomMusic()
-{
-    if (s_IsRoomMusicCreated) {
-        SoundRoomMusicPlayer::s_pInstance->Initialize();
-    }
-}
-
-// 0x0058DD30
-void SoundMgr::SCreateRoomMusic()
-{
-    SoundRoomMusicPlayer::createInstance(HeapInit::s_pStageHeap);
-    s_IsRoomMusicCreated = true;
-}
-
-// 0x0058DD58
-void SoundMgr::SDestroyRoomMusic()
-{
-    s_IsRoomMusicCreated = false;
-    SoundRoomMusicPlayer::destroyInstance();
-}
-
-// 0x0058DD6C
-void SoundMgr::SUpdateRoomMusic()
-{
-    if (s_IsRoomMusicCreated) {
-        SoundRoomMusicPlayer::s_pInstance->Update();
-    }
-}
-
-// 0x0058DD94
-void SoundMgr::SCreateRiverMgr()
-{
-    SoundRiverMgr::createInstance(HeapInit::s_pStageHeap);
-    s_IsRiverCreated = true;
-}
-
-// 0x0058DDBC
-void SoundMgr::SDestroyRiverMgr()
-{
-    s_IsRiverCreated = false;
-    SoundRiverMgr::destroyInstance();
-}
-
-// 0x0058DDD0
-void SoundMgr::SUpdateRiverMgr()
-{
-    if (s_IsRiverCreated) {
-        SoundRiverMgr::s_pInstance->Update();
-    }
 }
 
 // 0x0058D9EC
@@ -1105,11 +715,6 @@ void SoundMgr::SetNextSoundValue(s16 value)
 }
 
 // the rest of the interface -----------------------------------------------------------------------------------------------
-
-// 0x0094F44A
-bool SoundMgr::s_IsDJCreated = false;
-// 0x0094F44B
-SoundMgr::InterfaceState SoundMgr::s_Interface = {0, 0, 0, 0, 0, 0, 1};
 
 // 0x005838E8
 void SoundMgr::SSetSpeechMood(u32 mood)
@@ -1267,136 +872,6 @@ void SoundMgr::SPlaySpeechLongChar(u32 c, f32 pan)
     mgr->m_DoubutsugoMgr.PlayLongChar(c, pan);
 }
 
-// 0x00584790
-u8 SoundMgr::SGetDJPart()
-{
-    return SoundDJPlayer::s_pInstance->m_Part;
-}
-
-// 0x005847A4
-s32 SoundMgr::SGetDJSong()
-{
-    return SoundDJPlayer::s_pInstance->GetSong();
-}
-
-// 0x005847B4
-void SoundMgr::SSetDJForceFirstSong(bool isForced)
-{
-    SoundDJPlayer::s_pInstance->SetForceFirstSong(isForced);
-}
-
-// 0x005847C8
-s32 SoundMgr::SGetDJNextSong()
-{
-    return SoundDJPlayer::s_pInstance->GetNextSong();
-}
-
-// 0x005847D8
-void SoundMgr::SSetDJForceSecondSong(bool isForced)
-{
-    SoundDJPlayer::s_pInstance->SetForceSecondSong(isForced);
-}
-
-// 0x005847EC
-void SoundMgr::SCreateDJPlayer()
-{
-    SoundDJPlayer::createInstance(HeapInit::s_pStageHeap);
-    SoundDJPlayer::s_pInstance->Initialize();
-    s_IsDJCreated = true;
-}
-
-// 0x00584824
-void SoundMgr::SDestroyDJPlayer()
-{
-    SoundDJPlayer::s_pInstance->Finalize();
-    SoundDJPlayer::destroyInstance();
-    s_IsDJCreated = false;
-}
-
-// 0x00584850
-u8 SoundMgr::SGetDJPlayType()
-{
-    return SoundDJPlayer::s_pInstance->m_PlayType;
-}
-
-// 0x00584864
-u8 SoundMgr::SGetDJBeatsPerBar()
-{
-    return SoundDJPlayer::s_pInstance->GetBeatsPerBar();
-}
-
-// 0x00584874
-f32 SoundMgr::SGetDJBarPhase()
-{
-    return SoundDJPlayer::s_pInstance->m_BarPhase;
-}
-
-// 0x00584888
-const SoundSongQueueData* SoundMgr::SGetDJQueueData()
-{
-    return SoundDJPlayer::s_pInstance->GetQueueData();
-}
-
-// 0x00584898
-u8 SoundMgr::SGetDJBeatsPerBar(u32 song)
-{
-    return SoundDJPlayer::s_pInstance->GetBeatsPerBar(song);
-}
-
-// 0x005848AC
-f32 SoundMgr::SGetDJBeatPhase()
-{
-    return SoundDJPlayer::s_pInstance->m_BeatPhase;
-}
-
-// 0x005848C0
-s32 SoundMgr::SGetDJPartRemainingFrames()
-{
-    return SoundDJPlayer::s_pInstance->m_PartRemainingFrames;
-}
-
-// 0x005848D4
-f32 SoundMgr::SGetDJPartBeats()
-{
-    return SoundDJPlayer::s_pInstance->GetPartBeats();
-}
-
-// 0x005848E4
-f32 SoundMgr::SGetDJPartRemaining()
-{
-    return SoundDJPlayer::s_pInstance->m_PartRemaining;
-}
-
-// 0x005848F8
-s32 SoundMgr::SGetDJPartElapsedFrames()
-{
-    return SoundDJPlayer::s_pInstance->m_PartElapsedFrames;
-}
-
-// 0x0058490C
-f32 SoundMgr::SGetDJPartElapsed()
-{
-    return SoundDJPlayer::s_pInstance->m_PartElapsed;
-}
-
-// 0x00584920
-s16 SoundMgr::SUpdateDJ()
-{
-    return SoundDJPlayer::s_pInstance->Update();
-}
-
-// 0x00584930
-void SoundMgr::SStopDJ()
-{
-    SoundDJPlayer::s_pInstance->Stop();
-}
-
-// 0x00584940
-void SoundMgr::SPlayDJ(const SoundSongQueueData* data, u32 milliSeconds)
-{
-    SoundDJPlayer::s_pInstance->Play(data, milliSeconds);
-}
-
 // 0x00584D10
 void SoundMgr::SStartCarnival()
 {
@@ -1457,84 +932,6 @@ void SoundMgr::SSetFanfareGetWait(s32 wait)
     audio::bgm::GetFieldMusic()->SetFanfareGetWait(wait);
 }
 
-// 0x0058D5F8
-void SoundMgr::SStopMicAsr()
-{
-    SoundMicMgr::s_pInstance->StopAsr();
-}
-
-// 0x0058D608
-s8 SoundMgr::SIsMicUser1Detected()
-{
-    return SoundMicMgr::s_pInstance->m_User1.m_IsDetected;
-}
-
-// 0x0058D620
-bool SoundMgr::SStartMicSampling(u32 client)
-{
-    return SoundMicMgr::s_pInstance->StartSampling(client);
-}
-
-// 0x0058D634
-s32 SoundMgr::SGetMicAsrResult()
-{
-    return SoundMicMgr::s_pInstance->m_Asr.GetResult();
-}
-
-// 0x0058D648
-void SoundMgr::SStopMicSampling(u32 client)
-{
-    SoundMicMgr::s_pInstance->StopSampling(client);
-}
-
-// 0x0058D65C
-void SoundMgr::SLoadMicAsr()
-{
-    SoundMicMgr::s_pInstance->LoadAsr();
-}
-
-// 0x0058D66C
-void SoundMgr::SSetMicAsrParam(const void* data, s32 size)
-{
-    SoundMicMgr::s_pInstance->SetAsrParam(data, size);
-}
-
-// 0x0058D684
-bool SoundMgr::SIsMicAsrLoaded()
-{
-    return SoundMicMgr::s_pInstance->m_Asr.m_State >= 2;
-}
-
-// 0x0058D6A4
-u8 SoundMgr::SGetMicAsrProgress()
-{
-    return SoundMicMgr::s_pInstance->m_Asr.m_Progress;
-}
-
-// 0x0058D6BC
-void SoundMgr::SStopMicUser1()
-{
-    SoundMicMgr::s_pInstance->StopUser1();
-}
-
-// 0x0058D6CC
-bool SoundMgr::SStartMicUser1()
-{
-    return SoundMicMgr::s_pInstance->StartUser1();
-}
-
-// 0x0058D6DC
-bool SoundMgr::SStartMicAsr()
-{
-    return SoundMicMgr::s_pInstance->StartAsr();
-}
-
-// 0x0058D6EC
-void SoundMgr::SResetMicAsr()
-{
-    SoundMicMgr::s_pInstance->ResetAsr();
-}
-
 // 0x0058DE88
 void SoundMgr::SStopAllEntry()
 {
@@ -1570,166 +967,4 @@ void SoundMgr::SStopSharedSoundsOf(const void* owner, s32 fadeFrames)
 {
     SoundMgr* mgr = s_pInstance;
     mgr->m_SharedObjMgr.StopSounds(owner, fadeFrames);
-}
-
-// 0x0058E078
-s8 SoundMgr::SIsReset()
-{
-    return s_Interface.isReset;
-}
-
-// 0x0058E088
-void SoundMgr::SBeginStageEnter()
-{
-    if (!s_Interface.isInitialized || s_Interface.isDisabled || s_Interface.isEntering) {
-        return;
-    }
-    s_Interface.isEntering = 1;
-    if (s_Interface.isExiting) {
-        s_Interface.isExiting = 0;
-        stage::Name next = stage::GetNext();
-        if (s_Interface.isFull) {
-            SReset();
-            audio::bgm::StopWeather();
-        }
-        audio::bgm::Leave(next);
-        s_Interface.isReset = 0;
-    }
-    stage::Name current = stage::GetCurrent();
-    if (s_Interface.isFull) {
-        audio::bgm::RefreshWeather();
-        SEnterStage(current);
-    }
-    audio::bgm::ChangeStage(current);
-}
-
-// 0x0058E13C
-void SoundMgr::SEndStageEnterEntry(u32)
-{
-    SEndStageEnter();
-}
-
-// 0x0058E140
-void SoundMgr::SEndStageEnter()
-{
-    if (!s_Interface.isInitialized || s_Interface.isDisabled || !s_Interface.isEntering) {
-        return;
-    }
-    s_Interface.isEntering = 0;
-    if (s_Interface.isFull) {
-        SBeginPlay();
-    }
-    audio::bgm::Ready();
-    s_Interface.isFull = 0;
-    s_Interface.flag5 = 0;
-}
-
-// 0x0058E194
-bool SoundMgr::SIsStageGroupLoaded()
-{
-    return !SIsLoadingStageGroup();
-}
-
-// 0x0058E1A4
-void SoundMgr::SBeginStageExit()
-{
-    if (!s_Interface.isInitialized || s_Interface.isDisabled || s_Interface.isExiting) {
-        return;
-    }
-    s_Interface.isExiting = 1;
-    if (s_Interface.isEntering) {
-        s_Interface.isEntering = 0;
-        if (s_Interface.isFull) {
-            SBeginPlay();
-        }
-        audio::bgm::Ready();
-        s_Interface.isFull = 0;
-        s_Interface.flag5 = 0;
-    }
-    stage::Name next = stage::GetNext();
-    if (s_Interface.isFull) {
-        SPrepareStageChange(next);
-    }
-    audio::bgm::Begin(next, s_Interface.isFull);
-}
-
-// 0x0058E238
-void SoundMgr::SEndStageExitEntry(u32)
-{
-    SEndStageExit();
-}
-
-// 0x0058E23C
-void SoundMgr::SEndStageExit()
-{
-    if (!s_Interface.isInitialized || s_Interface.isDisabled || !s_Interface.isExiting) {
-        return;
-    }
-    s_Interface.isExiting = 0;
-    stage::Name next = stage::GetNext();
-    if (s_Interface.isFull) {
-        SReset();
-        audio::bgm::StopWeather();
-    }
-    audio::bgm::Leave(next);
-    s_Interface.isReset = 0;
-}
-
-// 0x0058E2A4
-void SoundMgr::SInitializeInterface()
-{
-    if (!s_Interface.isInitialized) {
-        SInitialize();
-        audio::bgm::Initialize();
-        s_Interface.isInitialized = 1;
-    }
-}
-
-// 0x0058E2D0
-void SoundMgr::SSetInterfaceFlag5()
-{
-    s_Interface.flag5 = 1;
-}
-
-// 0x0058E2E4
-void SoundMgr::SSetFullStageChange()
-{
-    s_Interface.isFull = 1;
-}
-
-// 0x0058E2F8
-void SoundMgr::SResetMusic()
-{
-    s_Interface.isReset = 1;
-    audio::bgm::Reset();
-}
-
-// 0x0058E30C
-void SoundMgr::SLoadCurrentStageGroups()
-{
-    if (s_Interface.isInitialized && !s_Interface.isDisabled) {
-        SLoadStageGroups(stage::GetCurrent());
-    }
-}
-
-// 0x0058E33C
-void SoundMgr::SUnloadCurrentStageGroups()
-{
-    if (s_Interface.isInitialized && !s_Interface.isDisabled) {
-        SUnloadStageGroups(stage::GetCurrent());
-    }
-}
-
-// 0x0058E36C
-void SoundMgr::SCalcInterface()
-{
-    if (s_pInstance == NULL || !s_Interface.isInitialized || s_Interface.isDisabled) {
-        return;
-    }
-    SoundDataLoadThread::Wake();
-    SCalc();
-    SUpdateRiverMgr();
-    SUpdateSeaMgr();
-    audio::bgm::Update();
-    audio::bgm::UpdateWeather();
 }

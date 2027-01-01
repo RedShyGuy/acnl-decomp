@@ -1,4 +1,5 @@
 #include "Bs/dBsMyDesignEditModel.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerApi.h"
 
 #include "Bank/bank_Extern.h"
@@ -79,12 +80,12 @@ f32 BsMyDesignEditModel::s_Scales[MODEL_NUM] = {
 // (the static initializer of the positions)
 // 0x0079D754 (static initializer)
 // 0x00993FC8
-nn::math::VEC3 BsMyDesignEditModel::s_Positions[MODEL_NUM] = {
-    nn::math::VEC3(0.0f, 45.5f, 120.0f), nn::math::VEC3(0.0f, 45.5f, 120.0f), nn::math::VEC3(0.0f, 45.5f, 120.0f),
-    nn::math::VEC3(0.0f, 45.5f, 120.0f), nn::math::VEC3(0.0f, 45.5f, 120.0f), nn::math::VEC3(0.0f, 45.5f, 120.0f),
-    nn::math::VEC3(0.0f, 45.5f, 120.0f), nn::math::VEC3(0.0f, 45.5f, 120.0f), nn::math::VEC3(0.0f, 48.0f, 120.0f),
-    nn::math::VEC3(0.0f, 47.2f, 125.0f), nn::math::VEC3(0.0f, 46.0f, 122.0f), nn::math::VEC3(0.0f, 45.5f, 120.0f),
-    nn::math::VEC3(0.0f, 45.5f, 120.0f),
+ssys::ma::Vec3 BsMyDesignEditModel::s_Positions[MODEL_NUM] = {
+    ssys::ma::Vec3(0.0f, 45.5f, 120.0f), ssys::ma::Vec3(0.0f, 45.5f, 120.0f), ssys::ma::Vec3(0.0f, 45.5f, 120.0f),
+    ssys::ma::Vec3(0.0f, 45.5f, 120.0f), ssys::ma::Vec3(0.0f, 45.5f, 120.0f), ssys::ma::Vec3(0.0f, 45.5f, 120.0f),
+    ssys::ma::Vec3(0.0f, 45.5f, 120.0f), ssys::ma::Vec3(0.0f, 45.5f, 120.0f), ssys::ma::Vec3(0.0f, 48.0f, 120.0f),
+    ssys::ma::Vec3(0.0f, 47.2f, 125.0f), ssys::ma::Vec3(0.0f, 46.0f, 122.0f), ssys::ma::Vec3(0.0f, 45.5f, 120.0f),
+    ssys::ma::Vec3(0.0f, 45.5f, 120.0f),
 };
 
 // (inline in EndInitialize)
@@ -435,7 +436,7 @@ oml::framework::Result BsMyDesignEditModel::Draw()
     if (m_UmbrellaAnim.m_pAnimObject != NULL && m_Mode != MODE_SIGNBOARD) {
         m_Models[m_Mode].UpdateAnims();
     }
-    const nn::math::VEC3 pos(m_Offset.x + s_Positions[m_Mode].x, m_Offset.y + s_Positions[m_Mode].y,
+    const ssys::ma::Vec3 pos(m_Offset.x + s_Positions[m_Mode].x, m_Offset.y + s_Positions[m_Mode].y,
                              m_Offset.z + s_Positions[m_Mode].z);
     nn::math::MTX34* matrix = &m_Matrix;
     matrix->m[0][0] = 1.0f;

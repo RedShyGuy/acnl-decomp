@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "g3d/modelEffect/dModelEffectHandle.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "sead/hostio/seadNode.h"
 
 // The host I/O node of the model effects (an instance in dBsModelEffectMgr.cpp): the values of a test effect that the
@@ -22,8 +22,8 @@ public:
     bool m_Unknown4;                             // 0x04
     s32 m_Unknown8;                              // 0x08
     s32 m_UnknownC;                              // 0x0C
-    nn::math::VEC3 m_Position;                   // 0x10
-    nn::math::VEC3 m_Scale;                      // 0x1C
+    ssys::ma::Vec3 m_Position;                   // 0x10
+    ssys::ma::Vec3 m_Scale;                      // 0x1C
     g3d::modelEffect::ModelEffectHandle m_Handle; // 0x28
 };
 ASSERT_SIZE(BsModelEffectMgrHioNode, 0x34);

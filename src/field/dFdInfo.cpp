@@ -1,4 +1,5 @@
 #include "field/dFdInfo.h"
+#include "ssys/ma/dVec3.h"
 
 #include "field/dField.h"
 #include "field/dFieldAttribute.h"
@@ -77,14 +78,14 @@ inline bool Contains(const FieldAttribute (&set)[N], FieldAttribute attribute)
 } // namespace
 
 // 0x00316FAC | libgarden [tier A]
-void FdInfo::ToUnit(s32& x, s32& z, const nn::math::VEC3& wpos)
+void FdInfo::ToUnit(s32& x, s32& z, const ssys::ma::Vec3& wpos)
 {
     x = ToUnitX(wpos.x);
     z = ToUnitZ(wpos.z);
 }
 
 // 0x0052F500 (name is ours)
-Vector2i FdInfo::ToUnit(const nn::math::VEC3& wpos)
+Vector2i FdInfo::ToUnit(const ssys::ma::Vec3& wpos)
 {
     s32 x = ToUnitX(wpos.x);
     s32 z = ToUnitZ(wpos.z);
@@ -118,7 +119,7 @@ Vector2i FdInfo::ToBlock(const Vector2i& unit)
 }
 
 // 0x0052F42C (name is ours)
-Vector2i FdInfo::ToBlock(const nn::math::VEC3& wpos)
+Vector2i FdInfo::ToBlock(const ssys::ma::Vec3& wpos)
 {
     s32 x = static_cast<s32>(wpos.x) / BLOCK_WORLD_SIZE_X;
     s32 z = static_cast<s32>(wpos.z) / BLOCK_WORLD_SIZE_Z;
@@ -138,7 +139,7 @@ Vector2i FdInfo::ToLocalUnit(const Vector2i& unit)
 }
 
 // 0x0052F2CC (name is ours)
-Vector2i FdInfo::ToLocalUnit(const nn::math::VEC3& wpos)
+Vector2i FdInfo::ToLocalUnit(const ssys::ma::Vec3& wpos)
 {
     s32 x = ToUnitX(wpos.x);
     s32 z = ToUnitZ(wpos.z);
@@ -155,7 +156,7 @@ void FdInfo::ToBlockAndLocalUnit(s32& blockX, s32& blockZ, s32& unitX, s32& unit
 }
 
 // 0x006A74C4 (name is ours)
-void FdInfo::ToBlockAndLocalUnit(s32& blockX, s32& blockZ, s32& unitX, s32& unitZ, const nn::math::VEC3& wpos)
+void FdInfo::ToBlockAndLocalUnit(s32& blockX, s32& blockZ, s32& unitX, s32& unitZ, const ssys::ma::Vec3& wpos)
 {
     s32 x = static_cast<s32>(wpos.x) / BLOCK_WORLD_SIZE_X;
     s32 z = static_cast<s32>(wpos.z) / BLOCK_WORLD_SIZE_Z;
@@ -174,7 +175,7 @@ void FdInfo::ToBlockAndLocalUnit(s32& blockX, s32& blockZ, s32& unitX, s32& unit
 }
 
 // 0x006A68AC (name is ours)
-void FdInfo::ToWorld(nn::math::VEC3* out, s32 x, s32 z)
+void FdInfo::ToWorld(ssys::ma::Vec3* out, s32 x, s32 z)
 {
     out->y = 0.0f;
     out->x = static_cast<f32>(x * UNIT_BASE_SIZE);
@@ -182,14 +183,14 @@ void FdInfo::ToWorld(nn::math::VEC3* out, s32 x, s32 z)
 }
 
 // 0x0052F5A8 (name is ours)
-void FdInfo::ToWorld(nn::math::VEC3* out, const Vector2i& unit)
+void FdInfo::ToWorld(ssys::ma::Vec3* out, const Vector2i& unit)
 {
-    *out = nn::math::VEC3(static_cast<f32>(unit.x * UNIT_WORLD_SIZE_X), 0.0f,
+    *out = ssys::ma::Vec3(static_cast<f32>(unit.x * UNIT_WORLD_SIZE_X), 0.0f,
                          static_cast<f32>(unit.y * UNIT_WORLD_SIZE_Z));
 }
 
 // 0x006A68DC (name is ours)
-void FdInfo::ToWorldOfBlock(nn::math::VEC3* out, s32 blockX, s32 blockZ)
+void FdInfo::ToWorldOfBlock(ssys::ma::Vec3* out, s32 blockX, s32 blockZ)
 {
     out->y = 0.0f;
     out->x = static_cast<f32>(blockX * BLOCK_BASE_SIZE);
@@ -197,105 +198,105 @@ void FdInfo::ToWorldOfBlock(nn::math::VEC3* out, s32 blockX, s32 blockZ)
 }
 
 // 0x0052F5F0 (name is ours)
-void FdInfo::ToWorldOfBlock(nn::math::VEC3* out, const Vector2i& block)
+void FdInfo::ToWorldOfBlock(ssys::ma::Vec3* out, const Vector2i& block)
 {
-    *out = nn::math::VEC3(static_cast<f32>(block.x * BLOCK_WORLD_SIZE_X), 0.0f,
+    *out = ssys::ma::Vec3(static_cast<f32>(block.x * BLOCK_WORLD_SIZE_X), 0.0f,
                          static_cast<f32>(block.y * BLOCK_WORLD_SIZE_Z));
 }
 
 // 0x006A69E4 (name is ours)
-void FdInfo::ToCenterWorld(nn::math::VEC3* out, s32 x, s32 z)
+void FdInfo::ToCenterWorld(ssys::ma::Vec3* out, s32 x, s32 z)
 {
-    *out = nn::math::VEC3(static_cast<f32>(x * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_X), 0.0f,
+    *out = ssys::ma::Vec3(static_cast<f32>(x * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_X), 0.0f,
                          static_cast<f32>(z * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_Z));
 }
 
 // 0x0052F638 (name is ours)
-void FdInfo::ToCenterWorld(nn::math::VEC3* out, const Vector2i& unit)
+void FdInfo::ToCenterWorld(ssys::ma::Vec3* out, const Vector2i& unit)
 {
-    *out = nn::math::VEC3(static_cast<f32>(unit.x * UNIT_WORLD_SIZE_X + UNIT_WORLD_SIZE_HALF_X), 0.0f,
+    *out = ssys::ma::Vec3(static_cast<f32>(unit.x * UNIT_WORLD_SIZE_X + UNIT_WORLD_SIZE_HALF_X), 0.0f,
                          static_cast<f32>(unit.y * UNIT_WORLD_SIZE_Z + UNIT_WORLD_SIZE_HALF_Z));
 }
 
 // 0x0052F6A4 (name is ours)
-void FdInfo::ToCenterWorld(nn::math::VEC3* out, const Vector2i& block, const Vector2i& unit)
+void FdInfo::ToCenterWorld(ssys::ma::Vec3* out, const Vector2i& block, const Vector2i& unit)
 {
     s32 x = unit.x + block.x * UNIT_BASE_NUM;
     s32 z = unit.y + block.y * UNIT_BASE_NUM;
-    *out = nn::math::VEC3(static_cast<f32>(x * UNIT_WORLD_SIZE_X + UNIT_WORLD_SIZE_HALF_X), 0.0f,
+    *out = ssys::ma::Vec3(static_cast<f32>(x * UNIT_WORLD_SIZE_X + UNIT_WORLD_SIZE_HALF_X), 0.0f,
                          static_cast<f32>(z * UNIT_WORLD_SIZE_Z + UNIT_WORLD_SIZE_HALF_Z));
 }
 
 // 0x00307158 (name is ours)
-void FdInfo::ToCenterWorld(nn::math::VEC3* out, s32 blockX, s32 blockZ, s32 unitX, s32 unitZ)
+void FdInfo::ToCenterWorld(ssys::ma::Vec3* out, s32 blockX, s32 blockZ, s32 unitX, s32 unitZ)
 {
     s32 x = unitX + blockX * UNIT_BASE_NUM;
     s32 z = unitZ + blockZ * UNIT_BASE_NUM;
-    *out = nn::math::VEC3(static_cast<f32>(x * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_X), 0.0f,
+    *out = ssys::ma::Vec3(static_cast<f32>(x * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_X), 0.0f,
                          static_cast<f32>(z * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_Z));
 }
 
 // 0x006A691C (name is ours)
-void FdInfo::ToCenterWorld(nn::math::VEC3* out, const nn::math::VEC3& wpos)
+void FdInfo::ToCenterWorld(ssys::ma::Vec3* out, const ssys::ma::Vec3& wpos)
 {
     s32 x = ToUnitX(wpos.x);
     s32 z = ToUnitZ(wpos.z);
-    *out = nn::math::VEC3(static_cast<f32>(x * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_X), 0.0f,
+    *out = ssys::ma::Vec3(static_cast<f32>(x * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_X), 0.0f,
                          static_cast<f32>(z * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_Z));
 }
 
 // 0x006A77BC (name is ours)
-void FdInfo::ToCenterWorldWithUnitHeight(nn::math::VEC3* out, const nn::math::VEC3& wpos)
+void FdInfo::ToCenterWorldWithUnitHeight(ssys::ma::Vec3* out, const ssys::ma::Vec3& wpos)
 {
     s32 x = ToUnitX(wpos.x);
     s32 z = ToUnitZ(wpos.z);
-    *out = nn::math::VEC3(static_cast<f32>(x * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_X), 0.0f,
+    *out = ssys::ma::Vec3(static_cast<f32>(x * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_X), 0.0f,
                          static_cast<f32>(z * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_Z));
     out->y = GetUnitHeight(wpos, FIELD_NAME_CURRENT);
 }
 
 // 0x006A7894 (name is ours)
-void FdInfo::ToCenterWorldWithUnitHeight(nn::math::VEC3* out, s32 x, s32 z)
+void FdInfo::ToCenterWorldWithUnitHeight(ssys::ma::Vec3* out, s32 x, s32 z)
 {
-    *out = nn::math::VEC3(static_cast<f32>(x * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_X), 0.0f,
+    *out = ssys::ma::Vec3(static_cast<f32>(x * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_X), 0.0f,
                          static_cast<f32>(z * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_Z));
     out->y = GetUnitHeight(x, z, FIELD_NAME_CURRENT);
 }
 
 // 0x006A78F4 (name is ours)
-void FdInfo::ToCenterWorldWithUnitHeight(nn::math::VEC3* out, s32 blockX, s32 blockZ, s32 unitX, s32 unitZ)
+void FdInfo::ToCenterWorldWithUnitHeight(ssys::ma::Vec3* out, s32 blockX, s32 blockZ, s32 unitX, s32 unitZ)
 {
     s32 x = unitX + blockX * UNIT_BASE_NUM;
     s32 z = unitZ + blockZ * UNIT_BASE_NUM;
-    *out = nn::math::VEC3(static_cast<f32>(x * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_X), 0.0f,
+    *out = ssys::ma::Vec3(static_cast<f32>(x * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_X), 0.0f,
                          static_cast<f32>(z * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_Z));
     out->y = GetUnitHeight(blockX, blockZ, unitX, unitZ, FIELD_NAME_CURRENT);
 }
 
 // 0x006A7D3C (name is ours)
-void FdInfo::ToCenterWorldWithUnitOrBgHeight(nn::math::VEC3* out, const nn::math::VEC3& wpos)
+void FdInfo::ToCenterWorldWithUnitOrBgHeight(ssys::ma::Vec3* out, const ssys::ma::Vec3& wpos)
 {
     s32 x = ToUnitX(wpos.x);
     s32 z = ToUnitZ(wpos.z);
-    *out = nn::math::VEC3(static_cast<f32>(x * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_X), 0.0f,
+    *out = ssys::ma::Vec3(static_cast<f32>(x * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_X), 0.0f,
                          static_cast<f32>(z * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_Z));
     out->y = GetUnitOrBgHeight(wpos, FIELD_NAME_CURRENT);
 }
 
 // 0x006A7E14 (name is ours)
-void FdInfo::ToCenterWorldWithUnitOrBgHeight(nn::math::VEC3* out, s32 x, s32 z)
+void FdInfo::ToCenterWorldWithUnitOrBgHeight(ssys::ma::Vec3* out, s32 x, s32 z)
 {
-    *out = nn::math::VEC3(static_cast<f32>(x * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_X), 0.0f,
+    *out = ssys::ma::Vec3(static_cast<f32>(x * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_X), 0.0f,
                          static_cast<f32>(z * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_Z));
     out->y = GetUnitOrBgHeight(x, z, FIELD_NAME_CURRENT);
 }
 
 // 0x006A7E74 (name is ours)
-void FdInfo::ToCenterWorldWithUnitOrBgHeight(nn::math::VEC3* out, s32 blockX, s32 blockZ, s32 unitX, s32 unitZ)
+void FdInfo::ToCenterWorldWithUnitOrBgHeight(ssys::ma::Vec3* out, s32 blockX, s32 blockZ, s32 unitX, s32 unitZ)
 {
     s32 x = unitX + blockX * UNIT_BASE_NUM;
     s32 z = unitZ + blockZ * UNIT_BASE_NUM;
-    *out = nn::math::VEC3(static_cast<f32>(x * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_X), 0.0f,
+    *out = ssys::ma::Vec3(static_cast<f32>(x * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_X), 0.0f,
                          static_cast<f32>(z * UNIT_BASE_SIZE + UNIT_WORLD_SIZE_HALF_Z));
     out->y = GetUnitOrBgHeight(blockX, blockZ, unitX, unitZ, FIELD_NAME_CURRENT);
 }
@@ -307,13 +308,13 @@ Field* FdInfo::GetCurrentField()
 }
 
 // 0x006C67A8 (name is ours)
-f32 FdInfo::GetHeight(const nn::math::VEC3& wpos)
+f32 FdInfo::GetHeight(const ssys::ma::Vec3& wpos)
 {
     return GetHeight(wpos, FIELD_NAME_CURRENT);
 }
 
 // 0x006C67B0 | libgarden [tier A]
-f32 FdInfo::GetHeight(const nn::math::VEC3& wpos, FieldName field)
+f32 FdInfo::GetHeight(const ssys::ma::Vec3& wpos, FieldName field)
 {
     Field* fieldObj = stage::GetField(field);
     if (fieldObj != NULL) {
@@ -327,9 +328,9 @@ f32 FdInfo::GetHeight(const nn::math::VEC3& wpos, FieldName field)
             if (block->IsFlat(unitX, unitZ)) {
                 return block->GetHeight(unitX, unitZ);
             }
-            nn::math::VEC3 center;
-            nn::math::VEC3 corner1;
-            nn::math::VEC3 corner2;
+            ssys::ma::Vec3 center;
+            ssys::ma::Vec3 corner1;
+            ssys::ma::Vec3 corner2;
             block->GetTriangle(&center, &corner1, &corner2, wpos);
             return GetTriangleHeight(wpos, center, corner1, corner2);
         }
@@ -338,7 +339,7 @@ f32 FdInfo::GetHeight(const nn::math::VEC3& wpos, FieldName field)
 }
 
 // 0x006C6880 (name is ours)
-void FdInfo::GetNormal(nn::math::VEC3* out, const nn::math::VEC3& wpos, FieldName field)
+void FdInfo::GetNormal(ssys::ma::Vec3* out, const ssys::ma::Vec3& wpos, FieldName field)
 {
     Field* fieldObj = stage::GetField(field);
     if (fieldObj != NULL) {
@@ -349,23 +350,23 @@ void FdInfo::GetNormal(nn::math::VEC3* out, const nn::math::VEC3& wpos, FieldNam
         ToBlockAndLocalUnit(blockX, blockZ, unitX, unitZ, wpos);
         JmpBlock* block = fieldObj->GetJmpBlock(blockX, blockZ);
         if (block != NULL) {
-            nn::math::VEC3 a;
-            nn::math::VEC3 b;
-            nn::math::VEC3 c;
+            ssys::ma::Vec3 a;
+            ssys::ma::Vec3 b;
+            ssys::ma::Vec3 c;
             block->GetTriangle(&a, &b, &c, wpos);
-            nn::math::VEC3 ab(b.x - a.x, b.y - a.y, b.z - a.z);
-            nn::math::VEC3 bc(c.x - b.x, c.y - b.y, c.z - b.z);
-            nn::math::VEC3 normal(ab.y * bc.z - ab.z * bc.y, ab.z * bc.x - ab.x * bc.z, ab.x * bc.y - ab.y * bc.x);
+            ssys::ma::Vec3 ab(b.x - a.x, b.y - a.y, b.z - a.z);
+            ssys::ma::Vec3 bc(c.x - b.x, c.y - b.y, c.z - b.z);
+            ssys::ma::Vec3 normal(ab.y * bc.z - ab.z * bc.y, ab.z * bc.x - ab.x * bc.z, ab.x * bc.y - ab.y * bc.x);
             ssys::ma::NormalizeIfPossible(&normal);
             *out = normal;
             return;
         }
     }
-    *out = nn::math::VEC3(0.0f, 1.0f, 0.0f);
+    *out = ssys::ma::Vec3(0.0f, 1.0f, 0.0f);
 }
 
 // 0x006C6AF0 (name is ours)
-f32 FdInfo::GetUnitHeight(const nn::math::VEC3& wpos, FieldName field)
+f32 FdInfo::GetUnitHeight(const ssys::ma::Vec3& wpos, FieldName field)
 {
     s32 blockX = 0;
     s32 blockZ = 0;
@@ -414,7 +415,7 @@ f32 FdInfo::GetUnitHeight(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, FieldNam
 }
 
 // 0x006C8090 (name is ours)
-f32 FdInfo::GetBgHeight(const nn::math::VEC3& wpos, FieldName field)
+f32 FdInfo::GetBgHeight(const ssys::ma::Vec3& wpos, FieldName field)
 {
     s32 blockX = 0;
     s32 blockZ = 0;
@@ -477,7 +478,7 @@ f32 FdInfo::GetBgHeight(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, FieldName 
 }
 
 // 0x006C7190 (name is ours)
-f32 FdInfo::GetHeightOrBgHeight(const nn::math::VEC3& wpos, FieldName field)
+f32 FdInfo::GetHeightOrBgHeight(const ssys::ma::Vec3& wpos, FieldName field)
 {
     s32 blockX = 0;
     s32 blockZ = 0;
@@ -496,7 +497,7 @@ f32 FdInfo::GetHeightOrBgHeight(const nn::math::VEC3& wpos, FieldName field)
 }
 
 // 0x006C83B8 (name is ours)
-f32 FdInfo::GetUnitOrBgHeight(const nn::math::VEC3& wpos, FieldName field)
+f32 FdInfo::GetUnitOrBgHeight(const ssys::ma::Vec3& wpos, FieldName field)
 {
     s32 blockX = 0;
     s32 blockZ = 0;
@@ -546,7 +547,7 @@ inline f32 FdInfo::GetPartHeightOffset(FieldAttribute part)
 }
 
 // 0x006C6A48 (name is ours)
-f32 FdInfo::GetSurfaceHeight(const nn::math::VEC3& wpos, FieldName field)
+f32 FdInfo::GetSurfaceHeight(const ssys::ma::Vec3& wpos, FieldName field)
 {
     f32 height = GetHeight(wpos, field);
     if (GetWaterSurfaceHeight() >= height) {
@@ -557,7 +558,7 @@ f32 FdInfo::GetSurfaceHeight(const nn::math::VEC3& wpos, FieldName field)
 }
 
 // 0x006C8374 (name is ours)
-f32 FdInfo::GetHeight95E93E(const nn::math::VEC3& wpos, FieldName field)
+f32 FdInfo::GetHeight95E93E(const ssys::ma::Vec3& wpos, FieldName field)
 {
     f32 offset = 0.0f;
     if (GetAttribute95E93E(GetPartAttribute(wpos, field)) == 2) {
@@ -618,7 +619,7 @@ bool FdInfo::IsAttribute04(s32 x, s32 z, FieldName field)
 }
 
 // 0x006C61DC (name is ours)
-bool FdInfo::IsAttributeADOrPart95E93E2(const nn::math::VEC3& wpos, FieldName field)
+bool FdInfo::IsAttributeADOrPart95E93E2(const ssys::ma::Vec3& wpos, FieldName field)
 {
     if (GetAttribute(wpos, field) == FIELD_ATTRIBUTE_UNKNOWN_AD) {
         return true;
@@ -650,7 +651,7 @@ bool FdInfo::HasFlag08(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, FieldName f
 }
 
 // 0x006C62AC (name is ours)
-u8 FdInfo::Get95EB3C(const nn::math::VEC3& wpos, FieldName field)
+u8 FdInfo::Get95EB3C(const ssys::ma::Vec3& wpos, FieldName field)
 {
     s32 x = 0;
     s32 z = 0;
@@ -722,7 +723,7 @@ bool FdInfo::IsAttribute10(s32 x, s32 z, FieldName field)
 }
 
 // 0x006C6C5C (name is ours)
-bool FdInfo::IsAttributeAD_B1(const nn::math::VEC3& wpos, FieldName field)
+bool FdInfo::IsAttributeAD_B1(const ssys::ma::Vec3& wpos, FieldName field)
 {
     return ::IsAttributeAD_B1(GetAttribute(wpos, field));
 }
@@ -749,7 +750,7 @@ bool FdInfo::HasPartIn89166C(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, Field
 }
 
 // 0x006C7030 (name is ours)
-bool FdInfo::HasPart95E93E(const nn::math::VEC3& wpos, FieldName field)
+bool FdInfo::HasPart95E93E(const ssys::ma::Vec3& wpos, FieldName field)
 {
     s32 blockX = 0;
     s32 blockZ = 0;
@@ -791,7 +792,7 @@ bool FdInfo::HasPart95E93E(s32 x, s32 z, FieldName field)
 }
 
 // 0x006C7534 (name is ours)
-bool FdInfo::HasPartIn891697(const nn::math::VEC3& wpos, FieldName field)
+bool FdInfo::HasPartIn891697(const ssys::ma::Vec3& wpos, FieldName field)
 {
     s32 blockX = 0;
     s32 blockZ = 0;
@@ -858,7 +859,7 @@ bool FdInfo::IsAttributeIn89167A(s32 x, s32 z, FieldName field)
 }
 
 // 0x006C6E28 | libgarden [tier A]
-f32 FdInfo::GetHeightDefault(const nn::math::VEC3& wpos, FieldName field)
+f32 FdInfo::GetHeightDefault(const ssys::ma::Vec3& wpos, FieldName field)
 {
     Field* fieldObj = stage::GetField(field);
     if (fieldObj != NULL) {
@@ -881,9 +882,9 @@ f32 FdInfo::GetHeightDefault(const nn::math::VEC3& wpos, FieldName field)
                     JmpBlock block;
                     block.Initialize(blockX, blockZ);
                     block.SetUnits(units, sizeof(JmpUnit) * UNIT_BASE_NUM * UNIT_BASE_NUM);
-                    nn::math::VEC3 center;
-                    nn::math::VEC3 corner1;
-                    nn::math::VEC3 corner2;
+                    ssys::ma::Vec3 center;
+                    ssys::ma::Vec3 corner1;
+                    ssys::ma::Vec3 corner2;
                     block.GetTriangle(&center, &corner1, &corner2, wpos);
                     return GetTriangleHeight(wpos, center, corner1, corner2);
                 }
@@ -901,7 +902,7 @@ f32 FdInfo::GetHeightDefault(const nn::math::VEC3& wpos, FieldName field)
 }
 
 // 0x006C8D48 (name is ours)
-f32 FdInfo::GetSurfaceHeightEx(const nn::math::VEC3& wpos, FieldName field)
+f32 FdInfo::GetSurfaceHeightEx(const ssys::ma::Vec3& wpos, FieldName field)
 {
     FieldAttribute part = GetPartAttribute(wpos, field);
     if (part != FIELD_ATTRIBUTE_STONE_17 && part != FIELD_ATTRIBUTE_WOOD_18) {
@@ -925,7 +926,7 @@ f32 FdInfo::GetSurfaceHeightEx(const nn::math::VEC3& wpos, FieldName field)
 }
 
 // 0x006C863C (name is ours)
-f32 FdInfo::GetSurfaceHeightDefault(const nn::math::VEC3& wpos, FieldName field)
+f32 FdInfo::GetSurfaceHeightDefault(const ssys::ma::Vec3& wpos, FieldName field)
 {
     u8 kind = GetAttribute95E93E(GetPartAttribute(wpos, field));
     if (kind == 2) {
@@ -946,7 +947,7 @@ f32 FdInfo::GetSurfaceHeightDefault(const nn::math::VEC3& wpos, FieldName field)
 }
 
 // 0x006C8720 (name is ours)
-bool FdInfo::HasEqualHeights(const nn::math::VEC3& wpos, FieldName field)
+bool FdInfo::HasEqualHeights(const ssys::ma::Vec3& wpos, FieldName field)
 {
     Field* fieldObj = stage::GetField(field);
     if (fieldObj != NULL) {
@@ -1029,7 +1030,8 @@ bool FdInfo::IsAttributeIn89166C(s32 x, s32 z, FieldName field)
 // 0x006C905C (name is ours)
 bool FdInfo::IsAttributeIn89166C(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, FieldName field)
 {
-    return Contains(s_Attributes89166C, GetAttribute(blockX, blockZ, unitX, unitZ, field));
+    const FieldAttribute attribute = GetAttribute(blockX, blockZ, unitX, unitZ, field);
+    return Contains(s_Attributes89166C, attribute);
 }
 
 // 0x006C90B0 (name is ours)
@@ -1040,13 +1042,13 @@ bool FdInfo::IsNorthPart0F(s32 x, s32 z, FieldName field)
 }
 
 // 0x006C90E0 (name is ours)
-bool FdInfo::IsPart95E93E2(const nn::math::VEC3& wpos, FieldName field)
+bool FdInfo::IsPart95E93E2(const ssys::ma::Vec3& wpos, FieldName field)
 {
     return GetAttribute95E93E(GetPartAttribute(wpos, field)) == 2;
 }
 
 // 0x006C92B0 (name is ours)
-bool FdInfo::IsPart95E93ENonZero(const nn::math::VEC3& wpos, FieldName field)
+bool FdInfo::IsPart95E93ENonZero(const ssys::ma::Vec3& wpos, FieldName field)
 {
     return GetAttribute95E93E(GetPartAttribute(wpos, field)) != 0;
 }
@@ -1091,7 +1093,7 @@ FieldAttribute FdInfo::GetAttribute(s32 x, s32 z, FieldName field)
 }
 
 // 0x006C65D8 (name is ours)
-FieldAttribute FdInfo::GetAttribute(const nn::math::VEC3& wpos, FieldName field)
+FieldAttribute FdInfo::GetAttribute(const ssys::ma::Vec3& wpos, FieldName field)
 {
     s32 blockX = 0;
     s32 blockZ = 0;
@@ -1102,7 +1104,7 @@ FieldAttribute FdInfo::GetAttribute(const nn::math::VEC3& wpos, FieldName field)
 }
 
 // 0x006C63DC (name is ours)
-FieldAttribute FdInfo::GetPartAttribute(const nn::math::VEC3& wpos, FieldName field)
+FieldAttribute FdInfo::GetPartAttribute(const ssys::ma::Vec3& wpos, FieldName field)
 {
     Field* fieldObj = stage::GetField(field);
     if (fieldObj != NULL) {
@@ -1115,10 +1117,10 @@ FieldAttribute FdInfo::GetPartAttribute(const nn::math::VEC3& wpos, FieldName fi
         if (block != NULL) {
             FieldAttribute attribute = block->GetAttribute(unitX, unitZ);
             const FieldAttributeParts parts = GetAttributeParts(attribute);
-            nn::math::VEC3 center;
+            ssys::ma::Vec3 center;
             ToCenterWorld(&center, blockX, blockZ, unitX, unitZ);
             // the triangle of the position: the diagonals of the unit separate them
-            nn::math::VEC3 offset(wpos.x - center.x, 0.0f, wpos.z - center.z);
+            ssys::ma::Vec3 offset(wpos.x - center.x, 0.0f, wpos.z - center.z);
             f32 sum = offset.x + offset.z;
             f32 difference = offset.z - offset.x;
             FieldAttribute part;

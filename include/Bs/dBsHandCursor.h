@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "nn/math/math_Vector2.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dBase.h"
 #include "Other/dLayout.h"
 #include "ssys/ma/lyt/dAnimation.h"
@@ -39,7 +39,7 @@ public:
     bool SetPressed(bool pressed); // 0x001F9E40
     // moves the cursor pane (and animates its layout)
     void SetPosition(const nn::math::VEC2* pos); // 0x001F9F70
-    void SetPosition(const nn::math::VEC3* pos); // 0x001F9FA0
+    void SetPosition(const ssys::ma::Vec3* pos); // 0x001F9FA0
     // the hand grips something / lets it go (isDisable: the cursor is disabled after it)
     void Grip(); // 0x001F9FC4
     void Release(bool isDisable); // 0x001FA0C4

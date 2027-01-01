@@ -13,7 +13,11 @@ bool AcNpcTopsChangeDemoDollSpBase::EndInitialize()
 // 0x00343C04
 bool AcNpcTopsChangeDemoDollSpBase::LoadModel()
 {
-    return m_pNpcModel->Prepare(&m_Info, 0);
+    if (m_pNpcModel->Prepare(&m_Info, 0))
+    {
+        return true;
+    }
+    return false;
 }
 
 // 0x00343C2C

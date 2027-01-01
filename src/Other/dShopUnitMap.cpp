@@ -80,12 +80,6 @@ inline bool FindNthShopUnit(u8 kind, s32 n, s32* xOut, s32* zOut)
     return false;
 }
 
-// (inline in the original) the same town: the town id, the region and the name
-inline bool IsSameTownInline(const SvTownId& a, const SvTownId& b)
-{
-    return a.tid == b.tid && a.region == b.region && std::memcmp(a.dataTownName, b.dataTownName, 18) == 0;
-}
-
 // (inline in the original) in a net game with other players the bought item is sent to them (PACKET_SHOP_ITEM_BOUGHT)
 inline void SendShopItemBought(u8 stage, u8 index, u8 x, u8 z, u32 bells, const SvFgName* item, u8 saveNo)
 {
@@ -194,7 +188,7 @@ void PlaceShopItems()
             // a piece of art that the player bought in another town (with an own town set) is taken off
             if (redd->buyers[i].IsSamePersonalId(&SvGetCurrentPlayer()->playerInfo) &&
                 (!SvGetCurrentPlayer()->unk_0x8F12.IsValid() ||
-                 !IsSameTownInline(SvGetCurrentPlayer()->unk_0x8F12, GetGardenPlus()->data.townData.townData1))) {
+                 !IsSameTown(SvGetCurrentPlayer()->unk_0x8F12, GetGardenPlus()->data.townData.townData1))) {
                 const u8 index = i;
                 const u8 unitX = x;
                 const u8 unitZ = z;

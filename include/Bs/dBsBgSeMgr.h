@@ -1,7 +1,7 @@
 #pragma once
 
 #include "decomp.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dBase.h"
 #include "sead/seadCheckedArray.h"
 #include "ssys/ma/dHeapAllocator.h"
@@ -26,7 +26,7 @@ public:
     {
         Source() : pObj(NULL) {} // 0x006D1770
 
-        nn::math::VEC3 position; // 0x00
+        ssys::ma::Vec3 position; // 0x00
         AudioObjFgBase* pObj;    // 0x0C
     };
 
@@ -40,12 +40,12 @@ public:
     static BsBgSeMgr* GetInstance(); // 0x006D1398
 
     // the position of the water fall nearest to position in x and z (zero without water falls; name is ours)
-    nn::math::VEC3 GetNearestFallPosition(const nn::math::VEC3* position) // 0x00770230
+    ssys::ma::Vec3 GetNearestFallPosition(const ssys::ma::Vec3* position) // 0x00770230
     {
         f32 nearest = 3.40282347e+38f;
         s32 index = -1;
         for (u32 i = 0; i < m_FallNum; i++) {
-            const nn::math::VEC3& fall = m_Falls[i].position;
+            const ssys::ma::Vec3& fall = m_Falls[i].position;
             const f32 dx = position->x - fall.x;
             const f32 dz = position->z - fall.z;
             const f32 distance = dx * dx + dz * dz;
@@ -55,7 +55,7 @@ public:
             }
         }
         if (index == -1) {
-            return nn::math::VEC3(0.0f, 0.0f, 0.0f);
+            return ssys::ma::Vec3(0.0f, 0.0f, 0.0f);
         }
         return m_Falls[index].position;
     }

@@ -2339,13 +2339,6 @@ namespace {
 // the players of the town
 const u32 TOWN_PLAYER_NUM = 4;
 
-// (IsSameTownId 0x002FF684, which ARMCC inlines here)
-inline bool IsSameTownIdInline(const SvTownId* town, const SvTownId* other)
-{
-    return town->tid == other->tid && town->region == other->region &&
-           std::memcmp(town->dataTownName, other->dataTownName, sizeof(town->dataTownName)) == 0;
-}
-
 // (inline) the group of a request topic (index of the first limit above it; 12: none)
 inline u8 GetRequestTopicGroup(u32 topic)
 {
@@ -2807,8 +2800,7 @@ svqst::TimeCapsule* Func318ED4(SvTimeCapsuleList* capsules, const SvNpcRef* npc,
         for (s32 i = 0; i < 2; i++) {
             svqst::TimeCapsule* capsule = &capsules->capsules[index][i];
             const SvNpcRef* ref = &capsule->npc;
-            if (ref->villagerId == npc->villagerId && IsSameTownIdInline(&ref->townData1, &npc->townData1) &&
-                IsSameTownIdInline(&ref->townData2, &npc->townData2)) {
+            if (IsSameNpc(*ref, *npc)) {
                 return capsule;
             }
         }

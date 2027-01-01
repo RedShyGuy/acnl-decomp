@@ -1,4 +1,5 @@
 #include "cfl/dCfl.h"
+#include "ssys/ma/dVec3.h"
 #include <string.h>
 #include "Bank/bank_Extern.h"
 #include "Other/dHeapUtil.h"
@@ -46,12 +47,12 @@ void MakeIcons();
 void SetFragmentLight(const nw::gfx::FragmentLight* light, int index);
 void DrawOpaque(nw::gfx::MeshRenderer* renderer, void* userData);
 void DrawTranslucent(nw::gfx::MeshRenderer* renderer, void* userData);
-void Transform(nn::math::VEC4* out, const nn::math::MTX34& mtx, const nn::math::VEC3& v, bool isDirection);
+void Transform(nn::math::VEC4* out, const nn::math::MTX34& mtx, const ssys::ma::Vec3& v, bool isDirection);
 void SetHemiSphereLight(const nw::gfx::HemiSphereLight* light);
 void SetLightPositions(const nn::math::MTX34& view);
 void SetupLights();
-void SetLightPosition(const nn::math::MTX34& view, const nn::math::VEC3& position, int index, bool isDirectional);
-void SetSpotDirection(const nn::math::MTX34& view, const nn::math::VEC3& direction, int index);
+void SetLightPosition(const nn::math::MTX34& view, const ssys::ma::Vec3& position, int index, bool isDirectional);
+void SetSpotDirection(const nn::math::MTX34& view, const ssys::ma::Vec3& direction, int index);
 void SetDistanceAttenuation(const nw::gfx::res::ResFragmentLight& light, int index);
 void Draw(bool isTranslucent);
 
@@ -343,7 +344,7 @@ bool MiiModelBase::Release()
 }
 
 // 0x004DFA50 (name is ours)
-void MiiModelBase::SetScale(const nn::math::VEC3& scale)
+void MiiModelBase::SetScale(const ssys::ma::Vec3& scale)
 {
     m_Scale.x = scale.x;
     m_Scale.y = scale.y;
@@ -551,7 +552,7 @@ void DrawTranslucent(nw::gfx::MeshRenderer* /*renderer*/, void* /*userData*/)
 
 // v transformed by mtx (a direction: negated, w 0)
 // 0x004E01E0 (name is ours)
-void Transform(nn::math::VEC4* out, const nn::math::MTX34& mtx, const nn::math::VEC3& v, bool isDirection)
+void Transform(nn::math::VEC4* out, const nn::math::MTX34& mtx, const ssys::ma::Vec3& v, bool isDirection)
 {
     const f32 w = isDirection ? 0.0f : 1.0f;
     out->x = mtx.m[0][0] * v.x + mtx.m[0][1] * v.y + mtx.m[0][2] * v.z + mtx.m[0][3] * w;
@@ -701,13 +702,13 @@ void SetLightPositions(const nn::math::MTX34& view)
             SetLightPosition(view, light->m_Direction, i, true);
             break;
         case nw::gfx::res::ResFragmentLightData::LIGHT_KIND_POINT: {
-            const nn::math::VEC3 position(light->m_WorldMatrix.m[0][3], light->m_WorldMatrix.m[1][3],
+            const ssys::ma::Vec3 position(light->m_WorldMatrix.m[0][3], light->m_WorldMatrix.m[1][3],
                                           light->m_WorldMatrix.m[2][3]);
             SetLightPosition(view, position, i, false);
             break;
         }
         case nw::gfx::res::ResFragmentLightData::LIGHT_KIND_SPOT: {
-            const nn::math::VEC3 position(light->m_WorldMatrix.m[0][3], light->m_WorldMatrix.m[1][3],
+            const ssys::ma::Vec3 position(light->m_WorldMatrix.m[0][3], light->m_WorldMatrix.m[1][3],
                                           light->m_WorldMatrix.m[2][3]);
             SetLightPosition(view, position, i, false);
             SetSpotDirection(view, light->m_Direction, i);
@@ -724,11 +725,11 @@ void SetLightPositions(const nn::math::MTX34& view)
     if (data == NULL) {
         return;
     }
-    const nn::math::VEC3& direction = data->direction;
+    const ssys::ma::Vec3& direction = data->direction;
     if (direction.x == 0.0f && direction.y == 0.0f && direction.z == 0.0f) {
         return;
     }
-    const nn::math::VEC3 negative(-direction.x, -direction.y, -direction.z);
+    const ssys::ma::Vec3 negative(-direction.x, -direction.y, -direction.z);
     SetLightPosition(view, negative, HEMISPHERE_SKY_LIGHT, true);
     SetLightPosition(view, direction, HEMISPHERE_GROUND_LIGHT, true);
 }
@@ -772,7 +773,7 @@ bool IsAvailableOfficialData(u16 index)
 
 // the position (or direction) of light source index in view space
 // 0x004E0924 (name is ours)
-void SetLightPosition(const nn::math::MTX34& view, const nn::math::VEC3& position, int index, bool isDirectional)
+void SetLightPosition(const nn::math::MTX34& view, const ssys::ma::Vec3& position, int index, bool isDirectional)
 {
     nn::math::VEC4 viewPosition;
     Transform(&viewPosition, view, position, isDirectional);
@@ -785,7 +786,7 @@ void SetLightPosition(const nn::math::MTX34& view, const nn::math::VEC3& positio
 
 // the spot direction of light source index in view space
 // 0x004E0A40 (name is ours)
-void SetSpotDirection(const nn::math::MTX34& view, const nn::math::VEC3& direction, int index)
+void SetSpotDirection(const nn::math::MTX34& view, const ssys::ma::Vec3& direction, int index)
 {
     nn::math::VEC4 viewDirection;
     Transform(&viewDirection, view, direction, false);

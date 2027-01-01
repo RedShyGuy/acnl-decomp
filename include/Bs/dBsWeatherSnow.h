@@ -13,7 +13,7 @@
 #include "nn/gr/CTR/gr_Texture.h"
 #include "nn/gr/CTR/gr_Vertex.h"
 #include "nn/math/math_Vector2.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dBase.h"
 #include "ssys/ma/dFileData.h"
 #include "ssys/ma/dHeapAllocator.h"
@@ -42,14 +42,14 @@ public:
     // the frames a flake melts on the ground
     static const u8 MELT_FRAME_NUM = 16;
     // the height of the ground at a position (FdInfo)
-    typedef f32 (*GetHeightFunc)(const nn::math::VEC3& position, FieldName field);
+    typedef f32 (*GetHeightFunc)(const ssys::ma::Vec3& position, FieldName field);
 
     // a flake
     struct Flake
     {
         Flake() {} // 0x0022B79C
 
-        nn::math::VEC3 m_Position; // 0x00
+        ssys::ma::Vec3 m_Position; // 0x00
         f32 m_CenterX;             // 0x0C the center of the swing
         f32 m_GroundY;             // 0x10 the flake lands below it
         f32 m_CenterZ;             // 0x14

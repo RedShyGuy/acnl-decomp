@@ -1,4 +1,5 @@
 #include "Bs/dBsSnowBallMgr.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsSnowBallMgrExtern.h"
 #include "Bs/dBsNpcMgrExtern.h"
 #include "event/event_Extern.h"
@@ -167,7 +168,7 @@ void BsSnowBallMgr::OnBuild(s32 x0, s32 z0, s32 x1, s32 z1, u8 /* flag */)
                     }
                     s32 unitX;
                     s32 unitZ;
-                    FdInfo::ToUnit(unitX, unitZ, static_cast<const nn::math::VEC3&>(g_SnowBalls[j]->m_Position));
+                    FdInfo::ToUnit(unitX, unitZ, static_cast<const ssys::ma::Vec3&>(g_SnowBalls[j]->m_Position));
                     if (unitX != x || unitZ != z) {
                         continue;
                     }
@@ -248,7 +249,7 @@ bool BsSnowBallMgr::CreateSnowmen()
                 if (found > num) {
                     return false;
                 }
-                nn::math::VEC3 position;
+                ssys::ma::Vec3 position;
                 FdInfo::ToCenterWorldWithUnitHeight(&position, blockX, blockZ, unit % BLOCK_UNIT_WIDTH,
                                                     unit / BLOCK_UNIT_WIDTH);
                 Actor::Create(PROC_AC_SNOW_BALL, s_pInstance, INDEX_SNOWMAN_0 + index, &position, NULL);
@@ -336,7 +337,7 @@ void BsSnowBallMgr::OnPreview(s32 x0, s32 z0, s32 x1, s32 z1, u8 /* flag */)
                     }
                     s32 unitX;
                     s32 unitZ;
-                    FdInfo::ToUnit(unitX, unitZ, static_cast<const nn::math::VEC3&>(g_SnowBalls[j]->m_Position));
+                    FdInfo::ToUnit(unitX, unitZ, static_cast<const ssys::ma::Vec3&>(g_SnowBalls[j]->m_Position));
                     if (unitX != x || unitZ != z) {
                         continue;
                     }
@@ -435,7 +436,7 @@ bool BsSnowBallMgr::CreateSnowBalls()
         if (!s_Places[i].isValid) {
             continue;
         }
-        nn::math::VEC3 position = s_Places[i].position;
+        ssys::ma::Vec3 position = s_Places[i].position;
         s32 blockX;
         s32 blockZ;
         Func307340(&blockX, &blockZ, &position);
@@ -463,7 +464,7 @@ bool BsSnowBallMgr::CreateSnowBalls()
                 blocks.Reset();
                 blocks.RemoveEdges();
                 for (u32 j = 0; j < i; j++) {
-                    nn::math::VEC3 position = s_Places[j].position;
+                    ssys::ma::Vec3 position = s_Places[j].position;
                     s32 blockX;
                     s32 blockZ;
                     Func307340(&blockX, &blockZ, &position);
@@ -484,7 +485,7 @@ bool BsSnowBallMgr::CreateSnowBalls()
             if (unitIndex < 0) {
                 continue;
             }
-            nn::math::VEC3 position;
+            ssys::ma::Vec3 position;
             FdInfo::ToCenterWorldWithUnitHeight(&position, blockX, blockZ, unitIndex % units.m_Width,
                                                 unitIndex / units.m_Width);
             s_Places[i].isValid = true;
@@ -501,7 +502,7 @@ bool BsSnowBallMgr::CreateSnowBalls()
         if (!s_Places[i].isValid) {
             continue;
         }
-        nn::math::VEC3 position = s_Places[i].position;
+        ssys::ma::Vec3 position = s_Places[i].position;
         if (position.x >= minX && position.x < maxX && position.z >= minZ && position.z < maxZ) {
             position.z += FdInfo::UNIT_WORLD_SIZE_ZF * MOVE_UNITS_Z;
         }
@@ -522,7 +523,7 @@ bool BsSnowBallMgr::IsSnowBallAt(s32 x, s32 z)
         }
         s32 unitX;
         s32 unitZ;
-        FdInfo::ToUnit(unitX, unitZ, static_cast<const nn::math::VEC3&>(g_SnowBalls[i]->m_Position));
+        FdInfo::ToUnit(unitX, unitZ, static_cast<const ssys::ma::Vec3&>(g_SnowBalls[i]->m_Position));
         if (unitX == x && unitZ == z) {
             return true;
         }
@@ -697,7 +698,7 @@ bool IsSnowBallPlace(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 arg)
 }
 
 // 0x0018E4D0 (name is ours)
-bool RollSnowBalls(nn::math::VEC3* position, math::Angle16* angleY, f32* speed, math::Angle16 inputAngle,
+bool RollSnowBalls(ssys::ma::Vec3* position, math::Angle16* angleY, f32* speed, math::Angle16 inputAngle,
                   f32 inputMagnitude)
 {
     if (BsSnowBallMgr::s_pInstance == NULL) {

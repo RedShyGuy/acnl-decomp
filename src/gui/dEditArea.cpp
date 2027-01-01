@@ -22,14 +22,14 @@ void EditArea::UpdateIdle()
     if (m_IsHolding) {
         m_IsHolding = false;
     }
-    const u8 keyboard = sys::g_KeyboardKind;
+    const u8 keyboard = g_KeyboardKind;
     if (keyboard == sys::KEYBOARD_KIND_DREAM_ADDRESS || keyboard == sys::KEYBOARD_KIND_DREAM_ADDRESS_2) {
         return;
     }
     if (!Controller::IsTrig(Controller::TOUCH) || !sys::IsTouchInPane(m_pBounding)) {
         return;
     }
-    sys::TextManager* textManager = sys::g_pTextManager;
+    sys::TextManager* textManager = g_pTextManager;
     textManager->EndCellPhone(true);
     textManager->Commit(false);
     const s32 cursor = textManager->m_Cursor;
@@ -67,7 +67,7 @@ void EditArea::UpdateIdle()
 // 0x004FFCD4 slot 0x2C
 void EditArea::UpdatePressed()
 {
-    sys::TextManager* textManager = sys::g_pTextManager;
+    sys::TextManager* textManager = g_pTextManager;
     if (!Controller::IsHold(Controller::TOUCH)) {
         // released: an empty selection ends
         const s32 cursor = textManager->m_Cursor;
@@ -183,7 +183,7 @@ EditArea::EditArea(const Description& desc, lyt::TextArea* textArea)
     const f32 bottom = top - m_pBounding->m_Size.height;
     m_AreaTop = top - SCROLL_MARGIN;
     m_AreaBottom = bottom + SCROLL_MARGIN;
-    sys::g_pTextManager->m_pSoundPane = textArea->m_pCursorPane;
+    g_pTextManager->m_pSoundPane = textArea->m_pCursorPane;
 }
 
 } // namespace gui

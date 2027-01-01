@@ -1,6 +1,7 @@
 // Saharah (AcNpcSpRollan): the steps of the initialization are Thumb code (at the end of the file), the talk is in
 // dAcNpcSpRollan_TalkRecept.cpp.
 #include "Ac/dAcNpcSpRollan.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerApi.h"
 #include "Ac/dAcNpcSpMaikoExtern.h"
 #include "Bs/dBsNpcMgr.h"
@@ -160,12 +161,12 @@ bool AcNpcSpRollan::EndInitialize()
     if (stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent())) {
         if (Func2FC0D0()->isSaharahInHouse) {
             // she comes out of the house of the player
-            nn::math::VEC3 house;
+            ssys::ma::Vec3 house;
             GetStructureUnitPosition(&house, SvGetPlayerSaveNo());
             Field* field = FdInfo::GetCurrentField();
             if (field != NULL) {
                 // the holes in front of the house are filled
-                nn::math::VEC3 position(house.x - FdInfo::UNIT_WORLD_SIZE_XF * 2.0f, house.y,
+                ssys::ma::Vec3 position(house.x - FdInfo::UNIT_WORLD_SIZE_XF * 2.0f, house.y,
                                         house.z + FdInfo::UNIT_WORLD_SIZE_ZF * 2.0f);
                 for (s32 i = 0; i < 5; i++) {
                     const SvFgName* fg = field->GetFg(position, 0);
@@ -186,7 +187,7 @@ bool AcNpcSpRollan::EndInitialize()
                 m_pRecept->m_TalkCtrl.m_IsCameraKept = true;
                 m_pRecept->m_TalkCtrl.m_IsCameraKeptAtEnd = false;
                 Func5C933C();
-                nn::math::VEC3 position;
+                ssys::ma::Vec3 position;
                 GetStructureUnitPosition(&position, SvGetPlayerSaveNo());
                 const math::Angle16 angle = {0x8000};
                 vf_0xB8(0, &position, angle);
@@ -198,7 +199,7 @@ bool AcNpcSpRollan::EndInitialize()
                 m_Action.RequestState0(0, g_Unknown8816A4);
                 ChangeState(STATE_HOUSE);
             } else {
-                nn::math::VEC3 position;
+                ssys::ma::Vec3 position;
                 GetStructureUnitPosition(&position, SvGetPlayerSaveNo());
                 position.x -= FdInfo::UNIT_WORLD_SIZE_XF * 1.5f;
                 position.z += FdInfo::UNIT_WORLD_SIZE_ZF * 2.0f;
@@ -206,7 +207,7 @@ bool AcNpcSpRollan::EndInitialize()
                 vf_0xB8(0, &position, angle);
                 Func2FC0D0()->isSaharahWaiting = false;
                 Func2FC0D0()->isSaharahInHouse = false;
-                g_Byte0x951155 = 0;
+                BsNpcMgr::s_Unknown951155 = 0;
                 m_Action.RequestState0(0, g_Unknown8816A4);
                 m_Recept.m_Mode = TalkRecept::MODE_FIRST;
                 ChangeState(STATE_UNKNOWN_8);
@@ -251,7 +252,7 @@ void AcNpcSpRollan::vf_0x90(u8 /* message */)
 }
 
 // 0x00210BB0
-s32 AcNpcSpRollan::SetFollowGoal(const nn::math::VEC3* goal, u32 /* doorKind */)
+s32 AcNpcSpRollan::SetFollowGoal(const ssys::ma::Vec3* goal, u32 /* doorKind */)
 {
     if (m_State != STATE_WAIT) {
         return 0;
@@ -292,7 +293,7 @@ void AcNpcSpRollan::vf_0x11C()
         ChangeState(STATE_WANDER);
         Func2FC0D0()->isSaharahWaiting = false;
         Func2FC0D0()->isSaharahInHouse = false;
-        g_Byte0x951155 = 0;
+        BsNpcMgr::s_Unknown951155 = 0;
         break;
     }
 }
@@ -483,7 +484,7 @@ oml::framework::Result AcNpcSpRollan::UpdateFinalize()
     }
     if (!Func2FC0D0()->isSaharahRedecorating) {
         Func2FC0D0()->isSaharahWaiting = false;
-        g_Byte0x951155 = 0;
+        BsNpcMgr::s_Unknown951155 = 0;
     }
     if (BsNpcMgr::s_pInstance->m_GuardOwner == this) {
         BsNpcMgr::s_pInstance->ReleaseGuardOwner(this);

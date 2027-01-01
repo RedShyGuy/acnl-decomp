@@ -78,13 +78,13 @@ void nw::snd::internal::driver::VoiceManager::AppendVoiceList(Voice* pVoice)
 {
     m_FreeList.erase(&pVoice->m_Link);
     // behind the voices of a lower or the same priority
-    ut::internal::LinkListImpl::iterator it = m_VoiceList.end();
+    VoiceList::iterator it = m_VoiceList.end();
     while (it != m_VoiceList.begin()) {
         ut::LinkListNode* pPrev = it.GetNode()->m_pPrev;
         if (VoiceList::GetPointerFromNode(pPrev)->m_Priority <= pVoice->m_Priority) {
             break;
         }
-        it = ut::internal::LinkListImpl::iterator(pPrev);
+        it = VoiceList::iterator(pPrev);
     }
     m_VoiceList.insert(it, &pVoice->m_Link);
 }
@@ -92,17 +92,17 @@ void nw::snd::internal::driver::VoiceManager::AppendVoiceList(Voice* pVoice)
 // 0x004CE9B4 | nintendogs:bytes [tier A]
 void nw::snd::internal::driver::VoiceManager::UpdateAllVoices()
 {
-    for (ut::internal::LinkListImpl::iterator it = m_VoiceList.begin(); it != m_VoiceList.end();) {
+    for (VoiceList::iterator it = m_VoiceList.begin(); it != m_VoiceList.end();) {
         Voice* pVoice = VoiceList::GetPointerFromNode(it.GetNode());
         ++it;
         pVoice->StopFinished();
     }
-    for (ut::internal::LinkListImpl::iterator it = m_VoiceList.begin(); it != m_VoiceList.end();) {
+    for (VoiceList::iterator it = m_VoiceList.begin(); it != m_VoiceList.end();) {
         Voice* pVoice = VoiceList::GetPointerFromNode(it.GetNode());
         ++it;
         pVoice->Calc();
     }
-    for (ut::internal::LinkListImpl::iterator it = m_VoiceList.begin(); it != m_VoiceList.end();) {
+    for (VoiceList::iterator it = m_VoiceList.begin(); it != m_VoiceList.end();) {
         Voice* pVoice = VoiceList::GetPointerFromNode(it.GetNode());
         ++it;
         pVoice->Update();
@@ -136,7 +136,7 @@ void nw::snd::internal::driver::VoiceManager::ChangeVoicePriority(Voice* pVoice)
 // 0x004CEAC0 | nintendogs:bytes [tier A]
 void nw::snd::internal::driver::VoiceManager::UpdateAllVoicesSync(u32 syncFlag)
 {
-    for (ut::internal::LinkListImpl::iterator it = m_VoiceList.begin(); it != m_VoiceList.end();) {
+    for (VoiceList::iterator it = m_VoiceList.begin(); it != m_VoiceList.end();) {
         Voice* pVoice = VoiceList::GetPointerFromNode(it.GetNode());
         ++it;
         if (pVoice->m_IsActive) {
@@ -200,7 +200,7 @@ u32 nw::snd::internal::driver::VoiceManager::GetVoiceCount() const
 {
     SoundThreadLock lock;
     u32 count = 0;
-    for (ut::internal::LinkListImpl::iterator it = const_cast<VoiceList&>(m_VoiceList).begin(); it != const_cast<VoiceList&>(m_VoiceList).end();) {
+    for (VoiceList::iterator it = const_cast<VoiceList&>(m_VoiceList).begin(); it != const_cast<VoiceList&>(m_VoiceList).end();) {
         const Voice* pVoice = VoiceList::GetPointerFromNode(it.GetNode());
         ++it;
         count += pVoice->m_VoiceCount;

@@ -51,11 +51,8 @@ void InsertToHistoryPacketQueue(nn::nex::qChain<nn::nex::Packet*, nn::nex::Chain
 }
 
 // 0x007E4774 | fefates:bytes [tier B]
-template <>
-qChain<Packet*, ChainPolicyHistoryPacket<Packet*> >::iterator qChain<Packet*, ChainPolicyHistoryPacket<Packet*> >::erase(iterator it)
-{
-    return EraseInline(it);
-}
+template qChain<Packet*, ChainPolicyHistoryPacket<Packet*> >::iterator qChain<Packet*,
+    ChainPolicyHistoryPacket<Packet*> >::erase(iterator it);
 
 // 0x007E481C
 // 0x007E47EC (deleting dtor)

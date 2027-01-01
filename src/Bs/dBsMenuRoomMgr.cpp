@@ -33,11 +33,11 @@ void BsMenuRoomMgr::State_Wait()
 {
     if (m_IsDone == 1) {
         StopSelf();
-        ChangeInline(&BsMenuRoomMgr::State_End);
+        Change(&BsMenuRoomMgr::State_End);
     } else if (BsMenuMgr::s_RoomMgrKind == KIND_CAMPER && m_IsCloseRequested != 0 && g_pModuleIndoor8E300 == NULL) {
         // the menu of the RV is gone
         StopSelf();
-        ChangeInline(&BsMenuRoomMgr::State_End);
+        Change(&BsMenuRoomMgr::State_End);
     }
 }
 
@@ -119,7 +119,7 @@ void BsMenuRoomMgr::Close()
 {
     if (m_pLightSwitch != NULL) {
         if (!m_pLightSwitch->state::Mode<BsMenuRoomLightSwitch>::IsState(&BsMenuRoomLightSwitch::State_Out)) {
-            m_pLightSwitch->ChangeInline(&BsMenuRoomLightSwitch::State_Out);
+            m_pLightSwitch->Change(&BsMenuRoomLightSwitch::State_Out);
         }
     } else if (m_pModelHomeBoard != NULL) {
         m_pModelHomeBoard->Close();
@@ -127,7 +127,7 @@ void BsMenuRoomMgr::Close()
         m_IsDone = 1;
     } else if (!m_pCamper->state::Mode<BsMenuCamper>::IsState(&BsMenuCamper::State_Out)) {
         m_pCamper->m_IsCloseRequested = 1;
-        m_pCamper->ChangeInline(&BsMenuCamper::State_Out);
+        m_pCamper->Change(&BsMenuCamper::State_Out);
     }
     m_IsCloseRequested = 1;
 }

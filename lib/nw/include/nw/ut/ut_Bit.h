@@ -15,6 +15,14 @@ inline void SetBit(T* bits, int pos, bool value)
     *bits |= (value ? 1 : 0) << pos;
 }
 
+// the bit is set (the mask in the type of the field: ARMCC tests it with `ands`)
+template <typename T>
+inline bool TestBit(T bits, int pos)
+{
+    const T mask = T(1 << pos);
+    return (bits & mask) != 0;
+}
+
 // a field of width bits at pos is set to value
 template <typename T>
 inline void SetBits(T* bits, int pos, int width, int value)

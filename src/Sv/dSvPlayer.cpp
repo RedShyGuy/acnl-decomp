@@ -917,19 +917,6 @@ namespace {
 // the players of the town
 const u32 TOWN_PLAYER_NUM = 4;
 
-// (inline; IsSameTownId 0x002FF684) the same town
-inline bool IsSameTownIdInline(const SvTownId* town, const SvTownId* other)
-{
-    return town->tid == other->tid && town->region == other->region &&
-           std::memcmp(town->dataTownName, other->dataTownName, sizeof(town->dataTownName)) == 0;
-}
-
-// (inline) the same villager of the same towns
-inline bool IsSameNpcRef(const SvNpcRef* npc, const SvNpcRef* other)
-{
-    return npc->villagerId == other->villagerId && IsSameTownIdInline(&npc->townData1, &other->townData1) &&
-           IsSameTownIdInline(&npc->townData2, &other->townData2);
-}
 } // namespace
 
 // 0x0024BE64
@@ -1439,7 +1426,7 @@ bool SvPlayer::Func76EE94(const SvNpcRef* npc, s32 index)
     }
     for (s32 i = 0; i < 2; i++) {
         if (index == 2 || index == i) {
-            if (IsSameNpcRef(data->GetMini(static_cast<u8>(i)), npc)) {
+            if (IsSameNpc(*data->GetMini(static_cast<u8>(i)), *npc)) {
                 return true;
             }
         }

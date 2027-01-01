@@ -2,9 +2,10 @@
 
 namespace bgcheck {
 // 0x0061532C
-bgcheck::MoveBg::MoveBg() : m_IsActive(false), m_User(0)
+bgcheck::MoveBg::MoveBg() : m_IsActive(false)
 {
     m_Angle.value = 0;
+    m_User = 0;
 }
 
 // 0x00615384 slot 0x00
@@ -15,20 +16,20 @@ bgcheck::MoveBg::~MoveBg()
 }
 
 // 0x00615270 slot 0x08
-void bgcheck::MoveBg::OnTouch(const nn::math::VEC3* /* direction */, void* /* object */, u32 /* flags */,
+void bgcheck::MoveBg::OnTouch(const ssys::ma::Vec3* /* direction */, void* /* object */, u32 /* flags */,
                               f32 /* radius */)
 {
     // empty (in the original too)
 }
 
 // 0x0061526C slot 0x0C
-void bgcheck::MoveBg::OnGuard(const nn::math::VEC3* /* contact */, u32 /* flags */, void* /* object */)
+void bgcheck::MoveBg::OnGuard(const ssys::ma::Vec3* /* contact */, u32 /* flags */, void* /* object */)
 {
     // empty (in the original too)
 }
 
 // 0x00615274
-void bgcheck::MoveBg::Set(const nn::math::VEC3& base, const nn::math::VEC3& size, const math::Angle16& angle,
+void bgcheck::MoveBg::Set(const ssys::ma::Vec3& base, const ssys::ma::Vec3& size, const math::Angle16& angle,
                           u32 group, u32 mask, u32 user, f32 scale)
 {
     m_User = user;
@@ -49,13 +50,13 @@ void bgcheck::MoveBg::Set(const nn::math::VEC3& base, const nn::math::VEC3& size
 }
 
 // 0x00615458
-void bgcheck::MoveBg::SetBox(const nn::math::VEC3& base, const nn::math::VEC3& size)
+void bgcheck::MoveBg::SetBox(const ssys::ma::Vec3& base, const ssys::ma::Vec3& size)
 {
     m_Box.SetFromBase(base, size.x, size.z, size.y);
 }
 
 // 0x006F8814 (name is ours)
-void bgcheck::MoveBg::UpdateBox(const nn::math::VEC3& base, const math::Angle16& angle, f32 scale)
+void bgcheck::MoveBg::UpdateBox(const ssys::ma::Vec3& base, const math::Angle16& angle, f32 scale)
 {
     math::Angle16 quarter;
     quarter.value = static_cast<u16>(((angle.value - 0x2000) & 0xC000) - 0x4000);

@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "nn/math/math_MTX34.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "nw/ut/ut_FloatColor.h"
 #include "sead/seadMathCalcCommon.h"
 #include "ssys/st/dListNode.h"
@@ -80,7 +80,7 @@ public:
     void RequestDraw(); // 0x004DF9A4
     // the buffers are freed (false: the model is drawn in this frame, try again in the next one)
     bool Release(); // 0x004DF9C8
-    void SetScale(const nn::math::VEC3& scale); // 0x004DFA50
+    void SetScale(const ssys::ma::Vec3& scale); // 0x004DFA50
     void SetMatrix(const nn::math::MTX34& mtx); // 0x004DFA6C
 
     ListNodeMiiModelBase m_DrawNode;      // 0x04 in the draw list of the frame
@@ -94,7 +94,7 @@ public:
     s32 m_InitialExpression;              // 0x3C
     s32 m_Expression;                     // 0x40
     nn::math::MTX34 m_Mtx;                // 0x44
-    nn::math::VEC3 m_Scale;               // 0x74
+    ssys::ma::Vec3 m_Scale;               // 0x74
     u32 m_Color;                          // 0x80 RGBA8 (the constant color of the third combiner stage)
     u16 m_Index;                          // 0x84
     u8 m_State;                           // 0x86 State

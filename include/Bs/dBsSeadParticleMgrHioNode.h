@@ -1,7 +1,7 @@
 #pragma once
 
 #include "decomp.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dSeadParticleHandle.h"
 #include "sead/hostio/seadNode.h"
 #include "sead/seadColor4f.h"
@@ -34,7 +34,7 @@ public:
     s32 m_UnknownC;               // 0x0C
     s32 m_Unknown10;              // 0x10
     f32 m_Unknown14;              // 0x14
-    nn::math::VEC3 m_Position;    // 0x18
+    ssys::ma::Vec3 m_Position;    // 0x18
     sead::Color4f m_Color;        // 0x24
     f32 m_Unknown34;              // 0x34
     f32 m_Unknown38;              // 0x38

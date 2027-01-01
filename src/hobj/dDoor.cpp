@@ -94,7 +94,7 @@ inline u32 Door::GetCloseSound() const
 }
 
 // 0x00530DC4 (name is ours)
-void Door::Update(const nn::math::VEC3* world, bool isPaused)
+void Door::Update(const ssys::ma::Vec3* world, bool isPaused)
 {
     if (!m_Anim.IsFinished()) {
         m_Model.UpdateAnims();
@@ -173,7 +173,7 @@ bool Door::Load()
 }
 
 // 0x00531454 (name is ours)
-void Door::Initialize(u8 shape, u8 design, const nn::math::VEC3* world)
+void Door::Initialize(u8 shape, u8 design, const ssys::ma::Vec3* world)
 {
     sead::Heap* parent = HeapInit::s_pStrcHeap;
     m_Allocator.CreateExpHeap(0x1400, parent, "hobj::Door::Allocator", sead::Heap::HEAP_DIRECTION_FORWARD, false);

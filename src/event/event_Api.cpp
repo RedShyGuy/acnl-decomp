@@ -432,7 +432,7 @@ bool GetRegistrationDate(SvDate* date, bool clampLeapDay)
     }
     nn::fnd::DateTimeParameters dateTime = Func30A478(registration);
     SvDate result(0, 0, 0);
-    Func30F6DC(&result, &dateTime);
+    result.Set(&dateTime);
     if (clampLeapDay && result.day == 29 && result.month == 2) {
         SetSvDate(&result, result.year, result.month, 28);
     }
@@ -841,14 +841,14 @@ bool IsEventInDays(u32 id, nn::fnd::DateTimeParameters date, s32 from, s32 to, s
 }
 
 // 0x0030F6DC (name is ours)
-void event::Func30F6DC(SvDate* date, const nn::fnd::DateTimeParameters* from)
+void SvDate::Set(const nn::fnd::DateTimeParameters* from)
 {
-    const u16 year = from->year;
-    const u8 month = from->month;
-    const u8 day = from->day;
-    date->year = year;
-    date->month = month;
-    date->day = day;
+    const u16 newYear = from->year;
+    const u8 newMonth = from->month;
+    const u8 newDay = from->day;
+    year = newYear;
+    month = newMonth;
+    day = newDay;
 }
 
 // 0x00314104 (name is ours)

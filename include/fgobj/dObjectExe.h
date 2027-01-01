@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "fgobj/dObjectBase.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 class SvFgName;
 
@@ -25,6 +25,7 @@ public:
     virtual s32 Execute() = 0; // slot 0x20
     // the object of item and id is kept for one more frame at position with scale (only ObjectOther; false: another
     // object)
-    virtual bool Refresh(const SvFgName* item, const nn::math::VEC3* position, const nn::math::VEC3* scale, s32 id); // 0x005A3638 slot 0x24
+    virtual bool Refresh(const SvFgName* item, const ssys::ma::Vec3* position, const ssys::ma::Vec3* scale,
+                         s32 id); // 0x005A3638 slot 0x24
 };
 } // namespace fgobj

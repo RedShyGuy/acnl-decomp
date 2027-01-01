@@ -17,7 +17,7 @@ namespace nex {
 nn::nex::qResult nn::nex::JobWaitForNotification::Initialize(unsigned int callContextId, unsigned int type, unsigned int subType, unsigned int timeout, unsigned int param1,
                                                              nn::nex::NotificationEventFilterInterface** ppFilter, nn::nex::NotificationEvent* pEvent)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     m_CallContextId = callContextId;
     m_Timeout = timeout;
     ProtocolCallContext* pContext = static_cast<ProtocolCallContext*>(Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId));
@@ -93,7 +93,7 @@ bool nn::nex::JobWaitForNotification::WaitForNotification(nn::nex::CallContext* 
         JobWaitForNotification* pJob = new JobWaitForNotification();
         qResult result = pJob->Initialize(pContext->m_Id, type, subType, timeout, param1, ppFilter, pEvent);
         if (result) {
-            Scheduler::GetInstance()->Queue(pJob, false);
+            Core::GetScheduler()->Queue(pJob, false);
             return qResult(qResult::SUCCESS);
         }
         pJob->ReleaseRef();

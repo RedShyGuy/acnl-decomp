@@ -1,7 +1,7 @@
 #pragma once
 
 #include "decomp.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Sv/dSvFgName.h"
 #include "math/dAngle16.h"
 #include "Other/dBitFlag10.h"
@@ -118,12 +118,12 @@ struct BeanLandList
     // each frame (BsPlayerMgr::Calc)
     void Update(); // 0x005C99E4
     // into the first free slot (none: nothing)
-    void Add(const nn::math::VEC3* position, u8 frames); // 0x005C9A88
+    void Add(const ssys::ma::Vec3* position, u8 frames); // 0x005C9A88
 
-    nn::math::VEC3 positions[NUM]; // 0x000
+    ssys::ma::Vec3 positions[NUM]; // 0x000
     u8 frames[NUM];                // 0x180
     bool isLastSet;                // 0x1A0
-    nn::math::VEC3 last;           // 0x1A4
+    ssys::ma::Vec3 last;           // 0x1A4
 };
 ASSERT_SIZE(BeanLandList, 0x1B0);
 
@@ -131,7 +131,7 @@ ASSERT_SIZE(BeanLandList, 0x1B0);
 // the unit of the player (false without it; meaning of the last argument unknown)
 bool PlayerGetPosition(long& x, long& z, netgame::PlayerNo player, bool unknown); // 0x005C13AC | libgarden [tier A]
 // the position the cameras follow (NULL without a player)
-const nn::math::VEC3* PlayerGetPositionForCamera(); // 0x005C3238 | libgarden [tier A]
+const ssys::ma::Vec3* PlayerGetPositionForCamera(); // 0x005C3238 | libgarden [tier A]
 const PlayerState* PlayerGetState(netgame::PlayerNo player); // 0x005C3DDC | libgarden [tier A]
 // the own player shows an item off (MENU_SHOW_1/2) and the animation is finished (name is ours)
 bool PlayerIsMenuShowFinished(); // 0x005C075C
@@ -162,10 +162,10 @@ bool PlayerCanUseReaction(); // 0x005C4954
 bool PlayerDoEmoticon(u8 emoticon, u32 endKind, u32 isLoop, const math::Angle16* angle, u32 isForced); // 0x005C4030
 bool PlayerTakeOffDesigns(const BitFlag10* designs); // 0x005C40F0
 void PlayerTakeOffDesign(s32 slot); // 0x005C4398
-bool PlayerStartCeremonyTreeHold(const math::Angle16* angle, const nn::math::VEC3* position); // 0x005C43D4
+bool PlayerStartCeremonyTreeHold(const math::Angle16* angle, const ssys::ma::Vec3* position); // 0x005C43D4
 void PlayerSetSaveNo(u32 no, u32 saveNo, const SvPlayer* player); // 0x005C441C
 void PlayerSetState(u32 no, const PlayerState* state); // 0x005C44E4
-bool PlayerSetPosition(const nn::math::VEC3* position, math::Angle16 angle); // 0x005C46D4
+bool PlayerSetPosition(const ssys::ma::Vec3* position, math::Angle16 angle); // 0x005C46D4
 AcPlayer* PlayerGetReadyActor(netgame::PlayerNo player, bool includeHidden); // 0x005C481C
 f32 Func5C4854(); // 0x005C4854
 SvPlayerHouse* PlayerGetHouse(const SvPlayer* player); // 0x005C4888
@@ -214,12 +214,12 @@ bool PlayerChangeHatAndAccessory(const SvFgName* hat, const SvFgName* accessory,
 u32 PlayerStartAnyTalk(); // 0x005C538C
 bool PlayerReplaceHeldItems0(const SvFgName* item); // 0x005C4D04
 // CEREMONY_TREE_PUT of the own player (not while swimming); holding the tree it keeps the angle it held it with
-bool PlayerStartCeremonyTreePut(const nn::math::VEC3* position, const math::Angle16* angle, u8 isNoTalk); // 0x005C4D0C
+bool PlayerStartCeremonyTreePut(const ssys::ma::Vec3* position, const math::Angle16* angle, u8 isNoTalk); // 0x005C4D0C
 // the action of the player has a talk kind 2..5 of PlayerActionInfo::unknown5 (the own player also not while flags0
 // FLAG0_UNKNOWN_4 or UNK_FLAG_5 is set; meaning unknown)
 bool Func5C6D08(u8 player); // 0x005C6D08
 void Func5C31E8(); // 0x005C31E8
-void PlayerGetUnitInFront(s32* x, s32* z, const nn::math::VEC3* position, math::Angle16 angle); // 0x005C3200
+void PlayerGetUnitInFront(s32* x, s32* z, const ssys::ma::Vec3* position, math::Angle16 angle); // 0x005C3200
 u32 Func5C32B8(); // 0x005C32B8
 bool PlayerCanInterruptAction(); // 0x005C32D8
 bool PlayerIsShown(u8 player); // 0x005C339C
@@ -228,7 +228,7 @@ bool Func5C33F0(u8 player); // 0x005C33F0
 bool PlayerIsEnterConnectionWalk(u8 player); // 0x005C3420
 bool PlayerReplaceHeldItems1(const SvFgName* item); // 0x005C344C
 bool PlayerStandUpFromSitTalk(u8 side); // 0x005C3454
-bool PlayerSetHeadTarget(const nn::math::VEC3* target, u32 frames, s16 divisor, s16 returnDivisor,
+bool PlayerSetHeadTarget(const ssys::ma::Vec3* target, u32 frames, s16 divisor, s16 returnDivisor,
                          u8 player); // 0x005C34C8
 bool PlayerStartStandTalk(); // 0x005C3508
 bool PlayerStartRoomEdit(); // 0x005C3524
@@ -238,7 +238,7 @@ item::ParamKind PlayerGetUsedToolKind(); // 0x005C3654
 bool PlayerCanReturn(); // 0x005C3708
 bool PlayerEndEmoticonAction(); // 0x005C372C
 bool PlayerIsOwnSaveValid(); // 0x005C3750
-const nn::math::VEC3* PlayerGetActorPosition(u8 player, bool includeHidden); // 0x005C37B0
+const ssys::ma::Vec3* PlayerGetActorPosition(u8 player, bool includeHidden); // 0x005C37B0
 bool Func5C37C4(); // 0x005C37C4
 bool Func5C37F4(); // 0x005C37F4
 bool Func5C3820(); // 0x005C3820
@@ -248,7 +248,7 @@ bool PlayerIsSignboardWait(); // 0x005C389C
 bool IsNetPlayerSaveValid(netgame::PlayerNo player); // 0x005C38CC
 bool PlayerChangeBottomWear(const SvFgName* item, u32 unknown); // 0x005C3910
 void Func5C3998(); // 0x005C3998
-bool PlayerStartApproachDoor(const nn::math::VEC3* position, const math::Angle16* angle, bool isTalk, f32 frame,
+bool PlayerStartApproachDoor(const ssys::ma::Vec3* position, const math::Angle16* angle, bool isTalk, f32 frame,
                              u8 player); // 0x005C39B0
 u32 PlayerStartStandOrNetTalk(); // 0x005C3A34
 bool PlayerStartTalkOnLand(bool isTalk); // 0x005C3A40
@@ -256,10 +256,10 @@ bool PlayerStartCrackerSetoff(); // 0x005C3A9C
 bool PlayerStartStingMosquito(); // 0x005C3AC4
 bool PlayerStartReleaseInsect(const SvFgName* item, bool unknown); // 0x005C3B2C
 bool PlayerStartBuryItem(s32 x, s32 z, bool isOrdered, const SvFgName* item); // 0x005C3B70
-bool PlayerFindReleaseWater(nn::math::VEC3* position); // 0x005C3BEC
+bool PlayerFindReleaseWater(ssys::ma::Vec3* position); // 0x005C3BEC
 void PlayerSendState(netgame::PlayerNo player, const PlayerState* state); // 0x005C3C7C
-void PlayerGetHouseFrontPosition(nn::math::VEC3* out); // 0x005C3CBC
-bool PlayerGetHandItemPosition(nn::math::VEC3* out, netgame::PlayerNo player); // 0x005C3D1C
+void PlayerGetHouseFrontPosition(ssys::ma::Vec3* out); // 0x005C3CBC
+bool PlayerGetHandItemPosition(ssys::ma::Vec3* out, netgame::PlayerNo player); // 0x005C3D1C
 // the postures in which the own player may start to talk (bits of PlayerStartPoseTalk / PlayerCanStartPoseTalk; the
 // posture comes from PlayerActionInfo::unknown5 >> 4, with ACTION_FLAG_UNKNOWN_82 from the state flags; names are ours)
 enum PlayerTalkPose
@@ -308,7 +308,7 @@ bool PlayerCanStartSitTalk(); // 0x005C5D54
 bool PlayerStartBarberMiiMask(u16 mii, u8 unknown7); // 0x005C5D60
 // the own player sits down on a seat (AcPlayer::StartFtrChairSitdownPrepare) if it may talk standing or from the net
 // and does not swim (name is ours)
-bool PlayerStartFtrChairSitdownPrepare(const nn::math::VEC3* position, math::Angle16 angle, u8 side,
+bool PlayerStartFtrChairSitdownPrepare(const ssys::ma::Vec3* position, math::Angle16 angle, u8 side,
                                        u8 isStrc); // 0x005C5DF8
 // the Mii of the player number playerNo (PLAYER_NO_MAX and above: the own one) is sent to the other players when
 // Func5836B4 agrees (PACKET_PLAYER_MII; name is ours)
@@ -430,13 +430,13 @@ bool PlayerIsChangeToolDone(); // 0x005C7320
 void PlayerMakeState(PlayerState* out, netgame::PlayerNo player, u8 stage, const nn::math::VEC3_* position,
                      u16 rotation, u8 actionName); // 0x005C7348
 // the own player opens a mailbox (AcPlayer::StartPostOpen2; not while swimming; ModuleOutdoor; name is ours)
-bool PlayerStartPostOpen2(const nn::math::VEC3* position, math::Angle16 angle); // 0x005C7580
+bool PlayerStartPostOpen2(const ssys::ma::Vec3* position, math::Angle16 angle); // 0x005C7580
 // the own player starts FORTUNE_SEIZA_2 (ModuleIndoor; name is ours)
 bool PlayerStartFortuneSeiza2(u8 unknown0); // 0x005C75C8
 // the player (also a hidden one) does BOAT_SITTING (ModuleKappei; name is ours)
 bool PlayerIsBoatSitting(netgame::PlayerNo player); // 0x005C7830
 // the own player closes a mailbox (AcPlayer::StartPostClose2; not while swimming; ModuleOutdoor; name is ours)
-bool PlayerStartPostClose2(const nn::math::VEC3* position, math::Angle16 angle, u8 unknown); // 0x005C7858
+bool PlayerStartPostClose2(const ssys::ma::Vec3* position, math::Angle16 angle, u8 unknown); // 0x005C7858
 // sets the brightness of the model of the own player (ModuleIndoor; name is ours)
 bool PlayerSetBrightness(f32 brightness); // 0x005C78A8
 // Func5C7230 if the current date is not the date of PlayerOwnWork (every 512 frames, BsPlayerMgr::Calc; meaning
@@ -517,7 +517,7 @@ bool PlayerRequestGotItemAnnouncement(const SvFgName* item); // 0x005C86E0
 // UnknownAAEAD4::FLAG0_STAGE_ANNOUNCEMENT; AcPlayer starts it when the player is free; name is ours)
 bool PlayerRequestItemAnnouncement(u8 file, u8 message, u16 anim, const SvFgName* item); // 0x005C86F4
 // the position and the rotation of the player (PlayerGetActor with isAny; false: no actor; name is ours)
-bool PlayerGetPositionAndAngle(nn::math::VEC3* position, math::Angle16* angle, u8 player, bool isAny); // 0x005C87AC
+bool PlayerGetPositionAndAngle(ssys::ma::Vec3* position, math::Angle16* angle, u8 player, bool isAny); // 0x005C87AC
 // the own player (any state) is in TRANSACTION_RECEIVE_1 and its animation is finished (name is ours)
 bool PlayerIsTransactionReceive1Done(); // 0x005C87F4
 // the own player in SLINGSHOT_SHOOT_END (not swimming) shows EMOTICON_SHOCKED (the shot present falls into water or
@@ -533,7 +533,7 @@ bool PlayerIsTransactionPassItemShown(); // 0x005C8A20
 bool PlayerIsTransactionReceive2Done(); // 0x005C8A5C
 // the player (any state) sits on a chair (FTR_CHAIR_SITTING, FTR_CHAIR_SIT_FAIL, CHAIR_SIT_TURN) or shows an emoticon
 // sitting (not in a boat, not FLAG2_SITTING_OTHER); its position into position (NULL: not; IslandMgr; name is ours)
-bool PlayerIsSittingOnChair(nn::math::VEC3* position, netgame::PlayerNo player); // 0x005C8B84
+bool PlayerIsSittingOnChair(ssys::ma::Vec3* position, netgame::PlayerNo player); // 0x005C8B84
 // the own player plays CHANGE_OUTFIT without items (animated; ModuleDream; name is ours)
 bool PlayerStartChangeOutfitWithoutItems(u8 isCameraAngle, u8 isCounted); // 0x005C8C84
 // SvCensus::SetNpcPicturesReceived with the unlocked item::KIND_BROMIDE items of the own player (not while the save
@@ -599,7 +599,7 @@ enum PlayerBusyKind
 // actor may give its own kind with its slot 0x44; name is ours)
 s32 PlayerGetBusyKind(bool isGetOffBoat); // 0x005C96F0
 // the own player turns to position (a landed ObjectHoneycomb) and is shocked (ObjectHoneycomb; name is ours)
-bool PlayerStartShockedAtHoneycomb(const nn::math::VEC3* position); // 0x005C61E4
+bool PlayerStartShockedAtHoneycomb(const ssys::ma::Vec3* position); // 0x005C61E4
 // the own player puts on top and bottom (not while swimming; the third value is unused; ItemDragWindow; name is ours)
 bool PlayerStartChangeTopAndBottom(const SvFgName* top, const SvFgName* bottom, u32 unused); // 0x005C74F0
 // sets UnknownAAEAD4::FLAG1_UNKNOWN_1 (AcPlayer::EndInitialize; meaning unknown)
@@ -616,7 +616,7 @@ void PlayerEndDemoOrder5(); // 0x005C2884
 void PlayerStartTransactionPutaway(u8 kind, bool isTalkAfter); // 0x005C7E24
 // the own player walks to target (NULL: stays) and receives something in a transaction with kind
 // (AcPlayer::StartTransactionReceive; name is ours)
-void PlayerStartTransactionReceive(u8 kind, const nn::math::VEC3* target); // 0x005C7E58
+void PlayerStartTransactionReceive(u8 kind, const ssys::ma::Vec3* target); // 0x005C7E58
 // the own player takes medicine (false while swimming; AcPlayer::StartUseMedicine; name is ours)
 bool PlayerStartUseMedicine(u8 isCured); // 0x005C8C40
 // the sound of changing into item (-1: none, the item is not a usual one; name after the address)
@@ -624,15 +624,15 @@ s32 Func5C5004(SvFgName item); // 0x005C5004
 // (game code, not decompiled yet) the sound of changing into item (Func5C5004)
 s32 Func536740(const SvFgName* item); // 0x00536740
 // the head position of the actor of the player (the actor's DemoActor::vf_0x5C; NULL without it; name after the address)
-const nn::math::VEC3* Func5C22E4(netgame::PlayerNo player, bool unknown); // 0x005C22E4
+const ssys::ma::Vec3* Func5C22E4(netgame::PlayerNo player, bool unknown); // 0x005C22E4
 // the map position of the actor of the player (AcPlayer::m_MapPositionF; NULL without it; name is ours)
-const nn::math::VEC3* PlayerGetMapPosition(netgame::PlayerNo player, bool unknown); // 0x005C2308
+const ssys::ma::Vec3* PlayerGetMapPosition(netgame::PlayerNo player, bool unknown); // 0x005C2308
 // the house of a player of the town or of a visitor (NULL: none)
 SvPlayerHouse* PlayerGetHouse(SvPlayer* player); // 0x005C2320
 bool PlayerIsBirthdayBlowout(); // 0x005C23E0
 bool PlayerIsSwimming(netgame::PlayerNo player); // 0x005C2410
-bool PlayerStartBoxing(const nn::math::VEC3* target); // 0x005C2438
-bool PlayerStartFtrBedLiedownPrepare(const nn::math::VEC3* position, math::Angle16 angle, u8 unknown); // 0x005C2508
+bool PlayerStartBoxing(const ssys::ma::Vec3* target); // 0x005C2438
+bool PlayerStartFtrBedLiedownPrepare(const ssys::ma::Vec3* position, math::Angle16 angle, u8 unknown); // 0x005C2508
 bool PlayerStartCoffeeServe2(u8 unknown); // 0x005C256C
 bool PlayerStartBirthdayBlowout(); // 0x005C2598
 bool PlayerChangeAccessory(const SvFgName* item, u32 unknown); // 0x005C25DC
@@ -649,11 +649,11 @@ s32 PlayerGetActorNum(); // 0x005C2850
 u32 PlayerGetBoatSeatOfIndex(u32 index); // 0x005C28A0
 // the shared graphics file of the body model of the players (g_PlayerCommonModelLoader)
 g3d::ResourceLoader* PlayerGetBodyResource(); // 0x005C2938
-const nn::math::VEC3* PlayerGetFloatPosition(netgame::PlayerNo player, bool unknown); // 0x005C2944
+const ssys::ma::Vec3* PlayerGetFloatPosition(netgame::PlayerNo player, bool unknown); // 0x005C2944
 stage::Name PlayerGetEntranceTarget(); // 0x005C29C0
 bool PlayerIsFortuneSeizaWait(); // 0x005C2A08
 bool Func5C2A38(u16* value); // 0x005C2A38
-bool PlayerGetSittingPosition(nn::math::VEC3* position, u32 player); // 0x005C2AD0
+bool PlayerGetSittingPosition(ssys::ma::Vec3* position, u32 player); // 0x005C2AD0
 bool PlayerIsExitConnectionWalk(netgame::PlayerNo player); // 0x005C2B6C
 bool PlayerStartWarming(); // 0x005C2B98
 bool PlayerChangeShoes(const SvFgName* item, u32 unknown); // 0x005C2BF0
@@ -663,7 +663,7 @@ bool PlayerInterruptAction(); // 0x005C2CC0
 bool PlayerStartJankenPose(); // 0x005C2CF4
 bool PlayerStartPutawayHeldItemTalk(); // 0x005C2D38
 bool PlayerStartTransactionMail(); // 0x005C2D68
-bool PlayerStartThrowInsectfish(const SvFgName* item, const nn::math::VEC3* position, bool unknown); // 0x005C2DAC
+bool PlayerStartThrowInsectfish(const SvFgName* item, const ssys::ma::Vec3* position, bool unknown); // 0x005C2DAC
 // the shared graphics files (Player/LUT/LUT.bcres) that the models of the banks are set up against (name is ours)
 g3d::ResourceLoader* PlayerGetLutLoader(); // 0x005C22D8
 extern g3d::ResourceLoader g_PlayerLutLoader;
@@ -678,10 +678,10 @@ bool Func5C22B4(bool force); // 0x005C22B4
 // the own player plays the hand of rock-paper-scissors (PlayerAction::JANKEN_HOI; not while swimming; name is ours)
 bool PlayerStartJankenHoi(); // 0x005C206C
 // the own player closes a mailbox (AcPlayer::StartPostClose; not while swimming) (ModuleOutdoor; name is ours)
-bool PlayerStartPostClose(const nn::math::VEC3* position, math::Angle16 angle, u8 unknown); // 0x005C20B0
+bool PlayerStartPostClose(const ssys::ma::Vec3* position, math::Angle16 angle, u8 unknown); // 0x005C20B0
 // the own player kneels before the fortune teller (AcPlayer::StartFortuneSeiza1; NULL: its own position /
 // angle; name is ours)
-bool PlayerStartFortuneSeiza1(const nn::math::VEC3* position, const math::Angle16* angle); // 0x005C2100
+bool PlayerStartFortuneSeiza1(const ssys::ma::Vec3* position, const math::Angle16* angle); // 0x005C2100
 // the own player falls asleep in its posture (SWIM_SLEEP, CHAIR_SLEEP_2 / CHAIR_SLEEP_WAIT, SLEEP) if one of three
 // checks of PlayerCanStartPoseTalk agrees (false while it sleeps; name is ours)
 bool PlayerStartSleep(); // 0x005C216C
@@ -734,7 +734,7 @@ bool PlayerIsMale(); // 0x005C116C
 class AudioObjPlayer* PlayerGetAudioObj(netgame::PlayerNo player); // 0x005C119C
 // the own player lies down on a bed at position (the action must be TALK or WAIT unless isForced; with an umbrella
 // or a tool in the hand on an outdoor stage, it is put away first; false: no player or not started; name is ours)
-bool PlayerRequestBedLiedown(const nn::math::VEC3* position, math::Angle16 angle, bool isRightSide,
+bool PlayerRequestBedLiedown(const ssys::ma::Vec3* position, math::Angle16 angle, bool isRightSide,
                              bool isForced); // 0x005C11B8
 // bit 6 of flags0 and bit 5 of flags1 of g_PlayerWork.flags are cleared (meaning unknown)
 void Func5C1344(); // 0x005C1344
@@ -746,7 +746,7 @@ bool PlayerIsDoorEnter(netgame::PlayerNo player); // 0x005C13F4
 bool PlayerStartFtrBedStandup(u8 unknown5); // 0x005C1420
 // the own player knocks on a door (sound 0 and more) or enters it (false: swimming or not started; imported by the
 // modules; name is ours)
-bool PlayerStartDoorEnter(const nn::math::VEC3* position, math::Angle16 angle, u8 enterKind, s32 sound,
+bool PlayerStartDoorEnter(const ssys::ma::Vec3* position, math::Angle16 angle, u8 enterKind, s32 sound,
                           u32 value); // 0x005C14A0
 // (the finish of demo ORDER_9) the own player leaves a room edit or starts its next action (true: done; names are
 // ours)
@@ -770,10 +770,10 @@ f32 Func5C16C8(math::Angle16* angle); // 0x005C16C8
 bool PlayerIsBuryAnimEnded(); // 0x005C1714
 // the map position of the player (AcPlayer::m_MapPositionF; position may be NULL) and AcPlayer::Func7636B4; false
 // without the player (BsFishFieldMgr, BsInsectFieldMgr; name after the address)
-bool Func5C1760(nn::math::VEC3* position, u8 player); // 0x005C1760
+bool Func5C1760(ssys::ma::Vec3* position, u8 player); // 0x005C1760
 // the player sleeps in a bed (PlayerAction::FTR_BED_SLEEP); its position is copied (may be NULL)
 // (ModuleAutoCamp, ModuleIndoor; name is ours)
-bool PlayerIsFtrBedSleep(nn::math::VEC3* position, u8 player); // 0x005C17AC
+bool PlayerIsFtrBedSleep(ssys::ma::Vec3* position, u8 player); // 0x005C17AC
 // the own player leaves through a door (AcPlayer::StartDoorExit); true while ACTION_FLAG_UNKNOWN_56 is set,
 // false while swimming or with PlayerWork::UNK_FLAG_4 (ModuleOutdoor; name is ours)
 bool PlayerStartDoorExit(u8 unknown0, u8 unknown1); // 0x005C1800
@@ -804,10 +804,10 @@ bool PlayerIsThink(u8 player); // 0x005C1B30
 void Func5C1B5C(); // 0x005C1B5C
 // (only without demo::REVOKED_PLAYER_CONTROL) the player approaches a door (AcPlayer::StartApproachDoor; not while swimming)
 // (ModuleOutdoor; name is ours)
-bool PlayerStartApproachDoor(const nn::math::VEC3* position, const math::Angle16* angle, u8 next, u8 walkKind,
+bool PlayerStartApproachDoor(const ssys::ma::Vec3* position, const math::Angle16* angle, u8 next, u8 walkKind,
                              u8 player); // 0x005C1B78
 // as PlayerStartApproachDoor, next is NEXT_TALK with isTalk, else NEXT_WAIT (Katie and Saharah: next to them after the talk; name is ours)
-bool PlayerStartApproachDoorEx(const nn::math::VEC3* position, const math::Angle16* angle, bool isTalk,
+bool PlayerStartApproachDoorEx(const ssys::ma::Vec3* position, const math::Angle16* angle, bool isTalk,
                                u8 walkKind, u8 player); // 0x005C1BEC
 // (only without demo::REVOKED_PLAYER_CONTROL unless unknown5) the own player waits for an NPC and turns to angle
 // (AcPlayer::StartWaitNpc; not while swimming; unknown3 is !isUnknown; name is ours)
@@ -817,7 +817,7 @@ bool PlayerStartWaitNpc(const math::Angle16* angle, bool isUnknown, u8 turnDivis
 // (name is ours)
 bool PlayerStartAtchPoseAction(); // 0x005C1CEC
 // the own player opens a mailbox (AcPlayer::StartPostOpen; not while swimming) (ModuleOutdoor; name is ours)
-bool PlayerStartPostOpen(const nn::math::VEC3* position, math::Angle16 angle); // 0x005C1D30
+bool PlayerStartPostOpen(const ssys::ma::Vec3* position, math::Angle16 angle); // 0x005C1D30
 // (only without demo::REVOKED_PLAYER_CONTROL) the own player is not putting away the held item or the umbrella
 // (PUTAWAY_HELD_ITEM, UMBRELLA_PUTAWAY; a demo function; name after the address)
 bool Func5C1E18(); // 0x005C1E18

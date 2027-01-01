@@ -80,12 +80,12 @@ bool SvCensusData::UpdateEventValue(SvDate* date, const nn::fnd::DateTimeParamet
         if (IsSameDay(date, *today) || IsSameDay(date, yesterday)) {
             // (still the same event)
             if (Func4DD108(valueIndex)) {
-                event::Func30F6DC(date, today);
+                date->Set(today);
             }
             return false;
         }
         if (Func4DD108(valueIndex)) {
-            event::Func30F6DC(date, today);
+            date->Set(today);
             if (isSameSeason) {
                 return false;
             }
@@ -93,7 +93,7 @@ bool SvCensusData::UpdateEventValue(SvDate* date, const nn::fnd::DateTimeParamet
             *date = SvDate();
         }
     } else if (Func4DD108(valueIndex)) {
-        event::Func30F6DC(date, today);
+        date->Set(today);
     }
     (census.*clear)();
     return true;

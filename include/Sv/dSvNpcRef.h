@@ -33,3 +33,8 @@ struct SvNpcRef {
 };
 ASSERT_SIZE(SvNpcRef, 0x30);
 
+// (name is ours) the same villager: the id and both towns
+inline bool IsSameNpc(const SvNpcRef& a, const SvNpcRef& b)
+{
+    return a.villagerId == b.villagerId && IsSameTown(a.townData1, b.townData1) && IsSameTown(a.townData2, b.townData2);
+}

@@ -55,5 +55,3 @@ struct UnknownA8449C
 extern UnknownA8449C g_UnknownA8449C;
 // a value of the stage (StageOpusMgr::SelectOpus passes it to event::Func300928)
 s32 Func31336C(u8 stage); // 0x0031336C
-// a flag of the game at 0x951157 (StageOpusMgr::SelectOpus: the opus 46)
-extern u8 g_Unknown951157;

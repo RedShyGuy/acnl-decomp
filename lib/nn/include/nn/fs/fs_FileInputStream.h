@@ -1,7 +1,6 @@
 #pragma once
 
 #include "decomp.h"
-#include "nn/err/CTR/CTR_Api.h"
 #include "nn/fs/detail/fs_FileBase.h"
 #include "nn/fs/fs_IInputStream.h"
 #include "nn/util/ADLFireWall/util_NonCopyable.h"
@@ -32,10 +31,7 @@ public:
     // 0x00726898 slot 0x14
     virtual s64 GetPosition() const
     {
-        // (TryGetPosition cannot fail, so there is no check as in GetSize)
-        s64 position;
-        FileBase::TryGetPosition(&position);
-        return position;
+        return FileBase::GetPosition();
     }
     virtual nn::Result TrySetPosition(s64 position); // 0x00346318 slot 0x18
     virtual void SetPosition(s64 position); // 0x003462F4 slot 0x1C
@@ -43,17 +39,13 @@ public:
     // 0x007268B4 slot 0x24
     virtual s64 GetSize() const
     {
-        s64 size;
-        nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TryGetSize(&size));
-        return size;
+        return FileBase::GetSize();
     }
     virtual nn::Result TryRead(s32* readSize, void* buffer, size_t size) { return FileBase::TryRead(readSize, buffer, size); } // 0x00346378 slot 0x28
     // 0x00346320 slot 0x2C | fefates:bytes
     virtual s32 Read(void* buffer, size_t size)
     {
-        s32 readSize;
-        nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TryRead(&readSize, buffer, size));
-        return readSize;
+        return FileBase::Read(buffer, size);
     }
 };
 ASSERT_SIZE(FileInputStream, 0x18);

@@ -103,41 +103,13 @@ sead::FixedSafeString<64>::FixedSafeString(const SafeStringBase<char>& str) : Fi
     // (only the bases are constructed)
 }
 // 0x00812B38 (name is ours)
-template <>
-sead::FormatFixedSafeString<128>::FormatFixedSafeString(const char* fmt, ...) : FixedSafeString<128>()
-{
-    std::va_list args;
-    va_start(args, fmt);
-    formatV(fmt, args);
-    va_end(args);
-}
+template sead::FormatFixedSafeString<128>::FormatFixedSafeString(const char* fmt, ...);
 // 0x00812BB8 (name is ours)
-template <>
-sead::FormatFixedSafeString<32>::FormatFixedSafeString(const char* fmt, ...) : FixedSafeString<32>()
-{
-    std::va_list args;
-    va_start(args, fmt);
-    formatV(fmt, args);
-    va_end(args);
-}
+template sead::FormatFixedSafeString<32>::FormatFixedSafeString(const char* fmt, ...);
 // 0x00812C38 (name is ours)
-template <>
-sead::FormatFixedSafeString<64>::FormatFixedSafeString(const char* fmt, ...) : FixedSafeString<64>()
-{
-    std::va_list args;
-    va_start(args, fmt);
-    formatV(fmt, args);
-    va_end(args);
-}
+template sead::FormatFixedSafeString<64>::FormatFixedSafeString(const char* fmt, ...);
 // 0x00812CB8 (name is ours)
-template <>
-sead::FormatFixedSafeString<6>::FormatFixedSafeString(const char* fmt, ...) : FixedSafeString<6>()
-{
-    std::va_list args;
-    va_start(args, fmt);
-    formatV(fmt, args);
-    va_end(args);
-}
+template sead::FormatFixedSafeString<6>::FormatFixedSafeString(const char* fmt, ...);
 // 0x00812638
 template sead::WFixedSafeString<5>::WFixedSafeString();
 // 0x00812D38 (name is ours)

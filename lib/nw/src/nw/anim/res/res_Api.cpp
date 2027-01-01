@@ -307,7 +307,7 @@ const Key* GetKeys(const typename Key::Header* pHeader)
 // the last key at or before the frame (the first key before the first one): from an index
 // estimated by the frame on
 template <typename Key>
-inline const Key* FindKeyImpl(const typename Key::Header* pHeader, f32 frame)
+inline const Key* FindKey(const typename Key::Header* pHeader, f32 frame)
 {
     const typename Key::Frame keyFrame = Key::QuantizeFrame(pHeader, frame);
     const Key* pKeys = GetKeys<Key>(pHeader);
@@ -330,20 +330,6 @@ inline const Key* FindKeyImpl(const typename Key::Header* pHeader, f32 frame)
     } while (keyFrame >= pKey->GetRawFrame());
     return pKey - 1;
 }
-template <typename Key>
-inline const Key* FindKey(const typename Key::Header* pHeader, f32 frame)
-{
-    return FindKeyImpl<Key>(pHeader, frame);
-}
-// the key search of the quantized formats is out of line in the original (definitions below)
-template <>
-const UnifiedHermiteKeyQ32* FindKey<UnifiedHermiteKeyQ32>(const QuantizedKeysHeader* pHeader, f32 frame);
-template <>
-const UnifiedHermiteKeyQ48* FindKey<UnifiedHermiteKeyQ48>(const QuantizedKeysHeader* pHeader, f32 frame);
-template <>
-const HermiteKeyQ48* FindKey<HermiteKeyQ48>(const QuantizedKeysHeader* pHeader, f32 frame);
-template <>
-const HermiteKeyQ64* FindKey<HermiteKeyQ64>(const QuantizedKeysHeader* pHeader, f32 frame);
 
 // the value of the key at or before the frame
 template <typename Key>
@@ -386,29 +372,13 @@ f32 CalcHermiteSegment(const void* pKeys, f32 frame)
 }
 
 // 0x007E7A18 (name is ours)
-template <>
-const UnifiedHermiteKeyQ32* FindKey<UnifiedHermiteKeyQ32>(const QuantizedKeysHeader* pHeader, f32 frame)
-{
-    return FindKeyImpl<UnifiedHermiteKeyQ32>(pHeader, frame);
-}
+template const UnifiedHermiteKeyQ32* FindKey<UnifiedHermiteKeyQ32>(const QuantizedKeysHeader* pHeader, f32 frame);
 // 0x007E7AC8 (name is ours)
-template <>
-const UnifiedHermiteKeyQ48* FindKey<UnifiedHermiteKeyQ48>(const QuantizedKeysHeader* pHeader, f32 frame)
-{
-    return FindKeyImpl<UnifiedHermiteKeyQ48>(pHeader, frame);
-}
+template const UnifiedHermiteKeyQ48* FindKey<UnifiedHermiteKeyQ48>(const QuantizedKeysHeader* pHeader, f32 frame);
 // 0x007E7B8C (name is ours)
-template <>
-const HermiteKeyQ48* FindKey<HermiteKeyQ48>(const QuantizedKeysHeader* pHeader, f32 frame)
-{
-    return FindKeyImpl<HermiteKeyQ48>(pHeader, frame);
-}
+template const HermiteKeyQ48* FindKey<HermiteKeyQ48>(const QuantizedKeysHeader* pHeader, f32 frame);
 // 0x007E7C44 (name is ours)
-template <>
-const HermiteKeyQ64* FindKey<HermiteKeyQ64>(const QuantizedKeysHeader* pHeader, f32 frame)
-{
-    return FindKeyImpl<HermiteKeyQ64>(pHeader, frame);
-}
+template const HermiteKeyQ64* FindKey<HermiteKeyQ64>(const QuantizedKeysHeader* pHeader, f32 frame);
 
 // the integer curves
 // 0x007E7D1C (name is ours)
@@ -485,13 +455,13 @@ const IntSegmentFunc s_IntSegmentFuncs[3] = {CalcStepSegment<IntKeyF32>, CalcSte
 // 0x004D5FB4 (name after fefates)
 f32 nw::anim::res::ResAnimCurveData::NormalizeFrame(f32 frame) const
 {
-    if (startFrame <= frame) {
-        if (endFrame > frame) {
-            return frame;
-        }
+    if (startFrame > frame) {
+        return s_PreRepeatFuncs[preRepeatMethod](frame, startFrame, endFrame);
+    }
+    if (endFrame <= frame) {
         return s_PostRepeatFuncs[postRepeatMethod](frame, startFrame, endFrame);
     }
-    return s_PreRepeatFuncs[preRepeatMethod](frame, startFrame, endFrame);
+    return frame;
 }
 
 // 0x004D526C | nintendogs:bytes [tier A]

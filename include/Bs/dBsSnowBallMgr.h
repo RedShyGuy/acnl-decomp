@@ -3,7 +3,7 @@
 #include "decomp.h"
 #include "g3d/dResourceLoader.h"
 #include "math/dAngle16.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dBase.h"
 #include "sead/seadCheckedArray.h"
 #include "ssys/ma/dHeapAllocator.h"
@@ -38,7 +38,7 @@ public:
     {
         Place() : unknown0C(0.5f), isValid(false) {} // 0x00225ECC
 
-        nn::math::VEC3 position; // 0x00
+        ssys::ma::Vec3 position; // 0x00
         f32 unknown0C;           // 0x0C 0.5 (meaning unknown)
         bool isValid;            // 0x10
     };
@@ -110,5 +110,5 @@ extern Actor* g_SnowBalls[BsSnowBallMgr::INDEX_NUM];
 
 // (AcPlayer) the player pushes one of the two snowballs at random places: RollSnowBallByPlayer for each of them, true
 // with the first that rolls (name is ours)
-bool RollSnowBalls(nn::math::VEC3* position, math::Angle16* angleY, f32* speed, math::Angle16 inputAngle,
+bool RollSnowBalls(ssys::ma::Vec3* position, math::Angle16* angleY, f32* speed, math::Angle16 inputAngle,
                   f32 inputMagnitude); // 0x0018E4D0

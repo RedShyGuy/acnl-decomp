@@ -27,7 +27,7 @@ public:
     Picture(const res::Picture* pResPic, const ResBlockSet& resBlockSet); // 0x004BBD88 | nintendogs:bytes-fuzzy [tier A]
     virtual ~Picture(); // 0x004BBF38 slot 0x00 (name is ours)
     // 0x004BBECC (deleting dtor)
-    virtual const PaneTypeInfo* GetRuntimeTypeInfo() const; // 0x0073E394 slot 0x08 (name is ours)
+    virtual const ut::TypeInfo* GetRuntimeTypeInfo() const; // 0x0073E394 slot 0x08 (name is ours)
     virtual ut::Color8 GetVtxColor(u32 idx) const; // 0x0073E374 slot 0x0C
     virtual void SetVtxColor(u32 idx, ut::Color8 value); // 0x004BBB70 slot 0x10
     virtual u8 GetVtxColorElement(u32 idx) const; // 0x0073E3A0 slot 0x1C
@@ -43,7 +43,7 @@ public:
     // (inline, a copy out of line for the game; name is ours)
     void SetTexCoord(u32 idx, const nn::math::VEC2* coords); // 0x004BBB44 (name is ours)
 
-    static const PaneTypeInfo s_TypeInfo; // (name is ours)
+    static const ut::TypeInfo s_TypeInfo; // (name is ours)
 
     bool m_IsTexCoordCached;                        // 0x0D4 m_TexCoords match the material
     s32 m_TexCoordNum;                              // 0x0D8

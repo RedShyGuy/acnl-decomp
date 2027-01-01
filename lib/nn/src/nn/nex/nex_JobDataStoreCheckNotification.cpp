@@ -30,7 +30,7 @@ nn::nex::qResult nn::nex::JobDataStoreCheckNotification::Initialize(unsigned int
                                                                    unsigned long long lastDataId, unsigned long long* pLastDataId, unsigned int interval,
                                                                    unsigned int* pInterval, unsigned int principalId, bool* pIsLogicServerError, bool getsUrl)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     m_CallContextId = callContextId;
     m_pClient = pClient;
     m_pFileServerClient = new DataStoreFileServerClient();

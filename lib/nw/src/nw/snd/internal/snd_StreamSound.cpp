@@ -69,7 +69,7 @@ void nw::snd::internal::StreamSound::SetTrackVolume(u32 trackBitFlag, f32 volume
         volume = 0.0f;
     }
     u32 trackFlags = m_AllocTrackFlag & trackBitFlag;
-    for (int i = 0; i < TRACK_MAX && trackBitFlag != 0; i++, trackFlags >>= 1) {
+    for (u32 i = 0; i < TRACK_MAX && trackBitFlag != 0; i++, trackFlags >>= 1) {
         if (trackFlags & 1) {
             m_TrackVolumes[i].SetTarget(volume, frames);
         }

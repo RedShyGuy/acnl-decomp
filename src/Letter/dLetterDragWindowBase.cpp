@@ -1,4 +1,5 @@
 #include "Letter/dLetterDragWindowBase.h"
+#include "ssys/ma/dVec3.h"
 
 #include "Bs/dBsMenuMgr.h"
 #include "Other/dFormatBuffer.h"
@@ -145,7 +146,7 @@ bool LetterDragWindowBase::Setup(ssys::ma::lyt::ArcResAccReader* reader)
         }
         nw::lyt::Pane* all = m_Layout.FindPane("N_All");
         if (all != NULL) {
-            all->SetTranslate(nn::math::VEC3(0.0f, 0.0f, 0.0f));
+            all->SetTranslate(ssys::ma::Vec3(0.0f, 0.0f, 0.0f));
         }
         m_Layout.Animate();
         break;

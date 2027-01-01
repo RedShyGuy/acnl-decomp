@@ -1,4 +1,5 @@
 #include "ftr/dFtrApi.h"
+#include "ssys/ma/dVec3.h"
 
 #include <math.h>
 #include <string.h>
@@ -243,7 +244,10 @@ bool CanMoveFtr()
     if (g_State.isFtrDisabled) {
         return false;
     }
-    return IsFtrStage();
+    if (IsFtrStage()) {
+        return true;
+    }
+    return false;
 }
 
 // 0x004E1708 (name is ours)
@@ -252,7 +256,10 @@ bool CanArrange()
     if (g_State.isArrangeDisabled) {
         return false;
     }
-    return stage::IsInPrivateRoom();
+    if (stage::IsInPrivateRoom()) {
+        return true;
+    }
+    return false;
 }
 
 // 0x004E1734 (name is ours)
@@ -418,8 +425,8 @@ bool Touch::IsInstrument()
 }
 
 // 0x004E1BF8 (name is ours)
-bool Touch::Set(s32 index, u32 side, const nn::math::VEC3* playerPosition, const nn::math::VEC3* position,
-                const nn::math::VEC3* target, const nn::math::VEC3* edge, s16 angle, f32 radius)
+bool Touch::Set(s32 index, u32 side, const ssys::ma::Vec3* playerPosition, const ssys::ma::Vec3* position,
+                const ssys::ma::Vec3* target, const ssys::ma::Vec3* edge, s16 angle, f32 radius)
 {
     if (index == -1) {
         return false;
@@ -535,7 +542,7 @@ bool Touch::CanPlaceAt(const math::Angle16* angle)
     }
     math::Angle16 rotation = {static_cast<u16>(entry->angle + angle->value)};
     // 0x009C89A0 (guard 0x009539FC)
-    static nn::math::VEC3 s_Offset;
+    static ssys::ma::Vec3 s_Offset;
     s_Offset.x = 0.0f;
     s_Offset.y = 0.0f;
     s_Offset.z = FdInfo::UNIT_WORLD_SIZE_ZF;
@@ -774,12 +781,12 @@ bool StartStereoMusic(const SvFgName* song, bool isRandom, bool isAll)
 }
 
 // 0x004E2868 (name is ours)
-StandPlace CheckStandPlace(const nn::math::VEC3* base, math::Angle16 angle, bool isCentered, bool checkNpcs,
+StandPlace CheckStandPlace(const ssys::ma::Vec3* base, math::Angle16 angle, bool isCentered, bool checkNpcs,
                            f32 distance)
 {
-    nn::math::VEC3 offset(0.0f, 0.0f, distance);
+    ssys::ma::Vec3 offset(0.0f, 0.0f, distance);
     ssys::ma::RotateY(&offset, angle);
-    nn::math::VEC3 position = *base + offset;
+    ssys::ma::Vec3 position = *base + offset;
     if (isCentered) {
         FdInfo::ToCenterWorld(&position, position);
     }
@@ -931,7 +938,7 @@ bool StopStereoMusic()
 namespace {
 
 // the Magic Lamp at the unit of position on layer (NULL: none)
-inline AcFtr* FindMagicLampAt(const nn::math::VEC3* position, u8 layer)
+inline AcFtr* FindMagicLampAt(const ssys::ma::Vec3* position, u8 layer)
 {
     s32 x;
     s32 z;
@@ -946,7 +953,7 @@ inline AcFtr* FindMagicLampAt(const nn::math::VEC3* position, u8 layer)
 } // namespace
 
 // 0x004E3AA8 (name is ours)
-void StartMagicLampRiseAt(const nn::math::VEC3* position)
+void StartMagicLampRiseAt(const ssys::ma::Vec3* position)
 {
     AcFtr* lamp = FindMagicLampAt(position, 1);
     if (lamp == NULL) {
@@ -994,7 +1001,7 @@ void ReleaseSeat(const void*)
 }
 
 // 0x004E3CE4 (name is ours)
-void RequestSeat2(const void*, const nn::math::VEC3* position)
+void RequestSeat2(const void*, const ssys::ma::Vec3* position)
 {
     RequestSeat(position);
 }
@@ -1077,20 +1084,20 @@ bool IsFtrOfItemIdle(const SvFgName* item)
 }
 
 // 0x004E3F98 (name is ours)
-void RequestSeat3(const void*, const nn::math::VEC3* position)
+void RequestSeat3(const void*, const ssys::ma::Vec3* position)
 {
     RequestSeat(position);
 }
 
 // 0x007666CC (name is ours)
 // (a copy in the collection area, without the removed call of RequestSeat3)
-void RequestSeat5(const void*, const nn::math::VEC3* position)
+void RequestSeat5(const void*, const ssys::ma::Vec3* position)
 {
     RequestSeat(position);
 }
 
 // 0x004E3FA4 (name is ours)
-void StartMagicLampShakeAt(const nn::math::VEC3* position)
+void StartMagicLampShakeAt(const ssys::ma::Vec3* position)
 {
     AcFtr* lamp = FindMagicLampAt(position, 1);
     if (lamp == NULL) {
@@ -1156,7 +1163,7 @@ bool CanPlaceInNpcHouse(const SvFgName* item, s32 x, s32 z, u32 rotation)
     // the units of the own player and of the first three NPCs
     s32 playerX = -1;
     s32 playerZ = -1;
-    const nn::math::VEC3* playerPosition = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+    const ssys::ma::Vec3* playerPosition = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
     if (playerPosition != NULL) {
         FdInfo::ToUnit(playerX, playerZ, *playerPosition);
     }
@@ -1175,7 +1182,7 @@ bool CanPlaceInNpcHouse(const SvFgName* item, s32 x, s32 z, u32 rotation)
             npcNum = 3;
         }
         for (s32 i = 0; i < npcNum; i++) {
-            const nn::math::VEC3 position = positions.GetPosition(i);
+            const ssys::ma::Vec3 position = positions.GetPosition(i);
             FdInfo::ToUnit(npcX[i], npcZ[i], position);
         }
     }
@@ -1216,7 +1223,7 @@ bool CanPlaceInNpcHouse(const SvFgName* item, s32 x, s32 z, u32 rotation)
 namespace {
 
 // the bed at position (NULL: none)
-inline AcFtrBed* FindBedAt(const nn::math::VEC3* position)
+inline AcFtrBed* FindBedAt(const ssys::ma::Vec3* position)
 {
     s32 x;
     s32 z;
@@ -1231,10 +1238,10 @@ inline AcFtrBed* FindBedAt(const nn::math::VEC3* position)
 } // namespace
 
 // 0x004E4614 (name is ours)
-s32 CheckBedGetOutRight(void* checker, const nn::math::VEC3* position, const math::Angle16* angle)
+s32 CheckBedGetOutRight(void* checker, const ssys::ma::Vec3* position, const math::Angle16* angle)
 {
     // 0x009C89B8 (guard 0x00953A04)
-    static const nn::math::VEC3 s_GetOutOffsetRight(FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, 0.0f);
+    static const ssys::ma::Vec3 s_GetOutOffsetRight(FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, 0.0f);
     const bool checkNpcs = !stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent());
     AcFtrBed* bed = FindBedAt(position);
     if (bed == NULL) {
@@ -1255,14 +1262,14 @@ void ReleaseSeat2(const void*)
 }
 
 // 0x004E476C (name is ours)
-void RequestSeatEntry(const nn::math::VEC3* position)
+void RequestSeatEntry(const ssys::ma::Vec3* position)
 {
     // (a nop that falls into RequestSeat)
     RequestSeat(position);
 }
 
 // 0x004E4770 (name is ours)
-void RequestSeat(const nn::math::VEC3* position)
+void RequestSeat(const ssys::ma::Vec3* position)
 {
     g_State.seatPermission = SEAT_PERMISSION_WAIT;
     if (!netgame::IsMultiPlayer() || netgame::IsHost()) {
@@ -1343,10 +1350,10 @@ void GetFtrOriginUnit(s32* outX, s32* outZ, s32 x, s32 z, u8 layer, Field* field
 }
 
 // 0x004E4A94 (name is ours)
-s32 CheckBedGetOutLeft(void* checker, const nn::math::VEC3* position, const math::Angle16* angle)
+s32 CheckBedGetOutLeft(void* checker, const ssys::ma::Vec3* position, const math::Angle16* angle)
 {
     // 0x009C89AC (guard 0x00953A00)
-    static const nn::math::VEC3 s_GetOutOffsetLeft(-FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, 0.0f);
+    static const ssys::ma::Vec3 s_GetOutOffsetLeft(-FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, 0.0f);
     const bool checkNpcs = !stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent());
     AcFtrBed* bed = FindBedAt(position);
     if (bed == NULL) {
@@ -1494,7 +1501,7 @@ bool IsUnitStandable(s32 x, s32 z)
 }
 
 // 0x004E5140 (name is ours)
-void RequestSeat4(const void*, const nn::math::VEC3* position)
+void RequestSeat4(const void*, const ssys::ma::Vec3* position)
 {
     RequestSeat(position);
 }
@@ -1532,21 +1539,21 @@ inline void RemoveDesignObjectsOfField(Field* field, const s32* indices, u32 num
 }
 
 // the position one unit in front of position (turned by angle)
-inline void GetUnitInFront(s32* x, s32* z, const nn::math::VEC3* position, math::Angle16 angle)
+inline void GetUnitInFront(s32* x, s32* z, const ssys::ma::Vec3* position, math::Angle16 angle)
 {
-    nn::math::VEC3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF);
+    ssys::ma::Vec3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF);
     ssys::ma::RotateY(&offset, angle);
-    const nn::math::VEC3 front = *position + offset;
+    const ssys::ma::Vec3 front = *position + offset;
     FdInfo::ToUnit(*x, *z, front);
 }
 
 // the seat of a shape of two units (AcFtr::SHAPE 1) that the player sits on at position: the player must sit away from
 // its center (farther than g_Unknown953A08), and the unit in front (turned by angle) must not be the seat itself
-inline bool CanLeaveLongSeat(AcFtr* ftr, const nn::math::VEC3* position, math::Angle16 angle)
+inline bool CanLeaveLongSeat(AcFtr* ftr, const ssys::ma::Vec3* position, math::Angle16 angle)
 {
-    nn::math::VEC3 center;
+    ssys::ma::Vec3 center;
     ftr->GetDrawTranslation(&center);
-    const nn::math::VEC3 diff = *position - center;
+    const ssys::ma::Vec3 diff = *position - center;
     if (std::sqrt(diff.x * diff.x + diff.z * diff.z) <= g_Unknown953A08) {
         return false;
     }
@@ -1558,7 +1565,7 @@ inline bool CanLeaveLongSeat(AcFtr* ftr, const nn::math::VEC3* position, math::A
 }
 
 // the place at the side (angle) is free to stand up to
-inline s32 CheckStandupPlace(const nn::math::VEC3* position, math::Angle16 angle, bool isCentered)
+inline s32 CheckStandupPlace(const ssys::ma::Vec3* position, math::Angle16 angle, bool isCentered)
 {
     bool checkNpcs = true;
     if (stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent())) {
@@ -1647,14 +1654,14 @@ bool FindNpcHouseSeat(s32* outX, s32* outZ, u8* outRotation)
                     const s32 x = unitX + blockX * 16;
                     const s32 z = unitZ + blockZ * 16;
                     const u8 rotation = Func76A388(item);
-                    nn::math::VEC3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF);
+                    ssys::ma::Vec3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF);
                     const math::Angle16 angle = {GetAngleOfQuarter(rotation)};
                     ssys::ma::RotateY(&offset, angle);
                     const u32 shape = entry->shape & 15;
                     if (shape >= SHAPE_NUM || shape == 0) {
-                        nn::math::VEC3 center;
+                        ssys::ma::Vec3 center;
                         FdInfo::ToCenterWorld(&center, x, z);
-                        const nn::math::VEC3 front = center + offset;
+                        const ssys::ma::Vec3 front = center + offset;
                         s32 frontX;
                         s32 frontZ;
                         FdInfo::ToUnit(frontX, frontZ, front);
@@ -1674,9 +1681,9 @@ bool FindNpcHouseSeat(s32* outX, s32* outZ, u8* outRotation)
                         bool isFree = true;
                         for (u32 i = 0; i < num; i++) {
                             const s32* unit = units.GetOffset(i);
-                            nn::math::VEC3 center;
+                            ssys::ma::Vec3 center;
                             FdInfo::ToCenterWorld(&center, unit[0] + x, unit[1] + z);
-                            const nn::math::VEC3 front = center + offset;
+                            const ssys::ma::Vec3 front = center + offset;
                             s32 frontX;
                             s32 frontZ;
                             FdInfo::ToUnit(frontX, frontZ, front);
@@ -1706,7 +1713,7 @@ bool FindNpcHouseSeat(s32* outX, s32* outZ, u8* outRotation)
 }
 
 // 0x004E5910 (name is ours)
-s32 CheckStandupLeft(const nn::math::VEC3* position, math::Angle16 angle)
+s32 CheckStandupLeft(const ssys::ma::Vec3* position, math::Angle16 angle)
 {
     s32 x;
     s32 z;
@@ -1735,13 +1742,13 @@ s32 CheckStandupLeft(const nn::math::VEC3* position, math::Angle16 angle)
 }
 
 // 0x004E5B2C (name is ours)
-s32 CheckStandupFrontEntry(const void*, const nn::math::VEC3* position, math::Angle16 angle)
+s32 CheckStandupFrontEntry(const void*, const ssys::ma::Vec3* position, math::Angle16 angle)
 {
     return CheckStandupFront(position, angle);
 }
 
 // 0x004E5B38 (name is ours)
-s32 CheckStandupFront(const nn::math::VEC3* position, math::Angle16 angle)
+s32 CheckStandupFront(const ssys::ma::Vec3* position, math::Angle16 angle)
 {
     s32 x;
     s32 z;
@@ -1757,7 +1764,7 @@ s32 CheckStandupFront(const nn::math::VEC3* position, math::Angle16 angle)
 }
 
 // 0x004E5BF8 (name is ours)
-s32 CheckStandupRight(const nn::math::VEC3* position, math::Angle16 angle)
+s32 CheckStandupRight(const ssys::ma::Vec3* position, math::Angle16 angle)
 {
     s32 x;
     s32 z;
@@ -1975,7 +1982,7 @@ void RemoveDesignObjectsOf(u32 saveNo, u32 index, bool isIgnoreMaster)
 }
 
 // 0x004E6888 (name is ours)
-SvFgName GetVillageFtrItemAt(const nn::math::VEC3* position)
+SvFgName GetVillageFtrItemAt(const ssys::ma::Vec3* position)
 {
     if (stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent())) {
         s32 x;
@@ -2108,7 +2115,7 @@ void ReceiveRoomPlaylist(const RoomPlaylistPacket* packet, u32 sender)
 // 0x004E6DFC (name is ours)
 void ReceiveSeatRequest(const SeatRequestPacket* packet, u32 sender)
 {
-    nn::math::VEC3 position(0.0f, 0.0f, 0.0f);
+    ssys::ma::Vec3 position(0.0f, 0.0f, 0.0f);
     position.x = static_cast<f32>(packet->x);
     position.z = static_cast<f32>(packet->z);
     const u8 stage = packet->stage;
@@ -2266,7 +2273,7 @@ bool CreateTailorDesignFtr(const SvFgName* item, s32 x, s32 z)
     BsFtrMgr::CreateFtrArg arg(*item, x, z, 0, 0, BsFtrMgr::CreateFtrArg::PLACE_TYPE_DEFAULT);
     AcFtr* ftr = static_cast<AcFtr*>(BsFtrMgr::CreateFtrActor(arg));
     if (ftr != NULL) {
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         FdInfo::ToCenterWorld(&position, x, z);
         SoundMgr::SPlaySharedSound(SE_OBJ_FUR_CMN_APPEAR, &position, ftr, true);
         SeadParticle::Start(PARTICLE_CG_FNI_OPEN, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
@@ -2370,7 +2377,10 @@ bool CanArrange2()
     if (g_State.isArrangeDisabled) {
         return false;
     }
-    return stage::IsInPrivateRoom();
+    if (stage::IsInPrivateRoom()) {
+        return true;
+    }
+    return false;
 }
 
 // 0x004E78BC (name is ours)
@@ -2414,12 +2424,12 @@ bool IsEvenHutOfFossilTour(stage::Name stage)
 void UpdateSleepBed(const AcPlayer* player)
 {
     // (a nop that falls into UpdateSleepBedAt)
-    UpdateSleepBedAt(&static_cast<const nn::math::VEC3&>(player->m_Position),
+    UpdateSleepBedAt(&static_cast<const ssys::ma::Vec3&>(player->m_Position),
                      player->m_ActionFlags.Test(AcPlayer::ACTION_FLAG_IS_CONTROLLED));
 }
 
 // 0x004E7A34 (name is ours)
-void UpdateSleepBedAt(const nn::math::VEC3* position, bool isIgnoreMaster)
+void UpdateSleepBedAt(const ssys::ma::Vec3* position, bool isIgnoreMaster)
 {
     s32 x;
     s32 z;
@@ -2558,12 +2568,12 @@ void SetupStageFtr()
 void UpdateSitChair(const AcPlayer* player)
 {
     // (a nop that falls into UpdateSitChairAt)
-    UpdateSitChairAt(&static_cast<const nn::math::VEC3&>(player->m_Position),
+    UpdateSitChairAt(&static_cast<const ssys::ma::Vec3&>(player->m_Position),
                      player->m_ActionFlags.Test(AcPlayer::ACTION_FLAG_IS_CONTROLLED));
 }
 
 // 0x004E81C0 (name is ours)
-void UpdateSitChairAt(const nn::math::VEC3* position, bool isIgnoreMaster)
+void UpdateSitChairAt(const ssys::ma::Vec3* position, bool isIgnoreMaster)
 {
     s32 x;
     s32 z;
@@ -3148,7 +3158,7 @@ bool StartRoomMusic(AcFtr* ftr, u32 state, u64 startTime, const SvFgName* song, 
 }
 
 // 0x004E9900 (name is ours)
-void SwitchOnFtrAt(stage::Name stage, const nn::math::VEC3* position, u8 layer, bool isHaniwa, u32 unknown)
+void SwitchOnFtrAt(stage::Name stage, const ssys::ma::Vec3* position, u8 layer, bool isHaniwa, u32 unknown)
 {
     s32 x = 0;
     s32 z = 0;
@@ -3291,7 +3301,7 @@ bool UnitMap::ToIndices(s32* row, s32* column, s32 x, s32 z, u8 layer)
 }
 
 // 0x006B1FA4 (name is ours; it lies apart from the block, but ARMCC addresses its statics over g_State)
-bool SeatRequests::IsFarFromOthers(u32 self, u8 stage, const nn::math::VEC3* position)
+bool SeatRequests::IsFarFromOthers(u32 self, u8 stage, const ssys::ma::Vec3* position)
 {
     const u32 num = netgame::IsMultiPlayer() && netgame::IsMultiplePlayer() ? NUM : 1;
     if (self >= num) {
@@ -3329,7 +3339,7 @@ inline bool SetUnitIndex(UnitMap* map, AcFtr* ftr, s32 x, s32 z, u8 layer, bool 
     if (!field->IsInside(x, z)) {
         return false;
     }
-    const s32 index = g_FtrActors.GetIndexInline(ftr);
+    const s32 index = g_FtrActors.GetIndex(ftr);
     if (index == -1) {
         return false;
     }
@@ -3376,7 +3386,7 @@ bool UnitMap::Leave(AcFtr* ftr, s32 x, s32 z, u8 layer)
 }
 
 // 0x004EA078 (name is ours)
-AcFtr* UnitMap::GetActorAt(const nn::math::VEC3* position, u8 layer)
+AcFtr* UnitMap::GetActorAt(const ssys::ma::Vec3* position, u8 layer)
 {
     s32 x;
     s32 z;
@@ -3476,7 +3486,7 @@ void ResetFtrSystem()
 }
 
 // 0x004EA5FC (name is ours)
-f32 GetTopHeightAt(const nn::math::VEC3* position)
+f32 GetTopHeightAt(const ssys::ma::Vec3* position)
 {
     s32 x;
     s32 z;

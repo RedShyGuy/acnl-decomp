@@ -19,11 +19,6 @@
 #include "sys/dSwkbd.h"
 #include "Bs/dBsMenuLetterMgr.h"
 
-// 0x0095F1E0
-const char* lyt::TextAreaMail::s_TextBoxNames[TEXT_BOX_NUM] = {
-    "T_Hedder_00", "T_Hnbn_00", "T_Hnbn_01", "T_Hnbn_02", "T_Hnbn_03", "T_Hnbn_04", "T_Hnbn_05", "T_Footer_00",
-};
-
 namespace {
 // the text box of the edited part is wider than its lines by this
 const f32 EDIT_MARGIN = 30.0f;
@@ -64,9 +59,9 @@ f32 lyt::TextAreaMail::AdjustX(f32 x, f32 offset)
         return pos;
     }
     f32 width = 0.0f;
-    const wchar_t* text = sys::g_pTextManager->m_pBuffer;
+    const wchar_t* text = g_pTextManager->m_pBuffer;
     for (s32 i = 0; text[i] != '\n' && text[i] != 0; i++) {
-        width += GetCharWidth(sys::g_pTextManager->GetDisplayChar(i));
+        width += GetCharWidth(g_pTextManager->GetDisplayChar(i));
     }
     return m_pTextBox->m_Size.width - width + pos;
 }
@@ -74,15 +69,17 @@ f32 lyt::TextAreaMail::AdjustX(f32 x, f32 offset)
 // 0x00502018
 void lyt::TextAreaMail::StoreText(bool isEditing)
 {
-    sys::TextManager* manager = sys::g_pTextManager;
+    sys::TextManager* manager = g_pTextManager;
     switch (m_Mode) {
     case MODE_HEADER: {
         EndInput(manager);
         UpdateHeaderLength();
         // the header without the name
         sead::WFixedSafeString<HEADER_WORD_SIZE> header;
-        header.copy(sead::SafeStringBase<wchar_t>(sys::g_pTextBuffer), m_pMail->receiverNameIndent);
-        header.overwriteAt(-1, sead::SafeStringBase<wchar_t>(sys::g_pTextBuffer + m_pMail->receiverNameIndent + m_NameLength), -1);
+        header.copy(sead::SafeStringBase<wchar_t>(g_pTextBuffer), m_pMail->receiverNameIndent);
+        header.overwriteAt(-1,
+                           sead::SafeStringBase<wchar_t>(g_pTextBuffer + m_pMail->receiverNameIndent + m_NameLength),
+                               -1);
         const script::WordCPtr word(reinterpret_cast<const char16*>(header.getCString()), HEADER_WORD_SIZE);
         Func5CCFD4(m_pMail).Copy(word);
         break;
@@ -94,13 +91,13 @@ void lyt::TextAreaMail::StoreText(bool isEditing)
             manager->m_SelectionAnchor = manager->m_Cursor;
             manager->m_Unknown0x90 = -1;
         }
-        const script::WordPtr text(reinterpret_cast<char16*>(sys::g_pTextBuffer), BODY_WORD_SIZE);
+        const script::WordPtr text(reinterpret_cast<char16*>(g_pTextBuffer), BODY_WORD_SIZE);
         Func5CCF84(m_pMail).Copy(text);
         break;
     }
     case MODE_FOOTER: {
         EndInput(manager);
-        const script::WordPtr text(reinterpret_cast<char16*>(sys::g_pTextBuffer), FOOTER_WORD_SIZE);
+        const script::WordPtr text(reinterpret_cast<char16*>(g_pTextBuffer), FOOTER_WORD_SIZE);
         Func5CCFB4(m_pMail).Copy(text);
         break;
     }
@@ -197,14 +194,16 @@ void lyt::TextAreaMail::StoreCurrentPart()
     switch (m_Mode) {
     case MODE_HEADER: {
         sead::WFixedSafeString<HEADER_WORD_SIZE> header;
-        header.copy(sead::SafeStringBase<wchar_t>(sys::g_pTextBuffer), m_pMail->receiverNameIndent);
-        header.overwriteAt(-1, sead::SafeStringBase<wchar_t>(sys::g_pTextBuffer + m_pMail->receiverNameIndent + m_NameLength), -1);
+        header.copy(sead::SafeStringBase<wchar_t>(g_pTextBuffer), m_pMail->receiverNameIndent);
+        header.overwriteAt(-1,
+                           sead::SafeStringBase<wchar_t>(g_pTextBuffer + m_pMail->receiverNameIndent + m_NameLength),
+                               -1);
         const script::WordCPtr word(reinterpret_cast<const char16*>(header.getCString()), HEADER_WORD_SIZE);
         Func5CCFD4(m_pMail).Copy(word);
         break;
     }
     case MODE_BODY: {
-        const script::WordPtr text(reinterpret_cast<char16*>(sys::g_pTextBuffer), BODY_WORD_SIZE);
+        const script::WordPtr text(reinterpret_cast<char16*>(g_pTextBuffer), BODY_WORD_SIZE);
         Func5CCF84(m_pMail).Copy(text);
         break;
     }
@@ -242,9 +241,14 @@ void lyt::TextAreaMail::UpdateIndicator()
 // 0x00502A50
 void lyt::TextAreaMail::SetupTextBoxes()
 {
+    // the text boxes of the layout
+    // 0x0095F1E0
+    static const char* s_MailTextBoxNames[TEXT_BOX_NUM] = {
+        "T_Hedder_00", "T_Hnbn_00", "T_Hnbn_01", "T_Hnbn_02", "T_Hnbn_03", "T_Hnbn_04", "T_Hnbn_05", "T_Footer_00",
+    };
     SetupPaper();
     for (s32 i = 0; i < TEXT_BOX_NUM; i++) {
-        m_pTextBoxes[i] = m_Layout.FindTextBox(s_TextBoxNames[i]);
+        m_pTextBoxes[i] = m_Layout.FindTextBox(s_MailTextBoxNames[i]);
         nw::ut::SetBit(&m_pTextBoxes[i]->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, false);
     }
     m_HeaderText.SetTextBoxes(m_pTextBoxes[0], NULL);
@@ -331,7 +335,7 @@ void lyt::TextAreaMail::ClampCursor(s32* index)
     }
     // the cursor stays off the name of the receiver
     s32 pos = *index;
-    const s32 anchor = sys::g_pTextManager->m_SelectionAnchor;
+    const s32 anchor = g_pTextManager->m_SelectionAnchor;
     if (m_pMail->receiverNameIndent + m_NameLength > anchor) {
         if (pos > m_pMail->receiverNameIndent) {
             pos = m_pMail->receiverNameIndent;
@@ -370,19 +374,19 @@ bool lyt::TextAreaMail::GetIndexAtPosition(s32* index, const nn::math::VEC2* pos
         line = GetScrollLineNum() - 1 + m_TopLine;
     }
     if (m_Mode == MODE_HEADER) {
-        EndInput(sys::g_pTextManager);
+        EndInput(g_pTextManager);
         UpdateHeaderLength();
     }
 
     // the character whose middle is right of the position (right-aligned text starts where it ends)
     const s32 length = sys::GetLineManager()->GetLineLength(line);
     const s32 start = sys::GetLineManager()->GetLineStartChecked(line);
-    const wchar_t* text = &sys::g_pTextManager->m_pBuffer[start];
+    const wchar_t* text = &g_pTextManager->m_pBuffer[start];
     f32 left = 0.0f;
     if (m_pTextBox->m_TextPosition % 3 == TEXT_POSITION_H_RIGHT) {
         f32 width = 0.0f;
         for (s32 i = 0; text[i] != '\n' && text[i] != 0; i++) {
-            width += GetCharWidth(sys::g_pTextManager->GetDisplayChar(start + i));
+            width += GetCharWidth(g_pTextManager->GetDisplayChar(start + i));
         }
         left = m_pTextBox->m_Size.width - EDIT_MARGIN - width;
     }
@@ -395,7 +399,7 @@ bool lyt::TextAreaMail::GetIndexAtPosition(s32* index, const nn::math::VEC2* pos
             isEnd = true;
             break;
         }
-        const f32 width = GetCharWidth(sys::g_pTextManager->GetDisplayChar(start + i));
+        const f32 width = GetCharWidth(g_pTextManager->GetDisplayChar(start + i));
         x += width * 0.5f;
         if (!(local.x > left + x)) {
             break;
@@ -513,9 +517,9 @@ void lyt::TextAreaMail::Setup(ssys::ma::lyt::ArcResAccReader* arcReader, ssys::m
     GetCharWidth('i');
     GetLineNum();
     LoadInitialText();
-    sys::g_pTextManager->SetCursor(0, true, true);
+    g_pTextManager->SetCursor(0, true, true);
     m_PageMover.Stop();
-    sys::g_pTextManager->m_Unknown0x98 = 1;
+    g_pTextManager->m_Unknown0x98 = 1;
 }
 
 // 0x00504FEC slot 0x00

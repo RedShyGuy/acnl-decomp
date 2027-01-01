@@ -26,7 +26,7 @@ bool lyt::TextAreaOneLine::GetIndexAtPosition(s32* index, const nn::math::VEC2* 
     // the character whose middle is right of the position
     const s32 length = sys::GetLineManager()->GetLineLength(0);
     const s32 start = sys::GetLineManager()->GetLineStartChecked(0);
-    const wchar_t* text = &sys::g_pTextManager->m_pBuffer[start];
+    const wchar_t* text = &g_pTextManager->m_pBuffer[start];
     s32 i = 0;
     for (;;) {
         if (text[i] == '\n' || text[i] == 0) {
@@ -36,7 +36,7 @@ bool lyt::TextAreaOneLine::GetIndexAtPosition(s32* index, const nn::math::VEC2* 
             isEnd = true;
             break;
         }
-        const f32 width = GetCharWidth(sys::g_pTextManager->GetDisplayChar(start + i));
+        const f32 width = GetCharWidth(g_pTextManager->GetDisplayChar(start + i));
         x += width * 0.5f;
         if (!(local.x > x)) {
             break;
@@ -64,9 +64,9 @@ void lyt::TextAreaOneLine::Setup(ssys::ma::lyt::ArcResAccReader* arcReader, ssys
     m_pTextBox->m_Size = nw::lyt::Size(size.width + BOX_MARGIN, size.height);
 
     // one line of at most the maximum length
-    sys::g_LineNum = 1;
+    g_LineNum = 1;
     sys::GetLineManager()->m_LineNum = 1;
-    sys::GetLineManager()->Setup(m_pTextBox, sys::g_KeyboardParam.maxLength, false, m_pTextBox->m_Size.width - BOX_MARGIN);
+    sys::GetLineManager()->Setup(m_pTextBox, g_KeyboardParam.maxLength, false, m_pTextBox->m_Size.width - BOX_MARGIN);
     m_Writer.m_pFont = m_pTextBox->m_pFont;
     m_Writer.SetFontSize(m_pTextBox->m_FontSize.width, m_pTextBox->m_FontSize.height);
     m_Writer.m_LineSpace = m_pTextBox->m_LineSpace;
@@ -89,15 +89,16 @@ void lyt::TextAreaOneLine::Setup(ssys::ma::lyt::ArcResAccReader* arcReader, ssys
     }
 
     // the string buffer of the box: the characters that fit (estimated with narrow ones)
-    s32 length = static_cast<s32>(std::ceil(sys::GetLineManager()->m_Width / (GetCharWidth('i') + m_Writer.m_CharSpace)));
+    s32 length =
+        static_cast<s32>(std::ceil(sys::GetLineManager()->m_Width / (GetCharWidth('i') + m_Writer.m_CharSpace)));
     length *= GetLineNum();
-    if (length > sys::g_BufferSize - 1) {
-        length = sys::g_BufferSize - 1;
+    if (length > g_BufferSize - 1) {
+        length = g_BufferSize - 1;
     }
     m_pTextBox->AllocStringBuffer(static_cast<u16>(length), 0);
     m_TextColor = m_pTextBox->m_TextColors[0];
     LoadInitialText();
-    sys::g_pTextManager->SetCursor(sys::g_pTextManager->m_Length, true, true);
+    g_pTextManager->SetCursor(g_pTextManager->m_Length, true, true);
 }
 
 // 0x00507C28

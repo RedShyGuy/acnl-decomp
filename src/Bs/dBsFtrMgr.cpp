@@ -1,4 +1,5 @@
 #include "Bs/dBsFtrMgr.h"
+#include "ssys/ma/dVec3.h"
 #include "ftr/dFtrApi.h"
 #include "Player/dPlayerApi.h"
 #include "Npc/dNpcFeeling.h"
@@ -37,6 +38,7 @@
 #include "netgame/netgame_Api.h"
 #include "Other/dController.h"
 #include "Ac/dAcFtr.h"
+#include "Ac/dAcFtrExtern.h"
 #include "Bs/dBsSvDemo.h"
 #include "Bs/dBsNpcMgrExtern.h"
 #include "Other/dCatalogList.h"
@@ -68,7 +70,7 @@ const u32 SONG_NUM = 91;
 // 0x0095031C
 u8 s_Unknown95031C;
 // 0x00950320
-BsFtrMgr* BsFtrMgr::s_pInstance;
+BsFtrMgr* BsFtrMgr::s_pInstance = NULL;
 // the item of the furniture that talks after A and the other item of the search (UpdateTalk)
 // 0x0095032C
 SvFgName s_TalkItem(SvFgName::s_Empty);
@@ -84,9 +86,6 @@ f32 s_Unknown950340[2] = {FdInfo::UNIT_WORLD_SIZE_XF * 1.5f, FdInfo::UNIT_WORLD_
 // the heap of the common resources of the furniture
 // 0x00950348
 ssys::ma::HeapAllocator s_CommonAllocator;
-// the gravity of the flying items (set by an initializer of another file)
-// 0x00953A24
-f32 s_FlyingItemGravity;
 // 0x0098BF48
 BsFtrMgr::CommonModel BsFtrMgr::s_CommonModel;
 // 0x0098BF78
@@ -139,7 +138,7 @@ oml::framework::Result BsFtrMgr::Calc()
         if (it->velocity.y < 0.0f && it->position.y < it->target.y) {
             it->position.y = it->target.y;
         }
-        it->velocity.y -= s_FlyingItemGravity;
+        it->velocity.y -= g_FlyingItemGravity;
         if (it->timer == 0) {
             it->item = SvFgName::s_Empty;
         }
@@ -169,8 +168,8 @@ oml::framework::Result BsFtrMgr::Calc()
     }
     // the TV programs and the theremin of the nearest furniture
     m_ThereminSound.SoundObjTheremin::StopSound();
-    nn::math::VEC3 tvPosition(0.0f, 0.0f, 0.0f);
-    nn::math::VEC3 thereminPosition(0.0f, 0.0f, 0.0f);
+    ssys::ma::Vec3 tvPosition(0.0f, 0.0f, 0.0f);
+    ssys::ma::Vec3 thereminPosition(0.0f, 0.0f, 0.0f);
     u8 channel;
     f32 distance;
     s32 thereminIndex;
@@ -196,7 +195,7 @@ oml::framework::Result BsFtrMgr::Draw()
         if (it->item.IsEmpty()) {
             continue;
         }
-        const nn::math::VEC3 scale(it->scale, it->scale, it->scale);
+        const ssys::ma::Vec3 scale(it->scale, it->scale, it->scale);
         fgobj::PlaceOther(it->item, &it->position, &scale, reinterpret_cast<s32>(it), 8.0f, true, false, 0, false);
     }
     return oml::framework::RESULT_SUCCESS;
@@ -526,7 +525,7 @@ Actor* BsFtrMgr::CreateFtrActor(const CreateFtrArg& arg)
 
 namespace {
 // the distance of a player to the place on the ground (x and z), squared
-inline f32 GetDistanceSquareXZ(const nn::math::VEC3* player, const nn::math::VEC3& position)
+inline f32 GetDistanceSquareXZ(const ssys::ma::Vec3* player, const ssys::ma::Vec3& position)
 {
     const f32 dx = player->x - position.x;
     const f32 dz = player->z - position.z;
@@ -555,7 +554,7 @@ extern const FtrUnitOffset s_FtrFarOffsets[16] = {
 };
 
 // 0x00691A90
-s32 BsFtrMgr::SearchFtr(SearchResult* out, const nn::math::VEC3* position, math::Angle16 angle, u8 mode)
+s32 BsFtrMgr::SearchFtr(SearchResult* out, const ssys::ma::Vec3* position, math::Angle16 angle, u8 mode)
 {
     if (ftr::IsFtrDisabled()) {
         return -1;
@@ -603,7 +602,7 @@ s32 BsFtrMgr::SearchFtr(SearchResult* out, const nn::math::VEC3* position, math:
         if (!item->IsUsual() && !item->Func769190()) {
             continue;
         }
-        nn::math::VEC3 center;
+        ssys::ma::Vec3 center;
         FdInfo::ToCenterWorld(&center, x, z);
         out->position = center;
         out->item = *item;
@@ -635,8 +634,8 @@ bool BsFtrMgr::IsUnitReachable(s32 fromX, s32 fromZ, s32 x, s32 z)
         return true;
     }
     // along x first, then along z
-    nn::math::VEC3 from;
-    nn::math::VEC3 to;
+    ssys::ma::Vec3 from;
+    ssys::ma::Vec3 to;
     FdInfo::ToCenterWorldWithUnitHeight(&from, fromX, fromZ);
     FdInfo::ToCenterWorldWithUnitHeight(&to, x, fromZ);
     {
@@ -658,13 +657,14 @@ bool BsFtrMgr::IsUnitReachable(s32 fromX, s32 fromZ, s32 x, s32 z)
 }
 
 // 0x00692C38
-s32 BsFtrMgr::SearchFtrAtUnit(SearchResult* out, s32 x, s32 z, u8 layer, const nn::math::VEC3* position, math::Angle16 angle,
+s32 BsFtrMgr::SearchFtrAtUnit(SearchResult* out, s32 x, s32 z, u8 layer, const ssys::ma::Vec3* position,
+                              math::Angle16 angle,
                               u32 step, u8 mode)
 {
     if (out == NULL) {
         return -1;
     }
-    nn::math::VEC3 center;
+    ssys::ma::Vec3 center;
     FdInfo::ToCenterWorld(&center, x, z);
     f32 maxDistance = s_Unknown950340[layer & 1];
     if (step == 4) {
@@ -783,7 +783,7 @@ void BsFtrMgr::UpdateTalk()
     if (player == NULL) {
         return;
     }
-    const s32 index = SearchFtr(&result, static_cast<const nn::math::VEC3*>(&player->m_Position),
+    const s32 index = SearchFtr(&result, static_cast<const ssys::ma::Vec3*>(&player->m_Position),
                                 player->m_Rotation.y, 1);
     if (index == -2) {
         s_TalkOtherItem = result.baseItem;
@@ -821,7 +821,7 @@ s32 BsFtrMgr::SearchFtrOfPlayer(SearchResult* out, u8 mode)
     if (player == NULL) {
         return -1;
     }
-    return SearchFtr(out, static_cast<const nn::math::VEC3*>(&player->m_Position),
+    return SearchFtr(out, static_cast<const ssys::ma::Vec3*>(&player->m_Position),
                      player->m_Rotation.y, mode);
 }
 
@@ -838,7 +838,7 @@ inline bool IsChangingState(u16 kind)
 } // namespace
 
 // 0x00691D34
-void BsFtrMgr::Func691D34(const nn::math::VEC3* position, bool flag, u32 value)
+void BsFtrMgr::Func691D34(const ssys::ma::Vec3* position, bool flag, u32 value)
 {
     AcFtr* actor = static_cast<AcFtr*>(ftr::GetUnitMap()->GetActorAt(position, 0));
     if (actor == NULL) {
@@ -863,7 +863,7 @@ void BsFtrMgr::Func691D34(const nn::math::VEC3* position, bool flag, u32 value)
 }
 
 // 0x00692088
-void BsFtrMgr::Func692088(const nn::math::VEC3* position, bool flag, u32 value)
+void BsFtrMgr::Func692088(const ssys::ma::Vec3* position, bool flag, u32 value)
 {
     AcFtr* actor = static_cast<AcFtr*>(ftr::GetUnitMap()->GetActorAt(position, 0));
     if (actor == NULL) {
@@ -919,7 +919,7 @@ s32 BsFtrMgr::FindPlaceOfPlayer(CreateFtrArg* out, const SvFgName* item, u32 unu
     if (player == NULL) {
         return PLACE_RESULT_NO_ROOM;
     }
-    return FindPlace(out, item, static_cast<const nn::math::VEC3*>(&player->m_Position),
+    return FindPlace(out, item, static_cast<const ssys::ma::Vec3*>(&player->m_Position),
                      player->m_Rotation.y, unused);
 }
 
@@ -1009,7 +1009,7 @@ u32 BsFtrMgr::SearchPointOfPlayer(PointResult* out, bool once)
     if (player == NULL) {
         return SEARCH_POINT_NONE;
     }
-    return SearchPoint(out, static_cast<const nn::math::VEC3*>(&player->m_Position),
+    return SearchPoint(out, static_cast<const ssys::ma::Vec3*>(&player->m_Position),
                        player->m_Rotation.y, once);
 }
 
@@ -1021,7 +1021,7 @@ const f32 BsFtrMgr::THROW_TARGET_HEIGHT = 20.0f;
 extern const u8 s_FtrPointSteps[3] = {0, 2, 3};
 
 // 0x006929C0
-u32 BsFtrMgr::SearchPoint(PointResult* out, const nn::math::VEC3* position, math::Angle16 angle, bool once)
+u32 BsFtrMgr::SearchPoint(PointResult* out, const ssys::ma::Vec3* position, math::Angle16 angle, bool once)
 {
     out->item = SvFgName::s_Empty;
     out->unk4 = -1;
@@ -1045,8 +1045,8 @@ u32 BsFtrMgr::SearchPoint(PointResult* out, const nn::math::VEC3* position, math
             }
         }
         if (isValid && out != NULL) {
-            const nn::math::VEC3 from = *position;
-            nn::math::VEC3 center;
+            const ssys::ma::Vec3 from = *position;
+            ssys::ma::Vec3 center;
             FdInfo::ToCenterWorld(&center, x, z);
             const f32 dx = center.x - from.x;
             const f32 dz = center.z - from.z;
@@ -1111,7 +1111,8 @@ extern const FtrUnitOffset s_FtrShapeUnits3[3] = {{0, -1}, {-1, -1}, {1, -1}};
 extern const u32 s_FtrPlaceTurns[4] = {0, 2, 1, 3};
 
 // 0x00692FDC
-s32 BsFtrMgr::FindPlace(CreateFtrArg* out, const SvFgName* item, const nn::math::VEC3* position, math::Angle16 angle, u32 unused)
+s32 BsFtrMgr::FindPlace(CreateFtrArg* out, const SvFgName* item, const ssys::ma::Vec3* position, math::Angle16 angle,
+                        u32 unused)
 {
     (void)unused;
     const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
@@ -1158,14 +1159,14 @@ s32 BsFtrMgr::FindPlace(CreateFtrArg* out, const SvFgName* item, const nn::math:
     s32 units3[3][2];
     const s16 back = static_cast<s16>(direction * 0x4000 + 0x8000);
     for (u32 i = 0; i < 6; i++) {
-        nn::math::VEC3 v(static_cast<f32>(s_FtrShapeUnits6[i].x) * 1.1f, 0.0f,
+        ssys::ma::Vec3 v(static_cast<f32>(s_FtrShapeUnits6[i].x) * 1.1f, 0.0f,
                          static_cast<f32>(s_FtrShapeUnits6[i].z) * 1.1f);
         ssys::ma::RotateY(&v, math::Angle16::Make(static_cast<u16>(back)));
         units6[i][0] = static_cast<s32>(v.x);
         units6[i][1] = static_cast<s32>(v.z);
     }
     for (u32 i = 0; i < 3; i++) {
-        nn::math::VEC3 v(static_cast<f32>(s_FtrShapeUnits3[i].x) * 1.1f, 0.0f,
+        ssys::ma::Vec3 v(static_cast<f32>(s_FtrShapeUnits3[i].x) * 1.1f, 0.0f,
                          static_cast<f32>(s_FtrShapeUnits3[i].z) * 1.1f);
         ssys::ma::RotateY(&v, math::Angle16::Make(static_cast<u16>(back)));
         units3[i][0] = static_cast<s32>(v.x);
@@ -1214,7 +1215,7 @@ s32 BsFtrMgr::FindPlace(CreateFtrArg* out, const SvFgName* item, const nn::math:
                         unitZ = s_FtrShapeUnits4[k].z + z;
                         if (shape == 1) {
                             // (turned toward the player)
-                            nn::math::VEC3 center;
+                            ssys::ma::Vec3 center;
                             units.GetCenter(&center, unitX, unitZ);
                             const math::Angle16 toPlayer =
                                 math::Angle16::Atan2(position->x - center.x, position->z - center.z);
@@ -1290,7 +1291,7 @@ s32 BsFtrMgr::CheckPlace(CreateFtrArg* out, s32 x, s32 z, u8 rotation, const SvF
     rotated.Func311860(*item, rotation);
     const FtrUnits units(&rotated, 4);
     const u32 num = units.GetNum();
-    nn::math::VEC3 playerCenter;
+    ssys::ma::Vec3 playerCenter;
     FdInfo::ToCenterWorld(&playerCenter, playerX, playerZ);
     Field* field = FdInfo::GetCurrentField();
     const bool hasPlayer = playerX >= 0 && playerZ >= 0;
@@ -1300,7 +1301,7 @@ s32 BsFtrMgr::CheckPlace(CreateFtrArg* out, s32 x, s32 z, u8 rotation, const SvF
         const s32* offset = units.GetOffset(i);
         const s32 unitX = offset[0] + x;
         const s32 unitZ = offset[1] + z;
-        nn::math::VEC3 center;
+        ssys::ma::Vec3 center;
         FdInfo::ToCenterWorld(&center, unitX, unitZ);
         const SvFgName* fg = field->GetFg(unitX, unitZ, layer);
         if (Func7491EC(entry)) {
@@ -1363,9 +1364,9 @@ s32 BsFtrMgr::CheckPlace(CreateFtrArg* out, s32 x, s32 z, u8 rotation, const SvF
             }
             if (!isAtPlayer) {
                 // the unit in front of the wall is free and no furniture next to it at the corner
-                nn::math::VEC3 wallCenter;
+                ssys::ma::Vec3 wallCenter;
                 FdInfo::ToCenterWorld(&wallCenter, unitX, unitZ);
-                nn::math::VEC3 front(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF);
+                ssys::ma::Vec3 front(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF);
                 s16 wallAngle = 0;
                 if (wall == 1) {
                     wallAngle = 0x4000;
@@ -1375,7 +1376,7 @@ s32 BsFtrMgr::CheckPlace(CreateFtrArg* out, s32 x, s32 z, u8 rotation, const SvF
                     wallAngle = static_cast<s16>(0xC000);
                 }
                 ssys::ma::RotateY(&front, math::Angle16::Make(static_cast<u16>(wallAngle)));
-                const nn::math::VEC3 frontPosition(wallCenter.x + front.x, wallCenter.y + front.y,
+                const ssys::ma::Vec3 frontPosition(wallCenter.x + front.x, wallCenter.y + front.y,
                                                    wallCenter.z + front.z);
                 s32 frontX, frontZ;
                 FdInfo::ToUnit(frontX, frontZ, frontPosition);
@@ -1602,7 +1603,7 @@ s32 BsFtrMgr::FindPlaceOfMyDesign(CreateFtrArg* out, u32 item, u32 design, u32 u
     }
     SvFgName name(static_cast<SvFgName::ID>(id));
     Func304E74(&name, design);
-    return FindPlace(out, &name, static_cast<const nn::math::VEC3*>(&player->m_Position),
+    return FindPlace(out, &name, static_cast<const ssys::ma::Vec3*>(&player->m_Position),
                      player->m_Rotation.y, unused);
 }
 
@@ -1657,7 +1658,7 @@ void BsFtrMgr::LoadMusic(u32 song)
 
 namespace {
 // the model at position turned by rotation (the matrix of the common model)
-inline void SetCommonModelMatrix(g3d::SkeletalModel* model, const nn::math::VEC3* position,
+inline void SetCommonModelMatrix(g3d::SkeletalModel* model, const ssys::ma::Vec3* position,
                                  const math::Angle16* rotation)
 {
     nn::math::MTX34 mtx;
@@ -1679,7 +1680,7 @@ inline void SetCommonModelMatrix(g3d::SkeletalModel* model, const nn::math::VEC3
 } // namespace
 
 // 0x00694CC4
-bool BsFtrMgr::CommonModel::StartPull(const nn::math::VEC3* position, const math::Angle16* rotation, const void* owner)
+bool BsFtrMgr::CommonModel::StartPull(const ssys::ma::Vec3* position, const math::Angle16* rotation, const void* owner)
 {
     if (m_pOwner != NULL) {
         return false;
@@ -1693,7 +1694,7 @@ bool BsFtrMgr::CommonModel::StartPull(const nn::math::VEC3* position, const math
 }
 
 // 0x00694D94
-bool BsFtrMgr::CommonModel::StartPush(const nn::math::VEC3* position, const math::Angle16* rotation, const void* owner)
+bool BsFtrMgr::CommonModel::StartPush(const ssys::ma::Vec3* position, const math::Angle16* rotation, const void* owner)
 {
     if (m_pOwner != NULL) {
         return false;
@@ -1707,14 +1708,14 @@ bool BsFtrMgr::CommonModel::StartPush(const nn::math::VEC3* position, const math
 }
 
 // 0x00694E64
-bool BsFtrMgr::CommonModel::Update(nn::math::VEC3* out, const void* owner)
+bool BsFtrMgr::CommonModel::Update(ssys::ma::Vec3* out, const void* owner)
 {
     if (m_pOwner == NULL || m_pOwner != owner) {
         return false;
     }
     model.UpdateAnims();
     model.Update();
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     model.GetBoneWorldPosition(&position, 0);
     *out = position;
     if (!anim.IsFinished()) {
@@ -1731,7 +1732,7 @@ BsFtrMgr::CommonModel::~CommonModel()
 }
 
 // 0x0069427C
-void BsFtrMgr::FindNearestTvAndTheremin(nn::math::VEC3* tvPosition, u8* channel, nn::math::VEC3* thereminPosition,
+void BsFtrMgr::FindNearestTvAndTheremin(ssys::ma::Vec3* tvPosition, u8* channel, ssys::ma::Vec3* thereminPosition,
                                         f32* distance, s32* thereminIndex)
 {
     tvPosition->x = 0.0f;
@@ -1744,15 +1745,15 @@ void BsFtrMgr::FindNearestTvAndTheremin(nn::math::VEC3* tvPosition, u8* channel,
     *distance = 0.0f;
     *thereminIndex = -1;
     const u32 num = stage::GetMaxFurniture(stage::GetCurrent());
-    const nn::math::VEC3* player = PlayerGetMapPosition(netgame::PLAYER_NO_MY_NO, true);
+    const ssys::ma::Vec3* player = PlayerGetMapPosition(netgame::PLAYER_NO_MY_NO, true);
     if (player == NULL) {
         return;
     }
-    nn::math::VEC3 tv(0.0f, 0.0f, 0.0f);
+    ssys::ma::Vec3 tv(0.0f, 0.0f, 0.0f);
     u8 tvChannel = 0;
     s32 nearest = -1;
     f32 nearestSquare = 0.0f;
-    nn::math::VEC3 theremin;
+    ssys::ma::Vec3 theremin;
     for (u32 i = 0; i < num; i++) {
         AcFtr* actor = static_cast<AcFtr*>(ftr::GetFtrActors()->Get(i));
         if (actor == NULL || !actor->IsOn()) {
@@ -1760,7 +1761,7 @@ void BsFtrMgr::FindNearestTvAndTheremin(nn::math::VEC3* tvPosition, u8* channel,
         }
         if (actor->IsTv()) {
             // the TV nearest to the player (on the ground)
-            const nn::math::VEC3* position = actor->GetCenterPosition();
+            const ssys::ma::Vec3* position = actor->GetCenterPosition();
             if (!(std::fabs(tv.x * tv.x + tv.y * tv.y + tv.z * tv.z) <= FLT_EPSILON)) {
                 const f32 current = std::sqrt(GetDistanceSquareXZ(player, tv));
                 const f32 next = std::sqrt(GetDistanceSquareXZ(player, *position));
@@ -1772,11 +1773,11 @@ void BsFtrMgr::FindNearestTvAndTheremin(nn::math::VEC3* tvPosition, u8* channel,
             tvChannel = actor->GetFtrSoundKind();
         } else if (actor->IsTheremin()) {
             // the theremin nearest to any player
-            nn::math::VEC3 position;
+            ssys::ma::Vec3 position;
             actor->GetWorldPosition(&position, AcFtr::WORLD_POSITION_MODE_DRAW);
             if (netgame::IsMultiPlayer()) {
                 for (u32 p = 0; p < 4; p++) {
-                    const nn::math::VEC3* other = PlayerGetMapPosition(static_cast<netgame::PlayerNo>(p), true);
+                    const ssys::ma::Vec3* other = PlayerGetMapPosition(static_cast<netgame::PlayerNo>(p), true);
                     if (other == NULL) {
                         continue;
                     }
@@ -1805,7 +1806,7 @@ void BsFtrMgr::FindNearestTvAndTheremin(nn::math::VEC3* tvPosition, u8* channel,
 }
 
 // 0x00691CC0
-void BsFtrMgr::ThrowItem(const SvFgName& item, const nn::math::VEC3& target)
+void BsFtrMgr::ThrowItem(const SvFgName& item, const ssys::ma::Vec3& target)
 {
     if (s_pInstance == NULL) {
         return;
@@ -1814,7 +1815,7 @@ void BsFtrMgr::ThrowItem(const SvFgName& item, const nn::math::VEC3& target)
 }
 
 // 0x00694594
-void BsFtrMgr::StartFlyingItem(FlyingItem* items, const SvFgName& item, const nn::math::VEC3& target)
+void BsFtrMgr::StartFlyingItem(FlyingItem* items, const SvFgName& item, const ssys::ma::Vec3& target)
 {
     AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (player == NULL) {
@@ -1840,7 +1841,7 @@ void BsFtrMgr::StartFlyingItem(FlyingItem* items, const SvFgName& item, const nn
         f32 velocity = 0.0f;
         for (u32 i = 0; static_cast<f32>(i) < frames; i++) {
             fall += velocity;
-            velocity -= s_FlyingItemGravity;
+            velocity -= g_FlyingItemGravity;
         }
         it->velocity.y = (target.y - it->position.y - fall) / frames;
         it->item = item;
@@ -1934,9 +1935,9 @@ BsFtrMgr::FlyingItem::~FlyingItem()
 }
 
 // 0x0017C5C0 (name is ours)
-bool DoesFtrCoverHalfway(s32 x, s32 z, const nn::math::VEC3* center, const nn::math::VEC3* position)
+bool DoesFtrCoverHalfway(s32 x, s32 z, const ssys::ma::Vec3* center, const ssys::ma::Vec3* position)
 {
-    const nn::math::VEC3 halfway(position->x + (center->x - position->x) * 0.5f,
+    const ssys::ma::Vec3 halfway(position->x + (center->x - position->x) * 0.5f,
                                  position->y + (center->y - position->y) * 0.5f,
                                  position->z + (center->z - position->z) * 0.5f);
     s32 halfX;

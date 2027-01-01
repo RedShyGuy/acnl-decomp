@@ -1,4 +1,5 @@
 #include "Other/dTotakekeLiveCamera.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsNpcMgr.h"
 #include "Camera/camera_Api.h"
 #include "Camera/camera_Extern.h"
@@ -128,7 +129,7 @@ void TotakekeLiveCamera::UpdateLive(CameraGame::Placement* placement)
         }
         placement->rotation[1] += shot->turn.turnSpeed;
         m_TurnAngle += shot->turn.turnSpeed;
-        nn::math::VEC3 pivot(shot->turn.pivotX, 0.0f, shot->turn.pivotZ);
+        ssys::ma::Vec3 pivot(shot->turn.pivotX, 0.0f, shot->turn.pivotZ);
         placement->offset.x += pivot.x;
         placement->offset.y += pivot.y;
         placement->offset.z += pivot.z;

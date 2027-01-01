@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "ssys/ma/dVec3.h"
 #include "collision/dWorld.h"
 #include "collision/dWorld_Body.h"
 
@@ -30,15 +31,15 @@ public:
     void Update(); // 0x006AD428
     // the push of the other bodies in this frame (no contact: zero; one: m_BoundsMax; else the sum of the bounds; an
     // inline function of the original, its copy lies in the shared code and is always called; name is ours)
-    inline nn::math::VEC3 GetPush() const; // 0x00767C14
+    inline ssys::ma::Vec3 GetPush() const; // 0x00767C14
 
     // whether a body of one of the groups of mask touched this one in this frame (a copy in the shared code of the
     // original; name is ours)
     bool IsTouching(u32 mask) const; // 0x00767C84
 
     Actor* m_pActor;            // 0x10
-    nn::math::VEC3 m_BoundsMin; // 0x14 (in x and z; y stays 0)
-    nn::math::VEC3 m_BoundsMax; // 0x20
+    ssys::ma::Vec3 m_BoundsMin; // 0x14 (in x and z; y stays 0)
+    ssys::ma::Vec3 m_BoundsMax; // 0x20
     u32 m_ContactNum;           // 0x2C the pushes of this frame (cleared with the bounds)
     u32 m_TouchedGroups;        // 0x30 the groups of the bodies that touched it in this frame
     u32 m_Unknown34;            // 0x34
@@ -48,13 +49,13 @@ public:
 };
 ASSERT_SIZE(ObjcBody, 0x40);
 
-inline nn::math::VEC3 ObjcBody::GetPush() const
+inline ssys::ma::Vec3 ObjcBody::GetPush() const
 {
     if (m_ContactNum == 0) {
-        return nn::math::VEC3(0.0f, 0.0f, 0.0f);
+        return ssys::ma::Vec3(0.0f, 0.0f, 0.0f);
     }
     if (m_ContactNum == 1) {
         return m_BoundsMax;
     }
-    return nn::math::VEC3(m_BoundsMin.x + m_BoundsMax.x, m_BoundsMin.y + m_BoundsMax.y, m_BoundsMin.z + m_BoundsMax.z);
+    return ssys::ma::Vec3(m_BoundsMin.x + m_BoundsMax.x, m_BoundsMin.y + m_BoundsMax.y, m_BoundsMin.z + m_BoundsMax.z);
 }

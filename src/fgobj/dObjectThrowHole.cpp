@@ -1,4 +1,5 @@
 #include "fgobj/dObjectThrowHole.h"
+#include "ssys/ma/dVec3.h"
 #include "fgobj/fgobj_Globals.h"
 
 namespace fgobj {
@@ -10,7 +11,8 @@ const f32 THROW_HOLE_SCALE_STEP = 0.1f;
 } // namespace
 
 // 0x00596B0C (name is ours)
-fgobj::ObjectThrowHole* fgobj::ObjectThrowHole::Create(const SvFgName& item, s32 x, s32 z, const nn::math::VEC3* from, f32 scale)
+fgobj::ObjectThrowHole* fgobj::ObjectThrowHole::Create(const SvFgName& item, s32 x, s32 z, const ssys::ma::Vec3* from,
+                                                       f32 scale)
 {
     ObjectThrowHole* object = NewObject<ObjectThrowHole>(s_SmallHeaps, SMALL_HEAP_NUM);
     if (object == NULL) {
@@ -19,7 +21,7 @@ fgobj::ObjectThrowHole* fgobj::ObjectThrowHole::Create(const SvFgName& item, s32
     object->Setup(item, x, z, false);
     object->m_Target = object->m_Position;
     object->m_Position = *from;
-    nn::math::VEC3 scales(scale, scale, scale);
+    ssys::ma::Vec3 scales(scale, scale, scale);
     object->m_Model.SetScale(scales);
     object->m_Scale = scale;
     object->m_Frame = THROW_HOLE_FRAMES;
@@ -38,7 +40,7 @@ s32 fgobj::ObjectThrowHole::Execute()
     if (m_Scale > 1.0f) {
         m_Scale = 1.0f;
     }
-    nn::math::VEC3 scale(m_Scale, m_Scale, m_Scale);
+    ssys::ma::Vec3 scale(m_Scale, m_Scale, m_Scale);
     m_Model.SetScale(scale);
     m_Velocity.y -= m_Gravity;
     m_Position.x += m_Velocity.x;

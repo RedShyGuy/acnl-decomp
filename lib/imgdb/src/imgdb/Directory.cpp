@@ -105,11 +105,11 @@ bool imgdb::Directory::IsFile() const
 // 0x00756304 | nintendogs:bytes [tier B]
 const nn::fs::DirectoryEntry* imgdb::Directory::GetEntry() const
 {
-    if (!m_IsOpen || m_ReadNum > m_MaxEntryNum || m_EntryIndex >= m_EntryNum)
+    if (m_IsOpen && m_ReadNum <= m_MaxEntryNum && m_EntryIndex < m_EntryNum)
     {
-        return NULL;
+        return &m_pEntries[m_EntryIndex];
     }
-    return &m_pEntries[m_EntryIndex];
+    return NULL;
 }
 
 } // namespace imgdb

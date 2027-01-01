@@ -1,5 +1,4 @@
 #include "nn/fs/fs_FileOutputStream.h"
-#include "nn/err/CTR/CTR_Api.h"
 
 namespace nn {
 namespace fs {
@@ -13,7 +12,7 @@ nn::Result nn::fs::FileOutputStream::TrySetSize(s64 size)
 // 0x003463BC slot 0x1C (name is ours)
 void nn::fs::FileOutputStream::SetPosition(s64 position)
 {
-    nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TrySetPosition(position));
+    FileBase::SetPosition(position);
 }
 
 // 0x003463E0 slot 0x18
@@ -25,27 +24,25 @@ nn::Result nn::fs::FileOutputStream::TrySetPosition(s64 position)
 // 0x003463E8 slot 0x0C (name is ours)
 void nn::fs::FileOutputStream::Seek(s64 offset, PositionBase base)
 {
-    nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TrySeek(offset, base));
+    FileBase::Seek(offset, base);
 }
 
 // 0x00346414 slot 0x38 (name is ours)
 void nn::fs::FileOutputStream::Flush()
 {
-    nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TryFlush());
+    FileBase::Flush();
 }
 
 // 0x00346438 slot 0x2C (name is ours)
 s32 nn::fs::FileOutputStream::Write(const void* buffer, size_t size, bool flush)
 {
-    s32 writtenSize;
-    nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TryWrite(&writtenSize, buffer, size, flush));
-    return writtenSize;
+    return FileBase::Write(buffer, size, flush);
 }
 
 // 0x00346474 slot 0x34 (name is ours)
 void nn::fs::FileOutputStream::SetSize(s64 size)
 {
-    nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TrySetSize(size));
+    FileBase::SetSize(size);
 }
 
 // 0x00346498 slot 0x08

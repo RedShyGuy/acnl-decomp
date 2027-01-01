@@ -24,7 +24,7 @@ nn::nex::qResult nn::nex::JobDataStoreGetRating::Initialize(unsigned int callCon
                                                            nn::nex::qVector<nn::nex::qMap<signed char, nn::nex::DataStoreRatingInfo> >* pRatings,
                                                            nn::nex::qVector<nn::nex::qResult>* pResults)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     m_CallContextId = callContextId;
     m_DataIds = dataIds;
     m_pClient = pClient;
@@ -40,7 +40,7 @@ nn::nex::qResult nn::nex::JobDataStoreGetRating::Initialize(unsigned int callCon
 nn::nex::qResult nn::nex::JobDataStoreGetRating::Initialize(unsigned int callContextId, nn::nex::DataStoreLogicServerClientInterface* pClient, const unsigned long long& dataId,
                                                            nn::nex::qMap<signed char, nn::nex::DataStoreRatingInfo>* pRatings, unsigned long long accessPassword)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     m_CallContextId = callContextId;
     m_DataIds.push_back(dataId);
     m_pClient = pClient;

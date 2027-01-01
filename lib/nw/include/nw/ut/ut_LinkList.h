@@ -11,6 +11,19 @@ template <typename T, long TNodeOffset>
 class LinkList : public internal::LinkListImpl
 {
 public:
+    // a position in the list: the untyped one with its comparisons (the loops over the lists in the binary show it)
+    class iterator : public internal::LinkListImpl::iterator
+    {
+    public:
+        explicit iterator(internal::LinkListImpl::iterator it) : internal::LinkListImpl::iterator(it) {}
+        explicit iterator(LinkListNode* pNode) : internal::LinkListImpl::iterator(pNode) {}
+        iterator& operator++()
+        {
+            internal::LinkListImpl::iterator::operator++();
+            return *this;
+        }
+    };
+
     // (inline; ARMCC has copies of some types for arrays of lists)
     LinkList() {}
 
@@ -24,8 +37,16 @@ public:
         return reinterpret_cast<LinkListNode*>(reinterpret_cast<uptr>(p) + TNodeOffset);
     }
 
-    void PushFront(T* p) { insert(begin(), GetNodeFromPointer(p)); }
-    void PushBack(T* p) { insert(end(), GetNodeFromPointer(p)); }
+    iterator begin() { return iterator(internal::LinkListImpl::begin()); }
+    iterator end() { return iterator(internal::LinkListImpl::end()); }
+    iterator insert(iterator it, LinkListNode* pNode) { return iterator(internal::LinkListImpl::insert(it, pNode)); }
+    iterator insert(iterator it, T* p) { return iterator(internal::LinkListImpl::insert(it, GetNodeFromPointer(p))); }
+    iterator erase(LinkListNode* pNode) { return iterator(internal::LinkListImpl::erase(pNode)); }
+    iterator erase(iterator it) { return iterator(internal::LinkListImpl::erase(static_cast<internal::LinkListImpl::iterator>(it))); }
+    iterator erase(iterator first, iterator last) { return iterator(internal::LinkListImpl::erase(first, last)); }
+
+    void PushFront(T* p) { insert(begin(), p); }
+    void PushBack(T* p) { insert(end(), p); }
     void Erase(T* p) { erase(GetNodeFromPointer(p)); }
 };
 } // namespace ut

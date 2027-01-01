@@ -14,10 +14,10 @@ bool sead::FileHandle::close()
 // 0x0053F074 (name is ours)
 bool sead::FileHandle::read(u32* readSize, u8* buffer, u32 size)
 {
-    if (mDevice == NULL) {
-        return false;
+    if (mDevice != NULL) {
+        return mDevice->tryRead(readSize, this, buffer, size);
     }
-    return mDevice->tryRead(readSize, this, buffer, size);
+    return false;
 }
 
 // 0x0053F0A0 (name is ours)

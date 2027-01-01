@@ -1,7 +1,6 @@
 #pragma once
 
 #include "decomp.h"
-#include "nn/err/CTR/CTR_Api.h"
 #include "nn/fs/detail/fs_FileBase.h"
 #include "nn/fs/fs_IStream.h"
 #include "nn/util/ADLFireWall/util_NonCopyable.h"
@@ -28,10 +27,7 @@ public:
     // 0x00726848 slot 0x14
     virtual s64 GetPosition() const
     {
-        // (TryGetPosition cannot fail, so there is no check as in GetSize)
-        s64 position;
-        FileBase::TryGetPosition(&position);
-        return position;
+        return FileBase::GetPosition();
     }
     virtual nn::Result TrySetPosition(s64 position); // 0x00349764 slot 0x18
     virtual void SetPosition(s64 position); // 0x00345EC0 slot 0x1C
@@ -39,9 +35,7 @@ public:
     // 0x00726864 slot 0x24
     virtual s64 GetSize() const
     {
-        s64 size;
-        nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TryGetSize(&size));
-        return size;
+        return FileBase::GetSize();
     }
     virtual nn::Result TryRead(s32* readSize, void* buffer, size_t size); // 0x0013E6D8 slot 0x28
     virtual s32 Read(void* buffer, size_t size); // 0x00345EE4 slot 0x2C | fefates:bytes

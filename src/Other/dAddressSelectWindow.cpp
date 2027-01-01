@@ -45,11 +45,6 @@ const u32 TOWN_PLAYER_NUM = 4;
 // the index of a player that is not of this town
 const u32 NO_PLAYER = 8;
 
-// (inline) two towns are the same
-inline bool IsSameTown(const SvTownId& a, const SvTownId& b)
-{
-    return a.tid == b.tid && a.region == b.region && std::memcmp(a.dataTownName, b.dataTownName, 18) == 0;
-}
 } // namespace
 
 // 0x008461A4

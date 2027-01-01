@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "math/dAngle16.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 class SvFgName;
 
@@ -17,16 +17,16 @@ class PtclInstance;
 
 
 // the position at distance in direction angle from from (onGround: at the height of the field)
-void Func64F96C(nn::math::VEC3* out, const nn::math::VEC3* from, math::Angle16 angle, f32 distance,
+void Func64F96C(ssys::ma::Vec3* out, const ssys::ma::Vec3* from, math::Angle16 angle, f32 distance,
                 bool onGround); // 0x0064F96C
 // the start speed of a throw from height from to height to in frames with gravity (per frame; name is ours)
 f32 CalcThrowSpeedY(f32 from, f32 to, f32 gravity, u32 frames); // 0x005D50D8
 // the xz of value chases target (a part of the distance per call, between minStep and maxStep; the rest)
-f32 Func566440(nn::math::VEC3* value, const nn::math::VEC3* target, f32 scale, f32 maxStep, f32 minStep); // 0x00566440
+f32 Func566440(ssys::ma::Vec3* value, const ssys::ma::Vec3* target, f32 scale, f32 maxStep, f32 minStep); // 0x00566440
 // the world matrix at position with rotation on the curved world
-void Func52E9D8(nn::math::MTX34* out, const nn::math::VEC3* position, const math::Angle16Vec3* rotation); // 0x0052E9D8
+void Func52E9D8(nn::math::MTX34* out, const ssys::ma::Vec3* position, const math::Angle16Vec3* rotation); // 0x0052E9D8
 // whether position is inside something of the field within radius
-bool Func6F9D80(const nn::math::VEC3* position, f32 radius); // 0x006F9D80
+bool Func6F9D80(const ssys::ma::Vec3* position, f32 radius); // 0x006F9D80
 // the particle callback of the tool effects
 void Func6889B4(sead::ptcl::EmitterInstance* emitter, sead::ptcl::PtclInstance* ptcl); // 0x006889B4
 // two flags of the game (index 0/1) that the tools switch on and off (Func4DEF14 sets, Func4DF040 clears)

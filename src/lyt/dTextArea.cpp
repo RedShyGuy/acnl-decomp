@@ -20,14 +20,14 @@
 #include "script/dScriptExtern.h"
 #include "sys/dSwkbd.h"
 
-namespace lyt {
 // 0x0095F138
 const char* g_DecorPaneName = "N_decor";
 // 0x0095F1A4
-u32 g_Unknown95F1A4 = 0;
+u32 g_Unknown95F1A4;
 // 0x0095F1A8
 nw::ut::Color8 g_LineFeedColor(0, 0, 0, 0);
-} // namespace lyt
+// 0x0095F1AC
+u32 g_Unknown95F1AC;
 
 namespace {
 // the play mode the looping cursor animation gets while g_Unknown95F1A4 is set (beyond the play modes)
@@ -76,12 +76,14 @@ void lyt::TextArea::LoadInitialText()
 {
     const wchar_t* text = NULL;
     s32 length = 0;
-    if (sys::g_KeyboardParam.initialTextOffset != -1) {
+    if (g_KeyboardParam.initialTextOffset != -1) {
         // (the offset is in bytes)
-        text = reinterpret_cast<const wchar_t*>(reinterpret_cast<const u8*>(sys::g_pInitialText) + sys::g_KeyboardParam.initialTextOffset);
+        text =
+            reinterpret_cast<const wchar_t*>(reinterpret_cast<const u8*>(g_pInitialText) +
+                                             g_KeyboardParam.initialTextOffset);
         if (text != NULL) {
-            const u16 maxLength = sys::g_KeyboardParam.maxLength;
-            const bool isNewlineAllowed = sys::g_KeyboardParam.isNewlineAllowed;
+            const u16 maxLength = g_KeyboardParam.maxLength;
+            const bool isNewlineAllowed = g_KeyboardParam.isNewlineAllowed;
             while (text[length] != 0 && maxLength > length) {
                 if (!isNewlineAllowed && text[length] == '\n') {
                     break;
@@ -90,14 +92,14 @@ void lyt::TextArea::LoadInitialText()
             }
         }
     }
-    sys::g_pTextManager->SetText(text, length);
+    g_pTextManager->SetText(text, length);
 }
 
 // 0x0050AC34
 bool lyt::TextArea::UpdateLineEnd()
 {
     s32 column;
-    const sys::TextManager* manager = sys::g_pTextManager;
+    const sys::TextManager* manager = g_pTextManager;
     const s32 cursor = manager->m_Cursor;
     const bool isLastNewline = manager->m_IsLastNewline;
     const s32 line = sys::GetLineManager()->GetLineOfIndex(cursor, &column);
@@ -124,7 +126,7 @@ void lyt::TextArea::ApplyText(u16 length)
 void lyt::TextArea::SetLineEnd(bool isLineEnd)
 {
     s32 column;
-    const s32 cursor = sys::g_pTextManager->m_Cursor;
+    const s32 cursor = g_pTextManager->m_Cursor;
     const s32 line = sys::GetLineManager()->GetLineOfIndex(cursor, &column);
     if (isLineEnd && !(line > 0 && column == 0)) {
         isLineEnd = false;
@@ -140,7 +142,7 @@ void lyt::TextArea::SetLineEnd(bool isLineEnd)
 // 0x0050AD98
 s32 lyt::TextArea::GetCursorLine()
 {
-    s32 line = sys::GetLineManager()->GetLineOfIndex(sys::g_pTextManager->m_Cursor, NULL);
+    s32 line = sys::GetLineManager()->GetLineOfIndex(g_pTextManager->m_Cursor, NULL);
     if (UpdateLineEnd()) {
         line--;
     }
@@ -176,7 +178,7 @@ bool lyt::TextArea::GetIndexAtPosition(s32* index, const nn::math::VEC2* pos)
     // the character whose middle is right of the position
     const s32 length = sys::GetLineManager()->GetLineLength(line);
     const s32 start = sys::GetLineManager()->GetLineStartChecked(line);
-    const wchar_t* text = &sys::g_pTextManager->m_pBuffer[start];
+    const wchar_t* text = &g_pTextManager->m_pBuffer[start];
     s32 i = 0;
     for (;;) {
         if (text[i] == '\n' || text[i] == 0) {
@@ -186,7 +188,7 @@ bool lyt::TextArea::GetIndexAtPosition(s32* index, const nn::math::VEC2* pos)
             isEnd = true;
             break;
         }
-        const f32 width = GetCharWidth(sys::g_pTextManager->GetDisplayChar(start + i));
+        const f32 width = GetCharWidth(g_pTextManager->GetDisplayChar(start + i));
         x += width * 0.5f;
         if (!(local.x > x)) {
             break;
@@ -240,7 +242,8 @@ void lyt::TextArea::Setup(ssys::ma::lyt::ArcResAccReader* arcReader, ssys::ma::l
     m_Writer.m_LineSpace = m_pTextBox->m_LineSpace;
     m_Writer.m_CharSpace = m_pTextBox->m_CharSpace;
     const nw::lyt::Size size = m_pTextBox->m_Size;
-    m_pTextBox->m_Size = nw::lyt::Size(size.width + (GetCharWidth(CHAR_LINE_FEED_SYMBOL) + m_Writer.m_CharSpace + 3.0f), size.height);
+    m_pTextBox->m_Size =
+        nw::lyt::Size(size.width + (GetCharWidth(CHAR_LINE_FEED_SYMBOL) + m_Writer.m_CharSpace + 3.0f), size.height);
     m_pTextBox->SetTagProcessor(&m_TagProcessor);
     m_Layout.Animate();
 
@@ -260,20 +263,22 @@ void lyt::TextArea::Setup(ssys::ma::lyt::ArcResAccReader* arcReader, ssys::ma::l
 
     // the string buffer of the box: the characters that fit (estimated with narrow ones), the line feeds and
     // with line feeds allowed seven more for each line (their symbol and color tags)
-    s32 length = static_cast<s32>(std::ceil(sys::GetLineManager()->m_Width / (GetCharWidth(CHAR_NARROW) + m_Writer.m_CharSpace)));
+    s32 length =
+        static_cast<s32>(std::ceil(sys::GetLineManager()->m_Width /
+                                   (GetCharWidth(CHAR_NARROW) + m_Writer.m_CharSpace)));
     length *= GetLineNum();
-    if (length > sys::g_BufferSize - 1) {
-        length = sys::g_BufferSize - 1;
+    if (length > g_BufferSize - 1) {
+        length = g_BufferSize - 1;
     }
     length += GetLineNum();
-    if (sys::g_KeyboardParam.isNewlineAllowed) {
+    if (g_KeyboardParam.isNewlineAllowed) {
         length += GetLineNum() * 7;
     }
     m_pTextBox->AllocStringBuffer(static_cast<u16>(length), 0);
     m_TextColor = m_pTextBox->m_TextColors[0];
     LoadInitialText();
-    SetText(reinterpret_cast<const wchar_t*>(sys::g_KeyboardParam._unknown0x090), m_pGuideTextBox, false, 0, 0);
-    sys::g_pTextManager->SetCursor(sys::g_pTextManager->m_Length, true, true);
+    SetText(reinterpret_cast<const wchar_t*>(g_KeyboardParam._unknown0x090), m_pGuideTextBox, false, 0, 0);
+    g_pTextManager->SetCursor(g_pTextManager->m_Length, true, true);
 }
 
 // (inline) the text of the visible lines with the color tags, the cursor and the highlights; into the text box
@@ -282,7 +287,7 @@ void lyt::TextArea::Setup(ssys::ma::lyt::ArcResAccReader* arcReader, ssys::ma::l
 inline void lyt::TextAreaBoard::UpdateNewlineAllowed(sys::LineManager* lines, s32 cursor)
 {
     const bool isLastLine = lines->GetLineOfIndex(cursor, NULL) == lines->m_LineNum - 1;
-    sys::g_KeyboardParam.isNewlineAllowed = !(lines->GetLineStartChecked(lines->m_LineNum - 1) >= 0 || isLastLine);
+    g_KeyboardParam.isNewlineAllowed = !(lines->GetLineStartChecked(lines->m_LineNum - 1) >= 0 || isLastLine);
 }
 
 // (inline) the header follows the changes of its text before the name; the colors of the name
@@ -295,9 +300,9 @@ inline void lyt::TextAreaMail::UpdateHeader(s32 cursor)
     bool isAfterName = false;
     if (m_HeaderCursorPart == HEADER_AFTER_NAME && m_pMail->receiverNameIndent + m_NameLength == cursor) {
         isAfterName = true;
-        sys::g_pTextManager->m_Unknown0x90 = cursor;
+        g_pTextManager->m_Unknown0x90 = cursor;
     }
-    sys::g_pTextManager->m_Unknown0x94 = isAfterName;
+    g_pTextManager->m_Unknown0x94 = isAfterName;
     // the name has the highlight color
     if (m_pMail->receiverNameIndent != 0) {
         m_ColorBounds[0] = 0;
@@ -314,9 +319,9 @@ inline void lyt::TextAreaMail::UpdateNewlineAllowed(sys::LineManager* lines, s32
     const bool isLastLine = lines->GetLineOfIndex(cursor, NULL) == lines->m_LineNum - 1;
     const bool isFull = lines->GetLineStartChecked(lines->m_LineNum - 1) >= 0;
     if (m_Mode != MODE_BODY) {
-        sys::g_KeyboardParam.isNewlineAllowed = false;
+        g_KeyboardParam.isNewlineAllowed = false;
     } else {
-        sys::g_KeyboardParam.isNewlineAllowed = !(isFull || isLastLine);
+        g_KeyboardParam.isNewlineAllowed = !(isFull || isLastLine);
     }
 }
 
@@ -331,13 +336,15 @@ inline f32 lyt::TextArea::DecorX(s32 variant, f32 x, f32 maskedX)
 
 inline void lyt::TextArea::BuildDrawText(s32 cursor, s32 variant)
 {
-    sys::TextManager* manager = sys::g_pTextManager;
+    sys::TextManager* manager = g_pTextManager;
     sys::LineManager* lines = sys::GetLineManager();
     const s32 cursorLine = GetCursorLine();
     const s32 compositionLength = manager->m_CompositionLength;
     const s32 cellPhoneIndex = manager->m_pCellPhoneInput != NULL && manager->m_Cursor > 0 ? manager->m_Cursor - 1 : -1;
-    const s32 selectionStart = manager->m_SelectionAnchor <= manager->m_Cursor ? manager->m_SelectionAnchor : manager->m_Cursor;
-    const s32 selectionEnd = manager->m_SelectionAnchor <= manager->m_Cursor ? manager->m_Cursor : manager->m_SelectionAnchor;
+    const s32 selectionStart =
+        manager->m_SelectionAnchor <= manager->m_Cursor ? manager->m_SelectionAnchor : manager->m_Cursor;
+    const s32 selectionEnd =
+        manager->m_SelectionAnchor <= manager->m_Cursor ? manager->m_Cursor : manager->m_SelectionAnchor;
     s32 selectionLength = 0;
     if (manager->m_IsSelecting) {
         selectionLength = selectionEnd - selectionStart;
@@ -395,7 +402,8 @@ inline void lyt::TextArea::BuildDrawText(s32 cursor, s32 variant)
             m_pCursor->SetEnabled(true);
             nw::lyt::Pane* pane = m_pCursorPane;
             const f32 px = std::floor(DecorX(variant, x, maskedX) + 0.5f);
-            const f32 py = std::floor(m_LineTop - row * (m_pTextBox->m_FontSize.height + m_pTextBox->m_LineSpace) + 0.5f);
+            const f32 py =
+                std::floor(m_LineTop - row * (m_pTextBox->m_FontSize.height + m_pTextBox->m_LineSpace) + 0.5f);
             pane->SetTranslate(nn::math::VEC3(px, py, 0.0f));
             m_pCursorMSPane->SetVisible(false);
         }
@@ -407,7 +415,9 @@ inline void lyt::TextArea::BuildDrawText(s32 cursor, s32 variant)
                 if (start + compositionLength == index) {
                     nw::lyt::Pane* pane = m_pRomanDecorPanes[row];
                     const f32 height = pane->m_Size.height;
-                    pane->m_Size = nw::lyt::Size(std::floor(DecorX(variant, x, maskedX) - m_Writer.m_CharSpace - pane->m_Translate.x + 0.5f), height);
+                    pane->m_Size =
+                        nw::lyt::Size(std::floor(DecorX(variant, x, maskedX) - m_Writer.m_CharSpace -
+                                                 pane->m_Translate.x + 0.5f), height);
                 }
             } else if (start <= index && index < start + compositionLength) {
                 decor->SetEnabled(true);
@@ -425,7 +435,9 @@ inline void lyt::TextArea::BuildDrawText(s32 cursor, s32 variant)
                 if (index == selectionEnd) {
                     nw::lyt::Pane* pane = m_pSelectDecorPanes[row];
                     const f32 height = pane->m_Size.height;
-                    pane->m_Size = nw::lyt::Size(std::floor(DecorX(variant, x, maskedX) - m_Writer.m_CharSpace - pane->m_Translate.x + 0.5f), height);
+                    pane->m_Size =
+                        nw::lyt::Size(std::floor(DecorX(variant, x, maskedX) - m_Writer.m_CharSpace -
+                                                 pane->m_Translate.x + 0.5f), height);
                 }
             } else if (index >= selectionStart && selectionEnd > index) {
                 decor->SetEnabled(true);
@@ -442,7 +454,9 @@ inline void lyt::TextArea::BuildDrawText(s32 cursor, s32 variant)
                 if (column > 0 && index == cellPhoneIndex + 1) {
                     nw::lyt::Pane* pane = m_pCellPhoneDecorPane;
                     const f32 height = pane->m_Size.height;
-                    pane->m_Size = nw::lyt::Size(std::floor(DecorX(variant, x, maskedX) - m_Writer.m_CharSpace - pane->m_Translate.x + 0.5f), height);
+                    pane->m_Size =
+                        nw::lyt::Size(std::floor(DecorX(variant, x, maskedX) - m_Writer.m_CharSpace -
+                                                 pane->m_Translate.x + 0.5f), height);
                 }
             } else if (index == cellPhoneIndex) {
                 m_pCellPhoneDecor->SetEnabled(true);
@@ -524,7 +538,9 @@ inline void lyt::TextArea::BuildDrawText(s32 cursor, s32 variant)
                 nw::lyt::Pane* pane = m_pRomanDecorPanes[row];
                 const f32 height = pane->m_Size.height;
                 if (pane->m_Size.width == 0.0f) {
-                    pane->m_Size = nw::lyt::Size(std::floor(DecorX(variant, x, maskedX) - m_Writer.m_CharSpace - pane->m_Translate.x + 0.5f), height);
+                    pane->m_Size =
+                        nw::lyt::Size(std::floor(DecorX(variant, x, maskedX) - m_Writer.m_CharSpace -
+                                                 pane->m_Translate.x + 0.5f), height);
                 }
             }
             Object* selectDecor = m_pSelectDecors[row];
@@ -551,7 +567,9 @@ inline void lyt::TextArea::BuildDrawText(s32 cursor, s32 variant)
                 nw::lyt::Pane* pane = m_pCellPhoneDecorPane;
                 const f32 height = pane->m_Size.height;
                 if (pane->m_Size.width == 0.0f) {
-                    pane->m_Size = nw::lyt::Size(std::floor(DecorX(variant, x, maskedX) - m_Writer.m_CharSpace - pane->m_Translate.x + 0.5f), height);
+                    pane->m_Size =
+                        nw::lyt::Size(std::floor(DecorX(variant, x, maskedX) - m_Writer.m_CharSpace -
+                                                 pane->m_Translate.x + 0.5f), height);
                 }
             }
             // the cursor at the end of the line
@@ -559,7 +577,8 @@ inline void lyt::TextArea::BuildDrawText(s32 cursor, s32 variant)
                 m_pCursor->SetEnabled(true);
                 nw::lyt::Pane* pane = m_pCursorPane;
                 const f32 px = std::floor(DecorX(variant, x, maskedX) + 0.5f);
-                const f32 py = std::floor(m_LineTop - row * (m_pTextBox->m_FontSize.height + m_pTextBox->m_LineSpace) + 0.5f);
+                const f32 py =
+                    std::floor(m_LineTop - row * (m_pTextBox->m_FontSize.height + m_pTextBox->m_LineSpace) + 0.5f);
                 pane->SetTranslate(nn::math::VEC3(px, py, 0.0f));
                 m_pCursorMSPane->SetVisible(false);
             }
@@ -593,20 +612,20 @@ inline void lyt::TextArea::UpdateCursorAnim(s32 cursor)
     } else if (g_Unknown95F1A4 == 0) {
         m_pCursorAnim->SetPlayMode(ut::FrameController::PLAY_MODE_LOOP);
     }
-    if (sys::g_pTextManager->m_IsTextSet == true) {
+    if (g_pTextManager->m_IsTextSet == true) {
         m_State = STATE_CHANGED;
-        sys::g_pTextManager->m_IsTextSet = false;
+        g_pTextManager->m_IsTextSet = false;
     }
 }
 
 // 0x0050B56C slot 0x08
 void lyt::TextArea::Calc(bool isAnimate)
 {
-    const s32 cursor = sys::g_pTextManager->m_Cursor;
+    const s32 cursor = g_pTextManager->m_Cursor;
     BuildDrawText(cursor, VARIANT_TEXT_AREA);
     // the guide while the text is empty
-    if (m_pGuideTextBox != NULL && sys::g_KeyboardParam._unknown0x090[0] != 0) {
-        const bool isEmpty = sys::g_pTextManager->m_Length == 0;
+    if (m_pGuideTextBox != NULL && g_KeyboardParam._unknown0x090[0] != 0) {
+        const bool isEmpty = g_pTextManager->m_Length == 0;
         m_pTextBox->SetVisible(!isEmpty);
         m_pGuideTextBox->SetVisible(isEmpty);
         m_pCursor->SetEnabled(!isEmpty);
@@ -632,7 +651,7 @@ void lyt::TextArea::Calc(bool isAnimate)
 // 0x00507030 slot 0x08
 void lyt::TextAreaOneLine::Calc(bool isAnimate)
 {
-    const s32 cursor = sys::g_pTextManager->m_Cursor;
+    const s32 cursor = g_pTextManager->m_Cursor;
     BuildDrawText(cursor, VARIANT_TEXT_AREA);
     UpdateCursorAnim(cursor);
     Object::Calc(isAnimate);
@@ -662,7 +681,7 @@ void lyt::TextAreaBoard::Calc(bool isAnimate)
             g_Unknown95F1A4 = 0;
         }
     }
-    const s32 cursor = sys::g_pTextManager->m_Cursor;
+    const s32 cursor = g_pTextManager->m_Cursor;
     BuildDrawText(cursor, VARIANT_BOARD);
     UpdateCursorAnim(cursor);
     Object::Calc(isAnimate);
@@ -704,7 +723,7 @@ void lyt::TextAreaMail::Calc(bool isAnimate)
             m_pTextBox->m_TextColors[0] = m_pTextBoxes[0]->m_TextColors[0];
             m_pTextBox->m_TextColors[1] = m_pTextBoxes[0]->m_TextColors[1];
             StoreCurrentPart();
-            sys::g_LineNum = 1;
+            g_LineNum = 1;
             lines->m_LineNum = 1;
             m_pTextBox->SetTextPositionH(0);
             script::WordPtr header = Func5CCFD4(m_pMail);
@@ -725,78 +744,78 @@ void lyt::TextAreaMail::Calc(bool isAnimate)
             }
             lines->m_StartX = 76.8f - nameWidth;
             const s32 maxLength = 32 - static_cast<u32>(8.0f - m_NameLength);
-            sys::g_KeyboardParam.maxLength = maxLength;
-            sys::g_pTextManager->m_MaxLength = maxLength;
+            g_KeyboardParam.maxLength = maxLength;
+            g_pTextManager->m_MaxLength = maxLength;
             // the text of the header with the name in it
             sead::WFixedSafeString<53> text;
             text.copy(sead::SafeStringBase<wchar_t>(reinterpret_cast<const wchar_t*>(header.GetWord())), m_pMail->receiverNameIndent);
             text.overwriteAt(-1, sead::SafeStringBase<wchar_t>(reinterpret_cast<const wchar_t*>(m_Name.GetWord())), m_NameLength);
             text.overwriteAt(-1, sead::SafeStringBase<wchar_t>(reinterpret_cast<const wchar_t*>(header.GetWord()) + m_pMail->receiverNameIndent), -1);
-            script::WordPtr buffer(reinterpret_cast<char16*>(sys::g_pTextBuffer), 53);
+            script::WordPtr buffer(reinterpret_cast<char16*>(g_pTextBuffer), 53);
             buffer.Copy(script::WordCPtr(reinterpret_cast<const char16*>(text.getCString()), 53));
-            sys::g_pTextManager->SetText(sys::g_pTextBuffer, -1);
-            m_LastLength = sys::g_pTextManager->m_Length;
+            g_pTextManager->SetText(g_pTextBuffer, -1);
+            m_LastLength = g_pTextManager->m_Length;
             m_TopLine = 0;
             m_LastCursor = 0;
-            sys::g_pTextManager->SetCursor(0, true, true);
+            g_pTextManager->SetCursor(0, true, true);
             m_HeaderCursorPart = HEADER_BEFORE_NAME;
             m_Mode = MODE_HEADER;
             UpdateIndicator();
-            sys::g_pTextManager->m_Unknown0x94 = false;
-            sys::g_pTextManager->m_Unknown0x98 = 0;
+            g_pTextManager->m_Unknown0x94 = false;
+            g_pTextManager->m_Unknown0x98 = 0;
         }
     } else if (m_Page == TEXT_BOX_NUM - 1) {
         if (m_Mode != MODE_FOOTER) {
             m_pTextBox->m_TextColors[0] = m_pTextBoxes[TEXT_BOX_NUM - 1]->m_TextColors[0];
             m_pTextBox->m_TextColors[1] = m_pTextBoxes[TEXT_BOX_NUM - 1]->m_TextColors[1];
             StoreCurrentPart();
-            sys::g_KeyboardParam.maxLength = 32;
-            sys::g_pTextManager->m_MaxLength = 32;
-            sys::g_LineNum = 1;
+            g_KeyboardParam.maxLength = 32;
+            g_pTextManager->m_MaxLength = 32;
+            g_LineNum = 1;
             lines->m_LineNum = 1;
             // the signature is right-aligned
             m_pTextBox->SetTextPositionH(2);
             lines->m_StartX = 0.0f;
             script::WordPtr footer = Func5CCFB4(m_pMail);
-            script::WordPtr buffer(reinterpret_cast<char16*>(sys::g_pTextBuffer), 56);
+            script::WordPtr buffer(reinterpret_cast<char16*>(g_pTextBuffer), 56);
             buffer.Copy(footer);
-            sys::g_pTextManager->SetText(sys::g_pTextBuffer, -1);
+            g_pTextManager->SetText(g_pTextBuffer, -1);
             m_TopLine = 0;
             m_LastCursor = 0;
-            sys::g_pTextManager->SetCursor(sys::g_pTextManager->m_Length, true, true);
+            g_pTextManager->SetCursor(g_pTextManager->m_Length, true, true);
             m_Mode = MODE_FOOTER;
             UpdateIndicator();
-            sys::g_pTextManager->m_Unknown0x94 = false;
-            sys::g_pTextManager->m_Unknown0x98 = 0;
+            g_pTextManager->m_Unknown0x94 = false;
+            g_pTextManager->m_Unknown0x98 = 0;
         }
     } else if (static_cast<u32>(m_Page - 1) < TEXT_BOX_NUM - 2) {
         if (m_Mode != MODE_BODY) {
             m_pTextBox->m_TextColors[0] = m_pTextBoxes[1]->m_TextColors[0];
             m_pTextBox->m_TextColors[1] = m_pTextBoxes[1]->m_TextColors[1];
             StoreCurrentPart();
-            sys::g_KeyboardParam.maxLength = 192;
-            sys::g_pTextManager->m_MaxLength = 192;
-            sys::g_LineNum = 6;
+            g_KeyboardParam.maxLength = 192;
+            g_pTextManager->m_MaxLength = 192;
+            g_LineNum = 6;
             lines->m_LineNum = 6;
             m_pTextBox->SetTextPositionH(0);
             lines->m_StartX = 0.0f;
-            script::WordPtr buffer(reinterpret_cast<char16*>(sys::g_pTextBuffer), 197);
+            script::WordPtr buffer(reinterpret_cast<char16*>(g_pTextBuffer), 197);
             buffer.Copy(Func5CCF84(m_pMail));
-            sys::g_pTextManager->SetText(sys::g_pTextBuffer, -1);
+            g_pTextManager->SetText(g_pTextBuffer, -1);
             if (m_Mode != MODE_HEADER) {
                 m_TopLine = m_KeptTop;
             } else {
                 m_TopLine = 0;
                 m_LastCursor = 0;
             }
-            sys::g_pTextManager->SetCursor(sys::g_pTextManager->m_Length, true, true);
+            g_pTextManager->SetCursor(g_pTextManager->m_Length, true, true);
             m_Mode = MODE_BODY;
             UpdateIndicator();
-            sys::g_pTextManager->m_Unknown0x94 = false;
-            sys::g_pTextManager->m_Unknown0x98 = 1;
+            g_pTextManager->m_Unknown0x94 = false;
+            g_pTextManager->m_Unknown0x98 = 1;
         }
     }
-    const s32 cursor = sys::g_pTextManager->m_Cursor;
+    const s32 cursor = g_pTextManager->m_Cursor;
     BuildDrawText(cursor, VARIANT_MAIL);
     UpdateCursorAnim(cursor);
     Object::Calc(isAnimate);

@@ -37,7 +37,7 @@ inline SecureStream* GetStream(SecureEndPoint* pEndPoint)
 void nn::nex::JobConnectSecureEndPoint::OnCallCompleted(nn::nex::CallContext* pContext, const nn::nex::UserContext* pUserContext)
 {
     JobConnectSecureEndPoint* pJob = static_cast<JobConnectSecureEndPoint*>(pUserContext->m_pPointer);
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (pJob->m_State == STATE_SUSPENDED) {
         pJob->SetReadyState();
     }
@@ -194,7 +194,7 @@ void nn::nex::JobConnectSecureEndPoint::InitializeBufferRequest()
 void nn::nex::JobConnectSecureEndPoint::OnConnectCompleted(nn::nex::CallContext* pContext, const nn::nex::UserContext* pUserContext)
 {
     JobConnectSecureEndPoint* pJob = static_cast<JobConnectSecureEndPoint*>(pUserContext->m_pPointer);
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (pContext->m_State != CallContext::STATE_SUCCESS) {
         pJob->m_Result = qResult(RESULT_TRANSPORT_FAILURE);
     } else {
@@ -299,7 +299,7 @@ nn::nex::JobConnectSecureEndPoint::JobConnectSecureEndPoint(nn::nex::SecureEndPo
 // 0x003B3778 (deleting dtor)
 nn::nex::JobConnectSecureEndPoint::~JobConnectSecureEndPoint()
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (m_pConnectJob != NULL) {
         m_pConnectJob->ReleaseRef();
         m_pConnectJob = NULL;

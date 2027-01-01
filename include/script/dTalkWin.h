@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "nn/math/math_Vector2.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dMsgWindow.h"
 #include "nw/lyt/lyt_Pane.h"
 #include "nw/lyt/lyt_TextBox.h"
@@ -54,7 +54,7 @@ public:
         }
 
         nw::lyt::Pane* pPane;     // 0x00
-        nn::math::VEC3 base;      // 0x04 the translation of the pane at rest
+        ssys::ma::Vec3 base;      // 0x04 the translation of the pane at rest
         u8 state;                 // 0x10 the parameter set (STATE_NONE: resting)
         nn::math::VEC2 offset;    // 0x14
         nn::math::VEC2 velocity;  // 0x1C

@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "nw/os/os_IAllocator.h"
+#include "nw/ut/ut_TypeInfo.h"
 
 namespace nw {
 namespace gfx {
@@ -9,15 +10,7 @@ namespace gfx {
 const u32 RESULT_SUCCESS = 0;
 const u32 RESULT_FAILURE_MASK = 0x80000000;
 
-// The runtime type of a gfx object: GetRuntimeTypeInfo returns the address of a static object per
-// class, which points to the one of the base class (the root: NULL). Each file sets its objects
-// in its static initializer. Struct and member names are ours.
-struct TypeInfo
-{
-    explicit TypeInfo(const TypeInfo* parent) : pParent(parent) {}
-
-    const TypeInfo* pParent; // 0x0
-};
+using ut::TypeInfo;
 
 // RTTI N2nw3gfx9GfxObjectE @ 0x008D082C
 // The base of the gfx objects: they remember the allocator of their memory. The deleting

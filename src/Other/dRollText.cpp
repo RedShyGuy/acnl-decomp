@@ -1,4 +1,5 @@
 #include "Other/dRollText.h"
+#include "ssys/ma/dVec3.h"
 
 #include "nw/lyt/lyt_Pane.h"
 #include "ssys/ma/lyt/dLayoutMgr.h"
@@ -43,15 +44,15 @@ void RollText::State_Idle()
 void RollText::State_Move()
 {
     nw::lyt::Pane* root = m_Layout.GetRootPane();
-    const nn::math::VEC3 translate = root->m_Translate;
+    const ssys::ma::Vec3 translate = root->m_Translate;
     if (translate.y > END_Y) {
-        ChangeInline(&RollText::State_Idle);
+        Change(&RollText::State_Idle);
         return;
     }
     if (s_FadeOutY < translate.y) {
         m_FadeOutAnim.IncreaseFrame();
     }
-    root->SetTranslate(nn::math::VEC3(translate.x, translate.y + s_Speed, translate.z));
+    root->SetTranslate(ssys::ma::Vec3(translate.x, translate.y + s_Speed, translate.z));
     m_Layout.Animate();
 }
 

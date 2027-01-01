@@ -26,8 +26,8 @@ inline void AcNpcSpResetsan::TalkRecept::SetName()
 
 inline void AcNpcSpResetsan::BeginExit()
 {
-    m_Action.RequestState13(0, HumanAnimName::MOL_GND_1, 2, 0.0f, g_Unknown8816A4, 0);
-    SeadParticle::Start(PARTICLE_CG_NPC_RESETLEAVE, reinterpret_cast<const nn::math::VEC3*>(&m_Position),
+    m_Action.RequestState13(0, HumanAnimName::MOL_GND_1, 0.0f, g_Unknown8816A4, 2, 0);
+    SeadParticle::Start(PARTICLE_CG_NPC_RESETLEAVE, reinterpret_cast<const ssys::ma::Vec3*>(&m_Position),
                         &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
     m_Audio.StartSound(SE_ACT_RESET_EXIT);
 }

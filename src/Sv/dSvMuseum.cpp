@@ -26,51 +26,6 @@
 #include "Sv/dSvDayChange.h"
 
 namespace {
-// (inline) the place of an item of a donated kind in the arrays (-1 for other kinds)
-inline s32 GetFirstPlace(u8 kind)
-{
-    switch (kind) {
-    case item::KIND_FOSSIL:
-        return SvMuseum::FOSSIL_FIRST;
-    case item::KIND_INSECT:
-        return SvMuseum::INSECT_FIRST;
-    case item::KIND_FISH:
-        return SvMuseum::FISH_FIRST;
-    case item::KIND_DIVE_FISH:
-        return SvMuseum::DIVE_FISH_FIRST;
-    case item::KIND_PICTURE:
-        return SvMuseum::PICTURE_FIRST;
-    case item::KIND_SCULPTURE:
-        return SvMuseum::SCULPTURE_FIRST;
-    }
-    return -1;
-}
-
-// (inline) all items of a kind are donated
-inline bool IsKindComplete(const SvMuseum* museum, u8 kind, u32 count)
-{
-    for (u32 i = 0; i < count; i++) {
-        const SvFgName item(kind, i);
-        if (museum->GetDonor(item) == 0) {
-            return false;
-        }
-    }
-    return true;
-}
-
-// (inline) the number of donated items of a kind
-inline s32 CountDonated(const SvMuseum* museum, u8 kind, u32 count)
-{
-    s32 donated = 0;
-    for (u32 i = 0; i < count; i++) {
-        const SvFgName item(kind, i);
-        if (museum->GetDonor(item) != 0) {
-            donated++;
-        }
-    }
-    return donated;
-}
-
 // (inline) the percentage of donated items: at least 1 once something is donated, at most 100
 inline s32 ToPercent(s32 donated, s32 total)
 {
@@ -83,38 +38,48 @@ inline s32 ToPercent(s32 donated, s32 total)
     }
     return percent;
 }
-
-// (inline) the donor of the items of a kind of a player is replaced
-inline void RemoveDonor(SvMuseum* museum, u8 kind, u32 count, u32 donor)
-{
-    for (u32 i = 0; i < count; i++) {
-        const SvFgName item(kind, i);
-        if (museum->GetDonor(item) == donor) {
-            museum->SetFormerDonor(item);
-        }
-    }
-}
-
-// (inline) the item gets the donor and the date of today
-inline void SetDonation(SvMuseum* museum, u32 place)
-{
-    museum->donations[place] = SvGetPlayerSaveNo() + 1;
-    SvDate date;
-    event::Func30F6DC(&date, time::GetCurrentDate());
-    museum->donationDates[place] = date;
-}
 } // namespace
 
 // 0x006BCCBC (name is ours)
 void SvMuseum::RemovePlayer(u32 saveNo)
 {
     const u32 donor = (saveNo & 3) + 1;
-    RemoveDonor(this, item::KIND_FOSSIL, 67, donor);
-    RemoveDonor(this, item::KIND_FISH, 72, donor);
-    RemoveDonor(this, item::KIND_DIVE_FISH, 30, donor);
-    RemoveDonor(this, item::KIND_INSECT, 72, donor);
-    RemoveDonor(this, item::KIND_PICTURE, 25, donor);
-    RemoveDonor(this, item::KIND_SCULPTURE, 8, donor);
+    for (u32 i = 0; i < FOSSIL_NUM; i++) {
+        const SvFgName item(item::KIND_FOSSIL, i);
+        if (GetDonor(item) == donor) {
+            SetFormerDonor(item);
+        }
+    }
+    for (u32 i = 0; i < FISH_NUM; i++) {
+        const SvFgName item(item::KIND_FISH, i);
+        if (GetDonor(item) == donor) {
+            SetFormerDonor(item);
+        }
+    }
+    for (u32 i = 0; i < DIVE_FISH_NUM; i++) {
+        const SvFgName item(item::KIND_DIVE_FISH, i);
+        if (GetDonor(item) == donor) {
+            SetFormerDonor(item);
+        }
+    }
+    for (u32 i = 0; i < INSECT_NUM; i++) {
+        const SvFgName item(item::KIND_INSECT, i);
+        if (GetDonor(item) == donor) {
+            SetFormerDonor(item);
+        }
+    }
+    for (u32 i = 0; i < PICTURE_NUM; i++) {
+        const SvFgName item(item::KIND_PICTURE, i);
+        if (GetDonor(item) == donor) {
+            SetFormerDonor(item);
+        }
+    }
+    for (u32 i = 0; i < SCULPTURE_NUM; i++) {
+        const SvFgName item(item::KIND_SCULPTURE, i);
+        if (GetDonor(item) == donor) {
+            SetFormerDonor(item);
+        }
+    }
     for (u32 i = 0; i < 4; i++) {
         SvMuseumExhibit* exhibit = &exhibits[i];
         if (exhibit->playerIndex == static_cast<s32>(saveNo)) {
@@ -141,62 +106,32 @@ const SvMuseumExhibit* SvMuseum::GetExhibit(u8 index) const
     return &exhibits[index];
 }
 
-// 0x0070CCD8 (name is ours)
-bool SvMuseumExhibit::HasOwner() const
-{
-    return playerIndex >= 0;
-}
-
-// 0x001B65D8 (name is ours)
-char16* SvMuseumExhibit::GetTitle()
-{
-    return exhibitTitle;
-}
-
-// 0x0070CCE8 (name is ours)
-const char16* SvMuseumExhibit::GetTitle() const
-{
-    return exhibitTitle;
-}
-
-// 0x001B65BC (name is ours)
-script::WordPtrSv SvMuseumExhibit::MakeTitleWordPtr(char16* title)
-{
-    return script::WordPtrSv(title, TITLE_LENGTH);
-}
-
-// 0x0070CD8C (name is ours)
-script::WordCPtrSv SvMuseumExhibit::MakeTitleWordCPtr(const char16* title)
-{
-    return script::WordCPtrSv(title, TITLE_LENGTH);
-}
-
 // 0x006BCF04 (name is ours)
 void SvMuseum::ClearDonations()
 {
-    for (s32 i = 0; i < 67; i++) {
-        donationDates[FOSSIL_FIRST + i] = SvDate();
-        donations[FOSSIL_FIRST + i] = 0;
+    for (s32 i = 0; i < FOSSIL_NUM; i++) {
+        fossilDates[i].Clear();
+        fossilDonors[i] = 0;
     }
-    for (s32 i = 0; i < 72; i++) {
-        donationDates[FISH_FIRST + i] = SvDate();
-        donations[FISH_FIRST + i] = 0;
+    for (s32 i = 0; i < FISH_NUM; i++) {
+        fishDates[i].Clear();
+        fishDonors[i] = 0;
     }
-    for (s32 i = 0; i < 30; i++) {
-        donationDates[DIVE_FISH_FIRST + i] = SvDate();
-        donations[DIVE_FISH_FIRST + i] = 0;
+    for (s32 i = 0; i < DIVE_FISH_NUM; i++) {
+        diveFishDates[i].Clear();
+        diveFishDonors[i] = 0;
     }
-    for (s32 i = 0; i < 72; i++) {
-        donationDates[INSECT_FIRST + i] = SvDate();
-        donations[INSECT_FIRST + i] = 0;
+    for (s32 i = 0; i < INSECT_NUM; i++) {
+        insectDates[i].Clear();
+        insectDonors[i] = 0;
     }
-    for (s32 i = 0; i < 25; i++) {
-        donationDates[PICTURE_FIRST + i] = SvDate();
-        donations[PICTURE_FIRST + i] = 0;
+    for (s32 i = 0; i < PICTURE_NUM; i++) {
+        pictureDates[i].Clear();
+        pictureDonors[i] = 0;
     }
-    for (s32 i = 0; i < 8; i++) {
-        donationDates[SCULPTURE_FIRST + i] = SvDate();
-        donations[SCULPTURE_FIRST + i] = 0;
+    for (s32 i = 0; i < SCULPTURE_NUM; i++) {
+        sculptureDates[i].Clear();
+        sculptureDonors[i] = 0;
     }
 }
 
@@ -216,9 +151,25 @@ void SvMuseum::SetFormerDonor(const SvFgName& item)
     if (!HasPlace(kind, index)) {
         return;
     }
-    const s32 first = GetFirstPlace(kind);
-    if (first >= 0) {
-        donations[first + index] = DONOR_FORMER;
+    switch (kind) {
+    case item::KIND_FOSSIL:
+        fossilDonors[index] = DONOR_FORMER;
+        break;
+    case item::KIND_INSECT:
+        insectDonors[index] = DONOR_FORMER;
+        break;
+    case item::KIND_FISH:
+        fishDonors[index] = DONOR_FORMER;
+        break;
+    case item::KIND_DIVE_FISH:
+        diveFishDonors[index] = DONOR_FORMER;
+        break;
+    case item::KIND_PICTURE:
+        pictureDonors[index] = DONOR_FORMER;
+        break;
+    case item::KIND_SCULPTURE:
+        sculptureDonors[index] = DONOR_FORMER;
+        break;
     }
 }
 
@@ -249,35 +200,41 @@ void SvMuseum::Donate(const SvFgName& item)
     }
     switch (kind) {
     case item::KIND_FOSSIL:
-        SetDonation(this, FOSSIL_FIRST + index);
-        IsKindComplete(this, item::KIND_FOSSIL, 67);
+        fossilDonors[index] = SvGetPlayerSaveNo() + 1;
+        fossilDates[index] = SvDate(time::GetCurrentDate());
+        IsFossilComplete();
         break;
     case item::KIND_INSECT:
-        SetDonation(this, INSECT_FIRST + index);
-        IsKindComplete(this, item::KIND_INSECT, 72);
+        insectDonors[index] = SvGetPlayerSaveNo() + 1;
+        insectDates[index] = SvDate(time::GetCurrentDate());
+        IsInsectComplete();
         break;
     case item::KIND_FISH:
-        SetDonation(this, FISH_FIRST + index);
+        fishDonors[index] = SvGetPlayerSaveNo() + 1;
+        fishDates[index] = SvDate(time::GetCurrentDate());
         IsFishComplete();
         break;
     case item::KIND_DIVE_FISH:
-        SetDonation(this, DIVE_FISH_FIRST + index);
+        diveFishDonors[index] = SvGetPlayerSaveNo() + 1;
+        diveFishDates[index] = SvDate(time::GetCurrentDate());
         IsFishComplete();
         break;
     case item::KIND_PICTURE:
-        SetDonation(this, PICTURE_FIRST + index);
+        pictureDonors[index] = SvGetPlayerSaveNo() + 1;
+        pictureDates[index] = SvDate(time::GetCurrentDate());
         IsArtComplete();
         break;
     case item::KIND_SCULPTURE:
-        SetDonation(this, SCULPTURE_FIRST + index);
+        sculptureDonors[index] = SvGetPlayerSaveNo() + 1;
+        sculptureDates[index] = SvDate(time::GetCurrentDate());
         IsArtComplete();
         break;
     default:
         return;
     }
     // (the whole museum; what followed was removed)
-    if (IsArtComplete() && IsFishComplete() && IsKindComplete(this, item::KIND_INSECT, 72)) {
-        IsKindComplete(this, item::KIND_FOSSIL, 67);
+    if (IsArtComplete() && IsFishComplete() && IsInsectComplete()) {
+        IsFossilComplete();
     }
 }
 
@@ -289,11 +246,21 @@ u8 SvMuseum::GetDonor(const SvFgName& item) const
     if (!HasPlace(kind, index)) {
         return 0;
     }
-    const s32 first = GetFirstPlace(kind);
-    if (first < 0) {
-        return 0;
+    switch (kind) {
+    case item::KIND_FOSSIL:
+        return fossilDonors[index];
+    case item::KIND_INSECT:
+        return insectDonors[index];
+    case item::KIND_FISH:
+        return fishDonors[index];
+    case item::KIND_DIVE_FISH:
+        return diveFishDonors[index];
+    case item::KIND_PICTURE:
+        return pictureDonors[index];
+    case item::KIND_SCULPTURE:
+        return sculptureDonors[index];
     }
-    return donations[first + index];
+    return 0;
 }
 
 // 0x0076D8A8 (name is ours)
@@ -308,11 +275,52 @@ bool SvMuseum::IsDonated(u8 kind, u32 index) const
     if (!HasPlace(kind, index)) {
         return false;
     }
-    const s32 first = GetFirstPlace(kind);
-    if (first < 0) {
-        return false;
+    u8 donor = 0;
+    switch (kind) {
+    case item::KIND_FOSSIL:
+        donor = fossilDonors[index];
+        break;
+    case item::KIND_INSECT:
+        donor = insectDonors[index];
+        break;
+    case item::KIND_FISH:
+        donor = fishDonors[index];
+        break;
+    case item::KIND_DIVE_FISH:
+        donor = diveFishDonors[index];
+        break;
+    case item::KIND_PICTURE:
+        donor = pictureDonors[index];
+        break;
+    case item::KIND_SCULPTURE:
+        donor = sculptureDonors[index];
+        break;
     }
-    return donations[first + index] != 0;
+    return donor != 0;
+}
+
+// 0x0076DD84 (name is ours)
+SvDate SvMuseum::GetDonationDate(const SvFgName& item) const
+{
+    const u8 kind = item.GetKind();
+    const s32 index = item::GetIndex(item);
+    if (HasPlace(kind, index)) {
+        switch (kind) {
+        case item::KIND_FOSSIL:
+            return fossilDates[index];
+        case item::KIND_INSECT:
+            return insectDates[index];
+        case item::KIND_FISH:
+            return fishDates[index];
+        case item::KIND_DIVE_FISH:
+            return diveFishDates[index];
+        case item::KIND_PICTURE:
+            return pictureDates[index];
+        case item::KIND_SCULPTURE:
+            return sculptureDates[index];
+        }
+    }
+    return SvDate(2012, 1, 1);
 }
 
 // 0x0076E730 (name is ours)
@@ -338,181 +346,215 @@ bool SvMuseum::HasPlace(u8 kind, u32 index) const
 // 0x0076D8D4 (name is ours)
 bool SvMuseum::IsFishComplete() const
 {
-    return IsKindComplete(this, item::KIND_FISH, 72) && IsKindComplete(this, item::KIND_DIVE_FISH, 30);
+    for (u32 i = 0; i < FISH_NUM; i++) {
+        const SvFgName item(item::KIND_FISH, i);
+        if (!IsDonated(item)) {
+            return false;
+        }
+    }
+    for (u32 i = 0; i < DIVE_FISH_NUM; i++) {
+        const SvFgName item(item::KIND_DIVE_FISH, i);
+        if (!IsDonated(item)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 // 0x0076E150 (name is ours)
 bool SvMuseum::IsArtComplete() const
 {
-    return IsKindComplete(this, item::KIND_PICTURE, 25) && IsKindComplete(this, item::KIND_SCULPTURE, 8);
+    for (u32 i = 0; i < PICTURE_NUM; i++) {
+        const SvFgName item(item::KIND_PICTURE, i);
+        if (!IsDonated(item)) {
+            return false;
+        }
+    }
+    for (u32 i = 0; i < SCULPTURE_NUM; i++) {
+        const SvFgName item(item::KIND_SCULPTURE, i);
+        if (!IsDonated(item)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 // 0x0076DE84 (name is ours)
 bool SvMuseum::IsInsectComplete() const
 {
-    return IsKindComplete(this, item::KIND_INSECT, 72);
+    for (u32 i = 0; i < INSECT_NUM; i++) {
+        const SvFgName item(item::KIND_INSECT, i);
+        if (!IsDonated(item)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 // 0x0076DD28 (name is ours)
 bool SvMuseum::IsFossilComplete() const
 {
-    return IsKindComplete(this, item::KIND_FOSSIL, 67);
+    for (u32 i = 0; i < FOSSIL_NUM; i++) {
+        const SvFgName item(item::KIND_FOSSIL, i);
+        if (!IsDonated(item)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 // 0x0076E230 (name is ours)
 s32 SvMuseum::GetFishPercent() const
 {
-    const s32 donated = CountDonated(this, item::KIND_FISH, 72) + CountDonated(this, item::KIND_DIVE_FISH, 30);
-    return ToPercent(donated, 102);
+    s32 donated = 0;
+    for (u32 i = 0; i < FISH_NUM; i++) {
+        const SvFgName item(item::KIND_FISH, i);
+        if (IsDonated(item)) {
+            donated++;
+        }
+    }
+    for (u32 i = 0; i < DIVE_FISH_NUM; i++) {
+        const SvFgName item(item::KIND_DIVE_FISH, i);
+        if (IsDonated(item)) {
+            donated++;
+        }
+    }
+    return ToPercent(donated, FISH_NUM + DIVE_FISH_NUM);
 }
 
 // 0x0076E4C8 (name is ours)
 s32 SvMuseum::GetInsectPercent() const
 {
-    return ToPercent(CountDonated(this, item::KIND_INSECT, 72), 72);
+    s32 donated = 0;
+    for (u32 i = 0; i < INSECT_NUM; i++) {
+        const SvFgName item(item::KIND_INSECT, i);
+        if (IsDonated(item)) {
+            donated++;
+        }
+    }
+    return ToPercent(donated, INSECT_NUM);
 }
 
 // 0x0076E44C (name is ours)
 s32 SvMuseum::GetFossilPercent() const
 {
-    return ToPercent(CountDonated(this, item::KIND_FOSSIL, 67), 67);
+    s32 donated = 0;
+    for (u32 i = 0; i < FOSSIL_NUM; i++) {
+        const SvFgName item(item::KIND_FOSSIL, i);
+        if (IsDonated(item)) {
+            donated++;
+        }
+    }
+    return ToPercent(donated, FOSSIL_NUM);
 }
 
 // 0x0076E5CC (name is ours)
 s32 SvMuseum::GetArtPercent() const
 {
-    const s32 donated = CountDonated(this, item::KIND_PICTURE, 25) + CountDonated(this, item::KIND_SCULPTURE, 8);
-    return ToPercent(donated, 33);
-}
-
-// 0x001B63C4 (name is ours)
-SvMyDesign* SvMuseumExhibit::GetPoster()
-{
-    return &exhibitPoster;
-}
-
-// 0x001B63CC (name is ours)
-void SvMuseumExhibit::SetPlayerIndex(s8 index)
-{
-    playerIndex = index;
-}
-
-// 0x001B63DC (name is ours)
-void SvMuseumExhibit::SetDefault()
-{
-    playerIndex = -1;
-    museumRoom.Clear();
-    exhibitPoster.Clear();
-    std::memset(exhibitTitle, 0, sizeof(exhibitTitle));
-    {
-        const SvFgName wall(static_cast<SvFgName::ID>(SvFgName::NAME_EXHIBIT_ROOM_WALL));
-        const SvFgName floor(static_cast<SvFgName::ID>(SvFgName::NAME_EXHIBIT_ROOM_FLOOR));
-        museumRoom.SetWallpaper(wall);
-        museumRoom.SetFlooring(floor);
-    }
-    exhibitPoster.ResetToTemplate(19);
-    UpdateDesignTexturesEntry(&exhibitPoster);
-    {
-        script::WordRes word;
-        script::StrMgr::s_pInstance->Find(&word, "STR_Common", STR_COMMON_NO_TITLE);
-        script::WordPtrSv title(exhibitTitle, TITLE_LENGTH);
-        static_cast<script::IWord&>(title).Copy(word);
-    }
-    const SvFgName wall(static_cast<SvFgName::ID>(SvFgName::NAME_EXHIBIT_ROOM_WALL));
-    const SvFgName floor(static_cast<SvFgName::ID>(SvFgName::NAME_EXHIBIT_ROOM_FLOOR));
-    museumRoom.SetWallpaper(wall);
-    museumRoom.SetFlooring(floor);
-    museumRoom.flags.roomSize = 4;
-}
-
-// 0x001B6538 (name is ours)
-void SvMuseumExhibit::Clear()
-{
-    playerIndex = -1;
-    museumRoom.Clear();
-    exhibitPoster.Clear();
-    char16* title = exhibitTitle;
-    std::memset(title, 0, sizeof(exhibitTitle));
-    const SvFgName wall(static_cast<SvFgName::ID>(SvFgName::NAME_EXHIBIT_ROOM_WALL));
-    const SvFgName floor(static_cast<SvFgName::ID>(SvFgName::NAME_EXHIBIT_ROOM_FLOOR));
-    museumRoom.SetWallpaper(wall);
-    museumRoom.SetFlooring(floor);
-}
-
-// 0x001B65E4 (name is ours)
-SvMuseumExhibit::SvMuseumExhibit()
-{
-    Clear();
-}
-
-// 0x001B63D4 (name is ours)
-SvRoom* SvMuseumExhibit::GetRoom()
-{
-    return &museumRoom;
-}
-
-namespace {
-// (inline) an item of the kind (index 0..num-1) that is shown in the room has a donation
-inline bool HasDonationOfKindInRoom(const SvMuseum* museum, u8 kind, u32 num, u8 room)
-{
-    for (u32 i = 0; i < num; i++) {
-        const SvFgName item(kind, i);
-        if (item.GetMuseumRoomOfItem() == room && museum->GetDonor(item) != 0) {
-            return true;
+    s32 donated = 0;
+    for (u32 i = 0; i < PICTURE_NUM; i++) {
+        const SvFgName item(item::KIND_PICTURE, i);
+        if (IsDonated(item)) {
+            donated++;
         }
     }
-    return false;
+    for (u32 i = 0; i < SCULPTURE_NUM; i++) {
+        const SvFgName item(item::KIND_SCULPTURE, i);
+        if (IsDonated(item)) {
+            donated++;
+        }
+    }
+    return ToPercent(donated, PICTURE_NUM + SCULPTURE_NUM);
 }
 
-// (inline) the number of donated items of a kind (as in dSvMuseum.cpp)
-inline u32 CountDonatedOfKind(const SvMuseum* museum, u8 kind, u32 count)
+// 0x00305B98 (name is ours)
+u32 SvMuseum::CountDonatedInsects() const
 {
     u32 donated = 0;
-    for (u32 i = 0; i < count; i++) {
-        const SvFgName item(kind, i);
-        if (museum->GetDonor(item) != 0) {
+    for (u32 i = 0; i < INSECT_NUM; i++) {
+        const SvFgName item(item::KIND_INSECT, i);
+        if (IsDonated(item)) {
             donated++;
         }
     }
     return donated;
 }
-} // namespace
-
-// 0x00305B98 (name is ours)
-u32 SvMuseum::CountDonatedInsects() const
-{
-    return CountDonatedOfKind(this, item::KIND_INSECT, 72);
-}
 
 // 0x00305BEC (name is ours)
 u32 SvMuseum::CountDonatedFish() const
 {
-    const u32 fish = CountDonatedOfKind(this, item::KIND_FISH, 72);
-    return fish + CountDonatedOfKind(this, item::KIND_DIVE_FISH, 30);
+    u32 donated = 0;
+    for (u32 i = 0; i < FISH_NUM; i++) {
+        const SvFgName item(item::KIND_FISH, i);
+        if (IsDonated(item)) {
+            donated++;
+        }
+    }
+    for (u32 i = 0; i < DIVE_FISH_NUM; i++) {
+        const SvFgName item(item::KIND_DIVE_FISH, i);
+        if (IsDonated(item)) {
+            donated++;
+        }
+    }
+    return donated;
 }
 
 // 0x00305C84 (name is ours)
 u32 SvMuseum::CountDonatedFossils() const
 {
-    return CountDonatedOfKind(this, item::KIND_FOSSIL, 67);
+    u32 donated = 0;
+    for (u32 i = 0; i < FOSSIL_NUM; i++) {
+        const SvFgName item(item::KIND_FOSSIL, i);
+        if (IsDonated(item)) {
+            donated++;
+        }
+    }
+    return donated;
 }
 
 // 0x0076DEE0
 bool SvMuseum::HasDonationInRoom(u8 room)
 {
     if (room >= stage::NAME_MUSEUM_INSECT_0 && room < stage::NAME_MUSEUM_INSECT_0 + 3) {
-        return HasDonationOfKindInRoom(this, item::KIND_INSECT, 72, room);
-    }
-    if (room >= stage::NAME_MUSEUM_FISH_0 && room < stage::NAME_MUSEUM_FISH_0 + 3) {
-        return HasDonationOfKindInRoom(this, item::KIND_FISH, 72, room) ||
-               HasDonationOfKindInRoom(this, item::KIND_DIVE_FISH, 30, room);
-    }
-    if (room >= stage::NAME_MUSEUM_FOSSIL_0 && room < stage::NAME_MUSEUM_FOSSIL_0 + 3) {
-        return HasDonationOfKindInRoom(this, item::KIND_FOSSIL, 67, room);
-    }
-    if (room >= stage::NAME_MUSEUM_PICTURE_0 && room < stage::NAME_MUSEUM_PICTURE_0 + 2) {
-        return HasDonationOfKindInRoom(this, item::KIND_PICTURE, 25, room) ||
-               HasDonationOfKindInRoom(this, item::KIND_SCULPTURE, 8, room);
+        for (u32 i = 0; i < INSECT_NUM; i++) {
+            const SvFgName item(item::KIND_INSECT, i);
+            if (item.GetMuseumRoomOfItem() == room && IsDonated(item)) {
+                return true;
+            }
+        }
+    } else if (room >= stage::NAME_MUSEUM_FISH_0 && room < stage::NAME_MUSEUM_FISH_0 + 3) {
+        for (u32 i = 0; i < FISH_NUM; i++) {
+            const SvFgName item(item::KIND_FISH, i);
+            if (item.GetMuseumRoomOfItem() == room && IsDonated(item)) {
+                return true;
+            }
+        }
+        for (u32 i = 0; i < DIVE_FISH_NUM; i++) {
+            const SvFgName item(item::KIND_DIVE_FISH, i);
+            if (item.GetMuseumRoomOfItem() == room && IsDonated(item)) {
+                return true;
+            }
+        }
+    } else if (room >= stage::NAME_MUSEUM_FOSSIL_0 && room < stage::NAME_MUSEUM_FOSSIL_0 + 3) {
+        for (u32 i = 0; i < FOSSIL_NUM; i++) {
+            const SvFgName item(item::KIND_FOSSIL, i);
+            if (item.GetMuseumRoomOfItem() == room && IsDonated(item)) {
+                return true;
+            }
+        }
+    } else if (room >= stage::NAME_MUSEUM_PICTURE_0 && room < stage::NAME_MUSEUM_PICTURE_0 + 2) {
+        for (u32 i = 0; i < PICTURE_NUM; i++) {
+            const SvFgName item(item::KIND_PICTURE, i);
+            if (item.GetMuseumRoomOfItem() == room && IsDonated(item)) {
+                return true;
+            }
+        }
+        for (u32 i = 0; i < SCULPTURE_NUM; i++) {
+            const SvFgName item(item::KIND_SCULPTURE, i);
+            if (item.GetMuseumRoomOfItem() == room && IsDonated(item)) {
+                return true;
+            }
+        }
     }
     return false;
 }

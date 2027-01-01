@@ -50,20 +50,10 @@ u32 SvNpcRef::GetNpcGender() const
     return personality <= 7 ? 1 : 2;
 }
 
-namespace {
-// (IsSameTownId 0x002FF684, which ARMCC inlines here)
-inline bool IsSameTownIdInline(const SvTownId* town, const SvTownId* other)
-{
-    return town->tid == other->tid && town->region == other->region &&
-           std::memcmp(town->dataTownName, other->dataTownName, sizeof(town->dataTownName)) == 0;
-}
-} // namespace
-
 // 0x00318B64 (the same villager id and the same two towns)
 bool Func318B64(const SvNpcRef* a, const SvNpcRef* b)
 {
-    return a->villagerId == b->villagerId && IsSameTownIdInline(&a->townData1, &b->townData1) &&
-           IsSameTownIdInline(&a->townData2, &b->townData2);
+    return IsSameNpc(*a, *b);
 }
 
 // (a person of a letter is copied)

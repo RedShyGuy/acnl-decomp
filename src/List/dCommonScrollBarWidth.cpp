@@ -1,4 +1,5 @@
 #include "List/dCommonScrollBarWidth.h"
+#include "ssys/ma/dVec3.h"
 
 #include "List/dContentNode.h"
 #include "Other/dController.h"
@@ -20,7 +21,8 @@ void CommonScrollBarWidth::UpdateContents()
     for (ContentNode* node = static_cast<ContentNode*>(m_Contents.GetFirst()); node != NULL;
          node = static_cast<ContentNode*>(node->GetNext())) {
         nw::lyt::Pane* pane = node->m_pPane;
-        pane->SetTranslate(nn::math::VEC3(node->m_BasePosition.x - m_ScrollRemainder, pane->m_Translate.y, pane->m_Translate.z));
+        pane->SetTranslate(ssys::ma::Vec3(node->m_BasePosition.x - m_ScrollRemainder, pane->m_Translate.y,
+                                          pane->m_Translate.z));
     }
 }
 
@@ -37,8 +39,8 @@ void CommonScrollBarWidth::UpdateTouch()
         if (IsOnThumb(pos)) {
             // the thumb is grabbed
             StartDrag();
-            const nn::math::VEC3 thumb = GetGlobalPosition(m_pThumb);
-            m_GrabOffset = thumb.x - pos.x;
+            const f32 x = GetGlobalPosition(m_pThumb).x;
+            m_GrabOffset = x - pos.x;
             SoundMgr::PlaySound(SE_SYS_SCROLL_BAR_ACTIVE, GetPaneSoundPan(m_pThumb));
         } else if (IsOnBar(pos)) {
             OnTouchTrack(pos);
@@ -131,7 +133,7 @@ void CommonScrollBarWidth::OnTouchTrack(const nn::math::VEC2& pos)
 {
     m_IsTrackTouched = true;
     SoundMgr::PlaySound(SE_SYS_SCROLL_BAR_COME, m_ThumbPan);
-    const nn::math::VEC3 thumb = GetGlobalPosition(m_pThumb);
+    const ssys::ma::Vec3 thumb = GetGlobalPosition(m_pThumb);
     MoveThumb(pos.x - thumb.x);
     StartDrag();
     m_GrabOffset = 0.0f;
@@ -186,7 +188,7 @@ void CommonScrollBarWidth::Initialize(const ScrollBarDescription& desc, bool isB
 void CommonScrollBarWidth::OnDragMove(const nn::math::VEC2& pos)
 {
     const f32 x = pos.x + m_GrabOffset;
-    const nn::math::VEC3 thumb = GetGlobalPosition(m_pThumb);
+    const ssys::ma::Vec3 thumb = GetGlobalPosition(m_pThumb);
     MoveThumb(x - thumb.x);
 }
 

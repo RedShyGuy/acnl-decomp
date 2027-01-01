@@ -1,4 +1,5 @@
 #include "Ac/dAcFsFdShadow.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsCamera.h"
 #include "Bs/dBsFishFieldMgr.h"
 #include "Bs/dBsFishFieldMgrExtern.h"
@@ -91,13 +92,13 @@ inline math::Angle16 MakeAngle(s32 value)
 }
 
 // (inline) the angle against the current at position (the attribute is the direction in eighths of a turn)
-inline s16 GetAngleOfCurrent(const nn::math::VEC3& position)
+inline s16 GetAngleOfCurrent(const ssys::ma::Vec3& position)
 {
     return static_cast<s16>(static_cast<s16>(GetAttribute95E83FAt(position, FIELD_NAME_CURRENT) << 13) - 0x8000);
 }
 
 // (inline) a river part a fish can swim in at position: a water part 1 or 3 no more than 32 above or below y
-inline bool IsRiverWaterAt(const nn::math::VEC3& position, f32 y)
+inline bool IsRiverWaterAt(const ssys::ma::Vec3& position, f32 y)
 {
     const u8 part = GetAttribute95E93EAt(position, FIELD_NAME_CURRENT);
     if (part != WATER_PART_1 && part != WATER_PART_3) {
@@ -177,9 +178,9 @@ inline bool IsSeaUnit(s32 x, s32 z)
 }
 
 // (inline) a part of the sea at position + (x, 0, z)
-inline bool IsSeaAt(const nn::math::VEC3& position, f32 x, f32 z)
+inline bool IsSeaAt(const ssys::ma::Vec3& position, f32 x, f32 z)
 {
-    const nn::math::VEC3 at(position.x + x, position.y + 0.0f, position.z + z);
+    const ssys::ma::Vec3 at(position.x + x, position.y + 0.0f, position.z + z);
     return FdInfo::IsPart95E93E2(at, FIELD_NAME_CURRENT);
 }
 
@@ -191,7 +192,7 @@ bool AcFsFdShadow::IsFishUnit(const s32* units, u8 /* id */, u8 category)
     s32 x;
     s32 z;
     FdInfo::ToUnit(x, z, units[0], units[1], units[2], units[3]);
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     switch (category) {
     case FISH_CATEGORY_RIVER:
         FdInfo::ToCenterWorld(&position, x, z);
@@ -289,7 +290,7 @@ void AcFsFdShadow::SetupShadow()
     m_HasFinWave = g_FishParams[m_FishId].shadowResource == 1;
     m_SpeedUpCount = 1;
     if (m_HasFinWave) {
-        nn::math::VEC3 position = m_BasePosition;
+        ssys::ma::Vec3 position = m_BasePosition;
         position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
         SeadParticle::Start(&m_FinWave, PARTICLE_CGU_FSH_FINWAVE, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
         m_PositionOffset.y = -8.0f;
@@ -348,7 +349,7 @@ void AcFsFdShadow::UpdateHit()
             holder = static_cast<netgame::PlayerNo>(net->owner);
         }
     }
-    nn::math::VEC3 floatPosition;
+    ssys::ma::Vec3 floatPosition;
     ToolBank::GetFloatPositionOfPlayer(holder, &floatPosition);
     const f32 radius = BsFishFieldMgr::Func255A50();
     m_BasePosition.x = floatPosition.x + nn::math::CosIdx(static_cast<u16>(m_HitAngle)) * radius;
@@ -386,16 +387,16 @@ void AcFsFdShadow::UpdatePick()
         if (!m_IsSeaFish) {
             m_TargetAngle = GetAngleOfCurrent(m_BasePosition);
         } else {
-            const nn::math::VEC3* player = PlayerGetActorPosition(m_HolderPlayer, true);
+            const ssys::ma::Vec3* player = PlayerGetActorPosition(m_HolderPlayer, true);
             if (player != NULL) {
-                nn::math::VEC3 away(m_BasePosition.x - player->x, m_BasePosition.y - player->y,
+                ssys::ma::Vec3 away(m_BasePosition.x - player->x, m_BasePosition.y - player->y,
                                     m_BasePosition.z - player->z);
                 ssys::ma::NormalizeIfPossible(&away);
                 const f32 distance = FdInfo::UNIT_WORLD_SIZE_XF * 2.0f;
                 away.x *= distance;
                 away.y *= distance;
                 away.z *= distance;
-                m_TargetPosition = nn::math::VEC3(m_BasePosition.x + away.x, m_BasePosition.y + away.y,
+                m_TargetPosition = ssys::ma::Vec3(m_BasePosition.x + away.x, m_BasePosition.y + away.y,
                                                   m_BasePosition.z + away.z);
                 m_TargetAngle = GetTargetAngle();
             }
@@ -404,7 +405,7 @@ void AcFsFdShadow::UpdatePick()
         return;
     }
     ToolBank::GetFloatPositionOfPlayer(holder, &m_TargetPosition);
-    const nn::math::VEC3 diff(m_TargetPosition.x - m_BasePosition.x, m_TargetPosition.y - m_BasePosition.y,
+    const ssys::ma::Vec3 diff(m_TargetPosition.x - m_BasePosition.x, m_TargetPosition.y - m_BasePosition.y,
                               m_TargetPosition.z - m_BasePosition.z);
     switch (m_PickStep) {
     case PICK_STEP_APPROACH:
@@ -477,11 +478,11 @@ void AcFsFdShadow::FleeFromPlayer(u8 player)
         state == STATE_HIT || state == STATE_DELETE) {
         return;
     }
-    const nn::math::VEC3* position = PlayerGetActorPosition(player, true);
+    const ssys::ma::Vec3* position = PlayerGetActorPosition(player, true);
     if (position == NULL) {
         return;
     }
-    nn::math::VEC3 away(m_BasePosition.x - position->x, m_BasePosition.y - position->y,
+    ssys::ma::Vec3 away(m_BasePosition.x - position->x, m_BasePosition.y - position->y,
                         m_BasePosition.z - position->z);
     const f32 range = FdInfo::UNIT_WORLD_SIZE_XF * 2.5f * 2.5f * FdInfo::UNIT_WORLD_SIZE_XF;
     if (range <= away.x * away.x + away.y * away.y + away.z * away.z) {
@@ -492,7 +493,7 @@ void AcFsFdShadow::FleeFromPlayer(u8 player)
     away.x *= distance;
     away.y *= distance;
     away.z *= distance;
-    m_TargetPosition = nn::math::VEC3(m_BasePosition.x + away.x, m_BasePosition.y + away.y, m_BasePosition.z + away.z);
+    m_TargetPosition = ssys::ma::Vec3(m_BasePosition.x + away.x, m_BasePosition.y + away.y, m_BasePosition.z + away.z);
     m_TargetAngle = GetTargetAngle();
     KillFinWave();
     ChangeState(STATE_ESCAPE);
@@ -505,7 +506,7 @@ void AcFsFdShadow::UpdateLeave()
     ToolBank::FishHandle* handle = ToolBank::GetFloatHandleOfPlayer(holder);
     if (!m_Timer.Update() && handle != NULL && ToolBank::GetFreeFloatPositionOfPlayer(holder, NULL)) {
         ToolBank::GetFloatPositionOfPlayer(holder, &m_TargetPosition);
-        const nn::math::VEC3 diff(m_TargetPosition.x - m_BasePosition.x, m_TargetPosition.y - m_BasePosition.y,
+        const ssys::ma::Vec3 diff(m_TargetPosition.x - m_BasePosition.x, m_TargetPosition.y - m_BasePosition.y,
                                   m_TargetPosition.z - m_BasePosition.z);
         if (!m_IsSplashed && diff.x * diff.x + diff.y * diff.y + diff.z * diff.z < 144.0f) {
             ToolBank::PlayFloatSplashOfPlayer(holder);
@@ -534,7 +535,7 @@ void AcFsFdShadow::UpdateMoveR()
     if (random < 3) {
         SpawnRipple(&m_BasePosition);
     }
-    const nn::math::VEC3 diff(m_TargetPosition.x - m_BasePosition.x, m_TargetPosition.y - m_BasePosition.y,
+    const ssys::ma::Vec3 diff(m_TargetPosition.x - m_BasePosition.x, m_TargetPosition.y - m_BasePosition.y,
                               m_TargetPosition.z - m_BasePosition.z);
     if (diff.x * diff.x + diff.y * diff.y + diff.z * diff.z < TARGET_REACHED_DISTANCE_SQ || m_Timer.Update()) {
         ChangeStateIfMine(STATE_SPEED_DOWN);
@@ -542,14 +543,14 @@ void AcFsFdShadow::UpdateMoveR()
     }
     ChaseRotation(m_TargetAngle, m_TurnStep);
     // the water ahead and to both sides
-    nn::math::VEC3 ahead(0.0f, 0.0f, m_LookAhead);
+    ssys::ma::Vec3 ahead(0.0f, 0.0f, m_LookAhead);
     ssys::ma::RotateY(&ahead, m_PrevRotation.y);
     ahead.x += m_BasePosition.x;
     ahead.y += m_BasePosition.y;
     ahead.z += m_BasePosition.z;
-    nn::math::VEC3 left(m_SideOffset, 0.0f, 0.0f);
+    ssys::ma::Vec3 left(m_SideOffset, 0.0f, 0.0f);
     ssys::ma::RotateY(&left, m_PrevRotation.y);
-    nn::math::VEC3 right = left;
+    ssys::ma::Vec3 right = left;
     left.x += m_BasePosition.x;
     left.y += m_BasePosition.y;
     left.z += m_BasePosition.z;
@@ -576,7 +577,7 @@ void AcFsFdShadow::UpdateMoveS()
     if (random < 3) {
         SpawnRipple(&m_BasePosition);
     }
-    const nn::math::VEC3 diff(m_TargetPosition.x - m_BasePosition.x, m_TargetPosition.y - m_BasePosition.y,
+    const ssys::ma::Vec3 diff(m_TargetPosition.x - m_BasePosition.x, m_TargetPosition.y - m_BasePosition.y,
                               m_TargetPosition.z - m_BasePosition.z);
     if (diff.x * diff.x + diff.y * diff.y + diff.z * diff.z < TARGET_REACHED_DISTANCE_SQ || m_Timer.Update()) {
         ChangeStateIfMine(STATE_SPEED_DOWN);
@@ -584,19 +585,19 @@ void AcFsFdShadow::UpdateMoveS()
     }
     ChaseRotation(m_TargetAngle, m_TurnStep);
     // the sea ahead and to both sides
-    nn::math::VEC3 ahead(0.0f, 0.0f, m_LookAhead);
+    ssys::ma::Vec3 ahead(0.0f, 0.0f, m_LookAhead);
     ssys::ma::RotateY(&ahead, m_PrevRotation.y);
-    nn::math::VEC3 left(m_SideOffset, 0.0f, 0.0f);
-    nn::math::VEC3 right(m_SideOffset, 0.0f, 0.0f);
+    ssys::ma::Vec3 left(m_SideOffset, 0.0f, 0.0f);
+    ssys::ma::Vec3 right(m_SideOffset, 0.0f, 0.0f);
     ssys::ma::RotateY(&left, MakeAngle(m_PrevRotation.y.value - 0x2000));
     ssys::ma::RotateY(&right, MakeAngle(m_PrevRotation.y.value + 0x4000));
-    const nn::math::VEC3 aheadPosition(m_BasePosition.x + ahead.x, m_BasePosition.y + ahead.y,
+    const ssys::ma::Vec3 aheadPosition(m_BasePosition.x + ahead.x, m_BasePosition.y + ahead.y,
                                        m_BasePosition.z + ahead.z);
     if (FdInfo::IsPart95E93E2(aheadPosition, FIELD_NAME_CURRENT)) {
-        const nn::math::VEC3 leftPosition(m_BasePosition.x + left.x, m_BasePosition.y + left.y,
+        const ssys::ma::Vec3 leftPosition(m_BasePosition.x + left.x, m_BasePosition.y + left.y,
                                           m_BasePosition.z + left.z);
         if (FdInfo::IsPart95E93E2(leftPosition, FIELD_NAME_CURRENT)) {
-            const nn::math::VEC3 rightPosition(m_BasePosition.x + right.x, m_BasePosition.y + right.y,
+            const ssys::ma::Vec3 rightPosition(m_BasePosition.x + right.x, m_BasePosition.y + right.y,
                                                m_BasePosition.z + right.z);
             if (FdInfo::IsPart95E93E2(rightPosition, FIELD_NAME_CURRENT)) {
                 return;
@@ -620,7 +621,7 @@ void AcFsFdShadow::ExitPick()
 }
 
 // 0x001EB380 (name is ours)
-bool AcFsFdShadow::Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id, bool isRiver)
+bool AcFsFdShadow::Place(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, u8 id, bool isRiver)
 {
     s32 unit[2];
     if (!FindFishUnit(unit, &IsFishUnit, id, isRiver, 10)) {
@@ -645,7 +646,7 @@ bool AcFsFdShadow::Land()
 {
     if (m_State == STATE_HIT && m_Timer.IsDone() && IsMyFish()) {
         const SvFgName item = GetCaughtItem();
-        BsShowMgr::Show(item, static_cast<const nn::math::VEC3&>(m_Position));
+        BsShowMgr::Show(item, static_cast<const ssys::ma::Vec3&>(m_Position));
         ChangeStateIfMine(STATE_DELETE);
         return true;
     }
@@ -714,7 +715,7 @@ void AcFsFdShadow::UpdateDriftR()
         return;
     }
     const u8 current = GetAttribute95E83FAt(m_BasePosition, FIELD_NAME_CURRENT);
-    nn::math::VEC3 move(0.0f, 0.0f, m_DriftStep);
+    ssys::ma::Vec3 move(0.0f, 0.0f, m_DriftStep);
     if (current == CURRENT_NONE) {
         ssys::ma::RotateY(&move, m_PrevRotation.y);
     } else {
@@ -726,7 +727,7 @@ void AcFsFdShadow::UpdateDriftR()
     m_BasePosition.y += move.y;
     m_BasePosition.z += move.z;
     // the water behind the fish
-    nn::math::VEC3 behind(0.0f, 0.0f, -MAX_SURFACE_DISTANCE);
+    ssys::ma::Vec3 behind(0.0f, 0.0f, -MAX_SURFACE_DISTANCE);
     ssys::ma::RotateY(&behind, m_PrevRotation.y);
     behind.x += m_BasePosition.x;
     behind.y += m_BasePosition.y;
@@ -750,7 +751,7 @@ void AcFsFdShadow::UpdateDriftS()
         ChangeStateIfMine(STATE_SPEED_UP);
         return;
     }
-    nn::math::VEC3 move(0.0f, 0.0f, m_DriftStep);
+    ssys::ma::Vec3 move(0.0f, 0.0f, m_DriftStep);
     m_TargetAngle = GetAngleOfCurrent(m_BasePosition);
     ssys::ma::RotateY(&move, MakeAngle(m_TargetAngle));
     m_BasePosition.x += move.x;
@@ -758,7 +759,7 @@ void AcFsFdShadow::UpdateDriftS()
     m_BasePosition.z += move.z;
     ChaseRotation(m_TargetAngle, m_TurnStep);
     // the sea behind the fish
-    nn::math::VEC3 behind(0.0f, 0.0f, -16.0f);
+    ssys::ma::Vec3 behind(0.0f, 0.0f, -16.0f);
     ssys::ma::RotateY(&behind, m_PrevRotation.y);
     behind.x += m_BasePosition.x;
     behind.y += m_BasePosition.y;
@@ -838,17 +839,17 @@ bool AcFsFdShadow::Hook()
 }
 
 // 0x001EBD10 (name is ours)
-void AcFsFdShadow::SpawnRipple(const nn::math::VEC3* position)
+void AcFsFdShadow::SpawnRipple(const ssys::ma::Vec3* position)
 {
     if (m_Ripple.IsAlive()) {
         return;
     }
-    nn::math::VEC3 at = *position;
+    ssys::ma::Vec3 at = *position;
     at.y = FdInfo::GetSurfaceHeightEx(at, FIELD_NAME_CURRENT);
     // the size of the ripple by FishShadowSize (the image 0x0083F5E4)
     const f32 scales[8] = {1.0f, 1.4f, 1.7f, 1.9f, 2.0f, 2.2f, 1.2f, 2.3f};
     const f32 scale = scales[GetShadowSize(m_FishId)];
-    const nn::math::VEC3 scale3(scale, scale, scale);
+    const ssys::ma::Vec3 scale3(scale, scale, scale);
     SeadParticle::Start(&m_Ripple, PARTICLE_CGU_FSH_MOVE, &at, &ANGLE16_VEC3_ZERO, &scale3, true, 0);
 }
 
@@ -1102,7 +1103,7 @@ void AcFsFdShadow::ChooseTarget()
             m_TargetPosition.z = FdInfo::UNIT_WORLD_SIZE_XF * 2.0f;
             m_TargetAngle = GetRandom(0x10000);
             ssys::ma::RotateY(&m_TargetPosition, MakeAngle(m_TargetAngle));
-            const nn::math::VEC3 position(m_TargetPosition.x + m_BasePosition.x, m_TargetPosition.y + m_BasePosition.y,
+            const ssys::ma::Vec3 position(m_TargetPosition.x + m_BasePosition.x, m_TargetPosition.y + m_BasePosition.y,
                                           m_TargetPosition.z + m_BasePosition.z);
             isWater = IsRiverWaterAt(position, m_BasePosition.y);
         } while (!isWater);
@@ -1138,7 +1139,7 @@ void AcFsFdShadow::Move()
         m_Position.y += m_PositionOffset.y;
         m_Position.z += m_PositionOffset.z;
         m_GroundHeight = GetGroundHeight();
-        m_CurveAngle = GetWorldCurvePosition(&m_CurvedPosition, static_cast<const nn::math::VEC3&>(m_Position)).value;
+        m_CurveAngle = GetWorldCurvePosition(&m_CurvedPosition, static_cast<const ssys::ma::Vec3&>(m_Position)).value;
         UpdateVisibility();
         if (m_IsVisible) {
             nn::math::MTX34 matrix;
@@ -1266,7 +1267,7 @@ void AcFsFdShadow::PreMove()
             bool hasPlayer = false;
             bool isAllFar = true;
             for (s32 i = 0; i < 4; i++) {
-                const nn::math::VEC3* position = PlayerGetActorPosition(static_cast<u8>(i), true);
+                const ssys::ma::Vec3* position = PlayerGetActorPosition(static_cast<u8>(i), true);
                 if (position != NULL) {
                     hasPlayer = true;
                     const f32 dx = m_BasePosition.x - position->x;
@@ -1294,13 +1295,13 @@ void AcFsFdShadow::PreMove()
                 if (!IsUnitMarked(offsetsX[i] + x, offsetsZ[i] + z)) {
                     continue;
                 }
-                nn::math::VEC3 away(0.0f, 0.0f, 0.0f);
+                ssys::ma::Vec3 away(0.0f, 0.0f, 0.0f);
                 for (s32 player = 0; player < 4; player++) {
-                    const nn::math::VEC3* position = PlayerGetActorPosition(static_cast<u8>(player), true);
+                    const ssys::ma::Vec3* position = PlayerGetActorPosition(static_cast<u8>(player), true);
                     if (position == NULL) {
                         continue;
                     }
-                    const nn::math::VEC3 diff(m_BasePosition.x - position->x, m_BasePosition.y - position->y,
+                    const ssys::ma::Vec3 diff(m_BasePosition.x - position->x, m_BasePosition.y - position->y,
                                               m_BasePosition.z - position->z);
                     const f32 lengthSq = away.x * away.x + away.y * away.y + away.z * away.z;
                     if (fabsf(lengthSq) <= FLT_EPSILON ||
@@ -1313,7 +1314,7 @@ void AcFsFdShadow::PreMove()
                 away.x *= distance;
                 away.y *= distance;
                 away.z *= distance;
-                m_TargetPosition = nn::math::VEC3(m_BasePosition.x + away.x, m_BasePosition.y + away.y,
+                m_TargetPosition = ssys::ma::Vec3(m_BasePosition.x + away.x, m_BasePosition.y + away.y,
                                                   m_BasePosition.z + away.z);
                 m_TargetAngle = GetTargetAngle();
                 KillFinWave();
@@ -1354,9 +1355,9 @@ void AcFsFdShadow::PreMove()
                 break;
             }
             const netgame::PlayerNo owner = static_cast<netgame::PlayerNo>(pickNet->owner);
-            const nn::math::VEC3 diff(m_TargetPosition.x - m_BasePosition.x, m_TargetPosition.y - m_BasePosition.y,
+            const ssys::ma::Vec3 diff(m_TargetPosition.x - m_BasePosition.x, m_TargetPosition.y - m_BasePosition.y,
                                       m_TargetPosition.z - m_BasePosition.z);
-            nn::math::VEC3 forward(0.0f, 0.0f, 1.0f);
+            ssys::ma::Vec3 forward(0.0f, 0.0f, 1.0f);
             ssys::ma::RotateY(&forward, m_PrevRotation.y);
             if (forward.x * diff.x + forward.z * diff.z <= 0.0f) {
                 // at the float (it swam past it)
@@ -1410,9 +1411,9 @@ void AcFsFdShadow::PreMove()
     }
     if (m_FinWave.GetEmitterSet() != NULL) {
         // the fin wave on the surface behind the fish
-        nn::math::VEC3 offset(0.0f, 0.0f, -10.0f);
+        ssys::ma::Vec3 offset(0.0f, 0.0f, -10.0f);
         ssys::ma::RotateY(&offset, m_PrevRotation.y);
-        nn::math::VEC3 position(m_BasePosition.x + offset.x, m_BasePosition.y + offset.y, m_BasePosition.z + offset.z);
+        ssys::ma::Vec3 position(m_BasePosition.x + offset.x, m_BasePosition.y + offset.y, m_BasePosition.z + offset.z);
         position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
         m_FinWave.SetTransform(&position, &m_PrevRotation, GetShadowScale(GetShadowSize(m_FishId)), true);
     }
@@ -1426,7 +1427,7 @@ bool AcFsFdShadow::TryTakeFloat()
     }
     for (u32 i = 0; i < 4; i++) {
         const netgame::PlayerNo player = static_cast<netgame::PlayerNo>(i);
-        nn::math::VEC3 floatPosition;
+        ssys::ma::Vec3 floatPosition;
         if (!ToolBank::GetFreeFloatPositionOfPlayer(player, &floatPosition)) {
             continue;
         }

@@ -22,8 +22,9 @@
 // all names are ours).
 
 // the item loaders that show a design (RegisterDesignLoader)
+typedef nw::ut::LinkList<item::ResLoader, offsetof(item::ResLoader, m_DesignNode)> DesignLoaderList;
 // 0x00A22D44
-nw::ut::LinkList<item::ResLoader, offsetof(item::ResLoader, m_DesignNode)> g_DesignLoaders;
+DesignLoaderList g_DesignLoaders;
 
 namespace {
 // the kinds of the design ids
@@ -63,8 +64,8 @@ void RegisterDesignLoader(item::ResLoader* loader)
 // 0x006AB530
 void DrawDesignPixel(SvMyDesign* design, u16 color, u32 x, u32 y)
 {
-    for (nw::ut::internal::LinkListImpl::iterator it = g_DesignLoaders.begin(); it != g_DesignLoaders.end(); ++it) {
-        item::ResLoader* loader = g_DesignLoaders.GetPointerFromNode(it.GetNode());
+    for (DesignLoaderList::iterator it = g_DesignLoaders.begin(); it != g_DesignLoaders.end(); ++it) {
+        item::ResLoader* loader = DesignLoaderList::GetPointerFromNode(it.GetNode());
         if (loader->m_pDesign == design) {
             design->DrawPixel(GetLoaderTexture(loader), color, x, y);
         }
@@ -100,8 +101,8 @@ SvMyDesign* GetDesign(u16 id)
 // 0x006AB6F0
 void UnregisterDesignLoader(item::ResLoader* loader)
 {
-    for (nw::ut::internal::LinkListImpl::iterator it = g_DesignLoaders.begin(); it != g_DesignLoaders.end(); ++it) {
-        if (g_DesignLoaders.GetPointerFromNode(it.GetNode()) == loader) {
+    for (DesignLoaderList::iterator it = g_DesignLoaders.begin(); it != g_DesignLoaders.end(); ++it) {
+        if (DesignLoaderList::GetPointerFromNode(it.GetNode()) == loader) {
             g_DesignLoaders.Erase(loader);
             return;
         }
@@ -230,8 +231,8 @@ void UpdateDesignTextures(SvMyDesign* design)
 {
     const void* source = NULL;
     bool isLargeDone = false;
-    for (nw::ut::internal::LinkListImpl::iterator it = g_DesignLoaders.begin(); it != g_DesignLoaders.end(); ++it) {
-        item::ResLoader* loader = g_DesignLoaders.GetPointerFromNode(it.GetNode());
+    for (DesignLoaderList::iterator it = g_DesignLoaders.begin(); it != g_DesignLoaders.end(); ++it) {
+        item::ResLoader* loader = DesignLoaderList::GetPointerFromNode(it.GetNode());
         if (loader->m_pDesign != design) {
             continue;
         }

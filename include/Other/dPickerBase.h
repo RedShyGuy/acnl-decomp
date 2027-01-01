@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "Other/dLayout.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 namespace nw {
 namespace lyt {
@@ -86,7 +86,7 @@ public:
     s32 m_Index;                    // 0x10
     // the cursor: x and y 0..1 (y only for PickerParts); Palette::UpdatePickTouch transforms the touch position into the
     // picture here (z is not used)
-    nn::math::VEC3 m_Cursor;        // 0x14
+    ssys::ma::Vec3 m_Cursor;        // 0x14
 };
 ASSERT_SIZE(PickerBase, 0x20);
 

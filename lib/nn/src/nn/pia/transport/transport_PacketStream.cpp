@@ -116,10 +116,10 @@ common::Packet* nn::pia::transport::PacketStream::Writer::Assign()
 void nn::pia::transport::PacketStream::Cleanup()
 {
     m_Writer.m_Head = -1;
-    m_Writer.m_Position = -1;
     m_Writer.m_Count = 0;
-    m_Reader.m_Head = -1;
+    m_Writer.m_Position = -1;
     m_Reader.m_Count = 0;
+    m_Reader.m_Head = -1;
     m_Reader.m_Position = -1;
 }
 

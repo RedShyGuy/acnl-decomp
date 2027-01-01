@@ -21,7 +21,7 @@ char g_HppKey[64];
 nn::nex::qResult nn::nex::JobRetrieveGameAuthToken::Initialize(unsigned int callContextId, unsigned int principalId, const nn::nex::String& password,
                                                               nn::nex::String* pToken, nn::nex::String* pKey)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     m_CallContextId = callContextId;
     m_PrincipalId = principalId;
     m_Password = password;

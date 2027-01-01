@@ -1,7 +1,7 @@
 #pragma once
 
 #include "decomp.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dBoardingExtern.h"
 #include "Player/dPlayerModel.h"
 
@@ -22,7 +22,7 @@ public:
     // the model sits at m_Offset on the boat or the carrier (none: at mtx)
     void SetMtx(const nn::math::MTX34* mtx); // 0x002FAA24 slot 0x24
 
-    nn::math::VEC3 m_Offset;     // 0x270 the seat
+    ssys::ma::Vec3 m_Offset;     // 0x270 the seat
     Actor* m_pActor;             // 0x27C the actor of the model
     Actor* m_pBoat;              // 0x280 (NULL: none)
     BoardingCarrier* m_pCarrier; // 0x284 (NULL: none)

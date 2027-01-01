@@ -1,4 +1,5 @@
 #include "Other/dVillageSpBook.h"
+#include "ssys/ma/dVec3.h"
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
 #include "field/dFdInfo.h"
@@ -38,7 +39,7 @@ void VillageSpBook::UpdateFenceLock(bool isForced)
             return;
         }
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     GetAutoCampPositionIfAny(&position);
     s32 x = 0;
     s32 z = 0;

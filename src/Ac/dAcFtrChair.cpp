@@ -1,4 +1,5 @@
 #include "Ac/dAcFtrChair.h"
+#include "ssys/ma/dVec3.h"
 #include "ftr/dFtrApi.h"
 #include <math.h>
 #include "Ac/dAcPlayer_ActionPosition.h"
@@ -100,14 +101,14 @@ void AcFtrChair::UpdateSitDown()
     }
 
     // the seat (other shapes: the original leaves the position unset)
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     switch (GetShape()) {
     case SHAPE_1X1:
         position = m_Position;
         break;
     case SHAPE_2X1: {
         position = entry->target;
-        nn::math::VEC3 offset(0.0f, 0.0f, entry->radius + FdInfo::UNIT_WORLD_SIZE_HALF_ZF);
+        ssys::ma::Vec3 offset(0.0f, 0.0f, entry->radius + FdInfo::UNIT_WORLD_SIZE_HALF_ZF);
         ssys::ma::RotateY(&offset, math::Angle16::Make(static_cast<u16>(entry->angle)));
         position.x += offset.x;
         position.y += offset.y;
@@ -150,7 +151,7 @@ void AcFtrChair::UpdateSitDown()
     }
 
     // the player has to move against the seat
-    const nn::math::VEC3 delta(entry->playerPosition.x - entry->position.x,
+    const ssys::ma::Vec3 delta(entry->playerPosition.x - entry->position.x,
                                entry->playerPosition.y - entry->position.y,
                                entry->playerPosition.z - entry->position.z);
     if (std::sqrt(delta.x * delta.x + delta.z * delta.z) <= FdInfo::UNIT_WORLD_SIZE_XF * 0.01f) {
@@ -166,9 +167,9 @@ void AcFtrChair::UpdateSitDown()
         isWaiting = true;
     }
     if (m_SitDownWait >= SIT_DOWN_WAIT_FRAMES) {
-        nn::math::VEC3 seat(entry->target);
+        ssys::ma::Vec3 seat(entry->target);
         if (isOccupied) {
-            nn::math::VEC3 center(VEC3_ZERO);
+            ssys::ma::Vec3 center(VEC3_ZERO);
             FdInfo::ToCenterWorld(&center, position);
             const u16 quarterAngle = entry->angle;
             switch (GetQuarterOfAngle(&quarterAngle)) {
@@ -222,7 +223,7 @@ bool AcFtrChair::PlayMoveSound(bool)
 void AcFtrChair::KeepAnim()
 {
     m_IsAnimKept = true;
-    UpdateAnims(31, -10.0f);
+    UpdateAnims(-10.0f, 31);
 }
 
 // 0x0018D0C0 slot 0xB0

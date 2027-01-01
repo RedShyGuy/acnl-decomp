@@ -1,4 +1,5 @@
 #include "fgobj/dPacket.h"
+#include "ssys/ma/dVec3.h"
 #include "fgobj/dPlace.h"
 #include "fgobj/fgobj_Extern.h"
 #include "field/dFdInfo.h"
@@ -34,7 +35,7 @@ const s32 DROP_UNIT_NUM = 8;
 // whether an object can fall from the unit fromX, fromZ to x, z (indoors always)
 inline bool CanFallFrom(s32 x, s32 z, s32 fromX, s32 fromZ)
 {
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     FdInfo::ToCenterWorldWithUnitHeight(&position, fromX, fromZ);
     return !stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) || Func614B90(x, z, &position);
 }

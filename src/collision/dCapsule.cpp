@@ -14,7 +14,7 @@ collision::Capsule::~Capsule()
 }
 
 // 0x006F8CD8 slot 0x08 (name is ours)
-void collision::Capsule::Translate(const nn::math::VEC3& offset)
+void collision::Capsule::Translate(const ssys::ma::Vec3& offset)
 {
     m_Start.x += offset.x;
     m_Start.y += offset.y;
@@ -25,7 +25,7 @@ void collision::Capsule::Translate(const nn::math::VEC3& offset)
 }
 
 // 0x006F8D40 (name is ours)
-void collision::Capsule::Set(const nn::math::VEC3& start, const nn::math::VEC3& end, f32 radius)
+void collision::Capsule::Set(const ssys::ma::Vec3& start, const ssys::ma::Vec3& end, f32 radius)
 {
     m_Start = start;
     m_End = end;

@@ -120,63 +120,11 @@ inline void SendMode(u32 mode)
     netgame::UpdateState(BsTimeBelWindow::STATE_ID, &packet, true);
 }
 
-inline void StopInline()
-{
-    BsTimeBelWindow::State& state = BsTimeBelWindow::s_State;
-    if (netgame::IsMultiPlayer()) {
-        if (netgame::IsHost()) {
-            state.nextMode = BsTimeBelWindow::MODE_NONE;
-            state.mode = BsTimeBelWindow::MODE_NONE;
-            state.isEnded = true;
-            BsTimeBelWindow::Packet packet;
-            packet.Load(netgame::GetState(BsTimeBelWindow::STATE_ID));
-            packet.Clear();
-            netgame::UpdateState(BsTimeBelWindow::STATE_ID, &packet, true);
-        }
-    } else {
-        state.nextMode = BsTimeBelWindow::MODE_NONE;
-        state.mode = BsTimeBelWindow::MODE_NONE;
-        state.isEnded = true;
-    }
-}
-
 inline void CancelInline()
 {
     if (!IsRemote()) {
         BsTimeBelWindow::s_State.nextMode = BsTimeBelWindow::MODE_NONE;
     }
-}
-
-inline void StartTourInline(s8 minutes)
-{
-    BsTimeBelWindow::State& state = BsTimeBelWindow::s_State;
-    if (IsRemote()) {
-        return;
-    }
-    if (state.mode != BsTimeBelWindow::MODE_NONE && state.mode != BsTimeBelWindow::MODE_TIMER) {
-        return;
-    }
-    state.nextMode = BsTimeBelWindow::MODE_TOUR;
-    state.counts[0] = 0;
-    state.counts[1] = 0;
-    if (!state.isReceiving) {
-        BsTimeBelWindow::s_EndDate = *time::GetCurrentDate();
-        time::AddMinutes(&BsTimeBelWindow::s_EndDate, minutes);
-    }
-    BsTimeBelWindow::s_StartDate = BsTimeBelWindow::s_EndDate;
-    time::SetMinute(&BsTimeBelWindow::s_StartDate, minutes);
-}
-
-inline void FinishTourInline()
-{
-    if (IsRemote()) {
-        return;
-    }
-    audio::bgm::GetFieldMusic()->StopIslandGame();
-    if (netgame::IsMultiPlayer() && netgame::IsHost()) {
-        SendMode(BsTimeBelWindow::Packet::PACKET_MODE_STOPPED);
-    }
-    BsTimeBelWindow::s_State.isEnded = true;
 }
 
 // the counts of the timer go into the chat log of BsBalloonChat
@@ -424,7 +372,22 @@ bool BsTimeBelWindow::Packet::IsForMe() const
 // 0x002904BC (name is ours)
 void BsTimeBelWindow::Stop()
 {
-    StopInline();
+    State& state = s_State;
+    if (netgame::IsMultiPlayer()) {
+        if (netgame::IsHost()) {
+            state.nextMode = MODE_NONE;
+            state.mode = MODE_NONE;
+            state.isEnded = true;
+            Packet packet;
+            packet.Load(netgame::GetState(STATE_ID));
+            packet.Clear();
+            netgame::UpdateState(STATE_ID, &packet, true);
+        }
+    } else {
+        state.nextMode = MODE_NONE;
+        state.mode = MODE_NONE;
+        state.isEnded = true;
+    }
 }
 
 // 0x00290544 (name is ours)
@@ -599,7 +562,14 @@ void BsTimeBelWindow::Number::DrawTour()
 // 0x00290B40 (name is ours)
 void BsTimeBelWindow::FinishTour()
 {
-    FinishTourInline();
+    if (IsRemote()) {
+        return;
+    }
+    audio::bgm::GetFieldMusic()->StopIslandGame();
+    if (netgame::IsMultiPlayer() && netgame::IsHost()) {
+        SendMode(Packet::PACKET_MODE_STOPPED);
+    }
+    s_State.isEnded = true;
 }
 
 // 0x00290BF4 (name is ours)
@@ -1199,7 +1169,7 @@ void BsTimeBelWindow::UpdateNet()
                 }
             }
         } else {
-            StartTourInline(packet.GetMinutes());
+            StartTour(packet.GetMinutes());
         }
         s_State.isCountdown = packet.IsForMe();
         break;
@@ -1266,7 +1236,7 @@ void BsTimeBelWindow::UpdateNet()
             break;
         }
         if (mode == Packet::PACKET_MODE_STOPPED || mode == Packet::PACKET_MODE_NONE) {
-            FinishTourInline();
+            FinishTour();
         }
         break;
     }
@@ -1490,7 +1460,22 @@ bool BsTimeBelWindow::IsMoneyShown()
 // 0x00293184 (name is ours)
 void BsTimeBelWindow::StartTour(s8 minutes)
 {
-    StartTourInline(minutes);
+    State& state = s_State;
+    if (IsRemote()) {
+        return;
+    }
+    if (state.mode != MODE_NONE && state.mode != MODE_TIMER) {
+        return;
+    }
+    state.nextMode = MODE_TOUR;
+    state.counts[0] = 0;
+    state.counts[1] = 0;
+    if (!state.isReceiving) {
+        s_EndDate = *time::GetCurrentDate();
+        time::AddMinutes(&s_EndDate, minutes);
+    }
+    s_StartDate = s_EndDate;
+    time::SetMinute(&s_StartDate, minutes);
 }
 
 // 0x00293264 (name is ours)
@@ -1746,7 +1731,7 @@ void BsTimeBelWindow::EndWeedingEvent()
     if ((flags & 0x08) != 0) {
         flags |= 0x40;
     }
-    StopInline();
+    Stop();
 }
 
 // 0x00293A30 slot 0x30 | slot vf_0x30 of oml::framework::Process
@@ -1783,7 +1768,7 @@ oml::framework::Result BsTimeBelWindow::Initialize()
     if (s_State.mode == MODE_TOUR) {
         if (BsTourMgr::GetState() != BsTourMgr::STATE_PLAY ||
             ::GetTourType(TourData::s_pInstance->m_Tour) == isfactory::TOUR_TYPE_NONE) {
-            StopInline();
+            Stop();
             s_State.isEnded = false;
         }
     }

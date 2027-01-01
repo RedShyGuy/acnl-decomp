@@ -46,8 +46,7 @@ nn::nex::ClientStreamManager::~ClientStreamManager()
 void nn::nex::ClientStreamManager::Receive(nn::nex::EndPoint* pEndPoint, nn::nex::Buffer* pData, unsigned char substreamId)
 {
     JobProcessProtocolMessage* pJob = new JobProcessProtocolMessage(m_pBroker, pEndPoint, pData);
-    Core* pCore = Core::GetInstance();
-    (pCore != NULL ? pCore->m_pScheduler : NULL)->Queue(pJob, false);
+    Core::GetScheduler()->Queue(pJob, false);
 }
 
 } // namespace nex

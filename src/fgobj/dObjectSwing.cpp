@@ -1,4 +1,5 @@
 #include "fgobj/dObjectSwing.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dSeadParticle.h"
 #include "weather/weather_Api.h"
 #include "Item/item_Api.h"
@@ -202,7 +203,7 @@ bool fgobj::ObjectSwing::vf_0x10()
 }
 
 // 0x005936FC (name is ours)
-bool fgobj::ObjectSwing::GetEffectPosition(nn::math::VEC3* out) const
+bool fgobj::ObjectSwing::GetEffectPosition(ssys::ma::Vec3* out) const
 {
     u8 fgKind = m_Item.GetFgKind();
     u8 size = item::GetParamFgEntry(m_Item)->size;
@@ -215,7 +216,7 @@ bool fgobj::ObjectSwing::GetEffectPosition(nn::math::VEC3* out) const
     if (bone < 0) {
         return false;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     if (!m_Model.GetBoneWorldPosition(&position, bone)) {
         return false;
     }
@@ -254,7 +255,7 @@ bool fgobj::ObjectSwing::GetEffectPosition(nn::math::VEC3* out) const
 void fgobj::ObjectSwing::StartLeafEffect(u8 kind)
 {
     f32 interval = GetEmitInterval(kind);
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     if (!GetEffectPosition(&position)) {
         return;
     }
@@ -275,7 +276,7 @@ void fgobj::ObjectSwing::StartLeafEffect(u8 kind)
     } else {
         scale = LEAF_EFFECT_SCALE;
     }
-    nn::math::VEC3 scales(scale, scale, scale);
+    ssys::ma::Vec3 scales(scale, scale, scale);
     m_LeafEffect.SetEmitterVolumeScale(&scales);
     m_LeafEffect.SetEmitInterval(interval);
 }
@@ -290,8 +291,8 @@ bool fgobj::ObjectSwing::IsFallBlocked(s32 x, s32 z, s32 dx) const
         return false;
     }
     s32 nextX = x + dx;
-    nn::math::VEC3 here;
-    nn::math::VEC3 next;
+    ssys::ma::Vec3 here;
+    ssys::ma::Vec3 next;
     FdInfo::ToCenterWorldWithUnitHeight(&here, x, z);
     FdInfo::ToCenterWorldWithUnitHeight(&next, nextX, z);
     if (next.y > here.y + FALL_BLOCK_HEIGHT) {
@@ -324,7 +325,7 @@ s32 fgobj::ObjectSwing::ExecuteCut()
     PlayFallSound();
     UpdateShadowOpacity();
     if (m_Effect.GetEmitterSet() != NULL) {
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         if (GetEffectPosition(&position)) {
             m_Effect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
             if (m_LeafEffect.GetEmitterSet() != NULL) {
@@ -375,7 +376,7 @@ void fgobj::ObjectSwing::StartEffect(u8 kind)
     if (effect == -1) {
         return;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     if (!GetEffectPosition(&position)) {
         return;
     }
@@ -394,7 +395,7 @@ void fgobj::ObjectSwing::StartEffect(u8 kind)
     } else {
         scale = 1.0f;
     }
-    nn::math::VEC3 scales(scale, scale, scale);
+    ssys::ma::Vec3 scales(scale, scale, scale);
     m_Effect.SetEmitterVolumeScale(&scales);
     m_Effect.SetEmitInterval(GetEmitInterval(kind));
     if (kind == KIND_CUT_LEFT || kind == KIND_CUT_RIGHT) {
@@ -635,7 +636,7 @@ fgobj::ObjectSwing* fgobj::ObjectSwing::Create(const SvFgName& item, s32 x, s32 
     if (isFallAll) {
         s32 index = env::GetCurrentSeasonValue(SEASON_COLUMN_TREE);
         if (index < 19) {
-            nn::math::VEC3 position;
+            ssys::ma::Vec3 position;
             if (swing->GetEffectPosition(&position)) {
                 SeadParticle::Start(s_SwingFallAllEffects[index], &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
             }

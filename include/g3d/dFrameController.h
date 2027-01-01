@@ -39,36 +39,12 @@ public:
     // the frame through the play policy (it becomes the current frame; the cache is dirty)
     void SetFrame(f32 frame); // 0x004EF054
 
-    // (inline; copies for the game) whether a one-time animation is at its end (the start frame for a negative speed)
-    inline bool IsFinished(); // 0x00746DA0
-    inline f32 GetSpeed(); // 0x00746E54
-    inline f32 GetFrame(); // 0x00746E6C
+    // whether a one-time animation is at its end (the start frame for a negative speed)
+    bool IsFinished(); // 0x00746DA0
+    f32 GetSpeed(); // 0x00746E54
+    f32 GetFrame(); // 0x00746E6C
 
     u8 m_PlayMode; // 0x4 PlayMode
 };
 ASSERT_SIZE(FrameController, 0x8);
-
-inline bool FrameController::IsFinished()
-{
-    f32 speed = GetEvaluator()->m_AnimFrameController.m_Speed;
-    if (m_PlayMode == PLAY_MODE_LOOP) {
-        return false;
-    }
-    if (0.0f > speed) {
-        f32 startFrame = GetEvaluator()->m_AnimFrameController.m_StartFrame;
-        return GetEvaluator()->m_AnimFrameController.GetFrame() == startFrame;
-    }
-    f32 endFrame = GetEvaluator()->m_AnimFrameController.m_EndFrame;
-    return GetEvaluator()->m_AnimFrameController.GetFrame() == endFrame;
-}
-
-inline f32 FrameController::GetSpeed()
-{
-    return GetEvaluator()->m_AnimFrameController.m_Speed;
-}
-
-inline f32 FrameController::GetFrame()
-{
-    return GetEvaluator()->m_AnimFrameController.GetFrame();
-}
 } // namespace g3d

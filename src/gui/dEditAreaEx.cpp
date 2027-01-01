@@ -23,7 +23,7 @@ void EditAreaEx::UpdateIdle()
     if (!Controller::IsTrig(Controller::TOUCH) || !sys::IsTouchInPane(m_pBounding)) {
         return;
     }
-    sys::TextManager* textManager = sys::g_pTextManager;
+    sys::TextManager* textManager = g_pTextManager;
     textManager->EndCellPhone(true);
     textManager->Commit(false);
     const s32 cursor = textManager->m_Cursor;
@@ -61,7 +61,7 @@ void EditAreaEx::UpdateIdle()
 // 0x004F3CD0 slot 0x2C
 void EditAreaEx::UpdatePressed()
 {
-    sys::TextManager* textManager = sys::g_pTextManager;
+    sys::TextManager* textManager = g_pTextManager;
     if (!Controller::IsHold(Controller::TOUCH)) {
         // released: an empty selection ends
         const s32 cursor = textManager->m_Cursor;

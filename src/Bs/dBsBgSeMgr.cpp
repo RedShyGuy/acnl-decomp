@@ -1,4 +1,5 @@
 #include "Bs/dBsBgSeMgr.h"
+#include "ssys/ma/dVec3.h"
 #include "Audio/dAudioObjFgBase.h"
 #include "field/dFdInfo.h"
 #include "field/dField.h"
@@ -32,7 +33,7 @@ inline bool HasEnvSound()
 
 // a sound source of the kind at position
 inline void StartSource(BsBgSeMgr::Source* source, ssys::ma::HeapAllocator* allocator,
-                                      const nn::math::VEC3& position, u32 kind)
+                                      const ssys::ma::Vec3& position, u32 kind)
 {
     source->position = position;
     // (the allocator is passed as the argument: SoundCreateArg reads the heap behind the vptr)
@@ -79,7 +80,7 @@ oml::framework::Result BsBgSeMgr::Initialize()
             const u32 num = GetFieldSeSources(sources, sizeof(sources), bg->GetName());
             for (u32 i = 0; i < num; i++) {
                 const BgSoundSource& source = sources[i];
-                nn::math::VEC3 position;
+                ssys::ma::Vec3 position;
                 FdInfo::ToWorldOfBlock(&position, block);
                 position.x += static_cast<f32>(source.x);
                 position.y += static_cast<f32>(source.y);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsNpcMgr.h"
 #include "Bs/dBsNpcMgr_NpcForeachFunction.h"
 
@@ -22,7 +23,7 @@ public:
     void Invoke(AcNpc* npc); // 0x0020E734 slot 0x00
 
     // (inline) the position i (VEC3_ZERO: none)
-    const nn::math::VEC3& GetPosition(s32 i) const
+    const ssys::ma::Vec3& GetPosition(s32 i) const
     {
         if (static_cast<u32>(i) < static_cast<u32>(m_Num)) {
             return m_Positions[i];
@@ -31,7 +32,7 @@ public:
     }
 
     AcNpc* m_pSelf;                          // 0x04
-    nn::math::VEC3 m_Positions[MAX_NUM];     // 0x08
+    ssys::ma::Vec3 m_Positions[MAX_NUM];     // 0x08
     s32 m_Num;                               // 0x80
 };
 ASSERT_SIZE(VisibleNpcPosGetCB, 0x84);

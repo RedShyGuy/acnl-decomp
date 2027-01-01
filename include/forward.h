@@ -4403,7 +4403,7 @@ namespace ssys { namespace ma {
     class VramHeap;
     class VramMemBlock;
     class VramMemList;
-    struct Vec3 { u32 _unknown; }; // placeholder, real type unknown
+    struct Vec3; // ssys/ma/dVec3.h, real type unknown
 }}
 
 namespace ssys { namespace ma { namespace lyt { 

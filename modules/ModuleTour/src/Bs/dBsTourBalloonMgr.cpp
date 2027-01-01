@@ -128,7 +128,7 @@ bool BsTourBalloonMgr::EndFinalize()
 
 // 0x0014FE50 (import thunk)
 // ModuleTour.cro +0x00D0BC
-const nn::math::VEC3* BsTourBalloonMgr::GetBalloonPosition(u32, u32)
+const ssys::ma::Vec3* BsTourBalloonMgr::GetBalloonPosition(u32, u32)
 {
 }
 

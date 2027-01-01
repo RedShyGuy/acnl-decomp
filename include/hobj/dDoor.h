@@ -4,10 +4,12 @@
 #include "Audio/dAudioObjDoor.h"
 #include "g3d/dSkeletalAnim.h"
 #include "g3d/dSkeletalModel.h"
-#include "mutil/dResourceLoaderMgr.h"
+#include "g3d/dResourceLoader.h"
+#include "mutil/dBaseResourceMgr.h"
+#include "mutil/dLoaderWrapper.h"
 #include "netgame/netgame_Api.h"
 #include "nn/math/math_MTX34.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "ssys/ma/dHeapAllocator.h"
 
 // The door of a house (class name after the heap name "hobj::Door::Allocator"; the rest is ours; no vtable).
@@ -26,14 +28,14 @@ public:
 
     // the heaps (in the structure heap of HeapInit), the shape (SvHouseExterior::houseDoorShape: 0 "a", 1 "b"), the
     // design (houseDoor) and the sound at world
-    void Initialize(u8 shape, u8 design, const nn::math::VEC3* world); // 0x00531454
+    void Initialize(u8 shape, u8 design, const ssys::ma::Vec3* world); // 0x00531454
     // the files of the model and of its textures are loaded (true when both have a key)
     bool Load(); // 0x005312A4
     // the model and the closed door (the first animation at its end, stopped)
     void Build(); // 0x00530FA8
     // the animation: a door that has opened turns around (its frame 32 of 57 or 23 of 49) and closes with the close
     // sound of the design; then the position of the sound
-    void Update(const nn::math::VEC3* world, bool isPaused); // 0x00530DC4
+    void Update(const ssys::ma::Vec3* world, bool isPaused); // 0x00530DC4
     void Finalize(); // 0x00531A60
     void AddToScene(); // 0x00531A38
     // the world matrix of the model

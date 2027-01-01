@@ -18,9 +18,6 @@ namespace gfx {
 class SceneNode;
 } // namespace gfx
 namespace ut {
-// (out of line in the original, see gfx_SceneTraverser.cpp)
-template <>
-bool MoveArray<gfx::SceneNode*>::push_back(gfx::SceneNode* const& value);
 } // namespace ut
 } // namespace nw
 
@@ -206,17 +203,7 @@ ASSERT_SIZE(SceneNode, 0x4C);
 template <typename T>
 T* DynamicCast(SceneNode* pNode)
 {
-    if (pNode == NULL) {
-        return NULL;
-    }
-    const TypeInfo* pTypeInfo = pNode->GetRuntimeTypeInfo();
-    do {
-        if (pTypeInfo == &T::s_TypeInfo) {
-            return static_cast<T*>(pNode);
-        }
-        pTypeInfo = pTypeInfo->pParent;
-    } while (pTypeInfo != NULL);
-    return NULL;
+    return pNode != NULL && pNode->GetRuntimeTypeInfo()->IsDerivedFrom(&T::s_TypeInfo) ? static_cast<T*>(pNode) : NULL;
 }
 } // namespace gfx
 } // namespace nw

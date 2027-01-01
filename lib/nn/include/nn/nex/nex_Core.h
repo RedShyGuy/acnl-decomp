@@ -29,6 +29,12 @@ public:
 
     // the core of the current context (null if there is none)
     static Core* GetInstance(); // 0x003CD83C | fefates:callgraph [tier C]
+    // the scheduler of the core (null without a core; inline in the original; name is ours)
+    static Scheduler* GetScheduler()
+    {
+        Core* pCore = GetInstance();
+        return pCore != NULL ? pCore->m_pScheduler : NULL;
+    }
     // makes the core (and the GlobalVariables) or takes a reference to it
     static void AcquireInstance(); // 0x003CD994 | fefates:callseq [tier B]
     static void ReleaseInstance(); // 0x003CDA04 | fefates:callgraph [tier C]

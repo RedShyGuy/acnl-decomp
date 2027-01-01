@@ -1,4 +1,5 @@
 #include "Other/dSeadParticle.h"
+#include "ssys/ma/dVec3.h"
 #include "Camera/dCameraGame.h"
 #include "fgobj/dProc.h"
 #include "fgobj/fgobj_Api.h"
@@ -77,11 +78,11 @@ void SeadParticle::MakeGroundMatrix(nn::math::MTX34* matrix, const nn::math::VEC
 void SeadParticle::MakeGroundMatrix(nn::math::MTX34* matrix, const nn::math::VEC3* position, const math::Angle16Vec3* rotate,
                                     bool isOnGround)
 {
-    nn::math::VEC3 ground = *position;
+    ssys::ma::Vec3 ground = *position;
     if (isOnGround) {
         ground.y = FdInfo::GetHeightDefault(ground, FIELD_NAME_CURRENT);
     }
-    nn::math::VEC3 normal;
+    ssys::ma::Vec3 normal;
     FdInfo::GetNormal(&normal, ground, FIELD_NAME_CURRENT);
     s16 tilt = 0;
     if (stage::HasWorldCurve(stage::GetCurrent())) {
@@ -92,7 +93,7 @@ void SeadParticle::MakeGroundMatrix(nn::math::MTX34* matrix, const nn::math::VEC
         ssys::ma::RotateX(matrix, math::Angle16::Make(static_cast<u16>(tilt)));
     }
     if (std::fabs(normal.x) > NORMAL_EPSILON || std::fabs(normal.z) > NORMAL_EPSILON) {
-        nn::math::VEC3 up(0.0f, 1.0f, 0.0f);
+        ssys::ma::Vec3 up(0.0f, 1.0f, 0.0f);
         ssys::ma::NormalizeIfPossible(&normal);
         nn::math::MTX34 tiltMatrix;
         nn::math::QUAT q;
@@ -223,9 +224,9 @@ void SeadParticle::GroundWaterLandCallback(sead::ptcl::EmitterInstance* emitter,
 
 namespace {
 // the effect of a landing particle at position with the height y (a temporary handle)
-inline void StartLandEffect(s32 effect, const nn::math::VEC3& position, f32 y)
+inline void StartLandEffect(s32 effect, const ssys::ma::Vec3& position, f32 y)
 {
-    nn::math::VEC3 at(position.x, y, position.z);
+    ssys::ma::Vec3 at(position.x, y, position.z);
     SeadParticleHandle handle;
     SeadParticle::Start(&handle, effect, &at, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
 }
@@ -235,11 +236,11 @@ inline void StartLandEffect(s32 effect, const nn::math::VEC3& position, f32 y)
 void SeadParticle::LandCallback(sead::ptcl::EmitterInstance* emitter, sead::ptcl::PtclInstance* ptcl, s32 groundEffect,
                                 s32 waterEffect)
 {
-    const nn::math::VEC3 local(ptcl->mPos.x, ptcl->mPos.y, ptcl->mPos.z);
+    const ssys::ma::Vec3 local(ptcl->mPos.x, ptcl->mPos.y, ptcl->mPos.z);
     const nn::math::MTX34 srt = *sead::ptcl::EmitterCalc::getPtclSRT(emitter, ptcl);
-    nn::math::VEC3 world;
+    ssys::ma::Vec3 world;
     sead::Vector3CalcCtr<f32>::mul(world, srt, local);
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     Func52EA98(&position, &world);
     sead::ptcl::PtclSystem* system = s_pInstance->m_pSystem;
     if (system == NULL) {
@@ -276,7 +277,7 @@ void SeadParticle::LandCallback(sead::ptcl::EmitterInstance* emitter, sead::ptcl
                 const SvFgName* item = field->GetFg(unitX, unitZ, 0);
                 if (item != NULL) {
                     const fgobj::FgModel* model = fgobj::GetFgModelOf(item);
-                    nn::math::VEC3 center;
+                    ssys::ma::Vec3 center;
                     FdInfo::ToCenterWorld(&center, position);
                     bool isLanded = true;
                     if (item->IsName(SvFgName::NAME_HOLE)) {

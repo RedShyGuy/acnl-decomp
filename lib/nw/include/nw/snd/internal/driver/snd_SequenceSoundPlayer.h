@@ -211,9 +211,6 @@ public:
 };
 ASSERT_SIZE(SequenceSoundPlayer, 0x1B0);
 
-// the f32 copy is called (GCC would inline it and call the member function directly)
-template <>
-void SequenceSoundPlayer::SetTrackParam<f32>(unsigned trackBitFlag, void (SequenceTrack::*pFunc)(f32), f32 param);
 } // namespace driver
 } // namespace internal
 } // namespace snd

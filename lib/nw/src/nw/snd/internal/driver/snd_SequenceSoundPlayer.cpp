@@ -177,24 +177,23 @@ s16* nw::snd::internal::driver::SequenceSoundPlayer::GetVariablePtr(int index)
 // 0x007789B8 (thunk)
 void nw::snd::internal::driver::SequenceSoundPlayer::InvalidateData(const void* pStart, const void* pEnd)
 {
-    if (!m_IsActive) {
-        return;
-    }
-    for (int i = 0; i < TRACK_COUNT; ++i) {
-        SequenceTrack* pTrack = GetPlayerTrack(i);
-        if (pTrack == NULL) {
-            continue;
+    if (m_IsActive) {
+        for (int i = 0; i < TRACK_COUNT; ++i) {
+            SequenceTrack* pTrack = GetPlayerTrack(i);
+            if (pTrack == NULL) {
+                continue;
+            }
+            const void* pSeqBase = pTrack->m_pSeqBase;
+            if (pStart <= pSeqBase && pSeqBase <= pEnd) {
+                Finalize();
+                break;
+            }
         }
-        const void* pSeqBase = pTrack->m_pSeqBase;
-        if (pStart <= pSeqBase && pSeqBase <= pEnd) {
-            Finalize();
-            break;
-        }
-    }
-    for (int i = 0; i < BANK_COUNT; ++i) {
-        const void* pBankFile = m_BankReaders[i].m_pHeader;
-        if (pStart <= pBankFile && pBankFile <= pEnd) {
-            m_BankReaders[i].Finalize();
+        for (u32 i = 0; i < BANK_COUNT; ++i) {
+            const void* pBankFile = m_BankReaders[i].m_pHeader;
+            if (pStart <= pBankFile && pBankFile <= pEnd) {
+                m_BankReaders[i].Finalize();
+            }
         }
     }
 }
@@ -665,21 +664,9 @@ nw::snd::internal::driver::SequenceSoundPlayer::~SequenceSoundPlayer()
 }
 
 // 0x007E792C | nintendogs:bytes-fuzzy [confirmed by fefates, mk7dlp] [tier A]
-template <>
-void nw::snd::internal::driver::SequenceSoundPlayer::SetTrackParam<float>(unsigned trackBitFlag, void (SequenceTrack::*pFunc)(float), float param)
-{
-    for (int i = 0; i < TRACK_COUNT; ++i, trackBitFlag >>= 1) {
-        if (trackBitFlag == 0) {
-            break;
-        }
-        if (trackBitFlag & 1) {
-            SequenceTrack* pTrack = GetPlayerTrack(i);
-            if (pTrack != NULL) {
-                (pTrack->*pFunc)(param);
-            }
-        }
-    }
-}
+template void nw::snd::internal::driver::SequenceSoundPlayer::SetTrackParam<float>(unsigned trackBitFlag,
+                                                                                   void (SequenceTrack::*pFunc)(float),
+                                                                                       float param);
 
 } // namespace driver
 } // namespace internal

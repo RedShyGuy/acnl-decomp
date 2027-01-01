@@ -25,8 +25,9 @@ const int USER_THREAD_CORE_NO = 1;
 template <typename TFunc>
 void ForEachSoundFrameCallback(SoundThread::SoundFrameCallbackList& list, TFunc func)
 {
-    for (ut::internal::LinkListImpl::iterator it = list.begin(); it != list.end();) {
-        SoundThread::SoundFrameCallback* pCallback = SoundThread::SoundFrameCallbackList::GetPointerFromNode(it.GetNode());
+    for (SoundThread::SoundFrameCallbackList::iterator it = list.begin(); it != list.end();) {
+        SoundThread::SoundFrameCallback* pCallback =
+            SoundThread::SoundFrameCallbackList::GetPointerFromNode(it.GetNode());
         ++it;
         func(pCallback);
     }
@@ -74,12 +75,12 @@ void nw::snd::internal::driver::SoundThread::FrameProcess()
 {
     nn::os::CriticalSection::ScopedLock lock(m_CriticalSection);
 
-    for (ut::internal::LinkListImpl::iterator it = m_SoundFrameCallbackList.begin(); it != m_SoundFrameCallbackList.end();) {
+    for (SoundFrameCallbackList::iterator it = m_SoundFrameCallbackList.begin(); it != m_SoundFrameCallbackList.end();) {
         SoundFrameCallback* pCallback = SoundFrameCallbackList::GetPointerFromNode(it.GetNode());
         ++it;
         pCallback->OnBeginSoundFrame();
     }
-    for (ut::internal::LinkListImpl::iterator it = m_PlayerCallbackList.begin(); it != m_PlayerCallbackList.end();) {
+    for (PlayerCallbackList::iterator it = m_PlayerCallbackList.begin(); it != m_PlayerCallbackList.end();) {
         PlayerCallback* pCallback = PlayerCallbackList::GetPointerFromNode(it.GetNode());
         ++it;
         pCallback->OnUpdateBuffer();
@@ -89,7 +90,7 @@ void nw::snd::internal::driver::SoundThread::FrameProcess()
     DriverCommandManager::GetInstance().ProcessCommand();
     DriverCommandManager::GetInstanceForTaskThread().ProcessCommand();
 
-    for (ut::internal::LinkListImpl::iterator it = m_PlayerCallbackList.begin(); it != m_PlayerCallbackList.end();) {
+    for (PlayerCallbackList::iterator it = m_PlayerCallbackList.begin(); it != m_PlayerCallbackList.end();) {
         PlayerCallback* pCallback = PlayerCallbackList::GetPointerFromNode(it.GetNode());
         ++it;
         pCallback->OnUpdateFrame();
@@ -98,7 +99,7 @@ void nw::snd::internal::driver::SoundThread::FrameProcess()
     Util::CalcRandom();
     VoiceManager::GetInstance().UpdateAllVoices();
 
-    for (ut::internal::LinkListImpl::iterator it = m_SoundFrameCallbackList.begin(); it != m_SoundFrameCallbackList.end();) {
+    for (SoundFrameCallbackList::iterator it = m_SoundFrameCallbackList.begin(); it != m_SoundFrameCallbackList.end();) {
         SoundFrameCallback* pCallback = SoundFrameCallbackList::GetPointerFromNode(it.GetNode());
         ++it;
         pCallback->OnEndSoundFrame();
@@ -237,7 +238,7 @@ void nw::snd::internal::driver::SoundThread::Destroy()
 void nw::snd::internal::driver::SoundThread::Finalize()
 {
     Destroy();
-    for (ut::internal::LinkListImpl::iterator it = m_PlayerCallbackList.begin(); it != m_PlayerCallbackList.end();) {
+    for (PlayerCallbackList::iterator it = m_PlayerCallbackList.begin(); it != m_PlayerCallbackList.end();) {
         PlayerCallback* pCallback = PlayerCallbackList::GetPointerFromNode(it.GetNode());
         ++it;
         pCallback->OnShutdown();

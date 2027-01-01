@@ -60,7 +60,7 @@ const BsMenuSignList::Info BsMenuSignList::s_StateInfos[4] = {
 // 0x0025FB28 (name is ours)
 void BsMenuSignList::RequestClose()
 {
-    ChangeInline(&BsMenuSignList::State_Out);
+    Change(&BsMenuSignList::State_Out);
 }
 
 // 0x0025FC40 (name from the table)
@@ -182,7 +182,7 @@ void BsMenuSignList::State_In()
 {
     if (m_InAnim.IsDone()) {
         m_Layout.UnbindAnimation(&m_InAnim, m_Layout.FindGroup("G_inout_00"), false);
-        ChangeInline(&BsMenuSignList::State_Neutral);
+        Change(&BsMenuSignList::State_Neutral);
         return;
     }
     m_InAnim.IncreaseFrame();
@@ -209,7 +209,7 @@ void BsMenuSignList::State_Out()
     if (m_OutAnim.IsDone()) {
         m_Layout.UnbindAnimation(&m_OutAnim, m_Layout.FindGroup("G_inout_00"), false);
         StopSelf();
-        ChangeInline(&BsMenuSignList::State_Idle);
+        Change(&BsMenuSignList::State_Idle);
         return;
     }
     m_OutAnim.IncreaseFrame();

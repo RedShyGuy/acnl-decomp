@@ -69,11 +69,13 @@ u32 Update(u32 flags); // 0x004FEDD8
 // a direction (pad or circle pad) of BsMenuMgr is held / pressed (the buttons test the result as the key bit 1)
 bool IsDirectionHold(); // 0x004FEAC8
 bool IsDirectionPressed(); // 0x004FEC40
+} // namespace gui
 
 extern bool g_IsWidgetHolding;
-extern Callback g_Callback;
+extern gui::Callback g_Callback;
 extern void* g_pCallbackUser;
 
+namespace gui {
 // (inline) the callback gets the event
 inline void SendEvent(Widget* sender, s32 event, s32 value)
 {

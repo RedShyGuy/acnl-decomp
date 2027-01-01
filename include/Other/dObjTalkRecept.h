@@ -103,6 +103,5 @@ public:
 
 private:
     script::TalkPhrase* GetPhrase() const;
-    bool SetVillagerIdWordInline(u16 villagerId, u32 index);
 };
 ASSERT_SIZE(ObjTalkRecept, 0x104);

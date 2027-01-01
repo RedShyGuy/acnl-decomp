@@ -362,7 +362,7 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallUpdateApplicationBuffer(nn::
     }
     AddMethodID(pMessage, METHOD_UPDATE_APPLICATION_BUFFER);
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&gatheringId), sizeof(gatheringId));
-    _Type_qvector<_Type_byte>::AddInline(pMessage, buffer);
+    _Type_qvector<_Type_byte>::Add(pMessage, buffer);
     s_ProtoReturnFunctions[METHOD_UPDATE_APPLICATION_BUFFER - 1] = ProtoReturn_UpdateApplicationBuffer;
     if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {
         lock.Leave();

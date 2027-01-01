@@ -246,7 +246,7 @@ void BsMenuWhatTreeIsThisTree::State_RollWait()
             return;
         }
     }
-    ChangeInline(&BsMenuWhatTreeIsThisTree::State_StartLicence);
+    Change(&BsMenuWhatTreeIsThisTree::State_StartLicence);
 }
 
 // 0x0033C110 (name from the state table)
@@ -264,7 +264,7 @@ void BsMenuWhatTreeIsThisTree::State_RollHistory()
     SvTownHistory* history = &GetGardenPlus()->data.townData.history;
     if (m_Step >= history->count) {
         RollVisitors();
-        ChangeInline(&BsMenuWhatTreeIsThisTree::State_RollWait);
+        Change(&BsMenuWhatTreeIsThisTree::State_RollWait);
         return;
     }
     const SvTownHistory::Entry* entry = history->GetEntry(m_Step);
@@ -370,7 +370,7 @@ void BsMenuWhatTreeIsThisTree::Trans_RollHistory()
 void BsMenuWhatTreeIsThisTree::State_RollLandData()
 {
     if (m_Step > STEP_MAYOR_TOOK_OFFICE) {
-        ChangeInline(&BsMenuWhatTreeIsThisTree::State_RollHistory);
+        Change(&BsMenuWhatTreeIsThisTree::State_RollHistory);
         return;
     }
     if (!(m_Distance < NEXT_LINE_DISTANCE)) {
@@ -414,7 +414,7 @@ void BsMenuWhatTreeIsThisTree::Trans_RollLandData()
 // 0x0033CE18 (name from the state table)
 void BsMenuWhatTreeIsThisTree::Trans_StartLicence()
 {
-    m_Licence.ChangeInline(&RollTextLicence::State_In);
+    m_Licence.Change(&RollTextLicence::State_In);
 }
 
 // 0x0033CF38 (name is ours)

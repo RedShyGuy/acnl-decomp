@@ -61,9 +61,9 @@ public:
 
     // an animation id in the first slot (playMode 2: the loop flag of the id; without useSpeed only the sign of the
     // speed is kept)
-    void PlayAnimA(u16 id, s32 playMode, bool useSpeed, f32 frame, f32 speed); // 0x0031DDE0
+    void PlayAnimA(u16 id, f32 frame, s32 playMode, f32 speed, bool useSpeed); // 0x0031DDE0
     // the second slot returns to its default animation if it is missing (or the slot had none)
-    void PlayAnimB(u16 id, s32 playMode, bool useSpeed, f32 frame, f32 speed); // 0x0031DF3C
+    void PlayAnimB(u16 id, f32 frame, s32 playMode, f32 speed, bool useSpeed); // 0x0031DF3C
     // the fallback animation of the second slot ends (evaluate: the model evaluates its animations first, only with a
     // fallback unless force)
     void EndFallbackB(bool evaluate, bool force); // 0x0031DEE4

@@ -1,7 +1,7 @@
 {
   "report_version": 2,
   "game_version": "0004000000086300",
-  "source_fingerprint": "f847c83e7203b169b2d868f7883a3503f2a06d9008aa8195572f361da66bbb07",
-  "report_sha256": "1c28d589bb38e5d2460a96686498f1a0f7088e09d68ad033bb4b24b6efffd47d",
+  "source_fingerprint": "6862c1234f867c4c477b18e9e36c2a117f8de8bbdaaf74d067c7c4d1ab41b066",
+  "report_sha256": "cda259c8c8d19aec9d1a1b403fbfa50751188e31bfb4c306f45782fd90e04bab",
   "note": "Built from match.py: a function is matched when its ARMCC code is byte for byte the original's (relocation targets included); the fuzzy score is the share of equal instructions."
 }

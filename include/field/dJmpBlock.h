@@ -5,7 +5,7 @@
 #include "field/dFdInfo.h"
 #include "field/dFieldTypes.h"
 #include "ssys/ma/dVec3i.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 // The height and the attribute of one unit (name and layout after libgarden field/JmpUnit.hpp; the function names are
 // ours).
@@ -63,8 +63,6 @@ public:
     s32 GetHeightEast() const; // 0x0075E874
 
     FieldAttribute GetAttribute() const; // 0x0075E644
-    // the same, inline (strcbld reads the attribute directly; name is ours)
-    FieldAttribute GetAttributeInline() const { return m_Attribute; }
     // (defined in the .cpp; armlink replaced its calls by its instruction)
     void SetAttribute(FieldAttribute attribute); // 0x0060DBA0 (name is ours)
     u8 GetKind() const; // 0x0075E838
@@ -106,8 +104,8 @@ public:
     // the height of a unit: the north center if it is flat, otherwise the highest of the four centers
     f32 GetHeight(s32 unitX, s32 unitZ); // 0x006AA1B0
     // the world positions of the triangle of the unit at a world position (unchanged outside of the block)
-    void GetTriangle(nn::math::VEC3* center, nn::math::VEC3* corner1, nn::math::VEC3* corner2,
-                     const nn::math::VEC3& wpos); // 0x006A9DE4
+    void GetTriangle(ssys::ma::Vec3* center, ssys::ma::Vec3* corner1, ssys::ma::Vec3* corner2,
+                     const ssys::ma::Vec3& wpos); // 0x006A9DE4
     // takes over the units from data of 0xA00 bytes (other sizes are ignored)
     void SetUnits(const void* data, u32 size); // 0x006A9DCC
 
@@ -147,7 +145,7 @@ private:
 
     /* 0x000 */ Vector2i m_BlockPos;
     /* 0x008 */ Vector2i m_WorldPos; // (libgarden: m_UnitPos) the block in world units
-    /* 0x010 */ nn::math::VEC3 m_WPos;
+    /* 0x010 */ ssys::ma::Vec3 m_WPos;
     /* 0x01C */ JmpUnit m_Units[UNIT_BASE_NUM][UNIT_BASE_NUM];
 };
 ASSERT_SIZE(JmpBlock, 0xA1C);

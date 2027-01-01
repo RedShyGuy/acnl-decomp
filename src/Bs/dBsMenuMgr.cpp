@@ -537,7 +537,7 @@ void BsMenuMgr::State_Wait()
 {
     Func566B2C();
     if (Func566AD0()) {
-        ChangeInline(&BsMenuMgr::State_Normal);
+        Change(&BsMenuMgr::State_Normal);
     }
 }
 

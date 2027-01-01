@@ -235,6 +235,59 @@ public:
 
         // (inline)
         bool IsEnabled() const { return m_IsEnabled; }
+        // the information of the hook, false while it is not enabled (names are ours)
+        bool TryReadBankInfo(u32 id, BankInfo* pInfo) const
+        {
+            return m_IsEnabled ? ReadBankInfo(id, pInfo) : false;
+        }
+        bool TryReadSoundInfo(u32 id, SoundInfo* pInfo) const
+        {
+            return m_IsEnabled ? ReadSoundInfo(id, pInfo) : false;
+        }
+        bool TryReadSequenceSoundInfo(u32 id, SequenceSoundInfo* pInfo) const
+        {
+            return m_IsEnabled ? ReadSequenceSoundInfo(id, pInfo) : false;
+        }
+        bool TryReadWaveSoundInfo(u32 id, WaveSoundInfo* pInfo) const
+        {
+            return m_IsEnabled ? ReadWaveSoundInfo(id, pInfo) : false;
+        }
+        bool TryReadSoundGroupInfo(u32 id, SoundGroupInfo* pInfo) const
+        {
+            return m_IsEnabled ? ReadSoundGroupInfo(id, pInfo) : false;
+        }
+        bool TryReadWaveArchiveInfo(u32 id, WaveArchiveInfo* pInfo) const
+        {
+            return m_IsEnabled ? ReadWaveArchiveInfo(id, pInfo) : false;
+        }
+        bool TryReadGroupInfo(u32 id, GroupInfo* pInfo) const
+        {
+            return m_IsEnabled ? ReadGroupInfo(id, pInfo) : false;
+        }
+        bool TryReadPlayerInfo(u32 id, PlayerInfo* pInfo) const
+        {
+            return m_IsEnabled ? ReadPlayerInfo(id, pInfo) : false;
+        }
+        bool TryReadSound3DInfo(u32 id, Sound3DInfo* pInfo) const
+        {
+            return m_IsEnabled ? ReadSound3DInfo(id, pInfo) : false;
+        }
+        bool TryReadSoundUserParam(u32 id, int index, u32& value) const
+        {
+            return m_IsEnabled ? ReadSoundUserParam(id, index, value) : false;
+        }
+        bool TryReadStreamSoundInfo(u32 id, StreamSoundInfo* pInfo) const
+        {
+            return m_IsEnabled ? ReadStreamSoundInfo(id, pInfo) : false;
+        }
+        bool TryReadSoundArchivePlayerInfo(SoundArchivePlayerInfo* pInfo) const
+        {
+            return m_IsEnabled ? ReadSoundArchivePlayerInfo(pInfo) : false;
+        }
+        bool TryReadStreamSoundInfo2(u32 id, StreamSoundInfo2* pInfo) const
+        {
+            return m_IsEnabled ? ReadStreamSoundInfo2(id, pInfo) : false;
+        }
 
         bool m_IsEnabled; // 0x4
     };

@@ -1,4 +1,5 @@
 #include "Ac/dAcNpc.h"
+#include "ssys/ma/dVec3.h"
 #include "ftr/dFtrApi.h"
 #include "Player/dPlayerApi.h"
 #include "Ac/dAcNpcHandle.h"
@@ -80,9 +81,9 @@ AcNpc::AnimData g_AcNpcSteps[8] = {
 };
 // the corners of the default NpcViewBox
 // 0x0098567C
-nn::math::VEC3 g_AcNpcViewBoxMin(FdInfo::UNIT_WORLD_SIZE_XF * -13.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * -20.0f);
+ssys::ma::Vec3 g_AcNpcViewBoxMin(FdInfo::UNIT_WORLD_SIZE_XF * -13.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * -20.0f);
 // 0x00985688
-nn::math::VEC3 g_AcNpcViewBoxMax(FdInfo::UNIT_WORLD_SIZE_XF * 13.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 7.0f);
+ssys::ma::Vec3 g_AcNpcViewBoxMax(FdInfo::UNIT_WORLD_SIZE_XF * 13.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 7.0f);
 // (the static initializer also writes two globals of NpcAction: an angle and a distance)
 // 0x0094E7AC
 s16 g_Unknown94E7AC = 0x4000;
@@ -214,7 +215,7 @@ bool AcNpc::OnBuild(s32 x0, s32 z0, s32 x1, s32 z1, u8 /* flag */)
     // not at the own player
     s32 otherX;
     s32 otherZ;
-    const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, false);
+    const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, false);
     if (player != NULL) {
         FdInfo::ToUnit(otherX, otherZ, *player);
         RemoveCandidate(&search, otherX, otherZ);
@@ -243,7 +244,7 @@ bool AcNpc::OnBuild(s32 x0, s32 z0, s32 x1, s32 z1, u8 /* flag */)
     z = index / search.m_pCandidates->m_Width;
     x += search.GetRootX();
     z += search.GetRootZ();
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     FdInfo::ToCenterWorldWithUnitHeight(&position, x, z);
     vf_0xB8(7, &position, m_Rotation.y);
     return true;
@@ -276,7 +277,7 @@ bool AcNpc::vf_0x68(u32 /* value */)
 }
 
 // 0x00578AA8 (name is ours)
-bool AcNpc::IsFacing(s16* angle, const nn::math::VEC3* target, const s16* threshold)
+bool AcNpc::IsFacing(s16* angle, const ssys::ma::Vec3* target, const s16* threshold)
 {
     const math::Angle16 toTarget = Actor::CalcAngleY(&m_Position, target);
     *angle = toTarget.value;
@@ -514,7 +515,7 @@ void AcNpc::vf_0x138(AcStrc* /* structure */)
 }
 
 // 0x00579338 slot 0xC8
-s32 AcNpc::SetFollowGoal(const nn::math::VEC3* /* goal */, u32 /* doorKind */)
+s32 AcNpc::SetFollowGoal(const ssys::ma::Vec3* /* goal */, u32 /* doorKind */)
 {
     return 0;
 }
@@ -532,7 +533,7 @@ bool AcNpc::ApplyNetRecord()
     if (record == NULL || stage::GetCurrent() != record->stage) {
         return false;
     }
-    nn::math::VEC3 position(static_cast<f32>(record->xLow + (record->xHigh << 8)), 0.0f,
+    ssys::ma::Vec3 position(static_cast<f32>(record->xLow + (record->xHigh << 8)), 0.0f,
                             static_cast<f32>(record->zLow + (record->zHigh << 4)));
     if (IsFlag(FLAG_FIXED_HEIGHT)) {
         position.y = m_Position.y;
@@ -713,7 +714,7 @@ void AcNpc::UpdateTalkEffects()
         tmp = mtx.m[1][2];
         mtx.m[1][2] = mtx.m[2][1];
         mtx.m[2][1] = tmp;
-        nn::math::VEC3 hand;
+        ssys::ma::Vec3 hand;
         if (m_pModel->GetBonePosition(&hand, m_pModel->m_BoneIndices[HumanModel::BONE_FEEL], false)) {
             mtx.m[0][3] = hand.x;
             mtx.m[1][3] = hand.y;
@@ -726,7 +727,7 @@ void AcNpc::UpdateTalkEffects()
         }
         HumanModel* player = PlayerGetHumanModel(m_TalkPlayer);
         if (player != NULL) {
-            nn::math::VEC3 playerHand;
+            ssys::ma::Vec3 playerHand;
             if (player->GetBonePosition(&playerHand, player->m_BoneIndices[HumanModel::BONE_FEEL], false)) {
                 mtx.m[0][3] = playerHand.x;
                 mtx.m[1][3] = playerHand.y;
@@ -858,11 +859,12 @@ void AcNpc::OnFallToPitfall()
     if (!IsFlag(FLAG_UNKNOWN_28) || !IsFlag(FLAG_DRAWN)) {
         return;
     }
-    const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, false);
+    const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, false);
     if (player == NULL) {
         return;
     }
-    if (m_pModel->m_HeadCtrl.IsInView(static_cast<const nn::math::VEC3*>(&m_Position), &m_Rotation, player, FdInfo::UNIT_WORLD_SIZE_XF * 3.0f,
+    if (m_pModel->m_HeadCtrl.IsInView(static_cast<const ssys::ma::Vec3*>(&m_Position), &m_Rotation, player,
+                                      FdInfo::UNIT_WORLD_SIZE_XF * 3.0f,
                                       HumanModel::s_HeadViewHeight[0], HumanModel::s_HeadViewHeight[1], 0x4000)) {
         m_SequenceTimer = 0;
         m_SequenceState = 0;
@@ -915,7 +917,7 @@ void AcNpc::Func579DE4(u8 a, u8 b)
         break;
     }
     PlayerStartAtchPose(kind);
-    m_Action.RequestState13(0, animId, 2, 0.0f, g_Unknown8816A4, 0);
+    m_Action.RequestState13(0, animId, 0.0f, g_Unknown8816A4, 2, 0);
 }
 
 // 0x00579EB0 slot 0xF4
@@ -1005,12 +1007,13 @@ bool AcNpc::Func57A0C0()
 {
     bool isDone = false;
     bool isInView = false;
-    const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, false);
-    nn::math::VEC3 target = VEC3_ZERO;
+    const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, false);
+    ssys::ma::Vec3 target = VEC3_ZERO;
     if (player != NULL) {
         target = *player;
     }
-    if (m_pModel->m_HeadCtrl.IsInView(static_cast<const nn::math::VEC3*>(&m_Position), &m_Rotation, &target, FLT_MAX, HumanModel::s_HeadViewHeight[0],
+    if (m_pModel->m_HeadCtrl.IsInView(static_cast<const ssys::ma::Vec3*>(&m_Position), &m_Rotation, &target, FLT_MAX,
+                                      HumanModel::s_HeadViewHeight[0],
                                       HumanModel::s_HeadViewHeight[1], 0x4000)) {
         isInView = true;
     }
@@ -1160,11 +1163,12 @@ void AcNpc::OnPlayerStartEmoticon(u8 emoticon)
     if (!IsFlag(FLAG_UNKNOWN_30) || !IsFlag(FLAG_DRAWN)) {
         return;
     }
-    const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, false);
+    const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, false);
     if (player == NULL) {
         return;
     }
-    if (!m_pModel->m_HeadCtrl.IsInView(static_cast<const nn::math::VEC3*>(&m_Position), &m_Rotation, player, FdInfo::UNIT_WORLD_SIZE_XF * 3.0f,
+    if (!m_pModel->m_HeadCtrl.IsInView(static_cast<const ssys::ma::Vec3*>(&m_Position), &m_Rotation, player,
+                                       FdInfo::UNIT_WORLD_SIZE_XF * 3.0f,
                                        HumanModel::s_HeadViewHeight[0], HumanModel::s_HeadViewHeight[1], 0x4000)) {
         return;
     }
@@ -1322,7 +1326,7 @@ oml::framework::Result AcNpc::Draw()
         if (IsFlag(FLAG_UNKNOWN_6)) {
             m_pModel->vf_0x14();
             if (IsFlag(FLAG_UNKNOWN_4)) {
-                nn::math::VEC3 position;
+                ssys::ma::Vec3 position;
                 if (m_pModel->GetBonePosition(&position, m_pModel->m_BoneIndices[HumanModel::BONE_BASE], true)) {
                     position.y = m_Position.y;
                     graphic::PutShadowLengthFirst(&position, 0, true, 0, g_Unknown887D20, m_ShadowRadiusX, 0.0f, -1.0f, 1.0f);
@@ -1337,7 +1341,7 @@ oml::framework::Result AcNpc::Draw()
 }
 
 // 0x0057AEE0 (name is ours)
-NpcViewBox::NpcViewBox(const nn::math::VEC3* min, const nn::math::VEC3* max) : m_Min(*min), m_Max(*max)
+NpcViewBox::NpcViewBox(const ssys::ma::Vec3* min, const ssys::ma::Vec3* max) : m_Min(*min), m_Max(*max)
 {
 }
 
@@ -1381,7 +1385,7 @@ oml::framework::Result AcNpc::Calc()
                 m_MoveFrames++;
             }
         }
-        const nn::math::VEC3 push = m_Body.GetPush();
+        const ssys::ma::Vec3 push = m_Body.GetPush();
         m_Position.x += push.x;
         m_Position.y += push.y;
         m_Position.z += push.z;
@@ -1410,7 +1414,8 @@ oml::framework::Result AcNpc::Calc()
         m_Flags.Set(FLAG_MATRIX_DIRTY, true);
     }
     if (isFalling) {
-        m_MoveTest.Test(static_cast<nn::math::VEC3*>(&m_Position), static_cast<const nn::math::VEC3*>(&m_BackupPosition), this, 15.5f, 2,
+        m_MoveTest.Test(static_cast<ssys::ma::Vec3*>(&m_Position),
+                        static_cast<const ssys::ma::Vec3*>(&m_BackupPosition), this, 15.5f, 2,
                         bgcheck::MoveTest::GetDefaultMask(), 0);
     } else {
         if (!IsFlag(FLAG_FIXED_HEIGHT)) {
@@ -1470,28 +1475,28 @@ oml::framework::Result AcNpc::Calc()
     if (IsFlag(FLAG_DRAWN)) {
         m_pModel->vf_0x0C();
         if (IsFlag(FLAG_UNKNOWN_37)) {
-            m_UnknownAE4 = Func1ABA38(static_cast<const nn::math::VEC3*>(&m_Position));
+            m_UnknownAE4 = Func1ABA38(static_cast<const ssys::ma::Vec3*>(&m_Position));
         } else {
             m_UnknownAE4 = 1.0f;
         }
-        m_pModel->SetTransform(static_cast<const nn::math::VEC3*>(&m_Position), &m_Rotation, m_UnknownAE4);
+        m_pModel->SetTransform(static_cast<const ssys::ma::Vec3*>(&m_Position), &m_Rotation, m_UnknownAE4);
         m_pModel->vf_0x10();
         m_TopPosition = m_pModel->m_HeadCtrl.m_HeadPosition;
         m_TopPosition.y += m_TopOffsetY;
         m_Flags.Set(FLAG_UNKNOWN_6, true);
     } else if (IsFlag(FLAG_MATRIX_DIRTY)) {
-        m_pModel->SetTransform(static_cast<const nn::math::VEC3*>(&m_Position), &m_Rotation, m_UnknownAE4);
+        m_pModel->SetTransform(static_cast<const ssys::ma::Vec3*>(&m_Position), &m_Rotation, m_UnknownAE4);
         m_pModel->vf_0x0C();
         m_pModel->vf_0x10();
         m_TopPosition = m_pModel->m_HeadCtrl.m_HeadPosition;
         m_TopPosition.y += m_TopOffsetY;
         m_Flags.Set(FLAG_UNKNOWN_6, true);
     } else {
-        m_pModel->SetTransform(static_cast<const nn::math::VEC3*>(&m_Position), &m_Rotation, m_UnknownAE4);
+        m_pModel->SetTransform(static_cast<const ssys::ma::Vec3*>(&m_Position), &m_Rotation, m_UnknownAE4);
         m_Flags.Set(FLAG_UNKNOWN_6, false);
     }
     m_Flags.Set(FLAG_MATRIX_DIRTY, false);
-    m_Audio.SetPosition(static_cast<const nn::math::VEC3*>(&m_Position));
+    m_Audio.SetPosition(static_cast<const ssys::ma::Vec3*>(&m_Position));
 
     // the steps of the movement animation (bit 0: left, bit 1: right)
     HumanModel* model = m_pModel;
@@ -1503,7 +1508,7 @@ oml::framework::Result AcNpc::Calc()
             if (data.isEnabled && data.animId == animId) {
                 bool isLeft = true;
                 for (const f32* frame = data.pFrames; frame != data.pFrames + data.frameNum; frame++) {
-                    if (model->IsAnimFramePassed(0, *frame)) {
+                    if (model->IsAnimFramePassed(*frame, 0)) {
                         steps |= isLeft ? 1 : 2;
                         break;
                     }
@@ -1525,7 +1530,7 @@ oml::framework::Result AcNpc::Calc()
             m_Audio.Walk(m_Speed, Func6C7B38(&m_Position), ground);
         }
         if (stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent())) {
-            nn::math::VEC3 position;
+            ssys::ma::Vec3 position;
             if (steps & 1) {
                 position.x = 2.5f;
                 position.y = 0.0f;
@@ -1534,7 +1539,7 @@ oml::framework::Result AcNpc::Calc()
                 position.x += m_Position.x;
                 position.y += m_Position.y;
                 position.z += m_Position.z;
-                const nn::math::VEC3 scale(scaleX, 1.0f, scaleZ);
+                const ssys::ma::Vec3 scale(scaleX, 1.0f, scaleZ);
                 footMark->PutLeft(&position, &m_Rotation, &scale, kind);
             } else {
                 position.x = -2.5f;
@@ -1544,7 +1549,7 @@ oml::framework::Result AcNpc::Calc()
                 position.x += m_Position.x;
                 position.y += m_Position.y;
                 position.z += m_Position.z;
-                const nn::math::VEC3 scale(scaleX, 1.0f, scaleZ);
+                const ssys::ma::Vec3 scale(scaleX, 1.0f, scaleZ);
                 footMark->PutRight(&position, &m_Rotation, &scale, kind);
             }
         }
@@ -1580,7 +1585,7 @@ oml::framework::Result AcNpc::Calc()
 }
 
 // 0x0057BA04 slot 0xB8
-bool AcNpc::vf_0xB8(u8 kind, const nn::math::VEC3* position, math::Angle16 angle)
+bool AcNpc::vf_0xB8(u8 kind, const ssys::ma::Vec3* position, math::Angle16 angle)
 {
     m_Position = *position;
     m_BackupPosition = *position;
@@ -1797,16 +1802,16 @@ bool AcNpc::EndInitialize()
     NpcModelBase* npcModel = vf_0xF4();
     if (npcModel != NULL) {
         m_pRootCtrl = &npcModel->m_RootCtrl;
-        npcModel->m_RootCtrl.m_pPosition = static_cast<nn::math::VEC3*>(&m_Position);
+        npcModel->m_RootCtrl.m_pPosition = static_cast<ssys::ma::Vec3*>(&m_Position);
     }
     m_pModel->vf_0x08();
     m_pModel->vf_0x0C();
     if (IsFlag(FLAG_UNKNOWN_37)) {
-        m_UnknownAE4 = Func1ABA38(static_cast<const nn::math::VEC3*>(&m_Position));
+        m_UnknownAE4 = Func1ABA38(static_cast<const ssys::ma::Vec3*>(&m_Position));
     } else {
         m_UnknownAE4 = 1.0f;
     }
-    m_pModel->SetTransform(static_cast<const nn::math::VEC3*>(&m_Position), &m_Rotation, m_UnknownAE4);
+    m_pModel->SetTransform(static_cast<const ssys::ma::Vec3*>(&m_Position), &m_Rotation, m_UnknownAE4);
     m_pModel->vf_0x10();
     m_TopPosition = m_pModel->m_HeadCtrl.m_HeadPosition;
     m_TopPosition.y += m_TopOffsetY;
@@ -1832,7 +1837,7 @@ bool AcNpc::EndInitialize()
     m_MoveFrames = 0;
     m_MoveAngle.value = 0;
     m_Move = VEC3_ZERO;
-    m_Audio.Start(static_cast<const nn::math::VEC3*>(&m_Position));
+    m_Audio.Start(static_cast<const ssys::ma::Vec3*>(&m_Position));
     m_Audio.m_MaxSpeed = NpcMove::PARAM_UNKNOWN_D4.speed;
     if (isBell) {
         m_Audio.m_Obj.m_Footstep.m_IsBell = isBell;
@@ -1988,12 +1993,12 @@ bool AcNpc::vf_0xA8(u16* /* index */)
 // 0x00752F5C (name is ours)
 f32 AcNpc::GetDistanceToPlayer(u8 player, const nn::math::VEC3_* position, bool flag)
 {
-    const nn::math::VEC3* playerPosition = PlayerGetActorPosition(player, flag);
+    const ssys::ma::Vec3* playerPosition = PlayerGetActorPosition(player, flag);
     if (position == NULL) {
         position = &m_Position;
     }
     if (playerPosition != NULL) {
-        const nn::math::VEC3 delta(position->x - playerPosition->x, position->y - playerPosition->y,
+        const ssys::ma::Vec3 delta(position->x - playerPosition->x, position->y - playerPosition->y,
                                    position->z - playerPosition->z);
         return std::sqrt(delta.x * delta.x + delta.z * delta.z);
     }
@@ -2019,7 +2024,7 @@ u8 AcNpc::FindNearestPlayer(u8 player, bool checkFacing, bool checkHeight, f32 m
     if (position == NULL) {
         position = &m_Position;
     }
-    nn::math::VEC3 from(*position);
+    ssys::ma::Vec3 from(*position);
     f32 nearest = maxDistance;
     f32 height = 0.0f;
     u8 found = netgame::PLAYER_NO_INVALID;
@@ -2032,11 +2037,11 @@ u8 AcNpc::FindNearestPlayer(u8 player, bool checkFacing, bool checkHeight, f32 m
         if (no == exclude) {
             continue;
         }
-        const nn::math::VEC3* playerPosition = PlayerGetActorPosition(no, false);
+        const ssys::ma::Vec3* playerPosition = PlayerGetActorPosition(no, false);
         if (playerPosition == NULL) {
             continue;
         }
-        const nn::math::VEC3 delta(from.x - playerPosition->x, from.y - playerPosition->y,
+        const ssys::ma::Vec3 delta(from.x - playerPosition->x, from.y - playerPosition->y,
                                    from.z - playerPosition->z);
         const f32 distance = std::sqrt(delta.x * delta.x + delta.z * delta.z);
         if (!(nearest > distance)) {
@@ -2078,7 +2083,7 @@ math::Angle16 AcNpc::GetAngleTo(const Actor* actor)
 }
 
 // 0x007531EC slot 0xAC
-bool AcNpc::GetHandOffset(nn::math::VEC3* out, bool isFish)
+bool AcNpc::GetHandOffset(ssys::ma::Vec3* out, bool isFish)
 {
     if (isFish) {
         const f32* offset = m_pHandFishOffset;
@@ -2149,7 +2154,10 @@ bool AcNpc::Func75329C()
     if (!HasAttributeFlag01At(m_UnitX, m_UnitZ, FIELD_NAME_CURRENT)) {
         return true;
     }
-    return ftr::IsUnitBlocked(m_UnitX, m_UnitZ, 1);
+    if (ftr::IsUnitBlocked(m_UnitX, m_UnitZ, 1)) {
+        return true;
+    }
+    return false;
 }
 
 // 0x007532E4 (name is ours)
@@ -2170,7 +2178,10 @@ bool AcNpc::Func753344()
     if (!HasAttributeFlag01At(m_UnitX, m_UnitZ, FIELD_NAME_CURRENT)) {
         return true;
     }
-    return FdInfo::IsAttribute02_03_04_A2_A5_F8(m_UnitX, m_UnitZ, FIELD_NAME_CURRENT);
+    if (FdInfo::IsAttribute02_03_04_A2_A5_F8(m_UnitX, m_UnitZ, FIELD_NAME_CURRENT)) {
+        return true;
+    }
+    return false;
 }
 
 // 0x0075338C (name is ours)
@@ -2210,7 +2221,7 @@ bool NpcViewBox::IsOutsideOfPlayers(u8 player, const Actor* actor) const
 
 namespace {
 // position is outside of the box around center
-inline bool IsOutsideAt(const NpcViewBox* box, const nn::math::VEC3* center,
+inline bool IsOutsideAt(const NpcViewBox* box, const ssys::ma::Vec3* center,
                                       const nn::math::VEC3_* position)
 {
     return position->x <= center->x + box->m_Min.x || center->x + box->m_Max.x <= position->x ||
@@ -2243,7 +2254,7 @@ bool NpcViewBox::IsOutsideOfPlayers(u8 player, const nn::math::VEC3_* position) 
                 return false;
             }
         } else {
-            const nn::math::VEC3* playerPosition = PlayerGetActorPosition(i, true);
+            const ssys::ma::Vec3* playerPosition = PlayerGetActorPosition(i, true);
             if (playerPosition != NULL && position != NULL && !IsOutsideAt(this, playerPosition, position)) {
                 return false;
             }
@@ -2290,7 +2301,7 @@ bool AcNpc::Func7536D8()
         return true;
     }
     nw::math::SPHERE sphere;
-    sphere.center = nn::math::VEC3(0.0f, 28.0f, 0.0f);
+    sphere.center = ssys::ma::Vec3(0.0f, 28.0f, 0.0f);
     sphere.radius = 30.0f;
     sead::Vector3CalcCtr<f32>::mul(sphere.center, m_pModel->m_Model.GetLocalTransform().m_TransformMatrix,
                                    sphere.center);

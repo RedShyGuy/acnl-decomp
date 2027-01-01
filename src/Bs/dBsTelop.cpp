@@ -1,4 +1,5 @@
 #include "Npc/dNpcNetShareInfo.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerApi.h"
 #include "Bs/dBsTelop.h"
 #include "Audio/bgm/dBgmMgr.h"
@@ -101,7 +102,7 @@ inline void SetEndDate()
 // 0x0060BA30 (name is ours)
 void BsTelop::Scroll()
 {
-    nn::math::VEC3 translate = m_pTextPane->m_Translate;
+    ssys::ma::Vec3 translate = m_pTextPane->m_Translate;
     if (ssys::ma::Chase(&translate.x, -m_StartX, SCROLL_SPEED)) {
         // the text left the screen: the next one or once more
         if (s_TelopState.next != s_TelopState.current) {
@@ -286,7 +287,7 @@ void BsTelop::SetupText(bool isSilent)
         m_pTextBox2->m_Size = nw::lyt::Size(width, m_pTextBox2->m_Size.height);
     }
     m_StartX = SCREEN_HALF_WIDTH + width * 0.5f;
-    nn::math::VEC3 translate = m_pTextPane->m_Translate;
+    ssys::ma::Vec3 translate = m_pTextPane->m_Translate;
     translate.x = m_StartX;
     m_pTextPane->SetTranslate(translate);
 }

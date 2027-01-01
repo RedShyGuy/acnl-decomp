@@ -2,12 +2,12 @@
 
 #include "decomp.h"
 #include "math/dAngle16.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 // a locator of the room model of ModuleIndoor (names are ours): its position and rotation
 struct IndoorLocator
 {
-    nn::math::VEC3 position;     // 0x00
+    ssys::ma::Vec3 position;     // 0x00
     math::Angle16Vec3 rotation;  // 0x0C
 };
 

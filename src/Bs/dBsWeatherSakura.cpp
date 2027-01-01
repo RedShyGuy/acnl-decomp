@@ -1,4 +1,5 @@
 #include "Bs/dBsWeatherSakura.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerApi.h"
 #include "Bs/dBsStrcMgrExtern.h"
 #include "Ac/dAcRobjTrain.h"
@@ -545,7 +546,7 @@ void BsWeatherSakura::UpdatePetals()
 void BsWeatherSakura::Petal::ResetOnAutoCamp(bool randomHeight)
 {
     BsCamera* camera = BsCamera::s_pInstance;
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     position.x = GetRandomF(AREA_SIZE_X) - AREA_HALF_X + camera->m_pCamera->m_Target.x;
     position.z = GetRandomF(AREA_SIZE_Z) - AREA_OFFSET_Z;
     position.z += camera->m_pCamera->m_Target.z;
@@ -573,7 +574,7 @@ void BsWeatherSakura::Petal::UpdateOnAutoCamp(bool /*isTrainStation*/)
 void BsWeatherSakura::Petal::Reset(bool randomHeight, bool isTrainStation)
 {
     BsCamera* camera = BsCamera::s_pInstance;
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     if (isTrainStation) {
         position.x = GetRandomF(AREA_SIZE_X) - AREA_HALF_X + camera->m_pCamera->m_Target.x;
         position.z = GetRandomF(STATION_AREA_SIZE_Z) - STATION_AREA_OFFSET_Z;

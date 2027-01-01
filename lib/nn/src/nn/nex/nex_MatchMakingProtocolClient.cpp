@@ -235,7 +235,7 @@ bool nn::nex::MatchMakingProtocolClient::CallMigrateGatheringOwnership(nn::nex::
     }
     AddMethodID(pMessage, METHOD_MIGRATE_GATHERING_OWNERSHIP);
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&gid), sizeof(gid));
-    _Type_qlist<_Type_uint32>::AddInline(pMessage, lstPotentialNewOwnersID);
+    _Type_qlist<_Type_uint32>::Add(pMessage, lstPotentialNewOwnersID);
     *pMessage << participantsOnly;
     s_ProtoReturnFunctions[METHOD_MIGRATE_GATHERING_OWNERSHIP - 1] = ProtoReturn_MigrateGatheringOwnership;
     if (m_IsEndPointKept && FlagIsSet(FLAG_SEND_UNLOCKED)) {

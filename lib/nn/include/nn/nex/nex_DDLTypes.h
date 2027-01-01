@@ -78,11 +78,7 @@ class _Type_qvector
 public:
     typedef qVector<typename E::Type> Type;
 
-    // (inline in most users; the instances out of line in the original specialize them with the
-    // bodies of AddInline / ExtractInline)
-    static inline void Add(Message* pMessage, const Type& vector) { AddInline(pMessage, vector); }
-    static inline void Extract(Message* pMessage, Type* pVector) { ExtractInline(pMessage, pVector); }
-    static inline void AddInline(Message* pMessage, const Type& vector)
+    static void Add(Message* pMessage, const Type& vector)
     {
         u32 count = vector.size();
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&count), sizeof(count));
@@ -90,7 +86,7 @@ public:
             E::Add(pMessage, *p);
         }
     }
-    static inline void ExtractInline(Message* pMessage, Type* pVector)
+    static void Extract(Message* pMessage, Type* pVector)
     {
         pVector->clear();
         u32 count;
@@ -117,9 +113,7 @@ class _Type_qlist
 public:
     typedef qList<typename E::Type> Type;
 
-    // (out of line in some instances: they are specialized with the body of AddInline)
-    static void Add(Message* pMessage, const Type& list) { AddInline(pMessage, list); }
-    static void AddInline(Message* pMessage, const Type& list)
+    static void Add(Message* pMessage, const Type& list)
     {
         u32 count = list.size();
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&count), sizeof(count));
@@ -152,9 +146,7 @@ class _Type_std_list
 public:
     typedef qList<typename E::Type> Type;
 
-    // (out of line in some instances: they are specialized with the body of AddInline)
-    static void Add(Message* pMessage, const Type& list) { AddInline(pMessage, list); }
-    static void AddInline(Message* pMessage, const Type& list)
+    static void Add(Message* pMessage, const Type& list)
     {
         u32 count = list.size();
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&count), sizeof(count));
@@ -207,13 +199,6 @@ public:
     }
 };
 
-// (out of line)
-template <>
-void _Type_qvector<_Type_byte>::Extract(Message* pMessage, Type* pVector);
-template <>
-void _Type_qvector<_Type_uint32>::Extract(Message* pMessage, Type* pVector);
-template <>
-void _Type_qvector<_Type_string>::Extract(Message* pMessage, Type* pVector);
 
 // A DDL structure as a member or element: the Add/Extract of the structure (inline; the instances
 // out of line in the original are specialized).
@@ -225,10 +210,5 @@ public:
     static void Add(Message* pMessage, const T& value) { T::Add(pMessage, value); }
     static void Extract(Message* pMessage, T* pValue) { T::Extract(pMessage, pValue); }
 };
-// (out of line in the original; nex_DDLTypes.cpp)
-template <>
-void _Type_std_list<_Type_stationurl>::Add(Message* pMessage, const Type& list);
-template <>
-void _Type_qlist<_Type_uint32>::Add(Message* pMessage, const Type& list);
 } // namespace nex
 } // namespace nn

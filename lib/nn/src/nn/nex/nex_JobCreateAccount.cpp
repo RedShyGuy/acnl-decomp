@@ -17,13 +17,11 @@ inline bool StartManageAccountJob(ProtocolCallContext* pContext, AccountManageme
                                   const String& email, qResult* pResult, JobManageAccount::FuncType funcType, JobManageAccount::DataHolder* pData1,
                                   JobManageAccount::DataHolder* pData2, JobManageAccount::DataHolder* pData3, unsigned int* pPid, String* pPidHMAC)
 {
-    Core* pCore = Core::GetInstance();
-    ScopedCS lock((pCore != NULL ? pCore->m_pScheduler : NULL)->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (pContext->InitiateCall()) {
         JobManageAccount* pJob = new JobManageAccount(pContext->m_Id, pProtocol, principalName, password, groups, email, pResult, funcType, pData1, pData2, pData3, pPid,
                                                       pPidHMAC);
-        Core* pQueueCore = Core::GetInstance();
-        (pQueueCore != NULL ? pQueueCore->m_pScheduler : NULL)->Queue(pJob, false);
+        Core::GetScheduler()->Queue(pJob, false);
     }
     return true;
 }

@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "math/dAngle16.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 class Actor;
 class Field;
@@ -25,7 +25,7 @@ void Func14FEA0(Actor* snowBall, bool flag1, bool flag2); // 0x0014FEA0 (ModuleW
 // the player at position, facing angleY with speed, presses the stick (inputAngle, inputMagnitude) against the snowball:
 // if it is close and in front of the player, the ball gets a push along the input direction and position, angleY and
 // speed of the player are set to follow it (true); false if the ball is not rolled (name is ours)
-bool RollSnowBallByPlayer(Actor* snowBall, nn::math::VEC3* position, math::Angle16* angleY, f32* speed,
+bool RollSnowBallByPlayer(Actor* snowBall, ssys::ma::Vec3* position, math::Angle16* angleY, f32* speed,
                           math::Angle16 inputAngle, f32 inputMagnitude); // 0x0014FD70 (ModuleWinter +0x009FC0)
 // (the handler of netgame::PACKET_UNKNOWN_128, before it sets flags5AD bit 2 and unknown444 of a snowman)
 void Func14FD60(Actor* snowBall); // 0x0014FD60 (ModuleWinter +0x003634)

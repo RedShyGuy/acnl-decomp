@@ -294,13 +294,19 @@ bool nn::pia::transport::StationPacketHandler::CheckReceive(const nn::pia::trans
         if (flags & ProtocolMessageReader::FLAG_RELAY_REQUEST) {
             return false;
         }
-        return reader.GetDestination() == m_LocalStationKey;
+        if (reader.GetDestination() == m_LocalStationKey) {
+            return true;
+        }
+        return false;
     }
     u32 destination = reader.GetDestination();
-    if (destination == 0) {
-        return !(reader.m_pHeader[0] & ProtocolMessageReader::FLAG_RELAY_REQUEST);
+    if (destination != 0) {
+        return (destination & m_LocalStationBitmap) != 0;
     }
-    return (destination & m_LocalStationBitmap) != 0;
+    if (!(reader.m_pHeader[0] & ProtocolMessageReader::FLAG_RELAY_REQUEST)) {
+        return true;
+    }
+    return false;
 }
 
 // 0x004590CC | fefates:bytes

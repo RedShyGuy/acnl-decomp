@@ -12,14 +12,6 @@ namespace sead {
 class Heap;
 } // namespace sead
 
-// (the copies ARMCC keeps of BankTable::FinalizeBanks; the other instances are inlined)
-template <>
-bool BankTable<HumanResTextureAnimBank, 10u>::FinalizeBanks(); // 0x008253A4
-template <>
-bool BankTable<NpcTopsBank, 10u>::FinalizeBanks(); // 0x00823838
-template <>
-bool BankTable<ToolBank, 10u>::FinalizeBanks(); // 0x008264A8
-
 // The tables of the banks of the NPC models (no RTTI; names are ours, after BsPlayerMgr::BankTables). BsNpcMgr has one
 // set for the villagers and one for the special characters; the two differ only in the bank of the body model.
 struct NpcBankTablesBase
@@ -69,7 +61,7 @@ typedef Bank<89600u, 1u, false, BankVramConfig<0u, 0u, 0u, 0u, false> > NpcModel
 typedef Bank<100096u, 1u, false, BankVramConfig<0u, 0u, 0u, 0u, false> > NpcSpModelBank;
 
 // the tables of the villagers ("Npc"): num banks per table with their heaps in heap; tools only outdoors, in the mini
-// game and once after s_State.unk16 of BsNpcMgr (names are ours)
+// game and once after BsNpcMgr::s_Unknown951156 (names are ours)
 struct NpcNmlBankTables : public NpcBankTables<NpcModelBank>
 {
     NpcNmlBankTables(); // 0x00116F44 (Thumb)

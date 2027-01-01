@@ -25,9 +25,11 @@ public:
     AcIsFdPillBug(); // ModuleOutdoor.cro +0x01B3F8 (import thunk 0x00150698)
     virtual ~AcIsFdPillBug(); // ModuleOutdoor.cro +0x01B4E4 slot 0x00
     // the place of a new insect (g_InsectPlaceFuncs); false: none
-    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x01A354, the table gets it from the import table of static.crs)
+    static bool Place(ssys::ma::Vec3* position, math::Angle16Vec3* rotation,
+                      u8 id); // (in ModuleOutdoor +0x01A354, the table gets it from the import table of static.crs)
     // the place of an insect from the net states (g_InsectNetPlaceFuncs)
-    static void PlaceFromNet(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x01AF58, the table gets it from the import table of static.crs)
+    static void PlaceFromNet(ssys::ma::Vec3* position, math::Angle16Vec3* rotation,
+                             u8 id); // (in ModuleOutdoor +0x01AF58, the table gets it from the import table of static.crs)
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x01B24C slot 0x30
 
     // the unit test of the walk (m_UnitTest): the main-program test 0x00702088 passes and no snowball

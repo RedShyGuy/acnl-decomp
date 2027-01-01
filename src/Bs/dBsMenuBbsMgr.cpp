@@ -70,7 +70,7 @@ void BsMenuBbsMgr::State_Board()
     m_pEditer = static_cast<BsMenuBbsEditer*>(ProcMgr::Create(PROC_BS_MENU_BBS_EDITER, this, 0, PROC_TYPE_BASE));
     BsMenuMgr::s_Result = BsMenuMgr::RESULT_NONE;
     if (m_pEditer != NULL) {
-        ChangeInline(&BsMenuBbsMgr::State_Edit);
+        Change(&BsMenuBbsMgr::State_Edit);
     }
 }
 
@@ -104,7 +104,7 @@ void BsMenuBbsMgr::State_Edit()
         BsMenuMgr::OpenBbsMgr(0);
     }
     m_State = 0;
-    ChangeInline(&BsMenuBbsMgr::State_Board);
+    Change(&BsMenuBbsMgr::State_Board);
 }
 
 // 0x001FB11C 掲示板の表示

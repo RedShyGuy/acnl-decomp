@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuExplainPlate.h"
+#include "ssys/ma/dVec3.h"
 
 #include "Bs/dBsHandCursor.h"
 #include "Bs/dBsMenuMgr.h"
@@ -79,10 +80,10 @@ const BsMenuExplainPlate::Info BsMenuExplainPlate::s_StateInfos[15] = {
 // 0x002D7764 (name is ours)
 void BsMenuExplainPlate::UpdatePlatePositions()
 {
-    const nn::math::VEC3 base =
+    const ssys::ma::Vec3 base =
         m_BaseLayout.FindPane("N_scrl_00")->m_Translate + m_BaseLayout.FindPane("N_base_00")->m_Translate;
     for (s32 i = 0; i < PLATE_NUM; i++) {
-        const nn::math::VEC3 pos = m_pPositions[i]->m_Translate + base;
+        const ssys::ma::Vec3 pos = m_pPositions[i]->m_Translate + base;
         m_pPlates[i]->m_pRootPane->SetTranslate(pos);
         m_pPlates[i]->m_Layout.Animate();
     }
@@ -152,7 +153,7 @@ void BsMenuExplainPlate::State_Neutral()
         plate->Update();
         if (plate->m_Control.IsSelectOkDone()) {
             m_SelectedIndex = plate->m_Index;
-            ChangeInline(&BsMenuExplainPlate::State_Explain);
+            Change(&BsMenuExplainPlate::State_Explain);
             return;
         }
         if (IsDeciding(plate->m_Control)) {
@@ -191,7 +192,7 @@ void BsMenuExplainPlate::Trans_Explain()
     script::Mgr::s_pInstance->GetTalk()->SetRecept(this);
     SvMuseum* museum = &GetGardenPlus()->data.townData.museum;
     const SvFgName item = AcInsectFishPlate::GetItem(m_SelectedIndex);
-    const u32 date = museum->GetDonationDate(item);
+    const SvDate date = museum->GetDonationDate(item);
     m_ItemKind = item.GetKind();
     m_ItemIndex = item::GetIndex(item);
     SvPersonalId donor;
@@ -206,10 +207,10 @@ void BsMenuExplainPlate::Trans_Explain()
         const script::WordFix<33> name = item.GetName(NULL);
         GetOwner()->GetPhrase()->SetWord2C0(name, 0);
     }
-    // the date of the donation: year in the low half, then the month and the day
-    GetOwner()->GetPhrase()->SetTag4_13(static_cast<u16>(date), 0);
-    GetOwner()->GetPhrase()->SetMonth(static_cast<u8>(date >> 16), 0);
-    GetOwner()->GetPhrase()->SetDay(date >> 24, 0);
+    // the date of the donation
+    GetOwner()->GetPhrase()->SetTag4_13(date.year, 0);
+    GetOwner()->GetPhrase()->SetMonth(date.month, 0);
+    GetOwner()->GetPhrase()->SetDay(date.day, 0);
     {
         script::WordFix<9> donorName;
         MakePlayerName(&donorName, donor.playerData.playerName, donor.playerData.gender & 1);

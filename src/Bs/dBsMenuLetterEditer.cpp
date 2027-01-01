@@ -84,11 +84,11 @@ void BsMenuLetterEditer::Trans_Edit()
 // 0x002DA718 (name is ours)
 void BsMenuLetterEditer::SetupKeyboard()
 {
-    sys::KeyboardParam& param = sys::g_KeyboardParam;
+    sys::KeyboardParam& param = g_KeyboardParam;
     param.acceptMode = 0;
     param.flags = 0;
     param.maxLength = LETTER_LENGTH_MAX;
-    sys::g_KeyboardKind = sys::KEYBOARD_KIND_LETTER;
+    g_KeyboardKind = sys::KEYBOARD_KIND_LETTER;
     param.isNewlineAllowed = true;
     param._unknown0x004 = 1;
     param._unknown0x115[5] = 0;
@@ -96,14 +96,14 @@ void BsMenuLetterEditer::SetupKeyboard()
     g_Unknown98D508[0] = SYS_2D_UI_BUTTON_QUIT;
     g_Unknown98D508[1] = SYS_2D_UI_BUTTON_CHECK;
     BsMenuLetterMgr* mgr = BsMenuLetterMgr::s_pInstance;
-    sys::g_pTextBuffer = const_cast<wchar_t*>(mgr->m_Text.getCString());
-    sys::g_IsBufferOwned = false;
+    g_pTextBuffer = const_cast<wchar_t*>(mgr->m_Text.getCString());
+    g_IsBufferOwned = false;
     // the text of the letter into the buffer
     script::WordPtr text(reinterpret_cast<char16*>(const_cast<wchar_t*>(BsMenuLetterMgr::s_pInstance->m_Text.getCString())),
                          LETTER_WORD_SIZE);
     script::WordPtrSv body = BsMenuLetterMgr::s_pInstance->m_Mail.GetBody();
     static_cast<script::IWord&>(text).Copy(body);
-    sys::g_pInitialText = const_cast<wchar_t*>(BsMenuLetterMgr::s_pInstance->m_Text.getCString());
+    g_pInitialText = const_cast<wchar_t*>(BsMenuLetterMgr::s_pInstance->m_Text.getCString());
     if (m_HasMelody == true) {
         // the melody button stays out
         m_Layout.BindAnimation(&m_InAnim, m_Layout.FindGroup("G_inout"), false);

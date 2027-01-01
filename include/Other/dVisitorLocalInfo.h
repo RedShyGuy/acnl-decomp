@@ -170,8 +170,8 @@ public:
     // the part when it is set up, otherwise the one of the own town (the town flags of the save data) or a cleared
     // default (the flags; a function static, cleared again at each call)
     SvTownFlags* GetTownFlags(); // 0x002C2764
-    u8* GetByte41(); // 0x002C27F4
     Flags* GetFlags(); // 0x002C28D0
+    u8* GetByte41(); // 0x002C27F4
     u8* GetByte42(); // 0x002C293C
 
     // the instance is made on the heap (no new one while it exists)

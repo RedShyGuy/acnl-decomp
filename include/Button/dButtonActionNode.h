@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "nn/math/math_Vector2.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "ssys/st/dListNode.h"
 #include "ssys/ma/lyt/dAnimation.h"
 #include "ssys/ma/lyt/dLayout.h"
@@ -24,7 +24,7 @@ class ButtonActionNode : public ::ssys::st::ListNode
 {
 public:
     // called with the position of the hand cursor on the button instead of moving the cursor (name is ours)
-    typedef void (*CursorCallback)(const nn::math::VEC3* pos, s32 index);
+    typedef void (*CursorCallback)(const ssys::ma::Vec3* pos, s32 index);
 
     struct Info
     {

@@ -28,7 +28,7 @@ void BsMenuSantaBagView::Step_In()
     if (!m_Button.IsBusy() && !m_Window.IsState(&SantaBagWindow::State_In)) {
         m_Button.m_Flags &= ~ButtonActionControl::DISABLED;
         m_Step = STEP_MAIN;
-        m_Window.ChangeInline(&SantaBagWindow::State_Neutral);
+        m_Window.Change(&SantaBagWindow::State_Neutral);
     }
 }
 

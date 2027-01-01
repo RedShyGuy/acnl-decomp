@@ -1,4 +1,5 @@
 #include "Insect/dInsect.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsCamera.h"
 #include "Bs/dBsFishFieldMgrExtern.h"
 #include "Bs/dBsInsectFieldMgrExtern.h"
@@ -170,7 +171,7 @@ f32 GetInsectSizeScale(u16 size, u8 insect)
 }
 
 // 0x00701144 (name is ours)
-u32 TraceUnitLine(nn::math::VEC3* to, const nn::math::VEC3* from, NeighborUnitTest test)
+u32 TraceUnitLine(ssys::ma::Vec3* to, const ssys::ma::Vec3* from, NeighborUnitTest test)
 {
     Field* field = FdInfo::GetCurrentField();
     if (field == NULL) {
@@ -207,7 +208,7 @@ u32 TraceUnitLine(nn::math::VEC3* to, const nn::math::VEC3* from, NeighborUnitTe
         if (x == toX) {
             endZ = toZ;
         } else {
-            nn::math::VEC3 edge;
+            ssys::ma::Vec3 edge;
             FdInfo::ToCenterWorld(&edge, x, z);
             const f32 edgeX = edge.x + FdInfo::UNIT_WORLD_SIZE_HALF_XF * static_cast<f32>(stepX);
             edge.z = intercept + edgeX * slope;
@@ -243,7 +244,7 @@ stop:
     if (lastX == fromX && lastZ == fromZ) {
         return result;
     }
-    nn::math::VEC3 last;
+    ssys::ma::Vec3 last;
     FdInfo::ToCenterWorld(&last, lastX, lastZ);
     if (isVertical) {
         to->z = last.z;
@@ -357,7 +358,7 @@ bool IsInsectFlyUnit(s32 x, s32 z, f32 height)
     if (FdInfo::GetUnitHeight(x, z, FIELD_NAME_CURRENT) > height) {
         return false;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     FdInfo::ToCenterWorld(&position, x, z);
     if (IsNearWaterFall(&position)) {
         return false;
@@ -395,7 +396,7 @@ bool IsInsectSwimUnit(s32 x, s32 z, f32 height)
     if (FdInfo::HasPartIn891697(x, z, FIELD_NAME_CURRENT)) {
         return false;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     FdInfo::ToCenterWorld(&position, x, z);
     return !IsNearWaterFall(&position);
 }
@@ -428,7 +429,7 @@ bool IsInsectGroundUnit(s32 x, s32 z)
 }
 
 // 0x0070190C (name is ours)
-bool FindFgAround(nn::math::VEC3* position, u32* id, const nn::math::VEC3* center, bool (*test)(const SvFgName* fg))
+bool FindFgAround(ssys::ma::Vec3* position, u32* id, const ssys::ma::Vec3* center, bool (*test)(const SvFgName* fg))
 {
     Field* field = FdInfo::GetCurrentField();
     s32 centerX;
@@ -450,19 +451,19 @@ bool FindFgAround(nn::math::VEC3* position, u32* id, const nn::math::VEC3* cente
 }
 
 // 0x007019DC (name is ours)
-bool IsLineBlocked(const nn::math::VEC3* from, math::Angle16 angle, f32 distance, NeighborUnitTest test)
+bool IsLineBlocked(const ssys::ma::Vec3* from, math::Angle16 angle, f32 distance, NeighborUnitTest test)
 {
-    nn::math::VEC3 offset(0.0f, 0.0f, distance);
+    ssys::ma::Vec3 offset(0.0f, 0.0f, distance);
     ssys::ma::RotateY(&offset, angle);
     offset.x += from->x;
     offset.y += from->y;
     offset.z += from->z;
-    nn::math::VEC3 to = offset;
+    ssys::ma::Vec3 to = offset;
     return TraceUnitLine(&to, from, test) != UNIT_LINE_REACHED;
 }
 
 // 0x00701A70 (name is ours)
-bool IsInsectBeyondCamera(const nn::math::VEC3* position)
+bool IsInsectBeyondCamera(const ssys::ma::Vec3* position)
 {
     if (BsCamera::s_pInstance != NULL && camera::IsBeyondDepthRotated(position, 8.0f)) {
         return true;
@@ -537,7 +538,7 @@ bool IsLocustUnit(s32 x, s32 z, f32 height)
         FdInfo::GetUnitHeight(x, z, FIELD_NAME_CURRENT) > height + FdInfo::UNIT_WORLD_SIZE_HALF_ZF) {
         return false;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     FdInfo::ToCenterWorld(&position, x, z);
     if (!FdInfo::HasEqualHeights(position, FIELD_NAME_CURRENT)) {
         return false;

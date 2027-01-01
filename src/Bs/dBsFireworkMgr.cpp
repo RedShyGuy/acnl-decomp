@@ -1,4 +1,5 @@
 #include "Bs/dBsFireworkMgr.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerApi.h"
 #include "Bs/dBsCamera.h"
 #include "Bs/dBsFireworkMgrHioNode.h"
@@ -60,9 +61,10 @@ BsFireworkMgrHioNode s_FireworkMgrHioNode;
 } // namespace
 
 // 0x0098BD64 (name is ours)
-nn::math::VEC3 BsFireworkMgr::s_Positions[BsFireworkMgr::FIREWORK_NUM] = {
-    nn::math::VEC3(180.0f, 310.0f, -500.0f), nn::math::VEC3(-200.0f, 310.0f, -500.0f), nn::math::VEC3(-90.0f, 300.0f, -500.0f),
-    nn::math::VEC3(0.0f, 240.0f, -500.0f),   nn::math::VEC3(0.0f, 310.0f, -500.0f),
+ssys::ma::Vec3 BsFireworkMgr::s_Positions[BsFireworkMgr::FIREWORK_NUM] = {
+    ssys::ma::Vec3(180.0f, 310.0f, -500.0f), ssys::ma::Vec3(-200.0f, 310.0f, -500.0f),
+        ssys::ma::Vec3(-90.0f, 300.0f, -500.0f),
+    ssys::ma::Vec3(0.0f, 240.0f, -500.0f),   ssys::ma::Vec3(0.0f, 310.0f, -500.0f),
 };
 // 0x0098BDA0 (name is ours)
 sead::Color4f BsFireworkMgr::s_Colors[2][4] = {
@@ -124,7 +126,7 @@ void BsFireworkMgr::FireYearDigit(s32 digitIndex)
 }
 
 // 0x002187DC (name is ours)
-bool BsFireworkMgr::StartEffect(SeadParticleHandle* handle, u32 particleId, const nn::math::VEC3* position)
+bool BsFireworkMgr::StartEffect(SeadParticleHandle* handle, u32 particleId, const ssys::ma::Vec3* position)
 {
     BsCamera* camera = BsCamera::s_pInstance;
     if (camera == NULL) {
@@ -133,12 +135,12 @@ bool BsFireworkMgr::StartEffect(SeadParticleHandle* handle, u32 particleId, cons
     if (!stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent())) {
         return false;
     }
-    nn::math::VEC3 world = *position;
-    const nn::math::VEC3& target = camera->m_pCamera->m_Target;
+    ssys::ma::Vec3 world = *position;
+    const ssys::ma::Vec3& target = camera->m_pCamera->m_Target;
     world.x += target.x;
     world.y += target.y;
     world.z += target.z;
-    nn::math::VEC3 curved;
+    ssys::ma::Vec3 curved;
     const s16 tilt = GetWorldCurvePosition(&curved, world).value;
     nn::math::MTX34 matrix(1.0f, 0.0f, 0.0f, curved.x, 0.0f, 1.0f, 0.0f, curved.y, 0.0f, 0.0f, 1.0f, curved.z);
     ssys::ma::RotateX(&matrix, math::Angle16::Make(static_cast<u16>(tilt)));
@@ -539,7 +541,7 @@ oml::framework::Result BsFireworkMgr::Initialize()
     }
     s_pInstance = this;
     for (s32 i = 0; i < FIREWORK_NUM; i++) {
-        nn::math::VEC3 zero(0.0f, 0.0f, 0.0f);
+        ssys::ma::Vec3 zero(0.0f, 0.0f, 0.0f);
         m_Sounds[i].Start(&zero);
         m_Sounds[i].m_Obj.SetIsNoDistanceEntry(true);
         m_SoundTimers[i] = 0;
@@ -557,8 +559,8 @@ void BsFireworkMgr::StartSound(u32 soundId, s32 index)
     AudioObj1* sound = &m_Sounds[index];
     if (isOutdoor) {
         if (BsCamera::s_pInstance != NULL) {
-            nn::math::VEC3 position = m_Positions[index];
-            const nn::math::VEC3& target = BsCamera::s_pInstance->m_pCamera->m_Target;
+            ssys::ma::Vec3 position = m_Positions[index];
+            const ssys::ma::Vec3& target = BsCamera::s_pInstance->m_pCamera->m_Target;
             position.x += target.x;
             position.y += target.y;
             position.z += target.z;
@@ -665,12 +667,12 @@ oml::framework::Result BsFireworkMgr::Calc()
     }
     for (s32 i = 0; i < FIREWORK_NUM; i++) {
         if (m_Effects[i].IsAlive() && m_Effects[i].IsAlive() && BsCamera::s_pInstance != NULL) {
-            nn::math::VEC3 position = m_Positions[i];
-            const nn::math::VEC3& target = BsCamera::s_pInstance->m_pCamera->m_Target;
+            ssys::ma::Vec3 position = m_Positions[i];
+            const ssys::ma::Vec3& target = BsCamera::s_pInstance->m_pCamera->m_Target;
             position.x += target.x;
             position.y += target.y;
             position.z += target.z;
-            nn::math::VEC3 curved;
+            ssys::ma::Vec3 curved;
             const s16 tilt = GetWorldCurvePosition(&curved, position).value;
             nn::math::MTX34 matrix(1.0f, 0.0f, 0.0f, curved.x, 0.0f, 1.0f, 0.0f, curved.y, 0.0f, 0.0f, 1.0f, curved.z);
             ssys::ma::RotateX(&matrix, math::Angle16::Make(static_cast<u16>(tilt)));

@@ -95,7 +95,7 @@ s32 NpcSpTalkRecept::OnBranch(u32* index, const libms::FlowNodeBranch& node)
         const u8 structure = m_Structure;
         s32 x;
         s32 z;
-        const nn::math::VEC3* position = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+        const ssys::ma::Vec3* position = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
         if (position == NULL) {
             break;
         }
@@ -115,7 +115,7 @@ s32 NpcSpTalkRecept::OnBranch(u32* index, const libms::FlowNodeBranch& node)
     case BRANCH_BUILD_REASON: {
         PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
         const u8 structure = m_Structure;
-        const nn::math::VEC3* position = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+        const ssys::ma::Vec3* position = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
         if (position == NULL) {
             break;
         }

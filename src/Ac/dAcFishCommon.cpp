@@ -81,7 +81,7 @@ const char* AcFishCommon::GetModelPath() const
 }
 
 // 0x001E92BC (name is ours)
-bool AcFishCommon::PlaceNone2(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8)
+bool AcFishCommon::PlaceNone2(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, u8)
 {
     position->x = 0.0f;
     position->y = 0.0f;
@@ -93,7 +93,7 @@ bool AcFishCommon::PlaceNone2(nn::math::VEC3* position, math::Angle16Vec3* rotat
 }
 
 // 0x001E92E8 (name is ours)
-bool AcFishCommon::PlaceNone(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8, bool)
+bool AcFishCommon::PlaceNone(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, u8, bool)
 {
     position->x = 0.0f;
     position->y = 0.0f;

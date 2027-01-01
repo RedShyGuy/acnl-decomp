@@ -21,7 +21,7 @@ u8 BsMenuInputComment::s_IsOpen;
 // 0x002DA1E8 slot 0x0C
 oml::framework::Result BsMenuInputComment::Initialize()
 {
-    sys::KeyboardParam& param = sys::g_KeyboardParam;
+    sys::KeyboardParam& param = g_KeyboardParam;
     param._unknown0x004 = 1;
     param._unknown0x115[5] = 0;
     param._unknown0x115[7] = 1;
@@ -30,17 +30,17 @@ oml::framework::Result BsMenuInputComment::Initialize()
     param.flags = sys::KeyboardParam::FLAG_CHECK_NUMBERS;
     param.isNewlineAllowed = false;
     param.isFullWidthMask = false;
-    sys::g_KeyboardKind = sys::KEYBOARD_KIND_COMMENT;
+    g_KeyboardKind = sys::KEYBOARD_KIND_COMMENT;
     m_Text.clear();
-    sys::g_pInitialText = NULL;
-    sys::g_pTextBuffer = const_cast<wchar_t*>(m_Text.getCString());
-    sys::g_IsBufferOwned = false;
+    g_pInitialText = NULL;
+    g_pTextBuffer = const_cast<wchar_t*>(m_Text.getCString());
+    g_IsBufferOwned = false;
     // the old comment is the initial text
     {
         script::WordPtr comment(reinterpret_cast<char16*>(const_cast<wchar_t*>(m_Comment.getCString())), TEXT_SIZE);
         script::WordPtrSv tpcText(SvGetCurrentPlayer()->tpcText, TEXT_SIZE);
         static_cast<script::IWord&>(comment).Copy(tpcText);
-        sys::g_pInitialText = const_cast<wchar_t*>(m_Comment.getCString());
+        g_pInitialText = const_cast<wchar_t*>(m_Comment.getCString());
         m_pSkb = static_cast<BsSkb*>(ProcMgr::Create(PROC_BS_SKB, this, 0, PROC_TYPE_BASE));
         s_IsOpen = 1;
     }
@@ -56,16 +56,16 @@ oml::framework::Result BsMenuInputComment::Calc()
         }
         return oml::framework::RESULT_SUCCESS;
     }
-    if (!sys::g_IsFinished) {
+    if (!g_IsFinished) {
         return oml::framework::RESULT_SUCCESS;
     }
-    switch (sys::g_KeyboardParam.result) {
+    switch (g_KeyboardParam.result) {
     case sys::KEYBOARD_RESULT_OK: {
         // the new comment into the player
         const script::WordCPtr text(reinterpret_cast<const char16*>(m_Text.getCString()), TEXT_SIZE);
         script::WordPtrSv tpcText(SvGetCurrentPlayer()->tpcText, TEXT_SIZE);
         static_cast<script::IWord&>(tpcText).Copy(text);
-        sys::g_pTextManager->CommitAll(true);
+        g_pTextManager->CommitAll(true);
         sys::SetFinished(false, sys::KEYBOARD_RESULT_NONE);
         m_pSkb->OnClose();
         m_Step++;

@@ -39,7 +39,7 @@ public:
     TextBox(const res::TextBox* pBlock, const ResBlockSet& resBlockSet, u32 allocFlags = 0); // 0x004BC5C4 | nintendogs:callseq-callee [tier A]
     virtual ~TextBox(); // 0x004BC824 slot 0x00 | libgarden
     // 0x004BC774 (deleting dtor)
-    virtual const PaneTypeInfo* GetRuntimeTypeInfo() const; // 0x0073E784 slot 0x08 (name is ours)
+    virtual const ut::TypeInfo* GetRuntimeTypeInfo() const; // 0x0073E784 slot 0x08 (name is ours)
     virtual ut::Color8 GetVtxColor(u32 idx) const; // 0x0073E5E0 slot 0x0C | nintendogs:bytes
     virtual void SetVtxColor(u32 idx, ut::Color8 value); // 0x004BBF98 slot 0x10
     virtual u8 GetVtxColorElement(u32 idx) const; // 0x0073E790 slot 0x1C | mk7dlp:bytes
@@ -110,7 +110,7 @@ private:
     u16 SetStringImpl(const wchar_t* str, u16 dstIdx, u16 strLen); // 0x004BBFDC (name is ours)
 
 public:
-    static const PaneTypeInfo s_TypeInfo; // (name is ours)
+    static const ut::TypeInfo s_TypeInfo; // (name is ours)
 
     wchar_t* m_TextBuf;                         // 0x0D4
     ut::Color8 m_TextColors[2];                 // 0x0D8 top, bottom
@@ -123,7 +123,7 @@ public:
     u16 m_TextLen;                              // 0x0FA
     u8 m_TextPosition;                          // 0x0FC
     u8 m_TextAlignment;                         // 0x0FD 0: by m_TextPosition, 1: left, 2: center, 3: right
-    bool m_IsTextChanged;                       // 0x0FE the display string buffer is old
+    u8 m_IsTextChanged;                         // 0x0FE the display string buffer is old
     Material* m_pMaterial;                      // 0x100
     font::DispStringBuffer* m_pDispStringBuf;   // 0x104
 };

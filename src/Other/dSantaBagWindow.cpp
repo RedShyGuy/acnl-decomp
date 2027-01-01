@@ -1,4 +1,5 @@
 #include "Other/dSantaBagWindow.h"
+#include "ssys/ma/dVec3.h"
 
 #include "Bs/dBsHandCursor.h"
 #include "Bs/dBsMenuMgr.h"
@@ -161,7 +162,7 @@ void SantaBagWindow::State_In()
         if (!m_Kind) {
             m_Layout.UnbindAnimation(&m_InAnim, m_Layout.FindGroup("G_fade_00"), false);
         }
-        ChangeInline(&SantaBagWindow::State_Neutral);
+        Change(&SantaBagWindow::State_Neutral);
         return;
     }
     m_InAnim.IncreaseFrame();
@@ -204,7 +205,7 @@ void SantaBagWindow::State_Out()
         if (!m_Kind) {
             m_Layout.UnbindAnimation(&m_OutAnim, m_Layout.FindGroup("G_fade_00"), false);
         }
-        ChangeInline(&SantaBagWindow::State_Idle);
+        Change(&SantaBagWindow::State_Idle);
         return;
     }
     m_OutAnim.IncreaseFrame();
@@ -231,7 +232,7 @@ void SantaBagWindow::UpdatePositions()
     for (s32 i = 0; i < ITEM_NUM; i++) {
         nn::math::MTX34 mtx;
         nn::math::ARMv6::MTX34MultAsm(&mtx, &m_InvViewMtx, &m_pItemPanes[i]->m_GlbMtx);
-        m_Icons[i].m_pRootPane->SetTranslate(nn::math::VEC3(mtx.m[0][3], mtx.m[1][3], mtx.m[2][3]));
+        m_Icons[i].m_pRootPane->SetTranslate(ssys::ma::Vec3(mtx.m[0][3], mtx.m[1][3], mtx.m[2][3]));
         m_Icons[i].m_pRootPane->SetScale(scale);
         m_Icons[i].m_Layout.Animate();
     }

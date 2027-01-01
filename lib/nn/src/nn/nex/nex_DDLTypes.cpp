@@ -5,39 +5,19 @@
 namespace nn {
 namespace nex {
 // 0x007D6D40 | fefates:bytes [tier B]
-template <>
-void _Type_std_list<_Type_stationurl>::Add(Message* pMessage, const Type& list)
-{
-    AddInline(pMessage, list);
-}
+template void _Type_std_list<_Type_stationurl>::Add(Message* pMessage, const Type& list);
 
 // 0x007D41F4
-template <>
-void _Type_qlist<_Type_uint32>::Add(Message* pMessage, const Type& list)
-{
-    AddInline(pMessage, list);
-}
+template void _Type_qlist<_Type_uint32>::Add(Message* pMessage, const Type& list);
 
 // 0x007D4700 | fefates:bytes [tier B]
-template <>
-void _Type_qvector<_Type_byte>::Extract(Message* pMessage, Type* pVector)
-{
-    ExtractInline(pMessage, pVector);
-}
+template void _Type_qvector<_Type_byte>::Extract(Message* pMessage, Type* pVector);
 
 // 0x007D4C84 | fefates:bytes [tier B]
-template <>
-void _Type_qvector<_Type_uint32>::Extract(Message* pMessage, Type* pVector)
-{
-    ExtractInline(pMessage, pVector);
-}
+template void _Type_qvector<_Type_uint32>::Extract(Message* pMessage, Type* pVector);
 
 // 0x007D48D4 | fefates:bytes [tier B]
-template <>
-void _Type_qvector<_Type_string>::Extract(Message* pMessage, Type* pVector)
-{
-    ExtractInline(pMessage, pVector);
-}
+template void _Type_qvector<_Type_string>::Extract(Message* pMessage, Type* pVector);
 
 } // namespace nex
 } // namespace nn

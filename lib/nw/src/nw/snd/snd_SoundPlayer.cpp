@@ -142,9 +142,9 @@ internal::PlayerHeap* nw::snd::SoundPlayer::detail_AllocPlayerHeap()
     if (m_PlayerHeapFreeList.empty()) {
         return NULL;
     }
-    ut::LinkListNode* pNode = m_PlayerHeapFreeList.begin().GetNode();
+    internal::PlayerHeap* pHeap = PlayerHeapList::GetPointerFromNode(m_PlayerHeapFreeList.begin().GetNode());
     m_PlayerHeapFreeList.erase(m_PlayerHeapFreeList.begin());
-    return PlayerHeapList::GetPointerFromNode(pNode);
+    return pHeap;
 }
 
 // 0x004BF918 | fefates:bytes [tier B]

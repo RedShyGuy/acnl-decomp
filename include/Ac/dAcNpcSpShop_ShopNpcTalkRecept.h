@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcNpcSpShop.h"
 #include "Npc/dNpcSpTalkRecept.h"
 #include "Sv/dSvPlayer.h"
@@ -124,7 +125,7 @@ public:
 
     u8 m_State;                         // 0x275 0..5: the slots of vf_0x140..vf_0x168 (in the tail padding of the base)
     SvFgName m_Item;                    // 0x276
-    nn::math::VEC3 m_ItemPosition;      // 0x27C (the y at least 12)
+    ssys::ma::Vec3 m_ItemPosition;      // 0x27C (the y at least 12)
     u32 m_Price;                        // 0x288
     s32 m_ItemX;                        // 0x28C
     s32 m_ItemZ;                        // 0x290

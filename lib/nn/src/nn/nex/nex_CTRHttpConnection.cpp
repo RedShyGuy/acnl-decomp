@@ -191,7 +191,7 @@ nn::nex::qResult nn::nex::CTRHttpConnection::ReadBody(unsigned char* pBuffer, un
     u32 size = count > maxSize ? maxSize : count;
     *pSize = size;
     if (size != 0) {
-        m_pQueue->PopInline(pBuffer, size);
+        m_pQueue->pop(pBuffer, size);
     }
     return qResult(qResult::SUCCESS);
 }
@@ -285,7 +285,7 @@ void nn::nex::CTRHttpConnection::Run()
             pLock->Enter();
             if (m_pQueue->m_Count != 0) {
                 m_Data.resize(m_pQueue->m_Count, 0);
-                m_pQueue->PopInline(m_Data.begin(), m_Data.size());
+                m_pQueue->pop(m_Data.begin(), m_Data.size());
                 m_pQueue->Clear();
             }
             m_IsPostDataSent = m_IsPostDataFinished;
@@ -356,7 +356,7 @@ void nn::nex::CTRHttpConnection::Run()
         }
         // to the queue (when there is room)
         if (m_Data.begin() != m_Data.end() && m_Data.size() <= m_pQueue->GetFreeSize()) {
-            m_pQueue->PushInline(m_Data.begin(), m_Data.size());
+            m_pQueue->push(m_Data.begin(), m_Data.size());
             m_Data.clear();
         }
         pLock->Leave();

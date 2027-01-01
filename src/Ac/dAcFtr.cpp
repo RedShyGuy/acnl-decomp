@@ -1,4 +1,5 @@
 #include "Ac/dAcFtr.h"
+#include "ssys/ma/dVec3.h"
 #include "ftr/dFtrApi.h"
 
 #include "Ac/dAcFtrExtern.h"
@@ -160,44 +161,46 @@ f32 g_Unknown94E708 = static_cast<f32>(static_cast<u16>(FdInfo::UNIT_WORLD_SIZE_
 AcFtr::FtrUnitList g_Unknown9853F0;
 // the corners of the shapes around their center (AcFtr::Shape; name is ours)
 // 0x009854C8
-nn::math::VEC3 g_FtrShapeCorners[AcFtr::SHAPE_NUM][4] = {
+ssys::ma::Vec3 g_FtrShapeCorners[AcFtr::SHAPE_NUM][4] = {
     {
-        nn::math::VEC3(-FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
-        nn::math::VEC3(-FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
+        ssys::ma::Vec3(-FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
+        ssys::ma::Vec3(-FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
     },
     {
-        nn::math::VEC3(-FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
-        nn::math::VEC3(-FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
+        ssys::ma::Vec3(-FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
+        ssys::ma::Vec3(-FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
     },
     {
-        nn::math::VEC3(-FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_ZF),
-        nn::math::VEC3(-FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_ZF),
+        ssys::ma::Vec3(-FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_ZF),
+        ssys::ma::Vec3(-FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_ZF),
     },
     {
-        nn::math::VEC3(-(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF), 0.0f, -FdInfo::UNIT_WORLD_SIZE_ZF),
-        nn::math::VEC3(-(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF), 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_ZF),
+        ssys::ma::Vec3(-(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF), 0.0f,
+                       -FdInfo::UNIT_WORLD_SIZE_ZF),
+        ssys::ma::Vec3(-(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF), 0.0f,
+                       FdInfo::UNIT_WORLD_SIZE_ZF),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_ZF),
     },
     {
-        nn::math::VEC3(-(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF), 0.0f,
+        ssys::ma::Vec3(-(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF), 0.0f,
                        -(FdInfo::UNIT_WORLD_SIZE_ZF + FdInfo::UNIT_WORLD_SIZE_HALF_ZF)),
-        nn::math::VEC3(-(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF), 0.0f,
+        ssys::ma::Vec3(-(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF), 0.0f,
                        FdInfo::UNIT_WORLD_SIZE_ZF + FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f,
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f,
                        FdInfo::UNIT_WORLD_SIZE_ZF + FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f,
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f,
                        -(FdInfo::UNIT_WORLD_SIZE_ZF + FdInfo::UNIT_WORLD_SIZE_HALF_ZF)),
     },
 };
 // 0x0094E714
-nn::math::VEC3* g_FtrShapeCornerTable[AcFtr::SHAPE_NUM] = {
+ssys::ma::Vec3* g_FtrShapeCornerTable[AcFtr::SHAPE_NUM] = {
     g_FtrShapeCorners[AcFtr::SHAPE_1X1], g_FtrShapeCorners[AcFtr::SHAPE_2X1], g_FtrShapeCorners[AcFtr::SHAPE_2X2],
     g_FtrShapeCorners[AcFtr::SHAPE_3X2], g_FtrShapeCorners[AcFtr::SHAPE_3X3],
 };
@@ -358,7 +361,7 @@ bool AcFtr::EndInitialize()
 }
 
 // 0x0056F0AC
-bool AcFtr::IsCulled(const nn::math::VEC3* position)
+bool AcFtr::IsCulled(const ssys::ma::Vec3* position)
 {
     if (m_CreateArg.placeType == BsFtrMgr::CreateFtrArg::PLACE_TYPE_UNKNOWN_INVISIBLE) {
         return false;
@@ -382,7 +385,10 @@ bool AcFtr::IsCulled(const nn::math::VEC3* position)
 // 0x0056F15C slot 0x20
 bool AcFtr::CanCalc() const
 {
-    return Actor::CanCalc() && const_cast<AcFtr*>(this)->GetLayer() != LAYER_ON_FTR;
+    if (!Actor::CanCalc()) {
+        return false;
+    }
+    return const_cast<AcFtr*>(this)->GetLayer() != LAYER_ON_FTR;
 }
 
 // 0x0056F190
@@ -492,7 +498,7 @@ bool AcFtr::StartInitialize()
     m_PreviewAngle.value = 0xF1C7;
     m_PreviewItem = SvFgName(GetFtrPreview()->m_Name);
     m_ParentLink.index = -1;
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     CalcPosition(&position);
     m_Position = position;
     InitHangupPosition();
@@ -629,7 +635,7 @@ void AcFtr::OnNotify()
 }
 
 // 0x0056FCA0
-void AcFtr::UpdateShadow(const nn::math::VEC3* position)
+void AcFtr::UpdateShadow(const ssys::ma::Vec3* position)
 {
     if (!(m_Flags & FLAG_SHADOW)) {
         return;
@@ -655,7 +661,7 @@ void AcFtr::UpdateShadow(const nn::math::VEC3* position)
 void AcFtr::AddToScene()
 {
     if (GetLayer() == LAYER_ON_FTR) {
-        nn::math::VEC3 scale(m_Scale.x * m_TopScale, m_Scale.y * m_TopScale, m_Scale.z * m_TopScale);
+        ssys::ma::Vec3 scale(m_Scale.x * m_TopScale, m_Scale.y * m_TopScale, m_Scale.z * m_TopScale);
         m_Model.SetScale(scale);
     } else {
         m_Model.SetScale(m_Scale);
@@ -664,7 +670,7 @@ void AcFtr::AddToScene()
 }
 
 // 0x0056FE34
-u32 AcFtr::GetUnitInfo(const nn::math::VEC3* offset, const math::Angle16* angle)
+u32 AcFtr::GetUnitInfo(const ssys::ma::Vec3* offset, const math::Angle16* angle)
 {
     const stage::Name stage = stage::GetCurrent();
     if (stage::IsKind(stage::KIND_VILLAGE, stage) || stage::IsKind(stage::KIND_DOWNTOWN, stage) ||
@@ -1065,7 +1071,7 @@ void AcFtr::UpdateRotation()
         }
     }
     if (isFast) {
-        const nn::math::VEC3 position = Func1501D0(this, 0);
+        const ssys::ma::Vec3 position = Func1501D0(this, 0);
         Func1501D8(this, &position, m_7E6, 0);
     }
     SetState(STATE_IDLE);
@@ -1120,7 +1126,7 @@ const nw::gfx::res::ResModelData* AcFtr::GetResModel(s32 index)
 }
 
 // 0x005712D8
-bool AcFtr::UpdateAnims(u32 mask, f32 speed)
+bool AcFtr::UpdateAnims(f32 speed, u32 mask)
 {
     const bool isSpeedSet = speed != -10.0f;
     if (m_Model.m_pNode == NULL) {
@@ -1294,7 +1300,7 @@ void AcFtr::SetupShadow()
             return;
         }
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     GetDrawPosition(&position);
     m_pShadow->SetOnGround(&position, m_Rotation.y.value, false, kind, m_ShadowSize.x, m_ShadowSize.z, position.y);
 }
@@ -1409,7 +1415,7 @@ void AcFtr::UpdatePull()
 // 0x00571EB0
 void AcFtr::UpdateMove()
 {
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     if (!BsFtrMgr::s_CommonModel.Update(&position, &m_MoveToken)) {
         m_Position = position;
         return;
@@ -1573,11 +1579,11 @@ bool AcFtr::BeginPull()
         }
     }
     m_Slots.Setup(this);
-    const nn::math::VEC3 offset(m_MoveTarget.x - m_Position.x, m_MoveTarget.y - m_Position.y,
+    const ssys::ma::Vec3 offset(m_MoveTarget.x - m_Position.x, m_MoveTarget.y - m_Position.y,
                                 m_MoveTarget.z - m_Position.z);
     const math::Angle16 zero = {0};
     MoveBy(&offset, zero, true, false);
-    if (BsFtrMgr::s_CommonModel.StartPull(static_cast<const nn::math::VEC3*>(&m_Position), &m_TargetAngle,
+    if (BsFtrMgr::s_CommonModel.StartPull(static_cast<const ssys::ma::Vec3*>(&m_Position), &m_TargetAngle,
                                           &m_MoveToken)) {
         if (!PlayMoveSound(false)) {
             const s32 sound = Func6C7264(&m_CenterPosition);
@@ -1616,11 +1622,11 @@ bool AcFtr::BeginPush()
         }
     }
     m_Slots.Setup(this);
-    const nn::math::VEC3 offset(m_MoveTarget.x - m_Position.x, m_MoveTarget.y - m_Position.y,
+    const ssys::ma::Vec3 offset(m_MoveTarget.x - m_Position.x, m_MoveTarget.y - m_Position.y,
                                 m_MoveTarget.z - m_Position.z);
     const math::Angle16 zero = {0};
     MoveBy(&offset, zero, true, false);
-    if (BsFtrMgr::s_CommonModel.StartPush(static_cast<const nn::math::VEC3*>(&m_Position), &m_TargetAngle,
+    if (BsFtrMgr::s_CommonModel.StartPush(static_cast<const ssys::ma::Vec3*>(&m_Position), &m_TargetAngle,
                                           &m_MoveToken)) {
         if (!PlayMoveSound(true)) {
             const s32 sound = Func6C7264(&m_CenterPosition);
@@ -1683,7 +1689,7 @@ bool AcFtr::AttachToParent()
     if (parent == NULL || index == -1) {
         return false;
     }
-    nn::math::VEC3 position(m_Position);
+    ssys::ma::Vec3 position(m_Position);
     position.y = parent->GetTopHeight();
     nn::math::MTX34 mtx;
     const math::Angle16 zero = {0};
@@ -1722,7 +1728,7 @@ void AcFtr::UpdateSold()
     if (m_Flags & FLAG_PUFF) {
         return;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     GetWorldPosition(&position, 0);
     const stage::Name stage = stage::GetCurrent();
     if (stage == stage::NAME_RECYCLE_SHOP || stage::IsKind(stage::KIND_AUTO_CAMP, stage)) {
@@ -1765,7 +1771,7 @@ bool AcFtr::BeginAppear()
         m_AppearPosition.y -= 3.0f;
     }
     // the player looks at the place the item flies to
-    nn::math::VEC3 target(m_AppearPosition);
+    ssys::ma::Vec3 target(m_AppearPosition);
     if ((m_pEntry == NULL || !Func7491EC(m_pEntry)) && GetLayer() != LAYER_ON_FTR) {
         target.y += BsFtrMgr::THROW_TARGET_HEIGHT;
     }
@@ -1896,7 +1902,7 @@ void AcFtr::ShowHangup()
         SvFgName(SvFgName::NAME_1X2_SHOPS_ITEM_HANGUP),
     };
     // 0x009853CC (guard 0x0094E6EC)
-    static nn::math::VEC3 s_HangupScale(1.0f, 1.0f, 1.0f);
+    static ssys::ma::Vec3 s_HangupScale(1.0f, 1.0f, 1.0f);
     const u8 shape = GetShape();
     fgobj::PlaceOther(s_HangupItems[shape], &m_HangupPosition, &s_HangupScale, reinterpret_cast<s32>(this),
                       shape == SHAPE_2X1 ? 24.0f : 16.0f, false, true, 0, false);
@@ -1948,7 +1954,7 @@ void AcFtr::StartTalk(bool isSit)
 // 0x0057338C
 bool AcFtr::StartPull(s16 angle)
 {
-    nn::math::VEC3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF);
+    ssys::ma::Vec3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF);
     const math::Angle16 backward = {static_cast<u16>(angle + 0x8000)};
     ssys::ma::RotateY(&offset, backward);
     const math::Angle16 zero = {0};
@@ -1965,7 +1971,7 @@ bool AcFtr::StartPull(s16 angle)
 // 0x0057344C
 bool AcFtr::StartPush(s16 angle)
 {
-    nn::math::VEC3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF);
+    ssys::ma::Vec3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF);
     const math::Angle16 forward = {static_cast<u16>(angle)};
     ssys::ma::RotateY(&offset, forward);
     const math::Angle16 zero = {0};
@@ -2037,7 +2043,7 @@ void AcFtr::ChangeSkeletalAnim(nw::anim::res::ResAnim anim, u32 playMode, f32 sp
 }
 
 // 0x0057384C
-bool AcFtr::IsFreeOfActors(const nn::math::VEC3* position, bool checkNpcs)
+bool AcFtr::IsFreeOfActors(const ssys::ma::Vec3* position, bool checkNpcs)
 {
     AcPlayer* self = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (self == NULL) {
@@ -2064,7 +2070,7 @@ bool AcFtr::IsFreeOfActors(const nn::math::VEC3* position, bool checkNpcs)
         }
         for (s32 i = 0; i < callback.GetNum(); i++) {
             f32 radius = s_ActorRadius;
-            const nn::math::VEC3 npc = callback.GetPosition(i);
+            const ssys::ma::Vec3 npc = callback.GetPosition(i);
             radius += s_ActorRadius;
             const f32 dx = npc.x - position->x;
             const f32 dz = npc.z - position->z;
@@ -2085,7 +2091,7 @@ bool AcFtr::OnCalc()
 // 0x00573A38
 void AcFtr::DrawSlots()
 {
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     GetDrawPosition(&position);
     m_Slots.Draw(this, IsVisible() && !IsCulled(&position));
 }
@@ -2103,7 +2109,7 @@ void AcFtr::UpdateBgRegistration()
         return;
     }
     // the box is only in the world while the furniture is in the block around the camera
-    const nn::math::VEC3& target = BsCamera::s_pInstance->m_pCamera->m_Target;
+    const ssys::ma::Vec3& target = BsCamera::s_pInstance->m_pCamera->m_Target;
     if (m_CenterPosition.x >= target.x - FdInfo::BLOCK_WORLD_SIZE_HALF_XF &&
         m_CenterPosition.x <= target.x + FdInfo::BLOCK_WORLD_SIZE_HALF_XF &&
         m_CenterPosition.z >= target.z - FdInfo::BLOCK_WORLD_SIZE_HALF_ZF &&
@@ -2134,7 +2140,7 @@ void AcFtr::UpdateVanish()
     if (m_Flags & FLAG_PUFF) {
         return;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     GetWorldPosition(&position, 0);
     math::Angle16Vec3 rotation = m_Rotation;
     if (m_pEntry != NULL && Func7491EC(m_pEntry)) {
@@ -2256,14 +2262,14 @@ void AcFtr::BuildAnims(u32 index, u32 playMode, u32 frame, f32 speed, u32 mask)
 // 0x00574260
 bool AcFtr::BuildSkeletalAnim(nw::anim::res::ResAnim anim, u32 playMode, f32 speed)
 {
-    if (playMode >= 2) {
-        return false;
+    if (playMode < 2) {
+        m_SkeletalAnim.Build(&m_Model, anim, GetModelAllocator(), 0);
+        m_SkeletalAnim.SetPlayMode(playMode);
+        m_SkeletalAnim.SetSpeed(speed);
+        m_Model.SetSkeletalAnim(&m_SkeletalAnim);
+        return true;
     }
-    m_SkeletalAnim.Build(&m_Model, anim, GetModelAllocator(), 0);
-    m_SkeletalAnim.SetPlayMode(playMode);
-    m_SkeletalAnim.SetSpeed(speed);
-    m_Model.SetSkeletalAnim(&m_SkeletalAnim);
-    return true;
+    return false;
 }
 
 // 0x005742DC slot 0xC4
@@ -2283,8 +2289,8 @@ void AcFtr::PlaceReddSoldOutSign()
     }
     // 0x0094E6FC (guard 0x0094E6F8)
     static SvFgName s_Item(SvFgName::NAME_REDD_SOLD_OUT_SIGN);
-    nn::math::VEC3 position(m_CenterPosition);
-    nn::math::VEC3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_XF);
+    ssys::ma::Vec3 position(m_CenterPosition);
+    ssys::ma::Vec3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_XF);
     if (m_pEntry != NULL && GetShape() == SHAPE_2X2) {
         offset.z = FdInfo::UNIT_WORLD_SIZE_XF;
     }
@@ -2293,7 +2299,7 @@ void AcFtr::PlaceReddSoldOutSign()
     position.y += offset.y;
     position.z += offset.z;
     // 0x009853D8 (guard 0x0094E6F4)
-    static nn::math::VEC3 s_SoldOutSignScale(1.0f, 1.0f, 1.0f);
+    static ssys::ma::Vec3 s_SoldOutSignScale(1.0f, 1.0f, 1.0f);
     fgobj::PlaceOther(s_Item, &position, &s_SoldOutSignScale, reinterpret_cast<s32>(this), 8.0f, false, false,
                       m_Rotation.y.value, false);
 }
@@ -2354,7 +2360,7 @@ bool AcFtr::PlayMoveSound(bool /*isPush*/)
 }
 
 // 0x005745D4
-void AcFtr::GetDrawPosition(nn::math::VEC3* out)
+void AcFtr::GetDrawPosition(ssys::ma::Vec3* out)
 {
     GetWorldPosition(out, 0);
     const stage::Name stage = stage::GetCurrent();
@@ -2362,15 +2368,14 @@ void AcFtr::GetDrawPosition(nn::math::VEC3* out)
         out->y = FdInfo::GetUnitHeight(*out, FIELD_NAME_CURRENT);
     }
     if (stage == stage::NAME_RECYCLE_SHOP || stage::IsKind(stage::KIND_AUTO_CAMP, stage)) {
-        const u8 shape = GetShape();
-        if (shape == SHAPE_1X1) {
+        if (GetShape() == SHAPE_1X1) {
             out->x += FdInfo::UNIT_WORLD_SIZE_HALF_ZF;
         }
         if (stage == stage::NAME_RECYCLE_SHOP) {
-            if (shape == SHAPE_3X2) {
+            if (GetShape() == SHAPE_3X2) {
                 out->x += FdInfo::UNIT_WORLD_SIZE_HALF_XF;
                 out->z -= FdInfo::UNIT_WORLD_SIZE_ZF;
-            } else if (shape == SHAPE_3X3) {
+            } else if (GetShape() == SHAPE_3X3) {
                 out->x += FdInfo::UNIT_WORLD_SIZE_HALF_XF;
                 out->z -= FdInfo::UNIT_WORLD_SIZE_HALF_ZF;
             }
@@ -2427,7 +2432,7 @@ f32 AcFtr::GetMaxAnimFrames(u32 index, u32 mask)
 }
 
 // 0x00574884
-void AcFtr::AlignToTarget(const nn::math::VEC3* target, bool force)
+void AcFtr::AlignToTarget(const ssys::ma::Vec3* target, bool force)
 {
     const u8 shape = GetShape();
     if (shape == SHAPE_2X1) {
@@ -2459,7 +2464,7 @@ void AcFtr::PlayFossilRight()
     } else if (shape == SHAPE_2X2) {
         id = PARTICLE_CG_ITM_FOSSILRIGHT_L;
     }
-    SeadParticle::Start(&handle, id, static_cast<const nn::math::VEC3*>(&m_Position), &m_Rotation, &VEC3_ONE, true, 0);
+    SeadParticle::Start(&handle, id, static_cast<const ssys::ma::Vec3*>(&m_Position), &m_Rotation, &VEC3_ONE, true, 0);
 }
 
 // 0x0057498C slot 0x108
@@ -2548,14 +2553,14 @@ bool AcFtr::OnCalcHidden()
 // 0x00574CAC
 bool AcFtr::BeginAppeared()
 {
-    m_Scale.x = 1.0f;
-    m_Scale.y = 1.0f;
     m_Scale.z = 1.0f;
+    m_Scale.y = 1.0f;
+    m_Scale.x = 1.0f;
     return true;
 }
 
 // 0x00574CC8
-void AcFtr::CalcPosition(nn::math::VEC3* out)
+void AcFtr::CalcPosition(ssys::ma::Vec3* out)
 {
     const BsFtrMgr::CreateFtrArg& arg = m_CreateArg;
     if (arg.placeType == BsFtrMgr::CreateFtrArg::PLACE_TYPE_UNKNOWN_INVISIBLE) {
@@ -2607,7 +2612,7 @@ void AcFtr::CalcPosition(nn::math::VEC3* out)
     const u8 shape = GetShape();
     if (shape == SHAPE_2X1) {
         if (m_Layer == 1) {
-            nn::math::VEC3 offset(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, 0.0f);
+            ssys::ma::Vec3 offset(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, 0.0f);
             ssys::ma::RotateY(&offset, m_Rotation.y);
             out->x += offset.x;
             out->z += offset.z;
@@ -2616,7 +2621,7 @@ void AcFtr::CalcPosition(nn::math::VEC3* out)
         out->x += FdInfo::UNIT_WORLD_SIZE_HALF_XF;
         out->z += FdInfo::UNIT_WORLD_SIZE_HALF_ZF;
     } else if (shape == SHAPE_3X2) {
-        nn::math::VEC3 offset(-FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_ZF);
+        ssys::ma::Vec3 offset(-FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_ZF);
         ssys::ma::RotateY(&offset, m_Rotation.y);
         out->x += offset.x;
         out->z += offset.z;
@@ -2680,7 +2685,7 @@ bool AcFtr::ChangeSkeletalAnimToEnd(nw::anim::res::ResAnim anim, u32 playMode, f
 }
 
 // 0x00575274
-void AcFtr::AlignToTarget2X1(const nn::math::VEC3* target, bool force)
+void AcFtr::AlignToTarget2X1(const ssys::ma::Vec3* target, bool force)
 {
     if (m_CreateArg.placeType == BsFtrMgr::CreateFtrArg::PLACE_TYPE_DISPLAY_2 || GetShape() != SHAPE_2X1) {
         return;
@@ -2690,27 +2695,27 @@ void AcFtr::AlignToTarget2X1(const nn::math::VEC3* target, bool force)
     }
     // the half of the furniture nearer to the target stays (its center moves to the place of the module)
     // 0x00985364 (guard 0x0094E6DC)
-    static nn::math::VEC3 s_AlignOffsets2X1[2] = {
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, 0.0f),
-        nn::math::VEC3(-FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, 0.0f),
+    static ssys::ma::Vec3 s_AlignOffsets2X1[2] = {
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, 0.0f),
+        ssys::ma::Vec3(-FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, 0.0f),
     };
     // 0x0098537C (guard 0x0094E6D8)
-    static nn::math::VEC3 s_AlignOffset2X1(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, 0.0f);
-    nn::math::VEC3 point;
+    static ssys::ma::Vec3 s_AlignOffset2X1(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, 0.0f);
+    ssys::ma::Vec3 point;
     sead::Vector3CalcCtr<f32>::mul(point, m_Mtx, s_AlignOffset2X1);
     f32 dx = point.x - target->x;
     f32 dz = point.z - target->z;
     const f32 a = dx * dx + dz * dz;
-    const nn::math::VEC3 negated(-s_AlignOffset2X1.x, -s_AlignOffset2X1.y, -s_AlignOffset2X1.z);
+    const ssys::ma::Vec3 negated(-s_AlignOffset2X1.x, -s_AlignOffset2X1.y, -s_AlignOffset2X1.z);
     sead::Vector3CalcCtr<f32>::mul(point, m_Mtx, negated);
     dx = point.x - target->x;
     dz = point.z - target->z;
     const f32 b = dx * dx + dz * dz;
-    const nn::math::VEC3 base = Func1501D0(this, 0);
-    nn::math::VEC3 rotated(0.0f, 0.0f, 0.0f);
+    const ssys::ma::Vec3 base = Func1501D0(this, 0);
+    ssys::ma::Vec3 rotated(0.0f, 0.0f, 0.0f);
     nn::math::MTX34 rotation;
     ssys::ma::SetRotateY(&rotation, m_Rotation.y);
-    const nn::math::VEC3* offset = (b < a) ? &s_AlignOffsets2X1[0] : &s_AlignOffsets2X1[1];
+    const ssys::ma::Vec3* offset = (b < a) ? &s_AlignOffsets2X1[0] : &s_AlignOffsets2X1[1];
     m_AlignOffset2X1 = *offset;
     sead::Vector3CalcCtr<f32>::mul(rotated, rotation, *offset);
     m_Position.x = base.x - rotated.x;
@@ -2718,7 +2723,7 @@ void AcFtr::AlignToTarget2X1(const nn::math::VEC3* target, bool force)
 }
 
 // 0x00575528
-void AcFtr::AlignToTarget3X2(const nn::math::VEC3* target, bool force)
+void AcFtr::AlignToTarget3X2(const ssys::ma::Vec3* target, bool force)
 {
     if (m_CreateArg.placeType == BsFtrMgr::CreateFtrArg::PLACE_TYPE_DISPLAY_2 || GetShape() != SHAPE_3X2) {
         return;
@@ -2727,27 +2732,27 @@ void AcFtr::AlignToTarget3X2(const nn::math::VEC3* target, bool force)
         return;
     }
     // 0x00985388 (guard 0x0094E6E4)
-    static nn::math::VEC3 s_AlignOffsets3X2[2] = {
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, 0.0f),
-        nn::math::VEC3(-FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, 0.0f),
+    static ssys::ma::Vec3 s_AlignOffsets3X2[2] = {
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, 0.0f),
+        ssys::ma::Vec3(-FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, 0.0f),
     };
     // 0x009853A0 (guard 0x0094E6E0)
-    static nn::math::VEC3 s_AlignOffset3X2(FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, 0.0f);
-    nn::math::VEC3 point;
+    static ssys::ma::Vec3 s_AlignOffset3X2(FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, 0.0f);
+    ssys::ma::Vec3 point;
     sead::Vector3CalcCtr<f32>::mul(point, m_Mtx, s_AlignOffset3X2);
     f32 dx = point.x - target->x;
     f32 dz = point.z - target->z;
     const f32 a = dx * dx + dz * dz;
-    const nn::math::VEC3 negated(-s_AlignOffset3X2.x, -s_AlignOffset3X2.y, -s_AlignOffset3X2.z);
+    const ssys::ma::Vec3 negated(-s_AlignOffset3X2.x, -s_AlignOffset3X2.y, -s_AlignOffset3X2.z);
     sead::Vector3CalcCtr<f32>::mul(point, m_Mtx, negated);
     dx = point.x - target->x;
     dz = point.z - target->z;
     const f32 b = dx * dx + dz * dz;
-    const nn::math::VEC3 base = Func1501D0(this, 0);
-    nn::math::VEC3 rotated(0.0f, 0.0f, 0.0f);
+    const ssys::ma::Vec3 base = Func1501D0(this, 0);
+    ssys::ma::Vec3 rotated(0.0f, 0.0f, 0.0f);
     nn::math::MTX34 rotation;
     ssys::ma::SetRotateY(&rotation, m_Rotation.y);
-    const nn::math::VEC3* offset = (b < a) ? &s_AlignOffsets3X2[0] : &s_AlignOffsets3X2[1];
+    const ssys::ma::Vec3* offset = (b < a) ? &s_AlignOffsets3X2[0] : &s_AlignOffsets3X2[1];
     m_AlignOffset3X2 = *offset;
     sead::Vector3CalcCtr<f32>::mul(rotated, rotation, *offset);
     m_Position.x = base.x - rotated.x;
@@ -2803,7 +2808,7 @@ bool AcFtr::OnPrepared()
 
 // 0x0057591C slot 0xA0
 // 0x007727C8 (thunk 104)
-void AcFtr::OnTouch(const nn::math::VEC3* direction, void* object, u32 /*flags*/, f32 radius)
+void AcFtr::OnTouch(const ssys::ma::Vec3* direction, void* object, u32 /*flags*/, f32 radius)
 {
     // the own player pushes against a side of the furniture: the furniture is moved by the player
     AcPlayer* player = static_cast<AcPlayer*>(object);
@@ -2817,25 +2822,25 @@ void AcFtr::OnTouch(const nn::math::VEC3* direction, void* object, u32 /*flags*/
         return;
     }
     // (the position of the player in the last frame)
-    const nn::math::VEC3 playerPosition(player->m_BackupPosition);
-    const nn::math::VEC3 center(m_Mtx.m[0][3], m_Mtx.m[1][3], m_Mtx.m[2][3]);
-    nn::math::VEC3 size;
+    const ssys::ma::Vec3 playerPosition(player->m_BackupPosition);
+    const ssys::ma::Vec3 center(m_Mtx.m[0][3], m_Mtx.m[1][3], m_Mtx.m[2][3]);
+    ssys::ma::Vec3 size;
     GetRotatedSize(&size);
-    const nn::math::VEC3 half(size.x * 0.5f, 0.0f, size.z * 0.5f);
-    nn::math::VEC3 start;
-    nn::math::VEC3 end;
-    nn::math::VEC3 projection;
-    nn::math::VEC3 edge;
+    const ssys::ma::Vec3 half(size.x * 0.5f, 0.0f, size.z * 0.5f);
+    ssys::ma::Vec3 start;
+    ssys::ma::Vec3 end;
+    ssys::ma::Vec3 projection;
+    ssys::ma::Vec3 edge;
     f32 along;
     f32 length;
     if (angle == 0 || angle == -0x8000) {
         const f32 minX = center.x - half.x;
         const f32 maxX = center.x + half.x;
         const f32 z = center.z + (angle == 0 ? half.z : -half.z);
-        start = nn::math::VEC3(minX, 0.0f, z);
-        end = nn::math::VEC3(maxX, 0.0f, z);
-        projection = nn::math::VEC3(playerPosition.x, 0.0f, z);
-        edge = nn::math::VEC3(center.x, 0.0f, z);
+        start = ssys::ma::Vec3(minX, 0.0f, z);
+        end = ssys::ma::Vec3(maxX, 0.0f, z);
+        projection = ssys::ma::Vec3(playerPosition.x, 0.0f, z);
+        edge = ssys::ma::Vec3(center.x, 0.0f, z);
         along = playerPosition.x - minX;
         length = maxX - minX;
         if (minX + 2.0f > playerPosition.x || playerPosition.x > maxX - 2.0f) {
@@ -2845,10 +2850,10 @@ void AcFtr::OnTouch(const nn::math::VEC3* direction, void* object, u32 /*flags*/
         const f32 minZ = center.z - half.z;
         const f32 maxZ = center.z + half.z;
         const f32 x = center.x + (angle == 0x4000 ? half.x : -half.x);
-        start = nn::math::VEC3(x, 0.0f, minZ);
-        end = nn::math::VEC3(x, 0.0f, maxZ);
-        projection = nn::math::VEC3(x, 0.0f, playerPosition.z);
-        edge = nn::math::VEC3(x, 0.0f, center.z);
+        start = ssys::ma::Vec3(x, 0.0f, minZ);
+        end = ssys::ma::Vec3(x, 0.0f, maxZ);
+        projection = ssys::ma::Vec3(x, 0.0f, playerPosition.z);
+        edge = ssys::ma::Vec3(x, 0.0f, center.z);
         along = playerPosition.z - minZ;
         length = maxZ - minZ;
         if (minZ + 2.0f > playerPosition.z || playerPosition.z > maxZ - 2.0f) {
@@ -2857,8 +2862,8 @@ void AcFtr::OnTouch(const nn::math::VEC3* direction, void* object, u32 /*flags*/
     } else {
         return;
     }
-    const nn::math::VEC3 moved(edge.x + direction->x * radius, 0.0f, edge.z + direction->z * radius);
-    nn::math::VEC3 movedTarget(moved);
+    const ssys::ma::Vec3 moved(edge.x + direction->x * radius, 0.0f, edge.z + direction->z * radius);
+    ssys::ma::Vec3 movedTarget(moved);
     const f32 limit = FdInfo::UNIT_WORLD_SIZE_HALF_XF + FdInfo::UNIT_WORLD_SIZE_XF * 2.0f;
     if (length > limit) {
         // (the places on long furniture: half a unit in from the ends)
@@ -2879,39 +2884,39 @@ void AcFtr::OnTouch(const nn::math::VEC3* direction, void* object, u32 /*flags*/
         (void)s_Unit3;
         (void)s_UnitHalf;
         if (along < s_Half) {
-            nn::math::VEC3 dir(end.x - start.x, 0.0f, end.z - start.z);
+            ssys::ma::Vec3 dir(end.x - start.x, 0.0f, end.z - start.z);
             ssys::ma::Normalize(&dir);
-            projection = nn::math::VEC3(start.x + dir.x * s_Half, start.y + dir.y * s_Half, start.z + dir.z * s_Half);
+            projection = ssys::ma::Vec3(start.x + dir.x * s_Half, start.y + dir.y * s_Half, start.z + dir.z * s_Half);
         } else if (along > s_Unit2Half) {
-            nn::math::VEC3 dir(end.x - start.x, 0.0f, end.z - start.z);
+            ssys::ma::Vec3 dir(end.x - start.x, 0.0f, end.z - start.z);
             ssys::ma::Normalize(&dir);
-            projection = nn::math::VEC3(start.x + dir.x * s_Unit2Half, start.y + dir.y * s_Unit2Half,
+            projection = ssys::ma::Vec3(start.x + dir.x * s_Unit2Half, start.y + dir.y * s_Unit2Half,
                                         start.z + dir.z * s_Unit2Half);
         }
-        movedTarget = nn::math::VEC3(projection.x + direction->x * radius, 0.0f, projection.z + direction->z * radius);
+        movedTarget = ssys::ma::Vec3(projection.x + direction->x * radius, 0.0f, projection.z + direction->z * radius);
     } else {
         const f32 limit2 = FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF;
         if (limit2 < length) {
             if (along < FdInfo::UNIT_WORLD_SIZE_HALF_XF) {
-                nn::math::VEC3 dir(end.x - start.x, 0.0f, end.z - start.z);
+                ssys::ma::Vec3 dir(end.x - start.x, 0.0f, end.z - start.z);
                 ssys::ma::Normalize(&dir);
                 const f32 d = FdInfo::UNIT_WORLD_SIZE_HALF_XF;
-                projection = nn::math::VEC3(start.x + dir.x * d, start.y + dir.y * d, start.z + dir.z * d);
+                projection = ssys::ma::Vec3(start.x + dir.x * d, start.y + dir.y * d, start.z + dir.z * d);
             } else if (along > limit2) {
-                nn::math::VEC3 dir(end.x - start.x, 0.0f, end.z - start.z);
+                ssys::ma::Vec3 dir(end.x - start.x, 0.0f, end.z - start.z);
                 ssys::ma::Normalize(&dir);
-                projection = nn::math::VEC3(start.x + dir.x * limit2, start.y + dir.y * limit2,
+                projection = ssys::ma::Vec3(start.x + dir.x * limit2, start.y + dir.y * limit2,
                                             start.z + dir.z * limit2);
             }
             movedTarget =
-                nn::math::VEC3(projection.x + direction->x * radius, 0.0f, projection.z + direction->z * radius);
+                ssys::ma::Vec3(projection.x + direction->x * radius, 0.0f, projection.z + direction->z * radius);
         }
     }
     const u8 shape = GetShape();
     if (shape == SHAPE_2X1 && (m_Flags & FLAG_UNKNOWN_12) && player != NULL) {
-        AlignToTarget2X1(static_cast<const nn::math::VEC3*>(&player->m_Position), false);
+        AlignToTarget2X1(static_cast<const ssys::ma::Vec3*>(&player->m_Position), false);
     } else if (shape == SHAPE_3X2 && (m_Flags & FLAG_UNKNOWN_12) && player != NULL) {
-        AlignToTarget3X2(static_cast<const nn::math::VEC3*>(&player->m_Position), false);
+        AlignToTarget3X2(static_cast<const ssys::ma::Vec3*>(&player->m_Position), false);
     }
     u16 relative = angle - m_Rotation.y.value;
     if (m_Layer < 2 && m_Layer == 1) {
@@ -2921,7 +2926,8 @@ void AcFtr::OnTouch(const nn::math::VEC3* direction, void* object, u32 /*flags*/
         }
     }
     const u32 quarter = GetQuarterOfAngle(&relative);
-    ftr::g_Touch.Set(ftr::GetFtrActors()->GetIndex(this), quarter, &playerPosition, static_cast<const nn::math::VEC3*>(&player->m_Position),
+    ftr::g_Touch.Set(ftr::GetFtrActors()->GetIndex(this), quarter, &playerPosition,
+                     static_cast<const ssys::ma::Vec3*>(&player->m_Position),
                &movedTarget, &moved, back, radius);
 }
 
@@ -2970,7 +2976,7 @@ AcFtr::MaterialDayNight::MaterialDayNight() : m_pMaterial(NULL)
 // 0x005760B4 slot 0x30
 oml::framework::Result AcFtr::Draw()
 {
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     GetDrawPosition(&position);
     if (IsVisible() && !IsCulled(&position)) {
         AddToScene();
@@ -3052,7 +3058,7 @@ void AcFtr::OnRotate(bool /*isLeft*/)
 }
 
 // 0x0057630C
-void AcFtr::UpdateUnits(bool flag, const nn::math::VEC3* offset, math::Angle16 angle, bool updateIndex)
+void AcFtr::UpdateUnits(bool flag, const ssys::ma::Vec3* offset, math::Angle16 angle, bool updateIndex)
 {
     if ((m_Flags & FLAG_NO_UNITS) ||
         m_CreateArg.placeType == BsFtrMgr::CreateFtrArg::PLACE_TYPE_UNKNOWN_INVISIBLE) {
@@ -3066,8 +3072,8 @@ void AcFtr::UpdateUnits(bool flag, const nn::math::VEC3* offset, math::Angle16 a
     SvFgName item(SvFgName::s_Empty);
     if (layer != 0) {
         // 0x009853AC (guard 0x0094E6E8)
-        static nn::math::VEC3 s_Forward(0.0f, 0.0f, 1.0f);
-        nn::math::VEC3 forward;
+        static ssys::ma::Vec3 s_Forward(0.0f, 0.0f, 1.0f);
+        ssys::ma::Vec3 forward;
         sead::Vector3CalcCtr<f32>::rotate(forward, mtx, s_Forward);
         const u16 direction = math::Angle16::Atan2(forward.x, forward.z).value;
         SvFgName oriented;
@@ -3155,7 +3161,7 @@ oml::framework::Result AcFtr::Calc()
         }
     }
     if (m_CreateArg.placeType != BsFtrMgr::CreateFtrArg::PLACE_TYPE_DISPLAY_2) {
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         GetDrawPosition(&position);
         m_Slots.Draw(this, IsVisible() && !IsCulled(&position));
     }
@@ -3178,7 +3184,7 @@ oml::framework::Result AcFtr::Calc()
 }
 
 // 0x00576AAC
-void AcFtr::MoveBy(const nn::math::VEC3* offset, math::Angle16 angle, bool updateCache, bool detach)
+void AcFtr::MoveBy(const ssys::ma::Vec3* offset, math::Angle16 angle, bool updateCache, bool detach)
 {
     if (CanCarry()) {
         for (u32 i = 0; i < Children::CHILD_NUM; i++) {
@@ -3238,15 +3244,15 @@ void AcFtr::RegisterBg()
     if (m_CreateArg.placeType == BsFtrMgr::CreateFtrArg::PLACE_TYPE_UNKNOWN_INVISIBLE) {
         return;
     }
-    const nn::math::VEC3 center(m_Mtx.m[0][3], m_Mtx.m[1][3], m_Mtx.m[2][3]);
-    nn::math::VEC3 size;
+    const ssys::ma::Vec3 center(m_Mtx.m[0][3], m_Mtx.m[1][3], m_Mtx.m[2][3]);
+    ssys::ma::Vec3 size;
     GetSize(&size);
     size.y = ftr::GetFtrBoxHeight();
     bgcheck::MoveBg::Set(center, size, m_Rotation.y, 8, 0x7FFFFFFF, reinterpret_cast<u32>(this), m_BgScale);
 }
 
 // 0x00576D68
-bool AcFtr::CanPlaceAt(const nn::math::VEC3* offset, const math::Angle16* angle, bool flag)
+bool AcFtr::CanPlaceAt(const ssys::ma::Vec3* offset, const math::Angle16* angle, bool flag)
 {
     Field* field = FdInfo::GetCurrentField();
     AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
@@ -3277,14 +3283,14 @@ bool AcFtr::CanPlaceAt(const nn::math::VEC3* offset, const math::Angle16* angle,
     }
     // the player and four points around the player
     // 0x00985328 (guard 0x0094E6D4)
-    static nn::math::VEC3 s_PlayerOffsets[5] = {
-        nn::math::VEC3(0.0f, 0.0f, 0.0f), nn::math::VEC3(0.5f, 0.0f, 0.0f), nn::math::VEC3(-0.5f, 0.0f, 0.0f),
-        nn::math::VEC3(0.0f, 0.0f, 0.5f), nn::math::VEC3(0.0f, 0.0f, -0.5f),
+    static ssys::ma::Vec3 s_PlayerOffsets[5] = {
+        ssys::ma::Vec3(0.0f, 0.0f, 0.0f), ssys::ma::Vec3(0.5f, 0.0f, 0.0f), ssys::ma::Vec3(-0.5f, 0.0f, 0.0f),
+        ssys::ma::Vec3(0.0f, 0.0f, 0.5f), ssys::ma::Vec3(0.0f, 0.0f, -0.5f),
     };
     const f32 far = FdInfo::UNIT_WORLD_SIZE_XF * 2.0f;
     const u8 shape = GetShape();
     for (u32 k = 0; k < 5; k++) {
-        const nn::math::VEC3 point(player->m_Position.x + s_PlayerOffsets[k].x,
+        const ssys::ma::Vec3 point(player->m_Position.x + s_PlayerOffsets[k].x,
                                    player->m_Position.y + s_PlayerOffsets[k].y,
                                    player->m_Position.z + s_PlayerOffsets[k].z);
         s32 playerX;
@@ -3315,7 +3321,7 @@ bool AcFtr::CanPlaceAt(const nn::math::VEC3* offset, const math::Angle16* angle,
                     if (shape == SHAPE_3X2) {
                         s32 unitX = 0;
                         s32 unitZ = 0;
-                        const nn::math::VEC3 q(m_Position.x + m_AlignOffset3X2.x, m_Position.y,
+                        const ssys::ma::Vec3 q(m_Position.x + m_AlignOffset3X2.x, m_Position.y,
                                                m_Position.z + m_AlignOffset3X2.x);
                         FdInfo::ToUnit(unitX, unitZ, q);
                         if (static_cast<f32>(static_cast<u32>(std::abs(unitX - playerX) + std::abs(unitZ - playerZ))) >
@@ -3363,7 +3369,7 @@ bool AcFtr::CanPlaceAt(const nn::math::VEC3* offset, const math::Angle16* angle,
                     }
                 }
                 if (angle->value == 0) {
-                    nn::math::VEC3 q(point);
+                    ssys::ma::Vec3 q(point);
                     if (offset != NULL) {
                         q.x += offset->x;
                         q.y += offset->y;
@@ -3403,7 +3409,7 @@ fail:
 }
 
 // 0x005775E0
-bool AcFtr::CanPlaceAt(const nn::math::VEC3* offset)
+bool AcFtr::CanPlaceAt(const ssys::ma::Vec3* offset)
 {
     const math::Angle16 zero = {0};
     return CanPlaceAt(offset, &zero, false);
@@ -3468,10 +3474,10 @@ bool AcFtr::Slots::Setup(AcFtr* ftr)
         if (fg == NULL || (!Func76910C(fg) && !fg->Func769190())) {
             continue;
         }
-        nn::math::VEC3 world;
+        ssys::ma::Vec3 world;
         FdInfo::ToCenterWorld(&world, x, z);
         world.y = ftr->m_pRoomParam != NULL ? static_cast<s8>(ftr->m_pRoomParam[3]) + ftr->m_Position.y : 0.0f;
-        nn::math::VEC3 local;
+        ssys::ma::Vec3 local;
         sead::Vector3CalcCtr<f32>::mul(local, mtx, world);
         const s16 objectIndex = fgobj::Func59C590(x, z);
         bool isFound = false;
@@ -3515,7 +3521,7 @@ void AcFtr::Slots::Release(AcFtr* ftr)
         nn::math::MTX34 translation;
         MakeTranslation(&translation, slot.position);
         sead::Matrix34CalcCtr<f32>::multiply(mtx, mtx, translation);
-        const nn::math::VEC3 world(mtx.m[0][3], mtx.m[1][3], mtx.m[2][3]);
+        const ssys::ma::Vec3 world(mtx.m[0][3], mtx.m[1][3], mtx.m[2][3]);
         s32 x;
         s32 z;
         FdInfo::ToUnit(x, z, world);
@@ -3541,7 +3547,7 @@ void AcFtr::Slots::Draw(AcFtr* ftr, bool isVisible)
         nn::math::MTX34 translation;
         MakeTranslation(&translation, slot.position);
         sead::Matrix34CalcCtr<f32>::multiply(mtx, mtx, translation);
-        const nn::math::VEC3 world(mtx.m[0][3], mtx.m[1][3], mtx.m[2][3]);
+        const ssys::ma::Vec3 world(mtx.m[0][3], mtx.m[1][3], mtx.m[2][3]);
         if (slot.objectIndex >= 0) {
             FtrTopItemObject* object = Func1501F8(slot.objectIndex);
             object->isOnFtr = 1;
@@ -3549,7 +3555,7 @@ void AcFtr::Slots::Draw(AcFtr* ftr, bool isVisible)
         }
         if (isVisible) {
             // 0x009853E4 (guard 0x0094E700)
-            static nn::math::VEC3 s_SlotItemScale(1.0f, 1.0f, 1.0f);
+            static ssys::ma::Vec3 s_SlotItemScale(1.0f, 1.0f, 1.0f);
             fgobj::PlaceOther(slot.item, &world, &s_SlotItemScale, reinterpret_cast<s32>(ftr) + slot.index, 8.0f, false,
                               ftr->GetIndex() != PROC_AC_FTR_CHAIR, 0, false);
         }
@@ -3575,7 +3581,7 @@ void AcFtr::UpdateBg()
     if (m_CreateArg.placeType == BsFtrMgr::CreateFtrArg::PLACE_TYPE_UNKNOWN_INVISIBLE) {
         return;
     }
-    nn::math::VEC3 center(m_Mtx.m[0][3], m_Mtx.m[1][3], m_Mtx.m[2][3]);
+    ssys::ma::Vec3 center(m_Mtx.m[0][3], m_Mtx.m[1][3], m_Mtx.m[2][3]);
     m_CenterPosition = center;
     if (GetLayer() == LAYER_ON_FTR && center.y < 16.0f) {
         center.y = FdInfo::GetHeightOrBgHeight(center, FIELD_NAME_CURRENT) + 16.0f;
@@ -3643,7 +3649,7 @@ bool AcFtr::IsWallItem()
 }
 
 // 0x007510E4
-void AcFtr::GetUnits(FtrUnitList* out, const nn::math::VEC3* offset, const math::Angle16* angle, nn::math::MTX34* mtx)
+void AcFtr::GetUnits(FtrUnitList* out, const ssys::ma::Vec3* offset, const math::Angle16* angle, nn::math::MTX34* mtx)
 {
     if (out == NULL) {
         return;
@@ -3653,7 +3659,7 @@ void AcFtr::GetUnits(FtrUnitList* out, const nn::math::VEC3* offset, const math:
     out->center.x = 0.0f;
     out->center.y = 0.0f;
     out->center.z = 0.0f;
-    nn::math::VEC3 position = m_Position;
+    ssys::ma::Vec3 position = m_Position;
     if (offset != NULL) {
         position.x += offset->x;
         position.y += offset->y;
@@ -3683,16 +3689,16 @@ void AcFtr::GetUnits(FtrUnitList* out, const nn::math::VEC3* offset, const math:
     case SHAPE_3X2: {
         // the centers of the six units in the space of the furniture
         // 0x00985268 (guard 0x0094E6C4)
-        static const nn::math::VEC3 s_Units3X2[6] = {
-            nn::math::VEC3(0.0f, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
-            nn::math::VEC3(-FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
-            nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
-            nn::math::VEC3(-FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
-            nn::math::VEC3(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
-            nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
+        static const ssys::ma::Vec3 s_Units3X2[6] = {
+            ssys::ma::Vec3(0.0f, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
+            ssys::ma::Vec3(-FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
+            ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
+            ssys::ma::Vec3(-FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
+            ssys::ma::Vec3(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
+            ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
         };
         for (u32 i = 0; i < 6; i++) {
-            nn::math::VEC3 point;
+            ssys::ma::Vec3 point;
             sead::Vector3CalcCtr<f32>::mul(point, *mtx, s_Units3X2[i]);
             FdInfo::ToUnit(x, z, point);
             if (i == 0) {
@@ -3702,13 +3708,13 @@ void AcFtr::GetUnits(FtrUnitList* out, const nn::math::VEC3* offset, const math:
         }
         // the units at the ends of the long side (only while the furniture is turned)
         // 0x009852B0 (guard 0x0094E6C0)
-        static const nn::math::VEC3 s_ExtraUnits3X2[FtrUnitList::EXTRA_UNIT_NUM] = {
-            nn::math::VEC3(-(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF), 0.0f, 0.0f),
-            nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, 0.0f),
+        static const ssys::ma::Vec3 s_ExtraUnits3X2[FtrUnitList::EXTRA_UNIT_NUM] = {
+            ssys::ma::Vec3(-(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF), 0.0f, 0.0f),
+            ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF + FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, 0.0f),
         };
         if (angle->value != 0) {
             for (u32 i = 0; i < FtrUnitList::EXTRA_UNIT_NUM; i++) {
-                nn::math::VEC3 point;
+                ssys::ma::Vec3 point;
                 sead::Vector3CalcCtr<f32>::mul(point, *mtx, s_ExtraUnits3X2[i]);
                 FdInfo::ToUnit(x, z, point);
                 out->AddExtra(x, z);
@@ -3728,12 +3734,12 @@ void AcFtr::GetUnits(FtrUnitList* out, const nn::math::VEC3* offset, const math:
         break;
     case SHAPE_2X1: {
         // 0x009852C8 (guard 0x0094E6BC)
-        static const nn::math::VEC3 s_Units2X1[2] = {
-            nn::math::VEC3(-FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, 0.0f),
-            nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, 0.0f),
+        static const ssys::ma::Vec3 s_Units2X1[2] = {
+            ssys::ma::Vec3(-FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, 0.0f),
+            ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, 0.0f),
         };
         for (u32 i = 0; i < 2; i++) {
-            nn::math::VEC3 point;
+            ssys::ma::Vec3 point;
             sead::Vector3CalcCtr<f32>::mul(point, *mtx, s_Units2X1[i]);
             FdInfo::ToUnit(x, z, point);
             if (i == 0) {
@@ -3745,8 +3751,8 @@ void AcFtr::GetUnits(FtrUnitList* out, const nn::math::VEC3* offset, const math:
     }
     case SHAPE_1X1: {
         // 0x009852E0 (guard 0x0094E6B8)
-        static const nn::math::VEC3 s_Unit1X1(0.0f, 0.0f, 0.0f);
-        nn::math::VEC3 point;
+        static const ssys::ma::Vec3 s_Unit1X1(0.0f, 0.0f, 0.0f);
+        ssys::ma::Vec3 point;
         sead::Vector3CalcCtr<f32>::mul(point, *mtx, s_Unit1X1);
         FdInfo::ToUnit(x, z, point);
         out->center = point;
@@ -3802,13 +3808,13 @@ u8 AcFtr::GetRoomParam0()
 }
 
 // 0x007519D4
-const nn::math::VEC3* AcFtr::GetCenterPosition()
+const ssys::ma::Vec3* AcFtr::GetCenterPosition()
 {
     if (m_Flags & FLAG_INITIALIZED) {
         return &m_CenterPosition;
     }
     // 0x0098525C (guard 0x0094E6B4)
-    static const nn::math::VEC3 s_Zero(0.0f, 0.0f, 0.0f);
+    static const ssys::ma::Vec3 s_Zero(0.0f, 0.0f, 0.0f);
     return &s_Zero;
 }
 
@@ -3820,24 +3826,24 @@ bool AcFtr::IsChair16Or17()
 }
 
 // 0x00751A64
-void AcFtr::GetDrawMatrix(nn::math::MTX34* out, const nn::math::VEC3* offset, const math::Angle16* angle)
+void AcFtr::GetDrawMatrix(nn::math::MTX34* out, const ssys::ma::Vec3* offset, const math::Angle16* angle)
 {
     const stage::Name stage = stage::GetCurrent();
     if (stage::IsKind(stage::KIND_AUTO_CAMP, stage::GetCurrent())) {
         // on the curve of the world
-        nn::math::VEC3 position(m_Mtx.m[0][3], m_Mtx.m[1][3], m_Mtx.m[2][3]);
+        ssys::ma::Vec3 position(m_Mtx.m[0][3], m_Mtx.m[1][3], m_Mtx.m[2][3]);
         MakeWorldCurveMatrix(out, &position, m_Rotation.y);
         if (GetShapeOf(m_pEntry) == SHAPE_1X1) {
             nn::math::MTX34 translation;
-            MakeTranslation(&translation, nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_HALF_ZF, 0.0f, 0.0f));
+            MakeTranslation(&translation, ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_HALF_ZF, 0.0f, 0.0f));
             sead::Matrix34CalcCtr<f32>::multiply(*out, *out, translation);
         }
         if (m_pEntry != NULL && Func7491EC(m_pEntry) && ftr::IsFtrSaleStage(stage)) {
             nn::math::MTX34 translation;
-            MakeTranslation(&translation, nn::math::VEC3(0.0f, m_HangupPosition.y + HANGUP_HEIGHT, 0.0f));
+            MakeTranslation(&translation, ssys::ma::Vec3(0.0f, m_HangupPosition.y + HANGUP_HEIGHT, 0.0f));
             sead::Matrix34CalcCtr<f32>::multiply(*out, *out, translation);
             nn::math::MTX34 back;
-            MakeTranslation(&back, nn::math::VEC3(0.0f, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_XF));
+            MakeTranslation(&back, ssys::ma::Vec3(0.0f, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_XF));
             sead::Matrix34CalcCtr<f32>::multiply(*out, *out, back);
         }
         return;
@@ -3845,7 +3851,7 @@ void AcFtr::GetDrawMatrix(nn::math::MTX34* out, const nn::math::VEC3* offset, co
     GetMatrix(out, offset, angle, true);
     if (stage == stage::NAME_RECYCLE_SHOP && GetShapeOf(m_pEntry) == SHAPE_1X1) {
         nn::math::MTX34 translation;
-        MakeTranslation(&translation, nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_HALF_ZF, 0.0f, 0.0f));
+        MakeTranslation(&translation, ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_HALF_ZF, 0.0f, 0.0f));
         sead::Matrix34CalcCtr<f32>::multiply(*out, *out, translation);
     }
     if (m_pEntry == NULL || !Func7491EC(m_pEntry)) {
@@ -3854,11 +3860,11 @@ void AcFtr::GetDrawMatrix(nn::math::MTX34* out, const nn::math::VEC3* offset, co
     if (ftr::IsFtrSaleStage(stage)) {
         // hung on the wall of a shop
         nn::math::MTX34 translation;
-        MakeTranslation(&translation, nn::math::VEC3(0.0f, m_HangupPosition.y + HANGUP_HEIGHT, 0.0f));
+        MakeTranslation(&translation, ssys::ma::Vec3(0.0f, m_HangupPosition.y + HANGUP_HEIGHT, 0.0f));
         sead::Matrix34CalcCtr<f32>::multiply(*out, *out, translation);
         if (stage == stage::NAME_RECYCLE_SHOP) {
             nn::math::MTX34 back;
-            MakeTranslation(&back, nn::math::VEC3(0.0f, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_XF));
+            MakeTranslation(&back, ssys::ma::Vec3(0.0f, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_XF));
             sead::Matrix34CalcCtr<f32>::multiply(*out, *out, back);
         }
         return;
@@ -3866,13 +3872,13 @@ void AcFtr::GetDrawMatrix(nn::math::MTX34* out, const nn::math::VEC3* offset, co
     switch (Func7493C4(m_pEntry)) {
     case FTR_TYPE_UNKNOWN_4: {
         nn::math::MTX34 translation;
-        MakeTranslation(&translation, nn::math::VEC3(0.0f, 80.0f, FdInfo::UNIT_WORLD_SIZE_HALF_XF));
+        MakeTranslation(&translation, ssys::ma::Vec3(0.0f, 80.0f, FdInfo::UNIT_WORLD_SIZE_HALF_XF));
         sead::Matrix34CalcCtr<f32>::multiply(*out, *out, translation);
         break;
     }
     case FTR_TYPE_UNKNOWN_5: {
         nn::math::MTX34 translation;
-        MakeTranslation(&translation, nn::math::VEC3(0.0f, 48.0f, FdInfo::UNIT_WORLD_SIZE_HALF_XF));
+        MakeTranslation(&translation, ssys::ma::Vec3(0.0f, 48.0f, FdInfo::UNIT_WORLD_SIZE_HALF_XF));
         sead::Matrix34CalcCtr<f32>::multiply(*out, *out, translation);
         break;
     }
@@ -3880,7 +3886,7 @@ void AcFtr::GetDrawMatrix(nn::math::MTX34* out, const nn::math::VEC3* offset, co
 }
 
 // 0x00751D5C
-void AcFtr::GetDrawTranslation(nn::math::VEC3* out)
+void AcFtr::GetDrawTranslation(ssys::ma::Vec3* out)
 {
     if (out == NULL) {
         return;
@@ -3916,7 +3922,7 @@ bool AcFtr::IsBusy()
 }
 
 // 0x00751DC4
-void AcFtr::MulMatrix(nn::math::VEC3* out, const nn::math::VEC3* v)
+void AcFtr::MulMatrix(ssys::ma::Vec3* out, const ssys::ma::Vec3* v)
 {
     sead::Vector3CalcCtr<f32>::mul(*out, m_Mtx, *v);
 }
@@ -3947,9 +3953,9 @@ u16 AcFtr::GetAngle()
 }
 
 // 0x00751E38
-void AcFtr::GetRotatedSize(nn::math::VEC3* out)
+void AcFtr::GetRotatedSize(ssys::ma::Vec3* out)
 {
-    nn::math::VEC3 size;
+    ssys::ma::Vec3 size;
     GetSize(&size);
     u16 angle = GetAngleOf(this);
     const math::Angle16 quarter = {static_cast<u16>(GetQuarterOfAngle(&angle) << 14)};
@@ -4036,7 +4042,7 @@ SvFgName* AcFtr::GetItem()
 bool AcFtr::StartDust()
 {
     math::Angle16Vec3 rotation = m_Rotation;
-    nn::math::VEC3 scale(1.0f, 1.0f, 1.0f);
+    ssys::ma::Vec3 scale(1.0f, 1.0f, 1.0f);
     switch (GetShapeOf(m_pEntry)) {
     case SHAPE_2X1:
         scale.x = 1.25f;
@@ -4094,7 +4100,7 @@ bool AcFtr::CanCarry()
 }
 
 // 0x00752298
-bool AcFtr::GetPlacedUnit(s32* x, s32* z, const nn::math::VEC3* offset, const math::Angle16* angle)
+bool AcFtr::GetPlacedUnit(s32* x, s32* z, const ssys::ma::Vec3* offset, const math::Angle16* angle)
 {
     *z = -1;
     *x = -1;
@@ -4149,14 +4155,14 @@ bool AcFtr::IsIdle()
 }
 
 // 0x0075242C
-void AcFtr::GetWorldPosition(nn::math::VEC3* out, u32 mode)
+void AcFtr::GetWorldPosition(ssys::ma::Vec3* out, u32 mode)
 {
     if (m_pEntry != NULL && Func7491EC(m_pEntry) && mode != WORLD_POSITION_MODE_MATRIX) {
         nn::math::MTX34 mtx;
         const math::Angle16 zero = {0};
         GetDrawMatrix(&mtx, NULL, &zero);
         if (mode == WORLD_POSITION_MODE_WALL_FRONT) {
-            nn::math::VEC3 point(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_XF * -0.5f);
+            ssys::ma::Vec3 point(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_XF * -0.5f);
             sead::Vector3CalcCtr<f32>::mul(point, mtx, point);
             *out = point;
             return;
@@ -4187,16 +4193,19 @@ ssys::ma::HeapAllocator* AcFtr::GetSoundAllocator()
 }
 
 // 0x00752594
-void AcFtr::GetSize(nn::math::VEC3* out)
+void AcFtr::GetSize(ssys::ma::Vec3* out)
 {
     // the size of the shapes
     // 0x009852EC (guard 0x0094E6D0)
-    static const nn::math::VEC3 s_Sizes[SHAPE_NUM] = {
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF, FdInfo::UNIT_WORLD_SIZE_ZF, FdInfo::UNIT_WORLD_SIZE_ZF),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF * 2.0f, FdInfo::UNIT_WORLD_SIZE_ZF, FdInfo::UNIT_WORLD_SIZE_ZF),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF * 2.0f, FdInfo::UNIT_WORLD_SIZE_ZF, FdInfo::UNIT_WORLD_SIZE_ZF * 2.0f),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF * 3.0f, FdInfo::UNIT_WORLD_SIZE_ZF, FdInfo::UNIT_WORLD_SIZE_ZF * 2.0f),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF * 3.0f, FdInfo::UNIT_WORLD_SIZE_ZF, FdInfo::UNIT_WORLD_SIZE_ZF * 3.0f),
+    static const ssys::ma::Vec3 s_Sizes[SHAPE_NUM] = {
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF, FdInfo::UNIT_WORLD_SIZE_ZF, FdInfo::UNIT_WORLD_SIZE_ZF),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF * 2.0f, FdInfo::UNIT_WORLD_SIZE_ZF, FdInfo::UNIT_WORLD_SIZE_ZF),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF * 2.0f, FdInfo::UNIT_WORLD_SIZE_ZF,
+                       FdInfo::UNIT_WORLD_SIZE_ZF * 2.0f),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF * 3.0f, FdInfo::UNIT_WORLD_SIZE_ZF,
+                       FdInfo::UNIT_WORLD_SIZE_ZF * 2.0f),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF * 3.0f, FdInfo::UNIT_WORLD_SIZE_ZF,
+                       FdInfo::UNIT_WORLD_SIZE_ZF * 3.0f),
     };
     *out = s_Sizes[GetShapeOf(m_pEntry)];
 }
@@ -4208,10 +4217,7 @@ bool AcFtr::IsSmallStage()
     if (stage::IsKind(stage::KIND_VILLAGE, stage)) {
         return false;
     }
-    if (stage::IsKind(stage::KIND_DOWNTOWN, stage)) {
-        return false;
-    }
-    return !stage::IsKind(stage::KIND_UNKNOWN_30, stage);
+    return !stage::IsKind(stage::KIND_DOWNTOWN, stage) && !stage::IsKind(stage::KIND_UNKNOWN_30, stage);
 }
 
 // 0x00752714
@@ -4373,7 +4379,7 @@ bool AcFtr::IsChair12()
 }
 
 // 0x00752A80
-void AcFtr::GetMatrix(nn::math::MTX34* out, const nn::math::VEC3* offset, const math::Angle16* angle, bool isFull)
+void AcFtr::GetMatrix(nn::math::MTX34* out, const ssys::ma::Vec3* offset, const math::Angle16* angle, bool isFull)
 {
     if (m_ParentLink.index != -1) {
         // on top of other furniture: in the space of the parent

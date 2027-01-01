@@ -1288,7 +1288,7 @@ void SvNpc::ResetNpcYears()
             history->flags.unk_0x7_5 = 0;
         }
     }
-    event::Func30F6DC(&date2, time::GetCurrentDate());
+    date2.Set(time::GetCurrentDate());
 }
 
 // 0x001132F8 (name is ours)
@@ -1979,7 +1979,7 @@ bool SvNpc::Func11A3A8()
 // 0x0011A41C (name is ours)
 bool SvNpc::IsAfterNpcTime(const nn::fnd::DateTimeParameters* date)
 {
-    const nn::fnd::DateTimeParameters now = date != NULL ? *date : *time::GetCurrentDate();
+    const nn::fnd::DateTimeParameters now = date == NULL ? *time::GetCurrentDate() : *date;
     return Func2FB6DC(now, time::SvTimeToParameters(&unk_0x8BE));
 }
 
@@ -2010,15 +2010,17 @@ bool SvNpc::Func11A458(script::MailChecker* checker, u32 unused, const nn::fnd::
 bool SvNpc::IsNpcItemType0(s32 index)
 {
     const SvFgName item = Func30B5A8(index);
-    return item.IsEmpty() && item.GetFurnitureType() == 0;
+    if (item.IsEmpty() && item.GetFurnitureType() == 0) {
+        return true;
+    }
+    return false;
 }
 
 // 0x0011A538 (name is ours)
 s32 SvNpc::FindNpcFreeSlot()
 {
     for (s32 i = 0; i < static_cast<s32>(ROOM_SLOT_NUM); i++) {
-        const SvFgName item = Func31082C(i);
-        if (item.IsEmpty()) {
+        if (Func31082C(i).IsEmpty()) {
             return i;
         }
     }
@@ -2029,25 +2031,34 @@ s32 SvNpc::FindNpcFreeSlot()
 bool SvNpc::IsNpcItemType11(s32 index)
 {
     const SvFgName item = Func30B5A8(index);
-    return item.IsEmpty() && item.GetFurnitureType() == 11;
+    if (item.IsEmpty() && item.GetFurnitureType() == 11) {
+        return true;
+    }
+    return false;
 }
 
 // 0x0011A59E (name is ours)
 bool SvNpc::IsNpcItemType8(s32 index)
 {
     const SvFgName item = Func30B5A8(index);
-    return item.IsEmpty() && item.GetFurnitureType() == 8;
+    if (item.IsEmpty() && item.GetFurnitureType() == 8) {
+        return true;
+    }
+    return false;
 }
 
 // 0x0011A5D2 (name is ours)
 bool SvNpc::IsNpcShirtClothes()
 {
-    const SvFgName shirt = GetNpcShirt();
+    const SvFgName& shirt = GetNpcShirt();
     if (shirt.IsEmpty()) {
         return false;
     }
     const item::Kind kind = shirt.GetKind();
-    return kind == item::KIND_TOPS || kind == item::KIND_ONE_PIECE_OUTFIT;
+    if (kind == item::KIND_TOPS || kind == item::KIND_ONE_PIECE_OUTFIT) {
+        return true;
+    }
+    return false;
 }
 
 // a letter of the villager (the fifth first, then the four of the players) has a sender other than the player
@@ -2406,7 +2417,7 @@ void SvNpc::InitVillager(u16 id, u8 value, const SvTownId* town)
     std::memcpy(&shirt, room, sizeof(UnknownA8449CEntry));
     InitFurnitureFlowerGenes(&shirt);
     unk_0x2508 = value;
-    event::Func30F6DC(&date2, time::GetCurrentDate());
+    date2.Set(time::GetCurrentDate());
     status.unk_0x0_3 = 0;
     if (value == 0) {
         SvPlayerData* players = &GetGardenPlus()->data.players;
@@ -2500,7 +2511,7 @@ bool SvNpc::Func30D88C(SvMail* mail, const SvPersonalId* player, u32 a, u32 b, u
     if (record == NULL) {
         return true;
     }
-    event::Func30F6DC(&record->date3, time::GetCurrentDate());
+    record->date3.Set(time::GetCurrentDate());
     SvFgName item(*mail->Func311B8C());
     if (!item.IsEmpty()) {
         switch (item.GetKind()) {
@@ -2603,19 +2614,19 @@ SvFgName SvNpc::Func31082C(s32 index)
 // 0x00310880 (name is ours)
 SvFgName SvNpc::Func310880(s32 index)
 {
-    if (static_cast<u32>(index) >= 16) {
-        return SvFgName::s_Empty;
+    if (static_cast<u32>(index) < 16) {
+        if (index < 10) {
+            return Func30B5A8(index);
+        }
+        if (index == 10) {
+            return GetNpcFurniture14();
+        }
+        if (index == 11) {
+            return GetNpcFurniture15();
+        }
+        return Func31082C(index - 12);
     }
-    if (index < 10) {
-        return Func30B5A8(index);
-    }
-    if (index == 10) {
-        return GetNpcFurniture14();
-    }
-    if (index == 11) {
-        return GetNpcFurniture15();
-    }
-    return Func31082C(index - 12);
+    return SvFgName::s_Empty;
 }
 
 // 0x00311AE8 (name is ours)

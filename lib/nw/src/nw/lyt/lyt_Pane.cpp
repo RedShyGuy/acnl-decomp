@@ -73,7 +73,7 @@ inline f32 DegToFIdx(f32 deg)
 } // namespace
 
 // 0x00976164 (name is ours)
-const PaneTypeInfo nw::lyt::Pane::s_TypeInfo(NULL);
+const ut::TypeInfo nw::lyt::Pane::s_TypeInfo(NULL);
 
 // sets s_TypeInfo
 // 0x00786370 (static initializer)
@@ -98,7 +98,8 @@ nw::lyt::Pane::Pane(const res::Pane* pBlock)
     m_Alpha = pBlock->alpha;
     m_GlbAlpha = m_Alpha;
     m_Flag = pBlock->flag;
-    m_BasePosition = (m_BasePosition & ~BASEPOSITION_IGNORE_PARTS_ALPHA_ZERO) | (internal::g_IsIgnorePartsAlphaZero << 4);
+    m_BasePosition =
+        (m_BasePosition & ~BASEPOSITION_IGNORE_PARTS_ALPHA_ZERO) | (internal::g_IsIgnorePartsAlphaZero << 4);
 }
 
 // 0x004B7C78 | nintendogs:bytes-fuzzy [tier A]
@@ -129,7 +130,7 @@ nw::lyt::Pane::~Pane()
 }
 
 // 0x0073CE08 slot 0x08 (name is ours)
-const PaneTypeInfo* nw::lyt::Pane::GetRuntimeTypeInfo() const
+const ut::TypeInfo* nw::lyt::Pane::GetRuntimeTypeInfo() const
 {
     return &s_TypeInfo;
 }
@@ -483,15 +484,13 @@ void nw::lyt::Pane::LoadMtx(DrawInfo& drawInfo)
 // 0x004B73FC | libgarden [tier A]
 void nw::lyt::Pane::AppendChild(Pane* pChild)
 {
-    m_ChildList.PushBack(pChild);
-    pChild->m_pParent = this;
+    InsertChild(m_ChildList.end(), pChild);
 }
 
 // 0x004B7828 (name is ours)
 void nw::lyt::Pane::PrependChild(Pane* pChild)
 {
-    m_ChildList.insert(m_ChildList.begin(), PaneList::GetNodeFromPointer(pChild));
-    pChild->m_pParent = this;
+    InsertChild(m_ChildList.begin(), pChild);
 }
 
 // 0x004B7850 (name is ours)
@@ -504,8 +503,7 @@ void nw::lyt::Pane::SetTranslate(const nn::math::VEC3& value)
 // 0x004B7420 | mk7dlp:bytes [tier B]
 void nw::lyt::Pane::InsertChild(Pane* pNext, Pane* pChild)
 {
-    m_ChildList.insert(PaneList::iterator(PaneList::GetNodeFromPointer(pNext)), PaneList::GetNodeFromPointer(pChild));
-    pChild->m_pParent = this;
+    InsertChild(PaneList::iterator(PaneList::GetNodeFromPointer(pNext)), pChild);
 }
 
 // 0x004B7450 | libgarden [tier A]

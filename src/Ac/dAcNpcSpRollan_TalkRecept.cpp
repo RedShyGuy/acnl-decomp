@@ -1,5 +1,6 @@
 // The talk of Saharah (AcNpcSpRollan::TalkRecept).
 #include "Ac/dAcNpcSpRollan.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerWork.h"
 #include "ftr/dFtrApi.h"
 #include "Ac/dAcPlayer.h"
@@ -148,8 +149,8 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
             switch (GetEventState()) {
             case 0: {
                 // the player walks to the middle of the room in front of her
-                nn::math::VEC3 position;
-                nn::math::VEC3 target;
+                ssys::ma::Vec3 position;
+                ssys::ma::Vec3 target;
                 Field* field = FdInfo::GetCurrentField();
                 const bool isBlocked = field == NULL || IsBlockedUnit(field, 7, 11) || IsBlockedUnit(field, 8, 11) ||
                                        IsBlockedUnit(field, 7, 12) || IsBlockedUnit(field, 8, 12);
@@ -232,12 +233,12 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
         return RESULT_NONE;
     case MODE_REDECORATE:
         if (param0 == 0) {
-            nn::math::VEC3 house;
+            ssys::ma::Vec3 house;
             GetStructureUnitPosition(&house, SvGetPlayerSaveNo());
             switch (GetEventState()) {
             case 0: {
                 // the player stands in front of the house and the music starts
-                nn::math::VEC3 position(house.x, house.y, house.z + FdInfo::UNIT_WORLD_SIZE_XF * 2.0f);
+                ssys::ma::Vec3 position(house.x, house.y, house.z + FdInfo::UNIT_WORLD_SIZE_XF * 2.0f);
                 PlayerStartApproachDoorEx(&position, NULL, false, AcPlayer::WALK_KIND_DEFAULT, netgame::PLAYER_NO_MY_NO);
                 SoundMgr::SStartHeldSound(STRM_BGM_FLD_CML, 0.0f);
                 NextEventState();
@@ -293,7 +294,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
                 }
                 break;
             case 10: {
-                nn::math::VEC3 position = *PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+                ssys::ma::Vec3 position = *PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
                 position.x += FdInfo::UNIT_WORLD_SIZE_XF;
                 PlayerStartApproachDoorEx(&position, NULL, false, AcPlayer::WALK_KIND_DEFAULT, netgame::PLAYER_NO_MY_NO);
                 npc->m_Action.RequestState26(0, HumanAnimName::DOOR_OUT_1);
@@ -339,7 +340,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
             return RESULT_WAIT;
         }
         if (param0 == 1) {
-            nn::math::VEC3 house;
+            ssys::ma::Vec3 house;
             GetStructureUnitPosition(&house, SvGetPlayerSaveNo());
             switch (GetEventState()) {
             case 0: {
@@ -359,7 +360,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
             }
             case 2: {
                 // she walks away from the house
-                nn::math::VEC3 target(house.x, house.y, house.z + FdInfo::UNIT_WORLD_SIZE_XF * 2.0f);
+                ssys::ma::Vec3 target(house.x, house.y, house.z + FdInfo::UNIT_WORLD_SIZE_XF * 2.0f);
                 const s16 angle = 0;
                 npc->m_Action.RequestState5(0, &target, &angle, &g_Unknown9547E2, 0, NpcAction::ARRIVE_DISTANCES[0]);
                 const math::Angle16 playerAngle = {static_cast<u16>(ANGLE_LEFT)};
@@ -379,7 +380,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
                 break;
             case 4: {
                 AcNpcSpRollan* self = GetRollan();
-                nn::math::VEC3 target(self->m_Position.x - FdInfo::UNIT_WORLD_SIZE_XF, self->m_Position.y,
+                ssys::ma::Vec3 target(self->m_Position.x - FdInfo::UNIT_WORLD_SIZE_XF, self->m_Position.y,
                                       self->m_Position.z);
                 const s16 angle = ANGLE_LEFT;
                 npc->m_Action.RequestState5(0, &target, &angle, &g_Unknown9547E2, 0, NpcAction::ARRIVE_DISTANCES[0]);
@@ -408,7 +409,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
     }
     // she waits for the player (MODE_FIRST with 0, the other modes with 1)
     Func2FC0D0()->isSaharahWaiting = true;
-    g_Byte0x951155 = 1;
+    BsNpcMgr::s_Unknown951155 = 1;
     if (BsNpcMgr::s_pInstance->m_GuardOwner == NULL) {
         BsNpcMgr::s_pInstance->SetGuardOwner(npc);
     }

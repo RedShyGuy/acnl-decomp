@@ -1,4 +1,5 @@
 #include "Bs/dBsPikoHanObjMgr.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerApi.h"
 #include "Bs/dBsTimeBelWindow.h"
 #include "Bs/dBsPikoHanObjMgrExtern.h"
@@ -132,7 +133,7 @@ void BsPikoHanObjMgr::UpdateState()
 }
 
 // 0x0028DB24
-bool BsPikoHanObjMgr::IsHit(const nn::math::VEC3* center, u32 unknown, f32 radius)
+bool BsPikoHanObjMgr::IsHit(const ssys::ma::Vec3* center, u32 unknown, f32 radius)
 {
     return Func150090(m_pPikoHanObj, center, unknown, radius);
 }
@@ -270,12 +271,12 @@ oml::framework::Result BsPikoHanObjMgr::Initialize()
         m_Loader.InitializeCgfx(&m_Allocator, NULL, true);
     }
     m_Count = 1;
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     if (stage::IsKind(stage::KIND_KOTOBUKI, stage::GetCurrent())) {
         netgame::Func6C45A8(&position);
         position.z += FdInfo::UNIT_WORLD_SIZE_ZF;
     } else {
-        const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+        const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
         if (player != NULL) {
             position.x = player->x;
             position.y = player->y;

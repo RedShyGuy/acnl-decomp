@@ -1,4 +1,5 @@
 #include "Item/dItemLetterLayout.h"
+#include "ssys/ma/dVec3.h"
 
 #include "nw/lyt/lyt_Pane.h"
 #include "Other/dFormatBuffer.h"
@@ -33,7 +34,7 @@ void ItemLetterLayout::Setup(ssys::ma::lyt::ArcResAccReader* reader)
     anim.Initialize(g_FormatBuffer.getCString(), reader);
     nw::lyt::Pane* all = FindPane("N_All");
     if (all != NULL) {
-        all->SetTranslate(nn::math::VEC3(0.0f, 0.0f, 0.0f));
+        all->SetTranslate(ssys::ma::Vec3(0.0f, 0.0f, 0.0f));
     }
     BindAnimation(&anim);
     anim.SetFrame(0.0f);

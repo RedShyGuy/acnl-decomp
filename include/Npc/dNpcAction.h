@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "ssys/ma/dVec3.h"
 #include "Npc/dNpcMove.h"
 #include "Other/dEmoticonActionEx.h"
 #include "Other/dSeadParticleHandle.h"
@@ -37,7 +38,7 @@ public:
 
         Param moveParam;         // 0x00
         f32 arriveDistance;      // 0x08 (at least 0.01; NpcMove::m_ArriveDistance)
-        nn::math::VEC3 target;   // 0x0C
+        ssys::ma::Vec3 target;   // 0x0C
         f32 morphFrames;         // 0x18
         f32 frame;               // 0x1C the start frame of the animation
         s16 angle;               // 0x20 the angle to turn to
@@ -180,7 +181,7 @@ public:
     // a request of the state 17 (the NPC changes into item)
     bool RequestState17(u8 priority, const SvFgName* item); // 0x006EB2FC
     // a request of the state 13 (the NPC plays animId from frame)
-    bool RequestState13(u8 priority, u16 animId, u8 unknown2C, f32 frame, f32 morphFrames, u8 unknown2D); // 0x006EB384
+    bool RequestState13(u8 priority, u16 animId, f32 frame, f32 morphFrames, u8 unknown2C, u8 unknown2D); // 0x006EB384
     // the walk to m_Args.target starts (with UpdateMoveAnim2)
     bool BeginWalk2(); // 0x006EB4B4
     // the sub states of the states 9 and 10: turn, then walk (turning again when the NPC is turned away)

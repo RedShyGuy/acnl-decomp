@@ -106,8 +106,8 @@ void nn::crypto::Sha1Context::ProcessBlock()
 void nn::crypto::Sha1Context::InitializeWithState(const void* pState, u64 size)
 {
     u64 blockCount = size / BLOCK_SIZE;
-    m_BlockUsed = 0;
     m_BlockCountLow = blockCount;
+    m_BlockUsed = 0;
     m_BlockCountHigh = blockCount >> 32;
     const u32* state = static_cast<const u32*>(pState);
     m_State[0] = ByteSwap32(state[0]);

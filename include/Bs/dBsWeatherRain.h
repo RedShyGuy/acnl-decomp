@@ -13,7 +13,7 @@
 #include "nn/gr/CTR/gr_Texture.h"
 #include "nn/gr/CTR/gr_Vertex.h"
 #include "nn/math/math_MTX34.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "nn/math/math_Vector2.h"
 #include "Other/dBase.h"
 #include "ssys/ma/dFileData.h"
@@ -51,7 +51,7 @@ public:
         QUAD_NUM = 5,
     };
     // the height of the ground at a position (FdInfo)
-    typedef f32 (*GetHeightFunc)(const nn::math::VEC3& position, FieldName field);
+    typedef f32 (*GetHeightFunc)(const ssys::ma::Vec3& position, FieldName field);
 
     BsWeatherRain(); // 0x0022A5A8
     virtual ~BsWeatherRain(); // 0x0022A7DC slot 0x00
@@ -96,8 +96,8 @@ public:
     ssys::ma::HeapAllocator m_Allocator;              // 0x0124
     u32* m_pCommands;                                 // 0x012C the saved commands of the setup
     s32 m_CommandCount;                               // 0x0130 words
-    nn::math::VEC3 m_Starts[DROP_NUM];                // 0x0134 200 above the end
-    nn::math::VEC3 m_Ends[DROP_NUM];                  // 0x0A94 the point on the ground
+    ssys::ma::Vec3 m_Starts[DROP_NUM];                // 0x0134 200 above the end
+    ssys::ma::Vec3 m_Ends[DROP_NUM];                  // 0x0A94 the point on the ground
     nn::math::MTX34 m_SplashMtxs[DROP_NUM];           // 0x13F4 at the end, on the curve of the world
     nn::math::MTX34 m_ViewMtx;                        // 0x3974 at the camera, on the curve of the world (unused)
     u8 m_IsActive[DROP_NUM];                          // 0x39A4

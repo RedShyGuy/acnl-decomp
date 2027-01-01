@@ -28,7 +28,7 @@ void TchOnButtonSp::UpdateIdle()
     if (!Controller::IsTrig(Controller::TOUCH) || !sys::IsTouchInPane(m_pBounding)) {
         return;
     }
-    sys::TextManager* textManager = sys::g_pTextManager;
+    sys::TextManager* textManager = g_pTextManager;
     textManager->EndCellPhone(true);
     textManager->Commit(false);
     s32 index;

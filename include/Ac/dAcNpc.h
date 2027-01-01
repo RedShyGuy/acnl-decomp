@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "ssys/ma/dVec3.h"
 #include "Audio/dAudioObjNpc.h"
 #include "collision/dCylinder.h"
 #include "netgame/netgame_Api.h"
@@ -43,7 +44,7 @@ class NpcViewBox
 public:
     // the default box (from 13 units left, 20 units in front of the target to 13 units right, 7 units behind it)
     NpcViewBox(); // 0x0057AF14
-    NpcViewBox(const nn::math::VEC3* min, const nn::math::VEC3* max); // 0x0057AEE0
+    NpcViewBox(const ssys::ma::Vec3* min, const ssys::ma::Vec3* max); // 0x0057AEE0
     ~NpcViewBox(); // 0x0057AF58
 
     // position is outside of the box around the target of the camera (false: no camera)
@@ -53,8 +54,8 @@ public:
     bool IsOutsideOfPlayers(u8 player, const nn::math::VEC3_* position) const; // 0x0075342C
     bool IsOutsideOfPlayers(u8 player, const Actor* actor) const; // 0x00753424
 
-    nn::math::VEC3 m_Min; // 0x00
-    nn::math::VEC3 m_Max; // 0x0C
+    ssys::ma::Vec3 m_Min; // 0x00
+    ssys::ma::Vec3 m_Max; // 0x0C
 };
 ASSERT_SIZE(NpcViewBox, 0x18);
 
@@ -197,17 +198,17 @@ public:
     // (false: the NPC gets no index of DemoActor)
     virtual bool vf_0xA8(u16* index); // 0x00752F54 slot 0xA8
     // where the NPC holds an item (isFish: a fish or sea creature), from its hand or in front of it (BsHandItem)
-    virtual bool GetHandOffset(nn::math::VEC3* out, bool isFish); // 0x007531EC slot 0xAC
+    virtual bool GetHandOffset(ssys::ma::Vec3* out, bool isFish); // 0x007531EC slot 0xAC
     virtual s32 vf_0xB0(); // 0x007536A4 slot 0xB0
     virtual u32 vf_0xB4(); // 0x007531B8 slot 0xB4
     // the NPC is put at position with the angle (kind 5/8: without a reset of the action; meanings unknown)
-    virtual bool vf_0xB8(u8 kind, const nn::math::VEC3* position, math::Angle16 angle); // 0x0057BA04 slot 0xB8
+    virtual bool vf_0xB8(u8 kind, const ssys::ma::Vec3* position, math::Angle16 angle); // 0x0057BA04 slot 0xB8
     virtual bool OnBuild(s32 x0, s32 z0, s32 x1, s32 z1, u8 flag); // 0x00578534 slot 0xBC
     virtual bool OnPreview(s32 x0, s32 z0, s32 x1, s32 z1, u8 flag); // 0x00578DAC slot 0xC0
     virtual bool OnPreviewEnd(); // 0x005795EC slot 0xC4
     // (BsNpcMgr::PassToGuardOwner, AcPlayer::BeginDoorEnter) the player enters the door at goal: a follower follows
     // there (1: it does; name is ours)
-    virtual s32 SetFollowGoal(const nn::math::VEC3* goal, u32 doorKind); // 0x00579338 slot 0xC8
+    virtual s32 SetFollowGoal(const ssys::ma::Vec3* goal, u32 doorKind); // 0x00579338 slot 0xC8
     virtual void OnFallToPitfall(); // 0x00579D0C slot 0xCC
     virtual void OnStrugglePitfall(); // 0x0057A03C slot 0xD0
     virtual void OnMoveOutPitfall(); // 0x00579EC8 slot 0xD4
@@ -252,7 +253,7 @@ public:
     void AddHandle(AcNpcHandle* handle); // 0x00578514
     void RemoveHandle(AcNpcHandle* handle); // 0x00578B00
     // the NPC is turned to target within *threshold (*angle: the angle to target)
-    bool IsFacing(s16* angle, const nn::math::VEC3* target, const s16* threshold); // 0x00578AA8
+    bool IsFacing(s16* angle, const ssys::ma::Vec3* target, const s16* threshold); // 0x00578AA8
     // the NPC gets the default talks of demo (with the own player if the game controls the NPC or vf_0x70 agrees)
     bool OrderTalk(); // 0x00578B3C
     bool OrderTalk1(); // 0x00579588
@@ -333,8 +334,8 @@ public:
     u8 m_FootMarkKind;                     // 0x7F4 FootMark::Kind (user data "footp", default 3)
     f32 m_FootMarkScaleX;                  // 0x7F8 (user data "foots")
     f32 m_FootMarkScaleZ;                  // 0x7FC
-    nn::math::VEC3 m_TopPosition;          // 0x800 (vf_0x5C; a position of the model with m_TopOffsetY)
-    nn::math::VEC3 m_Unknown80C;           // 0x80C (vf_0x60)
+    ssys::ma::Vec3 m_TopPosition;          // 0x800 (vf_0x5C; a position of the model with m_TopOffsetY)
+    ssys::ma::Vec3 m_Unknown80C;           // 0x80C (vf_0x60)
     u8 _818[0x824 - 0x818];
     f32 m_TopOffsetY;                      // 0x824 (user data "heady")
     f32 m_HeadOffsetY;                     // 0x828 (user data "looky"; NpcHeadCtrl: HumanModel::HeadCtrl::m_TargetOffsetY)
@@ -349,12 +350,12 @@ public:
     f32 m_BodyRadius;                      // 0x930 (the radius of m_Cylinder)
     f32 m_BodyHeight;                      // 0x934 (user data "colh")
     u32 m_Unknown938;                      // 0x938 (a session time of the network; BsNpcMgr::SetValueOfKind)
-    nn::math::VEC3 m_Velocity;             // 0x93C (NpcMove; y: the fall speed)
+    ssys::ma::Vec3 m_Velocity;             // 0x93C (NpcMove; y: the fall speed)
     u16 m_Unknown948;                      // 0x948
     bool m_IsMoving;                       // 0x94A
     u8 m_TalkPlayer;                       // 0x94B netgame::PlayerNo (4: none)
     s8 m_BodyGrowFrames;                   // 0x94C (10: the cylinder grows back to m_BodyRadius)
-    nn::math::VEC3 m_Move;                 // 0x950 the movement of the frame
+    ssys::ma::Vec3 m_Move;                 // 0x950 the movement of the frame
     math::Angle16 m_MoveAngle;             // 0x95C
     u8 m_NetIndex;                         // 0x95E the index of the record of NpcNetPacketMgr (INDEX_NONE: none)
     sead::IDelegateR<bool>* m_pTalkCheck;  // 0x960 (vf_0x14C)

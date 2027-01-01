@@ -3,7 +3,7 @@
 #include "decomp.h"
 #include "math/dAngle16.h"
 #include "nn/math/math_MTX34.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "sead/ptcl/seadPtclSystem.h"
 
 class SeadParticleHandle;

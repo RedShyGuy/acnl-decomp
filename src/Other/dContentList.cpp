@@ -1,4 +1,5 @@
 #include "Other/dContentList.h"
+#include "ssys/ma/dVec3.h"
 
 #include "nw/lyt/lyt_Pane.h"
 #include "Other/dAtmWindow.h"
@@ -43,7 +44,7 @@ void ContentList::Setup(const InitArg& arg)
     if (parent != NULL) {
         parent->RemoveChild(m_pCursor);
     }
-    m_pCursor->SetTranslate(nn::math::VEC3(VEC2_ZERO.x, VEC2_ZERO.y, 0.0f));
+    m_pCursor->SetTranslate(ssys::ma::Vec3(VEC2_ZERO.x, VEC2_ZERO.y, 0.0f));
     m_InOut.Initialize(reinterpret_cast<const InOutAnimation::Description&>(arg), &m_Layout);
 }
 

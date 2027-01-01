@@ -1,4 +1,5 @@
 #include "Ac/dAcFtrBed.h"
+#include "ssys/ma/dVec3.h"
 #include "ftr/dFtrApi.h"
 #include <math.h>
 #include <stdlib.h>
@@ -46,23 +47,23 @@ void AcFtrBed::UpdateLieDown()
         m_LieDownWait = 0;
         return;
     }
-    const FtrUnitList::Unit unit = GetNearAccessUnit(static_cast<const nn::math::VEC3*>(&player->m_Position));
+    const FtrUnitList::Unit unit = GetNearAccessUnit(static_cast<const ssys::ma::Vec3*>(&player->m_Position));
     if (!IsUnitStandable(unit.x, unit.z)) {
         m_LieDownWait = 0;
         return;
     }
 
     // the player has to move against the bed
-    const nn::math::VEC3 delta(entry->playerPosition.x - entry->position.x,
+    const ssys::ma::Vec3 delta(entry->playerPosition.x - entry->position.x,
                                entry->playerPosition.y - entry->position.y,
                                entry->playerPosition.z - entry->position.z);
     if (std::sqrt(delta.x * delta.x + delta.z * delta.z) <= FdInfo::UNIT_WORLD_SIZE_XF * 0.01f) {
         m_LieDownWait = 0;
         return;
     }
-    nn::math::VEC3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF);
+    ssys::ma::Vec3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF);
     ssys::ma::RotateY(&offset, math::Angle16::Make(static_cast<u16>(entry->angle)));
-    const nn::math::VEC3 position(entry->edge.x + offset.x, 0.0f, entry->edge.z + offset.z);
+    const ssys::ma::Vec3 position(entry->edge.x + offset.x, 0.0f, entry->edge.z + offset.z);
     if (!IsFreeOfActors(&position, true)) {
         m_LieDownWait = 0;
         return;
@@ -74,7 +75,7 @@ void AcFtrBed::UpdateLieDown()
     if (m_LieDownWait >= LIE_DOWN_WAIT_FRAMES) {
         const bool isFromBack = entry->side == ftr::Touch::SIDE_BACK;
         const SvFgName item(*GetItem());
-        const nn::math::VEC3* bed = static_cast<const nn::math::VEC3*>(&entry->edge);
+        const ssys::ma::Vec3* bed = static_cast<const ssys::ma::Vec3*>(&entry->edge);
         if (item.IsName(SvFgName::NAME_DREAM_SUITE_BED_INVISIBLE)) {
             if (g_pUnknown94EDE8 != NULL) {
                 Func150298(g_pUnknown94EDE8, bed, math::Angle16::Make(static_cast<u16>(entry->angle)), isFromBack);
@@ -99,9 +100,9 @@ bool AcFtrBed::OnCalc()
 {
     if (IsPreviewPlace()) {
         m_IsAnimKept = true;
-        UpdateAnims(31, -10.0f);
+        UpdateAnims(-10.0f, 31);
     } else if (GetItem()->IsName(SvFgName::NAME_HUNTERS_CART)) {
-        UpdateAnims(31, -10.0f);
+        UpdateAnims(-10.0f, 31);
     } else if (m_CreateArg.placeType != BsFtrMgr::CreateFtrArg::PLACE_TYPE_DISPLAY_2 && !m_IsAnimKept &&
                GetFtrKind() == FTR_KIND_BED_36) {
         PlayAnim(0, 1, 0, 1.0f, 31);
@@ -156,7 +157,7 @@ bool AcFtrBed::PlayMoveSound(bool isPush)
 void AcFtrBed::KeepAnim()
 {
     m_IsAnimKept = true;
-    UpdateAnims(31, -10.0f);
+    UpdateAnims(-10.0f, 31);
 }
 
 // 0x00631BB0 slot 0xB0
@@ -179,11 +180,11 @@ bool AcFtrBed::OnModelBuilt()
 }
 
 // 0x00631C7C
-s32 AcFtrBed::CheckGetOut(void*, const nn::math::VEC3* position, const math::Angle16* angle,
-                          const nn::math::VEC3* offset, bool checkNpcs)
+s32 AcFtrBed::CheckGetOut(void*, const ssys::ma::Vec3* position, const math::Angle16* angle,
+                          const ssys::ma::Vec3* offset, bool checkNpcs)
 {
-    nn::math::VEC3 target(*position);
-    nn::math::VEC3 turned(offset->x, offset->y, offset->z + FdInfo::UNIT_WORLD_SIZE_HALF_ZF);
+    ssys::ma::Vec3 target(*position);
+    ssys::ma::Vec3 turned(offset->x, offset->y, offset->z + FdInfo::UNIT_WORLD_SIZE_HALF_ZF);
     ssys::ma::RotateY(&turned, *angle);
     target.x += turned.x;
     target.y += turned.y;
@@ -261,17 +262,17 @@ AcFtrBed::~AcFtrBed()
 u32 AcFtrBed::GetBedUnits(FtrUnitList::Unit* units)
 {
     // 0x009855F8 (guard 0x0094E750)
-    static const nn::math::VEC3 s_BedOffsets2X1[1] = {
-        nn::math::VEC3(-FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, 0.0f),
+    static const ssys::ma::Vec3 s_BedOffsets2X1[1] = {
+        ssys::ma::Vec3(-FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, 0.0f),
     };
     // 0x00985604 (guard 0x0094E74C)
-    static const nn::math::VEC3 s_BedOffsets2X2[2] = {
-        nn::math::VEC3(-FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
-        nn::math::VEC3(-FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
+    static const ssys::ma::Vec3 s_BedOffsets2X2[2] = {
+        ssys::ma::Vec3(-FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
+        ssys::ma::Vec3(-FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
     };
     struct Offsets
     {
-        const nn::math::VEC3* offsets;
+        const ssys::ma::Vec3* offsets;
         u32 num;
     };
     // 0x0083F6E4
@@ -287,7 +288,7 @@ u32 AcFtrBed::GetBedUnits(FtrUnitList::Unit* units)
         return 0;
     }
     for (u32 i = 0; i < entry.num; i++) {
-        nn::math::VEC3 world;
+        ssys::ma::Vec3 world;
         MulMatrix(&world, &entry.offsets[i]);
         FtrUnitList::Unit& unit = units[i & 1];
         FdInfo::ToUnit(unit.x, unit.z, world);
@@ -296,17 +297,17 @@ u32 AcFtrBed::GetBedUnits(FtrUnitList::Unit* units)
 }
 
 // 0x00760938
-AcFtr::FtrUnitList::Unit AcFtrBed::GetNearAccessUnit(const nn::math::VEC3* position)
+AcFtr::FtrUnitList::Unit AcFtrBed::GetNearAccessUnit(const ssys::ma::Vec3* position)
 {
     FtrUnitList::Unit units[2];
     GetAccessUnits(units);
-    nn::math::VEC3 first;
+    ssys::ma::Vec3 first;
     FdInfo::ToCenterWorld(&first, units[0].x, units[0].z);
-    nn::math::VEC3 second;
+    ssys::ma::Vec3 second;
     FdInfo::ToCenterWorld(&second, units[1].x, units[1].z);
-    nn::math::VEC3 delta(first.x - position->x, first.y - position->y, first.z - position->z);
+    ssys::ma::Vec3 delta(first.x - position->x, first.y - position->y, first.z - position->z);
     const f32 firstDistance = delta.x * delta.x + delta.z * delta.z;
-    delta = nn::math::VEC3(second.x - position->x, second.y - position->y, second.z - position->z);
+    delta = ssys::ma::Vec3(second.x - position->x, second.y - position->y, second.z - position->z);
     const f32 secondDistance = delta.x * delta.x + delta.z * delta.z;
     return firstDistance < secondDistance ? units[0] : units[1];
 }
@@ -315,29 +316,30 @@ AcFtr::FtrUnitList::Unit AcFtrBed::GetNearAccessUnit(const nn::math::VEC3* posit
 u32 AcFtrBed::GetAccessUnits(FtrUnitList::Unit* units)
 {
     // 0x009855C8 (guard 0x0094E748)
-    static const nn::math::VEC3 s_AccessOffsets2X1[2] = {
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_ZF),
+    static const ssys::ma::Vec3 s_AccessOffsets2X1[2] = {
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f, -FdInfo::UNIT_WORLD_SIZE_ZF),
     };
     // 0x009855E0 (guard 0x0094E744)
-    static const nn::math::VEC3 s_AccessOffsets2X2[2] = {
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f,
+    static const ssys::ma::Vec3 s_AccessOffsets2X2[2] = {
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f,
                        FdInfo::UNIT_WORLD_SIZE_ZF + FdInfo::UNIT_WORLD_SIZE_HALF_ZF),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f,
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_HALF_XF, 0.0f,
                        -(FdInfo::UNIT_WORLD_SIZE_ZF + FdInfo::UNIT_WORLD_SIZE_HALF_ZF)),
     };
     // 0x0094E760
-    static const nn::math::VEC3* s_AccessOffsetsOfShape[SHAPE_NUM] = {NULL, s_AccessOffsets2X1, s_AccessOffsets2X2, NULL, NULL};
+    static const ssys::ma::Vec3* s_AccessOffsetsOfShape[SHAPE_NUM] =
+        {NULL, s_AccessOffsets2X1, s_AccessOffsets2X2, NULL, NULL};
     const u32 shape = GetShape();
     if (shape >= SHAPE_NUM) {
         return 0;
     }
-    const nn::math::VEC3* offsets = s_AccessOffsetsOfShape[shape];
+    const ssys::ma::Vec3* offsets = s_AccessOffsetsOfShape[shape];
     if (offsets == NULL) {
         return 0;
     }
     for (u32 i = 0; i < 2; i++) {
-        nn::math::VEC3 world;
+        ssys::ma::Vec3 world;
         MulMatrix(&world, &offsets[i]);
         FtrUnitList::Unit& unit = units[i & 1];
         FdInfo::ToUnit(unit.x, unit.z, world);

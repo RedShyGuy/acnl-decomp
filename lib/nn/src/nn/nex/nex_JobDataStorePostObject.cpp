@@ -47,7 +47,7 @@ nn::nex::qResult nn::nex::JobDataStorePostObject<Traits>::Initialize(unsigned in
                                                                     nn::nex::DataStorePostObjectEventListener* pListener, unsigned int chunkSize,
                                                                     const unsigned char* pData, bool copiesData)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     m_CallContextId = callContextId;
     m_pClient = pClient;
     m_pFileServerClient = new DataStoreFileServerClient();

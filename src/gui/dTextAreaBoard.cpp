@@ -26,7 +26,7 @@ void TextAreaBoard::OnEvent(Widget* sender, s32 event)
             sender != m_pTouchButtons[BUTTON_TOP]) {
             return;
         }
-        sys::TextManager* text = sys::g_pTextManager;
+        sys::TextManager* text = g_pTextManager;
         sys::LineManager* lines = sys::GetLineManager();
         s32 column;
         const s32 line = GetCursorLine(text, lines, &column);

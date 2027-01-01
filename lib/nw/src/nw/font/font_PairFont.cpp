@@ -45,15 +45,19 @@ int nw::font::PairFont::GetHeight() const
 // 0x00745808 slot 0x10
 int nw::font::PairFont::GetAscent() const
 {
-    const Font* pFont = m_pFirst->GetHeight() >= m_pSecond->GetHeight() ? m_pFirst : m_pSecond;
-    return pFont->GetAscent();
+    if (m_pFirst->GetHeight() >= m_pSecond->GetHeight()) {
+        return m_pFirst->GetAscent();
+    }
+    return m_pSecond->GetAscent();
 }
 
 // 0x00745330 slot 0x14
 int nw::font::PairFont::GetDescent() const
 {
-    const Font* pFont = m_pFirst->GetHeight() >= m_pSecond->GetHeight() ? m_pFirst : m_pSecond;
-    return pFont->GetDescent();
+    if (m_pFirst->GetHeight() >= m_pSecond->GetHeight()) {
+        return m_pFirst->GetDescent();
+    }
+    return m_pSecond->GetDescent();
 }
 
 // 0x007455F8 slot 0x18
@@ -87,8 +91,8 @@ int nw::font::PairFont::GetLineFeed() const
 // 0x00745650 slot 0x28
 const nw::font::CharWidths nw::font::PairFont::GetDefaultCharWidths() const
 {
-    const Font* pFont = m_pFirst->GetWidth() >= m_pSecond->GetWidth() ? m_pFirst : m_pSecond;
-    return pFont->GetDefaultCharWidths();
+    return m_pFirst->GetWidth() >= m_pSecond->GetWidth() ? m_pFirst->GetDefaultCharWidths()
+        : m_pSecond->GetDefaultCharWidths();
 }
 
 // 0x004D9620 slot 0x2C
@@ -154,22 +158,28 @@ nw::font::Font::CharacterCode nw::font::PairFont::GetCharacterCode() const
 // 0x0074559C slot 0x4C
 int nw::font::PairFont::GetBaselinePos() const
 {
-    const Font* pFont = m_pFirst->GetHeight() >= m_pSecond->GetHeight() ? m_pFirst : m_pSecond;
-    return pFont->GetBaselinePos();
+    if (m_pFirst->GetHeight() >= m_pSecond->GetHeight()) {
+        return m_pFirst->GetBaselinePos();
+    }
+    return m_pSecond->GetBaselinePos();
 }
 
 // 0x007454A0 slot 0x50
 int nw::font::PairFont::GetCellHeight() const
 {
-    const Font* pFont = m_pFirst->GetHeight() >= m_pSecond->GetHeight() ? m_pFirst : m_pSecond;
-    return pFont->GetCellHeight();
+    if (m_pFirst->GetHeight() >= m_pSecond->GetHeight()) {
+        return m_pFirst->GetCellHeight();
+    }
+    return m_pSecond->GetCellHeight();
 }
 
 // 0x007453C4 slot 0x54
 int nw::font::PairFont::GetCellWidth() const
 {
-    const Font* pFont = m_pFirst->GetWidth() >= m_pSecond->GetWidth() ? m_pFirst : m_pSecond;
-    return pFont->GetCellWidth();
+    if (m_pFirst->GetWidth() >= m_pSecond->GetWidth()) {
+        return m_pFirst->GetCellWidth();
+    }
+    return m_pSecond->GetCellWidth();
 }
 
 // 0x004D96EC slot 0x58

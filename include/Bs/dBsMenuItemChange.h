@@ -4,7 +4,7 @@
 #include "Item/dItemDragWindow.h"
 #include "Item/dItemLetterLayout.h"
 #include "Item/dItemSelectNameWindow.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dComButton1Lyt.h"
 #include "Other/dMenuBase.h"
 #include "script/dChoiceStandardItem.h"
@@ -101,7 +101,7 @@ public:
     s32 m_PlantHandle;                         // 0x00D8
     bool m_CanRelease;                         // 0x00DC there is water for a fish
     u8 _paddingDD[3];                          // 0x00DD
-    nn::math::VEC3 m_ReleasePosition;          // 0x00E0
+    ssys::ma::Vec3 m_ReleasePosition;          // 0x00E0
     u16 m_DisabledMask;                        // 0x00EC
     u8 m_Unknown0xEE;                          // 0x00EE (only cleared)
     u8 _paddingEF;                             // 0x00EF

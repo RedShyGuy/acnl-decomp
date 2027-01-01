@@ -39,11 +39,7 @@ s32 pead::BufferedSafeStringBase<char>::format(const char* fmt, ...)
 }
 
 // 0x00810060 (name after sead)
-template <>
-pead::FixedSafeString<32>::FixedSafeString()
-{
-    // (only the bases are constructed)
-}
+template pead::FixedSafeString<32>::FixedSafeString();
 
 // 0x00828238 slot 0x08
 template void pead::SafeStringBase<char>::assureTerminationImpl_() const;

@@ -68,39 +68,6 @@ public:
     WordInfo m_Info;        // 0x0C
     char16 m_Buffer[N];     // 0x18
 };
-// the sizes whose constructor the original calls (a copy in the template area); the others have it inline
-template <>
-WordFix<4u>::WordFix();
-template <>
-WordFix<9u>::WordFix();
-template <>
-WordFix<11u>::WordFix();
-template <>
-WordFix<12u>::WordFix();
-template <>
-WordFix<13u>::WordFix();
-template <>
-WordFix<20u>::WordFix();
-template <>
-WordFix<21u>::WordFix();
-template <>
-WordFix<22u>::WordFix();
-template <>
-WordFix<33u>::WordFix();
-template <>
-WordFix<36u>::WordFix();
-template <>
-WordFix<45u>::WordFix();
-template <>
-WordFix<50u>::WordFix();
-template <>
-WordFix<60u>::WordFix();
-template <>
-WordFix<64u>::WordFix();
-template <>
-WordFix<70u>::WordFix();
-template <>
-WordFix<109u>::WordFix();
 template <>
 WordFix<33u>::WordFix(const ::SvFgName& item, void* myDesign); // 0x002FEA78
 } // namespace script

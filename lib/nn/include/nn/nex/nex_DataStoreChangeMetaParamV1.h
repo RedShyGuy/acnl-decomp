@@ -18,9 +18,6 @@ public:
 ASSERT_SIZE(DataStoreChangeMetaParamV1, 0x80);
 
 
-// (out of line)
-template <>
-void _Type_qvector<DDLClassMetaType<DataStoreChangeMetaParamV1> >::Add(Message* pMessage, const Type& vector);
 } // namespace nex
 } // namespace nn
 

@@ -87,8 +87,8 @@ void nw::snd::internal::TaskManager::RemoveTaskById(u32 id)
     nn::os::CriticalSection::ScopedLock lock(m_CriticalSection);
     for (u32 i = 0; i < PRIORITY_COUNT; ++i) {
         TaskList& list = m_TaskLists[static_cast<u8>(i)];
-        for (ut::internal::LinkListImpl::iterator it = list.begin(); it != list.end();) {
-            ut::internal::LinkListImpl::iterator current = it;
+        for (TaskList::iterator it = list.begin(); it != list.end();) {
+            TaskList::iterator current = it;
             Task* pTask = TaskList::GetPointerFromNode(it.GetNode());
             ++it;
             if (pTask->m_Id == id) {

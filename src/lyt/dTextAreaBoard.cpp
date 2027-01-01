@@ -12,11 +12,6 @@
 #include "script/dWordPtrSv.h"
 
 
-// 0x0095F200
-const char* lyt::TextAreaBoard::s_TextBoxNames[TEXT_BOX_NUM] = {
-    "T_Hnbn_00", "T_Hnbn_01", "T_Hnbn_02", "T_Hnbn_03", "T_Hnbn_04", "T_Hnbn_05", "T_Footer_00", "T_date_00", "T_page_L_00", "T_page_R_00",
-};
-
 namespace {
 // the line boxes are wider than the formatted lines by this
 const f32 LINE_MARGIN = 30.0f;
@@ -38,8 +33,14 @@ script::IWord* lyt::BoardMessageText::GetLine(s32 index)
 // 0x005050BC
 void lyt::TextAreaBoard::SetupTextBoxes()
 {
+    // the text boxes of the layout
+    // 0x0095F200
+    static const char* s_BoardTextBoxNames[TEXT_BOX_NUM] = {
+        "T_Hnbn_00", "T_Hnbn_01", "T_Hnbn_02", "T_Hnbn_03", "T_Hnbn_04", "T_Hnbn_05", "T_Footer_00", "T_date_00",
+            "T_page_L_00", "T_page_R_00",
+    };
     for (s32 i = 0; i < TEXT_BOX_NUM; i++) {
-        m_pTextBoxes[i] = m_Layout.FindTextBox(s_TextBoxNames[i]);
+        m_pTextBoxes[i] = m_Layout.FindTextBox(s_BoardTextBoxNames[i]);
         nw::ut::SetBit(&m_pTextBoxes[i]->m_Flag, nw::lyt::Pane::FLAG_BIT_VISIBLE, false);
     }
     m_LineWidth = m_pTextBoxes[0]->m_Size.width;
@@ -165,7 +166,7 @@ bool lyt::TextAreaBoard::GetIndexAtPosition(s32* index, const nn::math::VEC2* po
     // the character whose middle is right of the position
     const s32 length = sys::GetLineManager()->GetLineLength(line);
     const s32 start = sys::GetLineManager()->GetLineStartChecked(line);
-    const wchar_t* text = &sys::g_pTextManager->m_pBuffer[start];
+    const wchar_t* text = &g_pTextManager->m_pBuffer[start];
     s32 i = 0;
     for (;;) {
         if (text[i] == '\n' || text[i] == 0) {
@@ -175,7 +176,7 @@ bool lyt::TextAreaBoard::GetIndexAtPosition(s32* index, const nn::math::VEC2* po
             isEnd = true;
             break;
         }
-        const f32 width = GetCharWidth(sys::g_pTextManager->GetDisplayChar(start + i));
+        const f32 width = GetCharWidth(g_pTextManager->GetDisplayChar(start + i));
         x += width * 0.5f;
         if (!(local.x > x)) {
             break;
@@ -270,16 +271,16 @@ void lyt::TextAreaBoard::Setup(ssys::ma::lyt::ArcResAccReader* arcReader, ssys::
     m_TextColor = m_pTextBox->m_TextColors[0];
     LoadInitialText();
     if (m_pGuideTextBox != NULL) {
-        SetText(reinterpret_cast<const wchar_t*>(sys::g_KeyboardParam._unknown0x090), m_pGuideTextBox, false, 0, 0);
+        SetText(reinterpret_cast<const wchar_t*>(g_KeyboardParam._unknown0x090), m_pGuideTextBox, false, 0, 0);
     }
-    sys::g_pTextManager->SetCursor(0, true, true);
-    sys::g_pTextManager->m_Unknown0x98 = 1;
+    g_pTextManager->SetCursor(0, true, true);
+    g_pTextManager->m_Unknown0x98 = 1;
 }
 
 // 0x00506AA8
 void lyt::TextAreaBoard::StoreText()
 {
-    sys::TextManager* manager = sys::g_pTextManager;
+    sys::TextManager* manager = g_pTextManager;
     if (manager->m_Length > TEXT_LENGTH_MAX) {
         // the composition ends; the selection is gone
         manager->EndCellPhone(true);
@@ -288,7 +289,7 @@ void lyt::TextAreaBoard::StoreText()
         manager->m_SelectionAnchor = manager->m_Cursor;
         manager->m_Unknown0x90 = -1;
     }
-    script::WordPtr text(reinterpret_cast<char16*>(sys::g_pTextBuffer), 201);
+    script::WordPtr text(reinterpret_cast<char16*>(g_pTextBuffer), 201);
     script::WordPtrSv message = m_pMessage->GetMessage();
     static_cast<script::IWord&>(message).Copy(text);
 }

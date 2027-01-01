@@ -1,4 +1,5 @@
 #include "Bs/dBsShowMgr.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerApi.h"
 #include "Ac/dAcObjectShow.h"
 #include "Ac/dAcPlayer.h"
@@ -238,17 +239,18 @@ u8 BsShowMgr::GetInsectStep(u32, u8 serial)
 }
 
 // 0x006D9DFC (name is ours)
-void BsShowMgr::ShowInHand(const SvFgName* item, const nn::math::VEC3* position, const nn::math::VEC3* scale, u32 player)
+void BsShowMgr::ShowInHand(const SvFgName* item, const ssys::ma::Vec3* position, const ssys::ma::Vec3* scale,
+                           u32 player)
 {
     if (s_pInstance == NULL || s_pInstance->m_Shows[player] == NULL) {
         return;
     }
     math::Angle16 angle;
     angle.value = 0;
-    nn::math::VEC3 showScale(1.0f, 1.0f, 1.0f);
-    nn::math::VEC3 showPosition(position->x, position->y + 1.0f, position->z + 1.0f);
+    ssys::ma::Vec3 showScale(1.0f, 1.0f, 1.0f);
+    ssys::ma::Vec3 showPosition(position->x, position->y + 1.0f, position->z + 1.0f);
     if (stage::IsKind(stage::KIND_HOUSE_OR_GALLERY, stage::GetCurrent())) {
-        nn::math::VEC3 playerPosition(0.0f, 0.0f, 0.0f);
+        ssys::ma::Vec3 playerPosition(0.0f, 0.0f, 0.0f);
         math::Angle16 playerAngle;
         playerAngle.value = 0;
         if (PlayerGetPositionAndAngle(&playerPosition, &playerAngle, player, true)) {
@@ -268,7 +270,7 @@ void BsShowMgr::ShowInHand(const SvFgName* item, const nn::math::VEC3* position,
     showScale.x = param->scale;
     showScale.y = param->scale;
     showScale.z = param->scale;
-    nn::math::VEC3 offset(param->offset.x, param->offset.y, param->offset.z);
+    ssys::ma::Vec3 offset(param->offset.x, param->offset.y, param->offset.z);
     if (static_cast<s16>(angle.value) != 0) {
         ssys::ma::RotateY(&offset, angle);
     }
@@ -282,7 +284,7 @@ void BsShowMgr::ShowInHand(const SvFgName* item, const nn::math::VEC3* position,
 }
 
 // 0x006DA024 (name is ours)
-bool BsShowMgr::Release(const SvFgName* item, const nn::math::VEC3* position, u32 player, const nn::math::VEC3* target,
+bool BsShowMgr::Release(const SvFgName* item, const ssys::ma::Vec3* position, u32 player, const ssys::ma::Vec3* target,
                         bool isInsect)
 {
     if (s_pInstance == NULL || s_pInstance->m_Shows[player] == NULL) {
@@ -330,14 +332,14 @@ bool BsShowMgr::Release(const SvFgName* item, const nn::math::VEC3* position, u3
 }
 
 // 0x006DA210 (name is ours)
-const nn::math::VEC3* BsShowMgr::GetShownPosition(u32 player, u8* value)
+const ssys::ma::Vec3* BsShowMgr::GetShownPosition(u32 player, u8* value)
 {
     if (s_pInstance == NULL) {
         return NULL;
     }
     AcInsectFieldBase* insect = s_pInstance->m_Links[player].pInsect;
     if (insect != NULL) {
-        return static_cast<const nn::math::VEC3*>(&insect->m_Position);
+        return static_cast<const ssys::ma::Vec3*>(&insect->m_Position);
     }
     return s_pInstance->m_Shows[player]->GetShownPosition(value);
 }
@@ -369,14 +371,14 @@ bool BsShowMgr::GetFishShowSize(f32* width, f32* depth, f32* height, const SvFgN
 }
 
 // 0x006DA2E0 (name is ours)
-void BsShowMgr::ShowFish(const SvFgName* item, const nn::math::VEC3* position, const nn::math::VEC3* scale, u32 player)
+void BsShowMgr::ShowFish(const SvFgName* item, const ssys::ma::Vec3* position, const ssys::ma::Vec3* scale, u32 player)
 {
     if (s_pInstance == NULL || s_pInstance->m_Shows[player] == NULL) {
         return;
     }
-    nn::math::VEC3 showPosition(position->x, position->y + 1.0f, position->z + 1.0f);
+    ssys::ma::Vec3 showPosition(position->x, position->y + 1.0f, position->z + 1.0f);
     const f32 rate = GetShowSize(NULL, NULL, NULL, *item);
-    nn::math::VEC3 showScale(scale->x, scale->y, scale->z);
+    ssys::ma::Vec3 showScale(scale->x, scale->y, scale->z);
     showScale.x *= rate;
     showScale.y *= rate;
     showScale.z *= rate;
@@ -469,13 +471,13 @@ void BsShowMgr::InitializeFromPacket(netgame::PlayerNo sender, const ShowPacket&
     }
     const u32 id = packet.id;
     const SvFgName item = Func616DB8(id, 0);
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     position.x = static_cast<f32>(packet.x * POSITION_SCALE);
     position.z = static_cast<f32>(packet.z * POSITION_SCALE);
     position.y = FdInfo::GetSurfaceHeight(position, FIELD_NAME_CURRENT);
     const ShowParam* param =
         reinterpret_cast<const ShowParam*>(s_pShowParam->m_pData + SHOW_PARAM_OFFSET) + id;
-    nn::math::VEC3 offset;
+    ssys::ma::Vec3 offset;
     offset.x = param->offset.x;
     offset.y = param->offset.y;
     offset.z = param->offset.z;
@@ -483,14 +485,14 @@ void BsShowMgr::InitializeFromPacket(netgame::PlayerNo sender, const ShowPacket&
 }
 
 // 0x006DA7FC
-void BsShowMgr::Show(const SvFgName& item, const nn::math::VEC3& position)
+void BsShowMgr::Show(const SvFgName& item, const ssys::ma::Vec3& position)
 {
     if (s_pInstance == NULL || s_pInstance->m_Shows[netgame::GetMyPlayerNo()] == NULL) {
         return;
     }
     const ShowParam* param = GetShowParam(item::ToInsectFishID(item));
-    nn::math::VEC3 at = position;
-    nn::math::VEC3 offset;
+    ssys::ma::Vec3 at = position;
+    ssys::ma::Vec3 offset;
     offset.x = param->offset.x;
     offset.y = param->offset.y;
     offset.z = param->offset.z;
@@ -637,7 +639,7 @@ void BsShowMgr::OnInsectPacket(u8 sender, const InsectPacket* data)
         if (BsInsectFieldMgr::s_pInstance != NULL) {
             AcInsectFieldBase* insect = FindInsect(packet.serial);
             if (insect != NULL) {
-                nn::math::VEC3 position(0.0f, 0.0f, 0.0f);
+                ssys::ma::Vec3 position(0.0f, 0.0f, 0.0f);
                 HumanModel* model = PlayerGetHumanModel(sender);
                 if (model != NULL) {
                     model->GetBonePosition(&position, model->m_BoneIndices[HumanModel::BONE_L_HAND], true);

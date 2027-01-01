@@ -1,6 +1,7 @@
 // A test of a unit of a block for BkUnitSearchCandCb (the callback of the game code at 0x004DC5CC; what the units are
 // for is open). Names are ours.
 #include "Bs/dBsNpcMgrExtern.h"
+#include "ssys/ma/dVec3.h"
 #include "field/dFdInfo.h"
 #include "field/dFieldAttribute.h"
 #include "field/dFieldMath.h"
@@ -30,7 +31,7 @@ bool Func16FEEC(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 /* arg */)
     if (!((Func6FA0C4() + GetWaterSurfaceHeight()) * 0.5f > height)) {
         return false;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     FdInfo::ToCenterWorld(&position, x, z);
     position.z += FdInfo::UNIT_WORLD_SIZE_XF * FLOW_TEST_OFFSET_UNITS * 0.25f;
     return GetAttribute95E83FAt(position, FIELD_NAME_CURRENT) != FIELD_FLOW_NONE;

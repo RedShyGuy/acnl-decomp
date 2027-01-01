@@ -1,4 +1,5 @@
 #include "Bs/dBsHandCursor.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsMenuMgr.h"
 #include "nw/lyt/lyt_Pane.h"
 #include "Other/dController.h"
@@ -68,7 +69,7 @@ void BsHandCursor::MoveByStick()
     if (m_Position.y > MAX_Y) {
         m_Position.y = MAX_Y;
     }
-    m_pPane->SetTranslate(nn::math::VEC3(m_Position.x, m_Position.y, 0.0f));
+    m_pPane->SetTranslate(ssys::ma::Vec3(m_Position.x, m_Position.y, 0.0f));
     m_Layout.Animate();
 }
 
@@ -87,12 +88,12 @@ void BsHandCursor::Enter_Wait()
 // 0x001F9F70 (name is ours)
 void BsHandCursor::SetPosition(const nn::math::VEC2* pos)
 {
-    m_pPane->SetTranslate(nn::math::VEC3(pos->x, pos->y, 0.0f));
+    m_pPane->SetTranslate(ssys::ma::Vec3(pos->x, pos->y, 0.0f));
     m_Layout.Animate();
 }
 
 // 0x001F9FA0 (name is ours)
-void BsHandCursor::SetPosition(const nn::math::VEC3* pos)
+void BsHandCursor::SetPosition(const ssys::ma::Vec3* pos)
 {
     m_pPane->SetTranslate(*pos);
     m_Layout.Animate();

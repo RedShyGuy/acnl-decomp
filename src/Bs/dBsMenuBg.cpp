@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuBg.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerWork.h"
 
 #include "Bs/dBsMenuMgr.h"
@@ -125,7 +126,7 @@ void BsMenuBg::Setup()
     m_Layout.m_DrawInfo.m_LocationAdjustScale = nn::math::VEC2(1.25f, 1.0f);
     m_Layout.m_DrawInfo.m_Flag.isLocationAdjust = true;
     m_Layout.Animate();
-    m_TopLayout.FindPane("N_mvmnt_Uscrn")->SetTranslate(nn::math::VEC3(0.0f, 0.0f, 20.0f));
+    m_TopLayout.FindPane("N_mvmnt_Uscrn")->SetTranslate(ssys::ma::Vec3(0.0f, 0.0f, 20.0f));
     m_TopLayout.m_IsStereo = true;
     m_TopLayout.m_StereoDistance = 10.0f;
     m_TopLayout.Animate();

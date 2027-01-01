@@ -1,4 +1,5 @@
 #include "field/dFieldAttribute.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsCockroachMgr.h"
 #include "ftr/dFtrApi.h"
 #include "Player/dPlayerApi.h"
@@ -130,7 +131,7 @@ BsCockroachMgr::Link::~Link()
 }
 
 // 0x00250B6C
-bool BsCockroachMgr::IsBlocked(const nn::math::VEC3* position)
+bool BsCockroachMgr::IsBlocked(const ssys::ma::Vec3* position)
 {
     if (netgame::IsMultiPlayer() && !netgame::IsStageControl()) {
         return false;
@@ -274,7 +275,7 @@ void BsCockroachMgr::CreateCockroaches(u32 num)
             } else {
                 unit = otherUnits[GetRandom(otherNum)];
             }
-            nn::math::VEC3 position;
+            ssys::ma::Vec3 position;
             FdInfo::ToCenterWorldWithUnitHeight(&position, unit / ROOM_UNIT_WIDTH, unit % ROOM_UNIT_WIDTH);
             // (the slot of the cockroach of the save data, else the next one)
             const u32 index = data->Has(room, i) ? i : i + 1;
@@ -326,12 +327,12 @@ void BsCockroachMgr::CreateCockroachesFromNetStates()
             continue;
         }
         const NetState& state = m_NetStates[i];
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         position.x = static_cast<f32>(state.x * NET_STATE_POSITION_SCALE);
         position.z = static_cast<f32>(state.z * NET_STATE_POSITION_SCALE);
         // (not created by the stage control: at the own player)
         if (state.isCreated == 0) {
-            const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+            const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
             if (player != NULL) {
                 position.x = player->x;
                 position.y = player->y;

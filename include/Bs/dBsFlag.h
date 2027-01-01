@@ -5,7 +5,7 @@
 #include "Item/dResLoader.h"
 #include "math/dAngle16.h"
 #include "nn/math/math_MTX34.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dBase.h"
 #include "Other/dFlagFunctor.h"
 #include "ssys/ma/dHeapAllocator.h"
@@ -40,7 +40,7 @@ public:
     bool EndFinalize(); // 0x005BF9B0 slot 0x54
 
     // a flag (a NULL value: the one of the flag before stays; parent NULL: the scene)
-    static oml::framework::Process* Create(const nn::math::VEC3* position, const nn::math::VEC3* offset,
+    static oml::framework::Process* Create(const ssys::ma::Vec3* position, const ssys::ma::Vec3* offset,
                                            const math::Angle16Vec3* rotation, oml::framework::Process* parent,
                                            u32 kind); // 0x005BF404
 
@@ -53,8 +53,8 @@ public:
     item::ResLoader m_DesignLoader;       // 0x2A24 the texture of the cloth
     g3d::ResourceLoader m_ModelLoader;    // 0x2B38
     ssys::ma::HeapAllocator m_Allocator;  // 0x2C40
-    nn::math::VEC3 m_Position;            // 0x2C48
-    nn::math::VEC3 m_Offset;              // 0x2C54 the place of the cloth from m_Position (the wave)
+    ssys::ma::Vec3 m_Position;            // 0x2C48
+    ssys::ma::Vec3 m_Offset;              // 0x2C54 the place of the cloth from m_Position (the wave)
     math::Angle16Vec3 m_Rotation;         // 0x2C60
     nn::math::MTX34 m_Matrix;             // 0x2C68
 };

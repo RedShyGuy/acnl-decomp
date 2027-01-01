@@ -185,8 +185,8 @@ void nn::pia::transport::ReliableProtocol::Cleanup()
     if (m_LocalStationIndex == STATION_INDEX_UNIDENTIFIED) {
         return;
     }
-    u32 windowNum = m_StationNum - 1;
     m_LocalStationIndex = STATION_INDEX_UNIDENTIFIED;
+    u32 windowNum = m_StationNum - 1;
     for (u32 i = 0; i < windowNum; i++) {
         if (m_pWindows[i].IsInCommunication()) {
             m_pWindows[i].Cleanup();

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "decomp.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dIconBase.h"
 
 // An icon of the town map (BsMenuMapBase): one of three layouts (map_icon_00, map_icon_exb_00, map_icon_01) whose
@@ -34,8 +34,8 @@ public:
     virtual void Setup(ssys::ma::lyt::ArcResAccReader* reader, u8 kind, u8 isUpperScreen); // 0x0060EC8C slot 0x18
 
     // the position of the icon (the translation of N_All)
-    void GetPosition(nn::math::VEC3* pos) const; // 0x0060E8E4
-    void SetPosition(const nn::math::VEC3& pos); // 0x0060E8F8
+    ssys::ma::Vec3 GetPosition() const; // 0x0060E8E4
+    void SetPosition(const ssys::ma::Vec3& pos); // 0x0060E8F8
     // the picture of the icon type (and its bounding pane and group)
     void SetType(u8 type); // 0x0060E908
     void SetSize(f32 frame); // 0x0060EAE4

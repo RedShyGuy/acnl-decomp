@@ -184,7 +184,7 @@ bool PlaceTownBridgeInBlock(const Vector2i& block, u16 bgName, u8 design, sead::
     const FieldRect& rect = BgInfo::GetLocalUnitRect();
     const FieldRect::iterator end = rect.end();
     for (FieldRect::iterator it = rect.begin(); it != end; ++it) {
-        if (IsBridgeAttribute(units[(*it).y * UNIT_BASE_NUM + (*it).x].GetAttributeInline())) {
+        if (IsBridgeAttribute(units[(*it).y * UNIT_BASE_NUM + (*it).x].GetAttribute())) {
             crossings.pushBack(Vector2i(*it));
         }
     }
@@ -194,7 +194,7 @@ bool PlaceTownBridgeInBlock(const Vector2i& block, u16 bgName, u8 design, sead::
     }
     const Vector2i* local = crossings.front();
     const Vector2i unit = FdInfo::ToUnit(block, *local);
-    const FieldAttribute attribute = units[local->y * UNIT_BASE_NUM + local->x].GetAttributeInline();
+    const FieldAttribute attribute = units[local->y * UNIT_BASE_NUM + local->x].GetAttribute();
     PlaceTownStructure(unit.x, unit.y, GetBridgeStructureOfAttribute(attribute, design));
     crossings.erase(0);
     return true;
@@ -328,7 +328,7 @@ bool PlaceTourBridgeInBlock(const Vector2i& block, u16 bgName, sead::Random* ran
     const FieldRect& rect = BgInfo::GetLocalUnitRect();
     const FieldRect::iterator end = rect.end();
     for (FieldRect::iterator it = rect.begin(); it != end; ++it) {
-        if (IsBridgeAttribute(units[(*it).y * UNIT_BASE_NUM + (*it).x].GetAttributeInline())) {
+        if (IsBridgeAttribute(units[(*it).y * UNIT_BASE_NUM + (*it).x].GetAttribute())) {
             crossings.pushBack(Vector2i(*it));
         }
     }
@@ -338,7 +338,7 @@ bool PlaceTourBridgeInBlock(const Vector2i& block, u16 bgName, sead::Random* ran
     }
     const Vector2i* local = crossings.front();
     const Vector2i unit = FdInfo::ToUnit(block, *local);
-    const FieldAttribute attribute = units[local->y * UNIT_BASE_NUM + local->x].GetAttributeInline();
+    const FieldAttribute attribute = units[local->y * UNIT_BASE_NUM + local->x].GetAttribute();
     PlaceTourStructure(unit.x, unit.y, GetBridgeStructureOfAttribute(attribute, 0));
     crossings.erase(0);
     return true;
@@ -430,17 +430,7 @@ bool PlaceHutPair(const Vector2i& block, u8 first, u8 second, sead::Random* rand
 } // namespace strcbld
 
 // 0x00811BA0 (name is ours)
-template <>
-sead::FixedObjArray<Vector2i, 20>::FixedObjArray()
-{
-    this->mFreeList.init(mWork, sizeof(Vector2i), 20);
-    this->setBuffer(20, mPtrWork);
-}
+template sead::FixedObjArray<Vector2i, 20>::FixedObjArray();
 
 // 0x00811C1C (name is ours)
-template <>
-sead::FixedObjArray<Vector2i, 256>::FixedObjArray()
-{
-    this->mFreeList.init(mWork, sizeof(Vector2i), 256);
-    this->setBuffer(256, mPtrWork);
-}
+template sead::FixedObjArray<Vector2i, 256>::FixedObjArray();

@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "bgcheck/dMoveTest.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "math/dAngle16.h"
 
 class Actor;
@@ -35,7 +35,7 @@ bool Func76910C(const SvFgName* item); // 0x0076910C
 bool Func150458(s32 x, s32 z); // 0x00150458 (ModuleFtr +0x01ACDC)
 // the furniture actor at the unit x, z two in front (center: the center of the unit) also covers the unit halfway
 // from position to it, and its item has a value of GetFtrShape (src/Bs/dBsFtrMgr.cpp; name is ours)
-bool DoesFtrCoverHalfway(s32 x, s32 z, const nn::math::VEC3* center, const nn::math::VEC3* position); // 0x0017C5C0
+bool DoesFtrCoverHalfway(s32 x, s32 z, const ssys::ma::Vec3* center, const ssys::ma::Vec3* position); // 0x0017C5C0
 // the units an item covers on the field: its shape and its rotation (game code; names are ours)
 struct FtrUnits
 {
@@ -44,7 +44,7 @@ struct FtrUnits
     // the number of units / the offset (x, z) of a unit from the unit of the item / the center of the item at x, z
     u32 GetNum() const; // 0x0074643C
     const s32* GetOffset(u32 index) const; // 0x0074645C
-    void GetCenter(nn::math::VEC3* out, s32 x, s32 z) const; // 0x00746310
+    void GetCenter(ssys::ma::Vec3* out, s32 x, s32 z) const; // 0x00746310
 
     u8 shape;    // 0x0
     u8 rotation; // 0x1

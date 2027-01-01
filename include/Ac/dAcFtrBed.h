@@ -37,15 +37,15 @@ public:
     void UpdateLieDown(); // 0x00631668
     // (the side of the bed at position + offset turned by angle, from 0x004E4614 / 0x004E4A94; checker is their object
     // and is not used) GetOutResult
-    s32 CheckGetOut(void* checker, const nn::math::VEC3* position, const math::Angle16* angle,
-                    const nn::math::VEC3* offset, bool checkNpcs); // 0x00631C7C
+    s32 CheckGetOut(void* checker, const ssys::ma::Vec3* position, const math::Angle16* angle,
+                    const ssys::ma::Vec3* offset, bool checkNpcs); // 0x00631C7C
 
     // (inline copies) the units of the bed after the shape (local offsets, SHAPE_2X1: one, SHAPE_2X2: two; units has
     // two places; the number) / the two units beside the bed the player lies down from / the one of them nearer to
     // position
     u32 GetBedUnits(FtrUnitList::Unit* units);                      // 0x007607CC
     u32 GetAccessUnits(FtrUnitList::Unit* units);                   // 0x007609FC
-    FtrUnitList::Unit GetNearAccessUnit(const nn::math::VEC3* position); // 0x00760938
+    FtrUnitList::Unit GetNearAccessUnit(const ssys::ma::Vec3* position); // 0x00760938
 
     u16 m_LieDownWait; // 0x834 the frames the player walks against the bed
     u8 _836[2];

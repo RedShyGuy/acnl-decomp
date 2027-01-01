@@ -1,18 +1,11 @@
 #pragma once
 
 #include "decomp.h"
+#include "nw/ut/ut_TypeInfo.h"
 
 namespace nw {
 namespace io {
-// The runtime type of a stream: GetRuntimeTypeInfo returns the address of a static object per class
-// that points to the one of the base class (like nw::gfx; the name is ours).
-struct TypeInfo
-{
-    // (inline)
-    explicit TypeInfo(const TypeInfo* parent) : pParent(parent) {}
-
-    const TypeInfo* pParent; // 0x0
-};
+using ut::TypeInfo;
 
 // The base of the streams (the class name and Read/Close are from the reference symbols). The
 // queries without a name are only known by their default value; the snd streams forward them.

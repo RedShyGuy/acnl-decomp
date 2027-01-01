@@ -33,16 +33,16 @@ void nn::nex::JobCheckAndRelay::WaitForPublicPort()
 {
     if (RootTransport::GetInstance() == NULL || Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId) == NULL ||
         m_Deadline < SystemClock::GetTime()) {
-        SetStepInline(&JobCheckAndRelay::Fail, "");
+        SetStep(&JobCheckAndRelay::Fail, "");
         return;
     }
     if (m_Context.m_State == CallContext::STATE_SUCCESS) {
         NATProperties properties = RootTransport::GetInstance()->GetNATProperties();
-        SetStepInline(&JobCheckAndRelay::SendProbeRequest, "");
+        SetStep(&JobCheckAndRelay::SendProbeRequest, "");
         return;
     }
     if (m_Context.m_State == CallContext::STATE_FAILURE) {
-        SetStepInline(&JobCheckAndRelay::Fail, "");
+        SetStep(&JobCheckAndRelay::Fail, "");
     }
     SetState(STATE_WAITING);
     m_WaitTime = WAIT_TIME;
@@ -52,16 +52,16 @@ void nn::nex::JobCheckAndRelay::WaitForPublicPort()
 void nn::nex::JobCheckAndRelay::WaitForProbes()
 {
     if (Network::GetInstance() == NULL) {
-        SetStepInline(&JobCheckAndRelay::Fail, "");
+        SetStep(&JobCheckAndRelay::Fail, "");
         return;
     }
     CallContext* pContext = Core::GetInstance()->GetCallContextRegister()->GetCallContext(m_CallContextId);
     if (pContext == NULL) {
-        SetStepInline(&JobCheckAndRelay::Fail, "");
+        SetStep(&JobCheckAndRelay::Fail, "");
         return;
     }
     if (m_Deadline < SystemClock::GetTime()) {
-        SetStepInline(&JobCheckAndRelay::Fail, "");
+        SetStep(&JobCheckAndRelay::Fail, "");
         return;
     }
     NATTraversalEngine* pEngine = Network::GetInstance()->m_pNATTraversalEngine;
@@ -72,7 +72,7 @@ void nn::nex::JobCheckAndRelay::WaitForProbes()
         URLProbe* pProbe = NULL;
         s32 result = -1;
         {
-            ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+            ScopedCS lock(Core::GetScheduler()->m_Lock);
             for (qList<URLProbe>::iterator itProbe = pEngine->m_FinishedProbes.begin(); itProbe != pEngine->m_FinishedProbes.end(); ++itProbe) {
                 if (itProbe->m_URL.GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0) == rvcid) {
                     pProbe = &*itProbe;
@@ -96,7 +96,7 @@ void nn::nex::JobCheckAndRelay::WaitForProbes()
         return;
     }
     if (isFailed) {
-        SetStepInline(&JobCheckAndRelay::Fail, "");
+        SetStep(&JobCheckAndRelay::Fail, "");
         return;
     }
     SetState(STATE_WAITING);
@@ -112,12 +112,12 @@ void nn::nex::JobCheckAndRelay::CheckPublicPort()
             InetAddress address;
             pInterface->CheckCurrentPublicPort(&m_Context, address, true);
             Core::GetInstance()->GetCallContextRegister()->m_Associations.insert(std::pair<const u32, u32>(m_CallContextId, m_Context.m_Id));
-            SetStepInline(&JobCheckAndRelay::WaitForPublicPort, "");
+            SetStep(&JobCheckAndRelay::WaitForPublicPort, "");
             m_Deadline = SystemClock::GetTime() + PUBLIC_PORT_TIMEOUT;
             return;
         }
     }
-    SetStepInline(&JobCheckAndRelay::Fail, "");
+    SetStep(&JobCheckAndRelay::Fail, "");
 }
 
 // 0x0037F8A8 (name is ours)
@@ -135,12 +135,12 @@ void nn::nex::JobCheckAndRelay::SendProbeRequest()
             if (m_URL.GetParamValue(StationURL::KEY_PROBE_REQUEST_INITIATION, 0) == 0) {
                 pEngine->StartSendProbe(m_URLs.front());
             }
-            SetStepInline(&JobCheckAndRelay::WaitForProbes, "");
+            SetStep(&JobCheckAndRelay::WaitForProbes, "");
             m_Deadline = SystemClock::GetTime() + Network::GetInstance()->m_pRootTransport->GetCheckAndRelayTimeout();
             return;
         }
     }
-    SetStepInline(&JobCheckAndRelay::Fail, "");
+    SetStep(&JobCheckAndRelay::Fail, "");
 }
 
 // 0x0037FAD4 slot 0x00

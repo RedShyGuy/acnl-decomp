@@ -42,7 +42,7 @@ void nn::nex::ServiceClient::ConnectionStateHasChanged()
 // 0x0036D528 slot 0x0C
 bool nn::nex::ServiceClient::Bind(nn::nex::Credentials* pCredentials)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (pCredentials == NULL) {
         return false;
     }
@@ -54,7 +54,7 @@ bool nn::nex::ServiceClient::Bind(nn::nex::Credentials* pCredentials)
 // 0x0036D5A4 slot 0x10
 bool nn::nex::ServiceClient::Unbind()
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     ConnectionStateHasChanged();
     SetDefaultCredentials(NULL);
     return true;
@@ -80,7 +80,7 @@ nn::nex::ServiceClient::~ServiceClient()
 // 0x0072AA08 slot 0x14
 bool nn::nex::ServiceClient::IsConnected() const
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     if (m_pDefaultCredentials == NULL) {
         return false;
     }

@@ -162,7 +162,10 @@ nn::Result nn::pia::session::JointSessionJob::Restart(u8 phase, const StationId*
 // 0x0043268C (name is ours)
 nn::Result nn::pia::session::JointSessionJob::ReceiveAck20(u8 phase, const StationId& stationId)
 {
-    if (m_Phase == 0 || m_Phase != phase) {
+    if (m_Phase == 0) {
+        return common::RESULT_INVALID_STATE;
+    }
+    if (m_Phase != phase) {
         return common::RESULT_INVALID_STATE;
     }
     nn::Result result = vf_0x48(phase, stationId);

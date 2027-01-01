@@ -1,6 +1,7 @@
 // Shrunk before Club LOL (AcNpcSpPreSisyo): the steps of the initialization are Thumb code
 // (at the end of the file), the talk is in dAcNpcSpPreSisyo_TalkRecept.cpp.
 #include "Ac/dAcNpcSpPreSisyo.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsFtrMgrExtern.h"
 #include "Bs/dBsNpcMgrExtern.h"
 #include "demo/demo_Api.h"
@@ -125,7 +126,7 @@ void AcNpcSpPreSisyo::UpdateStateWander()
             const u8 x = node->pos.x;
             const u8 z = node->pos.z;
             if (Func51D0FC(x, z)) {
-                nn::math::VEC3 goal;
+                ssys::ma::Vec3 goal;
                 FdInfo::ToCenterWorld(&goal, x, z);
                 m_Action.RequestState1(0, &goal, &g_Unknown9547DC, 0, NpcAction::ARRIVE_DISTANCES[0]);
                 return;
@@ -205,7 +206,7 @@ void AcNpcSpPreSisyo::SetupSearchRoot()
     } else {
         s32 blockX;
         s32 blockZ;
-        Func307340(&blockX, &blockZ, reinterpret_cast<const nn::math::VEC3*>(&m_Position));
+        Func307340(&blockX, &blockZ, reinterpret_cast<const ssys::ma::Vec3*>(&m_Position));
         FdInfo::ToUnit(rootX, rootZ, blockX, blockZ, 0, 0);
     }
     m_Search.SetRoot(rootX, rootZ);

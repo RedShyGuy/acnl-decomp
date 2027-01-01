@@ -1,4 +1,5 @@
 #include "fgobj/dObjectPlant.h"
+#include "ssys/ma/dVec3.h"
 #include "Sound/dSoundLabel.h"
 #include "Sound/dSoundMgr.h"
 #include "fgobj/fgobj_Globals.h"
@@ -40,7 +41,7 @@ s32 fgobj::ObjectPlant::Execute()
     if (m_Frame >= PLANT_FRAME_NUM) {
         return EXECUTE_FINISHED;
     }
-    nn::math::VEC3 scale(s_PlantScalesXZ[m_Frame], s_PlantScalesY[m_Frame], s_PlantScalesXZ[m_Frame]);
+    ssys::ma::Vec3 scale(s_PlantScalesXZ[m_Frame], s_PlantScalesY[m_Frame], s_PlantScalesXZ[m_Frame]);
     m_Model.SetScale(scale);
     m_Model.Update();
     m_Model.GetModel()->m_WorldTransform.m_Flags |= nw::gfx::CalculatedTransform::FLAG_IS_SCALE_ONE;

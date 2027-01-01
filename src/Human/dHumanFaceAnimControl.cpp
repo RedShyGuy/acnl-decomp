@@ -33,7 +33,7 @@ inline s32 GetRestartTime()
 } // namespace
 
 // 0x0031DDE0 (name is ours)
-void HumanFaceAnimControl::PlayAnimA(u16 id, s32 playMode, bool useSpeed, f32 frame, f32 speed)
+void HumanFaceAnimControl::PlayAnimA(u16 id, f32 frame, s32 playMode, f32 speed, bool useSpeed)
 {
     if (id >= HumanAnimName::INVALID) {
         return;
@@ -69,7 +69,7 @@ void HumanFaceAnimControl::EndFallbackB(bool evaluate, bool force)
 }
 
 // 0x0031DF3C (name is ours)
-void HumanFaceAnimControl::PlayAnimB(u16 id, s32 playMode, bool useSpeed, f32 frame, f32 speed)
+void HumanFaceAnimControl::PlayAnimB(u16 id, f32 frame, s32 playMode, f32 speed, bool useSpeed)
 {
     if (id >= HumanAnimName::INVALID) {
         return;
@@ -249,8 +249,8 @@ void HumanFaceAnimControl::Initialize(g3d::Model* model, HumanResTextureAnimBank
                          false);
     m_SlotB.m_Anim.Build(model, Func770970(&g_HumanAnimTable, HumanAnimName::ANIM_FA)->anim2, &bankB->m_Allocators[0],
                          false);
-    PlayAnimA(HumanAnimName::NML_WAIT_1, PLAY_MODE_FROM_ANIM, false, 0.0f, 1.0f);
-    PlayAnimB(HumanAnimName::NML_WAIT_1, PLAY_MODE_FROM_ANIM, false, 0.0f, 1.0f);
+    PlayAnimA(HumanAnimName::NML_WAIT_1, 0.0f, PLAY_MODE_FROM_ANIM, 1.0f, false);
+    PlayAnimB(HumanAnimName::NML_WAIT_1, 0.0f, PLAY_MODE_FROM_ANIM, 1.0f, false);
 }
 
 // 0x0031E6C4 (name is ours)

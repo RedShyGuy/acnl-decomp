@@ -1,4 +1,5 @@
 #include "Camera/camera_Api.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerApi.h"
 #include "netgame/dGameFunctions.h"
 #include "Sound/sound_Extern.h"
@@ -14,7 +15,7 @@ inline CameraGame* GetGame()
 } // namespace
 
 // 0x0068F5A8 (name is ours)
-bool IsBeyondDepthRotated(const nn::math::VEC3* position, f32 size)
+bool IsBeyondDepthRotated(const ssys::ma::Vec3* position, f32 size)
 {
     CameraGame* game = GetGame();
     if (game != NULL) {
@@ -24,7 +25,7 @@ bool IsBeyondDepthRotated(const nn::math::VEC3* position, f32 size)
 }
 
 // 0x0068F5C8 (name is ours)
-bool IsBeyondDepthRotated2(const nn::math::VEC3* position, f32 size)
+bool IsBeyondDepthRotated2(const ssys::ma::Vec3* position, f32 size)
 {
     CameraGame* game = GetGame();
     if (game != NULL) {
@@ -34,7 +35,7 @@ bool IsBeyondDepthRotated2(const nn::math::VEC3* position, f32 size)
 }
 
 // 0x0068F5E8 (name is ours)
-bool IsBeyondDepth(const nn::math::VEC3* position, f32 size)
+bool IsBeyondDepth(const ssys::ma::Vec3* position, f32 size)
 {
     CameraGame* game = GetGame();
     if (game != NULL) {
@@ -148,7 +149,7 @@ void StartUpwardTiltNow()
 }
 
 // 0x0068F9A0 (name is ours)
-void FocusOnUpdate(const nn::math::VEC3* position)
+void FocusOnUpdate(const ssys::ma::Vec3* position)
 {
     CameraGame* game = GetGame();
     if (game != NULL) {
@@ -193,7 +194,7 @@ void StartState2()
 }
 
 // 0x0068FA80 (name is ours)
-void FocusOn(const nn::math::VEC3* position)
+void FocusOn(const ssys::ma::Vec3* position)
 {
     CameraGame* game = GetGame();
     if (game != NULL) {
@@ -202,7 +203,7 @@ void FocusOn(const nn::math::VEC3* position)
 }
 
 // 0x0068FAA0 (name is ours)
-void FocusOnWith(const nn::math::VEC3* position, const nn::math::VEC3* other)
+void FocusOnWith(const ssys::ma::Vec3* position, const ssys::ma::Vec3* other)
 {
     CameraGame* game = GetGame();
     if (game != NULL) {
@@ -229,7 +230,7 @@ void EndState25()
 }
 
 // 0x0068FB00 (name is ours)
-void FocusOnImmediate(const nn::math::VEC3* position)
+void FocusOnImmediate(const ssys::ma::Vec3* position)
 {
     CameraGame* game = GetGame();
     if (game != NULL) {
@@ -336,7 +337,7 @@ void StartState6()
 }
 
 // 0x0068FC64 (name is ours)
-void StartState24(const nn::math::VEC3* position)
+void StartState24(const ssys::ma::Vec3* position)
 {
     CameraGame* game = GetGame();
     if (game != NULL) {
@@ -381,7 +382,7 @@ void StartState13()
 }
 
 // 0x0068FD48 (name is ours)
-void SetTargetPosition(const nn::math::VEC3* position)
+void SetTargetPosition(const ssys::ma::Vec3* position)
 {
     CameraGame* game = GetGame();
     if (game != NULL) {
@@ -408,11 +409,11 @@ void EndState2()
 }
 
 // 0x0068FDA0 (name is ours)
-void SetSettingAtRaised(const nn::math::VEC3* position)
+void SetSettingAtRaised(const ssys::ma::Vec3* position)
 {
     CameraGame* game = GetGame();
     if (game != NULL) {
-        nn::math::VEC3 p = *position;
+        ssys::ma::Vec3 p = *position;
         p.y += game->GetUnknown2();
         game->SetSettingAt(&p, 27, 20, 0);
     }
@@ -438,7 +439,7 @@ f32 GetLeftWallRatio()
 }
 
 // 0x0068FE50 (name is ours)
-void FocusOn2(const nn::math::VEC3* position)
+void FocusOn2(const ssys::ma::Vec3* position)
 {
     CameraGame* game = GetGame();
     if (game != NULL) {
@@ -451,9 +452,9 @@ void SetSettingAtTownPlaza()
 {
     CameraGame* game = GetGame();
     if (game != NULL) {
-        nn::math::VEC3 p;
+        ssys::ma::Vec3 p;
         GetStructureUnitPosition(&p, STRUCTURE_TOWN_PLAZA);
-        const nn::math::VEC3* player = PlayerGetActorPosition(4, true);
+        const ssys::ma::Vec3* player = PlayerGetActorPosition(4, true);
         if (player != NULL) {
             p.z = player->z;
         }

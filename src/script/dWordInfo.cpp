@@ -65,16 +65,7 @@ template WordInfo* script::WordFix<2u>::GetInfo();
 template const WordInfo* script::WordFix<2u>::GetInfo() const;
 
 // 0x0081DABC
-template <>
-WordFix<13u>::WordFix() : WordPtr(m_Buffer, 13)
-{
-    std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    char16* p = m_Buffer;
-    u32 i = 13;
-    do {
-        *p++ = WORD_NULL_CHAR;
-    } while (--i != 0);
-}
+template WordFix<13u>::WordFix();
 // 0x0081DB34 slot 0x00
 // 0x0081DB24 (deleting dtor)
 template script::WordFix<13u>::~WordFix();
@@ -100,16 +91,7 @@ template WordInfo* script::WordFix<17u>::GetInfo();
 template const WordInfo* script::WordFix<17u>::GetInfo() const;
 
 // 0x0081E470
-template <>
-WordFix<22u>::WordFix() : WordPtr(m_Buffer, 22)
-{
-    std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    char16* p = m_Buffer;
-    u32 i = 22;
-    do {
-        *p++ = WORD_NULL_CHAR;
-    } while (--i != 0);
-}
+template WordFix<22u>::WordFix();
 // 0x0081E4FC slot 0x00
 // 0x0081E4EC (deleting dtor)
 template script::WordFix<22u>::~WordFix();
@@ -135,16 +117,7 @@ template WordInfo* script::WordFix<29u>::GetInfo();
 template const WordInfo* script::WordFix<29u>::GetInfo() const;
 
 // 0x0081EB68
-template <>
-WordFix<36u>::WordFix() : WordPtr(m_Buffer, 36)
-{
-    std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    char16* p = m_Buffer;
-    u32 i = 36;
-    do {
-        *p++ = WORD_NULL_CHAR;
-    } while (--i != 0);
-}
+template WordFix<36u>::WordFix();
 // 0x0081EBDC slot 0x00
 // 0x0081EBCC (deleting dtor)
 template script::WordFix<36u>::~WordFix();
@@ -158,16 +131,7 @@ template WordInfo* script::WordFix<36u>::GetInfo();
 template const WordInfo* script::WordFix<36u>::GetInfo() const;
 
 // 0x0081EF64
-template <>
-WordFix<45u>::WordFix() : WordPtr(m_Buffer, 45)
-{
-    std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    char16* p = m_Buffer;
-    u32 i = 45;
-    do {
-        *p++ = WORD_NULL_CHAR;
-    } while (--i != 0);
-}
+template WordFix<45u>::WordFix();
 // 0x0081EFDC slot 0x00
 // 0x0081EFCC (deleting dtor)
 template script::WordFix<45u>::~WordFix();
@@ -205,16 +169,7 @@ template WordInfo* script::WordFix<85u>::GetInfo();
 template const WordInfo* script::WordFix<85u>::GetInfo() const;
 
 // 0x0081D570
-template <>
-WordFix<109u>::WordFix() : WordPtr(m_Buffer, 109)
-{
-    std::memset(m_Buffer, 0, sizeof(m_Buffer));
-    char16* p = m_Buffer;
-    u32 i = 109;
-    do {
-        *p++ = WORD_NULL_CHAR;
-    } while (--i != 0);
-}
+template WordFix<109u>::WordFix();
 // 0x0081D5E8 slot 0x00
 // 0x0081D5D8 (deleting dtor)
 template script::WordFix<109u>::~WordFix();

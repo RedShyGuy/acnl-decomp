@@ -85,17 +85,15 @@ public:
     // (the constructor and the destructor are the implicit ones: the house objects of hobj value-initialize the
     // manager, i.e. clear it first; its owners call Finalize themselves)
 
-    // all is freed first, then the heap of the manager in parent (nothing without parent); some instances have
-    // copies out of line (explicit specializations in dResourceLoaderMgr.h). InitializeImpl is the body for them and for
-    // the owners into which the original inlines it directly (hobj::Tent, hobj::MyHouseMax, BsTourFieldResMgr ...).
-    inline void Initialize(sead::Heap* parent, u32 size) { InitializeImpl(parent, size); }
-    inline void InitializeImpl(sead::Heap* parent, u32 size)
+    // all is freed first, then the heap of the manager in parent (nothing without parent)
+    bool Initialize(sead::Heap* parent, u32 size)
     {
         Finalize();
-        if (parent != NULL) {
-            m_Allocator.CreateExpHeap(size, parent, sead::SafeStringBase<char>("ResourceMgr"),
-                                      sead::Heap::HEAP_DIRECTION_FORWARD, false);
+        if (parent == NULL) {
+            return false;
         }
+        return m_Allocator.CreateExpHeap(size, parent, sead::SafeStringBase<char>("ResourceMgr"),
+                                         sead::Heap::HEAP_DIRECTION_FORWARD, false);
     }
 
     // all resources are unloaded, all nodes are free again and the heap is destroyed
@@ -123,8 +121,7 @@ public:
     // starts or goes on loading the file name (T::LoadAsync): the key of the file when it is loaded, an empty key while it
     // is loading (a free node starts it and goes into the loading list; a finished one moves into the used list). The key
     // is the CRC of the name followed by a null character, "%s%c".
-    inline ResourceKey Load(const char* name) { return LoadImpl(name); }
-    inline ResourceKey LoadImpl(const char* name)
+    ResourceKey Load(const char* name)
     {
         sead::FixedSafeString<80> path;
         const s8 terminator = 0;
@@ -177,15 +174,14 @@ public:
     // the resource of a key (NULL if no node has it)
     inline T* Get(ResourceKey key)
     {
-        T* resource = NULL;
-        for (ResourceNode* node = static_cast<ResourceNode*>(m_UsedList.GetFirst()); node != NULL;
-             node = static_cast<ResourceNode*>(node->GetNext())) {
+        ResourceNode* node = static_cast<ResourceNode*>(m_UsedList.GetFirst());
+        while (node != NULL) {
             if (key == node->m_Key) {
-                resource = &node->m_Resource;
-                break;
+                return &node->m_Resource;
             }
+            node = static_cast<ResourceNode*>(node->GetNext());
         }
-        return resource;
+        return NULL;
     }
 
     ::ssys::ma::HeapAllocator m_Allocator; // 0x0

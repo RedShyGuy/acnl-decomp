@@ -12,7 +12,7 @@
 #include "nn/gr/CTR/gr_Texture.h"
 #include "nn/gr/CTR/gr_Vertex.h"
 #include "nn/math/math_Vector2.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "Other/dBase.h"
 #include "ssys/ma/dFileData.h"
 #include "ssys/ma/dHeapAllocator.h"
@@ -60,8 +60,8 @@ public:
         void Reset(bool randomHeight, bool isTrainStation); // 0x002972E4
         void ResetOnAutoCamp(bool randomHeight); // 0x00296EF4
 
-        nn::math::VEC3 m_Position; // 0x00
-        nn::math::VEC3 m_Velocity; // 0x0C
+        ssys::ma::Vec3 m_Position; // 0x00
+        ssys::ma::Vec3 m_Velocity; // 0x0C
         u8 m_Unknown18[0xC];       // 0x18 (not used)
         u16 m_SwingAngle;          // 0x24 the angle of the wind
         u16 m_SwingSpeed;          // 0x26

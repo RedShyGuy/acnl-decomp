@@ -27,9 +27,6 @@ public:
 };
 ASSERT_SIZE(DataStoreKeyValue, 0x18);
 
-// (out of line)
-template <>
-void _Type_qvector<DDLClassMetaType<DataStoreKeyValue> >::Extract(Message* pMessage, Type* pVector);
 } // namespace nex
 } // namespace nn
 

@@ -1,6 +1,7 @@
 // The main-program part of AcInsectFieldSwim (the class and its virtual functions are in ModuleOutdoor, which imports
 // these functions).
 #include "Ac/dAcInsectFieldSwim.h"
+#include "ssys/ma/dVec3.h"
 #include "Bs/dBsFishFieldMgrExtern.h"
 #include "Bs/dBsInsectFieldMgrExtern.h"
 #include "field/dFdInfo.h"
@@ -45,25 +46,26 @@ AcInsectFieldSwim::AcInsectFieldSwim() : m_TurnCount(0)
 // 0x002C4204 (name is ours)
 void AcInsectFieldSwim::SetSpeedToTarget(f32 deceleration)
 {
-    const nn::math::VEC3 offset = m_TargetPosition - m_Position;
+    const ssys::ma::Vec3 offset = m_TargetPosition - m_Position;
     m_Speed = sqrtf(sqrtf(offset.x * offset.x + offset.z * offset.z) * 2.0f * deceleration);
 }
 
 // 0x002C4274 (name is ours)
 bool AcInsectFieldSwim::SetNextTarget(f32 minDistance, f32 maxDistance, f32 lookAhead)
 {
-    if (CanSwim(static_cast<const nn::math::VEC3*>(&m_Position), m_PrevRotation.y.value, lookAhead, 0.0f)) {
-        const nn::math::VEC3 home = m_HomePosition - m_Position;
+    if (CanSwim(static_cast<const ssys::ma::Vec3*>(&m_Position), m_PrevRotation.y.value, lookAhead, 0.0f)) {
+        const ssys::ma::Vec3 home = m_HomePosition - m_Position;
         const f32 homeDistanceSq = home.x * home.x + home.z * home.z;
         const f32 homeLimit = FdInfo::UNIT_WORLD_SIZE_XF * HOME_UNITS;
         if (homeDistanceSq > homeLimit * homeLimit) {
-            nn::math::VEC3 target = m_HomePosition;
+            ssys::ma::Vec3 target = m_HomePosition;
             if (maxDistance * maxDistance < homeDistanceSq) {
-                target = nn::math::VEC3(0.0f, 0.0f, maxDistance);
+                target = ssys::ma::Vec3(0.0f, 0.0f, maxDistance);
                 ssys::ma::RotateY(&target, math::GetAngleY(&m_Position, &m_HomePosition));
                 target += m_Position;
             }
-            if (TraceUnitLine(&target, static_cast<const nn::math::VEC3*>(&m_Position), IsInsectSwimUnit) & UNIT_LINE_MOVED) {
+            if (TraceUnitLine(&target, static_cast<const ssys::ma::Vec3*>(&m_Position),
+                              IsInsectSwimUnit) & UNIT_LINE_MOVED) {
                 m_TargetPosition = target;
                 m_Unknown11C = 0;
                 m_TurnCount = 0;
@@ -74,7 +76,7 @@ bool AcInsectFieldSwim::SetNextTarget(f32 minDistance, f32 maxDistance, f32 look
         const s16 angle =
             static_cast<s16>(m_PrevRotation.y.value + static_cast<s32>(netgame::Func56671C(RANDOM_TURN) * math::DEG_TO_ANGLE16));
         SetSwimTarget(angle, GetRandomF(maxDistance - minDistance) + minDistance);
-        const nn::math::VEC3 way = static_cast<const nn::math::VEC3&>(m_Position) - m_TargetPosition;
+        const ssys::ma::Vec3 way = static_cast<const ssys::ma::Vec3&>(m_Position) - m_TargetPosition;
         if (!(minDistance * minDistance > way.x * way.x + way.z * way.z)) {
             m_Unknown11C = 0;
             m_TurnCount = 0;
@@ -124,31 +126,33 @@ bool AcInsectFieldSwim::TrySwimTarget(s16 angle, f32 range, f32 minDistance, f32
 // 0x002C4744 (name is ours)
 void AcInsectFieldSwim::SetSwimTarget(s16 angle, f32 distance)
 {
-    nn::math::VEC3 target(0.0f, 0.0f, distance);
+    ssys::ma::Vec3 target(0.0f, 0.0f, distance);
     ssys::ma::RotateY(&target, ToAngle(angle));
     target += m_Position;
-    if (TraceUnitLine(&target, static_cast<const nn::math::VEC3*>(&m_Position), IsInsectSwimUnit) & UNIT_LINE_BLOCKED) {
-        target = static_cast<const nn::math::VEC3&>(m_Position);
+    if (TraceUnitLine(&target, static_cast<const ssys::ma::Vec3*>(&m_Position), IsInsectSwimUnit) & UNIT_LINE_BLOCKED) {
+        target = static_cast<const ssys::ma::Vec3&>(m_Position);
     } else {
         const s16 direction = math::GetAngleY(&m_Position, &target).value;
         for (s32 i = 0; i < TARGET_TRIES; i++) {
             if (CanSwim(&target, direction, TARGET_CLEARANCE, TARGET_CLEARANCE)) {
                 break;
             }
-            target = (target - static_cast<const nn::math::VEC3&>(m_Position)) * TARGET_SHRINK + static_cast<const nn::math::VEC3&>(m_Position);
+            target =
+                (target - static_cast<const ssys::ma::Vec3&>(m_Position)) * TARGET_SHRINK +
+                    static_cast<const ssys::ma::Vec3&>(m_Position);
         }
     }
     m_TargetPosition = target;
 }
 
 // 0x002C48BC (name is ours)
-bool AcInsectFieldSwim::CanSwim(const nn::math::VEC3* from, s16 angle, f32 distance, f32 sideDistance) const
+bool AcInsectFieldSwim::CanSwim(const ssys::ma::Vec3* from, s16 angle, f32 distance, f32 sideDistance) const
 {
     if (IsNearWaterFall(from)) {
         return false;
     }
 
-    nn::math::VEC3 to(0.0f, 0.0f, distance);
+    ssys::ma::Vec3 to(0.0f, 0.0f, distance);
     ssys::ma::RotateY(&to, ToAngle(angle));
     to += *from;
     if (!(TraceUnitLine(&to, from, IsInsectSwimUnit) & UNIT_LINE_MOVED)) {
@@ -158,14 +162,14 @@ bool AcInsectFieldSwim::CanSwim(const nn::math::VEC3* from, s16 angle, f32 dista
         return true;
     }
 
-    to = nn::math::VEC3(0.0f, 0.0f, sideDistance);
+    to = ssys::ma::Vec3(0.0f, 0.0f, sideDistance);
     ssys::ma::RotateY(&to, ToAngle(static_cast<s16>(angle + 0x4000)));
     to += *from;
     if (!(TraceUnitLine(&to, from, IsInsectSwimUnit) & UNIT_LINE_MOVED)) {
         return false;
     }
 
-    to = nn::math::VEC3(0.0f, 0.0f, sideDistance);
+    to = ssys::ma::Vec3(0.0f, 0.0f, sideDistance);
     ssys::ma::RotateY(&to, ToAngle(static_cast<s16>(angle - 0x4000)));
     to += *from;
     if (!(TraceUnitLine(&to, from, IsInsectSwimUnit) & UNIT_LINE_MOVED)) {

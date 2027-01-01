@@ -1,4 +1,5 @@
 #include "Npc/dNpcMove.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcNpc.h"
 #include "math/dAngle16.h"
 #include "field/dFdInfo.h"
@@ -82,7 +83,7 @@ void NpcMove::Move(AcNpc* npc, bool isFalling)
             fall = MAX_FALL_SPEED;
         }
     }
-    nn::math::VEC3* velocity = &npc->m_Velocity;
+    ssys::ma::Vec3* velocity = &npc->m_Velocity;
     if (m_Param.speed == 0.0f) {
         npc->m_Speed = 0.0f;
         velocity->x = 0.0f;
@@ -107,7 +108,7 @@ void NpcMove::Move(AcNpc* npc, bool isFalling)
             if (speed < 0.0f) {
                 speed = 0.0f;
             }
-            const nn::math::VEC3 diff(npc->m_Position.x - m_Target.x, npc->m_Position.y - m_Target.y,
+            const ssys::ma::Vec3 diff(npc->m_Position.x - m_Target.x, npc->m_Position.y - m_Target.y,
                                       npc->m_Position.z - m_Target.z);
             const f32 distance = std::sqrt(diff.x * diff.x + diff.z * diff.z);
             const f32 slowSpeed = m_Param.speed * 0.25f;
@@ -139,7 +140,7 @@ void NpcMove::Move(AcNpc* npc, bool isFalling)
 // 0x0075E8E4 (name is ours)
 bool NpcMove::IsArrived(AcNpc* npc) const
 {
-    const nn::math::VEC3 diff(m_Target.x - npc->m_Position.x, m_Target.y - 0.0f, m_Target.z - npc->m_Position.z);
+    const ssys::ma::Vec3 diff(m_Target.x - npc->m_Position.x, m_Target.y - 0.0f, m_Target.z - npc->m_Position.z);
     const f32 distance = std::sqrt(diff.x * diff.x + diff.z * diff.z);
     f32 limit = m_ArriveDistance;
     if (npc->m_Speed > 0.0f) {

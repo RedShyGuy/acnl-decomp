@@ -80,10 +80,8 @@ public:
         }
         m_Count++;
     }
-    // unlinks the element; the next one (instances that the original calls out of line specialize
-    // erase with the body of EraseInline)
-    iterator erase(iterator it) { return EraseInline(it); }
-    iterator EraseInline(iterator it)
+    // unlinks the element; the next one
+    iterator erase(iterator it)
     {
         T p = *it;
         T prev = Policy::Prev(p);

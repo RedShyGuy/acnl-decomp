@@ -27,7 +27,7 @@ nn::nex::ProtocolRegistry::~ProtocolRegistry()
 // 0x00383454 | fefates:callgraph [tier C]
 nn::nex::Protocol* nn::nex::ProtocolRegistry::GetProtocol(unsigned short id, nn::nex::Protocol::_Type type)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     qMap<u16, Protocol*>* pProtocols = type == Protocol::TYPE_SERVER ? &m_ServerProtocols : &m_ClientProtocols;
     qMap<u16, Protocol*>::iterator it = pProtocols->find(id);
     if (it == pProtocols->end()) {
@@ -51,7 +51,7 @@ bool nn::nex::ServiceClient::RegisterProtocol(nn::nex::ClientProtocol* pProtocol
 // 0x00383580
 bool nn::nex::ProtocolRegistry::RegisterProtocol(nn::nex::Protocol* pProtocol)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     qMap<u16, Protocol*>* pProtocols = pProtocol->GetProtocolType() == Protocol::TYPE_SERVER ? &m_ServerProtocols : &m_ClientProtocols;
     if (pProtocols->find(pProtocol->m_ProtocolId) != pProtocols->end()) {
         if (pProtocol != NULL) {

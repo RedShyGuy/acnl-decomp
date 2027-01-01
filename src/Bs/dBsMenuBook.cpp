@@ -311,7 +311,7 @@ void BsMenuBook::Trans_Neutral()
     for (s32 i = FIRST_VISIBLE_ICON; i < ICON_NUM; i++) {
         m_Icons[i].m_Control.UnselectCurrent();
         m_Icons[i].m_Control.Reset();
-        m_Icons[i].ChangeInline(&BookIconBase::State_Neutral);
+        m_Icons[i].Change(&BookIconBase::State_Neutral);
     }
     m_SelectedIcon = -1;
 }
@@ -438,7 +438,7 @@ void BsMenuBook::Trans_IconFadeIn()
     }
     SetKind(m_NewKind);
     for (s32 i = 0; i < ICON_NUM; i++) {
-        m_Icons[i].ChangeInline(&BookIconBase::State_FadeIn);
+        m_Icons[i].Change(&BookIconBase::State_FadeIn);
     }
 }
 
@@ -462,7 +462,7 @@ void BsMenuBook::State_IconFadeOut()
 void BsMenuBook::Trans_IconFadeOut()
 {
     for (s32 i = 0; i < ICON_NUM; i++) {
-        m_Icons[i].ChangeInline(&BookIconBase::State_FadeOut);
+        m_Icons[i].Change(&BookIconBase::State_FadeOut);
     }
     if (m_SelectedIndex != -1) {
         m_SelectedIndex = -1;

@@ -158,11 +158,7 @@ template Tab<4>::~Tab();
 // 0x0082CDE0 slot 0x08
 template const char* Tab<4>::GetName(Func func) const;
 // 0x007EB224
-template <>
-void Tab<4>::Initialize(ssys::ma::lyt::ArcResAccReader* arcReader)
-{
-    InitializeImpl(arcReader);
-}
+template void Tab<4>::Initialize(ssys::ma::lyt::ArcResAccReader* arcReader);
 // 0x007EB7E4
 template void Tab<4>::State_None();
 // 0x007EB8C4

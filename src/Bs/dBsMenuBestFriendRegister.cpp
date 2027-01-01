@@ -932,7 +932,7 @@ void BsMenuBestFriendRegister::State_PassportIn()
 void BsMenuBestFriendRegister::Trans_PassportIn()
 {
     // (Passport::StartIn, which ARMCC embedded)
-    m_Passport.ChangeInline(&Passport::State_In);
+    m_Passport.Change(&Passport::State_In);
     static_cast<SoPaCaWindowBase&>(m_Passport).Update();
     m_IsPassportShown = true;
     SoundMgr::PlaySound(SE_SYS_PRF_OPEN, 0.0f);
@@ -953,7 +953,7 @@ void BsMenuBestFriendRegister::State_PassportOut()
 void BsMenuBestFriendRegister::Trans_PassportOut()
 {
     // (Passport::StartOut, which ARMCC embedded)
-    m_Passport.ChangeInline(&Passport::State_Out);
+    m_Passport.Change(&Passport::State_Out);
 }
 
 // (inline) the control of a button per row (the descriptions are local arrays of the setup functions)

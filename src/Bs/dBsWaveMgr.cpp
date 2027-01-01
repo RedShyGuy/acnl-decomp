@@ -1,4 +1,5 @@
 #include "Bs/dBsWaveMgr.h"
+#include "ssys/ma/dVec3.h"
 #include "field/dFdInfo.h"
 #include <math.h>
 
@@ -10,9 +11,9 @@ const f32 SQRT_2 = 1.4142135f;
 const f32 TWO_PI = 6.2831855f;
 
 // (inline) whether offset lies within radius of the corner (x, z) in the plane
-inline bool IsInCorner(const nn::math::VEC3& offset, f32 x, f32 z, f32 radius)
+inline bool IsInCorner(const ssys::ma::Vec3& offset, f32 x, f32 z, f32 radius)
 {
-    const nn::math::VEC3 diff(offset.x - x, offset.y - 0.0f, offset.z - z);
+    const ssys::ma::Vec3 diff(offset.x - x, offset.y - 0.0f, offset.z - z);
     return std::sqrt(diff.x * diff.x + diff.z * diff.z) < radius;
 }
 } // namespace
@@ -37,7 +38,7 @@ bool BsWaveMgr::StartInitialize()
 }
 
 // 0x006E1708 (name is ours)
-FieldAttribute BsWaveMgr::GetShoreAttribute(FieldAttribute attribute, const nn::math::VEC3& offset) const
+FieldAttribute BsWaveMgr::GetShoreAttribute(FieldAttribute attribute, const ssys::ma::Vec3& offset) const
 {
     const f32 halfX = FdInfo::UNIT_WORLD_SIZE_HALF_XF;
     const f32 halfZ = FdInfo::UNIT_WORLD_SIZE_HALF_ZF;

@@ -51,7 +51,7 @@ void nn::nex::StepSequenceJob::CheckExceptions()
 void nn::nex::StepSequenceJob::ProcessCallResult(nn::nex::StepSequenceJob::Step* pStep)
 {
     SetState(STATE_READY);
-    SetStepInline(*pStep);
+    SetStep(*pStep);
     if (pStep != NULL) {
         delete pStep;
     }
@@ -75,7 +75,7 @@ void nn::nex::StepSequenceJob::ContinueAfterCall(nn::nex::CallContext* pContext,
         return;
     }
     SetState(STATE_READY);
-    SetStepInline(*pStep);
+    SetStep(*pStep);
     if (pStep != NULL) {
         delete pStep;
     }
@@ -84,7 +84,9 @@ void nn::nex::StepSequenceJob::ContinueAfterCall(nn::nex::CallContext* pContext,
 // 0x0037DB88 | fefates:bytes [tier B]
 void nn::nex::StepSequenceJob::SetStep(const nn::nex::StepSequenceJob::Step& step)
 {
-    SetStepInline(step);
+    m_StepStartTime = SystemClock::GetTime();
+    m_Step.m_pFunction = step.m_pFunction;
+    m_Step.m_pName = step.m_pName;
 }
 
 // 0x007E4D28

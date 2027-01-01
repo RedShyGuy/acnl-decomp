@@ -107,20 +107,16 @@ public:
         dst[length] = SafeStringBase<T>::s_NullChar;
         return length;
     }
-    // writes length characters of src over the string from at on (at < 0: counted from the end);
-    // terminated only where the string gets longer
-    s32 overwriteAt(s32 at, const SafeStringBase<T>& src, s32 length)
-    {
-        return overwriteAtImpl(at, src, length);
-    }
     // appends length characters of src (length < 0: all; cut at the end of the buffer); the number appended
-    s32 append(const SafeStringBase<T>& src, s32 length) { return overwriteAtImpl(-1, src, length); }
+    s32 append(const SafeStringBase<T>& src, s32 length) { return overwriteAt(-1, src, length); }
     // every oldStr in src (srcLength characters) is replaced by newStr, the result goes to dst (dstSize characters with
     // the null character; length: its length, optional; truncated: the result was cut); the number of replacements (the
     // game calls it on the same buffer; name is ours)
     static s32 replaceStringImpl(T* dst, s32* length, s32 dstSize, const T* src, s32 srcLength, const SafeStringBase<T>& oldStr,
                                  const SafeStringBase<T>& newStr, bool* truncated);
-    inline s32 overwriteAtImpl(s32 at, const SafeStringBase<T>& src, s32 length)
+    // writes length characters of src over the string from at on (at < 0: counted from the end);
+    // terminated only where the string gets longer
+    s32 overwriteAt(s32 at, const SafeStringBase<T>& src, s32 length)
     {
         s32 oldLength = this->getLength();
         if (length < 0) {

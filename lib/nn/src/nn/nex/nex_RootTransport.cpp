@@ -64,7 +64,7 @@ nn::nex::qResult nn::nex::RootTransport::Start()
 // 0x0036B04C (name is ours)
 bool nn::nex::RootTransport::ReceiveUnhandled(nn::nex::Buffer* pData, const nn::nex::InetAddress* pAddress)
 {
-    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    ScopedCS lock(Core::GetScheduler()->m_Lock);
     for (qList<void*>::iterator it = m_DataHandlers.begin(); it != m_DataHandlers.end(); ++it) {
         StationURL url;
         url.ValidateData();

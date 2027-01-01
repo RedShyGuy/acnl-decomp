@@ -1,7 +1,7 @@
 #pragma once
 
 #include "decomp.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "sead/seadColor4f.h"
 #include "stage/stage_Api.h"
 #include "weather/weather_Api.h"
@@ -125,7 +125,7 @@ ASSERT_SIZE(ParameterFile, 0x7630);
 // LampColor.bin (448 bytes)
 struct LampColorEntry
 {
-    nn::math::VEC3 colors[3];
+    ssys::ma::Vec3 colors[3];
 };
 struct LampColorFile
 {
@@ -139,7 +139,7 @@ ASSERT_SIZE(LampColorFile, 0x1C0);
 const s32 FLASH_KIND_NUM = 10;
 struct FlashColorEntry
 {
-    nn::math::VEC3 colors[6];
+    ssys::ma::Vec3 colors[6];
     f32 shadowAlpha;
 };
 ASSERT_SIZE(FlashColorEntry, 0x4C);

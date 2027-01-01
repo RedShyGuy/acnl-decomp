@@ -70,7 +70,7 @@ s32 Func5D51A8(); // 0x005D51A8
 
 // The text area of the letters (ltr_base): the header (with the name of the receiver in it), the six lines of the
 // body and the signature are edited one at a time in T_edit_00, page 0 is the header, 1..6 the body, 7 the
-// signature; the other parts are shown in the boxes of s_TextBoxNames. The paper is loaded as a texture of the
+// signature; the other parts are shown in the other text boxes. The paper is loaded as a texture of the
 // letter. Only the class name is from the RTTI; all other names are ours.
 // RTTI N3lyt12TextAreaMailE @ 0x008D0F1C
 // vtable 0x009042CC (vptr 0x009042D4), offset_to_top 0, 25 entries
@@ -137,8 +137,6 @@ public:
     // (inline) the length of the header text before the name follows the typed text
     void UpdateHeaderLength();
 
-    static const char* s_TextBoxNames[TEXT_BOX_NUM];
-
     item::ResLoader m_PaperLoader;                     // 0x74C
     u8 m_PaperKind;                                    // 0x860
     nw::gfx::res::ResImageTexture m_PaperTexture;      // 0x864
@@ -175,14 +173,14 @@ ASSERT_SIZE(TextAreaMail, 0x1488);
 // (inline) the length of the header text before the name follows the typed text
 inline void TextAreaMail::UpdateHeaderLength()
 {
-    sys::TextManager* manager = sys::g_pTextManager;
+    sys::TextManager* manager = g_pTextManager;
     if (m_LastLength != manager->m_Length) {
         if (m_HeaderCursorPart == HEADER_BEFORE_NAME) {
             const s32 indent = manager->m_Length - m_LastLength + m_pMail->receiverNameIndent;
             m_pMail->receiverNameIndent = static_cast<u8>(indent);
-            sys::g_pTextManager->m_Unknown0x90 = indent;
+            g_pTextManager->m_Unknown0x90 = indent;
         }
-        m_LastLength = sys::g_pTextManager->m_Length;
+        m_LastLength = g_pTextManager->m_Length;
     }
 }
 } // namespace lyt

@@ -80,32 +80,6 @@ inline u32 GetReceiverPlayerIndex(const SvMail* letter)
     return players->GetIndex(players->Find(&id->playerData));
 }
 
-// (DeliverLetter; ARMCC inlines it into DeliverPoolLetter)
-inline bool DeliverLetterInline(const SvMail* letter)
-{
-    if (letter->IsReceiverInOtherTown()) {
-        return false;
-    }
-    if (const SvPersonalId* id = letter->GetReceiverPlayer()) {
-        if (GetGardenPlus()->data.players.Find(&id->playerData) == NULL) {
-            return false;
-        }
-        const u32 index = GetReceiverPlayerIndex(letter);
-        SvMailbox* mailbox = GetMailbox(GetSharedData(), index);
-        const s32 slot = mailbox->FindFreeLetter();
-        if (slot < 0) {
-            return false;
-        }
-        mailbox->SetLetter(slot, letter, false);
-        return true;
-    }
-    if (const SvNpcRef* npc = letter->GetReceiverNpc()) {
-        // (the result is not used: the code after it was removed)
-        GetGardenPlus()->data.npcData.villagers.Func118CB4(npc);
-    }
-    return false;
-}
-
 inline bool IsLetterPoolFullInline()
 {
     return GetGardenPlus()->sharedData.storageBox.letterPool.FindFreeLetter() == -1;
@@ -138,23 +112,6 @@ inline void FinishSentLetter(u32 i)
     }
     ClearMailboxLetter(SvGetCurrentPlayer()->letters, i);
     g_TownMailSendState.letterMask &= ~(1 << i);
-}
-
-inline void AddLettersToPoolInline()
-{
-    for (u32 i = 0; i < LETTER_NUM; i++) {
-        if ((g_TownMailSendState.letterMask & (1 << i)) == 0) {
-            continue;
-        }
-        SvMail* letter = GetMailboxLetter(PlayerGetOwnSvPlayer()->letters, i);
-        if (IsLetterPoolFullInline()) {
-            continue;
-        }
-        AddLetterToPool(letter);
-        CountLetterAtPostOffice(letter);
-        g_TownMailSendState.flags |= TownMailSendState::FLAG_SENT;
-        FinishSentLetter(i);
-    }
 }
 
 // the letters of the pool are delivered, the delivered ones leave it
@@ -213,13 +170,45 @@ void OnTownMailSent()
 // 0x00165278 (name is ours)
 void AddLettersToPool()
 {
-    AddLettersToPoolInline();
+    for (u32 i = 0; i < LETTER_NUM; i++) {
+        if ((g_TownMailSendState.letterMask & (1 << i)) == 0) {
+            continue;
+        }
+        SvMail* letter = GetMailboxLetter(PlayerGetOwnSvPlayer()->letters, i);
+        if (IsLetterPoolFullInline()) {
+            continue;
+        }
+        AddLetterToPool(letter);
+        CountLetterAtPostOffice(letter);
+        g_TownMailSendState.flags |= TownMailSendState::FLAG_SENT;
+        FinishSentLetter(i);
+    }
 }
 
 // 0x001BB29C (name is ours)
 bool DeliverLetter(const SvMail* letter)
 {
-    return DeliverLetterInline(letter);
+    if (letter->IsReceiverInOtherTown()) {
+        return false;
+    }
+    if (const SvPersonalId* id = letter->GetReceiverPlayer()) {
+        if (GetGardenPlus()->data.players.Find(&id->playerData) == NULL) {
+            return false;
+        }
+        const u32 index = GetReceiverPlayerIndex(letter);
+        SvMailbox* mailbox = GetMailbox(GetSharedData(), index);
+        const s32 slot = mailbox->FindFreeLetter();
+        if (slot < 0) {
+            return false;
+        }
+        mailbox->SetLetter(slot, letter, false);
+        return true;
+    }
+    if (const SvNpcRef* npc = letter->GetReceiverNpc()) {
+        // (the result is not used: the code after it was removed)
+        GetGardenPlus()->data.npcData.villagers.Func118CB4(npc);
+    }
+    return false;
 }
 
 // 0x001BB394 (name is ours)
@@ -440,7 +429,7 @@ void SendTownMail(u32 mask)
         if (CountLetters() == 0) {
             return;
         }
-        AddLettersToPoolInline();
+        AddLettersToPool();
         if (!IsLetterPoolFullInline()) {
             break;
         }
@@ -497,7 +486,7 @@ bool DeliverPoolLetter(const SvMail* letter)
 {
     switch (GetReceiver(letter)) {
     case RECEIVER_PLAYER:
-        return DeliverLetterInline(letter);
+        return DeliverLetter(letter);
     case RECEIVER_NPC:
         if (const SvNpcRef* npc = letter->GetReceiverNpc()) {
             SvNpc* villager = FindNpc(GetGardenData()->GetNpcData()->villagers.npcs, npc);

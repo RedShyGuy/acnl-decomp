@@ -1,4 +1,5 @@
 #include "Ac/dAcNpcSp.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
 #include "Ac/dAcPlayer.h"
@@ -42,7 +43,7 @@ AcNpcSp::MelodyEntry AcNpcSp::s_MelodyEntries[10] = {
 AcNpcSp::MelodyTable AcNpcSp::s_MelodyTable = {s_MelodyEntries, 10, NULL};
 
 // 0x0060537C (name is ours)
-void AcNpcSp::SetPosition(const nn::math::VEC3* position)
+void AcNpcSp::SetPosition(const ssys::ma::Vec3* position)
 {
     const math::Angle16 angle = {0};
     vf_0xB8(0, position, angle);
@@ -51,7 +52,7 @@ void AcNpcSp::SetPosition(const nn::math::VEC3* position)
 // 0x006053A4 (name is ours)
 void AcNpcSp::SetPositionToUnit(s32 x, s32 z)
 {
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     FdInfo::ToCenterWorld(&position, x, z);
     const math::Angle16 angle = {0};
     vf_0xB8(0, &position, angle);
@@ -84,7 +85,7 @@ void AcNpcSp::StartWander()
     m_WaitTimer.value = GetRandom(50) + 10;
     m_HeadTimer.value = static_cast<u32>(GetRandomF(50.0f) + 10.0f);
     m_StuckFrames.value = 0;
-    m_WanderGoal = *reinterpret_cast<const nn::math::VEC3*>(&m_Position);
+    m_WanderGoal = *reinterpret_cast<const ssys::ma::Vec3*>(&m_Position);
     m_FailCount = 0;
     m_Action.RequestState0(0, g_Unknown8816A4);
 }
@@ -115,7 +116,7 @@ void AcNpcSp::UpdateWander()
 
     if (m_Action.m_IsInterruptible && (m_Action.m_State != 0 || m_WaitTimer.value == 0)) {
         if (static_cast<s32>(GetRandom(100)) > params.waitChance) {
-            nn::math::VEC3 goal(0.0f, 0.0f, 0.0f);
+            ssys::ma::Vec3 goal(0.0f, 0.0f, 0.0f);
             goal.z = GetRandomF(params.maxDistance - params.minDistance) + params.minDistance;
             math::Angle16 angle;
             angle.value = GetRandom(0x10000);
@@ -124,13 +125,14 @@ void AcNpcSp::UpdateWander()
             goal.y += m_Position.y;
             goal.z += m_Position.z;
             FdInfo::ToCenterWorldWithUnitHeight(&goal, goal);
-            bool found = nnmfolw::FindStraightWayEnd(&goal, reinterpret_cast<const nn::math::VEC3*>(&m_Position), &goal);
+            bool found =
+                nnmfolw::FindStraightWayEnd(&goal, reinterpret_cast<const ssys::ma::Vec3*>(&m_Position), &goal);
             if (!found) {
                 if (++m_FailCount >= 5) {
-                    goal = *reinterpret_cast<const nn::math::VEC3*>(&m_Position);
+                    goal = *reinterpret_cast<const ssys::ma::Vec3*>(&m_Position);
                     goal.z += GetRandomF(params.maxDistance) + params.minDistance;
                     FdInfo::ToCenterWorldWithUnitHeight(&goal, goal);
-                    found = nnmfolw::FindStraightWayEnd(&goal, reinterpret_cast<const nn::math::VEC3*>(&m_Position),
+                    found = nnmfolw::FindStraightWayEnd(&goal, reinterpret_cast<const ssys::ma::Vec3*>(&m_Position),
                                                         &goal);
                 }
             }
@@ -157,9 +159,9 @@ void AcNpcSp::UpdateWander()
         }
     }
 
-    const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
+    const ssys::ma::Vec3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
     if (player == NULL ||
-        !m_pModel->m_HeadCtrl.IsInView(reinterpret_cast<const nn::math::VEC3*>(&m_Position), &m_Rotation, player,
+        !m_pModel->m_HeadCtrl.IsInView(reinterpret_cast<const ssys::ma::Vec3*>(&m_Position), &m_Rotation, player,
                                        g_Unknown953D68, HumanModel::s_HeadViewHeight[0],
                                        HumanModel::s_HeadViewHeight[1], g_Unknown869488)) {
         const NpcHeadCtrl::Target* top = m_HeadCtrl.GetTop();
@@ -200,9 +202,9 @@ u8 AcNpcSp::FindPlayerInView(u8 player)
         end = player + 1;
     }
     for (s32 i = player; i < end; i++) {
-        const nn::math::VEC3* position = PlayerGetActorPosition(i, true);
+        const ssys::ma::Vec3* position = PlayerGetActorPosition(i, true);
         if (position != NULL &&
-            m_pModel->m_HeadCtrl.IsInView(reinterpret_cast<const nn::math::VEC3*>(&m_Position), &m_Rotation, position,
+            m_pModel->m_HeadCtrl.IsInView(reinterpret_cast<const ssys::ma::Vec3*>(&m_Position), &m_Rotation, position,
                                            NpcHeadCtrl::MY_PLAYER_DISTANCE, HumanModel::s_HeadViewHeight[0],
                                            HumanModel::s_HeadViewHeight[1], NpcHeadCtrl::MY_PLAYER_VIEW_ANGLE)) {
             return i;
@@ -257,11 +259,11 @@ void AcNpcSp::Func605B94()
 // 0x00605BEC (name is ours)
 bool AcNpcSp::SetNpcMgrState(u8 stage, const stage::NpcEntry* entry)
 {
-    if (BsNpcMgr::s_Unknown95115C != NULL || BsNpcMgr::s_State.unk00 != stage::NAME_MAX) {
+    if (BsNpcMgr::s_Unknown95115C != NULL || BsNpcMgr::s_Unknown951140 != stage::NAME_MAX) {
         return false;
     }
     BsNpcMgr::s_Unknown95115C = entry;
-    BsNpcMgr::s_State.unk00 = stage;
+    BsNpcMgr::s_Unknown951140 = stage;
     return true;
 }
 
@@ -274,7 +276,7 @@ oml::framework::Result AcNpcSp::Calc()
             m_pModel->GetBoneMatrix(&mtx, m_pModel->m_BoneIndices[HumanModel::BONE_FEEL], false)) {
             if (m_GstWaitEffect.GetEmitterSet() == NULL) {
                 SeadParticle::Start(&m_GstWaitEffect, PARTICLE_CGP_NPC_GST_WAIT,
-                                    reinterpret_cast<const nn::math::VEC3*>(&m_Position), &ANGLE16_VEC3_ZERO,
+                                    reinterpret_cast<const ssys::ma::Vec3*>(&m_Position), &ANGLE16_VEC3_ZERO,
                                     &VEC3_ONE, true, 0);
             }
             m_GstWaitEffect.SetMatrix(&mtx);
@@ -288,7 +290,7 @@ oml::framework::Result AcNpcSp::Calc()
                 m_pModel->GetBoneMatrix(&mtx, m_TailBone, false)) {
                 if (m_GstTailEffect.GetEmitterSet() == NULL) {
                     SeadParticle::Start(&m_GstTailEffect, PARTICLE_CGP_NPC_GST_TAIL,
-                                        reinterpret_cast<const nn::math::VEC3*>(&m_Position), &ANGLE16_VEC3_ZERO,
+                                        reinterpret_cast<const ssys::ma::Vec3*>(&m_Position), &ANGLE16_VEC3_ZERO,
                                         &VEC3_ONE, true, 0);
                 }
                 m_GstTailEffect.SetMatrix(&mtx);

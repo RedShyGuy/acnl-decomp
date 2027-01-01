@@ -1,4 +1,5 @@
 #include "Bs/dBsNpcMgr.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerWork.h"
 #include "Other/dAddressBook.h"
 #include "Player/dPlayerApi.h"
@@ -78,9 +79,53 @@
 
 // the globals of the file (names are ours)
 // 0x00951140
-BsNpcMgr::State BsNpcMgr::s_State = {
-    stage::NAME_MAX, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFC, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-};
+u8 BsNpcMgr::s_Unknown951140 = stage::NAME_MAX;
+// 0x00951141
+bool BsNpcMgr::s_Unknown951141 = false;
+// 0x00951142
+u8 BsNpcMgr::s_Unknown951142 = 0;
+// 0x00951143
+u8 BsNpcMgr::s_Unknown951143 = 0;
+// 0x00951144
+u8 BsNpcMgr::s_Unknown951144 = 0;
+// 0x00951145
+u8 BsNpcMgr::s_Unknown951145 = 0;
+// 0x00951146
+u8 BsNpcMgr::s_Unknown951146 = 0;
+// 0x00951147
+u8 BsNpcMgr::s_Unknown951147 = 0;
+// 0x00951148
+u8 BsNpcMgr::s_Unknown951148 = 0;
+// 0x00951149
+u8 BsNpcMgr::s_Unknown951149 = 0;
+// 0x0095114A
+u8 BsNpcMgr::s_Unknown95114A = 0;
+// 0x0095114B
+bool BsNpcMgr::s_Unknown95114B = false;
+// 0x0095114C
+u8 BsNpcMgr::s_Unknown95114C = 0;
+// 0x0095114D
+u8 BsNpcMgr::s_Unknown95114D = 0xFC;
+// 0x0095114E
+u8 BsNpcMgr::s_Unknown95114E = 0;
+// 0x0095114F
+u8 BsNpcMgr::s_Unknown95114F = 0;
+// 0x00951150
+u8 BsNpcMgr::s_Unknown951150 = 0;
+// 0x00951151
+u8 BsNpcMgr::s_Unknown951151 = 0;
+// 0x00951152
+u8 BsNpcMgr::s_Unknown951152 = 0;
+// 0x00951153
+bool BsNpcMgr::s_Unknown951153 = false;
+// 0x00951154
+bool BsNpcMgr::s_Unknown951154 = false;
+// 0x00951155
+bool BsNpcMgr::s_Unknown951155 = false;
+// 0x00951156
+bool BsNpcMgr::s_Unknown951156 = false;
+// 0x00951157
+u8 BsNpcMgr::s_Unknown951157 = 0;
 // 0x00951158
 BsNpcMgr* BsNpcMgr::s_pInstance;
 // 0x0095115C
@@ -175,27 +220,27 @@ void BsNpcMgr::ClearState()
 {
     s_Unknown951180 = NULL;
     s_Unknown95115C = NULL;
-    s_State.unk00 = stage::NAME_MAX;
-    s_State.unk01 = 0;
-    s_State.unk02 = 0;
-    s_State.unk03 = 0;
-    s_State.unk04 = 0;
-    s_State.unk06 = 0;
-    s_State.unk07 = 0;
-    s_State.unk08 = 0;
-    s_State.unk09 = 0;
-    s_State.unk0A = 0;
-    s_State.unk05 = 0;
-    s_State.unk0D = 0xFC;
-    s_State.unk0C = 0;
-    s_State.unk0E = 0;
-    s_State.unk13 = 0;
-    s_State.unk14 = 0;
-    s_State.unk15 = 0;
-    s_State.unk0B = 0;
-    s_State.unk0F = 0;
-    s_State.unk16 = 0;
-    s_State.unk17 = 0;
+    s_Unknown951140 = stage::NAME_MAX;
+    s_Unknown951141 = 0;
+    s_Unknown951142 = 0;
+    s_Unknown951143 = 0;
+    s_Unknown951144 = 0;
+    s_Unknown951146 = 0;
+    s_Unknown951147 = 0;
+    s_Unknown951148 = 0;
+    s_Unknown951149 = 0;
+    s_Unknown95114A = 0;
+    s_Unknown951145 = 0;
+    s_Unknown95114D = 0xFC;
+    s_Unknown95114C = 0;
+    s_Unknown95114E = 0;
+    s_Unknown951153 = 0;
+    s_Unknown951154 = 0;
+    s_Unknown951155 = 0;
+    s_Unknown95114B = 0;
+    s_Unknown95114F = 0;
+    s_Unknown951156 = 0;
+    s_Unknown951157 = 0;
 }
 
 // 0x006A26E8 slot 0x24
@@ -204,7 +249,7 @@ oml::framework::Result BsNpcMgr::Calc()
     if (m_Timer != 0) {
         m_Timer--;
     }
-    s_State.unk10 = 0;
+    s_Unknown951150 = 0;
     if (netgame::IsStageControl()) {
         CalcStageControl();
         m_Frame++;
@@ -332,7 +377,7 @@ bool BsNpcMgr::CreateSpecialNpcs(const stage::Command* command)
 // 0x006A2590
 bool BsNpcMgr::QueueNpc(u16 name, const stage::NpcInfo* info, u16 angleY, s32 x, s32 z)
 {
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     FdInfo::ToCenterWorldWithUnitHeight(&position, x, z);
     if (m_QueuedNpcs.IsFull()) {
         return false;
@@ -506,7 +551,7 @@ bool BsNpcMgr::AddLevel(const LevelSource* source)
 // 0x00698AA4
 bool BsNpcMgr::AddLevel(const LevelSource* source, s32 index)
 {
-    const nn::math::VEC3& direction = m_GuardDirections[index];
+    const ssys::ma::Vec3& direction = m_GuardDirections[index];
     const f32 dot = source->direction.x * direction.x + source->direction.y * direction.y +
                     source->direction.z * direction.z;
     m_Level += __fabsf(dot * source->level);
@@ -551,7 +596,7 @@ bool BsNpcMgr::ReleaseGuardOwner(AcNpc* owner)
 
 // the weighted choice of the placement methods (inline in PlaceWalkingVillagers / PlaceWalkingVillager): weights in percent
 // of 100; a method that fails is left out of the next draws
-inline bool BsNpcMgr::PlaceByMethods(nn::math::VEC3* position, s8 (*units)[2], s32 num,
+inline bool BsNpcMgr::PlaceByMethods(ssys::ma::Vec3* position, s8 (*units)[2], s32 num,
                                                     const u32* defaultWeights, const PlaceMethod* methods)
 {
     u32 weights[3] = {defaultWeights[0], defaultWeights[1], defaultWeights[2]};
@@ -611,7 +656,7 @@ void BsNpcMgr::PlaceWalkingVillagers()
         static const PlaceMethod s_Methods[3] = {&BsNpcMgr::PlaceMethod0, &BsNpcMgr::PlaceMethod1,
                                                  &BsNpcMgr::PlaceMethod2};
         const u32 weights[3] = {40, 40, 20};
-        nn::math::VEC3 position = VEC3_ZERO;
+        ssys::ma::Vec3 position = VEC3_ZERO;
         if (PlaceByMethods(&position, units, num, weights, s_Methods)) {
             NpcNetPacketMgr::Record& entry = NpcNetPacketMgr::s_pInstance->GetRecord(index);
             entry.SetUnit(static_cast<u32>(position.x), static_cast<u32>(position.z));
@@ -629,7 +674,7 @@ void BsNpcMgr::PlaceWalkingVillagers()
 }
 
 // 0x00698B08
-void BsNpcMgr::PlaceWalkingVillager(nn::math::VEC3* out, s32 index)
+void BsNpcMgr::PlaceWalkingVillager(ssys::ma::Vec3* out, s32 index)
 {
     s8 units[3][2] = {0};
     s32 num = 0;
@@ -643,7 +688,7 @@ void BsNpcMgr::PlaceWalkingVillager(nn::math::VEC3* out, s32 index)
             continue;
         }
         const NpcNetPacketMgr::Record& entry = NpcNetPacketMgr::s_pInstance->GetRecord(other);
-        nn::math::VEC3 position(static_cast<f32>(entry.GetX()), 0.0f, static_cast<f32>(entry.GetZ()));
+        ssys::ma::Vec3 position(static_cast<f32>(entry.GetX()), 0.0f, static_cast<f32>(entry.GetZ()));
         if (num >= 2) {
             continue;
         }
@@ -661,7 +706,7 @@ void BsNpcMgr::PlaceWalkingVillager(nn::math::VEC3* out, s32 index)
     static const PlaceMethod s_Methods2[3] = {&BsNpcMgr::PlaceMethod0, &BsNpcMgr::PlaceMethod1,
                                               &BsNpcMgr::PlaceMethod2};
     const u32 weights[3] = {40, 40, 20};
-    nn::math::VEC3 position = VEC3_ZERO;
+    ssys::ma::Vec3 position = VEC3_ZERO;
     if (PlaceByMethods(&position, units, num, weights, s_Methods2)) {
         *out = position;
     }
@@ -968,7 +1013,7 @@ bool IsPlaceMethod2Object(const AddressBook::Entry* entry)
 }
 
 // 0x00180784 (name is ours)
-bool FindPlaceBesideFieldObject(nn::math::VEC3* position, s8 (*units)[2], s32 num,
+bool FindPlaceBesideFieldObject(ssys::ma::Vec3* position, s8 (*units)[2], s32 num,
                                 bool (*test)(const AddressBook::Entry* entry))
 {
     AddressBook* list = GetAddressBook(ADDRESS_BOOK_VILLAGE);
@@ -1034,19 +1079,19 @@ bool FindPlaceBesideFieldObject(nn::math::VEC3* position, s8 (*units)[2], s32 nu
 }
 
 // 0x0069B324
-bool BsNpcMgr::PlaceMethod0(nn::math::VEC3* position, s8 (*units)[2], s32 num)
+bool BsNpcMgr::PlaceMethod0(ssys::ma::Vec3* position, s8 (*units)[2], s32 num)
 {
     return FindPlaceBesideFieldObject(position, units, num, &IsPlaceMethod0Object);
 }
 
 // 0x0069B104
-bool BsNpcMgr::PlaceMethod2(nn::math::VEC3* position, s8 (*units)[2], s32 num)
+bool BsNpcMgr::PlaceMethod2(ssys::ma::Vec3* position, s8 (*units)[2], s32 num)
 {
     return FindPlaceBesideFieldObject(position, units, num, &IsPlaceMethod2Object);
 }
 
 // 0x00698D44
-bool BsNpcMgr::PlaceMethod1(nn::math::VEC3* position, s8 (*units)[2], s32 num)
+bool BsNpcMgr::PlaceMethod1(ssys::ma::Vec3* position, s8 (*units)[2], s32 num)
 {
     // in front of (z - 1) a grown tree of a random block, beside it (half a unit to the left or right)
     Field* field = stage::GetField(FIELD_NAME_TOWN);
@@ -1088,7 +1133,7 @@ bool BsNpcMgr::PlaceMethod1(nn::math::VEC3* position, s8 (*units)[2], s32 num)
                     if (math::GetRandomF32(static_cast<f32>(found + 1)) >= 1.0f) {
                         continue;
                     }
-                    nn::math::VEC3 center;
+                    ssys::ma::Vec3 center;
                     FdInfo::ToCenterWorld(&center, x, z);
                     *position = center;
                     BitSet32 sides;
@@ -1241,7 +1286,7 @@ bool IsOutsideUnit(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 /* arg */)
 }
 
 // 0x00699318
-bool BsNpcMgr::FindUnitOutside(nn::math::VEC3* out, s32 minX, s32 minZ, s32 maxX, s32 maxZ)
+bool BsNpcMgr::FindUnitOutside(ssys::ma::Vec3* out, s32 minX, s32 minZ, s32 maxX, s32 maxZ)
 {
     // the units of the block of the house of the player, tested by IsOutsideUnit
     // 0x00854E42
@@ -1254,7 +1299,7 @@ bool BsNpcMgr::FindUnitOutside(nn::math::VEC3* out, s32 minX, s32 minZ, s32 maxX
         GetStructurePosition(&house, 0);
     }
     s32 block[2];
-    Func307340(&block[0], &block[1], static_cast<const nn::math::VEC3*>(&house));
+    Func307340(&block[0], &block[1], static_cast<const ssys::ma::Vec3*>(&house));
     BkUnitSearchCandCb cand(block[0], block[1], 0, &IsOutsideUnit);
     cand.Clear();
     cand.AddCandidates();
@@ -1343,7 +1388,7 @@ void BsNpcMgr::SetupVillageGuards()
 {
     const f32 unit = FdInfo::UNIT_WORLD_SIZE_XF;
     // in front of the train station
-    nn::math::VEC3 size(unit * 3.0f, unit * 2.0f, unit * 5.0f);
+    ssys::ma::Vec3 size(unit * 3.0f, unit * 2.0f, unit * 5.0f);
     nn::math::VEC3_ position;
     GetStructurePosition(&position, GetStationStructure());
     position.x += unit * 6.0f;
@@ -1396,11 +1441,11 @@ bool BsNpcMgr::CreateWalkingVillagers()
         return false;
     }
     SvNpc* npcs = GetGardenData()->GetNpcData()->villagers.npcs;
-    if (s_State.unk0E) {
+    if (s_Unknown95114E) {
         CreateWalkingVillagersE(); // 0x0069EB60
         return true;
     }
-    if (s_State.unk0F) {
+    if (s_Unknown95114F) {
         CreateWalkingVillagersF(); // 0x0069D368
         return true;
     }
@@ -1437,7 +1482,7 @@ bool BsNpcMgr::CreateWalkingVillagers()
             continue;
         }
         math::Angle16Vec3 rotation = {0, 0, 0};
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         bool isPlaced = false;
         // the position of the last time on this stage
         const NpcNetPacketMgr::Record& entry = NpcNetPacketMgr::s_pInstance->GetRecord(index);
@@ -1451,7 +1496,7 @@ bool BsNpcMgr::CreateWalkingVillagers()
         }
         // the chosen villager stands on a random unit of a random block away from the structure 4 (meaning unknown)
         if (m_UnknownF11C == index) {
-            const nn::math::VEC3* structure = PlayerGetActorPosition(4, true);
+            const ssys::ma::Vec3* structure = PlayerGetActorPosition(4, true);
             Field* field = stage::GetField(FIELD_NAME_TOWN);
             if (structure != NULL && field != NULL) {
                 s32 avoidX;
@@ -1513,12 +1558,7 @@ bool BsNpcMgr::CreateWalkingVillagers()
                 ForeachImpl(positions);
                 const s32 posNum = positions.m_Num;
                 for (s32 i = 0; i < posNum; i++) {
-                    nn::math::VEC3 other;
-                    if (i < positions.m_Num) {
-                        ssys::ma::CopyVec3(&other, &positions.m_Positions[i]);
-                    } else {
-                        other = VEC3_ZERO;
-                    }
+                    const ssys::ma::Vec3 other = positions.GetPosition(i);
                     s32 otherBlockX;
                     s32 otherBlockZ;
                     s32 otherUnitX;
@@ -1924,7 +1964,7 @@ bool BsNpcMgr::CreateEventNpc()
         math::Angle16Vec3 rotation = {0, 0, 0};
         stage::NpcInfo info(stage::NpcInfo::KIND_MODEL, 0, entry.model);
         PlaceFunc place = s_PlaceFuncs[entry.place];
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         if (place == NULL || !place(&position, &rotation, &info)) {
             continue;
         }
@@ -1974,7 +2014,7 @@ void BsNpcMgr::CreateNpcAt(ProcName name, u32 arg, u16 angleY, s32 x, s32 z)
     rotation.x.value = 0;
     rotation.y.value = angleY;
     rotation.z.value = 0;
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     FdInfo::ToCenterWorldWithUnitHeight(&position, x, z);
     oml::framework::Process* npc = Actor::Create(name, this, arg, &position, &rotation);
     if (npc != NULL) {
@@ -2049,7 +2089,7 @@ s32 BsNpcMgr::PassToNpcOfKindF0(u8 kind)
 }
 
 // 0x0069B44C
-s32 BsNpcMgr::PassToGuardOwner(const nn::math::VEC3* goal, u32 doorKind)
+s32 BsNpcMgr::PassToGuardOwner(const ssys::ma::Vec3* goal, u32 doorKind)
 {
     if (netgame::IsMultiplePlayer()) {
         return 0;
@@ -2259,7 +2299,7 @@ bool BsNpcMgr::Func69B99C()
 bool BsNpcMgr::Func69BA70()
 {
     // the structure 4 lies in the rectangle of units of Func6FBF80 (12 around)
-    const nn::math::VEC3* structure = PlayerGetActorPosition(4, true);
+    const ssys::ma::Vec3* structure = PlayerGetActorPosition(4, true);
     if (structure == NULL) {
         return false;
     }
@@ -2287,14 +2327,14 @@ void BsNpcMgr::CreatePrologueNpcs()
     }
     if (player->playerFlags.houseLocationChosen) {
         // Isabelle plants the tree of the town
-        if (!s_State.unk0E) {
+        if (!s_Unknown95114E) {
             return;
         }
         s32 x;
         s32 z;
         Func6FB2BC(&x, &z);
         math::Angle16Vec3 rotation = {0, 0xC000, 0};
-        nn::math::VEC3 center;
+        ssys::ma::Vec3 center;
         FdInfo::ToCenterWorld(&center, x, z);
         nn::math::VEC3_ position;
         position.x = center.x + g_Unknown8822A4;
@@ -2310,7 +2350,7 @@ void BsNpcMgr::CreatePrologueNpcs()
     }
     if (player->playerFlags.chooseHouseLocation) {
         // Tom Nook shows the places for the house
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         FdInfo::ToCenterWorldWithUnitHeight(&position, 59, 6);
         math::Angle16Vec3 rotation = {0, 0, 0};
         stage::NpcInfo info(stage::NpcInfo::KIND_MODEL, 0, "rco");
@@ -2419,7 +2459,7 @@ bool BsNpcMgr::CreateRequestedNpc()
     math::Angle16Vec3 rotation = {0, 0xC000, 0};
     oml::framework::Process* npc = NULL;
     bool isCreated = false;
-    if (s_State.unk03) {
+    if (s_Unknown951143) {
         npc = CreateNpcAtStructure(this, PROC_AC_NPC_SP_PERIO_TUTORIAL, "plb", &position, &rotation);
     } else if (villagers[0] != -1) {
         NpcNmlRecord* extra = Func2FE4A0(villagers[0]);
@@ -2440,26 +2480,26 @@ bool BsNpcMgr::CreateRequestedNpc()
         goto clear;
     } else if (event::g_Unknown94EDF8) {
         npc = CreateNpcAtStructure(this, PROC_AC_NPC_SP_SECRETARY_ANNIVERSARY, "sza", &position, &rotation);
-    } else if (s_State.unk06) {
+    } else if (s_Unknown951146) {
         npc = CreateNpcAtStructure(this, PROC_AC_NPC_SP_PERIO_SPECIAL, "plb", &position, &rotation);
     } else {
-        const s8 resetti = s_State.unk01;
+        const s8 resetti = s_Unknown951141;
         if (resetti != 0 && !player->playerFlags.unk_0xF_2) {
             CreateResetsan();
             isCreated = true;
             goto clear;
         }
-        if (s_State.unk09) {
+        if (s_Unknown951149) {
             npc = CreateNpcAtStructure(this, PROC_AC_NPC_SP_HONMA, "ott", &position, &rotation);
         } else if (resetti != 0) {
             CreateResetsan();
             isCreated = true;
             goto clear;
-        } else if (s_State.unk04) {
+        } else if (s_Unknown951144) {
             npc = CreateNpcAtStructure(this, PROC_AC_NPC_SP_PERIO_WARNING, "plb", &position, &rotation);
-        } else if (s_State.unk08) {
+        } else if (s_Unknown951148) {
             npc = CreateNpcAtStructure(this, PROC_AC_NPC_SP_PRE_SISYO, "upa", &position, &rotation);
-        } else if (s_State.unk0A) {
+        } else if (s_Unknown95114A) {
             g_KotobukiAnnounceState = 3;
             npc = CreateNpcAtStructure(this, PROC_AC_NPC_SP_KOTOBUKI_ANNOUNCE, "ttl", &position, &rotation);
         } else {
@@ -2471,16 +2511,16 @@ bool BsNpcMgr::CreateRequestedNpc()
     }
     isCreated = true;
 clear:
-    s_State.unk01 = 0;
-    s_State.unk02 = 0;
-    s_State.unk03 = 0;
-    s_State.unk04 = 0;
-    s_State.unk06 = 0;
-    s_State.unk07 = 0;
-    s_State.unk08 = 0;
-    s_State.unk09 = 0;
-    s_State.unk0A = 0;
-    s_State.unk05 = 0;
+    s_Unknown951141 = 0;
+    s_Unknown951142 = 0;
+    s_Unknown951143 = 0;
+    s_Unknown951144 = 0;
+    s_Unknown951146 = 0;
+    s_Unknown951147 = 0;
+    s_Unknown951148 = 0;
+    s_Unknown951149 = 0;
+    s_Unknown95114A = 0;
+    s_Unknown951145 = 0;
     return isCreated;
 }
 
@@ -2510,7 +2550,7 @@ bool BsNpcMgr::CreateVisitorNpc()
         if (entry.name == PROC_AC_NPC_SP_GRACE_OUT && GetGardenPlus()->data.townData.townFlags.unk_0x1_5) {
             return false;
         }
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         if (place == NULL || !place(&position, &rotation, &info)) {
             continue;
         }
@@ -2534,7 +2574,7 @@ inline bool CreatePlacedNpc(BsNpcMgr* mgr, ProcName name, const char* model, u32
     math::Angle16Vec3 rotation = {0, 0, 0};
     stage::NpcInfo info(stage::NpcInfo::KIND_MODEL, 0, model);
     BsNpcMgr::PlaceFunc func = BsNpcMgr::s_PlaceFuncs[place];
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     if (func == NULL || !func(&position, &rotation, &info)) {
         return false;
     }
@@ -2595,7 +2635,7 @@ bool BsNpcMgr::CreateSpecialDayNpc()
     // AcNpcSpCleaningVisit (a flag of the town that the Weeding Day sets)
     if (HasCleaningVisit() && m_SpBanks.m_Model.m_Size != m_SpBanks.m_Model.m_UsedNum) {
         math::Angle16Vec3 rotation = {0, 0, 0};
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         GetStructurePosition(&position, Func106314());
         stage::NpcInfo info(stage::NpcInfo::KIND_MODEL, 0, "slo");
         PlaceFunc func = s_PlaceFuncs[6];
@@ -2657,7 +2697,7 @@ s32 BsNpcMgr::PassToNpcOfKind57A600(u8 kind, const void* arg)
 void BsNpcMgr::ClearState2()
 {
     s_Unknown95115C = NULL;
-    s_State.unk00 = stage::NAME_MAX;
+    s_Unknown951140 = stage::NAME_MAX;
 }
 
 // 0x0069D310
@@ -2717,9 +2757,9 @@ bool BsNpcMgr::CreateWalkingVillagersE()
         rotation.x.value = 0;
         rotation.y = angle;
         rotation.z.value = 0;
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         FdInfo::ToCenterWorldWithUnitHeight(&position, x, z);
-        nn::math::VEC3 offset(static_cast<f32>(dx), 0.0f, static_cast<f32>(dz));
+        ssys::ma::Vec3 offset(static_cast<f32>(dx), 0.0f, static_cast<f32>(dz));
         if (ssys::ma::Normalize(&offset)) {
             sead::Vector3CalcCtr<f32>::multScalar(offset, offset, distance);
         }
@@ -2871,7 +2911,7 @@ bool BsNpcMgr::CreateWalkingVillagersF()
     s32 num = 0;
     Vector2i* it = units.first;
     Vector2i* end = units.last;
-    nn::math::VEC3 center = VEC3_ZERO;
+    ssys::ma::Vec3 center = VEC3_ZERO;
     Func3361FC(&center, kind);
     u8 walking[2] = {0, 0};
     for (s32 i = 0; i < 3; i++) {
@@ -2908,7 +2948,7 @@ bool BsNpcMgr::CreateWalkingVillagersF()
             }
             const s32 dx = static_cast<s32>((unitX - x) * FdInfo::UNIT_WORLD_SIZE_XF);
             const s32 dz = static_cast<s32>((unitZ - z) * FdInfo::UNIT_WORLD_SIZE_XF);
-            nn::math::VEC3 offset = VEC3_ZERO;
+            ssys::ma::Vec3 offset = VEC3_ZERO;
             Func150370(&offset, object->GetStrcId());
             const math::Angle16 angle =
                 math::Angle16::Atan2(center.x + static_cast<f32>(-dx), center.z + static_cast<f32>(-dz));
@@ -2920,7 +2960,7 @@ bool BsNpcMgr::CreateWalkingVillagersF()
             rotation.x.value = 0;
             rotation.y = angle;
             rotation.z.value = 0;
-            nn::math::VEC3 position;
+            ssys::ma::Vec3 position;
             FdInfo::ToCenterWorldWithUnitHeight(&position, unitX, unitZ);
             oml::framework::Process* actor =
                 Actor::Create(PROC_AC_NPC_DEMO_DOLL, this, reinterpret_cast<u32>(&info), &position, &rotation);
@@ -3431,7 +3471,7 @@ void BsNpcMgr::CreateStageVillagers()
         if (npc->unk_0x250F != state && !(current == stage::NAME_DEPARTMENT_STORE_1F && npc->unk_0x250F == 22)) {
             continue;
         }
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         math::Angle16Vec3 rotation;
         rotation.x.value = 0;
         rotation.y.value = 0;
@@ -3496,7 +3536,7 @@ bool BsNpcMgr::CreateAnniversaryNpcs()
         s32 x = 0;
         s32 z = 0;
         Func6FB2BC(&x, &z);
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         FdInfo::ToCenterWorld(&position, x, z);
         position.x += 24.0f;
         position.z += FdInfo::UNIT_WORLD_SIZE_ZF * 2.0f;
@@ -3516,7 +3556,7 @@ bool BsNpcMgr::CreateAnniversaryNpcs()
         s32 x = 0;
         s32 z = 0;
         Func6FB2BC(&x, &z);
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         FdInfo::ToCenterWorld(&position, x, z);
         const u8 value = Func30BA74();
         if (value == 15 || value == 30 || value == 28) {
@@ -3529,7 +3569,7 @@ bool BsNpcMgr::CreateAnniversaryNpcs()
         rotation.x.value = 0;
         rotation.y.value = 0x2000;
         rotation.z.value = 0;
-        const nn::math::VEC3* target = PlayerGetActorPosition(4, true);
+        const ssys::ma::Vec3* target = PlayerGetActorPosition(4, true);
         if (target != NULL) {
             rotation.y = Actor::CalcAngleY(&position, target);
         }
@@ -3570,7 +3610,7 @@ bool BsNpcMgr::CreateAnniversaryNpcs()
             Func6FB2BC(&x, &z);
             x += 2;
             z += 1;
-            nn::math::VEC3 position;
+            ssys::ma::Vec3 position;
             FdInfo::ToCenterWorld(&position, x, z);
             math::Angle16Vec3 rotation;
             rotation.x.value = 0;
@@ -3608,13 +3648,13 @@ bool BsNpcMgr::CreateAnniversaryNpcs()
             Func6FB2BC(&x, &z);
             x -= 2;
             z += 1;
-            nn::math::VEC3 position;
+            ssys::ma::Vec3 position;
             FdInfo::ToCenterWorld(&position, x, z);
             math::Angle16Vec3 rotation;
             rotation.x.value = 0;
             rotation.y.value = 0xEAAB;
             rotation.z.value = 0;
-            const nn::math::VEC3* target = PlayerGetActorPosition(4, true);
+            const ssys::ma::Vec3* target = PlayerGetActorPosition(4, true);
             if (target != NULL) {
                 rotation.y = Actor::CalcAngleY(&position, target);
             }
@@ -3637,7 +3677,7 @@ bool BsNpcMgr::CreateAnniversaryNpcs()
 // 0x006A082C
 bool BsNpcMgr::IsPlayerInUnknownRects()
 {
-    const nn::math::VEC3* player = PlayerGetActorPosition(4, true);
+    const ssys::ma::Vec3* player = PlayerGetActorPosition(4, true);
     if (player == NULL) {
         return false;
     }
@@ -3972,7 +4012,7 @@ void BsNpcMgr::CreateSecretaryAtStation()
     if (SvGetCurrentPlayer() == NULL) {
         return;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     GetStructurePosition(&position, GetStationStructure());
     position.z += FdInfo::UNIT_WORLD_SIZE_XF * 2.5f;
     position.x += FdInfo::UNIT_WORLD_SIZE_XF * 2.0f;
@@ -4002,27 +4042,27 @@ bool BsNpcMgr::CreateResetCenterNpcs()
     }
     // the places of Mr. Resetti (by the value of the player) and of Don Resetti
     // 0x009940B4 (guard 0x00951190)
-    static const nn::math::VEC3 s_Positions[7] = {
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF * 9.5f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 2.5f),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF * 10.5f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 3.5f),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF * 6.5f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 2.5f),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF * 7.5f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 2.5f),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF * 6.5f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 3.5f),
-        nn::math::VEC3(272.0f, 0.0f, 44.0f),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF * 1.5f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 3.5f),
+    static const ssys::ma::Vec3 s_Positions[7] = {
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF * 9.5f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 2.5f),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF * 10.5f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 3.5f),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF * 6.5f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 2.5f),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF * 7.5f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 2.5f),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF * 6.5f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 3.5f),
+        ssys::ma::Vec3(272.0f, 0.0f, 44.0f),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF * 1.5f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 3.5f),
     };
     // 0x00994108 (guard 0x0095118C)
-    static const nn::math::VEC3 s_Positions2[3] = {
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF * 9.5f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 3.5f),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF * 7.5f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 1.5f),
-        nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_XF * 10.5f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 2.5f),
+    static const ssys::ma::Vec3 s_Positions2[3] = {
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF * 9.5f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 3.5f),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF * 7.5f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 1.5f),
+        ssys::ma::Vec3(FdInfo::UNIT_WORLD_SIZE_XF * 10.5f, 0.0f, FdInfo::UNIT_WORLD_SIZE_XF * 2.5f),
     };
     // 0x0099412C (guard 0x00951188)
     static const u16 s_Angles[7] = {0x58E4, 0x4000, 0xA000, 0x2E39, 0xC000, 0x0000, 0x8000};
     // 0x009511A8 (guard 0x00951184)
     static const u16 s_Angles2[3] = {0xAAAB, 0x8000, 0xA000};
 
-    s_State.unk12 = false;
+    s_Unknown951152 = false;
     bool isCreated = false;
     SvPlayer* player = SvGetCurrentPlayer();
     if (player == NULL) {
@@ -4049,13 +4089,13 @@ bool BsNpcMgr::CreateResetCenterNpcs()
             index = 6;
         } else {
             withDon = true;
-            s_State.unk12 = true;
+            s_Unknown951152 = true;
             index = 5;
             index2 = 2;
         }
     }
     if (index < 7) {
-        nn::math::VEC3 position = s_Positions[index];
+        ssys::ma::Vec3 position = s_Positions[index];
         math::Angle16Vec3 rotation;
         rotation.x.value = 0;
         rotation.y.value = s_Angles[index];
@@ -4073,7 +4113,7 @@ bool BsNpcMgr::CreateResetCenterNpcs()
     }
 don:
     {
-        nn::math::VEC3 position = s_Positions2[index2];
+        ssys::ma::Vec3 position = s_Positions2[index2];
         math::Angle16Vec3 rotation;
         rotation.x.value = 0;
         rotation.y.value = s_Angles2[index2];
@@ -4385,7 +4425,7 @@ const CafeGuest s_CafeGuests[14] = {
 // (inline) the guest sits at the unit (3, 12) of the cafe
 inline oml::framework::Process* CreateCafeGuestActor(BsNpcMgr* mgr, const CafeGuest& guest)
 {
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     FdInfo::ToCenterWorld(&position, 3, 12);
     math::Angle16Vec3 rotation;
     rotation.x.value = 0;
@@ -4451,7 +4491,7 @@ bool BsNpcMgr::CreateVillageNpcs()
         return true;
     }
     u32 num;
-    if (!netgame::IsMultiPlayer() && netgame::GetNetgameType() != netgame::TYPE_DREAM && !s_State.unk0E) {
+    if (!netgame::IsMultiPlayer() && netgame::GetNetgameType() != netgame::TYPE_DREAM && !s_Unknown95114E) {
         num = 4;
     } else {
         num = 3;
@@ -4469,7 +4509,7 @@ bool BsNpcMgr::CreateVillageNpcs()
     const f32 z = FdInfo::UNIT_WORLD_SIZE_XF * 70.0f;
     if (host != NULL && (reinterpret_cast<const u8*>(&host->playerFlags)[0x12] >> 7)) {
         // Kapp'n at the dock (structure 92)
-        nn::math::VEC3 position(x, 0.0f, z);
+        ssys::ma::Vec3 position(x, 0.0f, z);
         if (GetStructureUnitPosition(&position, STRUCTURE_ISLAND_STORAGE_BIN)) {
             position.x += FdInfo::UNIT_WORLD_SIZE_XF * 2.5f;
             position.z += FdInfo::UNIT_WORLD_SIZE_XF * 6.5f;
@@ -4493,7 +4533,7 @@ bool BsNpcMgr::CreateVillageNpcs()
         if (current != NULL && !(reinterpret_cast<const u8*>(&current->playerFlags)[0x12] & 0x40) &&
             (reinterpret_cast<const u8*>(&current->playerFlags)[0x13] & 0x20)) {
             // Tortimer announces the island (AcNpcSpKotobukiAnnounce)
-            nn::math::VEC3 position(x, 0.0f, z);
+            ssys::ma::Vec3 position(x, 0.0f, z);
             if (GetStructureUnitPosition(&position, STRUCTURE_ISLAND_STORAGE_BIN)) {
                 position.x += FdInfo::UNIT_WORLD_SIZE_XF * 2.0f;
                 position.z += FdInfo::UNIT_WORLD_SIZE_XF * 6.0f;
@@ -4509,7 +4549,7 @@ bool BsNpcMgr::CreateVillageNpcs()
             if (actor != NULL) {
                 m_Npcs.PushBackFast(static_cast<AcNpc*>(actor));
             }
-            s_State.unk0A = 0;
+            s_Unknown95114A = 0;
         }
     }
 
@@ -4533,7 +4573,7 @@ bool BsNpcMgr::CreateVillageNpcs()
     if (player != NULL && (reinterpret_cast<const u8*>(&player->playerFlags)[0x2B] >> 7)) {
         CreateSecretaryAtStation();
         isNormal = false;
-    } else if (s_State.unk0F) {
+    } else if (s_Unknown95114F) {
         // the ceremony of a structure: the secretary and a guest of the module
         NextPwpAccessor* object = NextPwpAccessor::Get();
         if (object->IsState4()) {
@@ -4544,9 +4584,9 @@ bool BsNpcMgr::CreateVillageNpcs()
             rotation.x.value = 0;
             rotation.y.value = 0xE000;
             rotation.z.value = 0;
-            nn::math::VEC3 center;
+            ssys::ma::Vec3 center;
             FdInfo::ToCenterWorld(&center, unitX, unitZ);
-            nn::math::VEC3 position = center;
+            ssys::ma::Vec3 position = center;
             Func150340(&position, object->GetStrcId());
             stage::NpcInfo info(stage::NpcInfo::KIND_MODEL, 0, "sza");
             oml::framework::Process* actor =
@@ -4557,7 +4597,7 @@ bool BsNpcMgr::CreateVillageNpcs()
             const CeremonyGuest* guest = Func150348(object->GetStrcId());
             if (guest != NULL) {
                 stage::NpcInfo guestInfo(stage::NpcInfo::KIND_MODEL, 0, guest->model);
-                nn::math::VEC3 guestPosition;
+                ssys::ma::Vec3 guestPosition;
                 guestPosition.x = center.x;
                 guestPosition.y = center.y;
                 guestPosition.z = center.z;
@@ -4590,7 +4630,7 @@ bool BsNpcMgr::CreateVillageNpcs()
         Func6FB2BC(&unitX, &unitZ);
         unitX -= 1;
         unitZ += 5;
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         FdInfo::ToCenterWorldWithUnitHeight(&position, unitX, unitZ);
         stage::NpcInfo info(stage::NpcInfo::KIND_MODEL, 0, "sza");
         oml::framework::Process* actor =
@@ -4598,10 +4638,10 @@ bool BsNpcMgr::CreateVillageNpcs()
         if (actor != NULL) {
             m_Npcs.PushBackFast(static_cast<AcNpc*>(actor));
         }
-    } else if (s_State.unk0C) {
+    } else if (s_Unknown95114C) {
         // in front of the town hall (AcNpcSpSecretaryPWorks)
         PlayerGetActorPosition(4, true);
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         GetStructurePosition(&position, GetTownHallStructure());
         position.z += FdInfo::UNIT_WORLD_SIZE_XF * 1.5f;
         position.x += FdInfo::UNIT_WORLD_SIZE_XF * 0.5f;
@@ -4621,7 +4661,7 @@ bool BsNpcMgr::CreateVillageNpcs()
         rotation.x.value = 0;
         rotation.y.value = 0;
         rotation.z.value = 0;
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         if (event::Func308E74() != event::EVENT_ID_NONE) {
             GetStructurePosition(&position, GetTownHallStructure());
             position.z += FdInfo::UNIT_WORLD_SIZE_XF * 2.0f;
@@ -4649,7 +4689,7 @@ bool BsNpcMgr::CreateVillageNpcs()
         rotation.z.value = 0;
         stage::NpcInfo info(stage::NpcInfo::KIND_MODEL, 0, "seo");
         PlaceFunc func = s_PlaceFuncs[5];
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         if (func != NULL && func(&position, &rotation, &info)) {
             oml::framework::Process* actor =
                 Actor::Create(PROC_AC_NPC_SP_RAKOSUKE, this, reinterpret_cast<u32>(&info), &position, &rotation);
@@ -4738,7 +4778,7 @@ bool BsNpcMgr::CreateShopNpcs(u32 bankNum)
             rotation.x.value = 0;
             rotation.y.value = 0;
             rotation.z.value = 0;
-            nn::math::VEC3 position;
+            ssys::ma::Vec3 position;
             bool isPlaced = false;
             if (netgame::IsMultiplePlayer()) {
                 // the position the host sent (entries 10 and 11)
@@ -4771,7 +4811,7 @@ bool BsNpcMgr::CreateShopNpcs(u32 bankNum)
 }
 
 // 0x0069605C
-void BsNpcMgr::CreateNpc(ProcName name, u32 arg, const nn::math::VEC3* position, const math::Angle16Vec3* rotation)
+void BsNpcMgr::CreateNpc(ProcName name, u32 arg, const ssys::ma::Vec3* position, const math::Angle16Vec3* rotation)
 {
     oml::framework::Process* actor = Actor::Create(name, this, arg, position, rotation);
     if (actor != NULL) {
@@ -4837,11 +4877,11 @@ oml::framework::Result BsNpcMgr::Initialize()
     if (!m_LoadFlags.Test(LOAD_SETUP)) {
         s_pInstance = this;
         s_Unknown951180 = NULL;
-        s_State.unk11 = 0;
+        s_Unknown951151 = 0;
         Func5D4C4C();
         s_CounterPeriod = 0;
         s_Counter = 0;
-        s_State.unk10 = 0;
+        s_Unknown951150 = 0;
         m_Npcs.Clear();
         Func24FAA4();
         BuildRoomFloor();
@@ -4995,7 +5035,7 @@ oml::framework::Result BsNpcMgr::Finalize()
 }
 
 // 0x0011782C
-bool BsNpcMgr::IsNpcAt(const nn::math::VEC3* position)
+bool BsNpcMgr::IsNpcAt(const ssys::ma::Vec3* position)
 {
     s32 x;
     s32 z;
@@ -5004,7 +5044,7 @@ bool BsNpcMgr::IsNpcAt(const nn::math::VEC3* position)
     Foreach(func);
     const s32 num = func.m_Num;
     for (s32 i = 0; i < num; i++) {
-        const nn::math::VEC3 npcPosition = func.GetPosition(i);
+        const ssys::ma::Vec3 npcPosition = func.GetPosition(i);
         s32 npcX;
         s32 npcZ;
         FdInfo::ToUnit(npcX, npcZ, npcPosition);
@@ -5054,8 +5094,8 @@ bool BsNpcMgr::CreateStageNpcs()
     } else if (stage::IsKind(stage::KIND_MUSEUM, current)) {
         isCreated = CreateShopNpcs(2);
     } else if (stage::IsKind(stage::KIND_VILLAGE, current)) {
-        s_State.unk17 = 0;
-        if (s_State.unk0B) {
+        s_Unknown951157 = 0;
+        if (s_Unknown95114B) {
             isCreated = CreateAnniversaryNpcs();
         } else {
             isCreated = CreateVillageNpcs() && CreateWalkingVillagers();
@@ -5157,7 +5197,7 @@ bool BsNpcMgr::CreatePlayerGhostInHouse()
     if ((x == 7 || x == 8) && z == 13) {
         return true;
     }
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     FdInfo::ToCenterWorldWithUnitHeight(&position, x, z);
     u32 value;
     Func29CF18(&value, owner);

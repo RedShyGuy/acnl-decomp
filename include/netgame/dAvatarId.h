@@ -20,8 +20,10 @@ struct AvatarId
     explicit AvatarId(const SvPersonalId& id); // 0x006261D0 (name is ours)
     void Set(const SvPersonalId& id)
     {
-        playerId = id.playerData.pid;
-        townId = id.townData.tid;
+        const u16 newPlayerId = id.playerData.pid;
+        const u16 newTownId = id.townData.tid;
+        playerId = newPlayerId;
+        townId = newTownId;
     }
     void Set(const u16& newPlayerId, const u16& newTownId); // 0x006261E4
     bool IsValid() const { return playerId != INVALID_PLAYER_ID && townId != 0; }

@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuEdit.h"
+#include "ssys/ma/dVec3.h"
 #include "nn/nstd/nstd_String.h"
 #include "Player/dPlayerWork.h"
 #include "Player/dPlayerApi.h"
@@ -83,9 +84,11 @@ extern const nn::math::VEC2 s_EditFrameLimits[BsMenuEdit::ZOOM_LEVEL_MAX_SPECIAL
 };
 // the width and height of the canvas per size kind and their halves
 // 0x0084A5F0
-extern const s32 s_EditCanvasSizes[BsMenuEdit::SIZE_KIND_MAX + 1][2] = {{16, 16}, {16, 32}, {32, 32}, {32, 48}, {52, 64}};
+extern const s32 s_EditCanvasSizes[BsMenuEdit::SIZE_KIND_MAX + 1][2] =
+    {{16, 16}, {16, 32}, {32, 32}, {32, 48}, {52, 64}};
 // 0x0084A618
-extern const s32 s_EditCanvasHalfSizes[BsMenuEdit::SIZE_KIND_MAX + 1][2] = {{8, 8}, {8, 16}, {16, 16}, {16, 24}, {26, 32}};
+extern const s32 s_EditCanvasHalfSizes[BsMenuEdit::SIZE_KIND_MAX + 1][2] =
+    {{8, 8}, {8, 16}, {16, 16}, {16, 24}, {26, 32}};
 // the scale of the grid texture and the size of a pixel of the canvas per pixel scale
 // 0x0084A640
 extern const f32 s_EditGridScales[4] = {0.0234375f, 0.01953125f, 0.0390625f, 0.0625f};
@@ -269,7 +272,8 @@ inline void ResetUndo(BsMenuEdit* edit)
 // the buttons of the control can be used again (the zoom buttons not at the end of the zoom)
 inline void ActivateButtons(BsMenuEdit* edit)
 {
-    const s32 maxLevel = BsMenuEdit::s_Settings.isSpecial ? BsMenuEdit::ZOOM_LEVEL_MAX_SPECIAL : BsMenuEdit::ZOOM_LEVEL_MAX;
+    const s32 maxLevel =
+        BsMenuEdit::s_Settings.isSpecial ? BsMenuEdit::ZOOM_LEVEL_MAX_SPECIAL : BsMenuEdit::ZOOM_LEVEL_MAX;
     edit->m_Control.SetNodeActive(-1, true);
     edit->m_Buttons[BsMenuEdit::BUTTON_ZOOM_IN].m_IsActive = edit->m_ZoomLevel != maxLevel;
     edit->m_Buttons[BsMenuEdit::BUTTON_ZOOM_OUT].m_IsActive = edit->m_ZoomLevel != 0;
@@ -286,7 +290,7 @@ inline void HideUnusedFrame(BsMenuEdit* edit)
 }
 
 // the mark of a pixel at its corner towards the middle of the canvas
-inline void MoveToPixelCorner(nn::math::VEC3* pos, s32 x, s32 y, s32 sizeKind)
+inline void MoveToPixelCorner(ssys::ma::Vec3* pos, s32 x, s32 y, s32 sizeKind)
 {
     pos->x -= s_EditCanvasHalfSizes[sizeKind][0] > x ? 0.5f : -0.5f;
     pos->y += s_EditCanvasHalfSizes[sizeKind][1] > y ? 0.5f : -0.5f;
@@ -596,7 +600,7 @@ oml::framework::Result BsMenuEdit::Calc()
         m_SizeKind = s_Settings.isSpecial ? SIZE_KIND_SPECIAL
                      : !s_Settings.isPro  ? 2
                                           : s_EditSizeKinds[s_EditDesign.patternType][m_EditedPart];
-        m_pFramePane->SetTranslate(nn::math::VEC3(0.0f, 0.0f, 0.0f));
+        m_pFramePane->SetTranslate(ssys::ma::Vec3(0.0f, 0.0f, 0.0f));
         LoadCanvas();
         ResetUndo(this);
         UpdateCanvasSize();
@@ -791,7 +795,7 @@ void BsMenuEdit::SaveUndo()
 // 0x001949BC
 void BsMenuEdit::ClampFrame()
 {
-    nn::math::VEC3 pos = m_pFramePane->m_Translate;
+    ssys::ma::Vec3 pos = m_pFramePane->m_Translate;
     const nn::math::VEC2& limit = s_EditFrameLimits[m_ZoomLevel][m_SizeKind];
     pos.x = pos.x < -limit.x ? -limit.x : (pos.x <= limit.x ? pos.x : limit.x);
     pos.y = pos.y < -limit.y ? -limit.y : (pos.y <= limit.y ? pos.y : limit.y);
@@ -804,7 +808,7 @@ void BsMenuEdit::ClampFrame()
 }
 
 // 0x00194ABC
-void BsMenuEdit::GetCanvasPixel(s32* x, s32* y, const nn::math::VEC3* pos, f32 offset)
+void BsMenuEdit::GetCanvasPixel(s32* x, s32* y, const ssys::ma::Vec3* pos, f32 offset)
 {
     const nw::lyt::Size& size = m_pCanvasPicture->m_Size;
     s32 px = static_cast<s32>((pos->x + size.width * 0.5f) / s_EditPixelSizes[m_PixelScale] + offset) + m_ScrollX;
@@ -864,7 +868,7 @@ void BsMenuEdit::SetupCanvas()
 }
 
 // 0x001955AC
-void BsMenuEdit::GetPixelPosition(nn::math::VEC3* pos, s32 x, s32 y)
+void BsMenuEdit::GetPixelPosition(ssys::ma::Vec3* pos, s32 x, s32 y)
 {
     const nw::lyt::Size& size = m_pCanvasPicture->m_Size;
     pos->x = (static_cast<f32>(x - m_ScrollX) + 0.5f) * s_EditPixelSizes[m_PixelScale] - size.width * 0.5f;
@@ -1144,15 +1148,15 @@ void BsMenuEdit::PlotStamp(s32 x, s32 y, const u16* stamp)
 }
 
 // 0x00193E08
-bool BsMenuEdit::GetTouchPosition(nw::lyt::Pane* pane, nn::math::VEC3* pos)
+bool BsMenuEdit::GetTouchPosition(nw::lyt::Pane* pane, ssys::ma::Vec3* pos)
 {
     const nn::math::VEC2 screen(g_TouchState.lastX, g_TouchState.lastY);
     nn::math::VEC2 layoutPos;
     m_EditLayout.ScreenToLayout(screen, &layoutPos);
     nn::math::MTX34 inverse;
     nn::math::ARMv6::MTX34InverseAsm(&inverse, &pane->m_GlbMtx);
-    const nn::math::VEC3 global(layoutPos.x, layoutPos.y, 0.0f);
-    nn::math::VEC3 local;
+    const ssys::ma::Vec3 global(layoutPos.x, layoutPos.y, 0.0f);
+    ssys::ma::Vec3 local;
     nn::math::ARMv6::VEC3TransformAsm(&local, &inverse, &global);
     const nw::ut::Rect rect = pane->GetPaneRect();
     if (rect.left < local.x && local.x < rect.right && rect.bottom < local.y && local.y < rect.top) {
@@ -1178,8 +1182,8 @@ void BsMenuEdit::UpdateFrame()
         m_EditLayout.ScreenToLayout(screen, &layoutPos);
         nn::math::MTX34 inverse;
         nn::math::ARMv6::MTX34InverseAsm(&inverse, &m_pNaviBgPane->m_GlbMtx);
-        const nn::math::VEC3 global(layoutPos.x, layoutPos.y, 0.0f);
-        nn::math::VEC3 local;
+        const ssys::ma::Vec3 global(layoutPos.x, layoutPos.y, 0.0f);
+        ssys::ma::Vec3 local;
         nn::math::ARMv6::VEC3TransformAsm(&local, &inverse, &global);
         if (!g_TouchState.prevIsTouch) {
             const nw::ut::Rect rect = m_pNaviBgPane->GetPaneRect();
@@ -1198,17 +1202,17 @@ void BsMenuEdit::UpdateFrame()
         local.z = 0.0f;
         m_pFramePane->SetTranslate(local);
         ClampFrame();
-        const nn::math::VEC3 pos = m_pFramePane->m_Translate;
+        const ssys::ma::Vec3 pos = m_pFramePane->m_Translate;
         const nn::math::VEC2& limit3 = s_EditFrameLimits[m_ZoomLevel][m_SizeKind];
         if (limit3.x != 0.0f || limit3.y != 0.0f) {
-            nn::math::VEC3 preview = pos;
+            ssys::ma::Vec3 preview = pos;
             SoundMgr::SPlayEditPreview(&preview.x, preview.x * TOUCH_PAN_SCALE);
         }
         return;
     }
     // the circle pad moves the frame
     const f32 step = m_SizeKind == SIZE_KIND_SPECIAL ? 1.0f : 2.0f;
-    nn::math::VEC3 pos = m_pFramePane->m_Translate;
+    ssys::ma::Vec3 pos = m_pFramePane->m_Translate;
     if (BsMenuMgr::s_pInstance->IsHold(BsMenuMgr::INPUT_CPAD_UP)) {
         pos.y += step;
     } else if (BsMenuMgr::s_pInstance->IsHold(BsMenuMgr::INPUT_CPAD_DOWN)) {
@@ -1222,12 +1226,12 @@ void BsMenuEdit::UpdateFrame()
     pos.z = 0.0f;
     if (BsMenuMgr::s_pInstance->IsHold(BsMenuMgr::INPUT_CPAD_UP | BsMenuMgr::INPUT_CPAD_DOWN | BsMenuMgr::INPUT_CPAD_LEFT |
                                        BsMenuMgr::INPUT_CPAD_RIGHT)) {
-        const nn::math::VEC3 old = m_pFramePane->m_Translate;
+        const ssys::ma::Vec3 old = m_pFramePane->m_Translate;
         m_pFramePane->SetTranslate(pos);
         ClampFrame();
-        const nn::math::VEC3& now = m_pFramePane->m_Translate;
+        const ssys::ma::Vec3& now = m_pFramePane->m_Translate;
         if ((limit.x != 0.0f || limit.y != 0.0f) && (old.x != now.x || old.y != now.y || old.z != now.z)) {
-            nn::math::VEC3 preview = now;
+            ssys::ma::Vec3 preview = now;
             SoundMgr::SPlayEditPreview(&preview.x, preview.x * TOUCH_PAN_SCALE);
         }
     }
@@ -1266,7 +1270,7 @@ void BsMenuEdit::ToolBucket()
         return;
     }
     SaveUndo();
-    nn::math::VEC3 pos;
+    ssys::ma::Vec3 pos;
     if (!GetTouchPosition(m_pCanvasPicture, &pos)) {
         return;
     }
@@ -1295,7 +1299,7 @@ void BsMenuEdit::ToolLine()
         if (g_TouchState.prevIsTouch && !m_IsDrawing) {
             return;
         }
-        nn::math::VEC3 touch;
+        ssys::ma::Vec3 touch;
         if (!GetTouchPosition(m_pCanvasPicture, &touch)) {
             return;
         }
@@ -1320,12 +1324,12 @@ void BsMenuEdit::ToolLine()
             m_LineScaleAnim.SetFrame(m_PixelScale);
             m_LineLayout.Animate();
             m_LineLayout.UnbindAnimation(&m_LineScaleAnim);
-            nn::math::VEC3 start;
+            ssys::ma::Vec3 start;
             GetPixelPosition(&start, s_LineStartX, s_LineStartY);
             MoveToPixelCorner(&start, s_LineStartX, s_LineStartY, m_SizeKind);
             m_pLinePoints[0]->SetTranslate(start);
         }
-        nn::math::VEC3 end;
+        ssys::ma::Vec3 end;
         GetPixelPosition(&end, x, y);
         MoveToPixelCorner(&end, x, y, m_SizeKind);
         m_pLinePoints[1]->SetTranslate(end);
@@ -1380,7 +1384,7 @@ void BsMenuEdit::ToolPen()
         if (g_TouchState.prevIsTouch && !m_IsDrawing) {
             return;
         }
-        nn::math::VEC3 touch;
+        ssys::ma::Vec3 touch;
         if (!GetTouchPosition(m_pCanvasPicture, &touch)) {
             return;
         }
@@ -1426,7 +1430,7 @@ void BsMenuEdit::ToolShape()
         if (g_TouchState.prevIsTouch && !m_IsDrawing) {
             return;
         }
-        nn::math::VEC3 touch;
+        ssys::ma::Vec3 touch;
         if (!GetTouchPosition(m_pCanvasPicture, &touch)) {
             return;
         }
@@ -1452,16 +1456,16 @@ void BsMenuEdit::ToolShape()
             m_SquareLayout.Animate();
             m_SquareLayout.UnbindAnimation(&m_SquareScaleAnim);
             // the marks lie at the corner of their pixel (z is not set in the original)
-            nn::math::VEC3 corner;
+            ssys::ma::Vec3 corner;
             corner.x = s_EditPixelSizes[m_PixelScale] * -0.5f;
             corner.y = s_EditPixelSizes[m_PixelScale] * 0.5f;
             m_pSquarePointPictures[0]->SetTranslate(corner);
             m_pSquarePointPictures[1]->SetTranslate(corner);
-            nn::math::VEC3 start;
+            ssys::ma::Vec3 start;
             GetPixelPosition(&start, s_ShapeStartX, s_ShapeStartY);
             m_pSquarePoints[0]->SetTranslate(start);
         }
-        nn::math::VEC3 end;
+        ssys::ma::Vec3 end;
         GetPixelPosition(&end, x, y);
         m_pSquarePoints[1]->SetTranslate(end);
         // the marks turn towards each other (x and y of the rotation are not set in the original)
@@ -1472,7 +1476,7 @@ void BsMenuEdit::ToolShape()
         if (y < s_ShapeStartY) {
             corner ^= 1;
         }
-        nn::math::VEC3 rotate;
+        ssys::ma::Vec3 rotate;
         rotate.z = corner * 90.0f;
         m_pSquarePoints[0]->SetRotate(rotate);
         rotate.z = (corner ^ 2) * 90.0f;
@@ -1527,7 +1531,7 @@ void BsMenuEdit::ToolStamp()
         if (g_TouchState.prevIsTouch && !m_IsDrawing) {
             return;
         }
-        nn::math::VEC3 touch;
+        ssys::ma::Vec3 touch;
         if (!GetTouchPosition(m_pCanvasPicture, &touch)) {
             return;
         }
@@ -1992,13 +1996,13 @@ void BsMenuEdit::State_NameInput()
 {
     // the keyboard for the title
     if (BsSkb::s_pInstance != NULL || m_pKeyboard != NULL) {
-        if (m_pKeyboard != NULL && sys::g_IsFinished) {
+        if (m_pKeyboard != NULL && g_IsFinished) {
             m_pKeyboard->OnClose();
             m_pKeyboard = NULL;
         }
         return;
     }
-    if (sys::g_KeyboardParam.result == 1 || Controller::IsTrig(Controller::B)) {
+    if (g_KeyboardParam.result == 1 || Controller::IsTrig(Controller::B)) {
         // cancelled: back to the editor
         m_ComButton.m_Control.UnselectCurrent();
         m_ComButton.m_Control.Reset();
@@ -2015,7 +2019,7 @@ void BsMenuEdit::State_NameInput()
 // 0x00196720
 void BsMenuEdit::Enter_NameInput()
 {
-    sys::KeyboardParam& param = sys::g_KeyboardParam;
+    sys::KeyboardParam& param = g_KeyboardParam;
     param._unknown0x004 = 1;
     param._unknown0x115[5] = 1;
     param._unknown0x115[6] = 1;
@@ -2030,13 +2034,13 @@ void BsMenuEdit::Enter_NameInput()
     BsMenuMgr::Func6D32A0();
     g_Unknown98D508[0] = SYS_2D_UI_BUTTON_BACK;
     g_Unknown98D508[1] = SYS_2D_UI_BUTTON_CONFIRM;
-    sys::g_KeyboardKind = sys::KEYBOARD_KIND_DESIGN_NAME;
-    sys::g_pInitialText = reinterpret_cast<wchar_t*>(s_EditDesign.title);
+    g_KeyboardKind = sys::KEYBOARD_KIND_DESIGN_NAME;
+    g_pInitialText = reinterpret_cast<wchar_t*>(s_EditDesign.title);
     script::WordFix<21> word;
     word.Copy(script::WordCPtrSv(s_EditDesign.title, 21));
     m_Title.copy(sead::SafeStringBase<wchar_t>(reinterpret_cast<const wchar_t*>(word.GetWord())));
-    sys::g_pTextBuffer = const_cast<wchar_t*>(m_Title.getCString());
-    sys::g_IsBufferOwned = false;
+    g_pTextBuffer = const_cast<wchar_t*>(m_Title.getCString());
+    g_IsBufferOwned = false;
     m_pKeyboard = static_cast<BsSkb*>(ProcMgr::Create(PROC_BS_SKB, this, 0, PROC_TYPE_BASE));
     if (m_pKeyboard != NULL) {
         m_pKeyboard->m_IsResultUsed = false;

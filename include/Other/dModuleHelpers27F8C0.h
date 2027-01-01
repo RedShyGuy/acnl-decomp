@@ -1,7 +1,7 @@
 #pragma once
 
 #include "decomp.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 // Helpers of the main program that only the CRO modules call (ModuleOutdoor, ModuleWinter, ModuleIndoor; through the
 // import thunks of static.crs). They lie between the code of AcNpcSpPreSisyo and AcNpcSpResetsan; their original file
@@ -12,7 +12,7 @@ extern f32 g_ModuleWinterUnk12060; // ModuleWinter +0x12060
 
 // the point from base towards target: base + normalize(target - base) * (g_ModuleWinterUnk12060 * 0.3) (a zero
 // vector when target equals base)
-void Func27F8C0(nn::math::VEC3* out, const nn::math::VEC3* target, const nn::math::VEC3* base); // 0x0027F8C0
+void Func27F8C0(ssys::ma::Vec3* out, const ssys::ma::Vec3* target, const ssys::ma::Vec3* base); // 0x0027F8C0
 
 // tests the outfit and the pockets of the own player (PlayerOwnWork::pPlayer) in a fixed order and returns the first match:
 // 0 no hat, 1 a hat that passes the item tests and is none of the seven Halloween costume pieces (masks/hoods/pumpkin

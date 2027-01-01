@@ -124,10 +124,10 @@ inline void UpdateOffAnims(AcFtrAudio* ftr)
     const u8 kind = ftr->GetFtrKind();
     switch (kind) {
     case AcFtr::FTR_KIND_AUDIO_39:
-        ftr->UpdateAnims(30, -10.0f);
+        ftr->UpdateAnims(-10.0f, 30);
         break;
     case AcFtr::FTR_KIND_AUDIO_40:
-        ftr->UpdateAnims(31, -10.0f);
+        ftr->UpdateAnims(-10.0f, 31);
         break;
     }
 }
@@ -135,7 +135,7 @@ inline void UpdateOffAnims(AcFtrAudio* ftr)
 // the song of the room plays (UpdatePlay and UpdateSyncPlay are two copies)
 inline void UpdatePlaying(AcFtrAudio* ftr)
 {
-    ftr->UpdateAnims(31, -10.0f);
+    ftr->UpdateAnims(-10.0f, 31);
     ftr->m_DayNight.Set(true, true, false);
     SvRoom* room = Func6FA758(stage::GetCurrent());
     if (ftr->IsOnChanged()) {
@@ -264,7 +264,7 @@ void AcFtrAudio::UpdateOff()
 // 0x0018A2FC
 void AcFtrAudio::UpdateNextPlay()
 {
-    UpdateAnims(31, -10.0f);
+    UpdateAnims(-10.0f, 31);
     m_DayNight.Set(true, true, false);
     BsFtrMgr* mgr = BsFtrMgr::s_pInstance;
     if (mgr != NULL && static_cast<AudioObjFurnitureBase&>(mgr->m_MusicAudio).IsMusicStopped() &&
@@ -496,7 +496,8 @@ void AcFtrAudio::StartMusicOfStage()
                 SetMusicState(MUSIC_STATE_OFF, START_TIME_NONE);
             }
             return;
-        } else if (stage::IsKind(stage::KIND_PLAYER_HOUSE, stage) || stage::IsKind(stage::KIND_MUSEUM_SHOWROOM, stage)) {
+        } else if (stage::IsKind(stage::KIND_PLAYER_HOUSE, stage) ||
+            stage::IsKind(stage::KIND_MUSEUM_SHOWROOM, stage)) {
             // the songs of the room
             SvRoom* room = Func6FA758(stage);
             if (room == NULL) {
@@ -847,7 +848,7 @@ bool AcFtrAudio::SetupAudio()
 // 0x0018C1F0
 void AcFtrAudio::UpdatePreviewOn()
 {
-    UpdateAnims(31, -10.0f);
+    UpdateAnims(-10.0f, 31);
     m_DayNight.Set(true, true, false);
 }
 

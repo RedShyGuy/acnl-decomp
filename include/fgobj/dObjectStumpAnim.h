@@ -4,7 +4,7 @@
 #include "Other/dSeadParticleHandle.h"
 #include "fgobj/dObjectStump.h"
 #include "g3d/dSkeletalAnim.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 class SvFgName;
 namespace math {
@@ -31,7 +31,7 @@ public:
 
     void Setup(const SvFgName& item, const s32* x, const s32* z); // 0x005964C8
     // the position of the effects: the bone "j_main", moved by the size of the bush
-    bool GetEffectPosition(nn::math::VEC3* out) const; // 0x00596010
+    bool GetEffectPosition(ssys::ma::Vec3* out) const; // 0x00596010
     // the effect of the leaves of the bush by the season part (env::GetCurrentSeasonValue(SEASON_COLUMN_BUSH); -1: none)
     s32 GetEffectId() const; // 0x00596600
     // the effects of the leaves, the leaf effect 211 (in the snow cover season) and the flowers

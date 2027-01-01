@@ -1,4 +1,5 @@
 #include "Bs/dBsGrowUp.h"
+#include "Bs/dBsNpcMgr.h"
 #include "Other/dTownMailSend.h"
 #include "Player/dPlayerApi.h"
 #include "Bs/dBsGrowUpExtern.h"
@@ -107,7 +108,7 @@ void BsGrowUp::UpdateWait()
     }
     SvPlayer* player = Func3091F0(Func3091E4());
     if (player == NULL || !player->playerFlags.finishedFirstDay || player->playerFlags.unk_0x2B_7 ||
-        g_Byte0x951155) {
+        BsNpcMgr::s_Unknown951155) {
         return;
     }
     if (m_IsLastDay && time::GetCurrentDate()->year == LAST_YEAR) {
@@ -267,7 +268,8 @@ void BsGrowUp::UpdateField()
         }
         s32 blockX;
         s32 blockZ;
-        Func307340(&blockX, &blockZ, reinterpret_cast<const nn::math::VEC3*>(&reinterpret_cast<Actor*>(player)->m_Position));
+        Func307340(&blockX, &blockZ,
+                   reinterpret_cast<const ssys::ma::Vec3*>(&reinterpret_cast<Actor*>(player)->m_Position));
         Field* town = stage::GetField(FIELD_NAME_TOWN);
         if (town == NULL) {
             m_IsFieldUpdate = false;

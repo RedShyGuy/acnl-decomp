@@ -1,4 +1,5 @@
 #include "Player/dPlayerApi.h"
+#include "ssys/ma/dVec3.h"
 #include "ftr/dFtrApi.h"
 #include "Other/dProcMgr.h"
 #include "Bs/dBsMenuMgr.h"
@@ -132,7 +133,10 @@ bool PlayerStartEatItem(const SvFgName* item, SvFgName* rest, u8 kind)
     if (actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
         return false;
     }
-    return actor->StartEatItem(item, rest, kind);
+    if (actor->StartEatItem(item, rest, kind)) {
+        return true;
+    }
+    return false;
 }
 
 // 0x005C0A48 (name is ours)
@@ -369,7 +373,7 @@ AudioObjPlayer* PlayerGetAudioObj(netgame::PlayerNo player)
 }
 
 // 0x005C11B8 (name is ours)
-bool PlayerRequestBedLiedown(const nn::math::VEC3* position, math::Angle16 angle, bool isRightSide, bool isForced)
+bool PlayerRequestBedLiedown(const ssys::ma::Vec3* position, math::Angle16 angle, bool isRightSide, bool isForced)
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MAX, false);
     if (actor == NULL) {
@@ -422,7 +426,11 @@ SvFgName PlayerGetHeldTool()
 bool PlayerIsDoorEnter(netgame::PlayerNo player)
 {
     AcPlayer* actor = PlayerGetActor(player, false);
-    return actor != NULL && actor->m_CurrentAction == PlayerAction::DOOR_ENTER;
+    bool isDoorEnter = false;
+    if (actor != NULL && actor->m_CurrentAction == PlayerAction::DOOR_ENTER) {
+        isDoorEnter = true;
+    }
+    return isDoorEnter;
 }
 
 // 0x005C1420 (name is ours)
@@ -432,7 +440,7 @@ bool PlayerStartFtrBedStandup(u8 unknown5)
     if (actor == NULL || actor->m_CurrentAction != PlayerAction::LIE_TALK) {
         return false;
     }
-    if (!actor->StartFtrBedStandup(static_cast<const nn::math::VEC3*>(&actor->m_Position), actor->m_Rotation.y,
+    if (!actor->StartFtrBedStandup(static_cast<const ssys::ma::Vec3*>(&actor->m_Position), actor->m_Rotation.y,
                                    unknown5, 2, 1)) {
         return false;
     }
@@ -441,7 +449,7 @@ bool PlayerStartFtrBedStandup(u8 unknown5)
 }
 
 // 0x005C14A0 (name is ours)
-bool PlayerStartDoorEnter(const nn::math::VEC3* position, math::Angle16 angle, u8 enterKind, s32 sound, u32 value)
+bool PlayerStartDoorEnter(const ssys::ma::Vec3* position, math::Angle16 angle, u8 enterKind, s32 sound, u32 value)
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MAX, false);
     if (actor == NULL || actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
@@ -524,9 +532,8 @@ f32 Func5C16C8(math::Angle16* angle)
         angle->value = 0;
         return 0.0f;
     }
-    const AcPlayer::StampEntry& entry = actor->m_Stamps[2];
-    *angle = entry.stamp.unknownC;
-    return entry.unknown10[3] != 0 ? entry.stamp.position.z : 0.0f;
+    *angle = actor->m_Stamps[2].stamp.unknownC;
+    return actor->m_Stamps[2].unknown10[3] != 0 ? actor->m_Stamps[2].stamp.position.z : 0.0f;
 }
 
 // 0x005C1714 (name is ours)
@@ -542,7 +549,7 @@ bool PlayerIsBuryAnimEnded()
 }
 
 // 0x005C1760 (name after the address)
-bool Func5C1760(nn::math::VEC3* position, u8 player)
+bool Func5C1760(ssys::ma::Vec3* position, u8 player)
 {
     AcPlayer* actor = PlayerGetActor(static_cast<netgame::PlayerNo>(player), true);
     if (actor == NULL) {
@@ -555,7 +562,7 @@ bool Func5C1760(nn::math::VEC3* position, u8 player)
 }
 
 // 0x005C17AC (name is ours)
-bool PlayerIsFtrBedSleep(nn::math::VEC3* position, u8 player)
+bool PlayerIsFtrBedSleep(ssys::ma::Vec3* position, u8 player)
 {
     AcPlayer* actor = PlayerGetActor(static_cast<netgame::PlayerNo>(player), true);
     if (actor == NULL) {
@@ -645,7 +652,11 @@ HumanModel* PlayerGetHumanModel(u8 player)
 bool PlayerIsApproachDoor(u8 player)
 {
     AcPlayer* actor = PlayerGetActor(static_cast<netgame::PlayerNo>(player), false);
-    return actor != NULL && actor->m_CurrentAction == PlayerAction::APPROACH_DOOR;
+    bool isApproachDoor = false;
+    if (actor != NULL && actor->m_CurrentAction == PlayerAction::APPROACH_DOOR) {
+        isApproachDoor = true;
+    }
+    return isApproachDoor;
 }
 
 // 0x005C1A70 (name is ours)
@@ -664,14 +675,22 @@ bool PlayerIsTalk(u8 player)
 bool PlayerIsWaitNpc(u8 player)
 {
     AcPlayer* actor = PlayerGetActor(static_cast<netgame::PlayerNo>(player), false);
-    return actor != NULL && actor->m_CurrentAction == PlayerAction::WAIT_NPC;
+    bool isWaitNpc = false;
+    if (actor != NULL && actor->m_CurrentAction == PlayerAction::WAIT_NPC) {
+        isWaitNpc = true;
+    }
+    return isWaitNpc;
 }
 
 // 0x005C1AD8 (name is ours)
 bool PlayerIsWait(u8 player)
 {
     AcPlayer* actor = PlayerGetActor(static_cast<netgame::PlayerNo>(player), false);
-    return actor != NULL && actor->m_CurrentAction == PlayerAction::WAIT;
+    bool isWait = false;
+    if (actor != NULL && actor->m_CurrentAction == PlayerAction::WAIT) {
+        isWait = true;
+    }
+    return isWait;
 }
 
 // 0x005C1B04 (name is ours)
@@ -689,7 +708,11 @@ bool PlayerIsRoomEdit(u8 player)
 bool PlayerIsThink(u8 player)
 {
     AcPlayer* actor = PlayerGetActor(static_cast<netgame::PlayerNo>(player), false);
-    return actor != NULL && actor->m_CurrentAction == PlayerAction::THINK;
+    bool isThink = false;
+    if (actor != NULL && actor->m_CurrentAction == PlayerAction::THINK) {
+        isThink = true;
+    }
+    return isThink;
 }
 
 // 0x005C1B5C (name after the address)
@@ -700,7 +723,7 @@ void Func5C1B5C()
 }
 
 // 0x005C1B78 (name is ours)
-bool PlayerStartApproachDoor(const nn::math::VEC3* position, const math::Angle16* angle, u8 next, u8 walkKind,
+bool PlayerStartApproachDoor(const ssys::ma::Vec3* position, const math::Angle16* angle, u8 next, u8 walkKind,
                              u8 player)
 {
     if (!demo::CheckOrder(demo::REVOKED_PLAYER_CONTROL, false)) {
@@ -717,7 +740,7 @@ bool PlayerStartApproachDoor(const nn::math::VEC3* position, const math::Angle16
 }
 
 // 0x005C1BEC (name is ours)
-bool PlayerStartApproachDoorEx(const nn::math::VEC3* position, const math::Angle16* angle, bool isTalk,
+bool PlayerStartApproachDoorEx(const ssys::ma::Vec3* position, const math::Angle16* angle, bool isTalk,
                                u8 walkKind, u8 player)
 {
     if (!demo::CheckOrder(demo::REVOKED_PLAYER_CONTROL, false)) {
@@ -764,7 +787,7 @@ bool PlayerStartAtchPoseAction()
 }
 
 // 0x005C1D30 (name is ours)
-bool PlayerStartPostOpen(const nn::math::VEC3* position, math::Angle16 angle)
+bool PlayerStartPostOpen(const ssys::ma::Vec3* position, math::Angle16 angle)
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MAX, false);
     if (actor == NULL) {
@@ -874,7 +897,7 @@ bool PlayerStartChestOpen(u8 unknown)
         return false;
     }
     const math::Angle16 angle = actor->m_Unknown1534;
-    return actor->StartChestOpen(static_cast<const nn::math::VEC3*>(&actor->m_Unknown1528), angle, unknown);
+    return actor->StartChestOpen(static_cast<const ssys::ma::Vec3*>(&actor->m_Unknown1528), angle, unknown);
 }
 
 // 0x005C2044 (name is ours)
@@ -901,7 +924,7 @@ bool PlayerStartJankenHoi()
 }
 
 // 0x005C20B0 (name is ours)
-bool PlayerStartPostClose(const nn::math::VEC3* position, math::Angle16 angle, u8 unknown)
+bool PlayerStartPostClose(const ssys::ma::Vec3* position, math::Angle16 angle, u8 unknown)
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MAX, false);
     if (actor == NULL) {
@@ -914,14 +937,14 @@ bool PlayerStartPostClose(const nn::math::VEC3* position, math::Angle16 angle, u
 }
 
 // 0x005C2100 (name is ours)
-bool PlayerStartFortuneSeiza1(const nn::math::VEC3* position, const math::Angle16* angle)
+bool PlayerStartFortuneSeiza1(const ssys::ma::Vec3* position, const math::Angle16* angle)
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MAX, false);
     if (actor == NULL) {
         return false;
     }
     if (position == NULL) {
-        position = static_cast<const nn::math::VEC3*>(&actor->m_Position);
+        position = static_cast<const ssys::ma::Vec3*>(&actor->m_Position);
     }
     if (angle == NULL) {
         angle = &actor->m_Rotation.y;
@@ -962,7 +985,10 @@ bool PlayerStartSleep()
 // 0x005C2244 (name after the address)
 bool Func5C2244()
 {
-    return g_PlayerWork.unkFlags.Test(PlayerWork::UNK_FLAG_5);
+    if (g_PlayerWork.unkFlags.Test(PlayerWork::UNK_FLAG_5)) {
+        return true;
+    }
+    return false;
 }
 
 // 0x005C2260 (name is ours)
@@ -992,17 +1018,17 @@ g3d::ResourceLoader* PlayerGetLutLoader()
 }
 
 // 0x005C22E4 (name after the address)
-const nn::math::VEC3* Func5C22E4(netgame::PlayerNo player, bool unknown)
+const ssys::ma::Vec3* Func5C22E4(netgame::PlayerNo player, bool unknown)
 {
     AcPlayer* actor = PlayerGetActor(player, unknown);
     if (actor == NULL) {
         return NULL;
     }
-    return static_cast<const nn::math::VEC3*>(actor->vf_0x5C());
+    return static_cast<const ssys::ma::Vec3*>(actor->vf_0x5C());
 }
 
 // 0x005C2308 (name is ours)
-const nn::math::VEC3* PlayerGetMapPosition(netgame::PlayerNo player, bool unknown)
+const ssys::ma::Vec3* PlayerGetMapPosition(netgame::PlayerNo player, bool unknown)
 {
     AcPlayer* actor = PlayerGetActor(player, unknown);
     if (actor == NULL) {
@@ -1051,12 +1077,15 @@ bool PlayerIsSwimming(netgame::PlayerNo player)
     if (actor == NULL) {
         return false;
     }
-    return actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING);
+    if (actor->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
+        return true;
+    }
+    return false;
 }
 
 // 0x005C2438 (name is ours)
 // the own player plays NPC_BOXING_1, turned towards target if it is given (called by ModuleFtr)
-bool PlayerStartBoxing(const nn::math::VEC3* target)
+bool PlayerStartBoxing(const ssys::ma::Vec3* target)
 {
     if (!PlayerCanStartPoseTalk(PLAYER_TALK_POSE_STAND, false)) {
         return false;
@@ -1068,7 +1097,7 @@ bool PlayerStartBoxing(const nn::math::VEC3* target)
     math::Angle16 angle;
     angle.value = 0;
     if (target != NULL) {
-        nn::math::VEC3 direction;
+        ssys::ma::Vec3 direction;
         direction.x = target->x - actor->m_Position.x;
         direction.y = target->y - actor->m_Position.y;
         direction.z = target->z - actor->m_Position.z;
@@ -1080,7 +1109,7 @@ bool PlayerStartBoxing(const nn::math::VEC3* target)
 }
 
 // 0x005C2508 (name is ours)
-bool PlayerStartFtrBedLiedownPrepare(const nn::math::VEC3* position, math::Angle16 angle, u8 unknown)
+bool PlayerStartFtrBedLiedownPrepare(const ssys::ma::Vec3* position, math::Angle16 angle, u8 unknown)
 {
     if (!PlayerCanStartPoseTalk(PLAYER_TALK_POSE_STAND | PLAYER_TALK_POSE_NET, false)) {
         return false;
@@ -1275,7 +1304,7 @@ g3d::ResourceLoader* PlayerGetBodyResource()
 
 // 0x005C2944 (name is ours)
 // the position of the float of the fishing rod of the player (NULL: no tool bank)
-const nn::math::VEC3* PlayerGetFloatPosition(netgame::PlayerNo player, bool unknown)
+const ssys::ma::Vec3* PlayerGetFloatPosition(netgame::PlayerNo player, bool unknown)
 {
     AcPlayer* actor = PlayerGetActor(player, unknown);
     if (actor == NULL) {
@@ -1343,7 +1372,7 @@ bool Func5C2A38(u16* value)
 
 // 0x005C2AD0 (name is ours)
 // the player sits on a chair or on the ground (position receives its position)
-bool PlayerGetSittingPosition(nn::math::VEC3* position, u32 player)
+bool PlayerGetSittingPosition(ssys::ma::Vec3* position, u32 player)
 {
     AcPlayer* actor = PlayerGetActor(static_cast<netgame::PlayerNo>(player), true);
     if (actor != NULL && (actor->m_CurrentAction == PlayerAction::FTR_CHAIR_SITTING ||
@@ -1475,7 +1504,7 @@ bool PlayerStartTransactionMail()
 
 // 0x005C2DAC (name is ours)
 // the own player releases a fish / an insect at position
-bool PlayerStartThrowInsectfish(const SvFgName* item, const nn::math::VEC3* position, bool unknown)
+bool PlayerStartThrowInsectfish(const SvFgName* item, const ssys::ma::Vec3* position, bool unknown)
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MAX, false);
     if (actor == NULL) {
@@ -1707,7 +1736,7 @@ void BeanLandList::Update()
 }
 
 // 0x005C9A88 (name is ours)
-void BeanLandList::Add(const nn::math::VEC3* position, u8 num)
+void BeanLandList::Add(const ssys::ma::Vec3* position, u8 num)
 {
     if (num == 0) {
         return;
@@ -1725,7 +1754,7 @@ void BeanLandList::Add(const nn::math::VEC3* position, u8 num)
 BeanLandList::BeanLandList() : isLastSet(false), last(VEC3_ZERO)
 {
     for (u32 i = 0; i < NUM; i++) {
-        positions[i] = nn::math::VEC3(0.0f, 0.0f, 0.0f);
+        positions[i] = ssys::ma::Vec3(0.0f, 0.0f, 0.0f);
         frames[i] = 0;
     }
 }
@@ -1771,9 +1800,9 @@ void Func5C31E8()
 
 // 0x005C3200 (name is ours)
 // the unit in front of position in the direction angle (AcPlayer::GetPositionInFront)
-void PlayerGetUnitInFront(s32* x, s32* z, const nn::math::VEC3* position, math::Angle16 angle)
+void PlayerGetUnitInFront(s32* x, s32* z, const ssys::ma::Vec3* position, math::Angle16 angle)
 {
-    nn::math::VEC3 front;
+    ssys::ma::Vec3 front;
     AcPlayer::GetPositionInFront(&front, position, angle);
     FdInfo::ToUnit(*x, *z, front);
 }
@@ -1826,14 +1855,14 @@ bool PlayerCanInterruptAction()
 }
 
 // 0x005C3238 | libgarden [tier A]
-const nn::math::VEC3* PlayerGetPositionForCamera()
+const ssys::ma::Vec3* PlayerGetPositionForCamera()
 {
     AcPlayer* actor = PlayerGetActor(netgame::PLAYER_NO_MAX, true);
     if (actor == NULL) {
         return NULL;
     }
     // 0x00A853C8 (guard 0x00954F70)
-    static nn::math::VEC3 s_Position;
+    static ssys::ma::Vec3 s_Position;
     s_Position = actor->GetCameraPosition();
     return &s_Position;
 }
@@ -1843,14 +1872,21 @@ const nn::math::VEC3* PlayerGetPositionForCamera()
 bool PlayerIsShown(u8 player)
 {
     AcPlayer* actor = PlayerGetActor(static_cast<netgame::PlayerNo>(player), false);
-    return actor != NULL && actor->m_CurrentAction != PlayerAction::HIDE;
+    if (actor == NULL) {
+        return false;
+    }
+    return actor->m_CurrentAction != PlayerAction::HIDE;
 }
 
 // 0x005C33C0 (name is ours)
 bool PlayerIsChangingOutfit()
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MAX, false);
-    return actor != NULL && actor->m_CurrentAction == PlayerAction::CHANGE_OUTFIT;
+    bool isChangeOutfit = false;
+    if (actor != NULL && actor->m_CurrentAction == PlayerAction::CHANGE_OUTFIT) {
+        isChangeOutfit = true;
+    }
+    return isChangeOutfit;
 }
 
 // 0x005C33F0 (name after the address)
@@ -1872,7 +1908,11 @@ bool Func5C33F0(u8 player)
 bool PlayerIsEnterConnectionWalk(u8 player)
 {
     AcPlayer* actor = PlayerGetActor(static_cast<netgame::PlayerNo>(player), false);
-    return actor != NULL && actor->m_CurrentAction == PlayerAction::ENTER_CONNECTION_WALK;
+    bool isEnterConnectionWalk = false;
+    if (actor != NULL && actor->m_CurrentAction == PlayerAction::ENTER_CONNECTION_WALK) {
+        isEnterConnectionWalk = true;
+    }
+    return isEnterConnectionWalk;
 }
 
 // 0x005C344C (name after the address)
@@ -1892,7 +1932,7 @@ bool PlayerStandUpFromSitTalk(u8 side)
     if (actor->m_CurrentAction != PlayerAction::SIT_TALK) {
         return true;
     }
-    if (!actor->StartFtrChairStandup(&static_cast<const nn::math::VEC3&>(actor->m_Position), actor->m_Rotation.y, side,
+    if (!actor->StartFtrChairStandup(&static_cast<const ssys::ma::Vec3&>(actor->m_Position), actor->m_Rotation.y, side,
                                      2, 0)) {
         return false;
     }
@@ -1902,7 +1942,7 @@ bool PlayerStandUpFromSitTalk(u8 side)
 
 // 0x005C34C8 (name is ours)
 // the player turns its head to target (AcPlayer::SetHeadTarget)
-bool PlayerSetHeadTarget(const nn::math::VEC3* target, u32 frames, s16 divisor, s16 returnDivisor, u8 player)
+bool PlayerSetHeadTarget(const ssys::ma::Vec3* target, u32 frames, s16 divisor, s16 returnDivisor, u8 player)
 {
     AcPlayer* actor = PlayerGetActor(static_cast<netgame::PlayerNo>(player), false);
     if (actor == NULL) {
@@ -1935,7 +1975,10 @@ bool PlayerStartRoomEdit()
     case PlayerAction::ROOM_EDIT_END:
         return false;
     default:
-        return actor->StartRoomEditBegin();
+        if (actor->StartRoomEditBegin()) {
+            return true;
+        }
+        return false;
     }
 }
 
@@ -1951,7 +1994,7 @@ bool PlayerPlayFaceWait()
     if (face == NULL) {
         return false;
     }
-    face->PlayAnimA(HumanAnimName::NML_WAIT_1, 1, false, 0.0f, 1.0f);
+    face->PlayAnimA(HumanAnimName::NML_WAIT_1, 0.0f, 1, 1.0f, false);
     return true;
 }
 
@@ -2054,13 +2097,13 @@ AcPlayer::Unknown870* PlayerGetUnknown870(u8 player)
 
 // 0x005C37B0 (name is ours)
 // the position of the player actor (NULL without one)
-const nn::math::VEC3* PlayerGetActorPosition(u8 player, bool includeHidden)
+const ssys::ma::Vec3* PlayerGetActorPosition(u8 player, bool includeHidden)
 {
     AcPlayer* actor = PlayerGetActor(static_cast<netgame::PlayerNo>(player), includeHidden);
     if (actor == NULL) {
         return NULL;
     }
-    return &static_cast<const nn::math::VEC3&>(actor->m_Position);
+    return &static_cast<const ssys::ma::Vec3&>(actor->m_Position);
 }
 
 // 0x005C37C4 (name after the address)
@@ -2102,14 +2145,22 @@ bool Func5C382C()
 bool PlayerIsAutocampDance(u8 player)
 {
     AcPlayer* actor = PlayerGetActor(static_cast<netgame::PlayerNo>(player), false);
-    return actor != NULL && actor->m_CurrentAction == PlayerAction::AUTOCAMP_DANCE;
+    bool isAutocampDance = false;
+    if (actor != NULL && actor->m_CurrentAction == PlayerAction::AUTOCAMP_DANCE) {
+        isAutocampDance = true;
+    }
+    return isAutocampDance;
 }
 
 // 0x005C389C (name is ours)
 bool PlayerIsSignboardWait()
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MAX, false);
-    return actor != NULL && actor->m_CurrentAction == PlayerAction::SIGNBOARD_WAIT;
+    bool isSignboardWait = false;
+    if (actor != NULL && actor->m_CurrentAction == PlayerAction::SIGNBOARD_WAIT) {
+        isSignboardWait = true;
+    }
+    return isSignboardWait;
 }
 
 // 0x005C38CC (name is ours)
@@ -2144,7 +2195,7 @@ void Func5C3998()
 // 0x005C39B0 (name is ours)
 // the player approaches a door (APPROACH_DOOR; isTalk: ActionApproachDoor::NEXT_TALK, else NEXT_WAIT; only while an
 // order revoked the control of the player and not while swimming)
-bool PlayerStartApproachDoor(const nn::math::VEC3* position, const math::Angle16* angle, bool isTalk, f32 frame,
+bool PlayerStartApproachDoor(const ssys::ma::Vec3* position, const math::Angle16* angle, bool isTalk, f32 frame,
                              u8 player)
 {
     if (!demo::CheckOrder(demo::REVOKED_PLAYER_CONTROL, false)) {
@@ -2232,7 +2283,7 @@ bool PlayerStartBuryItem(s32 x, s32 z, bool isOrdered, const SvFgName* item)
 
 // 0x005C3BEC (name is ours)
 // on an outdoor stage: the water in front of the own player where a fish is released (its position into position)
-bool PlayerFindReleaseWater(nn::math::VEC3* position)
+bool PlayerFindReleaseWater(ssys::ma::Vec3* position)
 {
     if (!stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent())) {
         return false;
@@ -2241,7 +2292,7 @@ bool PlayerFindReleaseWater(nn::math::VEC3* position)
     if (actor == NULL) {
         return false;
     }
-    nn::math::VEC3 from = actor->m_Position;
+    ssys::ma::Vec3 from = actor->m_Position;
     return Func6F95A8(position, &from, actor->m_Rotation.y, 16, 62.0f, FdInfo::UNIT_WORLD_SIZE_HALF_XF);
 }
 
@@ -2265,11 +2316,11 @@ bool AcPlayer::IsSaveValid() const
 }
 
 // 0x00764C60 (name is ours)
-const nn::math::VEC3* AcPlayer::GetHouseFrontPosition() const
+const ssys::ma::Vec3* AcPlayer::GetHouseFrontPosition() const
 {
     // 0x00986754 (guard 0x0094EF74)
-    static nn::math::VEC3 s_Position;
-    s_Position = static_cast<const nn::math::VEC3&>(m_Position);
+    static ssys::ma::Vec3 s_Position;
+    s_Position = static_cast<const ssys::ma::Vec3&>(m_Position);
     if (!IsSaveValid()) {
         return NULL;
     }
@@ -2280,22 +2331,22 @@ const nn::math::VEC3* AcPlayer::GetHouseFrontPosition() const
     nn::math::VEC3_ position;
     GetStructurePosition(&position, save);
     position.z += FdInfo::UNIT_WORLD_SIZE_XF;
-    position.y = FdInfo::GetHeight(static_cast<const nn::math::VEC3&>(position), FIELD_NAME_CURRENT);
-    s_Position = static_cast<const nn::math::VEC3&>(position);
+    position.y = FdInfo::GetHeight(static_cast<const ssys::ma::Vec3&>(position), FIELD_NAME_CURRENT);
+    s_Position = static_cast<const ssys::ma::Vec3&>(position);
     return &s_Position;
 }
 
 // 0x005C3CBC (name is ours)
 // the position in front of the house of the own player (AcPlayer::GetHouseFrontPosition), else its position
 // (VEC3_ZERO without an actor)
-void PlayerGetHouseFrontPosition(nn::math::VEC3* out)
+void PlayerGetHouseFrontPosition(ssys::ma::Vec3* out)
 {
     AcPlayer* actor = PlayerGetActor(netgame::PLAYER_NO_MAX, true);
     if (actor == NULL) {
         *out = VEC3_ZERO;
         return;
     }
-    const nn::math::VEC3* position = actor->GetHouseFrontPosition();
+    const ssys::ma::Vec3* position = actor->GetHouseFrontPosition();
     if (position == NULL) {
         *out = actor->m_Position;
         return;
@@ -2305,7 +2356,7 @@ void PlayerGetHouseFrontPosition(nn::math::VEC3* out)
 
 // 0x005C3D1C (name is ours)
 // the position of an item in the left hand of the player (the bone with the offset of AcPlayer::GetHandItemOffset)
-bool PlayerGetHandItemPosition(nn::math::VEC3* out, netgame::PlayerNo player)
+bool PlayerGetHandItemPosition(ssys::ma::Vec3* out, netgame::PlayerNo player)
 {
     if (out == NULL) {
         return false;
@@ -2314,7 +2365,7 @@ bool PlayerGetHandItemPosition(nn::math::VEC3* out, netgame::PlayerNo player)
     if (model == NULL) {
         return false;
     }
-    nn::math::VEC3 bone;
+    ssys::ma::Vec3 bone;
     model->GetBonePosition(&bone, model->m_BoneIndices[HumanModel::BONE_L_HAND], true);
     bone.x += PLAYER_CONST_887A30;
     bone.y += PLAYER_CONST_887A34;
@@ -2417,7 +2468,11 @@ bool PlayerIsFishing()
 bool PlayerIsEnterConnectionStair(u8 player)
 {
     AcPlayer* actor = PlayerGetActor(static_cast<netgame::PlayerNo>(player), false);
-    return actor != NULL && actor->m_CurrentAction == PlayerAction::ENTER_CONNECTION_STAIR;
+    bool isEnterConnectionStair = false;
+    if (actor != NULL && actor->m_CurrentAction == PlayerAction::ENTER_CONNECTION_STAIR) {
+        isEnterConnectionStair = true;
+    }
+    return isEnterConnectionStair;
 }
 
 // 0x005C401C (name after the address)
@@ -2534,7 +2589,7 @@ void PlayerTakeOffDesign(s32 slot)
 
 // 0x005C43D4 (name is ours)
 // the own player holds the tree of the ceremony (AcPlayer::StartCeremonyTreeHold; not while swimming)
-bool PlayerStartCeremonyTreeHold(const math::Angle16* angle, const nn::math::VEC3* position)
+bool PlayerStartCeremonyTreeHold(const math::Angle16* angle, const ssys::ma::Vec3* position)
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MAX, false);
     if (actor == NULL) {
@@ -2588,7 +2643,7 @@ void PlayerSetState(u32 no, const PlayerState* state)
 // 0x005C45E8 (name is ours)
 f32 PlayerGetHeightRatio()
 {
-    const nn::math::VEC3* position = PlayerGetPositionForCamera();
+    const ssys::ma::Vec3* position = PlayerGetPositionForCamera();
     if (position == NULL) {
         return 0.0f;
     }
@@ -2605,7 +2660,7 @@ f32 PlayerGetHeightRatio()
 // 0x005C46D4 (name is ours)
 // the own player is put at position with the rotation angle around y (the positions of the last frames, of the bones
 // and on the map with it)
-bool PlayerSetPosition(const nn::math::VEC3* position, math::Angle16 angle)
+bool PlayerSetPosition(const ssys::ma::Vec3* position, math::Angle16 angle)
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MAX, false);
     if (actor == NULL) {
@@ -2694,7 +2749,7 @@ bool PlayerCanUseReaction()
             return true;
         }
         const AcPlayer::ActionEmoticon* data = actor->m_State.GetActionData<AcPlayer::ActionEmoticon>();
-        if (data->emoticon != EMOTICON_SHRUNK_FUNK_SHUFFLE || actor->m_Unknown5BA[5] != 0) {
+        if (data->emoticon != EMOTICON_SHRUNK_FUNK_SHUFFLE || !actor->m_Unknown5BA[5].IsDone()) {
             return false;
         }
         return true;
@@ -2736,12 +2791,12 @@ bool PlayerCanUseReaction()
     actor = PlayerGetActorEntry(netgame::PLAYER_NO_MAX, false);
     if (actor != NULL) {
         if (actor->m_CurrentAction == PlayerAction::EMOTICON) {
-            if (actor->m_Unknown5BA[5] == 0 &&
+            if (actor->m_Unknown5BA[5].IsDone() &&
                 actor->m_State.GetActionData<AcPlayer::ActionEmoticon>()->emoticon == EMOTICON_SHRUNK_FUNK_SHUFFLE) {
                 return true;
             }
         } else if (actor->m_CurrentAction == PlayerAction::UNKNOWN_227) {
-            if (actor->m_Unknown5BA[3] == 0) {
+            if (actor->m_Unknown5BA[3].IsDone()) {
                 return true;
             }
         }
@@ -2800,7 +2855,7 @@ bool PlayerReplaceHeldItems0(const SvFgName* item)
 }
 
 // 0x005C4D0C (name is ours)
-bool PlayerStartCeremonyTreePut(const nn::math::VEC3* position, const math::Angle16* angle, u8 isNoTalk)
+bool PlayerStartCeremonyTreePut(const ssys::ma::Vec3* position, const math::Angle16* angle, u8 isNoTalk)
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MAX, false);
     if (actor == NULL) {
@@ -2941,7 +2996,10 @@ bool PlayerIsSittingInBoat(netgame::PlayerNo player)
     if (actor->m_CurrentAction != PlayerAction::SIT_TALK) {
         return false;
     }
-    return actor->m_State.flags.Test(PlayerState::FLAG_SITTING_BOAT);
+    if (actor->m_State.flags.Test(PlayerState::FLAG_SITTING_BOAT)) {
+        return true;
+    }
+    return false;
 }
 
 // 0x005C50C0 (name is ours)
@@ -3372,7 +3430,7 @@ void PlayerSetArrivalType(u8 type)
 }
 
 // 0x005C5DF8 (name is ours)
-bool PlayerStartFtrChairSitdownPrepare(const nn::math::VEC3* position, math::Angle16 angle, u8 side, u8 isStrc)
+bool PlayerStartFtrChairSitdownPrepare(const ssys::ma::Vec3* position, math::Angle16 angle, u8 side, u8 isStrc)
 {
     if (!PlayerCanStartPoseTalk(PLAYER_TALK_POSE_STAND | PLAYER_TALK_POSE_NET, false)) {
         return false;
@@ -3680,10 +3738,10 @@ bool Func5C68C8()
     if (flags1 & UnknownAAEAD4::FLAG1_UNKNOWN_1) {
         return false;
     }
-    if (actor->m_Unknown5BA[1] != 0) {
+    if (!actor->m_Unknown5BA[1].IsDone()) {
         return false;
     }
-    if ((flags1 & UnknownAAEAD4::FLAG1_UNKNOWN_2) || actor->m_Unknown5BA[2] != 0) {
+    if ((flags1 & UnknownAAEAD4::FLAG1_UNKNOWN_2) || !actor->m_Unknown5BA[2].IsDone()) {
         return false;
     }
     if (actor->m_ActionFlags.Test(AcPlayer::ACTION_FLAG_IS_ARRIVED)) {
@@ -3931,7 +3989,7 @@ void Func5C4E10(u32 value)
     if (isSet && value != 0) {
         AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
         if (player != NULL) {
-            player->m_Unknown5BA[2] = value;
+            player->m_Unknown5BA[2].Set(value);
         }
     }
 }
@@ -4053,14 +4111,22 @@ void PlayerClearHeightValues()
 bool PlayerIsRodFishShow(netgame::PlayerNo player)
 {
     AcPlayer* actor = PlayerGetActor(player, false);
-    return actor != NULL && actor->m_CurrentAction == PlayerAction::ROD_FISH_SHOW;
+    bool isRodFishShow = false;
+    if (actor != NULL && actor->m_CurrentAction == PlayerAction::ROD_FISH_SHOW) {
+        isRodFishShow = true;
+    }
+    return isRodFishShow;
 }
 
 // 0x005C72F0 (name is ours)
 bool PlayerIsResetCenterVoiceRecognition()
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
-    return actor != NULL && actor->m_CurrentAction == PlayerAction::RESET_CENTER_VOICE_RECOGNITION;
+    bool isResetCenterVoiceRecognition = false;
+    if (actor != NULL && actor->m_CurrentAction == PlayerAction::RESET_CENTER_VOICE_RECOGNITION) {
+        isResetCenterVoiceRecognition = true;
+    }
+    return isResetCenterVoiceRecognition;
 }
 
 // 0x005C7320 (name is ours)
@@ -4090,7 +4156,7 @@ void PlayerMakeState(PlayerState* out, netgame::PlayerNo player, u8 stage, const
 }
 
 // 0x005C7580 (name is ours)
-bool PlayerStartPostOpen2(const nn::math::VEC3* position, math::Angle16 angle)
+bool PlayerStartPostOpen2(const ssys::ma::Vec3* position, math::Angle16 angle)
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (actor == NULL) {
@@ -4123,7 +4189,7 @@ bool PlayerIsBoatSitting(netgame::PlayerNo player)
 }
 
 // 0x005C7858 (name is ours)
-bool PlayerStartPostClose2(const nn::math::VEC3* position, math::Angle16 angle, u8 unknown)
+bool PlayerStartPostClose2(const ssys::ma::Vec3* position, math::Angle16 angle, u8 unknown)
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (actor == NULL) {
@@ -4240,10 +4306,8 @@ SvPlayerHouse* PlayerGetOwnHouse2()
 bool PlayerIsAnimationDone()
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
-    if (actor == NULL || actor->m_CurrentAction != PlayerAction::ANIMATION) {
-        return true;
-    }
-    return actor->m_Model.IsAnimFinished(actor->m_Model.IsArmAnimPlaying());
+    return actor == NULL || actor->m_CurrentAction != PlayerAction::ANIMATION ||
+        actor->m_Model.IsAnimFinished(actor->m_Model.IsArmAnimPlaying());
 }
 
 // 0x005C7D28 (name is ours)
@@ -4412,9 +4476,12 @@ bool PlayerStartCockroachesGoneAnnouncement()
     if (actor == NULL) {
         return false;
     }
-    return actor->StartAnnouncement(AcPlayer::ANNOUNCEMENT_FILE_SYS_PLAYER, SYS_PLAYER_COCKROACHES_GONE,
+    if (actor->StartAnnouncement(AcPlayer::ANNOUNCEMENT_FILE_SYS_PLAYER, SYS_PLAYER_COCKROACHES_GONE,
                                     HumanAnimName::LOAN_COMPLETE_1, 0, &SvFgName::s_Empty, 0, 1, 1,
-                                    static_cast<u8>(PLAYER_CONST_887ABC), 0);
+                                    static_cast<u8>(PLAYER_CONST_887ABC), 0)) {
+        return true;
+    }
+    return false;
 }
 
 // 0x005C83F0 (name after the address)
@@ -4458,7 +4525,10 @@ PlayerState* PlayerUpdateStateAt(u32 player, u32 stage, const nn::math::VEC3_* p
 bool PlayerAllowBoatGetUp()
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
-    if (actor == NULL || actor->m_CurrentAction != PlayerAction::BOAT_SITTING) {
+    if (actor == NULL) {
+        return false;
+    }
+    if (actor->m_CurrentAction != PlayerAction::BOAT_SITTING) {
         return false;
     }
     actor->m_ActionFlags.Clear(AcPlayer::ACTION_FLAG_UNKNOWN_50);
@@ -4518,7 +4588,7 @@ bool PlayerRequestItemAnnouncement(u8 file, u8 message, u16 anim, const SvFgName
 }
 
 // 0x005C87AC (name is ours)
-bool PlayerGetPositionAndAngle(nn::math::VEC3* position, math::Angle16* angle, u8 player, bool isAny)
+bool PlayerGetPositionAndAngle(ssys::ma::Vec3* position, math::Angle16* angle, u8 player, bool isAny)
 {
     AcPlayer* actor = PlayerGetActor(static_cast<netgame::PlayerNo>(player), isAny);
     if (actor == NULL) {
@@ -4572,20 +4642,32 @@ bool PlayerDisappearIfControlled()
 bool PlayerIsTransactionPassItemShown()
 {
     AcPlayer* actor = PlayerGetActor(netgame::PLAYER_NO_MAX, true);
-    if (actor == NULL || actor->m_CurrentAction != PlayerAction::TRANSACTION_PASS) {
+    if (actor == NULL) {
         return false;
     }
-    return actor->m_ActionFlags.Test(AcPlayer::ACTION_FLAG_UNKNOWN_90);
+    if (actor->m_CurrentAction != PlayerAction::TRANSACTION_PASS) {
+        return false;
+    }
+    if (actor->m_ActionFlags.Test(AcPlayer::ACTION_FLAG_UNKNOWN_90)) {
+        return true;
+    }
+    return false;
 }
 
 // 0x005C8A5C (name is ours)
 bool PlayerIsTransactionReceive2Done()
 {
     AcPlayer* actor = PlayerGetActor(netgame::PLAYER_NO_MAX, true);
-    if (actor == NULL || actor->m_CurrentAction != PlayerAction::TRANSACTION_RECEIVE_2) {
+    if (actor == NULL) {
         return false;
     }
-    return actor->m_ActionFlags.Test(AcPlayer::ACTION_FLAG_UNKNOWN_89);
+    if (actor->m_CurrentAction != PlayerAction::TRANSACTION_RECEIVE_2) {
+        return false;
+    }
+    if (actor->m_ActionFlags.Test(AcPlayer::ACTION_FLAG_UNKNOWN_89)) {
+        return true;
+    }
+    return false;
 }
 
 // 0x005C8A98 (name is ours)
@@ -4594,7 +4676,7 @@ f32 PlayerGetCameraHeightRatio()
     // the camera heights of the ratios 1 and 0
     const f32 LOW = 48.1f;
     const f32 HIGH = 111.9f;
-    const nn::math::VEC3* position = PlayerGetPositionForCamera();
+    const ssys::ma::Vec3* position = PlayerGetPositionForCamera();
     if (position == NULL) {
         return 0.0f;
     }
@@ -4609,7 +4691,7 @@ f32 PlayerGetCameraHeightRatio()
 }
 
 // 0x005C8B84 (name is ours)
-bool PlayerIsSittingOnChair(nn::math::VEC3* position, netgame::PlayerNo player)
+bool PlayerIsSittingOnChair(ssys::ma::Vec3* position, netgame::PlayerNo player)
 {
     AcPlayer* actor = PlayerGetActor(player, true);
     if (actor == NULL || (actor->m_CurrentAction != PlayerAction::FTR_CHAIR_SITTING &&
@@ -4638,7 +4720,10 @@ bool PlayerStartChangeOutfitWithoutItems(u8 isCameraAngle, u8 isCounted)
     if (actor == NULL) {
         return false;
     }
-    return actor->StartChangeOutfitWithoutItems(isCameraAngle, true, false, isCounted);
+    if (actor->StartChangeOutfitWithoutItems(isCameraAngle, true, false, isCounted)) {
+        return true;
+    }
+    return false;
 }
 
 // 0x005C8CC4 (name is ours)
@@ -4778,13 +4863,13 @@ bool PlayerIsDanceDone()
     }
     switch (actor->m_CurrentAction) {
     case PlayerAction::EMOTICON:
-        if (actor->m_Unknown5BA[5] == 0 &&
+        if (actor->m_Unknown5BA[5].IsDone() &&
             actor->m_State.GetActionData<AcPlayer::ActionEmoticon>()->emoticon == EMOTICON_SHRUNK_FUNK_SHUFFLE) {
             return true;
         }
         break;
     case PlayerAction::UNKNOWN_227:
-        if (actor->m_Unknown5BA[3] == 0) {
+        if (actor->m_Unknown5BA[3].IsDone()) {
             return true;
         }
         break;
@@ -5031,7 +5116,7 @@ s32 PlayerGetBusyKind(bool isGetOffBoat)
 }
 
 // 0x005C61E4 (name is ours)
-bool PlayerStartShockedAtHoneycomb(const nn::math::VEC3* position)
+bool PlayerStartShockedAtHoneycomb(const ssys::ma::Vec3* position)
 {
     AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MAX, false);
     if (actor == NULL) {
@@ -5116,10 +5201,10 @@ f32 GetDoorEnterBrightness(u32 kind, bool isUnknown7, f32 frame)
     if (frame > end) {
         return 0.0f;
     }
-    if (frame < start) {
-        return 1.0f;
+    if (frame >= start) {
+        return CalcClampedRatio(frame, end, start);
     }
-    return CalcClampedRatio(frame, end, start);
+    return 1.0f;
 }
 
 // 0x005C7F08 (name is ours)
@@ -5150,7 +5235,10 @@ bool PlayerIsTransactionPassDone()
     if (actor->m_CurrentAction != PlayerAction::TRANSACTION_PASS) {
         return false;
     }
-    return actor->m_ActionFlags.Test(AcPlayer::ACTION_FLAG_UNKNOWN_89);
+    if (actor->m_ActionFlags.Test(AcPlayer::ACTION_FLAG_UNKNOWN_89)) {
+        return true;
+    }
+    return false;
 }
 
 // 0x005C7E24 (name is ours)
@@ -5163,7 +5251,7 @@ void PlayerStartTransactionPutaway(u8 kind, bool isTalkAfter)
 }
 
 // 0x005C7E58 (name is ours)
-void PlayerStartTransactionReceive(u8 kind, const nn::math::VEC3* target)
+void PlayerStartTransactionReceive(u8 kind, const ssys::ma::Vec3* target)
 {
     AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (player != NULL) {
@@ -5179,7 +5267,7 @@ void Func5C7E8C(u32 value)
     if (isSet && value != 0) {
         AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
         if (player != NULL) {
-            player->m_Unknown5BA[1] = value;
+            player->m_Unknown5BA[1].Set(value);
         }
     }
 }
@@ -5187,44 +5275,44 @@ void Func5C7E8C(u32 value)
 // 0x005C8918 (name is ours)
 SvFgName PlayerMakeDesignClothes(u32 slot, u32 clothesType)
 {
-    if (slot >= 10) {
+    if (slot < 10) {
+        SvPlayer* player = PlayerGetOwnSvPlayer();
+        if (player != NULL) {
+            const SvMyDesign* design = player->designs.GetDesign(slot);
+            if (clothesType > SvMyDesign::PATTERN_TYPE_SLEEVELESS_SHIRT) {
+                clothesType = design->GetClothesType();
+            }
+            SvFgName::Name id;
+            switch (clothesType) {
+            case SvMyDesign::PATTERN_TYPE_LONG_SLEEVE_DRESS:
+                id = SvFgName::NAME_CUSTOM_DESIGN_LONG_SLEEVE_DRESS;
+                break;
+            case SvMyDesign::PATTERN_TYPE_SHORT_SLEEVE_DRESS:
+                id = SvFgName::NAME_CUSTOM_DESIGN_SLEEVE_DRESS;
+                break;
+            case SvMyDesign::PATTERN_TYPE_SLEEVELESS_DRESS:
+                id = SvFgName::NAME_CUSTOM_DESIGN_TANK_DRESS;
+                break;
+            case SvMyDesign::PATTERN_TYPE_LONG_SLEEVE_SHIRT:
+                id = SvFgName::NAME_CUSTOM_DESIGN_LONG_SLEEVE_SHIRT;
+                break;
+            case SvMyDesign::PATTERN_TYPE_SHORT_SLEEVE_SHIRT:
+                id = SvFgName::NAME_CUSTOM_DESIGN_T_SHIRT_DISTORTED_SLEEVES;
+                break;
+            case SvMyDesign::PATTERN_TYPE_SLEEVELESS_SHIRT:
+                id = SvFgName::NAME_CUSTOM_DESIGN_TANK_SHIRT;
+                break;
+            default:
+                id = SvFgName::NAME_CUSTOM_DESIGN_T_SHIRT;
+                break;
+            }
+            SvFgName clothes(static_cast<SvFgName::ID>(id));
+            clothes.Func6BC46C(slot);
+            return clothes;
+        }
         return SvFgName::s_Empty;
     }
-    SvPlayer* player = PlayerGetOwnSvPlayer();
-    if (player == NULL) {
-        return SvFgName::s_Empty;
-    }
-    const SvMyDesign* design = player->designs.GetDesign(slot);
-    if (clothesType > SvMyDesign::PATTERN_TYPE_SLEEVELESS_SHIRT) {
-        clothesType = design->GetClothesType();
-    }
-    SvFgName::Name id;
-    switch (clothesType) {
-    case SvMyDesign::PATTERN_TYPE_LONG_SLEEVE_DRESS:
-        id = SvFgName::NAME_CUSTOM_DESIGN_LONG_SLEEVE_DRESS;
-        break;
-    case SvMyDesign::PATTERN_TYPE_SHORT_SLEEVE_DRESS:
-        id = SvFgName::NAME_CUSTOM_DESIGN_SLEEVE_DRESS;
-        break;
-    case SvMyDesign::PATTERN_TYPE_SLEEVELESS_DRESS:
-        id = SvFgName::NAME_CUSTOM_DESIGN_TANK_DRESS;
-        break;
-    case SvMyDesign::PATTERN_TYPE_LONG_SLEEVE_SHIRT:
-        id = SvFgName::NAME_CUSTOM_DESIGN_LONG_SLEEVE_SHIRT;
-        break;
-    case SvMyDesign::PATTERN_TYPE_SHORT_SLEEVE_SHIRT:
-        id = SvFgName::NAME_CUSTOM_DESIGN_T_SHIRT_DISTORTED_SLEEVES;
-        break;
-    case SvMyDesign::PATTERN_TYPE_SLEEVELESS_SHIRT:
-        id = SvFgName::NAME_CUSTOM_DESIGN_TANK_SHIRT;
-        break;
-    default:
-        id = SvFgName::NAME_CUSTOM_DESIGN_T_SHIRT;
-        break;
-    }
-    SvFgName clothes(static_cast<SvFgName::ID>(id));
-    clothes.Func6BC46C(slot);
-    return clothes;
+    return SvFgName::s_Empty;
 }
 
 // 0x005C8C40 (name is ours)
@@ -5237,7 +5325,10 @@ bool PlayerStartUseMedicine(u8 isCured)
     if (player->m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
         return false;
     }
-    return player->StartUseMedicine(isCured);
+    if (player->StartUseMedicine(isCured)) {
+        return true;
+    }
+    return false;
 }
 
 // the actions of the player (values and names after libgarden's PlayerAction::Name)
@@ -5292,7 +5383,7 @@ void PlayerOwnWork::Reset()
     announcement = PlayerAnnouncement();
     unk_0x18 = 27000;
     savedStateFlags2 = 0;
-    startInfo.ResetInline();
+    startInfo.Reset();
     date = time::GetFirstDate2();
     for (u32 i = 0; i < 2; i++) {
         storedInventories[i].Clear();
@@ -5370,7 +5461,7 @@ void PlayerStageWork::Reset()
         unitMarks[i].isSet = false;
     }
     for (u32 i = 0; i < BeanLandList::NUM; i++) {
-        beanLandList.positions[i] = nn::math::VEC3(0.0f, 0.0f, 0.0f);
+        beanLandList.positions[i] = ssys::ma::Vec3(0.0f, 0.0f, 0.0f);
         beanLandList.frames[i] = 0;
     }
     unk_0x1430 = VEC3_ZERO;
@@ -5425,12 +5516,6 @@ void PlayerStartInfo::Set(stage::Name name, u32 hostAction, u32 guestAction, con
     m_Positions[1] = position1;
     m_Positions[2] = position2;
     m_Positions[3] = position3;
-}
-
-// 0x005C03C0 (name is ours)
-void PlayerStartInfo::Reset()
-{
-    ResetInline();
 }
 
 // 0x002FEB28 (name is ours)

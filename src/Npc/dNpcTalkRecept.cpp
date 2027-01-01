@@ -291,25 +291,6 @@ inline void NpcTalkRecept::TalkCtrl::StartLookBody(u8 target)
     UpdateLookBody();
 }
 
-// (the code of EndEmoticons, whose result is not used)
-inline void NpcTalkRecept::TalkCtrl::EndEmoticonsInline()
-{
-    AcNpc* npc = m_pOwner->m_pNpc;
-    if (npc->m_Action.m_State == ACTION_EMOTICON && !npc->m_Action.m_IsInterruptible) {
-        npc->m_Action.RequestState12(0, 0, g_Unknown8816A4);
-    }
-    NpcTalkRecept** end = m_pOwner->m_Partners.m_pEnd;
-    for (NpcTalkRecept** it = m_pOwner->m_Partners.m_pBegin; it != end; ++it) {
-        if (*it == NULL) {
-            continue;
-        }
-        AcNpc* partner = (*it)->m_pNpc;
-        if (partner->m_Action.m_State == ACTION_EMOTICON && !partner->m_Action.m_IsInterruptible) {
-            partner->m_Action.RequestState12(0, 0, g_Unknown8816A4);
-        }
-    }
-}
-
 // 0x00230600 slot 0xFC | virtual slot, introduced by NpcTalkRecept
 void NpcTalkRecept::vf_0xFC()
 {
@@ -912,7 +893,7 @@ s32 NpcTalkRecept::EventJanken(libms::Flow*, const libms::FlowNodeEvent& node)
     node.GetParams(&low, &high);
     if (low == 0) {
         if (SetHook(&s_JankenHook)) {
-            m_pNpc->m_Action.RequestState13(0, HumanAnimName::JANKEN_POSE_1, 2, 0.0f, g_Unknown8816A4, 0);
+            m_pNpc->m_Action.RequestState13(0, HumanAnimName::JANKEN_POSE_1, 0.0f, g_Unknown8816A4, 2, 0);
         }
         PlayerStartJankenPose();
         return RESULT_DONE;
@@ -958,7 +939,7 @@ s32 NpcTalkRecept::EventAtch(libms::Flow*, const libms::FlowNodeEvent& node)
 void NpcTalkRecept::StartCamera(bool isFocus)
 {
     if (isFocus) {
-        const nn::math::VEC3* position = static_cast<const nn::math::VEC3*>(m_pNpc->vf_0x5C());
+        const ssys::ma::Vec3* position = static_cast<const ssys::ma::Vec3*>(m_pNpc->vf_0x5C());
         if (position != NULL) {
             camera::FocusOn(position);
         }
@@ -1102,7 +1083,7 @@ void NpcTalkRecept::OnEnd()
     }
     NpcTalkRecept** end = m_Partners.m_pEnd;
     for (NpcTalkRecept** it = m_Partners.m_pBegin; it != end; ++it) {
-        (*it)->m_TalkCtrl.EndEmoticonsInline();
+        (*it)->m_TalkCtrl.EndEmoticons();
     }
 }
 
@@ -1139,7 +1120,7 @@ bool NpcTalkRecept::UpdateJanken()
         if (!model->IsAnimFinished(HumanModel::ANIM_SLOT_BODY)) {
             return false;
         }
-        m_pNpc->m_Action.RequestState13(0, HumanAnimName::JANKEN_POSE_2, 2, 0.0f, g_Unknown8816A4, 0);
+        m_pNpc->m_Action.RequestState13(0, HumanAnimName::JANKEN_POSE_2, 0.0f, g_Unknown8816A4, 2, 0);
         return true;
     case HumanAnimName::JANKEN_HOI_1:
     case HumanAnimName::JANKEN_HOI_2:
@@ -1155,7 +1136,7 @@ bool NpcTalkRecept::UpdateAtch()
     switch (model->m_AnimIds[HumanModel::ANIM_SLOT_BODY]) {
     case HumanAnimName::ATCH_POSE_1:
         if (!m_pNpc->m_Action.IsRequested(ACTION_ANIM) && model->IsAnimFinished(HumanModel::ANIM_SLOT_BODY)) {
-            m_pNpc->m_Action.RequestState13(0, HumanAnimName::ATCH_POSE_2, 2, 0.0f, g_Unknown8816A4, 0);
+            m_pNpc->m_Action.RequestState13(0, HumanAnimName::ATCH_POSE_2, 0.0f, g_Unknown8816A4, 2, 0);
             return true;
         }
         return false;
@@ -1362,13 +1343,13 @@ s32 NpcTalkRecept::Branch97Janken(u32* index, const libms::FlowNodeBranch& node)
         *index = m_GameValue;
         switch (GetEventState()) {
         case 0:
-            m_pNpc->m_Action.RequestState13(0, HumanAnimName::JANKEN_HOI_1, 2, 0.0f, g_Unknown8816A4, 0);
+            m_pNpc->m_Action.RequestState13(0, HumanAnimName::JANKEN_HOI_1, 0.0f, g_Unknown8816A4, 2, 0);
             PlayerStartJankenHoi();
             NextEventState();
             return RESULT_WAIT;
         case 1:
             if (m_pNpc->m_pModel->IsAnimFinished(HumanModel::ANIM_SLOT_BODY)) {
-                m_pNpc->m_Action.RequestState13(0, HumanAnimName::JANKEN_HOI_2, 2, 0.0f, g_Unknown8816A4, 0);
+                m_pNpc->m_Action.RequestState13(0, HumanAnimName::JANKEN_HOI_2, 0.0f, g_Unknown8816A4, 2, 0);
                 return RESULT_DONE;
             }
             break;
@@ -1454,7 +1435,7 @@ void NpcTalkRecept::OnMessage(script::TalkLabel* message)
         return;
     }
     if (!m_TalkCtrl.m_Unknown16) {
-        const nn::math::VEC3* position = static_cast<const nn::math::VEC3*>(m_pSpeaker->m_pNpc->vf_0x5C());
+        const ssys::ma::Vec3* position = static_cast<const ssys::ma::Vec3*>(m_pSpeaker->m_pNpc->vf_0x5C());
         if (position != NULL) {
             camera::FocusOnUpdate(position);
         }
@@ -1523,7 +1504,8 @@ bool NpcTalkRecept::StartAtchHook()
     if (!SetHook(&s_AtchHook)) {
         return false;
     }
-    m_pNpc->m_Action.RequestState13(0, HumanAnimName::ATCH_POSE_1, 2, 0.0f, g_Unknown8816A4, 0);
+    AcNpc* npc = m_pNpc;
+    npc->m_Action.RequestState13(0, HumanAnimName::ATCH_POSE_1, 0.0f, g_Unknown8816A4, 2, 0);
     return true;
 }
 
@@ -1899,31 +1881,13 @@ bool NpcTalkRecept::SetStructureWord(u8 structure, u32 index)
     return true;
 }
 
-// (inline) the name of a villager
-inline bool NpcTalkRecept::SetVillagerIdWordInline(u16 villagerId, u32 index)
-{
-    script::TalkPhrase* phrase = GetPhrase();
-    if (phrase == NULL) {
-        return false;
-    }
-    const u8* table = event::g_UnknownA84AEC.table;
-    const u8* data = table != NULL && villagerId < VILLAGER_ID_NUM ? table + villagerId * VILLAGER_DATA_SIZE : NULL;
-    if (data == NULL) {
-        return false;
-    }
-    script::WordFix<9> word;
-    Func56E35C(&word, &villagerId);
-    phrase->SetWord2B8(word, index);
-    return true;
-}
-
 // 0x00239468 (name is ours)
 bool NpcTalkRecept::SetVillagerWord(const SvNpcRef* villager, u32 index)
 {
     if (!villager->Func302050()) {
         return false;
     }
-    return SetVillagerIdWordInline(villager->villagerId, index);
+    return SetVillagerIdWord(villager->villagerId, index);
 }
 
 // 0x00239538 (name is ours)
@@ -1972,13 +1936,25 @@ bool NpcTalkRecept::SetTownVillagerWord(s32 villager, u32 index)
     if (npc == NULL || !npc->npc.Func302050()) {
         return false;
     }
-    return SetVillagerIdWordInline(npc->npc.villagerId, index);
+    return SetVillagerIdWord(npc->npc.villagerId, index);
 }
 
 // 0x0023981C (name is ours)
 bool NpcTalkRecept::SetVillagerIdWord(u16 villagerId, u32 index)
 {
-    return SetVillagerIdWordInline(villagerId, index);
+    script::TalkPhrase* phrase = GetPhrase();
+    if (phrase == NULL) {
+        return false;
+    }
+    const u8* table = event::g_UnknownA84AEC.table;
+    const u8* data = table != NULL && villagerId < VILLAGER_ID_NUM ? table + villagerId * VILLAGER_DATA_SIZE : NULL;
+    if (data == NULL) {
+        return false;
+    }
+    script::WordFix<9> word;
+    Func56E35C(&word, &villagerId);
+    phrase->SetWord2B8(word, index);
+    return true;
 }
 
 // 0x002398C8 (name is ours)

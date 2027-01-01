@@ -5,7 +5,7 @@
 #include "Ac/dAcInsectCatcher.h"
 #include "Bs/dBsInsectFieldMgr.h"
 #include "netgame/netgame_Api.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 class SvFgName;
 namespace g3d {
@@ -99,7 +99,7 @@ public:
     // m_State changed (BsShowMgr, InsectCatcher::Catch)
     virtual void OnStateChanged(); // 0x002C3DE4 slot 0xAC
     // a player came near at position (BsInsectFieldMgr)
-    virtual void OnPlayerNear(const nn::math::VEC3* position, u8 player); // 0x002C3F44 slot 0xB0
+    virtual void OnPlayerNear(const ssys::ma::Vec3* position, u8 player); // 0x002C3F44 slot 0xB0
     // the value for BsInsectFieldMgr::NetInsectState::state
     virtual u32 GetNetStateValue(); // 0x002C3A8C slot 0xB4
     // BsInsectFieldMgr stops the insect when its net state was cleared
@@ -156,9 +156,9 @@ public:
     // the shadow fades by ratio / escapeFrames; true: it is gone
     bool FadeOutShadow(f32 ratio); // 0x002C3CF8
     // the insect is put at position (BsShowMgr: the left hand of the player that shows it)
-    void HoldAt(const nn::math::VEC3* position); // 0x002C3D24
+    void HoldAt(const ssys::ma::Vec3* position); // 0x002C3D24
     // a place function of the net tables (g_InsectNetPlaceFuncs, INSECT_ID_INVALID): the height and the rotation become 0
-    static void PlaceAtNetPosition(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // 0x002C3DE8
+    static void PlaceAtNetPosition(ssys::ma::Vec3* position, math::Angle16Vec3* rotation, u8 id); // 0x002C3DE8
     // the turn away from the threat (0 when nothing is near)
     s16 GetEscapeTurn() const; // 0x002C3E08
     // the catcher lets go of the insect

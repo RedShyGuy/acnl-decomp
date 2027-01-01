@@ -108,14 +108,14 @@ void InitializeShadows()
 }
 
 // 0x006EFAD8 (name is ours)
-void PutShadowLengthFirst(const nn::math::VEC3* position, s16 rotateY, bool isTurnedWithLight, u8 list, f32 length,
+void PutShadowLengthFirst(const ssys::ma::Vec3* position, s16 rotateY, bool isTurnedWithLight, u8 list, f32 length,
                           f32 scaleX, f32 scaleZ, f32 height, f32 alpha)
 {
     PutShadow(position, rotateY, isTurnedWithLight, list, scaleX, scaleZ, height, alpha, length);
 }
 
 // 0x006EFAF4 (name is ours)
-void PutShadow(const nn::math::VEC3* position, s16 rotateY, bool isTurnedWithLight, u8 list, f32 scaleX, f32 scaleZ,
+void PutShadow(const ssys::ma::Vec3* position, s16 rotateY, bool isTurnedWithLight, u8 list, f32 scaleX, f32 scaleZ,
                f32 height, f32 alpha, f32 length)
 {
     Shadow* shadow = TakeShadow(alpha);
@@ -145,7 +145,7 @@ void Shadow::AddToList()
 }
 
 // 0x006EFC58 (name is ours)
-void Shadow::SetOnGround(const nn::math::VEC3* position, s16 rotateY, bool isTurnedWithLight, u8 list, f32 scaleX,
+void Shadow::SetOnGround(const ssys::ma::Vec3* position, s16 rotateY, bool isTurnedWithLight, u8 list, f32 scaleX,
                          f32 scaleZ, f32 height)
 {
     SetParameters(this, scaleX, scaleZ, rotateY, isTurnedWithLight, list);
@@ -200,7 +200,7 @@ void Shadow::SetOnGround(const nn::math::VEC3* position, s16 rotateY, bool isTur
 }
 
 // 0x006EFEEC (name is ours)
-void PutTurnedShadow(const nn::math::VEC3* position, s16 curveAngle, bool isTurnedWithLight, u8 list, s16 rotateY,
+void PutTurnedShadow(const ssys::ma::Vec3* position, s16 curveAngle, bool isTurnedWithLight, u8 list, s16 rotateY,
                      f32 scaleX, f32 scaleZ, f32 offset, f32 alpha)
 {
     Shadow* shadow = TakeShadow(alpha);
@@ -226,7 +226,7 @@ Shadow* AllocShadow()
 }
 
 // 0x006F0028 (name is ours)
-void Shadow::SetTurned(const nn::math::VEC3* position, s16 curveAngle, bool isTurnedWithLight, u8 list, s16 rotateY,
+void Shadow::SetTurned(const ssys::ma::Vec3* position, s16 curveAngle, bool isTurnedWithLight, u8 list, s16 rotateY,
                        f32 scaleX, f32 scaleZ, f32 offset)
 {
     SetParameters(this, scaleX, scaleZ, rotateY, isTurnedWithLight, list);

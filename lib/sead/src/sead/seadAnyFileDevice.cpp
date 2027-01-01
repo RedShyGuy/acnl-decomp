@@ -272,7 +272,10 @@ s32 sead::AnyFileDevice::doGetLastRawError_() const
 // 0x0011D6F0 | nintendogs:bytes [tier A]
 bool sead::AnyFileDevice::pushBack(FileDevice* device)
 {
-    return mDeviceList.pushBack(device);
+    if (mDeviceList.pushBack(device)) {
+        return true;
+    }
+    return false;
 }
 
 // 0x0074AF54 | nintendogs:callgraph [tier A]

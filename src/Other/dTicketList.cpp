@@ -40,7 +40,7 @@ u32 TicketList::vf_0x2C()
     if (m_Selected == -1) {
         return 0;
     }
-    return PlayerIsOwnSaveValid() ? 3 : 5;
+    return !PlayerIsOwnSaveValid() ? 5 : 3;
 }
 
 // 0x001B7524 slot 0x34

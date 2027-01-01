@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "field/dFieldTypes.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 class Actor;
 class AcStrc;
@@ -21,8 +21,8 @@ u16 Func5CA378(u8 kind); // 0x005CA378
 bool Func6CD470(u8 kind); // 0x006CD470
 
 // two positions of other files (meanings unknown)
-extern nn::math::VEC3 g_Unknown998D5C;
-extern nn::math::VEC3 g_Unknown998DA4;
+extern ssys::ma::Vec3 g_Unknown998D5C;
+extern ssys::ma::Vec3 g_Unknown998DA4;
 // (before g_Unknown998C70 is cleared; meaning unknown)
 void Func3080D0(); // 0x003080D0
 // (functions of the module of the actor of the structure kind 89 and of the player house; meanings unknown)
@@ -33,14 +33,14 @@ void Func150438(AcStrc* strc); // 0x00150438 (ModuleOutdoor +0x054514)
 // the object index of the field at a unit (-1: none) / a structure kind is a building of Main Street? (meanings unknown)
 u32 Func5CAD4C(u8 kind); // 0x005CAD4C
 
-extern nn::math::VEC3 g_Unknown998D68;
+extern ssys::ma::Vec3 g_Unknown998D68;
 // tests of the town (meanings unknown)
 // (module functions of the structures; meanings unknown)
 f32 Func1503F8(AcStrc* strc); // 0x001503F8 (ModuleOutdoor +0x0540E8)
 void Func150400(Actor* actor); // 0x00150400 (ModuleOutdoor +0x03845C)
 
-extern nn::math::VEC3 g_Unknown998D74;
-extern nn::math::VEC3 g_Unknown998D80;
+extern ssys::ma::Vec3 g_Unknown998D74;
+extern ssys::ma::Vec3 g_Unknown998D80;
 // the field gets / loses a placed structure at a unit (for the player houses also 0x006CCB88 / 0x006CCED8; meanings unknown)
 void Func6CBFB8(s32 x, s32 z, u8 kind); // 0x006CBFB8
 void Func6CCB88(s32 x, s32 z, u8 kind); // 0x006CCB88
@@ -66,9 +66,9 @@ struct FieldRect;
 void Func6FB77C(const FieldRect* rect, FieldName field); // 0x006FB77C
 
 // the position of a structure (a module function)
-const nn::math::VEC3* Func150428(AcStrc* strc); // 0x00150428 (ModuleOutdoor +0x07E690)
+const ssys::ma::Vec3* Func150428(AcStrc* strc); // 0x00150428 (ModuleOutdoor +0x07E690)
 // a position of the structure for the camera (AcPlayer::StartFaceCutoutCamera takes its x when AcStrc::vf_0x90 is true)
-void Func1502C8(nn::math::VEC3* out, AcStrc* strc); // 0x001502C8 (ModuleOutdoor +0x07E698)
+void Func1502C8(ssys::ma::Vec3* out, AcStrc* strc); // 0x001502C8 (ModuleOutdoor +0x07E698)
 
 
 // the functions of AcStrc (ModuleOutdoor) and other structure classes of the modules, reached through the import thunks of
@@ -87,4 +87,4 @@ bool Func150418(AcStrc* strc); // 0x00150418 (ModuleExhibition +0x0017D8)
 struct SvExhibition;
 SvExhibition* Func537D80(); // 0x00537D80
 // the offset of the ticket machine from a town hall (a static function of the module)
-const nn::math::VEC3* Func150430(); // 0x00150430 (ModuleOutdoor +0x05C340)
+const ssys::ma::Vec3* Func150430(); // 0x00150430 (ModuleOutdoor +0x05C340)

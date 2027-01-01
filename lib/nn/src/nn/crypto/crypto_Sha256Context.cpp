@@ -54,9 +54,9 @@ size_t nn::crypto::Sha256Context::GetHashSize() const
 void nn::crypto::Sha256Context::InitializeWithState(const void* pState, u64 size)
 {
     u64 blockCount = size / BLOCK_SIZE;
-    m_BlockUsed = 0;
-    m_BlockCountLow = blockCount;
     m_BlockCountHigh = blockCount >> 32;
+    m_BlockCountLow = blockCount;
+    m_BlockUsed = 0;
     const u32* state = static_cast<const u32*>(pState);
     m_State[0] = ByteSwap32(state[0]);
     m_State[1] = ByteSwap32(state[1]);

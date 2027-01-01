@@ -10,11 +10,7 @@ nn::nex::DataStoreChangeMetaParamV1::~DataStoreChangeMetaParamV1()
 }
 
 // 0x007D55E4
-template <>
-void _Type_qvector<DDLClassMetaType<DataStoreChangeMetaParamV1> >::Add(Message* pMessage, const Type& vector)
-{
-    AddInline(pMessage, vector);
-}
+template void _Type_qvector<DDLClassMetaType<DataStoreChangeMetaParamV1> >::Add(Message* pMessage, const Type& vector);
 
 } // namespace nex
 } // namespace nn

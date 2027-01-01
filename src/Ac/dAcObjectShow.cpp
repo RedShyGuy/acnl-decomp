@@ -1,4 +1,5 @@
 #include "Ac/dAcObjectShow.h"
+#include "ssys/ma/dVec3.h"
 #include "math/dAngle16.h"
 #include "Particle/dParticleId.h"
 #include "sead/seadHeapMgr.h"
@@ -121,7 +122,7 @@ AcObjectShow::~AcObjectShow()
 }
 
 // 0x001F5BDC
-bool AcObjectShow::ShowAt(const SvFgName* item, const nn::math::VEC3* position, const nn::math::VEC3* scale,
+bool AcObjectShow::ShowAt(const SvFgName* item, const ssys::ma::Vec3* position, const ssys::ma::Vec3* scale,
                           s32 rotation, s32 rotationY, bool hasRotation)
 {
     if (m_DrawKind != DRAW_NONE) {
@@ -169,7 +170,7 @@ bool AcObjectShow::ShowAt(const SvFgName* item, const nn::math::VEC3* position, 
 }
 
 // 0x001F5D08
-bool AcObjectShow::PlaceItem(const SvFgName* item, const nn::math::VEC3* position, const nn::math::VEC3* scale,
+bool AcObjectShow::PlaceItem(const SvFgName* item, const ssys::ma::Vec3* position, const ssys::ma::Vec3* scale,
                              s32 rotation)
 {
     const item::Kind kind = item->GetKind();
@@ -199,7 +200,7 @@ void AcObjectShow::StartItemSound()
         sizeScale = GetFishSizeScale(size, m_Id);
     }
     // (the fish share the kind after the insects)
-    m_Audio.Start(static_cast<const nn::math::VEC3*>(&m_Position), m_IsInsect ? m_Id : item::INSECT_ID_NUM, sizeScale);
+    m_Audio.Start(static_cast<const ssys::ma::Vec3*>(&m_Position), m_IsInsect ? m_Id : item::INSECT_ID_NUM, sizeScale);
     m_Audio.SetIsIgnoreMaster(netgame::GetMyPlayerNo() == m_Player);
     m_Item = m_NextItem;
     m_StruggleTimer = 0;
@@ -212,7 +213,7 @@ void AcObjectShow::StartItemSound()
 }
 
 // 0x001F6418
-const nn::math::VEC3* AcObjectShow::GetShownPosition(u8* value)
+const ssys::ma::Vec3* AcObjectShow::GetShownPosition(u8* value)
 {
     if (value != NULL) {
         *value = 0;
@@ -221,13 +222,13 @@ const nn::math::VEC3* AcObjectShow::GetShownPosition(u8* value)
         if (value != NULL && (m_State == 4 || m_State == 5)) {
             *value = m_IsLanded;
         }
-        return static_cast<const nn::math::VEC3*>(&m_ShownPosition);
+        return static_cast<const ssys::ma::Vec3*>(&m_ShownPosition);
     }
     if (m_Link.pInsect != NULL) {
-        return static_cast<const nn::math::VEC3*>(&m_Link.pInsect->m_Position);
+        return static_cast<const ssys::ma::Vec3*>(&m_Link.pInsect->m_Position);
     }
     if (m_IsInsectPending && netgame::GetMyPlayerNo() == m_Player) {
-        return static_cast<const nn::math::VEC3*>(&m_Position);
+        return static_cast<const ssys::ma::Vec3*>(&m_Position);
     }
     return NULL;
 }
@@ -333,11 +334,11 @@ void AcObjectShow::UpdateState()
     switch (m_State) {
     case STATE_REEL_IN: {
         const netgame::PlayerNo player = static_cast<netgame::PlayerNo>(m_Player);
-        nn::math::VEC3 floatPosition;
+        ssys::ma::Vec3 floatPosition;
         if (ToolBank::GetFloatPositionOfPlayer(player, &floatPosition)) {
             const HumanModel* model = PlayerGetHumanModel(m_Player);
-            nn::math::VEC3 leftHand;
-            nn::math::VEC3 rightHand;
+            ssys::ma::Vec3 leftHand;
+            ssys::ma::Vec3 rightHand;
             if (model != NULL && model->GetBonePosition(&leftHand, model->m_BoneIndices[HumanModel::BONE_L_HAND], true) &&
                 model->GetBonePosition(&rightHand, model->m_BoneIndices[HumanModel::BONE_R_HAND], true)) {
                 const f32 floatX = floatPosition.x - m_StartPosition.x;
@@ -364,8 +365,8 @@ void AcObjectShow::UpdateState()
                 m_ShownPosition.z += m_HandOffset.z;
             }
         }
-        PlaceItem(&m_ShowItem, static_cast<const nn::math::VEC3*>(&m_ShownPosition),
-                  static_cast<const nn::math::VEC3*>(&m_ShowScale), m_Unknown352);
+        PlaceItem(&m_ShowItem, static_cast<const ssys::ma::Vec3*>(&m_ShownPosition),
+                  static_cast<const ssys::ma::Vec3*>(&m_ShowScale), m_Unknown352);
         break;
     }
     case STATE_REEL_IN_END:
@@ -386,11 +387,11 @@ void AcObjectShow::UpdateState()
         if (velocity <= MIN_VELOCITY_Y) {
             m_VelocityY = MIN_VELOCITY_Y;
         }
-        const bool isAtTarget = math::ChaseXZ(static_cast<nn::math::VEC3*>(&m_ShownPosition),
-                                              static_cast<const nn::math::VEC3*>(&m_TargetPosition), m_SpeedXZ);
+        const bool isAtTarget = math::ChaseXZ(static_cast<ssys::ma::Vec3*>(&m_ShownPosition),
+                                              static_cast<const ssys::ma::Vec3*>(&m_TargetPosition), m_SpeedXZ);
         if (isAtTarget) {
             const f32 surface =
-                FdInfo::GetSurfaceHeightEx(static_cast<const nn::math::VEC3&>(m_ShownPosition), FIELD_NAME_CURRENT);
+                FdInfo::GetSurfaceHeightEx(static_cast<const ssys::ma::Vec3&>(m_ShownPosition), FIELD_NAME_CURRENT);
             if (surface > m_ShownPosition.y) {
                 // landed
                 m_ShownPosition.y = surface;
@@ -415,14 +416,14 @@ void AcObjectShow::UpdateState()
                         break;
                     }
                     m_Audio.StartSound(sound);
-                    StartSplash(static_cast<const nn::math::VEC3*>(&m_ShownPosition));
+                    StartSplash(static_cast<const ssys::ma::Vec3*>(&m_ShownPosition));
                 } else {
                     // (eggs make no fish sound: the second sound object)
                     const item::Kind kind = m_ShowItem.GetKind();
                     if (kind == item::KIND_FISH_EGG || kind == item::KIND_DIVE_FISH_EGG) {
-                        m_Audio2.SetPosition(static_cast<const nn::math::VEC3*>(&m_ShownPosition));
+                        m_Audio2.SetPosition(static_cast<const ssys::ma::Vec3*>(&m_ShownPosition));
                         m_Audio2.StartSound(SE_OBJ_CMN_SPLASH_DOWN_S);
-                        StartSplash(static_cast<const nn::math::VEC3*>(&m_ShownPosition));
+                        StartSplash(static_cast<const ssys::ma::Vec3*>(&m_ShownPosition));
                     }
                 }
                 if (m_ShowItem.GetKind() == item::KIND_FISH) {
@@ -443,8 +444,8 @@ void AcObjectShow::UpdateState()
         }
         ssys::ma::ChaseDivide(reinterpret_cast<s16*>(&m_Rotation.y.value), angle, RELEASE_TURN_DIVISOR, RELEASE_TURN_MAX_STEP);
         const f32 scale = g_FishParams[m_Id].releaseScale;
-        const nn::math::VEC3 scales(scale, scale, scale);
-        PlaceItem(&m_ShowItem, static_cast<const nn::math::VEC3*>(&m_ShownPosition), &scales, rotation);
+        const ssys::ma::Vec3 scales(scale, scale, scale);
+        PlaceItem(&m_ShowItem, static_cast<const ssys::ma::Vec3*>(&m_ShownPosition), &scales, rotation);
         break;
     }
     case STATE_SHADOW: {
@@ -460,7 +461,7 @@ void AcObjectShow::UpdateState()
             m_State = STATE_NONE;
             return;
         }
-        MakeWorldCurveMatrix(&m_Matrix, static_cast<const nn::math::VEC3*>(&m_ShownPosition), m_Rotation.y);
+        MakeWorldCurveMatrix(&m_Matrix, static_cast<const ssys::ma::Vec3*>(&m_ShownPosition), m_Rotation.y);
         m_ViewCenter.x = m_Matrix.m[0][3];
         m_ViewCenter.y = m_Matrix.m[1][3];
         m_ViewCenter.z = m_Matrix.m[2][3];
@@ -553,7 +554,7 @@ bool AcObjectShow::ShowShadow()
     SetAnimSpeed(SHADOW_ANIM_SPEED);
     m_Alpha = SHADOW_ALPHA;
     m_ShownPosition.y =
-        AcFishFieldBase::GetSwimHeight(static_cast<const nn::math::VEC3&>(m_ShownPosition), static_cast<u8>(id));
+        AcFishFieldBase::GetSwimHeight(static_cast<const ssys::ma::Vec3&>(m_ShownPosition), static_cast<u8>(id));
     const math::Angle16 angle = m_Rotation.y;
     const f32 length = AcFishFieldBase::GetShadowLength(size) * SHADOW_LENGTH_SCALE;
     m_ShownPosition.x += length * nn::math::SinIdx(angle.value);
@@ -564,7 +565,7 @@ bool AcObjectShow::ShowShadow()
 }
 
 // 0x001F68B0
-void AcObjectShow::ReleaseFish(const SvFgName* item, const nn::math::VEC3* position, const nn::math::VEC3* target,
+void AcObjectShow::ReleaseFish(const SvFgName* item, const ssys::ma::Vec3* position, const ssys::ma::Vec3* target,
                                bool isFishShown)
 {
     m_Rotation.x.value = 0;
@@ -580,7 +581,7 @@ void AcObjectShow::ReleaseFish(const SvFgName* item, const nn::math::VEC3* posit
     const bool isSwimming = PlayerIsSwimming(static_cast<netgame::PlayerNo>(m_Player));
     if (isSwimming) {
         // (in front of the swimming player)
-        nn::math::VEC3 point = m_TargetPosition;
+        ssys::ma::Vec3 point = m_TargetPosition;
         const AcPlayer* player = PlayerGetActorEntry(static_cast<netgame::PlayerNo>(m_Player), false);
         if (player != NULL) {
             const math::Angle16 angle = player->m_Rotation.y;
@@ -608,7 +609,7 @@ void AcObjectShow::ReleaseFish(const SvFgName* item, const nn::math::VEC3* posit
             static const f32 s_ReleaseStep = FdInfo::UNIT_WORLD_SIZE_XF * 0.5f;
             const math::Angle16 angle = math::GetAngleY(&m_TargetPosition, position);
             for (s32 i = 0; i < RELEASE_STEP_NUM; i++) {
-                nn::math::VEC3 point = m_TargetPosition;
+                ssys::ma::Vec3 point = m_TargetPosition;
                 point.x += s_ReleaseStep * nn::math::SinIdx(angle.value);
                 point.z += s_ReleaseStep * nn::math::CosIdx(angle.value);
                 const f32 px = position->x - point.x;
@@ -637,7 +638,7 @@ void AcObjectShow::ReleaseFish(const SvFgName* item, const nn::math::VEC3* posit
                    m_ShowItem.GetKind() == item::KIND_DIVE_FISH;
     m_State = STATE_RELEASE;
     const f32 scale = g_FishParams[m_Id].releaseScale;
-    const nn::math::VEC3 scales(scale, scale, scale);
+    const ssys::ma::Vec3 scales(scale, scale, scale);
     PlaceItem(&m_ShowItem, position, &scales, 0);
     // the throw: at most 20 frames (a frame per three units of distance); the speed towards the target, the start speed
     // up and the gravity so that it comes down at the target
@@ -660,8 +661,8 @@ void AcObjectShow::ReleaseFish(const SvFgName* item, const nn::math::VEC3* posit
 }
 
 // 0x001F6E00
-void AcObjectShow::Show(const SvFgName* item, const nn::math::VEC3* position, s16 rotation, f32 scale,
-                        const nn::math::VEC3* offset)
+void AcObjectShow::Show(const SvFgName* item, const ssys::ma::Vec3* position, s16 rotation, f32 scale,
+                        const ssys::ma::Vec3* offset)
 {
     m_Rotation.x.value = 0;
     m_Rotation.y.value = 0;
@@ -670,7 +671,7 @@ void AcObjectShow::Show(const SvFgName* item, const nn::math::VEC3* position, s1
     m_ShowScale.x = scale;
     m_ShowScale.y = scale;
     m_ShowScale.z = scale;
-    if (PlaceItem(item, position, static_cast<const nn::math::VEC3*>(&m_ShowScale), rotation)) {
+    if (PlaceItem(item, position, static_cast<const ssys::ma::Vec3*>(&m_ShowScale), rotation)) {
         m_StartPosition = *position;
         m_ShownPosition = *position;
         m_ShownPosition.x += offset->x;
@@ -681,14 +682,14 @@ void AcObjectShow::Show(const SvFgName* item, const nn::math::VEC3* position, s1
         m_Unknown352 = rotation;
         m_HandOffsetZ = REEL_IN_OFFSET_Z;
     }
-    StartSplash(static_cast<const nn::math::VEC3*>(&m_ShownPosition));
+    StartSplash(static_cast<const ssys::ma::Vec3*>(&m_ShownPosition));
 }
 
 // 0x001F6F1C (name is ours)
 void AcObjectShow::ShowInHand()
 {
     const HumanModel* model = PlayerGetHumanModel(m_Player);
-    nn::math::VEC3 hand;
+    ssys::ma::Vec3 hand;
     if (model != NULL && model->GetBonePosition(&hand, model->m_BoneIndices[HumanModel::BONE_L_HAND], true)) {
         m_ShownPosition.x = hand.x;
         m_ShownPosition.y = hand.y;
@@ -698,8 +699,8 @@ void AcObjectShow::ShowInHand()
         m_ShownPosition.y += m_HandOffset.y;
         m_ShownPosition.z += m_HandOffset.z;
     }
-    PlaceItem(&m_ShowItem, static_cast<const nn::math::VEC3*>(&m_ShownPosition),
-              static_cast<const nn::math::VEC3*>(&m_ShowScale), m_Unknown352);
+    PlaceItem(&m_ShowItem, static_cast<const ssys::ma::Vec3*>(&m_ShownPosition),
+              static_cast<const ssys::ma::Vec3*>(&m_ShowScale), m_Unknown352);
 }
 
 // 0x001F6FD0 (name is ours)
@@ -709,7 +710,7 @@ void AcObjectShow::CreateInsect()
         return;
     }
     const u32 arg = AcObjectBase::MakeCreateArg(m_Id, 0, 0, 1, netgame::GetMyPlayerNo() == m_Player);
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     math::Angle16 angle;
     angle.value = 0;
     PlayerGetPositionAndAngle(&position, &angle, m_Player, true);
@@ -730,7 +731,7 @@ void AcObjectShow::CreateInsect()
 }
 
 // 0x001F7114 (name is ours)
-bool AcObjectShow::PlaceModel(const SvFgName* item, const nn::math::VEC3* position, const nn::math::VEC3* scale,
+bool AcObjectShow::PlaceModel(const SvFgName* item, const ssys::ma::Vec3* position, const ssys::ma::Vec3* scale,
                               s32 rotation)
 {
     if (!SetupModel(item, true)) {
@@ -790,7 +791,7 @@ void AcObjectShow::UpdateItemSound(bool isRestart)
 }
 
 // 0x001F736C (name is ours)
-void AcObjectShow::StartSplash(const nn::math::VEC3* position)
+void AcObjectShow::StartSplash(const ssys::ma::Vec3* position)
 {
     const u8 size = AcFishCommon::GetShadowSize(static_cast<u8>(m_Id));
     u32 effect = PARTICLE_CGU_WATER_S;
@@ -809,14 +810,14 @@ void AcObjectShow::StartSplash(const nn::math::VEC3* position)
     // 0x0094EEA8 (guard 0x0094EEA4)
     static const math::Angle16Vec3 s_SplashRotate = ANGLE16_VEC3_ZERO;
     const f32 splashScale = s_SplashScales[size];
-    const nn::math::VEC3 scale(splashScale, splashScale, splashScale);
+    const ssys::ma::Vec3 scale(splashScale, splashScale, splashScale);
     if (SeadParticle::Start(&m_Particle, effect, position, &s_SplashRotate, &scale, true, 0)) {
         m_Particle.SetPtclCallback(SplashLandCallback, -1);
     }
 }
 
 // 0x001F7490
-bool AcObjectShow::ReleaseInsect(const SvFgName* item, const nn::math::VEC3* position)
+bool AcObjectShow::ReleaseInsect(const SvFgName* item, const ssys::ma::Vec3* position)
 {
     m_Rotation.x.value = 0;
     m_Rotation.y.value = 0;
@@ -940,7 +941,7 @@ oml::framework::Result AcObjectShow::Initialize()
     m_Allocator.CreateExpHeap(HEAP_SIZE, HeapInit::s_pStageHeap, "AcObjectShow", sead::Heap::HEAP_DIRECTION_FORWARD,
                               false);
     m_IsModelLoaded = 0;
-    m_Audio2.Start(static_cast<const nn::math::VEC3*>(&m_Position), item::INSECT_ID_NUM, 1.0f);
+    m_Audio2.Start(static_cast<const ssys::ma::Vec3*>(&m_Position), item::INSECT_ID_NUM, 1.0f);
     return oml::framework::RESULT_SUCCESS;
 }
 
@@ -968,7 +969,7 @@ oml::framework::Result AcObjectShow::Calc()
         UpdateState();
     }
     if (!m_Item.IsEmpty()) {
-        m_Audio.SetPosition(static_cast<const nn::math::VEC3*>(&m_Position));
+        m_Audio.SetPosition(static_cast<const ssys::ma::Vec3*>(&m_Position));
     }
     return oml::framework::RESULT_SUCCESS;
 }

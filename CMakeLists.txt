@@ -15,6 +15,12 @@ endif()
 
 project(acnl_decomp LANGUAGES C CXX ASM)
 
+# CMake's own flags add --depend_single_line, which writes a broken list for --multifile (only the headers of the
+# first file are found): without it every file of a group gets its own rules
+foreach(lang C CXX)
+    set(CMAKE_DEPFILE_FLAGS_${lang} "--depend=<DEP_FILE> --no_depend_system_headers")
+endforeach()
+
 # compile_commands.json in the build directory (for IDEs)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 

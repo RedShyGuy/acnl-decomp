@@ -33,8 +33,7 @@ nn::nex::qResult nn::nex::HttpClient::Start(nn::nex::CallContext* pContext, cons
         pJob->ReleaseRef();
         return qResult(RESULT_CALL_FAILED);
     }
-    Core* pCore = Core::GetInstance();
-    (pCore != NULL ? pCore->m_pScheduler : NULL)->Queue(pJob, false);
+    Core::GetScheduler()->Queue(pJob, false);
     return qResult(qResult::SUCCESS);
 }
 

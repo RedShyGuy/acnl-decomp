@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "ssys/ma/dVec3.h"
 #include "netgame/netgame_Api.h"
 #include "Ac/dAcNpcSp.h"
 #include "shopfollower/dShopFollower.h"
@@ -122,12 +123,12 @@ public:
     bool Func1BF350(); // 0x001BF350
     // where the NPC walks: next to the unit of the player in the shop area, or back to the home unit (isNewSearch: the
     // path is searched again)
-    nn::math::VEC3 GetWalkTarget(bool isNewSearch); // 0x001BF450
+    ssys::ma::Vec3 GetWalkTarget(bool isNewSearch); // 0x001BF450
 
     u8 m_1DD4;                           // 0x1DD4 (vf_0x18C)
     u8 m_1DD5;                           // 0x1DD5 (1)
     u8 _1DD6[2];
-    nn::math::VEC3 m_WalkTarget;         // 0x1DD8 (Func1BF120)
+    ssys::ma::Vec3 m_WalkTarget;         // 0x1DD8 (Func1BF120)
     s32 m_1DE4;                          // 0x1DE4 (2)
     s8 m_TransitionHandle;               // 0x1DE8 (-1: none)
     bool m_IsPlayerInArea;               // 0x1DE9 (Func1BF350)

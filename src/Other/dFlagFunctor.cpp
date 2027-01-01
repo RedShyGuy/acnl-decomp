@@ -1,4 +1,5 @@
 #include "Other/dFlagFunctor.h"
+#include "ssys/ma/dVec3.h"
 #include "nn/nstd/nstd_String.h"
 #include "Bs/dBsCamera.h"
 #include "Bs/dBsGrRenderer.h"
@@ -70,13 +71,13 @@ inline sead::Heap* GetHeap(ssys::ma::Allocator* allocator)
 }
 
 // the normals of a point from its neighbours (the point itself at the edges)
-inline void CalcNormal(nn::math::VEC3* normal, nn::math::VEC3* backNormal, const nn::math::VEC3* positions,
+inline void CalcNormal(ssys::ma::Vec3* normal, ssys::ma::Vec3* backNormal, const ssys::ma::Vec3* positions,
                                      s32 index, s32 left, s32 right, s32 top, s32 bottom)
 {
-    const nn::math::VEC3& pointTop = positions[index + top * FlagFunctor::SIDE_NUM];
-    const nn::math::VEC3& pointBottom = positions[index + bottom * FlagFunctor::SIDE_NUM];
-    const nn::math::VEC3& pointLeft = positions[index + left];
-    const nn::math::VEC3& pointRight = positions[index + right];
+    const ssys::ma::Vec3& pointTop = positions[index + top * FlagFunctor::SIDE_NUM];
+    const ssys::ma::Vec3& pointBottom = positions[index + bottom * FlagFunctor::SIDE_NUM];
+    const ssys::ma::Vec3& pointLeft = positions[index + left];
+    const ssys::ma::Vec3& pointRight = positions[index + right];
     const f32 ax = pointTop.x - pointBottom.x;
     const f32 ay = pointTop.y - pointBottom.y;
     const f32 az = pointTop.z - pointBottom.z;
@@ -177,7 +178,7 @@ bool FlagFunctor::CreateModel(nw::gfx::res::ResSceneObject resource, ssys::ma::A
 }
 
 // 0x001C88C8 (name is ours)
-void FlagFunctor::Update(const nn::math::MTX34& matrix, const nn::math::VEC3& wind)
+void FlagFunctor::Update(const nn::math::MTX34& matrix, const ssys::ma::Vec3& wind)
 {
     const f32 oldX = m_Matrix.m[0][3];
     const f32 oldY = m_Matrix.m[1][3];
@@ -188,7 +189,7 @@ void FlagFunctor::Update(const nn::math::MTX34& matrix, const nn::math::VEC3& wi
         return;
     }
 
-    nn::math::VEC3 move(matrix.m[0][3], matrix.m[1][3], matrix.m[2][3]);
+    ssys::ma::Vec3 move(matrix.m[0][3], matrix.m[1][3], matrix.m[2][3]);
     move.x -= oldX;
     move.y -= oldY;
     move.z -= oldZ;
@@ -201,33 +202,33 @@ void FlagFunctor::Update(const nn::math::MTX34& matrix, const nn::math::VEC3& wi
 
     const s32 old = m_Buffer;
     m_Buffer = old == 0 ? 1 : 0;
-    const nn::math::VEC3* oldPositions = m_Positions[old];
-    const nn::math::VEC3* oldNormals = m_Normals[old];
-    nn::math::VEC3* positions = m_Positions[m_Buffer];
-    nn::math::VEC3* normals = m_Normals[m_Buffer];
-    nn::math::VEC3* backNormals = m_BackNormals[m_Buffer];
+    const ssys::ma::Vec3* oldPositions = m_Positions[old];
+    const ssys::ma::Vec3* oldNormals = m_Normals[old];
+    ssys::ma::Vec3* positions = m_Positions[m_Buffer];
+    ssys::ma::Vec3* normals = m_Normals[m_Buffer];
+    ssys::ma::Vec3* backNormals = m_BackNormals[m_Buffer];
 
     // the wind and the gravity in the space of the flag
     m_Wind.x = wind.x;
     m_Wind.y = wind.y;
     m_Wind.z = wind.z;
-    const nn::math::VEC3 moveWind(move.x * MOVE_WIND_FACTOR, move.y * MOVE_WIND_FACTOR, move.z * MOVE_WIND_FACTOR);
+    const ssys::ma::Vec3 moveWind(move.x * MOVE_WIND_FACTOR, move.y * MOVE_WIND_FACTOR, move.z * MOVE_WIND_FACTOR);
     m_Wind.x -= moveWind.x;
     m_Wind.y -= moveWind.y;
     m_Wind.z -= moveWind.z;
     sead::Vector3CalcCtr<f32>::rotate(m_Wind, inverse, m_Wind);
-    nn::math::VEC3 gravity(0.0f, GRAVITY, 0.0f);
+    ssys::ma::Vec3 gravity(0.0f, GRAVITY, 0.0f);
     sead::Vector3CalcCtr<f32>::rotate(gravity, inverse, gravity);
 
-    std::memcpy(positions, oldPositions, POINT_NUM * sizeof(nn::math::VEC3));
-    std::memcpy(normals, oldNormals, POINT_NUM * sizeof(nn::math::VEC3));
+    std::memcpy(positions, oldPositions, POINT_NUM * sizeof(ssys::ma::Vec3));
+    std::memcpy(normals, oldNormals, POINT_NUM * sizeof(ssys::ma::Vec3));
     for (s32 row = 0; row < SIDE_NUM; row++) {
         for (s32 column = 0; column < SIDE_NUM; column++) {
             const s32 index = column + row * SIDE_NUM;
             f32 forceX = VEC3_ZERO.x;
             f32 forceY = VEC3_ZERO.y;
             f32 forceZ = VEC3_ZERO.z;
-            const nn::math::VEC3& point = oldPositions[index];
+            const ssys::ma::Vec3& point = oldPositions[index];
             const s32 left = column == 0 ? 0 : -1;
             const s32 right = column == SIDE_NUM - 1 ? 0 : 1;
             const s32 top = row == 0 ? 0 : -1;
@@ -239,8 +240,8 @@ void FlagFunctor::Update(const nn::math::MTX34& matrix, const nn::math::VEC3& wi
                         if (x == 0 && y == 0) {
                             continue;
                         }
-                        const nn::math::VEC3& neighbour = oldPositions[index + y * SIDE_NUM + x];
-                        nn::math::VEC3 direction(point.x, point.y, point.z);
+                        const ssys::ma::Vec3& neighbour = oldPositions[index + y * SIDE_NUM + x];
+                        ssys::ma::Vec3 direction(point.x, point.y, point.z);
                         direction.x -= neighbour.x;
                         direction.y -= neighbour.y;
                         direction.z -= neighbour.z;
@@ -265,10 +266,10 @@ void FlagFunctor::Update(const nn::math::MTX34& matrix, const nn::math::VEC3& wi
                     }
                 }
                 // the wind acts along the normal
-                const nn::math::VEC3& normal = oldNormals[index];
+                const ssys::ma::Vec3& normal = oldNormals[index];
                 const f32 pressure = m_Wind.x * normal.x + m_Wind.y * normal.y + m_Wind.z * normal.z;
-                const nn::math::VEC3 windForce(normal.x * pressure, normal.y * pressure, normal.z * pressure);
-                nn::math::VEC3& velocity = m_Velocities[index];
+                const ssys::ma::Vec3 windForce(normal.x * pressure, normal.y * pressure, normal.z * pressure);
+                ssys::ma::Vec3& velocity = m_Velocities[index];
                 velocity.x += forceX + gravity.x + windForce.x;
                 velocity.y += forceY + gravity.y + windForce.y;
                 velocity.z += forceZ + gravity.z + windForce.z;
@@ -294,15 +295,15 @@ void FlagFunctor::UpdateWave(const nn::math::MTX34& matrix)
     }
     const s32 old = m_Buffer;
     m_Buffer = old == 0 ? 1 : 0;
-    const nn::math::VEC3* oldPositions = m_Positions[old];
-    const nn::math::VEC3* oldNormals = m_Normals[old];
-    nn::math::VEC3* positions = m_Positions[m_Buffer];
-    nn::math::VEC3* normals = m_Normals[m_Buffer];
-    nn::math::VEC3* backNormals = m_BackNormals[m_Buffer];
-    std::memcpy(positions, oldPositions, POINT_NUM * sizeof(nn::math::VEC3));
-    std::memcpy(normals, oldNormals, POINT_NUM * sizeof(nn::math::VEC3));
+    const ssys::ma::Vec3* oldPositions = m_Positions[old];
+    const ssys::ma::Vec3* oldNormals = m_Normals[old];
+    ssys::ma::Vec3* positions = m_Positions[m_Buffer];
+    ssys::ma::Vec3* normals = m_Normals[m_Buffer];
+    ssys::ma::Vec3* backNormals = m_BackNormals[m_Buffer];
+    std::memcpy(positions, oldPositions, POINT_NUM * sizeof(ssys::ma::Vec3));
+    std::memcpy(normals, oldNormals, POINT_NUM * sizeof(ssys::ma::Vec3));
 
-    nn::math::VEC3 point(0.0f, 0.0f, 0.0f);
+    ssys::ma::Vec3 point(0.0f, 0.0f, 0.0f);
     for (s32 row = 0; row < SIDE_NUM; row++) {
         point.x = 0.0f;
         point.y = static_cast<f32>(row) * -POINT_DISTANCE;
@@ -314,7 +315,7 @@ void FlagFunctor::UpdateWave(const nn::math::MTX34& matrix)
             const u8 level = g_FlagWaveLevels[index];
             if (level != 0) {
                 const f32 amplitude = g_FlagWaveAmplitudes[level];
-                nn::math::VEC3& position = positions[index];
+                ssys::ma::Vec3& position = positions[index];
                 position.x = point.x;
                 position.y = point.y;
                 position.z = point.z;
@@ -446,8 +447,8 @@ void FlagFunctor::Initialize(ssys::ma::Allocator* allocator, const nn::math::MTX
     m_Wind.y = g_FlagWindMax.y * rate + g_FlagWindMin.y * (1.0f - rate);
     m_Wind.z = g_FlagWindMax.z * rate + g_FlagWindMin.z * (1.0f - rate);
 
-    const nn::math::VEC3 columnStep(POINT_DISTANCE, 0.0f, 0.0f);
-    const nn::math::VEC3 rowStep(0.0f, -POINT_DISTANCE, 0.0f);
+    const ssys::ma::Vec3 columnStep(POINT_DISTANCE, 0.0f, 0.0f);
+    const ssys::ma::Vec3 rowStep(0.0f, -POINT_DISTANCE, 0.0f);
     for (s32 row = 0; row < SIDE_NUM; row++) {
         for (s32 column = 0; column < SIDE_NUM; column++) {
             const s32 index = column + row * SIDE_NUM;
@@ -470,8 +471,8 @@ void FlagFunctor::Initialize(ssys::ma::Allocator* allocator, const nn::math::MTX
             }
         }
     }
-    std::memcpy(m_Positions[1], m_Positions[0], POINT_NUM * sizeof(nn::math::VEC3));
-    std::memcpy(m_Normals[1], m_Normals[0], POINT_NUM * sizeof(nn::math::VEC3));
+    std::memcpy(m_Positions[1], m_Positions[0], POINT_NUM * sizeof(ssys::ma::Vec3));
+    std::memcpy(m_Normals[1], m_Normals[0], POINT_NUM * sizeof(ssys::ma::Vec3));
     ssys::ma::FlushCache::AddEntry(reinterpret_cast<uptr>(this), sizeof(*this));
     m_Center.x = g_FlagCenter.x;
     m_Center.y = g_FlagCenter.y;
@@ -483,9 +484,9 @@ void FlagFunctor::Initialize(ssys::ma::Allocator* allocator, const nn::math::MTX
 void FlagFunctor::AddToScene()
 {
     if (m_Flags & FLAG_ENABLED) {
-        const nn::math::VEC3 center = m_Center;
+        const ssys::ma::Vec3 center = m_Center;
         const f32 radius = m_Radius;
-        nn::math::VEC3 position;
+        ssys::ma::Vec3 position;
         sead::Vector3CalcCtr<f32>::mul(position, m_Matrix, center);
         BsCamera* camera = BsCamera::s_pInstance;
         if (camera != NULL) {

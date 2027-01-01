@@ -3,7 +3,7 @@
 #include "decomp.h"
 #include "Camera/dCameraBase.h"
 #include "math/dAngle16.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 // Game functions that the game camera calls and that are not decompiled yet (names after the address where the
 // meaning is unknown, else ours).
@@ -11,7 +11,7 @@
 namespace math {
 // moves value towards target by the distance * scale (at most maxStep, at least minStep per component); the distance
 // that is left
-f32 ChaseScale(nn::math::VEC3* value, const nn::math::VEC3* target, f32 scale, f32 maxStep, f32 minStep); // 0x00566150
+f32 ChaseScale(ssys::ma::Vec3* value, const ssys::ma::Vec3* target, f32 scale, f32 maxStep, f32 minStep); // 0x00566150
 } // namespace math
 
 // the eased ratio 0..1 of a transition at time: it starts at start and ends at end, accelerates over the first accel

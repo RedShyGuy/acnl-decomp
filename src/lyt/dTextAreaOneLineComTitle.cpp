@@ -40,7 +40,7 @@ void lyt::TextAreaOneLineComTitle::vf_0x18()
     parts[0].overwriteAt(0, parts[1].getPart(0), ADDRESS_PART_LENGTH);
 
     // the typed text in parts of four characters
-    text.copy(sead::SafeStringBase<wchar_t>(sys::g_pTextBuffer));
+    text.copy(sead::SafeStringBase<wchar_t>(g_pTextBuffer));
     s32 length = text.getLength();
     if (length < 0) {
         length = 0;
@@ -83,7 +83,7 @@ void lyt::TextAreaOneLineComTitle::SetTitle()
 {
     s32 title = -1;
     s32 subtitle = -1;
-    switch (sys::g_KeyboardKind) {
+    switch (g_KeyboardKind) {
     case sys::KEYBOARD_KIND_YOUR_NAME:
         title = SYS_2D_UI_TITLE_YOUR_NAME;
         break;
@@ -187,7 +187,7 @@ void lyt::TextAreaOneLineComTitle::Setup(ssys::ma::lyt::ArcResAccReader* arcRead
     // the text box and its decoration of the kind
     nw::lyt::Pane* textPane = NULL;
     nw::lyt::Pane* decorPane = NULL;
-    switch (sys::g_KeyboardKind) {
+    switch (g_KeyboardKind) {
     case sys::KEYBOARD_KIND_YOUR_NAME:
     case sys::KEYBOARD_KIND_TOWN_NAME:
     case sys::KEYBOARD_KIND_NICKNAME:
@@ -269,9 +269,9 @@ void lyt::TextAreaOneLineComTitle::Setup(ssys::ma::lyt::ArcResAccReader* arcRead
     m_pTextBox = nw::lyt::DynamicCast<nw::lyt::TextBox>(textPane);
     const nw::lyt::Size size = m_pTextBox->m_Size;
     m_pTextBox->m_Size = nw::lyt::Size(size.width + 16.0f, size.height);
-    sys::g_LineNum = 1;
+    g_LineNum = 1;
     sys::GetLineManager()->m_LineNum = 1;
-    sys::GetLineManager()->Setup(m_pTextBox, sys::g_KeyboardParam.maxLength, false, m_pTextBox->m_Size.width - 16.0f);
+    sys::GetLineManager()->Setup(m_pTextBox, g_KeyboardParam.maxLength, false, m_pTextBox->m_Size.width - 16.0f);
     m_Writer.m_pFont = m_pTextBox->m_pFont;
     m_Writer.SetFontSize(m_pTextBox->m_FontSize.width, m_pTextBox->m_FontSize.height);
     m_Writer.m_LineSpace = m_pTextBox->m_LineSpace;
@@ -295,18 +295,19 @@ void lyt::TextAreaOneLineComTitle::Setup(ssys::ma::lyt::ArcResAccReader* arcRead
     }
 
     // the string buffer of the box: the characters that fit (estimated with narrow ones)
-    s32 length = static_cast<s32>(std::ceil(sys::GetLineManager()->m_Width / (GetCharWidth('i') + m_Writer.m_CharSpace)));
+    s32 length =
+        static_cast<s32>(std::ceil(sys::GetLineManager()->m_Width / (GetCharWidth('i') + m_Writer.m_CharSpace)));
     length *= GetLineNum();
-    if (length > sys::g_BufferSize - 1) {
-        length = sys::g_BufferSize - 1;
+    if (length > g_BufferSize - 1) {
+        length = g_BufferSize - 1;
     }
     m_pTextBox->AllocStringBuffer(static_cast<u16>(length), 0);
     m_TextColor = m_pTextBox->m_TextColors[0];
     LoadInitialText();
     if (m_pGuideTextBox != NULL) {
-        SetText(reinterpret_cast<const wchar_t*>(sys::g_KeyboardParam._unknown0x090), m_pGuideTextBox, false, 0, 0);
+        SetText(reinterpret_cast<const wchar_t*>(g_KeyboardParam._unknown0x090), m_pGuideTextBox, false, 0, 0);
     }
-    sys::g_pTextManager->SetCursor(sys::g_pTextManager->m_Length, true, true);
+    g_pTextManager->SetCursor(g_pTextManager->m_Length, true, true);
 }
 
 // 0x005095C4 slot 0x00

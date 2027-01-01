@@ -9,7 +9,7 @@
 #include "g3d/dResourceLoader.h"
 #include "mutil/dBaseResourceMgr.h"
 #include "nn/fnd/fnd_DateTime.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "ssys/ma/dHeapAllocator.h"
 
 // The sunshine of the room (an object of the module ModuleIndoor with the model "sunshine" of the ground file, on the
@@ -23,12 +23,12 @@ public:
     ~CharRoomSunshine(); // 0x00150138 (ModuleIndoor +0x0560EC)
 
     void Initialize(const void* model, g3d::ResourceLoader* textures, ssys::ma::HeapAllocator* allocator,
-                    const nn::math::VEC3* position, const nn::math::VEC3* scale, const s16* angle,
+                    const ssys::ma::Vec3* position, const ssys::ma::Vec3* scale, const s16* angle,
                     f32 height); // 0x001500F0 (ModuleIndoor +0x055CE4)
     void Finalize(); // 0x001500F8 (ModuleIndoor +0x05608C)
     void SetColor(const sead::Color4u8* color, u8 value); // 0x00150100 (ModuleIndoor +0x055CA0)
     void Draw(); // 0x00150120 (ModuleIndoor +0x055CD8)
-    void Calc(const nn::fnd::DateTimeParameters* date, const nn::math::VEC3* position,
+    void Calc(const nn::fnd::DateTimeParameters* date, const ssys::ma::Vec3* position,
               const s16* angle); // 0x00150128 (ModuleIndoor +0x055F98)
 
     // the date tests: whether the sunshine is shown at all, and which of the two places it takes (meaning of A/B unknown)
@@ -100,8 +100,8 @@ public:
     CharRoomFloor m_Floor;                                          // 0x35A0
     CharRoomWall m_Wall;                                            // 0x3850
     CharRoomLanding m_Landing;                                      // 0x3BE8
-    nn::math::VEC3 m_WallEPosition;                                 // 0x3F48 the bone pos_wallE
-    nn::math::VEC3 m_WallWPosition;                                 // 0x3F54 the bone pos_wallW
+    ssys::ma::Vec3 m_WallEPosition;                                 // 0x3F48 the bone pos_wallE
+    ssys::ma::Vec3 m_WallWPosition;                                 // 0x3F54 the bone pos_wallW
 };
 ASSERT_OFFSET(BsCharRoomViewMgr, m_IsResourceReady, 0x14);
 ASSERT_OFFSET(BsCharRoomViewMgr, m_ResourceMgr, 0x34);

@@ -1,4 +1,5 @@
 #include "Bs/dBsIndoorPlateMgr.h"
+#include "ssys/ma/dVec3.h"
 #include "Ac/dAcSimpleTalkBase.h"
 #include "Bs/dBsIndoorPlateMgrExtern.h"
 #include "Ac/dAcVersatileFlow.h"
@@ -39,7 +40,7 @@ const u8 MUSEUM_SHOP_STATE_OPEN = 1;
 inline AcSimpleTalkBase* CreateSign(ProcName proc, BsIndoorPlateMgr* parent, const nn::math::VEC3_& at,
                                            math::Angle16 rotationY, f32 range, f32 rangeSquare)
 {
-    nn::math::VEC3 position;
+    ssys::ma::Vec3 position;
     position.x = at.x;
     position.y = at.y;
     position.z = at.z;

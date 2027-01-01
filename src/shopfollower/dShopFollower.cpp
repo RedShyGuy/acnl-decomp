@@ -9,7 +9,7 @@
 #include <math.h>
 
 namespace {
-inline f32 LengthXZ(const nn::math::VEC3& v)
+inline f32 LengthXZ(const ssys::ma::Vec3& v)
 {
     return std::sqrt(v.x * v.x + v.z * v.z);
 }
@@ -29,7 +29,7 @@ ShopFollower::ShopFollower(AcNpc* npc) : m_pNpc(npc), m_HasTarget(false), m_Fram
 }
 
 // 0x0020A4FC
-bool ShopFollower::UpdateTarget(nn::math::VEC3* out, const nn::math::VEC3* position)
+bool ShopFollower::UpdateTarget(ssys::ma::Vec3* out, const ssys::ma::Vec3* position)
 {
     if (++m_Frames >= MAX_FRAMES) {
         return false;
@@ -46,7 +46,7 @@ bool ShopFollower::UpdateTarget(nn::math::VEC3* out, const nn::math::VEC3* posit
 }
 
 // 0x0020A5B0
-bool ShopFollower::SearchTarget(const nn::math::VEC3* from, const nn::math::VEC3* to, bool roadOnly)
+bool ShopFollower::SearchTarget(const ssys::ma::Vec3* from, const ssys::ma::Vec3* to, bool roadOnly)
 {
     BsNpcMgr* mgr = BsNpcMgr::s_pInstance;
     m_Frames = 0;

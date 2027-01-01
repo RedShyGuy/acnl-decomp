@@ -35,12 +35,6 @@ public:
     // ... after the kana before the cursor (all disabled without one)
     void UpdateConvertKeysForCursor(); // 0x004F58D4
 
-    static const char* s_LayoutName;
-    static const char* s_AnimN0S1;
-    static const char* s_AnimS1T0;
-    static const char* s_AnimI0;
-    static const char* s_CharLabels[KANA_LABEL_NUM];
-
     lyt::ObjectEx* m_pLayout;                         // 0x110
     ButtonBase* m_pButtons[KEY_MAX];                  // 0x114
     bool m_IsKeyVisible[KEY_MAX][KANA_LABEL_NUM];     // 0x214

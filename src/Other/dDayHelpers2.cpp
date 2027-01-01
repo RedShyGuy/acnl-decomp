@@ -95,20 +95,6 @@ const SvFgName* Func720E88(const SvFgName* islandBox, u32 index)
 // ---------------------------------------------------------------------------------------------------------------------
 // Items
 
-namespace {
-// (inline) item::GetIndex
-inline s32 GetIndexInline(const SvFgName& item)
-{
-    const item::ParamItemEntry* entry = item::GetParamItemEntry(item);
-    if (entry == NULL) {
-        return -1;
-    }
-    const u8 kind = entry->kind < item::KIND_END ? entry->kind : static_cast<u8>(item::KIND_DEFAULT);
-    return (item.id & ~0x8000) - Func5360A8(kind)->first;
-}
-
-} // namespace
-
 // (the single fruit of a basket of fruit: the same index in the kind KIND_FRUIT / KIND_GOOD_FRUIT; NAME_EMPTY for other
 // items)
 // 0x0076A3EC
@@ -127,7 +113,7 @@ u16 Func76A3EC(SvFgName item)
         default:
             return SvFgName::NAME_EMPTY;
         }
-        const s32 index = GetIndexInline(item);
+        const s32 index = item::GetIndex(item);
         const ItemNameRange* range = Func5360A8(fruitKind);
         if (static_cast<u32>(index) < range->count) {
             return range->first + index;

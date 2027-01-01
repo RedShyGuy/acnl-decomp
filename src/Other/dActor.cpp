@@ -84,20 +84,20 @@ u32 Actor::GetTypeMask()
 }
 
 // 0x007537F8 (name is ours)
-f32 Actor::CalcSlopeAhead(const nn::math::VEC3* normal) const
+f32 Actor::CalcSlopeAhead(const ssys::ma::Vec3* normal) const
 {
     const u16 angle = m_PrevRotation.y.value;
     return nn::math::CosIdx(angle) * normal->z + normal->x * nn::math::SinIdx(angle);
 }
 
 // 0x0057C510 slot 0x40
-void Actor::OnThrownBeanLand(const nn::math::VEC3*)
+void Actor::OnThrownBeanLand(const ssys::ma::Vec3*)
 {
     // empty (in the original too)
 }
 
 // 0x0076330C | libgarden [tier A]
-void Actor::GetPositionTo(nn::math::VEC3& out, math::Angle16 angle, f32 distance, bool withHeight) const
+void Actor::GetPositionTo(ssys::ma::Vec3& out, math::Angle16 angle, f32 distance, bool withHeight) const
 {
     CalcPositionAtAngle(&out, &m_Position, angle, distance);
     if (withHeight) {

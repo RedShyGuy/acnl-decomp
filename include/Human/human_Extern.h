@@ -3,7 +3,7 @@
 #include "decomp.h"
 #include "env/dEnvironment.h"
 #include "math/dAngle16.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "nw/anim/res/anim_ResAnim.h"
 
 namespace sead {
@@ -83,9 +83,9 @@ u16 Func6E6050(const SvFgName* item); // 0x006E6050
 // the position of value between from and to as a factor 0..1 (1 when from == to; name is ours)
 f32 CalcClampedRatio(f32 value, f32 from, f32 to); // 0x005D505C
 // the tilt of the curve of the world at a position (0 on stages without one)
-s16 Func52E760(const nn::math::VEC3* position); // 0x0052E760
+s16 Func52E760(const ssys::ma::Vec3* position); // 0x0052E760
 // the position on the curve of the world between the two curves (factor between 0 and 1)
-math::Angle16 Func52E794(nn::math::VEC3* curvedPosition, const nn::math::VEC3& position, f32 factor); // 0x0052E794
+math::Angle16 Func52E794(ssys::ma::Vec3* curvedPosition, const ssys::ma::Vec3& position, f32 factor); // 0x0052E794
 
 // the constants of HumanModel (in a file of their own, else GCC folds them): the range of the platform of the train
 // station in z (Func1AC174), the height under the player and the distances to a bridge (Func1ABA38)

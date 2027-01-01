@@ -171,7 +171,7 @@ public:
         bool Contains(s32 x, s32 z) const; // 0x0059573C
         // the area around center: halfWidth to both sides in x, back in z and front in z (world units); the rows narrow by
         // narrowing units over the depth
-        void Set(const nn::math::VEC3* center, f32 halfWidth, f32 back, f32 front, f32 narrowing); // 0x005957BC
+        void Set(const ssys::ma::Vec3* center, f32 halfWidth, f32 back, f32 front, f32 narrowing); // 0x005957BC
 
         s32 minX;   // 0x00
         s32 minZ;   // 0x04

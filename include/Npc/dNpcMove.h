@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "math/dAngle16.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 #include "stage/stage_Extern.h"
 
 class AcNpc;
@@ -48,7 +48,7 @@ public:
     static const Param PARAM_UNKNOWN_DC;
     static const Param PARAM_UNKNOWN_E4;
 
-    nn::math::VEC3 m_Target;  // 0x04
+    ssys::ma::Vec3 m_Target;  // 0x04
     u8 m_TurnDirection;       // 0x10 ChaseAngle: 1/2 the long way round
     Param m_Param;            // 0x14
     f32 m_ArriveDistance;     // 0x1C the NPC has arrived when it is this close (plus its speed)

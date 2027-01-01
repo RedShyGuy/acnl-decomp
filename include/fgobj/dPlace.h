@@ -173,12 +173,12 @@ s32 RequestPickUpOutdoor(s32 x, s32 z); // 0x0059A09C
 // the field object at the unit x, z of the field sways (not FG_KIND_INVALID) / the one at position, and a flower there gets
 // the effect of a flower that was not trampled
 void SwayFgAt(s32 x, s32 z); // 0x00599DE4
-void SwayFgAtPosition(const nn::math::VEC3* position); // 0x0059A02C
+void SwayFgAtPosition(const ssys::ma::Vec3* position); // 0x0059A02C
 // all requests are freed and the coin stone ends
 void ResetPlaceRequests(); // 0x0059A26C
 // item falls at position (a dropped item): it lands on a free unit around it that is not higher than position + 8
 // (PLACE_TYPE_FALL_ITEM, placed at once), else PlacePresent with state 2 (4 on the special ground of IsPart95E93ENonZero)
-bool DropItem(const nn::math::VEC3* position, const SvFgName* item); // 0x0059A2B4
+bool DropItem(const ssys::ma::Vec3* position, const SvFgName* item); // 0x0059A2B4
 // the units around the player of DropItem ([0]: x, [1]: z)
 extern const s8 s_DropUnitOffsets[2][PLACE_UNIT_NUM];
 // a request to put item down after a pick-up (PLACE_TYPE_THROW_SWAP_AFTER_PICK_UP) at a unit next to the player
@@ -226,7 +226,7 @@ TreeShakeType GetShake(SvFgName& out, const SvFgName& shaken); // 0x00598810
 // a grown tree or bush of a size of at least 1 or a rafflesia at the unit x, z
 bool IsLargeFgAt(s32 x, s32 z); // 0x00598BA8
 // the position of the first rafflesia of the current field
-bool FindRafflesiaPosition(nn::math::VEC3* out); // 0x00598C4C
+bool FindRafflesiaPosition(ssys::ma::Vec3* out); // 0x00598C4C
 // a request to display the pattern design of the player of saveNo (PLAYER_NO_MY_NO: this player) next to the player
 s32 RequestDisplayPattern(u32 design, u32 saveNo); // 0x00598DC0
 

@@ -1,4 +1,5 @@
 #include "Other/dModuleHelpers27F8C0.h"
+#include "ssys/ma/dVec3.h"
 #include "Player/dPlayerWork.h"
 #include "Bs/dBsSvMgr.h"
 #include "Other/dOrderList.h"
@@ -35,9 +36,9 @@ inline bool IsHalloweenCostume(const SvFgName* item)
 } // namespace
 
 // 0x0027F8C0 (name is ours)
-void Func27F8C0(nn::math::VEC3* out, const nn::math::VEC3* target, const nn::math::VEC3* base)
+void Func27F8C0(ssys::ma::Vec3* out, const ssys::ma::Vec3* target, const ssys::ma::Vec3* base)
 {
-    nn::math::VEC3 dir(target->x - base->x, target->y - base->y, target->z - base->z);
+    ssys::ma::Vec3 dir(target->x - base->x, target->y - base->y, target->z - base->z);
     if (!ssys::ma::Normalize(&dir)) {
         dir.x = 0.0f;
         dir.y = 0.0f;

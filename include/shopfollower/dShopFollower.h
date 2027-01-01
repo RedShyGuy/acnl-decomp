@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 #include "Road/dRoadSearchCand.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 class AcNpc;
 
@@ -21,10 +21,10 @@ public:
     ShopFollower(AcNpc* npc); // 0x0020A918
 
     // the next position on the way (false: none, or the target is reached)
-    bool UpdateTarget(nn::math::VEC3* out, const nn::math::VEC3* position); // 0x0020A4FC
+    bool UpdateTarget(ssys::ma::Vec3* out, const ssys::ma::Vec3* position); // 0x0020A4FC
     // a new target: the second unit of the path of the road search from from to to (roadOnly: only units with
     // FdInfo::IsUnknownFlag80; false: none)
-    bool SearchTarget(const nn::math::VEC3* from, const nn::math::VEC3* to, bool roadOnly); // 0x0020A5B0
+    bool SearchTarget(const ssys::ma::Vec3* from, const ssys::ma::Vec3* to, bool roadOnly); // 0x0020A5B0
 
     // (inline) the next node of the path that was found (NULL: none)
     RoadSearchNode* PopPathNode()
@@ -41,7 +41,7 @@ public:
 
     AcNpc* m_pNpc;                                      // 0x0000
     RoadSearchCand<16, 16, IRootLocateZero> m_Search;   // 0x0004
-    nn::math::VEC3 m_Target;                            // 0x1470 the position the NPC walks to
+    ssys::ma::Vec3 m_Target;                            // 0x1470 the position the NPC walks to
     bool m_HasTarget;                                   // 0x147C m_Target is a unit of the path
     u8 _147D[3];
     s32 m_Frames;                                       // 0x1480 the frames since SearchTarget

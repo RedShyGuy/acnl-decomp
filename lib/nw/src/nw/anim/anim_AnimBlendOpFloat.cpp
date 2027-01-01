@@ -26,8 +26,8 @@ bool nw::anim::AnimBlendOpFloat::Blend(AnimResult* pDst, f32* pDstWeights, const
 // 0x00743550 slot 0x10 (name is ours)
 bool nw::anim::AnimBlendOpFloat::Override(AnimResult* pDst, const AnimResult* pSrc) const
 {
-    pDst->m_EnabledFlags = 1;
     *static_cast<f32*>(pDst->GetValueBuffer()) = *static_cast<const f32*>(pSrc->GetValueBuffer());
+    pDst->m_EnabledFlags = 1;
     return true;
 }
 
@@ -40,8 +40,8 @@ void nw::anim::AnimBlendOpFloat::Apply(void* pTarget, const AnimResult* pResult)
 // 0x007434E4 slot 0x18 (name is ours)
 void nw::anim::AnimBlendOpFloat::ConvertToAnimResult(AnimResult* pResult, const void* pSource) const
 {
-    pResult->m_EnabledFlags = 1;
     *static_cast<f32*>(pResult->GetValueBuffer()) = *static_cast<const f32*>(pSource);
+    pResult->m_EnabledFlags = 1;
 }
 
 } // namespace anim

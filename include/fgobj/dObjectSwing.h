@@ -4,7 +4,7 @@
 #include "Other/dSeadParticleHandle.h"
 #include "fgobj/dObjectExe.h"
 #include "g3d/dSkeletalAnim.h"
-#include "nn/math/math_Vector3.h"
+#include "ssys/ma/dVec3.h"
 
 class SvFgName;
 
@@ -60,7 +60,7 @@ public:
 
     void Setup(const SvFgName& item, s32 x, s32 z, u8 kind); // 0x00593F58
     // the position of the effects: the bone "j_main" (cedars: the bone of their size), raised by the size
-    bool GetEffectPosition(nn::math::VEC3* out) const; // 0x005936FC
+    bool GetEffectPosition(ssys::ma::Vec3* out) const; // 0x005936FC
     // whether the unit next to x, z in x (by dx) blocks the fall: higher by more than 32, of the attributes of
     // FdInfo::IsAttribute02_03_04_A2_A5_F8 or with a grown tree (only trees of size 3 and more, no bamboo)
     bool IsFallBlocked(s32 x, s32 z, s32 dx) const; // 0x00593A5C
