@@ -1,6 +1,7 @@
 # acnl-decomp
 [![Match](https://decomp.dev/RedShyGuy/acnl-decomp/0004000000086300.svg?mode=shield&label=Match&color=%2324aa27&measure=matched_code_percent)](https://decomp.dev/RedShyGuy/acnl-decomp)
 [![Fuzzy](https://decomp.dev/RedShyGuy/acnl-decomp/0004000000086300.svg?mode=shield&label=Fuzzy+Match&measure=fuzzy_match_percent)](https://decomp.dev/RedShyGuy/acnl-decomp)
+[![Function Completion](https://decomp.dev/RedShyGuy/acnl-decomp/0004000000086300.svg?mode=shield&measure=functions&label=Functions)](https://decomp.dev/RedShyGuy/acnl-decomp)
 
 [![Project Completion](https://decomp.dev/RedShyGuy/acnl-decomp/0004000000086300.svg?mode=overview)](https://decomp.dev/RedShyGuy/acnl-decomp)
 
